@@ -4,8 +4,8 @@
 
 ★ START HERE (marketing): Outnumbered, Street Race and Reversal are final, tall and landscape. The landscape versions go on the game page unchanged, own songs (Alan, 2026-12-16): his upload, only once the game is public, Street Race first and alone (his pick); no fourth clip for now. Alan hears no words in Street Race's song. Holds: uploads, posting, money, other downloads, main-place saves.
 
-★ START HERE (Steam): [the block characters get their loose pieces](handoff-2026-12-16-2143-steam-lane-characters-pieces.md). Next: four hairstyles, three hats and glasses from Astra onto the body; the game waits on Unity's licence and Windows' block (Alan). Holds: Windows' protections, money, accounts, the Roblox place, Codex's checkouts, publishing, downloads other than sound files, a window on his screen.
-Previous (Steam): [the body is made, the game can't start on this PC](handoff-2026-12-16-2009-steam-lane-block-characters-body-made.md)
+★ START HERE (Steam): [fourteen more pieces for the block characters are picked and to be built](handoff-2026-12-16-2149-steam-lane-fourteen-more-pieces.md). Next: shorts and shoes by numbers, the five short hairstyles and the sunglasses with Astra; the game waits on Unity's licence and Windows' block (Alan). Holds: Windows' protections, money, accounts, the Roblox place, Codex's checkouts, publishing, downloads other than sound files, a window on his screen.
+Previous (Steam): [the block characters get their loose pieces](handoff-2026-12-16-2143-steam-lane-characters-pieces.md)
 
 Previous (marketing): [Street Race is final, Reversal's rough is sent](handoff-2026-12-16-0440-marketing-lane-reversal-rough-sent.md)
 

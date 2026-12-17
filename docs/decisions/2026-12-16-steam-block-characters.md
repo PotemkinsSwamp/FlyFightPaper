@@ -16,6 +16,10 @@ Roblox gave every player an avatar; Steam gives none ([what Roblox gave us for f
 - Free assets: hardly any fit, so the pieces are our own.
 - Made: messy hair, headphones, hoodie, [zip jacket, T-shirt, striped sweater](../../.planning/steam-block-tops.jpg), cargo trousers, block sneakers, five pairs of eyes, five mouths, six skin colours. He has seen all but the last three tops' final look.
 
+**The second set (same night).** Seen the tops, the stout body and the emotes: "overall this looks pretty okay".
+- The neck "needs to remain connected to their body", no ledge: it belongs to the body now and runs up inside the head.
+- Fourteen new pieces, drawn and all picked ("we will build all 14"): hair H1 quiff, H2 side part, H3 short twists, H4 buzz cut, H5 curtains ([drawing](../../.planning/steam-block-new-hair.jpg)); shoes S1 runner, S2 high-top, S3 chunky boot; sunglasses G1 square, G2 round, G3 sport visor; shorts P1 plain, P2 sport, P3 cargo ([drawing](../../.planning/steam-block-new-pieces.jpg)). He asked for the hair as more masculine-presenting; anyone can wear it. Players pick the colours.
+
 **Known risk, told to Alan.** It looks much like Roblox's own figure. Roblox sued a toy maker over lookalike dolls; that was settled, so nothing is sure. A lawyer should look before it goes on Steam.
 
 **Order.** The body in the real game at the desk, the launch throw and the emotes, for his yes; then the body is locked; then one skin, face, hair and hoodie; then the rest and a small dressing screen.
