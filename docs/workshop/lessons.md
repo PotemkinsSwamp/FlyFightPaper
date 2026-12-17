@@ -51,6 +51,8 @@ mistake would be easy to make twice.
   worst one, not the test kid. `Workspace.Retargeting` (Default, Disabled, Enabled) changed nothing in Play.
 
 ## Uploads and Roblox moderation
+
+- **Test after background loading (2026-12-17).** Measure editable memory after the last shape preview as well as on join. Use [the approved art process](../../future/update-one/assets/README.md) for static scenery and material maps. The [ThreeMaps investigation](../playtests/2026-12-17-approved-art.md) demonstrates why a launch can work early and lose its woven trail later. Check GLB vertex colors against the authored Roblox values and inspect local axes on a mesh readback.
 - **A config file rewritten mid-task gets baked in by the other session** (2026-12-06, propeller's skin copies):
   `upload_paper.py sheet meshes` rewrites `config/skin-pieces.json` at once, and a parallel session's
   `tools/generate_config.py` run copied the half-done list into `src/generated/SkinPieces.luau`. Finish and commit the

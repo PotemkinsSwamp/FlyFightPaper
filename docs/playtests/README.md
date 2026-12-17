@@ -1,5 +1,7 @@
 # Playtests
 
+- [2026-12-17 Update 1 approved art and memory](2026-12-17-approved-art.md)
+
 - [2026-12-16 FlightTest orbit camera](2026-12-16-dev-orbit.md)
 
 - [2026-12-16 Cursed Plush in FlightTest](2026-12-16-cursed-plush.md)

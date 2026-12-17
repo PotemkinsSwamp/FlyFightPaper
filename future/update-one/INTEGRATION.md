@@ -2,6 +2,10 @@
 
 **Vault only. No feature has release approval.** The playable files are test copies of an older build. Keep the current game as the base. Transfer one reviewed feature at a time. Never upload the combined test as First Fold.
 
+## Approved art
+
+Follow the [permanent rule and binding step](assets/README.md) for every staged export. Recheck the [editable memory results](../../docs/playtests/2026-12-17-approved-art.md) after all preloads. Keep prototype paths out of any release.
+
 ## Scope hold
 
 Desk and hangar customization and launch effects are parked for Update 2. No desk fixtures, inspection controls or alternate launch cues belong in this build. Seven album swaps are active in FlightTest. Resolve the [remaining drafts](TOYBOX-PROPOSAL.md), six career displays and affected Prestige rewards before release.

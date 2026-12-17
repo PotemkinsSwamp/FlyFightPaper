@@ -1,0 +1,226 @@
+"""Apply approved art only to the offline ThreeMaps export. No cloud place API."""
+from pathlib import Path
+import argparse, hashlib, json, re
+from xml.etree import ElementTree as ET
+
+HERE=Path(__file__).resolve().parent
+WORK=HERE.parents[3]
+PLACE=WORK.parent/'science-lab/FlightTest/ThreeMaps-FlightTest.rbxlx'
+records=json.loads((HERE/'registry.json').read_text())
+images={k:'rbxassetid://'+v['id'] for k,v in records['images'].items()}
+meshes={k:'rbxassetid://'+v for k,v in records['meshes'].items()}
+base="rbxasset://textures/firstfold_vault_paper/"
+plush="CursedPlush/Felt-127a8fc18880/"
+rex="WindUpRex/Tin-36cedd023a4f/"
+paw=plush+"paw-3f26aa0ba3a4/"
+
+def quoted(s):
+    return json.dumps(s,ensure_ascii=True)
+
+def lookup(items):
+    return "{"+",".join("["+quoted(k)+"]="+quoted(v) for k,v in sorted(items.items()))+"}"
+
+def group(prefix):
+    return lookup({k[len(prefix):]:v for k,v in images.items() if k.startswith(prefix)})
+
+def pieces(prefix):
+    return lookup({k.split('/')[1]:v for k,v in meshes.items() if k.startswith(prefix+'/')})
+
+def bind(name,s):
+    def sub(a,b):
+        nonlocal s
+        assert s.count(a)==1,(name,a,s.count(a))
+        s=s.replace(a,b)
+    def span(a,b,text):
+        nonlocal s
+        i=s.index(a)
+        j=s.index(b,i+len(a))
+        s=s[:i]+text+s[j:]
+    if name=='SkinShapes':
+        sub('p.Texture=texture:gsub("Fleece%.png$",name..".png")',
+            'p.Texture=if name=="Core" then '+quoted(images[paw+'Core.png'])+' else '+quoted(images[paw+'Aura.png']))
+        span('local cloth,loading,failed,images','function Plush.finish(part)','')
+        span('    part.TextureID=base.."Plush.png"','local function ease(f)', '''    part.TextureID='''+quoted(images[plush+'Plush.png'])+'''
+    part.Material=Enum.Material.Fabric
+    part.Color=Color3.new(1,1,1)
+    part.Reflectance=0
+    script:WaitForChild("PlushMaterial"):Clone().Parent=part
+end
+
+''')
+        span('-- A single material is shared','function Rex.clear(model)','''function Rex.finish(part)
+    script:WaitForChild("RexMaterial"):Clone().Parent=part
+end
+
+''')
+        models={}
+        for model,v in meshes.items():
+            kind,key=model.split('/')
+            if kind in ('Plush','Paws','Rex'):
+                models[dict(Plush='Plush_',Paws='Plush_'+paw.split('/')[-2]+'/',Rex='Rex')[kind]+key]=v
+        span('local function meshOf(id)','\twhile meshes[id]',"local toyMeshes="+lookup(models)+"\nlocal function meshOf(id)\n")
+        span('Content.fromUri(if localPlush then',', { CollisionFidelity','Content.fromUri(toyMeshes[id] or "rbxassetid://" .. id)')
+    elif name=='CombatEffects':
+        sub('local path="'+base+paw+'"','local ghostMeshes='+pieces("Ghost"))
+        sub('path..v.id..".mesh"','ghostMeshes[v.id]')
+        s=s.replace('path.."Spirit.png"',quoted(images[paw+'Spirit.png']))
+    elif name=='PlaneDeaths':
+        sub('local asset="'+base+plush+'"','')
+        sub('asset.."tuft.mesh"',quoted(meshes['Plush/tuft']))
+        sub('asset.."Plush.png"',quoted(images[plush+'Plush.png']))
+    elif name=='LegendaryTrailEffects':
+        sub('local uri="'+base+'SnapAttack/"','local clockParts='+pieces('Clockwork'))
+        sub('Content.fromUri(uri..name..".mesh")','Content.fromUri(clockParts[name])')
+        sub('uri.."Brass.png"',quoted(images['SnapAttack/Brass.png']))
+        sub('q.p.CFrame=p*rot\n','q.p.CFrame=p*rot*CFrame.Angles(0,math.pi,0)\n')
+        sub('local felt="'+base+plush+'"','')
+        sub('felt.."tuft.mesh"',quoted(meshes['Plush/tuft']))
+        sub('felt.."Plush.png"',quoted(images[plush+'Plush.png']))
+    elif name=='RankSheet':
+        sub('"'+base+'RaisedRank"..tier..".png"','('+group('RaisedRank')+')[tier..".png"]')
+    elif name=='PlaneLooks':
+        sub('"'+base+'Playmat/"..layer.name..".png"','('+group('Playmat/')+')[layer.name..".png"]')
+    elif name=='PassBoard':
+        sub('"'+base+'Flight"',group('Flight'))
+        sub('prefix..asset..".png"','assert(prefix[asset..".png"],asset)')
+        sub('"'+base+'"..folder.."/Icon.png"','('+lookup({k[:-9]:v for k,v in images.items() if k.endswith('/Icon.png')})+')[folder]')
+    elif name=='ToyboxScene':
+        s=re.sub(r'prefix\.\.("[A-Za-z]+\.png")',r'prefix[\1]',s)
+    elif name in ('PilotCard','PilotAlbum','ProfileView'):
+        s=s.replace('"'+base+'Album"',group('Album'))
+        for var in ['Card.path','path','deskPath']:
+            s=s.replace(var+'..style.file..".png"',var+'[style.file..".png"]')
+            s=s.replace(var+'.."Profile_"..theme.key..".png"',var+'["Profile_"..theme.key..".png"]')
+            s=re.sub(r'(?<!\w)'+re.escape(var)+r'\.\.("[A-Za-z-]+\.png"|\([^)\n]+\.png"\))',lambda m:var+'['+m[1]+']',s)
+    elif name=='LabPrints':
+        span('-- One local atlas','    if setArt then','local function printRoom(setArt)\n    local content=Content.fromUri("'+images['LabPrint.png']+'")\n')
+    elif name=='Blizzard':
+        span('local ok=pcall(function()\n\t\tlocal chunks','\nend\n\nfunction Blizzard.range',
+             'setArt(Content.fromUri("'+images['SnowNotice.png']+'"))')
+    elif name=='SnowStudy':
+        sub('local assets = game:GetService("AssetService")','')
+        sub('local built, meshes = {}, {}','local built = {}')
+        sub('local function decode(source)',(HERE/'SnowContact.luau').read_text()+'\nlocal function decode(source)')
+        sub('for i=1,#source:GetChildren() do','for i=1,#source:GetChildren()-1 do')
+        span('    local v,n,c,palette','    part.Name=source.Name','''    local result=snowContact(b,nv,nf)
+    local part=source:WaitForChild("SnowSurface"):Clone()
+''')
+        sub('    for _,mesh in meshes do mesh:Destroy() end','')
+        sub('    table.clear(meshes)','')
+    elif name=='Powder':
+        sub('item.mesh:RaycastLocal(origin,direction)','item.mesh(origin,direction)')
+    for k,v in images.items():
+        s=s.replace(quoted(base+k),quoted(v))
+    assert base not in s.replace(base+'LooseThreads/',"") and ']]>' not in s,name
+    return s
+
+def surface(name,folder,fields):
+    p='<string name="Name">'+name+'</string>'
+    for key,filename in fields.items():
+        asset=images[folder+filename+'.png']
+        p+=f'<Content name="{key}Content"><uri>{asset}</uri></Content>'
+    p+='<float name="EmissiveStrength">0</float>'
+    return f'<Item class="SurfaceAppearance" referent="Approved{name}"><Properties>{p}</Properties></Item>'
+
+def snow_part(name):
+    size=records['winterSize'][name]
+    vector=''.join(f'<{axis}>{value}</{axis}>' for axis,value in zip('XYZ',size))
+    uri=meshes['Winter/'+name]
+    return f'''<Item class="MeshPart" referent="ApprovedSnow_{name}"><Properties>
+        <string name="Name">SnowSurface</string><bool name="Anchored">true</bool>
+        <bool name="CanCollide">false</bool><bool name="CanQuery">false</bool><bool name="CanTouch">false</bool>
+        <Content name="MeshContent"><uri>{uri}</uri></Content>
+        <Vector3 name="InitialSize">{vector}</Vector3><Vector3 name="size">{vector}</Vector3>
+        </Properties></Item>'''
+
+def sources(blob):
+    found={}
+    for m in re.finditer(rb'<ProtectedString name="Source"><!\[CDATA\[(.*?)\]\]></ProtectedString>',blob,re.S):
+        i=blob.rfind(b'<Item class=',0,m.start())
+        end=blob.index(b'</Properties>',m.end())+len(b'</Properties>')
+        props=blob[i:end]
+        match=re.search(rb'<string name="Name">([^<]+)</string>',props)
+        if not match: continue
+        name=match[1].decode()
+        if name in ('Powder','LabPrints','SnowStudy','Blizzard','ToyboxScene','PilotAlbum') or base.encode() in m[1]:
+            assert name not in found,name
+            found[name]=(m.start(1),m.end(1),end)
+    return found
+
+def build(raw):
+    if b'ApprovedPlushMaterial' in raw:
+        assert raw.count(b'ApprovedSnow_')==44
+        return raw
+    edits=[]
+    found=sources(raw)
+    expected={'Powder','LabPrints','SnowStudy','Blizzard','ToyboxScene','PilotAlbum','PassBoard','PassTitles',
+              'RankSheet','ProfileView','PilotCard','SkinShapes','PlaneDeaths','PlaneLooks','LooksRules',
+              'LegendaryTrailEffects','DeskBallot','CombatEffects','ChestOpening'}
+    assert found.keys()==expected,expected.symmetric_difference(found)
+    for name,(a,b,end) in found.items():
+        new=bind(name,raw[a:b].decode().replace('\r\n','\n'))
+        edits.append((a,b,new.encode()))
+        if name=='SkinShapes':
+            models=surface('RexMaterial',rex,dict(ColorMap='Tin',NormalMap='Relief',RoughnessMap='Gloss',MetalnessMap='Metal'))
+            models+=surface('PlushMaterial',plush,dict(ColorMap='Plush',NormalMap='Pile',RoughnessMap='Soft',MetalnessMap='Metal',EmissiveMask='Pulse'))
+            edits.append((end,end,models.encode()))
+    for name in records['winterSize']:
+        tag=f'<Item class="Folder" referent="SnowStudy_{name}">'.encode()
+        pos=raw.index(tag,found['SnowStudy'][2])
+        end=raw.index(b'</Properties>',pos)+len(b'</Properties>')
+        edits.append((end,end,snow_part(name).encode()))
+    parts=[]
+    cursor=0
+    for start,end,data in sorted(edits):
+        assert start>=cursor
+        parts.extend([raw[cursor:start],data])
+        cursor=end
+    parts.append(raw[cursor:])
+    updated=b''.join(parts)
+    assert updated.count(b'ApprovedSnow_')==44
+    return updated
+
+
+def stage(raw):
+    """The rehearsal writes unescaped source via ElementTree rather than Studio CDATA."""
+    if b'ApprovedPlushMaterial' in raw:
+        raise ValueError('Staged input is already bound')
+    # Normalize script bodies and preserve the rest of the serialized place.
+    from xml.sax.saxutils import unescape
+    def fix(match):
+        body=match[1]
+        if body.startswith(b'<![CDATA['):
+            return match[0]
+        text=unescape(body.decode()).encode()
+        assert b']]>' not in text
+        return b'<ProtectedString name="Source"><![CDATA['+text+b']]></ProtectedString>'
+    return build(re.sub(rb'<ProtectedString name="Source">(.*?)</ProtectedString>',fix,raw,flags=re.S))
+
+if __name__=='__main__':
+    parser=argparse.ArgumentParser()
+    parser.add_argument('--apply',action='store_true')
+    parser.add_argument('--staged',action='store_true')
+    args=parser.parse_args()
+    assert WORK.name=='update-one' and PLACE.name=='ThreeMaps-FlightTest.rbxlx'
+    lock=PLACE.with_suffix('.rbxlx.lock')
+    staged=PLACE.with_suffix('.building')
+    source=staged if args.staged else PLACE
+    tmp=PLACE.with_suffix('.binding')
+    if args.staged and PLACE.exists():
+        assert staged.stat().st_mtime_ns>PLACE.stat().st_mtime_ns,'Refresh the rehearsal first'
+    before=hashlib.sha256(PLACE.read_bytes()).digest()
+    raw=source.read_bytes()
+    result=stage(raw) if args.staged else build(raw)
+    print('ThreeMaps, asset check passed',len(result))
+    if args.apply and raw!=result:
+        assert not lock.exists() and not tmp.exists()
+        with tmp.open('xb') as dest:dest.write(result)
+        try:
+            for _,v in ET.iterparse(tmp):v.clear()
+            assert not lock.exists() and hashlib.sha256(PLACE.read_bytes()).digest()==before
+            assert hashlib.sha256(source.read_bytes()).digest()==hashlib.sha256(raw).digest()
+            tmp.replace(PLACE)
+            if args.staged:staged.unlink()
+            print('Applied approved assets to ThreeMaps')
+        finally:
+            if tmp.exists():tmp.unlink()

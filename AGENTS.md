@@ -52,6 +52,7 @@ specific old fact. Never copy them back, and never recreate that evidence system
   (Alan, 2026-10-12; strip/read its scripts); then Codex Blender; Meshy (`MESHY_API` in `.env`) last; see M4.
   Upload through Open Cloud (`ROBLOX_API`) or use free Creator Store models. Never store geometry or pixels
   in Luau files.
+- **Approved art is reusable (Alan, 2026-12-17).** Keep draft files local. After approval, review the exact files, reuse existing asset IDs, upload new approved game art once at zero cost to the intended owner, and record its source and IDs. Use saved models, textures and material templates for finished visuals. Reserve editable memory for actual live changes. Stop the test before revising static assets, update the vault build, then relaunch and check memory again after preview loading and repeated flights. Approval for a vault upload never authorizes changes to First Fold, sales or a release. See the [Update 1 workflow](future/update-one/assets/README.md).
 - **No probe sprawl.** Throwaway debug scripts go in your temp folder and get deleted. Nothing like
   `artifacts/` or `evidence/` gets recreated in this repo.
 - **Commit small and often** with plain messages ("Bots now avoid walls"), not process notes.
