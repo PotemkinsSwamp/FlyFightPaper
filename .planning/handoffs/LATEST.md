@@ -2,7 +2,7 @@
 
 [Current marketing handoff](handoff-2026-12-16-1525-marketing-lane-three-clips-final-page-music-next.md)
 
-★ START HERE (marketing): Outnumbered, Street Race and Reversal are final, tall and landscape. Next: Roblox catalogue songs at the same beat under the landscape versions, for the game page; candidates with links for Alan's ear, done when he calls each final. Holds: uploads, posting, money, other downloads, main-place saves.
+★ START HERE (marketing): Outnumbered, Street Race and Reversal are final, tall and landscape. The landscape versions go on the game page unchanged, own songs (Alan, 2026-12-16): his upload, only once the game is public, one at a time, Outnumbered first. Open: does Street Race's song have words (his ear). Holds: uploads, posting, money, other downloads, main-place saves.
 
 ★ START HERE (Steam): [every map feature is tried, the newest Update 1 is in, next it becomes the ordinary game](handoff-2026-12-16-0319-steam-lane-maps-tried-update-one-ordinary-next.md). Next: the stored light, then Update 1 as the ordinary Steam build, old builds deleted. Holds: money, accounts, the Roblox place, Codex's checkouts, publishing, downloads other than sound files, new features, a window on his screen.
 Previous (Steam): [the fog is real, whole rounds pass on all three maps](handoff-2026-12-16-0200-steam-lane-real-fog-in-hitches-next.md)

@@ -74,29 +74,25 @@ Developers report the upload form takes 60 seconds, 1920x1080 and 100 MB at most
 ([announcement thread](https://devforum.roblox.com/t/video-previews-for-your-games-page/4068103), November 2025); Roblox's
 [help page](https://en.help.roblox.com/hc/articles/203314060) still says 30. The video starts by itself with its **sound
 off**; the player taps the speaker to hear it (Roblox staff, same thread).
-**Getting a catalogue song into a video:** the song is free to use there, but the
-[APM licence page](https://en.help.roblox.com/hc/articles/360000927163) says it may not be downloaded and is for Roblox only.
-So it is recorded while it plays in Studio, and that cut never goes on YouTube or TikTok.
+**The page's videos are our finished clips, landscape, unchanged, with their own songs**
+([decision](../decisions/2026-12-16-page-videos-are-our-clips.md)); no separate cuts, no new music. All three fit the form:
+1920x1080; Outnumbered 47 s and 87 MB, Reversal 21 s and 31 MB, Street Race 17 s and 36 MB.
+A page video is also needed for the Standout Games application.
 
-**The page's videos are our finished clips, landscape, with only the music changed** to a Roblox catalogue song at the same beat
-([decision](../decisions/2026-12-16-page-videos-are-our-clips.md)); no separate cuts.
-A page video is also needed for the Standout Games application. The clips session makes them.
+**The risk with outside songs:** the rules name only Roblox's catalogue. For sound files, Roblox staff say they can't check
+licences and take down any song their system recognises, free licence or not
+([staff reply](https://devforum.roblox.com/t/roblox-removing-songs-licensed-under-creative-commons-attribution/2559774), 2023);
+whether videos get the same check is not written anywhere we found.
 
-**Song shortlist (2026-12-16, waiting for Alan's ear).** 3,824 catalogue songs measured for speed and the closest few hundred for where
-they build and drop (silently, from Studio's `AudioPlayer:GetWaveformAsync`). Whether a song has words is not checked: a machine
-can't tell, so listen. APM songs are the safest; the rest come through DistroKid.
-
-| Clip (beats a minute) | Song, Roblox id | Speed | Use from | Why |
-|---|---|---|---|---|
-| Outnumbered (150) | Punch (a), APM, 1842364906 | 149 | 0.8 s | "action theme", climbs in steps, loudest at the end |
-| | CHROME, 118169084495202 | 150 | 22.4 s | low, a hush, then everything at 38.4 s |
-| | A real lemon man + Drop-Off, 122290542801239 | 150 | 16.0 s | full beat lands on the clip's 16.0 s |
-| Street Race (185) | On And On, APM, 1847471373 | 183.5 | 0.0 s | 18 s song, last hit at 14.4 s (the clip's is 14.3) |
-| | Rammunition - 30, APM, 9042698738 | 185 | 14.3 s | loud guitars, hard stop at 28.5 s |
-| | Skater Dater, APM, 1842663261 | 184.5 | 14.3 s | loud all through, hard stop at 28.6 s |
-| Reversal (175) | Wicked Jungle, APM, 115746814744798 | 170 | 14.1 s | a real hush, then the drop at 22.6 s; needs 3% more speed |
-| | Schooled (Drum & Bass), 110130231352626 | 175 | 2.7 s | quiet, then the drop at 11.0 s |
-| | Whisper Drum Surge, 77320535216455 | 173.5 | 13.5 s | a deep hush, then the drop at 21.8 s |
+**How to upload (Alan's, when the game is public):**
+1. **Not before the game is public.** A private game's video is refused and the try is lost
+   ([Roblox staff](https://devforum.roblox.com/t/video-previews-for-your-games-page/4068103?page=7), January 2026).
+2. **One at a time, Outnumbered first** (no voices in the song, and its maker checked it against YouTube's copyright system).
+   Three at once spends the month's three tries before the first answer.
+3. Street Race last: the page for its song, "Yeah", lists vocals. Words are against the rules, so Alan listens first.
+4. Staff said in December 2025 that a game's page shows one video at a time; see on the day if that still holds.
+5. The songs are free only with credit (CC BY 4.0). Last line of the description, if it fits that day:
+   `Video music: "Closing in" by Mikael Hellman, "Yeah" and "Smash It" by Shane Ivers (CC BY 4.0).`
 
 ### Description (1,000 characters; the first 160 are what most players and Google show)
 Rewritten 2026-12-15 to Roblox's [guide](https://create.roblox.com/docs/en-us/production/publishing/descriptions): name,

@@ -7,7 +7,7 @@ Claude's own smaller calls waiting for Alan's review live in [STATE](../../state
 "Decisions to review". Back to [HOME](../HOME.md).
 
 - [2026-12-16 The scoreboard gets its own design, and opening it frees the mouse](2026-12-16-scoreboard-of-its-own.md)
-- [2026-12-16 The game page's videos are our finished clips, landscape, with new music](2026-12-16-page-videos-are-our-clips.md)
+- [2026-12-16 The game page's videos are our finished clips, landscape, with their own songs](2026-12-16-page-videos-are-our-clips.md)
 - [2026-12-16 Clips: a fold sounds like paper, not an explosion](2026-12-16-clip-folds-sound-like-paper.md)
 - [2026-12-15 Players need ways to meet each other; Update 1 ends the flying break](2026-12-15-players-interact-and-the-break.md)
 - [2026-12-15 The phone aim guide hooks one plane and remembers it; a thumb tip until it is learned](2026-12-15-aim-guide-hooks-one-plane.md)
