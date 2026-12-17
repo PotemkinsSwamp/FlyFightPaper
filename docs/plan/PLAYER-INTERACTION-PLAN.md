@@ -131,6 +131,15 @@ in crayon. (Only paper thrown by the seated kids: no fighting between avatars.)
   can't, and bots can send them.
 - One note a fold, one answer. A typed note to a bot gets no answer (the same accepted cost as voice).
 
+**How it would work (Claude's proposal 2026-12-16, waiting for Alan's OK; every number here is Claude's):**
+- **Doodles first.** In the fold cam a **Doodle** button joins Bounty and Challenge; it opens the four pictures, one tap sends. The pilot who folded you sees it
+  drawn at the left of their screen in 1.5 s; it stays 3 s and fades. They may answer once from their desk, until LAUNCH.
+- One each a fold. A pilot you muted can't send you one. A bot you fold sends one about 1 time in 4; a bot answers yours about half the time, 2 to 5 s later.
+- The four pictures are new crayon drawings (Codex, no money) in one picture file: he sees them first, then one upload.
+- **Typed notes: Claude's advice is to leave them out of the beta.** From May 2027 only Roblox's own chat box may show what players type
+  ([the rule](https://create.roblox.com/docs/chat/platform-integrated-chat)): our script can't read the words any more, so a note written across our paper stops working. What
+  stays possible is their box laid on our paper, with our font and background but not our letter size or colour. Never through the text filter for signs: Roblox counts that as chat outside its chat.
+
 ### 6. Rivals and challenges
 - **Rival (Alan, 2026-12-16):** whoever has folded you the most this match, from 2 folds on. Someone else takes over only by folding you more times (3 when the
   rival has 2). When they fold you, the fold cam shows the score, "You 1 - 3 Mia", for as long as it is there (nowhere else: Alan, after his first look).
