@@ -34,7 +34,8 @@ Start with the [milestone lineup](TOYBOX-PROPOSAL.md), [current sheet](album/Mil
 - [x] First [Cursed Plush model](cursed-plush/README.md) in ThreeMaps FlightTest. Review the folded fins, moving ears, heartbeat and look-back in a live chase.
 - [x] Bundle [Loose Threads](loose-threads/README.md) with Cursed Plush at Premium 50 in FlightTest.
 - [ ] Choose a replacement prize for Premium 45. Keep the free Dino Dash and Tiny Rex pair.
-- [ ] Complete the remaining Secret work. Check idle lick, awakening and damage states. Keep sound, fold effects, mystery art and mixed-build tests on the list.
+- [x] Bind approved Loose Threads art and check the heartbeat in ThreeMaps.
+- [ ] Review the [Plush shots and sounds](cursed-plush/sound/README.md) in combat. Retest idle lick, awakening and damage states. Keep fold effects, mystery art and mixed-build tests on the list.
 
 - [ ] Review the [season lineup](TOYBOX-PROPOSAL.md) against the concept art. Build the remaining skins, matching trails and emotes when approved. Check earning, equipping and showing each reward in play. Desk and hangar decorations and launch effects stay in Update 2.
 

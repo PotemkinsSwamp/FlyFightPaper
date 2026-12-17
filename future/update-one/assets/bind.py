@@ -26,6 +26,25 @@ def group(prefix):
 def pieces(prefix):
     return lookup({k.split('/')[1]:v for k,v in meshes.items() if k.startswith(prefix+'/')})
 
+def promote_trail(name,s):
+    if name=='ChestOpening':
+        return s.replace(base+'LooseThreads/Card.png',images['LooseThreads/Card.png'])
+    assert name=='LegendaryTrailEffects'
+    ids={k.split('/')[1]+".mesh":v for k,v in meshes.items() if k.startswith('LooseThreads/')}
+    ids.update({k.split('/')[1]:v for k,v in images.items() if k.startswith('LooseThreads/')})
+    assert len(ids)==11
+    for old,new in [
+        ('local uri="'+base+'LooseThreads/"','local yarnAssets='+lookup(ids)),
+        ('uri.."Button.mesh"','yarnAssets["Button.mesh"]'),
+        ('uri.."Polish"..tostring((i-1)%3+1)..".png"','yarnAssets["Polish"..tostring((i-1)%3+1)..".png"]'),
+        ('Content.fromUri(uri..file)','Content.fromUri(yarnAssets[file])'),
+        ('uri.."Wool.png"','yarnAssets["Wool.png"]'),
+        ('uri..(lit and "Curse.png" or "Wool.png")','yarnAssets[lit and "Curse.png" or "Wool.png"]'),
+    ]:
+        assert s.count(old)==1,old
+        s=s.replace(old,new)
+    return s
+
 def bind(name,s):
     def sub(a,b):
         nonlocal s
@@ -62,6 +81,8 @@ end
         span('Content.fromUri(if localPlush then',', { CollisionFidelity','Content.fromUri(toyMeshes[id] or "rbxassetid://" .. id)')
     elif name=='CombatEffects':
         sub('local path="'+base+paw+'"','local ghostMeshes='+pieces("Ghost"))
+        sub('"PALM_CORE"',quoted(images[paw+'Core.png']))
+        s=s.replace('"PALM_AURA"',quoted(images[paw+'Aura.png']))
         sub('path..v.id..".mesh"','ghostMeshes[v.id]')
         s=s.replace('path.."Spirit.png"',quoted(images[paw+'Spirit.png']))
     elif name=='PlaneDeaths':
@@ -76,6 +97,7 @@ end
         sub('local felt="'+base+plush+'"','')
         sub('felt.."tuft.mesh"',quoted(meshes['Plush/tuft']))
         sub('felt.."Plush.png"',quoted(images[plush+'Plush.png']))
+        s=promote_trail(name,s)
     elif name=='RankSheet':
         sub('"'+base+'RaisedRank"..tier..".png"','('+group('RaisedRank')+')[tier..".png"]')
     elif name=='PlaneLooks':
@@ -111,7 +133,7 @@ end
         sub('item.mesh:RaycastLocal(origin,direction)','item.mesh(origin,direction)')
     for k,v in images.items():
         s=s.replace(quoted(base+k),quoted(v))
-    assert base not in s.replace(base+'LooseThreads/',"") and ']]>' not in s,name
+    assert base not in s and ']]>' not in s,name
     return s
 
 def surface(name,folder,fields):
@@ -149,7 +171,7 @@ def sources(blob):
 
 def build(raw):
     if b'ApprovedPlushMaterial' in raw:
-        assert raw.count(b'ApprovedSnow_')==44
+        assert raw.count(b'ApprovedSnow_')==44 and base.encode() not in raw
         return raw
     edits=[]
     found=sources(raw)

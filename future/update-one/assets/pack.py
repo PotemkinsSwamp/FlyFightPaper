@@ -69,7 +69,7 @@ if __name__=='__main__':
     parser.add_argument('place',type=Path)
     opt=parser.parse_args()
     here=Path(__file__).resolve().parent.parent
-    for group,path in [('Rex','wind-up-rex'),('Clockwork','snap-attack'),('Plush','cursed-plush'),
+    for group,path in [('LooseThreads','loose-threads'),('Rex','wind-up-rex'),('Clockwork','snap-attack'),('Plush','cursed-plush'),
                        ('Paws','cursed-plush/paw'),('Ghost','cursed-plush/paw/ghost')]:
         pieces={p.stem:read_piece(p.read_bytes()) for p in sorted((here/path).glob('*.mesh'))}
         assert pieces

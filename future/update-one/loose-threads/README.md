@@ -8,7 +8,7 @@ Use the Studio unlocked account and equip both looks. Launch, brake and bank. Pr
 
 ## Build
 
-Run thread.py to build the fixed round yarn and fleece meshes and paint Wool.png and Curse.png. The three enamel finishes use the original button model with new UVs. Run card.py to draw the hangar print. Run cache.ps1 with ThreeMaps open for this local review. Follow the [approved art rule](../assets/README.md) after visual acceptance. The bound trial uses the approved cotton and Plush texture IDs.
+Run thread.py to build the fixed round yarn and fleece meshes and paint Wool.png and Curse.png. The three enamel finishes use the original button model with new UVs. Run card.py to draw the hangar print. The bound build uses six approved images and five mesh parts. Follow the [approved art rule](../assets/README.md) for revisions. The bound trial uses the approved cotton and Plush texture IDs.
 
 - LooseThreads.luau deforms two prebuilt meshes over the previous 36 studs of flight. Three dense bundles and three feathered layers meet at the outlets. Two opaque spun cords and eight fine threads wind around them. The camera affects edge softness and proximity fading. The buttons tumble in the local frame. The owner and hangar get full detail, other planes use fewer sections and two stray fibers. A temporary failure retries using the lighter round mesh.
 - Keep the bind pose when promoting the assets. Recheck the strand and ring decoding, orientation, mesh ID order, color indexing and UVs on the actual Roblox readback. Do not use the visible straight rest mesh as the weapon or trail print.

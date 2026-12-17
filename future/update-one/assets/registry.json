@@ -341,6 +341,36 @@
       "sha256": "36ad71939bc3f11c5f03bade7c6f91a8b797933bf25806aec03e8c106c37b815",
       "version": "1"
     },
+    "LooseThreads/Card.png": {
+      "id": "97660742316443",
+      "sha256": "d17e6dca6d992c209a899ff495cba32577a48e9eb760a3125e5bebc16567beb4",
+      "version": "1"
+    },
+    "LooseThreads/Curse.png": {
+      "id": "99217371757969",
+      "sha256": "1784987ef18f436e2689a820adcf74cd96bca1fbd0e9d0a2166db66c1154effa",
+      "version": "1"
+    },
+    "LooseThreads/Polish1.png": {
+      "id": "112250394967103",
+      "sha256": "7db51d0eed59d74acb543b9ae6c2f051c1c1901fd07584e8d67e3e50a267ff13",
+      "version": "1"
+    },
+    "LooseThreads/Polish2.png": {
+      "id": "127219572395483",
+      "sha256": "2cd023ab8603badd5c47ac59cebc221353c1256b0cbd198100f944858ace0028",
+      "version": "1"
+    },
+    "LooseThreads/Polish3.png": {
+      "id": "95683988983068",
+      "sha256": "5760d89c4ffa51eca685597b85c777d802233225da0b200da52542bca9e3b5f5",
+      "version": "1"
+    },
+    "LooseThreads/Wool.png": {
+      "id": "86319662900301",
+      "sha256": "997668661d19e147f357167da2234dff06ed29ad84807be84ac9cb459e6246bc",
+      "version": "1"
+    },
     "Playmat/Blue.png": {
       "id": "73899689976694",
       "sha256": "4365a6086a7249db39c375ebfd683e5d8282eadece25a6d96df3d0dfdc1f2b70",
@@ -490,6 +520,11 @@
     "Ghost/spitball": "75827832500176",
     "Ghost/staple": "132479370063715",
     "Ghost/thumbtack": "108849977778015",
+    "LooseThreads/Button": "136641614528196",
+    "LooseThreads/Cord": "100248261200931",
+    "LooseThreads/FarCord": "70632581792851",
+    "LooseThreads/FarRoving": "73586232289116",
+    "LooseThreads/Roving": "103549228911247",
     "Paws/Cuff": "129920690912180",
     "Paws/Fanned": "123737047743270",
     "Paws/Loose": "87108383262586",
@@ -570,6 +605,11 @@
     "Ghost": {
       "id": "84433054445214",
       "sha256": "39ed481e36934405dc9d7c7f0c27e9de0748aec2f21b31627774110b7f6c1e7f",
+      "version": "1"
+    },
+    "LooseThreads": {
+      "id": "76086016979209",
+      "sha256": "896cf2beadda3fe6ed6cfadf2fbd724477a415831fd6b7d1ec4859f0c4fb8e59",
       "version": "1"
     },
     "Paws": {
