@@ -29,6 +29,10 @@ In the [current offline trial](cursed-plush/README.md), Wind-Up Rex and Snap Att
 
 These pictures are references. Review the silhouettes before making measurement sheets. The printed roads, key angle and seam positions vary between views. Resolve them against one approved drawing. The wide middle pose of Yo-Yo Pro needs a narrower stance on the actual podium. The emote actor is a stand-in for the player's avatar. Keep moving parts and camera clearance for a later test.
 
+## Fold effect concepts
+
+[Looks binder and the two Premium 45 candidates](concepts/fold-effects/README.md). The current prize table above still shows the FlightTest placements pending a choice of effect and the Teddy Bear stamp's destination.
+
 ## Approved for FlightTest
 
 Alan chose these seven cells. See [the prize table](FlightPass.html) and [decision](../../docs/decisions/2026-12-13-flight-pass.md). The two starter cards and five starter stamps cost nothing. Pass grants appear in the same collection as achievement grants.
