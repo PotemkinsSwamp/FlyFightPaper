@@ -9,22 +9,38 @@ local function smooth(t)
     return t*t*(3-2*t)
 end
 local function joint(s,lift,sway,roll)
-    return s.at*CFrame.new(0,-.752*s.k,(-.084-.10*lift)*s.k)
-        *CFrame.Angles(-(math.pi+.18)*(1-lift)+sway,0,roll)
+    return s.at*CFrame.new(0,-(.704+.009*lift)*s.k,(-.064-.105*lift)*s.k)
+        *CFrame.Angles(-(math.pi+.065)*(1-lift)+sway,0,roll)
 end
 local function update(s,now,awake,bank)
     local elapsed=now-s.last
-    local lift=smooth((now-s.start)/.076)*(1-smooth((elapsed-.22)/.26))
-    local pulse=math.max(0,1-math.max(0,elapsed-.075)/.122)*lift
+    local lift=smooth((now-s.start)/.108)*(1-smooth((elapsed-.22)/.26))
+    local pulse=math.max(0,1-math.max(0,elapsed-.108)/.122)*lift
     local phase=now*3+s.seed
     local twitch=awake*(.105*math.sin(phase*5)+.055*math.sin(phase*8))
     local swing=(.079*math.sin(phase)+twitch)*(1-lift)
     local roll=(.085*math.sin(phase*.83)+bank*.18)*(1-lift)
     local palm=joint(s,lift,swing,roll)
+    -- Curl inward during the return and fan the digits just before the
+    -- palm faces forward. Only one hand is present even during the flip.
+    local pose=1+math.floor(smooth((lift-.08)/.8)*(#spec.poses-1)+.5)
+    if s.pose~=pose then
+        local name=spec.poses[pose]
+        local part=s.hand.Part1
+        part:ApplyMesh(s.templates[name])
+        part.Size=vec(spec.mesh[name].size)*s.k
+        part.TextureID=s.texture
+        part.CanCollide=false
+        part.CanTouch=false
+        part.CanQuery=false
+        part.Massless=true
+        s.center=CFrame.new(vec(spec.mesh[name].center)*s.k)
+        s.pose=pose
+    end
     s.hand.C0=palm*s.center
     s.heart.C0=palm*s.pad
     local strength=math.max(pulse,awake*(.26+.16*math.sin(phase*4)))
-    s.light.Brightness=strength*1.45
+    s.light.Brightness=strength*2.8
     local heart=s.heart.Part1
     local lit=strength>.035
     if s.lit~=lit then
@@ -34,7 +50,7 @@ local function update(s,now,awake,bank)
         if not lit then heart.Color=Color3.new(1,1,1) end
     end
     if lit then
-        heart.Color=Color3.fromRGB(149,28,155):Lerp(Color3.fromRGB(218,94,254),strength)
+        heart.Color=Color3.fromRGB(126,36,163):Lerp(Color3.fromRGB(187,87,246),strength)
     end
 end
 function Paws.clear(model)
@@ -48,7 +64,7 @@ function Paws.fired(model,slot)
     if now-s.last>.22 then
         local previous=1-smooth((now-s.last-.22)/.26)
         -- Resume a returning paw at the same angle.
-        s.start=now-.076*(.5-math.sin(math.asin(1-2*previous)/3))
+        s.start=now-.108*(.5-math.sin(math.asin(1-2*previous)/3))
     end
     s.last=now
 end
@@ -81,7 +97,7 @@ function Paws.wear(model,appearance,fitted,attach,meshOf,preview)
     for slot,look in occupied do
         local point=vec(spec.anchors[slot])-vec(spec.middle)
         local k=scale*(spec.scale[look] or .5)
-        local s={at=body[1]*CFrame.new(point*scale),k=k,seed=slot*1.73,last=-10,start=-10,texture=path}
+        local s={at=body[1]*CFrame.new(point*scale),k=k,seed=slot*1.73,last=-10,start=-10,texture=path,templates=templates,pose=1}
         local function draw(name,cf,moving)
             local part=templates[name]:Clone()
             part.Name="Skin-Paw"..slot.."-"..name

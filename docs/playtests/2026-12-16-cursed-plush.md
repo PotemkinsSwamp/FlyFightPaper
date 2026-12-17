@@ -28,6 +28,12 @@ Alan rejected both the separate toe pieces and the connected sculpt. The [compar
 
 A temporary bot appearance and simulated cosmetic events exercised all ten spectral meshes and wisps. The first conversion kept vertex colors, then the pencil and crayon pointed backward. The corrected visual samples showed the original silhouettes facing forward in purple. Ordinary bot accessory print memory warnings still appeared. No live opponent timing or phone frame-rate check yet.
 
+## Finger motion
+
+In the local ThreeMaps Play session, compared the [new poses](../../future/update-one/cursed-plush/paw/review/poses.pdf) with the drawing. A disposable starter plane used heavy, medium and light slots. Triggering the first paw alone left the second curled. All four returned to their original width. The observed widths moved from 0.752 to 0.884 studs for heavy, 0.564 to 0.663 for medium and 0.376 to 0.442 for light. All twelve parts were massless with collisions, queries and touch disabled. The normal desk player had both light paws. One simulated visual event moved only the expected paw and the server had no paw parts.
+
+Mean absolute width error on the captured resting outline was 1.9%, maximum 5.2%. These figures cover the 18 horizontal samples, not depth or the texture. Each visible paw is 598 triangles. The offline check verified attachment through 405 wrist poses, fingertip travel, spread, triangle intersections and heart contact. Frame time at full load, other players' devices and live flight timing remain unchecked.
+
 ## Open
 
 Alan's art review. The offline comparison renders show the static lining. In play that lining fades in during the awakening. Confirm idle timing, a real scoring combo, other clients, screen coverage across builds and mobile performance. Finish the remaining Secret cosmetics separately.

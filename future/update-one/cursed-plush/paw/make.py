@@ -1,4 +1,4 @@
-"""Generate local-only, rigidly animated plush components in Roblox XYZ."""
+"""Generate local-only, articulated plush components in Roblox XYZ."""
 import sys,struct,json,math
 from pathlib import Path
 import numpy as np
@@ -11,7 +11,7 @@ sys.path.insert(0,str(here.parent))
 import look as L
 import finish
 D=json.loads((here/'dimensions.json').read_text())
-K=D['studPerPixel']
+K=.00307
 out=L.out/'Paw'
 out.mkdir(exist_ok=True)
 # Author in sheet pixels. Roblox local forward is -Z. All pose rotations
@@ -28,48 +28,91 @@ sys.path.insert(0,str(here.parents[4]/'Vault'/'plush-tools'))
 from skimage.measure import marching_cubes
 from fast_simplification import simplify
 def cuff():
-    ringpart(1,'aqua','Cuff',[(13,74,56,0),(-11,93,70,0),(-60,88,68,0),(-79,73,54,0)],8)
-    ringpart(2,'velvet','Cuff',[(-53,58,45,0),(-90,63,49,0),(-133,55,44,2),(-203,41,34,-17)],7)
+    ringpart(1,'aqua','Cuff',[(13,74,56,0),(-11,93,70,0),(-60,88,68,0),(-75,76,59,0)],8)
+    ringpart(2,'velvet','Cuff',[(-53,58,45,0),(-89,69,51,0),(-135,56,43,-3),(-204,40,30,-21)],7)
 def union(a,b,d):
     return np.minimum(a,b)-np.maximum(0,d-abs(a-b))**2/(4*d)
 def patch(x,y):
-    outside=((abs(x)-99+.18*(y-34))/23)**2+((y-34)/25)**2
-    inside=((abs(x)-37)/29)**2+((y-89)/32)**2
+    outside=((abs(x)-112-.14*(y-37))/31)**2+((y-37)/32)**2
+    inside=((abs(x)-39)/32)**2+((y-93)/36)**2
     return np.sqrt(np.minimum(outside,inside))
+# The digit surfaces stay welded to the palm and share the same UVs
+# for every pose. Open state is the bind pose, with the tips nearly flat.
+POSES=['Paw','Tucked','Loose','Turning','Reaching','Fanned','Open']
+def smooth(x):
+    x=np.clip(x,0,1)
+    return x*x*(3-2*x)
+def seam(y):
+    return np.interp(y,[-166,-132,-88,-41,2,48],[-10,-25,-32,-22,0,0])
 def sculpt(x,y,z):
-    # A single surface with a narrow heel, curving knuckles and a soft bend
-    # from the back of the wrist through the tips. Each digit grows out of it.
-    dz=z-(2+.046*y-.0019*np.maximum(0,y-25)**2)
+    dz=z-(.04*y-.0011*np.maximum(0,y-55)**2)
     def egg(cx,cy,cz,w,h,d):
         return (np.sqrt(((abs(x)-cx)/w)**2+((y-cy)/h)**2+((dz-cz)/d)**2)-1)*d
-    broad=np.clip(1+(y+32)*.0035,.63,1.035)
-    palm=egg(0,-41,0,102*broad,96,47)
-    heel=egg(0,-86,4,60,44,38)
-    palm=union(palm,heel,16)
-    # Offset and tilt the far pair. A short web blends the three valleys.
-    outer=egg(95-.063*(y-25),27,-1,34,81,41)
-    middle=egg(37+.005*(y-70),70,1,39,84,49)
-    field=union(union(palm,outer,12),middle,10)
-    field=union(field,egg(0,13,1,65,30,32),11)
-    # Smooth raised pad relief, continuous with the cloth right around each rim.
-    return field-9*np.exp(-patch(x,y)**4)*np.clip((-dz-9)/18,0,1)
+    palm=egg(0,-28,0,133,121,52)
+    palm=union(palm,egg(0,-112,0,79,60,42),23)
+    # The smaller outer fingers end well before the long inner pair.
+    outer=egg(108+.12*(y-31),32,-2,46,66,46)
+    middle=egg(39+.03*(y-69),68,2,46,83,52)
+    field=union(union(palm,outer,15),middle,9)
+    field=union(field,egg(0,46,7,56,64,28),10)
+    return field-11*np.exp(-patch(x,y)**4)*np.clip((-dz-9)/18,0,1)
+def bend(v,opened):
+    # Shorter outer pair rotates farther sideways. Curl the pads under,
+    # keep the fingertip arcs long and close the space between the two
+    # center tips. The cuff-facing side uses the measured width stations.
+    x,y,z=v.T
+    outer=smooth((abs(x)-72)/44)
+    travel=smooth((y+80)/136)
+    k=1-opened
+    degree=(.63+.20*outer)*k
+    dist=np.maximum(0,y-(38-outer*48))
+    theta=degree*smooth(dist/111)
+    # Integrate the curved center line. Rotate the thickness about that
+    # line so the ends round under without crushing the knuckles.
+    spine_y=spine_z=0
+    for f in (np.arange(12)+.5)/12:
+        a=degree*smooth(dist*f/111)
+        spine_y=spine_y+(np.cos(a)-1)*dist/12
+        spine_z=spine_z-np.sin(a)*dist/12
+    Y=y+spine_y+z*np.sin(theta)
+    Z=spine_z+z*np.cos(theta)
+    X=x-k*np.sign(x)*(outer*(16+.061*dist)+3)*travel
+    # Tuck the inner pair together, lengthening the web between them.
+    X-=k*2.5*np.tanh(x/18)*smooth((y-88)/50)*(1-outer)
+    X+=k*np.sign(x)*12*smooth((abs(x)-30)/35)*smooth((Y-66)/46)*(1-outer)
+    Y+=k*14*np.exp(-(x/20)**2)*smooth((y-75)/32)
+    # The palm heel curves in earlier when raised, clear of the heart.
+    Y+=opened*28*smooth((-y-84)/90)
+    Y+=k*17*smooth((-y-100)/70)
+    X*=1-.052*k*smooth((-y-95)/56)
+    Z+=k*9*smooth((-y-85)/62)
+    # Left/right outline traced in study/sections.csv. Use exact widths
+    # for the palm, leaving the lower valleys free to curl independently.
+    import csv
+    with (here/'study/sections.csv').open() as src:
+        rows=list(csv.DictReader(src))
+    widths=np.array([float(q['ref_width']) for q in rows])
+    stations=np.array([float(q['percent'])*2.95-150 for q in rows])
+    goal=np.interp(Y,stations,widths)/2
+    radius=np.zeros(len(Y))
+    for j,h in enumerate(Y):
+        radius[j]=max(abs(X)-np.abs(Y-h)*.82)
+    blend=k*smooth((Y+162)/50)*smooth((88-Y)/33)
+    X=X*(1+blend*(1.029*goal/np.maximum(1,radius)-1))
+    return np.stack([X,Y,Z],1)
 def palm():
-    xyz=np.mgrid[-144:146:3,-183:158:3,-126:94:3].astype('f')
+    xyz=np.mgrid[-177:179:3,-183:161:3,-126:94:3].astype('f')
     field=sculpt(*xyz)
     assert all(np.min(np.take(field,[0,-1],axis=i))>0 for i in range(3))
     v,t,*_=marching_cubes(field,0,allow_degenerate=False)
-    v=np.array(v*3+[-144,-183,-126],float)
-    # Curl the tips toward the palm and blunt the ends of the center toes.
-    high=np.maximum(v[:,1]-78,0)
-    v[:,1]-=.0036*high*high
-    v[:,2]-=.0021*high*high
+    v=np.array(v*3+[-177,-183,-126],float)
     # Retain the pad relief and finger valleys without hidden intersecting pieces.
     v[:,2]*=.49
     v,t=simplify(v,t,target_count=402,agg=8)
     v[:,2]/=.49
-    v[:,1]+=np.clip((v[:,1]-65)/60,0,1)*6
+    v[:,1]-=np.maximum(v[:,1]-100,0)**2*.0023
     # Pull the sewn valleys inward on the knuckle side.
-    gap=np.minimum(abs(v[:,0]),abs(abs(v[:,0])-67))
+    gap=np.minimum(abs(v[:,0]),abs(abs(v[:,0])-76))
     v[:,2]-=16*np.exp(-(gap/14)**2)*np.clip((v[:,1]+15)/70,0,1)*np.clip(v[:,2]/18,0,1)
     # Smooth the decimator's uneven edge spacing without shrinking the silhouette.
     adjacent=np.zeros((len(v),len(v)))
@@ -93,7 +136,7 @@ def heart():
     for r,lift in [(.94,9),(1,-3),(.78,-10)]:
         row=[]
         for px,py in pts:
-            x,y=px*r,py*r-42
+            x,y=px*1.19*r,py*1.17*r-42
             row.append([x,y,face_z(x,y)+lift])
         rows.append(row)
     # Concave caps triangulate about the interior, away from the notch.
@@ -115,12 +158,12 @@ def texture(items):
     atlas=xatlas.Atlas()
     atlas.add_mesh(v,f.astype('uint32'))
     opt=xatlas.PackOptions()
-    opt.resolution=512;opt.padding=4
+    opt.resolution=1024;opt.padding=4
     atlas.generate(pack_options=opt)
     remap,tri,uv=atlas[0]
     assert np.array_equal(remap[tri],f)
-    st=uv[tri]*512
-    finish.N=512
+    st=uv[tri]*968
+    finish.N=1024
     mask,ids,bc,*_=finish.surfaces(v,f,st)
     pts=np.einsum('ij,ijk->ik',bc,v[f[ids]])
     norms=L.unit(np.einsum('ij,ijk->ik',bc,n[f[ids]]))
@@ -132,33 +175,42 @@ def texture(items):
     # moving group, so the cuff never paints a shadow over the toes.
     cloth=L.nap[(y*1.25-z*.9).astype(int)%L.nap.shape[0],(x*1.27+z*.76).astype(int)%L.nap.shape[1]]
     color=np.array(list(L.palette.values()),float)[m[ids]]
-    color[key==8]=[255,87,174]
+    color[key==8]=[255,88,188]
     occ=np.zeros(len(pts))
     for q in [key<3,key>=3]:
         occ[q]=finish.shadows(v,f[(g<3) if key[q][0]<3 else (g>=3)],pts[q],fn[q])
-    color*=((1-.66*occ)*(1.12+.085*cloth+.045*np.sin((x+y+z)*.23)))[:,None]
-    # The thread is baked. Wrap the cuff crosses around both sides.
+    color*=((1-.66*occ)*(1.16+.126*cloth+.045*np.sin((x+y+z)*.23)))[:,None]
+    # Thread with rounded tips, contact darkening and light on its top.
     u=92*np.arctan2(x/94,abs(z)/72)
-    distance=np.abs(np.abs(u)-39)
-    d=np.maximum(abs(distance-abs(y+37)*.95)-3.4,np.maximum(abs(y+37)-21,distance-21))
-    d=np.where(key==1,d,100.)
+    d=np.full_like(x,1e3)
+    highlight=np.zeros_like(x)
+    def stitch(mask,u,v,cx,cy,dx,dy,r):
+        f=np.clip(((u-cx)*dx+(v-cy)*dy)/(dx*dx+dy*dy),-1,1)
+        dist=np.hypot(u-cx-f*dx,v-cy-f*dy)-r
+        on=mask & (dist<d)
+        d[on]=dist[on]
+        highlight[on]=np.exp(-((dist[on]+.64*r)/(.44*r))**2)
+    for slope in [-1,1]:
+        stitch(key==1,np.abs(u),y,41,-51,16,16*slope,4.6)
+        stitch(key==1,np.abs(u),y,109,-50,11,17*slope,4.2)
     pads=(key==3)&(z<0)&(norms[:,2]<-.18)
     rad=patch(x,y)
     color[pads]*=1-.38*np.exp(-((rad[pads]-1.04)/.13)**2)[:,None]
     strength=np.clip((1.025-rad)*17,0,1)*pads
     color+=strength[:,None]*(np.array([253,62,142])*(1+.11*cloth[:,None])-color)
-    # Finger creases run up into the back of the hand.
-    gap=np.minimum(abs(x),abs(abs(x)-69))
-    color*=1-(.57*(key==3)*np.exp(-(gap/6.5)**2)*np.clip((y+16)/48,0,1))[:,None]
-    off=x-9*np.sin(.027*(y+56))
-    seam=(z>0)&(key==3)&(y<58)
-    color[seam]*=(1-.64*np.exp(-abs(off[seam])/6))[:,None]
-    ticks=np.maximum(abs(off)-17,abs((y+.29*x+21)%42-21)-3.4)
-    d=np.where(seam,ticks,d)
-    color*=1-.28*np.exp(-np.maximum(d,0)/3)[:,None]
-    color+=(np.clip(.75-d*.5,0,1)[:,None])*(np.array([26,11,37])-color)
+    # Recess the curved seam under five visible bridges in the back.
+    ga=np.minimum(abs(x),abs(abs(x)-76))
+    color*=1-(.33*(key==3)*np.exp(-(ga/6.5)**2)*smooth((y+20)/44))[:,None]
+    off=x-seam(y)
+    back=(z>0)&(key==3)
+    color[back]*=(1-.64*np.exp(-abs(off[back])/4.8)+.13*np.exp(-((off[back]-6)/3)**2))[:,None]
+    for cy,w,slant in [(-126,15,4),(-85,15,4),(-40,16,4),(2,16,2),(47,8,-3)]:
+        stitch(back,x,y,seam(cy),cy,w,-slant,4)
+    color*=1-.32*np.exp(-np.maximum(d,0)/3)[:,None]
+    thread=np.array([31,14,42])+highlight[:,None]*[60,41,68]
+    color+=np.clip(.5-d*.85,0,1)[:,None]*(thread-color)
     pad=tuple(distance_transform_edt(~mask,return_indices=True,return_distances=False))
-    img=np.zeros((512,512,3),dtype='uint8')
+    img=np.zeros((1024,1024,3),dtype='uint8')
     img[mask]=np.uint8(np.clip(color,0,255))
     img=img[pad]
     Image.fromarray(img).save(here/'Fleece.png')
@@ -168,10 +220,12 @@ def export(items,st):
     start=0
     groups={}
     for i,m,v,t,b in items:
-        uv=st[start:start+len(t)]/512
+        uv=st[start:start+len(t)]/1024
         start+=len(t)
-        groups.setdefault(b,[]).append((i,m,v,t,b,uv))
-        packet.append([i,b,(v*K).tolist(),t.tolist(),uv.tolist()])
+        for j,name in enumerate(POSES if b=='Paw' else [b]):
+            positions=bend(v,j/(len(POSES)-1)) if b=='Paw' else v
+            groups.setdefault(name,[]).append((i,m,positions,t,b,uv))
+            packet.append([i,name,(positions*K).tolist(),t.tolist(),uv.tolist()])
     (out/'parts.json').write_text(json.dumps(packet))
     for name,group in groups.items():
         v,f,n,_,_=L.collect([q[:5] for q in group])
@@ -186,11 +240,14 @@ def export(items,st):
                     tangent=L.unit(np.cross(n[j],np.eye(3)[np.argmin(abs(n[j]))]))
                     file.write(struct.pack('<8f4b',*v[j],*n[j],*coord,*np.int32(np.round(tangent*127)),127))
             file.write(np.arange(len(f)*3,dtype='<u4').tobytes())
-    assert sum(q['triangles'] for q in data.values())<=600
+    assert all(sum(data[n]['triangles'] for n in ('Cuff','Pulse',name))<=600 for name in POSES)
+    data['poses']=POSES
     (here/'pieces.json').write_text(json.dumps(data,indent=2)+'\n')
+def flex(items,a):
+    return [(i,m,bend(v,a) if b=='Paw' else v,t,b) for i,m,v,t,b in items]
 def pose(items,a):
-    r=Rotation.from_euler('x',-(math.pi+.18)*(1-a)).as_matrix()
-    return [(i,m,v if b=='Cuff' else v@r.T+[0,-.752/K,(-.084-.10*a)/K],t,b) for i,m,v,t,b in items]
+    r=Rotation.from_euler('x',-(math.pi+.065)*(1-a)).as_matrix()
+    return [(i,m,v if b=='Cuff' else v@r.T+[0,-(.704+.009*a)/K,(-.064-.105*a)/K],t,b) for i,m,v,t,b in flex(items,a)]
 def render(items,tex,angle=0,scale=1.35,center=(0,-180,0),size=(512,552)):
     # proper XYZ conversion into the plane renderer's aft, right, up axes
     group=[(i,m,v[:,[2,0,1]],t,b) for i,m,v,t,b in items]

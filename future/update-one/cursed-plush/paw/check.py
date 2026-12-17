@@ -11,17 +11,45 @@ def meets(a,f,b,t):
     rays=np.roll(a[f],1,axis=1).reshape(-1,3)-x
     h=world.run(x.astype('f'),L.unit(rays).astype('f'),output=True)
     return np.count_nonzero((h['primID']>=0)&(h['tfar']<=np.linalg.norm(rays,axis=1)))
-hand,f=mesh('Paw')
 light,t=mesh('Pulse')
 cuff,k=mesh('Cuff')
-assert meets(light,t,hand,f)>0
-assert max(hand[:,0])-min(hand[:,0])<.96
-assert len(f)+len(t)+len(k)<=600
+def crossings(v,t):
+ a,b,c=v[t].transpose(1,0,2)
+ found=set()
+ for i,tri in enumerate(t):
+    for x,y in zip(tri,np.roll(tri,1)):
+        if x>=y:continue
+        d=v[y]-v[x]
+        h=np.cross(d,c-a)
+        det=np.einsum('ij,ij->i',b-a,h)
+        s=v[x]-a
+        u=(s*h).sum(1)
+        q=np.cross(s,b-a)
+        vv=q@d
+        r=((c-a)*q).sum(1)
+        bary=np.stack([u,vv,det-u-vv,r,det-r],1)
+        hits=np.where(((np.min(bary,1)>1e-11)|(np.max(bary,1)<-1e-11))&(t!=x).all(1)&(t!=y).all(1))[0]
+        for j in hits:found.add((int(x),int(y),int(j)))
+ return found
+hands=[]
+for name in POSES:
+    hand,f=mesh(name)
+    assert not crossings(hand.astype(float),f),name
+    assert meets(light,t,hand,f)>0
+    assert np.ptp(hand[:,0])<.96
+    assert len(f)+len(t)+len(k)<=600
+    hands.append(hand)
+    print(name, np.ptp(hand,axis=0).round(3),np.min(hand[:,2]))
+assert np.ptp(hands[-1][:,0])>1.16*np.ptp(hands[0][:,0])
+# Track the same fingertip vertices through the curl. Their height changes.
+tips=hands[-1][:,1]>.35
+assert (hands[0]-hands[-1])[tips,2].mean()<-.06
 samples=0
 for a in np.linspace(0,1,81):
+    hand=hands[round(smooth((a-.08)/.8)*(len(POSES)-1))]
     for sway,roll in [(0,0),(.24,.36),(-.24,.36),(.24,-.36),(-.24,-.36)]:
-        R=Rotation.from_euler('XZ',[-(math.pi+.18-sway)*(1-a),roll*(1-a)]).as_matrix()
-        p=hand@R.T+[0,-.752,-.084-.1*a]
+        R=Rotation.from_euler('XZ',[-(math.pi+.065-sway)*(1-a),roll*(1-a)]).as_matrix()
+        p=hand@R.T+[0,-.704-.009*a,-.064-.105*a]
         assert p[:,1].max()<-.06,(a,sway,roll)
         assert meets(p,f,cuff,k)>0,(a,sway,roll)
         samples+=1

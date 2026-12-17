@@ -4,7 +4,7 @@ Open [the sheet](measure.pdf) for the numbered layout, part sizes, motion limits
 
 ## Matching set
 
-[The paw and ghostly school supplies](sewing-box/underwing/README.md) are the current concept. The [paw pattern](paw/pattern.pdf) gives all three sizes and the four points on the wing. Run paw/pattern.py to resample body.mesh and write dimensions.json and the sheet. The [earlier object studies](sewing-box/README.md) were set aside. The paw is a rejected FlightTest trial. Review the [measured overlay](paw/study/comparison.pdf) before revising it.
+[The paw and ghostly school supplies](sewing-box/underwing/README.md) are the current concept. The [paw pattern](paw/pattern.pdf) gives all three sizes and the four points on the wing. Run paw/pattern.py to resample body.mesh and write dimensions.json and the sheet. The [earlier object studies](sewing-box/README.md) were set aside. The [curled and spread paw](paw/review/poses.pdf) replaces the rejected rigid hand. It uses the [measured overlay](paw/study/comparison.pdf) for the hanging shape.
 
 ## Sources and checks
 
@@ -44,7 +44,9 @@ The bake reuses three tufts from a wing tear in tuft.mesh with the same UVs. Stu
 
 ## Paw trial
 
-Only the existing local ThreeMaps FlightTest gets this art. From the paw folder run `python -B make.py` for the three pieces, `python -B check.py` for the sweep and `python -B trace.py` for the comparison. Along with the body tools, make.py uses scikit-image 0.24.0 and fast-simplification 0.1.12 in Vault/plush-tools. Run Blender 5.3 in background mode with `--python-exit-code 1 -P animate.py` for the editable motion and with `--python-exit-code 1 -P spectral.py` for the local violet copies of the ten school supplies. The latter checks the original dimensions and retains the local rotation basis. Run ../cache.ps1 before opening or refreshing the local trial. The packed Blender file is under Vault/PlushReview/Paw.
+The [current comparison](paw/review/poses.png) uses matching camera positions for [curled](paw/review/Hanging.jpg) and [spread](paw/review/PalmUp.jpg) in Play. The [side](paw/review/Turn.jpg) shows the tips curling under. Run `python -B review.py` to recompute the [18 widths](paw/review/widths.csv) and render the review. This assumes the same 1920 by 716 screenshots with the center cuff edge at row 205.
+
+Only the existing local ThreeMaps FlightTest gets this art. Seven poses share the palm's topology and color map. Paws.luau selects the visible shape on the same moving hand. It updates the palm center, restores the class size and disables collision, queries and touch on each change. The spread and return do not create extra visible parts. On the heavy reference the hand opens from 0.809 to 0.951 studs across. Medium and light remain at three quarters and half scale. The Blender file includes shape keys for editing the motion. From the paw folder run `python -B make.py` for the three pieces, `python -B check.py` for the sweep and `python -B trace.py` for the comparison. Along with the body tools, make.py uses scikit-image 0.24.0 and fast-simplification 0.1.12 in Vault/plush-tools. Run Blender 5.3 in background mode with `--python-exit-code 1 -P animate.py` for the editable motion and with `--python-exit-code 1 -P spectral.py` for the local violet copies of the ten school supplies. The latter checks the original dimensions and retains the local rotation basis. Run ../cache.ps1 before opening or refreshing the local trial. The packed Blender file is under Vault/PlushReview/Paw.
 
 The vault builder invokes paw/connect.py after the main body. Paws.luau draws the cuff, cloth and heart on the client with default skin attachment flags, and uses the existing class assignments. Ghost.luau keeps the tinted meshes in their own pool. The normal mesh is the fallback if loading is incomplete. Do not include these paths in a published game.
 

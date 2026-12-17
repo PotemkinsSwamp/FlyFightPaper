@@ -11,6 +11,7 @@ def install(module,patch,folder):
     spec=dict(mesh=json.loads((here/'pieces.json').read_text()),anchors=d['anchors'],
         scale={r['id']:d['scales'][r['class']] for r in catalog['weapons']},
         middle=[(a+c)/2 for a,c in zip(b['min'],b['max'])],length=b['max'][2]-b['min'][2])
+    spec['poses']=spec['mesh'].pop('poses')
     assert len(spec['scale'])==10
     code=(here/'Paws.luau').read_text().replace('PAW_DATA',json.dumps(spec,separators=(',',':'))).replace('/SET/',f'/{folder}/').replace('paw/',key()+'/')
     def skin(a,b):patch(module('SkinShapes'),a,b)
