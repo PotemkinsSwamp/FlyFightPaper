@@ -133,7 +133,7 @@ the camera leaves; less when 1st's emote ends the shot itself or covers the scre
 - Counted: claps, balls, throw-backs, and by how many players.
 - **Built and checked in Studio 2026-12-16** (PC, iPhone 7, iPad): [you throw](../../.planning/crowd/built-you-throw.jpg), [you won](../../.planning/crowd/built-you-won.jpg),
   [one smacks your screen](../../.planning/crowd/built-smack.jpg), [iPad](../../.planning/crowd/built-ipad.jpg). How it works: [modes and scoring](../systems/modes-and-scoring.md#the-winners-scene-clap-paper-balls-throw-back).
-  Its one picture (hands and a paper ball) waits for the upload, his go; until then players see none of it.
+  Its one picture (hands and a paper ball) is uploaded (his go, 2026-12-16); live after the next save and publish.
 
 ### 5. Pass a note (Alan's version)
 1. After a fold, either of the two may write one note to the other: type it, or pick a crayon doodle.

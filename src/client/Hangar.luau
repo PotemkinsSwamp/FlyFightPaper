@@ -118,7 +118,7 @@ function Hangar.warmSkins(getProfile)
 			local loadout = getLoadout()
 			local view = Instance.new("ViewportFrame")
 			-- About the hangar photo's size: a phone fetches a look only as sharp as it's drawn.
-			view.Size, view.Position, view.ImageTransparency, view.BackgroundTransparency, view.Interactable = UDim2.fromScale(0.45, 0.6), UDim2.fromScale(0.3, 0.2), 0.995, 1, false
+			view.Size, view.Position, view.ImageTransparency, view.BackgroundTransparency, view.Interactable = UDim2.fromScale(0.45, 0.6), UDim2.fromScale(0.3, 0.2), require(game.ReplicatedFirst.FlyFightPaper.Unseen), 1, false
 			local world = Instance.new("WorldModel")
 			world.Parent = view
 			local model = Instance.new("Model")
@@ -449,7 +449,7 @@ function Hangar.new(playerGui, api)
 			view:SetAttribute("PreviewReady", false)
 			view:SetAttribute("PreviewTrail", trailID)
 			-- Keep the viewport drawing while the last photo covers it. This starts streaming the engine's PBR packs.
-			view.ImageTransparency = 0.995
+			view.ImageTransparency = require(game.ReplicatedFirst.FlyFightPaper.Unseen)
 			view.ZIndex, view.Name, view.BackgroundTransparency = 2, "PlanePreview", 1
 			view.Position, view.Size = UDim2.fromOffset(vx, vy), UDim2.fromOffset(vw, vh)
 			-- Softer fill and a warm key light so the folds show shading instead of flat colour.

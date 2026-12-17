@@ -451,19 +451,9 @@ function FoldCam.start(getPlane)
 		local own = shot.folder.Parent and shot.folder:FindFirstChild("Root") and shot.folder.Root:FindFirstChild("PilotName")
 		if own then own.Enabled = on end
 	end
-	-- The pictures Loading keeps drawn 99% see-through so they stay loaded (KeepDrawn, KeepDrawnPlay) stack into a faint
-	-- shape at the left over the shot (Alan 2026-12-04, as in the winners' scene): hidden while the fold cam shows.
-	local function keptDrawn(on)
-		if Root:GetAttribute("Cutscene") then return end -- (the winners' scene has them)
-		for _, name in { "KeepDrawn", "KeepDrawnPlay" } do
-			local layer = Players.LocalPlayer.PlayerGui:FindFirstChild(name)
-			if layer then layer.Enabled = on end
-		end
-	end
 	function stop()
 		if not shot then return end
 		if shot.mine then Report.view("fold cam", os.clock() - shot.began) end
-		keptDrawn(true)
 		ownTag(true)
 		for _, thing in made do thing:Destroy() end
 		table.clear(made); reactButton = nil
@@ -496,7 +486,6 @@ function FoldCam.start(getPlane)
 	function FoldCam.show(folder, who, mine, weapon)
 		stop()
 		shot = { folder = folder, who = who, mine = mine, weapon = weapon, began = os.clock() - (mine and 0 or WAIT) }
-		keptDrawn(false)
 	end
 
 	Root:WaitForChild("CombatEvents").OnClientEvent:Connect(function(events)

@@ -247,6 +247,8 @@ score strip or "Tap for standings" opens and closes it. One cream board, a torn 
 yours yellow. A team round: red left, blue right, each with its score, places inside the team. Equal points: more folds, then more assists, then fewer crashes; the score strip's place goes by the same order (`ScoreRows`).
 - **While it is open** the mouse is free, steering and triggers are off, the plane flies on where it aimed and can be hit. Closing it gives the aim back. Only the score strip
   stays over it; the rest of the flying screen steps away. A menu, a lesson or the end of the round puts it away, so the mouse is never left free.
+- **Between matches** (from the report card until the next round; not over the winners' scene) it opens too, with the last match's numbers and only Mute and Mute all
+  (Alan 2026-12-16). On a phone "Tap for standings" is there from the vote on; during the report card only Tab opens it.
 - **Click a pilot:** Challenge, Bounty and Mute open under their strip, and that column closes up to make room. A button that can't be used is grey and says why ("Asked", "It's on!",
   "1 at a time", "Has one", "1 per match", "Need 100", "All muted"). A teammate has only Mute (without voice chat: "On your team"). Yourself: nothing.
 - **Tags,** one per pilot, the first that fits: WANTED, BOUNTY and its Paper, CHALLENGE, RIVAL, MUTED. Right of the name; under a long one, so the name stays big.
@@ -401,6 +403,7 @@ The full look brief is in [Art direction](../vision/ART_DIRECTION.md) ("Menu and
 | `src/first/UIAssets.luau` | Uploaded menu and HUD image IDs (in ReplicatedFirst, so the loading screen can fetch them first; `src/shared/UIAssets.luau` points to it) |
 | `src/shared/UIAssets.luau` | One line: returns `src/first/UIAssets.luau` |
 | `src/first/UISheets.luau` | Menu sheets (written by `tools/ui_sheets.py`): packed piece id -> its sheet and spot; `first/LoadingFirst` points every label showing one at its sheet |
+| `src/first/Unseen.luau` | How see-through a picture is while it is only kept ready: the one number that never shows as a ghost (a commit with another is stopped) |
 | `src/first/BoardPlate.luau` | Draws a menu board (the 2x2 background tiles) as a picture on a flat card inside the menu's own ViewportFrame: Roblox sends 3D pictures GPU-compressed (~7x smaller than as menu pictures). Used by `PaperUI.screen`, `first/LoadingFirst` and `Loading` (preloads) |
 | `src/first/MenuArt.luau` | Menu-only pieces (the "3d" group in `first/UISheets`, never on screen while flying) drawn as pictures on flat cards inside little ViewportFrames: downloaded GPU-compressed. `first/LoadingFirst` calls it for every label; `Loading` preloads those files as full-size cards |
 | `src/shared/Lines.luau` | Rotating event lines (plane down, landing, desk service, kill feed, between rounds); one is picked at random, never twice in a row ([decision](../decisions/2026-10-17-fresh-rotating-lines.md)) |

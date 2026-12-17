@@ -40,6 +40,8 @@ function Spec.run()
 		assert(said({ asked = true, bountyOk = true, bountySet = true, voice = true, muted = true }) == "Asked-,1 per match-,Unmute")
 		assert(said({ challengedBy = true, asked = true, bountyOk = true, theirBounty = true, bountySet = true }) == "It's on!-,Has one-")
 		assert(said({ bountyOk = true, paper = 60, voice = true, mutedAll = true }) == "1 at a time-,Need 100-,All muted-")
+		assert(said({ over = true, challengeOk = true, bountyOk = true, voice = true }) == "Mute") -- between matches
+		assert(said({ over = true, challengeOk = true, bountyOk = true }) == "")
 		assert(said({ challengeOk = true }) == "Challenge") -- (an account that may not trade has no Bounty button at all)
 	end)
 	return output

@@ -261,7 +261,7 @@ function TreasureMap.new(playerGui, api)
 	collect.ZIndex, collect.Visible = 4, false
 	-- The engine drops pictures nothing draws (first/LoadingFirst), so a hidden button's words showed before its strip:
 	-- the strip stays drawn, all but see-through, where the button will be.
-	PaperUI.image(sheet, "CollectKeep", Assets.hangar.buttonGreen, 1400, 938, 350, 96).ImageTransparency = 0.99
+	PaperUI.image(sheet, "CollectKeep", Assets.hangar.buttonGreen, 1400, 938, 350, 96).ImageTransparency = require(game.ReplicatedFirst.FlyFightPaper.Unseen)
 
 	-- `shown`: how far along the trail the map draws; it runs after `goal`, where today's play has got. It starts where
 	-- the plane waits before the first stop (not on the Start flag).

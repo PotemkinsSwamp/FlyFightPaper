@@ -171,6 +171,8 @@ return {
 		prizePaper = "rbxassetid://119956883376895",
 		-- The bounty notice's torn paper target mark, 512 x 512 (MatchNotices; .planning/interactions/bounty; Alan's go 2026-12-16).
 		bountyTarget = "rbxassetid://81235411628480",
+		-- The winners' crowd: clapping hands | a paper ball, 256 each (tools/art/crowd.py; uploaded 2026-12-16, Alan's go).
+		crowd = "rbxassetid://127839112872931",
 	},
 	-- The reactions' crayon sheets and their folding (tools/art/reactions.py; uploaded 2026-12-16, Alan's go).
 	reactions = { sheets = "rbxassetid://79096783448444", folds = { "rbxassetid://112418686335037", "rbxassetid://112555061281267" } },

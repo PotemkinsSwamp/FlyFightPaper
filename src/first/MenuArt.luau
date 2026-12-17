@@ -44,7 +44,7 @@ function MenuArt.preload(id, parent)
 	if not size then return nil end
 	local view, texture = card(id, size, Vector2.zero, Vector2.new(size[1], size[2]))
 	view.AnchorPoint, view.Position, view.Size = Vector2.zero, UDim2.fromScale(0, 0), UDim2.fromOffset(size[1], size[2])
-	view.ImageTransparency, view.Parent = 0.99, parent
+	view.ImageTransparency, view.Parent = require(script.Parent:WaitForChild("Unseen")), parent
 	return texture
 end
 

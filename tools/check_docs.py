@@ -50,6 +50,18 @@ def code_map():
     return problems
 
 
+def ghosts():
+    """A picture kept ready is drawn, so it must be drawn at first/Unseen's strength: at 0.99 it shows as a ghost
+    (Alan, 2026-12-17). Any other nearly see-through number on a picture stops the commit."""
+    found = []
+    for file in sorted((ROOT / "src").rglob("*.luau")):
+        for n, line in enumerate(file.read_text(encoding="utf-8").splitlines(), 1):
+            code = line.split("--")[0]
+            if re.search(r"ImageTransparency[^<>]*=[^=]*\b0?\.9[5-9]\d*", code) or re.search(r"\bKEPT\b\s*=\s*0?\.9", code):
+                found.append(f"{file.relative_to(ROOT)}:{n}: a nearly see-through picture shows as a ghost: use src/first/Unseen.luau")
+    return found
+
+
 def main():
     pages = [ROOT / "AGENTS.md", ROOT / "README.md", ROOT / "state" / "STATE.md", *sorted((ROOT / "docs").rglob("*.md"))]
     problems = []
@@ -73,7 +85,7 @@ def main():
     for md in sorted((ROOT / "docs").rglob("*.md")):
         if md.resolve() not in seen:
             problems.append(f"{md.relative_to(ROOT)}: not reachable from docs/HOME.md")
-    problems += code_map()
+    problems += code_map() + ghosts()
     print("\n".join(problems) or f"docs OK: {len(seen)} pages reachable, every link works, every code file is on a page")
     return 1 if problems else 0
 

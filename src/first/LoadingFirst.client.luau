@@ -47,7 +47,7 @@ local function image(id)
 	local label = Instance.new("ImageLabel")
 	-- Drawn about as big as the screen draws them: a phone fetches a picture only as sharp as its drawn size (2026-10-25:
 	-- at 8 x 8 px the art "loaded" in 0.5 s as postage stamps, and the loading screen stayed blurry for 30 s).
-	label.Image, label.Size, label.BackgroundTransparency, label.ImageTransparency = id, UDim2.fromScale(0.5, 0.5), 1, 0.99
+	label.Image, label.Size, label.BackgroundTransparency, label.ImageTransparency = id, UDim2.fromScale(0.5, 0.5), 1, require(script.Parent:WaitForChild("Unseen"))
 	label.Parent = keep
 	fit(label) -- now, not when the watcher hears of it: the preload below fetches whatever the label shows
 	return MenuArt.fetchable(label) -- (its 3D card's picture, for a menu-only piece: first/MenuArt)
@@ -56,7 +56,7 @@ local first = { image(menu.title), image(results.xpCard), image(results.xpFill),
 -- The board comes the way the screens draw it (first/BoardPlate), full screen: as a menu picture it would be a second,
 -- ~7x bigger download of the same art.
 local board, tiles = require(script.Parent:WaitForChild("BoardPlate")).new(menu.bg)
-board.Size, board.ImageTransparency, board.Parent = UDim2.fromScale(1, 1), 0.99, keep
+board.Size, board.ImageTransparency, board.Parent = UDim2.fromScale(1, 1), require(script.Parent:WaitForChild("Unseen")), keep
 for _, decal in tiles do table.insert(first, decal) end
 local font = Instance.new("TextLabel") -- (the font loads through a label that uses it)
 font.FontFace, font.Text = Font.new("rbxasset://fonts/families/Kalam.json", Enum.FontWeight.Bold), "Loading"

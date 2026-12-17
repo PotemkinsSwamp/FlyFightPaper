@@ -33,7 +33,7 @@ local QUICK = TweenInfo.new(0.18, Enum.EasingStyle.Quad, Enum.EasingDirection.In
 local SPIN_SECONDS, SPIN_TURNS = 4.2, 6
 local UNDER = 760 -- how far below its resting place the chest waits, out of sight
 local WIDER, TALLER = 1.07, 1.03
-local KEPT = 0.99 -- a picture nothing draws is dropped by the engine: "hidden" ones stay drawn, all but see-through
+local KEPT = require(game.ReplicatedFirst.FlyFightPaper.Unseen) -- a picture nothing draws is dropped by the engine: "hidden" ones stay drawn, all but see-through
 local LIGHT = 0.4 -- the rays lie on the open lid, behind the prizes: this see-through
 
 function PickOne.length(seconds) -- in minutes only, never hours (Alan 2026-12-01): 1800 -> "30 min", 3840 -> "64 min"

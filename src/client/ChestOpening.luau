@@ -200,7 +200,7 @@ local function showPrize(request)
 		end
 	end
 	local view = Instance.new("ViewportFrame")
-	view.Name, view.AnchorPoint, view.BackgroundTransparency, view.ImageTransparency = "PrizePreview", Vector2.new(.5,.5), 1, 0.995
+	view.Name, view.AnchorPoint, view.BackgroundTransparency, view.ImageTransparency = "PrizePreview", Vector2.new(.5,.5), 1, require(game.ReplicatedFirst.FlyFightPaper.Unseen)
 	view.Ambient,view.LightColor,view.LightDirection = Color3.fromRGB(145,144,151),Color3.fromRGB(255,247,232),Vector3.new(-.6,-1,-.4)
 	view.ZIndex,view.Parent=4,stage
 	local animate, failed

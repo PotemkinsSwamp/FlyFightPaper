@@ -680,6 +680,9 @@ mistake would be easy to make twice.
   solid on the main menu; in a match its index card showed the loadout picture through it, while a plain ImageLabel of
   the same picture drew solid. Roblox says a CanvasGroup goes blank past its memory cap and only flattens under Sibling
   ZIndexBehavior (switching to Sibling didn't help). Don't use CanvasGroup for game UI; grow a plain frame instead.
+- **Ghost pictures on the screen: the cause and the one fix** (2026-12-17; it replaces hiding them scene by scene, below). A picture must be drawn to stay loaded, and at 0.99
+  see-through it shows. At 0.9999 it loads, stays loaded and shows within a frame, and the screen changes by exactly 0 (60 stacked on black, measured on the captured pixels;
+  0.99 gave 55 of 255). Always `src/first/Unseen.luau`; `tools/check_docs.py` stops a commit with any other number.
 - **The 99%-see-through kept-drawn pictures show in a dark scene** (winners' scene, 2026-11-30). `KeepDrawn` and
   `KeepDrawnPlay` sit over the 3D world; in a lit room 1% is invisible, against a black room the Training picture's
   words read. Any new dark or black scene hides them while it runs (`WinnersCutscene.keptDrawn`). A faint shape only in

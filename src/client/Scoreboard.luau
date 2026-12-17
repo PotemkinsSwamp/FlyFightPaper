@@ -2,7 +2,8 @@
 -- one cream board, every pilot on a torn strip of their own in two columns of six; a team round has a team per column. Tab,
 -- the match strip or "Tap for standings" opens it (Root's StandingsOpen). While it is open the mouse is free and the
 -- triggers are off (FlightController, CombatController), the plane flies on and can be hit. Click a pilot: Challenge, Bounty
--- and Mute open under their strip, and the strips close up to make room.
+-- and Mute open under their strip, and the strips close up to make room. Between matches it opens too, with the last match's
+-- numbers and only Mute and Mute all (Alan 2026-12-16: everyone hears everyone then, and the report card has no buttons).
 -- ScoreRows says who stands where and what each button may do. Every paper is one the game already had, recoloured and
 -- pieced together (Alan 2026-12-16: "they just need to be recolored and rearranged"); pins only on the title.
 local Players = game:GetService("Players")
@@ -257,8 +258,9 @@ function Scoreboard.start()
 
 	local function drawUnder(p, mine, teamRound)
 		local plane = planeOf(p.actorId)
+		local over = state.snap.phase ~= "ACTIVE"
 		local actions = ScoreRows.actions({
-			teammate = teamRound and mine ~= nil and mine.teamId == p.teamId, voice = player:GetAttribute("VoiceOn") == true,
+			over = over, teammate = teamRound and mine ~= nil and mine.teamId == p.teamId, voice = player:GetAttribute("VoiceOn") == true,
 			muted = muted(p.actorId), mutedAll = player:GetAttribute("MutedAll") == true,
 			challengeOk = player:GetAttribute("ChallengeOk") == true and player:GetAttribute("ChallengeId") == nil,
 			challengedBy = player:GetAttribute("ChallengeId") == p.actorId, asked = state.asked[p.actorId],
@@ -267,7 +269,7 @@ function Scoreboard.start()
 			paper = player:GetAttribute("Paper") or 0, least = Economy.bounty.min,
 		})
 		ui.who, ui.off = { id = p.actorId, name = p.displayName, level = p.level, prestige = p.prestige }, {}
-		ui.nothing.Visible = #actions == 0
+		ui.nothing.Visible, ui.nothing.Text = #actions == 0, over and "Match over" or "On your team"
 		for _, strip in ui.buttons do strip.Visible = false end
 		local w, gap = M.button[1], M.button[3]
 		local x = (M.under[1] - #actions * w - (#actions - 1) * gap) / 2 + w / 2
@@ -319,11 +321,14 @@ function Scoreboard.start()
 		dress(ui.muteAll, all and "blue" or "red")
 	end
 
-	-- Open only in a running round with no menu or lesson up; anything else puts it away, so the mouse is never left free.
+	-- Open in a running round, and from the report card until the next one starts (not over the winners' scene), with no menu
+	-- or lesson up; anything else puts it away, so the mouse is never left free.
+	local OPEN = { ACTIVE = true, RESULTS = true, VOTE = true, COUNTDOWN = true }
 	local function update()
 		local snap = state.snap
 		local asked = Root:GetAttribute("StandingsOpen") == true
-		local open = asked and player:GetAttribute("InMatch") and snap ~= nil and snap.phase == "ACTIVE" and snap.pilots ~= nil
+		local open = asked and player:GetAttribute("InMatch") and snap ~= nil and OPEN[snap.phase] and snap.pilots ~= nil
+			and Root:GetAttribute("Cutscene") ~= true
 			and not Root:GetAttribute("TutorialOpen") and not Root:GetAttribute("OverlayOpen")
 		if asked and not open then close(); return end -- (that change comes back here)
 		if open and not cover.Visible then
@@ -339,11 +344,11 @@ function Scoreboard.start()
 	PaperUI.onPhone(function(phone) build(phone); render() end)
 	Root:WaitForChild("RoundView").OnClientEvent:Connect(function(snap)
 		if snap.matchId ~= state.matchId then state.matchId, state.asked = snap.matchId, {} end
-		if state.snap and snap.phase ~= state.snap.phase then close() end -- each round starts with it closed
+		if state.snap and snap.phase ~= state.snap.phase and (snap.phase == "ACTIVE" or state.snap.phase == "ACTIVE") then close() end -- each round starts and ends with it closed
 		state.snap = snap
 		update()
 	end)
-	for _, name in { "StandingsOpen", "OverlayOpen", "TutorialOpen" } do Root:GetAttributeChangedSignal(name):Connect(update) end
+	for _, name in { "StandingsOpen", "OverlayOpen", "TutorialOpen", "Cutscene" } do Root:GetAttributeChangedSignal(name):Connect(update) end
 	for _, name in { "VoiceOn", "MutedAll", "Muted", "ChallengeOk", "ChallengeId", "BountySet", "BountyOk", "Paper", "RivalId" } do
 		player:GetAttributeChangedSignal(name):Connect(function() render() end)
 	end

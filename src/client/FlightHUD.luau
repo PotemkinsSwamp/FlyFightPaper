@@ -784,9 +784,10 @@ function HUD.start(getPlane, action)
 		local menuRight = menuButton and menuButton.Visible and not Root:GetAttribute("StandingsOpen") and menuButton.AbsolutePosition.X + menuButton.AbsoluteSize.X or 0
 		local middle, normal = workspace.CurrentCamera.ViewportSize.X / 2, ScreenFit.scale(ScreenFit.HUD)
 		top.UIScale.Scale = math.clamp((middle - menuRight - ScreenFit.GAP * 2) / (round.Size.X.Offset / 2), 0.2, phone and math.max(normal, 0.6) or normal)
-		top.Position = UDim2.fromOffset(middle, 8)
+		-- (the smallest phones, 667 points wide: even at its least size it would start under the Menu strip, so it moves over)
+		top.Position = UDim2.fromOffset(middle + math.max(0, menuRight + ScreenFit.GAP - (middle - math.max(round.Size.X.Offset, 372) / 2 * top.UIScale.Scale)), 8) -- (372: "Tap for standings")
 		feed.Position = phone and UDim2.new(1, -8, 0, 8) or UDim2.new(1, -16, 0, 10)
-		tapPaper.Visible = touch and round.Visible and playing and not watching and not Root:GetAttribute("StandingsOpen") -- (the live standings show only while a round is on)
+		tapPaper.Visible = touch and round.Visible and (playing or Root:GetAttribute("VoteOpen") or Root:GetAttribute("NextRoundUp")) and not watching and not Root:GetAttribute("StandingsOpen") -- (and between matches, to mute somebody)
 		for _, piece in { capture, status, threat, lockInfo } do
 			local x, y, fit = ScreenFit.place(piece)
 			piece.Position, piece.Fit.Scale = UDim2.new(0.5, x, 0, y), fit

@@ -143,7 +143,7 @@ local function run()
 				if not seen[v[1]] then
 					for _, id in v do seen[id] = true end
 					local board, decals = BoardPlate.new(v)
-					board.Size, board.ImageTransparency = UDim2.fromScale(1, 1), 0.99
+					board.Size, board.ImageTransparency = UDim2.fromScale(1, 1), require(game.ReplicatedFirst.FlyFightPaper.Unseen)
 					for _, decal in decals do show[decal] = board; table.insert(into, decal) end
 				end
 			elseif type(v) == "table" then walk(v, into, flatOnly)
@@ -168,7 +168,7 @@ local function run()
 	if keepDrawn then
 		for _, label in menus do
 			if not label:IsA("ImageLabel") then continue end -- (boards and 3D cards: drawn when their turn comes)
-			label.Size, label.BackgroundTransparency, label.ImageTransparency = UDim2.fromScale(0.5, 0.5), 1, 0.99 -- (real size: see first/LoadingFirst)
+			label.Size, label.BackgroundTransparency, label.ImageTransparency = UDim2.fromScale(0.5, 0.5), 1, require(game.ReplicatedFirst.FlyFightPaper.Unseen) -- (real size: see first/LoadingFirst)
 			show[label] = label
 		end
 	end
@@ -302,7 +302,7 @@ local function run()
 			if show[item] then -- a board or a 3D card: drawn until the whole load is done, like the menus'
 				if keepDrawn and keepDrawn.Parent then show[item].Parent = keepDrawn end
 			elseif item:IsA("ImageLabel") then
-				item.Size, item.BackgroundTransparency, item.ImageTransparency = UDim2.fromScale(0.5, 0.5), 1, 0.99
+				item.Size, item.BackgroundTransparency, item.ImageTransparency = UDim2.fromScale(0.5, 0.5), 1, require(game.ReplicatedFirst.FlyFightPaper.Unseen)
 				item.Parent = keepPlay
 			end
 		end

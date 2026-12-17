@@ -311,7 +311,7 @@ function RoundEnd.start()
 	local vote = Instance.new("Frame")
 	-- Below the match strip, which shows the vote lap's clock (Alan 2026-10-23: the cards covered it).
 	vote.Name, vote.BackgroundTransparency, vote.Size, vote.Position, vote.Parent = "Vote", 1, UDim2.fromOffset(1920, 300), UDim2.fromOffset(0, 80), sheet
-	PaperUI.phone(vote, { Position = UDim2.fromOffset(0, 190) })
+	PaperUI.phone(vote, { Position = UDim2.fromOffset(0, 222) }) -- (under "Tap for standings")
 	local voteHelp = words(vote, "Help", "", 360, 186, 1200, 50, 36)
 	-- Phones: the help line and the cards' words were about 13 points (2026-10-29 check); taller cards, ~17-point words.
 	PaperUI.phone(voteHelp, { Position = UDim2.fromOffset(110, 236), Size = UDim2.fromOffset(1700, 80), TextSize = 64 })
@@ -323,10 +323,12 @@ function RoundEnd.start()
 		strips[i] = button(vote, "Vote" .. mode[1], UIArt.results.strip[mode[3]], "", 330 + (i - 1) * 430, 50, 400, 130, (i - 2) * 1.5, function()
 			Root.RoundAction:FireServer("vote", mode[1])
 		end, 38)
-		PaperUI.phone(strips[i], { Size = UDim2.fromOffset(400, 170), Position = strips[i].Position + UDim2.fromOffset(0, 20) })
-		PaperUI.phone(strips[i].Label, { TextScaled = true }) -- as big as fits, up to 50 ("3  Airspace Control" is long)
+		-- (a phone's are wider, so the paper is as tall as its two lines: they stuck out of it, 2026-12-16)
+		PaperUI.phone(strips[i], { Size = UDim2.fromOffset(570, 170), Position = UDim2.fromOffset(960 + (i - 2) * 600, 135) })
+		PaperUI.phone(strips[i].Label, { TextScaled = true, LineHeight = 0.72, Position = strips[i].Label.Position + UDim2.fromOffset(0, 12) }) -- as big as fits, up to 50 ("3  Airspace Control" is long)
 		local most = Instance.new("UITextSizeConstraint")
 		most.MaxTextSize, most.Parent = 50, strips[i].Label
+		PaperUI.phone(most, { MaxTextSize = 46 })
 	end
 
 	local state = { phase = nil, snap = nil, stage = "banner", profileXP = nil, mine = nil, minePage = 1, cardAt = 0 }

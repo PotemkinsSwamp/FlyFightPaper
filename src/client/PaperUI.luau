@@ -418,7 +418,7 @@ end
 
 -- Draws a picture small and almost see-through for `seconds`, under every screen. Fetching a picture (PreloadAsync)
 -- is not enough: one that was never drawn still takes ~0.3 s to show the first time, one drawn once shows in two
--- frames, also after it has gone again (Play 2026-12-12). 0.99, not 1: the engine doesn't fetch what isn't drawn.
+-- frames, also after it has gone again (Play 2026-12-12). How see-through: first/Unseen.
 function PaperUI.warm(id, seconds, playerGui)
 	local gui = playerGui:FindFirstChild("Warm")
 	if not gui then
@@ -426,7 +426,7 @@ function PaperUI.warm(id, seconds, playerGui)
 		gui.Name, gui.ResetOnSpawn, gui.DisplayOrder, gui.Parent = "Warm", false, -10, playerGui
 	end
 	local twin = Instance.new("ImageLabel")
-	twin.Image, twin.BackgroundTransparency, twin.ImageTransparency, twin.Size = id, 1, 0.99, UDim2.fromOffset(64, 64)
+	twin.Image, twin.BackgroundTransparency, twin.ImageTransparency, twin.Size = id, 1, require(game.ReplicatedFirst.FlyFightPaper.Unseen), UDim2.fromOffset(64, 64)
 	twin.Parent = gui
 	task.delay(seconds, function() twin:Destroy() end)
 	return twin
@@ -501,7 +501,7 @@ function PaperUI.fetch(late, same, playerGui, long)
 		if ready[i] then continue end
 		for _, label in same[ids[i]] do
 			if label.ImageTransparency ~= 0 then continue end
-			label.ImageTransparency = 0.99
+			label.ImageTransparency = require(game.ReplicatedFirst.FlyFightPaper.Unseen)
 			task.spawn(function()
 				local since = os.clock()
 				while label.Parent and not label.IsLoaded and os.clock() - since < 10 do task.wait(0.05) end
