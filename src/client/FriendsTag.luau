@@ -1,7 +1,7 @@
 -- The friends tag (Alan 2026-11-30, docs/decisions/2026-11-30-bring-friends.md): a paper scrap with a crayon smiley and
 -- the friends' Paper bonus, 10% per friend in FriendsHere (the server's count, RoundRuntime:friendsTag): "0%" to "+50%".
 -- On the main menu it is pinned on the board (MenuBoard: under the photo on a PC, under the right-hand strips on a
--- phone). In a match it floats: on a PC in Roblox's top bar right of the Menu strip; on a phone bottom-right at the desk
+-- phone). In a match it floats: on a PC in Roblox's top bar right of the Menu strip; on a phone or an iPad above Repair at the desk
 -- and bottom-left while flying. A tap opens Roblox's invite window (those invites count for the invite gift like any
 -- other), except while flying: then it only shows, faded almost out, and takes no touches (the steering stick is under
 -- it on a phone).
@@ -74,7 +74,8 @@ function FriendsTag.start(playerGui, where)
 		gui.Enabled = spot ~= nil and not Root:GetAttribute("TutorialRoom") and not Root:GetAttribute("WinnersMoment")
 			and not Root:GetAttribute("LensCovered") and not Root:GetAttribute("StandingsOpen")
 		if not gui.Enabled then return end
-		if PaperUI.isPhone() then
+		local view = gui.AbsoluteSize -- (an iPad's narrow screen: in the top bar it lay over the match strip, 2026-12-16)
+		if PaperUI.isPhone() or view.X < view.Y * 1.5 then
 			-- Smaller on a phone (Alan: "it doesn't need to be big"), in its corner 8 points in.
 			local corner = spot == "desk" and Vector2.new(1, 1) or Vector2.new(0, 1)
 			tag.Size = UDim2.fromOffset(100, 38)

@@ -1,0 +1,24 @@
+{
+  "path": "operations/9f11fe29-ca48-4ea6-8e9f-105f112b1d4d",
+  "operationId": "9f11fe29-ca48-4ea6-8e9f-105f112b1d4d",
+  "done": true,
+  "response": {
+    "path": "assets/112555061281267",
+    "revisionId": "1",
+    "revisionCreateTime": "2026-12-17T03:19:01.411Z",
+    "assetId": "112555061281267",
+    "displayName": "FFP reactions folds-2",
+    "description": "Retained FlyFightPaper classroom art, resized to a shared 1024-pixel atlas.",
+    "assetType": "Image",
+    "creationContext": {
+      "creator": {
+        "userId": "52064999"
+      }
+    },
+    "moderationResult": {
+      "moderationState": "Reviewing"
+    },
+    "state": "Active",
+    "isPublished": true
+  }
+}

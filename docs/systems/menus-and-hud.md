@@ -6,7 +6,7 @@ Every screen is made of classroom crafts: a bulletin-board main menu, a kraft-fo
 ## Where it stands (2026-12-04)
 **Phones and the desk (2026-12-04, Alan's phone-view notes; seen in Claude's Play on iPhone 16 Pro Max / 17 Pro and 1080p):**
 the desk's Repair / Fresh plane / Full refold / Customize sit at the bottom right, Customize level with LAUNCH (PC too,
-`DeskHangar` `rightUsed`); on a phone the friends tag sits above Repair (`FriendsTag`), the four left strips are 420 x 112
+`DeskHangar` `rightUsed`); on a phone, and on an iPad's narrow screen since 2026-12-16, the friends tag sits above Repair (`FriendsTag`), the four left strips are 420 x 112
 and 124 apart, the Missions strip (PC too since 2026-12-04; the PC drop-down list is gone) opens the Mission Planner
 over the game (`MissionsScreen.float`, X back to the game; a red "!" on the strip while a mission waits to be claimed), the Menu button is a narrow yellow scrap
 (`settings.tag`) whose tap area calls `Menu.pause`, and the match strip is one line in the middle, as big as the room

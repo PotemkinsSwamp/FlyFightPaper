@@ -16,6 +16,7 @@ local PaperUI = require(script.Parent.PaperUI)
 local NameLine = require(script.Parent.NameLine)
 local Audio = require(script.Parent.Audio)
 local Report = require(script.Parent.Report)
+local Touch = require(script.Parent.TouchControls)
 local blocked = require(script.Parent.MatchNotices).busy -- (a menu, the fold cam, the winners' scene, the vote)
 
 local Reactions = {}
@@ -36,6 +37,7 @@ local KEYS = { [Enum.KeyCode.One] = 1, [Enum.KeyCode.Two] = 2, [Enum.KeyCode.Thr
 local gui, tray, phase
 local tickets = {} -- [pilot's id] = true: a fold between you two, and yours for them is still unused
 local arrivals, opening = {}, false
+local corner = false -- a phone's top right corner is taken by one that has arrived at the desk
 
 local function unit()
 	local view = workspace.CurrentCamera.ViewportSize
@@ -99,30 +101,38 @@ end
 -- ===== The six to pick from =====
 function Reactions.can(id) return Art ~= nil and tickets[id] == true and phase == "ACTIVE" end
 function Reactions.isOpen(id) return tray ~= nil and (id == nil or tray.id == id) end
+-- (a phone at the desk: the six lie where the match tips go, so the tip waits)
+function Reactions.overTip() return tray ~= nil and not tray.air and PaperUI.isPhone() end
 function Reactions.close()
 	if tray then tray.frame:Destroy(); tray = nil end
 end
 -- The right side of the screen (its right edge and its middle), at the desk over the buttons that start halfway down there.
--- A phone has no room there: at the desk the six sit between the stats sheet and the buttons, in flight they are smaller,
--- over the touch buttons.
+-- A phone has no room there: at the desk the six sit between the stats sheet and the buttons; in flight they are smaller,
+-- in the top right corner over the touch buttons, and the kill messages that live there wait (see the Heartbeat).
 local function place(now)
 	local view, u = workspace.CurrentCamera.ViewportSize, unit()
-	if not PaperUI.isPhone() then return view.X - 24, view.Y * (atDesk(now) and 0.32 or 0.42), u end
-	if atDesk(now) then return view.X * 0.545 + W / 2 * u, view.Y * 0.33, u end
-	if now == "FLYING" or now == "TAKEOFF" then return view.X - 70, view.Y * 0.23, u * 0.8 end
-	return view.X - 70, view.Y * 0.36, u
+	local flying = now == "FLYING" or now == "TAKEOFF"
+	if not PaperUI.isPhone() then -- (a tablet's narrow screen: smaller in flight, clear of "+100 FOLD")
+		return view.X - 24, view.Y * (atDesk(now) and 0.32 or 0.42), flying and view.X / view.Y < 1.5 and u * 0.8 or u
+	end
+	if atDesk(now) then return view.X * 0.56 + W / 2 * u, view.Y * 0.39, u end
+	if flying then
+		u = math.max(u * 0.8, PaperUI.TAP / SHEET)
+		return view.X - 16, 6 + H / 2 * u, u
+	end
+	return view.X - 16, view.Y * 0.36, u
 end
 
 local function send(kind)
-	local id, spot, u = tray.id, nil, unit()
+	local id, spot, size, u = tray.id, nil, nil, unit()
 	for _, child in tray.frame:GetChildren() do
-		if child.Name == kind then spot = child.AbsolutePosition + child.AbsoluteSize / 2 - gui.AbsolutePosition end
+		if child.Name == kind then spot, size = child.AbsolutePosition + child.AbsoluteSize / 2 - gui.AbsolutePosition, child.AbsoluteSize.X / SHEET end
 	end
 	tickets[id] = nil
 	Reactions.close()
 	Root.RoundAction:FireServer("react", { to = id, kind = kind })
 	local sheet = paper(gui, kind, SHEET)
-	sheet.pop.Scale, sheet.frame.Position = u, UDim2.fromOffset(spot.X, spot.Y)
+	sheet.pop.Scale, sheet.frame.Position = size, UDim2.fromOffset(spot.X, spot.Y)
 	tween(sheet.pop, 0.16, { Scale = u * 1.5 }).Completed:Wait()
 	fold(sheet, 1, STEPS)
 	fly(sheet, spot, spot + Vector2.new(0, -120 * u), Vector2.new(spot.X - 260 * u, -160 * u), 0.55, inQuad)
@@ -157,7 +167,7 @@ function Reactions.offer(id, name)
 		button.Position, button.Size, button.Parent = UDim2.fromOffset(x, y), UDim2.fromOffset(SHEET, SHEET), frame
 		local sheet = paper(button, kind, SHEET)
 		sheet.frame.Position, sheet.frame.Rotation = UDim2.fromScale(0.5, 0.5), n % 2 == 0 and 2 or -2
-		if Input.KeyboardEnabled and not PaperUI.isPhone() then -- (the flight display's own key box)
+		if not Touch.active() then -- (the flight display's own key box)
 			local key = PaperUI.image(button, "Key", Assets.hud.keyBox, 2, 2, 34, 34)
 			key.BackgroundTransparency, key.BackgroundColor3, key.BorderSizePixel = 0, Color3.fromRGB(250, 248, 240), 0
 			local number = PaperUI.words(key, "Number", tostring(n), 0, 0, 34, 34, 26)
@@ -176,11 +186,12 @@ end
 -- In flight at the left, away from the aim and the six (a phone: under Health and Lift); at the desk beside where the six come up.
 local function arrive(event)
 	local u, view, phone, desk = unit(), workspace.CurrentCamera.ViewportSize, PaperUI.isPhone(), atDesk(state())
-	if phone then u *= desk and 0.9 or 0.8 end
+	if phone then u *= desk and 0.84 or 0.8 end
+	corner = phone and desk
 	local half = SIZE / 2 * u
 	local far = half + 20
-	local at = if desk then (if phone then Vector2.new(view.X * 0.81, view.Y * 0.23) else Vector2.new(view.X - 24 - (W + 60) * u - far, view.Y * 0.34))
-		elseif phone then Vector2.new(70 + half, view.Y * 0.47)
+	local at = if desk then (if phone then Vector2.new(view.X * 0.82, view.Y * 0.2) else Vector2.new(view.X - 24 - (W + 60) * u - far, view.Y * 0.34))
+		elseif phone then Vector2.new(70 + half, view.Y * 0.51)
 		else Vector2.new(far + 24, view.Y * 0.42)
 	local side = desk and view.X + far or -far -- the edge it comes from and leaves by
 	local sheet = paper(gui, event.picture, SIZE)
@@ -210,6 +221,7 @@ local function arrive(event)
 	fold(sheet, 1, STEPS)
 	fly(sheet, at, at + Vector2.new(0, -200 * u), Vector2.new(side, -160 * u), 0.55, inQuad)
 	sheet.frame:Destroy()
+	corner = false
 end
 local function nextArrival()
 	if opening then return end
@@ -225,7 +237,7 @@ local function nextArrival()
 			if phase == "ACTIVE" and not blocked() and os.clock() - event.at < LATE then
 				task.wait(0.4) -- (your desk comes into view first)
 				local ok, problem = pcall(arrive, event)
-				if not ok then warn("Reaction: " .. tostring(problem)) end
+				if not ok then corner = false; warn("Reaction: " .. tostring(problem)) end
 			end
 		end
 		opening = false
@@ -275,11 +287,15 @@ function Reactions.start()
 	end)
 	RunService.Heartbeat:Connect(function()
 		gui.Enabled = Root:GetAttribute("OverlayOpen") ~= true and Root:GetAttribute("Cutscene") ~= true
+		local info = player.PlayerGui:FindFirstChild("MatchInfo")
+		local feed = info and info:FindFirstChild("KillFeed")
+		if feed then feed.Visible = not (corner or tray and tray.air and PaperUI.isPhone()) end
 		if not tray then return end
 		local now = state()
+		if not now then return end -- (your new plane is on its way to the desk: the six wait for it)
 		local flying = now == "FLYING" or now == "TAKEOFF"
 		-- In flight it goes by itself; opened in the fold cam or at the desk, it goes with LAUNCH.
-		if os.clock() > tray.ends or flying ~= tray.air or now == nil or Root:GetAttribute("VoteOpen") or Root:GetAttribute("WinnersMoment") or not player:GetAttribute("InMatch") then
+		if os.clock() > tray.ends or flying ~= tray.air or Root:GetAttribute("VoteOpen") or Root:GetAttribute("WinnersMoment") or not player:GetAttribute("InMatch") then
 			Reactions.close()
 			return
 		end

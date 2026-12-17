@@ -19,6 +19,7 @@ SOURCE = ROOT / "assets/ui/reactions/source/six.png"
 OUT = ROOT / "assets/ui/reactions/ready"
 KINDS = ["angry", "laughing", "crying", "shocked", "smug", "respect"]
 BIG, CELL, STEPS, TEX = 341, 204, 8, 480
+PAPER = (240, 230, 222)
 
 
 def cut():
@@ -182,18 +183,19 @@ def render(front, back, pieces, view, size):
 
 
 def bleed(a):
-    """The colour under the see-through pixels is the nearest paper's: no dark fringe when Roblox blends the edge."""
-    _, (iy, ix) = ndimage.distance_transform_edt(a[..., 3] < 8, return_indices=True) if (a[..., 3] >= 8).any() else (0, (0, 0))
+    """The colour under the see-through pixels: the nearest paper's just outside the edge (no dark fringe when Roblox
+    blends it), plain paper everywhere else (what a checker that ignores see-through sees)."""
+    far, (iy, ix) = ndimage.distance_transform_edt(a[..., 3] < 8, return_indices=True)
     a = a.copy()
-    a[..., :3] = a[..., :3][iy, ix]
+    a[..., :3] = np.where((far > 5)[..., None], PAPER, a[..., :3][iy, ix])
     return a
 
 
 def main():
     OUT.mkdir(parents=True, exist_ok=True)
     pieces = dart()
-    sheets = np.zeros((BIG * 2, 1024, 4), np.uint8)
-    folds = [np.zeros((1024, 1024, 4), np.uint8) for _ in range(2)]
+    sheets = np.full((BIG * 2, 1024, 4), (*PAPER, 0), np.uint8)
+    folds = [np.full((1024, 1024, 4), (*PAPER, 0), np.uint8) for _ in range(2)]
     look = Image.new("RGB", (9 * 210, 6 * 210), (92, 110, 128))
     for n, (kind, im) in enumerate(zip(KINDS, cut())):
         front = tear(im, kind)

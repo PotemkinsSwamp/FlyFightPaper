@@ -1,0 +1,24 @@
+{
+  "path": "operations/ab05cdb3-a4de-48b0-bfb5-aa5a11c771db",
+  "operationId": "ab05cdb3-a4de-48b0-bfb5-aa5a11c771db",
+  "done": true,
+  "response": {
+    "path": "assets/79096783448444",
+    "revisionId": "1",
+    "revisionCreateTime": "2026-12-17T03:18:43.323Z",
+    "assetId": "79096783448444",
+    "displayName": "FFP reactions sheets",
+    "description": "Retained FlyFightPaper classroom art, resized to a shared 1024-pixel atlas.",
+    "assetType": "Image",
+    "creationContext": {
+      "creator": {
+        "userId": "52064999"
+      }
+    },
+    "moderationResult": {
+      "moderationState": "Reviewing"
+    },
+    "state": "Active",
+    "isPublished": true
+  }
+}

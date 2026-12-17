@@ -595,7 +595,7 @@ function FoldCam.start(getPlane)
 			end
 			-- A crayon reaction for them (Reactions): opens the six, or puts them away.
 			if mine and Reactions.can(who.id) then
-				reactButton = PaperUI.button(box, "React", Assets.mainmenu.strip.blue, "React", BOX_W - 168 + w + 14, AGAIN + 46 - h / 2, w, h, 0, function()
+				reactButton = PaperUI.button(box, "React", Assets.mainmenu.strip.blue, "React", BOX_W - 168 + (PilotCard.canChallenge(who.id) and w + 14 or 0), AGAIN + 46 - h / 2, w, h, 0, function()
 					if Reactions.isOpen(who.id) then Reactions.close() else Reactions.offer(who.id, who.name) end
 				end, words)
 				table.insert(made, watched(reactButton))

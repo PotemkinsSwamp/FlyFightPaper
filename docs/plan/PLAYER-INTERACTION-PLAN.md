@@ -135,10 +135,10 @@ in crayon. (Only paper thrown by the seated kids: no fighting between avatars.)
 into a paper airplane and flies away; on their screen it flies in and opens up at the side, with a tag at the bottom with the sender's name.
 
 **Alan's OK the same day:** "build it with the little paper planes", and the one who folds may send one too: it opens when the folded player is back at their hangar.
-**Built and checked in Studio, PC and phone size (2026-12-16);** how it works: [modes and scoring](../systems/modes-and-scoring.md#reactions). Not live yet: its three
-pictures wait for the upload (his go). Looks: [after you fold someone](../../.planning/reactions/built-after-you-fold.jpg),
+**Built and checked in Studio, PC and phone size (2026-12-16);** how it works: [modes and scoring](../systems/modes-and-scoring.md#reactions). Its three
+pictures are uploaded (his go, 2026-12-16); live after the next save and publish. Looks: [after you fold someone](../../.planning/reactions/built-after-you-fold.jpg),
 [one arriving](../../.planning/reactions/built-arrives-in-flight.jpg), [the fold cam](../../.planning/reactions/built-fold-cam.jpg),
-[back at the hangar](../../.planning/reactions/built-back-at-the-hangar.jpg), [a phone](../../.planning/reactions/built-phone-hangar.jpg).
+[back at the hangar](../../.planning/reactions/built-back-at-the-hangar.jpg), [a phone](../../.planning/reactions/built-phone-hangar.jpg), [an iPad](../../.planning/reactions/built-ipad-hangar.jpg).
 - **Drawing your own (Alan asked 2026-12-16): possible to build, but Roblox then keeps the whole game at 16 and over**
   ([the rule](https://create.roblox.com/docs/production/promotion/content-ratings), "Free-form user creation"): any drawing another player can see, also one that vanishes, also
   coloured squares on a grid. No switch for younger players only was found. Claude's nearest idea: the player mixes our own drawings (a picture, an extra, a colour), nothing placed by hand.

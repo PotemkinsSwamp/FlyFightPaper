@@ -172,6 +172,8 @@ return {
 		-- The bounty notice's torn paper target mark, 512 x 512 (MatchNotices; .planning/interactions/bounty; Alan's go 2026-12-16).
 		bountyTarget = "rbxassetid://81235411628480",
 	},
+	-- The reactions' crayon sheets and their folding (tools/art/reactions.py; uploaded 2026-12-16, Alan's go).
+	reactions = { sheets = "rbxassetid://79096783448444", folds = { "rbxassetid://112418686335037", "rbxassetid://112555061281267" } },
 	-- The unlock backpack (docs/plan/UNLOCK-PLAN.md; tools/art/unlock_pieces.py, uploaded 2026-11-11). unzip1/2: twelve
 	-- in-between pictures of the zipper's part of the bag, 512x280 each, two across and three down per sheet.
 	unlock = {

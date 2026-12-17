@@ -17,6 +17,7 @@ local FlightState = require(script.Parent.FlightController).state
 local Touch = require(script.Parent.TouchControls)
 local Zone = require(script.Parent.ControlZone).state
 local Gameplay = require(Root.Generated.Gameplay)
+local Reactions = require(script.Parent.Reactions)
 local Tips = {}
 
 local SHOW_SECONDS, GAP_SECONDS, RECENT_SECONDS = 6, 20, 8 -- on screen; between tips; how long an event (a fold, a scrape) stays tip-worthy
@@ -227,7 +228,7 @@ function Tips.start(getPlane)
 		asking = asking or guided ~= nil and guided.Enabled
 		local foldCam = player.PlayerGui:FindFirstChild("FoldCam") -- (its box says what happens next; no tip over the shot)
 		local hidden = not inMatch or asking or (snapshot.phase ~= "ACTIVE" and snapshot.phase ~= nil) or Root:GetAttribute("OverlayOpen") or Root:GetAttribute("PhotoMode") or Root:GetAttribute("Cutscene")
-			or foldCam ~= nil and foldCam.Enabled
+			or foldCam ~= nil and foldCam.Enabled or Reactions.overTip()
 		if snapshot.phase ~= nil and snapshot.phase ~= "ACTIVE" then table.clear(shownRound) end
 		if hidden or Root:GetAttribute("MatchTips") == false or not profileLoaded then gui.Enabled, lastSeen, thumbOff, thumbOn = false, os.clock(), 0, 0; return end
 		local state = plane:GetAttribute("State")

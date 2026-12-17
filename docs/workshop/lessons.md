@@ -77,7 +77,7 @@ mistake would be easy to make twice.
   (10,000 parts moved; 2,800 preview Textures added and removed twice). The same 12,800 changes in steps of 250 with
   3 s pauses went through. Previews stay off the shared session: clones under `workspace.CurrentCamera` (Archivable
   off), originals hidden with `LocalTransparencyModifier`, adornments in `CoreGui`.
-- **Uploads fail with CERTIFICATE_VERIFY_FAILED when Norton checks web traffic** (2026-11-30): Norton puts its own
+- **Uploads fail with CERTIFICATE_VERIFY_FAILED when Norton checks web traffic** (2026-11-30; on 2026-12-16 the file was gone and a plain upload worked: try that first): Norton puts its own
   certificate on secure connections and Python's list doesn't have it. Join Python's list (`certifi.where()`) and
   `C:\ProgramData\Norton\Antivirus\wscert.pem` into one file in the temp folder and run the upload with
   `REQUESTS_CA_BUNDLE` pointing at it. Nothing is switched off. Or, for a picture (2026-12-04): serve its folder with
@@ -90,6 +90,10 @@ mistake would be easy to make twice.
   (`GET assets/v1/assets/<id>`) before judging a silent Play.
 - A large sheet can load successfully in Studio while each animation frame has too few pixels for a close-up. Inspect the held prize pose at player size. Give that pose its own image. Warm the image before the lid opens because a fully hidden copy may report `IsLoaded=false`.
 
+- **Look under the see-through parts too** (2026-12-16, the reactions' folding sheets): a picture's hidden pixels keep a colour, and stretched edge colours
+  there made wild streaks that a checker ignoring see-through would see. View the file without its alpha; fill everything 5 pixels past the edge with one plain colour.
+- **A plane is gone for a moment between being folded and the desk** (2026-12-16): its old model leaves before the new one arrives, so a screen that closes
+  "when my plane isn't there" closes on every fold. Found only by tapping through the whole trip, not by the screenshots.
 - **Look at every texture before uploading.** Alan's account was banned twice on 2026-10-12 ("Discriminatory
   Content") because a bell-tower texture sheet had small bent leg braces laid flat as red hooks on black, which
   Roblox's image checker read as swastikas. The appeal was accepted the same day. A third strike likely means a longer

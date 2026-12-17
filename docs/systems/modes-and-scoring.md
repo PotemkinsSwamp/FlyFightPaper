@@ -144,7 +144,9 @@ stays 3 s, folds up and leaves.
 - One each a fold, until the round ends. When one arrives and yours for them is unused, the six come up again.
 - A pilot you muted (or Mute all) can't send you one, and isn't told. Bots send one after 1 fold in 4 and answer half of yours, 2 to 5 s later.
 - All numbers are Claude's. The pictures are ours and nothing is typed or drawn, so Roblox's chat and drawing rules are not touched.
-- Open: on a phone at the desk the six lie over a first-match tip. A gamepad can't pick one in flight.
+- Phones and tablets (checked 2026-12-16 in Studio's device view: iPhone 7, iPhone 16 Pro Max, Galaxy A06, iPad 9): in flight the six sit in the top right corner, where
+  the kill messages wait for those 6 s; at the desk between the stats sheet and the buttons, where a match tip waits. Every drawing to tap is 46 points or more.
+- Open: a gamepad can't pick one in flight. Not yet seen between two real players.
 - Counted: sent (which, to a bot or a player) and how often the six are shown.
 
 ## Code
