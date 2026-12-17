@@ -4,8 +4,8 @@
 
 ★ START HERE (marketing): the approach to getting players waits on Alan. TikTok and Moments are read and seven TikTok creators picked by real views ([page](../../docs/research/TIKTOK-AND-MOMENTS-2026-12-16.md)). Next: his answer on one "In this Roblox game you..." rough from film we have, script first. The three clips are final; Street Race goes on the page with its own song, uploaded by him once the game is public. Holds: uploads, posting or sending, money, other downloads, main-place saves.
 
-★ START HERE (Steam): [shorts, shoes, hats and sunglasses are built; seven hairstyles and the dressing screen picture are left](handoff-2026-12-16-2212-steam-lane-hats-shoes-shades-built.md). Next: take in Astra's hair, then the dressing screen picture for Alan's yes; the game waits on Unity's licence and Windows' block (Alan). Holds: Windows' protections, money, accounts, the Roblox place, Codex's checkouts, publishing, downloads other than sound files, a window on his screen.
-Previous (Steam): [fourteen more pieces picked](handoff-2026-12-16-2149-steam-lane-fourteen-more-pieces.md)
+★ START HERE (Steam): [the third set's clothes are built; six hairstyles, a bow, two hats and heart shades are with Astra](handoff-2026-12-16-2312-steam-lane-third-set-clothes-built.md). Next: take those in, then the dressing screen picture for Alan's yes; the game waits on Unity's licence and Windows' block (Alan). Holds: Windows' protections, money, accounts, the Roblox place, Codex's checkouts, publishing, downloads other than sound files, a window on his screen.
+Previous (Steam): [shorts, shoes, hats and sunglasses built](handoff-2026-12-16-2212-steam-lane-hats-shoes-shades-built.md)
 
 Previous (marketing): [three clips final, page music next](handoff-2026-12-16-1525-marketing-lane-three-clips-final-page-music-next.md)
 
