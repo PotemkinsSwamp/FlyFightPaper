@@ -15,11 +15,11 @@ Previous (marketing): [three clips final, page music next](handoff-2026-12-16-15
 
 [First Fold trails saved](handoff-2026-12-09-1629-trails-lane-first-fold-saved.md). Cloud version 1623 includes Dragon gold and ash, unpublished. Next check ordinary equipment with two players.
 
-[Current beta handoff](handoff-2026-12-17-0024-beta-lane-ghosts-and-brown-flash-done-ready-to-publish.md)
+[Current beta handoff](handoff-2026-12-17-0055-beta-lane-backpack-aim-guide-react-menu.md)
 
-★ START HERE (beta): ghosts, outlines and the brown flash are gone, 1,026 tests pass, and First Fold holds it all, not saved. Next: his save, publish and server restart, then his live checks. Holds: uploads, place saves, publish, the shop and prices, taking the screen while he is at the PC, new mechanics or numbers he hasn't asked for.
+★ START HERE (beta): goal: the beta is ready to open to strangers. His phone notes are built (the backpack unzips, the aim guide takes skill, the React menu and the fold feed), 1,027 tests pass, in First Fold, not saved. Next: his save, publish and phone; then the frame rate with 12 planes and the five page pictures. Holds: uploads, place saves, publish, the shop and prices, taking the screen while he is at the PC, new mechanics or numbers he hasn't asked for.
 
-Previous (beta): [ghost pictures fixed, check cut short](handoff-2026-12-17-0003-beta-lane-ghost-pictures-fixed-finish-the-check.md)
+Previous (beta): [ghosts and the brown flash gone](handoff-2026-12-17-0024-beta-lane-ghosts-and-brown-flash-done-ready-to-publish.md)
 
 ★ START HERE (skins, small fixes): [Race Car and Shark Jet have their shadow back, skins that load in flight sit right](handoff-2026-12-16-0403-skins-lane-shadow-and-in-flight-skins-fixed.md). Next: one look in First Fold when main is next synced there. Holds: code into First Fold, saves, publishing.
 
