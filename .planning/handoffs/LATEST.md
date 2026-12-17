@@ -15,11 +15,11 @@ Previous (marketing): [Street Race is final, Reversal's rough is sent](handoff-2
 
 [First Fold trails saved](handoff-2026-12-09-1629-trails-lane-first-fold-saved.md). Cloud version 1623 includes Dragon gold and ash, unpublished. Next check ordinary equipment with two players.
 
-[Current beta handoff](handoff-2026-12-16-1614-beta-lane-scoreboard-built-mouse-slip-next.md)
+[Current beta handoff](handoff-2026-12-16-1935-beta-lane-mute-button-fixed-mutes-across-rooms-next.md)
 
-★ START HERE (beta): the scoreboard Alan picked is built, from papers the game already had. Next: the mouse slipping out of the window at a low frame rate (does the real Roblox player do it too?), then notes and doodles, clap and paper balls. Tests run in a Studio Play: Windows blocks the hidden PC version. Holds: uploads, place saves, publish, the shop and prices, taking the screen while he is at the PC, new mechanics or numbers he hasn't asked for.
+★ START HERE (beta): Alan likes the scoreboard, and the Mute button can no longer be missing while you hear people. Next: a mute that survives being moved to another room, then the mouse slipping out of the window, notes and doodles, clap and paper balls. Voice still needs two real accounts with mics. Tests run in a Studio Play. Holds: uploads, place saves, publish, the shop and prices, taking the screen while he is at the PC, new mechanics or numbers he hasn't asked for.
 
-Previous (beta): [the Paper note is in, the scoreboard is picked](handoff-2026-12-16-0450-beta-lane-paper-note-done-two-column-scoreboard-next.md)
+Previous (beta): [the scoreboard is built from our own papers](handoff-2026-12-16-1614-beta-lane-scoreboard-built-mouse-slip-next.md)
 
 ★ START HERE (skins, small fixes): [Race Car and Shark Jet have their shadow back, skins that load in flight sit right](handoff-2026-12-16-0403-skins-lane-shadow-and-in-flight-skins-fixed.md). Next: one look in First Fold when main is next synced there. Holds: code into First Fold, saves, publishing.
 
