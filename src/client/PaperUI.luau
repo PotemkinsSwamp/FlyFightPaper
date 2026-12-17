@@ -77,7 +77,7 @@ function PaperUI.screen(playerGui, name, backgroundIds, floating)
 		task.defer(function()
 			if this ~= shows or not cover.Visible then return end
 			local late, same = {}, {}
-			if sheet.Visible then late, same = PaperUI.missing(layer) end
+			if sheet.Visible and not cover:GetAttribute("Ready") then late, same = PaperUI.missing(layer) end -- (Ready: the first loading screen, Loading.show)
 			if #late > 0 then
 				sheet.Visible = false
 				if backdrop then backdrop.Visible = false end

@@ -62,6 +62,7 @@ function Loading.show()
 	local first = game.ReplicatedFirst.FlyFightPaper
 	task.spawn(function()
 		while not first:GetAttribute("ArtAt") and os.clock() - shownAt < 10 do task.wait(0.05) end
+		mine:SetAttribute("Ready", first:GetAttribute("ArtAt") ~= nil) -- (its pictures are in: nothing to wait for out of sight)
 		mine.Visible = true
 	end)
 end
@@ -455,7 +456,26 @@ function Loading.run()
 	while not ((finished or menuReady) and settled()) do task.wait(0.1) end
 	if not finished then workspace:SetAttribute("LoadSkippedAt", os.clock() - (game.ReplicatedFirst.FlyFightPaper:GetAttribute("FirstAt") or shownAt)) end
 	while Loading.isMoving do task.wait(0.1) end -- (moved to another room meanwhile: the screen stays up through it)
-	cover.Parent:Destroy()
+	-- It goes once the menu behind it has drawn (Alan 2026-12-17): the menu starts after this and waits out of sight for
+	-- its pictures (PaperUI.screen), so its plain brown showed for 0.2 s. Half a second for a menu that stays away (a
+	-- first lesson, a match joined at once), 5 s at most.
+	local screen = cover.Parent
+	task.spawn(function()
+		local since, drawn, away = os.clock(), 0, nil
+		while drawn < 3 and os.clock() - since < 5 do
+			task.wait()
+			local board = player.PlayerGui:FindFirstChild("MenuBoard")
+			local menu = board and board:FindFirstChild("Cover")
+			if menu and menu.Visible then
+				drawn = if menu.Backdrop.Visible then drawn + 1 else 0
+			elseif menu then
+				away = away or os.clock()
+				if os.clock() - away > 0.5 then break end
+			end
+		end
+		while Loading.isMoving do task.wait(0.1) end
+		screen:Destroy()
+	end)
 end
 
 -- A room move (Matchmaking sets Routing; Alan 2026-12-03): the loading screen stays up, or comes back, while the save is

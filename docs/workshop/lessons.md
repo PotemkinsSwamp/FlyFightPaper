@@ -691,6 +691,9 @@ mistake would be easy to make twice.
   dark scene (power 0.45), because 3D leftovers are not in that list.
 - **A picture that was only downloaded still shows about half a second late the first time** (a chest's papers, 2026-12-17: the
   words stood alone in the dark). Draw it once, unseen, while the player is busy with something else: `PaperUI.warm`.
+- **A plain brown flash is a board waiting for its pictures** (2026-12-17): a screen's backing shows while `PaperUI.screen` keeps its
+  board out of sight. The loading screen now stays until the main menu's board has drawn (`Loading.run`), and shows at once itself
+  when its own art is in (`Ready`). Timed frame by frame with a temporary script in ReplicatedFirst: 0.21 s before, none after.
 - **The 99%-see-through kept-drawn pictures show in a dark scene** (winners' scene, 2026-11-30). `KeepDrawn` and
   `KeepDrawnPlay` sit over the 3D world; in a lit room 1% is invisible, against a black room the Training picture's
   words read. Any new dark or black scene hides them while it runs (`WinnersCutscene.keptDrawn`). A faint shape only in
