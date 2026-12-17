@@ -67,8 +67,8 @@ Full reviews against the vision: [QA review 2026-10-07](../research/QA-2026-10-0
 Back to [HOME](../HOME.md)
 
 ## Screens without Studio (2026-12-16)
-**Blocked since 2026-12-16, about 15:17:** Windows' Smart App Control switched itself on and refuses the PC version's engine file (`luau.dll`, unsigned), so neither the hidden
-version nor `run_tests.py` starts ("DllNotFoundException: luau"). Alan's decision; never worked around. Until then run the tests in a Studio Play, on the server side: 1,026 passed, 67 files, 2026-12-16.
+**Works again since 2026-12-16, 23:50** (1,026 passed). From about 15:17 that day Windows' Smart App Control refused the PC version's engine file (`luau.dll`, unsigned), and neither the hidden
+version nor `run_tests.py` started ("DllNotFoundException: luau"). If that comes back: Alan's decision, never worked around; run the tests in a Studio Play, on the server side.
 When another session has the Studio window, the PC version runs the same client and server code on a hidden desktop: `python tests/play/live.py start NAME --exe fog --window 1280x720 --option studio=yes,seed=3`
 in `D:\FlyFightSteam`, then `go NAME` with steps (`tap`, `see`, `pic`, `client:`, `server:`; its `README.md` lists them), then `stop NAME`.
 - **The plain recipe runs Update 1's own copies of our scripts** (since 2026-12-16), so a change made today is not in it and looks broken. For today's Roblox game
