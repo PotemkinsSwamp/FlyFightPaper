@@ -80,8 +80,9 @@ Then: his phone and playtest notes, then the page pictures from the real game. N
 18. The phone aim guide: stay on one plane when several overlap (Alan's idea), and a thumb tip that shows until it is
     learned: built 2026-12-15 ([decision](../decisions/2026-12-15-aim-guide-hooks-one-plane.md)). The tip is on. **The hook is off: it
     would not let go of a plane in Play;** the likely fix is in the decision note.
-22. Players meeting each other (voice, Most Wanted, more bonus points, notes): [plan](PLAYER-INTERACTION-PLAN.md) decided;
-    all of it goes in before the beta (Alan 2026-12-16). Being built, scoring rules first.
+22. ~~Players meeting each other~~: all built by 2026-12-17 (bonuses, Most Wanted, rivals, voice and mutes, bounties, challenges,
+    reactions, clap and paper balls; [plan](PLAYER-INTERACTION-PLAN.md)). **Left:** Alan's save and publish, then a live test with
+    two real players.
 19. The boxes around the abacus hall's beads (H11).
 20. Frame rate with 12 planes since the shine went in: not measured.
 21. ~~Tiny chest chances with more digits~~ ([why](CONTENT-RATING-ANSWERS.md#small-fixes-before-going-public)): loaded 2026-12-15 and seen on the
