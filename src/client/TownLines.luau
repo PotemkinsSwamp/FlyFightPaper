@@ -52,12 +52,20 @@ function TownLines.start()
 		add(p)
 		if i % 500 == 0 then task.wait() end -- spread the ~3,000 lines over a few frames
 	end
+	-- A building a scene has faded out (WinnersCutscene; always the whole building) takes its lines with it: they stayed
+	-- as wire ghosts in the dark (2026-12-17).
+	local function faded(g)
+		for _, box in ipairs(g.boxes) do
+			if box.Parent then return box.Parent.LocalTransparencyModifier > 0.5 end
+		end
+		return false
+	end
 	-- twice a second: lines on for buildings within RANGE (and not on Low graphics), off for the rest
 	while true do
 		local cam = workspace.CurrentCamera.CFrame.Position
 		local on = Root:GetAttribute("Quality") ~= "Low"
 		for _, g in pairs(buildings) do
-			local show = on and (g.sum / g.n - cam).Magnitude < RANGE
+			local show = on and (g.sum / g.n - cam).Magnitude < RANGE and not faded(g)
 			if show ~= g.shown then
 				g.shown = show
 				for _, box in ipairs(g.boxes) do

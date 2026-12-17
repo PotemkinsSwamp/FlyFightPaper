@@ -17,6 +17,7 @@ local LooksRules = require(Root.Shared.LooksRules)
 local ChanceBar = require(script.Parent.ChanceBar)
 local Report = require(script.Parent.Report)
 local Papers = require(script.Parent.ChestPapers)
+local UNSEEN = require(game.ReplicatedFirst.FlyFightPaper.Unseen)
 local Opening = { picture = Artwork.picture, prepare = Artwork.prepare }
 
 local TIER = { common = "Common", rare = "Rare", legendary = "Legendary", mythical = "Mythical" }
@@ -140,6 +141,10 @@ local function showPrize(request)
 	local edge = PaperUI.image(note,"TierEdge",Assets.hangar.cardWide,CX+ew*8.5/538-ew/2,CY+eh*5/243-eh/2,ew,eh,turn)
 	edge.ScaleType, edge.ImageColor3, edge.ZIndex = Enum.ScaleType.Stretch, tint, 1
 	local print, cell, offset = Opening.print(item.id)
+	-- Drawn once, unseen, while the chest is still shut: their first showing came half a second after the words on them.
+	for _, id in { print, Assets.hangar.buttonGreen, Assets.hangar.buttonRed, chest and Assets.chestPapers[chest.base] } do
+		PaperUI.warm(id, 8, player.PlayerGui).Size = UDim2.fromOffset(512, 512)
+	end
 	local card = PaperUI.image(note,"PrizeCard",print or Assets.hangar.cardWide,CX-CW/2,CY-CH/2,CW,CH,turn)
 	card.ScaleType, card.ZIndex = Enum.ScaleType.Stretch, 2
 	if print then card.ImageRectSize, card.ImageRectOffset = cell, offset else card.ImageColor3 = tint end
@@ -200,7 +205,7 @@ local function showPrize(request)
 		end
 	end
 	local view = Instance.new("ViewportFrame")
-	view.Name, view.AnchorPoint, view.BackgroundTransparency, view.ImageTransparency = "PrizePreview", Vector2.new(.5,.5), 1, require(game.ReplicatedFirst.FlyFightPaper.Unseen)
+	view.Name, view.AnchorPoint, view.BackgroundTransparency, view.ImageTransparency = "PrizePreview", Vector2.new(.5,.5), 1, UNSEEN
 	view.Ambient,view.LightColor,view.LightDirection = Color3.fromRGB(145,144,151),Color3.fromRGB(255,247,232),Vector3.new(-.6,-1,-.4)
 	view.ZIndex,view.Parent=4,stage
 	local animate, failed
@@ -313,7 +318,7 @@ local function showPrize(request)
 		end
 		local w=math.max(1,600*cardScale*(.12+.88*prize)) -- (on the left of the paper)
 		view.Size,view.Position=UDim2.fromOffset(w,w*.75),UDim2.fromOffset(960-298*cardScale*prize,y+(cardCenterY+(12-lift)*cardScale-y)*prize)
-		if animate then animate(dt,clock); view.ImageTransparency=if prize>0 then 0 else .995 end
+		if animate then animate(dt,clock); view.ImageTransparency=if prize>0 then 0 else UNSEEN end
 		if clock>=2.32 and not revealed then
 			revealed,note.Visible=true,true
 			if extras then

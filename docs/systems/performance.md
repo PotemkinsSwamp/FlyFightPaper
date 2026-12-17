@@ -124,7 +124,7 @@ one file after another, slow on a phone); see lessons. The rest is the [load pla
 | `tools/art/town_kit.luau` | Shared pieces for rebuilt town buildings (shared materials, windows, ledges with the cut edge, toy bricks, corner tape, clocks, pyramid roofs); put in front of a building's script |
 | `tools/art/town_materials.luau` | The town's look pass (2026-11-30): gives every plain piece of a rebuilt building the material it is made of, by its name (book pages, book cloth, printed carton, crayon wax, toy plastic), then the soft wall shading; in small steps so Team Create keeps up. Run after `town_kit.luau` |
 | `tools/art/material_pictures.py` | The look pass's four shared pictures and their bumps: page edges, book cloth, printed carton, crayon wax (`python tools/art/material_pictures.py <outdir>`; uploads in `assets/materials/`) |
-| `src/client/TownLines.luau` | Soft pencil edges on the rebuilt town: a thin line in a darker shade of the piece's own colour round every big block, drawn on the player's device; off on Low graphics |
+| `src/client/TownLines.luau` | Soft pencil edges on the rebuilt town: a thin line in a darker shade of the piece's own colour round every big block, drawn on the player's device; off on Low graphics, and off for a building a scene has hidden |
 | `tools/art/clock_tower_parts.luau` | Town rebuild batch 1: the clock tower from parts (426), measured from today's, colours matched in town |
 | `tools/art/notebook_tower_parts.luau` | Town rebuild batch 1: the notebook tower from parts (521): ruled paper, spiral of metal rods with ball bends |
 | `tools/art/milk_carton_tower_parts.luau` | Town rebuild batch 1: the milk carton tower from parts (170); its door faces -Z in the build frame |

@@ -1,6 +1,7 @@
 -- The shelf, the moving lid and the held prize pose all use the same chest prints.
 local Assets = require(game.ReplicatedStorage.FlyFightPaper.Shared.UIAssets)
 local Content = game:GetService("ContentProvider")
+local UNSEEN = require(game.ReplicatedFirst.FlyFightPaper.Unseen)
 local Artwork = {}
 local icons = {
 	paper=Vector2.new(0,0), sticker=Vector2.new(512,0),
@@ -80,7 +81,7 @@ local function pose(parent, name, print, base, fold, order)
 	full.ZIndex = order
 	full.Position = UDim2.fromScale(x, -print.hinge*width)
 	full.Size = UDim2.fromScale(width,width)
-	full.ImageTransparency = .995
+	full.ImageTransparency = UNSEEN
 
 	local moving = holder(parent,name.."Panels",order)
 	moving.Size, moving.Visible = UDim2.fromScale(1,1), false
@@ -132,7 +133,7 @@ function Artwork.rig(stage, chest)
 					p.moving.Visible = false
 					-- Keep the next full texture drawable while Roblox fetches it.
 					p.full.Visible = still==closed or p==still
-					p.full.ImageTransparency = if p==still then 0 else .995
+					p.full.ImageTransparency = if p==still then 0 else UNSEEN
 				end
 				held=still
 			end

@@ -57,7 +57,7 @@ def ghosts():
     for file in sorted((ROOT / "src").rglob("*.luau")):
         for n, line in enumerate(file.read_text(encoding="utf-8").splitlines(), 1):
             code = line.split("--")[0]
-            if re.search(r"ImageTransparency[^<>]*=[^=]*\b0?\.9[5-9]\d*", code) or re.search(r"\bKEPT\b\s*=\s*0?\.9", code):
+            if re.search(r"ImageTransparency[^<>]*=[^=]*(?<![\d.])0?\.9[5-9]\d*", code) or re.search(r"\bKEPT\b\s*=\s*0?\.9", code):
                 found.append(f"{file.relative_to(ROOT)}:{n}: a nearly see-through picture shows as a ghost: use src/first/Unseen.luau")
     return found
 

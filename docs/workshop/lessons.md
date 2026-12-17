@@ -683,6 +683,14 @@ mistake would be easy to make twice.
 - **Ghost pictures on the screen: the cause and the one fix** (2026-12-17; it replaces hiding them scene by scene, below). A picture must be drawn to stay loaded, and at 0.99
   see-through it shows. At 0.9999 it loads, stays loaded and shows within a frame, and the screen changes by exactly 0 (60 stacked on black, measured on the captured pixels;
   0.99 gave 55 of 255). Always `src/first/Unseen.luau`; `tools/check_docs.py` stops a commit with any other number.
+  Two more ghosts the same day, found by watching instead of looking: the chest opening still had the number written
+  `.995`, which the check missed for want of a leading 0 (it reads both now); and the winners' scene showed the thin
+  edge lines of buildings it had hidden (since 2026-11-30: hiding a part leaves the SelectionBox on it), so
+  `TownLines` now drops the lines of a faded building. **To check for ghosts:** in Play, sample every shown picture
+  each 0.3 s and list any that stays between 0.9 and 0.9998 see-through for a second; then brighten a capture of the
+  dark scene (power 0.45), because 3D leftovers are not in that list.
+- **A picture that was only downloaded still shows about half a second late the first time** (a chest's papers, 2026-12-17: the
+  words stood alone in the dark). Draw it once, unseen, while the player is busy with something else: `PaperUI.warm`.
 - **The 99%-see-through kept-drawn pictures show in a dark scene** (winners' scene, 2026-11-30). `KeepDrawn` and
   `KeepDrawnPlay` sit over the 3D world; in a lit room 1% is invisible, against a black room the Training picture's
   words read. Any new dark or black scene hides them while it runs (`WinnersCutscene.keptDrawn`). A faint shape only in
