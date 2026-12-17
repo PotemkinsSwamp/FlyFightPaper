@@ -39,4 +39,7 @@ top bar's height) lower than it was, and a phone's zipper takes a touch within 5
 simulated iPhone 16 with the finger on the pull, fixed, and the same drag now opens it. His idea, an **Open** button on the bag's front pocket, is in: the
 zipper runs by itself. It took the place of the small Skip, which did the same job (Claude's call).
 
+## His check of the fixes, the same day
+The aim guide: "the aim is good now. It works." The backpack he can't try yet: it only comes with a new level, and he hasn't reached one.
+
 Back to [playtests](README.md)

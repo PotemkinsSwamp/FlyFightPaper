@@ -3,7 +3,7 @@
 ## What Alan decided
 After [his phone match](../playtests/2026-12-17-phone-aim-guide-no-skill-and-react-menu.md): the guide needs "some sort of skill"; now "you just hold it and it
 jumps from person to person". He OK'd the four rules below the same day ("a still thumb gets no help ... that was a little overpowered"; "1 through 4, I
-agree with all of it"). **Built the same day, not yet tried on his phone.**
+agree with all of it"). **Built the same day, and approved after he tried it: "the aim is good now. It works."** The firmer numbers are not needed.
 
 ## The rules
 1. **A still thumb gets no help.** Only a thumb steering toward the ring, or along with the plane as it turns (`touch_guide_hold_push`: a push under
