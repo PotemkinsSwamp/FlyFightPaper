@@ -256,12 +256,13 @@ local function build()
 	end
 	here.clap = holder("Clap", 250, 78)
 	PaperUI.button(here.clap.frame, "Clap", Assets.mainmenu.strip.yellow, "Clap!", 0, 0, 250, 78, 1, clap, 50)
-	here.slip = holder("Slip", 430, 70)
-	local slip = PaperUI.image(here.slip.frame, "Paper", Assets.hud.slip, 0, 0, 430, 70, -0.8)
+	here.slip = holder("Slip", 340, 340 / PLATE) -- (two lines: on one, a phone's were 11 points high)
+	local slip = PaperUI.image(here.slip.frame, "Paper", Assets.hangarShelf.statLabel, 0, 0, 340, 340 / PLATE, -0.8)
 	slip.ScaleType = Enum.ScaleType.Stretch
-	local words = PaperUI.loud(PaperUI.words(slip, "Words", (Touch.active() and "Tap" or "Click") .. " a winner to throw paper!", 0, 0, 430, 70, 33))
-	words.Size, words.TextXAlignment = UDim2.fromScale(1, 1), Enum.TextXAlignment.Center
-	PaperUI.fitWords(words, 370)
+	for i, text in { (Touch.active() and "Tap" or "Click") .. " a winner", "to throw paper!" } do
+		local words = PaperUI.loud(PaperUI.words(slip, "Words" .. i, text, 0, i == 1 and 8 or 47, 340, 42, 38))
+		words.TextXAlignment = Enum.TextXAlignment.Center
+	end
 	here.zones = {}
 	for place = 1, 3 do
 		local zone = Instance.new("TextButton")

@@ -17,7 +17,7 @@ Previous (marketing): [three clips final, page music next](handoff-2026-12-16-15
 
 [Current beta handoff](handoff-2026-12-16-2310-beta-lane-clap-and-paper-being-built.md)
 
-★ START HERE (beta): reactions are live (he saved and published). Clap and paper balls are OK'd (tap a winner to throw, Throw back for the winners) and being built. Holds: uploads, place saves, publish, the shop and prices, taking the screen while he is at the PC, new mechanics or numbers he hasn't asked for.
+★ START HERE (beta): reactions are live (he saved and published). Clap and paper balls are built and checked in Studio; the one picture waits for his upload go, then a save and a publish. Holds: uploads, place saves, publish, the shop and prices, taking the screen while he is at the PC, new mechanics or numbers he hasn't asked for.
 
 Previous (beta): [reactions built, uploaded and phone-checked](handoff-2026-12-16-2235-beta-lane-reactions-built-clap-and-paper-next.md)
 
