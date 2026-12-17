@@ -86,7 +86,7 @@ Then: his phone and playtest notes, then the page pictures from the real game. N
 19. ~~The boxes around the abacus hall's beads (H11)~~: fixed 2026-12-17 (the town's edge lines drew the block under each round bead: `TownLines`).
 20. Frame rate with 12 planes since the shine went in: measured many times before; once more at the very end (Alan 2026-12-17: "once we're done with a lot of
     our to-do stuff").
-23. **Animations for the repair and the refuel (B14; Alan 2026-12-17: wanted before the beta).** Beats put to him the same day, waiting on his yes:
+23. **Animations for the repair and the refuel (B14; Alan 2026-12-17: wanted before the beta).** **His yes to these beats the same day ("build both with those beats").** Written in `DeskCare.luau`, not working yet, not hooked in:
     - Repair (3 s): the plane stays on the desk; a strip of tape slaps onto the left wing, one onto the right, one across the body, the plane dipping at each; a
       little shake at the end. The tape stays on until LAUNCH.
     - Refuel (2 s): crayon wind lines curl up under the wings; the plane floats up off the desk, wobbles, and settles as the lines fade. Nothing stays.

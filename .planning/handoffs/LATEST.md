@@ -15,11 +15,11 @@ Previous (marketing): [three clips final, page music next](handoff-2026-12-16-15
 
 [First Fold trails saved](handoff-2026-12-09-1629-trails-lane-first-fold-saved.md). Cloud version 1623 includes Dragon gold and ash, unpublished. Next check ordinary equipment with two players.
 
-[Current beta handoff](handoff-2026-12-17-0055-beta-lane-backpack-aim-guide-react-menu.md)
+[Current beta handoff](handoff-2026-12-17-0148-beta-lane-repair-and-refuel-half-built.md)
 
-★ START HERE (beta): goal: the beta is ready to open to strangers. His phone notes are built (the backpack unzips, the aim guide takes skill, the React menu and the fold feed), 1,027 tests pass, in First Fold, not saved. Next: his save, publish and phone; then the frame rate with 12 planes and the five page pictures. Holds: uploads, place saves, publish, the shop and prices, taking the screen while he is at the PC, new mechanics or numbers he hasn't asked for.
+★ START HERE (beta): goal: the beta is ready to open to strangers. Next: make the repair and refuel animations work (`DeskCare.luau`, written, not working, not hooked in; his yes to the beats is in) and show him a video. All his other asks are in First Fold, 1,029 tests pass, not saved. The frame rate comes at the very end. Holds: uploads, place saves, publish, the live testers' list, the shop and prices, taking the screen while he is at the PC, new mechanics or numbers he hasn't asked for.
 
-Previous (beta): [ghosts and the brown flash gone](handoff-2026-12-17-0024-beta-lane-ghosts-and-brown-flash-done-ready-to-publish.md)
+Previous (beta): [backpack, aim guide, React menu](handoff-2026-12-17-0055-beta-lane-backpack-aim-guide-react-menu.md)
 
 ★ START HERE (skins, small fixes): [Race Car and Shark Jet have their shadow back, skins that load in flight sit right](handoff-2026-12-16-0403-skins-lane-shadow-and-in-flight-skins-fixed.md). Next: one look in First Fold when main is next synced there. Holds: code into First Fold, saves, publishing.
 
