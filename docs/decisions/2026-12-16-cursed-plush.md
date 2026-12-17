@@ -14,6 +14,10 @@ Alan wanted the face pointing forward normally. During a chase the entire head s
 
 Alan wants control of opponents in FlightTest so he can watch the toy shed its stuffing. Give him both roster controls and leave bots enabled for this review. Plush sheds cotton in place of paper. Other skins keep their normal effects.
 
+## Paw
+
+Alan prefers a soft wrist that hangs below the wing and flips forward to reveal the glowing heart. Keep one paw across all classes, scaling it by the equipped item's class. No additional collision. Keep the ten paper supply silhouettes and use ghostly purple for their appearance. Alan rejected the first two shapes and asked for [closer measurements](../../future/update-one/cursed-plush/paw/study/comparison.pdf).
+
 ## Still open
 
 Loose Threads is reserved at Premium 45. Settle that slot against the bundled Secret trail rule before adding that reward. The reveal, special matching cosmetics and full set are separate from the body review.

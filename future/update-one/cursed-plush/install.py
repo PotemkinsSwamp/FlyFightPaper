@@ -112,3 +112,8 @@ def install(here,module,patch):
     for option in ('mixedBots','aceBots'):
         key='elseif action=="'+option+'" and player:GetAttribute("Dev")==true'+(' and Run:IsStudio()' if option=='aceBots' else '')+' then'
         after('FlightService',key,'   if Run:IsStudio() and game.PlaceId==0 then workspace:SetAttribute("DevNoBots",false) end')
+    from importlib.util import module_from_spec,spec_from_file_location
+    spec=spec_from_file_location("paw_connect",art/"paw"/"connect.py")
+    paws=module_from_spec(spec)
+    spec.loader.exec_module(paws)
+    paws.install(module,patch,folder)

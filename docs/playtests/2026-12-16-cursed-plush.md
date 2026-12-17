@@ -22,6 +22,12 @@ In Studio, the FlightTest Dev > Bots actions removed eleven bots, retained the p
 
 An isolated copy of the effect tested the full-health cutoff, increasing rates across four damage bands, hit and fold bursts, the shared limit, cleanup, desk state and the ordinary-skin bypass. A fold released 32 tufts at normal quality. A live player-versus-player fold was not checked. A full bot roster also showed existing editable-memory fallback warnings for a bot accessory and trail. The Plush mesh and its complete surface set loaded.
 
+## Paw trial
+
+Alan rejected both the separate toe pieces and the connected sculpt. The [comparison](../../future/update-one/cursed-plush/paw/study/comparison.pdf) measures the latter in a local Play close-up. The camera changed for the study, then returned to the player. The four-slot study used 598 triangles per paw. The three widths were 0.395, 0.592 and 0.790 studs on the starter build. All twelve parts were massless visual attachments with collision, touch and query off. The server player model had zero paw parts. The normal desk path showed the two starter paws. The [offline checks](../../future/update-one/cursed-plush/README.md#paw-trial) sampled contact and clearance through 405 poses.
+
+A temporary bot appearance and simulated cosmetic events exercised all ten spectral meshes and wisps. The first conversion kept vertex colors, then the pencil and crayon pointed backward. The corrected visual samples showed the original silhouettes facing forward in purple. Ordinary bot accessory print memory warnings still appeared. No live opponent timing or phone frame-rate check yet.
+
 ## Open
 
 Alan's art review. The offline comparison renders show the static lining. In play that lining fades in during the awakening. Confirm idle timing, a real scoring combo, other clients, screen coverage across builds and mobile performance. Finish the remaining Secret cosmetics separately.

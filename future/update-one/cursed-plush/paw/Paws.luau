@@ -1,0 +1,117 @@
+-- FlightTest only. All three pieces use SkinShapes' visual-only attachment.
+local Paws={}
+local spec=game:GetService("HttpService"):JSONDecode([==[PAW_DATA]==])
+local Aircraft=require(Root.Shared.Aircraft)
+local slots={}
+local function vec(a) return Vector3.new(a[1],a[2],a[3]) end
+local function smooth(t)
+    t=math.clamp(t,0,1)
+    return t*t*(3-2*t)
+end
+local function joint(s,lift,sway,roll)
+    return s.at*CFrame.new(0,-.752*s.k,(-.084-.10*lift)*s.k)
+        *CFrame.Angles(-(math.pi+.18)*(1-lift)+sway,0,roll)
+end
+local function update(s,now,awake,bank)
+    local elapsed=now-s.last
+    local lift=smooth((now-s.start)/.076)*(1-smooth((elapsed-.22)/.26))
+    local pulse=math.max(0,1-math.max(0,elapsed-.075)/.122)*lift
+    local phase=now*3+s.seed
+    local twitch=awake*(.105*math.sin(phase*5)+.055*math.sin(phase*8))
+    local swing=(.079*math.sin(phase)+twitch)*(1-lift)
+    local roll=(.085*math.sin(phase*.83)+bank*.18)*(1-lift)
+    local palm=joint(s,lift,swing,roll)
+    s.hand.C0=palm*s.center
+    s.heart.C0=palm*s.pad
+    local strength=math.max(pulse,awake*(.26+.16*math.sin(phase*4)))
+    s.light.Brightness=strength*1.45
+    local heart=s.heart.Part1
+    local lit=strength>.035
+    if s.lit~=lit then
+        s.lit=lit
+        heart.Material=if lit then Enum.Material.Neon else Enum.Material.Fabric
+        heart.TextureID=if lit then "" else s.texture
+        if not lit then heart.Color=Color3.new(1,1,1) end
+    end
+    if lit then
+        heart.Color=Color3.fromRGB(149,28,155):Lerp(Color3.fromRGB(218,94,254),strength)
+    end
+end
+function Paws.clear(model)
+    slots[model]=nil
+end
+function Paws.fired(model,slot)
+    local row=slots[model]
+    local s=row and row[slot]
+    if not s or not s.hand.Parent then return end
+    local now=workspace:GetServerTimeNow()
+    if now-s.last>.22 then
+        local previous=1-smooth((now-s.last-.22)/.26)
+        -- Resume a returning paw at the same angle.
+        s.start=now-.076*(.5-math.sin(math.asin(1-2*previous)/3))
+    end
+    s.last=now
+end
+function Paws.step(model,now,awake,bank)
+    for _,s in slots[model] or {} do
+        if s.hand.Parent and s.heart.Parent and s.heart.Part1 and s.light.Parent then
+            update(s,now,awake,bank)
+        end
+    end
+end
+function Paws.wear(model,appearance,fitted,attach,meshOf,preview)
+    local occupied={}
+    for part in fitted.guns do
+        local slot=tonumber(part.Name:match("^Mount(%d+)"))
+        local look=part:GetAttribute("Look")
+        if slot and spec.anchors[slot] and look then occupied[slot]=look end
+    end
+    if not next(occupied) then return false end
+    if MythicalMotion.preparePaw then MythicalMotion.preparePaw() end
+    local templates={}
+    for name in spec.mesh do
+        templates[name]=meshOf("Plush_paw/"..name)
+        if not templates[name] then return false end
+    end
+    if not (model.Parent and appearance.Parent) then return false end
+    local body=fitted.placed.body
+    local scale=body[2].Z/spec.length
+    local row={}
+    local path="rbxasset://textures/firstfold_vault_paper/CursedPlush/SET/paw/Fleece.png"
+    for slot,look in occupied do
+        local point=vec(spec.anchors[slot])-vec(spec.middle)
+        local k=scale*(spec.scale[look] or .5)
+        local s={at=body[1]*CFrame.new(point*scale),k=k,seed=slot*1.73,last=-10,start=-10,texture=path}
+        local function draw(name,cf,moving)
+            local part=templates[name]:Clone()
+            part.Name="Skin-Paw"..slot.."-"..name
+            part.Size=vec(spec.mesh[name].size)*k
+            part.TextureID=path
+            part.Material=Enum.Material.Fabric
+            part.Color=Color3.new(1,1,1)
+            part:SetAttribute("SkinPiece",true)
+            local weld=attach(part,cf,moving)
+            return weld,part
+        end
+        s.center=CFrame.new(vec(spec.mesh.Paw.center)*k)
+        s.pad=CFrame.new(vec(spec.mesh.Pulse.center)*k)
+        draw("Cuff",s.at*CFrame.new(vec(spec.mesh.Cuff.center)*k),false)
+        local rest=joint(s,0,0,0)
+        s.hand=draw("Paw",rest*s.center,true)
+        local heart
+        s.heart,heart=draw("Pulse",rest*s.pad,true)
+        if not preview and s.hand and s.heart then
+            s.light=Instance.new("PointLight")
+            s.light.Color=Color3.fromRGB(181,66,255)
+            s.light.Brightness=0
+            s.light.Range=2.2*k
+            s.light.Parent=heart
+            row[slot]=s
+            local source=Aircraft.muzzleOffset(slot,model:GetAttribute("MountScale") or 1,look,Aircraft.fitOf(model))
+            model:SetAttribute("SkinGunMove"..slot,(joint(s,1,0,0)*s.pad).Position-source)
+        end
+    end
+    if next(row) then slots[model]=row end
+    return occupied
+end
+return Paws

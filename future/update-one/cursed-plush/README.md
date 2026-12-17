@@ -4,7 +4,7 @@ Open [the sheet](measure.pdf) for the numbered layout, part sizes, motion limits
 
 ## Matching set
 
-[The paw and ghostly school supplies](sewing-box/underwing/README.md) are the current concept. The [paw pattern](paw/pattern.pdf) gives all three sizes and the four points on the wing. Run paw/pattern.py to resample body.mesh and write dimensions.json and the sheet. The [earlier object studies](sewing-box/README.md) were set aside. Neither set affects FlightTest.
+[The paw and ghostly school supplies](sewing-box/underwing/README.md) are the current concept. The [paw pattern](paw/pattern.pdf) gives all three sizes and the four points on the wing. Run paw/pattern.py to resample body.mesh and write dimensions.json and the sheet. The [earlier object studies](sewing-box/README.md) were set aside. The paw is a rejected FlightTest trial. Review the [measured overlay](paw/study/comparison.pdf) before revising it.
 
 ## Sources and checks
 
@@ -41,3 +41,11 @@ For Checks.luau, set the test wrapper's script variable to the client SkinShapes
 Use Dev > Bots > Spawn bots or Clear bots in an active local round. These controls are confined to the Studio trial. Clearing keeps human and dedicated practice pilots. Spawn uses the ordinary match roster. The existing higher-level bot actions also lift the solo block. Avoid forcing DevNoBots on in a setup script unless a solo review was requested.
 
 The bake reuses three tufts from a wing tear in tuft.mesh with the same UVs. Stuffing.luau draws a bounded client pool shared by PlaneDeaths, CombatEffects and Motion. Hits scatter a few tufts. Continuous shedding starts below full health at two tufts per second and increases to six, eleven and nineteen at 75%, 50% and 25% health. Low quality halves the rates. New tufts stop at the desk or on repair. Local trial wear is cosmetic and does not modify damage rules.
+
+## Paw trial
+
+Only the existing local ThreeMaps FlightTest gets this art. From the paw folder run `python -B make.py` for the three pieces, `python -B check.py` for the sweep and `python -B trace.py` for the comparison. Along with the body tools, make.py uses scikit-image 0.24.0 and fast-simplification 0.1.12 in Vault/plush-tools. Run Blender 5.3 in background mode with `--python-exit-code 1 -P animate.py` for the editable motion and with `--python-exit-code 1 -P spectral.py` for the local violet copies of the ten school supplies. The latter checks the original dimensions and retains the local rotation basis. Run ../cache.ps1 before opening or refreshing the local trial. The packed Blender file is under Vault/PlushReview/Paw.
+
+The vault builder invokes paw/connect.py after the main body. Paws.luau draws the cuff, cloth and heart on the client with default skin attachment flags, and uses the existing class assignments. Ghost.luau keeps the tinted meshes in their own pool. The normal mesh is the fallback if loading is incomplete. Do not include these paths in a published game.
+
+[Hanging](paw/study/Hanging.jpg), [side](paw/study/Turn.jpg) and [raised](paw/study/PalmUp.jpg) were captured in Studio using a disposable copy of the starter model. The [sections](paw/study/sections.csv) cover the hand below the cuff. The [outlines](paw/study/outline.json) are full-image coordinates for the two resting poses. These and the [overview](paw/study/overlay.png) document the rejected state.

@@ -13,3 +13,13 @@ foreach($name in 'Plush.png','Soft.png','Metal.png','Pile.png','Pulse.png','Icon
     Copy-Item -LiteralPath (Join-Path $PSScriptRoot $name) -Destination $dir -Force
 }
 Write-Output $key
+$pawKey=python -B "$PSScriptRoot/paw/connect.py"
+if ($LASTEXITCODE -ne 0 -or $pawKey -notmatch '^paw-[a-f0-9]{12}$'){throw 'Paw cache key unavailable'}
+$pawTarget=Join-Path $target $pawKey
+New-Item -ItemType Directory -Force -Path $pawTarget | Out-Null
+foreach ($name in 'Paw.mesh','Cuff.mesh','Pulse.mesh','Fleece.png'){
+    Copy-Item -LiteralPath (Join-Path $PSScriptRoot "paw/$name") -Destination $pawTarget -Force
+}
+foreach ($file in Get-ChildItem -LiteralPath (Join-Path $PSScriptRoot 'paw/ghost') -File){
+    if($file.Extension -in '.mesh','.png'){Copy-Item -LiteralPath $file.FullName -Destination $pawTarget -Force}
+}
