@@ -8,7 +8,10 @@ end
 -- Who hears `who`'s microphone after a step, as "2,3".
 -- (made-up players get a made-up microphone: Roblox's own one takes only a real Player)
 local function heard(voice,who,people,teamRound,now)
- for one in people do voice.microphones[one]=voice.microphones[one] or {heard=""} end
+ for one,is in people do
+  voice.microphones[one]=voice.microphones[one] or {heard=""}
+  if is.buttons==nil then is.buttons=true end
+ end
  voice:step(people,teamRound,now);return voice.microphones[who].heard
 end
 function Spec.run()
@@ -40,6 +43,12 @@ function Spec.run()
   v:mute(b,"1",false);assert(heard(v,a,people,false,0)=="2,3" and b:GetAttribute("Muted")==nil)
   v:mute(b,"all",true);assert(heard(v,a,people,false,0)=="3" and heard(v,c,people,false,0)=="1" and b:GetAttribute("MutedAll"))
   v:mute(b,"all",false);assert(heard(v,a,people,false,0)=="2,3" and not b:GetAttribute("MutedAll"))
+ end)
+ test("nobody is heard by a player who has no Mute button yet, who can still be heard",function()
+  local v,a,b=Voice.new(),person(1),person(2)
+  local people={[a]={here=true},[b]={here=true,buttons=false}}
+  assert(heard(v,a,people,false,0)=="" and heard(v,b,people,false,0)=="1")
+  people[b].buttons=true;assert(heard(v,a,people,false,0)=="2")
  end)
  return result
 end

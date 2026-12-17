@@ -1,6 +1,7 @@
 -- Who hears whose microphone (Alan 2026-12-16, docs/plan/PLAYER-INTERACTION-PLAN.md piece 1). Free-for-all and the break:
 -- everyone in the match. A team round: your own team, and an enemy for 5 s after one of you folds the other, if the one
--- speaking said yes to that (asked once, the enemyVoice setting). Nobody hears a pilot they muted. Roblox carries the sound
+-- speaking said yes to that (asked once, the enemyVoice setting). Nobody hears a pilot they muted, or anybody at all while
+-- they have no Mute button (the VoiceOn attribute lights those). Roblox carries the sound
 -- and decides who may talk at all; the game only says who may hear each microphone (its access list). The client plays
 -- them (src/client/VoiceOut.luau). The place must have VoiceChatService.UseAudioApi on and EnableDefaultVoice off, or
 -- Roblox's own voice, which fades with distance, plays instead.
@@ -8,10 +9,11 @@ local Players = game:GetService("Players")
 local Voice = {}
 Voice.__index = Voice
 local FOLD_SECONDS = 5
+Voice.ASK_AGAIN_SECONDS = 30 -- Roblox said no or didn't answer: voice can be switched on mid-visit
 
--- One microphone, one pair of ears. speaker and listener: { here (in the match), team, enemies (their yes) }.
+-- One microphone, one pair of ears. speaker and listener: { here (in the match), team, enemies (their yes), buttons (has Mute) }.
 function Voice.hears(speaker, listener, teamRound, folded, muted)
-	if muted or not speaker.here or not listener.here then return false end
+	if muted or not listener.buttons or not speaker.here or not listener.here then return false end
 	if not teamRound or speaker.team ~= nil and speaker.team == listener.team then return true end
 	return folded and speaker.enemies == true
 end
@@ -35,7 +37,7 @@ function Voice:mute(player, id, on)
 	player:SetAttribute("Muted", #list > 0 and "," .. table.concat(list, ",") .. "," or nil)
 end
 
--- people: [player] = { here, team, enemies }, everyone on the server. The lists go out only when one changes.
+-- people: [player] = { here, team, enemies, buttons }, everyone on the server. The lists go out only when one changes.
 function Voice:step(people, teamRound, now)
 	for pair, ends in self.folds do if ends <= now then self.folds[pair] = nil end end
 	for speaker, says in people do

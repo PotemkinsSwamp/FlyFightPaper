@@ -777,14 +777,15 @@ function Runtime:stepVoice()
  local teamRound=round and round.mode~="FFA" or false
  local people={}
  for _,player in ipairs(Players:GetPlayers()) do
-  if player:GetAttribute("VoiceOn")==nil and not player:GetAttribute("VoiceChecked") then
-   player:SetAttribute("VoiceChecked",true)
+  if player:GetAttribute("VoiceOn")==nil and os.clock()>=(player:GetAttribute("VoiceAskAt") or 0) then -- (asked again until it is a yes)
+   player:SetAttribute("VoiceAskAt",os.clock()+self.voice.ASK_AGAIN_SECONDS)
    task.spawn(function() if require(script.Parent.VoiceService).check(player) then pcall(Telemetry.event,player,"Voice",1,"Step - can talk") end end)
   end
   local pilot=self.flight.pilots[player]
   local profile=self.profiles:view(player)
   local yes=profile and profile.settings.enemyVoice
-  people[player]={here=self.joined[player]==true and not (pilot and pilot.practice) and not self.flight.tutorialRoom,team=pilot and pilot.team,enemies=yes}
+  people[player]={here=self.joined[player]==true and not (pilot and pilot.practice) and not self.flight.tutorialRoom,team=pilot and pilot.team,enemies=yes,
+   buttons=player:GetAttribute("VoiceOn")==true}
   if teamRound and profile and yes==nil and profile.qualification.count>0 and pilot and pilot.identity and pilot.model:GetAttribute("State")=="DESK"
    and player:GetAttribute("VoiceOn") and not player:GetAttribute("VoiceAsked") then
    player:SetAttribute("VoiceAsked",true)
