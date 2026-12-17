@@ -131,11 +131,20 @@ in crayon. (Only paper thrown by the seated kids: no fighting between avatars.)
   can't, and bots can send them.
 - One note a fold, one answer. A typed note to a bot gets no answer (the same accepted cost as voice).
 
-**How it would work (Claude's proposal 2026-12-16, waiting for Alan's OK; every number here is Claude's):**
-- **Doodles first.** In the fold cam a **Doodle** button joins Bounty and Challenge; it opens the four pictures, one tap sends. The pilot who folded you sees it
-  drawn at the left of their screen in 1.5 s; it stays 3 s and fades. They may answer once from their desk, until LAUNCH.
+**Alan's new version (2026-12-16): ready-made reactions instead of notes and doodles.** "Some custom doodles that just show like anger": click one, it folds
+into a paper airplane and flies away; on their screen it flies in and opens up at the side, with a tag at the bottom with the sender's name.
+
+**The beats (Claude's write-up, waiting for his OK; the numbers are Claude's):**
+1. In the fold cam a **React** button joins Bounty and Challenge; it opens the six reactions.
+2. One tap: that sheet folds into a paper airplane and flies off the top of your screen (about 1 s).
+3. On the folder's screen the airplane flies in from the left edge and opens up at the left side, away from the aim. The movement is the level-up note's
+   (`src/client/UnlockMoment.luau`), already liked; the airplane is the welcome chest's picture.
+4. The drawing shows, the sender's name on the tag. It stays 3 s, folds up again and flies away.
+5. They may send one back from their desk, until LAUNCH.
 - One each a fold. A pilot you muted can't send you one. A bot you fold sends one about 1 time in 4; a bot answers yours about half the time, 2 to 5 s later.
-- The four pictures are new crayon drawings (Codex, no money) in one picture file: he sees them first, then one upload.
+- **Six reactions:** angry, laughing, crying, shocked, smug, respect. Two looks drawn for him (Codex, no money):
+  [little planes](../../.planning/reactions/planes.jpg) (Claude's pick: only our game has them) and [faces](../../.planning/reactions/faces.jpg). Both read at button size.
+  After his pick: one picture file, one upload on his go.
 - **Drawing your own (Alan asked 2026-12-16): possible to build, but Roblox then keeps the whole game at 16 and over**
   ([the rule](https://create.roblox.com/docs/production/promotion/content-ratings), "Free-form user creation"): any drawing another player can see, also one that vanishes, also
   coloured squares on a grid. No switch for younger players only was found. Claude's nearest idea: the player mixes our own drawings (a picture, an extra, a colour), nothing placed by hand.
