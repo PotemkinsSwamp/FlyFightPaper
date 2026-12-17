@@ -28,8 +28,8 @@ turn, kept out of the HUD's corners (the sides' middle band, the bottom's middle
 (`tipFan`); badly torn (under 30%, the HUD's red edge) or low Lift with the desk nearer, "Land at your desk to refill and
 repair." (`tipRefill`, the arrow at where your plane sat before LAUNCH); no enemy on screen for 10 s, "Enemy planes are
 this way!" (`tipEnemy`, the nearest flying enemy); on phones, 4 s chasing with the orange ring in the aim guide's reach
-and no thumb on the stick, or 3 hard pushes away from one plane in 10 s, "Rest your thumb on the stick. It pulls your aim
-onto the orange ring." (`tipThumb1` to `tipThumb3`, the arrow at the stick's corner; at most once a match; learned once it has
+and no thumb on the stick, or 3 hard pushes away from one plane in 10 s, "Steer toward the orange ring. Get close and it pulls your aim
+on." (`tipThumb1` to `tipThumb3`, the arrow at the stick's corner; at most once a match; learned once it has
 shown and the guide was then used for 3 s, in three matches; 2026-12-15,
 [decision](../decisions/2026-12-15-aim-guide-hooks-one-plane.md). The first version, `tipThumb`, ticked itself off in ordinary
 steering; kept in saves). A plain tip

@@ -39,13 +39,13 @@ local function LOCK_TIP(n)
 		text = "Tap 2 and your aim locks onto the blue diamond. FIRE switches it back.",
 		when = function(c) return c.flying and FlightState.leadPoint2 ~= nil and c.thumbOn >= 1 end }
 end
--- Phones (Alan 2026-12-14, 2026-12-15): the aim guide pulls only with a thumb on the stick and not pushing away, which
--- nobody guesses. Once a match, after 4 s chasing with the ring in reach and no thumb down, or 3 hard pushes away from
+-- Phones (Alan 2026-12-14, 2026-12-15, 2026-12-17): the aim guide helps only a thumb that steers toward the ring, close to
+-- it, which nobody guesses. Once a match, after 4 s chasing with the ring in reach and no thumb down, or 3 hard pushes away from
 -- one plane in 10 s; learned once it has been used for 3 s after showing, in three matches.
 local function THUMB_TIP(n)
 	local key = "tipThumb" .. n
 	return { key = key, group = "tipThumb", hint = true, once = true, point = "stick",
-		text = "Rest your thumb on the stick. It pulls your aim onto the orange ring.",
+		text = "Steer toward the orange ring. Get close and it pulls your aim on.",
 		when = function(c) return c.thumbOff >= 4 or c.flying and c.fights >= 3 end,
 		done = function(c) return c.shownRound.tipThumb == key and c.thumbOn >= 3 end }
 end
@@ -261,7 +261,7 @@ function Tips.start(getPlane)
 		if c.flying and body and Touch.active() and FlightState.leadPoint and Root:GetAttribute("AimGuide") ~= false then
 			local to = FlightState.leadPoint - body.Position
 			inReach = to.Magnitude > 1 and to.Magnitude <= Gameplay.combat.touch_assist_max_range_studs
-				and body.CFrame.LookVector:Dot(to.Unit) > math.cos(math.rad(Gameplay.combat.touch_guide_cone_deg))
+				and body.CFrame.LookVector:Dot(to.Unit) > math.cos(math.rad(Gameplay.combat.touch_guide_keep_deg))
 		end
 		local steering = Touch.steering or RunService:IsStudio() and typeof(Root:GetAttribute("DevStick")) == "Vector2" -- (DevStick: FlightController)
 		thumbOff = inReach and not steering and thumbOff + dt or 0

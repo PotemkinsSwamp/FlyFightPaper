@@ -275,7 +275,7 @@ The nose dot turns yellow (and the ring fills faintly) when the shots land only 
 ([plan](../plan/PHONE-AIM-GUIDE-PLAN.md)) moved only the aim circle; the shots go along the nose, which trails it, so on
 his phone it "doesn't work at all" ([playtest](../playtests/2026-12-14-aim-guide-real-thumb-and-strong-bots.md)). Now,
 while a thumb is on the stick (`Touch.steering`), the guide flies the plane's nose with a weapon's marker and onto it,
-the aim circle turning with it (`AimHelp.guide`, `marker`, `trying`, `pull`; `FlightController`): the orange ring
+the aim circle turning with it (`AimHelp.guide`, `pull`; `FlightController`): the orange ring
 (`leadPoint`), or the secondary's blue diamond (`leadPoint2`, set by `FlightHUD` when there are two weapon types) once
 the 2 button has been pressed, until FIRE is pressed: **a switch** (Alan 2026-12-15,
 [decision](../decisions/2026-12-15-aim-locks-last-weapon-smooth-first-launch.md); `guideGroup`, set by
@@ -284,14 +284,14 @@ one-shot weapon could not be timed. Checked in Play (pellets + crayon, phone lay
 tap on 2, which fired in 0.12 s, 15 px from the diamond; after a tap on FIRE, 9 px from the ring. Until 2026-12-14 it took the diamond once the nose was 2
 degrees nearer it: with a slow main gun (thumbtack) the faster gun's diamond sits between the plane and the ring, so
 the nose passed over it on the way and the guide held it there ("stops working altogether", Alan's phone; a hard thumb
-on the ring fell from 93% to about 50% in a chase sim). **Follow:** the nose turns with
-`touch_guide_follow` 1 (all) of the marker's own move across the view each frame (a jump over 5 degrees, a new plane or
-marker, is not followed). **Pull:** `touch_guide_pull_per_s` 16 x the gap a second, at most `touch_guide_pull_max_deg_s`
-100; none past `touch_guide_cone_deg` 25 or 800 studs; eased in over 0.3 s. **Trying:** only a push pointing away
-(`touch_guide_away_cos` -0.5: more than 120 degrees off the marker's way) stops it; straight at it, sideways, or a thumb
-at rest (under `touch_guide_hold_push` 0.15) all count. **Breaking off:** a hard push away (`touch_guide_release_push`
-0.75) held `touch_guide_release_hold_s` 0.25 s lets go for `touch_guide_release_s` 0.5 s (a thumb still pushing the old
-way just after the target turns is not leaving: that lost the plane on Alan's phone). The guide's turn is the plane's
+on the ring fell from 93% to about 50% in a chase sim). **It takes skill since 2026-12-17**
+([decision](../decisions/2026-12-17-aim-guide-needs-skill.md); before, a resting thumb got the full pull from 25 degrees off). **When** (`AimHelp.guide`): it
+starts with the nose within `touch_guide_cone_deg` 10 of the marker and lets go past `touch_guide_keep_deg` 15 or 800 studs; only a thumb pushed
+(`touch_guide_hold_push` 0.15) toward where the marker is going (`touch_guide_ahead_s` 0.15 s ahead, `touch_guide_try_cos` 0: anything but backwards) counts, with
+`touch_guide_grace_s` 0.25 s of grace, none for a push away; after a fold it rests `touch_guide_rest_s` 0.5 s; eased in over 0.3 s. **Follow:** the nose turns with
+`touch_guide_follow` 0.7 of the marker's own move across the view (a jump over 5 degrees is not followed). **Pull:** `touch_guide_pull_per_s` 8 x the gap a
+second, at most `touch_guide_pull_max_deg_s` 60. **Breaking off:** a hard push away (`touch_guide_release_push` 0.75, past `touch_guide_away_cos` -0.5) held
+`touch_guide_release_hold_s` 0.25 s lets go for `touch_guide_release_s` 0.5 s. The guide's turn is the plane's
 own: it comes out of that frame's turn speed, never above the plane's `TurnRate`. Settings > Controls "Aim guide"
 (phones, on by default). History: the first nose build stopped 3 to 6 degrees short (a close zone), which from behind
 left the nose on the plane's body ("not the target", version 1958); the all-the-way build without the follow "still

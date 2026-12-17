@@ -2,7 +2,7 @@ local AimHelp=require(game.ReplicatedStorage.FlyFightPaper.Shared.AimHelp)
 local Combat=require(game.ReplicatedStorage.FlyFightPaper.Generated.Gameplay).combat
 local Flight=require(game.ReplicatedStorage.FlyFightPaper.Generated.Gameplay).flight
 local Suite=require(script.Parent.Parent.fixtures.Suite)
-local Hooked=table.clone(Combat);Hooked.touch_hook_on=true -- (the hook's tests run with it on, whatever the game has)
+local Hooked=table.clone(Combat);Hooked.touch_hook_on=true;Hooked.touch_guide_cone_deg=25 -- (the hook's tests run with it on and the reach it was built for, whatever the game has)
 local Spec={}
 function Spec.run()
  local result,test=Suite.new()
@@ -35,21 +35,39 @@ function Spec.run()
   assert(AimHelp.slowdown(Combat,cone*.75,10,true)==1)
   assert(AimHelp.slowdown(Combat,cone*.25,10,true)<1)
  end)
- test("the aim guide is full right up to the marker, none past its reach, and eases in",function()
-  local ease=Combat.touch_guide_ease_in_s
-  assert(AimHelp.guide(Combat,0,300,ease)==1 and AimHelp.guide(Combat,Combat.touch_guide_cone_deg-.1,300,ease)==1)
-  assert(AimHelp.guide(Combat,Combat.touch_guide_cone_deg,300,ease)==0)
-  assert(AimHelp.guide(Combat,1,Combat.touch_assist_max_range_studs+1,ease)==0)
-  assert(AimHelp.guide(Combat,1,300,0)==0 and math.abs(AimHelp.guide(Combat,1,300,ease/2)-.5)<1e-6)
+ -- Alan, 2026-12-17: "a still thumb gets no help", found by the pilot within 10 degrees, no jumping to the next plane.
+ local EASE,GRACE,REST=Combat.touch_guide_ease_in_s,Combat.touch_guide_grace_s,Combat.touch_guide_rest_s
+ local START,KEEP,FAR=Combat.touch_guide_cone_deg,Combat.touch_guide_keep_deg,Combat.touch_assist_max_range_studs
+ test("the aim guide starts near the marker, eases in, holds a little further out and lets go past that",function()
+  local m={}
+  assert(AimHelp.guide(Combat,m,0,"a",false,START+.1,300,1,1)==0 and AimHelp.guide(Combat,m,9,"a",false,START+.1,300,1,1)==0)
+  assert(AimHelp.guide(Combat,m,10,"a",false,START-.1,300,1,1)==0 and math.abs(AimHelp.guide(Combat,m,10+EASE/2,"a",false,1,300,1,1)-.5)<1e-6)
+  assert(AimHelp.guide(Combat,m,10+EASE,"a",false,0,300,1,1)==1 and AimHelp.guide(Combat,m,11,"a",false,KEEP-.1,300,1,1)==1)
+  assert(AimHelp.guide(Combat,m,11.1,"a",false,KEEP+.1,300,1,1)==0 and AimHelp.guide(Combat,m,11.2,"a",false,KEEP-.1,300,1,1)==0,"found again by hand")
+  assert(AimHelp.guide(Combat,{},0,"a",false,1,FAR+1,1,1)==0)
  end)
- test("trying: a thumb at rest, pointing at the marker or sideways is trying; pushing away is not",function()
-  assert(AimHelp.trying(Combat,0,-1)==1)
-  assert(AimHelp.trying(Combat,1,1)==1 and AimHelp.trying(Combat,1,0)==1 and AimHelp.trying(Combat,1,-1)==0)
+ test("a still thumb, or one pushing the wrong way, gets no help; a short lift doesn't drop it",function()
+  for _,thumb in {{0,-1},{0,1},{Combat.touch_guide_hold_push-.01,1},{1,-.1}} do
+   local m={} for t=0,2,.1 do assert(AimHelp.guide(Combat,m,t,"a",false,1,300,thumb[1],thumb[2])==0) end
+  end
+  local m={} AimHelp.guide(Combat,m,0,"a",false,1,300,1,1)
+  assert(AimHelp.guide(Combat,m,1,"a",false,1,300,1,1)==1 and AimHelp.guide(Combat,m,1+GRACE-.01,"a",false,1,300,0,-1)==1)
+  assert(AimHelp.guide(Combat,m,1+GRACE+.01,"a",false,1,300,0,-1)==0)
+  assert(AimHelp.guide(Combat,m,2,"a",false,1,300,1,1)==1 and AimHelp.guide(Combat,m,2.02,"a",false,1,300,1,-1)==0,"no grace for a push away")
+ end)
+ test("after a fold the guide rests, then the next plane has to be found by hand; planes crossing don't make it rest",function()
+  local m={} AimHelp.guide(Combat,m,0,"a",false,1,300,1,1)
+  assert(AimHelp.guide(Combat,m,1,"b",true,1,300,1,1)==0)
+  assert(AimHelp.guide(Combat,m,1+REST-.01,"b",false,1,300,1,1)==0 and not m.on)
+  assert(AimHelp.guide(Combat,m,1+REST+.01,"b",false,1,300,1,1)==0 and m.on)
+  assert(AimHelp.guide(Combat,m,1+REST+.01+EASE,"b",false,1,300,1,1)==1)
+  AimHelp.guide(Combat,m,5,"c",false,1,300,1,1); assert(m.on==5)
+  assert(AimHelp.guide(Combat,m,6,nil,false,1,300,1,1)==0 and not m.on)
  end)
  test("the pull has a top speed and never pulls past the ring",function()
   local dt=1/60
   assert(math.abs(AimHelp.pull(Combat,math.rad(1),dt)-math.rad(1)*Combat.touch_guide_pull_per_s*dt)<1e-9)
-  assert(math.abs(AimHelp.pull(Combat,math.rad(14),dt)-math.rad(Combat.touch_guide_pull_max_deg_s)*dt)<1e-9)
+  assert(math.abs(AimHelp.pull(Combat,math.rad(20),dt)-math.rad(Combat.touch_guide_pull_max_deg_s)*dt)<1e-9)
   assert(AimHelp.pull(Combat,math.rad(.01),1)<=math.rad(.01)+1e-12)
  end)
  -- The numbers (Alan's OK 2026-12-14): pilots chase a weaving plane's lead ring for a minute, in degrees across the view.
@@ -70,7 +88,8 @@ function Spec.run()
  local function chase(pilot,guided,seed,breakAway,pack)
   local memory,pushed,holding,marked,markedWas,changes,wanted,swapAt,shoved={},nil,nil,1,1,0,1,nil,nil
   local rng,dt=Random.new(seed),1/60
-  local aim,nose,wob,seen,on,offUntil,since,breakAt,awaySince,was=Vector2.zero,Vector2.zero,Vector2.zero,{},0,-1,nil,nil,nil,nil
+  local aim,nose,wob,seen,on,offUntil,breakAt,awaySince,was=Vector2.zero,Vector2.zero,Vector2.zero,{},0,-1,nil,nil,nil
+  local held={} -- (what the guide remembers)
   local function gauss() return math.sqrt(-2*math.log(1-rng:NextNumber()))*math.cos(2*math.pi*rng:NextNumber()) end
   for step=1,3600 do
    local t=step*dt
@@ -94,7 +113,7 @@ function Spec.run()
    if wish.Magnitude>pilot.top then wish=wish.Unit*pilot.top end
    if breakAway and not breakAt and t>20 and (ring-nose).Magnitude<1.5 then breakAt=t end
    if breakAt then
-    if (ring-nose).Magnitude>Combat.touch_guide_cone_deg then return t-breakAt end
+    if (ring-nose).Magnitude>KEEP then return t-breakAt end
     wish=-(ring-nose).Unit*breakAway*pilot.top
    end
    local push=wish.Magnitude/pilot.top -- (the stick itself, before the slowdown, as in FlightController)
@@ -104,7 +123,6 @@ function Spec.run()
    if pilot.touch and toAim.Magnitude<Combat.touch_slowdown_cone_deg and not (wish:Dot(toAim)<0 and toAim.Magnitude>Combat.touch_slowdown_cone_deg*.5) then wish*=Combat.touch_slowdown_scale end
    aim+=wish*dt
    local gap,spent=ring-nose,0
-   since=gap.Magnitude<Combat.touch_guide_cone_deg and (since or t) or nil
    if guided and gap.Magnitude>1e-6 then
     local cos=push>1e-3 and wish.Unit:Dot(gap.Unit) or 1
     if push>=Combat.touch_hook_swap_push and cos<=Combat.touch_hook_swap_away_cos then shoved=t end
@@ -114,7 +132,9 @@ function Spec.run()
      holding=holding or {plane=marked}; holding.at=t; pushed=holding
     else holding=nil end
     if t>=offUntil then
-     local s=AimHelp.guide(Combat,gap.Magnitude,300,since and t-since or 0)*AimHelp.trying(Combat,push,cos)
+     local course=gap+(was and (ring-was)/dt or Vector2.zero)*Combat.touch_guide_ahead_s
+     local well=push>1e-3 and course.Magnitude>1e-6 and wish.Unit:Dot(course.Unit) or -1
+     local s=AimHelp.guide(Combat,held,t,marked,false,gap.Magnitude,300,push,well)
      local move=(was and (ring-was)*Combat.touch_guide_follow*s or Vector2.zero) -- the follow: the marker's own move
      local left=ring-(nose+move)
      if left.Magnitude>1e-6 then move+=left.Unit*math.deg(AimHelp.pull(Combat,math.rad(left.Magnitude),dt))*s end
@@ -131,15 +151,19 @@ function Spec.run()
   return on/3600,changes
  end
  local function average(pilot,guided) local sum=0 for seed=1,5 do sum+=chase(pilot,guided,seed) end return sum/5 end
- -- (Alan 2026-12-14: all the way onto the marker and flying the plane with it, "it needs to help a lot more"; knowing a
- -- good phone pilot then beats a mouse, no cap at the mouse.)
- test("the guide lifts both thumbs a lot",function()
+ -- (Alan 2026-12-14: "it needs to help a lot more", knowing a good phone pilot then beats a mouse; 2026-12-17: "no skill
+ -- whatsoever", a still thumb scored like a good one. So: it lifts a thumb that tries, a good one more, and a still one not at all.)
+ test("the guide lifts both thumbs that steer, the better one more, and a still one not at all",function()
   local clumsy={delay=.35,gain=4,wobble=45,top=Flight.touch_stick_deg_per_s,touch=true}
   local skilled={delay=.2,gain=8,wobble=15,top=Flight.touch_stick_deg_per_s,touch=true}
   local mouse={delay=.15,gain=10,wobble=10,top=400}
   local c0,c1,s0,s1,m=average(clumsy,false),average(clumsy,true),average(skilled,false),average(skilled,true),average(mouse,false)
-  print(string.format("Aim guide chase, shots landing: clumsy thumb %d%% -> %d%%, skilled thumb %d%% -> %d%%, mouse %d%%",c0*100,c1*100,s0*100,s1*100,m*100))
-  assert(c1>=c0*3 and s1>=s0*3,"the guide should lift both thumbs a lot")
+  local still={delay=.2,gain=0,wobble=0,top=Flight.touch_stick_deg_per_s,touch=true}
+  local n0,n1=average(still,false),average(still,true)
+  print(string.format("Aim guide chase, shots landing: still thumb %d%% -> %d%%, clumsy thumb %d%% -> %d%%, skilled thumb %d%% -> %d%%, mouse %d%%",n0*100,n1*100,c0*100,c1*100,s0*100,s1*100,m*100))
+  assert(c1>=c0*2 and s1>=s0*2,"the guide should lift both thumbs a lot")
+  assert(n1<=n0+.001,"a still thumb gets no help")
+  assert(s1>=c1*1.4,"steering well should pay")
  end)
  test("a pilot pushing hard away from the plane gets away about as fast as with no guide: never a lock",function()
   local thumb={delay=.2,gain=8,wobble=15,top=Flight.touch_stick_deg_per_s,touch=true}

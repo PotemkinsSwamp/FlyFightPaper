@@ -691,6 +691,10 @@ mistake would be easy to make twice.
   dark scene (power 0.45), because 3D leftovers are not in that list.
 - **A picture that was only downloaded still shows about half a second late the first time** (a chest's papers, 2026-12-17: the
   words stood alone in the dark). Draw it once, unseen, while the player is busy with something else: `PaperUI.warm`.
+- **A touch's `Position` and a GUI's `AbsolutePosition` are measured from the same corner: add nothing** (2026-12-17). The backpack added
+  `GetGuiInset()` to every touch, so it landed 58 points low and no phone could drag the zipper, from November until Alan said so. The mouse had the same error
+  hidden by a bigger grab reach: try a drag on the phone layout with the finger exactly on the thing.
+- **A setting forced by hand in a test is put back by the next profile refresh** (`Options.apply`, about every 3 s): switch it in Settings instead (2026-12-17).
 - **A plain brown flash is a board waiting for its pictures** (2026-12-17): a screen's backing shows while `PaperUI.screen` keeps its
   board out of sight. The loading screen now stays until the main menu's board has drawn (`Loading.run`), and shows at once itself
   when its own art is in (`Ready`). Timed frame by frame with a temporary script in ReplicatedFirst: 0.21 s before, none after.

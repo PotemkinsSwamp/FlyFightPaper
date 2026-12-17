@@ -28,18 +28,28 @@ end
 
 -- The phone aim guide (Alan 2026-12-14, docs/decisions/2026-12-14-phone-aim-guide-approved.md): while the thumb tries,
 -- it pulls the plane's NOSE (where shots go) all the way onto a weapon's marker (the lead ring or diamond, never the
--- plane). How strong it is (0-1) with the nose `angle` degrees off the marker at `range` studs, `inside` seconds after
--- the marker came in reach: full within the reach, none past it, eased in so it never snaps.
-function AimHelp.guide(combat, angle, range, inside)
-	if angle >= combat.touch_guide_cone_deg or range > combat.touch_assist_max_range_studs then return 0 end
-	return math.clamp(inside / combat.touch_guide_ease_in_s, 0, 1)
-end
-
--- Is the thumb trying (1) or not (0): `push` is how far the stick is pushed (0-1), `cos` how well it points at the marker
--- (1 straight at it, 0 sideways, -1 away). Only pushing away stops the guide; a thumb at rest is holding on: trying.
-function AimHelp.trying(combat, push, cos)
-	if push < combat.touch_guide_hold_push or cos > combat.touch_guide_away_cos then return 1 end
-	return 0
+-- plane). It takes skill (Alan 2026-12-17, docs/decisions/2026-12-17-aim-guide-needs-skill.md: a thumb that only rested on
+-- the stick folded as many planes as a good one): the pilot finds the plane and keeps steering, the guide helps him stay.
+-- Returns how strong it is now (0-1, eased in so it never snaps). `memory`: a table kept between frames. `plane`: whose
+-- marker it is, or nil; `gone`: the plane it was on is folded or gone. The nose is `angle` degrees off the marker at `range`
+-- studs; `push` is how far the stick is pushed (0-1), `cos` how well it points where the nose has to go (1 straight, 0
+-- sideways, -1 away).
+--   It starts within touch_guide_cone_deg and lets go past touch_guide_keep_deg. Only a thumb that steers toward the marker
+--   counts, with a short grace; one at rest gets nothing. After a fold it rests a moment, and the next plane is found by hand.
+function AimHelp.guide(combat, memory, now, plane, gone, angle, range, push, cos)
+	if plane ~= memory.plane then
+		if memory.on and gone then memory.restUntil = now + combat.touch_guide_rest_s end
+		memory.plane, memory.on = plane, nil
+	end
+	if plane == nil or angle > combat.touch_guide_keep_deg or range > combat.touch_assist_max_range_studs then memory.on = nil; return 0 end
+	if push >= combat.touch_guide_hold_push and cos >= combat.touch_guide_try_cos then
+		memory.tried = now
+		if not memory.on and angle <= combat.touch_guide_cone_deg and now >= (memory.restUntil or 0) then memory.on = now end
+	elseif push >= combat.touch_guide_hold_push and cos <= combat.touch_guide_away_cos then
+		return 0 -- (pushing away: no grace, so leaving is never held back)
+	end
+	if not memory.on or now - memory.tried > combat.touch_guide_grace_s then return 0 end
+	return math.clamp((now - memory.on) / combat.touch_guide_ease_in_s, 0, 1)
 end
 
 -- Which enemy the marker is on this frame, or nil. `planes`: every enemy in the air, { angle = from the aim to where you'd

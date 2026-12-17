@@ -31,6 +31,12 @@ A mouse player, with no guide: 11. It is a rough test, good for comparing settin
 - **Built the same day:** one script decides about the feed; it goes away while the React menu is up on a phone. Settings > Screen > **React menu**, on by
   default ([reactions](../systems/modes-and-scoring.md#reactions)). Seen on a simulated iPhone 16: the feed leaves once and comes back once; with the switch off no
   menu comes up and reactions still arrive.
-- **The guide: waiting on his OK** ([the proposal](../decisions/2026-12-17-aim-guide-needs-skill.md)).
+- **The guide:** he OK'd the four rules; built the same day ([decision](../decisions/2026-12-17-aim-guide-needs-skill.md)), his phone next.
+
+## His second note the same day: the backpack won't unzip
+"I couldn't move the zipper ... I had to press skip all." **A real fault, on every phone since the backpack was built:** the code put each touch 58 points (the
+top bar's height) lower than it was, and a phone's zipper takes a touch within 50. On a PC the same mistake was hidden by a bigger reach. Reproduced on a
+simulated iPhone 16 with the finger on the pull, fixed, and the same drag now opens it. His idea, an **Open** button on the bag's front pocket, is in: the
+zipper runs by itself. It took the place of the small Skip, which did the same job (Claude's call).
 
 Back to [playtests](README.md)

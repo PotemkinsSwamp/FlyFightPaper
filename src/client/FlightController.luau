@@ -34,10 +34,10 @@ function Controller.start(plane)
 	-- A scrape's wobble: when it started and which way the plane rolls.
 	local wobbleAt, wobbleSide = -math.huge, 0
 	local slowSince = nil -- when the touch aim came within the slowdown cone of an enemy's lead (AimHelp)
-	-- The phone aim guide (AimHelp.guide): when the marker came in reach, until when it stays off after the thumb broke
-	-- off and since when it has been pushing hard away, and the marker's direction last frame (for the follow) with the
-	-- plane and marker it belonged to.
-	local guideSince, guideOffUntil, awaySince, markerWas, markerKey = nil, 0, nil, nil, nil
+	-- The phone aim guide (AimHelp.guide): what it remembers, until when it stays off after the thumb broke off and since
+	-- when it has been pushing hard away, and the marker's direction last frame (for the follow) with the plane and marker it
+	-- belonged to and how fast it crosses the view (smoothed).
+	local guide, guideOffUntil, awaySince, markerWas, markerKey, markerMove = {}, 0, nil, nil, nil, Vector3.zero
 	local push -- this hard push away ({ plane, at }, `at` kept fresh while it is held), or nil; state.push is the last one
 	-- Brake and speed matching: the share of cruise speed flown (eased), the brake as last sent, the plane followed.
 	local share, brakeSent, match = 1, false, {}
@@ -157,10 +157,9 @@ function Controller.start(plane)
 			end
 			delta += stick
 			if delta.Magnitude > 0 then aimFrame = aimFrame * CFrame.Angles(-delta.Y, -delta.X, 0); lastSteer = os.clock() end
-			-- The aim guide: phones, chasing a plane, thumb on the stick. It flies the NOSE (where shots go) with a weapon's
-			-- marker as it moves and pulls it all the way on, unless the thumb pushes away; the aim circle turns with it so
-			-- the two never fight (Alan 2026-12-14: "it should feel like it's kind of flying your plane a little bit"). The
-			-- orange ring, or the blue diamond once 2 has been fired, until FIRE is pressed (Alan 2026-12-15, a switch): picking
+			-- The aim guide: phones, near a plane's marker, the thumb steering toward it. It turns the NOSE (where shots go) part
+			-- of the way with the marker as it moves and pulls it on (AimHelp.guide says when); the aim circle turns with it so
+			-- the two never fight. The orange ring, or the blue diamond once 2 has been fired, until FIRE is pressed (Alan 2026-12-15, a switch): picking
 			-- by where the nose is grabbed the diamond on the way to the ring whenever it sat between them, and holding 2 to
 			-- pick it left no way to time a one-shot weapon.
 			local combat = Gameplay.combat
@@ -171,10 +170,16 @@ function Controller.start(plane)
 				local range = (marker - body.Position).Magnitude
 				local ring = (marker - body.Position).Unit
 				local gap = math.acos(math.clamp(heading:Dot(ring), -1, 1))
-				guideSince = math.deg(gap) < combat.touch_guide_cone_deg and (guideSince or os.clock()) or nil
 				local toward = ring - heading -- the way the nose has to go, on screen (the stick's x is right, y down)
 				local want = Vector2.new(toward:Dot(aimFrame.RightVector), -toward:Dot(aimFrame.UpVector))
 				local cos = thumb.Magnitude > 1e-3 and want.Magnitude > 1e-6 and thumb.Unit:Dot(want.Unit) or 1
+				-- Follow: the marker's own move across the view since last frame (same plane, same marker; a jump is not a turn).
+				local sweep = markerKey == key and markerWas and math.acos(math.clamp(markerWas:Dot(ring), -1, 1)) or 0
+				-- Steering well is toward where the marker is going: on the ring, with the plane as it turns.
+				markerMove = markerMove:Lerp(sweep < math.rad(5) and markerKey == key and markerWas and (ring - markerWas) / math.max(dt, 1e-3) or Vector3.zero, math.min(1, dt * 10))
+				local course = toward + markerMove * combat.touch_guide_ahead_s
+				local to = Vector2.new(course:Dot(aimFrame.RightVector), -course:Dot(aimFrame.UpVector))
+				local well = thumb.Magnitude > 1e-3 and to.Magnitude > 1e-6 and thumb.Unit:Dot(to.Unit) or -1
 				if thumb.Magnitude >= combat.touch_hook_swap_push and cos <= combat.touch_hook_swap_away_cos then state.shoved = os.clock() end
 				-- Breaking off is on purpose: a hard push away held a moment (a late thumb on a turning plane is not leaving).
 				awaySince = thumb.Magnitude >= combat.touch_guide_release_push and cos <= combat.touch_guide_away_cos and (awaySince or os.clock()) or nil
@@ -185,10 +190,10 @@ function Controller.start(plane)
 				else
 					push = nil
 				end
-				local strength = os.clock() < guideOffUntil and 0
-					or AimHelp.guide(combat, math.deg(gap), range, guideSince and os.clock() - guideSince or 0) * AimHelp.trying(combat, thumb.Magnitude, cos)
-				-- Follow: the marker's own move across the view since last frame (same plane, same marker; a jump is not a turn).
-				local sweep = markerKey == key and markerWas and math.acos(math.clamp(markerWas:Dot(ring), -1, 1)) or 0
+				local last = guide.plane
+				local gone = last ~= nil and last ~= state.target and (last.Parent == nil or last:GetAttribute("State") ~= "FLYING")
+				if os.clock() < guideOffUntil then guide.on = nil end -- (broken off: found again by hand)
+				local strength = AimHelp.guide(combat, guide, os.clock(), state.target, gone, math.deg(gap), range, os.clock() < guideOffUntil and 0 or thumb.Magnitude, well)
 				if strength > 0 then
 					local goal = heading
 					if sweep > 1e-5 and sweep < math.rad(5) then goal = CFrame.fromAxisAngle(markerWas:Cross(ring).Unit, sweep * combat.touch_guide_follow * strength) * goal end
@@ -205,7 +210,7 @@ function Controller.start(plane)
 				end
 				markerWas, markerKey = ring, key
 			else
-				guideSince, markerWas, awaySince, push = nil, nil, nil, nil
+				guide.on, markerWas, awaySince, push = nil, nil, nil, nil
 			end
 		end
 		if state.aimOverride then setAim(state.aimOverride(body)); lastSteer = os.clock() end

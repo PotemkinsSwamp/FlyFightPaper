@@ -5,7 +5,6 @@
 local Players = game:GetService("Players")
 local TweenService = game:GetService("TweenService")
 local Input = game:GetService("UserInputService")
-local GuiService = game:GetService("GuiService")
 local RunService = game:GetService("RunService")
 local Lighting = game:GetService("Lighting")
 local Root = game.ReplicatedStorage:WaitForChild("FlyFightPaper")
@@ -220,7 +219,7 @@ function Unlock.start(api)
 	local pull = Instance.new("ImageLabel")
 	pull.Name, pull.BackgroundTransparency, pull.Image, pull.AnchorPoint = "Pull", 1, Art.pull, Vector2.new(0.42, 0.12)
 	pull.Size, pull.Visible, pull.ZIndex, pull.Parent = UDim2.fromOffset(92, 124), false, 4, bag
-	local skip -- set below
+	local open, finger, auto = nil, nil, false -- the Open button (set below); the touch on the zipper; Open pressed: it runs by itself
 
 	-- "Drag to unzip" with an ink arrow along the zipper (right to left), after a moment idle, the first few times.
 	local hint = Instance.new("Frame")
@@ -331,7 +330,7 @@ function Unlock.start(api)
 	end
 
 	local function close()
-		stage, dragging = nil, false
+		stage, dragging, auto = nil, false, false
 		cover.Visible = false
 		Audio.quiet("unlock", false)
 		if blur then blur:Destroy(); blur = nil end
@@ -343,9 +342,9 @@ function Unlock.start(api)
 	-- The bag is open: it counts as seen, the first thing pops out turning once, then the card shows.
 	local function popOut()
 		if stage ~= "zip" then return end
-		stage, dragging, p = "pop", false, 1
+		stage, dragging, auto, p = "pop", false, false, 1
 		drawZip()
-		hint.Visible, skip.Visible = false, false
+		hint.Visible, open.Visible = false, false
 		if not testing and level > seenLocal then seenLocal = level; api.seen(level) end
 		Audio.play("ding"); buzz()
 		local item = items[index]
@@ -376,9 +375,9 @@ function Unlock.start(api)
 		zipBudget = 0
 		items, index, level, stage, testing = list, 1, newLevel, "zip", test == true
 		title.Text = "LEVEL " .. newLevel .. "!"
-		p, dragging, idle = 0, false, 0
+		p, dragging, auto, idle = 0, false, false, 0
 		bag.Image, bag.Position = Art.bagClosed, UDim2.fromOffset(BAG_X + 667 / 2, BAG_Y + 317 + 420)
-		card.Visible, hint.Visible, skip.Visible = false, false, true
+		card.Visible, hint.Visible, open.Visible = false, false, true
 		drawZip()
 		blur = Instance.new("BlurEffect")
 		blur.Name, blur.Size, blur.Parent = "UnlockBlur", 16, Lighting
@@ -390,7 +389,10 @@ function Unlock.start(api)
 	end
 	Unlock.play = play
 
-	skip = PaperUI.button(bottom, "Skip", Art.buttonCream, "Skip", 1395, 585, 150, 58, -1, function() popOut() end, 34)
+	-- Open, on the bag's front pocket, for anyone who'd rather not drag (Alan 2026-12-17): the zipper runs by itself. It
+	-- took the place of a small Skip beside the bag, which did the same job.
+	open = PaperUI.button(bag, "Open", Assets.hangar.buttonGreen, "Open", 333 - 150, 296, 300, 95, -1, function() auto = stage == "zip" end, 56)
+	open.ZIndex = 5
 	local function step(d)
 		if stage ~= "card" or #items < 2 then return end
 		index = (index - 1 + d) % #items + 1
@@ -425,11 +427,10 @@ function Unlock.start(api)
 		showCard()
 	end, 42)
 
-	-- Dragging the zipper: grab near the pull, and it follows your finger along the zipper's path.
-	local function screenPoint(input)
-		if input.UserInputType == Enum.UserInputType.Touch then return Vector2.new(input.Position.X, input.Position.Y) + GuiService:GetGuiInset() end
-		return Input:GetMouseLocation()
-	end
+	-- Dragging the zipper: grab near the pull, and it follows your finger along the zipper's path. An input's Position and
+	-- a GUI's AbsolutePosition are measured from the same corner: adding the top bar's height put every touch 58 points too
+	-- low, past the 50 a phone's zipper takes, so it never moved there (Alan's phone, 2026-12-17).
+	local function screenPoint(input) return Vector2.new(input.Position.X, input.Position.Y) end
 	local function nearest(point)
 		local origin, size = bag.AbsolutePosition, bag.AbsoluteSize
 		local best, bestDistance = p, math.huge
@@ -443,6 +444,14 @@ function Unlock.start(api)
 		end
 		return best
 	end
+	local function pullTo(q)
+		local before = math.floor(p * (FRAMES + 1))
+		zipBudget = math.min(zipBudget + math.abs(q - p) * ZIP_PER_PULL, 0.3)
+		p, lastMove = q, os.clock()
+		if math.floor(p * (FRAMES + 1)) ~= before then buzz() end
+		drawZip()
+		if p >= 0.96 then popOut() end
+	end
 	local swipeFrom
 	Input.InputBegan:Connect(function(input)
 		local press = input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch
@@ -450,27 +459,19 @@ function Unlock.start(api)
 		local point = screenPoint(input)
 		if stage == "zip" then
 			local at = bag.AbsolutePosition + bag.AbsoluteSize * pathAt(p)
-			if (point - at).Magnitude < math.max(150 * bottomScale.Scale, 50) then dragging, idle = true, 0 end
+			if (point - at).Magnitude < math.max(150 * bottomScale.Scale, 50) then dragging, idle, finger = true, 0, input end
 		elseif stage == "card" then
 			swipeFrom = point
 		end
 	end)
 	Input.InputChanged:Connect(function(input)
 		if not dragging then return end
-		if input.UserInputType ~= Enum.UserInputType.MouseMovement and input.UserInputType ~= Enum.UserInputType.Touch then return end
-		local q = nearest(screenPoint(input))
-		if math.abs(q - p) < 0.3 then
-			local before = math.floor(p * (FRAMES + 1))
-			zipBudget = math.min(zipBudget + math.abs(q - p) * ZIP_PER_PULL, 0.3)
-			p, lastMove = q, os.clock()
-			if math.floor(p * (FRAMES + 1)) ~= before then buzz() end
-			drawZip()
-			if p >= 0.96 then popOut() end
-		end
+		if input.UserInputType ~= Enum.UserInputType.MouseMovement and input ~= finger then return end
+		pullTo(p + math.clamp(nearest(screenPoint(input)) - p, -0.3, 0.3)) -- (a quick flick: it catches up, where it used to stop)
 	end)
 	Input.InputEnded:Connect(function(input)
 		if input.UserInputType ~= Enum.UserInputType.MouseButton1 and input.UserInputType ~= Enum.UserInputType.Touch then return end
-		dragging = false
+		if input == finger or input.UserInputType == Enum.UserInputType.MouseButton1 then dragging = false end -- (another finger lifting doesn't let go)
 		if swipeFrom and stage == "card" then
 			local dx = screenPoint(input).X - swipeFrom.X
 			if math.abs(dx) > 80 * sheet.UIScale.Scale then step(dx < 0 and 1 or -1) end
@@ -485,16 +486,18 @@ function Unlock.start(api)
 	RunService.RenderStepped:Connect(function(dt)
 		if not stage then return end
 		-- A small shake while the zipper moves; the hint after a moment idle, for your first few backpacks.
-		local shaking = dragging and os.clock() - lastMove < 0.1
+		if auto and stage == "zip" then pullTo(math.min(1, p + dt / 0.5)) end
+		local moving = dragging or auto
+		local shaking = moving and os.clock() - lastMove < 0.1
 		group.Position = shaking and UDim2.fromOffset(math.random(-3, 3), math.random(-3, 3)) or UDim2.new()
 		bottom.Position = shaking and UDim2.new(0.5, math.random(-3, 3), 1, math.random(-3, 3)) or UDim2.fromScale(0.5, 1)
 		if stage == "zip" then
 			if zipSound.IsPlaying then zipBudget -= dt end
-			if dragging and zipBudget > 0.05 and not zipSound.IsPlaying then
+			if moving and zipBudget > 0.05 and not zipSound.IsPlaying then
 				if zipSound.TimePosition >= ZIP_FROM + ZIP_LONG - 0.05 then zipSound.TimePosition = ZIP_FROM end
 				zipSound.Volume = 0.6 * (Root:GetAttribute("SoundVolume") or 1)
 				zipSound:Resume()
-			elseif zipSound.IsPlaying and (zipBudget <= 0 or not dragging) then
+			elseif zipSound.IsPlaying and (zipBudget <= 0 or not moving) then
 				zipSound:Pause()
 			elseif zipSound.IsPlaying and zipSound.TimePosition >= ZIP_FROM + ZIP_LONG then
 				zipSound:Pause(); zipSound.TimePosition = ZIP_FROM; zipSound:Resume() -- the zip again
@@ -506,7 +509,7 @@ function Unlock.start(api)
 		end
 		if stage == "zip" then
 			idle += dt
-			hint.Visible = not dragging and p == 0 and idle > HINT_AFTER and api.seenLevel() <= HINT_UP_TO
+			hint.Visible = not moving and p == 0 and idle > HINT_AFTER and api.seenLevel() <= HINT_UP_TO
 		end
 		-- The item turns all the way round as it pops out, then keeps turning slowly.
 		if turnMain then
