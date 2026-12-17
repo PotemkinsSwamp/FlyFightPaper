@@ -48,7 +48,8 @@ players each brought, whether they came back and what they spent. That is how we
 ## The clips
 **Found 2026-12-16, not yet decided by Alan:** the clips that send players say what the game is in the first second and
 show its name ([what wins](../research/TIKTOK-AND-MOMENTS-2026-12-16.md#tiktok-what-the-winners-look-like)); ours so far are music edits.
-Suggested: one "In this Roblox game you..." rough, about 20 to 30 s, from film we already have.
+Alan (2026-12-16) turned down "In this Roblox game you..." for ours and asked for a story with a weird rule and a twist:
+[the script](CLIP-SCRIPTS.md#5-the-longer-it-flies-the-richer-you-are-about-38-seconds-a-told-story-for-tiktok) waits for his edits.
 
 What to film, the series we post, how each clip is cut and how editing works: the
 [creative plan](MARKETING-CREATIVE-PLAN.md). In short: Alan records normal matches and a few free-camera shots (no new

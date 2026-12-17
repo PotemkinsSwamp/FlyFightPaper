@@ -1,4 +1,4 @@
-# Clip scripts (Outnumbered, Street Race and Reversal are finished, 2026-12-16; The Long Shot is not made)
+# Clip scripts (Outnumbered, Street Race and Reversal are finished, 2026-12-16; The Long Shot is not made; a told story for TikTok waits for edits)
 
 **Alan, 2026-12-16:** "I think we're only going to do one more, because it took all day to do one clip"; the next one should be
 quicker and "in one shot". After Street Race, the same day: "Let's do another one."
@@ -25,7 +25,7 @@ All are CC BY 4.0 by their own pages: free, commercial use allowed, credit line 
 The open ones are chosen from their pages' descriptions, not by ear. Only "Closing in" says it was checked against YouTube's copyright
 system. Scott Buckley claims a video that leaves out his credit.
 
-## What is the same in all four
+## What is the same in the first four
 - One camera that never cuts in plain sight. It glides, whips or rides a shot.
 - Kills land on the music's beats; flying between them is sped up; each hit gets a short freeze and shake sized to it.
 - Guns are the game's own sounds, at the game's real firing rates, well under the song. A fold is a paper puff, no two in a
@@ -492,6 +492,46 @@ Note: this pencil flies about 1,000 studs, five times further than any we have f
 Picture: the hit. The cut-paper impact frame, and this time it stays. The black paper pencil in it swings round
 like a hand drawing and sweeps once across the picture, left to right; behind its point, with a rough crayon
 edge, the emblem is left on the paper. 0.6 s. The pencil lifts off the right edge. Hold to 12.0 s.
+
+---
+
+# 5. THE LONGER IT FLIES, THE RICHER YOU ARE (about 38 seconds, a told story for TikTok)
+
+**Where it stands (2026-12-16):** first draft, waiting for Alan's edits. He asked for it after turning down "In this
+Roblox game you..." for our game: these videos "have wacky unusual themes and a weird twist to satisfy a problem".
+
+**In one sentence:** your money is how long your paper airplane stays up, so a broke kid puts a stapler on theirs and
+takes everyone else's.
+
+**How it differs from the four above:** a voice leads, not a song, so the times follow the spoken lines; it cuts between scenes
+like the videos it copies (the fights inside it stay unbroken). **The cuts need Alan's yes:** his one-unbroken-flight rule was made for the music clips.
+
+**Cast:** the kid (ours): the plain starting plane, no skin, then the Staple Burst Gun. The rich kid: Crystal Jet. Three
+victims: Bumblebee, Race Car, Pirate.
+**On screen the whole time:** the kid's money, big, at the top, and each spoken line as large words, a few at a time.
+
+| Code | Time | Voice | Picture |
+|---|---|---|---|
+| M1 | 0 to 5 s | "In this world, you get one paper airplane. The longer it flies, the richer you are." | First frame: a plane already flying close past a giant kid at a desk, a money count over it racing up. Then wide: planes all over the classroom, each with its own count |
+| M2 | 5 to 9 s | "That kid's has been up for nine years. That kid owns the school." | The Crystal Jet glides slowly past the lamps, above everyone. Its count: $48,000,000 |
+| M3 | 9 to 12.5 s | "Mine's made from a math test I failed. I have four dollars." | Hard cut to the plain plane, low and wobbling over the toy town. Its count: $4 |
+| M4 | 12.5 to 14 s | "And it's going down." | It sinks toward the street. $4 turns red and blinks |
+| M5 | 14 to 17 s | "So I read the rules. Nothing about staplers." | One beat of stillness on the plane at the desk. The stapler drops onto it: clunk |
+| M6 | 17 to 21 s | "And if you knock a plane down, you get everything it made." | It launches off the desk, straight onto the Bumblebee's tail. Staples, paper puff. $4 jumps to $900 |
+| M7 | 21 to 26 s | "Lunch money. College fund. Somebody's boat." | The Bumblebee's scraps still falling on "lunch money"; the Race Car comes apart on "college fund", the Pirate on "boat". $900, $60,000, $2,000,000 |
+| M8 | 26 to 31 s | "Which leaves nine years." | It climbs to the Crystal Jet. The Jet sees it and runs; one turn round a hanging planet; staples; the biggest puff of the clip |
+| M9 | 31 to 34 s | "I'm the richest person alive." | Quiet. Our plane alone, gliding past the lamps where the Jet was. $50,000,000 |
+| M10 | 34 to 38 s | "Then everybody else read the rules." | It glides on. Behind it, at different heights and sides, planes turn toward it one by one, every one carrying a stapler. First staples go past. Cut to the game's name |
+
+**Why it ends there:** the same loophole that made the kid rich now points back. The last picture is also an ordinary match
+of our game, so the viewer already knows what they would be doing.
+
+**Made up, said plainly:** the dollars, the nine years and taking a plane's money are the story's, drawn in by the edit; the game has
+none of them on screen. The planes, the stapler, the room and every hit are the real game. The last card says
+"Fly Fight Paper on Roblox", nothing about money.
+
+**New, so tried first in the rough:** the stapler dropping onto the plane (M5), the money counts, the planes turning at the end (M10).
+**Open:** whose voice (Alan's, or the app's own text-to-speech); a quiet song under it, picked by him.
 
 ---
 
