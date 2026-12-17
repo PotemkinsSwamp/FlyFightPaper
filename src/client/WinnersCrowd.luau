@@ -245,6 +245,14 @@ local function build()
 		pop.Scale, pop.Parent, frame.Parent = u, frame, gui
 		return { frame = frame, pop = pop, wide = w }
 	end
+	-- Mute all, for everybody who can hear voices (Alan 2026-12-17: on a phone nobody could mute until the vote). One pilot
+	-- alone: the scoreboard, from the report card on.
+	here.mute = holder("Mute", 270, 84)
+	for key, look in { on = { Assets.mainmenu.strip.red, "Mute all" }, off = { Assets.mainmenu.strip.blue, "Unmute all" } } do
+		here.mute[key] = PaperUI.button(here.mute.frame, key, look[1], look[2], 0, 0, 270, 84, 1, function()
+			Root.RoundAction:FireServer("mute", { id = "all", on = key == "on" })
+		end, 46)
+	end
 	if here.mine then -- a winner: shown once somebody has hit them
 		here.back = holder("Back", 300, 78)
 		PaperUI.button(here.back.frame, "ThrowBack", Assets.mainmenu.strip.red, "Throw back!", 0, 0, 300, 78, -1, function()
@@ -295,6 +303,9 @@ local function step(dt)
 	for place, plate in state.plates do
 		if plate.frame.Position.Y.Offset > 0 then at[place], top = plate.frame.Position.X.Offset, plate.frame.Position.Y.Offset end
 	end
+	local all = player:GetAttribute("MutedAll") == true
+	here.mute.frame.Visible, here.mute.on.Visible, here.mute.off.Visible = player:GetAttribute("VoiceOn") == true, not all, all
+	here.mute.frame.Position = UDim2.fromOffset(view.X - (PaperUI.isPhone() and 64 or 20) - here.mute.wide / 2 * u, 14 + 42 * u)
 	local gaps = { (at[1] + at[2]) / 2, (at[1] + at[3]) / 2 }
 	local room = math.min(at[1] - at[2], at[3] - at[1]) - 290 * view.Y / 1080 - 16
 	local function put(piece, gap)

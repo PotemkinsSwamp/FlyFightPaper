@@ -13,6 +13,7 @@ function TownLines.draw(p, parent)
 	if not parent and p:FindFirstChild("TownLine") then return end
 	if not (p.ClassName == "Part" and p.Shape == Enum.PartType.Block and p:GetAttribute("Rebuilt") and p.Transparency < 0.5) then return end
 	if p.Name:find("Pane") or p.Name:find("Glass") or p.Name:find("Glint") then return end
+	if p:FindFirstChildWhichIsA("DataModelMesh") then return end -- (drawn as another shape: the abacus beads stood in boxes)
 	local d = { p.Size.X, p.Size.Y, p.Size.Z }
 	table.sort(d)
 	if d[1] < 1 or d[2] < 4 then return end -- big masses only: lines on trims and frames read as stitching

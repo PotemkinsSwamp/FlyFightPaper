@@ -151,6 +151,9 @@ stays 3 s, folds up and leaves.
 - Counted: sent (which, to a bot or a player) and how often the six are shown.
 
 ## The winners' scene: clap, paper balls, throw back
+**Mute all** stands top right in the scene for everybody who hears voices, and "Tap for standings" comes up beside a free-for-all's report card on phones, to mute one
+pilot (Alan 2026-12-17; before, a phone could mute nobody for about 27 s). A team round's two cards leave no room: there it comes with the vote, 8 s later.
+
 Alan 2026-12-16 ([the plan](../plan/PLAYER-INTERACTION-PLAN.md) piece 4), from the first spotlight until the camera leaves (about 12 s).
 - **Who watches:** a **Clap!** button (a press is a clap, everyone hears it) and a tap on a winner, which throws a paper ball at them: one a second. It bounces off and stays
   on the desk; a winner's emote is never touched.

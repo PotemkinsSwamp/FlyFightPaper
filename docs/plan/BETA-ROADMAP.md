@@ -83,8 +83,14 @@ Then: his phone and playtest notes, then the page pictures from the real game. N
 22. ~~Players meeting each other~~: all built by 2026-12-17 (bonuses, Most Wanted, rivals, voice and mutes, bounties, challenges,
     reactions, clap and paper balls; [plan](PLAYER-INTERACTION-PLAN.md)). **Left:** Alan's save and publish, then a live test with
     two real players.
-19. The boxes around the abacus hall's beads (H11).
-20. Frame rate with 12 planes since the shine went in: not measured.
+19. ~~The boxes around the abacus hall's beads (H11)~~: fixed 2026-12-17 (the town's edge lines drew the block under each round bead: `TownLines`).
+20. Frame rate with 12 planes since the shine went in: measured many times before; once more at the very end (Alan 2026-12-17: "once we're done with a lot of
+    our to-do stuff").
+23. **Animations for the repair and the refuel (B14; Alan 2026-12-17: wanted before the beta).** Beats put to him the same day, waiting on his yes:
+    - Repair (3 s): the plane stays on the desk; a strip of tape slaps onto the left wing, one onto the right, one across the body, the plane dipping at each; a
+      little shake at the end. The tape stays on until LAUNCH.
+    - Refuel (2 s): crayon wind lines curl up under the wings; the plane floats up off the desk, wobbles, and settles as the lines fade. Nothing stays.
+- ~~The five page pictures~~: done (Alan 2026-12-17, "we already done those"): the approved ones are the ones.
 21. ~~Tiny chest chances with more digits~~ ([why](CONTENT-RATING-ANSWERS.md#small-fixes-before-going-public)): loaded 2026-12-15 and seen on the
     prize list on a PC (0.0016667% takes 91 of its 151 pixels).
 - ~~The day-7 chest drawn bigger on the Gift Calendar (E7)~~: dropped by Alan 2026-12-12 ("we don't need to do 9").

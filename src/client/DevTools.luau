@@ -311,6 +311,12 @@ function DevTools.menu(initialCategory)
 			{ "Free chest (group)", function() workspace:SetAttribute("DevFreeChest", true) end, studio = true, close = true },
 			-- Two pretend gifts from pretend friends, shown at the main menu (only here; nothing is given).
 			{ "Send me a gift", function() require(script.Parent.GiftMoment).pretend("xp_boost_60m,paper_pack_5000") end, close = true },
+			-- A backpack with everything up to level 6, live too (Alan 2026-12-17: to try the zipper on his phone with no level
+			-- to gain); only shown, nothing is given or saved.
+			{ "Backpack to unzip", function()
+				local Unlock = require(script.Parent.UnlockMoment)
+				Unlock.play(Unlock.items(1, 6), 6, true)
+			end, close = true },
 		} },
 		-- The beta time capsule (shared/Capsule): its goals without the matches. A goal done shows its note at the main menu.
 		{ "Time capsule", {
