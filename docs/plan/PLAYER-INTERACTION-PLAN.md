@@ -134,17 +134,11 @@ in crayon. (Only paper thrown by the seated kids: no fighting between avatars.)
 **Alan's new version (2026-12-16): ready-made reactions instead of notes and doodles.** "Some custom doodles that just show like anger": click one, it folds
 into a paper airplane and flies away; on their screen it flies in and opens up at the side, with a tag at the bottom with the sender's name.
 
-**The beats (Claude's write-up, waiting for his OK; the numbers are Claude's):**
-1. In the fold cam a **React** button joins Bounty and Challenge; it opens the six reactions.
-2. One tap: that sheet folds into a paper airplane and flies off the top of your screen (about 1 s).
-3. On the folder's screen the airplane flies in from the left edge and opens up at the left side, away from the aim. The movement is the level-up note's
-   (`src/client/UnlockMoment.luau`), already liked; the airplane is the welcome chest's picture.
-4. The drawing shows, the sender's name on the tag. It stays 3 s, folds up again and flies away.
-5. They may send one back from their desk, until LAUNCH.
-- One each a fold. A pilot you muted can't send you one. A bot you fold sends one about 1 time in 4; a bot answers yours about half the time, 2 to 5 s later.
-- **Six reactions:** angry, laughing, crying, shocked, smug, respect. Two looks drawn for him (Codex, no money):
-  [little planes](../../.planning/reactions/planes.jpg) (Claude's pick: only our game has them) and [faces](../../.planning/reactions/faces.jpg). Both read at button size.
-  After his pick: one picture file, one upload on his go.
+**Alan's OK the same day:** "build it with the little paper planes", and the one who folds may send one too: it opens when the folded player is back at their hangar.
+**Built and checked in Studio, PC and phone size (2026-12-16);** how it works: [modes and scoring](../systems/modes-and-scoring.md#reactions). Not live yet: its three
+pictures wait for the upload (his go). Looks: [after you fold someone](../../.planning/reactions/built-after-you-fold.jpg),
+[one arriving](../../.planning/reactions/built-arrives-in-flight.jpg), [the fold cam](../../.planning/reactions/built-fold-cam.jpg),
+[back at the hangar](../../.planning/reactions/built-back-at-the-hangar.jpg), [a phone](../../.planning/reactions/built-phone-hangar.jpg).
 - **Drawing your own (Alan asked 2026-12-16): possible to build, but Roblox then keeps the whole game at 16 and over**
   ([the rule](https://create.roblox.com/docs/production/promotion/content-ratings), "Free-form user creation"): any drawing another player can see, also one that vanishes, also
   coloured squares on a grid. No switch for younger players only was found. Claude's nearest idea: the player mixes our own drawings (a picture, an extra, a colour), nothing placed by hand.

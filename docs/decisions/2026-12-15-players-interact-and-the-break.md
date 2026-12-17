@@ -53,7 +53,8 @@
 - **Bounties and bots:** bots can set one (at most one a match, 100 to 300 Paper), but only players can claim. If a bot folds the target, the bounty is still live.
   Each player can set one a match.
 - **Reactions instead of notes and doodles,** after hearing Roblox's rules on typed text and on drawing: ready-made drawings that show a feeling, sent as a paper
-  airplane that opens up at the side of the other player's screen, with the sender's name on a tag ([the beats](../plan/PLAYER-INTERACTION-PLAN.md), piece 5).
+  airplane that opens up at the side of the other player's screen, with the sender's name on a tag ([the plan](../plan/PLAYER-INTERACTION-PLAN.md), piece 5). Little paper planes with faces, not plain faces. Both may send one: the one
+  who was folded, and the one who folded them (theirs opens when the folded player is back at the hangar). Typed notes are out of the beta.
 
 ## Why
 He sees little to clip or share in the game today. Roblox players expect other people, and here they only meet as planes.

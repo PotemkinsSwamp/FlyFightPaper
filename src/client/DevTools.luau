@@ -143,6 +143,9 @@ function DevTools.menu(initialCategory)
 			{ "Bounty: 300 on a bot", function() round("devMark", "bounty") end, close = true, studio = true },
 			{ "A bot challenges you", function() round("devMark", "challengeMe") end, close = true, studio = true },
 			-- The real steps: a bot asks, you accept, it folds you, the round ends, and after the result it does it (devLose).
+			-- Every bot that folds you, or that you fold, sends a reaction; and each of the six arriving, without a fold.
+			{ function() return "Bots always react: " .. (Root:GetAttribute("DevReact") and "on" or "off") end, function() round("devMark", "reactions") end, studio = true },
+			{ "Show a reaction (the next of six)", function() require(script.Parent.Reactions).demo() end, studio = true },
 			{ "Lose a challenge: it gloats", function() round("devLose", "gloat") end, close = true, studio = true },
 			{ "Lose a challenge: good game", function() round("devLose", "goodgame") end, close = true, studio = true },
 			{ "Bounty: 300 on me", function() round("devMark", "bountyMe") end, close = true, studio = true },

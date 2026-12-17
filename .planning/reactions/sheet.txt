@@ -1,0 +1,12 @@
+Use your image generation / image editing tool only. The picture you generate is collected by hand afterwards: do NOT run shell commands, do NOT use computer-use or screen-control tools, and do NOT try any other way to save or copy files. One generated picture is the whole job.
+
+The attached picture is the approved set of six reactions of a paper-plane game. The owner approved these exact drawings. The job: draw the SAME six sheets again as game sprites so they can be cut out cleanly. Every sheet must be THE SAME DRAWING as in the picture: same crayon plane characters, same faces, same colours, same wobbly outlines, same proportions, same white torn-edged drawing paper with the same faint creases. Do not redesign, restyle, tidy or add anything.
+
+Draw ONE picture, 1536x1024, fully TRANSPARENT background, the six sheets in the same order, three across and two down, with at least 40 pixels of empty transparent space between them and from the edges of the picture. No drop shadows, nothing behind the sheets.
+
+Changes, only these:
+- NO name tags and no words at all: where the tags were, the sheet's torn bottom edge simply runs on, and the drawing is complete there.
+- Every sheet is upright and square (as wide as it is tall), all the same size.
+- Keep the lowest tenth of every sheet empty paper (a name tag is laid over it in the game): move a drawing up a little where needed, the tear puddle above all.
+- Each drawing stays whole on its sheet, with a little paper round it.
+When done, say in one line that the picture is generated and anything you could not keep the same.

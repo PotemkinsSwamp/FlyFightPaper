@@ -83,7 +83,10 @@ local definitions={
  -- The prize's lid popping: many newspaper sheets fluttering out (Alan's pick 2026-12-07, Pro Sound Effects).
  -- Measured (Play, muted): silent to 0.35 s, its burst at 0.4 s, fluttering to 2.5 s; about a fifth as loud as the
  -- chime it replaces, so louder here.
- chestPaper={9117079088,1,1.2,2.2,start=.33},coinBurst={9113849579,1,.6,2},
+ chestPaper={9117079088,1,1.2,2.2,start=.33},
+ -- A reaction's sheet folding up or opening, and its airplane passing (Reactions): the gift's paper rustle and the shots'
+ -- zip-by, both quiet. Claude's numbers (2026-12-16), Alan's to set by ear.
+ reactFold={9125724963,1.25,.4,.5},reactFly={9120989898,1.3,.35,.5},coinBurst={9113849579,1,.6,2},
  -- The combo chain (ScorePopups; Alan's picks 2026-12-08): a slam for each fold of the chain (Pro Sound Effects "Boxing
  -- Hits 5", its smack at 0.02 s, loud; louder after "I didn't really hear it"), and paper money being counted under the
  -- count-up: a bill-counting machine's whirr (the metal ting was too high; Alan wants a real money counter). The licensed

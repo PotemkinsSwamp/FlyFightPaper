@@ -135,11 +135,25 @@ published game. Who hears whom is Alan's table ([plan, piece 1](../plan/PLAYER-I
   own settings (Communication).
 - Counted as "Voice": can talk, enemies yes or no, muted one, muted all.
 
+## Reactions
+A fold gives each of the two one crayon drawing to send the other (Alan 2026-12-16, [the plan](../plan/PLAYER-INTERACTION-PLAN.md) piece 5): angry, laughing, crying,
+shocked, smug or respect. The sheet folds into a paper airplane and flies off; on the other screen it flies in, opens at the side with the sender's name on a tag,
+stays 3 s, folds up and leaves.
+- **You folded someone:** the six show at the right for 6 s (keys 1 to 6, or a tap). It opens when they are back at their hangar.
+- **You were folded:** the fold cam's **React** button opens the six; you may still pick at the desk, until LAUNCH. The one who folded you sees it in flight, at the left.
+- One each a fold, until the round ends. When one arrives and yours for them is unused, the six come up again.
+- A pilot you muted (or Mute all) can't send you one, and isn't told. Bots send one after 1 fold in 4 and answer half of yours, 2 to 5 s later.
+- All numbers are Claude's. The pictures are ours and nothing is typed or drawn, so Roblox's chat and drawing rules are not touched.
+- Open: on a phone at the desk the six lie over a first-match tip. A gamepad can't pick one in flight.
+- Counted: sent (which, to a bot or a player) and how often the six are shown.
+
 ## Code
 | File | What it does |
 |---|---|
 | `src/server/MatchService.luau` | Rounds, lives, points, teams |
 | `src/server/RoundRuntime.luau` | Round phases, voting, rewards, bounties and challenges, score pop-ups; the round end in the room (planes hold, safe vote lap, next round in place) |
+| `src/client/Reactions.luau` | The six to pick from, the folding and flying, the one that arrives ([reactions](#reactions)); the rules are in `RoundRuntime` (`react`) |
+| `tools/art/reactions.py` | Reactions' pictures: the torn sheets and each one's eight folding steps, from `assets/ui/reactions/source/` |
 | `src/server/VoiceService.luau` | Who hears whose microphone ([voice](#voice)) |
 | `src/server/VoteRings.luau` | The vote lap's mode rings: built, counted, and which one a plane flew through |
 | `src/shared/MatchRules.luau` | Mode rules; the winners' top 3; the report card's grade for a place |

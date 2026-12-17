@@ -27,6 +27,7 @@ local Audio = require(script.Parent.Audio)
 local PartBuyNote = require(script.Parent.PartBuyNote)
 local MatchBoard = require(script.Parent.MatchBoard)
 local PilotCard = require(script.Parent.PilotCard)
+local Reactions = require(script.Parent.Reactions)
 
 -- Timing, in seconds.
 local WAIT = 0.9 -- your own plane tearing apart first
@@ -232,6 +233,7 @@ function FoldCam.start(getPlane)
 	local selling, sticker, stickPop, buyNow, buyPop = false, nil, nil, nil, nil
 	local knocks = 0 -- (each of its two knocks sounds once a showing)
 	local stop -- (below: ends a showing)
+	local reactButton -- the React strip, when there is one
 	local made = {} -- what one showing put in the box (the weapon's picture, the Buy strips): cleared with it
 	local rest = {} -- each card's place (`place`); the buy moment moves the cards from there
 	-- A row at the bottom (a computer) or a column at the left (a phone).
@@ -332,7 +334,7 @@ function FoldCam.start(getPlane)
 	-- Fills the box for a showing: `who` = name, level, prestige; `weapon` = the Catalog id of the part that folded you.
 	local function fill(folder, who, weapon)
 		for _, thing in made do thing:Destroy() end
-		table.clear(made)
+		table.clear(made); reactButton = nil
 		selling, sticker, knocks = false, nil, 0
 		name.Text = who[1] or ""
 		NameLine.draw(name, who[2] and { { level = who[2], prestige = who[3] }, { text = " " .. Ranks.name(who[2]) .. "  ", colour = WHITE }, who[1] or "" } or nil, BOX_W)
@@ -464,7 +466,7 @@ function FoldCam.start(getPlane)
 		keptDrawn(true)
 		ownTag(true)
 		for _, thing in made do thing:Destroy() end
-		table.clear(made)
+		table.clear(made); reactButton = nil
 		focus.Enabled = false
 		gui.Enabled = false
 		shot, hovered, boxAt = nil, nil, nil
@@ -591,6 +593,13 @@ function FoldCam.start(getPlane)
 					Players.LocalPlayer:GetAttributeChangedSignal(each[6]):Once(function() button.Visible = false end) -- (used: it goes)
 				end
 			end
+			-- A crayon reaction for them (Reactions): opens the six, or puts them away.
+			if mine and Reactions.can(who.id) then
+				reactButton = PaperUI.button(box, "React", Assets.mainmenu.strip.blue, "React", BOX_W - 168 + w + 14, AGAIN + 46 - h / 2, w, h, 0, function()
+					if Reactions.isOpen(who.id) then Reactions.close() else Reactions.offer(who.id, who.name) end
+				end, words)
+				table.insert(made, watched(reactButton))
+			end
 		end
 		local side, long = shot.side, shot.long
 		local ride = t - WAIT - shot.whip -- seconds since the camera arrived
@@ -641,6 +650,7 @@ function FoldCam.start(getPlane)
 		shot.shown = ride > BOX_AT
 		gui.Enabled = shot.shown and not Root:GetAttribute("OverlayOpen") -- (hidden under a menu: Find in Hangar's)
 		if selling and sticker then moment(ride, phone) end
+		if reactButton then reactButton.Visible = Reactions.can(shot.folder.Name) end -- (sent: it goes)
 		if shot.rival then
 			rivalPop.Scale = pop.Scale * 0.68
 			rivalBoard.Position = UDim2.new(0.5, 0, 0, 146 * math.min(view.Y / 1080, view.X / 1400)) -- (under the match strip, over the plane)

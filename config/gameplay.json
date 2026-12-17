@@ -400,6 +400,12 @@
       "_comment": "Challenges between two enemies (docs/plan/PLAYER-INTERACTION-PLAN.md piece 6): how long the server waits for an answer (the screen asks for 15 s), and when in a round one bot asks a player.",
       "answer_seconds": 18, "bot_from_seconds": 60, "bot_to_seconds": 240
     },
+    "reactions": {
+      "_comment": "A crayon drawing sent as a paper airplane (docs/plan/PLAYER-INTERACTION-PLAN.md piece 5): a fold gives both pilots one each for the other. How often a bot sends one after a fold, how often it answers one, how many seconds it takes, and which ones it picks when it was folded and when it did the folding.",
+      "kinds": ["angry", "laughing", "crying", "shocked", "smug", "respect"],
+      "bot_sends": 0.25, "bot_answers": 0.5, "bot_from_seconds": 2, "bot_to_seconds": 5,
+      "bot_folded": ["angry", "crying", "shocked", "respect"], "bot_folder": ["laughing", "smug", "respect"]
+    },
     "_comment": "Airspace Control moves every 90 seconds among these fixed cylinders, with a 15-second warning and no consecutive repeats. The Ceiling zone is wide and flat. Zone positions and sizes are a first pass, tuned in playtest (Alan 2026-10-14: tried 3x wider, then halved that: 300 radius; the ceiling zone moved over the east ceiling obstacles and stretched down well under the rings and cardboard rolls, 340-620 up).",
     "duration_seconds": 480,
     "tdm_elimination_target": 60,

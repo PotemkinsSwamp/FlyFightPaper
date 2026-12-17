@@ -138,6 +138,8 @@ local VIEWS = { ["report card"] = true, ["fold cam"] = true, standings = true,
 -- The fold cam's offers and their steps: the weapon's buy moment; a skin's or trail's card and each of its buttons.
 local LOOK_STEPS = { seen = true, ["find in hangar"] = true, ["buy now"] = true, bought = true }
 local FOLD = { ["fold weapon"] = { seen = true, tapped = true, bought = true }, ["fold skin"] = LOOK_STEPS, ["fold trail"] = LOOK_STEPS }
+-- What pilots do to each other (PilotCard, Scoreboard, Reactions): shown or pressed.
+local MEET = { ["pilot card"] = { seen = true }, bounty = { seen = true }, challenge = { tapped = true }, reaction = { seen = true } }
 local STEPS = { "Opened shop", "Looked at an item", "Pressed Buy", "Bought" }
 local LIMIT = 40 -- client reports a minute per player; more are dropped (a stuck or cheating client can't flood the dashboard)
 local players = setmetatable({}, { __mode = "k" })
@@ -183,6 +185,8 @@ function Telemetry.report(player, kind, a, b)
 		Telemetry.event(player, "ScreenSeconds", math.clamp(math.floor(b), 0, 600), "Screen - " .. a)
 	elseif kind == "offer" and FOLD[a] and FOLD[a][b] then -- the fold cam's cards (FoldCam)
 		Telemetry.event(player, a == "fold weapon" and "FoldWeapon" or "FoldLook", 1, "Step - " .. b, a ~= "fold weapon" and "Kind - " .. a:sub(6) or nil)
+	elseif kind == "offer" and MEET[a] and MEET[a][b] then
+		Telemetry.event(player, "Meet", 1, "What - " .. a, "Step - " .. b)
 	elseif kind == "invite" then
 		Telemetry.event(player, "Friends", 1, "Step - invite prompt")
 	elseif kind == "notify" and (a == "shown" or a == "can ask again" or a == "cannot ask again") then

@@ -12,6 +12,7 @@ local Config=require(Root.Generated.Gameplay)
 local Economy=require(Root.Generated.Economy)
 local EconomyRules=require(Root.Shared.EconomyRules)
 local CHALLENGE=Config.rounds.challenge
+local REACT=Config.rounds.reactions
 local ServerConfig=require(Root.Generated.Server)
 local ServiceRules=require(Root.Shared.ServiceRules)
 local RewardQueue=require(script.Parent.RewardQueue)
@@ -92,6 +93,9 @@ function Runtime.new(flight,combat,bots,profiles,commerce)
    elseif action=="challengeAnswer" then ok,why=self:answerChallenge(key,value==true)
    else ok=true;self:sayChallenge(key,value) end
    if not ok then self:tell(key,{kind="challengeNo",text=why}) end
+  elseif action=="react" then
+   local pilot=flight.pilots[player]
+   if pilot then self:react(pilot.id,value) end
   elseif action=="mute" and type(value)=="table" and type(value.id)=="string" then
    if value.id=="all" or flight.byId[value.id] or not value.on then
     self.voice:mute(player,value.id,value.on==true)
@@ -336,6 +340,7 @@ function Runtime:combatDeath(victim,cause,killer,assists,history,damage,total,fi
  if self.voice and folder and typeof(folder.player)=="Instance" and typeof(victim.player)=="Instance" and folder~=victim then
   self.voice:fold(folder.player,victim.player,os.clock())
  end
+ if folder and folder~=victim and not (victim.deathHow and victim.deathHow.kind=="left") then self:openReactions(folder,victim) end
  local function lastWeapon(id) for i=#history,1,-1 do if history[i].attacker==id then return history[i].weapon end end end
  if killer then self:gearCount(self.flight.byId[killer],lastWeapon(killer),"folds",1) end
  local how=victim.deathHow and victim.deathHow.kind or cause
@@ -677,6 +682,49 @@ function Runtime:botChallenge(key)
  end
  return best and self:challenge(best,key)
 end
+-- Reactions (Alan 2026-12-16, docs/plan/PLAYER-INTERACTION-PLAN.md piece 5): a fold gives each of the two one drawing to
+-- send the other, until the round ends. self.reacts["from>to"] = "folder" or "folded" (what `from` was) while it is unused;
+-- self.botReacts["from>to"] = when that bot sends its own.
+function Runtime:openReactions(folder,victim)
+ local rows=self.engine.phase=="ACTIVE" and self.engine.round.participants
+ if not rows or not self.reacts or not rows[folder.id] or not rows[victim.id] or folder.practice or victim.practice then return end
+ for _,each in {{folder,victim,"folder"},{victim,folder,"folded"}} do
+  self.reacts[each[1].id..">"..each[2].id]=each[3]
+  self:botReaction(each[1],each[2],REACT.bot_sends)
+ end
+end
+function Runtime:botReaction(from,to,chance)
+ if from.kind~="bot" or not to.player or math.random()>=(Root:GetAttribute("DevReact") and 1 or chance) then return end
+ self.botReacts[from.id..">"..to.id]=self.engine.now+REACT.bot_from_seconds+math.random()*(REACT.bot_to_seconds-REACT.bot_from_seconds)
+end
+function Runtime:stepReactions()
+ if self.engine.phase~="ACTIVE" then return end
+ for pair,at in pairs(table.clone(self.botReacts or {})) do
+  if self.engine.now>=at then
+   self.botReacts[pair]=nil
+   local from,to=pair:match("^(.-)>(.+)$")
+   local picks=REACT["bot_"..(self.reacts[pair] or "folded")]
+   self:react(from,{to=to,kind=picks[math.random(#picks)]})
+  end
+ end
+end
+function Runtime:react(key,value)
+ if self.engine.phase~="ACTIVE" or not self.reacts or type(value)~="table" or not Schema.id(value.to) or not table.find(REACT.kinds,value.kind) then return false end
+ local rows=self.engine.round.participants;local by,on=rows[key],rows[value.to]
+ local pair=key..">"..value.to
+ if not self.reacts[pair] or not by or not by.present or not on or not on.present then return false end
+ self.reacts[pair]=nil
+ local from,to=self.flight.byId[key],self.flight.byId[value.to]
+ if from and from.player then pcall(Telemetry.event,from.player,"Reaction",1,"Sent - "..value.kind,"With - "..(on.controllerType=="bot" and "bot" or "player")) end
+ if not to then return true end
+ local answer=self.reacts[value.to..">"..key]~=nil -- (they have theirs for you still: they may send it back)
+ if to.player then
+  -- A pilot they muted sends into nothing, and isn't told.
+  local muted=self.voice.muted[to.player]
+  if not (muted and (muted.all or muted[key])) then self:tell(value.to,{kind="reaction",picture=value.kind,from=key,name=by.displayName,answer=answer or nil}) end
+ elseif answer and from and not self.botReacts[value.to..">"..key] then self:botReaction(to,from,REACT.bot_answers) end
+ return true
+end
 function Runtime:rivalAttributes(player,key)
  self:challengeAttributes(key)
  local rival,theirFolds,myFolds=self.engine:rival(key)
@@ -691,6 +739,7 @@ function Runtime:devMark(player,kind,bot)
  local r=self.engine.phase=="ACTIVE" and self.engine.round
  local me=self.flight.pilots[player]
  local mine=r and me and r.participants[me.id];if not mine then return end
+ if kind=="reactions" then if Run:IsStudio() then Root:SetAttribute("DevReact",not Root:GetAttribute("DevReact") or nil) end;return end -- bots send one after every fold
  if kind=="challengeMe" then if Run:IsStudio() then self:botChallenge(me.id) end;return end
  if kind=="bounty" or kind=="bountyMe" then
   if not Run:IsStudio() then return end
@@ -920,6 +969,7 @@ function Runtime:begin(mode)
  self.sequence=0;self.earningCursor=0;self.finished=false;self.settled=false;self.earnedTotals={};self.finalRewards={};self.settledRows={};self.missionStats={}
  self.friendPaper={};self.friendsSeen={};self.friendCounts={};self.giftWaiting={};self.tallyCounts={}
  self.challenges={};self.asked={};self.challengeWins={}
+ self.reacts={};self.botReacts={}
  self.botAsksAt=self.engine.now+math.random(CHALLENGE.bot_from_seconds,CHALLENGE.bot_to_seconds)
  self.startShots=self.combat.totalFired;self.startHits=self.combat.totalHits
  -- Rounds never stop (Alan 2026-10-17): planes already in the room carry on into this round.
@@ -1528,7 +1578,7 @@ function Runtime:step(dt)
    if phase=="RESULTS" or phase=="VOTE" or phase=="COUNTDOWN" then self.engine.phaseEndsAt=self.engine.now
    elseif phase=="ACTIVE" then self.devEnd=nil;self.engine:_close(self.engine:_clock(),"dev_end") end
   end
-  self.engine:tick();self:botBounty();self:stepChallenges();self:earnings()
+  self.engine:tick();self:botBounty();self:stepChallenges();self:stepReactions();self:earnings()
   if self.engine.phase=="ENDING" then self:finish() end
   if self.engine.phase~=self.lastPhase then self.lastPhase=self.engine.phase;self:phaseChanged(self.engine.phase) end
   if self.engine.phase=="VOTE" then self:watchRings() end

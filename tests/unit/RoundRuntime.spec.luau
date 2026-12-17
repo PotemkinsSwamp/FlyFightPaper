@@ -209,6 +209,43 @@ function Spec.run()
   assert(last("2").kind=="challengeAsk" and rt.challenges["2"].a=="5" and not rt.botAsksAt) -- the bot they met most, the only free player
   f:advance(20);f.m:tick();rt:stepChallenges();assert(not rt.challenges["2"] and not rt.challenges["5"])
  end)
+ test("a fold gives each of the two one reaction for the other; bad ones and muted pilots go nowhere",function()
+  local rt,f,p,_,last=challengeMatch()
+  rt.reacts,rt.botReacts,rt.voice={},{},{muted={}}
+  local function fold(a,b) rt:openReactions(p[a],p[b]) end
+  assert(not rt:react("1",{to="2",kind="angry"})) -- no fold yet
+  fold("1","2")
+  for _,bad in ipairs({false,5,{},{to="2"},{to="2",kind="rude"},{to="2",kind={}},{to={},kind="angry"},{to="3",kind="angry"},{to="1",kind="angry"},{to=string.rep("x",2000),kind="angry"}}) do
+   assert(not rt:react("1",bad))
+  end
+  assert(not rt:react("3",{to="2",kind="angry"}) and #rt.told==0)
+  assert(rt:react("2",{to="1",kind="crying"}))
+  local got=last("1");assert(got.kind=="reaction" and got.picture=="crying" and got.from=="2" and got.name and got.answer==true)
+  assert(not rt:react("2",{to="1",kind="angry"})) -- one a fold
+  assert(rt:react("1",{to="2",kind="smug"}) and last("2").picture=="smug" and last("2").answer==nil)
+  for _,muted in {{["1"]=true},{all=true}} do
+   fold("1","2");rt.voice.muted[p["2"].player]=muted
+   local before=#rt.told;assert(rt:react("1",{to="2",kind="angry"}) and #rt.told==before)
+  end
+  fold("1","2");f.m.round.participants["2"].present=false;assert(not rt:react("1",{to="2",kind="angry"}))
+  f.m.round.participants["2"].present=true;f:timer();assert(not rt:react("1",{to="2",kind="angry"}))
+ end)
+ test("bots send and answer reactions, fitting who folded whom, and never to each other",function()
+  local rt,f,p,_,last=challengeMatch()
+  local rules=require(game.ReplicatedStorage.FlyFightPaper.Generated.Gameplay).rounds.reactions
+  rt.reacts,rt.botReacts,rt.voice={},{},{muted={}}
+  rt:botReaction(p["4"],p["5"],1);rt:botReaction(p["1"],p["4"],1);assert(not next(rt.botReacts))
+  for _,case in {{"4","1","bot_folder"},{"1","4","bot_folded"}} do
+   rt:openReactions(p[case[1]],p[case[2]]);rt.botReacts={};rt:botReaction(p["4"],p["1"],1);assert(next(rt.botReacts))
+   rt:stepReactions();assert(rt.reacts["4>1"]) -- not at once
+   f:advance(rules.bot_to_seconds);f.m:tick();rt:stepReactions()
+   assert(not rt.reacts["4>1"] and not next(rt.botReacts) and table.find(rules[case[3]],last("1").picture))
+  end
+  local chance
+  function rt:botReaction(from,to,c) chance={from.id,to.id,c} end
+  rt.reacts["4>1"]="folded";rt.reacts["1>4"]="folder"
+  assert(rt:react("1",{to="4",kind="laughing"}) and chance[1]=="4" and chance[2]=="1" and chance[3]==rules.bot_answers)
+ end)
  test("wanted Paper settles once at 1x with boosts, friends and tally, including an offline leaver",function()
   local rules=require(game.ReplicatedStorage.FlyFightPaper.Shared.EconomyRules)
   for _,offline in {false,true} do
