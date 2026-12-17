@@ -9,7 +9,7 @@ call in the game's code (Update 1 included) on 2026-12-16.
 
 | On Roblox | In the Steam game today | What has to be decided |
 |---|---|---|
-| **You.** Your own avatar sits at your desk, throws the plane, reacts, stands on the winners' stand, is in your photo | Sixteen ready-made students, one picked by its photo. They breathe, fidget, draw, cheer and slump as on Roblox, but they are small plastic dolls jointed like Roblox bodies, and nothing on them can be changed | Decided 2026-12-16: [one block body, dressed by the player](../decisions/2026-12-16-steam-block-characters.md). The body is made; not in the game yet |
+| **You.** Your own avatar sits at your desk, throws the plane, reacts, stands on the winners' stand, is in your photo | One block body that the player dresses (skin, face, hair, hat, top, bottom, shoes, extras, colours) on a dressing screen behind the photo on the main menu. It breathes, fidgets, draws, cheers and slumps as on Roblox; each bot wears its own mix | Decided 2026-12-16: [one block body, dressed by the player](../decisions/2026-12-16-steam-block-characters.md). In the game since 2026-12-17. Left: a lawyer's look before Steam |
 | **Other people.** Players fill the room, friends join, invites pay a chest, a friend gives +10% Paper | You and eleven bots, always. The friends tag, invites and the invite chest are hidden | Nothing until servers (not before launch, Alan). Then Steam friends do the same jobs |
 | **Talking.** Roblox's chat, and voice chat since 2026-12-16 | Neither | Ready-made phrases, voice, or only emotes |
 | **Things for Robux.** 14 emotes, looks, the pass's Premium row, doubling a match, saving a streak | "Not out yet" | What is sold for real money, and at what price |
