@@ -3,7 +3,7 @@ import json,hashlib
 from pathlib import Path
 here=Path(__file__).resolve().parent
 def key():
-    return 'paw-'+hashlib.sha256(b''.join(f.read_bytes() for f in sorted([*here.glob('*.mesh'),here/'Fleece.png',*(here/'ghost').glob('*.mesh'),here/'ghost/Spirit.png']))).hexdigest()[:12]
+    return 'paw-'+hashlib.sha256(b''.join(f.read_bytes() for f in sorted([*here.glob('*.mesh'),here/'Fleece.png',here/'Core.png',here/'Aura.png',*(here/'ghost').glob('*.mesh'),here/'ghost/Spirit.png']))).hexdigest()[:12]
 def install(module,patch,folder):
     d=json.loads((here/'dimensions.json').read_text())
     b=json.loads((here.parent/'fit.json').read_text())['body']

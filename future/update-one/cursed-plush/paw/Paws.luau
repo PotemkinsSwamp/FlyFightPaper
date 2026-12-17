@@ -12,6 +12,39 @@ local function joint(s,lift,sway,roll)
     return s.at*CFrame.new(0,-(.704+.009*lift)*s.k,(-.064-.105*lift)*s.k)
         *CFrame.Angles(-(math.pi+.065)*(1-lift)+sway,0,roll)
 end
+local function glowSource(heart,k,texture)
+    local source=Instance.new("Attachment")
+    source.Name="PalmLight"
+    source.Position=Vector3.new(0,.009,-.112)*k
+    source.Parent=heart
+    local function glow(name,radius,start,peak,finish)
+        local p=Instance.new("ParticleEmitter")
+        p.Name=name
+        p.Texture=texture:gsub("Fleece%.png$",name..".png")
+        p.Size=NumberSequence.new(radius*k)
+        p.Transparency=NumberSequence.new({
+            NumberSequenceKeypoint.new(0,1-start),
+            NumberSequenceKeypoint.new(.15,1-peak),
+            NumberSequenceKeypoint.new(.56,1-finish),
+            NumberSequenceKeypoint.new(1,1)
+        })
+        p.LightEmission=1
+        p.LightInfluence=0
+        p.Speed=NumberRange.new(0)
+        p.LockedToPart=true
+        p.Lifetime=NumberRange.new(.21)
+        p.Rate=0
+        p.Enabled=false
+        p.Parent=source
+        return p
+    end
+    local center=glow("Core",.256,1,1,.73)
+    local haze=glow("Aura",.74,.69,.86,.72)
+    haze.Color=ColorSequence.new(Color3.fromRGB(151,68,255))
+    haze.RotSpeed=NumberRange.new(48)
+    haze.Rotation=NumberRange.new(-8,8)
+    return source,center,haze
+end
 local function update(s,now,awake,bank)
     local elapsed=now-s.last
     local lift=smooth((now-s.start)/.108)*(1-smooth((elapsed-.22)/.26))
@@ -40,7 +73,16 @@ local function update(s,now,awake,bank)
     s.hand.C0=palm*s.center
     s.heart.C0=palm*s.pad
     local strength=math.max(pulse,awake*(.26+.16*math.sin(phase*4)))
-    s.light.Brightness=strength*2.8
+    s.light.Brightness=strength*1.65
+    -- Flash from the exposed palm. Single, bounded pulses even during
+    -- sustained fire. The light fades naturally as the fingers fold back.
+    if lift>.82 and s.last>s.flash and now-s.flash>=.105 then
+        s.flash=now
+        s.core:Clear()
+        s.halo:Clear()
+        s.core:Emit(2)
+        s.halo:Emit(1)
+    end
     local heart=s.heart.Part1
     local lit=strength>.035
     if s.lit~=lit then
@@ -50,7 +92,7 @@ local function update(s,now,awake,bank)
         if not lit then heart.Color=Color3.new(1,1,1) end
     end
     if lit then
-        heart.Color=Color3.fromRGB(126,36,163):Lerp(Color3.fromRGB(187,87,246),strength)
+        heart.Color=Color3.fromRGB(126,36,163):Lerp(Color3.fromRGB(157,83,255),strength)
     end
 end
 function Paws.clear(model)
@@ -96,7 +138,7 @@ function Paws.wear(model,appearance,fitted,attach,meshOf,preview)
     local path="rbxasset://textures/firstfold_vault_paper/CursedPlush/SET/paw/Fleece.png"
     for slot,look in occupied do
         local point=vec(spec.anchors[slot])-vec(spec.middle)
-        local k=scale*(spec.scale[look] or .5)
+        local k=scale*(spec.scale[look] or .70)
         local s={at=body[1]*CFrame.new(point*scale),k=k,seed=slot*1.73,last=-10,start=-10,texture=path,templates=templates,pose=1}
         local function draw(name,cf,moving)
             local part=templates[name]:Clone()
@@ -117,11 +159,13 @@ function Paws.wear(model,appearance,fitted,attach,meshOf,preview)
         local heart
         s.heart,heart=draw("Pulse",rest*s.pad,true)
         if not preview and s.hand and s.heart then
+            local source,core,halo=glowSource(heart,k,path)
+            s.core,s.halo,s.flash=core,halo,-10
             s.light=Instance.new("PointLight")
-            s.light.Color=Color3.fromRGB(181,66,255)
+            s.light.Color=Color3.fromRGB(183,78,255)
             s.light.Brightness=0
-            s.light.Range=2.2*k
-            s.light.Parent=heart
+            s.light.Range=.75*k
+            s.light.Parent=source
             row[slot]=s
             local source=Aircraft.muzzleOffset(slot,model:GetAttribute("MountScale") or 1,look,Aircraft.fitOf(model))
             model:SetAttribute("SkinGunMove"..slot,(joint(s,1,0,0)*s.pad).Position-source)

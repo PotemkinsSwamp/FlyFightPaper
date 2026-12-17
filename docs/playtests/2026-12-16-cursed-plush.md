@@ -34,6 +34,10 @@ In the local ThreeMaps Play session, compared the [new poses](../../future/updat
 
 Mean absolute width error on the captured resting outline was 1.9%, maximum 5.2%. These figures cover the 18 horizontal samples, not depth or the texture. Each visible paw is 598 triangles. The offline check verified attachment through 405 wrist poses, fingertip travel, spread, triangle intersections and heart contact. Frame time at full load, other players' devices and live flight timing remain unchecked.
 
+## Palm light
+
+[Comparison in ThreeMaps](../../future/update-one/cursed-plush/paw/review/poses.pdf). Checked the center light and violet wisps with the same camera as the previous build and a full-plane view. One simulated cosmetic event on the desk lit only the expected palm. Both were fabric with zero light after half a second. The two effects emit only on a pulse. The four-slot motion and collision checks still passed. Alan found the light variant too small. After raising light from 50% to 70% of heavy, the starter measured 0.526 studs at rest and 0.619 open. The medium and heavy widths stayed the same. Only the triggered paw opened, then returned to 0.526. The close-up of the glow uses a heavy paw. The outer light comparison uses matching crops of the full-plane captures.
+
 ## Open
 
 Alan's art review. The offline comparison renders show the static lining. In play that lining fades in during the awakening. Confirm idle timing, a real scoring combo, other clients, screen coverage across builds and mobile performance. Finish the remaining Secret cosmetics separately.

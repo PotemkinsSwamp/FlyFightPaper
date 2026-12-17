@@ -38,7 +38,7 @@ marks=[
 [(221,487),(309,480),(673,410),(773,414),(1235,307),(1300,303)],
 [(1182,365),(1360,357)],[(1235,306),(1303,302)],[(1269,423)],[(268,391)]]
 outline=[[1270,381],[1231,370],[1200,389],[1198,422],[1219,453],[1270,489],[1321,454],[1342,421],[1340,388],[1308,370]]
-spec=dict(anchors=anchors,studPerPixel=.96/292,scales=dict(light=.5,medium=.75,heavy=1),parts=parts,points=marks,heart=outline)
+spec=dict(anchors=anchors,studPerPixel=.96/292,scales=dict(light=.70,medium=.75,heavy=1),parts=parts,points=marks,heart=outline)
 (here/'dimensions.json').write_text(json.dumps(spec,indent=1)+'\n')
 c=canvas.Canvas(str(here/'pattern.pdf'),pagesize=(1080,810))
 ink='#25183C'

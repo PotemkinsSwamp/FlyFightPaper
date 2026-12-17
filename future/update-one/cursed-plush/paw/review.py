@@ -13,7 +13,7 @@ rl_config.useA85=0
 out=here/'review'
 ref=here.parent/'sewing-box/underwing/paw.png'
 rest=out/'Hanging.jpg'
-raised=out/'PalmUp.jpg'
+raised=out/'LitHeart.jpg'
 def hand(path):
     b,g,r=cv2.imread(str(path)).astype(float).transpose(2,0,1)
     mask=(g<r*.86)&(b>g*1.19)|(g<35)
@@ -76,6 +76,21 @@ for j,line in enumerate([['Depth','Drawing','Previous','Rebuilt','Difference']]+
     for index,(a,b) in enumerate(zip([46,241,441,640,837],line)):
         label(a,y0,str(b)+('%' if j and index in [0,4] else ''),17,j==0 or index==3)
 label(32,1090,'Idle motion and camera angle affect the silhouette, especially at the tips. These are screen measurements.',16)
+doc.showPage()
+page()
+label(32,54,'Palm light',31,True)
+label(32,96,'Previous',21,True)
+label(550,96,'New glow',21,True)
+for x0,src in [(32,out/'PalmUp.jpg'),(550,raised)]:
+    panel(src,x0,118,498,532,960,365,.814)
+label(32,704,'Outer paw    /    Previous',19,True)
+label(550,704,'Outer paw    /    40% larger',19,True)
+for x0,src in [(32,out/'BeforeSize.jpg'),(550,out/'FullAura.jpg')]:
+    panel(src,x0,726,498,272,767,444,1.47)
+label(32,1045,'Same view and scale. The light paw on the left grew from 50% to 70% of the heavy paw beside it.',18)
 doc.save()
 for i,page in enumerate(pymupdf.open(out/'poses.pdf')):
-    page.get_pixmap().save((out/'poses.png') if i==0 else here.parents[4]/'Vault/PlushReview/Paw/widths.png')
+    if i==2:
+        page.get_pixmap().save(out/'glow.png')
+    else:
+        page.get_pixmap().save((out/'poses.png') if i==0 else here.parents[4]/'Vault/PlushReview/Paw/widths.png')

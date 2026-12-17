@@ -18,6 +18,8 @@ Alan wants control of opponents in FlightTest so he can watch the toy shed its s
 
 Alan prefers a soft wrist that hangs below the wing and flips forward to reveal the glowing heart. Keep one paw across all classes, scaling it by the equipped item's class. No additional collision. Keep the ten paper supply silhouettes and use ghostly purple for their appearance. Alan rejected the first two shapes, approved the [closer measurements](../../future/update-one/cursed-plush/paw/study/comparison.pdf) for a rebuild and wants the fingers to curl inward at rest and spread as the paw lifts.
 
+Alan requested a brighter center, an aura around the heart and larger paws for light items. [FlightTest measurements](../playtests/2026-12-16-cursed-plush.md#palm-light) record the trial proportions.
+
 ## Still open
 
 Loose Threads is reserved at Premium 45. Settle that slot against the bundled Secret trail rule before adding that reward. The reveal, special matching cosmetics and full set are separate from the body review.
