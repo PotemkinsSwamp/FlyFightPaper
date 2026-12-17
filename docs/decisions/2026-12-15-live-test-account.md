@@ -23,6 +23,17 @@ server, so autosaves, leaving, moving servers and a crash can only ever store th
   (the two plain "match finished" and first-minutes counts still see him, as they always did).
 - Studio's own "everything unlocked" account now starts at level 50 too; it had stopped at 34 when the levels were re-priced.
 
+## Asked 2026-12-17: the same for named beta testers (put to him, waiting on his OK; nothing built)
+His ask: "give certain accounts a version of their account that has everything unlocked ... specific people ... usually from my friends list."
+- **Who:** a list of Roblox user IDs kept in the game's live settings (`ConfigService`, read on the server), so adding or removing one needs no publish. The server
+  checks it, never the player's device. Each change to the list goes live only on his go.
+- **What they see:** a small Test button at the main menu with the three choices above, and none of the Dev menu's other tools (`Dev` stays the owner's).
+- **What changes for them:** on until they switch it off, also after Play moves them to another room and on their next visit (today any move goes back to the
+  real account). Every visit starts from a fresh copy: loadouts made on it are not kept.
+- **Found while looking:** "everything" leaves out the emotes today, and includes the Secret skin. For testers: add the emotes, leave the Secret skin out
+  unless he says otherwise (the time capsule keeps it a secret).
+- Matches flown on it earn nothing real: no XP, missions or time capsule goals.
+
 ## Why
 The Studio button writes straight into the open profile. Live, that would be saved, and a crash would make it permanent.
 
