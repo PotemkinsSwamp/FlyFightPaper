@@ -118,6 +118,7 @@ local function weave(s)
     if not wool then return end
     local cord=surface(s,true)
     if not cord then return end
+    s.lit=nil
     s.loom=wool.mesh
     s.yarn=wool.part
     if s.simple then
@@ -163,7 +164,13 @@ end
 
 -- Only the last 36 studs matter. Step through the samples once by distance
 -- so braking doesn't fling a button off a bend or pull the yarn off the cuffs.
-local function wind(s,frame,t,eye,scale,power)
+-- Match the Plush heart's double beat. Each crest travels from the cuffs
+-- out along the flown path, with a softer second beat behind it.
+local function heartbeat(age)
+    local phase=age%.67
+    return math.exp(-((phase-.095)/.084)^2)+.76*math.exp(-((phase-.294)/.093)^2)
+end
+local function wind(s,frame,t,eye,scale,power,elapsed)
     local h=s.history
     local j=#h
     local length=s.previewSpeed or 0
@@ -202,7 +209,13 @@ local function wind(s,frame,t,eye,scale,power)
         row.r=(.45+1.19*grow+.24*math.sin(phase+.6)*grow)*scale*(1-.75*smooth((u-.56)/.44))
         row.a=(1-smooth((u-.59)/.41))*smooth(length/2)
         if eye then row.a*=smooth(((row.f.Position-eye).Magnitude-4.5)/6.5) end
-        row.twist=d*.46-t*1.92+.23*math.sin(phase)+power*.46*math.sin(phase*1.7-t*3)
+        local age=elapsed-d/26
+        local surge=power>0 and power*smooth(age/.18) or 0
+        local beat=surge>0 and heartbeat(age) or 0
+        row.flash=surge*beat
+        row.open=surge*smooth(d/3.5)
+        row.twist=d*.46-t*1.92+.23*math.sin(phase)
+            +row.open*(.54*math.sin(d*.39-t*4.5)+.3*math.sin(d*.34-t*3.1))
         row.d=d
     end
     return length
@@ -218,8 +231,14 @@ local function draw(s,t,power,eye)
     if s.yarn then
         s.yarn.CFrame=origin
         s.cord.part.CFrame=origin
-        s.cord.part.Material=power>.1 and Enum.Material.Neon or Enum.Material.SmoothPlastic
-        s.yarn.Material=power>.08 and Enum.Material.Neon or Enum.Material.SmoothPlastic
+        local lit=power>.015
+        if s.lit~=lit then
+            s.lit=lit
+            s.yarn.TextureID=uri..(lit and "Curse.png" or "Wool.png")
+            s.yarn.Material=lit and Enum.Material.Neon or Enum.Material.SmoothPlastic
+            s.cord.part.Material=s.yarn.Material
+        end
+        if lit and not s.wool.tint then s.wool.tint=table.create(#s.wool.pattern.ids,WHITE) end
     end
     for i=0,N do
         local row=rows[i]
@@ -244,13 +263,24 @@ local function draw(s,t,power,eye)
                 angle=row.twist*.82+lane*2.0944+.18*math.sin(d*.65-lane-t*1.75)
                 orbit=(.34+.08*math.cos(d*.76-lane*2-t*2.8))*r
                 if k>3 then orbit+=r*(.08+.09*math.sin(d*1.4+lane*2-t*2)) end
+                if row.open>0 then
+                    -- A bright heart stays in the middle. The other plies split away.
+                    if k==1 or k==4 then
+                        orbit*=1-.93*row.open
+                    else
+                        orbit+=r*row.open*(.46+.09*row.flash)
+                        angle+=row.open*((lane==1 and .54 or -.54)+.26*math.sin(t*5.3-d*.56))
+                    end
+                end
             elseif k<=8 then
                 angle=row.twist+(k==8 and 3.44 or 0)+side*.21*math.sin(d*.48-t*1.64)
-                orbit=(1.18+.15*math.cos(d*.52-t*2.15+k))*r
+                orbit=(1.18+.15*math.cos(d*.52-t*2.15+k)+row.open*(.48+.16*row.flash))*r
+                angle+=row.open*side*.43*math.sin(d*.36-t*4.7)
             else
-                local flutter=math.sin(d*(.36+.016*k)-t*(2.4+.12*power)+k)
+                local flutter=math.sin(d*(.36+.016*k)-t*2.4+k)
                 angle=.83*row.twist+k*2.4+.49*flutter+.17*math.sin(k*d*.05-t*3.7)
-                orbit=(1.14+.51*math.sin(d*.4+k*1.7-t*1.66)+.12*flutter+.32*power)*r
+                orbit=(1.14+.51*math.sin(d*.4+k*1.7-t*1.66)+.12*flutter+row.open*(.55+.36*math.cos(k+t*5-d*.37)))*r
+                angle+=row.open*.56*math.sin(k*2.1+t*6-d*.74)
             end
             local point=Vector3.new(orbit*math.cos(angle),orbit*math.sin(angle),0)
             if d<3.6 then
@@ -271,6 +301,21 @@ local function draw(s,t,power,eye)
                 local phase=.5+.5*math.sin(d*.61-t*2.07+k*2.67)
                 weight*=.36+phase
                 alpha*=.3+phase*.7
+            end
+            local tint
+            if s.lit and not cord then
+                local heat=row.flash
+                if k==1 then
+                    tint=Color3.new(.55+.45*heat,.18+.78*heat,1)
+                    weight*=1+.26*heat
+                elseif k<=6 then
+                    tint=Color3.new(.26+.42*heat,.045+.3*heat,.88+.12*heat)
+                    if k>3 then alpha*=1.1+.3*heat end
+                else
+                    tint=WHITE
+                    weight*=1+row.open*(.78+.62*heat)
+                    alpha=math.min(1,alpha*(1+row.open))
+                end
             end
             local radius=r*weight*(1-.65*smooth((i/N-.65)/.35))
             if s.yarn then
@@ -296,6 +341,7 @@ local function draw(s,t,power,eye)
                     fabric.positions[index]=center+x*v.X+y*v.Y
                     if not cord then
                         local edge=math.clamp(.14+1.65*(v.X*vx+v.Y*vy),.025,1)
+                        if tint then fabric.tint[index]=tint end
                         fabric.alpha[index]=if k<=6 then alpha*edge else alpha
                     end
                 end
@@ -312,6 +358,13 @@ local function draw(s,t,power,eye)
     if s.yarn then
         s.wool.mesh:BatchSetValues(s.wool.pattern.ids,s.wool.positions)
         s.wool.mesh:BatchSetValues(s.wool.pattern.colors,s.wool.alpha)
+        if s.lit then
+            s.wool.mesh:BatchSetValues(s.wool.pattern.colors,s.wool.tint)
+        elseif s.wool.tint then
+            for i=1,#s.wool.tint do s.wool.tint[i]=WHITE end
+            s.wool.mesh:BatchSetValues(s.wool.pattern.colors,s.wool.tint)
+            s.wool.tint=nil
+        end
         s.cord.mesh:BatchSetValues(s.cord.pattern.ids,s.cord.positions)
         s.cord.part.Transparency=if rows[0].a<.01 then 1 else 0
         s.yarn.Transparency=.045
@@ -332,6 +385,7 @@ local function scatter(s,t,length,scale)
         if fade>.001 then
             local angle=bit.turn+t*.86+.25*math.cos(d)
             local r=(a.r+(b.r-a.r)*(index-i))*(bit.cotton and 1.07 or 1.01)
+            r*=1+a.open*(.3+.29*a.flash)
             local pos=f*Vector3.new(r*math.cos(angle),r*(.78+.36*math.sin(angle)),0)
             local turn=if bit.cotton then CFrame.new(pos)*CFrame.Angles(t,angle,bit.turn) else
                 CFrame.new(pos)*f.Rotation*CFrame.Angles(2.32+.38*math.sin(angle*1.4),.41*math.cos(angle),angle)*buttonFace
@@ -372,7 +426,7 @@ function Threads.step(s,now,frame,eye)
     local t=now-s.start
     local scale=math.clamp(s.threadScale or 1,.55,1.55)
     s.anchor.CFrame=frame
-    local length=wind(s,frame,t,if s.previewSpeed then nil else eye,scale,power)
+    local length=wind(s,frame,t,if s.previewSpeed then nil else eye,scale,power,elapsed)
     if s.simple and not s.loading and os.clock()>=s.retry then request(s) end
     draw(s,t,power,eye)
     scatter(s,t,length,scale)

@@ -13,6 +13,7 @@ def fibers():
     # Circumferential UVs wrap continuously. Comb in loose fibers at three
     # lengths, some dense enough to read as clumps from the chase camera.
     atlas=Image.new('RGBA',(2048,1024))
+    curse=Image.new('RGBA',atlas.size)
     y,x=np.mgrid[0:1:256j,0:1:2048j]
     tau=np.pi*2
     for band in range(2):
@@ -43,6 +44,13 @@ def fibers():
             a=np.clip(.07+.47*wool+.89*hair,0,.79)
             channels=[121+126*sat**1.8,39+107*sat**2,167+87*sat,255*a]
         atlas.paste(bitmap(channels),(0,band*256))
+        # The same yarn pattern lit through the pile. The center can reach
+        # lavender-white on a beat while individual fibers remain visible.
+        if not band:
+            lit=[160+142*sat,75+208*sat,249+6*sat,255*np.minimum(1,a*1.22)]
+        else:
+            lit=[155+118*sat,43+93*sat,246+9*sat,255*np.minimum(1,a*1.5)]
+        curse.paste(bitmap(lit),(0,band*256))
     y,x=np.mgrid[0:1:128j,0:1:2048j]
     for k,(dark,bright) in enumerate([((144,7,73),(255,77,161)),((2,69,112),(41,233,252))]):
         twist=(49*x+3*y)*tau
@@ -57,6 +65,11 @@ def fibers():
         a=np.clip(.62+.29*np.sin(54*x+k)+.13*np.sin(113*x),0,1)
         atlas.paste(bitmap([v*(.89+.11*np.sin(82*x+tau*y)) for v in tint]+[a*255]),(0,768+64*k))
     atlas.save(here/'Wool.png')
+    curse.paste(atlas.crop((0,512,2048,768)),(0,512))
+    for k,tint in enumerate([(255,118,240),(143,212,255),(227,154,255),(255,235,255)]):
+        a=np.clip(.83+.22*np.sin(54*x+k)+.09*np.sin(113*x),0,1)
+        curse.paste(bitmap([v*(.96+.04*np.sin(82*x+tau*y)) for v in tint]+[a*255]),(0,768+64*k))
+    curse.save(here/'Curse.png')
 
 def skein(cord,remote):
     # A fixed topology. Each tube starts straight with its own center X.

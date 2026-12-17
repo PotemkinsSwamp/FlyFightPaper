@@ -1,5 +1,7 @@
 # Latest FlyFightPaper handoffs
 
+START HERE for [the Plush heartbeat](handoff-2026-12-17-update-one-lane-awakening.md).
+
 START HERE for [the round Loose Threads trial](handoff-2026-12-17-update-one-lane-wool.md).
 
 START HERE for [approved art and memory checks](handoff-2026-12-17-update-one-lane-approved-art.md).
