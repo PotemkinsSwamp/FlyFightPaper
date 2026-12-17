@@ -15,11 +15,11 @@ Previous (marketing): [three clips final, page music next](handoff-2026-12-16-15
 
 [First Fold trails saved](handoff-2026-12-09-1629-trails-lane-first-fold-saved.md). Cloud version 1623 includes Dragon gold and ash, unpublished. Next check ordinary equipment with two players.
 
-[Current beta handoff](handoff-2026-12-17-0003-beta-lane-ghost-pictures-fixed-finish-the-check.md)
+[Current beta handoff](handoff-2026-12-17-0024-beta-lane-ghosts-and-brown-flash-done-ready-to-publish.md)
 
-★ START HERE (beta): ghost pictures are fixed at the root; clap and paper balls, the plain report card and muting between matches are built. All of it is in git, none of it saved in First Fold. Next: run the tests, finish the check that was cut short, then his save and publish (the live game still shows the ghost). Holds: uploads, place saves, publish, the shop and prices, taking the screen while he is at the PC, new mechanics or numbers he hasn't asked for.
+★ START HERE (beta): ghosts, outlines and the brown flash are gone, 1,026 tests pass, and First Fold holds it all, not saved. Next: his save, publish and server restart, then his live checks. Holds: uploads, place saves, publish, the shop and prices, taking the screen while he is at the PC, new mechanics or numbers he hasn't asked for.
 
-Previous (beta): [clap and paper balls being built](handoff-2026-12-16-2310-beta-lane-clap-and-paper-being-built.md)
+Previous (beta): [ghost pictures fixed, check cut short](handoff-2026-12-17-0003-beta-lane-ghost-pictures-fixed-finish-the-check.md)
 
 ★ START HERE (skins, small fixes): [Race Car and Shark Jet have their shadow back, skins that load in flight sit right](handoff-2026-12-16-0403-skins-lane-shadow-and-in-flight-skins-fixed.md). Next: one look in First Fold when main is next synced there. Holds: code into First Fold, saves, publishing.
 
