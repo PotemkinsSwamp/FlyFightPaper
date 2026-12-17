@@ -9,6 +9,13 @@ Roblox gave every player an avatar; Steam gives none ([what Roblox gave us for f
 
 **How it is built.** One body of fifteen boxes for everybody, measured off the drawing, with the old students' joints so every movement fits (`make_blocks.py` in the Steam project's tools). Skin is a colour, the face a flat picture, hair one solid model, clothes paint in a main and a second colour with small add-on blocks, accessories models of their own. The body by measurements; hair, hats and hoods by Astra; faces and clothes drawn by Codex.
 
+**Later the same evening.**
+- "dont gender them. the model is genderless. we need to build peices not completed models": every hair, face, top, bottom, shoe, hat and accessory is a loose piece that fits the one body, open to everybody, named by what it is.
+- Shorter and stouter: "go with the one like my store picture" ([picture](../../.planning/steam-block-stout.jpg), B: 12% shorter, 14% wider, the head as it was). Every piece follows the body's one number.
+- Headphones round the neck sit tight under the chin, the discs to the front, as in his pictures. Shoulders slope down and stay joined to the body.
+- Free assets: hardly any fit, so the pieces are our own.
+- Made: messy hair, headphones, hoodie, [zip jacket, T-shirt, striped sweater](../../.planning/steam-block-tops.jpg), cargo trousers, block sneakers, five pairs of eyes, five mouths, six skin colours. He has seen all but the last three tops' final look.
+
 **Known risk, told to Alan.** It looks much like Roblox's own figure. Roblox sued a toy maker over lookalike dolls; that was settled, so nothing is sure. A lawyer should look before it goes on Steam.
 
 **Order.** The body in the real game at the desk, the launch throw and the emotes, for his yes; then the body is locked; then one skin, face, hair and hoodie; then the rest and a small dressing screen.
