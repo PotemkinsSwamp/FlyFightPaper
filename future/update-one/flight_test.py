@@ -183,6 +183,8 @@ plush_spec=spec_from_file_location("cursed_plush",HERE/"cursed-plush"/"install.p
 plush=module_from_spec(plush_spec)
 plush_spec.loader.exec_module(plush)
 plush.install(HERE,skin_module,patch)
+from flight_orbit import install as attach_orbit
+attach_orbit(module,patch)
 # Keep the regular desk, throw and flight controls on both maps.
 assert not any(key(i) in ('DeskFit','DeskFitKit') for i in base.iter('Item'))
 assert all('deskFitReturn' not in (p.text or '') for p in base.iter('ProtectedString'))

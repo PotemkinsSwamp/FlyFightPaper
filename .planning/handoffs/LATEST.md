@@ -1,5 +1,7 @@
 # Latest FlyFightPaper handoffs
 
+START HERE for [FlightTest orbit controls](handoff-2026-12-16-update-one-lane-orbit.md).
+
 START HERE for [curled and spread paws](handoff-2026-12-16-update-one-lane-plush-fingers.md) in ThreeMaps FlightTest.
 
 START HERE for [the rejected paw and tighter trace](handoff-2026-12-16-update-one-lane-plush-paw.md) in ThreeMaps FlightTest.

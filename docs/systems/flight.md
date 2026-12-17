@@ -1,5 +1,7 @@
 # Flight
 
+The [orbit camera](../../future/update-one/README.md#orbit-camera) is a local Studio dev tool. [Decision](../decisions/2026-12-16-dev-orbit.md) and [checks](../playtests/2026-12-16-dev-orbit.md).
+
 ## What the player sees
 You point the mouse where you want to go and the plane flies itself there, banking into turns. On a phone or tablet the left thumb pushes a steering stick instead and the right thumb holds Fire, 2 and Boost ([touch plan](../plan/TOUCH-PLAN.md)). Takeoff from your desk is automatic. Flying burns **Lift** (your paper plane's staying-up power); when it runs out you glide down but can still steer. Upward fans refill Lift and push you up; speed bolts and boost make you faster.
 

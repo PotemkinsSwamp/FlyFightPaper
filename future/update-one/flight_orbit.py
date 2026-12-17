@@ -1,0 +1,46 @@
+"""Wire up the local dev inspector in the Update 1 builder only."""
+from pathlib import Path
+HERE=Path(__file__).resolve().parent
+def install(module,patch):
+    def put(name,old,new):
+        patch(module(name),old,new)
+    state="Controller.state = { aim = nil, aimUp = nil, aimOverride = nil }"
+    code=(HERE/'DevOrbit.luau').read_text(encoding='utf8')
+    put("FlightController",state,state+"\nController.state.orbit=(function()\n"+code+"\nend)()")
+    put("FlightController","if os.clock() - lockedAt < 0.1 then delta = Vector2.zero end",
+        "if state.orbit.blocksAim() or os.clock() - lockedAt < 0.1 then delta = Vector2.zero end")
+    put("FlightController","local eye = workspace.CurrentCamera.CFrame.Position\n\t\t\tlocal range = state.leadPoint",
+        "local eye = state.orbit.eye or workspace.CurrentCamera.CFrame.Position\n\t\t\tlocal range = state.leadPoint")
+    put("CombatController","if input.UserInputType==Enum.UserInputType.MouseButton2 or input.KeyCode==Enum.KeyCode.ButtonL2 then return 2 end",
+        "if input.KeyCode==Enum.KeyCode.ButtonL2 or (input.UserInputType==Enum.UserInputType.MouseButton2 and not FlightState.orbit.ownsRightClick()) then return 2 end")
+    # Release a button that was already held when orbit was switched on.
+    anchor="Input.InputEnded:Connect(function(input)\n  local which=groupFor(input)"
+    put("CombatController",anchor,anchor+"""
+  if input.UserInputType==Enum.UserInputType.MouseButton2 and held[2] then which=2 end""")
+    put("ChaseCamera","function Camera.start(getPlane)","function Camera.start(getPlane)\n    FlightState.orbit.start()")
+    put("ChaseCamera","local camera = workspace.CurrentCamera","""local camera = workspace.CurrentCamera
+        if not body or plane:GetAttribute("Pinned") then FlightState.orbit.suspend() end""")
+    normal="airstream(camera, dt, Air.scale(air, overspeed, plane:GetAttribute(\"Boosting\") == true))"
+    put("ChaseCamera",normal,"""if not remains and not Deaths.dying(plane) and FlightState.orbit.view(plane,body,camera,dt,params) then
+            airstream(camera,dt,0)
+            return
+        end
+        FlightState.orbit.suspend()
+        """+normal)
+    menu="for _, category in categories do\n\t\t\t\ttable.insert(rows,"
+    put("DevTools",menu,"""local orbit=FlightState.orbit
+            if orbit.available() then
+                table.insert(rows, {
+                    text = orbit.enabled() and "Orbit camera  [V]   ON" or "Orbit camera  [V]   OFF",
+                    colour = orbit.enabled() and OPEN or BLUE,
+                    press = function()
+                        orbit.set(not orbit.enabled())
+                        list.Visible=false
+                    end,
+                })
+            end
+            """+menu)
+    put("DevTools","corner.Activated:Connect(function()", """player:GetAttributeChangedSignal("DevOrbit"):Connect(function()
+        if list.Visible and not open then task.defer(draw) end
+    end)
+    corner.Activated:Connect(function()""")
