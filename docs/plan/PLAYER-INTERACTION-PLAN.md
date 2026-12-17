@@ -136,6 +136,9 @@ in crayon. (Only paper thrown by the seated kids: no fighting between avatars.)
   drawn at the left of their screen in 1.5 s; it stays 3 s and fades. They may answer once from their desk, until LAUNCH.
 - One each a fold. A pilot you muted can't send you one. A bot you fold sends one about 1 time in 4; a bot answers yours about half the time, 2 to 5 s later.
 - The four pictures are new crayon drawings (Codex, no money) in one picture file: he sees them first, then one upload.
+- **Drawing your own (Alan asked 2026-12-16): possible to build, but Roblox then keeps the whole game at 16 and over**
+  ([the rule](https://create.roblox.com/docs/production/promotion/content-ratings), "Free-form user creation"): any drawing another player can see, also one that vanishes, also
+  coloured squares on a grid. No switch for younger players only was found. Claude's nearest idea: the player mixes our own drawings (a picture, an extra, a colour), nothing placed by hand.
 - **Typed notes: Claude's advice is to leave them out of the beta.** From May 2027 only Roblox's own chat box may show what players type
   ([the rule](https://create.roblox.com/docs/chat/platform-integrated-chat)): our script can't read the words any more, so a note written across our paper stops working. What
   stays possible is their box laid on our paper, with our font and background but not our letter size or colour. Never through the text filter for signs: Roblox counts that as chat outside its chat.
