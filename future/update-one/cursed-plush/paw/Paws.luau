@@ -138,7 +138,7 @@ function Paws.wear(model,appearance,fitted,attach,meshOf,preview)
     local path="rbxasset://textures/firstfold_vault_paper/CursedPlush/SET/paw/Fleece.png"
     for slot,look in occupied do
         local point=vec(spec.anchors[slot])-vec(spec.middle)
-        local k=scale*(spec.scale[look] or .70)
+        local k=scale*(spec.scale[look] or spec.defaultScale)
         local s={at=body[1]*CFrame.new(point*scale),k=k,seed=slot*1.73,last=-10,start=-10,texture=path,templates=templates,pose=1}
         local function draw(name,cf,moving)
             local part=templates[name]:Clone()

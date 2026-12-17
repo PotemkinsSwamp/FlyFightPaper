@@ -8,8 +8,11 @@ def install(module,patch,folder):
     d=json.loads((here/'dimensions.json').read_text())
     b=json.loads((here.parent/'fit.json').read_text())['body']
     catalog=json.loads((here.parents[3]/'config/catalog.json').read_text())
-    spec=dict(mesh=json.loads((here/'pieces.json').read_text()),anchors=d['anchors'],
-        scale={r['id']:d['scales'][r['class']] for r in catalog['weapons']},
+    # In Play the unscaled open mesh measured 0.8841 studs on the starter.
+    # Convert the three hand-width targets once and retain proportional fitting.
+    fit={k:v/d['starterOpenWidth'] for k,v in d['scales'].items()}
+    spec=dict(defaultScale=fit['light'],mesh=json.loads((here/'pieces.json').read_text()),anchors=d['anchors'],
+        scale={r['id']:fit[r['class']] for r in catalog['weapons']},
         middle=[(a+c)/2 for a,c in zip(b['min'],b['max'])],length=b['max'][2]-b['min'][2])
     spec['poses']=spec['mesh'].pop('poses')
     assert len(spec['scale'])==10

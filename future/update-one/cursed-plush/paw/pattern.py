@@ -38,7 +38,7 @@ marks=[
 [(221,487),(309,480),(673,410),(773,414),(1235,307),(1300,303)],
 [(1182,365),(1360,357)],[(1235,306),(1303,302)],[(1269,423)],[(268,391)]]
 outline=[[1270,381],[1231,370],[1200,389],[1198,422],[1219,453],[1270,489],[1321,454],[1342,421],[1340,388],[1308,370]]
-spec=dict(anchors=anchors,studPerPixel=.96/292,scales=dict(light=.70,medium=.75,heavy=1),parts=parts,points=marks,heart=outline)
+spec=dict(anchors=anchors,studPerPixel=.96/292,starterOpenWidth=.88410431,scales=dict(light=.90,medium=1.0,heavy=1.10),parts=parts,points=marks,heart=outline)
 (here/'dimensions.json').write_text(json.dumps(spec,indent=1)+'\n')
 c=canvas.Canvas(str(here/'pattern.pdf'),pagesize=(1080,810))
 ink='#25183C'
@@ -62,20 +62,20 @@ for i,row in enumerate(marks):
         c.setFillColor(col(ink));c.setStrokeColor(col('#FFFFFF'));c.circle(X,810-Y,9,fill=1,stroke=1)
         txt(X-3.4,Y+4,i+1,12,True,'#FFFFFF')
 for j,a in enumerate(['01    Slack, back facing us','02    Wrist rolls forward','03    Toes up, heart forward']):txt(42+j*340,519,a,17,True)
-txt(34,567,'Three classes on the same 16.11 stud reference span',22,True)
+txt(34,567,'Starter plane     /     1.00 stud hand reference',22,True)
 for i,(k,s) in enumerate(spec['scales'].items()):
     x=32+342*i
     box(x,584,330,107,['#D9F3F6','#EADFFB','#FFDFEB'][i])
-    txt(x+14,608,k.upper()+'    /    '+str(int(s*100))+'%',15,True)
-    txt(x+14,635,'%.2f wide    %.2f hanging drop'%(s*.96,s*1.20),18,True)
+    txt(x+14,608,k.upper()+'    /    '+str(round(s*100))+'%',15,True)
+    txt(x+14,635,'%.2f open    %.2f curled'%(s,s*.751933/.88410431),18,True)
     txt(x+14,665,['Pellet, Staple, Spitball, Rubber Band','Point Popper, Tack, Clip, Eraser','Pencil, Stubby Crayon'][i],14)
-txt(34,726,'Measured on the existing wing mesh. Coordinates in studs from the centerline and nose.',16,True)
+txt(34,726,'Mounts below use the 16.11 stud source wing, before the starter fit. Widths above use the fitted plane.',16,True)
 txt(34,752,'Inner pair     3.15 out, 10.23 back, height -0.162.       Outer pair     5.24 out, 11.95 back, height -0.111.')
-txt(34,777,'Scale all dimensions with the fitted plane. Two heavy paws on one side leave 1.13 studs between their widths.')
+txt(34,777,'Scale all dimensions with the fitted plane. Two open heavy paws on one side leave 0.84 studs between their widths on the starter.')
 c.showPage()
 head(2,'Piece sizes and drawing decisions')
 txt(34,111,'The raised paw sets the width at 292 pixels. Depth is an estimate from the middle pose. Dimensions are width x height x depth.',15)
-for x,s in [(36,'PART'),(220,'DRAWING PX'),(390,'HEAVY / STUDS'),(594,'SURFACE AND SHAPE')]:txt(x,153,s,14,True)
+for x,s in [(36,'PART'),(220,'DRAWING PX'),(390,'SOURCE / STUDS'),(594,'SURFACE AND SHAPE')]:txt(x,153,s,14,True)
 for i,(name,w,h,d,note) in enumerate(parts):
     y=184+36*i
     if i%2==0:box(26,y-22,1026,33,'#E9E2F7')
@@ -88,7 +88,7 @@ for j,line in enumerate([
 'The wrist disappears in the raised pose. Keep the cuff fixed and fold the wrist behind the palm.',
 'The middle view hides a toe and pad. Keep all four toes and four little pads in every pose. The back seam faces away when raised.',
 'The three views give different cuff widths. Use the resting cuff throughout. Overlap the soft forms instead of adding their lengths.',
-'The wing strip is a close-up. Use the real wing scale. A heavy paw spans 6% of the full plane, with a 1.20 stud drop target.',
+'The wing strip is a close-up. Use the real wing scale. The open heavy paw is 10% wider than the plain R15 hand on the starter.',
 'The palm rolls through the space in front of the cuff. Let the pads clear the wing without stretching the cuff.',
 'One flip per burst, a bright heart pulse per shot, then a soft fall. Keep the ordinary flight and collision shapes unchanged.'
 ]):
