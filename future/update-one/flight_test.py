@@ -183,6 +183,10 @@ plush_spec=spec_from_file_location("cursed_plush",HERE/"cursed-plush"/"install.p
 plush=module_from_spec(plush_spec)
 plush_spec.loader.exec_module(plush)
 plush.install(HERE,skin_module,patch)
+threads_spec=spec_from_file_location("loose_threads",HERE/"loose-threads"/"install.py")
+threads=module_from_spec(threads_spec)
+threads_spec.loader.exec_module(threads)
+threads.install(HERE,module,patch,plush.material_dir(HERE/'cursed-plush'))
 from flight_orbit import install as attach_orbit
 attach_orbit(module,patch)
 # Keep the regular desk, throw and flight controls on both maps.

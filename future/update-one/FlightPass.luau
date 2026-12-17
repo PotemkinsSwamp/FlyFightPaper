@@ -40,10 +40,19 @@ local function retain(p,s)
     for _,milestone in Pass.titles do
         if s.free>=milestone.stage then s.items[milestone.id]=true end
     end
+    -- Earlier trial ledgers could list the trail at 45 without its skin.
+    -- Only the Secret set supplies ownership. The album card is unrelated.
+    if s.items.toybox_cursed_plush then
+        s.items.toybox_loose_threads=true
+    elseif not permanent.toybox_cursed_plush then
+        s.items.toybox_loose_threads=nil
+        permanent.toybox_loose_threads=nil
+    end
     for id in s.items do permanent[id]=true end
+    if permanent.toybox_cursed_plush then permanent.toybox_loose_threads=true end
     if permanent.toybox_wind_up_rex then permanent.toybox_snap_attack=true end
     if p.looks then
-        for _,id in {"toybox_playmat","toybox_rush_hour","toybox_wind_up_rex","toybox_snap_attack","toybox_cursed_plush"} do
+        for _,id in {"toybox_playmat","toybox_rush_hour","toybox_wind_up_rex","toybox_snap_attack","toybox_cursed_plush","toybox_loose_threads"} do
             if permanent[id] then p.looks.owned[id]=true end
         end
     end
@@ -113,7 +122,7 @@ local function pay(p,s,track,from,to)
             s.bank.xp+=prize.amount
         elseif prize.kind=="boost" then
             s.bank[prize.id]+=prize.amount
-        else
+        elseif prize.kind=="look" then
             s.items[prize.id]=true
             if prize.bundle then s.items[prize.bundle]=true end
         end

@@ -68,9 +68,37 @@ return function()
     assert(Pass.rows[50][1].bundle==snap)
     assert(dinosaur.passStage==50 and dinosaur.tier=="legendary" and not dinosaur.sold)
     local plush="toybox_cursed_plush"
+    local yarn="toybox_loose_threads"
     local doll=assert(Looks.item(plush))
+    local threads=assert(Looks.item(yarn))
+    assert(doll.trail==yarn and doll.matchingTrail==yarn and Pass.rows[50][2].bundle==yarn)
+    assert(threads.passStage==50 and threads.premium and not threads.sold and threads.tier=="secret")
+    assert(Pass.rows[45][2].id~=yarn and Pass.rows[49][2].id=="album_card_plush")
     assert(Pass.rows[50][2].id==plush and doll.tier=="secret" and doll.premium and not doll.sold)
     assert(clockwork.tier=="legendary" and Pass.rows[50][1].id==rex)
+    do
+        -- The original trial stored a placeholder at 45. It never granted a wearable trail.
+        local legacy=schema.defaults(catalog)
+        Pass.logForMatch(legacy,now)
+        local s=legacy.extensions.flightPass
+        s.premium,s.stage,s.free,s.paid,s.xp=true,45,45,45,Pass.threshold[45]
+        s.items[yarn]=true
+        legacy.extensions.collectibles[yarn]=true
+        Pass.logForMatch(legacy,now)
+        assert(not s.items[yarn] and not Looks.owns(legacy,yarn) and not Looks.wear(legacy,"",yarn,"early45"))
+        s.stage,s.free,s.paid,s.xp=49,49,49,Pass.threshold[49]
+        s.items.album_card_plush=true
+        Pass.logForMatch(legacy,now)
+        assert(not Looks.owns(legacy,plush) and not Looks.owns(legacy,yarn))
+        s.stage,s.free,s.paid,s.xp=50,50,50,Pass.threshold[50]
+        s.items[plush]=true
+        local before=legacy.paperMilli
+        Pass.logForMatch(legacy,now)
+        assert(s.items[yarn] and Looks.owns(legacy,yarn) and Looks.owns(legacy,plush))
+        legacy.extensions.flightPass=nil
+        Pass.logForMatch(legacy,now)
+        assert(legacy.paperMilli==before and Looks.owns(legacy,yarn) and Looks.owns(legacy,plush))
+    end
     local collector=schema.defaults(catalog)
     Pass.match(collector,now,{})
     local finish=collector.extensions.flightPass
@@ -91,7 +119,7 @@ return function()
     assert(skin.passStage==25 and skin.tier=="rare" and not skin.robux and not skin.trail)
     assert(Pass.rows[25][1].id==key)
     for _,chest in Looks.config().chests do
-        for _,item in Looks.chestItems(chest.id) do assert(item.id~=key and item.id~=rush and item.id~=rex and item.id~=snap) end
+        for _,item in Looks.chestItems(chest.id) do assert(item.id~=key and item.id~=rush and item.id~=rex and item.id~=snap and item.id~=plush and item.id~=yarn) end
     end
     local test=schema.defaults(catalog)
     Pass.match(test,now,{})
@@ -149,7 +177,7 @@ return function()
             assert(not Pass.apply(pilot,{mode="skip",rev=before.rev},now))
         end
         local final=Pass.view(pilot,now)
-        assert(Looks.owns(pilot,plush)==early)
+        assert(Looks.owns(pilot,plush)==early and Looks.owns(pilot,yarn)==early)
         chestTotals(final.stock,early)
         if not early then assert(final.paper==4150 and final.bank.xp==100 and final.bank.paper==100) end
         assert((final.items.album_card_plush==true)==early and final.items.album_card_dino)
@@ -159,6 +187,9 @@ return function()
         local paid=Pass.view(pilot,now)
         assert(album.apply(pilot,"plush:claw") and album.current(pilot)=="plush:claw")
         assert(Looks.owns(pilot,plush) and Looks.wear(pilot,plush,"","plush50"))
+        assert(paid.items[yarn] and Looks.owns(pilot,yarn))
+        local dressed=assert(Looks.wear(pilot,plush,yarn,"secret50")).profile
+        assert(dressed.looks.trail==yarn and schema.validate(dressed,catalog))
         chestTotals(paid.stock,true)
         assert(paid.premium and paid.stock.golden_star==1 and paid.paper==11350)
     end
@@ -193,7 +224,7 @@ return function()
         for n=1,47 do
             send("next")
             local v=state()
-            assert(v.stage==n)
+            assert(v.stage==n and not v.items[plush] and not v.items[yarn])
             for i,t in Pass.titles do
                 assert(t.stage==i*10 and t.name==names[i] and v.unlocked[t.id]==(n>=t.stage))
                 if n==t.stage-1 then
@@ -217,7 +248,7 @@ return function()
         assert(v.stock.golden_star==1 and v.stock.sticker==4 and v.stock.paper==base.stock.paper+2)
         local count=0
         for _ in v.items do count+=1 end
-        assert(count==25 and not v.items.pass_ace and v.items.toybox_cursed_plush and v.items.toybox_wind_up_rex and v.items.toybox_snap_attack)
+        assert(count==25 and v.items[yarn] and not v.items.pass_ace and v.items.toybox_cursed_plush and v.items.toybox_wind_up_rex and v.items.toybox_snap_attack)
         send("premium","already_premium")
         send({kind="trialPass",mode="next",rev=v.rev-1},"stale_pass")
         send({kind="trialPass",mode="wear",title="wings",rev=state().rev},"title_locked")

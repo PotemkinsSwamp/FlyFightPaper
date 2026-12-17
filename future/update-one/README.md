@@ -4,6 +4,8 @@
 
 [Update 1 backlog](BACKLOG.md) | [Integration checklist](INTEGRATION.md)
 
+[Loose Threads](loose-threads/README.md) comes with Cursed Plush at Premium Stage 50 in ThreeMaps FlightTest.
+
 ## Current workspace rehearsal
 
 Run `python -B future/science-lab/rehearse.py --stage --three` in the sibling science-lab checkout. This stages the existing ThreeMaps trial. The --current switch in flight_test.py uses the pinned FirstFold-2019 source and classroom under Vault. It never follows later recording edits automatically. Update the baseline folder here and in the sibling refresh.py together for the next published build. Both use temporary accounts. The ordinary standalone profile build still uses its own source.

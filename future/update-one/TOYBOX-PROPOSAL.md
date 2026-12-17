@@ -12,8 +12,8 @@ Open the [illustrated guide](concepts/Toybox.html) or [portable PDF](concepts/To
 | 25 | [Playmat](concepts/playmat.png) | [Rush Hour](concepts/rush-hour.png) |
 | 35 | | [Stuffing Burst](concepts/stuffing-burst.png) |
 | 40 | | [Jack Attack](concepts/jack-attack.png) |
-| 45 | | [Loose Threads](concepts/loose-threads.png) |
-| 50 | [Wind-Up Rex](concepts/wind-up-rex.png) with [Snap Attack](concepts/snap-attack.png) | [Cursed Plush](concepts/cursed-plush.png) |
+| 45 | | Reserved |
+| 50 | [Wind-Up Rex](concepts/wind-up-rex.png) with [Snap Attack](concepts/snap-attack.png) | [Cursed Plush](concepts/cursed-plush.png) with [Loose Threads](concepts/loose-threads.png) |
 
 [Wind-Up Rex measurement sheet](wind-up-rex/measure.html) and [print copy](wind-up-rex/measure.pdf). Alan approved the lower key and combo animation. See [the FlightTest build](wind-up-rex/README.md) for the revisions to the sheet and the remaining release work.
 
@@ -23,7 +23,7 @@ Open the [illustrated guide](concepts/Toybox.html) or [portable PDF](concepts/To
 
 [Normal and awakened views](concepts/cursed-plush-awakening.png) show the same toy from the front quarter and chase camera. Use the [original](concepts/cursed-plush.png) for proportions. The [lip lick](concepts/cursed-plush-lick.png) is an occasional idle gesture with floppy ears. The tongue sweeps up across the zipper, nudges the pull and retracts. During the proposed ten-second awakening the ears rise and the tongue hangs out. Use the [chase close-up](concepts/cursed-plush-heartbeat.png) for peak brightness only. The padded heart lifts on a double beat and violet light shows under taut black laces. Check the pose and timing with Alan before modeling.
 
-In the [current offline trial](cursed-plush/README.md), Wind-Up Rex and Snap Attack are Legendary and Cursed Plush is Secret. The full Plush set also needs matching cosmetics for every weapon and projectile, Loose Threads, fold effects, audio and unlock art. Resolve the trail grant before changing Premium 45. The existing Secret rule couples trail ownership to the skin.
+In the [current offline trial](cursed-plush/README.md), Wind-Up Rex and Snap Attack are Legendary and Cursed Plush is Secret. The [trail](loose-threads/README.md) comes with the Secret. Finish fold effects, audio and unlock art separately.
 
 ### Before building
 
@@ -66,7 +66,7 @@ Open Flight Pass > Titles to see each design on the equipped pilot card. The [ar
 
 Alan chose the quantities. The placements other than Stage 48 are trial choices. Replacing the two unpaired trails and the Update 2 hangar and launch rewards made room for chests and a pair of banked boosts at Premium 30. Paper and boost amounts were redistributed without changing their totals per track.
 
-Keep the matching Playmat and Rush Hour pair at 25, the Blue Ribbon and Golden Star chests at 48, the Wind-Up Rex and Snap Attack set and Cursed Plush at 50. Loose Threads at Premium 45 matches Cursed Plush. Keep the six-week climb and one-week break.
+Keep the matching Playmat and Rush Hour pair at 25, the Blue Ribbon and Golden Star chests at 48, the Wind-Up Rex and Snap Attack set and Cursed Plush at 50. Premium 50 includes Loose Threads. Keep the six-week climb and one-week break.
 
 ## Still open
 

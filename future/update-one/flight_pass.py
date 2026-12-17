@@ -3,6 +3,8 @@ import json
 import re
 
 def reward(text):
+    if text=="Reserved":
+        return dict(kind="reserved",name="Reserved",label="To be decided")
     if match:=re.fullmatch(r'(\d+) Paper',text):
         return dict(kind="paper",amount=int(match[1]),name=text,label="Wallet")
     if match:=re.fullmatch(r'(\d+) min of 2x (pilot XP|Paper)',text):
@@ -25,9 +27,9 @@ def reward(text):
     if label=="Card + stamp":
         assert name=="Dino Dash + Tiny Rex"
         item.update(id="album_card_dino",bundle="album_stamp_dino")
-    if label=="Legendary set":
+    if label in ("Legendary set","Secret set"):
         skin,trail=name.split(" + ")
-        item.update(id=key(skin),bundle=key(trail),name=skin,label="Legendary + trail")
+        item.update(id=key(skin),bundle=key(trail),name=skin,label=label.split()[0]+" + trail")
     return item
 
 def catalogue(here):
@@ -44,6 +46,7 @@ def catalogue(here):
     assert len(awards)==len(set(awards))==20
     assert len([k for k in awards if k.startswith('album_')])==8
     assert table[44][0].get("bundle")=="album_stamp_dino"
+    assert table[49][1]["id"]=="toybox_cursed_plush" and table[49][1]["bundle"]=="toybox_loose_threads"
     for i in (0,1):
         track=[pair[i] for pair in table]
         assert sorted(r['id'] for r in track if r['kind']=='chest')==sorted(

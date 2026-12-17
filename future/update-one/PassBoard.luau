@@ -210,6 +210,8 @@ return function(gui,home,chests)
         local bonus=track==1 and Titles.at(item)
         local msg=if row.label=="Pilot card" or row.label=="Stamp" or row.label=="Card + stamp" then
                 (got and "Earned   /   " or "").."My profile   /   Pilot album"
+            elseif row.kind=="reserved" then "No prize assigned yet."
+            elseif row.bundle=="toybox_loose_threads" then "Includes the Loose Threads trail."
             elseif row.kind=="look" then
                 (got and "Earned   /   " or "").."Season exclusive"
             elseif row.kind=="chest" then "Choose skins or trails at the chest shelf."

@@ -20,6 +20,10 @@ Alan prefers a soft wrist that hangs below the wing and flips forward to reveal 
 
 Alan requested a brighter center, an aura around the heart and larger paws for light items. Light should read as slightly smaller than a hand and heavy slightly larger. The first trial used the unscaled plain Roblox hand for comparison. Alan then requested twice that size for all three classes. [FlightTest measurements](../playtests/2026-12-16-cursed-plush.md#palm-light) record the trial proportions.
 
+## Secret set
+
+Alan chose to bundle [Loose Threads](../../future/update-one/loose-threads/README.md) with Cursed Plush at Premium 50. The album card at 49 has no effect on ownership. The trail is wearable separately once earned.
+
 ## Still open
 
-Loose Threads is reserved at Premium 45. Settle that slot against the bundled Secret trail rule before adding that reward. The reveal, special matching cosmetics and full set are separate from the body review.
+Choose a replacement for Premium 45. The reveal and remaining Secret effects are separate from the body review.

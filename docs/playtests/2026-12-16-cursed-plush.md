@@ -48,6 +48,14 @@ The new [FlightTest fit](../../future/update-one/cursed-plush/README.md#paw-tria
 
 Play measured 1.531, 1.701 and 1.871 studs curled and 1.80, 2.00 and 2.20 open on the starter. Checked separate firing, return, disabled collisions, palm lights and the visual origin within 0.001 studs of each open heart. The four-heavy preview was a visual fit test only. The equipped pilot kept the light pair and orbit view.
 
+## Loose Threads
+
+In ThreeMaps at 2177 x 812, equipped the Secret pair via wearLook on the mock unlocked account, joined with no global trail override and flew in the lab. Reviewed side, chase and ten-second preview. Corrected the washed-out button tints and the opaque margins on the fleece. The hangar renderer loaded six buttons and five cotton pieces. Verified no collision or query flags and teardown. A 130-step turning test kept the path origin on the supplied outlet.
+
+Ran PassChecks from the menu. Old trial 45 markers grant nothing, the 49 card stays separate and the 50 bundle survives a pass reset. Both Premium purchase orders passed with the previous totals. Run before joining a match because the unrelated Prestige check rejects active players.
+
+Studio sampled about 15 FPS both at the desk and in flight. This does not establish foreground frame rate or the 12-player performance target.
+
 ## Open
 
 Alan's art review. The offline comparison renders show the static lining. In play that lining fades in during the awakening. Confirm idle timing, a real scoring combo, other clients, screen coverage across builds and mobile performance. Finish the remaining Secret cosmetics separately.
