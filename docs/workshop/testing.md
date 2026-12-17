@@ -58,6 +58,7 @@ Flight feel, combat, visuals and frame rate are checked by playing in Studio:
 - **End of a round:** a save's first report card brings the Tally marks note, which holds every notice until "Got it". Fire `lessonDone`, `tipTally` before ending the round.
 - **New pictures before their upload:** copy them into the open Studio's own `content/<folder>/` and name them `rbxasset://<folder>/x.png` in `UIAssets`. A changed picture needs a new folder name. Only this PC shows them, so the upload comes before any publish.
 - A notice with made-up names or scores: fire `CombatEvents` from the server side.
+- A repair or refill at the desk: `RoundAction:FireServer("service", "repair")` (or `"refill"`), as the buttons do. `FlightAction` takes neither and says nothing (2026-12-17: it made a working animation look broken).
 
 ## Requirement reviews
 Full reviews against the vision: [QA review 2026-10-07](../research/QA-2026-10-07.md). Stage 11 repeats this.

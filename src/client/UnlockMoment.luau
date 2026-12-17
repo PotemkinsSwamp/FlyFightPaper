@@ -420,12 +420,7 @@ function Unlock.start(api)
 		close()
 		if item then api.open(item.kind ~= "class" and item.kind or nil) end
 	end, 42)
-	PaperUI.button(card, "Later", Art.buttonCream, "Later", MID + 28, 885, 240, 76, -1, function()
-		table.remove(items, index)
-		if #items == 0 then close(); return end
-		index = math.min(index, #items)
-		showCard()
-	end, 42)
+	PaperUI.button(card, "Later", Art.buttonCream, "Later", MID + 28, 885, 240, 76, -1, close, 42) -- (the whole backpack, not one card: Alan 2026-12-17; the arrows go through the cards)
 
 	-- Dragging the zipper: grab near the pull, and it follows your finger along the zipper's path. An input's Position and
 	-- a GUI's AbsolutePosition are measured from the same corner: adding the top bar's height put every touch 58 points too

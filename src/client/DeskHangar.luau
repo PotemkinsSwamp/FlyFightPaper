@@ -541,6 +541,10 @@ function DeskHangar.new(playerGui, api)
 			or os.clock() - picked < 4 and string.format(loadout and "%s picked: Fresh plane or Full refold flies it." or "%s is on your desk.", build and build.name or "Loadout")
 			or remaining <= 0 and "Hangar safety used up: back after 2 minutes out, or with a kill."
 			or string.format("Safe in the hangar: %.0fs. Repair leaves %.0f max health. A fresh plane ends your streak.", remaining, repair and repair.lifeMaxHealth or 0)
+		-- The note steps away for a repair or a refill: it covered half the plane on a phone, and LAUNCH says the same (DeskCare).
+		local job = plane:GetAttribute("ServiceBusy") and plane:GetAttribute("Service")
+		note.Visible = job ~= "repair" and job ~= "refill"
+		notePaper.Visible = note.Visible
 		note.TextColor3 = remaining <= 10 and Color3.fromRGB(200, 40, 30) or remaining <= 30 and Color3.fromRGB(200, 110, 20) or PaperUI.INK
 	end
 	self.sheet = cover

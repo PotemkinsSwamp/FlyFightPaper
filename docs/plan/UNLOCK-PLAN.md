@@ -28,7 +28,7 @@ Plays when the main menu shows with things waiting: when you join, or when you l
    - Costs Paper: "Now available for purchase in the Hangar" + **See it** (no price) and **Later** (frame 8).
    - Preset planes (Marksman, Bomber, Carrier) come out as whole planes, with "Put it on".
 6. **Several items:** swipe or drag between them (arrows on PC too; dots show how many). Free ones first. **Later**
-   takes one off; Later on the last one opens the Menu as normal. Put it on / See it go to the Hangar.
+   closes the whole backpack (Alan 2026-12-17; before, it took one off at a time). Put it on / See it go to the Hangar.
 - **Open** (green, on the bag's front pocket; Alan 2026-12-17, in place of the small Skip): the zipper runs by itself, then the cards.
 - Once a backpack is open, its items count as seen and the sticker goes.
 
