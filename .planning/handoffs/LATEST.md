@@ -4,8 +4,8 @@
 
 ★ START HERE (marketing): the approach to getting players waits on Alan. TikTok and Moments are read and seven TikTok creators picked by real views ([page](../../docs/research/TIKTOK-AND-MOMENTS-2026-12-16.md)). Next: his answer on one "In this Roblox game you..." rough from film we have, script first. The three clips are final; Street Race goes on the page with its own song, uploaded by him once the game is public. Holds: uploads, posting or sending, money, other downloads, main-place saves.
 
-★ START HERE (Steam): [every piece is in, the dressing screen is approved and being built, the PC version starts again](handoff-2026-12-16-2358-steam-lane-dressing-screen-approved.md). Next: finish that screen in the running game and show Alan pictures of it. Holds: Windows' protections, money, accounts, the Roblox place, Codex's checkouts, publishing, downloads other than sound files, a window on his screen.
-Previous (Steam): [the third set's clothes built](handoff-2026-12-16-2312-steam-lane-third-set-clothes-built.md)
+★ START HERE (Steam): [the dressing screen works in the PC game, the old students are gone](handoff-2026-12-17-0040-steam-lane-dressing-screen-built.md). Next: Codex's newest Update 1 joined with today's Roblox game. Holds: Windows' protections, money, accounts, the Roblox place, Codex's checkouts, publishing, downloads other than sound files, a window on his screen.
+Previous (Steam): [the dressing screen approved, the PC version starts again](handoff-2026-12-16-2358-steam-lane-dressing-screen-approved.md)
 
 Previous (marketing): [three clips final, page music next](handoff-2026-12-16-1525-marketing-lane-three-clips-final-page-music-next.md)
 
