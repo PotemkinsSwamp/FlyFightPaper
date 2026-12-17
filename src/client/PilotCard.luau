@@ -1,8 +1,8 @@
--- A pilot's card (Alan 2026-12-16, docs/plan/PLAYER-INTERACTION-PLAN.md piece 3): tap a name on the report card or the
--- standings. It shows their mini profile (rank, level, this match) and what you can do to them: Challenge and Bounty. The
--- fold cam's two buttons open the same things for the pilot who folded you. The buy note's paper (PartBuyNote): a cream
--- sheet, the name on a pinned blue strip, each line on a pinned notebook slip, the buttons on paper strips.
--- who = { id, name, level, prestige, kills, assists, deaths }: id is the plane's name in workspace.Planes.
+-- A pilot's card (Alan 2026-12-16, docs/plan/PLAYER-INTERACTION-PLAN.md piece 3): tap a name on the report card for their
+-- mini profile (rank, level, this match). Also here: what the scoreboard's and the fold cam's Bounty and Challenge buttons
+-- do, the bounty's own sheet included. The buy note's paper (PartBuyNote): a cream sheet, the name on a pinned blue strip,
+-- each line on a pinned notebook slip, the buttons on paper strips.
+-- who = { id, name, level, prestige, kills, assists }: id is the plane's name in workspace.Planes.
 local Players = game:GetService("Players")
 local Root = game.ReplicatedStorage:WaitForChild("FlyFightPaper")
 local Assets = require(Root.Shared.UIAssets)
@@ -16,7 +16,7 @@ local Report = require(script.Parent.Report)
 local PilotCard = {}
 local player = Players.LocalPlayer
 local W, SLIP, GAP, TOP = 1100, 92, 22, 140 -- the sheet's width; a slip's height, the gap between them, the first one's top
-local WHITE, RED = Color3.new(1, 1, 1), Color3.fromRGB(170, 30, 30)
+local WHITE = Color3.new(1, 1, 1)
 local cover, sheet, note
 
 local function paper(name, id, x, y, w, h, turn)
@@ -51,12 +51,12 @@ local function open(h, title)
 	cover.Visible = true
 	Audio.opened()
 end
-local function slip(i, text, colour)
+local function slip(i, text)
 	local y = TOP + (i - 1) * (SLIP + GAP)
 	local piece = paper("Slip" .. i, Assets.hud.slip, (W - 820) / 2 + (i % 2 == 1 and -6 or 6), y, 820, SLIP, i % 2 == 1 and -0.8 or 0.7)
 	PaperUI.image(piece, "Pin", Assets.hud.pinRed, 14, -10, 42, 42)
 	local words = PaperUI.loud(PaperUI.words(piece, "Words", text, 90, 8, 690, SLIP - 16, 50))
-	words.TextXAlignment, words.TextColor3 = Enum.TextXAlignment.Center, colour or PaperUI.INK
+	words.TextXAlignment, words.TextColor3 = Enum.TextXAlignment.Center, PaperUI.INK
 	PaperUI.fitWords(words, 690)
 	return words, y + SLIP + GAP
 end
@@ -113,34 +113,15 @@ function PilotCard.bounty(who)
 	Report.offer("bounty", "seen")
 end
 
+-- Their mini profile, nothing to press but the X: the report card only shows who did what (Alan 2026-12-16).
 function PilotCard.show(who)
-	local rows, me = {}, who.id == tostring(player.UserId)
+	local rows = {}
 	if who.level then table.insert(rows, string.format("%s, level %d", Ranks.name(who.level), who.level)) end
 	if who.kills then
 		table.insert(rows, string.format("This match: %s, %s", count(who.kills, "fold", "folds"), count(who.assists or 0, "assist", "assists")))
 	end
-	local bounty, challenge = PilotCard.canBounty(who.id), PilotCard.canChallenge(who.id)
-	local plane = not me and workspace.Planes:FindFirstChild(who.id)
-	local on = plane and plane:GetAttribute("Bounty")
-	if on then table.insert(rows, "Bounty on them: " .. PaperUI.commas(on) .. " Paper") end
-	local voice = not me and who.id ~= nil and player:GetAttribute("VoiceOn") == true
-	local buttons = (bounty or challenge or voice) and 130 or 0
-	open(TOP + #rows * (SLIP + GAP) + buttons + 50, { who.level and { level = who.level, prestige = who.prestige } or "", " " .. (who.name or "?") })
-	local y = TOP
-	for i, text in rows do local _; _, y = slip(i, text, text:find("^Bounty") and RED or nil) end
-	local row = {}
-	if challenge then table.insert(row, { "Challenge", "green", "Challenge", function() PilotCard.challenge(who) end }) end
-	if bounty then table.insert(row, { "Bounty", "yellow", "Bounty", function() PilotCard.bounty(who) end }) end
-	-- (the server keeps the list: RoundRuntime, VoiceService. A bot's card has it too, or it would show who is a bot)
-	if voice then
-		local muted = (player:GetAttribute("Muted") or ""):find("," .. who.id .. ",", 1, true) ~= nil
-		table.insert(row, { "Mute", muted and "blue" or "red", muted and "Unmute" or "Mute", function()
-			PilotCard.close()
-			Root.RoundAction:FireServer("mute", { id = who.id, on = not muted })
-		end })
-	end
-	local w, gap = #row == 3 and 300 or 360, #row == 3 and 20 or 40
-	for i, each in row do strip(each[1], each[2], each[3], (W - #row * w - (#row - 1) * gap) / 2 + (i - 1) * (w + gap), y + 10, w, each[4]) end
+	open(TOP + #rows * (SLIP + GAP) + 50, { who.level and { level = who.level, prestige = who.prestige } or "", " " .. (who.name or "?") })
+	for i, text in rows do slip(i, text) end
 	Report.offer("pilot card", "seen")
 end
 

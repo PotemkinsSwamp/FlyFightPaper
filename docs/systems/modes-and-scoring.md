@@ -126,7 +126,7 @@ published game. Who hears whom is Alan's table ([plan, piece 1](../plan/PLAYER-I
 - After a fold in a team round the two hear each other for 5 s, each only if the one speaking said yes. The question comes once a visit until it is
   answered, at the desk in a team round, from the second match on (the first has the match tips). The answer is the `enemyVoice` setting,
   also in Settings > Sound.
-- **Mute** is on a pilot's card and under their name on the scoreboard, **Mute all** on the report card and the scoreboard. Both last until you leave the game. Bots' cards have Mute too, or
+- **Mute** (under a clicked name) and **Mute all** are on the scoreboard only: not on the report card, which just shows who did what (Alan 2026-12-16). Both last until you leave the game. Bots have Mute too, or
   it would show who is a bot. Without voice chat on, none of these buttons show, and you hear nobody: never a voice you can't mute. The game asks Roblox
   whether you have voice when you join, then every 30 s until it is a yes (checked in Play 2026-12-16: the buttons came back by themselves with the scoreboard open).
 - **Moved to another room:** mutes and Mute all go along in the move's note (`Voice.pack`, `MatchmakingAdapter:send`) and are put back on arrival, before you can hear anyone.

@@ -141,7 +141,7 @@ function RoundEnd.start()
 			row.name.Position = row.name.Position + UDim2.fromOffset(34, 0)
 			row.name.Size = row.name.Size - UDim2.fromOffset(34, 0)
 			for k, column in NUMBERS do row.numbers[column[2]] = at(k + 2, column[1], 30, 40) end
-			-- A tap on a name opens that pilot's card (PilotCard, Alan 2026-12-16).
+			-- A tap on a name shows that pilot's profile, nothing more: the card says who did what (Alan 2026-12-16).
 			local tap = Instance.new("TextButton")
 			tap.Name, tap.Text, tap.BackgroundTransparency, tap.ZIndex = "Tap" .. i, "", 1, row.name.ZIndex + 3
 			tap.Position, tap.Size, tap.Parent = UDim2.fromOffset(COLS[1], y), UDim2.fromOffset(COLS[3] - COLS[1], ROW_PITCH), page
@@ -330,17 +330,6 @@ function RoundEnd.start()
 	end
 
 	local state = { phase = nil, snap = nil, stage = "banner", profileXP = nil, mine = nil, minePage = 1, cardAt = 0 }
-	-- Mute all (Alan 2026-12-16: on the report card itself), only with voice chat on: a strip on the first card's top edge.
-	local muteAll = button(pages[1].page, "MuteAll", UIArt.mainmenu.strip.red, "Mute all", 446, -38, 214, 70, 2, function()
-		Root.RoundAction:FireServer("mute", { id = "all", on = not player:GetAttribute("MutedAll") })
-	end, 45)
-	local function showMuteAll()
-		local all = player:GetAttribute("MutedAll") == true
-		muteAll.Visible = player:GetAttribute("VoiceOn") == true
-		muteAll.Image, muteAll.Label.Text = UIArt.mainmenu.strip[all and "blue" or "red"], all and "Unmute all" or "Mute all"
-	end
-	for _, name in { "VoiceOn", "MutedAll" } do player:GetAttributeChangedSignal(name):Connect(showMuteAll) end
-	showMuteAll()
 	local function showJar(layout)
 		local inside = player:GetAttribute("PaperJar") or 0
 		local added = math.max(0, inside - (state.jarStart or inside))
@@ -430,7 +419,6 @@ function RoundEnd.start()
 			page.Position, page.Fit.Scale, page.Rotation = UDim2.fromOffset(spot[1], spot[2]), spot[3], spot[4]
 		end
 		pages[2].page.Visible = count > 1
-		showMuteAll()
 	end
 	local function fillResults(snap)
 		local result = snap.result or {}
