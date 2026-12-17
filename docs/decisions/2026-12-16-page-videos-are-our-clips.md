@@ -12,8 +12,10 @@ Later the same day, after the first catalogue song offered for Outnumbered ("tha
 action, like you'd see in an action movie") and his own look at the rules:
 - "So as long as we have no words, it's fine. And it is royalty free, so I think we risk it. Because if it gets struck
   down, then we have 2 more monthly uploads. So I think we just put them in as is, and we don't re-record them."
+- "Lets use street race on our page when we put it up." (And no fourth clip for now.)
 
 What that means:
+- Street Race is the page's video; Outnumbered and Reversal are the spares.
 - The landscape finals go on the Roblox game page as they are: endings, paper bursts and Street Race's double-size cars stay.
 - The songs stay too. Nothing is swapped or re-recorded; the catalogue shortlist is dropped (it is in the store page plan's history).
 - The risk he took knowingly: Roblox [reviews every video](../plan/STORE-PAGE-PLAN.md#videos-alan-2026-12-15-well-probably-include-at-least-2)
