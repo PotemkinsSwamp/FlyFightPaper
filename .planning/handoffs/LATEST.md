@@ -15,11 +15,11 @@ Previous (marketing): [three clips final, page music next](handoff-2026-12-16-15
 
 [First Fold trails saved](handoff-2026-12-09-1629-trails-lane-first-fold-saved.md). Cloud version 1623 includes Dragon gold and ash, unpublished. Next check ordinary equipment with two players.
 
-[Current beta handoff](handoff-2026-12-16-1935-beta-lane-mute-button-fixed-mutes-across-rooms-next.md)
+[Current beta handoff](handoff-2026-12-16-2235-beta-lane-reactions-built-clap-and-paper-next.md)
 
-★ START HERE (beta): Alan likes the scoreboard, and the Mute button can no longer be missing while you hear people. Next: a mute that survives being moved to another room, then the mouse slipping out of the window, notes and doodles, clap and paper balls. Voice still needs two real accounts with mics. Tests run in a Studio Play. Holds: uploads, place saves, publish, the shop and prices, taking the screen while he is at the PC, new mechanics or numbers he hasn't asked for.
+★ START HERE (beta): reactions are built, uploaded and checked on phones and an iPad: after a fold each of the two can send the other a crayon drawing as a paper airplane. First Fold holds it, not saved. Next: clap and paper balls for the kids who watch the winners, the steps to Alan first. Holds: uploads, place saves, publish, the shop and prices, taking the screen while he is at the PC, new mechanics or numbers he hasn't asked for.
 
-Previous (beta): [the scoreboard is built from our own papers](handoff-2026-12-16-1614-beta-lane-scoreboard-built-mouse-slip-next.md)
+Previous (beta): [the Mute button fixed, mutes across rooms next](handoff-2026-12-16-1935-beta-lane-mute-button-fixed-mutes-across-rooms-next.md)
 
 ★ START HERE (skins, small fixes): [Race Car and Shark Jet have their shadow back, skins that load in flight sit right](handoff-2026-12-16-0403-skins-lane-shadow-and-in-flight-skins-fixed.md). Next: one look in First Fold when main is next synced there. Holds: code into First Fold, saves, publishing.
 
