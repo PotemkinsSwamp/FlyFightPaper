@@ -124,6 +124,9 @@ function DevTools.menu(initialCategory)
 				Root:SetAttribute("DevFirstEmote", nil); Root:SetAttribute("DevRunnerUp", nil)
 				round("endMatch")
 			end },
+			-- The winners' scene from either side (WinnersCrowd): clap and throw paper, or be hit and throw one back.
+			{ "End match: you watch the winners", function() round("endMatch", "watch") end, close = true, studio = true },
+			{ "End match: you win it", function() round("endMatch", "win") end, close = true, studio = true },
 			{ "Next: free-for-all", function() round("devMode", "FFA") end },
 			{ "Next: team match", function() round("devMode", "TDM") end },
 			{ "Next: airspace", function() round("devMode", "CONTROL") end },

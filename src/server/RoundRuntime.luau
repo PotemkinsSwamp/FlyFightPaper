@@ -13,6 +13,7 @@ local Economy=require(Root.Generated.Economy)
 local EconomyRules=require(Root.Shared.EconomyRules)
 local CHALLENGE=Config.rounds.challenge
 local REACT=Config.rounds.reactions
+local CROWD=Config.rounds.crowd
 local ServerConfig=require(Root.Generated.Server)
 local ServiceRules=require(Root.Shared.ServiceRules)
 local RewardQueue=require(script.Parent.RewardQueue)
@@ -93,6 +94,9 @@ function Runtime.new(flight,combat,bots,profiles,commerce)
    elseif action=="challengeAnswer" then ok,why=self:answerChallenge(key,value==true)
    else ok=true;self:sayChallenge(key,value) end
    if not ok then self:tell(key,{kind="challengeNo",text=why}) end
+  elseif action=="clap" or action=="throw" or action=="throwBack" then
+   local pilot=flight.pilots[player]
+   if pilot then self:crowdAct(pilot.id,action,value) end
   elseif action=="react" then
    local pilot=flight.pilots[player]
    if pilot then self:react(pilot.id,value) end
@@ -149,6 +153,17 @@ function Runtime.new(flight,combat,bots,profiles,commerce)
    local pilot=Run:IsStudio() and flight.pilots[player]
    local entry=pilot and self.engine.round and self.engine.round.participants[pilot.id]
    if entry then entry.devFull=true end
+   -- "watch": three bots beat you, so you are in the winners' scene's crowd; "win": you come 1st.
+   if entry and self.engine.phase=="ACTIVE" and (value=="watch" or value=="win") then
+    local r,ahead=self.engine.round,0
+    for _,row in pairs(r.participants) do
+     local other=row~=entry and (not entry.teamId or row.teamId~=entry.teamId)
+     if value=="win" and row==entry or value=="watch" and other and ahead<3 then
+      row.contribution+=2000;ahead+=1
+      if row.teamId then r.teams[row.teamId]+=1000 end
+     end
+    end
+   end
    if self.engine.phase=="ACTIVE" then self.engine:_close(self.engine:_clock(),"dev_end")
    elseif self.engine.round and self.engine.phase~="ENDING" and next(self.joined) then self.devEnd=true end
   elseif action=="devFoldMe" and player:GetAttribute("Dev")==true then
@@ -724,6 +739,85 @@ function Runtime:react(key,value)
   if not (muted and (muted.all or muted[key])) then self:tell(value.to,{kind="reaction",picture=value.kind,from=key,name=by.displayName,answer=answer or nil}) end
  elseif answer and from and not self.botReacts[value.to..">"..key] then self:botReaction(to,from,REACT.bot_answers) end
  return true
+end
+-- The winners' scene (Alan 2026-12-16, docs/plan/PLAYER-INTERACTION-PLAN.md piece 4): the pilots who watch clap and throw paper
+-- balls at a winner, and a winner throws one back at whoever hit them last. Every screen draws the same balls from the same
+-- seed (src/client/WinnersCrowd.luau). self.crowd = { place = [winner's id] = 1 to 3, who = [place] = id, hitBy = [winner's id]
+-- = the last thrower, last = [id..what] = when, plan = what the bots will do, did = [id][what] = how often }.
+function Runtime:openCrowd()
+ local r=self.engine.round;local rows=r and r.participants
+ if not r or not r.result then return end
+ local now=self.engine.now
+ local crowd={place={},who={},hitBy={},last={},plan={},did={}};self.crowd=crowd
+ for place,row in ipairs(MatchRules.winners(r.result)) do crowd.place[row.actorId]=place;crowd.who[place]=row.actorId end
+ local function at() return now+CROWD.bot_from_seconds+math.random()*(CROWD.bot_to_seconds-CROWD.bot_from_seconds) end
+ local always=Root:GetAttribute("DevReact") -- (Studio: "Bots always react")
+ local function ball(who,when,place) table.insert(crowd.plan,{at=when,by=who,what="throw",value={place=place,seed=math.random(1,999999)}}) end
+ local watching={}
+ for id,row in pairs(rows) do
+  if row.controllerType=="bot" and row.present and not crowd.place[id] then table.insert(watching,id) end
+ end
+ for _,id in ipairs(watching) do
+  if always or math.random()<CROWD.bot_claps then
+   for _=1,math.random(1,3) do
+    local from=at()
+    for n=0,math.random(1,3) do table.insert(crowd.plan,{at=from+n*.5,by=id,what="clap",value=math.random(1,3)}) end
+   end
+  end
+  if #crowd.who>0 and (always or math.random()<CROWD.bot_throws) then
+   for _=1,math.random(1,2) do ball(id,at(),math.random(#crowd.who)) end
+  end
+ end
+ -- A person who won is hit early for sure, so they get to throw back.
+ for place,id in ipairs(crowd.who) do
+  if watching[1] and rows[id] and rows[id].controllerType~="bot" then ball(watching[math.random(#watching)],now+CROWD.bot_from_seconds+math.random()*2,place) end
+ end
+end
+function Runtime:crowdAct(key,what,value)
+ local crowd=self.engine.phase=="RESULTS" and self.crowd
+ local row=crowd and self.engine.round.participants[key]
+ if not row or not row.present then return false end
+ local now,lastKey=self.engine.now,key..what
+ local event
+ if now-(crowd.last[lastKey] or -math.huge)<(what=="clap" and .2 or CROWD.ball_seconds*.9) then return false end
+ if what=="clap" then
+  if crowd.place[key] or type(value)~="number" or value~=value then return false end
+  event={kind="crowdClap",n=math.clamp(math.floor(value),1,4)}
+ elseif type(value)~="table" or type(value.seed)~="number" or value.seed~=value.seed then return false
+ elseif what=="throw" then
+  local hit=type(value.place)=="number" and crowd.who[value.place]
+  if crowd.place[key] or not hit then return false end
+  crowd.hitBy[hit]=key
+  event={kind="crowdBall",place=value.place}
+  if self.engine.round.participants[hit].controllerType=="bot" and (Root:GetAttribute("DevReact") or math.random()<CROWD.bot_throws_back) then
+   table.insert(crowd.plan,{at=now+1.2+math.random()*1.5,by=hit,what="throwBack",value={seed=math.random(1,999999)}})
+  end
+ else
+  local place,to=crowd.place[key],crowd.hitBy[key]
+  if not place or not to then return false end
+  event={kind="crowdBack",place=place,to=to}
+ end
+ crowd.last[lastKey]=now
+ event.from,event.name=key,row.displayName
+ if what~="clap" then event.seed=math.clamp(math.floor(value.seed),0,999999) end
+ crowd.did[key]=crowd.did[key] or {};crowd.did[key][what]=(crowd.did[key][what] or 0)+(event.n or 1)
+ self:tellAll(event)
+ return true
+end
+function Runtime:tellAll(event) Root.CombatEvents:FireAllClients({event}) end
+function Runtime:stepCrowd()
+ local crowd=self.engine.phase=="RESULTS" and self.crowd
+ for i=crowd and #crowd.plan or 0,1,-1 do
+  local next=crowd.plan[i]
+  if self.engine.now>=next.at then table.remove(crowd.plan,i);self:crowdAct(next.by,next.what,next.value) end
+ end
+end
+function Runtime:closeCrowd()
+ for id,did in pairs(self.crowd.did) do
+  local pilot=self.flight.byId[id]
+  for what,n in pairs(did) do if pilot and pilot.player then pcall(Telemetry.event,pilot.player,"Crowd",n,"Did - "..what) end end
+ end
+ self.crowd=nil
 end
 function Runtime:rivalAttributes(player,key)
  self:challengeAttributes(key)
@@ -1367,6 +1461,7 @@ end
 -- What happens as the round break moves on: the vote lap frees the planes and puts up the rings; the countdown
 -- takes them down again.
 function Runtime:phaseChanged(phase)
+ if phase=="RESULTS" then self:openCrowd() elseif self.crowd then self:closeCrowd() end
  if phase=="VOTE" then
   self.flight:hold(false);self.bots.enabled=true;self.rings:show()
  elseif phase=="COUNTDOWN" then self.rings:hide() end
@@ -1578,7 +1673,7 @@ function Runtime:step(dt)
    if phase=="RESULTS" or phase=="VOTE" or phase=="COUNTDOWN" then self.engine.phaseEndsAt=self.engine.now
    elseif phase=="ACTIVE" then self.devEnd=nil;self.engine:_close(self.engine:_clock(),"dev_end") end
   end
-  self.engine:tick();self:botBounty();self:stepChallenges();self:stepReactions();self:earnings()
+  self.engine:tick();self:botBounty();self:stepChallenges();self:stepReactions();self:stepCrowd();self:earnings()
   if self.engine.phase=="ENDING" then self:finish() end
   if self.engine.phase~=self.lastPhase then self.lastPhase=self.engine.phase;self:phaseChanged(self.engine.phase) end
   if self.engine.phase=="VOTE" then self:watchRings() end

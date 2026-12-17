@@ -2082,6 +2082,7 @@ function Cutscene.play(winners, onStage, seed)
 	end)
 end
 
+function Cutscene.now() return active end -- the scene's state while it plays (WinnersCrowd reads the winners and the stage)
 function Cutscene.stop()
 	if not active then return end
 	local state = active

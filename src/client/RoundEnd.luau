@@ -14,6 +14,7 @@ local NameLine = require(script.Parent.NameLine)
 local PaperUI = require(script.Parent.PaperUI)
 local Report = require(script.Parent.Report)
 local Cutscene = require(script.Parent.WinnersCutscene)
+local Crowd = require(script.Parent.WinnersCrowd)
 local WinnersSound = require(script.Parent.WinnersSound)
 local LevelBar = require(script.Parent.LevelBar)
 local PilotCard = require(script.Parent.PilotCard)
@@ -648,6 +649,7 @@ function RoundEnd.start()
 				state.jarStart, state.missionDone, slip.Visible = player:GetAttribute("PaperJar") or 0, false, false
 			end
 			Cutscene.stop()
+			Crowd.stop()
 			if state.stopSound then state.stopSound(); state.stopSound = nil end
 			Root:SetAttribute("WinnersMoment", snap.phase == "RESULTS" and inMatch or nil) -- the match music fades out for it (Audio)
 			Root:SetAttribute("VoteOpen", snap.phase == "VOTE" and inMatch or nil) -- the desk's stats sheet steps away under the cards (DeskHangar)
@@ -662,6 +664,7 @@ function RoundEnd.start()
 					state.stage = stage
 					if state.snap then update(state.snap) end
 				end, snap.matchId) -- (the match's id: the dice for the bots' emotes, the same on every screen)
+				Crowd.start(MatchRules.winners(snap.result))
 			end
 		end
 		if not inMatch or snap.phase == "ACTIVE" or snap.phase == "READY" or snap.phase == "ENDING" then

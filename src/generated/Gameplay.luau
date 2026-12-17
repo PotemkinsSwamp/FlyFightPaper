@@ -937,6 +937,15 @@ return JSONTypes.map({
             }),
         }),
         ["control_zones_comment"] = "Zone width follows how crowded the spot is (Alan 2026-10-16: denser = larger, so pilots chase between buildings): radius 340-420, by the share of the zone's floor under new-town buildings (9% -> 28%). Every town zone reaches from the floor (y 0) to its top (Alan 2026-11-25), so center y = half height = top / 2; tops 235-270 as before. Only the Ceiling spot floats.",
+        ["crowd"] = JSONTypes.map({
+            ["_comment"] = "The winners' scene (docs/plan/PLAYER-INTERACTION-PLAN.md piece 4): who watches may clap and throw paper balls at a winner, a winner may throw one back. Seconds between two balls; the share of bots that clap, that throw, and how often a bot winner throws back; the part of the scene the bots use, in seconds from its start.",
+            ["ball_seconds"] = 1,
+            ["bot_claps"] = 0.5,
+            ["bot_from_seconds"] = 6.8,
+            ["bot_throws"] = 0.33,
+            ["bot_throws_back"] = 0.5,
+            ["bot_to_seconds"] = 15.5,
+        }),
         ["duration_seconds"] = 480,
         ["emote_clips"] = JSONTypes.map({
             ["APlus"] = "rbxassetid://127645622092530",

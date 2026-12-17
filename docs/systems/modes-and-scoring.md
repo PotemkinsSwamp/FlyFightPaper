@@ -149,11 +149,23 @@ stays 3 s, folds up and leaves.
 - Open: a gamepad can't pick one in flight. Not yet seen between two real players.
 - Counted: sent (which, to a bot or a player) and how often the six are shown.
 
+## The winners' scene: clap, paper balls, throw back
+Alan 2026-12-16 ([the plan](../plan/PLAYER-INTERACTION-PLAN.md) piece 4), from the first spotlight until the camera leaves (about 12 s).
+- **Who watches:** a **Clap!** button (a press is a clap, everyone hears it) and a tap on a winner, which throws a paper ball at them: one a second. It bounces off and stays
+  on the desk; a winner's emote is never touched.
+- **A winner who was hit** gets **Throw back!**: the ball goes to the last one who hit them and smacks the glass of their screen.
+- Everyone sees who: claps pop up with names in the dark gap left of 1st, balls in the gap on the right. While an emote covers the screen, the buttons wait.
+- **Bots:** half clap, a third throw, a bot winner throws back half the time. A person who won is always hit once early on, so they get to throw back.
+- All numbers are Claude's (`rounds.crowd`). Counted: claps, balls and throw-backs a person did, and how often the buttons showed.
+- Try it: Dev > Match > "End match: you watch the winners" or "you win it"; "Bots always react" makes every bot clap, throw and throw back.
+
 ## Code
 | File | What it does |
 |---|---|
 | `src/server/MatchService.luau` | Rounds, lives, points, teams |
 | `src/server/RoundRuntime.luau` | Round phases, voting, rewards, bounties and challenges, score pop-ups; the round end in the room (planes hold, safe vote lap, next round in place) |
+| `src/client/WinnersCrowd.luau` | Clap, paper balls and Throw back in the winners' scene: the buttons, the names, the balls; the rules are in `RoundRuntime` (`openCrowd`, `crowdAct`) |
+| `tools/art/crowd.py` | The crowd's two pictures (clapping hands, a paper ball) from `assets/ui/crowd/source/` |
 | `src/client/Reactions.luau` | The six to pick from, the folding and flying, the one that arrives ([reactions](#reactions)); the rules are in `RoundRuntime` (`react`) |
 | `tools/art/reactions.py` | Reactions' pictures: the torn sheets and each one's eight folding steps, from `assets/ui/reactions/source/` |
 | `src/server/VoiceService.luau` | Who hears whose microphone ([voice](#voice)) |

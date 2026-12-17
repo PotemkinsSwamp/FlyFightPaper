@@ -1,0 +1,9 @@
+Use your image generation / image editing tool only. The picture you generate is collected by hand afterwards: do NOT run shell commands, do NOT use computer-use or screen-control tools, and do NOT try any other way to save or copy files. One generated picture is the whole job.
+
+These are two small game sprites for a Roblox game about paper airplanes in a classroom. The attached picture shows our approved crayon style: drawn by a kid with thick wax crayons, wobbly strong dark outlines, scribbled filling that goes a little over the line, two or three bright colours. Copy that crayon look exactly (not the paper sheets, not the plane characters).
+
+Draw ONE picture, 1536x1024, fully TRANSPARENT background, two items side by side, each alone and complete, centred in its own half, at least 60 pixels from the edges and from each other, as large as that allows. No paper behind them, no drop shadows, no words.
+1. LEFT: a pair of CLAPPING HANDS, a kid's drawing: two bright sunny yellow mitten-like cartoon hands (thumb and four fingers each, clearly hands) meeting palm to palm at a slight slant, with short sleeve cuffs in two different colours (one red, one blue), and five or six short bold yellow-orange crayon "clap" lines bursting out around the fingertips. Strong dark brown outline so it stands out on a nearly black background. It must read as clapping at the size of a thumbnail.
+2. RIGHT: a CRUMPLED PAPER BALL: a roughly round ball of scrunched white notebook paper, a few bold crayon crease lines and grey crayon shading, one or two light blue ruled lines showing, dark outline, and two small curved "whoosh" lines behind it at the lower left. It must read as a scrunched-up paper ball at the size of a thumbnail.
+Never glossy, never 3D, never like a phone emoji.
+When done, say in one line that the picture is generated.

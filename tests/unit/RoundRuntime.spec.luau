@@ -246,6 +246,47 @@ function Spec.run()
   rt.reacts["4>1"]="folded";rt.reacts["1>4"]="folder"
   assert(rt:react("1",{to="4",kind="laughing"}) and chance[1]=="4" and chance[2]=="1" and chance[3]==rules.bot_answers)
  end)
+ test("the winners' scene: watchers clap and throw, a winner throws back at the last one who hit them, and nothing else gets through",function()
+  local rt,f,p=challengeMatch()
+  local said={};function rt:tellAll(event) table.insert(said,event) end
+  f.m.round.participants["1"].contribution=500;f:timer();f:advance(1);f.m:tick()
+  while f.m.phase~="RESULTS" and #said==0 and f.m.phase~="VOTE" do f:advance(.5);f.m:tick() end
+  if f.m.phase~="RESULTS" then f.m.phase="RESULTS" end
+  rt:openCrowd();rt.crowd.plan={}
+  local crowd=rt.crowd
+  crowd.place,crowd.who={["1"]=1,["4"]=2,["5"]=3},{"1","4","5"}
+  for _,row in pairs(f.m.round.participants) do row.present=true end
+  for _,bad in ipairs({{"2","throw",nil},{"2","throw",{place=4,seed=1}},{"2","throw",{place="1",seed=1}},{"2","throw",{place=1}},{"2","throw",{place=1,seed=0/0}},
+   {"2","clap","x"},{"2","clap",0/0},{"1","clap",1},{"1","throw",{place=2,seed=1}},{"2","throwBack",{seed=1}},{"1","throwBack",{seed=1}},{"9","clap",1}}) do
+   assert(not rt:crowdAct(bad[1],bad[2],bad[3]),bad[1]..bad[2])
+  end
+  assert(#said==0)
+  assert(rt:crowdAct("2","clap",50) and said[1].n==4 and said[1].from=="2" and said[1].name)
+  assert(not rt:crowdAct("2","clap",1)) -- too soon
+  assert(rt:crowdAct("2","throw",{place=1,seed=7}) and said[2].kind=="crowdBall" and said[2].place==1 and said[2].seed==7)
+  assert(not rt:crowdAct("2","throw",{place=1,seed=7}))
+  assert(rt:crowdAct("3","throw",{place=1,seed=8}))
+  assert(rt:crowdAct("1","throwBack",{seed=9}) and said[4].kind=="crowdBack" and said[4].to=="3" and said[4].place==1)
+  f.m.round.participants["2"].present=false;f:advance(2);f.m.phase="RESULTS";f.m.now+=2;assert(not rt:crowdAct("2","clap",1))
+  f.m.phase="VOTE";assert(not rt:crowdAct("3","clap",1));rt:closeCrowd();assert(rt.crowd==nil)
+ end)
+ test("the winners' scene: watching bots clap and throw inside the scene, bot winners throw back",function()
+  local rt,f,p=challengeMatch()
+  local rules=require(game.ReplicatedStorage.FlyFightPaper.Generated.Gameplay).rounds.crowd
+  local said={};function rt:tellAll(event) table.insert(said,event) end
+  f:timer();rt:openCrowd()
+  if not rt.crowd then f:advance(1);f.m:tick();rt:openCrowd() end
+  assert(rt.crowd,"a result")
+  local now=f.m.now
+  for _,each in rt.crowd.plan do
+   assert(p[each.by].kind=="bot" and not rt.crowd.place[each.by] and each.at>=now+rules.bot_from_seconds and each.at<=now+rules.bot_to_seconds+2)
+  end
+  rt.crowd.place,rt.crowd.who,rt.crowd.plan={["4"]=1},{"4"},{{at=now,by="5",what="throw",value={place=1,seed=3}}}
+  f.m.phase="RESULTS";f.m.round.participants["5"].present=true
+  rt:stepCrowd();assert(#said==1 and said[1].from=="5" and rt.crowd.hitBy["4"]=="5")
+  rt.crowd.plan={{at=now+2,by="4",what="throwBack",value={seed=4}}}
+  rt:stepCrowd();assert(#said==1);f.m.now=now+2;rt:stepCrowd();assert(#said==2 and said[2].kind=="crowdBack" and said[2].to=="5")
+ end)
  test("wanted Paper settles once at 1x with boosts, friends and tally, including an offline leaver",function()
   local rules=require(game.ReplicatedStorage.FlyFightPaper.Shared.EconomyRules)
   for _,offline in {false,true} do

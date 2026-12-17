@@ -139,7 +139,7 @@ local VIEWS = { ["report card"] = true, ["fold cam"] = true, standings = true,
 local LOOK_STEPS = { seen = true, ["find in hangar"] = true, ["buy now"] = true, bought = true }
 local FOLD = { ["fold weapon"] = { seen = true, tapped = true, bought = true }, ["fold skin"] = LOOK_STEPS, ["fold trail"] = LOOK_STEPS }
 -- What pilots do to each other (PilotCard, Scoreboard, Reactions): shown or pressed.
-local MEET = { ["pilot card"] = { seen = true }, bounty = { seen = true }, challenge = { tapped = true }, reaction = { seen = true } }
+local MEET = { ["pilot card"] = { seen = true }, bounty = { seen = true }, challenge = { tapped = true }, reaction = { seen = true }, crowd = { seen = true } }
 local STEPS = { "Opened shop", "Looked at an item", "Pressed Buy", "Bought" }
 local LIMIT = 40 -- client reports a minute per player; more are dropped (a stuck or cheating client can't flood the dashboard)
 local players = setmetatable({}, { __mode = "k" })
