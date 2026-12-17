@@ -313,6 +313,7 @@ function Service:handle(player,action,value)
   end)
  elseif action=="settings" then
   local settings,why=Schema.copy(value);local candidate=Schema.copy(profile);local valid=settings and candidate
+  if type(settings)=="table" then settings.testAccount=profile.settings.testAccount end -- (the server's own note: ProfileRuntime:testAccount)
   if valid then candidate.settings=settings;valid,why=Schema.validate(candidate,self.catalog) end
   if not valid then warn("Settings refused for player "..player.UserId..": "..tostring(why));self:message(player,"Settings could not be saved.");return end
   self:enqueue(player,{kind="settings",settings=settings},function(saved)

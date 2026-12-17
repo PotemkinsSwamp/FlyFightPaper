@@ -23,18 +23,22 @@ server, so autosaves, leaving, moving servers and a crash can only ever store th
   (the two plain "match finished" and first-minutes counts still see him, as they always did).
 - Studio's own "everything unlocked" account now starts at level 50 too; it had stopped at 34 when the levels were re-priced.
 
-## Asked 2026-12-17: the same for named beta testers (put to him, waiting on his OK; nothing built)
-His ask: "give certain accounts a version of their account that has everything unlocked ... specific people ... usually from my friends list."
-- **Who:** a list of Roblox user IDs kept in the game's live settings (`ConfigService`, read on the server), so adding or removing one needs no publish. The server
-  checks it, never the player's device. Each change to the list goes live only on his go.
-- **What they see:** a small Test button at the main menu with the three choices above, and none of the Dev menu's other tools (`Dev` stays the owner's).
-- **What changes for them:** on until they switch it off, also after Play moves them to another room and on their next visit (today any move goes back to the
-  real account). Every visit starts from a fresh copy: loadouts made on it are not kept.
-- **Found while looking:** "everything" leaves out the emotes today, and includes the Secret skin. For testers: add the emotes, leave the Secret skin out
-  unless he says otherwise (the time capsule keeps it a secret).
-- Matches flown on it earn nothing real: no XP, missions or time capsule goals.
+## 2026-12-17: the same for beta testers Alan names
+His ask: "give certain accounts a version of their account that has everything unlocked ... specific people". His OK the same day, with the emotes and the Secret
+skin in ("this is select people that I'm choosing"), and "we have to make sure this is airtight". **Built the same day; live once published and the list is set.**
+- **Who:** Roblox account numbers in the game's live settings (Creator Hub > Configs, key `testers`, `{ "Their name": their number }`), so no publish to add or
+  remove one. Never a username alone: the number is looked up, and he confirms the person before it goes live. Every change is his go.
+- **What they see:** a Test button at the main menu with three choices: Unlock everything, +100,000 Paper, Back to my real account. None of the Dev tools.
+- **What they get:** level 50, every part, weapon, booster, skin (the Secret one too), trail and emote, 100,000 Paper, on a copy of their account.
+- **It stays on** through room moves and the next visits until they switch it off. Each visit starts from a fresh copy: loadouts made on it are not kept.
+- It earns nothing real: no XP, missions or time capsule goals. Robux buys are refused on it.
+
+**Airtight, and how it was tried** (Studio, as a player without Dev rights): off the list, no button, and asking the server straight for it did nothing, also with
+the button faked on the own screen; somebody else on the list, nothing; a broken list, or the name taken off, and the player was back on the real account within
+2 s at the menu (in a match it ends with their visit); no list or no answer from Roblox means nobody. A tester can't use a Dev tool, nor switch in a match. Bounties,
+gifts, receipts and late rewards were already closed to a test copy. Rule tests cover the list, the copy and the real save staying the same.
 
 ## Why
 The Studio button writes straight into the open profile. Live, that would be saved, and a crash would make it permanent.
 
-Rules and code: [saving](../systems/saving.md#the-test-account-the-owner-live).
+Rules and code: [saving](../systems/saving.md#the-test-account-the-owner-and-listed-testers-live).

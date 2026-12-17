@@ -4,6 +4,7 @@ local Runtime=require(Server.ProfileRuntime)
 local Service=require(Server.ProfileService)
 local Schema=require(Root.Shared.ProfileSchema)
 local Economy=require(Root.Shared.EconomyRules)
+local Emotes=require(Root.Shared.EmoteRules)
 local Catalog=require(Root.Shared.Catalog)
 local Fake=require(script.Parent.Parent.fixtures.FakeProfiles)
 local Suite=require(script.Parent.Parent.fixtures.Suite)
@@ -413,6 +414,37 @@ function Spec.run()
   -- ...and the real profile still works.
   assert(runtime:enqueue(player,{kind="contribution",points=10},"real") and runtime:flush(entry) and profile.Data.paperMilli>777000)
   runtime.entries[player]=nil;runtime.service:detach(account)
+ end)
+ test("the testers' list lets in whole account numbers only; anything wrong with it lets in nobody",function()
+  local read=require(Server.Testers).read
+  local two=read({SomeName=12345,Other=678});assert(two[12345] and two[678] and not two[1])
+  assert(read({12345})[12345])
+  for _,bad in {"12345",12345,true,{"12345"},{SomeName="SomeName"},{-5},{0},{1.5},{0/0},{math.huge},{{12345}},{}} do assert(next(read(bad))==nil) end
+  assert(next(read(nil))==nil)
+ end)
+ test("a listed tester is back on the test account at the next visit; the note on the save alone opens nothing",function()
+  local runtime,player,profile,entry=liveAccount();local before=kept(profile.Data)
+  -- Not on the list: nothing is remembered, and a note on the save (however it got there) does nothing.
+  assert(not runtime:resumeTest(player) and not entry.real)
+  profile.Data.settings.testAccount="all"
+  assert(not runtime:resumeTest(player) and not entry.real and player.attributes.TestAccount==nil)
+  profile.Data.settings.testAccount=nil
+  local listed=true;runtime.isTester=function(who) return listed and who==player end
+  assert(not runtime:resumeTest(player) and not entry.real,"a tester who never switched it on stays on the real account")
+  assert(runtime:testAccount(player,"all") and profile.Data.settings.testAccount=="all")
+  local view=runtime:view(player)
+  for _,group in {"leader","runner_up"} do for _,emote in Emotes.list(group) do assert(Emotes.owns(view.emotes,emote.id),emote.id) end end
+  assert(Schema.validate(entry.profile.Data,runtime.catalog))
+  assert(runtime:testAccount(player,"paper") and profile.Data.settings.testAccount=="all")
+  runtime:endTest(entry);assert(not entry.real and player.attributes.TestAccount==nil) -- (as leaving or a room move does)
+  assert(Schema.validate(profile.Data,runtime.catalog))
+  assert(runtime:resumeTest(player) and entry.real and player.attributes.Level==50)
+  runtime:endTest(entry);listed=false
+  assert(not runtime:resumeTest(player) and not entry.real,"taken off the list")
+  listed=true
+  assert(runtime:resumeTest(player) and runtime:testAccount(player,"off") and profile.Data.settings.testAccount==nil)
+  assert(not runtime:resumeTest(player) and kept(profile.Data)==before)
+  runtime.entries[player]=nil;runtime.service:detach(entry.account)
  end)
  test("test Paper is +100,000 a press on a copy of your own account, at your own level",function()
   local runtime,player,profile,entry=liveAccount();local before,level=kept(profile.Data),player.attributes.Level

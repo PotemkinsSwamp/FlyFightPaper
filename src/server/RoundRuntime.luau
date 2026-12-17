@@ -131,9 +131,10 @@ function Runtime.new(flight,combat,bots,profiles,commerce)
    local next={[-1]=1,[1]=2,[2]=3,[3]=5,[5]=0}
    Root:SetAttribute("DevBots",next[Root:GetAttribute("DevBots") or -1])
    self.bots:fill()
-  elseif action=="devTest" and player:GetAttribute("Dev")==true and (value=="all" or value=="paper" or value=="off") then
-   -- The owner's test account, live too (ProfileRuntime:testAccount): only at the main menu, so no match is flown half on each.
-   if flight.pilots[player] or self.joined[player] or self.matchmaking.transfers[player] or not player:GetAttribute("ClassroomLoaded") then return end
+  elseif action=="devTest" and (player:GetAttribute("Dev")==true or profiles.isTester(player)) and (value=="all" or value=="paper" or value=="off") then
+   -- The test account, live too (ProfileRuntime:testAccount): the owner and the listed testers, only at the main menu, so no
+   -- match is flown half on each.
+   if not self:atMenu(player) or not player:GetAttribute("ClassroomLoaded") then return end
    self:flushPlaytime(player)
    if profiles:testAccount(player,value) then self:sendProfile(player) else player:SetAttribute("MenuMessage","Saving is busy. Try again shortly.") end
   elseif action=="devMode" and player:GetAttribute("Dev")==true and (MatchRules.mode(value) or value=="NEXTSPOT") then
@@ -265,7 +266,9 @@ function Runtime.new(flight,combat,bots,profiles,commerce)
  -- Who is a Roblox friend of whom here (the friends' Paper bonus, Alan 2026-11-30), asked once per pair as players
  -- arrive: IsFriendsWith waits on the web, too slow for the moment a match settles. ponytail: pairs kept for the server's life.
  self.friendPairs={}
+ require(script.Parent.Testers).start(function() for _,player in Players:GetPlayers() do self:markTester(player) end end)
  local function meet(player)
+  self:markTester(player)
   self.voice:unpack(player,player:GetJoinData().TeleportData) -- (moved here from another room: their mutes come along)
   for _,other in Players:GetPlayers() do
    if other~=player then task.spawn(function()
@@ -829,6 +832,18 @@ function Runtime:rivalAttributes(player,key)
 end
 -- Studio only, the dev menu's marks (Alan 2026-12-16): the nearest flying enemy bot that isn't marked yet (or `bot`)
 -- becomes your rival or wanted, or you become wanted ("me"), in the round's own books.
+function Runtime:atMenu(player) return not (self.flight.pilots[player] or self.joined[player] or self.matchmaking and self.matchmaking.transfers[player]) end
+-- On joining, and whenever the testers' list comes in or changes: the Test button (DevTools) for who is on it, their test
+-- account back on if they left on it, and off for somebody taken off the list (at the menu; in a match it ends with their visit).
+function Runtime:markTester(player)
+ local yes=self.profiles.isTester(player)
+ player:SetAttribute("Tester",yes or nil)
+ if not self:atMenu(player) then return end
+ local changed
+ if yes then changed=self.profiles:resumeTest(player)
+ elseif player:GetAttribute("TestAccount") and player:GetAttribute("Dev")~=true then changed=self.profiles:testAccount(player,"off") end
+ if changed then self:sendProfile(player) end
+end
 function Runtime:devMark(player,kind,bot)
  local r=self.engine.phase=="ACTIVE" and self.engine.round
  local me=self.flight.pilots[player]

@@ -228,7 +228,7 @@ function Schema.validate(record, catalog)
 			assert(catalog:validateLoadout(preset.loadout, nil, 1000000000))
 		end
 		assert(integer(p.rangeSlot) and p.rangeSlot>=1 and p.rangeSlot<=Gameplay.menus.saved_loadouts, "invalid_range_slot")
-		exact(p.settings, {music=1,sound=1,sensitivity=1,reducedShake=1,quality=1,crosshairColor=1,crosshairSize=1,matchTips=0,autoFire=0,fasterOnFire=0,speedMatch=0,aimGuide=0,launchThrow=0,reactMenu=0,enemyVoice=0,touchLayout=0,keys=0}) -- matchTips, autoFire, fasterOnFire, speedMatch, aimGuide, launchThrow, reactMenu: missing = on (older saves); touchLayout: missing = the game's buttons
+		exact(p.settings, {music=1,sound=1,sensitivity=1,reducedShake=1,quality=1,crosshairColor=1,crosshairSize=1,matchTips=0,autoFire=0,fasterOnFire=0,speedMatch=0,aimGuide=0,launchThrow=0,reactMenu=0,enemyVoice=0,testAccount=0,touchLayout=0,keys=0}) -- matchTips, autoFire, fasterOnFire, speedMatch, aimGuide, launchThrow, reactMenu: missing = on (older saves); touchLayout: missing = the game's buttons
 		assert(p.settings.matchTips==nil or type(p.settings.matchTips)=="boolean", "invalid_settings")
 		assert(p.settings.aimGuide==nil or type(p.settings.aimGuide)=="boolean", "invalid_settings")
 		assert(p.settings.autoFire==nil or type(p.settings.autoFire)=="boolean", "invalid_settings")
@@ -237,6 +237,7 @@ function Schema.validate(record, catalog)
 		assert(p.settings.launchThrow==nil or type(p.settings.launchThrow)=="boolean", "invalid_settings")
 		assert(p.settings.reactMenu==nil or type(p.settings.reactMenu)=="boolean", "invalid_settings")
 		assert(p.settings.enemyVoice==nil or type(p.settings.enemyVoice)=="boolean", "invalid_settings") -- (missing: not asked yet)
+		assert(p.settings.testAccount==nil or p.settings.testAccount=="all" or p.settings.testAccount=="paper", "invalid_settings") -- (a tester left on the test account: ProfileRuntime:resumeTest)
 		assert(TouchLayout.valid(p.settings.touchLayout), "invalid_touch_layout")
 		assert(KeyBinds.valid(p.settings.keys), "invalid_keys")
 		for _, k in ipairs({"music","sound"}) do assert(type(p.settings[k])=="number" and p.settings[k]>=0 and p.settings[k]<=1, "invalid_volume") end

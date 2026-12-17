@@ -258,6 +258,7 @@ function Runtime:load(player)
    end
   end)
   self:update(e)
+  self:resumeTest(player)
   local nextStatus=0;local processed=0
   while self.entries[player]==e and not e.closing do
    if e.profile.Data.bountyPayout then self:deliverBounty(e) end
@@ -413,10 +414,12 @@ function Runtime:devSwitch(player)
  self:devAccount(e,not e.player:GetAttribute("DevAll"))
  self:update(e)
 end
--- The owner's test account, live too (Alan 2026-12-15, docs/decisions/2026-12-15-live-test-account.md): everything
+function Runtime.isTester() return false end -- (nobody, until Bootstrap hands in the list: Testers.has)
+-- The test account, live too, for the owner and the listed testers (self.isTester: Testers; Alan 2026-12-15 and 17, docs/decisions/2026-12-15-live-test-account.md): everything
 -- unlocked ("all") or +100,000 Paper ("paper") on a COPY of the profile, held only in this server's memory; "off" goes
 -- back. The real profile is parked in e.real: its session stays open and locked, its 2x time stands still, and no
--- operation reaches it, so leaving, a server move or a crash can only bring the real one back.
+-- operation reaches it, so leaving, a server move or a crash can only bring the real one back. A tester's choice is the one
+-- thing written on the real save (settings.testAccount): the next room or visit starts on it again (resumeTest).
 function Runtime:testAccount(player,kind)
  local e=self.entries[player]
  if not e or not e.loaded or e.leaving or e.closing or not self:flush(e) then return false end
@@ -433,11 +436,27 @@ function Runtime:testAccount(player,kind)
    e.account,e.profile,e.seen=account,copy,{}
   end
   local data=e.profile.Data
-  if kind=="all" then self:unlockEverything(data) else data.paperMilli+=TEST_PAPER end
+  if kind=="all" then
+   self:unlockEverything(data)
+   data.emotes=assert(Schema.copy(data.emotes))
+   for _,group in ipairs({"leader","runner_up"}) do for _,emote in ipairs(Emotes.list(group)) do if Emotes.price(emote.id) then data.emotes.owned[emote.id]=true end end end -- (the free ones are everybody's)
+  else data.paperMilli+=TEST_PAPER end
   player:SetAttribute("TestAccount",true)
+ end
+ if self.isTester(player) then
+  local save=(e.real and e.real.profile or e.profile).Data
+  save.settings=table.clone(save.settings)
+  save.settings.testAccount=if kind=="off" then nil elseif save.settings.testAccount=="all" then "all" else kind
  end
  self:update(e)
  return true
+end
+-- A listed tester who left on the test account is on it again. The list decides, every time; the note on the save alone
+-- opens nothing.
+function Runtime:resumeTest(player)
+ local e=self.entries[player]
+ local kind=e and e.loaded and not e.real and e.profile.Data.settings.testAccount
+ return kind~=nil and kind~=false and self.isTester(player) and self:testAccount(player,kind)
 end
 function Runtime:endTest(e)
  local real=e.real;if not real then return end

@@ -69,11 +69,13 @@ sales before then). The size check counts plain words (ids, records) at their re
 case; 1,000 records with real receipt names fit (`ProfileSchema.spec`). Ceiling: 1,000 receipts a player; the buy box
 stays shut from 990 (`receipt_cap` in `CommerceService:prompt`) so buys already paid still fit; never evict a record.
 
-## The test account (the owner, live)
+## The test account (the owner and listed testers, live)
 [Decision](../decisions/2026-12-15-live-test-account.md). `ProfileRuntime:testAccount(player, "all" | "paper" | "off")`, from the
 Dev menu (`RoundAction` "devTest", server-checked `Dev`, main menu only). On: the player's entry points at a copy of the save
 under its own account key, whose `Save` does nothing; `e.real` keeps the real profile, its session still open. `endTest` puts
 it back, and runs first on leaving, on a server move or shutdown and when the session is lost.
+- Who: `Dev` (the owner) or `profiles.isTester` (`Testers.has`: the live setting `testers`, read on the server; a fault means nobody). A tester's choice is kept on the
+  real save (`settings.testAccount`, only ever written by the server) and `resumeTest` turns it on again at the next load, if they are still on the list.
 - Anything that asks whose save this is checks `entry.real` on the server, or the `TestAccount` Player attribute.
 - Rewards carry a `test` flag (`RoundRuntime:reward`: this round was flown on the test account). Such a reward is dropped once the
   real profile is back; an unflagged one waits for it (`RewardQueue`, `ProfileRuntime:enqueue`).
@@ -127,6 +129,7 @@ A bot's bounty has no setter's save: it is paid on the spot. After publishing, r
 ## Code
 | File | What it does |
 |---|---|
+| `src/server/Testers.luau` | Who besides the owner may use the test account: account numbers from the game's live settings |
 | `src/server/ProfileRuntime.luau` | One save session per player: load, autosave, final save, Studio mock |
 | `src/server/CosmeticOwners.luau` | Counts saved owners per cosmetic and imports older collections. `tests/unit/CosmeticOwners.spec.luau` covers repeats and interrupted updates. |
 | `src/server/ProfileService.luau` | Changes to a save (rewards, missions, boosts, refolds), each applied exactly once |

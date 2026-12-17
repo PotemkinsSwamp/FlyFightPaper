@@ -337,6 +337,11 @@ function DevTools.menu(initialCategory)
 			{ "Ace bots", function() Root:WaitForChild("FlightAction"):FireServer("aceBots") end, studio = true },
 		} },
 	}
+	-- A listed tester (server: Testers) gets the test account's three rows and nothing else; the server checks every press.
+	local dev = player:GetAttribute("Dev") == true
+	if not dev then
+		CATEGORIES = { { "Test account", { testRow("Unlock everything", "all"), testRow("+100,000 Paper", "paper"), testRow("Back to my real account", "off") } } }
+	end
 	-- Only the rows that work here; a category with none is left out.
 	local categories = {}
 	for _, category in CATEGORIES do
@@ -361,7 +366,7 @@ function DevTools.menu(initialCategory)
 	corner.Name, corner.AnchorPoint, corner.Position, corner.Size = "Dev", Vector2.new(1, 1), UDim2.fromScale(1, 1), UDim2.fromOffset(64, ROW)
 	local function mark() -- the corner says so all the while the test account is on
 		local on = player:GetAttribute("TestAccount") == true
-		corner.Text, corner.BackgroundColor3 = on and "TEST" or "Dev", on and Color3.fromRGB(170, 40, 30) or BROWN
+		corner.Text, corner.BackgroundColor3 = on and "TEST" or dev and "Dev" or "Test", on and Color3.fromRGB(170, 40, 30) or BROWN
 	end
 	player:GetAttributeChangedSignal("TestAccount"):Connect(mark)
 	mark()
@@ -457,7 +462,13 @@ function DevTools.menu(initialCategory)
 		show()
 	end
 
-	local open -- the category showing, or nil for the list of categories
+	local open = not dev and categories[1] or nil -- the category showing, or nil for the list of categories
+	if not dev then -- (only at the main menu, and gone the moment the name is off the list)
+		local function show() gui.Enabled = player:GetAttribute("Tester") == true and not player:GetAttribute("InMatch") end
+		player:GetAttributeChangedSignal("Tester"):Connect(show)
+		player:GetAttributeChangedSignal("InMatch"):Connect(show)
+		show()
+	end
 	local function draw()
 		for _, child in list:GetChildren() do if child:IsA("TextButton") then child:Destroy() end end
 		local rows = {}
@@ -516,16 +527,18 @@ function DevTools.menu(initialCategory)
 end
 
 function DevTools.start(menu)
-	-- The dev menu only for a player the server marked Dev (Studio, or the owner's own account live).
+	-- The dev menu only for a player the server marked Dev (Studio, or the owner's own account live), and its test account
+	-- rows for a listed tester.
 	local player = Players.LocalPlayer
-	if player:GetAttribute("Dev") then
+	local made = false
+	local function make()
+		if made or not (player:GetAttribute("Dev") or player:GetAttribute("Tester")) then return end
+		made = true
 		DevTools.menu()
-	else
-		local wait
-		wait = player:GetAttributeChangedSignal("Dev"):Connect(function()
-			if player:GetAttribute("Dev") then wait:Disconnect(); DevTools.menu() end
-		end)
 	end
+	player:GetAttributeChangedSignal("Dev"):Connect(make)
+	player:GetAttributeChangedSignal("Tester"):Connect(make)
+	make()
 	if not RunService:IsStudio() then return end
 	local camera = workspace.CurrentCamera
 	local view = 0

@@ -31,6 +31,7 @@ flight.active=false
 local combat = require(script.Parent.CombatService).new(flight)
 local bots=require(script.Parent.BotService).new(flight, combat)
 local profiles=require(script.Parent.ProfileRuntime).new(flight.catalog)
+profiles.isTester=require(script.Parent.Testers).has -- who besides the owner may use the test account
 local commerce=require(script.Parent.CommerceService).new(profiles)
 require(script.Parent.ComebackNotes).start(profiles) -- (off until economy comeback.message_id is set)
 -- The client's telemetry reports (menu screens shown, items looked at): Telemetry checks and caps them.
