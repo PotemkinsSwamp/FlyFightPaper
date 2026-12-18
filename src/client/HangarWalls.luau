@@ -4,7 +4,7 @@
 -- throw's cut shell, LaunchThrow.HANGAR_PIECES) while you are parked. The back is behind the camera.
 -- On its side walls, built like the picture Alan picked (.planning/hangar-look/boards-concept-on-screenshot.png): left a
 -- cork board of today's goals (tap: Missions), right a pegboard with a clipboard page of the plane on the desk (its name,
--- Health and Lift on the Pit stop sheet's scale) and two crayons on hooks. They hang near the hangar's mouth, the only
+-- Health and Lift on the Pit stop sheet's scale) and two crayons on hooks. They hang flat on the walls near the hangar's mouth, the only
 -- stretch of side wall a 16:9 screen shows from the desk. They only show when the place holds Assets.HangarBoards (Cork,
 -- Pegboard, Clipboard: free Creator Store models 6798421007, 17236013245, 9329135728; .planning/hangar-look/
 -- prep-boards.lua), which no place or project file does yet. Only their owner sees them.
@@ -23,8 +23,7 @@ local LEAN = math.rad(7) -- boards lean in at the top as the wall curves in (abo
 local BOARD, TALL = 29, 21 -- each board's width and height (taller than the models: room for words big enough to read from the desk)
 -- The boards' middles ahead of the plane. From the desk camera a 16:9 screen shows the side walls only from about 17.5
 -- studs ahead of the plane to the mouth (50 ahead): the boards fill that stretch.
-local AHEAD = 33
-local TURN = math.rad(10) -- each board's mouth end swings in off the wall, to face the desk camera a little more
+local AHEAD = 31 -- (flat on the wall, 4.5 studs inside the mouth: Alan 2026-12-18, a board swung 10 degrees toward the camera "hanging off of the hangar way too much")
 local PPS = 40 -- picture pixels per stud on the paper
 local RED, BLUE, YELLOW, GREEN = Color3.fromRGB(215, 45, 40), Color3.fromRGB(40, 95, 205), Color3.fromRGB(240, 185, 30), Color3.fromRGB(45, 160, 75)
 local PURPLE = Color3.fromRGB(165, 49, 226) -- (the middle slip's pins: the picture's yellow pin vanishes on golden cork)
@@ -52,9 +51,9 @@ local function hangarAt(position)
 	return nil
 end
 
--- A board on the hangar's side wall (side -1 left, 1 right) `z` along the hangar, its foot LIFT up, leaning in, its
--- camera end on the wall and its mouth end swung TURN into the room; `size` its pivot box. The CFrame of its pivot
--- (front toward the plane's side of the hangar; facing you, its +X is your left).
+-- A board flat on the hangar's side wall (side -1 left, 1 right) `z` along the hangar, its foot LIFT up, leaning in
+-- with the wall; `size` its pivot box. The CFrame of its pivot (front toward the plane's side of the hangar; facing
+-- you, its +X is your left).
 local function onWall(hangar, side, z, size)
 	local half = hangar.Size / 2
 	local up = hangar.CFrame:VectorToWorldSpace(Vector3.new(-side * math.sin(LEAN), math.cos(LEAN), 0))
@@ -62,8 +61,7 @@ local function onWall(hangar, side, z, size)
 	local normal = (inward - up * inward:Dot(up)).Unit
 	local foot = hangar.CFrame * Vector3.new(side * (half.X - WALL), -half.Y + LIFT, z)
 	local centre = foot + up * (size.Y / 2) + normal * (size.Z / 2)
-	local hinge = CFrame.new(-side * size.X / 2, 0, size.Z / 2)
-	return CFrame.lookAt(centre, centre + normal, up) * hinge * CFrame.Angles(0, side * TURN, 0) * hinge:Inverse()
+	return CFrame.lookAt(centre, centre + normal, up)
 end
 
 -- A copy of a board model made `width` x `height` across and up its pivot: scaled evenly as far as both allow, then
