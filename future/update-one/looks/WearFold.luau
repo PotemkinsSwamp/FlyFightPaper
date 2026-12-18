@@ -1,17 +1,17 @@
--- Server-owned choice. Only the local unlocked review can wear Mint or Dragonfire.
+-- Server-owned choice. Only the local unlocked review can wear the review effects.
   elseif action=="wearFold" and Run:IsStudio() and game.PlaceId==0 and self.profiles.mock then
    local actor=flight.pilots[player]
    if player:GetAttribute("InMatch") and (not actor or actor.model:GetAttribute("State")~="DESK") then return end
    if type(value)~="string" then return end
-   local function sync(mint,dragon)
-    player:SetAttribute("DragonTrial",dragon==true)
+   local function sync(mint,signature)
+    player:SetAttribute("SignatureTrial",signature)
     player:SetAttribute("MintTrial",mint)
     local current=flight.pilots[player]
     if current and current.model then current.model:SetAttribute("FoldEquipped",combat.foldFor(current)) end
     self:sendProfile(player)
    end
-   if value=="dragonfire" or value=="toybox_mint_condition" then
-    if player:GetAttribute("DevAll") and player:GetAttribute("Dev") then sync(value=="toybox_mint_condition",value=="dragonfire") end
+   if value=="blossom_break" or value=="dragonfire" or value=="toybox_mint_condition" then
+    if player:GetAttribute("DevAll") and player:GetAttribute("Dev") then sync(value=="toybox_mint_condition",value~="toybox_mint_condition" and value or nil) end
     return
    end
    local mode=({classic="classic",toybox_stuffing_burst="burst",toybox_jack_in_the_box="jack"})[value]

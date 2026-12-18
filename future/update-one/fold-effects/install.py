@@ -21,7 +21,10 @@ def install(module,patch):
    if game.PlaceId~=0 or not Run:IsStudio() then return "classic" end
    return actor.testFold or Root:GetAttribute("StudioBotFold") or "toybox_mint_condition"
   end
-  if game.PlaceId==0 and Run:IsStudio() and actor.player:GetAttribute("DevAll") and actor.player:GetAttribute("DragonTrial") then return "dragonfire" end
+  if game.PlaceId==0 and Run:IsStudio() and actor.player:GetAttribute("DevAll") then
+   local signature=actor.player:GetAttribute("SignatureTrial")
+   if signature=="dragonfire" or signature=="blossom_break" then return signature end
+  end
   if game.PlaceId==0 and Run:IsStudio() and actor.player:GetAttribute("DevAll") and actor.player:GetAttribute("MintTrial") then return "toybox_mint_condition" end
   return passRules.foldEffect(self.profiles:view(actor.player),actor.player:GetAttribute("DevAll"))
  end
@@ -89,6 +92,7 @@ function Stuffing.need(on)
     factories=[]
     for key,body in [('stuffing_burst',src), ('jack_in_the_box',(folder/'Jack.luau').read_text()), ('mint_condition',mint)]:
         factories.append('factories.toybox_'+key+'=function(props)\n'+body+'\nend')
+    factories.append('factories.blossom_break=function(props)\n'+(folder/'BlossomBreak.luau').read_text()+'\nend')
     factories.append('factories.dragonfire=function(props)\n'+(folder/'Dragon.luau').read_text()+'\nend')
     registry=registry.replace('-- REGISTER_EFFECTS','\n'.join(factories))
     change('PlaneDeaths','local function pieces(model)','local function pieces(model,keep)')
@@ -128,14 +132,20 @@ function Stuffing.need(on)
         change('FoldCam',token,token.replace('WAIT','shot.delay'))
     after('MatchTips','or foldCam ~= nil and foldCam.Enabled','            or (plane and plane:GetAttribute("FoldVisualStart") and not plane:GetAttribute("FoldVisualDone"))')
     # Keep the costume clear of the death slip, gauges and small-screen standings hint.
-    after('FlightHUD','\t\tlocal watching=foldCam~=nil and foldCam.Enabled','''        if shown and (plane:GetAttribute("FoldFinish")=="dragonfire" or plane:GetAttribute("FoldFinish")=="toybox_jack_in_the_box" or plane:GetAttribute("FoldFinish")=="toybox_mint_condition") and plane:GetAttribute("FoldVisualStart") and not plane:GetAttribute("FoldVisualDone") then
+    after('FlightHUD','\t\tlocal watching=foldCam~=nil and foldCam.Enabled','''        if shown and (plane:GetAttribute("FoldFinish")=="blossom_break" or plane:GetAttribute("FoldFinish")=="dragonfire" or plane:GetAttribute("FoldFinish")=="toybox_jack_in_the_box" or plane:GetAttribute("FoldFinish")=="toybox_mint_condition") and plane:GetAttribute("FoldVisualStart") and not plane:GetAttribute("FoldVisualDone") then
             watching=true
         end''')
     # Center the burst while looking slightly down. Use the existing camera's wall clearance.
     after('ChaseCamera','\t\tlocal distance, height = DISTANCE, HEIGHT','''        local burst=remains and plane:GetAttribute("FoldVisualStart")
         if burst then
             local travel=math.clamp((os.clock()-burst-.08)/.78,0,1)
-            if plane:GetAttribute("FoldFinish")=="dragonfire" then
+            if plane:GetAttribute("FoldFinish")=="blossom_break" then
+                local t=os.clock()-burst
+                local close=math.clamp(t/.51,0,1)
+                local release=1-math.exp(-math.max(0,t-.69)*6.8)
+                local reduced=Root:GetAttribute("ReducedShake")
+                distance,height=24-(reduced and 2 or 8)*close+(reduced and 6 or 15)*release,3-close+release*2
+            elseif plane:GetAttribute("FoldFinish")=="dragonfire" then
                 local t=os.clock()-burst
                 local close=math.clamp(t/.46,0,1)
                 local release=1-math.exp(-math.max(0,t-.46)*5)
@@ -164,8 +174,8 @@ function Stuffing.need(on)
             end
         end''')
 
-    after('ChaseCamera','camera.FieldOfView = fov - (drift < 1 and 4 * math.sin(math.pi * drift) or 0)', '''        if burst and plane:GetAttribute("FoldFinish")=="dragonfire" and not Root:GetAttribute("ReducedShake") then
-            local age=os.clock()-burst-.46
+    after('ChaseCamera','camera.FieldOfView = fov - (drift < 1 and 4 * math.sin(math.pi * drift) or 0)', '''        if burst and (plane:GetAttribute("FoldFinish")=="dragonfire" or plane:GetAttribute("FoldFinish")=="blossom_break") and not Root:GetAttribute("ReducedShake") then
+            local age=os.clock()-burst-(plane:GetAttribute("FoldFinish")=="blossom_break" and .69 or .46)
             local draw=math.clamp(1+age/.39,0,1)*(1-math.clamp(age/.11,0,1))
             local release=age>=0 and math.exp(-age*7) or 0
             camera.FieldOfView=math.clamp(camera.FieldOfView-10*draw+18*release,48,94)
@@ -177,7 +187,8 @@ function Stuffing.need(on)
             local fit=math.deg(2*math.atan((14.8-2.3*zoom)*narrow/dist))
             camera.FieldOfView=math.clamp(fit,30,93)
         end''')
-    after('DevTools','{ "Looks", {','''            { "Test Dragonfire", function() round("devFoldMe","dragon") end, studio=true, close=true },
+    after('DevTools','{ "Looks", {','''            { "Test Blossom Break", function() round("devFoldMe","crane") end, studio=true, close=true },
+            { "Test Dragonfire", function() round("devFoldMe","dragon") end, studio=true, close=true },
             { "Test Mint Condition", function() round("devFoldMe","mint") end, studio=true, close=true },''')
     after('DevTools','{ "Match", {','''            { "Test Mint Condition", function() round("devFoldMe","mint") end, studio=true, close=true },
             { function() return player:GetAttribute("MintTrial") and "My folds: Mint" or "My folds: Equipped" end,
@@ -185,22 +196,22 @@ function Stuffing.need(on)
             { "Test Jack in the Box", function() round("devFoldMe","jack") end, studio=true, close=true },
             { "Test Stuffing Burst", function() round("devFoldMe","stuffing") end, studio=true, close=true },''')
     before('RoundRuntime','  elseif action=="devTrialBots" and Run:IsStudio() and game.PlaceId==0 and player:GetAttribute("Dev")==true then','''  elseif action=="devMintTrial" and Run:IsStudio() and game.PlaceId==0 and player:GetAttribute("Dev")==true then
-   player:SetAttribute("DragonTrial",false)
+   player:SetAttribute("SignatureTrial",nil)
    player:SetAttribute("MintTrial",not player:GetAttribute("MintTrial"))
    local actor=flight.pilots[player]
    if actor and actor.model then actor.model:SetAttribute("FoldEquipped",combat.foldFor(actor)) end
   elseif action=="devBotBurst" and Run:IsStudio() and game.PlaceId==0 and player:GetAttribute("Dev")==true then
    local id=Root:GetAttribute("StudioBotFold") or "toybox_mint_condition"
-   Root:SetAttribute("StudioBotFold",if id=="classic" then "dragonfire" elseif id=="dragonfire" then "toybox_mint_condition" elseif id=="toybox_mint_condition" then "toybox_jack_in_the_box" elseif id=="toybox_jack_in_the_box" then "toybox_stuffing_burst" else "classic")
+   Root:SetAttribute("StudioBotFold",if id=="classic" then "dragonfire" elseif id=="dragonfire" then "blossom_break" elseif id=="blossom_break" then "toybox_mint_condition" elseif id=="toybox_mint_condition" then "toybox_jack_in_the_box" elseif id=="toybox_jack_in_the_box" then "toybox_stuffing_burst" else "classic")
    for _,bot in pairs(flight.pilots) do
     if bot.kind=="bot" and not bot.practice then bot.model:SetAttribute("FoldEquipped",combat.foldFor(bot)) end
    end''')
     after('DevTools','{ "Bots", {','''            { function()
                 local id=Root:GetAttribute("StudioBotFold")
-                return if id=="dragonfire" then "Bot folds: Dragonfire" elseif id=="classic" then "Bot folds: Classic" elseif id=="toybox_stuffing_burst" then "Bot folds: Stuffing Burst" elseif id=="toybox_jack_in_the_box" then "Bot folds: Jack in the Box" else "Bot folds: Mint Condition"
+                return if id=="blossom_break" then "Bot folds: Blossom Break" elseif id=="dragonfire" then "Bot folds: Dragonfire" elseif id=="classic" then "Bot folds: Classic" elseif id=="toybox_stuffing_burst" then "Bot folds: Stuffing Burst" elseif id=="toybox_jack_in_the_box" then "Bot folds: Jack in the Box" else "Bot folds: Mint Condition"
             end, function() round("devBotBurst") end, studio=true },''')
     # Reuse the real fold-me path and one disposable flying opponent when alone.
-    after('RoundRuntime','  elseif action=="devFoldMe" and player:GetAttribute("Dev")==true then','''   local testing=(value=="dragon" or value=="stuffing" or value=="jack" or value=="mint") and Run:IsStudio() and game.PlaceId==0''')
+    after('RoundRuntime','  elseif action=="devFoldMe" and player:GetAttribute("Dev")==true then','''   local testing=(value=="crane" or value=="dragon" or value=="stuffing" or value=="jack" or value=="mint") and Run:IsStudio() and game.PlaceId==0''')
     before('RoundRuntime','    if me.model:GetAttribute("State")=="DESK" then flight:launch(me) end\n    local deadline=os.clock()+15\n    while me.model:GetAttribute("State")~="FLYING" and os.clock()<deadline do task.wait(0.2) end\n    me.devFold=nil','''    if testing and workspace:GetAttribute("DevNoBots") and not flight.tutorialRoom then
      local id="burst-bot:"..me.id
      if not flight.byId[id] then
@@ -226,6 +237,6 @@ function Stuffing.need(on)
      until bot or os.clock()>untilTime or me.model:GetAttribute("State")~="FLYING"
     end
     if flight.pilots[player]~=me or me.model:GetAttribute("State")~="FLYING" then return end''')
-    change('RoundRuntime','    combat:hit(bot,me,me.model:GetAttribute("Health"),workspace:GetServerTimeNow(),nil,weapon)','''    bot.testFold=testing and (value=="dragon" and "dragonfire" or value=="mint" and "toybox_mint_condition" or value=="jack" and "toybox_jack_in_the_box" or "toybox_stuffing_burst") or nil
+    change('RoundRuntime','    combat:hit(bot,me,me.model:GetAttribute("Health"),workspace:GetServerTimeNow(),nil,weapon)','''    bot.testFold=testing and (value=="crane" and "blossom_break" or value=="dragon" and "dragonfire" or value=="mint" and "toybox_mint_condition" or value=="jack" and "toybox_jack_in_the_box" or "toybox_stuffing_burst") or nil
     combat:hit(bot,me,me.model:GetAttribute("Health"),workspace:GetServerTimeNow(),nil,weapon)
     bot.testFold=nil''')

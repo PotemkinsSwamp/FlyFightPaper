@@ -60,7 +60,7 @@ function Deaths.binder(view,world,model,camera,id,skin,kit)
         local t=os.clock()-started-.48
         if t>=0 and not armed then play() end
         if armed and not finished then
-            local stop=if id=="dragonfire" then .895 elseif classic then 1.43 elseif id=="toybox_stuffing_burst" then 1.62 elseif id=="toybox_jack_in_the_box" then 2.44 else 2.46
+            local stop=if id=="blossom_break" then 1.13 elseif id=="dragonfire" then .895 elseif classic then 1.43 elseif id=="toybox_stuffing_burst" then 1.62 elseif id=="toybox_jack_in_the_box" then 2.44 else 2.46
             local time=math.min(t,stop)
             if classic then classicStep(time)
             elseif renderer.advance(subject,run,run.start+time) then replay() return end
@@ -77,6 +77,11 @@ function Deaths.binder(view,world,model,camera,id,skin,kit)
                 dist=span*.84*(1-a)+13.3*a
                 at=Vector3.zero
                 tilt=0
+            elseif id=="blossom_break" then
+                local zoom=math.clamp((t-.69)*4,0,1)
+                dist=span*.72-3*math.clamp(t/.50,0,1)+11*zoom
+                at=run.focus
+                tilt=-.29
             elseif id=="dragonfire" then
                 dist=span*.76+8*math.clamp((t-.46)*3,0,1)
                 at=run.focus

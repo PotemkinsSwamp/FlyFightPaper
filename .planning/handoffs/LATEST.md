@@ -1,6 +1,8 @@
 # Latest FlyFightPaper handoffs
 
-START HERE for [Dragonfire](handoff-2026-12-18-update-one-lane-dragonfire.md).
+START HERE for [Blossom Break](handoff-2026-12-18-update-one-lane-blossom-break.md).
+
+Previous [Dragonfire](handoff-2026-12-18-update-one-lane-dragonfire.md).
 
 Previous [the Looks binder](handoff-2026-12-18-update-one-lane-looks.md).
 

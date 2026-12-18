@@ -5,6 +5,8 @@ Shots and crashes take health. Grazing a wall or the train's side at a shallow a
 
 ## Where it stands (2026-10-18)
 
+**Update 1 FlightTest, 2026-12-18.** [Blossom Break](../../future/update-one/fold-effects/README.md#blossom-break) folds a copy of the plane into a bud and opens the Crane's paper flowers. [Flight and load checks](../playtests/2026-12-18-blossom-break.md).
+
 **Update 1 FlightTest, 2026-12-18.** [Dragonfire](../../future/update-one/fold-effects/README.md#dragonfire) reuses the Dragon Embers coins. The heat and camera impact only play for the defeated pilot. [Tests](../playtests/2026-12-18-dragonfire.md).
 
 **Update 1 FlightTest, 2026-12-18.** [Mint Condition](../../future/update-one/fold-effects/README.md#mint-condition) uses the defeated pilot's visible aircraft and one adjustable plastic shell. [Scope](../decisions/2026-12-18-mint.md) and [test record](../playtests/2026-12-18-mint.md).

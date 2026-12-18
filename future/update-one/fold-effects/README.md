@@ -10,6 +10,16 @@ From the desk use Dev > Match > Test Jack in the Box or Test Stuffing Burst. Thi
 
 In the main menu, open Free Stage 35 or Premium Stage 45 in Flight Pass to equip an earned effect or go back to Classic. Jack takes priority once earned if the player has never made a selection. Explicit choices always take priority, including Classic. The new Looks binder is still a separate concept.
 
+## Blossom Break
+
+Choose Dev > Looks > Test Blossom Break at the desk to see an enemy use the Crane fold. On the unlocked trial account choose Customize > Looks > Fold Effects to replay or equip it for solo crashes and outgoing folds. The temporary print comes from Cherry Petals. No new unlock or purchase.
+
+[BlossomBreak.luau](BlossomBreak.luau) hinges the copied wings, tucks nose and tail into the center, then closes a bud around the last folds. After a pause the flowers open in a burst at 0.69 seconds. Paper snaps, recoil, a pink flash and a shower of loose petals mark the impact. The lens punch and kick respect Reduced Shake. Fold Cam waits for the presentation. [Test results](../../../docs/playtests/2026-12-18-blossom-break.md).
+
+The three heads reuse the [measured Crane weapon](../../../.planning/skins/crane/gun/stem/build.py). [extract.py](crane/extract.py) runs in background Blender and retains the folded fronts, reverse flaps, gold center and UVs up to the stem boundary. The closed [bud](crane/Bud.mesh) has 100 triangles. The [half-open](crane/Half.mesh) and [full](crane/Bloom.mesh) heads each have 230. [stage.py](crane/stage.py) reuses the original paper drawing paths to produce [rose paper](crane/Rose.png) alongside the Crane's indigo paper.
+
+After Studio updates run `python -B future/update-one/fold-effects/crane/stage.py --local-content "<Studio version>/content"` from this checkout. Only add `--draw-rose` when rebuilding the rose material. These are local review assets. Keep the temporary paths out of any release. Exercise the saved build with `check.py --crane` and `check.py --crane --low`.
+
 ## Dragonfire
 
 From the desk in ThreeMaps use Dev > Looks > Test Dragonfire to be folded by a bot. For outgoing folds and solo collisions, use the unlocked trial profile and Customize > Looks > Fold Effects > Dragonfire. The bot selector can also cycle to Dragonfire. This is a session preview with a temporary Dragon Embers print. No new item or permanent grant.

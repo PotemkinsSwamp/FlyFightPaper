@@ -35,7 +35,7 @@ def harness():
                             "function Stuffing.clearBench() container:Destroy() end\nfunction Stuffing.isPlush(model)")
     source = source.replace("local snd=require(script.Parent.Audio).play(q[2],v.cf.Position,155,nil,q[4])", "local snd=nil")
     source = source.replace("local snd=require(script.Parent.Audio).play(cue[2],v.at,155,nil,cue[4])", "local snd=nil")
-    if '--dragon' in sys.argv:
+    if '--dragon' in sys.argv or '--crane' in sys.argv:
         source = source.replace('if mine then\n        v.grade=', 'if false then\n        v.grade=')
     if '--low' in sys.argv:
         # Exercise reduced geometry without changing the player's graphics settings.
@@ -61,6 +61,7 @@ return Effects
     return ('assert(game.PlaceId==0 and game:GetService("RunService"):IsStudio())\n'
             'local script=game.Players.LocalPlayer.PlayerScripts.FlyFightPaper.PlaneDeaths\n'
             + source + '\nlocal benchCatalog=Folds.benchCatalog\n'
+            + ('local benchCrane=true\n' if '--crane' in sys.argv else 'local benchCrane=false\n')
             + ('local benchDragon=true\n' if '--dragon' in sys.argv else 'local benchDragon=false\n')
             + ('local benchMint=true\n' if '--mint' in sys.argv else 'local benchMint=false\n')
             + ('local benchJack=true\n' if '--jack' in sys.argv else 'local benchJack=false\n')

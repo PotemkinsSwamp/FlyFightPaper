@@ -20,23 +20,24 @@ scene.Parent=workspace
 local models=Instance.new("Folder",scene)
 folder=Instance.new("Folder",scene)
 solid.FilterDescendantsInstances={workspace.Arena}
-local id=if benchDragon then "dragonfire" elseif benchMint then "toybox_mint_condition" elseif benchJack then "toybox_jack_in_the_box" else "toybox_stuffing_burst"
+local id=if benchCrane then "blossom_break" elseif benchDragon then "dragonfire" elseif benchMint then "toybox_mint_condition" elseif benchJack then "toybox_jack_in_the_box" else "toybox_stuffing_burst"
 report.effect=id
 local function run()
     local roster={}
-    -- Studio's command environment loads separate modules. Supply the same
-    -- coin used by the running trail without starting a second trail system.
-    if benchDragon then
+    -- The test VM has its own trail cache. Share the same mesh IDs as flight.
+    if benchDragon or benchCrane then
         local mesh=require(script.Parent.PlaneTrails).meshShapes
-        if not mesh.coin then
-            local id=require(Root.Generated.Trails).meshes.coin
-            local coin=game:GetService("AssetService"):CreateMeshPartAsync(Content.fromUri("rbxassetid://"..id))
-            coin.Anchored,coin.CanCollide,coin.CanQuery,coin.CanTouch=true,false,false,false
-            local s=coin.Size
-            mesh.coin={part=coin,unit=s/math.max(s.X,s.Y,s.Z)}
+        local names=if benchCrane then {"petal"} else {"coin"}
+        for _,name in names do
+            if mesh[name] then continue end
+            local id=require(Root.Generated.Trails).meshes[name]
+            local part=game:GetService("AssetService"):CreateMeshPartAsync(Content.fromUri("rbxassetid://"..id))
+            part.Anchored,part.CanCollide,part.CanQuery,part.CanTouch=true,false,false,false
+            local s=part.Size
+            mesh[name]={part=part,unit=s/math.max(s.X,s.Y,s.Z)}
             scene.Destroying:Connect(function()
-                if mesh.coin and mesh.coin.part==coin then mesh.coin=nil end
-                coin:Destroy()
+                if mesh[name] and mesh[name].part==part then mesh[name]=nil end
+                part:Destroy()
             end)
         end
     end
@@ -153,6 +154,24 @@ local function run()
             step(1/60)
             ms+=os.clock()-now
             frames+=1
+            if benchCrane and now-t>1.1 and not res.verified then
+                local n=0
+                for _,group in folder:GetChildren() do
+                    if group.Name~="BlossomBreak" then continue end
+                    local flowers,leaves=0,0
+                    for _,part in group:GetChildren() do
+                        if part:IsA("BasePart") then
+                            assert(part.Anchored and not (part.CanTouch or part.CanQuery or part.CanCollide))
+                            if part.Name=="CraneBloom" and part.Transparency<.3 then flowers+=1 end
+                            if part.Name=="SakuraLeaf" and part.Transparency<.3 then leaves+=1 end
+                        end
+                    end
+                    assert(group:FindFirstChild("CraneBud") and flowers>=10 and leaves>=12)
+                    n+=1
+                end
+                assert(n==res.budget.active)
+                res.verified=n
+            end
             if benchDragon and now-t>.8 and not res.verified then
                 local sceneCount=0
                 for _,group in folder:GetChildren() do
@@ -188,7 +207,8 @@ local function run()
                 for k,num in peak() do res.peak[k]=math.max(res.peak[k],num) end
             end
         until os.clock()-t>3.04
-        if benchMint or benchDragon then assert(res.verified) end
+        if benchMint or benchDragon or benchCrane then assert(res.verified) end
+        if benchCrane then assert(not workspace.CurrentCamera:FindFirstChild("BlossomLight")) end
         if benchDragon then assert(not workspace.CurrentCamera:FindFirstChild("DragonHeat")) end
         res.frames=frames
         res.tickUs=math.round(ms*1e6/frames)
