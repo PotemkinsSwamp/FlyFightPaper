@@ -20,3 +20,9 @@ Three waves of twelve local requests on each setting checked collision flags, vi
 | Forced low | 2 | 116 | 0.31 to 0.40 ms |
 
 Every wave ended with zero visible parts. Final active effects, renderers and pooled parts were all zero. Physical phones, unusual custom kits and a remote player remain untested.
+
+## Uneven growth revision
+
+Alan still saw a uniform sheet. The first side check of the new clusters showed air under some of the roots. Measured the Crystal Jet's upper and lower surfaces and moved those roots inside. Compared the held pose from two directions, then ran the desk bot again. This flight showed 4 pieces at 0.23 seconds, 32 at 0.45 and 78 at 0.88. The camera switched at 2.79 seconds after cleanup. All 19 shapes passed both full and reduced presentations. The profile checks now test distinct growth angles, varied lengths, staggered timing and movement away from buried roots.
+
+With 12 local requests in each of three waves, normal quality peaked at 242 visible parts and 0.59 to 0.66 ms per effect step. Forced low peaked at 114 and 0.27 to 0.28 ms. All six waves cleared. The effect cache was empty after each run.

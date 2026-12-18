@@ -7,7 +7,7 @@ local scene=Instance.new("Folder",workspace)
 folder=scene
 solid.FilterDescendantsInstances={workspace.Arena}
 
-local function test(id)
+local function test(id,detailed)
  local m=Instance.new("Model",scene)
  m.Name="study"
  local root=Instance.new("Part",m)
@@ -24,6 +24,7 @@ local function test(id)
  m:SetAttribute("LoadoutData",pilot:GetAttribute("LoadoutData"))
  if id~="paper" then m:SetAttribute("Skin",id) assert(skins.wear(m,id),"wear") end
  local effect=benchCrystal and "crystallized" or "toybox_mint_condition"
+ if detailed then m:SetAttribute("FoldOwner",tostring(game.Players.LocalPlayer.UserId)) end
  m:SetAttribute("FoldEquipped",effect) m:SetAttribute("FoldFinish",effect)
  Folds.scan(scene,true,os.clock())
  if not out.paper then task.wait(1) end
@@ -35,7 +36,22 @@ local function test(id)
   Folds.step(v.start+.11)
   local partial=0
   for _,q in v.gems do if q.p.Transparency<.95 then partial+=1 end end
-  assert(partial<#v.gems,"Unstaggered growth")
+  assert(partial>0 and partial<#v.gems,"Unstaggered growth")
+  local highest,side,below,longest,shortest=0,0,0,0,math.huge
+  for _,q in v.gems do
+   local axis=q.offset.Unit
+   highest=math.max(highest,axis.Y)
+   if q.main and math.abs(axis.Y)<.40 then side+=1 end
+   if q.main and axis.Y<0 then below+=1 end
+   longest=math.max(longest,q.sz.Z)
+   shortest=math.min(shortest,q.sz.Z)
+   if q.main and q.p.Transparency<.95 then
+    local center=v.startFrame:Lerp(v.locked,(.11/.62)^2*(3-2*.11/.62)):PointToObjectSpace(q.p.Position)
+    assert((center-q.root):FuzzyEq(q.offset*(q.p.Size.Z/q.sz.Z),.003),id.." detached growth")
+   end
+  end
+  assert(highest>.85 and side>=2 and (v.cheap or below>=3),id.." uniform growth axes")
+  assert(longest>3*shortest and #v.gems<=(v.cheap and 35 or 95),id.." crystal sizes or budget")
   Folds.step(v.start+.94)
   local pose=v.hull[1].p.CFrame
   for _,q in v.gems do assert(q.p.Transparency<.2,id.." missing facet") end
@@ -44,7 +60,12 @@ local function test(id)
   assert(v.lines[1].p.Transparency<.1 and not v.broken)
   Folds.step(v.start+1.6)
   assert(v.broken and #v.hull==0 and v.lines[1].p.Transparency==1)
-  out[id]=#v.gems
+  if detailed then
+   assert(not v.cheap,id.." full check needs normal quality")
+   out[id]={reduced=out[id],full=#v.gems}
+  else
+   out[id]=#v.gems
+  end
   Folds.step(v.start+3)
   assert(m:GetAttribute("FoldVisualDone"))
   m:Destroy()
@@ -100,6 +121,10 @@ end
 local ok,msg=pcall(function()
  test("paper")
  for id in fits do test(id) end
+ if benchCrystal and Root:GetAttribute("Quality")~="Low" then
+  test("paper",true)
+  for id in fits do test(id,true) end
+ end
 end)
 Folds.step(os.clock()+5)
 Folds.scan(scene,false,os.clock()+6)

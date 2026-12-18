@@ -93,7 +93,7 @@ function Stuffing.need(on)
     factories=[]
     for key,body in [('stuffing_burst',src), ('jack_in_the_box',(folder/'Jack.luau').read_text()), ('mint_condition',mint)]:
         factories.append('factories.toybox_'+key+'=function(props)\n'+body+'\nend')
-    factories.append('factories.crystallized=function(props)\n'+(folder/'Crystallized.luau').read_text()+'\nend')
+    factories.append('factories.crystallized=function(props)\n'+(folder/'Crystallized.luau').read_text().replace('JET_SURFACE',(folder/'crystal-surface.json').read_text())+'\nend')
     factories.append('factories.moofo=function(props)\n'+(folder/'MooFO.luau').read_text()+'\nend')
     factories.append('factories.pixel_panic=function(props)\n'+(folder/'PixelPanic.luau').read_text()+'\nend')
     factories.append('factories.blossom_break=function(props)\n'+(folder/'BlossomBreak.luau').read_text()+'\nend')

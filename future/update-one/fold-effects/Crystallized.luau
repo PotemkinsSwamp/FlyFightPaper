@@ -12,6 +12,7 @@ local function ease(t) t=ramp(t) return t*t*(3-2*t) end
 local function ink(k)
     return ice:Lerp(blue,ramp(k*2.65)):Lerp(violet,ramp((k-.35)*2.9)):Lerp(pink,ramp((k-.65)*3))
 end
+local jetSurface=game:GetService("HttpService"):JSONDecode([==[JET_SURFACE]==])
 local shapes,widths,heights
 function Gem.prepare()
     shapes=require(script.Parent.PlaneTrails).meshShapes
@@ -34,17 +35,20 @@ local function take(v,key,template)
     return p
 end
 local function measure(v,parts,cf,id)
+    v.isJet=id=="crystal_jet"
     local lo,hi=V(1e4,1e4,1e4),V(-1e4,-1e4,-1e4)
     for _,p in parts do
         local h=cf:ToObjectSpace(p.CFrame)
         local d=p.Size*.5
         local extent=h.XVector:Abs()*d.X+h.YVector:Abs()*d.Y+h.ZVector:Abs()*d.Z
-        lo=lo:Min(h.Position-extent)
-        hi=hi:Max(h.Position+extent)
+        if not (v.isJet and p.Name:match("^Skin%-stone")) then
+            lo=lo:Min(h.Position-extent)
+            hi=hi:Max(h.Position+extent)
+        end
         p.Parent=v.group
         table.insert(v.hull,{p=p,frame=h,alpha=p.Transparency,tint=p.Color})
     end
-    if #parts==0 then lo,hi=V(-7,-1,-8),V(7,2,8) end
+    if hi.X<lo.X then lo,hi=V(-7,-1,-8),V(7,2,8) end
     local size=hi-lo
     local mid=(hi+lo)*.5
     v.at=cf:PointToWorldSpace(mid)
@@ -70,10 +74,24 @@ local function surface(v,u,x)
         return row[1]+(row[2]-row[1])*ease((math.abs(x)-.12)/.5)
     end
     local roof=height(v.heights[i])*(1-t)+height(v.heights[i+1])*t
-    return V(width*x,(roof*.01-.5)*v.depth,(u-.5)*v.len),width
+    local floor=math.min(roof-4,50-math.min(27,48*v.unit/v.depth))
+    if v.isJet then
+        -- Each sample is the lower and upper skin at this fraction of span.
+        -- The packaging profile has clearance above and beyond the jagged wing.
+        local row=jetSurface[math.clamp(math.round(u*32),1,#jetSurface)]
+        local col=math.min(10,math.round(math.abs(x)*10)+1)
+        while col>1 and not row[col] do
+            col-=1
+            x=math.sign(x)*(col-1)*.1
+        end
+        floor,roof=row[col][1],row[col][2]
+    end
+    return V(width*x,(roof*.01-.5)*v.depth,(u-.5)*v.len),(floor*.01-.5)*v.depth
 end
 
-local function shard(v,pos,axis,sz,at,k,sliver)
+-- Each group has one fault in the hull. Crystals share the buried foot
+-- of the fault, but fan out in their own directions and grow at different rates.
+local function shard(v,root,axis,length,width,at,k,main)
     local mesh=shapes.crystal_chip
     local p=take(v,mesh and "GemShard" or "GemFallback",mesh and mesh.part)
     if not mesh then
@@ -81,76 +99,116 @@ local function shard(v,pos,axis,sz,at,k,sliver)
         wedge.MeshType=Enum.MeshType.Wedge
     end
     local tint=ink(k)
-    local dir=(pos/v.len*2.1+rng:NextUnitVector()*.93+axis.Unit*.57).Unit
-    local twist=rng:NextUnitVector()*range(3.6,10)
-    local rot=CFrame.lookAt(Vector3.zero,axis)*R(0,0,sliver and range(-2.6,2.6) or range(-.34,.34))
-    local color=if mesh then white:Lerp(tint,.68) else tint
+    local dir=(root/v.len*1.9+rng:NextUnitVector()*.93+axis*.63).Unit
+    local sz=V(width,width*range(.59,.97),length)
+    local rot=CFrame.lookAt(Vector3.zero,axis)*R(0,0,range(-math.pi,math.pi))
+    local color=if mesh then white:Lerp(tint,range(.40,.76)) else tint
     p.Material=Enum.Material.SmoothPlastic
-    p.Reflectance=.045
+    p.Reflectance=.068
     p.Color=color
-    local q={p=p,localPos=pos,rot=rot,sz=sz,at=at,ink=color,tint=tint,sliver=sliver,
-        spin=twist,vel=dir*range(28,69)+V(0,range(5,17),0),life=range(.76,1.31)}
+    local duration=if main then range(.25,.36) else range(.12,.25)
+    local offset=axis*(length*range(.31,.385))
+    local q={p=p,root=root,offset=offset,localPos=root+offset,rot=rot,sz=sz,at=math.min(at,.90-duration),
+        duration=duration,ink=color,main=main,spin=rng:NextUnitVector()*range(3.6,10),
+        vel=dir*range(28,69)+V(0,range(5,17),0),life=range(.76,1.31)}
     table.insert(v.gems,q)
 end
-local function coat(v)
+
+local function grow(v)
     local s=v.unit
-    local step=v.cheap and 2 or 1
-    for row=1,15,step do
-        local u=row/16
-        local _,width=surface(v,u,0)
-        local count=math.min(v.cheap and 2 or 4,math.floor(width/(1.61*s)))
-        local spread=width/(count+.53)
-        for j=-count,count do
-            local x=j/(count+.48)
-            local point=surface(v,u+range(-.018,.018),x)
-            local along=(u-.45)*2
-            local a=math.abs(point.X)/v.half
-            local dist=ramp(math.sqrt(a*a+along*along*.46))
-            local len=(v.len/16)*range(1.75,3.25)*(v.cheap and 1.36 or 1)
-            local axis=V(x*.81+range(-.42,.42),range(-.11,.29),if u<.42 then -1 else 1)
-            if (row+j)%3==1 then axis=-axis end
-            local w=math.clamp(spread*range(1.17,1.56),.48*s,2.91*s)
-            local hue=math.clamp(a*1.11+range(-.054,.054),.01,1)
-            shard(v,point-V(0,range(.015,.18)*s,0),axis,V(w,range(.52,1.19)*s,len),
-                .035+dist*.535,hue,false)
+    local sites={}
+    local prominent=rng:NextNumber()<.5 and -1 or 1
+    local function site(u,x,length,lean,side,delay,under,parent)
+        local pos,floor=surface(v,u,x)
+        local sign=under and -1 or 1
+        local inset=math.min((pos.Y-floor)*.34,.29*s)
+        local footY=if under then floor+inset else pos.Y-inset
+        local base=V(pos.X,footY,pos.Z)
+        local angle=side+range(-.41,.41)
+        local axis=V(math.cos(angle)*math.sin(lean),sign*math.cos(lean),math.sin(angle)*math.sin(lean))
+        local across=math.abs(pos.X)/v.half
+        local hue=ramp(across*1.05+range(-.09,.09))
+        local group={base=base,axis=axis,len=length*s,t=delay,hue=hue,sign=sign,u=u,x=x,parent=parent}
+        table.insert(sites,group)
+        return group
+    end
+
+    -- Stagger the branches on opposite wings. Their tips lean well out
+    -- beyond the surface while the fuselage and both wing edges remain visible.
+    local shoulder=range(.47,.62)
+    site(shoulder,range(-.10,.10),range(5.3,6.65),range(.24,.52),range(-2.8,-.4),.005)
+    site(range(.20,.34),range(-.24,.30),range(2.55,4.1),range(.90,1.31),-1.57,range(.21,.36))
+    site(range(.77,.89),range(-.085,.085),range(2.7,4.35),range(.51,1.19),1.57,range(.19,.32))
+    for _,hand in {-1,1} do
+        local outward=hand==1 and 0 or math.pi
+        local big=hand==prominent
+        local branch=site(range(.54,.73),hand*range(.31,.52),big and range(4.3,5.7) or range(2.7,3.72),
+            big and range(.53,.89) or range(.89,1.27),outward+hand*range(-.9,.60),range(.11,.24))
+        local outer=site(range(.70,.78),hand*range(.56,.74),big and range(1.9,3.0) or range(3.6,4.84),
+            range(.32,1.21),outward+hand*range(-.41,1.10),range(.32,.49),false,branch)
+        -- Side shoots break the outline rather than lying flat on the deck.
+        site(range(.62,.74),hand*range(.70,.80),range(2.02,3.97),range(1.18,1.51),outward-hand*.6,range(.41,.59),false,outer)
+        if not v.cheap then
+            site(range(.62,.78),hand*range(.32,.72),range(2.1,3.9),range(.36,1.12),outward,range(.33,.54),true)
         end
     end
-    -- A low crest over the spine, with angled splinters at the shoulders.
-    for i=1,(v.cheap and 6 or 16) do
-        local u=range(.31,.89)
-        local x=range(.045,.87)*(i%2==0 and -1 or 1)
-        local pos=surface(v,u,x)
-        local axis=V(x*1.2,range(.55,1),range(.45,1.18)).Unit
-        local len=s*range(1.55,3.42)
-        shard(v,pos+axis*len*.28,axis,V(.32*len,.27*len,len),
-            .08+.47*math.abs(x),math.abs(x),true)
+    if not v.cheap then
+        site(range(.37,.47),range(-.16,.18),range(1.6,2.8),range(.23,1.1),range(0,6),.20,true)
+        site(range(.70,.83),range(-.12,.12),range(2.3,3.48),range(.35,.85),range(0,6),.31,true)
+        site(range(.38,.47),-prominent*range(.35,.61),range(2.1,3.69),range(.7,1.36),range(0,6),range(.32,.45))
     end
+
+    for _,g in sites do
+        local depth=g.len*range(.235,.36)
+        shard(v,g.base,g.axis,g.len,depth,g.t,g.hue,true)
+        -- Short broad facets bridge some of the gaps, without a solid cap.
+        if g.sign>0 and (not v.cheap or not g.parent) then
+            local to=(g.parent or sites[1]).base-g.base
+            if to.Magnitude<.5 then to=sites[3].base-g.base end
+            local ray=(to.Unit+V(range(-.25,.25),range(.18,.47),range(-.25,.25))).Unit
+            local length=math.clamp(to.Magnitude*range(.65,1.25),1.5*s,3.6*s)
+            shard(v,g.base,ray,length,range(.78,1.46)*s,g.t+range(.04,.12),g.hue*.86,false)
+        end
+        local basis=CFrame.lookAt(Vector3.zero,g.axis)
+        local count=if v.cheap then 2 elseif g.sign<0 then 2 else rng:NextInteger(3,6)
+        local phase=range(0,math.pi*2)
+        for j=1,count do
+            local angle=phase+j*2.4+range(-.48,.48)
+            local around=basis.RightVector*math.cos(angle)+basis.UpVector*math.sin(angle)
+            local tilt=range(.38,1.28)
+            local ray=(g.axis+around*tilt).Unit
+            ray=V(ray.X,g.sign*math.max(.09,math.abs(ray.Y)),ray.Z).Unit
+            local start=g.base+V(around.X,0,around.Z)*depth*range(.07,.29)
+            local len=g.len*range(.27,.81)
+            shard(v,start,ray,len,len*range(.22,.61),g.t+range(.045,.183),ramp(g.hue+range(-.17,.22)),false)
+        end
+    end
+    return sites
 end
 
--- Branch the light across the frozen upper faces, out from one fissure.
-local function veins(v)
-    local function trace(nodes,start,step,thin)
-        local prev
-        for i,n in nodes do
-            local point=surface(v,n[1],n[2])+V(0,.48*v.unit,0)
-            if prev then
+-- Crack fronts join the actual growth sites. Trace along the measured
+-- roof between them so that a split follows the shape under its cluster.
+local function veins(v,sites)
+    for i=2,#sites do
+        local target=sites[i]
+        if target.sign<0 then continue end
+        local origin=target.parent or sites[1]
+        local count=if v.cheap then 2 else 4
+        local start=crack+origin.t*.58
+        local a=surface(v,origin.u,origin.x)+V(0,.075*v.unit,0)
+        for j=1,count do
+            local t=j/count
+            local spread=j==count and 0 or range(-.075,.075)
+            local u=origin.u+(target.u-origin.u)*t+spread*.46
+            local x=origin.x+(target.x-origin.x)*t+spread
+            local b=surface(v,u,x)+V(0,.075*v.unit,0)
+            if (b-a).Magnitude>.02 then
                 local p=take(v,"GemFault")
                 p.Material=Enum.Material.Neon
                 p.Color=ice
-                table.insert(v.lines,{p=p,a=prev,b=point,start=start+(i-2)*step,thin=thin})
+                table.insert(v.lines,{p=p,a=a,b=b,start=start+(j-1)*.029,thin=target.parent~=nil})
             end
-            prev=point
-        end
-    end
-    trace({{.91,.04},{.81,-.09},{.73,.09},{.64,-.035},{.54,.085},{.45,-.07},{.22,.04},{.07,0}},crack,.042)
-    for _,sign in {-1,1} do
-        local delay=sign<0 and .097 or .132
-        trace({{.73,.09},{.65,.22*sign},{.73,.38*sign},{.70,.56*sign},{.78,.69*sign},{.82,.97*sign}},crack+delay,.034)
-        if not v.cheap then
-            trace({{.73,.38*sign},{.79,.44*sign},{.81,.34*sign},{.90,.57*sign}},crack+delay+.096,.033)
-            trace({{.54,.085},{.55,.52*sign},{.45,.72*sign}},crack+.20,.036,true)
-            trace({{.70,.56*sign},{.64,.72*sign},{.66,.91*sign}},crack+.27,.031,true)
-            trace({{.81,-.09},{.84,.26*sign},{.87,.23*sign},{.9,.25*sign}},crack+.13,.036,true)
+            a=b
         end
     end
 end
@@ -164,7 +222,7 @@ local function freeze(v,t)
         local t0=.07+b.radius*.45
         local k=ease((t-t0)/.24)
         p.CFrame=frame*b.frame
-        if k>.28 and not b.coated then
+        if not v.isJet and k>.28 and not b.coated then
             b.coated=true
             for _,a in p:GetChildren() do
                 if a:IsA("SurfaceAppearance") or a:IsA("Decal") or a:IsA("Texture") then a:Destroy() end
@@ -174,19 +232,20 @@ local function freeze(v,t)
             p.Material=Enum.Material.Glass
             p.Reflectance=.12
         end
-        p.Color=b.tint:Lerp(b.ink,k):Lerp(white,flash*.5)
-        p.Transparency=b.alpha+(1-b.alpha)*k*.24
+        p.Color=b.tint:Lerp(b.ink,v.isJet and k*.14 or k):Lerp(white,flash*.5)
+        p.Transparency=b.alpha+(1-b.alpha)*k*(v.isJet and .04 or .16)
     end
     for _,q in v.gems do
-        local k=ease((t-q.at)/.26)
+        local k=ease((t-q.at)/q.duration)
         if k<=0 then continue end
         local p=q.p
-        local rise=if q.sliver then q.sz.Z*.29 else .29*v.unit
-        p.Size=q.sz*math.max(.03,k)
-        p.CFrame=frame*C(q.localPos-V(0,rise*(1-k),0))*q.rot
+        -- Grow from the buried foot along this crystal's own axis.
+        local width=.12+.88*k^.72
+        p.Size=q.sz*V(width,width,math.max(.015,k))
+        p.CFrame=frame*C(q.root+q.offset*k)*q.rot
         p.Color=q.ink:Lerp(white,flash*.84)
-        p.Material=if (k<.83 or flash>.47 or (q.sliver and q.tint.R<.5)) then Enum.Material.Neon else Enum.Material.SmoothPlastic
-        p.Transparency=1-k*(q.sliver and .91 or 1)
+        p.Material=if (k<.67 or flash>.55) then Enum.Material.Neon else Enum.Material.SmoothPlastic
+        p.Transparency=1-k*(q.main and .97 or .89)
     end
     for _,q in v.lines do
         local k=ease((t-q.start)/.06)
@@ -245,7 +304,7 @@ local function fly(v,t)
         local p=q.p
         local fade=ease((t-q.life+.29)/.29)
         local r=q.spin*(t+.13*split)
-        p.Size=q.sz*V(1-.46*split,1-.10*split,1-.12*split)*(1-.72*fade)
+        p.Size=q.sz*V(1-.19*split,1-.13*split,1-.29*split)*(1-.72*fade)
         p.CFrame=C(q.pos)*v.locked.Rotation*q.rot*R(r.X,r.Y,r.Z)
         p.Color=white:Lerp(q.ink,ramp(t*6))
         local glint=math.abs(p.CFrame.UpVector:Dot(v.lightDir))^36
@@ -309,8 +368,7 @@ function Gem.start(model,cf,parts,parent,cheap)
     v.locked=CFrame.lookAt(v.at,v.at+(f.Magnitude>.01 and f.Unit or -Vector3.zAxis))*R(.23,-.40,-.14)
     v.lightDir=v.locked:VectorToWorldSpace(V(-.42,.81,.42).Unit)
     v.focus=v.at
-    coat(v)
-    veins(v)
+    veins(v,grow(v))
     local lamp=Instance.new("Part")
     lamp.Name="CrystalHeart"
     lamp.Transparency=1
