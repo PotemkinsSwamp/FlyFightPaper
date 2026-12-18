@@ -15,11 +15,11 @@ Previous (marketing): [three clips final, page music next](handoff-2026-12-16-15
 
 [First Fold trails saved](handoff-2026-12-09-1629-trails-lane-first-fold-saved.md). Cloud version 1623 includes Dragon gold and ash, unpublished. Next check ordinary equipment with two players.
 
-[Current beta handoff](handoff-2026-12-17-2325-beta-lane-desk-pit-stop-mockup-next.md)
+[Current beta handoff](handoff-2026-12-17-2355-beta-lane-pit-stop-screen-picked.md)
 
-★ START HERE (beta): goal: the beta is ready to open to strangers. Later and the repair/refuel are in and approved; First Fold saved (version 2109). Next: a clickable mock-up of a calmer desk (one Pit stop button opening a sheet with the five planes, a big preview photo and stats), built from the game's real UI pictures, for Alan to perfect; then build it with the free pit stop rule (no paid Full refold). Holds: uploads, place saves, publish, the live testers' list, the shop and prices, taking the screen while he is at the PC, new mechanics or numbers he hasn't asked for.
+★ START HERE (beta): goal: the beta is ready to open to strangers. Alan picked the pit stop screen in the mock-up (desk layout A with Pit stop left of LAUNCH, the friends tag in the bottom-right corner, the sheet on cream paper with the photos on a cork strip). Next: his yes to the exact swap rule, then build the screen and the free swap together; he wants the build now. Holds: uploads, place saves, publish, the live testers' list, the shop and prices, taking the screen while he is at the PC, new mechanics or numbers he hasn't asked for.
 
-Previous (beta): [repair and refuel half built](handoff-2026-12-17-0148-beta-lane-repair-and-refuel-half-built.md)
+Previous (beta): [desk becomes a pit stop, mock-up next](handoff-2026-12-17-2325-beta-lane-desk-pit-stop-mockup-next.md)
 
 ★ START HERE (skins, small fixes): [Race Car and Shark Jet have their shadow back, skins that load in flight sit right](handoff-2026-12-16-0403-skins-lane-shadow-and-in-flight-skins-fixed.md). Next: one look in First Fold when main is next synced there. Holds: code into First Fold, saves, publishing.
 

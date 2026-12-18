@@ -2574,3 +2574,7 @@ Back to [HOME](../HOME.md)
 - **Testing a save partway through** (2026-12-15): push a temporary `ProfileSchema` with the wanted starting values into Studio only, play, then push the repo's file back and search Studio for the marker before leaving.
 - **Cut a menu picture from its packed sheet** (2026-12-16): `first/LoadingFirst` points every label at the packed copy and resets `ImageRectOffset`/`ImageRectSize`, so a cut set on the picture is lost and the whole picture is squeezed in. Look the picture up in `first/UISheets` and cut from that sheet (`Scoreboard.dress`). A cut with a negative width mirrors it.
 - **Look in `assets/ui/*/ready` on one contact sheet before asking for new art** (2026-12-16): the desk menu's strips have no pins, the Hangar's white label takes any tint, and the pins are pictures of their own.
+- **Real plane pictures without a Play** (2026-12-17): in Edit, `Aircraft.build` each loadout into a temporary folder 8,000
+  studs up (a schoolyard model sits near 3,000), move it with `PivotTo(GetPivot() + offset)` (a bare `CFrame.new(pos)` turns
+  the plane round), stand a part behind it with a SurfaceGui frame of pure green at `LightInfluence = 0`, and `screen_capture`
+  from the desk photo's camera angles; key the green out with PIL. Delete the folder after: nothing to save.
