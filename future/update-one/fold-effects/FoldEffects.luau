@@ -44,6 +44,18 @@ local function newPool()
 end
 
 -- Factories define motion and materials only. Called after joining, or on a late fold.
+-- Mint and Crystallized sample the same measured hull. Decode only
+-- when a participating effect is actually requested.
+local spans,roofs
+local function aircraftProfiles()
+    if not spans then
+        local json=game:GetService("HttpService")
+        spans=json:JSONDecode([==[MINT_WIDTHS]==])
+        roofs=json:JSONDecode([==[MINT_HEIGHTS]==])
+    end
+    return spans,roofs
+end
+
 -- REGISTER_EFFECTS
 
 local function acquire(id,now)

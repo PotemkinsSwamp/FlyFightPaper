@@ -5,6 +5,8 @@ Shots and crashes take health. Grazing a wall or the train's side at a shallow a
 
 ## Where it stands (2026-10-18)
 
+**Update 1 FlightTest, 2026-12-18.** [Crystallized](../../future/update-one/fold-effects/README.md#crystallized) uses the fitted aircraft outline and the Shard Dust crystal. [Checks](../playtests/2026-12-18-crystallized.md).
+
 **Update 1 FlightTest, 2026-12-18.** [MooFO](../../future/update-one/fold-effects/README.md#moofo) uses the Beam Rings cow and the defeated aircraft. [Tests](../playtests/2026-12-18-moofo.md).
 
 **Update 1 FlightTest, 2026-12-18.** [Pixel Panic](../../future/update-one/fold-effects/README.md#pixel-panic) breaks the aircraft into colored cubes. [Studio checks](../playtests/2026-12-18-pixel-panic.md).

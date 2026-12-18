@@ -2,8 +2,7 @@
 local Mint={needsPlane=true}
 local asset=game:GetService("AssetService")
 local uri="rbxasset://textures/mint_review/"
-local fitTable=game:GetService("HttpService"):JSONDecode([==[MINT_WIDTHS]==])
-local heights=game:GetService("HttpService"):JSONDecode([==[MINT_HEIGHTS]==])
+local fitTable,heights=aircraftProfiles()
 local V,C,R=Vector3.new,CFrame.new,CFrame.Angles
 local pi=math.pi
 local function ease(t,a,b)

@@ -23,12 +23,33 @@ local function test(id)
  end end
  m:SetAttribute("LoadoutData",pilot:GetAttribute("LoadoutData"))
  if id~="paper" then m:SetAttribute("Skin",id) assert(skins.wear(m,id),"wear") end
- m:SetAttribute("FoldEquipped","toybox_mint_condition") m:SetAttribute("FoldFinish","toybox_mint_condition")
+ local effect=benchCrystal and "crystallized" or "toybox_mint_condition"
+ m:SetAttribute("FoldEquipped",effect) m:SetAttribute("FoldFinish",effect)
  Folds.scan(scene,true,os.clock())
  if not out.paper then task.wait(1) end
  Folds.play(m,root.CFrame) Folds.flush()
  local v=Folds.peek(m)
  assert(v,"no state")
+ if benchCrystal then
+  assert(#v.hull>0 and v.len>2 and v.half>1,id.." missing silhouette")
+  Folds.step(v.start+.11)
+  local partial=0
+  for _,q in v.gems do if q.p.Transparency<.95 then partial+=1 end end
+  assert(partial<#v.gems,"Unstaggered growth")
+  Folds.step(v.start+.94)
+  local pose=v.hull[1].p.CFrame
+  for _,q in v.gems do assert(q.p.Transparency<.2,id.." missing facet") end
+  Folds.step(v.start+1.36)
+  assert(pose:FuzzyEq(v.hull[1].p.CFrame,.001),id.." moved during hold")
+  assert(v.lines[1].p.Transparency<.1 and not v.broken)
+  Folds.step(v.start+1.6)
+  assert(v.broken and #v.hull==0 and v.lines[1].p.Transparency==1)
+  out[id]=#v.gems
+  Folds.step(v.start+3)
+  assert(m:GetAttribute("FoldVisualDone"))
+  m:Destroy()
+  return
+ end
  -- Measure relative to the moving board, so camera motion alone cannot pass.
  local function pose(t)
   Folds.step(v.start+t)

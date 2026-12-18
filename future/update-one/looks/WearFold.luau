@@ -10,7 +10,7 @@
     if current and current.model then current.model:SetAttribute("FoldEquipped",combat.foldFor(current)) end
     self:sendProfile(player)
    end
-   if value=="moofo" or value=="pixel_panic" or value=="blossom_break" or value=="dragonfire" or value=="toybox_mint_condition" then
+   if value=="crystallized" or value=="moofo" or value=="pixel_panic" or value=="blossom_break" or value=="dragonfire" or value=="toybox_mint_condition" then
     if player:GetAttribute("DevAll") and player:GetAttribute("Dev") then sync(value=="toybox_mint_condition",value~="toybox_mint_condition" and value or nil) end
     return
    end

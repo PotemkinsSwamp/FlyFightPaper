@@ -20,19 +20,20 @@ scene.Parent=workspace
 local models=Instance.new("Folder",scene)
 folder=Instance.new("Folder",scene)
 solid.FilterDescendantsInstances={workspace.Arena}
-local id=if benchUfo then "moofo" elseif benchPixel then "pixel_panic" elseif benchCrane then "blossom_break" elseif benchDragon then "dragonfire" elseif benchMint then "toybox_mint_condition" elseif benchJack then "toybox_jack_in_the_box" else "toybox_stuffing_burst"
+local id=if benchCrystal then "crystallized" elseif benchUfo then "moofo" elseif benchPixel then "pixel_panic" elseif benchCrane then "blossom_break" elseif benchDragon then "dragonfire" elseif benchMint then "toybox_mint_condition" elseif benchJack then "toybox_jack_in_the_box" else "toybox_stuffing_burst"
 report.effect=id
 local function run()
     local roster={}
     -- The test VM has its own trail cache. Share the same mesh IDs as flight.
-    if benchUfo or benchDragon or benchCrane then
+    if benchCrystal or benchUfo or benchDragon or benchCrane then
         local mesh=require(script.Parent.PlaneTrails).meshShapes
-        local names=if benchUfo then {"beam_ring"} elseif benchCrane then {"petal"} else {"coin"}
+        local names=if benchCrystal then {"crystal_chip"} elseif benchUfo then {"beam_ring"} elseif benchCrane then {"petal"} else {"coin"}
         for _,name in names do
             if mesh[name] then continue end
             local id=require(Root.Generated.Trails).meshes[name]
             local part=game:GetService("AssetService"):CreateMeshPartAsync(Content.fromUri("rbxassetid://"..id))
             part.Anchored,part.CanCollide,part.CanQuery,part.CanTouch=true,false,false,false
+            if benchCrystal then part.TextureID="rbxassetid://"..require(Root.Generated.Trails).meshTextures[name] end
             local s=part.Size
             mesh[name]={part=part,unit=s/math.max(s.X,s.Y,s.Z)}
             scene.Destroying:Connect(function()
@@ -227,6 +228,43 @@ local function run()
                     end
                 end
             end
+            if benchCrystal and now-t>1.28 and not res.frozen then
+                local count=0
+                for _,g in folder:GetChildren() do
+                    if g.Name~="Crystallized" then continue end
+                    local gems,lines=0,0
+                    for _,part in g:GetChildren() do
+                        if part:IsA("BasePart") then
+                            assert(part.Anchored and not (part.CanCollide or part.CanQuery or part.CanTouch))
+                            if part.Name=="GemShard" and part.Transparency<.2 then
+                                assert(part.TextureID~="")
+                                gems+=1
+                            elseif part.Name=="GemFault" and part.Transparency<.2 then lines+=1 end
+                        end
+                    end
+                    assert(gems>=10 and lines>=8,"Missing pre-break plate or fracture")
+                    count+=1
+                end
+                res.frozen=count
+                assert(res.frozen==res.budget.active)
+            end
+            if benchCrystal and now-t>1.91 and not res.verified then
+                local n=0
+                for _,g in folder:GetChildren() do
+                    if g.Name~="Crystallized" then continue end
+                    local lo,hi=Vector3.one*1e6,-Vector3.one*1e6
+                    for _,p in g:GetChildren() do
+                        if not p:IsA("BasePart") or p.Transparency>.8 then continue end
+                        assert(p.Name=="GemShard","Hull or crack still present after break")
+                        lo,hi=lo:Min(p.Position),hi:Max(p.Position)
+                    end
+                    local dim=hi-lo
+                    assert(math.min(dim.X,dim.Y,dim.Z)>3,"Flat projectile spread")
+                    n+=1
+                end
+                assert(n==res.budget.active)
+                res.verified=n
+            end
             if benchPixel and now-t>1.15 and not res.verified then
                 local n=0
                 for _,group in folder:GetChildren() do
@@ -307,7 +345,8 @@ local function run()
                 for k,num in peak() do res.peak[k]=math.max(res.peak[k],num) end
             end
         until os.clock()-t>3.04
-        if benchMint or benchDragon or benchCrane or benchPixel or benchUfo then assert(res.verified) end
+        if benchMint or benchDragon or benchCrane or benchPixel or benchUfo or benchCrystal then assert(res.verified) end
+        if benchCrystal then assert(res.frozen and not workspace.CurrentCamera:FindFirstChild("CrystalFlash")) end
         if benchUfo then assert(not workspace.CurrentCamera:FindFirstChild("TractorLight")) end
         if benchPixel then assert(not workspace.CurrentCamera:FindFirstChild("PixelLight")) end
         if benchCrane then assert(not workspace.CurrentCamera:FindFirstChild("BlossomLight")) end

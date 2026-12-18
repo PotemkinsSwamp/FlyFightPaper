@@ -24,7 +24,7 @@ def install(module,patch,read=lambda field:field.text):
     before('RoundRuntime','  self.profileView:FireClient(player,{paper=math.floor(profile.paperMilli/1000)', '''  local all=player:GetAttribute("DevAll")==true
   local trial=all and player:GetAttribute("Dev")==true
   local owned=profile.extensions and profile.extensions.collectibles or {}
-  local foldSet={classic=true,moofo=trial,pixel_panic=trial,blossom_break=trial,dragonfire=trial,toybox_jack_in_the_box=all or owned.toybox_jack_in_the_box==true,
+  local foldSet={classic=true,crystallized=trial,moofo=trial,pixel_panic=trial,blossom_break=trial,dragonfire=trial,toybox_jack_in_the_box=all or owned.toybox_jack_in_the_box==true,
    toybox_stuffing_burst=all or owned.toybox_stuffing_burst==true,toybox_mint_condition=trial,
    equipped=trial and player:GetAttribute("SignatureTrial") or trial and player:GetAttribute("MintTrial") and "toybox_mint_condition" or require(Root.Trial.FlightPass).foldEffect(profile,all)}''')
     change('RoundRuntime','ownership=profile.ownership,looks=profile.looks,','ownership=profile.ownership,foldSet=foldSet,looks=profile.looks,')

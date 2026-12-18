@@ -10,6 +10,14 @@ From the desk use Dev > Match > Test Jack in the Box or Test Stuffing Burst. Thi
 
 In the main menu, open Free Stage 35 or Premium Stage 45 in Flight Pass to equip an earned effect or go back to Classic. Jack takes priority once earned if the player has never made a selection. Explicit choices always take priority, including Classic. The new Looks binder is still a separate concept.
 
+## Crystallized
+
+At the ThreeMaps desk choose Dev > Looks > Test Crystallized for a bot to fold your plane. Use Customize > Looks > Fold Effects to replay the effect on your current aircraft. Equipping it on the unlocked test profile applies it to outgoing folds and solo collisions for that session. Shard Dust supplies the temporary thumbnail.
+
+[Crystallized.luau](Crystallized.luau) freezes the victim's actual hull under growing facets from the Shard Dust mesh and texture. Mint Condition and this effect read the same seventeen width and roof samples for each measured hull. Unmeasured builds use the paper profile stretched to the visible part bounds. If the shared trail mesh is still loading, simple wedges stand in for one presentation. The wing fractures start at 0.96 seconds and break at 1.42 seconds with the Crystal Jet's glass sounds. Only the folded pilot gets the camera impulse and screen tint. Reduced Shake suppresses the lens punch and kick. The binder returns to the frozen pose after playing.
+
+Run [check.py](check.py) with `--crystal`, then add `--low` for the reduced load check or `--fits` to exercise the [shape fixture](MintCheck.luau). [Studio checks](../../../docs/playtests/2026-12-18-crystallized.md).
+
 ## MooFO
 
 Use Dev > Looks > Test MooFO at the desk to see a bot abduct your plane. The unlocked test profile can equip the effect in Customize > Looks > Fold Effects. The binder uses the Beam Rings print and replays the getaway before holding a view of the abduction. No permanent unlock.
