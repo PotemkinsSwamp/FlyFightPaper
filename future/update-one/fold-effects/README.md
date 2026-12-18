@@ -10,6 +10,16 @@ From the desk use Dev > Match > Test Jack in the Box or Test Stuffing Burst. Thi
 
 In the main menu, open Free Stage 35 or Premium Stage 45 in Flight Pass to equip an earned effect or go back to Classic. Jack takes priority once earned if the player has never made a selection. Explicit choices always take priority, including Classic. The [Looks binder](../looks/README.md) lets players replay a fold on the current plane.
 
+## Oof!
+
+Use Dev > Looks > Test Oof! at the ThreeMaps desk. Customize > Looks > Fold Effects has a silent replay. Selection is for the unlocked test account only. It uses the same attacker rule and solo crash fallback as the other signature effects. The ticket drawing is temporary.
+
+[Oof.luau](Oof.luau) keeps the victim's plane and any actual rider. On the hit at 0.36 seconds the victim hears the official sound through the game's normal volume settings. Nearby observers hear a positional version. The ordinary Noob Blade death cue defers to the signature for this event. The attacker's sword slash remains independent.
+
+Existing panels separate as they are. Wide one-piece skins get temporary cuts across the wings and down the body with the original paint coordinates and shading. Each renderer retains at most two source sets and releases them on retirement. When the source has not loaded or cannot be split, six loose blocks in Noob colors stand in. The full presentation uses the rider's tumble settings and the game's sphere sweep for a dull bounce. Reduced pieces use gravity without collision queries. All copies go before the Fold Cam starts.
+
+Run [check.py](check.py) with `--oof` at the Noob Blade desk. Add `--low` for reduced quality or `--fits` for the starter profiles. [Studio results](../../../docs/playtests/2026-12-18-oof.md).
+
 ## Soul Snare
 
 From the ThreeMaps desk, Dev > Looks > Test Soul Snare triggers the real bot fold. Customize > Looks > Fold Effects plays it with any plane. The temporary print is Spirit Wake. Selection lasts for the local unlocked session only. An attack uses the credited pilot's effect, and a solo crash uses the victim's.

@@ -1,6 +1,7 @@
 # Update 1 vault only
 
 ## Since Alan last checked
+- [Oof!](../future/update-one/fold-effects/README.md#oof) is in ThreeMaps. Try Dev > Looks > Test Oof! on Noob Blade, then on a paper plane. Listen for one oof as the plane comes apart.
 - [Soul Snare](../future/update-one/fold-effects/README.md#soul-snare) is in ThreeMaps. Try Dev > Looks > Test Soul Snare. Check the escaping faces and the chain pull.
 - [Crystallized](../future/update-one/fold-effects/README.md#crystallized) is in ThreeMaps. Try Dev > Looks > Test Crystallized from the desk. Try Wind-Up Rex or the starter plane. Check how the translucent crystal spreads out from the raised splits before it bursts.
 - [MooFO](../future/update-one/fold-effects/README.md#moofo) is in ThreeMaps. Try Dev > Looks > Test MooFO and check the shared cow face during the abduction and getaway.

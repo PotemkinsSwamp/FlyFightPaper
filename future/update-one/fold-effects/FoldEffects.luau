@@ -172,7 +172,10 @@ function Effects.scan(planes,joined,now)
             e.props.release()
             live[id]=nil
             released+=1
-        elseif e.renderer.usesCotton then plush=true end
+        elseif e.renderer.usesCotton then plush=true
+        elseif joined and e.renderer.refreshLocal then
+            e.renderer.refreshLocal(planes:FindFirstChild(myId))
+        end
     end
     Deaths.Stuffing.need(plush)
     if folder and RunService:IsStudio() and workspace:GetAttribute("MeasureFolds") then

@@ -8,6 +8,7 @@ local effects={
     {id="blossom_break",name="Blossom Break",source="FlightTest",note="Fold into a bud and burst into cherry blossoms."},
     {id="pixel_panic",name="Pixel Panic",source="FlightTest",note="The plane glitches and explodes into pixels."},
     {id="moofo",name="MooFO",source="FlightTest",note="This time the cow abducts the plane."},
+    {id="oof",name="Oof!",source="FlightTest",note="The plane falls apart with a classic oof!"},
     {id="soul_snare",name="Soul Snare",source="FlightTest",note="Ghost chains pull the plane into a portal."},
     {id="crystallized",name="Crystallized",source="FlightTest",note="The plane turns to crystal and shatters."},
     {id="toybox_mint_condition",name="Mint Condition",source="FlightTest",note="Press the plane into a pack and stamp it FOLDED!"},
@@ -66,6 +67,11 @@ local function printCard(ctx,card,item,slot,mystery)
         end
         if item.id=="classic" then
             sheet=Assets.mainmenu.plane
+        elseif item.id=="oof" then
+            piece("Dart",Assets.mainmenu.plane,53,30,130,83,-16,3)
+            piece("Ticket","rbxassetid://53709155",153,24,65,44,18,2)
+            piece("Star",Assets.results.goldStar,26,27,42,44,-19,4)
+            return
         elseif item.id=="soul_snare" then
             sheet,cell,offset=Opening.print("spirit_wake")
         elseif item.id=="crystallized" then

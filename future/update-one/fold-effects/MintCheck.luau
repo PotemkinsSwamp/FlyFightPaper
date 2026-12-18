@@ -9,7 +9,7 @@ solid.FilterDescendantsInstances={workspace.Arena}
 
 local function test(id,detailed)
  local m=Instance.new("Model",scene)
- m.Name="study"
+ m.Name=if benchOof then tostring(game.Players.LocalPlayer.UserId) else "study"
  local root=Instance.new("Part",m)
  root.Transparency=1 root.Anchored=true root.CanCollide=false root.CanQuery=false root.CanTouch=false root.Name="Root"
  root.CFrame=pilot.Root.CFrame+Vector3.new(0,0,170)
@@ -23,14 +23,37 @@ local function test(id,detailed)
  end end
  m:SetAttribute("LoadoutData",pilot:GetAttribute("LoadoutData"))
  if id~="paper" then m:SetAttribute("Skin",id) assert(skins.wear(m,id),"wear") end
- local effect=benchCrystal and "crystallized" or "toybox_mint_condition"
+ local effect=benchOof and "oof" or benchCrystal and "crystallized" or "toybox_mint_condition"
  if detailed then m:SetAttribute("FoldOwner",tostring(game.Players.LocalPlayer.UserId)) end
  m:SetAttribute("FoldEquipped",effect) m:SetAttribute("FoldFinish",effect)
  Folds.scan(scene,true,os.clock())
- if not out.paper then task.wait(1) end
+ if benchOof then
+  -- Leave one second at the desk for the local appearance to prepare.
+  task.wait(1)
+ elseif not out.paper then task.wait(1) end
  Folds.play(m,root.CFrame) Folds.flush()
  local v=Folds.peek(m)
  assert(v,"no state")
+ if benchOof then
+  Folds.step(v.start+.29)
+  assert(not v.popped and #v.hull>0,id.." missing windup")
+  for _,entry in v.refs do assert(entry.ready,id.." still loading after desk warmup") end
+  Folds.step(v.start+.76)
+  assert(v.popped and #v.bits>=3 and #v.blocks==0,id.." did not separate with original parts")
+  if id=="noob_blade" then
+   assert(v.rider==6 and v.panels==6 and #v.bits==12,id.." wrong parts")
+  elseif id=="paper" then
+   assert(v.rider==0 and #v.blocks==0,id.." unexpected replacement parts")
+  end
+  local before=v.bits[1].p.CFrame
+  Folds.step(v.start+1.16)
+  assert(not before:FuzzyEq(v.bits[1].p.CFrame,.001),id.." no tumble")
+  out[id]={total=#v.bits,panels=v.panels,blocks=#v.blocks}
+  Folds.step(v.start+2.5)
+  assert(m:GetAttribute("FoldVisualDone") and not v.group.Parent)
+  m:Destroy()
+  return
+ end
  if benchCrystal then
   assert(#v.hull>0 and v.len>2 and v.half>1,id.." missing silhouette")
   local original={}
@@ -153,8 +176,8 @@ local function test(id,detailed)
  m:Destroy()
 end
 local ok,msg=pcall(function()
- test("paper")
- for id in fits do test(id) end
+ test("paper",benchOof)
+ for id in fits do test(id,benchOof) end
  if benchCrystal and Root:GetAttribute("Quality")~="Low" then
   test("paper",true)
   for id in fits do test(id,true) end

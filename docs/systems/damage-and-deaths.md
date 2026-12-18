@@ -5,6 +5,8 @@ Shots and crashes take health. Grazing a wall or the train's side at a shallow a
 
 ## Where it stands (2026-10-18)
 
+**Update 1 FlightTest, 2026-12-18.** [Oof!](../../future/update-one/fold-effects/README.md#oof) breaks the aircraft into independently tumbling pieces and plays the original oof at separation. [Checks](../playtests/2026-12-18-oof.md).
+
 **Update 1 FlightTest, 2026-12-18.** [Soul Snare](../../future/update-one/fold-effects/README.md#soul-snare) binds the defeated plane with chains and pulls it into Phantom's portal. [Checks](../playtests/2026-12-18-soul-snare.md).
 
 **Update 1 FlightTest, 2026-12-18.** [Crystallized](../../future/update-one/fold-effects/README.md#crystallized) opens raised fissures, spreads translucent Shard Dust crystals over the original paint and shatters the hull. [Checks](../playtests/2026-12-18-crystallized.md).

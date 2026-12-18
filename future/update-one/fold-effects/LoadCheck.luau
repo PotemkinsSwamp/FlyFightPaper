@@ -20,7 +20,7 @@ scene.Parent=workspace
 local models=Instance.new("Folder",scene)
 folder=Instance.new("Folder",scene)
 solid.FilterDescendantsInstances={workspace.Arena}
-local id=if benchSnare then "soul_snare" elseif benchCrystal then "crystallized" elseif benchUfo then "moofo" elseif benchPixel then "pixel_panic" elseif benchCrane then "blossom_break" elseif benchDragon then "dragonfire" elseif benchMint then "toybox_mint_condition" elseif benchJack then "toybox_jack_in_the_box" else "toybox_stuffing_burst"
+local id=if benchOof then "oof" elseif benchSnare then "soul_snare" elseif benchCrystal then "crystallized" elseif benchUfo then "moofo" elseif benchPixel then "pixel_panic" elseif benchCrane then "blossom_break" elseif benchDragon then "dragonfire" elseif benchMint then "toybox_mint_condition" elseif benchJack then "toybox_jack_in_the_box" else "toybox_stuffing_burst"
 report.effect=id
 local function run()
     local roster={}
@@ -229,6 +229,35 @@ local function run()
             step(1/60)
             ms+=os.clock()-now
             frames+=1
+            if benchOof and now-t>.77 and not res.verified then
+                local count=0
+                for _,g in folder:GetChildren() do
+                    if g.Name~="Oof" then continue end
+                    local total,panels,rider,arms,head=0,0,0,0,0
+                    local lo,hi=Vector3.one*1e6,-Vector3.one*1e6
+                    for _,part in g:GetChildren() do
+                        assert(part:IsA("BasePart") and part.Anchored and not (part.CanCollide or part.CanTouch or part.CanQuery))
+                        assert(not part.Name:match("gun") and not part.Name:match("Mount"))
+                        if part.Name:match("^LoosePanel") then
+                            panels+=1
+                            assert(part:FindFirstChildOfClass("SurfaceAppearance") or part.TextureID~="","Lost skin")
+                        end
+                        if part.Name:match("^Skin%-rider%-") then rider+=1 end
+                        if part.Name:match("^Skin%-rider%-arm") then arms+=1 end
+                        if part.Name=="Skin-rider-head" then head+=1 end
+                        lo=lo:Min(part.Position)
+                        hi=hi:Max(part.Position)
+                        total+=1
+                    end
+                    if pilot:GetAttribute("Skin")=="noob_blade" and not benchPlush then
+                        assert(head==1 and arms==2 and rider==6 and panels==6,"Missing painted sword or duplicate Noob")
+                    end
+                    assert(total>=4 and (hi-lo).Magnitude>6,"Plane did not separate")
+                    count+=1
+                end
+                assert(count==res.budget.active)
+                res.verified=count
+            end
             if benchSnare and now-t>1.20 and not res.verified then
                 local total=0
                 for _,g in folder:GetChildren() do
@@ -406,6 +435,7 @@ local function run()
                 for k,num in peak() do res.peak[k]=math.max(res.peak[k],num) end
             end
         until os.clock()-t>3.04
+        if benchOof then assert(res.verified and not workspace.CurrentCamera:FindFirstChild("OofFlash")) end
         if benchSnare then assert(res.verified and not workspace.CurrentCamera:FindFirstChild("Haunting")) end
         if benchMint or benchDragon or benchCrane or benchPixel or benchUfo or benchCrystal then assert(res.verified) end
         if benchCrystal then assert(res.frozen and not workspace.CurrentCamera:FindFirstChild("CrystalFlash")) end
