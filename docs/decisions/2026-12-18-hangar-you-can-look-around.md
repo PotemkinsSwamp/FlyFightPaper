@@ -1,7 +1,7 @@
 # The hangar you can look around: today's goals and your plane's bars on its walls
 
 **Decided:** 2026-12-18 (Alan)  
-**Status:** plan agreed; concept pictures next, nothing built
+**Status:** plan agreed, cork board + pegboard picked; nothing built
 
 ## Decision
 - The pit stop desk screen felt "extremely empty", and "we lost the goals, today's goals" when Missions left the desk.
@@ -20,6 +20,17 @@
   4. Classroom props we already have (crayon box, tape roll, pencil cup) along the walls, never near the plane.
   5. Pit stop, Repair and the plate under the plane stay on screen as they are.
   6. The boards' edges peek in at the screen's sides so players find them; no extra hint unless a playtest says so.
+- **His picks from the three concept pictures** (`.planning/hangar-look/concept-1..3.png`, Codex over a desk screenshot):
+  the goals on a **cork board** (concept 1: "shows off the goals the best ... you'll be able to read it"), your plane on a
+  **pegboard** (concept 2: "I like the pegboards better"). Tapping the goals board opens the Missions pop-up, as the Menu
+  does. **Rewards and Invite friends come back as buttons along the bottom** ("we did away with the whole thing, and that
+  was kind of a mistake").
+- **What the old desk had** (before 12136547c) and where it is now: Rewards (Treasure Map, red "!") and Invite friends:
+  Menu board, coming back along the bottom; Missions: Menu board, coming back as the cork board; the plane's photo,
+  name and short stats: the Pit stop sheet, coming back as the pegboard; the five loadout photos, Switch to presets,
+  Customize and Fresh plane: the Pit stop sheet; Full refold and LAUNCH: gone (his rulings). **Lost with no home:** the
+  Customize wiggle that taught new players where to change their plane, and the hangar note's "Repair leaves N max
+  health" (Repair now says only "+45").
 - Each player sees only their own hangar's boards (like the time capsule box). Props in the place file need his save go.
 - Order: concept pictures first (Alan, same day), then a desk-camera picture with the boards placed, then the camera, then
   the live boards. The camera is a camera moment: built on Fable (Alan switches the model).
