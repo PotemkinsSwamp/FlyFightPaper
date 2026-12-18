@@ -84,6 +84,9 @@
 - **The mechanic:** Astra's peg doll "looks good"; next he must "look like wood ... carved out of wood and then
   painted", scuffed, "a toy that's been chewed and thrown around", "older", and "move his arm up and down". He stands
   beside the loadout board, to its right; his sign "down by his waist".
+- **What other players see in your hangar (Alan: "go ahead with other players seeing your hangar"; the details are
+  Claude's pick, to review):** your three daily goals and your plane's Health and Lift, under your display name; the
+  mechanic without his sign ("only yours talks"). A bot's cork board is bare.
 - Props in the place file need his save go.
 
 - Order: concept pictures first (Alan, same day), then a desk-camera picture with the boards placed, then the camera, then

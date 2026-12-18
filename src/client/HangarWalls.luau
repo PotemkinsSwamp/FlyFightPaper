@@ -15,6 +15,9 @@ local Missions = require(script.Parent.MissionsScreen)
 local dress = require(script.Parent.TornPaper).dress
 local Throw = require(script.Parent.LaunchThrow)
 local RunService = game:GetService("RunService")
+local Players = game:GetService("Players")
+local HttpService = game:GetService("HttpService")
+local Gameplay = require(Root.Generated.Gameplay)
 local Scripts = script.Parent
 local function say(text) return require(Root.Shared.TouchWords).say(text, require(Scripts.TouchControls).active()) end -- ("Click" is "Tap" on a phone)
 
@@ -52,14 +55,29 @@ local GUY = { x = 17, ahead = 6, tall = 13, turn = 60 }
 -- His sign: a torn paper on a craft stick beside him, facing the camera; its middle `x` and `ahead` as his, `up` the floor.
 local SIGN = { x = 7.2, ahead = 8, up = 13.8, w = 11.8, h = 6.2, size = 100 }
 local FLOOR = 0.3 -- the hangar's card floor above its box's bottom
-local WOOD, DENIM, STEEL = Color3.fromRGB(233, 192, 140), Color3.fromRGB(52, 98, 190), Color3.fromRGB(142, 148, 160)
-local PEAK, SHIRT, SOLE, CHEEK = Color3.fromRGB(42, 80, 161), Color3.fromRGB(255, 228, 165), Color3.fromRGB(178, 117, 65), Color3.fromRGB(236, 138, 128) -- his cap's peak, buttercream shirt, the peg's bare sole
+local WOOD = Color3.fromRGB(233, 192, 140) -- his sign's craft stick
 -- What his sign says, one line at a time (each says what a tap does), a new one every WORDS_EVERY seconds.
 -- (two short lines each, so every one is written at the same big size)
 local LINES = { "Change planes?\nClick me.", "New weapons?\nClick me.", "Pit stop?\nClick me." }
 local HURT = "Plane hurt?\nHit Repair."
 local WORDS_EVERY = 8
-local WRENCH_UP = 123 -- his wrench arm, degrees up from hanging (it waves 111 to 135: at 142 the wrench meets his cap)
+-- His movement (Astra's motion sheet, astra2/NOTES.md): rows of { seconds, the wrench arm's degrees up from hanging, the
+-- whole toy's rock in degrees toward the wrench about the sole's wrench-side edge }, eased with a half cosine. He waves
+-- while he waits, hops once when tapped, then sways gently.
+local WAIT = { { 0, 123, 0 }, { 0.24, 135, 1 }, { 0.67, 111, 0 }, { 1.1, 135, 1 }, { 1.53, 111, 0 }, { 1.78, 123, 0 }, { 2.8, 123, 0 } }
+local TAPPED = { { 0.09, 114, 0 }, { 0.26, 135, 2 }, { 0.43, 120, 0 }, { 0.56, 126, 0 }, { 0.76, 117, 0 } }
+local IDLE = { { 0, 117, 0 }, { 1.8, 122, 0 }, { 3.6, 117, 0 } }
+local ROCK_AT = -0.254 -- the rock's hinge: this share of his height to his own left of his middle, on the floor
+local function pose(track, t)
+	for i = 2, #track do
+		local a, b = track[i - 1], track[i]
+		if t <= b[1] then
+			local u = (1 - math.cos(math.pi * math.clamp((t - a[1]) / (b[1] - a[1]), 0, 1))) / 2
+			return a[2] + (b[2] - a[2]) * u, a[3] + (b[3] - a[3]) * u
+		end
+	end
+	return track[#track][2], track[#track][3]
+end
 
 -- A board flat on the hangar's side wall (side -1 left, 1 right) `z` along the hangar, its foot LIFT up, leaning in
 -- with the wall; `size` its pivot box. The CFrame of its pivot (front toward the plane's side of the hangar; facing
@@ -166,143 +184,269 @@ local function crayon(parent, at, colour)
 	end
 end
 
--- The peg doll, designed by Astra 6.3 from plain parts (Alan 2026-12-18; order and previews in
--- .planning/hangar-look/mechanic/astra/): a turned peg in blue overalls whose straps go over his shoulders and down his
--- back, a buttercream shirt, a round wooden head with a peaked cap, a card wrench in his own left hand.
--- tall is sole to bare crown. Feet on at, facing -Z, his own right is +X.
--- Returns the wrench arm and its shoulder frame for any angle up from hanging.
-local function mechanic(parent, at, tall)
-	local V, turn, rad = Vector3.new, CFrame.Angles, math.rad
-	local round, ball = Enum.PartType.Cylinder, Enum.PartType.Ball
-	local up = turn(0, 0, rad(90))
-	local function offset(x, y, z)
-		return CFrame.new(x * tall, y * tall, z * tall)
-	end
-	local function put(into, name, size, frame, colour, shape)
-		local p = part(into, name, size * tall, frame, colour, shape, Enum.Material.SmoothPlastic)
-		p.CastShadow = true
-		return p
-	end
-	local function oval(name, size, frame, colour)
-		local p = put(parent, name, size, frame, colour)
-		local mesh = Instance.new("SpecialMesh")
-		mesh.MeshType = Enum.MeshType.Sphere
-		mesh.Parent = p
-	end
+-- The peg doll, designed by Astra 6.3 from plain parts (Alan 2026-12-18; orders, notes and previews in
+-- .planning/hangar-look/mechanic/astra/ and astra2/): a turned peg in blue overalls whose straps go over his shoulders
+-- and down his back, a buttercream shirt, a round wooden head with a peaked cap, a card wrench in his own left hand.
+-- Carved wood under the paint (Roblox's Wood grain), with an old toy's wear: chips to bare wood, rubbed paint, two tooth
+-- marks on the wrench hand. 110 parts.
+local mechanic
+do
+	local DENIM = Color3.fromRGB(52, 98, 190)
+	local PEAK = Color3.fromRGB(42, 80, 161)
+	local SHIRT = Color3.fromRGB(255, 228, 165)
+	local WOOD = Color3.fromRGB(233, 192, 140)
+	local SOLE = Color3.fromRGB(178, 117, 65)
+	local CHEEK = Color3.fromRGB(236, 138, 128)
+	local YELLOW = Color3.fromRGB(240, 185, 30)
+	local STEEL = Color3.fromRGB(142, 148, 160)
+	local BARE = Color3.fromRGB(246, 202, 139)
+	local EDGE = Color3.fromRGB(193, 133, 79)
+	local FADED = Color3.fromRGB(91, 137, 211)
+	local PIT = Color3.fromRGB(151, 94, 48)
 
-	-- The outer edges of inclined cylinders form the taper. Their angled
-	-- ends stay inside the sole and the rounded top of the trousers.
-	put(parent, "Sole", V(0.041, 0.508, 0.508), at * offset(0, 0.0205, 0) * up, SOLE, round)
-	oval("Waist", V(0.443, 0.103, 0.443), at * offset(0, 0.329, 0), DENIM)
-	for i = 0, 19 do
-		local spoke = at * turn(0, rad(18 * i), 0)
-		put(parent, "Trousers", V(0.288, 0.320, 0.320),
-			spoke * offset(0, 0.164, -0.076) * turn(rad(6.6), 0, 0) * up, DENIM, round)
-	end
-
-	-- The shirt and both straps have the same horizontal axis. Each strap is
-	-- one continuous rim, with the lower arc inside the waist.
-	local shoulder = at * offset(0, 0.447, 0)
-	put(parent, "Shirt", V(0.246, 0.318, 0.318), shoulder, SHIRT, round)
-	for s = -1, 1, 2 do
-		oval("Shoulder", V(0.170, 0.317, 0.317), shoulder * offset(s * 0.117, 0, 0), SHIRT)
-		put(parent, "Strap", V(0.052, 0.336, 0.336), shoulder * offset(s * 0.100, 0, 0), DENIM, round)
-	end
-
-	local bib = at * offset(0, 0.394, -0.137) * turn(rad(6), 0, 0)
-	put(parent, "Bib", V(0.242, 0.150, 0.073), bib, DENIM)
-	for s = -1, 1, 2 do
-		oval("Button", V(0.055, 0.055, 0.029), bib * offset(s * 0.100, 0.042, -0.040), YELLOW)
-	end
-	-- A pale bound edge around the rounded patch pocket.
-	local pocket = at * offset(0, 0.257, -0.211) * turn(rad(7.8), 0, 0)
-	put(parent, "Binding", V(0.172, 0.104, 0.038), pocket * offset(0, 0.049, 0.004), SHIRT)
-	put(parent, "BindingCurve", V(0.034, 0.172, 0.172), pocket * OUT, SHIRT, round)
-	put(parent, "Pocket", V(0.144, 0.092, 0.024), pocket * offset(0, 0.041, -0.009), DENIM)
-	put(parent, "PocketCurve", V(0.031, 0.144, 0.144), pocket * offset(0, 0, -0.008) * OUT, DENIM, round)
-
-	local head = at * offset(0, 0.783, 0) * turn(0, rad(9), rad(-3))
-	put(parent, "Head", V(0.434, 0.434, 0.434), head, WOOD, ball)
-	-- The local -Z of each stamp points out along a radius of the head.
-	local function face(yaw, pitch, radius)
-		return head * turn(0, rad(yaw), 0) * turn(rad(pitch), 0, 0) * offset(0, 0, -radius)
-	end
-	for s = -1, 1, 2 do
-		oval("Eye", V(0.042, 0.065, 0.017), face(s * 21, -1, 0.216), PaperUI.INK)
-		oval("Cheek", V(0.069, 0.044, 0.015), face(s * 36, -14, 0.215), CHEEK)
-	end
-	-- Round-ended ink strokes along a smile on the sphere.
-	local previous
-	for i = -3, 3 do
-		local t = i / 3
-		local dot = face(t * 14, -23 + 9 * t * t, 0.216)
-		put(parent, "Smile", V(0.018, 0.018, 0.018), dot, PaperUI.INK, ball)
-		if previous then
-			local a, b = previous.Position, dot.Position
-			local stroke = CFrame.lookAt((a + b) / 2, b, at.UpVector) * OUT
-			put(parent, "Smile", V((a - b).Magnitude / tall, 0.018, 0.018), stroke, PaperUI.INK, round)
+	-- tall is sole to bare crown. Feet on at, facing -Z, his own right is +X.
+	-- Returns the wrench arm and its shoulder frame for any angle up from hanging.
+	function mechanic(parent, at, tall)
+		local V, turn, rad = Vector3.new, CFrame.Angles, math.rad
+		local round, ball = Enum.PartType.Cylinder, Enum.PartType.Ball
+		local up = turn(0, 0, rad(90))
+		local function offset(x, y, z)
+			return CFrame.new(x * tall, y * tall, z * tall)
 		end
-		previous = dot
-	end
-
-	local cap = head * turn(rad(8), 0, rad(-5))
-	oval("Crown", V(0.487, 0.371, 0.478), cap * offset(0, 0.103, 0.012), DENIM)
-	oval("Peak", V(0.471, 0.064, 0.348), cap * offset(0, 0.052, -0.133), PEAK)
-
-	local function arm(side, degrees)
-		local model = Instance.new("Model")
-		model.Name = side < 0 and "WrenchArm" or "Arm"
-		local joint = at * offset(side * 0.178, 0.499, 0) * turn(0, rad(side * 13), 0)
-		local function armAt(angle)
-			return joint * turn(0, 0, rad(side * angle))
+		local function put(into, name, size, frame, colour, shape)
+			local paint = colour == PaperUI.INK or colour == CHEEK or colour == YELLOW
+			local p = part(into, name, size * tall, frame, colour, shape,
+				paint and Enum.Material.SmoothPlastic or Enum.Material.Wood)
+			p.CastShadow = true
+			return p
 		end
-		local base = armAt(degrees)
-		put(model, "ShoulderJoint", V(0.105, 0.105, 0.105), base, WOOD, ball)
-		put(model, "Arm", V(0.208, 0.105, 0.105), base * offset(0, -0.104, 0) * up, WOOD, round)
-		local hand = base * offset(0, -0.208, 0)
-		put(model, "Hand", V(0.113, 0.113, 0.113), hand, WOOD, ball)
-		if side < 0 then
-			-- Keep the card in the grip as the entire arm swings.
-			local tool = hand * turn(0, 0, rad(degrees)) * turn(0, rad(31), 0)
-				* turn(0, 0, rad(23)) * offset(0, 0, -0.012)
-			put(model, "Handle", V(0.070, 0.292, 0.0245), tool * offset(0, 0.077, 0), STEEL)
-			put(model, "Heel", V(0.028, 0.070, 0.070), tool * offset(0, -0.069, 0) * OUT, STEEL, round)
-			-- Rounded lower corners and two clipped tips leave the jaw open.
-			local jaw = tool * offset(0, 0.222, 0) * turn(0, 0, rad(-8))
-			put(model, "Socket", V(0.192, 0.052, 0.035), jaw * offset(0, -0.009, 0), STEEL)
-			put(model, "Neck", V(0.104, 0.052, 0.0315), jaw * offset(0, -0.055, 0), STEEL)
-			for s = -1, 1, 2 do
-				local inward = turn(0, rad(-s * 90), 0)
-				put(model, "WrenchCorner", V(0.028, 0.096, 0.096),
-					jaw * offset(s * 0.050, -0.033, 0) * OUT, STEEL, round)
-				put(model, "Jaw", V(0.057, 0.065, 0.0315), jaw * offset(s * 0.0695, 0.0335, 0), STEEL)
-				put(model, "Tip", V(0.028, 0.042, 0.055),
-					jaw * offset(s * 0.0705, 0.084, 0) * inward, STEEL, Enum.PartType.Wedge)
+		local function oval(name, size, frame, colour, into)
+			local p = put(into or parent, name, size, frame, colour)
+			local mesh = Instance.new("SpecialMesh")
+			mesh.MeshType = Enum.MeshType.Sphere
+			mesh.Parent = p
+		end
+
+		-- Surface frames point out along -Z. Sink each patch through the paint,
+		-- leaving just its outer cap visible. Heights are fractions of tall.
+		local function rub(into, name, surface, roll, width, height, colour, lift, depth)
+			local thick = depth or 0.024
+			oval(name, V(width, height, thick),
+				surface * offset(0, 0, thick / 2 - lift) * turn(0, 0, rad(roll)), colour, into)
+		end
+		-- A clipped edge for flakes where the finish has broken away. The
+		-- wedge is laid on its side, with its triangular face flush to the mark.
+		local function flake(into, name, surface, roll, width, height, colour, corner)
+			local flat = surface * offset(0, 0, 0.004) * turn(0, 0, rad(roll))
+			put(into, name, V(0.012, height, width), flat * turn(0, rad(corner * 90), 0),
+				colour, Enum.PartType.Wedge)
+		end
+		-- Use the ellipsoid's normal, not its centre line, even at the thin bill.
+		local function skin(frame, rx, ry, rz, yaw, pitch)
+			local a, b = rad(yaw), rad(pitch)
+			local x, y, z = -math.sin(a) * math.cos(b), math.sin(b), -math.cos(a) * math.cos(b)
+			local point = V(rx * x, ry * y, rz * z) * tall
+			return frame * CFrame.lookAt(point, point + V(x / rx, y / ry, z / rz))
+		end
+
+		-- The outer edges of inclined cylinders form the taper. Their angled
+		-- ends stay inside the sole and the rounded top of the trousers.
+		put(parent, "Sole", V(0.041, 0.508, 0.508), at * offset(0, 0.0205, 0) * up, SOLE, round)
+		oval("Waist", V(0.443, 0.103, 0.443), at * offset(0, 0.329, 0), DENIM)
+		for i = 0, 19 do
+			local spoke = at * turn(0, rad(18 * i), 0)
+			put(parent, "Trousers", V(0.288, 0.320, 0.320),
+				spoke * offset(0, 0.164, -0.076) * turn(rad(6.6), 0, 0) * up, DENIM, round)
+		end
+
+		local function rim(angle, y)
+			return at * turn(0, rad(angle), 0) * offset(0, y, -0.254)
+		end
+		local function leg(angle, h, around)
+			return at * turn(0, rad(angle), 0) * offset(0, 0.164, -0.076)
+				* turn(rad(6.6), rad(around or 0), 0) * offset(0, h, -0.160)
+		end
+		-- A knock across the joint, a smaller scrape opposite and a heel strike.
+		rub(parent, "RimChip", rim(36, 0.033), -6, 0.073, 0.030, BARE, 0.0027, 0.033)
+		flake(parent, "RimChip", rim(41, 0.031), 177, 0.023, 0.017, BARE, -1)
+		flake(parent, "HemChip", leg(36, -0.133), 1, 0.045, 0.022, BARE, 1)
+		rub(parent, "HemChip", leg(36, -0.128, -4), -24, 0.034, 0.021, BARE, 0.0026)
+		rub(parent, "RimChip", rim(-24, 0.014), 9, 0.052, 0.019, BARE, 0.0022)
+		flake(parent, "RimChip", rim(-28, 0.018), -24, 0.019, 0.013, BARE, -1)
+		rub(parent, "RimChip", rim(166, 0.032), 5, 0.066, 0.029, BARE, 0.0025)
+		flake(parent, "HemChip", leg(162, -0.134), 0, 0.044, 0.020, BARE, -1)
+		rub(parent, "HemChip", leg(162, -0.116, 5), 29, 0.035, 0.018, EDGE, 0.0022)
+		rub(parent, "DenimRub", leg(54, 0.006), 32, 0.088, 0.028, FADED, 0.0019)
+		rub(parent, "DenimRub", leg(54, -0.020, 4), 30, 0.053, 0.016, FADED, 0.0018)
+		rub(parent, "DenimRub", leg(-36, -0.072), -17, 0.047, 0.018, FADED, 0.0023)
+		rub(parent, "DenimRub", leg(-144, 0.043), -28, 0.085, 0.035, FADED, 0.0020)
+		rub(parent, "DenimRub", leg(-144, 0.014, -3), -23, 0.043, 0.014, FADED, 0.0022)
+
+		-- The shirt and both straps have the same horizontal axis. Each strap is
+		-- one continuous rim, with the lower arc inside the waist.
+		local shoulder = at * offset(0, 0.447, 0)
+		put(parent, "Shirt", V(0.246, 0.318, 0.318), shoulder, SHIRT, round)
+		for s = -1, 1, 2 do
+			oval("Shoulder", V(0.170, 0.317, 0.317), shoulder * offset(s * 0.117, 0, 0), SHIRT)
+			put(parent, "Strap", V(0.052, 0.336, 0.336), shoulder * offset(s * 0.100, 0, 0), DENIM, round)
+		end
+
+		local bib = at * offset(0, 0.394, -0.137) * turn(rad(6), 0, 0)
+		put(parent, "Bib", V(0.242, 0.150, 0.073), bib, DENIM)
+		for s = -1, 1, 2 do
+			oval("Button", V(0.055, 0.055, 0.029), bib * offset(s * 0.100, 0.042, -0.040), YELLOW)
+		end
+		-- A pale bound edge around the rounded patch pocket.
+		local pocket = at * offset(0, 0.257, -0.211) * turn(rad(7.8), 0, 0)
+		put(parent, "Binding", V(0.172, 0.104, 0.038), pocket * offset(0, 0.049, 0.004), SHIRT)
+		put(parent, "BindingCurve", V(0.034, 0.172, 0.172), pocket * OUT, SHIRT, round)
+		put(parent, "Pocket", V(0.144, 0.092, 0.024), pocket * offset(0, 0.041, -0.009), DENIM)
+		put(parent, "PocketCurve", V(0.031, 0.144, 0.144), pocket * offset(0, 0, -0.008) * OUT, DENIM, round)
+		rub(parent, "PocketChip", pocket * offset(-0.072, 0.087, -0.015), -42, 0.029, 0.020, EDGE, 0.0030, 0.016)
+		flake(parent, "PocketChip", pocket * offset(-0.059, 0.076, -0.021), 180, 0.026, 0.022, BARE, 1)
+		rub(parent, "PocketChip", pocket * offset(-0.062, 0.073, -0.021), -39, 0.029, 0.021, BARE, 0.0029, 0.017)
+
+		local head = at * offset(0, 0.783, 0) * turn(0, rad(9), rad(-3))
+		put(parent, "Head", V(0.434, 0.434, 0.434), head, WOOD, ball)
+		-- The local -Z of each stamp points out along a radius of the head.
+		local function face(yaw, pitch, radius)
+			return head * turn(0, rad(yaw), 0) * turn(rad(pitch), 0, 0) * offset(0, 0, -radius)
+		end
+		for s = -1, 1, 2 do
+			oval("Eye", V(0.042, 0.065, 0.017), face(s * 21, -1, 0.216), PaperUI.INK)
+			oval("Cheek", V(0.069, 0.044, 0.015), face(s * 36, -14, 0.215), CHEEK)
+		end
+		-- Round-ended ink strokes along a smile on the sphere.
+		local previous
+		for i = -3, 3 do
+			local t = i / 3
+			local dot = face(t * 14, -23 + 9 * t * t, 0.216)
+			put(parent, "Smile", V(0.018, 0.018, 0.018), dot, PaperUI.INK, ball)
+			if previous then
+				local a, b = previous.Position, dot.Position
+				local stroke = CFrame.lookAt((a + b) / 2, b, at.UpVector) * OUT
+				put(parent, "Smile", V((a - b).Magnitude / tall, 0.018, 0.018), stroke, PaperUI.INK, round)
 			end
+			previous = dot
 		end
-		model.WorldPivot = base
-		model.Parent = parent
-		return model, armAt
+
+		local cap = head * turn(rad(8), 0, rad(-5))
+		oval("Crown", V(0.487, 0.371, 0.478), cap * offset(0, 0.103, 0.012), DENIM)
+		oval("Peak", V(0.471, 0.064, 0.348), cap * offset(0, 0.052, -0.133), PEAK)
+
+		local function crown(yaw, pitch)
+			return skin(cap * offset(0, 0.103, 0.012), 0.2435, 0.1855, 0.239, yaw, pitch)
+		end
+		local function peak(yaw, pitch)
+			return skin(cap * offset(0, 0.052, -0.133), 0.2355, 0.032, 0.174, yaw, pitch)
+		end
+		rub(parent, "BillChip", peak(-19, 0), 1, 0.065, 0.020, BARE, 0.0021, 0.030)
+		rub(parent, "BillChip", peak(-16, -22), -14, 0.039, 0.017, BARE, 0.0019, 0.018)
+		rub(parent, "BillChip", peak(-25, 2), -12, 0.025, 0.015, EDGE, 0.0020, 0.021)
+		rub(parent, "BillChip", peak(25, -6), -6, 0.041, 0.017, BARE, 0.0020, 0.025)
+		rub(parent, "CapChip", crown(68, -9), 23, 0.062, 0.028, EDGE, 0.0023)
+		flake(parent, "CapChip", crown(67, -8), 23, 0.031, 0.016, BARE, -1)
+		rub(parent, "CapChip", crown(71, -12), 44, 0.030, 0.017, BARE, 0.0028)
+		rub(parent, "CapChip", crown(-151, -16), -9, 0.073, 0.024, BARE, 0.0024)
+		flake(parent, "CapChip", crown(-155, -13), -34, 0.026, 0.017, BARE, 1)
+		rub(parent, "CapRub", crown(26, 24), 24, 0.086, 0.028, FADED, 0.0019)
+		rub(parent, "CapRub", crown(21, 30), 25, 0.054, 0.016, FADED, 0.0018)
+
+		local function arm(side, degrees)
+			local model = Instance.new("Model")
+			model.Name = side < 0 and "WrenchArm" or "Arm"
+			local joint = at * offset(side * 0.178, 0.499, 0) * turn(0, rad(side * 13), 0)
+			local function armAt(angle)
+				return joint * turn(0, 0, rad(side * angle))
+			end
+			local base = armAt(degrees)
+			put(model, "ShoulderJoint", V(0.105, 0.105, 0.105), base, WOOD, ball)
+			put(model, "Arm", V(0.208, 0.105, 0.105), base * offset(0, -0.104, 0) * up, WOOD, round)
+			local hand = base * offset(0, -0.208, 0)
+			put(model, "Hand", V(0.113, 0.113, 0.113), hand, WOOD, ball)
+			local function knuckle(yaw, pitch)
+				return skin(hand * turn(0, 0, rad(-side * degrees)), 0.0565, 0.0565, 0.0565, yaw, pitch)
+			end
+			if side < 0 then
+				-- Two compressed spots in a worn patch. Offset the dark centres
+				-- towards the top of each light lip to suggest a dent in the grain.
+				rub(model, "GripChip", knuckle(74, -8), 67, 0.035, 0.019, EDGE, 0.0021, 0.019)
+				rub(model, "GripChip", knuckle(72, 1), 56, 0.030, 0.018, BARE, 0.0028, 0.016)
+				rub(model, "ToothLip", knuckle(44, 6), 31, 0.026, 0.021, SHIRT, 0.0020, 0.014)
+				rub(model, "ToothPit", knuckle(45, 9), 31, 0.018, 0.014, PIT, 0.0038, 0.015)
+				rub(model, "ToothLip", knuckle(24, 17), 19, 0.027, 0.022, SHIRT, 0.0020, 0.014)
+				rub(model, "ToothPit", knuckle(25, 20), 19, 0.019, 0.015, PIT, 0.0038, 0.015)
+				-- Keep the wrench in the grip as the entire arm swings.
+				local tool = hand * turn(0, 0, rad(degrees)) * turn(0, rad(31), 0)
+					* turn(0, 0, rad(23)) * offset(0, 0, -0.012)
+				put(model, "Handle", V(0.070, 0.292, 0.0245), tool * offset(0, 0.077, 0), STEEL)
+				put(model, "Heel", V(0.028, 0.070, 0.070), tool * offset(0, -0.069, 0) * OUT, STEEL, round)
+				-- Rounded lower corners and two clipped tips leave the jaw open.
+				local jaw = tool * offset(0, 0.222, 0) * turn(0, 0, rad(-8))
+				put(model, "Socket", V(0.192, 0.052, 0.035), jaw * offset(0, -0.009, 0), STEEL)
+				put(model, "Neck", V(0.104, 0.052, 0.0315), jaw * offset(0, -0.055, 0), STEEL)
+				for s = -1, 1, 2 do
+					local inward = turn(0, rad(-s * 90), 0)
+					put(model, "WrenchCorner", V(0.028, 0.096, 0.096),
+						jaw * offset(s * 0.050, -0.033, 0) * OUT, STEEL, round)
+					put(model, "Jaw", V(0.057, 0.065, 0.0315), jaw * offset(s * 0.0695, 0.0335, 0), STEEL)
+					put(model, "Tip", V(0.028, 0.042, 0.055),
+						jaw * offset(s * 0.0705, 0.084, 0) * inward, STEEL, Enum.PartType.Wedge)
+					-- Carry the chip over the bevel and onto the back of each tip.
+					local bite = s < 0 and 0.021 or 0.028
+					local rise = bite * 0.042 / 0.055
+					put(model, "JawChip", V(0.032, rise, bite),
+						jaw * offset(s * (0.041 + bite / 2), 0.109 - rise / 2, 0) * inward, BARE, Enum.PartType.Wedge)
+				end
+				rub(model, "JawChip", jaw * offset(-0.051, 0.090, -0.014), 58, 0.028, 0.014, BARE, 0.0025, 0.014)
+				rub(model, "JawChip", jaw * offset(0.054, 0.084, -0.014), -35, 0.024, 0.014, BARE, 0.0025, 0.014)
+			else
+				flake(model, "PalmChip", knuckle(-40, -20), -34, 0.026, 0.016, EDGE, -1)
+				rub(model, "PalmChip", knuckle(-29, -27), -18, 0.034, 0.019, BARE, 0.0021, 0.017)
+			end
+			model.WorldPivot = base
+			model.Parent = parent
+			return model, armAt
+		end
+		-- A short wave from 111 to 135 degrees keeps the wrench clear of his cap.
+		arm(1, 54)
+		return arm(-1, 123)
 	end
-	-- A short wave from 111 to 135 degrees keeps the wrench clear of his cap.
-	arm(1, 54)
-	return arm(-1, 123)
 end
 
 -- api.goals(): the goals board was tapped. api.pit(): the mechanic or his sign was tapped. api.name(): the name of the plane on the desk. api.boxes(stat, value): how
 -- many of the Pit stop sheet's five boxes that much Health or Lift fills.
+-- The hangar on the desk named `desk` ("DeskSouth3": a plane's Desk attribute, its pilot's own seat), or nil.
+local hangars = {}
+function HangarWalls.hangarOf(desk)
+	if hangars[desk] and hangars[desk].Parent then return hangars[desk] end
+	local part = workspace:FindFirstChild("Arena") and workspace.Arena:FindFirstChild(desk)
+	if not part then return nil end
+	-- (the pilot's home, as the server makes it: FlightService)
+	local home = CFrame.new(part.Position + Vector3.new(0, part.Size.Y / 2 + 2.8, 0)) * CFrame.Angles(0, desk:find("North") and math.pi or 0, 0)
+	hangars[desk] = Throw.hangarAt((home * CFrame.new(0, 0, Gameplay.service.hangar_back_studs)).Position)
+	return hangars[desk]
+end
+local FAR = 450 -- another pilot's boards are written only within this many studs of your camera
+local GONE = 200 -- a hangar whose pilot has had no plane for this many refreshes (20 s) is cleared
+
 function HangarWalls.new(playerGui, api)
-	local parked -- where the plane stood when the boards were built
-	local boards -- { folder, guis, slipsAt, slips, cells, name, words, wave }
+	-- Every pilot's hangar is furnished on every screen (Alan 2026-12-18: its things are real parts of the hangar, seen
+	-- from outside and in the launch). rooms[hangar] = { hangar, mine, folder, guis, slipsAt, slips, cells, name, words,
+	-- wave, list, goals, gone }: `mine` is your own seat's hangar (it has the sign, your own goals and your plane's name;
+	-- another pilot's shows their goals and their name).
+	local rooms = {}
 	local missions
+	local parkedIn -- the hangar your plane is parked in now, or nil
 
 	-- A spot on the cork as you see it: `x` studs right of its middle, `y` up, turned `turn` degrees.
-	local function onCork(x, y, turn) return boards.slipsAt * CFrame.new(-x, y, 0) * CFrame.Angles(0, 0, math.rad(turn or 0)) end
+	local function onCork(room, x, y, turn) return room.slipsAt * CFrame.new(-x, y, 0) * CFrame.Angles(0, 0, math.rad(turn or 0)) end
 	-- A torn cream slip of `w` x `h` studs at `at` on the cork, with its picture canvas (pixels).
-	local function slip(name, at, w, h, turn)
-		local p = part(boards.folder, name, Vector3.new(w, h, 0.05), at, Color3.new(1, 1, 1))
+	local function slip(room, name, at, w, h, turn)
+		local p = part(room.folder, name, Vector3.new(w, h, 0.05), at, Color3.new(1, 1, 1))
 		p.Transparency = 1
 		local gui, px = paperGui(playerGui, "Hangar" .. name, p, Enum.NormalId.Front, Vector2.new(w, h))
+		if not room.mine then gui.MaxDistance = FAR end
 		local paper = frame(gui, "Paper", 0, 0, px.X, px.Y)
 		dress(paper, "cream", turn)
 		return p, gui, paper, px
@@ -311,16 +455,15 @@ function HangarWalls.new(playerGui, api)
 	-- The goals: three wide slips stacked under the title, the goal written on the left, its progress in a column on the
 	-- right (crayon tallies up to 10, a box for a one-off, "120 / 350" beyond, a gold star once done); a big pin at each
 	-- slip's left end and a small one at its right.
-	local function drawGoals()
-		if not boards then return end
-		for _, g in boards.slips do g:Destroy() end
-		boards.slips = {}
-		local list = (missions and missions.daily) or {}
+	local function drawGoals(room)
+		for _, g in room.slips do g:Destroy() end
+		room.slips = {}
+		local list = room.list or {}
 		for i = 1, math.min(3, #list) do
 			local m = list[i]
 			local w, h = GOAL.w, GOAL.h
-			local at = onCork(0, GOAL.top - (i - 1) * (h + GOAL.gap), ({ -0.8, 0.6, -0.4 })[i])
-			local p, gui, paper, px = slip("Goal" .. i, at, w, h, i - 1)
+			local at = onCork(room, 0, GOAL.top - (i - 1) * (h + GOAL.gap), ({ -0.8, 0.6, -0.4 })[i])
+			local p, gui, paper, px = slip(room, "Goal" .. i, at, w, h, i - 1)
 			local column = PROGRESS * PPS -- the progress column's width, inside the paper's right margin
 			local inset = MARGIN * PPS
 			local tall = GOAL.size * 1.25
@@ -345,14 +488,14 @@ function HangarWalls.new(playerGui, api)
 				write(paper, "Count", PaperUI.commas(now) .. " / " .. PaperUI.commas(target), cx - column / 2, cy - tall / 2, column, tall, GOAL.size, Enum.TextXAlignment.Center)
 			end
 			local colour = ({ BLUE, PURPLE, GREEN })[i]
-			pin(boards.folder, p.CFrame * CFrame.new(w / 2 - 0.5, h / 2 - 1, 0), colour, 1.3)
-			pin(boards.folder, p.CFrame * CFrame.new(-(w / 2 - 0.45), 0.3, 0), colour, 0.9)
-			table.insert(boards.slips, p)
-			table.insert(boards.slips, gui)
+			pin(room.folder, p.CFrame * CFrame.new(w / 2 - 0.5, h / 2 - 1, 0), colour, 1.3)
+			pin(room.folder, p.CFrame * CFrame.new(-(w / 2 - 0.45), 0.3, 0), colour, 0.9)
+			table.insert(room.slips, p)
+			table.insert(room.slips, gui)
 		end
 	end
 
-	local function build(hangar, planeZ)
+	local function build(hangar, planeZ, mine)
 		local folder = Instance.new("Folder")
 		folder.Name = "HangarWalls"
 		local guis = {}
@@ -371,8 +514,8 @@ function HangarWalls.new(playerGui, api)
 		end
 		face.Color = CORK
 		local slipsAt = corkAt * CFrame.new(0, 0, -(faceDepth(cork, face) + 0.06))
-		boards = { folder = folder, guis = guis, slipsAt = slipsAt, slips = {} }
-		local title, gui, paper, px = slip("GoalsTitle", onCork(TITLE.x, TITLE.y, 2), TITLE.w, TITLE.h, 2)
+		local room = { hangar = hangar, mine = mine, folder = folder, guis = guis, slipsAt = slipsAt, slips = {} }
+		local title, gui, paper, px = slip(room, "GoalsTitle", onCork(room, TITLE.x, TITLE.y, 2), TITLE.w, TITLE.h, 2)
 		table.insert(guis, gui)
 		local words = write(paper, "Words", "Today's goals", px.X * 0.08, px.Y * 0.03, px.X * 0.84, px.Y * 0.74, TITLE.size, Enum.TextXAlignment.Center)
 		words.TextYAlignment = Enum.TextYAlignment.Bottom
@@ -386,7 +529,7 @@ function HangarWalls.new(playerGui, api)
 		local tap = Instance.new("TextButton")
 		tap.Name, tap.Text, tap.BackgroundTransparency, tap.Size = "Open", "", 1, UDim2.fromScale(1, 1)
 		tap.Parent = tapGui
-		tap.Activated:Connect(function() api.goals() end)
+		tap.Activated:Connect(function() if mine or parkedIn == hangar then api.goals() end end)
 
 		-- Right: the tan pegboard (its dark back shows through the holes; a tan rim over the back's edge, blue caps on
 		-- the corners), your plane's clipboard on it and two crayons on hooks.
@@ -419,6 +562,7 @@ function HangarWalls.new(playerGui, api)
 		local pagePart = part(folder, "Page", Vector3.new(pageSize.X, pageSize.Y, 0.05), pageAt, Color3.new(1, 1, 1))
 		pagePart.Transparency = 1
 		gui, px = paperGui(playerGui, "HangarPlane", pagePart, Enum.NormalId.Front, pageSize)
+		if not mine then gui.MaxDistance = FAR end
 		table.insert(guis, gui)
 		local page = frame(gui, "Page", 0, 0, px.X, px.Y)
 		page.ClipsDescendants = true
@@ -470,9 +614,9 @@ function HangarWalls.new(playerGui, api)
 			end
 			cells[stat] = list
 		end
-		boards.cells, boards.name = cells, name
+		room.cells, room.name = cells, name
 
-		-- The mechanic and his sign.
+		-- The mechanic: in every hangar. His wave, his shadow and his sign are in your own only ("only yours talks").
 		local half = hangar.Size / 2
 		local function floorAt(x, ahead, up) return hangar.CFrame * Vector3.new(x, -half.Y + FLOOR + (up or 0), planeZ - ahead) end
 		local function toward(degrees) return hangar.CFrame:VectorToWorldSpace(Vector3.new(-math.sin(math.rad(degrees)), 0, math.cos(math.rad(degrees)))) end
@@ -481,48 +625,69 @@ function HangarWalls.new(playerGui, api)
 		local feet = floorAt(GUY.x, GUY.ahead)
 		local wrench, armAt = mechanic(guy, CFrame.lookAt(feet, feet + toward(GUY.turn)), GUY.tall)
 		guy.Parent = folder
-		local waving = true -- until he's tapped (this visit)
-		boards.wave = RunService.Heartbeat:Connect(function()
-			local swing = waving and 12 * math.sin(os.clock() * 6) or 3 * math.sin(os.clock() * 1.5)
-			wrench:PivotTo(armAt(WRENCH_UP + swing))
-		end)
-		local signAt = floorAt(SIGN.x, SIGN.ahead, SIGN.up)
 		local camera = floorAt(0, -24, 10) -- (about the desk camera's eye)
-		local signFace = CFrame.lookAt(signAt, Vector3.new(camera.X, signAt.Y, camera.Z))
-		local stick = part(folder, "SignStick", Vector3.new(SIGN.up, 0.55, 0.2), signFace * CFrame.new(0, -SIGN.up / 2, 0.12) * CFrame.Angles(0, 0, math.rad(90)), WOOD, nil, Enum.Material.Wood)
-		stick.CastShadow = true
-		local signPart = part(folder, "Sign", Vector3.new(SIGN.w, SIGN.h, 0.05), signFace, Color3.new(1, 1, 1))
-		signPart.Transparency, signPart.CanQuery = 1, true
-		gui, px = paperGui(playerGui, "HangarMechanicSign", signPart, Enum.NormalId.Front, Vector2.new(SIGN.w, SIGN.h))
-		table.insert(guis, gui)
-		local signPaper = frame(gui, "Paper", 0, 0, px.X, px.Y)
-		dress(signPaper, "row", 1)
-		boards.words = write(signPaper, "Words", "", px.X * 0.1, px.Y * 0.12, px.X * 0.8, px.Y * 0.76, SIGN.size, Enum.TextXAlignment.Center)
-		boards.words.TextYAlignment = Enum.TextYAlignment.Center
-		-- (taps: the sign itself, and a clear pane in front of him, bigger than he is, facing the camera)
+		local stand = CFrame.lookAt(feet, feet + toward(GUY.turn))
+		guy.WorldPivot = stand
+		local tapped -- when he was last tapped (os.clock), nil while he still waves for attention
+		local targets = {}
+		if mine then
+			local hinge = CFrame.new(ROCK_AT * GUY.tall, 0, 0)
+			local angle, rock, rocked = 123, 0, 0
+			room.wave = RunService.Heartbeat:Connect(function()
+				if not guy.Parent then room.wave:Disconnect(); return end -- (his hangar was cleared)
+				local now = os.clock()
+				if not tapped then angle, rock = pose(WAIT, now % 2.8)
+				elseif now - tapped < 0.76 then angle, rock = pose(room.hop, now - tapped)
+				else angle, rock = pose(IDLE, (now - tapped - 0.76) % 3.6) end
+				local lean = stand * hinge * CFrame.Angles(0, 0, math.rad(rock)) * hinge:Inverse()
+				if rock ~= rocked then rocked = rock; guy:PivotTo(lean) end
+				wrench:PivotTo(lean * stand:ToObjectSpace(armAt(angle)))
+			end)
+			room.tapped = function() -- the hop starts from wherever his arm is
+				room.hop = { { 0, angle, rock }, table.unpack(TAPPED) }
+				tapped = os.clock()
+			end
+			local signAt = floorAt(SIGN.x, SIGN.ahead, SIGN.up)
+			local signFace = CFrame.lookAt(signAt, Vector3.new(camera.X, signAt.Y, camera.Z))
+			local stick = part(folder, "SignStick", Vector3.new(SIGN.up, 0.55, 0.2), signFace * CFrame.new(0, -SIGN.up / 2, 0.12) * CFrame.Angles(0, 0, math.rad(90)), WOOD, nil, Enum.Material.Wood)
+			stick.CastShadow = true
+			local signPart = part(folder, "Sign", Vector3.new(SIGN.w, SIGN.h, 0.05), signFace, Color3.new(1, 1, 1))
+			signPart.Transparency, signPart.CanQuery = 1, true
+			gui, px = paperGui(playerGui, "HangarMechanicSign", signPart, Enum.NormalId.Front, Vector2.new(SIGN.w, SIGN.h))
+			table.insert(guis, gui)
+			local signPaper = frame(gui, "Paper", 0, 0, px.X, px.Y)
+			dress(signPaper, "row", 1)
+			room.words = write(signPaper, "Words", "", px.X * 0.1, px.Y * 0.12, px.X * 0.8, px.Y * 0.76, SIGN.size, Enum.TextXAlignment.Center)
+			room.words.TextYAlignment = Enum.TextYAlignment.Center
+			table.insert(targets, signPart)
+		else
+			for _, d in guy:GetDescendants() do if d:IsA("BasePart") then d.CastShadow = false end end
+		end
+		-- (taps: the sign, and a clear pane in front of him, bigger than he is, facing the camera; they open the Pit stop
+		-- sheet in your own hangar, and in anyone's while your plane is parked in it)
 		local pane = part(folder, "MechanicTap", Vector3.new(GUY.tall * 0.8, GUY.tall * 1.15, 0.05), CFrame.lookAt(feet, Vector3.new(camera.X, feet.Y, camera.Z)) * CFrame.new(0, GUY.tall * 0.55, -GUY.tall * 0.3), Color3.new(1, 1, 1))
 		pane.Transparency, pane.CanQuery = 1, true
-		for _, target in { signPart, pane } do
+		table.insert(targets, pane)
+		for _, target in targets do
 			local over = paperGui(playerGui, "HangarMechanicTap", target, Enum.NormalId.Front, Vector2.zero)
 			table.insert(guis, over)
 			local button = Instance.new("TextButton")
 			button.Name, button.Text, button.BackgroundTransparency, button.Size = "Open", "", 1, UDim2.fromScale(1, 1)
 			button.Parent = over
 			button.Activated:Connect(function()
-				waving = false
+				if parkedIn ~= hangar then return end
+				if room.tapped then room.tapped() end
 				api.pit()
 			end)
 		end
 		folder.Parent = workspace
-		drawGoals()
+		return room
 	end
-	local function unbuild()
-		if not boards then return end
-		for _, g in boards.guis do g:Destroy() end
-		for _, s in boards.slips do s:Destroy() end
-		if boards.wave then boards.wave:Disconnect() end
-		boards.folder:Destroy()
-		boards = nil
+	local function unbuild(room)
+		for _, g in room.guis do g:Destroy() end
+		for _, s in room.slips do s:Destroy() end
+		if room.wave then room.wave:Disconnect() end
+		room.folder:Destroy()
 	end
 
 	-- A row's five cells for a plane that has `own` of them (the Pit stop sheet's boxes; the rest are faint): `share` of
@@ -537,30 +702,67 @@ function HangarWalls.new(playerGui, api)
 		end
 	end
 
+	-- The goals a room's cork shows: your own missions in your hangar; another pilot's first three, as the server
+	-- shares them (the player's HangarGoals attribute; a bot has none).
+	local function goalsOf(room, model)
+		if room.mine then return missions and missions.daily or {}, missions end
+		local player = Players:GetPlayerByUserId(model:GetAttribute("OwnerId") or 0)
+		local shared = player and player:GetAttribute("HangarGoals")
+		if shared == room.goals then return room.list, shared end
+		local ok, list = pcall(HttpService.JSONDecode, HttpService, shared or "[]")
+		return ok and list or {}, shared
+	end
 	local self = {}
 	function self.missions(list)
 		missions = list
-		drawGoals()
 	end
-	-- Called with the desk (every 0.1 s, from RenderStepped): builds your hangar's furniture the first time you park in
-	-- it (again if you park in another), and keeps its words current while you are parked.
+	-- Called by the HUD every 0.1 s with your plane: furnishes the hangar of every pilot who has a plane (one new hangar a
+	-- call, so a full room takes a second), and keeps each one's words current.
 	function self.update(live, _visible)
 		local body = live and live.Parent and live:FindFirstChild("Root")
-		if not body or live:GetAttribute("State") ~= "DESK" then return end
-		if boards then
-			local full, liftMax = live:GetAttribute("OriginalHealth") or 120, live:GetAttribute("LiftMax") or 90
-			show(boards.cells.Health, api.boxes("Health", full), (live:GetAttribute("Health") or 0) / full, (live:GetAttribute("MaxHealth") or full) / full)
-			show(boards.cells.Lift, api.boxes("Lift", liftMax), (live:GetAttribute("Lift") or 0) / liftMax)
-			boards.name.Text = api.name()
-			local hurt = (live:GetAttribute("Health") or full) < (live:GetAttribute("MaxHealth") or full) - 0.5
-			boards.words.Text = say(hurt and HURT or LINES[math.floor(os.clock() / WORDS_EVERY) % #LINES + 1])
+		parkedIn = body and live:GetAttribute("State") == "DESK" and Throw.hangarAt(body.Position) or nil
+		if not Root.Assets:FindFirstChild("HangarBoards") then return end
+		local planes = workspace:FindFirstChild("Planes")
+		local models = planes and planes:GetChildren() or {}
+		if live and live.Parent ~= planes then table.insert(models, live) end
+		local me = Players.LocalPlayer
+		local seen, built = {}, false
+		for _, model in models do
+			local desk = model:GetAttribute("Desk")
+			local hangar = desk and HangarWalls.hangarOf(desk)
+			if hangar then
+				seen[hangar] = true
+				local mine = model == live or (me ~= nil and model:GetAttribute("OwnerId") == me.UserId)
+				local room = rooms[hangar]
+				if room and room.mine ~= mine then unbuild(room); room, rooms[hangar] = nil, nil end
+				if not room and not built then
+					room = build(hangar, 60 - hangar.Size.Z / 2, mine) -- (the parking spot, 60 studs from the mouth, along the hangar)
+					rooms[hangar], built = room, true
+				end
+				if room then
+					room.gone = nil
+					local full, liftMax = model:GetAttribute("OriginalHealth") or 120, model:GetAttribute("LiftMax") or 90
+					show(room.cells.Health, api.boxes("Health", full), (model:GetAttribute("Health") or 0) / full, (model:GetAttribute("MaxHealth") or full) / full)
+					show(room.cells.Lift, api.boxes("Lift", liftMax), (model:GetAttribute("Lift") or 0) / liftMax)
+					room.name.Text = mine and api.name() or model:GetAttribute("DisplayName") or ""
+					local list, key = goalsOf(room, model)
+					if key ~= room.goals or not room.drawn then
+						room.list, room.goals, room.drawn = list, key, true
+						drawGoals(room)
+					end
+					if room.words then
+						local hurt = (model:GetAttribute("Health") or full) < (model:GetAttribute("MaxHealth") or full) - 0.5
+						room.words.Text = say(hurt and HURT or LINES[math.floor(os.clock() / WORDS_EVERY) % #LINES + 1])
+					end
+				end
+			end
 		end
-		if parked and (parked - body.Position).Magnitude < 1 then return end
-		local hangar = Throw.hangarAt(body.Position)
-		if not hangar or not Root.Assets:FindFirstChild("HangarBoards") then return end
-		unbuild()
-		parked = body.Position
-		build(hangar, hangar.CFrame:PointToObjectSpace(body.Position).Z)
+		for hangar, room in rooms do
+			if not seen[hangar] then
+				room.gone = (room.gone or 0) + 1
+				if room.gone > GONE then unbuild(room); rooms[hangar] = nil end
+			end
+		end
 	end
 	return self
 end

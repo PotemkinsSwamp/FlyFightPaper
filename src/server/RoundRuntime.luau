@@ -1628,6 +1628,13 @@ function Runtime:sendProfile(player)
  if profile then
   local e=self.profiles.entries[player]
   local boost=self.profiles.service:liveBoostView(e.account)
+  -- The first three daily goals, shared with everyone: the cork board in this player's hangar (client HangarWalls).
+  if typeof(player)=="Instance" then
+   local live,shown=self:liveMissions(player,profile.missions),{}
+   for i=1,math.min(3,live and live.daily and #live.daily or 0) do shown[i]=live.daily[i] end
+   local ok,text=pcall(function() return game:GetService("HttpService"):JSONEncode(shown) end)
+   if ok then player:SetAttribute("HangarGoals",text) end
+  end
   self.profileView:FireClient(player,{paper=math.floor(profile.paperMilli/1000),xp=math.floor(profile.xpMilli/1000),ownership=profile.ownership,looks=profile.looks,chests=profile.chests,dailyGift=profile.dailyGift,
    missions=self:liveMissions(player,profile.missions),chestPaperAllowed=self.profiles.service:chestPaperAllowed(e.account,player),
    presets=profile.presets,rangePresets=profile.rangePresets,settings=profile.settings,lessons=profile.lessons,unlocksSeen=profile.unlocksSeen,qualification=profile.qualification,statistics=profile.statistics,capsule=profile.capsule,boosts=boost.status=="ok" and boost.value.boosts or profile.boosts,mock=self.profiles.mock,
