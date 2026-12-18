@@ -12,7 +12,7 @@ local function ease(t) t=ramp(t) return t*t*(3-2*t) end
 local function ink(k)
     return ice:Lerp(blue,ramp(k*2.65)):Lerp(violet,ramp((k-.35)*2.9)):Lerp(pink,ramp((k-.65)*3))
 end
-local jetSurface=game:GetService("HttpService"):JSONDecode([==[JET_SURFACE]==])
+local skins=game:GetService("HttpService"):JSONDecode([==[JET_SURFACE]==])
 local shapes,widths,heights
 function Gem.prepare()
     shapes=require(script.Parent.PlaneTrails).meshShapes
@@ -35,18 +35,23 @@ local function take(v,key,template)
     return p
 end
 local function measure(v,parts,cf,id)
-    v.isJet=id=="crystal_jet"
+    v.surface=skins[id]
     local lo,hi=V(1e4,1e4,1e4),V(-1e4,-1e4,-1e4)
     for _,p in parts do
         local h=cf:ToObjectSpace(p.CFrame)
         local d=p.Size*.5
         local extent=h.XVector:Abs()*d.X+h.YVector:Abs()*d.Y+h.ZVector:Abs()*d.Z
-        if not (v.isJet and p.Name:match("^Skin%-stone")) then
+        if not v.surface or p.Name=="Skin-body" then
             lo=lo:Min(h.Position-extent)
             hi=hi:Max(h.Position+extent)
         end
         p.Parent=v.group
-        table.insert(v.hull,{p=p,frame=h,alpha=p.Transparency,tint=p.Color})
+        for _,child in p:GetChildren() do
+            if child:IsA("Decal") then child.LocalTransparencyModifier=0 end
+        end
+        table.insert(v.hull,{p=p,frame=h})
+        if p.Name:match("^wings%-wings%-paper") then v.deck=h.Y+extent.Y end
+        if p.Name:match("^body%-body%-paper") then v.spine=h.Y+extent.Y end
     end
     if hi.X<lo.X then lo,hi=V(-7,-1,-8),V(7,2,8) end
     local size=hi-lo
@@ -54,13 +59,14 @@ local function measure(v,parts,cf,id)
     v.at=cf:PointToWorldSpace(mid)
     v.len,v.half,v.depth=math.max(2,size.Z),math.max(1,size.X*.5),math.max(.5,size.Y)
     v.unit=math.clamp(math.max(size.X,size.Z)/16,.66,1.55)
+    if v.deck then
+        v.spine=(v.spine or v.deck)-mid.Y
+        v.deck-=mid.Y
+    end
     v.widths=widths[id] or widths.paper
     v.heights=heights[id] or heights.paper
     for _,b in v.hull do
         b.frame=C(-mid)*b.frame
-        local pos=b.frame.Position
-        b.radius=ramp(math.max(math.abs(pos.X)/v.half,math.abs(pos.Z)/v.len*1.45))
-        b.ink=ink(.12+.71*b.radius)
     end
 end
 
@@ -75,10 +81,15 @@ local function surface(v,u,x)
     end
     local roof=height(v.heights[i])*(1-t)+height(v.heights[i+1])*t
     local floor=math.min(roof-4,50-math.min(27,48*v.unit/v.depth))
-    if v.isJet then
+    if v.deck and not v.surface then
+        -- The wings of paper kits are thin panels below the raised center fold.
+        local top=v.deck+(v.spine-v.deck)*(1-ease((math.abs(x)*width/v.half-.015)/.18))
+        return V(width*x,top,(u-.5)*v.len),top-.20*v.unit
+    end
+    if v.surface then
         -- Each sample is the lower and upper skin at this fraction of span.
         -- The packaging profile has clearance above and beyond the jagged wing.
-        local row=jetSurface[math.clamp(math.round(u*32),1,#jetSurface)]
+        local row=v.surface[math.clamp(math.round(u*32),1,#v.surface)]
         local col=math.min(10,math.round(math.abs(x)*10)+1)
         while col>1 and not row[col] do
             col-=1
@@ -108,7 +119,7 @@ local function shard(v,root,axis,length,width,at,k,main)
     p.Color=color
     local duration=if main then range(.25,.36) else range(.12,.25)
     local offset=axis*(length*range(.31,.385))
-    local q={p=p,root=root,offset=offset,localPos=root+offset,rot=rot,sz=sz,at=math.min(at,.90-duration),
+    local q={p=p,root=root,offset=offset,localPos=root+offset,rot=rot,sz=sz,at=math.min(.32+.84*at,1.15-duration),
         duration=duration,ink=color,main=main,spin=rng:NextUnitVector()*range(3.6,10),
         vel=dir*range(28,69)+V(0,range(5,17),0),life=range(.76,1.31)}
     table.insert(v.gems,q)
@@ -144,12 +155,12 @@ local function grow(v)
         local big=hand==prominent
         local branch=site(range(.54,.73),hand*range(.31,.52),big and range(4.3,5.7) or range(2.7,3.72),
             big and range(.53,.89) or range(.89,1.27),outward+hand*range(-.9,.60),range(.11,.24))
-        local outer=site(range(.70,.78),hand*range(.56,.74),big and range(1.9,3.0) or range(3.6,4.84),
+        local outer=site(range(.69,.746),hand*range(.56,.74),big and range(1.9,3.0) or range(3.6,4.84),
             range(.32,1.21),outward+hand*range(-.41,1.10),range(.32,.49),false,branch)
         -- Side shoots break the outline rather than lying flat on the deck.
         site(range(.62,.74),hand*range(.70,.80),range(2.02,3.97),range(1.18,1.51),outward-hand*.6,range(.41,.59),false,outer)
         if not v.cheap then
-            site(range(.62,.78),hand*range(.32,.72),range(2.1,3.9),range(.36,1.12),outward,range(.33,.54),true)
+            site(range(.62,.747),hand*range(.32,.72),range(2.1,3.9),range(.36,1.12),outward,range(.33,.54),true)
         end
     end
     if not v.cheap then
@@ -186,27 +197,52 @@ local function grow(v)
     return sites
 end
 
--- Crack fronts join the actual growth sites. Trace along the measured
--- roof between them so that a split follows the shape under its cluster.
+-- A dark hairline opens first. A thinner light rises inside the split
+-- before the first shards force their way through at the same roots.
+local splitInk=rgb(22,10,42)
+local function split(v,a,b,start,width,branch)
+    local d=b-a
+    if d.Magnitude<=.035 then return end
+    local dark=take(v,"GemFault")
+    dark.Material=Enum.Material.SmoothPlastic
+    dark.Color=splitInk
+    local core=take(v,"GemLight")
+    core.Material=Enum.Material.Neon
+    local normal=math.abs(d.Unit.Y)>.99 and Vector3.xAxis or Vector3.yAxis
+    table.insert(v.lines,{p=dark,core=core,basis=CFrame.lookAt(a,b,normal),len=d.Magnitude,
+        start=start,w=width*v.unit,branch=branch,
+        color=ice:Lerp(violet,ramp(math.abs(b.X)/v.half)*.82)})
+end
 local function veins(v,sites)
     for i=2,#sites do
         local target=sites[i]
         if target.sign<0 then continue end
         local origin=target.parent or sites[1]
-        local count=if v.cheap then 2 else 4
-        local start=crack+origin.t*.58
-        local a=surface(v,origin.u,origin.x)+V(0,.075*v.unit,0)
+        local count=if v.cheap then 2 else 5
+        local start=.015+origin.t*.78
+        local step=math.max(.023,(target.t*.78-start+.10)/count)
+        local a=surface(v,origin.u,origin.x)
+        local du,dx=target.u-origin.u,target.x-origin.x
+        local branchAt=rng:NextInteger(2,4)
+        local gain=target.parent and .75 or 1
         for j=1,count do
-            local t=j/count
-            local spread=j==count and 0 or range(-.075,.075)
-            local u=origin.u+(target.u-origin.u)*t+spread*.46
-            local x=origin.x+(target.x-origin.x)*t+spread
-            local b=surface(v,u,x)+V(0,.075*v.unit,0)
-            if (b-a).Magnitude>.02 then
-                local p=take(v,"GemFault")
-                p.Material=Enum.Material.Neon
-                p.Color=ice
-                table.insert(v.lines,{p=p,a=a,b=b,start=start+(j-1)*.029,thin=target.parent~=nil})
+            -- Unevenly spaced bends perpendicular to this particular split.
+            local t=if j==count then 1 else (j+range(-.29,.29))/count
+            local offset=if j==count then 0 else range(-.147,.147)
+            local u=origin.u+du*t+offset*dx*.52
+            local x=origin.x+dx*t-offset*du*2.4
+            local b=surface(v,u,x)
+            local at=start+(j-1)*step
+            local width=gain*(range(.14,.23)+.15*math.abs(2*t-1))
+            split(v,a,b,at,width)
+            if not v.cheap and not target.parent and j==branchAt then
+                local sign=offset<0 and -1 or 1
+                local bendU=math.clamp(u+dx*sign*.094+du*.085,.18,.77)
+                local bendX=math.clamp(x-du*sign*.40+dx*.10,-.78,.78)
+                local elbow=surface(v,bendU,bendX)
+                local tip=surface(v,bendU+du*.11,bendX+dx*.095)
+                split(v,b,elbow,at+.05,.115,true)
+                split(v,elbow,tip,at+.09,.052,true)
             end
             a=b
         end
@@ -218,22 +254,7 @@ local function freeze(v,t)
     local frame=v.startFrame:Lerp(v.locked,lift)
     local flash=ease((t-1.27)/.15)
     for _,b in v.hull do
-        local p=b.p
-        local t0=.07+b.radius*.45
-        local k=ease((t-t0)/.24)
-        p.CFrame=frame*b.frame
-        if not v.isJet and k>.28 and not b.coated then
-            b.coated=true
-            for _,a in p:GetChildren() do
-                if a:IsA("SurfaceAppearance") or a:IsA("Decal") or a:IsA("Texture") then a:Destroy() end
-                if a:IsA("SpecialMesh") then a.TextureId="" end
-            end
-            if p:IsA("MeshPart") then p.TextureID="" end
-            p.Material=Enum.Material.Glass
-            p.Reflectance=.12
-        end
-        p.Color=b.tint:Lerp(b.ink,v.isJet and k*.14 or k):Lerp(white,flash*.5)
-        p.Transparency=b.alpha+(1-b.alpha)*k*(v.isJet and .04 or .16)
+        b.p.CFrame=frame*b.frame
     end
     for _,q in v.gems do
         local k=ease((t-q.at)/q.duration)
@@ -248,15 +269,23 @@ local function freeze(v,t)
         p.Transparency=1-k*(q.main and .97 or .89)
     end
     for _,q in v.lines do
-        local k=ease((t-q.start)/.06)
-        if k<=0 then continue end
-        local p=q.p
-        local b=q.a:Lerp(q.b,k)
-        p.CFrame=frame*CFrame.lookAt((q.a+b)*.5,q.b)
-        local w=(.045+flash*.053)*v.unit*(q.thin and .57 or 1)
-        p.Size=V(w,w,math.max(.015,(q.a-b).Magnitude+w*.5))
-        p.Transparency=1-k
-        p.Color=ice:Lerp(white,flash)
+        local age=t-q.start
+        if age<=0 then continue end
+        local length=q.len*ease(age/.068)
+        local open=ease((age-.07)/.17)
+        local heat=ease((age-.12)/.12)
+        local surge=ease((t-crack)/.26)
+        local w=q.w*(.20+.80*open+.22*surge+.24*flash)
+        local center=frame*q.basis*C(0,.022*v.unit,-length*.5)
+        q.p.CFrame=center
+        q.p.Size=V(w,.047*v.unit,length+w*.71)
+        q.p.Transparency=0
+        if heat>0 then
+            q.core.CFrame=center*C(0,.031*v.unit,0)
+            q.core.Size=V(w*(.32+.24*surge+.22*flash),.025*v.unit,length+w*.34)
+            q.core.Transparency=1-heat*(q.branch and .52 or 1)
+            q.core.Color=q.color:Lerp(white,.46*surge+.54*flash)
+        end
     end
 end
 
@@ -264,7 +293,7 @@ local function release(v)
     v.broken=true
     for _,b in v.hull do b.p:Destroy() end
     table.clear(v.hull)
-    for _,q in v.lines do q.p.Transparency=1 end
+    for _,q in v.lines do q.p.Transparency=1 q.core.Transparency=1 end
     for _,q in v.gems do
         q.pos=v.locked:PointToWorldSpace(q.localPos)
         q.velocity=v.locked:VectorToWorldSpace(q.vel)
@@ -314,7 +343,7 @@ local function fly(v,t)
     end
 end
 
-local cues={{.04,"shard",.51,.74},{.28,"shard",.65,.99},{.57,"shard",.63,1.36},
+local cues={{.04,"shardbreak",1.04,1.50},{.33,"shard",.51,.74},{.56,"shard",.65,.99},{.79,"shard",.63,1.36},
     {crack,"shardbreak",2.3,1.32},{1.18,"shardbreak",3.1,1.07},
     {smash,"comboSlam",.85,1.06},{smash,"shardbreak",6,.73},{smash+.032,"shard",1.07,.86},
     {smash+.13,"shardbreak",4.1,1.21},{smash+.24,"shard",.50,1.32}}
@@ -329,16 +358,16 @@ function Gem.advance(model,v,now)
     if not model.Parent or t>=finish then Gem.finish(model,v) return true end
     local a=t-smash
     local power=if a<0 then 0 else math.exp(-a*10)
-    local light=ease(t/.70)*(1-ease(a/.4))
+    local light=ease((t-.24)/.70)*(1-ease(a/.4))
     local reduced=Root:GetAttribute("ReducedShake")
     v.kick=if reduced then 0 else 1.28*power*math.cos(45*a)-.24*math.exp(-math.abs(t-crack)*35)
     if v.grade then
-        v.grade.TintColor=Color3.new(1-.19*light,1-.075*light,1)
-        v.grade.Contrast=.13*light
-        v.grade.Brightness=(.34*power-.06*light)*(reduced and .22 or 1)
+        v.grade.TintColor=Color3.new(1-.12*power,1-.045*power,1)
+        v.grade.Contrast=.06*light
+        v.grade.Brightness=(.34*power-.018*light)*(reduced and .22 or 1)
         v.grade.Enabled=a<.6
     end
-    v.light.Brightness=.98*light+power*7.5
+    v.light.Brightness=.32*light+power*7.5
     v.light.Color=ice:Lerp(violet,ramp(a*3))
     if a<0 then freeze(v,t) else
         if not v.broken then release(v) end

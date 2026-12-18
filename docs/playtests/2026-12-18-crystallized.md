@@ -26,3 +26,18 @@ Every wave ended with zero visible parts. Final active effects, renderers and po
 Alan still saw a uniform sheet. The first side check of the new clusters showed air under some of the roots. Measured the Crystal Jet's upper and lower surfaces and moved those roots inside. Compared the held pose from two directions, then ran the desk bot again. This flight showed 4 pieces at 0.23 seconds, 32 at 0.45 and 78 at 0.88. The camera switched at 2.79 seconds after cleanup. All 19 shapes passed both full and reduced presentations. The profile checks now test distinct growth angles, varied lengths, staggered timing and movement away from buried roots.
 
 With 12 local requests in each of three waves, normal quality peaked at 242 visible parts and 0.59 to 0.66 ms per effect step. Forced low peaked at 114 and 0.27 to 0.28 ms. All six waves cleared. The effect cache was empty after each run.
+
+## Paint and opening splits
+
+Checked live local bot folds on the paper plane and Wind-Up Rex in Classroom City. Replaced the even zigzag with different bends and thinner branches. The final Rex run showed 0 visible shards at 0.24 seconds, 65 at 0.88 and 81 at 1.14. The paint and crank stayed in view. Fold Cam started at 2.86 seconds. The desk was restored and neither side reported errors.
+
+The fixture passed all 19 starter shapes at full and reduced detail. It checks an opening dark seam, light before growth, original colors, finish and child artwork, growth angles, hold, shatter and cleanup. Only the paper and Rex fits were reviewed visually this pass.
+
+Three waves of 12 simulated simultaneous folds at each setting in the same Studio client. Total client memory in MB includes the running match. Figures are warm, sampled peak and finish.
+
+| Setting | Peak parts | Start | Effect step | Total MB | Parts MB before and after |
+| --- | --- | --- | --- | --- | --- |
+| Normal | 364 | 7 to 9 ms | 0.60 to 0.94 ms | 5391.59 / 5396.64 / 5381.18 | 218.47 / 218.66 |
+| Forced low | 158 | 3 to 4 ms | 0.25 to 0.27 ms | 5388.34 / 5389.52 / 5367.75 | 218.56 / 218.55 |
+
+Both finished with zero active effects, loaded renderers or pooled parts. Actual mobile hardware and a second player remain untested.

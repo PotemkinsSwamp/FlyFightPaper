@@ -33,7 +33,21 @@ local function test(id,detailed)
  assert(v,"no state")
  if benchCrystal then
   assert(#v.hull>0 and v.len>2 and v.half>1,id.." missing silhouette")
-  Folds.step(v.start+.11)
+  local original={}
+  for _,b in v.hull do
+   local p=b.p
+   original[p]={color=p.Color,mat=p.Material,alpha=p.Transparency,
+    tex=p:IsA("MeshPart") and p.TextureID,children=p:GetChildren()}
+  end
+  Folds.step(v.start+.09)
+  local fault=v.lines[1]
+  local width=fault.p.Size.X
+  assert(fault.p.Transparency==0 and fault.core.Transparency==1,id.." missing first split")
+  Folds.step(v.start+.30)
+  assert(fault.core.Transparency<.1 and fault.p.Size.X>width*2,id.." split did not open")
+  for _,q in v.gems do assert(q.p.Transparency==1,id.." grew before the opening") end
+  local sample=.42
+  Folds.step(v.start+sample)
   local partial=0
   for _,q in v.gems do if q.p.Transparency<.95 then partial+=1 end end
   assert(partial>0 and partial<#v.gems,"Unstaggered growth")
@@ -46,20 +60,26 @@ local function test(id,detailed)
    longest=math.max(longest,q.sz.Z)
    shortest=math.min(shortest,q.sz.Z)
    if q.main and q.p.Transparency<.95 then
-    local center=v.startFrame:Lerp(v.locked,(.11/.62)^2*(3-2*.11/.62)):PointToObjectSpace(q.p.Position)
+    local center=v.startFrame:Lerp(v.locked,(sample/.62)^2*(3-2*sample/.62)):PointToObjectSpace(q.p.Position)
     assert((center-q.root):FuzzyEq(q.offset*(q.p.Size.Z/q.sz.Z),.003),id.." detached growth")
    end
   end
   assert(highest>.85 and side>=2 and (v.cheap or below>=3),id.." uniform growth axes")
   assert(longest>3*shortest and #v.gems<=(v.cheap and 35 or 95),id.." crystal sizes or budget")
-  Folds.step(v.start+.94)
+  Folds.step(v.start+1.18)
   local pose=v.hull[1].p.CFrame
   for _,q in v.gems do assert(q.p.Transparency<.2,id.." missing facet") end
   Folds.step(v.start+1.36)
   assert(pose:FuzzyEq(v.hull[1].p.CFrame,.001),id.." moved during hold")
-  assert(v.lines[1].p.Transparency<.1 and not v.broken)
+  assert(fault.p.Transparency<.1 and not v.broken)
+  for p,saved in original do
+   assert(p.Color==saved.color and p.Material==saved.mat and p.Transparency==saved.alpha,id.." changed finish")
+   if saved.tex then assert(saved.tex==p.TextureID,id.." removed paint") end
+   for _,child in saved.children do assert(child.Parent==p,id.." stripped artwork") end
+  end
   Folds.step(v.start+1.6)
-  assert(v.broken and #v.hull==0 and v.lines[1].p.Transparency==1)
+  assert(v.broken and #v.hull==0)
+  for _,q in v.lines do assert(q.p.Transparency==1 and q.core.Transparency==1) end
   if detailed then
    assert(not v.cheap,id.." full check needs normal quality")
    out[id]={reduced=out[id],full=#v.gems}

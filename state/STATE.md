@@ -1,7 +1,7 @@
 # Update 1 vault only
 
 ## Since Alan last checked
-- [Crystallized](../future/update-one/fold-effects/README.md#crystallized) is in ThreeMaps. Try Dev > Looks > Test Crystallized from the desk. Replay it twice to compare the growth angles and the way crystals branch out from the hull.
+- [Crystallized](../future/update-one/fold-effects/README.md#crystallized) is in ThreeMaps. Try Dev > Looks > Test Crystallized from the desk. Try Wind-Up Rex or the starter plane. Check that splits open across the original paint before crystals grow and burst.
 - [MooFO](../future/update-one/fold-effects/README.md#moofo) is in ThreeMaps. Try Dev > Looks > Test MooFO and check the shared cow face during the abduction and getaway.
 - [Pixel Panic](../future/update-one/fold-effects/README.md#pixel-panic) is ready in ThreeMaps. Try Dev > Looks > Test Pixel Panic from the desk. Check the brief blocky silhouette before the pop and the second split.
 - [Blossom Break](../future/update-one/fold-effects/README.md#blossom-break) is ready to try with Dev > Looks > Test Blossom Break. Check the fold, pause and explosion of paper flowers. No permanent unlock.
