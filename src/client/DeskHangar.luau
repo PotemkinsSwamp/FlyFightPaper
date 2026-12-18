@@ -79,22 +79,23 @@ local STAGE = { pc = Vector2.new(1920, 1080), phone = Vector2.new(852, 393) }
 -- bottom-right (a phone: above the friends tag's corner), the hangar between them left empty. Strips at their own shape
 -- (4.24 x 1). pit: x, y, w, h, words, name; repair: x, y, w, h, words. plate: the plate under the plane (w, h, words);
 -- note: the tape over the plane for news (w, h, words); gap: from the plane; flick: how far up a press moves to be a
--- flick (screen points); swoosh: its thickness. Words at least about 30 pixels at 1080p and 19 points on a phone.
+-- flick (screen points); swoosh: its thickness. Words at least about 30 pixels at 1080p and 21 on a phone (a notched
+-- iPhone's safe area squeezes the 852-point stage to 0.86: 18 points on the glass).
 local ROW = {
 	pc = { pit = { 40, 944, 450, 106, 46, 30 }, repair = { 1430, 944, 450, 106, 50 },
 		plate = { 340, 92, 30 }, note = { 320, 72, 30 }, gap = 14, pin = 30, swoosh = 16 },
-	phone = { pit = { 8, 328, 236, 57, 26, 19 }, repair = { 604, 280, 240, 57, 26 },
-		plate = { 204, 58, 19 }, note = { 200, 46, 19 }, gap = 4, pin = 14, swoosh = 9 },
+	phone = { pit = { 8, 325, 248, 60, 28, 21 }, repair = { 596, 270, 248, 60, 28 },
+		plate = { 216, 62, 21 }, note = { 220, 48, 21 }, gap = 4, pin = 14, swoosh = 9 },
 }
 local FLICK = 24
 -- The sheet (Alan 2026-12-17: the cream board, the photos taped on the desk's cork; 2026-12-18: nothing collides but a
 -- "Flying" tag on its photo, so the title, tabs and X each have their own room).
--- Words at least 30 pixels at 1080p and 19 points on a phone (Alan 2026-12-18): papers grown to fit.
+-- Words at least 30 pixels at 1080p and 21 on a phone, 18 points on a notched iPhone (Alan 2026-12-18): papers grown to fit.
 local SHEET = {
 	pc = { board = { 300, 110, 1320, 900 }, title = { 340, 136, 470, 111, 72 }, pin = 40, close = { 1512, 140, 76 },
 		tabs = { { 836, 160, 220, 64 }, { 1072, 160, 220, 64 }, 32 }, cork = { 340, 268, 1240, 214 }, corkPad = 24, gap = 24,
 		thumb = 190, tape = { 176, 46, 30 }, flying = { 84, 40, 30 },
-		hint = { 350, 850, 440, 130, 30 }, big = { 360, 508, 400 }, bigTape = { 380, 56, 36 },
+		hint = { 350, 860, 440, 100, 30 }, big = { 360, 508, 400 }, bigTape = { 380, 56, 36 },
 		-- the notebook sheet at its own shape; rows stand on its ruled lines, right of the red margin (rows: label x, w;
 		-- boxes x, size, gap; number x, w; words; each row's foot; the weapons lines' feet)
 		stats = { 800, 504, 440, 488 }, notebook = true,
@@ -102,13 +103,13 @@ local SHEET = {
 		custom = { 1250, 520, 320, 90, 40 }, fresh = { 1260, 636, 300, 80, 38 }, plate = { 1290, 722, 240, 50, 30 }, fly = { 1230, 800, 360, 112, 64 } },
 	-- a phone: the cork across the whole sheet (bigger photos), the hint over the buttons on the right
 	phone = { board = { 12, 6, 828, 381 }, title = { 24, 12, 150, 44, 26 }, pin = 15, close = { 782, 12, 46 },
-		tabs = { { 186, 14, 112, 42 }, { 308, 14, 100, 42 }, 19 }, cork = { 22, 62, 808, 116 }, corkPad = 10, gap = 10,
-		thumb = 124, tape = { 104, 26, 19 }, flying = { 54, 26, 19 },
-		hint = { 466, 184, 364, 60, 19 }, big = { 24, 188, 178 }, bigTape = { 168, 28, 19 },
+		tabs = { { 186, 14, 112, 42 }, { 308, 14, 100, 42 }, 21 }, cork = { 22, 62, 808, 116 }, corkPad = 10, gap = 10,
+		thumb = 124, tape = { 104, 28, 21 }, flying = { 58, 28, 21 },
+		hint = { 466, 182, 364, 64, 21 }, big = { 24, 188, 178 }, bigTape = { 168, 30, 21 },
 		-- plain cream paper here: the notebook's ruled lines are too close together at this size for rows to stand on them
 		stats = { 212, 186, 246, 196 }, notebook = false,
-		rows = { lx = 12, lw = 80, bx = 98, bs = 12, bg = 2, nx = 170, nw = 68, size = 19, feet = { 34, 62, 90, 118 }, weapons = { 150, 174 } },
-		custom = { 466, 250, 178, 46, 22 }, fresh = { 652, 250, 178, 46, 22 }, plate = { 676, 298, 130, 28, 19 }, fly = { 466, 330, 364, 52, 34 } },
+		rows = { lx = 12, lw = 84, bx = 102, bs = 12, bg = 2, nx = 174, nw = 66, size = 21, feet = { 36, 65, 94, 123 }, weapons = { 152, 178 } },
+		custom = { 466, 250, 178, 46, 22 }, fresh = { 652, 250, 178, 46, 22 }, plate = { 671, 298, 140, 30, 21 }, fly = { 466, 330, 364, 52, 34 } },
 }
 
 local function kind() return PaperUI.isPhone() and "phone" or "pc" end
@@ -189,17 +190,25 @@ function DeskHangar.new(playerGui, api)
 	local function fitRow()
 		local stage = STAGE[kind()]
 		local view = layer.AbsoluteSize
-		if row and view.X > 0 then rowScale.Scale = math.min(view.X / stage.X, view.Y / stage.Y) end
+		if not row or view.X <= 0 then return end
+		local s = math.min(view.X / stage.X, view.Y / stage.Y)
+		rowScale.Scale = s
+		-- as wide as the screen, so Pit stop and Repair sit in its corners however wide it is (Studio's wide window)
+		row.Size = UDim2.fromOffset(math.max(view.X / s, stage.X), stage.Y)
+		local rx, _, rw = table.unpack(ROW[kind()].repair)
+		repair.Position = UDim2.new(1, rx + rw / 2 - stage.X, 0, repair.Position.Y.Offset)
 	end
 	-- Fly: what a tap or flick of the plane, Space, Enter or a controller's A does (today's throw, Bootstrap).
 	local function go()
 		if cover.Visible and not sheet then api.flight("launch") end
 	end
-	-- A flick draws a chalky crayon swoosh on up the screen from the plane, the way it went (cosmetic only).
+	-- A flick draws a chalky crayon swoosh on up the screen from the plane, the way it went (cosmetic only). Screen
+	-- pixels, on the layer itself: the desk's pieces hide on the frame the throw starts.
 	local function swoosh(from, way, length)
+		local thick = ROW[kind()].swoosh * rowScale.Scale
 		for i, offset in { 0, 0.5 } do
-			local line = PaperUI.image(row, "Swoosh", Assets.shop.chalkLine, 0, 0, length, ROW[kind()].swoosh * (1 - offset))
-			local side = Vector2.new(-way.Y, way.X) * ROW[kind()].swoosh * 1.6 * offset
+			local line = PaperUI.image(layer, "Swoosh", Assets.shop.chalkLine, 0, 0, length, thick * (1 - offset))
+			local side = Vector2.new(-way.Y, way.X) * thick * 1.6 * offset
 			local middle = from + way * length / 2 + side
 			line.AnchorPoint, line.Position = Vector2.new(0.5, 0.5), UDim2.fromOffset(middle.X, middle.Y)
 			line.Rotation, line.ScaleType, line.ZIndex = math.deg(math.atan2(way.Y, way.X)), Enum.ScaleType.Stretch, 4
@@ -237,8 +246,8 @@ function DeskHangar.new(playerGui, api)
 			local move = Vector2.new(input.Position.X, input.Position.Y) - press.from
 			if move.Y > -FLICK or -move.Y < math.abs(move.X) * 0.6 then return end
 			press, flickedAt = nil, os.clock()
-			local top = launch.AbsolutePosition + Vector2.new(launch.AbsoluteSize.X / 2, 0) - row.AbsolutePosition
-			swoosh(top / rowScale.Scale, move.Unit, stage.Y * 0.4)
+			local top = launch.AbsolutePosition + Vector2.new(launch.AbsoluteSize.X / 2, 0) - layer.AbsolutePosition
+			swoosh(top, move.Unit, stage.Y * 0.4 * rowScale.Scale)
 			go()
 		end)
 		local ended = Input.InputEnded:Connect(function(input)
@@ -297,12 +306,12 @@ function DeskHangar.new(playerGui, api)
 		end
 		local s, origin = rowScale.Scale, row.AbsolutePosition
 		low, high = (low - origin) / s, (high - origin) / s
-		local R, stage = ROW[kind()], STAGE[kind()]
+		local R, stage, across = ROW[kind()], STAGE[kind()], row.Size.X.Offset
 		local middle = (low.X + high.X) / 2
 		local pw, ph = plate.Size.X.Offset, plate.Size.Y.Offset
-		local x, y = math.clamp(middle, pw / 2, stage.X - pw / 2), math.min(high.Y + R.gap, stage.Y - ph - 8)
+		local x, y = math.clamp(middle, pw / 2, across - pw / 2), math.min(high.Y + R.gap, stage.Y - ph - 8)
 		plate.Position = UDim2.fromOffset(x, y)
-		notePaper.Position = UDim2.fromOffset(math.clamp(middle, notePaper.Size.X.Offset / 2, stage.X - notePaper.Size.X.Offset / 2), low.Y - R.gap)
+		notePaper.Position = UDim2.fromOffset(math.clamp(middle, notePaper.Size.X.Offset / 2, across - notePaper.Size.X.Offset / 2), low.Y - R.gap)
 		local least = PaperUI.TAP / s
 		local left, right = math.min(low.X, x - pw / 2), math.max(high.X, x + pw / 2)
 		local top, bottom = low.Y, y + ph
@@ -479,8 +488,8 @@ function DeskHangar.new(playerGui, api)
 		local hx, hy, hw, hh, hs = table.unpack(L.hint)
 		local hint = holder(stage, "Hint", hx, hy, hw, hh)
 		dress(hint, "cream", 1)
-		S.hint = say(hint, "Words", "", hw * 0.08, hh * 0.1, hw * 0.84, hh * 0.8, hs)
-		S.hint.TextWrapped = true
+		S.hint = PaperUI.words(hint, "Words", "", hw * 0.08, hh * 0.1, hw * 0.84, hh * 0.8, hs) -- (wraps onto a second line: never shrunk)
+		S.hint.TextXAlignment, S.hint.TextWrapped = Enum.TextXAlignment.Center, true
 		-- The tapped plane's big photo with its name on tape.
 		local gx, gy, gw = table.unpack(L.big)
 		local gh = gw * PHOTO_RATIO
@@ -577,7 +586,7 @@ function DeskHangar.new(playerGui, api)
 			set("Boost", boxes(boost, 0, 7), boost > 0 and (math.round(boost) .. "s") or "none")
 			S.weapons.Text = weaponsLine(plane.loadout)
 		end
-		S.hint.Text = part < 0.995 and string.format("Free. You keep your share of health: %d%% on any plane.", math.round(part * 100))
+		S.hint.Text = part < 0.995 and string.format("Free. You keep your share of health:\n%d%% on any plane.", math.round(part * 100))
 			or "Free at your desk. Your streak keeps going."
 		S.locked = plane.locked ~= nil
 		local busy = live and live:GetAttribute("ServiceBusy")
