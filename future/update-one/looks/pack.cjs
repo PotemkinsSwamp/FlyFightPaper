@@ -35,7 +35,8 @@ for(let y=0;y<h;y++) for(let x=0;x<w;x++){
  }
  paper.push({a:clamp(a),rim:.85*Math.max(0,a-inner)/255,light:1+.7*(creases.data[i]/mid-1)})
 }
-const cache = new Map([["layers",require("./foregrounds.cjs")()]])
+const compose = require("./foregrounds.cjs")
+const cache = new Map([["layers",compose("layers")],["flights",compose("flights")]])
 function place(out,index,[file,x0,y0,x1,y1,quarterTurn]){
  if(!cache.has(file))cache.set(file,load(path.resolve(here,file)))
  const src=cache.get(file)

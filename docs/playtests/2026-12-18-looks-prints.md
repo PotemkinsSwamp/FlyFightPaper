@@ -8,6 +8,10 @@ Scrolled each collection from top to bottom to bring offscreen tiles into view. 
 
 A separate locked profile kept Noob Blade's mystery drawing and Cursed Plush's question mark. Removed the temporary screen and checked for client and server errors. Rebuilt the two sheets twice and compared their hashes.
 
+## Paper dart revision
+
+Checked the revised Jack, Crystallized and MooFO at 1365 by 768 in local Play. The spring coils disappear inside the box and the other end sits under the rear fold. The crease and blue star are visible in the crystal cluster and tractor beam. All 11 prints loaded when scrolled into view. Names and states fit, with no Studio errors. Compared the decoded sheet to its previous version. Only the three intended cells changed. Mint Condition and Soul Snare stayed pixel-identical.
+
 ## Still to check
 
 The pictures are local review artwork. Review on a real phone and repeat after asset promotion. There were no uploads or edits to First Fold.

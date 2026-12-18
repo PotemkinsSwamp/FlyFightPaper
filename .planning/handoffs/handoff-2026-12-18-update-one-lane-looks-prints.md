@@ -11,7 +11,7 @@ ThreeMaps has new right-page prints for the folds, Toybox and two missing Secret
 Alan reviews the revised drawings before upload. The sheets are local to Studio. Keep reward art and sales unchanged.
 
 ## DECISIONS & WHY
-[Plane artwork](../../docs/decisions/2026-12-18-looks.md). Three generated plane silhouettes read poorly. Use the menu sprite and independently positioned foregrounds.
+[Plane artwork](../../docs/decisions/2026-12-18-looks.md). Use the menu sprite for every printed paper dart. The revised Crystallized and MooFO join Jack, Mint Condition and Soul Snare. Jack's wire is now positioned relative to the rear fold.
 
 ## CONSTRAINTS / PRINCIPLES
 Keep locked Secrets concealed. Keep the book's live type, rarity dividers, selection and 3D replay. Use the texture itself on skin cards.
