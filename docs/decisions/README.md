@@ -1,5 +1,7 @@
 # Decisions
 
+- [2026-12-18 Shared fold effect budget](2026-12-18-fold-budget.md)
+
 - [2026-12-17 Fold effects and camera timing](2026-12-17-fold-effects.md)
 
 - [2026-12-17 Loose Threads and Cursed Plush audio approval](2026-12-17-plush-sound.md)

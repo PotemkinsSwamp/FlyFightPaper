@@ -6,6 +6,10 @@
 
 Follow the [permanent rule and binding step](assets/README.md) for every staged export. Recheck the [editable memory results](../../docs/playtests/2026-12-17-approved-art.md) after all preloads. Keep prototype paths out of any release.
 
+## Cosmetic performance
+
+- [ ] Review the [cosmetic checklist](COSMETIC-CHECKLIST.md) for new or changed art. Record the full-lobby and low-device results for each new fold effect. The [first matched study](../../docs/playtests/2026-12-18-fold-load.md) covers Stuffing Burst in Studio.
+
 ## Scope hold
 
 Desk and hangar customization and launch effects are parked for Update 2. No desk fixtures, inspection controls or alternate launch cues belong in this build. Seven album swaps are active in FlightTest. Resolve the [remaining drafts](TOYBOX-PROPOSAL.md), six career displays and affected Prestige rewards before release.

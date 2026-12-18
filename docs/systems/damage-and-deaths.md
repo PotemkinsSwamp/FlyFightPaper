@@ -5,6 +5,8 @@ Shots and crashes take health. Grazing a wall or the train's side at a shallow a
 
 ## Where it stands (2026-10-18)
 
+**Update 1 FlightTest, 2026-12-18.** [Shared fold effects](../../future/update-one/fold-effects/README.md#runtime-budget) now follow the [cosmetic checklist](../../future/update-one/COSMETIC-CHECKLIST.md). See the [12-plane measurements](../playtests/2026-12-18-fold-load.md).
+
 **Update 1 FlightTest, 2026-12-17.** [Stuffing Burst](../../future/update-one/fold-effects/README.md) plays in place of the ordinary fold for the [selected pilot](../decisions/2026-12-17-fold-effects.md). The Fold Cam follows the effect. See the [timing test](../playtests/2026-12-17-stuffing-burst.md).
 
 Walls judged by angle (built 2026-10-18, waits on Alan's check): in Play a 15 degree graze along a wall scraped and

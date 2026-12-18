@@ -22,6 +22,12 @@ def install(module,patch):
    return (actor.testBurst or trial) and "toybox_stuffing_burst" or "classic"
   end
   return passRules.foldEffect(self.profiles:view(actor.player),actor.player:GetAttribute("DevAll"))
+ end
+ flight.foldFor=combat.foldFor''')
+    # Advertise the authoritative equipped ID. A match needs no inventory or combination table.
+    after('FlightService',' model:SetAttribute("Skin",p.skin);model:SetAttribute("Trail",p.trail)',''' if self.foldFor and not p.practice and not self.tutorialRoom then
+  p.foldAccount=p.player and p.player:GetAttribute("DevAll")
+  model:SetAttribute("FoldEquipped",self.foldFor(p))
  end''')
     before('CombatService',' if self.onDeath then self.onDeath(p,cause,killer,assists,info and info.history or {},damage,total,finisher,far) end',''' local effect="classic"
  if self.foldFor and not p.practice and not self.flight.tutorialRoom and cause~="fresh" and cause~="vacancy" and cause~="round_end" and how.kind~="left" then
@@ -29,30 +35,59 @@ def install(module,patch):
   if killer and killer~=p.id then actor=self.flight.byId[killer] end
   effect=self.foldFor(actor)
  end
- p.model:SetAttribute("FoldFinish",effect)''')
+ p.model:SetAttribute("FoldOwner",killer)\n p.model:SetAttribute("FoldFinish",effect)''')
     change('CombatService','{kind="death",victim=p.name,victimId=p.id,','{kind="death",foldEffect=effect,victim=p.name,victimId=p.id,')
     before('FlightService',' p.model:SetAttribute("DeathCause",cause or "collision");p.model:SetAttribute("State","DESTROYED");p.model:SetAttribute("Health",0);p.how=how;p.model:SetAttribute("Message",Lines.death(how,"you"))',' p.model:SetAttribute("FoldFinish",nil)')
 
     change('CombatService','owner=attacker.id,target=target.id,damage=actual,position=position or target.body.Position,weapon=weaponId}',
            'owner=attacker.id,target=target.id,foldEffect=target.model:GetAttribute("FoldFinish"),damage=actual,position=position or target.body.Position,weapon=weaponId}')
-    change('CombatEffects','if not PlushFill.burst(event.target','if event.foldEffect~="toybox_stuffing_burst" and not PlushFill.burst(event.target')
+    change('CombatEffects','if not PlushFill.burst(event.target','if (not event.foldEffect or event.foldEffect=="classic") and not PlushFill.burst(event.target')
+    # Account changes in Studio can also happen while the plane stays in the room.
+    after('FlightService','function Service:step(dt)',''' if self.foldFor and not self.tutorialRoom then
+  self.nextFoldCheck=(self.nextFoldCheck or 0)-dt
+  if self.nextFoldCheck<=0 then
+   self.nextFoldCheck=.5
+   for _,actor in pairs(self.pilots) do
+    if actor.player and not actor.practice and actor.kind=="human" and actor.player:GetAttribute("DevAll")~=actor.foldAccount then
+     actor.foldAccount=actor.player:GetAttribute("DevAll")
+     actor.model:SetAttribute("FoldEquipped",self.foldFor(actor))
+    end
+   end
+  end
+ end''')
     src=(folder/'StuffingBurst.luau').read_text()
     src=src.replace('BUTTON_MESH','rbxassetid://'+assets['meshes']['LooseThreads/Button'])
     src=src.replace('BUTTON_FINISHES',','.join('"rbxassetid://'+assets['images'][f'LooseThreads/Polish{i}.png']['id']+'"' for i in range(1,4)))
+    # Cotton is shared by damage on the Plush skin and the selected finisher.
     before('PlaneDeaths','function Stuffing.isPlush(model)','function Stuffing.tuft() return template end')
-    before('PlaneDeaths','local function play(model, cause)','local Burst=(function()\n'+src+'\nend)()')
-    before('PlaneDeaths','\tlocal parts, rider = pieces(model), {}','''    local root=centreOf(model)
-    if model:GetAttribute("FoldFinish")=="toybox_stuffing_burst" then
-        local camera=workspace.CurrentCamera
-        if not camera or (root.Position-camera.CFrame.Position).Magnitude<460 or model.Name==tostring(game.Players.LocalPlayer.UserId) then
-            remains[model]=root.Position
-            Burst.start(model,root,pieces(model),folder,Deaths.Stuffing.tuft())
-            return
+    change('PlaneDeaths','task.spawn(function()\n    local ok,made=pcall(function()', '''local loading,wanted=false,false
+function Stuffing.need(on)
+    wanted=on
+    if not on then
+        if template then template:Destroy() template=nil end
+        if #active==0 and #spare>0 then
+            for _,p in spare do p:Destroy() end
+            table.clear(spare)
         end
+        return
+    end
+    if template or loading then return end
+    loading=true
+    task.spawn(function()
+    local ok,made=pcall(function()''')
+    before('PlaneDeaths','    if ok and made then\n        made.TextureID=', '''    loading=false
+    if not wanted then
+        if ok and made then made:Destroy() end
+        return
     end''')
+    change('PlaneDeaths','end)\nreturn Stuffing','    end)\nend\nreturn Stuffing')
+    registry=(folder/'FoldEffects.luau').read_text()
+    registry=registry.replace('-- REGISTER_EFFECTS','factories.toybox_stuffing_burst=function(props)\n'+src+'\nend')
+    before('PlaneDeaths','local function play(model, cause)','local Folds=(function()\n'+registry+'\nend)()')
+    before('PlaneDeaths','\tlocal parts, rider = pieces(model), {}','    if Folds.play(model,centreOf(model)) then return end')
     # Only arrest the local flight until the server confirms credit. Never show two finishes.
     change('PlaneDeaths','\tplay(model, "collision")','\tstarted[model]=os.clock()')
-    after('PlaneDeaths','\tlocal balls, sums = {}, {}','    Burst.step(now)')
+    after('PlaneDeaths','\tlocal balls, sums = {}, {}','    Folds.step(now)')
     change('PlaneDeaths','\t\t\tif model:GetAttribute("State") == "DESTROYED" and not started[model] and model.Parent == planes then play(model, model:GetAttribute("DeathCause")) end','''            if model:GetAttribute("State")~="DESTROYED" or model.Parent~=planes then return end
             predicted[model]=nil
             local deadline=os.clock()+.18
@@ -62,13 +97,12 @@ def install(module,patch):
             if model.Parent==planes and model:GetAttribute("State")=="DESTROYED" then
                 play(model,model:GetAttribute("DeathCause"))
             end''')
-    after('PlaneDeaths','\tlocal function watch(model)','''        if model.Name==tostring(game.Players.LocalPlayer.UserId) then Burst.prepare() end''')
     # Time from first visible frame, not server timestamp. Keep the original camera clock for classic.
     change('FoldCam','function FoldCam.show(folder, who, mine, weapon)','function FoldCam.show(folder, who, mine, weapon, effect)')
     change('FoldCam','shot = { folder = folder, who = who, mine = mine, weapon = weapon, began =','shot = { effect = effect, folder = folder, who = who, mine = mine, weapon = weapon, began =')
     change('FoldCam','mine, event.how and event.how.weapon)','mine, event.how and event.how.weapon, event.foldEffect)')
     change('FoldCam','if t < WAIT then return end','''if not shot.delay then
-            if mine and shot.effect=="toybox_stuffing_burst" then
+            if mine and shot.effect and shot.effect~="classic" then
                 local start=mine:GetAttribute("FoldVisualStart")
                 if not mine:GetAttribute("FoldVisualDone") and t<3.2 and (not start or os.clock()-start<3) then return end
                 shot.delay=t
@@ -81,7 +115,7 @@ def install(module,patch):
     change('FoldCam','local ride = t - WAIT - shot.whip','local ride = t - shot.delay - shot.whip')
     for token in ['local w = (t - WAIT) / shot.whip','local sharp = math.clamp((t - WAIT) / shot.whip, 0, 1)']:
         change('FoldCam',token,token.replace('WAIT','shot.delay'))
-    after('MatchTips','or foldCam ~= nil and foldCam.Enabled','            or (plane and plane:GetAttribute("FoldFinish")=="toybox_stuffing_burst" and not plane:GetAttribute("FoldVisualDone"))')
+    after('MatchTips','or foldCam ~= nil and foldCam.Enabled','            or (plane and plane:GetAttribute("FoldVisualStart") and not plane:GetAttribute("FoldVisualDone"))')
     # Center the burst while looking slightly down. Use the existing camera's wall clearance.
     after('ChaseCamera','\t\tlocal distance, height = DISTANCE, HEIGHT','''        local burst=remains and plane:GetAttribute("FoldVisualStart")
         if burst then
@@ -95,7 +129,10 @@ def install(module,patch):
 
     after('DevTools','{ "Match", {','''            { "Test Stuffing Burst", function() round("devFoldMe","stuffing") end, studio=true, close=true },''')
     before('RoundRuntime','  elseif action=="devTrialBots" and Run:IsStudio() and game.PlaceId==0 and player:GetAttribute("Dev")==true then','''  elseif action=="devBotBurst" and Run:IsStudio() and game.PlaceId==0 and player:GetAttribute("Dev")==true then
-   Root:SetAttribute("StudioBotBurst",Root:GetAttribute("StudioBotBurst")==false)''')
+   Root:SetAttribute("StudioBotBurst",Root:GetAttribute("StudioBotBurst")==false)
+   for _,bot in pairs(flight.pilots) do
+    if bot.kind=="bot" and not bot.practice then bot.model:SetAttribute("FoldEquipped",combat.foldFor(bot)) end
+   end''')
     after('DevTools','{ "Bots", {','''            { function()
                 return Root:GetAttribute("StudioBotBurst")==false and "Bot folds: Classic" or "Bot folds: Stuffing Burst"
             end, function() round("devBotBurst") end, studio=true },''')

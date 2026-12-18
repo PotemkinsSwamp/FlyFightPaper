@@ -1,6 +1,7 @@
 # Update 1 vault only
 
 ## Since Alan last checked
+- [Shared fold effects](../docs/playtests/2026-12-18-fold-load.md) passed the 12-plane Studio load checks. See the [cosmetic checklist](../future/update-one/COSMETIC-CHECKLIST.md). Physical phone and full-speed checks remain. Jack in the Box is still a concept.
 - [Stuffing Burst](../future/update-one/fold-effects/README.md) is on Free 35. Its solid pieces pop out and fall. Normal FlightTest bots use it too. Try Dev > Match > Fold cam from the desk. Full-speed and second-client checks remain.
 - [Approved art](../future/update-one/assets/README.md) is bound in ThreeMaps. The [12-plane trial](../docs/playtests/2026-12-17-approved-art.md) kept the woven effect on all pilots. Loose Threads is approved and loaded.
 - [Voiced Plush weapons](../docs/playtests/2026-12-17-plush-sound.md#voiced-weapon-pass) ready in ThreeMaps. Try Dev > Sound > Hear all ten Plush guns. All twelve recordings are approved on Roblox.

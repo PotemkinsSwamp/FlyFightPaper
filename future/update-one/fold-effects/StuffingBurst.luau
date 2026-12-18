@@ -1,20 +1,20 @@
 -- Local cosmetic fragments. Motion is in world space, independent of the viewing angle.
 -- The cotton and enamel come from the same approved art as the skin and trail.
-local Burst={}
-local active,pool={},{}
+local Burst={usesCotton=true}
+local get,put=props.take,props.put
+local retired=false
 local buttons
 local white=Color3.fromRGB(255,251,232)
 local red=Color3.fromRGB(238,35,54)
 local fabric={red,Color3.fromRGB(255,182,10),Color3.fromRGB(244,42,149),Color3.fromRGB(34,94,193)}
 local axis=CFrame.lookAlong(Vector3.zero,Vector3.new(.39,.72,-1).Unit).Rotation:Inverse()
 local finishes={BUTTON_FINISHES}
-local localId=tostring(game.Players.LocalPlayer.UserId)
 local seconds=2.53
 local popAt=.19
 local vec=Vector3.new
 local function clamp(t) return math.clamp(t,0,1) end
 local function ease(x) return 1-(1-clamp(x))^3 end
-local function prepare()
+function Burst.prepare()
     if buttons~=nil then return end
     buttons=false
     task.spawn(function()
@@ -23,6 +23,7 @@ local function prepare()
                 {CollisionFidelity=Enum.CollisionFidelity.Box})
         end)
         if not ok then buttons=nil return end
+        if retired then mesh:Destroy() return end
         buttons=mesh
         local previews={}
         for _,id in finishes do
@@ -30,26 +31,10 @@ local function prepare()
             sample.TextureID=id
             table.insert(previews,sample)
         end
-        game:GetService("ContentProvider"):PreloadAsync(previews)
+        local cp=game:GetService("ContentProvider")
+        pcall(cp.PreloadAsync,cp,previews)
         for _,sample in previews do sample:Destroy() end
     end)
-end
-local function get(kind,template,group,class)
-    local bucket=pool[kind]
-    local p=bucket and table.remove(bucket)
-    if not p then
-        p=template and template:Clone() or Instance.new(class or "Part")
-        p.Name=kind
-        p.Anchored,p.CanCollide,p.CanTouch,p.CanQuery,p.CastShadow=true,false,false,false,false
-    end
-    p.Transparency=0
-    p.Parent=group
-    return p
-end
-local function put(p)
-    local bucket=pool[p.Name]
-    if not bucket then bucket={} pool[p.Name]=bucket end
-    if #bucket>=72 then p:Destroy() else p.Parent=nil table.insert(bucket,p) end
 end
 local function piece(group,kind,color,size)
     local p=get(kind,nil,group)
@@ -168,7 +153,7 @@ local function fly(q,dt)
     end
 end
 
-local function finish(model,v)
+function Burst.finish(model,v)
     for _,entry in v.plane do entry[1]:Destroy() end
     for _,q in v.loose do
         if q.blocks then
@@ -178,12 +163,10 @@ local function finish(model,v)
         else put(q.part) end
     end
     v.group:Destroy()
-    active[model]=nil
-    if model.Parent then model:SetAttribute("FoldVisualDone",true) end
 end
-local function advance(model,v,now)
+function Burst.advance(model,v,now)
     local t=now-v.start
-    if not model.Parent or t>=seconds then finish(model,v) return end
+    if not model.Parent or t>=seconds then Burst.finish(model,v) return true end
     local dt=t-v.last
     v.last=t
     fly(v.ball,dt)
@@ -244,11 +227,8 @@ local function advance(model,v,now)
     v.lamp.CFrame=CFrame.new(v.focus+vec(0,5,0))
     v.light.Brightness=(1.45+1.65*math.exp(-math.abs(t-.27)*8))*(1-clamp((t-1.98)/.55))
 end
-function Burst.start(model,cf,parts,parent,tuft)
-    local mine=model.Name==localId
-    local camera=workspace.CurrentCamera
-    local distance=camera and (camera.CFrame.Position-cf.Position).Magnitude or 0
-    local cheap=Root:GetAttribute("Quality")=="Low" or not mine and (distance>90 or next(active)~=nil)
+function Burst.start(model,cf,parts,parent,cheap)
+    local tuft=Deaths.Stuffing.tuft()
     local scale=math.clamp((model:GetAttribute("ContactSize") or vec(16,6,16)).X/16,.86,1.16)
     local group=Instance.new("Folder")
     group.Name="StuffingBurst"
@@ -261,7 +241,6 @@ function Burst.start(model,cf,parts,parent,tuft)
     local v={group=group,rot=frame.Rotation,plane={},loose={},focus=cf.Position,last=0,
         ball={pos=cf.Position,velocity=frame.LookVector*6,drag=1,air=1,terminal=vec(0,-69,0),
             radius=.64,spin=0,turn=0,rebound=0}}
-    active[model]=v
     for _,part in parts do
         part.CastShadow=false
         table.insert(v.plane,{part,frame:ToObjectSpace(part.CFrame),part.Size,
@@ -347,10 +326,12 @@ function Burst.start(model,cf,parts,parent,tuft)
     for _,p in group:GetChildren() do p.Transparency=1 end
     v.start=os.clock()
     model:SetAttribute("FoldVisualStart",v.start)
-    advance(model,v,v.start)
+    Burst.advance(model,v,v.start)
+    return v
 end
-function Burst.step(now)
-    for model,v in active do advance(model,v,now) end
+function Burst.release()
+    retired=true
+    if buttons then buttons:Destroy() end
+    buttons=nil
 end
-function Burst.prepare() prepare() end
 return Burst

@@ -10,9 +10,21 @@ From the desk use Dev > Match > Test Stuffing Burst. This launches a plane and u
 
 In the main menu, open the Free Stage 35 card in Flight Pass to equip the effect or go back to Classic. The trial defaults to the effect once earned. The new Looks binder is still a separate concept.
 
+## Runtime budget
+
+[FoldEffects.luau](FoldEffects.luau) reads equipped effect IDs after joining. A shared renderer starts once for each effect in use. A three-second grace absorbs respawns. A departing wearer cannot cancel an active animation. Release pooled parts and templates on exit or after the grace period and the last active instance. The Plush can still need its cotton on its own.
+
+The manager batches one frame of fold requests. Local defeat comes first, followed by credited outgoing folds, then nearby events. A normal client gets one detailed slot and two reduced slots. Low quality uses two reduced slots. A background request that misses the budget uses a few shared paper shreds. A non-local event beyond 460 studs skips the special display. The inactive pool holds at most 244 props across effects and at most 72 of any one kind per effect. All limits are FlightTest tuning. Use [the checklist](../COSMETIC-CHECKLIST.md) for new effects.
+
+## Repeat the load test
+
+Use the local ThreeMaps place in Play with one starter plane at the desk and 11 bots. From this worktree run `python -B future/update-one/fold-effects/check.py`. [The runner](check.py) reads the saved presentation code from the place and runs a temporary [client test](LoadCheck.luau) against that code. It never modifies the place, sends game actions or changes scores. The test instances are behind the camera. It exercises creation and movement costs, not screen fill. The 50 catalog stand-ins contain no art. For real gameplay counters, set the client workspace attribute MeasureFolds to true and read the Fx_ attributes on workspace.PlaneDeaths. Turn off the diagnostic flag afterward.
+
+See [the measured results](../../../docs/playtests/2026-12-18-fold-load.md) and the [decision](../../../docs/decisions/2026-12-18-fold-budget.md).
+
 ## Implementation
 
 - [install.py](install.py) adapts the offline build after the Plush and orbit steps. The server uses credited ownership and sends the result in the death event as well as on the defeated model. The normal paper hit is suppressed only for the final impact of a custom fold.
-- [StuffingBurst.luau](StuffingBurst.luau) compresses the plane before releasing the approved tufts and Loose Threads buttons, stitched patches, wedge stars and striped cylinder cords. All pieces are solid geometry. Gravity, air resistance and arena sweeps animate the groups. The camera follows their average position until cleanup at 2.53 seconds. Only the contact samples hit the scenery. The loose pieces have no gameplay collisions. The pop and flutter reuse existing sounds. Distant or concurrent effects use fewer pieces. Unused props are pooled with a cap per kind.
+- [StuffingBurst.luau](StuffingBurst.luau) compresses the plane before releasing the approved tufts and Loose Threads buttons, stitched patches, wedge stars and striped cylinder cords. All pieces are solid geometry. Gravity, air resistance and arena sweeps animate the groups. The camera follows their average position until cleanup at 2.53 seconds. Only the contact samples hit the scenery. The loose pieces have no gameplay collisions. The pop and flutter reuse existing sounds. The renderer borrows props from the shared manager.
 - [FlightPass.luau](../FlightPass.luau) stores the selection with the profile extensions. The [pass checks](../PassChecks.luau) run in a fresh ThreeMaps server before entering a match or enabling the unlocked account.
 - The Fold Cam waits for client completion, with a 3.2-second failsafe. Classic keeps its usual delay. Do not advance the camera using only elapsed server time. Recheck multiple simultaneous folds and walls on a phone before release.

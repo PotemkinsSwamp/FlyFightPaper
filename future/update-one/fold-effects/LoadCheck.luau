@@ -1,0 +1,129 @@
+-- Launch with check.py in the isolated ThreeMaps Play client. No remotes or inventory changes.
+assert(game.PlaceId==0 and RunService:IsStudio() and RunService:IsClient())
+local world=workspace.Planes
+local me=tostring(game.Players.LocalPlayer.UserId)
+local pilot=world:FindFirstChild(me)
+assert(pilot and pilot:GetAttribute("State")=="DESK" and #world:GetChildren()==12,"Use a full match at the desk")
+local stats=game:GetService("Stats")
+local report={planes=#world:GetChildren(),room=workspace:GetAttribute("ActiveRoom"),waves={}}
+local function sample()
+    local function read(tag) return math.round(stats:GetMemoryUsageMbForTag(Enum.DeveloperMemoryTag[tag])*100)/100 end
+    return {total=math.round(stats:GetTotalMemoryUsageMb()*100)/100,parts=read("BaseParts"),objects=read("Instances"),lua=read("LuaHeap"),n=stats.InstanceCount}
+end
+local scene=Instance.new("Folder")
+scene.Name="FoldBench"
+scene.Parent=workspace
+local models=Instance.new("Folder",scene)
+folder=Instance.new("Folder",scene)
+solid.FilterDescendantsInstances={workspace.Arena}
+local id="toybox_stuffing_burst"
+local function run()
+    local roster={}
+    local cam=workspace.CurrentCamera.CFrame
+    for i=1,12 do
+        -- Same starter appearances in both runs. No changes to live pilots or match credit.
+        local m=Instance.new("Model")
+        m.Name=if i==12 then me else "test"..i
+        local base=Instance.new("Part")
+        base.Name="Root"
+        base.Transparency=1
+        base.Anchored,base.CanCollide,base.CanQuery,base.CanTouch=true,false,false,false
+        base.Parent=m
+        base.CFrame=pilot.Root.CFrame
+        m.PrimaryPart=base
+        local copy=Instance.new("Folder")
+        copy.Name="Appearance"
+        copy.Parent=m
+        for _,part in pieces(pilot) do part.Parent=copy end
+        report.source=#copy:GetChildren()
+        m:PivotTo(CFrame.new((cam*CFrame.new((i%4-2)*7,0,47+math.floor(i/4)*5)).Position))
+        m:SetAttribute("FoldEquipped",id)
+        m:SetAttribute("FoldFinish",id)
+        m.Parent=models
+        roster[i]=m
+    end
+    local function peak()
+        local out=sample()
+        local count=0
+        for _,p in folder:GetDescendants() do if p:IsA("BasePart") then count+=1 end end
+        out.visible=count
+        return out
+    end
+    -- Simulated IDs only. Test how much of a 50-item catalog is instantiated.
+    -- The placeholders do not carry art, and do not represent 12 different memory budgets.
+    local probe=benchCatalog()
+    for i,m in roster do m:SetAttribute("FoldEquipped","fixture"..i) end
+    Folds.scan(models,true,os.clock())
+    assert(probe.loaded==12)
+    Folds.scan(models,true,os.clock())
+    assert(probe.loaded==12)
+    for _,m in roster do m:SetAttribute("FoldEquipped","fixture1") end
+    Folds.scan(models,true,os.clock()+4)
+    assert(probe.loaded==1)
+    Folds.scan(models,false,os.clock()+5)
+    assert(probe.loaded==0)
+    report.variants=probe.starts
+    for _,m in roster do m:SetAttribute("FoldEquipped",id) end
+    Folds.scan(models,true,os.clock())
+    task.wait(1.5)
+    report.warm=sample()
+    assert(report.source>0)
+    local low=Root:GetAttribute("Quality")=="Low"
+    for wave=1,3 do
+        local res={before=sample()}
+        roster[11]:SetAttribute("FoldOwner",me)
+        local t=os.clock()
+        for _,m in roster do
+            m:SetAttribute("FoldVisualDone",nil)
+            m:SetAttribute("FoldVisualStart",nil)
+            play(m,"weapon")
+        end
+        Folds.flush()
+        res.startMs=math.round((os.clock()-t)*1000)
+        res.peak=peak()
+        res.budget=Folds.inspect()
+        assert(res.budget.full==(low and 0 or 1) and res.budget.active==(low and 2 or 3) and res.budget.loaded==1)
+        res.own=roster[12]:GetAttribute("FoldVisualStart")~=nil
+        assert(res.own and roster[11]:GetAttribute("FoldVisualStart")~=nil,"Both local roles must win priority")
+        local frames,ms=0,0
+        repeat
+            RunService.Heartbeat:Wait()
+            local now=os.clock()
+            step(1/60)
+            ms+=os.clock()-now
+            frames+=1
+            if frames%5==0 then
+                for k,num in sample() do res.peak[k]=math.max(res.peak[k],num) end
+            end
+        until os.clock()-t>2.86
+        res.frames=frames
+        res.tickUs=math.round(ms*1e6/frames)
+        res.after=peak()
+        res.done=roster[12]:GetAttribute("FoldVisualDone")
+        res.pool=Folds.inspect().pooled
+        assert(res.peak.visible<=400 and res.after.visible==0 and res.done and res.pool<=244)
+        table.insert(report.waves,res)
+        task.wait(.45)
+    end
+    -- Remove the final wearer while the last burst is still playing.
+    local last=roster[12]
+    last:SetAttribute("FoldVisualDone",nil)
+    play(last,"weapon")
+    Folds.flush()
+    Folds.scan(models,false,os.clock())
+    assert(Folds.inspect().active==1 and Folds.inspect().loaded==1)
+    Folds.step(os.clock()+4)
+    assert(last:GetAttribute("FoldVisualDone"))
+    report.retained=Folds.inspect()
+    Folds.scan(models,false,os.clock())
+    report.empty=Folds.inspect()
+    assert(report.empty.pooled==0 and report.empty.loaded==0)
+    report.finish=sample()
+    report.endCount=#world:GetChildren()
+    assert(report.endCount==12,"Lobby changed during the test")
+end
+local ok,err=pcall(run)
+scene:Destroy()
+Deaths.Stuffing.clearBench()
+assert(ok,err)
+return report

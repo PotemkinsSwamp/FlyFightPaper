@@ -1,6 +1,8 @@
 # Latest FlyFightPaper handoffs
 
-START HERE for [Stuffing Burst](handoff-2026-12-17-update-one-lane-fold-effects.md).
+START HERE for [the fold memory test](handoff-2026-12-18-update-one-lane-fold-memory.md).
+
+Previous [Stuffing Burst](handoff-2026-12-17-update-one-lane-fold-effects.md).
 
 Previous [Cursed Plush voice](handoff-2026-12-17-update-one-lane-plush-voice.md).
 
