@@ -2,8 +2,12 @@
 assert(game.PlaceId==0 and RunService:IsStudio() and RunService:IsClient())
 local world=workspace.Planes
 local me=tostring(game.Players.LocalPlayer.UserId)
+-- A respawning bot briefly removes its model. Wait for a whole starting roster.
+local deadline=os.clock()+6
+while #world:GetChildren()~=12 and os.clock()<deadline do task.wait(.1) end
 local pilot=world:FindFirstChild(me)
-assert(pilot and pilot:GetAttribute("State")=="DESK" and #world:GetChildren()==12,"Use a full match at the desk")
+assert(pilot and pilot:GetAttribute("State")=="DESK" and #world:GetChildren()==12,
+    string.format("Use a full match at the desk (saw %d planes, %s)",#world:GetChildren(),pilot and pilot:GetAttribute("State") or "absent"))
 local stats=game:GetService("Stats")
 local report={planes=#world:GetChildren(),room=workspace:GetAttribute("ActiveRoom"),waves={}}
 local function sample()
@@ -73,6 +77,14 @@ local function run()
     Folds.scan(models,true,os.clock())
     task.wait(1.5)
     report.warm=sample()
+    local function finishes()
+        local count=0
+        for _,item in game:GetService("MaterialService"):GetChildren() do
+            if item.Name:match("^JackPaint") then count+=1 end
+        end
+        return count
+    end
+    local shared=finishes()
     assert(report.source>0)
     local low=benchLow or Root:GetAttribute("Quality")=="Low"
     report.reduced=low
@@ -111,7 +123,7 @@ local function run()
             if frames%5==0 then
                 for k,num in peak() do res.peak[k]=math.max(res.peak[k],num) end
             end
-        until os.clock()-t>2.86
+        until os.clock()-t>3.04
         res.frames=frames
         res.tickUs=math.round(ms*1e6/frames)
         res.after=peak()
@@ -134,6 +146,9 @@ local function run()
     Folds.scan(models,false,os.clock())
     report.empty=Folds.inspect()
     assert(report.empty.pooled==0 and report.empty.loaded==0)
+    if benchJack and game:GetService("MaterialService"):FindFirstChild("FFP Wood") then
+        assert(finishes()<shared,"Jack finish retained after release")
+    end
     report.finish=sample()
     report.endCount=#world:GetChildren()
     assert(report.endCount==12,"Lobby changed during the test")

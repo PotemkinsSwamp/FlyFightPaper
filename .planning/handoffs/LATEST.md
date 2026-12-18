@@ -1,6 +1,8 @@
 # Latest FlyFightPaper handoffs
 
-START HERE for [Jack in the Box](handoff-2026-12-18-update-one-lane-jack.md).
+START HERE for [the floating Jack in the Box](handoff-2026-12-18-update-one-lane-jack-impact.md).
+
+Previous [Jack in the Box](handoff-2026-12-18-update-one-lane-jack.md).
 
 Previous [the fold memory test](handoff-2026-12-18-update-one-lane-fold-memory.md).
 

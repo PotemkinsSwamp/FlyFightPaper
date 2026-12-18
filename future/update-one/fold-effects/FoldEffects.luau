@@ -132,6 +132,11 @@ local function show(request)
     s.state=e.renderer.start(model,cf,copy,folder,not s.full)
 end
 
+function Deaths.foldKick(model)
+    local slot=slots[model]
+    return slot and slot.state and slot.state.kick or 0
+end
+
 function Effects.inspect()
     local n,active,full=0,0,0
     for _ in live do n+=1 end

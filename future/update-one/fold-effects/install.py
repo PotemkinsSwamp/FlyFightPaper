@@ -132,9 +132,9 @@ function Stuffing.need(on)
             local travel=math.clamp((os.clock()-burst-.08)/.78,0,1)
             if plane:GetAttribute("FoldFinish")=="toybox_jack_in_the_box" then
                 local age=os.clock()-burst
-                local wind=math.clamp((age-.25)/.52,0,1)-math.clamp((age-1.23)/.48,0,1)
+                local wind=math.clamp((age-.49)/.42,0,1)-math.clamp((age-1.46)/.39,0,1)
                 local narrow=math.max(1,1.68*camera.ViewportSize.Y/math.max(camera.ViewportSize.X,1))
-                distance,height=(21-6*wind)*narrow,1-2*wind
+                distance,height=(22-7.5*wind)*narrow,1-2*wind+4*(1-math.clamp(age/.62,0,1))
             else
                 distance,height=24+10*travel,3+9*travel
             end
@@ -142,6 +142,10 @@ function Stuffing.need(on)
     after('ChaseCamera','\t\tcamera.CFrame = CFrame.lookAt(final, focus + look * LOOK_AHEAD, up) * jitter','''        if burst and (final-focus).Magnitude>1 then
             local x=math.clamp((os.clock()-burst)/.2,0,1)
             camera.CFrame=camera.CFrame:Lerp(CFrame.lookAt(final,focus,up),x*x*(3-2*x))
+            if not Root:GetAttribute("ReducedShake") then
+                local impulse=Deaths.foldKick(plane)
+                camera.CFrame*=CFrame.Angles(.077*impulse,.021*impulse,-.039*impulse)
+            end
         end''')
 
     after('DevTools','{ "Match", {','''            { "Test Jack in the Box", function() round("devFoldMe","jack") end, studio=true, close=true },

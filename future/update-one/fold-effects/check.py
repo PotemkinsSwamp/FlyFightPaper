@@ -40,7 +40,8 @@ def harness():
     # The fixture roster drives its own scans, independent of what the bots wear.
     source = source.replace('Effects.scan(workspace.Planes,me:GetAttribute("InMatch")==true,now)', 'do end')
     assert "local snd=nil" in source and "return Effects" in source
-    source = source.replace("return Effects\n", """function Effects.benchCatalog()
+    source = source.replace("return Effects\n", """function Effects.peek(model) return slots[model].state end
+function Effects.benchCatalog()
     local metrics={starts=0,loaded=0}
     for i=1,50 do
         factories["fixture"..i]=function()
@@ -60,7 +61,7 @@ return Effects
             + ('local benchJack=true\n' if '--jack' in sys.argv else 'local benchJack=false\n')
             + ('local benchPlush=true\n' if '--plush' in sys.argv else 'local benchPlush=false\n')
             + ('local benchLow=true\n' if '--low' in sys.argv else 'local benchLow=false\n')
-            + (HERE / "LoadCheck.luau").read_text(encoding="utf8"))
+            + (HERE / ("WallCheck.luau" if "--walls" in sys.argv else "LoadCheck.luau")).read_text(encoding="utf8"))
 
 
 if __name__ == "__main__":

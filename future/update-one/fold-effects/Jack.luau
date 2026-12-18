@@ -36,21 +36,62 @@ local function star(v,rig,cf,r)
         end
     end
 end
+-- The classroom uses this grain across an entire desk. The same paint needs
+-- its own scale here, without changing the shared room material.
+local grain
+function Jack.prepare()
+    local materials=game:GetService("MaterialService")
+    local source=materials:FindFirstChild("FFP Wood")
+    if source and source:IsA("MaterialVariant") and source.BaseMaterial==wood then
+        grain=source:Clone()
+        grain.Name="JackPaint"..game:GetService("HttpService"):GenerateGUID(false)
+        grain.StudsPerTile=1.38*W
+        grain.Parent=materials
+    end
+end
+function Jack.release()
+    if grain then grain:Destroy() grain=nil end
+end
+local navy=Color3.fromHex("061942")
+local function timber(v,key,col,size)
+    local p=part(v,key,col,size,nil,wood)
+    p.MaterialVariant=if grain then grain.Name else ""
+    return p
+end
 local function panel(v,n)
     local rig={}
     local h=n==5 and 1 or .82
     local trim=not v.cheap or n==1 or n==5
-    add(rig,part(v,"Paint",blue,V(.945,h-.035,.055),nil,wood),at(0,h/2,0))
+    local showFront=n==1 or n==2 or n==5
+    local inset=not v.cheap and showFront
+    add(rig,timber(v,"Paint",inset and navy or blue,V(.945,h-.035,.046)),at(0,h/2,0))
+    if inset then
+        -- Three painted boards set back inside the red rails. Leave the
+        -- darker backing visible in the joints and along the routed edge.
+        for j=-1,1 do
+            local pitch=(h-.197)/3
+            local tint=if j==0 then Color3.fromHex("1859CB") elseif j<0 then Color3.fromHex("154CBC") else Color3.fromHex("2065D9")
+            local face=timber(v,"Slat",tint,V(.811,pitch-.009,.018))
+            add(rig,face,at(0,h/2+j*pitch,.031))
+        end
+        if n==5 then
+            add(rig,timber(v,"Lining",blue,V(.805,h-.20,.015)),at(0,h/2,-.03))
+        end
+    end
     if trim then
         for side=-1,1,2 do
-            add(rig,part(v,"Rails",red,V(.08,h-.14,.091)),at(.46*side,h/2,0))
-            add(rig,part(v,"Rails",red,V(1,.08,.092)),at(0,h/2+side*(h/2-.04),0))
-            if not v.cheap then
-                add(rig,part(v,"Bead",red,V(.982,.061,.061),cyl),at(0,h/2+side*(h/2-.04),.026))
+            add(rig,timber(v,"Rails",red,V(.08,h-.142,.106)),at(.46*side,h/2,0))
+            add(rig,timber(v,"Rails",red,V(1,.08,.108)),at(0,h/2+side*(h/2-.04),0))
+            if not v.cheap and showFront then
+                local edge=h/2+side*(h/2-.04)
+                add(rig,part(v,"Bead",Color3.fromHex("FA3841"),V(.982,.056,.056),cyl),at(0,edge,.038))
+                for x=-1,1,2 do
+                    add(rig,part(v,"Stud",gold,V(.047,.047,.047),ball,metal),at(.455*x,edge,.064))
+                end
             end
         end
     end
-    if n==1 then star(v,rig,at(0,h/2,.055),.284) end
+    if n==1 then star(v,rig,at(0,h/2,.067),.284) end
     if n==5 then
         for sign=-1,1,2 do
             add(rig,part(v,"Hinge",gold,V(.184,.082,.082),cyl,metal),at(sign*.31,.005,-.04))
@@ -62,7 +103,21 @@ end
 local function box(v)
     v.panels={}
     for i=1,5 do v.panels[i]=panel(v,i) end
-    v.base=part(v,"Base",red,V(1,.065,1))
+    v.base=timber(v,"Base",red,V(1,.065,1))
+    if not v.cheap then
+        v.rays={}
+        for i=1,6 do
+            v.rays[i]=part(v,"Strike",i%3==2 and Color3.fromHex("FFF9BC") or yellow,V(.05,.18,.025),nil,Enum.Material.Neon)
+        end
+        v.flash=Instance.new("PointLight")
+        v.flash.Enabled=false
+        v.flash.Color=Color3.fromHex("FFB642")
+        v.flash.Range=1.68*W
+        v.flash.Parent=v.base
+    end
+    for _,panelRig in v.panels do
+        for _,pair in panelRig do pair[1].Transparency=1 end
+    end
     v.handle={}
     for _,d in {{.03,.065,.26},{.136,.19,.068}} do
         add(v.handle,part(v,"Hub",gold,V(d[2],d[3],d[3]),cyl,metal),at(d[1],0,0))
@@ -76,27 +131,70 @@ local function box(v)
         end
     end
 end
+-- The camera reads the same damped rebounds that move the toy.
+local slam,latched,pop=.65,.785,1.65
+local function recoil(t,hz,decay)
+    if t<=0 or t>.42 then return 0 end
+    return math.exp(-decay*t)*math.sin(t*hz)
+end
+local function accents(v,t)
+    if not v.rays then return end
+    local opening=t>=pop
+    local phase=math.clamp((t-(opening and pop or slam))/(opening and .255 or .20),0,1)
+    local fade=1-ease(phase,.41,1)
+    local arc=math.sin(pi*phase)^.59
+    v.flash.Brightness=(opening and 4 or 1.5)*arc*fade
+    v.flash.Enabled=v.flash.Brightness>.01
+    for i,p in v.rays do
+        local side=i<=3 and -1 or 1
+        local j=(i-1)%3-1
+        local theta=-side*(.91+j*.45)
+        local len=(j==0 and .31 or .19)*arc
+        p.Size=V(.055,.015+len,.028)*W
+        p.Transparency=if phase<=0 then 1 else 1-fade
+        p.CFrame=v.baseCF*at(side*.49,opening and .86 or .74,.39)
+            *R(0,0,theta)*at(0,.1+.44*phase+len/2,0)
+    end
+end
 local function wind(v,t)
-    local windup=ease(t,.81,1.25)
-    local kick=math.sin(6*pi*windup)*.052+math.sin(10*pi*ease(t,1.25,1.4))*.021
-    local pop=ease(t,1.39,1.61)
-    local frame=v.baseCF*R(0,-.52,kick+.055*pop)
+    local turn=ease(t,.92,1.48)
+    local hit=recoil(t-slam,51,12)
+    local snap=recoil(t-latched,64,20)
+    local jump=recoil(t-pop,30,8)
+    local tension=ease(t,1.46,1.62)*(1-ease(t,pop,pop+.06))
+    local load=ease(t,.39,slam)
+    local opening=ease(t,pop,pop+.135)
+    local kick=.042*math.sin(6*pi*turn)+.112*hit-.075*snap+.13*jump
+    local frame=v.baseCF*at(0,.074*math.abs(hit)+.091*math.abs(jump),0)
+        *R(.04*hit-.115*jump,-.52-.06*load,kick+.052*opening-.04*tension)
     v.base.CFrame=frame
+    -- From flat to vertical with accelerating contact, then a short physical rebound.
+    local pack=ease(t,.045,.16)
+    if not v.unfolded then
+        for _,panelRig in v.panels do
+            for _,pair in panelRig do pair[1].Transparency=1-pack end
+        end
+        v.unfolded=pack>=1
+    end
     for i=1,4 do
-        local delay=(i%2==0 and .04 or 0)
-        local fold=ease(t,.18+delay,.59+delay)
-        local wall=frame*R(0,(i-1)*pi/2,0)*at(0,.028,.462)*R((1-fold)*pi/2,0,0)
+        local delay=(i%2==0 and .033 or 0)
+        local endAt=slam-delay
+        local f=math.clamp((t-.37)/(endAt-.37),0,1)
+        local angle=(1-f*f)*pi/2+.154*math.max(0,recoil(t-endAt,48,17))
+        local wall=frame*R(0,(i-1)*pi/2,0)*at(0,.028-.126*(1-pack),.462)*R(angle,0,0)
         pose(v.panels[i],wall)
         if i==3 then
-            local open=(1-ease(t,.60,.81))*pi/2+math.rad(112)*pop
-            if t>1.61 then open+=.16*math.exp(-6*(t-1.61))*math.sin((t-1.61)*22) end
+            local close=math.clamp((t-slam)/(latched-slam),0,1)
+            local open=(1-close^2)*pi/2+.16*math.max(0,snap)+math.rad(112)*opening
+                +.37*recoil(t-pop-.135,31,9)+.035*tension
             pose(v.panels[5],wall*at(0,.825,0)*R(open-pi/2,0,0))
         end
     end
-    local show=ease(t,.61,.79)
-    for _,pair in v.handle do pair[1].Transparency=1-show end
-    pose(v.handle,frame*at(.50-(1-show)*.65,.423,0)*R(2*pi*windup-.48,0,0))
-    -- Shaft points out of the right panel. Crank turns in its YZ plane.
+    local show=ease(t,.69,.812)
+    for _,pair in v.handle do pair[1].Transparency=if show==0 then 1 else 0 end
+    pose(v.handle,frame*at(.50-(1-show)*.61,.423,0)*R(2*pi*turn-.48,0,0))
+    v.kick=hit+.55*snap-1.18*recoil(t-pop,46,12)
+    accents(v,t)
     return frame
 end
 
@@ -228,11 +326,89 @@ local function coil(v,frame,plane)
     end
 end
 
-local cues={{.17,"aPlusFlap",.5,1.15},{.61,"kickLand",.66,1.2},{.8,"aPlusSlap",.52,1.1},
-    {.87,"labClick",1,1},{.98,"labClick",1,1.16},{1.08,"labClick",1,1.38},{1.19,"labClick",1,1.5},
-    {1.25,"purchase",.79,1.4},{1.4,"old_crayon",.84,1.06}}
-function Jack.prepare() end
-function Jack.release() end
+local cues={
+    {0,"land",.65,1.3},{.35,"aPlusFlap",.44,1.2},
+    {slam-.033,"chestKnock",1.42,1.16},{slam,"comboSlam",.55,1.15},
+    {latched,"chestKnock",1.3,.84},{latched,"chestMetal",1.25,1.08},
+    {.97,"labClick",1,1},{1.10,"labClick",1,1.14},{1.19,"labClick",1,1.25},
+    {1.28,"labClick",1,1.38},{1.43,"labClick",1,1.51},
+    {1.49,"purchase",.92,1.36},{pop,"gumPop",.48,1.24},{pop,"old_crayon",1,1.05},
+}
+-- Swept space in box widths. The unfolded cross, raised lid, handle and
+-- extended pilot occupy different heights. Reserve the room once per fold.
+local volumes={
+    {V(.14,.05,-.25),V(3.74,.86,3.94)},
+    {V(.10,.99,-.24),V(2.36,2.52,2.42)},
+    {V(-1.55,1.56,.25),V(3.62,2.34,2.88)},
+}
+local function home(stage)
+    local test=OverlapParams.new()
+    test.FilterType=Enum.RaycastFilterType.Include
+    test.FilterDescendantsInstances=solid.FilterDescendantsInstances
+    test.RespectCanCollide=true
+    test.MaxParts=1
+    local base=stage*at(0,-.83,0)
+    local function clear(frame)
+        for _,zone in volumes do
+            if #workspace:GetPartBoundsInBox(frame*CFrame.new(zone[1]*W),zone[2]*W,test)>0 then return false end
+        end
+        return true
+    end
+    local function angled(yaw)
+        return base*R(-.105,yaw,.18)
+    end
+    if clear(angled(0)) then return angled(0) end
+
+    -- Project each volume onto the surface normal. At a corner both walls
+    -- matter. Aiming the lid away saves more space than a fixed offset.
+    local hits={}
+    for _,axis in {stage.ZVector,stage.XVector,Vector3.yAxis} do
+        for sign=-1,1,2 do
+            local dir=axis*sign
+            local hit=workspace:Raycast(stage.Position-dir*1.5,dir*(W*3.6+1.5),solid)
+            if hit then table.insert(hits,hit) end
+        end
+    end
+    local best,cost,unblocked=nil,math.huge,false
+    for _,yaw in {0,.255,-.255} do
+        local frame=angled(yaw)
+        for pass=1,2 do
+            for _,hit in hits do
+                local normal=frame:VectorToObjectSpace(hit.Normal)
+                local required=0
+                for _,zone in volumes do
+                    local reach=normal:Abs():Dot(zone[2])*.5-normal:Dot(zone[1])
+                    required=math.max(required,reach*W+.22-(frame.Position-hit.Position):Dot(hit.Normal))
+                end
+                frame+=hit.Normal*required
+            end
+        end
+        local shift=(frame.Position-base.Position).Magnitude
+        local valid=clear(frame)
+        local score=shift+math.abs(yaw)+(if valid then 0 else 100)
+        if score<cost then best,cost,unblocked=frame,score,valid end
+    end
+    if unblocked then return best end
+    -- Corner of an overhang missed by the center rays. Try the incoming
+    -- flight path first, then the two sides of it. Keep the move local.
+    for _,step in {.55,1.15,2.05} do
+        for _,dir in {V(0,0,1),V(0,1,0),V(1,0,0),V(-1,0,0),V(0,-1,0),V(0,0,-1)} do
+            local delta=stage:VectorToWorldSpace(dir*W*step)
+            if clear(best+delta) and not workspace:Raycast(best.Position+Vector3.yAxis*W,delta,solid) then
+                return best+delta
+            end
+        end
+    end
+    return best
+end
+local function drift(v,t)
+    local phase=t*2.25
+    local lift=.067*math.sin(phase+.15)
+    local yaw=.116*math.sin(phase-.57)
+    local tilt=.081*math.cos(phase+.12)
+    v.baseCF=v.home*at(.05*math.sin(phase),lift,.043*math.cos(phase))
+        *R(.069*math.sin(phase+.57),yaw,tilt)
+end
 function Jack.start(model,cf,parts,parent,cheap)
     local group=Instance.new("Folder")
     group.Name="JackInTheBox"
@@ -243,9 +419,7 @@ function Jack.start(model,cf,parts,parent,cheap)
     local dir=V(look.X,0,look.Z)
     if dir.Magnitude<.05 then dir=-Vector3.zAxis end
     local stage=CFrame.lookAt(cf.Position,cf.Position+dir.Unit)
-    local ground=workspace:Raycast(cf.Position,-Vector3.yAxis*W,solid)
-    local floorY=if ground then math.max(-.83,.06-ground.Distance/W) else -.83
-    local v={stage=stage,baseCF=stage*at(0,floorY,0),group=group,cf=cf,start=now,list={},cheap=cheap,cue=1}
+    local v={stage=stage,home=home(stage),group=group,cf=cf,start=now,list={},cheap=cheap,cue=1}
     model:SetAttribute("FoldVisualStart",now)
     if not costume(v,model,cf,parts) then v.empty=true return v end
     box(v)
@@ -253,13 +427,14 @@ function Jack.start(model,cf,parts,parent,cheap)
     return v
 end
 function Jack.finish(model,v)
+    if v.flash then v.flash:Destroy() end
     for _,p in v.list do props.put(p) end
     v.ship:Destroy()
     v.group:Destroy()
 end
 function Jack.advance(model,v,now)
     local t=now-v.start
-    if v.empty or t>=2.60 or not model.Parent then
+    if v.empty or t>=2.80 or not model.Parent then
         Jack.finish(model,v)
         return true
     end
@@ -271,31 +446,37 @@ function Jack.advance(model,v,now)
         end
         v.cue+=1
     end
+    drift(v,t)
     local frame=wind(v,t)
-    local pull=ease(t,1.42,1.91)
-    remains[model]=(v.baseCF*at(-.89*pull,.58+.6*pull,0)).Position
-    if t<1.48 then
-        local pack=ease(t,.10,.62)
+    local pull=ease(t,pop,pop+.41)
+    -- Leave headroom for the hinged lid and get ahead of the first spring bounce.
+    local headroom=.72+.16*ease(t,.30,.58)-.30*ease(t,.68,.91)
+        +.63*ease(t,1.51,1.81)+.19*(ease(t,1.67,1.89)-ease(t,1.97,2.32))
+    remains[model]=(v.home*at(-.89*pull,headroom,0)).Position
+    if t<pop+.06 then
+        local pack=ease(t,.24,.596)
         local scale=1+(v.scale*.307-1)*pack
         if v.ship:GetScale()~=scale then v.ship:ScaleTo(scale) end
-        v.ship:PivotTo(v.mount:Lerp(v.baseCF*at(0,.415,0)*R(0,pi*.5,0),pack))
+        local offset=v.home.Position-(v.stage*at(0,-.83,0)).Position
+        local lifted=v.mount+offset*ease(t,0,.24)
+        v.ship:PivotTo(lifted:Lerp(v.baseCF*at(0,.415,0)*R(0,pi*.5,0),pack))
         return
     end
     if not v.coils then reveal(v) end
-    local u=t-1.48
-    local rise=ease(t,1.48,1.78)
-    local out=ease(t,1.53,1.87)
-    local bounce=math.max(0,t-1.78)
-    local swing=math.exp(-4*bounce)*math.sin(17*bounce)
+    local u=t-pop-.06
+    local rise=ease(u,0,.215)
+    local out=ease(u,.024,.312)
+    local bounce=math.max(0,u-.225)
+    local swing=math.exp(-4.6*bounce)*math.sin(20*bounce)
     local scale=v.scale*(.307+.693*rise)
     if v.ship:GetScale()~=scale then v.ship:ScaleTo(scale) end
-    local plane=v.baseCF*at(-1.91*out-.14*swing,.43+1.02*rise+.3*swing+.21*(rise-out),.25*out)
+    local plane=v.baseCF*at(-1.91*out-.245*swing,.43+1.02*rise+.385*swing+.23*(rise-out),.25*out)
         *R(0,pi*.5+.22*out,0)*R(.035+.145*swing,0,.25*out)
     v.ship:PivotTo(plane)
     coil(v,frame,plane)
     dress(v,plane,u)
     for i,rig in v.sprinkles do
-        local a=math.min(1,u*1.64)
+        local a=1-(1-math.min(1,u*1.77))^2
         local x=if i==11 then -.57 elseif i==12 then -2.37 else -.82+1.85*math.cos(i*2.4)
         local y=if i==11 then 2.19 elseif i==12 then .61 else 1.2+.92*math.sin(i*2.4)
         pose(rig,v.baseCF*at(x*a,.79+(y-.79)*a+1.1*a*(1-a)-math.max(0,u-.61)^2*2.3,.14+.24*math.sin(i))
