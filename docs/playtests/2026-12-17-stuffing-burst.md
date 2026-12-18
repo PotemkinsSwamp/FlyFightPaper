@@ -1,5 +1,9 @@
 # Stuffing Burst | December 17, 2026
 
+## Normal opponents
+
+Alan could not see the burst after a bot folded him. The first preview forced the effect on one hit and hid that normal opponents always used Classic. Rechecked with 11 opponents after changing the Studio default. Two ordinary credited weapon folds used Stuffing Burst, as did a solo collision. The regular Fold Cam action without the preview override produced the cotton, buttons and cords on the player's plane. The camera started 1.62 seconds after the burst began and the burst was already gone. [Bot setting](../../future/update-one/fold-effects/README.md).
+
 ## Local ThreeMaps only
 
 - Tested the [fold system](../../future/update-one/fold-effects/README.md) in a 2177 x 812 Studio viewport. A credited fold by the player applied the effect to a bot while the player stayed in flight. A solo collision used the owner's effect and did not follow another plane.

@@ -4,6 +4,8 @@
 
 ## Try it
 
+In ThreeMaps, ordinary opponents start with Stuffing Burst. Dev > Bots > Bot folds switches all Studio bots between Stuffing Burst and Classic, including future spawns. This leaves human choices unchanged. A normal enemy fold uses the attacker's setting. For a quick check, use Dev > Match > Fold cam (a bot folds you).
+
 From the desk use Dev > Match > Test Stuffing Burst. This launches a plane and uses the existing server hit path. When the test is solo with bots disabled, one temporary opponent called Button appears and leaves after 16 seconds. The test button forces the attacking bot's effect for this one hit. Try a normal solo crash too. For an outgoing test use Dev > Bots > Spawn bots and Dev > Match > Fold a bot.
 
 In the main menu, open the Free Stage 35 card in Flight Pass to equip the effect or go back to Classic. The trial defaults to the effect once earned. The new Looks binder is still a separate concept.

@@ -16,7 +16,11 @@ def install(module,patch):
     before('RoundRuntime',' combat.onDeath=function(victim,cause,killer,assists,history,damage,total,finisher,far)', ''' local passRules=require(Root.Trial.FlightPass)
  combat.foldFor=function(actor)
   if not actor then return "classic" end
-  if actor.kind=="bot" then return actor.testBurst and "toybox_stuffing_burst" or "classic" end
+  if actor.kind=="bot" then
+   -- Give normal opponents a loadout too. Never override a player's selection.
+   local trial=game.PlaceId==0 and Run:IsStudio() and Root:GetAttribute("StudioBotBurst")~=false
+   return (actor.testBurst or trial) and "toybox_stuffing_burst" or "classic"
+  end
   return passRules.foldEffect(self.profiles:view(actor.player),actor.player:GetAttribute("DevAll"))
  end''')
     before('CombatService',' if self.onDeath then self.onDeath(p,cause,killer,assists,info and info.history or {},damage,total,finisher,far) end',''' local effect="classic"
@@ -87,6 +91,11 @@ def install(module,patch):
         end''')
 
     after('DevTools','{ "Match", {','''            { "Test Stuffing Burst", function() round("devFoldMe","stuffing") end, studio=true, close=true },''')
+    before('RoundRuntime','  elseif action=="devTrialBots" and Run:IsStudio() and game.PlaceId==0 and player:GetAttribute("Dev")==true then','''  elseif action=="devBotBurst" and Run:IsStudio() and game.PlaceId==0 and player:GetAttribute("Dev")==true then
+   Root:SetAttribute("StudioBotBurst",Root:GetAttribute("StudioBotBurst")==false)''')
+    after('DevTools','{ "Bots", {','''            { function()
+                return Root:GetAttribute("StudioBotBurst")==false and "Bot folds: Classic" or "Bot folds: Stuffing Burst"
+            end, function() round("devBotBurst") end, studio=true },''')
     # Reuse the real fold-me path and one disposable flying opponent when alone.
     after('RoundRuntime','  elseif action=="devFoldMe" and player:GetAttribute("Dev")==true then','''   local testing=value=="stuffing" and Run:IsStudio() and game.PlaceId==0''')
     before('RoundRuntime','    if me.model:GetAttribute("State")=="DESK" then flight:launch(me) end\n    local deadline=os.clock()+15\n    while me.model:GetAttribute("State")~="FLYING" and os.clock()<deadline do task.wait(0.2) end\n    me.devFold=nil','''    if testing and workspace:GetAttribute("DevNoBots") and not flight.tutorialRoom then
