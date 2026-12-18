@@ -170,8 +170,12 @@ local function weaponsLine(loadout)
 	if utility then table.insert(bits, utility.name) end
 	return #bits > 0 and table.concat(bits, ", ") or "No weapons"
 end
-local function boxes(value, low, high)
+-- How many of a stat's five boxes `value` fills: one at the first number, five at the second (the Pit stop sheet, and
+-- the hangar's clipboard page: HangarWalls).
+local SCALE = { Health = { 60, 340 }, Speed = { 60, 150 }, Lift = { 45, 120 }, Boost = { 0, 7 } }
+local function boxes(stat, value)
 	if value <= 0 then return 0 end
+	local low, high = SCALE[stat][1], SCALE[stat][2]
 	return math.clamp(math.ceil(5 * (value - low) / (high - low)), 1, 5)
 end
 
@@ -606,10 +610,10 @@ function DeskHangar.new(playerGui, api)
 		end
 		if stats then
 			-- Health as it would be on this plane: the same share of its full health (the pit stop's rule).
-			set("Health", boxes(stats.health, 60, 340), part < 0.995 and string.format("%d/%d", math.round(stats.health * part), math.round(stats.health)) or tostring(math.round(stats.health)))
-			set("Speed", boxes(stats.speed, 60, 150), tostring(math.round(stats.speed)))
-			set("Lift", boxes(stats.lift, 45, 120), math.round(stats.lift) .. "s")
-			set("Boost", boxes(boost, 0, 7), boost > 0 and (math.round(boost) .. "s") or "none")
+			set("Health", boxes("Health", stats.health), part < 0.995 and string.format("%d/%d", math.round(stats.health * part), math.round(stats.health)) or tostring(math.round(stats.health)))
+			set("Speed", boxes("Speed", stats.speed), tostring(math.round(stats.speed)))
+			set("Lift", boxes("Lift", stats.lift), math.round(stats.lift) .. "s")
+			set("Boost", boxes("Boost", boost), boost > 0 and (math.round(boost) .. "s") or "none")
 			S.weapons.Text = weaponsLine(plane.loadout)
 		end
 		S.hint.Text = part < 0.995 and string.format("Free. You keep your share of health:\n%d%% on any plane.", math.round(part * 100))
@@ -680,9 +684,10 @@ function DeskHangar.new(playerGui, api)
 		local _, size = box:GetBoundingBox()
 		box:PivotTo(CFrame.new(spot.X, (floor and floor.Position.Y or spot.Y) + size.Y / 2, spot.Z) * CFrame.Angles(0, yaw + math.rad(BOX.turn), 0))
 	end
-	-- The hangar's cork board (today's goals; tap: Missions) and pegboard (your plane's bars): HangarWalls.
+	-- The hangar's cork board (today's goals; tap: Missions) and pegboard (your plane's name, Health and Lift): HangarWalls.
 	local walls = require(script.Parent.HangarWalls).new(playerGui, {
 		goals = function() require(script.Parent.MenuController).show("missions", true) end,
+		name = deskName, boxes = boxes,
 	})
 	Root:WaitForChild("ProfileView").OnClientEvent:Connect(function(profile)
 		earned = profile ~= nil and Capsule.earned(profile.capsule)

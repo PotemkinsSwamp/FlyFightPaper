@@ -1,7 +1,7 @@
 # The hangar you can look around: today's goals and your plane's bars on its walls
 
 **Decided:** 2026-12-18 (Alan)  
-**Status:** plane parks 15 studs back (built); the boards' look picked on a real screenshot (below), building it is next; the rest not built
+**Status:** plane parks 15 studs back (built); the boards built like the picked picture and checked in Edit from the desk camera at 16:9 (Alan's OK of the in-game picture pending); the rest not built
 
 ## Decision
 - The pit stop desk screen felt "extremely empty", and "we lost the goals, today's goals" when Missions left the desk.
@@ -52,6 +52,10 @@
   - Where it says "Your plane", write **the name of the loadout or preset** being flown.
   - **Health and Lift show that plane's own stats**, not five full cells for every plane.
   - **Today's goals are the player's actual missions** and progress.
+- **How the build differs from the picture, and why** (2026-12-18): the boards hang nearer the mouth and are smaller on
+  screen, because from the desk a 16:9 screen shows only that stretch of side wall (the picture was a 2.7:1 window);
+  they are taller (21 studs) so the words can be bigger; the middle slip's pin is purple (yellow vanished on golden
+  cork); a booster's Boost row is left off, as in the picture; a very long goal ends "..." (Missions has it whole).
 - Each player sees only their own hangar's boards (like the time capsule box). Props in the place file need his save go.
 - Order: concept pictures first (Alan, same day), then a desk-camera picture with the boards placed, then the camera, then
   the live boards. The camera is a camera moment: built on Fable (Alan switches the model).
