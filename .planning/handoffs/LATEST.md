@@ -1,6 +1,8 @@
 # Latest FlyFightPaper handoffs
 
-START HERE for [Oof!](handoff-2026-12-18-update-one-lane-oof.md).
+START HERE for [Looks cards](handoff-2026-12-18-update-one-lane-looks-prints.md).
+
+Previous [Oof!](handoff-2026-12-18-update-one-lane-oof.md).
 
 Previous [Soul Snare](handoff-2026-12-18-update-one-lane-soul-snare.md).
 

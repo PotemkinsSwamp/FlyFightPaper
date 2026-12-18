@@ -1,7 +1,28 @@
 """Compose the Looks pages into the isolated FlightTest after the fold renderers."""
 from pathlib import Path
+import hashlib
+import json
+import re
+import struct
 
 HERE=Path(__file__).resolve().parent
+
+
+def print_index(book):
+    sheets=json.loads((HERE/'prints.json').read_text())
+    ids=set(re.findall(r'\{id="([^"]+)",name=',book.split('local function which')[0]))
+    assert ids and ids==set(sheets['FoldPrints']), "Every fold needs a print"
+    cells={}
+    for name,items in sheets.items():
+        data=(HERE/(name+'.png')).read_bytes()
+        width,height=struct.unpack('>II',data[16:24])
+        assert width==1024 and height==((len(items)+2)//3)*172 and height<=1024
+        digest=hashlib.sha256(data).hexdigest()[:12]
+        uri=f'rbxasset://textures/looks_review/{name}-{digest}.png'
+        for i,key in enumerate(items):
+            assert key not in cells
+            cells[key]='['+json.dumps(key)+']={'+json.dumps(uri)+f',{i%3*340+2},{i//3*172+2}'+'}'
+    return book.replace('LOOKS_PRINT_INDEX','{\n    '+',\n    '.join(cells.values())+'\n}')
 
 
 def install(module,patch,read=lambda field:field.text):
@@ -96,7 +117,7 @@ def install(module,patch,read=lambda field:field.text):
     B='HangarCustomize'
     span(B,'\t-- Skins and Trails (','}\n\n-- Binder layout','\t{ slot = "skin", label = "Looks", tint = Color3.fromRGB(70, 195, 185) },')
     span(B,'local function collectionLayout','-- An unowned Secret','')
-    span(B,'local function lookCards','function Customize.draw(content, ctx)',lua('Book'))
+    span(B,'local function lookCards','function Customize.draw(content, ctx)',print_index(lua('Book')))
     after(B,'\tChests.receive(ctx)','    if state.slot=="skin" or state.slot=="trail" or state.slot=="fold" then drawLooks(content,ctx) return end')
     change(B,'local looks = state.slot == "skin" or state.slot == "trail"\n\tlocal definitions = looks and {} or','local definitions =')
     span(B,'\tif looks then\n\t\tlookCards','\tlocal cardH,','')

@@ -1,0 +1,25 @@
+{
+  "FoldPrints": {
+    "classic": ["art/paper-toys.png",47,38,712,334],
+    "toybox_stuffing_burst": ["art/paper-toys.png",789,38,1450,334],
+    "toybox_jack_in_the_box": ["layers",16,18,1009,499],
+    "dragonfire": ["art/bursts.png",789,696,1450,1014],
+    "blossom_break": ["art/paper-toys.png",793,712,1442,1009],
+    "pixel_panic": ["art/bursts.png",46,33,716,337],
+    "moofo": ["art/bursts.png",800,32,1440,337],
+    "oof": ["art/trails.png",44,688,722,1011],
+    "soul_snare": ["layers",16,1024,1009,1516],
+    "crystallized": ["art/bursts.png",42,696,719,1014],
+    "toybox_mint_condition": ["layers",16,526,1009,996]
+  },
+  "LookPrints": {
+    "toybox_playmat": ["../playmat/Playmat.png",104,275,650,548],
+    "toybox_rush_hour": ["art/trails.png",45,33,720,339],
+    "toybox_wind_up_rex": ["../wind-up-rex/Tin.png",39,121,546,375],
+    "toybox_snap_attack": ["art/trails.png",785,34,1458,338],
+    "toybox_cursed_plush": ["../cursed-plush/Plush.png",8,349,484,587],
+    "toybox_loose_threads": ["art/trails.png",40,371,721,659],
+    "noob_blade": ["../../../.planning/secret-skins/roblox/noob-blade.png",90,257,405,925,1],
+    "tix_sparkles": ["art/trails.png",789,370,1449,660]
+  }
+}

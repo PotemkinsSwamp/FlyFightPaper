@@ -2,6 +2,8 @@
 
 [Stuffing Burst reference](../concepts/stuffing-burst.png) | [Live checks](../../../docs/playtests/2026-12-17-stuffing-burst.md) | [Ownership and camera choice](../../../docs/decisions/2026-12-17-fold-effects.md)
 
+For the illustrated cards and how to reprint one, see [Looks](../looks/README.md#card-art).
+
 ## Try it
 
 For the Mint review, use Dev > Looks to pick a skin at the desk. Use Test Mint Condition in Looks or Match. On the unlocked Studio account, Dev > Match > My folds toggles a session-only Mint override for solo crashes and credited folds. No pass or inventory grant. Dev > Bots > Bot folds cycles the Studio opponents through Mint Condition, Jack in the Box, Stuffing Burst and Classic, including future spawns. This leaves human choices unchanged. A normal enemy fold uses the attacker's setting. For a quick check, use Dev > Match > Fold cam (a bot folds you).
@@ -12,7 +14,7 @@ In the main menu, open Free Stage 35 or Premium Stage 45 in Flight Pass to equip
 
 ## Oof!
 
-Use Dev > Looks > Test Oof! at the ThreeMaps desk. Customize > Looks > Fold Effects has a silent replay. Selection is for the unlocked test account only. It uses the same attacker rule and solo crash fallback as the other signature effects. The ticket drawing is temporary.
+Use Dev > Looks > Test Oof! at the ThreeMaps desk. Customize > Looks > Fold Effects has a silent replay. Selection is for the unlocked test account only. It uses the same attacker rule and solo crash fallback as the other signature effects.
 
 [Oof.luau](Oof.luau) keeps the victim's plane and any actual rider. On the hit at 0.36 seconds the victim hears the official sound through the game's normal volume settings. Nearby observers hear a positional version. The ordinary Noob Blade death cue defers to the signature for this event. The attacker's sword slash remains independent.
 
@@ -22,7 +24,7 @@ Run [check.py](check.py) with `--oof` at the Noob Blade desk. Add `--low` for re
 
 ## Soul Snare
 
-From the ThreeMaps desk, Dev > Looks > Test Soul Snare triggers the real bot fold. Customize > Looks > Fold Effects plays it with any plane. The temporary print is Spirit Wake. Selection lasts for the local unlocked session only. An attack uses the credited pilot's effect, and a solo crash uses the victim's.
+From the ThreeMaps desk, Dev > Looks > Test Soul Snare triggers the real bot fold. Customize > Looks > Fold Effects plays it with any plane. Selection lasts for the local unlocked session only. An attack uses the credited pilot's effect, and a solo crash uses the victim's.
 
 [SoulSnare.luau](SoulSnare.luau) reuses the trail's soul, wisps and ring links. The spirits climb out of a twisting 3D funnel and turn toward the viewer. Four chains rise from inside and cross over the display copy. They lock at 1.08 seconds and pull down at 1.56. The copy passes through the lip before disappearing at 2.01. The portal closes at 2.32, followed by a ripple. Cleanup is at 2.72. Only the victim gets the camera and screen effects. Reduced Shake suppresses the kicks and zoom punches.
 
@@ -32,7 +34,7 @@ Run [check.py](check.py) with `--snare` and again with `--snare --low` for the 1
 
 ## Crystallized
 
-At the ThreeMaps desk choose Dev > Looks > Test Crystallized for a bot to fold your plane. Use Customize > Looks > Fold Effects to replay the effect on your current aircraft. Equipping it on the unlocked test profile applies it to outgoing folds and solo collisions for that session. Shard Dust supplies the temporary thumbnail.
+At the ThreeMaps desk choose Dev > Looks > Test Crystallized for a bot to fold your plane. Use Customize > Looks > Fold Effects to replay the effect on your current aircraft. Equipping it on the unlocked test profile applies it to outgoing folds and solo collisions for that session.
 
 [Crystallized.luau](Crystallized.luau) freezes the victim's actual hull under growing facets from the Shard Dust mesh and texture. Each fold grows from uneven clusters, with a dominant shoulder, lower branches and short broad facets at the roots. The crack paths follow the new clusters. Mint Condition and this effect read the same seventeen width and roof samples for each measured hull. The copied plane keeps its colors, materials and surface art until breakup. Paper kits use the actual center fold and wing heights when available. Crystal Jet and Wind-Up Rex use extra [surface measurements](crystal-surface.json) from their bodies so the floating stones, key and jaw cannot lift the splits above the wings. Run [measure_crystal.py](measure_crystal.py) after changing the R09 jet, the Rex body or their widths. The samples give the two skin heights in percent of hull depth. A missing surface moves the root inward. Unmeasured builds use the paper profile stretched to the visible part bounds. If the shared trail mesh is still loading, simple wedges stand in for one presentation. Each dark split has a faceted core. Its sides rise and roll apart. Overlapping translucent facets spread from the same roots toward the nose, wing edges and tail. The original paint remains under them. Reduced detail keeps one raised side per split and fewer layers. The first tall crystals push through after 0.32 seconds. The fissures flare at 0.96 seconds and break at 1.42 seconds with the Crystal Jet's glass sounds. Only the folded pilot gets the camera impulse and screen tint. Reduced Shake suppresses the lens punch and kick. The binder returns to the frozen pose after playing.
 
@@ -40,7 +42,7 @@ Run [check.py](check.py) with `--crystal`, then add `--low` for the reduced load
 
 ## MooFO
 
-Use Dev > Looks > Test MooFO at the desk to see a bot abduct your plane. The unlocked test profile can equip the effect in Customize > Looks > Fold Effects. The binder uses the Beam Rings print and replays the getaway before holding a view of the abduction. No permanent unlock.
+Use Dev > Looks > Test MooFO at the desk to see a bot abduct your plane. The unlocked test profile can equip the effect in Customize > Looks > Fold Effects. The binder replays the getaway before holding a view of the abduction. No permanent unlock.
 
 [MooFO.luau](MooFO.luau) takes the same TrailCow parts and beam rings as the UFO trail. [cow_face.py](cow_face.py) updates that one model in the local [FlightTest builder](../flight_test.py). The original front and side pupils could give the cow three visible eyes. The two corner eyes now have continuous white borders and highlights with a black patch on one side. Keep this change on the shared asset.
 
@@ -48,7 +50,7 @@ The cow hovers above the copied aircraft and emits a short, green tractor beam. 
 
 ## Pixel Panic
 
-From the existing ThreeMaps desk, use Dev > Looks > Test Pixel Panic to have a bot fold your plane. Customize > Looks > Fold Effects on the unlocked Studio account also offers replay and session equip for outgoing folds and solo crashes. The card borrows Pixel Burst's print pending motion approval.
+From the existing ThreeMaps desk, use Dev > Looks > Test Pixel Panic to have a bot fold your plane. Customize > Looks > Fold Effects on the unlocked Studio account also offers replay and session equip for outgoing folds and solo crashes.
 
 [PixelPanic.luau](PixelPanic.luau) samples the visible parts in aircraft coordinates. It estimates the wing taper from part bounds and quantizes thin sheets and taller bodies into a grid. A special skin with one large mesh gets a coarse outline. Edge rows convert first. The grid holds briefly and flies apart at 0.57 seconds with a camera impulse, pixel sounds and a cyan flash. Every fourth cube splits into three pieces. Reduced Shake removes the kick and lens change and softens the flash. The binder frames the block spread without applying live screen effects.
 
@@ -56,7 +58,7 @@ The full version allows up to 112 starting cells, reduced up to 44. No new exter
 
 ## Blossom Break
 
-Choose Dev > Looks > Test Blossom Break at the desk to see an enemy use the Crane fold. On the unlocked trial account choose Customize > Looks > Fold Effects to replay or equip it for solo crashes and outgoing folds. The temporary print comes from Cherry Petals. No new unlock or purchase.
+Choose Dev > Looks > Test Blossom Break at the desk to see an enemy use the Crane fold. On the unlocked trial account choose Customize > Looks > Fold Effects to replay or equip it for solo crashes and outgoing folds. No new unlock or purchase.
 
 [BlossomBreak.luau](BlossomBreak.luau) hinges the copied wings, tucks nose and tail into the center, then closes a bud around the last folds. After a pause the flowers open in a burst at 0.69 seconds. Paper snaps, recoil, a pink flash and a shower of loose petals mark the impact. The lens punch and kick respect Reduced Shake. Fold Cam waits for the presentation. [Test results](../../../docs/playtests/2026-12-18-blossom-break.md).
 
@@ -66,7 +68,7 @@ After Studio updates run `python -B future/update-one/fold-effects/crane/stage.p
 
 ## Dragonfire
 
-From the desk in ThreeMaps use Dev > Looks > Test Dragonfire to be folded by a bot. For outgoing folds and solo collisions, use the unlocked trial profile and Customize > Looks > Fold Effects > Dragonfire. The bot selector can also cycle to Dragonfire. This is a session preview with a temporary Dragon Embers print. No new item or permanent grant.
+From the desk in ThreeMaps use Dev > Looks > Test Dragonfire to be folded by a bot. For outgoing folds and solo collisions, use the unlocked trial profile and Customize > Looks > Fold Effects > Dragonfire. The bot selector can also cycle to Dragonfire. This is a session preview. No new item or permanent grant.
 
 [Dragon.luau](Dragon.luau) ignites a copy of the victim, then snaps its parts inward before the burst at 0.46 seconds. Hot Rod's flame texture and the Dragon Embers coin mesh are reused. Cold starts can show gold discs while that mesh loads. A light and fire plume accompany the departing pieces. The local camera adds a warm flash, recoil and a change in field of view. Reduced Shake softens the flash and removes the kick and lens punch. The binder uses the same motion and holds a pose for replay. [Studio checks](../../../docs/playtests/2026-12-18-dragonfire.md).
 

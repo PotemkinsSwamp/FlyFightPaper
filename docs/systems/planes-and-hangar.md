@@ -7,7 +7,7 @@ Paper** also refolds it. Switching builds with unsaved changes asks first.
 
 ## Where it stands (2026-12-18)
 
-- **ThreeMaps only.** [Looks](../../future/update-one/looks/README.md) replaces the two cosmetic tabs in Customize. This includes replayable fold previews. See the [plan for signature effects](../decisions/2026-12-18-looks.md).
+- **ThreeMaps only.** [Looks](../../future/update-one/looks/README.md) replaces the two cosmetic tabs in Customize. This includes replayable fold previews and [illustrated card prints](../../future/update-one/looks/README.md#card-art). See the [plan for signature effects](../decisions/2026-12-18-looks.md).
 
 ## Where it stands (2026-12-17)
 

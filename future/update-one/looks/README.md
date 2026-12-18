@@ -2,8 +2,17 @@
 
 Open Hangar > Customize > Looks. The right page holds three independent collections. Drag the left plane on Skins and Trails. Fold Effects plays the selected effect on your equipped skin. Replay is local, including on a locked preview. Equipping a fold applies it when you fold another plane or crash on your own.
 
-[Book.luau](Book.luau) reads the same card cells as ChestOpening, with substitutes for the two empty Secret cells. Fold cards temporarily reuse the menu plane, Loose Threads, Cherry Petals, Beam Rings, Pixel Burst, Shard Dust and Dragon Embers prints, paper cutouts and Mint stamp. The [design plan](../../../docs/decisions/2026-12-18-looks.md) covers future art.
+[Book.luau](Book.luau) checks for a locked Secret before consulting the [Looks card art](#card-art). Other skins and trails still use ChestOpening. See the [design plan](../../../docs/decisions/2026-12-18-looks.md).
 
 [install.py](install.py) runs after the fold factories in the [FlightTest builder](../flight_test.py). [FoldPreview.luau](FoldPreview.luau) shares those factories inside one local viewport. It skips arena collisions, sound, shake and live slots. Only the selected fold starts. Replay clears the pose. Closing releases its props. Classic uses the same paper cubes with a short binder tumble. The Mint preview uses the [same local assets](../fold-effects/README.md#mint-condition) as the actual effect.
 
 [WearFold.luau](WearFold.luau) accepts a choice from the menu or a grounded desk only on the offline mock account. The server validates ownership and rechecks desk state on queued writes. Mint, Blossom Break, Pixel Panic, MooFO, Crystallized, Soul Snare, Oof! and Dragonfire are session choices for the unlocked developer account only. Keep this out of First Fold. [Studio checks](../../../docs/playtests/2026-12-18-looks.md).
+
+## Card art
+
+The local review has [11 fold scenes](FoldPrints.png) and [eight skin and trail prints](LookPrints.png). The latter cover Playmat, Wind-Up Rex, Cursed Plush and Noob Blade with their matching trails. Names and ownership are live. The review changes the right page in ThreeMaps only. No ownership, reward, shop or chest changes.
+
+- [Prints](prints.json) gives the ordered cells and source rectangles. Skins use actual paint, including a quarter turn of Noob Blade. [Pack](pack.cjs) applies the catalog's original wide fibre and crease layers. Each 336 by 168 print sits two pixels inside a 340 by 172 cell.
+- [Foregrounds](foregrounds.cjs) composes the existing star-marked plane, jester hat, nose, actual stamp and steel links over the [background sheet](art/backgrounds.png). The other source sheets are [toys](art/paper-toys.png), [bursts](art/bursts.png) and [trails](art/trails.png). [Prompts](art/prompts.txt) are retained for provenance. Unused panels are drafts.
+- Use the [Playmat Node dependencies](../playmat/README.md). From the repository root set NODE_PATH to the absolute path of ../Vault/PlaymatTools/node_modules and run `node future/update-one/looks/pack.cjs`. Rebuilding twice should give the same files. While ThreeMaps is open run [cache.ps1](cache.ps1). The builder includes the file hashes in the two local paths. Recompose ThreeMaps after a sheet edit and repeat the cache step after Studio updates.
+- On approval, register the sheets through the [vault workflow](../assets/README.md), switch the two paths in [install.py](install.py) to their approved IDs, and repeat the [binder checks](../../../docs/playtests/2026-12-18-looks-prints.md) in a clean client. Do not release local paths.

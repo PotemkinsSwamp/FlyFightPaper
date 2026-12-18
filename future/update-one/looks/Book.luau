@@ -44,62 +44,19 @@ local function caption(ui,parent,key,label,x,y,w,h,size,bold)
     capFor(l).MaxTextSize=size
     return l
 end
+-- The two review sheets share the binder's creased fibre edge. Keep their
+-- cells local to Looks. Unrevealed Secrets must never use a visible swatch.
+local printIndex=LOOKS_PRINT_INDEX
 local function printCard(ctx,card,item,slot,mystery)
     local sheet,cell,offset
+    local print=printIndex[item.id]
     if mystery then
         if item.mystery then sheet="rbxassetid://"..item.mystery end
-    elseif item.id=="tix_sparkles" then
-        -- Two cells in the old Secret sheet are transparent. Use the
-        -- actual trail ticket and the capsule's drawing of the sword.
-        for i=1,3 do
-            local ticket=ctx.ui.image(card,"Ticket"..i,"rbxassetid://53709155",29+(i-1)*63,38+(i%2)*11,100,59,(i-2)*19)
-            ticket.ZIndex=i==2 and 3 or 2
-        end
-        return
-    elseif item.id=="noob_blade" then
-        sheet="rbxassetid://"..item.mystery
-    elseif slot=="fold" then
-        -- Temporary layered prints use existing drawings, never storyboard renders.
-        local function piece(key,id,x,y,w,h,angle,z)
-            local bit=ctx.ui.image(card,key,id,x,y,w,h,angle)
-            bit.ZIndex=z
-            return bit
-        end
-        if item.id=="classic" then
-            sheet=Assets.mainmenu.plane
-        elseif item.id=="oof" then
-            piece("Dart",Assets.mainmenu.plane,53,30,130,83,-16,3)
-            piece("Ticket","rbxassetid://53709155",153,24,65,44,18,2)
-            piece("Star",Assets.results.goldStar,26,27,42,44,-19,4)
-            return
-        elseif item.id=="soul_snare" then
-            sheet,cell,offset=Opening.print("spirit_wake")
-        elseif item.id=="crystallized" then
-            sheet,cell,offset=Opening.print("shard_dust")
-        elseif item.id=="moofo" then
-            sheet,cell,offset=Opening.print("beam_rings")
-        elseif item.id=="pixel_panic" then
-            sheet,cell,offset=Opening.print("pixel_burst")
-        elseif item.id=="blossom_break" then
-            sheet,cell,offset=Opening.print("cherry_petals")
-        elseif item.id=="dragonfire" then
-            sheet,cell,offset=Opening.print("dragon_embers")
-        elseif item.id=="toybox_stuffing_burst" then
-            sheet,cell,offset=Opening.print("toybox_loose_threads")
-        elseif item.id=="toybox_jack_in_the_box" then
-            piece("Lid",Assets.mainmenu.boxRed,172,25,65,59,24,2)
-            piece("Box",Assets.mainmenu.boxRed,140,53,89,81,5,3)
-            piece("Star",Assets.results.goldStar,161,69,46,46,5,4)
-            piece("Dart",Assets.mainmenu.plane,47,20,113,95,-17,4)
-            return
-        else
-            local stock=piece("Stock",Art.preview,51,25,184,101,-5,2)
-            stock.ImageColor3=Color3.fromRGB(54,217,239)
-            piece("Dart",Assets.mainmenu.plane,79,30,108,77,9,3)
-            piece("Stamp","rbxasset://textures/mint_review/Label.png",135,84,105,37,-10,4)
-            return
-        end
-    else
+    elseif print then
+        sheet=print[1]
+        cell=Vector2.new(336,168)
+        offset=Vector2.new(print[2],print[3])
+    elseif slot~="fold" then
         sheet,cell,offset=Opening.print(item.id)
     end
     if sheet then
