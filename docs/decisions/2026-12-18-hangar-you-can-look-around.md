@@ -1,7 +1,7 @@
 # The hangar you can look around: today's goals and your plane's bars on its walls
 
 **Decided:** 2026-12-18 (Alan)  
-**Status:** plan agreed; first boards (flat pictures on free-standing boards) refused; rebuild as 3D pieces on the walls with the plane 15 studs further back; the rest not built
+**Status:** plan agreed; first boards (flat pictures on free-standing boards) refused; plane moved 15 studs back (built 2026-12-18, waiting on his look); boards as 3D pieces on the walls next; the rest not built
 
 ## Decision
 - The pit stop desk screen felt "extremely empty", and "we lost the goals, today's goals" when Missions left the desk.
