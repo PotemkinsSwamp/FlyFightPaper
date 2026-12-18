@@ -1,5 +1,6 @@
 -- Chase camera for mouse-aim: looks along the aim, sits behind the plane, never leaves the room.
 local RunService = game:GetService("RunService")
+local Input = game:GetService("UserInputService")
 local Root = game:GetService("ReplicatedStorage"):WaitForChild("FlyFightPaper")
 local FlightState = require(script.Parent.FlightController).state
 local Deaths = require(script.Parent.PlaneDeaths)
@@ -15,6 +16,14 @@ local RANGE_DISTANCE, RANGE_HEIGHT, RANGE_TILT = 22, 8, math.rad(4)
 local POSITION_RESPONSE, ROTATION_RESPONSE = 9, 16
 local BASE_FOV, MAX_EXTRA_FOV, FOV_RESPONSE = 72, 12, 4
 local SHAKE_ON_HIT, SHAKE_ON_NEAR_MISS, SHAKE_DECAY = 0.6, 0.3, 3
+-- Looking around the hangar (Alan 2026-12-18, docs/decisions/2026-12-18-hangar-you-can-look-around.md): while the plane
+-- is parked the view turns from where it is, up to `yaw` left and right and `pitch` up and down, so the plane stays on
+-- screen. PC: toward the mouse pointer, no click (the middle `dead` share of the screen is today's view). Controller:
+-- the right stick. Phone: drag anywhere that isn't the plane or a button, the view following the finger, a full turn
+-- over `swipe` of the screen's width; it drifts back `back` seconds after the finger lifts. `response`: how fast it eases.
+-- Camera.look.on: DeskHangar turns it off under its Pit stop sheet.
+local LOOK = { yaw = math.rad(40), pitch = math.rad(15), dead = 0.12, response = 5, swipe = 0.4, back = 1.5 }
+Camera.look = { on = true }
 -- Where the lens sits behind a plane flying level, for the launch throw's camera to start from and end in.
 Camera.VIEW = { back = DISTANCE, up = HEIGHT, ahead = LOOK_AHEAD, fov = BASE_FOV }
 
@@ -78,6 +87,39 @@ function Camera.start(getPlane)
 		foldAt = os.clock()
 		task.delay(0.3, function() shake = math.max(shake, SHAKE_ON_HIT) end)
 	end)
+	-- Looking around: where the player wants the view turned (radians: left is +yaw, up is +pitch).
+	local Touch = require(script.Parent.TouchControls)
+	local yaw, pitch, parked = 0, 0, false
+	local dragTouch, dragYaw, dragPitch, liftedAt = nil, 0, 0, -math.huge
+	local stick = Vector2.zero
+	Input.TouchStarted:Connect(function(touch, processed)
+		if parked and not processed and not dragTouch then dragTouch = touch end
+	end)
+	Input.TouchMoved:Connect(function(touch)
+		if touch ~= dragTouch then return end
+		local full = LOOK.swipe * workspace.CurrentCamera.ViewportSize.X
+		dragYaw = math.clamp(dragYaw + touch.Delta.X / full * LOOK.yaw, -LOOK.yaw, LOOK.yaw)
+		dragPitch = math.clamp(dragPitch + touch.Delta.Y / full * LOOK.yaw, -LOOK.pitch, LOOK.pitch)
+	end)
+	Input.TouchEnded:Connect(function(touch)
+		if touch == dragTouch then dragTouch, liftedAt = nil, os.clock() end
+	end)
+	Input.InputChanged:Connect(function(input)
+		if input.KeyCode == Enum.KeyCode.Thumbstick2 then stick = Vector2.new(input.Position.X, input.Position.Y) end
+	end)
+	local function past(x) -- a pointer or stick share (-1 to 1) with the middle taken out
+		return math.sign(x) * math.clamp((math.abs(x) - LOOK.dead) / (1 - LOOK.dead), 0, 1)
+	end
+	local function wanted(camera)
+		if Touch.active() then
+			if not dragTouch and os.clock() - liftedAt > LOOK.back then dragYaw, dragPitch = 0, 0 end
+			return dragYaw, dragPitch
+		elseif Input.PreferredInput == Enum.PreferredInput.Gamepad then
+			return -past(stick.X) * LOOK.yaw, past(stick.Y) * LOOK.pitch
+		end
+		local at, view = Input:GetMouseLocation(), camera.ViewportSize
+		return -past((at.X / view.X - 0.5) * 2) * LOOK.yaw, -past((at.Y / view.Y - 0.5) * 2) * LOOK.pitch
+	end
 	RunService:BindToRenderStep("PlaneCamera", Enum.RenderPriority.Camera.Value + 1, function(dt)
 		local plane = getPlane()
 		local body = plane and plane.Parent and plane:FindFirstChild("Root")
@@ -119,7 +161,17 @@ function Camera.start(getPlane)
 			local t = os.clock() * 40
 			jitter = CFrame.Angles(math.noise(t, 1) * shake * 0.05, math.noise(t, 2) * shake * 0.05, 0)
 		end
-		camera.CFrame = CFrame.lookAt(final, focus + look * LOOK_AHEAD, up) * jitter
+		parked = plane:GetAttribute("State") == "DESK" and Camera.look.on and not remains
+			and not (Root:GetAttribute("OverlayOpen") or Root:GetAttribute("Cutscene") or Root:GetAttribute("PhotoMode"))
+		local wantYaw, wantPitch = 0, 0
+		if parked then wantYaw, wantPitch = wanted(camera) else dragTouch, dragYaw, dragPitch = nil, 0, 0 end
+		yaw += (wantYaw - yaw) * smooth(LOOK.response, dt)
+		pitch += (wantPitch - pitch) * smooth(LOOK.response, dt)
+		local view = CFrame.lookAt(final, focus + look * LOOK_AHEAD, up)
+		if math.abs(yaw) > 1e-4 or math.abs(pitch) > 1e-4 then -- (the head turns where it is: round the room's up, then up and down)
+			view = CFrame.new(final) * CFrame.Angles(0, yaw, 0) * view.Rotation * CFrame.Angles(pitch, 0, 0)
+		end
+		camera.CFrame = view * jitter
 		-- Wider view and the airstream when faster than cruise (boost, speed power-ups, dives).
 		local cruise = math.max(1, plane:GetAttribute("Speed") or 1)
 		local overspeed = plane:GetAttribute("State") == "FLYING" and math.clamp(body.AssemblyLinearVelocity.Magnitude / cruise - 1, 0, 0.4) / 0.4 or 0

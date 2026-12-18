@@ -1,7 +1,7 @@
 # The hangar you can look around: today's goals and your plane's bars on its walls
 
 **Decided:** 2026-12-18 (Alan)  
-**Status:** hangars 25 studs longer with the camera inside (built in the editor and the town data, not saved in a place); the boards built like the picked picture and seen by Alan in Play: not OK'd, a hangar overhaul plan comes first (his notes at the end of the Decision list); the rest not built
+**Status:** hangars 25 studs longer with the camera inside, every pilot's hangar furnished for everyone, looking around with the mouse, a phone drag or the right stick (all built 2026-12-18; seen in the editor only, not in a Play, not saved in a place); the boards built like the picked picture and seen by Alan in Play: not OK'd, a hangar overhaul plan comes first (his notes at the end of the Decision list); the rest not built
 
 ## Decision
 - The pit stop desk screen felt "extremely empty", and "we lost the goals, today's goals" when Missions left the desk.

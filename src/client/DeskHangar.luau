@@ -708,6 +708,7 @@ function DeskHangar.new(playerGui, api)
 		live = plane
 		showBox(plane)
 		walls.update(plane, visible)
+		require(script.Parent.ChaseCamera).look.on = sheet == nil -- (the view doesn't turn under the Pit stop sheet)
 		cover.Visible = visible
 		if not visible then closeSheet(); return end
 		local skin = PlaneLooks.devSkin
