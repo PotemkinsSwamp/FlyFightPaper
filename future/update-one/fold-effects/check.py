@@ -30,7 +30,7 @@ def harness():
     source = source[:source.index("function Deaths.start()")]
     # The bench never starts the normal event listeners. Mute just this isolated copy.
     source = source.replace("local snd=a.play(cue[1],v.cf.Position,155)", "local snd=nil")
-    source = source.replace("local snd=a.play(cue[1],v.ball.pos,155)", "local snd=nil")
+    source = source.replace("local snd=not props.preview and a.play(cue[1],v.ball.pos,155)", "local snd=nil")
     source = source.replace("function Stuffing.isPlush(model)",
                             "function Stuffing.clearBench() container:Destroy() end\nfunction Stuffing.isPlush(model)")
     source = source.replace("local snd=require(script.Parent.Audio).play(q[2],v.cf.Position,155,nil,q[4])", "local snd=nil")

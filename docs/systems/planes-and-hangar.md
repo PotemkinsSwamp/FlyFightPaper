@@ -5,6 +5,10 @@ A plane is four parts (nose, wings, body, tail) plus weapons on mounts. Slim bod
 The hangar opens on the build you fly; saving makes a build the one you fly next, and at your desk **Save & fly – 120
 Paper** also refolds it. Switching builds with unsaved changes asks first.
 
+## Where it stands (2026-12-18)
+
+- **ThreeMaps only.** [Looks](../../future/update-one/looks/README.md) replaces the two cosmetic tabs in Customize. This includes replayable fold previews. See the [plan for signature effects](../decisions/2026-12-18-looks.md).
+
 ## Where it stands (2026-12-17)
 
 - **ThreeMaps only.** Cursed Plush awakens after two credited folds in one life less than six seconds apart. Assists do not count. Each further fold less than six seconds after the previous one restarts the ten seconds. Loose Threads reacts when equipped. See the [flight and weapon checks](../playtests/2026-12-17-plush-sound.md).

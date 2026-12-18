@@ -1,5 +1,7 @@
 # Playtests
 
+- [2026-12-18 Looks in ThreeMaps](2026-12-18-looks.md)
+
 - [2026-12-18 Mint Condition in ThreeMaps](2026-12-18-mint.md)
 
 - [2026-12-18 Jack in the Box fits, camera and load](2026-12-18-jack.md)

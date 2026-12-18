@@ -2,6 +2,12 @@
 
 Apply when adding or revising a skin, trail or fold effect. Keep test-only art and checks in the vault. See the [approved art rule](assets/README.md) and [release checklist](INTEGRATION.md).
 
+## Looks and signature effects
+
+- [ ] For Mythicals and Secrets, record the signature fold and how it is earned. Check the [agreed directions](../../docs/decisions/2026-12-18-looks.md) first.
+- [ ] Get the fold motion approved in flight before drawing the icon. Use a recognizable frame, classroom paper, crayon marks and simple shapes. Check it at actual binder size alongside the other prints.
+- [ ] Confirm the correct section, drag or replay, slot changes, Owned only, re-entry, locked access and cleanup in [Looks](looks/README.md). Never reveal an unearned Secret through a thumbnail.
+
 ## Loading and reuse
 
 - [ ] Reuse existing Roblox IDs, materials, sounds and native shapes. Keep large props out of the initial payload. A catalog listing or ownership alone must never build its fold effect.

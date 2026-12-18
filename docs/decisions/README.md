@@ -1,5 +1,7 @@
 # Decisions
 
+- [2026-12-18 Looks and signature folds](2026-12-18-looks.md)
+
 - [2026-12-18 Mint Condition review](2026-12-18-mint.md)
 
 - [2026-12-18 Jack in the Box at Premium 45](2026-12-18-jack.md)

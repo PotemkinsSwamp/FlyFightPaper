@@ -39,7 +39,8 @@ Start with the [milestone lineup](TOYBOX-PROPOSAL.md), [current sheet](album/Mil
 - [x] Try the [fold system and Stuffing Burst](fold-effects/README.md) on Free 35. The bear stamp moved to Premium 35.
 - [x] Build [Jack in the Box](fold-effects/README.md) at Premium 45 and exercise the shared budget.
 - [ ] [Mint Condition](fold-effects/README.md#mint-condition) is in FlightTest. Check the moving cover and decide placement before any upload. Jack stays on Premium 45.
-- [ ] Review the final Looks binder, other fold effects, unlock art and mobile performance.
+- [x] Build [Looks](looks/README.md) with rarity dividers and live previews in ThreeMaps.
+- [ ] Prototype the [signature folds](../../docs/decisions/2026-12-18-looks.md) one at a time. Review motion before drawing the final cards. Test on mobile and check unlock art.
 - [ ] Retest idle lick, awakening and damage states. Keep mystery art and mixed-build tests on the list.
 
 - [ ] Review the [season lineup](TOYBOX-PROPOSAL.md) against the concept art. Build the remaining skins, matching trails and emotes when approved. Check earning, equipping and showing each reward in play. Desk and hangar decorations and launch effects stay in Update 2.
