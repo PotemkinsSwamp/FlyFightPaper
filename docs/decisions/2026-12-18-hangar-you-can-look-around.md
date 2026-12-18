@@ -1,7 +1,7 @@
 # The hangar you can look around: today's goals and your plane's bars on its walls
 
 **Decided:** 2026-12-18 (Alan)  
-**Status:** plan agreed, cork board + pegboard picked; nothing built
+**Status:** plan agreed; the cork board and pegboard built in the hangar (2026-12-18, `HangarWalls`), waiting on Alan's look; the rest not built
 
 ## Decision
 - The pit stop desk screen felt "extremely empty", and "we lost the goals, today's goals" when Missions left the desk.

@@ -680,8 +680,13 @@ function DeskHangar.new(playerGui, api)
 		local _, size = box:GetBoundingBox()
 		box:PivotTo(CFrame.new(spot.X, (floor and floor.Position.Y or spot.Y) + size.Y / 2, spot.Z) * CFrame.Angles(0, yaw + math.rad(BOX.turn), 0))
 	end
+	-- The hangar's cork board (today's goals; tap: Missions) and pegboard (your plane's bars): HangarWalls.
+	local walls = require(script.Parent.HangarWalls).new(playerGui, {
+		goals = function() require(script.Parent.MenuController).show("missions", true) end,
+	})
 	Root:WaitForChild("ProfileView").OnClientEvent:Connect(function(profile)
 		earned = profile ~= nil and Capsule.earned(profile.capsule)
+		walls.missions(profile and profile.missions)
 		if profile and profile.presets then
 			local changed = HttpService:JSONEncode(profile.presets) ~= HttpService:JSONEncode(presets or {})
 			presets = profile.presets
@@ -696,6 +701,7 @@ function DeskHangar.new(playerGui, api)
 	function self.update(plane, visible)
 		live = plane
 		showBox(plane)
+		walls.update(plane, visible)
 		cover.Visible = visible
 		if not visible then closeSheet(); return end
 		local skin = PlaneLooks.devSkin
