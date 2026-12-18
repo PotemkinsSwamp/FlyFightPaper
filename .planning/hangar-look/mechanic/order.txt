@@ -1,0 +1,35 @@
+Make THREE separate concept pictures (three image files, each 1536 x 864, landscape), each a different take on the same
+idea, painted over the first attached picture: a real view from our Roblox game, a paper-plane dogfight set in a
+classroom. The view is from inside the player's "desk hangar": a curved cream paper tunnel with red paper flags round
+its mouth, a brown card floor, the classroom's toy city seen through the far opening. On the left wall hangs a cork
+board, "Today's goals". On the right wall hangs a pegboard with a clipboard page ("Loadout 1", Health and Lift boxes)
+and two crayons on hooks. The player's paper plane normally sits on the floor in the bottom middle of the screen (it
+is not in this picture): keep that area and the runway down the middle empty.
+
+Keep everything in the picture exactly as it is: the tunnel, both boards and every word on them, the floor, the view
+through the opening. Add only the one new thing below.
+
+The new thing: a small TOY MECHANIC figure standing on the floor by the right wall, just below and a little in front of
+the pegboard, nearer the tunnel's mouth than the camera. He is obviously a toy, a little figure a kid made or owns, not
+a child and not a real person. He holds a wrench in one hand (a toy wrench, about as long as his arm) and wears
+mechanic's overalls and a cap. He is about a third as tall as the pegboard, so he reads clearly but stays a small thing
+in the room. He stands on the card floor with a soft shadow under him, facing the camera, as if greeting the player.
+Beside his head is a paper SPEECH BUBBLE: a real piece of cut paper (white or cream, torn or scissor-cut edge, soft
+shadow), held up on a craft stick or taped to the wall, with these words written large in a friendly handwritten
+style, dark ink: "Tap me to change your plane". The bubble must not cover the pegboard's page or the tunnel's mouth.
+
+The three takes (a different figure in each, same place, same bubble words):
+1. A wooden peg doll: a turned wooden body with a round wooden head, blue overalls and a cap painted on, simple dot
+   eyes, small wooden arms, the wrench cut from grey card and glued to his hand.
+2. A clothespin craft figure: a wooden clothespin body, pipe-cleaner arms, a paper cap, overalls coloured on with
+   marker, googly eyes, a card wrench.
+3. A cardboard-tube craft figure: a short cardboard tube body with paper overalls glued on, googly eyes, a paper cap,
+   paper arms, a card wrench: like a classroom craft project.
+
+He must not look like any toy brand: no LEGO-style minifigure, no Playmobil, no cartoon or game character we know.
+
+Style: exactly our game's look in the second attached picture (the approved art target): chunky, soft-lit, toy-like 3D
+of a Roblox game with paper, card, wood and crayon materials. Hand-made and kid-crafted, not shiny, not a photo, not a
+painting.
+
+Save them in the working folder as mechanic-1.png, mechanic-2.png and mechanic-3.png. Do not run any other commands.

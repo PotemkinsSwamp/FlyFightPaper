@@ -26,6 +26,7 @@ otherwise.
 - [Progress every day plan](plan/PROGRESS-EVERY-DAY-PLAN.md) (draft, waiting on Alan): weapon mastery with shot looks, level-up rewards, a free starting skin, chests as the earned route to looks
 - [Tutorial plan](plan/TUTORIAL-PLAN.md) (draft, waiting on Alan)
 - [Hangar plan](plan/HANGAR-PLAN.md) (draft, waiting on Alan)
+- [Desk hangar overhaul plan](plan/DESK-HANGAR-OVERHAUL-PLAN.md) (draft, waiting on Alan): a longer hangar with the camera inside, hangar things real for everyone, looking around, a toy mechanic in place of the Pit stop button
 - [Touch plan](plan/TOUCH-PLAN.md): phones and tablets (approved 2026-10-23)
 - [Screen fit plan](plan/SCREEN-FIT-PLAN.md): every piece in its place on any screen (approved 2026-10-24)
 - [Classes plan](plan/CLASSES-PLAN.md): six class planes, new weapons and mastery (ideas and talk first)
