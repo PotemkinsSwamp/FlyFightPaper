@@ -210,6 +210,8 @@ return function(gui,home,chests)
         local bonus=track==1 and Titles.at(item)
         local msg=if row.label=="Pilot card" or row.label=="Stamp" or row.label=="Card + stamp" then
                 (got and "Earned   /   " or "").."My profile   /   Pilot album"
+            elseif row.id=="toybox_stuffing_burst" then
+                if data.foldEffect==row.id then "Equipped for your folds and solo crashes." else "Turn the planes you fold into flying fluff."
             elseif row.kind=="reserved" then "No prize assigned yet."
             elseif row.bundle=="toybox_loose_threads" then "Includes the Loose Threads trail."
             elseif row.kind=="look" then
@@ -224,7 +226,12 @@ return function(gui,home,chests)
         else
             text(card,msg,47,427,1072,53,43)
         end
-        if got and row.kind=="chest" then
+        if got and row.id=="toybox_stuffing_burst" and not player:GetAttribute("InMatch") then
+            local using=data.foldEffect==row.id
+            nav("UseFold",using and "Use classic fold" or "Equip effect","green",679,694,562,91,function()
+                send(using and "classic" or "burst")
+            end)
+        elseif got and row.kind=="chest" then
             nav("ViewChest","Go to chest shelf","green",679,694,562,91,function()shelf(row.id)end)
         elseif bonus then
             nav("ViewTitles",got and "Choose title" or "Preview titles","blue",679,694,562,91,function()titles(bonus)end)
@@ -362,7 +369,7 @@ return function(gui,home,chests)
             return
         end
         data=s
-        if mode=="wallet" or mode=="titles" then notice=data.last
+        if mode=="wallet" or mode=="titles" or command=="burst" or command=="classic" then notice=data.last
         else
             focus(data.stage)
             mode="receipt"

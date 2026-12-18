@@ -1,5 +1,7 @@
 # Playtests
 
+- [2026-12-17 Stuffing Burst and Fold Cam](2026-12-17-stuffing-burst.md)
+
 - [2026-12-17 Plush trail and weapon trial](2026-12-17-plush-sound.md)
 
 - [2026-12-17 Loose Threads in three dimensions](2026-12-17-loose-threads.md)

@@ -1,5 +1,7 @@
 # Decisions
 
+- [2026-12-17 Fold effects and camera timing](2026-12-17-fold-effects.md)
+
 - [2026-12-17 Loose Threads and Cursed Plush audio approval](2026-12-17-plush-sound.md)
 
 - [2026-12-17 Update 1 approved art and memory](2026-12-17-approved-art.md)

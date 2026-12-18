@@ -1,6 +1,8 @@
 # Latest FlyFightPaper handoffs
 
-START HERE for [the Cursed Plush voice](handoff-2026-12-17-update-one-lane-plush-voice.md).
+START HERE for [Stuffing Burst](handoff-2026-12-17-update-one-lane-fold-effects.md).
+
+Previous [Cursed Plush voice](handoff-2026-12-17-update-one-lane-plush-voice.md).
 
 Previous [trail approval and sound trial](handoff-2026-12-17-update-one-lane-plush-sound.md).
 

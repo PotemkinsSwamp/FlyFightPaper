@@ -40,7 +40,22 @@ return function()
         assert(now.paper==(paid and 2 or 1) and now.sticker==(paid and 4 or 2))
         assert(now.blue_ribbon==(paid and 2 or 1) and now.golden_star==(paid and 1 or 0))
     end
-    local rows={{1,1,"card_blocks"},{5,1,"stamp_brick"},{35,1,"stamp_bear"},{45,1,"card_dino"},
+    do
+        local pilot=schema.defaults(catalog)
+        local id="toybox_stuffing_burst"
+        assert(Pass.rows[35][1].id==id and Pass.foldEffect(pilot)=="classic")
+        assert(not Pass.apply(pilot,{mode="burst",rev=Pass.view(pilot,now).rev},now))
+        local ledger=pilot.extensions.flightPass
+        ledger.xp=Pass.threshold[35]-200
+        ledger.seenDays[tostring(Pass.view(pilot,now).day)]=true
+        Pass.match(pilot,now,{})
+        assert(Pass.foldEffect(pilot)==id and not ledger.items.album_stamp_bear)
+        assert(Pass.apply(pilot,{mode="classic",rev=ledger.rev},now) and Pass.foldEffect(pilot)=="classic")
+        assert(Pass.apply(pilot,{mode="burst",rev=ledger.rev},now))
+        pilot.extensions.flightPass=nil
+        assert(Pass.foldEffect(pilot)==id)
+    end
+    local rows={{1,1,"card_blocks"},{5,1,"stamp_brick"},{35,2,"stamp_bear"},{45,1,"card_dino"},
         {15,2,"card_train"},{20,2,"stamp_claw"},{49,2,"card_plush"}}
     for _,r in rows do
         local n,side,key=r[1],r[2],"album_"..r[3]

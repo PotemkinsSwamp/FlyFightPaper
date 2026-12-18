@@ -1,6 +1,7 @@
 # Update 1 vault only
 
 ## Since Alan last checked
+- [Stuffing Burst](../future/update-one/fold-effects/README.md) is on Free 35. Try Dev > Match > Test Stuffing Burst from the desk. Full-speed and second-client checks remain.
 - [Approved art](../future/update-one/assets/README.md) is bound in ThreeMaps. The [12-plane trial](../docs/playtests/2026-12-17-approved-art.md) kept the woven effect on all pilots. Loose Threads is approved and loaded.
 - [Voiced Plush weapons](../docs/playtests/2026-12-17-plush-sound.md#voiced-weapon-pass) ready in ThreeMaps. Try Dev > Sound > Hear all ten Plush guns. All twelve recordings are approved on Roblox.
 - [Loose Threads](../future/update-one/loose-threads/README.md) is paired with Cursed Plush at Premium 50 in ThreeMaps. Fly and check Dev > Match > Awaken Plush. Premium 45 is reserved.

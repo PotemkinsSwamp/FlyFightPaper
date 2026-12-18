@@ -10,7 +10,7 @@ Open the [illustrated guide](concepts/Toybox.html) or [portable PDF](concepts/To
 | 10 | [Yo-Yo Pro](concepts/yo-yo-pro.png) | [Robot Mode](concepts/robot-mode.png) |
 | 20 | [Bear Hug](concepts/bear-hug.png) | |
 | 25 | [Playmat](concepts/playmat.png) | [Rush Hour](concepts/rush-hour.png) |
-| 35 | | [Stuffing Burst](concepts/stuffing-burst.png) |
+| 35 | [Stuffing Burst](fold-effects/README.md) | Teddy Bear stamp |
 | 40 | | [Jack Attack](concepts/jack-attack.png) |
 | 45 | | Reserved |
 | 50 | [Wind-Up Rex](concepts/wind-up-rex.png) with [Snap Attack](concepts/snap-attack.png) | [Cursed Plush](concepts/cursed-plush.png) with [Loose Threads](concepts/loose-threads.png) |
@@ -23,7 +23,7 @@ Open the [illustrated guide](concepts/Toybox.html) or [portable PDF](concepts/To
 
 [Normal and awakened views](concepts/cursed-plush-awakening.png) show the same toy from the front quarter and chase camera. Use the [original](concepts/cursed-plush.png) for proportions. The [lip lick](concepts/cursed-plush-lick.png) is an occasional idle gesture with floppy ears. The tongue sweeps up across the zipper, nudges the pull and retracts. During the proposed ten-second awakening the ears rise and the tongue hangs out. Use the [chase close-up](concepts/cursed-plush-heartbeat.png) for peak brightness only. The padded heart lifts on a double beat and violet light shows under taut black laces. Check the pose and timing with Alan before modeling.
 
-In the [current offline trial](cursed-plush/README.md), Wind-Up Rex and Snap Attack are Legendary and Cursed Plush is Secret. The [trail](loose-threads/README.md) comes with the Secret. Finish fold effects, audio and unlock art separately.
+In the [current offline trial](cursed-plush/README.md), Wind-Up Rex and Snap Attack are Legendary and Cursed Plush is Secret. The [trail](loose-threads/README.md) comes with the Secret. The [voiced sounds](cursed-plush/sound/README.md) are approved. Secret unlock art is separate.
 
 ### Before building
 
@@ -31,7 +31,7 @@ These pictures are references. Review the silhouettes before making measurement 
 
 ## Fold effect concepts
 
-[Looks binder and the two Premium 45 candidates](concepts/fold-effects/README.md). The current prize table above still shows the FlightTest placements pending a choice of effect and the Teddy Bear stamp's destination.
+[Looks binder and the two Premium 45 candidates](concepts/fold-effects/README.md). The active FlightTest table reflects the Stage 35 swap. Premium 45 remains open.
 
 ## Approved for FlightTest
 
@@ -43,7 +43,7 @@ Alan chose these seven cells. See [the prize table](FlightPass.html) and [decisi
 | 5 | Free | Building Brick stamp | Block Fort |
 | 15 | Premium | All Aboard card | Rooftop Railway |
 | 20 | Premium | Golden Claw stamp | Claw Catcher |
-| 35 | Free | Teddy Bear stamp | Toy Shelf |
+| 35 | Premium | Teddy Bear stamp | Stuffing Burst |
 | 45 | Free | Dino Dash card and Tiny Rex stamp | Roller Rush |
 | 49 | Premium | Cursed Plush card | Marble Mania |
 

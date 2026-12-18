@@ -193,6 +193,10 @@ threads_spec.loader.exec_module(threads)
 threads.install(HERE,module,patch,plush.material_dir(HERE/'cursed-plush'))
 from flight_orbit import install as attach_orbit
 attach_orbit(module,patch)
+fold_spec=spec_from_file_location("fold_effects",HERE/"fold-effects"/"install.py")
+fold=module_from_spec(fold_spec)
+fold_spec.loader.exec_module(fold)
+fold.install(module,patch)
 # Keep the regular desk, throw and flight controls on both maps.
 assert not any(key(i) in ('DeskFit','DeskFitKit') for i in base.iter('Item'))
 assert all('deskFitReturn' not in (p.text or '') for p in base.iter('ProtectedString'))

@@ -36,7 +36,9 @@ Start with the [milestone lineup](TOYBOX-PROPOSAL.md), [current sheet](album/Mil
 - [ ] Choose a replacement prize for Premium 45. Keep the free Dino Dash and Tiny Rex pair.
 - [x] Bind approved Loose Threads art and check the heartbeat in ThreeMaps.
 - [x] Approve and upload the [voiced Plush shots, flyby and Awakening](cursed-plush/sound/README.md).
-- [ ] Retest idle lick, awakening and damage states. Keep fold effects, mystery art and mixed-build tests on the list.
+- [x] Try the [fold system and Stuffing Burst](fold-effects/README.md) on Free 35. The bear stamp moved to Premium 35.
+- [ ] Review the final Looks binder, other fold effects, unlock art and mobile performance.
+- [ ] Retest idle lick, awakening and damage states. Keep mystery art and mixed-build tests on the list.
 
 - [ ] Review the [season lineup](TOYBOX-PROPOSAL.md) against the concept art. Build the remaining skins, matching trails and emotes when approved. Check earning, equipping and showing each reward in play. Desk and hangar decorations and launch effects stay in Update 2.
 

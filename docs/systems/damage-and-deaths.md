@@ -4,6 +4,9 @@
 Shots and crashes take health. Grazing a wall or the train's side at a shallow angle is a scrape: a little damage, and the plane is knocked away and wobbles so you have to steer back; hitting more head-on crashes. A crash crumples your plane into a paper ball; being shot down tears it into paper shreds. The camera follows your remains until you respawn about four seconds later. The pilot who did the final weapon damage gets the **fold** (the game's word for a kill), unless someone else did half the plane's health or more in the last 15 s: then they get it and the finisher gets an assist plus +25 ([decision](../decisions/2026-10-17-fold-credit-big-damage-wins.md)). Others who did enough damage get an assist. A repair wipes earlier damage.
 
 ## Where it stands (2026-10-18)
+
+**Update 1 FlightTest, 2026-12-17.** [Stuffing Burst](../../future/update-one/fold-effects/README.md) plays in place of the ordinary fold for the [selected pilot](../decisions/2026-12-17-fold-effects.md). The Fold Cam follows the effect. See the [timing test](../playtests/2026-12-17-stuffing-burst.md).
+
 Walls judged by angle (built 2026-10-18, waits on Alan's check): in Play a 15 degree graze along a wall scraped and
 wobbled (8 health over 2 s of grinding), 45 degrees crashed; bots in a 2-minute match died only to weapons. Works. Death looks (shreds, paper ball, team colours) wait on Alan's eyes. Bot-vs-bot rams never land.
 2026-10-20: a shot whose box already overlaps a plane where a server step starts now hits (a Blockcast alone skipped

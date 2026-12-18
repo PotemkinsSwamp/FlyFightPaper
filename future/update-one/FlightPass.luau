@@ -61,6 +61,13 @@ local function retain(p,s)
         s.items.album_stamp_dino=true
     end
 end
+local burst="toybox_stuffing_burst"
+function Pass.foldEffect(p,all)
+    local ext=p and p.extensions
+    local owned=all or ext and ext.collectibles and ext.collectibles[burst]
+    if not owned or ext and ext.foldChoice=="classic" then return "classic" end
+    return burst
+end
 local function ensure(p)
     p.extensions=p.extensions or {}
     if not record(p) then p.extensions.flightPass=initial() end
@@ -105,7 +112,7 @@ function Pass.view(p,now)
     local d=day(s,now)
     local unlocked={}
     for _,title in Pass.titles do unlocked[title.id]=Titles.owns(p,title.id) end
-    return {unlocked=unlocked,worn=require(script.Parent.Achievements).worn(p),rev=s.rev,day=d,stage=s.stage,xp=s.xp,premium=s.premium,free=s.free,paid=s.paid,
+    return {foldEffect=Pass.foldEffect(p),unlocked=unlocked,worn=require(script.Parent.Achievements).worn(p),rev=s.rev,day=d,stage=s.stage,xp=s.xp,premium=s.premium,free=s.free,paid=s.paid,
         bank=table.clone(s.bank),items=table.clone(s.items),stock=table.clone(p.chests.stock),
         last=s.last,lastXP=s.lastXP,paper=p.paperMilli//1000,first=not s.seenDays[tostring(d)]}
 end
@@ -179,6 +186,10 @@ function Pass.apply(p,op,now)
         local amount=grant[key.."_seconds"]/60
         s.bank[key]-=amount
         s.last="Started "..amount.." min of 2x "..(key=="xp" and "pilot XP" or "Paper")
+    elseif mode=="burst" or mode=="classic" then
+        if not p.extensions.collectibles[burst] then return nil,"effect_locked" end
+        p.extensions.foldChoice=mode=="burst" and burst or "classic"
+        s.last=mode=="burst" and "Stuffing Burst equipped" or "Classic fold equipped"
     elseif mode=="wear" or mode=="remove" then
         local awards=require(script.Parent.Achievements)
         local title=mode=="wear" and op.title or ""
