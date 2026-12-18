@@ -4,8 +4,8 @@
 
 ★ START HERE (marketing): the approach to getting players waits on Alan. TikTok and Moments are read and seven TikTok creators picked by real views ([page](../../docs/research/TIKTOK-AND-MOMENTS-2026-12-16.md)). Next: his answer on one "In this Roblox game you..." rough from film we have, script first. The three clips are final; Street Race goes on the page with its own song, uploaded by him once the game is public. Holds: uploads, posting or sending, money, other downloads, main-place saves.
 
-★ START HERE (Steam): [paid refold works, today's Roblox game joined in, stopped at Alan's word](handoff-2026-12-17-0230-steam-lane-refold-fixed-stopped.md). Next: the Escape key goes back a page. Waits on Alan: the same refold fault in the live Roblox game. Holds: Windows' protections, money, accounts, the Roblox place, Codex's checkouts, publishing, downloads other than sound files, a window on his screen.
-Previous (Steam): [piece faults mended, every menu page looked at as a real player](handoff-2026-12-17-0210-steam-lane-piece-faults-and-menu-sweep.md)
+★ START HERE (Steam): [both games joined in again; Alan's go for a face rig](handoff-2026-12-17-2330-steam-lane-face-rig-go.md). Next: build the face rig and show him the sheet. Holds: Windows' protections, money, accounts, the Roblox place, Codex's checkouts, publishing, downloads other than sound files, a window on his screen.
+Previous (Steam): [paid refold works, today's Roblox game joined in, stopped at Alan's word](handoff-2026-12-17-0230-steam-lane-refold-fixed-stopped.md)
 
 Previous (marketing): [three clips final, page music next](handoff-2026-12-16-1525-marketing-lane-three-clips-final-page-music-next.md)
 

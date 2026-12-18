@@ -9,6 +9,7 @@ Claude's own smaller calls waiting for Alan's review live in [STATE](../../state
 - [2026-12-17 The desk becomes a pit stop: free plane changes, no paid Full refold, a calmer desk screen](2026-12-17-desk-becomes-a-pit-stop.md)
 - [2026-12-17 The phone aim guide must take skill: a still thumb gets no help, you find the plane, no jumping](2026-12-17-aim-guide-needs-skill.md)
 - [2026-12-16 Steam's characters: one block body, dressed by the player](2026-12-16-steam-block-characters.md)
+- [2026-12-17 Steam's emotes get moving faces: a face rig](2026-12-17-steam-emote-faces.md)
 - [2026-12-16 The scoreboard gets its own design, and opening it frees the mouse](2026-12-16-scoreboard-of-its-own.md)
 - [2026-12-16 The game page's videos are our finished clips, landscape, with their own songs](2026-12-16-page-videos-are-our-clips.md)
 - [2026-12-16 Clips: a fold sounds like paper, not an explosion](2026-12-16-clip-folds-sound-like-paper.md)
