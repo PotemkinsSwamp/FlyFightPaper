@@ -333,12 +333,17 @@ function Effects.start(getPlane)
     local look=step and step.Magnitude>.01 and step.Unit or shot.direction
     shot.last=position
     if shot.wobble and shot.wobble>0 then position+=CFrame.lookAt(Vector3.zero,shot.direction).RightVector*math.sin(elapsed*40)*shot.wobble end
-    shot.part.CFrame=CFrame.lookAt(position,position+look)*(shot.part:GetAttribute("EffectRotation") or CFrame.identity)
-    if shot.length then -- the streak is never longer than the shot has flown since it was first drawn
+    shot.part.CFrame=CFrame.lookAt(position,position+look)*(shot.rotation or CFrame.identity)
+    if shot.length and not shot.fire then -- themed shots have their own trail
      shot.origin=shot.origin or position
      local grown=math.min(shot.length,(position-shot.origin).Magnitude)
-     shot.part.StreakEnd.Position=shot.rotation:VectorToObjectSpace(Vector3.new(0,0,grown))
-     shot.part.Streak.Enabled=grown>0 and not shot.fire
+     -- Most frames are at full length. Still allow a homing shot to turn back
+     -- toward its starting point. drawShot resets both properties on reuse.
+     if grown~=(shot.grown or 0) then
+      shot.part.StreakEnd.Position=shot.rotation:VectorToObjectSpace(Vector3.new(0,0,grown))
+      shot.part.Streak.Enabled=grown>0
+      shot.grown=grown
+     end
     end
     if shot.fire then FireShot.place(shot.fire,position,look) end
    end

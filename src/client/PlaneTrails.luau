@@ -10,6 +10,7 @@ local Root = game:GetService("ReplicatedStorage"):WaitForChild("FlyFightPaper")
 local Config = require(Root:WaitForChild("Generated"):WaitForChild("Trails"))
 local SkinFit = require(Root:WaitForChild("Shared"):WaitForChild("SkinFit"))
 local Legendary = require(script.Parent.LegendaryTrailEffects)
+local spares = require(script.Parent.EffectSpares).new()
 local PlaneTrails = {}
 -- Studio only: the player attribute DevTrail (the "Dev: trail" button, or a test) puts one trail on every plane here.
 local dev = RunService:IsStudio() and Players.LocalPlayer
@@ -150,7 +151,7 @@ end
 local function take(spec)
 	local shape = shapes[spec.model]
 	if not shape then return end -- its model has not loaded (or is not uploaded yet)
-	local part = table.remove(spare[spec.model])
+	local part = spares:take(spare[spec.model])
 	if not part then
 		part = shape.part:Clone()
 		if spec.light then
@@ -600,6 +601,7 @@ local function step(dt)
 		end
 	end
 	if n > 0 then workspace:BulkMoveTo(movers, frames, Enum.BulkMoveMode.FireCFrameChanged) end
+	spares:step(now) -- only after the final move of parts returned this frame
 end
 
 local function shape(model, part)

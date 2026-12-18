@@ -54,6 +54,7 @@ local Generated = Root:WaitForChild("Generated")
 local Shapes = require(Generated:WaitForChild("SkinShapes")).shapes
 
 local FireShot = {}
+local spares = require(script.Parent.EffectSpares).new()
 local FAR = CFrame.new(0, 1e5, 0)
 local WHITE_HOT, YELLOW = Color3.fromRGB(255, 250, 225), Color3.fromRGB(255, 214, 90)
 local ORANGE, EMBER = Color3.fromRGB(255, 140, 40), Color3.fromRGB(235, 80, 20)
@@ -195,7 +196,7 @@ task.spawn(function()
 end)
 
 local function shaped(pool, shape, color, transparency, plastic, shine) -- plastic, shine: an old Roblox shot (else it glows)
-	local b = table.remove(pool)
+	local b = spares:take(pool)
 	if not b then
 		b = Instance.new("Part")
 		b.Shape = shape
@@ -209,7 +210,7 @@ end
 local function ball(...) return shaped(spare, Enum.PartType.Ball, ...) end
 local function block(...) return shaped(spareBlocks, Enum.PartType.Block, ...) end
 local function meshed(pool, template, color, transparency)
-	local p = table.remove(pool)
+	local p = spares:take(pool)
 	if not p then
 		p = template:Clone()
 		p.Parent = folder
@@ -403,6 +404,7 @@ function start()
 	folder.Name, folder.Parent = "FireShots", workspace
 	RunService.RenderStepped:Connect(function()
 		local now = os.clock()
+		spares:step(now)
 		emberBudget = EMBER_POOL
 		for i = #brief, 1, -1 do
 			local q = brief[i]

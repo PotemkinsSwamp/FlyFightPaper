@@ -1,11 +1,37 @@
 local Root = game:GetService("ReplicatedStorage"):WaitForChild("FlyFightPaper")
 local Config = require(Root.Generated.Trails)
 local PlaneTrails = require(game.StarterPlayer.StarterPlayerScripts.FlyFightPaper.PlaneTrails)
+local EffectSpares = require(game.StarterPlayer.StarterPlayerScripts.FlyFightPaper.EffectSpares)
 local HangarPreview = require(game.StarterPlayer.StarterPlayerScripts.FlyFightPaper.HangarTrailPreview)
 local Suite = require(script.Parent.Parent.fixtures.Suite)
 local Spec = {}
 function Spec.run()
 	local result, test = Suite.new()
+	test("unused shot and trail parts drain gradually across pools without touching live parts", function()
+		local spares, a, b = EffectSpares.new(), {}, {}
+		local function piece()
+			return { Destroy = function(self) assert(not self.gone); self.gone = true end }
+		end
+		for _, pool in { a, b } do
+			assert(not spares:take(pool))
+			for i = 1, 40 do pool[i] = piece() end
+		end
+		spares:step(0)
+		spares:step(14)
+		assert(#a + #b == 80)
+		spares:step(15)
+		assert(#a + #b == 76)
+		local live = {}
+		for i = 1, 35 do live[i] = assert(spares:take(a)) end
+		for i = 1, 20 do spares:step(15 + i / 60) end
+		assert(#a <= 5 and #b == 8)
+		for _, part in live do assert(not part.gone); table.insert(a, part) end
+		local returned = #a
+		spares:step(30)
+		assert(#a == returned, "recently reused parts must stay warm")
+		for i = 1, 20 do spares:step(45 + i / 60) end
+		assert(#a == 8 and #b == 8)
+	end)
 	test("a stationary hangar plane emits moving rainbow smoke from its own tail and the preview cleans up", function()
 		local world, model, body = Instance.new("WorldModel"), Instance.new("Model"), Instance.new("Part")
 		model.Parent = world
