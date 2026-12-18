@@ -8,6 +8,7 @@ local effects={
     {id="blossom_break",name="Blossom Break",source="FlightTest",note="Fold into a bud and burst into cherry blossoms."},
     {id="pixel_panic",name="Pixel Panic",source="FlightTest",note="The plane glitches and explodes into pixels."},
     {id="moofo",name="MooFO",source="FlightTest",note="This time the cow abducts the plane."},
+    {id="soul_snare",name="Soul Snare",source="FlightTest",note="Ghost chains pull the plane into a portal."},
     {id="crystallized",name="Crystallized",source="FlightTest",note="The plane turns to crystal and shatters."},
     {id="toybox_mint_condition",name="Mint Condition",source="FlightTest",note="Press the plane into a pack and stamp it FOLDED!"},
 }
@@ -65,6 +66,8 @@ local function printCard(ctx,card,item,slot,mystery)
         end
         if item.id=="classic" then
             sheet=Assets.mainmenu.plane
+        elseif item.id=="soul_snare" then
+            sheet,cell,offset=Opening.print("spirit_wake")
         elseif item.id=="crystallized" then
             sheet,cell,offset=Opening.print("shard_dust")
         elseif item.id=="moofo" then

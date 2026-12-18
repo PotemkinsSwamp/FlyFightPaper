@@ -35,7 +35,7 @@ def harness():
                             "function Stuffing.clearBench() container:Destroy() end\nfunction Stuffing.isPlush(model)")
     source = source.replace("local snd=require(script.Parent.Audio).play(q[2],v.cf.Position,155,nil,q[4])", "local snd=nil")
     source = source.replace("local snd=require(script.Parent.Audio).play(cue[2],v.at,155,nil,cue[4])", "local snd=nil")
-    if '--dragon' in sys.argv or '--crane' in sys.argv or '--pixel' in sys.argv or '--ufo' in sys.argv or '--crystal' in sys.argv:
+    if '--snare' in sys.argv or '--dragon' in sys.argv or '--crane' in sys.argv or '--pixel' in sys.argv or '--ufo' in sys.argv or '--crystal' in sys.argv:
         source = source.replace('if v.mine then\n        v.grade=', 'if false then\n        v.grade=')
         source = source.replace('if mine then\n        v.grade=', 'if false then\n        v.grade=')
     if '--low' in sys.argv:
@@ -62,6 +62,7 @@ return Effects
     return ('assert(game.PlaceId==0 and game:GetService("RunService"):IsStudio())\n'
             'local script=game.Players.LocalPlayer.PlayerScripts.FlyFightPaper.PlaneDeaths\n'
             + source + '\nlocal benchCatalog=Folds.benchCatalog\n'
+            + ('local benchSnare=true\n' if '--snare' in sys.argv else 'local benchSnare=false\n')
             + ('local benchCrystal=true\n' if '--crystal' in sys.argv else 'local benchCrystal=false\n')
             + ('local benchUfo=true\n' if '--ufo' in sys.argv else 'local benchUfo=false\n')
             + ('local benchPixel=true\n' if '--pixel' in sys.argv else 'local benchPixel=false\n')

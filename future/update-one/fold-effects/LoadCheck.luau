@@ -20,14 +20,14 @@ scene.Parent=workspace
 local models=Instance.new("Folder",scene)
 folder=Instance.new("Folder",scene)
 solid.FilterDescendantsInstances={workspace.Arena}
-local id=if benchCrystal then "crystallized" elseif benchUfo then "moofo" elseif benchPixel then "pixel_panic" elseif benchCrane then "blossom_break" elseif benchDragon then "dragonfire" elseif benchMint then "toybox_mint_condition" elseif benchJack then "toybox_jack_in_the_box" else "toybox_stuffing_burst"
+local id=if benchSnare then "soul_snare" elseif benchCrystal then "crystallized" elseif benchUfo then "moofo" elseif benchPixel then "pixel_panic" elseif benchCrane then "blossom_break" elseif benchDragon then "dragonfire" elseif benchMint then "toybox_mint_condition" elseif benchJack then "toybox_jack_in_the_box" else "toybox_stuffing_burst"
 report.effect=id
 local function run()
     local roster={}
     -- The test VM has its own trail cache. Share the same mesh IDs as flight.
-    if benchCrystal or benchUfo or benchDragon or benchCrane then
+    if benchSnare or benchCrystal or benchUfo or benchDragon or benchCrane then
         local mesh=require(script.Parent.PlaneTrails).meshShapes
-        local names=if benchCrystal then {"crystal_chip"} elseif benchUfo then {"beam_ring"} elseif benchCrane then {"petal"} else {"coin"}
+        local names=if benchSnare then {"beam_ring","spirit_wisp","forked_flame","spirit_soul"} elseif benchCrystal then {"crystal_chip"} elseif benchUfo then {"beam_ring"} elseif benchCrane then {"petal"} else {"coin"}
         for _,name in names do
             if mesh[name] then continue end
             local id=require(Root.Generated.Trails).meshes[name]
@@ -111,6 +111,49 @@ local function run()
     for _,m in roster do m:SetAttribute("FoldEquipped",id) end
     Folds.scan(models,true,os.clock())
     task.wait(1.5)
+    if benchSnare then
+        local m=roster[12]
+        local desk=Instance.new("Part",scene)
+        desk.Anchored=true
+        desk.Transparency=1
+        desk.Size=Vector3.new(100,1,100)
+        desk.Position=m.Root.Position-Vector3.yAxis*1.5
+        solid.FilterDescendantsInstances={desk}
+        play(m,"weapon")
+        Folds.flush()
+        local v=Folds.peek(m)
+        Folds.step(v.start+.25)
+        assert(v.ship and v.chains[1].links[5].Transparency==1)
+        Folds.step(v.start+1.32)
+        local mouth=v.stage.Position.Y-7.05*v.s
+        report.smoothWall=v.wall~=nil
+        report.deskGap=v.pit.Position.Y-v.pit.Size.X/2-desk.Position.Y-.5
+        assert(report.deskGap>0 and report.deskGap<3,"Rift below desk or hovering too high")
+        assert(mouth-v.pit.Position.Y>4 and (v.wall or v.rims[1]).Size.X>v.pit.Size.Y*2,"Flat portal")
+        local inside,outside=false,false
+        for _,soul in v.souls do
+            if soul.Transparency<.97 then
+                if soul.Position.Y<mouth then inside=true else outside=true end
+            end
+        end
+        assert(inside and outside,"Souls must escape through the lip")
+        for _,leg in v.chains do
+            local low,high=leg.links[1],leg.links[#leg.links]
+            assert(low.Position.Y<mouth-3 and high.Position.Y>v.ship:GetPivot().Y,"Unattached chain")
+            assert(math.abs(low.CFrame.UpVector:Dot(leg.links[2].CFrame.UpVector))<.3,"Parallel links")
+        end
+        Folds.step(v.start+1.95)
+        assert(v.ship and v.ship:GetPivot().Y<mouth,"Did not enter portal")
+        Folds.step(v.start+2.09)
+        assert(not v.ship and v.pit.Transparency<.2)
+        Folds.step(v.start+2.5)
+        assert(v.pit.Transparency==1 and v.ripple.Transparency<1)
+        Folds.step(v.start+2.8)
+        assert(m:GetAttribute("FoldVisualDone"))
+        desk:Destroy()
+        solid.FilterDescendantsInstances={workspace.Arena}
+        started[m]=nil
+    end
     if benchUfo then
         -- Isolate a ceiling two studs above the plane, then evaluate the
         -- actual cow across its hover, bank and getaway.
@@ -186,6 +229,24 @@ local function run()
             step(1/60)
             ms+=os.clock()-now
             frames+=1
+            if benchSnare and now-t>1.20 and not res.verified then
+                local total=0
+                for _,g in folder:GetChildren() do
+                    if g.Name~="SoulSnare" then continue end
+                    local links=0
+                    assert(g:FindFirstChild("Captive") and (g:FindFirstChild("Whirlpool") or g:FindFirstChild("Vortex")))
+                    assert(g:FindFirstChild("EscapingSoul"),"No Spirit Wake souls")
+                    for _,p in g:GetDescendants() do
+                        if not p:IsA("BasePart") then continue end
+                        assert(p.Anchored and not (p.CanQuery or p.CanCollide or p.CanTouch))
+                        if p.Name=="Shackle" and p.Transparency<.99 then links+=1 end
+                    end
+                    assert(links>=40,"Chains missing")
+                    total+=1
+                end
+                assert(total==res.budget.active)
+                res.verified=total
+            end
             if benchUfo and now-t>1.16 and not res.verified then
                 local n=0
                 local stock=Root.Assets.TrailCow:GetChildren()
@@ -345,6 +406,7 @@ local function run()
                 for k,num in peak() do res.peak[k]=math.max(res.peak[k],num) end
             end
         until os.clock()-t>3.04
+        if benchSnare then assert(res.verified and not workspace.CurrentCamera:FindFirstChild("Haunting")) end
         if benchMint or benchDragon or benchCrane or benchPixel or benchUfo or benchCrystal then assert(res.verified) end
         if benchCrystal then assert(res.frozen and not workspace.CurrentCamera:FindFirstChild("CrystalFlash")) end
         if benchUfo then assert(not workspace.CurrentCamera:FindFirstChild("TractorLight")) end

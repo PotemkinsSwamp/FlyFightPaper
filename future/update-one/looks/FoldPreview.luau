@@ -3,6 +3,7 @@
 function Deaths.binder(view,world,model,camera,id,skin,kit)
     local props=newPool()
     props.preview=true
+    props.camera=camera
     local renderer=factories[id] and factories[id](props)
     local classic=id=="classic"
     assert(renderer or classic,"Unknown fold preview")
@@ -60,14 +61,14 @@ function Deaths.binder(view,world,model,camera,id,skin,kit)
         local t=os.clock()-started-.48
         if t>=0 and not armed then play() end
         if armed and not finished then
-            local stop=if id=="crystallized" then 2.49 elseif id=="moofo" then 2.58 elseif id=="pixel_panic" then .955 elseif id=="blossom_break" then 1.13 elseif id=="dragonfire" then .895 elseif classic then 1.43 elseif id=="toybox_stuffing_burst" then 1.62 elseif id=="toybox_jack_in_the_box" then 2.44 else 2.46
+            local stop=if id=="soul_snare" then 2.66 elseif id=="crystallized" then 2.49 elseif id=="moofo" then 2.58 elseif id=="pixel_panic" then .955 elseif id=="blossom_break" then 1.13 elseif id=="dragonfire" then .895 elseif classic then 1.43 elseif id=="toybox_stuffing_burst" then 1.62 elseif id=="toybox_jack_in_the_box" then 2.44 else 2.46
             local time=math.min(t,stop)
-            if (id=="moofo" or id=="crystallized") and t>=stop then
+            if (id=="moofo" or id=="crystallized" or id=="soul_snare") and t>=stop then
                 -- After the getaway or shatter, hold the most recognizable pose.
                 wipe()
                 model.Parent=world
                 play()
-                time=if id=="crystallized" then 1.24 else 1.12
+                time=if id=="soul_snare" then 1.36 elseif id=="crystallized" then 1.24 else 1.12
             end
             if classic then classicStep(time)
             elseif renderer.advance(subject,run,run.start+time) then replay() return end
@@ -84,6 +85,8 @@ function Deaths.binder(view,world,model,camera,id,skin,kit)
                 dist=span*.84*(1-a)+13.3*a
                 at=Vector3.zero
                 tilt=0
+            elseif id=="soul_snare" then
+                at,dist,tilt=run.focus,11.8,-.48
             elseif id=="crystallized" then
                 local poseTime=if finished then 1.24 else t
                 dist=span*.81-1.4*math.clamp(poseTime/.62,0,1)+15*math.clamp((poseTime-1.42)*4,0,1)

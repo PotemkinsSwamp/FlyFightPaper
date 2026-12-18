@@ -8,7 +8,17 @@ For the Mint review, use Dev > Looks to pick a skin at the desk. Use Test Mint C
 
 From the desk use Dev > Match > Test Jack in the Box or Test Stuffing Burst. This launches a plane and uses the existing server hit path. When the test is solo with bots disabled, one temporary opponent called Button appears and leaves after 16 seconds. The test button forces the attacking bot's effect for this one hit. Try a normal solo crash too. For an outgoing test use Dev > Bots > Spawn bots and Dev > Match > Fold a bot.
 
-In the main menu, open Free Stage 35 or Premium Stage 45 in Flight Pass to equip an earned effect or go back to Classic. Jack takes priority once earned if the player has never made a selection. Explicit choices always take priority, including Classic. The new Looks binder is still a separate concept.
+In the main menu, open Free Stage 35 or Premium Stage 45 in Flight Pass to equip an earned effect or go back to Classic. Jack takes priority once earned if the player has never made a selection. Explicit choices always take priority, including Classic. The [Looks binder](../looks/README.md) lets players replay a fold on the current plane.
+
+## Soul Snare
+
+From the ThreeMaps desk, Dev > Looks > Test Soul Snare triggers the real bot fold. Customize > Looks > Fold Effects plays it with any plane. The temporary print is Spirit Wake. Selection lasts for the local unlocked session only. An attack uses the credited pilot's effect, and a solo crash uses the victim's.
+
+[SoulSnare.luau](SoulSnare.luau) reuses the trail's soul, wisps and ring links. The spirits climb out of a twisting 3D funnel and turn toward the viewer. Four chains rise from inside and cross over the display copy. They lock at 1.08 seconds and pull down at 1.56. The copy passes through the lip before disappearing at 2.01. The portal closes at 2.32, followed by a ripple. Cleanup is at 2.72. Only the victim gets the camera and screen effects. Reduced Shake suppresses the kicks and zoom punches.
+
+The active renderer uses one compact, continuously deforming color surface for all visible openings. The binder has its own lifetime. When mesh memory is unavailable or the first fold beats preparation, descending layers of the existing ring mesh stand in. Keep the lip clear of the floor by raising only the display. No game physics or damage changes.
+
+Run [check.py](check.py) with `--snare` and again with `--snare --low` for the 12-plane check including an artificial desktop one stud below the pilot. [FlightTest results](../../../docs/playtests/2026-12-18-soul-snare.md).
 
 ## Crystallized
 

@@ -1,5 +1,7 @@
 # Playtests
 
+- [2026-12-18 Soul Snare in ThreeMaps](2026-12-18-soul-snare.md)
+
 - [2026-12-18 Crystallized in ThreeMaps](2026-12-18-crystallized.md)
 
 - [2026-12-18 MooFO and the shared cow](2026-12-18-moofo.md)

@@ -1,6 +1,7 @@
 # Update 1 vault only
 
 ## Since Alan last checked
+- [Soul Snare](../future/update-one/fold-effects/README.md#soul-snare) is in ThreeMaps. Try Dev > Looks > Test Soul Snare. Check the escaping faces and the chain pull.
 - [Crystallized](../future/update-one/fold-effects/README.md#crystallized) is in ThreeMaps. Try Dev > Looks > Test Crystallized from the desk. Try Wind-Up Rex or the starter plane. Check how the translucent crystal spreads out from the raised splits before it bursts.
 - [MooFO](../future/update-one/fold-effects/README.md#moofo) is in ThreeMaps. Try Dev > Looks > Test MooFO and check the shared cow face during the abduction and getaway.
 - [Pixel Panic](../future/update-one/fold-effects/README.md#pixel-panic) is ready in ThreeMaps. Try Dev > Looks > Test Pixel Panic from the desk. Check the brief blocky silhouette before the pop and the second split.
