@@ -23,13 +23,7 @@ local function say(text) return require(Root.Shared.TouchWords).say(text, requir
 
 local HangarWalls = {}
 
-local WALL = 1.5 -- the side wall's inside, in from the hangar mesh's box (inner half-width 53.5 of 55)
-local LIFT = 5 -- each board's foot above the floor (the desk camera's eye is about 9.5 up)
-local LEAN = math.rad(7) -- boards lean in at the top as the wall curves in (about 3 studs in by 24 up)
 local BOARD, TALL = 29, 21 -- each board's width and height (taller than the models: room for words big enough to read from the desk)
--- The boards' middles ahead of the plane. From the desk camera a 16:9 screen shows the side walls only from about 17.5
--- studs ahead of the plane on (the mouth is 60 ahead): the boards start there.
-local AHEAD = 31 -- (flat on the wall: Alan 2026-12-18, a board swung 10 degrees toward the camera was "hanging off of the hangar way too much")
 local PPS = 40 -- picture pixels per stud on the paper
 local RED, BLUE, YELLOW, GREEN = Color3.fromRGB(215, 45, 40), Color3.fromRGB(40, 95, 205), Color3.fromRGB(240, 185, 30), Color3.fromRGB(45, 160, 75)
 local PURPLE = Color3.fromRGB(165, 49, 226) -- (the middle slip's pins: the picture's yellow pin vanishes on golden cork)
@@ -47,13 +41,10 @@ local CLIP = { w = 18.5, h = 17, x = -3.35 } -- the clipboard (studs), its middl
 local SHEET = { w = 720, h = 800, top = 150, left = 122, right = 678, slope = 1.95, title = 266, rows = { 431, 597 } }
 local NAME, ROW, CELL, GAP, DROP = 112, 84, 66, 5, 0.27 -- words and crayon cells (the picture's pixels); a line of words' box ends `DROP` of its size under its ruled line
 local CELLS = 5
--- The toy mechanic (Alan 2026-12-18): a wooden peg doll built from plain parts (no uploads) on the floor right of the
--- plane, in front of the pegboard's far end: `x` right of the hangar's middle, `ahead` of the plane, `tall` to the top of
--- his head, turned `turn` degrees from facing straight back up the hangar toward the pegboard's own facing (the desk
--- camera sees him three-quarters on). Tapping him or his sign opens the Pit stop sheet.
-local GUY = { x = 17, ahead = 6, tall = 13, turn = 60 }
--- His sign: a torn paper on a craft stick beside him, facing the camera; its middle `x` and `ahead` as his, `up` the floor.
-local SIGN = { x = 7.2, ahead = 8, up = 13.8, w = 11.8, h = 6.2, size = 100 }
+-- The toy mechanic's height to the top of his head, and his sign's paper (studs; words in pixels). Where they and the
+-- boards go is Astra's layout: the frames workshop() returns.
+local GUY_TALL = 13
+local SIGN = { w = 11.4, h = 6, size = 100 }
 local FLOOR = 0.3 -- the hangar's card floor above its box's bottom
 local WOOD = Color3.fromRGB(233, 192, 140) -- his sign's craft stick
 -- What his sign says, one line at a time (each says what a tap does), a new one every WORDS_EVERY seconds.
@@ -77,19 +68,6 @@ local function pose(track, t)
 		end
 	end
 	return track[#track][2], track[#track][3]
-end
-
--- A board flat on the hangar's side wall (side -1 left, 1 right) `z` along the hangar, its foot LIFT up, leaning in
--- with the wall; `size` its pivot box. The CFrame of its pivot (front toward the plane's side of the hangar; facing
--- you, its +X is your left).
-local function onWall(hangar, side, z, size)
-	local half = hangar.Size / 2
-	local up = hangar.CFrame:VectorToWorldSpace(Vector3.new(-side * math.sin(LEAN), math.cos(LEAN), 0))
-	local inward = hangar.CFrame:VectorToWorldSpace(Vector3.new(-side, 0, 0))
-	local normal = (inward - up * inward:Dot(up)).Unit
-	local foot = hangar.CFrame * Vector3.new(side * (half.X - WALL), -half.Y + LIFT, z)
-	local centre = foot + up * (size.Y / 2) + normal * (size.Z / 2)
-	return CFrame.lookAt(centre, centre + normal, up)
 end
 
 -- A copy of a board model made `width` x `height` across and up its pivot: scaled evenly as far as both allow, then
@@ -181,6 +159,226 @@ local function crayon(parent, at, colour)
 	for _, x in { -1.6, 2.4 } do
 		part(parent, "Hook", Vector3.new(1.8, 0.4, 0.4), at * CFrame.new(x, -0.95, 0.1) * OUT, YELLOW, round)
 		part(parent, "HookLip", Vector3.new(0.4, 0.9, 0.4), at * CFrame.new(x, -0.7, -0.8), YELLOW)
+	end
+end
+
+-- The workshop built inside the hangar (Alan 2026-12-18: card walls a little closer to the plane, the mechanic beside the
+-- loadout board, his sign at his waist, spots kept for later benches and posters). Astra 6.3's design from plain parts
+-- (order, notes, plan and previews: .planning/hangar-look/workshop/): manila card walls about 9 studs in from the paper
+-- sides, turned 3 degrees toward the runway ahead of the plane, pencil rails, wooden feet, a ruler, a tool rack, a red
+-- tool tote on the left, and the sign's little wooden holder. 130 parts.
+local workshop
+do
+	-- floor.LookVector points toward the runway. Frames face the aisle with -Z.
+	-- Board mounts are back centres. The mechanic stands on his sole centre.
+	-- sign is the centre of the paper. The small wooden holder is built here.
+	-- See NOTES.md for the camera, panel sizes and reserved spaces.
+	function workshop(parent, floor)
+		local V, C, turn, rad = Vector3.new, CFrame.new, CFrame.Angles, math.rad
+		local rgb, mat = Color3.fromRGB, Enum.Material
+		local block, round, wedge = Enum.PartType.Block, Enum.PartType.Cylinder, Enum.PartType.Wedge
+		local angle, startZ, endZ, tailZ = rad(3.25), 6, 59.1, -28
+		local innerX, height, thickness, tailHeight = 41.55, 24.2, 0.68, 20
+		local boardY, goalsZ, loadoutZ = 13.15, 40.65, 42.9
+		local skirting, batten, rail = 2.32, 1.12, 1.64
+		local benchZ, benchDepth, posterY = -6, 5.4, 14.4
+		local badgeY, toolZ = 19, -21
+		local manX, manZ, manTurn = 38.35, 13.45, 110
+		local signX, signZ, signY, signTurn = 33.68, 8.35, 3.66, 99
+		local trayX, trayZ, trayYaw, trayScale = -38.6, 10.6, -71, 0.77
+		local trayW, trayD, trayH = 12.8, 6.4, 3.7
+		local length = (endZ - startZ) / math.cos(angle)
+		local rearX = innerX + length * math.sin(angle)
+		local card, wood, flat = mat.SmoothPlastic, mat.Wood, mat.SmoothPlastic -- (Astra drew Cardboard: in the game's light Roblox's Cardboard turns the cream card olive-brown)
+		local straw, honey, edge = rgb(249, 221, 169), rgb(211, 148, 86), rgb(150, 89, 51)
+		local blue, lip, line = rgb(75, 141, 158), rgb(39, 87, 110), rgb(195, 226, 213)
+		local yellow, lead, pink = rgb(246, 178, 55), rgb(52, 54, 67), rgb(224, 105, 96)
+		local brass, ferrule = rgb(246, 190, 87), rgb(143, 159, 165)
+		local red, brick, cream = rgb(192, 76, 51), rgb(147, 57, 46), rgb(255, 237, 192)
+		local out, up = turn(0, math.pi / 2, 0), turn(0, 0, math.pi / 2)
+
+		local function traySize(x, y, z)
+			return V(x, y, z) * trayScale
+		end
+		-- Fixed sizes in studs, with the tote scaled as one piece.
+		local sizes = {
+			RearBinding = V(startZ - tailZ, 0.85, 1.08),
+			Foot = V(1.86, 0.54, 4.4),
+			Gusset = V(0.65, 3.65, 3.05),
+			BrassBrad = V(0.19, 0.67, 0.67),
+			Sharpening = V(0.98, rail / 2, 4.2),
+			Graphite = V(1.01, 0.25, 1.21),
+			Yardstick = V(17.16, 2.85, 0.46),
+			Hanger = V(0.79, 0.72, 0.72),
+			ToolRail = V(9.5, 1.76, 0.6),
+			Peg = V(2.42, 0.56, 0.56),
+			HammerHead = V(4.1, 1.73, 1.77),
+			HammerFace = V(0.53, 2.13, 2.13),
+			HammerStem = V(1.06, 8.35, 1.03),
+			HammerGrip = V(1.33, 3.58, 1.34),
+			Handle = V(3.86, 1.95, 1.95),
+			Collar = V(0.51, 2.09, 2.09),
+			Shaft = V(6.43, 0.59, 0.59),
+			Bit = V(1.01, 1.45, 0.37),
+			TrayBottom = traySize(trayW - 0.12, 0.52, trayD - 0.12),
+			Dowel = traySize(trayW + 0.43, 1, 1),
+			End = traySize(0.56, trayH - 0.02, trayD),
+			Arch = traySize(0.56, 3.68, 2.6),
+			TraySlope = traySize(0.56, 3.68, 1.9),
+			Slat = traySize(trayW - 1.12, trayH - 0.49, 0.5),
+			Rim = traySize(trayW - 1.12, 0.39, 0.63),
+			Rivet = traySize(0.24, 0.51, 0.51),
+			BrushStick = traySize(0.91, 7.74, 0.77),
+			BrushBand = traySize(2.22, 1.4, 0.91),
+			Bristles = traySize(2.08, 1.95, 0.81),
+			BluePaint = traySize(2.13, 0.8, 0.86),
+			Glue = traySize(4.35, 2.43, 2.43),
+			Cap = traySize(0.7, 1.77, 1.77),
+			Nozzle = traySize(1.22, 0.79, 0.79),
+			TicketFoot = V(6.8, 0.46, 2.1),
+			TicketStem = V(1.15, 3.1, 0.42),
+			TicketLip = V(6.1, 0.37, 0.72),
+		}
+
+		local mounts = {
+			mechanic = floor * C(manX, 0, -manZ) * turn(0, rad(manTurn), 0),
+			sign = floor * C(signX, signY, -signZ) * turn(0, rad(signTurn), 0),
+			slots = {},
+		}
+		local function put(name, size, frame, colour, material, shape)
+			part(parent, name, size, frame, colour, shape or block, material)
+		end
+
+		for side = -1, 1, 2 do
+			local left = side < 0
+			local name = left and "Port" or "Starboard"
+			local root = floor * C(side * rearX, 0, -startZ)
+			local wall = root * turn(0, side * (math.pi / 2 + angle), 0)
+			local rear = root * turn(0, side * math.pi / 2, 0)
+			-- Measure along each sheet toward the mouth. Positive depth is into the aisle.
+			local function front(d, y, depth)
+				return wall * C(side * d, y, -depth)
+			end
+			local function back(z, y, depth)
+				return rear * C(side * (z - startZ), y, -depth)
+			end
+			local function run(at, width, h, tint)
+				put("Manila", V(width, h, thickness), at * C(0, h / 2, thickness / 2), tint, card)
+				put("Sill", V(width, skirting, 0.18), at * C(0, skirting / 2, -0.09), blue, card)
+				put("Pinstripe", V(width, 0.18, 0.06), at * C(0, skirting - 0.32, -0.2), line, flat)
+				put("Fold", V(width, 0.38, 1.38), at * C(0, 0.19, -0.66), lip, wood)
+			end
+			run(front(length / 2, 0, 0), length, height, straw)
+			run(back((tailZ + startZ) / 2, 0, 0), startZ - tailZ, tailHeight,
+				left and rgb(235, 196, 143) or rgb(243, 207, 155))
+			put("RearBinding", sizes.RearBinding,
+				back((tailZ + startZ) / 2, tailHeight, -0.26), honey, wood)
+
+			local function post(base, h)
+				put("Stick", V(batten, h, 1.23), base * C(0, h / 2, 0.12), honey, wood)
+				put("CutEdge", V(0.23, h, 1.26), base * C(side * 0.52, h / 2, 0.12), edge, wood)
+				put("Foot", sizes.Foot, base * C(0, 0.27, -1.42), honey, wood)
+				put("Gusset", sizes.Gusset, base * C(0, 2.33, -1.99), blue, card, wedge)
+				for _, y in ipairs({4.45, h - 1.25}) do
+					put("BrassBrad", sizes.BrassBrad, base * C(0, y, -0.55)
+						* turn(0, math.pi / 2, 0), brass, flat, round)
+				end
+			end
+			post(back(tailZ + 0.52, 0, 0), tailHeight)
+			post(front(0, 0, 0), height)
+			post(front(length - 0.42, 0, 0), height)
+
+			-- A school pencil caps each tall folded sheet. Paired wedges form the point.
+			local function pencil(a, b, diameter, colour, material)
+				put("Pencil", V(b - a, diameter, diameter),
+					front((a + b) / 2, height + 0.46, 0.22), colour, material, round)
+			end
+			pencil(0.1, 3.2, rail, pink, flat)
+			pencil(3.2, 5.7, rail + 0.12, ferrule, flat)
+			for _, d in ipairs({3.52, 5.18}) do
+				pencil(d, d + 0.2, rail + 0.22, lip, flat)
+			end
+			pencil(5.7, length - 4.2, rail, yellow, wood)
+			local point = front(length - 4.2, height + 0.46, 0.22) * turn(0, -side * math.pi / 2, 0)
+			for flip = 0, 1 do
+				local half = point * turn(0, 0, flip * math.pi)
+				put("Sharpening", sizes.Sharpening, half * C(0, rail / 4, -2.1), straw, wood, wedge)
+				put("Graphite", sizes.Graphite, half * C(0, 0.125, -3.61), lead, flat, wedge)
+			end
+
+			local centre = left and goalsZ or loadoutZ
+			mounts[left and "cork" or "pegboard"] = front((centre - startZ) / math.cos(angle), boardY, 0)
+			mounts.slots[name .. "Bench"] = back(benchZ, 0, benchDepth)
+			mounts.slots[name .. "Poster"] = back(benchZ, posterY, 0)
+			-- Keep the two rear corners different. Only the left carries a ruler.
+			if left then
+				local rule = back(toolZ, 10.91, 0.36) * turn(0, 0, rad(-7))
+				put("Yardstick", sizes.Yardstick, rule * turn(0, 0, math.pi / 2), honey, wood)
+				for i = -7, 7 do
+					local w = i % 5 == 0 and 1.38 or 0.72
+					put("Measure", V(w, 0.115, 0.075), rule * C(w / 2 - 1.43, i * 1.08, -0.25), edge, flat)
+				end
+				put("Hanger", sizes.Hanger, rule * C(0, 7.49, 0) * out, lip, flat, round)
+			else
+				local rack = back(toolZ, 14.6, 0)
+				put("ToolRail", sizes.ToolRail, rack * C(0, 0, -0.29), lip, wood)
+				for _, x in ipairs({-2.2, 2.2}) do
+					for _, dx in ipairs({-0.84, 0.84}) do
+						put("Peg", sizes.Peg, rack * C(x + dx, 0, -1.45) * out, brass, flat, round)
+					end
+				end
+				local hammer = rack * C(-2.2, 0, -1.48)
+				put("HammerHead", sizes.HammerHead, hammer * C(0, 1.15, 0), ferrule, flat)
+				put("HammerFace", sizes.HammerFace, hammer * C(-2.21, 1.15, 0), lip, flat, round)
+				put("HammerStem", sizes.HammerStem, hammer * C(0, -3.7, 0), honey, wood)
+				put("HammerGrip", sizes.HammerGrip, hammer * C(0, -6.44, 0), red, flat)
+				local driver = rack * C(2.2, 0, -1.48)
+				put("Handle", sizes.Handle, driver * C(0, 2.21, 0) * up, blue, flat, round)
+				put("Collar", sizes.Collar, driver * C(0, 0.53, 0) * up, yellow, flat, round)
+				put("Shaft", sizes.Shaft, driver * C(0, -2.77, 0) * up, ferrule, flat, round)
+				put("Bit", sizes.Bit, driver * C(0, -6.53, 0), lead, flat)
+			end
+			mounts.slots[name .. "Badge"] = front(left and 8.5 or 13, badgeY, 0)
+		end
+
+		-- A small open tool tote below the left badge, clear of the goals.
+		local tray = floor * C(trayX, 0, -trayZ) * turn(0, rad(trayYaw), 0)
+		local function trayOffset(x, y, z)
+			return C(x * trayScale, y * trayScale, z * trayScale)
+		end
+		put("TrayBottom", sizes.TrayBottom, tray * trayOffset(0, 0.26, 0), brick, wood)
+		put("Dowel", sizes.Dowel, tray * trayOffset(0, 6.34, 0), honey, wood, round)
+		for s = -1, 1, 2 do
+			local cheek = tray * trayOffset(s * (trayW / 2 - 0.28), 0, 0)
+			put("End", sizes.End, cheek * trayOffset(0, trayH / 2 + 0.01, 0), red, wood)
+			put("Arch", sizes.Arch, cheek * trayOffset(0, trayH + 1.84, 0), red, wood)
+			for j = -1, 1, 2 do
+				put("TraySlope", sizes.TraySlope, cheek * trayOffset(0, trayH + 1.84, -j * 2.25)
+					* turn(0, j < 0 and math.pi or 0, 0), red, wood, wedge)
+			end
+			local face = tray * trayOffset(0, 0, s * (trayD / 2 - 0.25))
+			put("Slat", sizes.Slat, face * trayOffset(0, (trayH + 0.49) / 2, 0), red, wood)
+			put("Rim", sizes.Rim, face * trayOffset(0, trayH, 0), honey, wood)
+			for j = -1, 1, 2 do
+				put("Rivet", sizes.Rivet, face * trayOffset(j * 5.08, 2.02, s * 0.31) * out, brass, flat, round)
+			end
+		end
+		local brush = tray * trayOffset(-3, 4.23, -1.49) * turn(0, 0, rad(17))
+		put("BrushStick", sizes.BrushStick, brush, honey, wood)
+		put("BrushBand", sizes.BrushBand, brush * trayOffset(0, 3.51, 0), ferrule, flat)
+		put("Bristles", sizes.Bristles, brush * trayOffset(0, 5.14, 0), cream, card)
+		put("BluePaint", sizes.BluePaint, brush * trayOffset(0, 5.92, 0), lip, flat)
+		local pot = tray * trayOffset(2.44, 0, -1.38)
+		put("Glue", sizes.Glue, pot * trayOffset(0, 2.68, 0) * up, cream, flat, round)
+		put("Cap", sizes.Cap, pot * trayOffset(0, 5.13, 0) * up, yellow, flat, round)
+		put("Nozzle", sizes.Nozzle, pot * trayOffset(0, 6, 0) * up, yellow, flat, round)
+
+		-- One low counter sign, like a card slotted into a scrap of wood.
+		local stand = mounts.sign * C(0, -signY, 0)
+		put("TicketFoot", sizes.TicketFoot, stand * C(0, 0.23, 0), honey, wood)
+		put("TicketStem", sizes.TicketStem, stand * C(0, 1.93, 0.29), edge, wood)
+		put("TicketLip", sizes.TicketLip, stand * C(0, signY - 3, 0), blue, wood)
+		return mounts
 	end
 end
 
@@ -499,10 +697,12 @@ function HangarWalls.new(playerGui, api)
 		local folder = Instance.new("Folder")
 		folder.Name = "HangarWalls"
 		local guis = {}
-		local z = planeZ - AHEAD
+		local half = hangar.Size / 2
+		local floor = hangar.CFrame * CFrame.new(0, -half.Y + FLOOR, planeZ) -- the floor under the parked plane, looking at the mouth
+		local spots = workshop(folder, floor)
 		-- Left: the cork board of today's goals, golden in a honey wood frame.
 		local cork, size = copy("Cork", BOARD, TALL)
-		local corkAt = onWall(hangar, -1, z, size)
+		local corkAt = spots.cork * CFrame.new(0, 0, -size.Z / 2)
 		cork:PivotTo(corkAt)
 		cork.Parent = folder
 		local face
@@ -534,7 +734,7 @@ function HangarWalls.new(playerGui, api)
 		-- Right: the tan pegboard (its dark back shows through the holes; a tan rim over the back's edge, blue caps on
 		-- the corners), your plane's clipboard on it and two crayons on hooks.
 		local peg, pegSize = copy("Pegboard", BOARD, TALL)
-		local pegAt = onWall(hangar, 1, z, pegSize)
+		local pegAt = spots.pegboard * CFrame.new(0, 0, -pegSize.Z / 2)
 		peg:PivotTo(pegAt)
 		peg.Parent = folder
 		for _, d in peg:GetDescendants() do
@@ -617,21 +817,18 @@ function HangarWalls.new(playerGui, api)
 		room.cells, room.name = cells, name
 
 		-- The mechanic: in every hangar. His wave, his shadow and his sign are in your own only ("only yours talks").
-		local half = hangar.Size / 2
-		local function floorAt(x, ahead, up) return hangar.CFrame * Vector3.new(x, -half.Y + FLOOR + (up or 0), planeZ - ahead) end
-		local function toward(degrees) return hangar.CFrame:VectorToWorldSpace(Vector3.new(-math.sin(math.rad(degrees)), 0, math.cos(math.rad(degrees)))) end
 		local guy = Instance.new("Model")
 		guy.Name = "Mechanic"
-		local feet = floorAt(GUY.x, GUY.ahead)
-		local wrench, armAt = mechanic(guy, CFrame.lookAt(feet, feet + toward(GUY.turn)), GUY.tall)
+		local stand = spots.mechanic
+		local feet = stand.Position
+		local wrench, armAt = mechanic(guy, stand, GUY_TALL)
 		guy.Parent = folder
-		local camera = floorAt(0, -24, 10) -- (about the desk camera's eye)
-		local stand = CFrame.lookAt(feet, feet + toward(GUY.turn))
+		local camera = floor * Vector3.new(0, 10, 24) -- (about the desk camera's eye)
 		guy.WorldPivot = stand
 		local tapped -- when he was last tapped (os.clock), nil while he still waves for attention
 		local targets = {}
 		if mine then
-			local hinge = CFrame.new(ROCK_AT * GUY.tall, 0, 0)
+			local hinge = CFrame.new(ROCK_AT * GUY_TALL, 0, 0)
 			local angle, rock, rocked = 123, 0, 0
 			room.wave = RunService.Heartbeat:Connect(function()
 				if not guy.Parent then room.wave:Disconnect(); return end -- (his hangar was cleared)
@@ -647,11 +844,8 @@ function HangarWalls.new(playerGui, api)
 				room.hop = { { 0, angle, rock }, table.unpack(TAPPED) }
 				tapped = os.clock()
 			end
-			local signAt = floorAt(SIGN.x, SIGN.ahead, SIGN.up)
-			local signFace = CFrame.lookAt(signAt, Vector3.new(camera.X, signAt.Y, camera.Z))
-			local stick = part(folder, "SignStick", Vector3.new(SIGN.up, 0.55, 0.2), signFace * CFrame.new(0, -SIGN.up / 2, 0.12) * CFrame.Angles(0, 0, math.rad(90)), WOOD, nil, Enum.Material.Wood)
-			stick.CastShadow = true
-			local signPart = part(folder, "Sign", Vector3.new(SIGN.w, SIGN.h, 0.05), signFace, Color3.new(1, 1, 1))
+			-- (his sign: a paper in the little wooden holder at his waist)
+			local signPart = part(folder, "Sign", Vector3.new(SIGN.w, SIGN.h, 0.05), spots.sign * CFrame.new(0, 0, -0.12), Color3.new(1, 1, 1))
 			signPart.Transparency, signPart.CanQuery = 1, true
 			gui, px = paperGui(playerGui, "HangarMechanicSign", signPart, Enum.NormalId.Front, Vector2.new(SIGN.w, SIGN.h))
 			table.insert(guis, gui)
@@ -662,10 +856,11 @@ function HangarWalls.new(playerGui, api)
 			table.insert(targets, signPart)
 		else
 			for _, d in guy:GetDescendants() do if d:IsA("BasePart") then d.CastShadow = false end end
+			for _, d in folder:GetChildren() do if d.Name:match("^Ticket") then d:Destroy() end end -- (no sign, no holder)
 		end
 		-- (taps: the sign, and a clear pane in front of him, bigger than he is, facing the camera; they open the Pit stop
 		-- sheet in your own hangar, and in anyone's while your plane is parked in it)
-		local pane = part(folder, "MechanicTap", Vector3.new(GUY.tall * 0.8, GUY.tall * 1.15, 0.05), CFrame.lookAt(feet, Vector3.new(camera.X, feet.Y, camera.Z)) * CFrame.new(0, GUY.tall * 0.55, -GUY.tall * 0.3), Color3.new(1, 1, 1))
+		local pane = part(folder, "MechanicTap", Vector3.new(GUY_TALL * 0.8, GUY_TALL * 1.15, 0.05), CFrame.lookAt(feet, Vector3.new(camera.X, feet.Y, camera.Z)) * CFrame.new(0, GUY_TALL * 0.55, -GUY_TALL * 0.3), Color3.new(1, 1, 1))
 		pane.Transparency, pane.CanQuery = 1, true
 		table.insert(targets, pane)
 		for _, target in targets do

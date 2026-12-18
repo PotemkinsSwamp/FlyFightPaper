@@ -3,7 +3,10 @@
 -- the place (prep-boards.lua). Store this as a ModuleScript `ServerStorage.ClaudePreview`, then from the Studio tools:
 --   require(game.ServerStorage.ClaudePreview:Clone())({})            -- build and aim the camera; then screen_capture
 --   require(game.ServerStorage.ClaudePreview:Clone())({ clean = true }) -- put everything back
--- Options: name, full, health, maxHealth, lift, liftMax, daily (a missions list), yaw (degrees), planeY.
+-- Options: name, full, health, lift, liftMax, daily (a missions list), yaw (degrees), planeY, others = true (all 12
+-- hangars, with stand-in planes), fov and back (the desk camera's lens and distance: 72 and 24 in the game), desk.
+-- NOTE: the copy in Studio (ServerStorage.ClaudePreview) is newer than the code below: it furnishes through
+-- workspace.Planes stand-ins and HW.hangarOf; rebuild it from the session notes if Studio loses it.
 -- Edit keeps OLD copies of modules it has already run (LaunchThrow, PaperUI...): only HangarWalls is run fresh here. If
 -- another module changed, lend the old table the new function first (as done for Throw.hangarAt on 2026-12-18).
 -- Remove ServerStorage.ClaudePreview before any place save.
