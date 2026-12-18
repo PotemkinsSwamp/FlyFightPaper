@@ -177,6 +177,13 @@ mistake would be easy to make twice.
   for "a piece of string with a small loop tied at the bottom", Codex drew a hanging rope ending in a noose-like loop.
   Never ask for a tied loop on a hanging string; draw a string as a plain line in code. Codex's "transparent"
   pictures came with a faint glow both times this session: alpha under 40 is the glow (`a[a<40]=0` cleared it).
+  2026-12-18 (Pit stop's wrench): the glow reached alpha ~150 round a white sticker edge; a ramp
+  `alpha = clip((a - 150) * 255 / 85)` cleared it and kept the solid edge (`.planning/pit-wrench/preview2.py`).
+- **Phone words: the notch squeezes the 852-point stage** (2026-12-18, the pit stop desk): screens drawn on an 852 x 393
+  stage and scaled to the safe area come out at 0.86 on an iPhone 16 (734 points wide), so 19-point words land at 16.
+  For about 18 points on the glass, draw phone words at 21. Measure `UIScale` in the device simulator, not on paper.
+- **Previews in PIL overstate the game's lettering** (2026-12-18): Kalam Bold in Roblox draws smaller at the same size
+  than the Kalam Regular file in a PIL mock-up; check word sizes on a Play screenshot before calling them big enough.
 - **Product pictures on Roblox can be swapped in place** (2026-12-07, the boosters): `make_products.py --picture KEY`
   PATCHes each made product with a new `imageFile`; the read-back shows a new `iconImageAssetId` each, still off sale.
   Run it with `REQUESTS_CA_BUNDLE` pointing at certifi's bundle plus Norton's `wscert.pem` (see Norton above).

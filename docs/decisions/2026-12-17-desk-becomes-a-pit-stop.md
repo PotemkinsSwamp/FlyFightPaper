@@ -1,8 +1,8 @@
 # The desk becomes a pit stop: free plane changes, no paid Full refold, a calmer desk screen
 
 **Decided:** 2026-12-17 (Alan)  
-**Status:** decided (screen 2026-12-17; the rule, the launch and the wrench 2026-12-18). Built 2026-12-18 except the
-launch, the wrench and the bigger words; not yet run in Play
+**Status:** decided (screen 2026-12-17; the rule, the launch and the wrench 2026-12-18). Built and checked in Play 2026-12-18
+at PC and iPhone 16 size; Pit stop is Alan's layered wrench (uploaded). Next: the [hangar you can look around](2026-12-18-hangar-you-can-look-around.md)
 
 ## Decision
 - **The paid Full refold goes** (Alan: "outdated and poor"; "60 papers kind of a lot ... what does it really do? ... I feel like
