@@ -10,7 +10,10 @@ the launch (tap or flick it, or Space, Enter or A; a flick draws a chalk swoosh;
 the safety time, and follows it on screen), Pit stop in the bottom-left corner, Repair bottom-right when hurt, words at
 least 30 pixels at 1080p and 19 points on a phone, and the Pit stop sheet. Rewards, Missions and Invite friends left the
 desk, and the Menu button carries a red count of Treasure Map prizes and missions waiting (`MenuController`,
-`MissionsScreen.waiting`). Still to come: the crayon wrench on Pit stop (Alan's pick). The notes below describe the old desk.
+`MissionsScreen.waiting`). Pit stop is layered to Alan's sketch (2026-12-18): the blue paper, a big grey crayon wrench
+(his pick; `assets/ui/deskmenu/ready/wrench.png`, drawn by Codex) with "Pit stop" on its handle, the plane's name on a
+cream label over its lower edge. The wrench is a stand-in picture (this PC only) until his upload go. The notes below
+describe the old desk.
 **Phones and the desk (2026-12-04, Alan's phone-view notes; seen in Claude's Play on iPhone 16 Pro Max / 17 Pro and 1080p):**
 the desk's Repair / Fresh plane / Full refold / Customize sit at the bottom right, Customize level with LAUNCH (PC too,
 `DeskHangar` `rightUsed`); on a phone, and on an iPad's narrow screen since 2026-12-16, the friends tag sits above Repair (`FriendsTag`), the four left strips are 420 x 112

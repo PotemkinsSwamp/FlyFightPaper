@@ -51,6 +51,9 @@ return {
 		corkStrip = "rbxassetid://133931574927268", photo = "rbxassetid://132448330647455", launch = "rbxassetid://80986580132881",
 		stripBlue = "rbxassetid://101822327681119", stripGreen = "rbxassetid://71812846184948",
 		stripYellow = "rbxassetid://107829360251744", stripRed = "rbxassetid://76762960710746",
+		-- Pit stop's crayon wrench (Alan's pick 2026-12-18, assets/ui/deskmenu/ready/wrench.png). STAND-IN: shows on this
+		-- PC only (Studio's content folder) until Alan's upload go puts its rbxassetid here.
+		wrench = "rbxasset://pitwrench1/wrench.png",
 	},
 	-- The fold cam's printed skin and trail cards (.planning/first-minutes/fold-cards/cards.py pack): sheets of 15 prints
 	-- at the box's own size, skins then trails in config/looks.json's order (a new skin moves every card after it: re-pack

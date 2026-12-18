@@ -82,12 +82,15 @@ local STAGE = { pc = Vector2.new(1920, 1080), phone = Vector2.new(852, 393) }
 -- flick (screen points); swoosh: its thickness. Words at least about 30 pixels at 1080p and 21 on a phone (a notched
 -- iPhone's safe area squeezes the 852-point stage to 0.86: 18 points on the glass).
 local ROW = {
-	pc = { pit = { 40, 944, 450, 106, 46, 30 }, repair = { 1430, 944, 450, 106, 50 },
+	pc = { pit = { 40, 898, 460, 160, 46, 34 }, repair = { 1430, 944, 450, 106, 50 },
 		plate = { 340, 92, 30 }, note = { 320, 72, 30 }, gap = 14, pin = 30, swoosh = 16 },
-	phone = { pit = { 8, 325, 248, 60, 28, 21 }, repair = { 596, 270, 248, 60, 28 },
+	phone = { pit = { 8, 287, 262, 98, 28, 22 }, repair = { 596, 270, 248, 60, 28 },
 		plate = { 216, 62, 21 }, note = { 220, 48, 21 }, gap = 4, pin = 14, swoosh = 9 },
 }
 local FLICK = 24
+-- Pit stop's wrench picture: its shape (w / h) and the plain middle of its handle the words go on (shares of the picture,
+-- measured on assets/ui/deskmenu/ready/wrench.png: x from, x to, y from, y to).
+local WRENCH = { ratio = 1024 / 350, handle = { 0.28, 0.70, 0.35, 0.73 } }
 -- The sheet (Alan 2026-12-17: the cream board, the photos taped on the desk's cork; 2026-12-18: nothing collides but a
 -- "Flying" tag on its photo, so the title, tabs and X each have their own room).
 -- Words at least 30 pixels at 1080p and 21 on a phone, 18 points on a notched iPhone (Alan 2026-12-18): papers grown to fit.
@@ -261,13 +264,26 @@ function DeskHangar.new(playerGui, api)
 		dress(plate, "cream", 1)
 		plateWords = say(plate, "Words", "", pw * 0.08, ph * 0.08, pw * 0.84, ph * 0.46, ps)
 		plateSafe = say(plate, "Safe", "", pw * 0.08, ph * 0.5, pw * 0.84, ph * 0.42, ps)
-		-- Pit stop in the bottom-left corner: the plane you fly named under it.
+		-- Pit stop in the bottom-left corner (Alan 2026-12-18, his sketch): the blue paper, a big crayon wrench across it
+		-- with "Pit stop" written on its handle, the plane you fly named on a cream label over the wrench's lower edge.
+		-- Every piece in shares of the button, so they grow and squish with it.
 		local px, py, pwid, phei, size, nameSize = table.unpack(R.pit)
-		pit = PaperUI.button(row, "PitStop", Desk.stripBlue, "Pit stop", px, py, pwid, phei, -1, function() openSheet() end, size)
-		pit.Label.Position, pit.Label.Size = UDim2.fromScale(0, 0.08), UDim2.fromScale(1, 0.5)
-		pitName = say(pit, "Plane", "", pwid * 0.2, phei * 0.54, pwid * 0.6, phei * 0.38, nameSize)
-		pitName.Position, pitName.Size = UDim2.fromScale(0.2, 0.54), UDim2.fromScale(0.6, 0.38)
-		pins(pit, Assets.hud.pinRed, R.pin)
+		pit = PaperUI.button(row, "PitStop", "", "Pit stop", px, py, pwid, phei, -1, function() openSheet() end, size)
+		dress(pit, "blue")
+		local wh = phei * 0.72
+		local ww = wh * WRENCH.ratio
+		local wrench = PaperUI.image(pit, "Wrench", Desk.wrench, 0, 0, ww, wh)
+		wrench.AnchorPoint, wrench.Position, wrench.Size, wrench.ZIndex = Vector2.new(0.5, 0), UDim2.fromScale(0.5, 0.06), UDim2.fromScale(ww / pwid, wh / phei), 1
+		local hx0, hx1, hy0, hy1 = table.unpack(WRENCH.handle)
+		local left, top = (pwid - ww) / 2, phei * 0.06
+		pit.Label.Position = UDim2.fromScale((left + ww * hx0) / pwid, (top + wh * hy0) / phei)
+		pit.Label.Size, pit.Label.ZIndex = UDim2.fromScale(ww * (hx1 - hx0) / pwid, wh * (hy1 - hy0) / phei), 2
+		local lw, lh = pwid * 0.42, phei * 0.31
+		local tag = holder(pit, "Name", (pwid - lw) / 2, phei * 0.93 - lh, lw, lh)
+		dress(tag, "cream", 2)
+		tag.Position, tag.Size, tag.ZIndex = UDim2.fromScale(0.5, (phei * 0.93 - lh / 2) / phei), UDim2.fromScale(lw / pwid, lh / phei), 3
+		pitName = say(tag, "Plane", "", lw * 0.12, lh * 0.14, lw * 0.76, lh * 0.72, nameSize)
+		pitName.Position, pitName.Size = UDim2.fromScale(0.12, 0.14), UDim2.fromScale(0.76, 0.72)
 		-- Repair in the bottom-right corner, only while you're hurt: how much health it gives back.
 		local rx, ry, rw, rh, rs = table.unpack(R.repair)
 		repair = PaperUI.button(row, "Repair", Desk.stripGreen, "Repair", rx, ry, rw, rh, 1, function() api.round:FireServer("service", "repair") end, rs)
