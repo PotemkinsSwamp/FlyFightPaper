@@ -29,6 +29,32 @@ local function test(id)
  Folds.play(m,root.CFrame) Folds.flush()
  local v=Folds.peek(m)
  assert(v,"no state")
+ -- Measure relative to the moving board, so camera motion alone cannot pass.
+ local function pose(t)
+  Folds.step(v.start+t)
+  return v.card.CFrame:PointToObjectSpace(v.ship:GetPivot().Position)
+ end
+ local a,b,c=pose(.28),pose(.38),pose(.49)
+ assert((b-c).Magnitude>4*(a-b).Magnitude and (a-c).Magnitude>7,"Slow approach")
+ assert(v.ship:GetScale()<.90*v.scale and math.abs(v.kick)>.8,"No impact on "..id.." size "..v.ship:GetScale()/v.scale.." kick "..v.kick)
+ local bounce=pose(.69)
+ local pressed=pose(.88)
+ assert(bounce.Z-pressed.Z>2 and math.abs(v.kick)>.75,"Missing pin")
+ assert(math.abs(v.card.CFrame:PointToObjectSpace(v.shell.p.Position).Z-.117-v.depth/2)<.01,"Floating lip")
+ local function width(at)
+  local result=0
+  for _,node in v.shell.nodes do
+   if node.j==1 and math.abs(node.u-at)<.001 then
+    result=math.max(result,math.abs(v.shell.mesh:GetPosition(node.id).Y))
+   end
+  end
+  return result
+ end
+ local front,rear=width(-.4375),width(.50)
+ pose(1.008)
+ assert(width(-.4375)<front-.2 and width(.50)>rear-.24,"Seal must travel nose to tail")
+ pose(1.15)
+ assert(width(.50)<rear-.2,"Loose tail")
  Folds.step(v.start+2.11)
  assert(v.shell and v.card and v.stamp and #v.ship:GetChildren()>0,"missing pieces")
  assert(v.group:GetAttribute("Profile")==id,"wrong skin")

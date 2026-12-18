@@ -165,8 +165,13 @@ end
 -- Outward clearance and relative height around a rounded PET shoulder.
 local lip={.865,.792,.69,.572,.52,.48,.45,.412,.346,.214,.09,.034}
 local height={0,.012,.008,.024,.06,.19,.76,.87,.939,.977,.993,1}
-local function form(v,s,spread)
+local function form(v,s,progress)
+    -- Advance the vacuum from the nose toward the tail. The flange
+    -- draws in before the roof, leaving a traveling pocket of air.
     for _,d in s.nodes do
+        local start=.48*(d.u+.5)+.12*height[d.j]
+        local close=math.clamp((progress-start)/.4,0,1)
+        local spread=1-close*close*close
         local a,b=v.widths[d.i],v.widths[d.i+1]
         local half=a+(b-a)*d.mix
         -- Bridge deep notches in the outer film without shrinking the measured opening.
@@ -174,7 +179,7 @@ local function form(v,s,spread)
         local r=v.widths[math.min(17,d.i+2)]
         local smooth=(l+2*a+b)*(1-d.mix)*.25+(a+2*b+r)*d.mix*.25
         half=math.max(half,smooth)
-        half+=spread*(v.span*.51-half)
+        half+=spread*(v.span*.5+.47-half)
         local gap=lip[d.j]
         local h=v.depth
         if v.roof then
@@ -185,8 +190,9 @@ local function form(v,s,spread)
             local roof=peak+(side-peak)*across
             h-=v.thick*(1-math.clamp(roof/100+.045,.38,1))*(1-spread)
         end
-        local z=height[d.j]*h
-        s.mesh:SetPosition(d.id,V(d.u*v.len+d.x*gap,d.y*(half+gap),z-v.depth/2))
+        local z=height[d.j]*(h+spread*(1.25+1.14*close))
+        local x=d.u*(v.len+1.53*spread)+d.x*gap
+        s.mesh:SetPosition(d.id,V(x,d.y*(half+gap),z-v.depth/2))
     end
 end
 local function borrow(v)
@@ -207,7 +213,8 @@ local function borrow(v)
         if not s.used then
             s.used=true
             v.shell=s
-            form(v,s,1)
+            form(v,s,0)
+            v.step=0
             s.p.Transparency=1
             s.p.Parent=v.group
             return
@@ -228,23 +235,41 @@ local function locate(cf)
     if dir.Magnitude<.05 then dir=-Vector3.zAxis end
     local stage=CFrame.lookAt(cf.Position,cf.Position+dir.Unit)
     local center=stage
+    local rise=15
     for _,d in {stage.XVector,-stage.XVector,stage.YVector,-stage.YVector,stage.LookVector,-stage.LookVector} do
         local hit=workspace:Raycast(cf.Position-d*1.4,d*17,solid)
         if hit then
             local n=stage:VectorToObjectSpace(hit.Normal):Abs()
-            local space=n:Dot(V(13.4,10.5,6.25))
+            -- Allow the off-center windup and the deepest recoil, including
+            -- the stamp. Near the ground, shorten the backing's entrance.
+            local space=n:Dot(V(14.5,12.4,9.15))
+            if d.Y<-.9 then rise=math.clamp(hit.Distance-12,0,15) end
             center+=hit.Normal*math.max(0,space-(center.Position-hit.Position):Dot(hit.Normal))
         end
     end
-    return center
+    return center,rise
 end
-local cues={{.1,"aPlusFlap",.7,1.05},{.47,"chestKnock",.65,1.1},{.79,"foldToss",.6,.93},
-    {1.02,"gumSnap",.88,1.11},{1.05,"chestMetal",.9,1.18},{1.41,"aPlusFlap",.7,1.32},
+local impact,pin,drawTime=.48,.865,.264
+-- Sharp onset with a short hold to stay legible at lower frame rates.
+local function shock(t)
+    if t<0 or t>.31 then return 0 end
+    local dt=math.max(0,t-.045)
+    return math.cos(43*dt)*math.exp(-12*dt)
+end
+local function crush(t)
+    return if t<0 then 0 else 1-ease(t,.04,.14)
+end
+local cues={{.025,"aPlusFlap",.76,1.24},{.265,"flickThrow",.49,1.3},
+    {impact,"kickThud",.85,1.18},{impact,"fold",.48,1.32},
+    {.65,"gumPeel",.44,1.6},{pin,"gumPop",.58,1.18},{pin,"throwThump",.8,1.22},
+    {pin+.092,"foldToss",.78,1.32},{pin+drawTime,"gumSnap",.98,1.24},
+    {pin+drawTime,"chestMetal",.75,1.24},{1.41,"aPlusFlap",.7,1.32},
     {1.62,"aPlusSlap",.74,1.1},{1.65,"comboSlam",.4,1.23},{1.83,"purchase",.68,1.44}}
 function Mint.start(model,cf,parts,parent,cheap)
     local group=Instance.new("Folder",parent)
     group.Name="MintCondition"
-    local v={group=group,start=os.clock(),cheap=cheap,home=locate(cf),cf=cf,cue=1}
+    local home,rise=locate(cf)
+    local v={group=group,start=os.clock(),cheap=cheap,home=home,rise=rise,cf=cf,cue=1}
     model:SetAttribute("FoldVisualStart",v.start)
     if not profile(v,model,parts,cf) then v.empty=true return v end
     Mint.advance(model,v,v.start)
@@ -277,40 +302,68 @@ function Mint.advance(model,v,now)
         end
         v.cue+=1
     end
-    local arrive=ease(t,.06,.465)
-    local pack=ease(t,.16,.72)
-    local pressure=kick(t-1.02)
+    local hit=t-impact
+    local seal=t-pin
+    local drive=math.clamp((t-.285)/(impact-.285),0,1)
+    local shove=drive*drive*drive
+    local slam=shock(hit)
+    local clamp=shock(seal)
     local stamp=kick(t-1.62)
-    v.kick=.39*kick(t-.465)+pressure+1.22*stamp
+    v.kick=1.12*slam-.94*clamp+.56*shock(seal-drawTime)+1.22*stamp
+
+    -- Snap the board up as the plane is pulled back. At contact the
+    -- backing gives way, then springs back underneath the loose plane.
+    local arrive=1-(1-math.clamp((t-.035)/.245,0,1))^3
     local drop=ease(t,2.64,2.81)
-    local card=v.home*C(.26*math.sin(3*t),-12*(1-arrive)+.31*math.sin(2.7*t)-drop*4,-2.2-3*(1-arrive)-v.kick*.65)
-        *R(-.105+.11*math.sin(t*3.2)-.46*drop,.17*math.sin(t*3-.6)-.46*(1-arrive)-.08*stamp,.106+.048*math.cos(t*3)-.25*(1-arrive)-.043*v.kick)
+    local lean=1-ease(t,.28,impact)
+    local recoil=kick(hit)+.74*kick(seal)
+    local card=v.home*C(.26*math.sin(3*t)+.9*recoil,-v.rise*(1-arrive)+.31*math.sin(2.7*t)-drop*4-.54*recoil,
+        -2.2-1.4*(1-arrive)-1.5*lean-2.12*recoil-.65*stamp)
+        *R(-.105+.11*math.sin(t*3.2)-.46*drop+.15*recoil,
+            .17*math.sin(t*3-.6)-.29*(1-arrive)-.08*stamp+.17*lean-.21*recoil,
+            .106+.048*math.cos(t*3)-.25*(1-arrive)-.08*lean-.101*recoil-.043*stamp)
     remains[model]=v.home.Position
-    local pressureFit=ease(t,.73,1.025)
-    local scale=1+(v.scale-1)*pack
-    scale*=1+.085*pack*(1-pressureFit)-.06*pressure
+
+    -- Keep the aircraft large for the windup. Drive it diagonally into
+    -- the board, hold for two frames at 30 Hz, then catch its rebound.
+    local turn=1-(1-math.clamp(t/.23,0,1))^2
+    local loose=1-shove
+    local rebound=math.clamp((hit-.056)/.43,0,1)
+    local lift=4*rebound*(1-rebound)*(1-math.clamp((seal+.094)/.094,0,1)^2)
+    local squash=.136*crush(hit)+.115*crush(seal)
+    local size=1+.135*loose+.064*lift-squash
+    local scale=1+(v.scale*size-1)*turn
     if math.abs(scale-v.ship:GetScale())>.0001 then v.ship:ScaleTo(scale) end
-    local center=C(-1.16-1.3*(1-pressureFit),-.52,.38+v.thick*.5+.92*(1-pressureFit))
-    v.ship:PivotTo(v.mount:Lerp(card*center*R(0,.08*(1-pressureFit),0)*pilotAxes,pack))
+    local push=loose*(.68+.32*ease(t,.13,.3))
+    local center=C(-1.16-4.42*push+.62*lift,-.52+2.21*push-.37*lift,
+        .38+v.thick*.5*size+5.85*push+2.15*lift)
+    local attitude=R(-.26*push+.115*lift,.39*push-.142*lift,-.33*push+.087*lift)
+    -- Pull the visual copy clear of a collision before it turns broadside.
+    local free=v.mount+(v.home.Position-v.cf.Position)*ease(t,0,.098)
+    v.ship:PivotTo(free:Lerp(card*center*attitude*pilotAxes,turn))
     if not v.card then return end
     v.card.CFrame=card
     for i,p in v.stars do p.CFrame=card*stars[i] end
-    if v.folds and t>=.75 then
-        local bend=math.max(0,pressure)*.21+.083*pressureFit
+    if v.folds and hit>=0 then
+        local bend=.083*ease(t,impact,pin)+.205*crush(hit)+.16*crush(seal)
+        local pivot=v.ship:GetPivot()
         for _,joint in v.folds do
-            joint.p.CFrame=v.ship:GetPivot()*joint.hinge*R(0,0,-bend*joint.side)*joint.base
+            local hinge=C(joint.hinge.Position*size)
+            local base=C(joint.base.Position*size)*joint.base.Rotation
+            joint.p.CFrame=pivot*hinge*R(0,0,-bend*joint.side)*base
         end
     end
     if v.shell then
         local p=v.shell.p
-        local press=ease(t,.68,1.02)
-        local spread=math.floor((1-ease(t,.69,1.04))*10+.5)
-        if spread~=v.spread then
-            v.spread=spread
-            form(v,v.shell,spread*.1)
+        local press=math.clamp((t-.651)/(pin-.651),0,1)^3
+        local step=math.floor(math.clamp(seal/drawTime,0,1)*16+.5)
+        if step~=v.step then
+            v.step=step
+            form(v,v.shell,step/16)
         end
-        p.Transparency=1-.985*ease(t,.59,.815)
-        p.CFrame=card*C(-1.16,-.52,.117+v.depth/2+6.8*(1-press)+.115*math.abs(pressure))*R(.15*(1-press),-.145*(1-press),0)
+        p.Transparency=1-.985*ease(t,.62,.724)
+        -- Once the lip touches it stays put. Only the loose plastic moves.
+        p.CFrame=card*C(-1.16,-.52,.117+v.depth/2+7.45*(1-press))*R(.13*(1-press),-.14*(1-press),0)
     end
     local punch=ease(t,1.36,1.62)
     v.stamp.Transparency=1-ease(t,1.34,1.46)
