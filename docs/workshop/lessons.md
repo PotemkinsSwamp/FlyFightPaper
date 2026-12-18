@@ -262,6 +262,11 @@ mistake would be easy to make twice.
 - **`toys.py` bakes go black in two cases** (2026-10-16): a `lathe()` profile listed top-to-bottom (list it bottom-
   to-top: its custom normals assume that), and beams split into overlapping pieces (coplanar overlaps). Look at
   `render.png` after every build. Many thin beams fail the atlas check: unfold each plain box as one strip (`crane()`).
+- **Draw the concept over a real in-game screenshot** (2026-12-18, hangar boards): a concept painted freely cheats the
+  camera, and two builds from such pictures were refused. Give the picture model the screenshot, say what must stay,
+  and let it redraw only the new piece; Alan picked that one at once. Use a 16:9 shot: the Studio window is wider.
+- **Writing on world paper:** Kalam is about 0.31 x TextSize wide a letter (letters about TextSize / 1.6 tall), so size
+  words from that. A SurfaceGui on a part's Top face may read a quarter turn off: turn the page inside it.
 - **Search the free Creator Store first**, then Codex in Blender, then Meshy last ([decision](../decisions/2026-10-12-creator-store-first.md)).
 - **Free models can hide traps.** On 2026-10-15 a "Lego brick" (creator name "Roblox" plus invisible characters) held a
   script that ran only in Studio and built a pop-up window; many emoji-named near-identical uploads ("🪖 Army Man ...")

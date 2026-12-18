@@ -1,7 +1,7 @@
 # The hangar you can look around: today's goals and your plane's bars on its walls
 
 **Decided:** 2026-12-18 (Alan)  
-**Status:** plan agreed; first boards (flat pictures on free-standing boards) refused; plane moved 15 studs back (built 2026-12-18, waiting on his look); boards as 3D pieces on the walls next; the rest not built
+**Status:** plane parks 15 studs back (built); the boards' look picked on a real screenshot (below), building it is next; the rest not built
 
 ## Decision
 - The pit stop desk screen felt "extremely empty", and "we lost the goals, today's goals" when Missions left the desk.
@@ -44,6 +44,14 @@
   hangar in front of it instead of about 30; the desk camera, 24 behind the plane, ends about 2 studs inside the back
   wall). At the normal view the boards' edges show at the sides; you read them by looking around (the camera step).
   The live goals, bars and tap-to-open-Missions from the first build carry over.
+- **The picture to build (same day):** a rough with the free models on the walls was refused too ("atrocious", "more so the
+  layout and placement of the text and items that contain text"). Concepts 1 to 3 were "very poorly done ... not
+  realistic to how it could be done in the game", so a new picture was drawn over the real in-game screenshot:
+  [boards-concept-on-screenshot.png](../../.planning/hangar-look/boards-concept-on-screenshot.png). Alan: **"that looks
+  better build it like that"**. It replaces concepts 1 to 3 as the reference. His changes to it:
+  - Where it says "Your plane", write **the name of the loadout or preset** being flown.
+  - **Health and Lift show that plane's own stats**, not five full cells for every plane.
+  - **Today's goals are the player's actual missions** and progress.
 - Each player sees only their own hangar's boards (like the time capsule box). Props in the place file need his save go.
 - Order: concept pictures first (Alan, same day), then a desk-camera picture with the boards placed, then the camera, then
   the live boards. The camera is a camera moment: built on Fable (Alan switches the model).
