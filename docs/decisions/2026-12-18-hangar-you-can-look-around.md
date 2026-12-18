@@ -1,7 +1,7 @@
 # The hangar you can look around: today's goals and your plane's bars on its walls
 
 **Decided:** 2026-12-18 (Alan)  
-**Status:** plane parks 25 studs back (built; 15, then 10 more); the boards built like the picked picture and checked in Edit from the desk camera at 16:9 (Alan's OK of the in-game picture pending); the rest not built
+**Status:** plane parks 25 studs back (built; 15, then 10 more); the boards built like the picked picture and seen by Alan in Play: not OK'd, a hangar overhaul plan comes first (his notes at the end of the Decision list); the rest not built
 
 ## Decision
 - The pit stop desk screen felt "extremely empty", and "we lost the goals, today's goals" when Missions left the desk.
@@ -61,7 +61,15 @@
   camera, 9 studs off the wall). Now flat on the walls. Then, asked how far, he picked **10 more studs back for the
   plane** (25 behind the middle, 10 from the back wall): the camera follows, so the boards moved in by the same 10 and
   keep their size on screen. The town through the mouth is about 12% smaller.
-- Each player sees only their own hangar's boards (like the time capsule box). Props in the place file need his save go.
+- **After his first Play of the boards (same day, [notes](../playtests/2026-12-18-hangar-boards-first-play.md)): the
+  hangar's things are real parts of the hangar.** This replaces "each player sees only their own hangar's boards": the
+  boards, and Update 2's benches, posters and decorations, must show in the launch animation, when you fly back in and
+  from outside, for everyone. The boards move forward to sit "barely behind" the red and white squares at the hangar's
+  edge. The hangar's bottom back edge and the seated character's lap must not be seen (conceal them, or rebuild how the
+  hangar is made). The look-around camera is required, not optional. **Next: a hangar overhaul plan for his OK before
+  more building** (he asked for the plan; not written yet).
+- Props in the place file need his save go.
+
 - Order: concept pictures first (Alan, same day), then a desk-camera picture with the boards placed, then the camera, then
   the live boards. The camera is a camera moment: built on Fable (Alan switches the model).
 

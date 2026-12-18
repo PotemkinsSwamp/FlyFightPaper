@@ -17,11 +17,11 @@ Previous (marketing): [three clips final, page music next](handoff-2026-12-16-15
 
 [First Fold trails saved](handoff-2026-12-09-1629-trails-lane-first-fold-saved.md). Cloud version 1623 includes Dragon gold and ash, unpublished. Next check ordinary equipment with two players.
 
-[Current beta handoff](handoff-2026-12-18-1614-beta-lane-hangar-boards-picked-picture.md)
+[Current beta handoff](handoff-2026-12-18-1701-beta-lane-hangar-overhaul-plan-next.md)
 
-★ START HERE (beta): goal: the beta is ready to open to strangers. Alan picked the look of the hangar's two wall boards, a picture drawn over the real screenshot ([picture](../hangar-look/boards-concept-on-screenshot.png)). Next: build it with the loadout's name as the page title, that plane's real Health and Lift, and the player's real missions, then his look. The plane already parks 15 studs further back; landing is not checked yet. Holds: uploads, place saves, publish, the live testers' list, the shop and prices, taking the screen while he is at the PC (a Play counts), new mechanics or numbers.
+★ START HERE (beta): goal: the beta is ready to open to strangers. The hangar's two wall boards are built and Alan played them: not OK yet ([his notes](../../docs/playtests/2026-12-18-hangar-boards-first-play.md)). Next: a hangar overhaul plan in plain words for his OK (boards forward, the hangar's back and the character's lap hidden, hangar things real for everyone, the look-around camera); no building before his OK. Holds: uploads, place saves, publish, his screen.
 
-Previous (beta): [first hangar boards refused; rebuild on the walls](handoff-2026-12-18-0345-beta-lane-hangar-boards-rebuild-on-walls.md)
+Previous (beta): [boards picked picture](handoff-2026-12-18-1614-beta-lane-hangar-boards-picked-picture.md)
 
 ★ START HERE (skins, small fixes): [Race Car and Shark Jet have their shadow back, skins that load in flight sit right](handoff-2026-12-16-0403-skins-lane-shadow-and-in-flight-skins-fixed.md). Next: one look in First Fold when main is next synced there. Holds: code into First Fold, saves, publishing.
 
