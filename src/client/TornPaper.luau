@@ -15,7 +15,7 @@ local PAPERS = {
 	blue = { DESK.stripBlue, 1000, 236 }, green = { DESK.stripGreen, 1000, 236 }, red = { DESK.stripRed, 1000, 236 }, yellow = { DESK.stripYellow, 999, 236 },
 	orange = { Assets.hangarShelf.buttonOrange, 612, 172 }, tape = { Assets.ingame.tapeLabel, 984, 134 },
 	cork = { DESK.corkStrip, 327, 1024, Color3.fromRGB(240, 225, 210) }, -- (upright: its long side runs down the picture)
-	row = label(255, 240, 222), cream = label(250, 236, 218), grey = label(170, 170, 174),
+	row = label(255, 240, 222), cream = label(250, 236, 218), grey = label(170, 170, 174), paleBlue = label(198, 224, 252),
 	tagRed = label(232, 52, 52), tagPurple = label(170, 95, 225), tagGold = label(255, 190, 40), tagGreen = label(90, 205, 120), tagGrey = label(205, 205, 210),
 }
 

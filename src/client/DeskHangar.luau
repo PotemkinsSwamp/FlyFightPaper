@@ -82,7 +82,7 @@ local STAGE = { pc = Vector2.new(1920, 1080), phone = Vector2.new(852, 393) }
 -- flick (screen points); swoosh: its thickness. Words at least about 30 pixels at 1080p and 21 on a phone (a notched
 -- iPhone's safe area squeezes the 852-point stage to 0.86: 18 points on the glass).
 local ROW = {
-	pc = { pit = { 40, 848, 460, 210, 46, 34 }, repair = { 1430, 944, 450, 106, 50 },
+	pc = { pit = { 40, 848, 460, 210, 46, 32 }, repair = { 1430, 944, 450, 106, 50 },
 		plate = { 340, 92, 30 }, note = { 320, 72, 30 }, gap = 14, pin = 30, swoosh = 16 },
 	phone = { pit = { 8, 261, 262, 124, 28, 22 }, repair = { 596, 270, 248, 60, 28 },
 		plate = { 216, 62, 21 }, note = { 220, 48, 21 }, gap = 4, pin = 14, swoosh = 9 },
@@ -90,9 +90,11 @@ local ROW = {
 local FLICK = 24
 -- Pit stop's wrench picture: its shape (w / h) and the plain middle of its handle the words go on (shares of the picture,
 -- measured on assets/ui/deskmenu/ready/wrench.png: x from, x to, y from, y to).
--- Where the layers sit, as shares of the button's height: the wrench's top and height, the label's height and foot (Alan
--- 2026-12-18: the label under the wrench, not over it); shadow: how far each layer's shadow falls.
-local WRENCH = { ratio = 1024 / 350, handle = { 0.28, 0.70, 0.35, 0.73 }, top = 0.085, tall = 0.57, label = 0.24, foot = 0.93, shadow = 0.022 }
+-- Where the layers sit, as shares of the button's height: the wrench's top and height, the label's height and foot. Alan
+-- 2026-12-18: the label under the wrench, not over it, close to it with even room above and below (measured across the
+-- label in Play: the wrench's white edge to the label, the label to the blue paper's torn foot).
+-- shadow: how far each layer's shadow falls.
+local WRENCH = { ratio = 1024 / 350, handle = { 0.28, 0.70, 0.35, 0.73 }, top = 0.085, tall = 0.57, label = 0.235, foot = 0.884, shadow = 0.022 }
 -- The sheet (Alan 2026-12-17: the cream board, the photos taped on the desk's cork; 2026-12-18: nothing collides but a
 -- "Flying" tag on its photo, so the title, tabs and X each have their own room).
 -- Words at least 30 pixels at 1080p and 21 on a phone, 18 points on a notched iPhone (Alan 2026-12-18): papers grown to fit.
@@ -268,7 +270,7 @@ function DeskHangar.new(playerGui, api)
 		plateSafe = say(plate, "Safe", "", pw * 0.08, ph * 0.5, pw * 0.84, ph * 0.42, ps)
 		-- Pit stop in the bottom-left corner (Alan 2026-12-18, his sketch): layers, each with its own soft shadow: the blue
 		-- paper, a big crayon wrench on it with "Pit stop" written on its handle, and under the wrench the plane you fly
-		-- named on a cream label. Every piece in shares of the button, so they grow and squish with it.
+		-- named on a pale blue label. Every piece in shares of the button, so they grow and squish with it.
 		local px, py, pwid, phei, size, nameSize = table.unpack(R.pit)
 		pit = PaperUI.button(row, "PitStop", "", "Pit stop", px, py, pwid, phei, -1, function() openSheet() end, size)
 		dress(pit, "blue")
@@ -288,7 +290,7 @@ function DeskHangar.new(playerGui, api)
 		pit.Label.Size, pit.Label.ZIndex = UDim2.fromScale(ww * (hx1 - hx0) / pwid, wh * (hy1 - hy0) / phei), 3
 		local lw, lh = pwid * 0.42, phei * W.label
 		local tag = holder(pit, "Name", (pwid - lw) / 2, phei * W.foot - lh, lw, lh)
-		dress(tag, "cream", 2) -- (TornPaper gives it its own shadow)
+		dress(tag, "paleBlue", 2) -- (the blue's own family a clear step lighter: design-theory 1.4; TornPaper gives it its shadow)
 		tag.Position, tag.Size, tag.ZIndex = UDim2.fromScale(0.5, (phei * W.foot - lh / 2) / phei), UDim2.fromScale(lw / pwid, lh / phei), 3
 		pitName = say(tag, "Plane", "", lw * 0.12, lh * 0.14, lw * 0.76, lh * 0.72, nameSize)
 		pitName.Position, pitName.Size = UDim2.fromScale(0.12, 0.14), UDim2.fromScale(0.76, 0.72)
