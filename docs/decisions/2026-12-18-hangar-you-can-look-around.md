@@ -1,7 +1,7 @@
 # The hangar you can look around: today's goals and your plane's bars on its walls
 
 **Decided:** 2026-12-18 (Alan)  
-**Status:** plan agreed; the cork board and pegboard built in the hangar (2026-12-18, `HangarWalls`), waiting on Alan's look; the rest not built
+**Status:** plan agreed; first boards (flat pictures on free-standing boards) refused; rebuild as 3D pieces on the walls with the plane 15 studs further back; the rest not built
 
 ## Decision
 - The pit stop desk screen felt "extremely empty", and "we lost the goals, today's goals" when Missions left the desk.
@@ -37,6 +37,13 @@
   **Invite friends and the friends tag fuse:** in the hangar the smiley tag (the invite bonus %) and Invite friends become
   one button; out flying it stays the faded tag that reminds you of the percentage. Rewards (the Treasure Map) comes back
   along the bottom. "I think that's kind of all we're missing."
+- **After the first build (same day), Alan: "not right at all ... it looks very bad"**, "horrible in low resolution". The
+  boards were flat pictures drawn on two free-standing boards turned to the camera (`HangarWalls`). His rulings: the
+  boards are **3D objects made of Roblox assets** (free Creator Store models first), **attached to the hangar's side
+  walls**; to make room, **the plane sits 15 studs further back in the hangar** (his pick of three: about 45 studs of
+  hangar in front of it instead of about 30; the desk camera, 24 behind the plane, ends about 2 studs inside the back
+  wall). At the normal view the boards' edges show at the sides; you read them by looking around (the camera step).
+  The live goals, bars and tap-to-open-Missions from the first build carry over.
 - Each player sees only their own hangar's boards (like the time capsule box). Props in the place file need his save go.
 - Order: concept pictures first (Alan, same day), then a desk-camera picture with the boards placed, then the camera, then
   the live boards. The camera is a camera moment: built on Fable (Alan switches the model).

@@ -17,11 +17,11 @@ Previous (marketing): [three clips final, page music next](handoff-2026-12-16-15
 
 [First Fold trails saved](handoff-2026-12-09-1629-trails-lane-first-fold-saved.md). Cloud version 1623 includes Dragon gold and ash, unpublished. Next check ordinary equipment with two players.
 
-[Current beta handoff](handoff-2026-12-18-0255-beta-lane-pit-stop-done-hangar-plan.md)
+[Current beta handoff](handoff-2026-12-18-0345-beta-lane-hangar-boards-rebuild-on-walls.md)
 
-★ START HERE (beta): goal: the beta is ready to open to strangers. The pit stop desk is built and checked in Play at PC and phone size (tap or flick the plane to fly; Alan's layered wrench Pit stop, uploaded; 1,031 tests). Next, Alan's hangar plan: goals on a cork board (left wall, tap opens Missions), your plane on a pegboard (right wall), Rewards and the fused Invite/friends button along the bottom; first a desk-camera picture beside his concepts for his OK; the look-around camera on Fable. Holds: uploads, place saves, publish, the live testers' list, the shop and prices, taking the screen while he is at the PC (a Play counts), new mechanics or numbers.
+★ START HERE (beta): goal: the beta is ready to open to strangers. Alan refused the first hangar boards (flat pictures on two stands facing the camera: "very bad"). His rulings: real 3D pieces from Roblox assets (Creator Store first) fixed to the hangar's side walls, and the plane 15 studs further back to make room. Next: move the plane back and show the desk view, then the boards on the walls, his look. Holds: uploads, place saves, publish, the live testers' list, the shop and prices, taking the screen while he is at the PC (a Play counts), new mechanics or numbers.
 
-Previous (beta): [pit stop built, the plane becomes the launch](handoff-2026-12-18-0115-beta-lane-pit-stop-built-launch-is-the-plane.md)
+Previous (beta): [pit stop done, hangar plan](handoff-2026-12-18-0255-beta-lane-pit-stop-done-hangar-plan.md)
 
 ★ START HERE (skins, small fixes): [Race Car and Shark Jet have their shadow back, skins that load in flight sit right](handoff-2026-12-16-0403-skins-lane-shadow-and-in-flight-skins-fixed.md). Next: one look in First Fold when main is next synced there. Holds: code into First Fold, saves, publishing.
 
