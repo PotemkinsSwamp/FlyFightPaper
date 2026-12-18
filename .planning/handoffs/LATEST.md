@@ -1,6 +1,8 @@
 # Latest FlyFightPaper handoffs
 
-START HERE for [paint and fissures](handoff-2026-12-18-update-one-lane-crystal-fissures.md).
+START HERE for [translucent crystal](handoff-2026-12-18-update-one-lane-crystal-spread.md).
+
+Previous [paint and fissures](handoff-2026-12-18-update-one-lane-crystal-fissures.md).
 
 Previous [crystal growth](handoff-2026-12-18-update-one-lane-crystal-growth.md).
 

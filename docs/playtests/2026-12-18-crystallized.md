@@ -41,3 +41,13 @@ Three waves of 12 simulated simultaneous folds at each setting in the same Studi
 | Forced low | 158 | 3 to 4 ms | 0.25 to 0.27 ms | 5388.34 / 5389.52 / 5367.75 | 218.56 / 218.55 |
 
 Both finished with zero active effects, loaded renderers or pooled parts. Actual mobile hardware and a second player remain untested.
+
+## Translucent spread
+
+Replaced the dark strips and bright center lines with faceted cores and raised sides that separate. The first wide layers extended beyond the wing tips. Checked the revised Wind-Up Rex from above and the side, then watched the spread on the starter kit in the pilot camera. The red paper remained visible. Fold Cam took over around 2.84 seconds after onset.
+
+Full and reduced versions of all 19 shape tests passed, including opening depth, translucent spread, original materials and cleanup. Visual review was limited to the paper plane and Rex. The layers are a visual effect over the intact hull.
+
+Three local waves of 12 simulated folds per setting in Lab. Normal peaked at 376 visible parts, with 10 to 19 ms startup and 1.72 to 2.22 ms per step. Total client memory in MB went from 5374.87 to a sampled peak of 5376.40 and ended at 5375.96. Parts went from 222.65 to 223.72 MB. Forced low peaked at 162 parts, startup 5 to 10 ms and 0.74 to 1.08 ms per step. Total MB went from 5372.94 to 5373.15 and ended at 5370.76. Parts went from 223.16 to 223.40 MB. Both cleared all effects, renderers and pooled parts.
+
+The Lab run was below the 60 FPS goal. The normal waves recorded 78 to 93 frames in just over three seconds. The desk measured about 22 FPS over two seconds with the effect idle afterward. This run cannot isolate the cause. Recheck frame rate on an unloaded machine before release. No second client or mobile check.

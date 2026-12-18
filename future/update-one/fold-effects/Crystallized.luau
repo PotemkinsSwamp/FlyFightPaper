@@ -28,8 +28,8 @@ function Gem.keep(p)
     return n:match("^body%-") or n:match("^nose%-") or n:match("^wings%-") or n:match("^tail%-")
 end
 
-local function take(v,key,template)
-    local p=props.take(key,template,v.group)
+local function take(v,key,template,class)
+    local p=props.take(key,template,v.group,class)
     p.Transparency=1
     table.insert(v.parts,p)
     return p
@@ -197,43 +197,119 @@ local function grow(v)
     return sites
 end
 
--- A dark hairline opens first. A thinner light rises inside the split
--- before the first shards force their way through at the same roots.
-local splitInk=rgb(22,10,42)
+-- A buried splinter opens the surface. Two uneven cut faces lift away
+-- from it, then spread sideways. All three share Shard Dust's faceted mesh.
+local function facet(v,name)
+    local mesh=shapes.crystal_chip
+    if mesh then return take(v,name,mesh.part) end
+    return take(v,"CrystalWedge",nil,"WedgePart")
+end
+
 local function split(v,a,b,start,width,branch)
     local d=b-a
     if d.Magnitude<=.035 then return end
-    local dark=take(v,"GemFault")
-    dark.Material=Enum.Material.SmoothPlastic
-    dark.Color=splitInk
-    local core=take(v,"GemLight")
-    core.Material=Enum.Material.Neon
+    local p=facet(v,"GemFault")
+    p.Material=Enum.Material.SmoothPlastic
+    p.Reflectance=.045
     local normal=math.abs(d.Unit.Y)>.99 and Vector3.xAxis or Vector3.yAxis
-    table.insert(v.lines,{p=dark,core=core,basis=CFrame.lookAt(a,b,normal),len=d.Magnitude,
-        start=start,w=width*v.unit,branch=branch,
-        color=ice:Lerp(violet,ramp(math.abs(b.X)/v.half)*.82)})
+    local across=ramp(math.abs(a.X+b.X)*.5/v.half)
+    local q={p=p,basis=CFrame.lookAt(a,b,normal),len=d.Magnitude,start=start,w=width*v.unit,
+        color=ice:Lerp(violet,across*.82),banks={},roll=range(-.65,.65)}
+    if not branch then
+        for _,side in {-1,1} do
+            if v.cheap and side==1 then break end
+            local bank=facet(v,"GemBank")
+            bank.Material=Enum.Material.SmoothPlastic
+            bank.Reflectance=.105
+            table.insert(q.banks,{p=bank,side=side,depth=range(.27,.49)*v.unit,
+                lean=range(.32,.68),reach=range(.95,1.75)*v.unit,
+                color=white:Lerp(ink(across),range(.21,.57))})
+        end
+    end
+    table.insert(v.lines,q)
 end
+
+-- The leading edges are thin and clear. As they overlap the denser
+-- crystal on the inside, the original paint shows through progressively less.
+local function mantle(v,sites)
+    -- Aim along the actual airframe. A long axis blind to the outline can
+    -- leave a square-looking overhang beyond a narrow wing or split tail.
+    local function growFace(g,a,b,width,depth,waitTime,alpha)
+        local d=b-a
+        if d.Magnitude<.18*v.unit then return end
+        local p=facet(v,"GemFront")
+        p.Material=Enum.Material.SmoothPlastic
+        p.Reflectance=.09
+        local basis=CFrame.lookAt(a,b)*R(0,0,range(-.19,.19))
+        local hue=ramp(math.abs(a.X+b.X)*.5/v.half)
+        table.insert(v.fronts,{p=p,basis=basis,start=.12+g.t*.75+waitTime,
+            depth=depth*v.unit,width=width*v.unit*range(.92,1.06),len=d.Magnitude*1.27,
+            color=white:Lerp(ink(hue),.38),opacity=alpha})
+    end
+    local function point(u,x,sign)
+        local pos,floor=surface(v,u,x)
+        return V(pos.X,(sign<0 and floor or pos.Y)+.085*v.unit*sign,pos.Z)
+    end
+    local widest=1
+    for i=2,15 do
+        if v.widths[i]>=v.widths[widest] then widest=i end
+    end
+    local wingEnd=math.clamp((widest-1)/16,.56,.845)
+    for i,g in sites do
+        local hand=if g.base.X<0 then -1 else 1
+        local a=point(g.u,g.x,g.sign)
+        if i==1 then
+            growFace(g,a,point(.24,0,1),4.15,1.88,0,.51)
+            growFace(g,a,point(.845,0,1),4.77,1.85,.09,.49)
+        elseif i==2 or i==3 then
+            local endU=i==2 and .008 or .988
+            local tip=point(endU,0,1)
+            growFace(g,a,tip,i==2 and 3.25 or 3.6,1.76,.13,.46)
+            if not v.cheap then
+                local low=point(endU,0,-1)
+                growFace(g,point(g.u,0,-1),low,3.04,1.82,.20,.36)
+            end
+        elseif g.sign<0 then
+            local edge=math.abs(g.x)>.25
+            local dest=if edge then point(wingEnd,hand*.91,-1) else point(g.u<.5 and .17 or .91,0,-1)
+            growFace(g,a,dest,3.6,1.17,.07,.31)
+        elseif not g.parent then
+            growFace(g,a,point(wingEnd,hand*.99,1),3.82,1.28,.08,.46)
+            if not v.cheap then
+                growFace(g,a,point(wingEnd-.22,hand*.88,1),3.28,1.17,.17,.39)
+            end
+        else
+            local u=if g.parent.parent then wingEnd-.20 else wingEnd-.012
+            local tip=point(u,hand*.94,1)
+            -- Trace back toward the shoulder so the narrow wing tip gets a
+            -- taper instead of a large, flat projection beyond its edge.
+            local inner=point(g.u,hand*.36,1)
+            growFace(g,inner:Lerp(a,.30),tip,2.92,1.32,.12,.43)
+        end
+    end
+end
+
 local function veins(v,sites)
     for i=2,#sites do
         local target=sites[i]
         if target.sign<0 then continue end
         local origin=target.parent or sites[1]
-        local count=if v.cheap then 2 else 5
+        local count=if v.cheap then (target.parent and 1 or 2) else 3
         local start=.015+origin.t*.78
         local step=math.max(.023,(target.t*.78-start+.10)/count)
         local a=surface(v,origin.u,origin.x)
         local du,dx=target.u-origin.u,target.x-origin.x
-        local branchAt=rng:NextInteger(2,4)
+        local branchAt=rng:NextInteger(1,2)
         local gain=target.parent and .75 or 1
         for j=1,count do
             -- Unevenly spaced bends perpendicular to this particular split.
             local t=if j==count then 1 else (j+range(-.29,.29))/count
-            local offset=if j==count then 0 else range(-.147,.147)
+            local offset=if j==count then 0 else range(-.121,.121)
             local u=origin.u+du*t+offset*dx*.52
             local x=origin.x+dx*t-offset*du*2.4
             local b=surface(v,u,x)
             local at=start+(j-1)*step
-            local width=gain*(range(.14,.23)+.15*math.abs(2*t-1))
+            local width=gain*(range(.22,.32)+.19*math.abs(2*t-1))
             split(v,a,b,at,width)
             if not v.cheap and not target.parent and j==branchAt then
                 local sign=offset<0 and -1 or 1
@@ -241,8 +317,8 @@ local function veins(v,sites)
                 local bendX=math.clamp(x-du*sign*.40+dx*.10,-.78,.78)
                 local elbow=surface(v,bendU,bendX)
                 local tip=surface(v,bendU+du*.11,bendX+dx*.095)
-                split(v,b,elbow,at+.05,.115,true)
-                split(v,elbow,tip,at+.09,.052,true)
+                split(v,b,elbow,at+.05,.165,true)
+                split(v,elbow,tip,at+.09,.081,true)
             end
             a=b
         end
@@ -268,24 +344,39 @@ local function freeze(v,t)
         p.Material=if (k<.67 or flash>.55) then Enum.Material.Neon else Enum.Material.SmoothPlastic
         p.Transparency=1-k*(q.main and .97 or .89)
     end
+    local surge=ease((t-crack)/.26)
     for _,q in v.lines do
         local age=t-q.start
         if age<=0 then continue end
-        local length=q.len*ease(age/.068)
-        local open=ease((age-.07)/.17)
-        local heat=ease((age-.12)/.12)
-        local surge=ease((t-crack)/.26)
-        local w=q.w*(.20+.80*open+.22*surge+.24*flash)
-        local center=frame*q.basis*C(0,.022*v.unit,-length*.5)
-        q.p.CFrame=center
-        q.p.Size=V(w,.047*v.unit,length+w*.71)
+        local length=q.len*ease(age/.086)
+        local open=ease((age-.052)/.20)
+        local heat=ease((age-.125)/.16)
+        local spread=ease((age-.16)/.48)
+        local w=q.w*(.19+.81*open+.17*surge+.23*flash)
+        local center=frame*q.basis*C(0,.07*w,-length*.5)
+        q.p.CFrame=center*R(0,0,q.roll)
+        q.p.Size=V(w,w*1.23,length*1.26+w*.72)
+        q.p.Color=rgb(32,12,67):Lerp(q.color,heat):Lerp(white,surge*.36+flash*.64)
+        q.p.Material=if heat>.48 then Enum.Material.Neon else Enum.Material.SmoothPlastic
         q.p.Transparency=0
-        if heat>0 then
-            q.core.CFrame=center*C(0,.031*v.unit,0)
-            q.core.Size=V(w*(.32+.24*surge+.22*flash),.025*v.unit,length+w*.34)
-            q.core.Transparency=1-heat*(q.branch and .52 or 1)
-            q.core.Color=q.color:Lerp(white,.46*surge+.54*flash)
+        for _,bank in q.banks do
+            local side=bank.side
+            local reach=q.w*.49+bank.reach*spread
+            local depth=bank.depth*(open+.95*spread)
+            -- Roll the banks apart and expose the luminous cleft between them.
+            bank.p.CFrame=center*C(side*(w*.31+reach*.41),depth*.19,0)*R(0,0,-side*bank.lean*(open-.6*spread))
+            bank.p.Size=V(reach,math.max(.012,depth),length*(1.38+spread*.61)+w)
+            bank.p.Color=bank.color:Lerp(white,flash)
+            bank.p.Transparency=1-open*(.84-.29*spread)
         end
+    end
+    for _,q in v.fronts do
+        local k=ease((t-q.start)/.57)
+        if k<=0 then continue end
+        q.p.Size=V(q.width*k^.69,q.depth*k^.53,q.len*k)
+        q.p.CFrame=frame*q.basis*C(0,0,-q.len*k*.338)
+        q.p.Color=q.color:Lerp(white,flash*.84)
+        q.p.Transparency=1-q.opacity*(k^.63)*(.85+.15*surge+.41*flash)
     end
 end
 
@@ -293,7 +384,11 @@ local function release(v)
     v.broken=true
     for _,b in v.hull do b.p:Destroy() end
     table.clear(v.hull)
-    for _,q in v.lines do q.p.Transparency=1 q.core.Transparency=1 end
+    for _,q in v.lines do
+        q.p.Transparency=1
+        for _,bank in q.banks do bank.p.Transparency=1 end
+    end
+    for _,q in v.fronts do q.p.Transparency=1 end
     for _,q in v.gems do
         q.pos=v.locked:PointToWorldSpace(q.localPos)
         q.velocity=v.locked:VectorToWorldSpace(q.vel)
@@ -389,7 +484,7 @@ end
 function Gem.start(model,cf,parts,parent,cheap)
     local group=Instance.new("Folder",parent)
     group.Name="Crystallized"
-    local v={group=group,cheap=cheap,parts={},hull={},gems={},lines={},cue=1,elapsed=0,
+    local v={group=group,cheap=cheap,parts={},hull={},gems={},lines={},fronts={},cue=1,elapsed=0,
         mine=model.Name==myId and not props.preview}
     measure(v,parts,cf,model:GetAttribute("Skin") or "paper")
     local f=cf.LookVector*V(1,0,1)
@@ -397,7 +492,9 @@ function Gem.start(model,cf,parts,parent,cheap)
     v.locked=CFrame.lookAt(v.at,v.at+(f.Magnitude>.01 and f.Unit or -Vector3.zAxis))*R(.23,-.40,-.14)
     v.lightDir=v.locked:VectorToWorldSpace(V(-.42,.81,.42).Unit)
     v.focus=v.at
-    veins(v,grow(v))
+    local sites=grow(v)
+    veins(v,sites)
+    mantle(v,sites)
     local lamp=Instance.new("Part")
     lamp.Name="CrystalHeart"
     lamp.Transparency=1

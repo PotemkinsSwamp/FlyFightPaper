@@ -42,9 +42,15 @@ local function test(id,detailed)
   Folds.step(v.start+.09)
   local fault=v.lines[1]
   local width=fault.p.Size.X
-  assert(fault.p.Transparency==0 and fault.core.Transparency==1,id.." missing first split")
+  local bank=fault.banks[1].p
+  local front=v.fronts[1].p
+  assert(fault.p.Transparency==0 and front.Transparency==1,id.." missing first split")
+  assert(#fault.banks==(v.cheap and 1 or 2),id.." missing bank")
   Folds.step(v.start+.30)
-  assert(fault.core.Transparency<.1 and fault.p.Size.X>width*2,id.." split did not open")
+  assert(fault.p.Material==Enum.Material.Neon and fault.p.Size.X>width*2,id.." split did not open")
+  assert(bank.Size.Y>.15*v.unit and bank.Transparency<.5,id.." flat crystal lip")
+  local reach,opacity=front.Size.X,1-front.Transparency
+  assert(opacity>0 and opacity<.45,id.." opaque crystal front")
   for _,q in v.gems do assert(q.p.Transparency==1,id.." grew before the opening") end
   local sample=.42
   Folds.step(v.start+sample)
@@ -72,6 +78,10 @@ local function test(id,detailed)
   Folds.step(v.start+1.36)
   assert(pose:FuzzyEq(v.hull[1].p.CFrame,.001),id.." moved during hold")
   assert(fault.p.Transparency<.1 and not v.broken)
+  assert(front.Size.X>reach*2 and 1-front.Transparency>opacity,id.." growth stopped at split")
+  for _,q in v.fronts do
+   assert(q.p.Transparency>.25 and q.p.Transparency<.85 and q.p.Size.Y>.35*v.unit,id.." missing translucent crystal")
+  end
   for p,saved in original do
    assert(p.Color==saved.color and p.Material==saved.mat and p.Transparency==saved.alpha,id.." changed finish")
    if saved.tex then assert(saved.tex==p.TextureID,id.." removed paint") end
@@ -79,7 +89,11 @@ local function test(id,detailed)
   end
   Folds.step(v.start+1.6)
   assert(v.broken and #v.hull==0)
-  for _,q in v.lines do assert(q.p.Transparency==1 and q.core.Transparency==1) end
+  for _,q in v.lines do
+   assert(q.p.Transparency==1)
+   for _,edge in q.banks do assert(edge.p.Transparency==1) end
+  end
+  for _,q in v.fronts do assert(q.p.Transparency==1) end
   if detailed then
    assert(not v.cheap,id.." full check needs normal quality")
    out[id]={reduced=out[id],full=#v.gems}
