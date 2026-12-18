@@ -2,13 +2,17 @@
 
 [Try Looks](Looks.html) in this checkout with the existing hangar assets. Open Skins or Trails, scroll, switch to another tab and switch back. The preview and Owned only filter stay with the category. The sample collection and locks are illustrative. Equipping in this mockup changes nothing in the game. Replay steps through the concept poses. Only the inside of the Looks page is interactive. The local vault copy of Kalam Bold is optional.
 
-## Proposed play
+## Jack in the Box review
 
-The pilot credited with the fold supplies the effect. Both pilots see it on the defeated plane. Keep control with the winner. Show the gag before the folded pilot's camera leaves at 0.9 seconds. Give the winner the option to revisit it from the match report. Retain the classic effect for crashes without a credited pilot.
+[Interactive part map](Jack.html) and [printable measurement sheet](Jack.pdf). The projected pixel dimensions come from the existing concept. The hidden dimensions, plane fit, hinge positions and timings are proposals for review. The base stays level. The lid hides the costume change. The folded plane itself comes out on the spring.
+
+## Current play rule
+
+The pilot credited with the fold supplies the effect. Both pilots see it on the defeated plane. Keep control with the winner. [The current fold system](../../fold-effects/README.md) waits for the effect to finish before the camera changes subjects. Uncredited crashes use the folded pilot's own choice.
 
 ## Season proposals
 
-Alan wants [Stuffing Burst](../stuffing-burst.png) on Free 35 and a second fold effect on Premium 45. Decide where the Teddy Bear stamp goes before changing the prize table. The mockup includes both Stage 45 candidates for comparison. Gold Star and Red Pen are examples only.
+FlightTest has [Stuffing Burst](../stuffing-burst.png) on Free 35 and the Teddy Bear stamp on Premium 35. A second effect is planned for Premium 45. The mockup includes both Stage 45 candidates for comparison. Gold Star and Red Pen are examples only.
 
 ## Art prompts
 

@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en"><meta charset="UTF-8"><title>Jack in the Box • Toybox Takeover</title>
+<style>
+*{box-sizing:border-box}
+@page{size:1440px 960px;margin:0}
+body{margin:0;background:#192f52;color:#172e4b;font:21px/1.3 'Segoe UI',Arial,sans-serif}
+@font-face{font-family:Kalam;src:local('Kalam Bold'),url('../../../../../Vault/PilotCards/Kalam-Bold.ttf');font-weight:700}
+section{width:1440px;height:960px;background:#fffbee;padding:36px 49px 32px;position:relative;margin:0 auto 24px;break-after:page;overflow:hidden}
+section:last-child{break-after:auto}
+header{display:flex;align-items:center;gap:22px;height:78px;margin-bottom:14px}
+h1,h2,h3,p{margin:0}
+h1{font:700 52px/1.08 Kalam,'Segoe UI',sans-serif;letter-spacing:-1.1px}
+h2{font:700 27px/1.25 Kalam,'Segoe UI',sans-serif}
+header b,.badge,button{font:bold 17px 'Segoe UI',sans-serif;padding:9px 15px;background:#ffda62;color:#192e4b;transform:rotate(-1deg);letter-spacing:1px;border:0}
+header aside{margin-left:auto;font:600 19px 'Segoe UI';color:#27568c}
+figure{margin:0;position:relative;overflow:hidden}figure img{width:100%;display:block}svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+header button{cursor:pointer;background:#194987;color:white;transform:none;border-radius:7px}
+main{display:flex;gap:26px;align-items:start}
+#picture{width:1052px;box-shadow:0 2px 6px #0002;border:6px solid white;transform:rotate(-.22deg)}
+nav{display:grid;grid-template-columns:1fr;gap:3px;flex:1;padding:5px 0}
+nav button{padding:3px 5px;display:flex;align-items:center;gap:13px;cursor:pointer;font-size:18px;background:none;text-align:left;letter-spacing:0;transform:none}
+nav button:is(:hover,.on){background:#ffe58a;border-radius:6px}
+i{display:inline-flex;font:700 17px 'Segoe UI';border-radius:50%;width:28px;height:28px;align-items:center;justify-content:center;background:#184681;color:white;font-style:normal;flex-shrink:0}
+#info{background:#e5eff5;border-left:8px solid #174183;padding:13px 23px;margin-top:13px;min-height:104px;font-size:21px}
+#info b{font-size:23px;line-height:1.6}
+footer{position:absolute;bottom:22px;left:49px;right:49px;border-top:2px solid #cfdae0;display:flex;justify-content:space-between;align-items:center;padding-top:9px;font:600 16px/1.15 'Segoe UI';color:#3b5870}
+table{border-collapse:collapse;width:100%;table-layout:fixed}
+th{text-align:left;padding:9px 10px;background:#1c487c;color:white;font-size:17px;letter-spacing:.4px}
+td{border-bottom:1px solid #c5d1d0;padding:7px 10px;height:82px;font-size:17.4px;line-height:1.24}
+td strong{font-size:18.5px}td:nth-child(4){font-size:17px}
+td small{display:block;font-size:16px;color:#355f83;line-height:1.3}
+tr:nth-child(even){background:#f5f0de}
+.row{display:flex;gap:10px;align-items:center}
+td:nth-child(n+5){font-size:15.5px;font-weight:600}
+p.sub{font-size:19px;margin-bottom:19px}
+.cards h1{font-size:46px}.cards header{margin-bottom:1px}
+.line{padding:14px 0;font-size:18px;color:#35516d}
+.frames{position:relative;height:232px;overflow:hidden;border:5px solid white;box-shadow:0 2px 6px #0002}
+.frames img{width:100%;position:absolute;bottom:0}
+.notes{display:grid;grid-template-columns:1.08fr 1fr;column-gap:36px;margin-top:17px}
+.beat{display:grid;grid-template-columns:141px 1fr;gap:10px;border-bottom:1px solid #c4d4d5;padding:7px 0;font-size:18.5px}
+.beat b{font-weight:700;color:#245280}
+.call{background:#e7eff3;border-left:7px solid #255884;margin-top:9px;padding:9px 17px;font-size:17.5px}
+.call b{display:block;font-size:19.5px;margin-bottom:4px}
+.call:nth-child(3){background:#fff0c0;border-color:#e29c21}
+.call:nth-child(4){background:#fce8df;border-color:#bc4029}
+@media print{*{print-color-adjust:exact;-webkit-print-color-adjust:exact}section{margin:0}header button{display:none}}
+</style>
+<section>
+<header><b>TOYBOX TAKEOVER</b><h1>Jack in the Box</h1><aside>Fold effect study &nbsp; / &nbsp; 1672 × 941 px</aside><button id="toggle">Original art</button></header>
+<main><figure id="picture"><img alt="Jack in the Box reference, hero and three action poses" src="jack-in-the-box.png"><svg viewBox="0 0 1672 941"></svg></figure><nav></nav></main>
+<div id="info"></div>
+<footer><span>FLIGHTTEST &nbsp; / &nbsp; Concept only</span><span>01 &nbsp; • &nbsp; Reference map</span></footer>
+</section>
+<div id="measurements"></div>
+<section>
+<header><b>04 &nbsp; / &nbsp; TIMING</b><h1>Wind it once. Make the plane the joke.</h1><aside>2.60 seconds</aside></header>
+<figure class="frames"><img src="jack-in-the-box.png" alt="Capture, close and pop"></figure>
+<div class="notes">
+<div><h2>One base, four walls and a lid</h2>
+<div class="beat"><b>0.00 – 0.20</b><span>The floor catches the plane. The walls lie flat. The lid extends beyond the back wall.</span></div>
+<div class="beat"><b>0.20 – 0.63</b><span>Front and back lift. Sides follow 0.04 s later as the plane compresses. Stop at 90°.</span></div>
+<div class="beat"><b>0.63 – 0.81</b><span>Tuck in the wings. Shut the lid. Extend the crank once its wall clears the floor.</span></div>
+<div class="beat"><b>0.81 – 1.25</b><span>Turn the handle through exactly 360°. Give the box two tiny kicks. Stop the handle, then ding.</span></div>
+<div class="beat"><b>1.25 – 1.39</b><span>Pause just long enough to hear the ding.</span></div>
+<div class="beat"><b>1.39 – 1.83</b><span>Open the lid before the cap reaches the rim. The coil pushes straight up, then bends out to the side. Confetti follows.</span></div>
+<div class="beat"><b>1.83 – 2.60</b><span>Two diminishing rebounds. Bells lag the tips. Hold the face in view for the final beat. Clear the prop, then release Fold Cam.</span></div>
+</div>
+<div><h2>Four decisions for the first test</h2>
+<div class="call"><b>1 &nbsp; The flat opening wins.</b>Start earlier than the drawing, with the box flat. Keep the base level and fixed at the fold point. Check clearance near scenery.</div>
+<div class="call"><b>2 &nbsp; Fit the plane to the gag.</b>The hero shows a plane about 2.6 front widths long. The small pop shows roughly 1.8. Use the smaller framing to start. Preserve the skin and scale the entire display copy together.</div>
+<div class="call"><b>3 &nbsp; Keep the same skin on both sides of the lid.</b>Attach nose to tip, band to crown and coil under the body. Move the whole dressed plane together. Check large weapons and unusual shapes.</div>
+<div class="call"><b>4 &nbsp; Give both planes room.</b>Use a three-quarter view from the crank side. Keep the plane in profile. Leave the attacker in control. Preserve the four-second return.</div>
+</div></div>
+<footer><span>Sound cues &nbsp; / &nbsp; Wood clack, ratchet, ding, boing, two bell ticks</span><span>04 &nbsp; • &nbsp; Motion plan</span></footer>
+</section>
+<script>
+const rows=[["Floor","1 base","Bottom seam 242 × 16","1.00 × 1.00 × .060","Inside the walls. Center the spring socket on the floor. The front hides it.","Rim","Hidden","Hidden",[[994,591,955,621]],[1414,919]],["Blue walls","4 panels","Front 215 × 173","1.00 × .82 × .055","Blue wooden insert, framed on each edge. Shorten side edges to fit between the front and back. Each pivots 90°.","2 seen","2 seen","2 seen",[[950,461,891,466]],[308,872,808,902,1350,878]],["Red frame","4 rails per panel","Rails 18–26 thick","Rail width .080","Soft red painted rails travel with their own wall. Trim the corners so adjacent rails meet without flashing.","Visible","Visible","Visible",[[1142,534,1166,568]],[385,888,852,845,1441,870]],["Gold star","1 front badge","145 × 149","Width .56 • relief .035","Five thick points on the front panel. Reuse the solid star from Stuffing Burst at a larger size.","Front","Front","Front",[[1021,496,1020,494]],[340,858,787,855,1385,864]],["Lid","1 panel + 4 rails","Outer 232 × 260","1.02 × 1.02 × .065","Blue inset with rounded red surround. Opens about 112° from closed. The last frame needs clearance behind the coil.","Open","Shut","Open",[[1255,217,1266,211]],[426,741,806,775,1464,761]],["Hinges","2 sets","Each 53 × 34","Width .21 • barrel .055","Two gold hinge barrels with flat leaves. A single pivot line joins them along the back rim. Space the centers .44 apart.","Pair","Hidden","Pair",[[1156,313,1178,281],[1261,343,1327,346]],[378,785,1443,805]],["Crank hub","1 disc","54 × 75","Diameter .26 • depth .045","Brass, round with a shallow lip. Right wall center. Only the shaft and arm rotate.","Right","Right","Right",[[1227,502,1211,545]],[426,865,884,862,1464,872]],["Bent crank","1 arm • 2 elbows","Hub to ball 164 right, 44 up","Throw .29 • rod .056","Gold rod with a dogleg, offset from the wall. One full turn. End pointing up as in the drawing.","Raised","Raised","Raised",[[1308,478,1303,440]],[452,841,922,844,1494,860]],["Red handle","1 ball","74 × 74","Diameter .28","Glossy wood. Attach to the end of the arm. A short outward neck keeps it clear of the moving wall.","Seen","Seen","Seen",[[1384,456,1445,474]],[484,840,949,841,1529,853]],["Coil","1 steel spring","Reach 303 • wire 19–24","Outer Ø .41 • wire .075","About five visible turns. Pin its lower end inside the base and the upper end below the body. Only the upper end travels.","Inside","Inside","Out",[[943,308,983,267]],[1376,799]],["Plane","1 visual copy","Tip to tail ≈ 668","Reveal span ≤ 1.85","Keep the actual skin, gear, colors and proportions. Compress the display copy as the walls rise. The lid hides the hat change.","Plain","Pinched","Dressed",[[578,282,562,302]],[174,753,703,816,1232,763]],["Clown nose","1 sphere","92 × 90","Ø .34 max • 14% of plane","Shiny red. Center it on the actual nose point. Sink part of the ball over the tip so they stay in contact.","Absent","Hidden","Seen",[[240,262,181,231]],[1156,741]],["Hat band","1 rolled trim","223 × 34 along curve","Width .82 • roll .075","Warm yellow. Follow the crown, with a fitted opening for each head shape. Never use the tallest accessory as the crown.","Absent","Hidden","Seen",[[565,168,542,202]],[1260,721]],["Cap points","2 bent horns","Red 201 × 163 • yellow 228 × 153","Rise .59 • span 1.52","Red left and yellow right, with contrasting undersides. Overlap rounded, tapering fabric sections. Tips lean down to the bells.","Absent","Hidden","Both",[[504,62,484,35],[711,103,728,60]],[1251,688,1304,696]],["Bells","2 brass balls","71 × 65 and 68 × 64","Diameter .25","A ball and inset dark slit at each tip. Give the bells a delayed wobble that dies away on the second bounce.","Absent","Hidden","Pair",[[408,115,353,93],[810,168,862,129]],[1206,700,1342,715]],["Confetti","10 slips + 2 stars","Slips 43–79 • stars ≈ 100","Slip .17–.30 • star .30","Red, blue and yellow paper. Thin solid pieces pop from the opening and arc down. The drawing omits these in the small views.","Absent","Absent","Omitted",[[950,109,1001,78],[1090,71,1159,55],[592,467,528,492]],[]]]
+const tag=n=>'<i>'+n+'</i>'
+const intro='<b>Read the drawing in four groups</b><br>Red numbers mark the case, blue the mechanism, green the dressed plane and violet the confetti. The HTML sheet lets you select a part to find it in each pose. Measurements follow.'
+const ink=i=>i<5?'#b62928':i<10?'#163f83':i<15?'#126049':'#693896'
+const labels=document.querySelector('nav'), svg=document.querySelector('svg'), info=document.getElementById('info')
+let picked=-1
+function select(i){
+ picked=i
+ let s=''
+ rows.forEach((r,j)=>{
+  labels.children[j].classList.toggle('on',j===i)
+  if(i!==-1&&i!==j)return
+  const node=(x,y,a,b,size)=>'<g><path d="M'+x+' '+y+'L'+a+' '+b+'" stroke="white" stroke-width="5"/><path d="M'+x+' '+y+'L'+a+' '+b+'" stroke="#102a44" stroke-width="2"/><circle cx="'+a+'" cy="'+b+'" r="'+size+'" fill="'+ink(j)+'" stroke="white" stroke-width="3"/><text x="'+a+'" y="'+(b+size*.36)+'" text-anchor="middle" fill="white" font-family="Arial" font-weight="bold" font-size="'+size*1.11+'">'+(j+1)+'</text></g>'
+  for(let m=0;m<r[8].length;m++)if(i!==-1||m===0)s+=node(...r[8][m],20)
+  if(i===j)for(let m=0;m<r[9].length;m+=2)s+=node(r[9][m],r[9][m+1],r[9][m],r[9][m+1],14)
+ })
+ svg.innerHTML=s
+ info.innerHTML=i<0?intro:'<b>'+rows[i][0]+' &nbsp; / &nbsp; '+rows[i][2]+' px &nbsp; / &nbsp; '+rows[i][3]+'</b><br>'+rows[i][4]
+ document.querySelector('#toggle').textContent=i===-2?'Show numbers':'Original art'
+}
+rows.forEach((r,i)=>{let b=document.createElement('button');b.innerHTML=tag(i+1)+r[0];b.querySelector('i').style.background=ink(i);b.onclick=()=>select(picked===i?-1:i);labels.append(b)})
+select(-1)
+document.querySelector('#toggle').onclick=()=>select(picked===-2?-1:-2)
+for(let i=0;i<2;i++){
+let group=rows.slice(8*i,8*i+8)
+document.getElementById('measurements').insertAdjacentHTML('beforeend','<section class="cards"><header><b>0'+(i+2)+' &nbsp; / &nbsp; DETAILS</b><h1>'+(i?'The reveal and the costume':'The case and the crank')+'</h1><aside>One box width = 1.00</aside></header><p class="sub">Pixel readings are approximate projections. The third column gives proposed proportions, including estimated depths hidden by the angle.</p><table><colgroup><col style="width:17%"><col style="width:15%"><col style="width:16%"><col style="width:32%"><col style="width:6.5%"><col style="width:6.5%"><col style="width:7%"></colgroup><tr><th>Piece</th><th>Drawing • px</th><th>Box units</th><th>Shape and motion</th><th>Catch</th><th>Shut</th><th>Pop</th></tr>'+group.map((r,j)=>'<tr><td><div class="row">'+tag(i*8+j+1)+'<div><strong>'+r[0]+'</strong><small>'+r[1]+'</small></div></div></td>'+r.slice(2,8).map(t=>'<td>'+t+'</td>').join('')+'</tr>').join('')+'</table><div class="line">'+(i?'The nose ball is about 14% of the visible plane length. Recheck the silhouette with a flat plane, a long snout and a wide saucer.':'The hero front top edge runs from (931, 357) to (1184, 425), about 262 px. Blue #1156CA, red #F82A2F, gold #FED721.')+'</div><footer><span>FLIGHTTEST &nbsp; / &nbsp; Proportions for review</span><span>0'+(i+2)+' &nbsp; • &nbsp; Part cards</span></footer></section>')
+}
+</script></html>
