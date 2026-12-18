@@ -1078,7 +1078,7 @@ return JSONTypes.map({
         ["fresh_plane_preserves_streak"] = false,
         ["full_refold_paper"] = 60,
         ["full_refold_preserves_streak"] = true,
-        ["hangar_back_studs"] = 84,
+        ["hangar_back_studs"] = 94,
         ["protected_seconds_per_life"] = 120,
         ["protection_refill_out_seconds"] = 120,
         ["refill_seconds"] = 2,

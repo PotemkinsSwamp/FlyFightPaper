@@ -34,6 +34,19 @@ local MOVE = Enum.BulkMoveMode.FireCFrameChanged
 
 local function flat(v) return (v * Vector3.new(1, 0, 1)).Unit end
 
+-- The desk-hangar `position` is inside, seen from above; nil away from one. (Its footprint, not a distance from its
+-- middle: the plane parks 25 studs behind it, `hangar_back_studs`.)
+function Throw.hangarAt(position)
+	local toys = workspace:FindFirstChild("Arena") and workspace.Arena:FindFirstChild("CityToys")
+	for _, toy in toys and toys:GetChildren() or {} do
+		if toy.Name == "desk-hangar" and toy:IsA("BasePart") then
+			local at = toy.CFrame:PointToObjectSpace(position)
+			if math.abs(at.X) < toy.Size.X / 2 and math.abs(at.Z) < toy.Size.Z / 2 then return toy end
+		end
+	end
+	return nil
+end
+
 -- The desk under a plane waiting at `spot` (its CFrame in the hangar, nose down the runway): the desk, its chair's
 -- seat, the hangar and chair models, and where the kid's hips sit (as AvatarService seats them). nil away from a desk.
 function Throw.stage(spot)
@@ -49,9 +62,8 @@ function Throw.stage(spot)
 	end
 	local chair = desk and arena:FindFirstChild("Chair" .. desk.Name:sub(5))
 	if not chair then return nil end
-	local hangar, chairMesh
+	local hangar, chairMesh = Throw.hangarAt(spot.Position), nil
 	for _, toy in toys:GetChildren() do
-		if toy.Name == "desk-hangar" and ((toy.Position - spot.Position) * Vector3.new(1, 0, 1)).Magnitude < 20 then hangar = toy end
 		if toy.Name == "school-chair" and ((toy.Position - chair.Position) * Vector3.new(1, 0, 1)).Magnitude < 30 then chairMesh = toy end
 	end
 	if not (hangar and chairMesh) then return nil end

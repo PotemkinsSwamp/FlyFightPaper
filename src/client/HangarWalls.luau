@@ -1,11 +1,11 @@
 -- Your own hangar while your plane is parked in it (Alan 2026-12-18, docs/decisions/2026-12-18-hangar-you-can-look-around.md).
--- The plane parks 15 studs further back to make room on the side walls ahead of it, so the desk camera (24 behind the
--- plane) sits just past the hangar's back wall: on your screen only, your hangar is drawn without its back (the launch
+-- The plane parks 25 studs behind the hangar's middle (10 from its back wall) to make room on the side walls ahead of it,
+-- so the desk camera (24 behind the plane) sits 14 studs past the hangar's back wall: on your screen only, your hangar is drawn without its back (the launch
 -- throw's cut shell, LaunchThrow.HANGAR_PIECES) while you are parked. The back is behind the camera.
 -- On its side walls, built like the picture Alan picked (.planning/hangar-look/boards-concept-on-screenshot.png): left a
 -- cork board of today's goals (tap: Missions), right a pegboard with a clipboard page of the plane on the desk (its name,
--- Health and Lift on the Pit stop sheet's scale) and two crayons on hooks. They hang flat on the walls near the hangar's mouth, the only
--- stretch of side wall a 16:9 screen shows from the desk. They only show when the place holds Assets.HangarBoards (Cork,
+-- Health and Lift on the Pit stop sheet's scale) and two crayons on hooks. They hang flat on the walls from 16.5 to 45.5 studs ahead of the plane
+-- (14.5 inside the mouth), the nearest stretch of side wall a 16:9 screen shows from the desk. They only show when the place holds Assets.HangarBoards (Cork,
 -- Pegboard, Clipboard: free Creator Store models 6798421007, 17236013245, 9329135728; .planning/hangar-look/
 -- prep-boards.lua), which no place or project file does yet. Only their owner sees them.
 local Root = game.ReplicatedStorage:WaitForChild("FlyFightPaper")
@@ -22,8 +22,8 @@ local LIFT = 5 -- each board's foot above the floor (the desk camera's eye is ab
 local LEAN = math.rad(7) -- boards lean in at the top as the wall curves in (about 3 studs in by 24 up)
 local BOARD, TALL = 29, 21 -- each board's width and height (taller than the models: room for words big enough to read from the desk)
 -- The boards' middles ahead of the plane. From the desk camera a 16:9 screen shows the side walls only from about 17.5
--- studs ahead of the plane to the mouth (50 ahead): the boards fill that stretch.
-local AHEAD = 31 -- (flat on the wall, 4.5 studs inside the mouth: Alan 2026-12-18, a board swung 10 degrees toward the camera "hanging off of the hangar way too much")
+-- studs ahead of the plane on (the mouth is 60 ahead): the boards start there.
+local AHEAD = 31 -- (flat on the wall: Alan 2026-12-18, a board swung 10 degrees toward the camera was "hanging off of the hangar way too much")
 local PPS = 40 -- picture pixels per stud on the paper
 local RED, BLUE, YELLOW, GREEN = Color3.fromRGB(215, 45, 40), Color3.fromRGB(40, 95, 205), Color3.fromRGB(240, 185, 30), Color3.fromRGB(45, 160, 75)
 local PURPLE = Color3.fromRGB(165, 49, 226) -- (the middle slip's pins: the picture's yellow pin vanishes on golden cork)
@@ -41,15 +41,6 @@ local CLIP = { w = 18.5, h = 17, x = -3.35 } -- the clipboard (studs), its middl
 local SHEET = { w = 720, h = 800, top = 150, left = 122, right = 678, slope = 1.95, title = 266, rows = { 431, 597 } }
 local NAME, ROW, CELL, GAP, DROP = 112, 84, 66, 5, 0.27 -- words and crayon cells (the picture's pixels); a line of words' box ends `DROP` of its size under its ruled line
 local CELLS = 5
-
--- The desk-hangar under the plane (as LaunchThrow.stage finds it), nil away from a desk.
-local function hangarAt(position)
-	local toys = workspace:FindFirstChild("Arena") and workspace.Arena:FindFirstChild("CityToys")
-	for _, toy in toys and toys:GetChildren() or {} do
-		if toy.Name == "desk-hangar" and toy:IsA("BasePart") and ((toy.Position - position) * Vector3.new(1, 0, 1)).Magnitude < 20 then return toy end
-	end
-	return nil
-end
 
 -- A board flat on the hangar's side wall (side -1 left, 1 right) `z` along the hangar, its foot LIFT up, leaning in
 -- with the wall; `size` its pivot box. The CFrame of its pivot (front toward the plane's side of the hangar; facing
@@ -388,7 +379,7 @@ function HangarWalls.new(playerGui, api)
 		end
 		if loading or open and (open.at - body.Position).Magnitude < 1 then return end
 		close()
-		local hangar = hangarAt(body.Position)
+		local hangar = Throw.hangarAt(body.Position)
 		if not hangar then return end
 		loading = true -- (the cut loads once when the game starts, LaunchThrow.start; a first desk before that waits here)
 		local pieces = Throw.hangarPieces(hangar)
