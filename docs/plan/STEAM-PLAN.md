@@ -608,7 +608,14 @@ My pick comes first.
 
 ### Small choices made while porting (Claude, 2026-12-15): say so if you want one different
 - **Emotes** can't be earned on Steam yet. On Roblox they cost Robux and their earning route waits for the beta's numbers; here they say "Not out yet".
-- **The Noob Blade** skin, its trail and guns: left out (Alan 2026-12-18).
+- **The Noob Blade** skin, its trail, guns and sounds: left out (Alan 2026-12-18). He asked the same evening whether it could come back with a better noob and the
+  real sounds. Roblox's own pages say no (read 2026-12-18): its classic blocky figure, and anything based on it, is only for use on Roblox and may not go into
+  another product without a licence, which they say they don't give to people who ask
+  ([name and logo guidelines](https://en.help.roblox.com/hc/en-us/articles/115001708126-Roblox-Name-and-Logo-Community-Usage-Guidelines)); whatever Roblox itself made
+  "may not be used outside of the Services", which covers the sword, the old tools and their sounds
+  ([terms](https://en.help.roblox.com/hc/en-us/articles/115004647846-Roblox-Terms-of-Use), 3.4). The "oof" is also claimed by its maker, Tommy Tallarico. A more
+  exact noob makes it worse. Offered instead: the same joke with our own pieces, your own student hanging on to a toy sword of our design and waving at the chaser.
+  **Before release, ask a lawyer** whether our own block students are far enough from Roblox's: Roblox says it decides what counts as based on its figures.
 - **Pick your student** sits behind the photo on the profile card, with a small pencil on it. Clicking one picks it at once.
 - **Quit** is a red X at the top right of the main menu; it asks once.
 - **The shop** shows only chests, without side tabs, until there is something to sell for money.
