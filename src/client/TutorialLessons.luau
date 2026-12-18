@@ -36,7 +36,7 @@ local function inFan(position)
 end
 
 local function launch()
- return {text="Click LAUNCH to take off!",key="Enter",
+ return {text="Click your plane to take off!",key="Enter",
   update=function(ctx)
    ctx.spotlight("Launch")
    return ctx.clicked("Launch") or (ctx.state~="DESK" and ctx.state~=nil)

@@ -2,8 +2,9 @@
 -- tutorial?" question): a brand-new account is led, not asked. The tutorial's crayon frame breathes round the one thing
 -- to press, the crayon arrow sits beside it, and one line on a sticky note waits in the free space beside that. Nothing
 -- dims, freezes or moves (a help note never moves the screen, Alan 2026-12-02). In order: Play on the main menu; at
--- the desk, Pit stop, Presets, Fighter, Fly this, then LAUNCH. LAUNCH (or Enter) at any point ends it, saved as
--- tipFirstVisit, with tipDesk (the desk's match tip says the same thing). New = no match played and not yet seen.
+-- the desk, Pit stop, Presets, Fighter, Fly this, then the plane (tap or flick it). Flying (or Space, Enter, A) at any
+-- point ends it, saved as tipFirstVisit, with tipDesk (the desk's match tip says the same thing). New = no match played
+-- and not yet seen.
 -- Studio saves nothing, so there it shows only after the dev button "Dev: first visit" (DevTools).
 local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
@@ -14,6 +15,7 @@ local Art = require(Root.Shared.UIAssets)
 local PaperUI = require(script.Parent.PaperUI)
 local ScreenFit = require(script.Parent.ScreenFit)
 local FirstVisit = { atMenu = false }
+local function say(text) return require(Root.Shared.TouchWords).say(text, require(script.Parent.TouchControls).active()) end -- ("Click" is "Tap" on a phone)
 
 local WORDS, PAD, TOP, BOTTOM = 44, 54, 70, 44 -- at 1080p: letters, the note's side margins, under its tape, its bottom
 local GAP = 70 + 75 + 34 -- at 1080p: a note beside its button stays clear of the arrow between them
@@ -37,12 +39,12 @@ local STEPS = {
 		return Vector2.new(low.X + size.X / 2, high.Y + GAP * s + size.Y / 2) end },
 	fly = { text = "Fly this puts it on your desk.", turn = -2, place = function(low, high, size, s)
 		return Vector2.new(high.X - size.X / 2, low.Y - GAP * s - size.Y / 2) end },
-	-- (its ring hugs the green paper, inside the button's box, clear of the hangar note's words above it)
-	launch = { text = "Press LAUNCH to fly!", turn = -3, room = Vector2.new(-26, 0), place = function(low, high, size, s)
+	-- (the ring goes round the plane and its plate: DeskHangar's tap area, Alan 2026-12-18)
+	launch = { text = "Click your plane to fly!", turn = -3, place = function(low, high, size, s)
 		return Vector2.new(low.X - 30 * s - size.X / 2, low.Y - 10 * s - size.Y / 2) end },
 }
 local profile, done = nil, false
-local studioFirst = false -- Studio: LAUNCH after the dev button starts a first match (its goal note)
+local studioFirst = false -- Studio: flying after the dev button starts a first match (its goal note)
 
 local function isNew()
 	if done then return false end
@@ -92,9 +94,9 @@ function FirstVisit.start(playerGui)
 	task.spawn(function()
 		for key, step in STEPS do
 			local params = Instance.new("GetTextBoundsParams")
-			params.Text, params.Font, params.Size, params.Width = step.text, PaperUI.font, WORDS, 1e5
+			params.Text, params.Font, params.Size, params.Width = say(step.text), PaperUI.font, WORDS, 1e5
 			local ok, bounds = pcall(TextService.GetTextBoundsAsync, TextService, params)
-			widths[key] = ok and bounds or Vector2.new(#step.text * WORDS * 0.5, WORDS * 1.35)
+			widths[key] = ok and bounds or Vector2.new(#say(step.text) * WORDS * 0.5, WORDS * 1.35)
 		end
 	end)
 
@@ -119,7 +121,7 @@ function FirstVisit.start(playerGui)
 		frame.Rotation, frame.SliceScale = 0.8 * math.sin(t * 2.3), 0.45 * s
 		-- The note: as big as its words, where its step puts it, a little turned.
 		local step = STEPS[key]
-		words.Text = step.text
+		words.Text = say(step.text)
 		local measured = widths[key]
 		local size = Vector2.new(measured.X + PAD * 2, TOP + measured.Y + BOTTOM) * s
 		note.Size, note.SliceScale, note.Rotation = UDim2.fromOffset(size.X, size.Y), 0.5 * s, step.turn -- (the tape's corner stays above the words)
@@ -145,7 +147,7 @@ function FirstVisit.desk(pieces)
 	desk = pieces
 end
 
--- LAUNCH was pressed (the desk's button or Enter): the first visit is over.
+-- The plane was launched (tapped, flicked, or Space, Enter or A): the first visit is over.
 function FirstVisit.launched()
 	if not isNew() then return end
 	done, studioFirst = true, true
@@ -162,7 +164,7 @@ FirstVisit.isNew = isNew
 -- Piece 5 (Alan 2026-12-02): one goal on screen in the first match, the main goal only: "Fold a plane", then "Finish the
 -- match", a crayon tick slapped on as each is done (a match that ends first ticks "Finish the match"). A sticky note in
 -- the top left (ScreenFit.topLeft) while you're out of the desk in a running round. First match = no match finished
--- yet; Studio saves nothing, so there it's the match after the dev button's LAUNCH.
+-- yet; Studio saves nothing, so there it's the match after the dev button's launch.
 local GOALS = { "Fold a plane", "Finish the match" }
 local GOAL_WORDS, GOAL_PAD, GOAL_TOP, GOAL_BOTTOM = 48, 44, 70, 40 -- at 1080p: letters, side margins, under the title, bottom
 local TICK, HOLD = Vector2.new(56, 51), 2 -- the tick's size at 1080p; seconds it shows before the next goal (or the end)

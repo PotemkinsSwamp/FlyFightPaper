@@ -1,7 +1,8 @@
 -- The desk as a pit stop (Alan 2026-12-17, docs/decisions/2026-12-17-desk-becomes-a-pit-stop.md, picked in the mock-up):
--- shown while your plane sits in its desk hangar. Only what a landing needs, along the bottom, so the runway, the match
--- strip and the kill feed stay in view: Pit stop (your plane's name on it) left of LAUNCH (the hangar's safety time on a
--- plate), Repair right of it only while you're hurt (a phone: above the friends tag's corner). Pit stop opens one sheet:
+-- shown while your plane sits in its desk hangar. Only what a landing needs, so the runway, the match strip and the kill
+-- feed stay in view: the plane itself is the launch (tap or flick it, or Space, Enter or A; a plate under it says so with
+-- the hangar's safety time), Pit stop (your plane's name on it) in the bottom-left corner, Repair in the bottom-right only
+-- while you're hurt (a phone: above the friends tag's corner; Alan 2026-12-18). Pit stop opens one sheet:
 -- your five loadouts or the six presets as photos taped on a strip of the desk's cork, the tapped plane's big photo and
 -- stats, Customize, Fresh plane and Fly this (free: health and wear carry over as a share, ServiceRules.carry). Rewards,
 -- Missions and Invite friends live on the Menu board (Menu's red count, MenuController). Builds only change at the desk
@@ -9,6 +10,8 @@
 local Players = game:GetService("Players")
 local HttpService = game:GetService("HttpService")
 local TweenService = game:GetService("TweenService")
+local RunService = game:GetService("RunService")
+local Input = game:GetService("UserInputService")
 local Root = game.ReplicatedStorage.FlyFightPaper
 local Catalog = require(Root.Shared.Catalog).new(require(Root.Generated.Catalog), require(Root.Generated.Gameplay))
 local Aircraft = require(Root.Shared.Aircraft)
@@ -22,6 +25,7 @@ local PaperUI = require(script.Parent.PaperUI)
 local PlaneLooks = require(script.Parent.PlaneLooks)
 local ScreenFit = require(script.Parent.ScreenFit)
 local Audio = require(script.Parent.Audio)
+local Touch = require(script.Parent.TouchControls)
 local dress = require(script.Parent.TornPaper).dress
 local DeskHangar = {}
 local player = Players.LocalPlayer
@@ -71,34 +75,40 @@ local BOX = { scale = 2.26, right = 24, ahead = 17, turn = 195, phoneRight = 16 
 -- Both are drawn on a stage the size of the screen they were laid out on, scaled to fit the screen's safe area: a PC's
 -- 1920 x 1080, a phone's 852 x 393 points (the mock-up's). x, y, w, h; then word sizes.
 local STAGE = { pc = Vector2.new(1920, 1080), phone = Vector2.new(852, 393) }
--- The desk row, anchored to the bottom of the screen. Strips at their own shape (4.24 x 1); LAUNCH's own shape (3.33 x 1).
--- pit: words, name; plate: the safety plate on LAUNCH (w, h, words); note: the tape over LAUNCH for news.
+-- The desk row (Alan 2026-12-18): no LAUNCH button, the plane is the launch. Pit stop in the bottom-left corner, Repair
+-- bottom-right (a phone: above the friends tag's corner), the hangar between them left empty. Strips at their own shape
+-- (4.24 x 1). pit: x, y, w, h, words, name; repair: x, y, w, h, words. plate: the plate under the plane (w, h, words);
+-- note: the tape over the plane for news (w, h, words); gap: from the plane; flick: how far up a press moves to be a
+-- flick (screen points); swoosh: its thickness. Words at least about 30 pixels at 1080p and 19 points on a phone.
 local ROW = {
-	pc = { pit = { 100, 930, 450, 106, 46, 28 }, launch = { 580, 840, 760, 96 }, repair = { 1370, 930, 450, 106, 50 },
-		plate = { 260, 48, 26 }, note = { 593, 736, 734, 100, 28 }, pin = 30 },
-	phone = { pit = { 20, 318, 240, 62, 24, 16 }, launch = { 276, 296, 300, 40 }, repair = { 596, 250, 240, 62, 24 },
-		plate = { 150, 28, 15 }, note = { 284, 250, 284, 44, 15 }, pin = 15 },
+	pc = { pit = { 40, 944, 450, 106, 46, 30 }, repair = { 1430, 944, 450, 106, 50 },
+		plate = { 340, 92, 30 }, note = { 320, 72, 30 }, gap = 14, pin = 30, swoosh = 16 },
+	phone = { pit = { 8, 328, 236, 57, 26, 19 }, repair = { 604, 280, 240, 57, 26 },
+		plate = { 204, 58, 19 }, note = { 200, 46, 19 }, gap = 4, pin = 14, swoosh = 9 },
 }
+local FLICK = 24
 -- The sheet (Alan 2026-12-17: the cream board, the photos taped on the desk's cork; 2026-12-18: nothing collides but a
 -- "Flying" tag on its photo, so the title, tabs and X each have their own room).
+-- Words at least 30 pixels at 1080p and 19 points on a phone (Alan 2026-12-18): papers grown to fit.
 local SHEET = {
 	pc = { board = { 300, 110, 1320, 900 }, title = { 340, 136, 470, 111, 72 }, pin = 40, close = { 1512, 140, 76 },
 		tabs = { { 836, 160, 220, 64 }, { 1072, 160, 220, 64 }, 32 }, cork = { 340, 268, 1240, 214 }, corkPad = 24, gap = 24,
-		thumb = 190, tape = { 176, 40, 24 }, flying = { 110, 34, 20 },
-		hint = { 350, 862, 440, 92, 25 }, big = { 360, 508, 400 }, bigTape = { 380, 56, 36 },
+		thumb = 190, tape = { 176, 46, 30 }, flying = { 84, 40, 30 },
+		hint = { 350, 850, 440, 130, 30 }, big = { 360, 508, 400 }, bigTape = { 380, 56, 36 },
 		-- the notebook sheet at its own shape; rows stand on its ruled lines, right of the red margin (rows: label x, w;
 		-- boxes x, size, gap; number x, w; words; each row's foot; the weapons lines' feet)
-		stats = { 800, 504, 400, 444 }, notebook = true,
-		rows = { lx = 66, lw = 118, bx = 192, bs = 20, bg = 3, nx = 312, nw = 68, size = 24, feet = { 103, 146, 189, 236 }, weapons = { 282, 328 } },
-		custom = { 1250, 520, 320, 90, 40 }, fresh = { 1260, 636, 300, 80, 38 }, plate = { 1280, 722, 260, 46, 24 }, fly = { 1230, 800, 360, 112, 64 } },
-	phone = { board = { 12, 8, 828, 377 }, title = { 24, 16, 150, 42, 26 }, pin = 15, close = { 782, 14, 46 },
-		tabs = { { 190, 18, 112, 40 }, { 312, 18, 104, 40 }, 17 }, cork = { 22, 66, 590, 104 }, corkPad = 10, gap = 10,
-		thumb = 96, tape = { 88, 22, 14 }, flying = { 56, 18, 13 },
-		hint = { 626, 70, 202, 96, 15 }, big = { 30, 180, 206 }, bigTape = { 190, 30, 18 },
+		stats = { 800, 504, 440, 488 }, notebook = true,
+		rows = { lx = 73, lw = 128, bx = 206, bs = 18, bg = 2, nx = 310, nw = 120, size = 30, feet = { 113, 161, 208, 260 }, weapons = { 310, 361 } },
+		custom = { 1250, 520, 320, 90, 40 }, fresh = { 1260, 636, 300, 80, 38 }, plate = { 1290, 722, 240, 50, 30 }, fly = { 1230, 800, 360, 112, 64 } },
+	-- a phone: the cork across the whole sheet (bigger photos), the hint over the buttons on the right
+	phone = { board = { 12, 6, 828, 381 }, title = { 24, 12, 150, 44, 26 }, pin = 15, close = { 782, 12, 46 },
+		tabs = { { 186, 14, 112, 42 }, { 308, 14, 100, 42 }, 19 }, cork = { 22, 62, 808, 116 }, corkPad = 10, gap = 10,
+		thumb = 124, tape = { 104, 26, 19 }, flying = { 54, 26, 19 },
+		hint = { 466, 184, 364, 60, 19 }, big = { 24, 188, 178 }, bigTape = { 168, 28, 19 },
 		-- plain cream paper here: the notebook's ruled lines are too close together at this size for rows to stand on them
-		stats = { 248, 176, 236, 200 }, notebook = false,
-		rows = { lx = 14, lw = 72, bx = 94, bs = 13, bg = 2, nx = 172, nw = 50, size = 14, feet = { 44, 76, 108, 140 }, weapons = { 160, 178 } },
-		custom = { 498, 176, 160, 50, 22 }, fresh = { 668, 176, 160, 50, 22 }, plate = { 676, 230, 144, 26, 14 }, fly = { 498, 268, 330, 84, 36 } },
+		stats = { 212, 186, 246, 196 }, notebook = false,
+		rows = { lx = 12, lw = 80, bx = 98, bs = 12, bg = 2, nx = 170, nw = 68, size = 19, feet = { 34, 62, 90, 118 }, weapons = { 150, 174 } },
+		custom = { 466, 250, 178, 46, 22 }, fresh = { 652, 250, 178, 46, 22 }, plate = { 676, 298, 130, 28, 19 }, fly = { 466, 330, 364, 52, 34 } },
 }
 
 local function kind() return PaperUI.isPhone() and "phone" or "pc" end
@@ -175,11 +185,29 @@ function DeskHangar.new(playerGui, api)
 	local openSheet, closeSheet
 
 	-- The row along the bottom, rebuilt when the screen turns into a phone or back.
-	local row, rowScale, launch, pit, pitName, repair, plate, plateWords, notePaper, note
+	local row, rowScale, launch, pit, pitName, repair, plate, plateWords, plateSafe, notePaper, note
 	local function fitRow()
 		local stage = STAGE[kind()]
 		local view = layer.AbsoluteSize
 		if row and view.X > 0 then rowScale.Scale = math.min(view.X / stage.X, view.Y / stage.Y) end
+	end
+	-- Fly: what a tap or flick of the plane, Space, Enter or a controller's A does (today's throw, Bootstrap).
+	local function go()
+		if cover.Visible and not sheet then api.flight("launch") end
+	end
+	-- A flick draws a chalky crayon swoosh on up the screen from the plane, the way it went (cosmetic only).
+	local function swoosh(from, way, length)
+		for i, offset in { 0, 0.5 } do
+			local line = PaperUI.image(row, "Swoosh", Assets.shop.chalkLine, 0, 0, length, ROW[kind()].swoosh * (1 - offset))
+			local side = Vector2.new(-way.Y, way.X) * ROW[kind()].swoosh * 1.6 * offset
+			local middle = from + way * length / 2 + side
+			line.AnchorPoint, line.Position = Vector2.new(0.5, 0.5), UDim2.fromOffset(middle.X, middle.Y)
+			line.Rotation, line.ScaleType, line.ZIndex = math.deg(math.atan2(way.Y, way.X)), Enum.ScaleType.Stretch, 4
+			local ahead = middle + way * length * 0.35
+			TweenService:Create(line, TweenInfo.new(0.45 + 0.1 * i, Enum.EasingStyle.Quad), { ImageTransparency = 1,
+				Position = UDim2.fromOffset(ahead.X, ahead.Y), Size = UDim2.fromOffset(length * 1.3, line.Size.Y.Offset) }):Play()
+			task.delay(0.6, function() line:Destroy() end)
+		end
 	end
 	local function buildRow()
 		if row then row:Destroy() end
@@ -190,43 +218,99 @@ function DeskHangar.new(playerGui, api)
 		row.Position, row.Size, row.Parent = UDim2.fromScale(0.5, 1), UDim2.fromOffset(stage.X, stage.Y), cover
 		rowScale = Instance.new("UIScale")
 		rowScale.Parent = row
-		-- LAUNCH! on bright green paper (Alan 2026-10-22), the hangar's safety time on a cream plate on it.
-		local x, y, w = table.unpack(R.launch)
-		local h = w * 280 / 932
-		launch = PaperUI.button(row, "Launch", Desk.launch, "LAUNCH!", x, y, w, h, -1, function() api.flight("launch") end, R.launch[4])
-		launch.Label.Position, launch.Label.Size = UDim2.fromScale(0, 0.08), UDim2.fromScale(1, 0.52)
+		-- The plane is the launch (Alan 2026-12-18): an invisible button over it and its plate (placed every frame, see
+		-- below). A tap flies; a press that moves up FLICK points is a flick: it flies at once, with a swoosh.
+		launch = Instance.new("TextButton")
+		launch.Name, launch.Text, launch.BackgroundTransparency, launch.AutoButtonColor, launch.Parent = "Launch", "", 1, false, row
+		local press, flickedAt = nil, -9
+		launch.InputBegan:Connect(function(input)
+			local how = input.UserInputType
+			if how == Enum.UserInputType.MouseButton1 or how == Enum.UserInputType.Touch then
+				press = { input = input, from = Vector2.new(input.Position.X, input.Position.Y) }
+			end
+		end)
+		launch.Activated:Connect(function() if os.clock() - flickedAt > 1 then go() end end)
+		local moved = Input.InputChanged:Connect(function(input)
+			if not press then return end
+			local mouse = press.input.UserInputType == Enum.UserInputType.MouseButton1
+			if input ~= press.input and not (mouse and input.UserInputType == Enum.UserInputType.MouseMovement) then return end
+			local move = Vector2.new(input.Position.X, input.Position.Y) - press.from
+			if move.Y > -FLICK or -move.Y < math.abs(move.X) * 0.6 then return end
+			press, flickedAt = nil, os.clock()
+			local top = launch.AbsolutePosition + Vector2.new(launch.AbsoluteSize.X / 2, 0) - row.AbsolutePosition
+			swoosh(top / rowScale.Scale, move.Unit, stage.Y * 0.4)
+			go()
+		end)
+		local ended = Input.InputEnded:Connect(function(input)
+			if press and (input == press.input or input.UserInputType == press.input.UserInputType) then press = nil end
+		end)
+		row.Destroying:Connect(function() moved:Disconnect(); ended:Disconnect() end)
+		-- The plate under the plane: how to fly (or what the desk is busy with) and the hangar's safety time.
 		local pw, ph, ps = table.unpack(R.plate)
-		plate = Instance.new("Frame")
-		plate.Name, plate.BackgroundTransparency, plate.AnchorPoint, plate.ZIndex = "Safety", 1, Vector2.new(0.5, 0), 2
-		plate.Position, plate.Size, plate.Parent = UDim2.fromScale(0.5, 0.6), UDim2.fromOffset(pw, ph), launch
+		plate = holder(row, "Safety", 0, 0, pw, ph)
+		plate.AnchorPoint = Vector2.new(0.5, 0)
 		dress(plate, "cream", 1)
-		plateWords = say(plate, "Words", "", pw * 0.1, 0, pw * 0.8, ph, ps)
-		-- Pit stop, left of LAUNCH (Alan 2026-12-17: the kill feed is on the right, so the right side stays light): the
-		-- plane you fly named under it.
+		plateWords = say(plate, "Words", "", pw * 0.08, ph * 0.08, pw * 0.84, ph * 0.46, ps)
+		plateSafe = say(plate, "Safe", "", pw * 0.08, ph * 0.5, pw * 0.84, ph * 0.42, ps)
+		-- Pit stop in the bottom-left corner: the plane you fly named under it.
 		local px, py, pwid, phei, size, nameSize = table.unpack(R.pit)
 		pit = PaperUI.button(row, "PitStop", Desk.stripBlue, "Pit stop", px, py, pwid, phei, -1, function() openSheet() end, size)
-		pit.Label.Position, pit.Label.Size = UDim2.fromScale(0, 0.1), UDim2.fromScale(1, 0.5)
-		pitName = say(pit, "Plane", "", pwid * 0.2, phei * 0.56, pwid * 0.6, phei * 0.32, nameSize)
-		pitName.Position, pitName.Size = UDim2.fromScale(0.2, 0.56), UDim2.fromScale(0.6, 0.32)
+		pit.Label.Position, pit.Label.Size = UDim2.fromScale(0, 0.08), UDim2.fromScale(1, 0.5)
+		pitName = say(pit, "Plane", "", pwid * 0.2, phei * 0.54, pwid * 0.6, phei * 0.38, nameSize)
+		pitName.Position, pitName.Size = UDim2.fromScale(0.2, 0.54), UDim2.fromScale(0.6, 0.38)
 		pins(pit, Assets.hud.pinRed, R.pin)
-		-- Repair, only while you're hurt: how much health it gives back.
+		-- Repair in the bottom-right corner, only while you're hurt: how much health it gives back.
 		local rx, ry, rw, rh, rs = table.unpack(R.repair)
 		repair = PaperUI.button(row, "Repair", Desk.stripGreen, "Repair", rx, ry, rw, rh, 1, function() api.round:FireServer("service", "repair") end, rs)
 		pins(repair, Assets.hud.pinRed, R.pin)
 		repair.Visible = false
-		-- News from the desk (a repair done, a plane folded): a tape over LAUNCH for a few seconds.
-		local nx, ny, nw, nh, ns = table.unpack(R.note)
-		notePaper = PaperUI.image(row, "NotePaper", Assets.ingame.tapeLabel, nx, ny, nw, nh)
-		notePaper.ScaleType = Enum.ScaleType.Stretch
-		note = say(row, "Note", "", nx + nw * 0.08, ny + nh * 0.12, nw * 0.84, nh * 0.76, ns)
+		-- News from the desk (a repair done, a plane folded): a tape over the plane for a few seconds.
+		local nw, nh, ns = table.unpack(R.note)
+		notePaper = PaperUI.image(row, "NotePaper", Assets.ingame.tapeLabel, 0, 0, nw, nh)
+		notePaper.ScaleType, notePaper.AnchorPoint = Enum.ScaleType.Stretch, Vector2.new(0.5, 1)
+		note = say(notePaper, "Note", "", nw * 0.08, nh * 0.12, nw * 0.84, nh * 0.76, ns)
 		note.TextWrapped = true
-		PaperUI.popIn(cover, { pit, launch })
+		PaperUI.popIn(cover, { pit })
 		fitRow()
 		require(script.Parent.FirstVisit).desk({ cover = cover, pit = pit, launch = launch, sheet = function() return sheet end })
 	end
 	buildRow()
 	PaperUI.onPhone(function() buildRow() end)
 	layer:GetPropertyChangedSignal("AbsoluteSize"):Connect(fitRow)
+	Input.InputBegan:Connect(function(input, processed)
+		local key = input.KeyCode
+		if not processed and (key == Enum.KeyCode.Space or key == Enum.KeyCode.Return or key == Enum.KeyCode.ButtonA) then go() end
+	end)
+	-- Every frame the plate sits under the plane, the news over it, and the tap area covers both (at least TAP points).
+	-- The plane's box: its bounding box's corners as the camera sees them, in the row's units.
+	local function place()
+		local camera = workspace.CurrentCamera
+		local body = live and live.Parent and live:FindFirstChild("Root")
+		if not (camera and body and row and rowScale.Scale > 0) then return end
+		local box, size = live:GetBoundingBox()
+		local low, high = Vector2.new(math.huge, math.huge), -Vector2.new(math.huge, math.huge)
+		for corner = 0, 7 do
+			local offset = Vector3.new(corner % 2 * 2 - 1, corner // 2 % 2 * 2 - 1, corner // 4 * 2 - 1) * size / 2
+			local point, ahead = camera:WorldToViewportPoint((box * CFrame.new(offset)).Position)
+			if not ahead then return end
+			low, high = low:Min(Vector2.new(point.X, point.Y)), high:Max(Vector2.new(point.X, point.Y))
+		end
+		local s, origin = rowScale.Scale, row.AbsolutePosition
+		low, high = (low - origin) / s, (high - origin) / s
+		local R, stage = ROW[kind()], STAGE[kind()]
+		local middle = (low.X + high.X) / 2
+		local pw, ph = plate.Size.X.Offset, plate.Size.Y.Offset
+		local x, y = math.clamp(middle, pw / 2, stage.X - pw / 2), math.min(high.Y + R.gap, stage.Y - ph - 8)
+		plate.Position = UDim2.fromOffset(x, y)
+		notePaper.Position = UDim2.fromOffset(math.clamp(middle, notePaper.Size.X.Offset / 2, stage.X - notePaper.Size.X.Offset / 2), low.Y - R.gap)
+		local least = PaperUI.TAP / s
+		local left, right = math.min(low.X, x - pw / 2), math.max(high.X, x + pw / 2)
+		local top, bottom = low.Y, y + ph
+		local wide, tall = math.max(right - left, least), math.max(bottom - top, least)
+		launch.Position = UDim2.fromOffset((left + right - wide) / 2, (top + bottom - tall) / 2)
+		launch.Size = UDim2.fromOffset(wide, tall)
+	end
+	RunService.RenderStepped:Connect(function() if cover.Visible then place() end end)
 
 	-- What you fly: the photos' planes on each tab.
 	local function planes(tab)
@@ -592,16 +676,18 @@ function DeskHangar.new(playerGui, api)
 		local gain = mended and math.round(mended.restored) or 0
 		repair.Visible = gain >= 1 or plane:GetAttribute("Service") == "repair" and plane:GetAttribute("ServiceBusy") == true
 		if gain >= 1 then repair.Label.Text = "Repair +" .. gain end
-		-- While the desk is busy LAUNCH does nothing (the server refuses it): greyed, and its word says why (item 9's rule).
-		-- (Refolding: the plane is still pressing flat or springing up on this screen, RefoldShow; LAUNCH waits for it)
-		-- (Readying: LAUNCH was pressed and goes by itself once your kid is in the chair, LaunchThrow)
+		-- While the desk is busy a tap does nothing (the server refuses the launch): the plate says why (item 9's rule).
+		-- (Refolding: the plane is still pressing flat or springing up on this screen, RefoldShow; the launch waits for it)
+		-- (Readying: the plane was tapped and goes by itself once your kid is in the chair, LaunchThrow)
 		local busy = plane:GetAttribute("ServiceBusy") and BUSY[plane:GetAttribute("Service")] or Root:GetAttribute("Refolding") and BUSY.refold
 			or Root:GetAttribute("Readying") and "Get ready..."
-		launch.Label.Text, launch.ImageColor3 = busy or "LAUNCH!", busy and Color3.fromRGB(175, 170, 165) or WHITE
+		plateWords.Text = busy or Touch.active() and "Tap or flick your plane to fly"
+			or Input.PreferredInput == Enum.PreferredInput.Gamepad and "Press A to fly" or "Click or flick your plane to fly"
+		plateWords.TextColor3 = busy and Color3.fromRGB(120, 112, 105) or PaperUI.INK
 		local remaining = plane:GetAttribute("ProtectionRemaining") or 120
-		plateWords.Text = remaining <= 0 and "Safety used up" or string.format("Safe here %d s", math.ceil(remaining))
-		plateWords.TextColor3 = remaining <= 10 and Color3.fromRGB(200, 40, 30) or remaining <= 30 and Color3.fromRGB(200, 110, 20) or PaperUI.INK
-		-- News shows for 4 s on a tape over LAUNCH; the repair and refill say theirs on LAUNCH (DeskCare).
+		plateSafe.Text = remaining <= 0 and "Safety used up" or string.format("Safe here %d s", math.ceil(remaining))
+		plateSafe.TextColor3 = remaining <= 10 and Color3.fromRGB(200, 40, 30) or remaining <= 30 and Color3.fromRGB(200, 110, 20) or PaperUI.INK
+		-- News shows for 4 s on a tape over the plane; the repair and refill say theirs on the plate (DeskCare).
 		local message = plane:GetAttribute("Message")
 		if message ~= lastMessage then lastMessage, messageAt = message, os.clock() end
 		local job = plane:GetAttribute("ServiceBusy") and plane:GetAttribute("Service")

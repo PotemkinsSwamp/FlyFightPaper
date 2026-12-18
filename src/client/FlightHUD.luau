@@ -444,8 +444,7 @@ function HUD.start(getPlane, action)
 	end)
 	Input.InputBegan:Connect(function(input, processed)
 		if processed then return end
-		if input.KeyCode == Enum.KeyCode.Return then action("launch")
-		elseif input.KeyCode == Enum.KeyCode.R then action("fresh") end
+		if input.KeyCode == Enum.KeyCode.R then action("fresh") end -- (Space, Enter and A fly from the desk: DeskHangar)
 	end)
 	-- Crayon bars (Alan, 2026-10-13: hangar crayon cells on notebook strips). Each bar is a paper strip with ten cells;
 	-- the last cell fills part-way. Bottom-left: Health, Lift, Boost. Bottom-right: one row per trigger with a pip

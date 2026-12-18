@@ -5,11 +5,12 @@ Every screen is made of classroom crafts: a bulletin-board main menu, a kraft-fo
 
 ## Where it stands (2026-12-04)
 **The pit stop desk (2026-12-18, [decision](../decisions/2026-12-17-desk-becomes-a-pit-stop.md)):** the desk is being
-rebuilt: Pit stop, LAUNCH and Repair (when hurt) along the bottom and the Pit stop sheet (`DeskHangar`, built, compiled,
-not yet seen in Play); Rewards, Missions and Invite friends left the desk, and the Menu button carries a red count of
-Treasure Map prizes and missions waiting (`MenuController`, `MissionsScreen.waiting`). Next, to Alan's rulings: no
-LAUNCH button (tap or flick the plane), Pit stop in the bottom-left corner with a crayon wrench, Repair bottom-right,
-bigger words (about 18 points on a phone, 30 pixels at 1080p). The notes below describe the old desk.
+rebuilt to Alan's 2026-12-18 rulings (`DeskHangar`, compiled, not yet seen in Play): no LAUNCH button, the plane is
+the launch (tap or flick it, or Space, Enter or A; a flick draws a chalk swoosh; a plate under the plane says how, with
+the safety time, and follows it on screen), Pit stop in the bottom-left corner, Repair bottom-right when hurt, words at
+least 30 pixels at 1080p and 19 points on a phone, and the Pit stop sheet. Rewards, Missions and Invite friends left the
+desk, and the Menu button carries a red count of Treasure Map prizes and missions waiting (`MenuController`,
+`MissionsScreen.waiting`). Still to come: the crayon wrench on Pit stop (Alan's pick). The notes below describe the old desk.
 **Phones and the desk (2026-12-04, Alan's phone-view notes; seen in Claude's Play on iPhone 16 Pro Max / 17 Pro and 1080p):**
 the desk's Repair / Fresh plane / Full refold / Customize sit at the bottom right, Customize level with LAUNCH (PC too,
 `DeskHangar` `rightUsed`); on a phone, and on an iPad's narrow screen since 2026-12-16, the friends tag sits above Repair (`FriendsTag`), the four left strips are 420 x 112
