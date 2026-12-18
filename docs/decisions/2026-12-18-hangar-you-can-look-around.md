@@ -1,7 +1,7 @@
 # The hangar you can look around: today's goals and your plane's bars on its walls
 
 **Decided:** 2026-12-18 (Alan)  
-**Status:** plane parks 25 studs back (built; 15, then 10 more); the boards built like the picked picture and seen by Alan in Play: not OK'd, a hangar overhaul plan comes first (his notes at the end of the Decision list); the rest not built
+**Status:** hangars 25 studs longer with the camera inside (built in the editor and the town data, not saved in a place); the boards built like the picked picture and seen by Alan in Play: not OK'd, a hangar overhaul plan comes first (his notes at the end of the Decision list); the rest not built
 
 ## Decision
 - The pit stop desk screen felt "extremely empty", and "we lost the goals, today's goals" when Missions left the desk.
@@ -74,6 +74,16 @@
   because we don't want to upload any more things"; "off to the side", turned like the pegboard "but still turned a
   little bit towards us"; "about 2.5 times the size" of the concept, "very visible on the phone". After the first
   fight everything dims except him: "click me to see your plane" (the first minutes get redone around him).
+- **A workshop built inside a longer hangar: agreed (Alan, same evening).** "I think I would agree with the workshop
+  built inside the hangar. Let's do that." The walls come in "a little closer to the plane, just a little bit. Not too
+  much, or else it'll look weird, being very long and narrow. Not very much like a hangar." A narrower hangar alone he
+  refused ("we need like 40" studs of room). The hangar gets longer ("we could definitely make the hangar longer"):
+  done in the town data, 25 studs, camera inside.
+- **Who does what (Alan, same evening):** "I want you to do the back end, and I want you to prompt Astra to do like the
+  actual visual design." Astra 6.3 designs the workshop and the mechanic from plain parts; Claude wires them in.
+- **The mechanic:** Astra's peg doll "looks good"; next he must "look like wood ... carved out of wood and then
+  painted", scuffed, "a toy that's been chewed and thrown around", "older", and "move his arm up and down". He stands
+  beside the loadout board, to its right; his sign "down by his waist".
 - Props in the place file need his save go.
 
 - Order: concept pictures first (Alan, same day), then a desk-camera picture with the boards placed, then the camera, then

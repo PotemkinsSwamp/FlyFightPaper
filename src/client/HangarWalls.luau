@@ -1,13 +1,13 @@
--- Your own hangar while your plane is parked in it (Alan 2026-12-18, docs/decisions/2026-12-18-hangar-you-can-look-around.md).
--- The plane parks 25 studs behind the hangar's middle (10 from its back wall) to make room on the side walls ahead of it,
--- so the desk camera (24 behind the plane) sits 14 studs past the hangar's back wall: on your screen only, your hangar is drawn without its back (the launch
--- throw's cut shell, LaunchThrow.HANGAR_PIECES) while you are parked. The back is behind the camera.
--- On its side walls, built like the picture Alan picked (.planning/hangar-look/boards-concept-on-screenshot.png): left a
--- cork board of today's goals (tap: Missions), right a pegboard with a clipboard page of the plane on the desk (its name,
--- Health and Lift on the Pit stop sheet's scale) and two crayons on hooks. They hang flat on the walls from 16.5 to 45.5 studs ahead of the plane
--- (14.5 inside the mouth), the nearest stretch of side wall a 16:9 screen shows from the desk. They only show when the place holds Assets.HangarBoards (Cork,
--- Pegboard, Clipboard: free Creator Store models 6798421007, 17236013245, 9329135728; .planning/hangar-look/
--- prep-boards.lua), which no place or project file does yet. Only their owner sees them.
+-- Your own hangar's furniture (Alan 2026-12-18, docs/decisions/2026-12-18-hangar-you-can-look-around.md and
+-- docs/plan/DESK-HANGAR-OVERHAUL-PLAN.md). The hangar is 95 studs long with the plane parked 35 from its back wall, so
+-- the desk camera (24 behind the plane) sits inside it. Built the first time you park and kept from then on (through the
+-- launch throw and when you fly back in); the words on them refresh while you are parked.
+-- Left a cork board of today's goals (tap: Missions), right a pegboard with a clipboard page of the plane on the desk (its
+-- name, Health and Lift on the Pit stop sheet's scale) and two crayons on hooks, like the picture Alan picked
+-- (.planning/hangar-look/boards-concept-on-screenshot.png); and the toy mechanic (tap: the Pit stop sheet). They only
+-- show when the place holds Assets.HangarBoards (Cork, Pegboard, Clipboard: free Creator Store models 6798421007,
+-- 17236013245, 9329135728; .planning/hangar-look/prep-boards.lua), which no place or project file does yet. Only their
+-- owner sees them so far (the plan: every hangar's, for everyone).
 local Root = game.ReplicatedStorage:WaitForChild("FlyFightPaper")
 local Assets = require(Root.Shared.UIAssets)
 local PaperUI = require(script.Parent.PaperUI)
@@ -292,10 +292,9 @@ end
 -- api.goals(): the goals board was tapped. api.pit(): the mechanic or his sign was tapped. api.name(): the name of the plane on the desk. api.boxes(stat, value): how
 -- many of the Pit stop sheet's five boxes that much Health or Lift fills.
 function HangarWalls.new(playerGui, api)
-	local open -- { hangar, shell, at }: your hangar drawn without its back
-	local boards -- { folder, guis, slipsAt, slips, cells, name }
+	local parked -- where the plane stood when the boards were built
+	local boards -- { folder, guis, slipsAt, slips, cells, name, words, wave }
 	local missions
-	local loading = false
 
 	-- A spot on the cork as you see it: `x` studs right of its middle, `y` up, turned `turn` degrees.
 	local function onCork(x, y, turn) return boards.slipsAt * CFrame.new(-x, y, 0) * CFrame.Angles(0, 0, math.rad(turn or 0)) end
@@ -538,24 +537,16 @@ function HangarWalls.new(playerGui, api)
 		end
 	end
 
-	local function close()
-		unbuild()
-		if not open then return end
-		open.shell:Destroy()
-		-- (during the launch throw the throw has the hangar hidden and shows it again itself)
-		if open.hangar.Parent and not Root:GetAttribute("Cutscene") then Throw.show(open.hangar, false) end
-		open = nil
-	end
 	local self = {}
 	function self.missions(list)
 		missions = list
 		drawGoals()
 	end
-	-- Called with the desk (every 0.1 s, from RenderStepped). Open while parked, pop-ups over the desk included (the
-	-- camera stays put under them); not during the launch throw (it shows its own cut) or photo mode (the camera roams).
+	-- Called with the desk (every 0.1 s, from RenderStepped): builds your hangar's furniture the first time you park in
+	-- it (again if you park in another), and keeps its words current while you are parked.
 	function self.update(live, _visible)
 		local body = live and live.Parent and live:FindFirstChild("Root")
-		if not body or live:GetAttribute("State") ~= "DESK" or Root:GetAttribute("Cutscene") or Root:GetAttribute("PhotoMode") then close(); return end
+		if not body or live:GetAttribute("State") ~= "DESK" then return end
 		if boards then
 			local full, liftMax = live:GetAttribute("OriginalHealth") or 120, live:GetAttribute("LiftMax") or 90
 			show(boards.cells.Health, api.boxes("Health", full), (live:GetAttribute("Health") or 0) / full, (live:GetAttribute("MaxHealth") or full) / full)
@@ -564,20 +555,12 @@ function HangarWalls.new(playerGui, api)
 			local hurt = (live:GetAttribute("Health") or full) < (live:GetAttribute("MaxHealth") or full) - 0.5
 			boards.words.Text = say(hurt and HURT or LINES[math.floor(os.clock() / WORDS_EVERY) % #LINES + 1])
 		end
-		if loading or open and (open.at - body.Position).Magnitude < 1 then return end
-		close()
+		if parked and (parked - body.Position).Magnitude < 1 then return end
 		local hangar = Throw.hangarAt(body.Position)
-		if not hangar then return end
-		loading = true -- (the cut loads once when the game starts, LaunchThrow.start; a first desk before that waits here)
-		local pieces = Throw.hangarPieces(hangar)
-		loading = false
-		if not pieces then return end
-		pieces.left:Destroy()
-		pieces.right:Destroy()
-		pieces.shell.Name, pieces.shell.Parent = "HangarOpenBack", workspace
-		Throw.show(hangar, true)
-		open = { hangar = hangar, shell = pieces.shell, at = body.Position }
-		if Root.Assets:FindFirstChild("HangarBoards") then build(hangar, hangar.CFrame:PointToObjectSpace(body.Position).Z) end
+		if not hangar or not Root.Assets:FindFirstChild("HangarBoards") then return end
+		unbuild()
+		parked = body.Position
+		build(hangar, hangar.CFrame:PointToObjectSpace(body.Position).Z)
 	end
 	return self
 end

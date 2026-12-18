@@ -383,7 +383,7 @@
     "approach_box_studs": [90, 90, 70],
     "approach_max_angle_degrees": 35,
     "approach_max_pitch_degrees": 60,
-    "hangar_back_studs": 94,
+    "hangar_back_studs": 69,
     "touchdown_out_studs": 92,
     "takeoff_liftoff_out_studs": 60,
     "takeoff_exit_studs": 25,

@@ -10,13 +10,12 @@
 return function(o)
 	o = o or {}
 	local C = game.StarterPlayer.StarterPlayerScripts.FlyFightPaper
-	for _, n in { "HangarWalls", "HangarOpenBack", "ClaudePlane" } do local x = workspace:FindFirstChild(n); if x then x:Destroy() end end
+	for _, n in { "HangarWalls", "ClaudePlane" } do local x = workspace:FindFirstChild(n); if x then x:Destroy() end end
 	local CoreGui = game:GetService("CoreGui")
 	local host = CoreGui:FindFirstChild("ClaudeBoards"); if host then host:Destroy() end
 	local Throw = require(C.LaunchThrow)
 	local hangar
-	for _, t in workspace.Arena.CityToys:GetChildren() do if t.Name == "desk-hangar" then hangar = t break end end
-	Throw.show(hangar, false)
+	for _, t in workspace.Arena.CityToys:GetChildren() do if t.Name == "desk-hangar" and t.Size.X > 100 then hangar = t break end end
 	local cam = workspace.CurrentCamera
 	if o.clean then cam.FieldOfView = 70; return "clean" end
 	host = Instance.new("Folder"); host.Name = "ClaudeBoards"; host.Parent = CoreGui
@@ -26,8 +25,8 @@ return function(o)
 	local plane = Instance.new("Model"); plane.Name = "ClaudePlane"
 	local root = Instance.new("Part"); root.Name, root.Anchored, root.Size, root.Transparency = "Root", true, Vector3.new(8, 0.4, 8), 1
 	root.CanCollide, root.CanQuery = false, false
-	-- (the parked plane, measured in Play 2026-12-18: 2.8 above the hangar box's floor; 25 behind its middle)
-	root.CFrame = hangar.CFrame * CFrame.new(0, -hangar.Size.Y / 2 + (o.planeY or 2.8), 25); root.Parent = plane
+	-- (the parked plane: 2.8 above the hangar box's floor, measured in Play 2026-12-18; 35 studs from its back wall)
+	root.CFrame = hangar.CFrame * CFrame.new(0, -hangar.Size.Y / 2 + (o.planeY or 2.8), hangar.Size.Z / 2 - 35); root.Parent = plane
 	for k, v in { State = "DESK", Health = o.health or 120, MaxHealth = o.maxHealth or 120, OriginalHealth = o.full or 120, Lift = o.lift or 90, LiftMax = o.liftMax or 90 } do plane:SetAttribute(k, v) end
 	plane.Parent = workspace
 	local SCALE = { Health = { 60, 340 }, Lift = { 45, 120 } }
@@ -45,5 +44,5 @@ return function(o)
 	local at = focus - aim * 24 + Vector3.yAxis * 6
 	cam.CFrame = CFrame.new(at) * yaw * (CFrame.lookAt(at, focus + aim * 60) - at)
 	cam.FieldOfView = 72
-	return ("ok %s %s boards %s shell %s view %s"):format(tostring(ok2), tostring(err), tostring(workspace:FindFirstChild("HangarWalls")), tostring(workspace:FindFirstChild("HangarOpenBack")), tostring(cam.ViewportSize))
+	return ("ok %s %s boards %s view %s"):format(tostring(ok2), tostring(err), tostring(workspace:FindFirstChild("HangarWalls")), tostring(cam.ViewportSize))
 end

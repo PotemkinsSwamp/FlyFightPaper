@@ -1,6 +1,6 @@
 # Desk hangar overhaul plan: a real room you look around in, and a toy mechanic in place of a button
 
-**Status:** draft for Alan's OK (written 2026-12-18, after [his first Play of the wall boards](../playtests/2026-12-18-hangar-boards-first-play.md)
+**Status:** the direction is agreed (Alan 2026-12-18, evening): a workshop built inside a longer hangar, walls only a little closer; Astra 6.3 does the visual design from plain parts, Claude the back end. Built so far: the 12 numbered hangars 25 studs longer with the camera inside ([pictures](../../.planning/hangar-look/longer-hangar-camera-inside.jpg)), furniture kept once built, Astra's peg-doll mechanic. Astra's workshop design and the mechanic's wood-and-wear pass are ordered (`.planning/hangar-look/workshop/`, `.planning/hangar-look/mechanic/astra2/`). First written as a draft for Alan's OK (written 2026-12-18, after [his first Play of the wall boards](../playtests/2026-12-18-hangar-boards-first-play.md)
 and his mechanic idea the same evening). Nothing in it is built. It follows the
 [hangar you can look around](../decisions/2026-12-18-hangar-you-can-look-around.md) decision and changes two of its points:
 the boards are for everyone, and the Pit stop button becomes a toy mechanic.
