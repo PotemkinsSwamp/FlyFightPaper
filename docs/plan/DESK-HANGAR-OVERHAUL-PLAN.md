@@ -38,6 +38,30 @@ The boards vanishing outside your parked view is the second fault: I built them 
   middle, and the boards shrink by a quarter (their words too). Not recommended: the words are already small.
 - Either way the place changes (16 hangars), so it ships with a place save: your go.
 
+## Part 1b: Alan's answer to Part 1, and the second proposal (2026-12-18, evening)
+His answer: the mechanic belongs **beside the loadout board, to its right**, his sign **down by his waist** so it covers
+nothing, and my first build of him was "very poorly generated" (Astra 6.3 rebuilt him from plain parts:
+[pictures](../../.planning/hangar-look/mechanic/mechanic-astra.jpg), in the code, not yet seen in Studio). A narrower
+hangar "does not give us more space ... we need like 40" studs; he wants "a mixture of camera effects, maybe like
+optical illusions", a somewhat longer hangar ("we can only make the hangar so much longer"), the inside to "appear
+bigger", and everything to exist for real, seen from outside.
+
+**The rule that limits us (measured):** how big a thing on a side wall looks from the desk is set by one number: how far
+that wall is from the middle of the room. A wider lens that keeps the plane the same size gains at most 7 studs of wall;
+a longer hangar adds wall only at the far end, where a board would be a third of today's size.
+
+**Second proposal: a workshop built inside the hangar.** Not built, not agreed.
+- The hangar grows 25 studs toward the room; the camera sits inside; the back is closed.
+- Two card workshop walls (plain parts) stand inside the paper tunnel, about 15 studs in from each side and turned about
+  10 degrees toward the camera, from behind the plane to about 10 studs short of the mouth. The tunnel still arches over
+  them and its mouth is unchanged.
+- At rest (16:9): about 45 studs of each wall, everything on it about a third bigger than today. Right wall, from the
+  screen's edge inward: the mechanic (about a quarter of the screen's height), the pegboard at today's size, a small
+  spare. The town window gets about a third narrower.
+- Looking around (Part 3) shows the 37 studs of each wall beside and behind the plane, at the biggest size of all:
+  that is where the 40 extra studs come from (82 a side against 42 today).
+- Unchecked: the launch throw's giant hand passing between the walls; how the walls look from the room.
+
 ## Part 2: what is in the hangar is real, for everyone
 - The boards (and the mechanic, and later benches, posters and decorations) are built **once per hangar and stay**:
   parked, in the launch throw, flying back in, from outside, on every player's screen. Checked from those four places

@@ -53,13 +53,13 @@ local GUY = { x = 17, ahead = 6, tall = 13, turn = 60 }
 local SIGN = { x = 7.2, ahead = 8, up = 13.8, w = 11.8, h = 6.2, size = 100 }
 local FLOOR = 0.3 -- the hangar's card floor above its box's bottom
 local WOOD, DENIM, STEEL = Color3.fromRGB(233, 192, 140), Color3.fromRGB(52, 98, 190), Color3.fromRGB(142, 148, 160)
-local CHEEK, SHIRT = Color3.fromRGB(236, 138, 128), Color3.fromRGB(214, 62, 52)
+local PEAK, SHIRT, SOLE, CHEEK = Color3.fromRGB(42, 80, 161), Color3.fromRGB(255, 228, 165), Color3.fromRGB(178, 117, 65), Color3.fromRGB(236, 138, 128) -- his cap's peak, buttercream shirt, the peg's bare sole
 -- What his sign says, one line at a time (each says what a tap does), a new one every WORDS_EVERY seconds.
 -- (two short lines each, so every one is written at the same big size)
 local LINES = { "Change planes?\nClick me.", "New weapons?\nClick me.", "Pit stop?\nClick me." }
 local HURT = "Plane hurt?\nHit Repair."
 local WORDS_EVERY = 8
-local WRENCH_UP = 166 -- his wrench arm, degrees up from hanging: held high in his left hand, the one nearer the desk camera
+local WRENCH_UP = 123 -- his wrench arm, degrees up from hanging (it waves 111 to 135: at 142 the wrench meets his cap)
 
 -- A board flat on the hangar's side wall (side -1 left, 1 right) `z` along the hangar, its foot LIFT up, leaning in
 -- with the wall; `size` its pivot box. The CFrame of its pivot (front toward the plane's side of the hangar; facing
@@ -166,72 +166,127 @@ local function crayon(parent, at, colour)
 	end
 end
 
--- The peg doll: `tall` studs to the top of his head, his feet on `at`, facing its look. Blue overalls and a red shirt
--- painted on a wooden peg, a round wooden head with a cap, dot eyes, pink cheeks and a smile, a card wrench in his raised left hand.
--- Returns the wrench arm (a model) and armAt(degrees): its place with the arm swung that far up from hanging.
+-- The peg doll, designed by Astra 6.3 from plain parts (Alan 2026-12-18; order and previews in
+-- .planning/hangar-look/mechanic/astra/): a turned peg in blue overalls whose straps go over his shoulders and down his
+-- back, a buttercream shirt, a round wooden head with a peaked cap, a card wrench in his own left hand.
+-- tall is sole to bare crown. Feet on at, facing -Z, his own right is +X.
+-- Returns the wrench arm and its shoulder frame for any angle up from hanging.
 local function mechanic(parent, at, tall)
-	local H = tall
+	local V, turn, rad = Vector3.new, CFrame.Angles, math.rad
 	local round, ball = Enum.PartType.Cylinder, Enum.PartType.Ball
-	local UP = CFrame.Angles(0, 0, math.rad(90)) -- (a cylinder part's axis is its X: this stands it up)
-	local function put(into, name, size, where, colour, shape, material)
-		local p = part(into, name, size * H, where, colour, shape, material)
+	local up = turn(0, 0, rad(90))
+	local function offset(x, y, z)
+		return CFrame.new(x * tall, y * tall, z * tall)
+	end
+	local function put(into, name, size, frame, colour, shape)
+		local p = part(into, name, size * tall, frame, colour, shape, Enum.Material.SmoothPlastic)
 		p.CastShadow = true
 		return p
 	end
-	local function on(x, y, z) return at * CFrame.new(x * H, y * H, z * H) end -- (his front is -z)
-	local wood = Enum.Material.SmoothPlastic -- (Roblox's Wood grain reads as sandpaper at a toy's size: varnished instead)
-	put(parent, "Foot", Vector3.new(0.05, 0.46, 0.46), on(0, 0.025, 0) * UP, DENIM:Lerp(Color3.new(0, 0, 0), 0.25), round)
-	put(parent, "Legs", Vector3.new(0.3, 0.42, 0.42), on(0, 0.15, 0) * UP, DENIM, round)
-	put(parent, "Body", Vector3.new(0.24, 0.4, 0.4), on(0, 0.42, 0) * UP, SHIRT, round)
-	put(parent, "Shoulders", Vector3.one * 0.4, on(0, 0.52, 0), SHIRT, ball)
-	put(parent, "Head", Vector3.one * 0.4, on(0, 0.8, 0), WOOD, ball, wood)
-	put(parent, "Bib", Vector3.new(0.2, 0.17, 0.05), on(0, 0.375, -0.185), DENIM)
-	put(parent, "Pocket", Vector3.new(0.09, 0.06, 0.012), on(0, 0.36, -0.212), DENIM:Lerp(Color3.new(1, 1, 1), 0.22))
-	for _, s in { -1, 1 } do
-		put(parent, "Strap", Vector3.new(0.04, 0.16, 0.05), on(s * 0.075, 0.53, -0.172), DENIM)
-		put(parent, "Button", Vector3.one * 0.04, on(s * 0.075, 0.445, -0.212), YELLOW, ball)
+	local function oval(name, size, frame, colour)
+		local p = put(parent, name, size, frame, colour)
+		local mesh = Instance.new("SpecialMesh")
+		mesh.MeshType = Enum.MeshType.Sphere
+		mesh.Parent = p
 	end
-	-- The cap: a squashed ball over the top of the head, a round brim out the front, a button on top.
-	local cap = put(parent, "Cap", Vector3.new(0.46, 0.24, 0.46), on(0, 0.92, 0), DENIM)
-	local squash = Instance.new("SpecialMesh")
-	squash.MeshType, squash.Parent = Enum.MeshType.Sphere, cap
-	put(parent, "Brim", Vector3.new(0.03, 0.3, 0.3), on(0, 0.868, -0.17) * CFrame.Angles(math.rad(-8), 0, 0) * UP, DENIM:Lerp(Color3.new(0, 0, 0), 0.2), round)
-	put(parent, "CapButton", Vector3.one * 0.06, on(0, 1.04, 0), DENIM:Lerp(Color3.new(0, 0, 0), 0.2), ball)
-	-- The face, on the head's ball: `yaw` degrees round from straight ahead, `pitch` up, `deep` from the head's middle.
-	local function face(yaw, pitch, deep)
-		local a, b = math.rad(yaw), math.rad(pitch)
-		return on(math.sin(a) * math.cos(b) * deep, 0.8 + math.sin(b) * deep, -math.cos(a) * math.cos(b) * deep)
+
+	-- The outer edges of inclined cylinders form the taper. Their angled
+	-- ends stay inside the sole and the rounded top of the trousers.
+	put(parent, "Sole", V(0.041, 0.508, 0.508), at * offset(0, 0.0205, 0) * up, SOLE, round)
+	oval("Waist", V(0.443, 0.103, 0.443), at * offset(0, 0.329, 0), DENIM)
+	for i = 0, 19 do
+		local spoke = at * turn(0, rad(18 * i), 0)
+		put(parent, "Trousers", V(0.288, 0.320, 0.320),
+			spoke * offset(0, 0.164, -0.076) * turn(rad(6.6), 0, 0) * up, DENIM, round)
 	end
-	for _, s in { -1, 1 } do
-		put(parent, "Eye", Vector3.one * 0.05, face(s * 17, -3, 0.19), PaperUI.INK, ball)
-		put(parent, "Cheek", Vector3.one * 0.075, face(s * 34, -17, 0.172), CHEEK, ball)
+
+	-- The shirt and both straps have the same horizontal axis. Each strap is
+	-- one continuous rim, with the lower arc inside the waist.
+	local shoulder = at * offset(0, 0.447, 0)
+	put(parent, "Shirt", V(0.246, 0.318, 0.318), shoulder, SHIRT, round)
+	for s = -1, 1, 2 do
+		oval("Shoulder", V(0.170, 0.317, 0.317), shoulder * offset(s * 0.117, 0, 0), SHIRT)
+		put(parent, "Strap", V(0.052, 0.336, 0.336), shoulder * offset(s * 0.100, 0, 0), DENIM, round)
 	end
-	for k = -5, 5 do
-		local yaw = k * 2.8
-		put(parent, "Smile", Vector3.one * 0.022, face(yaw, -15 - 7 * (1 - (k / 5) ^ 2), 0.195), PaperUI.INK, ball)
+
+	local bib = at * offset(0, 0.394, -0.137) * turn(rad(6), 0, 0)
+	put(parent, "Bib", V(0.242, 0.150, 0.073), bib, DENIM)
+	for s = -1, 1, 2 do
+		oval("Button", V(0.055, 0.055, 0.029), bib * offset(s * 0.100, 0.042, -0.040), YELLOW)
 	end
-	-- Arms, each built hanging from its shoulder (his right is +x) and swung up about it: the right a little out, the left
-	-- high with the wrench.
+	-- A pale bound edge around the rounded patch pocket.
+	local pocket = at * offset(0, 0.257, -0.211) * turn(rad(7.8), 0, 0)
+	put(parent, "Binding", V(0.172, 0.104, 0.038), pocket * offset(0, 0.049, 0.004), SHIRT)
+	put(parent, "BindingCurve", V(0.034, 0.172, 0.172), pocket * OUT, SHIRT, round)
+	put(parent, "Pocket", V(0.144, 0.092, 0.024), pocket * offset(0, 0.041, -0.009), DENIM)
+	put(parent, "PocketCurve", V(0.031, 0.144, 0.144), pocket * offset(0, 0, -0.008) * OUT, DENIM, round)
+
+	local head = at * offset(0, 0.783, 0) * turn(0, rad(9), rad(-3))
+	put(parent, "Head", V(0.434, 0.434, 0.434), head, WOOD, ball)
+	-- The local -Z of each stamp points out along a radius of the head.
+	local function face(yaw, pitch, radius)
+		return head * turn(0, rad(yaw), 0) * turn(rad(pitch), 0, 0) * offset(0, 0, -radius)
+	end
+	for s = -1, 1, 2 do
+		oval("Eye", V(0.042, 0.065, 0.017), face(s * 21, -1, 0.216), PaperUI.INK)
+		oval("Cheek", V(0.069, 0.044, 0.015), face(s * 36, -14, 0.215), CHEEK)
+	end
+	-- Round-ended ink strokes along a smile on the sphere.
+	local previous
+	for i = -3, 3 do
+		local t = i / 3
+		local dot = face(t * 14, -23 + 9 * t * t, 0.216)
+		put(parent, "Smile", V(0.018, 0.018, 0.018), dot, PaperUI.INK, ball)
+		if previous then
+			local a, b = previous.Position, dot.Position
+			local stroke = CFrame.lookAt((a + b) / 2, b, at.UpVector) * OUT
+			put(parent, "Smile", V((a - b).Magnitude / tall, 0.018, 0.018), stroke, PaperUI.INK, round)
+		end
+		previous = dot
+	end
+
+	local cap = head * turn(rad(8), 0, rad(-5))
+	oval("Crown", V(0.487, 0.371, 0.478), cap * offset(0, 0.103, 0.012), DENIM)
+	oval("Peak", V(0.471, 0.064, 0.348), cap * offset(0, 0.052, -0.133), PEAK)
+
 	local function arm(side, degrees)
 		local model = Instance.new("Model")
 		model.Name = side < 0 and "WrenchArm" or "Arm"
-		local function armAt(angle) return on(side * 0.19, 0.5, 0) * CFrame.Angles(0, 0, math.rad(side * angle)) end
+		local joint = at * offset(side * 0.178, 0.499, 0) * turn(0, rad(side * 13), 0)
+		local function armAt(angle)
+			return joint * turn(0, 0, rad(side * angle))
+		end
 		local base = armAt(degrees)
-		local function hang(x, y) return base * CFrame.new(x * H, y * H, 0) end
-		put(model, "Arm", Vector3.new(0.2, 0.085, 0.085), hang(0, -0.1) * UP, SHIRT, round)
-		put(model, "Hand", Vector3.one * 0.11, hang(0, -0.22), WOOD, ball, wood)
+		put(model, "ShoulderJoint", V(0.105, 0.105, 0.105), base, WOOD, ball)
+		put(model, "Arm", V(0.208, 0.105, 0.105), base * offset(0, -0.104, 0) * up, WOOD, round)
+		local hand = base * offset(0, -0.208, 0)
+		put(model, "Hand", V(0.113, 0.113, 0.113), hand, WOOD, ball)
 		if side < 0 then
-			put(model, "WrenchHandle", Vector3.new(0.065, 0.44, 0.036), hang(0, -0.38), STEEL)
-			put(model, "WrenchEnd", Vector3.new(0.036, 0.13, 0.13), hang(0, -0.15) * OUT, STEEL, round)
-			put(model, "WrenchJaw", Vector3.new(0.19, 0.065, 0.036), hang(0, -0.62), STEEL)
-			for _, s in { -1, 1 } do put(model, "WrenchProng", Vector3.new(0.056, 0.1, 0.036), hang(s * 0.067, -0.7), STEEL) end
+			-- Keep the card in the grip as the entire arm swings.
+			local tool = hand * turn(0, 0, rad(degrees)) * turn(0, rad(31), 0)
+				* turn(0, 0, rad(23)) * offset(0, 0, -0.012)
+			put(model, "Handle", V(0.070, 0.292, 0.0245), tool * offset(0, 0.077, 0), STEEL)
+			put(model, "Heel", V(0.028, 0.070, 0.070), tool * offset(0, -0.069, 0) * OUT, STEEL, round)
+			-- Rounded lower corners and two clipped tips leave the jaw open.
+			local jaw = tool * offset(0, 0.222, 0) * turn(0, 0, rad(-8))
+			put(model, "Socket", V(0.192, 0.052, 0.035), jaw * offset(0, -0.009, 0), STEEL)
+			put(model, "Neck", V(0.104, 0.052, 0.0315), jaw * offset(0, -0.055, 0), STEEL)
+			for s = -1, 1, 2 do
+				local inward = turn(0, rad(-s * 90), 0)
+				put(model, "WrenchCorner", V(0.028, 0.096, 0.096),
+					jaw * offset(s * 0.050, -0.033, 0) * OUT, STEEL, round)
+				put(model, "Jaw", V(0.057, 0.065, 0.0315), jaw * offset(s * 0.0695, 0.0335, 0), STEEL)
+				put(model, "Tip", V(0.028, 0.042, 0.055),
+					jaw * offset(s * 0.0705, 0.084, 0) * inward, STEEL, Enum.PartType.Wedge)
+			end
 		end
 		model.WorldPivot = base
 		model.Parent = parent
 		return model, armAt
 	end
-	arm(1, 16)
-	return arm(-1, WRENCH_UP)
+	-- A short wave from 111 to 135 degrees keeps the wrench clear of his cap.
+	arm(1, 54)
+	return arm(-1, 123)
 end
 
 -- api.goals(): the goals board was tapped. api.pit(): the mechanic or his sign was tapped. api.name(): the name of the plane on the desk. api.boxes(stat, value): how
@@ -429,7 +484,7 @@ function HangarWalls.new(playerGui, api)
 		guy.Parent = folder
 		local waving = true -- until he's tapped (this visit)
 		boards.wave = RunService.Heartbeat:Connect(function()
-			local swing = waving and 9 * math.sin(os.clock() * 6) or 4 * math.sin(os.clock() * 1.5)
+			local swing = waving and 12 * math.sin(os.clock() * 6) or 3 * math.sin(os.clock() * 1.5)
 			wrench:PivotTo(armAt(WRENCH_UP + swing))
 		end)
 		local signAt = floorAt(SIGN.x, SIGN.ahead, SIGN.up)
