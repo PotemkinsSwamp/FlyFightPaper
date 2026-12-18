@@ -1,6 +1,7 @@
 # Update 1 vault only
 
 ## Since Alan last checked
+- [MooFO](../future/update-one/fold-effects/README.md#moofo) is in ThreeMaps. Try Dev > Looks > Test MooFO and check the shared cow face during the abduction and getaway.
 - [Pixel Panic](../future/update-one/fold-effects/README.md#pixel-panic) is ready in ThreeMaps. Try Dev > Looks > Test Pixel Panic from the desk. Check the brief blocky silhouette before the pop and the second split.
 - [Blossom Break](../future/update-one/fold-effects/README.md#blossom-break) is ready to try with Dev > Looks > Test Blossom Break. Check the fold, pause and explosion of paper flowers. No permanent unlock.
 - [Dragonfire](../future/update-one/fold-effects/README.md#dragonfire) is in ThreeMaps. Try Dev > Looks > Test Dragonfire from the desk. Check the punch and how long the fire and coins stay on screen.

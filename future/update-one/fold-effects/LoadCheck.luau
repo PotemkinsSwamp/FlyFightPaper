@@ -20,14 +20,14 @@ scene.Parent=workspace
 local models=Instance.new("Folder",scene)
 folder=Instance.new("Folder",scene)
 solid.FilterDescendantsInstances={workspace.Arena}
-local id=if benchPixel then "pixel_panic" elseif benchCrane then "blossom_break" elseif benchDragon then "dragonfire" elseif benchMint then "toybox_mint_condition" elseif benchJack then "toybox_jack_in_the_box" else "toybox_stuffing_burst"
+local id=if benchUfo then "moofo" elseif benchPixel then "pixel_panic" elseif benchCrane then "blossom_break" elseif benchDragon then "dragonfire" elseif benchMint then "toybox_mint_condition" elseif benchJack then "toybox_jack_in_the_box" else "toybox_stuffing_burst"
 report.effect=id
 local function run()
     local roster={}
     -- The test VM has its own trail cache. Share the same mesh IDs as flight.
-    if benchDragon or benchCrane then
+    if benchUfo or benchDragon or benchCrane then
         local mesh=require(script.Parent.PlaneTrails).meshShapes
-        local names=if benchCrane then {"petal"} else {"coin"}
+        local names=if benchUfo then {"beam_ring"} elseif benchCrane then {"petal"} else {"coin"}
         for _,name in names do
             if mesh[name] then continue end
             local id=require(Root.Generated.Trails).meshes[name]
@@ -110,6 +110,37 @@ local function run()
     for _,m in roster do m:SetAttribute("FoldEquipped",id) end
     Folds.scan(models,true,os.clock())
     task.wait(1.5)
+    if benchUfo then
+        -- Isolate a ceiling two studs above the plane, then evaluate the
+        -- actual cow across its hover, bank and getaway.
+        local ceiling=Instance.new("Part")
+        ceiling.Anchored=true
+        ceiling.Transparency=1
+        ceiling.Size=Vector3.new(100,1,100)
+        ceiling.Position=roster[12].Root.Position+Vector3.yAxis*2.5
+        ceiling.Parent=scene
+        solid.FilterDescendantsInstances={ceiling}
+        local m=roster[12]
+        play(m,"weapon")
+        Folds.flush()
+        local rig=Folds.peek(m)
+        local high=-1e6
+        for i=0,126 do
+            Folds.step(rig.start+i*.02)
+            for _,entry in rig.cow do
+                local p=entry[1]
+                if p.Transparency>.99 then continue end
+                local cf=p.CFrame
+                local d=p.Size
+                high=math.max(high,p.Position.Y+(math.abs(cf.XVector.Y)*d.X+math.abs(cf.YVector.Y)*d.Y+math.abs(cf.ZVector.Y)*d.Z)*.5)
+            end
+        end
+        report.ceilingGap=ceiling.Position.Y-.5-high
+        assert(report.ceilingGap>=0 and report.ceilingGap<8,"Cow ceiling check failed")
+        Folds.step(rig.start+3)
+        ceiling:Destroy()
+        solid.FilterDescendantsInstances={workspace.Arena}
+    end
     report.warm=sample()
     local function finishes()
         local count=0
@@ -154,6 +185,48 @@ local function run()
             step(1/60)
             ms+=os.clock()-now
             frames+=1
+            if benchUfo and now-t>1.16 and not res.verified then
+                local n=0
+                local stock=Root.Assets.TrailCow:GetChildren()
+                local eyes=0
+                for _,d in stock do
+                    assert(d.Name~="Front eye","Duplicate pupils in shared cow")
+                    if d.Name=="Eye" then eyes+=1 end
+                end
+                assert(eyes==2,"Check the two corner eyes")
+                for _,group in folder:GetChildren() do
+                    if group.Name~="MooFO" then continue end
+                    local size,center
+                    local count=0
+                    for i,src in stock do
+                        local p=assert(group:FindFirstChild("TrailCow"..i))
+                        assert(p.ClassName==src.ClassName and p.Color==src.Color and p.Material==src.Material)
+                        assert(p.Anchored and not (p.CanTouch or p.CanQuery or p.CanCollide))
+                        local k=p.Size.X/src.Size.X
+                        local offset=CFrame.new(src.Position*k)*src.CFrame.Rotation
+                        size=size or k
+                        center=center or p.CFrame*offset:Inverse()
+                        assert(math.abs(k-size)<.01 and (p.Position-(center*offset).Position).Magnitude<.007)
+                        count+=1
+                    end
+                    assert(count==#stock and count>0 and group.Passenger:GetScale()<.9)
+                    local beam=assert(group.Emitter:FindFirstChildOfClass("Beam"))
+                    local dir=beam.Attachment1.WorldPosition-beam.Attachment0.WorldPosition
+                    assert(beam.Enabled and dir.Y<0 and dir.Magnitude<19)
+                    assert((beam.Attachment0.WorldPosition-center.Position).Magnitude<size*.25)
+                    n+=1
+                end
+                assert(n==res.budget.active)
+                res.verified=n
+            end
+            if benchUfo and now-t>2 and now-t<2.1 then
+                for _,group in folder:GetChildren() do
+                    if group.Name=="MooFO" then
+                        assert(not group:FindFirstChild("Passenger"))
+                        assert(not group.Emitter:FindFirstChildOfClass("Beam").Enabled)
+                    end
+                end
+            end
             if benchPixel and now-t>1.15 and not res.verified then
                 local n=0
                 for _,group in folder:GetChildren() do
@@ -234,7 +307,8 @@ local function run()
                 for k,num in peak() do res.peak[k]=math.max(res.peak[k],num) end
             end
         until os.clock()-t>3.04
-        if benchMint or benchDragon or benchCrane or benchPixel then assert(res.verified) end
+        if benchMint or benchDragon or benchCrane or benchPixel or benchUfo then assert(res.verified) end
+        if benchUfo then assert(not workspace.CurrentCamera:FindFirstChild("TractorLight")) end
         if benchPixel then assert(not workspace.CurrentCamera:FindFirstChild("PixelLight")) end
         if benchCrane then assert(not workspace.CurrentCamera:FindFirstChild("BlossomLight")) end
         if benchDragon then assert(not workspace.CurrentCamera:FindFirstChild("DragonHeat")) end

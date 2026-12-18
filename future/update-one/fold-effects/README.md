@@ -10,6 +10,14 @@ From the desk use Dev > Match > Test Jack in the Box or Test Stuffing Burst. Thi
 
 In the main menu, open Free Stage 35 or Premium Stage 45 in Flight Pass to equip an earned effect or go back to Classic. Jack takes priority once earned if the player has never made a selection. Explicit choices always take priority, including Classic. The new Looks binder is still a separate concept.
 
+## MooFO
+
+Use Dev > Looks > Test MooFO at the desk to see a bot abduct your plane. The unlocked test profile can equip the effect in Customize > Looks > Fold Effects. The binder uses the Beam Rings print and replays the getaway before holding a view of the abduction. No permanent unlock.
+
+[MooFO.luau](MooFO.luau) takes the same TrailCow parts and beam rings as the UFO trail. [cow_face.py](cow_face.py) updates that one model in the local [FlightTest builder](../flight_test.py). The original front and side pupils could give the cow three visible eyes. The two corner eyes now have continuous white borders and highlights with a black patch on one side. Keep this change on the shared asset.
+
+The cow hovers above the copied aircraft and emits a short, green tractor beam. The plane shrinks and twists up into the cow. The beam cuts off, the cow banks, then a short dash and fast shrink create the getaway. The victim gets the camera and color response. Reduced Shake removes the kick and lens punch. Use [check.py](check.py) with `--ufo` and `--ufo --low` to check the cow, beam, ceiling, cleanup and lobby budget. [Studio results](../../../docs/playtests/2026-12-18-moofo.md).
+
 ## Pixel Panic
 
 From the existing ThreeMaps desk, use Dev > Looks > Test Pixel Panic to have a bot fold your plane. Customize > Looks > Fold Effects on the unlocked Studio account also offers replay and session equip for outgoing folds and solo crashes. The card borrows Pixel Burst's print pending motion approval.

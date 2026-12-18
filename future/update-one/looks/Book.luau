@@ -7,6 +7,7 @@ local effects={
     {id="dragonfire",name="Dragonfire",source="FlightTest",note="The plane erupts in fire and flying gold coins."},
     {id="blossom_break",name="Blossom Break",source="FlightTest",note="Fold into a bud and burst into cherry blossoms."},
     {id="pixel_panic",name="Pixel Panic",source="FlightTest",note="The plane glitches and explodes into pixels."},
+    {id="moofo",name="MooFO",source="FlightTest",note="This time the cow abducts the plane."},
     {id="toybox_mint_condition",name="Mint Condition",source="FlightTest",note="Press the plane into a pack and stamp it FOLDED!"},
 }
 local function which(ctx,slot)
@@ -63,6 +64,8 @@ local function printCard(ctx,card,item,slot,mystery)
         end
         if item.id=="classic" then
             sheet=Assets.mainmenu.plane
+        elseif item.id=="moofo" then
+            sheet,cell,offset=Opening.print("beam_rings")
         elseif item.id=="pixel_panic" then
             sheet,cell,offset=Opening.print("pixel_burst")
         elseif item.id=="blossom_break" then

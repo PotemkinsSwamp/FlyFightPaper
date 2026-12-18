@@ -5,6 +5,8 @@ Shots and crashes take health. Grazing a wall or the train's side at a shallow a
 
 ## Where it stands (2026-10-18)
 
+**Update 1 FlightTest, 2026-12-18.** [MooFO](../../future/update-one/fold-effects/README.md#moofo) uses the Beam Rings cow and the defeated aircraft. [Tests](../playtests/2026-12-18-moofo.md).
+
 **Update 1 FlightTest, 2026-12-18.** [Pixel Panic](../../future/update-one/fold-effects/README.md#pixel-panic) breaks the aircraft into colored cubes. [Studio checks](../playtests/2026-12-18-pixel-panic.md).
 
 **Update 1 FlightTest, 2026-12-18.** [Blossom Break](../../future/update-one/fold-effects/README.md#blossom-break) folds a copy of the plane into a bud and opens the Crane's paper flowers. [Flight and load checks](../playtests/2026-12-18-blossom-break.md).

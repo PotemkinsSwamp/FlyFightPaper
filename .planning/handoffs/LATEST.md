@@ -1,6 +1,8 @@
 # Latest FlyFightPaper handoffs
 
-START HERE for [Pixel Panic](handoff-2026-12-18-update-one-lane-pixel-panic.md).
+START HERE for [MooFO](handoff-2026-12-18-update-one-lane-moofo.md).
+
+Previous [Pixel Panic](handoff-2026-12-18-update-one-lane-pixel-panic.md).
 
 Previous [Blossom Break](handoff-2026-12-18-update-one-lane-blossom-break.md).
 

@@ -1,5 +1,7 @@
 # Playtests
 
+- [2026-12-18 MooFO and the shared cow](2026-12-18-moofo.md)
+
 - [2026-12-18 Pixel Panic in ThreeMaps](2026-12-18-pixel-panic.md)
 
 - [2026-12-18 Blossom Break](2026-12-18-blossom-break.md)
