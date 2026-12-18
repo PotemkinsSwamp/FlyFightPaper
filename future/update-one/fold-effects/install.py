@@ -84,7 +84,10 @@ def install(module,patch):
     after('MatchTips','or foldCam ~= nil and foldCam.Enabled','            or (plane and plane:GetAttribute("FoldFinish")=="toybox_stuffing_burst" and not plane:GetAttribute("FoldVisualDone"))')
     # Center the burst while looking slightly down. Use the existing camera's wall clearance.
     after('ChaseCamera','\t\tlocal distance, height = DISTANCE, HEIGHT','''        local burst=remains and plane:GetAttribute("FoldVisualStart")
-        if burst then distance,height=25,3 end''')
+        if burst then
+            local travel=math.clamp((os.clock()-burst-.08)/.78,0,1)
+            distance,height=24+10*travel,3+9*travel
+        end''')
     after('ChaseCamera','\t\tcamera.CFrame = CFrame.lookAt(final, focus + look * LOOK_AHEAD, up) * jitter','''        if burst and (final-focus).Magnitude>1 then
             local x=math.clamp((os.clock()-burst)/.2,0,1)
             camera.CFrame=camera.CFrame:Lerp(CFrame.lookAt(final,focus,up),x*x*(3-2*x))
