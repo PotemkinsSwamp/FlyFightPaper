@@ -10,6 +10,12 @@ From the desk use Dev > Match > Test Jack in the Box or Test Stuffing Burst. Thi
 
 In the main menu, open Free Stage 35 or Premium Stage 45 in Flight Pass to equip an earned effect or go back to Classic. Jack takes priority once earned if the player has never made a selection. Explicit choices always take priority, including Classic. The new Looks binder is still a separate concept.
 
+## Dragonfire
+
+From the desk in ThreeMaps use Dev > Looks > Test Dragonfire to be folded by a bot. For outgoing folds and solo collisions, use the unlocked trial profile and Customize > Looks > Fold Effects > Dragonfire. The bot selector can also cycle to Dragonfire. This is a session preview with a temporary Dragon Embers print. No new item or permanent grant.
+
+[Dragon.luau](Dragon.luau) ignites a copy of the victim, then snaps its parts inward before the burst at 0.46 seconds. Hot Rod's flame texture and the Dragon Embers coin mesh are reused. Cold starts can show gold discs while that mesh loads. A light and fire plume accompany the departing pieces. The local camera adds a warm flash, recoil and a change in field of view. Reduced Shake softens the flash and removes the kick and lens punch. The binder uses the same motion and holds a pose for replay. [Studio checks](../../../docs/playtests/2026-12-18-dragonfire.md).
+
 ## Mint Condition
 
 [Option C measurements](../concepts/fold-effects/Mint.html) | [Studio results](../../../docs/playtests/2026-12-18-mint.md)

@@ -1,6 +1,7 @@
 # Update 1 vault only
 
 ## Since Alan last checked
+- [Dragonfire](../future/update-one/fold-effects/README.md#dragonfire) is in ThreeMaps. Try Dev > Looks > Test Dragonfire from the desk. Check the punch and how long the fire and coins stay on screen.
 - [Looks](../future/update-one/looks/README.md) is in the same ThreeMaps hangar. Try Customize > Looks and switch pages. Replay a fold before equipping it. See [planned signatures](../docs/decisions/2026-12-18-looks.md).
 - [Mint Condition](../future/update-one/fold-effects/README.md#mint-condition) is a ThreeMaps review only. Try a wall crash or Dev > Looks > Test Mint Condition for the revised shove, recoil and tightening film. No assigned reward. Reinstall the local art after a Studio update.
 - [Jack in the Box](../docs/playtests/2026-12-18-jack.md) is on Premium 45. From the ThreeMaps desk, use Dev > Match > Test Jack in the Box. Check the drifting box near a building, then try the wall slam and pop with Reduced Shake on and off.

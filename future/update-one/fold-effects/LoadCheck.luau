@@ -20,10 +20,26 @@ scene.Parent=workspace
 local models=Instance.new("Folder",scene)
 folder=Instance.new("Folder",scene)
 solid.FilterDescendantsInstances={workspace.Arena}
-local id=if benchMint then "toybox_mint_condition" elseif benchJack then "toybox_jack_in_the_box" else "toybox_stuffing_burst"
+local id=if benchDragon then "dragonfire" elseif benchMint then "toybox_mint_condition" elseif benchJack then "toybox_jack_in_the_box" else "toybox_stuffing_burst"
 report.effect=id
 local function run()
     local roster={}
+    -- Studio's command environment loads separate modules. Supply the same
+    -- coin used by the running trail without starting a second trail system.
+    if benchDragon then
+        local mesh=require(script.Parent.PlaneTrails).meshShapes
+        if not mesh.coin then
+            local id=require(Root.Generated.Trails).meshes.coin
+            local coin=game:GetService("AssetService"):CreateMeshPartAsync(Content.fromUri("rbxassetid://"..id))
+            coin.Anchored,coin.CanCollide,coin.CanQuery,coin.CanTouch=true,false,false,false
+            local s=coin.Size
+            mesh.coin={part=coin,unit=s/math.max(s.X,s.Y,s.Z)}
+            scene.Destroying:Connect(function()
+                if mesh.coin and mesh.coin.part==coin then mesh.coin=nil end
+                coin:Destroy()
+            end)
+        end
+    end
     local cam=workspace.CurrentCamera.CFrame
     for i=1,12 do
         -- Same starter appearances in both runs. No changes to live pilots or match credit.
@@ -137,6 +153,24 @@ local function run()
             step(1/60)
             ms+=os.clock()-now
             frames+=1
+            if benchDragon and now-t>.8 and not res.verified then
+                local sceneCount=0
+                for _,group in folder:GetChildren() do
+                    if group.Name=="Dragonfire" then
+                        local coins=0
+                        for _,part in group:GetChildren() do
+                            if part:IsA("BasePart") then
+                                assert(part.Anchored and not (part.CanTouch or part.CanQuery or part.CanCollide))
+                                if part.Name=="DragonGold" and part.Transparency<.5 then coins+=1 end
+                            end
+                        end
+                        assert(coins>=11 and group:FindFirstChild("DragonFlash"),"Expected the shared trail mesh and fire")
+                        sceneCount+=1
+                    end
+                end
+                assert(sceneCount==res.budget.active)
+                res.verified=sceneCount
+            end
             if benchMint and now-t>1.84 and not res.verified then
                 local num=0
                 for _,group in folder:GetChildren() do
@@ -154,7 +188,8 @@ local function run()
                 for k,num in peak() do res.peak[k]=math.max(res.peak[k],num) end
             end
         until os.clock()-t>3.04
-        if benchMint then assert(res.verified) end
+        if benchMint or benchDragon then assert(res.verified) end
+        if benchDragon then assert(not workspace.CurrentCamera:FindFirstChild("DragonHeat")) end
         res.frames=frames
         res.tickUs=math.round(ms*1e6/frames)
         res.after=peak()
