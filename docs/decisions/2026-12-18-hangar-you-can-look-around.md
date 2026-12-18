@@ -68,6 +68,12 @@
   edge. The hangar's bottom back edge and the seated character's lap must not be seen (conceal them, or rebuild how the
   hangar is made). The look-around camera is required, not optional. **Next: a hangar overhaul plan for his OK before
   more building** (he asked for the plan; not written yet).
+- **A toy mechanic in place of the Pit stop button (Alan, same evening; [plan](../plan/DESK-HANGAR-OVERHAUL-PLAN.md)).**
+  "Buttons without actually having buttons": a little toy mechanic with a wrench by the loadout board, whose speech
+  paper says what tapping him does. His rulings on the first pictures: a wooden peg doll; "made out of Roblox parts
+  because we don't want to upload any more things"; "off to the side", turned like the pegboard "but still turned a
+  little bit towards us"; "about 2.5 times the size" of the concept, "very visible on the phone". After the first
+  fight everything dims except him: "click me to see your plane" (the first minutes get redone around him).
 - Props in the place file need his save go.
 
 - Order: concept pictures first (Alan, same day), then a desk-camera picture with the boards placed, then the camera, then

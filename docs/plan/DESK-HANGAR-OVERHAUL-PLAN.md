@@ -59,6 +59,12 @@ shows the whole side wall from beside the plane to the mouth: about 80 studs a s
 tablet sees only the far half of each board at rest; looking around is how it reads them.
 
 ## Part 4: the toy mechanic (Alan's idea, 2026-12-18)
+**Built first, at Alan's word the same evening** ([picture](../../.planning/hangar-look/mechanic/mechanic-built.jpg)): a wooden
+peg doll made of plain Roblox parts ("we don't want to upload any more things"), about 2.5 times the concept's size
+("he needs to be very visible on the phone"), off to the side and turned partly toward the camera. His sign is a
+torn paper on a craft stick. Seen in the editor preview only; the tap, the wave and the Pit stop button's removal wait
+on his look. The notes below are the plan as first written.
+
 "Buttons without actually having buttons."
 - **Who:** a small toy figure, obviously a toy and not a child: a mechanic in overalls and a cap with a wrench. He
   stands on the floor by the plane's pegboard, on the mouth side, about a third of the board's height. Three looks to

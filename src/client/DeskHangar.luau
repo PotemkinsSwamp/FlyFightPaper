@@ -687,6 +687,7 @@ function DeskHangar.new(playerGui, api)
 	-- The hangar's cork board (today's goals; tap: Missions) and pegboard (your plane's name, Health and Lift): HangarWalls.
 	local walls = require(script.Parent.HangarWalls).new(playerGui, {
 		goals = function() require(script.Parent.MenuController).show("missions", true) end,
+		pit = function() openSheet() end,
 		name = deskName, boxes = boxes,
 	})
 	Root:WaitForChild("ProfileView").OnClientEvent:Connect(function(profile)
