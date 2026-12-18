@@ -375,8 +375,9 @@ local function run()
 			for _, item in model and model:GetDescendants() or {} do
 				if item:IsA("MeshPart") and item.MeshId ~= "" and not seen[item.MeshId] then
 					seen[item.MeshId] = true
-					local copy = item:Clone()
-					copy:ClearAllChildren()
+					-- Copy only the part. Cloning its decals, maps and joints just to
+					-- throw them away adds a spike on the way into the room.
+					local copy = Instance.fromExisting(item)
 					table.insert(copies, copy)
 				end
 			end

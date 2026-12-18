@@ -12,31 +12,31 @@ local TURNS_PER_SECOND = 1.5 -- ponytail: slow enough to read as spinning at 60 
 
 local FanSpin = {}
 
-function FanSpin.start()
-	local blades = {} -- part -> the CFrame it was placed at
-	local ductBlades = {} -- part -> { placed CFrame, fan frame, fan index (nil for the blower) }
+function FanSpin.start(watch)
+	local blades = {} -- part -> { axle, blade relative to axle }
+	local ductBlades = {} -- part -> { blade relative to fan, fan frame, fan index (nil for the blower) }
 	local blower = DuctRules.blowerFrame()
 	local function track(part)
-		if part.Name == "floor-fan-blades" and part:IsA("BasePart") then blades[part] = part.CFrame end
-		if part.Name == "DuctFanBlade" then
+		if part.Name == "floor-fan-blades" then
+			local axis = part.CFrame * AXIS
+			blades[part] = { axis, axis:ToObjectSpace(part.CFrame) }
+		else
 			local index = part:GetAttribute("DuctFan")
-			ductBlades[part] = { part.CFrame, index and DuctRules.fanFrame(Ducts.fans.spots[index]) or blower, index }
+			local frame = index and DuctRules.fanFrame(Ducts.fans.spots[index]) or blower
+			ductBlades[part] = { frame:ToObjectSpace(part.CFrame), frame, index }
 		end
 	end
-	for _, part in ipairs(workspace:GetDescendants()) do track(part) end
-	workspace.DescendantAdded:Connect(track)
-	workspace.DescendantRemoving:Connect(function(part) blades[part] = nil; ductBlades[part] = nil end)
+	watch({ "floor-fan-blades", "DuctFanBlade" }, track, function(part) blades[part] = nil; ductBlades[part] = nil end)
 	RunService.RenderStepped:Connect(function()
 		local turn = CFrame.Angles(0, os.clock() * TURNS_PER_SECOND * math.pi * 2, 0)
-		for part, placed in pairs(blades) do
-			local axis = placed * AXIS
-			part.CFrame = axis * turn * axis:ToObjectSpace(placed)
+		for part, entry in pairs(blades) do
+			part.CFrame = entry[1] * turn * entry[2]
 		end
 		local now = workspace:GetServerTimeNow()
 		for part, entry in pairs(ductBlades) do
-			local placed, frame, index = entry[1], entry[2], entry[3]
+			local offset, frame, index = entry[1], entry[2], entry[3]
 			local spin = index and CFrame.Angles(0, 0, DuctRules.fanAngle(now, index)) or CFrame.Angles(0, 0, (now % math.pi) * 2) -- wrapped: see DuctRules.fanAngle
-			part.CFrame = frame * spin * frame:ToObjectSpace(placed)
+			part.CFrame = frame * spin * offset
 		end
 	end)
 end

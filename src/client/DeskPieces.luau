@@ -9,16 +9,13 @@ local CHASE_GAP = 1.2 -- seconds between chases
 
 local DeskPieces = {}
 
-function DeskPieces.start()
+function DeskPieces.start(watch)
 	local rings, tips = {}, {} -- part -> the CFrame it was placed at; tip -> its delay along the chase
 	local function track(part)
-		if not part:IsA("BasePart") then return end
 		if part.Name == "landing-ring" then rings[part] = part.CFrame
 		elseif part.Name == "runway-light-tip" then tips[part] = false end
 	end
-	for _, part in ipairs(workspace:GetDescendants()) do track(part) end
-	workspace.DescendantAdded:Connect(track)
-	workspace.DescendantRemoving:Connect(function(part) rings[part], tips[part] = nil, nil end)
+	watch({ "landing-ring", "runway-light-tip" }, track, function(part) rings[part], tips[part] = nil, nil end)
 	-- A tip's delay is its distance from the nearest ring, so each runway's chase starts at its own ring.
 	local function delayFor(tip)
 		local best = math.huge

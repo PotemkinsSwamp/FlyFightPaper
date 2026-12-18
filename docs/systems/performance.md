@@ -4,7 +4,11 @@
 The game should run at a steady 60 frames per second with 12 planes in the match, with no buildings popping in, and
 Play should start in seconds, not minutes.
 
-## Where it stands (2026-12-05)
+## Where it stands (2026-12-18)
+First Fold now finds the fans, desk lights and rings, and clock hands in one room scan. Bootstrap routes later
+arrivals by name and remembers which tracker should forget each departing part. Fan offsets are fixed at arrival.
+Loading makes childless shape copies directly. The order of downloads, required shapes and menu timing are unchanged.
+
 **Fixed physics (240 steps a second, 2026-12-13; [flight](flight.md)), Alan's own match with 11-12 planes flying, Studio in front, measured read-only for 45 s:** 58.8 frames a second, slowest 5% under 18.4 ms (bar: 20), 37 frames over 20 ms and 9 over 33 of 2,647, one 1.6 s freeze of unknown cause (not physics; Alan saw it too and cannot tell whether it was his busy PC or the game: "I've never noticed a freeze playing on my phone"; open, not chased). Physics itself costs 0.5 ms a frame on the client (worst 1.2) and 0.8 ms on the server (worst 1.25); server frames 16.9 ms median, 19.0 slowest 5%. The setting costs almost nothing.
 
 **Beta check, 12 planes (2026-12-05, Studio in front, top graphics, 2177x824 view, my plane on the test autopilot among 11 bots):** 60.0 frames a second on average, slowest 5% of frames under 18.5 ms (bar: 20), worst single frame 23-28 ms, a handful a minute over 20 ms, none over 33. Each plane's own trail: 18.3 ms; all 12 in Circuit Trace (heaviest), counted only while my plane flew: 18.4 ms; Gold Stars 18.3; Glitch Pixels 18.5. No script errors in the run. Phone join: 3-4 s on Alan's phone (2026-12-01, not a cold load); a cold join of the beta's own build is still to time (his phone, after his publish). The live load log can't be read from outside the game: the Open Cloud key lacks data-store read.

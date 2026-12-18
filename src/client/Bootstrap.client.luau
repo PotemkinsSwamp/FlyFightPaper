@@ -45,11 +45,33 @@ Loading.run()
 local Menu=require(script.Parent.MenuController)
 Menu.start()
 Loading.waitTown()
-require(script.Parent.FanSpin).start()
-require(script.Parent.DeskPieces).start()
+-- One walk of the room for all three decorations. Most things arriving later are
+-- shots and plane pieces, so only call a tracker for a name it actually uses.
+do
+ local byName,tracked={},{}
+ local function watch(names,add,remove)
+  local handler={add=add,remove=remove}
+  for _,name in names do byName[name]=handler end
+ end
+ require(script.Parent.FanSpin).start(watch)
+ require(script.Parent.DeskPieces).start(watch)
+ require(script.Parent.TowerClock).start(watch)
+ local function added(part)
+  local handler=byName[part.Name]
+  if handler and part:IsA("BasePart") then
+   tracked[part]=handler
+   handler.add(part)
+  end
+ end
+ for _,part in workspace:GetDescendants() do added(part) end
+ workspace.DescendantAdded:Connect(added)
+ workspace.DescendantRemoving:Connect(function(part)
+  local handler=tracked[part]
+  if handler then tracked[part]=nil;handler.remove(part) end
+ end)
+end
 require(script.Parent.RoomLook).start()
 require(script.Parent.DeskTally).start()
-require(script.Parent.TowerClock).start()
 task.spawn(require(script.Parent.TownLines).start)
 require(script.Parent.TrainMotion).start()
 task.spawn(require(script.Parent.SpeedPickups).start)

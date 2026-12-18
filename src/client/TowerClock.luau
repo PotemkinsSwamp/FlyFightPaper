@@ -14,14 +14,12 @@ local function angle(name)
 	return ((now.hour % 12) + minutes / 60) / 12 * math.pi * 2
 end
 
-function TowerClock.start()
+function TowerClock.start(watch)
 	local hands = {} -- part -> the CFrame it was placed at (pointing at 12)
 	local function track(part)
-		if PIVOT[part.Name] and part:IsA("BasePart") then hands[part] = part.CFrame end
+		hands[part] = part.CFrame
 	end
-	for _, part in ipairs(workspace:GetDescendants()) do track(part) end
-	workspace.DescendantAdded:Connect(track)
-	workspace.DescendantRemoving:Connect(function(part) hands[part] = nil end)
+	watch({ "clock-hour", "clock-minute" }, track, function(part) hands[part] = nil end)
 	local shown = -1
 	RunService.Heartbeat:Connect(function()
 		local second = os.time()
