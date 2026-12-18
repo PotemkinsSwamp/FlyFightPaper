@@ -505,6 +505,16 @@
       "id": "108765448962916",
       "sha256": "12e17ee50818210b63bb7fb2593d1e793fab142e312b14312b16a3a56055a79a",
       "version": "1"
+    },
+    "Looks/FoldPrints.png": {
+      "id": "92599703194770",
+      "sha256": "1c5a9e0fe06fa88c0051eb49c3363c945199a5c303eb4e347cfb42e44df5370d",
+      "version": "1"
+    },
+    "Looks/LookPrints.png": {
+      "id": "85773859851164",
+      "sha256": "9afd126930b43c1a54674d98f5eaf9b81f8b6cc394c370c28e1ac5a4748128a8",
+      "version": "1"
     }
   },
   "meshes": {

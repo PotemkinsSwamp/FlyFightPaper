@@ -12,13 +12,19 @@ def print_index(book):
     sheets=json.loads((HERE/'prints.json').read_text())
     ids=set(re.findall(r'\{id="([^"]+)",name=',book.split('local function which')[0]))
     assert ids and ids==set(sheets['FoldPrints']), "Every fold needs a print"
+    approved=json.loads((HERE.parent/'assets'/'registry.json').read_text())['images']
     cells={}
     for name,items in sheets.items():
         data=(HERE/(name+'.png')).read_bytes()
         width,height=struct.unpack('>II',data[16:24])
         assert width==1024 and height==((len(items)+2)//3)*172 and height<=1024
-        digest=hashlib.sha256(data).hexdigest()[:12]
-        uri=f'rbxasset://textures/looks_review/{name}-{digest}.png'
+        digest=hashlib.sha256(data).hexdigest()
+        entry=approved['Looks/'+name+'.png']
+        if entry['sha256']==digest:
+            uri='rbxassetid://'+entry['id']
+        else:
+            # Draft changes stay local until the replacement sheet is approved.
+            uri=f'rbxasset://textures/looks_review/{name}-{digest[:12]}.png'
         for i,key in enumerate(items):
             assert key not in cells
             cells[key]='['+json.dumps(key)+']={'+json.dumps(uri)+f',{i%3*340+2},{i//3*172+2}'+'}'

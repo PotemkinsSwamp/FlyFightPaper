@@ -16,6 +16,10 @@ Checked the revised Jack, Crystallized and MooFO at 1365 by 768 in local Play. T
 
 Checked both selected prints at 1365 by 768 in ThreeMaps Play. The front cluster overlaps the star wing, the rear spray clears the torn edges and the plane hides the coil joint. Average brightness of the opaque Crystallized pixels (alpha over 230, Rec. 709 weights on 8-bit RGB) rose from 90 to 114. The first drawing measured 95. Only these two cells changed. Scrolled through all 11 prints with no missing pictures, clipped labels or client or server errors.
 
+## Uploaded artwork
+
+Roblox approved both sheets. After reopening ThreeMaps at 1365 by 768, checked that all 11 fold prints, four skin prints and four trail prints loaded from their registered Roblox IDs. Scrolled all 47 skins, 37 trails and 11 folds. No missing images, label overflow or client or server errors. Reviewed selected Jack, Crystallized, Cursed Plush and Snap Attack.
+
 ## Still to check
 
-The pictures are local review artwork. Review on a real phone and repeat after asset promotion. There were no uploads or edits to First Fold.
+Review on a real phone. First Fold was unchanged.

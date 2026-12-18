@@ -33,17 +33,17 @@ Start with the [milestone lineup](TOYBOX-PROPOSAL.md), [current sheet](album/Mil
 - [x] Build [Snap Attack](snap-attack/README.md) with the Free Stage 50 set. Alan accepted the faster hardware.
 - [x] First [Cursed Plush model](cursed-plush/README.md) in ThreeMaps FlightTest. Review the folded fins, moving ears, heartbeat and look-back in a live chase.
 - [x] Bundle [Loose Threads](loose-threads/README.md) with Cursed Plush at Premium 50 in FlightTest.
-- [ ] Choose a replacement prize for Premium 45. Keep the free Dino Dash and Tiny Rex pair.
 - [x] Bind approved Loose Threads art and check the heartbeat in ThreeMaps.
 - [x] Approve and upload the [voiced Plush shots, flyby and Awakening](cursed-plush/sound/README.md).
 - [x] Try the [fold system and Stuffing Burst](fold-effects/README.md) on Free 35. The bear stamp moved to Premium 35.
 - [x] Build [Jack in the Box](fold-effects/README.md) at Premium 45 and exercise the shared budget.
 - [ ] [Mint Condition](fold-effects/README.md#mint-condition) is in FlightTest. Check the moving cover and decide placement before any upload. Jack stays on Premium 45.
 - [x] Build [Looks](looks/README.md) with rarity dividers and live previews in ThreeMaps.
-- [ ] Prototype the [signature folds](../../docs/decisions/2026-12-18-looks.md) one at a time. Review motion before drawing the final cards. Test on mobile and check unlock art.
+- [x] Prototype the [signature folds](../../docs/decisions/2026-12-18-looks.md) and upload the approved [Looks prints](looks/README.md#card-art).
+- [ ] Decide how existing skin owners get signature folds. Check the unlock artwork and phone layout.
 - [ ] Retest idle lick, awakening and damage states. Keep mystery art and mixed-build tests on the list.
 
-- [ ] Review the [season lineup](TOYBOX-PROPOSAL.md) against the concept art. Build the remaining skins, matching trails and emotes when approved. Check earning, equipping and showing each reward in play. Desk and hangar decorations and launch effects stay in Update 2.
+- [ ] Review the [season lineup](TOYBOX-PROPOSAL.md) against the concept art. The five emotes still need animation and in-game tests. Start with Premium Stage 1, Wind Me Up. Check earning, equipping and showing each reward in play. Desk and hangar decorations and launch effects stay in Update 2.
 
 ### 05 | Test Update 1 as a whole
 
