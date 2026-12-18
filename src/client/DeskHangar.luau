@@ -82,15 +82,17 @@ local STAGE = { pc = Vector2.new(1920, 1080), phone = Vector2.new(852, 393) }
 -- flick (screen points); swoosh: its thickness. Words at least about 30 pixels at 1080p and 21 on a phone (a notched
 -- iPhone's safe area squeezes the 852-point stage to 0.86: 18 points on the glass).
 local ROW = {
-	pc = { pit = { 40, 898, 460, 160, 46, 34 }, repair = { 1430, 944, 450, 106, 50 },
+	pc = { pit = { 40, 848, 460, 210, 46, 34 }, repair = { 1430, 944, 450, 106, 50 },
 		plate = { 340, 92, 30 }, note = { 320, 72, 30 }, gap = 14, pin = 30, swoosh = 16 },
-	phone = { pit = { 8, 287, 262, 98, 28, 22 }, repair = { 596, 270, 248, 60, 28 },
+	phone = { pit = { 8, 261, 262, 124, 28, 22 }, repair = { 596, 270, 248, 60, 28 },
 		plate = { 216, 62, 21 }, note = { 220, 48, 21 }, gap = 4, pin = 14, swoosh = 9 },
 }
 local FLICK = 24
 -- Pit stop's wrench picture: its shape (w / h) and the plain middle of its handle the words go on (shares of the picture,
 -- measured on assets/ui/deskmenu/ready/wrench.png: x from, x to, y from, y to).
-local WRENCH = { ratio = 1024 / 350, handle = { 0.28, 0.70, 0.35, 0.73 } }
+-- Where the layers sit, as shares of the button's height: the wrench's top and height, the label's height and foot (Alan
+-- 2026-12-18: the label under the wrench, not over it); shadow: how far each layer's shadow falls.
+local WRENCH = { ratio = 1024 / 350, handle = { 0.28, 0.70, 0.35, 0.73 }, top = 0.085, tall = 0.57, label = 0.24, foot = 0.93, shadow = 0.022 }
 -- The sheet (Alan 2026-12-17: the cream board, the photos taped on the desk's cork; 2026-12-18: nothing collides but a
 -- "Flying" tag on its photo, so the title, tabs and X each have their own room).
 -- Words at least 30 pixels at 1080p and 21 on a phone, 18 points on a notched iPhone (Alan 2026-12-18): papers grown to fit.
@@ -264,24 +266,30 @@ function DeskHangar.new(playerGui, api)
 		dress(plate, "cream", 1)
 		plateWords = say(plate, "Words", "", pw * 0.08, ph * 0.08, pw * 0.84, ph * 0.46, ps)
 		plateSafe = say(plate, "Safe", "", pw * 0.08, ph * 0.5, pw * 0.84, ph * 0.42, ps)
-		-- Pit stop in the bottom-left corner (Alan 2026-12-18, his sketch): the blue paper, a big crayon wrench across it
-		-- with "Pit stop" written on its handle, the plane you fly named on a cream label over the wrench's lower edge.
-		-- Every piece in shares of the button, so they grow and squish with it.
+		-- Pit stop in the bottom-left corner (Alan 2026-12-18, his sketch): layers, each with its own soft shadow: the blue
+		-- paper, a big crayon wrench on it with "Pit stop" written on its handle, and under the wrench the plane you fly
+		-- named on a cream label. Every piece in shares of the button, so they grow and squish with it.
 		local px, py, pwid, phei, size, nameSize = table.unpack(R.pit)
 		pit = PaperUI.button(row, "PitStop", "", "Pit stop", px, py, pwid, phei, -1, function() openSheet() end, size)
 		dress(pit, "blue")
-		local wh = phei * 0.72
-		local ww = wh * WRENCH.ratio
-		local wrench = PaperUI.image(pit, "Wrench", Desk.wrench, 0, 0, ww, wh)
-		wrench.AnchorPoint, wrench.Position, wrench.Size, wrench.ZIndex = Vector2.new(0.5, 0), UDim2.fromScale(0.5, 0.06), UDim2.fromScale(ww / pwid, wh / phei), 1
-		local hx0, hx1, hy0, hy1 = table.unpack(WRENCH.handle)
-		local left, top = (pwid - ww) / 2, phei * 0.06
+		local W = WRENCH
+		local wh = phei * W.tall
+		local ww = wh * W.ratio
+		for i, name in { "WrenchShadow", "Wrench" } do
+			local shade = i == 1
+			local piece = PaperUI.image(pit, name, Desk.wrench, 0, 0, ww, wh)
+			piece.AnchorPoint, piece.Size, piece.ZIndex = Vector2.new(0.5, 0), UDim2.fromScale(ww / pwid, wh / phei), i
+			piece.Position = UDim2.fromScale(0.5 + (shade and W.shadow * phei / pwid or 0), W.top + (shade and W.shadow * 1.5 or 0))
+			if shade then piece.ImageColor3, piece.ImageTransparency = Color3.new(0, 0, 0), 0.75 end
+		end
+		local hx0, hx1, hy0, hy1 = table.unpack(W.handle)
+		local left, top = (pwid - ww) / 2, phei * W.top
 		pit.Label.Position = UDim2.fromScale((left + ww * hx0) / pwid, (top + wh * hy0) / phei)
-		pit.Label.Size, pit.Label.ZIndex = UDim2.fromScale(ww * (hx1 - hx0) / pwid, wh * (hy1 - hy0) / phei), 2
-		local lw, lh = pwid * 0.42, phei * 0.31
-		local tag = holder(pit, "Name", (pwid - lw) / 2, phei * 0.93 - lh, lw, lh)
-		dress(tag, "cream", 2)
-		tag.Position, tag.Size, tag.ZIndex = UDim2.fromScale(0.5, (phei * 0.93 - lh / 2) / phei), UDim2.fromScale(lw / pwid, lh / phei), 3
+		pit.Label.Size, pit.Label.ZIndex = UDim2.fromScale(ww * (hx1 - hx0) / pwid, wh * (hy1 - hy0) / phei), 3
+		local lw, lh = pwid * 0.42, phei * W.label
+		local tag = holder(pit, "Name", (pwid - lw) / 2, phei * W.foot - lh, lw, lh)
+		dress(tag, "cream", 2) -- (TornPaper gives it its own shadow)
+		tag.Position, tag.Size, tag.ZIndex = UDim2.fromScale(0.5, (phei * W.foot - lh / 2) / phei), UDim2.fromScale(lw / pwid, lh / phei), 3
 		pitName = say(tag, "Plane", "", lw * 0.12, lh * 0.14, lw * 0.76, lh * 0.72, nameSize)
 		pitName.Position, pitName.Size = UDim2.fromScale(0.12, 0.14), UDim2.fromScale(0.76, 0.72)
 		-- Repair in the bottom-right corner, only while you're hurt: how much health it gives back.
