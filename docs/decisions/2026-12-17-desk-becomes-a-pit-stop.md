@@ -1,7 +1,8 @@
 # The desk becomes a pit stop: free plane changes, no paid Full refold, a calmer desk screen
 
 **Decided:** 2026-12-17 (Alan)  
-**Status:** direction and screen decided (the screen picked in the mock-up, 2026-12-17); the exact rule waits for his yes
+**Status:** decided (screen 2026-12-17; the rule, the launch and the wrench 2026-12-18). Built 2026-12-18 except the
+launch, the wrench and the bigger words; not yet run in Play
 
 ## Decision
 - **The paid Full refold goes** (Alan: "outdated and poor"; "60 papers kind of a lot ... what does it really do? ... I feel like
@@ -28,11 +29,29 @@
   Boost, with numbers and a weapons line), My planes / Presets, Customize, Fresh plane ("ends your streak"), Fly this biggest
   and last; only X closes it.
 
-## Proposed, waiting for his yes
-- "The same level" as a **share**: half health on a light plane (42 of 85) is half on a heavy one (110 of 220); repair wear the
-  same. Swapping back and forth ends on the same health; repair before or after a swap ends the same (the repair sum scales
-  with the plane's health). Reload waits carry over, the hangar safety clock keeps running, damage done to you still counts for
-  the fold, only at a desk. Fresh plane stays (the only way to clear wear; it ends the streak).
+## The rule (Alan, 2026-12-18)
+- **Yes:** health and repair wear carry as a **share**: half health on a light plane (42 of 85) is half on a heavy one (110 of
+  220); swapping back and forth ends on the same health; repair before or after a swap ends the same. The hangar safety
+  clock keeps running. Only at your own desk. Fresh plane stays (the only way to clear wear; it ends the streak).
+- **No to carrying reload waits:** "unnecessary, no weapon takes that long to reload".
+- **Damage credit:** "no to that, only if they dont heal possibly". Read as: the swap itself changes nothing about who gets
+  credit; a repair clears it, as on any plane (`repairedAt`). Mine to confirm if he meant the swap should clear it too.
+- **PC friends tag:** stays in the top bar beside Menu (phones: bottom-right corner at the desk).
+
+## The launch, the look and the words (Alan, 2026-12-18, after the game build)
+- **No LAUNCH button:** tap your plane, flick it up, or press Space, Enter or a controller's A; each plays today's throw
+  unchanged ("something more interactive than just pressing a button", optional and obviously optional; "I don't want a
+  skill check"; no hold: "if someone wants to get out fast, then you're just kind of inconveniencing them"). A flick also
+  draws a crayon swoosh up the screen. A plate under the plane: "Tap or flick your plane to fly" with the safety time.
+  A pull-back throw that drives the animation was offered and turned down as too much work.
+- **Pit stop in the bottom-left corner, Repair bottom-right (when hurt), nothing near the plane;** the hangar stays mostly
+  empty for Update 2's hangar decorating.
+- **Pit stop gets a crayon wrench picture** beside its words ("that's how people intuitively know what pit stop means").
+  New art: Codex draws 2-3 on see-through sheets, Alan picks, sees it on the button, then his upload go. The old strips
+  read as "flat strips, no depth" and "don't match newer screens": show options.
+- **Bigger words:** "a lot of very small text": about 18 points on a phone and 30 pixels at 1080p at the least, papers
+  grown to fit. (The blur he saw was the mock-up's phone picture, a one-times phone screenshot blown up; the game draws at
+  the phone's own resolution: to prove with a phone-size capture.)
 
 ## Why
 The refold charged for something players should do freely, and it was the only way to change weapons mid-life. On a phone the

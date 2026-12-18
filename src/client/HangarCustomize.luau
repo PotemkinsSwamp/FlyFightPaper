@@ -657,11 +657,11 @@ function Customize.draw(content, ctx)
 	end
 	message.TextWrapped = true
 
-	-- Save, and a clearly separate second button: Save & fly at the desk (spends Paper, Alan 2026-10-17), Test in Range
+	-- Save, and a clearly separate second button: Save & fly at the desk (free since the pit stop, Alan 2026-12-17), Test in Range
 	-- in the Range (saves and drops you back in flying it, Alan 2026-10-20).
 	if state.chestPanel and looks then Chests.draw(ctx) end
 	if ctx.classes then return end -- wearing a look saves immediately, even on a fixed preset
-	local second = ctx.range and "Test in Range" or ctx.atDesk() and "Save & fly - " .. PaperUI.commas(require(Root.Generated.Gameplay).service.full_refold_paper) .. " Paper"
+	local second = ctx.range and "Test in Range" or ctx.atDesk() and "Save & fly"
 	-- The main menu's big Save loadout everywhere; at the desk (or in the Range) the second button sits under it
 	-- (Alan 2026-12-05: the desk's two small buttons side by side looked wrong).
 	button(ctx.side, "SavePreset", Art.buttonGreen, "Save loadout", MID - 230, saveY, 460, 122, -1, function() ctx.save(false) end, 60)

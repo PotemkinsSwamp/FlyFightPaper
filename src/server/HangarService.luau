@@ -112,7 +112,7 @@ local function filtered(player,name,fallback)
  return ok and text~="" and text or fallback
 end
 local function slotOf(value) return type(value)=="table" and type(value.slot)=="number" and value.slot%1==0 and value.slot>=1 and value.slot<=PresetCount end
--- The picked build is the one the next refold or fresh plane flies; picking one ends a Studio test build.
+-- The picked build is the one the next pit stop or fresh plane flies; picking one ends a Studio test build.
 function Service:select(player,slot)
  player:SetAttribute("SelectedPreset",slot);player:SetAttribute("SelectedClass",nil)
  local p=self.flight.pilots[player]
@@ -122,7 +122,7 @@ end
 function Service:picked(player,name)
  local p=self.flight.pilots[player]
  if p and self.flight:swapAtDesk(p) then self:message(player,name.." is on your desk.")
- elseif p then self:message(player,name.." picked. Fresh plane or Full refold flies it.")
+ elseif p then self:message(player,name.." picked. Fly it from Pit stop at your desk.")
  else self:message(player,name.." picked for your next flight.") end
 end
 function Service:enqueue(player,input,callback)
@@ -207,8 +207,8 @@ function Service:handle(player,action,value)
    local p=self.flight.pilots[player]
    local atDesk=p and p.model and p.model:GetAttribute("State")=="DESK"
    if p and self.flight:swapAtDesk(p) then self:message(player,"Saved. It's on your desk.")
-   elseif value.fly==true and atDesk and self.flight.onService then self:message(player,"Saved. Refolding it at your desk.");self.flight.onService(p,"refold")
-   else self:message(player,not p and "Saved. You fly this loadout next." or atDesk and "Saved. Fresh plane or Full refold flies it." or "Saved. Land at your desk to fly it.") end
+   elseif value.fly==true and atDesk and self.flight.onService then self:message(player,"Saved. Folding it at your desk.");self.flight.onService(p,"refold")
+   else self:message(player,not p and "Saved. You fly this loadout next." or atDesk and "Saved. Fly it from Pit stop." or "Saved. Land at your desk to fly it.") end
   end)
  elseif action=="saveRangePreset" then
   -- The Range's own builds (TUTORIAL-PLAN "Range loadouts"): any part, still a legal plane; saving swaps your plane

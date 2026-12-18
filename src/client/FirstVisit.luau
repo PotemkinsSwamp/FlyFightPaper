@@ -2,7 +2,7 @@
 -- tutorial?" question): a brand-new account is led, not asked. The tutorial's crayon frame breathes round the one thing
 -- to press, the crayon arrow sits beside it, and one line on a sticky note waits in the free space beside that. Nothing
 -- dims, freezes or moves (a help note never moves the screen, Alan 2026-12-02). In order: Play on the main menu; at
--- the desk, Switch to presets, then Fighter, then LAUNCH. LAUNCH (or Enter) at any point ends it, saved as
+-- the desk, Pit stop, Presets, Fighter, Fly this, then LAUNCH. LAUNCH (or Enter) at any point ends it, saved as
 -- tipFirstVisit, with tipDesk (the desk's match tip says the same thing). New = no match played and not yet seen.
 -- Studio saves nothing, so there it shows only after the dev button "Dev: first visit" (DevTools).
 local Players = game:GetService("Players")
@@ -26,13 +26,17 @@ local desk -- DeskHangar's pieces (FirstVisit.desk)
 local STEPS = {
 	play = { text = "Press Play\nto fly!", turn = 4, place = function(low, high, size, s)
 		return Vector2.new(high.X + 130 * s, low.Y - 26 * s - size.Y / 2) end },
+	-- The pit stop desk (Alan 2026-12-17): Pit stop, then Presets, Fighter and Fly this on its sheet. Notes over the sheet
+	-- sit in the open below what they point at, never on it.
+	pit = { text = "Pit stop: pick your plane.", turn = -2, place = function(low, high, size, s)
+		return Vector2.new(low.X + size.X / 2, low.Y - GAP * s - size.Y / 2) end },
 	-- (why presets: planes built for you, with weapons you don't own yet; your own loadouts work too: Alan 2026-12-03)
 	switch = { text = "Presets let you try weapons you don't own yet.", turn = -2, place = function(low, high, size, s)
-		return Vector2.new(high.X + GAP * s + size.X / 2, (low.Y + high.Y) / 2 - 10 * s) end },
-	-- (right of the strips beside the cork, so it never covers one)
-	fighter = { text = "Pick a plane. Fighter is a good first one.", turn = 2, place = function(low, high, size, s, origin)
-		local strips = desk.switch.AbsolutePosition.X - origin.X + desk.switch.AbsoluteSize.X
-		return Vector2.new(math.max(high.X + GAP * s, strips + 40 * s) + size.X / 2, (low.Y + high.Y) / 2 + 30 * s) end }, -- (under the stats sheet)
+		return Vector2.new((low.X + high.X) / 2, high.Y + GAP * s + size.Y / 2) end },
+	fighter = { text = "Pick a plane. Fighter is a good first one.", turn = 2, place = function(low, high, size, s)
+		return Vector2.new(low.X + size.X / 2, high.Y + GAP * s + size.Y / 2) end },
+	fly = { text = "Fly this puts it on your desk.", turn = -2, place = function(low, high, size, s)
+		return Vector2.new(high.X - size.X / 2, low.Y - GAP * s - size.Y / 2) end },
 	-- (its ring hugs the green paper, inside the button's box, clear of the hangar note's words above it)
 	launch = { text = "Press LAUNCH to fly!", turn = -3, room = Vector2.new(-26, 0), place = function(low, high, size, s)
 		return Vector2.new(low.X - 30 * s - size.X / 2, low.Y - 10 * s - size.Y / 2) end },
@@ -56,9 +60,16 @@ local function current(player)
 		return play and play.Visible and "play", play
 	end
 	if not desk or not desk.cover.Visible or Root:GetAttribute("OverlayOpen") or Root:GetAttribute("TutorialOpen") then return nil end
-	if player:GetAttribute("SelectedClass") ~= nil then return "launch", desk.launch end
-	if desk.presets.Visible then return "fighter", desk.fighter end
-	return "switch", desk.switch.Visible and desk.switch or nil
+	local sheet = desk.sheet()
+	if not sheet then
+		if player:GetAttribute("SelectedClass") ~= nil then return "launch", desk.launch end
+		return "pit", desk.pit
+	end
+	if sheet.tab ~= "presets" then return "switch", sheet.tabs[2] end
+	local fighter
+	for i, plane in sheet.list do if plane.pick[2] == "fighter" then fighter = i end end
+	if sheet.sel ~= fighter then return "fighter", fighter and sheet.slots[fighter].front end
+	return "fly", sheet.fly
 end
 
 function FirstVisit.start(playerGui)
@@ -129,7 +140,7 @@ function FirstVisit.start(playerGui)
 	end)
 end
 
--- DeskHangar's pieces: { cover, switch, presets (the presets' cork board), fighter (Fighter's photo), launch }.
+-- DeskHangar's pieces: { cover, pit (Pit stop), launch, sheet() (the open Pit stop sheet: tab, tabs, list, slots, sel, fly) }.
 function FirstVisit.desk(pieces)
 	desk = pieces
 end

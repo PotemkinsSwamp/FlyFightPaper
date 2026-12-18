@@ -100,6 +100,19 @@ function Spec.run()
             assert(Rules.repair(table.unpack(values)) == nil)
         end
     end)
+    test("pit stop carries health and wear as a share; repair before or after a swap ends the same", function()
+        local c = assert(Rules.carry(85, 85, 42.5, 220)); near(c.health, 110); near(c.lifeMaxHealth, 220)
+        local back = assert(Rules.carry(220, c.lifeMaxHealth, c.health, 85)); near(back.health, 42.5); near(back.lifeMaxHealth, 85)
+        -- worn and hurt: repair then swap = swap then repair
+        local first = assert(Rules.repair(85, 70, 20))
+        local a = assert(Rules.carry(85, first.lifeMaxHealth, first.health, 220))
+        local moved = assert(Rules.carry(85, 70, 20, 220))
+        local b = assert(Rules.repair(220, moved.lifeMaxHealth, moved.health))
+        near(a.health, b.health); near(a.lifeMaxHealth, b.lifeMaxHealth)
+        for _, values in ipairs({ { 0, 0, 0, 100 }, { 100, 100, 50, 0 }, { 100, 101, 50, 90 }, { 100, 80, 90, 90 }, { 100, 100, -1, 90 }, { 0/0, 1, 1, 1 } }) do
+            assert(Rules.carry(table.unpack(values)) == nil)
+        end
+    end)
     test("takeoff rolls level from the hangar, then climbs through the ring centre at full speed", function()
         local cfg = { approach_out_studs = 145, approach_up_studs = 15, hangar_back_studs = 69,
             takeoff_liftoff_out_studs = 60, takeoff_exit_studs = 25 }

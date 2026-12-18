@@ -1,8 +1,8 @@
 -- The friends tag (Alan 2026-11-30, docs/decisions/2026-11-30-bring-friends.md): a paper scrap with a crayon smiley and
 -- the friends' Paper bonus, 10% per friend in FriendsHere (the server's count, RoundRuntime:friendsTag): "0%" to "+50%".
 -- On the main menu it is pinned on the board (MenuBoard: under the photo on a PC, under the right-hand strips on a
--- phone). In a match it floats: on a PC in Roblox's top bar right of the Menu strip; on a phone or an iPad above Repair at the desk
--- and bottom-left while flying. A tap opens Roblox's invite window (those invites count for the invite gift like any
+-- phone). In a match it floats: on a PC in Roblox's top bar right of the Menu strip; on a phone or an iPad in the bottom-right
+-- corner at the desk, where the thumb goes (Alan 2026-12-17; Repair sits above it), and bottom-left while flying. A tap opens Roblox's invite window (those invites count for the invite gift like any
 -- other), except while flying: then it only shows, faded almost out, and takes no touches (the steering stick is under
 -- it on a phone).
 local GuiService = game:GetService("GuiService")
@@ -72,7 +72,7 @@ function FriendsTag.start(playerGui, where)
 			spot = plane and plane:GetAttribute("State") == "DESK" and "desk" or "flying"
 		end
 		gui.Enabled = spot ~= nil and not Root:GetAttribute("TutorialRoom") and not Root:GetAttribute("WinnersMoment")
-			and not Root:GetAttribute("LensCovered") and not Root:GetAttribute("StandingsOpen")
+			and not Root:GetAttribute("LensCovered") and not Root:GetAttribute("StandingsOpen") and not Root:GetAttribute("PitStopOpen")
 		if not gui.Enabled then return end
 		local view = gui.AbsoluteSize -- (an iPad's narrow screen: in the top bar it lay over the match strip, 2026-12-16)
 		if PaperUI.isPhone() or view.X < view.Y * 1.5 then
@@ -80,13 +80,6 @@ function FriendsTag.start(playerGui, where)
 			local corner = spot == "desk" and Vector2.new(1, 1) or Vector2.new(0, 1)
 			tag.Size = UDim2.fromOffset(100, 38)
 			tag.Position = UDim2.new(corner.X, corner.X == 1 and -58 or 58, 1, -27)
-			-- At the desk: just above the Repair strip, its right edge level with it (Alan 2026-12-04).
-			local desk = playerGui:FindFirstChild("DeskHangar")
-			local repair = spot == "desk" and desk and desk:FindFirstChild("Repair", true)
-			if repair and repair.AbsoluteSize.Y > 0 then
-				local at = repair.AbsolutePosition - gui.AbsolutePosition -- (both read from under Roblox's top bar)
-				tag.Position = UDim2.fromOffset(at.X + repair.AbsoluteSize.X - 50, at.Y - 25)
-			end
 		else
 			-- As tall as the Menu strip and on its line (MenuController's dock), or its spot when there is no bar.
 			local bar = GuiService.TopbarInset

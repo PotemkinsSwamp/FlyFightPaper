@@ -19,6 +19,18 @@ function Rules.repair(H, M, h)
     if result <= h then return { health = h, lifeMaxHealth = M, restored = 0, wear = 0 } end
     return { health = result, lifeMaxHealth = result, restored = result - h, wear = M - result }
 end
+-- The pit stop (Alan 2026-12-18, docs/decisions/2026-12-17-desk-becomes-a-pit-stop.md): a plane changed at the desk keeps
+-- health and wear as a share of full health, so half health on an 85 plane (42.5) is half on a 220 one (110). Health H,
+-- life max M (after repair wear) and health h on the old plane; the new plane's full health is newH. Repair is the same
+-- sum scaled, so repairing before or after a swap ends the same.
+function Rules.carry(H, M, h, newH)
+    if not Rules.finite(H) or not Rules.finite(M) or not Rules.finite(h) or not Rules.finite(newH)
+        or H <= 0 or newH <= 0 or M > H or h > M or h < 0 then
+        return nil, "invalid_health_bounds"
+    end
+    local k = newH / H
+    return { health = h * k, lifeMaxHealth = M * k }
+end
 function Rules.protection(used, total)
     local remaining = math.max(0, total - used)
     return { remaining = remaining, warning = remaining <= 0 and "expired"

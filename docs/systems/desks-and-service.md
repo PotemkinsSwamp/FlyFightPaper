@@ -1,8 +1,7 @@
 # Desks and service
 
 ## What the player sees
-Every pilot has a desk. You launch from it and can fly back to land: Lift and Boost fill by themselves, repair is free (each repair wears your maximum health down a little), pay 120 Paper for a full refold that keeps your streak, or take a free fresh plane that ends it. While parked you get up to 120 seconds of protection per life. The desk's hangar shows your five builds: pick one and
-the preview shows it; **Edit build** opens the full hangar on it; a full refold flies it.
+Every pilot has a desk. You launch from it and can fly back to land: Lift and Boost fill by themselves, repair is free (each repair wears your maximum health down a little), change your plane for free at the **pit stop** (it keeps your streak, and your health and wear as a share of full health), or take a free fresh plane that ends the streak. While parked you get up to 120 seconds of protection per life. **Pit stop** opens one sheet with your five loadouts and the six presets as photos: tap one to see its photo and stats; Customize opens the full hangar on it; Fly this swaps to it ([decision](../decisions/2026-12-17-desk-becomes-a-pit-stop.md)).
 
 ## Where it stands
 **The takeoff is flown on your own device, and the first launch has its throw (built 2026-12-15,
@@ -159,8 +158,14 @@ film: no skin to a pattern skin, a pattern skin to a shape skin (Dragon, Mech), 
 button's 3 s refold. Not seen: the same list as above (a paid refold after a real flight, the real
 Hangar screen), and not heard: its sounds (a paper flap on each fold, a soft pop), my Plays are muted.
 
-Full refold costs 120 Paper initially, takes three seconds, restores selected eligible build's original health
-and reserves, and can change loadout while preserving life/streak/protection allowance. Validate affordability,
+**The pit stop (Alan 2026-12-18; replaces the paid Full refold):** free, three seconds, only at your own desk. Health
+and repair wear carry over as a share of full health (`ServiceRules.carry`: half health on an 85 plane is half on a 220
+one; repair before or after a swap ends the same); damage done to you still counts toward a fold until you repair, as on
+any plane; the safety clock keeps running; reload waits are not carried (Alan: no weapon waits that long). Lift and Boost
+fill, as landing does. Built 2026-12-18 (`DeskService` `refold`, `FlightService:refold(p, loadout, true)`), compiled in
+Studio, **not yet run in Play**. Old saved refold intents are still refunded once on load (`ProfileService`).
+The paid Full refold's rules, kept for the record: it cost Paper, took three seconds, restored selected eligible build's original health
+and reserves, and could change loadout while preserving life/streak/protection allowance. Validate affordability,
 ownership and capacity before debit. Complete once per server-issued service transaction; a replay cannot
 charge again or apply twice. Reserve/commit/cancel behavior must be defined when damage or departure interrupts
 service: no delivery means no final debit (or a recoverable matching credit); no generic client-side refund.
@@ -169,9 +174,9 @@ A free fresh plane ends the life/streak and respawns normally. Streak has no esc
 ## Code
 | File | What it does |
 |---|---|
-| `src/server/DeskService.luau` | Refill, repair, refold, fresh plane |
+| `src/server/DeskService.luau` | Refill, repair, the free pit stop (`refold`), fresh plane |
 | `src/shared/ServiceRules.luau` | Repair math, protection, landing ring and takeoff path |
-| `src/client/DeskHangar.luau` | The desk quick menu (pieces round the screen edges); the earned time capsule's box in the desk's hangar (`showBox`) |
+| `src/client/DeskHangar.luau` | The pit stop desk: Pit stop, LAUNCH with the safety plate, Repair when hurt, and the Pit stop sheet (photos on cork, the tapped plane's photo and stats, Customize, Fresh plane, Fly this); the earned time capsule's box in the desk's hangar (`showBox`). 2026-12-18 build; LAUNCH becomes tap-or-flick the plane next ([decision](../decisions/2026-12-17-desk-becomes-a-pit-stop.md)) |
 | `src/client/DeskPieces.luau` | Landing rings and runway lights |
 | `src/client/RoomLife.luau` | The kids at the desks are never still ([decision](../decisions/2026-12-08-room-liveliness.md)): on this screen, each frame, joints turned on top of the frozen sitting pose. Always on: breathing, head drift, a new posture every 6-12 s. On top: watching their own plane, looking around, fidgets (hand tap, foot swing, shrug, head scratch, chin on a hand), doodling and drawing on a sheet on the lap with a pencil in the hand (the drawing trail's pencil mesh, made jumbo; bodies whose arms can't reach the lap never draw), a fist pump when their plane folds someone and a slump when it is folded (pass 2, 2026-12-09). Studio: Dev > Room > Room life on/off, Show a move. For films (Studio only, player attributes): `DevRoomWatch` = a plane's name makes every kid follow that plane and keep their hands still; `DevRoomMove` = "pump" with `DevRoomMoveAt` = now makes them all cheer ([Director](director.md)) |
 | `src/client/ArmBend.luau` | A hand put on a point on any body (two-bone arm, after the animation's pose); shared by the winners' emotes and RoomLife |

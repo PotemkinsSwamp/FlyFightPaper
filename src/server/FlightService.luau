@@ -404,15 +404,20 @@ function Service:protected(p,now)
  local state=p.model:GetAttribute("State")
  return state=="TAKEOFF" or (state=="DESK" or state=="LANDING") and self:atDesk(p) and p.protectionRemaining>0 or now<(p.spawnProtectionUntil or 0)
 end
-function Service:refold(p,loadout)
+-- pit: the desk's pit stop (ServiceRules.carry): health and wear keep their share; earlier damage still counts toward a
+-- fold until a repair, as on any plane. Without it (the Range) the new plane comes whole.
+function Service:refold(p,loadout,pit)
+ local old={p.stats.health,p.model:GetAttribute("MaxHealth"),p.model:GetAttribute("Health")}
  p.loadout=loadout;p.stats=assert(self.catalog:deriveStats(loadout))
- if p.stats.health<p.model:GetAttribute("Health") then p.damageCount=(p.damageCount or 0)+1 end
+ local kept=pit and Landing.carry(old[1],old[2],old[3],p.stats.health)
+ if not pit and p.stats.health<old[3] then p.damageCount=(p.damageCount or 0)+1 end
  if Aircraft.build(p.model,loadout,self.catalog,false) then self:colliders(p) end -- the old crash shapes were the old build's
  -- New parts welded on can hand the plane back to the server, which then flies it straight off (Alan 2026-10-19,
  -- swapping loadouts in the Range): give it back to its pilot.
  if p.player and not p.body.Anchored then p.body:SetNetworkOwner(p.player) end
  p.model:SetAttribute("LoadoutData",game:GetService("HttpService"):JSONEncode(loadout))
- for key,value in pairs({Speed=p.stats.speed,TurnRate=p.stats.turn,PitchRate=p.stats.pitch,YawRate=p.stats.yaw,OriginalHealth=p.stats.health,MaxHealth=p.stats.health,Health=p.stats.health,LiftMax=p.stats.lift,Lift=p.stats.lift}) do p.model:SetAttribute(key,value) end
+ for key,value in pairs({Speed=p.stats.speed,TurnRate=p.stats.turn,PitchRate=p.stats.pitch,YawRate=p.stats.yaw,OriginalHealth=p.stats.health,
+  MaxHealth=kept and kept.lifeMaxHealth or p.stats.health,Health=kept and kept.health or p.stats.health,LiftMax=p.stats.lift,Lift=p.stats.lift}) do p.model:SetAttribute(key,value) end
  p.orientation.MaxAngularVelocity=math.rad(p.stats.turn)*Gameplay.flight.orientation_angular_headroom
  local utility=loadout.utility and self.catalog:get(loadout.utility)
  p.model:SetAttribute("BoostMax",utility and utility.boost_seconds or 0);p.model:SetAttribute("Boost",utility and utility.boost_seconds or 0)

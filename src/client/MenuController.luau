@@ -56,6 +56,15 @@ function Menu.start()
  PaperUI.onPhone(function() task.defer(dock) end)
  dock();GuiService:GetPropertyChangedSignal("TopbarInset"):Connect(dock)
  require(script.Parent.ScreenFit).inRow(openButton) -- the top row: notes stack under it
+ -- A red count on Menu (Alan 2026-12-17, the pit stop desk): Treasure Map prizes and missions waiting to be claimed, now
+ -- that their strips have left the desk. A number in a red circle, not colour alone.
+ local menuCount=PaperUI.bang(openButton,30,24)
+ local missionsWaiting=0
+ local function showCount()
+  local n=(player:GetAttribute("PlaytimeReady") or 0)+missionsWaiting
+  menuCount.Visible=n>0;menuCount.Bang.Text=n>9 and "9+" or tostring(n)
+ end
+ player:GetAttributeChangedSignal("PlaytimeReady"):Connect(showCount)
  local state={screen="home",snapshot=nil,profile=nil,overlay=false,lastPhase=nil}
  local Audio=require(script.Parent.Audio)
  local OPENS={missions="paper",gift="paper",playtime="paper",shop="board",chests="board",emotes="cart"} -- (Menu.show)
@@ -250,6 +259,7 @@ render=function()
   local oldLooks=state.profile and state.profile.looks
   local previous=state.profile and state.profile.chests
   state.profile=profile;Options.apply(profile.settings)
+  missionsWaiting=MissionsScreen.waiting(profile.missions);showCount()
   -- Today's gift not opened yet (Alan 2026-12-02: it pops up on joining, as in other games): the gift page opens once a
   -- day at the main menu, with its "save your streak?" note when missed days wait.
   local today=Clock.now()//86400

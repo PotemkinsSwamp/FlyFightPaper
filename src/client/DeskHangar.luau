@@ -1,13 +1,12 @@
--- In-game desk quick menu, shown while your plane sits in its desk hangar (Alan's pick 2026-10-22: concept
--- assets/references/ui-concepts/desk-quick-menu-b.png). Pieces pinned round the screen edges with the new Hangar's
--- art, so the runway, the match strip (top middle) and the kill feed (top right) stay in view: top left the plane's
--- photo, name tape and a short stat sheet; down the left your five loadouts as small photos, or flipped over the six
--- presets; down the right the
--- service strips and Customize; bottom middle the hangar note and LAUNCH!.
--- Picking a build selects it and shows it on the photo; Full refold (or a fresh plane) flies it. Customize opens the
--- full Hangar's binder on it: builds only change at the desk (Alan 2026-10-17).
+-- The desk as a pit stop (Alan 2026-12-17, docs/decisions/2026-12-17-desk-becomes-a-pit-stop.md, picked in the mock-up):
+-- shown while your plane sits in its desk hangar. Only what a landing needs, along the bottom, so the runway, the match
+-- strip and the kill feed stay in view: Pit stop (your plane's name on it) left of LAUNCH (the hangar's safety time on a
+-- plate), Repair right of it only while you're hurt (a phone: above the friends tag's corner). Pit stop opens one sheet:
+-- your five loadouts or the six presets as photos taped on a strip of the desk's cork, the tapped plane's big photo and
+-- stats, Customize, Fresh plane and Fly this (free: health and wear carry over as a share, ServiceRules.carry). Rewards,
+-- Missions and Invite friends live on the Menu board (Menu's red count, MenuController). Builds only change at the desk
+-- (Alan 2026-10-17).
 local Players = game:GetService("Players")
-local GuiService = game:GetService("GuiService")
 local HttpService = game:GetService("HttpService")
 local TweenService = game:GetService("TweenService")
 local Root = game.ReplicatedStorage.FlyFightPaper
@@ -19,13 +18,15 @@ local Builder = require(Root.Shared.BuilderModel)
 local Assets = require(Root.Shared.UIAssets)
 local Shelf, Desk = Assets.hangarShelf, Assets.deskMenu
 local Hangar = require(script.Parent.Hangar)
-local BuildStats = {}
-for _, entry in Hangar.STATS do BuildStats[entry[1]] = entry end
 local PaperUI = require(script.Parent.PaperUI)
 local PlaneLooks = require(script.Parent.PlaneLooks)
 local ScreenFit = require(script.Parent.ScreenFit)
+local Audio = require(script.Parent.Audio)
+local dress = require(script.Parent.TornPaper).dress
 local DeskHangar = {}
-
+local player = Players.LocalPlayer
+local WHITE = Color3.new(1, 1, 1)
+local ANY_LEVEL = 1e9 -- (a preset's photo shows its plane whatever your level)
 
 -- A camera framing a model in a ViewportFrame like the Hangar's cubbies: from above and behind, nose away and a
 -- little to the side. room: camera distance as a share of "whole model just fits" (smaller = bigger plane).
@@ -62,349 +63,476 @@ end
 
 -- The photo piece's sky-blue picture area, as shares of the piece (measured on assets/ui/deskmenu/ready/photo.png).
 local BLUE = { 41 / 464, 50 / 384, 422 / 464, 306 / 384 }
-local BIG_TILT, BUILD_TILTS = -2, { -4, 3, -2, 4, -3 }
-local PHOTO_Y = 56 -- the big photo's top in the left group (which starts 8 px down, level with the match strip)
+local PHOTO_RATIO = 384 / 464
+local TILTS = { -4, 3, -2, 4, -3, 2 }
 -- The time capsule's box in the hangar: the plane's own scale; studs right of and ahead of the plane; its turn in degrees.
 local BOX = { scale = 2.26, right = 24, ahead = 17, turn = 195, phoneRight = 16 } -- phoneRight: a phone's bigger desk buttons covered its padlock at 24
 
+-- Both are drawn on a stage the size of the screen they were laid out on, scaled to fit the screen's safe area: a PC's
+-- 1920 x 1080, a phone's 852 x 393 points (the mock-up's). x, y, w, h; then word sizes.
+local STAGE = { pc = Vector2.new(1920, 1080), phone = Vector2.new(852, 393) }
+-- The desk row, anchored to the bottom of the screen. Strips at their own shape (4.24 x 1); LAUNCH's own shape (3.33 x 1).
+-- pit: words, name; plate: the safety plate on LAUNCH (w, h, words); note: the tape over LAUNCH for news.
+local ROW = {
+	pc = { pit = { 100, 930, 450, 106, 46, 28 }, launch = { 580, 840, 760, 96 }, repair = { 1370, 930, 450, 106, 50 },
+		plate = { 260, 48, 26 }, note = { 593, 736, 734, 100, 28 }, pin = 30 },
+	phone = { pit = { 20, 318, 240, 62, 24, 16 }, launch = { 276, 296, 300, 40 }, repair = { 596, 250, 240, 62, 24 },
+		plate = { 150, 28, 15 }, note = { 284, 250, 284, 44, 15 }, pin = 15 },
+}
+-- The sheet (Alan 2026-12-17: the cream board, the photos taped on the desk's cork; 2026-12-18: nothing collides but a
+-- "Flying" tag on its photo, so the title, tabs and X each have their own room).
+local SHEET = {
+	pc = { board = { 300, 110, 1320, 900 }, title = { 340, 136, 470, 111, 72 }, pin = 40, close = { 1512, 140, 76 },
+		tabs = { { 836, 160, 220, 64 }, { 1072, 160, 220, 64 }, 32 }, cork = { 340, 268, 1240, 214 }, corkPad = 24, gap = 24,
+		thumb = 190, tape = { 176, 40, 24 }, flying = { 110, 34, 20 },
+		hint = { 350, 862, 440, 92, 25 }, big = { 360, 508, 400 }, bigTape = { 380, 56, 36 },
+		-- the notebook sheet at its own shape; rows stand on its ruled lines, right of the red margin (rows: label x, w;
+		-- boxes x, size, gap; number x, w; words; each row's foot; the weapons lines' feet)
+		stats = { 800, 504, 400, 444 }, notebook = true,
+		rows = { lx = 66, lw = 118, bx = 192, bs = 20, bg = 3, nx = 312, nw = 68, size = 24, feet = { 103, 146, 189, 236 }, weapons = { 282, 328 } },
+		custom = { 1250, 520, 320, 90, 40 }, fresh = { 1260, 636, 300, 80, 38 }, plate = { 1280, 722, 260, 46, 24 }, fly = { 1230, 800, 360, 112, 64 } },
+	phone = { board = { 12, 8, 828, 377 }, title = { 24, 16, 150, 42, 26 }, pin = 15, close = { 782, 14, 46 },
+		tabs = { { 190, 18, 112, 40 }, { 312, 18, 104, 40 }, 17 }, cork = { 22, 66, 590, 104 }, corkPad = 10, gap = 10,
+		thumb = 96, tape = { 88, 22, 14 }, flying = { 56, 18, 13 },
+		hint = { 626, 70, 202, 96, 15 }, big = { 30, 180, 206 }, bigTape = { 190, 30, 18 },
+		-- plain cream paper here: the notebook's ruled lines are too close together at this size for rows to stand on them
+		stats = { 248, 176, 236, 200 }, notebook = false,
+		rows = { lx = 14, lw = 72, bx = 94, bs = 13, bg = 2, nx = 172, nw = 50, size = 14, feet = { 44, 76, 108, 140 }, weapons = { 160, 178 } },
+		custom = { 498, 176, 160, 50, 22 }, fresh = { 668, 176, 160, 50, 22 }, plate = { 676, 230, 144, 26, 14 }, fly = { 498, 268, 330, 84, 36 } },
+}
+
+local function kind() return PaperUI.isPhone() and "phone" or "pc" end
+local function holder(parent, name, x, y, w, h, rotation)
+	local box = Instance.new("Frame")
+	box.Name, box.BackgroundTransparency, box.BorderSizePixel = name, 1, 0
+	box.AnchorPoint, box.Position, box.Size, box.Rotation = Vector2.new(0.5, 0.5), UDim2.fromOffset(x + w / 2, y + h / 2), UDim2.fromOffset(w, h), rotation or 0
+	box.Parent = parent
+	return box
+end
+-- Words in a box, centred, smaller when they would not fit the box (or `room`).
+local function say(parent, name, text, x, y, w, h, size, room)
+	local label = PaperUI.words(parent, name, text, x, y, w, h, size)
+	label.TextXAlignment = Enum.TextXAlignment.Center
+	PaperUI.fitWords(label, room or w)
+	return label
+end
+local function white(label)
+	label.TextColor3 = WHITE
+	return PaperUI.blackOutline(PaperUI.loud(label))
+end
+-- A strip button: torn paper of `look` at its own scale, its words inside the paper you can see.
+local function strip(parent, name, look, turn, text, x, y, w, h, rotation, press, size)
+	local button = PaperUI.button(parent, name, "", text, x, y, w, h, rotation, press, size)
+	dress(button, look, turn)
+	return button
+end
+local function pins(button, id, size)
+	for _, side in { 0, 1 } do
+		local pin = PaperUI.image(button, "Pin" .. side, id, 0, 0, size, size)
+		pin.Position, pin.ZIndex = UDim2.new(side, side == 0 and size or -size, 0, size * 0.8), 3
+	end
+end
+
+-- A loadout's weapons and booster in words: "2 Paper Pellet Guns, Thumbtack Shooter" (Fighter and Marksman look the same
+-- from above).
+local function weaponsLine(loadout)
+	local counts, order = {}, {}
+	for _, id in loadout.weapon_mounts or {} do
+		local item = id and Catalog:get(id)
+		if item then
+			if not counts[item.name] then counts[item.name] = 0; table.insert(order, item.name) end
+			counts[item.name] += 1
+		end
+	end
+	local bits = {}
+	for _, name in order do
+		table.insert(bits, counts[name] > 1 and (counts[name] .. " " .. name .. (name:sub(-1) == "s" and "" or "s")) or name)
+	end
+	local utility = loadout.utility and Catalog:get(loadout.utility)
+	if utility then table.insert(bits, utility.name) end
+	return #bits > 0 and table.concat(bits, ", ") or "No weapons"
+end
+local function boxes(value, low, high)
+	if value <= 0 then return 0 end
+	return math.clamp(math.ceil(5 * (value - low) / (high - low)), 1, 5)
+end
+
 -- api = { flight(action) = FlightAction, round = RoundAction remote, feed = the kill feed's frame (FlightHUD) }
 function DeskHangar.new(playerGui, api)
-	-- Just pieces over the live game (Alan: you are still in the match, the quick menu is only pulled up).
+	-- Just pieces over the live game (Alan: you are still in the match, the desk is only pulled up).
 	local layer = Instance.new("ScreenGui")
 	layer.Name, layer.IgnoreGuiInset, layer.ResetOnSpawn, layer.DisplayOrder = "DeskHangar", true, false, 5 -- under the Menu button (6)
+	layer.ScreenInsets = Enum.ScreenInsets.DeviceSafeInsets -- (a phone's notch never covers Pit stop)
 	layer.ZIndexBehavior, layer.Parent = Enum.ZIndexBehavior.Sibling, playerGui
 	local cover = Instance.new("Frame")
 	cover.Name, cover.Size, cover.BackgroundTransparency, cover.Visible, cover.Parent = "Cover", UDim2.fromScale(1, 1), 1, false, layer
-	-- Three groups pinned to the screen's edges, drawn in 1920x1080 sheet pixels and scaled to fit the screen.
-	local scales = {}
-	local function panel(name, anchor, w, h)
-		local group = Instance.new("Frame")
-		group.Name, group.AnchorPoint, group.BackgroundTransparency, group.Size, group.Parent = name, anchor, 1, UDim2.fromOffset(w, h), cover
-		local scale = Instance.new("UIScale")
-		scale.Parent = group
-		table.insert(scales, scale)
-		return group
-	end
-	local left = panel("Left", Vector2.new(0, 0), 640, 1068)
-	local right = panel("Right", Vector2.new(1, 0), 490, 642)
-	local bottom = panel("Bottom", Vector2.new(0.5, 1), 760, 300)
-	local rightUsed = 642 -- how far down the right-hand group's strips reach (set once they're made)
-	local function fit()
-		local view = workspace.CurrentCamera.ViewportSize
-		local s = math.min(view.X / PaperUI.W, (view.Y - 12) / 1068)
-		for _, scale in scales do scale.Scale = s end
-		-- Level with the match strip, but the big photo stays under Roblox's top bar (its buttons sit there): on a
-		-- phone the column shrinks a little to make room.
-		local bar = GuiService.TopbarInset.Max.Y + ScreenFit.GAP
-		local leftScale = math.min(s, (view.Y - 4 - bar) / (1068 - PHOTO_Y))
-		left.UIScale.Scale = leftScale
-		left.Position, bottom.Position = UDim2.fromOffset(16, math.max(8, bar - PHOTO_Y * leftScale)), UDim2.new(0.5, 0, 1, -12)
-		-- The service strips sit at the bottom, Customize's bottom level with LAUNCH's (Alan 2026-12-04: down from under
-		-- the kill feed, on a computer and a phone); they shrink if they'd reach up into the kill feed.
-		local top = api.feed.AbsolutePosition.Y + api.feed.AbsoluteSize.Y - layer.AbsolutePosition.Y + ScreenFit.GAP
-		local scale = math.min(s, (view.Y - 12 - top) / rightUsed)
-		right.AnchorPoint, right.UIScale.Scale = Vector2.new(1, 1), scale
-		right.Position = UDim2.new(1, -16, 1, -12 + (642 - rightUsed) * scale)
-		-- The note and LAUNCH fit between the left strips and the right column (Alan 2026-12-14: on a phone they
-		-- overlapped; LAUNCH and the note may be smaller): centred on the screen while they fit, slid and shrunk into
-		-- the gap when they don't (16:9 phones).
-		local from = 16 + (PaperUI.isPhone() and 646 or 526) * leftScale + ScreenFit.GAP * 2 -- the strips' right edge
-		local to = view.X - 16 - 490 * scale - ScreenFit.GAP * 2 -- Customize's left edge
-		local bottomScale = math.min(s, (to - from) / 760)
-		local middle = math.clamp(view.X / 2, from + 380 * bottomScale, to - 380 * bottomScale)
-		bottom.UIScale.Scale, bottom.Position = bottomScale, UDim2.new(0, middle, 1, -12)
-	end
-	ScreenFit.watch(fit)
-	api.feed:GetPropertyChangedSignal("AbsolutePosition"):Connect(fit)
-	api.feed:GetPropertyChangedSignal("AbsoluteSize"):Connect(fit)
-	local image, words, button = PaperUI.image, PaperUI.words, PaperUI.button
-	-- A turned group of pieces (a photo and its tape turn together); x, y, w, h like PaperUI.image.
-	local function turned(name, x, y, w, h, rotation, parent)
-		local group = Instance.new("Frame")
-		group.Name, group.BackgroundTransparency, group.AnchorPoint = name, 1, Vector2.new(0.5, 0.5)
-		group.Position, group.Size, group.Rotation, group.Parent = UDim2.fromOffset(x + w / 2, y + h / 2), UDim2.fromOffset(w, h), rotation, parent or left
-		return group
-	end
-	local function centred(label, size)
-		label.TextXAlignment, label.TextScaled = Enum.TextXAlignment.Center, true
-		local cap = Instance.new("UITextSizeConstraint")
-		cap.MaxTextSize, cap.Parent = size, label
-		return label
-	end
 
-	-- Top left: the plane's taped photo (just under Roblox's own buttons and the Menu button) with its name on masking
-	-- tape, and beside it, its top level with the photo's (Alan 2026-10-24, every screen), the short stat sheet.
-	image(left, "Photo", Desk.photo, 0, PHOTO_Y, 300, 250, BIG_TILT).ScaleType = Enum.ScaleType.Stretch
-	local planeView = viewport(left, "Plane", 300 * BLUE[1], PHOTO_Y + 250 * BLUE[2], 300 * (BLUE[3] - BLUE[1]), 250 * (BLUE[4] - BLUE[2]))
-	local notYet = PaperUI.phone(words(left, "NotFlyingYet", "", 30, PHOTO_Y + 36, 240, 26, 24), { TextSize = 40 })
-	notYet.TextXAlignment, notYet.TextColor3 = Enum.TextXAlignment.Center, Color3.fromRGB(190, 35, 30)
-	local tape = turned("NameTape", 25, PHOTO_Y + 204, 250, 48, BIG_TILT)
-	local tapeArt = image(tape, "Tape", Assets.ingame.tapeLabel, 0, 0, 250, 48) -- (pictures keep their own shape)
-	local name = centred(words(tape, "BuildName", "", 30, 10, 190, 28, 26), 26) -- on the tape (drawn 250 x 34)
-	-- Phones: the photo's whole width of tape, the name as big as the skin names (Alan 2026-12-14: it was 8 points).
-	PaperUI.phone(tape, { Position = UDim2.fromOffset(150, PHOTO_Y + 226), Size = UDim2.fromOffset(310, 64) })
-	PaperUI.phone(tapeArt, { Position = UDim2.fromOffset(155, 32), Size = UDim2.fromOffset(310, 64) })
-	PaperUI.phone(name, { Position = UDim2.fromOffset(25, 9), Size = UDim2.fromOffset(260, 46) })
-	PaperUI.phone(name.UITextSizeConstraint, { MaxTextSize = 46 })
-
-	-- Health, Lift and Boost show what is left now; Speed shows the build (Alan 2026-10-22: these four, no turning
-	-- or weight here; Customize has the full sheet). Rows sit clear of the paper's binder holes and edges.
-	-- The sheet in a frame of its own so a phone draws it half again bigger (Alan 2026-12-14: its words were 8 points
-	-- there; the skin names' 14 is the aim). The phone's four strips below sit lower to make room.
-	local statsCard = Instance.new("Frame")
-	statsCard.Name, statsCard.BackgroundTransparency, statsCard.Parent = "StatsCard", 1, left
-	statsCard.Position, statsCard.Size = UDim2.fromOffset(296, PHOTO_Y), UDim2.fromOffset(324, 330)
-	local statsGrow = Instance.new("UIScale")
-	statsGrow.Parent = statsCard
-	PaperUI.phone(statsGrow, { Scale = 1.5 })
-	local statsPaper = image(statsCard, "StatsSheet", Shelf.statsPaper, 0, 0, 324, 330, 1)
-	statsPaper.ScaleType = Enum.ScaleType.Stretch
-	ScreenFit.atSide(statsPaper) -- (notes over the game keep right of the photo and stats: Alan 2026-12-04, the match tip sat on them)
-	local statsPieces = { statsPaper } -- (hidden while the vote's cards lie over them, every screen: Alan 2026-12-05)
-	local speed = BuildStats.Speed
-	local colours = Hangar.STAT_COLOURS
-	local rows = {
-		{ "Health", colours.Health, function(p) return p:GetAttribute("Health") or 0, p:GetAttribute("MaxHealth") or 1 end },
-		{ "Speed", colours.Speed, function(p)
-			return speed[4]({ speed = p:GetAttribute("Speed") or speed[5] }) - speed[5], speed[6] - speed[5]
-		end, least = 1 }, -- like the Hangar, a build stat shows at least one box
-		{ "Lift", colours.Lift, function(p) return p:GetAttribute("Lift") or 0, p:GetAttribute("LiftMax") or 90 end },
-		{ "Boost", colours.Swerve, function(p) return p:GetAttribute("Boost") or 0, p:GetAttribute("BoostMax") or 0 end },
-	}
-	for i, row in rows do
-		local y = 66 + (i - 1) * 56
-		-- The label at its own shape (313 x 90), the name inside its paper (Alan 2026-11-09: names filled the strip).
-		local strip = image(statsCard, row[1] .. "Row", Shelf.statLabel, 44, y + 10, 125, 36)
-		strip.ImageColor3 = row[2]
-		local label = centred(words(statsCard, row[1] .. "Name", row[1], 52, y + 14, 109, 28, 25), 25)
-		PaperUI.phone(label, { Position = UDim2.fromOffset(52, y + 12), Size = UDim2.fromOffset(109, 32) })
-		PaperUI.phone(label.UITextSizeConstraint, { MaxTextSize = 32 })
-		table.insert(statsPieces, strip)
-		table.insert(statsPieces, label)
-		row.cells = {}
-		for k = 1, 5 do
-			row.cells[k] = image(statsCard, row[1] .. "Box" .. k, Shelf.statBoxEmpty, 178 + (k - 1) * 26, y + 16, 24, 24)
-			row.cells[k].ImageColor3 = row[2]
-			table.insert(statsPieces, row.cells[k])
-		end
-	end
-
-	-- Bottom middle: the hangar note on masking tape, and a big LAUNCH! on bright green paper (Alan 2026-10-22).
-	-- The tape at its own shape (984 x 134), big enough for two lines inside its torn ends (Alan 2026-11-09).
-	local notePaper = image(bottom, "NotePaper", Assets.ingame.tapeLabel, 13, -10, 734, 100)
-	local note = centred(words(bottom, "Note", "", 78, 4, 604, 72, 28), 28)
-	note.TextWrapped = true
-	-- Phones: a taller tape (reaching up over the runway) so the note reads at about 12 points; no wider than LAUNCH,
-	-- and LAUNCH a little smaller (Alan 2026-12-14: neither needs to be as big; they overlapped the strips).
-	PaperUI.phone(notePaper, { Position = UDim2.fromOffset(380, 30), Size = UDim2.fromOffset(760, 120) })
-	PaperUI.phone(note, { Position = UDim2.fromOffset(35, -16), Size = UDim2.fromOffset(690, 92) })
-	PaperUI.phone(note.UITextSizeConstraint, { MaxTextSize = 40 })
-	local launch = button(bottom, "Launch", Desk.launch, "LAUNCH!", 0, 72, 760, 228, -1, function() api.flight("launch") end, 120)
-	PaperUI.phone(launch, { Position = UDim2.fromOffset(380, 201), Size = UDim2.fromOffset(660, 198) })
-	PaperUI.phone(launch.Label, { TextSize = 104 })
-
-	-- Down the right: the service strips, then Customize (the Hangar's orange). Alan 2026-10-22: the column curves.
-	-- No Refill Lift strip: landing fills Lift and Boost by itself (Alan 2026-11-06).
-	local service = function(kind) return function() api.round:FireServer("service", kind) end end
-	local REFOLD = "Full refold - " .. PaperUI.commas(require(Root.Generated.Gameplay).service.full_refold_paper) .. " Paper"
-	local buttons = {}
-	local top = 0
-	for _, entry in {
-		{ "Repair", "Repair", Desk.stripGreen, service("repair"), 450, 106, 1, 48 }, -- (strips at their own shape: 4.24 x 1)
-		{ "Fresh", "Fresh plane", Desk.stripYellow, function() api.flight("fresh") end, 410, 97, -1, 46 },
-		{ "Refold", REFOLD, Desk.stripRed, function()
-			-- Spending Paper asks once: the first click turns the strip into a question for 3 seconds.
-			local text = buttons.Refold.Label
-			if text.Text ~= "Sure? Click again" then
-				text.Text = "Sure? Click again"
-				task.delay(3, function() text.Text = REFOLD end)
-				return
-			end
-			text.Text = REFOLD
-			service("refold")()
-		end, 450, 106, 1.5, 38 },
-		{ "Customize", "Customize", Shelf.buttonOrange, function()
-			Root:SetAttribute("HangarEdited", true)
-			require(script.Parent.MenuController).show("hangar", true, "customize")
-		end, 490, 138, -1, 62 }, -- (the orange paper's own shape: 3.56 x 1)
-	} do
-		local key, label, art, click, w, h, rotation, size = table.unpack(entry)
-		local strip = button(right, key, art, label, 490 - w, top, w, h, rotation, click, size)
-		-- Pinned at both top corners with the kill feed's pins (Alan 2026-10-22: tape took too much attention); a pin
-		-- keeps its size on every strip and when the strip grows under the mouse.
-		for _, side in { 0, 1 } do
-			local pin = image(strip, "Pin", art == Desk.stripRed and Assets.hud.pinBlue or Assets.hud.pinRed, 0, 0, 30, 30) -- the kill feed's size
-			pin.Position = UDim2.new(side, side == 0 and 30 or -30, 0, 24)
-		end
-		buttons[key] = strip
-		top += h + 18
-	end
-	local customize = buttons.Customize
-	rightUsed = top - 18
-	fit()
-	PaperUI.phone(buttons.Refold.Label, { TextSize = 44 })
-	-- Customize wiggles until a new player has used it once (Alan 2026-10-17).
-	if not Root:GetAttribute("HangarEdited") then
-		local wiggle = TweenService:Create(customize, TweenInfo.new(0.35, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut, -1, true), { Rotation = -3 })
-		wiggle:Play()
-		Root:GetAttributeChangedSignal("HangarEdited"):Once(function() wiggle:Cancel(); customize.Rotation = -1 end)
-	end
-
-	-- Down the left, on a strip of cork: your five builds as small taped photos with their names, each turned a little
-	-- (Alan 2026-10-22: photos taped to a board); the picked one has the yellow crayon outline.
-	local corkY = PHOTO_Y + 262
-	local cork = image(left, "Cork", Desk.corkStrip, 0, corkY, 214, 1068 - corkY)
-	cork.ScaleType, cork.ImageColor3 = Enum.ScaleType.Stretch, Color3.fromRGB(240, 225, 210)
-	local preset, presets, shownPresets, picked = Players.LocalPlayer:GetAttribute("SelectedPreset") or 1, nil, nil, -9
-	local worn -- the skin your plane wears (Studio's dev try-on first), on every photo
-	-- One board of photos on the cork: rows of `count` (six presets take smaller photos), pick(i) on a tap.
-	local function photoBoard(boardName, count, pick)
-		local group = Instance.new("Frame")
-		group.Name, group.BackgroundTransparency, group.Size, group.Parent = boardName, 1, left.Size, left
-		local k = math.min(1, 730 / (count * 146))
-		local slots = {}
-		for i = 1, count do
-			local y = corkY + 12 + (i - 1) * 146 * k
-			local tilt = BUILD_TILTS[(i - 1) % 5 + 1]
-			local x, w, h = 107 - 88 * k, 176 * k, 146 * k
-			local back = turned("BuildPhoto" .. i, x, y, w, h, tilt, group)
-			image(back, "Photo", Desk.photo, 0, 0, w, h).ScaleType = Enum.ScaleType.Stretch
-			local view = viewport(group, "BuildPlane" .. i, x + w * BLUE[1], y + h * BLUE[2], w * (BLUE[3] - BLUE[1]), h * (BLUE[4] - BLUE[2]))
-			local front = turned("BuildTag" .. i, x, y, w, h, tilt, group)
-			local tape = image(front, "Tape", Assets.ingame.tapeLabel, 5 * k, 112 * k, 166 * k, 34 * k)
-			local tag = centred(PaperUI.loud(words(front, "Name", "", 22 * k, 119 * k, 132 * k, 20 * k, 18)), 18) -- on the tape (drawn 166 x 23)
-			-- Phones (Alan 2026-12-14: the names were 6 points, the presets' 4): tape the cork's whole width (the tape
-			-- keeps its shape: drawn 214 x 29), the name as big as its letters fit on it. A locked preset's "level 5"
-			-- goes on a second tape under the first.
-			PaperUI.phone(tape, { Position = UDim2.fromOffset(w / 2, h - 18), Size = UDim2.fromOffset(214, 29) })
-			PaperUI.phone(tag, { Position = UDim2.fromOffset(w / 2 - 100, h - 39), Size = UDim2.fromOffset(200, 44) })
-			PaperUI.phone(tag.UITextSizeConstraint, { MaxTextSize = 44 })
-			local second = image(front, "Second", Assets.ingame.tapeLabel, w / 2 - 107, h - 30, 214, 29)
-			centred(PaperUI.loud(words(second, "Words", "", 7, -6, 200, 44, 44)), 44)
-			second.Visible = false
-			local outline = image(front, "Picked", Shelf.outline, -4, -4, w + 8, h + 8)
-			outline.ScaleType, outline.SliceCenter, outline.SliceScale = Enum.ScaleType.Slice, Rect.new(48, 48, 432, 432), 0.4
-			local hit = Instance.new("TextButton")
-			hit.Name, hit.Text, hit.BackgroundTransparency = "Pick", "", 1
-			hit.Size, hit.Parent = UDim2.fromScale(1, 1), front
-			hit.Activated:Connect(function() pick(i) end)
-			slots[i] = { view = view, tag = tag, tape = tape, second = second, outline = outline, tilt = tilt, h = h, w = w }
-		end
-		return group, slots
-	end
-	local loadoutBoard, slots = photoBoard("Loadouts", 5, function(i)
-		preset = i; api.round:FireServer("selectPreset", i); picked = os.clock()
-	end)
+	local presets, preset = nil, player:GetAttribute("SelectedPreset") or 1
 	local classes = Catalog:classes()
-	local function locked(class) return (Players.LocalPlayer:GetAttribute("Level") or 1) < class.min_level end
-	local presetBoard, classSlots = photoBoard("Presets", #classes, function(i)
-		if locked(classes[i]) then return end
-		api.round:FireServer("selectClass", classes[i].id); picked = os.clock()
-	end)
-	presetBoard.Visible = false
-	local function showClasses()
-		for i, slot in classSlots do
-			local shut = locked(classes[i])
-			local level = classes[i].min_level
-			slot.tag.Text = shut and ("Unlocks at level " .. level) or classes[i].name
-			-- Phones: "Unlocks at" on the first tape, lifted, "level 5" on the second.
-			local two = shut and PaperUI.isPhone()
-			slot.second.Visible, slot.second.Words.Text = two, "level " .. level
-			if two then slot.tag.Text = "Unlocks at" end
-			if PaperUI.isPhone() then
-				local y = slot.h - (two and 46 or 18)
-				slot.tape.Position, slot.tag.Position = UDim2.fromOffset(slot.w / 2, y), UDim2.fromOffset(slot.w / 2 - 100, y - 21)
+	local worn -- the skin your plane wears (Studio's dev try-on first), on every photo
+	local live -- the plane on the desk now (update)
+	local sheet -- the open Pit stop sheet's pieces, or nil
+	local openSheet, closeSheet
+
+	-- The row along the bottom, rebuilt when the screen turns into a phone or back.
+	local row, rowScale, launch, pit, pitName, repair, plate, plateWords, notePaper, note
+	local function fitRow()
+		local stage = STAGE[kind()]
+		local view = layer.AbsoluteSize
+		if row and view.X > 0 then rowScale.Scale = math.min(view.X / stage.X, view.Y / stage.Y) end
+	end
+	local function buildRow()
+		if row then row:Destroy() end
+		local R = ROW[kind()]
+		local stage = STAGE[kind()]
+		row = Instance.new("Frame")
+		row.Name, row.BackgroundTransparency, row.AnchorPoint = "Row", 1, Vector2.new(0.5, 1)
+		row.Position, row.Size, row.Parent = UDim2.fromScale(0.5, 1), UDim2.fromOffset(stage.X, stage.Y), cover
+		rowScale = Instance.new("UIScale")
+		rowScale.Parent = row
+		-- LAUNCH! on bright green paper (Alan 2026-10-22), the hangar's safety time on a cream plate on it.
+		local x, y, w = table.unpack(R.launch)
+		local h = w * 280 / 932
+		launch = PaperUI.button(row, "Launch", Desk.launch, "LAUNCH!", x, y, w, h, -1, function() api.flight("launch") end, R.launch[4])
+		launch.Label.Position, launch.Label.Size = UDim2.fromScale(0, 0.08), UDim2.fromScale(1, 0.52)
+		local pw, ph, ps = table.unpack(R.plate)
+		plate = Instance.new("Frame")
+		plate.Name, plate.BackgroundTransparency, plate.AnchorPoint, plate.ZIndex = "Safety", 1, Vector2.new(0.5, 0), 2
+		plate.Position, plate.Size, plate.Parent = UDim2.fromScale(0.5, 0.6), UDim2.fromOffset(pw, ph), launch
+		dress(plate, "cream", 1)
+		plateWords = say(plate, "Words", "", pw * 0.1, 0, pw * 0.8, ph, ps)
+		-- Pit stop, left of LAUNCH (Alan 2026-12-17: the kill feed is on the right, so the right side stays light): the
+		-- plane you fly named under it.
+		local px, py, pwid, phei, size, nameSize = table.unpack(R.pit)
+		pit = PaperUI.button(row, "PitStop", Desk.stripBlue, "Pit stop", px, py, pwid, phei, -1, function() openSheet() end, size)
+		pit.Label.Position, pit.Label.Size = UDim2.fromScale(0, 0.1), UDim2.fromScale(1, 0.5)
+		pitName = say(pit, "Plane", "", pwid * 0.2, phei * 0.56, pwid * 0.6, phei * 0.32, nameSize)
+		pitName.Position, pitName.Size = UDim2.fromScale(0.2, 0.56), UDim2.fromScale(0.6, 0.32)
+		pins(pit, Assets.hud.pinRed, R.pin)
+		-- Repair, only while you're hurt: how much health it gives back.
+		local rx, ry, rw, rh, rs = table.unpack(R.repair)
+		repair = PaperUI.button(row, "Repair", Desk.stripGreen, "Repair", rx, ry, rw, rh, 1, function() api.round:FireServer("service", "repair") end, rs)
+		pins(repair, Assets.hud.pinRed, R.pin)
+		repair.Visible = false
+		-- News from the desk (a repair done, a plane folded): a tape over LAUNCH for a few seconds.
+		local nx, ny, nw, nh, ns = table.unpack(R.note)
+		notePaper = PaperUI.image(row, "NotePaper", Assets.ingame.tapeLabel, nx, ny, nw, nh)
+		notePaper.ScaleType = Enum.ScaleType.Stretch
+		note = say(row, "Note", "", nx + nw * 0.08, ny + nh * 0.12, nw * 0.84, nh * 0.76, ns)
+		note.TextWrapped = true
+		PaperUI.popIn(cover, { pit, launch })
+		fitRow()
+		require(script.Parent.FirstVisit).desk({ cover = cover, pit = pit, launch = launch, sheet = function() return sheet end })
+	end
+	buildRow()
+	PaperUI.onPhone(function() buildRow() end)
+	layer:GetPropertyChangedSignal("AbsoluteSize"):Connect(fitRow)
+
+	-- What you fly: the photos' planes on each tab.
+	local function planes(tab)
+		local list = {}
+		if tab == "mine" then
+			for i = 1, 5 do
+				local build = presets and presets[i]
+				list[i] = { name = build and build.name or ("Loadout " .. i), loadout = build and build.loadout, pick = { "selectPreset", i } }
 			end
-			slot.view.ImageColor3 = shut and Color3.fromRGB(70, 70, 80) or Color3.new(1, 1, 1)
-			if not slot.drawn then
-				slot.drawn = true
-				showBuild(slot.view, Catalog:classLoadout(classes[i].id, 50), 0.85, slot.tilt, worn)
+		else
+			local level = player:GetAttribute("Level") or 1
+			for i, class in classes do
+				list[i] = { name = class.name, loadout = Catalog:classLoadout(class.id, ANY_LEVEL), pick = { "selectClass", class.id },
+					locked = level < class.min_level and class.min_level or nil }
 			end
 		end
+		return list
 	end
-	Players.LocalPlayer:GetAttributeChangedSignal("Level"):Connect(function() if presetBoard.Visible then showClasses() end end)
-	-- Beside the cork: flips it over between your loadouts and the presets (Alan 2026-11-06). The cork turns edge-on and
-	-- back; the new photos go up when it's flat again. A phone gets a bigger button (a 44-point tap).
-	local onPresets, flipping = false, false
-	local switch
-	local function setBoard(toPresets)
-		onPresets = toPresets
-		if toPresets then showClasses() end
-		loadoutBoard.Visible, presetBoard.Visible = not toPresets, toPresets
-		switch.Label.Text = toPresets and "Switch to loadouts" or "Switch to presets"
+	local function flyingLoadout()
+		local ok, loadout = pcall(HttpService.JSONDecode, HttpService, live and live:GetAttribute("LoadoutData") or "")
+		return ok and loadout or nil
 	end
-	switch = button(left, "SwitchBoard", Shelf.buttonOrange, "Switch to presets", 226, 400, 300, 96, -1, function()
-		if flipping then return end
-		flipping = true
-		local toPresets = not onPresets
-		local wide, tall = cork.Size.X.Offset, cork.Size.Y.Offset
-		loadoutBoard.Visible, presetBoard.Visible = false, false
-		local turn = TweenInfo.new(0.22, Enum.EasingStyle.Quad, Enum.EasingDirection.In)
-		local out = TweenService:Create(cork, turn, { Size = UDim2.fromOffset(0, tall) })
-		out:Play()
-		out.Completed:Wait()
-		local home = TweenService:Create(cork, TweenInfo.new(0.22, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), { Size = UDim2.fromOffset(wide, tall) })
-		home:Play()
-		home.Completed:Wait()
-		setBoard(toPresets)
-		flipping = false
-	end, 34)
-	-- Phones: the four strips bigger and closer (Alan 2026-12-04: "too much space" between them): each paper fills its
-	-- tap, 112 tall (about 41 points), with a sliver of 12 between them so a tap never presses the next one.
-	PaperUI.phone(switch, { Size = UDim2.fromOffset(420, 112), Position = UDim2.fromOffset(436, 618) })
-	PaperUI.phone(switch.Label, { TextSize = 46 })
-	-- Rewards (Alan 2026-11-28): between the switch and Missions. Opens the Treasure Map over the desk; a red "!" hops on
-	-- it while a prize waits there. Green, the colour of the map's Collect all and the Missions' Claim.
-	local rewards = button(left, "Rewards", Assets.hangar.buttonGreen, "Rewards", 226, 490, 300, 96, 1, function()
-		require(script.Parent.MenuController).show("playtime", true)
-	end, 36)
-	-- (Position is a strip's centre: 124 apart on a phone, the taps never overlapping; 2026-11-29 boxes 140 tall only
-	-- 100 apart overlapped, and Switch and Rewards pressed the strip below.)
-	PaperUI.phone(rewards, { Size = UDim2.fromOffset(420, 112), Position = UDim2.fromOffset(436, 742) })
-	PaperUI.phone(rewards.Label, { TextSize = 46 })
-	require(script.Parent.TreasureMap).notify(rewards, 44, 64)
-	-- Missions (Alan 2026-12-04): the strip opens the Mission Planner over the game, on a PC as on a phone (the
-	-- drop-down list it used to open on a PC is gone). Cream, so it doesn't read as the orange switch.
-	local missionsStrip = button(left, "Missions", Assets.unlock.buttonCream, "Missions", 226, 580, 300, 96, -1, function()
-		require(script.Parent.MenuController).show("missions", true)
-	end, 36)
-	PaperUI.phone(missionsStrip, { Size = UDim2.fromOffset(420, 112), Position = UDim2.fromOffset(436, 866) })
-	PaperUI.phone(missionsStrip.Label, { TextSize = 46 })
-	-- A red "!" on the strip's corner while a mission is waiting to be claimed (a shape and a word, not colour alone).
-	local missionsFlag = PaperUI.bang(missionsStrip, 44, 64)
-	missionsFlag.Visible = false
-	-- Invite friends (Alan 2026-11-30, docs/decisions/2026-11-30-bring-friends.md): under Missions, Roblox's invite
-	-- window. The cream strip tinted sky blue, a colour of its own. Hidden where Roblox says you can't invite (Studio
-	-- shows it so it can be checked). The Missions list drops down over it.
-	local invite = button(left, "Invite", Assets.unlock.buttonCream, "Invite friends", 226, 670, 300, 96, 1, require(script.Parent.InviteFriends).invite, 36)
-	invite.ImageColor3, invite.Visible = Color3.fromRGB(165, 205, 255), false
-	PaperUI.phone(invite, { Size = UDim2.fromOffset(420, 112), Position = UDim2.fromOffset(436, 990) })
-	PaperUI.phone(invite.Label, { TextSize = 46 })
-	task.spawn(function() invite.Visible = require(script.Parent.InviteFriends).canInvite() or game:GetService("RunService"):IsStudio() end)
-	-- A preset picked in the Hangar shows here too.
-	Players.LocalPlayer:GetAttributeChangedSignal("SelectedClass"):Connect(function()
-		if not flipping and (Players.LocalPlayer:GetAttribute("SelectedClass") ~= nil) ~= onPresets then setBoard(not onPresets) end
-	end)
-	PaperUI.popIn(cover, { buttons.Repair, buttons.Fresh, buttons.Refold, customize, launch })
-	-- A first visit's arrows (FirstVisit): Switch to presets, then Fighter's photo, then LAUNCH.
-	local fighter
-	for i, class in classes do if class.id == "fighter" then fighter = presetBoard:FindFirstChild("BuildPhoto" .. i) end end
-	require(script.Parent.FirstVisit).desk({ cover = cover, switch = switch, presets = presetBoard, fighter = fighter, launch = launch })
-	Players.LocalPlayer:GetAttributeChangedSignal("SelectedPreset"):Connect(function()
-		preset = Players.LocalPlayer:GetAttribute("SelectedPreset") or 1
+	-- Which photo on a tab is the plane on the desk (the picked one when two builds are the same).
+	local function flyingIndex(tab, list)
+		local flying = flyingLoadout()
+		if not flying then return nil end
+		local picked = tab == "mine" and not player:GetAttribute("SelectedClass") and preset
+		if picked and list[picked] and list[picked].loadout and Builder.equal(list[picked].loadout, flying) then return picked end
+		for i, plane in list do if plane.loadout and Builder.equal(plane.loadout, flying) then return i end end
+		return nil
+	end
+	-- The name on Pit stop: the plane on the desk, else the one picked.
+	local function deskName()
+		for _, tab in { "mine", "presets" } do
+			local list = planes(tab)
+			local i = flyingIndex(tab, list)
+			if i then return list[i].name end
+		end
+		local class = player:GetAttribute("SelectedClass")
+		local picked = class and Catalog:classById(class) or presets and presets[preset]
+		return picked and picked.name or ""
+	end
+	-- Your health as a share of full health (1 = unhurt), from the plane on the desk.
+	local function share()
+		if not live then return 1 end
+		return math.clamp((live:GetAttribute("Health") or 1) / math.max(live:GetAttribute("OriginalHealth") or 1, 1), 0, 1)
+	end
+
+	-- The Pit stop sheet, over the dimmed game. Only X closes it (Alan's rule: a pop-up over a screen catches the taps).
+	local gui = Instance.new("ScreenGui")
+	gui.Name, gui.IgnoreGuiInset, gui.ResetOnSpawn, gui.DisplayOrder, gui.Enabled = "PitStop", true, false, 11, false
+	gui.ScreenInsets, gui.ClipToDeviceSafeArea, gui.ZIndexBehavior, gui.Parent = Enum.ScreenInsets.DeviceSafeInsets, false, Enum.ZIndexBehavior.Sibling, playerGui
+	local dim = Instance.new("TextButton")
+	dim.Name, dim.Text, dim.AutoButtonColor, dim.BorderSizePixel = "Dim", "", false, 0
+	dim.BackgroundColor3, dim.BackgroundTransparency = Color3.fromRGB(25, 18, 12), 0.34
+	dim.Position, dim.Size, dim.Parent = UDim2.fromOffset(-300, -300), UDim2.new(1, 600, 1, 600), gui
+
+	local function refresh() end -- (set below: the tapped plane's photo, stats and buttons)
+	local function fitSheet()
+		if not sheet then return end
+		local stage = STAGE[sheet.kind]
+		local view = gui.AbsoluteSize
+		if view.X > 0 then sheet.base = math.min(view.X / stage.X, view.Y / stage.Y); sheet.scale.Scale = sheet.base end
+	end
+	gui:GetPropertyChangedSignal("AbsoluteSize"):Connect(fitSheet)
+
+	-- One tab's photos on the cork: rows of taped photos, the tapped one outlined in yellow crayon, the plane on the desk
+	-- tagged "Flying" (the one paper allowed over another's edge: it belongs to its photo).
+	local function showPhotos()
+		local S, L = sheet, sheet.L
+		if S.photos then S.photos:Destroy() end
+		local box = Instance.new("Frame")
+		box.Name, box.BackgroundTransparency, box.Size, box.Parent = "Photos", 1, S.stage.Size, S.stage
+		S.photos, S.slots, S.list = box, {}, planes(S.tab)
+		local n = #S.list
+		local cx, cy, cw, ch = table.unpack(L.cork)
+		local room = cw - 2 * L.corkPad
+		local w = math.min(L.thumb, math.floor((room - (n - 1) * L.gap) / n))
+		local h = w * PHOTO_RATIO
+		local step = n > 1 and (room - w) / (n - 1) or 0
+		local tw, th, ts = table.unpack(L.tape)
+		tw = math.min(tw, w * 0.92)
+		local fw, fh, fs = table.unpack(L.flying)
+		for i, plane in S.list do
+			local x, y, tilt = cx + L.corkPad + (i - 1) * step, cy + (ch - h) / 2, TILTS[i]
+			local back = holder(box, "Photo" .. i, x, y, w, h, tilt)
+			PaperUI.image(back, "Paper", Desk.photo, 0, 0, w, h).ScaleType = Enum.ScaleType.Stretch
+			local view = viewport(box, "Plane" .. i, x + w * BLUE[1], y + h * BLUE[2], w * (BLUE[3] - BLUE[1]), h * (BLUE[4] - BLUE[2]))
+			if plane.loadout then showBuild(view, plane.loadout, 0.85, tilt, worn) end
+			view.ImageColor3 = plane.locked and Color3.fromRGB(70, 70, 80) or WHITE
+			local front = holder(box, "Front" .. i, x, y, w, h, tilt)
+			local tape = holder(front, "Tape", (w - tw) / 2, h * 0.985 - th, tw, th)
+			dress(tape, "tape", i % 2)
+			say(tape, "Name", plane.locked and ("Level " .. plane.locked) or plane.name, tw * 0.08, 0, tw * 0.84, th, ts)
+			local outline = PaperUI.image(front, "Picked", Shelf.outline, -4, -4, w + 8, h + 8)
+			outline.ScaleType, outline.SliceCenter, outline.SliceScale = Enum.ScaleType.Slice, Rect.new(48, 48, 432, 432), L == SHEET.phone and 0.2 or 0.4
+			local tag = holder(front, "Flying", w - fw - w * 0.06, h * 0.05, fw, fh)
+			dress(tag, "tagGreen")
+			white(say(tag, "Words", "Flying", fw * 0.1, 0, fw * 0.8, fh, fs))
+			local hit = Instance.new("TextButton")
+			hit.Name, hit.Text, hit.BackgroundTransparency, hit.Size, hit.Parent = "Pick", "", 1, UDim2.fromScale(1, 1), front
+			hit.Activated:Connect(function() S.sel = i; refresh() end)
+			S.slots[i] = { outline = outline, tag = tag, front = front }
+		end
+		S.shown = nil
+	end
+
+	local function setTab(tab)
+		local S = sheet
+		S.tab = tab
+		for i, t in { "mine", "presets" } do
+			local on = t == tab
+			dress(S.tabs[i], on and "yellow" or "cream", on and 1 or 2)
+			S.tabs[i].Rotation = on and -1 or 1
+		end
+		showPhotos()
+		S.sel = flyingIndex(tab, S.list) or (tab == "mine" and preset or 1)
+		refresh()
+	end
+
+	-- The tapped plane: picked on the server (Customize, Fresh plane and Fly this all mean this one), then `after`.
+	local function choose(after)
+		local plane = sheet.list[sheet.sel]
+		api.round:FireServer(plane.pick[1], plane.pick[2])
+		if after then after() end
+		closeSheet()
+	end
+
+	local function buildSheet()
+		local k = kind()
+		local L = SHEET[k]
+		local stage = Instance.new("Frame")
+		stage.Name, stage.BackgroundTransparency, stage.AnchorPoint = "Sheet", 1, Vector2.new(0.5, 0.5)
+		stage.Position, stage.Size, stage.Parent = UDim2.fromScale(0.5, 0.5), UDim2.fromOffset(STAGE[k].X, STAGE[k].Y), gui
+		local scale = Instance.new("UIScale")
+		scale.Parent = stage
+		sheet = { kind = k, L = L, stage = stage, scale = scale, tabs = {} }
+		local S = sheet
+		local bx, by, bw, bh = table.unpack(L.board)
+		dress(holder(stage, "Board", bx, by, bw, bh), "board")
+		-- The title on a blue strip with the scoreboard's blue pins, all on the board.
+		local tx, ty, tw, th, ts = table.unpack(L.title)
+		local title = holder(stage, "Title", tx, ty, tw, th, -1)
+		dress(title, "blue")
+		white(say(title, "Words", "PIT STOP", tw * 0.14, th * 0.1, tw * 0.72, th * 0.8, ts))
+		for side = 0, 1 do
+			local pin = PaperUI.image(title, "Pin" .. side, Assets.hud.pinBlue, side == 0 and tw * 0.02 or tw * 0.98 - L.pin, th * 0.08, L.pin, L.pin)
+			pin.ZIndex = 3
+		end
+		local cx, cy, cs = table.unpack(L.close)
+		white(PaperUI.button(stage, "Close", Assets.mainmenu.boxRed, "X", cx, cy, cs, cs, 2, function() closeSheet() end, math.floor(cs * 0.7)).Label)
+		-- My planes / Presets: the yellow one is the tab you're on (and its words say so too).
+		local a, b, tabSize = table.unpack(L.tabs)
+		for i, spot in { a, b } do
+			local tab = i == 1 and "mine" or "presets"
+			S.tabs[i] = strip(stage, i == 1 and "MyPlanes" or "Presets", "cream", 2, i == 1 and "My planes" or "Presets",
+				spot[1], spot[2], spot[3], spot[4], 1, function() if S.tab ~= tab then setTab(tab) end end, tabSize)
+			S.tabs[i].Label.TextColor3 = PaperUI.INK
+		end
+		-- The desk's cork, laid on its side (the picture stands up: a turned holder lays it down).
+		local kx, ky, kw, kh = table.unpack(L.cork)
+		local cork = holder(stage, "Cork", kx, ky, kw, kh)
+		local turn = holder(cork, "Turn", (kw - kh) / 2, (kh - kw) / 2, kh, kw, 90)
+		dress(turn, "cork", 0, true)
+		-- What a swap does, on a cream plate.
+		local hx, hy, hw, hh, hs = table.unpack(L.hint)
+		local hint = holder(stage, "Hint", hx, hy, hw, hh)
+		dress(hint, "cream", 1)
+		S.hint = say(hint, "Words", "", hw * 0.08, hh * 0.1, hw * 0.84, hh * 0.8, hs)
+		S.hint.TextWrapped = true
+		-- The tapped plane's big photo with its name on tape.
+		local gx, gy, gw = table.unpack(L.big)
+		local gh = gw * PHOTO_RATIO
+		local big = holder(stage, "BigPhoto", gx, gy, gw, gh, -2)
+		PaperUI.image(big, "Paper", Desk.photo, 0, 0, gw, gh).ScaleType = Enum.ScaleType.Stretch
+		S.bigView = viewport(stage, "BigPlane", gx + gw * BLUE[1], gy + gh * BLUE[2], gw * (BLUE[3] - BLUE[1]), gh * (BLUE[4] - BLUE[2]))
+		local front = holder(stage, "BigFront", gx, gy, gw, gh, -2)
+		local bw2, bh2, bs2 = table.unpack(L.bigTape)
+		local bigTape = holder(front, "Tape", (gw - bw2) / 2, gh * 0.985 - bh2, bw2, bh2)
+		dress(bigTape, "tape")
+		S.bigName = say(bigTape, "Name", "", bw2 * 0.08, 0, bw2 * 0.84, bh2, bs2)
+		-- Its stats, written on the stat sheet: Health, Speed, Lift and Boost, and its weapons.
+		local sx, sy, sw, sh = table.unpack(L.stats)
+		local stats = holder(stage, "Stats", sx, sy, sw, sh, 1)
+		if L.notebook then PaperUI.image(stats, "Paper", Shelf.statsPaper, 0, 0, sw, sh) else dress(stats, "cream", 3) end
+		local g = L.rows
+		local lh = g.lw * 90 / 313
+		S.rows = {}
+		for r, stat in { "Health", "Speed", "Lift", "Boost" } do
+			local colour = Hangar.STAT_COLOURS[stat == "Boost" and "Swerve" or stat]
+			local foot = g.feet[r]
+			local label = PaperUI.image(stats, stat .. "Label", Shelf.statLabel, g.lx, foot - lh, g.lw, lh)
+			label.ImageColor3 = colour
+			say(stats, stat .. "Name", stat, g.lx + g.lw * 0.1, foot - lh, g.lw * 0.8, lh, g.size)
+			local cells = {}
+			for c = 1, 5 do
+				cells[c] = PaperUI.image(stats, stat .. "Box" .. c, Shelf.statBoxEmpty, g.bx + (c - 1) * (g.bs + g.bg), foot - (lh + g.bs) / 2, g.bs, g.bs)
+				cells[c].ImageColor3 = colour
+			end
+			local number = say(stats, stat .. "Number", "", g.nx, foot - lh, g.nw, lh, g.size)
+			S.rows[stat] = { cells = cells, number = number }
+		end
+		local wTop, wFoot = table.unpack(g.weapons)
+		-- (two lines at most, each standing on a ruled line: the box ends just under the second, its lines that far apart)
+		S.weapons = PaperUI.words(stats, "Weapons", "", g.lx, 2 * wTop - wFoot, g.nx + g.nw - g.lx, 2 * (wFoot - wTop) + g.size * 0.25, g.size)
+		S.weapons.TextXAlignment, S.weapons.TextYAlignment, S.weapons.TextWrapped = Enum.TextXAlignment.Left, Enum.TextYAlignment.Bottom, true
+		S.weapons.LineHeight = (wFoot - wTop) / (g.size * 1.25)
+		-- The choices, ending on the main one, biggest and last.
+		local ux, uy, uw, uh, us = table.unpack(L.custom)
+		S.custom = PaperUI.button(stage, "Customize", Shelf.buttonOrange, "Customize", ux, uy, uw, uh, -1, function()
+			if S.locked then return end
+			choose(function()
+				Root:SetAttribute("HangarEdited", true)
+				require(script.Parent.MenuController).show("hangar", true, "customize")
+			end)
+		end, us)
+		white(S.custom.Label)
+		local fx, fy, fw, fh, fs = table.unpack(L.fresh)
+		S.fresh = strip(stage, "Fresh", "yellow", 1, "Fresh plane", fx, fy, fw, fh, 1, function()
+			if S.locked then return end
+			choose(function() api.round:FireServer("service", "fresh") end)
+		end, fs)
+		white(S.fresh.Label)
+		local qx, qy, qw, qh, qs = table.unpack(L.plate)
+		local streak = holder(stage, "Streak", qx, qy, qw, qh)
+		dress(streak, "cream")
+		say(streak, "Words", "ends your streak", qw * 0.1, 0, qw * 0.8, qh, qs)
+		local yx, yy, yw, yh, ys = table.unpack(L.fly)
+		S.fly = strip(stage, "Fly", "green", 0, "Fly this", yx, yy, yw, yh, 1, function()
+			if S.flyOff then return end
+			choose(function() api.round:FireServer("service", "refold") end)
+		end, ys)
+		white(S.fly.Label)
+		fitSheet()
+	end
+
+	refresh = function()
+		local S = sheet
+		if not S then return end
+		local plane = S.list[S.sel]
+		local flyingAt = flyingIndex(S.tab, S.list)
+		for i, slot in S.slots do slot.outline.Visible, slot.tag.Visible = i == S.sel, i == flyingAt end
+		local key = S.tab .. S.sel .. tostring(worn)
+		if S.shown ~= key then
+			S.shown = key
+			if plane.loadout then showBuild(S.bigView, plane.loadout, 0.75, -2, worn) else S.bigView:ClearAllChildren() end
+			S.bigView.ImageColor3 = plane.locked and Color3.fromRGB(70, 70, 80) or WHITE
+			S.bigName.Text = plane.name
+		end
+		local stats = plane.loadout and Catalog:deriveStats(plane.loadout)
+		local utility = plane.loadout and plane.loadout.utility and Catalog:get(plane.loadout.utility)
+		local boost = utility and utility.boost_seconds or 0
+		local part = share()
+		local function set(stat, cells, number)
+			local row = S.rows[stat]
+			for c = 1, 5 do row.cells[c].Image = c <= cells and Shelf.statBox or Shelf.statBoxEmpty end
+			row.number.Text = number
+		end
+		if stats then
+			-- Health as it would be on this plane: the same share of its full health (the pit stop's rule).
+			set("Health", boxes(stats.health, 60, 340), part < 0.995 and string.format("%d/%d", math.round(stats.health * part), math.round(stats.health)) or tostring(math.round(stats.health)))
+			set("Speed", boxes(stats.speed, 60, 150), tostring(math.round(stats.speed)))
+			set("Lift", boxes(stats.lift, 45, 120), math.round(stats.lift) .. "s")
+			set("Boost", boxes(boost, 0, 7), boost > 0 and (math.round(boost) .. "s") or "none")
+			S.weapons.Text = weaponsLine(plane.loadout)
+		end
+		S.hint.Text = part < 0.995 and string.format("Free. You keep your share of health: %d%% on any plane.", math.round(part * 100))
+			or "Free at your desk. Your streak keeps going."
+		S.locked = plane.locked ~= nil
+		local busy = live and live:GetAttribute("ServiceBusy")
+		local flyText = S.locked and ("Opens at level " .. plane.locked) or flyingAt == S.sel and "Flying now" or busy and "Wait..." or "Fly this"
+		S.flyOff = flyText ~= "Fly this"
+		S.fly.Label.Text = flyText
+		dress(S.fly, S.flyOff and "grey" or "green", 0)
+		for _, button in { S.custom, S.fresh } do button.ImageTransparency = S.locked and 0.5 or 0 end
+		dress(S.fresh, S.locked and "grey" or "yellow", 1)
+	end
+
+	openSheet = function()
+		if sheet or not cover.Visible then return end
+		buildSheet()
+		local class = player:GetAttribute("SelectedClass")
+		setTab(class and "presets" or "mine")
+		gui.Enabled = true
+		Root:SetAttribute("PitStopOpen", true) -- (the friends tag steps out of its corner)
+		Audio.opened("paper")
+		PaperUI.popUp(function(k) if sheet then sheet.scale.Scale = sheet.base * k end end)
+	end
+	closeSheet = function()
+		if not sheet then return end
+		sheet.stage:Destroy()
+		sheet = nil
+		gui.Enabled = false
+		Root:SetAttribute("PitStopOpen", nil)
+	end
+	PaperUI.onPhone(function()
+		if sheet then
+			local tab, sel = sheet.tab, sheet.sel
+			sheet.stage:Destroy(); sheet = nil
+			buildSheet(); setTab(tab); sheet.sel = sel; refresh()
+		end
 	end)
 
-	local function showPresets(list)
-		presets = list
-		local key = HttpService:JSONEncode(presets) .. tostring(worn)
-		if key == shownPresets then return end
-		shownPresets = key
-		for i, slot in slots do
-			local build = presets[i]
-			slot.tag.Text = build and build.name or ("Loadout " .. i)
-			if build and build.loadout then showBuild(slot.view, build.loadout, 0.85, slot.tilt, worn) else slot.view:ClearAllChildren() end
-		end
-	end
+	Players.LocalPlayer:GetAttributeChangedSignal("SelectedPreset"):Connect(function()
+		preset = player:GetAttribute("SelectedPreset") or 1
+	end)
 	-- The earned time capsule (shared/Capsule; docs/decisions/2026-12-12-time-capsule.md): the sealed box, the sword
 	-- leaning on it, stands in this desk's own hangar, right of the plane and a little ahead, its padlock to the desk
 	-- camera. Only its owner sees it (made here, never on the server), and nothing can hit it.
@@ -435,119 +563,52 @@ function DeskHangar.new(playerGui, api)
 	end
 	Root:WaitForChild("ProfileView").OnClientEvent:Connect(function(profile)
 		earned = profile ~= nil and Capsule.earned(profile.capsule)
-		if profile and profile.presets then showPresets(profile.presets) end
-		if profile and profile.missions then missionsFlag.Visible = require(script.Parent.MissionsScreen).ready(profile.missions) end
+		if profile and profile.presets then
+			local changed = HttpService:JSONEncode(profile.presets) ~= HttpService:JSONEncode(presets or {})
+			presets = profile.presets
+			if changed and sheet and sheet.tab == "mine" then local sel = sheet.sel; showPhotos(); sheet.sel = sel; refresh() end
+		end
 	end)
-
-	-- What the next refold flies: the picked class, or the picked build.
-	local function picked_()
-		local class = Players.LocalPlayer:GetAttribute("SelectedClass")
-		return class and Catalog:classById(class) or presets and presets[preset]
-	end
-	-- The picked build when it isn't the one you fly: its model, and its stats read like a fresh plane's.
-	local function pickedBuild(plane)
-		local class = Players.LocalPlayer:GetAttribute("SelectedClass")
-		local build = picked_()
-		local loadout = class and Catalog:classLoadout(class, 50) or build and build.loadout
-		local ok, flying = pcall(HttpService.JSONDecode, HttpService, plane:GetAttribute("LoadoutData") or "")
-		if not loadout or not ok or Builder.equal(loadout, flying) then return nil end
-		local stats = Catalog:deriveStats(loadout)
-		if not stats then return nil end
-		local utility = loadout.utility and Catalog:get(loadout.utility)
-		local boost = utility and utility.boost_seconds or 0
-		local values = { Health = stats.health, MaxHealth = stats.health, Lift = stats.lift, LiftMax = stats.lift, Speed = stats.speed,
-			Boost = boost, BoostMax = boost }
-		return loadout, { GetAttribute = function(_, key) return values[key] end }
-	end
-
-	-- The live plane: a copy of what your plane looks like now, rebuilt when its parts change.
-	local shownPlane, shownCount
-	local function showPlane(plane)
-		local loadout = pickedBuild(plane)
-		if loadout then
-			local key = HttpService:JSONEncode(loadout) .. tostring(worn)
-			if shownPlane == key then return end
-			shownPlane = key
-			showBuild(planeView, loadout, 0.75, BIG_TILT, worn)
-			return
-		end
-		local appearance = plane:FindFirstChild("Appearance")
-		local body = plane:FindFirstChild("Root")
-		if not appearance or not body then return end
-		-- Parts can arrive from the server a frame or two after the model (Alan 2026-10-24: the photo was missing a
-		-- wing), so a new part count rebuilds it.
-		local count = #appearance:GetChildren()
-		if appearance == shownPlane and count == shownCount then return end
-		shownPlane, shownCount = appearance, count
-		planeView:ClearAllChildren()
-		local world = Instance.new("WorldModel")
-		world.Parent = planeView
-		local model = Instance.new("Model")
-		model.Parent = world
-		for _, part in appearance:GetChildren() do
-			-- Under a shape skin the real body, wings and guns hide (SkinShapes): only the skin's pieces go in the photo.
-			if part:IsA("BasePart") and not part:GetAttribute("SkinHidden") then
-				local copy = part:Clone()
-				copy:ClearAllChildren()
-				for _, look in part:GetChildren() do if look:IsA("SurfaceAppearance") or look:IsA("Decal") or look:IsA("DataModelMesh") then look:Clone().Parent = copy end end -- (DataModelMesh: the Noob Blade's round head and old tools)
-				copy.Anchored, copy.CFrame, copy.Parent = true, body.CFrame:ToObjectSpace(part.CFrame), model
-			end
-		end
-		frame(planeView, model, 0.75, BIG_TILT)
-	end
 
 	local self = {}
 	local BUSY = { refold = "Folding...", repair = "Taping...", refill = "Refilling..." } -- the plane's Service (server DeskService)
-	local lastMessage, messageAt = nil, -9 -- service results ("Service complete", "You need N Paper") show for 4 s
+	local lastMessage, messageAt = nil, -9 -- desk news ("Service complete", "Your new plane is folded") shows for 4 s
 	-- Called by the HUD every 0.1 s: shown while the plane is in its hangar.
 	function self.update(plane, visible)
+		live = plane
 		showBox(plane)
 		cover.Visible = visible
-		if not visible then shownPlane = nil; return end
+		if not visible then closeSheet(); return end
 		local skin = PlaneLooks.devSkin
 		if skin == nil then skin = plane:GetAttribute("Skin") end
 		if skin ~= worn then
 			worn = skin
-			for _, slot in classSlots do slot.drawn = nil end
-			if presets then showPresets(presets) end
-			if presetBoard.Visible then showClasses() end
+			if sheet then local sel = sheet.sel; showPhotos(); sheet.sel = sel end
 		end
-		showPlane(plane)
-		local loadout, pickedStats = pickedBuild(plane)
-		local build = picked_()
-		name.Text = build and build.name or ""
-		notYet.Text = loadout and "Not flying yet" or ""
-		local class = Players.LocalPlayer:GetAttribute("SelectedClass")
-		for i, slot in slots do slot.outline.Visible = i == preset and not class end
-		for i, slot in classSlots do slot.outline.Visible = classes[i].id == class end
-		switch.Visible = not Root:GetAttribute("TutorialOpen")
-		for _, piece in statsPieces do piece.Visible = not Root:GetAttribute("VoteOpen") end
-		for _, row in rows do
-			local value, max = row[3](pickedStats or plane)
-			local cells = math.max(row.least or 0, max > 0 and math.ceil(math.clamp(value / max, 0, 1) * 5) or 0)
-			for k = 1, 5 do row.cells[k].Image = k <= cells and Shelf.statBox or Shelf.statBoxEmpty end
-		end
-		local remaining = plane:GetAttribute("ProtectionRemaining") or 120
-		local repair = Rules.repair(plane:GetAttribute("OriginalHealth"), plane:GetAttribute("MaxHealth"), plane:GetAttribute("Health"))
+		if sheet then refresh() end
+		pitName.Text = deskName()
+		-- Repair: only while hurt, with how much health it gives back.
+		local mended = Rules.repair(plane:GetAttribute("OriginalHealth"), plane:GetAttribute("MaxHealth"), plane:GetAttribute("Health"))
+		local gain = mended and math.round(mended.restored) or 0
+		repair.Visible = gain >= 1 or plane:GetAttribute("Service") == "repair" and plane:GetAttribute("ServiceBusy") == true
+		if gain >= 1 then repair.Label.Text = "Repair +" .. gain end
 		-- While the desk is busy LAUNCH does nothing (the server refuses it): greyed, and its word says why (item 9's rule).
 		-- (Refolding: the plane is still pressing flat or springing up on this screen, RefoldShow; LAUNCH waits for it)
 		-- (Readying: LAUNCH was pressed and goes by itself once your kid is in the chair, LaunchThrow)
 		local busy = plane:GetAttribute("ServiceBusy") and BUSY[plane:GetAttribute("Service")] or Root:GetAttribute("Refolding") and BUSY.refold
 			or Root:GetAttribute("Readying") and "Get ready..."
-		launch.Label.Text, launch.ImageColor3 = busy or "LAUNCH!", busy and Color3.fromRGB(175, 170, 165) or Color3.new(1, 1, 1)
+		launch.Label.Text, launch.ImageColor3 = busy or "LAUNCH!", busy and Color3.fromRGB(175, 170, 165) or WHITE
+		local remaining = plane:GetAttribute("ProtectionRemaining") or 120
+		plateWords.Text = remaining <= 0 and "Safety used up" or string.format("Safe here %d s", math.ceil(remaining))
+		plateWords.TextColor3 = remaining <= 10 and Color3.fromRGB(200, 40, 30) or remaining <= 30 and Color3.fromRGB(200, 110, 20) or PaperUI.INK
+		-- News shows for 4 s on a tape over LAUNCH; the repair and refill say theirs on LAUNCH (DeskCare).
 		local message = plane:GetAttribute("Message")
 		if message ~= lastMessage then lastMessage, messageAt = message, os.clock() end
-		note.Text = (plane:GetAttribute("ServiceBusy") or os.clock() - messageAt < 4) and message and message ~= "" and message
-			or os.clock() - picked < 4 and string.format(loadout and "%s picked: Fresh plane or Full refold flies it." or "%s is on your desk.", build and build.name or "Loadout")
-			or remaining <= 0 and "Hangar safety used up: back after 2 minutes out, or with a kill."
-			or string.format("Safe in the hangar: %.0fs. Repair leaves %.0f max health. A fresh plane ends your streak.", remaining, repair and repair.lifeMaxHealth or 0)
-		-- The note steps away for a repair or a refill: it covered half the plane on a phone, and LAUNCH says the same (DeskCare).
 		local job = plane:GetAttribute("ServiceBusy") and plane:GetAttribute("Service")
-		note.Visible = job ~= "repair" and job ~= "refill"
+		note.Text = message or ""
+		note.Visible = os.clock() - messageAt < 4 and message ~= nil and message ~= "" and job ~= "repair" and job ~= "refill"
 		notePaper.Visible = note.Visible
-		note.TextColor3 = remaining <= 10 and Color3.fromRGB(200, 40, 30) or remaining <= 30 and Color3.fromRGB(200, 110, 20) or PaperUI.INK
 	end
-	self.sheet = cover
 	return self
 end
 

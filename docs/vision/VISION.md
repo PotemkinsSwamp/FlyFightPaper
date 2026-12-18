@@ -11,7 +11,7 @@ without baby talk or a children-only presentation. The classroom is an imaginati
 
 Commercial success is an explicit goal, alongside repeat voluntary play. Purchasable Paper and progression
 boosts are included. Their actual profitability is unknown. No claim that spending has zero gameplay effect:
-Paper can fund full refolds that preserve a streak. Keep clear free repair/fresh-plane alternatives.
+Changing your plane at your desk is a free pit stop that keeps your streak (Alan 2026-12-17: the paid Full refold is gone).
 
 ## Required first candidate
 One coherent finished classroom; PC mouse/keyboard controls; finite Lift; upward/horizontal fans; assisted
@@ -52,8 +52,8 @@ owned equipment or Paper. Fly into an approach zone for assisted landing. Use yo
 friendly/neutral desks in teams. Hostile private desks are not service stations.
 
 Free reserve refill causes no wear. Free ordinary repair preserves streak but accumulates life-specific
-maximum-health wear. A Paper-funded full refold restores full durability and can change to a legal owned
-loadout while preserving streak. A free fresh plane restores fully but ends streak. No midair purchase rescue,
+maximum-health wear. The free pit stop changes to another legal loadout while preserving streak, health and wear
+as a share of full health. A free fresh plane restores fully but ends streak. No midair purchase rescue,
 teleport to safety, paid resurrection, or paid ammo. Desk upgrades are later scope.
 
 Protection is 120 cumulative seconds at eligible desks per life during active rounds. No forced relaunch.

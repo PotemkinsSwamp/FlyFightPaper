@@ -4,6 +4,12 @@
 Every screen is made of classroom crafts: a bulletin-board main menu, a kraft-folder hangar, lined-paper results, crayon lettering. In flight the HUD shows the aim circle and nose dot, health, Lift and boost, weapon readiness and heat, lock-on warnings, enemy markers with edge arrows, the kill feed and the round strip.
 
 ## Where it stands (2026-12-04)
+**The pit stop desk (2026-12-18, [decision](../decisions/2026-12-17-desk-becomes-a-pit-stop.md)):** the desk is being
+rebuilt: Pit stop, LAUNCH and Repair (when hurt) along the bottom and the Pit stop sheet (`DeskHangar`, built, compiled,
+not yet seen in Play); Rewards, Missions and Invite friends left the desk, and the Menu button carries a red count of
+Treasure Map prizes and missions waiting (`MenuController`, `MissionsScreen.waiting`). Next, to Alan's rulings: no
+LAUNCH button (tap or flick the plane), Pit stop in the bottom-left corner with a crayon wrench, Repair bottom-right,
+bigger words (about 18 points on a phone, 30 pixels at 1080p). The notes below describe the old desk.
 **Phones and the desk (2026-12-04, Alan's phone-view notes; seen in Claude's Play on iPhone 16 Pro Max / 17 Pro and 1080p):**
 the desk's Repair / Fresh plane / Full refold / Customize sit at the bottom right, Customize level with LAUNCH (PC too,
 `DeskHangar` `rightUsed`); on a phone, and on an iPad's narrow screen since 2026-12-16, the friends tag sits above Repair (`FriendsTag`), the four left strips are 420 x 112
@@ -385,7 +391,8 @@ The full look brief is in [Art direction](../vision/ART_DIRECTION.md) ("Menu and
 | `src/client/MatchBoard.luau` | The charcoal boards of the [player interaction plan](../plan/PLAYER-INTERACTION-PLAN.md): torn charcoal paper on a sheet in the subject's colour, a tab on top. The fold cam's RIVAL and CHALLENGE scores and every `MatchNotices` board |
 | `src/client/MatchNotices.luau` | The bounty notice, the challenge's invitation, start and end, GLOAT and GOOD GAME, one at a time under the match strip. An unclaimed bounty's "came back" notice waits for the winners' scene and shows beside the report card (`CardUp`, set by RoundEnd). They go when the vote opens and wait for the "Next round" banner (`NextRoundUp`, set by RoundEnd). On a phone the boards are a quarter bigger and sit lower, clear of "Tap for standings" and the report card. All seen in Studio 2026-12-16, PC and phone size, names of 20 letters and GLOAT's point and laugh included |
 | `src/client/PaperNote.luau` | The counting Paper note by the match strip: a claimed bounty or Most Wanted flies in as a slip and it counts up to the save's own total (the first fold uses the same note). It waits up to 20 s for the fold cam or a menu to go |
-| `src/client/Scoreboard.luau` | The match scoreboard: the two columns, the tags, the buttons under a picked pilot; PC and phone sizes in one table each; `PAPERS` and `dress`: its papers, made from ones the game already had |
+| `src/client/Scoreboard.luau` | The match scoreboard: the two columns, the tags, the buttons under a picked pilot; PC and phone sizes in one table each |
+| `src/client/TornPaper.luau` | `dress`: torn paper laid over a box at the paper's own scale, never stretched (ends with a mirrored middle; `upright` for the desk's cork laid on its side), and the papers it knows (`PAPERS`, made from ones the game already had); used by the scoreboard and the Pit stop sheet |
 | `src/shared/ScoreRows.luau` | Who stands in which column, and what each button may do or why not (tests: `tests/unit/ScoreRows.spec.luau`) |
 | `src/client/PilotCard.luau` | Tap a name on the report card: their rank, level and match, nothing to press but the X (Alan 2026-12-16). Also what the scoreboard's and the fold cam's Bounty and Challenge do, with the bounty's amount in steps of 100 (bigger on a phone; a button goes once used) |
 | `src/client/VoiceOut.luau` | Plays the other players' microphones, all equally loud ([who hears whom](modes-and-scoring.md#voice)) |

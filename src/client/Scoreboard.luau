@@ -35,62 +35,7 @@ local PHONE = { board = { 48, 10, 1824, 1064 }, x = { 84, 972 }, w = 864, top = 
 	tag = { 170, 54, 44 }, beside = 6, plate = { 380, 62, 54 }, muteAll = { 92, 36, 262, 110, 76 }, close = { 1732, 34, 104 }, foot = { 1440, 54, 272, 62, 46 } }
 local TEAMS = { { "Red team", "red", "team:1" }, { "Blue team", "blue", "team:2" } }
 local LOOK = { challenge = "green", bounty = "yellow", mute = "red" }
--- The papers: a picture, the size of the paper on it, and the colour it is tinted. "label" is the Hangar's white label.
--- They are cut straight from the packed sheets they were loaded on (first/UISheets): the packer (first/LoadingFirst) would
--- undo a cut of the picture itself. The small label is taken at its full size (the address in its long form is not packed).
-local Sheets = require(game.ReplicatedFirst:WaitForChild("FlyFightPaper"):WaitForChild("UISheets"))
-local DESK, LABEL = Assets.deskMenu, "http://www.roblox.com/asset/?id=" .. Assets.hangarShelf.statLabel:match("%d+")
-local function label(red, green, blue) return { LABEL, 313, 83, Color3.fromRGB(red, green, blue) } end
-local PAPERS = {
-	board = { Assets.shop.itemSquare, 760, 760, Color3.fromRGB(246, 238, 230) },
-	blue = { DESK.stripBlue, 1000, 236 }, green = { DESK.stripGreen, 1000, 236 }, red = { DESK.stripRed, 1000, 236 }, yellow = { DESK.stripYellow, 999, 236 },
-	row = label(255, 240, 222), cream = label(250, 236, 218), grey = label(170, 170, 174),
-	tagRed = label(232, 52, 52), tagPurple = label(170, 95, 225), tagGold = label(255, 190, 40), tagGreen = label(90, 205, 120), tagGrey = label(205, 205, 210),
-}
-
--- Lays a paper over the whole of `holder` at the paper's own scale, never stretched. A holder longer than the paper: its two
--- ends with a mirrored middle between them (a mirrored piece starts with the very column the last one ended on, so no seam
--- shows). A shorter one: the two ends, one fading into the other. turn (0-3) flips it, so neighbours' tears differ.
-local FADE = 20
-local function dress(holder, name, turn)
-	turn = turn or 0
-	if holder:GetAttribute("Paper") == name .. turn then return end
-	holder:SetAttribute("Paper", name .. turn)
-	local old = holder:FindFirstChild("Paper")
-	if old then old:Destroy() end
-	local id, w, h, tint = table.unpack(PAPERS[name])
-	local origin, sheet = Vector2.zero, Sheets[id]
-	if sheet then id, origin, w, h = sheet[1], Vector2.new(sheet[2], sheet[3]), sheet[4], sheet[5] end
-	local long = holder.Size.X.Offset / holder.Size.Y.Offset * h -- the holder's length in the picture's pixels
-	local flipX, flipY = turn % 2 == 1, turn >= 2
-	local pieces, half = {}, long / 2 -- { first column, last column, where it starts, mirrored, fades out }
-	if long > w * 1.1 then
-		local a, b = w / 2 + (long - w) / 4, w / 2 - (long - w) / 4
-		pieces = { { b, a, a, true }, { 0, a + 1, 0 }, { b - 1, w, 2 * a - b - 1 } }
-	elseif long > w * 0.85 then pieces = { { 0, w, 0 } }; long = w
-	else pieces = { { w - half - FADE, w, half - FADE }, { 0, half + FADE, 0, false, true } } end
-	local paper = Instance.new("Frame")
-	paper.Name, paper.BackgroundTransparency, paper.Size, paper.ZIndex = "Paper", 1, UDim2.fromScale(1, 1), 0
-	for _, shade in { true, false } do
-		for _, piece in pieces do
-			local from, to, at, mirrored, fades = table.unpack(piece)
-			local wide = to - from
-			if flipX then at, mirrored = long - at - wide, not mirrored end
-			local part = Instance.new("ImageLabel")
-			part.Name, part.BackgroundTransparency, part.Image, part.ZIndex = shade and "Shadow" or "Part", 1, id, shade and 0 or 1
-			part.ImageRectOffset, part.ImageRectSize = origin + Vector2.new(mirrored and to or from, flipY and h or 0), Vector2.new(mirrored and -wide or wide, flipY and -h or h)
-			part.Position, part.Size = UDim2.new(at / long, shade and 3 or 0, 0, shade and 5 or 0), UDim2.fromScale(wide / long, 1)
-			if shade then part.ImageColor3, part.ImageTransparency = Color3.new(0, 0, 0), 0.8 elseif tint then part.ImageColor3 = tint end
-			if fades then
-				local gone = Instance.new("UIGradient")
-				gone.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0), NumberSequenceKeypoint.new(1 - 2 * FADE / wide, 0), NumberSequenceKeypoint.new(1, 1) })
-				gone.Rotation, gone.Parent = flipX and 180 or 0, part
-			end
-			part.Parent = paper
-		end
-	end
-	paper.Parent = holder
-end
+local dress = require(script.Parent.TornPaper).dress -- (every paper one the game already had, recoloured)
 local function frame(parent, name, x, y, w, h, class)
 	local box = Instance.new(class or "Frame")
 	box.Name, box.BackgroundTransparency, box.BorderSizePixel = name, 1, 0

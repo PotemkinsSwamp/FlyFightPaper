@@ -78,12 +78,14 @@ end
 local function goalOf(m) return m.action == "minutes" and m.kind == "total" and m.count * 60 or m.count end
 local function finished(m) return m.progress >= goalOf(m) end
 -- A mission waiting to be claimed (the desk strip's red "!").
-function MissionsScreen.ready(missions)
-	if not missions or not missions.daily then return false end
+-- How many missions wait to be claimed (the Menu button's red count, MenuController).
+function MissionsScreen.waiting(missions)
+	if not missions or not missions.daily then return 0 end
+	local count = 0
 	for _, list in { missions.daily, missions.weekly or {} } do
-		for _, m in list do if not m.claimed and finished(m) then return true end end
+		for _, m in list do if not m.claimed and finished(m) then count += 1 end end
 	end
-	return (missions.dailiesDone or 0) >= 15 and not missions.fixedClaimed
+	return count + (((missions.dailiesDone or 0) >= 15 and not missions.fixedClaimed) and 1 or 0)
 end
 -- Where a mission stands as the player reads it: done so far, the number to reach, and the bar's fill. Minutes read in
 -- minutes; while a match is played a one-match goal shows that match's running count, "5 / 9" (Alan 2026-11-18).
