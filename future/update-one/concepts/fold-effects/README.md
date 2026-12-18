@@ -2,6 +2,18 @@
 
 [Try Looks](Looks.html) in this checkout with the existing hangar assets. Open Skins or Trails, scroll, switch to another tab and switch back. The preview and Owned only filter stay with the category. The sample collection and locks are illustrative. Equipping in this mockup changes nothing in the game. Replay steps through the concept poses. Only the inside of the Looks page is interactive. The local vault copy of Kalam Bold is optional.
 
+## Mint Condition review
+
+[Interactive measurement book](Mint.html) and [eight-page PDF](Mint.pdf). Change the skin on page 4 or 7 to compare all 19 profiles. The 29 print skins include Playmat. The other 18 change the outline. The proposal uses option C and one movable transparent shell. No geometry, upload or reward reassignment is approved by the sheet itself.
+
+### Measurement basis
+
+- Read the large drawing for paint and proportions. Pin 3 on page 1 marks the worn perimeter. The lower strip supplies timing order only. It omits the four stars and lets the tip extend past the cardboard in frame one. Keep the stars and bring the nose within the perimeter before closing the package. The long edge slopes differ. The proposed flat backing dimensions are a fit choice, not an orthographic reconstruction.
+- Read the fitted part bounds in the local ThreeMaps client with the starter kit. Use the union of visible shape pieces, excluding the collision hull and guns. The length, span and height describe a box around the resting pieces. An articulated rider, spinning prop or bent cloth can exceed that box.
+- Sample the registered outer half span in [the existing underside grids](../../../../config/skin-undersides.json) for fifteen shapes. For paper and crane, use 51 cross sections of the existing starter meshes in the local crane drawing. For Plush and Rex use 121 cross sections of the approved body pieces, fitted to their individual centers and sizes. Normalize the widths to the measured span. These are outer reaches, not a map of the upper plastic.
+- The front-to-back chart divides each profile into 16 intervals. At each boundary use the widest sample in the adjacent intervals, including a one-sample guard. Allow 0.528 studs per side before rounding. The table and thumbnails show conservative guides. Seal corners must round outward. When the skin has separate pieces, freeze the visual copy before sealing it.
+- Before modeling, confirm the backing and authoring route with Alan. Then test one clear shell locally at starter size. Check the closed rim, shoulder, depth and stamp placement from front and edge-on views. Use Shark Jet for height, Phantom for the thin cover, Crane for upturned wings, Cursed Plush for width and Noob Blade for the rider. Check other wing and body combinations separately. If the rig fails, compare a few fixed mold sizes before considering separate uploads. No runtime editable meshes or catalog-wide preloads.
+
 ## Jack in the Box review
 
 [Interactive part map](Jack.html) and [printable measurement sheet](Jack.pdf). The projected pixel dimensions come from the existing concept. The hidden dimensions, plane fit, hinge positions and timings are proposals for review. The base stays level. The lid hides the costume change. The folded plane itself comes out on the spring.
@@ -12,7 +24,7 @@ The pilot credited with the fold supplies the effect. Both pilots see it on the 
 
 ## Season proposals
 
-FlightTest has [Stuffing Burst](../stuffing-burst.png) on Free 35 and the Teddy Bear stamp on Premium 35. A second effect is planned for Premium 45. The mockup includes both Stage 45 candidates for comparison. Gold Star and Red Pen are examples only.
+FlightTest has [Stuffing Burst](../stuffing-burst.png) on Free 35 and the Teddy Bear stamp on Premium 35. Jack in the Box occupies Premium 45. Mint Condition has no assigned slot. The mockup includes both Stage 45 candidates for comparison. Gold Star and Red Pen are examples only.
 
 ## Art prompts
 
