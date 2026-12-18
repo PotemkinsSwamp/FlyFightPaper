@@ -1,5 +1,7 @@
 # Latest FlyFightPaper handoffs
 
+★ START HERE (First Fold performance) [Startup and idle effects checked in Studio](handoff-2026-12-18-performance-lane-first-fold.md). Foreground frame rate and total memory still need a matched run. No cloud save or publish.
+
 [Current marketing handoff](handoff-2026-12-16-2201-marketing-lane-tiktok-and-moments-read.md)
 
 ★ START HERE (marketing): the approach to getting players waits on Alan. TikTok and Moments are read and seven TikTok creators picked by real views ([page](../../docs/research/TIKTOK-AND-MOMENTS-2026-12-16.md)). Next: his answer on one "In this Roblox game you..." rough from film we have, script first. The three clips are final; Street Race goes on the page with its own song, uploaded by him once the game is public. Holds: uploads, posting or sending, money, other downloads, main-place saves.
