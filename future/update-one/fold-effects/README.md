@@ -4,11 +4,22 @@
 
 ## Try it
 
-In ThreeMaps, ordinary opponents start with Jack in the Box. Dev > Bots > Bot folds cycles through Jack in the Box, Stuffing Burst and Classic, including future spawns. This leaves human choices unchanged. A normal enemy fold uses the attacker's setting. For a quick check, use Dev > Match > Fold cam (a bot folds you).
+For the Mint review, use Dev > Looks to pick a skin at the desk. Use Test Mint Condition in Looks or Match. On the unlocked Studio account, Dev > Match > My folds toggles a session-only Mint override for solo crashes and credited folds. No pass or inventory grant. Dev > Bots > Bot folds cycles the Studio opponents through Mint Condition, Jack in the Box, Stuffing Burst and Classic, including future spawns. This leaves human choices unchanged. A normal enemy fold uses the attacker's setting. For a quick check, use Dev > Match > Fold cam (a bot folds you).
 
 From the desk use Dev > Match > Test Jack in the Box or Test Stuffing Burst. This launches a plane and uses the existing server hit path. When the test is solo with bots disabled, one temporary opponent called Button appears and leaves after 16 seconds. The test button forces the attacking bot's effect for this one hit. Try a normal solo crash too. For an outgoing test use Dev > Bots > Spawn bots and Dev > Match > Fold a bot.
 
 In the main menu, open Free Stage 35 or Premium Stage 45 in Flight Pass to equip an earned effect or go back to Classic. Jack takes priority once earned if the player has never made a selection. Explicit choices always take priority, including Classic. The new Looks binder is still a separate concept.
+
+## Mint Condition
+
+[Option C measurements](../concepts/fold-effects/Mint.html) | [Studio results](../../../docs/playtests/2026-12-18-mint.md)
+
+[Mint.luau](Mint.luau) uses a 24 by 15.84 stud printed backing with a real cutout, four raised foil stars and the original aircraft. Keep the silhouette at most 14.40 by 11.04 and cap its height at 5.50. The front of the package takes shape during the press, then the label hits the card. The camera uses a longer focal length to keep the nose and fin inside the projected edges. The effect ends at 2.81 seconds.
+
+- [Authoring source](mint/author.py) produces the [card](mint/Card.mesh), [star](mint/Foil.mesh), [sticker](mint/Stamp.mesh), [mold](mint/Shell.mesh), [card stock](mint/Stock.png), [lettering](mint/Label.png) and [reflection texture](mint/Shine.png). Local review assets only. Supply the local Studio installation's content folder with `--local-content` after a Studio version change. The source uses the vault's PilotCards/Kalam-Bold.ttf. Review with Alan before any asset upload.
+- One shared mold topology, 2,468 triangles. Each admitted fold borrows a separate instance so simultaneous shapes can differ. Deform the fixed vertices only while forming the plastic. Keep one ready while equipped and grow on demand up to the existing presentation limit. Return instances at completion, then destroy all when the last wearer and effect have left. No server geometry.
+- [Widths](mint/widths.json) are normalized outer reaches at 17 pins, taken from the measurement book. [Heights](mint/heights.json) are center and outer clearances in percent along the same axis. These are conservative guides from existing source surfaces with hand adjustments for articulated shapes. The starter paper panels buckle separately. Moving parts of rigid skins freeze with the copy. Unexpected paper kits widen by their part bounds.
+- Run the [shape check](MintCheck.luau) with `python -B future/update-one/fold-effects/check.py --fits` from the starter desk in a match. Use `--mint` in place of `--fits` for the three-wave test. Add `--low` or `--plush` to check reduced slots or Cursed Plush.
 
 ## Runtime budget
 

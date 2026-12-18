@@ -1,6 +1,8 @@
 # Latest FlyFightPaper handoffs
 
-START HERE for [the floating Jack in the Box](handoff-2026-12-18-update-one-lane-jack-impact.md).
+START HERE for [Mint Condition](handoff-2026-12-18-update-one-lane-mint.md).
+
+Previous [the floating Jack in the Box](handoff-2026-12-18-update-one-lane-jack-impact.md).
 
 Previous [Jack in the Box](handoff-2026-12-18-update-one-lane-jack.md).
 

@@ -1,5 +1,7 @@
 # Playtests
 
+- [2026-12-18 Mint Condition in ThreeMaps](2026-12-18-mint.md)
+
 - [2026-12-18 Jack in the Box fits, camera and load](2026-12-18-jack.md)
 
 - [2026-12-18 Fold memory and simultaneous presentations](2026-12-18-fold-load.md)

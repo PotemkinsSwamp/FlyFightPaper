@@ -38,6 +38,7 @@ Start with the [milestone lineup](TOYBOX-PROPOSAL.md), [current sheet](album/Mil
 - [x] Approve and upload the [voiced Plush shots, flyby and Awakening](cursed-plush/sound/README.md).
 - [x] Try the [fold system and Stuffing Burst](fold-effects/README.md) on Free 35. The bear stamp moved to Premium 35.
 - [x] Build [Jack in the Box](fold-effects/README.md) at Premium 45 and exercise the shared budget.
+- [ ] [Mint Condition](fold-effects/README.md#mint-condition) is in FlightTest. Check the moving cover and decide placement before any upload. Jack stays on Premium 45.
 - [ ] Review the final Looks binder, other fold effects, unlock art and mobile performance.
 - [ ] Retest idle lick, awakening and damage states. Keep mystery art and mixed-build tests on the list.
 

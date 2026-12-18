@@ -20,7 +20,7 @@ scene.Parent=workspace
 local models=Instance.new("Folder",scene)
 folder=Instance.new("Folder",scene)
 solid.FilterDescendantsInstances={workspace.Arena}
-local id=if benchJack then "toybox_jack_in_the_box" else "toybox_stuffing_burst"
+local id=if benchMint then "toybox_mint_condition" elseif benchJack then "toybox_jack_in_the_box" else "toybox_stuffing_burst"
 report.effect=id
 local function run()
     local roster={}
@@ -39,7 +39,24 @@ local function run()
         local copy=Instance.new("Folder")
         copy.Name="Appearance"
         copy.Parent=m
-        for _,part in pieces(pilot) do part.Parent=copy end
+        if benchMint then
+            -- Build a clean kit even when the live dev account is wearing a custom shape.
+            m:SetAttribute("LoadoutData",pilot:GetAttribute("LoadoutData"))
+            for _,part in pilot.Appearance:GetChildren() do
+                if part:IsA("BasePart") and not part:GetAttribute("SkinPiece") and not part.Name:match("^Skin") then
+                    local p=part:Clone()
+                    for _,d in p:GetChildren() do
+                        if d:IsA("JointInstance") or d:IsA("WeldConstraint") then d:Destroy() end
+                    end
+                    p.Anchored,p.CanCollide,p.CanTouch,p.CanQuery=true,false,false,false
+                    p.LocalTransparencyModifier=0
+                    p:SetAttribute("SkinHidden",nil)
+                    p.Parent=copy
+                end
+            end
+        else
+            for _,part in pieces(pilot) do part.Parent=copy end
+        end
         m:PivotTo(CFrame.new((cam*CFrame.new((i%4-2)*7,0,47+math.floor(i/4)*5)).Position))
         if benchPlush then
             m.Parent=models
@@ -99,7 +116,7 @@ local function run()
         end
         Folds.flush()
         local elapsed=os.clock()-t
-        if benchJack then
+        if benchJack or benchMint then
             for _,item in folder:GetDescendants() do
                 assert(not item.Name:find("Mount") and not item.Name:find("Skin%-Paw"),"Weapon in costume")
                 if item:IsA("BasePart") then
@@ -120,10 +137,24 @@ local function run()
             step(1/60)
             ms+=os.clock()-now
             frames+=1
+            if benchMint and now-t>1.84 and not res.verified then
+                local num=0
+                for _,group in folder:GetChildren() do
+                    if group.Name=="MintCondition" then
+                        assert(group.Blister and group.Stock and group.Folded and group.Pilot)
+                        assert(group.Folded.Transparency==0 and group.Blister.Transparency<.05)
+                        assert(group:GetAttribute("Span")<=11.041 and group:GetAttribute("Depth")<=6.52)
+                        num+=1
+                    end
+                end
+                assert(num==res.budget.active,"A Mint presentation was incomplete")
+                res.verified=num
+            end
             if frames%5==0 then
                 for k,num in peak() do res.peak[k]=math.max(res.peak[k],num) end
             end
         until os.clock()-t>3.04
+        if benchMint then assert(res.verified) end
         res.frames=frames
         res.tickUs=math.round(ms*1e6/frames)
         res.after=peak()

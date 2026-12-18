@@ -1,6 +1,7 @@
 # Update 1 vault only
 
 ## Since Alan last checked
+- [Mint Condition](../future/update-one/fold-effects/README.md#mint-condition) is a ThreeMaps review only. At the desk use Dev > Looks to pick a skin and Test Mint Condition. No assigned reward. Reinstall the local art after a Studio update.
 - [Jack in the Box](../docs/playtests/2026-12-18-jack.md) is on Premium 45. From the ThreeMaps desk, use Dev > Match > Test Jack in the Box. Check the drifting box near a building, then try the wall slam and pop with Reduced Shake on and off.
 - [Shared fold effects](../docs/playtests/2026-12-18-fold-load.md) passed the 12-plane Studio load checks. See the [cosmetic checklist](../future/update-one/COSMETIC-CHECKLIST.md). Physical phone and full-speed checks remain.
 - [Stuffing Burst](../future/update-one/fold-effects/README.md) is on Free 35. Its solid pieces pop out and fall. Try Dev > Match > Fold cam from the desk. Full-speed and second-client checks remain.

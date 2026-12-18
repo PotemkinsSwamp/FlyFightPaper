@@ -58,10 +58,12 @@ return Effects
     return ('assert(game.PlaceId==0 and game:GetService("RunService"):IsStudio())\n'
             'local script=game.Players.LocalPlayer.PlayerScripts.FlyFightPaper.PlaneDeaths\n'
             + source + '\nlocal benchCatalog=Folds.benchCatalog\n'
+            + ('local benchMint=true\n' if '--mint' in sys.argv else 'local benchMint=false\n')
             + ('local benchJack=true\n' if '--jack' in sys.argv else 'local benchJack=false\n')
             + ('local benchPlush=true\n' if '--plush' in sys.argv else 'local benchPlush=false\n')
             + ('local benchLow=true\n' if '--low' in sys.argv else 'local benchLow=false\n')
-            + (HERE / ("WallCheck.luau" if "--walls" in sys.argv else "LoadCheck.luau")).read_text(encoding="utf8"))
+            + (HERE / ("MintCheck.luau" if "--fits" in sys.argv else
+                        "WallCheck.luau" if "--walls" in sys.argv else "LoadCheck.luau")).read_text(encoding="utf8"))
 
 
 if __name__ == "__main__":
