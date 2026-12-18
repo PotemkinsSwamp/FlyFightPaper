@@ -31,6 +31,12 @@
   Customize and Fresh plane: the Pit stop sheet; Full refold and LAUNCH: gone (his rulings). **Lost with no home:** the
   Customize wiggle that taught new players where to change their plane, and the hangar note's "Repair leaves N max
   health" (Repair now says only "+45").
+- **His answers on the lost pieces (same day):** the Customize wiggle moves to **Pit stop** (it wobbles gently until a new
+  player has opened it once, so they find where to change their plane). The "Repair leaves N max health" line belongs
+  **in the Pit stop sheet**, not on the desk (it isn't there yet: the sheet's hint shows the health share; add it there).
+  **Invite friends and the friends tag fuse:** in the hangar the smiley tag (the invite bonus %) and Invite friends become
+  one button; out flying it stays the faded tag that reminds you of the percentage. Rewards (the Treasure Map) comes back
+  along the bottom. "I think that's kind of all we're missing."
 - Each player sees only their own hangar's boards (like the time capsule box). Props in the place file need his save go.
 - Order: concept pictures first (Alan, same day), then a desk-camera picture with the boards placed, then the camera, then
   the live boards. The camera is a camera moment: built on Fable (Alan switches the model).
