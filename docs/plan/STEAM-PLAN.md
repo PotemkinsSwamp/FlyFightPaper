@@ -472,6 +472,10 @@ servers.
 
 Allow about two months, done while we build.
 
+- **DLSS is in the game, so Nvidia's [licence](https://raw.githubusercontent.com/NVIDIA/DLSS/main/LICENSE.txt) counts** (read 2026-12-18). Shipping it inside the
+  game is free. Before release it asks for the Nvidia logo on the opening screen and in the credits, its written approval of how we use the
+  logo (send samples two weeks ahead), and a [notice](https://developer.nvidia.com/sw-notification) with the game's name and date. Only you can send those.
+
 - **Say what was made with AI.** Steam asks, and players see the answer on the page
   ([rules](https://partner.steamgames.com/doc/gettingstarted/contentsurvey)). Most of our pictures count. It is allowed;
   some players will complain.

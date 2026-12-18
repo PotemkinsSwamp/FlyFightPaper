@@ -6,8 +6,8 @@
 
 ★ START HERE (marketing): the approach to getting players waits on Alan. TikTok and Moments are read and seven TikTok creators picked by real views ([page](../../docs/research/TIKTOK-AND-MOMENTS-2026-12-16.md)). Next: his answer on one "In this Roblox game you..." rough from film we have, script first. The three clips are final; Street Race goes on the page with its own song, uploaded by him once the game is public. Holds: uploads, posting or sending, money, other downloads, main-place saves.
 
-★ START HERE (Steam): [faces in the game, Flight Lab fixes; next the fog's far edge, the lab door, a real graphics menu](handoff-2026-12-18-0340-steam-lane-fog-door-graphics.md). Next: the dry ice without pixel steps along its far edge, its look unchanged. Holds: Windows' protections, money, accounts, the Roblox game and place, Codex's checkouts, publishing, downloads other than sound files, a window on his screen, any change to the fog's look.
-Previous (Steam): [both games joined in again; Alan's go for a face rig](handoff-2026-12-17-2330-steam-lane-face-rig-go.md)
+★ START HERE (Steam): [fog edge, lab door and the full graphics menu built; all three wait on Alan's look](handoff-2026-12-18-1705-steam-lane-standard-graphics-options.md). Next: ask him for a window with the new build, then fix what he says. Holds: Windows' protections, money, accounts, the Roblox game and place, Codex's checkouts, publishing, downloads other than sound files, a window on his screen, any change to the fog's look.
+Previous (Steam): [faces in the game, Flight Lab fixes](handoff-2026-12-18-0340-steam-lane-fog-door-graphics.md)
 
 Previous (marketing): [three clips final, page music next](handoff-2026-12-16-1525-marketing-lane-three-clips-final-page-music-next.md)
 
