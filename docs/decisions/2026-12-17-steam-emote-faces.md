@@ -15,3 +15,8 @@ we just have to create the map and the face follows the map."
 - Order: the rig and a sheet of every piece at each control for his yes; then the emote maps written as numbered steps for his yes; then into the game. Characters may also blink while standing.
 
 The movement rules stay: the runner-up emotes' rule, feeling in tempo and posture ([2026-11-20](2026-11-20-runner-up-emotes.md)), still holds, the face adds to it.
+
+**Then (2026-12-17 and 18):** the sheet was shown ("yes write the emote face maps"); the maps were written in steps and Bubblegum,
+the most complicated, was animated first as a face-only clip ("lets see you animate the most complicated one"), then "build the
+rest of the emote face maps": all 17 are in the Steam game (`steam/Faces.luau` there). Blowing uses the Small o mouth, as the swap
+rule allows. He looked at them on the emotes screen's TV in the PC game on 2026-12-18.
