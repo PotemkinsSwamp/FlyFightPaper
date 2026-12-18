@@ -484,6 +484,13 @@ Allow about two months, done while we build.
 - **Controller:** today it only fires on Roblox ([backlog J5](RELEASE-BACKLOG.md)). The phone stick and aim help are the
   starting point. How it would work, for your OK: [playing with a controller](STEAM-CONTROLLER.md).
 
+**Bringing progress over from Roblox (looked up 2026-12-18, not started).** Possible: Roblox has a sign-in for outside apps with a category made for
+this, "Account Linking Tools" ([overview](https://create.roblox.com/docs/cloud/auth/oauth2-overview),
+[registration](https://create.roblox.com/docs/cloud/auth/oauth2-registration)). The player signs in with Roblox once, our server learns their Roblox
+number and reads their save through Open Cloud. It needs: a server of ours (none until Steam is ready), Alan's Roblox account checked by ID, terms and
+privacy pages, a one-minute video, Roblox's review. Only players of 13 and up can use it. Still to check before promising it: whether things bought
+with Robux may come along (Roblox's Creator Third-Party App Policy).
+
 ## 11. The steps
 ### Where the time guesses come from
 From 29 September to 14 December there was work on 70 days in 11 weeks, about 6 a week. The rebuilt flight, combat and bots took
@@ -525,7 +532,7 @@ servers hold", because Roblox runs the ones we use today. Steam's free
 | Puffs, streaks, trails, outlines, name tags, signs | In. All 34 trails looked at. All 44 skins looked at from the side and from below, and eight moving ones laid beside the Roblox picture: their glow, their moving layers and the two that bend (Shark Jet, Race Car) work |
 | The special moments | Played one by one and looked at: gift from a friend, welcome chest, gift calendar, kept rewards, rank up, first fold, the x2 to x4 combo count, the camera on who folded you, refold, winners, report card, tally note, voting by flying through a hoop, the hidden targets, the train, landing at the desk and repairing |
 | Sound | Plays at the right moments and fades with distance. Our own 23 recordings, and since the evening of 2026-12-15 [real free recordings](STEAM-SOUNDS.md) for 63 sounds and all 14 songs. Two are still made by computer (the "oof" and the cart's roll). Waiting for Alan's ears |
-| Left on Roblox | The Noob Blade skin, its trail and its ten guns are made of Roblox's own old toys, so they can't be sold or shown on Steam. Waiting on Alan: leave the skin out, or make a Steam skin in its place |
+| Left on Roblox | The Noob Blade skin, its trail and its ten guns are made of Roblox's own old toys, so they can't be sold or shown on Steam. Left out (Alan 2026-12-18) |
 | The students, emotes, the launch throw, the winners' scene | In, with sixteen students of our own (Roblox avatars can't leave Roblox). All sixteen winner emotes play, then the report card, the double offer and the next round. You pick yours by clicking the photo on the main menu ([picture](../../.planning/steam-pick-your-student.jpg)); it is kept on this PC. Only the two free emotes can be used: the rest were for Robux only |
 | Update 1 | In, as a game of its own beside today's ([decision](../decisions/2026-12-15-steam-port-done-with-update-one.md): the port counts as finished only with it). Science Lab, Snow Day and Classroom City are there, each with its own light, and so are the flights between them, My Profile and the Flight Pass. A tool in the Steam project joins Codex's scripts with today's game and can be run again whenever Codex builds a newer place (last: 2026-12-15, 19:07, with the meteors and snowballs that heavy shots break). Still to check by playing: breaking those, the desk vote, the album, Prestige, the pass's rewards. Its things for Robux say "not out yet" |
 | A better-looking game than on Roblox | Started 2026-12-15, evening ([decision](../decisions/2026-12-15-steam-may-look-better-than-roblox.md)). Done the same evening: soft shading where things meet, light that bounces, sun through the windows, real surfaces (cardboard, wood, plastic, carpet, grass), shiny things that show our own room. Holds 60 at 1920x1080 here; not tried on a weaker card. Off when Graphics is Low. Later that evening: real trees, sky, grass and brick outside the windows, dents and a wavy cut edge in cardboard, wood grain on wooden blocks, moving light in the pool, and the dark lines painted round blocks are gone. Being made: the classroom's furniture, the loose things on the desks, the planes' paper and metal. The AAA pass comes after the port, with [one street corner as the sample](../decisions/2026-12-15-steam-port-done-with-update-one.md) |
@@ -601,7 +608,7 @@ My pick comes first.
 
 ### Small choices made while porting (Claude, 2026-12-15): say so if you want one different
 - **Emotes** can't be earned on Steam yet. On Roblox they cost Robux and their earning route waits for the beta's numbers; here they say "Not out yet".
-- **The Noob Blade** skin, its trail and guns are hidden: leave them out, or make a Steam skin in their place?
+- **The Noob Blade** skin, its trail and guns: left out (Alan 2026-12-18).
 - **Pick your student** sits behind the photo on the profile card, with a small pencil on it. Clicking one picks it at once.
 - **Quit** is a red X at the top right of the main menu; it asks once.
 - **The shop** shows only chests, without side tabs, until there is something to sell for money.

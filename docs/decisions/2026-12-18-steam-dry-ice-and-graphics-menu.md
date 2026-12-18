@@ -34,3 +34,16 @@ lent, not owned). Alan: "that's not gonna be a problem anymore. It's fine." The 
 ([pit stop](2026-12-17-desk-becomes-a-pit-stop.md)). The Steam version keeps its own fix.
 
 Back to [decisions](README.md).
+
+## Second look, the same evening (Alan played it on his 2560 x 1080 screen)
+- **Settings speak plainly.** "The settings is where that's not supposed to happen": no childlike words there; names a "serious gamer audience" knows
+  ("Unlimited", not "Highest"). The paper look stays.
+- **Lighting and Detail are pages of Graphics**, not sections of their own; Display stays its own.
+- **Every setting explains itself** when you point at it: what it is, what it does to the picture, what it costs in FPS.
+- **Every shape of monitor is filled**, menus too, without stretching. The main menu's board now stands in a painted classroom (Codex), 4:3 to 32:9.
+- **At least 120 FPS on a strong PC.** It ran at 45 to 60; the same match now measures 167 to 206 in hidden tests. His own window is still to be seen.
+- **The rug looks like a rug:** tufted yarn with depth (it was too fine to see from the air).
+- **The Noob Blade is out of the Steam version,** with its trail, guns and sounds: it is made of Roblox's own figure and toys, so it can't come over
+  even if progress does.
+- **Progress from Roblox** "would be cool": possible later, not started. Roblox has an official account-linking sign-in for outside games; what it
+  needs is in [the Steam plan](../plan/STEAM-PLAN.md), section 10.
