@@ -6,6 +6,7 @@ local effects={
     {id="toybox_jack_in_the_box",name="Jack in the Box",source="Premium Stage 45",note="Wind the handle and pop the plane out on a spring."},
     {id="dragonfire",name="Dragonfire",source="FlightTest",note="The plane erupts in fire and flying gold coins."},
     {id="blossom_break",name="Blossom Break",source="FlightTest",note="Fold into a bud and burst into cherry blossoms."},
+    {id="pixel_panic",name="Pixel Panic",source="FlightTest",note="The plane glitches and explodes into pixels."},
     {id="toybox_mint_condition",name="Mint Condition",source="FlightTest",note="Press the plane into a pack and stamp it FOLDED!"},
 }
 local function which(ctx,slot)
@@ -62,6 +63,8 @@ local function printCard(ctx,card,item,slot,mystery)
         end
         if item.id=="classic" then
             sheet=Assets.mainmenu.plane
+        elseif item.id=="pixel_panic" then
+            sheet,cell,offset=Opening.print("pixel_burst")
         elseif item.id=="blossom_break" then
             sheet,cell,offset=Opening.print("cherry_petals")
         elseif item.id=="dragonfire" then

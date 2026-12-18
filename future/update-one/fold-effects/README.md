@@ -10,6 +10,14 @@ From the desk use Dev > Match > Test Jack in the Box or Test Stuffing Burst. Thi
 
 In the main menu, open Free Stage 35 or Premium Stage 45 in Flight Pass to equip an earned effect or go back to Classic. Jack takes priority once earned if the player has never made a selection. Explicit choices always take priority, including Classic. The new Looks binder is still a separate concept.
 
+## Pixel Panic
+
+From the existing ThreeMaps desk, use Dev > Looks > Test Pixel Panic to have a bot fold your plane. Customize > Looks > Fold Effects on the unlocked Studio account also offers replay and session equip for outgoing folds and solo crashes. The card borrows Pixel Burst's print pending motion approval.
+
+[PixelPanic.luau](PixelPanic.luau) samples the visible parts in aircraft coordinates. It estimates the wing taper from part bounds and quantizes thin sheets and taller bodies into a grid. A special skin with one large mesh gets a coarse outline. Edge rows convert first. The grid holds briefly and flies apart at 0.57 seconds with a camera impulse, pixel sounds and a cyan flash. Every fourth cube splits into three pieces. Reduced Shake removes the kick and lens change and softens the flash. The binder frames the block spread without applying live screen effects.
+
+The full version allows up to 112 starting cells, reduced up to 44. No new external art or hitboxes. Run the [load test](check.py) with `--pixel` and `--pixel --low` at a full test desk. [Flight and load notes](../../../docs/playtests/2026-12-18-pixel-panic.md).
+
 ## Blossom Break
 
 Choose Dev > Looks > Test Blossom Break at the desk to see an enemy use the Crane fold. On the unlocked trial account choose Customize > Looks > Fold Effects to replay or equip it for solo crashes and outgoing folds. The temporary print comes from Cherry Petals. No new unlock or purchase.

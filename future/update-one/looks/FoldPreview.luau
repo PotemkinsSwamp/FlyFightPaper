@@ -60,7 +60,7 @@ function Deaths.binder(view,world,model,camera,id,skin,kit)
         local t=os.clock()-started-.48
         if t>=0 and not armed then play() end
         if armed and not finished then
-            local stop=if id=="blossom_break" then 1.13 elseif id=="dragonfire" then .895 elseif classic then 1.43 elseif id=="toybox_stuffing_burst" then 1.62 elseif id=="toybox_jack_in_the_box" then 2.44 else 2.46
+            local stop=if id=="pixel_panic" then .955 elseif id=="blossom_break" then 1.13 elseif id=="dragonfire" then .895 elseif classic then 1.43 elseif id=="toybox_stuffing_burst" then 1.62 elseif id=="toybox_jack_in_the_box" then 2.44 else 2.46
             local time=math.min(t,stop)
             if classic then classicStep(time)
             elseif renderer.advance(subject,run,run.start+time) then replay() return end
@@ -77,6 +77,24 @@ function Deaths.binder(view,world,model,camera,id,skin,kit)
                 dist=span*.84*(1-a)+13.3*a
                 at=Vector3.zero
                 tilt=0
+            elseif id=="pixel_panic" then
+                at=run.focus
+                tilt=-.61
+                dist=span*.73-2*math.clamp(t/.44,0,1)+11*math.clamp((t-.57)*4,0,1)
+                -- A fast cube headed for the viewer can cross the edge
+                -- of the photo. Fit all visible corners to the paper.
+                if t>=.57 and not run.fit then
+                    local frame=CFrame.new(at)*CFrame.Angles(tilt,0,0)
+                    for _,p in run.parts do
+                        if p.Transparency>=1 then continue end
+                        local q=frame:PointToObjectSpace(p.Position)
+                        local margin=.87*p.Size.X
+                        local bound=math.max((math.abs(q.X)+margin)/1.24,math.abs(q.Y)+margin)
+                        dist=math.max(dist,bound/.89+(q.Z+margin)*math.tan(math.rad(19.5)))
+                    end
+                    if finished then run.fit=dist end
+                end
+                dist=run.fit or dist
             elseif id=="blossom_break" then
                 local zoom=math.clamp((t-.69)*4,0,1)
                 dist=span*.72-3*math.clamp(t/.50,0,1)+11*zoom

@@ -20,7 +20,7 @@ scene.Parent=workspace
 local models=Instance.new("Folder",scene)
 folder=Instance.new("Folder",scene)
 solid.FilterDescendantsInstances={workspace.Arena}
-local id=if benchCrane then "blossom_break" elseif benchDragon then "dragonfire" elseif benchMint then "toybox_mint_condition" elseif benchJack then "toybox_jack_in_the_box" else "toybox_stuffing_burst"
+local id=if benchPixel then "pixel_panic" elseif benchCrane then "blossom_break" elseif benchDragon then "dragonfire" elseif benchMint then "toybox_mint_condition" elseif benchJack then "toybox_jack_in_the_box" else "toybox_stuffing_burst"
 report.effect=id
 local function run()
     local roster={}
@@ -154,6 +154,33 @@ local function run()
             step(1/60)
             ms+=os.clock()-now
             frames+=1
+            if benchPixel and now-t>1.15 and not res.verified then
+                local n=0
+                for _,group in folder:GetChildren() do
+                    if group.Name~="PixelPanic" then continue end
+                    local blocks,inks=0,{}
+                    local mn,mx=Vector3.one*1e6,-Vector3.one*1e6
+                    for _,p in group:GetChildren() do
+                        if not p:IsA("BasePart") then continue end
+                        assert(p.Anchored and not (p.CanTouch or p.CanQuery or p.CanCollide))
+                        if p.Name=="PixelCell" and p.Transparency<.8 then
+                            assert(p.Shape==Enum.PartType.Block and p.Size.X==p.Size.Y and p.Size.Y==p.Size.Z)
+                            blocks+=1
+                            inks[p.Color]=true
+                            mn,mx=mn:Min(p.Position),mx:Max(p.Position)
+                        end
+                    end
+                    local colors=0
+                    for _ in inks do colors+=1 end
+                    local cells=group:GetAttribute("Pixels")
+                    local dims=mx-mn
+                    assert(colors>=4 and cells>12 and cells<=112 and blocks>cells and blocks<=168,"Missing pixel split or palette")
+                    assert(math.min(dims.X,dims.Y,dims.Z)>6,"Pixel burst must spread in depth")
+                    n+=1
+                end
+                assert(n==res.budget.active)
+                res.verified=n
+            end
             if benchCrane and now-t>1.1 and not res.verified then
                 local n=0
                 for _,group in folder:GetChildren() do
@@ -207,7 +234,8 @@ local function run()
                 for k,num in peak() do res.peak[k]=math.max(res.peak[k],num) end
             end
         until os.clock()-t>3.04
-        if benchMint or benchDragon or benchCrane then assert(res.verified) end
+        if benchMint or benchDragon or benchCrane or benchPixel then assert(res.verified) end
+        if benchPixel then assert(not workspace.CurrentCamera:FindFirstChild("PixelLight")) end
         if benchCrane then assert(not workspace.CurrentCamera:FindFirstChild("BlossomLight")) end
         if benchDragon then assert(not workspace.CurrentCamera:FindFirstChild("DragonHeat")) end
         res.frames=frames
