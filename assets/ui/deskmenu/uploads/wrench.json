@@ -1,0 +1,24 @@
+{
+  "path": "operations/da153c17-b167-4917-b93e-dc25a2ffb521",
+  "operationId": "da153c17-b167-4917-b93e-dc25a2ffb521",
+  "done": true,
+  "response": {
+    "path": "assets/71820830658282",
+    "revisionId": "1",
+    "revisionCreateTime": "2026-12-18T07:28:14.862Z",
+    "assetId": "71820830658282",
+    "displayName": "FlyFightPaper deskmenu wrench",
+    "description": "Retained FlyFightPaper classroom art, resized to a shared 1024-pixel atlas.",
+    "assetType": "Image",
+    "creationContext": {
+      "creator": {
+        "userId": "52064999"
+      }
+    },
+    "moderationResult": {
+      "moderationState": "Reviewing"
+    },
+    "state": "Active",
+    "isPublished": true
+  }
+}
