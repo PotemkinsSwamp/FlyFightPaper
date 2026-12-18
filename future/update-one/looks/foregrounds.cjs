@@ -23,8 +23,7 @@ const hat=`<g transform="HAT_POSE" stroke-linejoin="round" stroke-linecap="round
  <g fill="url(#gold)" stroke="#b35f11" stroke-width="4"><circle cx="-171" cy="-39" r="22"/><circle cx="150" cy="-65" r="22"/></g>
  <path d="M-182 -43 l6 -7 M139 -69 l7 -8" fill="none" stroke="#ffffae" stroke-width="7"/>
 </g>`
-// A coiled wire curves into the open box. Derive the wire endpoint
-// and the collar from the back of the same dart fold, not a wing tip.
+// Hold the wire still and pull the entire dressed plane over its last turn.
 function jack(){
  const angle=-32*Math.PI/180
  const tip=[67,199]
@@ -52,32 +51,58 @@ function jack(){
  let coil='<clipPath id="rim"><path d="M300 0H800V277L546 269V455H300Z"/></clipPath><g clip-path="url(#rim)">'
  for(const i of [7,5,3,1,8,6,4,2,0])coil+=stroke(turns[i],i%2===0)
  coil+='</g>'
- const socket='<g transform="translate('+x+' '+y+') rotate('+pitch+')">'+
-  '<path d="M-51 -13L16 -21Q27 -2 20 18L-51 13Z" fill="url(#iron)" stroke="#25324d" stroke-width="5"/>'+
-  '<ellipse cx="9" rx="9" ry="21" fill="url(#gold)" stroke="#753f13" stroke-width="4"/></g>'
  const pose='translate('+tip.join(' ')+') rotate(-32) scale(-.67 .51)'
  const band=hat.replace('HAT_POSE','translate('+bx+' '+(by-6)+') rotate('+pitch+') scale(.89)')
- return coil+socket+dart(pose)+band+
+ return coil+'<g transform="translate(62 9)">'+dart(pose)+band+
   '<g transform="translate('+tip.join(' ')+')"><circle r="38" fill="url(#red)" stroke="#980822" stroke-width="5"/>'+
-  '<path d="M-22 -6 Q-17 -24 0 -24" fill="none" stroke="#fff3bb" stroke-width="9" stroke-linecap="round"/></g>'
+  '<path d="M-22 -6 Q-17 -24 0 -24" fill="none" stroke="#fff3bb" stroke-width="9" stroke-linecap="round"/></g></g>'
 }
 function crystal(){
- // The back cluster is part of the purple paper. A cutout from that same
- // print grows through the near fold, leaving the star and nose legible.
- const stones=image('art/flight-layers.png',1024,1536,'translate(-12 -520)')
- const crystalEdge='M485 282L517 269L578 306L577 265L636 221L672 241L645 372L711 326L785 346L807 368L668 461L592 463L489 349Z'
- const layer='<clipPath id="prisms"><path d="'+crystalEdge+'"/></clipPath>'+
-  '<g clip-path="url(#prisms)">'+stones+'</g>'
- const glint=(x,y,r)=>'<path transform="translate('+x+' '+y+') scale('+r+')" fill="#fff" d="M0 -1Q.06 -.08 .78 0Q.06 .05 0 1Q-.08 .07 -.78 0Q-.06 -.05 0 -1Z"/>'
- return dart('translate(51 244) rotate(-29) scale(-.92 .615)')+
-  `<defs><linearGradient id="spill"><stop stop-color="#4fdeff" stop-opacity="0"/><stop offset="1" stop-color="#7b71ff" stop-opacity=".68"/></linearGradient></defs>
-   <path d="M171 211L649 82L544 302L497 300L365 455L186 336Z" fill="url(#spill)"/>
-   <path d="M484 268L399 268L369 252L314 259L276 232L312 248L376 241L404 257L475 249Z" fill="#57cce8"/>
-   <path d="M490 260L402 263L372 246L313 253L276 232" stroke="#f8ffff" fill="none" stroke-width="6"/>`+
-  '<g transform="translate(473 271) rotate(-17) scale(.70 .88) translate(-592 -463)">'+layer+'</g>'+
-  '<clipPath id="cyan"><path d="M669 246L764 101L881 13L842 197L688 322L659 363Z"/></clipPath>'+
-  '<g transform="translate(535 268) rotate(166) scale(.53 .55) translate(-661 -361)" clip-path="url(#cyan)">'+stones+'</g>'+
-  glint(462,259,34)+glint(821,204,26)+glint(222,150,23)
+ // Positions are the points where the crystal roots break through the paper.
+ const roots=[[50,316],[360,246],[89,647],[367,654]]
+ const gem=(i,x,y,a,s)=>{
+  const [u,v]=roots[i]
+  return `<g transform="translate(${x} ${y}) rotate(${a}) scale(${s}) translate(${-u} ${-v})" clip-path="url(#cut${i})"><use xlink:href="#quartz"/></g>`
+ }
+ const flash=(x,y,r)=>`<g transform="translate(${x} ${y}) scale(${r})">
+  <circle r="1.55" fill="url(#shine)"/>
+  <path fill="#fff" d="M0 -1Q.06 -.08 .78 0Q.06 .05 0 1Q-.08 .07 -.78 0Q-.06 -.05 0 -1Z"/></g>`
+ const paper=`<defs>
+  <g id="quartz">${image('art/crystals.png',680,680)}</g>
+  ${roots.map((_,i)=>`<clipPath id="cut${i}"><rect x="${i%2*340}" y="${i>1?340:0}" width="340" height="340"/></clipPath>`).join('')}
+  <clipPath id="page"><rect width="1000" height="480"/></clipPath>
+  <clipPath id="strip"><rect width="360" height="480"/></clipPath>
+  <g id="grain" clip-path="url(#strip)">${image('art/flight-layers.png',1024,1536,'translate(-23 -520)')}</g>
+  <radialGradient id="shine"><stop stop-color="#fff"/><stop offset=".36" stop-color="#6bfaff" stop-opacity=".65"/><stop offset="1" stop-color="#55eaff" stop-opacity="0"/></radialGradient>
+  <radialGradient id="aura" cx=".55" cy=".5" r=".6">
+   <stop stop-color="#b3fcff"/><stop offset=".46" stop-color="#468aff" stop-opacity=".72"/>
+   <stop offset="1" stop-color="#7534ef" stop-opacity=".27"/>
+  </radialGradient>
+  <linearGradient id="ice"><stop stop-color="#75ecff" stop-opacity="0"/>
+   <stop offset=".5" stop-color="#3ceaff" stop-opacity=".68"/><stop offset="1" stop-color="#9e55ff" stop-opacity=".86"/>
+  </linearGradient>
+ </defs>
+ <g clip-path="url(#page)">
+  <use xlink:href="#grain"/><use xlink:href="#grain" transform="translate(720 0) scale(-1 1)"/>
+  <use xlink:href="#grain" x="720"/>
+  <rect width="1000" height="480" fill="url(#aura)"/>
+ </g>`
+ const burst=gem(0,510,261,20,1.055)+gem(1,537,258,25,1.155)+
+  gem(3,860,121,24,.225)+gem(3,274,118,8,.16)+gem(3,657,402,76,.18)+
+  gem(3,871,317,61,.22)+gem(3,190,389,14,.095)+gem(3,863,188,36,.19)
+ const plane=dart('translate(42 252) rotate(-27) scale(-1.03 .565)')
+ // Transparent facets follow the folds. Leave the nose and star visible.
+ const frost=`<path fill="url(#ice)" d="M189 212L703 68L569 190L564 285L494 267L354 445L188 342Z"/>
+  <path fill="#1c4ec7" opacity=".5" d="M289 233L568 190L454 223L564 285L343 265L420 253Z M410 328L494 267L354 445Z"/>
+  <path fill="#fff" opacity=".64" d="M286 187L700 69L464 166Z M398 248L568 191L451 255Z M350 308L494 267L411 325Z"/>
+  <path fill="#a9ffff" opacity=".68" d="M317 220L464 166L500 200Z M356 309L417 320L354 443Z"/>
+  <path fill="none" stroke="#337fc2" stroke-width="8" d="M487 237L389 242L341 224L294 240L233 223M393 241L358 267L301 273L267 303"/>
+  <path fill="none" stroke="#efffff" stroke-width="5" d="M487 234L389 239L341 221L294 237L233 220M392 238L358 264L301 270L267 300M341 221L330 195L367 163M358 264L368 299L411 324L394 363"/>`
+ const growth=gem(2,405,212,-39,.59)+gem(0,433,243,5,.79)+
+  gem(1,451,247,9,.99)+gem(2,417,259,91,.66)+gem(3,362,272,61,.34)+
+  gem(2,369,330,52,.405)
+ return paper+'<g clip-path="url(#page)">'+burst+plane+frost+growth+flash(369,330,19)+flash(429,247,50)+flash(363,272,22)+
+  flash(636,83,29)+flash(836,287,31)+flash(215,130,25)+flash(582,410,18)+'</g>'
 }
 function tractor(){
  // The small dart sits in the beam, with the nearest ring crossing in front.

@@ -1,7 +1,7 @@
 # Update 1 vault only
 
 ## Since Alan last checked
-- [Looks artwork](../future/update-one/looks/README.md#card-art) is in ThreeMaps for review. Check Jack's spring, Crystallized and the tiny plane in MooFO. These sheets are local until art approval.
+- [Looks artwork](../future/update-one/looks/README.md#card-art) is in ThreeMaps for review. Check the brighter crystal growth over the wings and the spring hidden under Jack's plane. These sheets are local until art approval.
 - [Oof!](../future/update-one/fold-effects/README.md#oof) is in ThreeMaps. Try Dev > Looks > Test Oof! on Noob Blade, then on a paper plane. Listen for one oof as the plane comes apart.
 - [Soul Snare](../future/update-one/fold-effects/README.md#soul-snare) is in ThreeMaps. Try Dev > Looks > Test Soul Snare. Check the escaping faces and the chain pull.
 - [Crystallized](../future/update-one/fold-effects/README.md#crystallized) is in ThreeMaps. Try Dev > Looks > Test Crystallized from the desk. Try Wind-Up Rex or the starter plane. Check how the translucent crystal spreads out from the raised splits before it bursts.

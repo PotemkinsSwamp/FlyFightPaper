@@ -5,7 +5,7 @@
 START HERE. [Card art, source files and cache steps](../../future/update-one/looks/README.md#card-art).
 
 ## STATE
-ThreeMaps has new right-page prints for the folds, Toybox and two missing Secret cells. No change to First Fold.
+ThreeMaps has new right-page prints for the folds, Toybox and two missing Secret cells. The latest revision layers crystal cutouts across the dart and hides Jack's spring joint. No change to First Fold.
 
 ## NEXT ACTION + PLAN
 Alan reviews the revised drawings before upload. The sheets are local to Studio. Keep reward art and sales unchanged.
