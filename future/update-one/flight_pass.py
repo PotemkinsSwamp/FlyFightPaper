@@ -43,7 +43,8 @@ def catalogue(here):
     table=[[reward(t) for t in pair] for pair in rows]
     awards=[cell[k] for pair in table for cell in pair if cell["kind"]=="look"
             for k in ("id","bundle") if k in cell]
-    assert len(awards)==len(set(awards))==20
+    assert len(awards)==len(set(awards))==21
+    assert table[44][1]["id"]=="toybox_jack_in_the_box"
     assert len([k for k in awards if k.startswith('album_')])==8
     assert table[44][0].get("bundle")=="album_stamp_dino"
     assert table[49][1]["id"]=="toybox_cursed_plush" and table[49][1]["bundle"]=="toybox_loose_threads"
@@ -82,7 +83,7 @@ def connect_pass(here,module,patch,add,folder,client,boot):
  if self.mock and op.kind=="trialPass" then
   if op.user then
    local pilot=game.Players:GetPlayerByUserId(op.user)
-   if not pilot or pilot:GetAttribute("InMatch") or (pilot:GetAttribute("DevAll") and op.mode~="wear" and op.mode~="remove" and op.mode~="burst" and op.mode~="classic") then return nil,"trial_unavailable" end
+   if not pilot or pilot:GetAttribute("InMatch") or (pilot:GetAttribute("DevAll") and op.mode~="wear" and op.mode~="remove" and op.mode~="burst" and op.mode~="jack" and op.mode~="classic") then return nil,"trial_unavailable" end
   end
   return FlightPass.apply(p,op,os.time())
  end''')

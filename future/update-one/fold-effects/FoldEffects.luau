@@ -127,8 +127,8 @@ local function show(request)
     slots[model]=s
     e.count+=1
     remains[model]=cf.Position
-    -- Capture only an admitted foreground plane. Other views go straight to scattered props.
-    local copy=if s.full or model.Name==myId then pieces(model) else {}
+    -- A costume needs the actual victim even in the reduced presentation.
+    local copy=if s.full or model.Name==myId or e.renderer.needsPlane then pieces(model,e.renderer.keep) else {}
     s.state=e.renderer.start(model,cf,copy,folder,not s.full)
 end
 

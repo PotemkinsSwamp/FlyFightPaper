@@ -16,7 +16,8 @@ scene.Parent=workspace
 local models=Instance.new("Folder",scene)
 folder=Instance.new("Folder",scene)
 solid.FilterDescendantsInstances={workspace.Arena}
-local id="toybox_stuffing_burst"
+local id=if benchJack then "toybox_jack_in_the_box" else "toybox_stuffing_burst"
+report.effect=id
 local function run()
     local roster={}
     local cam=workspace.CurrentCamera.CFrame
@@ -35,8 +36,13 @@ local function run()
         copy.Name="Appearance"
         copy.Parent=m
         for _,part in pieces(pilot) do part.Parent=copy end
-        report.source=#copy:GetChildren()
         m:PivotTo(CFrame.new((cam*CFrame.new((i%4-2)*7,0,47+math.floor(i/4)*5)).Position))
+        if benchPlush then
+            m.Parent=models
+            m:SetAttribute("Skin","toybox_cursed_plush")
+            assert(require(script.Parent.SkinShapes).wear(m,"toybox_cursed_plush"))
+        end
+        report.source=#copy:GetChildren()
         m:SetAttribute("FoldEquipped",id)
         m:SetAttribute("FoldFinish",id)
         m.Parent=models
@@ -68,7 +74,8 @@ local function run()
     task.wait(1.5)
     report.warm=sample()
     assert(report.source>0)
-    local low=Root:GetAttribute("Quality")=="Low"
+    local low=benchLow or Root:GetAttribute("Quality")=="Low"
+    report.reduced=low
     for wave=1,3 do
         local res={before=sample()}
         roster[11]:SetAttribute("FoldOwner",me)
@@ -79,7 +86,16 @@ local function run()
             play(m,"weapon")
         end
         Folds.flush()
-        res.startMs=math.round((os.clock()-t)*1000)
+        local elapsed=os.clock()-t
+        if benchJack then
+            for _,item in folder:GetDescendants() do
+                assert(not item.Name:find("Mount") and not item.Name:find("Skin%-Paw"),"Weapon in costume")
+                if item:IsA("BasePart") then
+                    assert(item.Anchored and not (item.CanTouch or item.CanQuery or item.CanCollide))
+                end
+            end
+        end
+        res.startMs=math.round(elapsed*1000)
         res.peak=peak()
         res.budget=Folds.inspect()
         assert(res.budget.full==(low and 0 or 1) and res.budget.active==(low and 2 or 3) and res.budget.loaded==1)
@@ -93,7 +109,7 @@ local function run()
             ms+=os.clock()-now
             frames+=1
             if frames%5==0 then
-                for k,num in sample() do res.peak[k]=math.max(res.peak[k],num) end
+                for k,num in peak() do res.peak[k]=math.max(res.peak[k],num) end
             end
         until os.clock()-t>2.86
         res.frames=frames

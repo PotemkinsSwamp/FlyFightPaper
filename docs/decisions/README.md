@@ -1,5 +1,7 @@
 # Decisions
 
+- [2026-12-18 Jack in the Box at Premium 45](2026-12-18-jack.md)
+
 - [2026-12-18 Shared fold effect budget](2026-12-18-fold-budget.md)
 
 - [2026-12-17 Fold effects and camera timing](2026-12-17-fold-effects.md)

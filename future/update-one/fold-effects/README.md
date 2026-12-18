@@ -4,11 +4,11 @@
 
 ## Try it
 
-In ThreeMaps, ordinary opponents start with Stuffing Burst. Dev > Bots > Bot folds switches all Studio bots between Stuffing Burst and Classic, including future spawns. This leaves human choices unchanged. A normal enemy fold uses the attacker's setting. For a quick check, use Dev > Match > Fold cam (a bot folds you).
+In ThreeMaps, ordinary opponents start with Jack in the Box. Dev > Bots > Bot folds cycles through Jack in the Box, Stuffing Burst and Classic, including future spawns. This leaves human choices unchanged. A normal enemy fold uses the attacker's setting. For a quick check, use Dev > Match > Fold cam (a bot folds you).
 
-From the desk use Dev > Match > Test Stuffing Burst. This launches a plane and uses the existing server hit path. When the test is solo with bots disabled, one temporary opponent called Button appears and leaves after 16 seconds. The test button forces the attacking bot's effect for this one hit. Try a normal solo crash too. For an outgoing test use Dev > Bots > Spawn bots and Dev > Match > Fold a bot.
+From the desk use Dev > Match > Test Jack in the Box or Test Stuffing Burst. This launches a plane and uses the existing server hit path. When the test is solo with bots disabled, one temporary opponent called Button appears and leaves after 16 seconds. The test button forces the attacking bot's effect for this one hit. Try a normal solo crash too. For an outgoing test use Dev > Bots > Spawn bots and Dev > Match > Fold a bot.
 
-In the main menu, open the Free Stage 35 card in Flight Pass to equip the effect or go back to Classic. The trial defaults to the effect once earned. The new Looks binder is still a separate concept.
+In the main menu, open Free Stage 35 or Premium Stage 45 in Flight Pass to equip an earned effect or go back to Classic. Jack takes priority once earned if the player has never made a selection. Explicit choices always take priority, including Classic. The new Looks binder is still a separate concept.
 
 ## Runtime budget
 
@@ -18,11 +18,13 @@ The manager batches one frame of fold requests. Local defeat comes first, follow
 
 ## Repeat the load test
 
-Use the local ThreeMaps place in Play with one starter plane at the desk and 11 bots. From this worktree run `python -B future/update-one/fold-effects/check.py`. [The runner](check.py) reads the saved presentation code from the place and runs a temporary [client test](LoadCheck.luau) against that code. It never modifies the place, sends game actions or changes scores. The test instances are behind the camera. It exercises creation and movement costs, not screen fill. The 50 catalog stand-ins contain no art. For real gameplay counters, set the client workspace attribute MeasureFolds to true and read the Fx_ attributes on workspace.PlaneDeaths. Turn off the diagnostic flag afterward.
+Use the local ThreeMaps place in Play with one starter plane at the desk and 11 bots. From this worktree run `python -B future/update-one/fold-effects/check.py`. Append `--jack` for Jack in the Box, optionally `--plush` to fit 12 Cursed Plush copies or `--low` to exercise reduced presentation limits without changing device settings. [The runner](check.py) reads the saved presentation code from the place and runs a temporary [client test](LoadCheck.luau) against that code. It never modifies the place, sends game actions or changes scores. The test instances are behind the camera. It exercises creation and movement costs, not screen fill. The 50 catalog stand-ins contain no art. For real gameplay counters, set the client workspace attribute MeasureFolds to true and read the Fx_ attributes on workspace.PlaneDeaths. Turn off the diagnostic flag afterward.
 
 See [the measured results](../../../docs/playtests/2026-12-18-fold-load.md) and the [decision](../../../docs/decisions/2026-12-18-fold-budget.md).
 
 ## Implementation
+
+- [Jack.luau](Jack.luau) uses the [measured toy](../concepts/fold-effects/Jack.html). The folded pilot's visible hull shrinks between four hinged walls. A single crank revolution and bell cue precede the spring. The costume has a separate fit for each whole shape and one shared fit for paper prints. Normalize the larger horizontal dimension to 1.91 box widths. The Y fractions count up from the bottom and Z fractions count back from the tip. The rotating spring end tracks the ship. The hat rotates across the hull. Any new mount naming scheme must also pass the weapon exclusion check. The plane stays suspended, with floor clearance sampled at the start. Return after 2.60 seconds. [Studio results](../../../docs/playtests/2026-12-18-jack.md).
 
 - [install.py](install.py) adapts the offline build after the Plush and orbit steps. The server uses credited ownership and sends the result in the death event as well as on the defeated model. The normal paper hit is suppressed only for the final impact of a custom fold.
 - [StuffingBurst.luau](StuffingBurst.luau) compresses the plane before releasing the approved tufts and Loose Threads buttons, stitched patches, wedge stars and striped cylinder cords. All pieces are solid geometry. Gravity, air resistance and arena sweeps animate the groups. The camera follows their average position until cleanup at 2.53 seconds. Only the contact samples hit the scenery. The loose pieces have no gameplay collisions. The pop and flutter reuse existing sounds. The renderer borrows props from the shared manager.

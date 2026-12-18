@@ -12,7 +12,7 @@ Open the [illustrated guide](concepts/Toybox.html) or [portable PDF](concepts/To
 | 25 | [Playmat](concepts/playmat.png) | [Rush Hour](concepts/rush-hour.png) |
 | 35 | [Stuffing Burst](fold-effects/README.md) | Teddy Bear stamp |
 | 40 | | [Jack Attack](concepts/jack-attack.png) |
-| 45 | | Reserved |
+| 45 | Dino Dash card and Tiny Rex stamp | [Jack in the Box](fold-effects/README.md) |
 | 50 | [Wind-Up Rex](concepts/wind-up-rex.png) with [Snap Attack](concepts/snap-attack.png) | [Cursed Plush](concepts/cursed-plush.png) with [Loose Threads](concepts/loose-threads.png) |
 
 [Wind-Up Rex measurement sheet](wind-up-rex/measure.html) and [print copy](wind-up-rex/measure.pdf). Alan approved the lower key and combo animation. See [the FlightTest build](wind-up-rex/README.md) for the revisions to the sheet and the remaining release work.
@@ -31,7 +31,7 @@ These pictures are references. Review the silhouettes before making measurement 
 
 ## Fold effect concepts
 
-[Looks binder and the two Premium 45 candidates](concepts/fold-effects/README.md). The active FlightTest table reflects the Stage 35 swap. Premium 45 remains open.
+[Looks binder and the two Premium 45 candidates](concepts/fold-effects/README.md). The active FlightTest table reflects the Stage 35 swap. Premium 45 uses Jack in the Box. Mint Condition remains a concept.
 
 ## Approved for FlightTest
 

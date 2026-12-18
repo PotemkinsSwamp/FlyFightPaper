@@ -33,6 +33,12 @@ def harness():
     source = source.replace("local snd=a.play(cue[1],v.ball.pos,155)", "local snd=nil")
     source = source.replace("function Stuffing.isPlush(model)",
                             "function Stuffing.clearBench() container:Destroy() end\nfunction Stuffing.isPlush(model)")
+    source = source.replace("local snd=require(script.Parent.Audio).play(q[2],v.cf.Position,155,nil,q[4])", "local snd=nil")
+    if '--low' in sys.argv:
+        # Exercise reduced geometry without changing the player's graphics settings.
+        source = source.replace('local low=Root:GetAttribute("Quality")=="Low"', 'local low=true')
+    # The fixture roster drives its own scans, independent of what the bots wear.
+    source = source.replace('Effects.scan(workspace.Planes,me:GetAttribute("InMatch")==true,now)', 'do end')
     assert "local snd=nil" in source and "return Effects" in source
     source = source.replace("return Effects\n", """function Effects.benchCatalog()
     local metrics={starts=0,loaded=0}
@@ -51,6 +57,9 @@ return Effects
     return ('assert(game.PlaceId==0 and game:GetService("RunService"):IsStudio())\n'
             'local script=game.Players.LocalPlayer.PlayerScripts.FlyFightPaper.PlaneDeaths\n'
             + source + '\nlocal benchCatalog=Folds.benchCatalog\n'
+            + ('local benchJack=true\n' if '--jack' in sys.argv else 'local benchJack=false\n')
+            + ('local benchPlush=true\n' if '--plush' in sys.argv else 'local benchPlush=false\n')
+            + ('local benchLow=true\n' if '--low' in sys.argv else 'local benchLow=false\n')
             + (HERE / "LoadCheck.luau").read_text(encoding="utf8"))
 
 

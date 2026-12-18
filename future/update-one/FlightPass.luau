@@ -40,6 +40,7 @@ local function retain(p,s)
     for _,milestone in Pass.titles do
         if s.free>=milestone.stage then s.items[milestone.id]=true end
     end
+    if s.premium and s.paid>=45 then s.items.toybox_jack_in_the_box=true end
     -- Earlier trial ledgers could list the trail at 45 without its skin.
     -- Only the Secret set supplies ownership. The album card is unrelated.
     if s.items.toybox_cursed_plush then
@@ -61,12 +62,15 @@ local function retain(p,s)
         s.items.album_stamp_dino=true
     end
 end
-local burst="toybox_stuffing_burst"
+local burst,jack="toybox_stuffing_burst","toybox_jack_in_the_box"
 function Pass.foldEffect(p,all)
     local ext=p and p.extensions
-    local owned=all or ext and ext.collectibles and ext.collectibles[burst]
-    if not owned or ext and ext.foldChoice=="classic" then return "classic" end
-    return burst
+    local owned=ext and ext.collectibles or {}
+    local choice=ext and ext.foldChoice
+    if choice=="classic" then return "classic" end
+    if (choice==jack or choice==burst) and (all or owned[choice]) then return choice end
+    if all or owned[jack] then return jack end
+    return owned[burst] and burst or "classic"
 end
 local function ensure(p)
     p.extensions=p.extensions or {}
@@ -186,10 +190,12 @@ function Pass.apply(p,op,now)
         local amount=grant[key.."_seconds"]/60
         s.bank[key]-=amount
         s.last="Started "..amount.." min of 2x "..(key=="xp" and "pilot XP" or "Paper")
-    elseif mode=="burst" or mode=="classic" then
-        if not p.extensions.collectibles[burst] then return nil,"effect_locked" end
-        p.extensions.foldChoice=mode=="burst" and burst or "classic"
-        s.last=mode=="burst" and "Stuffing Burst equipped" or "Classic fold equipped"
+    elseif mode=="burst" or mode=="classic" or mode=="jack" then
+        local choice=if mode=="jack" then jack elseif mode=="burst" then burst else "classic"
+        local owned=p.extensions.collectibles
+        if not (choice=="classic" and (owned[burst] or owned[jack]) or owned[choice]) then return nil,"effect_locked" end
+        p.extensions.foldChoice=choice
+        s.last=if mode=="jack" then "Jack in the Box equipped" elseif mode=="burst" then "Stuffing Burst equipped" else "Classic fold equipped"
     elseif mode=="wear" or mode=="remove" then
         local awards=require(script.Parent.Achievements)
         local title=mode=="wear" and op.title or ""

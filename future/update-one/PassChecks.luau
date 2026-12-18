@@ -52,7 +52,22 @@ return function()
         assert(Pass.foldEffect(pilot)==id and not ledger.items.album_stamp_bear)
         assert(Pass.apply(pilot,{mode="classic",rev=ledger.rev},now) and Pass.foldEffect(pilot)=="classic")
         assert(Pass.apply(pilot,{mode="burst",rev=ledger.rev},now))
+        local jack="toybox_jack_in_the_box"
+        assert(Pass.rows[45][2].id==jack)
+        local all=schema.defaults(catalog)
+        Pass.previewAll(all)
+        assert(Pass.view(all,now).foldEffect==jack and Pass.foldEffect(all,true)==jack)
+        assert(Pass.apply(all,{mode="classic",rev=Pass.view(all,now).rev},now))
+        assert(Pass.view(all,now).foldEffect=="classic" and Pass.foldEffect(all,true)=="classic")
+        ledger.xp=Pass.threshold[45]-200
+        Pass.match(pilot,now,{})
+        assert(ledger.stage==45 and not Pass.apply(pilot,{mode="jack",rev=ledger.rev},now))
+        assert(Pass.apply(pilot,{mode="premium",rev=ledger.rev},now))
+        assert(ledger.items[jack] and Pass.foldEffect(pilot)==id)
+        assert(Pass.apply(pilot,{mode="jack",rev=ledger.rev},now) and Pass.foldEffect(pilot)==jack)
         pilot.extensions.flightPass=nil
+        assert(Pass.foldEffect(pilot)==jack)
+        assert(Pass.apply(pilot,{mode="burst",rev=Pass.view(pilot,now).rev},now))
         assert(Pass.foldEffect(pilot)==id)
     end
     local rows={{1,1,"card_blocks"},{5,1,"stamp_brick"},{35,2,"stamp_bear"},{45,1,"card_dino"},
@@ -263,7 +278,7 @@ return function()
         assert(v.stock.golden_star==1 and v.stock.sticker==4 and v.stock.paper==base.stock.paper+2)
         local count=0
         for _ in v.items do count+=1 end
-        assert(count==25 and v.items[yarn] and not v.items.pass_ace and v.items.toybox_cursed_plush and v.items.toybox_wind_up_rex and v.items.toybox_snap_attack)
+        assert(count==26 and v.items.toybox_jack_in_the_box and v.items[yarn] and not v.items.pass_ace and v.items.toybox_cursed_plush and v.items.toybox_wind_up_rex and v.items.toybox_snap_attack)
         send("premium","already_premium")
         send({kind="trialPass",mode="next",rev=v.rev-1},"stale_pass")
         send({kind="trialPass",mode="wear",title="wings",rev=state().rev},"title_locked")

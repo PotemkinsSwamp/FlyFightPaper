@@ -13,6 +13,7 @@ Apply when adding or revising a skin, trail or fold effect. Keep test-only art a
 ## Rendering and cleanup
 
 - [ ] Deliver full, reduced and excess-load options. Follow the shared priority order and pool limits in the [runtime guide](fold-effects/README.md). Test both close and distant views. Never drop a local presentation to play an unrelated one.
+- [ ] For [Jack in the Box](fold-effects/Jack.luau), check the hull after ordinary mounts, copied skin mounts, boosters and themed guns have been removed. Verify anchors in the closed, spring and settled poses. Check bells, wings, lid clearance, HUD occlusion and floor contact.
 - [ ] Check the Fold Cam waits for completion, including an early refold and interrupted animation. Do not extend the four-second minimum return. Stop sounds and motion and remove camera ownership on cleanup.
 - [ ] Validate equip, unequip, account switch, last wearer leaving, late join, respawn, map change and cancellation during a load. Check the same scene before and after. Zero retained props after release is an application check. It does not prove that Roblox has evicted cached textures.
 

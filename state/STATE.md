@@ -1,11 +1,12 @@
 # Update 1 vault only
 
 ## Since Alan last checked
-- [Shared fold effects](../docs/playtests/2026-12-18-fold-load.md) passed the 12-plane Studio load checks. See the [cosmetic checklist](../future/update-one/COSMETIC-CHECKLIST.md). Physical phone and full-speed checks remain. Jack in the Box is still a concept.
-- [Stuffing Burst](../future/update-one/fold-effects/README.md) is on Free 35. Its solid pieces pop out and fall. Normal FlightTest bots use it too. Try Dev > Match > Fold cam from the desk. Full-speed and second-client checks remain.
+- [Jack in the Box](../docs/playtests/2026-12-18-jack.md) is on Premium 45. From the ThreeMaps desk, use Dev > Match > Test Jack in the Box. Bot folds now default to Jack.
+- [Shared fold effects](../docs/playtests/2026-12-18-fold-load.md) passed the 12-plane Studio load checks. See the [cosmetic checklist](../future/update-one/COSMETIC-CHECKLIST.md). Physical phone and full-speed checks remain.
+- [Stuffing Burst](../future/update-one/fold-effects/README.md) is on Free 35. Its solid pieces pop out and fall. Try Dev > Match > Fold cam from the desk. Full-speed and second-client checks remain.
 - [Approved art](../future/update-one/assets/README.md) is bound in ThreeMaps. The [12-plane trial](../docs/playtests/2026-12-17-approved-art.md) kept the woven effect on all pilots. Loose Threads is approved and loaded.
 - [Voiced Plush weapons](../docs/playtests/2026-12-17-plush-sound.md#voiced-weapon-pass) ready in ThreeMaps. Try Dev > Sound > Hear all ten Plush guns. All twelve recordings are approved on Roblox.
-- [Loose Threads](../future/update-one/loose-threads/README.md) is paired with Cursed Plush at Premium 50 in ThreeMaps. Fly and check Dev > Match > Awaken Plush. Premium 45 is reserved.
+- [Loose Threads](../future/update-one/loose-threads/README.md) is paired with Cursed Plush at Premium 50 in ThreeMaps. Fly and check Dev > Match > Awaken Plush.
 - [Orbit camera](../future/update-one/README.md#orbit-camera) is ready in ThreeMaps FlightTest. Press V, then hold right-click and drag.
 - [Cursed Plush](../docs/playtests/2026-12-16-cursed-plush.md) is in ThreeMaps FlightTest at Premium 50. Try Dev > Match > Plush look back and Awaken Plush to see both responses. Dev > Bots spawns or clears opponents. Review the [new finger motion](../future/update-one/cursed-plush/paw/review/poses.pdf) against the concept. The local art tools are in Vault/plush-tools.
 - [Wind-Up Rex](../docs/playtests/2026-12-16-wind-up-rex.md) is on Free 50 in ThreeMaps FlightTest. Launch, then try Dev > Match > Preview Rex combo. Alan approved the revised combo. Launch with [Snap Attack](../docs/playtests/2026-12-16-snap-attack.md) equipped to check the set.
