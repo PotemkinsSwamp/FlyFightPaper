@@ -556,6 +556,9 @@ still refilling Lift, and the desk then said the plane was ready. Now the press 
 plane and Full refold. **The Roblox game has the same fault**, untouched until he says so. Invites are out
 ([decision](../decisions/2026-12-18-steam-no-invites.md)), the Flight Pass toys are bigger. `tests/play/crawl.py` there presses every
 button of every screen by itself and lists what does nothing; `tests/play/presets.py` flies every preset and fires every gun.
+The same night: Escape goes back a screen everywhere (in a flight it opens the menu as before). The shop, the chests and the emotes show
+nothing for Robux any more, also not in the testers' mode Alan plays in; until Steam's way of buying is in, the shop has only the chests for
+Paper. All six presets fly with the right parts and every gun fires.
 
 ### The first night
 **Alan's go for 1 to 3: 2026-12-15. Done the same day**, in its own folder, `D:\FlyFightSteam`, which only reads the Roblox project.
