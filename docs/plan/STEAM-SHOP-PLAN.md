@@ -15,7 +15,7 @@ them. Dollars show on packs only.
 | Chests | Stamps or Paper, and also earned |
 | Parts and weapons | Paper only, once you have the level ([Alan, 2026-12-19](../decisions/2026-12-19-steam-sells-looks-boosts-and-paper-only.md)) |
 
-Level skips and forever-2x passes stay out, as decided for Steam before. Not in the first version: Double this match, streak saves, the Paper jar and gifts.
+Level skips and forever-2x passes stay out, as decided for Steam before. Not in the first version: Double this match, streak saves and gifts.
 
 ## The conversion
 **1 Stamp is 1 cent: 500 Stamps cost $4.99.** On Roblox 400 Robux cost $4.99, so **4 Robux are 5 Stamps**. Every price is then rounded to a 50, so prices and packs fit
@@ -51,6 +51,8 @@ Roblox (31, 86 and 124 by the plain conversion); Halo Infinite asks about 200 of
 - The Book stands in the middle: people drift to the middle of a row (medium proof, [P3](../research/PLAYER-PSYCHOLOGY-RESEARCH-2026-11-28.md)).
 - The Paper packs are the five Alan approved for Roblox, in dollars. The first buy of each gives double: its card has the usual amount crossed out and the double one
   beside it, above and tilted; after that only the usual one.
+
+**Paper jar: $2.49**, the Roblox one: a quarter of the Paper you earn goes in on top, it breaks from 1,500 and holds 5,000. Not in countries without Paper packs.
 
 **Starter pack: $4.99**, once per player: 1,500 Paper, an hour of 2x XP, a Paper Skin Chest and 300 Stamps: a Rare skin of their choice
 and a Common one. No wings, unlike on Roblox: money buys no parts. Others: [THE FINALS](https://store.steampowered.com/dlc/2073850/THE_FINALS/) $7.99 and $9.99, Splitgate $9.99,

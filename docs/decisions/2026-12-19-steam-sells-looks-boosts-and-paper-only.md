@@ -13,6 +13,10 @@
   same day).
 - **What cost 550 Stamps costs 500** (Book Kicker, Bubblegum, Skeet Shoot and nine Legendary trails), so the $4.99 pack covers any of them (his yes too).
 
+- **The Paper jar is in the Steam shop too**, beside the Paper packs, for **$2.49** (199 Robux on Roblox), by the [same rules](2026-11-12-paper-jar-rules.md). It was left out
+  of the first version, but the report card after a match still sent players to it; Alan asked where it was. The price sits between the $1.49 and $3.99 packs as it does on
+  Roblox; his to change.
+
 ## Why
 On PC, money may not buy strength. Paper packs stay: Paper buys a part only once you have its level.
 
