@@ -2,11 +2,11 @@
 
 ## Where it stands
 
-A [measured](measure.html) one-wing prototype for offensive mastery, [tested in ThreeMaps](../../../docs/playtests/2026-12-19-shredder.md). Only the local viewer builds it. It is absent from the permanent place, catalog and saved profiles. See the [closed return decision](../../../docs/decisions/2026-12-19-shredder.md).
+A [measured](measure.html) one-wing prototype for offensive mastery, [tested in ThreeMaps](../../../docs/playtests/2026-12-19-shredder.md). The approved intake is in ThreeMaps as [Trial.Shredder](Intake.luau), with its [dimensions](index.json) and [Roblox assets](../assets/registry.json). The full plane remains a rehearsal. See the [full measurements](full.html). No catalog or saved profile changes. See the [closed return decision](../../../docs/decisions/2026-12-19-shredder.md).
 
 ## Running the study
 
-Open the existing local ThreeMaps FlightTest in Edit. From this directory first run `blender -b --factory-startup --python-exit-code 1 -P classic.py` with Blender 5.3. Run `python -B build.py`, then `python -B preview.py --install`. Requires Python, NumPy, OpenCV, Shapely 2.1 and the Studio bridge. The installer restarts a running local test, checks the files, caches local assets and starts muted Play. For viewer-only changes use `python -B preview.py` over the existing Play menu. Close removes the viewer and releases the two editable meshes.
+Open the existing local ThreeMaps FlightTest in Edit. From this directory first run `blender -b --factory-startup --python-exit-code 1 -P classic.py` with Blender 5.3. Run `python -B build.py`, then `python -B preview.py --install`. Requires Python, NumPy, OpenCV, Shapely 2.1 and the Studio bridge. The installer restarts a running local test, checks the files and starts muted Play. The viewer uses approved assets through the [place binder](../assets/bind.py). For viewer-only changes use `python -B preview.py` over the existing Play menu. Close removes the viewer and releases the two editable meshes.
 
 Use Rollers and Slow motion to inspect the bite. Next feed advances to another print. One feed and Two feeds switch the second scrap. Right-drag to orbit and use the wheel to zoom. Below shows the closed pan. The current animation retires paper inside the return bend. The right panel shows a timed print sample. Attaching it to a complete plane still needs the tail outlet.
 

@@ -173,10 +173,32 @@ def sources(blob):
             found[name]=(m.start(1),m.end(1),end)
     return found
 
+def shredder(raw):
+    """Place the approved intake in Trial. Never include draft body art."""
+    folder=HERE.parent/'paper-shredder'
+    code=(folder/'Intake.luau').read_text(encoding='utf8')
+    code=code.replace('SHREDDER_INDEX',(folder/'index.json').read_text().strip())
+    code=code.replace('SHREDDER_MESHES',pieces('Shredder')).replace('SHREDDER_STOCK',quoted(images['Shredder/stock.png']))
+    assert 'SHREDDER_' not in code and ']]>' not in code
+    tag=b'<string name="Name">Shredder</string>'
+    if tag in raw:
+        assert raw.count(tag)==1
+        at=raw.index(tag)
+        end=raw.index(b'</Properties>',at)
+        start=raw.rindex(b'<Properties>',0,at)
+        match=re.search(rb'<ProtectedString name="Source">(.*?)</ProtectedString>',raw[start:end],re.S)
+        assert match
+        return raw[:start+match.start(1)]+b'<![CDATA['+code.encode()+b']]>'+raw[start+match.end(1):]
+    parent=b'<string name="Name">Trial</string>'
+    assert raw.count(parent)==1
+    at=raw.index(b'</Properties>',raw.index(parent))+len(b'</Properties>')
+    entry=b'<Item class="ModuleScript" referent="ApprovedShredder"><Properties>'+tag+b'<ProtectedString name="Source"><![CDATA['+code.encode()+b']]></ProtectedString></Properties></Item>'
+    return raw[:at]+entry+raw[at:]
+
 def build(raw):
     if b'ApprovedPlushMaterial' in raw:
         assert raw.count(b'ApprovedSnow_')==44 and base.encode() not in raw
-        return raw
+        return shredder(raw)
     edits=[]
     found=sources(raw)
     expected={'Powder','LabPrints','SnowStudy','Blizzard','ToyboxScene','PilotAlbum','PassBoard','PassTitles',
@@ -204,7 +226,7 @@ def build(raw):
     parts.append(raw[cursor:])
     updated=b''.join(parts)
     assert updated.count(b'ApprovedSnow_')==44
-    return updated
+    return shredder(updated)
 
 
 def stage(raw):

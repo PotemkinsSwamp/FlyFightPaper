@@ -1,6 +1,6 @@
-"""Show the disposable, unuploaded wing study on the existing local ThreeMaps client."""
+"""Show the approved wing study on the existing local ThreeMaps client."""
 from pathlib import Path
-import sys, json, subprocess, hashlib, time, shutil
+import sys, json, subprocess, time
 here=Path(__file__).resolve().parent
 repo=here.parents[2]
 out=repo.parent/'Vault'/'Shredder'
@@ -29,20 +29,6 @@ def connect():
         return call('execute_luau',datamodel_type=side,code=guard+code)
     return local,call,lua,env['p']
 
-def cache():
-    home=subprocess.check_output(['powershell','-NoProfile','-Command',
-       '(Get-Process RobloxStudioBeta | Select-Object -First 1).Path'],text=True).strip()
-    studio=Path(home)
-    assert studio.is_file() and studio.name.lower()=='robloxstudiobeta.exe'
-    meta=json.loads((out/'index.json').read_text())
-    files=sorted([out/(name+'.mesh') for name in meta['parts']]+[out/'stock.png'])
-    key=hashlib.sha256(b''.join(f.read_bytes() for f in files)).hexdigest()[:12]
-    name='ShredderStudy/'+key+'/'
-    target=studio.parent/'content'/'textures'/'firstfold_vault_paper'/name
-    target.mkdir(parents=True,exist_ok=True)
-    for f in files:shutil.copyfile(f,target/f.name)
-    return 'rbxasset://textures/firstfold_vault_paper/'+name
-
 def main():
     if '--install' in sys.argv:
         subprocess.run([sys.executable,'-B',str(here/'check.py')],check=True)
@@ -53,14 +39,11 @@ def main():
                 call('start_stop_play',is_start=False)
                 time.sleep(1.3)
             local('Edit')
-            prefix=cache()
-            (out/'prefix.txt').write_text(prefix)
             assert lua('Edit','workspace:SetAttribute("DevMute",true) return workspace:GetAttribute("DevMute")').strip()=='true'
             call('start_stop_play',is_start=True)
             time.sleep(5)
         local('Play')
         source=(here/'show.luau').read_text(encoding='utf8')
-        source=source.replace('STUDY_FOLDER/',(out/'prefix.txt').read_text()).replace('STUDY_INDEX',(out/'index.json').read_text())
         if '--check' in sys.argv:
             checks=(here/'FeedChecks.luau').read_text(encoding='utf8')
             source=source.replace('-- OPTIONAL_FEED_CHECKS',checks)

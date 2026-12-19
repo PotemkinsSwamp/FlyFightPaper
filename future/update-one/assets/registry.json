@@ -550,6 +550,11 @@
       "id": "131450639530477",
       "sha256": "2ea1c3e4caeaba86ab6641a84727d26ecf41c681537b9c14633e85c0b059ce9d",
       "version": "1"
+    },
+    "Shredder/stock.png": {
+      "id": "118803012255234",
+      "sha256": "13157cfee2e5a3f09ad7eb54406ef8a17d022d4c0bab70a503d82c4e69416d30",
+      "version": "1"
     }
   },
   "meshes": {
@@ -646,7 +651,16 @@
     "PaperFinishes/Bloom": "74471065457272",
     "PaperFinishes/Bud": "78432318587338",
     "PaperFinishes/Stamp": "129934266764492",
-    "PaperFinishes/Shell": "91360892944652"
+    "PaperFinishes/Shell": "91360892944652",
+    "Shredder/MirrorRear": "123773244546636",
+    "Shredder/Rear": "120300063845684",
+    "Shredder/Scrap": "89016059052516",
+    "Shredder/Wing": "94001027013114",
+    "Shredder/Front": "98725718110615",
+    "Shredder/MirrorWing": "132705549692156",
+    "Shredder/Paper": "112520381067625",
+    "Shredder/MirrorFront": "132909917858927",
+    "Shredder/TrailSample": "116847683446388"
   },
   "models": {
     "Clockwork": {
@@ -687,6 +701,11 @@
     "PaperFinishes": {
       "id": "89251924667317",
       "sha256": "d561cfe54d1b45cdee8f79c5aefccedb913d4ff26af1579521a583b3ba702a4c",
+      "version": "1"
+    },
+    "Shredder": {
+      "id": "118810907264663",
+      "sha256": "a1802c7413aef52321fecdcb1c786b8b33c642c076ff3c6e971b2548aababd50",
       "version": "1"
     }
   },
