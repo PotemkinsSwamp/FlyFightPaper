@@ -23,7 +23,7 @@ Alan approved the revised distribution on December 19. The Paper chest moved to 
 
 ## Flight Pass previews | December 19
 
-Alan wants a framed picture with scenery for each live preview. Show only the featured pilot. A runner-up still performs on a runner-up stack. Jack Attack drops the preview camera with the whole set in view. Do not rotate the actor against a stationary backdrop.
+Keep the paper frame. Inside it, use the classroom winner spotlight for every emote and a quiet Flight Lab view for skins, trails and fold effects. The season art stays outside the preview so the same settings can carry across seasons. Show only the featured pilot. A runner-up still performs on a runner-up stack. Jack Attack drops the preview camera with the whole set in view. Do not rotate the actor against a stationary backdrop.
 
 - Only cosmetics open a pop-up on hover or controller focus. Paper, boosts and chests keep their tap details. On touch, select the prize to see its larger picture.
 - Use one local scene with its own camera. Keep the live match camera, ownership and checkout untouched. Cancel on scroll, selection change or exit.

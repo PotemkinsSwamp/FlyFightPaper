@@ -11,6 +11,12 @@ Open Flight Pass at the main menu. Pause over a cosmetic or open its details. Tr
 - Removed the extra pilots after Alan's review. Each final emote had one Humanoid. On Jack Attack, the preview lens dropped 4.08 studs, bounced and tilted about 20 degrees. The main camera's position and facing did not change. The scene and sound cleared on exit. The saved file passed the asset check and restarted on Stage 0 with no client or server errors.
 - In an earlier two-runner preview with warm caches, a personal Jack Attack frame appeared in 66 ms and the same act on a bot in 81 ms. Background Studio ran near 67 ms per frame even at idle. With the final solo version in foreground Studio, 59 frames during windup had a median of 17 ms and 95th percentile of 18 ms. Two rapid batches of 16 detail changes settled at the same instance count. Studio total memory rose about 16 MB across those batches. No retained viewport after closing. Check longer sessions before drawing conclusions about memory.
 
+## Classroom and Lab revision
+
+After a fresh start at 2177 by 871, all five solo previews showed one pilot, the twelve classroom chalkboard parts and the winner light. Jack's camera dropped 4.09 studs, bounced and tilted 19.5 degrees while the game camera held still. Checked both sizes of the preview. The window aisle photo loaded behind Playmat, Rush Hour, Rex with Snap Attack and all three folds. The Stage 50 Secret remained a silhouette. The 100-slot check still found 19 pop-ups. Leaving quickly and scrolling cleared them without changing the account.
+
+The saved-place check found one local draft, [the window photo](../../future/update-one/FlightLabWindow.jpg). Approval and registration are still pending.
+
 ## Still to check
 
 The reduced-size notebook used a desktop scale of 689 by 388. Physical touch, controller hardware and lower-end device performance still need testing.

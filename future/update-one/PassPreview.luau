@@ -1,7 +1,6 @@
 -- One passive hover at a time. Details on touch use the same render path.
 local root=game.ReplicatedStorage.FlyFightPaper
 local player=game.Players.LocalPlayer
-local A=require(root.Shared.UIAssets)
 local UI=require(script.Parent.PaperUI)
 local Card=require(script.Parent.PilotCard)
 local Scenes=require(script.Parent.RewardScene)
@@ -18,8 +17,7 @@ local function frame(parent,id,x,y,w,h)
     f.Parent=parent
     return f
 end
--- The borders and stage dressing use the same cutouts as the pass itself.
--- Jack fills the aperture with his own camera and 3D room during playback.
+-- Only the paper mount belongs to the pass. Reuse the scenes across seasons.
 local function photo(parent,x,y,w,h,premium,prefix)
     local mount=UI.image(parent,"PhotoMount",prefix[premium and "Plus.png" or "Free.png"],x,y,w,h)
     mount.ScaleType=Enum.ScaleType.Slice
@@ -27,7 +25,7 @@ local function photo(parent,x,y,w,h,premium,prefix)
     mount.SliceScale=.85
     return mount
 end
-local function window(parent,x,y,w,h,emote,mystery,prefix)
+local function window(parent,x,y,w,h,emote,mystery)
     local edge=frame(parent,"InkBorder",x-5,y-5,w+10,h+10)
     edge.BackgroundTransparency=0
     edge.BackgroundColor3=Color3.fromRGB(38,34,51)
@@ -35,47 +33,16 @@ local function window(parent,x,y,w,h,emote,mystery,prefix)
     local host=frame(edge,"RewardPicture",5,5,w,h)
     host.ClipsDescendants=true
     host.BackgroundTransparency=0
-    host.BackgroundColor3=Color3.fromRGB(107,179,218)
-    local back=frame(host,"Scenery",0,0,w,h)
-    local function art(name,asset,l,t,width,height)
-        return UI.image(back,name,asset,l*w,t*h,width*w,height*h,0)
-    end
-    local function toy(name,rect,left,top,size)
-        local pic=art(name,prefix["Toys.png"],left,top,size,size*w/h*rect[4]/rect[3])
-        pic.ImageRectOffset=Vector2.new(rect[1],rect[2])*1024/1254
-        pic.ImageRectSize=Vector2.new(rect[3],rect[4])*1024/1254
-        return pic
-    end
-    if emote then
-        local board=art("Chalkboard",A.emoteshop.room[3],0,0,1,1)
-        board.ImageRectOffset=Vector2.new(0,0)
-        board.ImageRectSize=Vector2.new(613,350)
-        board.ImageColor3=Color3.fromRGB(228,230,241)
-        local shelf=art("Stage",prefix["Day.png"],0,.80,1,.2)
-        shelf.ImageRectOffset=Vector2.new(0,328)
-        shelf.ImageRectSize=Vector2.new(580,35)
-        toy("HangingStar",{505,36,240,360},.10,-.13,.125)
-        toy("GoldStar",{505,36,240,360},.765,-.075,.105)
-        local left=art("Toys",prefix["Chest.png"],-.015,.595,.19,.19*w/h)
-        left.ImageColor3=Color3.fromRGB(221,214,204)
-        local blocks=art("BlockTown",prefix["Castle.png"],.804,.48,.234,.234*w/h)
-        blocks.ImageColor3=Color3.fromRGB(228,215,208)
-    else
-        local sky=art("Sky",prefix["Day.png"],0,0,1,1)
-        sky.ScaleType=Enum.ScaleType.Crop
-        local cloud={17,904,398,248}
-        local small={445,931,341,193}
-        toy("Cloud",cloud,-.052,.30,.25)
-        toy("Cloud",small,.59,.046,.16)
-        toy("Cloud",cloud,.87,.36,.18)
-        art("BlockTown",prefix["Castle.png"],.806,.535,.178,.178*w/h)
-        toy("Balloons",{65,30,294,382},.027,.035,.146)
-        art("Railway",prefix["Train.png"],.01,.695,.31,.31*w/h/3)
-        if mystery then
-            for _,item in back:GetChildren() do
-                item.ImageColor3=Color3.fromRGB(150,96,184)
-            end
+    host.BackgroundColor3=Color3.fromRGB(16,20,23)
+    if not emote then
+        -- Window aisle in Flight Lab, captured without a HUD or players.
+        local view=UI.image(host,"FlightLab","rbxasset://textures/flighttest_preview/FlightLabWindow.jpg",0,0,w,h,0)
+        view.ScaleType=Enum.ScaleType.Crop
+        if not mystery then
+            host.BackgroundColor3=Color3.fromRGB(166,198,219)
+            view.ImageTransparency=.25
         end
+        view.ImageColor3=if mystery then Color3.fromRGB(152,112,183) else Color3.fromRGB(198,212,229)
     end
     return host
 end
@@ -140,14 +107,14 @@ function Preview.new(cover,art,text,prefix)
     self.close=close
     local function display(parent,row,x,y,w,h)
         local live=row.mystery or (row.kind=="look" and not row.id:match("^album_"))
-        local host=if live then window(parent,x,y,w,h,row.role,row.mystery,prefix)
+        local host=if live then window(parent,x,y,w,h,row.role,row.mystery)
             else frame(parent,"RewardPicture",x,y,w,h)
         if row.mystery then
             local icon=art(host,row,0,0,w,h)
             stop=secret(host,icon)
         elseif row.kind=="look" and not row.id:match("^album_") then
             local fallback=art(host,row,w*.25,h*.15,w*.50,h*.7)
-            stop=Scenes.open(host,row,prefix,function(ok)
+            stop=Scenes.open(host,row,function(ok)
                 if not host.Parent then return end
                 if ok then fallback.Visible=false end
             end)

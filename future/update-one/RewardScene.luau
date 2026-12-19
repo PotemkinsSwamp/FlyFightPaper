@@ -40,38 +40,32 @@ local function rig(source,world)
     m.Parent=world
     return m,human
 end
--- Keep the desk, books, painted backdrop and every pilot in the same
--- WorldModel. The real Jack camera drops more than one pilot height.
-local function classroom(world,h,art)
+-- Keep all scenery in the lens's world, including during Jack's fall.
+local function classroom(world,h)
     local set=tv.room(world,Vector3.zero,Vector3.zAxis,h*tv.SHRINK).model
-    set.Board.Color=Color3.fromRGB(57,89,70)
-    local assets=require(root.Shared.UIAssets)
-    local function scenery(name,uri,x,y,z,w,height)
-        local board=Instance.new("Part")
-        board.Anchored=true
-        board.CanCollide,board.CanTouch,board.CanQuery=false,false,false
-        board.Name=name
-        board.Transparency=1
-        board.Size=V(w*h,height*h,.02)
-        board.CFrame=C(x*h,y*h,z*h)*R(0,math.pi,0)
-        local paint=Instance.new("Decal")
-        paint.Face=Enum.NormalId.Front
-        paint.Texture=uri
-        paint.Parent=board
-        board.Parent=set
+    set.Board.Color=Color3.fromRGB(21,18,15)
+    set.Desk.Color=Color3.fromRGB(39,29,21)
+    set.Tray.Transparency=1
+    -- Classroom City moves between the shelf and Workspace on a map change.
+    local shelf=game.ReplicatedStorage:FindFirstChild("MapShelf")
+    local town=shelf and shelf:FindFirstChild("Town")
+    local arena=town and town:FindFirstChild("Arena") or workspace:FindFirstChild("Arena")
+    local face=arena and arena:FindFirstChild("ChalkboardCylinderPart1")
+    if face then
+        local scale=h*6.4/face.Size.X
+        local offset=V(0,h*1.29,-2.15*h)
+        for _,source in arena:GetChildren() do
+            if source:IsA("MeshPart") and source.Name:match("^Chalkboard") then
+                local part=source:Clone()
+                part.Size=source.Size*scale
+                part.CFrame=C(offset+(source.Position-face.Position)*scale)*source.CFrame.Rotation
+                part.Color=source.Color:Lerp(Color3.new(),.77)
+                part.CanCollide,part.CanTouch,part.CanQuery=false,false,false
+                part.Parent=set
+            end
+        end
     end
-    -- Left half of the actual Emotes room. Match the chalkboard to the
-    -- camera aperture rather than stretching the print to the whole wall.
-    local width=12.65
-    local seam=1.56
-    for i,id in {1,3} do
-        scenery("Classroom",assets.emoteshop.room[id],width*.178,seam+(1.5-i)*width*2/3,-2.28,width,width*2/3+.004)
-    end
-    for _,side in {-1,1} do
-        scenery("Star",assets.results.goldStar,side*1.46,2.14,-2.13,.48,.48)
-    end
-    scenery("ToyChest",art["Chest.png"],-1.58,.44,-.78,.88,.88)
-    scenery("Castle",art["Castle.png"],1.59,.51,-.77,1.02,1.02)
+    tv.previewLight(set,h)
 end
 
 -- Use the same cached personal avatar as the TV. No supporting cast or
@@ -109,7 +103,7 @@ local function podium(s,row)
     local top=V(0,rise,0)
     m:PivotTo(m:GetPivot()+V(0,rise-minY,0))
 
-    if jack then classroom(world,h,s.art) end
+    classroom(world,h)
     local act=require(cameraFolder.emotes[row.emote])
     if s.closed then return end
     local animator=human:FindFirstChildOfClass("Animator") or Instance.new("Animator",human)
@@ -117,9 +111,9 @@ local function podium(s,row)
     s.act,s.state,s.track=act,st,st.track
     local cast={[slot]={spot=Vector3.zero,shift=Vector3.zero,scale=1}}
     local sitting=row.emote=="BearHug"
-    local aim=top+V(row.emote=="YoYoPro" and -.08*h or 0,(sitting and .43 or .54)*h,0)
-    local distance=if jack then 2.16 elseif sitting then 2.12 elseif row.emote=="RobotMode" then 2.78 elseif row.emote=="WindMeUp" then 2.64 else 2.45
-    local steady=CFrame.lookAt(aim+V(0,(jack and .41 or .11)*h,h*distance),aim)
+    local aim=top+V(row.emote=="YoYoPro" and -.08*h or 0,(sitting and .29 or (runner and .42 or .345))*h,0)
+    local distance=if jack then 2.38 elseif sitting then 2.1 elseif row.emote=="RobotMode" then 2.72 elseif row.emote=="WindMeUp" then 2.62 else 2.42
+    local steady=CFrame.lookAt(aim+V(0,(jack and .41 or .228)*h,h*distance),aim)
     if s.closed then
         if act.stop then act.stop(st) end
         st.track:Destroy()
@@ -129,7 +123,7 @@ local function podium(s,row)
     st.track:AdjustSpeed(1)
     s.step=function()
         local t=st.track.TimePosition
-        local fov=35
+        local fov=43
         local shot=steady
         if act.camera then
             shot=act.camera(st,steady,t,h)
@@ -208,7 +202,7 @@ local function plane(s,row)
     end
 end
 
-function Scene.open(host,row,art,onReady)
+function Scene.open(host,row,onReady)
     assert(not row.mystery)
     local viewport=Instance.new("ViewportFrame")
     viewport.Name="LivePrize"
@@ -222,7 +216,7 @@ function Scene.open(host,row,art,onReady)
     viewport.ZIndex=3
     local cam=Instance.new("Camera",viewport)
     viewport.CurrentCamera=cam
-    local s={art=art,viewport=viewport,cam=cam,world=Instance.new("WorldModel",viewport)}
+    local s={viewport=viewport,cam=cam,world=Instance.new("WorldModel",viewport)}
     local function fail(err)
         if s.closed then return end
         warn("Reward preview",row.id,err)

@@ -174,10 +174,21 @@ def connect_pass(here,module,patch,add,folder,client,boot):
  local pass=e.snapshot.extensions and e.snapshot.extensions.flightPass
  e.player:SetAttribute("PassRevision",pass and pass.rev or 0)''')
 
+PREVIEW_LIGHT="""function TV.previewLight(set,h)
+    -- The cone sits behind the pilot, like the live winner lights.
+    -- Compensate for lens distance while keeping the pool on the books' mark.
+    local width=CONE_WIDE*h
+    local lamp=makeSpotlight(Vector3.new(0,-.34,-.91)*h,set,width*1.32,CONE_TALL*h*1.32,width*.90)
+    lamp.pool.CFrame=CFrame.new(Vector3.yAxis*.0015*width)*lamp.pool.CFrame.Rotation
+    for _,cone in lamp.cones do cone.Transparency=CONE_CLEAR end
+    lamp.pool.Transparency=POOL_CLEAR
+end"""
+
 def install_podium_rewards(module,patch):
     """Extend only the FlightTest modules. Keep the priced catalogue and bot pools intact."""
     def edit(name,old,new):
         patch(module(name),old,new)
+    edit('WinnersCutscene','TV.albumBooks=stackBooks','TV.albumBooks=stackBooks\n'+PREVIEW_LIGHT)
     # Reward IDs remain stable across seasons. The ordinary shop's free/paid
     # catalogue has a separate invariant: a price is required for Robux grants.
     anchor='table.freeze(Config.emotes)'
