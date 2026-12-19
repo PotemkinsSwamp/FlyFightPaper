@@ -383,9 +383,10 @@ when live commerce is eventually authorized [P8]. Do not invent a dollars-per-Ro
   (`FriendsTag`, from the player attribute `FriendsHere` that `RoundRuntime:friendsTag` keeps: friends flying in the match
   with them, or before they fly, friends in the server). Main menu: pinned on the board (`MenuBoard`), under the photo on
   a PC (the photo drawn a little smaller, 520 x 390) and under the right-hand strips on a phone (they're 380 x 96, 122
-  apart, for it). In a match it floats: PC in Roblox's top bar right of the Menu strip, 132 x 46 points; phone 100 x 38,
-  bottom-right at the desk, bottom-left while flying. A tap opens Roblox's invite window, except while flying, when it
-  fades to 70% see-through and takes no touches (Alan). Hidden in the tutorial room and the winners' moment.
+  apart, for it). At the desk it is the Invite friends button's scrap, bottom-right (`DeskHangar`, Alan 2026-12-18:
+  "overlapping with the match timer"). Flying, it floats, 70% see-through and taking no touches: PC in Roblox's top bar
+  right of the Menu strip, 132 x 46 points, or under that strip when the match strip comes within 12 points (a touch
+  screen: the phone's corner); phone 100 x 38, bottom-left. A tap, where it takes one, opens Roblox's invite window. Hidden in the tutorial room and the winners' moment.
 - **Not done yet:** a live invite test with two real friend accounts (needs the game reachable). Tests: 819 passing (2026-11-30).
 
 ### Friend gifts
@@ -502,7 +503,7 @@ charts fill about a day after the first event; bots never count):
   **GiftClaimed** (value and label: the calendar day), **GiftStreak** (`Choice - save / drop`), **MapBox** (`Box 1-6`;
   the last is the treasure), **ChestOpened** (chest, what came out, `New` / `Duplicate`), **MissionClaimed**
   (`List - daily / weekly`), **TallyMarks** (marks held after a match). **Friends** (`Step - invite prompt / joined by
-  invite / played with a friend`), **FoldWeapon** (the fold cam's weapon card: `Step - seen / tapped / bought`; the desk's fold card it replaced was removed 2026-12-13) and
+  invite / played with a friend`), **Desk** (2026-12-18: `What - desk rewards / desk invite`, `Step - seen / tapped`, seen each time the desk shows; `What - mechanic`, `Step - tapped`), **FoldWeapon** (the fold cam's weapon card: `Step - seen / tapped / bought`; the desk's fold card it replaced was removed 2026-12-13) and
   **FoldLook** (its skin and trail cards, 2026-12-13: `Step - seen / find in hangar / buy now / bought`, `Kind - skin /
   trail`; bought = a buy started there that arrived, told by the client) are events, not funnels: the steps happen
   to different players or need no order, and it keeps funnel slots free. The starter pack needs nothing new: shop visits
@@ -566,7 +567,7 @@ and applicable permissions are verified. Mock UI is unambiguously development-on
 | `src/client/Report.luau` | Tells the server's telemetry the menu screen shown and how long an unowned card was tried on (MenuController, Hangar) |
 | `src/client/InviteFriends.luau` | [Bring friends](#bring-friends-2026-11-30-being-built): Roblox's invite window and group join window |
 | `src/client/InviteWelcome.luau` | [Bring friends](#bring-friends-2026-11-30-being-built): an invited player's taped-shut chest on the main menu board and their one-time welcome note |
-| `src/client/FriendsTag.luau` | [Bring friends](#bring-friends-2026-11-30-being-built): the friends tag (crayon smiley and the friends' bonus, 0% to +50%), in one spot per screen; a tap invites on the menu and at the desk |
+| `src/client/FriendsTag.luau` | [Bring friends](#bring-friends-2026-11-30-being-built): the friends tag (crayon smiley and the friends' bonus, 0% to +50%), in one spot per screen; a tap invites on the menu and at the desk (there it is part of `DeskHangar`'s Invite friends button); flying it only shows |
 | `src/client/ChestPapers.luau`, `src/client/ChestPapersLayout.luau` | The layered papers round a chest's prize, made like the chest that was opened, and where each piece sits on its sheet ([decision](../decisions/2026-12-15-chest-prize-page.md)) |
 | `src/client/ChanceBar.luau` | A chest's climbing chance as a crayon bar with its percentage ([chests](#classroom-treasure-chests)): Shop cards, chest pages, under a chest's prize |
 | `src/client/WelcomeChest.luau` | [The welcome chest](#where-it-stands-2026-11-18-daily-gift-screens-2026-12-02-earning-halved-2026-12-05-products-on-roblox-2026-12-06) after a first visit's first match: the plane carries the Paper chest in on a string, drops it, banner and Open your gift!, then the normal chest opening; Studio `DevWelcomeChest` (the dev button) |
