@@ -10,6 +10,7 @@ local HttpService = game:GetService("HttpService")
 local Root = game.ReplicatedStorage.FlyFightPaper
 local Aircraft = require(Root.Shared.Aircraft)
 local Builder = require(Root.Shared.BuilderModel)
+local SkinFit = require(Root.Shared.SkinFit)
 local Showroom = require(script.Parent.HangarShowroom)
 local PlaneLooks = require(script.Parent.PlaneLooks)
 
@@ -56,11 +57,16 @@ function Stage.new(cover, catalog, api)
 		root.CanCollide, root.CanQuery, root.CanTouch, root.CFrame = false, false, false, ORIGIN * CFrame.new(0, -60, 0) -- built under the floor
 		root.Parent, model.PrimaryPart = model, root
 		model.Parent = set.folder
+		if flying then model:SetAttribute("State", "FLYING"); model:SetAttribute("Cruising", true) end -- (the Hot Rod's pipes pop, the Ninja's scarf waves)
 		if not Aircraft.build(model, loadout, catalog, not flying) then model:Destroy(); return nil end
 		if skin then pcall(PlaneLooks.dressPreview, model, skin) end
 		if not model.Parent then return nil end
 		local size = model:GetExtentsSize() -- (Root stands square to the world: X is the wingspan, Z nose to tail)
 		model:ScaleTo(widest / math.max(size.X, size.Z))
+		-- A whole-shape skin's moving pieces remember where they sit as they go on (a Crane shrunk afterwards came apart,
+		-- 2026-12-19), so now that the plane has its size, the skin goes on again at that size.
+		if skin and SkinFit.has(skin) then pcall(PlaneLooks.dressPreview, model, skin) end
+		if not model.Parent then return nil end
 		local middle, box = model:GetBoundingBox()
 		return model, root.CFrame:PointToObjectSpace(middle.Position), box / 2
 	end

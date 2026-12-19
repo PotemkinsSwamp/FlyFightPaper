@@ -194,9 +194,10 @@ function Print.apply(part,skin,shape)
  local surface=old or data.template:Clone()
  surface.TextureID="rbxassetid://"..image
  if old then return end
- local scale=part.Size/part.MeshSize
- surface.Size=data.template.MeshSize*scale
- surface.CFrame=part.CFrame*CFrame.new(data.center*scale)
+ surface.Size=data.template.MeshSize*(part.Size/part.MeshSize)
+ -- The scale is read each time: a plane hung in the Hangar is shrunk after its print is made.
+ local function follow() surface.CFrame=part.CFrame*CFrame.new(data.center*(part.Size/part.MeshSize)) end
+ follow()
  surface.Transparency=part.Transparency
  surface.LocalTransparencyModifier=part.LocalTransparencyModifier
  surface.Anchored=part.Anchored
@@ -213,9 +214,9 @@ function Print.apply(part,skin,shape)
   end))
  end
  if surface.Anchored then
-  table.insert(connections,part:GetPropertyChangedSignal("CFrame"):Connect(function()
-   surface.CFrame=part.CFrame*CFrame.new(data.center*scale)
-  end))
+  -- Once the move is over: set in the middle of a whole plane's PivotTo, the print was moved twice and the hung
+  -- planes' guns lost theirs (2026-12-19).
+  table.insert(connections,part:GetPropertyChangedSignal("CFrame"):Connect(function() task.defer(follow) end))
  end
  surface.Destroying:Once(function()
   for _,connection in connections do connection:Disconnect() end

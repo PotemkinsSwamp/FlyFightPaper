@@ -23,6 +23,7 @@ skin can be on any number of planes. Built and seen in Play 2026-12-19 (tests 1,
 
 ## Where it stands (2026-12-09)
 
+- **Every whole-shape skin hangs and floats in one piece** (2026-12-19, [note](../playtests/2026-12-19-showroom-leftover-checks.md)): `HangarStage.luau` sizes the plane, then puts the skin on again at that size. The floating plane counts as flying (`State`, `Cruising`), so skins move there as in a match. A skin's late-arriving plain paint is taken off (`PlaneLooks.luau`).
 - **Customize opens again after Back** (broken from the 3D showroom until 2026-12-19, [note](../playtests/2026-12-19-laptop-size-screens.md)): the first page has no plane picture, so `Hangar.luau` puts it aside (`putAway`) before the binder is cleared.
 - **Matching prints.** Common, Rare and Legendary skins lend their base print to selected surfaces on the ten regular accessories. The [art decision](../decisions/2026-12-09-matching-prints.md) and [Studio checks](../playtests/2026-12-09-matching-prints.md) cover the scope. Removing the skin or switching to Mythical removes the print. The flat icons stay unchanged.
 

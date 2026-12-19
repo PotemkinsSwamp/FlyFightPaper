@@ -539,7 +539,7 @@ function Customize.draw(content, ctx)
 	local saveY = 790 -- Save loadout's top (lower under a phone's taller goals paper)
 	local note = builder.message ~= "" and builder.message or (not valid and tostring(reason))
 		or state.dropAsk and "You have changes you haven't saved. Click Back again to drop them."
-		or game.Players.LocalPlayer:GetAttribute("MenuMessage") or (ctx.range and "Range loadouts: every part works here, only in the Range." or "")
+		or game.Players.LocalPlayer:GetAttribute("MenuMessage") or (ctx.range and "Every part works here, only in the Range." or "")
 	-- Bottom of the right page: Select / Cancel for a card you're trying on (Buy / Cancel for one you don't own yet), else
 	-- the mount line (Gear) and the no-booster card (Boost). Trying on: each number shows its change from what you have on.
 	-- Gear: what the weapon does and its numbers (catalog description), in the box under the cards (Alan 2026-11-08).
@@ -652,8 +652,9 @@ function Customize.draw(content, ctx)
 		-- On the parts pages the line sits on its own torn tape in the gap between the last card row (ends 880) and the
 		-- buttons (978), words centred and lettered like the card names (Alan 2026-12-05: "just thrown on there").
 		image(content, "MessageTape", Assets.ingame.tapeLabel, 700, 889, 534, 80).ZIndex = 3
-		-- Its own name: drawn nodes are reused by name between redraws, and this one has a different look.
-		message = PaperUI.loud(words(content, "MessagePlate", note, 735, 895, 464, 68, 28))
+		-- Its own name: drawn nodes are reused by name between redraws, and this one has a different look. The words' box is
+		-- the paper you can see, so a two-line note gets smaller instead of hanging off it (2026-12-19).
+		message = PaperUI.loud(words(content, "MessagePlate", note, 735, 902, 464, 54, 28))
 		message.ZIndex, message.TextXAlignment, message.TextScaled = 4, Enum.TextXAlignment.Center, true
 		capFor(message).MaxTextSize = PaperUI.isPhone() and 40 or 28
 		message.TextColor3 = problem and Color3.fromRGB(170, 30, 30) or PaperUI.INK

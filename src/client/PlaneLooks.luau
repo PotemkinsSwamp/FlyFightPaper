@@ -201,6 +201,7 @@ local function dressPart(model, part)
 	for _, old in part:GetChildren() do if old:IsA("SurfaceAppearance") then old:Destroy() end end
 	local look = face:Clone()
 	if not want then look.Color = part.Color end
+	look:SetAttribute("SkinLook", true)
 	look.Parent = part
 	part:SetAttribute("Skin", want)
 	layersOn(part, name, want and skin or nil, look, model)
@@ -283,6 +284,13 @@ local function watch(model)
 			task.spawn(dressPart, model, part)
 			local skin = skinOf(model)
 			if skin and SkinShapes.has(skin.id) then shape(model) end
+		end)
+		-- A rebuilt piece can arrive before its own plain paint does. Skin already on by then: the late paint goes, or the
+		-- two show through each other (a Lava plane with red and blue edges after a pit stop, 2026-12-19).
+		child.DescendantAdded:Connect(function(late)
+			if late:IsA("SurfaceAppearance") and not late:GetAttribute("SkinLook") and late.Parent:GetAttribute("Skin") then
+				task.defer(late.Destroy, late)
+			end
 		end)
 		PlaneLooks.dress(model)
 	end

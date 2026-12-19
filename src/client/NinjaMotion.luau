@@ -101,8 +101,8 @@ local function stepScarf(w, model, now)
 		local previous = w.history[old]:Lerp(w.history[old % HISTORY + 1], fraction)
 		local dt = delay * SAMPLE
 		local speed = (previous.Position - frame.Position).Magnitude / (dt * cruise)
-		-- The preview cruises at 1.4 plane lengths/s. At boost the cloth pulls taut.
-		local air = w.preview and 1.4 or 1.4 * math.min(speed, 1) + 6 * math.max(0, speed - 1)
+		-- The preview, and the plane floating in the Hangar (Cruising), cruise at 1.4 plane lengths/s. At boost the cloth pulls taut.
+		local air = (w.preview or model:GetAttribute("Cruising")) and 1.4 or 1.4 * math.min(speed, 1) + 6 * math.max(0, speed - 1)
 		local wind = math.min(1, air) / (1 + 0.55 * air)
 		local _, yaw, roll = frame:ToObjectSpace(previous):ToOrientation()
 		roll = math.clamp(roll, -1.25 * dt, 1.25 * dt)

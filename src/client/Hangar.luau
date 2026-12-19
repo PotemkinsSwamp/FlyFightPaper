@@ -725,11 +725,11 @@ function Hangar.new(playerGui, api)
 				note = classes and "Presets have fixed parts. You can wear skins and trails on them." or nil })
 			if range then
 				-- Purple, and under Back on a phone (Alan 2026-10-28: red and on top of the moved Back, it read as a second Back).
-				-- At the strip's own shape (1024 x 227), the words between its ends.
-				local note = image(content, "RangeNote", Assets.range.stripPurple, 15, PaperUI.isPhone() and 390 or 170, 300, 67, -4)
-				local text = words(note, "Label", "Range loadouts: practice only", 30, 0, 240, 67, 24)
+				-- At the strip's own shape (1024 x 227), the words between its ends. Short enough to clear the first plane's ring.
+				local note = image(content, "RangeNote", Assets.range.stripPurple, 15, PaperUI.isPhone() and 390 or 170, 232, 51, -4)
+				local text = words(note, "Label", "Practice only", 22, 0, 188, 51, 36)
 				text.TextXAlignment = Enum.TextXAlignment.Center
-				if not text:GetAttribute("Fitted") then text:SetAttribute("Fitted", true); PaperUI.fitWords(text, 240) end
+				if not text:GetAttribute("Fitted") then text:SetAttribute("Fitted", true); PaperUI.fitWords(text, 188) end
 			end
 			-- Renaming (the easel's name or pencil was tapped): the name tape comes up to type on, at the top so a phone's
 			-- keyboard doesn't cover it, and goes when the typing is done.

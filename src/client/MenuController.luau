@@ -184,7 +184,7 @@ function Menu.start()
   if player:GetAttribute("InMatch") and not state.overlay then overlay(true) end
   state.under=nil
   if screen=="hangar" then hangarScreen.open(page,slot,part) end
-  if (screen=="missions" or screen=="gift") and state.screen~=screen then player:SetAttribute("MenuMessage",nil) end
+  if (screen=="missions" or screen=="gift" or screen=="hangar") and state.screen~=screen then player:SetAttribute("MenuMessage",nil) end
   -- Its opening sound, by what the page is made of (Audio.opened); not on the way back from the Gift Calendar to the map.
   local sound=screen=="hangar" and (page=="customize" and "paper" or "board") or OPENS[screen]
   if sound and state.screen~=screen and state.screen~="gift" then Audio.opened(sound) end

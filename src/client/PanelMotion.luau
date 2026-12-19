@@ -84,6 +84,9 @@ function Panel.new(kind,body,groups,stones,fitted)
 		flame.CanTouch=false
 		flame.CanQuery=false
 		flame.CastShadow=false
+		-- On the hull from the start, its first step sets the spot: made at the world's middle, it counted in the plane's
+		-- size and the Hangar hung the Rocket out of sight (2026-12-19).
+		flame.Size,flame.CFrame=V(.045,.84,.84),part.CFrame
 		flame.Parent=part
 		w.flame=flame
 		w.lights.jet=light(flame,V(.16,0,0),Color3.fromRGB(255,131,45),3.4)

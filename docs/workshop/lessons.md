@@ -2660,3 +2660,8 @@ Back to [HOME](../HOME.md)
 - **A page that stops drawing a kept picture must take it out of its parent first** (2026-12-19): the Hangar's first
   page cleared the binder with the plane's picture still in it, and every later Customize stopped halfway. After a
   redesign, open each page twice: there, back, there again.
+- **Size a plane first, dress it after** (2026-12-19): moving parts keep the places they had when the skin went on, so a
+  `ScaleTo` afterwards pulls them apart. Give every part a skin makes its place before it joins the model: one left at the
+  world's middle counts in `GetBoundingBox`.
+- **A replicated part can arrive before its own children** (2026-12-19): with the skin's mesh already loaded, the client
+  dressed the part first and its plain `SurfaceAppearance` came in on top. Watch `DescendantAdded`, not only the part.
