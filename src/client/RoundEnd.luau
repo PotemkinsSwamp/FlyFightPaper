@@ -46,11 +46,13 @@ function RoundEnd.start()
 	local help, showHelp = TallyHelp.new(player.PlayerGui), nil -- (showHelp: below, where your card is known)
 
 	-- Top banner: a notebook strip with big crayon words and a smaller line under it.
-	local banner = image(sheet, "Banner", UIArt.hud.notebook, 560, 40, 800, 150)
+	local banner = image(sheet, "Banner", UIArt.hud.notebook, 560, 106, 800, 150) -- (under the match strip, which counts down to the round)
 	banner.ScaleType = Enum.ScaleType.Stretch
 	-- Phones: the banner and the vote drop below Roblox's top bar, where the Menu button and match strip sit.
 	PaperUI.phone(banner, { Position = UDim2.fromOffset(960, 245) })
-	local headline = words(banner, "Headline", "", 40, 18, 720, 80, 72)
+	local headline = words(banner, "Headline", "", 80, 18, 650, 80, 72) -- (right of the red line; "Airspace Control" shrinks to fit)
+	headline.TextScaled = true
+	Instance.new("UITextSizeConstraint", headline).MaxTextSize = 72
 	headline.TextXAlignment, headline.FontFace = Enum.TextXAlignment.Center, Font.fromEnum(Enum.Font.PermanentMarker)
 	local subline = PaperUI.phone(words(banner, "Subline", "", 40, 92, 720, 44, 34), { TextSize = 40 })
 	subline.TextXAlignment = Enum.TextXAlignment.Center
@@ -320,14 +322,17 @@ function RoundEnd.start()
 	stroke.Thickness, stroke.Parent = 3, voteHelp
 	local strips = {}
 	for i, mode in MODES do
-		strips[i] = button(vote, "Vote" .. mode[1], UIArt.results.strip[mode[3]], "", 330 + (i - 1) * 430, 50, 400, 130, (i - 2) * 1.5, function()
+		strips[i] = button(vote, "Vote" .. mode[1], UIArt.results.strip[mode[3]], "", 680 + (i - 2) * 590, 31, 560, 168, (i - 2) * 1.5, function()
 			Root.RoundAction:FireServer("vote", mode[1])
 		end, 38)
-		-- (a phone's are wider, so the paper is as tall as its two lines: they stuck out of it, 2026-12-16)
+		-- (wide, so the paper is as tall as its two lines: a phone's stuck out of it, 2026-12-16; a PC's lay on the tack,
+		-- 2026-12-19. The lines sit close and a little low, under the painted tack.)
+		local at = strips[i].Label.Position
+		strips[i].Label.TextScaled, strips[i].Label.LineHeight, strips[i].Label.Position = true, 0.72, at + UDim2.fromOffset(0, 6)
 		PaperUI.phone(strips[i], { Size = UDim2.fromOffset(570, 170), Position = UDim2.fromOffset(960 + (i - 2) * 600, 135) })
-		PaperUI.phone(strips[i].Label, { TextScaled = true, LineHeight = 0.72, Position = strips[i].Label.Position + UDim2.fromOffset(0, 12) }) -- as big as fits, up to 50 ("3  Airspace Control" is long)
+		PaperUI.phone(strips[i].Label, { TextScaled = true, LineHeight = 0.72, Position = at + UDim2.fromOffset(0, 12) }) -- as big as fits, up to 50 ("3  Airspace Control" is long)
 		local most = Instance.new("UITextSizeConstraint")
-		most.MaxTextSize, most.Parent = 50, strips[i].Label
+		most.MaxTextSize, most.Parent = 36, strips[i].Label
 		PaperUI.phone(most, { MaxTextSize = 46 })
 	end
 

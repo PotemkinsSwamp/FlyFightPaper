@@ -10,6 +10,7 @@ local Builder = require(Root.Shared.BuilderModel)
 local Assets = require(Root.Shared.UIAssets)
 local Art, Shelf = Assets.hangar, Assets.hangarShelf
 local PaperUI = require(script.Parent.PaperUI)
+local ScreenFit = require(script.Parent.ScreenFit)
 local HangarStage = require(script.Parent.HangarStage)
 local Customize = require(script.Parent.HangarCustomize)
 local PlaneLooks = require(script.Parent.PlaneLooks)
@@ -23,6 +24,7 @@ local Hangar = {}
 local RunService = game:GetService("RunService")
 local HttpService = game:GetService("HttpService")
 local ContentProvider = game:GetService("ContentProvider")
+local GuiService = game:GetService("GuiService")
 -- Not with the level test account (Alan's dev switch, docs/workshop/testing.md): it shows what that player sees.
 local function sameValues(a, b)
 	if a == b then return true end
@@ -391,6 +393,11 @@ function Hangar.new(playerGui, api)
 		end)
 	end
 
+	local function putAway() -- no plane photo on this page: a loading one goes, the finished one waits for the next photo
+		if pending then pending:Destroy(); pending = nil end
+		if displayed then displayed.Parent = nil end
+	end
+
 	-- The plane in 3D. box = (x, y, w, h). On the shelf screen it sits on taped sky-blue paper; bare (the binder's
 	-- left page, which is blue already) it fills the box with no paper (Alan 2026-10-21: a stretched photo looked bad).
 	-- diagram (Gear page): a still view from above and behind (nose up) with a numbered tag on every mount.
@@ -402,8 +409,7 @@ function Hangar.new(playerGui, api)
 		local px, py, pw, ph = table.unpack(box)
 		local vx, vy, vw, vh = px, py, pw, ph
 		if mystery then
-			if pending then pending:Destroy(); pending = nil end
-			if displayed then displayed.Parent = nil end -- (kept: the next plane photo shows it again)
+			putAway()
 			local w = math.min(pw, ph * 720 / 800)
 			local h = w * 800 / 720
 			local sheet = image(content, "MysteryPaper", Shelf.statsPaper, px + (pw - w) / 2, py + (ph - h) / 2, w, h)
@@ -525,7 +531,7 @@ function Hangar.new(playerGui, api)
 			end)
 			-- Turns slowly by itself while nobody is dragging it.
 			local spin = RunService.RenderStepped:Connect(function(dt)
-				if displayed ~= view or not cover.Visible then return end
+				if displayed ~= view or not view.Parent or not cover.Visible then return end
 				if trailPage then
 					local selected = view:GetAttribute("PreviewTrail")
 					local paper = view.Parent:FindFirstChild("TrailPaper")
@@ -650,6 +656,11 @@ function Hangar.new(playerGui, api)
 		cover.BackgroundTransparency = room and 1 or 0
 		if backdrop then backdrop.Visible = not room end
 		if not room then stage.hide(); state.renaming = nil end
+		-- A small computer screen: Back drops until its word clears Roblox's own buttons, which never shrink (1366 x 768,
+		-- 2026-12-19). 80 is its drawn height, kept from 1080p up.
+		if not PaperUI.isPhone() then
+			back.Position = UDim2.fromOffset(back.Position.X.Offset, math.max(80, GuiService.TopbarInset.Max.Y / ScreenFit.scale(0) * 1.1 + 16))
+		end
 		if not profile then ui.finish(); return end
 		-- Telemetry (Report): the page shown, and a card tried on that isn't yours yet (not in the Range: practice).
 		local part, look = state.trying, not state.trying and state.tryLook
@@ -690,6 +701,7 @@ function Hangar.new(playerGui, api)
 		state.unsaved = not Builder.equal(draft, savedBuild)
 
 		if state.page == "shelf" then
+			putAway() -- (ui.finish below clears the binder: with the photo still in it, the next Customize broke, 2026-12-19)
 			local class = player:GetAttribute("SelectedClass")
 			local skins = {} -- the skin each plane wears (nothing tried on here)
 			for i in builds do skins[i] = Customize.shownSkin({ state = {}, profile = profile, plane = planeKey(i) }) end

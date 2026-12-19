@@ -624,7 +624,7 @@ function Unlock.start(api)
 		local leave = OPEN + NOTE_SECONDS -- when it starts folding up
 		if t > leave + FOLD + OUT then noteGui.Enabled = false; return end
 		-- 20% smaller than first built on a PC (Alan 2026-11-11); a phone keeps its size so the words stay readable.
-		local s = ScreenFit.scale(ScreenFit.NOTE) * (ScreenFit.kind() == "phone" and 0.85 or 0.52)
+		local s = ScreenFit.kind() == "phone" and ScreenFit.scale(ScreenFit.NOTE) * 0.85 or math.max(0.48, ScreenFit.scale(ScreenFit.NOTE) * 0.52) -- (its small line was 9 pixels at 1366 x 768)
 		local x, y = ScreenFit.topLeft(noteGui, Vector2.new(640, noteHeight) * s)
 		local fly = t < IN and 1 - ease(t / IN, Enum.EasingStyle.Back, Enum.EasingDirection.Out)
 			or ease((t - leave - FOLD) / OUT, Enum.EasingStyle.Quad, Enum.EasingDirection.In)

@@ -613,7 +613,7 @@ function DeskHangar.new(playerGui, api)
 		end
 		local wTop, wFoot = table.unpack(g.weapons)
 		-- (two lines at most, each standing on a ruled line: the box ends just under the second, its lines that far apart)
-		S.weapons = PaperUI.words(stats, "Weapons", "", g.lx, 2 * wTop - wFoot, g.nx + g.nw - g.lx, 2 * (wFoot - wTop) + g.size * 0.25, g.size)
+		S.weapons = PaperUI.words(stats, "Weapons", "", g.lx, 2 * wTop - wFoot, g.nx + g.nw - g.lx - g.size * 0.8, 2 * (wFoot - wTop) + g.size * 0.25, g.size)
 		S.weapons.TextXAlignment, S.weapons.TextYAlignment, S.weapons.TextWrapped = Enum.TextXAlignment.Left, Enum.TextYAlignment.Bottom, true
 		S.weapons.LineHeight = (wFoot - wTop) / (g.size * 1.25)
 		-- The choices, ending on the main one, biggest and last.

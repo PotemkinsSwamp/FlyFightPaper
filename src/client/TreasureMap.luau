@@ -265,7 +265,7 @@ function TreasureMap.new(playerGui, api)
 			local cx, cy, inkH, inkW = table.unpack(Layout.words[name][i])
 			lines[i] = ink(name .. "Words" .. i, line, cx - 170 - from.X, cy - inkH / 2 - 6 - from.Y, 340, inkH + 12, inkH,
 				Enum.TextXAlignment.Center, group)
-			lines[i].ZIndex, across[i] = 2, math.max(inkW, 3 * inkH) * WORD_WIDTH
+			lines[i].ZIndex, across[i] = 2, math.max(inkW, (box == Rules.BOX_COUNT and 2.4 or 3) * inkH) * WORD_WIDTH -- (the chest's label is the narrow one)
 		end
 		sizeWords(lines, across)
 		local cross = at(Layout.path.stops[box + 1]) - from -- where the path crosses this stop

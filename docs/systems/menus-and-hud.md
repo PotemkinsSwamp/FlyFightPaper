@@ -4,6 +4,10 @@
 Every screen is made of classroom crafts: a bulletin-board main menu, a kraft-folder hangar, lined-paper results, crayon lettering. In flight the HUD shows the aim circle and nose dot, health, Lift and boost, weapon readiness and heat, lock-on warnings, enemy markers with edge arrows, the kill feed and the round strip.
 
 ## Where it stands (2026-12-04)
+**Small laptop screens (1366 x 768, 2026-12-19, [what was checked and fixed](../playtests/2026-12-19-laptop-size-screens.md)):**
+every desk and match screen fits. Between rounds the zone strip is away, the "Next round" banner hangs under the match
+strip, the fold cam closes when the round ends (not while a buy or a menu is open), and tips wait while a notice is up.
+
 **The pit stop desk (2026-12-18, [decision](../decisions/2026-12-17-desk-becomes-a-pit-stop.md)):** the desk is being
 rebuilt to Alan's 2026-12-18 rulings (`DeskHangar`, compiled, not yet seen in Play): no LAUNCH button, the plane is
 the launch (tap or flick it, or Space, Enter or A; a flick draws a chalk swoosh; a plate under the plane says how, with

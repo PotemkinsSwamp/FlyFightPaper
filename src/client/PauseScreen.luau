@@ -32,10 +32,11 @@ function PauseScreen.new(playerGui, api)
 	image(confirm, "Sticky", Art.ingame.stickyNote, 660, 260, 600, 540, 3)
 	local ask = words(confirm, "Ask", "Leave the match?\nYou keep what you earned, but this life and streak end.", 720, 350, 480, 230, 40)
 	ask.TextXAlignment, ask.TextWrapped = Enum.TextXAlignment.Center, true
-	button(confirm, "ConfirmLeave", strip.red, "Leave", 720, 610, 220, 100, -2, function() confirm.Visible = false; api.leave() end, 52)
-	button(confirm, "CancelLeave", strip.green, "Stay", 980, 610, 220, 100, 2, function() confirm.Visible = false end, 52)
+	button(confirm, "ConfirmLeave", strip.red, "Leave", 738, 610, 200, 100, -2, function() confirm.Visible = false; api.leave() end, 52)
+	button(confirm, "CancelLeave", strip.green, "Stay", 964, 610, 200, 100, 2, function() confirm.Visible = false end, 52)
 	PaperUI.popIn(cover, pieces)
 	cover:GetPropertyChangedSignal("Visible"):Connect(function() if not cover.Visible then confirm.Visible = false end end)
+	confirm:GetPropertyChangedSignal("Visible"):Connect(function() note.Visible = not confirm.Visible end) -- (its first letter peeked out beside the note)
 
 	local self = { frame = cover }
 	-- In the Range there's no match to leave: say what Leave does there (Alan 2026-10-28).

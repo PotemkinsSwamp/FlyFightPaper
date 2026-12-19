@@ -399,6 +399,7 @@ function PaperUI.bang(strip, size, phoneSize)
 	local edge = Instance.new("UIStroke"); edge.Color, edge.Thickness, edge.Parent = Color3.fromRGB(255, 244, 228), 3, flag
 	local bang = PaperUI.words(flag, "Bang", "!", 0, -2, size, size, math.floor(size * 0.82))
 	bang.TextXAlignment, bang.TextColor3 = Enum.TextXAlignment.Center, Color3.fromRGB(255, 255, 255)
+	bang.ZIndex = flag.ZIndex + 1 -- (GameMenu sorts every piece together: the Menu badge's number drew under its own circle)
 	PaperUI.phone(flag, { Size = UDim2.fromOffset(phoneSize, phoneSize) })
 	PaperUI.phone(bang, { Size = UDim2.fromOffset(phoneSize, phoneSize), TextSize = math.floor(phoneSize * 0.82) })
 	return flag

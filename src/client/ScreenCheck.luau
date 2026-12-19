@@ -10,7 +10,7 @@ local GuiService = game:GetService("GuiService")
 local Input = game:GetService("UserInputService")
 local ScreenCheck = {}
 
-local SKIP_GUIS = { Chat = true, BubbleChat = true, Freecam = true, SafeArea = true, TouchGui = true, ScreenCheckProbe = true }
+local SKIP_GUIS = { MatchVignette = true, SkinsAhead = true, Chat = true, BubbleChat = true, Freecam = true, SafeArea = true, TouchGui = true, ScreenCheckProbe = true }
 -- Markers that follow things in the 3D world (aim, enemies, edge arrows) slide over everything by design: not pieces.
 local MOVING = { "^AimCircle", "^NoseDot", "^LeadPipper", "^LeadLine", "^TargetBracket", "^EnemyMarker", "Arrow$", "^WaitingApproach" }
 -- So do a lesson's spotlight pieces, drawn around what they point at.

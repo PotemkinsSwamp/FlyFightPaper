@@ -281,7 +281,8 @@ function FoldCam.start(getPlane)
 	-- off the buttons still refolds.
 	local hovered, boxAt = nil, nil -- the button under the mouse; when Roblox's box was asked for (nil: closed)
 	local function interested()
-		return hovered ~= nil and hovered.Parent ~= nil or PartBuyNote.isOpen() or PilotCard.isOpen()
+		-- (hidden once used, React's strip never hears the mouse leave: it held the desk for minutes, 2026-12-19)
+		return hovered ~= nil and hovered.Parent ~= nil and hovered.Visible or PartBuyNote.isOpen() or PilotCard.isOpen()
 			or Opening.busy() -- (a bought look's unlock paper, up until Done: Alan 2026-12-13)
 			or Root:GetAttribute("OverlayOpen") == true -- (the Hangar from Find in Hangar, or any menu, over it)
 			or boxAt ~= nil and os.clock() - boxAt < Gameplay.combat.fold_cam_hold_max_seconds -- (a box never heard closing)
@@ -501,6 +502,12 @@ function FoldCam.start(getPlane)
 
 	RunService:BindToRenderStep("FoldCam", Enum.RenderPriority.Camera.Value + 2, function(dt)
 		if not shot then return end
+		-- The round is over: the winners have the screen, unless a buy or a menu is open (the mouse resting on a card doesn't
+		-- count: the cards stayed over the winners, the report card and the vote, 2026-12-19).
+		if Root:GetAttribute("WinnersMoment") then
+			hovered = nil
+			if not interested() then refold(); stop(); return end
+		end
 		local t, mine = os.clock() - shot.began, shot.mine
 		-- Interested in a buy: the server holds your desk (every half second), and the shot stays a moment after.
 		if interested() then

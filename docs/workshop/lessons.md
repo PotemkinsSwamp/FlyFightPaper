@@ -2655,3 +2655,8 @@ Back to [HOME](../HOME.md)
   on the other, and the two halves met on the first Play.
 - **A tap sent right after closing an overlay is lost** (the Gift Calendar's X, then the menu's Hangar button): wait
   for the overlay to go, or tap twice, before reading the miss as a fault.
+- **`MouseLeave` never comes for a button that hides under the mouse** (2026-12-19): the fold cam kept its "mouse on it"
+  after React hid itself, and held the desk for minutes. Ask whether the remembered button is still `Visible`.
+- **A page that stops drawing a kept picture must take it out of its parent first** (2026-12-19): the Hangar's first
+  page cleared the binder with the plane's picture still in it, and every later Customize stopped halfway. After a
+  redesign, open each page twice: there, back, there again.

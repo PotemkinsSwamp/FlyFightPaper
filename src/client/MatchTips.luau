@@ -266,7 +266,7 @@ function Tips.start(getPlane)
 		asking = asking or guided ~= nil and guided.Enabled
 		local foldCam = player.PlayerGui:FindFirstChild("FoldCam") -- (its box says what happens next; no tip over the shot)
 		local hidden = not inMatch or asking or (snapshot.phase ~= "ACTIVE" and snapshot.phase ~= nil) or Root:GetAttribute("OverlayOpen") or Root:GetAttribute("PhotoMode") or Root:GetAttribute("Cutscene")
-			or foldCam ~= nil and foldCam.Enabled or Reactions.overTip()
+			or foldCam ~= nil and foldCam.Enabled or Reactions.overTip() or Root:GetAttribute("NoticeUp")
 		if snapshot.phase ~= nil and snapshot.phase ~= "ACTIVE" then table.clear(shownRound); foldClass, foldsSame = nil, 0 end
 		if hidden or Root:GetAttribute("MatchTips") == false or not profileLoaded then
 			gui.Enabled, lastSeen, thumbOff, thumbOn, atDesk, parkedFor, hurtFor = false, os.clock(), 0, 0, false, 0, 0

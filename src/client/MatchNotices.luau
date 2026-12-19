@@ -74,12 +74,14 @@ local function slam(name, width, kind, tab, at)
 	if at and phone then at -= 0.035 end -- (the bigger board lay on the report card's edge)
 	board.frame.Position = UDim2.new(at or desk and (phone and 0.62 or 0.54) or 0.5, 0, 0, ((phone and PHONE_TOP or TOP) + (tab and 40 or 0)) * u)
 	board.pop.Scale, board.frame.Visible = 1.6 * u, true
+	Root:SetAttribute("NoticeUp", true) -- (MatchTips waits: its tip lay under the board)
 	tween(board.pop, 0.13, { Scale = u }, Enum.EasingStyle.Quad, Enum.EasingDirection.In)
 	function board.leave()
 		Audio.play("chestPaper")
 		tween(board.pop, 0.28, { Scale = 0.1 * u }, Enum.EasingStyle.Back, Enum.EasingDirection.In)
 		tween(board.frame, 0.28, { Rotation = 40, Position = board.frame.Position + UDim2.fromOffset(0, 90 * u) }, Enum.EasingStyle.Quad, Enum.EasingDirection.In).Completed:Wait()
 		board.frame:Destroy()
+		Root:SetAttribute("NoticeUp", nil)
 	end
 	return board
 end

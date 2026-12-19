@@ -335,7 +335,7 @@ function MissionsScreen.new(playerGui, api)
 				piece(({ "rowA", "rowB", "rowC" })[i] or "rowA", 188, y, 610)
 				piece("tickBox", 208, y + 40, 48)
 				if done then piece("tick", 206, y + 30, 62) end
-				words("Daily" .. i .. "Goal", MissionsScreen.describe(m), { 276, y + 20, 670, y + 64 }, 34, "Left", true)
+				words("Daily" .. i .. "Goal", MissionsScreen.describe(m), { 276, y + 20, 656, y + 64 }, 34, "Left", true)
 				local now_, target, fraction = MissionsScreen.counts(m)
 				local bw = done and 250 or 276
 				bar("Daily" .. i, 275, y + 78, bw, 34, fraction)

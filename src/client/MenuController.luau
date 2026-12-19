@@ -60,6 +60,7 @@ function Menu.start()
  -- A red count on Menu (Alan 2026-12-17, the pit stop desk): Treasure Map prizes and missions waiting to be claimed, now
  -- that their strips have left the desk. A number in a red circle, not colour alone.
  local menuCount=PaperUI.bang(openButton,30,24)
+ menuCount.Position=UDim2.new(1,-6,0,16) -- (all of it on the screen: the button is up at the top edge)
  local missionsWaiting=0
  local function showCount()
   local n=(player:GetAttribute("PlaytimeReady") or 0)+missionsWaiting

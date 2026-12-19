@@ -21,7 +21,7 @@ LAUNCH button, the toy mechanic, the pit stop) and the Hangar's 3D showroom. [Tu
 4. **The Hangar Tour pointed at a gear line that had been renamed** (the tape that says which click fires a spot).
 5. **The Hangar Tour's end card ran its words under the Close button.** They now end above it, smaller.
    Alan then chose a shorter sentence so it stays full size ("use the shorter end line"): "Your match planes are in the
-   main menu's Hangar. New parts open up as you level. The Range is yours now!" Written, not yet loaded or seen in Play.
+   main menu's Hangar. New parts open up as you level. The Range is yours now!" Seen in Play the same day ([note](2026-12-19-laptop-size-screens.md)).
 
 ## Seen and left alone
 - The lesson note covers the mechanic's Customize sign in the tour's first four steps; it moves away on the step that

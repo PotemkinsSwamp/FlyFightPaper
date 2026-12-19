@@ -415,7 +415,7 @@ function HUD.start(getPlane, action)
 		-- No round running (the Range, the tutorial's own room): no clock, mode or place.
 		roundWords.Text, stripShown.match, stripShown.first = text or "", text ~= nil and snapshot.endsAt ~= nil and FlightState.aimPoint == nil, first
 		stripShown.refresh()
-		local control = snapshot.mode == "CONTROL"
+		local control = snapshot.mode == "CONTROL" and (snapshot.phase == "ACTIVE" or snapshot.phase == "ENDING") -- (it lay behind the report card and the vote)
 		teams = snapshot.teams or teams
 		capture.Visible = control and not Root:GetAttribute("StandingsOpen")
 		starRoom = first -- (the gold star's room at the paper's right end)
@@ -794,6 +794,9 @@ function HUD.start(getPlane, action)
 		-- where only "Tap for standings" shows, lower than Menu)
 		top.Position = UDim2.fromOffset(middle + (Root:GetAttribute("CardUp") and 0 or 1) * math.max(0, menuRight + ScreenFit.GAP - (middle - math.max(round.Size.X.Offset, 372) / 2 * top.UIScale.Scale)), 8) -- (372: "Tap for standings")
 		feed.Position = phone and UDim2.new(1, -8, 0, 8) or UDim2.new(1, -16, 0, 10)
+		-- A small computer screen: the slips take the room up to the match strip (Airspace's is the widest), or a long
+		-- line's words are 10 pixels (1366 x 768, 2026-12-19).
+		feed.UIScale.Scale = phone and normal or math.max(normal, math.min(0.82, ScreenFit.view().X * (capture.Visible and 0.29 or 0.32) / feed.Size.X.Offset))
 		-- (and between matches, to mute somebody: from the report card on; a team round's two cards leave no room)
 		tapPaper.Visible = touch and (round.Visible and (playing or Root:GetAttribute("VoteOpen") or Root:GetAttribute("NextRoundUp")) or Root:GetAttribute("CardUp") == true and not Root:GetAttribute("Cutscene") and (plane:GetAttribute("Team") or "") == "") and not watching and not Root:GetAttribute("StandingsOpen")
 		for _, piece in { capture, status, threat, lockInfo } do
