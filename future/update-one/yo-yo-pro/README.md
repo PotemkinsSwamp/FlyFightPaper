@@ -6,9 +6,9 @@ Join ThreeMaps FlightTest. In Dev > Match, use End with Yo-Yo Pro. This ends the
 
 ## How it works
 
-[Build](build.py) supplies the body choreography and developer button to [FlightTest](../flight_test.py). It uses the [Wind Me Up baker](../wind-me-up/build.py) for an 11-second native R15 clip at 30 samples per second. The left hand throws and catches. The legs stay close and the right foot lifts through the turn.
+[Build](build.py) supplies the body choreography and developer button to [FlightTest](../flight_test.py). It uses the [Wind Me Up baker](../wind-me-up/build.py) for an 11-second native R15 clip at 30 samples per second. The left hand throws and catches. The first throw lands just after the spotlight. A quick pull feeds a front loop, a one-foot turn and a faster double loop. The pilot catches the toy and hops. The chest leads the hips through the turn, and the elbow trails the shoulder.
 
-[YoYoPro](YoYoPro.luau) builds the toy from 11 cylinders and 40 wedges, plus a cylinder for the cord. The cream line ends at the axle. The spool pays out, swings with its own velocity and returns to the left hand. The swing is measured relative to the moving stage. Use that frame for the two fading streaks as well. The trail follows the actual spool positions. Check the full cord against the other visible body parts each frame. Attachments and lights stay in the winner's cast and leave with the stage.
+[YoYoPro](YoYoPro.luau) builds the toy from 11 cylinders and 40 wedges, plus a cylinder for the cord. The cream line ends at the axle. The spool pays out, swings with its own velocity and returns to the left hand. During the wrist rolls the pilot guides the spool around a tilted circle. It travels faster across the bottom. The free pendulum carries momentum between tricks. The swing is measured relative to the moving stage. Use that frame for the two fading streaks as well. The trail follows the actual spool positions. Check the full cord against the other visible body parts each frame. Attachments and beams stay in the winner's cast and leave with the stage.
 
 ## Before release
 

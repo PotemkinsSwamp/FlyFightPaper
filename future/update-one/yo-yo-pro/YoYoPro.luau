@@ -59,76 +59,123 @@ local function makeToy(parent,scale)
     return model
 end
 
-local Pro={firstSound=1.19}
+local Pro={firstSound=.53}
 local function ease(t)
     t=math.clamp(t,0,1)
     return t*t*(3-2*t)
 end
+local function window(t,a,b,c,d)
+    return ease((t-a)/(b-a))-ease((t-c)/(d-c))
+end
 
--- Normalized five-stud space, relative to the sliding stage, not the camera.
--- The spool pays out under gravity. Let it sleep at full extension, then
--- wind the line back onto the axle after the player's upward wrist snap.
-local drop,bind,catch=1.16,6.99,7.33
+-- Seconds of the actual body clip. The first pull almost catches, the last
+-- binds the string and brings the toy home as the pilot absorbs the catch.
+local drop,bind,catch=.53,7.26,7.59
 local function length(t)
     local u=math.max(0,t-drop)
-    local stretched=math.min(1.87,2.4*u+6.8*u*u)
-    local hit=math.max(0,u-.377)
-    local bounce=.134*math.sin(17*hit)*math.exp(-6*hit)
-    -- The first wrist flick reels in most of the cord. The hand tops out
-    -- at 2.91 s, then yields as the spool crests two frames later.
-    local pull=ease((t-2.67)/.30)
-    local fall=math.clamp((t-2.97)/.52,0,1)
-    local tug=pull*(1-fall*fall)
+    local stretched=math.min(1.90,3.6*u+10*u*u)
+    local hit=math.max(0,u-.292)
+    local bounce=.10*math.sin(22*hit)*math.exp(-8*hit)
+    local tug=window(t,1.25,1.55,1.56,2.02)
+    local first=window(t,1.73,2.16,2.97,3.42)
+    local double=window(t,5.07,5.61,7.04,7.29)
     local reel=ease((t-bind)/(catch-bind))
-    return .59+(stretched-bounce-1.46*tug)*(1-reel)
+    return .59+(stretched-bounce-1.49*tug-.60*first-.73*double)*(1-reel)
 end
 
 local down=-Vector3.yAxis
+
+-- A windmill rolls around the extended wrist in a tilted plane. The
+-- inward half passes in front of the arm. Carry angular speed through
+-- the bottom, slow over the crest, tighten the second turn.
+local function mill(t,out,ahead)
+    local phase,fade
+    if t<3.37 then
+        phase=(t-1.97)/1.12
+        fade=window(t,1.70,2.14,3.02,3.44)
+    else
+        local u=(t-5.57)/1.67
+        phase=1.72*u+.28*u*u
+        fade=window(t,5.14,5.82,7.20,7.51)
+    end
+    if fade<=0 then return nil end
+    -- Feed into the loop tangent at the bottom, with a shallow lead-in.
+    phase=math.clamp(phase,-.04,if t<3.37 then 1.07 else 2.06)
+    local a=2*math.pi*phase
+    a+=.15*math.sin(a)
+    local x=math.sin(a)
+    local y=-math.cos(a)
+    local lateral=(out*.87-ahead*.49).Unit
+    local plane=(ahead*.87+out*.49).Unit
+    -- A forward cant keeps the string clear of the forearm at the top.
+    return (lateral*x+Vector3.yAxis*y+plane*(.42+.15*y)).Unit,fade
+end
+
+-- Integrate the free swing in the translating winner frame. The camera
+-- slides the whole stage. Never feed that translation into the pendulum.
 local function cast(st,t,anchor,out,ahead)
     local grip=(out*.74+ahead*.54+down*.4).Unit
     if t<=drop or t>=catch then
         st.last=t
         st.anchor=anchor
         st.position=nil
+        st.velocity=nil
         return if t<=drop then grip else (out*.78+ahead*.62).Unit
     end
     local dt=t-(st.last or t)
     local steps=math.max(1,math.ceil(dt*180))
     local h=dt/steps
     local old=st.anchor or anchor
-    local position=st.position or old+(down*.94+out*.32+ahead*.12).Unit*length(t-dt)
-    local velocity=st.velocity or (down*2.4+out*2.65+ahead*1.3)
-    -- Carry velocity through the throw. Only the radial component is
-    -- constrained by the cord. The wrist leads, then brakes before the toy.
+    local position=st.position or old+grip*length(t-dt)
+    local velocity=st.velocity or (down*3.6+out*2.65+ahead*1.3)
     if h>0 then
         for i=1,steps do
+            local u=i/steps
             local time=t-dt+i*h
-            local centre=old:Lerp(anchor,i/steps)
-            local forward=st.out and st.out:Lerp(out,i/steps).Unit or out
-            local force=down*34
-            local pump=math.exp(-((time-2.82)/.11)^2)
-            local sweep=math.exp(-((time-4.28)/.19)^2)
-            force+=forward*(pump*10+sweep*21)
-            local drag=if time<2.55 then 2.24 elseif time<6.1 then .77 else 1.91
+            local centre=old:Lerp(anchor,u)
+            local forward=st.out and st.out:Lerp(out,u).Unit or out
+            local face=st.ahead and st.ahead:Lerp(ahead,u).Unit or ahead
+            local pump=math.exp(-((time-1.39)/.095)^2)
+            local sweep=math.exp(-((time-3.43)/.16)^2)
+            local force=down*39+forward*(pump*14+sweep*27)
+            local drag=if time<1.7 then 1.75 else 1.05
             velocity=(velocity+force*h)*math.exp(-drag*h)
-            local predicted=position+velocity*h-centre
-            local dir=predicted.Unit
-            -- Don't let a returning swing go behind the elbow. Turn the
-            -- tension outward before the safety check against the avatar.
-            local minimum=if time<3.5 then -.19 else -.10
-            if dir:Dot(forward)<minimum then
-                dir=(dir+forward*(minimum-dir:Dot(forward))).Unit
+            local dir=(position+velocity*h-centre).Unit
+            local minOut=-.11
+            if dir:Dot(forward)<minOut then
+                dir=(dir+forward*(minOut-dir:Dot(forward))).Unit
             end
             local nextPos=centre+dir*length(time)
             velocity=(nextPos-position)/h
-            if velocity.Magnitude>24 then velocity=velocity.Unit*24 end
+            if velocity.Magnitude>29 then velocity=velocity.Unit*29 end
             position=nextPos
         end
     end
-    st.last,st.anchor,st.out,st.position,st.velocity=t,anchor,out,position,velocity
+    st.last,st.anchor,st.out,st.ahead=t,anchor,out,ahead
+    st.position,st.velocity=position,velocity
     local dir=(position-anchor).Unit
-    if t<drop+.15 then return grip:Lerp(dir,ease((t-drop)/.15)).Unit end
-    return dir:Lerp((out*.78+ahead*.62).Unit,ease((t-7.04)/.29)).Unit
+    -- A short bind kills the incoming swing and launches a fresh cast.
+    -- Keep its line below the wrist as the hand rolls over.
+    local bindPull=window(t,1.16,1.41,1.87,2.14)
+    if bindPull>0 then
+        local theta=.22+.78*window(t,1.23,1.58,1.58,1.99)
+        dir=dir:Lerp(down*math.cos(theta)+(out*.85+ahead*.53)*math.sin(theta),bindPull).Unit
+    end
+    -- Keep the taut line outside the elbow as the hips overtake the arm.
+    local pivot=window(t,3.30,3.67,4.75,5.53)
+    if pivot>0 then
+        local outside=(out*.78-ahead*.18+down*.64).Unit
+        dir=dir:Lerp(outside,.82*pivot).Unit
+    end
+    local wheel,weight=mill(t,out,ahead)
+    if wheel then
+        dir=dir:Lerp(wheel,weight).Unit
+    end
+    if t>7.12 then
+        dir=dir:Lerp((down+out*.37+ahead*.29).Unit,ease((t-7.12)/.25)*.62).Unit
+    end
+    if t<drop+.12 then return grip:Lerp(dir,ease((t-drop)/.12)).Unit end
+    return dir:Lerp((out*.78+ahead*.62).Unit,ease((t-bind)/.33)).Unit
 end
 
 -- Ray exit at the throwing glove. The string starts just inside that surface.
@@ -165,13 +212,14 @@ local function cordPath(st,t,origin)
     local body=st.body.CFrame
     local out=(-body.RightVector*V(1,0,1)).Unit
     local scale=st.scale
-    local away=cast(st,t,(hand.Position-origin)/scale,out,body.LookVector)
+    local ahead=out:Cross(Vector3.yAxis)
+    local away=cast(st,t,(hand.Position-origin)/scale,out,ahead)
     local margin=Vector3.one*(.032*scale)
     local start,finish
     -- The normal arc clears the hips. Short arms and bulky heads can
     -- require a wider cast, still pivoting from the same hand.
-    for _,extra in {0,.18,.42,.8,1.5,3,8} do
-        local dir=(away+out*extra).Unit
+    for _,extra in {0,.055,.125,.23,.39,.6,.9,1.5,3,8} do
+        local dir=(away+(ahead*.73+out*.68)*extra).Unit
         local reach=palm(hand,dir)
         start=hand.Position+dir*(reach*.24)
         finish=hand.Position+dir*(length(t)*scale+(.54*reach-.182*scale)*(1-ease((length(t)-.59)/.35)))
@@ -190,7 +238,7 @@ end
 
 -- Sample in the winner's moving frame. A world-space trail streaks across
 -- the arena when the camera glides or the podium is scaled for the screen.
-local count=22
+local count=26
 local function ribbon(st)
     local points,inner={},{}
     for i=0,count do
@@ -219,8 +267,8 @@ local function ribbon(st)
     st.points,st.inner=points,inner
 end
 local function streak(st,t,point,origin)
-    if t<3.6 then return end
-    if t>7.5 then
+    if t<.61 then return end
+    if t>7.8 then
         if #st.history>0 then
             for _,b in st.beams do b[1].Enabled=false b[2].Enabled=false end
             table.clear(st.history)
@@ -233,14 +281,26 @@ local function streak(st,t,point,origin)
         while #h>2 and h[#h-1][1]<t-.7 do table.remove(h) end
     end
     local cursor=1
-    local width=.105*st.scale*ease((t-3.6)/.55)*ease((7.22-t)/.55)
+    local accent=window(t,1.72,2.08,5.06,5.36)+window(t,5.39,5.69,7.27,7.53)
+    local width=(.047+.071*accent)*st.scale*window(t,.62,.82,7.45,7.69)
+    local span=.18+.20*accent+.17*window(t,3.15,3.73,4.96,5.37)
     for i=0,count do
-        local atTime=t-i*.68/count
+        local atTime=t-i*span/count
         while cursor<#h and h[cursor+1][1]>atTime do cursor+=1 end
         local now,prev=h[cursor],h[cursor+1]
-        local pos=if prev then now[2]:Lerp(prev[2],(now[1]-atTime)/(now[1]-prev[1])) else now[2]
+        local pos=now[2]
+        if prev then
+            -- Time-based cubic interpolation keeps the streak round even
+            -- when Studio drops a frame on the fastest part of the turn.
+            local dt=now[1]-prev[1]
+            local u=(now[1]-atTime)/dt
+            local newer,older=h[cursor-1] or now,h[cursor+2] or prev
+            local a=(prev[2]-newer[2])*dt/(newer[1]-prev[1])
+            local b=(older[2]-now[2])*dt/(now[1]-older[1])
+            pos=pos:Lerp(prev[2],ease(u))+u*(1-u)*((1-u)*a-u*b)
+        end
         st.points[i+1].WorldPosition=origin+pos
-        st.inner[i+1].WorldPosition=origin+pos+Vector3.yAxis*(st.scale*.125)
+        st.inner[i+1].WorldPosition=origin+pos+Vector3.yAxis*(width*1.12)
         if i>0 then
             local edge,shine=st.beams[i][1],st.beams[i][2]
             edge.Width0=width*(1-(i-1)/count)
@@ -251,8 +311,10 @@ local function streak(st,t,point,origin)
     end
 end
 
-local cues={{1.19,"testFlightWhoosh",1.4},{2.84,"labClick",1.2},{4.25,"pilotWhoosh",1.14},
-    {5.67,"testFlightWhoosh",1.32},{7.32,"kickLand",1.5},{7.79,"purchase",1.24}}
+local cues={{.53,"testFlightWhoosh",1.63},{1.41,"labClick",1.32},{2.08,"pilotWhoosh",1.65},
+    {3.46,"testFlightWhoosh",1.3},{4.94,"kickLand",1.14},{5.63,"pilotWhoosh",1.67},
+    {6.61,"testFlightWhoosh",1.65},{7.58,"kickLand",1.54},{8.08,"purchase",1.20},
+    {8.58,"kickLand",1.25}}
 function Pro.start(kit,who)
     local anim=Instance.new("Animation")
     anim.AnimationId=kit.ourClip("YoYoPro")
@@ -290,7 +352,7 @@ function Pro.step(st,since,shot,steady,winners)
     st.cord.Size=V(delta.Magnitude,st.cord.Size.Y,st.cord.Size.Z)
     st.cord.CFrame=CFrame.fromMatrix(start+delta*.5,dir,axis,normal)
     local rolling=math.clamp((t-drop)/(catch-drop),0,1)
-    local spin=math.pi*2*(15*rolling+2.5*(rolling-rolling*rolling)+2*ease((t-bind)/(catch-bind)))
+    local spin=math.pi*2*(17*rolling+3*(rolling-rolling*rolling)+2*ease((t-bind)/(catch-bind)))
     local up=Vector3.yAxis
     local right=up:Cross(normal)
     if right.Magnitude<.001 then right=axis end
