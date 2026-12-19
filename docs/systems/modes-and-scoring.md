@@ -4,6 +4,9 @@
 Three modes, voted on after each round: free-for-all (8 minutes or 20 folds), team deathmatch (8 minutes or 60 team folds) and Airspace Control (hold a moving zone; first team to 240). Every point you earn pops up above your plane ("+100 FOLD"). Hidden kid-drawn paper targets on rooftops pay extra.
 
 ## Where it stands (2026-10-17)
+
+**ThreeMaps only.** [Wind Me Up](../../future/update-one/wind-me-up/README.md) is a developer preview on the real first-place podium. The regular winner pool stays unchanged.
+
 Round end ([decision](../decisions/2026-10-17-rounds-never-stop.md)): nobody leaves the room; planes hold still for
 the winners' moment (27 s, desks in `rounds.winner_desks`), then a safe vote lap through mode rings (keys 1/2/3) and
 the next round starts in place. Through the break and the new round's first 2 s walls only bounce you off (your

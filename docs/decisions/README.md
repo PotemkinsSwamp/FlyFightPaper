@@ -1,5 +1,7 @@
 # Decisions
 
+- [2026-12-18 Wind Me Up choreography](2026-12-18-wind-me-up.md)
+
 - [2026-12-18 Looks and signature folds](2026-12-18-looks.md)
 
 - [2026-12-18 Mint Condition review](2026-12-18-mint.md)

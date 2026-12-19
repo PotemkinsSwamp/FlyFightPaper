@@ -1,5 +1,7 @@
 # Playtests
 
+- [2026-12-18 Wind Me Up on the podium](2026-12-18-wind-me-up.md)
+
 - [2026-12-18 Looks card art](2026-12-18-looks-prints.md)
 
 - [2026-12-18 Noob Blade breakup and sound](2026-12-18-oof.md)
