@@ -200,7 +200,7 @@ people on in August. Two lessons: don't build a platform, and fans don't follow 
 | Unity 6.7, the long-support version ([out since 4 December](https://discussions.unity.com/t/unity-6-7-lts-is-now-available/1743329), two years of fixes) | The engine, plus the part that makes the server program | The engine is in (2026-12-15, 17 GB on C). The server part (0.5 GB) isn't; add it in Unity Hub when we first build the server program |
 | [Unity's add-on for Claude and Codex](https://docs.unity.com/en-us/ai/unity-plugin/about-unity-plugin) | So I can work inside the editor and follow Unity's own advice | Done for Claude (2026-12-15), in the Steam folder only. Codex's is separate |
 | [NuLua](https://github.com/nuskey8/NuLua), a free add-on that runs our Luau rules | Saves us building it | Done (2026-12-15) |
-| [Fish-Net](https://fish-networking.gitbook.io/docs/tutorials/simple/simulating-bad-network-connections), a free add-on for online play | Saves us building it | Say go, in step 1 |
+| ~~Fish-Net~~ | Not needed: our two halves already talk to each other, and Unity's own network piece comes with it ([online plan](STEAM-ONLINE-PLAN.md#what-we-build-on)) | Nothing |
 | **File > Save to File** in Studio, once | The rebuilt town only exists on Roblox | One click |
 
 **Later, before the Steam version:** Visual Studio 2026 Community (free, 1.7 GB to download, more once installed). It makes the final
@@ -602,14 +602,13 @@ set and Update 1 has been updated to it ("I don't want to do that anymore until 
 
 | Missing | What happens on Steam today | What it needs |
 |---|---|---|
-| Other players | The whole game runs on one PC, with bots | The online code, then servers (none until launch) |
+| Other players | The whole game runs on one PC, with bots | The online code ([how it would work](STEAM-ONLINE-PLAN.md), waiting for Alan's go), then servers (none until launch) |
 | Controller | Nothing: a controller isn't seen at all | His OK on [how it works](STEAM-CONTROLLER.md) |
-| Names, friends, squads, gifts, the group | You are called "Pilot"; friends' bonus, invite chests, gifts and the group chest are off | Steam account; a squad idea first |
+| Names, friends, squads, gifts, the group | You are called "Pilot"; friends' bonus, invite chests, gifts and the group chest are off | Steam account; squads are in the [online plan](STEAM-ONLINE-PLAN.md#squads) |
 | Voice and text chat | None: Roblox carried the microphones | Steam's voice, or none |
 | Achievements | None. The Roblox game has one badge, for beta testers | A list to design, then the Steam account |
-| Saves | A file on the PC, easy to edit for a cheater | Our bank service, with online play |
+| Saves | A file on the PC, easy to edit for a cheater | Our bank service, in the [online plan](STEAM-ONLINE-PLAN.md#saving) |
 | Our numbers (who plays, where they stop) | Thrown away, except the shop's own counts | A place to send them |
-| The release build's files | The code's own notes are in them: they name Roblox about 450 times and Alan about 1,250; the file's details say "DefaultCompany" | Take the notes out of the release build; "Catnap LLC" in the details ([ruling](../decisions/2026-12-19-steam-nothing-of-roblox.md)) |
 | Languages | English only | Alan's choice of languages |
 | Flight Pass | Can be looked at; buying says "not out yet" | Its price and Update 1's final version |
 | Two sounds, and his ears on the rest | The "oof" and the cart's roll are made by computer | Recordings; he listens |
@@ -624,7 +623,7 @@ set and Update 1 has been updated to it ("I don't want to do that anymore until 
 | Quiet when you switch to another window | Built 2026-12-19, with a setting |
 | A credits page, and the licences beside the game | Built 2026-12-19: Settings, Credits; a LICENSES text beside the program. Nvidia's and AMD's own licence texts still to add before release |
 | A report when the game crashes | Built 2026-12-19 as a file on the player's PC. Sending it to us needs a place (our server or the Steam account) |
-| The company's name on the program | Half: the folder for saves says CatNap Games. The file's own details still say Unity's; that is written in when the release build is signed. The icon is the menu's paper plane |
+| The company's name on the program, and our notes out of its files | Done 2026-12-19: the file's details say Catnap LLC, our notes and Alan's name are taken out of every pack (the pack maker stops if a name gets in), and the copy that is played leaves our rule tests at home. The folder for saves says CatNap Games. The icon is the menu's paper plane |
 | A pause against bots | Not coming: it is an online game. A practice mode (bots' level, match length) comes later |
 | A shop that looks like a PC shop | [Built 2026-12-19](STEAM-SHOP-PLAN.md#weekly-deals) |
 | Controller | Later, his word |
@@ -661,7 +660,7 @@ Unity 6.7 LTS is installed and signed in (Alan, 2026-12-15). The project exists 
 | Unity turns out wrong for us | Low to medium | Steps 0 and 1 are the test. Rules stay in Luau and art stays in Blender, so little is lost by changing there |
 | Flying doesn't feel the same | Medium | Same numbers, films side by side, your gate in step 1 |
 | The Luau bridge doesn't work well | Low to medium | Our rules and tests run through it (2026-12-15). It is young: the first run found a fault, which we go around. The answer key is the backup |
-| Online play rests on somebody else's add-on | Medium | Fish-Net is tested in step 1. Our own code already does the hard part, judging shots fairly, and comes along |
+| Online play feels worse than flying alone | Medium | It is tried early, with a made-up bad line, and Alan flies it before the rest is built ([online plan](STEAM-ONLINE-PLAN.md)). Our own code already does the hard part, judging shots fairly, and comes along |
 | The beta loses attention | High if both run by day | Beta first; Steam gets nights |
 | Unity's AI tools are new and change | Medium | Most work stays in text files |
 | Bad drawings or names from players | Sure, if we allow drawing | Report button, Steam's text filter, approval first |
@@ -726,9 +725,8 @@ My pick comes first.
 - **Quit** is a red X at the top right of the main menu; Escape there does the same. Both ask first. The menu in a match has Back to menu and Quit game.
 - **My profile** has no strip of its own on the main menu: the profile card opens it.
 - **A faster script runner** would help ordinary PCs most; it is a free download and needs your go.
-- **Found in both versions, not changed:** pressing Enter during the winners' scene, with your plane back at its desk, starts the launch throw on top of the scene (the Enter key in
-  `src/client/FlightHUD.luau` asks nothing first); and the tip "Folded! You'll be back at your desk in a moment" can still be up when you are flying again (its six seconds stop while you are at the desk).
-  Fixing them in the Roblox game fixes them here too.
+- **Found in both versions, fixed 2026-12-19:** Enter in the winners' scene started the launch throw on top of it (Roblox had already lost that fault when the desk got its own keys),
+  and the tip "Folded! You'll be back at your desk in a moment" could still be up in the next flight (`MatchTips`, both games).
 - **Windows may block an unsigned game** on some PCs, so the finished one needs signing (cost not looked up yet). On this PC it sometimes blocks one of the game's own files, a library for fast
   maths; the game then still runs at 60 but uses 12 of the 16.7 thousandths of a second there are for a frame, instead of 7 to 9.
 

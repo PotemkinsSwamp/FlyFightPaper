@@ -13,5 +13,5 @@
 - **The block kids.** Alan's own pick ([characters](2026-12-16-steam-block-characters.md)), built by us, but a stranger may still think of Roblox. His call whether they change; a
   lawyer should look before release either way ([Steam plan](../plan/STEAM-PLAN.md#small-choices-made-while-porting-claude-2026-12-15-say-so-if-you-want-one-different)).
 - **The twelve bots' names** (xxNOAHxx, sophiepeachy2017 ...) read like Roblox usernames. Asked; they [stay](2026-12-19-steam-studio-catnap-games.md).
-- **Inside the files,** where only someone digging would look: the code's notes name Roblox about 450 times and Alan about 1,250 times. They come out of the release build.
+- **Inside the files,** where only someone digging would look: our notes are out since 2026-12-19. What is left are about 50 names the machine needs, such as `RobuxPrices`.
 - "Premium" stays on the Flight Pass until its price is set; other games use the word too.

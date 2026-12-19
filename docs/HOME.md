@@ -60,6 +60,7 @@ otherwise.
 - [Shop screen plan](plan/SHOP-SCREEN-PLAN.md): the shop as a Roblox-style shop window in our materials, with movement (waiting for Alan's OK)
 - [Steam plan](plan/STEAM-PLAN.md) (waiting on Alan): the game on PC in Unity, with real servers at launch, free with cosmetics and XP boosts: what carries over, server bills, the player at the desk, Fortnite, one update for every version, steps and costs
 - [Steam change-once list](plan/STEAM-CHANGE-ONCE.md): which files the Roblox and Steam games share, and what already runs outside Roblox
+- [Steam online plan](plan/STEAM-ONLINE-PLAN.md) (waiting on Alan): playing with other people, squads and saving on Steam, tested on one PC for $0: what players get, steps, what waits for money
 - [Release notes](plan/RELEASE_NOTES.md) (2026-10-07 build)
 
 ## The game, system by system
