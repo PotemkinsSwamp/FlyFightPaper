@@ -2623,5 +2623,9 @@ Back to [HOME](../HOME.md)
   the workshop put a seam and tabs on the doors.
 - **Know which gui a HUD piece lives in before measuring against it.** The match strip is `MatchInfo.Round`, not in
   `FlightHUD`: a search in the wrong gui finds nothing and the fallback silently never fires.
+- **A camera point is not a screen point on a notched phone:** `WorldToViewportPoint` counts from the notch's inner
+  side, a `ScreenGui` with `ScreenInsets = None` from the glass's edge (62 points apart on Studio's iPhone 17 Pro).
+  Take `GuiService:GetGuiInset()` plus the screen's own `AbsolutePosition` off the point (`FirstVisit`, 2026-12-18:
+  the mechanic's arrow sat beside him; the hidden PC version could not show it).
 - **One Highlight can do two jobs:** `HangarWalls`' `glow` lights a thing under the pointer and returns a blink for
   "something waits here"; the blink owns the light while it runs, then hands it back as the pointer left it.

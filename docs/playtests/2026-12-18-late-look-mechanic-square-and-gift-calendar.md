@@ -40,7 +40,19 @@
 - **The phone sheen, built after:** a soft white light over the goals board, the chest, the mechanic, in turn, every
   10 s ([desks](../systems/desks-and-service.md)). Seen in a phone-size Play.
 
+## His look, after my check Plays
+"Everything you changed works pretty well." One note, the map's Daily gift button: "where it says daily gift is not
+noticeable enough. It needs to like jump and like kind of pulsate, like get your attention ... if you have an unclaimed
+gift ... it needs to be something that like represents it. Like right now, it just looks like a piece of tape. Like I
+didn't even know it was there." No new uploads needed. Then: "Go ahead and do the first visit, new order, and 4 tips."
+- **Built:** the door is now the Gift Calendar's gold chest beside a torn "Daily gift" plate, made from the
+  calendar's own sheets; while a gift waits it hops, shakes and swells over a glow and wears the red mark. Seen at
+  phone size.
+- **Built:** the first visit's new order and the four tips ([tutorial](../systems/tutorial.md)); seen at phone size,
+  where the mechanic's arrow and light turned out to sit 62 points beside him on a notched phone: fixed.
+
 ## Open
-His own look at all of the above. The first visit's new order and the four tips are not built.
+His look at the new Daily gift door, the first visit (Dev > First visit: both parts) and the tips. Not seen by
+anyone: the hurt-plane tip; the first visit's new order at PC size.
 
 Back to [playtests](README.md)

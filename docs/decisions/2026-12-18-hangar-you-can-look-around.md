@@ -128,6 +128,8 @@
   **The sheen is built (2026-12-18, late):** every 10 s a soft white light passes over the goals board, then the chest,
   then the mechanic ([how](../systems/desks-and-service.md)); it travels from thing to thing instead of sliding as a
   band inside each one, which Roblox's shape light cannot do. His look is owed.
+  **The first visit's new order and the four tips are built too** ([how](../systems/tutorial.md)); the tips' words
+  and the dim as a round light on the mechanic are my picks.
 - **The Rewards strip is refused; the Treasure Map gets a toy chest; finished goals and the invite button say more
   (Alan, 2026-12-18, after seeing the two corner buttons in his Play).** "I don't like the rewards button. I'm fine with
   the invite friends button staying there." Instead: "a 3D model for the little treasure chest. Kind of by the today's
