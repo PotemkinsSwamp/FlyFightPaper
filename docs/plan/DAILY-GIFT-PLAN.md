@@ -1,5 +1,9 @@
 # Daily gift plan
 
+**Changed 2026-12-18:** a day now counts when the player shows up, and its gift waits until claimed; one Claim takes
+every waiting gift ([decision](../decisions/2026-12-18-daily-gift-showing-up-counts.md)). Where this page says "Claim
+opens it" or "opened", read "shows up" for the streak and "waits" for the gift.
+
 **Status:** approved 2026-12-01 (the 28 days, the prestige table, the loop from day 15); being built. Earned by a match, the 25 R$ save (up
 to 7 days) and a free save about every 2 weeks are his ([decision](../decisions/2026-12-01-daily-gift-direction.md));
 the 28 days' table, what an unsaved miss does and what comes after day 28 wait on his OK. No code until then. Comes

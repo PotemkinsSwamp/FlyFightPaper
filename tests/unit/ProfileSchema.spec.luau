@@ -24,6 +24,23 @@ function Spec.run()
 		assert(type(p.doubleLocks)=="table" and next(p.doubleLocks)==nil)
 		assert(Schema.canonical(p.playtime)==Schema.canonical({day=-1,seconds=0,taken=0}))
 	end)
+	test("schema 22 gives old gifts an empty queue without reopening an already paid day",function()
+		local old=fresh()
+		old.schemaVersion=22
+		old.dailyGift={next=6,lastDay=20700,playedDay=20700,freeSaveDay=20714}
+		local migrated=assert(Schema.migrate(old,catalog))
+		assert(Schema.canonical(migrated.dailyGift)==Schema.canonical({next=6,lastDay=20700,playedDay=20700,freeSaveDay=20714,waiting={}}))
+		assert(old.dailyGift.waiting==nil)
+	end)
+	test("waiting accepts up to 400 calendar rows and rejects malformed queues",function()
+		local p=fresh()
+		p.dailyGift.waiting=table.create(400,28)
+		assert(Schema.validate(p,catalog))
+		for _,bad in {false,{0},{29},{1.5},{"1"},{[2]=1},{row=1},table.create(401,1)} do
+			p.dailyGift.waiting=bad
+			assert(not Schema.validate(p,catalog))
+		end
+	end)
 	test("schema 14 keeps earned chests and the current daily gift through later migrations",function()
 		local old=Schema.defaults(catalog)
 		old.schemaVersion=14
@@ -59,7 +76,7 @@ function Spec.run()
 		local before=Schema.canonical(old)
 		local expected=assert(Schema.copy(old));expected.schemaVersion=Schema.VERSION
 		expected.emotes={owned={},leader="ToyPilot",runnerUp="GoodGame"}
-		expected.dailyGift={next=6,lastDay=20700,playedDay=-1,freeSaveDay=0};expected.seenAt=0;expected.tallyMarks=0
+		expected.dailyGift={next=6,lastDay=20700,playedDay=-1,freeSaveDay=0,waiting={}};expected.seenAt=0;expected.tallyMarks=0
 		expected.playtime={day=-1,seconds=0,taken=0}
 		local migrated=assert(Schema.migrate(Schema.freeze(old),catalog))
 		assert(Schema.canonical(migrated)==Schema.canonical(expected) and Schema.canonical(old)==before)

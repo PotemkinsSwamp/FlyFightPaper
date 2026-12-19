@@ -264,6 +264,7 @@ end
 -- Reward loops used (step 3), from a save change's result: the gift calendar's day, a missed-days save or drop, the
 -- treasure map's boxes, chests opened (which, what came out, new or a duplicate), missions claimed, tally marks held.
 local REWARDS = {
+	DailyGiftArrived = function(r) return "GiftArrived", 1, "Day - " .. tostring(r.day) end,
 	DailyGiftClaimed = function(r) return "GiftClaimed", r.day or 0, "Day " .. tostring(r.day) end,
 	PlaytimeBoxTaken = function(r) return "MapBox", 1, "Box " .. tostring(r.box) end,
 	ChestOpened = function(r) return "ChestOpened", 1, "Chest - " .. tostring(r.chest), "Got - " .. tostring(r.skin), (r.refund or 0) > 0 and "Duplicate" or "New" end,

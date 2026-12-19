@@ -39,7 +39,12 @@ local function fixture(options)
   local offer=assert(Commerce.catalog(require(Root.Generated.Commerce))).byKey[key]
   return self:apply({kind="receipt",receiptId=id or "receipt/"..key,grant=Commerce.operation(assert(offer))})
  end
- function f:claim(day)return self:apply({kind="dailyGift",day=day or math.floor(self.now/DAY),played=true})end -- a properly played match
+ function f:arrive(day)return self:apply({kind="dailyGift",day=day or math.floor(self.now/DAY),played=true})end
+ function f:claim(day)return self:apply({kind="dailyGift",day=day or math.floor(self.now/DAY),claim=true})end
+ function f:arriveAndClaim()
+  assert(self:arrive().status=="ok")
+  return self:claim()
+ end
  function f:rejoin()
   assert(self.profile:EndSession());self.service:detach("user")
   self.profile=Fake.new(self.profile.LastSavedData)
@@ -81,7 +86,7 @@ function Spec.run()
   old.paperMilli=123456;old.receiptIds.old_receipt=true;old.extensions={keep="old data"}
   local before=Schema.canonical(old);local migrated=assert(Schema.migrate(old,f.catalog))
   local expected=assert(Schema.copy(old));expected.schemaVersion=Schema.VERSION
-  expected.dailyGift={next=1,lastDay=-1,playedDay=-1,freeSaveDay=0};expected.seenAt=0;expected.tallyMarks=0;expected.starterPack={offeredAt=0,bought=false}
+  expected.dailyGift={next=1,lastDay=-1,playedDay=-1,freeSaveDay=0,waiting={}};expected.seenAt=0;expected.tallyMarks=0;expected.starterPack={offeredAt=0,bought=false}
   expected.firstBuys={};expected.buysToday={day=-1,count=0};expected.paperJarMilli=0
   expected.playtime={day=-1,seconds=0,taken=0}
   assert(Schema.canonical(migrated)==Schema.canonical(expected) and Schema.canonical(old)==before)
@@ -115,7 +120,7 @@ function Spec.run()
   local before=Schema.canonical(old);local expected=assert(Schema.copy(old))
   expected.schemaVersion=Schema.VERSION;expected.paperJarMilli=0
   expected.playtime={day=-1,seconds=0,taken=0}
-  expected.dailyGift={next=1,lastDay=-1,playedDay=-1,freeSaveDay=0};expected.seenAt=0;expected.tallyMarks=0
+  expected.dailyGift={next=1,lastDay=-1,playedDay=-1,freeSaveDay=0,waiting={}};expected.seenAt=0;expected.tallyMarks=0
   local migrated=assert(Schema.migrate(Schema.freeze(old),f.catalog))
   assert(Schema.canonical(migrated)==Schema.canonical(expected) and Schema.canonical(old)==before)
   assert(Schema.canonical(assert(Schema.migrate(migrated,f.catalog)))==Schema.canonical(migrated))
@@ -175,7 +180,7 @@ function Spec.run()
   for _,kind in ipairs({"dailyGift","pack","starter","purchased"}) do
    local f=fixture({mock=true,setup=function(p)p.paperJarMilli=1234 end})
    local paid
-   if kind=="dailyGift" then paid=f:claim()
+   if kind=="dailyGift" then paid=f:arriveAndClaim()
    elseif kind=="pack" then paid=f:receipt("paper_pack_1500")
    elseif kind=="starter" then paid=f:receipt("starter_pack")
    else paid=f:apply({kind="purchasedPaper",wholePaper=100}) end
@@ -247,34 +252,63 @@ function Spec.run()
   end
  end)
  test("daily gift claims pay once per UTC day and a repeated operation returns its original result",function()
-  local f=fixture();local first,op=f:claim()
+  local f=fixture();local first,op=f:arriveAndClaim()
   assert(first.status=="ok" and first.value.type=="DailyGiftClaimed" and first.value.paper==100,first.code)
   local after=Schema.canonical(f.profile.Data)
   local retry=f.service:apply("user",op)
   assert(retry.status=="ok" and retry.value.paper==100 and Schema.canonical(f.profile.Data)==after)
   local again=f:claim()
-  assert(again.status=="ok" and again.value.type=="DailyGiftWaiting" and f.profile.Data.paperMilli==100000)
+  assert(again.status=="error" and again.code=="nothing_waiting" and f.profile.Data.paperMilli==100000)
   assert(f.profile.Data.dailyGift.next==2 and f.profile.Data.dailyGift.lastDay==20000)
   assert(f.profile.Data.paperMilli==100000 and f.profile.Data.earnedPaperMilli==100000 and f.profile.Data.purchasedPaperMilli==0)
   assert(f.player.attributes.DailyGiftNext==1 and not f.player.attributes.DailyGiftReady)
   assert(f.player.attributes.DailyGiftSecondsLeft==DAY-100 and f.player.attributes.BuysToday==0)
  end)
+ test("three visits bank three rewards and claims pay the oldest saved row across a rejoin",function()
+  local f=fixture()
+  for row=1,3 do
+   local arrived=f:arrive().value
+   assert(arrived.type=="DailyGiftArrived" and arrived.day==row and arrived.waiting==row and arrived.missed==0)
+   assert(f:arrive().value.waiting==row and f.profile.Data.paperMilli==0 and f.profile.Data.boosts.xpSeconds==0)
+   f.now+=DAY
+  end
+  f:rejoin()
+  local gift=f.profile.Data.dailyGift
+  assert(table.concat(gift.waiting,",")=="1,2,3")
+  for row=1,3 do
+   local paid=f:claim().value
+   assert(paid.day==row and paid.waiting==3-row and paid.type=="DailyGiftClaimed")
+   if row==3 then assert(paid.resource=="xp" and paid.seconds==900)
+   else assert(paid.paper==EconomyConfig.daily_gift.rewards[row].paper) end
+   local after=f.profile.Data.dailyGift
+   for _,key in {"next","lastDay","playedDay","freeSaveDay"} do assert(after[key]==gift[key]) end
+  end
+  assert(f.profile.Data.paperMilli==225000 and f.profile.Data.boosts.xpSeconds==900 and f:claim().code=="nothing_waiting")
+ end)
+ test("only true alone can request a claim; invalid claims leave the gift in place",function()
+  local f=fixture();f:arrive()
+  local before=Schema.canonical(f.profile.Data)
+  for _,fields in {{claim=false},{claim=1},{claim=true,played=true},{claim=true,choice="drop"},{claim=true,choice="save"}} do
+   fields.kind="dailyGift";fields.day=20000
+   assert(f:apply(fields).code=="invalid_operation" and Schema.canonical(f.profile.Data)==before)
+  end
+ end)
  test("the next UTC day is claimable at midnight and too many missed days drop the row back",function()
-  local f=fixture();assert(f:claim().status=="ok")
+  local f=fixture();assert(f:arriveAndClaim().status=="ok")
   f.now=20001*DAY;f.runtime:update(f.entry)
   assert(f.player.attributes.DailyGiftReady and f.player.attributes.DailyGiftSecondsLeft==0 and f.player.attributes.DailyGiftNext==2)
-  assert(f:claim().value.paper==125 and f.profile.Data.dailyGift.next==3)
+  assert(f:arriveAndClaim().value.paper==125 and f.profile.Data.dailyGift.next==3)
   f.now+=20*DAY -- 19 missed: more than 7 can't be saved, so the row goes back (to day 1 without prestige)
-  assert(f:claim().value.paper==100 and f.profile.Data.dailyGift.next==2)
+  assert(f:arriveAndClaim().value.paper==100 and f.profile.Data.dailyGift.next==2)
   assert(f.profile.Data.boosts.xpSeconds==0)
  end)
  test("four consecutive weeks award each choice of chest once and the following day goes round from day 15",function()
   local f=fixture()
   local milestones={[7]="paper",[14]="sticker",[21]="blue_ribbon",[28]="golden_star"}
   for day=1,28 do
-   local claimed=f:claim()
+   local claimed=f:arriveAndClaim()
    assert(claimed.status=="ok" and claimed.value.chest==milestones[day],claimed.code)
-   assert(f:claim().value.type=="DailyGiftWaiting" and f.profile.Data.dailyGift.next==day+1)
+   assert(f:claim().code=="nothing_waiting" and f.profile.Data.dailyGift.next==day+1)
    if milestones[day] then
     assert(f.profile.Data.chests.stock[milestones[day]]==1)
     f:rejoin()
@@ -284,12 +318,12 @@ function Spec.run()
   assert(f.profile.Data.paperMilli==4600000 and f.profile.Data.earnedPaperMilli==4600000)
   assert(f.profile.Data.boosts.xpSeconds==9000 and f.profile.Data.boosts.paperSeconds==9000)
   assert(next(f.profile.Data.receiptIds)==nil and f.player.attributes.BuysToday==0)
-  assert(f:claim().value.paper==300 and f.profile.Data.dailyGift.next==16)
+  assert(f:arriveAndClaim().value.paper==300 and f.profile.Data.dailyGift.next==16)
  end)
  test("daily Paper is earned Paper at a fixed amount despite active or permanent boosts",function()
   for _,permanent in ipairs({false,true}) do
    local f=fixture({setup=function(p)p.boosts.paperSeconds=900;p.boosts.permanentPaper=permanent end})
-   assert(f:claim().status=="ok")
+   assert(f:arriveAndClaim().status=="ok")
    assert(f.profile.Data.paperMilli==100000 and f.profile.Data.earnedPaperMilli==100000 and f.profile.Data.purchasedPaperMilli==0)
    assert(f.profile.Data.boosts.paperSeconds==900)
   end
@@ -301,7 +335,7 @@ function Spec.run()
     local field=resource=="xp" and "xpSeconds" or "paperSeconds"
     local flag=resource=="xp" and "permanentXP" or "permanentPaper"
     local f=fixture({setup=function(p)p.dailyGift.next=resource=="xp" and 3 or 6;p.boosts[field]=25;p.boosts[flag]=permanent end})
-    local claimed=f:claim();assert(claimed.status=="ok",claimed.code)
+    local claimed=f:arriveAndClaim();assert(claimed.status=="ok",claimed.code)
     if permanent then
      assert(claimed.value.paper==worth and claimed.value.seconds==nil)
      assert(f.profile.Data.paperMilli==worth*1000 and f.profile.Data.earnedPaperMilli==worth*1000 and f.profile.Data.boosts[field]==25)
@@ -315,9 +349,9 @@ function Spec.run()
   end
  end)
  test("invalid or earlier gift days cannot advance the row or the operation watermark",function()
-  local f=fixture();assert(f:claim().status=="ok");local before=Schema.canonical(f.profile.Data)
+  local f=fixture();assert(f:arriveAndClaim().status=="ok");local before=Schema.canonical(f.profile.Data)
   for _,day in ipairs({-1,1.5,"20001",19999}) do
-   assert(f:claim(day).status=="error" and Schema.canonical(f.profile.Data)==before)
+   assert(f:arrive(day).status=="error" and f:claim(day).status=="error" and Schema.canonical(f.profile.Data)==before)
   end
  end)
  test("starter pack opens on first profile load and never restarts on another session",function()
@@ -400,13 +434,13 @@ function Spec.run()
  end)
  test("failed grants roll back the entire bundle first-buy flag receipt count and boost preview",function()
   for _,kind in ipairs({"starterPack","purchasedPaper","dailyGift"}) do
-   local f=fixture({setup=function(p)p.paperMilli=Economy.MAX_SAFE_INTEGER end})
-   local input=kind=="dailyGift" and {kind=kind,day=20000,played=true} or {kind="receipt",receiptId="overflow",grant=kind=="starterPack" and {kind=kind} or {kind=kind,wholePaper=1500,packKey="paper_pack_1500"}}
+   local f=fixture({setup=function(p)p.paperMilli=Economy.MAX_SAFE_INTEGER;p.dailyGift.waiting={1} end})
+   local input=kind=="dailyGift" and {kind=kind,day=20000,claim=true} or {kind="receipt",receiptId="overflow",grant=kind=="starterPack" and {kind=kind} or {kind=kind,wholePaper=1500,packKey="paper_pack_1500"}}
    local before=Schema.canonical(f.profile.Data);local clock=f.service.sessions.user.clock
    assert(f:apply(input).status=="error" and Schema.canonical(f.profile.Data)==before)
    assert(f.service.sessions.user.clock==clock and clock.state.xpSeconds==0 and clock.revision==0)
   end
-  local f=fixture({setup=function(p)p.dailyGift.next=3;p.boosts.xpSeconds=Economy.MAX_SAFE_INTEGER end})
+  local f=fixture({setup=function(p)p.dailyGift.waiting={3};p.boosts.xpSeconds=Economy.MAX_SAFE_INTEGER end})
   local before=Schema.canonical(f.profile.Data)
   assert(f:claim().code=="overflow" and Schema.canonical(f.profile.Data)==before)
  end)
@@ -460,13 +494,81 @@ function Spec.run()
   hangar:handle(f.player,"claimDailyGift","drop")
   assert(inputs[1].kind=="dailyGift" and inputs[1].day==20000 and inputs[1].choice=="drop" and inputs[1].played==true and inputs[1].paper==nil)
   assert(f.player.attributes.MenuMessage=="Your streak is safe.")
-  hangar:handle(f.player,"claimDailyGift","claim") -- (Alan 2026-12-02: opened on joining, by a press)
-  assert(inputs[2].choice==nil and inputs[2].played==true and f.player.attributes.MenuMessage=="Gift claimed: +100 Paper.")
+  local answers=f.player.attributes.MenuAnswer
+  hangar:handle(f.player,"claimDailyGift","arrive")
+  hangar:handle(f.player,"claimDailyGift","arrive")
+  assert(f.player.attributes.MenuAnswer==answers and f.player.attributes.DailyGiftWaiting==1 and f.player.attributes.DailyGiftReady)
+  hangar:handle(f.player,"claimDailyGift","claim")
+  assert(inputs[4].choice==nil and inputs[4].played==true and inputs[5].claim==true and f.player.attributes.MenuMessage=="Gift claimed: +100 Paper.")
   hangar:handle(f.player,"claimDailyGift","claim")
   assert(f.player.attributes.MenuMessage=="Today's gift is already open. Back tomorrow!")
-  f.now+=2*DAY;f:claim() -- a missed day
+  f.now+=2*DAY;f:arrive() -- a missed day
   hangar:handle(f.player,"claimDailyGift","save")
+  assert(f.player.attributes.MenuMessage=="Your gifts are waiting. Press Claim to open them.")
+  assert(f:arrive().value.waiting==1 and f.profile.Data.paperMilli==100000)
+  assert(f.profile.Data.dailyGift.freeSaveDay==20016 and f.profile.Data.dailyGift.next==3)
+  hangar:handle(f.player,"claimDailyGift","claim")
   assert(f.player.attributes.MenuMessage=="Gift claimed: +125 Paper.")
+ end)
+ test("one remote Claim totals only its 60 saved rewards and reports once after every answer",function()
+  local f=fixture({setup=function(p)
+   p.dailyGift.waiting=table.create(53,1)
+   for _,row in {2,3,3,6,6,7,7} do table.insert(p.dailyGift.waiting,row) end
+  end})
+  local jobs={}
+  local profiles={view=function()return f.service:view("user").value end}
+  function profiles:enqueue(_,input,_,callback)
+   table.insert(jobs,{input=input,answer=callback})
+   return true
+  end
+  local hangar=Hangar.new({catalog=f.catalog},profiles,nil,{unix=function()return f.now end})
+  local function run(job)
+   local saved=f:apply(job.input)
+   job.answer(saved.status=="ok",saved.value or saved.code)
+  end
+  hangar:handle(f.player,"claimDailyGift","claim")
+  hangar:handle(f.player,"claimDailyGift","claim")
+  assert(#jobs==1 and jobs[1].input.played)
+  run(jobs[1])
+  assert(#jobs==61 and #f.profile.Data.dailyGift.waiting==61)
+  for i=2,61 do
+   assert(hangar.answers==nil and jobs[i].input.claim==true)
+   run(jobs[i])
+  end
+  assert(hangar.answers==1 and f.player.attributes.MenuMessage=="Gifts claimed: +5425 Paper, 30 minutes of 2x XP, 30 minutes of 2x Paper, 2 x Paper chest.")
+  assert(f.player.attributes.DailyGiftWaiting==1 and f.profile.Data.chests.stock.paper==2)
+  hangar:handle(f.player,"claimDailyGift","claim")
+  run(jobs[62]);run(jobs[63])
+  assert(hangar.answers==2 and f.player.attributes.MenuMessage=="Gift claimed: +100 Paper.")
+ end)
+ test("a deferred arrival cannot claim from a different profile",function()
+  local f=fixture()
+  local current=f
+  local profiles={view=function()return current.service:view("user").value end}
+  local arrival
+  function profiles:enqueue(_,input,_,callback)
+   assert(input.played and not arrival)
+   local saved=f:apply(input)
+   arrival=function()callback(true,saved.value)end
+   return true
+  end
+  local hangar=Hangar.new({catalog=f.catalog},profiles,nil,{unix=function()return f.now end})
+  hangar:handle(f.player,"claimDailyGift","claim")
+  current=fixture()
+  current:arrive()
+  arrival()
+  assert(f.player.attributes.MenuMessage=="Saving is busy. Try again shortly." and not hangar.giftClaims[f.player])
+  assert(f.profile.Data.paperMilli==0 and current.profile.Data.paperMilli==0)
+ end)
+ test("older gifts remain claimable with a streak question open",function()
+  local f=fixture()
+  f:arrive()
+  f.now+=2*DAY
+  local question=f:arrive().value
+  assert(question.missed==1 and question.waiting==1)
+  local paid=f:claim().value
+  assert(paid.day==1 and paid.paper==100 and paid.missed==1 and paid.waiting==0)
+  assert(f:arrive().value.missed==1 and f.profile.Data.dailyGift.next==2)
  end)
  test("Hangar accepts only mission slots and reports the saved result and swap shortfall",function()
   local f=fixture()

@@ -21,7 +21,7 @@ local Service={};Service.__index=Service
 function Service.new(flight,profiles,commerce,deps)
  deps=deps or {}
  return setmetatable({flight=flight,profiles=profiles,commerce=commerce,catalog=flight.catalog,unix=deps.unix or os.time,
-  now=deps.now or os.clock,users=deps.users or game:GetService("UserService"),giftChecks=setmetatable({},{__mode="k"})},Service)
+  now=deps.now or os.clock,users=deps.users or game:GetService("UserService"),giftClaims=setmetatable({},{__mode="k"}),giftChecks=setmetatable({},{__mode="k"})},Service)
 end
 -- Every answer to a click also sends the fresh profile (Alan 2026-11-14: after Buy the screen waited for the 3-second
 -- refresh, then redrew). onAnswer: RoundRuntime's sendProfile.
@@ -167,6 +167,68 @@ local function missionRewardText(reward)
   return "Claimed: "..table.concat(units,", ").."!"
  end
  return "Claimed: "..table.concat(units,", ")
+end
+
+local giftEmpty="Today's gift is already open. Back tomorrow!"
+local function claimedText(rewards)
+ local paper,seconds,chests=0,{xp=0,paper=0},{}
+ for _,reward in ipairs(rewards) do
+  paper+=reward.paper or 0
+  if reward.resource then seconds[reward.resource]+=reward.seconds end
+  if reward.chest then chests[reward.chest]=(chests[reward.chest] or 0)+1 end
+ end
+ if #rewards==1 and rewards[1].chest then
+  return Looks.chest(rewards[1].chest).name.." earned! Open it under Chests."
+ end
+ local parts={}
+ if paper>0 then table.insert(parts,"+"..paper.." Paper") end
+ for _,resource in {"xp","paper"} do
+  if seconds[resource]>0 then
+   table.insert(parts,seconds[resource]//60 .." minutes of 2x "..(resource=="xp" and "XP" or "Paper"))
+  end
+ end
+ for _,chest in ipairs(Looks.config().chests) do
+  local n=chests[chest.id]
+  if n then
+   local name=CommerceRules.giftWords({chest=chest.id}):sub(3)
+   table.insert(parts,(n>1 and n.." x " or "")..name)
+  end
+ end
+ return (#rewards==1 and "Gift claimed: " or "Gifts claimed: ")..table.concat(parts,", ").."."
+end
+
+function Service:claimGifts(player,day,session)
+ if self.giftClaims[player] then return end
+ self.giftClaims[player]=true
+ local function finish(message)
+  self.giftClaims[player]=nil
+  self:message(player,message)
+ end
+ local busy="Saving is busy. Try again shortly."
+ local function afterArrival(ok)
+  if not ok then finish("That didn't work. Try again shortly.");return end
+  -- The arrival callback is deferred. A test-account switch can replace the active profile in between.
+  local view=self.profiles:view(player)
+  if not view or view.lease.nonce~=session then finish(busy);return end
+  local count=math.min(CommerceRules.giftWaiting(view.dailyGift),60)
+  local remaining=count
+  if remaining==0 then finish(giftEmpty);return end
+  local rewards,failure={},nil
+  local function answered(paid,result)
+   if paid then table.insert(rewards,result)
+   else failure=result=="nothing_waiting" and giftEmpty or result=="busy" and busy or "That didn't work. Try again shortly." end
+   remaining-=1
+   if remaining==0 then
+    local message=#rewards>0 and claimedText(rewards) or ""
+    if failure then message=message..(message~="" and " " or "")..failure end
+    finish(message)
+   end
+  end
+  for _=1,count do
+   if not self.profiles:enqueue(player,{kind="dailyGift",day=day,claim=true},nil,answered) then answered(false,"busy") end
+  end
+ end
+ if not self.profiles:enqueue(player,{kind="dailyGift",day=day,played=true},nil,afterArrival) then finish(busy) end
 end
 
 local REFUSALS={savePreset="Loadout could not be saved.",saveRangePreset="Loadout could not be saved.",settings="Settings could not be saved.",
@@ -400,11 +462,11 @@ function Service:handle(player,action,value)
    self:message(player,ok and "Playtime added." or "Playtime could not be added.")
   end)
  elseif action=="claimDailyGift" then
-  -- The gift opens on joining (Alan 2026-12-02): Claim on the page that pops up, or Save / No thanks, the answer about
-  -- missed days, which opens today's too (docs/plan/DAILY-GIFT-PLAN.md). The client supplies no date or reward.
-  if value~="claim" and value~="save" and value~="drop" then return end
-  -- Saving paid days is a Robux buy, one product a number of paid days (streak_save_N); its receipt saves and opens today's.
-  local paid=value=="save" and CommerceRules.giftSaveCost(profile.dailyGift,math.floor(self.unix()/86400))
+  if value~="arrive" and value~="claim" and value~="save" and value~="drop" then return end
+  local day=math.floor(self.unix()/86400)
+  if value=="claim" then self:claimGifts(player,day,profile.lease.nonce);return end
+  -- A paid save arrives through its receipt. Every save queues today's gift for a later claim.
+  local paid=value=="save" and CommerceRules.giftSaveCost(profile.dailyGift,day)
   if paid and paid>0 then
    if Run:IsStudio() and self.profiles.mock==true and Commerce.mode=="mock" and Commerce.live_sales_authorized==false then
     self:enqueue(player,{kind="streakSave",days=paid},function(ok)
@@ -413,13 +475,14 @@ function Service:handle(player,action,value)
    elseif not (self.commerce and self.commerce:prompt(player,"streak_save_"..paid)) then self:message(player,shopClosed(player)) end
    return
   end
-  self:enqueue(player,{kind="dailyGift",day=math.floor(self.unix()/86400),choice=value~="claim" and value or nil,played=true},function(ok,result)
+  self:enqueue(player,{kind="dailyGift",day=day,choice=value~="arrive" and value or nil,played=true},function(ok,result)
    if not ok then
     self:message(player,result=="robux_needed" and "Saving these days takes Robux." or result=="nothing_missed" and "Your streak is safe." or "That didn't work. Try again shortly.")
-   elseif result.type=="DailyGiftWaiting" then self:message(player,"Today's gift is already open. Back tomorrow!")
-   elseif result.chest then self:message(player,Looks.chest(result.chest).name.." earned! Open it under Chests.")
-   elseif result.paper then self:message(player,"Gift claimed: +"..result.paper.." Paper.")
-   else self:message(player,"Gift claimed: "..string.format("%d",result.seconds/60).." minutes of 2x "..(result.resource=="xp" and "XP" or "Paper")..".") end
+   elseif value=="arrive" then
+    if self.onAnswer then self.onAnswer(player) end
+   else
+    self:message(player,"Your gifts are waiting. Press Claim to open them.")
+   end
   end)
  elseif action=="takePlaytime" then
   -- A box number 1-15, or the chest's choice. The server supplies the map's number and the wheel's roll.

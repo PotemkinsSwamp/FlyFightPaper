@@ -57,15 +57,17 @@ function Rules.isMatchDoubleKey(key)
     local offer=type(key)=="string" and expected[key]
     return offer and offer.benefit=="match_double" or false
 end
--- The daily gift (Alan 2026-12-01, docs/plan/DAILY-GIFT-PLAN.md). gift = {next, lastDay, playedDay, freeSaveDay}:
--- next = the row's day paid next (1-28; 29 = round again from loop_from_day, so the day just opened stays readable); lastDay = the UTC day the streak is good through (a gift opened, or missed days
--- saved or dropped); playedDay = the last UTC day with a properly played match; freeSaveDay = the first day a free save is
--- there. Pure functions: each returns a new table.
+-- next is the row to earn on arrival (29 wraps to loop_from_day). waiting holds earned rows, oldest first.
+-- During a missed-day question lastDay is adjusted for visits and playedDay records the most recent visit.
 local Gift = EconomyConfig.daily_gift
+Rules.MAX_WAITING_GIFTS = 400
 local function giftWith(gift, changes)
-	local copy = { next = gift.next, lastDay = gift.lastDay, playedDay = gift.playedDay, freeSaveDay = gift.freeSaveDay }
+	local copy = table.clone(gift)
 	for k, v in pairs(changes) do copy[k] = v end
 	return copy
+end
+function Rules.giftWaiting(gift)
+	return gift.waiting and #gift.waiting or 0
 end
 local function upcoming(gift) return gift.next > #Gift.rewards and Gift.loop_from_day or gift.next end
 function Rules.giftLadder(prestige) -- the prestige ladder's row: the last one whose rank is at most the player's
@@ -77,16 +79,25 @@ function Rules.giftMissed(gift, today) -- missed days waiting on an answer; none
 	if gift.lastDay < 0 or upcoming(gift) == 1 then return 0 end
 	return math.max(0, today - gift.lastDay - 1)
 end
+-- Yesterday's open question must not charge for the day it was seen. The first visit back still owes every
+-- genuinely missed day. This projection also prices a save correctly before today's arrival has been recorded.
+function Rules.giftMissedOnVisit(gift, today)
+	local missed = Rules.giftMissed(gift, today)
+	if missed > 0 and gift.playedDay > gift.lastDay and gift.playedDay < today then
+		return math.max(1, missed - 1)
+	end
+	return missed
+end
 function Rules.dailyGiftReward(day)
 	return Gift.rewards[day]
 end
-function Rules.dailyGiftDay(gift, today) -- the row's day to show: today's once it's opened, else the next one
+function Rules.dailyGiftDay(gift, today) -- the row's day to show: today's once earned, else the next one
 	if today == gift.lastDay then return gift.next - 1 end
 	return upcoming(gift)
 end
 -- Missed days that can be saved: (paid days, 1 if the free save covers one). nil when nothing waits or too many missed.
 function Rules.giftSaveCost(gift, today)
-	local missed = Rules.giftMissed(gift, today)
+	local missed = Rules.giftMissedOnVisit(gift, today)
 	if missed < 1 or missed > Gift.max_saved_days then return nil end
 	local free = today >= gift.freeSaveDay and 1 or 0
 	return missed - free, free
@@ -111,28 +122,35 @@ function Rules.giftWords(reward)
 	end
 	return nil
 end
--- The come-back note (Alan 2026-12-07, docs/plan/COMEBACK-REMINDERS-PLAN.md): only for a player who opened today's gift
+-- The come-back note (Alan 2026-12-07, docs/plan/COMEBACK-REMINDERS-PLAN.md): only for a player who arrived today
 -- before leaving at `leftAt` (unix), so tomorrow's day is exactly what waits. Sent about 23 hours after they left (their
 -- usual time) but never before the next UTC day starts, and only while that day lasts: after it the day is missed and
 -- the words would be false. Returns {due, expires, day, prize} or nil.
 function Rules.comebackNote(gift, leftAt)
 	local today = leftAt // 86400
-	if type(gift) ~= "table" or gift.lastDay ~= today then return nil end
+	if type(gift) ~= "table" or gift.lastDay ~= today or Rules.giftWaiting(gift) >= Rules.MAX_WAITING_GIFTS then return nil end
 	local day = upcoming(gift)
 	local reward = Gift.rewards[day]
 	local prize = reward and Rules.giftWords(reward)
 	if not prize then return nil end
 	return { due = math.max(leftAt + 23 * 3600, (today + 1) * 86400 + 60), expires = (today + 2) * 86400, day = day, prize = prize }
 end
--- After a properly played match (played) or an answer about missed days: the gift opens if today's hasn't, a proper
--- match was played today and no missed days wait on an answer. More than max_saved_days missed can't be saved: dropped.
--- Returns the new gift and the reward (nil when it doesn't open).
 function Rules.giftAfter(gift, today, played, prestige)
-	if played then gift = giftWith(gift, { playedDay = today }) end
-	if Rules.giftMissed(gift, today) > 0 and not Rules.giftSaveCost(gift, today) then gift = Rules.giftDropped(gift, today, prestige) end
-	if gift.lastDay >= today or gift.playedDay ~= today or Rules.giftMissed(gift, today) > 0 then return gift, nil end
+	if not played or gift.lastDay >= today then return gift end
+	local missed = Rules.giftMissedOnVisit(gift, today)
+	if missed > Gift.max_saved_days then
+		gift = Rules.giftDropped(gift, today, prestige)
+	elseif missed > 0 then
+		if gift.playedDay == today then return gift end
+		return giftWith(gift, { playedDay = today, lastDay = today - missed - 1 })
+	end
 	local day = upcoming(gift)
-	return giftWith(gift, { next = day + 1, lastDay = today }), Gift.rewards[day]
+	local waiting = gift.waiting or {}
+	if #waiting < Rules.MAX_WAITING_GIFTS then
+		waiting = table.clone(waiting)
+		table.insert(waiting, day)
+	end
+	return giftWith(gift, { next = day + 1, lastDay = today, playedDay = today, waiting = waiting })
 end
 function Rules.starterPackEnds(profile,now)
     local pack=profile.starterPack

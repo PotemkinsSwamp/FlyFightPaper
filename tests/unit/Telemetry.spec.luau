@@ -131,7 +131,9 @@ function Spec.run()
 	test("rewards from save results: gift day, map box, chest and what came out, missions, tally marks, streak saves", function()
 		table.clear(Telemetry.recent)
 		local same = { paperMilli = 0, xpMilli = 0 }
-		Telemetry.saved(nil, { kind = "dailyGift", choice = "save" }, same, same, { type = "DailyGiftClaimed", day = 4 })
+		Telemetry.saved(nil, { kind = "dailyGift", choice = "save" }, same, same, { type = "DailyGiftArrived", day = 6 })
+		Telemetry.saved(nil, { kind = "dailyGift", played = true }, same, same, { type = "DailyGiftWaiting", day = 6 })
+		Telemetry.saved(nil, { kind = "dailyGift", claim = true }, same, same, { type = "DailyGiftClaimed", day = 4 })
 		Telemetry.saved(nil, { kind = "playtimeBox" }, same, same, { type = "PlaytimeBoxTaken", box = 3 })
 		Telemetry.saved(nil, { kind = "openChest" }, same, same, { type = "ChestOpened", chest = "sticker", skin = "skin_x", refund = 40 })
 		Telemetry.saved(nil, { kind = "missionClaim", list = "daily", index = 1 }, same, same, { type = "MissionClaimed" })
@@ -139,9 +141,15 @@ function Spec.run()
 		Telemetry.saved(nil, { kind = "inviteJoin" }, same, same, { type = "Whatever" })
 		local lines = {}
 		for _, r in Telemetry.recent do table.insert(lines, r[1] .. " " .. r[2] .. " " .. r[3]) end
-		assert(table.concat(lines, ";") == "GiftClaimed 4 Day 4;GiftStreak 1 Choice - save;MapBox 1 Box 3;"
+		assert(table.concat(lines, ";") == "GiftArrived 1 Day - 6;GiftStreak 1 Choice - save;GiftClaimed 4 Day 4;MapBox 1 Box 3;"
 			.. "ChestOpened 1 Chest - sticker | Got - skin_x | Duplicate;MissionClaimed 1 List - daily;TallyMarks 5 4-7;"
 			.. "Friends 1 Step - joined by invite", table.concat(lines, ";"))
+	end)
+	test("a paid daily Paper claim keeps its daily gift economy source", function()
+		table.clear(Telemetry.recent)
+		Telemetry.saved(nil, {kind="dailyGift",claim=true}, {paperMilli=0}, {paperMilli=100000}, {type="DailyGiftClaimed",day=1})
+		local paper=Telemetry.recent[2]
+		assert(#Telemetry.recent==2 and paper[1]=="Paper" and paper[2]==100 and paper[4]=="daily gift")
 	end)
 	test("client views, the fold cam's offers and invites are checked", function()
 		table.clear(Telemetry.recent)

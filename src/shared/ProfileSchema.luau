@@ -11,7 +11,7 @@ local Config = require(script.Parent.Parent.Generated.Server)
 local Gameplay = require(script.Parent.Parent.Generated.Gameplay)
 local TouchLayout = require(script.Parent.TouchLayout)
 local KeyBinds = require(script.Parent.KeyBinds)
-local Schema = { VERSION = 22,MAX_BYTES = Config.schema.max_bytes, MAX_ENTRIES = Config.schema.max_entries,
+local Schema = { VERSION = 23,MAX_BYTES = Config.schema.max_bytes, MAX_ENTRIES = Config.schema.max_entries,
 	MAX_DEPTH = Config.schema.max_depth, MAX_OPERATION_ID = Config.schema.max_id_bytes,
 	-- ponytail: the thanked-friends list keeps every id so each friend pays once; 200 (40 rounds of chests, Roblox's
 	-- old friend limit) keeps it ~10 KB and 200 entries of the save's caps. Past it no more inviter chests; a count +
@@ -152,7 +152,7 @@ function Schema.defaults(catalog)
 		looks = { owned = {}, skin = "", trail = "" }, emotes = emptyEmotes(), chests = emptyChests(), missions = Missions.defaults(),
 		presets = {}, rangePresets = {}, rangeSlot = 1, settings = { music = 1, sound = 1, sensitivity = 1, reducedShake = false, quality = "High", crosshairColor = "blue", crosshairSize = "Medium", matchTips = true, autoFire = true, fasterOnFire = true, speedMatch = true, aimGuide = true, launchThrow = true, reactMenu = true },
 		qualification = { count = 0, history = {} }, boosts = { paperSeconds = 0, xpSeconds = 0, permanentPaper = false, permanentXP = false },
-		dailyGift = { next = 1, lastDay = -1, playedDay = -1, freeSaveDay = 0 }, playtime = Playtime.fresh(-1), seenAt = 0, tallyMarks = 0, starterPack = { offeredAt = 0, bought = false }, firstBuys = {}, buysToday = { day = -1, count = 0 }, doubleLocks = {},
+		dailyGift = { next = 1, lastDay = -1, playedDay = -1, freeSaveDay = 0, waiting = {} }, playtime = Playtime.fresh(-1), seenAt = 0, tallyMarks = 0, starterPack = { offeredAt = 0, bought = false }, firstBuys = {}, buysToday = { day = -1, count = 0 }, doubleLocks = {},
 		statistics = { matches = 0, wins = 0, eliminations = 0, deaths = 0, rating = Gameplay.bots.rating.start, rated = 0 }, operationIds = {}, operationSessions = {}, receiptIds = {}, giftIds = {}, lessons = {}, friends = emptyFriends() }
 	for i = 1, Gameplay.menus.saved_loadouts do
 		p.presets[i] = { name = "Loadout " .. i, loadout = catalog:starterLoadout() }
@@ -248,7 +248,12 @@ function Schema.validate(record, catalog)
 		exact(p.boosts, {paperSeconds=1,xpSeconds=1,permanentPaper=1,permanentXP=1})
 		for _, k in ipairs({"paperSeconds","xpSeconds"}) do assert(type(p.boosts[k])=="number" and p.boosts[k]>=0, "invalid_seconds") end
 		assert(type(p.boosts.permanentPaper)=="boolean" and type(p.boosts.permanentXP)=="boolean", "invalid_flags")
-		exact(p.dailyGift, {next=1,lastDay=1,playedDay=1,freeSaveDay=1})
+		exact(p.dailyGift, {next=1,lastDay=1,playedDay=1,freeSaveDay=1,waiting=1})
+		local waiting=p.dailyGift.waiting
+		assert(type(waiting)=="table" and #waiting<=Commerce.MAX_WAITING_GIFTS, "invalid_daily_gift_waiting")
+		for i,day in pairs(waiting) do
+			assert(integer(i) and i>=1 and i<=#waiting and integer(day) and day>=1 and day<=#EconomyConfig.daily_gift.rewards, "invalid_daily_gift_waiting")
+		end
 		assert(integer(p.dailyGift.next) and p.dailyGift.next>=1 and p.dailyGift.next<=#EconomyConfig.daily_gift.rewards+1, "invalid_daily_gift_next")
 		for _, k in ipairs({"lastDay","playedDay"}) do assert(p.dailyGift[k]==-1 or integer(p.dailyGift[k]), "invalid_daily_gift_day") end
 		assert(integer(p.dailyGift.freeSaveDay) and p.dailyGift.freeSaveDay>=0, "invalid_daily_gift_day")
@@ -422,6 +427,11 @@ function Schema.migrate(record, catalog)
 		if type(st)~="table" or type(st.rated)~="number" then return nil,"missing_table" end
 		if st.rated==0 then st.rating=Gameplay.bots.rating.start end
 		p.schemaVersion=22
+	end
+	if p.schemaVersion==22 then
+		if type(p.dailyGift)~="table" then return nil,"missing_table" end
+		p.dailyGift.waiting={}
+		p.schemaVersion=23
 	end
 	if p.schemaVersion==Schema.VERSION and type(p.emotes)=="table" then
 		p.emotes.leader=Emotes.worn(p.emotes,"leader")

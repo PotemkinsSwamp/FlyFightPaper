@@ -420,18 +420,20 @@ function Spec.run()
   assert(f.profile.LastSavedData.boosts.xpSeconds==xpSeconds and f.profile.LastSavedData.boosts.paperSeconds==paperSeconds)
   for i=2,#f.saveTimes do assert(f.saveTimes[i]-f.saveTimes[i-1]>=2,"receipts must share the save cooldown") end
  end)
- test("a streak save is sold for exactly the paid days waiting; its receipt saves the streak and opens today's gift",function()
+ test("a streak save is sold for exactly the paid days waiting; its receipt saves the streak and leaves today's boost unpaid",function()
   local today=20000 -- the fixture's unix day
   local data=Schema.defaults(Catalog.new(require(Root.Generated.Catalog),require(Root.Generated.Gameplay)))
-  data.dailyGift={next=5,lastDay=today-4,playedDay=today-4,freeSaveDay=today+1} -- 3 missed, free save not ready
+  data.dailyGift={next=3,lastDay=today-5,playedDay=today-1,freeSaveDay=today+1,waiting={1,2}} -- 3 actual misses; yesterday was visited
   local f=fixture({data=data})
   local ok,why=f.commerce:prompt(f.player,"streak_save_2")
   assert(not ok and why=="no_streak_save" and #f.marketplace.calls==0)
   assert(f.commerce:prompt(f.player,"streak_save_3") and #f.marketplace.calls==1)
   assert(f.commerce:processReceipt(f:receipt("streak_save_3"))==Decisions.PurchaseGranted)
   local gift=f.profile.LastSavedData.dailyGift
-  assert(gift.lastDay==today and gift.next==6 and gift.freeSaveDay==today+1,"saved through yesterday, then today's gift opened")
-  assert(f.outcomes[#f.outcomes].value.type=="DailyGiftClaimed")
+  assert(gift.lastDay==today and gift.next==4 and gift.freeSaveDay==today+1)
+  assert(table.concat(gift.waiting,",")=="1,2,3" and f.profile.LastSavedData.boosts.xpSeconds==0)
+  assert(f.outcomes[#f.outcomes].value.type=="DailyGiftArrived" and f.outcomes[#f.outcomes].value.waiting==3)
+  assert(f.commerce:processReceipt(f:receipt("streak_save_3"))==Decisions.PurchaseGranted and #f.profile.LastSavedData.dailyGift.waiting==3)
   -- A second save with nothing missed is refused (Roblox retries it later), never granted for nothing.
   assert(f.commerce:processReceipt(f:receipt("streak_save_3","second/save"))==Decisions.NotProcessedYet)
   local again,whyAgain=f.commerce:prompt(f.player,"streak_save_3")

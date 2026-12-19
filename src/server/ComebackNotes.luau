@@ -1,4 +1,4 @@
--- Come-back notes (Alan 2026-12-07, docs/plan/COMEBACK-REMINDERS-PLAN.md). When a player who opened today's gift leaves,
+-- Come-back notes (Alan 2026-12-07, docs/plan/COMEBACK-REMINDERS-PLAN.md). When a player who arrived today leaves,
 -- a note is booked in a MemoryStore list every server shares (key: their id; sorted by when it is due;
 -- CommerceRules.comebackNote says when and what). Joining again takes it off. Each server looks about once a minute for
 -- notes now due, claims each one (so only one server sends it) and sends it through Roblox's OpenCloudService, which a

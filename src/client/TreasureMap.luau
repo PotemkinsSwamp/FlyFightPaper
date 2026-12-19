@@ -49,17 +49,19 @@ function TreasureMap.words(box) -- the lines written on a stop's label, as the c
 end
 
 -- The map's door is a "Rewards" strip (Alan 2026-11-28): this puts the red "!" on one, shown only while a prize waits
--- on the map, hopping the way a ready stop does so the eye finds it.
+-- on the map or a daily gift waits to be claimed (GiftWaiting, set by MenuController; Alan 2026-12-18), hopping the way
+-- a ready stop does so the eye finds it.
 function TreasureMap.notify(strip, size, phoneSize)
 	local player = game:GetService("Players").LocalPlayer
 	local flag = PaperUI.bang(strip, size, phoneSize)
 	local hop = TweenService:Create(flag, TweenInfo.new(0.3, Enum.EasingStyle.Quad, Enum.EasingDirection.Out, -1, true),
 		{ Position = flag.Position - UDim2.fromOffset(0, size * 0.3) })
 	local function show()
-		flag.Visible = (player:GetAttribute("PlaytimeReady") or 0) > 0
+		flag.Visible = (player:GetAttribute("PlaytimeReady") or 0) + (player:GetAttribute("GiftWaiting") or 0) > 0
 		if flag.Visible then hop:Play() else hop:Cancel() end
 	end
 	player:GetAttributeChangedSignal("PlaytimeReady"):Connect(show)
+	player:GetAttributeChangedSignal("GiftWaiting"):Connect(show)
 	show()
 end
 
@@ -124,6 +126,17 @@ function TreasureMap.new(playerGui, api)
 	local giftDoor = PaperUI.button(sheet, "DailyGift", Assets.unlock.buttonCream, "Daily gift", 794, 938, 350, 96, 1,
 		function() if api.gift then api.gift() end end, 50)
 	giftDoor.ZIndex, giftDoor.Visible = 4, api.gift ~= nil -- (shown once MenuController opens the gift page with it)
+	-- While a daily gift waits the button wears the red mark: "!" for one, the count for more (Alan 2026-12-18: a gift
+	-- stays until claimed, and its door must be findable).
+	local giftFlag = PaperUI.bang(giftDoor, 40, 64)
+	giftFlag.ZIndex = 6
+	local me = game:GetService("Players").LocalPlayer
+	local function giftCount()
+		local n = me:GetAttribute("GiftWaiting") or 0
+		giftFlag.Visible, giftFlag.Bang.Text = n > 0, n > 9 and "9+" or n > 1 and tostring(n) or "!"
+	end
+	me:GetAttributeChangedSignal("GiftWaiting"):Connect(giftCount)
+	giftCount()
 	local close = piece("close", nil, "ImageButton")
 	close.Activated:Connect(function() api.back() end)
 	PaperUI.tapArea(close).Activated:Connect(function() api.back() end) -- 37 x 34 points on a phone: a 46-point tap

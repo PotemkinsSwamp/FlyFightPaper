@@ -266,8 +266,22 @@ render=function()
   local today=Clock.now()//86400
   -- A first visit holds it back until the first match's report card has been read (RoundEnd's CardRead, below): nothing
   -- beside the main goal before then (FIRST-MINUTES-PLAN piece 7, F2). A move from Play doesn't ask again either.
+  -- Showing up counts the day (Alan 2026-12-18): the server is told once the day's first profile is in, and the gift
+  -- then waits until claimed (the page, or Rewards > Treasure Map > Daily gift). While the "save your streak?" question
+  -- is open it is told once a day; otherwise again after 30 s if the day still isn't counted (a busy save).
+  local gift=profile.dailyGift
+  local giftsWaiting=gift and #(gift.waiting or {}) or 0
+  if gift and gift.lastDay<today then
+   local open=require(Root.Shared.CommerceRules).giftMissed(gift,today)>0
+   if state.arriveDay~=today or not open and os.clock()-(state.arriveAt or -1e9)>30 then
+    state.arriveDay,state.arriveAt=today,os.clock()
+    action:FireServer("claimDailyGift","arrive")
+   end
+   giftsWaiting+=1 -- (today's, about to be counted, or the question about missed days)
+  end
+  player:SetAttribute("GiftWaiting",giftsWaiting) -- the red "!" on Rewards and on the map's Daily gift button (TreasureMap)
   if state.giftAsked~=today and state.screen=="home" and not state.overlay and not player:GetAttribute("InMatch") and not Tutorial.arriving
-   and profile.dailyGift and profile.dailyGift.lastDay<today and not autoPlay then
+   and giftsWaiting>0 and not autoPlay then
    if FirstVisit.isNew() then state.giftHeld=true else state.giftAsked=today;Menu.show("gift") end
   end
   -- The beta's welcome (BetaWelcome): once, before anything else on the menu. A Studio save keeps nothing, so there
@@ -345,7 +359,7 @@ render=function()
   task.delay(3,function() -- (a moment to read the card)
    local today,gift=Clock.now()//86400,state.profile and state.profile.dailyGift
    if player:GetAttribute("InMatch") and Menu.welcome() then -- (the calendar waits for the next visit)
-   elseif held and gift and gift.lastDay<today and player:GetAttribute("InMatch") then state.giftFrom,state.giftAsked=nil,today;Menu.show("gift",true) end
+   elseif held and gift and (gift.lastDay<today or #(gift.waiting or {})>0) and player:GetAttribute("InMatch") then state.giftFrom,state.giftAsked=nil,today;Menu.show("gift",true) end
    -- Then "What next?" (piece 7) once the report card has gone (Alan 2026-12-05: "after the report card goes away";
    -- RoundEnd's WinnersMoment lasts while it's up) and the gift is put away.
    while (state.overlay or Root:GetAttribute("WinnersMoment")) and player:GetAttribute("InMatch") do task.wait(0.3) end

@@ -6,7 +6,8 @@
 -- the Treasure Map does; the Golden Star chest's star bobs and its rays pulse. Claim pops today's day up and settles it,
 -- then a red crayon scratches it out stroke by stroke, "like you're recording your progress"; claimed days stay
 -- scratched out. "Save your streak?" is a note over it when missed days wait on an answer.
--- Claim (or Save / No thanks) asks the server to open today's gift (HangarService claimDailyGift); this only draws it.
+-- Showing up counts the day and its gift waits until claimed (Alan 2026-12-18): one Claim takes every waiting gift.
+-- Claim, Save and No thanks ask the server (HangarService claimDailyGift); this only draws it.
 local RunService = game:GetService("RunService")
 local TweenService = game:GetService("TweenService")
 local Root = game.ReplicatedStorage:WaitForChild("FlyFightPaper")
@@ -169,7 +170,7 @@ function DailyGiftScreen.new(playerGui, api)
 		if claiming then return end
 		claiming = true
 		api.claim()
-		task.delay(4, function() claiming = false end) -- (no answer: let it be pressed again)
+		task.delay(8, function() claiming = false end) -- (no answer: let it be pressed again)
 	end
 	local function tappable(m, group)
 		local hit = Instance.new("TextButton")
@@ -313,11 +314,11 @@ function DailyGiftScreen.new(playerGui, api)
 	shadow(plate("torn4", sheet, LEFT_NOTE, 963, 68), nil, 3)
 	local BIGGER = "Every day's gift is bigger than the last."
 	local bigger = ink(sheet, "Bigger", BIGGER, LEFT_NOTE, 963, 580, 39)
-	local saidAt = 0
+	local saidAt, resting = 0, BIGGER -- (resting: the plate's own line; "3 gifts are waiting!" while more than one waits)
 	say = function(text)
 		local mine = os.clock()
 		saidAt, bigger.Text = mine, text
-		task.delay(2.5, function() if saidAt == mine then bigger.Text = BIGGER end end)
+		task.delay(2.5, function() if saidAt == mine then bigger.Text = resting end end)
 	end
 	shadow(plate("torn5", sheet, RIGHT_NOTE, 963, 68), nil, 3)
 	local toGo = ink(sheet, "ToGo", "", RIGHT_NOTE, 963, 580, 39)
@@ -339,7 +340,7 @@ function DailyGiftScreen.new(playerGui, api)
 	-- The crayon that scratches today's day out (Alan 2026-12-02: "you see the stroke happening, and then it's done").
 	local crayon = piece("crayon", sheet, 0, 0)
 	crayon.ZIndex, crayon.Visible, crayon.AnchorPoint = 7, false, Vector2.new(0, 1) -- held by its tip (bottom-left)
-	local function scratchOut(entry, done)
+	local function scratchOut(entry, done, span)
 		local clip, m = entry.scratch, entry.m
 		local full = clip.Size
 		clip.Size, clip.Visible = UDim2.fromOffset(full.X.Offset, 0), true
@@ -355,7 +356,7 @@ function DailyGiftScreen.new(playerGui, api)
 		local come = TweenService:Create(crayon, TweenInfo.new(0.18, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), { Position = UDim2.fromOffset(first.X, first.Y) })
 		come:Play()
 		come.Completed:Wait()
-		local t0, SPAN = os.clock(), 0.75
+		local t0, SPAN = os.clock(), span or 0.75
 		while true do
 			local f = math.min(1, (os.clock() - t0) / SPAN)
 			clip.Size = UDim2.fromOffset(full.X.Offset, full.Y.Offset * f)
@@ -372,15 +373,17 @@ function DailyGiftScreen.new(playerGui, api)
 		crayon.Visible = false
 		if done then done() end
 	end
-	-- Claiming: today's day pops up big, its prize's words rise off it, it settles, then the crayon scratches it out.
-	local animating = false
-	local function celebrate(entry)
-		animating = true
+	-- Claiming: a waiting day pops up big, its prize's words rise off it, it settles, then the crayon scratches it out.
+	-- One Claim takes every gift that waits (Alan 2026-12-18): they go one after another, oldest first, quicker when
+	-- several wait. busy: the days whose claim is playing or queued.
+	local busy, queue, celebrating, todayDay = {}, {}, false, nil
+	local function celebrate(d, quick)
+		local entry = days[d]
 		local m = entry.m
 		m.ready = false
 		Audio.play("purchase")
 		TweenService:Create(m.scale, TweenInfo.new(0.24, Enum.EasingStyle.Back, Enum.EasingDirection.Out), { Scale = 1.35 }):Play()
-		TweenService:Create(tag.scale, TweenInfo.new(0.2), { Scale = 0 }):Play()
+		if d == todayDay then TweenService:Create(tag.scale, TweenInfo.new(0.2), { Scale = 0 }):Play() end
 		local lines = DailyGiftScreen.lines(entry.reward)
 		local rest = m.rest
 		local got = ink(sheet, "Got", "+" .. table.concat(lines, " "), rest.X.Offset, rest.Y.Offset - 110, 420, 40)
@@ -390,51 +393,79 @@ function DailyGiftScreen.new(playerGui, api)
 		TweenService:Create(got, fade, { TextTransparency = 1 }):Play()
 		TweenService:Create(got:FindFirstChildOfClass("UIStroke"), fade, { Transparency = 1 }):Play()
 		task.delay(1.05, got.Destroy, got)
-		task.wait(0.45)
+		task.wait(quick and 0.15 or 0.45)
 		local settle = TweenService:Create(m.scale, TweenInfo.new(0.22, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), { Scale = 1 })
 		settle:Play()
 		settle.Completed:Wait()
-		glow.Visible = false
-		scratchOut(entry, function() animating = false; self.redraw() end)
+		if d == todayDay then glow.Visible = false end
+		scratchOut(entry, nil, quick and 0.3 or nil)
+	end
+	local function celebrateAll()
+		if celebrating then return end
+		celebrating = true
+		while #queue > 0 do
+			local d = table.remove(queue, 1)
+			celebrate(d, #queue >= 2)
+			busy[d] = nil
+		end
+		celebrating = false
+		self.redraw()
 	end
 
-	-- Draws the state: which days are scratched out, today's glow and tag, the words.
-	local wasOpen
+	-- Draws the state: which days wait, which are scratched out, today's glow and tag, the words.
+	-- A day's gift waits from the day you showed up until you claim it (profile.dailyGift.waiting: the row days, oldest
+	-- first; docs/decisions/2026-12-18-daily-gift-showing-up-counts.md). Today's also waits in the moment before the
+	-- server has counted the visit.
+	local before -- the days that waited at the last drawing (day -> how many), nil before the first
 	function self.redraw()
 		if not state then return end
 		local gift, today = state.gift, state.today
-		local opened = gift.lastDay == today
+		local arrived = gift.lastDay == today
 		local day = math.clamp(Rules.dailyGiftDay(gift, today), 1, DAYS)
 		local saving = Rules.giftSaveCost(gift, today) ~= nil
-		local justClaimed = opened and wasOpen == false and claiming and cover.Visible
-		wasOpen = opened
-		for d, entry in days do
-			local done = d < day or (d == day and opened)
-			if not (justClaimed and d == day) and not (animating and d == day) then
-				entry.scratch.Visible = done
+		local waits, count = {}, 0
+		for _, d in gift.waiting or {} do
+			if days[d] then waits[d] = (waits[d] or 0) + 1; count += 1 end
+		end
+		if not arrived and not saving and not waits[day] then waits[day] = 1; count += 1 end
+		local todayWaits = waits[day] ~= nil and (arrived or not saving)
+		todayDay = day
+		-- Gifts the server has just paid (they waited at the last drawing, fewer do now) play their claim.
+		if before and claiming and cover.Visible then
+			for d, n in before do
+				if (waits[d] or 0) < n and not busy[d] then busy[d] = true; table.insert(queue, d) end
 			end
-			entry.m.ready = d == day and not opened and not saving
-			entry.m.why = done and "Already opened." or d > day and ("Come back on day " .. d .. ".") or nil
+			table.sort(queue)
+		end
+		before = waits
+		for d, entry in days do
+			local waiting = waits[d] ~= nil
+			local done = not waiting and (d < day or (d == day and arrived))
+			if not busy[d] then entry.scratch.Visible = done end
+			entry.m.ready = waiting and not saving and not busy[d]
+			entry.m.why = done and "Already opened." or (not waiting and d > day) and ("Come back on day " .. d .. ".") or nil
 		end
 		local todayEntry = days[day]
 		local spot = todayEntry.m.rest
 		glow.Parent = sheet
 		glow.Position = UDim2.fromOffset(spot.X.Offset - todayEntry.m.gui.Size.X.Offset / 2 + todayEntry.circle.X, spot.Y.Offset - todayEntry.m.gui.Size.Y.Offset / 2 + todayEntry.circle.Y)
-		glow.Visible = not opened and not animating
+		glow.Visible = todayWaits and not busy[day]
 		local corner = day == DAYS and Vector2.new(1586 + 120, 298 - 30) or Vector2.new(spot.X.Offset + 70, spot.Y.Offset - todayEntry.m.gui.Size.Y.Offset / 2 + 36)
 		tag.rest = UDim2.fromOffset(corner.X, corner.Y)
-		tag.gui.Position, tag.gui.Visible = tag.rest, not opened
-		if not opened and not animating then tag.scale.Scale = 1 end
+		tag.gui.Position, tag.gui.Visible = tag.rest, todayWaits or busy[day] == true
+		if todayWaits and not busy[day] then tag.scale.Scale = 1 end
 		dayWords.Text = "Day " .. day .. " of " .. DAYS
 		local left = DAYS - day
 		toGo.Text = left > 0 and (left .. (left == 1 and " day" or " days") .. " to the Golden Star chest!")
-			or (opened and "You got the Golden Star chest!" or "Today: the Golden Star chest!")
-		claimButton.Visible = not opened and not saving
+			or (todayWaits and "Today: the Golden Star chest!" or "You got the Golden Star chest!")
+		resting = count > 1 and (count .. " gifts are waiting!") or BIGGER
+		if os.clock() - saidAt > 2.5 then bigger.Text = resting end
+		claimButton.Visible = count > 0 and not saving
 		for _, copy in shadowsOf[claimButton] do copy.Visible = claimButton.Visible end -- (its shadow stayed behind: Alan's grey blob)
-		tomorrow.Visible = opened and not animating
+		tomorrow.Visible = arrived and count == 0 and next(busy) == nil
 		tomorrowPaper.Visible = tomorrow.Visible
 		for _, copy in shadowsOf[tomorrowPaper] do copy.Visible = tomorrow.Visible end
-		if justClaimed then claiming = false; task.spawn(celebrate, todayEntry) end
+		if #queue > 0 then task.spawn(celebrateAll) end
 		-- The note, redrawn with the state.
 		ui.begin()
 		if saving then self.saveNote(sheet, day) end
@@ -450,7 +481,7 @@ function DailyGiftScreen.new(playerGui, api)
 	local LEFT = 300
 	function self.saveNote(layer, day)
 		local gift, today = state.gift, state.today
-		local missed = Rules.giftMissed(gift, today)
+		local missed = Rules.giftMissedOnVisit(gift, today) -- (a day you came by with the question open is not one more missed day)
 		local paid, free = Rules.giftSaveCost(gift, today)
 		local paper = ui.image(layer, "SaveNote", Assets.mainmenu.cardWhite, LEFT, 668, 1356, 292, 0.6)
 		paper.ScaleType, paper.SliceCenter, paper.SliceScale = Enum.ScaleType.Slice, Rect.new(30, 30, 974, 124), 0.5
@@ -481,9 +512,7 @@ function DailyGiftScreen.new(playerGui, api)
 
 	-- state = { gift = profile.dailyGift, today = UTC day, prestige, now = server time }
 	function self.show(newState)
-		local newDay = state and newState.today ~= state.today
 		state = newState
-		if newDay then wasOpen = nil end
 		self.redraw()
 		self.tick()
 	end
@@ -496,7 +525,7 @@ function DailyGiftScreen.new(playerGui, api)
 		if answer ~= answered then
 			answered = answer
 			local reply = answer and answer:gsub("^%d+\n", "") or ""
-			if claiming and reply ~= "" and not reply:find("^Gift claimed") and not reply:find("earned!") then
+			if claiming and reply ~= "" and not reply:find("^Gifts? claimed") and not reply:find("earned!") then
 				claiming = false
 				say(reply)
 			end

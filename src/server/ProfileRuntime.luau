@@ -495,18 +495,18 @@ function Runtime:update(e)
  e.player:SetAttribute("EmoteRunnerUp",Emotes.worn(emotes,"runner_up"))
  e.player:SetAttribute("Graduated",e.snapshot.qualification.count>=Gameplay.bots.rookie_qualifying_matches)
  local now=self.service.unix();local day=math.floor(now/86400)
- -- The daily gift (docs/plan/DAILY-GIFT-PLAN.md): Ready = today's isn't opened yet (a played match opens it); Missed =
- -- missed days waiting on an answer; SavePaid = Robux days to save them (none when they can't be saved), SaveFree = the
- -- free save covers one.
+ -- A press can collect the waiting pile or first record today's visit.
  local gift=e.snapshot.dailyGift
- local ready=day>gift.lastDay
+ local waiting=Commerce.giftWaiting(gift)
+ local ready=waiting>0 or day>gift.lastDay
+ e.player:SetAttribute("DailyGiftWaiting",waiting)
  local giftDay=Commerce.dailyGiftDay(gift,day)
  local paidDays,free=Commerce.giftSaveCost(gift,day)
  e.player:SetAttribute("DailyGiftNext",(giftDay-1)%7+1)
  e.player:SetAttribute("DailyGiftStreakDay",giftDay)
  e.player:SetAttribute("DailyGiftReady",ready)
  e.player:SetAttribute("DailyGiftSecondsLeft",ready and 0 or 86400-now%86400)
- e.player:SetAttribute("DailyGiftMissed",Commerce.giftMissed(gift,day))
+ e.player:SetAttribute("DailyGiftMissed",Commerce.giftMissedOnVisit(gift,day))
  e.player:SetAttribute("DailyGiftSavePaid",paidDays)
  e.player:SetAttribute("DailyGiftSaveFree",free==1)
  e.player:SetAttribute("TallyMarks",e.snapshot.tallyMarks)

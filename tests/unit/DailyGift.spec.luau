@@ -26,9 +26,9 @@ function Spec.run()
 		assert(paper == 4600 and Gift.rewards[1].paper == 100 and Gift.rewards[27].paper_seconds == 3600)
 		for week, chest in ipairs({ "paper", "sticker", "blue_ribbon", "golden_star" }) do assert(Gift.rewards[week * 7].chest == chest) end
 	end)
-	test("the come-back note: only after today's gift opened, next UTC day, its real gift in words", function()
+	test("the come-back note: only after today's arrival, next UTC day, its real gift in words", function()
 		local left = TODAY * 86400 + 18 * 3600 -- 18:00 UTC
-		assert(Rules.comebackNote(gift(2, TODAY - 1), left) == nil) -- today's gift not opened: nothing promised
+		assert(Rules.comebackNote(gift(2, TODAY - 1), left) == nil) -- no arrival today: nothing promised
 		local note = Rules.comebackNote(gift(2, TODAY), left)
 		assert(note.day == 2 and note.prize == "125 Paper" and note.due == left + 23 * 3600 and note.expires == (TODAY + 2) * 86400)
 		local early = Rules.comebackNote(gift(2, TODAY), TODAY * 86400 + 600) -- left just after midnight
@@ -40,24 +40,47 @@ function Spec.run()
 		local looped = Rules.comebackNote(gift(29, TODAY), left) -- after day 28 the row goes round from day 15
 		assert(looped.day == Gift.loop_from_day and looped.prize == Rules.giftWords(Gift.rewards[Gift.loop_from_day]))
 	end)
-	test("a properly played match opens today's gift once; no match, no gift", function()
+	test("arriving records one unpaid row a day", function()
 		local fresh = gift(1, -1)
-		local waiting, none = Rules.giftAfter(fresh, TODAY, false, 0)
-		assert(none == nil and waiting.next == 1 and waiting.playedDay == -1)
-		local opened, reward = Rules.giftAfter(fresh, TODAY, true, 0)
-		assert(reward.paper == 100 and opened.next == 2 and opened.lastDay == TODAY and opened.playedDay == TODAY)
-		assert(Rules.dailyGiftDay(opened, TODAY) == 1 and Rules.dailyGiftDay(opened, TODAY + 1) == 2)
-		local again, second = Rules.giftAfter(opened, TODAY, true, 0)
-		assert(second == nil and again.next == 2)
-		local tomorrow, next = Rules.giftAfter(opened, TODAY + 1, true, 0)
-		assert(next.paper == 125 and tomorrow.next == 3)
+		assert(Rules.giftWaiting(fresh) == 0 and Rules.giftAfter(fresh, TODAY, false, 0) == fresh)
+		local arrived, reward = Rules.giftAfter(fresh, TODAY, true, 0)
+		assert(reward == nil and arrived.next == 2 and arrived.lastDay == TODAY and arrived.playedDay == TODAY)
+		assert(Rules.giftWaiting(arrived) == 1 and arrived.waiting[1] == 1)
+		assert(Rules.dailyGiftDay(arrived, TODAY) == 1 and Rules.dailyGiftDay(arrived, TODAY + 1) == 2)
+		assert(Rules.giftAfter(arrived, TODAY, true, 0) == arrived)
+		local tomorrow = Rules.giftAfter(arrived, TODAY + 1, true, 0)
+		assert(tomorrow.next == 3 and table.concat(tomorrow.waiting, ",") == "1,2" and #arrived.waiting == 1)
 	end)
 	test("after day 28 the row goes round from day 15", function()
-		local opened, reward = Rules.giftAfter(gift(28, TODAY - 1), TODAY, true, 0)
-		assert(reward.chest == "golden_star" and opened.next == 29 and Rules.dailyGiftDay(opened, TODAY) == 28)
-		assert(Rules.dailyGiftDay(opened, TODAY + 1) == 15)
-		local looped, again = Rules.giftAfter(opened, TODAY + 1, true, 0)
-		assert(again.paper == Gift.rewards[15].paper and looped.next == 16)
+		local arrived = Rules.giftAfter(gift(28, TODAY - 1), TODAY, true, 0)
+		assert(arrived.waiting[1] == 28 and arrived.next == 29 and Rules.dailyGiftDay(arrived, TODAY) == 28)
+		assert(Rules.dailyGiftDay(arrived, TODAY + 1) == 15)
+		local looped = Rules.giftAfter(arrived, TODAY + 1, true, 0)
+		assert(looped.waiting[2] == 15 and looped.next == 16)
+	end)
+	test("a full waiting pile keeps every old row while arrivals still advance", function()
+		local full = {next=3, lastDay=TODAY-1, playedDay=TODAY-1, freeSaveDay=0, waiting=table.create(400, 2)}
+		full.waiting[1] = 1
+		local arrived = Rules.giftAfter(full, TODAY, true, 0)
+		assert(arrived.next == 4 and arrived.lastDay == TODAY and Rules.giftWaiting(arrived) == 400)
+		assert(table.concat(arrived.waiting,",") == table.concat(full.waiting,","))
+		assert(Rules.comebackNote(arrived, TODAY*86400) == nil)
+	end)
+	test("an open question charges for actual absences, including the first gap and later skipped visits", function()
+		for _, misses in {1, 2, Gift.max_saved_days} do
+			local state = gift(10, TODAY - misses - 1, TODAY - misses - 1)
+			for today = TODAY, TODAY + 3 do
+				local paid, free = Rules.giftSaveCost(state, today)
+				assert(paid + free == misses)
+				state = Rules.giftAfter(state, today, true, 0)
+				assert(state.lastDay == today - misses - 1 and state.playedDay == today and state.next == 10)
+				assert(Rules.giftMissed(state, today) == misses and Rules.giftWaiting(state) == 0)
+				assert(Rules.giftAfter(state, today, true, 0) == state)
+			end
+			local later = Rules.giftAfter(state, TODAY + 5, true, 0)
+			if misses < Gift.max_saved_days then assert(Rules.giftMissed(later, TODAY + 5) == misses + 1)
+			else assert(later.lastDay == TODAY + 5 and later.waiting[1] == 1) end
+		end
 	end)
 	test("missed days wait on an answer: the free save covers one, the rest need Robux", function()
 		local missedTwo = gift(10, TODAY - 3)
@@ -77,8 +100,8 @@ function Spec.run()
 		local missedOne = gift(10, TODAY - 2, TODAY)
 		local saved = Rules.giftSaved(missedOne, TODAY, 0)
 		assert(saved.next == 10 and saved.lastDay == TODAY - 1 and saved.freeSaveDay == TODAY + 14)
-		local _, reward = Rules.giftAfter(saved, TODAY, false, 0)
-		assert(reward == Gift.rewards[10])
+		local arrived = Rules.giftAfter(saved, TODAY, true, 0)
+		assert(arrived.waiting[1] == 10 and arrived.lastDay == TODAY)
 		for prestige, wait in pairs({ [4] = 14, [5] = 10, [9] = 10, [10] = 7 }) do
 			assert(Rules.giftSaved(missedOne, TODAY, prestige).freeSaveDay == TODAY + wait)
 		end
@@ -90,9 +113,9 @@ function Spec.run()
 			assert(dropped.next == day and dropped.lastDay == TODAY - 1)
 		end
 		assert(Rules.giftDropped(gift(29, TODAY - 2), TODAY, 3).next == 8) -- round again: day 15 back 7
-		-- 8 missed can't be saved: the next match drops the row and opens that day's gift.
+		-- 8 missed can't be saved: arrival drops the row and queues that day's gift.
 		local opened, reward = Rules.giftAfter(gift(20, TODAY - 9), TODAY, true, 3)
-		assert(opened.next == 14 and opened.lastDay == TODAY and reward == Gift.rewards[13])
+		assert(opened.next == 14 and opened.lastDay == TODAY and reward == nil and opened.waiting[1] == 13)
 	end)
 	test("tally marks add 1% of the match's Paper each, up to 20", function()
 		assert(EconomyRules.tallyBonusPaper(400, 7) == 28 and EconomyRules.tallyBonusPaper(400, 25) == 80)

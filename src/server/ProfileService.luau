@@ -234,13 +234,18 @@ function Service:detach(account)
  self.sessions[account]=nil
 end
 local function safeAdd(a,b) if not Schema.integer(b) or a>Economy.MAX_SAFE_INTEGER-b then return nil end; return a+b end
--- The daily gift after a properly played match (played) or an answer about missed days (choice "save" or "drop"): its
--- next state and the reward, nil when it doesn't open (docs/plan/DAILY-GIFT-PLAN.md). A pass owner's covered boost pays
--- Paper at the playtime map's rate.
 local function giftOutcome(p,op)
  if not Schema.integer(op.day) then return nil,nil,"invalid_daily_gift_day" end
  local gift=p.dailyGift
  if op.day<gift.lastDay or op.day<gift.playedDay then return nil,nil,"stale_gift_day" end
+ if op.claim then
+  local row=gift.waiting[1]
+  if not row then return nil,nil,"nothing_waiting" end
+  local claimed=table.clone(gift)
+  claimed.waiting=table.clone(gift.waiting)
+  table.remove(claimed.waiting,1)
+  return claimed,Playtime.covered(Commerce.dailyGiftReward(row),p.boosts.permanentPaper,p.boosts.permanentXP)
+ end
  if op.choice=="save" then
   local paidDays=Commerce.giftSaveCost(gift,op.day)
   -- Paid days need a streak save's receipt (op.paid, set only by the streakSave branch in _effect).
@@ -248,8 +253,7 @@ local function giftOutcome(p,op)
   gift=Commerce.giftSaved(gift,op.day,p.prestige)
  elseif op.choice=="drop" then gift=Commerce.giftDropped(gift,op.day,p.prestige) end
  if not gift then return nil,nil,"nothing_missed" end
- local reward;gift,reward=Commerce.giftAfter(gift,op.day,op.played==true,p.prestige)
- return gift,reward and Playtime.covered(reward,p.boosts.permanentPaper,p.boosts.permanentXP)
+ return Commerce.giftAfter(gift,op.day,op.played==true or op.choice~=nil,p.prestige)
 end
 local function playtimeReward(p,op,roll)
  local reward,wheelIndex
@@ -581,8 +585,11 @@ function Service:_effect(p,op,boostState,seed,playtimeClaim)
 		local gift,reward,why=giftOutcome(p,op.kind=="streakSave" and {day=day,choice="save",played=true,paid=true} or op)
 		if not gift then return nil,why end
 		if reward then local paid,err=payGiftReward(p,v,reward,op.id);if not paid then return nil,err end end
+		local arrived=gift.lastDay==day and p.dailyGift.lastDay<day
+		local row=reward and p.dailyGift.waiting[1] or Commerce.dailyGiftDay(gift,day)
 		p.dailyGift=gift
-		result={type=reward and "DailyGiftClaimed" or "DailyGiftWaiting",day=Commerce.dailyGiftDay(gift,day),missed=Commerce.giftMissed(gift,day)}
+		result={type=reward and "DailyGiftClaimed" or arrived and "DailyGiftArrived" or "DailyGiftWaiting",
+			day=row,missed=Commerce.giftMissed(gift,day),waiting=Commerce.giftWaiting(gift)}
 		if reward then
 			result.chest,result.paper,result.seconds=reward.chest,reward.paper,reward.xp_seconds or reward.paper_seconds
 			result.resource=reward.xp_seconds and "xp" or reward.paper_seconds and "paper" or nil
@@ -844,7 +851,8 @@ function Service:apply(account,input)
   if not Schema.integer(op.day) then return outcome("error","invalid_playtime_day") end
   if op.at~=nil and not (Schema.integer(op.at) and op.at>=0) then return outcome("error","invalid_operation") end
  elseif op.kind=="dailyGift" then
-  for key in pairs(op) do if key~="kind" and key~="id" and key~="day" and key~="played" and key~="choice" then return outcome("error","invalid_operation") end end
+  for key in pairs(op) do if key~="kind" and key~="id" and key~="day" and key~="played" and key~="choice" and key~="claim" then return outcome("error","invalid_operation") end end
+  if op.claim~=nil and (op.claim~=true or op.choice~=nil or op.played~=nil) then return outcome("error","invalid_operation") end
   if (op.played~=nil and op.played~=true) or (op.choice~=nil and op.choice~="save" and op.choice~="drop") then return outcome("error","invalid_operation") end
  elseif op.kind=="streakSave" then -- Studio's practice streak save (mockBuy); a real one arrives as its receipt's grant
   local grant=table.clone(op);grant.id=nil
@@ -894,7 +902,7 @@ function Service:apply(account,input)
  -- Composite rewards use the same clock preview as a paid timed boost. Nothing is
  -- installed until the entire profile (including money, ownership and IDs) validates.
  local timedReward,playtimeClaim
- if intent and intent.kind=="dailyGift" then
+ if op.kind=="dailyGift" and op.claim then
   local gift,reward,err=giftOutcome(s.profile.Data,op);if not gift then return outcome("error",err) end
   timedReward=reward
  elseif op.kind=="playtimeBox" then

@@ -102,7 +102,7 @@ function Spec.run()
   old.dailyGift={next=1,lastDay=-1};old.seenAt=nil;old.tallyMarks=nil -- (as saved before schema 20)
   old.receiptIds.old=true;old.firstBuys.paper_pack_5000=true;old.boosts.xpSeconds=17;old.extensions={keep="old"}
   local before=Schema.canonical(old);local expected=assert(Schema.copy(old));expected.schemaVersion=Schema.VERSION;expected.giftIds={}
-  expected.dailyGift={next=1,lastDay=-1,playedDay=-1,freeSaveDay=0};expected.seenAt=0;expected.tallyMarks=0
+  expected.dailyGift={next=1,lastDay=-1,playedDay=-1,freeSaveDay=0,waiting={}};expected.seenAt=0;expected.tallyMarks=0
   assert(Schema.canonical(assert(Schema.migrate(Schema.freeze(old),f.catalog)))==Schema.canonical(expected))
   assert(Schema.canonical(old)==before and not Schema.validate(old,f.catalog))
  end)
