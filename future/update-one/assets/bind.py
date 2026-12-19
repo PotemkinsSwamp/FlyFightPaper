@@ -103,6 +103,10 @@ end
     elif name=='PlaneLooks':
         sub('"'+base+'Playmat/"..layer.name..".png"','('+group('Playmat/')+')[layer.name..".png"]')
     elif name=='PassBoard':
+        key='Previews/EmoteProps.png'
+        entry=records['images'].get(key)
+        if entry and entry['sha256']==hashlib.sha256((HERE.parent/'emote-prints'/'Props.png').read_bytes()).hexdigest():
+            sub('rbxasset://textures/flighttest_preview/EmoteProps.png',images[key])
         sub('"'+base+'Flight"',group('Flight'))
         sub('prefix..asset..".png"','assert(prefix[asset..".png"],asset)')
         sub('"'+base+'"..folder.."/Icon.png"','('+lookup({k[:-9]:v for k,v in images.items() if k.endswith('/Icon.png')})+')[folder]')

@@ -121,7 +121,7 @@ return function(body,s,offset,write,image,illustrate,choose,remember,preview)
             local owned=n<=(t==1 and s.free or s.paid)
             local tile=panel(col,"Prize"..t,1,t==1 and 3 or 293,235,220)
             image(tile,"Paper",t==1 and "Free" or "Plus",0,0,235,220)
-            illustrate(tile,row,63,20,109,88)
+            illustrate(tile,row,63,row.emote and 27 or 20,109,88)
             if owned then image(tile,"Earned",A.settings.check,171,28,43,43) end
             write(tile,row.name,20,108,195,48,39,true)
             local bonus=t==1 and Titles.at(n)

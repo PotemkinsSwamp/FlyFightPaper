@@ -50,6 +50,12 @@ From the menu, try +10 Stages and then Buy Premium. The first purchase advances 
 
 Open any earned emote on the main menu pass to equip it. Emotes > Toybox previews all five on the TV, including locked rewards. The two podium roles equip separately. [Reward checks](../../docs/playtests/2026-12-19-toybox-grants.md) cover the revised lineup.
 
+### Emote prints
+
+[Props](emote-prints/props.svg) has five independently editable groups. [The printer](emote-prints/print.cjs) adds pencil strokes and the skin catalogue's paper grain, checks edge clearance and exports [one sheet](emote-prints/Props.png). From the repo root with the [Playmat dependencies](playmat/README.md), set NODE_PATH to the absolute path of ../Vault/PlaymatTools/node_modules and run `node future/update-one/emote-prints/print.cjs`. Use [cache.ps1](emote-prints/cache.ps1) with Studio open to review a draft. Register the approved sheet as `Previews/EmoteProps.png` under the [asset rule](assets/README.md), rebuild the board, then retire the draft with `-Clean`. Matching registered files take precedence.
+
+[PassBoard](PassBoard.luau) chooses a 200-pixel cell by emote ID. [PassTrack](PassTrack.luau) keeps the artwork below the tape. Both the grid and the loading picture use these icons. See [in-game checks](../../docs/playtests/2026-12-19-pass-preview.md).
+
 [PassPreview](PassPreview.luau) handles the single hover picture and the detail sheet. [RewardScene](RewardScene.luau) runs the mini camera and reuses the actual emote, aircraft, trail and fold systems. The pass filters Secret rewards before building either view. See [replay checks](../../docs/playtests/2026-12-19-pass-preview.md).
 
 The [Flight Pass calculator](../../future/update-one/FlightPass.html) supplies the two prize rows and default costs when building the combined export. Its controls only affect the forecast. [Print the full plan](../../future/update-one/FlightPass.pdf) or export the table to CSV from the calculator. See the [Studio checks](../../docs/playtests/2026-12-13-flight-pass.md).

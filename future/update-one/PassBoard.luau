@@ -28,7 +28,18 @@ local function sheet(parent,id,x,y,w,h,tint,angle)
     p.ScaleType=Enum.ScaleType.Stretch
     return p
 end
+-- Emote prints are keyed by act so a reward can move between stages.
+local emoteCell={BearHug=0,YoYoPro=1,RobotMode=2,WindMeUp=3,JackAttack=4}
+local emoteSheet="rbxasset://textures/flighttest_preview/EmoteProps.png"
 local function art(parent,row,x,y,w,h)
+    local cell=emoteCell[row.emote]
+    if cell then
+        local size=math.min(w,h)
+        local print=image(parent,"EmotePrint",emoteSheet,x+(w-size)/2,y+(h-size)/2,size,size)
+        print.ImageRectSize=Vector2.new(200,200)
+        print.ImageRectOffset=Vector2.new(200*cell,0)
+        return print
+    end
     if row.label=="Fold effect" or row.extraPaper then
         local uri,offset,cell=require(script.Parent.HangarCustomize).foldPrint(row.id)
         if uri then
