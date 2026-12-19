@@ -1,6 +1,7 @@
 # Update 1 vault only
 
 ## Since Alan last checked
+- [Yo-Yo Pro](../future/update-one/yo-yo-pro/README.md) is ready for a local look. Play > Dev > Match > End with Yo-Yo Pro. Check the drop, single turn and catch.
 - [Wind Me Up](../future/update-one/wind-me-up/README.md) is a local podium draft. Play > Dev > Match > End with Wind Me Up. Check the smaller crank and salute.
 - [Looks artwork](../future/update-one/looks/README.md#card-art) now loads from Roblox in ThreeMaps. The two approved sheets cover 11 fold effects and eight skin and trail cards.
 - [Oof!](../future/update-one/fold-effects/README.md#oof) is in ThreeMaps. Try Dev > Looks > Test Oof! on Noob Blade, then on a paper plane. Listen for one oof as the plane comes apart.

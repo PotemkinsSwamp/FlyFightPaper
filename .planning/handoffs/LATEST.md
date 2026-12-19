@@ -1,6 +1,8 @@
 # Latest FlyFightPaper handoffs
 
-START HERE for [Wind Me Up](handoff-2026-12-18-update-one-lane-wind-me-up.md).
+START HERE for [Yo-Yo Pro](handoff-2026-12-18-update-one-lane-yo-yo-pro.md).
+
+Previous [Wind Me Up](handoff-2026-12-18-update-one-lane-wind-me-up.md).
 
 Previous [Looks cards](handoff-2026-12-18-update-one-lane-looks-prints.md).
 

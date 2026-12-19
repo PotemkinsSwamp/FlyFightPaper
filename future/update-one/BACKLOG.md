@@ -43,7 +43,7 @@ Start with the [milestone lineup](TOYBOX-PROPOSAL.md), [current sheet](album/Mil
 - [ ] Decide how existing skin owners get signature folds. Check the unlock artwork and phone layout.
 - [ ] Retest idle lick, awakening and damage states. Keep mystery art and mixed-build tests on the list.
 
-- [ ] Review the [season lineup](TOYBOX-PROPOSAL.md) against the concept art. [Wind Me Up](wind-me-up/README.md) is in podium review. Yo-Yo Pro, Robot Mode, Bear Hug and Jack Attack still need animation. Check earning, equipping and showing each reward in play. Desk and hangar decorations and launch effects stay in Update 2.
+- [ ] Review the [season lineup](TOYBOX-PROPOSAL.md) against the concept art. [Wind Me Up](wind-me-up/README.md) is in podium review. [Yo-Yo Pro](yo-yo-pro/README.md) has a Free Stage 10 podium draft. Robot Mode, Bear Hug and Jack Attack still need animation. Check earning, equipping and showing each reward in play. Desk and hangar decorations and launch effects stay in Update 2.
 
 ### 05 | Test Update 1 as a whole
 

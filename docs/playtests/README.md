@@ -1,5 +1,7 @@
 # Playtests
 
+- [2026-12-18 Yo-Yo Pro on the podium](2026-12-18-yo-yo-pro.md)
+
 - [2026-12-18 Wind Me Up on the podium](2026-12-18-wind-me-up.md)
 
 - [2026-12-18 Looks card art](2026-12-18-looks-prints.md)

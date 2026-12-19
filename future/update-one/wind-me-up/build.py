@@ -110,15 +110,15 @@ def insert(obj,kind,name):
     ET.SubElement(props,'string',name='Name').text=name
     return child,props
 
-def bake():
-    seq,props=insert(ET.Element('root'),'KeyframeSequence','WindMeUpClip')
+def bake(name='WindMeUpClip',sample=pose):
+    seq,props=insert(ET.Element('root'),'KeyframeSequence',name)
     ET.SubElement(props,'bool',name='Loop').text='false'
     ET.SubElement(props,'token',name='Priority').text='2'
     for frame in range(331):
         t=frame/30
         key,p=insert(seq,'Keyframe','Keyframe')
         ET.SubElement(p,'float',name='Time').text=f'{t:.7f}'
-        joint,shift=pose(t)
+        joint,shift=sample(t)
         def add(parent,name):
             child,p=insert(parent,'Pose',name)
             cf=ET.SubElement(p,'CoordinateFrame',name='CFrame')
