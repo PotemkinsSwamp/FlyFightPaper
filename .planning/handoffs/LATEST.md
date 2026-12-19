@@ -1,6 +1,8 @@
 # Latest FlyFightPaper handoffs
 
-START HERE for [Jack Attack audio](handoff-2026-12-18-update-one-lane-jack-attack-audio.md).
+START HERE for [Toybox Takeover grants](handoff-2026-12-19-update-one-lane-toybox-grants.md).
+
+Previous [Jack Attack audio](handoff-2026-12-18-update-one-lane-jack-attack-audio.md).
 
 Previous [Jack Attack](handoff-2026-12-18-update-one-lane-jack-attack.md).
 
