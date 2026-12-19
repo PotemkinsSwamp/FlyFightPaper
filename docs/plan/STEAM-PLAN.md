@@ -617,10 +617,15 @@ My pick comes first.
   exact noob makes it worse. **Settled the same evening: "we just remove the new blade in its entirety on the Steam game".** Nothing of ours takes its place.
   **Before release, ask a lawyer** whether our own block students are far enough from Roblox's: Roblox says it decides what counts as based on its figures.
 - **The opening** (Alan 2026-12-18: not Roblox's loading screen but "they show the studio, they show like some brief credits", quick, "more like a professional,
-  like gamer environment"). Roblox's loading screen no longer shows on Steam; until he picks a look the menu's empty board stands there. Three looks wait for his
-  pick: [A black and clean](../../.planning/steam-opening/A.jpg), [B a fight picture](../../.planning/steam-opening/B.jpg),
-  [C straight into the room](../../.planning/steam-opening/C.jpg) (recommended: no loading screen at all). The studio's name is his to give. The menu is there about 5 s
-  after the click, was 6.8; 2 of those pass before any game can draw.
+  like gamer environment"). He picked [C, straight into the room](../../.planning/steam-opening/C.jpg) (2026-12-18, "go with straight into the room") over
+  [A black and clean](../../.planning/steam-opening/A.jpg) and [B a fight picture](../../.planning/steam-opening/B.jpg). Built the same evening: the studio's name
+  with three short credits for two seconds (any key or a click ends it early), the sun and then the lamps come on in the classroom, and the menu's papers fly in
+  and land on the board with a soft paper sound. No bar; only a PC that needs longer shows a small "Loading". About 6 to 7 s from the click to the finished menu
+  on Alan's PC, 2 of them before any game can draw. **Open: the studio's name is his to give** ("STUDIO NAME" stands there; `opening.py "THE NAME"` in the Steam
+  project's tools changes it), and Nvidia's real logo before release.
+- **One crash, not explained** (2026-12-18): one start ended inside Unity's own grouped drawing (GPU Resident Drawer, while drawing shadows), the only crash in six
+  days of testing. That test had squeezed the game onto one processor core while it was starting. It did not come back in 15 more starts like that, nor in 12 on
+  two cores, as a weak PC has. If it ever shows on a normal PC: `symbols.py` in the Steam project's tools names the place from the log.
 - **Pick your student** sits behind the photo on the profile card, with a small pencil on it. Clicking one picks it at once.
 - **Quit** is a red X at the top right of the main menu; it asks once.
 - **The shop** shows only chests, without side tabs, until there is something to sell for money.
