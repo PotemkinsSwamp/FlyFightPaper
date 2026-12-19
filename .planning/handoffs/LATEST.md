@@ -1,6 +1,8 @@
 # Latest FlyFightPaper handoffs
 
-START HERE for [Update 1 integration and boost carryover](handoff-2026-12-19-update-one-lane-continuity.md).
+START HERE for [automatic signature folds](handoff-2026-12-19-update-one-lane-signature-folds.md).
+
+Previous [Update 1 integration and boost carryover](handoff-2026-12-19-update-one-lane-continuity.md).
 
 Previous [Toybox reward previews](handoff-2026-12-19-update-one-lane-pass-preview.md).
 
