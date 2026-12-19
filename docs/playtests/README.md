@@ -1,5 +1,7 @@
 # Playtests
 
+- [2026-12-18 Robot Mode on the podium](2026-12-18-robot-mode.md)
+
 - [2026-12-18 Yo-Yo Pro on the podium](2026-12-18-yo-yo-pro.md)
 
 - [2026-12-18 Wind Me Up on the podium](2026-12-18-wind-me-up.md)

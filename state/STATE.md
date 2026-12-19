@@ -1,6 +1,7 @@
 # Update 1 vault only
 
 ## Since Alan last checked
+- [Robot Mode](../future/update-one/robot-mode/README.md) is ready for review. Play > Dev > Match > End with Robot Mode. Check the face opening, lighter cardboard and spring after each stop.
 - [Yo-Yo Pro](../future/update-one/yo-yo-pro/README.md) is ready for a local look. Play > Dev > Match > End with Yo-Yo Pro. Watch the pilot stop the yo-yo in the palm before each new throw.
 - [Wind Me Up](../future/update-one/wind-me-up/README.md) is a local podium draft. Play > Dev > Match > End with Wind Me Up. Check the smaller crank and salute.
 - [Looks artwork](../future/update-one/looks/README.md#card-art) now loads from Roblox in ThreeMaps. The two approved sheets cover 11 fold effects and eight skin and trail cards.

@@ -5,7 +5,7 @@ Three modes, voted on after each round: free-for-all (8 minutes or 20 folds), te
 
 ## Where it stands (2026-10-17)
 
-**ThreeMaps only.** [Wind Me Up](../../future/update-one/wind-me-up/README.md) and [Yo-Yo Pro](../../future/update-one/yo-yo-pro/README.md) are developer previews on the real first-place podium. The regular winner pool stays unchanged.
+**ThreeMaps only.** [Wind Me Up](../../future/update-one/wind-me-up/README.md), [Yo-Yo Pro](../../future/update-one/yo-yo-pro/README.md) and [Robot Mode](../../future/update-one/robot-mode/README.md) are developer previews on the real first-place podium. The regular winner pool stays unchanged.
 
 Round end ([decision](../decisions/2026-10-17-rounds-never-stop.md)): nobody leaves the room; planes hold still for
 the winners' moment (27 s, desks in `rounds.winner_desks`), then a safe vote lap through mode rings (keys 1/2/3) and

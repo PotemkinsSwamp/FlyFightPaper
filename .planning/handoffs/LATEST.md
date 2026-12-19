@@ -1,6 +1,8 @@
 # Latest FlyFightPaper handoffs
 
-START HERE for [Yo-Yo Pro](handoff-2026-12-18-update-one-lane-yo-yo-pro.md).
+START HERE for [Robot Mode](handoff-2026-12-18-update-one-lane-robot-mode.md).
+
+Previous [Yo-Yo Pro](handoff-2026-12-18-update-one-lane-yo-yo-pro.md).
 
 Previous [Wind Me Up](handoff-2026-12-18-update-one-lane-wind-me-up.md).
 
