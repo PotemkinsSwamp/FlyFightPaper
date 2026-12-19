@@ -108,6 +108,16 @@ def quarter(path, i):
 def art(name): return Image.open(UI / name).convert("RGBA")
 
 
+def weekly_deal():
+    """One picture for all seven weekly deals (Alan 2026-12-19): the shop's star over its yellow and red strips, "Weekly deal"."""
+    out, sheet = on_circle((art("shop/ready/icon-pass-star.png"), 0.62, 0, -0.2)), art("shopdeals/ready/strips.png")
+    for text, box, wide, y, size in (("Weekly", (416, 156, 816, 290), 420, 226, 92), ("deal", (0, 298, 406, 434), 330, 338, 92)):
+        strip = sheet.crop(box); strip = strip.resize((wide, round(wide * strip.height / strip.width)), Image.LANCZOS)
+        out.alpha_composite(strip, ((SIZE - wide) // 2, y))
+        cards.words(out, text, SIZE / 2, y + strip.height / 2, size, (255, 255, 255), box=wide - 70)
+    return out
+
+
 def pictures():
     """Picture name -> image."""
     out = {}
@@ -139,6 +149,7 @@ def pictures():
     for days in range(1, 8):  # the streak save: Codex's taped paper chain (.planning/products/streak), its days on the plate
         out[f"streak_save_{days}"] = lambda days=days: two_x(on_circle((art("shop/ready/icon-streak-chain.png"), inside(art("shop/ready/icon-streak-chain.png"), 0.44), 0, 0)),
                                                              f"{days} day" + "s" * (days > 1))
+    out["weekly_deal"] = weekly_deal
     out["match_double"] = lambda: two_x(on_circle((art("shop/ready/icon-paper-pile.png"), 0.8, -0.06, 0.03), (art("shop/ready/icon-pass-star.png"), 0.45, 0.17, -0.16)))
     return out
 
@@ -149,6 +160,7 @@ def picture_for(product):
     if key.startswith("gift_"): key = key[5:]
     if key.startswith(("xp_boost", "paper_boost")): return key.rsplit("_", 1)[0]
     if key.startswith("match_double"): return "match_double"
+    if key.startswith("deal_"): return "weekly_deal"
     return key
 
 

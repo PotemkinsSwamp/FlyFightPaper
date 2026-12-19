@@ -78,7 +78,7 @@ def rows():
             add(key, f"{item['name']} {family.title()}", f"The {item['name']} {family} for your plane." if family == "skin" else f"The {item['name']} trail behind your plane.", looks["tiers"][tier]["robux"], key)
         elif benefit == "look_deal":  # one for each kind and rarity, used again every week (docs/systems/economy-and-shop.md)
             _, family, tier = key.split("_")
-            add(key, f"Weekly deal: {tier.title()} {family.title()}", f"This week's price for the {tier} {family} you picked in the shop.", p["approved_robux_price"], key)
+            add(key, f"Weekly deal: {tier.title()} {family.title()}", f"This week's price for the {tier} {family} you picked in the shop.", p["approved_robux_price"], "weekly_deal")
         elif benefit == "part_unlock":
             part = parts[p["catalog_id"]]
             add(key, part["name"], f"Unlock the {part['name']} for your plane.", part_robux(part["paper_price"], 0), key)

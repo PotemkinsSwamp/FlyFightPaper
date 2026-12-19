@@ -681,7 +681,7 @@ function Runtime:sayChallenge(key,said)
  local loser=self.engine.round and self.engine.round.participants[win.loser]
  if loser then self:countChallenge(key,said,loser) end
 end
--- Bots say yes after a moment, no answer counts as no, and once a round one bot asks a player: the bot that player has had the most folds with.
+-- Bots say yes after a moment, no answer counts as no, and in about one round in three one bot asks a player: the bot that player has had the most folds with.
 function Runtime:stepChallenges()
  local now=self.engine.now
  if self.engine.phase~="ACTIVE" or not self.challenges then return end
@@ -1089,7 +1089,7 @@ function Runtime:begin(mode)
  self.friendPaper={};self.friendsSeen={};self.friendCounts={};self.giftWaiting={};self.tallyCounts={}
  self.challenges={};self.asked={};self.challengeWins={}
  self.reacts={};self.botReacts={}
- self.botAsksAt=self.engine.now+math.random(CHALLENGE.bot_from_seconds,CHALLENGE.bot_to_seconds)
+ self.botAsksAt=if math.random()<CHALLENGE.bot_chance then self.engine.now+math.random(CHALLENGE.bot_from_seconds,CHALLENGE.bot_to_seconds) else nil
  self.startShots=self.combat.totalFired;self.startHits=self.combat.totalHits
  -- Rounds never stop (Alan 2026-10-17): planes already in the room carry on into this round.
  self.flight.records={};self.flight.active=true;self.bots.enabled=true;self.combat.enabled=true

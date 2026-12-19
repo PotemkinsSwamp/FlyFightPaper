@@ -870,8 +870,9 @@ return JSONTypes.map({
         }),
         ["camera_flick_release"] = 5.296,
         ["challenge"] = JSONTypes.map({
-            ["_comment"] = "Challenges between two enemies (docs/plan/PLAYER-INTERACTION-PLAN.md piece 6): how long the server waits for an answer (the screen asks for 15 s), and when in a round one bot asks a player.",
+            ["_comment"] = "Challenges between two enemies (docs/plan/PLAYER-INTERACTION-PLAN.md piece 6): how long the server waits for an answer (the screen asks for 15 s), the share of rounds in which one bot asks a player (every round until Alan 2026-12-19: \034challenging a little too much, a little annoying\034), and when.",
             ["answer_seconds"] = 18,
+            ["bot_chance"] = 0.33,
             ["bot_from_seconds"] = 60,
             ["bot_to_seconds"] = 240,
         }),
@@ -993,8 +994,8 @@ return JSONTypes.map({
             ["turn"] = 3,
         }),
         ["reactions"] = JSONTypes.map({
-            ["_comment"] = "A crayon drawing sent as a paper airplane (docs/plan/PLAYER-INTERACTION-PLAN.md piece 5): a fold gives both pilots one each for the other. How often a bot sends one after a fold, how often it answers one, how many seconds it takes, and which ones it picks when it was folded and when it did the folding.",
-            ["bot_answers"] = 0.5,
+            ["_comment"] = "A crayon drawing sent as a paper airplane (docs/plan/PLAYER-INTERACTION-PLAN.md piece 5): a fold gives both pilots one each for the other. How often a bot sends one after a fold, how often it answers one, how many seconds it takes, and which ones it picks when it was folded and when it did the folding. (0.25 and 0.5 until Alan 2026-12-19: \034reacting a little too much\034.)",
+            ["bot_answers"] = 0.25,
             ["bot_folded"] = JSONTypes.array({
                 [1] = "angry",
                 [2] = "crying",
@@ -1007,7 +1008,7 @@ return JSONTypes.map({
                 [3] = "respect",
             }),
             ["bot_from_seconds"] = 2,
-            ["bot_sends"] = 0.25,
+            ["bot_sends"] = 0.1,
             ["bot_to_seconds"] = 5,
             ["kinds"] = JSONTypes.array({
                 [1] = "angry",

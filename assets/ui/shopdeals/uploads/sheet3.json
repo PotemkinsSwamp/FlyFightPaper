@@ -1,0 +1,24 @@
+{
+  "path": "operations/37d67e7d-bda1-4bbb-be0e-ab71b816c099",
+  "operationId": "37d67e7d-bda1-4bbb-be0e-ab71b816c099",
+  "done": true,
+  "response": {
+    "path": "assets/71380666927146",
+    "revisionId": "1",
+    "revisionCreateTime": "2026-12-19T23:24:36.771Z",
+    "assetId": "71380666927146",
+    "displayName": "shop paper sheet3",
+    "description": "Retained FlyFightPaper classroom art, resized to a shared 1024-pixel atlas.",
+    "assetType": "Image",
+    "creationContext": {
+      "creator": {
+        "userId": "52064999"
+      }
+    },
+    "moderationResult": {
+      "moderationState": "Reviewing"
+    },
+    "state": "Active",
+    "isPublished": true
+  }
+}
