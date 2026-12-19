@@ -25,7 +25,8 @@ return function(Plush,setTime)
     local parts,rest={},{}
     for _,part in model.Appearance:GetChildren() do
         local name=part.Name:match("^Skin%-(.+)")
-        if name and part:IsA("MeshPart") then
+        -- Weapon cuffs and pads are separate attachments, outside the facial rig.
+        if name and not name:match("^Paw%d") and part:IsA("MeshPart") then
             parts[name]=part
             rest[name]={root.CFrame:ToObjectSpace(part.CFrame),part.Size}
             assert(not part.CanCollide and not part.CanTouch and not part.CanQuery)
@@ -100,7 +101,22 @@ return function(Plush,setTime)
         assert(tickAt(123.68)>.8 and heart.EmissiveStrength>1,"combo during look")
         model:SetAttribute("State","DESK")
         assert(tickAt(123.76)<-.95,"respawn")
-        return {snaps=snaps,lick=lick,earTravel=high-low,peakGlow=strength}
+        local range=0
+        model:SetAttribute("Health",model:GetAttribute("MaxHealth"))
+        for i=1,900 do
+            tickAt(124+i/60)
+            range=math.max(range,(joint("tongue").Position-rest.tongue[1].Position).Magnitude/rest.body[2].Z)
+        end
+        assert(range>.08,"idle lick")
+        model:SetAttribute("State","FLYING")
+        model:SetAttribute("Health",1)
+        for i=1,45 do tickAt(139+i/60) end
+        local gap=(joint("rightLip").Position-rest.rightLip[1].Position).Magnitude
+        assert(gap>rest.body[2].Z*.005,"damage seam")
+        model:SetAttribute("Health",model:GetAttribute("MaxHealth"))
+        tickAt(140)
+        assert((joint("rightLip").Position-rest.rightLip[1].Position).Magnitude<.001,"repaired seam")
+        return {snaps=snaps,lick=lick,idle=range,tear=gap,earTravel=high-low,peakGlow=strength}
     end)
     rider.plushPassing=before
     Plush.clear(model)

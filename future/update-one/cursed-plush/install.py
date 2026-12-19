@@ -35,6 +35,34 @@ def install(here,module,patch):
     code=(art/'Motion.luau').read_text('utf8')
     after(fx,'local SkinShapes = {}','local Plush=(function()\n'+code+'\nend)()\nNoobRider.plushPassing=Plush.passing')
     after('NoobRider','function Rider.passing(shooter, a, b)','    if Rider.plushPassing then Rider.plushPassing(shooter,a,b,NEAR_SHOT) end')
+    sizes=json.loads((here/'toybox-sizes.json').read_text())
+    assert set(sizes)=={'toybox_wind_up_rex','toybox_cursed_plush'}
+    for rows in sizes.values():
+        assert len(rows)==6 and all(len(row['wings'])==6 and len(row['nose'])==5 and len(row['tail'])==5 for row in rows.values())
+    after('SkinFit','local Sizes = require(Generated:WaitForChild("SkinSizes")).skins',"""-- Match the plain chase silhouette. Keep the shared catalogue immutable.
+if game.PlaceId==0 and game:GetService("RunService"):IsStudio() and game:GetService("RunService"):IsClient() then
+    Sizes=table.clone(Sizes)
+    for id,rows in game:GetService("HttpService"):JSONDecode([=[TOY_SIZES]=]) do
+        Sizes[id]=rows
+    end
+end""".replace('TOY_SIZES',json.dumps(sizes,separators=(',',':'))))
+    intro='function SkinShapes.step(t, eye, near)'
+    edit(fx,intro,"""-- Only the Flight Pass calls this, on its own stationary WorldModel.
+-- Keep previews out of the live pilot list, damage, sounds and scoring.
+function SkinShapes.toyPreview(model,id)
+    if id~="toybox_wind_up_rex" and id~="toybox_cursed_plush" then return end
+    local parts,placed={},{}
+    for name in Shapes[id].pieces do
+        local part=model.Appearance:FindFirstChild("Skin-"..name)
+        if not part or not part.Anchored then return end
+        parts[name]=part
+        placed[name]={part.CFrame,part.Size}
+    end
+    if id=="toybox_wind_up_rex" then return Rex.preview(parts,placed) end
+    return Plush.preview(model,parts,placed)
+end
+
+"""+intro)
     after(fx,'    Rex.clear(model)','    Plush.clear(model)')
     after(fx,'    Rex.step()','    Plush.step()')
     after(fx,'local function meshOf(id)','    local localPlush=type(id)=="string" and id:sub(1,6)=="Plush_"')

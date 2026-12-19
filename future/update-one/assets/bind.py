@@ -67,7 +67,7 @@ def bind(name,s):
 end
 
 ''')
-        span('-- A single material is shared','function Rex.clear(model)','''function Rex.finish(part)
+        span('-- A single material is shared','local function ease(x)','''function Rex.finish(part)
     script:WaitForChild("RexMaterial"):Clone().Parent=part
 end
 

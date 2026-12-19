@@ -40,7 +40,7 @@ function Rex.clear(model)
     worn[model]=nil
 end
 
-function Rex.attach(model,parts,placed)
+local function pivots(parts,placed)
     local body=placed.body
     local unit=body[2].Z/479
     local origin=body[1].Position-Vector3.new(0,26.5,239.5)*unit
@@ -49,7 +49,11 @@ function Rex.attach(model,parts,placed)
         local rest=placed[name][1]
         return {weld=parts[name]:FindFirstChildOfClass("Weld"),pivot=pivot,offset=pivot:ToObjectSpace(rest),rest=rest}
     end
-    local jaw,key=joint("jaw",132,-10),joint("key",262,37)
+    return joint("jaw",132,-10),joint("key",262,37)
+end
+
+function Rex.attach(model,parts,placed)
+    local jaw,key=pivots(parts,placed)
     if jaw.weld and key.weld then
         worn[model]={jaw=jaw,key=key,seen=0}
     end
@@ -76,6 +80,22 @@ local function snap(t)
     if x<.151 then return 18-24*ease((x-.111)/.04) end
     if x<.211 then return -6 end
     return -6+6*ease((x-.211)/.039)
+end
+
+local function pose(jaw,key,t,remaining)
+    if t<WIND then
+        return jaw.rest,key.pivot*CFrame.Angles(0,wind(t)*math.pi*2,0)*key.offset
+    end
+    local bite=if t<RELEASE then 0 else snap(t-RELEASE)
+    return jaw.pivot*CFrame.Angles(-math.rad(bite*ease(remaining/.08)),0,0)*jaw.offset,key.rest
+end
+
+function Rex.preview(parts,placed)
+    local jaw,key=pivots(parts,placed)
+    return function(t)
+        local age=t%11
+        parts.jaw.CFrame,parts.key.CFrame=pose(jaw,key,age,10-age)
+    end
 end
 
 local function stop(s)
@@ -112,14 +132,7 @@ function Rex.step()
         if not s.started then continue end
         if now>=s.untilTime then stop(s) continue end
         local t=math.max(0,now-s.started)
-        if t<WIND then
-            s.jaw.weld.C0=s.jaw.rest
-            s.key.weld.C0=s.key.pivot*CFrame.Angles(0,wind(t)*math.pi*2,0)*s.key.offset
-        else
-            s.key.weld.C0=s.key.rest
-            local bite=if t<RELEASE then 0 else snap(t-RELEASE)
-            s.jaw.weld.C0=s.jaw.pivot*CFrame.Angles(-math.rad(bite*ease((s.untilTime-now)/.08)),0,0)*s.jaw.offset
-        end
+        s.jaw.weld.C0,s.key.weld.C0=pose(s.jaw,s.key,t,s.untilTime-now)
     end
 end
 return Rex

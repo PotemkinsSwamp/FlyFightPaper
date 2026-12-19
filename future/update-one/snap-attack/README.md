@@ -12,4 +12,4 @@ Run `python -B particles.py` with the Rex art dependencies. This reuses Rex's me
 
 ## Review
 
-Run Checks.luau on a disposable Studio client. See the [playtest](../../../docs/playtests/2026-12-16-snap-attack.md). Before release, replace the local texture and mesh paths, profile multiple simultaneous effects, and review phone visibility and the connected-stroke fallback under memory pressure.
+Run Checks.luau on a disposable Studio client. See the [playtest](../../../docs/playtests/2026-12-16-snap-attack.md). The bound rehearsal uses the approved Roblox assets. Above 170, 320 and 620 studs the mesh updates at 20, 10 and 6 Hz respectively. Stagger the updates across planes and keep the trail attached between them. See the [crowded test](../../../docs/playtests/2026-12-19-toybox-polish.md). Check a physical phone and the connected-stroke fallback under memory pressure before release.

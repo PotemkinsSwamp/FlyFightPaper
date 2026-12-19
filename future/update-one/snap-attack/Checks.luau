@@ -15,7 +15,7 @@ return function()
                 assert(s.plume and #s.clockwork==10,"missing piece")
                 for n=1,50 do
                     local at=CFrame.new(0,-730,0)*CFrame.Angles(0,.04*n,0)*CFrame.new(0,0,53)*CFrame.Angles(0,0,n*.049)
-                    local eye=at*Vector3.new(0,9,if i%2==0 then 20 else 220)
+                    local eye=at*Vector3.new(0,9,if i==2 then 20 elseif i==3 then 220 elseif i==4 then 460 else 850)
                     fx.step(s,n/40,at,1,eye)
                     assert((s.curve[0].f.Position-at.Position).Magnitude<.01,"detached nozzle")
                 end

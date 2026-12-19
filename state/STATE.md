@@ -2,6 +2,8 @@
 
 ## Since Alan last checked
 
+- [Toybox finale](../docs/playtests/2026-12-19-toybox-polish.md) now uses the measured skin sizes, animated sets and matching mystery silhouettes. Test the final stages in Flight Pass. Foreground and phone performance remain open.
+
 - The [eight signature folds](../docs/playtests/2026-12-19-signature-folds.md) are available to skin owners in ThreeMaps. Equip one under Hangar > Customize > Looks > Fold Effects.
 
 - [Toybox Takeover](../future/update-one/README.md) has all five approved emote icons on Roblox. The classroom spotlight and Flight Lab backgrounds, skin framing and Soul Snare revisions are in the existing ThreeMaps FlightTest.

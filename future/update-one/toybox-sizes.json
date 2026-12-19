@@ -1,0 +1,294 @@
+{
+  "toybox_wind_up_rex": {
+    "body_standard": {
+      "nose": {
+        "nose_4": 0.953,
+        "nose_3": 1.028,
+        "nose_1": 1.044,
+        "nose_5": 0.992,
+        "nose_2": 0.94
+      },
+      "tail": {
+        "tail_2": 0.999,
+        "tail_3": 1.075,
+        "tail_1": 0.999,
+        "tail_5": 0.999,
+        "tail_4": 0.999
+      },
+      "wings": {
+        "wings_2": 0.859,
+        "wings_0": 0.967,
+        "wings_3": 0.903,
+        "wings_4": 1.067,
+        "wings_5": 0.814,
+        "wings_1": 0.734
+      }
+    },
+    "body_slim": {
+      "nose": {
+        "nose_4": 0.965,
+        "nose_3": 1.041,
+        "nose_1": 1.041,
+        "nose_5": 1.005,
+        "nose_2": 0.958
+      },
+      "tail": {
+        "tail_2": 1.002,
+        "tail_3": 1.074,
+        "tail_1": 1.002,
+        "tail_5": 1.002,
+        "tail_4": 1.004
+      },
+      "wings": {
+        "wings_2": 0.868,
+        "wings_0": 0.958,
+        "wings_3": 0.903,
+        "wings_4": 1.078,
+        "wings_5": 0.825,
+        "wings_1": 0.717
+      }
+    },
+    "body_heavy": {
+      "nose": {
+        "nose_4": 0.932,
+        "nose_3": 1.038,
+        "nose_1": 1.06,
+        "nose_5": 0.992,
+        "nose_2": 0.916
+      },
+      "tail": {
+        "tail_2": 1,
+        "tail_3": 1.034,
+        "tail_1": 1,
+        "tail_5": 1,
+        "tail_4": 1.005
+      },
+      "wings": {
+        "wings_2": 0.828,
+        "wings_0": 0.974,
+        "wings_3": 0.947,
+        "wings_4": 1.009,
+        "wings_5": 0.841,
+        "wings_1": 0.786
+      }
+    },
+    "body_standard_mk2": {
+      "nose": {
+        "nose_4": 0.953,
+        "nose_3": 1.033,
+        "nose_1": 1.05,
+        "nose_5": 0.993,
+        "nose_2": 0.948
+      },
+      "tail": {
+        "tail_2": 1.001,
+        "tail_3": 1.07,
+        "tail_1": 1.001,
+        "tail_5": 1.001,
+        "tail_4": 1.001
+      },
+      "wings": {
+        "wings_2": 0.86,
+        "wings_0": 0.971,
+        "wings_3": 0.909,
+        "wings_4": 1.068,
+        "wings_5": 0.823,
+        "wings_1": 0.748
+      }
+    },
+    "body_slim_mk2": {
+      "nose": {
+        "nose_4": 0.965,
+        "nose_3": 1.041,
+        "nose_1": 1.041,
+        "nose_5": 1.005,
+        "nose_2": 0.958
+      },
+      "tail": {
+        "tail_2": 1.002,
+        "tail_3": 1.074,
+        "tail_1": 1.002,
+        "tail_5": 1.002,
+        "tail_4": 1.004
+      },
+      "wings": {
+        "wings_2": 0.868,
+        "wings_0": 0.958,
+        "wings_3": 0.903,
+        "wings_4": 1.078,
+        "wings_5": 0.825,
+        "wings_1": 0.717
+      }
+    },
+    "body_heavy_mk2": {
+      "nose": {
+        "nose_4": 0.933,
+        "nose_3": 1.038,
+        "nose_1": 1.06,
+        "nose_5": 0.993,
+        "nose_2": 0.916
+      },
+      "tail": {
+        "tail_2": 1,
+        "tail_3": 1.039,
+        "tail_1": 1,
+        "tail_5": 1,
+        "tail_4": 1.003
+      },
+      "wings": {
+        "wings_2": 0.785,
+        "wings_0": 0.917,
+        "wings_3": 0.872,
+        "wings_4": 0.966,
+        "wings_5": 0.783,
+        "wings_1": 0.758
+      }
+    }
+  },
+  "toybox_cursed_plush": {
+    "body_standard": {
+      "nose": {
+        "nose_4": 0.951,
+        "nose_3": 1.03,
+        "nose_1": 1.049,
+        "nose_5": 0.996,
+        "nose_2": 0.943
+      },
+      "tail": {
+        "tail_2": 1,
+        "tail_3": 1.074,
+        "tail_1": 1,
+        "tail_5": 1,
+        "tail_4": 1
+      },
+      "wings": {
+        "wings_2": 0.913,
+        "wings_0": 1.029,
+        "wings_3": 0.964,
+        "wings_4": 1.137,
+        "wings_5": 0.866,
+        "wings_1": 0.782
+      }
+    },
+    "body_slim": {
+      "nose": {
+        "nose_4": 0.96,
+        "nose_3": 1.03,
+        "nose_1": 1.037,
+        "nose_5": 0.995,
+        "nose_2": 0.959
+      },
+      "tail": {
+        "tail_2": 1.001,
+        "tail_3": 1.063,
+        "tail_1": 1.001,
+        "tail_5": 1.001,
+        "tail_4": 1.002
+      },
+      "wings": {
+        "wings_2": 0.92,
+        "wings_0": 1.022,
+        "wings_3": 0.964,
+        "wings_4": 1.143,
+        "wings_5": 0.878,
+        "wings_1": 0.76
+      }
+    },
+    "body_heavy": {
+      "nose": {
+        "nose_4": 0.931,
+        "nose_3": 1.042,
+        "nose_1": 1.061,
+        "nose_5": 0.994,
+        "nose_2": 0.915
+      },
+      "tail": {
+        "tail_2": 1,
+        "tail_3": 1.035,
+        "tail_1": 1,
+        "tail_5": 1,
+        "tail_4": 1.007
+      },
+      "wings": {
+        "wings_2": 0.88,
+        "wings_0": 1.034,
+        "wings_3": 1.008,
+        "wings_4": 1.073,
+        "wings_5": 0.894,
+        "wings_1": 0.836
+      }
+    },
+    "body_standard_mk2": {
+      "nose": {
+        "nose_4": 0.951,
+        "nose_3": 1.031,
+        "nose_1": 1.05,
+        "nose_5": 0.999,
+        "nose_2": 0.947
+      },
+      "tail": {
+        "tail_2": 1.002,
+        "tail_3": 1.071,
+        "tail_1": 1.002,
+        "tail_5": 1.002,
+        "tail_4": 1.002
+      },
+      "wings": {
+        "wings_2": 0.917,
+        "wings_0": 1.034,
+        "wings_3": 0.969,
+        "wings_4": 1.14,
+        "wings_5": 0.877,
+        "wings_1": 0.795
+      }
+    },
+    "body_slim_mk2": {
+      "nose": {
+        "nose_4": 0.96,
+        "nose_3": 1.03,
+        "nose_1": 1.037,
+        "nose_5": 0.995,
+        "nose_2": 0.959
+      },
+      "tail": {
+        "tail_2": 1.001,
+        "tail_3": 1.063,
+        "tail_1": 1.001,
+        "tail_5": 1.001,
+        "tail_4": 1.002
+      },
+      "wings": {
+        "wings_2": 0.92,
+        "wings_0": 1.022,
+        "wings_3": 0.964,
+        "wings_4": 1.143,
+        "wings_5": 0.878,
+        "wings_1": 0.76
+      }
+    },
+    "body_heavy_mk2": {
+      "nose": {
+        "nose_4": 0.931,
+        "nose_3": 1.039,
+        "nose_1": 1.06,
+        "nose_5": 0.992,
+        "nose_2": 0.913
+      },
+      "tail": {
+        "tail_2": 1,
+        "tail_3": 1.036,
+        "tail_1": 1,
+        "tail_5": 1,
+        "tail_4": 1.003
+      },
+      "wings": {
+        "wings_2": 0.836,
+        "wings_0": 0.977,
+        "wings_3": 0.93,
+        "wings_4": 1.028,
+        "wings_5": 0.834,
+        "wings_1": 0.807
+      }
+    }
+  }
+}

@@ -104,7 +104,11 @@ local glintColors=ColorSequence.new({ColorSequenceKeypoint.new(0,gold),
     ColorSequenceKeypoint.new(.58,hot),ColorSequenceKeypoint.new(1,gold)})
 local glintAlpha=NumberSequence.new({NumberSequenceKeypoint.new(0,1),
     NumberSequenceKeypoint.new(.59,.07),NumberSequenceKeypoint.new(1,1)})
+-- Stagger distant mesh updates so a full lobby never rebuilds on one beat.
+local phase=0
 function Snap.start(s,plane)
+    phase=(phase+.618033989)%1
+    s.meshPhase=phase
     s.clockwork,s.curve,s.dust,s.spark={}, {}, {}, {}
     s.plane=plane
     for i=0,N do s.curve[i]={} end
@@ -271,8 +275,11 @@ end
 
 function Snap.step(s,now,frame,eye)
     if s.ended then return end
-    if not s.previewSpeed and eye and (frame.Position-eye).Magnitude>170 then
-        if now<(s.nextClock or 0) and s.plume and s.curve[0].f then
+    local range=if eye and not s.previewSpeed then (frame.Position-eye).Magnitude else 0
+    if range>170 then
+        local rate=if range>620 then 6 elseif range>320 then 10 else 20
+        local tickIndex=math.floor(now*rate+s.meshPhase)
+        if s.meshRate==rate and s.meshTick==tickIndex and s.plume and s.curve[0].f then
             -- Keep the nozzle and hardware glued to this frame even between
             -- distant shape updates. Preserve the relative positions of the particles.
             local delta=frame*s.anchor.CFrame:Inverse()
@@ -283,7 +290,9 @@ function Snap.step(s,now,frame,eye)
             for _,dot in s.dust do dot.CFrame=delta*dot.CFrame end
             return
         end
-        s.nextClock=now+.05
+        s.meshRate,s.meshTick=rate,tickIndex
+    else
+        s.meshRate=nil
     end
     if s.previewSpeed then eye=nil end
     local t=now-s.start

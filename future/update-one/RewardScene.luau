@@ -173,6 +173,7 @@ local function plane(s,row)
         end
         return
     end
+    local motion=not game:GetService("GuiService").ReducedMotionEnabled and require(cameraFolder.SkinShapes).toyPreview(model,skin)
     local center,size=model:GetBoundingBox()
     local unit=math.max(size.X,size.Z)
     if trail then
@@ -188,14 +189,27 @@ local function plane(s,row)
         local tilt=.93+.19*math.cos(t*1.16)
         local target=center.Position
         local distance=unit*1.91
+        if motion then motion(t) end
         if s.effect then
             local first=row.id=="toybox_rush_hour"
             local show=if first then 1 else .5-.5*math.cos(t*1.15)
             local reach=s.effect.tail.Z+s.effect.length-target.Z
             target+=V(0,0,math.max(0,reach-size.Z*.5)*.45*show)
-            angle=if first then -.96+.23*math.sin(.9*t) else 2.64-1.77*show
-            tilt=.72-.27*show
-            distance+=math.max(0,reach-unit*.31)*.87*show
+            -- Hold a front quarter view through the wind-up and first bite.
+            -- Pull back for the wake, then ease back to the toy.
+            if motion then
+                local cycle=if skin=="toybox_wind_up_rex" then 11 else 15
+                local progress=math.clamp((t%cycle-3.2)/(cycle-3.2),0,1)
+                show=math.sin(progress*math.pi)^2
+                target=center.Position+V(0,0,math.max(0,reach-size.Z*.5)*.46*show)
+                angle=2.49+.16*math.sin(1.52*t)-1.62*show
+                tilt=.52+.13*math.cos(t*1.4)-.14*show
+                distance=unit*1.48+math.max(0,reach-unit*.22)*.72*show
+            else
+                angle=if first then -.96+.23*math.sin(.9*t) else 2.64-1.77*show
+                tilt=.72-.27*show
+                distance+=math.max(0,reach-unit*.31)*.87*show
+            end
         end
         cam.CFrame=C(target)*R(0,angle,0)*R(-tilt,0,0)*C(0,0,distance)*R(0,0,roll)
         if s.effect then s.effect:step(dt,cam) end

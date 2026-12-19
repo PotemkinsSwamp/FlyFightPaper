@@ -23,4 +23,4 @@ Keep this in the Update 1 worktree. Set NODE_PATH to the [Playmat](../playmat/RE
 
 ## Before release
 
-This is a local cosmetic trial. The server still uses the regular plane's collision shape. Run the full chase-size and clearance checks across builds before shipping. Measure phone memory and frame rate in a busy lobby. Replace the local paths and trial material loader with approved Roblox assets. [Snap Attack](../snap-attack/README.md) now shares the Stage 50 grant.
+This is a local cosmetic trial. The server still uses the regular plane's collision shape. The saved rehearsal uses the approved Roblox assets. See the [chase measurements, animation tests and 12-plane run](../../../docs/playtests/2026-12-19-toybox-polish.md). Check weapon and booster clearance across legal builds, then measure foreground and physical phone performance before release. [Snap Attack](../snap-attack/README.md) now shares the Stage 50 grant.

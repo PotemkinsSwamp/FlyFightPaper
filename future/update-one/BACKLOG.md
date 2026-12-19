@@ -29,7 +29,8 @@ Start with the [milestone lineup](TOYBOX-PROPOSAL.md), [current sheet](album/Mil
 - [x] [Playmat](playmat/README.md) is available for Free Stage 25 in FlightTest. Alan approved the printed plane.
 - [x] [Rush Hour](rush-hour/README.md) is on Premium 25 in the same local trial. Alan approved the pairing after the traffic speed pass.
 - [x] Build [Wind-Up Rex](wind-up-rex/README.md) at Free 50 in FlightTest. Try Dev > Match > Preview Rex combo. Alan is reviewing the revised metal finish, tapered snout and red brackets.
-- [ ] Finish the [release checks](wind-up-rex/README.md#before-release) for Rex. Check it in a crowded lobby too.
+- [x] [Measure Rex and Plush](../../docs/playtests/2026-12-19-toybox-polish.md) and test all 12 pilots wearing Rex. Use the gameplay motion in both Stage 50 previews.
+- [ ] Finish the [release checks](wind-up-rex/README.md#before-release) for Rex, including real phone performance and weapon clearance.
 - [x] Build [Snap Attack](snap-attack/README.md) with the Free Stage 50 set. Alan accepted the faster hardware.
 - [x] First [Cursed Plush model](cursed-plush/README.md) in ThreeMaps FlightTest. Review the folded fins, moving ears, heartbeat and look-back in a live chase.
 - [x] Bundle [Loose Threads](loose-threads/README.md) with Cursed Plush at Premium 50 in FlightTest.
@@ -41,7 +42,7 @@ Start with the [milestone lineup](TOYBOX-PROPOSAL.md), [current sheet](album/Mil
 - [x] Build [Looks](looks/README.md) with rarity dividers and live previews in ThreeMaps.
 - [x] Prototype the [signature folds](../../docs/decisions/2026-12-18-looks.md) and upload the approved [Looks prints](looks/README.md#card-art).
 - [x] [Automatic signature folds](../../docs/playtests/2026-12-19-signature-folds.md) for old and new owners. Checked the reward sheet and Looks on desktop and simulated phone.
-- [ ] Retest idle lick, awakening and damage states. Keep mystery art and mixed-build tests on the list.
+- [x] Retest idle lick, awakening, damage and repair. Check the silhouettes in both the pass and Looks and exercise 72 mixed builds.
 
 - [x] Apply the [podium roles and balancing swaps](../../docs/decisions/2026-12-18-toybox-podium-and-previews.md). [Test earning and equipping all five emotes](../../docs/playtests/2026-12-19-toybox-grants.md), TV previews, normal podium selection and Mint Condition.
 - [x] [Framed reward previews and Secret teaser](../../docs/playtests/2026-12-19-pass-preview.md) in FlightTest. Only cosmetics open hover previews.

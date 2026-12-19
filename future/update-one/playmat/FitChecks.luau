@@ -23,7 +23,7 @@ assert(module.dressPreview(model,key),"sheet could not load")
 local painted,animated,markers=0,0,0
 for _,p in holder:GetChildren() do
  if p:GetAttribute("Region")=="sticker" then markers+=1 assert(p.Transparency==1) continue end
- assert(p.TextureID:find("Playmat.png",1,true) and p:GetAttribute("Skin")==key,p.Name)
+ assert(p.TextureID==require(r.Shared.LooksRules).item("toybox_playmat").picture and p:GetAttribute("Skin")==key,p.Name)
  painted+=1
  if p.Name:find("wings") and p.Name:find("paper") then
   local count=0
@@ -35,7 +35,7 @@ end
 assert(animated==12 and painted==93)
 assert(module.dressPreview(model,nil))
 for _,p in holder:GetChildren() do
- assert(not p:FindFirstChild("SkinLayer") and not p.TextureID:find("Playmat.png",1,true),p.Name)
+ assert(not p:FindFirstChild("SkinLayer") and p.TextureID~=require(r.Shared.LooksRules).item("toybox_playmat").picture,p.Name)
 end
 result={total=n,printed=painted,wings=animated,team=markers}
 end)

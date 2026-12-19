@@ -59,6 +59,7 @@ end
 -- The two review sheets share the binder's creased fibre edge. Keep their
 -- cells local to Looks. Unrevealed Secrets must never use a visible swatch.
 local printIndex=LOOKS_PRINT_INDEX
+local plushShadow="TOYBOX_SHADOW"
 function Customize.foldPrint(id)
     local cell=printIndex[id]
     if cell then return cell[1],Vector2.new(cell[2],cell[3]),Vector2.new(336,168) end
@@ -67,7 +68,8 @@ local function printCard(ctx,card,item,slot,mystery)
     local sheet,cell,offset
     local print=printIndex[item.id]
     if mystery then
-        if item.mystery then sheet="rbxassetid://"..item.mystery end
+        if item.id=="toybox_cursed_plush" then sheet=plushShadow
+        elseif item.mystery then sheet="rbxassetid://"..item.mystery end
     elseif print then
         sheet=print[1]
         cell=Vector2.new(336,168)
@@ -79,6 +81,7 @@ local function printCard(ctx,card,item,slot,mystery)
         local picture=ctx.ui.image(card,"Print",sheet,25,18,236,119)
         picture.ImageRectSize,picture.ImageRectOffset=cell or Vector2.zero,offset or Vector2.zero
         picture.ScaleType=Enum.ScaleType.Fit
+        picture.ImageColor3=if sheet==plushShadow then Color3.new() else Color3.new(1,1,1)
         picture.ZIndex=2
     else
         caption(ctx.ui,card,"Unknown","?",30,19,226,114,77,true)
@@ -284,7 +287,7 @@ local function drawLooks(content,ctx)
         backdrop.ClipsDescendants=true
         local skin=Customize.shownSkin(ctx)
         ctx.preview(ctx.draft,{x,y,w,h},nil,true,nil,content,skin,slot=="trail" and (chosen or "") or nil,
-            secret and (selected.mystery or true) or nil,slot=="fold" and chosen or nil)
+            secret and (if chosen=="toybox_cursed_plush" then plushShadow else selected.mystery or true) or nil,slot=="fold" and chosen or nil)
     end
     local function wear()
         reset()

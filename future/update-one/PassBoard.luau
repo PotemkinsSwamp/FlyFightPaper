@@ -157,12 +157,20 @@ return function(gui,home,chests)
         text(c,words,20,1,w-40,h-3,size,true)
         return c
     end
+    -- Move the live header clear of Roblox's controls without restarting
+    -- the preview or discarding the stage being inspected on resize.
+    local function positionHeader(compact)
+        if not body or not body.Parent then return end
+        body.PassLogo.Position=UDim2.fromOffset((compact and 20 or 370)+833/2,6+173/2)
+        body.PassBack.Position=UDim2.fromOffset((compact and 890 or 64)+292/2,42+105/2)
+    end
+    UI.onPhone(positionHeader)
     local function header()
-        local compact=UI.isPhone()
-        image(body,"PassLogo","Logo",compact and 20 or 370,6,833,173)
-        nav("PassBack",mode=="book" and "Back" or "Rewards","blue",compact and 890 or 64,42,292,105,function()
+        image(body,"PassLogo","Logo",0,6,833,173)
+        nav("PassBack",mode=="book" and "Back" or "Rewards","blue",0,42,292,105,function()
             if mode=="book" then home() else go("book") end
         end)
+        positionHeader(UI.isPhone())
         local name=sheet(body,"Season",1230,28,603,128,cream,1)
         image(name,"Star",A.results.goldStar,26,28,67,67,-9)
         text(name,"Toybox Takeover",104,6,460,64,51,true)
@@ -243,6 +251,8 @@ return function(gui,home,chests)
         text(card,row.mystery and "Secret prize" or row.name,761,132,630,85,65,true)
         local role=if row.role=="leader" then "1st place" else "2nd or 3rd place"
         local label=if row.emote then role.." emote" elseif row.extraPaper then "Fold effect + "..num(row.extraPaper).." Paper" else row.label
+        local set=row.bundle=="toybox_snap_attack" or row.bundle=="toybox_loose_threads"
+        if set then label=if track==2 then "Secret skin" else "Legendary skin" end
         text(card,label.."    /    "..num(Pass.threshold[item]).." pass XP",754,231,644,57,39)
         local bonus=track==1 and Titles.at(item)
         local msg=if row.mystery then "We took the batteries out."
@@ -256,14 +266,26 @@ return function(gui,home,chests)
             elseif row.id=="toybox_stuffing_burst" then
                 if data.foldEffect==row.id then "Equipped for your folds and solo crashes." else "Turn the planes you fold into flying fluff."
             elseif row.kind=="reserved" then "No prize assigned yet."
-            elseif row.bundle=="toybox_loose_threads" then "Includes the Loose Threads trail."
             elseif row.kind=="look" then
                 (got and "Earned   /   " or "").."Season exclusive"
             elseif row.kind=="chest" then "Choose skins or trails at the chest shelf."
             elseif row.kind=="boost" or row.kind=="both" then "Saved until you start it in My prizes."
             elseif row.kind=="paper" then "Added automatically to your Paper."
             else "Wear this title under your pilot name."
-        if bonus then
+        if set then
+            local uri,offset,cell=require(script.Parent.HangarCustomize).foldPrint(row.bundle)
+            if uri then
+                local print=image(card,"TrailPrint",uri,844,304,148,74)
+                print.ImageRectSize,print.ImageRectOffset=cell,offset
+            end
+            local trail=require(root.Shared.LooksRules).item(row.bundle)
+            text(card,trail.name.." trail",1002,304,331,74,44,true)
+            if bonus then
+                Titles.picture(card,bonus.name,857,403,436,69)
+            else
+                text(card,"Stuffing Burst fold effect",754,392,644,68,43,true)
+            end
+        elseif bonus then
             text(card,"Bonus title",770,301,610,52,39)
             Titles.picture(card,bonus.name,846,366,458,72)
         else

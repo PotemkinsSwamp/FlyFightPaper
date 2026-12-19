@@ -28,6 +28,7 @@ def print_index(book):
         for i,key in enumerate(items):
             assert key not in cells
             cells[key]='['+json.dumps(key)+']={'+json.dumps(uri)+f',{i%3*340+2},{i//3*172+2}'+'}'
+    book=book.replace("TOYBOX_SHADOW","rbxassetid://"+approved["CursedPlush/Icon.png"]["id"])
     return book.replace('LOOKS_PRINT_INDEX','{\n    '+',\n    '.join(cells.values())+'\n}')
 
 
@@ -157,6 +158,13 @@ def install(module,patch,read=lambda field:field.text):
     before(D,'return Effects\n',lua('FoldPreview'))
 
     H='Hangar'
+    after(H,'local h = w * 800 / 720',"""            if type(mystery)=="string" and mystery:match("^rbxassetid://") then
+                local shadow=image(content,"PrizeShadow",mystery,px+(pw-ph)/2,py,ph,ph)
+                shadow.ZIndex=5
+                shadow.ImageColor3=Color3.new()
+                shadow.ScaleType=Enum.ScaleType.Fit
+                return
+            end""")
     change(H,'newProfile.looks, newProfile.presets','newProfile.looks, newProfile.foldSet, newProfile.presets')
     change(H,'skin, trailID, mystery)','skin, trailID, mystery, foldID)')
     change(H,'under or 0, trailPage})','under or 0, trailPage, foldID or ""})')

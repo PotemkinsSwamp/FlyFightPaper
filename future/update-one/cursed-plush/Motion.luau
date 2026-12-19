@@ -66,8 +66,7 @@ function Plush.clear(model)
     if s and s.tag and s.tag.Parent then s.tag.StudsOffset=s.tagRest end
     worn[model]=nil
 end
-function Plush.attach(model,parts,placed)
-    Plush.clear(model)
+local function rig(model,parts,placed,preview)
     local body=placed.body
     local unit=body[2].Z/465
     local origin=body[1].Position-Vector3.new(0,22,232.5)*unit
@@ -75,7 +74,7 @@ function Plush.attach(model,parts,placed)
     for name,part in parts do
         if name=="body" then continue end
         local weld=part:FindFirstChildOfClass("Weld")
-        if not weld then return end
+        if not preview and not weld then return end
         joints[name]={rest=placed[name][1],weld=weld,part=part}
     end
     local function at(x,y,z)
@@ -99,19 +98,23 @@ function Plush.attach(model,parts,placed)
     local eye=parts.crown:FindFirstChildOfClass("SurfaceAppearance")
     if heart then heart.EmissiveTint=Color3.fromRGB(255,157,203) end
     if eye then eye.EmissiveTint=Color3.fromRGB(143,255,68) end
-    worn[model]={j=joints,unit=unit,at=at,seen=0,rng=rng,root=model:FindFirstChild("Root"),
+    return {j=joints,unit=unit,wear=0,at=at,seen=0,rng=rng,root=model:FindFirstChild("Root"),
         heart=heart,eye=eye,size=parts.heart.Size,bank=0,seed=rng:NextNumber(0,6.28),
         retry=0,scan=0,preview=0,
         pulse=light("heart",Color3.fromRGB(255,64,148),106),
         leak=light("lining",Color3.fromRGB(176,60,255),68),
         nextLick=workspace:GetServerTimeNow()+rng:NextNumber(2,4)}
 end
+function Plush.attach(model,parts,placed)
+    Plush.clear(model)
+    worn[model]=rig(model,parts,placed,false)
+end
 local function around(cf,rot)
     return cf*rot*cf:Inverse()
 end
 local function move(s,name,delta)
     local j=s.j[name]
-    j.weld.C0=delta*j.rest
+    if j.weld then j.weld.C0=delta*j.rest else j.part.CFrame=delta*j.rest end
 end
 -- The same local near-miss cue as Noob Blade. It never writes a hit, damage or score.
 local function enemy(model,other)
@@ -235,6 +238,22 @@ local function pose(s,now,t,power)
     s.pulse.Brightness=.12*beat+power*(1.2+beat*4)
     s.leak.Brightness=.25*power
     s.j.lining.part.Transparency=1-power*(.28+.14*beat)
+end
+
+function Plush.preview(model,parts,placed)
+    local s=rig(model,parts,placed,true)
+    local cycle
+    return function(clock)
+        local t=clock%15
+        s.lick=.65
+        local age=math.max(0,t-2.15)
+        local active=t>=2.15 and age<10
+        if active~=cycle then
+            cycle=active
+            model:SetAttribute("PlushPreview",if active then workspace:GetServerTimeNow()-age else nil)
+        end
+        pose(s,clock,age,if active then ease(age/.33)*ease((10-age)/.65) else 0)
+    end
 end
 
 function Plush.step()
