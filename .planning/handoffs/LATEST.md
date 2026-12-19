@@ -1,6 +1,8 @@
 # Latest FlyFightPaper handoffs
 
-START HERE for [Bear Hug](handoff-2026-12-18-update-one-lane-bear-hug.md).
+START HERE for [Jack Attack](handoff-2026-12-18-update-one-lane-jack-attack.md).
+
+Previous [Bear Hug](handoff-2026-12-18-update-one-lane-bear-hug.md).
 
 Previous [Upload checkpoint](handoff-2026-12-18-update-one-lane-asset-checkpoint.md).
 
