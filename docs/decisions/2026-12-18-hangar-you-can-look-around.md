@@ -87,6 +87,11 @@
 - **What other players see in your hangar (Alan: "go ahead with other players seeing your hangar"; the details are
   Claude's pick, to review):** your three daily goals and your plane's Health and Lift, under your display name; the
   mechanic without his sign ("only yours talks"). A bot's cork board is bare.
+- **Astra's workshop: "I think it looks good. The walls and whatnot. It's like a little workshop." And: Astra builds in
+  the real game, not from its own renders (Alan, late 2026-12-18).** "Why didn't you have Astra actually just do it in
+  the game? ... do it again, but now have it create it in the actual Roblox game ... work with it ... It's your
+  partner ... This is why I want Astra to do it, because it has a little bit more visual coherence." Next: Claude and
+  Astra recreate the whole hangar interior together in the Roblox project, Astra seeing the real camera and light.
 - Props in the place file need his save go.
 
 - Order: concept pictures first (Alan, same day), then a desk-camera picture with the boards placed, then the camera, then
