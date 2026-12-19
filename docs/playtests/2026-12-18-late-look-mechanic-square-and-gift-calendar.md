@@ -51,8 +51,20 @@ didn't even know it was there." No new uploads needed. Then: "Go ahead and do th
 - **Built:** the first visit's new order and the four tips ([tutorial](../systems/tutorial.md)); seen at phone size,
   where the mechanic's arrow and light turned out to sit 62 points beside him on a notched phone: fixed.
 
+## Later still (2026-12-19, just after midnight)
+- The Daily gift door: "it's fine to me", but "not centered on the page ... very heavy on the left side". Centred, its
+  plate tucked under the lighthouse's label; then: "The daily gift button is good."
+- **Paper packs, first buy:** "the 5,000 paper pack, it shows it as 10,000 paper. That's very confusing. It makes you
+  think when you're new that you're about to get 20,000 ... have it still as 5,000, put a red line through it, then
+  put off to the side ... of the corner of it, kind of turned a few degrees, 10,000 ... kind of how the discount ones
+  work." Built in the Roblox shop with the drawing the Steam shop got the same day (seen in the hidden PC version
+  with today's code; not in a Studio Play: his own Play was running).
+- The Golden Star chest having no Mythical chance: his own answer, it is the trail chest. Nothing to do.
+- **Next, his words:** "overhaul the hangar, like the hangar scene before you get into the customize ... with the cubby
+  and all of that ... it's not really like looking kind of like our style anymore." Customize itself "looks fine".
+
 ## Open
-His look at the new Daily gift door, the first visit (Dev > First visit: both parts) and the tips. Not seen by
+His look at the first-buy pack cards in Studio, the Daily gift door, the first visit (Dev > First visit: both parts) and the tips. Not seen by
 anyone: the hurt-plane tip; the first visit's new order at PC size.
 
 Back to [playtests](README.md)

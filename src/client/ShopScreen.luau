@@ -825,7 +825,28 @@ function ShopScreen.new(playerGui, api)
 			move(pic(card, "Rays", Art.rays, 55, 8, 355, 218), "spin", i)
 			move(fit(pic(card, "Icon", Art[PACK_ICON[product.key] or "iconPaperSmall"], 105, 58, 310, 205)), "bob", i)
 			pic(card, "AmountPaper", Art.labelDark, 55, 205, 360, 253)
-			say(card, "Amount", "+" .. commas(product.amount * (first and 2 or 1)) .. " Paper", 55, 205, 360, 253, 40, { color = WHITE })
+			-- A first buy (Alan 2026-12-19: "+10,000 Paper" beside "First buy 2x!" read as 20,000 to a new player): the
+			-- card says its usual amount, crossed out in red, and the doubled amount sits above its corner, a little
+			-- turned, the way a sale shows a price. The same drawing as the Steam shop's (its tools/make_pack.py).
+			if first then
+				local row = Instance.new("Frame")
+				row.Name, row.BackgroundTransparency, row.Position, row.Size = "Usual", 1, UDim2.fromOffset(55 * K, 205 * K), UDim2.fromOffset(305 * K, 48 * K)
+				local list = Instance.new("UIListLayout")
+				list.FillDirection, list.HorizontalAlignment, list.SortOrder = Enum.FillDirection.Horizontal, Enum.HorizontalAlignment.Center, Enum.SortOrder.LayoutOrder
+				list.Padding, list.Parent, row.Parent = UDim.new(0, 12 * K), row, card
+				for n, text in { commas(product.amount), "Paper" } do
+					local word = say(row, "Word" .. n, text, 0, 0, 10, 48, 40, { color = WHITE, grow = true })
+					word.AutomaticSize, word.LayoutOrder = Enum.AutomaticSize.X, n
+					if n == 1 then
+						local cross = Instance.new("Frame")
+						cross.Name, cross.BackgroundColor3, cross.BorderSizePixel, cross.AnchorPoint, cross.ZIndex = "Cross", Color3.fromRGB(235, 45, 40), 0, Vector2.new(0.5, 0.5), 3
+						cross.Position, cross.Size, cross.Rotation, cross.Parent = UDim2.fromScale(0.5, 0.5), UDim2.new(1, 16 * K, 0, 5 * K), -6, word
+					end
+				end
+				say(card, "Double", commas(product.amount * 2), 238, 138, 400, 204, 54, { loud = true, rot = -9 }).ZIndex = 3
+			else
+				say(card, "Amount", commas(product.amount) .. " Paper", 55, 205, 360, 253, 40, { color = WHITE })
+			end
 			gift(card, 55, 260, 130, 330, product.key)
 			buy(card, "Buy", 143, 257, 355, 330, Prices.robux(product.key, PRICE[product.key]), 60, function() api.buy(product.key) end)
 			if first then
