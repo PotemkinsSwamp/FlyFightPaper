@@ -103,6 +103,9 @@ mistake would be easy to make twice.
   Badges and emblems too (2026-11-30, rank badges): a regular six-point star (two triangles) reads as a Star of
   David, so Swift and Hawk were held and redrawn with 7 points; 8-point stars with narrow points, single lightning
   bolts and laurels passed the look.
+- **Cutting a mesh in two: split the triangles, don't sort them** (2026-12-18, the desk hangar's doors). A flat face is
+  often one big triangle plus slivers; sorted whole by its middle, one half gets the lot. Clip each triangle at the cut
+  and, before uploading, colour the halves red and blue and look from both sides.
 - **An FBX uploaded with `--model` is a Model asset, not a mesh.** Its id as a MeshId fails to load (invisible
   parts; the Classic paper sample, 2026-10-18). Read the inner MeshPart's MeshId in Studio with `LoadAsset`
   (`tools/art/upload_paper.py lua`, `tools/town_toys.py`) and use that.

@@ -23,8 +23,8 @@ Throw.play = nil -- plays one of the game's sounds by name (Audio.play, handed i
 local SOUNDS = { doors = "throwDoors", grab = "throwGrab", thump = "throwThump", slam = "throwSlam", throw = "throwGo" }
 -- The hangar cut in three (the shell without its back; the back's left and right halves, which swing open). Each
 -- piece keeps the whole hangar's box, so it takes the hangar's own size, place and picture (tools/art/hangar_doors.py;
--- uploaded 2026-12-02 as model 101974544364990). If they won't load, the hangar hides while the lens is inside it.
-Throw.HANGAR_PIECES = { shell = "rbxassetid://129759715823910", left = "rbxassetid://136423419701853", right = "rbxassetid://84523065150489" }
+-- uploaded 2026-12-02 as model 101974544364990; the doors re-cut at the middle 2026-12-18, model 89195129073694). If they won't load, the hangar hides while the lens is inside it.
+Throw.HANGAR_PIECES = { shell = "rbxassetid://129759715823910", left = "rbxassetid://113730261528450", right = "rbxassetid://81624335783877" }
 local OWN_REACH = 1.3 -- your own body plays the throw when it needs to lean in no further than this (1 = the plain body's lean)
 local FLIGHT = 1 -- the thrown plane has at least this long to fly onto the real one's path: the launch waits for it
 local CHAIR_BACK = 0.2768 -- the front face of the school chair's back, from its middle, as a share of its depth

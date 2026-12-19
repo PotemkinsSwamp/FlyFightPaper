@@ -224,6 +224,14 @@ and the code are on the [desks page](../systems/desks-and-service.md). How it di
   piece compared triangle by triangle with the hangar's mesh: same places, picture spots and normals, no turn). If
   they won't load, the hangar hides while the lens is inside it. The chair hides whole while the lens is in its tall
   back.
+- **The doors re-cut (2026-12-18).** The first cut sorted each of the back's triangles whole to the side its middle
+  was on. The back's two faces are one big triangle each (corner to corner to the top) plus slivers, so the right
+  door owned that whole triangle and the left door was slivers ([picture](../../.planning/hangar-chest/doors-cut-wrong.png)):
+  the fault Alan saw in the launch. The tool now splits a triangle that lies across the middle and closes each door's
+  cut edge with a strip. Checked before the upload by numbers (each half 1,527,962 of the plate's 3,055,925 square
+  units, nothing across X = 0) and after it in the editor (one door red, one blue: a straight split from inside and
+  outside; swung open, each carries Astra's tapes, brads and pull tab). Only the two doors were uploaded again (model
+  89195129073694, Approved, record `upload-recut.json`); the shell is the first upload's.
 - **After Alan's first Play** ([playtest](../playtests/2026-12-02-launch-throw-first-play.md)): only the arm goes into
   the hangar (the kid slides forward, turns the right shoulder in and down, hardly leans; the head's front stays at
   the opening); every beat but the throw itself plays about 1.6 times slower (`Moves.clock`: 2.8 s from the click to
