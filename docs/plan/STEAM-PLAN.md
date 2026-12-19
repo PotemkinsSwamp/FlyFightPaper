@@ -311,6 +311,8 @@ Everything else Roblox gave us for free: [the list](STEAM-ROBLOX-GAPS.md).
 player's own Fortnite outfit.
 
 ## 6. Free to play: looks and XP boosts
+**How the shop handles dollars and Paper side by side, with first prices:** [the Steam shop plan](STEAM-SHOP-PLAN.md) (proposal, 2026-12-18).
+
 **What goes from the Roblox shop:** buying parts or weapons early, level skips, forever 2x passes, Paper packs, the
 starter pack with parts in it, and paid chests. **What stays earned:** every part and weapon, through levels and Paper.
 
