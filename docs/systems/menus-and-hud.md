@@ -7,7 +7,7 @@ Every screen is made of classroom crafts: a bulletin-board main menu, a kraft-fo
 
 [First Fold rehearsal](../playtests/2026-12-15-flight-baseline.md) covers the current journal, album and pass on the published code baseline.
 
-The [Toybox Takeover Flight Pass](../../future/update-one/README.md) is isolated in the Update 1 worktree. Its [Play checks](../playtests/2026-12-13-flight-pass.md) cover the animated scene, notebook margins, scrolling and local checkout. The beta menu below is unchanged.
+The [Toybox Takeover Flight Pass](../../future/update-one/README.md) is isolated in the Update 1 worktree. Its [Play checks](../playtests/2026-12-13-flight-pass.md) cover the animated scene, notebook margins, scrolling and local checkout. [Unused boosts](../decisions/2026-12-19-pass-boosts.md) stay with the pilot between seasons. The beta menu below is unchanged.
 
 **Phones and the desk (2026-12-04, Alan's phone-view notes; seen in Claude's Play on iPhone 16 Pro Max / 17 Pro and 1080p):**
 the desk's Repair / Fresh plane / Full refold / Customize sit at the bottom right, Customize level with LAUNCH (PC too,

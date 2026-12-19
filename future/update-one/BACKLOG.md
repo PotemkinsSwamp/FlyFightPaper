@@ -51,7 +51,9 @@ Start with the [milestone lineup](TOYBOX-PROPOSAL.md), [current sheet](album/Mil
 
 ### 05 | Test Update 1 as a whole
 
-- [ ] Follow the [integration checklist](INTEGRATION.md) in the existing isolated FlightTest. Play full rounds through voting and room changes. Verify XP, Prestige, goals, album unlocks and both pass tracks carry over correctly, including repeat map votes, reconnects and season rollover. Check for missing and duplicate rewards.
+- [x] [ThreeMaps test](../../docs/playtests/2026-12-19-update-one-integration.md) with one client and eleven bots. Check the full timer, a repeat map vote and the switch from Classroom City to Science Lab. Compare awards across the vote.
+- [x] Verify seven simulated reconnects, settlement retries, both tracks, retained cosmetics and [boost rollover](../../docs/decisions/2026-12-19-pass-boosts.md) on copied records.
+- [ ] Repeat the [integration checklist](INTEGRATION.md) with real server handoff and a shared calendar. Check late arrivals, reconnects, settlement retries and season rollover with real server storage before release.
 - [ ] Check the lab transition under load with multiple players, phone controls and the intended release streaming settings.
 
 ### 06 | Revisit the desk vote and countdown design

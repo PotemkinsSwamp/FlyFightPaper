@@ -85,6 +85,8 @@ def connect_pass(here,module,patch,add,folder,client,boot):
     service=module('ProfileService')
     service.text='local FlightPass=require(game.ReplicatedStorage.FlyFightPaper.Trial.FlightPass)\n'+service.text
     edit('ProfileService','local allowed={trialFlight=true','local allowed={trialPass=true,trialFlight=true')
+    anchor='if data.starterPack.offeredAt==0 then'
+    edit('ProfileService',anchor,'if self.mock then FlightPass.migrateBank(data) end\n '+anchor)
     # A bank withdrawal follows the same verified clock path as a gift.
     edit('ProfileService','local timedReward,playtimeClaim\n if intent and intent.kind=="dailyGift" then',
          '''local timedReward,playtimeClaim

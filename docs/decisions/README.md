@@ -1,5 +1,7 @@
 # Decisions
 
+- [2026-12-19 Keep unspent Flight Pass boost minutes](2026-12-19-pass-boosts.md)
+
 - [2026-12-18 Bear Hug and Roblox props](2026-12-18-bear-hug.md)
 
 - [2026-12-18 Upload at each approval](2026-12-18-upload-checkpoint.md)

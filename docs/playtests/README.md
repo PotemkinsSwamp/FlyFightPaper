@@ -1,5 +1,7 @@
 # Playtests
 
+- [2026-12-19 Update 1 round and reward integration](2026-12-19-update-one-integration.md)
+
 - [2026-12-19 Toybox reward previews](2026-12-19-pass-preview.md)
 - [2026-12-19 Toybox Takeover grants and podium slots](2026-12-19-toybox-grants.md)
 - [2026-12-18 Jack Attack straight launch](2026-12-18-jack-attack.md)

@@ -29,10 +29,23 @@ function Pass.skip(s)
 end
 local function initial()
     return {xp=0,stage=0,free=0,paid=0,premium=false,rev=0,offset=0,seenDays={},
-        bank={xp=0,paper=0},items={},last="",lastXP=0}
+        items={},last="",lastXP=0}
 end
 local function record(p)
     return p.extensions and p.extensions.flightPass
+end
+-- Unspent minutes belong to the pilot. Move older balances once, before
+-- replacing a season. Never reconstruct them by paying earned stages again.
+function Pass.migrateBank(p)
+    local s=record(p)
+    if not s or not s.bank then return end
+    local ext=p.extensions
+    if not ext.passBoosts then ext.passBoosts=table.clone(s.bank) end
+    s.bank=nil
+end
+local function balance(p)
+    local ext=p.extensions
+    return ext and (ext.passBoosts or (ext.flightPass and ext.flightPass.bank)) or {xp=0,paper=0}
 end
 -- A season's receipt book can be replaced without taking away its collectibles.
 local function retain(p,s)
@@ -86,6 +99,8 @@ function Pass.foldEffect(p,all)
 end
 local function ensure(p)
     p.extensions=p.extensions or {}
+    Pass.migrateBank(p)
+    if not p.extensions.passBoosts then p.extensions.passBoosts={xp=0,paper=0} end
     if not record(p) then p.extensions.flightPass=initial() end
     retain(p,record(p))
     return record(p)
@@ -149,10 +164,11 @@ function Pass.view(p,now)
     local permanent=p.extensions and p.extensions.collectibles
     local secret=(permanent and permanent.toybox_cursed_plush==true) or s.items.toybox_cursed_plush==true
     return {secretOwned=secret,leader=p.emotes.leader,runner_up=p.emotes.runnerUp,foldEffect=Pass.foldEffect(p),unlocked=unlocked,worn=require(script.Parent.Achievements).worn(p),rev=s.rev,day=d,stage=s.stage,xp=s.xp,premium=s.premium,free=s.free,paid=s.paid,
-        bank=table.clone(s.bank),items=table.clone(s.items),stock=table.clone(p.chests.stock),
+        bank=table.clone(balance(p)),items=table.clone(s.items),stock=table.clone(p.chests.stock),
         last=s.last,lastXP=s.lastXP,paper=p.paperMilli//1000,first=not s.seenDays[tostring(d)]}
 end
 local function pay(p,s,track,from,to)
+    local bank=p.extensions.passBoosts
     for i=from,to do
         local prize=Pass.rows[i][track]
         if prize.kind=="paper" or prize.extraPaper then
@@ -163,10 +179,10 @@ local function pay(p,s,track,from,to)
         if prize.kind=="chest" then
             p.chests.stock[prize.id]+=1
         elseif prize.kind=="both" then
-            s.bank.paper+=prize.amount
-            s.bank.xp+=prize.amount
+            bank.paper+=prize.amount
+            bank.xp+=prize.amount
         elseif prize.kind=="boost" then
-            s.bank[prize.id]+=prize.amount
+            bank[prize.id]+=prize.amount
         elseif prize.kind=="look" then
             s.items[prize.id]=true
             if prize.bundle then s.items[prize.bundle]=true end
@@ -207,10 +223,11 @@ function Pass.match(p,stamp,finished)
 end
 function Pass.boost(p,op)
     local s=record(p)
-    if not s or op.rev~=s.rev then return nil end
+    if op.rev~=(s and s.rev or 0) then return nil end
+    local bank=balance(p)
     local key=op.mode=="useXP" and "xp" or op.mode=="usePaper" and "paper"
-    if not key or s.bank[key]<=0 then return nil end
-    return {[key.."_seconds"]=math.min(s.bank[key],15)*60}
+    if not key or bank[key]<=0 then return nil end
+    return {[key.."_seconds"]=math.min(bank[key],15)*60}
 end
 function Pass.apply(p,op,now)
     local s=ensure(p)
@@ -222,7 +239,7 @@ function Pass.apply(p,op,now)
         if not grant then return nil,"empty_bank" end
         local key=mode=="useXP" and "xp" or "paper"
         local amount=grant[key.."_seconds"]/60
-        s.bank[key]-=amount
+        p.extensions.passBoosts[key]-=amount
         s.last="Started "..amount.." min of 2x "..(key=="xp" and "pilot XP" or "Paper")
     elseif mode=="emote" then
         local item=Emotes.get(op.emoteID)
