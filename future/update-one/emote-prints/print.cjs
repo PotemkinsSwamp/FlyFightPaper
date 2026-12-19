@@ -54,4 +54,14 @@ for(let tile=0;tile<count;tile++){
  console.log(tile,left,top,right,bottom)
  if(Math.min(left,top,right,bottom)<3||left===cell)throw Error('Review the paper margin in cell '+tile)
 }
-fs.writeFileSync(path.join(__dirname,'Props.png'),PNG.sync.write(atlas))
+// A single prop revision must preserve the exact pencil marks on its neighbours.
+const output=path.join(__dirname,'Props.png')
+const prop=process.argv[2]
+if(prop){
+ const tile=['BearHug','YoYoPro','RobotMode','WindMeUp','JackAttack'].indexOf(prop)
+ if(tile<0)throw Error('Unknown prop: '+prop)
+ const current=PNG.sync.read(fs.readFileSync(output))
+ if(current.width!==atlas.width||current.height!==atlas.height)throw Error('Sheet size changed')
+ PNG.bitblt(atlas,current,tile*cell,0,cell,cell,tile*cell,0)
+ fs.writeFileSync(output,PNG.sync.write(current))
+}else fs.writeFileSync(output,PNG.sync.write(atlas))

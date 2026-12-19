@@ -21,6 +21,8 @@ Roblox approved the [window photo](../../future/update-one/FlightLabWindow.jpg) 
 
 In ThreeMaps Play at 2177 by 871, compared the old smileys to Bear Hug at Premium 5, Yo-Yo Pro at Free 10, Robot Mode at Free 20, Wind Me Up at Premium 30 and Jack Attack at Premium 40. The drawings moved seven design pixels down for tape clearance. Used the pass's Studio practice purchases to check all five earned cards. Each checkmark cleared the icon by seven screen pixels. The Jack Attack preview started on hover. All 100 hover eligibility checks passed with the Secret locked. Also checked a reduced greyscale crop for shape recognition. Restarted at Stage 0 without the temporary view. The [sheet](../../future/update-one/emote-prints/Props.png) is a local draft until approval.
 
+Robot Mode revision at Free 20. Checked the roof socket and exposed stem in a fresh Play against the previous Stage 20 capture. Compared decoded sheet pixels and confirmed only Robot Mode changed.
+
 ## Still to check
 
 The reduced-size notebook used a desktop scale of 689 by 388. Physical touch, controller hardware and lower-end device performance still need testing.
