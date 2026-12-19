@@ -1,8 +1,9 @@
 -- The desk as a pit stop (Alan 2026-12-17, docs/decisions/2026-12-17-desk-becomes-a-pit-stop.md, picked in the mock-up):
 -- shown while your plane sits in its desk hangar. Only what a landing needs, so the runway, the match strip and the kill
 -- feed stay in view: the plane itself is the launch (tap or flick it, or Space, Enter or A; a plate under it says so with
--- the hangar's safety time), Pit stop (your plane's name on it) in the bottom-left corner, Repair in the bottom-right only
--- while you're hurt (a phone: above the friends tag's corner; Alan 2026-12-18). Pit stop opens one sheet:
+-- the hangar's safety time), Repair in the bottom-right only while you're hurt (a phone: above the friends tag's corner;
+-- Alan 2026-12-18). The toy mechanic in the hangar (HangarWalls; Y on a controller) opens the Pit stop sheet: there is no
+-- Pit stop button any more (Alan 2026-12-18: "we have the mechanic guy now"). The sheet:
 -- your five loadouts or the six presets as photos taped on a strip of the desk's cork, the tapped plane's big photo and
 -- stats, Customize, Fresh plane and Fly this (free: health and wear carry over as a share, ServiceRules.carry). Rewards,
 -- Missions and Invite friends live on the Menu board (Menu's red count, MenuController). Builds only change at the desk
@@ -75,26 +76,19 @@ local BOX = { scale = 2.26, right = 24, ahead = 17, turn = 195, phoneRight = 16 
 -- Both are drawn on a stage the size of the screen they were laid out on, scaled to fit the screen's safe area: a PC's
 -- 1920 x 1080, a phone's 852 x 393 points (the mock-up's). x, y, w, h; then word sizes.
 local STAGE = { pc = Vector2.new(1920, 1080), phone = Vector2.new(852, 393) }
--- The desk row (Alan 2026-12-18): no LAUNCH button, the plane is the launch. Pit stop in the bottom-left corner, Repair
--- bottom-right (a phone: above the friends tag's corner), the hangar between them left empty. Strips at their own shape
--- (4.24 x 1). pit: x, y, w, h, words, name; repair: x, y, w, h, words. plate: the plate under the plane (w, h, words);
+-- The desk row (Alan 2026-12-18): no LAUNCH button, the plane is the launch. Repair bottom-right (a phone: above the
+-- friends tag's corner), the rest of the hangar left empty. Strips at their own shape (4.24 x 1).
+-- repair: x, y, w, h, words. plate: the plate under the plane (w, h, words);
 -- note: the tape over the plane for news (w, h, words); gap: from the plane; flick: how far up a press moves to be a
 -- flick (screen points); swoosh: its thickness. Words at least about 30 pixels at 1080p and 21 on a phone (a notched
 -- iPhone's safe area squeezes the 852-point stage to 0.86: 18 points on the glass).
 local ROW = {
-	pc = { pit = { 40, 848, 460, 210, 46, 32 }, repair = { 1430, 944, 450, 106, 50 },
+	pc = { repair = { 1430, 944, 450, 106, 50 },
 		plate = { 340, 92, 30 }, note = { 320, 72, 30 }, gap = 14, pin = 30, swoosh = 16 },
-	phone = { pit = { 8, 261, 262, 124, 28, 22 }, repair = { 596, 270, 248, 60, 28 },
+	phone = { repair = { 596, 270, 248, 60, 28 },
 		plate = { 216, 62, 21 }, note = { 220, 48, 21 }, gap = 4, pin = 14, swoosh = 9 },
 }
 local FLICK = 24
--- Pit stop's wrench picture: its shape (w / h) and the plain middle of its handle the words go on (shares of the picture,
--- measured on assets/ui/deskmenu/ready/wrench.png: x from, x to, y from, y to).
--- Where the layers sit, as shares of the button's height: the wrench's top and height, the label's height and foot. Alan
--- 2026-12-18: the label under the wrench, not over it, close to it with even room above and below (measured across the
--- label in Play: the wrench's white edge to the label, the label to the blue paper's torn foot).
--- shadow: how far each layer's shadow falls.
-local WRENCH = { ratio = 1024 / 350, handle = { 0.28, 0.70, 0.35, 0.73 }, top = 0.085, tall = 0.57, label = 0.235, foot = 0.884, shadow = 0.022 }
 -- The sheet (Alan 2026-12-17: the cream board, the photos taped on the desk's cork; 2026-12-18: nothing collides but a
 -- "Flying" tag on its photo, so the title, tabs and X each have their own room).
 -- Words at least 30 pixels at 1080p and 21 on a phone, 18 points on a notched iPhone (Alan 2026-12-18): papers grown to fit.
@@ -188,6 +182,9 @@ function DeskHangar.new(playerGui, api)
 	layer.ZIndexBehavior, layer.Parent = Enum.ZIndexBehavior.Sibling, playerGui
 	local cover = Instance.new("Frame")
 	cover.Name, cover.Size, cover.BackgroundTransparency, cover.Visible, cover.Parent = "Cover", UDim2.fromScale(1, 1), 1, false, layer
+	-- A clear frame kept over the toy mechanic on screen (it takes no taps): the first visit's ring and note point at it.
+	local mechanicSpot = Instance.new("Frame")
+	mechanicSpot.Name, mechanicSpot.BackgroundTransparency, mechanicSpot.Size, mechanicSpot.Parent = "Mechanic", 1, UDim2.fromOffset(0, 0), cover
 
 	local presets, preset = nil, player:GetAttribute("SelectedPreset") or 1
 	local classes = Catalog:classes()
@@ -197,7 +194,7 @@ function DeskHangar.new(playerGui, api)
 	local openSheet, closeSheet
 
 	-- The row along the bottom, rebuilt when the screen turns into a phone or back.
-	local row, rowScale, launch, pit, pitName, repair, plate, plateWords, plateSafe, notePaper, note
+	local row, rowScale, launch, repair, plate, plateWords, plateSafe, notePaper, note
 	local function fitRow()
 		local stage = STAGE[kind()]
 		local view = layer.AbsoluteSize
@@ -272,32 +269,6 @@ function DeskHangar.new(playerGui, api)
 		dress(plate, "cream", 1)
 		plateWords = say(plate, "Words", "", pw * 0.08, ph * 0.08, pw * 0.84, ph * 0.46, ps)
 		plateSafe = say(plate, "Safe", "", pw * 0.08, ph * 0.5, pw * 0.84, ph * 0.42, ps)
-		-- Pit stop in the bottom-left corner (Alan 2026-12-18, his sketch): layers, each with its own soft shadow: the blue
-		-- paper, a big crayon wrench on it with "Pit stop" written on its handle, and under the wrench the plane you fly
-		-- named on a pale blue label. Every piece in shares of the button, so they grow and squish with it.
-		local px, py, pwid, phei, size, nameSize = table.unpack(R.pit)
-		pit = PaperUI.button(row, "PitStop", "", "Pit stop", px, py, pwid, phei, -1, function() openSheet() end, size)
-		dress(pit, "blue")
-		local W = WRENCH
-		local wh = phei * W.tall
-		local ww = wh * W.ratio
-		for i, name in { "WrenchShadow", "Wrench" } do
-			local shade = i == 1
-			local piece = PaperUI.image(pit, name, Desk.wrench, 0, 0, ww, wh)
-			piece.AnchorPoint, piece.Size, piece.ZIndex = Vector2.new(0.5, 0), UDim2.fromScale(ww / pwid, wh / phei), i
-			piece.Position = UDim2.fromScale(0.5 + (shade and W.shadow * phei / pwid or 0), W.top + (shade and W.shadow * 1.5 or 0))
-			if shade then piece.ImageColor3, piece.ImageTransparency = Color3.new(0, 0, 0), 0.75 end
-		end
-		local hx0, hx1, hy0, hy1 = table.unpack(W.handle)
-		local left, top = (pwid - ww) / 2, phei * W.top
-		pit.Label.Position = UDim2.fromScale((left + ww * hx0) / pwid, (top + wh * hy0) / phei)
-		pit.Label.Size, pit.Label.ZIndex = UDim2.fromScale(ww * (hx1 - hx0) / pwid, wh * (hy1 - hy0) / phei), 3
-		local lw, lh = pwid * 0.42, phei * W.label
-		local tag = holder(pit, "Name", (pwid - lw) / 2, phei * W.foot - lh, lw, lh)
-		dress(tag, "paleBlue", 2) -- (the blue's own family a clear step lighter: design-theory 1.4; TornPaper gives it its shadow)
-		tag.Position, tag.Size, tag.ZIndex = UDim2.fromScale(0.5, (phei * W.foot - lh / 2) / phei), UDim2.fromScale(lw / pwid, lh / phei), 3
-		pitName = say(tag, "Plane", "", lw * 0.12, lh * 0.14, lw * 0.76, lh * 0.72, nameSize)
-		pitName.Position, pitName.Size = UDim2.fromScale(0.12, 0.14), UDim2.fromScale(0.76, 0.72)
 		-- Repair in the bottom-right corner, only while you're hurt: how much health it gives back.
 		local rx, ry, rw, rh, rs = table.unpack(R.repair)
 		repair = PaperUI.button(row, "Repair", Desk.stripGreen, "Repair", rx, ry, rw, rh, 1, function() api.round:FireServer("service", "repair") end, rs)
@@ -309,9 +280,8 @@ function DeskHangar.new(playerGui, api)
 		notePaper.ScaleType, notePaper.AnchorPoint = Enum.ScaleType.Stretch, Vector2.new(0.5, 1)
 		note = say(notePaper, "Note", "", nw * 0.08, nh * 0.12, nw * 0.84, nh * 0.76, ns)
 		note.TextWrapped = true
-		PaperUI.popIn(cover, { pit })
 		fitRow()
-		require(script.Parent.FirstVisit).desk({ cover = cover, pit = pit, launch = launch, sheet = function() return sheet end })
+		require(script.Parent.FirstVisit).desk({ cover = cover, mechanic = mechanicSpot, launch = launch, sheet = function() return sheet end })
 	end
 	buildRow()
 	PaperUI.onPhone(function() buildRow() end)
@@ -319,6 +289,7 @@ function DeskHangar.new(playerGui, api)
 	Input.InputBegan:Connect(function(input, processed)
 		local key = input.KeyCode
 		if not processed and (key == Enum.KeyCode.Space or key == Enum.KeyCode.Return or key == Enum.KeyCode.ButtonA) then go() end
+		if not processed and key == Enum.KeyCode.ButtonY then openSheet() end -- (a controller can't tap the toy mechanic)
 	end)
 	-- Every frame the plate sits under the plane, the news over it, and the tap area covers both (at least TAP points).
 	-- The plane's box: its bounding box's corners as the camera sees them, in the row's units.
@@ -695,6 +666,18 @@ function DeskHangar.new(playerGui, api)
 		pit = function() openSheet() end,
 		name = deskName, boxes = boxes,
 	})
+	RunService.RenderStepped:Connect(function()
+		local pane, camera = cover.Visible and walls.mechanic(), workspace.CurrentCamera
+		local low, high = Vector2.new(math.huge, math.huge), -Vector2.new(math.huge, math.huge)
+		for corner = 0, 3 do
+			local point, ahead = Vector3.zero, false
+			if pane then point, ahead = camera:WorldToViewportPoint(pane.CFrame * (Vector3.new(corner % 2 - 0.5, corner // 2 - 0.5, 0) * pane.Size)) end
+			if not ahead then mechanicSpot.Size = UDim2.fromOffset(0, 0); return end
+			low, high = low:Min(Vector2.new(point.X, point.Y)), high:Max(Vector2.new(point.X, point.Y))
+		end
+		local at, size = low - cover.AbsolutePosition, high - low
+		mechanicSpot.Position, mechanicSpot.Size = UDim2.fromOffset(at.X, at.Y), UDim2.fromOffset(size.X, size.Y)
+	end)
 	Root:WaitForChild("ProfileView").OnClientEvent:Connect(function(profile)
 		earned = profile ~= nil and Capsule.earned(profile.capsule)
 		walls.missions(profile and profile.missions)
@@ -713,7 +696,6 @@ function DeskHangar.new(playerGui, api)
 		live = plane
 		showBox(plane)
 		walls.update(plane, visible)
-		require(script.Parent.ChaseCamera).look.on = sheet == nil -- (the view doesn't turn under the Pit stop sheet)
 		cover.Visible = visible
 		if not visible then closeSheet(); return end
 		local skin = PlaneLooks.devSkin
@@ -723,7 +705,6 @@ function DeskHangar.new(playerGui, api)
 			if sheet then local sel = sheet.sel; showPhotos(); sheet.sel = sel end
 		end
 		if sheet then refresh() end
-		pitName.Text = deskName()
 		-- Repair: only while hurt, with how much health it gives back.
 		local mended = Rules.repair(plane:GetAttribute("OriginalHealth"), plane:GetAttribute("MaxHealth"), plane:GetAttribute("Health"))
 		local gain = mended and math.round(mended.restored) or 0

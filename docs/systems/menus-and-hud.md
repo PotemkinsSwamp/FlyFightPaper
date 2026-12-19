@@ -7,7 +7,7 @@ Every screen is made of classroom crafts: a bulletin-board main menu, a kraft-fo
 **The pit stop desk (2026-12-18, [decision](../decisions/2026-12-17-desk-becomes-a-pit-stop.md)):** the desk is being
 rebuilt to Alan's 2026-12-18 rulings (`DeskHangar`, compiled, not yet seen in Play): no LAUNCH button, the plane is
 the launch (tap or flick it, or Space, Enter or A; a flick draws a chalk swoosh; a plate under the plane says how, with
-the safety time, and follows it on screen), Pit stop in the bottom-left corner, Repair bottom-right when hurt, words at
+the safety time, and follows it on screen), Repair bottom-right when hurt (no Pit stop button since 2026-12-18: the hangar's toy mechanic opens the sheet), words at
 least 30 pixels at 1080p and 19 points on a phone, and the Pit stop sheet. Rewards, Missions and Invite friends left the
 desk, and the Menu button carries a red count of Treasure Map prizes and missions waiting (`MenuController`,
 `MissionsScreen.waiting`). Pit stop is layered to Alan's sketch (2026-12-18): the blue paper, a big grey crayon wrench

@@ -15,6 +15,7 @@ local Missions = require(script.Parent.MissionsScreen)
 local dress = require(script.Parent.TornPaper).dress
 local Throw = require(script.Parent.LaunchThrow)
 local RunService = game:GetService("RunService")
+local UserInputService = game:GetService("UserInputService")
 local Players = game:GetService("Players")
 local HttpService = game:GetService("HttpService")
 local Gameplay = require(Root.Generated.Gameplay)
@@ -1046,7 +1047,9 @@ function HangarWalls.new(playerGui, api)
 					end
 					if room.words then
 						local hurt = (model:GetAttribute("Health") or full) < (model:GetAttribute("MaxHealth") or full) - 0.5
-						room.words.Text = say(hurt and HURT or LINES[math.floor(os.clock() / WORDS_EVERY) % #LINES + 1])
+						local line = say(hurt and HURT or LINES[math.floor(os.clock() / WORDS_EVERY) % #LINES + 1])
+						if UserInputService.PreferredInput == Enum.PreferredInput.Gamepad then line = line:gsub("Click me", "Press Y") end -- (a controller can't tap him: DeskHangar)
+						room.words.Text = line
 					end
 				end
 			end

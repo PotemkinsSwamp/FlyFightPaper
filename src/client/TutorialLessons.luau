@@ -124,12 +124,12 @@ Lessons.flight={
     end
     return ctx.state=="DESK" and (ctx.data.flew or ctx.data.home)
    end},
-  {text="You landed! Your Lift fills up by itself. Pit stop changes your plane for free. Repair shows up when you're hurt.",gotIt=true,
+  {text="You landed! Your Lift fills up by itself. Click the toy mechanic to change your plane for free. Repair shows up when you're hurt.",gotIt=true,
    enter=function(ctx) ctx.lesson({slow=false}) end,
    update=function(ctx)
-    ctx.spotlight("PitStop","Repair")
+    ctx.spotlight("Mechanic","Repair") -- (DeskHangar's clear frame over the toy mechanic)
     -- Using one ends the step too (Alan 2026-10-28: he tapped Repair and still had to press Got it).
-    return ctx.clicked("PitStop") or ctx.clicked("Repair")
+    return ctx.clicked("Repair")
    end},
  },
 }

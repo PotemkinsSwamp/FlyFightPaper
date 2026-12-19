@@ -1,6 +1,5 @@
 -- Chase camera for mouse-aim: looks along the aim, sits behind the plane, never leaves the room.
 local RunService = game:GetService("RunService")
-local Input = game:GetService("UserInputService")
 local Root = game:GetService("ReplicatedStorage"):WaitForChild("FlyFightPaper")
 local FlightState = require(script.Parent.FlightController).state
 local Deaths = require(script.Parent.PlaneDeaths)
@@ -24,15 +23,6 @@ local function deskFov(camera)
 	return 2 * math.deg(math.atan(math.tan(math.rad(DESK.fov / 2)) * math.max(1, 16 / 9 * size.Y / math.max(size.X, 1))))
 end
 local SHAKE_ON_HIT, SHAKE_ON_NEAR_MISS, SHAKE_DECAY = 0.6, 0.3, 3
--- Looking around the hangar (Alan 2026-12-18, docs/decisions/2026-12-18-hangar-you-can-look-around.md): while the plane
--- is parked the view turns from where it is, up to `yaw` left and right and `pitch` up and down, so the plane stays on
--- screen. It stays still until asked (Alan's first Play: a view that followed the pointer made the plane hard to grab,
--- moved the wall buttons about and felt queasy). Phone and PC: drag anywhere that isn't the plane or a button (PC: the
--- left button held), the view following the finger, a full turn over `swipe` of the screen's width; it drifts back
--- `back` seconds after letting go. Controller: the right stick, past its middle `dead` share. `response`: how fast it eases.
--- Camera.look.on: DeskHangar turns it off under its Pit stop sheet.
-local LOOK = { yaw = math.rad(40), pitch = math.rad(15), dead = 0.12, response = 5, swipe = 0.4, back = 1.5 }
-Camera.look = { on = true }
 -- Where the lens sits behind the parked plane, for the launch throw's camera to start from (`fov` is kept at this
 -- screen's desk lens while parked; the throw ends in the real chase view).
 Camera.VIEW = { back = DESK.back, up = HEIGHT, ahead = LOOK_AHEAD, fov = DESK.fov }
@@ -97,47 +87,6 @@ function Camera.start(getPlane)
 		foldAt = os.clock()
 		task.delay(0.3, function() shake = math.max(shake, SHAKE_ON_HIT) end)
 	end)
-	-- Looking around: where the player wants the view turned (radians: left is +yaw, up is +pitch).
-	local yaw, pitch, parked = 0, 0, false
-	local dragTouch, dragYaw, dragPitch, liftedAt = nil, 0, 0, -math.huge -- dragTouch: the finger, or the mouse's last place
-	local stick = Vector2.zero
-	local function drag(delta)
-		local full = LOOK.swipe * workspace.CurrentCamera.ViewportSize.X
-		dragYaw = math.clamp(dragYaw + delta.X / full * LOOK.yaw, -LOOK.yaw, LOOK.yaw)
-		dragPitch = math.clamp(dragPitch + delta.Y / full * LOOK.yaw, -LOOK.pitch, LOOK.pitch)
-	end
-	Input.TouchStarted:Connect(function(touch, processed)
-		if parked and not processed and not dragTouch then dragTouch = touch end
-	end)
-	Input.TouchMoved:Connect(function(touch)
-		if touch == dragTouch then drag(touch.Delta) end
-	end)
-	Input.TouchEnded:Connect(function(touch)
-		if touch == dragTouch then dragTouch, liftedAt = nil, os.clock() end
-	end)
-	Input.InputBegan:Connect(function(input, processed)
-		if input.UserInputType == Enum.UserInputType.MouseButton1 and parked and not processed and not dragTouch then dragTouch = input.Position end
-	end)
-	Input.InputEnded:Connect(function(input)
-		if input.UserInputType == Enum.UserInputType.MouseButton1 and typeof(dragTouch) == "Vector3" then dragTouch, liftedAt = nil, os.clock() end
-	end)
-	Input.InputChanged:Connect(function(input)
-		if input.KeyCode == Enum.KeyCode.Thumbstick2 then stick = Vector2.new(input.Position.X, input.Position.Y) end
-		if input.UserInputType == Enum.UserInputType.MouseMovement and typeof(dragTouch) == "Vector3" then
-			drag(input.Position - dragTouch)
-			dragTouch = input.Position
-		end
-	end)
-	local function past(x) -- a pointer or stick share (-1 to 1) with the middle taken out
-		return math.sign(x) * math.clamp((math.abs(x) - LOOK.dead) / (1 - LOOK.dead), 0, 1)
-	end
-	local function wanted()
-		if Input.PreferredInput == Enum.PreferredInput.Gamepad then
-			return -past(stick.X) * LOOK.yaw, past(stick.Y) * LOOK.pitch
-		end
-		if not dragTouch and os.clock() - liftedAt > LOOK.back then dragYaw, dragPitch = 0, 0 end
-		return dragYaw, dragPitch
-	end
 	RunService:BindToRenderStep("PlaneCamera", Enum.RenderPriority.Camera.Value + 1, function(dt)
 		local plane = getPlane()
 		local body = plane and plane.Parent and plane:FindFirstChild("Root")
@@ -182,16 +131,7 @@ function Camera.start(getPlane)
 			local t = os.clock() * 40
 			jitter = CFrame.Angles(math.noise(t, 1) * shake * 0.05, math.noise(t, 2) * shake * 0.05, 0)
 		end
-		parked = plane:GetAttribute("State") == "DESK" and Camera.look.on and not remains
-			and not (Root:GetAttribute("OverlayOpen") or Root:GetAttribute("Cutscene") or Root:GetAttribute("PhotoMode"))
-		local wantYaw, wantPitch = 0, 0
-		if parked then wantYaw, wantPitch = wanted() else dragTouch, dragYaw, dragPitch = nil, 0, 0 end
-		yaw += (wantYaw - yaw) * smooth(LOOK.response, dt)
-		pitch += (wantPitch - pitch) * smooth(LOOK.response, dt)
 		local view = CFrame.lookAt(final, focus + look * LOOK_AHEAD, up)
-		if math.abs(yaw) > 1e-4 or math.abs(pitch) > 1e-4 then -- (the head turns where it is: round the room's up, then up and down)
-			view = CFrame.new(final) * CFrame.Angles(0, yaw, 0) * view.Rotation * CFrame.Angles(pitch, 0, 0)
-		end
 		camera.CFrame = view * jitter
 		-- Wider view and the airstream when faster than cruise (boost, speed power-ups, dives).
 		local cruise = math.max(1, plane:GetAttribute("Speed") or 1)

@@ -106,6 +106,15 @@
 - **The left side is not a mirror of the right (Alan, same Play).** "Move the today's goal board kind of closer in and
   then maybe put the little toolbox in the front ... Right now it's mirrored. Instead of having it mirrored, we kind of
   reverse it. So today's goals will be kind of closer up. And then the toy toolbox will be kind of at the end."
+- **Looking around is scrapped; the Pit stop button goes; clickable things light up (Alan, 2026-12-18, his second Play).**
+  "Whenever I try to flick the plane, it moves the camera on mobile ... I say we scrap the looking around. It's kind of
+  unnecessary right now. Especially because everything fits in front ... We might bring it back later." "Get rid of the
+  pit stop button. Because we have the mechanic guy now." "If your mouse hovers over something, it kind of highlights it
+  slightly ... so that we can know that they're clickable. On mobile ... it's going to rely more on those match tips and
+  reminders." Built: the view is fixed at the desk; the mechanic (Y on a controller) is the only way into the Pit stop
+  sheet; the mechanic and the goals board light up under the pointer. His flickering goals were the slips being redrawn
+  each time the profile arrived: fixed. Still to come from the same talk: the back of the hangar shown as two flaps,
+  the tutorial and the first-visit notes brought up to date, tips for a player who seems lost (plan first).
 - Props in the place file need his save go.
 
 - Order: concept pictures first (Alan, same day), then a desk-camera picture with the boards placed, then the camera, then

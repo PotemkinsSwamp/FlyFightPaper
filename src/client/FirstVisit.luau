@@ -28,10 +28,11 @@ local desk -- DeskHangar's pieces (FirstVisit.desk)
 local STEPS = {
 	play = { text = "Press Play\nto fly!", turn = 4, place = function(low, high, size, s)
 		return Vector2.new(high.X + 130 * s, low.Y - 26 * s - size.Y / 2) end },
-	-- The pit stop desk (Alan 2026-12-17): Pit stop, then Presets, Fighter and Fly this on its sheet. Notes over the sheet
-	-- sit in the open below what they point at, never on it.
-	pit = { text = "Pit stop: pick your plane.", turn = -2, place = function(low, high, size, s)
-		return Vector2.new(low.X + size.X / 2, low.Y - GAP * s - size.Y / 2) end },
+	-- The pit stop desk (Alan 2026-12-17): the toy mechanic (he opens the Pit stop sheet; the button is gone, Alan
+	-- 2026-12-18), then Presets, Fighter and Fly this on its sheet. His note sits on the wall above him; notes over the
+	-- sheet sit in the open below what they point at, never on it.
+	pit = { text = "Click the mechanic\nto pick your plane.", turn = -2, place = function(low, high, size, s)
+		return Vector2.new((low.X + high.X) / 2, low.Y - GAP * s - size.Y / 2) end },
 	-- (why presets: planes built for you, with weapons you don't own yet; your own loadouts work too: Alan 2026-12-03)
 	switch = { text = "Presets let you try weapons you don't own yet.", turn = -2, place = function(low, high, size, s)
 		return Vector2.new((low.X + high.X) / 2, high.Y + GAP * s + size.Y / 2) end },
@@ -65,7 +66,7 @@ local function current(player)
 	local sheet = desk.sheet()
 	if not sheet then
 		if player:GetAttribute("SelectedClass") ~= nil then return "launch", desk.launch end
-		return "pit", desk.pit
+		return "pit", desk.mechanic
 	end
 	if sheet.tab ~= "presets" then return "switch", sheet.tabs[2] end
 	local fighter
@@ -142,7 +143,7 @@ function FirstVisit.start(playerGui)
 	end)
 end
 
--- DeskHangar's pieces: { cover, pit (Pit stop), launch, sheet() (the open Pit stop sheet: tab, tabs, list, slots, sel, fly) }.
+-- DeskHangar's pieces: { cover, mechanic (a clear frame over the toy mechanic), launch, sheet() (the open Pit stop sheet: tab, tabs, list, slots, sel, fly) }.
 function FirstVisit.desk(pieces)
 	desk = pieces
 end
