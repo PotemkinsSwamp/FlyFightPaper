@@ -1,6 +1,8 @@
 # Latest FlyFightPaper handoffs
 
-START HERE for [automatic signature folds](handoff-2026-12-19-update-one-lane-signature-folds.md).
+START HERE for [Toybox finale polish](handoff-2026-12-19-update-one-lane-toybox-polish.md).
+
+Previous [automatic signature folds](handoff-2026-12-19-update-one-lane-signature-folds.md).
 
 Previous [Update 1 integration and boost carryover](handoff-2026-12-19-update-one-lane-continuity.md).
 
