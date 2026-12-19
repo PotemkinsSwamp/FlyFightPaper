@@ -17,11 +17,11 @@ Previous (marketing): [three clips final, page music next](handoff-2026-12-16-15
 
 [First Fold trails saved](handoff-2026-12-09-1629-trails-lane-first-fold-saved.md). Cloud version 1623 includes Dragon gold and ash, unpublished. Next check ordinary equipment with two players.
 
-[Current beta handoff](handoff-2026-12-19-1640-beta-lane-showroom-checks-done-shop-redo-next.md)
+[Current beta handoff](handoff-2026-12-19-1750-beta-lane-new-shop-built-boosts-next.md)
 
-★ START HERE (beta): goal: the beta is ready to open to strangers. The showroom's leftover checks are done and six faults fixed (the Crane hung in pieces, the Rocket was missing, plain paint showed through skins); 1,049 tests pass; none of it saved or published. **Next, Alan's call: redo the Roblox shop along the lines of the Steam version's new look, not a copy; the idea in words for his yes first.** Then his four looks (27) and the publish (28). The frame-rate test is the first thing on another day. Holds: uploads, saves, publish, the testers' list, prices and new products, new mechanics.
+★ START HERE (beta): goal: the beta is ready to open to strangers. The new shop, its eight weekly deals and the Gift a friend note are built and seen in Studio (Alan: "Looks good" on the shop). **Next, his call: boosts you get are kept and you choose when each starts; the how-it-works note in plain words for his yes first.** Not published: live is version 2225 of 2026-12-19, 04:28. **No publish before the shop's nine pictures are uploaded (his go, not given yet).** Holds: uploads, publish, the testers' list, prices and new products, new mechanics; never press a Robux button.
 
-Previous (beta): [laptop size done](handoff-2026-12-19-1605-beta-lane-laptop-size-done-leftover-checks-next.md)
+Previous (beta): [showroom checks done](handoff-2026-12-19-1640-beta-lane-showroom-checks-done-shop-redo-next.md)
 
 ★ START HERE (skins, small fixes): [Race Car and Shark Jet have their shadow back, skins that load in flight sit right](handoff-2026-12-16-0403-skins-lane-shadow-and-in-flight-skins-fixed.md). Next: one look in First Fold when main is next synced there. Holds: code into First Fold, saves, publishing.
 
