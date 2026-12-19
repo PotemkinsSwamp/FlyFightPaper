@@ -120,25 +120,65 @@ function TreasureMap.new(playerGui, api)
 	end
 	self.float(false)
 	for _, name in { "title", "start" } do piece(name) end
-	-- The concept's footer ("A new map every day.") went with the daily map (the map starts over at the treasure, Alan
-	-- 2026-12-01); its place holds the daily gift's door (docs/plan/DAILY-GIFT-PLAN.md): the taped cream button, quieter than
-	-- Collect all (the map's own action), on its line and centred on the map.
-	local giftDoor = PaperUI.button(sheet, "DailyGift", Assets.unlock.buttonCream, "Daily gift", 794, 938, 350, 96, 1,
-		function() if api.gift then api.gift() end end, 50)
-	giftDoor.ZIndex, giftDoor.Visible = 4, api.gift ~= nil -- (shown once MenuController opens the gift page with it)
-	-- While a daily gift waits the button wears the red mark: "!" for one, the count for more (Alan 2026-12-18: a gift
-	-- stays until claimed, and its door must be findable).
-	-- It sits on the button's left end: at the usual top right corner it covered the lighthouse stop's "50 Paper" (seen
-	-- in Play on a PC and a phone, 2026-12-18).
-	local giftFlag = PaperUI.bang(giftDoor, 40, 64)
-	giftFlag.ZIndex, giftFlag.Position = 6, UDim2.new(0, 2, 0.5, 0)
+	-- The daily gift's door (docs/plan/DAILY-GIFT-PLAN.md), at the map's foot where the concept's footer was. It was a
+	-- taped cream strip; Alan 2026-12-18, after his Play: "it just looks like a piece of tape. I didn't even know it
+	-- was there"; it must show what it is and "jump and kind of pulsate" while a gift waits. So the door is the Gift
+	-- Calendar's own Golden Star chest beside a torn plate saying "Daily gift", both from the calendar's sheets (no new
+	-- pictures), left of the lighthouse's label. While a gift waits it hops and shakes as a ready stop does, the chest
+	-- swells and shrinks over a warm glow, and it wears the red mark: "!" for one, the count for more.
+	local giftIds, giftCut = Assets.dailygift.sheets, require(script.Parent.GiftCalendarLayout).pieces
+	local giftGroup = Instance.new("Frame")
+	giftGroup.Name, giftGroup.BackgroundTransparency, giftGroup.ZIndex = "DailyGift", 1, 4
+	giftGroup.Position, giftGroup.Size, giftGroup.Parent = UDim2.fromOffset(610, 922), UDim2.fromOffset(450, 116), sheet
+	giftGroup.Visible = api.gift ~= nil -- (shown once MenuController opens the gift page with it)
+	local function giftPiece(name, parent, x, y, w, h)
+		local p, label = giftCut[name], Instance.new("ImageLabel")
+		label.Name, label.BackgroundTransparency, label.Image = name, 1, giftIds[p.sheet] or ""
+		label.ImageRectOffset, label.ImageRectSize = Vector2.new(p.rx, p.ry), Vector2.new(p.pw, p.ph)
+		label.Position, label.Size, label.Parent = UDim2.fromOffset(x, y), UDim2.fromOffset(w, h), parent
+		return label
+	end
+	local giftGlow = Instance.new("Frame")
+	giftGlow.Name, giftGlow.BackgroundTransparency, giftGlow.AnchorPoint, giftGlow.Visible = "Glow", 1, Vector2.new(0.5, 0.5), false
+	giftGlow.Position, giftGlow.Size, giftGlow.Parent = UDim2.fromOffset(62, 60), UDim2.fromOffset(150, 150), giftGroup
+	for i, f in { 1, 0.84, 0.7 } do
+		local ring = Instance.new("Frame")
+		ring.AnchorPoint, ring.Position, ring.Size = Vector2.new(0.5, 0.5), UDim2.fromScale(0.5, 0.5), UDim2.fromScale(f, f)
+		ring.BackgroundColor3, ring.BackgroundTransparency, ring.BorderSizePixel = Color3.fromRGB(255, 222, 96), ({ 0.62, 0.35, 0.08 })[i], 0
+		Instance.new("UICorner", ring).CornerRadius = UDim.new(0.5, 0)
+		ring.Parent = giftGlow
+	end
+	giftPiece("torn6", giftGroup, 112, 20, 336, 84).ZIndex = 2 -- (the plate a tenth bigger, same shape)
+	local giftWords = PaperUI.ink(giftGroup, "Label", "Daily gift", 122, 26, 300, 72, 64, Enum.TextXAlignment.Center) -- (as tall as the stops' words)
+	giftWords.ZIndex = 3
+	local giftChest = Instance.new("Frame")
+	giftChest.Name, giftChest.BackgroundTransparency, giftChest.ZIndex = "Chest", 1, 4
+	giftChest.Position, giftChest.Size, giftChest.Parent = UDim2.fromOffset(0, 4), UDim2.fromOffset(123, 110), giftGroup
+	giftPiece("chest", giftChest, 0, 0, 123, 110)
+	giftPiece("star", giftChest, 50, 28, 48, 45).ZIndex = 2
+	local giftChestM, gift = PaperUI.mover(giftChest), PaperUI.mover(giftGroup)
+	local giftTap = Instance.new("TextButton")
+	giftTap.Name, giftTap.Text, giftTap.BackgroundTransparency, giftTap.ZIndex = "Tap", "", 1, 5
+	giftTap.Size, giftTap.Parent = UDim2.fromOffset(450, 116), giftGroup
+	PaperUI.pressable(gift, giftTap)
+	for _, target in { giftTap, PaperUI.tapArea(giftTap) } do
+		target.Activated:Connect(function() if api.gift then api.gift() end end)
+	end
+	local giftFlag = PaperUI.bang(giftGroup, 40, 64)
+	giftFlag.ZIndex, giftFlag.Position = 6, UDim2.fromOffset(436, 62)
 	local me = game:GetService("Players").LocalPlayer
 	local function giftCount()
 		local n = me:GetAttribute("GiftWaiting") or 0
+		gift.ready, giftGlow.Visible = n > 0, n > 0
 		giftFlag.Visible, giftFlag.Bang.Text = n > 0, n > 9 and "9+" or n > 1 and tostring(n) or "!"
 	end
 	me:GetAttributeChangedSignal("GiftWaiting"):Connect(giftCount)
 	giftCount()
+	-- Every frame while the map shows (the loop below): the hop and shake, and the chest's swell over its glow.
+	local function giftMoves(now)
+		PaperUI.sway(gift, now, 0.6)
+		giftChestM.scale.Scale = gift.ready and 1 + 0.08 * math.sin(now * 5.5) or 1
+	end
 	local close = piece("close", nil, "ImageButton")
 	close.Activated:Connect(function() api.back() end)
 	PaperUI.tapArea(close).Activated:Connect(function() api.back() end) -- 37 x 34 points on a phone: a 46-point tap
@@ -404,6 +444,7 @@ function TreasureMap.new(playerGui, api)
 			end
 			for box, stop in stops do sway(stop, now, box * 0.13) end
 			if not away then sway(chest, now, 0) end
+			giftMoves(now)
 		end)
 	end)
 	-- Counted time arrives every second while the player is playing: keep the map moving while it shows.
