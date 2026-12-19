@@ -1,10 +1,7 @@
-Fixed both of Alan's outside concerns. The walls now meet the roof, close at both ends and sit 11 studs inside the striped rim.
+The goals board now sits closer to the camera, with the toolbox farther down toward the opening. The right side and camera are unchanged.
 
-- [Outside before and after](.planning/hangar-look/ingame/before-after-outside.jpg)
-- [Desk before and after](.planning/hangar-look/ingame/before-after.jpg)
-- [Phone](.planning/hangar-look/ingame/final-phone.jpg) and [tablet](.planning/hangar-look/ingame/final-tablet.png)
-- [Bot's workshop](.planning/hangar-look/ingame/final-bot.png)
+[Before and after](.planning/hangar-look/ingame/v3-before-after.jpg) · [Desk](.planning/hangar-look/ingame/v3-desk.png) · [Tablet](.planning/hangar-look/ingame/v3-tablet.png) · [Phone](.planning/hangar-look/ingame/v3-phone.jpg) · [Outside](.planning/hangar-look/ingame/v3-outside-front.png)
 
-**Recommended camera:** 77 degrees, 22.8 studs back, centered. The plane is only 2.4% narrower. The tablet adjustment is in [NOTES.md](.planning/hangar-look/ingame/NOTES.md).
+All three goals fit in the straight view. Four-digit counters remain small on phones.
 
-`HangarWalls.luau` compiles and all 12 rooms built successfully. Only that source file changed. Play testing, taps and launch checks remain with Claude. Nothing was saved, published or committed.
+The file compiles, all 12 hangars preview successfully, and clearance is preserved. Editor checks only. No save or commit.

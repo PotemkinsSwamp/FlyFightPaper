@@ -1,5 +1,14 @@
 # Workshop in First Fold | 18 December 2026
 
+## v3
+
+- [Before and after](v3-before-after.jpg) shows the new order. The goals board moved 6.7 studs closer, to 25.2 ahead of the plane. It's 27.4 wide so the whole frame fits. Short tallies leave more room for long goals.
+- The [tote](v3-outside-front.png) moved from 11.1 to 42.7 studs ahead, under the relocated badge spot. I turned it and raised the brush and glue so they show from the desk. The walls, right side and camera are unchanged.
+- All 12 rooms built with the same part counts. The nearest rivet clears the centreline by 32.2 studs. The workshop still ends 11 studs inside the rim.
+- I could read all three goals from Alan's Play shot in the straight [desk](v3-desk.png), [tablet](v3-tablet.png) and [780-wide](v3-phone.jpg) views. Four-digit progress counts are the smallest print. These are editor previews without the live buttons.
+
+## Previous pass
+
 Start with [Alan's two outside views](before-after-outside.jpg) and [the desk](before-after.jpg). The new shots are on the right.
 
 ## What changed in HangarWalls

@@ -23,7 +23,7 @@ local function say(text) return require(Root.Shared.TouchWords).say(text, requir
 
 local HangarWalls = {}
 
-local BOARD, TALL = 29, 25.6 -- each board's width and height (taller than the models: room for words big enough to read from the desk)
+local CORK_WIDTH, PEG_WIDTH, TALL = 27.4, 29, 25.6 -- the nearer cork is narrower so its frame fits beside the tote
 local PPS = 26 -- keep the largest handwriting under TextScaled's 100-pixel ceiling
 local RED, BLUE, YELLOW, GREEN = Color3.fromRGB(215, 45, 40), Color3.fromRGB(40, 95, 205), Color3.fromRGB(240, 185, 30), Color3.fromRGB(45, 160, 75)
 local PURPLE = Color3.fromRGB(165, 49, 226) -- (the middle slip's pins: the picture's yellow pin vanishes on golden cork)
@@ -31,7 +31,7 @@ local HONEY, CORK = Color3.fromRGB(222, 156, 84), Color3.fromRGB(232, 178, 104) 
 local TAN, RIM = Color3.fromRGB(236, 176, 104), Color3.fromRGB(226, 156, 84) -- the pegboard's face and its rim
 local FADED = Color3.fromRGB(136, 124, 114)
 local TITLE = { w = 22, h = 4.85, x = 0, y = 8.05, size = 97 } -- the cork's title slip (studs; words in pixels)
-local GOAL = { w = 25.2, h = 4.83, top = 2.81, gap = 0.5, size = 90 } -- each goal's slip, the first one's middle `top` up
+local GOAL = { w = 24, h = 4.83, top = 2.81, gap = 0.5, size = 90 } -- each goal's slip, the first one's middle `top` up
 local MARGIN, PROGRESS = 1.2, 7.5 -- a slip's clear margin inside its torn edge and its progress column (studs)
 local CLIP = { w = 20.1, h = 21, x = -2.75 } -- the clipboard (studs), its middle left of the pegboard's
 -- The clipboard's page is the Pit stop sheet's notebook paper (assets/ui/hangarshelf/ready/stats-paper.png, 720 x 800),
@@ -183,13 +183,14 @@ do
 		-- and the moving back plate's inside face is at -33.37 on the 95-stud sleeve.
 		local angle, startZ, endZ, tailZ = rad(3.25), 6, 48.4, -33.15
 		local innerX, height, thickness, tailHeight = 41.55, 30.1, 0.68, 20
-		local boardY, goalsZ, loadoutZ = 16.15, 31.9, 32.65
+		-- From the still desk view the left board comes first, with the tote beyond it.
+		local boardY, goalsZ, loadoutZ = 16.15, 25.2, 32.65
 		local skirting, batten, rail = 2.32, 1.12, 1.64
 		local benchZ, benchDepth, posterY = -6, 5.4, 14.4
 		local badgeY, toolZ = 19, -21
 		local manX, manZ, manTurn = 38.9, 14.9, 110
 		local signX, signZ, signY, signTurn = 34.15, 8.55, 3.48, 106
-		local trayX, trayZ, trayYaw, trayScale = -38.4, 11.1, -71, 0.74
+		local trayX, trayZ, trayYaw, trayScale = -35.4, 42.7, -94, 0.855
 		local trayW, trayD, trayH = 12.8, 6.4, 3.7
 		local length = (endZ - startZ) / math.cos(angle)
 		local rearX = innerX + length * math.sin(angle)
@@ -237,11 +238,11 @@ do
 			Slat = traySize(trayW - 1.12, trayH - 0.49, 0.5),
 			Rim = traySize(trayW - 1.12, 0.39, 0.63),
 			Rivet = traySize(0.24, 0.51, 0.51),
-			BrushStick = traySize(0.91, 7.74, 0.77),
+			BrushStick = traySize(0.91, 9.64, 0.77),
 			BrushBand = traySize(2.22, 1.4, 0.91),
 			Bristles = traySize(2.08, 1.95, 0.81),
 			BluePaint = traySize(2.13, 0.8, 0.86),
-			Glue = traySize(4.35, 2.43, 2.43),
+			Glue = traySize(5.28, 2.43, 2.43),
 			Cap = traySize(0.7, 1.77, 1.77),
 			Nozzle = traySize(1.22, 0.79, 0.79),
 			TicketFoot = V(6.8, 0.46, 2.1),
@@ -368,10 +369,10 @@ do
 				put("Shaft", sizes.Shaft, driver * C(0, -2.77, 0) * up, ferrule, flat, round)
 				put("Bit", sizes.Bit, driver * C(0, -6.53, 0), lead, flat)
 			end
-			mounts.slots[name .. "Badge"] = front(left and 8.5 or 13, badgeY, 0)
+			mounts.slots[name .. "Badge"] = front(left and 37.2 or 13, badgeY, 0)
 		end
 
-		-- A small open tool tote below the left badge, clear of the goals.
+		-- The tote sits beside the last foot. Let the brush and bottle show above the rim from the desk.
 		local tray = floor * C(trayX, 0, -trayZ) * turn(0, rad(trayYaw), 0)
 		local function trayOffset(x, y, z)
 			return C(x * trayScale, y * trayScale, z * trayScale)
@@ -393,15 +394,16 @@ do
 				put("Rivet", sizes.Rivet, face * trayOffset(j * 5.08, 2.02, s * 0.31) * out, brass, flat, round)
 			end
 		end
-		local brush = tray * trayOffset(-3, 4.23, -1.49) * turn(0, 0, rad(17))
+		local brush = tray * trayOffset(2.25, 5.2, -1.3) * turn(0, 0, rad(-14))
 		put("BrushStick", sizes.BrushStick, brush, honey, wood)
-		put("BrushBand", sizes.BrushBand, brush * trayOffset(0, 3.51, 0), ferrule, flat)
-		put("Bristles", sizes.Bristles, brush * trayOffset(0, 5.14, 0), cream, card)
-		put("BluePaint", sizes.BluePaint, brush * trayOffset(0, 5.92, 0), lip, flat)
-		local pot = tray * trayOffset(2.44, 0, -1.38)
-		put("Glue", sizes.Glue, pot * trayOffset(0, 2.68, 0) * up, cream, flat, round)
-		put("Cap", sizes.Cap, pot * trayOffset(0, 5.13, 0) * up, yellow, flat, round)
-		put("Nozzle", sizes.Nozzle, pot * trayOffset(0, 6, 0) * up, yellow, flat, round)
+		put("BrushBand", sizes.BrushBand, brush * trayOffset(0, 4.46, 0), ferrule, flat)
+		put("Bristles", sizes.Bristles, brush * trayOffset(0, 6.09, 0), cream, card)
+		put("BluePaint", sizes.BluePaint, brush * trayOffset(0, 6.87, 0), BLUE, flat)
+		local pot = tray * trayOffset(-2.4, 0, -1.38)
+		local orange = rgb(255, 137, 32)
+		put("Glue", sizes.Glue, pot * trayOffset(0, 3.16, 0) * up, cream, flat, round)
+		put("Cap", sizes.Cap, pot * trayOffset(0, 6.15, 0) * up, orange, flat, round)
+		put("Nozzle", sizes.Nozzle, pot * trayOffset(0, 7.1, 0) * up, orange, flat, round)
 
 		-- One low counter sign, like a card slotted into a scrap of wood.
 		local stand = mounts.sign * C(0, -signY, 0)
@@ -723,8 +725,10 @@ function HangarWalls.new(playerGui, api)
 			local at = onCork(room, 0, GOAL.top - (i - 1) * (h + GOAL.gap), ({ -0.8, 0.6, -0.4 })[i])
 			local p, gui, paper, px = slip(room, "Goal" .. i, at, w, h, i - 1)
 			local now, target = Missions.counts(m)
-			-- A star or check box needs less room than a count. Leave the rest for the goal.
-			local column = ((now >= target or target == 1) and 4 or PROGRESS) * PPS
+			-- Leave room for the wording when only a few tallies, a star or a box are needed.
+			local column = PROGRESS * PPS
+			if now >= target or target == 1 then column = 4 * PPS
+			elseif target <= 10 then column = math.clamp(20 * target + 12, 4 * PPS, column) end
 			local inset = MARGIN * PPS
 			local tall = px.Y * 0.82
 			local text = Missions.describe(m):gsub(" in one match", "\nin one match")
@@ -749,7 +753,7 @@ function HangarWalls.new(playerGui, api)
 			end
 			local colour = ({ BLUE, PURPLE, GREEN })[i]
 			pin(p, p.CFrame * CFrame.new(w / 2 - 0.85, h / 2 - 0.86, 0), colour, 1.05)
-			pin(p, p.CFrame * CFrame.new(-(w / 2 - 0.65), 0.3, 0), colour, 0.9)
+			pin(p, p.CFrame * CFrame.new(-(w / 2 - 1.02), h / 2 - 0.78, 0), colour, 0.84)
 			table.insert(room.slips, p)
 			table.insert(room.slips, gui)
 		end
@@ -763,7 +767,7 @@ function HangarWalls.new(playerGui, api)
 		local floor = hangar.CFrame * CFrame.new(0, -half.Y + FLOOR, planeZ) -- the floor under the parked plane, looking at the mouth
 		local spots = workshop(folder, floor)
 		-- Left: the cork board of today's goals, golden in a honey wood frame.
-		local cork, size = copy("Cork", BOARD, TALL)
+		local cork, size = copy("Cork", CORK_WIDTH, TALL)
 		local corkAt = spots.cork * CFrame.new(0, 0, -size.Z / 2)
 		cork:PivotTo(corkAt)
 		cork.Parent = folder
@@ -795,7 +799,7 @@ function HangarWalls.new(playerGui, api)
 
 		-- Right: the tan pegboard (its dark back shows through the holes; a tan rim over the back's edge, blue caps on
 		-- the corners), your plane's clipboard on it and two crayons on hooks.
-		local peg, pegSize = copy("Pegboard", BOARD, TALL)
+		local peg, pegSize = copy("Pegboard", PEG_WIDTH, TALL)
 		local pegAt = spots.pegboard * CFrame.new(0, 0, -pegSize.Z / 2)
 		peg:PivotTo(pegAt)
 		peg.Parent = folder
