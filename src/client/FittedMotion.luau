@@ -103,7 +103,7 @@ function Motion.wear(model,shape,parts,placed,looks,preview)
  local scale=parts.body.Size.Z/span.Z
  local origin=placed.body[1]*C(-center*scale)
  local w={kind=kind,parts=parts,shape=shape,scale=scale,origin=origin,preview=preview,
-  meshes={},drive=Flight.new(),applied=placed.body[1],poses={},welds={}}
+  meshes={},carried={},rest=placed.body[1]:Inverse(),drive=Flight.new(),applied=placed.body[1],poses={},welds={}}
  worn[model]=w
  for name,part in parts do
   w.poses[name]=placed[name][1]
@@ -180,7 +180,23 @@ function Motion.step(now,eye,near)
     w.parts[name].CFrame=base*cf
    end
   end
+  for part,at in w.carried do
+   local cf=w.poses.body*w.rest*at[1]
+   if at[2] then at[2].C0=cf else part.CFrame=base*cf end
+  end
   w.applied=w.poses.body
  end
+end
+
+-- The UFO hovers as a whole: what is fixed to its hull (its ray guns, their tip glow, its booster) goes with it.
+function Motion.carry(model,part,cf,weld)
+ local w=worn[model]
+ if w then w.carried[part]={cf,weld} end
+end
+
+-- How far the hull is from its place, in the world: the drawn shot leaves from the gun you see.
+function Motion.lifted(model,root)
+ local w=worn[model]
+ return if w and root then root.CFrame:VectorToWorldSpace((w.poses.body*w.rest).Position) else Vector3.zero
 end
 return Motion

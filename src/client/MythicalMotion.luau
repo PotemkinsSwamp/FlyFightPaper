@@ -111,7 +111,7 @@ end
 function Motion.offset(model, slot)
 	local w = worn[model]
 	local g = w and w.guns[slot]
-	return g and w.root.CFrame:VectorToWorldSpace(g.off) or Vector3.zero
+	return g and w.root.CFrame:VectorToWorldSpace(g.off) or require(script.Parent.FittedMotion).lifted(model, model:FindFirstChild("Root"))
 end
 
 function Motion.step(now, eye, near)
