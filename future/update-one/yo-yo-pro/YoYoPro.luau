@@ -59,29 +59,27 @@ local function makeToy(parent,scale)
     return model
 end
 
-local Pro={firstSound=.61}
+local Pro={}
 local function ease(t)
     t=math.clamp(t,0,1)
     return t*t*(3-2*t)
 end
-local function window(t,a,b,c,d)
-    return ease((t-a)/(b-a))-ease((t-c)/(d-c))
-end
-
 -- The hand can pull but never push through slack string. Integrate in
 -- five-stud stage coordinates, independent of the winner camera's glide.
 local down=-Vector3.yAxis
-local maxLine=2.28
+local maxLine=1.55
 local gripRadius=.47
 -- Each wrist cast has a separate downswing. Getting back to the hand
 -- always ends the current throw, even if the next release is much later.
 local casts={
-    {release=.61,tug=1.31,rate=6.35},
-    {release=2.46,tug=5.32,rate=6.25},
-    {release=6.40,tug=7.19,rate=6.65},
+    {release=.44,tug=1.0,rate=5.55},
+    {release=1.92,tug=2.45,rate=6.1,pass=true},
+    {release=5.39,tug=5.95,rate=5.55},
+    {release=7.58,tug=8.14,rate=5.55},
+    {release=9.59,tug=10.15,rate=5.55},
 }
 
-local function swing(st,t,anchor,out,held)
+local function swing(st,t,anchor,out,ahead,held)
     local last=st.last or t
     local dt=t-last
     local old=st.anchor or anchor
@@ -108,7 +106,11 @@ local function swing(st,t,anchor,out,held)
                 local palmDir=(st.palm or held):Lerp(held,u).Unit
                 st.position=hand+palmDir*gripRadius
                 local speed=math.clamp(handSpeed:Dot(down),0,10)
-                st.velocity=down*(2.7+.38*speed)+side*.57+handSpeed*.10
+                if beat.pass then
+                    st.velocity=ahead*6.6+side*2.25+down*1.6+handSpeed*.16
+                else
+                    st.velocity=down*(2.2+.38*speed)+side*.57+handSpeed*.10
+                end
                 st.feed,st.paid,st.omega,st.spin=1.4,gripRadius,0,0
                 st.heldToy,st.pulling,st.reel=false,false,0
             end
@@ -122,8 +124,7 @@ local function swing(st,t,anchor,out,held)
                 st.velocity-=dir*(1.8+.38*lift)
             end
             local v=st.velocity
-            local spring=math.exp(-((time-3.47)/.17)^2)
-            v=(v+(down*30+side*spring*22)*h)*math.exp(-1.10*h)
+            v=(v+down*30*h)*math.exp(-1.10*h)
             if st.pulling then
                 -- Engage the spinning axle. Take up slack before the next
                 -- pull reaches the spool. Modulate winding with hand speed.
@@ -137,10 +138,8 @@ local function swing(st,t,anchor,out,held)
             end
             local nextPos=pos+v*h
             local offset=nextPos-hand
-            -- Guide against the outside of the arm as it turns. Remove
-            -- inward speed at contact instead of flipping the toy across it.
-            local sweep=window(time,3.14,3.71,4.72,5.38)
-            local wall=math.max(.04,offset.Magnitude*(sweep*.64-.05))
+            -- Keep the short swing on the outside of the throwing arm.
+            local wall=.04
             if offset:Dot(side)<wall then
                 offset+=side*(wall-offset:Dot(side))
                 nextPos=hand+offset
@@ -153,7 +152,7 @@ local function swing(st,t,anchor,out,held)
                 -- out a little more cord. Its weight still acts in free flight.
                 local feed=math.max(0,(v-handSpeed):Dot(dir))
                 st.feed=math.max(feed,st.feed*math.exp(-16*h))
-                st.paid=math.min(maxLine,math.max(distance,st.paid+st.feed*h))
+                st.paid=math.min(if beat.pass then 1.82 else maxLine,math.max(distance,st.paid+st.feed*h))
                 st.omega=math.max(st.omega*math.exp(-.39*h),math.min(29,feed*3.9))
             end
             -- Unilateral tether. Only remove separating motion beyond the
@@ -173,7 +172,6 @@ local function swing(st,t,anchor,out,held)
                 st.cast+=1
                 st.velocity=Vector3.zero
                 st.bend=Vector3.zero
-                st.audio.play("labClick",nil,nil,nil,1.08)
                 break
             end
         end
@@ -223,12 +221,12 @@ end
 local function cordPath(st,t,origin)
     local hand=st.hand
     local body=st.body.CFrame
-    local out=(-body.RightVector*V(1,0,1)).Unit
+    local out=(body.RightVector*st.side*V(1,0,1)).Unit
     local scale=st.scale
-    local ahead=out:Cross(Vector3.yAxis)
+    local ahead=(body.LookVector*V(1,0,1)).Unit
     local grip=hand.CFrame*rot(-.33,0,0)
-    local away,radius,slack,contact=swing(st,t,(hand.Position-origin)/scale,out,-grip.UpVector)
-    local inHand=grip*at(0,-(.28*scale+.41*hand.Size.Y),0)*rot(0,0,math.pi/2)
+    local away,radius,slack,contact=swing(st,t,(hand.Position-origin)/scale,out,ahead,-grip.UpVector)
+    local inHand=grip*at(0,-(.28*scale+.41*hand.Size.Y),0)*rot(0,0,-st.side*math.pi/2)
     if st.heldToy then return hand.Position,inHand.Position,0,1,inHand end
     local margin=Vector3.one*(.032*scale)
     local start,finish
@@ -262,7 +260,7 @@ local function drawCord(st,start,finish,slack,t)
     local scale=st.scale
     local extra=math.min(.32*scale,slack*scale)
     local sag=math.min(.205*scale,math.sqrt(.375*extra*length))
-    local wind=down-st.velocity*.085-st.body.CFrame.RightVector*.4
+    local wind=down-st.velocity*.085+st.body.CFrame.RightVector*(.4*st.side)
     local bend=wind-dir*wind:Dot(dir)
     local dt=math.max(0,t-(st.lineTime or t))
     st.lineTime=t
@@ -305,95 +303,20 @@ local function drawCord(st,start,finish,slack,t)
     return st.links[links].CFrame.RightVector
 end
 
--- Sample in the winner's moving frame. A world-space trail streaks across
--- the arena when the camera glides or the podium is scaled for the screen.
-local count=26
-local function ribbon(st)
-    local points,inner={},{}
-    for i=0,count do
-        local a=Instance.new("Attachment")
-        a.Parent=st.cord
-        points[i+1]=a
-        inner[i+1]=Instance.new("Attachment",st.cord)
-        if i>0 then
-            local beam=Instance.new("Beam")
-            beam.Name="Orbit"
-            beam.Attachment0,beam.Attachment1=points[i],a
-            beam.Color=ColorSequence.new(Color3.fromRGB(255,80,175))
-            beam.LightEmission=.72
-            beam.FaceCamera=true
-            beam.Segments=1
-            beam.Transparency=NumberSequence.new(.03+.97*(i/count)^2)
-            beam.Width0,beam.Width1=0,0
-            beam.Parent=st.cord
-            local shine=beam:Clone()
-            shine.Color=ColorSequence.new(Color3.fromRGB(255,196,241))
-            shine.Attachment0,shine.Attachment1=inner[i],inner[i+1]
-            shine.Parent=st.cord
-            st.beams[i]={beam,shine}
-        end
-    end
-    st.points,st.inner=points,inner
-end
-local function streak(st,t,point,origin)
-    if t<2.9 then return end
-    if t>5.4 then
-        if #st.history>0 then
-            for _,b in st.beams do b[1].Enabled=false b[2].Enabled=false end
-            table.clear(st.history)
-        end
-        return
-    end
-    local h=st.history
-    if #h==0 or t>h[1][1] then
-        table.insert(h,1,{t,point-origin})
-        while #h>2 and h[#h-1][1]<t-.7 do table.remove(h) end
-    end
-    local cursor=1
-    local accent=window(t,3.12,3.65,4.83,5.32)
-    local width=.085*accent*st.scale
-    local span=.28+.20*accent
-    for i=0,count do
-        local atTime=t-i*span/count
-        while cursor<#h and h[cursor+1][1]>atTime do cursor+=1 end
-        local now,prev=h[cursor],h[cursor+1]
-        local pos=now[2]
-        if prev then
-            -- Time-based cubic interpolation keeps the streak round even
-            -- when Studio drops a frame on the fastest part of the turn.
-            local dt=now[1]-prev[1]
-            local u=(now[1]-atTime)/dt
-            local newer,older=h[cursor-1] or now,h[cursor+2] or prev
-            local a=(prev[2]-newer[2])*dt/(newer[1]-prev[1])
-            local b=(older[2]-now[2])*dt/(now[1]-older[1])
-            pos=pos:Lerp(prev[2],ease(u))+u*(1-u)*((1-u)*a-u*b)
-        end
-        st.points[i+1].WorldPosition=origin+pos
-        st.inner[i+1].WorldPosition=origin+pos+Vector3.yAxis*(width*1.12)
-        if i>0 then
-            local edge,shine=st.beams[i][1],st.beams[i][2]
-            edge.Width0=width*(1-(i-1)/count)
-            edge.Width1=width*(1-i/count)
-            shine.Width0=edge.Width0*.5
-            shine.Width1=edge.Width1*.5
-        end
-    end
-end
-
-local cues={{.61,"testFlightWhoosh",1.72},{2.46,"testFlightWhoosh",1.67},
-    {3.51,"pilotWhoosh",1.25},{6.40,"testFlightWhoosh",1.74},{8.21,"purchase",1.16}}
 function Pro.start(kit,who)
+    local right=who.place==2
     local anim=Instance.new("Animation")
-    anim.AnimationId=kit.ourClip("YoYoPro")
+    anim.AnimationId=kit.ourClip(if right then "YoYoProRight" else "YoYoPro")
     local track=who.animator:LoadAnimation(anim)
     anim:Destroy()
     track.Priority=Enum.AnimationPriority.Action
     track.Looped=false
     track:Play(0,1,0)
     local scale=kit.Avatars.standing_height_studs/(5*who.scale)
-    local st={track=track,held=true,scale=scale,body=who.model.UpperTorso,hand=who.model.LeftHand,
+    local st={track=track,held=true,scale=scale,body=who.model.UpperTorso,
+        hand=if right then who.model.RightHand else who.model.LeftHand,side=if right then 1 else -1,
         toy=makeToy(who.cast,scale),cord=wheel(who.cast,"String",cream,.027*scale,.4,at()),
-        limbs={},audio=kit.Audio,nextCue=1,history={},beams={},place=who.place}
+        limbs={},place=who.place}
     for _,p in who.model:GetChildren() do
         if p:IsA("BasePart") and p~=st.hand and p.Name~="HumanoidRootPart" and p.Transparency<1 then
             table.insert(st.limbs,p)
@@ -406,7 +329,6 @@ function Pro.start(kit,who)
         part.Parent=who.cast
         st.links[i]=part
     end
-    ribbon(st)
     return st
 end
 
@@ -433,11 +355,5 @@ function Pro.step(st,since,shot,steady,winners)
     local free=CFrame.fromMatrix(finish,right,normal:Cross(right),normal)*rot(0,0,spin)
     local pose=if st.heldToy then inHand else free.Rotation:Lerp(inHand.Rotation,contact)+finish
     st.toy:PivotTo(pose*rot(0,math.pi/2,0))
-    streak(st,t,finish,w.spot+w.shift)
-    while cues[st.nextCue] and cues[st.nextCue][1]<=t do
-        local cue=cues[st.nextCue]
-        if t-cue[1]<.19 then st.audio.play(cue[2],nil,nil,nil,cue[3]) end
-        st.nextCue+=1
-    end
 end
 return Pro
