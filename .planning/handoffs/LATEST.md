@@ -1,6 +1,8 @@
 # Latest FlyFightPaper handoffs
 
-START HERE for [Courtyard continuity](handoff-2026-12-19-second-map-lane-courtyard.md) in ThreeMaps FlightTest.
+START HERE for [Latest pre-beta in ThreeMaps](handoff-2026-12-19-second-map-lane-pre-beta-sync.md).
+
+Previous [Courtyard continuity](handoff-2026-12-19-second-map-lane-courtyard.md) in ThreeMaps FlightTest.
 
 Previous [Staged room transfers](handoff-2026-12-19-second-map-lane-staged-transfers.md) in ThreeMaps FlightTest.
 
