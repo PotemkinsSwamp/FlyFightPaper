@@ -2,11 +2,10 @@
 -- the friends' Paper bonus, 10% per friend in FriendsHere (the server's count, RoundRuntime:friendsTag): "0%" to "+50%".
 -- On the main menu it is pinned on the board (MenuBoard: under the photo on a PC, under the right-hand strips on a
 -- phone). At the desk it is the Invite friends button's scrap, bottom-right (DeskHangar; Alan 2026-12-18). Flying, it
--- floats, faded almost out and taking no touches: on a PC in Roblox's top bar right of the Menu strip, or under that
--- strip when the match strip would be in its way (Alan 2026-12-18: "overlapping with the match timer"); on a phone or
--- an iPad in the bottom-left corner (the steering stick is under it). A tap, where it takes one, opens Roblox's
--- invite window (those invites count for the invite gift like any other).
-local GuiService = game:GetService("GuiService")
+-- floats, faded almost out and taking no touches: on a PC just above the bars in the bottom-left corner (Alan
+-- 2026-12-18: in the top bar it lay over the match timer); on a phone or an iPad in the bottom-left corner (the
+-- steering stick is under it). A tap, where it takes one, opens Roblox's invite window (those invites count for the
+-- invite gift like any other).
 local Players = game:GetService("Players")
 local Root = game.ReplicatedStorage:WaitForChild("FlyFightPaper")
 local UIAssets = require(Root.Shared.UIAssets)
@@ -16,7 +15,6 @@ local InviteFriends = require(script.Parent.InviteFriends)
 local Touch = require(script.Parent.TouchControls)
 local FriendsTag = {}
 
-local MENU_STRIP = 180 -- the Menu strip's width (MenuController)
 local FADE = 0.7 -- how see-through it is while flying
 
 -- A tag in `parent`, laid out from its own Size (points, or a board's sheet units): the smiley at the left, the bonus
@@ -70,30 +68,33 @@ function FriendsTag.start(playerGui, where)
 	local tag, tap = FriendsTag.new(gui)
 	-- Faded almost out (Alan 2026-11-30): there if you look for it, never in the way.
 	tap.Visible, tag.ImageTransparency, tag.Smiley.ImageTransparency, tag.Bonus.TextTransparency = false, FADE, FADE, FADE
-	local strip -- the match strip (FlightHUD's "Round")
+	local bars -- the flying screen's Health, Lift and Boost papers (FlightHUD's "Bars")
 	local function refresh()
 		local plane = workspace:FindFirstChild("Planes") and workspace.Planes:FindFirstChild(tostring(player.UserId))
 		gui.Enabled = where() == "match" and not (plane and plane:GetAttribute("State") == "DESK")
 			and not Root:GetAttribute("TutorialRoom") and not Root:GetAttribute("WinnersMoment")
 			and not Root:GetAttribute("LensCovered") and not Root:GetAttribute("StandingsOpen")
 		if not gui.Enabled then return end
-		local view = gui.AbsoluteSize -- (an iPad's narrow screen: in the top bar it lay over the match strip, 2026-12-16)
-		if PaperUI.isPhone() or view.X < view.Y * 1.5 then
-			-- Smaller on a phone (Alan: "it doesn't need to be big"), in the bottom-left corner 8 points in.
-			tag.Size, tag.Position = UDim2.fromOffset(100, 38), UDim2.new(0, 58, 1, -27)
+		-- A PC: just above the top paper of the bars in the bottom-left corner (Boost, or Lift on a plane with no
+		-- booster), at its left end, sized to it (Alan 2026-12-18: up in the top bar it lay over the match timer on a
+		-- window of average width: "maybe above the lift, and if boost is added, it's above the boost").
+		local hud = playerGui:FindFirstChild("FlightHUD")
+		bars = bars and bars.Parent and bars or hud and hud:FindFirstChild("Bars")
+		local top
+		for _, name in { "BoostStrip", "LiftStrip", "HealthStrip" } do
+			local paper = bars and bars:FindFirstChild(name)
+			if paper and paper.Visible and paper.AbsoluteSize.Y > 0 then top = paper; break end
+		end
+		local view = gui.AbsoluteSize
+		if top and not Touch.active() and not PaperUI.isPhone() and view.X >= view.Y * 1.5 then
+			local h = math.max(30, math.round(top.AbsoluteSize.Y * 0.62))
+			local w = math.round(h * 132 / 46)
+			local at = top.AbsolutePosition - gui.AbsolutePosition
+			tag.Size, tag.Position = UDim2.fromOffset(w, h), UDim2.fromOffset(at.X + top.AbsoluteSize.Y * 0.4 + w / 2, at.Y - h / 2 - 4)
 		else
-			-- As tall as the Menu strip and on its line (MenuController's dock), or its spot when there is no bar...
-			local bar = GuiService.TopbarInset
-			local x, y = bar.Min.X + 20 + MENU_STRIP + 66, bar.Min.Y + bar.Height / 2
-			if bar.Height <= 0 then x, y = 26 + MENU_STRIP + 66, 87 end
-			-- ...and under the Menu strip when the match strip comes within 12 points of it (a window of average width).
-			-- A touch screen has its Health and Lift there (FlightHUD): then the phone's corner.
-			local hud = playerGui:FindFirstChild("FlightHUD")
-			strip = strip and strip.Parent and strip or hud and hud:FindFirstChild("Round", true)
-			local near = strip and strip.Visible and strip.AbsolutePosition.X < x + 66 + 12
-			if near then x, y = x - MENU_STRIP - 10, y + 52 end
-			tag.Size, tag.Position = UDim2.fromOffset(132, 46), UDim2.fromOffset(x, y)
-			if near and Touch.active() then tag.Size, tag.Position = UDim2.fromOffset(100, 38), UDim2.new(0, 58, 1, -27) end
+			-- A phone, an iPad or any touch screen (its bars are up under the Menu button): smaller (Alan: "it doesn't
+			-- need to be big"), in the bottom-left corner 8 points in, where the steering stick is.
+			tag.Size, tag.Position = UDim2.fromOffset(100, 38), UDim2.new(0, 58, 1, -27)
 		end
 	end
 	-- ponytail: a quarter-second look (the plane's state, the bar, the screen size) instead of a signal for each.

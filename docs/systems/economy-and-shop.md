@@ -384,9 +384,9 @@ when live commerce is eventually authorized [P8]. Do not invent a dollars-per-Ro
   with them, or before they fly, friends in the server). Main menu: pinned on the board (`MenuBoard`), under the photo on
   a PC (the photo drawn a little smaller, 520 x 390) and under the right-hand strips on a phone (they're 380 x 96, 122
   apart, for it). At the desk it is the Invite friends button's scrap, bottom-right (`DeskHangar`, Alan 2026-12-18:
-  "overlapping with the match timer"). Flying, it floats, 70% see-through and taking no touches: PC in Roblox's top bar
-  right of the Menu strip, 132 x 46 points, or under that strip when the match strip comes within 12 points (a touch
-  screen: the phone's corner); phone 100 x 38, bottom-left. A tap, where it takes one, opens Roblox's invite window. Hidden in the tutorial room and the winners' moment.
+  "overlapping with the match timer"). Flying, it floats, 70% see-through and taking no touches: PC just above the top paper of the bars in the
+  bottom-left corner (Boost, or Lift with no booster), sized to it (his second ruling that night: in the top bar it still
+  lay over the match timer on an average window; not yet seen in Play); phone, iPad and touch screens 100 x 38, bottom-left. A tap, where it takes one, opens Roblox's invite window. Hidden in the tutorial room and the winners' moment.
 - **Not done yet:** a live invite test with two real friend accounts (needs the game reachable). Tests: 819 passing (2026-11-30).
 
 ### Friend gifts

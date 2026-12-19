@@ -842,16 +842,21 @@ function HangarWalls.new(playerGui, api)
 	-- they're clickable"; a phone has no pointer, its help notes say it instead). `allowed()`: can it be clicked now.
 	-- Returns blink(): the same light flashing green twice, to say "something here is waiting for you" without the
 	-- pointer (Alan 2026-12-18: "it blinks one, blinks twice whenever you get to your hangar ... every 10 seconds").
-	local function glow(buttons, model, allowed)
+	-- green(): true while something waits there, and the pointer's light is green too (Alan, the same night).
+	local function glow(buttons, model, allowed, green)
 		local white = Color3.new(1, 1, 1)
 		local light = Instance.new("Highlight")
-		light.FillColor, light.FillTransparency = white, 0.82
-		light.OutlineColor, light.OutlineTransparency = white, 0
+		light.OutlineTransparency = 0
 		light.DepthMode, light.Enabled, light.Parent = Enum.HighlightDepthMode.Occluded, false, model
 		local over, blinking = false, false
+		local function paint() -- as the pointer has it
+			local tint = green ~= nil and green() and BLINK or white
+			light.FillColor, light.OutlineColor, light.FillTransparency, light.Enabled = tint, tint, tint == white and 0.82 or 0.6, over
+		end
+		paint()
 		for _, button in buttons do
-			button.MouseEnter:Connect(function() over = allowed(); if not blinking then light.Enabled = over end end)
-			button.MouseLeave:Connect(function() over = false; if not blinking then light.Enabled = false end end)
+			button.MouseEnter:Connect(function() over = allowed(); if not blinking then paint() end end)
+			button.MouseLeave:Connect(function() over = false; if not blinking then paint() end end)
 		end
 		return function()
 			if blinking then return end
@@ -863,8 +868,8 @@ function HangarWalls.new(playerGui, api)
 					light.Enabled = false
 					task.wait(0.18)
 				end
-				light.FillColor, light.OutlineColor, light.FillTransparency, light.Enabled = white, white, 0.82, over
 				blinking = false
+				paint()
 			end)
 		end
 	end
@@ -995,7 +1000,7 @@ function HangarWalls.new(playerGui, api)
 		tap.Name, tap.Text, tap.BackgroundTransparency, tap.Size = "Open", "", 1, UDim2.fromScale(1, 1)
 		tap.Parent = tapGui
 		tap.Activated:Connect(function() if mine or parkedIn == hangar then api.goals() end end)
-		room.blink = glow({ tap }, cork, function() return mine or parkedIn == hangar end)
+		room.blink = glow({ tap }, cork, function() return mine or parkedIn == hangar end, function() return mine and Missions.waiting(missions) > 0 end)
 
 		-- Right: the tan pegboard (its dark back shows through the holes; a tan rim over the back's edge, blue caps on
 		-- the corners), your plane's clipboard on it and two crayons on hooks.

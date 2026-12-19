@@ -149,6 +149,16 @@
   prize waits, when the "!" shows and bobs; a tap (X on a controller) opens the Treasure Map; the cork blinks green
   twice on arrival and every 10 s while a goal's reward waits; a finished weekly goal hangs a "Weekly goal done!" slip
   under the cork; Invite friends pops up a short "Bring a friend!" paper with its "How it works" page.
+- **His Play of the chest night (2026-12-18, late): "overall, pretty good"; five things.** (1) "When you have a mission
+  finished, if you hover over it, the highlight should be green as well": built. (2) "We need a claim all button for
+  the missions ... that looks like the other claim buttons ... by this week, where it says this week. There's a portion
+  up top": not built, a how-it-works note first (chest prizes ask Skin or Trail). (3) "The invite friends button works
+  good." (4) The flying friends tag "is overlapping with the match timer ... Maybe above the lift, and if boost is
+  added, it's above the boost": built, just above the bars' top paper on a PC. (5) In the launch "the left flap becomes
+  like translucent, and the right flap has an extra flap attached": found, not fixed: the two uploaded door pieces
+  (`LaunchThrow` `HANGAR_PIECES`) are cut wrongly, one door carries a triangle of the other's half
+  ([the two pieces closed, one red, one blue](../../.planning/hangar-chest/doors-cut-wrong.png)); the fix is a re-cut
+  and two uploads (his go) or doors from plain parts.
 - Props in the place file need his save go.
 
 - Order: concept pictures first (Alan, same day), then a desk-camera picture with the boards placed, then the camera, then
