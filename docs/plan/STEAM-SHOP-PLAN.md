@@ -76,6 +76,40 @@ and a Common one. No wings, unlike on Roblox: money buys no parts. Others: [THE 
 
 **What we count:** packs seen, clicked and bought; "130 more Stamps" seen and followed. If few who follow it buy, the packs or prices are wrong, and we change those first.
 
+## Weekly deals: the plan, for his yes
+Nothing of this is built. What Alan decided: [the note](../decisions/2026-12-19-steam-shop-weekly-deals.md).
+
+**What the player sees**
+1. Tabs: Featured, Deals, Chests, Boosts, Stamps, and Paper (where Paper packs are sold).
+2. **Featured:** this week's top deal, flying large over the crayon sky, live in 3D, with its usual price crossed out and the deal price on the green button. Below it the next two
+   deals and the starter pack. Owns the starter pack: two wider cards.
+3. **Deals:** all eight, four across. Point at a card and it lifts; click it and it opens large, like Featured. A skin you own says Owned.
+4. One quiet line: "New deals on Monday". It is true, so it may stand there. The other skins are one click away in the hangar at their usual price.
+5. The same skin costs the same everywhere: a deal also shows in the hangar, or somebody pays more there.
+
+**The discount: 25% (his number), proposed as it is**
+
+| | Usual | Deal | What it fits |
+|---|---|---|---|
+| Mythical | 1,250 | 940 | the $9.99 book (1,150) buys one with a Rare deal; at the usual price it doesn't buy one |
+| Legendary | 750 | 560 | the $9.99 book buys two |
+| Rare | 250 | 190 | |
+| Common | 50 | 40 | |
+
+Others: League of Legends has exactly this, [15 skins a week, new on Monday, the old price struck through, 27 to 60% off](https://lolvalue.com/lol-skin-sale), and keeps its highest tier
+out of it. Valorant's [Night Market](https://wiki.playvalorant.com/en-us/Night.Market) gives 10 to 49%, without its two highest tiers. So 25% is modest; going up later is easy, going down is not.
+
+**The week's eight: 1 Mythical, 2 Legendary, 2 Rare, 3 Common (proposed).** There are 6, 9, 12 and 16 of them, so a skin comes back after four to six weeks. Three Mythicals a week would put each
+one on sale every other week, and then 940 is simply its price. Each skin spends most of its time at its usual price, so the crossed-out number stays true (the house rule, and in Europe
+[a law for goods](https://eur-lex.europa.eu/eli/dir/2019/2161/2028-09-20/eng): the lowest price of the last 30 days).
+
+**Who picks.** By sales, as he said: seven that the fewest players own, one that sells best. That needs many players' numbers, so a server. Until then the eight go round in a fixed order
+that every copy of the game works out from the date, the same for everyone.
+
+**Why it should work** ([research](../research/PLAYER-PSYCHOLOGY-RESEARCH-2026-11-28.md)): a believable higher price beside the price (P3, medium proof) and a real end date with the prize in view (P5,
+medium). **What we count:** deals seen, opened, bought, per skin, next to the same skin sold at its usual price. If sales at the usual price fall by more than the deals bring in, make them
+rarer. A thing to watch: a Legendary deal (560) is cheaper than the Golden Star chest (650).
+
 ## How it works on Steam, without a server of ours
 1. Stamps are an item on Steam's own list, the way THE FINALS [sells its coin](https://store.steampowered.com/itemstore/2073850/).
 2. Spending them is a swap that Steam does itself: it checks the player has them, takes them and gives the skin, all or nothing

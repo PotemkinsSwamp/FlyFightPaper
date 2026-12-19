@@ -105,7 +105,7 @@ This is my reading of the terms, not a lawyer's.
 | Codex pictures (menus, skins, posters) | 890 menu pictures, plus skins and textures | OpenAI's terms give you the output ([terms](https://openai.com/policies/row-terms-of-use/)) |
 | Meshy models | 42 jobs, 38 things (old town buildings, 6 weapons) | Paid plans own their models ([Meshy](https://help.meshy.ai/en/articles/10137554-what-is-the-ownership-of-the-generated-models)); our jobs used a key only paid plans can make ([Meshy](https://docs.meshy.ai/en/api/quick-start)). **Keep the receipt** |
 | Tripo models (early Dragon shape, second-map references) | a few | Paid users own them and Steam games are named as allowed ([Tripo](https://www.tripo3d.ai/help/privacy-policy/how-to-use-tripo-models-commercially)). **The first tests on the free plan belong to Tripo: never ship those** |
-| Our own sounds | 23 | Cut from Gemini videos (Google [doesn't claim them](https://policies.google.com/terms)), made by you in Mirelo, or from Pixabay (games allowed, [FAQ](https://pixabay.com/service/faq/)). I could not find Mirelo's own terms page: **check it** |
+| Our own sounds | 23 | Cut from Gemini videos (Google [doesn't claim them](https://policies.google.com/terms)), made by you in Mirelo (its [terms](https://mirelo.ai/terms): the free plan is not for business, a paid one is and the sounds are yours; you bought credits, **keep the receipt**), or from Pixabay (games allowed, [FAQ](https://pixabay.com/service/faq/)) |
 | Rules, numbers, names, words, look | all | Roblox's terms leave creators owning what they make, and take a licence to use it ([terms](https://en.help.roblox.com/hc/en-us/articles/115004647846-Roblox-Terms-of-Use), effective 2026-11-01) |
 
 ### Not ours outside Roblox: the replacement list
@@ -129,6 +129,26 @@ This is my reading of the terms, not a lawyer's.
   store page ([content survey](https://partner.steamgames.com/doc/gettingstarted/contentsurvey),
   [review rules](https://partner.steamgames.com/doc/store/review_process)). Most of our pictures and some models
   count. It is allowed. Some players dislike it and will say so in reviews.
+
+### Checked again: may we use everything in the credits? (2026-12-19)
+Yes, with two things for a lawyer before release. My reading, not a lawyer's.
+
+| What | May we | What it asks |
+|---|---|---|
+| Every recording and song (each of the 43 pages or packs read again, 40 are in the game) | Yes, also in a paid game | Nothing: all are CC0, given away by their makers. We thank them anyway |
+| The lettering (12 free fonts) | Yes | Their licence text goes with the game: `LICENSES.txt` does that. A few signs in the room are pictures of words in Windows' own letters, which [Microsoft allows](https://learn.microsoft.com/en-us/typography/fonts/font-faq) |
+| Unity | Yes, free | Under $200,000 a year. We may write "Unity" in the credits with its trademark line, now in `LICENSES.txt` |
+| NuLua, which runs our rules | Yes | Its licence text: in `LICENSES.txt` |
+| AMD's sharpening (FSR) | Yes, free | Its licence text: added to `LICENSES.txt` today |
+| Nvidia's sharpening (DLSS) | Yes, free, once its steps are done | Logo, approval, notice before release ([section 10](#10-what-steam-gives-us-and-its-rules)) |
+| Pictures and models (5,491) | Yes. Each one's owner was asked from Roblox: all are uploads of yours or made for Steam; the 138 that other people had made were already replaced by our own drawings and models | Steam wants to be told what was made with AI. Keep the Meshy, Tripo and Mirelo receipts |
+
+#### The studio's name
+**CatNap is also a character** in the horror game Poppy Playtime: a purple cat with a moon on a string. Its maker, Mob Entertainment, asked for the name CATNAP for video games in
+2024 and let it go: [given up in the US](https://furm.com/trademarks/catnap-98604187) (October 2025) and [withdrawn in Canada](https://ised-isde.canada.ca/cipo/trademark-search/2364978)
+(2026). It still [holds the name](https://ttabvue.uspto.gov/ttabvue/v?pno=98593204&pty=EXA) for other goods, clothing by the one listing I found. An old filing that was given up does not
+end every right, and ours is also a cat with a moon. Our cat is drawn in gold and black, our own way, and must never turn purple or wear the moon as a pendant. Ask the lawyer about the name
+before the Steam page goes up; a change is cheap until then. Other countries were not checked.
 
 ### The town needs one thing from you
 The newest town lives only in the place saved on Roblox: 46 buildings rebuilt from 8,361 plain pieces
@@ -460,6 +480,8 @@ Ideas to pick from. Nothing here is planned or tested.
 | **Ranked seasons** | Real ladders, possible because our own server keeps score | Medium |
 | **Towers that come down** | Cardboard buildings that fall as the match goes on | Big |
 | **Better light and paper** | Sun through the windows, paper you can see light through | Medium; must stay light for weak PCs |
+| **A third weapon** (Alan, 2026-12-19) | Up to three weapons on one plane, each with its own button: the mouse's side buttons, keys, a controller, a Steam Deck. Today a plane takes two kinds. Needs a mount, a place on the HUD, bots that use it, and the balance looked at again | Medium |
+| **Advanced flying controls** (Alan, 2026-12-19) | Steering the nose, the turn and the roll each by themselves (pitch, yaw, roll), and extreme maneuvers. A choice in Settings; today's steering stays the usual one | Medium to big |
 | **Flight sticks and any controller** | Steam handles most of them | Small |
 | **No phone limits** | Sharper pictures, longer sounds, no loading tricks | Comes free |
 | **Our own numbers** | Record what we like, with no 100-event limit | Small |
@@ -720,7 +742,8 @@ My pick comes first.
 - Whether the Luau add-on is fast enough in a full match. The first numbers are [good](STEAM-CHANGE-ONCE.md#speed).
 - Whether Roblox lets us mention the Steam game inside the Roblox game.
 - What Steam shows publicly about a seller in Europe.
-- Mirelo's own terms, and whether Roblox's non-music library sounds may be used elsewhere (treated as no).
+- Whether Roblox's non-music library sounds may be used elsewhere (treated as no).
+- Whether a lawyer sees a problem with the studio's name ([what was found](#the-studios-name)).
 - How the New York case ended, if it has.
 
 ## Related

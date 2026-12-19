@@ -6,6 +6,8 @@ affects. If a decision is reversed, add a new note and mark the old one "Replace
 Claude's own smaller calls waiting for Alan's review live in [STATE](../../state/STATE.md) under
 "Decisions to review". Back to [HOME](../HOME.md).
 
+- [2026-12-19 The shop's new look, with eight weekly deals (Steam first, then Roblox)](2026-12-19-steam-shop-weekly-deals.md)
+- [2026-12-19 Steam: the cat moves like a cat; a third weapon goes on the list](2026-12-19-steam-cat-third-weapon-and-credits.md)
 - [2026-12-19 Steam: the night scene opens the game, and the PC basics](2026-12-19-steam-night-scene-and-pc-basics.md)
 - [2026-12-19 Steam: the studio is CatNap Games](2026-12-19-steam-studio-catnap-games.md)
 - [2026-12-19 Steam: nothing in the game may look or sound like Roblox](2026-12-19-steam-nothing-of-roblox.md)
