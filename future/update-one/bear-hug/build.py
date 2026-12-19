@@ -3,7 +3,7 @@ from pathlib import Path
 import json
 import numpy as np
 from scipy.interpolate import PchipInterpolator
-from scipy.spatial.transform import Rotation
+from scipy.spatial.transform import Rotation, Slerp
 from xml.etree import ElementTree as ET
 
 HERE=Path(__file__).parent
@@ -25,44 +25,56 @@ seat={
     'LeftUpperLeg':(122.317,51.264,-49.683),'RightUpperLeg':(119.006,-41.253,44.592),
     'LeftLowerLeg':(-132.237,-2.462,3.213),'RightLowerLeg':(-118.691,.562,-5.058),
     'LeftFoot':(-32.394,12.613,17.624),'RightFoot':(-32.832,-18.511,-28.587)}
-# Look at the bear, nuzzle, check first place, hesitate, pull it closer.
-# time, chest pitch / yaw / roll, head pitch / yaw / roll, squeeze
+# The hands draw the whole toy across the lap before the arms compress it.
+# time, chest pitch / yaw / roll, head pitch / yaw / roll, draw, pressure
 beats=np.array([
-    [0,     0,  0,  0, -21, -9,  4, 0],
-    [.28,   4,  0,  2, -13,-12,  7, 0],
-    [.68,  -9,  0, -5, -11, -4,-21, 1],
-    [.83,  -6,  0, -4, -10, -5,-17,.88],
-    [1.11, -7,  0, -4, -11, -5,-18,.91],
-    [1.46,  1,  4, -1,   2, 12, -6,.15],
-    [1.73,  3, 10,  2,  12, 35,  5,.05],
-    [2.20,  2,  9,  2,  10, 34,  3,.06],
-    [2.53, -3,  4,  0,  -9,  8, -2,.10],
-    [2.88, -5,  0, -2, -17, -8, -3,.14],
-    [3.13,  2,  0,  2, -15,-12,  4, 0],
-    [3.53,-12,  0, -6, -12, -4,-23, 1],
-    [3.72, -9,  0, -5, -10, -4,-20,.88],
-    [4.25,-10,  0, -6, -11, -4,-21,.95],
-    [4.80, -7,  0, -5, -13, -6,-18,.72],
-    [5.66, -2,  0, -2, -18, -9, -9,.24],
-    [6.73,  0,  0,  3, -15, -8, -4,.15],
-    [7.25, -8,  0, -4, -12, -5,-17,.87],
-    [7.55, -7,  0, -4, -10, -6,-15,.77],
-    [8.84, -5,  0, -3, -11, -6,-14,.65],
-    [9.82, -4,  0,  0, -17,-10, -6,.27],
-    [10.7, -5,  0, -2, -12, -7,-12,.51],
-    [12.2, -6,  0, -4, -11, -6,-16,.75],
-    [14,   -4,  0, -1, -16, -5,-10,.39]])
+    [0,     -1,-10, -4, -19,-19,  4, .04, 0],
+    [.36,    1,-13, -6, -16,-20,  3,   0, 0],
+    [.78,    1, -4,  4, -12,-12,-12, .89,.13],
+    [1.01,  -5, -2,  6, -12, -4,-19,   1,.89],
+    [1.27,  -4, -2,  6, -10, -4,-17, .99,.81],
+    [1.49,  -2,  0,  4,   0, 16, -6, .90,.20],
+    [1.95,   1, -1, 11,  10, 59,  4, .08, 0],
+    [2.22,   1, -2, 14,  18, 68,  2,   0, 0],
+    [2.92,   2, -2, 14,  16, 68,  1,   0, 0],
+    [3.23,   0, -1, 12,  12, 55,  1,   0, 0],
+    [3.56,  -3, -4, -1, -12,-14,  2,   0, 0],
+    [3.82,  -1,-12, -6, -16,-21,  4,   0, 0],
+    [4.22,   0, -3,  5, -11,-10,-12, .93,.10],
+    [4.45,  -6, -1,  7, -12, -5,-22,   1, 1],
+    [4.68,  -4, -1,  6, -11, -6,-19,   1,.88],
+    [5.36,  -5, -1,  7, -12, -5,-21,   1,.94],
+    [5.68,  -2, -3,  4, -14,-10,-13, .96,.18],
+    [6.32,   0,-12, -4, -18,-16,  3, .05, 0],
+    [6.98,  -1,-13, -5, -17,-18,  4,   0, 0],
+    [7.44,   0, -4,  4, -13,-10,-10, .89,.09],
+    [7.76,  -4, -2,  6, -11, -6,-18,   1,.84],
+    [8.84,  -3, -1,  5, -13, -6,-16,  1,.69],
+    [9.25,  -1, -3,  3, -13,-10,-11, .91,.11],
+    [9.91,   0,-10, -3, -18,-17,  4, .11, 0],
+    [10.68, -1,-11, -4, -15,-17,  4, .08, 0],
+    [11.4,   0, -3,  4, -12, -9,-10, .92,.16],
+    [11.8,  -4, -2,  6, -10, -5,-18,   1,.80],
+    [14,    -3, -1,  5, -11, -6,-15,   1,.59]])
 sample=PchipInterpolator(beats[:,0],beats[:,1:])
 def turn(x=0,y=0,z=0):
     return Rotation.from_euler("XYZ",[x,y,z],degrees=True).as_matrix()
 
 def pose(t,side=1):
-    lean,yaw,roll,pitch,look,cock,hug=sample(t)
+    lean,yaw,roll,pitch,look,cock,draw,hug=sample(t)
     p={k:turn(*v) for k,v in seat.items()}
-    p["UpperTorso"]=p["LowerTorso"].T@turn(.54*lean+.8*np.sin(3*t),yaw*side,(.38*roll+7*hug)*side)
+    p["UpperTorso"]=p["LowerTorso"].T@turn(lean+.6*np.sin(3*t),yaw*side,roll*side)
+    # Aim in the seat frame. Turning a neck on the tilted torso alone
+    # points the nose down at the winner's books.
+    lean_in=np.clip((look-12)/32,0,1)
     p["Head"]=turn(pitch,look*side,cock*side*.83)
+    if lean_in:
+        torso=p['LowerTorso']@p['UpperTorso']
+        aim=torso.T@turn(0,side*(yaw+look))@turn(pitch,0,side*(cock+.5*roll))
+        endpoints=Rotation.from_matrix([p["Head"],aim])
+        p['Head']=Slerp([0,1],endpoints)(lean_in**2*(3-2*lean_in)).as_matrix()
     for limb,s in [('Left',-1),('Right',1)]:
-        p[limb+"UpperArm"]=turn(38+10*hug,s*26,s*20)
+        p[limb+"UpperArm"]=turn(38+10*draw,s*26,s*20)
         p[limb+"LowerArm"]=turn(49+17*hug,0,-s*28)
         p[limb+"Hand"]=turn(-6,0,0)
     return p,np.zeros(3)
@@ -71,9 +83,12 @@ def clips(wind):
     return [wind.bake("BearHugClip",pose,14),wind.bake("BearHugRightClip",lambda t:pose(t,-1),14)]
 
 def body():
-    # The prop uses the same pressure curve as the native joint tracks.
-    values=','.join(str(round(float(sample(t/30)[-1]),4)) for t in range(421))
-    return (HERE/'BearHug.luau').read_text('utf8').replace('HUG_CURVE','{'+values+'}')
+    # Bake the two channels from the pilot timeline for the arm solver.
+    text=(HERE/'BearHug.luau').read_text('utf8')
+    for i,key in [(-2,'DRAW_CURVE'),(-1,'HUG_CURVE')]:
+        values=','.join(str(round(float(sample(t/30)[i]),4)) for t in range(421))
+        text=text.replace(key,'{'+values+'}')
+    return text
 
 def install(root,client,named,add,module,patch,wind):
     match='{ "Match", {\n'
@@ -137,11 +152,8 @@ def teddy(wind):
         part(ear,ear,(0,0,0),honey,scaled(ear,3.3,1.63,1.63),(0,90,0))
         part(ear,'Inner ear',(0,0,-.067),beige,(.404,.413,.188))
         eye=side+'Eye'
-        part('Open',eye,(s*.29,.102,-.518),ink,scaled(eye,.59,.7,.52),matte=False)
-        part('Open','Gleam',(s*.29-.022,.133,-.581),0xFFFFF0,(.041,.041,.021),matte=False)
-        for k in (-1,0,1):
-            part('Closed',side+'Lid',(s*.301+k*.063,.108-.026*k*k,-.52+k*s*.018),ink,
-                 (.099,.051,.061),(0,-s*19,-k*30),False)
+        part('Face',eye,(s*.29,.102,-.518),ink,scaled(eye,.59,.7,.52),matte=False)
+        part('Face','Gleam',(s*.29-.022,.133,-.581),0xFFFFF0,(.041,.041,.021),matte=False)
         for k in range(4):
             part('Face','Smile',(s*(.023+.047*k),-.245+.009*k*k,-.638+.004*k*k),
                  cocoa,(.066,.026,.029),(0,-s*6*k,s*(k*15+4)),False)
