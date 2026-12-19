@@ -28,3 +28,34 @@ PassChecks, AlbumChecks (272 combinations) and PerkChecks passed on the clean Pl
 Studio ran at about 67 ms per frame during the background sample. The worst frame in the window animation was 366 ms. A frame on arrival took 412 ms. The corresponding Lab to Snow Day samples peaked at 374 ms and 512 ms. These are observations from one Studio client, not a 60 FPS sign-off. Streaming was off. Profile the transition in the foreground with multiple clients, release streaming and real mobile hardware.
 
 Only the isolated test pass was exercised. Live billing, real player saves, a second server, the production calendar and First Fold are outside this test.
+
+## Transition stall diagnosis
+
+Used the existing muted ThreeMaps Play session. Recorded client render intervals, server heartbeat intervals, map and roster changes and large model moves against the same Studio clock. Used the Maps shortcut to isolate travel. Background client median was 67 ms throughout. Server and client share Studio here. Do not add their timings.
+
+| Route | Pilots | Worst client frame per run, ms |
+|---|---:|---|
+| Classroom City to Lab | 12 | 632 |
+| Lab to Snow Day | 12 | 689 |
+| Snow Day to Classroom City and back | 12 | 88, 85 |
+| Snow Day to Lab | 12 | 606 |
+| Lab to Classroom City | 12 | 2020 |
+| Classroom City to Lab | 1 | 396, 381 |
+| Lab to Classroom City | 1 | 413, 416 |
+
+Two bursts affect lab travel. MapRotation.prepareRoom begins staging after 1.28 seconds. It checks the 1,560 descendant budget **after** moving each whole model. Clear tubes alone has 6,700 descendants, including 5,926 parts. Other large models follow in adjacent heartbeats. In enterMap, CityToys is excluded from staging and crosses the workspace boundary whole. The classroom copy had 15,024 parts, 21,871 server descendants and 24,788 client descendants. The same handoff removes the roster, refreshes room services and starts new pilots. Classroom City and Snow Day share scenery and seats, so their direct switch skips this path.
+
+### Isolation checks
+
+In the lab with the pilot parked and bots off, moved the inactive CityToys between storage parents. No frame exceeded 95 ms. Moving it into the live world and back alone produced spikes up to 608 ms. Adding and removing eleven bots separately without switching rooms produced spikes up to 181 ms. These costs overlap. The data does not fully explain the single two-second outlier.
+
+For a controlled comparison, temporarily grouped the inactive scenery before timing. Moved the same groups under one parent in one go, then transferred one group per server heartbeat. Compared worst client frame times through 850 ms after each move. No camera travel, room service refresh or roster rebuild.
+
+| Scenery | Group budget | Whole in / out, ms | Staged in / out, ms |
+|---|---:|---:|---:|
+| CityToys | 1,150 | 284 / 319 | 84 / 76 |
+| Clear tubes | 810 | 117 / 100 | 78 / 74 |
+
+Staging spreads work across frames. It took 367 ms to add the city groups in this trial. This is a temporary experiment, not a full transition result. Original parents were restored and Play restarted with bots enabled and mute verified. No probe or gameplay change was saved.
+
+Next, test smaller staged scenery moves while the camera is outside. Preserve the window, desks, seats and route lookups. Courtyard and AirRoutes use direct children of CityToys. Grouping those children permanently without changing their readers would break the map. Measure the pilot rebuild separately after staging. Recheck in foreground Studio, then with separate clients and streaming.

@@ -54,7 +54,7 @@ Start with the [milestone lineup](TOYBOX-PROPOSAL.md), [current sheet](album/Mil
 - [x] [ThreeMaps test](../../docs/playtests/2026-12-19-update-one-integration.md) with one client and eleven bots. Check the full timer, a repeat map vote and the switch from Classroom City to Science Lab. Compare awards across the vote.
 - [x] Verify seven simulated reconnects, settlement retries, both tracks, retained cosmetics and [boost rollover](../../docs/decisions/2026-12-19-pass-boosts.md) on copied records.
 - [ ] Repeat the [integration checklist](INTEGRATION.md) with real server handoff and a shared calendar. Check late arrivals, reconnects, settlement retries and season rollover with real server storage before release.
-- [ ] Check the lab transition under load with multiple players, phone controls and the intended release streaming settings.
+- [ ] Address [lab transfer stalls](../../docs/playtests/2026-12-19-update-one-integration.md#transition-stall-diagnosis). Smaller scenery batches helped in isolation. Recheck the complete transition under load with multiple players, phone controls and the intended release streaming settings.
 
 ### 06 | Revisit the desk vote and countdown design
 
