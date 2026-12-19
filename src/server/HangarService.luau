@@ -10,6 +10,7 @@ local Commerce=require(Root.Generated.Commerce)
 local EconomyConfig=require(Root.Generated.Economy)
 local JAR_LOW=("Your Paper jar breaks at %s Paper. Play a match to fill it."):format((tostring(EconomyConfig.paper_jar.min_break_paper):reverse():gsub("(%d%d%d)","%1,"):reverse():gsub("^,","")))
 -- Why Roblox's box didn't open (the owner's test account: ProfileRuntime:testAccount).
+local DEAL_SAYS={deal_over="That deal has ended.",deal_busy="Your last deal is still on its way.",deal_unsaved="Try again in a moment."}
 local function shopClosed(player)
  return player:GetAttribute("TestAccount") and "No Robux buys on the test account." or "Shop is closed for now."
 end
@@ -459,9 +460,9 @@ function Service:handle(player,action,value)
  elseif action=="devWelcomeChest" and value==nil and Run:IsStudio() and self.profiles.mock==true and player:GetAttribute("Dev")==true then
   -- Studio only: one more welcome chest every press (the dev menu then plays the moment and its prize).
   self:enqueue(player,{kind="welcomeChest",again=true})
- elseif action=="devNextDay" and value==nil and Run:IsStudio() and self.profiles.mock==true and player:GetAttribute("Dev")==true then
+ elseif action=="devNextDay" and (value==nil or value==7) and Run:IsStudio() and self.profiles.mock==true and player:GetAttribute("Dev")==true then
   -- Studio only: the game's clock jumps a day (shared/DevClock), for the daily gift, missed days and new missions.
-  Root:SetAttribute("DevDays",(Root:GetAttribute("DevDays") or 0)+1)
+  Root:SetAttribute("DevDays",(Root:GetAttribute("DevDays") or 0)+(value or 1))
   self:message(player,"Studio clock: "..Root:GetAttribute("DevDays").." day(s) ahead.")
  elseif action=="devPlaytime" and value==nil and Run:IsStudio() and self.profiles.mock==true and player:GetAttribute("Dev")==true then
   -- Studio only: one box's worth of playtime, so the treasure map can be tried without playing for it.
@@ -545,7 +546,13 @@ function Service:handle(player,action,value)
   if value=="paper_jar" and profile.paperJarMilli<EconomyConfig.paper_jar.min_break_paper*Economy.MILLI then self:message(player,JAR_LOW);return end
   if self.commerce then
    local ok,why=self.commerce:prompt(player,value)
-   if not ok then self:message(player,why=="starter_pack_ended" and "The starter pack has ended." or why=="jar_low" and JAR_LOW or shopClosed(player)) end
+   local deal=value:match("^deal:(.+)$")
+   if deal and not ok and (why=="disabled" or why=="unmapped") and Run:IsStudio() and self.profiles.mock==true then
+    -- The deal products aren't on Roblox yet: in Studio a deal is a practice buy.
+    self:enqueue(player,{kind="lookUnlock",lookID=deal},function(done)self:message(player,done and Looks.item(deal).name.." is yours! (practice)" or "You already own it.")end)
+    return
+   end
+   if not ok then self:message(player,DEAL_SAYS[why] or why=="starter_pack_ended" and "The starter pack has ended." or why=="jar_low" and JAR_LOW or shopClosed(player)) end
   end
  elseif action=="devSkin" and Run:IsStudio() and player:GetAttribute("Dev")==true then
   -- The Studio "Dev: skin" button: the server wears it too (not saved), so a shape skin's hits and crashes follow it

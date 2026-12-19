@@ -267,6 +267,10 @@ return {
 		tabPaper = "rbxassetid://137070263152385", tabStar = "rbxassetid://132455149895242", tabTicket = "rbxassetid://73862554497521",
 		tabYellow = "rbxassetid://124853096598673", ticks = "rbxassetid://110888203612570",
 	},
+	-- The shop's papers (client/PaperPieces says where each piece sits; tools/art/shop_papers.py cuts them).
+	-- STUDIO-ONLY until Alan's go to upload them: nobody else sees these (docs/workshop/lessons.md, stand-in pictures).
+	shopdeals = { strips = "rbxasset://textures/ffpshop1/strips.png", cards = "rbxasset://textures/ffpshop1/cards.png", sky = "rbxasset://textures/ffpshop1/sky.png", frame = "rbxasset://textures/ffpshop1/frame.png", cork = "rbxasset://textures/ffpshop1/cork.png",
+		sheet = { "rbxasset://textures/ffpshop1/sheet1.png", "rbxasset://textures/ffpshop1/sheet2.png", "rbxasset://textures/ffpshop1/sheet3.png", "rbxasset://textures/ffpshop1/sheet4.png" } },
 	emoteshop = {
 		-- The Emotes page's classroom (Alan's OK 2026-11-25): 1920 x 1280 in 2x2 tiles of 960 x 640, the page's 1080 rows
 		-- in the middle; the TV's glass is see-through.

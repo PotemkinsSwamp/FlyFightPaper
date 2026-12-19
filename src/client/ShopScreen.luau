@@ -1,8 +1,8 @@
--- The shop (docs/plan/SHOP-SCREEN-PLAN.md): a Roblox-style shop window in our paper look, built to the approved concept
--- (.planning/shop-concept/shop2-a.png and shop2-b.png). Every position below is in that picture's pixels (1672 wide,
--- `K` turns them into sheet units), so the window keeps the concept's proportions. Every picture is one named piece in
--- UIAssets.shop: swapping a picture is one line there (tools/art/shop_pieces.py says how to make the new one).
--- The calendar and classroom chests use the player's saved profile. Legacy storefront previews run in Studio.
+-- The shop (docs/decisions/2026-12-19-roblox-shop-follows-the-steam-look.md): one sheet of drawing paper on a cork board in
+-- a wooden frame. Featured (the week's dearest look large over a crayon sky, live in 3D, two more, and the starter pack or
+-- your next part), Deals (the week's eight, client/Deals), Chests, Parts, Boosts with the two passes, and Paper. Every page
+-- fits the screen; nothing scrolls. Positions are the approved pictures' pixels (.planning/steam-shop-concept, 1672 x 941;
+-- `K` turns them into sheet units); the papers are client/PaperPieces's.
 local RunService = game:GetService("RunService")
 local TweenService = game:GetService("TweenService")
 local Root = game.ReplicatedStorage:WaitForChild("FlyFightPaper")
@@ -11,6 +11,13 @@ local Catalog = require(Root.Shared.Catalog).new(require(Root.Generated.Catalog)
 local Assets = require(Root.Shared.UIAssets)
 local Art = Assets.shop
 local PaperUI = require(script.Parent.PaperUI)
+local P = require(script.Parent.PaperPieces)
+local Deals = require(script.Parent.Deals)
+local Aircraft = require(Root.Shared.Aircraft)
+local Audio = require(script.Parent.Audio)
+local HangarTrailPreview = require(script.Parent.HangarTrailPreview)
+local PlaneLooks = require(script.Parent.PlaneLooks)
+local Report = require(script.Parent.Report)
 local Unlock = require(script.Parent.UnlockMoment)
 local Prices = require(game.ReplicatedStorage.FlyFightPaper.Shared.RobuxPrices) -- Roblox's price for this player
 local Customize = require(script.Parent.HangarCustomize) -- (a part's Unlock now price)
@@ -23,9 +30,8 @@ local ShopScreen = {}
 
 local K = PaperUI.W / 1672 -- concept pixels -> sheet units
 local TEXT = 1.3 -- Kalam draws smaller letters than the concept's lettering at the same size
-local INK, WHITE, CHALK = PaperUI.INK, Color3.new(1, 1, 1), Color3.fromRGB(240, 240, 232)
-local CHALKY = { color = CHALK }
-local PREVIEW = Prices.selling -- the whole shop (RobuxPrices); outside Studio before "live", only Featured and Chests
+local INK, WHITE = PaperUI.INK, Color3.new(1, 1, 1)
+local PREVIEW = Prices.selling -- the whole shop (RobuxPrices); outside Studio before "live", only Chests
 local ROBUX_ICON = "rbxasset://textures/ui/common/robux@3x.png" -- Roblox's own Robux symbol, shipped with the client
 -- The Robux prices Alan approved (docs/plan/SHOP-PRICES-PLAN.md). Display only: real prices must come from Roblox's
 -- product info once live sales are approved (docs/systems/economy-and-shop.md).
@@ -60,6 +66,11 @@ end
 -- The starter pack preview (example contents, Alan's OK pending: docs/decisions/2026-11-11-shop-direction.md).
 local STARTER = { price = 99, seconds = (2 * 24 + 14) * 3600 + 5 * 60,
 	items = { { part = "wings_1", kind = "wings" }, { icon = "iconStack", label = "1,500 Paper" }, { icon = "iconClockStar", label = "1 hour\n2x XP" }, { chest = "paper", label = "Paper Skin\nChest" } } } -- Alan 2026-11-12: 2x XP, not 2x Paper
+
+local TIER = { common = "Common", rare = "Rare", legendary = "Legendary", mythical = "Mythical" }
+local SKIN_POSE, TRAIL_POSE = { -128, -24 }, { 52, -30 } -- where the camera stands (turn, tilt): a skin's nose comes to the lower left, a trail runs there
+local THREE = { { 50, 562 }, { 580, 1092 }, { 1110, 1622 } } -- three cards in a row
+for key, value in { starter = true, id = "starter_pack", name = "Starter pack" } do STARTER[key] = value end
 
 local commas = PaperUI.commas
 local function now() return math.floor(workspace:GetServerTimeNow()) end -- the server's clock: every timer and day ends at once for everyone
@@ -109,15 +120,22 @@ end
 
 -- api = { buy(key), back() }
 function ShopScreen.new(playerGui, api)
-	local cover, sheet = PaperUI.screen(playerGui, "ShopScreen", Assets.mainmenu.bg)
-	-- The main menu behind, darkened (between the backdrop and the sheet).
-	local dim = Instance.new("Frame")
-	dim.Name, dim.Size, dim.BackgroundColor3, dim.BackgroundTransparency, dim.BorderSizePixel = "Dim", UDim2.fromScale(1, 1), Color3.new(0, 0, 0), 0.6, 0
-	dim.ZIndex, sheet.ZIndex, dim.Parent = 2, 3, cover
-	local board = Instance.new("Frame")
-	board.Name, board.BackgroundTransparency, board.Size, board.Parent = "Board", 1, UDim2.fromOffset(PaperUI.W, PaperUI.H), sheet
-	local pop = Instance.new("UIScale")
-	pop.Parent = board
+	local cover, sheet = PaperUI.screen(playerGui, "ShopScreen", {})
+	cover.BackgroundTransparency = 0
+	-- The cork and its wooden frame are as big as the window, whatever its shape; the paper hangs in the middle.
+	local function wall(name, image, z, how)
+		local label = Instance.new("ImageLabel")
+		label.Name, label.Image, label.BackgroundTransparency, label.Size, label.ZIndex, label.ScaleType, label.Parent = name, image, 1, UDim2.fromScale(1, 1), z, how, cover
+		return label
+	end
+	wall("Cork", Assets.shopdeals.cork, 2, Enum.ScaleType.Crop)
+	local wood = wall("Wood", Assets.shopdeals.frame, 3, Enum.ScaleType.Slice)
+	wood.SliceCenter, sheet.ZIndex = Rect.new(60, 60, 740, 740), 4
+	local function frame() wood.SliceScale = math.max(0.2, cover.AbsoluteSize.Y / 941 * 0.72) end
+	cover:GetPropertyChangedSignal("AbsoluteSize"):Connect(frame)
+	frame()
+	local board = Instance.new("Frame") -- what comes over the paper: the notes and a chest's own pages
+	board.Name, board.BackgroundTransparency, board.Size, board.ZIndex, board.Parent = "Board", 1, UDim2.fromOffset(PaperUI.W, PaperUI.H), 3, sheet
 
 	local moving = {} -- pieces the loop below animates: { inst, kind, phase, size, pos, rot, ... }
 	local function move(inst, kind, phase, extra)
@@ -160,15 +178,14 @@ function ShopScreen.new(playerGui, api)
 		return button
 	end
 
-	-- A short note on tape at the bottom of the window (the server's replies, and the previews' "not built yet").
-	local note = pic(board, "NoteTape", Assets.ingame.tapeLabel, 380, 900, 1150, 950)
-	note.ScaleType, note.SliceCenter, note.SliceScale, note.ZIndex, note.Visible = Enum.ScaleType.Slice, Rect.new(90, 30, 894, 104), 0.5, 5, false
-	local noteWords = say(note, "Words", "", 30, 0, 740, 50, 30)
-	noteWords.ZIndex = 5
+	-- A short note at the bottom of the paper (the server's replies).
+	local note = P.strip(board, "NoteTape", "tan", 400, 846, 1272, 908)
+	local noteWords = P.say(note, "Words", "", 30, 0, 842, 62, 32, true)
+	note.ZIndex, noteWords.ZIndex = 5, 5
 	local localNote, localUntil = "", 0
 	local function showNote()
 		local text = os.clock() < localUntil and localNote or (game.Players.LocalPlayer:GetAttribute("MenuMessage") or "")
-		note.Visible, noteWords.Text = text ~= "", text
+		note.Visible, board.NoteTapeShadow.Visible, noteWords.Text = text ~= "", text ~= "", text
 	end
 	local function preview(text)
 		localNote, localUntil = text, os.clock() + 4
@@ -176,73 +193,9 @@ function ShopScreen.new(playerGui, api)
 		task.delay(4.1, showNote)
 	end
 	game.Players.LocalPlayer:GetAttributeChangedSignal("MenuMessage"):Connect(showNote)
+	showNote()
 
-	-- ===== The window: chalkboard in its frame (2x2 tiles), title bar, Gift a friend, close =====
-	local mx, my = (95 + 1432) / 2, (30 + 940) / 2
-	-- Tiles overlap by a pixel at the middle lines, or a thin seam shows between them.
-	for i, b in { { 95, 30, mx + 1, my + 1 }, { mx - 1, 30, 1432, my + 1 }, { 95, my - 1, mx + 1, 940 }, { mx - 1, my - 1, 1432, 940 } } do
-		pic(board, "Window" .. i, Art.window[i], b[1], b[2], b[3], b[4])
-	end
-	-- The board's scrolling part: everything between the title bar and the frame's bottom edge.
-	local scroll = Instance.new("ScrollingFrame")
-	scroll.Name, scroll.BackgroundTransparency, scroll.BorderSizePixel, scroll.ScrollBarThickness = "Scroll", 1, 0, 0
-	scroll.Position, scroll.Size = UDim2.fromOffset(118 * K, 158 * K), UDim2.fromOffset((1408 - 118) * K, (920 - 158) * K)
-	scroll.ScrollingDirection, scroll.ElasticBehavior, scroll.Parent = Enum.ScrollingDirection.Y, Enum.ElasticBehavior.Never, board
-	local content = Instance.new("Frame")
-	content.Name, content.BackgroundTransparency, content.Parent = "Content", 1, scroll
-	local handle = pic(board, "ScrollHandle", Art.scrollbar, 1384, 175, 1400, 245)
-	pic(board, "TitleLeft", Art.titlebar[1], 120, 40, 766, 160)
-	pic(board, "TitleRight", Art.titlebar[2], 765, 40, 1410, 160)
-	say(board, "Title", "Shop", 160, 50, 420, 150, 82, { left = true, loud = true })
 	local openPicker, startGifting, endGifting, giftFor -- (the gift note, below; giftFor: the friend picked here before an item)
-	local friend = press(board, "GiftFriend", Art.giftFriend, 945, 58, 1282, 145, function()
-		if giftFor then endGifting() else openPicker(nil) end
-	end)
-	fit(pic(friend, "Icon", Art.giftWhite, 20, 12, 90, 77))
-	local friendWords = say(friend, "Words", "Gift a friend", 100, 0, 325, 87, 38, { loud = true, color = WHITE })
-	friend.Visible = PREVIEW
-	press(board, "Close", Art.close, 1300, 48, 1405, 153, function() api.back() end)
-
-	-- ===== Tabs beside the window: jump to a section; the one you're in lights up =====
-	local TABS = { { "Featured", "tabStar" }, { "Chests" }, { "Passes", "tabTicket" }, { "Boosts", "tabClock" }, { "Paper", "tabPaper" } }
-	if not PREVIEW then TABS = {TABS[1], TABS[2]} end
-	local sections = {} -- tab name -> top of its section in the scroll (sheet units), filled by each redraw
-	-- CanvasPosition is in screen pixels, not sheet units: the sheet's UIScale shrinks a small window's sheet (2026-11-12:
-	-- the Paper tab scrolled past its heading and top row).
-	local function perUnit() return scroll.AbsoluteSize.Y > 0 and scroll.AbsoluteSize.Y / scroll.Size.Y.Offset or 1 end -- (1: not drawn yet)
-	local tabs = {}
-	for i, tab in TABS do
-		local name, icon = tab[1], tab[2]
-		local y0 = 164 + (i - 1) * 153
-		local y1 = y0 + 141
-		local paper = press(board, "Tab" .. name, Art.tabCream, 1450, y0, 1650, y1, function()
-			local top = sections[name]
-			if top then
-				TweenService:Create(scroll, TweenInfo.new(0.35, Enum.EasingStyle.Quad), { CanvasPosition = Vector2.new(0, top * perUnit()) }):Play()
-			end
-		end)
-		if name == "Chests" then
-			ChestOpening.picture(pic(paper, "Icon", Assets.hangarShelf.chestAtlas, 49, 6, 151, 81), Looks.chest("golden_star"))
-		else
-			fit(pic(paper, "Icon", Art[icon], 51, 9, 149, 79))
-		end
-		say(paper, "Words", name, 0, 77, 200, y1 - y0 - 9, 33, { loud = true })
-		fit(pic(board, "Pin" .. name, Art.pin, 1535, y0 - 12, 1560, y0 + 13))
-		tabs[name] = paper
-	end
-	local function scrolled()
-		local y, lit, best = scroll.CanvasPosition.Y / perUnit(), "Featured", -1
-		local bottom = y >= scroll.CanvasSize.Y.Offset - scroll.Size.Y.Offset - 2
-		for name, top in sections do
-			-- The last section you've scrolled to (at the very bottom: the last one, even if its top can't reach the top).
-			if (top <= y + scroll.Size.Y.Offset * 0.4 or bottom) and top > best then lit, best = name, top end
-		end
-		for name, paper in tabs do paper.Image = name == lit and Art.tabYellow or Art.tabCream end
-		-- Our scrollbar handle (Roblox's own bar is hidden): along the board's right edge, 175-850.
-		local share = math.clamp(y / math.max(1, scroll.CanvasSize.Y.Offset - scroll.Size.Y.Offset), 0, 1)
-		handle.Position = UDim2.fromOffset(1392 * K, (210 + share * 640) * K)
-	end
-	scroll:GetPropertyChangedSignal("CanvasPosition"):Connect(scrolled)
 
 	-- A note over a darkened shop that can't be clicked through.
 	local function overNote(name)
@@ -271,14 +224,8 @@ function ShopScreen.new(playerGui, api)
 	end, math.round(36 * K * TEXT))
 	PaperUI.button(sticky, "Keep", strip.red, "Keep filling", 530 * K, 256 * K, 280 * K, 72 * K, 1, function() jarNote.Visible = false end, math.round(36 * K * TEXT))
 
+
 	-- ===== Card pieces =====
-	local function heading(y, text)
-		-- Chalk letters with a chalk line on each side (the concept's centre is x 765, i.e. 647 in the scroll).
-		local half = #text * 17 + 40
-		say(content, "Head" .. text, text, 347, y - 2, 947, y + 52, 50, CHALKY)
-		pic(content, "LineL" .. text, Art.chalkLine, 92, y + 23, 647 - half, y + 28)
-		pic(content, "LineR" .. text, Art.chalkLine, 647 + half, y + 23, 1222, y + 28)
-	end
 	local function robux(parent, h)
 		local icon = Instance.new("ImageLabel")
 		icon.Name, icon.Image, icon.BackgroundTransparency, icon.ImageColor3 = "Robux", ROBUX_ICON, 1, INK
@@ -301,35 +248,16 @@ function ShopScreen.new(playerGui, api)
 	end
 	local showConfirm -- (the gift note, below)
 	-- A card's gift button (Paper packs and timed boosts only: docs/decisions/2026-11-13-gift-a-friend.md). While gifting
-	-- to a friend picked from the title bar, they pulse and go straight to "A gift for Sam".
+	-- to a friend picked from the top, they pulse and go straight to "A gift for Sam".
 	local function gift(parent, x0, y0, x1, y1, key)
 		local button = press(parent, "Gift", Art.giftButton, x0, y0, x1, y1, function()
 			if giftFor then showConfirm(giftFor, key) else openPicker(key) end
 		end)
 		if giftFor then move(button, "pulse") end
 	end
-	local rainbow = {}
-	local function sticker(parent, text, x0, y0, x1, y1, size, rot)
-		local paper = pic(parent, "Sticker", Art.stickerWhite, x0, y0, x1, y1, rot)
-		paper.ZIndex = 3
-		if text == "Most Value" then
-			local gradient = Instance.new("UIGradient")
-			gradient.Parent = paper
-			table.insert(rainbow, gradient)
-		else
-			paper.ImageColor3 = Color3.fromRGB(40, 110, 240)
-		end
-		local words = say(paper, "Words", text, 0, 0, x1 - x0, y1 - y0, size, { loud = true })
-		words.ZIndex = 3
-		return paper
-	end
-	local function ticks(parent, x0, y0, x1, y1, rot, phase)
-		move(pic(parent, "Ticks", Art.ticks, x0, y0, x1, y1, rot), "twist", phase)
-	end
-
 	-- ===== Gift a friend (docs/decisions/2026-11-13-gift-a-friend.md, docs/plan/GIFT-PLAN.md) =====
 	-- Your Roblox friends (the ones in this server first); tap one and the server checks they can get it (played before,
-	-- under 10 gifts waiting, not already 2x forever), then "A gift for Sam" with the price. From the title bar's button no
+	-- under 10 gifts waiting, not already 2x forever), then "A gift for Sam" with the price. From the top's button no
 	-- item is picked yet: the shop stays "gifting to Sam" until a card's gift button.
 	local me = game.Players.LocalPlayer
 	local giftNote = overNote("GiftNote")
@@ -501,6 +429,9 @@ function ShopScreen.new(playerGui, api)
 
 	-- ===== Sections (each draws from its top y in scroll pixels and returns the next top) =====
 	local shown, lastProfile
+
+	-- ===== What the pages draw from =====
+	local shown, lastProfile
 	local chestState, chestUi = {}, Widgets.new()
 	local chestCtx = {ui = chestUi, side = board, api = api, state = chestState}
 	chestCtx.render = function()
@@ -512,165 +443,250 @@ function ShopScreen.new(playerGui, api)
 		end
 		chestUi.finish()
 	end
-	local function selectChest(chest, page)
-		if lastProfile then Chests.show(chestCtx, nil, chest.family, chest.id, page, page == "starter" and Prices.robux("starter_pack", STARTER.price) or nil) end
+	local function selectChest(chest, where)
+		if lastProfile then Chests.show(chestCtx, nil, chest.family, chest.id, where, where == "starter" and Prices.robux("starter_pack", STARTER.price) or nil) end
 	end
-	local STICK = 70 -- room over each row of chest cards for their value badges
-	local CARD = 335 -- a chest card's height: the climbing chance's bar sits between the chest and its buttons
-	local function chestSection(y)
-		heading(y, "TREASURE CHESTS")
-		y += 60
-		for _, family in {"skin", "trail"} do
-			local headingText = family == "skin" and "Skin chests" or "Trail chests"
-			say(content, family .. "Heading", headingText, 56, y, 595, y + 53, 40,
-				{left = true, color = CHALK})
-			y += 61
-			local n = 0
-			for _, chest in Looks.config().chests do
-				if chest.family ~= family then continue end
-				local x, top = 51 + (n % 2) * 597, y + STICK + math.floor(n / 2) * (CARD + 14 + STICK)
-				local card = pic(content, "Chest_" .. chest.id, Art.itemSquare, x, top, x + 574, top + CARD)
-				local details = press(card, "Details", "", 22, 12, 552, 136, function() selectChest(chest) end)
-				local canPay = lastProfile and lastProfile.chestPaperAllowed == true
-				local robuxLabel = canPay and Chests.purchaseLabel(lastProfile, "chest_" .. chest.id, chest.robux)
-				local pitch, worth = nil, nil
-				if robuxLabel then pitch, worth = Chests.pitch(chest, lastProfile.chests and lastProfile.chests.misses) end
-				-- With the badge on the corner, the name and the stock line sit lower (the badge must not cover the name).
-				local low = pitch and 54 or 0
-				ChestOpening.picture(pic(details, "ChestPicture", Assets.hangarShelf.chestAtlas, 16, 3 + low * 0.45, 178, 119 + low * 0.45), chest)
-				say(details, "Name", Chests.baseName(chest), 183, 8 + low, 510, 64 + low, 47, {loud = true})
-				local wallet = lastProfile and lastProfile.chests
-				local owned = wallet and wallet.stock[chest.base] or 0
-				local paid = wallet and wallet.paidStock and wallet.paidStock[chest.id] or 0
-				local stock = {}
-				if owned > 0 then table.insert(stock, owned .. " earned") end
-				if canPay and paid > 0 then table.insert(stock, paid .. " purchased") end
-				ChanceBar.draw(PaperUI, card, "Chance", chest, wallet and wallet.misses, 40 * K, 161 * K, 500 * K, 58 * K)
-				say(details, "Stock", #stock > 0 and table.concat(stock, " / ") or "View chest", 174, 73 + low * 0.8, 517, 115 + low * 0.65, 30)
-				if canPay then
-					local right = robuxLabel and 316 or 523
-					local paper = press(card, "BuyPaper", Art.labelDark, 44, 232, right, 317, function() selectChest(chest, "buy") end)
-					say(paper, "Cost", commas(chest.cost) .. " Paper", 10, 5, right - 54, 80, 35, {color = WHITE})
-					if robuxLabel then
-						buy(card, "BuyRobux", 335, 232, 529, 317, Prices.robux("chest_" .. chest.id, chest.robux), 38,
-							function() selectChest(chest, "robux") end, nil, true)
-					end
-					if pitch then
-						-- What it might give and what that is worth (Alan 2026-12-13: so the chest reads as worth it beside the
-						-- skin bought outright). His pick A of Codex's three (.planning/chest-pitch/concepts/): a red die-cut
-						-- sticker with a white border on the card's top-right corner, tilted right, wobbling slowly, with its
-						-- own soft shadow; punchy words in white with a dark edge.
-						-- Built from its paper layers (Alan: "it's a layered picture"): the white die-cut backing, the red paper
-						-- laid on it with an even white rim, each with its own soft shadow, then the words; the whole badge
-						-- turns as one (each layer at its own shape: 2.39 and 2.50 wide to 1 tall).
-						local tag = pic(card, "Badge", "", 312, -52, 592, 65, 8)
-						tag.ZIndex = 3
-						local function layer(name, id, x0, y0, x1, y1, dx, dy)
-							local shade = pic(tag, name .. "Shadow", id, x0 + dx, y0 + dy, x1 + dx, y1 + dy)
-							shade.ImageColor3, shade.ImageTransparency, shade.ZIndex = Color3.new(0, 0, 0), 0.75, 3
-							pic(tag, name, id, x0, y0, x1, y1).ZIndex = 3
-						end
-						layer("Back", Art.chestBadgeBack, 0, 0, 280, 117, 4, 6)
-						layer("Red", Art.chestBadgeRed, 19.5, 10, 260.5, 106.6, 2, 3)
-						say(tag, "Words", pitch, 32, 20, 248, 62, 40, { color = WHITE, loud = true }).ZIndex = 3
-						say(tag, "Worth", worth, 44, 60, 236, 96, 29, { color = WHITE, loud = true }).ZIndex = 3
-						move(tag, "wobble", n)
-					end
-				else
-					local earn = press(card, "HowToEarn", Art.labelDark, 73, 232, 501, 317, function() selectChest(chest, "progress") end)
-					say(earn, "Words", "How to earn", 15, 5, 413, 80, 36, {color = WHITE})
+
+	local state = { page = PREVIEW and "Featured" or "Chests", family = "skin" } -- page; big: what is seen large (a look, or STARTER); order: the week's looks, yours last, as they were when the shop opened
+	local page, draw, open
+	local ticking = {} -- words that count a time down: { label, text() }
+
+	-- The planes: the player's own, wearing the skin or pulling the trail, each in a small world of its own.
+	local views, waiting = {}, {}
+	local function loadout()
+		local builds = lastProfile and lastProfile.presets
+		local n = builds and math.clamp(me:GetAttribute("SelectedPreset") or 1, 1, #builds)
+		return builds and builds[n].loadout, n
+	end
+	-- The camera where everything in `points` just fits the picture, in its middle
+	local function aim(one)
+		local camera, turn = one.camera, CFrame.Angles(0, math.rad(one.yaw), 0) * CFrame.Angles(math.rad(one.pitch), 0, 0)
+		local slope, aspect = math.tan(math.rad(camera.FieldOfView / 2)), one.view.Size.X.Offset / one.view.Size.Y.Offset
+		one.at, one.far = one.points[1], 10
+		for _ = 1, 5 do
+			local orbit, far = CFrame.new(one.at) * turn, 0
+			for _, point in one.points do
+				local q = orbit:PointToObjectSpace(point)
+				far = math.max(far, q.Z + math.max(math.abs(q.X) / aspect, math.abs(q.Y)) / slope / one.fill)
+			end
+			local x0, x1, y0, y1 = math.huge, -math.huge, math.huge, -math.huge
+			for _, point in one.points do
+				local q = orbit:PointToObjectSpace(point)
+				local x, y = q.X / (far - q.Z), q.Y / (far - q.Z)
+				x0, x1, y0, y1 = math.min(x0, x), math.max(x1, x), math.min(y0, y), math.max(y1, y)
+			end
+			one.at += turn * Vector3.new((x0 + x1) / 2 * far, (y0 + y1) / 2 * far, 0)
+			one.far = far
+		end
+	end
+	local function look(one, sway)
+		one.camera.CFrame = CFrame.new(one.at) * CFrame.Angles(0, math.rad(one.yaw + sway), 0) * CFrame.Angles(math.rad(one.pitch), 0, 0) * CFrame.new(0, 0, one.far)
+	end
+	local function corners(points, at, half)
+		for x = -1, 1, 2 do for y = -1, 1, 2 do for z = -1, 1, 2 do table.insert(points, at * Vector3.new(x * half.X, y * half.Y, z * half.Z)) end end end
+	end
+	-- A wide piece of a plane is a triangle in its box: its nose, its wing tips at the back and its fin.
+	local function plan(points, at, half)
+		for _, p in { Vector3.new(0, 0, -1), Vector3.new(1, 0, 1), Vector3.new(-1, 0, 1), Vector3.new(0, 1, 1), Vector3.new(0, -1, 0.3) } do table.insert(points, at * (p * half)) end
+	end
+	local function build(one)
+		local item, view = one.item, one.view
+		local plane, n = loadout()
+		if not plane then return end
+		local world, model = Instance.new("WorldModel"), Instance.new("Model")
+		world.Parent, model.Parent = view, world
+		if not Aircraft.build(model, plane, Catalog, true) then return end
+		local worn = item.kind == "skin" and item.id or (Looks.worn(lastProfile.looks, "loadout" .. n))
+		if worn ~= "" then PlaneLooks.dressPreview(model, worn) end
+		if not view.Parent or not model:FindFirstChild("Appearance") then return end
+		local camera = Instance.new("Camera")
+		camera.FieldOfView, camera.Parent, view.CurrentCamera, one.camera = 30, view, camera, camera
+		one.points = {}
+		local _, whole = model:GetBoundingBox()
+		for _, part in model.Appearance:GetDescendants() do
+			if part:IsA("BasePart") and part.Transparency < 1 and part.LocalTransparencyModifier < 1 and not part:GetAttribute("SkinHidden") then
+				(part.Size.X > whole.X * 0.6 and plan or corners)(one.points, part.CFrame, part.Size / 2)
+			end
+		end
+		if #one.points == 0 then return end
+		local trail = item.kind == "trail" and item.id or one.large and item.trail or nil
+		if trail then
+			one.effect = HangarTrailPreview.new(world, model, trail)
+			if one.effect and item.kind == "trail" then -- two seconds of it at once, then the camera goes as near as what is really there allows: some trails are short
+				aim(one)
+				look(one, 0)
+				for _ = 1, 30 do one.effect:step(1 / 15, camera) end
+				corners(one.points, CFrame.new(one.effect.tail + Vector3.new(0, 0, one.effect.length * 0.75)), Vector3.one) -- (soft smoke is drawn flat, not as parts: most of the trail's length always shows)
+				for _, piece in one.effect.folder:GetDescendants() do
+					if piece:IsA("BasePart") and piece.Transparency < 0.8 and piece.Size.Magnitude < one.effect.length and (piece.Position - one.effect.tail).Magnitude < one.effect.length * 1.4 then corners(one.points, piece.CFrame, piece.Size * 0.45) end
 				end
-				n += 1
-			end
-			y += STICK + math.ceil(n / 2) * (CARD + 14 + STICK) + 12
-		end
-		return y + 16
-	end
-
-	local function featured(y)
-		heading(y, "FEATURED")
-		local cx, cy = 135 - 118, y + 55 -- the card's corner in the scroll
-		local card = Instance.new("Frame")
-		card.Name, card.BackgroundTransparency, card.Position, card.Size = "StarterPack", 1, UDim2.fromOffset(cx * K, cy * K), UDim2.fromOffset(1237 * K, 325 * K)
-		card.Parent = content
-		pic(card, "PaperL", Art.cardFeatured[1], 0, 0, 620, 325)
-		pic(card, "PaperR", Art.cardFeatured[2], 618, 0, 1237, 325)
-		-- The shine that sweeps across every 4 s, kept inside the paper.
-		local clip = Instance.new("Frame")
-		clip.Name, clip.BackgroundTransparency, clip.ClipsDescendants = "ShineClip", 1, true
-		clip.Position, clip.Size, clip.Parent = UDim2.fromOffset(14 * K, 14 * K), UDim2.fromOffset(1209 * K, 297 * K), card
-		local shine = Instance.new("Frame")
-		shine.Name, shine.BackgroundColor3, shine.BorderSizePixel, shine.Size = "Shine", WHITE, 0, UDim2.new(0, 120 * K, 1.6, 0)
-		shine.AnchorPoint, shine.Position, shine.Rotation, shine.Parent = Vector2.new(0.5, 0.5), UDim2.fromScale(-0.2, 0.5), 18, clip
-		local fade = Instance.new("UIGradient")
-		fade.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 1), NumberSequenceKeypoint.new(0.5, 0.55), NumberSequenceKeypoint.new(1, 1) })
-		fade.Parent = shine
-		move(shine, "shine")
-		ticks(card, 5, 180, 50, 230, -90, 0.3)
-		move(fit(pic(card, "Bag", Art.iconGiftBag, 55, 85, 275, 305)), "bob", 0)
-		local burst = pic(card, "New", Art.burstNew, 15, -10, 200, 115, -10)
-		say(burst, "Words", "New!", 0, 0, 185, 125, 46, { loud = true })
-		move(burst, "wobble")
-		say(card, "Name", "STARTER PACK", 225, 8, 825, 82, 74, { color = Color3.fromRGB(255, 222, 40) })
-		say(card, "Limited", "Limited time!", 380, 70, 645, 110, 36, { color = WHITE })
-		pic(card, "TimerPaper", Art.labelDark, 945, 18, 1220, 75)
-		local timer = say(card, "Timer", "", 945, 18, 1220, 75, 40, { color = WHITE })
-		-- The real timer: from the first time the player came in, saved (StarterPackEnds); Studio before the save rules: a preview.
-		local ends = game.Players.LocalPlayer:GetAttribute("StarterPackEnds") or now() + STARTER.seconds
-		move(timer, "timer", 0, { ends = ends })
-		for i, item in STARTER.items do
-			local x0 = 254 + (i - 1) * 174
-			-- Floating free on a soft shadow, the words on a small dark plate (Alan 2026-11-12: no cream square, no circle).
-			local slot = Instance.new("Frame")
-			slot.Name, slot.BackgroundTransparency = "Item" .. i, 1
-			slot.Position, slot.Size, slot.Parent = UDim2.fromOffset(x0 * K, 113 * K), UDim2.fromOffset(176 * K, 190 * K), card
-			ticks(card, x0 + 105, 113, x0 + 165, 148, 15, i)
-			PaperUI.shadow(slot, 88 * K, 126 * K, 120 * K)
-			local words = item.label
-			if item.part then
-				local part = Catalog:get(item.part)
-				words = part.name
-				-- Still, at its kind's best angle (or the item's own pose), bobbing like the other pictures (Alan 2026-11-12:
-				-- turning in circles looked bad). Framed on its own pieces, whatever its shape.
-				move(still(slot, { kind = item.kind, part = part }, 10 * K, 8 * K, 156 * K, 112 * K, item.pose, 0.9), "bob", i)
-			elseif item.chest then
-				local icon = fit(pic(slot, "Icon", Assets.hangarShelf.chestAtlas, 15, 4, 160, 124))
-				ChestOpening.picture(icon, Looks.chest(item.chest))
-				move(icon, "bob", i)
-			else
-				move(fit(pic(slot, "Icon", Art[item.icon], 18, 8, 158, 116)), "bob", i)
-			end
-			local one, two = words:match("^(.-)\n(.*)$")
-			local top = one and 134 or 144
-			pic(slot, "Plate", Art.labelDark, 4, top, 172, 188)
-			if one then
-				say(slot, "Label1", one, 4, top + 2, 172, top + 27, 25, { color = WHITE }); say(slot, "Label2", two, 4, top + 25, 172, top + 50, 25, { color = WHITE })
-			else
-				say(slot, "Label", words, 4, top, 172, 188, 26, { color = WHITE })
 			end
 		end
-		move(fit(pic(card, "Sparkle", Art.sparkle, 860, 30, 925, 85, 12)), "twinkle", 0)
-		move(fit(pic(card, "Sparkle2", Art.sparkle, 1185, 100, 1215, 130, -10)), "twinkle", 1.7)
-		-- The crossed-out price is only ever the real one (Alan 2026-11-25, docs/decisions/2026-11-25-real-prices-only.md):
-		-- what the pack's pieces cost bought one by one at today's prices (wings, 1,500 Paper, 1 hour 2x XP, Paper chest).
-		local real = Prices.robux("part_wings_1", Customize.unlockRobux(Catalog:get("wings_1").paper_price)) + Prices.robux("paper_pack_1500", PRICE.paper_pack_1500)
-			+ Prices.robux("xp_boost_60m", PRICE.xp_boost_60m) + Prices.robux("chest_paper", Looks.chest("paper").robux)
-		local worth = say(card, "Worth", tostring(real), 985, 115, 1130, 170, 50)
-		local cross = Instance.new("Frame")
-		cross.Name, cross.BackgroundColor3, cross.BorderSizePixel, cross.AnchorPoint = "Cross", Color3.fromRGB(220, 30, 30), 0, Vector2.new(0.5, 0.5)
-		cross.Position, cross.Size, cross.Rotation, cross.Parent = UDim2.fromScale(0.5, 0.55), UDim2.new(0.75, 0, 0, 6 * K), -6, worth
-		ticks(card, 1160, 130, 1205, 180, 30, 2.2)
-		buy(card, "Buy", 977, 185, 1217, 295, Prices.robux("starter_pack", STARTER.price), 74, function() selectChest(Looks.chest("paper"), "starter") end)
-		return y + 380
+		aim(one)
+		look(one, 0)
+		one.ready = true
+	end
+	-- large: the one on the sky, which turns slowly by itself and has its trail behind it
+	local function plane(parent, item, x0, y0, x1, y1, large)
+		local pose = item.kind == "trail" and TRAIL_POSE or SKIN_POSE
+		local view = Instance.new("ViewportFrame")
+		view.Name, view.BackgroundTransparency, view.ZIndex = "Plane", 1, 2
+		view.Position, view.Size = UDim2.fromOffset(x0 * K, y0 * K), UDim2.fromOffset((x1 - x0) * K, (y1 - y0) * K)
+		view.Ambient, view.LightColor, view.LightDirection = Color3.fromRGB(150, 150, 158), Color3.fromRGB(255, 250, 235), Vector3.new(0.35, -1, 0.55)
+		view.Parent = parent
+		if item.kind == "skin" then
+			local w, h = x1 - x0, y1 - y0
+			local under = P.pic(parent, "PlaneShadow", "soft", x0 + w * 0.08, y0 + h * 0.66, x0 + w * 0.98, y0 + h * 1.02)
+			under.ImageColor3, under.ImageTransparency, under.ZIndex = Color3.fromRGB(45, 30, 25), 0.68, 1
+		end
+		local one = { view = view, item = item, yaw = pose[1], pitch = pose[2], large = large, fill = large and 0.84 or 0.95, swing = 0, clock = 0 }
+		table.insert(views, one)
+		table.insert(waiting, one)
+		return one
+	end
+	local function putAway()
+		for _, one in views do if one.effect then one.effect:destroy() end end
+		table.clear(views); table.clear(waiting); table.clear(moving); table.clear(ticking)
 	end
 
-	-- A part's 3D picture, still at its kind's best angle, bobbing (as the starter pack's items).
-	local function partView(parent, item, x, y, w, h, phase)
-		move(still(parent, item, x * K, y * K, w * K, h * K), "bob", phase)
+	-- ===== The paper, its tabs and the page on it. A phone has its tabs down the left side: along the top they were too
+	-- small to tap (Alan's yes, 2026-12-19). Everything on the paper is in the approved pictures' pixels. =====
+	local hold, tabs, home -- the paper with the tabs; tab name -> its strip; where the page sits { x, y, scale }
+	local phone = false
+	local function wallet(parent, x0, y0, x1, y1)
+		P.strip(parent, "Wallet", "paper", x0, y0, x1, y1)
+		P.row(parent.Wallet, "Have", 14, 0, x1 - x0 - 14, y1 - y0, { { picture = Art.iconPaperSmall, w = 58, h = 46 }, { commas(me:GetAttribute("Paper") or 0), 36, name = "Amount" } })
+		local amount = parent.Wallet.Have.Amount
+		table.insert(ticking, { amount, function() return commas(me:GetAttribute("Paper") or 0) end })
+	end
+	local function giftFriend(parent, x0, y0, x1, y1)
+		local button = P.button(parent, "GiftFriend", "rare", x0, y0, x1, y1, function()
+			if giftFor then endGifting() else openPicker(nil) end
+		end)
+		P.fit(P.pic(button, "Icon", Art.giftWhite, 12, 12, 62, y1 - y0 - 12))
+		local words = P.say(button, "Words", giftFor and "For " .. giftFor.name or "Gift", 64, 0, x1 - x0 - 12, y1 - y0, 32, true)
+		words.TextColor3 = WHITE
+		PaperUI.blackOutline(words)
+	end
+	local TABS = PREVIEW and { { "Featured", 180 }, { "Deals", 140 }, { "Chests", 150 }, { "Parts", 134 }, { "Boosts", 150 }, { "Paper", 138 } } or { { "Chests", 150 } }
+	local function setUp(isPhone)
+		phone = isPhone
+		if hold then hold:Destroy() end
+		local scale, room = sheet.UIScale.Scale, playerGui.SafeArea.AbsoluteSize
+		-- wide: what is clear of the notch. more: how much further the paper itself reaches at each side.
+		local wide = phone and scale > 0 and math.clamp(room.X / scale / K, 1672, 2080) or 1672
+		local more = phone and scale > 0 and math.max(0, (cover.AbsoluteSize.X / scale / K - wide) / 2) or 0
+		hold = Instance.new("Frame")
+		hold.Name, hold.BackgroundTransparency, hold.AnchorPoint = "Hold", 1, Vector2.new(0.5, 0)
+		hold.Position, hold.Size, hold.Parent = UDim2.fromScale(0.5, 0), UDim2.fromOffset(wide * K, PaperUI.H), sheet
+		P.sheet(hold, 36 - more, 38, wide + more - 28, 918, Color3.fromRGB(30, 15, 5))
+		P.sheet(hold, 30 - more, 30, wide + more - 30, 914)
+		tabs = {}
+		local function leave() if state.from then open(state.from) else api.back() end end -- (from one thing seen large: back to the page it was on)
+		local function tab(name, x0, y0, x1, y1)
+			local strip = P.button(hold, "Tab" .. name, "paper", x0, y0, x1, y1, function()
+				if state.page ~= name or state.big then Audio.opened("paper"); open(name) end
+			end)
+			P.say(strip, "Words", name, 6, 0, x1 - x0 - 6, y1 - y0, phone and 42 or 34, true)
+			tabs[name] = strip
+		end
+		if phone then
+			local pitch = 836 / (#TABS + 1)
+			local tall = math.min(pitch - 14, 112)
+			local edge = math.max(10, 50 - more)
+			P.button(hold, "Back", "red", edge, 54, edge + 206, 54 + tall, leave, -1)
+			P.say(hold.Back, "Words", "Back", 0, 0, 206, tall, 46, true)
+			for i, each in TABS do tab(each[1], edge, 54 + i * pitch, edge + 206, 54 + i * pitch + tall) end
+			local fits = math.min((wide - 2 * edge - 222) / 1572, 836 / 784)
+			home = { edge + 222 - 50 * fits, 52 + (836 - 784 * fits) / 2 - 126 * fits, fits }
+		else
+			P.button(hold, "Back", "red", 54, 50, 222, 124, leave, -1)
+			P.say(hold.Back, "Words", "Back", 0, 0, 168, 74, 42, true)
+			local x = 236
+			for _, each in TABS do tab(each[1], x, 52, x + each[2], 122); x += each[2] + 10 end
+			home = { 20.9, 14.5, 0.975 }
+		end
+		if lastProfile and cover.Visible then draw() end
+	end
+
+	-- ===== The pages (50 to 1622 across, 126 to 906 down) =====
+	local function heading(name, text, y, x1)
+		P.strip(page, name, "tan", 50, y, x1, y + 62)
+		P.say(page[name], "Words", text, 24, 0, x1 - 74, 62, 42, true)
+	end
+	local function aside(x0, y, text) -- text: words, or a function for words that count down
+		P.strip(page, "Aside" .. y, "cream3", x0, y, 1622, y + 58)
+		local label = P.say(page["Aside" .. y], "Words", type(text) == "function" and text() or text, 20, 0, 1602 - x0, 58, 31, true)
+		if type(text) == "function" then table.insert(ticking, { label, text }) end
+	end
+	local function left(seconds)
+		if seconds >= 86400 then return string.format("%dd %dh", seconds // 86400, seconds % 86400 // 3600) end
+		return string.format("%dh %02dm", seconds // 3600, seconds % 3600 // 60)
+	end
+	local function newDeals() return (select(2, Deals.now()) and "New deals in " or "New looks in ") .. left(Deals.left()) end
+	local function owned(item) return lastProfile ~= nil and Looks.owns(lastProfile, item.id) end
+	local function starterOn()
+		local ends = me:GetAttribute("StarterPackEnds")
+		return PREVIEW and (ends == nil or ends > now()) and Chests.purchaseLabel(lastProfile, "starter_pack", Prices.robux("starter_pack", STARTER.price)) ~= nil
+	end
+	local function bob(piece) return move(piece, "bob", #moving * 1.3) end
+	local function icon(parent, name, id, x0, y0, x1, y1) return bob(P.fit(P.pic(parent, name, id, x0, y0, x1, y1))) end
+	local function chestIcon(parent, chest, x0, y0, x1, y1)
+		local picture = P.fit(P.pic(parent, "ChestPicture", Assets.hangarShelf.chestAtlas, x0, y0, x1, y1))
+		ChestOpening.picture(picture, chest)
+		return picture
+	end
+	-- The green button: the Robux symbol and the price (usual: crossed out before it, a real one only), or a word.
+	local function pay(parent, x0, y0, x1, y1, price, size, callback, usual, word)
+		local button = P.button(parent, "Buy", "green", x0, y0, x1, y1, callback)
+		local row = word and { { word, size } } or { { picture = P.ROBUX, w = size * 1.05 } }
+		if usual and usual > price then table.insert(row, { commas(usual), size * 0.62, name = "Usual", cross = 1 }) end
+		if not word then table.insert(row, { commas(price), size, name = "Price" }) end
+		P.row(button, "Cost", 0, 2, x1 - x0, y1 - y0, row, nil, size * 0.26)
+		return button
+	end
+	local function paperPay(parent, name, x0, y0, x1, y1, amount, size, callback)
+		local button = P.button(parent, name, "cream2", x0, y0, x1, y1, callback)
+		P.row(button, "Cost", 0, 2, x1 - x0, y1 - y0, { { picture = Art.iconPaperSmall, w = size * 1.35, h = size * 1.1 }, { commas(amount), size, name = "Amount" } }, nil, 7)
+	end
+	local function sticker(card, text, kind, x0, y0, x1, y1, rot)
+		local paper = P.strip(card, "Sticker", kind, x0, y0, x1, y1, rot or -4)
+		paper.ZIndex, card.StickerShadow.ZIndex = 3, 3
+		P.say(paper, "Words", text, 8, 0, x1 - x0 - 8, y1 - y0, 27, true).ZIndex = 3
+	end
+	-- The week's looks, the dearest first; what you have goes to the end. Settled when the shop opens: nothing jumps away
+	-- under the mouse when you buy it.
+	local function looks()
+		local week = Deals.now()
+		if state.week ~= week.week or state.told ~= Root:GetAttribute("WeeklyDeals") or not state.order then
+			local list, have = {}, {}
+			for _, id in week.ids do
+				local item = Looks.item(id)
+				if item then table.insert(owned(item) and have or list, item) end
+			end
+			state.week, state.told, state.order = week.week, Root:GetAttribute("WeeklyDeals"), table.move(have, 1, #have, #list + 1, list)
+		end
+		return state.order
+	end
+	local function anyDeal()
+		for _, item in looks() do if Deals.on(item.id) then return true end end
+		return false
+	end
+	local function seeBig(item, from)
+		Audio.opened("paper")
+		state.big, state.from = item, from
+		if not item.starter then Report.looking(item.id); Report.offer("deals", "opened") end
+		draw()
+	end
+	local function kindOf(item) return item.trail and "Skin and trail" or item.kind == "skin" and "Skin" or "Trail" end
+
+	-- A part's still 3D picture, bobbing (as the starter pack's wings).
+	local function partView(parent, item, x0, y0, x1, y1)
+		return bob(still(parent, item, x0 * K, y0 * K, (x1 - x0) * K, (y1 - y0) * K, item.pose, 0.9))
 	end
 	-- Paper buy (at your level) or Unlock now for Robux, the Hangar's two ways (Paper short: the shop's note says how much).
 	local function buyPaper(part)
-		local short = part.paper_price - (game.Players.LocalPlayer:GetAttribute("Paper") or 0)
+		local short = part.paper_price - (me:GetAttribute("Paper") or 0)
 		if short > 0 then preview(string.format("%s costs %s Paper. You need %s more.", part.name, commas(part.paper_price), commas(short)))
 		else api.action:FireServer("purchasePart", part.id) end
 	end
@@ -678,359 +694,489 @@ function ShopScreen.new(playerGui, api)
 		require(script.Parent.PartBuyNote).show(part, function() api.action:FireServer("buyProduct", "part_" .. part.id) end)
 	end
 	-- The parts you don't have yet (not the free ones or presets), lowest level first.
-	local function lockedParts(owned)
-		local list = {}
+	local function lockedParts()
+		local list, have = {}, lastProfile and lastProfile.ownership or {}
 		for _, item in Unlock.items(0, 999) do
-			if not item.free and not owned[item.part.id] then table.insert(list, item) end
+			if not item.free and not have[item.part.id] then table.insert(list, item) end
 		end
 		return list
 	end
-
-	-- Your next part (docs/plan/SHOP-MONEY-PLAN.md F), the Featured card once the starter pack is gone: the part that
-	-- last folded you (the fold screen's goal), else the part you're closest to buying, else the next level's part.
-	local function nextPart(y, owned)
-		local me = game.Players.LocalPlayer
-		local level, paper = me:GetAttribute("Level") or 1, me:GetAttribute("Paper") or 0
-		local locked, pick = lockedParts(owned), nil
+	-- Your next part (docs/plan/SHOP-MONEY-PLAN.md F): the part that last folded you (the fold screen's goal), else the
+	-- part you're closest to buying, else the next level's part.
+	local function nextPart()
+		local level = me:GetAttribute("Level") or 1
+		local locked, pick = lockedParts(), nil
 		for _, item in locked do
-			if item.part.id == me:GetAttribute("FoldGoal") then pick = item; break end
+			if item.part.id == me:GetAttribute("FoldGoal") then return item end
 			if item.part.min_level <= level and (not pick or item.part.paper_price < pick.part.paper_price) then pick = item end
 		end
-		pick = pick or locked[1]
-		if not pick then return y end
-		local part = pick.part
-		heading(y, "FEATURED")
-		local card = Instance.new("Frame")
-		card.Name, card.BackgroundTransparency, card.Position, card.Size = "NextPart", 1, UDim2.fromOffset(17 * K, (y + 55) * K), UDim2.fromOffset(1237 * K, 325 * K)
-		card.Parent = content
-		pic(card, "PaperL", Art.cardFeatured[1], 0, 0, 620, 325)
-		pic(card, "PaperR", Art.cardFeatured[2], 618, 0, 1237, 325)
-		PaperUI.shadow(card, 170 * K, 252 * K, 220 * K) -- (a coloured card: a soft shadow, Alan 2026-11-12)
-		partView(card, pick, 50, 40, 240, 240, 0)
-		say(card, "Tag", "YOUR NEXT PART", 340, 18, 920, 64, 36, { color = WHITE })
-		say(card, "Name", part.name, 340, 62, 920, 142, 70, { color = Color3.fromRGB(255, 222, 40) })
-		local gap = part.paper_price - paper
-		say(card, "Line", level < part.min_level and "Unlocks at level " .. part.min_level .. ", or unlock it now"
-			or gap > 0 and commas(gap) .. " more Paper, or unlock it now" or "You have the Paper: buy it now!", 330, 160, 930, 215, 38, { loud = true })
-		if level >= part.min_level then
-			buy(card, "BuyPaper", 977, 60, 1217, 165, 0, 44, function() buyPaper(part) end, commas(part.paper_price) .. " Paper")
-		end
-		buy(card, "Buy", 977, 185, 1217, 295, (Prices.part(part, level)), 74, function() unlockNow(part) end)
-		return y + 380
+		return pick or locked[1]
+	end
+	local function partLine(part)
+		local level, gap = me:GetAttribute("Level") or 1, part.paper_price - (me:GetAttribute("Paper") or 0)
+		return level < part.min_level and "Unlocks at level " .. part.min_level
+			or gap > 0 and commas(gap) .. " more Paper" or "You have the Paper!"
 	end
 
-	-- Today's parts (docs/plan/SHOP-MONEY-PLAN.md H): three of the six parts nearest your level that you don't have,
-	-- a new three every day at UTC midnight (the daily gift's day) for everyone; which three is personal.
-	local function todaysParts(y, owned)
-		local me = game.Players.LocalPlayer
-		local level, day = me:GetAttribute("Level") or 1, now() // 86400
-		local near = lockedParts(owned)
+	local function starterPage()
+		icon(page, "Bag", Art.iconGiftBag, 130, 190, 500, 590).ZIndex = 2
+		for i, item in STARTER.items do
+			local x, y = 520 + (i - 1) % 2 * 290, 180 + (i - 1) // 2 * 215
+			local words = item.label
+			if item.part then
+				local part = Catalog:get(item.part)
+				words = part.name
+				partView(page, { kind = item.kind, part = part }, x + 40, y, x + 240, y + 138).ZIndex = 2
+			elseif item.chest then bob(chestIcon(page, Looks.chest(item.chest), x + 50, y, x + 230, y + 138)).ZIndex = 2
+			else icon(page, "Icon" .. i, Art[item.icon], x + 50, y, x + 230, y + 138).ZIndex = 2 end
+			P.strip(page, "Label" .. i, "cream", x, y + 142, x + 280, y + 196)
+			P.say(page["Label" .. i], "Words", (string.gsub(words, "\n", " ")), 12, 0, 268, 54, 30, true)
+		end
+	end
+	local function featured()
+		local list = looks()
+		local item = state.big or list[1]
+		P.pic(page, "Sky", Assets.shopdeals.sky, 70, 132, 1136, 640)
+		if item.starter then starterPage() else
+			plane(page, item, 70, 134, 1150, 640, true)
+			-- A long trail runs off the drawing: the paper comes over its end bit by bit, so it has no straight edge.
+			for _, side in { { 1040, 1152, 0 }, { 64, 130, 180 } } do
+				local over = P.pic(page, "Soft", Assets.shopdeals.sheet[1], side[1], 130, side[2], 642)
+				over.ImageRectOffset, over.ImageRectSize = Vector2.new(560, 100), Vector2.new(side[2] - side[1], 420)
+				over.ZIndex = 2
+				local fade = Instance.new("UIGradient")
+				fade.Transparency, fade.Rotation, fade.Parent = NumberSequence.new({ NumberSequenceKeypoint.new(0, 1), NumberSequenceKeypoint.new(0.6, 0), NumberSequenceKeypoint.new(1, 0) }), side[3], over
+			end
+		end
+		-- what it is, and what it costs
+		if item.starter then
+			P.strip(page, "TierTag", "yellow", 1172, 170, 1430, 234, -2)
+			P.say(page.TierTag, "Words", "For new players", 14, 0, 244, 64, 32, true)
+		else
+			P.strip(page, "TierTag", item.tier, 1172, 170, 1410, 234, -2)
+			P.say(page.TierTag, "Words", TIER[item.tier], 14, 0, 224, 64, 38, true)
+		end
+		P.say(page, "Name", item.name, 1166, 248, 1626, 350, 76, true, Enum.TextXAlignment.Left)
+		P.say(page, "Kind", item.starter and "One time only" or kindOf(item), 1172, 352, 1622, 402, 34, false, Enum.TextXAlignment.Left)
+		local function under(text)
+			local label = P.say(page, "Until", text(), 1150, 568, 1622, 618, 31)
+			table.insert(ticking, { label, text })
+		end
+		if item.starter then
+			-- The crossed-out price is only ever the real one (docs/decisions/2026-11-25-real-prices-only.md): what its
+			-- pieces cost bought one by one at today's prices.
+			local real = Prices.robux("part_wings_1", Customize.unlockRobux(Catalog:get("wings_1").paper_price)) + Prices.robux("paper_pack_1500", PRICE.paper_pack_1500)
+				+ Prices.robux("xp_boost_60m", PRICE.xp_boost_60m) + Prices.robux("chest_paper", Looks.chest("paper").robux)
+			pay(page, 1150, 424, 1622, 560, Prices.robux("starter_pack", STARTER.price), 78, function() selectChest(Looks.chest("paper"), "starter") end, real)
+			-- The real timer: from the first time the player came in, saved (StarterPackEnds).
+			local ends = me:GetAttribute("StarterPackEnds") or now() + STARTER.seconds
+			under(function() return "Offer ends in " .. left(math.max(0, ends - now())) end)
+		elseif owned(item) then
+			P.strip(page, "Yours", "cream", 1150, 434, 1622, 550)
+			P.say(page.Yours, "Words", "You own it", 10, 0, 462, 116, 54, true)
+			P.say(page, "Until", "Wear it in the hangar", 1150, 560, 1622, 610, 31)
+		else
+			local price, usual = Deals.price(item.id)
+			pay(page, 1150, 424, 1622, 560, price, 78, function() api.buy(Deals.buyKey(item.id)) end, usual)
+			if table.find(list, item) then under(newDeals) end
+		end
+		-- Two more, and the starter pack while you can still get it, then your next part.
+		local rest, third = {}, nil
+		for _, other in list do if other ~= item and #rest < 2 then table.insert(rest, other) end end
+		local part = nextPart()
+		if starterOn() and not item.starter then third = STARTER elseif part then third = { next = part } elseif item.starter then third = list[3] end
+		table.insert(rest, third)
+		for i, other in rest do
+			local x0, x1 = table.unpack(#rest == 3 and THREE[i] or ({ { 50, 827 }, { 845, 1622 } })[i])
+			local w, one = x1 - x0, nil
+			local card = P.card(page, other.starter and "StarterPack" or other.next and "NextPart" or "More" .. i, #rest == 3 and 3 or 4, x0, 650, x1, 878, function()
+				if other.next then Audio.opened("paper"); open("Parts") else seeBig(other, state.from or "Featured") end
+			end, function(on) if one then one.over = on end end)
+			local half = w * 0.5
+			if other.starter then
+				icon(card, "Bag", Art.iconGiftBag, 24, 8, half - 24, 216)
+				P.say(card, "Name", "Starter pack", half - 14, 48, w - 22, 104, 37, true)
+				P.price(card, Prices.robux("starter_pack", STARTER.price), nil, half - 4, 116, w - 60, 176, 42)
+			elseif other.next then
+				partView(card, other.next, 14, 20, half - 10, 206)
+				P.say(card, "Tag", "Your next part", half - 10, 34, w - 22, 78, 28)
+				P.say(card, "Name", other.next.part.name, half - 10, 76, w - 22, 132, 37, true)
+				P.say(card, "Line", partLine(other.next.part), half - 10, 134, w - 22, 180, 28)
+			else
+				one = plane(card, other, 10, 6, half + 4, 222)
+				P.say(card, "Name", other.name, half + 4, 48, w - 24, 104, 37, true)
+				if owned(other) then P.say(card, "Yours", "You own it", half + 4, 116, w - 24, 170, 32)
+				else
+					local price, usual = Deals.price(other.id)
+					P.price(card, price, usual, half - 4, 118, w - 34, 172, 35, i)
+				end
+			end
+		end
+	end
+
+	local function dealsPage()
+		heading("Title", "This week's deals", 134, 500)
+		aside(1200, 136, newDeals)
+		for i, item in looks() do
+			local col, row = (i - 1) % 4, (i - 1) // 4
+			local x0, y0 = 50 + col * 397.5, 210 + row * 318
+			local one
+			local card = P.card(page, "Deal_" .. item.id, i % 2 + 1, x0, y0, x0 + 380, y0 + 304, function() seeBig(item, "Deals") end, function(on) if one then one.over = on end end)
+			one = plane(card, item, item.kind == "trail" and 14 or 8, 10, 372, 224)
+			if item.kind == "trail" then
+				-- Smoke runs past its window: the card's own paper comes over the edge bit by bit, so it is never cut straight.
+				for _, side in { { 12, 8, 76, 226, 0 }, { 12, 176, 372, 226, 270 } } do
+					local over = P.pic(card, "Soft", Assets.shopdeals.cards, side[1], side[2], side[3], side[4])
+					over.ImageRectOffset, over.ImageRectSize, over.ZIndex = Vector2.new(90, 60), Vector2.new(side[3] - side[1], side[4] - side[2]), 2
+					local fade = Instance.new("UIGradient")
+					fade.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0), NumberSequenceKeypoint.new(0.15, 0), NumberSequenceKeypoint.new(1, 1) })
+					fade.Rotation, fade.Parent = side[5], over
+				end
+				P.strip(card, "Kind", "cream3", 14, 14, 112, 52, -2).ZIndex = 3
+				P.say(card.Kind, "Words", "Trail", 6, 0, 92, 38, 25, true).ZIndex = 3
+			end
+			P.strip(card, "NamePaper", "cream", 12, 228, 186, 274)
+			P.say(card.NamePaper, "Name", item.name, 8, 0, 166, 46, 27, true)
+			if owned(item) then P.say(card, "Yours", "You own it", 190, 228, 366, 274, 28)
+			else
+				local price, usual = Deals.price(item.id)
+				P.price(card, price, usual, 182, 228, 368, 274, 28, i)
+			end
+			P.tierLine(card, item.tier, 18, 280, 362)
+		end
+		local way = P.button(page, "AllLooks", "tan", 520, 850, 1152, 906, function() api.hangar() end)
+		P.say(way, "Words", "All skins and trails are in the hangar", 24, 0, 608, 56, 31, true)
+	end
+
+	-- Four chests at a time, skins or trails (Alan's yes, 2026-12-19).
+	local function chestsPage()
+		for i, each in { { "skin", "Skin chests", 50, 330 }, { "trail", "Trail chests", 342, 622 } } do
+			local family, text, x0, x1 = table.unpack(each)
+			local button = P.button(page, "Family" .. i, family == state.family and "yellow" or "tan", x0, 130, x1, 192, function()
+				if state.family ~= family then Audio.opened("paper"); state.family = family; draw() end
+			end)
+			P.say(button, "Words", text, 14, 0, x1 - x0 - 14, 62, 38, true)
+		end
+		if phone then wallet(page, 1380, 128, 1622, 194) end
+		local saved = lastProfile and lastProfile.chests
+		local canPay, n = lastProfile and lastProfile.chestPaperAllowed == true, 0
+		for _, chest in Looks.config().chests do
+			if chest.family ~= state.family then continue end
+			local x0, y0 = 50 + n % 2 * 795, 210 + n // 2 * 352
+			local card = P.card(page, "Chest_" .. chest.id, n % 2 + 1, x0, y0, x0 + 777, y0 + 338, function() selectChest(chest) end)
+			chestIcon(card, chest, 18, 40, 298, 306)
+			local label = canPay and PREVIEW and Chests.purchaseLabel(lastProfile, "chest_" .. chest.id, chest.robux)
+			local pitch, worth
+			if label then pitch, worth = Chests.pitch(chest, saved and saved.misses) end
+			P.say(card, "Name", Chests.baseName(chest), 300, 48, 516, 108, 46, true)
+			local stock = {}
+			local earned, paid = saved and saved.stock[chest.base] or 0, saved and saved.paidStock and saved.paidStock[chest.id] or 0
+			if earned > 0 then table.insert(stock, earned .. " earned") end
+			if canPay and paid > 0 then table.insert(stock, paid .. " purchased") end
+			P.say(card, "Stock", #stock > 0 and table.concat(stock, " / ") or "View chest", 300, 106, 516, 146, 29)
+			if not ChanceBar.draw(PaperUI, card, "Chance", chest, saved and saved.misses, 312 * K, 158 * K, 436 * K, 58 * K) then -- (nothing to wait for: every one is the best it can be)
+				P.strip(card, "Always", "legendary", 340, 160, 720, 216)
+				P.say(card.Always, "Words", "Legendary every time", 14, 0, 366, 56, 32, true)
+			end
+			if canPay then
+				paperPay(card, "BuyPaper", 310, 234, label and 540 or 748, 312, chest.cost, 38, function() selectChest(chest, "buy") end)
+				if label then
+					pay(card, 554, 234, 748, 312, Prices.robux("chest_" .. chest.id, chest.robux), 42, function() selectChest(chest, "robux") end)
+				end
+				if pitch then
+					-- What it might give and what that is worth (Alan 2026-12-13): the red die-cut sticker on the card's corner,
+					-- tilted and wobbling slowly, built from its paper layers, each with its own soft shadow.
+					local tag = pic(card, "Badge", "", 514, 8, 770, 115, 6)
+					tag.ZIndex = 3
+					local function layer(name, id, lx0, ly0, lx1, ly1, dx, dy)
+						local shade = pic(tag, name .. "Shadow", id, lx0 + dx, ly0 + dy, lx1 + dx, ly1 + dy)
+						shade.ImageColor3, shade.ImageTransparency, shade.ZIndex = Color3.new(0, 0, 0), 0.75, 3
+						pic(tag, name, id, lx0, ly0, lx1, ly1).ZIndex = 3
+					end
+					layer("Back", Art.chestBadgeBack, 0, 0, 256, 107, 4, 6)
+					layer("Red", Art.chestBadgeRed, 18, 9, 238, 97.5, 2, 3)
+					say(tag, "Words", pitch, 29, 18, 227, 57, 37, { color = WHITE, loud = true }).ZIndex = 3
+					say(tag, "Worth", worth, 40, 55, 216, 88, 27, { color = WHITE, loud = true }).ZIndex = 3
+					move(tag, "wobble", n)
+				end
+			else
+				local earn = P.button(card, "HowToEarn", "cream2", 380, 234, 680, 312, function() selectChest(chest, "progress") end)
+				P.say(earn, "Words", "How to earn", 12, 0, 288, 78, 36, true)
+			end
+			n += 1
+		end
+	end
+
+	local function partsPage()
+		local level, first = me:GetAttribute("Level") or 1, nextPart()
+		heading("Title", "Your next part", 134, 420)
+		if phone then wallet(page, 1380, 128, 1622, 194) end
+		if not first then
+			P.strip(page, "AllYours", "cream", 420, 420, 1252, 540)
+			P.say(page.AllYours, "Words", "Every part is yours. Wow!", 30, 0, 802, 120, 54, true)
+			return
+		end
+		local part = first.part
+		local card = P.card(page, "NextPart", 4, 50, 208, 1622, 520)
+		P.pic(card, "Shadow", "soft", 120, 214, 480, 300).ImageColor3 = Color3.fromRGB(45, 30, 25)
+		card.Shadow.ImageTransparency = 0.68
+		partView(card, first, 70, 20, 530, 282)
+		P.say(card, "Name", part.name, 560, 62, 1110, 162, 66, true)
+		P.say(card, "Line", partLine(part), 560, 168, 1110, 222, 36)
+		if level >= part.min_level then paperPay(card, "BuyPaper", 1150, 44, 1520, 144, part.paper_price, 48, function() buyPaper(part) end) end
+		if PREVIEW then pay(card, 1150, level >= part.min_level and 162 or 100, 1520, level >= part.min_level and 268 or 212, (Prices.part(part, level)), 58, function() unlockNow(part) end) end
+		-- Today's parts (docs/plan/SHOP-MONEY-PLAN.md H): three of the six parts nearest your level that you don't have, a
+		-- new three every day at UTC midnight (the daily gift's day) for everyone; which three is personal.
+		heading("Today", "Today's parts", 536, 400)
+		local day = now() // 86400
+		aside(1200, 538, function() return "New parts in " .. left(math.max(0, (day + 1) * 86400 - now())) end)
+		local near = lockedParts()
 		table.sort(near, function(a, b) return math.abs(a.part.min_level - level) < math.abs(b.part.min_level - level) end)
 		local pool = table.move(near, 1, math.min(6, #near), 1, {})
-		if #pool == 0 then return y end
-		heading(y, "TODAY'S PARTS")
 		local rng = Random.new(day * 7919 + me.UserId) -- ponytail: picked on the client; a server pick if it ever matters
 		for i = 1, math.min(3, #pool) do
 			local item = table.remove(pool, rng:NextInteger(1, #pool))
-			local part, x0, top = item.part, 22 + (i - 1) * 411, y + 125
-			local card = pic(content, "Today" .. i, Art.itemSquare, x0, top, x0 + 405, top + 405)
-			say(card, "Name", part.name, 15, 12, 390, 66, 40, { loud = true })
-			backing(card, 109, 73, 295, 259) -- (a little smaller: clear of the price label)
-			partView(card, item, 70, 64, 265, 205, i)
-			pic(card, "PricePaper", Art.labelDark, 50, 272, 355, 318)
-			say(card, "Price", level < part.min_level and "Unlocks at level " .. part.min_level or commas(part.paper_price) .. " Paper", 50, 272, 355, 318, 32, { color = WHITE })
-			if level >= part.min_level then
-				buy(card, "BuyPaper", 30, 326, 195, 392, 0, 40, function() buyPaper(part) end, "Buy")
-				buy(card, "Buy", 210, 326, 375, 392, (Prices.part(part, level)), 44, function() unlockNow(part) end)
-			else
-				buy(card, "Buy", 102, 326, 302, 392, (Prices.part(part, level)), 44, function() unlockNow(part) end)
-			end
-		end
-		-- New parts in: on dark paper (chalk words were hard to read on the board, Alan 2026-11-12), under the heading.
-		pic(content, "TodayTimerPaper", Art.labelDark, 432, y + 58, 862, y + 112)
-		move(say(content, "TodayTimer", "", 432, y + 58, 862, y + 112, 34, { color = WHITE, grow = true }), "timer", 0,
-			{ ends = (day + 1) * 86400, short = true, prefix = "New parts in " })
-		return y + 545
-	end
-
-	local function passes(y, boosts)
-		heading(y, "PASSES")
-		for i, info in { { "permanent_2x_paper", Art.cardPassGreen, Art.iconPassPaper, "2x Paper Forever", "Double Paper from\nevery match!", "permanentPaper" },
-			{ "permanent_2x_xp", Art.cardPassPurple, Art.iconPassStar, "2x XP Forever", "Double XP from\nevery match!", "permanentXP" } } do
-			local key, paper, icon, title, words, owned = table.unpack(info)
-			local card = pic(content, "Pass" .. i, paper, 17 + (i - 1) * 625, y + 47, 632 + (i - 1) * 625, y + 222)
-			-- No circle on the coloured pass cards: a soft shadow (Alan 2026-11-12: circles only where the card is white)
-			PaperUI.shadow(card, 90 * K, 150 * K, 120 * K)
-			move(fit(pic(card, "Icon", icon, 35, 33, 145, 143)), "bob", i)
-			ticks(card, 5, 22, 45, 62, -45, i * 0.7)
-			pic(card, "TwoPill", Art.labelDark, 105, 110, 170, 150)
-			say(card, "Two", "x2", 105, 110, 170, 150, 30, { color = WHITE })
-			say(card, "Name", title, 175, 6, 600, 54, 44, { left = true, color = WHITE })
-			local one, two = words:match("^(.-)\n(.*)$")
-			say(card, "Desc1", one, 185, 56, 500, 84, 28, { left = true }); say(card, "Desc2", two, 185, 82, 500, 110, 28, { left = true })
-			if boosts[owned] then
-				buy(card, "Buy", 440, 88, 605, 163, 0, 40, function() end, "OWNED")
-			else
-				buy(card, "Buy", 440, 88, 605, 163, Prices.robux(key, PRICE[key]), 48, function() api.buy(key) end)
-			end
-		end
-		return y + 232
-	end
-
-	-- The Paper jar (docs/decisions/2026-11-12-paper-jar-rules.md): it fills as you play (an extra 25% of the Paper you
-	-- earn, up to cap_paper); from min_break_paper it breaks for 199 R$, after a "wait for more" note unless it's full.
-	local function jarCard(x0, top, phase)
-		local inside = game.Players.LocalPlayer:GetAttribute("PaperJar") or 0
-		local full = inside >= JAR.cap_paper
-		local card = pic(content, "PaperJar", Art.cardPackOrange, x0, top, x0 + 405, top + 340)
-		move(pic(card, "Rays", Art.rays, 55, 8, 355, 218), "spin", phase)
-		say(card, "Name", "Paper jar", 15, 8, 390, 58, 40, { loud = true })
-		move(ShopScreen.jarPicture(card, inside, 70 * K, 52 * K, 265 * K, 160 * K), "bob", phase)
-		pic(card, "AmountPaper", Art.labelDark, 55, 212, 360, 258)
-		say(card, "Amount", "+" .. commas(inside) .. " Paper", 55, 212, 360, 258, 40, { color = WHITE })
-		if inside >= JAR.min_break_paper then
-			buy(card, "Buy", 102, 264, 302, 334, PRICE.paper_jar, 60, function()
-				if full then api.buy("paper_jar") else jarNote.Visible = true end
-			end)
-		else
-			pic(card, "WaitPaper", Art.labelDark, 72, 270, 332, 326)
-			say(card, "Wait", "Breaks at " .. commas(JAR.min_break_paper), 72, 270, 332, 326, 34, { color = WHITE })
-		end
-		if full then
-			local burst = pic(card, "Full", Art.burstNew, 278, 78, 400, 166, 10) -- beside the jar, clear of its name, on the card
-			say(burst, "Words", "Full!", 0, 0, 122, 88, 36, { loud = true })
-			move(burst, "wobble")
+			local x0, x1 = table.unpack(THREE[i])
+			local each, w = item.part, x1 - x0
+			local small = P.card(page, "Today" .. i, i % 2 + 1, x0, 610, x1, 902)
+			P.pic(small, "Shadow", "soft", 24, 200, 246, 262).ImageColor3 = Color3.fromRGB(45, 30, 25)
+			small.Shadow.ImageTransparency = 0.68
+			partView(small, item, 14, 30, 252, 250)
+			P.say(small, "Name", each.name, 258, 24, w - 18, 80, 36, true)
+			local can = level >= each.min_level
+			P.say(small, "Line", partLine(each), 258, 80, w - 18, 118, 26)
+			if can then paperPay(small, "BuyPaper", 262, 126, w - 22, 190, each.paper_price, 33, function() buyPaper(each) end) end
+			if PREVIEW then pay(small, 262, can and 202 or 152, w - 22, can and 268 or 226, (Prices.part(each, level)), 38, function() unlockNow(each) end) end
 		end
 	end
 
-	local function paperPacks(y)
-		heading(y, "PAPER")
-		-- Biggest first, so the first price seen is the big one; the 7,500 decoy sits beside the 15,000 it sells
-		-- (docs/plan/SHOP-MONEY-PLAN.md). Three to a row; a short last row is centred.
-		local packs = {}
-		for _, product in Commerce.products do
-			if product.benefit == "paper_balance" then table.insert(packs, product) end
-		end
-		table.sort(packs, function(a, b) return a.amount > b.amount end)
-		table.insert(packs, { jar = true }) -- the Paper jar closes the last row
-		local used = string.split(game.Players.LocalPlayer:GetAttribute("FirstBuysUsed") or "", ",")
-		for i, product in packs do
-			local row, col = (i - 1) // 3, (i - 1) % 3
-			local inRow = math.min(3, #packs - row * 3)
-			local x0, top = 22 + col * 411 + (3 - inRow) * 411 / 2, y + 55 + row * 350
-			if product.jar then jarCard(x0, top, i); continue end
-			-- The first buy of each pack gives double (the server decides; this only shows it).
-			local first = not table.find(used, product.key)
-			local card = pic(content, product.key, Art.cardPackOrange, x0, top, x0 + 405, top + 340)
-			move(pic(card, "Rays", Art.rays, 55, 8, 355, 218), "spin", i)
-			move(fit(pic(card, "Icon", Art[PACK_ICON[product.key] or "iconPaperSmall"], 105, 58, 310, 205)), "bob", i)
-			pic(card, "AmountPaper", Art.labelDark, 55, 205, 360, 253)
-			-- A first buy (Alan 2026-12-19: "+10,000 Paper" beside "First buy 2x!" read as 20,000 to a new player): the
-			-- card says its usual amount, crossed out in red, and the doubled amount sits above its corner, a little
-			-- turned, the way a sale shows a price. The same drawing as the Steam shop's (its tools/make_pack.py).
-			if first then
-				local row = Instance.new("Frame")
-				row.Name, row.BackgroundTransparency, row.Position, row.Size = "Usual", 1, UDim2.fromOffset(55 * K, 205 * K), UDim2.fromOffset(305 * K, 48 * K)
-				local list = Instance.new("UIListLayout")
-				list.FillDirection, list.HorizontalAlignment, list.SortOrder = Enum.FillDirection.Horizontal, Enum.HorizontalAlignment.Center, Enum.SortOrder.LayoutOrder
-				list.Padding, list.Parent, row.Parent = UDim.new(0, 12 * K), row, card
-				for n, text in { commas(product.amount), "Paper" } do
-					local word = say(row, "Word" .. n, text, 0, 0, 10, 48, 40, { color = WHITE, grow = true })
-					word.AutomaticSize, word.LayoutOrder = Enum.AutomaticSize.X, n
-					if n == 1 then
-						local cross = Instance.new("Frame")
-						cross.Name, cross.BackgroundColor3, cross.BorderSizePixel, cross.AnchorPoint, cross.ZIndex = "Cross", Color3.fromRGB(235, 45, 40), 0, Vector2.new(0.5, 0.5), 3
-						cross.Position, cross.Size, cross.Rotation, cross.Parent = UDim2.fromScale(0.5, 0.5), UDim2.new(1, 16 * K, 0, 5 * K), -6, word
-					end
-				end
-				say(card, "Double", commas(product.amount * 2), 238, 138, 400, 204, 54, { loud = true, rot = -9 }).ZIndex = 3
-			else
-				say(card, "Amount", commas(product.amount) .. " Paper", 55, 205, 360, 253, 40, { color = WHITE })
-			end
-			gift(card, 55, 260, 130, 330, product.key)
-			buy(card, "Buy", 143, 257, 355, 330, Prices.robux(product.key, PRICE[product.key]), 60, function() api.buy(product.key) end)
-			if first then
-				local burst = pic(card, "FirstBuy", Art.burstNew, -12, -18, 153, 94, -10)
-				say(burst, "Words1", "First buy", 0, 16, 165, 56, 28, { loud = true })
-				say(burst, "Words2", "2x!", 0, 48, 165, 98, 40, { loud = true })
-				move(burst, "wobble")
-			end
-			if BADGE[product.key] then
-				local most = BADGE[product.key] == "Most Value"
-				local x = first and 180 or (most and 93 or 22) -- beside the First buy burst, never touching it
-				sticker(card, BADGE[product.key], x, most and -10 or -8, x + (first and 218 or 230), most and 55 or 70, first and 36 or 40, -6)
-			end
-		end
-		return y + 55 + math.ceil(#packs / 3) * 350
-	end
-
-	local function boostRows(y, boosts)
-		heading(y, "BOOSTS")
-		y += 60
-		for _, row in { { "paper", "2x Paper", Art.cardBoostGreen, Art.iconClockPaper, "permanentPaper" }, { "xp", "2x XP", Art.cardBoostBlue, Art.iconClockStar, "permanentXP" } } do
-			local resource, title, paper, icon, forever = table.unpack(row)
-			local left = (boosts[resource .. "Seconds"] or 0)
+	local function boostsPage()
+		local boosts = lastProfile and lastProfile.boosts or {}
+		for i, info in { { "paper", "Paper", Art.iconPassPaper, Art.iconClockPaper, "permanentPaper", "permanent_2x_paper" }, { "xp", "XP", Art.iconPassStar, Art.iconClockStar, "permanentXP", "permanent_2x_xp" } } do
+			local resource, what, passIcon, clock, forever, pass = table.unpack(info)
+			local rest = boosts[resource .. "Seconds"] or 0
+			-- The pass: for good.
+			local x0 = 50 + (i - 1) * 795
+			local card = P.card(page, "Pass" .. i, 4, x0, 128, x0 + 777, 306)
+			icon(card, "Icon", passIcon, 22, 18, 182, 160)
+			P.say(card, "Name", "2x " .. what .. " Forever", 188, 26, 560, 88, 44, true)
+			P.say(card, "What", rest > 0 and not boosts[forever] and left(rest) .. " of 2x " .. what .. " left" or "Double " .. what .. " from every match", 188, 88, 560, 136, 27)
 			if boosts[forever] then
-				-- Timed boosts do nothing once a boost is forever (the server refuses them too).
-				say(content, "Forever" .. resource, title .. ": yours forever", 22, y, 1250, y + 40, 34, CHALKY)
-				y += 50
-			else
-				if left > 0 then
-					say(content, "Left" .. resource, title .. ": " .. math.floor(left / 60) .. " min left", 22, y - 8, 1250, y + 22, 30, CHALKY)
-					y += 26
-				end
-				local i = 0
-				for _, product in Commerce.products do
-					if product.benefit == resource .. "_seconds" then
-						i += 1
-						local x0 = 22 + (i - 1) * 246
-						local badge = BADGE[product.key]
-						local card = pic(content, product.key, paper, x0, y, x0 + 237, y + 250)
-						move(pic(card, "Rays", Art.rays, 25, 50, 212, 165), "spin", i * 0.9)
-						say(card, "Name", title, 0, badge and 27 or 15, 237, badge and 72 or 60, 40, { color = WHITE })
-						move(fit(pic(card, "Icon", icon, 40, 65, 197, 153)), "bob", i * 0.6)
-						pic(card, "TimePaper", Art.labelDark, 35, 153, 205, 187)
-						say(card, "Time", duration(product.amount), 35, 153, 205, 187, 30, { color = WHITE })
-						gift(card, 15, 190, 70, 243, product.key)
-						buy(card, "Buy", 80, 190, 222, 243, Prices.robux(product.key, PRICE[product.key]), 42, function() api.buy(product.key) end)
-						if badge then sticker(card, badge, 30, -25, 205, 20, 30, -4) end
-					end
-				end
-				y += 275
+				P.strip(card, "Yours", "cream", 572, 50, 750, 128)
+				P.say(card.Yours, "Words", "Yours", 8, 0, 170, 78, 40, true)
+			else pay(card, 572, 46, 752, 130, Prices.robux(pass, PRICE[pass]), 46, function() api.buy(pass) end) end
+			-- The same for a while: five lengths in a row.
+			local n, top = 0, 320 + (i - 1) * 298
+			for _, product in Commerce.products do
+				if product.benefit ~= resource .. "_seconds" then continue end
+				local cx = 50 + n * 317.5
+				n += 1
+				local small = P.card(page, product.key, n % 2 + 1, cx, top, cx + 302, top + 284)
+				P.say(small, "Name", "2x " .. what, 14, 24, 288, 70, 38, true)
+				icon(small, "Icon", clock, 76, 68, 226, 168)
+				P.say(small, "Time", duration(product.amount), 14, 164, 288, 208, 36, true)
+				gift(small, 16, 212, 82, 270, product.key)
+				if boosts[forever] then -- a timed boost does nothing for you once yours is forever (the server refuses it too); a friend can still get one
+					P.strip(small, "Yours", "cream", 92, 212, 286, 270)
+					P.say(small.Yours, "Words", "Yours", 8, 0, 186, 58, 34, true)
+				else pay(small, 92, 210, 286, 272, Prices.robux(product.key, PRICE[product.key]), 38, function() api.buy(product.key) end) end
+				local value = BADGE[product.key]
+				if value then sticker(small, value, value == "Most Value" and "mythical" or "rare", 130, -16, 296, 28, 4) end
 			end
 		end
-		return y
 	end
 
-	-- ===== The animation loop (only while the shop is open) =====
-	local clock = 0
-	RunService.Heartbeat:Connect(function(dt)
+	-- A card with its picture at the left; at the right a big line, a small line and its buttons.
+	local function paperPage()
+		heading("Title", "Paper", 134, 260)
+		if phone then
+			giftFriend(page, 1140, 128, 1366, 194)
+			wallet(page, 1380, 128, 1622, 194)
+		else aside(1000, 136, "Paper buys parts and opens chests") end
+		-- Biggest first, so the first price seen is the big one (docs/plan/SHOP-MONEY-PLAN.md); the Paper jar closes the last row.
+		local packs = {}
+		for _, product in Commerce.products do if product.benefit == "paper_balance" then table.insert(packs, product) end end
+		table.sort(packs, function(a, b) return a.amount > b.amount end)
+		table.insert(packs, { jar = true })
+		local used = string.split(me:GetAttribute("FirstBuysUsed") or "", ",")
+		for i, product in packs do
+			local x0, x1 = table.unpack(THREE[(i - 1) % 3 + 1])
+			local y0 = 224 + (i - 1) // 3 * 346
+			local card = P.card(page, product.jar and "PaperJar" or product.key, i % 2 + 1, x0, y0, x1, y0 + 326)
+			if product.jar then
+				-- It fills as you play (docs/decisions/2026-11-12-paper-jar-rules.md); from min_break_paper it breaks for 199
+				-- R$, after a "wait for more" note unless it's full.
+				local inside = me:GetAttribute("PaperJar") or 0
+				local full = inside >= JAR.cap_paper
+				bob(ShopScreen.jarPicture(card, inside, 14 * K, 40 * K, 226 * K, 250 * K))
+				P.say(card, "Amount", commas(inside) .. " Paper", 240, 48, 490, 118, 44, true)
+				P.say(card, "Name", full and "Your jar is full!" or "in your Paper jar", 240, 124, 490, 170, 30)
+				if inside >= JAR.min_break_paper then
+					pay(card, 250, 206, 480, 290, Prices.robux("paper_jar", PRICE.paper_jar), 46, function()
+						if full then api.buy("paper_jar") else jarNote.Visible = true end
+					end)
+				else
+					P.strip(card, "Wait", "cream2", 244, 206, 486, 290)
+					P.say(card.Wait, "Words", "Breaks at " .. commas(JAR.min_break_paper), 12, 0, 230, 84, 31, true)
+				end
+				continue
+			end
+			icon(card, "Icon", (ShopScreen.itemLook(product.key)), 18, 48, 240, 290)
+			local first = not table.find(used, product.key) -- the first buy of each pack is double (the server decides; this only shows it)
+			if first then -- its usual amount crossed out, the doubled one large beside it (Alan 2026-12-19)
+				P.say(card, "Double", commas(product.amount * 2), 240, 44, 490, 122, 60, true).Rotation = -5
+				P.row(card, "Usual", 240, 126, 490, 174, { { commas(product.amount), 32, cross = i, plain = true }, { "Paper", 32, plain = true } })
+				sticker(card, "First buy 2x", "yellow", 12, -10, 200, 42)
+			else P.say(card, "Amount", commas(product.amount) .. " Paper", 240, 60, 490, 140, 46, true) end
+			local value = BADGE[product.key]
+			if value then
+				local kind, vx = value == "Most Value" and "mythical" or "rare", 334
+				P.strip(card, "Value", kind, vx, -10, vx + 170, 38, 3)
+				P.say(card.Value, "Words", value, 8, 0, 162, 48, 25, true)
+			end
+			gift(card, 244, 208, 322, 288, product.key)
+			pay(card, 332, 206, 490, 290, Prices.robux(product.key, PRICE[product.key]), 44, function() api.buy(product.key) end)
+		end
+	end
+	local PAGES = { Featured = featured, Deals = dealsPage, Chests = chestsPage, Parts = partsPage, Boosts = boostsPage, Paper = paperPage }
+
+	-- What the open page shows: drawn again only when this changes, so a click never lands on a button just replaced.
+	local function facts()
+		local profile = lastProfile
+		local list = { state.page, state.big and (state.big.id or "starter") or "", state.family, giftFor and giftFor.id or 0, profile ~= nil,
+			profile and profile.chestPaperAllowed == true or false, me:GetAttribute("Level") or 1, starterOn(), Root:GetAttribute("WeeklyDeals") or "", Deals.now().week }
+		if state.page == "Featured" or state.page == "Deals" or state.big then
+			table.insert(list, (loadout()) or 0)
+			for _, item in looks() do table.insert(list, owned(item)) end
+		end
+		if state.page == "Featured" or state.page == "Parts" then
+			local count = 0
+			for _ in profile and profile.ownership or {} do count += 1 end
+			table.insert(list, count); table.insert(list, me:GetAttribute("Paper") or 0); table.insert(list, me:GetAttribute("FoldGoal") or ""); table.insert(list, now() // 86400)
+		elseif state.page == "Chests" then table.insert(list, profile and profile.chests or 0)
+		elseif state.page == "Boosts" then
+			local boosts = profile and profile.boosts or {}
+			table.insert(list, { boosts.permanentXP == true, boosts.permanentPaper == true, (boosts.xpSeconds or 0) // 60, (boosts.paperSeconds or 0) // 60 })
+		elseif state.page == "Paper" then table.insert(list, { me:GetAttribute("FirstBuysUsed") or "", me:GetAttribute("PaperJar") or 0 }) end
+		return game:GetService("HttpService"):JSONEncode(list)
+	end
+	draw = function()
+		if state.big and state.big.starter and not starterOn() then state.big, state.from = nil, nil end -- (just bought)
+		if state.page == "Deals" and not anyDeal() then state.page = "Featured" end
+		shown = facts()
+		putAway()
+		if page then page:Destroy() end
+		page = Instance.new("Frame")
+		page.Name, page.BackgroundTransparency, page.Size = "Page", 1, UDim2.fromOffset(PaperUI.W, PaperUI.H)
+		page.Position = UDim2.fromOffset(home[1] * K, home[2] * K)
+		local scale = Instance.new("UIScale")
+		scale.Scale, scale.Parent, page.Parent = home[3], page, hold
+		for name, tab in tabs do
+			P.colour(tab, name == state.page and "yellow" or "paper")
+			tab.Visible = name ~= "Deals" or anyDeal()
+			hold["Tab" .. name .. "Shadow"].Visible = tab.Visible
+		end
+		for _, name in { "GiftFriend", "GiftFriendShadow", "Wallet", "WalletShadow" } do if hold:FindFirstChild(name) then hold[name]:Destroy() end end
+		if not phone then
+			if PREVIEW then giftFriend(hold, 1204, 52, 1394, 122) end
+			wallet(hold, 1406, 52, 1620, 122)
+		end
+		if lastProfile then
+			PAGES[state.big and "Featured" or state.page]()
+			if state.page == "Deals" and not state.sawDeals then state.sawDeals = true; Report.offer("deals", "seen") end
+		end
+	end
+	open = function(name)
+		state.page, state.big, state.from = name, nil, nil
+		Report.looking(nil)
+		draw()
+	end
+	PaperUI.onPhone(setUp)
+	cover:GetPropertyChangedSignal("AbsoluteSize"):Connect(function() if phone then task.defer(setUp, true) end end) -- (a phone's sheet is as wide as its screen)
+
+	-- ===== The loop, only while the shop is open: the planes turn, the pictures bob, the times count down =====
+	local clock, second = 0, 0
+	RunService.RenderStepped:Connect(function(dt)
 		if not cover.Visible then return end
 		clock += dt
-		local t = clock
+		second += dt
+		if second >= 1 then
+			second = 0
+			for _, each in ticking do each[1].Text = each[2]() end
+			if Deals.now().week ~= state.week and state.order then state.order = nil; draw() end -- (a new week while the shop is open)
+		end
+		local next = table.remove(waiting, 1) -- (one a picture: eight at once made the game stop for a moment)
+		if next and next.view.Parent then task.spawn(build, next) end
+		for _, one in views do
+			if not one.ready then continue end
+			if one.effect then -- (a card's trail 30 times a second is plenty: three at once cost a third of the frames)
+				one.late = (one.late or 0) + dt
+				if one.large or one.late >= 1 / 31 then one.effect:step(one.late, one.camera); one.late = 0 end
+			end
+			local want = (one.large or one.over) and 1 or 0
+			one.swing += (want - one.swing) * math.min(1, dt * 4)
+			if one.swing > 0.004 then
+				one.clock += dt
+				look(one, math.sin(one.clock * (one.large and 0.5 or 1.1)) * (one.large and 9 or 12) * one.swing)
+			elseif one.clock > 0 then
+				one.clock = 0
+				look(one, 0)
+			end
+		end
 		for _, m in moving do
 			local inst, p = m.inst, m.phase
 			if m.kind == "spin" then -- rays: turn slowly and breathe
-				local s = 1 + 0.05 * math.sin(t * 2 + p)
-				inst.Rotation = m.rot + t * 25 + p * 40
-				inst.Size = UDim2.fromOffset(m.size.X.Offset * s, m.size.Y.Offset * s)
-			elseif m.kind == "bob" then
-				inst.Position = m.pos + UDim2.fromOffset(0, 4 * K * math.sin(t * 2.6 + p))
-			elseif m.kind == "twist" then -- little ray ticks: twist and flicker
-				local s = 1 + 0.12 * math.sin(t * 3.1 + p)
-				inst.Rotation = m.rot + 8 * math.sin(t * 1.9 + p)
-				inst.Size = UDim2.fromOffset(m.size.X.Offset * s, m.size.Y.Offset * s)
-			elseif m.kind == "twinkle" then
-				local s = 0.75 + 0.35 * math.abs(math.sin(t * 1.7 + p))
-				inst.Rotation = m.rot + 18 * math.sin(t * 1.3 + p)
-				inst.Size = UDim2.fromOffset(m.size.X.Offset * s, m.size.Y.Offset * s)
-			elseif m.kind == "wobble" then
-				inst.Rotation = m.rot + 5 * math.sin(t * 3)
+				local s = 1 + 0.05 * math.sin(clock * 2 + p)
+				inst.Rotation, inst.Size = m.rot + clock * 25 + p * 40, UDim2.fromOffset(m.size.X.Offset * s, m.size.Y.Offset * s)
+			elseif m.kind == "bob" then inst.Position = m.pos + UDim2.fromOffset(0, 4 * K * math.sin(clock * 2.6 + p))
+			elseif m.kind == "wobble" then inst.Rotation = m.rot + 4 * math.sin(clock * 3 + p)
 			elseif m.kind == "pulse" then
-				local s = 1 + 0.04 * math.sin(t * 4)
+				local s = 1 + 0.04 * math.sin(clock * 4)
 				if inst.Rotation == m.rot then inst.Size = UDim2.fromOffset(m.size.X.Offset * s, m.size.Y.Offset * s) end -- (not while the mouse is on it)
-			elseif m.kind == "shine" then
-				inst.Position = UDim2.fromScale(-0.2 + 1.4 * math.clamp((t % 4) / 1.2, 0, 1), 0.5)
-			elseif m.kind == "timer" then
-				local left = math.max(0, m.ends - now())
-				inst.Text = (m.prefix or "") .. (m.short and string.format("%dh %02dm", left // 3600, left % 3600 // 60)
-					or string.format("%dd %dh %02dm", left // 86400, left % 86400 // 3600, left % 3600 // 60))
 			end
 		end
-		if #rainbow > 0 then -- "Most Value": the rainbow's colours slide along
-			local keys = {}
-			for i = 0, 6 do keys[i + 1] = ColorSequenceKeypoint.new(i / 6, Color3.fromHSV((i / 6 - t * 0.25) % 1, 0.75, 1)) end
-			local colours = ColorSequence.new(keys)
-			for _, gradient in rainbow do gradient.Color = colours end
-		end
 	end)
-	-- The window pops open with a springy grow.
+	-- The paper drops into its frame.
 	cover:GetPropertyChangedSignal("Visible"):Connect(function()
-		if not cover.Visible then
-			chestState.chestPanel = nil
+		if cover.Visible then
+			state.page, state.big, state.from, state.order, state.sawDeals = PREVIEW and "Featured" or "Chests", nil, nil, nil, nil
+			local rest = UDim2.fromScale(0.5, 0)
+			hold.Position = rest - UDim2.fromOffset(0, 46)
+			TweenService:Create(hold, TweenInfo.new(0.3, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), { Position = rest }):Play()
+			draw()
+		else
+			chestState.chestPanel, shown = nil, nil
 			chestCtx.render()
-			return
+			putAway()
+			if page then page:Destroy(); page = nil end
 		end
-		pop.Scale = 0.88
-		TweenService:Create(pop, TweenInfo.new(0.35, Enum.EasingStyle.Back, Enum.EasingDirection.Out), { Scale = 1 }):Play()
 	end)
 
 	local self = { frame = cover }
-	-- Open on a section, or on one card by name (the report card's "See your jar" opens on PaperJar), once the window
-	-- has drawn (its scale is known only then).
+	-- Open on a tab, or on one card by name (the report card's "See your jar" opens on PaperJar).
 	function self.jump(name)
-		task.delay(0.2, function()
-			local piece = content:FindFirstChild(name)
-			local top = sections[name] or piece and piece.Position.Y.Offset - piece.Size.Y.Offset / 2 - 20 * K
-			if top then scroll.CanvasPosition = Vector2.new(0, top * perUnit()) end
-		end)
+		open(tabs[name] and name or name == "PaperJar" and tabs.Paper and "Paper" or name == "Passes" and tabs.Boosts and "Boosts" or TABS[1][1])
 	end
-	function self.update(player, profile)
+	function self.update(_, profile)
 		lastProfile = profile
 		chestCtx.render()
 		showNote()
-		-- Redraw only on a change, so a click never lands on a button that was just replaced.
-		local boosts = profile and profile.boosts or {}
-		local me = game.Players.LocalPlayer
-		local owned = profile and profile.ownership or {}
-		local count = 0
-		for _ in owned do count += 1 end
-		local stock = profile and profile.chests and profile.chests.stock or {}
-		local paidStock = profile and profile.chests and profile.chests.paidStock or {}
-		local purchased = {}
-		local misses = profile and profile.chests and profile.chests.misses
-		for _, chest in Looks.config().chests do
-			table.insert(purchased, paidStock[chest.id] or 0)
-			table.insert(purchased, (Looks.chestChance(chest.id, misses)) or 0) -- (the bar on its card)
-		end
-		local key = game:GetService("HttpService"):JSONEncode({ boosts.permanentXP, boosts.permanentPaper, count,
-			me:GetAttribute("Paper"), me:GetAttribute("Level"), me:GetAttribute("FoldGoal"), now() // 86400, profile and profile.chestPaperAllowed == true,
-			stock.paper or 0, stock.sticker or 0, stock.blue_ribbon or 0, stock.golden_star or 0, purchased,
-			math.floor((boosts.xpSeconds or 0) / 60), math.floor((boosts.paperSeconds or 0) / 60),
-			me:GetAttribute("StarterPackEnds"), me:GetAttribute("FirstBuysUsed"), me:GetAttribute("PaperJar"), giftFor and giftFor.id })
-		if key == shown then return end
-		shown = key
-		for _, child in content:GetChildren() do child:Destroy() end
-		table.clear(moving); table.clear(rainbow)
-		local y = 2
-		sections.Featured = y * K
-		local starter = me:GetAttribute("StarterPackEnds")
-		if (starter == nil or starter > now()) and Chests.purchaseLabel(profile, "starter_pack", Prices.robux("starter_pack", STARTER.price)) then
-			y = featured(y)
-		elseif PREVIEW then
-			y = nextPart(y, owned)
-		end
-		if PREVIEW then y = todaysParts(y, owned) end
-		sections.Chests = y * K
-		y = chestSection(y)
-		if PREVIEW then
-			sections.Passes = y * K
-			y = passes(y, boosts)
-			sections.Paper = y * K
-			y = paperPacks(y)
-			sections.Boosts = y * K
-			y = boostRows(y, boosts)
-		end
-		content.Size = UDim2.fromOffset((1408 - 118) * K, (y + 20) * K)
-		scroll.CanvasSize = UDim2.fromOffset(0, (y + 20) * K)
-		scrolled()
+		if cover.Visible and facts() ~= shown then draw() end
 	end
-	-- Gifting to a friend picked from the title bar: its button says who, the gift buttons pulse; tap it again to stop.
+	-- Gifting to a friend picked from the top: the button says who, the gift buttons pulse; tap it again to stop.
 	startGifting = function(f)
 		giftFor, giftNote.Visible = f, false
-		friendWords.Text = "For " .. f.name -- (the title bar's paper can't grow: a long name gets smaller)
-		self.update(me, lastProfile)
-		self.jump("Paper")
+		open("Paper")
 		preview("Now tap the gift button on a Paper pack or boost.")
 	end
 	endGifting = function()
-		giftFor, friendWords.Text = nil, "Gift a friend"
-		self.update(me, lastProfile)
+		giftFor = nil
+		draw()
 	end
 	-- The server's starter pack and first-buy answers arrive as attributes: redraw when one changes.
-	local WATCHED = { StarterPackEnds = true, FirstBuysUsed = true, PaperJar = true }
-	game.Players.LocalPlayer.AttributeChanged:Connect(function(name)
-		if WATCHED[name] and cover.Visible then self.update(game.Players.LocalPlayer, lastProfile) end
+	local WATCHED = { StarterPackEnds = true, FirstBuysUsed = true, PaperJar = true, Paper = true }
+	me.AttributeChanged:Connect(function(name)
+		if WATCHED[name] and cover.Visible and facts() ~= shown then draw() end
 	end)
 	return self
 end

@@ -22,9 +22,15 @@ function Prices.id(key, away)
 	return offer.productID
 end
 
+-- Is it on Roblox and switched on?
+function Prices.forSale(key)
+	local offer = catalog and catalog.byKey[key]
+	return offer ~= nil and offer.enabled and offer.productID ~= nil
+end
+
 function Prices.robux(key, approved, away)
 	local id = Prices.id(key, away)
-	return id and known[id] or approved
+	return id and known[id] or approved or (catalog and catalog.byKey[key] and catalog.byKey[key].approvedPrice)
 end
 
 -- A part's price at this level: total, the part, the skip (the two halves add up to the total).

@@ -377,6 +377,8 @@ function Spec.run()
   for _,offer in ipairs(f.commerce.catalog.offers) do
    if offer.benefit=="streak_save" then -- no missed days wait: refused, so Roblox keeps it for a later join
     assert(f.commerce:processReceipt(f:receipt(offer.key))==Decisions.NotProcessedYet,offer.key);streaks+=1
+   elseif offer.benefit=="look_deal" then -- no picked look is known: it waits (the deal tests below)
+    assert(f.commerce:processReceipt(f:receipt(offer.key))==Decisions.NotProcessedYet,offer.key)
    elseif offer.kind=="developer_product" then
     n+=1
     assert(f.commerce:processReceipt(f:receipt(offer.key))==Decisions.PurchaseGranted,offer.key)
@@ -414,7 +416,7 @@ function Spec.run()
    end
   end
   local lookOffers=0;for _,o in ipairs(f.commerce.catalog.offers) do if o.benefit=="look_unlock" then lookOffers+=1 end end
-  assert(parts>0 and looks==lookOffers and lookOffers==70 and emotes==14 and n==51+parts+looks+emotes and streaks==7 and n==#f.commerce.catalog.offers-2-streaks)
+  assert(parts>0 and looks==lookOffers and lookOffers==70 and emotes==14 and n==51+parts+looks+emotes and streaks==7 and n==#f.commerce.catalog.offers-2-streaks-7) -- (2 passes, 7 weekly deals)
   assert(f.profile.LastSavedData.paperMilli==paper and f.profile.LastSavedData.purchasedPaperMilli==paper)
   assert(f.profile.LastSavedData.xpMilli==xp)
   assert(f.profile.LastSavedData.boosts.xpSeconds==xpSeconds and f.profile.LastSavedData.boosts.paperSeconds==paperSeconds)
@@ -795,6 +797,32 @@ function Spec.run()
   local restarted=fixture({data=original.profile.LastSavedData})
   assert(restarted.commerce:processReceipt(info)==Decisions.PurchaseGranted and restarted.profiles.store.sends==0)
   assert(restarted.profile.LastSavedData.paperMilli==5000000 and restarted.profile.LastSavedData.buysToday.count==1)
+ end)
+ test("a weekly deal sells the look that was pressed, at the deal's product, once",function()
+  local f=fixture();local ids={"dragon"}
+  local deals={picks={},sales={}}
+  function deals:has(id)return table.find(ids,id)~=nil end
+  function deals:remember(user,key,id)if self.down then return false end;self.picks[user]=self.picks[user] or {};self.picks[user][key]=id;return true end
+  function deals:picked(user,key)return self.picks[user] and self.picks[user][key] end
+  function deals:sold(id)table.insert(self.sales,id)end
+  f.commerce.deals=deals
+  local key=require(Root.Shared.DealRules).key("dragon")
+  local ok,why=f.commerce:prompt(f.player,"deal:ninja");assert(not ok and why=="deal_over")
+  ok,why=f.commerce:prompt(f.player,key);assert(not ok and why=="unknown_offer")
+  deals.down=true;ok,why=f.commerce:prompt(f.player,"deal:dragon");assert(not ok and why=="deal_unsaved" and #f.marketplace.calls==0);deals.down=false
+  assert(f.commerce:prompt(f.player,"deal:dragon") and f.marketplace.calls[1].id==f:offer(key).productID)
+  f.marketplace.PromptProductPurchaseFinished:Fire(f.player.UserId,f:offer(key).productID,true)
+  ok,why=f.commerce:prompt(f.player,"deal:dragon");assert(not ok and why=="deal_busy") -- paid, its receipt on the way
+  local info=f:receipt(key);info.CurrencySpent=749
+  assert(f.commerce:processReceipt(info)==Decisions.PurchaseGranted)
+  assert(f.profile.LastSavedData.looks.owned.dragon==true and #deals.sales==1 and deals.sales[1]=="dragon")
+  assert(string.match(f.profile.LastSavedData.receiptIds[Profile.receiptKey(info.PurchaseId)],"^deal_dragon,749,"))
+  assert(f.commerce:processReceipt(info)==Decisions.PurchaseGranted and #deals.sales==1)
+  ok,why=f.commerce:prompt(f.player,"deal:dragon");assert(not ok and why=="owned")
+ end)
+ test("a deal receipt with no look known waits instead of taking the money",function()
+  local f=fixture();f.commerce.deals={picks={},picked=function()end}
+  assert(f.commerce:processReceipt(f:receipt("deal_skin_rare"))==Decisions.NotProcessedYet and #f.inputs==0)
  end)
  return result
 end

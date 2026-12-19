@@ -28,6 +28,11 @@ end
 for _, amount in ipairs({1500, 5000, 7500, 15000, 40000}) do -- docs/plan/SHOP-MONEY-PLAN.md
     expected["paper_pack_" .. amount] = {kind="developer_product", benefit="paper_balance", amount=amount}
 end
+local dealKeys={} -- the weekly deals: one product for each kind and rarity, used again every week (DealRules.key)
+for _, slot in ipairs({"skin_mythical","skin_legendary","skin_rare","skin_common","trail_legendary","trail_rare","trail_common"}) do
+    expected["deal_"..slot] = {kind="developer_product", benefit="look_deal"}
+    dealKeys["deal_"..slot] = true
+end
 expected.starter_pack = {kind="developer_product", benefit="starter_pack"} -- Bundle amounts live in economy.json.
 expected.paper_jar = {kind="developer_product", benefit="paper_jar"}
 for days = 1, EconomyConfig.daily_gift.max_saved_days do -- the daily gift's paid streak save, one product a number of paid days
@@ -251,7 +256,7 @@ function Rules.catalog(config)
         local idNull, priceNull = p.roblox_product_id==JSON.Null, p.approved_robux_price==JSON.Null
         if (not idNull and not Rules.positiveInteger(p.roblox_product_id))
             or (not priceNull and not Rules.positiveInteger(p.approved_robux_price))
-            or (idNull~=priceNull and not ((look or chestKeys[p.key]) and idNull and not priceNull and p.enabled==false))
+            or (idNull~=priceNull and not ((look or chestKeys[p.key] or dealKeys[p.key]) and idNull and not priceNull and p.enabled==false))
             or (p.enabled and idNull) then return nil,"invalid_mapping" end
         local offer=table.freeze({key=p.key,kind=p.kind,benefit=p.benefit,amount=p.amount,catalogID=p.catalog_id,
             lookID=p.look_id,emoteID=p.emote_id,chestID=chestKeys[p.key],

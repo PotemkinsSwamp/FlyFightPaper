@@ -26,6 +26,7 @@ function Spec.run()
         assert(c.mode=="live" and c.authorized) -- the shop went live on Alan's word (2026-12-09)
         -- Every offer is on Roblox and enabled.
         for _,p in ipairs(Config.products) do
+            if p.benefit=="look_deal" and p.roblox_product_id==JSON.Null then assert(not p.enabled);continue end -- (the seven weekly deals: until Alan's go to make them)
             assert(p.enabled,p.key)
             assert(p.roblox_product_id~=JSON.Null and p.approved_robux_price~=JSON.Null,p.key)
         end
@@ -92,14 +93,14 @@ function Spec.run()
                 assert(offer.amount==nil and table.isfrozen(offer))
             else assert(offer==nil) end
         end
-        assert(#c.offers==60+count+lookProducts()+emoteProducts()) -- 60 fixed: 53 + the 7 streak saves
+        assert(#c.offers==67+count+lookProducts()+emoteProducts()) -- 67 fixed: 53 + the 7 streak saves + the 7 weekly deals
         local fixed=0;for _,offer in ipairs(c.offers) do if offer.benefit~="part_unlock" and offer.benefit~="look_unlock" then fixed+=1 end end
-        assert(fixed==60+emoteProducts())
+        assert(fixed==67+emoteProducts())
     end)
     test("zero or additional part offers are accepted without a Catalog dependency",function()
         local raw=copy(Config)
         for i=#raw.products,1,-1 do if raw.products[i].benefit=="part_unlock" then table.remove(raw.products,i) end end
-        assert(#assert(Rules.catalog(raw)).offers==60+lookProducts()+emoteProducts())
+        assert(#assert(Rules.catalog(raw)).offers==67+lookProducts()+emoteProducts())
         table.insert(raw.products,{key="part_future_part",kind="developer_product",benefit="part_unlock",catalog_id="future_part",
             roblox_product_id=JSON.Null,approved_robux_price=JSON.Null,enabled=false})
         local offer=assert(Rules.catalog(raw)).byKey.part_future_part

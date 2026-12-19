@@ -1568,6 +1568,62 @@
       "roblox_product_id": 3740587859,
       "approved_robux_price": 249,
       "enabled": true
+    },
+    {
+      "key": "deal_skin_mythical",
+      "kind": "developer_product",
+      "benefit": "look_deal",
+      "roblox_product_id": null,
+      "approved_robux_price": 749,
+      "enabled": false
+    },
+    {
+      "key": "deal_skin_legendary",
+      "kind": "developer_product",
+      "benefit": "look_deal",
+      "roblox_product_id": null,
+      "approved_robux_price": 449,
+      "enabled": false
+    },
+    {
+      "key": "deal_skin_rare",
+      "kind": "developer_product",
+      "benefit": "look_deal",
+      "roblox_product_id": null,
+      "approved_robux_price": 149,
+      "enabled": false
+    },
+    {
+      "key": "deal_skin_common",
+      "kind": "developer_product",
+      "benefit": "look_deal",
+      "roblox_product_id": null,
+      "approved_robux_price": 39,
+      "enabled": false
+    },
+    {
+      "key": "deal_trail_legendary",
+      "kind": "developer_product",
+      "benefit": "look_deal",
+      "roblox_product_id": null,
+      "approved_robux_price": 339,
+      "enabled": false
+    },
+    {
+      "key": "deal_trail_rare",
+      "kind": "developer_product",
+      "benefit": "look_deal",
+      "roblox_product_id": null,
+      "approved_robux_price": 109,
+      "enabled": false
+    },
+    {
+      "key": "deal_trail_common",
+      "kind": "developer_product",
+      "benefit": "look_deal",
+      "roblox_product_id": null,
+      "approved_robux_price": 39,
+      "enabled": false
     }
   ],
   "paper_pack_amounts_status": "approved by Alan 2026-11-11 and 2026-11-12 (docs/plan/SHOP-PRICES-PLAN.md, docs/plan/SHOP-MONEY-PLAN.md); live activation requires owner authorization",

@@ -9,6 +9,7 @@ local Schema = require(Root.Shared.ProfileSchema)
 local CombatRules = require(Root.Shared.CombatRules)
 local Assets = require(Root.Shared.UIAssets)
 local CommerceRules = require(Root.Shared.CommerceRules)
+local Deals = require(script.Parent.Deals)
 local Prices = require(Root.Shared.RobuxPrices) -- Roblox's price for this player
 local Art, Binder = Assets.hangar, Assets.hangarShelf
 local Looks = require(Root.Shared.LooksRules)
@@ -315,12 +316,14 @@ local function lookControls(content, ctx, about)
 	button(content, "FindChest", Assets.mainmenu.strip.yellow, "Find in chests", 695, 978, 252, 76, -1, function()
 		Chests.show(ctx, item.tier, kind)
 	end, 36) -- lettered like Cancel beside it; the strip is wider than a part's Paper button to hold it
-	ctx.ui.robuxButton(content, "BuyLook", 955, 978, 136, 76, "", Prices.robux("look_" .. item.id, item.robux), 38, function()
-		ctx.api.action:FireServer(ctx.profile.mock == true and Prices.buyAction or "buyProduct", "look_" .. item.id)
+	local price = Deals.price(item.id) -- (a weekly deal costs the same here as in the shop)
+	ctx.ui.robuxButton(content, "BuyLook", 955, 978, 136, 76, "", price, 38, function()
+		ctx.api.action:FireServer(ctx.profile.mock == true and Prices.buyAction or "buyProduct", Deals.buyKey(item.id))
 	end)
 	cancel(1099, 978, 136, 76, 36)
 	local trail = item.trail and Looks.item(item.trail)
 	-- One line that fits the tape at full size (about 37 letters); the buttons under it already say how to get it.
+	if Deals.on(item.id) then return "This week's deal: " .. price .. ", usually " .. select(2, Deals.price(item.id)) .. "." end
 	return trail and "Comes with the " .. trail.name .. " trail." or "In chests, or pick it now with Robux."
 end
 

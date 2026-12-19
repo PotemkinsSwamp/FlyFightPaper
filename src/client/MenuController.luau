@@ -132,7 +132,7 @@ function Menu.start()
   tutorial=function()Tutorial.choose(function()overlay(false)end)end, -- the Training board
   leave=function()if not Tutorial.quit() then action:FireServer("withdraw",true) end;overlay(false);home()end,
  })
- local shopScreen=ShopScreen.new(gui.Parent,{action=action,buy=function(key)action:FireServer(Prices.buyAction,key)end,
+ local shopScreen=ShopScreen.new(gui.Parent,{hangar=function()Menu.show("hangar",false,"customize")end,action=action,buy=function(key)action:FireServer(Prices.buyAction,key)end,
   back=function()home()end})
  -- Buying and putting on the winners' emotes (opened from the main menu, under Missions).
  local emoteScreen=EmoteShop.new(gui.Parent,{action=action,buy=function(key)action:FireServer(Prices.buyAction,key)end,back=function()home()end})

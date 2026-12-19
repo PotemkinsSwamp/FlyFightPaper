@@ -122,7 +122,7 @@ local function run()
 	local SOON = { "hangar", "hangarShelf", "settings", "unlock", "range", "targets" }
 	-- Everything else, last in line (Alan 2026-12-12: a screen opened later showed its buttons before its paper):
 	-- these used to fetch only when first opened.
-	local LATER = { "planner", "playtime", "profile", "ranks", "foldCards", "weapons", "shop", "emoteshop" }
+	local LATER = { "planner", "playtime", "profile", "ranks", "foldCards", "weapons", "shop", "shopdeals", "emoteshop" }
 	-- Pictures go in on picture labels: PreloadAsync doesn't fetch id text (see first/LoadingFirst).
 	local function image(id) local label = Instance.new("ImageLabel"); label.Image = id; return label end
 	-- A piece packed into a menu sheet (first/UISheets) loads as its sheet.

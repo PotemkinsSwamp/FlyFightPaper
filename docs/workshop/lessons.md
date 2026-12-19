@@ -2665,3 +2665,9 @@ Back to [HOME](../HOME.md)
   world's middle counts in `GetBoundingBox`.
 - **A replicated part can arrive before its own children** (2026-12-19): with the skin's mesh already loaded, the client
   dressed the part first and its plain `SurfaceAppearance` came in on top. Watch `DescendantAdded`, not only the part.
+
+## The new shop (2026-12-19)
+- **Roblox's nine-slice loses the far edges of a piece cut from a bigger picture** (`ScaleType.Slice` with `ImageRectOffset`): torn bottoms came out flat and corners jumped. Lay the nine pieces by hand (`PaperPieces` `torn`), or give the piece a picture of its own.
+- **Ask the Steam lane's folder first:** its shop's drawings and page layout were made the same afternoon (`D:/FlyFightSteam/looks/shop`, `steam/Shop.luau`); two pictures ordered from Codex here were not needed.
+- **A Studio-only picture folder:** `robocopy` through the Terminal panel into the running Studio's own `content/textures/<folder>` (find it with `Get-Process RobloxStudioBeta`; the copy in Program Files is another install and can't be written).
+- **Never click a Robux button, a Studio practice buy included** (Alan's standing rule; tried once by mistake here, stopped). The buying code is checked by `CommerceService.spec`; the press is Alan's.

@@ -290,6 +290,7 @@ function DevTools.menu(initialCategory)
 			{ "20 tally marks", function() round("devTally", 20) end, studio = true },
 			{ "Rub out tally marks", function() round("devTally", 0) end, studio = true },
 			{ "Next day (daily gift)", function() round("devNextDay") end, studio = true },
+			{ "Next week (shop deals)", function() round("devNextDay", 7) end, studio = true },
 			-- One treasure map stop's worth of match time (the map is 2 hours long).
 			{ "+7.5 min playtime", function() round("devPlaytime") end, studio = true },
 			-- All 16 stops, 0.3 s apart (the server's click budget drops quicker ones).

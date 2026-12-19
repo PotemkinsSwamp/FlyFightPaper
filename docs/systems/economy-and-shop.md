@@ -3,6 +3,24 @@
 ## What the player sees
 You earn **Paper** (money) and **XP** (levels) from points in every match. Paper buys plane parts and weapons; levels unlock them. The shop sells Paper packs and 2x XP / 2x Paper boosts, but real sales are switched off until Alan approves products and prices.
 
+## The shop screen and its weekly deals (2026-12-19)
+Built to [his list](../decisions/2026-12-19-roblox-shop-follows-the-steam-look.md) and checked in Studio at PC, laptop and phone size
+([Featured](../../.planning/roblox-shop/1-featured.jpg), [Deals](../../.planning/roblox-shop/2-deals.jpg), [Chests](../../.planning/roblox-shop/3-chests.jpg),
+[the starter pack](../../.planning/roblox-shop/4-starter-pack.jpg), [a phone](../../.planning/roblox-shop/5-phone-featured.jpg)). It replaces the chalkboard window
+of the [shop screen plan](../plan/SHOP-SCREEN-PLAN.md). **Waiting on Alan:** his look, the upload of nine pictures (until then only his PC shows them: no publish before it),
+and the seven deal products. Nobody has pressed a Robux button on it yet.
+
+- **The week's eight:** 1 Mythical, 2 Legendary, 1 Rare and 1 Common skin, 1 Legendary, 1 Rare and 1 Common trail; new ones on Monday at 12:00 UTC. The looks the fewest
+  players own come first (`CosmeticOwners`' count) and the best seller of the last four weeks takes its own place; a look rests three weeks after its week.
+  The first server of a week picks and saves them, so every server shows the same eight.
+- **The price:** the deal's and the crossed-out usual one are both Roblox's price for that player. Customize asks the same deal price.
+- **Buying:** seven products, one for each kind and rarity, used again every week. The look you press is saved before Roblox's box opens (the receipt names only the
+  product), so it arrives even after a crash; while a paid deal is on its way another of its kind can't be started. A receipt whose look isn't known waits, it is never swallowed.
+- **Until the seven are on Roblox** (`config/commerce.json`, `deal_...`, off): players see no Deals tab, and Featured shows the week's looks at their usual price. In Studio a deal is a practice buy.
+- **Counted:** the Deals page seen and a look opened (`Deals`), each look's box shown, bought or cancelled (`RobuxBox`, `deal_<look>`), and what sold each week.
+- **Not built:** a discount that follows the sales. Each other price needs seven more products; worth it once there are sales to read.
+- **Try it:** Dev > Rewards > **Next week (shop deals)**.
+
 ## Classroom treasure chests
 
 The **Chests** tab in the Shop sells four Skin chests and four Trail chests. Each card's blue sticker, and a slip over Buy with Robux, names its best prize with at least a 1-in-5 chance and its Robux price ([decision](../decisions/2026-12-13-chests-show-their-best-prize.md)). Tap a chest to inspect its possible prizes. Rarity dividers show the total chance of each tier. Each prize has its own chance, duplicate refund and collection status. The brown Paper price and green Robux button open separate confirmation pages. You can also reach these choices through Customize in the Hangar. Each opening draws one prize. A Mythical skin also grants its matching trail.
@@ -112,8 +130,7 @@ price; current packs are listed below). The server save rules for the daily gift
 tests and run through the Shop window. Other personal shop offers remain in the
 [picks](../decisions/2026-11-12-personal-shop-picks.md).
 Earning, levels and part purchases work. Prestige is out of the game until Update 1 ([decision](../decisions/2026-12-04-prestige-in-update-1.md)):
-its save rules stay (checked in Studio Play before), the menu button and the server action are gone. The shop is a Roblox-style shop window in our paper look
-(2026-11-12, [shop screen plan](../plan/SHOP-SCREEN-PLAN.md)), Studio only and practice buys only until go-live. The real Roblox purchase code is built for the fixed products, chest products and part unlocks
+its save rules stay (checked in Studio Play before), the menu button and the server action are gone. [The shop screen](#the-shop-screen-and-its-weekly-deals-2026-12-19). The real Roblox purchase code is built for the fixed products, chest products and part unlocks
 and is switched off: with `mode` "mock" it never talks to Roblox's shop.
 - **Receipts:** a paid boost or Paper pack is added together with its receipt ID in one save change, then the game
   waits for that save to reach Roblox before telling Roblox "granted". A failed save means "not yet": Roblox resends
@@ -563,7 +580,11 @@ and applicable permissions are verified. Mock UI is unambiguously development-on
 | `src/generated/Emotes.luau` | Game copy of `config/emotes.json`, produced by `tools/generate_config.py` |
 | `src/shared/BoostClock.luau` | 2x boost timers (count only while online) |
 | `src/server/HangarService.luau` | Buying parts, buying and wearing emotes, the practice shop |
-| `src/client/ShopScreen.luau` | Shop cards and tabs, chest families, starter pack, Paper packs, boost and gift buttons. |
+| `src/client/ShopScreen.luau` | The shop: its tabs and pages, the live planes, the gift note ([above](#the-shop-screen-and-its-weekly-deals-2026-12-19)) |
+| `src/client/PaperPieces.luau` | The shop's drawn papers: strips, cards, the big sheet, crossed-out prices, never stretched; `tools/art/shop_papers.py` cuts them from `assets/ui/shopdeals` (the Steam shop's drawings) |
+| `src/client/Deals.luau` | This week's deals for a screen: which looks, until when, the price and the usual price |
+| `src/shared/DealRules.luau` | Which eight looks a week gets, when it ends, which product a deal is bought with |
+| `src/server/WeeklyDeals.luau` | Picks and saves the week's eight, remembers the look a player pressed, counts what sells. `tests/unit/WeeklyDeals.spec.luau` |
 | `src/server/CommerceService.luau` | Real Roblox purchases: receipts, pass checks, buy prompts (off) |
 | `src/server/Telemetry.luau` | The beta's analytics records: match numbers, Paper and XP in and out, levels reached, the shop funnel, looks and tries, Paper short, seconds on screens, match-end extras, leaving, idle, joins ([plan](../plan/TELEMETRY-PLAN.md)) |
 | `src/client/Report.luau` | Tells the server's telemetry the menu screen shown and how long an unowned card was tried on (MenuController, Hangar) |

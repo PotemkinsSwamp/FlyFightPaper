@@ -2,10 +2,12 @@
 -- Mock/unauthorized catalogs never even acquire MarketplaceService or bind events.
 local Root=game.ReplicatedStorage.FlyFightPaper
 local Rules=require(Root.Shared.CommerceRules)
+local LooksRules=require(Root.Shared.LooksRules)
 local EconomyConfig=require(Root.Generated.Economy)
 local MAX_RECEIPTS=require(Root.Generated.Server).schema.max_receipts
 local Profile=require(script.Parent.ProfileService)
 local Telemetry=require(script.Parent.Telemetry)
+local DealRules=require(Root.Shared.DealRules)
 local Service={};Service.__index=Service
 local Decisions=Enum.ProductPurchaseDecision
 local POLL_SECONDS=0.1
@@ -14,7 +16,7 @@ local SAVE_SECONDS=2
 function Service.new(profiles,deps)
  deps=deps or {}
  local catalog,why=Rules.catalog(deps.config or require(Root.Generated.Commerce))
- local self=setmetatable({profiles=profiles,catalog=catalog,live=catalog~=nil and catalog.mode=="live" and catalog.authorized==true,
+ local self=setmetatable({profiles=profiles,deals=deps.deals,dealWaits=setmetatable({},{__mode="k"}),dealReceipts={},catalog=catalog,live=catalog~=nil and catalog.mode=="live" and catalog.authorized==true,
   wait=deps.wait or task.wait,now=deps.now or os.clock,unix=deps.unix or os.time,timeoutSeconds=deps.timeoutSeconds or 20,
   gifts=setmetatable({},{__mode="k"}),giftReceipts={},receiptBusy={}},Service)
  if not catalog then warn("Commerce disabled: "..tostring(why)) end
@@ -101,9 +103,18 @@ function Service:_processReceipt(info)
    else grant=Rules.giftGrant(base) end
   end
  end
+ -- A weekly deal's product stands for a kind and a rarity; the look is the one the player pressed (WeeklyDeals).
+ local deal
+ if offer.benefit=="look_deal" then
+  local view=self.profiles:view(player)
+  deal=self.dealReceipts[info.PurchaseId] or view and self.deals and self.deals:picked(info.PlayerId,offer.key,view)
+  if not deal then warn("Deal receipt without its look: "..offer.key);return Decisions.NotProcessedYet end
+  self.dealReceipts[info.PurchaseId]=deal -- (Roblox asking again gets the same one)
+  grant={kind="lookUnlock",lookID=deal}
+ end
  -- The purchase record (docs/decisions/2026-12-06-shop-live-prices-and-beta-account.md): the product bought (a skip's
  -- own key), the Robux actually paid and when, saved with the receipt for the full game's carry-over.
- local item=offer.key
+ local item=deal and "deal_"..deal or offer.key
  local skip=offer.skipIDs and table.find(offer.skipIDs,info.ProductId)
  if skip then item=item.."_skip_"..skip end
  local record=string.format("%s,%d,%d",item,math.max(0,math.floor(tonumber(info.CurrencySpent) or 0)),self.unix())
@@ -140,6 +151,11 @@ function Service:_processReceipt(info)
    elseif code.type=="EmoteGranted" and code.alreadyOwned then
     player:SetAttribute("MenuMessage","You already own this emote. The purchase was recorded.")
    end
+   if deal then
+    self.dealReceipts[info.PurchaseId]=nil
+    if self.dealWaits[player] then self.dealWaits[player][offer.key]=nil end
+   end
+   if self.deals and grant.kind=="lookUnlock" and code.type~="ReceiptAlreadyGranted" then self.deals:sold(grant.lookID) end
    return Decisions.PurchaseGranted
   end
   if not profile:IsActive() or self.profiles.entries[player]~=entry or self.now()>=deadline then return Decisions.NotProcessedYet end
@@ -193,8 +209,13 @@ end
 
 function Service:prompt(player,key)
  if not self.live then return false,"off" end
+ local deal=type(key)=="string" and key:match("^deal:(.+)$") -- a weekly deal, named by its look
+ if deal then
+  if not (self.deals and self.deals:has(deal)) then return false,"deal_over" end
+  key=DealRules.key(deal)
+ end
  local offer=type(key)=="string" and self.catalog.byKey[key]
- if not offer then return false,"unknown_offer" end
+ if not offer or (offer.benefit=="look_deal" and not deal) then return false,"unknown_offer" end
  if not offer.enabled then return false,"disabled" end
  if not offer.productID then return false,"unmapped" end
  local view=player.Parent and self.profiles:view(player)
@@ -216,6 +237,13 @@ function Service:prompt(player,key)
  end
  -- An exact look is Robux only (docs/decisions/2026-12-05-looks-robux-or-chests-emotes-earned.md).
  if offer.benefit=="look_unlock" and Rules.owned(offer,view.boosts,view) then return false,"owned" end
+ if deal then
+  if LooksRules.owns(view,deal) then return false,"owned" end
+  -- One already paid and not here yet: its receipt reads the remembered look, so nothing may replace it.
+  local waits=self.dealWaits[player]
+  if waits and waits[key] then return false,"deal_busy" end
+  if not self.deals:remember(player.UserId,key,deal) or not player.Parent then return false,"deal_unsaved" end
+ end
  if offer.benefit=="paper_jar" and view.paperJarMilli<EconomyConfig.paper_jar.min_break_paper*1000 then return false,"jar_low" end
  -- A streak save is sold only while exactly that many paid days wait on the daily gift's answer.
  if offer.benefit=="streak_save" and (Rules.giftSaveCost(view.dailyGift,math.floor(self.unix()/86400)))~=offer.amount then return false,"no_streak_save" end
@@ -234,12 +262,18 @@ function Service:prompt(player,key)
   if offer.kind=="pass" then self.marketplace:PromptGamePassPurchase(player,offer.productID)
   else self.marketplace:PromptProductPurchase(player,productID) end
  end)
- if ok then pcall(Telemetry.robuxBox,player,key,"Shown") end
+ if ok then pcall(Telemetry.robuxBox,player,deal and "deal_"..deal or key,"Shown") end
  return ok,ok and "prompted" or "marketplace_error"
 end
 -- Roblox's box closed (Telemetry's RobuxBox: bought or cancelled). Analytics only: receipts grant, never this.
 function Service:boxClosed(player,productID,purchased)
  local offer=self.catalog.byID[productID]
- if offer then pcall(Telemetry.robuxBox,player,offer.key,purchased and "Bought" or "Cancelled") end
+ local key=offer and offer.key
+ if offer and offer.benefit=="look_deal" then
+  if purchased then self.dealWaits[player]=self.dealWaits[player] or {};self.dealWaits[player][key]=true end
+  local picks=self.deals and self.deals.picks[player.UserId]
+  if picks and picks[key] then key="deal_"..picks[key] end
+ end
+ if offer then pcall(Telemetry.robuxBox,player,key,purchased and "Bought" or "Cancelled") end
 end
 return Service
