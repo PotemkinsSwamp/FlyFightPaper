@@ -41,6 +41,10 @@ function Blizzard.cold(elapsed)
 end
 
 function Blizzard.current()
+	-- The enclosed showroom is above the playable room. Keep the storm
+	-- clock running, but keep its fog and camera snow outside the set.
+	local camera=workspace.CurrentCamera
+	if player and camera and camera.CFrame.Position.Y>2500 and root:GetAttribute("OverlayOpen") then return 0,0,0,0 end
 	local epoch=root:GetAttribute("SnowRound")
 	if not epoch or not player or not player:GetAttribute("InMatch") or root:GetAttribute("WinnersMoment")
 		or root:GetAttribute("TutorialOpen") then return 0,0,0,0 end

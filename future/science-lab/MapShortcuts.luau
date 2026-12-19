@@ -29,13 +29,27 @@ return function(gui,corner,list,button)
 		pane.Visible=false
 		root.RoundAction:FireServer("devEruption")
 	end)
+	local desk
 	local function update()
+		local compact=gui.AbsoluteSize.Y<520
+		local overlay=root:GetAttribute("OverlayOpen")
+		-- Leave the binder tabs and the desk's bottom-right controls clear.
+		local left=compact and (overlay or not me:GetAttribute("InMatch") or desk and desk.Visible)
+		-- In flight, keep both thumb areas clear. The scoreboard uses the full bottom row.
+		corner.Visible=not root:GetAttribute("WinnersMoment") and not (compact and root:GetAttribute("StandingsOpen"))
+		if compact and not left then
+			corner.Position=UDim2.new(.5,-12,1,0)
+			toggle.Position=UDim2.new(.5,77,1,0)
+		else
+			corner.Position=if left then UDim2.new(0,64,1,0) else UDim2.fromScale(1,1)
+			toggle.Position=if left then UDim2.new(0,153,1,0) else UDim2.new(1,-69,1,0)
+		end
 		local lab=workspace:GetAttribute("ActiveRoom")=="Lab"
 		eruption.Visible=lab
 		pane.Size=UDim2.fromOffset(244,lab and 268 or 216)
 		eruption.Text=if workspace.Arena:GetAttribute("EruptionAt") then "Eruption active" else "Test eruption"
 		toggle.Visible=corner.Visible and me:GetAttribute("InMatch")==true and phase=="ACTIVE"
-			and not root:GetAttribute("RoomTrip") and not root:GetAttribute("Cutscene")
+			and not overlay and not root:GetAttribute("RoomTrip") and not root:GetAttribute("Cutscene")
 		if not toggle.Visible or list.Visible then pane.Visible=false end
 		for id,b in rows do
 			local here=workspace:GetAttribute("ActiveRoom")==id
@@ -73,7 +87,13 @@ return function(gui,corner,list,button)
 	root.RoundView.OnClientEvent:Connect(function(snapshot)
 		if phase~=snapshot.phase then phase=snapshot.phase update() end
 	end)
-	for _,key in {"RoomTrip","Cutscene"} do root:GetAttributeChangedSignal(key):Connect(update) end
+	for _,key in {"RoomTrip","Cutscene","OverlayOpen","StandingsOpen","WinnersMoment"} do root:GetAttributeChangedSignal(key):Connect(update) end
+	gui:GetPropertyChangedSignal("AbsoluteSize"):Connect(update)
+	task.spawn(function()
+		local layer=me.PlayerGui:WaitForChild("DeskHangar",30)
+		desk=layer and layer:WaitForChild("Cover",10)
+		if desk then desk:GetPropertyChangedSignal("Visible"):Connect(update) update() end
+	end)
 	me:GetAttributeChangedSignal("InMatch"):Connect(update)
 	corner:GetPropertyChangedSignal("Visible"):Connect(update)
 	list:GetPropertyChangedSignal("Visible"):Connect(update)

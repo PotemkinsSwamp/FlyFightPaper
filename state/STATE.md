@@ -1,6 +1,7 @@
 # Science lab FlightTest only
 
 ## Since Alan last checked
+- [Looks and mobile navigation](../docs/playtests/2026-12-19-looks-review.md) checked in the local trial. Open Looks, go back to the showroom and open it again.
 - [Latest pre-beta sync](../docs/playtests/2026-12-19-pre-beta-sync.md) includes the new showroom, pit stops, loadout looks and match interactions on the existing local ThreeMaps file. Try the mechanic and swap two otherwise identical planes with different skins.
 - [Courtyard flight](../docs/playtests/2026-12-19-courtyard.md) keeps the snowy trees and playground together. Try Snow Day to Science Lab and back and watch the windows as the planes turn.
 - [Staged room transfers](../docs/playtests/2026-12-19-staged-room-transfers.md) are in the local ThreeMaps trial. Recheck the trip out of the lab in particular.

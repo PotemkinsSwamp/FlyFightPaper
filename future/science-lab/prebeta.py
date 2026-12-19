@@ -92,6 +92,26 @@ def resolve(name,s):
     assert not next(callbacks,None) and '<<<<<<<' not in s,name
     return s
 
+def preview_lifetime(s):
+    # BinderSide belongs to the redraw. Retire the asynchronous previews
+    # before the widget reconciler destroys their parent on the showroom.
+    s=one(s,'\tlocal displayed, pending, previewNote -- the last complete plane and the one currently loading',
+        """\tlocal displayed, pending, previewNote -- the last complete plane and the one currently loading
+	local function releasePreview()
+		local current, loading = displayed, pending
+		displayed, pending, previewNote = nil, nil, nil
+		if loading then loading:Destroy() end
+		if current then current:Destroy() end
+	end""")
+    s=one(s,'\trender = function()\n\t\tui.begin()',
+        '\trender = function()\n\t\tif not profile or state.page == "shelf" then releasePreview() end\n\t\tui.begin()')
+    start=s.index('\t\t\tif pending then pending:Destroy(); pending = nil end',s.index('local function preview('))
+    end=s.index('\t\t\tlocal w = math.min(pw, ph',start)
+    s=one(s,"view.ZIndex, view.Name, view.BackgroundTransparency = 2, \"PlanePreview\", 1","view.ZIndex, view.Name, view.BackgroundTransparency = (state.slot==\"skin\" or trailPage or foldID) and 5 or 2, \"PlanePreview\", 1")
+    s=one(s,"sheet.ScaleType, sheet.ImageColor3 = Enum.ScaleType.Stretch, Color3.fromRGB(249, 249, 250)","sheet.ZIndex = 5\n\t\t\tsheet.ScaleType, sheet.ImageColor3 = Enum.ScaleType.Stretch, Color3.fromRGB(249, 249, 250)")
+    return s[:start]+'\t\t\treleasePreview()\n'+s[end:]
+
+
 def adapt(name,s):
     # Match actions use the beta's card. The journal and podium keep the album renderer.
     if name in ('client_RoundEnd','client_Scoreboard'):
@@ -106,6 +126,7 @@ def adapt(name,s):
         s=one(s,'if build.locked then locked[i]', '''local gate=not data.classes and not data.range and require(Root.Trial.Ladder).lock(i,game.Players.LocalPlayer:GetAttribute("Prestige"))
             if gate then locked[i]="Prestige "..gate elseif build.locked then locked[i]''')
     if name=='client_Hangar':
+        s=preview_lifetime(s)
         s=s.replace('sign = classes and "Skins & trails"','sign = classes and "Looks"')
     if name=='client_DeskHangar':
         s=one(s,'for i = 1, 5 do\n\t\t\t\tlocal build = presets','for i = 1, require(Root.Trial.Ladder).totals(player:GetAttribute("Prestige")).slots do\n\t\t\t\tlocal build = presets')

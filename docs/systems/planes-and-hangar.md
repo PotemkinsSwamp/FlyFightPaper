@@ -1,6 +1,8 @@
 # Planes and hangar
 
 ## ThreeMaps only
+The [Looks return test](../playtests/2026-12-19-looks-review.md) starts at the main menu. Release both the active and loading preview before the showroom replaces the binder. The display and purchase buttons must stay above the paper on subsequent visits.
+
 The [pre-beta refresh](../decisions/2026-12-19-pre-beta-sync.md) uses the showroom and workshops from First Fold. The pegboard shows six slots. The ladder unlocks the last three. Wear applies skins and trails to the selected build. A chest pick can dress several available builds. The fold effect stays with the pilot. See the [checks](../playtests/2026-12-19-pre-beta-sync.md).
 
 ## What the player sees
