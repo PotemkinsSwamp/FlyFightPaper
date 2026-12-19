@@ -10,10 +10,10 @@ like overlay the skin on ... If we can make it look almost exactly like that, th
 ## Decision
 - **The shop looks like the pictures** ([Featured](../../.planning/steam-shop-concept/featured.jpg), [the grid](../../.planning/steam-shop-concept/skins.jpg)): one sheet of drawing paper on the cork
   board, tabs along the top, the big plane over a crayon sky. Built on Steam first; the Roblox shop follows once it is right here.
-- **Eight skins a week are on sale**, in place of a page with every skin. The usual price is crossed out, the deal price stands beside it.
+- **Eight deals a week**, in place of a page with every skin: skins and trails (Alan, the same day: "deals should include trails too"). The usual price is crossed out, the deal price stands beside it.
 - **Featured shows the most valuable deals**: the top one large, the next two small, and the starter pack until the player owns it; after that only two small ones.
-- **Which skins:** the ones the fewest players own, plus one that sells best.
-- **Still his to settle:** the discount, and how many Mythicals a week. How it works and what is proposed: [the shop's plan](../plan/STEAM-SHOP-PLAN.md#weekly-deals-the-plan-for-his-yes).
+- **Which ones:** the ones the fewest players own, plus one that sells best.
+- **Still his to settle:** the discount, how many Mythicals a week, and how many of the eight are trails. How it works and what is proposed: [the shop's plan](../plan/STEAM-SHOP-PLAN.md#weekly-deals-the-plan-for-his-yes).
 
 ## Why
 A page with 43 skins is a list; eight with a date on them is a reason to look in every week. A skin few people own has more people left to buy it.

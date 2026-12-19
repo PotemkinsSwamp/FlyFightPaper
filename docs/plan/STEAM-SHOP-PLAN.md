@@ -83,9 +83,9 @@ Nothing of this is built. What Alan decided: [the note](../decisions/2026-12-19-
 1. Tabs: Featured, Deals, Chests, Boosts, Stamps, and Paper (where Paper packs are sold).
 2. **Featured:** this week's top deal, flying large over the crayon sky, live in 3D, with its usual price crossed out and the deal price on the green button. Below it the next two
    deals and the starter pack. Owns the starter pack: two wider cards.
-3. **Deals:** all eight, four across. Point at a card and it lifts; click it and it opens large, like Featured. A skin you own says Owned.
-4. One quiet line: "New deals on Monday". It is true, so it may stand there. The other skins are one click away in the hangar at their usual price.
-5. The same skin costs the same everywhere: a deal also shows in the hangar, or somebody pays more there.
+3. **Deals:** all eight, four across: skins and trails together. A trail's card has the word Trail in its corner and shows the trail large behind a small plane, as the hangar does. Point at a card and it lifts; click it and it opens large, like Featured. What you own says Owned.
+4. One quiet line: "New deals on Monday". It is true, so it may stand there. All other skins and trails are one click away in the hangar at their usual price.
+5. The same thing costs the same everywhere: a deal also shows in the hangar, or somebody pays more there.
 
 **The discount: 25% (his number), proposed as it is**
 
@@ -95,15 +95,17 @@ Nothing of this is built. What Alan decided: [the note](../decisions/2026-12-19-
 | Legendary | 750 | 560 | the $9.99 book buys two |
 | Rare | 250 | 190 | |
 | Common | 50 | 40 | |
+| Trail: Legendary, Rare, Common | 500, 200, 50 | 380, 150, 40 | |
 
 Others: League of Legends has exactly this, [15 skins a week, new on Monday, the old price struck through, 27 to 60% off](https://lolvalue.com/lol-skin-sale), and keeps its highest tier
 out of it. Valorant's [Night Market](https://wiki.playvalorant.com/en-us/Night.Market) gives 10 to 49%, without its two highest tiers. So 25% is modest; going up later is easy, going down is not.
 
-**The week's eight: 1 Mythical, 2 Legendary, 2 Rare, 3 Common (proposed).** There are 6, 9, 12 and 16 of them, so a skin comes back after four to six weeks. Three Mythicals a week would put each
+**The week's eight: five skins and three trails (proposed).** Skins: 1 Mythical, 2 Legendary, 1 Rare, 1 Common. Trails: 1 Legendary, 1 Rare, 1 Common (Mythical trails come with their
+skin and are not sold). With 6, 9, 12 and 16 skins and 9, 10 and 8 trails for sale, nothing comes back sooner than four weeks. Three Mythicals a week would put each
 one on sale every other week, and then 940 is simply its price. Each skin spends most of its time at its usual price, so the crossed-out number stays true (the house rule, and in Europe
 [a law for goods](https://eur-lex.europa.eu/eli/dir/2019/2161/2028-09-20/eng): the lowest price of the last 30 days).
 
-**Who picks.** By sales, as he said: seven that the fewest players own, one that sells best. That needs many players' numbers, so a server. Until then the eight go round in a fixed order
+**Who picks.** By sales, as he said: seven that the fewest players own, one that sells best, skins and trails alike. That needs many players' numbers, so a server. Until then the eight go round in a fixed order
 that every copy of the game works out from the date, the same for everyone.
 
 **Why it should work** ([research](../research/PLAYER-PSYCHOLOGY-RESEARCH-2026-11-28.md)): a believable higher price beside the price (P3, medium proof) and a real end date with the prize in view (P5,
