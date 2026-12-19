@@ -76,6 +76,9 @@ in `D:\FlyFightSteam`, then `go NAME` with steps (`tap`, `see`, `pic`, `client:`
 - **The plain recipe runs Update 1's own copies of our scripts** (since 2026-12-16), so a change made today is not in it and looks broken. For today's Roblox game
   set `FFP_PACK=build/pack-today` for `start`, `go` and `stop`.
 - It packs the **last commit**. For work not committed yet, set `FFP_GAME=D:/FlyFightPaper` for `start` and for `run_tests.py`, or the old code runs and looks like a broken edit.
+- **Use the newest build folder for `--exe`** (`ls -t build/*/FlyFight.exe`; `open` on 2026-12-18). An older one (`fog` that day) loops on "engine/boot: attempt to call a nil value" and never reaches the menu.
+- **A phone-sized screen can't be rehearsed there** (2026-12-18): the window won't go under 960 x 540 (not a phone to `ScreenFit`), and with no window (`--size`) it crashed on the first picture. Phone layouts wait for Studio's device emulator.
+- When the Steam lane is mid-edit on its pack maker (`make_pack.py` in the Steam repo), a pack rule can refuse today's scripts (`AssertionError: File.luau: ...`): read the rule; it names the exact wording it expects.
 - A `client:` step can't wait. Put anything with a wait in `task.spawn`, and poll for the result.
 - "End match now" during a countdown ends the next round the moment it starts. Use it in the vote only.
 - Roblox says no to paid trading there, so bounties need `BountyOk` set on the player by a `server:` step. New pictures and Roblox's own animations don't show. It is a rehearsal: Studio is still the check.
