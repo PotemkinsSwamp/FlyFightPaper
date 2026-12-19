@@ -26,9 +26,9 @@ On the first picture, before it was fixed: "do you not see that visual discrepen
    plane's ring: it is shorter and says "Practice only", in bigger letters.
 
 ## What was seen working
-- **All 16 whole-shape skins** hung and whole; 15 looked at on the floating plane (the Shark Jet was seen the session
-  before), moving as they should. **Rare skins:** Lava, Thunderstorm, Circuit Board, Graffiti and Galaxy move on the
-  board; Circuit Board and Galaxy on the turntable too. The other seven use the same code and were not looked at.
+- **All 16 whole-shape skins** whole on the board and on the floating plane. **Rare skins:** Lava, Thunderstorm, Circuit
+  Board, Graffiti and Galaxy move; Chrome, Slime and Holographic hang right. Glitch, Comic Book, Treasure Map and Cherry
+  Blossom use the same code and were not looked at.
 - **Pit stop after a real landing:** flown out, turned, landed, mechanic, loadout 2 (same parts, other skin): the plane
   on the desk changed, twice (Race Car to Lava, Circuit Board to Lava).
 - **The Range:** its plane wears its own skin; its Hangar hangs each Range plane in its own; a skin tried on and worn by
