@@ -17,11 +17,11 @@ Previous (marketing): [three clips final, page music next](handoff-2026-12-16-15
 
 [First Fold trails saved](handoff-2026-12-09-1629-trails-lane-first-fold-saved.md). Cloud version 1623 includes Dragon gold and ash, unpublished. Next check ordinary equipment with two players.
 
-[Current beta handoff](handoff-2026-12-18-2213-beta-lane-chest-and-invite-paper-in-doors-recut-and-claim-all-next.md)
+[Current beta handoff](handoff-2026-12-18-2307-beta-lane-doors-claim-all-and-gift-calendar-built-plays-next.md)
 
-★ START HERE (beta): goal: the beta is ready to open to strangers. The hangar's treasure chest (Astra's parts) with its "!", the goals board's green blink, the weekly slip and the Invite friends paper are in First Fold's code (main at the handoff's commit; tests 1,031 passed; nothing saved; remove ServerStorage.ClaudePreview before any save). Next: re-cut the launch's two door pieces down the middle and upload them (Alan's go given for those two), then Claim all on Missions (skips chests that ask a choice), then his look at the unseen fixes.
+★ START HERE (beta): goal: the beta is ready to open to strangers. The launch's doors are re-cut and uploaded, Claim all is on Missions, the first visit lights the mechanic up in his own shape, and the daily gift counts showing up and keeps gifts until claimed (save format 23). All in First Fold's code, 1,042 tests pass, nothing saved, none of it seen in Play. Next: Plays on a PC and a phone to check those four, then the phone sheen, the first visit's new order, the four tips. Holds: uploads, saves, publish, testers' list, shop and prices, new mechanics or numbers; remove ServerStorage.ClaudePreview before any save.
 
-Previous (beta): [workshop accepted, desk buttons and tutorial next](handoff-2026-12-18-2052-beta-lane-workshop-accepted-desk-buttons-and-tutorial-next.md)
+Previous (beta): [chest and invite paper in, doors and Claim all next](handoff-2026-12-18-2213-beta-lane-chest-and-invite-paper-in-doors-recut-and-claim-all-next.md)
 
 ★ START HERE (skins, small fixes): [Race Car and Shark Jet have their shadow back, skins that load in flight sit right](handoff-2026-12-16-0403-skins-lane-shadow-and-in-flight-skins-fixed.md). Next: one look in First Fold when main is next synced there. Holds: code into First Fold, saves, publishing.
 

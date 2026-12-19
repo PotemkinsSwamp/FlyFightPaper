@@ -79,6 +79,8 @@ in `D:\FlyFightSteam`, then `go NAME` with steps (`tap`, `see`, `pic`, `client:`
 - **Use the newest build folder for `--exe`** (`ls -t build/*/FlyFight.exe`; `open` on 2026-12-18). An older one (`fog` that day) loops on "engine/boot: attempt to call a nil value" and never reaches the menu.
 - **A phone-sized screen can't be rehearsed there** (2026-12-18): the window won't go under 960 x 540 (not a phone to `ScreenFit`), and with no window (`--size`) it crashed on the first picture. Phone layouts wait for Studio's device emulator.
 - When the Steam lane is mid-edit on its pack maker (`make_pack.py` in the Steam repo), a pack rule can refuse today's scripts (`AssertionError: File.luau: ...`): read the rule; it names the exact wording it expects.
+- A model uploaded today is not in its pack: the launch's re-cut doors "could not fetch" there (2026-12-18) and the hangar hides instead. Check new meshes in Studio's editor.
+- Dev menu taps by place go astray once a sub-menu is open (the list changes): `see` first, then click.
 - A `client:` step can't wait. Put anything with a wait in `task.spawn`, and poll for the result.
 - "End match now" during a countdown ends the next round the moment it starts. Use it in the vote only.
 - Roblox says no to paid trading there, so bounties need `BountyOk` set on the player by a `server:` step. New pictures and Roblox's own animations don't show. It is a rehearsal: Studio is still the check.
