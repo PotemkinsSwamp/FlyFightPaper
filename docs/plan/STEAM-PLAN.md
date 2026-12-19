@@ -626,6 +626,11 @@ My pick comes first.
 - **One crash, not explained** (2026-12-18): one start ended inside Unity's own grouped drawing (GPU Resident Drawer, while drawing shadows), the only crash in six
   days of testing. That test had squeezed the game onto one processor core while it was starting. It did not come back in 15 more starts like that, nor in 12 on
   two cores, as a weak PC has. If it ever shows on a normal PC: `symbols.py` in the Steam project's tools names the place from the log.
+- **Three faults of that evening, all fixed** (Alan 2026-12-18: "everything metallic ... all the textures are broken", and Play stuck at the bottom). The look came
+  from the way Unity sets up its drawing as the game starts: it went wrong in about every second start, whatever the graphics settings. Setting it up a second time
+  cures it (24 of 24 starts right); why the first one fails is not known, so it is watched. Play: the mouse in its way stopped it in mid-flight, now it cannot. Found on
+  the way: motion blur spoiled the Flight Lab, and DLSS and FSR 3 a little. Two new tests watch for all of it, one of them through the choices of the graphics
+  settings on all three maps.
 - **Pick your student** sits behind the photo on the profile card, with a small pencil on it. Clicking one picks it at once.
 - **Quit** is a red X at the top right of the main menu; it asks once.
 - **The shop** shows only chests, without side tabs, until there is something to sell for money.
