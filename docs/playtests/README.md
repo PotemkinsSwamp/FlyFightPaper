@@ -1,5 +1,6 @@
 # Playtests
 
+- [2026-12-18 Jack Attack straight launch](2026-12-18-jack-attack.md)
 - [2026-12-18 Bear Hug seated runner-up](2026-12-18-bear-hug.md)
 
 - [2026-12-18 FlightTest upload playback and memory checks](2026-12-18-upload-checkpoint.md)

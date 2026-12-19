@@ -1,6 +1,6 @@
 # Jack Attack
 
-[Open the six frames](storyboard.html) or select an image for full resolution. These are proposed beats for the [first-place podium emote](../../../docs/decisions/2026-12-18-toybox-podium-and-previews.md). The animation is waiting for review.
+[Open the six frames](storyboard.html) or select an image for full resolution. Alan approved these concept frames for the [first-place podium emote](../../../docs/decisions/2026-12-18-toybox-podium-and-previews.md). In ThreeMaps with bots, use **Dev > Match > End with Jack Attack**. The next podium uses the draft once.
 
 1. [Wind up](wind.png) at 0.0 s. The winner shows off the box and starts the tune.
 2. [Faster](faster.png) at 1.6 s. The crank spins faster. The last note cuts short.
@@ -13,6 +13,12 @@
 
 Use Alan's [Clown Head by cube3D](https://create.roblox.com/store/asset/96595884260847/Clown-Head). The Creator Store thumbnail matched his image byte for byte. The model contains one textured MeshPart and no scripts. Mesh ID `128286094984913`, texture ID `123332899318423`, source size 2.467 by 3.864 by 2.500 studs. Keep the green base and connect the top of the coil directly to its underside. The spring is the entire body.
 
-For a future build, use a single head for the winner. Check the 15,288-triangle mesh in a close-up and confirm its texture loads in FlightTest. Keep the existing results timing. Maintain one continuous spring from the box to the head even when the lens is tilted. At the last beat the winner should look down at the fallen camera.
+## FlightTest draft
+
+The [builder](build.py) makes the R15 track, reuses the head mesh and texture IDs, and builds the miniature box from native parts. Shot one shows a 48 pixel box on a roughly 161 pixel winner. Use 1.48 studs across for a five-stud pilot and limit the width for short arms. The case is 0.81 widths high and 0.87 deep. The top pivots at the rear rail. The opposite hand meets the red handle 0.234 widths from its axle. The green base takes the last turn of the coil.
+
+[JackAttack](JackAttack.luau) supersedes the close-up and side launch in the drawings. Five accelerating turns finish at 3 seconds. The winner listens, points the lid at the audience and holds. The lid releases at 4.15. The head travels down the box axis to the lens at 4.56. The view rolls, bounces and settles with a smaller tilt on Reduced Shake. The results glide starts at 7.3. Existing game sounds stand in for a music box, spring, smack and landing.
+
+[Play checks](../../../docs/playtests/2026-12-18-jack-attack.md). Wait for Alan's motion approval before the [animation upload checkpoint](../assets/README.md#rule). The head uses existing Creator Store content. The pass reward, ordinary winners pool and shop remain unchanged.
 
 [Built-in image generation prompts](prompts.md)

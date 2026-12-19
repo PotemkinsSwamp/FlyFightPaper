@@ -221,6 +221,10 @@ bear_spec=spec_from_file_location("bear_hug",HERE/"bear-hug"/"build.py")
 bear=module_from_spec(bear_spec)
 bear_spec.loader.exec_module(bear)
 bear.install(root,client,named,add,module,patch,wind)
+jack_spec=spec_from_file_location("jack_attack",HERE/"jack-attack"/"build.py")
+jack=module_from_spec(jack_spec)
+jack_spec.loader.exec_module(jack)
+jack.install(root,client,named,add,module,patch,wind)
 # Drafts stay in the authoring tools. Verify the source poses before replacing
 # approved sequences with IDs. A changed pose must go back through review.
 import hashlib
