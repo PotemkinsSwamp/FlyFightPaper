@@ -13,9 +13,9 @@ them. Dollars show on packs only.
 | An exact skin, trail or emote | Stamps |
 | 2x XP and 2x Paper, by the hour | Stamps, and also earned |
 | Chests | Stamps or Paper, and also earned |
-| Parts and weapons | Paper only: no paying to get a weapon early |
+| Parts and weapons | Paper once you have the level, or Stamps at any level ([Alan, 2026-12-18](../decisions/2026-12-18-steam-parts-early-for-stamps.md)) |
 
-Level skips and forever-2x passes stay out, as decided for Steam before. Not in the first version: Double this match, streak saves, the Paper jar and gifts.
+Level skips on their own and forever-2x passes stay out, as decided for Steam before. Not in the first version: Double this match, streak saves, the Paper jar and gifts.
 
 ## The conversion
 **1 Stamp is 1 cent: 500 Stamps cost $4.99.** On Roblox 400 Robux cost $4.99, so **4 Robux are 5 Stamps**. Every price is then rounded to a 50, so prices and packs fit
@@ -29,6 +29,10 @@ together. THE FINALS and Splitgate use the same 500 for $4.99; a penny each is e
 | Skin chest: Paper, Sticker, Blue Ribbon, Golden Star | 45, 135, 295, 539 | 50, 150, 350, 650 |
 | Trail chest: the same four | 45, 99, 179, 399 | 50, 100, 200, 450 |
 | 2x boost: 1, 3, 5 hours | 25, 69, 99 | 50, 100, 150 |
+| Part or weapon at its level, by its Paper price | 49, 79, 129, 199, 279, 449, 599, 799 | 50, 100, 150, 250, 350, 550, 750, 1,000 |
+
+A part before its level costs more, by the Roblox rule: 10% of its price for each level it is early, at most double, and here at least 50 Stamps more. So a 150 part is
+200 one level early and 300 ten levels early.
 
 Checked by sum: every chest still costs less than its average prize, and less than the same chest through a Paper pack. The boosts are the one thing dearer than on
 Roblox (31, 86 and 124 by the plain conversion); Halo Infinite asks about 200 of its one-cent credits for a
@@ -47,7 +51,8 @@ Roblox (31, 86 and 124 by the plain conversion); Halo Infinite asks about 200 of
   [Splitgate's](https://www.splitgate.com/news/splitgate-arena-reloaded-store-update/) idea, so nobody is stuck a few short.
 - What they fit: a strip is a Common skin and its trail, a sheet two Rares, a book and a strip exactly a Mythical.
 - The Book stands in the middle: people drift to the middle of a row (medium proof, [P3](../research/PLAYER-PSYCHOLOGY-RESEARCH-2026-11-28.md)).
-- The Paper packs are the five Alan approved for Roblox, in dollars.
+- The Paper packs are the five Alan approved for Roblox, in dollars. The first buy of each gives double: its card shows the double amount with the usual one crossed out
+  under it, then only the usual one.
 
 **Starter pack: $4.99**, once per player: what the Roblox one holds (wings, 1,500 Paper, an hour of 2x XP, a Paper Skin Chest) and 250 Stamps, exactly one Rare skin of
 their choice. Others: [THE FINALS](https://store.steampowered.com/dlc/2073850/THE_FINALS/) $7.99 and $9.99, Splitgate $9.99,
@@ -64,6 +69,11 @@ their choice. Others: [THE FINALS](https://store.steampowered.com/dlc/2073850/TH
 1. A skin's price button shows the stamp picture and 250. Click: "Galaxy for 250 Stamps? You will have 120 left." Yes or no. (One wrong click must not cost money.)
 2. Yes: the skin unwraps and goes on the plane.
 3. Too few: the same click opens the packs under the title "130 more Stamps", with the smallest one that is enough marked, and after paying asks about that skin again.
+
+**A part or weapon** opens its own note, as on Roblox: the part's price, what having it before its level costs, what Prestige does to it, and how many Stamps will be left.
+Buy on that note pays; nothing asks twice.
+
+**The starter pack** opens a note with what is in it and the chest's chance of a Rare or better. Once it is paid the chest opens by itself.
 
 **Paper packs** have their own tab with dollar prices: click, Steam's window, and the Paper is on your counter. No Stamps in between.
 
@@ -96,9 +106,8 @@ this switch. Read the rules again before release, they change every year.
 
 ## Building it
 1. **Now, without an account or money:** the whole shop with practice purchases. A stand-in for Steam's window says no money is taken; Stamps arrive, buy things, and what
-   you buy is yours in that save. **Done 2026-12-18.** Checked by hidden runs that press the buttons: a Stamp pack, a Paper pack, a skin, an emote, a boost, a chest, the
-   starter pack and the fold cam's Buy now; cancelling changes nothing; something paid for but not yet given when the game closes is given at the next start, once.
-   - Each Paper pack still gives double the first time, as on Roblox.
+   you buy is yours in that save. **Done 2026-12-18.** Checked by hidden runs that press the buttons: a Stamp pack, a Paper pack, a skin, an emote, a boost, a chest, a
+   part early and one with too few Stamps, the starter pack and the fold cam's Buy now for a skin and a weapon; cancelling changes nothing; something paid for but not yet given when the game closes is given at the next start, once.
    - In Belgium and Brazil the Paper packs, the starter pack and Stamp prices on chests are gone. Chests can't be bought for Paper there either (the game has one switch for
      both), so there they are only earned. Giving the starter pack a skin instead of its chest is for later.
 2. **Later:** the same buttons connected to Steam. Needs Alan's Steamworks account and the $100 fee. Valve lets our own team test purchases

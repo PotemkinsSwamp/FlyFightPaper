@@ -6,6 +6,7 @@ affects. If a decision is reversed, add a new note and mark the old one "Replace
 Claude's own smaller calls waiting for Alan's review live in [STATE](../../state/STATE.md) under
 "Decisions to review". Back to [HOME](../HOME.md).
 
+- [2026-12-18 Steam: parts early for Stamps, quitting always asks](2026-12-18-steam-parts-early-for-stamps.md)
 - [2026-12-18 Steam's shop: a coin, not dollar prices; the European age rating doesn't matter](2026-12-18-steam-coin-not-dollars.md)
 - [2026-12-18 Steam: "Invite a friend" goes, a picture is back in its place](2026-12-18-steam-no-invites.md)
 - [2026-12-18 Steam: the dry ice keeps its look; a real graphics menu with the options PC players expect; one door in the Flight Lab](2026-12-18-steam-dry-ice-and-graphics-menu.md)
