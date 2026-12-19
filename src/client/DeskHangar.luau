@@ -5,7 +5,7 @@
 -- 2026-12-18) and Repair just above that, only while you're hurt. Invite friends pops a small paper up over the
 -- button, the main menu's "Bring a friend!" note made short: the chests you've earned, the friends' bonus, Invite, and
 -- "How it works" on its other page. (A Rewards strip bottom-left was tried the same
--- night and refused: the Treasure Map gets a toy chest in the hangar instead.) The toy mechanic in the hangar (HangarWalls; Y on a controller) opens the Pit stop sheet: there is no
+-- night and refused: the Treasure Map's door is the toy chest by the goals board, HangarWalls; X on a controller.) The toy mechanic in the hangar (HangarWalls; Y on a controller) opens the Pit stop sheet: there is no
 -- Pit stop button any more (Alan 2026-12-18: "we have the mechanic guy now"). The sheet:
 -- your five loadouts or the six presets as photos taped on a strip of the desk's cork, the tapped plane's big photo and
 -- stats, Customize, Fresh plane and Fly this (free: health and wear carry over as a share, ServiceRules.carry). Missions
@@ -398,6 +398,10 @@ function DeskHangar.new(playerGui, api)
 		local key = input.KeyCode
 		if not processed and (key == Enum.KeyCode.Space or key == Enum.KeyCode.Return or key == Enum.KeyCode.ButtonA) then go() end
 		if not processed and key == Enum.KeyCode.ButtonY then openSheet() end -- (a controller can't tap the toy mechanic)
+		if not processed and key == Enum.KeyCode.ButtonX and cover.Visible and not sheet then -- (nor the treasure chest)
+			Report.offer("desk rewards", "tapped")
+			require(script.Parent.MenuController).show("playtime", true)
+		end
 	end)
 	-- Every frame the plate sits under the plane, the news over it, and the tap area covers both (at least TAP points).
 	-- The plane's box: its bounding box's corners as the camera sees them, in the row's units.
@@ -771,6 +775,7 @@ function DeskHangar.new(playerGui, api)
 	-- The hangar's cork board (today's goals; tap: Missions) and pegboard (your plane's name, Health and Lift): HangarWalls.
 	local walls = require(script.Parent.HangarWalls).new(playerGui, {
 		goals = function() require(script.Parent.MenuController).show("missions", true) end,
+		rewards = function() Report.offer("desk rewards", "tapped"); require(script.Parent.MenuController).show("playtime", true) end,
 		pit = function() Report.offer("mechanic", "tapped"); openSheet() end,
 		name = deskName, boxes = boxes,
 	})
@@ -805,7 +810,7 @@ function DeskHangar.new(playerGui, api)
 		live = plane
 		showBox(plane)
 		walls.update(plane, visible)
-		if visible and not cover.Visible then Report.offer("desk invite", "seen") end
+		if visible and not cover.Visible then Report.offer("desk rewards", "seen"); Report.offer("desk invite", "seen") end
 		cover.Visible = visible
 		if not visible then closeSheet(); closeInvite(); return end
 		-- Invite friends steps aside for the Pit stop sheet, and stays out of the tutorial's room.

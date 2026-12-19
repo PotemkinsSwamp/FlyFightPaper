@@ -138,7 +138,17 @@
   should bring that up ... a condensed version of the other one that looks a little bit different. Maybe it just kind of
   pops up above it, above the button ... maybe you click on another button that's in that little pop-up, and then you
   invite your friends." How: "You create a concept image first, and then create a 3D model. Use Astra to create the 3D
-  model from Roblox parts." Built so far: the Rewards strip removed. The rest: concept picture, then a plan for his yes.
+  model from Roblox parts." His yes to the plan and the concept (same night), with three corrections: "the chest is on the opposite end of the
+  toolbox. It's closer to the character, to the plane"; the "!" must not be the old red disc ("a really bad asset ...
+  really ugly"): "above the treasure chest, I want it to be a 3D asset, like a 2.5D asset"; and on the goals board no
+  "!" at all: "the board like does that like highlight thing, even if you're not looking at it, but it flashes green.
+  Like it blinks one, blinks twice whenever you get to your hanger. And it does it like every 10 seconds ... which is a
+  lot better." Built (seen in the editor's preview only; his Play is owed): Astra's chest and its chunky yellow "!"
+  from plain parts at the near end of the cork ([desk](../../.planning/hangar-chest/wired-desk.png),
+  [close](../../.planning/hangar-chest/v5-close.png)); two hops with the lid bumping every 10 s, every 3 s while a
+  prize waits, when the "!" shows and bobs; a tap (X on a controller) opens the Treasure Map; the cork blinks green
+  twice on arrival and every 10 s while a goal's reward waits; a finished weekly goal hangs a "Weekly goal done!" slip
+  under the cork; Invite friends pops up a short "Bring a friend!" paper with its "How it works" page.
 - Props in the place file need his save go.
 
 - Order: concept pictures first (Alan, same day), then a desk-camera picture with the boards placed, then the camera, then

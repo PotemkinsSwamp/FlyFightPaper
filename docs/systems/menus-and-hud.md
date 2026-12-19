@@ -13,7 +13,7 @@ button (2026-12-18, his ruling; seen in his Play: "fine with me"): bottom-right,
 strip, Repair just above it; it steps aside for the Pit stop sheet and the tutorial room. A tap pops a small paper up over it (his ruling the same
 night; rehearsed in the PC version, not yet seen in Play or on a phone): "Bring a friend!", this round's five chests
 (earned ones in colour), the friends' bonus, Invite, and a "How it works" page; X or a tap anywhere else puts it down. A Rewards strip bottom-left was
-built the same night and refused: the Treasure Map gets a toy chest by the goals board instead (planned,
+built the same night and refused: the Treasure Map's door is a toy chest by the goals board instead (`HangarWalls`, built the same night,
 [decision](../decisions/2026-12-18-hangar-you-can-look-around.md)). Missions
 is the hangar's cork board, and the Menu button carries a red count of Treasure Map prizes and missions waiting (`MenuController`,
 `MissionsScreen.waiting`). Pit stop is layered to Alan's sketch (2026-12-18): the blue paper, a big grey crayon wrench

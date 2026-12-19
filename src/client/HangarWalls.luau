@@ -33,6 +33,23 @@ local TAN, RIM = Color3.fromRGB(236, 176, 104), Color3.fromRGB(226, 156, 84) -- 
 local FADED = Color3.fromRGB(136, 124, 114)
 local TITLE = { w = 22, h = 4.85, x = 0, y = 8.05, size = 97 } -- the cork's title slip (studs; words in pixels)
 local GOAL = { w = 24, h = 4.83, top = 2.81, gap = 0.5, size = 90 } -- each goal's slip, the first one's middle `top` up
+-- A finished weekly goal's slip, hanging off the cork's bottom edge (the cork shows only today's goals): studs right
+-- of the cork's middle and up from it, how far it stands out from the cork's face (clear of the frame), words in pixels.
+local WEEKLY = { w = 23, h = 4.5, x = 5.5, y = -13.9, out = 0.9, size = 88 }
+-- The chest (Astra's beats, .planning/hangar-chest/NOTES.md): one hop is HOP seconds: a rock, an arc up LIFT studs with
+-- the lid bumped open, a landing and a last rock. Two hops, then a rest: every CHEST_EVERY seconds, CHEST_SOON while a
+-- Treasure Map prize waits (the Menu board's chest keeps the same times).
+local HOP, LIFT, CHEST_EVERY, CHEST_SOON = 0.65, 0.86, 10, 3
+local ROLL = { { 0, 0 }, { 0.10, -3 }, { 0.15, 0 }, { 0.32, 4 }, { 0.46, -2 }, { 0.49, 0 }, { 0.57, 1.5 }, { 0.65, 0 } } -- seconds, degrees
+local LID = { { 0, 0 }, { 0.15, 0 }, { 0.32, 9 }, { 0.46, 0 }, { 0.65, 0 } }
+local function along(keys, t) -- the value at `t` on a line through `keys`
+	for i = 2, #keys do
+		local a, b = keys[i - 1], keys[i]
+		if t <= b[1] then return a[2] + (b[2] - a[2]) * (t - a[1]) / (b[1] - a[1]) end
+	end
+	return keys[#keys][2]
+end
+local BLINK = Color3.fromRGB(70, 225, 110) -- the cork's green blink while a goal's reward waits
 local MARGIN, PROGRESS = 1.2, 7.5 -- a slip's clear margin inside its torn edge and its progress column (studs)
 local CLIP = { w = 20.1, h = 21, x = -2.75 } -- the clipboard (studs), its middle left of the pegboard's
 -- The clipboard's page is the Pit stop sheet's notebook paper (assets/ui/hangarshelf/ready/stats-paper.png, 720 x 800),
@@ -461,6 +478,110 @@ do
 	end
 end
 
+-- Treasure Map chest. Local -Z faces the pilot. The sole stays the pivot of the
+-- whole toy, while the closed lid has its own X axis along the back of the rim.
+local function chest(parent, at, scale, castShadow)
+	local V, C, turn = Vector3.new, CFrame.new, CFrame.Angles
+	local box, lid = Instance.new("Model"), Instance.new("Model")
+	box.Name, lid.Name = "Chest", "Lid"
+	local function offset(x, y, z)
+		return C(x * scale, y * scale, z * scale)
+	end
+	local function put(into, name, size, frame, tint, shape, material)
+		local p = part(into, name, size * scale, at * frame, tint, shape, material)
+		p.CastShadow = castShadow == true
+		return p
+	end
+	local tan, gold = Color3.fromRGB(247, 178, 110), Color3.fromRGB(255, 178, 36)
+	local yellow, inner = Color3.fromRGB(255, 203, 52), Color3.fromRGB(74, 40, 24)
+	local card = Enum.Material.Plaster
+	local w, depth, hinge = 7.6, 4.9, 4
+	local body = put(box, "Card", V(7.22, 3.44, 4.52), offset(0, 1.93, 0), tan, nil, card)
+	put(box, "Foot", V(w, 0.35, depth), offset(0, 0.175, 0), gold)
+	for sx = -1, 1, 2 do
+		for sz = -1, 1, 2 do
+			put(box, "Corner", V(0.54, 3.38, 0.54), offset(sx * 3.46, 1.96, sz * 2.11), gold)
+		end
+	end
+	put(box, "Rim", V(w, 0.56, depth), offset(0, 3.6, 0), yellow)
+	put(box, "Inside", V(7.19, 0.14, 4.5), offset(0, 3.93, 0), inner)
+	put(box, "Lock", V(1.36, 1.47, 0.32), offset(0, 3.08, -2.48), yellow)
+	put(box, "LockTip", V(0.956, 0.956, 0.3), offset(0, 2.38, -2.48) * turn(0, 0, math.rad(45)), yellow)
+	put(box, "Keyhole", V(0.1, 0.42, 0.42), offset(0, 3.2, -2.65) * OUT, PaperUI.INK, Enum.PartType.Cylinder)
+	put(box, "KeySlot", V(0.23, 0.43, 0.09), offset(0, 2.92, -2.65), PaperUI.INK)
+
+	-- The map's original printed emblems keep their cut edges even at phone size.
+	local sheet = require(Scripts.TreasureMapLayout).pieces
+	local front, px = paperGui(body, "Stickers", body, Enum.NormalId.Front, Vector2.new(body.Size.X, body.Size.Y))
+	for _, name in { "plane", "star" } do
+		local pic = sheet[name]
+		local size = px.X * (name == "plane" and 0.25 or 0.23)
+		local h = size * pic.h / pic.w
+		local x = px.X * (name == "plane" and 0.235 or 0.775)
+		local sticker = image(front, name, Assets.playtime.map.sheets[pic.sheet], x - size / 2, px.Y * 0.54 - h / 2, size, h)
+		sticker.ImageRectOffset, sticker.ImageRectSize = Vector2.new(pic.rx, pic.ry), Vector2.new(pic.w, pic.h)
+	end
+
+	-- Fold card over a gold arch, leaving a hoop at each end. The front
+	-- fold carries the printed trail and the two raised strips of red tape.
+	put(lid, "Lip", V(w, 0.32, depth), offset(0, hinge + 0.16, 0), gold)
+	put(lid, "Core", V(7.47, 1.56, 3.4), offset(0, 5.08, 0), yellow, nil, card)
+	put(lid, "EndPanel", V(7.52, 1.28, 3.1), offset(0, 4.94, 0), tan, nil, card)
+	local function fold(name, rot, y, z, rise, run)
+		local mid = rot * offset(0, y + rise / 2, -z + run / 2)
+		put(lid, "Hoop", V(7.47, rise, run), mid, yellow, Enum.PartType.Wedge, card)
+		local face = mid * turn(math.atan2(run, rise), 0, 0)
+		local panel = put(lid, name, V(6.3, math.sqrt(run * run + rise * rise) + 0.03, 0.08), face, tan, nil, card)
+		return panel, face
+	end
+	local map, face = fold("Map", CFrame.identity, 4.3, 2.38, 1.56, 0.68)
+	fold("Back", turn(0, math.pi, 0), 4.3, 2.38, 1.56, 0.68)
+	for _, rot in { CFrame.identity, turn(0, math.pi, 0) } do
+		fold("Crown", rot, 5.86, 1.7, 0.69, 1.7)
+		put(lid, "EndPanel", V(7.52, 0.62, 1.55), rot * offset(0, 5.89, -0.775), tan, Enum.PartType.Wedge, card)
+	end
+
+	local route, area = paperGui(map, "Trail", map, Enum.NormalId.Front, Vector2.new(map.Size.X, map.Size.Y))
+	local angles = { 11, 0, -18, -25, -16, 3, 13 }
+	for i, v in { 0.64, 0.7, 0.66, 0.51, 0.36, 0.32, 0.4 } do
+		local x, y = (0.09 + (i - 1) * 0.094) * area.X, v * area.Y
+		local dash = crayonLine(route, RED, x - area.X * 0.035, y - area.Y * 0.065, area.X * 0.07, area.Y * 0.13)
+		dash.Rotation = angles[i]
+		local edge = Instance.new("UIStroke")
+		edge.Color, edge.Thickness, edge.Parent = Color3.fromRGB(255, 250, 224), area.Y * 0.07, dash
+	end
+	for i, angle in { -51, 39 } do
+		put(lid, "X", V(1.64, 0.38, 0.11), face * offset(-1.74, 0.02, -0.04 - i * 0.02)
+			* turn(0, 0, math.rad(angle)), Color3.fromRGB(241, 70, 29))
+	end
+	lid.WorldPivot = at * offset(0, hinge, depth / 2)
+	lid.Parent = box
+	box.WorldPivot, box.Parent = at, parent
+	return box
+end
+
+-- A freestanding die-cut mark. Both layers taper, with a separate round dot
+-- and a thick coloured edge that shows as the mark turns.
+local function bang(parent, at)
+	local mark = Instance.new("Model")
+	mark.Name = "Bang"
+	local V, C = Vector3.new, CFrame.new
+	local function layer(name, bottom, top, height, dot, z, thickness, colour, material)
+		local stem = at * C(0, 0.94, z)
+		part(mark, name .. "Stem", V(bottom, height, thickness), stem, colour, nil, material)
+		local wing = (top - bottom) / 2
+		for s = -1, 1, 2 do
+			local edge = CFrame.fromMatrix(Vector3.zero, V(0, 0, s), V(s, 0, 0), Vector3.yAxis)
+			part(mark, name .. "Taper", V(thickness, wing, height), stem * C(s * (bottom + wing) / 2, 0, 0) * edge, colour, Enum.PartType.Wedge, material)
+		end
+		part(mark, name .. "Dot", V(thickness, dot, dot), at * C(0, -1.7, z) * OUT, colour, Enum.PartType.Cylinder, material)
+	end
+	layer("Edge", 1.04, 1.72, 3.02, 1.5, 0.1, 0.62, Color3.fromRGB(184, 40, 25))
+	layer("Face", 0.62, 1.28, 2.6, 1.08, -0.28, 0.26, Color3.fromRGB(148, 122, 61), Enum.Material.Neon)
+	mark.WorldPivot, mark.Parent = at, parent
+	return mark
+end
+
 -- The peg doll, designed by Astra 6.3 from plain parts (Alan 2026-12-18; orders, notes and previews in
 -- .planning/hangar-look/mechanic/astra/ and astra2/): a turned peg in blue overalls whose straps go over his shoulders
 -- and down his back, a buttercream shirt, a round wooden head with a peaked cap, a card wrench in his own left hand.
@@ -691,7 +812,7 @@ do
 	end
 end
 
--- api.goals(): the goals board was tapped. api.pit(): the mechanic or his sign was tapped. api.name(): the name of the plane on the desk. api.boxes(stat, value): how
+-- api.goals(): the goals board was tapped. api.rewards(): the treasure chest was tapped. api.pit(): the mechanic or his sign was tapped. api.name(): the name of the plane on the desk. api.boxes(stat, value): how
 -- many of the Pit stop sheet's five boxes that much Health or Lift fills.
 -- The hangar on the desk named `desk` ("DeskSouth3": a plane's Desk attribute, its pilot's own seat), or nil.
 local hangars = {}
@@ -719,14 +840,32 @@ function HangarWalls.new(playerGui, api)
 
 	-- Under the mouse pointer a thing you can click lights up a little (Alan 2026-12-18: "so that we can know that
 	-- they're clickable"; a phone has no pointer, its help notes say it instead). `allowed()`: can it be clicked now.
+	-- Returns blink(): the same light flashing green twice, to say "something here is waiting for you" without the
+	-- pointer (Alan 2026-12-18: "it blinks one, blinks twice whenever you get to your hangar ... every 10 seconds").
 	local function glow(buttons, model, allowed)
+		local white = Color3.new(1, 1, 1)
 		local light = Instance.new("Highlight")
-		light.FillColor, light.FillTransparency = Color3.new(1, 1, 1), 0.82
-		light.OutlineColor, light.OutlineTransparency = Color3.new(1, 1, 1), 0
+		light.FillColor, light.FillTransparency = white, 0.82
+		light.OutlineColor, light.OutlineTransparency = white, 0
 		light.DepthMode, light.Enabled, light.Parent = Enum.HighlightDepthMode.Occluded, false, model
+		local over, blinking = false, false
 		for _, button in buttons do
-			button.MouseEnter:Connect(function() light.Enabled = allowed() end)
-			button.MouseLeave:Connect(function() light.Enabled = false end)
+			button.MouseEnter:Connect(function() over = allowed(); if not blinking then light.Enabled = over end end)
+			button.MouseLeave:Connect(function() over = false; if not blinking then light.Enabled = false end end)
+		end
+		return function()
+			if blinking then return end
+			blinking = true
+			task.spawn(function()
+				for _ = 1, 2 do
+					light.FillColor, light.OutlineColor, light.FillTransparency, light.Enabled = BLINK, BLINK, 0.55, true
+					task.wait(0.24)
+					light.Enabled = false
+					task.wait(0.18)
+				end
+				light.FillColor, light.OutlineColor, light.FillTransparency, light.Enabled = white, white, 0.82, over
+				blinking = false
+			end)
 		end
 	end
 
@@ -856,7 +995,7 @@ function HangarWalls.new(playerGui, api)
 		tap.Name, tap.Text, tap.BackgroundTransparency, tap.Size = "Open", "", 1, UDim2.fromScale(1, 1)
 		tap.Parent = tapGui
 		tap.Activated:Connect(function() if mine or parkedIn == hangar then api.goals() end end)
-		glow({ tap }, cork, function() return mine or parkedIn == hangar end)
+		room.blink = glow({ tap }, cork, function() return mine or parkedIn == hangar end)
 
 		-- Right: the tan pegboard (its dark back shows through the holes; a tan rim over the back's edge, blue caps on
 		-- the corners), your plane's clipboard on it and two crayons on hooks.
@@ -945,6 +1084,61 @@ function HangarWalls.new(playerGui, api)
 		end
 		room.cells, room.name = cells, name
 
+		-- Nearest end of the cork. Offset the mark toward the pilot so it clears the goal pins.
+		local treasure = floor * CFrame.new(-34, 0, -6.65) * CFrame.Angles(0, math.rad(-107), 0)
+		local box = chest(folder, treasure, 0.86, mine)
+		local above = floor * Vector3.new(-34.75, 10.4, -5.19)
+		local mark = bang(folder, CFrame.lookAt(above, floor * Vector3.new(0, 10.5, 22.8)) * CFrame.Angles(0, math.rad(-20), math.rad(-10)))
+		-- The chest is the Treasure Map's door (Alan 2026-12-18). While your plane is parked here: a tap opens the map (a
+		-- clear pane in front of it, facing the desk camera, takes the tap; the pointer lights it up), it hops twice
+		-- with its lid bumping, and while a prize waits the mark shows over it, bobbing and turning. Nobody else sees
+		-- your mark; in every other hangar the chest just stands there.
+		local eye = floor * Vector3.new(0, 10, 24)
+		local sole = treasure.Position
+		local chestPane = part(folder, "ChestTap", Vector3.new(8.6, 7.4, 0.05), CFrame.lookAt(sole, Vector3.new(eye.X, sole.Y, eye.Z)) * CFrame.new(0, 3.2, -3.6), Color3.new(1, 1, 1))
+		chestPane.Transparency, chestPane.CanQuery = 1, true
+		local chestGui = paperGui(playerGui, "HangarChestTap", chestPane, Enum.NormalId.Front, Vector2.zero)
+		table.insert(guis, chestGui)
+		local open = Instance.new("TextButton")
+		open.Name, open.Text, open.BackgroundTransparency, open.Size, open.Parent = "Open", "", 1, UDim2.fromScale(1, 1), chestGui
+		open.Activated:Connect(function() if parkedIn == hangar then api.rewards() end end)
+		glow({ open }, box, function() return parkedIn == hangar end)
+		local lid = box.Lid
+		local lidHome, markHome, markParts = treasure:ToObjectSpace(lid:GetPivot()), mark:GetPivot(), mark:GetChildren()
+		local shown, resting, began, here = true, true, os.clock(), false
+		room.chest = RunService.Heartbeat:Connect(function()
+			if not box.Parent then room.chest:Disconnect(); return end -- (its hangar was cleared)
+			local now, parked = os.clock(), parkedIn == hangar
+			local me = Players.LocalPlayer -- (nil in the editor's preview)
+			local waiting = parked and me ~= nil and (me:GetAttribute("PlaytimeReady") or 0) > 0
+			local every = waiting and CHEST_SOON or CHEST_EVERY
+			if parked and not here then began = now - every + 1 end -- (a second after you arrive, the first hops)
+			here = parked
+			if now - began >= every then began = now end
+			local t, lift = now - began, 0
+			if parked and t < 2 * HOP then
+				local h = t % HOP
+				lift = h > 0.15 and h < 0.49 and LIFT * (1 - ((h - 0.32) / 0.17) ^ 2) or 0
+				local at = treasure * CFrame.new(0, lift, 0) * CFrame.Angles(0, 0, math.rad(along(ROLL, h)))
+				box:PivotTo(at)
+				lid:PivotTo(at * lidHome * CFrame.Angles(math.rad(along(LID, h)), 0, 0))
+				resting = false
+			elseif not resting then
+				resting = true
+				box:PivotTo(treasure)
+				lid:PivotTo(treasure * lidHome)
+			end
+			if waiting ~= shown then
+				shown = waiting
+				for _, p in markParts do p.Transparency = waiting and 0 or 1 end
+			end
+			if waiting then
+				local turn = now / 1.6 * 2 * math.pi
+				mark:PivotTo(markHome * CFrame.new(0, 0.2 - 0.2 * math.cos(turn) + lift * 0.25, 0)
+					* CFrame.Angles(0, math.rad(13 * math.sin(turn)), math.rad(4 * math.sin(turn + 1))))
+			end
+		end)
+
 		-- The mechanic: in every hangar. His wave, his shadow and his sign are in your own only ("only yours talks").
 		local guy = Instance.new("Model")
 		guy.Name = "Mechanic"
@@ -1015,6 +1209,8 @@ function HangarWalls.new(playerGui, api)
 		for _, g in room.guis do g:Destroy() end
 		for _, s in room.slips do s:Destroy() end
 		if room.wave then room.wave:Disconnect() end
+		if room.chest then room.chest:Disconnect() end
+		for _, w in room.weekly or {} do w:Destroy() end
 		room.folder:Destroy()
 	end
 
@@ -1040,6 +1236,36 @@ function HangarWalls.new(playerGui, api)
 		local ok, list = pcall(HttpService.JSONDecode, HttpService, shared or "[]")
 		return ok and list or {}, shared
 	end
+	-- Your own cork while a reward waits in Missions: it blinks green as you arrive and every 10 seconds; and a finished
+	-- weekly goal (or the week's 15-goals prize), which the cork doesn't list, hangs its own slip off the bottom edge.
+	local function waitingMarks(room, visible)
+		local weekly = missions ~= nil and (Missions.waiting({ daily = {}, weekly = missions.weekly }) > 0
+			or (missions.dailiesDone or 0) >= 15 and not missions.fixedClaimed)
+		if weekly ~= (room.weekly ~= nil) then
+			for _, w in room.weekly or {} do w:Destroy() end
+			room.weekly = nil
+			if weekly then
+				local at = onCork(room, WEEKLY.x, WEEKLY.y, -3) * CFrame.new(0, 0, -WEEKLY.out)
+				local p, gui, paper, px = slip(room, "Weekly", at, WEEKLY.w, WEEKLY.h, 3)
+				p.CanQuery = true
+				image(paper, "Star", Assets.results.goldStar, px.X * 0.07, px.Y * 0.5 - 34, 72, 68, -8)
+				local words = write(paper, "Words", "Weekly goal done!", px.X * 0.07 + 84, px.Y * 0.1, px.X * 0.86 - 84, px.Y * 0.8, WEEKLY.size, Enum.TextXAlignment.Center)
+				words.TextYAlignment = Enum.TextYAlignment.Center
+				pin(p, p.CFrame * CFrame.new(-(WEEKLY.w / 2 - 1), WEEKLY.h / 2 - 0.6, 0), YELLOW, 1.05)
+				local tap = Instance.new("TextButton") -- (it opens Missions, as the cork does)
+				tap.Name, tap.Text, tap.BackgroundTransparency, tap.Size, tap.Parent = "Open", "", 1, UDim2.fromScale(1, 1), gui
+				tap.Activated:Connect(function() if parkedIn == room.hangar then api.goals() end end)
+				room.weekly = { p, gui }
+			end
+		end
+		local waiting = visible and parkedIn == room.hangar and Missions.waiting(missions) > 0
+		if not waiting then room.blinkAt = nil
+		elseif not room.blinkAt then room.blinkAt = os.clock() + 1.2 -- (a moment after you arrive, then every 10 s)
+		elseif os.clock() >= room.blinkAt then
+			room.blinkAt = os.clock() + 10
+			room.blink()
+		end
+	end
 	local self = {}
 	function self.missions(list)
 		missions = list
@@ -1058,7 +1284,7 @@ function HangarWalls.new(playerGui, api)
 	end
 	-- Called by the HUD every 0.1 s with your plane: furnishes the hangar of every pilot who has a plane (one new hangar a
 	-- call, so a full room takes a second), and keeps each one's words current.
-	function self.update(live, _visible)
+	function self.update(live, visible)
 		local body = live and live.Parent and live:FindFirstChild("Root")
 		parkedIn = body and live:GetAttribute("State") == "DESK" and Throw.hangarAt(body.Position) or nil
 		if not Root.Assets:FindFirstChild("HangarBoards") then return end
@@ -1090,6 +1316,7 @@ function HangarWalls.new(playerGui, api)
 						room.list, room.goals, room.drawn = list, key, true
 						drawGoals(room)
 					end
+					if mine then waitingMarks(room, visible) end
 					if room.words then
 						local hurt = (model:GetAttribute("Health") or full) < (model:GetAttribute("MaxHealth") or full) - 0.5
 						local line = say(hurt and HURT or LINES[math.floor(os.clock() / WORDS_EVERY) % #LINES + 1])
