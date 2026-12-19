@@ -23,3 +23,9 @@ In a fresh 12-plane Play session, the real round ending started the registered a
 ## Eerie melody
 
 Alan rejected the nursery tune. The follow-up used the APM music box and kept the approved animation. After a restart the 12-plane round played all ten cues, the tune slowed from 0.91 to 0.72 and the score faded about two seconds into the act. The toy and podium track stayed silent for all 47 samples in the tested gap. The lid and lens impact played 0.40 seconds apart, the score returned and the temporary sounds cleared. No client or server errors. The saved asset check passed. This verifies playback and timing, not Alan's judgment of the mood.
+
+## Return to the hangar
+
+In Classroom City, the clown and coil stayed visible for 15 frames after the box vanished. The podium builds its fade list before the lid opens and skips invisible props. Jack Attack now registers the hidden parts with that list once. The approved motion and audio are unchanged.
+
+On a fresh 12-plane Play run at 2177 by 871 the head and 56 spring segments matched the case through all 7 fade frames and 12 fully hidden frames. No late pieces in the return screenshots. The stage and audio folder cleared. No client or server errors. The saved asset check passed.

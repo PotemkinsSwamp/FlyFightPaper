@@ -276,6 +276,14 @@ end
 
 function Jack.step(st,since,shot,steady,winners,fov)
     local w=winners[1]
+    -- The podium only collects visible parts at setup. These start inside
+    -- the closed box, but need the same exit fade once the lid has opened.
+    if w.fading and not st.fadeRegistered then
+        st.fadeRegistered=true
+        table.insert(w.fading,st.head)
+        for _,wire in st.wires do table.insert(w.fading,wire) end
+        for _,scrap in st.paper do table.insert(w.fading,scrap) end
+    end
     -- Convert the miniature back to the room once, before leaning over.
     -- Otherwise the camera would chase the head through the recoil.
     if not st.focus and since>=0 then
