@@ -50,6 +50,7 @@ local function along(keys, t) -- the value at `t` on a line through `keys`
 	return keys[#keys][2]
 end
 local BLINK = Color3.fromRGB(70, 225, 110) -- the cork's green blink while a goal's reward waits
+local CALL = Color3.fromRGB(255, 214, 64) -- the first visit's yellow light on the mechanic ("click me")
 local MARGIN, PROGRESS = 1.2, 7.5 -- a slip's clear margin inside its torn edge and its progress column (studs)
 local CLIP = { w = 20.1, h = 21, x = -2.75 } -- the clipboard (studs), its middle left of the pegboard's
 -- The clipboard's page is the Pit stop sheet's notebook paper (assets/ui/hangarshelf/ready/stats-paper.png, 720 x 800),
@@ -843,17 +844,34 @@ function HangarWalls.new(playerGui, api)
 	-- Returns blink(): the same light flashing green twice, to say "something here is waiting for you" without the
 	-- pointer (Alan 2026-12-18: "it blinks one, blinks twice whenever you get to your hangar ... every 10 seconds").
 	-- green(): true while something waits there, and the pointer's light is green too (Alan, the same night).
-	local function glow(buttons, model, allowed, green)
+	-- call: a Root attribute's name; while it is set (and the thing can be clicked) the light stays on in yellow and
+	-- breathes: the first visit pointing at the mechanic in his own shape, no square (Alan 2026-12-18; FirstVisit).
+	local function glow(buttons, model, allowed, green, call)
 		local white = Color3.new(1, 1, 1)
 		local light = Instance.new("Highlight")
 		light.OutlineTransparency = 0
 		light.DepthMode, light.Enabled, light.Parent = Enum.HighlightDepthMode.Occluded, false, model
-		local over, blinking = false, false
+		local over, blinking, calling = false, false, false
 		local function paint() -- as the pointer has it
+			if calling then return end
 			local tint = green ~= nil and green() and BLINK or white
 			light.FillColor, light.OutlineColor, light.FillTransparency, light.Enabled = tint, tint, tint == white and 0.82 or 0.6, over
 		end
 		paint()
+		if call then
+			local breathe = game:GetService("TweenService"):Create(light,
+				TweenInfo.new(0.55, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut, -1, true), { FillTransparency = 0.3 })
+			Root:GetAttributeChangedSignal(call):Connect(function()
+				calling = Root:GetAttribute(call) == true and allowed()
+				if calling then
+					light.FillColor, light.OutlineColor, light.FillTransparency, light.Enabled = CALL, CALL, 0.72, true
+					breathe:Play()
+				else
+					breathe:Cancel()
+					paint()
+				end
+			end)
+		end
 		for _, button in buttons do
 			button.MouseEnter:Connect(function() over = allowed(); if not blinking then paint() end end)
 			button.MouseLeave:Connect(function() over = false; if not blinking then paint() end end)
@@ -1206,7 +1224,7 @@ function HangarWalls.new(playerGui, api)
 				api.pit()
 			end)
 		end
-		glow(buttons, guy, function() return parkedIn == hangar end)
+		glow(buttons, guy, function() return parkedIn == hangar end, nil, "MechanicCall")
 		folder.Parent = workspace
 		return room
 	end

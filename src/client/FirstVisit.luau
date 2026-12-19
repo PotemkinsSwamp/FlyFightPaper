@@ -108,12 +108,17 @@ function FirstVisit.start(playerGui)
 
 	RunService.RenderStepped:Connect(function()
 		local key, target = current(player)
-		gui.Enabled = (key and target and widths[key] and target.AbsoluteSize.X > 0) == true
+		local origin = gui.AbsolutePosition
+		local low, high
+		if type(target) == "function" then low, high = target() -- (the toy mechanic: his box on the screen, straight from the camera)
+		elseif key and target then low = target.AbsolutePosition - origin; high = low + target.AbsoluteSize end
+		gui.Enabled = (key and low and widths[key] and high.X > low.X) == true
+		-- The mechanic is a toy in the room, not a flat button: no square round him. He lights up in his own shape instead
+		-- (HangarWalls' light on him, Alan 2026-12-18: "form-fitting ... wrapped around it"); the note and arrow still point.
+		Root:SetAttribute("MechanicCall", gui.Enabled and key == "pit" or nil)
+		frame.Visible = key ~= "pit"
 		if not gui.Enabled then return end
 		local s = ScreenFit.scale(ScreenFit.NOTE)
-		local origin = gui.AbsolutePosition
-		local low = target.AbsolutePosition - origin
-		local high = low + target.AbsoluteSize
 		local t = os.clock()
 		-- The ring: round the button with a little room, breathing and wobbling to catch the eye (the lessons' look).
 		local room, breathe = (STEPS[key].room or Vector2.new(22, 22)) * s, 1 + 0.035 * math.sin(t * 5.5)
@@ -143,7 +148,7 @@ function FirstVisit.start(playerGui)
 	end)
 end
 
--- DeskHangar's pieces: { cover, mechanic (a clear frame over the toy mechanic), launch, sheet() (the open Pit stop sheet: tab, tabs, list, slots, sel, fly) }.
+-- DeskHangar's pieces: { cover, mechanic() (the toy mechanic's box on the screen: two corners, or nil), launch, sheet() (the open Pit stop sheet: tab, tabs, list, slots, sel, fly) }.
 function FirstVisit.desk(pieces)
 	desk = pieces
 end

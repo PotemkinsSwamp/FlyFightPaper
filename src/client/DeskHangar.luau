@@ -204,9 +204,7 @@ function DeskHangar.new(playerGui, api)
 	layer.ZIndexBehavior, layer.Parent = Enum.ZIndexBehavior.Sibling, playerGui
 	local cover = Instance.new("Frame")
 	cover.Name, cover.Size, cover.BackgroundTransparency, cover.Visible, cover.Parent = "Cover", UDim2.fromScale(1, 1), 1, false, layer
-	-- A clear frame kept over the toy mechanic on screen (it takes no taps): the first visit's ring and note point at it.
-	local mechanicSpot = Instance.new("Frame")
-	mechanicSpot.Name, mechanicSpot.BackgroundTransparency, mechanicSpot.Size, mechanicSpot.Parent = "Mechanic", 1, UDim2.fromOffset(0, 0), cover
+	local mechanicBox -- the toy mechanic's box on the screen (set once the hangar's furniture exists): the first visit's note points at it
 
 	local presets, preset = nil, player:GetAttribute("SelectedPreset") or 1
 	local classes = Catalog:classes()
@@ -389,7 +387,7 @@ function DeskHangar.new(playerGui, api)
 		note = say(notePaper, "Note", "", nw * 0.08, nh * 0.12, nw * 0.84, nh * 0.76, ns)
 		note.TextWrapped = true
 		fitRow()
-		require(script.Parent.FirstVisit).desk({ cover = cover, mechanic = mechanicSpot, launch = launch, sheet = function() return sheet end })
+		require(script.Parent.FirstVisit).desk({ cover = cover, mechanic = function() if mechanicBox then return mechanicBox() end end, launch = launch, sheet = function() return sheet end })
 	end
 	buildRow()
 	PaperUI.onPhone(function() buildRow() end)
@@ -779,18 +777,19 @@ function DeskHangar.new(playerGui, api)
 		pit = function() Report.offer("mechanic", "tapped"); openSheet() end,
 		name = deskName, boxes = boxes,
 	})
-	RunService.RenderStepped:Connect(function()
+	-- Where the toy mechanic is on the screen, as two corners in screen pixels (nil when he isn't in view). Read straight
+	-- from the camera each time: kept as a frame inside the desk's own screen it sat beside him on a phone (Alan 2026-12-18).
+	mechanicBox = function()
 		local pane, camera = cover.Visible and walls.mechanic(), workspace.CurrentCamera
+		if not pane then return nil end
 		local low, high = Vector2.new(math.huge, math.huge), -Vector2.new(math.huge, math.huge)
 		for corner = 0, 3 do
-			local point, ahead = Vector3.zero, false
-			if pane then point, ahead = camera:WorldToViewportPoint(pane.CFrame * (Vector3.new(corner % 2 - 0.5, corner // 2 - 0.5, 0) * pane.Size)) end
-			if not ahead then mechanicSpot.Size = UDim2.fromOffset(0, 0); return end
+			local point, ahead = camera:WorldToViewportPoint(pane.CFrame * (Vector3.new(corner % 2 - 0.5, corner // 2 - 0.5, 0) * pane.Size))
+			if not ahead then return nil end
 			low, high = low:Min(Vector2.new(point.X, point.Y)), high:Max(Vector2.new(point.X, point.Y))
 		end
-		local at, size = low - cover.AbsolutePosition, high - low
-		mechanicSpot.Position, mechanicSpot.Size = UDim2.fromOffset(at.X, at.Y), UDim2.fromOffset(size.X, size.Y)
-	end)
+		return low, high
+	end
 	Root:WaitForChild("ProfileView").OnClientEvent:Connect(function(profile)
 		earned = profile ~= nil and Capsule.earned(profile.capsule)
 		thanked = profile and profile.friends and profile.friends.thanked or 0
