@@ -1,19 +1,53 @@
 """Adapt the current client for the two-room preview only."""
 
 def lab_entrance(win,replace):
-    # The shared curtain already dims both rooms. The lab has no CityToys
-    # obstruction list, and its small stage copies sit in front of scenery.
-    # Prepare them on time, but keep even their covers hidden until arrival.
-    replace(win,'if t < arrive and (Cutscene.behindBuilding',"""if lab and t < arrive then
-                seen = 0
-            elseif not lab and t < arrive and (Cutscene.behindBuilding""")
-    shine='shine(w, math.clamp(since / CLICK, 0, 1), up, seen)'
-    replace(win,shine,shine+'\n            if lab and t < arrive then w.cover.Enabled = false end')
+    # Index lab pieces during the existing pre-shot scan. Most decorative
+    # pieces have CanQuery off. Reuse the town's oriented box test at the
+    # desk spots, not the scaled copies that travel beside the camera.
+    replace(win,'local function hideForShot(state, item)',"""local function labBlocker(state, part)
+    if part.Transparency >= .95 or not part:IsDescendantOf(workspace.Arena) then return end
+    local cf, size = part.CFrame, part.Size
+    local pos = cf.Position
+    local cell = (pos / 128):Floor()
+    local b = state.labCells[cell]
+    if not b then
+        b = { parts = {}, low = pos, high = pos }
+        state.labCells[cell] = b
+        table.insert(state.blockers, b)
+    end
+    local half = (cf.XVector:Abs() * size.X + cf.YVector:Abs() * size.Y + cf.ZVector:Abs() * size.Z) * .5
+    b.low, b.high = b.low:Min(pos - half), b.high:Max(pos + half)
+    table.insert(b.parts, part)
+end
+
+local function hideForShot(state, item)
+    if state.labCells and item:IsA("BasePart") then labBlocker(state, item) end""")
+    replace(win,'local function clearShot()',"""local function clearShot()
+        if lab then state.labCells, state.blockers = {}, {} end""")
+    replace(win,'if part.LocalTransparencyModifier < 0.5 and lineHits(eye, point, part.CFrame, part.Size) then return true end',
+        '''if part.LocalTransparencyModifier < 0.5 and (not state.labCells or (part.Parent and part.Transparency < .95))
+                    and lineHits(eye, point, part.CFrame, part.Size) then return true end''')
+    # Check the middle of the pilot as well as the stock feet and crown.
+    replace(win,'or Cutscene.behindBuilding(state, shot.Position, w.spot + Vector3.yAxis * 1.6 * height)',
+        '''or (lab and Cutscene.behindBuilding(state, shot.Position, w.spot + Vector3.yAxis * .90 * height))
+                or Cutscene.behindBuilding(state, shot.Position, w.spot + Vector3.yAxis * 1.6 * height)''')
+    # The lab's bright fog fills the bottom of the approach. Reduce its
+    # contribution most on the glide and ease back toward the desk level.
+    replace(win,'state.shade.BackgroundTransparency = 1 - (1 - CURTAIN_CLEAR) *',
+        '''local clear = CURTAIN_CLEAR
+        if lab then clear = .13 + .03 * ease((t - arrive + .12) / .32) end
+        state.shade.BackgroundTransparency = 1 - (1 - clear) *''')
+    # The curtain is a SurfaceGui. Blurring it lets the room bleed through
+    # by different amounts as the winner's scale changes focus distance.
+    replace(win,'depth, math.max(8, depth * 0.5)',
+        'depth, math.max(lab and CURTAIN_BEHIND or 8, depth * 0.5)')
     # The west fan fills the lens with self-lit paper over the lab podium.
     # Fade the sprites along with the other blockers. Reuse the existing
     # restoration on both normal exit and interrupted cutscenes.
     anchor='local rule = shotRule(item)'
-    replace(win,anchor,"""if item:IsA("ParticleEmitter") and item:FindFirstAncestor("FanWind") and workspace:GetAttribute("ActiveMap")=="Lab" then
+    replace(win,anchor,"""if item:IsA("ParticleEmitter") and workspace:GetAttribute("ActiveMap")=="Lab"
+        and (item:FindFirstAncestor("FanWind") or item:FindFirstAncestor("Powder bank")
+            or item:FindFirstAncestor("Powder outlet")) then
         local was=item.LocalTransparencyModifier
         state.cleared[item]=was
         item.LocalTransparencyModifier=was+(1-was)*(state.faded or 0)

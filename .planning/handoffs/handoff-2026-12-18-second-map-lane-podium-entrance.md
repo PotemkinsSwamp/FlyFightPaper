@@ -11,13 +11,13 @@ The current local ThreeMaps file has the darker entrance and approved Bear Hug a
 Get Alan's verdict on the lab reveal. The next Toybox podium item in the Update 1 vault is Jack Attack.
 
 ## DECISIONS & WHY
-[The lab entrance](../../docs/systems/modes-and-scoring.md#update-1-rehearsal) uses the original classroom dimming. The winners must stay hidden until arrival.
+[The lab entrance](../../docs/systems/modes-and-scoring.md#update-1-rehearsal) uses the classroom sightline rule. Winners appear when the view clears, even in mid-glide. Tune the room by screen brightness because the lab fog reflects more light.
 
 ## CONSTRAINTS / PRINCIPLES
 Retain the existing ThreeMaps file and the normal camera path, book positions and emote clock.
 
 ## CARRY NOTES / GOTCHAS
-The lab has no equivalent of the CityToys blocker list. Winners are staged near the camera. Keep their highlights off during the approach.
+The lab indexes visible parts while the shot is being prepared. Many cannot be raycast. Measure against the three desk spots because the displayed rig copies move with the camera.
 
 ## WHAT SHIPPED / OTHER QUEUED
 [Play and interruption checks](../../docs/playtests/2026-12-18-lab-podium.md). Recheck small screens before release.

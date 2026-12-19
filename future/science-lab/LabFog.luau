@@ -136,6 +136,14 @@ function Fog.watch(current)
             a[1].OffsetStudsU=a[2]+(t*(a[4] and 6 or -2))%a[1].StudsPerTileU
             a[1].OffsetStudsV=a[3]+(t*(a[4] and 2 or 1))%a[1].StudsPerTileV
         end
+        -- The podium camera can fly through the powder bank. Restore the
+        -- normal view while the winners are on screen, leaving the floor
+        -- mist and the server's cloud and damage rules alone.
+        if workspace:FindFirstChild("WinnerStage") then
+            opacity=0
+            restore()
+            return
+        end
         local cam=workspace.CurrentCamera
         local powder=cam and Cloud.inside(cam.CFrame.Position)
         local pos=root and plane:GetAttribute("State")=="FLYING" and root.Position
