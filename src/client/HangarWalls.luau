@@ -51,6 +51,7 @@ local function along(keys, t) -- the value at `t` on a line through `keys`
 end
 local BLINK = Color3.fromRGB(70, 225, 110) -- the cork's green blink while a goal's reward waits
 local CALL = Color3.fromRGB(255, 214, 64) -- the first visit's yellow light on the mechanic ("click me")
+local SHEEN_EVERY = 10 -- seconds between a phone's passes of light over the things you can tap
 local MARGIN, PROGRESS = 1.2, 7.5 -- a slip's clear margin inside its torn edge and its progress column (studs)
 local CLIP = { w = 20.1, h = 21, x = -2.75 } -- the clipboard (studs), its middle left of the pegboard's
 -- The clipboard's page is the Pit stop sheet's notebook paper (assets/ui/hangarshelf/ready/stats-paper.png, 720 x 800),
@@ -846,6 +847,7 @@ function HangarWalls.new(playerGui, api)
 	-- green(): true while something waits there, and the pointer's light is green too (Alan, the same night).
 	-- call: a Root attribute's name; while it is set (and the thing can be clicked) the light stays on in yellow and
 	-- breathes: the first visit pointing at the mechanic in his own shape, no square (Alan 2026-12-18; FirstVisit).
+	local sheens = 0 -- (how many lights were made: each thing's place in its hangar's pass)
 	local function glow(buttons, model, allowed, green, call)
 		local white = Color3.new(1, 1, 1)
 		local light = Instance.new("Highlight")
@@ -864,7 +866,7 @@ function HangarWalls.new(playerGui, api)
 			Root:GetAttributeChangedSignal(call):Connect(function()
 				calling = Root:GetAttribute(call) == true and allowed()
 				if calling then
-					light.FillColor, light.OutlineColor, light.FillTransparency, light.Enabled = CALL, CALL, 0.72, true
+					light.FillColor, light.OutlineColor, light.FillTransparency, light.OutlineTransparency, light.Enabled = CALL, CALL, 0.72, 0, true
 					breathe:Play()
 				else
 					breathe:Cancel()
@@ -876,10 +878,34 @@ function HangarWalls.new(playerGui, api)
 			button.MouseEnter:Connect(function() over = allowed(); if not blinking then paint() end end)
 			button.MouseLeave:Connect(function() over = false; if not blinking then paint() end end)
 		end
+		-- A phone has no pointer: about every 10 s a soft white light passes over each thing you can tap, one after the
+		-- other (Alan 2026-12-18: "a gliding sheen ... maybe like every like 10 seconds"). A shape's light cannot show a
+		-- band moving inside it, so the glide is the light travelling from thing to thing: goals, chest, mechanic.
+		sheens += 1
+		local turn = (sheens - 1) % 3
+		local pass = game:GetService("TweenService"):Create(light,
+			TweenInfo.new(0.4, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut, 0, true), { FillTransparency = 0.5, OutlineTransparency = 0 })
+		task.spawn(function()
+			while light.Parent do
+				task.wait(SHEEN_EVERY)
+				if UserInputService.PreferredInput == Enum.PreferredInput.Touch and allowed() then
+					task.wait(turn * 0.3)
+					if not (over or blinking or calling) then
+						light.FillColor, light.OutlineColor, light.FillTransparency, light.OutlineTransparency, light.Enabled = white, white, 1, 1, true
+						pass:Play()
+						pass.Completed:Wait()
+						light.OutlineTransparency = 0
+						if not (blinking or calling) then paint() end
+					end
+				end
+			end
+		end)
 		return function()
 			if blinking then return end
 			blinking = true
 			task.spawn(function()
+				pass:Cancel()
+				light.OutlineTransparency = 0
 				for _ = 1, 2 do
 					light.FillColor, light.OutlineColor, light.FillTransparency, light.Enabled = BLINK, BLINK, 0.55, true
 					task.wait(0.24)

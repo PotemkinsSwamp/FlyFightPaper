@@ -23,8 +23,24 @@
 - The daily gift rebuilt on his rule and tried in the hidden PC version (X, the "!" on Rewards, a skipped day, one
   Claim for two gifts). The "!" on the map's Daily gift button was not seen.
 
+## My check Plays, later the same night (PC window 2177 x 812 and Studio's iPhone 16, sound off)
+- **The launch:** both doors swing as two whole pieces with their teal tabs and red tapes, on both sizes (read off a
+  recording; all three pieces loaded, the doors open evenly). A dark shape at the top of the opening, seen from
+  inside, is the room behind (the chair), not a hole in a door.
+- **Claim all:** paid the three daily goals and the Paper weekly goal (+1,600 Paper, +800 XP), left the three chest
+  goals their own Claim!, then went away. Both sizes.
+- **The mechanic's light:** yellow, in his shape, breathing; the note says "Click" on a PC and "Tap" on a phone and
+  the arrow points at him. It still shows at the lowest graphics setting.
+- **The Gift Calendar:** X closes it, Rewards wears the "!", the map's Daily gift button opens it again; after Next
+  day one Claim scribbled both days off and paid both (100 + 125 Paper); two days on at once it asked "You missed 1
+  day!" and the free save kept the streak. Both sizes for the first four; the missed day on the PC only.
+- **Fault found and fixed:** the "!" on the map's Daily gift button covered the lighthouse stop's "50 Paper"; it now
+  sits on the button's left end ([code](../systems/economy-and-shop.md): `TreasureMap`). Seen fixed on both sizes.
+- **Left as it is:** opened from the map, the calendar shows the map dimmed behind it (his ruling of 2026-12-02).
+- **The phone sheen, built after:** a soft white light over the goals board, the chest, the mechanic, in turn, every
+  10 s ([desks](../systems/desks-and-service.md)). Seen in a phone-size Play.
+
 ## Open
-His Play of: one launch (two whole doors), Claim all, the mechanic's light on a PC and a phone, the calendar. The sheen,
-the first visit's new order and the four tips are not built.
+His own look at all of the above. The first visit's new order and the four tips are not built.
 
 Back to [playtests](README.md)

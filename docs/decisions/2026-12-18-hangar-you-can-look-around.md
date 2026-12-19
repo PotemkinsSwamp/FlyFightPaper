@@ -125,6 +125,9 @@
   friends", bottom right; Rewards bottom left; out of the hangar it is the plain strip again. A phone: "a gliding
   sheen" over each tappable thing "maybe like every like 10 seconds". And check every screen at an average window, not
   his wide one. My pick, for his review: Repair, when hurt, sits just above Invite friends, as a phone already has it.
+  **The sheen is built (2026-12-18, late):** every 10 s a soft white light passes over the goals board, then the chest,
+  then the mechanic ([how](../systems/desks-and-service.md)); it travels from thing to thing instead of sliding as a
+  band inside each one, which Roblox's shape light cannot do. His look is owed.
 - **The Rewards strip is refused; the Treasure Map gets a toy chest; finished goals and the invite button say more
   (Alan, 2026-12-18, after seeing the two corner buttons in his Play).** "I don't like the rewards button. I'm fine with
   the invite friends button staying there." Instead: "a 3D model for the little treasure chest. Kind of by the today's
