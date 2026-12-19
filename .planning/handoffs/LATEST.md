@@ -17,11 +17,11 @@ Previous (marketing): [three clips final, page music next](handoff-2026-12-16-15
 
 [First Fold trails saved](handoff-2026-12-09-1629-trails-lane-first-fold-saved.md). Cloud version 1623 includes Dragon gold and ash, unpublished. Next check ordinary equipment with two players.
 
-[Current beta handoff](handoff-2026-12-19-0353-beta-lane-looks-on-the-loadout-built-whats-left-before-public-next.md)
+[Current beta handoff](handoff-2026-12-19-1530-beta-lane-lessons-fixed-laptop-size-screens-next.md)
 
-★ START HERE (beta): goal: the beta is ready to open to strangers. Skins and trails now belong to the loadout (Alan's ruling), a chest prize's Wear asks which loadouts with a photo of each, the showroom's wheel turns from anywhere; built, checked in muted Plays, 1,049 tests pass, nothing saved or published; the save's number is 24. **Next, Alan's ask: the talk about what is still needed before the game goes public** (the backlog, what is missing): bring the whole list, each item with its source, checked against the code first. Holds: uploads, saves, publish, the testers' list, shop and prices, new mechanics.
+★ START HERE (beta): goal: the beta is ready to open to strangers. The list of what is left is on the [roadmap](../../docs/plan/BETA-ROADMAP.md) (items 25 to 29); the Training lessons are played and fixed, 1,049 tests pass. **Next, Alan's order: load the Hangar Tour's shorter end line (written; Rojo waits on Accept), then the desk and match screens at 1366 x 768.** The cloud place changed at 15:09 on 2026-12-19, version 2225, not by Claude: save or publish unknown; it holds two preview folders to remove before the next save. Holds: uploads, saves, publish, the testers' list, shop and prices, new mechanics.
 
-Previous (beta): [the Hangar showroom built](handoff-2026-12-19-0258-beta-lane-hangar-showroom-built-his-look-and-skin-ruling-next.md)
+Previous (beta): [looks belong to the loadout](handoff-2026-12-19-0353-beta-lane-looks-on-the-loadout-built-whats-left-before-public-next.md)
 
 ★ START HERE (skins, small fixes): [Race Car and Shark Jet have their shadow back, skins that load in flight sit right](handoff-2026-12-16-0403-skins-lane-shadow-and-in-flight-skins-fixed.md). Next: one look in First Fold when main is next synced there. Holds: code into First Fold, saves, publishing.
 

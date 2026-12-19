@@ -53,6 +53,7 @@ Flight feel, combat, visuals and frame rate are checked by playing in Studio:
 
 ## Driving Studio through its tools (2026-12-16)
 - **Connect Rojo without Alan:** start `rojo serve`, set the Rojo widget's `Enabled` in `PluginGuiService` (Edit), read its buttons' places there, and click Connect with the mouse tool and the widget's `plugin_gui_id`. An old "couldn't connect" message needs Okay first.
+- **A Studio window that was reopened** (2026-12-19) has a new `studio_id` and Rojo is off: list the studios again, Connect, then Accept on Rojo's list of changes. Read what the place holds before trusting the last handoff: `MarketplaceService:GetProductInfo(game.PlaceId).Updated` says when the cloud place last changed, `game.PlaceVersion` which version is open.
 - **Mouse places** are a GUI's `AbsolutePosition`, not the screenshot's pixels (58 points higher on a PC). In the phone simulator a tap lands 59 points left of where you ask (iPhone 16): give x and y yourself, AbsolutePosition + 59 across, 0 down. `instance_path` is not corrected, so it misses there.
 - **The outside test runner stops when the Steam lane is mid-edit on its pack tool** (`make_pack.py` refuses a rule that finds no line; 2026-12-19): don't touch their file; run the same loop from `run_tests.py` in the Server datamodel of a Studio Play (it gave the player a stray "chest waiting" note there, Studio only).
 - **Phone size:** in Edit, `SetDeviceAsync` first, then `SetOrientationAsync`; before a device is on, the second one fails and Play runs at PC size. `StopSimulationAsync` when done.

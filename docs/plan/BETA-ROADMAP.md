@@ -100,7 +100,7 @@ Then: his phone and playtest notes, then the page pictures from the real game. N
 
 **Before going public (list put to Alan 2026-12-19, checked against the code that day; he picked the lessons first)**
 25. ~~Every Training lesson played and its stale steps fixed~~: done 2026-12-19, five faults ([note](../playtests/2026-12-19-training-lessons-check.md)); Combat School's later steps and phone sizes not replayed.
-26. Mine, open: the desk and match screens at 1366 x 768; the checks the showroom session left (other moving skins on the floating plane, a same-parts pit stop after a real landing, a Range build wearing its skin); the frame rate (20).
+26. Mine, open: **next (Alan 2026-12-19)** the desk and match screens at 1366 x 768; the checks the showroom session left (other moving skins on the floating plane, a same-parts pit stop after a real landing, a Range build wearing its skin); the frame rate (20).
 27. Alan's looks owed: the first-buy Paper pack cards, the first visit's new order, the four tips, the backpack on a new level.
 28. To open: save, publish and restart the servers (the save's number is 24; `ServerStorage.ClaudePreview` and `ClaudeShowroomPreview` out first); then his own real save, two real players and two mics; the rating questionnaire; the page; public, then the Street Race video.
 29. On no list until now: whose name is on the game (below); the analytics key; the marketing plan's open answers; where players report bugs.
