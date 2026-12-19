@@ -165,6 +165,50 @@ local function crayon(parent, at, colour)
 	end
 end
 
+-- The back is the same sheet seen from both sides. Let each cut edge, tape strip and
+-- paper fastener show through both faces. LaunchThrow picks up the two sets by name.
+local function backFlaps(parent, hangar)
+	local V, C = Vector3.new, CFrame.new
+	local thick = hangar.Size.Z * (1.2 / 70) -- rear plate in the original 70-stud mesh
+	local back = hangar.CFrame * C(0, 0, (hangar.Size.Z - thick) / 2)
+	local card = Enum.Material.Plaster
+	local cut, fold = Color3.fromRGB(100, 64, 42), Color3.fromRGB(235, 186, 122)
+	local tape, brass = Color3.fromRGB(78, 152, 169), Color3.fromRGB(255, 231, 119)
+	for side = -1, 1, 2 do
+		local prefix = side < 0 and "FlapLeft" or "FlapRight"
+		local function strip(name, x, y, w, h, depth, colour, tilt)
+			part(parent, prefix .. name, V(w, h, thick + 2 * depth),
+				back * C(side * x, y, 0) * CFrame.Angles(0, 0, math.rad(tilt or 0)), colour, nil, card)
+		end
+		-- A single ball makes a small domed brass head on each face.
+		local function brad(name, x, y, diameter)
+			part(parent, prefix .. name, Vector3.one * diameter, back * C(side * x, y, 0),
+				brass, Enum.PartType.Ball).Reflectance = 0.12
+		end
+
+		-- Leave 0.04 studs to X = 0. The front corner travels 0.026 inward as the flap starts to turn.
+		strip("Cut", 0.23, -0.27, 0.38, 47.46, 0.06, cut)
+		strip("Fold", 0.91, -0.25, 0.98, 47.3, 0.13, fold)
+
+		-- The higher strip stops sooner where the arch curves in. The flat tape
+		-- passes behind the workshop walls, leaving room for the rear feet.
+		strip("LowerTape", 43.2, -16.2, 20.35, 4.1, 0.1, tape, side < 0 and 2 or -3)
+		strip("UpperTape", 41.3, -0.6, 16.7, 4.4, 0.1, tape)
+		-- The last two studs follow the slant of the plate's cut edge.
+		part(parent, prefix .. "TapeTip", V(thick + 0.2, 4.4, 2.07),
+			back * C(side * 50.685, -0.6, 0) * CFrame.Angles(0, -side * math.pi / 2, 0), tape, Enum.PartType.Wedge, card)
+		brad("LowerBrad", 35.6, -15.85, 2.46)
+		brad("UpperBrad", 35.6, -0.6, 2.46)
+
+		-- A pair of round-ended red card tabs, each pinned to just one flap.
+		local y = -4 - side * 0.45
+		strip("Pull", 3.6, -4 - side * 0.25, 5.8, 4.6, 0.26, RED, -4)
+		part(parent, prefix .. "PullEnd", V(thick + 0.58, 4.6, 4.6),
+			back * C(side * 6.5, y, 0) * OUT, RED, Enum.PartType.Cylinder)
+		brad("Pin", 6.5, y, 3.1)
+	end
+end
+
 -- The workshop built inside the hangar (Alan 2026-12-18: card walls a little closer to the plane, the mechanic beside the
 -- loadout board, his sign at his waist, spots kept for later benches and posters). Astra 6.3's design from plain parts
 -- (order, notes, plan and previews: .planning/hangar-look/workshop/): manila card walls about 9 studs in from the paper
@@ -781,6 +825,7 @@ function HangarWalls.new(playerGui, api)
 		local half = hangar.Size / 2
 		local floor = hangar.CFrame * CFrame.new(0, -half.Y + FLOOR, planeZ) -- the floor under the parked plane, looking at the mouth
 		local spots = workshop(folder, floor)
+		backFlaps(folder, hangar)
 		-- Left: the cork board of today's goals, golden in a honey wood frame.
 		local cork, size = copy("Cork", CORK_WIDTH, TALL)
 		local corkAt = spots.cork * CFrame.new(0, 0, -size.Z / 2)

@@ -1,5 +1,11 @@
 # Workshop in First Fold | 18 December 2026
 
+## v4
+
+- [Inside](v4-back-inside.png), [from the mouth](v4-back-from-mouth.png) and [behind the hangar](v4-back-outside.png) show the centre seam, folded card edges, teal tape hinges and two separate red tabs with brass fasteners.
+- 20 parts per hangar, 10 per flap. All are direct children of the room folder, named `FlapLeft` or `FlapRight` plus the detail. The join is at local X = 0. The vertical hinge axes are X = -55 (left) and +55 (right), both at Z = +47.5 studs. The closed plate spans Z = +45.87 to +47.5.
+- All 12 rooms passed the editor check. Sampling the swing through 121 degrees including overshoot left at least 0.12 studs to the fixed workshop. The actual throw still needs a Play check.
+
 ## v3
 
 - [Before and after](v3-before-after.jpg) shows the new order. The goals board moved 6.7 studs closer, to 25.2 ahead of the plane. It's 27.4 wide so the whole frame fits. Short tallies leave more room for long goals.

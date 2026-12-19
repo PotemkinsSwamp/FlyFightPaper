@@ -1,7 +1,7 @@
-The goals board now sits closer to the camera, with the toolbox farther down toward the opening. The right side and camera are unchanged.
+The back now reads as two flaps, with a center seam, teal tape hinges and separate red tabs held by brass fasteners.
 
-[Before and after](.planning/hangar-look/ingame/v3-before-after.jpg) · [Desk](.planning/hangar-look/ingame/v3-desk.png) · [Tablet](.planning/hangar-look/ingame/v3-tablet.png) · [Phone](.planning/hangar-look/ingame/v3-phone.jpg) · [Outside](.planning/hangar-look/ingame/v3-outside-front.png)
+[Inside](.planning/hangar-look/ingame/v4-back-inside.png) · [From the mouth](.planning/hangar-look/ingame/v4-back-from-mouth.png) · [Outside](.planning/hangar-look/ingame/v4-back-outside.png)
 
-All three goals fit in the straight view. Four-digit counters remain small on phones.
+Exactly 20 parts per hangar, correctly named for the door animation. All 12 rooms preview successfully, and the file compiles.
 
-The file compiles, all 12 hangars preview successfully, and clearance is preserved. Editor checks only. No save or commit.
+The measured swing clears the workshop. The actual throw still needs checking in Play. [Notes](.planning/hangar-look/ingame/NOTES.md) are updated.
