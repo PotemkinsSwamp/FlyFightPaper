@@ -6,8 +6,8 @@
 
 ★ START HERE (marketing): the approach to getting players waits on Alan. TikTok and Moments are read and seven TikTok creators picked by real views ([page](../../docs/research/TIKTOK-AND-MOMENTS-2026-12-16.md)). Next: his answer on one "In this Roblox game you..." rough from film we have, script first. The three clips are final; Street Race goes on the page with its own song, uploaded by him once the game is public. Holds: uploads, posting or sending, money, other downloads, main-place saves.
 
-★ START HERE (Steam): [the lessons won't launch and the plane's nose trails the cursor](handoff-2026-12-19-0220-steam-lane-lessons-wont-launch-and-nose-lags.md), both found by Alan in his copy. Fix both. No controller work yet, no newer beta work into Steam yet. Holds: Windows' protections, money, accounts, the Roblox game and place, Codex's checkouts, publishing, downloads other than sound files, a window on his screen, any change to the fog's look.
-Previous (Steam): [the shop with Stamps](handoff-2026-12-18-2330-steam-lane-shop-with-stamps-built.md)
+★ START HERE (Steam): [lessons launch again; Alan picks the nose's feel with N](handoff-2026-12-19-0241-steam-lane-lessons-launch-again-nose-feel-to-pick.md). No controller work yet, no newer beta work into Steam yet. Holds: Windows' protections, money, accounts, the Roblox game and place, Codex's checkouts, publishing, downloads other than sound files, a window on his screen, any change to the fog's look.
+Previous (Steam): [the two faults, the shop corrections](handoff-2026-12-19-0220-steam-lane-lessons-wont-launch-and-nose-lags.md)
 
 Previous (marketing): [three clips final, page music next](handoff-2026-12-16-1525-marketing-lane-three-clips-final-page-music-next.md)
 
