@@ -3,6 +3,7 @@
 -- seconds on screen or on Got it (Space), one at a time, at least 20 seconds apart, so it never nags; only while a
 -- round is on (the break has its own cards: Alan 2026-10-23, the tip covered the vote lap's). Tips a finished
 -- lesson already taught are skipped. Settings > Match tips turns them off. Seen tips save in `lessons` (Schema.TIPS).
+-- Four more help a player who seems lost at the desk in a save's first three matches (LOST below).
 local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
 local TextService = game:GetService("TextService")
@@ -29,6 +30,12 @@ local TEAM_NAMES = { ["team:1"] = "Red", ["team:2"] = "Blue" }
 -- Hints (docs/plan/FIRST-MINUTES-PLAN.md piece 4, Alan 2026-12-02): a hint goes after 8 s or once done; the enemy hint
 -- comes after 10 s with no enemy plane on screen.
 local HINT_SECONDS, ENEMY_WAIT = 8, 10
+-- Tips for a player who seems lost at the desk (Alan 2026-12-18, docs/decisions/2026-12-18-hangar-you-can-look-around.md):
+-- shown in a save's first EARLY_MATCHES matches only, each once a match, never saved (`early`). Numbers to tune:
+-- seconds parked without flying, taps on nothing within tapWindow seconds, folds in a row in the same plane, seconds
+-- parked with a hurt plane.
+local EARLY_MATCHES = 3
+local LOST = { parked = 12, taps = 3, tapWindow = 10, folds = 2, hurt = 8 }
 local FANS = {} -- the floor fans (the bottom of each column of air, where the fan itself stands)
 for _, fan in Gameplay.world.fans do
 	if fan.kind == "upward" then table.insert(FANS, Vector3.new(fan.center[1], fan.center[2] - fan.halfsize[2] + 30, fan.center[3])) end
@@ -81,6 +88,14 @@ local TIPS = {
 	-- Phones have no Tab (Alan 2026-12-14): the score strip opens the standings. Not after it has been opened once.
 	{ key = "tipStandings", text = "Tap the score at the top to see the standings.", point = "score",
 		when = function(c) return c.flying and Touch.active() and not Root:GetAttribute("StandingsOpen") end },
+	{ key = "lostTaps", early = true, once = true, when = function(c) return c.state == "DESK" and c.emptyTaps >= LOST.taps end,
+		text = function() return Touch.active() and "Tap your plane to fly. Tap the mechanic to change it." or "Click your plane to fly. Click the mechanic to change it." end },
+	{ key = "lostHurt", early = true, once = true, point = "repair", text = "Your plane is hurt. Repair it before you fly.",
+		when = function(c) return c.state == "DESK" and c.hurtFor >= LOST.hurt end },
+	{ key = "lostFolds", early = true, once = true, text = "Folded again? The mechanic has other planes to try.",
+		when = function(c) return c.state == "DESK" and c.foldsSame >= LOST.folds end },
+	{ key = "lostParked", early = true, once = true, point = "plane", when = function(c) return c.state == "DESK" and c.parkedFor >= LOST.parked end,
+		text = function() return Touch.active() and "Tap or flick your plane to fly." or "Click or flick your plane to fly." end },
 	{ key = "tipDesk", skip = "flight", text = function() -- (no LAUNCH or Pit stop button since 2026-12-18: the plane and the toy mechanic)
 			return game:GetService("UserInputService").PreferredInput == Enum.PreferredInput.Gamepad and "Your desk: Y changes your plane, A flies."
 				or "Your desk: the mechanic changes your plane. Flick your plane to fly."
@@ -139,10 +154,15 @@ function Tips.start(getPlane)
 	local dodge = ScreenFit.dodger(note) -- out of the fight's way (Alan 2026-10-28)
 
 	local lessons, profileLoaded, seen = {}, false, {}
+	local matches = math.huge -- matches this save has finished (the lost-player tips stop at EARLY_MATCHES)
 	Root:WaitForChild("ProfileView").OnClientEvent:Connect(function(profile)
 		if type(profile) == "table" and type(profile.lessons) == "table" then profileLoaded, lessons = true, profile.lessons end
+		if type(profile) == "table" and type(profile.statistics) == "table" and type(profile.statistics.matches) == "number" then matches = profile.statistics.matches end
 	end)
 	local foldedAt
+	-- The lost-player tips' counts: at the desk now; seconds parked, and parked hurt; when each tap on nothing landed;
+	-- the plane you were last folded in and how many times in a row.
+	local atDesk, parkedFor, hurtFor, taps, foldClass, foldsSame = false, 0, 0, {}, nil, 0
 	-- Which once-a-match hint showed this round, by group (cleared between rounds), and the thumb tip's two clocks: seconds
 	-- in a row the chased plane's orange ring sat in the aim guide's reach with no thumb on the stick, and with one not
 	-- pushing away. `fights`: the hard pushes away from one plane in the last 10 s (FlightState.push), newest last.
@@ -156,10 +176,18 @@ function Tips.start(getPlane)
 	Root:WaitForChild("CombatEvents").OnClientEvent:Connect(function(events)
 		for _, event in ipairs(events) do
 			if event.kind == "death" and event.killerId == myId and event.victimId ~= myId and not event.practice then foldedAt = os.clock() end
+			if event.kind == "death" and event.victimId == myId and not event.practice then
+				local class = player:GetAttribute("SelectedClass")
+				foldClass, foldsSame = class, class == foldClass and foldsSame + 1 or 1
+			end
 		end
 	end)
 	Input.InputBegan:Connect(function(input, processed)
 		if not processed and current and gui.Enabled and input.KeyCode == Options.keys.gotIt then shownFor = math.huge end
+		-- A click or tap at the desk that no button took (the plane and the mechanic are buttons).
+		if not processed and atDesk and (input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch) then
+			table.insert(taps, os.clock())
+		end
 	end)
 
 	local function recent(at) return at ~= nil and os.clock() - at < RECENT_SECONDS end
@@ -181,6 +209,13 @@ function Tips.start(getPlane)
 				local paper = info:FindFirstChild("TapStandings", true) -- (its "Tap for standings" paper too: the arrow ends under it)
 				local tall = paper and paper.Visible and paper.AbsolutePosition.Y + paper.AbsoluteSize.Y - strip.AbsolutePosition.Y or strip.AbsoluteSize.Y
 				return low, low + Vector2.new(strip.AbsoluteSize.X, tall)
+			end
+		elseif what == "plane" or what == "repair" then -- the desk's plane (its tap area) or its Repair strip
+			local hangar = player.PlayerGui:FindFirstChild("DeskHangar")
+			local piece = hangar and hangar.Enabled and hangar:FindFirstChild(what == "plane" and "Launch" or "Repair", true)
+			if piece and piece.Visible and piece.AbsoluteSize.X > 0 then
+				local low = piece.AbsolutePosition - gui.AbsolutePosition
+				return low, low + piece.AbsoluteSize
 			end
 		elseif what == "lift" then
 			local hud = player.PlayerGui:FindFirstChild("FlightHUD")
@@ -232,10 +267,18 @@ function Tips.start(getPlane)
 		local foldCam = player.PlayerGui:FindFirstChild("FoldCam") -- (its box says what happens next; no tip over the shot)
 		local hidden = not inMatch or asking or (snapshot.phase ~= "ACTIVE" and snapshot.phase ~= nil) or Root:GetAttribute("OverlayOpen") or Root:GetAttribute("PhotoMode") or Root:GetAttribute("Cutscene")
 			or foldCam ~= nil and foldCam.Enabled or Reactions.overTip()
-		if snapshot.phase ~= nil and snapshot.phase ~= "ACTIVE" then table.clear(shownRound) end
-		if hidden or Root:GetAttribute("MatchTips") == false or not profileLoaded then gui.Enabled, lastSeen, thumbOff, thumbOn = false, os.clock(), 0, 0; return end
+		if snapshot.phase ~= nil and snapshot.phase ~= "ACTIVE" then table.clear(shownRound); foldClass, foldsSame = nil, 0 end
+		if hidden or Root:GetAttribute("MatchTips") == false or not profileLoaded then
+			gui.Enabled, lastSeen, thumbOff, thumbOn, atDesk, parkedFor, hurtFor = false, os.clock(), 0, 0, false, 0, 0
+			return
+		end
 		local state = plane:GetAttribute("State")
 		local now, body, camera = os.clock(), plane.PrimaryPart, workspace.CurrentCamera
+		atDesk = state == "DESK"
+		parkedFor = atDesk and parkedFor + dt or 0
+		hurtFor = atDesk and (plane:GetAttribute("Health") or 0) < (plane:GetAttribute("MaxHealth") or 0) and hurtFor + dt or 0
+		if not atDesk then table.clear(taps) end
+		while taps[1] and now - taps[1] > LOST.tapWindow do table.remove(taps, 1) end
 		local c = { plane = plane, state = state, flying = state == "FLYING", mode = snapshot.mode, phase = snapshot.phase, foldedAt = foldedAt, recent = recent }
 		-- What the hints need: your desk, Lift and paper, the nearest fan and enemy.
 		c.home = home
@@ -277,6 +320,7 @@ function Tips.start(getPlane)
 		end
 		while fights[1] and now - fights[1].at > 10 do table.remove(fights, 1) end
 		c.thumbOff, c.thumbOn, c.fights, c.shownRound = thumbOff, thumbOn, #fights, shownRound
+		c.parkedFor, c.hurtFor, c.emptyTaps, c.foldsSame = parkedFor, hurtFor, #taps, foldsSame
 		local known = Root:GetAttribute("DevTipsAgain") and {} or lessons
 		-- A hint whose thing is done is saved, and goes if it's showing.
 		for _, tip in TIPS do
@@ -292,12 +336,14 @@ function Tips.start(getPlane)
 		if not current then
 			for _, tip in TIPS do
 				local ready = if tip.hint then now - (lastShown[tip.key] or -math.huge) >= GAP_SECONDS else now - lastEnded >= GAP_SECONDS
-				if ready and not seen[tip.key] and known[tip.key] ~= true and not (tip.skip and known[tip.skip] == true) and not (tip.once and shownRound[tip.group or tip.key]) and tip.when(c) then
+				if ready and not seen[tip.key] and known[tip.key] ~= true and not (tip.skip and known[tip.skip] == true) and not (tip.once and shownRound[tip.group or tip.key])
+					and not (tip.early and matches >= EARLY_MATCHES) and tip.when(c) then
 					current, shownFor = tip, 0
 					shownRound[tip.group or tip.key] = tip.key
 					thumbOn = -2 -- (the thumb tip: time to read it before using the guide counts)
 					words.Text = type(tip.text) == "function" and tip.text(c) or tip.text
-					if not tip.hint then
+					if tip.early then table.clear(taps) -- (never saved: once a match, by shownRound)
+					elseif not tip.hint then
 						seen[tip.key] = true
 						Root.RoundAction:FireServer("lessonDone", tip.key)
 					end

@@ -1,11 +1,16 @@
 -- First visit (Alan 2026-12-02, docs/plan/FIRST-MINUTES-PLAN.md pieces 1 and 3; it replaces the "Want a quick
 -- tutorial?" question): a brand-new account is led, not asked. The tutorial's crayon frame breathes round the one thing
 -- to press, the crayon arrow sits beside it, and one line on a sticky note waits in the free space beside that. Nothing
--- dims, freezes or moves (a help note never moves the screen, Alan 2026-12-02). In order: Play on the main menu; at
--- the desk, Pit stop, Presets, Fighter, Fly this, then the plane (tap or flick it). Flying (or Space, Enter, A) at any
--- point ends it, saved as tipFirstVisit, with tipDesk (the desk's match tip says the same thing). New = no match played
--- and not yet seen.
--- Studio saves nothing, so there it shows only after the dev button "Dev: first visit" (DevTools).
+-- freezes or moves (a help note never moves the screen, Alan 2026-12-02).
+-- The order (Alan 2026-12-18: fly first): Play on the main menu; at the desk only the plane (tap or flick it). Flying
+-- (or Space, Enter, A) ends that part, saved as tipFirstVisit, with tipDesk (the desk's match tip says the same
+-- thing). New = no match played and not yet seen.
+-- Then, back at the desk after that first flight, the mechanic's call: everything dims but a round light on the toy
+-- mechanic ("Click me to see your plane"), then Presets, Fighter and Fly this on his sheet, with a Skip button all the
+-- way. Fly this, closing the sheet or Skip ends it, saved as tipMechanic; flying off instead leaves it for the next
+-- time at the desk. It is offered in a save's first three matches only.
+-- Studio saves nothing, so there it shows only after the dev button "Dev: first visit" (DevTools): DevFirstVisit is
+-- true for the first part and "mechanic" for the second.
 local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
 local TextService = game:GetService("TextService")
@@ -31,7 +36,7 @@ local STEPS = {
 	-- The pit stop desk (Alan 2026-12-17): the toy mechanic (he opens the Pit stop sheet; the button is gone, Alan
 	-- 2026-12-18), then Presets, Fighter and Fly this on its sheet. His note sits on the wall above him; notes over the
 	-- sheet sit in the open below what they point at, never on it.
-	pit = { text = "Click the mechanic\nto pick your plane.", turn = -2, place = function(low, high, size, s)
+	pit = { text = "Click me to see\nyour plane.", turn = -2, place = function(low, high, size, s)
 		return Vector2.new((low.X + high.X) / 2, low.Y - GAP * s - size.Y / 2) end },
 	-- (why presets: planes built for you, with weapons you don't own yet; your own loadouts work too: Alan 2026-12-03)
 	switch = { text = "Presets let you try weapons you don't own yet.", turn = -2, place = function(low, high, size, s)
@@ -46,6 +51,8 @@ local STEPS = {
 }
 local profile, done = nil, false
 local studioFirst = false -- Studio: flying after the dev button starts a first match (its goal note)
+local flown, called, inSheet = false, false, false -- flew once this session; the mechanic's call is over; his sheet was opened in it
+local CALL_MATCHES = 3 -- the mechanic's call is offered while a save has finished fewer matches than this
 
 local function isNew()
 	if done then return false end
@@ -54,20 +61,42 @@ local function isNew()
 	return type(stats) == "table" and stats.matches == 0 and type(lessons) == "table" and lessons.tipFirstVisit ~= true
 end
 
+-- The mechanic's call is still owed: the first flight is behind you and the call was never finished or skipped.
+local function mechanicDue()
+	if called then return false end
+	if RunService:IsStudio() then return Root:GetAttribute("DevFirstVisit") == "mechanic" end
+	local stats, lessons = profile and profile.statistics, profile and profile.lessons
+	return type(stats) == "table" and stats.matches < CALL_MATCHES and type(lessons) == "table" and lessons.tipMechanic ~= true
+		and (flown or lessons.tipFirstVisit == true)
+end
+-- The call is over: Fly this was pressed, the sheet was closed, or Skip.
+local function endCall()
+	called, inSheet = true, false
+	if RunService:IsStudio() then Root:SetAttribute("DevFirstVisit", nil); return end
+	Root.RoundAction:FireServer("lessonDone", "tipMechanic")
+end
+
 -- The step showing now and the button it rings, or nil.
 local function current(player)
-	if not isNew() or player:GetAttribute("Welcome") or player:GetAttribute("Routing") then return nil end -- (a friend's welcome note first)
+	if player:GetAttribute("Welcome") or player:GetAttribute("Routing") then return nil end -- (a friend's welcome note first)
+	local new = isNew()
 	if FirstVisit.atMenu and not player:GetAttribute("InMatch") then
 		local board = player.PlayerGui:FindFirstChild("MenuBoard")
-		local play = board and board:FindFirstChild("Play", true)
+		local play = new and board and board:FindFirstChild("Play", true)
 		return play and play.Visible and "play", play
 	end
 	if not desk or not desk.cover.Visible or Root:GetAttribute("OverlayOpen") or Root:GetAttribute("TutorialOpen") then return nil end
 	local sheet = desk.sheet()
+	if new then -- fly first: only the plane
+		if sheet then return nil end
+		return "launch", desk.launch
+	end
+	if not mechanicDue() then return nil end
 	if not sheet then
-		if player:GetAttribute("SelectedClass") ~= nil then return "launch", desk.launch end
+		if inSheet then endCall(); return nil end -- (Fly this, or the sheet's own X)
 		return "pit", desk.mechanic
 	end
+	inSheet = true
 	if sheet.tab ~= "presets" then return "switch", sheet.tabs[2] end
 	local fighter
 	for i, plane in sheet.list do if plane.pick[2] == "fighter" then fighter = i end end
@@ -104,13 +133,28 @@ function FirstVisit.start(playerGui)
 	Root:WaitForChild("ProfileView").OnClientEvent:Connect(function(view)
 		if type(view) == "table" then profile = view end
 	end)
-	Root:GetAttributeChangedSignal("DevFirstVisit"):Connect(function() if Root:GetAttribute("DevFirstVisit") then done = false end end)
+	Root:GetAttributeChangedSignal("DevFirstVisit"):Connect(function()
+		if Root:GetAttribute("DevFirstVisit") == true then done, called, inSheet = false, false, false end
+	end)
+	-- The mechanic's call: the screen dims but for a round light on him (a see-through disc whose very thick dark edge
+	-- covers the rest of the screen), and a Skip strip waits in the bottom left corner through all its steps.
+	local dim = Instance.new("Frame")
+	dim.Name, dim.BackgroundTransparency, dim.AnchorPoint, dim.ZIndex, dim.Visible, dim.Parent = "Dim", 1, Vector2.new(0.5, 0.5), 0, false, gui
+	Instance.new("UICorner", dim).CornerRadius = UDim.new(0.5, 0)
+	local dark = Instance.new("UIStroke")
+	dark.Color, dark.Transparency, dark.Thickness, dark.Parent = Color3.fromRGB(20, 14, 10), 0.42, 4000, dim
+	local skip = PaperUI.button(gui, "Skip", Art.unlock.buttonCream, "Skip", 0, 0, 230, 80, -2, endCall, 46, true)
 
 	RunService.RenderStepped:Connect(function()
 		local key, target = current(player)
 		local origin = gui.AbsolutePosition
 		local low, high
-		if type(target) == "function" then low, high = target() -- (the toy mechanic: his box on the screen, straight from the camera)
+		if type(target) == "function" then -- (the toy mechanic: his box on the screen, straight from the camera)
+			low, high = target()
+			-- The camera's points into this screen's own pixels: on a notched phone this screen starts at the glass's edge,
+			-- the camera's points at the notch's inner side (seen in a phone-size Play 2026-12-18: light and arrow 62 left of him).
+			local shift = (game:GetService("GuiService"):GetGuiInset()) + origin
+			if low then low, high = low - shift, high - shift end
 		elseif key and target then low = target.AbsolutePosition - origin; high = low + target.AbsoluteSize end
 		gui.Enabled = (key and low and widths[key] and high.X > low.X) == true
 		-- The mechanic is a toy in the room, not a flat button: no square round him. He lights up in his own shape instead
@@ -120,6 +164,17 @@ function FirstVisit.start(playerGui)
 		if not gui.Enabled then return end
 		local s = ScreenFit.scale(ScreenFit.NOTE)
 		local t = os.clock()
+		local calling = key ~= "play" and key ~= "launch"
+		dim.Visible, skip.Visible = key == "pit", calling
+		if key == "pit" then
+			local across = math.max(high.X - low.X, high.Y - low.Y) * 1.3
+			dim.Position, dim.Size = UDim2.fromOffset((low.X + high.X) / 2, (low.Y + high.Y) / 2), UDim2.fromOffset(across, across)
+		end
+		if calling then
+			local screen = gui.AbsoluteSize
+			skip.Size, skip.Position = UDim2.fromOffset(230 * s, 80 * s), UDim2.fromOffset(-origin.X + 155 * s, screen.Y - 80 * s) -- (clear of a phone's notch)
+			skip.Label.TextSize = math.floor(46 * s)
+		end
 		-- The ring: round the button with a little room, breathing and wobbling to catch the eye (the lessons' look).
 		local room, breathe = (STEPS[key].room or Vector2.new(22, 22)) * s, 1 + 0.035 * math.sin(t * 5.5)
 		local box = (high - low + room * 2) * breathe
@@ -156,10 +211,9 @@ end
 -- The plane was launched (tapped, flicked, or Space, Enter or A): the first visit is over.
 function FirstVisit.launched()
 	if not isNew() then return end
-	done, studioFirst = true, true
+	done, studioFirst, flown = true, true, true
 	FirstVisit.firstMatch = true -- this match is the first: "What next?" at its end (MenuController)
-	Root:SetAttribute("DevFirstVisit", nil)
-	if RunService:IsStudio() then return end
+	if RunService:IsStudio() then Root:SetAttribute("DevFirstVisit", "mechanic"); return end -- (the mechanic's call comes next)
 	Root.RoundAction:FireServer("lessonDone", "tipFirstVisit")
 	Root.RoundAction:FireServer("lessonDone", "tipDesk")
 end
