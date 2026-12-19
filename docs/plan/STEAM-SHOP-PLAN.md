@@ -110,7 +110,7 @@ one on sale every other week, and then 940 is simply its price. Each skin spends
 **Who picks.** By sales, as he said: seven that the fewest players own, one that sells best, skins and trails alike. That needs many players' numbers, so a server. Until then the eight go round in a fixed order
 that every copy of the game works out from the date, the same for everyone, new ones on Monday at 12:00 UTC (`tests/play/deals.luau` in the Steam folder checks a year of them).
 
-**The 7,500 Paper pack is $5.49** (Alan, 2026-12-19; it was $6.99): at $6.99 it gave less Paper a dollar (1,073) than the 5,000 pack for $3.99 (1,253). Now every bigger pack gives more: 1,007, 1,253, 1,366, 1,502, 1,601. On Roblox the same pack still has that fault (549 Robux against 299).
+**The 7,500 Paper pack is $5.49** (Alan, 2026-12-19; it was $6.99): at $6.99 it gave less Paper a dollar (1,073) than the 5,000 pack for $3.99 (1,253). Now every bigger pack gives more: 1,007, 1,253, 1,366, 1,502, 1,601. On Roblox it stays at 549 Robux (Alan, the same day: "No, don't do that").
 
 **What the new shop leaves out:** Today's parts and Your next part. Parts cost Paper and are bought in the hangar.
 

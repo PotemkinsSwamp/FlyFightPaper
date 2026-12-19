@@ -626,7 +626,7 @@ set and Update 1 has been updated to it ("I don't want to do that anymore until 
 | A report when the game crashes | Built 2026-12-19 as a file on the player's PC. Sending it to us needs a place (our server or the Steam account) |
 | The company's name on the program | Half: the folder for saves says CatNap Games. The file's own details still say Unity's; that is written in when the release build is signed. The icon is the menu's paper plane |
 | A pause against bots | Not coming: it is an online game. A practice mode (bots' level, match length) comes later |
-| A shop that looks like a PC shop | Alan agrees; the idea in words goes to him first |
+| A shop that looks like a PC shop | [Built 2026-12-19](STEAM-SHOP-PLAN.md#weekly-deals) |
 | Controller | Later, his word |
 
 ### The first night
