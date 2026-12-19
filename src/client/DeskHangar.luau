@@ -367,7 +367,9 @@ function DeskHangar.new(playerGui, api)
 	layer:GetPropertyChangedSignal("AbsoluteSize"):Connect(fitRow)
 	Input.InputBegan:Connect(function(input, processed)
 		local key = input.KeyCode
-		if not processed and (key == Enum.KeyCode.Space or key == Enum.KeyCode.Return or key == Enum.KeyCode.ButtonA) then go() end
+		-- In a lesson Space is the note's "Got it": it threw the plane off the desk under Flight School's last note (seen 2026-12-19).
+		local space = key == Enum.KeyCode.Space and not Root:GetAttribute("TutorialOpen")
+		if not processed and (space or key == Enum.KeyCode.Return or key == Enum.KeyCode.ButtonA) then go() end
 		if not processed and key == Enum.KeyCode.ButtonY then openSheet() end -- (a controller can't tap the toy mechanic)
 		if not processed and key == Enum.KeyCode.ButtonX and cover.Visible and not sheet then -- (nor the treasure chest)
 			Report.offer("desk rewards", "tapped")

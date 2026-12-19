@@ -6,6 +6,7 @@ fans, landing), shooting paper targets, then a fight with one enemy, then what e
 hangar, each weapon, and how building a plane works. It can be skipped and replayed, and never pays rewards.
 
 ## Where it stands (2026-12-13: the fold cam's buy moment, below)
+**Lessons checked against the new desk and showroom (2026-12-19, [what was played](../playtests/2026-12-19-training-lessons-check.md)):** Flight School's last step lights the toy mechanic in his own shape (`LessonMechanic`, handed on by `FirstVisit` to his call light); in a lesson Space is only the note's "Got it", Enter and a click fly (`DeskHangar`); the note's words on a PC fill the room from its title to its hint line and shrink only when they still don't fit; an end card's words always end above its buttons. Combat School's steps 3 to 15 and phone sizes were not replayed.
 **First visit: guided, not asked (built 2026-12-03; seen in Claude's Play run at 2177 x 824, all four steps fit, [pictures](../../.planning/first-visit/first-visit-steps.jpg); not yet tried by Alan or at phone size; Alan's plan
 [first three minutes](../plan/FIRST-MINUTES-PLAN.md) pieces 1-3, [decision](../decisions/2026-12-02-first-visit-guided.md)).**
 The "Welcome, pilot! Want a quick tutorial?" question is gone (it replaced Alan's 2026-10-19 rule "ask, like most

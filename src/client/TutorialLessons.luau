@@ -127,7 +127,10 @@ Lessons.flight={
   {text="You landed! Your Lift fills up by itself. Click the toy mechanic to change your plane for free. Repair shows up when you're hurt.",gotIt=true,
    enter=function(ctx) ctx.lesson({slow=false}) end,
    update=function(ctx)
-    ctx.spotlight("Mechanic","Repair") -- (DeskHangar's clear frame over the toy mechanic)
+    -- The mechanic is a toy in the room, not a button: he lights up in his own shape (FirstVisit hands this on to
+    -- HangarWalls' light); Repair gets the frame when it shows.
+    Root:SetAttribute("LessonMechanic",true)
+    ctx.spotlight("Repair")
     -- Using one ends the step too (Alan 2026-10-28: he tapped Repair and still had to press Got it).
     return ctx.clicked("Repair")
    end},
@@ -429,7 +432,7 @@ Lessons.hangar={name="Hangar Tour",screen="HangarScreen",stay="range",ding="soft
    end,gotIt=true,page="customize",pages=function(ctx) return crossedCard(ctx) and 3 or 2 end,
    update=function(ctx)
     local page=ctx.data.page or 1
-    if page==1 then ctx.spotlight(statRow("Weight")) elseif page==2 then ctx.spotlight("MountInfo") else ctx.spotlight(crossedCard(ctx) or "MountInfo") end
+    if page==1 then ctx.spotlight(statRow("Weight")) elseif page==2 then ctx.spotlight("GearTape") else ctx.spotlight(crossedCard(ctx) or "GearTape") end
     return false
    end},
   {text="Click the glowing Save button to keep your loadout.",page="customize",

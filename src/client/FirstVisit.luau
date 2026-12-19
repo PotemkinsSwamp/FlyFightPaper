@@ -159,7 +159,7 @@ function FirstVisit.start(playerGui)
 		gui.Enabled = (key and low and widths[key] and high.X > low.X) == true
 		-- The mechanic is a toy in the room, not a flat button: no square round him. He lights up in his own shape instead
 		-- (HangarWalls' light on him, Alan 2026-12-18: "form-fitting ... wrapped around it"); the note and arrow still point.
-		Root:SetAttribute("MechanicCall", gui.Enabled and key == "pit" or nil)
+		Root:SetAttribute("MechanicCall", gui.Enabled and key == "pit" or Root:GetAttribute("LessonMechanic") or nil) -- (Flight School's last step lights him too)
 		frame.Visible = key ~= "pit"
 		if not gui.Enabled then return end
 		local s = ScreenFit.scale(ScreenFit.NOTE)

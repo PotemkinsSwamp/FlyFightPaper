@@ -126,7 +126,9 @@ function Tutorial.start(getPlane)
  -- Everything on the note's paper at its own shape (740 x 261): the title left of the tape, the buttons above the
  -- bottom edge, clear of the peeled corner (Alan 2026-11-09: nothing hangs off its paper).
  local title=PaperUI.words(note,"Title","",30,48,270,28,24);title.TextColor3=Color3.fromRGB(150,60,40)
- local text=PaperUI.words(note,"Text","",30,82,500,80,30);text.TextWrapped=true;text.TextYAlignment=Enum.TextYAlignment.Top
+ local text=PaperUI.words(note,"Text","",30,76,500,90,30); -- (from under the title to the hint's line: three lines at full size)
+ text.TextWrapped=true;text.TextYAlignment=Enum.TextYAlignment.Top
+ text.TextScaled=true -- a three-line step shrinks a little to fit; on a PC the box held two lines and dropped the third (seen 2026-12-19)
  local key=PaperUI.words(note,"Key","",556,86,100,44,26);key.TextXAlignment=Enum.TextXAlignment.Center;key.BackgroundTransparency=0;key.BackgroundColor3=Color3.fromRGB(250,250,245)
  Instance.new("UICorner",key).CornerRadius=UDim.new(0,8);local keyStroke=Instance.new("UIStroke");keyStroke.Thickness=3;keyStroke.ApplyStrokeMode=Enum.ApplyStrokeMode.Border;keyStroke.Parent=key
  local tick=PaperUI.words(note,"Tick","Done!",540,134,104,40,34);tick.TextColor3=Color3.fromRGB(40,150,60);tick.Visible=false
@@ -140,7 +142,7 @@ function Tutorial.start(getPlane)
  -- The note's shapes: drawn for a PC; on a phone (Alan 2026-10-28: the words were too small and the note covered the
  -- middle of the view) "wide" and short at the top or bottom, or "tall" at a side (ScreenFit.dodger moves it out of the
  -- way), bigger words both ways, no key names on the buttons; a hint takes the title's line (showHint).
- Instance.new("UITextSizeConstraint",text).MaxTextSize=40 -- (only counts while TextScaled: phones; a long step shrinks)
+ local textCap=Instance.new("UITextSizeConstraint",text);textCap.MaxTextSize=30 -- (PC: its drawn size; phones 40, in shape())
  Instance.new("UITextSizeConstraint",skip.Label).MaxTextSize=30 -- (a touch screen's "Skip  (hold: all)", TouchWords)
  local notePieces={note=note,title=title,hint=hint,text=text,key=key,tick=tick,gotIt=gotIt,gotItLabel=gotIt.Label,skip=skip,skipLabel=skip.Label}
  local function at(x,y,w,h) return {Position=UDim2.fromOffset(x,y),Size=UDim2.fromOffset(w,h)} end
@@ -161,6 +163,7 @@ function Tutorial.start(getPlane)
  local function shape(which)
   if which==shapeNow then return end
   shapeNow=which;for name,props in SHAPES[which] do PaperUI.set(notePieces[name],props) end
+  textCap.MaxTextSize=which=="pc" and 30 or 40
  end
  local function showHint(words) hint.Text=words;title.Visible=words=="" or not PaperUI.isPhone() end
 
@@ -168,8 +171,8 @@ function Tutorial.start(getPlane)
  -- The wide sticky note at its own shape (1024 x 361; paper 16-95% down, under the tape from 37-70% across down to 31%,
  -- the peeled corner right of 88% and below 62%). Everything sits on the paper, clear of the tape and the corner
  -- (Alan 2026-11-09). Phones: a bigger note for bigger words and taps.
- local CARD={pc={w=840,h=296,title={90,96,660,46,40},text={90,144,660,64,26},stay=118,buttonY=240,buttonH=58,buttonX={285,555},one=420,size=28,x={754,58,48}},
-  phone={w=1000,h=352,title={90,112,820,48,44},text={90,162,820,88,32},stay=150,buttonY=292,buttonH=72,buttonX={330,670},one=500,size=36,x={900,70,64}}}
+ local CARD={pc={w=840,h=296,title={90,96,660,46,40},text={90,144,660,64,26},buttonY=240,buttonH=58,buttonX={285,555},one=420,size=28,x={754,58,48}},
+  phone={w=1000,h=352,title={90,112,820,48,44},text={90,162,820,88,32},buttonY=292,buttonH=72,buttonX={330,670},one=500,size=36,x={900,70,64}}}
  local function cardLayout() return CARD[PaperUI.isPhone() and "phone" or "pc"] end
  local card=Instance.new("ImageLabel");card.Image=Art.ingame.stickyWide;card.ScaleType=Enum.ScaleType.Fit;card.BackgroundTransparency=1
  card.AnchorPoint=Vector2.new(.5,.5);card.Position=UDim2.fromScale(.5,.45);card.Size=UDim2.fromOffset(CARD.pc.w,CARD.pc.h);card.Visible=false;card.Parent=gui
@@ -178,6 +181,7 @@ function Tutorial.start(getPlane)
  local t,x=CARD.pc.title,CARD.pc.text
  local cardTitle=PaperUI.loud(PaperUI.words(card,"Title","",t[1],t[2],t[3],t[4],t[5]));cardTitle.TextXAlignment=Enum.TextXAlignment.Center
  local cardText=PaperUI.words(card,"Text","You can replay any lesson: Menu > Training.",x[1],x[2],x[3],x[4],x[5]);cardText.TextWrapped=true;cardText.TextXAlignment=Enum.TextXAlignment.Center
+ cardText.TextScaled=true;local cardCap=Instance.new("UITextSizeConstraint",cardText);cardCap.MaxTextSize=x[5] -- (a long end line shrinks to fit)
  -- A strip button on the card, placed by its middle (mid) on the buttons' row, at the main menu strips' own shape.
  local function cardButton(parent,name,colour,label,mid,turn,callback)
   local l=cardLayout();local w=l.buttonH*3.9
@@ -576,14 +580,14 @@ function Tutorial.start(getPlane)
  local reading,readingAt=nil,0
  local function startStep(index)
   Tutorial.index=index;ctx.data={};table.clear(clicked);stepStarted=os.clock();doneAt=nil;tick.Visible=false;Tutorial.gotIt=false;Tutorial.skipStep=false
-  clearCourse();star.Parent=nil;crashes=0;reading="waiting"
+  clearCourse();star.Parent=nil;crashes=0;reading="waiting";Root:SetAttribute("LessonMechanic",nil)
   if Tutorial.lesson.screen then reading=nil end -- a menu lesson has nothing in the air to hold still
   if index==1 then airRoutes() end -- plan the room's air routes once, while the plane still sits on the desk
   local step=Tutorial.lesson.steps[index]
   if step and step.enter then step.enter(ctx) end
  end
  local function close()
-  Tutorial.active=false;Root:SetAttribute("TutorialOpen",false);clearCourse();note.Visible=false;star.Parent=nil;reading=nil
+  Tutorial.active=false;Root:SetAttribute("TutorialOpen",false);clearCourse();note.Visible=false;star.Parent=nil;reading=nil;Root:SetAttribute("LessonMechanic",nil)
   ctx.lesson({freeze=false,slow=false,drill=false,pal=false})
  end
  Tutorial.close=close
@@ -608,7 +612,9 @@ function Tutorial.start(getPlane)
   -- has no buttons and goes by itself.
   local stay=Tutorial.lesson.stay
   matchButton.Visible,dismiss.Visible,closeButton.Visible=stay==nil,stay~=nil,stay~=nil
-  cardText.Size=UDim2.fromOffset(l.text[3],stay and l.stay or l.text[4]) -- no buttons: a longer end line gets their room
+  -- The words end above the buttons' row; the Hangar Tour's long end line shrinks to fit (its Close button sat on the
+  -- third line: seen 2026-12-19).
+  cardText.Size=UDim2.fromOffset(l.text[3],l.text[4]);cardCap.MaxTextSize=l.text[5]
   if stay then nextButton.Visible=false;Tutorial.begin(stay,true);task.delay(7,function() card.Visible=false end);return end
   -- Finished or skipped in the air: everything holds still and the mouse is free to pick a button (Alan 2026-10-22).
   -- (A skip used to go straight on to a match, so "Next: Hangar Tour" opened a match: Alan's phone run 2026-10-28.)
