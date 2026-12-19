@@ -560,6 +560,10 @@ The same night: Escape goes back a screen everywhere (in a flight it opens the m
 nothing for Robux any more, also not in the testers' mode Alan plays in; until Steam's way of buying is in, the shop has only the chests for
 Paper. All six presets fly with the right parts and every gun fires.
 
+**Alan starts it himself since 2026-12-18**, with a button on his desktop and taskbar ("so I don't have to ask you to open it all the
+time"). It starts his own copy, which only gets checked versions (how: the README in `D:\FlyFightSteam`), opens full screen like a bought
+game and remembers his window. Its icon, the menu's paper plane on blue, is a stand-in.
+
 ### The first night
 **Alan's go for 1 to 3: 2026-12-15. Done the same day**, in its own folder, `D:\FlyFightSteam`, which only reads the Roblox project.
 1. **Done: our rules run outside Roblox.** All 45 rule files and 22 server files open in the free official Luau program;
