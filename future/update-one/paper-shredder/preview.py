@@ -61,7 +61,12 @@ def main():
         local('Play')
         source=(here/'show.luau').read_text(encoding='utf8')
         source=source.replace('STUDY_FOLDER/',(out/'prefix.txt').read_text()).replace('STUDY_INDEX',(out/'index.json').read_text())
+        if '--check' in sys.argv:
+            checks=(here/'FeedChecks.luau').read_text(encoding='utf8')
+            source=source.replace('-- OPTIONAL_FEED_CHECKS',checks)
         reply=lua('Client',source)
+        if '--check' in sys.argv and 'Passed feed checks' not in reply:
+            raise RuntimeError(reply)
         if str(json.loads((out/'index.json').read_text())['triangles']) not in reply:
             raise RuntimeError(reply)
         print(reply)

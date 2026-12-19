@@ -2,7 +2,7 @@
 
 ## Since Alan last checked
 
-- [Paper Shredder](../docs/playtests/2026-12-19-shredder.md) is a local one-wing study. Try Rollers, Below and One feed in the muted ThreeMaps viewer. Review the underside concept before detailing the cover.
+- [Paper Shredder](../docs/playtests/2026-12-19-shredder.md) is a local one-wing study. Try Next feed in the muted ThreeMaps viewer. Compare the miniature plane with the strip sample. Review the underside concept before detailing the cover.
 
 - [Toybox finale](../docs/playtests/2026-12-19-toybox-polish.md) now uses the measured skin sizes, animated sets and matching mystery silhouettes. Test the final stages in Flight Pass. Foreground and phone performance remain open.
 

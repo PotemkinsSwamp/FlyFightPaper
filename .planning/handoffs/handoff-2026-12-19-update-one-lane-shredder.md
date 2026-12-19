@@ -9,6 +9,8 @@ START HERE. [One-wing study](../../future/update-one/paper-shredder/README.md) a
 
 Local e8a072cbb and remote 7849f0819 have the same tree. Existing muted local ThreeMaps Play has a disposable viewer over the menu. First Fold and the saved rehearsal place are unchanged. No Roblox upload for this unapproved model.
 
+The follow-up uses a miniature Classic Dart and cycles other flying pilots' prints in the local viewer. See the [match check](../../docs/playtests/2026-12-19-shredder.md#match-print-pass). The separate timed swatch is not attached to a flyable skin yet.
+
 ## NEXT ACTION + PLAN
 
 Get Alan's verdict on the revised angle, closed return and underside concept. If approved, follow the [asset rule](../../future/update-one/assets/README.md). The complete plane, internal handoff to a central tail outlet, trailing strips, gameplay fit and performance remain open.

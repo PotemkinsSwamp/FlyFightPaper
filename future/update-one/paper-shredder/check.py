@@ -16,7 +16,8 @@ for name,item in data['parts'].items():
             face=struct.unpack('<3I',f.read(12))
             assert max(face)<n and len(set(face))==3
         assert not f.read()
-        total+=t
+        if name=='TrailSample':assert t==180
+        else:total+=t
 assert total==data['triangles']
 assert Polygon(b.wing).contains(Polygon(b.rim))
 opening=Polygon(b.slot)

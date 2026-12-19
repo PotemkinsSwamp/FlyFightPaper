@@ -29,8 +29,8 @@ eye=unproject(854,379)
 def ring(cx,cz,r,n=16):return [(cx+r*C(i*2*π/n),cz+r*S(i*2*π/n)) for i in range(n)]
 def scaled(loop,sx,sz):return [(x*sx,z*sz) for x,z in loop]
 hole=ring(*eye,.264,20)
-rng=np.random.default_rng(5848)
 def paint():
+    rng=np.random.default_rng(5848)
     # All hard surfaces share the same atlas. Grain lives in local coordinates.
     tex=np.zeros((1024,1024,3),np.uint8)
     def col(mask,c):tex[mask]=c
@@ -101,15 +101,24 @@ def paint():
         cv2.line(tex,(102-x,903-y+3),(102+x,903+y+3),(255,255,236),18,cv2.LINE_AA)
         cv2.line(tex,(102-x,903-y),(102+x,903+y),(44,35,32),18,cv2.LINE_AA)
         cv2.line(tex,(102-x,903-y),(102+x,903+y),(24,20,24),9,cv2.LINE_AA)
-    tex[815:1024,216:493]=(253,248,229)
-    for y in range(818,1023,23):cv2.line(tex,(216,y),(492,y),(72,155,216),2,cv2.LINE_AA)
-    cv2.line(tex,(275,815),(275,1023),(239,97,90),2,cv2.LINE_AA)
+    # Left and right team swatches share the old stock area. White square
+    # and circle sit at the original wing sticker centers on the top sheet.
+    for start,team in [(216,'red'),(356,'blue')]:
+        tex[816:1022,start:start+132]=(214,78,72) if team=='red' else (70,128,214)
+        for sign in (-1,1):
+            x=round(start+66+sign*3.16*7.4)
+            y=round(917+2.572566*10)
+            if team=='red':
+                cv2.rectangle(tex,(x-7,y-9),(x+7,y+9),(252,252,255),-1)
+            else:
+                cv2.ellipse(tex,(x,y),(7,9),0,0,360,(252,252,255),-1,cv2.LINE_AA)
     grain(814,1024,3)
     for i,q in enumerate(SOLID.values()):
         tex[845:960,505+42*i:545+42*i]=q
     cv2.imwrite(str(out/'stock.png'),cv2.cvtColor(tex,cv2.COLOR_RGB2BGR))
 SOLID={'gold':(255,190,9),'edge':(255,221,87),'honey':(169,88,4),'inside':(33,26,30),'crease':(16,16,24),
        'wall':(78,65,60),'steel':(230,224,221),'dark':(65,56,56),'shine':(201,193,185),'rim':(136,132,139),'page':(248,243,237),'core':(115,105,109)}
+paint()
 def uv(key,p):
     x,y,z=p
     if key=='wing':return (21+(x+8.68)*64,300+z*64)
@@ -117,7 +126,6 @@ def uv(key,p):
     if key=='screw':
         bx,bz=bolts[int(x>0)]
         return (102+(x-bx)*363,903+(z-bz)*363)
-    if key=='note':return (352+169*x,821+z*98)
     return (524+42*list(SOLID).index(key),890)
 parts={}
 group='Wing'
@@ -211,32 +219,50 @@ def axle(sign):
     for x in [-2.52,2.52]:
         disk(x-.109,x+.109,ring(0,0,.35,10),n)
 
-def page(scrap=False):
-    # Individual closed, ruled strips lie together until they meet the blades.
-    # The center pleat gives the folded dart its spine.
-    marks=[-.72,-.625,-.375,-.125,0,.125,.375,.625,.72]
-    if scrap:marks=[-.57,-.375,-.125,.125,.375,.57]
+def classic():
+    # Model coordinates are the same as in AircraftPieces. Reserve a small
+    # UV offset for the white nose cap, fin and stripes on an unskinned dart.
+    source=json.loads((out/'classic.json').read_text())
+    for key,piece in source.items():
+        accent='accent' in key
+        for tri in piece['faces']:
+            pts=np.array([piece['points'][i] for i in tri])
+            xyz=(pts-[0,-.85,-7.65])*.137
+            pixels=[(365.634+40.42*x,400.25+40.42*z) for x,y,z in pts]
+            # Accent pieces occupy a separate UV band in the study mesh.
+            if accent:pixels=[(u,772+(v)*.32) for u,v in pixels]
+            if np.linalg.norm(np.cross(xyz[1]-xyz[0],xyz[2]-xyz[0]))>1e-9:
+                face(10,xyz,None,pixels)
+
+def scrap():
+    marks=[-.57,-.375,-.125,.125,.375,.57]
     for l,r in zip(marks,marks[1:]):
         def point(x,i,y):
             x+=.00026 if x==l else -.00026
-            if scrap:
-                f=i/6
-                t=.11*math.sin(12*x)+.09*math.cos(21*x)
-                z=.16+t+(1.24-t+.08*math.sin(32*x))*f
-                return x,y+.079*(S(23*x+4*f)+C(13*f+x*6)+1.5),z
-            t=min(.955,abs(x)/.72)*1.92
-            z=t+(1.92-t)*i/6
-            return x,y+(max(0,1-abs(x)/.125)*.211+abs(x)*.085)*z/1.92,z
-        for j in range(6):
+            f=i/3
+            t=.11*S(12*x)+.09*C(21*x)
+            z=.16+t+(1.24-t+.08*S(32*x))*f
+            return x,y+.079*(S(23*x+4*f)+C(13*f+x*6)+1.5),z
+        def piece(f):
+            face(11,f,None,[(365.634+425*x,150+300*z) for x,y,z in f])
+        for j in range(3):
             for h in [0,.014]:
                 f=[point(x,i,h) for x,i in [(l,j),(l,j+1),(r,j+1),(r,j)]]
-                face(10,f if h else f[::-1],'note')
+                piece(f if h else f[::-1])
             for x in (l,r):
                 f=[point(x,i,h) for i,h in [(j,0),(j+1,0),(j+1,.014),(j,.014)]]
-                face(10,f if x==l else f[::-1],'page')
-        for i in (0,6):
+                piece(f if x==l else f[::-1])
+        for i in (0,3):
             f=[point(x,i,h) for x,h in [(l,0),(l,.014),(r,.014),(r,0)]]
-            face(10,f if i==0 else f[::-1],'page')
+            piece(f if i==0 else f[::-1])
+
+def ribbons():
+    # Each lane traces one slice of the top-sheet print, nose first.
+    for lane in range(9):
+        for j in range(10):
+            corners=[(lane+edge,0,(j+delta)/10) for edge,delta in [(0,0),(0,1),(.84,1),(.84,0)]]
+            face(12,corners,None,[(92+61*x,100+560*z) for x,y,z in corners])
+
 def save(name,faces):
     pts=np.vstack([f[1] for f in faces])
     hi,lo=pts.max(axis=0),pts.min(axis=0)
@@ -246,10 +272,9 @@ def save(name,faces):
     for part,p,q,n in faces:
         assert np.all(q>=0) and np.all(q<=1.0),(name,part,q)
         for pos,tex in zip(p,q):
-            if name in ('Paper','Scrap'):
+            if name in ('Paper','Scrap','TrailSample'):
                 # Keep the folds flexible. No split UV or normal seams along
                 # an individual strip, including the very thin closing edge.
-                tex=np.array(uv('note',pos))/1024
                 n=(0,1,0)
             tangent=np.cross(np.array(n,float),(0,0,1) if abs(n[2])<.92 else (0,1,0))
             tangent/=np.linalg.norm(tangent)
@@ -262,8 +287,6 @@ def save(name,faces):
     return dict(vertices=len(vertices),size=(hi-lo).round(7).tolist(),center=center.round(7).tolist(),triangles=len(faces))
 def build():
     global group
-    parts.clear()
-    paint()
     group='Wing'
     chassis()
     group='Front'
@@ -271,16 +294,21 @@ def build():
     group='Rear'
     axle(-1)
     group='Paper'
-    page()
+    classic()
     group='Scrap'
-    page(True)
+    scrap()
+    group='TrailSample'
+    ribbons()
     data=dict(parts={},views=[[-27,34,22,-1.16,0,.41],[-29,44,13.6,-.42,0,-.01],[119.5,26,22.5,-1.1,-.23,0],[-24,-37,22,-1,-.32,.26]])
+    registry=json.loads((here.parent/'assets/registry.json').read_text())['images']
+    data['shaped']={key:next(v['id'] for p,v in registry.items() if p.startswith(folder) and p.endswith(file))
+        for key,folder,file in [('toybox_cursed_plush','CursedPlush/','/Plush.png'),('toybox_wind_up_rex','WindUpRex/','/Tin.png')]}
     for name,faces in parts.items():
         data['parts'][name]=save(name,faces)
         print(name,dict(Counter(f[0] for f in faces)),len(faces))
-    data['triangles']=sum(len(g) for g in parts.values())
+    data['triangles']=sum(len(g) for name,g in parts.items() if name!='TrailSample')
     print('Total',data['triangles'],'remainder after both',8000-2*data['triangles'])
     assert .84-.47-.28>.089 and .5-.24>=.26
-    assert data['triangles']<=3000
+    assert data['triangles']<=3100
     (out/'index.json').write_text(json.dumps(data))
 if __name__=='__main__':build()

@@ -6,13 +6,17 @@ A [measured](measure.html) one-wing prototype for offensive mastery, [tested in 
 
 ## Running the study
 
-Open the existing local ThreeMaps FlightTest in Edit. From this directory run `python -B build.py`, then `python -B preview.py --install`. Requires Python, NumPy, OpenCV, Shapely 2.1 and the Studio bridge. The installer restarts a running local test, checks the files, caches local assets and starts muted Play. For viewer-only changes use `python -B preview.py` over the existing Play menu. Close removes the viewer and releases the two editable meshes.
+Open the existing local ThreeMaps FlightTest in Edit. From this directory first run `blender -b --factory-startup --python-exit-code 1 -P classic.py` with Blender 5.3. Run `python -B build.py`, then `python -B preview.py --install`. Requires Python, NumPy, OpenCV, Shapely 2.1 and the Studio bridge. The installer restarts a running local test, checks the files, caches local assets and starts muted Play. For viewer-only changes use `python -B preview.py` over the existing Play menu. Close removes the viewer and releases the two editable meshes.
 
-Use Rollers and Slow motion to inspect the bite. Feed restarts the cycle. One feed and Two feeds switch the second scrap. Right-drag to orbit and use the wheel to zoom. Below shows the closed pan. The current animation retires paper inside the return bend. A full build will time the separate trail at the tail.
+Use Rollers and Slow motion to inspect the bite. Next feed advances to another print. One feed and Two feeds switch the second scrap. Right-drag to orbit and use the wheel to zoom. Below shows the closed pan. The current animation retires paper inside the return bend. The right panel shows a timed print sample. Attaching it to a complete plane still needs the tail outlet.
+
+The viewer uses distinct skins on other flying planes in the local match. One print stays with the folded dart, scrap and returning strips until the next cycle. A pilot at a desk or still in hand is excluded. Team planes use the red square, blue circle or split paint. Shaped skins lend their material to the Classic Dart. With no eligible flights it cycles through labeled samples. This covers the local viewer only. A shared multiplayer clock and targeting the most recent fold are outside this pass.
 
 ## Code
 
-- [build.py](build.py) projects the [reference](concept.png) into roller coordinates. It generates a shared atlas and five local meshes in the sibling Vault/Shredder folder.
+- [classic.py](classic.py) derives the miniature from the existing twelve Classic Dart FBX pieces, simplifies shallow seams and adds bends to the wings.
+- [build.py](build.py) projects the [reference](concept.png) into roller coordinates. It generates a shared atlas and five wing meshes plus a separate strip sample in the sibling Vault/Shredder folder.
 - [check.py](check.py) reads the mesh files and tests cutter, support and cover clearance.
 - [preview.py](preview.py) targets the local Studio client only. [show.luau](show.luau) handles the viewer, shafts and deforming stock. The same clock advances both drums and the paper.
+- Run `python -B preview.py --check` to exercise [FeedChecks.luau](FeedChecks.luau) in the viewer. It tests filtering, distinct prints, team fallback, a mid-cycle skin swap, material resolution and the inlet and outlet through eleven cycles.
 - Follow the [cosmetic checklist](../COSMETIC-CHECKLIST.md) and [asset approval rule](../assets/README.md) before integration.
