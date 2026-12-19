@@ -564,6 +564,13 @@ Paper. All six presets fly with the right parts and every gun fires.
 time"). It starts his own copy, which only gets checked versions (how: the README in `D:\FlyFightSteam`), opens full screen like a bought
 game and remembers his window. Its icon, the menu's paper plane on blue, is a stand-in.
 
+**After his first start with it (2026-12-18).** No screen may have borders: the hangar's cork and the Emotes wall fill any window now. The
+blurry picture at the start was a fault, not loading (the STP setting got lost while the game starts; mended). The shop has parts for Paper
+again: without the Robux goods only chests were left. The main menu's classroom is new: the old one was two pictures glued together (two
+globes, odd knobs, double numbers on the ruler). Nano Banana 3 painted the goal, Astra drew all 18 things separately and assembled them, so
+papers hang behind what stands on the desk. His rule: a picture that needs layers is ordered as pieces, never cut out by script. He may have
+the hangar overhauled; until then only its borders were mended.
+
 ### The first night
 **Alan's go for 1 to 3: 2026-12-15. Done the same day**, in its own folder, `D:\FlyFightSteam`, which only reads the Roblox project.
 1. **Done: our rules run outside Roblox.** All 45 rule files and 22 server files open in the free official Luau program;

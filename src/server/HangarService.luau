@@ -337,6 +337,21 @@ function Service:handle(player,action,value)
    else message="Mission action could not be completed. Try again shortly." end
    self:message(player,message)
   end)
+ elseif action=="missionClaimAll" and value==nil then
+  -- Claim all (Alan 2026-12-18): one ordinary claim for each finished goal that pays at once (Missions.payNow: a goal
+  -- with a chest keeps its own Claim!), told to the player as one sum.
+  local slots=Missions.payNow(profile.missions)
+  local left,paper,xp=#slots,0,0
+  for _,slot in slots do
+   self:enqueue(player,{kind="missionClaim",list=slot[1],index=slot[2]},function(ok,result)
+    if ok and result.type=="MissionClaimed" then paper+=result.reward.paper or 0;xp+=result.reward.xp or 0 end
+    left-=1
+    if left==0 then
+     self:message(player,paper+xp>0 and missionRewardText({paper=paper>0 and paper or nil,xp=xp>0 and xp or nil})
+      or "Mission action could not be completed. Try again shortly.")
+    end
+   end)
+  end
  elseif action=="devFinishMissions" and value==nil and Run:IsStudio() and self.profiles.mock==true and player:GetAttribute("Dev")==true then
   -- Pressed mid-match: missions finished during the match get the report card's gold star at its end (Alan 2026-11-18),
   -- through "Dev: mission next match"'s path.

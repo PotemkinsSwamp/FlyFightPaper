@@ -496,6 +496,18 @@ function Spec.run()
   assert(f.player.attributes.MenuMessage=="Mission swapped.")
   hangar:handle(f.player,"missionSwap",{list="daily",index=1})
   assert(f.player.attributes.MenuMessage=="Need 150 more Paper to swap." and submissions==4 and refreshes==4)
+  -- Claim all: every finished goal that pays at once, in one message; the sticker weekly keeps its own Claim!
+  local data=f.profile.Data.missions
+  for _,each in {data.daily[1],data.daily[3],data.weekly[1],data.weekly[2]} do each.progress=Missions.goal(each) end
+  local before=submissions
+  hangar:handle(f.player,"missionClaimAll",{list="daily",index=1})
+  assert(submissions==before)
+  hangar:handle(f.player,"missionClaimAll")
+  assert(f.player.attributes.MenuMessage=="Claimed: +1400 Paper, +550 XP" and submissions==before+3,f.player.attributes.MenuMessage)
+  data=f.profile.Data.missions
+  assert(data.daily[1].claimed and data.daily[3].claimed and data.weekly[1].claimed and not data.weekly[2].claimed)
+  hangar:handle(f.player,"missionClaimAll")
+  assert(submissions==before+3)
  end)
  test("Hangar blocks unavailable starter prompts without asking commerce",function()
   local f=fixture();local calls=0

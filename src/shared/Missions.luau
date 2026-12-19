@@ -456,6 +456,23 @@ function Missions.claim(state, list, index)
 	return result, table.clone(Config.tiers[mission.tier].reward)
 end
 
+-- Claim all (Alan 2026-12-18): the finished goals that pay at once, as { list, index } slots. A goal whose reward
+-- holds a chest is left out: its own Claim! asks "Skin chest or Trail chest?".
+function Missions.payNow(state)
+	local slots = {}
+	local function try(list, index)
+		local claimed, reward = Missions.claim(state, list, index)
+		if not claimed then return end
+		for key in reward do if key ~= "paper" and key ~= "xp" then return end end
+		table.insert(slots, { list, index })
+	end
+	for _, list in { "daily", "weekly" } do
+		for index in type(state) == "table" and type(state[list]) == "table" and state[list] or {} do try(list, index) end
+	end
+	try("fixed", 1)
+	return slots
+end
+
 function Missions.swapPrice(state, list, index)
 	if not Missions.valid(state) then return nil, "invalid_mission_state" end
 	local mission = atIndex(state, list, index)

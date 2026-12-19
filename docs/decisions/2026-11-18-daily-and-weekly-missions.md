@@ -42,6 +42,9 @@ get legendarys from the blue ribbon chest, it needs to be more difficult to get 
 | Game-made | about 4 to 5 days of play | Sticker chest + 2,000 Paper |
 | Finish 15 daily missions | any days of the week | Blue Ribbon chest |
 
+Since the [earning halving of 2026-12-05](2026-12-05-beta-own-game-robux-carry-over.md) the two Paper amounts are 1,000
+(`config/missions.json`). The planner went on saying 2,000 until 2026-12-18; its reward words now come from the config.
+
 The old weekly "3 reward-eligible matches earn a Sticker chest" ([chest decision](2026-11-18-classroom-treasure-chests.md))
 becomes a daily mission. A weekly mission can be swapped for 25% of its reward's Paper value, rising each swap that week
 (2,000 Paper: 500, 1,000, 1,500; Sticker chest: 750, 1,500, 2,250; Sticker chest + 2,000 Paper: 1,250, 2,500, 3,750). The "15 daily missions" card

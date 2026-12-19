@@ -163,6 +163,11 @@
   door pieces are re-cut in Blender so they split down the middle and uploaded (his go given for these two uploads);
   Claim all sits by "This week", looks like the other Claim buttons, claims every finished goal (today's, the week's,
   the week's 15-goal prize) and leaves a goal whose chest asks Skin or Trail its own Claim button.
+  **Both built the same night.** The doors: [how they were re-cut and checked](../workshop/launch-throw.md). Claim all:
+  one press takes every finished goal that pays Paper or XP and says the sum in one line; with today's rewards the two
+  Sticker chest goals and the 15-goal prize (a Blue Ribbon chest) keep their own Claim!, since each asks Skin or Trail.
+  Shown only while such a goal waits; counted seen and tapped ([menus](../systems/menus-and-hud.md)). Seen working in the
+  hidden PC version only; his look in Play is open.
 - Props in the place file need his save go.
 
 - Order: concept pictures first (Alan, same day), then a desk-camera picture with the boards placed, then the camera, then

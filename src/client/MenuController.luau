@@ -137,6 +137,7 @@ function Menu.start()
  local waitScreen=WaitScreen.new(gui.Parent,{cancel=function()action:FireServer("withdraw",true)end})
  local missionsScreen=MissionsScreen.new(gui.Parent,{
   claim=function(list,index)action:FireServer("missionClaim",{list=list,index=index})end,
+  claimAll=function()action:FireServer("missionClaimAll")end,
   swap=function(list,index)action:FireServer("missionSwap",{list=list,index=index})end,
   swapPrice=function(missions,list,index)return require(Root.Shared.Missions).swapPrice(missions,list,index)end,
   openChest=function(id) -- a claimed mission chest, opened over the planner (the earned chest, as the binder opens it)

@@ -143,6 +143,7 @@ local MEET = { ["pilot card"] = { seen = true }, bounty = { seen = true }, chall
 -- The desk's Invite friends button (shown with the desk, pressed, then its paper's "How it works" and Invite), the
 -- hangar's treasure chest and its toy mechanic (DeskHangar).
 local DESK = { ["desk rewards"] = { seen = true, tapped = true }, ["desk invite"] = { seen = true, tapped = true, how = true, invited = true }, mechanic = { tapped = true } }
+local MISSIONS = { ["claim all"] = { seen = true, tapped = true } } -- the Missions screen's Claim all button: shown (once an opening), pressed
 local STEPS = { "Opened shop", "Looked at an item", "Pressed Buy", "Bought" }
 local LIMIT = 40 -- client reports a minute per player; more are dropped (a stuck or cheating client can't flood the dashboard)
 local players = setmetatable({}, { __mode = "k" })
@@ -192,6 +193,8 @@ function Telemetry.report(player, kind, a, b)
 		Telemetry.event(player, "Meet", 1, "What - " .. a, "Step - " .. b)
 	elseif kind == "offer" and DESK[a] and DESK[a][b] then
 		Telemetry.event(player, "Desk", 1, "What - " .. a, "Step - " .. b)
+	elseif kind == "offer" and MISSIONS[a] and MISSIONS[a][b] then
+		Telemetry.event(player, "Missions", 1, "What - " .. a, "Step - " .. b)
 	elseif kind == "invite" then
 		Telemetry.event(player, "Friends", 1, "Step - invite prompt")
 	elseif kind == "notify" and (a == "shown" or a == "can ask again" or a == "cannot ask again") then

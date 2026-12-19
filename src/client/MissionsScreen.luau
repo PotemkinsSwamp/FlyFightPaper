@@ -11,10 +11,13 @@ local Looks = require(Root.Shared.LooksRules)
 local Catalog = require(Root.Generated.Catalog)
 local PaperUI = require(script.Parent.PaperUI)
 local Opening = require(script.Parent.ChestOpening)
+local Report = require(script.Parent.Report)
+local Rules = require(Root.Shared.Missions)
 local MissionsScreen = {}
 
 local TextService = game:GetService("TextService")
-local TIME = require(Root.Generated.Missions).time
+local Config = require(Root.Generated.Missions)
+local TIME = Config.time
 -- The concept's pixels to the 1920 x 1080 sheet, and a preview word size (Kalam-Bold.ttf in PIL) to a TextSize: Roblox
 -- sizes Kalam by its whole line, 1.594 times its letters (docs/workshop/lessons.md).
 local K = PaperUI.W / 1672
@@ -30,10 +33,18 @@ local PIECES = { -- name = { picture, x, y, w, h, shadowed } (assets/ui/planner/
 local BAR = { empty = { 18, 18, 640, 62 }, outline = { 0, 104, 640, 62 }, fill = { 0, 172, 626, 59 } } -- profile pieces2
 local MODES = { FFA = "Free-for-all", TDM = "Team", CONTROL = "Airspace Control" }
 local DAYS = { "Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun" }
-local REWARDS = {
-	easy = "100 Paper + 150 XP", medium = "200 Paper + 250 XP", hard = "300 Paper + 400 XP",
-	two_day = "2,000 Paper", three_day = "Sticker chest", five_day = "Sticker chest + 2,000 Paper", fixed = "Blue Ribbon chest",
-}
+-- Each tier's reward in words, from what the server pays ("100 Paper + 150 XP", "Sticker chest + 1,000 Paper"): written
+-- out by hand, two weekly lines went on promising 2,000 Paper after the pay was halved (found 2026-12-18).
+local function rewardWords(reward)
+	local units = {}
+	if reward.sticker then table.insert(units, "Sticker chest") end
+	if reward.blue_ribbon then table.insert(units, "Blue Ribbon chest") end
+	if reward.paper then table.insert(units, PaperUI.commas(reward.paper) .. " Paper") end
+	if reward.xp then table.insert(units, PaperUI.commas(reward.xp) .. " XP") end
+	return table.concat(units, " + ")
+end
+local REWARDS = { fixed = rewardWords(Config.fixed.reward) }
+for tier, each in Config.tiers do REWARDS[tier] = rewardWords(each.reward) end
 local CHEST = { three_day = "sticker", five_day = "sticker", fixed = "blue_ribbon" }
 local PAPER_ONLY = { two_day = true } -- a Paper reward shows the Paper picture, not a chest (Alan 2026-12-04)
 
@@ -122,7 +133,7 @@ function MissionsScreen.note(parent, w)
 	return note, h
 end
 
--- api = { claim(list, index), swap(list, index), swapPrice(missions, list, index) -> Paper or nil, openChest(id), back() }
+-- api = { claim(list, index), claimAll(), swap(list, index), swapPrice(missions, list, index) -> Paper or nil, openChest(id), back() }
 function MissionsScreen.new(playerGui, api)
 	local cover, sheet = PaperUI.screen(playerGui, "MissionsScreen", {}) -- an overlay: the main menu stays behind, dimmed
 	cover.Parent.DisplayOrder = 11
@@ -134,6 +145,12 @@ function MissionsScreen.new(playerGui, api)
 	local self = { frame = cover }
 	local missions, message = nil, ""
 	local layer, z
+	-- Claim all is counted as seen once each time the planner is shown with the button on it (Telemetry: "claim all").
+	local allShown, allSeen = false, false
+	local function countSeen()
+		if allShown and cover.Visible and not allSeen then allSeen = true; Report.offer("claim all", "seen") end
+	end
+	cover:GetPropertyChangedSignal("Visible"):Connect(function() allSeen = false; countSeen() end)
 
 	-- A planner piece at concept (x, y) = its paper's top-left, w wide (concept pixels), keeping its shape. With h: the
 	-- paper made shorter by leaving out a band across its middle (its torn top and bottom kept, never squashed). Returns
@@ -332,6 +349,16 @@ function MissionsScreen.new(playerGui, api)
 		-- This week
 		box = piece("labelGreen", 883, 150, 312, 94)
 		words("ThisWeek", "This week", inset(box, 22, 12), 60, "Center", true)
+		-- Claim all (Alan 2026-12-18), beside "This week" while a finished goal that pays at once waits: it takes them
+		-- all; a goal whose chest asks Skin or Trail keeps its own Claim! (the rule: Missions.payNow).
+		allShown = missions ~= nil and #Rules.payNow(missions) > 0
+		if allShown then
+			button("ClaimAll", "claimPaper", 1222, 154, 150, { "Claim all" }, 30, true, function()
+				Report.offer("claim all", "tapped")
+				api.claimAll()
+			end)
+			countSeen()
+		end
 		local GX, GY, GW = 892, 248, 612
 		local grid = piece("daysGrid", GX, GY, GW)
 		local LINES = { 10, 124, 230, 334, 437, 544, 648, 761 } -- the drawn grid's own lines (of 772): cells follow them

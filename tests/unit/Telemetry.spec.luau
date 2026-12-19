@@ -157,11 +157,13 @@ function Spec.run()
 		Telemetry.report(me, "offer", "desk rewards", "tapped")
 		Telemetry.report(me, "offer", "desk invite", "invited")
 		Telemetry.report(me, "offer", "mechanic", "seen") -- (the mechanic is a toy in the hangar: only its taps count)
+		Telemetry.report(me, "offer", "claim all", "tapped")
+		Telemetry.report(me, "offer", "claim all", "bought") -- (not one of its steps)
 		Telemetry.report(me, "invite")
 		local lines = {}
 		for _, r in Telemetry.recent do table.insert(lines, r[1] .. " " .. r[2] .. " " .. r[3]) end
 		assert(table.concat(lines, ";") == "ScreenSeconds 11 Screen - report card;FoldWeapon 1 Step - seen;FoldLook 1 Step - buy now | Kind - trail;"
-			.. "Desk 1 What - desk rewards | Step - tapped;Desk 1 What - desk invite | Step - invited;Friends 1 Step - invite prompt", table.concat(lines, ";"))
+			.. "Desk 1 What - desk rewards | Step - tapped;Desk 1 What - desk invite | Step - invited;Missions 1 What - claim all | Step - tapped;Friends 1 Step - invite prompt", table.concat(lines, ";"))
 	end)
 	return output
 end

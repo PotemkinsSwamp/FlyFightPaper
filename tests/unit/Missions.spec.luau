@@ -290,6 +290,19 @@ function Spec.run()
 		assert(state.dailiesDone == 3 and state.calendar == "1000000")
 	end)
 
+	test("Claim all lists the finished goals that pay at once and leaves the chest goals", function()
+		local state = stateAt()
+		assert(#Missions.payNow(state) == 0 and #Missions.payNow(nil) == 0)
+		for _, list in { "daily", "weekly" } do
+			for _, mission in state[list] do mission.progress = mission.count end
+		end
+		state.dailiesDone = 15
+		-- the three dailies and the two-day weekly pay Paper and XP; the sticker weeklies and the Blue Ribbon prize ask Skin or Trail
+		assert(equal(Missions.payNow(state), { { "daily", 1 }, { "daily", 2 }, { "daily", 3 }, { "weekly", 1 } }))
+		state.daily[2].claimed = true
+		assert(equal(Missions.payNow(state), { { "daily", 1 }, { "daily", 3 }, { "weekly", 1 } }))
+	end)
+
 	test("claims return the configured rewards once and refuse unfinished or invalid cards", function()
 		local state = stateAt()
 		assert(not Missions.claim(state, "daily", 1) and not Missions.claim(state, "weekly", 1))

@@ -37,7 +37,11 @@ shows both torn ends at true size meeting in the middle instead of squashed soft
 Missions redo (2026-12-04, [decision](../decisions/2026-12-04-missions-redo-and-overlays.md)): Alan picked the two-page
 "Mission Planner" (`.planning/missions/planner/planner-1-swaps.png`). **Built 2026-12-04, not yet seen by Alan in Play:**
 `MissionsScreen` is the planner (Today and This week side by side, no tabs; a Swap tab per open mission, Claim! when
-done, "Claimed" after; the calendar stars the days a daily was finished and circles today). A chest mission's Claim!
+done, "Claimed" after; the calendar stars the days a daily was finished and circles today). **Claim all** (Alan
+2026-12-18) sits beside "This week" on the same yellow paper while a finished goal that pays at once waits: one press
+claims each of them (`missionClaimAll` in `HangarService`, an ordinary claim per goal, one summed message) and leaves a
+goal whose reward holds a chest its own Claim! (the rule: `Missions.payNow`). Each reward's words are built from
+`config/missions.json`, so they can't drift from what is paid. A chest mission's Claim!
 then asks "Skin chest or Trail chest?" on a yellow mission-row paper over the planner (Skin or Trail, no Later: Alan
 2026-12-04) and opens the earned chest right there (`api.openChest`, the same server action as the binder). Nothing
 is lost: a mission finished and never claimed is paid when its day or week ends, and a chest claimed but not opened
