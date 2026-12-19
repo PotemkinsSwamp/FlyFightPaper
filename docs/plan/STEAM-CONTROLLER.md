@@ -1,6 +1,6 @@
 # Steam: playing with a controller (how it would work)
 
-**Waiting on Alan's OK. Nothing is built.** On Roblox a controller only fires the guns ([backlog J5](RELEASE-BACKLOG.md)),
+**Not yet (Alan, 2026-12-19: "I don't want to do anything with the controller or anything yet"). Nothing is built.** On Roblox a controller only fires the guns ([backlog J5](RELEASE-BACKLOG.md)),
 so this is new, not part of the copy. It is needed for the Steam Deck badge and for playing from a couch
 ([Steam plan](STEAM-PLAN.md), section 10).
 
