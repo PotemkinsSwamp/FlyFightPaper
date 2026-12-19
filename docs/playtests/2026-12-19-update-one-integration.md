@@ -58,4 +58,6 @@ For a controlled comparison, temporarily grouped the inactive scenery before tim
 
 Staging spreads work across frames. It took 367 ms to add the city groups in this trial. This is a temporary experiment, not a full transition result. Original parents were restored and Play restarted with bots enabled and mute verified. No probe or gameplay change was saved.
 
-Next, test smaller staged scenery moves while the camera is outside. Preserve the window, desks, seats and route lookups. Courtyard and AirRoutes use direct children of CityToys. Grouping those children permanently without changing their readers would break the map. Measure the pilot rebuild separately after staging. Recheck in foreground Studio, then with separate clients and streaming.
+## Full transfer retest
+
+The local ThreeMaps trial now stages scenery and seats pilots over several frames. Keep the city train and the original direct-child lookups intact. A ballot test exposed an early team assignment failure. The planner now reserves seats for arriving humans before filling empty desks. Rebuild and test from the science-lab checkout, which owns the transfer code and the route results in docs/playtests/2026-12-19-staged-room-transfers.md. Foreground and multi-client release checks remain open.

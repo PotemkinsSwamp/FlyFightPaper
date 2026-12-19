@@ -5,7 +5,7 @@
 - [Toybox Takeover](../future/update-one/README.md) has all five approved emote icons on Roblox. The classroom spotlight and Flight Lab backgrounds, skin framing and Soul Snare revisions are in the existing ThreeMaps FlightTest.
 - [The integration run](../docs/playtests/2026-12-19-update-one-integration.md) covered four votes, a full timed team round, all three maps, Prestige, both tracks and seven mock reconnects.
 - [Unspent boost minutes](../docs/decisions/2026-12-19-pass-boosts.md) now belong to the pilot. The fresh client and server passed the checks after reopening.
-- Map changes had brief frame stalls in background Studio. Foreground performance, real phones and multiple clients still need testing. Mock records cannot prove live cross-server persistence.
+- [Staged room transfers](../docs/playtests/2026-12-19-update-one-integration.md#full-transfer-retest) reduced stalls. Leaving Science Lab still has a hitch. Foreground performance, real phones and multiple clients still need testing. Mock records cannot prove live cross-server persistence.
 
 ## Current step
 
