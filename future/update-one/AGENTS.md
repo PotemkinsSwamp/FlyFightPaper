@@ -1,5 +1,7 @@
 # Update 1 vault
 
+Start agent-run Studio tests muted. Set the existing workspace DevMute attribute to true in Edit before Play. Only enable audio for a sound check that needs it or when Alan asks. Restore silent test startup afterwards. Leave player audio preferences and system volume alone.
+
 Use [concept to Roblox](../../.claude/skills/concept-to-roblox/SKILL.md) for native props and models in this vault. Search free Creator Store assets first. Adapt a suitable model or build from Roblox parts.
 
 Alan's approval of a playable asset starts the [upload checkpoint](assets/README.md#rule). Finish it before the next feature, including revised animations and effects. "Looks good" counts. Recheck the saved ThreeMaps build after restarting Play. Report any pending review or failed playback. Never edit or publish First Fold here.
