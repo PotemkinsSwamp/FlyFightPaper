@@ -593,18 +593,19 @@ set and Update 1 has been updated to it ("I don't want to do that anymore until 
 | Two sounds, and his ears on the rest | The "oof" and the cart's roll are made by computer | Recordings; he listens |
 | Weak PCs, laptops, Steam Deck | Only estimates | One try on a real one |
 
-**What PC players expect and we don't have** (looked up in the settings and the code 2026-12-19, after Alan asked "What are we missing?"; none of it is started):
+**What PC players expect** (listed 2026-12-19 after Alan asked "What are we missing?"; [his answers](../decisions/2026-12-19-steam-night-scene-and-pc-basics.md)):
 
-| Missing | Today |
+| What | Where it stands |
 |---|---|
-| All keys changeable | Three are: Boost, Brake, Confirm |
-| Field of view, upside-down mouse, help for colour-blind players | No setting |
-| A real pause against bots | The plane flies on and can be hit while the menu is open |
-| Quiet when you switch to another window | The sound plays on |
-| The game's own icon, the company in the file's details | Unity's icon, "DefaultCompany" (a new name moves the save folder: bring the saves along) |
-| A credits page | None; Unity, Nvidia, AMD, the songs' and letters' makers belong on it |
-| A report when the game crashes | None |
-| A shop that looks like a PC shop | Built like a Roblox shop on purpose: "New!" burst, "Limited time!", a countdown, big red X |
+| All keys changeable, also to mouse buttons | Built 2026-12-19: fire 1 and 2, boost, brake, scoreboard, confirm |
+| Field of view, inverted mouse, color-blind mode | Built 2026-12-19 |
+| Quiet when you switch to another window | Built 2026-12-19, with a setting |
+| A credits page, and the licences beside the game | Built 2026-12-19: Settings, Credits; a LICENSES text beside the program. Nvidia's and AMD's own licence texts still to add before release |
+| A report when the game crashes | Built 2026-12-19 as a file on the player's PC. Sending it to us needs a place (our server or the Steam account) |
+| The company's name on the program | Half: the folder for saves says CatNap Games. The file's own details still say Unity's; that is written in when the release build is signed. The icon is the menu's paper plane |
+| A pause against bots | Not coming: it is an online game. A practice mode (bots' level, match length) comes later |
+| A shop that looks like a PC shop | Alan agrees; the idea in words goes to him first |
+| Controller | Later, his word |
 
 ### The first night
 **Alan's go for 1 to 3: 2026-12-15. Done the same day**, in its own folder, `D:\FlyFightSteam`, which only reads the Roblox project.
