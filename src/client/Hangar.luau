@@ -1,8 +1,8 @@
--- Hangar: a cubby shelf of your builds, and a Customize binder that edits one (Alan picked both 2026-10-20: concepts
--- assets/references/ui-concepts/hangar-shelf-screen.png and hangar-customize-b.png; plan docs/plan/HANGAR-PLAN.md).
--- The shelf screen shows the picked build big with its name and stats; tapping a cubby picks the build you fly (in the
--- Range it swaps your plane, and the shelf holds only the Range's builds). Customize opens the binder
--- (HangarCustomize). Saving makes a build the one you fly next, and at your desk "Save & fly" also refolds it.
+-- Hangar: a showroom of your builds, and a Customize binder that edits one. The first page is a real room
+-- (HangarStage, Alan 2026-12-19): your planes hang on a pegboard, the picked one floats over a turntable with its name
+-- and stats on an easel; tapping a hung plane picks the build you fly (in the Range it swaps your plane, and the board
+-- holds only the Range's builds). The mechanic's Customize sign opens the binder (HangarCustomize; plan
+-- docs/plan/HANGAR-PLAN.md). Saving makes a build the one you fly next, and at your desk "Save & fly" also refolds it.
 local Root = game.ReplicatedStorage.FlyFightPaper
 local Catalog = require(Root.Shared.Catalog).new(require(Root.Generated.Catalog), require(Root.Generated.Gameplay))
 local Aircraft = require(Root.Shared.Aircraft)
@@ -10,7 +10,7 @@ local Builder = require(Root.Shared.BuilderModel)
 local Assets = require(Root.Shared.UIAssets)
 local Art, Shelf = Assets.hangar, Assets.hangarShelf
 local PaperUI = require(script.Parent.PaperUI)
-local BuildShelf = require(script.Parent.BuildShelf)
+local HangarStage = require(script.Parent.HangarStage)
 local Customize = require(script.Parent.HangarCustomize)
 local PlaneLooks = require(script.Parent.PlaneLooks)
 local HangarTrailPreview = require(script.Parent.HangarTrailPreview)
@@ -57,7 +57,6 @@ local MOUNT_COLOURS = { light = Color3.fromRGB(70, 185, 80), medium = Color3.fro
 -- pink photo paper, a pinned note on the shelf screen, a pink binder titled "Range Customize".
 local RANGE_PINK, SKY_BLUE = Color3.fromRGB(240, 110, 130), Color3.fromRGB(140, 185, 230)
 Hangar.RANGE_PINK = RANGE_PINK
-local PHOTO = { 330, 12, 780, 560 } -- the shelf screen's big taped photo (x, y, w, h in sheet pixels)
 -- Label and box colours on the stat sheet (white pieces, tinted).
 local STAT_COLOURS = {
 	Health = Color3.fromRGB(230, 90, 90), Speed = Color3.fromRGB(80, 140, 230), Climb = Color3.fromRGB(90, 180, 90),
@@ -148,6 +147,7 @@ end
 -- api = { action = RoundAction remote, back(), flown() (after Save & fly), fly(loadout) (Studio only) }
 function Hangar.new(playerGui, api)
 	local cover, sheet = PaperUI.screen(playerGui, "HangarScreen", Shelf.bg)
+	local backdrop = cover:FindFirstChild("Backdrop") -- the cork: behind the binder only (the first page is the room)
 	local ui = HangarWidgets.new()
 	local image, words, button = ui.image, ui.words, ui.button
 	local content = Instance.new("Frame")
@@ -184,24 +184,23 @@ function Hangar.new(playerGui, api)
 	-- Phones: under Roblox's own buttons (top left) a finger opened Roblox's menu instead; Back drops below them.
 	PaperUI.phone(back, { Position = UDim2.fromOffset(140, 245), Size = UDim2.fromOffset(300, 130) }) -- (130: a 44-point tap on a small phone)
 
-	-- Tapping a cubby picks that build: the one you fly next (in the Range it swaps your plane).
-	local shelf = BuildShelf.new(sheet, Catalog, function(i)
-		if i == state.preset and not player:GetAttribute("SelectedClass") then return end
-		state.preset, state.trying, state.dropAsk = i, nil, nil
-		state.builder:reset(state.builds[i].loadout, i)
-		if state.range then api.action:FireServer("range", "load" .. i) else api.action:FireServer("selectPreset", i) end
+	-- Tapping a hung plane picks that build: the one you fly next (in the Range it swaps your plane). On the Presets
+	-- board it picks that ready-made plane (they can be flown but not changed).
+	local function pick(i)
+		if state.classes and not state.range then
+			local class = state.builds[i]
+			if not class or class.locked or class.id == player:GetAttribute("SelectedClass") then return end
+			state.preset = i
+			state.builder:reset(class.loadout, i)
+			api.action:FireServer("selectClass", class.id)
+		else
+			if not state.builds[i] or (i == state.preset and not player:GetAttribute("SelectedClass")) then return end
+			state.preset, state.trying, state.dropAsk = i, nil, nil
+			state.builder:reset(state.builds[i].loadout, i)
+			if state.range then api.action:FireServer("range", "load" .. i) else api.action:FireServer("selectPreset", i) end
+		end
 		render()
-	end)
-
-	-- The Presets shelf: ready-made planes you can fly but not change. Six cubbies, so narrower ones.
-	local classShelf = BuildShelf.new(sheet, Catalog, function(i)
-		local class = state.builds[i]
-		if class.locked or class.id == player:GetAttribute("SelectedClass") then return end
-		state.preset = i
-		state.builder:reset(class.loadout, i)
-		api.action:FireServer("selectClass", class.id)
-		render()
-	end, 300)
+	end
 	player:GetAttributeChangedSignal("SelectedClass"):Connect(function() if render and state.page == "shelf" then render() end end)
 	local function switchShelf(classes)
 		state.classes, state.builder, state.trying, state.dropAsk = classes, nil, nil, nil
@@ -216,6 +215,16 @@ function Hangar.new(playerGui, api)
 	end
 	-- Presets are the fixed planes, loadouts your own (in this code `class` is a preset and `preset` a saved loadout: the
 	-- save keeps its names).
+	local stage = HangarStage.new(cover, Catalog, {
+		pick = pick,
+		tab = function(presets) if presets ~= (state.classes == true) then switchShelf(presets) end end,
+		customize = function()
+			state.page, state.slot, state.trying, state.tryLook = "customize", state.classes and not state.range and "skin" or "body", nil, nil
+			require(script.Parent.Audio).opened("paper") -- the binder opens
+			render()
+		end,
+		rename = function() state.renaming = true; render() end,
+	})
 
 	local function choose(pick, ...)
 		state.builder.message = ""
@@ -637,7 +646,10 @@ function Hangar.new(playerGui, api)
 	local function screenName() return state.range and "range" or state.page == "customize" and "customize" or "hangar" end
 	render = function()
 		ui.begin()
-		shelf.frame.Visible, classShelf.frame.Visible = state.page == "shelf" and not state.classes, state.page == "shelf" and state.classes == true
+		local room = state.page == "shelf" and profile ~= nil
+		cover.BackgroundTransparency = room and 1 or 0
+		if backdrop then backdrop.Visible = not room end
+		if not room then stage.hide(); state.renaming = nil end
 		if not profile then ui.finish(); return end
 		-- Telemetry (Report): the page shown, and a card tried on that isn't yours yet (not in the Range: practice).
 		local part, look = state.trying, not state.trying and state.tryLook
@@ -677,15 +689,24 @@ function Hangar.new(playerGui, api)
 		if state.page == "shelf" then
 			local class = player:GetAttribute("SelectedClass")
 			local skin = Customize.shownSkin({ state = {}, profile = profile }) -- the skin you wear (nothing tried on here)
+			local ring -- the plane you fly: your class's on the Presets board, your picked build on your own (none while you fly a preset)
 			if classes then
-				local picked
-				for i, build in builds do if build.id == class then picked = i end end
-				classShelf.set(builds, picked, "Presets", Color3.fromRGB(120, 200, 255), skin)
-			else shelf.set(builds, not (class and not range) and state.preset or nil, range and "Range" or "Loadouts", range and RANGE_PINK or Color3.fromRGB(255, 215, 60), skin) end
-			if not range and not Root:GetAttribute("TutorialOpen") then
-				local other = button(content, "ShelfSwitch", Shelf.shelfTab, classes and "Loadouts" or "Presets", 440, 582, 320, 92, 0, function() switchShelf(not classes) end, 46)
-				other.ZIndex = 3
+				for i, build in builds do if build.id == class then ring = i end end
+			elseif not (class and not range) then ring = state.preset end
+			-- The easel's page: the same rows as the binder's stats paper (statSheet).
+			local stats, rows = Catalog:deriveStats(draft), {}
+			for i, entry in STATS do
+				local name, _, _, get, lo, hi, format = table.unpack(entry)
+				local value = get(stats)
+				rows[i] = { name = name, filled = math.clamp(math.ceil((value - lo) / (hi - lo) * 5), 1, 5), cells = 5, text = string.format(format, value) }
 			end
+			table.insert(rows, { name = "Weight", filled = stats.used_capacity, cells = math.max(stats.capacity, 1),
+				text = string.format("%d/%d", stats.used_capacity, stats.capacity), warn = stats.used_capacity >= stats.capacity })
+			stage.show({ builds = builds, ring = ring, classes = classes == true, range = range == true,
+				tabs = not range and not Root:GetAttribute("TutorialOpen"), skin = skin, draft = draft,
+				title = builds[state.preset].name, rows = rows, sign = classes and "Skins & trails" or "Customize",
+				-- Presets: what they are, written on the page under the rows.
+				note = classes and "Presets have fixed parts. You can wear skins and trails on them." or nil })
 			if range then
 				-- Purple, and under Back on a phone (Alan 2026-10-28: red and on top of the moved Back, it read as a second Back).
 				-- At the strip's own shape (1024 x 227), the words between its ends.
@@ -694,26 +715,17 @@ function Hangar.new(playerGui, api)
 				text.TextXAlignment = Enum.TextXAlignment.Center
 				if not text:GetAttribute("Fitted") then text:SetAttribute("Fitted", true); PaperUI.fitWords(text, 240) end
 			end
-			-- The name tape sits on the photo's paper, between its two bottom corner tapes (Alan 2026-11-09: no paper
-			-- hanging off another); the plane's view stops above it.
-			local TAPE = { PHOTO[1] + 140, 441, 500, 68 } -- the tape's own shape (984 x 134)
-			preview(draft, PHOTO, nil, nil, PHOTO[2] + PHOTO[4] * 0.87 - TAPE[2] + 6, nil, skin)
-			-- Presets: what they are, written on the stats paper under the rows (it floated on the cork).
-			statSheet(Catalog:deriveStats(draft), nil, 1535 - 316, 8, 632, "wide", -- centred over Customize
-				classes and "Presets have fixed parts. You can wear skins and trails on them." or nil)
-			if classes then
-				image(content, "NameTape", Assets.ingame.tapeLabel, table.unpack(TAPE)).ZIndex = 3
-				local buildName = words(content, "BuildName", builds[state.preset].name, TAPE[1] + 30, TAPE[2], TAPE[3] - 60, TAPE[4], 46)
-				buildName.ZIndex, buildName.TextXAlignment = 4, Enum.TextXAlignment.Center
-			else
-				nameTag(content, TAPE[1], TAPE[2], TAPE[3], TAPE[4], 46)
+			-- Renaming (the easel's name or pencil was tapped): the name tape comes up to type on, at the top so a phone's
+			-- keyboard doesn't cover it, and goes when the typing is done.
+			if state.renaming and not classes then
+				nameTag(content, 710, 70, 500, 68, 46)
+				local box = content:FindFirstChild("BuildName")
+				if box and not box:GetAttribute("Typing") then
+					box:SetAttribute("Typing", true)
+					box.FocusLost:Connect(function() state.renaming = nil; task.defer(render) end)
+					task.defer(function() if box.Parent then box:CaptureFocus() end end)
+				end
 			end
-			local open = button(content, "Customize", Shelf.buttonOrange, classes and "Skins & trails" or "Customize", 1235, 564, 600, PaperUI.isPhone() and 130 or 120, -1, function()
-				state.page, state.slot, state.trying, state.tryLook = "customize", classes and "skin" or "body", nil, nil
-				require(script.Parent.Audio).opened("paper") -- the binder opens
-				render()
-			end, 72)
-			open.ZIndex = 2
 			ui.finish()
 			return
 		end

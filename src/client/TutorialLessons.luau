@@ -370,9 +370,9 @@ Lessons.hangar={name="Hangar Tour",screen="HangarScreen",stay="range",ding="soft
   return false
  end,
  steps={
-  {text="This is your Hangar. Each cubby holds one of your planes.",gotIt=true,page="shelf",
-   update=function(ctx) ctx.spotlight("EndLeft","EndRight");return false end},
-  {text="Click the glowing cubby to pick that plane.",page="shelf",hint="Click the cubby in the bright frame.",
+  {text="This is your Hangar. Your planes hang on the board.",gotIt=true,page="shelf",
+   update=function(ctx) ctx.spotlight("Pick1","Pick5");return false end},
+  {text="Click the glowing plane to pick it.",page="shelf",hint="Click the plane in the bright frame.",
    update=watch(function(ctx,s)
     ctx.data.from=ctx.data.from or s.preset
     if s.preset~=ctx.data.from then return true end
@@ -381,7 +381,7 @@ Lessons.hangar={name="Hangar Tour",screen="HangarScreen",stay="range",ding="soft
   {text="Name it! Click the glowing pencil, type a name, press Enter.",key="Enter",pcKey=true,page="shelf",hint="Like the name? Press K to skip this step.",
    update=watch(function(ctx,s)
     local name=s.builds[s.preset].name;ctx.data.name=ctx.data.name or name
-    ctx.spotlight("NameTape","Rename")
+    ctx.spotlight("NameSpot","RenameSpot")
     -- Done on Enter, not when the save comes back (that takes a couple of seconds and the ding came late).
     local layer=ctx.player.PlayerGui:FindFirstChild("HangarScreen");local box=layer and layer:FindFirstChild("BuildName",true)
     local typed=box and not box:IsFocused() and box.Text:match("%S") and box.Text~=ctx.data.name
