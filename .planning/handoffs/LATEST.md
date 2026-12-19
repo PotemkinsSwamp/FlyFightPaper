@@ -1,6 +1,8 @@
 # Latest FlyFightPaper handoffs
 
-START HERE for [Flight Lab podium entrance](handoff-2026-12-18-second-map-lane-podium-entrance.md).
+START HERE for [Staged room transfers](handoff-2026-12-19-second-map-lane-staged-transfers.md) in ThreeMaps FlightTest.
+
+Previous [Flight Lab podium entrance](handoff-2026-12-18-second-map-lane-podium-entrance.md).
 
 Previous [Storm Chaser reward checks](handoff-2026-12-15-second-map-lane-title-rewards.md) in ThreeMaps FlightTest.
 
