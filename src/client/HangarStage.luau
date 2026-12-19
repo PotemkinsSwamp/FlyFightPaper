@@ -5,6 +5,7 @@
 -- picked one, aims the camera and catches the taps. The room is a set of its own, built on this screen only, far
 -- above the map, and the game's camera is lent to it while the page is up.
 local RunService = game:GetService("RunService")
+local UserInputService = game:GetService("UserInputService")
 local HttpService = game:GetService("HttpService")
 local Root = game.ReplicatedStorage.FlyFightPaper
 local Aircraft = require(Root.Shared.Aircraft)
@@ -21,6 +22,8 @@ local GAP = 3
 local BACK = 9 -- how fast a let-go plane turns back to how it sat (Alan: "it should snap back"); bigger is faster
 local TAP_MIN = 56 -- a tap area's smallest side, in pixels (a 44-point finger)
 local STEP = "HangarStage"
+local CORNERS = {}
+for _, x in { -1, 1 } do for _, y in { -1, 1 } do for _, z in { -1, 1 } do table.insert(CORNERS, Vector3.new(x, y, z)) end end end
 
 local Stage = {}
 
@@ -99,11 +102,13 @@ function Stage.new(cover, catalog, api)
 		end)
 	end
 
-	-- Tap areas: a flat rectangle in the room, seen from the room's camera, becomes an unseen button on the screen.
+	-- Tap areas: a flat rectangle in the room (or a whole box, when the size has a depth), seen from the room's camera,
+	-- becomes an unseen button on the screen.
 	local function rect(spot)
 		local lo, hi = Vector2.new(math.huge, math.huge), Vector2.new(-math.huge, -math.huge)
-		for _, corner in { Vector3.new(-1, -1, 0), Vector3.new(1, -1, 0), Vector3.new(-1, 1, 0), Vector3.new(1, 1, 0) } do
-			local at = camera:WorldToViewportPoint(spot.cframe * (corner * Vector3.new(spot.size.X / 2, spot.size.Y / 2, 0)))
+		local half = Vector3.new(spot.size.X, spot.size.Y, typeof(spot.size) == "Vector3" and spot.size.Z or 0) / 2
+		for _, corner in CORNERS do
+			local at = camera:WorldToViewportPoint(spot.cframe * (corner * half))
 			lo, hi = Vector2.new(math.min(lo.X, at.X), math.min(lo.Y, at.Y)), Vector2.new(math.max(hi.X, at.X), math.max(hi.Y, at.Y))
 		end
 		local middle, size = (lo + hi) / 2, hi - lo
@@ -149,9 +154,11 @@ function Stage.new(cover, catalog, api)
 		-- The wheel and, over it, the floating plane: each is dragged by itself.
 		local eye = camera.CFrame.Position
 		local top = set.stand:GetPivot().Position
-		local round = set.stand:GetExtentsSize()
+		-- The wheel's tap area is the whole wheel as the screen shows it, rim and all (Alan 2026-12-19: "anywhere you grab
+		-- the wheel, it should move").
+		local around, round = set.stand:GetBoundingBox()
 		local grabs = {
-			wheel = plate("Wheel", { cframe = CFrame.lookAt(top, Vector3.new(eye.X, top.Y, eye.Z)) * CFrame.Angles(-math.pi / 4, 0, 0), size = Vector2.new(round.X, round.Z * 0.9) }),
+			wheel = plate("Wheel", { cframe = around, size = round }),
 			plane = plate("Turn", { cframe = CFrame.lookAt(top + Vector3.new(0, GAP + set.heroSize * 0.3, 0), eye), size = Vector2.new(set.heroSize * 1.1, set.heroSize * 0.75) }),
 		}
 		grabs.wheel.ZIndex, grabs.plane.ZIndex = 1, 2
@@ -160,15 +167,19 @@ function Stage.new(cover, catalog, api)
 			grab:SetAttribute("Wired", true)
 			local function press(input) return input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch end
 			grab.InputBegan:Connect(function(input) if press(input) then held = { kind = kind, at = input.Position, input = input } end end)
-			grab.InputEnded:Connect(function(input) if held and (input == held.input or input.UserInputType == Enum.UserInputType.MouseButton1) then held = nil end end)
-			grab.InputChanged:Connect(function(input)
-				if not (held and (input.UserInputType == Enum.UserInputType.MouseMovement or input == held.input)) then return end
-				local dx, dy = (input.Position.X - held.at.X) * 0.015, (input.Position.Y - held.at.Y) * 0.015
-				held.at = input.Position
-				if held.kind == "wheel" then wheel += dx else own.turn += dx; own.tip += dy end -- (all the way over: no stop)
-			end)
 		end
 	end
+	-- A drag begun on the wheel or the plane follows the pointer wherever it goes, off the piece too (Alan 2026-12-19: a
+	-- wheel grabbed by its edge stopped the moment the pointer left it).
+	UserInputService.InputChanged:Connect(function(input)
+		if not (held and (input.UserInputType == Enum.UserInputType.MouseMovement or input == held.input)) then return end
+		local dx, dy = (input.Position.X - held.at.X) * 0.015, (input.Position.Y - held.at.Y) * 0.015
+		held.at = input.Position
+		if held.kind == "wheel" then wheel += dx else own.turn += dx; own.tip += dy end -- (all the way over: no stop)
+	end)
+	UserInputService.InputEnded:Connect(function(input)
+		if held and (input == held.input or input.UserInputType == Enum.UserInputType.MouseButton1) then held = nil end
+	end)
 
 	local function step(dt)
 		if not shown then return end
