@@ -6,6 +6,7 @@ affects. If a decision is reversed, add a new note and mark the old one "Replace
 Claude's own smaller calls waiting for Alan's review live in [STATE](../../state/STATE.md) under
 "Decisions to review". Back to [HOME](../HOME.md).
 
+- [2026-12-19 Steam: nothing in the game may look or sound like Roblox](2026-12-19-steam-nothing-of-roblox.md)
 - [2026-12-19 Steam: the plane's nose follows the cursor closer than on Roblox](2026-12-19-steam-nose-follows-closer.md)
 - [2026-12-19 Steam sells looks, boosts and Paper packs only; parts are reached by leveling up](2026-12-19-steam-sells-looks-boosts-and-paper-only.md)
 - [2026-12-19 The menu's hangar scene becomes the workshop: built as a 3D showroom, stats on an easel](2026-12-19-hangar-scene-becomes-the-workshop.md)

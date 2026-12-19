@@ -587,7 +587,7 @@ set and Update 1 has been updated to it ("I don't want to do that anymore until 
 | Achievements | None. The Roblox game has one badge, for beta testers | A list to design, then the Steam account |
 | Saves | A file on the PC, easy to edit for a cheater | Our bank service, with online play |
 | Our numbers (who plays, where they stop) | Thrown away, except the shop's own counts | A place to send them |
-| Phone and Roblox words | About ten notes still say "Tap ..." or "rejoin" | A word pass |
+| The release build's files | The code's own notes are in them: they name Roblox about 450 times and Alan about 1,250; the file's details say "DefaultCompany" | Take the notes out of the release build; the studio's name ([ruling](../decisions/2026-12-19-steam-nothing-of-roblox.md)) |
 | Languages | English only | Alan's choice of languages |
 | Flight Pass | Can be looked at; buying says "not out yet" | Its price and Update 1's final version |
 | Two sounds, and his ears on the rest | The "oof" and the cart's roll are made by computer | Recordings; he listens |
