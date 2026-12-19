@@ -70,24 +70,26 @@ and a Common one. No wings, unlike on Roblox: money buys no parts. Others: [THE 
 2. Yes: the skin unwraps and goes on the plane.
 3. Too few: the same click opens the packs under the title "130 more Stamps", with the smallest one that is enough marked, and after paying asks about that skin again.
 
-**The starter pack** opens a note with what is in it and the chest's chance of a Rare or better. Once it is paid the chest opens by itself.
+**The starter pack** has its own large page with everything in it; its button opens the payment, which also tells the chest's chance of a Rare or better. Once it is paid the chest opens by itself.
 
 **Paper packs** have their own tab with dollar prices: click, Steam's window, and the Paper is on your counter. No Stamps in between.
 
 **What we count:** packs seen, clicked and bought; "130 more Stamps" seen and followed. If few who follow it buy, the packs or prices are wrong, and we change those first.
 
-## Weekly deals: the plan, for his yes
-Nothing of this is built. What Alan decided: [the note](../decisions/2026-12-19-steam-shop-weekly-deals.md).
+## Weekly deals
+Built on Steam 2026-12-19; waiting for Alan's look. What he decided: [the note](../decisions/2026-12-19-steam-shop-weekly-deals.md). Pictures he approved:
+[Featured](../../.planning/steam-shop-concept/2-featured-starter-pack.jpg), [with the starter pack owned](../../.planning/steam-shop-concept/2-featured-pack-owned.jpg),
+[Deals](../../.planning/steam-shop-concept/3-deals-with-trails.jpg) ([the first try, skins only](../../.planning/steam-shop-concept/2-deals.jpg)).
 
 **What the player sees**
 1. Tabs: Featured, Deals, Chests, Boosts, Stamps, and Paper (where Paper packs are sold).
 2. **Featured:** this week's top deal, flying large over the crayon sky, live in 3D, with its usual price crossed out and the deal price on the green button. Below it the next two
    deals and the starter pack. Owns the starter pack: two wider cards.
-3. **Deals:** all eight, four across: skins and trails together. A trail's card has the word Trail in its corner and shows the trail large behind a small plane, as the hangar does. Point at a card and it lifts; click it and it opens large, like Featured. What you own says Owned.
+3. **Deals:** all eight, four across: skins and trails together. A trail's card has the word Trail in its corner and shows the trail large behind a small plane, as the hangar does. Point at a card and it gets a yellow crayon line and its plane turns a little; click it and it opens large, like Featured. What you have says "You own it" and goes to the end.
 4. One quiet line: "New deals on Monday". It is true, so it may stand there. All other skins and trails are one click away in the hangar at their usual price.
 5. The same thing costs the same everywhere: a deal also shows in the hangar, or somebody pays more there.
 
-**The discount: 25% (his number), proposed as it is**
+**The discount: 25%**
 
 | | Usual | Deal | What it fits |
 |---|---|---|---|
@@ -100,13 +102,17 @@ Nothing of this is built. What Alan decided: [the note](../decisions/2026-12-19-
 Others: League of Legends has exactly this, [15 skins a week, new on Monday, the old price struck through, 27 to 60% off](https://lolvalue.com/lol-skin-sale), and keeps its highest tier
 out of it. Valorant's [Night Market](https://wiki.playvalorant.com/en-us/Night.Market) gives 10 to 49%, without its two highest tiers. So 25% is modest; going up later is easy, going down is not.
 
-**The week's eight: five skins and three trails (proposed).** Skins: 1 Mythical, 2 Legendary, 1 Rare, 1 Common. Trails: 1 Legendary, 1 Rare, 1 Common (Mythical trails come with their
+**The week's eight: five skins and three trails.** Skins: 1 Mythical, 2 Legendary, 1 Rare, 1 Common. Trails: 1 Legendary, 1 Rare, 1 Common (Mythical trails come with their
 skin and are not sold). With 6, 9, 12 and 16 skins and 9, 10 and 8 trails for sale, nothing comes back sooner than four weeks. Three Mythicals a week would put each
 one on sale every other week, and then 940 is simply its price. Each skin spends most of its time at its usual price, so the crossed-out number stays true (the house rule, and in Europe
 [a law for goods](https://eur-lex.europa.eu/eli/dir/2019/2161/2028-09-20/eng): the lowest price of the last 30 days).
 
 **Who picks.** By sales, as he said: seven that the fewest players own, one that sells best, skins and trails alike. That needs many players' numbers, so a server. Until then the eight go round in a fixed order
-that every copy of the game works out from the date, the same for everyone.
+that every copy of the game works out from the date, the same for everyone, new ones on Monday at 12:00 UTC (`tests/play/deals.luau` in the Steam folder checks a year of them).
+
+**For Alan:** the 7,500 Paper pack for $6.99 gives less Paper a dollar (1,073) than the 5,000 pack for $3.99 (1,253); every other step up gives more. On Roblox it is the same: 549 Robux against 299.
+
+**What the new shop leaves out:** Today's parts and Your next part. Parts cost Paper and are bought in the hangar.
 
 **Why it should work** ([research](../research/PLAYER-PSYCHOLOGY-RESEARCH-2026-11-28.md)): a believable higher price beside the price (P3, medium proof) and a real end date with the prize in view (P5,
 medium). **What we count:** deals seen, opened, bought, per skin, next to the same skin sold at its usual price. If sales at the usual price fall by more than the deals bring in, make them

@@ -13,7 +13,8 @@ like overlay the skin on ... If we can make it look almost exactly like that, th
 - **Eight deals a week**, in place of a page with every skin: skins and trails (Alan, the same day: "deals should include trails too"). The usual price is crossed out, the deal price stands beside it.
 - **Featured shows the most valuable deals**: the top one large, the next two small, and the starter pack until the player owns it; after that only two small ones.
 - **Which ones:** the ones the fewest players own, plus one that sells best.
-- **Still his to settle:** the discount, how many Mythicals a week, and how many of the eight are trails. How it works and what is proposed: [the shop's plan](../plan/STEAM-SHOP-PLAN.md#weekly-deals-the-plan-for-his-yes).
+- **25% off, one Mythical a week, and the game's real planes and trails on the cards** (Alan, later the same day: "yes to 25% and one mythical, build the shop but use the actual planes and
+  trails"). How it works: [the shop's plan](../plan/STEAM-SHOP-PLAN.md#weekly-deals).
 
 ## Why
 A page with 43 skins is a list; eight with a date on them is a reason to look in every week. A skin few people own has more people left to buy it.
