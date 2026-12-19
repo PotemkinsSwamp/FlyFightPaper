@@ -1,6 +1,6 @@
 # Update 1 integration checklist
 
-**Vault only. No feature has release approval.** The playable files are test copies of an older build. Keep the current game as the base. Transfer one reviewed feature at a time. Never upload the combined test as First Fold.
+**Vault only. No feature has release approval.** ThreeMaps includes a pinned December 19 pre-beta snapshot. The smaller standalone trials have older dependencies. Keep the current game as the base. Transfer one reviewed feature at a time. Never upload the combined test as First Fold.
 
 ## Approved art
 

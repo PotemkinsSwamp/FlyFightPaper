@@ -52,7 +52,9 @@ return function()
         assert(s.awards.total==0,"XP is not an achievement")
         assert(s.slots==s.level-1 and s.levelPaper==s.slots*10)
         local price=holder.Data.paperMilli
-        local gift=apply({kind="dailyGift",day=now//86400,played=true})
+        local arrived=apply({kind="dailyGift",day=now//86400,played=true})
+        assert(arrived.type=="DailyGiftArrived" and holder.Data.paperMilli==price,"arrival queues the gift")
+        local gift=apply({kind="dailyGift",day=now//86400,claim=true})
         local daily=n>=9 and 110 or 100
         assert(gift.paper==daily and holder.Data.paperMilli-price==daily*1000,"daily gift")
         assert(commerce.dailyGiftReward(2,n).paper==(n>=9 and 138 or 125))

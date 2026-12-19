@@ -9,7 +9,7 @@ return function()
     local now=os.time()
     -- A short isolated round with a late cutoff, a service stop and a practice sample.
     local Match=require(game.ServerScriptService.FlyFightPaper.MatchService)
-    local participant={key="test",present=true,connected=true,qualified=true,kills=0,devFull=true,
+    local participant={key="test",wantedPaper=0,present=true,connected=true,qualified=true,kills=0,devFull=true,
         eligibleIntervals={},activityIntervals={}}
     local round={id="log",mode="FFA",participants={test=participant},endsAt=60}
     local engine=setmetatable({now=0,serial=1,seed=1,round=round,context={
@@ -206,7 +206,7 @@ return function()
         s.items[yarn]=true
         legacy.extensions.collectibles[yarn]=true
         Pass.logForMatch(legacy,now)
-        assert(not s.items[yarn] and not Looks.owns(legacy,yarn) and not Looks.wear(legacy,"",yarn,"early45"))
+        assert(not s.items[yarn] and not Looks.owns(legacy,yarn) and not Looks.wear(legacy,{"loadout1"},"",yarn,"early45"))
         s.stage,s.free,s.paid,s.xp=49,49,49,Pass.threshold[49]
         s.items.album_card_plush=true
         Pass.logForMatch(legacy,now)
@@ -230,9 +230,18 @@ return function()
     assert(finish.stage==50 and not finish.premium and Looks.owns(collector,rex))
     assert(Looks.owns(collector,snap))
     collector.extensions.flightPass=nil
-    local worn=assert(Looks.wear(collector,rex,snap,"rex50")).profile
-    assert(worn.looks.trail==snap and Looks.wear(collector,"",snap,"snap50"))
-    assert(worn.looks.skin==rex and schema.validate(worn,catalog))
+    local worn=assert(Looks.wear(collector,{"loadout1"},rex,snap,"rex50")).profile
+    assert(worn.looks.worn.loadout1.trail==snap and Looks.wear(collector,{"loadout1"},"",snap,"snap50"))
+    assert(not worn.looks.worn.loadout2 and worn.looks.worn.loadout1.skin==rex and schema.validate(worn,catalog))
+    do
+        local rules=require(root.Shared.ServiceRules)
+        assert(rules.onDesk(true,"loadout1","loadout1"))
+        assert(not rules.onDesk(true,"loadout2","loadout1"),"same parts do not mean same outfit")
+        local copy=assert(Looks.wear(worn,{"loadout2","loadout6"},rex,"","multi")).profile
+        assert(copy.looks.worn.loadout1.trail==snap and copy.looks.worn.loadout2.trail=="")
+        assert(copy.looks.worn.loadout6.skin==rex and schema.validate(copy,catalog))
+        assert(not copy.looks.worn.loadout3 and not worn.looks.worn.loadout6)
+    end
     local rush="toybox_rush_hour"
     local road=assert(Looks.item(rush))
     assert(Pass.rows[25][2].id==rush and road.premium and road.passStage==25 and not road.sold)
@@ -247,10 +256,10 @@ return function()
     local season25=test.extensions.flightPass
     season25.xp=Pass.threshold[25]-400
     Pass.match(test,now,{})
-    assert(season25.stage==24 and not Looks.owns(test,key) and not Looks.wear(test,key,"","early"))
+    assert(season25.stage==24 and not Looks.owns(test,key) and not Looks.wear(test,{"loadout1"},key,"","early"))
     Pass.match(test,now,{})
     assert(season25.stage==25 and not season25.premium and Looks.owns(test,key))
-    assert(not Looks.owns(test,rush) and not Looks.wear(test,key,rush,"free"))
+    assert(not Looks.owns(test,rush) and not Looks.wear(test,{"loadout1"},key,rush,"free"))
     for _,early in {true,false} do
         local driver=schema.defaults(catalog)
         Pass.match(driver,now,{})
@@ -266,10 +275,10 @@ return function()
         if not early then premium() end
         assert(run.stage==25 and Looks.owns(driver,rush))
         driver.extensions.flightPass=nil
-        local paired=assert(Looks.wear(driver,key,rush,"both")).profile
-        assert(paired.looks.skin==key and paired.looks.trail==rush and schema.validate(paired,catalog))
+        local paired=assert(Looks.wear(driver,{"loadout1"},key,rush,"both")).profile
+        assert(paired.looks.worn.loadout1.skin==key and paired.looks.worn.loadout1.trail==rush and schema.validate(paired,catalog))
     end
-    assert(Looks.wear(test,key,"","stage25").profile.looks.skin==key)
+    assert(Looks.wear(test,{"loadout1"},key,"","stage25").profile.looks.worn.loadout1.skin==key)
     test.extensions.flightPass=nil
     assert(Looks.owns(test,key) and schema.validate(test,catalog))
     local free=schema.defaults(catalog)
@@ -307,10 +316,10 @@ return function()
         if not early then advance("premium") end
         local paid=Pass.view(pilot,now)
         assert(album.apply(pilot,"plush:claw") and album.current(pilot)=="plush:claw")
-        assert(Looks.owns(pilot,plush) and Looks.wear(pilot,plush,"","plush50"))
+        assert(Looks.owns(pilot,plush) and Looks.wear(pilot,{"loadout1"},plush,"","plush50"))
         assert(paid.items[yarn] and Looks.owns(pilot,yarn))
-        local dressed=assert(Looks.wear(pilot,plush,yarn,"secret50")).profile
-        assert(dressed.looks.trail==yarn and schema.validate(dressed,catalog))
+        local dressed=assert(Looks.wear(pilot,{"loadout1"},plush,yarn,"secret50")).profile
+        assert(dressed.looks.worn.loadout1.trail==yarn and schema.validate(dressed,catalog))
         chestTotals(paid.stock,true)
         assert(paid.premium and paid.stock.golden_star==1 and paid.paper==11350)
     end

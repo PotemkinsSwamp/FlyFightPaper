@@ -10,7 +10,7 @@
 
 Finish each fresh stage with the [approved art step](assets/README.md#rebuild) before running it. Earlier cache instructions below describe the source studies. The [Cursed Plush sounds](cursed-plush/sound/README.md) use approved Roblox IDs.
 
-Run `python -B future/science-lab/rehearse.py --stage --three` in the sibling science-lab checkout. This stages the existing ThreeMaps trial. The --current switch in flight_test.py uses the pinned FirstFold-2019 source and classroom under Vault. It never follows later recording edits automatically. Update the baseline folder here and in the sibling refresh.py together for the next published build. Both use temporary accounts. The ordinary standalone profile build still uses its own source.
+Run `python -B future/science-lab/rehearse.py --stage --three` in the sibling science-lab checkout. This stages the existing ThreeMaps trial. The --current switch in flight_test.py uses the archived First Fold classroom under Vault. The final ThreeMaps step in the science-lab checkout applies the December 19 pre-beta changes through future/science-lab/prebeta.py. It includes the showroom, per-plane looks and the pit stop fix for identical builds. Run PassChecks and PerkChecks while on the level account at the main menu before joining. Both use temporary accounts. The ordinary standalone profile build still uses its own source.
 
 ## Flight log
 
