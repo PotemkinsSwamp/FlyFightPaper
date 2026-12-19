@@ -125,6 +125,20 @@
   friends", bottom right; Rewards bottom left; out of the hangar it is the plain strip again. A phone: "a gliding
   sheen" over each tappable thing "maybe like every like 10 seconds". And check every screen at an average window, not
   his wide one. My pick, for his review: Repair, when hurt, sits just above Invite friends, as a phone already has it.
+- **The Rewards strip is refused; the Treasure Map gets a toy chest; finished goals and the invite button say more
+  (Alan, 2026-12-18, after seeing the two corner buttons in his Play).** "I don't like the rewards button. I'm fine with
+  the invite friends button staying there." Instead: "a 3D model for the little treasure chest. Kind of by the today's
+  goals. Kind of a little bit spaced behind it. So you still see it on a regular window. You still see it on mobile. And
+  it kind of just like jumps and shakes a little bit every few seconds ... it highlights as well because you're able to
+  click on it and pulls up the rewards", with "a little hovering exclamation point over it. Whenever you do have a
+  reward to collect." The goals board: "something needs to happen on the board whenever one of them is completed. And
+  especially if a weekly one is completed, because that doesn't show your weekly ones. So something needs to happen
+  outside of the board." Invite friends: "it needs to follow like the main menu where it says bring a friend, see how it
+  works ... it shows you the chests ... how many chests you've had. If you press invite a friend in the hangar, it
+  should bring that up ... a condensed version of the other one that looks a little bit different. Maybe it just kind of
+  pops up above it, above the button ... maybe you click on another button that's in that little pop-up, and then you
+  invite your friends." How: "You create a concept image first, and then create a 3D model. Use Astra to create the 3D
+  model from Roblox parts." Built so far: the Rewards strip removed. The rest: concept picture, then a plan for his yes.
 - Props in the place file need his save go.
 
 - Order: concept pictures first (Alan, same day), then a desk-camera picture with the boards placed, then the camera, then
