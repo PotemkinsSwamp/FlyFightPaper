@@ -1,59 +1,75 @@
-# The shop on Steam: real money, Paper, and how to keep them apart
+# The shop on Steam: a bought coin, and Paper you earn
 
-**Status:** proposal of 2026-12-18, nothing built. Waiting for Alan's yes on the sorting, the prices and the Paper packs question.
-Why Steam works this way and the other routes: [Steam plan, section 6](STEAM-PLAN.md).
-
-Alan, 2026-12-18: "we have things that are sold only for money, like actual real dollars. And then we have things that you can buy from earning.
-And then we have paper packs, 2 times XP ... how do we manage that?"
+**Status:** second version of 2026-12-18, nothing built. Waiting for Alan's yes on the coin's name, the prices and starting to build.
+What he ruled: [a coin, not dollar prices](../decisions/2026-12-18-steam-coin-not-dollars.md). Why Steam: [Steam plan, section 6](STEAM-PLAN.md).
 
 ## The rule
-**Every card in the shop has one kind of price.** A dollar price means real money. A Paper price means earned by playing. No coin in between.
+**Two kinds of money, as on Roblox.** A coin you buy (what Robux is there), and Paper you earn by playing. Dollars show in one place only: where you buy coins,
+and on the starter pack.
 
-| What | Price | Why |
-|---|---|---|
-| Starter pack | dollars | the first-buy offer |
-| An exact skin, trail or emote | dollars | as on Roblox, where these are Robux only |
-| 2x XP and 2x Paper, by the hour | dollars, and also earned | Alan's rule of 2026-12-15 |
-| Parts and weapons | Paper | no paying to get a weapon early |
-| Chests | Paper, and earned | a chest is a game of chance, so never for dollars |
-| Paper packs | **open question, below** | |
+| What | Price |
+|---|---|
+| Coin packs, starter pack | dollars |
+| An exact skin, trail or emote | coins |
+| 2x XP and 2x Paper, by the hour | coins, and also earned |
+| Paper packs | coins |
+| Chests | coins or Paper, and also earned |
+| Parts and weapons | Paper only: no paying to get a weapon early |
 
-Level skips, forever-2x passes and parts for money stay out, as decided for Steam before.
+Level skips and forever-2x passes stay out, as decided for Steam before.
 
-## How it looks and works
-1. The same shop window with its tabs: Featured, Looks, Boosts, Parts, Chests. Dollar prices on one colour of plate, Paper prices on another with
-   the Paper picture, so nobody presses a money button by mistake.
-2. Press a dollar price: Steam's own window opens over the game with the price in the player's currency. They pay there. We never see a card.
-3. Steam puts the item on the player's Steam account and tells the game, which shows it being unwrapped. Cancel brings them back to the card.
+**The coin's name:** proposed **Lunch Money**. It is what a kid in a classroom would really spend, and it can't be mistaken for Paper. Others: Crayons, Stickers.
+(Gold stars already mean wins.)
 
-**Who keeps track.** Steam's item list holds everything bought with money: it can sell
-[single items and bundles](https://partner.steamgames.com/doc/features/inventory/schema), and boosts that are used up. No server of ours is needed for that
-([Valve](https://partner.steamgames.com/doc/features/inventory)). Paper, levels and parts stay in the game's own save. A new PC keeps what was bought.
-A save on somebody's PC can be cheated; the list at Steam can't be changed from the game.
+## What other games do (looked up 2026-12-18)
+- **A coin for single things is the norm.** 21 of the 50 most played games of 2023 had one
+  ([European consumer groups](https://www.beuc.eu/sites/default/files/publications/BEUC-X-2024-068_A_legal_assessment_of_premium_in-game_currencies.pdf)): V-Bucks,
+  Riot Points, Apex Coins; on Steam THE FINALS (Multibucks), Splitgate (Splitcoin), Brawlhalla (Mammoth Coins).
+- **It sells better.** In one test 92.3% of players said paying in real money hurts more than paying in a game's coin
+  ([Norway's consumer council](https://storage02.forbrukerradet.no/media/2024/08/get-played-240523-2.pdf)). That is also why these groups dislike it.
+- **Dollars show on packs.** [THE FINALS on Steam](https://store.steampowered.com/dlc/2073850/THE_FINALS/) sells its starter packs ($7.99, $9.99) and outfit sets
+  ($19.99) in dollars, each with coins inside.
+
+## How it works on Steam, without a server of ours
+1. Coins are an item on Steam's own list. THE FINALS sells its coin [that way](https://store.steampowered.com/itemstore/2073850/). Steam's window opens over the game,
+   the player pays there, and the coins are on their Steam account.
+2. Spending them is a swap that Steam does itself: "300 coins for this skin". The game asks, Steam checks the player has them, takes them and gives the skin, all or
+   nothing ([Valve: recipes that "can be securely called from the client"](https://partner.steamgames.com/doc/features/inventory/schema)).
+3. A chest for coins is opened by Steam too: it rolls the prize by our odds.
+4. Boosts and Paper packs are items that are used up; the game then starts the boost or adds the Paper to the save.
+
+Things bought with money can't be faked by changing a file on the PC. Paper, levels and parts sit in the save and can be. Without a server the game can't give out
+free coins as a reward, only sell them.
 
 ## Prices to start from
-Our approved Robux prices in dollars (400 Robux cost $4.99), rounded to Steam's usual endings. Valve keeps 30%.
+1 coin is about 1 cent. Our approved Robux prices in coins (1 Robux is about 1.25 coins), rounded.
 
-| Thing | Roblox | Steam, proposed | Others, looked up 2026-12-18 |
-|---|---|---|---|
-| Starter pack | 99 Robux ($1.25) | $4.99, with more in it | [THE FINALS](https://store.steampowered.com/dlc/2073850/THE_FINALS/) $7.99 and $9.99, [Splitgate](https://www.splitgate.com/news/splitgate-arena-reloaded-store-update/) $9.99, [Brawlhalla](https://store.steampowered.com/dlc/291550) $4.99 |
-| Skin: Common, Rare, Legendary, Mythical | 49, 199, 599, 999 | $0.99, $2.99, $6.99, $11.99 | Splitgate's legendary set of three weapons about $15; THE FINALS' outfit sets $19.99 |
-| Trail: Common, Rare, Legendary | 49, 149, 449 | $0.99, $1.99, $4.99 | none found |
-| Three 1-hour 2x boosts | 25 each | $1.99 | Halo Infinite: a [small boost pack](https://www.haloinfinitenews.com/consumables/0c011a18-0f27-4ee5-be51-0afe2d0bf803) for 200 credits, [about $2](https://www.windowscentral.com/halo-infinite-shop) (2021) |
+| Coin pack | Price | | Thing | Roblox | Coins |
+|---|---|---|---|---|---|
+| 100 | $0.99 | | Skin: Common, Rare, Legendary, Mythical | 49, 199, 599, 999 | 100, 300, 700, 1,200 |
+| 500 | $4.99 | | Trail: Common, Rare, Legendary | 49, 149, 449 | 100, 200, 500 |
+| 1,150 | $9.99 | | Three 1-hour 2x boosts | 25 each | 100 |
+| 2,400 | $19.99 | | Paper: 1,500, 5,000, 15,000 | 99, 299, 799 | 125, 375, 1,000 |
+| 6,250 | $49.99 | | Skin chest: Paper, Sticker, Blue Ribbon, Golden Star | 45, 135, 295, 539 | 60, 170, 375, 675 |
 
-Emotes follow the same conversion from their [Roblox prices](EMOTE-SHOP-PLAN.md). The starter pack's Skin Chest becomes a skin you can see, because a chest
-sold for money is paid chance. Proposed contents: one Rare skin with its trail, and three 1-hour 2x XP boosts (about $7 bought apart).
+The packs from 500 up are THE FINALS' own sizes and prices; the small 100 pack is
+[Splitgate's](https://www.splitgate.com/news/splitgate-arena-reloaded-store-update/), so nobody is stuck a few coins short. For scale: Splitgate's legendary set of three
+weapons is 1,550 of its coins (about $15).
 
-## The open question: Paper packs
-Paper buys chests, and chests are chance. Sell Paper for dollars and the chests become paid chance in a roundabout way, the thing that brings the 16 rating
-in most of Europe. So it is one or the other:
-- **A. No Paper packs (proposed).** Chests keep their Paper price. Who is in a hurry buys 2x Paper: that Paper still has to be flown for.
-- **B. Paper packs.** Then chests lose their Paper price and come only from play (missions, daily gift, levels).
+**Starter pack: $4.99**, once per player: what the Roblox one holds (wings, 1,500 Paper, an hour of 2x XP, a Paper Skin Chest) and 300 coins, enough for a Rare
+skin of their choice. Others: THE FINALS $7.99 and $9.99, Splitgate $9.99, [Brawlhalla](https://store.steampowered.com/dlc/291550) $4.99.
 
-Not settled by anything found: whether a paid 2x Paper boost counts too. Ask Valve's rating form when we fill it in.
+## Paid chests: the rating, and two countries
+Chests for coins bring a 16 rating in most of Europe. Alan: fine. A law is different from a rating, and two places have one:
+- **Belgium** treats paid chests as unlicensed gambling; big publishers switch them off there.
+- **Brazil** forbids them since 2026-03-17 in games that under-18s are likely to play, and allows a version without them
+  ([both, with sources](https://playpexo.com/are-loot-boxes-illegal-where-you-live)).
+
+So players there don't see coin prices on chests (and no Paper packs, since Paper buys chests). The Roblox game already has this switch. Read the rules again before
+release, they change every year.
 
 ## Building it
-1. **Now, without an account or money:** the whole shop with practice purchases. Press $2.99, a stand-in for Steam's window says no money is taken, the skin
-   is yours in that save. Seen, tapped and bought are counted, as for every offer.
+1. **Now, without an account or money:** the whole shop with practice coins. A stand-in for Steam's window says no money is taken; coins arrive, buy things, and what you
+   buy is yours in that save. Seen, tapped and bought are counted, as for every offer.
 2. **Later:** the same buttons connected to Steam. Needs Alan's Steamworks account and the $100 fee. Valve lets our own team test purchases
-   [without being charged](https://partner.steamgames.com/doc/api/ISteamInventory) before release.
+   [without being charged](https://partner.steamgames.com/doc/api/ISteamInventory) before release. Valve keeps 30% of every sale.

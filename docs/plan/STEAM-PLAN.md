@@ -311,10 +311,10 @@ Everything else Roblox gave us for free: [the list](STEAM-ROBLOX-GAPS.md).
 player's own Fortnite outfit.
 
 ## 6. Free to play: looks and XP boosts
-**How the shop handles dollars and Paper side by side, with first prices:** [the Steam shop plan](STEAM-SHOP-PLAN.md) (proposal, 2026-12-18).
+**The shop itself (a bought coin beside Paper, prices, chests, countries):** [the Steam shop plan](STEAM-SHOP-PLAN.md).
 
-**What goes from the Roblox shop:** buying parts or weapons early, level skips, forever 2x passes, Paper packs, the
-starter pack with parts in it, and paid chests. **What stays earned:** every part and weapon, through levels and Paper.
+**What goes from the Roblox shop:** buying parts or weapons early, level skips and forever 2x
+passes. (Paper packs, the starter pack and paid chests may stay since [Alan's ruling of 2026-12-18](../decisions/2026-12-18-steam-coin-not-dollars.md).) **What stays earned:** every part and weapon, through levels and Paper.
 
 **What we can sell:** plane skins, trails, student outfits, desk and hangar decorations, emotes for the winners' stand,
 launch-throw styles, fold effects (what happens to a plane you fold), and later a season pass with looks in it.
@@ -337,7 +337,7 @@ from things like missions and levels. Probably not for Paper. That is what other
 stronger. Plenty of free boosts keep that fair. Prices come later, next to what these games charge.
 
 **How buying works on Steam**
-1. The shop shows prices in real money, in the player's own currency.
+1. Coin packs and the starter pack show real money, in the player's own currency; everything else costs coins or Paper.
 2. They click Buy. Steam's own window opens over the game, and they pay with their Steam Wallet or card. We never see a
    card number.
 3. Valve tells our bank it is paid, and the bank hands over the item
@@ -349,19 +349,17 @@ stronger. Plenty of free boosts keep that fair. Prices come later, next to what 
 | Way | What it is | What we need |
 |---|---|---|
 | **[Steam's own inventory and item shop](https://partner.steamgames.com/doc/features/inventory)** (my pick) | Steam keeps the list of what each player owns, the prices and the [shop page](https://partner.steamgames.com/doc/features/inventory/itemstore). Players could trade later, if we ever want that | No server for the buying itself. Without one the game can't hand out a chosen item for free, only by Steam's own rules |
-| [Our own shop](https://partner.steamgames.com/doc/features/microtransactions) | Our shop asks Steam for the money, then we hand over the item. Also the way to sell a coin in packs | An online server of ours that is always on, and we keep the books |
+| [Our own shop](https://partner.steamgames.com/doc/features/microtransactions) | Our shop asks Steam for the money, then we hand over the item. Also the way to give out free coins as a reward | An online server of ours that is always on, and we keep the books |
 | [DLC](https://partner.steamgames.com/doc/store/application/dlc) | An add-on on the store page | Nothing, but Valve itself says looks and coins are better sold the other two ways |
 
-**A coin in packs or plain money?** Steam allows both. Plain money is my pick: one step instead of two, no left-over coins, and the
-European Union's 2025 [guidance](https://techinsights.linklaters.com/post/102k6t4/game-changer-eu-introduces-consumer-protection-guidance-for-in-game-virtual-curr)
-(advice, not law) wants the real price beside every coin price and no packs that don't fit the items. Paper stays what you earn by playing.
-Refunds on things bought inside a game are [our choice](https://store.steampowered.com/steam_refunds/). Not found: a lowest price for an item.
+**A coin in packs, not dollar prices** (Alan, 2026-12-18). Steam's own inventory can hold and spend it, so it needs no server of ours either. The European Union's 2025
+[guidance](https://techinsights.linklaters.com/post/102k6t4/game-changer-eu-introduces-consumer-protection-guidance-for-in-game-virtual-curr) (advice, not law) wants
+the real price beside every coin price. Refunds on things bought inside a game are [our choice](https://store.steampowered.com/steam_refunds/). Valve has a pretend mode
+for testing purchases.
 
-Valve has a pretend mode for testing purchases. I would price in plain dollars, not in a made-up coin: simpler, and
-easier to trust. Paid random chests stay out: new games with them get a
-[16 rating in most of Europe](https://www.reedsmith.com/articles/pegi-launches-interactive-risk-categories-overhauls-age-ratings-for-loot-boxes-in-game-spending-and-communication-features/),
-and New York [sued Valve](https://ag.ny.gov/press-release/2026/attorney-general-james-sues-game-developer-promoting-illegal-gambling-through)
-over them in February 2026.
+Paid random chests bring a [16 rating in most of Europe](https://www.reedsmith.com/articles/pegi-launches-interactive-risk-categories-overhauls-age-ratings-for-loot-boxes-in-game-spending-and-communication-features/)
+(fine with Alan), and New York [sued Valve](https://ag.ny.gov/press-release/2026/attorney-general-james-sues-game-developer-promoting-illegal-gambling-through)
+over its own in February 2026: look at that case again before release.
 
 Things bought on Roblox don't move to Steam: different shops, different companies. Say so plainly from day one.
 
