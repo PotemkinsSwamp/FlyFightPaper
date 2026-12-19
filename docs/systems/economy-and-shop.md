@@ -22,6 +22,21 @@ and the seven deal products. Nobody has pressed a Robux button on it yet.
 - **Not built:** a discount that follows the sales. Each other price needs seven more products; worth it once there are sales to read.
 - **Try it:** Dev > Rewards > **Next week (shop deals)**.
 
+## Boosts you keep (2026-12-19)
+Alan: "You should get to choose when you apply them" ([decision](../decisions/2026-12-19-boosts-wait-until-you-use-them.md)). In First Fold's code, not published.
+[Pictures](../../.planning/boosts/2-page-one-running.jpg).
+- **Every timed boost is kept first**, wherever it came from: the gift calendar, the Treasure Map and its wheel, the starter pack, a friend, the shop. The save
+  holds how many of each kind and length (`keptBoosts`, `xp_900` = 15 minutes of 2x XP; names made and read by `CommerceRules.boostKey` / `boostOf`).
+- **"You got a boost!"** asks Use now or Keep, over the menu it came in at, once the prize's own show is over; several at once make one note. Never over a match.
+- **The Boosts page** (`BoostsScreen`): what is running with its time, then a card per kind and length with its count and Use; ten to a page. Doors: the main
+  menu's Boosts strip and the in-match Menu's, each with a green count (green = ready to use; red marks are things to collect). Get more opens the shop's Boosts.
+- **Use** (`useBoost`: one name, or up to 20 at once for "Use all now") takes one off the save and adds its time to the running clock in the same save change.
+  The clock itself did not change ([below](#offline-pausing-timer)).
+- **"2x forever" owners** never hold a boost of that kind: one that arrives, however late, pays Paper instead, and buying the pass turns the kept ones into Paper.
+- **Counted:** `Boosts` (Step - kept / used, kind, length) and `BoostNote` (seen / used / kept). Watch used against kept.
+- **Try it:** the dev switch to the level account (Alan's own Roblox account owns both passes, so on it every boost turns into Paper), then Dev > Rewards >
+  **Get two boosts**.
+
 ## Classroom treasure chests
 
 The **Chests** tab in the Shop sells four Skin chests and four Trail chests. Each card's blue sticker, and a slip over Buy with Robux, names its best prize with at least a 1-in-5 chance and its Robux price ([decision](../decisions/2026-12-13-chests-show-their-best-prize.md)). Tap a chest to inspect its possible prizes. Rarity dividers show the total chance of each tier. Each prize has its own chance, duplicate refund and collection status. The brown Paper price and green Robux button open separate confirmation pages. You can also reach these choices through Customize in the Hangar. Each opening draws one prize. A Mythical skin also grants its matching trail.
@@ -294,8 +309,8 @@ bonus does not apply to the starter bundle, daily gifts or other purchased Paper
 
 The starter bundle gives Swept Wings (`wings_1`), 1,500 purchased Paper, 3,600 seconds of 2x XP and a Paper Skin chest together in one
 save operation. Its card shows the real total crossed out (218 R$: 49 + 99 + 25 + 45, added up from the live prices;
-[real prices only](../decisions/2026-11-25-real-prices-only.md)). Owning the wings already is fine. An in-flight receipt after a permanent XP upgrade adds dormant
-XP time, just like a paid timed boost. The offer starts on the first server load that sees no saved start time and
+[real prices only](../decisions/2026-11-25-real-prices-only.md)). Owning the wings already is fine. Its hour of 2x XP is
+[kept until used](#boosts-you-keep-2026-12-19); with 2x XP forever it pays Paper, like any timed boost. The offer starts on the first server load that sees no saved start time and
 lasts 259,200 real seconds, including time away. It never restarts. It is offered only before any purchase, with
 no receipt history or permanent pass, and only once. An expired or previously used offer cannot open checkout;
 a paid receipt still grants the entire bundle after expiry or a racing purchase. The practice shop applies the
@@ -344,9 +359,9 @@ accept `starter_pack`, `paper_jar` and both new pack keys. Successful claims rep
 claim says "Already claimed today. Come back tomorrow." An unavailable starter offer says "The starter pack has ended."
 An empty jar says "Your Paper jar is empty. Play a match to fill it."
 
-Same-resource multipliers cap2×. Timed purchases add duration; five hours is not a balance cap. Permanent
-ownership disables new same-resource timed offers. On permanent upgrade retain remaining seconds dormant,
-explain no additional multiplier or automatic refund, and resolve already-in-flight receipts. No changing
+Same-resource multipliers cap2×. Timed purchases are kept and add their duration when used; five hours is not a balance cap. Permanent
+ownership disables new same-resource timed offers. On permanent upgrade retain running seconds dormant,
+turn kept boosts of that kind into Paper, explain no additional multiplier or automatic refund, and resolve already-in-flight receipts. No changing
 benefits because a player previously spent more. Native price display must use actual platform product info
 when live commerce is eventually authorized [P8]. Do not invent a dollars-per-Robux conversion.
 
@@ -418,7 +433,7 @@ These 15 offers use benefit `gift`, with no amount field; the base catalog suppl
 |---|---|
 | `giftCheck`, positive friend user ID | `GiftCheck` JSON: `{id,status,waiting,ownsXP,ownsPaper}`. Status is `self`, `not_friend`, `not_played`, `full`, `busy`, `error` or `ok`. One saved-profile read after friendship passes; waiting counts only gift messages. Checks are limited to one per giver every two seconds and remembered per friend for 120 seconds. |
 | `buyGift`, `{friend=userId,key=baseKey}` | Refreshes an absent/expired check, refuses its failed status or a boost covered forever, then sends a practice gift or prompts the separate live gift product. Display names use Roblox UserService with `Your friend` as fallback. |
-| `giftSeen`, count | Removes that many entries from the session inbox; granted Paper and boost time stay granted. |
+| `giftSeen`, count | Removes that many entries from the session inbox; granted Paper and boosts stay granted. |
 
 Live checkout remembers `{friend,friendName,key,at}` only in server memory. A matching receipt less than an hour
 later sends ProfileStore's gift message before recording `giftSent` on the giver, then waits for the giver's
@@ -461,7 +476,7 @@ retained default; loading, transfer gaps and unavailable profile recovery do not
 is not this game's online session. Maintain separate durable remaining-second balances, not expiry dates.
 
 Product wording example: “2× XP — 30 online minutes. Doubles earned XP. Pauses when you leave this game;
-time in its menus still counts. Additional purchases add time, not a larger multiplier.” Use matching earned-
+time in its menus still counts. It starts when you use it; another one adds time, not a larger multiplier.” Use matching earned-
 Paper language. Show calm remaining-time indicators, not pressure to stay online. Purchased Paper is excluded.
 
 ## Delivery and operational boundaries
@@ -579,7 +594,8 @@ and applicable permissions are verified. Mock UI is unambiguously development-on
 | `src/client/EmoteShop.luau` | The Emotes page: the box TV your character plays an emote on, the Leader and Runner-up cards with Robux prices, the Robux button (Studio practice until sales go live), Use ([plan and what is built](../plan/EMOTE-SHOP-PLAN.md)) |
 | `src/shared/EmoteRules.luau` | Winners' emote catalog, tier prices, ownership and wear rules |
 | `src/generated/Emotes.luau` | Game copy of `config/emotes.json`, produced by `tools/generate_config.py` |
-| `src/shared/BoostClock.luau` | 2x boost timers (count only while online) |
+| `src/shared/BoostClock.luau` | The running 2x time (counts only while online); kept boosts join it when used |
+| `src/client/BoostsScreen.luau` | The Boosts page, its counts on the menus, and the "Use now or Keep" note ([above](#boosts-you-keep-2026-12-19)) |
 | `src/server/HangarService.luau` | Buying parts, buying and wearing emotes, the practice shop |
 | `src/client/ShopScreen.luau` | The shop: its tabs and pages, the live planes, the gift note ([above](#the-shop-screen-and-its-weekly-deals-2026-12-19)) |
 | `src/client/PaperPieces.luau` | The shop's drawn papers: strips, cards, the big sheet, crossed-out prices, never stretched; `tools/art/shop_papers.py` cuts them from `assets/ui/shopdeals` (the Steam shop's drawings) |

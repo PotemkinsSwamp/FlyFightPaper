@@ -15,6 +15,7 @@ local EmoteShop=require(script.Parent.EmoteShop)
 local Prices=require(game.ReplicatedStorage.FlyFightPaper.Shared.RobuxPrices) -- the shop switch
 local MissionsScreen=require(script.Parent.MissionsScreen)
 local TreasureMap=require(script.Parent.TreasureMap)
+local Boosts=require(script.Parent.BoostsScreen)
 local DailyGiftScreen=require(script.Parent.DailyGiftScreen)
 local Clock=require(Root.Shared.DevClock)
 local WaitScreen=require(script.Parent.WaitScreen)
@@ -68,8 +69,9 @@ function Menu.start()
  end
  player:GetAttributeChangedSignal("PlaytimeReady"):Connect(showCount)
  local state={screen="home",snapshot=nil,profile=nil,overlay=false,lastPhase=nil}
+ local fresh={} -- boosts that came in since the last "Use now or Keep": name -> how many (newBoosts)
  local Audio=require(script.Parent.Audio)
- local OPENS={missions="paper",gift="paper",playtime="paper",shop="board",chests="board",emotes="cart"} -- (Menu.show)
+ local OPENS={missions="paper",gift="paper",boosts="paper",playtime="paper",shop="board",chests="board",emotes="cart"} -- (Menu.show)
  require(script.Parent.FriendsTag).start(player.PlayerGui,function()return state.tagWhere end) -- (where: set by render)
  local render
  local function overlay(open)
@@ -93,6 +95,7 @@ function Menu.start()
   missions=function()Menu.show("missions")end,
   emotes=function()Menu.show("emotes")end, -- the Emotes page (docs/plan/EMOTE-SHOP-PLAN.md)
   rewards=function()Menu.show("playtime")end, -- the Treasure Map
+  boosts=function()Menu.show("boosts")end,
   chests=function()Menu.show("chests")end, -- the board's chest: the chest shelf over the menu
  })
  -- Settings is an overlay (Alan 2026-12-14): X goes back to the screen it was opened over (the main menu, the pause
@@ -128,6 +131,7 @@ function Menu.start()
  local pauseScreen=PauseScreen.new(gui.Parent,{
   resume=function()if state.under then back() else overlay(false) end end,
   hangar=function()Menu.show("hangar")end,
+  boosts=function()Menu.show("boosts")end,
   settings=function()Audio.opened("paper");state.screen="settings";render()end,
   tutorial=function()Tutorial.choose(function()overlay(false)end)end, -- the Training board
   leave=function()if not Tutorial.quit() then action:FireServer("withdraw",true) end;overlay(false);home()end,
@@ -167,7 +171,11 @@ function Menu.start()
   save=function()action:FireServer("claimDailyGift","save")end,
   drop=function()action:FireServer("claimDailyGift","drop")end})
  local chestsScreen=ChestsScreen.new(gui.Parent,{action=action,back=function()home()end})
- local paper={home=board,settings=settingsScreen,hangar=hangarScreen,pause=pauseScreen,shop=shopScreen,emotes=emoteScreen,queued=waitScreen,missions=missionsScreen,playtime=mapScreen,gift=giftScreen,chests=chestsScreen}
+ -- The boosts you have (Alan 2026-12-19): over the main menu, or over the Menu's clipboard in a match; X goes back to it.
+ local function useBoost(key)action:FireServer("useBoost",key)end
+ local boostsScreen=Boosts.new(gui.Parent,{use=useBoost,back=function()home()end,
+  shop=Prices.selling and function()player:SetAttribute("MenuMessage",nil);Menu.show("shop",false,"Boosts")end or nil}) -- (its answer to Use is not the shop's news)
+ local paper={home=board,settings=settingsScreen,hangar=hangarScreen,pause=pauseScreen,shop=shopScreen,emotes=emoteScreen,queued=waitScreen,missions=missionsScreen,playtime=mapScreen,gift=giftScreen,chests=chestsScreen,boosts=boostsScreen}
  Unlock.start({
   seen=function(level)action:FireServer("unlocksSeen",level)end,
   seenLevel=function()return state.profile and state.profile.unlocksSeen or 0 end,
@@ -184,7 +192,7 @@ function Menu.start()
   if player:GetAttribute("InMatch") and not state.overlay then overlay(true) end
   state.under=nil
   if screen=="hangar" then hangarScreen.open(page,slot,part) end
-  if (screen=="missions" or screen=="gift" or screen=="hangar") and state.screen~=screen then player:SetAttribute("MenuMessage",nil) end
+  if (screen=="missions" or screen=="gift" or screen=="hangar" or screen=="boosts") and state.screen~=screen then player:SetAttribute("MenuMessage",nil) end
   -- Its opening sound, by what the page is made of (Audio.opened); not on the way back from the Gift Calendar to the map.
   local sound=screen=="hangar" and (page=="customize" and "paper" or "board") or OPENS[screen]
   if sound and state.screen~=screen and state.screen~="gift" then Audio.opened(sound) end
@@ -209,6 +217,7 @@ render=function()
    or key=="gift" and (state.giftFrom and paper[state.giftFrom] or not state.fromDesk and paper.home)
    -- Missions and the Treasure Map are overlays too (Alan 2026-12-04): the main menu stays behind them, dimmed.
    or (key=="missions" or key=="playtime" or key=="chests") and not state.fromDesk and paper.home
+   or key=="boosts" and (inMatch and pauseScreen or paper.home)
    -- Settings shows over what it was opened from (Alan 2026-12-14): the Hangar under the pause menu, the main menu, or
    -- in a match the live game (the pause clipboard steps aside).
    or key=="settings" and (state.under and paper[state.under] or not inMatch and paper.home)
@@ -224,6 +233,7 @@ render=function()
    if current~=state.drawn or not ChestOpening.busy() then state.drawn=current;current.update(player,state.profile,snap) end
    current.frame.Visible=true
   end
+  state.shows=current and key or nil -- (which screen is up: offerBoosts)
   Report.screen(not current and "game" or key=="hangar" and hangarScreen.screen() or key) -- telemetry: seconds on each screen, shop visits
   FirstVisit.atMenu=current==board and not BetaWelcome.showing() -- the arrow at Play shows only with nothing over the main menu
   -- Things unlocked and not yet opened: the backpack when the main menu shows (Alan 2026-11-11: not the in-match menu).
@@ -232,7 +242,33 @@ render=function()
   -- A friend's invite: the welcome note first (once), then the gifts.
   if current and key=="home" and not Tutorial.arriving and not Unlock.playing() then InviteWelcome.offer();if not InviteWelcome.showing() then GiftMoment.offer() end end
   -- Rewards kept for the player (missions nobody claimed), then chests still waiting in the Hangar (Alan 2026-12-04).
-  if current and key=="home" and not Tutorial.arriving and not Unlock.playing() and not InviteWelcome.showing() and not GiftMoment.playing() and not ChestOpening.busy() then RewardNotice.offer(state.profile) end -- (one pop-up at a time: a note waits for the chest prize to be put away)
+  if current and key=="home" and not Tutorial.arriving and not Unlock.playing() and not InviteWelcome.showing() and not GiftMoment.playing() and not ChestOpening.busy() and not Boosts.asking() and not next(fresh) then RewardNotice.offer(state.profile) end -- (one pop-up at a time: a note waits for the chest prize to be put away)
+ end
+ -- A boost that just came in (a gift, a prize, a buy) asks "Use now" or "Keep" (Alan 2026-12-19), over the menu it came in
+ -- at, once the prize's own show is over. Not over the Menu's clipboard in a match: it waits for the next menu.
+ local function offerBoosts()
+  local key=state.shows
+  if not key or key=="pause" or key=="queued" or Tutorial.arriving or Boosts.asking() or Unlock.playing() or InviteWelcome.showing() or GiftMoment.playing()
+   or ChestOpening.busy() or BetaWelcome.showing() or mapScreen.busy() or giftScreen.busy() or RewardNotice.showing() then return end
+  local new,kept={},state.profile and state.profile.keptBoosts or {}
+  for boost,n in fresh do new[boost]=math.min(n,kept[boost] or 0);if new[boost]==0 then new[boost]=nil end end -- (used meanwhile)
+  table.clear(fresh)
+  if key~="boosts" then Boosts.ask(gui.Parent,Boosts.list(new),{use=useBoost}) end -- (the Boosts page shows them itself)
+ end
+ local function newBoosts(profile,before)
+  local total=0
+  for boost,n in profile.keptBoosts or {} do
+   total+=n
+   if before and n>(before[boost] or 0) then fresh[boost]=(fresh[boost] or 0)+n-(before[boost] or 0);state.freshAt=os.clock() end
+  end
+  player:SetAttribute("KeptBoosts",total)
+  if next(fresh) and not state.offering then
+   state.offering=true
+   task.spawn(function() -- (half a second with nothing more: several prizes taken at once make one note)
+    while next(fresh) do task.wait(.3);if os.clock()-state.freshAt>.5 then offerBoosts() end end
+    state.offering=false
+   end)
+  end
  end
  -- Menu.pause: the Menu button's job, also for the Range's crosshair-as-cursor (RangeBoard).
  -- The pause clipboard's opening sound: only when it really opens (in a match, with no menu up).
@@ -259,7 +295,7 @@ render=function()
  local function account() return tostring(player:GetAttribute("DevAll"))..tostring(player:GetAttribute("TestAccount")) end
  local devAll=account()
  Root:WaitForChild("ProfileView").OnClientEvent:Connect(function(profile)
-  local oldLooks=state.profile and state.profile.looks
+  local oldLooks,oldBoosts=state.profile and state.profile.looks,state.profile and state.profile.keptBoosts
   local previous=state.profile and state.profile.chests
   state.profile=profile;Options.apply(profile.settings)
   missionsWaiting=MissionsScreen.waiting(profile.missions);showCount()
@@ -315,6 +351,7 @@ render=function()
   -- already being shown, and the Dev menu's account buttons, which owns every look at once (Alan 2026-12-09: it walked
   -- him through every trail's unlock screen).
   local switched=account()~=devAll;devAll=account()
+  newBoosts(profile,not switched and oldBoosts or nil)
   if oldLooks and profile.looks and not switched then
    local fresh,withSkin={},{}
    for id,owned in profile.looks.owned do
@@ -393,7 +430,7 @@ render=function()
   end)
  end)
  if autoPlay then task.defer(function() Loading.town(function()action:FireServer("join")end) end) end
- player:GetAttributeChangedSignal("InMatch"):Connect(function()if player:GetAttribute("InMatch") then Tutorial.arriving=false end;state.screen="home";state.overlay=false;Root:SetAttribute("OverlayOpen",false);render()end)
+ player:GetAttributeChangedSignal("InMatch"):Connect(function()if player:GetAttribute("InMatch") then Tutorial.arriving=false;Boosts.dismiss() end;state.screen="home";state.overlay=false;Root:SetAttribute("OverlayOpen",false);render()end)
  -- (never stuck without a menu: if the lesson hasn't started in 20 s, the menu shows after all)
  if Tutorial.arriving then task.delay(20,function() if Tutorial.arriving then Tutorial.arriving=false;render() end end) end
  player:GetAttributeChangedSignal("ProfileStatus"):Connect(render)

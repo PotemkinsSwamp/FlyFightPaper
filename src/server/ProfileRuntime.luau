@@ -372,10 +372,11 @@ end
 -- tested. Its unlocks count as opened (Alan 2026-11-12: the unsaved test account opened a 34-item backpack every Play;
 -- test the backpack with the DevUnlock / DevLevelUp attributes, UnlockMoment.luau).
 -- A level account (Alan 2026-11-12, to see the buy buttons): workspace DevAccountLevel (default 12) and DevAccountPaper
--- (default 3,000): that level, only its free gear, that Paper.
+-- (default 3,000): that level, only its free gear, that Paper, no boosts and no "2x forever" passes (the maker's own Roblox
+-- account owns both, so without this a boost could never be seen waiting in Studio; checkPasses leaves it alone too).
 -- Alan's Studio-only dev button (DevTools) switches between them in Play; the level account comes back as he left it.
 local TEST_PAPER=100000*Economy.MILLI
-local KEPT={"xpMilli","paperMilli","unlocksSeen","ownership","presets","looks"}
+local KEPT={"xpMilli","paperMilli","unlocksSeen","ownership","presets","looks","boosts","keptBoosts"}
 local function xpFor(want) -- the least XP that is this level
  local lo,hi=0,1e12
  while lo<hi do local mid=(lo+hi)//2; if (Economy.levelForXP(mid) or 1)>=want then hi=mid else lo=mid+1 end end
@@ -394,18 +395,24 @@ end
 function Runtime:devAccount(e,everything)
  local data=e.profile.Data
  if everything then
-  if e.player:GetAttribute("DevAll")==false then e.devLevel={};for _,key in KEPT do e.devLevel[key]=data[key] end end
+  if e.player:GetAttribute("DevAll")==false then
+   e.devLevel={};for _,key in KEPT do e.devLevel[key]=data[key] end
+   data.boosts,data.keptBoosts=e.devBoosts[1],e.devBoosts[2]
+  end
   self:unlockEverything(data)
  elseif e.devLevel then
+  e.devBoosts={data.boosts,data.keptBoosts}
   for _,key in KEPT do data[key]=e.devLevel[key] end
  else
   local fresh=Schema.defaults(self.catalog)
+  e.devBoosts={data.boosts,data.keptBoosts};data.boosts,data.keptBoosts=fresh.boosts,fresh.keptBoosts
   local lo=xpFor(math.clamp(math.floor(tonumber(workspace:GetAttribute("DevAccountLevel")) or 12),1,50))
   data.xpMilli=lo;data.paperMilli=math.floor(tonumber(workspace:GetAttribute("DevAccountPaper")) or 3000)*1000
   data.unlocksSeen=math.max(1,Economy.levelForXP(lo) or 1);data.ownership=fresh.ownership;data.presets=fresh.presets;data.looks=fresh.looks
  end
  if not everything then e.devLevel=nil end
  e.player:SetAttribute("DevAll",everything)
+ self.service:restartClock(e.account)
 end
 function Runtime:devSwitch(player)
  local e=self.entries[player]

@@ -851,16 +851,20 @@ function Spec.run()
   local replay=service:apply("user",assert(service:prepare("user",{kind="receipt",receiptId="saved_1",grant={kind="purchasedPaper",wholePaper=1000}})))
   assert(replay.status=="ok" and replay.value.type=="ReceiptAlreadyGranted" and profile.Data.paperMilli==1234567)
  end)
- test("verified timed receipts share the boost clock and preserve dormant permanent-resource time",function()
-  for _,resource in ipairs({"xp","paper"}) do
-   local service,profile=fixture();local field=resource=="xp" and "xpSeconds" or "paperSeconds"
+ test("a timed receipt is kept once and leaves the clock alone; with the pass it pays Paper",function()
+  for _,resource in ipairs({"xp","paper"}) do -- (the fixture owns the Paper pass)
+   local service,profile=fixture();local money=profile.Data.paperMilli;local field=resource=="xp" and "xpSeconds" or "paperSeconds"
    local before=profile.Data.boosts[field]
    local input={kind="receipt",receiptId="timed/"..resource,grant={kind="boostIntent",resource=resource,action="duration",seconds=900}}
    local granted=service:apply("user",assert(service:prepare("user",input)))
    assert(granted.status=="ok",granted.code)
-   assert(profile.Data.boosts[field]==before+900 and service:liveBoostView("user").value.boosts[field]==before+900)
+   local function right()
+    return profile.Data.boosts[field]==before and service:liveBoostView("user").value.boosts[field]==before
+     and profile.Data.keptBoosts[resource.."_900"]==(resource=="xp" and 1 or nil) and profile.Data.paperMilli==money+(resource=="xp" and 0 or 500000)
+   end
+   assert(right())
    local replay=service:apply("user",assert(service:prepare("user",input)))
-   assert(replay.status=="ok" and replay.value.type=="ReceiptAlreadyGranted" and profile.Data.boosts[field]==before+900)
+   assert(replay.status=="ok" and replay.value.type=="ReceiptAlreadyGranted" and right())
    assert(profile.Data.receiptIds[Service.receiptKey(input.receiptId)]==true)
   end
  end)
@@ -875,6 +879,34 @@ function Spec.run()
    assert(again.status=="ok" and again.value.type=="PassAlreadyGranted",again.code)
   end
   assert(service.sessions.user.clock.revision==revision and service:liveBoostView("user").value.boosts.permanentXP)
+ end)
+ test("a kept boost starts only when used, one at a time, and a wrong or missing one changes nothing",function()
+  local service,profile=fixture();local running=profile.Data.boosts.xpSeconds
+  local function apply(input) return service:apply("user",assert(service:prepare("user",input))) end
+  for i=1,2 do assert(apply({kind="receipt",receiptId="kept/"..i,grant={kind="boostIntent",resource="xp",action="duration",seconds=900}}).status=="ok") end
+  assert(profile.Data.keptBoosts.xp_900==2 and profile.Data.boosts.xpSeconds==running)
+  local op=assert(service:prepare("user",{kind="useBoost",boost="xp_900"}))
+  local used=service:apply("user",op)
+  assert(used.status=="ok" and used.value.type=="BoostStarted" and used.value.resource=="xp" and used.value.seconds==900,used.code)
+  assert(profile.Data.keptBoosts.xp_900==1 and profile.Data.boosts.xpSeconds==running+900)
+  assert(service:apply("user",op).replayed and profile.Data.keptBoosts.xp_900==1) -- the same press twice starts one
+  assert(apply({kind="useBoost",boost="xp_900"}).status=="ok" and profile.Data.keptBoosts.xp_900==nil and profile.Data.boosts.xpSeconds==running+1800)
+  profile.Data.keptBoosts.paper_900=1 -- (a save from before the pass would not hold this)
+  local before=Schema.canonical(profile.Data);local clock=service.sessions.user.clock;local revision=clock.revision
+  for _,case in ipairs({{"xp_900","no_boost"},{"paper_900","boost_covered"},{"xp_0","invalid_operation"},{"xp_1.5","invalid_operation"},
+   {"other_900","invalid_operation"},{900,"invalid_operation"},{"xp_0900","invalid_operation"}}) do
+   local refused=apply({kind="useBoost",boost=case[1]})
+   assert(refused.status=="error" and refused.code==case[2],tostring(case[1])..": "..tostring(refused.code))
+  end
+  assert(apply({kind="useBoost",boost="xp_900",seconds=9}).code=="invalid_operation")
+  assert(Schema.canonical(profile.Data)==before and clock==service.sessions.user.clock and clock.revision==revision)
+ end)
+ test("buying 2x XP forever turns the kept XP boosts into Paper and leaves the Paper ones",function()
+  local service,profile=fixture();profile.Data.keptBoosts={xp_900=3,xp_2220=1,paper_1800=2};local money=profile.Data.paperMilli
+  local bought=service:apply("user",assert(service:prepare("user",{kind="passGrant",resource="xp"})))
+  assert(bought.status=="ok",bought.code)
+  assert(profile.Data.paperMilli==money+1500000+1233000 and profile.Data.keptBoosts.xp_900==nil and profile.Data.keptBoosts.xp_2220==nil)
+  assert(profile.Data.keptBoosts.paper_1800==2 and profile.Data.boosts.permanentXP)
  end)
  test("malformed receipt grants and pass resources cannot change a profile",function()
   local service,profile=fixture();local before=Schema.canonical(profile.Data)
@@ -905,7 +937,7 @@ function Spec.run()
  end)
  test("a refused boost receipt rolls back its preview and does not record its receipt",function()
   local service,profile=fixture();local clock=service.sessions.user.clock
-  clock.state.xpSeconds=Economy.MAX_SAFE_INTEGER;profile.Data.boosts.xpSeconds=Economy.MAX_SAFE_INTEGER
+  profile.Data.keptBoosts.xp_1=Economy.MAX_SAFE_INTEGER
   local before=Schema.canonical(profile.Data);local revision=clock.revision
   local refused=service:apply("user",assert(service:prepare("user",{kind="receipt",receiptId="overflow",grant={kind="boostIntent",resource="xp",action="duration",seconds=1}})))
   assert(refused.status=="error" and refused.code=="overflow",refused.code)

@@ -377,6 +377,7 @@ function DailyGiftScreen.new(playerGui, api)
 	-- One Claim takes every gift that waits (Alan 2026-12-18): they go one after another, oldest first, quicker when
 	-- several wait. busy: the days whose claim is playing or queued.
 	local busy, queue, celebrating, todayDay = {}, {}, false, nil
+	function self.busy() return celebrating or next(busy) ~= nil end -- (a boost's note waits for it: MenuController)
 	local function celebrate(d, quick)
 		local entry = days[d]
 		local m = entry.m

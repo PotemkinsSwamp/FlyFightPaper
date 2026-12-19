@@ -21,7 +21,7 @@ Run in Play, not Edit (Edit can reuse stale cached modules and report false fail
 ### Quick check without Studio
 `python D:\FlyFightSteam\tools\run_tests.py` runs the same test files in the Steam version (built game needed), with the real
 place loaded, in about 14 seconds: all 957 pass (2026-12-15). Add a word, such as `Economy`, for one file. It only reads this
-project. A line marked FAILED is a real problem, in our code or in the port. The full Studio run still decides.
+project. **It tests the last commit**; for work not committed yet set `FFP_GAME=D:/FlyFightPaper`. Delete `build/tests.log` first: when the engine fails to start, the runner reads the old log and says everything passed (2026-12-19). A line marked FAILED is a real problem, in our code or in the port. The full Studio run still decides.
 What it covers: [the change-once list](../plan/STEAM-CHANGE-ONCE.md).
 
 ## Playing it (by eye)
@@ -35,7 +35,7 @@ Flight feel, combat, visuals and frame rate are checked by playing in Studio:
   new player sees (buy buttons, locked parts), press the dev switch at the bottom right in Play (Studio only, Alan
   2026-11-12): it flips between everything unlocked and a level account (workspace `DevAccountLevel`, default 12;
   `DevAccountPaper`, default 3,000), which comes back as you left it. Setting `DevAccountLevel` in Edit starts Play on
-  the level account. The Hangar's Studio "own everything" mode follows the switch (`ProfileRuntime.luau` `devAccount`,
+  the level account. Since 2026-12-19 the level account also has no "2x forever" passes and no boosts (Alan's Roblox account owns both passes, as the maker: no boost could be seen waiting). The Hangar's Studio "own everything" mode follows the switch (`ProfileRuntime.luau` `devAccount`,
   `HangarService.luau` `devAll`, `DevTools.luau`, `Hangar.luau`).
 - **Report card checks** (Studio only, `RoundEnd.luau`): workspace `DevMatchPaper` fakes your Paper this match (XP to
   match) so the Double button and the Paper jar piece show without earning it; set the client's `PaperJar` attribute

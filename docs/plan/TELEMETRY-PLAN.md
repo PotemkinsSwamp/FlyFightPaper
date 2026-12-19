@@ -42,6 +42,7 @@ Nothing. No screen, no button, no wait (no thumbs up or down on the report card:
 | Last thing a player was doing when they left | 1 event, state as label | What makes people leave |
 | Join time to the menu and to Play-ready, per device | 1 event | The phone join bar, measured on strangers' phones |
 | Gift claimed (which day), streak saved, map stops, treasure, chests opened (which, what came out), missions finished, tally marks held | 6 events | Whether each reward loop is used; chest odds felt |
+| Boosts kept and used (kind, length); the "Use now or Keep" note seen, used, kept (built 2026-12-19) | 2 events | Whether kept boosts get used or forgotten |
 | Friend invited, joined by invite, played with a friend | 1 funnel | Whether the friends' bonus brings players |
 | Settings changed (which) | 1 event, setting as label | Defaults to change |
 

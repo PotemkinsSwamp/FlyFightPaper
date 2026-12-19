@@ -312,6 +312,7 @@ function Spec.run()
 		expected.schemaVersion=Schema.VERSION; expected.prestige=0; expected.lessons={}
 		expected.unlocksSeen=assert(Economy.levelForXP(p.xpMilli))
 		expected.statistics.rating=1000; expected.statistics.rated=0 -- every account starts at the start rating (Alan 2026-12-14)
+		expected.boosts.xpSeconds=0; expected.keptBoosts={xp_900=1} -- (the Paper time is dormant under its pass: left alone)
 		local migrated=assert(Schema.migrate(Schema.freeze(p),catalog))
 		assert(Schema.canonical(migrated)==Schema.canonical(expected),"v4 migration changed unrelated fields")
 		assert(Schema.canonical(p)==original,"v4 migration mutated input")
@@ -324,6 +325,23 @@ function Spec.run()
 		local migrated=assert(Schema.migrate(Schema.freeze(p),catalog))
 		assert(Schema.canonical(migrated)==Schema.canonical(expected),"v20 migration changed unrelated fields")
 		assert(Schema.validate(migrated,catalog))
+	end)
+	test("schema 24 hands running boost time back as kept boosts, rounded up to whole minutes",function()
+		local function from(boosts)
+			local p=fresh(); p.schemaVersion=24; p.keptBoosts=nil; p.boosts=boosts
+			local before=Schema.canonical(p)
+			local q=assert(Schema.migrate(Schema.freeze(p),catalog)); assert(Schema.canonical(p)==before and q.schemaVersion==Schema.VERSION)
+			return q
+		end
+		local q=from({paperSeconds=2161.4,xpSeconds=18000,permanentPaper=false,permanentXP=false})
+		assert(q.keptBoosts.paper_2220==1 and q.keptBoosts.xp_18000==1 and q.boosts.paperSeconds==0 and q.boosts.xpSeconds==0)
+		q=from({paperSeconds=0,xpSeconds=50,permanentPaper=false,permanentXP=true})
+		assert(next(q.keptBoosts)==nil and q.boosts.xpSeconds==50)
+		q=from({paperSeconds=Economy.MAX_SAFE_INTEGER,xpSeconds=0,permanentPaper=false,permanentXP=false}) -- still readable
+		assert(next(q.keptBoosts)~=nil)
+		for _,bad in ipairs({{xp_900=0},{xp_900=1.5},{xp_0=1},{other_900=1},{["xp_0900"]=1},{1},false}) do
+			local p=fresh(); p.keptBoosts=bad; assert(not Schema.validate(p,catalog))
+		end
 	end)
 	test("v21 migration puts a rating no match has moved back to the start, and keeps one a match has",function()
 		-- Alan's own account (2026-12-14): seeded to 1600 from 44 folds and 11 deaths, no rated match since.
@@ -377,7 +395,7 @@ function Spec.run()
 		local ownership=Schema.canonical(p.ownership)
 		local migrated=assert(Schema.migrate(p,catalog))
 		assert(migrated.schemaVersion==Schema.VERSION and migrated.prestige==0 and migrated.paperMilli==1234567 and migrated.xpMilli==98765)
-		assert(migrated.boosts.xpSeconds==10.25 and migrated.extensions.custom.kept and p.schemaVersion==1)
+		assert(migrated.boosts.xpSeconds==0 and migrated.keptBoosts.xp_60==1 and migrated.extensions.custom.kept and p.schemaVersion==1)
 		assert(migrated.ownership.pencil and Schema.canonical(migrated.ownership)==ownership)
 		assert(Schema.canonical(p.ownership)==ownership,"migration mutated input ownership")
 		assert(migrated.settings.crosshairColor=="blue" and migrated.settings.crosshairSize=="Medium" and Schema.validate(migrated,catalog))

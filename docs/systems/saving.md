@@ -30,6 +30,7 @@ Schema 8 (2026-11-11) adds `unlocksSeen`: the highest level whose unlocks you've
 It only rises, never past your level (`RoundAction` "unlocksSeen"); older saves and prestige set it to the current level,
 so nothing old piles up. Shut down old servers when publishing it (below).
 Schema 7 adds the Range's own five builds (`rangePresets`, any part allowed) and the last Range build flown (`rangeSlot`); the shut-down-old-servers rule applies.
+Schema 25 (2026-12-19) adds `keptBoosts`, the boosts not started yet ([what they are](economy-and-shop.md#boosts-you-keep-2026-12-19)); an older save's running boost time becomes one kept boost of each kind. The shut-down-old-servers rule applies.
 The save now keeps which lessons you've finished (schema 6, `lessons`: the [Training board](tutorial.md)'s ticks; a
 new lesson name only widens `ProfileSchema.LESSONS`, no migration; Match Tips save there too, one tick each, from any room:
 `ProfileSchema.TIPS`) and a prestige rank (schema 5). The Match tips switch is `settings.matchTips` (optional: missing
@@ -101,8 +102,8 @@ The selected ProfileRuntime store handles checks and messages, so Studio uses it
 The grant and saved gift ID change together; a repeated gift ID succeeds without granting or showing it twice.
 Oldest IDs are removed when the history passes 200 entries.
 
-Received packs add their normal amount as purchased Paper. Timed boosts use BoostClock's verified paid grant,
-including dormant time when a forever pass already covers that resource. Receiving changes no `firstBuys`,
+Received packs add their normal amount as purchased Paper. Timed boosts are kept until used
+(`keptBoosts`), or pay Paper when a forever pass already covers that resource. Receiving changes no `firstBuys`,
 `paperJarMilli`, `buysToday` or `receiptIds`, so the recipient's starter offer remains eligible.
 Sender receipts use `giftSent`, which only records the receipt and one daily buy, without giving an item.
 [Checkout and failure handling](economy-and-shop.md#friend-gifts) live on the shop page.

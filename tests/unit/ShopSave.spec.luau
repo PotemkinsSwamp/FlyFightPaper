@@ -269,7 +269,7 @@ function Spec.run()
   for row=1,3 do
    local arrived=f:arrive().value
    assert(arrived.type=="DailyGiftArrived" and arrived.day==row and arrived.waiting==row and arrived.missed==0)
-   assert(f:arrive().value.waiting==row and f.profile.Data.paperMilli==0 and f.profile.Data.boosts.xpSeconds==0)
+   assert(f:arrive().value.waiting==row and f.profile.Data.paperMilli==0 and next(f.profile.Data.keptBoosts)==nil)
    f.now+=DAY
   end
   f:rejoin()
@@ -283,7 +283,7 @@ function Spec.run()
    local after=f.profile.Data.dailyGift
    for _,key in {"next","lastDay","playedDay","freeSaveDay"} do assert(after[key]==gift[key]) end
   end
-  assert(f.profile.Data.paperMilli==225000 and f.profile.Data.boosts.xpSeconds==900 and f:claim().code=="nothing_waiting")
+  assert(f.profile.Data.paperMilli==225000 and f.profile.Data.keptBoosts.xp_900==1 and f.profile.Data.boosts.xpSeconds==0 and f:claim().code=="nothing_waiting")
  end)
  test("only true alone can request a claim; invalid claims leave the gift in place",function()
   local f=fixture();f:arrive()
@@ -300,7 +300,7 @@ function Spec.run()
   assert(f:arriveAndClaim().value.paper==125 and f.profile.Data.dailyGift.next==3)
   f.now+=20*DAY -- 19 missed: more than 7 can't be saved, so the row goes back (to day 1 without prestige)
   assert(f:arriveAndClaim().value.paper==100 and f.profile.Data.dailyGift.next==2)
-  assert(f.profile.Data.boosts.xpSeconds==0)
+  assert(next(f.profile.Data.keptBoosts)==nil)
  end)
  test("four consecutive weeks award each choice of chest once and the following day goes round from day 15",function()
   local f=fixture()
@@ -316,7 +316,7 @@ function Spec.run()
    f.now+=DAY
   end
   assert(f.profile.Data.paperMilli==4600000 and f.profile.Data.earnedPaperMilli==4600000)
-  assert(f.profile.Data.boosts.xpSeconds==9000 and f.profile.Data.boosts.paperSeconds==9000)
+  for _,kind in ipairs({"xp","paper"}) do for _,seconds in ipairs({900,1800,2700,3600}) do assert(f.profile.Data.keptBoosts[kind.."_"..seconds]==1) end end
   assert(next(f.profile.Data.receiptIds)==nil and f.player.attributes.BuysToday==0)
   assert(f:arriveAndClaim().value.paper==300 and f.profile.Data.dailyGift.next==16)
  end)
@@ -328,7 +328,7 @@ function Spec.run()
    assert(f.profile.Data.boosts.paperSeconds==900)
   end
  end)
- test("daily timed gifts extend the shared clock and permanent coverage gives earned Paper instead",function()
+ test("daily timed gifts are kept and permanent coverage gives earned Paper instead",function()
   local worth=math.floor(EconomyConfig.playtime.boost_covered_paper_per_hour*900/3600) -- the playtime map's rate
   for _,resource in ipairs({"xp","paper"}) do
    for _,permanent in ipairs({false,true}) do
@@ -340,9 +340,8 @@ function Spec.run()
      assert(claimed.value.paper==worth and claimed.value.seconds==nil)
      assert(f.profile.Data.paperMilli==worth*1000 and f.profile.Data.earnedPaperMilli==worth*1000 and f.profile.Data.boosts[field]==25)
     else
-     assert(claimed.value.resource==resource and claimed.value.seconds==900 and f.profile.Data.boosts[field]==925)
-     assert(f.service:liveBoostView("user").value.boosts[field]==925)
-     f.mono+=10;assert(f.service:liveBoostView("user").value.boosts[field]==915)
+     assert(claimed.value.resource==resource and claimed.value.seconds==900 and f.profile.Data.keptBoosts[resource.."_900"]==1)
+     f.mono+=10;assert(f.service:liveBoostView("user").value.boosts[field]==15)
     end
     assert(f.profile.Data.purchasedPaperMilli==0 and f.player.attributes.BuysToday==0)
    end
@@ -374,7 +373,7 @@ function Spec.run()
   local f=fixture();local first,op=f:receipt("starter_pack")
   assert(first.status=="ok" and first.value.type=="StarterPackGranted",first.code)
   assert(f.profile.Data.ownership.wings_1 and f.profile.Data.paperMilli==1500000 and f.profile.Data.purchasedPaperMilli==1500000)
-  assert(f.profile.Data.earnedPaperMilli==0 and f.profile.Data.xpMilli==0 and f.profile.Data.boosts.xpSeconds==3600)
+  assert(f.profile.Data.earnedPaperMilli==0 and f.profile.Data.xpMilli==0 and f.profile.Data.keptBoosts.xp_3600==1)
   assert(f.profile.Data.starterPack.bought and f.profile.Data.chests.paidStock.paper==1 and f.profile.Data.chests.stock.paper==0)
   assert(f.player.attributes.StarterPackEnds==0 and f.player.attributes.BuysToday==1)
   assert(next(f.profile.Data.firstBuys)==nil,"bundle Paper is not a first-buy pack")
@@ -382,7 +381,7 @@ function Spec.run()
   assert(f.service:apply("user",op).status=="ok" and Schema.canonical(f.profile.Data)==after)
   f:rejoin();local replay=f:receipt("starter_pack")
   assert(replay.status=="ok" and replay.value.type=="ReceiptAlreadyGranted")
-  assert(f.profile.Data.paperMilli==1500000 and f.profile.Data.boosts.xpSeconds==3600 and f.player.attributes.BuysToday==1)
+  assert(f.profile.Data.paperMilli==1500000 and f.profile.Data.keptBoosts.xp_3600==1 and f.player.attributes.BuysToday==1)
  end)
  test("late starter receipts grant even after expiry a previous buy or a racing starter purchase",function()
   for _,reason in ipairs({"expired","previous","bought","permanent"}) do
@@ -395,9 +394,10 @@ function Spec.run()
    if reason=="expired" then f.now+=259200 end
    assert(Commerce.starterPackEnds(f.profile.Data,f.now)==0)
    assert(f:receipt("starter_pack").status=="ok")
-   assert(f.profile.Data.paperMilli==1500000 and f.profile.Data.purchasedPaperMilli==1500000 and f.profile.Data.boosts.xpSeconds==3600+(reason=="permanent" and 25 or 0))
-   f.mono+=10;local boosts=f.service:liveBoostView("user").value.boosts
-   assert(boosts.xpSeconds==(reason=="permanent" and 3625 or 3590))
+   -- With 2x XP forever its hour pays 2,000 Paper (earned, not bought) and the old time stays dormant.
+   local pass=reason=="permanent"
+   assert(f.profile.Data.paperMilli==(pass and 3500000 or 1500000) and f.profile.Data.purchasedPaperMilli==1500000)
+   assert(f.profile.Data.keptBoosts.xp_3600==(not pass and 1 or nil) and f.profile.Data.boosts.xpSeconds==(pass and 25 or 0))
   end
  end)
  test("first-buy Paper doubling is per pack at apply time and duplicate receipts never spend it again",function()
@@ -440,7 +440,7 @@ function Spec.run()
    assert(f:apply(input).status=="error" and Schema.canonical(f.profile.Data)==before)
    assert(f.service.sessions.user.clock==clock and clock.state.xpSeconds==0 and clock.revision==0)
   end
-  local f=fixture({setup=function(p)p.dailyGift.waiting={3};p.boosts.xpSeconds=Economy.MAX_SAFE_INTEGER end})
+  local f=fixture({setup=function(p)p.dailyGift.waiting={3};p.keptBoosts.xp_900=Economy.MAX_SAFE_INTEGER end})
   local before=Schema.canonical(f.profile.Data)
   assert(f:claim().code=="overflow" and Schema.canonical(f.profile.Data)==before)
  end)
@@ -472,7 +472,7 @@ function Spec.run()
  end)
  test("practice starter bundle is one buy and direct practice grants cannot reach real profiles",function()
   local f=fixture({mock=true});assert(f:apply({kind="starterPack"}).status=="ok")
-  assert(f.profile.Data.paperMilli==1500000 and f.profile.Data.ownership.wings_1 and f.profile.Data.boosts.xpSeconds==3600)
+  assert(f.profile.Data.paperMilli==1500000 and f.profile.Data.ownership.wings_1 and f.profile.Data.keptBoosts.xp_3600==1)
   local before=Schema.canonical(f.profile.Data)
   assert(f:apply({kind="starterPack"}).code=="starter_pack_ended" and Schema.canonical(f.profile.Data)==before)
   f=fixture();before=Schema.canonical(f.profile.Data)
@@ -509,6 +509,21 @@ function Spec.run()
   assert(f.profile.Data.dailyGift.freeSaveDay==20016 and f.profile.Data.dailyGift.next==3)
   hangar:handle(f.player,"claimDailyGift","claim")
   assert(f.player.attributes.MenuMessage=="Gift claimed: +125 Paper.")
+ end)
+ test("Use starts one kept boost, Use all now a list of them, and bad names start nothing",function()
+  local f=fixture({setup=function(p)p.keptBoosts={xp_900=2,paper_1800=1} end})
+  local profiles={view=function()return f.service:view("user").value end}
+  function profiles:enqueue(_,input,_,callback)local saved=f:apply(input);callback(saved.status=="ok",saved.value or saved.code);return true end
+  local hangar=Hangar.new({catalog=f.catalog},profiles,nil,{unix=function()return f.now end})
+  hangar:handle(f.player,"useBoost","xp_900")
+  assert(f.profile.Data.boosts.xpSeconds==900 and f.player.attributes.MenuMessage=="2x XP is on! 15 min added.")
+  for _,bad in ipairs({"xp_x",{},{"xp_900","nope"},table.create(21,"xp_900"),5}) do hangar:handle(f.player,"useBoost",bad) end
+  assert(f.profile.Data.keptBoosts.xp_900==1 and f.profile.Data.boosts.xpSeconds==900)
+  hangar:handle(f.player,"useBoost",{"xp_900","paper_1800"})
+  assert(f.profile.Data.boosts.xpSeconds==1800 and f.profile.Data.boosts.paperSeconds==1800 and next(f.profile.Data.keptBoosts)==nil)
+  assert(f.player.attributes.MenuMessage=="Your 2 boosts are on!")
+  hangar:handle(f.player,"useBoost","xp_900")
+  assert(f.player.attributes.MenuMessage=="That boost is already used." and f.profile.Data.boosts.xpSeconds==1800)
  end)
  test("one remote Claim totals only its 60 saved rewards and reports once after every answer",function()
   local f=fixture({setup=function(p)

@@ -64,30 +64,30 @@ function Spec.run()
    assert(Rules.starterPackEnds(p,f.unix)>0)
   end
  end)
- test("received timed boosts add verified time, including dormant time for forever owners",function()
+ test("received timed boosts are kept until used; a forever owner gets their Paper",function()
   for _,resource in ipairs({"xp","paper"}) do for _,permanent in ipairs({false,true}) do
    local f=fixture();local owned=resource=="xp" and "permanentXP" or "permanentPaper"
    if permanent then assert(f:apply({kind="passGrant",resource=resource}).status=="ok") end
    for _,minutes in ipairs({15,30,60,180,300}) do
     local before=assert(Schema.copy(f.profile.Data));local paid=f:receive(resource.."_boost_"..minutes.."m","gift:"..minutes)
     assert(paid.status=="ok",paid.code)
-    local p=f.profile.Data;assert(p.boosts[resource.."Seconds"]==before.boosts[resource.."Seconds"]+minutes*60)
+    local p=f.profile.Data;assert(p.boosts[resource.."Seconds"]==0 and p.keptBoosts[resource.."_"..minutes*60]==(not permanent and 1 or nil))
+    assert(p.paperMilli==before.paperMilli+(permanent and math.floor(minutes*60*2000/3600)*1000 or 0))
     assert(p.boosts[owned]==permanent and next(p.receiptIds)==nil and p.buysToday.count==0 and next(p.firstBuys)==nil)
    end
-   local seconds=f.profile.Data.boosts[resource.."Seconds"];f.now+=10
-   assert(f.service:view("user").value.boosts[resource.."Seconds"]==seconds-(permanent and 0 or 10))
+   f.now+=10;assert(f.service:view("user").value.boosts[resource.."Seconds"]==0) -- (none of it runs by itself)
   end end
  end)
  test("duplicate gift ids do not grant again across operations and a saved rejoin",function()
   for _,key in ipairs({"paper_pack_5000","xp_boost_30m"}) do
    local f=fixture();assert(f:receive(key).status=="ok")
-   local paper,seconds=f.profile.Data.paperMilli,f.profile.Data.boosts.xpSeconds
+   local paper,kept=f.profile.Data.paperMilli,f.profile.Data.keptBoosts.xp_1800
    assert(f:receive(key).value.type=="GiftAlreadyReceived")
    assert(f.profile:Save());f.service:detach("user")
    f.profile=Fake.new(f.profile.LastSavedData)
    assert(f.service:attach("user",f.profile,{connected=true,mapLoaded=true}).status=="ok")
    assert(f:receive(key).value.type=="GiftAlreadyReceived")
-   assert(f.profile.Data.paperMilli==paper and f.profile.Data.boosts.xpSeconds==seconds and #f.profile.Data.giftIds==1)
+   assert(f.profile.Data.paperMilli==paper and f.profile.Data.keptBoosts.xp_1800==kept and #f.profile.Data.giftIds==1)
   end
  end)
  test("gift ids retain the newest 200 in arrival order",function()
@@ -102,7 +102,7 @@ function Spec.run()
   old.dailyGift={next=1,lastDay=-1};old.seenAt=nil;old.tallyMarks=nil -- (as saved before schema 20)
   old.receiptIds.old=true;old.firstBuys.paper_pack_5000=true;old.boosts.xpSeconds=17;old.extensions={keep="old"}
   local before=Schema.canonical(old);local expected=assert(Schema.copy(old));expected.schemaVersion=Schema.VERSION;expected.giftIds={}
-  expected.dailyGift={next=1,lastDay=-1,playedDay=-1,freeSaveDay=0,waiting={}};expected.seenAt=0;expected.tallyMarks=0
+  expected.dailyGift={next=1,lastDay=-1,playedDay=-1,freeSaveDay=0,waiting={}};expected.seenAt=0;expected.tallyMarks=0;expected.boosts.xpSeconds=0;expected.keptBoosts={xp_60=1}
   assert(Schema.canonical(assert(Schema.migrate(Schema.freeze(old),f.catalog)))==Schema.canonical(expected))
   assert(Schema.canonical(old)==before and not Schema.validate(old,f.catalog))
  end)

@@ -293,6 +293,7 @@ function DevTools.menu(initialCategory)
 			{ "Next week (shop deals)", function() round("devNextDay", 7) end, studio = true },
 			-- One treasure map stop's worth of match time (the map is 2 hours long).
 			{ "+7.5 min playtime", function() round("devPlaytime") end, studio = true },
+			{ "Get two boosts", function() round("devBoosts") end, studio = true },
 			-- All 16 stops, 0.3 s apart (the server's click budget drops quicker ones).
 			{ "Fill the treasure map", function()
 				for _ = 1, 16 do round("devPlaytime"); task.wait(0.3) end

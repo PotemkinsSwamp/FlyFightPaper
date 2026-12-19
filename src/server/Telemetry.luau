@@ -9,6 +9,7 @@ local Root = game:GetService("ReplicatedStorage"):WaitForChild("FlyFightPaper")
 local Economy = require(Root.Shared.EconomyRules)
 local Looks = require(Root.Shared.LooksRules)
 local Capsule = require(Root.Shared.Capsule)
+local Commerce = require(Root.Shared.CommerceRules)
 local CatalogData = require(Root.Generated.Catalog)
 local WEAPONS, PARTS = {}, {} -- (byGear also counts the plane's parts; the weapon records are weapons only)
 for _, w in CatalogData.weapons do WEAPONS[w.id] = true end
@@ -131,7 +132,7 @@ end
 -- Paper buys never show Roblox's box, so the box is the RobuxBox event, not a funnel step (a skipped step counts as done).
 local SHOP = { shop = true, customize = true, chests = true }
 local SCREENS = { game = true, home = true, pause = true, queued = true, settings = true, hangar = true, emotes = true,
-	missions = true, playtime = true, gift = true, range = true }
+	missions = true, playtime = true, gift = true, range = true, boosts = true }
 for name in SHOP do SCREENS[name] = true end
 local VIEWS = { ["report card"] = true, ["fold cam"] = true, standings = true,
 	["buy another"] = true } -- shown over the game, timed by the client (buy another: pressed on a chest's prize, seconds after it showed)
@@ -144,6 +145,7 @@ local MEET = { ["pilot card"] = { seen = true }, bounty = { seen = true }, chall
 -- hangar's treasure chest and its toy mechanic (DeskHangar).
 local DESK = { ["desk rewards"] = { seen = true, tapped = true }, ["desk invite"] = { seen = true, tapped = true, how = true, invited = true }, mechanic = { tapped = true } }
 local MISSIONS = { ["claim all"] = { seen = true, tapped = true } } -- the Missions screen's Claim all button: shown (once an opening), pressed
+local BOOSTS = { ["boost note"] = { seen = true, used = true, kept = true } } -- "You got a boost!": shown, Use now, Keep
 local DEALS = { deals = { seen = true, opened = true } } -- the shop's weekly deals: the page shown (once a visit), one opened large
 local STEPS = { "Opened shop", "Looked at an item", "Pressed Buy", "Bought" }
 local LIMIT = 40 -- client reports a minute per player; more are dropped (a stuck or cheating client can't flood the dashboard)
@@ -196,6 +198,8 @@ function Telemetry.report(player, kind, a, b)
 		Telemetry.event(player, "Desk", 1, "What - " .. a, "Step - " .. b)
 	elseif kind == "offer" and MISSIONS[a] and MISSIONS[a][b] then
 		Telemetry.event(player, "Missions", 1, "What - " .. a, "Step - " .. b)
+	elseif kind == "offer" and BOOSTS[a] and BOOSTS[a][b] then
+		Telemetry.event(player, "BoostNote", 1, "Step - " .. b)
 	elseif kind == "offer" and DEALS[a] and DEALS[a][b] then
 		Telemetry.event(player, "Deals", 1, "Step - " .. b)
 	elseif kind == "invite" then
@@ -279,6 +283,18 @@ function Telemetry.saved(player, op, before, after, result)
 	if reward then Telemetry.event(player, reward(result, op)) end
 	if op.kind == "dailyGift" and (op.choice == "save" or op.choice == "drop") then
 		Telemetry.event(player, "GiftStreak", 1, "Choice - " .. op.choice)
+	end
+	-- Boosts got and boosts started (Alan 2026-12-19). The number to watch: "used" against "kept"; few used = they're forgotten.
+	local had, has = before.keptBoosts or {}, after.keptBoosts or {}
+	if op.kind == "useBoost" then
+		local resource, seconds = Commerce.boostOf(op.boost)
+		Telemetry.event(player, "Boosts", 1, "Step - used", "Kind - 2x " .. resource, "Length - " .. Commerce.boostLength(seconds))
+	elseif had ~= has then
+		for key, n in has do
+			local more = n - (had[key] or 0)
+			local resource, seconds = Commerce.boostOf(key)
+			if more > 0 then Telemetry.event(player, "Boosts", more, "Step - kept", "Kind - 2x " .. resource, "Length - " .. Commerce.boostLength(seconds)) end
+		end
 	end
 	if op.kind == "inviteJoin" then Telemetry.event(player, "Friends", 1, "Step - joined by invite") end
 	-- The beta time capsule (shared/Capsule): each goal as it is done, the capsule earned, and the player's 3rd match.

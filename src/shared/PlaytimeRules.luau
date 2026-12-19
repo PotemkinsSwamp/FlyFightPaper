@@ -115,14 +115,17 @@ function Rules.chestPrize(choice, roll)
 	return nil, "invalid_choice"
 end
 
+-- What boost time is worth to a player whose "2x forever" pass covers it.
+function Rules.boostPaper(seconds) return math.floor(Config.boost_covered_paper_per_hour * seconds / 3600) end
+
 function Rules.covered(prize, permanentPaper, permanentXP)
 	local covered = table.clone(prize)
 	if permanentPaper and covered.paper_seconds then
-		covered.paper = (covered.paper or 0) + math.floor(Config.boost_covered_paper_per_hour * covered.paper_seconds / 3600)
+		covered.paper = (covered.paper or 0) + Rules.boostPaper(covered.paper_seconds)
 		covered.paper_seconds = nil
 	end
 	if permanentXP and covered.xp_seconds then
-		covered.paper = (covered.paper or 0) + math.floor(Config.boost_covered_paper_per_hour * covered.xp_seconds / 3600)
+		covered.paper = (covered.paper or 0) + Rules.boostPaper(covered.xp_seconds)
 		covered.xp_seconds = nil
 	end
 	return covered

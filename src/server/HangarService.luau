@@ -8,6 +8,7 @@ local Looks=require(Root.Shared.LooksRules)
 local Emotes=require(Root.Shared.EmoteRules)
 local Commerce=require(Root.Generated.Commerce)
 local EconomyConfig=require(Root.Generated.Economy)
+local MOST_BOOSTS=20 -- started by one "Use all now"; the rest stay kept
 local JAR_LOW=("Your Paper jar breaks at %s Paper. Play a match to fill it."):format((tostring(EconomyConfig.paper_jar.min_break_paper):reverse():gsub("(%d%d%d)","%1,"):reverse():gsub("^,","")))
 -- Why Roblox's box didn't open (the owner's test account: ProfileRuntime:testAccount).
 local DEAL_SAYS={deal_over="That deal has ended.",deal_busy="Your last deal is still on its way.",deal_unsaved="Try again in a moment."}
@@ -464,6 +465,10 @@ function Service:handle(player,action,value)
   -- Studio only: the game's clock jumps a day (shared/DevClock), for the daily gift, missed days and new missions.
   Root:SetAttribute("DevDays",(Root:GetAttribute("DevDays") or 0)+(value or 1))
   self:message(player,"Studio clock: "..Root:GetAttribute("DevDays").." day(s) ahead.")
+ elseif action=="devBoosts" and value==nil and Run:IsStudio() and self.profiles.mock==true and player:GetAttribute("Dev")==true then
+  for resource,seconds in {xp=900,paper=1800} do
+   self:enqueue(player,{kind="boostIntent",resource=resource,action="duration",seconds=seconds},function()if self.onAnswer then self.onAnswer(player) end end)
+  end
  elseif action=="devPlaytime" and value==nil and Run:IsStudio() and self.profiles.mock==true and player:GetAttribute("Dev")==true then
   -- Studio only: one box's worth of playtime, so the treasure map can be tried without playing for it.
   local day=self.profiles:playtimeMap(player);if not day then return end
@@ -540,6 +545,29 @@ function Service:handle(player,action,value)
     end)
    end
   end
+ elseif action=="useBoost" then
+  -- A kept boost's Use (BoostsScreen): value is its name in the save, "xp_900". "Use all now" sends them as one list: a
+  -- press each would run into the click budget (as Collect all did).
+  if type(value)=="table" then
+   if #value<1 or #value>MOST_BOOSTS then return end
+   for _,key in ipairs(value) do if not CommerceRules.boostOf(key) then return end end
+   local left,started=#value,0
+   for _,key in ipairs(value) do
+    self:enqueue(player,{kind="useBoost",boost=key},function(ok)
+     left-=1;if ok then started+=1 end
+     if left==0 then self:message(player,started==0 and "Those boosts couldn't start. Try again shortly." or started==1 and "Your boost is on!" or "Your "..started.." boosts are on!") end
+    end)
+   end
+   return
+  end
+  local resource,seconds=CommerceRules.boostOf(value)
+  if not resource then return end
+  self:enqueue(player,{kind="useBoost",boost=value},function(ok,result)
+   local what="2x "..(resource=="xp" and "XP" or "Paper")
+   self:message(player,ok and what.." is on! "..CommerceRules.boostLength(seconds).." added."
+    or result=="no_boost" and "That boost is already used." or result=="boost_covered" and what.." is yours forever already."
+    or "That boost couldn't start. Try again shortly.")
+  end)
  elseif action=="buyProduct" and type(value)=="string" then
   if CommerceRules.giftBase(value) then self:message(player,"That can't be gifted.");return end
   if value=="starter_pack" and CommerceRules.starterPackEnds(profile,self.unix())==0 then self:message(player,"The starter pack has ended.");return end

@@ -186,6 +186,7 @@ end
 
 function Service:checkPasses(player)
  if not self.live then return false,"off" end
+ if player:GetAttribute("DevAll")==false then return false,"dev_level" end -- (Studio's level account has no passes)
  if not player.Parent or not self.profiles:view(player) or self:_onTest(player) then return false,"profile_unavailable" end
  local allChecked=true
  for _,offer in ipairs(self.catalog.offers) do

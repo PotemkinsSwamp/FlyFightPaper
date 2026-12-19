@@ -118,6 +118,8 @@ function TreasureMap.new(playerGui, api)
 		cover.BackgroundTransparency = on and 1 or 0.45
 		for i, tile in tiles do tile.Image = ids.floatTiles[i] or "" end
 	end
+	local pick -- the chest's choice (PickOne), made below
+	function self.busy() return pick ~= nil and pick.busy() end -- the chest's choice is up
 	self.float(false)
 	for _, name in { "title", "start" } do piece(name) end
 	-- The daily gift's door (docs/plan/DAILY-GIFT-PLAN.md), at the map's foot where the concept's footer was. It was a
@@ -223,7 +225,7 @@ function TreasureMap.new(playerGui, api)
 	-- and drops out of the bottom of the screen; it comes back up big there (PickOne), and is back on its X when that
 	-- screen goes, chosen or not.
 	local say
-	local pick = PickOne.new(playerGui, { take = api.take, openChest = api.openChest, refused = function(why) say(why) end })
+	pick = PickOne.new(playerGui, { take = api.take, openChest = api.openChest, refused = function(why) say(why) end })
 	local away = false
 	-- A tap that can't do anything says why (Alan's list 2026-12-12, "greyed buttons say why"): for two and a half
 	-- seconds the "Next stop" line gives the reason, then goes back (say; the line is made further down).

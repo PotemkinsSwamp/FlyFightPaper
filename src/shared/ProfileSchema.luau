@@ -11,7 +11,7 @@ local Config = require(script.Parent.Parent.Generated.Server)
 local Gameplay = require(script.Parent.Parent.Generated.Gameplay)
 local TouchLayout = require(script.Parent.TouchLayout)
 local KeyBinds = require(script.Parent.KeyBinds)
-local Schema = { VERSION = 24,MAX_BYTES = Config.schema.max_bytes, MAX_ENTRIES = Config.schema.max_entries,
+local Schema = { VERSION = 25,MAX_BYTES = Config.schema.max_bytes, MAX_ENTRIES = Config.schema.max_entries,
 	MAX_DEPTH = Config.schema.max_depth, MAX_OPERATION_ID = Config.schema.max_id_bytes,
 	-- ponytail: the thanked-friends list keeps every id so each friend pays once; 200 (40 rounds of chests, Roblox's
 	-- old friend limit) keeps it ~10 KB and 200 entries of the save's caps. Past it no more inviter chests; a count +
@@ -151,7 +151,7 @@ function Schema.defaults(catalog)
 		purchasedPaperMilli = 0, xpMilli = xp, prestige = 0, unlocksSeen = level, ownership = assert(Schema.copy(assert(Economy.starterOwnership(catalog)))),
 		looks = { owned = {}, worn = {} }, emotes = emptyEmotes(), chests = emptyChests(), missions = Missions.defaults(),
 		presets = {}, rangePresets = {}, rangeSlot = 1, settings = { music = 1, sound = 1, sensitivity = 1, reducedShake = false, quality = "High", crosshairColor = "blue", crosshairSize = "Medium", matchTips = true, autoFire = true, fasterOnFire = true, speedMatch = true, aimGuide = true, launchThrow = true, reactMenu = true },
-		qualification = { count = 0, history = {} }, boosts = { paperSeconds = 0, xpSeconds = 0, permanentPaper = false, permanentXP = false },
+		qualification = { count = 0, history = {} }, boosts = { paperSeconds = 0, xpSeconds = 0, permanentPaper = false, permanentXP = false }, keptBoosts = {},
 		dailyGift = { next = 1, lastDay = -1, playedDay = -1, freeSaveDay = 0, waiting = {} }, playtime = Playtime.fresh(-1), seenAt = 0, tallyMarks = 0, starterPack = { offeredAt = 0, bought = false }, firstBuys = {}, buysToday = { day = -1, count = 0 }, doubleLocks = {},
 		statistics = { matches = 0, wins = 0, eliminations = 0, deaths = 0, rating = Gameplay.bots.rating.start, rated = 0 }, operationIds = {}, operationSessions = {}, receiptIds = {}, giftIds = {}, lessons = {}, friends = emptyFriends() }
 	for i = 1, Gameplay.menus.saved_loadouts do
@@ -164,7 +164,7 @@ function Schema.validate(record, catalog)
 	local p, err = Schema.copy(record); if not p then return nil, err end
 	local ok, message = pcall(function()
 		exact(p, { schemaVersion=1, version=1, generation=1, lease=0, paperMilli=1, earnedPaperMilli=1, purchasedPaperMilli=1, paperJarMilli=1,
-			xpMilli=1, prestige=1, unlocksSeen=1, ownership=1, looks=1, emotes=1, chests=1, missions=1, presets=1, rangePresets=1, rangeSlot=1, settings=1, qualification=1, boosts=1, dailyGift=1, playtime=1, seenAt=1, tallyMarks=1, starterPack=1, firstBuys=1, buysToday=1, doubleLocks=1, statistics=1, operationIds=1, operationSessions=1, receiptIds=1, giftIds=1, lessons=1, friends=1, extensions=0, refolds=0, bounty=0, bountyPayout=0, bountyPaid=0, capsule=0 }) -- capsule: the beta time capsule's goals (shared/Capsule); missing = none started
+			xpMilli=1, prestige=1, unlocksSeen=1, ownership=1, looks=1, emotes=1, chests=1, missions=1, presets=1, rangePresets=1, rangeSlot=1, settings=1, qualification=1, boosts=1, keptBoosts=1, dailyGift=1, playtime=1, seenAt=1, tallyMarks=1, starterPack=1, firstBuys=1, buysToday=1, doubleLocks=1, statistics=1, operationIds=1, operationSessions=1, receiptIds=1, giftIds=1, lessons=1, friends=1, extensions=0, refolds=0, bounty=0, bountyPayout=0, bountyPaid=0, capsule=0 }) -- capsule: the beta time capsule's goals (shared/Capsule); missing = none started
 		assert(p.schemaVersion == Schema.VERSION, "unsupported_schema")
 		if p.bounty ~= nil then
 			exact(p.bounty, {id=1,amount=1})
@@ -255,6 +255,9 @@ function Schema.validate(record, catalog)
 		exact(p.boosts, {paperSeconds=1,xpSeconds=1,permanentPaper=1,permanentXP=1})
 		for _, k in ipairs({"paperSeconds","xpSeconds"}) do assert(type(p.boosts[k])=="number" and p.boosts[k]>=0, "invalid_seconds") end
 		assert(type(p.boosts.permanentPaper)=="boolean" and type(p.boosts.permanentXP)=="boolean", "invalid_flags")
+		-- Boosts not started yet (Alan 2026-12-19): how many of each kind and length ("xp_900" = 15 minutes of 2x XP).
+		assert(type(p.keptBoosts)=="table", "invalid_kept_boosts")
+		for key, n in pairs(p.keptBoosts) do assert(Commerce.boostOf(key) and integer(n) and n>=1, "invalid_kept_boosts") end
 		exact(p.dailyGift, {next=1,lastDay=1,playedDay=1,freeSaveDay=1,waiting=1})
 		local waiting=p.dailyGift.waiting
 		assert(type(waiting)=="table" and #waiting<=Commerce.MAX_WAITING_GIFTS, "invalid_daily_gift_waiting")
@@ -450,6 +453,20 @@ function Schema.migrate(record, catalog)
 			for i=1,Gameplay.menus.saved_loadouts do p.looks.worn["loadout"..i]={skin=skin,trail=trail} end
 		end
 		p.schemaVersion=24
+	end
+	if p.schemaVersion==24 then
+		-- Boosts wait until they're used (Alan 2026-12-19): time nobody chose to start goes back to the player as one kept
+		-- boost, rounded up to a whole minute. A "2x forever" owner's stays as it was: it never ran.
+		if type(p.boosts)~="table" then return nil,"missing_table" end
+		p.keptBoosts={}
+		for _,kind in ipairs({{"xp","xpSeconds","permanentXP"},{"paper","paperSeconds","permanentPaper"}}) do
+			local seconds=p.boosts[kind[2]]
+			if type(seconds)=="number" and seconds>0 and not p.boosts[kind[3]] then
+				p.keptBoosts[Commerce.boostKey(kind[1],math.min(math.ceil(seconds/60)*60,Economy.MAX_SAFE_INTEGER))]=1
+				p.boosts[kind[2]]=0
+			end
+		end
+		p.schemaVersion=25
 	end
 	if p.schemaVersion==Schema.VERSION and type(p.emotes)=="table" then
 		p.emotes.leader=Emotes.worn(p.emotes,"leader")

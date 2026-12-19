@@ -49,13 +49,14 @@ function Board.new(playerGui, actions)
 	table.insert(pieces, button(buttons, "Tutorial", Art.strip.red, "Training", 715, 870, 490, 120, 0.5, actions.tutorial))
 	-- A small phone draws the sheet at a third: 130 tall is a 46-point tap there (ScreenCheck asks 44).
 	for _, name in { "Hangar", "Settings", "Tutorial" } do PaperUI.phone(buttons[name], { Size = UDim2.fromOffset(500, 130) }) end
-	-- Shop, Missions, Emotes, Rewards: four strips two by two under the profile card, as wide as the card together
+	-- Shop, Missions, Emotes, Rewards, and Boosts under them: strips two by two under the profile card, as wide as the card together
 	-- (Alan's sketch 2026-12-04; before, a phone had one column of big strips). The art keeps its own 180 x 46 shape in
 	-- the box; the box is a little taller to take taps.
 	local STRIP_W, STRIP_H, STRIP_Y = 214, 69, CARD_Y + ProfileCard.H + 10
 	for _, s in {
 		{ "Shop", Art.strip.yellow, 0, 0, 2 }, { "Emotes", Art.strip.green, 1, 0, -2 },
 		{ "Missions", Art.strip.blue, 0, 1, 2 }, { "Rewards", Art.strip.red, 1, 1, -2 },
+		{ "Boosts", Art.strip.yellow, 1, 2, 2 }, -- (Alan 2026-12-19; the left place in its row is the Free chest's)
 	} do
 		local name, art, col, row, tilt = table.unpack(s)
 		local action = actions[string.lower(name)]
@@ -187,12 +188,15 @@ function Board.new(playerGui, actions)
 
 	-- The friends tag (FriendsTag, Alan 2026-11-30): under the strips (bigger on a phone).
 	local friendsTag = require(script.Parent.FriendsTag).new(sheet)
-	friendsTag.Size, friendsTag.Position, friendsTag.Rotation = UDim2.fromOffset(173, 60), UDim2.fromOffset(CARD_X + ProfileCard.W / 2, STRIP_Y + 2 * (STRIP_H + 2) + 36), -1
+	friendsTag.Size, friendsTag.Position, friendsTag.Rotation = UDim2.fromOffset(173, 60), UDim2.fromOffset(CARD_X + STRIP_W * 1.5 + 9, STRIP_Y + 3 * (STRIP_H + 2) + 36), -1
 	-- (on a phone it sits lower, under Rewards, leaving room for the Free chest drawn bigger there)
 	PaperUI.phone(friendsTag, { Size = UDim2.fromOffset(220, 77), Position = UDim2.fromOffset(1790, 1030) })
 	table.insert(pieces, friendsTag)
 	-- Rewards opens the Treasure Map; a red "!" hops on it while a prize waits there.
 	if actions.rewards then TreasureMap.notify(buttons.Rewards, 30, 64) end
+	if actions.boosts then require(script.Parent.BoostsScreen).count(buttons.Boosts, 36, 64) end -- how many boosts you have
+	-- (a phone: lower, or its tap area lies over the lower half of Rewards)
+	if buttons:FindFirstChild("Boosts") then PaperUI.phone(buttons.Boosts, { Position = UDim2.fromOffset(CARD_X + STRIP_W * 1.5 + 9, 950) }) end
 
 	-- Bring a friend (Alan 2026-11-30, his pick of three: docs/decisions/2026-11-30-bring-friends.md): a pinned note in the
 	-- bottom-left drawing's place: what you get, the chests you get (inviter_chests, each filling in as a friend you

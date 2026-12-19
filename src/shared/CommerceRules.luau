@@ -43,6 +43,22 @@ for key,offer in pairs(expected) do
     if offer.benefit=="paper_balance" or offer.benefit=="xp_seconds" or offer.benefit=="paper_seconds" then giftBases["gift_"..key]=key end
 end
 for key in pairs(giftBases) do expected[key]={kind="developer_product",benefit="gift"} end
+-- A kept boost's name in the save: its kind and length ("xp_900" is 15 minutes of 2x XP). boostOf reads it back.
+function Rules.boostKey(resource, seconds) return resource.."_"..string.format("%d",seconds) end
+function Rules.boostOf(key)
+    if type(key)~="string" then return nil end
+    local resource,digits=key:match("^(%l+)_([1-9]%d*)$")
+    local seconds=tonumber(digits)
+    if (resource~="xp" and resource~="paper") or seconds>9007199254740991 then return nil end
+    return resource,seconds
+end
+function Rules.boostLength(seconds) -- "15 min", "1 hour", "5 hr 13 min"
+    local minutes=math.ceil(seconds/60)
+    local hours,rest=minutes//60,minutes%60
+    if hours==0 then return minutes.." min" end
+    if rest==0 then return hours..(hours==1 and " hour" or " hours") end
+    return hours.." hr "..rest.." min"
+end
 function Rules.giftBase(key) return type(key)=="string" and giftBases[key] or nil end
 function Rules.giftable(key) return type(key)=="string" and giftBases["gift_"..key]~=nil or false end
 function Rules.giftGrant(key)

@@ -268,6 +268,7 @@ function PickOne.new(playerGui, api)
 		task.wait(0.32)
 		self.shut()
 	end
+	function self.busy() return stage ~= "shut" end -- (a boost's note waits for it: MenuController)
 	-- Away at once (the map closed under it), and the map told.
 	function self.shut()
 		if stage == "shut" then return end

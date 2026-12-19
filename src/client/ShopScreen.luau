@@ -203,19 +203,7 @@ function ShopScreen.new(playerGui, api)
 		return frame
 	end
 
-	-- A note laid over the shop: the shop's cream paper on a blue one, a red X on its corner. Returns the frame to write on.
-	local function notePaper(note, x0, y0, x1, y1, close)
-		local w, h = x1 - x0, y1 - y0
-		local holder = Instance.new("Frame")
-		holder.Name, holder.BackgroundTransparency = "Paper", 1
-		holder.Position, holder.Size, holder.Parent = UDim2.fromOffset(x0 * K, y0 * K), UDim2.fromOffset(w * K, h * K), note
-		P.sheet(holder, -8, 0, w + 24, h + 26, Color3.new(0, 0, 0), 0.65)
-		P.sheet(holder, -18, -14, w + 16, h + 16, Color3.fromRGB(64, 150, 240)).Rotation = 0.8
-		P.sheet(holder, 0, 0, w, h)
-		P.button(holder, "Close", "red", w - 124, 34, w - 36, 116, close)
-		P.say(holder.Close, "X", "X", 0, 0, 88, 82, 46, true)
-		return holder
-	end
+	local notePaper = P.note
 
 	-- ===== "Wait for more?" before breaking a Paper jar that isn't full (Alan 2026-11-12) =====
 	local jarNote = overNote("JarNote")

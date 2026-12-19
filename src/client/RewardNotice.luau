@@ -86,6 +86,8 @@ function RewardNotice.keep(rewards)
 	for _, reward in rewards do table.insert(kept, reward) end
 end
 
+function RewardNotice.showing() return gui ~= nil and gui.cover.Visible end
+
 -- Called when the main menu shows: the kept rewards first, then (once a visit) the chests waiting in the Hangar.
 function RewardNotice.offer(profile)
 	if gui and gui.cover.Visible then return end

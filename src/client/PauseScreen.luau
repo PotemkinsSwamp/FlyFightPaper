@@ -5,7 +5,7 @@ local Art = require(Root.Shared.UIAssets)
 local PaperUI = require(script.Parent.PaperUI)
 local PauseScreen = {}
 
--- api = { resume(), hangar(), settings(), tutorial(), leave() }
+-- api = { resume(), hangar(), boosts(), settings(), tutorial(), leave() }
 function PauseScreen.new(playerGui, api)
 	local cover, sheet = PaperUI.screen(playerGui, "PauseScreen", {})
 	cover.Parent.DisplayOrder = 11 -- over the Hangar it was opened on (MenuController: Esc keeps the Hangar underneath)
@@ -28,6 +28,14 @@ function PauseScreen.new(playerGui, api)
 		button(sheet, "Tutorial", strip.yellow, "Training", 715, 750, 490, 100, 0.5, api.tutorial),
 		button(sheet, "Leave", strip.red, "Leave match", 715, 860, 490, 100, -0.5, function() confirm.Visible = true; PaperUI.popUp(function(k) confirmPop.Scale = k end) end, 64),
 	}
+	-- Boosts shares the Hangar's row (Alan 2026-12-19): the two halves of that strip's own box.
+	local hangar = sheet.Hangar
+	local at, half, tall = hangar.Position, hangar.Size.X.Offset * 0.46, hangar.Size.Y.Offset -- (together as wide as Keep flying)
+	PaperUI.set(hangar, { Position = at - UDim2.fromOffset(half / 2 + 3, 0), Size = UDim2.fromOffset(half, tall) })
+	local boosts = button(sheet, "Boosts", strip.yellow, "Boosts", at.X.Offset + 3, at.Y.Offset - tall / 2, half, tall, -1, api.boosts, 44)
+	hangar.Label.TextSize = 44
+	require(script.Parent.BoostsScreen).count(boosts, 36, 64)
+	table.insert(pieces, 5, boosts)
 	-- The sticky note sits on top of the clipboard when you press Leave.
 	image(confirm, "Sticky", Art.ingame.stickyNote, 660, 260, 600, 540, 3)
 	local ask = words(confirm, "Ask", "Leave the match?\nYou keep what you earned, but this life and streak end.", 720, 350, 480, 230, 40)

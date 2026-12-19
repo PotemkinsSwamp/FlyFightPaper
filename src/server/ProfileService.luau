@@ -134,6 +134,10 @@ function Service:takeKept(account)
  local kept=s.kept;s.kept=nil
  return kept
 end
+function Service:restartClock(account) -- Studio's dev accounts swapped the save's boosts under the running clock
+ local s=self:_session(account)
+ if s then s.clock=BoostClock.new(s.profile.Data.boosts,self.mono(),s.connected and s.mapLoaded,{historyLimit=Config.boost_history_limit}) end
+end
 function Service:awaySeconds(account) -- how long the player was away before this session (huge for a first join)
  local s=self:_session(account);return s and s.away or nil
 end
@@ -266,6 +270,21 @@ local function playtimeReward(p,op,roll)
  end
  return Playtime.covered(reward,p.boosts.permanentPaper,p.boosts.permanentXP),wheelIndex
 end
+-- A timed boost is kept until the player uses it (Alan 2026-12-19). One a "2x forever" pass covers pays Paper instead.
+local function keepBoost(p,resource,seconds,operationID)
+ if p.boosts[resource=="xp" and "permanentXP" or "permanentPaper"] then
+  local paid,rejected=Economy.applyFinalBonuses(Schema.economicView(p),
+   {finalPaper=Playtime.boostPaper(seconds),finalXP=0},{paper=1,xp=1},operationID)
+  if not paid then return nil,rejected.code end
+  Schema.mergeEconomic(p,paid.profile)
+  return true
+ end
+ local key=Commerce.boostKey(resource,seconds)
+ local total=safeAdd(p.keptBoosts[key] or 0,1)
+ if not total then return nil,"overflow" end
+ p.keptBoosts[key]=total
+ return true
+end
 local function payGiftReward(p,v,reward,operationID)
  if reward.paper then
   local paid,rejected=Economy.applyFinalBonuses(v,{finalPaper=reward.paper,finalXP=0},{paper=1,xp=1},operationID)
@@ -276,6 +295,10 @@ local function payGiftReward(p,v,reward,operationID)
   local total=safeAdd(p.chests.stock[reward.chest],1)
   if not total then return nil,"overflow" end
   p.chests.stock[reward.chest]=total
+ end
+ for _,resource in ipairs({"paper","xp"}) do
+  local seconds=reward[resource.."_seconds"]
+  if seconds then local kept,err=keepBoost(p,resource,seconds,operationID);if not kept then return nil,err end end
  end
  return true
 end
@@ -431,7 +454,7 @@ function Service:_effect(p,op,boostState,seed,playtimeClaim)
 		return result
 	elseif op.kind=="passGrant" then
 		if p.boosts[op.resource=="xp" and "permanentXP" or "permanentPaper"] then return {type="PassAlreadyGranted"} end
-		return self:_effect(p,{kind="boostIntent",resource=op.resource,action="permanent"},boostState)
+		return self:_effect(p,{kind="boostIntent",id=op.id,resource=op.resource,action="permanent"},boostState)
 	end
 	if boostState then p.boosts=assert(Schema.copy(boostState)) end
 	local v=Schema.economicView(p)
@@ -630,6 +653,7 @@ function Service:_effect(p,op,boostState,seed,playtimeClaim)
 		Schema.mergeEconomic(p,paid.profile);p.ownership[pack.part]=true;p.starterPack.bought=true
 		local delivered,err=self:_effect(p,{kind="paidChest",chest=pack.chest})
 		if not delivered then return nil,err end
+		local kept,why=keepBoost(p,"xp",pack.xp_seconds,op.id);if not kept then return nil,why end
 		result={type="StarterPackGranted"}
 	elseif op.kind=="paperJar" then
 		local paper=math.floor(p.paperJarMilli/Economy.MILLI)
@@ -664,11 +688,30 @@ function Service:_effect(p,op,boostState,seed,playtimeClaim)
 		local already=p.qualification.history[op.matchId]==true or p.qualification.count>=Gameplay.bots.rookie_qualifying_matches
 		if not already then p.qualification.history[op.matchId]=true; p.qualification.count+=1 end
 		result={type="QualificationRecorded",count=p.qualification.count,alreadyQualified=already}
-	elseif op.kind=="boostIntent" then
+	elseif op.kind=="boostIntent" and op.action=="duration" then
+		local kept,why=keepBoost(p,op.resource,op.seconds,op.id);if not kept then return nil,why end
+		result={type="BoostKept",resource=op.resource,seconds=op.seconds}
+	elseif op.kind=="boostIntent" and op.action=="permanent" then
 		-- The preview from Shared.BoostClock has already settled time and applied this
 		-- verified intent. No second consuming/granting authority lives in storage.
 		if not boostState then return nil,"boost_preview_required" end
+		-- The pass makes kept boosts of its kind useless: they turn into Paper (Alan 2026-12-19).
+		for key,n in pairs(table.clone(p.keptBoosts)) do
+			local resource,seconds=Commerce.boostOf(key)
+			if resource==op.resource then
+				p.keptBoosts[key]=nil
+				local paid,why=keepBoost(p,resource,seconds*n,op.id);if not paid then return nil,why end
+			end
+		end
 		result={type="BoostIntentApplied",resource=op.resource,action=op.action}
+	elseif op.kind=="useBoost" then
+		-- Starting a kept boost: apply checked it, and the clock's preview (boostState) already runs it.
+		if not boostState then return nil,"boost_preview_required" end
+		local resource,seconds=Commerce.boostOf(op.boost)
+		local n=resource and p.keptBoosts[op.boost]
+		if not n then return nil,"no_boost" end
+		p.keptBoosts[op.boost]=n>1 and n-1 or nil
+		result={type="BoostStarted",resource=resource,seconds=seconds}
 	elseif op.kind=="refoldIntent" then
 		if not Schema.id(op.intentId) or type(op.fence)~="table" or type(op.loadout)~="table" then return nil,"invalid_refold_intent" end
 		if op.fence.nonce~=p.lease.nonce or op.fence.generation~=p.generation then return nil,"refold_fence_lost" end
@@ -787,7 +830,7 @@ function Service:_effect(p,op,boostState,seed,playtimeClaim)
 	return assert(Schema.copy(result))
 end
 local allowed={bountySet=true,bountyBack=true,bountyAward=true,bountyClaim=true,bountySent=true,tally=true,seen=true,paidChest=true,receipt=true,streakSave=true,giftReceived=true,passGrant=true,dailyGift=true,playtimeAdd=true,playtimeBox=true,starterPack=true,paperJar=true,doubleLock=true,matchDouble=true,contribution=true,finalBonus=true,equipmentPurchase=true,prestige=true,preset=true,rangePreset=true,rangeSlot=true,settings=true,lessonDone=true,unlocksSeen=true,
- qualification=true,purchasedPaper=true,boostIntent=true,statistics=true,missionClaim=true,missionSwap=true,devFinishMissions=true,devCapsule=true,refoldIntent=true,lookPurchase=true,lookWear=true,lookUnlock=true,openChest=true,
+ qualification=true,purchasedPaper=true,boostIntent=true,useBoost=true,statistics=true,missionClaim=true,missionSwap=true,devFinishMissions=true,devCapsule=true,refoldIntent=true,lookPurchase=true,lookWear=true,lookUnlock=true,openChest=true,
  emotePurchase=true,emoteWear=true,emoteUnlock=true,inviteJoin=true,inviteGift=true,inviteReward=true,groupReward=true,firstFoldGift=true,welcomeChest=true,
  refoldDeliver=true,refoldCancel=true,refoldRetire=true,refoldRefund=true,refoldApplied=true}
 local function appliedOutcome(value,replayed)
@@ -896,6 +939,12 @@ function Service:apply(account,input)
   end
   for field in pairs(op) do if not fields[field] then return outcome("error","invalid_operation") end end
   if op.kind=="lookUnlock" and Looks.owns(s.profile.Data,op.lookID) then return outcome("error","owned") end -- Studio practice buy
+ elseif op.kind=="useBoost" then
+  for key in pairs(op) do if key~="kind" and key~="id" and key~="boost" then return outcome("error","invalid_operation") end end
+  local resource=Commerce.boostOf(op.boost)
+  if not resource then return outcome("error","invalid_operation") end
+  if not s.profile.Data.keptBoosts[op.boost] then return outcome("error","no_boost") end
+  if s.profile.Data.boosts[resource=="xp" and "permanentXP" or "permanentPaper"] then return outcome("error","boost_covered") end
  elseif op.kind=="emotePurchase" or op.kind=="emoteWear" or op.kind=="emoteUnlock" then
   if type(op.emoteID)~="string" or #op.emoteID>128 then return outcome("error","invalid_operation") end
   for field in pairs(op) do
@@ -904,45 +953,28 @@ function Service:apply(account,input)
   if op.kind=="emoteUnlock" and Emotes.owns(s.profile.Data.emotes,op.emoteID) then return outcome("error","owned") end
  end
  local advanced,why=self:_advance(s);if not advanced then return outcome("retry",why) end
- -- Composite rewards use the same clock preview as a paid timed boost. Nothing is
- -- installed until the entire profile (including money, ownership and IDs) validates.
- local timedReward,playtimeClaim
- if op.kind=="dailyGift" and op.claim then
-  local gift,reward,err=giftOutcome(s.profile.Data,op);if not gift then return outcome("error",err) end
-  timedReward=reward
- elseif op.kind=="playtimeBox" then
+ local playtimeClaim
+ if op.kind=="playtimeBox" then
   local p=s.profile.Data
   local state,err=Playtime.forDay(p.playtime,op.day);if not state then return outcome("error",err) end
   local canTake,refused=Playtime.canTake(state,op.box);if not canTake then return outcome("error",refused) end
-  -- Use one server roll for both the clock preview and the saved payout.
-  local roll=if op.box==Playtime.BOX_COUNT and op.choice=="spin" then self.random() else nil
-  local reward,rejected=playtimeReward(p,op,roll);if not reward then return outcome("error",rejected) end
-  timedReward=reward
-  playtimeClaim={state=state,roll=roll}
- elseif intent and intent.kind=="starterPack" then
-  intent={kind="boostIntent",resource="xp",action="duration",seconds=EconomyConfig.starter_pack.xp_seconds}
+  playtimeClaim={state=state,roll=if op.box==Playtime.BOX_COUNT and op.choice=="spin" then self.random() else nil}
  end
+ -- Only a boost being started, or a pass, touches the clock. It runs on a preview: nothing is installed until the
+ -- entire profile (including money, ownership and IDs) validates.
  local clock=s.clock
- local timedBoost=timedReward and (timedReward.paper_seconds or timedReward.xp_seconds)
- if timedBoost or (intent and intent.kind=="boostIntent") then
+ local forever=intent and intent.kind=="boostIntent" and intent.action=="permanent"
+ if forever or op.kind=="useBoost" then
   clock=BoostClock.new(s.clock:snapshot(),s.clock.now,s.clock.eligible,{historyLimit=Config.boost_history_limit})
   clock.startedAt=s.clock.startedAt;clock.watermark=s.clock.watermark;clock.revision=s.clock.revision
   clock.intervals=assert(Schema.copy(s.clock.intervals));clock.changes=assert(Schema.copy(s.clock.changes))
-  if timedBoost then
-   local now=self.mono()
-   for _,resource in ipairs({"paper","xp"}) do
-    local seconds=timedReward[resource.."_seconds"]
-    if seconds then
-     local ok,err=clock:grantVerifiedTemporary(resource,seconds,now)
-     if not ok then return outcome("error",err) end
-    end
-   end
+  local ok,err
+  if forever then ok,err=clock:grantVerifiedPermanent(intent.resource,self.mono())
   else
-   local ok,err
-   if intent.action=="duration" then ok,err=clock:grantVerifiedTemporary(intent.resource,intent.seconds,self.mono())
-   elseif intent.action=="permanent" then ok,err=clock:grantVerifiedPermanent(intent.resource,self.mono()) end
-   if not ok then return outcome("error",err or "invalid_boost_intent") end
+   local resource,seconds=Commerce.boostOf(op.boost)
+   ok,err=clock:grantVerifiedTemporary(resource,seconds,self.mono())
   end
+  if not ok then return outcome("error",err or "invalid_boost_intent") end
  end
  local data=assert(Schema.copy(s.profile.Data));data.lease={nonce=s.token,generation=data.generation,expires=0}
  local seed=tonumber(account) or 0
