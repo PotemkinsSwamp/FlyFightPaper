@@ -115,6 +115,16 @@
   sheet; the mechanic and the goals board light up under the pointer. His flickering goals were the slips being redrawn
   each time the profile arrived: fixed. Still to come from the same talk: the back of the hangar shown as two flaps,
   the tutorial and the first-visit notes brought up to date, tips for a player who seems lost (plan first).
+- **The tutorial and tips plan is agreed; the desk gets two buttons back; a phone gets a sheen (Alan, 2026-12-18, last
+  talk of the night).** "The tutorial and tips plan is alright": play every lesson and fix what is stale; the first
+  visit becomes fly first, then, back at the desk after the first fight, everything dims except the mechanic ("Click me
+  to see your plane"), then Presets, Fighter, Fly this, with a Skip; four tips in the first three matches, once a match
+  each (parked 12 s without launching; three taps on empty hangar in 10 s; folded twice in the same plane; hurt and
+  parked 8 s), numbers to tune. The friends tag: "overlapping with the match timer. Don't like that"; in the hangar it
+  is a button, the same tape with the smiley and the percentage and "under it in like a blue tape, say invite
+  friends", bottom right; Rewards bottom left; out of the hangar it is the plain strip again. A phone: "a gliding
+  sheen" over each tappable thing "maybe like every like 10 seconds". And check every screen at an average window, not
+  his wide one. My pick, for his review: Repair, when hurt, sits just above Invite friends, as a phone already has it.
 - Props in the place file need his save go.
 
 - Order: concept pictures first (Alan, same day), then a desk-camera picture with the boards placed, then the camera, then

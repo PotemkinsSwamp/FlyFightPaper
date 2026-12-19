@@ -281,7 +281,20 @@ function Throw.scene(stage, double, moves, plane, pieces, kid)
 		for key, part in pieces do part.Parent = folder end
 		for _, side in { "left", "right" } do
 			local x = (side == "left" and -1 or 1) * hangar.Size.X / 2 -- the mesh's left is the hangar's own -X
-			doors[side] = { part = pieces[side], hinge = hangar.CFrame * Vector3.new(x, 0, hangar.Size.Z / 2), sign = side == "left" and -1 or 1 }
+			doors[side] = { part = pieces[side], hinge = hangar.CFrame * Vector3.new(x, 0, hangar.Size.Z / 2), sign = side == "left" and -1 or 1, flaps = {} }
+		end
+		-- The workshop's own pieces on the back's two halves (HangarWalls names them FlapLeft... and FlapRight...: the
+		-- join, the paper hinges) swing with their door and go back when the throw ends.
+		for _, room in workspace:GetChildren() do
+			if room.Name == "HangarWalls" then
+				for _, part in room:GetChildren() do
+					local side = part:IsA("BasePart") and (part.Name:match("^FlapLeft") and "left" or part.Name:match("^FlapRight") and "right")
+					local at = side and hangar.CFrame:PointToObjectSpace(part.Position)
+					if at and math.abs(at.X) <= hangar.Size.X / 2 + 2 and math.abs(at.Z) <= hangar.Size.Z / 2 + 4 then
+						doors[side].flaps[part] = part.CFrame
+					end
+				end
+			end
 		end
 	end
 	-- Speed streaks: thin white lines flowing past the lens at the picture's edges on the throw.
@@ -380,7 +393,9 @@ function Throw.scene(stage, double, moves, plane, pieces, kid)
 		plane:PivotTo(planeAt)
 		local open = Moves.doors(t)
 		for _, d in doors do
-			d.part.CFrame = CFrame.new(d.hinge) * CFrame.Angles(0, d.sign * DOOR_SWING * open, 0) * CFrame.new(-d.hinge) * hangar.CFrame
+			local swing = CFrame.new(d.hinge) * CFrame.Angles(0, d.sign * DOOR_SWING * open, 0) * CFrame.new(-d.hinge)
+			d.part.CFrame = swing * hangar.CFrame
+			for part, shut in d.flaps do part.CFrame = swing * shut end
 		end
 		-- The lens passes through the hangar's roof on the yank: the paper hides for the frames the lens is in it.
 		-- With no cut pieces the whole hangar is hidden instead, from the doors' opening until the lens is out.
@@ -413,6 +428,9 @@ function Throw.scene(stage, double, moves, plane, pieces, kid)
 		return settled
 	end
 	function scene.stop()
+		for _, d in doors do
+			for part, shut in d.flaps do if part.Parent then part.CFrame = shut end end
+		end
 		double.model.Parent = nil
 		for handle, rider in double.riders do handle.Transparency = rider.was end
 		folder:Destroy()

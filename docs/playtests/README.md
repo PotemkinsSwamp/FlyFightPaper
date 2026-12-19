@@ -3,6 +3,7 @@
 One note per time Alan played the game, newest first: what he said, and what changed because of it. Alan's word is
 final on these.
 
+- [2026-12-18 night: the workshop's walls closed in, looking around scrapped, the Pit stop button gone, the goals' flicker, the back as two flaps; the friends tag, Rewards and Invite friends still missing at the desk](2026-12-18-hangar-workshop-night-plays.md)
 - [2026-12-18 The hangar boards in Play: move them forward, hide the hangar's back, make the hangar's things real for everyone, the camera must look around; plan a hangar overhaul](2026-12-18-hangar-boards-first-play.md)
 - [2026-12-18 First Fold startup and effect cleanup, Studio measurements with 11 bots](2026-12-18-first-fold-performance.md)
 - [2026-12-17 The phone aim guide takes no skill, "just like aimbot"; the React menu made the kill feed flash; the backpack would not unzip (both fixed)](2026-12-17-phone-aim-guide-no-skill-and-react-menu.md)
