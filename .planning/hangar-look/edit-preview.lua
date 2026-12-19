@@ -38,6 +38,11 @@ return function(o)
 		return plane, root
 	end
 	local plane, root = fake("ClaudePlane", workspace, mineDesk, "Me", o.health or 120, o.full or 120)
+	pcall(function() -- the starter plane, so the camera is judged against a real one
+		local Root = game.ReplicatedStorage.FlyFightPaper
+		local Catalog = require(Root.Shared.Catalog).new(require(Root.Generated.Catalog), require(Root.Generated.Gameplay))
+		require(Root.Shared.Aircraft).build(plane, Catalog:starterLoadout(), Catalog, true)
+	end)
 	if o.others then
 		local folder = Instance.new("Folder"); folder.Name = "Planes"; folder:SetAttribute("Claude", true); folder.Parent = workspace
 		for i, desk in desks do if desk ~= mineDesk then fake("Bot" .. i, folder, desk, "Mix " .. i, 60 + 20 * (i % 5), 200) end end
