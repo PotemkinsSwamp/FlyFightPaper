@@ -1,5 +1,7 @@
 # Looks in ThreeMaps
 
+Run [the button checks](NavigationChecks.luau) in a fresh ThreeMaps client from the main menu at desktop size and in the iPhone 16 landscape simulator. Exit to the showroom between visits. Directly opening the Looks page misses the old preview lifetime bug. Check against real screenshots as well. The camera background, photo frame, preview and price button use explicit drawing order because a tab can reuse a different set of widgets on every visit.
+
 Open Hangar > Customize > Looks. The right page holds three independent collections. Drag the left plane on Skins and Trails. Fold Effects plays the selected effect on your equipped skin. Replay is local, including on a locked preview. Equipping a fold applies it when you fold another plane or crash on your own.
 
 [Book.luau](Book.luau) checks for a locked Secret before consulting the [Looks card art](#card-art). Other skins and trails still use ChestOpening. See the [design plan](../../../docs/decisions/2026-12-18-looks.md).

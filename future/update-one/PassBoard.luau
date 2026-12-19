@@ -158,8 +158,9 @@ return function(gui,home,chests)
         return c
     end
     local function header()
-        image(body,"PassLogo","Logo",370,6,833,173)
-        nav("PassBack",mode=="book" and "Back" or "Rewards","blue",64,42,292,105,function()
+        local compact=UI.isPhone()
+        image(body,"PassLogo","Logo",compact and 20 or 370,6,833,173)
+        nav("PassBack",mode=="book" and "Back" or "Rewards","blue",compact and 890 or 64,42,292,105,function()
             if mode=="book" then home() else go("book") end
         end)
         local name=sheet(body,"Season",1230,28,603,128,cream,1)

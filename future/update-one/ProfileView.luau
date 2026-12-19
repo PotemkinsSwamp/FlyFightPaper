@@ -127,17 +127,20 @@ local function paperButton(p,name,caption,x,y,w,h,asset,fn,tint)
     return b
 end
 local function journalTabs(p,active,hasNew,change,exit)
+    -- Keep the whole top row to the right of the Roblox touch controls.
+    local compact=UI.isPhone()
+    local width=compact and 264 or 334
     if exit then
-        paperButton(p,"Back to menu","< Back",109,28,274,85,A.hangar.buttonRed,exit,Color3.fromHex("221425"))
+        paperButton(p,"Back to menu","< Back",compact and 522 or 109,28,compact and 216 or 274,85,A.hangar.buttonRed,exit,Color3.fromHex("221425"))
     end
     for i,row in {{"My profile",1},{"Level rewards",2},{"Prestige",3},{"Achievements",9}} do
         local title,n=row[1],row[2]
         local on=active==n
-        local x=392+337*(i-1)
-        local b=paperButton(p,title,"",x,on and 13 or 26,334,115,deskPath..(on and "tab-selected.png" or "tab.png"),
+        local x=(compact and 747 or 392)+(width+3)*(i-1)
+        local b=paperButton(p,title,"",x,on and 13 or 26,width,115,deskPath..(on and "tab-selected.png" or "tab.png"),
             function() change(n) end)
-        word(b,title,26,8,282,on and 92 or 75,on and 54 or 48,nil,on and inkBlue or colors.ink)
-        if n==9 and hasNew then art(b,"New",A.results.goldStar,292,0,41,41,-8) end
+        word(b,title,23,8,width-46,on and 92 or 75,on and 54 or 48,nil,on and inkBlue or colors.ink)
+        if n==9 and hasNew then art(b,"New",A.results.goldStar,width-39,0,41,41,-8) end
     end
     art(p,"Blue cover",deskPath.."binder-left.png",100,99,860,955)
     art(p,"Log paper",deskPath.."binder-right.png",960,99,860,955)

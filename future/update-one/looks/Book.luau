@@ -260,13 +260,15 @@ local function drawLooks(content,ctx)
         if state.dropAsk then caption(ui,content,"Discard","Back again to discard changes",330,986,580,45,32,true) end
         return
     else
-        ui.image(content,"LookPhoto",Art.preview,318,223,610,450)
+        ui.image(content,"LookPhoto",Art.preview,318,223,610,450).ZIndex=2
         local x,y,w,h=368,290,510,314
         local edge=ui.instance(content,"PhotoEdge","Frame")
+        edge.ZIndex=3
         edge.BorderSizePixel=0
         edge.BackgroundColor3=Color3.fromRGB(38,34,51)
         edge.Position,edge.Size=UDim2.fromOffset(x-4,y-4),UDim2.fromOffset(w+8,h+8)
         local backdrop=PaperUI.flightBackdrop(content,slot=="trail" and "TrailPaper" or "FlightLab",x,y,w,h,secret,ui.image)
+        backdrop.ZIndex=4
         backdrop.ClipsDescendants=true
         local skin=Customize.shownSkin(ctx)
         ctx.preview(ctx.draft,{x,y,w,h},nil,true,nil,content,skin,slot=="trail" and (chosen or "") or nil,
@@ -307,7 +309,7 @@ local function drawLooks(content,ctx)
         label=string.upper(string.sub(selected.tier,1,1))..string.sub(selected.tier,2).." "..kind
         local partner=slot=="trail" and bundledWith(chosen)
         if owned then
-            note=if worn then "Equipped on all your planes." elseif slot=="trail" then "Equip to leave this trail in flight." else "Drag the plane to look around."
+            note=if worn then "Equipped on this plane." elseif slot=="trail" then "Equip to leave this trail in flight." else "Drag the plane to look around."
             action("WearLook",worn and "Take off" or "Equip",worn and Art.buttonRed or Art.buttonGreen,448,892,350,105,wear)
         elseif selected.passStage then
             note=(selected.premium and "Premium" or "Free").." Flight Pass reward at Stage "..selected.passStage.."."
@@ -325,9 +327,10 @@ local function drawLooks(content,ctx)
             action("FindChest","Find in chests",Assets.mainmenu.strip.yellow,335,890,345,105,function()
                 Chests.show(ctx,selected.tier,slot)
             end,38)
-            ctx.ui.robuxButton(content,"BuyLook",688,890,214,105,"",Prices.robux("look_"..chosen,selected.robux),38,function()
+            local buy=ctx.ui.robuxButton(content,"BuyLook",688,890,214,105,"",Prices.robux("look_"..chosen,selected.robux),38,function()
                 ctx.api.action:FireServer(ctx.profile.mock==true and Prices.buyAction or "buyProduct","look_"..chosen)
             end)
+            buy.ZIndex=5
         end
     end
     local paper=ui.image(content,"Info",Art.card,323,687,600,183)
