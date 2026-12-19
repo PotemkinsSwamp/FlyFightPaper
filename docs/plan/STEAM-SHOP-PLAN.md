@@ -1,7 +1,7 @@
 # The shop on Steam: Stamps you buy, and Paper you earn
 
-**Status:** third version of 2026-12-18. The name (Stamps) and Paper packs for dollars are Alan's; prices and the buying steps wait for his yes; pictures are being
-drawn; nothing built. What he ruled: [a bought money, not dollar prices](../decisions/2026-12-18-steam-coin-not-dollars.md). Why Steam: [Steam plan, section 6](STEAM-PLAN.md).
+**Status:** built on 2026-12-18 with practice payments: no money is taken and no Steam account is needed. Alan approved the prices, the buying steps and the airmail
+stamp. What he ruled: [a bought money, not dollar prices](../decisions/2026-12-18-steam-coin-not-dollars.md). Why Steam: [Steam plan, section 6](STEAM-PLAN.md).
 
 ## The rule
 **Two kinds of money, as on Roblox.** **Stamps** you buy (what Robux is there), **Paper** you earn by playing. Stamps are small airmail stamps with a paper plane on
@@ -63,7 +63,7 @@ their choice. Others: [THE FINALS](https://store.steampowered.com/dlc/2073850/TH
 **Spending them**
 1. A skin's price button shows the stamp picture and 250. Click: "Galaxy for 250 Stamps? You will have 120 left." Yes or no. (One wrong click must not cost money.)
 2. Yes: the skin unwraps and goes on the plane.
-3. Too few: the button says "130 more Stamps". It opens the packs with the smallest one that is enough marked, and after paying brings you back to that skin.
+3. Too few: the same click opens the packs under the title "130 more Stamps", with the smallest one that is enough marked, and after paying asks about that skin again.
 
 **Paper packs** have their own tab with dollar prices: click, Steam's window, and the Paper is on your counter. No Stamps in between.
 
@@ -96,6 +96,10 @@ this switch. Read the rules again before release, they change every year.
 
 ## Building it
 1. **Now, without an account or money:** the whole shop with practice purchases. A stand-in for Steam's window says no money is taken; Stamps arrive, buy things, and what
-   you buy is yours in that save.
+   you buy is yours in that save. **Done 2026-12-18.** Checked by hidden runs that press the buttons: a Stamp pack, a Paper pack, a skin, an emote, a boost, a chest, the
+   starter pack and the fold cam's Buy now; cancelling changes nothing; something paid for but not yet given when the game closes is given at the next start, once.
+   - Each Paper pack still gives double the first time, as on Roblox.
+   - In Belgium and Brazil the Paper packs, the starter pack and Stamp prices on chests are gone. Chests can't be bought for Paper there either (the game has one switch for
+     both), so there they are only earned. Giving the starter pack a skin instead of its chest is for later.
 2. **Later:** the same buttons connected to Steam. Needs Alan's Steamworks account and the $100 fee. Valve lets our own team test purchases
    [without being charged](https://partner.steamgames.com/doc/api/ISteamInventory) before release. Valve keeps 30% of every sale.

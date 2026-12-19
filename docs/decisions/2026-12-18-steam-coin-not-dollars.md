@@ -5,6 +5,7 @@
 ## Decision
 - **No dollar prices on single things.** Players buy a coin and pay with that, as Fortnite does with V-Bucks.
 - **It is called Stamps** (same day): "We need something more on theme than coins." Airmail stamps with a paper plane; Claude's Lunch Money was turned down.
+  From three designs he picked the airmail stamp: blue, red and white edge, a white paper plane on it. With that he approved the prices and the buying steps.
 - **Paper packs are bought with money, not with Stamps.**
 - **A 16 rating in Europe is no reason to leave something out.** So Paper packs and paid chests are allowed.
 

@@ -571,6 +571,10 @@ globes, odd knobs, double numbers on the ruler). Nano Banana 3 painted the goal,
 papers hang behind what stands on the desk. His rule: a picture that needs layers is ordered as pieces, never cut out by script. He may have
 the hangar overhauled; until then only its borders were mended.
 
+**The shop is in (2026-12-18, late evening)**, with Stamps, Paper packs and the starter pack, on practice payments: no money is taken
+([picture](../../.planning/steam-shop-built.jpg), [what is built and what differs](STEAM-SHOP-PLAN.md#building-it)). Skins, trails, emotes,
+boosts and chests show Stamp prices again in the shop, the hangar, the Emotes page and on the fold cam. Weapons and parts stay Paper only.
+
 ### The first night
 **Alan's go for 1 to 3: 2026-12-15. Done the same day**, in its own folder, `D:\FlyFightSteam`, which only reads the Roblox project.
 1. **Done: our rules run outside Roblox.** All 45 rule files and 22 server files open in the free official Luau program;
