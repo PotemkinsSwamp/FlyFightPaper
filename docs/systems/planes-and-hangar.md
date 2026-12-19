@@ -7,6 +7,8 @@ Paper** also refolds it. Switching builds with unsaved changes asks first.
 
 ## Where it stands (2026-12-18)
 
+The [Paper Shredder intake study](../../future/update-one/paper-shredder/README.md) runs only in the local Update 1 viewer.
+
 - **ThreeMaps only.** [Toybox finale sizing and motion](../playtests/2026-12-19-toybox-polish.md) includes a client fit table and isolated pass previews. The base flight and collision rules stay in place.
 - **ThreeMaps only.** [Looks](../../future/update-one/looks/README.md) replaces the two cosmetic tabs in Customize. The skin preview fits the visible parts after dressing the plane. A full turn holds its zoom. The same book includes replayable fold previews and [illustrated card prints](../../future/update-one/looks/README.md#card-art). [Signature folds](../decisions/2026-12-18-looks.md#unlocks--december-19) unlock from the owned skins. The player chooses one fold for all loadouts.
 

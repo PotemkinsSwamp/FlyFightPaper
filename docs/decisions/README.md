@@ -1,5 +1,7 @@
 # Decisions
 
+- [2026-12-19 Paper Shredder feed and trail](2026-12-19-shredder.md)
+
 - [2026-12-19 Keep unspent Flight Pass boost minutes](2026-12-19-pass-boosts.md)
 
 - [2026-12-18 Bear Hug and Roblox props](2026-12-18-bear-hug.md)

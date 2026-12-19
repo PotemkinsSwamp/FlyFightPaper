@@ -2,6 +2,8 @@
 
 ## Since Alan last checked
 
+- [Paper Shredder](../docs/playtests/2026-12-19-shredder.md) is a local one-wing study. Try Rollers, Below and One feed in the muted ThreeMaps viewer. Review the underside concept before detailing the cover.
+
 - [Toybox finale](../docs/playtests/2026-12-19-toybox-polish.md) now uses the measured skin sizes, animated sets and matching mystery silhouettes. Test the final stages in Flight Pass. Foreground and phone performance remain open.
 
 - The [eight signature folds](../docs/playtests/2026-12-19-signature-folds.md) are available to skin owners in ThreeMaps. Equip one under Hangar > Customize > Looks > Fold Effects.
