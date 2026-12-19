@@ -37,14 +37,14 @@ Start with the [milestone lineup](TOYBOX-PROPOSAL.md), [current sheet](album/Mil
 - [x] Approve and upload the [voiced Plush shots, flyby and Awakening](cursed-plush/sound/README.md).
 - [x] Try the [fold system and Stuffing Burst](fold-effects/README.md) on Free 35. The bear stamp moved to Premium 35.
 - [x] Build [Jack in the Box](fold-effects/README.md) at Premium 45 and exercise the shared budget.
-- [ ] [Mint Condition](fold-effects/README.md#mint-condition) is in FlightTest. Check the moving cover and decide placement before any upload. Jack stays on Premium 45.
+- [x] [Mint Condition](fold-effects/README.md#mint-condition) shares Free Stage 49 with 500 Paper. Jack in the Box stays on Premium 45.
 - [x] Build [Looks](looks/README.md) with rarity dividers and live previews in ThreeMaps.
 - [x] Prototype the [signature folds](../../docs/decisions/2026-12-18-looks.md) and upload the approved [Looks prints](looks/README.md#card-art).
 - [ ] Decide how existing skin owners get signature folds. Check the unlock artwork and phone layout.
 - [ ] Retest idle lick, awakening and damage states. Keep mystery art and mixed-build tests on the list.
 
-- [ ] Apply the [revised podium roles and Stage 50 secrecy plan](../../docs/decisions/2026-12-18-toybox-podium-and-previews.md). Resolve the two balancing swaps before changing pass grants. Compare personalized and bot reward previews in an isolated scene, including phone and rapid-scroll checks.
-- [ ] Review the [season lineup](TOYBOX-PROPOSAL.md) against the concept art. [Wind Me Up](wind-me-up/README.md) is in podium review. [Yo-Yo Pro](yo-yo-pro/README.md) has a Free Stage 10 runner-up draft on both sides. [Robot Mode](robot-mode/README.md) is the Premium Stage 10 podium draft. [Bear Hug](bear-hug/README.md) is approved and uploaded for both runner-up spots. [Jack Attack](jack-attack/README.md) has approved first-place motion and a new sound mix for review. Check earning, equipping and showing each reward in play. Desk and hangar decorations and launch effects stay in Update 2.
+- [x] Apply the [podium roles and balancing swaps](../../docs/decisions/2026-12-18-toybox-podium-and-previews.md). [Test earning and equipping all five emotes](../../docs/playtests/2026-12-19-toybox-grants.md), TV previews, normal podium selection and Mint Condition.
+- [ ] Build the [pass previews and Stage 50 secret teaser](../../docs/decisions/2026-12-18-toybox-podium-and-previews.md). Compare personalized and bot reward previews on phones and during rapid scrolling. Review the remaining prize art. Keep desk and hangar decorations and launch effects in Update 2.
 
 ### 05 | Test Update 1 as a whole
 

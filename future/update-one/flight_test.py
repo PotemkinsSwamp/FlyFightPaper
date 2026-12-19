@@ -225,6 +225,8 @@ jack_spec=spec_from_file_location("jack_attack",HERE/"jack-attack"/"build.py")
 jack=module_from_spec(jack_spec)
 jack_spec.loader.exec_module(jack)
 jack.install(root,client,named,add,module,patch,wind)
+from flight_pass import install_podium_rewards
+install_podium_rewards(module,patch)
 # Drafts stay in the authoring tools. Verify the source poses before replacing
 # approved sequences with IDs. A changed pose must go back through review.
 import hashlib

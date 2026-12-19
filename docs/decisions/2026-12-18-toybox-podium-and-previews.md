@@ -2,7 +2,7 @@
 
 ## Direction
 
-Alan wants winners to have the big performances. Second and third place can be funny without competing for the camera. This is the next design pass in the [Update 1 vault](../../future/update-one/BACKLOG.md). The [current trial](../../future/update-one/FlightPass.html) still uses the original placements.
+Alan wants winners to have the big performances. Second and third place can be funny without competing for the camera. The [current FlightTest lineup](../../future/update-one/FlightPass.html) uses these roles.
 
 | Stage | Track | Emote | Podium |
 |---|---|---|---|
@@ -12,7 +12,7 @@ Alan wants winners to have the big performances. Second and third place can be f
 | 30 | Premium | Wind Me Up | First |
 | 40 | Premium | Jack Attack | First |
 
-Preserve all five rewards. To make room, the proposed balancing swaps move the Premium 5 Paper chest to Premium 1 and the Premium 30 pair of 20-minute boosts to Premium 10. Confirm these two placements before changing the trial. Leave the Free prizes that share those stages and both finales intact. Keep the milestone titles as bonuses.
+Alan approved the revised distribution on December 19. The Paper chest moved to Premium 1 and both 20-minute boosts to Premium 10. He chose a late Free stage for Mint Condition. The trial pairs it with 500 Paper at Free 49, leaving Jack in the Box on Premium 45 and Jack Attack on Premium 40. The milestone titles remain bonuses.
 
 ## Acting notes
 

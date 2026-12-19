@@ -2,7 +2,7 @@
 
 In ThreeMaps Play, join a round and use Dev > Match > End with Wind Me Up. It ends the round and puts the actual first-place avatar through this routine once. For a full podium use Dev > Bots > Spawn bots first. The pick clears on the next winner selection. No inventory edits or account grants.
 
-[Premium Stage 1 concept](../concepts/wind-me-up.png) and [direction](../../../docs/decisions/2026-12-18-wind-me-up.md). The approved animation is separate from the shop and season entitlement. Keep First Fold unchanged.
+[Wind Me Up concept](../concepts/wind-me-up.png) and [direction](../../../docs/decisions/2026-12-18-wind-me-up.md). This first-place emote is on Premium Stage 30. Keep First Fold unchanged.
 
 ## How it works
 
@@ -12,4 +12,4 @@ In ThreeMaps Play, join a round and use Dev > Match > End with Wind Me Up. It en
 
 ## Before release
 
-Check [podium tests](../../../docs/playtests/2026-12-18-wind-me-up.md). Connect the earned emote to the inventory and TV, and test replay and account restrictions. Keep the draft and the test button out of release builds.
+Check [podium tests](../../../docs/playtests/2026-12-18-wind-me-up.md). Check on mobile and test replay on other avatars. Keep the draft and the test button out of release builds.

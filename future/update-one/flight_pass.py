@@ -17,6 +17,8 @@ def reward(text):
         key=tier.lower().replace(" ","_")
         assert key in ("golden_star","blue_ribbon","paper","sticker")
         return dict(kind="chest",id=key,name=tier,label="Treasure chest")
+    if text=="Fold effect / Mint Condition + 500 Paper":
+        return dict(kind="look",id="toybox_mint_condition",name="Mint Condition",label="Fold + 500 Paper",extraPaper=500)
     label,name=text.split(" / ")
     def key(value):
         return "toybox_"+re.sub("[^a-z0-9]+","_",value.lower())
@@ -24,6 +26,13 @@ def reward(text):
            "Dino Dash":"card_dino","All Aboard":"card_train","Golden Claw":"stamp_claw","Cursed Plush":"card_plush"}
     ident="album_"+album[name] if label in ("Pilot card","Stamp") else key(name)
     item=dict(kind="look",id=ident,name=name,label=label)
+    if label=="Emote":
+        code,role={
+            "Bear Hug":("BearHug","runner_up"),"Yo-Yo Pro":("YoYoPro","runner_up"),
+            "Robot Mode":("RobotMode","leader"),"Wind Me Up":("WindMeUp","leader"),
+            "Jack Attack":("JackAttack","leader")
+        }[name]
+        item.update(emote=code,role=role)
     if label=="Card + stamp":
         assert name=="Dino Dash + Tiny Rex"
         item.update(id="album_card_dino",bundle="album_stamp_dino")
@@ -43,7 +52,11 @@ def catalogue(here):
     table=[[reward(t) for t in pair] for pair in rows]
     awards=[cell[k] for pair in table for cell in pair if cell["kind"]=="look"
             for k in ("id","bundle") if k in cell]
-    assert len(awards)==len(set(awards))==21
+    assert len(awards)==len(set(awards))==22
+    assert [(n,i,r["emote"]) for n,row in enumerate(table,1) for i,r in enumerate(row,1)
+            if "emote" in r]==[(5,2,"BearHug"),(10,1,"YoYoPro"),(20,1,"RobotMode"),
+                               (30,2,"WindMeUp"),(40,2,"JackAttack")]
+    assert table[48][0]["id"]=="toybox_mint_condition" and table[48][0]["extraPaper"]==500
     assert table[44][1]["id"]=="toybox_jack_in_the_box"
     assert len([k for k in awards if k.startswith('album_')])==8
     assert table[44][0].get("bundle")=="album_stamp_dino"
@@ -52,7 +65,7 @@ def catalogue(here):
         track=[pair[i] for pair in table]
         assert sorted(r['id'] for r in track if r['kind']=='chest')==sorted(
             ['paper','sticker','sticker','blue_ribbon']+['golden_star']*i)
-        assert sum(r['amount'] for r in track if r['kind']=='paper')==(4150,7200)[i]
+        assert sum(r['amount'] if r['kind']=='paper' else r.get('extraPaper',0) for r in track)==(4150,7200)[i]
         for key,minutes in [('paper',(100,210)),('xp',(100,225))]:
             assert sum(r['amount'] for r in track if r['kind']=='both' or
                        r['kind']=='boost' and r['id']==key)==minutes[i]
@@ -83,7 +96,7 @@ def connect_pass(here,module,patch,add,folder,client,boot):
  if self.mock and op.kind=="trialPass" then
   if op.user then
    local pilot=game.Players:GetPlayerByUserId(op.user)
-   if not pilot or pilot:GetAttribute("InMatch") or (pilot:GetAttribute("DevAll") and op.mode~="wear" and op.mode~="remove" and op.mode~="burst" and op.mode~="jack" and op.mode~="classic") then return nil,"trial_unavailable" end
+   if not pilot or pilot:GetAttribute("InMatch") or (pilot:GetAttribute("DevAll") and op.mode~="wear" and op.mode~="remove" and op.mode~="burst" and op.mode~="jack" and op.mode~="mint" and op.mode~="emote" and op.mode~="classic") then return nil,"trial_unavailable" end
   end
   return FlightPass.apply(p,op,os.time())
  end''')
@@ -160,3 +173,89 @@ def connect_pass(here,module,patch,add,folder,client,boot):
     edit('ProfileRuntime',anchor,anchor+'''
  local pass=e.snapshot.extensions and e.snapshot.extensions.flightPass
  e.player:SetAttribute("PassRevision",pass and pass.rev or 0)''')
+
+def install_podium_rewards(module,patch):
+    """Extend only the FlightTest modules. Keep the priced catalogue and bot pools intact."""
+    def edit(name,old,new):
+        patch(module(name),old,new)
+    # Reward IDs remain stable across seasons. The ordinary shop's free/paid
+    # catalogue has a separate invariant: a price is required for Robux grants.
+    anchor='table.freeze(Config.emotes)'
+    edit('EmoteRules',anchor,'''local season={}
+for stage,pair in ipairs(require(script.Parent.Parent.Trial.PassCatalogue).rows) do
+    for track,item in ipairs(pair) do
+        if item.emote then
+            assert(byKind[item.role] and not byID[item.emote])
+            local entry=table.freeze({id=item.emote,kind=item.role,name=item.name,tier="season",
+                reward=item.id,stage=stage,premium=track==2})
+            byID[item.emote]=entry
+            table.insert(season,entry)
+        end
+    end
+end
+Rules.season=table.freeze(season)
+'''+anchor)
+    edit('ProfileSchema','assert(Emotes.price(id) and owned==true, "invalid_emote_ownership")',
+         '''assert(owned==true and (Emotes.price(id) or (Emotes.get(id) and Emotes.get(id).reward)), "invalid_emote_ownership")''')
+    edit('HangarService','elseif not Emotes.price(value) or Emotes.owns(profile.emotes,value) then',
+         '''elseif Emotes.get(value).reward and not Emotes.owns(profile.emotes,value) then self:message(player,"Earn it in the Flight Pass.")
+   elseif not Emotes.price(value) or Emotes.owns(profile.emotes,value) then''')
+    # Bots keep drawing from the original pool. Human picks have already
+    # passed server ownership checks, and must also match the podium slot.
+    edit('WinnersCutscene','Cutscene.chosen[place] = pick and table.find(place == 1 and firsts or ups, pick) and pick or Cutscene.FREE[place]',
+         '''local item=require(Root.Shared.EmoteRules).get(pick)
+            local valid=item and item.kind==(place==1 and "leader" or "runner_up")
+            Cutscene.chosen[place] = valid and pick or Cutscene.FREE[place]''')
+    edit('WinnersCutscene','local place = table.find(Cutscene.FIRSTS, name) and 1 or 2',
+         '''local choice=require(Root.Shared.EmoteRules).get(name)
+    local place = choice and choice.kind=="leader" and 1 or 2''')
+    edit('WinnersCutscene','TV.POSE = { ToyPilot =', '''TV.POSE = {
+    BearHug={"BearHug",.29}, YoYoPro={"YoYoPro",.36}, RobotMode={"RobotMode",.46},
+    WindMeUp={"WindMeUp",.71}, JackAttack={"JackAttack",.32},
+    ToyPilot =''')
+    edit('EmoteShop','local select\n','local select, showPage\n    local captions={}\n')
+    edit('EmoteShop','for i, emote in list do -- three across; the ninth spot on each board is a painted doodle', '''local regular=#list
+        for _,entry in Emotes.season do
+            if entry.kind==column.kind then table.insert(list,entry) end
+        end
+        local offset=column.x+2*(CARD_W+GAP)
+        local flip=PaperUI.button(sheet,"Page"..column.kind,Assets.hangar.cardSquare,"",offset,236+2*PITCH,CARD_W,CARD_H,0,function()
+            showPage(not state.toybox,column.kind)
+        end,10)
+        PaperUI.image(flip,"Star",Assets.results.goldStar,56,13,54,54)
+        local caption=centred(PaperUI.words(flip,"PageName","Toybox >",8,65,CARD_W-16,45,29))
+        PaperUI.loud(caption)
+        PaperUI.fitWords(caption,CARD_W-25)
+        PaperUI.image(flip,"Pin",Assets.hud[column.pin],CARD_W/2-8,-9,16,16)
+        captions[column.kind]=caption
+        for index, emote in list do
+            local i=if emote.reward then index-regular else index''')
+    edit('EmoteShop','cards[emote.id] = { button = button,', '''button.Visible=not emote.reward
+            cards[emote.id] = { button = button,''')
+    edit('EmoteShop','state.owned[id] or Emotes.price(id) == nil','state.owned[id] or emote.tier=="free"')
+    edit('EmoteShop','if Prices.selling then -- Studio practice buys, or the live shop (RobuxPrices)', '''if emote.reward then
+                lineWords.Text="Flight Pass  /  "..(emote.premium and "Premium" or "Free").." Stage "..emote.stage
+            elseif Prices.selling then -- Studio practice buys, or the live shop (RobuxPrices)''')
+    anchor='local function refresh()'
+    edit('EmoteShop',anchor,'''showPage=function(toybox,kind)
+        state.toybox=toybox
+        for _,caption in captions do caption.Text=toybox and "< Back" or "Toybox >" end
+        for _,card in cards do card.button.Visible=(card.emote.reward~=nil)==toybox end
+        local pick=Emotes.free(kind)
+        if toybox then
+            for _,entry in Emotes.season do
+                if entry.kind==kind then pick=entry.id break end
+            end
+        end
+        if state.worn[kind] and cards[state.worn[kind]] and cards[state.worn[kind]].button.Visible then
+            pick=state.worn[kind]
+        end
+        state.tapped=-math.huge
+        select(pick,true)
+    end
+    '''+anchor)
+    edit('EmoteShop','or not price and "Free" or state.owned[id] and "Owned" or PaperUI.commas',
+         '''or card.emote.tier=="free" and "Free" or state.owned[id] and "Owned"
+                or card.emote.reward and ((card.emote.premium and "Premium " or "Free ")..card.emote.stage)
+                or PaperUI.commas''')
+    edit('EmoteShop','then select(first, false); play(first) end','then local initial=state.toybox and state.pick or first; select(initial,false); play(initial) end')

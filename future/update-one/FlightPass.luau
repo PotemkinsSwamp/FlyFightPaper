@@ -1,6 +1,7 @@
 -- Toybox Takeover. The Studio export supplies the worksheet's rows and costs.
 local Pass=require(script.Parent.PassCatalogue)
 local Titles=require(script.Parent.PassTitles)
+local Emotes=require(script.Parent.Parent.Shared.EmoteRules)
 local daySeconds=86400
 local origin=os.time()//daySeconds
 local daily={easy=true,medium=true,hard=true}
@@ -49,7 +50,18 @@ local function retain(p,s)
         s.items.toybox_loose_threads=nil
         permanent.toybox_loose_threads=nil
     end
+    -- Cosmetics follow the earned track, including earlier trial saves.
+    -- Never replay wallet, boost or chest payments when reconciling a save.
+    for _,emote in Emotes.season do
+        if (if emote.premium then s.paid else s.free)>=emote.stage then
+            s.items[emote.reward]=true
+        end
+    end
+    if s.free>=49 then s.items.toybox_mint_condition=true end
     for id in s.items do permanent[id]=true end
+    for _,emote in Emotes.season do
+        if permanent[emote.reward] then p.emotes.owned[emote.id]=true end
+    end
     if permanent.toybox_cursed_plush then permanent.toybox_loose_threads=true end
     if permanent.toybox_wind_up_rex then permanent.toybox_snap_attack=true end
     if p.looks then
@@ -62,13 +74,13 @@ local function retain(p,s)
         s.items.album_stamp_dino=true
     end
 end
-local burst,jack="toybox_stuffing_burst","toybox_jack_in_the_box"
+local burst,jack,mint="toybox_stuffing_burst","toybox_jack_in_the_box","toybox_mint_condition"
 function Pass.foldEffect(p,all)
     local ext=p and p.extensions
     local owned=ext and ext.collectibles or {}
     local choice=ext and ext.foldChoice
     if choice=="classic" then return "classic" end
-    if (choice==jack or choice==burst) and (all or owned[choice]) then return choice end
+    if (choice==jack or choice==burst or choice==mint) and (all or owned[choice]) then return choice end
     if all or owned[jack] then return jack end
     return owned[burst] and burst or "classic"
 end
@@ -116,17 +128,19 @@ function Pass.view(p,now)
     local d=day(s,now)
     local unlocked={}
     for _,title in Pass.titles do unlocked[title.id]=Titles.owns(p,title.id) end
-    return {foldEffect=Pass.foldEffect(p),unlocked=unlocked,worn=require(script.Parent.Achievements).worn(p),rev=s.rev,day=d,stage=s.stage,xp=s.xp,premium=s.premium,free=s.free,paid=s.paid,
+    return {leader=p.emotes.leader,runner_up=p.emotes.runnerUp,foldEffect=Pass.foldEffect(p),unlocked=unlocked,worn=require(script.Parent.Achievements).worn(p),rev=s.rev,day=d,stage=s.stage,xp=s.xp,premium=s.premium,free=s.free,paid=s.paid,
         bank=table.clone(s.bank),items=table.clone(s.items),stock=table.clone(p.chests.stock),
         last=s.last,lastXP=s.lastXP,paper=p.paperMilli//1000,first=not s.seenDays[tostring(d)]}
 end
 local function pay(p,s,track,from,to)
     for i=from,to do
         local prize=Pass.rows[i][track]
-        if prize.kind=="paper" then
-            p.paperMilli+=prize.amount*1000
-            p.earnedPaperMilli+=prize.amount*1000
-        elseif prize.kind=="chest" then
+        if prize.kind=="paper" or prize.extraPaper then
+            local amount=prize.extraPaper or prize.amount
+            p.paperMilli+=amount*1000
+            p.earnedPaperMilli+=amount*1000
+        end
+        if prize.kind=="chest" then
             p.chests.stock[prize.id]+=1
         elseif prize.kind=="both" then
             s.bank.paper+=prize.amount
@@ -190,12 +204,19 @@ function Pass.apply(p,op,now)
         local amount=grant[key.."_seconds"]/60
         s.bank[key]-=amount
         s.last="Started "..amount.." min of 2x "..(key=="xp" and "pilot XP" or "Paper")
-    elseif mode=="burst" or mode=="classic" or mode=="jack" then
-        local choice=if mode=="jack" then jack elseif mode=="burst" then burst else "classic"
+    elseif mode=="emote" then
+        local item=Emotes.get(op.emoteID)
+        if not item or not item.reward or not p.extensions.collectibles[item.reward] then return nil,"emote_locked" end
+        local ok,reason,slot=Emotes.wear(p.emotes,item.id)
+        if not ok then return nil,reason end
+        p.emotes[slot]=item.id
+        s.last=item.name.." equipped"
+    elseif mode=="burst" or mode=="classic" or mode=="jack" or mode=="mint" then
+        local choice=({jack=jack,burst=burst,mint=mint,classic="classic"})[mode]
         local owned=p.extensions.collectibles
-        if not (choice=="classic" and (owned[burst] or owned[jack]) or owned[choice]) then return nil,"effect_locked" end
+        if not (choice=="classic" and (owned[burst] or owned[jack] or owned[mint]) or owned[choice]) then return nil,"effect_locked" end
         p.extensions.foldChoice=choice
-        s.last=if mode=="jack" then "Jack in the Box equipped" elseif mode=="burst" then "Stuffing Burst equipped" else "Classic fold equipped"
+        s.last=if mode=="mint" then "Mint Condition equipped" elseif mode=="jack" then "Jack in the Box equipped" elseif mode=="burst" then "Stuffing Burst equipped" else "Classic fold equipped"
     elseif mode=="wear" or mode=="remove" then
         local awards=require(script.Parent.Achievements)
         local title=mode=="wear" and op.title or ""

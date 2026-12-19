@@ -25,6 +25,6 @@ The five crank turns use the opening of [Eerie Music Box by APM](https://create.
 
 The lid hits with [a hollow wooden bang](https://create.roblox.com/store/asset/9120795716) and [a metal coil](https://create.roblox.com/store/asset/9119531221). The air rush leads into [Glass Boom 6](https://create.roblox.com/store/asset/9114589178) and the camera smack. Bring the score back after the camera lands. The toy uses Sound Volume. The score keeps Music Volume. Other first-place emotes keep the regular mix.
 
-[Play checks](../../../docs/playtests/2026-12-18-jack-attack.md). Alan approved the motion. The [upload checkpoint](../assets/README.md#rule) passed. Sound balance is in review. The head uses existing Creator Store content. The pass reward, ordinary winners pool and shop remain unchanged.
+[Play checks](../../../docs/playtests/2026-12-18-jack-attack.md). Alan approved the motion. The [upload checkpoint](../assets/README.md#rule) passed. The head uses existing Creator Store content. Premium Stage 40 grants the first-place emote. The TV plays the full act.
 
 [Built-in image generation prompts](prompts.md)

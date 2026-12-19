@@ -52,11 +52,11 @@ def install(module,patch,read=lambda field:field.text):
   local trial=all and player:GetAttribute("Dev")==true
   local owned=profile.extensions and profile.extensions.collectibles or {}
   local foldSet={classic=true,oof=trial,soul_snare=trial,crystallized=trial,moofo=trial,pixel_panic=trial,blossom_break=trial,dragonfire=trial,toybox_jack_in_the_box=all or owned.toybox_jack_in_the_box==true,
-   toybox_stuffing_burst=all or owned.toybox_stuffing_burst==true,toybox_mint_condition=trial,
+   toybox_stuffing_burst=all or owned.toybox_stuffing_burst==true,toybox_mint_condition=all or owned.toybox_mint_condition==true,
    equipped=trial and player:GetAttribute("SignatureTrial") or trial and player:GetAttribute("MintTrial") and "toybox_mint_condition" or require(Root.Trial.FlightPass).foldEffect(profile,all)}''')
     change('RoundRuntime','ownership=profile.ownership,looks=profile.looks,','ownership=profile.ownership,foldSet=foldSet,looks=profile.looks,')
     before('ProfileService','   if not pilot or pilot:GetAttribute("InMatch") or (pilot:GetAttribute("DevAll") and op.mode~="wear"', '''   local desk=false
-   if pilot and op.binder and (op.mode=="classic" or op.mode=="burst" or op.mode=="jack") then
+   if pilot and op.binder and (op.mode=="classic" or op.mode=="burst" or op.mode=="jack" or op.mode=="mint") then
     local planes=workspace:FindFirstChild("Planes")
     local plane=planes and planes:FindFirstChild(tostring(pilot.UserId))
     desk=plane and plane:GetAttribute("State")=="DESK"

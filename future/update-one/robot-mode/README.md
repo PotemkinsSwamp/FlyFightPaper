@@ -1,6 +1,6 @@
 # Robot Mode
 
-In ThreeMaps, join a round and choose Dev > Match > End with Robot Mode. This ends that round and gives the first-place avatar the emote once. Use Dev > Bots > Spawn bots for a three-player podium. The normal emote pool, inventory and season rewards stay unchanged.
+In ThreeMaps, join a round and choose Dev > Match > End with Robot Mode. This ends that round and gives the first-place avatar the emote once. Use Dev > Bots > Spawn bots for a three-player podium. The shortcut leaves inventory unchanged.
 
 [Original concept](../concepts/robot-mode.png), [measurements](measure.html), [decision](../../../docs/decisions/2026-12-18-robot-mode.md) and [Play checks](../../../docs/playtests/2026-12-18-robot-mode.md).
 
@@ -12,4 +12,4 @@ In ThreeMaps, join a round and choose Dev > Match > End with Robot Mode. This en
 
 ## Before release
 
-Review on more avatars and phones. The motion now plays from the [approved upload](../assets/registry.json). Check the reused cues again on device. Wire Premium Stage 10 to ownership, the picker and TV replay separately. Leave the draft and test button out of First Fold.
+Review on more avatars and phones. The motion now plays from the [approved upload](../assets/registry.json). Check the reused cues again on device. Free Stage 20 unlocks the first-place routine in Emotes > Toybox. Leave the draft and test button out of First Fold.

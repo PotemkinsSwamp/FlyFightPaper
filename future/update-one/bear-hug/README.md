@@ -14,4 +14,4 @@ In ThreeMaps FlightTest, join a round with bots and choose Dev > Match > End wit
 
 ## Before release
 
-Review [Play results](../../../docs/playtests/2026-12-18-bear-hug.md). Both approved motion clips play from the [asset registry](../assets/registry.json). Check phone framing, large headwear and the reward picker. The proposed Premium Stage 5 placement is separate from this developer preview.
+Review [Play results](../../../docs/playtests/2026-12-18-bear-hug.md). Both approved motion clips play from the [asset registry](../assets/registry.json). Check phone framing, large headwear and the reward picker. Earn the runner-up emote at Premium Stage 5.

@@ -10,16 +10,16 @@
     if current and current.model then current.model:SetAttribute("FoldEquipped",combat.foldFor(current)) end
     self:sendProfile(player)
    end
-   if value=="oof" or value=="soul_snare" or value=="crystallized" or value=="moofo" or value=="pixel_panic" or value=="blossom_break" or value=="dragonfire" or value=="toybox_mint_condition" then
-    if player:GetAttribute("DevAll") and player:GetAttribute("Dev") then sync(value=="toybox_mint_condition",value~="toybox_mint_condition" and value or nil) end
+   if value=="oof" or value=="soul_snare" or value=="crystallized" or value=="moofo" or value=="pixel_panic" or value=="blossom_break" or value=="dragonfire" then
+    if player:GetAttribute("DevAll") and player:GetAttribute("Dev") then sync(false,value) end
     return
    end
-   local mode=({classic="classic",toybox_stuffing_burst="burst",toybox_jack_in_the_box="jack"})[value]
+   local mode=({classic="classic",toybox_stuffing_burst="burst",toybox_jack_in_the_box="jack",toybox_mint_condition="mint"})[value]
    local data=self.profiles:view(player)
    local ext=data and data.extensions
    local owned=ext and ext.collectibles or {}
    if not mode or not data or (mode~="classic" and not owned[value]) then return end
-   if mode=="classic" and not (owned.toybox_stuffing_burst or owned.toybox_jack_in_the_box) then return end
+   if mode=="classic" and not (owned.toybox_stuffing_burst or owned.toybox_jack_in_the_box or owned.toybox_mint_condition) then return end
    local rev=ext and ext.flightPass and ext.flightPass.rev or 0
    local queued=self.profiles:enqueue(player,{kind="trialPass",mode=mode,user=player.UserId,rev=rev,binder=true},nil,function(ok)
     if not player.Parent then return end

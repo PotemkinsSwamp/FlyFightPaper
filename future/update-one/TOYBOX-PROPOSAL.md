@@ -2,19 +2,22 @@
 
 ## Reward concept book
 
-See the [revised podium and preview plan](../../docs/decisions/2026-12-18-toybox-podium-and-previews.md) for the next pass. The table below describes the current trial.
+See the [revised podium and preview plan](../../docs/decisions/2026-12-18-toybox-podium-and-previews.md) for the current pass. The table below describes the current trial.
 
 Open the [illustrated guide](concepts/Toybox.html) or [portable PDF](concepts/Toybox.pdf). Pages 2 to 13 are new studies for review. Pages 14 to 16 show the existing reward art. The last two pages record all 50 stages as of 13 December. Use the [current table](FlightPass.html) if the lineup changes.
 
 | Stage | Free concept | Premium concept |
 |---|---|---|
-| 1 | | [Wind Me Up](concepts/wind-me-up.png) |
-| 10 | [Yo-Yo Pro](concepts/yo-yo-pro.png) | [Robot Mode](concepts/robot-mode.png) |
-| 20 | [Bear Hug](concepts/bear-hug.png) | |
+| 1 | Block Town | Paper chest |
+| 5 | Building Brick | [Bear Hug](bear-hug/README.md) |
+| 10 | [Yo-Yo Pro](yo-yo-pro/README.md) | Both boosts, 20 minutes each |
+| 20 | [Robot Mode](robot-mode/README.md) | Golden Claw |
 | 25 | [Playmat](concepts/playmat.png) | [Rush Hour](concepts/rush-hour.png) |
+| 30 | Sticker chest | [Wind Me Up](wind-me-up/README.md) |
 | 35 | [Stuffing Burst](fold-effects/README.md) | Teddy Bear stamp |
-| 40 | | [Jack Attack](concepts/jack-attack.png) |
+| 40 | 250 Paper | [Jack Attack](jack-attack/README.md) |
 | 45 | Dino Dash card and Tiny Rex stamp | [Jack in the Box](fold-effects/README.md) |
+| 49 | [Mint Condition](fold-effects/README.md#mint-condition) + 500 Paper | Cursed Plush pilot card |
 | 50 | [Wind-Up Rex](concepts/wind-up-rex.png) with [Snap Attack](concepts/snap-attack.png) | [Cursed Plush](concepts/cursed-plush.png) with [Loose Threads](concepts/loose-threads.png) |
 
 [Wind-Up Rex measurement sheet](wind-up-rex/measure.html) and [print copy](wind-up-rex/measure.pdf). Alan approved the lower key and combo animation. See [the FlightTest build](wind-up-rex/README.md) for the revisions to the sheet and the remaining release work.
@@ -33,7 +36,7 @@ These pictures are references. Review the silhouettes before making measurement 
 
 ## Fold effect concepts
 
-[Looks binder and the two Premium 45 candidates](concepts/fold-effects/README.md). The active FlightTest table reflects the Stage 35 swap. Premium 45 uses Jack in the Box. Mint Condition remains a concept.
+[Looks binder and the two Premium 45 candidates](concepts/fold-effects/README.md). The active FlightTest table reflects the Stage 35 swap. Premium 45 uses Jack in the Box. Mint Condition is on Free 49.
 
 ## Approved for FlightTest
 
@@ -65,7 +68,7 @@ Open Flight Pass > Titles to see each design on the equipped pilot card. The [ar
 
 | Chest | Free stages | Additional Premium stages |
 |---|---|---|
-| Paper | 4 | 5 |
+| Paper | 4 | 1 |
 | Sticker | 15, 30 | 18, 28 |
 | Blue Ribbon | 48 | 38 |
 | Golden Star | None | 48 |

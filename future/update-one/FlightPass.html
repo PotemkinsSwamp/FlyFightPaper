@@ -156,7 +156,7 @@ const milestones=[{"stage":10,"id":"toybox_title_rookie","name":"Toybox Rookie"}
 const rows=[
  [
   "Pilot card / Block Town",
-  "Emote / Wind Me Up"
+  "Paper chest"
  ],
  [
   "100 Paper",
@@ -172,7 +172,7 @@ const rows=[
  ],
  [
   "Stamp / Building Brick",
-  "Paper chest"
+  "Emote / Bear Hug"
  ],
  [
   "100 Paper",
@@ -192,7 +192,7 @@ const rows=[
  ],
  [
   "Emote / Yo-Yo Pro",
-  "Emote / Robot Mode"
+  "20 min of both boosts"
  ],
  [
   "150 Paper",
@@ -231,7 +231,7 @@ const rows=[
   "15 min of 2x Paper"
  ],
  [
-  "Emote / Bear Hug",
+  "Emote / Robot Mode",
   "Stamp / Golden Claw"
  ],
  [
@@ -272,7 +272,7 @@ const rows=[
  ],
  [
   "Sticker chest",
-  "20 min of both boosts"
+  "Emote / Wind Me Up"
  ],
  [
   "250 Paper",
@@ -347,7 +347,7 @@ const rows=[
   "Golden Star chest"
  ],
  [
-  "500 Paper",
+  "Fold effect / Mint Condition + 500 Paper",
   "Pilot card / Cursed Plush"
  ],
  [
@@ -391,7 +391,8 @@ function total(rows,col) {
  let paper=0,xp=0,boost=0,chests=0,items=0,types={}
  for(const pair of rows){
    const s=pair[col],n=parseInt(s)
-   if(/^\d+ Paper$/.test(s))paper+=n
+   if(s.endsWith(' + 500 Paper')){paper+=500;items++}
+   else if(/^\d+ Paper$/.test(s))paper+=n
    else if(s.includes('both boosts')){xp+=n;boost+=n}
    else if(s.includes('pilot XP'))xp+=n
    else if(s.includes('2x Paper'))boost+=n

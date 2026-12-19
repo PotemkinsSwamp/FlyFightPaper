@@ -1,6 +1,7 @@
 # Update 1 vault only
 
 ## Since Alan last checked
+- [Toybox rewards](../docs/playtests/2026-12-19-toybox-grants.md) work in ThreeMaps. Open Emotes > Toybox or equip from earned pass cards. Mint Condition shares Free 49 with the Paper payout.
 - [Jack Attack](../future/update-one/jack-attack/README.md) has approved, uploaded motion. In ThreeMaps with bots, use Dev > Match > End with Jack Attack. Listen for the real music box winding down, silence, then the lid and camera hit.
 - [Bear Hug](../future/update-one/bear-hug/README.md) is approved and uploaded. With bots, try Dev > Match > End with Bear Hug. Watch the pilot lean toward first place with the teddy out to one side, then draw it back in.
 - [Checkpoint passed](../docs/playtests/2026-12-18-upload-checkpoint.md). Podium clips and both remaining local fold effects now use Roblox IDs. Repeat the [upload check](../future/update-one/assets/README.md#rule) after each approval.

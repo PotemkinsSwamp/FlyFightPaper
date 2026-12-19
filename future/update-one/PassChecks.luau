@@ -33,6 +33,60 @@ return function()
     assert(Pass.threshold[1]==800 and Pass.threshold[48]==75200 and Pass.threshold[50]==80000)
     assert(Pass.rows[48][1].id=="blue_ribbon" and Pass.rows[48][2].id=="golden_star")
     assert(Pass.premiumPrice==499)
+    -- The reward key, the inventory slot and the podium animation use
+    -- independent identifiers. Exercise the chain with an ordinary profile.
+    do
+        local E=require(root.Shared.EmoteRules)
+        local grants={{5,2,"BearHug","runner_up"},{10,1,"YoYoPro","runner_up"},
+            {20,1,"RobotMode","leader"},{30,2,"WindMeUp","leader"},{40,2,"JackAttack","leader"}}
+        assert(#E.season==#grants)
+        assert(Pass.rows[1][2].kind=="chest" and Pass.rows[1][2].id=="paper")
+        assert(Pass.rows[10][2].kind=="both" and Pass.rows[10][2].amount==20)
+        for _,entry in grants do
+            local stage,track,id,role=table.unpack(entry)
+            local item=Pass.rows[stage][track]
+            assert(item.emote==id and item.role==role and not E.price(id))
+            local pilot=schema.defaults(catalog)
+            local function send(mode,value)
+                return Pass.apply(pilot,{mode=mode,emoteID=value,rev=Pass.view(pilot,now).rev},now)
+            end
+            if track==2 then assert(send("premium")) end
+            Pass.logForMatch(pilot,now)
+            local s=pilot.extensions.flightPass
+            s.xp=Pass.threshold[stage]-200
+            s.seenDays[tostring(Pass.view(pilot,now).day)]=true
+            assert(not E.wear(pilot.emotes,id) and not send("emote",id))
+            Pass.match(pilot,now,{})
+            assert(s.stage==stage and s.items[item.id] and E.owns(pilot.emotes,id))
+            assert(E.worn(pilot.emotes,role)==E.free(role))
+            local other=role=="runner_up" and "leader" or "runner_up"
+            assert(send("emote",id) and E.worn(pilot.emotes,role)==id)
+            assert(E.worn(pilot.emotes,other)==E.free(other))
+            assert(not send("emote","ToyPilot") and not send("emote","unknown"))
+            assert(schema.validate(pilot,catalog))
+            pilot.extensions.flightPass=nil
+            Pass.logForMatch(pilot,now)
+            assert(E.worn(pilot.emotes,role)==id and E.owns(pilot.emotes,id))
+        end
+        local pilot=schema.defaults(catalog)
+        local function give(mode,id)
+            return Pass.apply(pilot,{mode=mode,rev=Pass.view(pilot,now).rev,emoteID=id},now)
+        end
+        assert(give("gold"))
+        assert(not give("mint") and not give("emote","BearHug"))
+        local wallet=pilot.paperMilli
+        assert(give("next") and pilot.paperMilli==wallet+500000)
+        assert(give("mint") and Pass.foldEffect(pilot)=="toybox_mint_condition")
+        assert(give("emote","RobotMode") and give("emote","YoYoPro"))
+        assert(give("premium"))
+        for _,entry in grants do assert(E.owns(pilot.emotes,entry[3])) end
+        assert(give("emote","BearHug") and give("emote","JackAttack"))
+        assert(pilot.emotes.leader=="JackAttack" and pilot.emotes.runnerUp=="BearHug")
+        local before=pilot.paperMilli
+        assert(not give("premium") and pilot.paperMilli==before)
+        assert(Pass.foldEffect(pilot)=="toybox_mint_condition" and schema.validate(pilot,catalog))
+        assert(give("classic") and Pass.foldEffect(pilot)=="classic")
+    end
     local album=require(root.Trial.PilotCollection)
     local names={"Toybox Rookie","Action Figure","Limited Edition","Master Collector","Toybox King"}
     local awards=require(root.Trial.Achievements)
@@ -278,7 +332,7 @@ return function()
         assert(v.stock.golden_star==1 and v.stock.sticker==4 and v.stock.paper==base.stock.paper+2)
         local count=0
         for _ in v.items do count+=1 end
-        assert(count==26 and v.items.toybox_jack_in_the_box and v.items[yarn] and not v.items.pass_ace and v.items.toybox_cursed_plush and v.items.toybox_wind_up_rex and v.items.toybox_snap_attack)
+        assert(count==27 and v.items.toybox_mint_condition and v.items.toybox_jack_in_the_box and v.items[yarn] and not v.items.pass_ace and v.items.toybox_cursed_plush and v.items.toybox_wind_up_rex and v.items.toybox_snap_attack)
         send("premium","already_premium")
         send({kind="trialPass",mode="next",rev=v.rev-1},"stale_pass")
         send({kind="trialPass",mode="wear",title="wings",rev=state().rev},"title_locked")
@@ -369,5 +423,5 @@ return function()
     assert(Pass.view(pilot,now).xp==2450)
     Pass.match(pilot,now+42*86400,{})
     assert(Pass.view(pilot,now).xp==2450)
-    return "Season and lifetime records, airborne time, 50 stages, both upgrade orders, five titles, 4+5 chests, boost clock and "..missions.." mission events"
+    return "Season and lifetime records, airborne time, 50 stages, five wearable emotes and Mint Condition, both upgrade orders, five titles, 4+5 chests, boost clock and "..missions.." mission events"
 end

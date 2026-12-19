@@ -11,7 +11,7 @@ local effects={
     {id="oof",name="Oof!",source="FlightTest",note="The plane falls apart with a classic oof!"},
     {id="soul_snare",name="Soul Snare",source="FlightTest",note="Ghost chains pull the plane into a portal."},
     {id="crystallized",name="Crystallized",source="FlightTest",note="The plane turns to crystal and shatters."},
-    {id="toybox_mint_condition",name="Mint Condition",source="FlightTest",note="Press the plane into a pack and stamp it FOLDED!"},
+    {id="toybox_mint_condition",name="Mint Condition",source="Free Stage 49",note="Press the plane into a pack and stamp it FOLDED!"},
 }
 local function which(ctx,slot)
     if slot=="fold" then return (ctx.profile.foldSet or {}).equipped or "classic" end
@@ -47,6 +47,10 @@ end
 -- The two review sheets share the binder's creased fibre edge. Keep their
 -- cells local to Looks. Unrevealed Secrets must never use a visible swatch.
 local printIndex=LOOKS_PRINT_INDEX
+function Customize.foldPrint(id)
+    local cell=printIndex[id]
+    if cell then return cell[1],Vector2.new(cell[2],cell[3]),Vector2.new(336,168) end
+end
 local function printCard(ctx,card,item,slot,mystery)
     local sheet,cell,offset
     local print=printIndex[item.id]

@@ -29,6 +29,16 @@ local function sheet(parent,id,x,y,w,h,tint,angle)
     return p
 end
 local function art(parent,row,x,y,w,h)
+    if row.label=="Fold effect" or row.extraPaper then
+        local uri,offset,cell=require(script.Parent.HangarCustomize).foldPrint(row.id)
+        if uri then
+            local width=math.min(w*1.25,h*2)
+            local pic=image(parent,"Sticker",uri,x+(w-width)/2,y+(h-width*.5)/2,width,width*.5)
+            pic.ImageRectOffset,pic.ImageRectSize=offset,cell
+            pic.ScaleType=Enum.ScaleType.Fit
+            return pic
+        end
+    end
     local folder=({toybox_playmat="Playmat",toybox_rush_hour="RushHour",toybox_wind_up_rex="WindUpRex/Stamped",toybox_cursed_plush="CursedPlush"})[row.id]
     if folder then
         local s=math.min(w,h)
@@ -68,7 +78,7 @@ local function art(parent,row,x,y,w,h)
     elseif row.label:find("skin") or row.bundle then icon=A.mainmenu.plane
     elseif row.label=="Title" then icon=A.results.goldStar
     elseif row.label=="Emote" then icon=A.mainmenu.smiley
-    elseif row.label:find("effect") then icon=A.shop.burstNew
+    elseif row.extraPaper or row.label:find("effect") then icon=A.shop.burstNew
     else icon=A.shop.iconGiftBox end
     local base=image(parent,"Sticker",icon,x,y,w,h)
     if row.bundle then image(parent,"Star",A.results.goldStar,x+w*.69,y+h*.6,w*.35,h*.4,-8) end
@@ -206,10 +216,15 @@ return function(gui,home,chests)
         text(card,(track==1 and "Free" or "Premium").."   /   Stage "..item,45,34,1076,67,59,true)
         art(card,row,456,109,254,161)
         text(card,row.name,40,279,1086,78,67,true)
-        text(card,row.label.."    /    "..num(Pass.threshold[item]).." pass XP",55,363,1056,53,44)
+        local role=if row.role=="leader" then "1st place" else "2nd or 3rd place"
+        local label=if row.emote then role.." emote" elseif row.extraPaper then "Fold effect + "..num(row.extraPaper).." Paper" else row.label
+        text(card,label.."    /    "..num(Pass.threshold[item]).." pass XP",55,363,1056,53,44)
         local bonus=track==1 and Titles.at(item)
         local msg=if row.label=="Pilot card" or row.label=="Stamp" or row.label=="Card + stamp" then
                 (got and "Earned   /   " or "").."My profile   /   Pilot album"
+            elseif row.emote then (got and "Earned" or "Preview").."   /   Emotes   /   Toybox"
+            elseif row.id=="toybox_mint_condition" then
+                if data.foldEffect==row.id then "Equipped for your folds and solo crashes." else "Seal a plane in a pack and stamp it FOLDED!"
             elseif row.id=="toybox_jack_in_the_box" then
                 if data.foldEffect==row.id then "Equipped for your folds and solo crashes." else "Wind up the box and spring their plane back out!"
             elseif row.id=="toybox_stuffing_burst" then
@@ -228,10 +243,22 @@ return function(gui,home,chests)
         else
             text(card,msg,47,427,1072,53,43)
         end
-        if got and (row.id=="toybox_stuffing_burst" or row.id=="toybox_jack_in_the_box") and not player:GetAttribute("InMatch") then
+        if got and row.emote and not player:GetAttribute("InMatch") then
+            local worn=data[row.role]==row.emote
+            local x=if bonus then 966 else 695
+            if worn then
+                image(body,"WornCheck",A.settings.check,x+106,707,62,62)
+                text(body,"Equipped",x+174,694,236,91,48,true)
+            else
+                nav("UseEmote","Equip emote","green",x,694,530,91,function()send("emote",row.emote)end)
+            end
+            if bonus then
+                nav("ViewTitles","Choose title","blue",424,694,518,91,function()titles(bonus)end)
+            end
+        elseif got and (row.id=="toybox_stuffing_burst" or row.id=="toybox_jack_in_the_box" or row.id=="toybox_mint_condition") and not player:GetAttribute("InMatch") then
             local using=data.foldEffect==row.id
             nav("UseFold",using and "Use classic fold" or "Equip effect","green",679,694,562,91,function()
-                send(if using then "classic" elseif row.id=="toybox_jack_in_the_box" then "jack" else "burst")
+                send(if using then "classic" elseif row.id=="toybox_mint_condition" then "mint" elseif row.id=="toybox_jack_in_the_box" then "jack" else "burst")
             end)
         elseif got and row.kind=="chest" then
             nav("ViewChest","Go to chest shelf","green",679,694,562,91,function()shelf(row.id)end)
@@ -371,7 +398,7 @@ return function(gui,home,chests)
             return
         end
         data=s
-        if mode=="wallet" or mode=="titles" or command=="burst" or command=="jack" or command=="classic" then notice=data.last
+        if mode=="wallet" or mode=="titles" or command=="burst" or command=="jack" or command=="mint" or command=="emote" or command=="classic" then notice=data.last
         else
             focus(data.stage)
             mode="receipt"
