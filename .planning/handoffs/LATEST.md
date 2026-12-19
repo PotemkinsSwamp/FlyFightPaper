@@ -17,11 +17,11 @@ Previous (marketing): [three clips final, page music next](handoff-2026-12-16-15
 
 [First Fold trails saved](handoff-2026-12-09-1629-trails-lane-first-fold-saved.md). Cloud version 1623 includes Dragon gold and ash, unpublished. Next check ordinary equipment with two players.
 
-[Current beta handoff](handoff-2026-12-18-2052-beta-lane-workshop-accepted-desk-buttons-and-tutorial-next.md)
+[Current beta handoff](handoff-2026-12-18-2213-beta-lane-chest-and-invite-paper-in-doors-recut-and-claim-all-next.md)
 
-★ START HERE (beta): goal: the beta is ready to open to strangers. Astra rebuilt the hangar workshop in the real game over three of Alan's Plays (walls closed in, staggered sides, back flaps, desk camera 77 / 22.8, looking around scrapped, Pit stop button gone); in Studio's editor only, nothing saved. Next: his look in a new Play at the last changes, then Rewards bottom left and the friends tag as an Invite friends button bottom right, the phone sheen, the agreed tutorial and tips plan. Holds: uploads, saves, publish, the testers' list, prices, the screen while he is at the PC.
+★ START HERE (beta): goal: the beta is ready to open to strangers. The hangar's treasure chest (Astra's parts) with its "!", the goals board's green blink, the weekly slip and the Invite friends paper are in First Fold's code (main at the handoff's commit; tests 1,031 passed; nothing saved; remove ServerStorage.ClaudePreview before any save). Next: re-cut the launch's two door pieces down the middle and upload them (Alan's go given for those two), then Claim all on Missions (skips chests that ask a choice), then his look at the unseen fixes.
 
-Previous (beta): [hangar workshop with Astra in Studio](handoff-2026-12-18-1901-beta-lane-hangar-workshop-with-astra-in-studio.md)
+Previous (beta): [workshop accepted, desk buttons and tutorial next](handoff-2026-12-18-2052-beta-lane-workshop-accepted-desk-buttons-and-tutorial-next.md)
 
 ★ START HERE (skins, small fixes): [Race Car and Shark Jet have their shadow back, skins that load in flight sit right](handoff-2026-12-16-0403-skins-lane-shadow-and-in-flight-skins-fixed.md). Next: one look in First Fold when main is next synced there. Holds: code into First Fold, saves, publishing.
 

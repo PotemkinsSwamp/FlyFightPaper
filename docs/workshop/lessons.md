@@ -2611,3 +2611,14 @@ Back to [HOME](../HOME.md)
 - **Test clicks cannot be trusted while the real pointer moves.** Roblox reads the real cursor again a moment after an
   injected move, and Alan may be playing in the Play he told me to start: check `GetMouseLocation` twice before
   driving the mouse, and stop if it moves by itself.
+
+## A chest in the hangar, and cut pieces that were cut wrongly (2026-12-18)
+- **Finished work goes into First Fold at once; pictures for Alan come from his real game.** A side copy plus a
+  hidden-PC-version picture read to him as "not our version of the game".
+- **Cut mesh pieces: prove the cut with colours.** Put the pieces back closed, colour each one, hide everything else
+  and look straight on. The launch's two door pieces had shared a triangle since they were made; nobody saw it until
+  the workshop put a seam and tabs on the doors.
+- **Know which gui a HUD piece lives in before measuring against it.** The match strip is `MatchInfo.Round`, not in
+  `FlightHUD`: a search in the wrong gui finds nothing and the fallback silently never fires.
+- **One Highlight can do two jobs:** `HangarWalls`' `glow` lights a thing under the pointer and returns a blink for
+  "something waits here"; the blink owns the light while it runs, then hands it back as the pointer left it.
