@@ -27,7 +27,7 @@ I think it works a lot better than what we have now."
 [How it works and where it stands](../systems/economy-and-shop.md#the-shop-screen-and-its-weekly-deals-2026-12-19).
 
 ## Still his to settle
-His look; the go for the nine pictures and for the seven products.
+His look: "Looks good" (2026-12-19), then the gift note redone to match. Still open: the go for the nine pictures and for the seven products.
 
 ## Why
 He finds the Steam layout works a lot better than today's shop, and the shop is a screen new players meet.

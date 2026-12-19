@@ -32,7 +32,6 @@ local K = PaperUI.W / 1672 -- concept pixels -> sheet units
 local TEXT = 1.3 -- Kalam draws smaller letters than the concept's lettering at the same size
 local INK, WHITE = PaperUI.INK, Color3.new(1, 1, 1)
 local PREVIEW = Prices.selling -- the whole shop (RobuxPrices); outside Studio before "live", only Chests
-local ROBUX_ICON = "rbxasset://textures/ui/common/robux@3x.png" -- Roblox's own Robux symbol, shipped with the client
 -- The Robux prices Alan approved (docs/plan/SHOP-PRICES-PLAN.md). Display only: real prices must come from Roblox's
 -- product info once live sales are approved (docs/systems/economy-and-shop.md).
 local PRICE = {
@@ -152,11 +151,6 @@ function ShopScreen.new(playerGui, api)
 		return label
 	end
 	local function fit(label) label.ScaleType = Enum.ScaleType.Fit; return label end
-	-- Mint green paper behind every picture on white cards (Alan 2026-11-12 picked it over the faded chalk green, which
-	-- came out olive; docs/workshop/design-examples.md): white and dark pieces both stand out. The tint multiplies the
-	-- cream circle, so this is the tint, not the colour on screen. Made before the picture.
-	local BACKING = Color3.fromRGB(96, 170, 153)
-	local function backing(parent, x0, y0, x1, y1) local circle = fit(pic(parent, "Backing", Art.circlePale, x0, y0, x1, y1)); circle.ImageColor3 = BACKING; return circle end
 	-- Body copy uses ink on paper. White, chalk and yellow lettering use a black edge.
 	local function say(parent, name, text, x0, y0, x1, y1, size, opts)
 		opts = opts or {}
@@ -209,114 +203,117 @@ function ShopScreen.new(playerGui, api)
 		return frame
 	end
 
-	-- ===== "Wait for more?" before breaking a Paper jar that isn't full (Alan 2026-11-12) =====
-	-- The welcome note's sticky paper and the main menu's strips.
-	local jarNote = overNote("JarNote")
-	local sticky = fit(pic(jarNote, "Note", Assets.ingame.stickyWide, 265, 310, 1265, 662))
-	say(sticky, "Title", "Are you sure?", 90, 70, 910, 125, 44, { loud = true })
-	local why = say(sticky, "Words", "The jar always costs 199 R$, and it keeps filling up to " .. commas(JAR.cap_paper) .. " Paper.",
-		90, 125, 910, 240, 30, { grow = true }) -- (Alan 2026-11-12: no more than that)
-	why.TextWrapped = true
-	local strip = Assets.mainmenu.strip
-	PaperUI.button(sticky, "Break", strip.green, "Break it now", 190 * K, 256 * K, 280 * K, 72 * K, -1, function()
-		jarNote.Visible = false
-		api.buy("paper_jar")
-	end, math.round(36 * K * TEXT))
-	PaperUI.button(sticky, "Keep", strip.red, "Keep filling", 530 * K, 256 * K, 280 * K, 72 * K, 1, function() jarNote.Visible = false end, math.round(36 * K * TEXT))
+	-- A note laid over the shop: the shop's cream paper on a blue one, a red X on its corner. Returns the frame to write on.
+	local function notePaper(note, x0, y0, x1, y1, close)
+		local w, h = x1 - x0, y1 - y0
+		local holder = Instance.new("Frame")
+		holder.Name, holder.BackgroundTransparency = "Paper", 1
+		holder.Position, holder.Size, holder.Parent = UDim2.fromOffset(x0 * K, y0 * K), UDim2.fromOffset(w * K, h * K), note
+		P.sheet(holder, -8, 0, w + 24, h + 26, Color3.new(0, 0, 0), 0.65)
+		P.sheet(holder, -18, -14, w + 16, h + 16, Color3.fromRGB(64, 150, 240)).Rotation = 0.8
+		P.sheet(holder, 0, 0, w, h)
+		P.button(holder, "Close", "red", w - 124, 34, w - 36, 116, close)
+		P.say(holder.Close, "X", "X", 0, 0, 88, 82, 46, true)
+		return holder
+	end
 
+	-- ===== "Wait for more?" before breaking a Paper jar that isn't full (Alan 2026-11-12) =====
+	local jarNote = overNote("JarNote")
+	local jarPaper = notePaper(jarNote, 376, 270, 1296, 690, function() jarNote.Visible = false end)
+	P.strip(jarPaper, "Title", "tan", 250, 44, 670, 118)
+	P.say(jarPaper.Title, "Words", "Are you sure?", 20, 0, 400, 74, 46, true)
+	for i, line in { "The jar always costs " .. Prices.robux("paper_jar", PRICE.paper_jar) .. " Robux, and it keeps", "filling up to " .. commas(JAR.cap_paper) .. " Paper." } do -- (Alan 2026-11-12: no more than that)
+		P.say(jarPaper, "Line" .. i, line, 60, 92 + i * 54, 860, 146 + i * 54, 36)
+	end
+	for i, each in { { "Break it now", "green", 90 }, { "Keep filling", "cream2", 490 } } do
+		local button = P.button(jarPaper, each[2], each[2], each[3], 284, each[3] + 340, 368, function()
+			jarNote.Visible = false
+			if i == 1 then api.buy("paper_jar") end
+		end)
+		P.say(button, "Words", each[1], 14, 0, 326, 84, 42, true)
+	end
 
 	-- ===== Card pieces =====
-	local function robux(parent, h)
-		local icon = Instance.new("ImageLabel")
-		icon.Name, icon.Image, icon.BackgroundTransparency, icon.ImageColor3 = "Robux", ROBUX_ICON, 1, INK
-		icon.Size, icon.LayoutOrder, icon.Parent = UDim2.fromOffset(h * K, h * K), 1, parent
-		return icon
-	end
-	-- The green buy button: Robux symbol + price, or a word (OWNED) instead.
-	local function buy(parent, name, x0, y0, x1, y1, price, size, callback, word, showSymbol)
-		local button = press(parent, name, Art.buyGreen, x0, y0, x1, y1, callback)
-		local row = Instance.new("Frame")
-		row.Name, row.BackgroundTransparency, row.Size = "Price", 1, UDim2.fromScale(1, 1)
-		local list = Instance.new("UIListLayout")
-		list.FillDirection, list.HorizontalAlignment, list.VerticalAlignment = Enum.FillDirection.Horizontal, Enum.HorizontalAlignment.Center, Enum.VerticalAlignment.Center
-		list.Padding, list.SortOrder, list.Parent = UDim.new(0, 8 * K), Enum.SortOrder.LayoutOrder, row
-		row.Parent = button
-		if not word or showSymbol then robux(row, (y1 - y0) * 0.7) end
-		local label = say(row, "Amount", word or commas(price), 0, 0, 10, y1 - y0, size, { loud = true, grow = true })
-		label.AutomaticSize, label.LayoutOrder = Enum.AutomaticSize.X, 2
-		return button
-	end
 	local showConfirm -- (the gift note, below)
 	-- A card's gift button (Paper packs and timed boosts only: docs/decisions/2026-11-13-gift-a-friend.md). While gifting
 	-- to a friend picked from the top, they pulse and go straight to "A gift for Sam".
 	local function gift(parent, x0, y0, x1, y1, key)
-		local button = press(parent, "Gift", Art.giftButton, x0, y0, x1, y1, function()
+		local button = P.button(parent, "Gift", "mythical", x0, y0, x1, y1, function()
 			if giftFor then showConfirm(giftFor, key) else openPicker(key) end
 		end)
+		local w, h = x1 - x0, y1 - y0
+		P.fit(P.pic(button, "Icon", Art.giftWhite, w * 0.2, h * 0.16, w * 0.8, h * 0.84))
 		if giftFor then move(button, "pulse") end
 	end
 	-- ===== Gift a friend (docs/decisions/2026-11-13-gift-a-friend.md, docs/plan/GIFT-PLAN.md) =====
-	-- Your Roblox friends (the ones in this server first); tap one and the server checks they can get it (played before,
-	-- under 10 gifts waiting, not already 2x forever), then "A gift for Sam" with the price. From the top's button no
-	-- item is picked yet: the shop stays "gifting to Sam" until a card's gift button.
+	-- Your Roblox friends (the ones in this server first), ten to a page; tap one and the server checks they can get it
+	-- (played before, under 10 gifts waiting, not already 2x forever), then "A gift for Sam" with the price. From the top's
+	-- button no item is picked yet: the shop stays "gifting to Sam" until a card's gift button. Looks like the shop since
+	-- 2026-12-19 (Alan: the yellow note "looks really horrible").
 	local me = game.Players.LocalPlayer
 	local giftNote = overNote("GiftNote")
-	-- The sticky note grown taller: only its plain middle band stretches (tape and peeled corner keep their size).
-	local giftPaper = pic(giftNote, "Note", Assets.ingame.stickyWide, 236, 60, 1296, 910)
-	giftPaper.ScaleType, giftPaper.SliceCenter, giftPaper.SliceScale = Enum.ScaleType.Slice, Rect.new(110, 125, 900, 265), 1060 * K / 1024
-	local giftTitle = say(giftPaper, "Title", "", 60, 122, 940, 186, 52, { loud = true }) -- (only a very long name gets smaller)
-	-- Search (Alan 2026-11-13): type part of a friend's name, on the shop's paper tape label.
-	local searchPaper = pic(giftPaper, "SearchPaper", Assets.ingame.tapeLabel, 250, 192, 810, 254)
-	searchPaper.ScaleType, searchPaper.SliceCenter, searchPaper.SliceScale = Enum.ScaleType.Slice, Rect.new(90, 30, 894, 104), 0.5
+	local NOTE_W, NOTE_H = 1240, 846
+	local giftPaper = notePaper(giftNote, 216, 48, 216 + NOTE_W, 48 + NOTE_H, function() giftNote.Visible = false end)
+	local function giftTitle(text)
+		for _, name in { "Title", "TitleShadow" } do if giftPaper:FindFirstChild(name) then giftPaper[name]:Destroy() end end
+		local strip = P.strip(giftPaper, "Title", "rare", 54, 36, 534, 118, -1)
+		P.fit(P.pic(strip, "Icon", Art.giftWhite, 22, 12, 80, 70))
+		local words = P.say(strip, "Words", text, 92, 0, 462, 82, 48, true) -- (only a very long name gets smaller)
+		words.TextColor3 = WHITE
+		PaperUI.blackOutline(words)
+	end
+	local function layer(name)
+		local frame = Instance.new("Frame")
+		frame.Name, frame.BackgroundTransparency, frame.Size, frame.Parent = name, 1, UDim2.fromScale(1, 1), giftPaper
+		return frame
+	end
+	local picker, confirm = layer("Picker"), layer("Confirm")
+	-- Search (Alan 2026-11-13): type part of a friend's name.
+	P.strip(picker, "SearchPaper", "paper", 566, 42, 1096, 112)
 	local search = Instance.new("TextBox")
 	search.Name, search.BackgroundTransparency, search.ClearTextOnFocus, search.Text = "Search", 1, false, ""
 	search.PlaceholderText, search.PlaceholderColor3 = "Search for a friend", Color3.fromRGB(110, 92, 74)
-	search.FontFace, search.TextSize, search.TextColor3 = PaperUI.font, math.round(30 * K * TEXT), INK
-	search.Position, search.Size, search.Parent = UDim2.fromOffset(40 * K, 4 * K), UDim2.fromOffset(480 * K, 54 * K), searchPaper
-	local giftLine = say(giftPaper, "Line", "", 60, 256, 940, 326, 28, { grow = true })
-	giftLine.TextWrapped = true
-	press(giftPaper, "Close", Art.close, 955, 75, 1035, 155, function() giftNote.Visible = false end)
-	local list = Instance.new("ScrollingFrame")
-	list.Name, list.BackgroundTransparency, list.BorderSizePixel, list.ScrollBarThickness = "Friends", 1, 0, 6
-	list.ScrollBarImageColor3, list.ScrollingDirection, list.AutomaticCanvasSize = INK, Enum.ScrollingDirection.Y, Enum.AutomaticSize.Y
-	list.Position, list.Size, list.CanvasSize, list.Parent = UDim2.fromOffset(40 * K, 330 * K), UDim2.fromOffset(975 * K, 440 * K), UDim2.new(), giftPaper
-	local confirm = Instance.new("Frame")
-	confirm.Name, confirm.BackgroundTransparency, confirm.Size, confirm.Parent = "Confirm", 1, UDim2.fromScale(1, 1), giftPaper
+	search.FontFace, search.TextSize, search.TextColor3 = PaperUI.font, math.round(32 * K * TEXT), INK
+	search.Position, search.Size, search.Parent = UDim2.fromOffset(24 * K, 4 * K), UDim2.fromOffset(482 * K, 62 * K), picker.SearchPaper
+	local giftLine = P.say(picker, "Line", "", 60, 126, 1180, 178, 34)
+	local grid = layer("Friends")
+	grid.Parent = picker
 
 	local REASON = { not_played = "%s hasn't played yet. Invite them first!", full = "%s has 10 gifts waiting! Try again after they play.",
 		not_friend = "You can only send gifts to friends.", self = "You can't send a gift to yourself." }
 	local SHORT = { not_played = "Not played", full = "10 waiting", not_friend = "Not a friend", self = "You" }
 	local function reason(check, f) return string.format(REASON[check.status] or "Gifts are busy. Try again shortly.", f.name) end
-	local checks, tiles = {}, {} -- friend id -> the server's last answer; friend id -> their tile's pieces
+	local checks, tiles = {}, {} -- friend id -> the server's last answer; friend id -> their card's pieces
 	local friends, fetchedAt, asking, giftItem = nil, -math.huge, nil, nil
-	local everyone, pickWords = {}, "" -- the friends found (before the search), and the line's words above them
+	local everyone, pickWords, turned = {}, "", 1 -- the friends found (before the search), the line's words above them, the page
 
-	-- Mint circle with the friend's head on it (the shop's picture backing).
-	local function face(parent, id, x0, y0, x1, y1)
-		return backing(parent, x0, y0, x1, y1), fit(pic(parent, "Face", ShopScreen.headshot(id), x0 + 10, y0 + 10, x1 - 10, y1 - 10))
+	-- A friend's head on a bit of the shop's crayon sky, their name on a strip over its cut-off bottom.
+	local function friendCard(parent, f, i, x0, y0, callback)
+		local card = P.card(parent, "Friend" .. i, i % 2 + 1, x0, y0, x0 + 212, y0 + 262, callback)
+		local sky = P.pic(card, "Sky", Assets.shopdeals.sky, -8, 4, 220, 218) -- (all of it: its edges are loose crayon strokes)
+		local head = fit(pic(card, "Face", ShopScreen.headshot(f.id), 20, 24, 192, 196))
+		Instance.new("UICorner", head).CornerRadius = UDim.new(0.3, 0) -- (Roblox cuts shoulders straight)
+		P.strip(card, "NamePaper", "cream", 10, 192, 202, 244)
+		P.say(card.NamePaper, "Name", f.name, 12, 0, 180, 52, 29, true)
+		return { card = card, sky = sky, head = head }
 	end
-	-- A friend who can't get a gift: greyed, with a short why on a dark plate.
+	-- A friend who can't get a gift: greyed, with a short why on a grey strip.
 	local function mark(id)
 		local tile, check = tiles[id], checks[id]
-		if not tile or not check or not SHORT[check.status] then return end
-		tile.circle.ImageColor3, tile.head.ImageTransparency = Color3.fromRGB(165, 165, 160), 0.45
-		pic(tile.frame, "WhyPaper", Art.labelDark, 15, 105, 175, 150)
-		say(tile.frame, "Why", SHORT[check.status], 15, 105, 175, 150, 24, { color = WHITE })
+		if not tile or not tile.card.Parent or tile.card:FindFirstChild("Why") or not check or not SHORT[check.status] then return end
+		tile.sky.ImageColor3, tile.head.ImageTransparency = Color3.fromRGB(190, 190, 190), 0.45
+		P.strip(tile.card, "Why", "common", 22, 132, 190, 182, -3)
+		P.say(tile.card.Why, "Words", SHORT[check.status], 8, 0, 160, 50, 27, true)
 	end
+	local ROOM = 10
 	local function drawFriends(found)
-		for _, child in list:GetChildren() do child:Destroy() end
+		for _, child in grid:GetChildren() do child:Destroy() end
 		table.clear(tiles)
-		for i, f in found do
-			local x0, y0 = ((i - 1) % 5) * 193, ((i - 1) // 5) * 220
-			local tile = Instance.new("TextButton") -- the whole tile is the button: a big target (design-theory 2.4)
-			tile.Name, tile.Text, tile.BackgroundTransparency, tile.AutoButtonColor = "Friend" .. i, "", 1, false
-			tile.Position, tile.Size, tile.Parent = UDim2.fromOffset(x0 * K, y0 * K), UDim2.fromOffset(190 * K, 216 * K), list
-			local circle, head = face(tile, f.id, 22, 0, 168, 146)
-			local name = say(tile, "Name", f.name, 0, 150, 190, 214, 24, { grow = true })
-			name.TextWrapped, name.TextYAlignment = true, Enum.TextYAlignment.Top
-			tiles[f.id] = { frame = tile, circle = circle, head = head }
-			mark(f.id)
-			tile.Activated:Connect(function()
+		local pages = math.max(1, math.ceil(#found / ROOM))
+		turned = math.clamp(turned, 1, pages)
+		for i = 1, math.min(ROOM, #found - (turned - 1) * ROOM) do
+			local f = found[(turned - 1) * ROOM + i]
+			tiles[f.id] = friendCard(grid, f, i, 60 + (i - 1) % 5 * 227, 190 + (i - 1) // 5 * 278, function()
 				local check = checks[f.id]
 				if check and check.status == "ok" and os.clock() - check.at < 90 then -- (the server keeps its answer for 120 s)
 					if giftItem then showConfirm(f, giftItem) else startGifting(f) end
@@ -328,6 +325,16 @@ function ShopScreen.new(playerGui, api)
 				api.action:FireServer("giftCheck", f.id)
 				task.delay(8, function() if asking == f then asking = nil; giftLine.Text = "Gifts are busy. Try again shortly." end end)
 			end)
+			mark(f.id)
+		end
+		if pages > 1 then
+			for _, way in { { "Back", -1, 330 }, { "More", 1, 730 } } do
+				local to = turned + way[2]
+				if to < 1 or to > pages then continue end
+				local button = P.button(grid, way[1], "tan", way[3], 752, way[3] + 180, 818, function() turned = to; drawFriends(found) end)
+				P.say(button, "Words", way[1], 10, 0, 170, 66, 38, true)
+			end
+			P.say(grid, "Pages", turned .. " of " .. pages, 530, 752, 710, 818, 34)
 		end
 	end
 	-- Your Roblox friends, from Roblox (kept a minute). Studio: workspace DevGiftSelf puts you first, to test alone.
@@ -363,16 +370,18 @@ function ShopScreen.new(playerGui, api)
 		return hits
 	end
 	search:GetPropertyChangedSignal("Text"):Connect(function()
-		if not list.Visible or #everyone == 0 then return end
+		if not picker.Visible or #everyone == 0 then return end
 		local hits = matching()
+		turned = 1
 		drawFriends(hits)
 		giftLine.Text = #hits > 0 and pickWords or "No friend called \"" .. search.Text .. "\""
 	end)
 	openPicker = function(key)
 		giftItem = key
-		search.Text, everyone = "", {}
-		giftNote.Visible, confirm.Visible, list.Visible, searchPaper.Visible = true, false, true, true
-		giftTitle.Text = "Gift a friend"
+		search.Text, everyone, turned = "", {}, 1
+		drawFriends({})
+		giftNote.Visible, confirm.Visible, picker.Visible = true, false, true
+		giftTitle("Gift a friend")
 		local what = key and select(2, ShopScreen.itemLook(key))
 		giftLine.Text = "Finding your friends..."
 		fetchFriends(function(found, ok)
@@ -385,34 +394,35 @@ function ShopScreen.new(playerGui, api)
 				or #hits == 0 and "No friend called \"" .. search.Text .. "\"" or pickWords
 		end)
 	end
+	-- Read order as on Featured: the gift large on the sky, who gets it, then the green button.
 	showConfirm = function(f, key)
 		giftItem = key
-		giftNote.Visible, list.Visible, confirm.Visible, searchPaper.Visible = true, false, true, false
+		giftNote.Visible, picker.Visible, confirm.Visible = true, false, true
 		for _, child in confirm:GetChildren() do child:Destroy() end
-		giftTitle.Text = "A gift for " .. f.name
+		giftTitle("A gift for " .. f.name)
 		local check = checks[f.id] or {}
 		local icon, words = ShopScreen.itemLook(key)
-		-- Read order: what (the gift on its rays), who (their face), then the green buy button, the loudest thing.
-		face(confirm, f.id, 70, 345, 320, 595)
-		say(confirm, "Name", f.name, 40, 600, 350, 650, 30)
-		move(pic(confirm, "Rays", Art.rays, 385, 310, 695, 620), "spin", 0)
-		move(fit(pic(confirm, "Icon", icon, 440, 360, 640, 560)), "bob", 0)
-		pic(confirm, "AmountPaper", Art.labelDark, 365, 600, 715, 656)
-		say(confirm, "Amount", words, 365, 600, 715, 656, 32, { color = WHITE })
+		P.pic(confirm, "Sky", Assets.shopdeals.sky, 40, 146, 770, 720)
+		move(fit(pic(confirm, "Icon", icon, 210, 190, 600, 560)), "bob", 0)
+		P.strip(confirm, "Amount", "cream", 190, 590, 620, 668)
+		P.say(confirm.Amount, "Words", words, 16, 0, 414, 78, 42, true)
+		friendCard(confirm, f, 1, 884, 150)
 		local xp = key:match("^xp_") ~= nil
+		local line = "They get it next time they play."
 		if (xp and check.ownsXP) or (key:match("^paper_boost") and check.ownsPaper) then
-			giftLine.Text = f.name .. " already has 2x " .. (xp and "XP" or "Paper") .. " forever."
+			line = f.name .. " already has 2x " .. (xp and "XP" or "Paper") .. " forever."
 		else
-			giftLine.Text = "They get it next time they play."
-			buy(confirm, "Buy", 755, 370, 995, 490, Prices.robux("gift_" .. key, PRICE[key]), 64, function()
+			local price = Prices.robux("gift_" .. key, PRICE[key])
+			local button = P.button(confirm, "Buy", "green", 800, 452, 1180, 568, function()
 				giftNote.Visible = false
 				api.action:FireServer("buyGift", { friend = f.id, key = key })
 				if giftFor then endGifting() end
 			end)
+			P.row(button, "Cost", 0, 2, 380, 116, { { picture = P.ROBUX, w = 72 }, { commas(price), 68, name = "Price" } }, nil, 18)
 		end
-		PaperUI.button(confirm, "Back", Assets.mainmenu.strip.yellow, "Back", 770 * K, 520 * K, 210 * K, 72 * K, 1, function()
-			openPicker(key)
-		end, math.round(34 * K * TEXT))
+		P.say(confirm, "Line", line, 780, 580, 1200, 632, 32)
+		local back = P.button(confirm, "Back", "red", 890, 690, 1090, 762, function() openPicker(key) end)
+		P.say(back, "Words", "Back", 10, 0, 190, 72, 40, true)
 	end
 	me:GetAttributeChangedSignal("GiftCheck"):Connect(function()
 		local ok, check = pcall(function() return game:GetService("HttpService"):JSONDecode(me:GetAttribute("GiftCheck") or "") end)
@@ -579,7 +589,7 @@ function ShopScreen.new(playerGui, api)
 		hold = Instance.new("Frame")
 		hold.Name, hold.BackgroundTransparency, hold.AnchorPoint = "Hold", 1, Vector2.new(0.5, 0)
 		hold.Position, hold.Size, hold.Parent = UDim2.fromScale(0.5, 0), UDim2.fromOffset(wide * K, PaperUI.H), sheet
-		P.sheet(hold, 36 - more, 38, wide + more - 28, 918, Color3.fromRGB(30, 15, 5))
+		P.sheet(hold, 36 - more, 38, wide + more - 28, 918, Color3.fromRGB(30, 15, 5), 0.6)
 		P.sheet(hold, 30 - more, 30, wide + more - 30, 914)
 		tabs = {}
 		local function leave() if state.from then open(state.from) else api.back() end end -- (from one thing seen large: back to the page it was on)

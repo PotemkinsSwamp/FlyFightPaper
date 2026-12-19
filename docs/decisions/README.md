@@ -6,6 +6,7 @@ affects. If a decision is reversed, add a new note and mark the old one "Replace
 Claude's own smaller calls waiting for Alan's review live in [STATE](../../state/STATE.md) under
 "Decisions to review". Back to [HOME](../HOME.md).
 
+- [2026-12-19 Boosts wait until you use them (before the beta)](2026-12-19-boosts-wait-until-you-use-them.md)
 - [2026-12-19 The Roblox shop follows the Steam version's new look, before the beta opens](2026-12-19-roblox-shop-follows-the-steam-look.md)
 - [2026-12-19 The shop's new look, with eight weekly deals (Steam first, then Roblox)](2026-12-19-steam-shop-weekly-deals.md)
 - [2026-12-19 Steam: the cat moves like a cat; a third weapon goes on the list](2026-12-19-steam-cat-third-weapon-and-credits.md)

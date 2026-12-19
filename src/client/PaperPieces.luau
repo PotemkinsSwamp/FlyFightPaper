@@ -51,7 +51,11 @@ local function torn(label, name, scale, strip, tint, clear, inset)
 	local paper = Instance.new("Frame")
 	paper.Name, paper.BackgroundTransparency, paper.Size, paper.ZIndex = "Torn", 1, UDim2.fromScale(1, 1), 0
 	local function cuts(length, room, ends) -- { from, to, at, span } along one side: the picture's dots, then shares of the label
-		if ends == 0 or room < 2 * ends * scale then return { { 0, length, 0, 1 } } end
+		if ends == 0 then return { { 0, length, 0, 1 } } end
+		if room - 2 * ends * scale < 0.35 * (length - 2 * ends) * scale then -- too short for its middle: one end and its mirror
+			local half = math.min(length, room / 2 / scale)
+			return { { 0, half, 0, 0.5 }, { half, 0, 0.5, 0.5 } }
+		end
 		local share = ends * scale / room
 		return { { 0, ends, 0, share }, { ends, length - ends, share, 1 - 2 * share }, { length - ends, length, 1 - share, share } }
 	end
@@ -161,8 +165,8 @@ function P.price(parent, price, usual, x0, y0, x1, y1, size, n)
 	return patch
 end
 -- The big paper, `wide` pixels of the picture across: its two halves at their own shape; a phone's longer screen shows a
--- mirrored strip of the left half, there and back, between them.
-function P.sheet(parent, x0, y0, x1, y1, tint)
+-- mirrored strip of the left half, there and back, between them. tint, clear: another colour of paper, or its shadow.
+function P.sheet(parent, x0, y0, x1, y1, tint, clear)
 	local half = (y1 - y0) * 960 / 1080
 	local middle = x1 - x0 - 2 * half
 	if middle < half * 0.1 then middle = 0 end -- (a PC's: the halves a hair wider instead)
@@ -179,10 +183,10 @@ function P.sheet(parent, x0, y0, x1, y1, tint)
 			table.insert(tiles, { half, middle / 2, 960, -span })
 			table.insert(tiles, { half + middle / 2, middle / 2, 960 - span, span })
 		end
-		for i, tile in tiles do -- (each a point over its neighbour, or a thin line shows between them)
-			local label = P.pic(holder, "Tile" .. n .. i, ART.sheet[n + 1], tile[1], y, tile[1] + tile[2] + 0.6, y + tall + 0.6)
+		for i, tile in tiles do -- (each a little over its neighbour, or a thin line shows between them)
+			local label = P.pic(holder, "Tile" .. n .. i, ART.sheet[n + 1], tile[1], y, tile[1] + tile[2] + 1.6, y + tall + 1.6)
 			label.ImageRectOffset, label.ImageRectSize = Vector2.new(tile[3], 0), Vector2.new(tile[4], 540)
-			if tint then label.ImageColor3, label.ImageTransparency = tint, 0.6 end
+			if tint then label.ImageColor3, label.ImageTransparency = tint, clear or 0 end
 		end
 	end
 	return holder
