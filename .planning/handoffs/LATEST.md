@@ -1,6 +1,8 @@
 # Latest FlyFightPaper handoffs
 
-START HERE for [Upload checkpoint](handoff-2026-12-18-update-one-lane-asset-checkpoint.md).
+START HERE for [Bear Hug](handoff-2026-12-18-update-one-lane-bear-hug.md).
+
+Previous [Upload checkpoint](handoff-2026-12-18-update-one-lane-asset-checkpoint.md).
 
 Previous [Yo-Yo Pro on the side books](handoff-2026-12-18-update-one-lane-yo-yo-runners.md).
 

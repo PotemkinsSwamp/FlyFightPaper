@@ -44,7 +44,7 @@ Start with the [milestone lineup](TOYBOX-PROPOSAL.md), [current sheet](album/Mil
 - [ ] Retest idle lick, awakening and damage states. Keep mystery art and mixed-build tests on the list.
 
 - [ ] Apply the [revised podium roles and Stage 50 secrecy plan](../../docs/decisions/2026-12-18-toybox-podium-and-previews.md). Resolve the two balancing swaps before changing pass grants. Compare personalized and bot reward previews in an isolated scene, including phone and rapid-scroll checks.
-- [ ] Review the [season lineup](TOYBOX-PROPOSAL.md) against the concept art. [Wind Me Up](wind-me-up/README.md) is in podium review. [Yo-Yo Pro](yo-yo-pro/README.md) has a Free Stage 10 runner-up draft on both sides. [Robot Mode](robot-mode/README.md) is the Premium Stage 10 podium draft. Bear Hug and Jack Attack still need animation. Check earning, equipping and showing each reward in play. Desk and hangar decorations and launch effects stay in Update 2.
+- [ ] Review the [season lineup](TOYBOX-PROPOSAL.md) against the concept art. [Wind Me Up](wind-me-up/README.md) is in podium review. [Yo-Yo Pro](yo-yo-pro/README.md) has a Free Stage 10 runner-up draft on both sides. [Robot Mode](robot-mode/README.md) is the Premium Stage 10 podium draft. [Bear Hug](bear-hug/README.md) is in runner-up review. Jack Attack still needs animation. Check earning, equipping and showing each reward in play. Desk and hangar decorations and launch effects stay in Update 2.
 
 ### 05 | Test Update 1 as a whole
 

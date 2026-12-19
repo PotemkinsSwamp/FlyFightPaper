@@ -1,0 +1,4 @@
+interface:
+  display_name: "Concept to Roblox"
+  short_description: "Fit and animate reference props in Roblox Studio"
+  default_prompt: "Use $concept-to-roblox to find a free Roblox asset first, adapt it to the approved concept, and verify the result in Studio."

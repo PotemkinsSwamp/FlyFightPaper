@@ -217,6 +217,10 @@ robot_spec=spec_from_file_location("robot_mode",HERE/"robot-mode"/"build.py")
 robot=module_from_spec(robot_spec)
 robot_spec.loader.exec_module(robot)
 robot.install(root,client,named,add,module,patch,wind)
+bear_spec=spec_from_file_location("bear_hug",HERE/"bear-hug"/"build.py")
+bear=module_from_spec(bear_spec)
+bear_spec.loader.exec_module(bear)
+bear.install(root,client,named,add,module,patch,wind)
 # Drafts stay in the authoring tools. Verify the source poses before replacing
 # approved sequences with IDs. A changed pose must go back through review.
 import hashlib

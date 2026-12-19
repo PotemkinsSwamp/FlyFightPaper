@@ -1,7 +1,8 @@
 # Update 1 vault only
 
 ## Since Alan last checked
-- [Checkpoint passed](../docs/playtests/2026-12-18-upload-checkpoint.md). Podium clips and both remaining local fold effects now use Roblox IDs. Repeat the [upload check](../future/update-one/assets/README.md#rule) after each approval. Bear Hug is next.
+- [Bear Hug](../future/update-one/bear-hug/README.md) is ready for review. With bots, try Dev > Match > End with Bear Hug. Check both squeezes and the glance at the winner.
+- [Checkpoint passed](../docs/playtests/2026-12-18-upload-checkpoint.md). Podium clips and both remaining local fold effects now use Roblox IDs. Repeat the [upload check](../future/update-one/assets/README.md#rule) after each approval.
 - [Robot Mode](../future/update-one/robot-mode/README.md) is uploaded. Play > Dev > Match > End with Robot Mode. Check the face opening, lighter cardboard and spring after each stop.
 - [Yo-Yo Pro](../future/update-one/yo-yo-pro/README.md) is on both runner-up books. With bots, try Dev > Match > End with Yo-Yo Pro. Watch for the hopeful glance after the catch.
 - [Wind Me Up](../future/update-one/wind-me-up/README.md) is uploaded for the first-place podium. Play > Dev > Match > End with Wind Me Up. Check the smaller crank and salute.

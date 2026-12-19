@@ -1,5 +1,7 @@
 # Playtests
 
+- [2026-12-18 Bear Hug seated runner-up](2026-12-18-bear-hug.md)
+
 - [2026-12-18 FlightTest upload playback and memory checks](2026-12-18-upload-checkpoint.md)
 
 - [2026-12-18 Robot Mode on the podium](2026-12-18-robot-mode.md)
