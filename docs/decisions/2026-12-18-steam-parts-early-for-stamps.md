@@ -2,6 +2,8 @@
 
 2026-12-18, night. Alan, after playing the new Steam shop.
 
+**The first point below was taken back on [2026-12-19](2026-12-19-steam-sells-looks-boosts-and-paper-only.md): no parts or weapons for Stamps.** The rest stands.
+
 ## Decision
 - **Parts and weapons can be bought for Stamps too, also before their level, "like it is in the original game"**: the part's price, what having it early costs, and
   what Prestige does, on one note before paying. This replaces his earlier word for Steam that weapons can't be bought early.

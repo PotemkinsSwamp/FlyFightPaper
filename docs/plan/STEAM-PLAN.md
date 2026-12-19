@@ -13,7 +13,7 @@ project (2026-12-15); nothing is bought. Web facts were read on 14 and 15 Decemb
   on Steam ([section 4](#4-real-servers)).
 - **No Steam beta.** The Roblox beta tells us whether people like the game. Before launch we only need one weekend with a crowd,
   to see that our own servers hold.
-- **Free to play.** Money buys looks, XP boosts and, since [2026-12-18](../decisions/2026-12-18-steam-parts-early-for-stamps.md), parts and weapons, also before their level. No forever passes.
+- **Free to play.** Money buys looks, XP boosts and Paper packs. No early weapons ([2026-12-19](../decisions/2026-12-19-steam-sells-looks-boosts-and-paper-only.md)) and no forever passes.
 - **One update, every version: yes, for about 40% of the code plus the art.** The numbers and the rules are changed once and go
   everywhere. Screens, controls and the shop are built per version. The trick: the new engine runs our **same** Luau rule files.
 - **Time at this project's pace:** flying and fighting bots in the new engine **3 to 5 weeks**; a Steam version people can play
@@ -313,7 +313,7 @@ player's own Fortnite outfit.
 ## 6. Free to play: looks and XP boosts
 **The shop itself (Stamps you buy beside Paper you earn, prices, chests, countries):** [the Steam shop plan](STEAM-SHOP-PLAN.md).
 
-**What goes from the Roblox shop:** level skips on their own and forever 2x passes. (Paper packs, the starter pack and paid chests may stay since [Alan's ruling of 2026-12-18](../decisions/2026-12-18-steam-coin-not-dollars.md).) **Parts and weapons** are still earned through levels and Paper, and since [the same night](../decisions/2026-12-18-steam-parts-early-for-stamps.md) can be bought for Stamps too, at any level.
+**What goes from the Roblox shop:** buying parts or weapons early, level skips and forever 2x passes. (Paper packs, the starter pack and paid chests may stay since [Alan's ruling of 2026-12-18](../decisions/2026-12-18-steam-coin-not-dollars.md).) **What stays earned:** every part and weapon, through levels and Paper.
 
 **What we can sell:** plane skins, trails, student outfits, desk and hangar decorations, emotes for the winners' stand,
 launch-throw styles, fold effects (what happens to a plane you fold), and later a season pass with looks in it.
@@ -572,7 +572,7 @@ the hangar overhauled; until then only its borders were mended.
 
 **The shop is in (2026-12-18, late evening)**, with Stamps, Paper packs and the starter pack, on practice payments: no money is taken
 ([picture](../../.planning/steam-shop-built.jpg), [what is built and what differs](STEAM-SHOP-PLAN.md#building-it)). Skins, trails, emotes,
-boosts and chests show Stamp prices again in the shop, the hangar, the Emotes page and on the fold cam, and so do parts and weapons since later that night.
+boosts and chests show Stamp prices again in the shop, the hangar, the Emotes page and on the fold cam. Weapons and parts stay Paper only.
 
 ### The first night
 **Alan's go for 1 to 3: 2026-12-15. Done the same day**, in its own folder, `D:\FlyFightSteam`, which only reads the Roblox project.
