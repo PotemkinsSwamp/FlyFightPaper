@@ -24,6 +24,7 @@ local GiftMoment=require(script.Parent.GiftMoment)
 local InviteWelcome=require(script.Parent.InviteWelcome)
 local ChestOpening=require(script.Parent.ChestOpening)
 local Looks=require(Root.Shared.LooksRules)
+local WearPicker=require(script.Parent.WearPicker)
 local PlaneLooks=require(script.Parent.PlaneLooks)
 local FirstVisit=require(script.Parent.FirstVisit)
 local WhatNext=require(script.Parent.WhatNext)
@@ -296,7 +297,8 @@ render=function()
   local function wearPrize(prize)
    if PlaneLooks.devSkin ~= nil then PlaneLooks.setDevSkin(nil) end
    if player:GetAttribute("DevTrail") ~= nil then player:SetAttribute("DevTrail", nil) end
-   action:FireServer("wearLook",{kind=prize.kind,id=prize.id})
+   -- A skin and trail belong to the plane (Alan 2026-12-19): which loadouts it goes on is asked first.
+   WearPicker.show(prize,state.profile,function(planes) action:FireServer("wearLook",{kind=prize.kind,id=prize.id,planes=planes}) end)
   end
   local wallet=profile.chests
   local chestPrize

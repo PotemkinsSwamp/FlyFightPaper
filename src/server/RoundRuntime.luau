@@ -27,6 +27,7 @@ local Missions=require(Root.Shared.Missions)
 local Playtime=require(Root.Shared.PlaytimeRules)
 local Ranks=require(Root.Shared.Ranks)
 local Rating=require(Root.Shared.PilotRating)
+local Looks=require(Root.Shared.LooksRules)
 local WALL_GRACE_SECONDS=2 -- ponytail: a fixed grace; move to config/gameplay.json if it needs tuning
 local Runtime={};Runtime.__index=Runtime
 function Runtime.new(flight,combat,bots,profiles,commerce)
@@ -52,6 +53,15 @@ function Runtime.new(flight,combat,bots,profiles,commerce)
  self.action=Instance.new("RemoteEvent");self.action.Name="RoundAction";self.action.Parent=Root
  self.hangar=require(script.Parent.HangarService).new(flight,profiles,commerce,{unix=require(Root.Shared.DevClock).unix})
  self.hangar.onAnswer=function(player) self:sendProfile(player) end
+ -- The picked plane's key in the save's looks.worn and the skin and trail it wears (nil = none). range: a Range build.
+ flight.selectedLooks=function(player,range)
+  local profile=profiles:view(player)
+  if not profile then return nil end
+  local class=player:GetAttribute("SelectedClass")
+  local key=range and "range"..(player:GetAttribute("RangeSlot") or profile.rangeSlot) or class and "class:"..class or "loadout"..(player:GetAttribute("SelectedPreset") or 1)
+  local skin,trail=Looks.worn(profile.looks,key)
+  return key,skin~="" and skin or nil,trail~="" and trail or nil
+ end
  flight.selectedLoadout=function(player)
   local profile=profiles:view(player)
   if not profile then return nil end
@@ -1097,8 +1107,8 @@ function Runtime:begin(mode)
  local zone=self.flight.room:FindFirstChild("ControlZone");if zone then zone.Transparency=mode=="CONTROL" and .84 or 1 end
  for player in pairs(self.joined) do
   if player.Parent and self.profiles:view(player) and not self.flight.pilots[player] then
-   local profile=self.profiles:view(player)
-   local p=self.flight:add(player,{loadout=self.flight.selectedLoadout(player),skin=profile.looks.skin,trail=profile.looks.trail})
+   local key,skin,trail=self.flight.selectedLooks(player)
+   local p=self.flight:add(player,{loadout=self.flight.selectedLoadout(player),skin=skin,trail=trail,lookKey=key})
    if p then self:bind(p);player:SetAttribute("JoinQueued",false) end
   end
  end
@@ -1407,7 +1417,8 @@ function Runtime:practice(player,lesson)
  local range=lesson=="range" or lesson=="hangar"
  if range then player:SetAttribute("RangeSlot",profile.rangeSlot) end
  local loadout=range and profile.rangePresets[profile.rangeSlot].loadout or Loadouts.make(self.flight.catalog,lesson=="combat" and "training_pellets" or "training")
- local p=self.flight:add(player,{loadout=loadout,loadoutName=range and "range" or "training",practice=true,skin=profile.looks.skin,trail=profile.looks.trail})
+ local key,skin,trail=self.flight.selectedLooks(player,range) -- (a lesson's training plane wears your picked plane's)
+ local p=self.flight:add(player,{loadout=loadout,loadoutName=range and "range" or "training",practice=true,skin=skin,trail=trail,lookKey=key})
  if not p then player:SetAttribute("MenuMessage","No free desk for practice right now. Try again in a moment.");return end
  -- Flight School can't be lost (Alan 2026-10-18): walls only bounce you off, Lift stops at 1 second and Boost at 0.01.
  -- Combat School's aiming part asks for gentle itself (lesson cmd); its fights keep crashes (Alan).
@@ -1426,8 +1437,8 @@ function Runtime:join(player)
  -- Studio test hook: ReplicatedStorage.FlyFightPaper's DevMode attribute ("TDM"/"CONTROL") picks the first round's mode.
  if not self.engine.round or self.engine.phase=="READY" then self:begin(Root:GetAttribute("DevMode") or "FFA")
  elseif self.engine.phase=="ACTIVE" and not self.flight.pilots[player] then
-  local profile=self.profiles:view(player)
-  local p=self.flight:add(player,{loadout=self.flight.selectedLoadout(player),skin=profile.looks.skin,trail=profile.looks.trail})
+  local key,skin,trail=self.flight.selectedLooks(player)
+  local p=self.flight:add(player,{loadout=self.flight.selectedLoadout(player),skin=skin,trail=trail,lookKey=key})
   if p then self:bind(p);player:SetAttribute("JoinQueued",false)
   else player:SetAttribute("JoinQueued",true);player:SetAttribute("MenuMessage","Waiting for a safe desk vacancy. You'll join automatically.") end
  end

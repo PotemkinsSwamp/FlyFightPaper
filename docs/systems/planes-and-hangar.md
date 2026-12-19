@@ -5,6 +5,20 @@ A plane is four parts (nose, wings, body, tail) plus weapons on mounts. Slim bod
 The hangar opens on the build you fly; saving makes a build the one you fly next, and at your desk **Save & fly**
 (free since the pit stop, 2026-12-18) also refolds it. Switching builds with unsaved changes asks first.
 
+## A look belongs to the plane
+A skin and a trail are worn by a plane, like its weapons, not by the account
+([decision, Alan 2026-12-19](../decisions/2026-12-19-looks-belong-to-the-loadout.md)); owning is the account's, so one
+skin can be on any number of planes. Built and seen in Play 2026-12-19 (tests 1,048), not saved or published.
+- **The save** keeps `looks.worn[plane] = { skin, trail }`; a plane nothing is worn on has no entry. A plane's key is
+  `loadout1` to `loadout5`, `range1` to `range5` or `class:<preset id>` (`LooksRules.plane`, `LooksRules.worn`). Save
+  number 24: an older save's skin and trail go onto its five loadouts.
+- **Wearing** names the planes: `LooksRules.wear(profile, planes, skin, trail, id)`; the Hangar sends the open plane,
+  a chest prize the loadouts ticked in its pop-up (`WearPicker`: each loadout's photo and name, any number ticked, a
+  ticked photo tries the skin on).
+- **In a match** the plane you launch, respawn or pit-stop into wears its own look (`FlightService:looksFor`, from
+  `flight.selectedLooks` in `RoundRuntime`); a look worn while flying changes the plane in the air only when it is
+  one of the planes named. The pegboard and the Pit stop sheet show every plane in its own skin.
+
 ## Where it stands (2026-12-09)
 
 - **Matching prints.** Common, Rare and Legendary skins lend their base print to selected surfaces on the ten regular accessories. The [art decision](../decisions/2026-12-09-matching-prints.md) and [Studio checks](../playtests/2026-12-09-matching-prints.md) cover the scope. Removing the skin or switching to Mythical removes the print. The flat icons stay unchanged.
@@ -206,6 +220,8 @@ the rest are dropped (`Catalog:fitMounts`). Pending refolds still recover normal
 | `src/client/Hangar.luau` | Main-menu hangar: the shelf screen, stat sheet, name label, plane photo |
 | `src/client/HangarStage.luau` | The Hangar's first page as a real room: hangs each saved build or preset on the pegboard as a real model, floats and turns the picked one over the turntable (built as a flying plane, so its skin moves; drag to look), lends the game's camera to the room, turns the room's pieces into tap areas (tests for classes: `tests/unit/Classes.spec.luau`) |
 | `src/client/HangarShowroom.luau` | The showroom's look, from plain parts (Astra's): the closed hangar bay, pegboard, name tags, turntable, easel with the stats page, the mechanic holding Customize; `build(parent, origin, gui)` returns the setters `HangarStage` drives |
+| `src/client/WearPicker.luau` | The pop-up a chest prize's Wear opens: which loadouts it goes on, each as its photo and name with a tick box, on the buy note's paper |
+| `src/client/PlanePhoto.luau` | A plane's photo (the desk menu's photo piece with the real 3D plane in its skin), shared by the Pit stop sheet and `WearPicker` |
 | `src/client/HangarChests.luau` | Chest shelf, illustrated odds sheets with rarity totals, individual chances, duplicate refunds and ownership, plus paid and earned openings. |
 | `src/client/HangarWidgets.luau` | Retains the book, stat sheet, cards, scroll position and button handlers across changes in the binder. Regression: `tests/unit/HangarWidgets.spec.luau`. |
 | `src/client/ChestOpening.luau` | Plays the hinged chest opening in the Shop and binder. The clasp stays on the front, the lid stays up behind the prize, and glints accompany the backpack unlock sounds. The card shows the prize, rarity, owner count and duplicate refund. |

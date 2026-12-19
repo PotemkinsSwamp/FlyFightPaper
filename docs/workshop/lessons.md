@@ -2636,6 +2636,7 @@ Back to [HOME](../HOME.md)
   "something waits here"; the blink owns the light while it runs, then hands it back as the pointer left it.
 
 ## A menu as a 3D room: the Hangar showroom (2026-12-19)
+- **A drag is followed from `UserInputService`, never from the button it began on:** a button hears the pointer only while it is over it, so a wheel grabbed at its edge stopped at once (Alan: "you can't grab the side of it"). Begin on the button, follow and end on the whole screen.
 - **Agree the idea in words before any concept picture of a new screen.** Five pictures (three takes, two closed-hangar
   ones) and four reviewer passes went on layouts of an idea Alan had not agreed: each kept the flat menu's pieces and
   stood them in a room, and he refused them all. One page of numbered beats got "I like the idea" at once.

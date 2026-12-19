@@ -17,7 +17,7 @@ local RunService = game:GetService("RunService")
 local Input = game:GetService("UserInputService")
 local Root = game.ReplicatedStorage.FlyFightPaper
 local Catalog = require(Root.Shared.Catalog).new(require(Root.Generated.Catalog), require(Root.Generated.Gameplay))
-local Aircraft = require(Root.Shared.Aircraft)
+local Looks = require(Root.Shared.LooksRules)
 local Rules = require(Root.Shared.ServiceRules)
 local Capsule = require(Root.Shared.Capsule)
 local Builder = require(Root.Shared.BuilderModel)
@@ -26,6 +26,7 @@ local Shelf, Desk = Assets.hangarShelf, Assets.deskMenu
 local Hangar = require(script.Parent.Hangar)
 local PaperUI = require(script.Parent.PaperUI)
 local PlaneLooks = require(script.Parent.PlaneLooks)
+local PlanePhoto = require(script.Parent.PlanePhoto)
 local ScreenFit = require(script.Parent.ScreenFit)
 local Audio = require(script.Parent.Audio)
 local Touch = require(script.Parent.TouchControls)
@@ -41,42 +42,8 @@ local player = Players.LocalPlayer
 local WHITE = Color3.new(1, 1, 1)
 local ANY_LEVEL = 1e9 -- (a preset's photo shows its plane whatever your level)
 
--- A camera framing a model in a ViewportFrame like the Hangar's cubbies: from above and behind, nose away and a
--- little to the side. room: camera distance as a share of "whole model just fits" (smaller = bigger plane).
--- tilt: the photo's turn in degrees; the camera rolls with it (a ViewportFrame itself can't turn).
-local function frame(view, model, room, tilt)
-	local camera = Instance.new("Camera")
-	camera.FieldOfView, camera.Parent, view.CurrentCamera = 40, view, camera
-	local box, size = model:GetBoundingBox()
-	local distance = math.max(size.X, size.Z) / 2 * 1.1 / math.sin(math.rad(20)) * room
-	camera.CFrame = CFrame.new(box.Position) * CFrame.Angles(0, 0.5, 0) * CFrame.Angles(-0.6, 0, 0) * CFrame.new(0, 0, distance)
-		* CFrame.Angles(0, 0, math.rad(tilt))
-end
-
-local function viewport(parent, name, x, y, w, h)
-	local view = Instance.new("ViewportFrame")
-	view.Name, view.BackgroundTransparency = name, 1
-	view.Position, view.Size = UDim2.fromOffset(x, y), UDim2.fromOffset(w, h)
-	view.Ambient, view.LightColor, view.LightDirection = Color3.fromRGB(140, 140, 150), Color3.fromRGB(255, 250, 235), Vector3.new(-0.6, -1, -0.4)
-	view.Parent = parent
-	return view
-end
-
--- A fresh copy of a build's 3D plane in a view (the old one goes), wearing `skin` (the one you wear is on every build,
--- like the Hangar's shelf).
-local function showBuild(view, loadout, room, tilt, skin)
-	view:ClearAllChildren()
-	local world = Instance.new("WorldModel")
-	world.Parent = view
-	local model = Instance.new("Model")
-	model.Parent = world
-	if Aircraft.build(model, loadout, Catalog, true) then frame(view, model, room, tilt) end
-	if skin and skin ~= "" then model:SetAttribute("Skin", skin); PlaneLooks.dress(model) end
-end
-
--- The photo piece's sky-blue picture area, as shares of the piece (measured on assets/ui/deskmenu/ready/photo.png).
-local BLUE = { 41 / 464, 50 / 384, 422 / 464, 306 / 384 }
-local PHOTO_RATIO = 384 / 464
+-- The plane photos (PlanePhoto: the photo piece's shape, a view on it, a plane in the view).
+local viewport, showBuild, BLUE, PHOTO_RATIO = PlanePhoto.viewport, PlanePhoto.show, PlanePhoto.BLUE, PlanePhoto.RATIO
 local TILTS = { -4, 3, -2, 4, -3, 2 }
 -- The time capsule's box in the hangar: the plane's own scale; studs right of and ahead of the plane; its turn in degrees.
 local BOX = { scale = 2.26, right = 24, ahead = 17, turn = 195, phoneRight = 16 } -- phoneRight: a phone's bigger desk buttons covered its padlock at 24
@@ -208,7 +175,13 @@ function DeskHangar.new(playerGui, api)
 
 	local presets, preset = nil, player:GetAttribute("SelectedPreset") or 1
 	local classes = Catalog:classes()
-	local worn -- the skin your plane wears (Studio's dev try-on first), on every photo
+	local looks -- the save's looks: what each plane wears (a skin belongs to the plane, Alan 2026-12-19)
+	local worn -- Studio's dev try-on as last shown (it goes on every photo)
+	local function skinOf(key)
+		if PlaneLooks.devSkin ~= nil then return PlaneLooks.devSkin ~= "" and PlaneLooks.devSkin or nil end
+		local skin = Looks.worn(looks, key)
+		return skin ~= "" and skin or nil
+	end
 	local live -- the plane on the desk now (update)
 	local sheet -- the open Pit stop sheet's pieces, or nil
 	local openSheet, closeSheet
@@ -438,13 +411,13 @@ function DeskHangar.new(playerGui, api)
 		if tab == "mine" then
 			for i = 1, 5 do
 				local build = presets and presets[i]
-				list[i] = { name = build and build.name or ("Loadout " .. i), loadout = build and build.loadout, pick = { "selectPreset", i } }
+				list[i] = { name = build and build.name or ("Loadout " .. i), loadout = build and build.loadout, pick = { "selectPreset", i }, skin = skinOf("loadout" .. i) }
 			end
 		else
 			local level = player:GetAttribute("Level") or 1
 			for i, class in classes do
 				list[i] = { name = class.name, loadout = Catalog:classLoadout(class.id, ANY_LEVEL), pick = { "selectClass", class.id },
-					locked = level < class.min_level and class.min_level or nil }
+					locked = level < class.min_level and class.min_level or nil, skin = skinOf("class:" .. class.id) }
 			end
 		end
 		return list
@@ -519,7 +492,7 @@ function DeskHangar.new(playerGui, api)
 			local back = holder(box, "Photo" .. i, x, y, w, h, tilt)
 			PaperUI.image(back, "Paper", Desk.photo, 0, 0, w, h).ScaleType = Enum.ScaleType.Stretch
 			local view = viewport(box, "Plane" .. i, x + w * BLUE[1], y + h * BLUE[2], w * (BLUE[3] - BLUE[1]), h * (BLUE[4] - BLUE[2]))
-			if plane.loadout then showBuild(view, plane.loadout, 0.85, tilt, worn) end
+			if plane.loadout then showBuild(view, plane.loadout, 0.85, tilt, plane.skin) end
 			view.ImageColor3 = plane.locked and Color3.fromRGB(70, 70, 80) or WHITE
 			local front = holder(box, "Front" .. i, x, y, w, h, tilt)
 			local tape = holder(front, "Tape", (w - tw) / 2, h * 0.985 - th, tw, th)
@@ -673,10 +646,10 @@ function DeskHangar.new(playerGui, api)
 		local plane = S.list[S.sel]
 		local flyingAt = flyingIndex(S.tab, S.list)
 		for i, slot in S.slots do slot.outline.Visible, slot.tag.Visible = i == S.sel, i == flyingAt end
-		local key = S.tab .. S.sel .. tostring(worn)
+		local key = S.tab .. S.sel .. tostring(plane.skin)
 		if S.shown ~= key then
 			S.shown = key
-			if plane.loadout then showBuild(S.bigView, plane.loadout, 0.75, -2, worn) else S.bigView:ClearAllChildren() end
+			if plane.loadout then showBuild(S.bigView, plane.loadout, 0.75, -2, plane.skin) else S.bigView:ClearAllChildren() end
 			S.bigView.ImageColor3 = plane.locked and Color3.fromRGB(70, 70, 80) or WHITE
 			S.bigName.Text = plane.name
 		end
@@ -796,8 +769,9 @@ function DeskHangar.new(playerGui, api)
 		walls.missions(profile and profile.missions)
 		if profile and profile.presets then
 			local changed = HttpService:JSONEncode(profile.presets) ~= HttpService:JSONEncode(presets or {})
-			presets = profile.presets
-			if changed and sheet and sheet.tab == "mine" then local sel = sheet.sel; showPhotos(); sheet.sel = sel; refresh() end
+			local dressed = HttpService:JSONEncode(profile.looks and profile.looks.worn or {}) ~= HttpService:JSONEncode(looks and looks.worn or {})
+			presets, looks = profile.presets, profile.looks
+			if sheet and (dressed or changed and sheet.tab == "mine") then local sel = sheet.sel; showPhotos(); sheet.sel = sel; refresh() end
 		end
 	end)
 
@@ -817,7 +791,6 @@ function DeskHangar.new(playerGui, api)
 		tag.Visible, invite.Visible = corner, corner and canInvite
 		if not (corner and canInvite) then closeInvite() end
 		local skin = PlaneLooks.devSkin
-		if skin == nil then skin = plane:GetAttribute("Skin") end
 		if skin ~= worn then
 			worn = skin
 			if sheet then local sel = sheet.sel; showPhotos(); sheet.sel = sel end

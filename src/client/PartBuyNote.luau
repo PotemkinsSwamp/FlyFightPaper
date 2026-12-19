@@ -74,6 +74,8 @@ local function shown()
 	cover.Visible = true
 	Audio.opened()
 end
+-- The same paper for another question (WearPicker: which loadouts a prize goes on): the sheet, then open, then close.
+PartBuyNote.sheet, PartBuyNote.open, PartBuyNote.close = sheetFor, shown, close
 
 -- part: the catalog's row; buy(): opens Roblox's buy box (the screen's own action).
 function PartBuyNote.show(part, buy)

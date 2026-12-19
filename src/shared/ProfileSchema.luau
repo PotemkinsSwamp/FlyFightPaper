@@ -11,7 +11,7 @@ local Config = require(script.Parent.Parent.Generated.Server)
 local Gameplay = require(script.Parent.Parent.Generated.Gameplay)
 local TouchLayout = require(script.Parent.TouchLayout)
 local KeyBinds = require(script.Parent.KeyBinds)
-local Schema = { VERSION = 23,MAX_BYTES = Config.schema.max_bytes, MAX_ENTRIES = Config.schema.max_entries,
+local Schema = { VERSION = 24,MAX_BYTES = Config.schema.max_bytes, MAX_ENTRIES = Config.schema.max_entries,
 	MAX_DEPTH = Config.schema.max_depth, MAX_OPERATION_ID = Config.schema.max_id_bytes,
 	-- ponytail: the thanked-friends list keeps every id so each friend pays once; 200 (40 rounds of chests, Roblox's
 	-- old friend limit) keeps it ~10 KB and 200 entries of the save's caps. Past it no more inviter chests; a count +
@@ -149,7 +149,7 @@ function Schema.defaults(catalog)
 	local level = assert(Economy.levelForXP(xp))
 	local p = { schemaVersion = Schema.VERSION, version = 0, generation = 0, paperMilli = paper, earnedPaperMilli = 0, paperJarMilli = 0,
 		purchasedPaperMilli = 0, xpMilli = xp, prestige = 0, unlocksSeen = level, ownership = assert(Schema.copy(assert(Economy.starterOwnership(catalog)))),
-		looks = { owned = {}, skin = "", trail = "" }, emotes = emptyEmotes(), chests = emptyChests(), missions = Missions.defaults(),
+		looks = { owned = {}, worn = {} }, emotes = emptyEmotes(), chests = emptyChests(), missions = Missions.defaults(),
 		presets = {}, rangePresets = {}, rangeSlot = 1, settings = { music = 1, sound = 1, sensitivity = 1, reducedShake = false, quality = "High", crosshairColor = "blue", crosshairSize = "Medium", matchTips = true, autoFire = true, fasterOnFire = true, speedMatch = true, aimGuide = true, launchThrow = true, reactMenu = true },
 		qualification = { count = 0, history = {} }, boosts = { paperSeconds = 0, xpSeconds = 0, permanentPaper = false, permanentXP = false },
 		dailyGift = { next = 1, lastDay = -1, playedDay = -1, freeSaveDay = 0, waiting = {} }, playtime = Playtime.fresh(-1), seenAt = 0, tallyMarks = 0, starterPack = { offeredAt = 0, bought = false }, firstBuys = {}, buysToday = { day = -1, count = 0 }, doubleLocks = {},
@@ -188,7 +188,7 @@ function Schema.validate(record, catalog)
 		for _, k in ipairs(moneyFields) do assert(integer(p[k]), "invalid_money") end
 		assert(integer(p.paperJarMilli) and p.paperJarMilli<=EconomyConfig.paper_jar.cap_paper*Economy.MILLI, "invalid_paper_jar")
 		for id, owned in pairs(p.ownership) do assert(type(id)=="string" and catalog:get(id) and owned==true, "invalid_ownership") end
-		exact(p.looks, {owned=1,skin=1,trail=1})
+		exact(p.looks, {owned=1,worn=1})
 		assert(type(p.looks.owned)=="table", "invalid_look_ownership")
 		for id, owned in pairs(p.looks.owned) do assert(Looks.item(id) and owned==true, "invalid_look_ownership") end
 		exact(p.emotes, {owned=1,leader=1,runnerUp=1})
@@ -212,9 +212,16 @@ function Schema.validate(record, catalog)
 		else
 			assert(type(chests.lastSkin) == "string" and type(chests.lastChest) == "string" and #chests.lastSkin > 0 and #chests.lastChest > 0, "invalid_chest_result")
 		end
-		for _, kind in ipairs({"skin","trail"}) do
-			local id=p.looks[kind];local item=Looks.item(id)
-			assert(id=="" or (item and item.kind==kind and p.looks.owned[id]==true), "invalid_worn_look")
+		-- What each plane wears (LooksRules.plane: a loadout, a Range build or a preset).
+		assert(type(p.looks.worn)=="table", "invalid_worn_look")
+		for key, worn in pairs(p.looks.worn) do
+			local plane, which=Looks.plane(key)
+			assert(plane=="class" and catalog:classById(which)~=nil or plane~=nil and plane~="class" and which<=Gameplay.menus.saved_loadouts, "invalid_worn_look")
+			exact(worn, {skin=1,trail=1})
+			for _, kind in ipairs({"skin","trail"}) do
+				local id=worn[kind];local item=Looks.item(id)
+				assert(id=="" or (item and item.kind==kind and p.looks.owned[id]==true), "invalid_worn_look")
+			end
 		end
 		local level = assert(Economy.levelForXP(p.xpMilli))
 		assert(#p.presets == Gameplay.menus.saved_loadouts, "five_presets_required")
@@ -433,6 +440,17 @@ function Schema.migrate(record, catalog)
 		p.dailyGift.waiting={}
 		p.schemaVersion=23
 	end
+	if p.schemaVersion==23 then
+		-- A skin and trail belong to the plane now, not the account (Alan 2026-12-19): what was worn goes on each loadout.
+		if type(p.looks)~="table" then return nil,"missing_table" end
+		local skin,trail=p.looks.skin,p.looks.trail
+		skin,trail=type(skin)=="string" and skin or "",type(trail)=="string" and trail or ""
+		p.looks.skin,p.looks.trail,p.looks.worn=nil,nil,{}
+		if skin~="" or trail~="" then
+			for i=1,Gameplay.menus.saved_loadouts do p.looks.worn["loadout"..i]={skin=skin,trail=trail} end
+		end
+		p.schemaVersion=24
+	end
 	if p.schemaVersion==Schema.VERSION and type(p.emotes)=="table" then
 		p.emotes.leader=Emotes.worn(p.emotes,"leader")
 		p.emotes.runnerUp=Emotes.worn(p.emotes,"runner_up")
@@ -448,9 +466,15 @@ function Schema.migrate(record, catalog)
 				end
 			end
 		end
-		for _, kind in ipairs({"skin","trail"}) do
-			local id=p.looks[kind]
-			if type(id)=="string" and id~="" and not Looks.item(id) then p.looks[kind]="" end
+		if type(p.looks.worn)=="table" then
+			for key, worn in pairs(p.looks.worn) do
+				local plane, which=Looks.plane(key)
+				if type(worn)~="table" or (plane=="class" and not catalog:classById(which)) then p.looks.worn[key]=nil;continue end
+				for _, kind in ipairs({"skin","trail"}) do
+					local id=worn[kind]
+					if type(id)=="string" and id~="" and not Looks.item(id) then worn[kind]="" end
+				end
+			end
 		end
 	end
 	-- Loadout tuning can invalidate an otherwise readable save. Keep its account and preset names intact.

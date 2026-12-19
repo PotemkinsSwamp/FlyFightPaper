@@ -35,6 +35,17 @@ Claude's). **What:** the Hangar's first page rebuilt as a 3D room
   it the same way; the room makes it plainer. A skin per loadout would be a new rule with a save change: his decision,
   not started.
 
+## His look at round 2 (the same day, later)
+"Everything else in the hangar was fine." Two things: the skin on every loadout ("that goes on the loadout. It doesn't
+go on the account": [decision](../decisions/2026-12-19-looks-belong-to-the-loadout.md), built), and the wheel: "you
+have to grab it kind of like up towards the center. You can't grab the side of it ... anywhere you grab the wheel, it
+should move." Cause: the drag was followed only while the pointer stayed over the wheel's unseen button. Now a drag
+follows the pointer anywhere and the button covers the whole wheel; seen in Claude's muted Play (grabbed at its left
+edge and pulled 200 pixels past it: it kept turning, and turned by itself again when let go). The skin rule seen
+there too: a chest prize ticked onto loadouts 3 and 5, another skin worn on loadout 1 in Customize, 2 and 4 plain
+([picture](../../.planning/looks-per-loadout/pegboard-own-skins.jpg),
+[the pop-up](../../.planning/looks-per-loadout/wear-on-which-loadouts.jpg)).
+
 ## Not checked
 The Hangar Tour's changed steps; the room at phone size in a Play (Astra measured the stat words at 13 to 20 pixels
 there, from editor pictures); the Hangar opened from a desk in a match; the other moving skins; Alan's look at round 2.

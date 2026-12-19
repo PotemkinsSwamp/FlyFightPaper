@@ -30,7 +30,7 @@ Customize.TABS = {
 	{ slot = "tail", label = "Tail", tint = Color3.fromRGB(90, 150, 230) },
 	{ slot = "weapons", label = "Gear", tint = Color3.fromRGB(110, 190, 100) },
 	{ slot = "boost", label = "Boost", tint = Color3.fromRGB(245, 150, 60) },
-	-- Skins and Trails (Alan 2026-11-13): how your plane looks, not part of a build; worn on every build you fly.
+	-- Skins and Trails (Alan 2026-11-13): how the plane looks. Each plane wears its own (Alan 2026-12-19).
 	{ slot = "skin", label = "Skins", tint = Color3.fromRGB(70, 195, 185) },
 	{ slot = "trail", label = "Trails", tint = Color3.fromRGB(225, 95, 85) },
 }
@@ -145,13 +145,18 @@ local function capsuleSheet(ctx, stacked)
 	sheet.Rotation, sheet.Parent = 1.2, holder
 	return saveY
 end
-local function saved(ctx) return ctx.profile and ctx.profile.looks or { owned = {}, skin = "", trail = "" } end
+-- What you own, and what the open plane (ctx.plane, its key in looks.worn) wears.
+local function saved(ctx)
+	local looks = ctx.profile and ctx.profile.looks
+	local skin, trail = Looks.worn(looks, ctx.plane)
+	return { owned = looks and looks.owned or {}, skin = skin, trail = trail }
+end
 local function ownsLook(ctx, id) return saved(ctx).owned[id] == true end
 local function bundledWith(id) -- a matching trail comes with its skin
 	for _, entry in Looks.config().skins do if entry.trail == id then return Looks.item(entry.id) end end
 	return nil
 end
--- The skin the plane photo wears: the card being tried on, else the one you wear.
+-- The skin the plane photo wears: the card being tried on, else the one this plane wears.
 function Customize.shownSkin(ctx)
 	local trying = ctx.state.tryLook
 	if trying and trying.kind == "skin" then return trying.id end
@@ -245,8 +250,8 @@ end
 local function lookControls(content, ctx, about)
 	local state, button, kind, item = ctx.state, ctx.ui.button, ctx.state.slot, ctx.state.tryLook
 	local player = game.Players.LocalPlayer
-	local function wear(id) -- the save keeps one skin and one trail; change just this one
-		ctx.api.action:FireServer("wearLook", { kind = kind, id = id })
+	local function wear(id) -- each plane keeps one skin and one trail; change just this one, on this plane
+		ctx.api.action:FireServer("wearLook", { kind = kind, id = id, planes = { ctx.plane } })
 		if PlaneLooks.devSkin ~= nil then PlaneLooks.setDevSkin(nil) end
 		if player:GetAttribute("DevTrail") ~= nil then player:SetAttribute("DevTrail", nil) end
 		-- Keep the selected preview on screen while the server confirms Wear.
@@ -259,7 +264,7 @@ local function lookControls(content, ctx, about)
 		about("A Secret skin. Not sold, not in any chest.")
 	elseif item then
 		local trail = item.trail and Looks.item(item.trail)
-		about(item.name .. (trail and " comes with " .. trail.name .. "." or " changes the look of every plane you fly."))
+		about(item.name .. (trail and " comes with " .. trail.name .. "." or " changes the look of this plane."))
 	else
 		about("Choose a skin to see it on your plane.")
 	end
@@ -284,7 +289,7 @@ local function lookControls(content, ctx, about)
 		button(content, "WearLook", Art.buttonGreen, "Wear", 735, 980, 240, 70, -1, function() wear(item.id) end, 46)
 		-- One line at full size, as the line for a look you don't own (below): with the name in front it wrapped and
 		-- shrank (Alan 2026-12-07: "cramped"); the ringed card already says which look.
-		return "Yours. Wear puts it on every plane."
+		return "Yours. Wear puts it on this plane."
 	end
 	if item.pendingSkin then
 		cancel(995, 980, 240, 70, 40)

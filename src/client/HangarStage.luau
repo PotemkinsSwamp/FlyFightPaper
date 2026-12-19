@@ -146,7 +146,7 @@ function Stage.new(cover, catalog, api)
 		end
 		plate("TabLoadouts", data.tabs and spots.TabLoadouts or nil, function() api.tab(false) end)
 		plate("TabPresets", data.tabs and spots.TabPresets or nil, function() api.tab(true) end)
-		plate("Customize", spots.Customize, function() api.customize() end)
+		plate("Customize", spots.Customize, function() api.customize() end).ZIndex = 2 -- (over the wheel's wide tap area where they meet)
 		-- (Presets are fixed planes: their names can't be changed)
 		plate("NameSpot", not data.classes and spots.Name or nil, function() api.rename() end)
 		plate("RenameSpot", not data.classes and spots.Pencil or nil, function() api.rename() end)
@@ -210,7 +210,8 @@ function Stage.new(cover, catalog, api)
 
 	local self = {}
 	-- data: builds = { { name, loadout, locked? } }, shown (which one floats), ring (which one is ringed, or nil),
-	-- classes (the Presets board), range, tabs (may the board be switched), skin, draft (the floating plane's parts),
+	-- classes (the Presets board), range, tabs (may the board be switched), skins (what each hung plane wears: a skin
+	-- belongs to the plane, Alan 2026-12-19), skin (the floating plane's), draft (the floating plane's parts),
 	-- title, rows, note (the easel's page), sign (the words on the mechanic's sign).
 	function self.show(new)
 		data = new
@@ -230,7 +231,7 @@ function Stage.new(cover, catalog, api)
 		for i, build in data.builds do
 			names[i] = build.name
 			if build.locked then locked[i] = "Unlocks at level " .. build.locked end
-			hang(i, build, data.skin)
+			hang(i, build, data.skins and data.skins[i] or nil)
 		end
 		set.names(names, locked)
 		set.pick(data.ring)

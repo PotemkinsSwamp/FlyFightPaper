@@ -129,7 +129,7 @@ function Spec.run()
   assert(Looks.item(id).kind=="trail")
   assert(profile.Data.chests.stock.sticker==0 and profile.Data.chests.opened==1 and profile.Data.chests.lastSkin==id)
   assert(profile.Data.chests.lastChest=="trail_sticker" and profile.Data.looks.owned[id] and profile.Data.paperMilli==balance)
-  assert(profile.Data.looks.skin=="" and profile.Data.looks.trail=="" and profile.Data.chests.lastRefund==0)
+  assert(next(profile.Data.looks.worn)==nil and profile.Data.chests.lastRefund==0)
   assert(service:apply("user",first).value.skin==id and apply(draw).code=="stale_chest")
   assert(profile:EndSession());service:detach("user")
   local reopened=Fake.new(profile.LastSavedData)
@@ -396,10 +396,10 @@ function Spec.run()
  end)
  test("wearing owned looks saves both choices, survives rejoining and removes them without removing ownership",function()
   local service,profile=fixture();profile.Data.looks.owned={shark_jet=true,water_spray=true}
-  local before=assert(Schema.copy(profile.Data));local op=assert(service:prepare("user",{kind="lookWear",skinID="shark_jet",trailID="water_spray"}))
+  local before=assert(Schema.copy(profile.Data));local op=assert(service:prepare("user",{kind="lookWear",skinID="shark_jet",trailID="water_spray",planes={"loadout1"}}))
   local worn=service:apply("user",op)
   assert(worn.status=="ok" and worn.value.type=="LooksWorn",worn.code)
-  local expected=assert(Schema.copy(before));expected.looks.skin="shark_jet";expected.looks.trail="water_spray"
+  local expected=assert(Schema.copy(before));expected.looks.worn.loadout1={skin="shark_jet",trail="water_spray"}
   expected.version+=1;expected.operationIds[service.sessions.user.token]=1
   assert(Schema.canonical(profile.Data)==Schema.canonical(expected),"wear changed unrelated saved progress")
   local after=Schema.canonical(profile.Data)
@@ -407,31 +407,31 @@ function Spec.run()
   assert(profile:EndSession());service:detach("user")
   profile=Fake.new(profile.LastSavedData)
   assert(service:attach("user",profile,{connected=true,mapLoaded=true}).status=="ok")
-  assert(profile.Data.looks.skin=="shark_jet" and profile.Data.looks.trail=="water_spray")
+  assert(Looks.worn(profile.Data.looks,"loadout1")=="shark_jet" and select(2,Looks.worn(profile.Data.looks,"loadout1"))=="water_spray")
   before=assert(Schema.copy(profile.Data))
-  local removed=service:apply("user",assert(service:prepare("user",{kind="lookWear",skinID="",trailID=""})))
+  local removed=service:apply("user",assert(service:prepare("user",{kind="lookWear",skinID="",trailID="",planes={"loadout1"}})))
   assert(removed.status=="ok",removed.code)
-  expected=assert(Schema.copy(before));expected.looks.skin="";expected.looks.trail=""
+  expected=assert(Schema.copy(before));expected.looks.worn.loadout1=nil
   expected.version+=1;expected.operationIds[service.sessions.user.token]=1
   assert(Schema.canonical(profile.Data)==Schema.canonical(expected),"taking looks off changed ownership or other progress")
  end)
  test("quick consecutive changes to separate cosmetic slots preserve both saved selections",function()
   local service,profile=fixture()
   profile.Data.looks.owned={shark_jet=true,water_spray=true}
-  local skin=assert(service:prepare("user",{kind="lookWear",slot="skin",lookID="shark_jet"}))
-  local trail=assert(service:prepare("user",{kind="lookWear",slot="trail",lookID="water_spray"}))
+  local skin=assert(service:prepare("user",{kind="lookWear",slot="skin",lookID="shark_jet",planes={"loadout1"}}))
+  local trail=assert(service:prepare("user",{kind="lookWear",slot="trail",lookID="water_spray",planes={"loadout1"}}))
   assert(service:apply("user",skin).status=="ok")
   local result=service:apply("user",trail)
-  assert(result.status=="ok" and result.value.skinID=="shark_jet" and result.value.trailID=="water_spray")
-  assert(profile.Data.looks.skin=="shark_jet" and profile.Data.looks.trail=="water_spray")
-  local clear=assert(service:prepare("user",{kind="lookWear",slot="skin",lookID=""}))
-  assert(service:apply("user",clear).status=="ok" and profile.Data.looks.skin=="" and profile.Data.looks.trail=="water_spray")
+  assert(result.status=="ok" and result.value.trailID=="water_spray")
+  assert(profile.Data.looks.worn.loadout1.skin=="shark_jet" and profile.Data.looks.worn.loadout1.trail=="water_spray")
+  local clear=assert(service:prepare("user",{kind="lookWear",slot="skin",lookID="",planes={"loadout1"}}))
+  assert(service:apply("user",clear).status=="ok" and profile.Data.looks.worn.loadout1.skin=="" and profile.Data.looks.worn.loadout1.trail=="water_spray")
  end)
  test("unowned or mismatched looks refuse the whole wear operation without advancing the saved operation",function()
-  local service,profile=fixture();profile.Data.looks={owned={shark_jet=true,water_spray=true},skin="shark_jet",trail="water_spray"}
+  local service,profile=fixture();profile.Data.looks={owned={shark_jet=true,water_spray=true},worn={loadout1={skin="shark_jet",trail="water_spray"}}}
   local before=Schema.canonical(profile.Data)
   for _,ids in ipairs({{"dragon","water_spray"},{"shark_jet","confetti"},{"water_spray",""},{"","shark_jet"}}) do
-   local refused=service:apply("user",assert(service:prepare("user",{kind="lookWear",skinID=ids[1],trailID=ids[2]})))
+   local refused=service:apply("user",assert(service:prepare("user",{kind="lookWear",skinID=ids[1],trailID=ids[2],planes={"loadout1"}})))
    assert(refused.status=="error" and (refused.code=="not_owned" or refused.code=="wrong_kind"),refused.code)
    assert(Schema.canonical(profile.Data)==before,"refused wear partially changed the save")
   end
@@ -445,7 +445,8 @@ function Spec.run()
    {kind="lookWear",slot="wrong",lookID=""},{kind="lookWear",slot="skin",lookID="",trailID=""},
    {kind="lookWear",skinID=false,trailID=""},{kind="lookWear",skinID="",trailID=1},
    {kind="lookWear",skinID=string.rep("x",161),trailID=""},{kind="lookWear",skinID="",trailID=string.rep("x",161)},
-   {kind="lookWear",skinID="",trailID="",extra=true},{kind="lookWear",skinID="",trailID="",lookID="confetti"}}) do
+   {kind="lookWear",skinID="",trailID="",extra=true,planes={"loadout1"}},{kind="lookWear",skinID="",trailID="",lookID="confetti",planes={"loadout1"}},
+   {kind="lookWear",skinID="",trailID=""},{kind="lookWear",skinID="",trailID="",planes={}},{kind="lookWear",skinID="",trailID="",planes={"plane1"}}}) do
    local refused=service:apply("user",assert(service:prepare("user",input)))
    assert(refused.status=="error" and refused.code=="invalid_operation",refused.code)
    assert(Schema.canonical(profile.Data)==before,"invalid look operation changed the save")
@@ -453,7 +454,7 @@ function Spec.run()
   local bound=string.rep("x",160)
   local refused=service:apply("user",assert(service:prepare("user",{kind="lookPurchase",lookID=bound})))
   assert(refused.status=="error" and refused.code=="unknown_look" and Schema.canonical(profile.Data)==before,refused.code)
-  refused=service:apply("user",assert(service:prepare("user",{kind="lookWear",skinID=bound,trailID=""})))
+  refused=service:apply("user",assert(service:prepare("user",{kind="lookWear",skinID=bound,trailID="",planes={"loadout1"}})))
   assert(refused.status=="error" and refused.code=="not_owned" and Schema.canonical(profile.Data)==before,refused.code)
  end)
  test("Range preset saves accept unowned parts and apply once without changing match builds",function()

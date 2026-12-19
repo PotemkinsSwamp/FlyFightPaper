@@ -341,23 +341,32 @@ function Service:handle(player,action,value)
   local skinID,trailID,operation
   if value.kind~=nil then
    if (value.kind~="skin" and value.kind~="trail") or type(value.id)~="string" or #value.id>160 then return end
-   for field in pairs(value) do if field~="kind" and field~="id" then return end end
-   skinID=value.kind=="skin" and value.id or profile.looks.skin
-   trailID=value.kind=="trail" and value.id or profile.looks.trail
+   for field in pairs(value) do if field~="kind" and field~="id" and field~="planes" then return end end
+   if value.kind=="skin" then skinID=value.id else trailID=value.id end
    operation={kind="lookWear",slot=value.kind,lookID=value.id}
   else
    if type(value.skin)~="string" or #value.skin>160 or type(value.trail)~="string" or #value.trail>160 then return end
-   for field in pairs(value) do if field~="skin" and field~="trail" then return end end
+   for field in pairs(value) do if field~="skin" and field~="trail" and field~="planes" then return end end
    skinID,trailID=value.skin,value.trail
    operation={kind="lookWear",skinID=skinID,trailID=trailID}
   end
-  if not Looks.wear(Schema.economicView(profile),skinID,trailID,"preview") then self:message(player,"You don't own that yet.");return end
+  -- planes: the planes it goes on (LooksRules.plane keys): the one open in the Hangar, or those ticked for a chest prize.
+  local planes=value.planes
+  if type(planes)~="table" or getmetatable(planes)~=nil or #planes==0 or #planes>3*PresetCount then return end
+  for key,plane in pairs(planes) do
+   local kind,which=Looks.plane(plane)
+   if type(key)~="number" or not kind or (kind=="class" and not self.catalog:classById(which)) or (kind~="class" and which>PresetCount) then return end
+  end
+  planes=table.clone(planes);operation.planes=planes
+  if not Looks.wear(Schema.economicView(profile),planes,skinID,trailID,"preview") then self:message(player,"You don't own that yet.");return end
   self:enqueue(player,operation,function(ok,result)
    if not ok then self:message(player,"Could not save that look. Try again.");return end
-   if result and result.type=="LooksWorn" then skinID,trailID=result.skinID,result.trailID end
    if Run:IsStudio() then player:SetAttribute("DevSkin",nil) end
+   -- The plane being flown changes at once when it is one of them.
    local p=self.flight.pilots[player]
-   if p then self.flight:wear(p,skinID~="" and skinID or nil,trailID~="" and trailID or nil) end
+   if p and (p.lookKey==nil or table.find(planes,p.lookKey)) then
+    self.flight:wear(p,if skinID==nil then p.skin elseif skinID~="" then skinID else nil,if trailID==nil then p.trail elseif trailID~="" then trailID else nil)
+   end
    if self.onAnswer then self.onAnswer(player) end
   end)
  elseif action=="buyEmote" then

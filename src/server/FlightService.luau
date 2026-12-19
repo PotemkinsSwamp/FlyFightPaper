@@ -188,7 +188,7 @@ function Service:add(player,options)
  local p={key=key,id=id,player=player,kind=player and "human" or "bot",name=player and player.DisplayName or options.name,
   seat=seat,home=home,loadout=options.loadout or self.catalog:starterLoadout(),loadoutName=options.loadoutName or "pellet",tier=options.tier or "regular",practice=options.practice,life=0}
  -- Bots wear skins by difficulty (Alan 2026-11-13), picked once and kept all match; drawn on players' screens only.
- if player then p.skin,p.trail=options.skin~="" and options.skin or nil,options.trail~="" and options.trail or nil
+ if player then p.skin,p.trail,p.lookKey=options.skin~="" and options.skin or nil,options.trail~="" and options.trail or nil,options.lookKey
   local dev=Run:IsStudio() and typeof(player)=="Instance" and player:GetAttribute("DevSkin") -- the Studio "Dev: skin" button (HangarService "devSkin"; test players are tables)
   if type(dev)=="string" then p.skin=dev~="" and dev or nil end
  else p.skin,p.trail=Looks.botLooks(p.tier,function(n) return math.random(n) end) end
@@ -322,10 +322,23 @@ function Service:wear(p,skin,trail)
  p.model:SetAttribute("Skin",skin);p.model:SetAttribute("Trail",trail)
  if shaped and p.model:FindFirstChild("Colliders") then self:colliders(p) end
 end
+-- A skin and trail belong to the plane (Alan 2026-12-19), so a new plane brings its own: selectedLooks (RoundRuntime)
+-- gives the picked plane's key in the save and what it wears. Not over a Studio test build or the "Dev: skin" button.
+function Service:looksFor(p)
+ if not (p.player and self.selectedLooks) or p.testLoadout then return false end
+ local key,skin,trail=self.selectedLooks(p.player,p.loadoutName=="range")
+ if not key then return false end
+ if Run:IsStudio() and typeof(p.player)=="Instance" and type(p.player:GetAttribute("DevSkin"))=="string" then skin=p.skin end
+ p.lookKey=key
+ return true,skin,trail
+end
 function Service:replace(p)
  if p.testLoadout then p.loadout=p.testLoadout
  -- A practice plane respawns as the same training plane, not the player's own build (it may have no booster).
- elseif p.player and self.selectedLoadout and not p.practice then p.loadout=self.selectedLoadout(p.player) or p.loadout
+ elseif p.player and self.selectedLoadout and not p.practice then
+  p.loadout=self.selectedLoadout(p.player) or p.loadout
+  local found,skin,trail=self:looksFor(p)
+  if found then p.skin,p.trail=skin,trail end
  elseif p.kind=="bot" and self.botRedeal then self.botRedeal(p) end -- a fresh skill from the room (BotService:redeal)
  -- The new plane goes in before the old one goes, so the pilot's screen never has a moment with no plane
  -- (Alan 2026-11-06: a swap at the desk could catch the HUD in that gap and pop the whole desk menu in again).
@@ -421,6 +434,8 @@ function Service:refold(p,loadout,pit)
  p.orientation.MaxAngularVelocity=math.rad(p.stats.turn)*Gameplay.flight.orientation_angular_headroom
  local utility=loadout.utility and self.catalog:get(loadout.utility)
  p.model:SetAttribute("BoostMax",utility and utility.boost_seconds or 0);p.model:SetAttribute("Boost",utility and utility.boost_seconds or 0)
+ local found,skin,trail=self:looksFor(p) -- the plane picked at the pit stop or in the Range wears its own skin and trail
+ if found and (skin~=p.skin or trail~=p.trail) then self:wear(p,skin,trail) end
  if self.onRefold then self.onRefold(p) end
 end
 function Service:atDesk(p)

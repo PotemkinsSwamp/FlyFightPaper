@@ -535,10 +535,11 @@ function Service:_effect(p,op,boostState,seed,playtimeClaim)
 		local f=p.friends
 		if op.source=="earned" and chest.base==EconomyConfig.friends.invitee_chest and f.gifted and not f.thanked and f.invitedBy>0 then f.thanked=true;result.thank=f.invitedBy end
 	elseif op.kind=="lookWear" then
+		-- On the planes named (a skin and trail belong to the plane, Alan 2026-12-19); one slot alone leaves the other.
 		local skinID,trailID=op.skinID,op.trailID
-		if op.slot=="skin" then skinID,trailID=op.lookID,v.looks.trail
-		elseif op.slot=="trail" then skinID,trailID=v.looks.skin,op.lookID end
-		applied,err=Looks.wear(v,skinID,trailID,op.id)
+		if op.slot=="skin" then skinID,trailID=op.lookID,nil
+		elseif op.slot=="trail" then skinID,trailID=nil,op.lookID end
+		applied,err=Looks.wear(v,op.planes,skinID,trailID,op.id)
 	elseif op.kind=="prestige" then
 		-- Keep unrelated save fields outside the economy rules' smaller copy bounds.
 		local prestigeView=assert(Schema.copy(v))
@@ -884,10 +885,14 @@ function Service:apply(account,input)
    fields={kind=true,id=true,lookID=true}
   elseif op.slot~=nil then
    if (op.slot~="skin" and op.slot~="trail") or type(op.lookID)~="string" or #op.lookID>160 then return outcome("error","invalid_operation") end
-   fields={kind=true,id=true,slot=true,lookID=true}
+   fields={kind=true,id=true,slot=true,lookID=true,planes=true}
   else
    if type(op.skinID)~="string" or #op.skinID>160 or type(op.trailID)~="string" or #op.trailID>160 then return outcome("error","invalid_operation") end
-   fields={kind=true,id=true,skinID=true,trailID=true}
+   fields={kind=true,id=true,skinID=true,trailID=true,planes=true}
+  end
+  if op.kind=="lookWear" then
+   if type(op.planes)~="table" or #op.planes==0 or #op.planes>32 then return outcome("error","invalid_operation") end
+   for _,key in ipairs(op.planes) do if not Looks.plane(key) then return outcome("error","invalid_operation") end end
   end
   for field in pairs(op) do if not fields[field] then return outcome("error","invalid_operation") end end
   if op.kind=="lookUnlock" and Looks.owns(s.profile.Data,op.lookID) then return outcome("error","owned") end -- Studio practice buy

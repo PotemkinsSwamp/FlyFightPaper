@@ -81,9 +81,9 @@ function Spec.run()
 		local model=Instance.new("Folder");model:SetAttribute("Skin","hazard_stripes");model:SetAttribute("Trail","confetti")
 		local p={model=model,skin="hazard_stripes",trail="confetti"};service.flight.pilots[player]=p
 		profiles.defer=true;player.attributes.MenuMessage="Keep this message.";player.attributes.DevSkin="dragon"
-		local before=Schema.canonical(profile);local value={skin="shark_jet",trail="water_spray"}
+		local before=Schema.canonical(profile);local value={skin="shark_jet",trail="water_spray",planes={"loadout1"}}
 		service:handle(player,"wearLook",value)
-		assert(#profiles.calls==1 and Schema.canonical(profiles.calls[1])==Schema.canonical({kind="lookWear",skinID="shark_jet",trailID="water_spray"}))
+		assert(#profiles.calls==1 and Schema.canonical(profiles.calls[1])==Schema.canonical({kind="lookWear",skinID="shark_jet",trailID="water_spray",planes={"loadout1"}}))
 		assert(p.skin=="hazard_stripes" and p.trail=="confetti" and model:GetAttribute("Skin")=="hazard_stripes" and model:GetAttribute("Trail")=="confetti")
 		assert(player.attributes.DevSkin=="dragon")
 		value.skin="dragon";value.trail="dragon_embers";profiles.pending(true)
@@ -94,25 +94,25 @@ function Spec.run()
 		assert(Schema.canonical(profile)==before,"wear preview changed saved progress")
 	end)
 	test("taking looks off clears the current model attributes and pilot choices without a success message",function()
-		local service,player,profiles,_,profile=fixture();profile.looks={owned={shark_jet=true,water_spray=true},skin="shark_jet",trail="water_spray"}
+		local service,player,profiles,_,profile=fixture();profile.looks={owned={shark_jet=true,water_spray=true},worn={loadout1={skin="shark_jet",trail="water_spray"}}}
 		local model=Instance.new("Folder");model:SetAttribute("Skin","shark_jet");model:SetAttribute("Trail","water_spray")
 		local p={model=model,skin="shark_jet",trail="water_spray"};service.flight.pilots[player]=p
-		service:handle(player,"wearLook",{skin="",trail=""})
+		service:handle(player,"wearLook",{skin="",trail="",planes={"loadout1"}})
 		local ok=#profiles.calls==1 and p.skin==nil and p.trail==nil and model:GetAttribute("Skin")==nil and model:GetAttribute("Trail")==nil
 		model:Destroy();assert(ok and player.attributes.MenuMessage==nil)
 	end)
-	test("wearing a single trail uses the complete saved result on the plane",function()
+	test("wearing a single trail keeps the plane's own skin",function()
 		local service,player,profiles,_,profile=fixture()
 		profile.looks.owned={shark_jet=true,water_spray=true}
 		profiles.defer=true
-		local p={};service.flight.pilots[player]=p
-		service:handle(player,"wearLook",{kind="trail",id="water_spray"})
-		assert(Schema.canonical(profiles.calls[1])==Schema.canonical({kind="lookWear",slot="trail",lookID="water_spray"}))
+		local p={skin="shark_jet"};service.flight.pilots[player]=p
+		service:handle(player,"wearLook",{kind="trail",id="water_spray",planes={"loadout1"}})
+		assert(Schema.canonical(profiles.calls[1])==Schema.canonical({kind="lookWear",slot="trail",lookID="water_spray",planes={"loadout1"}}))
 		profiles.pending(true,{type="LooksWorn",skinID="shark_jet",trailID="water_spray"})
 		assert(p.skin=="shark_jet" and p.trail=="water_spray")
 	end)
 	test("an unowned skin or trail refuses the entire wear request",function()
-		for _,value in ipairs({{skin="dragon",trail="water_spray"},{skin="shark_jet",trail="confetti"},{skin="water_spray",trail=""}}) do
+		for _,value in ipairs({{skin="dragon",trail="water_spray",planes={"loadout1"}},{skin="shark_jet",trail="confetti",planes={"loadout1"}},{skin="water_spray",trail="",planes={"loadout1"}}}) do
 			local service,player,profiles,_,profile=fixture();profile.looks.owned={shark_jet=true,water_spray=true}
 			local before=Schema.canonical(profile)
 			service:handle(player,"wearLook",value)
@@ -124,16 +124,26 @@ function Spec.run()
 		local service,player,profiles,_,profile=fixture();profile.looks.owned={shark_jet=true,water_spray=true}
 		local model=Instance.new("Folder");model:SetAttribute("Skin","hazard_stripes");model:SetAttribute("Trail","confetti")
 		local p={model=model,skin="hazard_stripes",trail="confetti"};service.flight.pilots[player]=p;profiles.ok=false
-		service:handle(player,"wearLook",{skin="shark_jet",trail="water_spray"})
+		service:handle(player,"wearLook",{skin="shark_jet",trail="water_spray",planes={"loadout1"}})
 		local ok=#profiles.calls==1 and p.skin=="hazard_stripes" and p.trail=="confetti" and model:GetAttribute("Skin")==p.skin and model:GetAttribute("Trail")==p.trail
 		model:Destroy();assert(ok)
 	end)
 	test("look wear saves work from the menus and keep choices on a pilot awaiting its next model",function()
 		local service,player,profiles,_,profile=fixture();profile.looks.owned={shark_jet=true,water_spray=true}
-		service:handle(player,"wearLook",{skin="shark_jet",trail="water_spray"})
+		service:handle(player,"wearLook",{skin="shark_jet",trail="water_spray",planes={"loadout1"}})
 		assert(#profiles.calls==1 and player.attributes.MenuMessage==nil)
 		local p={};service.flight.pilots[player]=p
+		service:handle(player,"wearLook",{skin="shark_jet",trail="water_spray",planes={"loadout1"}})
+		assert(#profiles.calls==2 and p.skin=="shark_jet" and p.trail=="water_spray")
+	end)
+	test("wearLook needs planes, and the flown plane changes only when it is one of them",function()
+		local service,player,profiles,_,profile=fixture();profile.looks.owned={shark_jet=true,water_spray=true}
 		service:handle(player,"wearLook",{skin="shark_jet",trail="water_spray"})
+		assert(#profiles.calls==0)
+		local p={lookKey="loadout1"};service.flight.pilots[player]=p
+		service:handle(player,"wearLook",{skin="shark_jet",trail="water_spray",planes={"loadout2"}})
+		assert(#profiles.calls==1 and p.skin==nil and p.trail==nil)
+		service:handle(player,"wearLook",{skin="shark_jet",trail="water_spray",planes={"loadout2","loadout1"}})
 		assert(#profiles.calls==2 and p.skin=="shark_jet" and p.trail=="water_spray")
 	end)
 	test("look actions reject malformed request values and any extra wear fields",function()

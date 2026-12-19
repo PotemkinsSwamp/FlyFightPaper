@@ -267,12 +267,15 @@ local function cloneProfile(profile)
 		for _, field in ipairs({ "paperMilli", "earnedPaperMilli", "purchasedPaperMilli", "xpMilli" }) do
 			assert(integer(p[field]), field .. " must be a nonnegative safe integer")
 		end
-		assert(type(p.looks) == "table" and type(p.looks.owned) == "table", "profile looks must be initialized")
-		for field in pairs(p.looks) do assert(field == "owned" or field == "skin" or field == "trail", "unknown looks field") end
+		assert(type(p.looks) == "table" and type(p.looks.owned) == "table" and type(p.looks.worn) == "table", "profile looks must be initialized")
+		for field in pairs(p.looks) do assert(field == "owned" or field == "worn", "unknown looks field") end
 		for id, owned in pairs(p.looks.owned) do assert(items[id] and owned == true, "invalid look ownership") end
-		for _, kind in ipairs({ "skin", "trail" }) do
-			local id = p.looks[kind]
-			assert(id == "" or (type(id) == "string" and items[id] and items[id].kind == kind and p.looks.owned[id] == true), "invalid worn look")
+		for key, worn in pairs(p.looks.worn) do
+			assert(LooksRules.plane(key) and type(worn) == "table", "invalid worn look")
+			for _, kind in ipairs({ "skin", "trail" }) do
+				local id = worn[kind]
+				assert(id == "" or (type(id) == "string" and items[id] and items[id].kind == kind and p.looks.owned[id] == true), "invalid worn look")
+			end
 		end
 		return p
 	end)
@@ -298,10 +301,32 @@ function LooksRules.grant(profile, id, operationID)
 	return freeze({ profile = updated, operation = { type = "LookGranted", operationID = operationID,
 		lookID = id, priceMilli = 0, chargedMilli = 0, alreadyOwned = alreadyOwned } })
 end
-function LooksRules.wear(profile, skinID, trailID, operationID)
+-- A skin and a trail belong to the plane, like its weapons, not to the account (Alan 2026-12-19: "that goes on the
+-- loadout. It doesn't go on the account"). Owning is the account's: one skin can be worn on any number of planes.
+-- A plane's key in looks.worn: "loadout3" (a saved loadout), "range2" (a Range build) or "class:<id>" (a preset).
+-- Returns its kind and its number or class id; nil for anything else.
+function LooksRules.plane(key)
+	if type(key) ~= "string" or #key > 80 then return nil end
+	for _, kind in ipairs({ "loadout", "range" }) do
+		local n = key:match("^" .. kind .. "(%d)$")
+		if n and n ~= "0" then return kind, tonumber(n) end
+	end
+	local class = key:match("^class:(.+)$")
+	if class then return "class", class end
+	return nil
+end
+-- The skin and trail a plane wears ("" = none; a plane nothing was ever worn on has no entry).
+function LooksRules.worn(looks, key)
+	local worn = type(looks) == "table" and type(looks.worn) == "table" and looks.worn[key]
+	return worn and worn.skin or "", worn and worn.trail or ""
+end
+-- keys: the planes it goes on (a chest prize's Wear can name several). skinID / trailID: nil leaves each plane's own.
+function LooksRules.wear(profile, keys, skinID, trailID, operationID)
 	local ok, err = validateOperationID(operationID); if not ok then return nil, err end
 	local updated, rejected = cloneProfile(profile); if not updated then return nil, rejected end
+	if type(keys) ~= "table" or #keys == 0 or #keys > 32 then return failure("invalid_plane", "name the planes to wear it on") end
 	for kind, id in pairs({ skin = skinID, trail = trailID }) do
+		if type(id) ~= "string" then return failure("not_owned", "a worn look id must be a string") end
 		if id ~= "" then
 			local item = LooksRules.item(id)
 			if not item then return failure("not_owned", "look must be owned before wearing it") end
@@ -309,9 +334,16 @@ function LooksRules.wear(profile, skinID, trailID, operationID)
 			if not LooksRules.owns(updated, id) then return failure("not_owned", "look must be owned before wearing it") end
 		end
 	end
-	if type(skinID) ~= "string" or type(trailID) ~= "string" then return failure("not_owned", "both worn look ids must be strings") end
-	updated.looks.skin, updated.looks.trail = skinID, trailID
-	return freeze({ profile = updated, operation = { type = "LooksWorn", operationID = operationID, skinID = skinID, trailID = trailID } })
+	if skinID == nil and trailID == nil then return failure("not_owned", "nothing to wear") end
+	local planes = {}
+	for i, key in ipairs(keys) do
+		if not LooksRules.plane(key) then return failure("invalid_plane", "unknown plane") end
+		local skin, trail = LooksRules.worn(updated.looks, key)
+		skin, trail = skinID or skin, trailID or trail
+		updated.looks.worn[key] = (skin ~= "" or trail ~= "") and { skin = skin, trail = trail } or nil
+		planes[i] = key
+	end
+	return freeze({ profile = updated, operation = { type = "LooksWorn", operationID = operationID, planes = planes, skinID = skinID, trailID = trailID } })
 end
 -- One roll for each bot, four results (Alan 2026-11-16: "Not every bot needs skins. Not every bot needs trails. They
 -- also need a roll for having both"): a skin and a trail, a skin only, a trail only, or neither. A bot with both wears

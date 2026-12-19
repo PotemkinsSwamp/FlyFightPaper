@@ -71,11 +71,13 @@ function Spec.run()
 	end)
 	test("schema 16 adds two free emote picks and preserves every old field",function()
 		local old=fresh();old.schemaVersion=16;old.emotes=nil;old.playtime=nil
-		old.paperMilli=123456;old.looks.owned.confetti=true;old.looks.trail="confetti"
+		old.paperMilli=123456;old.looks.owned.confetti=true;old.looks.worn=nil;old.looks.skin="";old.looks.trail="confetti"
 		old.dailyGift={next=6,lastDay=20700};old.receiptIds.earlier=true;old.seenAt=nil;old.tallyMarks=nil
 		local before=Schema.canonical(old)
 		local expected=assert(Schema.copy(old));expected.schemaVersion=Schema.VERSION
 		expected.emotes={owned={},leader="ToyPilot",runnerUp="GoodGame"}
+		expected.looks={owned={confetti=true},worn={}}
+		for i=1,5 do expected.looks.worn["loadout"..i]={skin="",trail="confetti"} end
 		expected.dailyGift={next=6,lastDay=20700,playedDay=-1,freeSaveDay=0,waiting={}};expected.seenAt=0;expected.tallyMarks=0
 		expected.playtime={day=-1,seconds=0,taken=0}
 		local migrated=assert(Schema.migrate(Schema.freeze(old),catalog))

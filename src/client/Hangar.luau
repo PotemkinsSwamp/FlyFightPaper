@@ -668,6 +668,9 @@ function Hangar.new(playerGui, api)
 				builds[i] = { id = class.id, name = class.name, loadout = Catalog:classLoadout(class.id, 50), locked = own < class.min_level and class.min_level or nil }
 			end
 		end
+		-- A plane's key in the save's looks.worn (LooksRules.plane): its skin and trail belong to it, like its weapons
+		-- (Alan 2026-12-19: "that goes on the loadout. It doesn't go on the account").
+		local function planeKey(i) return range and "range" .. i or classes and "class:" .. builds[i].id or "loadout" .. i end
 		local dev = devMode()
 		local level = (dev or range or classes) and 50 or player:GetAttribute("Level") or 1
 		local ownership = (dev or range or classes) and everything or profile.ownership
@@ -688,7 +691,8 @@ function Hangar.new(playerGui, api)
 
 		if state.page == "shelf" then
 			local class = player:GetAttribute("SelectedClass")
-			local skin = Customize.shownSkin({ state = {}, profile = profile }) -- the skin you wear (nothing tried on here)
+			local skins = {} -- the skin each plane wears (nothing tried on here)
+			for i in builds do skins[i] = Customize.shownSkin({ state = {}, profile = profile, plane = planeKey(i) }) end
 			local ring -- the plane you fly: your class's on the Presets board, your picked build on your own (none while you fly a preset)
 			if classes then
 				for i, build in builds do if build.id == class then ring = i end end
@@ -703,7 +707,7 @@ function Hangar.new(playerGui, api)
 			table.insert(rows, { name = "Weight", filled = stats.used_capacity, cells = math.max(stats.capacity, 1),
 				text = string.format("%d/%d", stats.used_capacity, stats.capacity), warn = stats.used_capacity >= stats.capacity })
 			stage.show({ builds = builds, ring = ring, classes = classes == true, range = range == true,
-				tabs = not range and not Root:GetAttribute("TutorialOpen"), skin = skin, draft = draft,
+				tabs = not range and not Root:GetAttribute("TutorialOpen"), skins = skins, skin = skins[state.preset], draft = draft,
 				title = builds[state.preset].name, rows = rows, sign = classes and "Skins & trails" or "Customize",
 				-- Presets: what they are, written on the page under the rows.
 				note = classes and "Presets have fixed parts. You can wear skins and trails on them." or nil })
@@ -737,6 +741,7 @@ function Hangar.new(playerGui, api)
 		Customize.draw(binder, {
 			ui = ui, side = content, -- the unshrunk sheet: the stats paper, Save and Fly sit there
 			state = state, builder = builder, draft = draft, profile = profile, range = range, classes = classes, dev = devMode(), catalog = Catalog,
+			plane = planeKey(state.preset), -- whose skin and trail the Skins and Trails pages show and change
 			owned = function(part) return devMode() or range or Catalog:owns(profile.ownership, part.id, player:GetAttribute("Level") or 1) end,
 			choose = choose, placeWeapon = placeWeapon, statSheet = statSheet, preview = preview, nameTag = nameTag,
 			-- A card being tried on: the same change on a scratch copy of the build, so the real one is untouched.

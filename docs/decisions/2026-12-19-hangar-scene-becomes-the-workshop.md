@@ -45,7 +45,7 @@ the checks: [playtest](../playtests/2026-12-19-hangar-showroom-first-plays.md)).
 - The easel and the mechanic stand as a pair either side of the stand.
 - The mechanic holds the sign in both hands, no wrench.
 
-**Open, his to decide:** he read one skin showing on every loadout as broken. It is the game's rule (a skin belongs to
-the player, not to a loadout). A skin per loadout would be a new rule and a save change.
+**Ruled the same day:** one skin showing on every loadout was wrong; a skin and a trail
+[belong to the loadout](2026-12-19-looks-belong-to-the-loadout.md). The wheel turns from anywhere you grab it.
 
 Back to [decisions](README.md)

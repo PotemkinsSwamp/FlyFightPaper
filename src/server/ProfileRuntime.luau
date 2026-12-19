@@ -385,7 +385,7 @@ function Runtime:unlockEverything(data)
  data.ownership=table.clone(data.ownership);data.presets=assert(Schema.copy(data.presets))
  -- every skin and trail too (Alan 2026-11-18), keeping what is worn
  local owned={};for _,list in ipairs({Looks.config().skins,Looks.config().trails}) do for _,look in ipairs(list) do owned[look.id]=true end end
- data.looks={owned=owned,skin=data.looks.skin,trail=data.looks.trail}
+ data.looks={owned=owned,worn=data.looks.worn}
  for _,list in ipairs({self.catalog.weapons,self.catalog.utilities}) do for _,part in ipairs(list) do data.ownership[part.id]=true end end
  for _,list in pairs(self.catalog.structuresBySlot) do for _,part in ipairs(list) do data.ownership[part.id]=true end end
  data.xpMilli=math.max(data.xpMilli,xpFor(50));data.paperMilli=math.max(data.paperMilli,TEST_PAPER)

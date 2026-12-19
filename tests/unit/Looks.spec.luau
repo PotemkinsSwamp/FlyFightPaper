@@ -187,7 +187,7 @@ function Spec.run()
 			local value, err = Looks.buyWithPaper(fresh(60000000), skin, "direct-skin-buy")
 			rejected(value, err, "chest_only")
 			assert(Looks.owns(bought.profile, skin) and Looks.owns(bought.profile, trail) == (Looks.item(skin).tier == "mythical"))
-			assert(bought.profile.looks.skin == "" and bought.profile.looks.trail == "")
+			assert(next(bought.profile.looks.worn) == nil)
 		end
 	end)
 	test("Mythical trails are never sold or granted alone and unknown looks are rejected", function()
@@ -211,8 +211,9 @@ function Spec.run()
 			assert(not item.pendingSkin, id)
 			local purchase = if item.sold then id else assert(bundles[id], id)
 			local p = assert(Looks.grant(fresh(60000000), purchase, "buy")).profile
-			local worn = assert(Looks.wear(p, "", id, "trail-only")).profile
-			assert(worn.looks.trail == id and worn.looks.skin == "" and Schema.validate(worn, catalog), id)
+			local worn = assert(Looks.wear(p, {"loadout1"}, nil, id, "trail-only")).profile
+			local skin, trail = Looks.worn(worn.looks, "loadout1")
+			assert(trail == id and skin == "" and Schema.validate(worn, catalog), id)
 		end
 		for _, item in Looks.config().trails do assert(Trails.trails[item.id], item.id) end
 	end)
@@ -238,7 +239,7 @@ function Spec.run()
 		for _, id in ipairs({ "", string.rep("x", 161), false, 7 }) do
 			local value, err = Looks.buyWithPaper(fresh(), "dragon", id); rejected(value, err, "invalid_operation_id")
 			value, err = Looks.grant(fresh(), "dragon", id); rejected(value, err, "invalid_operation_id")
-			value, err = Looks.wear(fresh(), "", "", id); rejected(value, err, "invalid_operation_id")
+			value, err = Looks.wear(fresh(), {"loadout1"}, "", "", id); rejected(value, err, "invalid_operation_id")
 		end
 		for _, damage in ipairs({ function(p) p.paperMilli = -1 end, function(p) p.paperMilli = 0.5 end,
 			function(p) p.paperMilli = math.huge end, function(p) p.looks = nil end,
@@ -249,45 +250,88 @@ function Spec.run()
 		end
 	end)
 	test("wear requires owned items of the correct kind and saves both selections atomically", function()
+		local L1 = {"loadout1"}
 		local p = assert(Looks.grant(fresh(), "shark_jet", "wear-grant")).profile
 		p = assert(Looks.grant(p, "water_spray", "own-trail")).profile
-		local value, err = Looks.wear(p, "dragon", "water_spray", "not-owned"); rejected(value, err, "not_owned")
-		value, err = Looks.wear(p, "shark_jet", "confetti", "trail-not-owned"); rejected(value, err, "not_owned")
-		value, err = Looks.wear(p, "water_spray", "", "wrong-skin"); rejected(value, err, "wrong_kind")
-		value, err = Looks.wear(p, "", "shark_jet", "wrong-trail"); rejected(value, err, "wrong_kind")
-		local worn = assert(Looks.wear(p, "shark_jet", "water_spray", "wear"))
-		assert(worn.profile.looks.skin == "shark_jet" and worn.profile.looks.trail == "water_spray" and Schema.validate(worn.profile, catalog))
-		assert(p.looks.skin == "" and p.looks.trail == "" and table.isfrozen(worn.profile.looks))
-		local removed = assert(Looks.wear(worn.profile, "", "", "remove"))
-		assert(removed.profile.looks.skin == "" and removed.profile.looks.trail == "" and Looks.owns(removed.profile, "shark_jet"))
-		assert(assert(Looks.wear(worn.profile, "", "water_spray", "trail-only")).profile.looks.skin == "")
+		local value, err = Looks.wear(p, L1, "dragon", "water_spray", "not-owned"); rejected(value, err, "not_owned")
+		value, err = Looks.wear(p, L1, "shark_jet", "confetti", "trail-not-owned"); rejected(value, err, "not_owned")
+		value, err = Looks.wear(p, L1, "water_spray", "", "wrong-skin"); rejected(value, err, "wrong_kind")
+		value, err = Looks.wear(p, L1, "", "shark_jet", "wrong-trail"); rejected(value, err, "wrong_kind")
+		local worn = assert(Looks.wear(p, L1, "shark_jet", "water_spray", "wear"))
+		local skin, trail = Looks.worn(worn.profile.looks, "loadout1")
+		assert(skin == "shark_jet" and trail == "water_spray" and Schema.validate(worn.profile, catalog))
+		assert(next(p.looks.worn) == nil and table.isfrozen(worn.profile.looks))
+		local removed = assert(Looks.wear(worn.profile, L1, "", "", "remove"))
+		skin, trail = Looks.worn(removed.profile.looks, "loadout1")
+		assert(skin == "" and trail == "" and Looks.owns(removed.profile, "shark_jet"))
+		assert(select(1, Looks.worn(assert(Looks.wear(worn.profile, L1, "", "water_spray", "trail-only")).profile.looks, "loadout1")) == "")
+	end)
+	test("a skin and trail belong to the plane: one loadout wears them, the others do not", function()
+		local p = assert(Looks.grant(assert(Looks.grant(fresh(), "shark_jet", "g1")).profile, "confetti", "g2")).profile
+		local a = assert(Looks.wear(p, {"loadout2"}, "shark_jet", nil, "w1")).profile
+		for _, key in {"loadout1", "range1"} do
+			local skin, trail = Looks.worn(a.looks, key); assert(skin == "" and trail == "", key)
+		end
+		local b = assert(Looks.wear(a, {"loadout2"}, nil, "confetti", "w2")).profile
+		local skin, trail = Looks.worn(b.looks, "loadout2")
+		assert(skin == "shark_jet" and trail == "confetti" and Schema.validate(b, catalog))
+	end)
+	test("one wear can name several planes and puts the look on exactly those", function()
+		local class = catalog:classes()[1]; class = class.id or class
+		local keys = {"loadout1", "loadout3", "class:" .. class}
+		local p = assert(Looks.grant(fresh(), "shark_jet", "g1")).profile
+		local w = assert(Looks.wear(p, keys, "shark_jet", nil, "w1")).profile
+		local count = 0
+		for key, entry in w.looks.worn do count += 1; assert(table.find(keys, key) and entry.skin == "shark_jet", key) end
+		assert(count == 3 and Schema.validate(w, catalog))
+	end)
+	test("taking both off a plane removes its entry", function()
+		local p = assert(Looks.grant(fresh(), "shark_jet", "g1")).profile
+		local w = assert(Looks.wear(p, {"loadout1", "loadout2"}, "shark_jet", "", "w1")).profile
+		assert(w.looks.worn.loadout1 and w.looks.worn.loadout2)
+		local off = assert(Looks.wear(w, {"loadout1"}, "", "", "w2")).profile
+		assert(off.looks.worn.loadout1 == nil and off.looks.worn.loadout2 and Schema.validate(off, catalog))
+	end)
+	test("wear refuses bad plane lists and the schema refuses bad worn entries", function()
+		local p = assert(Looks.grant(fresh(), "shark_jet", "g1")).profile
+		for _, keys in {{}, {"loadout0"}, {"loadout9x"}, {"plane1"}, "loadout1", 5} do
+			local value, err = Looks.wear(p, keys, "shark_jet", nil, "bad"); rejected(value, err, "invalid_plane")
+		end
+		for _, damage in {
+			function(q) q.looks.worn.loadout9 = {skin = "", trail = ""} end,
+			function(q) q.looks.worn["class:nope"] = {skin = "", trail = ""} end,
+			function(q) q.looks.worn.loadout1 = {skin = "shark_jet", trail = "", extra = true} end } do
+			local q = assert(Schema.copy(p)); damage(q); assert(not Schema.validate(q, catalog))
+		end
 	end)
 	test("fresh profiles have empty valid looks and schema validation rejects invalid ownership or selections", function()
 		local p = fresh()
-		assert(p.schemaVersion == Schema.VERSION and next(p.looks.owned) == nil and p.looks.skin == "" and p.looks.trail == "")
+		assert(p.schemaVersion == Schema.VERSION and next(p.looks.owned) == nil and next(p.looks.worn) == nil)
 		assert(Schema.validate(p, catalog))
 		for _, damage in ipairs({ function(q) q.looks = nil end, function(q) q.looks.extra = true end,
 			function(q) q.looks.owned.missing = true end, function(q) q.looks.owned.dragon = false end,
-			function(q) q.looks.skin = "dragon" end, function(q) q.looks.trail = "confetti" end,
-			function(q) q.looks.owned.confetti = true; q.looks.skin = "confetti" end,
-			function(q) q.looks.owned.dragon = true; q.looks.trail = "dragon" end }) do
+			function(q) q.looks.worn.loadout1 = { skin = "dragon", trail = "" } end, function(q) q.looks.worn.loadout1 = { skin = "", trail = "confetti" } end,
+			function(q) q.looks.owned.confetti = true; q.looks.worn.loadout1 = { skin = "confetti", trail = "" } end,
+			function(q) q.looks.owned.dragon = true; q.looks.worn.loadout1 = { skin = "", trail = "dragon" } end }) do
 			local q = fresh(); damage(q); assert(not Schema.validate(q, catalog))
 		end
 	end)
 	test("old saves gain empty looks without changing the original save or unrelated progress", function()
 		local p = fresh(12345); p.schemaVersion = 12; p.looks = nil; p.extensions = { keep = true }
 		local before = Schema.canonical(p); local expected = assert(Schema.copy(p))
-		expected.schemaVersion = Schema.VERSION; expected.looks = { owned = {}, skin = "", trail = "" }
+		expected.schemaVersion = Schema.VERSION; expected.looks = { owned = {}, worn = {} }
 		local migrated = assert(Schema.migrate(Schema.freeze(p), catalog))
 		assert(Schema.canonical(migrated) == Schema.canonical(expected) and Schema.validate(migrated, catalog))
 		assert(Schema.canonical(p) == before)
 	end)
 	test("migration restores only Mythical bundles and preserves explicitly owned Legendary trails", function()
 		local p = fresh(12345)
+		p.schemaVersion = 12
 		p.looks = { owned = { ninja = true, origami_crane = true, water_spray = true, rainbow_marker = true }, skin = "ninja", trail = "rainbow_marker" }
 		local migrated = assert(Schema.migrate(Schema.freeze(p), catalog))
-		assert(not migrated.looks.owned.smoke_bomb and migrated.looks.owned.water_spray and migrated.looks.owned.folded_petals and migrated.looks.skin == "ninja")
-		assert(migrated.looks.trail == "rainbow_marker" and Looks.item(migrated.looks.trail).name == "Holo Rainbow")
+		local skin, trail = Looks.worn(migrated.looks, "loadout1")
+		assert(not migrated.looks.owned.smoke_bomb and migrated.looks.owned.water_spray and migrated.looks.owned.folded_petals and skin == "ninja")
+		assert(trail == "rainbow_marker" and Looks.item(trail).name == "Holo Rainbow")
 		assert(migrated.paperMilli == 12345 and not p.looks.owned.smoke_bomb)
 		assert(Schema.canonical(migrated) == Schema.canonical(assert(Schema.migrate(migrated, catalog))))
 		assert(not assert(Schema.migrate(fresh(), catalog)).looks.owned.smoke_bomb)
@@ -295,16 +339,31 @@ function Spec.run()
 	test("migration drops retired look ids and worn retired choices while retaining known ownership", function()
 		for _, version in ipairs({ 12, Schema.VERSION }) do
 			local p = fresh(); p.schemaVersion = version
-			p.looks = { owned = { retired_skin = true, retired_trail = true, hazard_stripes = true, confetti = true }, skin = "retired_skin", trail = "retired_trail" }
+			p.looks = { owned = { retired_skin = true, retired_trail = true, hazard_stripes = true, confetti = true } }
+			if version == Schema.VERSION then p.looks.worn = { loadout1 = { skin = "retired_skin", trail = "retired_trail" } }
+			else p.looks.skin, p.looks.trail = "retired_skin", "retired_trail" end
 			local migrated = assert(Schema.migrate(p, catalog))
 			assert(next(migrated.looks.owned) and migrated.looks.owned.retired_skin == nil and migrated.looks.owned.retired_trail == nil)
-			assert(Looks.owns(migrated, "hazard_stripes") and Looks.owns(migrated, "confetti") and migrated.looks.skin == "" and migrated.looks.trail == "")
+			assert(Looks.owns(migrated, "hazard_stripes") and Looks.owns(migrated, "confetti") and select(1, Looks.worn(migrated.looks, "loadout1")) == "" and select(2, Looks.worn(migrated.looks, "loadout1")) == "")
 			assert(Schema.validate(migrated, catalog) and p.looks.owned.retired_skin == true)
 		end
 	end)
+	test("a version 23 save moves its worn skin and trail onto all five loadouts; wearing nothing stays empty", function()
+		local p = fresh(); p.schemaVersion = 23
+		p.looks = { owned = { dragon = true, dragon_embers = true }, skin = "dragon", trail = "dragon_embers" }
+		local migrated = assert(Schema.migrate(p, catalog))
+		for i = 1, 5 do
+			local skin, trail = Looks.worn(migrated.looks, "loadout" .. i)
+			assert(skin == "dragon" and trail == "dragon_embers", i)
+		end
+		assert(migrated.looks.skin == nil and migrated.looks.trail == nil and Schema.validate(migrated, catalog))
+		local q = fresh(); q.schemaVersion = 23; q.looks = { owned = { dragon = true }, skin = "", trail = "" }
+		local empty = assert(Schema.migrate(q, catalog))
+		assert(next(empty.looks.worn) == nil and Schema.validate(empty, catalog))
+	end)
 	test("economic copies merge looks and prestige retains owned and worn cosmetics", function()
 		local p = assert(Schema.copy(assert(Looks.grant(fresh(), "dragon", "prestige-grant")).profile))
-		p = assert(Schema.copy(assert(Looks.wear(p, "dragon", "dragon_embers", "prestige-wear")).profile))
+		p = assert(Schema.copy(assert(Looks.wear(p, {"loadout1"}, "dragon", "dragon_embers", "prestige-wear")).profile))
 		p.xpMilli = xpAtCap()
 		local saved = Schema.canonical(p.looks)
 		local view = Schema.economicView(p)
@@ -386,7 +445,7 @@ function Spec.run()
 		end
 		assert(Commerce.catalog(raw) == nil)
 		local p = fresh(500)
-		local value, err = Looks.wear(Schema.freeze(p), "noob_blade", "", "wear-unowned"); rejected(value, err, "not_owned")
+		local value, err = Looks.wear(Schema.freeze(p), {"loadout1"}, "noob_blade", "", "wear-unowned"); rejected(value, err, "not_owned")
 		local granted = assert(Looks.grant(Schema.freeze(p), "noob_blade", "beta-capsule")).profile
 		assert(granted.looks.owned.noob_blade and granted.paperMilli == 500)
 		-- its trail comes with it, as a Mythical's does: a Secret too, never sold or granted alone
@@ -394,8 +453,8 @@ function Spec.run()
 		assert(trail.kind == "trail" and trail.tier == "secret" and not trail.sold and trail.paper == nil and trail.robux == nil and #trail.line > 0)
 		assert(granted.looks.owned[trail.id] and not p.looks.owned[trail.id])
 		value, err = Looks.grant(Schema.freeze(p), trail.id, "trail-alone"); rejected(value, err, "not_sold")
-		assert(assert(Looks.wear(granted, "", trail.id, "wear-secret-trail")).profile.looks.trail == trail.id)
-		assert(assert(Looks.wear(granted, "noob_blade", "", "wear-secret")).profile.looks.skin == "noob_blade")
+		assert(select(2, Looks.worn(assert(Looks.wear(granted, {"loadout1"}, nil, trail.id, "wear-secret-trail")).profile.looks, "loadout1")) == trail.id)
+		assert(select(1, Looks.worn(assert(Looks.wear(granted, {"loadout1"}, "noob_blade", nil, "wear-secret")).profile.looks, "loadout1")) == "noob_blade")
 	end)
 	test("look offer validation rejects malformed identities fields prices and unmapped enabled sales", function()
 		for _, change in ipairs({ function(p) p.look_id = "missing" end, function(p) p.look_id = "folded_petals"; p.key = "look_folded_petals" end,
@@ -421,7 +480,7 @@ function Spec.run()
 		assert(duplicate.status == "ok" and duplicate.value.type == "ReceiptAlreadyGranted" and profile.Data.paperMilli == paper)
 		local already = service:apply("user", assert(service:prepare("user", { kind="receipt",receiptId="looks/dragon-again",grant={kind="lookUnlock",lookID="dragon"} })))
 		assert(already.status == "ok" and already.value.alreadyOwned)
-		profile.Data.looks = assert(Schema.copy(assert(Looks.wear(Schema.economicView(profile.Data), "dragon", "dragon_embers", "server-wear")).profile.looks))
+		profile.Data.looks = assert(Schema.copy(assert(Looks.wear(Schema.economicView(profile.Data), {"loadout1"}, "dragon", "dragon_embers", "server-wear")).profile.looks))
 		profile.Data.xpMilli = xpAtCap(); local worn = Schema.canonical(profile.Data.looks)
 		local prestige = service:apply("user", assert(service:prepare("user", { kind="prestige" })))
 		assert(prestige.status == "ok" and Schema.canonical(profile.Data.looks) == worn and profile.Data.extensions.keep == string.rep("x", 600), prestige.code)
