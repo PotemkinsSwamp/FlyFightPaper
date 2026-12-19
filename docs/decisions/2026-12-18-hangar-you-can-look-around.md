@@ -92,6 +92,12 @@
   the game? ... do it again, but now have it create it in the actual Roblox game ... work with it ... It's your
   partner ... This is why I want Astra to do it, because it has a little bit more visual coherence." Next: Claude and
   Astra recreate the whole hangar interior together in the Roblox project, Astra seeing the real camera and light.
+- **The walls close the room in, and nothing passes the hangar's edge (Alan, 2026-12-18 night, looking from the room).**
+  "The walls need to go all the way up and enclose, so it looks natural, so you're not seeing behind the walls or
+  anything", and "they go over the edge of the hanger, which I don't like." Astra's pass in the real game: the card
+  meets the roof and folds out to the sleeve at both ends; everything stops 11 studs inside the striped rim
+  ([outside, before and after](../../.planning/hangar-look/ingame/before-after-outside.jpg)). Seen in the editor; his
+  Play is still owed.
 - Props in the place file need his save go.
 
 - Order: concept pictures first (Alan, same day), then a desk-camera picture with the boards placed, then the camera, then
