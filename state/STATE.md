@@ -1,6 +1,7 @@
 # Science lab FlightTest only
 
 ## Since Alan last checked
+- [Courtyard flight](../docs/playtests/2026-12-19-courtyard.md) keeps the snowy trees and playground together. Try Snow Day to Science Lab and back and watch the windows as the planes turn.
 - [Staged room transfers](../docs/playtests/2026-12-19-staged-room-transfers.md) are in the local ThreeMaps trial. Recheck the trip out of the lab in particular.
 - [Flight Lab podium](../docs/playtests/2026-12-18-lab-podium.md) uses individual sightlines. Try Dev > Match > End with Bear Hug. Watch the winners come into view as the camera clears the buildings and compare the darkness with Classroom City.
 - [Weather titles with hidden requirements](../docs/playtests/2026-12-15-weather-awards.md) and notices are in ThreeMaps. Try My Profile > Achievements > Flying, then launch in a normal round.

@@ -94,6 +94,25 @@ return function(expected)
             end
             assert(not next(groups),"extra ice group")
         end
+        -- Originals must be visible again in both the active and parked maps.
+        local benches,trees,caps=0,0,0
+        for _,p in town.CityToys:GetChildren() do
+            if not p:IsA("BasePart") or p.Position.X>=-1470 then continue end
+            assert(p.LocalTransparencyModifier==0,"hidden playground piece "..p.Name)
+            if p.Name=="bench" then benches+=1 elseif p.Name:match("^tree%-") then trees+=1 end
+        end
+        assert(benches==3 and trees==46,"incomplete playground")
+        local study=game.Players.LocalPlayer.PlayerScripts.SnowStudy
+        local snowArt=winter or study:FindFirstChild("SnowDay")
+        if snowArt and snowArt:GetAttribute("Ready") then
+            for _,p in snowArt:GetChildren() do
+                if p.Name:match("^Outside_tree") then
+                    caps+=1
+                    assert(p.LocalTransparencyModifier==0,"hidden snow cap")
+                end
+            end
+            assert(caps==34,"incomplete tree snow")
+        end
         assert(not root:GetAttribute("RoomTrip"))
         local gui=game.Players.LocalPlayer.PlayerGui["Change classrooms"]
         assert(not gui.Enabled and not gui:FindFirstChild("Window flight"))

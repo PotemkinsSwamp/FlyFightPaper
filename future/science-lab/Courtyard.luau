@@ -46,19 +46,20 @@ local function path(d)
 	return .5*((2*b)+(c-a)*t+(2*a-5*b+4*c-e)*t*t+(-a+3*b-3*c+e)*t*t*t)
 end
 
-local function scenery(parent)
+local function scenery(parent,reverse,winter)
 	local city=if workspace.Arena:FindFirstChild("Schoolyard") then workspace.Arena else shelf.Town.Arena
 	local lab=if workspace.Arena:FindFirstChild("Volcano") then workspace.Arena else shelf.Lab.Arena
 	local yard=Instance.new("Model")
 	local grove=Instance.new("Model")
 	local hidden={}
-	local panes,windows,cityGlass={},{},{}
+	local panes={}
 	local centerPane
 	local function hide(p)
+		if hidden[p]~=nil then return end
 		hidden[p]=p.LocalTransparencyModifier
 		p.LocalTransparencyModifier=1
 	end
-	local function copy(p,group)
+	local function copy(p,group,transform)
 		local part=p:Clone()
 		for _,v in part:GetChildren() do
 			if not (v:IsA("Decal") or v:IsA("SurfaceAppearance") or v:IsA("DataModelMesh")) then v:Destroy() end
@@ -66,30 +67,50 @@ local function scenery(parent)
 		part.Anchored=true
 		part.CanCollide,part.CanQuery,part.CanTouch=false,false,false
 		part.LocalTransparencyModifier=0
-		part.CFrame=bridge*p.CFrame
+		part.CFrame=(transform or bridge)*p.CFrame
 		part.Parent=group
 		return part
 	end
-	-- On each side, only fill the missing exterior. The interiors and
-	-- the window jambs are the actual map under the gameplay camera.
+	-- The pilot sees one playground, even while the server is moving the
+	-- buildings around it. Keep the snow caps in the same coordinate space.
+	local outside=Instance.new("Model")
+	outside.Name="Playground"
+	local function exterior(p,transform)
+		copy(p,outside,transform)
+		hide(p)
+		for _,child in p:GetChildren() do
+			if child:IsA("Decal") then hide(child) end
+		end
+	end
 	for _,v in city.Schoolyard:GetDescendants() do
 		if not v:IsA("BasePart") then continue end
 		if v.Position.Z<=-2970 and v.Name~="Grass" then
-			hide(v) -- the full north wing is replaced by the lab
-			continue
+			hide(v) -- replace the north wing with the lab
+		elseif v.Position.Z<4300 and v.Position.X> -9500 then
+			exterior(v,CF.identity)
 		end
-		if v.Position.Z<4300 and v.Position.X> -9500 then copy(v,yard) end
 	end
 	for _,v in city.CityToys:GetChildren() do
-		if v:IsA("BasePart") and v.Position.X< -1470 then copy(v,yard) end
+		if v:IsA("BasePart") and v.Position.X< -1470 then exterior(v,CF.identity) end
 	end
 	for _,v in lab["North courtyard"]:GetChildren() do
 		if v:IsA("BasePart") then
-			-- This lawn sits four studs above the playground. Leaving it
-			-- visible changes the mulch and sand to green in one frame.
-			if v.Name=="Distant lawn" then hide(v) else copy(v,grove) end
+			if v.Name=="Distant lawn" then hide(v) else exterior(v,bridge) end
 		end
 	end
+	if winter then
+		local study=me.PlayerScripts:FindFirstChild("SnowStudy")
+		local snow=workspace:FindFirstChild("SnowDay") or (study and study:FindFirstChild("SnowDay"))
+		if snow then
+			for _,v in snow:GetChildren() do
+				if v:IsA("BasePart") and v.Name:match("^Outside_tree") then exterior(v,CF.identity) end
+			end
+		end
+	end
+	outside.WorldPivot=CF.identity
+	local labSpace=reverse
+	if labSpace then outside:PivotTo(bridge) end
+	outside.Parent=parent
 	-- Continue the upper silhouette of the classroom past its windows.
 	local ducts=city:FindFirstChild("Ducts")
 	if ducts then
@@ -101,11 +122,7 @@ local function scenery(parent)
 	end
 	for _,p in city:GetChildren() do
 		if p:IsA("BasePart") and p.Name:match("^Window") then
-			local replica=copy(p,yard)
-			if p.Name=="WindowGlass" then
-				replica.Transparency=.035
-				table.insert(cityGlass,{p,p.Transparency})
-			end
+			copy(p,yard)
 		end
 		if p.Name=="WindowGlass" and p.Position.Z==-250 then
 			hide(p)
@@ -127,22 +144,61 @@ local function scenery(parent)
 	end
 	for _,p in lab["Lab shell"]:GetChildren() do
 		if p:IsA("BasePart") and p.Position.Z< -1270 and math.abs(p.Position.X)<1605 then
-			local replica=copy(p,grove)
-			if p.Name=="Pane" then
-				replica.Transparency=.035
-				table.insert(windows,{p,p.Transparency})
-			end
+			copy(p,grove)
 		end
 		if p.Name=="Pane" and p.Position.X==-250 then centerPane=p hide(p) end
 	end
+	-- The opposite wall is visible well before the coordinate swap.
+	-- Dress it with real room geometry while we are still at the first
+	-- window. Only copy silhouettes large enough to read across the yard.
+	local preview=Instance.new("Model")
+	preview.Name="Through the windows"
+	local closed=false
+	local destination=if reverse then city else lab
+	local function furnish()
+		local run=game:GetService("RunService")
+		local since=os.clock()
+		local function place(p)
+			if p.Transparency>=.95 then return true end
+			copy(p,preview)
+			if os.clock()-since>.0025 then
+				run.Heartbeat:Wait()
+				if closed or workspace:GetAttribute("ActiveMap")~=(if reverse then "Lab" else "Town") then return false end
+				since=os.clock()
+			end
+			return true
+		end
+		for _,p in destination:GetChildren() do
+			if p:IsA("BasePart") and not p.Name:match("^Window") then
+				if not place(p) then return end
+			end
+		end
+		for _,g in destination:GetChildren() do
+			if not g:IsA("Model") or g.Name=="Schoolyard" or g.Name=="North courtyard"
+				or g.Name=="Clear tubes" or g:GetAttribute("SeatedAvatar") then continue end
+			for _,p in g:GetDescendants() do
+				if not p:IsA("BasePart") then continue end
+				if g.Name=="Lab shell" then
+					if p.Position.Z< -1270 or p.Name:find("trim") then continue end
+				elseif g.Name=="Ducts" then
+					if p.Name~="Ceiling" then continue end
+				elseif reverse then
+					if p.Position.X< -1398 or (p.Size.Magnitude<115 and not (p:IsA("MeshPart") and p.Size.Magnitude>58)) then continue end
+				elseif p.Size.Magnitude<122 and g.Name~="Hanging periodic table"
+					and not (g.Name=="Volcano" and p.Size.Magnitude>62) then continue end
+				if not place(p) then return end
+			end
+		end
+		if not closed then preview.Parent=parent end
+	end
+	task.defer(furnish)
 	return function(isLab,lift,d)
+		if labSpace~=isLab then
+			outside:PivotTo(if isLab then bridge else CF.identity)
+			labSpace=isLab
+		end
+		if isLab~=reverse and preview.Parent then preview.Parent=nil end
 		if centerPane then centerPane.LocalTransparencyModifier=ease((d-10)/1.9) end
-		for _,pair in cityGlass do
-			pair[1].Transparency=.035+(pair[2]-.035)*ease((7-d)/3.2)
-		end
-		for _,pair in windows do
-			pair[1].Transparency=.035+(pair[2]-.035)*ease((d-9)/3.1)
-		end
 		local snow=workspace:FindFirstChild("SnowDay")
 		if snow and not isLab then
 			for _,key in {"Frost1","Rime1","Veil1"} do
@@ -158,16 +214,17 @@ local function scenery(parent)
 			v[1].CFrame=v[2]+V.yAxis*(lift*134)
 		end
 	end,function()
-		for _,pair in cityGlass do pair[1].Transparency=pair[2] end
-		for _,pair in windows do pair[1].Transparency=pair[2] end
 		for p,alpha in hidden do if p.Parent then p.LocalTransparencyModifier=alpha end end
 		for _,v in panes do v[1]:Destroy() end
+		closed=true
+		preview:Destroy()
+		outside:Destroy()
 		yard:Destroy()
 		grove:Destroy()
 	end
 end
 
-return function(reverse)
+return function(reverse,winter)
 	local layer=Instance.new("Folder")
 	layer.Name="ClassroomFlyover"
 	layer.Parent=workspace.CurrentCamera
@@ -181,7 +238,7 @@ return function(reverse)
 		if model then model.Parent=layer table.insert(planes,model) end
 		if #planes==3 then break end
 	end
-	local setScene,restore=scenery(layer)
+	local setScene,restore=scenery(layer,reverse,winter)
 	local blur=Instance.new("BlurEffect")
 	blur.Name="Passing wind"
 	blur.Size=0

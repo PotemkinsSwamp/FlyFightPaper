@@ -80,7 +80,8 @@ return function()
             mode.Text=modes[root:GetAttribute("DevMode") or s.nextMode]
             if not simple then
                 local motion=if travel then script.Parent.Courtyard else script.Parent.WeatherTrip
-                local ok,step,restore=pcall(require(motion),if travel then from=="Lab" else j.to=="Snow")
+                local ok,step,restore=pcall(require(motion),if travel then from=="Lab" else j.to=="Snow",
+                    from=="Snow" or j.to=="Snow")
                 if ok then j.step,j.restore=step,restore else j.simple=true warn(step) end
             end
         elseif trip and s.phase=="ACTIVE" and trip.to==active() then
