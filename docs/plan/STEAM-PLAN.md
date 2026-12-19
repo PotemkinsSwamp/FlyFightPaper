@@ -574,6 +574,25 @@ the hangar overhauled; until then only its borders were mended.
 ([picture](../../.planning/steam-shop-built.jpg), [what is built and what differs](STEAM-SHOP-PLAN.md#building-it)). Skins, trails, emotes,
 boosts and chests show Stamp prices again in the shop, the hangar, the Emotes page and on the fold cam. Weapons and parts stay Paper only.
 
+### What still doesn't come over from Roblox
+Checked against the packed game and the engine, 2026-12-19, after Alan asked. Bringing over newer beta work is **not** on this list: he wants that only once the beta is
+set and Update 1 has been updated to it ("I don't want to do that anymore until the beta version is set").
+
+| Missing | What happens on Steam today | What it needs |
+|---|---|---|
+| Other players | The whole game runs on one PC, with bots | The online code, then servers (none until launch) |
+| Controller | Nothing: a controller isn't seen at all | His OK on [how it works](STEAM-CONTROLLER.md) |
+| Names, friends, squads, gifts, the group | You are called "Pilot"; friends' bonus, invite chests, gifts and the group chest are off | Steam account; a squad idea first |
+| Voice and text chat | None: Roblox carried the microphones | Steam's voice, or none |
+| Achievements | None. The Roblox game has one badge, for beta testers | A list to design, then the Steam account |
+| Saves | A file on the PC, easy to edit for a cheater | Our bank service, with online play |
+| Our numbers (who plays, where they stop) | Thrown away, except the shop's own counts | A place to send them |
+| Phone and Roblox words | About ten notes still say "Tap ..." or "rejoin" | A word pass |
+| Languages | English only | Alan's choice of languages |
+| Flight Pass | Can be looked at; buying says "not out yet" | Its price and Update 1's final version |
+| Two sounds, and his ears on the rest | The "oof" and the cart's roll are made by computer | Recordings; he listens |
+| Weak PCs, laptops, Steam Deck | Only estimates | One try on a real one |
+
 ### The first night
 **Alan's go for 1 to 3: 2026-12-15. Done the same day**, in its own folder, `D:\FlyFightSteam`, which only reads the Roblox project.
 1. **Done: our rules run outside Roblox.** All 45 rule files and 22 server files open in the free official Luau program;
