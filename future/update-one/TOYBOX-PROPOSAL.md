@@ -2,6 +2,8 @@
 
 ## Reward concept book
 
+See the [revised podium and preview plan](../../docs/decisions/2026-12-18-toybox-podium-and-previews.md) for the next pass. The table below describes the current trial.
+
 Open the [illustrated guide](concepts/Toybox.html) or [portable PDF](concepts/Toybox.pdf). Pages 2 to 13 are new studies for review. Pages 14 to 16 show the existing reward art. The last two pages record all 50 stages as of 13 December. Use the [current table](FlightPass.html) if the lineup changes.
 
 | Stage | Free concept | Premium concept |

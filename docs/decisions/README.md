@@ -1,5 +1,7 @@
 # Decisions
 
+- [2026-12-18 Toybox podium roles and reward previews](2026-12-18-toybox-podium-and-previews.md)
+
 - [2026-12-18 Robot Mode helmet and motion](2026-12-18-robot-mode.md)
 
 - [2026-12-18 Yo-Yo Pro orbit and prop](2026-12-18-yo-yo-pro.md)
