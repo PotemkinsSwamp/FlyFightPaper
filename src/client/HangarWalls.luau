@@ -669,7 +669,21 @@ function HangarWalls.new(playerGui, api)
 	-- another pilot's shows their goals and their name).
 	local rooms = {}
 	local missions
+	local missionsKey = "" -- what your own cork shows, as words: the slips are redrawn only when this changes
 	local parkedIn -- the hangar your plane is parked in now, or nil
+
+	-- Under the mouse pointer a thing you can click lights up a little (Alan 2026-12-18: "so that we can know that
+	-- they're clickable"; a phone has no pointer, its help notes say it instead). `allowed()`: can it be clicked now.
+	local function glow(buttons, model, allowed)
+		local light = Instance.new("Highlight")
+		light.FillColor, light.FillTransparency = Color3.new(1, 1, 1), 0.82
+		light.OutlineColor, light.OutlineTransparency = Color3.new(1, 1, 1), 0
+		light.DepthMode, light.Enabled, light.Parent = Enum.HighlightDepthMode.Occluded, false, model
+		for _, button in buttons do
+			button.MouseEnter:Connect(function() light.Enabled = allowed() end)
+			button.MouseLeave:Connect(function() light.Enabled = false end)
+		end
+	end
 
 	-- A spot on the cork as you see it: `x` studs right of its middle, `y` up, turned `turn` degrees.
 	local function onCork(room, x, y, turn) return room.slipsAt * CFrame.new(-x, y, 0) * CFrame.Angles(0, 0, math.rad(turn or 0)) end
@@ -796,6 +810,7 @@ function HangarWalls.new(playerGui, api)
 		tap.Name, tap.Text, tap.BackgroundTransparency, tap.Size = "Open", "", 1, UDim2.fromScale(1, 1)
 		tap.Parent = tapGui
 		tap.Activated:Connect(function() if mine or parkedIn == hangar then api.goals() end end)
+		glow({ tap }, cork, function() return mine or parkedIn == hangar end)
 
 		-- Right: the tan pegboard (its dark back shows through the holes; a tan rim over the back's edge, blue caps on
 		-- the corners), your plane's clipboard on it and two crayons on hooks.
@@ -931,18 +946,22 @@ function HangarWalls.new(playerGui, api)
 		local pane = part(folder, "MechanicTap", Vector3.new(GUY_TALL * 0.8, GUY_TALL * 1.15, 0.05), CFrame.lookAt(feet, Vector3.new(camera.X, feet.Y, camera.Z)) * CFrame.new(0, GUY_TALL * 0.55, -GUY_TALL * 0.26), Color3.new(1, 1, 1))
 		pane.Transparency, pane.CanQuery = 1, true
 		table.insert(targets, pane)
+		room.pane = pane
+		local buttons = {}
 		for _, target in targets do
 			local over = paperGui(playerGui, "HangarMechanicTap", target, Enum.NormalId.Front, Vector2.zero)
 			table.insert(guis, over)
 			local button = Instance.new("TextButton")
 			button.Name, button.Text, button.BackgroundTransparency, button.Size = "Open", "", 1, UDim2.fromScale(1, 1)
 			button.Parent = over
+			table.insert(buttons, button)
 			button.Activated:Connect(function()
 				if parkedIn ~= hangar then return end
 				if room.tapped then room.tapped() end
 				api.pit()
 			end)
 		end
+		glow(buttons, guy, function() return parkedIn == hangar end)
 		folder.Parent = workspace
 		return room
 	end
@@ -968,7 +987,7 @@ function HangarWalls.new(playerGui, api)
 	-- The goals a room's cork shows: your own missions in your hangar; another pilot's first three, as the server
 	-- shares them (the player's HangarGoals attribute; a bot has none).
 	local function goalsOf(room, model)
-		if room.mine then return missions and missions.daily or {}, missions end
+		if room.mine then return missions and missions.daily or {}, missionsKey end
 		local player = Players:GetPlayerByUserId(model:GetAttribute("OwnerId") or 0)
 		local shared = player and player:GetAttribute("HangarGoals")
 		if shared == room.goals then return room.list, shared end
@@ -978,6 +997,18 @@ function HangarWalls.new(playerGui, api)
 	local self = {}
 	function self.missions(list)
 		missions = list
+		-- (the server re-sends the whole profile often; redrawing the slips each time made them flicker: Alan's Play 2026-12-18)
+		local shown = {}
+		for i = 1, math.min(3, list and list.daily and #list.daily or 0) do
+			local now, target = Missions.counts(list.daily[i])
+			shown[i] = Missions.describe(list.daily[i]) .. now .. "/" .. target
+		end
+		missionsKey = table.concat(shown, "|")
+	end
+	-- The clear pane over your own mechanic while you're parked in your hangar (the first visit's ring goes round it).
+	function self.mechanic()
+		local room = parkedIn and rooms[parkedIn]
+		return room and room.pane
 	end
 	-- Called by the HUD every 0.1 s with your plane: furnishes the hangar of every pilot who has a plane (one new hangar a
 	-- call, so a full room takes a second), and keeps each one's words current.
