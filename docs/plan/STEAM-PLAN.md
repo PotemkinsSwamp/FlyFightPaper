@@ -587,11 +587,24 @@ set and Update 1 has been updated to it ("I don't want to do that anymore until 
 | Achievements | None. The Roblox game has one badge, for beta testers | A list to design, then the Steam account |
 | Saves | A file on the PC, easy to edit for a cheater | Our bank service, with online play |
 | Our numbers (who plays, where they stop) | Thrown away, except the shop's own counts | A place to send them |
-| The release build's files | The code's own notes are in them: they name Roblox about 450 times and Alan about 1,250; the file's details say "DefaultCompany" | Take the notes out of the release build; the studio's name ([ruling](../decisions/2026-12-19-steam-nothing-of-roblox.md)) |
+| The release build's files | The code's own notes are in them: they name Roblox about 450 times and Alan about 1,250; the file's details say "DefaultCompany" | Take the notes out of the release build; "Catnap LLC" in the details ([ruling](../decisions/2026-12-19-steam-nothing-of-roblox.md)) |
 | Languages | English only | Alan's choice of languages |
 | Flight Pass | Can be looked at; buying says "not out yet" | Its price and Update 1's final version |
 | Two sounds, and his ears on the rest | The "oof" and the cart's roll are made by computer | Recordings; he listens |
 | Weak PCs, laptops, Steam Deck | Only estimates | One try on a real one |
+
+**What PC players expect and we don't have** (looked up in the settings and the code 2026-12-19, after Alan asked "What are we missing?"; none of it is started):
+
+| Missing | Today |
+|---|---|
+| All keys changeable | Three are: Boost, Brake, Confirm |
+| Field of view, upside-down mouse, help for colour-blind players | No setting |
+| A real pause against bots | The plane flies on and can be hit while the menu is open |
+| Quiet when you switch to another window | The sound plays on |
+| The game's own icon, the company in the file's details | Unity's icon, "DefaultCompany" (a new name moves the save folder: bring the saves along) |
+| A credits page | None; Unity, Nvidia, AMD, the songs' and letters' makers belong on it |
+| A report when the game crashes | None |
+| A shop that looks like a PC shop | Built like a Roblox shop on purpose: "New!" burst, "Limited time!", a countdown, big red X |
 
 ### The first night
 **Alan's go for 1 to 3: 2026-12-15. Done the same day**, in its own folder, `D:\FlyFightSteam`, which only reads the Roblox project.
