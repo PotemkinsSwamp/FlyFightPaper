@@ -24,11 +24,13 @@ together. THE FINALS and Splitgate use the same 500 for $4.99; a penny each is e
 | Thing | Robux | Stamps |
 |---|---|---|
 | Skin: Common, Rare, Legendary, Mythical | 49, 199, 599, 999 | 50, 250, 750, 1,250 |
-| Trail: Common, Rare, Legendary | 49, 149, 449 | 50, 200, 550 |
-| Emotes | 149, 249, 299, 449, 599 | 200, 300, 350, 550, 750 |
+| Trail: Common, Rare, Legendary | 49, 149, 449 | 50, 200, 500 |
+| Emotes | 149, 249, 299, 449, 599 | 200, 300, 350, 500, 750 |
 | Skin chest: Paper, Sticker, Blue Ribbon, Golden Star | 45, 135, 295, 539 | 50, 150, 350, 650 |
 | Trail chest: the same four | 45, 99, 179, 399 | 50, 100, 200, 450 |
 | 2x boost: 1, 3, 5 hours | 25, 69, 99 | 50, 100, 150 |
+
+The 449s would be 550; they are 500, so the $4.99 pack buys any of them ([Alan, 2026-12-19](../decisions/2026-12-19-steam-sells-looks-boosts-and-paper-only.md)).
 
 Checked by sum: every chest still costs less than its average prize, and less than the same chest through a Paper pack. The boosts are the one thing dearer than on
 Roblox (31, 86 and 124 by the plain conversion); Halo Infinite asks about 200 of its one-cent credits for a
@@ -50,8 +52,8 @@ Roblox (31, 86 and 124 by the plain conversion); Halo Infinite asks about 200 of
 - The Paper packs are the five Alan approved for Roblox, in dollars. The first buy of each gives double: its card has the usual amount crossed out and the double one
   beside it, above and tilted; after that only the usual one.
 
-**Starter pack: $4.99**, once per player: what the Roblox one holds (wings, 1,500 Paper, an hour of 2x XP, a Paper Skin Chest) and 250 Stamps, exactly one Rare skin of
-their choice. Others: [THE FINALS](https://store.steampowered.com/dlc/2073850/THE_FINALS/) $7.99 and $9.99, Splitgate $9.99,
+**Starter pack: $4.99**, once per player: 1,500 Paper, an hour of 2x XP, a Paper Skin Chest and 300 Stamps: a Rare skin of their choice
+and a Common one. No wings, unlike on Roblox: money buys no parts. Others: [THE FINALS](https://store.steampowered.com/dlc/2073850/THE_FINALS/) $7.99 and $9.99, Splitgate $9.99,
 [Brawlhalla](https://store.steampowered.com/dlc/291550) $4.99.
 
 ## How buying goes
