@@ -1,7 +1,7 @@
 # Update 1 vault only
 
 ## Since Alan last checked
-- [Jack Attack](../future/update-one/jack-attack/README.md) is ready for review in ThreeMaps. Play with bots and use Dev > Match > End with Jack Attack. Watch both runners during the pause and the straight flight into the camera.
+- [Jack Attack](../future/update-one/jack-attack/README.md) has approved, uploaded motion. In ThreeMaps with bots, use Dev > Match > End with Jack Attack. Listen for the real music box winding down, silence, then the lid and camera hit.
 - [Bear Hug](../future/update-one/bear-hug/README.md) is approved and uploaded. With bots, try Dev > Match > End with Bear Hug. Watch the pilot lean toward first place with the teddy out to one side, then draw it back in.
 - [Checkpoint passed](../docs/playtests/2026-12-18-upload-checkpoint.md). Podium clips and both remaining local fold effects now use Roblox IDs. Repeat the [upload check](../future/update-one/assets/README.md#rule) after each approval.
 - [Robot Mode](../future/update-one/robot-mode/README.md) is uploaded. Play > Dev > Match > End with Robot Mode. Check the face opening, lighter cardboard and spring after each stop.

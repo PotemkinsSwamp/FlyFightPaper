@@ -1000,6 +1000,12 @@
       "sha256": "6759469dd248e9addf30769de6c4bbf269f9d80a88c01fd2055974e88d8e5ec0",
       "version": "1",
       "poseSha256": "ac5364f4d6a6337661e8adda3e797863352f6e0833c178f93d37f4db368004f2"
+    },
+    "JackAttack": {
+      "id": "114615969087067",
+      "sha256": "f42199a504a7bac4e697268df2a477513f7ce9913036e8763cb0fb686c9c0a64",
+      "version": "1",
+      "poseSha256": "d2bd33b75f8fb69cd816f19bdb09a4eca0c743987bef4509f6356f158d097a9e"
     }
   }
 }

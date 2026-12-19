@@ -1,6 +1,6 @@
 -- First-place podium, seconds from the spotlight. The box, spring and
 -- screen contact share one clock, including on a slow frame.
-local Jack={firstSound=.20,leave=7.30,hides=4.43}
+local Jack={firstSound=.02,leave=7.30,hides=4.43}
 local run=game:GetService("RunService")
 local root=game.ReplicatedStorage.FlyFightPaper
 local V,C,R=Vector3.new,CFrame.new,CFrame.Angles
@@ -13,27 +13,76 @@ end
 local function bounce(t,k,d)
     return if t<0 then 0 else math.sin(k*t)*math.exp(-t*d)
 end
-local notes={1,1,1.122,1.26,1.335,1.26,1.122,1,1.122,1.26,1}
-local times={.20,.57,.94,1.28,1.60,1.86,2.09,2.30,2.49,2.66,2.82}
-local foley={{3,"labClick",.83},{pop,"gumSnap",1.26},{pop+.035,"old_crayon",1.10},
-    {hit,"flickSmack",1.07},{hit+.005,"gumPop",1.6},{hit+.43,"flickFall",1.23}}
-local function sounds(st,t)
-    local audio=st.kit.Audio
-    while times[st.note] and times[st.note]<=t do
-        local i=st.note
-        if t-times[i]<.12 then
-            audio.hush(st.music)
-            local chime=audio.play("purchase",nil,nil,st.music,notes[i]*1.35)
-            if chime then chime.Volume*=.64 end
-            if i%2==1 then audio.play("labClick",nil,nil,st.foley,1+i*.04) end
+local winnersSound=require(script.Parent.Parent.WinnersSound)
+-- Actual music-box tines and ratchet. Source offsets skip the long leads
+-- on the mechanical samples. End before the recording's closing clack.
+-- Name, Roblox id, start, source offset, playback speed, gain, fade, stop.
+local cues={
+    {"Tines",9117044544,.025,.335,1.075,8.4,1.62,3.00},
+    {"Key",9117044099,.02,.285,.83,.54,.78,1.06},
+    {"Ratchet",9117044099,.94,.29,1.04,.46,1.57,1.80},
+    {"Last turn",9117044099,1.66,.29,1.21,.29,2.08,2.44},
+    {"Lid",9120795716,pop,.122,1.18,.35,pop+.26,pop+.47},
+    {"Spring",9119531221,pop+.015,.167,1.16,.74,pop+.34,pop+.48},
+    {"Rush",9120989898,pop+.034,.012,1.14,1.03,hit-.02,hit+.066},
+    {"Glass boom",9114589178,hit,.503,.82,.41,hit+.40,hit+.85},
+    {"Smack",9114771792,hit,0,1.09,.63,hit+.21,hit+.34},
+    {"Landing",9113589156,hit+.433,0,1.24,.74,hit+1.07,hit+1.76},
+}
+
+local function prepare()
+    local folder=Instance.new("Folder")
+    folder.Name="Jack Attack audio"
+    local players={}
+    for i,cue in cues do
+        local s=Instance.new("Sound")
+        s.Name=cue[1]
+        s.SoundId="rbxassetid://"..cue[2]
+        s.PlaybackSpeed=cue[5]
+        s.Volume=0
+        if cue[1]=="Tines" then
+            -- The little steel comb sits at 1.3 to 1.7 kHz in this take.
+            -- Lift just that register and exclude the much louder lid noise.
+            local eq=Instance.new("EqualizerSoundEffect")
+            eq.LowGain,eq.MidGain,eq.HighGain=-4,9,1
+            eq.Parent=s
+            s.PlaybackRegionsEnabled=true
+            s.PlaybackRegion=NumberRange.new(0,3.64)
         end
-        st.note+=1
+        s.Parent=folder
+        players[i]=s
     end
-    while foley[st.fx] and foley[st.fx][1]<=t do
-        local cue=foley[st.fx]
-        if st.fx==1 then audio.hush(st.music) end
-        if t-cue[1]<.18 then audio.play(cue[2],nil,nil,st.foley,cue[3]) end
-        st.fx+=1
+    folder.Parent=game:GetService("SoundService")
+    -- The entrance glide and runner spotlights give the samples a head start.
+    task.spawn(function() pcall(function()
+        game:GetService("ContentProvider"):PreloadAsync(players)
+    end) end)
+    return folder,players
+end
+
+local function sounds(st,t)
+    -- Only the podium score ducks. The box is a physical sound effect and
+    -- follows the effects slider even when the player has music disabled.
+    if st.podium then
+        winnersSound.jackGain=.16*(1-ease(t,.54,2.36))+ease(t,5.40,6.97)
+    end
+    local volume=root:GetAttribute("SoundVolume") or 1
+    for i,cue in cues do
+        local s=st.players[i]
+        local age=t-cue[3]
+        if t>=cue[8] then
+            if s.IsPlaying then s:Stop() end
+        elseif age>=0 then
+            s.Volume=volume*cue[6]*(1-ease(t,cue[7],cue[8]))
+            if not st.started[i] and s.IsLoaded then
+                st.started[i]=true
+                -- Never let a delayed download break the pause or replay a hit.
+                if age<.12 or i==1 then
+                    s.TimePosition=cue[4]+(if i==1 then age*cue[5] else 0)
+                    s:Play()
+                end
+            end
+        end
     end
 end
 
@@ -207,8 +256,10 @@ function Jack.start(kit,who)
     local head=script.ClownHead:Clone()
     head.Transparency=1
     head.Parent=toy
+    local audio,players=prepare()
     local st={kit=kit,track=track,held=true,model=m,at=at,joints=joints,arms=arms,chest=m.UpperTorso,
-        music={},foley={},note=1,fx=1,size=s,head=head,quiet=root:GetAttribute("ReducedShake"),
+        audio=audio,players=players,started={},podium=root:GetAttribute("WinnersMoment")==true,
+        size=s,head=head,quiet=root:GetAttribute("ReducedShake"),
         case=group(toy,script.Case,s),lid=group(toy,script.Lid,s),crank=group(toy,script.Crank,s),
         wires={},paper={}}
     for i=1,56 do
@@ -273,7 +324,7 @@ function Jack.covered(st,t)
 end
 function Jack.stop(st)
     st.connection:Disconnect()
-    st.kit.Audio.hush(st.music)
-    st.kit.Audio.hush(st.foley)
+    if st.podium then winnersSound.jackGain=nil end
+    st.audio:Destroy()
 end
 return Jack

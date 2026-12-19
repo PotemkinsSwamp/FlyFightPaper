@@ -13,3 +13,9 @@ In Flight Lab, triggered the Studio round ending with 12 planes. The choice was 
 Sampled copies of 12 desk avatars offstage, alternating Reduced Shake. Checked the hand against the actual red knob at up to 16 times per copy. No separation between the handle sphere and the hand's bounding box at those samples. The first probe used the last child, which could be the axle hub. Resolve the handle by name. No early head reveal or colliding toy pieces. Stopping during the pause, strike, rebound or final pose disconnected the arm solver on all 12.
 
 Review the sound balance and timing with Alan. A physical phone, the pass inventory and the emote shop TV were outside this preview.
+
+## Motion approved, music box revision
+
+Roblox approved the 11-second clip. Compared the returned sequence with the original in Studio. All 331 timestamps and 5,296 poses matched. The saved ThreeMaps file passed the upload check with no embedded draft.
+
+In a fresh 12-plane Play session, the real round ending started the registered animation and all ten sound cues. The first mix buried the quiet tines. A midrange lift brought their peak Studio loudness reading from 4 to 11. The score and toy were both zero over 44 sampled frames between the crank and lid. The lid sounded at 4.13 seconds relative to the first audible cue and the impact followed at 4.53. The score returned to 0.20 and the audio folder cleared. Client and server error checks were clean. Timing and playback were measured in Studio. Alan still needs to judge the final balance by ear.

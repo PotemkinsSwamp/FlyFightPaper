@@ -114,6 +114,8 @@ def install(root,client,named,add,module,patch,wind):
     patch(module('DevTools'),match,match+BUTTON)
     choose='Cutscene.choose(winners, seed)\n'
     patch(module('WinnersCutscene'),choose,choose+PICK)
+    line='cue.player.Volume = volumeAt(cue.keys, t) * scale'
+    patch(module('WinnersSound'),line,line+' * (if cue.keys[1] == track then WinnersSound.jackGain or 1 else 1)')
     mod=add(named(client,'emotes','Folder'),'ModuleScript','JackAttack',(HERE/'JackAttack.luau').read_text('utf8'))
     template(wind,mod)
     named(root,'Assets','Folder').append(wind.bake('JackAttackClip',pose))
