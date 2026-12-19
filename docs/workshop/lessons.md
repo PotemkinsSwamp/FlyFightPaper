@@ -2592,3 +2592,22 @@ Back to [HOME](../HOME.md)
   studs up (a schoolyard model sits near 3,000), move it with `PivotTo(GetPivot() + offset)` (a bare `CFrame.new(pos)` turns
   the plane round), stand a part behind it with a SurfaceGui frame of pure green at `LightInfluence = 0`, and `screen_capture`
   from the desk photo's camera angles; key the green out with PIL. Delete the folder after: nothing to save.
+
+## Astra builds in the real game through the command-line Studio tool (2026-12-18)
+- **Codex's own Studio link stays off; it sees Studio through `tools/studio_cli.py`.** Each call opens its own short
+  link, so Claude's Studio tools keep working beside it. `.planning/hangar-look/ingame/look.py` wraps it for one
+  Studio window: build the editor preview and save a picture, a free-camera picture, or read-only Luau. With Rojo
+  connected, a saved code file is in Studio a second later, so Astra edits, looks and corrects in the real light.
+  Three such passes cost 15 to 20 minutes each; the blind pass from Blender renders had cost 25 and was refused.
+- **Keep one Codex conversation:** note the `session id` from the first run's log and continue with
+  `codex exec resume <id> ... - < next-order.md` (add `-i picture.png` for Alan's marked screenshots). Stopping a run
+  early and resuming kept its reading.
+- **The editor preview needs Edit mode and leaves stand-ins in the workspace:** run its `clean` before anyone starts a
+  Play, and ask Alan to hold his Play while Astra works.
+- **Look from outside before showing a room.** The first workshop was only seen from the desk; from the room Alan saw
+  behind the walls and over the hangar's edge in his first minute.
+- **A list redrawn whenever its data table arrives will flicker.** The server re-sends the whole profile about once a
+  second; compare what is shown (the words and numbers), never the table itself.
+- **Test clicks cannot be trusted while the real pointer moves.** Roblox reads the real cursor again a moment after an
+  injected move, and Alan may be playing in the Play he told me to start: check `GetMouseLocation` twice before
+  driving the mouse, and stop if it moves by itself.
