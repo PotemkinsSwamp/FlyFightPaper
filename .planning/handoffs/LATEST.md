@@ -1,6 +1,8 @@
 # Latest FlyFightPaper handoffs
 
-START HERE for [Jack Attack](handoff-2026-12-18-update-one-lane-jack-attack.md).
+START HERE for [Jack Attack audio](handoff-2026-12-18-update-one-lane-jack-attack-audio.md).
+
+Previous [Jack Attack](handoff-2026-12-18-update-one-lane-jack-attack.md).
 
 Previous [Bear Hug](handoff-2026-12-18-update-one-lane-bear-hug.md).
 
