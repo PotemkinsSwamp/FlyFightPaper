@@ -2,6 +2,8 @@
 
 ## Since Alan last checked
 
+- The [eight signature folds](../docs/playtests/2026-12-19-signature-folds.md) are available to skin owners in ThreeMaps. Equip one under Hangar > Customize > Looks > Fold Effects.
+
 - [Toybox Takeover](../future/update-one/README.md) has all five approved emote icons on Roblox. The classroom spotlight and Flight Lab backgrounds, skin framing and Soul Snare revisions are in the existing ThreeMaps FlightTest.
 - [The integration run](../docs/playtests/2026-12-19-update-one-integration.md) covered four votes, a full timed team round, all three maps, Prestige, both tracks and seven mock reconnects.
 - [Unspent boost minutes](../docs/decisions/2026-12-19-pass-boosts.md) now belong to the pilot. The fresh client and server passed the checks after reopening.

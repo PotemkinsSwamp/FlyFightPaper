@@ -2,17 +2,29 @@
 local Opening=require(script.Parent.ChestOpening)
 local effects={
     {id="classic",name="Classic Fold",source="Everyone",note="Crumple into a paper ball on a crash."},
-    {id="toybox_stuffing_burst",name="Stuffing Burst",source="Free Stage 35",note="Cursed Plush's signature fold. Free at Stage 35."},
+    {id="toybox_stuffing_burst",name="Stuffing Burst",source="Free Stage 35",note="Burst into a shower of soft stuffing."},
     {id="toybox_jack_in_the_box",name="Jack in the Box",source="Premium Stage 45",note="Wind the handle and pop the plane out on a spring."},
-    {id="dragonfire",name="Dragonfire",source="FlightTest",note="The plane erupts in fire and flying gold coins."},
-    {id="blossom_break",name="Blossom Break",source="FlightTest",note="Fold into a bud and burst into cherry blossoms."},
-    {id="pixel_panic",name="Pixel Panic",source="FlightTest",note="The plane glitches and explodes into pixels."},
-    {id="moofo",name="MooFO",source="FlightTest",note="This time the cow abducts the plane."},
-    {id="oof",name="Oof!",source="FlightTest",note="The plane falls apart with a classic oof!"},
-    {id="soul_snare",name="Soul Snare",source="FlightTest",note="Ghost chains pull the plane into a portal."},
-    {id="crystallized",name="Crystallized",source="FlightTest",note="The plane turns to crystal and shatters."},
+    {id="dragonfire",name="Dragonfire",note="The plane erupts in fire and flying gold coins."},
+    {id="blossom_break",name="Blossom Break",note="Fold into a bud and burst into cherry blossoms."},
+    {id="pixel_panic",name="Pixel Panic",note="The plane glitches and explodes into pixels."},
+    {id="moofo",name="MooFO",note="This time the cow abducts the plane."},
+    {id="oof",name="Oof!",note="The plane falls apart with a classic oof!"},
+    {id="soul_snare",name="Soul Snare",note="Ghost chains pull the plane into a portal."},
+    {id="crystallized",name="Crystallized",note="The plane turns to crystal and shatters."},
     {id="toybox_mint_condition",name="Mint Condition",source="Free Stage 49",note="Press the plane into a pack and stamp it FOLDED!"},
 }
+local signatureSkin=require(Root.Trial.FlightPass).signatureSkin
+local signatureName={}
+for _,effect in effects do
+    local skin=signatureSkin[effect.id]
+    if skin then
+        signatureName[skin]=effect.name
+        if not effect.source then
+            local item=Looks.item(skin)
+            effect.source=if item.tier=="secret" then "Time Capsule" else item.name.." skin"
+        end
+    end
+end
 local function which(ctx,slot)
     if slot=="fold" then return (ctx.profile.foldSet or {}).equipped or "classic" end
     return saved(ctx)[slot] or ""
@@ -331,6 +343,10 @@ local function drawLooks(content,ctx)
                 ctx.api.action:FireServer(ctx.profile.mock==true and Prices.buyAction or "buyProduct","look_"..chosen)
             end)
             buy.ZIndex=5
+        end
+        local fold=signatureName[chosen]
+        if fold and not secret then
+            note=Looks.item(selected.trail).name.." trail\n"..fold.." fold effect"
         end
     end
     local paper=ui.image(content,"Info",Art.card,323,687,600,183)

@@ -8,7 +8,7 @@ Open Hangar > Customize > Looks. The right page holds three independent collecti
 
 [install.py](install.py) runs after the fold factories in the [FlightTest builder](../flight_test.py). [FoldPreview.luau](FoldPreview.luau) shares those factories inside one local viewport. It skips arena collisions, sound, shake and live slots. Only the selected fold starts. Replay clears the pose. Closing releases its props. Classic uses the same paper cubes with a short binder tumble. The Mint preview uses the [same local assets](../fold-effects/README.md#mint-condition) as the actual effect.
 
-[WearFold.luau](WearFold.luau) accepts a choice from the menu or a grounded desk only on the offline mock account. The server validates ownership and rechecks desk state on queued writes. Mint, Blossom Break, Pixel Panic, MooFO, Crystallized, Soul Snare, Oof! and Dragonfire are session choices for the unlocked developer account only. Keep this out of First Fold. [Studio checks](../../../docs/playtests/2026-12-18-looks.md).
+[WearFold.luau](WearFold.luau) accepts a choice from the menu or a grounded desk only on the offline mock account. The server validates ownership and rechecks desk state on queued writes. [FlightPass.luau](../FlightPass.luau) maps effects to permanent skin IDs. The binder, saved choice and match use the same check. Only the selected effect needs a saved ID. Run [SignatureChecks](SignatureChecks.luau) on disposable records after a bundle change. Keep this out of First Fold. [Studio checks](../../../docs/playtests/2026-12-18-looks.md).
 
 ## Left photograph
 

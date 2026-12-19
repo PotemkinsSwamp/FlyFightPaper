@@ -1,5 +1,7 @@
 # Playtests
 
+- [2026-12-19 Signature fold ownership in FlightTest](2026-12-19-signature-folds.md)
+
 - [2026-12-19 Update 1 round and reward integration](2026-12-19-update-one-integration.md)
 
 - [2026-12-19 Toybox reward previews](2026-12-19-pass-preview.md)

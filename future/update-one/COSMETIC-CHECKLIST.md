@@ -4,7 +4,7 @@ Apply when adding or revising a skin, trail or fold effect. Keep test-only art a
 
 ## Looks and signature effects
 
-- [ ] For Mythicals and Secrets, record the signature fold and how it is earned. Check the [agreed directions](../../docs/decisions/2026-12-18-looks.md) first.
+- [ ] For Mythicals and Secrets, add the signature fold to FlightPass.signatureSkin and the expected pairs in [SignatureChecks](looks/SignatureChecks.luau). Test both old and new owners without developer unlocks. Check the [agreed directions](../../docs/decisions/2026-12-18-looks.md) first.
 - [ ] Give the fold a legible buildup, a decisive impact and a short aftermath. Coordinate camera, screen effects, motion and sound at the hit. Test from the folded pilot's view with Reduced Shake on and off. Spectators see the action in the world without getting the victim's screen effects.
 - [ ] Get the fold motion approved in flight before drawing the icon. Use a recognizable frame, classroom paper, crayon marks and simple shapes. Check it at actual binder size alongside the other prints.
 - [ ] Where a card shows a paper plane, use the [menu dart](../../assets/ui/mainmenu/ready/plane.png) as an independent layer. Place props at the nose, center fold or rear attachment and check that the connections read at card size. See the [print layers](looks/README.md#card-art).

@@ -98,7 +98,7 @@ def connect_pass(here,module,patch,add,folder,client,boot):
  if self.mock and op.kind=="trialPass" then
   if op.user then
    local pilot=game.Players:GetPlayerByUserId(op.user)
-   if not pilot or pilot:GetAttribute("InMatch") or (pilot:GetAttribute("DevAll") and op.mode~="wear" and op.mode~="remove" and op.mode~="burst" and op.mode~="jack" and op.mode~="mint" and op.mode~="emote" and op.mode~="classic") then return nil,"trial_unavailable" end
+   if not pilot or pilot:GetAttribute("InMatch") or (pilot:GetAttribute("DevAll") and op.mode~="wear" and op.mode~="remove" and op.mode~="fold" and op.mode~="burst" and op.mode~="jack" and op.mode~="mint" and op.mode~="emote" and op.mode~="classic") then return nil,"trial_unavailable" end
   end
   return FlightPass.apply(p,op,os.time())
  end''')

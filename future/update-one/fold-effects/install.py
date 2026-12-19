@@ -35,12 +35,8 @@ def install(module,patch):
    if game.PlaceId~=0 or not Run:IsStudio() then return "classic" end
    return actor.testFold or Root:GetAttribute("StudioBotFold") or "toybox_mint_condition"
   end
-  if game.PlaceId==0 and Run:IsStudio() and actor.player:GetAttribute("DevAll") then
-   local signature=actor.player:GetAttribute("SignatureTrial")
-   if signature=="oof" or signature=="soul_snare" or signature=="crystallized" or signature=="moofo" or signature=="pixel_panic" or signature=="dragonfire" or signature=="blossom_break" then return signature end
-  end
   if game.PlaceId==0 and Run:IsStudio() and actor.player:GetAttribute("DevAll") and actor.player:GetAttribute("MintTrial") then return "toybox_mint_condition" end
-  return passRules.foldEffect(self.profiles:view(actor.player),actor.player:GetAttribute("DevAll"))
+  return passRules.foldEffect(self.profiles:view(actor.player))
  end
  flight.foldFor=combat.foldFor''')
     # Advertise the authoritative equipped ID. A match needs no inventory or combination table.
@@ -264,7 +260,6 @@ function Stuffing.need(on)
             { "Test Jack in the Box", function() round("devFoldMe","jack") end, studio=true, close=true },
             { "Test Stuffing Burst", function() round("devFoldMe","stuffing") end, studio=true, close=true },''')
     before('RoundRuntime','  elseif action=="devTrialBots" and Run:IsStudio() and game.PlaceId==0 and player:GetAttribute("Dev")==true then','''  elseif action=="devMintTrial" and Run:IsStudio() and game.PlaceId==0 and player:GetAttribute("Dev")==true then
-   player:SetAttribute("SignatureTrial",nil)
    player:SetAttribute("MintTrial",not player:GetAttribute("MintTrial"))
    local actor=flight.pilots[player]
    if actor and actor.model then actor.model:SetAttribute("FoldEquipped",combat.foldFor(actor)) end

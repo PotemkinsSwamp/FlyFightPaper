@@ -40,7 +40,7 @@ Start with the [milestone lineup](TOYBOX-PROPOSAL.md), [current sheet](album/Mil
 - [x] [Mint Condition](fold-effects/README.md#mint-condition) shares Free Stage 49 with 500 Paper. Jack in the Box stays on Premium 45.
 - [x] Build [Looks](looks/README.md) with rarity dividers and live previews in ThreeMaps.
 - [x] Prototype the [signature folds](../../docs/decisions/2026-12-18-looks.md) and upload the approved [Looks prints](looks/README.md#card-art).
-- [ ] Decide how existing skin owners get signature folds. Check the unlock artwork and phone layout.
+- [x] [Automatic signature folds](../../docs/playtests/2026-12-19-signature-folds.md) for old and new owners. Checked the reward sheet and Looks on desktop and simulated phone.
 - [ ] Retest idle lick, awakening and damage states. Keep mystery art and mixed-build tests on the list.
 
 - [x] Apply the [podium roles and balancing swaps](../../docs/decisions/2026-12-18-toybox-podium-and-previews.md). [Test earning and equipping all five emotes](../../docs/playtests/2026-12-19-toybox-grants.md), TV previews, normal podium selection and Mint Condition.

@@ -88,14 +88,35 @@ local function retain(p,s)
     end
 end
 local burst,jack,mint="toybox_stuffing_burst","toybox_jack_in_the_box","toybox_mint_condition"
-function Pass.foldEffect(p,all)
+-- Read the permanent skin inventory directly. Old owners, chest winners and
+-- pass winners share one entitlement, with no migration or duplicate payouts.
+Pass.signatureSkin=table.freeze({
+    dragonfire="dragon", blossom_break="origami_crane", pixel_panic="pixel_invader",
+    moofo="ufo", crystallized="crystal_jet", soul_snare="phantom", oof="noob_blade",
+    [burst]="toybox_cursed_plush",
+})
+function Pass.ownsFold(p,id)
+    if id=="classic" then return true end
+    local skin=Pass.signatureSkin[id]
+    if skin and p and p.looks and p.looks.owned[skin]==true then return true end
+    -- Stuffing Burst can also be earned before the Secret set.
+    local earned=p and p.extensions and p.extensions.collectibles
+    return (id==burst or id==jack or id==mint) and earned~=nil and earned[id]==true
+end
+function Pass.foldEffect(p)
     local ext=p and p.extensions
-    local owned=ext and ext.collectibles or {}
     local choice=ext and ext.foldChoice
-    if choice=="classic" then return "classic" end
-    if (choice==jack or choice==burst or choice==mint) and (all or owned[choice]) then return choice end
-    if all or owned[jack] then return jack end
-    return owned[burst] and burst or "classic"
+    if choice and Pass.ownsFold(p,choice) then return choice end
+    -- Preserve the existing pass defaults. A skin alone never changes the selection.
+    local earned=ext and ext.collectibles
+    if earned and earned[jack] then return jack end
+    return earned and earned[burst] and burst or "classic"
+end
+function Pass.foldSet(p)
+    local set={classic=true,equipped=Pass.foldEffect(p)}
+    for id in Pass.signatureSkin do set[id]=Pass.ownsFold(p,id) end
+    set[jack],set[mint]=Pass.ownsFold(p,jack),Pass.ownsFold(p,mint)
+    return set
 end
 local function ensure(p)
     p.extensions=p.extensions or {}
@@ -248,12 +269,11 @@ function Pass.apply(p,op,now)
         if not ok then return nil,reason end
         p.emotes[slot]=item.id
         s.last=item.name.." equipped"
-    elseif mode=="burst" or mode=="classic" or mode=="jack" or mode=="mint" then
-        local choice=({jack=jack,burst=burst,mint=mint,classic="classic"})[mode]
-        local owned=p.extensions.collectibles
-        if not (choice=="classic" and (owned[burst] or owned[jack] or owned[mint]) or owned[choice]) then return nil,"effect_locked" end
+    elseif mode=="fold" or mode=="burst" or mode=="classic" or mode=="jack" or mode=="mint" then
+        local choice=if mode=="fold" then op.effect else ({jack=jack,burst=burst,mint=mint,classic="classic"})[mode]
+        if type(choice)~="string" or not Pass.ownsFold(p,choice) then return nil,"effect_locked" end
         p.extensions.foldChoice=choice
-        s.last=if mode=="mint" then "Mint Condition equipped" elseif mode=="jack" then "Jack in the Box equipped" elseif mode=="burst" then "Stuffing Burst equipped" else "Classic fold equipped"
+        s.last=if mode=="fold" then "Fold effect updated" elseif mode=="mint" then "Mint Condition equipped" elseif mode=="jack" then "Jack in the Box equipped" elseif mode=="burst" then "Stuffing Burst equipped" else "Classic fold equipped"
     elseif mode=="wear" or mode=="remove" then
         local awards=require(script.Parent.Achievements)
         local title=mode=="wear" and op.title or ""

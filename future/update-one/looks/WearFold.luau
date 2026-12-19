@@ -1,28 +1,17 @@
--- Server-owned choice. Only the local unlocked review can wear the review effects.
+-- The client sends only the effect ID. Recheck ownership inside the profile write.
   elseif action=="wearFold" and Run:IsStudio() and game.PlaceId==0 and self.profiles.mock then
    local actor=flight.pilots[player]
-   if player:GetAttribute("InMatch") and (not actor or actor.model:GetAttribute("State")~="DESK") then return end
+   if player:GetAttribute("InMatch") and (not actor or not actor.model or actor.model:GetAttribute("State")~="DESK") then return end
    if type(value)~="string" then return end
-   local function sync(mint,signature)
-    player:SetAttribute("SignatureTrial",signature)
-    player:SetAttribute("MintTrial",mint)
+   local data=self.profiles:view(player)
+   if not data or not require(Root.Trial.FlightPass).ownsFold(data,value) then return end
+   local pass=data.extensions and data.extensions.flightPass
+   local queued=self.profiles:enqueue(player,{kind="trialPass",mode="fold",effect=value,user=player.UserId,rev=pass and pass.rev or 0,binder=true},nil,function(ok)
+    if not player.Parent then return end
+    if not ok then self.hangar:message(player,"Reopen Looks and try again.") return end
+    player:SetAttribute("MintTrial",false)
     local current=flight.pilots[player]
     if current and current.model then current.model:SetAttribute("FoldEquipped",combat.foldFor(current)) end
     self:sendProfile(player)
-   end
-   if value=="oof" or value=="soul_snare" or value=="crystallized" or value=="moofo" or value=="pixel_panic" or value=="blossom_break" or value=="dragonfire" then
-    if player:GetAttribute("DevAll") and player:GetAttribute("Dev") then sync(false,value) end
-    return
-   end
-   local mode=({classic="classic",toybox_stuffing_burst="burst",toybox_jack_in_the_box="jack",toybox_mint_condition="mint"})[value]
-   local data=self.profiles:view(player)
-   local ext=data and data.extensions
-   local owned=ext and ext.collectibles or {}
-   if not mode or not data or (mode~="classic" and not owned[value]) then return end
-   if mode=="classic" and not (owned.toybox_stuffing_burst or owned.toybox_jack_in_the_box or owned.toybox_mint_condition) then return end
-   local rev=ext and ext.flightPass and ext.flightPass.rev or 0
-   local queued=self.profiles:enqueue(player,{kind="trialPass",mode=mode,user=player.UserId,rev=rev,binder=true},nil,function(ok)
-    if not player.Parent then return end
-    if ok then sync(false) else self.hangar:message(player,"Reopen Looks and try again.") end
    end)
    if not queued then self.hangar:message(player,"Saving is busy. Try again shortly.") end
