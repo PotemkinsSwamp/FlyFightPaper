@@ -111,3 +111,98 @@ end
             return
         end
         local remaining = plane:GetAttribute("ProtectionRemaining") or 120''')
+    stage_pilots(module,replace)
+
+
+def stage_pilots(module,replace):
+    """Only ThreeMaps yields during the cut. Keep the next round off the clock."""
+    runtime=module('RoundRuntime')
+    bots=module('BotService')
+    replace(runtime,'function Runtime:step(dt)','function Runtime:step(dt)\n if self.seating then return end')
+    replace(runtime,'self.joined[player]=true;player:SetAttribute("InMatch",true)',
+        '''self.joined[player]=true;player:SetAttribute("InMatch",true)
+ if self.seating then player:SetAttribute("JoinQueued",true);return end''')
+    replace(runtime,'function Runtime:begin(mode)', '''function Runtime:begin(mode)
+ if self.seating then return end
+ self.seating=true
+ local ok,why=pcall(self.openRound,self,mode)
+ self.seating=nil
+ if not ok then error(why) end
+end
+function Runtime:openRound(mode)''')
+    # Reuse the regular admission and human seat paths on either side of the cut.
+    a=runtime.text.index(' for player in pairs(self.joined) do\n  if not self.matchmaking:admit',runtime.text.index('function Runtime:openRound'))
+    b=runtime.text.index(' local zone=self.flight.room:FindFirstChild("ControlZone")',a)
+    admit=runtime.text[a:b]
+    replace(runtime,admit,'')
+    replace(runtime,' mode=self:enterMap(mode or "FFA")', ''' local staged
+ mode,staged=self:enterMap(mode or "FFA")
+'''+admit+''' if staged then
+  -- The old match is drained. Spawns have no match identity until the
+  -- full roster can be bound. Late joins use the regular pass below.
+  for player in pairs(table.clone(self.joined)) do
+   local profile=self.joined[player] and player.Parent and self.profiles:view(player)
+   if profile then
+    local p=self.flight:add(player,{loadout=self.flight.selectedLoadout(player),skin=profile.looks.skin,trail=profile.looks.trail})
+    if p then player:SetAttribute("JoinQueued",false) end
+    Run.Heartbeat:Wait()
+   end
+  end
+  self.bots:fill(true)
+ end''')
+    replace(bots,'function Service:fill()','function Service:fill(staging)')
+    # Seated humans do not have match teams yet. Reserve their seats via
+    # the roster planner's pending queue until the engine can assign teams.
+    replace(bots,'local actors=self.flight:rosterActors()', """local actors=self.flight:rosterActors()
+ local pending={}
+ if staging then
+  for i,actor in ipairs(actors) do
+   table.insert(pending,{userKey=actor.userKey,arrivalOrder=i})
+  end
+  actors={}
+ end""")
+    replace(bots,'actors=actors,pendingHumanQueue={},botIdentitySerial=self.serial+1',
+        'actors=actors,pendingHumanQueue=pending,botIdentitySerial=self.serial+1')
+    replace(bots,'if self.flight.active==false or self.flight.tutorialRoom then return end',
+        'if (self.flight.active==false and not staging) or self.flight.tutorialRoom then return end')
+    replace(bots,'   count+=1\n  end\n  return','   count+=1\n   if staging then Run.Heartbeat:Wait() end\n  end\n  return')
+    replace(bots,'  count+=1\n end\n self:showMix()', '  count+=1\n  if staging then Run.Heartbeat:Wait() end\n end\n self:showMix()')
+    replace(module('MapRotation'),'    local stage\n','    rounds.stagedRoster=true\n    local stage\n')
+
+    stage_finishes(module,replace)
+
+
+def stage_finishes(module,replace):
+    # The arena dimensions already come from settings. Never traverse both
+    # classrooms for a bounding box that the next line discards.
+    flight=module('FlightService')
+    replace(flight,' self.boundsCF,self.boundsSize=self.room:GetBoundingBox()',
+            ' if self.room.Name~="Arena" then self.boundsCF,self.boundsSize=self.room:GetBoundingBox() end')
+    look=module('RoomLook')
+    # Apply the real look to the arriving pieces in the same batches.
+    # On the next map, refresh fixtures without undoing and rewriting all
+    # the materials, light settings and skies in one client frame.
+    replace(look,'local function shine(part)', '''local finished={}
+local function shine(part)
+    if finished[part] then return end
+    if not part:IsA("BasePart") then return end
+    finished[part]=true''')
+    replace(look,'\ttable.clear(undo)','\ttable.clear(undo)\n    table.clear(finished)')
+    a=look.text.index('\tfor _, part in workspace.Arena.CityToys:GetDescendants() do shine(part) end')
+    b=look.text.index('\nend',a)
+    surfaces=look.text[a:b].replace('if shiny then','if shiny and not finished[part] then\n            finished[part]=true')
+    replace(look,look.text[a:b],'\tfinishRoom()')
+    replace(look,'local state = false','local function finishRoom()\n'+surfaces+'\nend\nlocal state = false')
+    replace(look,'            dress()\n            update()', '''            dress()
+            for _,thing in shown do
+                thing.Enabled=state and (not thing:IsA("Beam") or workspace:GetAttribute("ActiveMap")=="Town")
+            end
+            if state then finishRoom() end''')
+    replace(look,'workspace.Arena.CityToys.DescendantAdded:Connect(function(part) if state then shine(part) end end)', '''local watched={}
+    local function watch(group)
+        if watched[group] or (group.Name~="CityToys" and group.Name~="Arriving_CityToys") then return end
+        watched[group]=true
+        group.DescendantAdded:Connect(function(part) if state then shine(part) end end)
+    end
+    workspace.Arena.ChildAdded:Connect(watch)
+    for _,group in workspace.Arena:GetChildren() do watch(group) end''')

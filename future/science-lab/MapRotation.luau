@@ -26,65 +26,134 @@ function Rotation.attach(rounds,refresh)
         expected.Town[model.Name]=townModel:GetAttribute("StaticDescendantCount")
         expected.Lab[model.Name]=model:GetAttribute("StaticDescendantCount")
     end
-    -- Both maps are already replicated. Transfer the expensive interiors
-    -- over several heartbeats while the camera is outside. Keep the window,
-    -- desks, map scripts and player models in place until the real handoff.
+    -- Transfer only static room art here. Keep window frames, the camera's
+    -- reference landmarks, desks and the monorail available until handoff.
+    local heartbeat=game:GetService("RunService").Heartbeat
+    local spare={}
     local stage
-    local function cancelStage(destination)
+    local function prepare(pending)
+        local old,dest=pending.old,pending.dest
+        local arena=flight.room
+        local lab=if old=="Lab" then arena else shelf.Lab.Arena
+        local city=if old=="Town" then arena else shelf.Town.Arena
+        local jobs={}
+        local function add(item,to,split)
+            local count=#item:GetDescendants()+1
+            if count>=10 then
+                table.insert(jobs,{item=item,to=to,count=count,split=split})
+            end
+        end
+        for _,name in {"CityToys","Ducts","ClassroomDecor"} do
+            local item=city:FindFirstChild(name)
+            if item then add(item,if old=="Town" then shelf.Town.Arena else arena,name~="ClassroomDecor") end
+        end
+        for _,item in lab:GetChildren() do
+            if not item:IsA("Model") or item:GetAttribute("SeatedAvatar") or item.Name=="CityToys"
+                or item.Name=="Lab shell" or item.Name=="North courtyard" or item.Name=="Dry ice"
+                or item.Name=="Eruption kit" or item.Name=="Habitat" then continue end
+            add(item,if old=="Lab" then shelf.Lab.Arena else arena,item.Name=="Clear tubes")
+        end
+        table.sort(jobs,function(a,b) return a.count>b.count end)
+        local spent,since=0,os.clock()
+        local function budget(n)
+            if spent>0 and (spent+n>1060 or os.clock()-since>.006) then
+                heartbeat:Wait()
+                if stage~=pending then return false end
+                spent,since=0,os.clock()
+            end
+            spent+=n
+            return true
+        end
+        for _,job in jobs do
+            local item,to=job.item,job.to
+            if job.split then
+                -- Empty shells alternate. Move the real pieces only once and keep
+                -- every direct-child lookup intact (routes, train, desk kit, lights).
+                local receiver=spare[item] or Instance.new("Model")
+                spare[item]=nil
+                receiver.Name="Arriving_"..item.Name
+                receiver.Parent=to
+                pending.shells[item]=receiver
+                if to==arena then pending.arriving[receiver]=true end
+                for _,piece in item:GetChildren() do
+                    if piece.Name=="MonorailTrain" then continue end
+                    if not budget(2) then return end
+                    piece.Parent=receiver
+                end
+            else
+                if not budget(job.count) then return end
+                pending.moved[item]=item.Parent
+                if to==arena then pending.arriving[item]=true end
+                item.Parent=to
+            end
+        end
+        -- The lab has no rug. Move the city rug once, while the ground is
+        -- out of shot, rather than uploading every tile on the cut.
+        local rug=workspace:FindFirstChild("CityRug")
+        if rug then
+            local src=if old=="Town" then rug else shelf.Town.CityRug
+            local dst=if old=="Town" then shelf.Town.CityRug else rug
+            for _,piece in src:GetChildren() do
+                if not budget(4) then return end
+                pending.moved[piece]=src
+                if dst==rug then pending.arriving[piece]=true end
+                piece.Parent=dst
+            end
+        end
+        -- The outdoor flyover has already copied the contestants. Retire the
+        -- outgoing bots over several heartbeats, keeping human pilots to the cut.
+        if pending.retire then
+            for _,p in table.clone(flight.pilots) do
+                if p.kind=="bot" and flight.pilots[p.key]==p then
+                    heartbeat:Wait()
+                    if stage~=pending then return end
+                    flight:remove(p,"round_end")
+                    bots.brains[p.id]=nil
+                end
+            end
+        end
+    end
+    local function finishStage(dest)
         local pending=stage
+        if not pending then return {} end
+        while pending.dest==dest and not pending.done do heartbeat:Wait() end
         stage=nil
-        if not pending then return end
-        if pending.dest~=destination then
+        if pending.dest~=dest or pending.failed then
             for item,source in pending.moved do
                 if item.Parent then item.Parent=source end
             end
+            for item,receiver in pending.shells do
+                move(receiver,item)
+                receiver.Parent=shelf
+                spare[item]=receiver
+            end
+            return {}
         end
+        for item,receiver in pending.shells do
+            move(item,receiver)
+            item.Parent=shelf
+            receiver.Name=item.Name
+            item.Name="Vacant_"..receiver.Name
+            spare[receiver]=item
+        end
+        return pending.arriving
     end
     function rounds:prepareRoom(room)
         local dest=if room=="Snow" then "Town" else room
         local old=workspace:GetAttribute("ActiveMap")
         if not dest or old==dest or stage and stage.dest==dest then return end
-        cancelStage(nil)
+        if stage then finishStage(nil) end
         flight:hold(true)
-        local pending={dest=dest,moved={},arriving={}}
+        local pending={old=old,dest=dest,moved={},arriving={},shells={},retire=self.stagedRoster}
         stage=pending
-        task.delay(1.28,function()
+        task.delay(1.16,function()
             if stage~=pending then return end
-            local from=if old=="Lab" then flight.room else shelf.Lab.Arena
-            local target=if old=="Lab" then shelf.Lab.Arena else flight.room
-            local batches={}
-            -- Ceiling ducts and the display boards are away from the
-            -- outdoor shot. Leave the play equipment in CityToys alone.
-            local citySource=if old=="Town" then flight.room else shelf.Town.Arena
-            for _,name in {"Ducts","ClassroomDecor"} do
-                local item=citySource:FindFirstChild(name)
-                if item then
-                    table.insert(batches,{item,#item:GetDescendants(),citySource,
-                        if old=="Town" then shelf.Town.Arena else flight.room})
-                end
-            end
-            for _,item in from:GetChildren() do
-                if not item:IsA("Model") or item:GetAttribute("SeatedAvatar") or item.Name=="CityToys"
-                    or item.Name=="Lab shell" or item.Name=="North courtyard" or item.Name=="Dry ice"
-                    or item.Name=="Eruption kit" or item.Name=="Habitat" then continue end
-                local n=#item:GetDescendants()
-                if n>=45 then table.insert(batches,{item,n}) end
-            end
-            table.sort(batches,function(a,b) return a[2]>b[2] end)
-            local tally=0
-            for _,pair in batches do
-                if stage~=pending or self.engine.phase~="COUNTDOWN" then return end
-                local item,source,goal=pair[1],pair[3] or from,pair[4] or target
-                if item.Parent==source then
-                    pending.moved[item]=source
-                    if goal==flight.room then pending.arriving[item]=true end
-                    item.Parent=goal
-                    tally+=pair[2]
-                end
-                if tally>=1560 then
-                    game:GetService("RunService").Heartbeat:Wait()
-                    tally=0
-                end
+            flight.active=false
+            local ok,err=pcall(prepare,pending)
+            pending.done=true
+            if not ok then
+                pending.failed=true
+                warn("Reverting staged scenery before room switch",err)
             end
         end)
     end
@@ -104,8 +173,8 @@ function Rotation.attach(rounds,refresh)
             self.tripReadyAt=os.clock()+1.8
         end
         local dest=if room=="Snow" then "Town" else room
-        local parked=stage and stage.dest==dest and stage.arriving or {}
-        cancelStage(dest)
+        local staged=stage~=nil and stage.dest==dest
+        local parked=finishStage(dest)
         self.ballot,self.mask=ballot.deal(rng,self.mask)
         self.rings.ballot=self.ballot
         if workspace:GetAttribute("ActiveRoom")==room then return mode end
@@ -133,7 +202,10 @@ function Rotation.attach(rounds,refresh)
             return mode
         end
         for _,p in table.clone(flight.pilots) do
-            if flight.pilots[p.key] then flight:remove(p,"round_end") end
+            if flight.pilots[p.key]==p then
+                flight:remove(p,"round_end")
+                if staged then heartbeat:Wait() end
+            end
         end
         flight.padReservations,flight.landingQueues={},{}
         bots.brains={}
@@ -144,7 +216,23 @@ function Rotation.attach(rounds,refresh)
         for _,attr in {"LabStart","GerbilMove","GerbilMood","EruptionAt","CloudUntil","CloudAt","CloudReadyAt"} do
             flight.room:SetAttribute(attr,nil)
         end
-        if old=="Town" then winterProps() end
+        if old=="Town" then
+            winterProps()
+            if staged then heartbeat:Wait() end
+        end
+        -- Transfer the small remaining landmarks separately. Keep shared
+        -- names (especially CityToys) together across the room cut.
+        if staged then
+            local lab=if old=="Lab" then flight.room else shelf.Lab.Arena
+            for _,name in {"Habitat","Dry ice","Eruption kit"} do
+                local item=lab:FindFirstChild(name)
+                if item then
+                    if old=="Lab" then item.Parent=shelf.Lab.Arena
+                    else parked[item]=true;item.Parent=flight.room end
+                    heartbeat:Wait()
+                end
+            end
+        end
         for _,model in flight.town do
             for _,part in model:GetChildren() do
                 if not parked[part] then part.Parent=shelf[old][model.Name] end
@@ -152,17 +240,20 @@ function Rotation.attach(rounds,refresh)
             move(shelf[dest][model.Name],model)
             model:SetAttribute("StaticDescendantCount",expected[dest][model.Name])
         end
+        if staged then heartbeat:Wait() end
         if dest=="Town" then winterProps() end
         workspace:SetAttribute("ActiveRoom",room)
         settings.apply(dest)
         workspace:SetAttribute("ActiveMap",dest)
+        if staged then heartbeat:Wait() end
         flight:loadRoom()
         self.combat.eraser=flight.room:FindFirstChild("ChalkEraser",true)
         refresh()
+        if staged then heartbeat:Wait() end
         local grid=routes.new(flight)
         bots.routes=grid
         task.defer(function() if grid==bots.routes then grid:buildTown() end end)
-        return mode
+        return mode,staged
     end
     rounds.enterMap=enter
 end

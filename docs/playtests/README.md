@@ -1,5 +1,7 @@
 # Playtests
 
+- [2026-12-19 Staged room transfers in ThreeMaps](2026-12-19-staged-room-transfers.md)
+
 - [2026-12-18 Flight Lab winner entrance](2026-12-18-lab-podium.md)
 
 - [2026-12-15 Weather discoveries in FlightTest](2026-12-15-weather-awards.md)

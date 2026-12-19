@@ -20,6 +20,27 @@ return function(expected)
     if not lab then
         assert(not room:GetAttribute("CloudUntil") and not room:GetAttribute("EruptionAt"))
     end
+    -- Both sides of a transfer must still have the original direct children.
+    local shelf=game.ReplicatedStorage.MapShelf
+    local town=if lab then shelf.Town.Arena else room
+    local science=if lab then room else shelf.Lab.Arena
+    for _,where in {room,shelf.Town.Arena,shelf.Lab.Arena} do
+        local groups=0
+        for _,v in where:GetChildren() do
+            assert(not v.Name:match("^Arriving_"),"unfinished room transfer")
+            if v.Name=="CityToys" then groups+=1 end
+        end
+        assert(groups==(if where==town or where==science then 1 else 0),"wrong toys")
+    end
+    for _,shell in shelf:GetChildren() do
+        if shell.Name:match("^Vacant_") then assert(#shell:GetChildren()==0,"stranded scenery") end
+    end
+    assert(town.CityToys:FindFirstChild("MonorailTrain"))
+    assert(town.CityToys:FindFirstChild("desk-hangar"))
+    assert(town.CityToys:FindFirstChild("car-taxi"))
+    assert(#town.CityToys:GetChildren()>14000 and #town.Ducts:GetChildren()>2800)
+    assert(#science["Clear tubes"]:GetChildren()>5800)
+    assert((#workspace.CityRug:GetChildren()>0)==not lab)
     local pilots,students={},{}
     for _,p in workspace.Planes:GetChildren() do
         assert(not pilots[p.Name],"duplicate pilot")
@@ -36,6 +57,22 @@ return function(expected)
     end
     assert(#workspace.SpeedPickups:GetChildren()==20)
     assert(#workspace.Planes:GetChildren()==12 and count==12,"wait for full roster")
+    if run:IsServer() then
+        local state=game.ServerStorage.MatchStatus:Invoke()
+        assert(state.phase=="ACTIVE")
+        local teams={["team:1"]=0,["team:2"]=0}
+        for id in pilots do
+            local p=assert(state.participants[id],"unbound plane "..id)
+            assert(p.present and p.lifeId,"missing pilot life "..id)
+            assert(workspace.Planes[id]:GetAttribute("Team")==(p.teamId or ""),"team label mismatch")
+            if state.mode=="FFA" then
+                assert(not p.teamId,"stale team")
+            else
+                teams[p.teamId]+=1
+            end
+        end
+        if state.mode~="FFA" then assert(teams["team:1"]==6 and teams["team:2"]==6,"unbalanced transfer") end
+    end
     if run:IsClient() then
         local winter=workspace:FindFirstChild("SnowDay")
         local heaters=workspace:FindFirstChild("SnowHeaters")
