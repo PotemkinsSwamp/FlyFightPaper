@@ -1,13 +1,13 @@
--- Your own hangar's furniture (Alan 2026-12-18, docs/decisions/2026-12-18-hangar-you-can-look-around.md and
+-- Every pilot's hangar furniture (Alan 2026-12-18, docs/decisions/2026-12-18-hangar-you-can-look-around.md and
 -- docs/plan/DESK-HANGAR-OVERHAUL-PLAN.md). The hangar is 95 studs long with the plane parked 35 from its back wall, so
--- the desk camera (24 behind the plane) sits inside it. Built the first time you park and kept from then on (through the
--- launch throw and when you fly back in); the words on them refresh while you are parked.
+-- the desk camera sits inside it. Built for each occupied desk and kept through the
+-- launch throw and when you fly back in. Only the local mechanic waves and has a sign.
 -- Left a cork board of today's goals (tap: Missions), right a pegboard with a clipboard page of the plane on the desk (its
 -- name, Health and Lift on the Pit stop sheet's scale) and two crayons on hooks, like the picture Alan picked
 -- (.planning/hangar-look/boards-concept-on-screenshot.png); and the toy mechanic (tap: the Pit stop sheet). They only
 -- show when the place holds Assets.HangarBoards (Cork, Pegboard, Clipboard: free Creator Store models 6798421007,
--- 17236013245, 9329135728; .planning/hangar-look/prep-boards.lua), which no place or project file does yet. Only their
--- owner sees them so far (the plan: every hangar's, for everyone).
+-- 17236013245, 9329135728; .planning/hangar-look/prep-boards.lua).
+
 local Root = game.ReplicatedStorage:WaitForChild("FlyFightPaper")
 local Assets = require(Root.Shared.UIAssets)
 local PaperUI = require(script.Parent.PaperUI)
@@ -23,30 +23,30 @@ local function say(text) return require(Root.Shared.TouchWords).say(text, requir
 
 local HangarWalls = {}
 
-local BOARD, TALL = 29, 21 -- each board's width and height (taller than the models: room for words big enough to read from the desk)
-local PPS = 40 -- picture pixels per stud on the paper
+local BOARD, TALL = 29, 25.6 -- each board's width and height (taller than the models: room for words big enough to read from the desk)
+local PPS = 26 -- keep the largest handwriting under TextScaled's 100-pixel ceiling
 local RED, BLUE, YELLOW, GREEN = Color3.fromRGB(215, 45, 40), Color3.fromRGB(40, 95, 205), Color3.fromRGB(240, 185, 30), Color3.fromRGB(45, 160, 75)
 local PURPLE = Color3.fromRGB(165, 49, 226) -- (the middle slip's pins: the picture's yellow pin vanishes on golden cork)
 local HONEY, CORK = Color3.fromRGB(222, 156, 84), Color3.fromRGB(232, 178, 104) -- the cork's wood frame and its face
 local TAN, RIM = Color3.fromRGB(236, 176, 104), Color3.fromRGB(226, 156, 84) -- the pegboard's face and its rim
-local FADED = Color3.fromRGB(150, 140, 132)
-local TITLE = { w = 20, h = 4.4, x = 0, y = 6.45, size = 124 } -- the cork's title slip (studs; words in pixels)
-local GOAL = { w = 25, h = 3.9, top = 2.2, gap = 0.35, size = 96 } -- each goal's slip, the first one's middle `top` up
-local MARGIN, PROGRESS = 1.1, 7 -- a slip's clear margin inside its torn edge and its progress column (studs)
-local CLIP = { w = 18.5, h = 17, x = -3.35 } -- the clipboard (studs), its middle left of the pegboard's
+local FADED = Color3.fromRGB(136, 124, 114)
+local TITLE = { w = 22, h = 4.85, x = 0, y = 8.05, size = 97 } -- the cork's title slip (studs; words in pixels)
+local GOAL = { w = 25.2, h = 4.83, top = 2.81, gap = 0.5, size = 90 } -- each goal's slip, the first one's middle `top` up
+local MARGIN, PROGRESS = 1.2, 7.5 -- a slip's clear margin inside its torn edge and its progress column (studs)
+local CLIP = { w = 20.1, h = 21, x = -2.75 } -- the clipboard (studs), its middle left of the pegboard's
 -- The clipboard's page is the Pit stop sheet's notebook paper (assets/ui/hangarshelf/ready/stats-paper.png, 720 x 800),
 -- shown from `top` down at the page's width. In the picture's own pixels: the red margin line and the torn right edge
 -- (words stay between `left` and `right`), its ruled lines' fall to the right (`slope`, degrees), and the ruled lines the
 -- name and the two rows stand on (their heights halfway across).
-local SHEET = { w = 720, h = 800, top = 150, left = 122, right = 678, slope = 1.95, title = 266, rows = { 431, 597 } }
-local NAME, ROW, CELL, GAP, DROP = 112, 84, 66, 5, 0.27 -- words and crayon cells (the picture's pixels); a line of words' box ends `DROP` of its size under its ruled line
+local SHEET = { w = 720, h = 800, top = 155, left = 116, right = 677, slope = 1.95, title = 345, rows = { 513, 681 } }
+local NAME, ROW, CELL, GAP, DROP = 152, 139, 50, 5, 0.27 -- words and crayon cells (the picture's pixels); a line of words' box ends `DROP` of its size under its ruled line
 local CELLS = 5
 -- The toy mechanic's height to the top of his head, and his sign's paper (studs; words in pixels). Where they and the
 -- boards go is Astra's layout: the frames workshop() returns.
 local GUY_TALL = 13
-local SIGN = { w = 11.4, h = 6, size = 100 }
+local SIGN = { w = 11.1, h = 5.8, size = 62 }
 local FLOOR = 0.3 -- the hangar's card floor above its box's bottom
-local WOOD = Color3.fromRGB(233, 192, 140) -- his sign's craft stick
+
 -- What his sign says, one line at a time (each says what a tap does), a new one every WORDS_EVERY seconds.
 -- (two short lines each, so every one is written at the same big size)
 local LINES = { "Change planes?\nClick me.", "New weapons?\nClick me.", "Pit stop?\nClick me." }
@@ -128,6 +128,8 @@ end
 -- Words in crayon (PaperUI.ink), shrinking to fit their box.
 local function write(parent, name, text, x, y, w, h, size, align)
 	local label = PaperUI.ink(parent, name, text, x, y, w, h, size, align or Enum.TextXAlignment.Left)
+	-- The ink is already bold. A thick edge closes up the small letters from across the desk.
+	label:FindFirstChildOfClass("UIStroke").Thickness = size * 0.009
 	label.TextWrapped, label.TextScaled = true, true
 	local cap = Instance.new("UITextSizeConstraint")
 	cap.MaxTextSize, cap.Parent = size, label
@@ -166,7 +168,7 @@ end
 -- loadout board, his sign at his waist, spots kept for later benches and posters). Astra 6.3's design from plain parts
 -- (order, notes, plan and previews: .planning/hangar-look/workshop/): manila card walls about 9 studs in from the paper
 -- sides, turned 3 degrees toward the runway ahead of the plane, pencil rails, wooden feet, a ruler, a tool rack, a red
--- tool tote on the left, and the sign's little wooden holder. 130 parts.
+-- tool tote on the left, and the sign's little wooden holder. The folded ends meet the paper sleeve.
 local workshop
 do
 	-- floor.LookVector points toward the runway. Frames face the aisle with -Z.
@@ -177,20 +179,27 @@ do
 		local V, C, turn, rad = Vector3.new, CFrame.new, CFrame.Angles, math.rad
 		local rgb, mat = Color3.fromRGB, Enum.Material
 		local block, round, wedge = Enum.PartType.Block, Enum.PartType.Cylinder, Enum.PartType.Wedge
-		local angle, startZ, endZ, tailZ = rad(3.25), 6, 59.1, -28
-		local innerX, height, thickness, tailHeight = 41.55, 24.2, 0.68, 20
-		local boardY, goalsZ, loadoutZ = 13.15, 40.65, 42.9
+		-- Distances forward from the parked plane. The stripe starts at 49.14, the mouth is at 60
+		-- and the moving back plate's inside face is at -33.37 on the 95-stud sleeve.
+		local angle, startZ, endZ, tailZ = rad(3.25), 6, 48.4, -33.15
+		local innerX, height, thickness, tailHeight = 41.55, 30.1, 0.68, 20
+		local boardY, goalsZ, loadoutZ = 16.15, 31.9, 32.65
 		local skirting, batten, rail = 2.32, 1.12, 1.64
 		local benchZ, benchDepth, posterY = -6, 5.4, 14.4
 		local badgeY, toolZ = 19, -21
-		local manX, manZ, manTurn = 38.35, 13.45, 110
-		local signX, signZ, signY, signTurn = 33.68, 8.35, 3.66, 99
-		local trayX, trayZ, trayYaw, trayScale = -38.6, 10.6, -71, 0.77
+		local manX, manZ, manTurn = 38.9, 14.9, 110
+		local signX, signZ, signY, signTurn = 34.15, 8.55, 3.48, 106
+		local trayX, trayZ, trayYaw, trayScale = -38.4, 11.1, -71, 0.74
 		local trayW, trayD, trayH = 12.8, 6.4, 3.7
 		local length = (endZ - startZ) / math.cos(angle)
 		local rearX = innerX + length * math.sin(angle)
-		local card, wood, flat = mat.SmoothPlastic, mat.Wood, mat.SmoothPlastic -- (Astra drew Cardboard: in the game's light Roblox's Cardboard turns the cream card olive-brown)
-		local straw, honey, edge = rgb(249, 221, 169), rgb(211, 148, 86), rgb(150, 89, 51)
+		-- The side sheets end under the same flat of the vault. Inside profile measured from
+		-- the uploaded shell (desk-hangar/doors/mesh-faces.txt), relative to the card floor.
+		local function ceiling(x)
+			return 32.867 + (44.484 - x) * (38.095 - 32.867) / (44.484 - 37.83)
+		end
+		local card, wood, flat = mat.Plaster, mat.Wood, mat.SmoothPlastic
+		local straw, honey, edge = rgb(255, 221, 176), rgb(211, 148, 86), rgb(150, 89, 51)
 		local blue, lip, line = rgb(75, 141, 158), rgb(39, 87, 110), rgb(195, 226, 213)
 		local yellow, lead, pink = rgb(246, 178, 55), rgb(52, 54, 67), rgb(224, 105, 96)
 		local brass, ferrule = rgb(246, 190, 87), rgb(143, 159, 165)
@@ -266,11 +275,32 @@ do
 				put("Manila", V(width, h, thickness), at * C(0, h / 2, thickness / 2), tint, card)
 				put("Sill", V(width, skirting, 0.18), at * C(0, skirting / 2, -0.09), blue, card)
 				put("Pinstripe", V(width, 0.18, 0.06), at * C(0, skirting - 0.32, -0.2), line, flat)
-				put("Fold", V(width, 0.38, 1.38), at * C(0, 0.19, -0.66), lip, wood)
+				put("Fold", V(width, 0.84, 1.38), at * C(0, 0.42, -0.66), lip, wood)
 			end
-			run(front(length / 2, 0, 0), length, height, straw)
-			run(back((tailZ + startZ) / 2, 0, 0), startZ - tailZ, tailHeight,
-				left and rgb(235, 196, 143) or rgb(243, 207, 155))
+			-- Tuck the cut edges just inside the roof. One sloping cut follows the wall's
+			-- turn. Fold both ends out to the sleeve so even an open back hides the void.
+			local high = ceiling(rearX) + 0.25
+			local rise = ceiling(innerX) - ceiling(rearX)
+			run(front(length / 2, 0, 0), length, high, straw)
+			put("SlopedCut", V(thickness, rise, length),
+				front(length / 2, high + rise / 2, -thickness / 2) * turn(0, side * math.pi / 2, 0), straw, card, wedge)
+			run(back((tailZ + startZ) / 2, 0, 0), startZ - tailZ, high,
+				left and rgb(255, 216, 174) or rgb(255, 219, 178))
+
+			local function closeEnd(z, x)
+				local tint = rgb(246, 206, 153)
+				local top = ceiling(x)
+				for _, corner in { {44.484, 32.867}, {49.428, 26.903}, {52.472, 20.431}, {53.5, 13.7} } do
+					local nextX, y = corner[1], corner[2]
+					local span = nextX - x
+					local base = floor * C(side * ((x + nextX) / 2 + 0.11), 0, -z) * turn(0, -side * math.pi / 2, 0)
+					put("EndFold", V(thickness, y + 0.18, span), base * C(0, (y + 0.18) / 2, 0), tint, card)
+					put("EndCut", V(thickness, top - y, span), base * C(0, (top + y) / 2 + 0.18, 0), tint, card, wedge)
+					x, top = nextX, y
+				end
+			end
+			closeEnd(endZ - thickness / 2, innerX)
+			closeEnd(tailZ + thickness / 2, rearX)
 			put("RearBinding", sizes.RearBinding,
 				back((tailZ + startZ) / 2, tailHeight, -0.26), honey, wood)
 
@@ -284,7 +314,7 @@ do
 						* turn(0, math.pi / 2, 0), brass, flat, round)
 				end
 			end
-			post(back(tailZ + 0.52, 0, 0), tailHeight)
+			post(back(tailZ + sizes.Foot.X / 2, 0, 0), tailHeight) -- the whole foot clears the swinging back plate
 			post(front(0, 0, 0), height)
 			post(front(length - 0.42, 0, 0), height)
 
@@ -377,7 +407,9 @@ do
 		local stand = mounts.sign * C(0, -signY, 0)
 		put("TicketFoot", sizes.TicketFoot, stand * C(0, 0.23, 0), honey, wood)
 		put("TicketStem", sizes.TicketStem, stand * C(0, 1.93, 0.29), edge, wood)
-		put("TicketLip", sizes.TicketLip, stand * C(0, signY - 3, 0), blue, wood)
+		put("TicketLip", sizes.TicketLip, stand * C(0, signY - SIGN.h / 2, 0), blue, wood)
+		-- The paper only draws on the front. Give it a stiff card back visible from the runway.
+		put("TicketBack", V(SIGN.w - 1.1, SIGN.h - 0.55, 0.2), mounts.sign, cream, card)
 		return mounts
 	end
 end
@@ -392,11 +424,11 @@ do
 	local DENIM = Color3.fromRGB(52, 98, 190)
 	local PEAK = Color3.fromRGB(42, 80, 161)
 	local SHIRT = Color3.fromRGB(255, 228, 165)
-	local WOOD = Color3.fromRGB(233, 192, 140)
+	local WOOD = Color3.fromRGB(255, 207, 158)
 	local SOLE = Color3.fromRGB(178, 117, 65)
 	local CHEEK = Color3.fromRGB(236, 138, 128)
 	local YELLOW = Color3.fromRGB(240, 185, 30)
-	local STEEL = Color3.fromRGB(142, 148, 160)
+	local STEEL = Color3.fromRGB(94, 108, 134)
 	local BARE = Color3.fromRGB(246, 202, 139)
 	local EDGE = Color3.fromRGB(193, 133, 79)
 	local FADED = Color3.fromRGB(91, 137, 211)
@@ -650,6 +682,33 @@ function HangarWalls.new(playerGui, api)
 		return p, gui, paper, px
 	end
 
+	-- When a pilot has no shared goals, pin up a flight doodle. No invented progress.
+	local function flightSketch(room)
+		local p, gui, paper, px = slip(room, "FlightSketch", onCork(room, 0, -2.6, -2), 23, 13.8, 1)
+		local function stroke(colour, x1, y1, x2, y2, weight)
+			local a, b = Vector2.new(x1, y1) * px, Vector2.new(x2, y2) * px
+			local mid, delta = (a + b) / 2, b - a
+			local w, h = delta.Magnitude + weight, weight
+			crayonLine(paper, colour, mid.X - w / 2, mid.Y - h / 2, w, h).Rotation = math.deg(math.atan2(delta.Y, delta.X))
+		end
+		-- Two folded wings and the crease, with a loop of dashed crayon behind the tail.
+		stroke(BLUE, 0.41, 0.39, 0.88, 0.18, 12)
+		stroke(BLUE, 0.88, 0.18, 0.69, 0.76, 12)
+		stroke(BLUE, 0.69, 0.76, 0.56, 0.52, 12)
+		stroke(BLUE, 0.56, 0.52, 0.41, 0.39, 12)
+		stroke(BLUE, 0.56, 0.52, 0.88, 0.18, 9)
+		stroke(BLUE, 0.56, 0.52, 0.54, 0.68, 9)
+		stroke(BLUE, 0.54, 0.68, 0.61, 0.62, 9)
+		for _, dash in { {0.1, 0.72, 0.16, 0.74}, {0.2, 0.72, 0.25, 0.66}, {0.27, 0.6, 0.26, 0.52},
+			{0.23, 0.49, 0.19, 0.53}, {0.18, 0.59, 0.2, 0.65}, {0.25, 0.72, 0.3, 0.77},
+			{0.34, 0.78, 0.39, 0.75}, {0.43, 0.71, 0.48, 0.64} } do
+			stroke(RED, dash[1], dash[2], dash[3], dash[4], 10)
+		end
+		pin(p, p.CFrame * CFrame.new(10, 5.5, 0), BLUE, 1.2)
+		pin(p, p.CFrame * CFrame.new(-10, 5.5, 0), GREEN, 1.2)
+		room.slips = { p, gui }
+	end
+
 	-- The goals: three wide slips stacked under the title, the goal written on the left, its progress in a column on the
 	-- right (crayon tallies up to 10, a box for a one-off, "120 / 350" beyond, a gold star once done); a big pin at each
 	-- slip's left end and a small one at its right.
@@ -657,37 +716,40 @@ function HangarWalls.new(playerGui, api)
 		for _, g in room.slips do g:Destroy() end
 		room.slips = {}
 		local list = room.list or {}
+		if #list == 0 then flightSketch(room); return end
 		for i = 1, math.min(3, #list) do
 			local m = list[i]
 			local w, h = GOAL.w, GOAL.h
 			local at = onCork(room, 0, GOAL.top - (i - 1) * (h + GOAL.gap), ({ -0.8, 0.6, -0.4 })[i])
 			local p, gui, paper, px = slip(room, "Goal" .. i, at, w, h, i - 1)
-			local column = PROGRESS * PPS -- the progress column's width, inside the paper's right margin
-			local inset = MARGIN * PPS
-			local tall = GOAL.size * 1.25
-			local words = write(paper, "Words", Missions.describe(m), inset * 1.6, px.Y * 0.1, px.X - 2.6 * inset - column, px.Y * 0.8, GOAL.size)
-			words.TextYAlignment, words.TextTruncate = Enum.TextYAlignment.Center, Enum.TextTruncate.AtEnd
-			words:FindFirstChildOfClass("UITextSizeConstraint").MinTextSize = GOAL.size * 0.5 -- (a very long goal ends "..." rather than shrink past reading: the Missions screen has it whole)
 			local now, target = Missions.counts(m)
+			-- A star or check box needs less room than a count. Leave the rest for the goal.
+			local column = ((now >= target or target == 1) and 4 or PROGRESS) * PPS
+			local inset = MARGIN * PPS
+			local tall = px.Y * 0.82
+			local text = Missions.describe(m):gsub(" in one match", "\nin one match")
+			local words = write(paper, "Words", text, inset * 1.83, px.Y * 0.085, px.X - 3.34 * inset - column, px.Y * 0.84, GOAL.size)
+			words.TextYAlignment, words.LineHeight = Enum.TextYAlignment.Center, 0.9
 			local cx, cy = px.X - inset - column / 2, px.Y / 2 -- the column's middle
 			if now >= target then
-				image(paper, "Star", Assets.results.goldStar, cx - 50, cy - 47, 100, 94, 8)
+				image(paper, "Star", Assets.results.goldStar, cx - 34, cy - 32, 68, 64, 8)
 			elseif target == 1 then
-				local tick = frame(paper, "Box", cx - 32, cy - 32, 64, 64, 3)
+				local tick = frame(paper, "Box", cx - 22, cy - 22, 44, 44, 3)
 				local edge = Instance.new("UIStroke")
-				edge.Color, edge.Thickness, edge.Parent = PaperUI.INK, 6, tick
+				edge.Color, edge.Thickness, edge.Parent = PaperUI.INK, 4, tick
 			elseif target <= 10 then
-				local step = math.min(30, column / target)
+				local step = math.min(20, column / target)
 				for k = 1, target do
-					local mark = write(paper, "Tally" .. k, "|", cx + (k - 1 - (target - 1) / 2) * step - 15, cy - 50, 30, 100, 90, Enum.TextXAlignment.Center)
+					local mark = write(paper, "Tally" .. k, "|", cx + (k - 1 - (target - 1) / 2) * step - 10, cy - 35, 20, 70, 65, Enum.TextXAlignment.Center)
 					if k > now then mark.TextColor3 = FADED; mark:FindFirstChildOfClass("UIStroke").Color = FADED end
 				end
 			else
-				write(paper, "Count", PaperUI.commas(now) .. " / " .. PaperUI.commas(target), cx - column / 2, cy - tall / 2, column, tall, GOAL.size, Enum.TextXAlignment.Center)
+				local progress = PaperUI.commas(now) .. " / " .. PaperUI.commas(target)
+				write(paper, "Count", progress, cx - column / 2, cy - tall / 2, column, tall, GOAL.size, Enum.TextXAlignment.Center)
 			end
 			local colour = ({ BLUE, PURPLE, GREEN })[i]
-			pin(room.folder, p.CFrame * CFrame.new(w / 2 - 0.5, h / 2 - 1, 0), colour, 1.3)
-			pin(room.folder, p.CFrame * CFrame.new(-(w / 2 - 0.45), 0.3, 0), colour, 0.9)
+			pin(p, p.CFrame * CFrame.new(w / 2 - 0.85, h / 2 - 0.86, 0), colour, 1.05)
+			pin(p, p.CFrame * CFrame.new(-(w / 2 - 0.65), 0.3, 0), colour, 0.9)
 			table.insert(room.slips, p)
 			table.insert(room.slips, gui)
 		end
@@ -719,8 +781,8 @@ function HangarWalls.new(playerGui, api)
 		table.insert(guis, gui)
 		local words = write(paper, "Words", "Today's goals", px.X * 0.08, px.Y * 0.03, px.X * 0.84, px.Y * 0.74, TITLE.size, Enum.TextXAlignment.Center)
 		words.TextYAlignment = Enum.TextYAlignment.Bottom
-		crayonLine(paper, RED, px.X * 0.18, px.Y * 0.74, px.X * 0.64, 14).Rotation = -1.5
-		pin(folder, title.CFrame * CFrame.new(TITLE.w / 2 - 0.9, TITLE.h / 2 - 0.5, 0), RED, 1.3)
+		crayonLine(paper, RED, px.X * 0.18, px.Y * 0.74, px.X * 0.64, 9).Rotation = -1.5
+		pin(folder, title.CFrame * CFrame.new(TITLE.w / 2 - 1.1, TITLE.h / 2 - 0.8, 0), RED, 1.3)
 		pin(folder, title.CFrame * CFrame.new(-(TITLE.w / 2 - 0.7), -0.4, 0), RED, 1)
 		-- (a tap anywhere on the cork opens Missions: the mouse's ray must find the cork's part)
 		face.CanQuery = true
@@ -752,13 +814,13 @@ function HangarWalls.new(playerGui, api)
 		local clip, clipSize = copy("Clipboard", CLIP.w, CLIP.h)
 		clip:PivotTo(pegAt * CFrame.new(-CLIP.x, -0.2, -(front + clipSize.Z / 2 + 0.05)))
 		clip.Parent = folder
-		crayon(folder, pegAt * CFrame.new(-9.6, 4, -(front + 0.85)), RED)
-		crayon(folder, pegAt * CFrame.new(-9.6, -3.2, -(front + 0.85)), BLUE)
+		crayon(folder, pegAt * CFrame.new(-10.25, 7.15, -(front + 0.85)), RED)
+		crayon(folder, pegAt * CFrame.new(-10.25, 3, -(front + 0.85)), BLUE)
 		-- The page: a flat piece of its own on the clipboard's paper, upright, so its picture is cut at the page's edges (a
 		-- turned picture frame is never cut, and the paper's own faces would need a quarter turn).
 		local sheet = clip:FindFirstChild("Paper", true)
-		local pageSize = Vector2.new(CLIP.w - 1, sheet.Size.Z + 0.5) -- (wider than the model's paper: most of the board)
-		local pageAt = clip:GetPivot().Rotation + sheet.Position + clip:GetPivot().LookVector * 0.04 - clip:GetPivot().UpVector * 0.15
+		local pageSize = Vector2.new(CLIP.w - 1, sheet.Size.Z - 0.1) -- (wider than the model's paper: most of the board)
+		local pageAt = clip:GetPivot().Rotation + sheet.Position + clip:GetPivot().LookVector * 0.04 + clip:GetPivot().UpVector * 0.1
 		local pagePart = part(folder, "Page", Vector3.new(pageSize.X, pageSize.Y, 0.05), pageAt, Color3.new(1, 1, 1))
 		pagePart.Transparency = 1
 		gui, px = paperGui(playerGui, "HangarPlane", pagePart, Enum.NormalId.Front, pageSize)
@@ -782,6 +844,8 @@ function HangarWalls.new(playerGui, api)
 		end
 		local wide, mid = SHEET.right - SHEET.left, (SHEET.left + SHEET.right) / 2
 		local name = words("Name", "", SHEET.title, SHEET.left, wide, NAME, Enum.TextXAlignment.Center)
+		-- Leave room under the metal clip when a long name needs two ruled lines.
+		name.LineHeight = 0.94
 		local under = crayonLine(page, BLUE, 0, ruled(SHEET.title, mid) + 8 * s, 0, 12 * s)
 		under.Rotation = SHEET.slope
 		name:GetPropertyChangedSignal("TextBounds"):Connect(function() -- (the crayon line is as long as the name)
@@ -860,7 +924,7 @@ function HangarWalls.new(playerGui, api)
 		end
 		-- (taps: the sign, and a clear pane in front of him, bigger than he is, facing the camera; they open the Pit stop
 		-- sheet in your own hangar, and in anyone's while your plane is parked in it)
-		local pane = part(folder, "MechanicTap", Vector3.new(GUY_TALL * 0.8, GUY_TALL * 1.15, 0.05), CFrame.lookAt(feet, Vector3.new(camera.X, feet.Y, camera.Z)) * CFrame.new(0, GUY_TALL * 0.55, -GUY_TALL * 0.3), Color3.new(1, 1, 1))
+		local pane = part(folder, "MechanicTap", Vector3.new(GUY_TALL * 0.8, GUY_TALL * 1.15, 0.05), CFrame.lookAt(feet, Vector3.new(camera.X, feet.Y, camera.Z)) * CFrame.new(0, GUY_TALL * 0.55, -GUY_TALL * 0.26), Color3.new(1, 1, 1))
 		pane.Transparency, pane.CanQuery = 1, true
 		table.insert(targets, pane)
 		for _, target in targets do

@@ -1,0 +1,10 @@
+Fixed both of Alan's outside concerns. The walls now meet the roof, close at both ends and sit 11 studs inside the striped rim.
+
+- [Outside before and after](.planning/hangar-look/ingame/before-after-outside.jpg)
+- [Desk before and after](.planning/hangar-look/ingame/before-after.jpg)
+- [Phone](.planning/hangar-look/ingame/final-phone.jpg) and [tablet](.planning/hangar-look/ingame/final-tablet.png)
+- [Bot's workshop](.planning/hangar-look/ingame/final-bot.png)
+
+**Recommended camera:** 77 degrees, 22.8 studs back, centered. The plane is only 2.4% narrower. The tablet adjustment is in [NOTES.md](.planning/hangar-look/ingame/NOTES.md).
+
+`HangarWalls.luau` compiles and all 12 rooms built successfully. Only that source file changed. Play testing, taps and launch checks remain with Claude. Nothing was saved, published or committed.
