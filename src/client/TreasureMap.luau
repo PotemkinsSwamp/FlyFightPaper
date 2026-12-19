@@ -128,8 +128,10 @@ function TreasureMap.new(playerGui, api)
 	giftDoor.ZIndex, giftDoor.Visible = 4, api.gift ~= nil -- (shown once MenuController opens the gift page with it)
 	-- While a daily gift waits the button wears the red mark: "!" for one, the count for more (Alan 2026-12-18: a gift
 	-- stays until claimed, and its door must be findable).
+	-- It sits on the button's left end: at the usual top right corner it covered the lighthouse stop's "50 Paper" (seen
+	-- in Play on a PC and a phone, 2026-12-18).
 	local giftFlag = PaperUI.bang(giftDoor, 40, 64)
-	giftFlag.ZIndex = 6
+	giftFlag.ZIndex, giftFlag.Position = 6, UDim2.new(0, 2, 0.5, 0)
 	local me = game:GetService("Players").LocalPlayer
 	local function giftCount()
 		local n = me:GetAttribute("GiftWaiting") or 0
