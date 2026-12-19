@@ -8,7 +8,7 @@ Claude's own smaller calls waiting for Alan's review live in [STATE](../../state
 
 - [2026-12-19 Steam: the plane's nose follows the cursor closer than on Roblox](2026-12-19-steam-nose-follows-closer.md)
 - [2026-12-19 Steam sells looks, boosts and Paper packs only; parts are reached by leveling up](2026-12-19-steam-sells-looks-boosts-and-paper-only.md)
-- [2026-12-19 The menu's hangar scene becomes the workshop](2026-12-19-hangar-scene-becomes-the-workshop.md)
+- [2026-12-19 The menu's hangar scene becomes the workshop: built as a 3D showroom, stats on an easel](2026-12-19-hangar-scene-becomes-the-workshop.md)
 - [2026-12-18 Steam: quitting always asks; the starter pack's own note (its parts-for-Stamps ruling was taken back)](2026-12-18-steam-parts-early-for-stamps.md)
 - [2026-12-18 Steam's shop: a coin, not dollar prices; the European age rating doesn't matter](2026-12-18-steam-coin-not-dollars.md)
 - [2026-12-18 Steam: "Invite a friend" goes, a picture is back in its place](2026-12-18-steam-no-invites.md)

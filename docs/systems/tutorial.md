@@ -115,6 +115,8 @@ right side, left side (tilted 3 degrees) or bottom middle until the step or tip 
 the desk. On a phone the lesson note turns 560 x 400 at a side. Seen in Studio at phone size (bottom and right spots,
 both shapes); match tips and Range notes not yet seen (an account that has seen them all doesn't get them). Not yet
 seen by Alan.
+**The Hangar Tour's first steps point at the showroom since 2026-12-19 (not yet played):** "This is your Hangar. Your planes hang on the board.", "Click the glowing plane to pick it." (hint: "Click the plane in the bright frame."); the name step lights the easel's name and pencil. The words are Claude's, replacing the cubby ones; Alan's to change.
+
 **Flight School, Combat School, the Hangar Tour and the Training board approved by Alan 2026-10-22**
 ([decision](../decisions/2026-10-22-tutorials-approved.md)). **Match Tips built 2026-10-23, not yet seen by Alan**:
 nine one-line tips in real matches, each once (saved), a small sticky note under the match strip, gone after 6 s or

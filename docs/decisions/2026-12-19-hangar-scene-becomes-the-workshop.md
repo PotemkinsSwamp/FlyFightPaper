@@ -33,6 +33,19 @@ The pictures are painted over a real editor shot of plain blocks at real sizes i
 ([block-in and both pictures](../../.planning/hangar-scene/showroom-blockin-a-b.jpg)): A, stats on the easel; B, stats
 as a flat paper on the screen. Block-in numbers, in the hangar's own frame (floor = 0, doors at 47.5 behind the desk
 spot): camera 4 right of centre, 20 up, 62 from the doors, aimed at a point 8.5 up on the doors, lens 50; stand 26.5
-from the doors; pegboard 74 x 27, its middle 20 up; hung planes at 0.72 size, 14 apart. Waiting on his pick.
+from the doors; pegboard 74 x 27, its middle 20 up; hung planes at 0.72 size, 14 apart.
+
+## His pick and what was built (2026-12-19)
+He picked A, the stats on the easel, and asked for it built with Astra doing the look and Claude the code. Built the
+same night as a room of its own, not the match's hangar ([system page](../systems/planes-and-hangar.md); his words and
+the checks: [playtest](../playtests/2026-12-19-hangar-showroom-first-plays.md)). His rulings on the built room:
+- The wheel and the plane are grabbed separately; a let-go plane goes back to how it sat; the plane floats well clear
+  of the stand, bigger planes included.
+- The walls carry arts and crafts supplies, the things these planes, skins and trails would be made with.
+- The easel and the mechanic stand as a pair either side of the stand.
+- The mechanic holds the sign in both hands, no wrench.
+
+**Open, his to decide:** he read one skin showing on every loadout as broken. It is the game's rule (a skin belongs to
+the player, not to a loadout). A skin per loadout would be a new rule and a save change.
 
 Back to [decisions](README.md)

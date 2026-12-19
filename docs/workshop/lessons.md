@@ -2634,3 +2634,23 @@ Back to [HOME](../HOME.md)
   the mechanic's arrow sat beside him; the hidden PC version could not show it).
 - **One Highlight can do two jobs:** `HangarWalls`' `glow` lights a thing under the pointer and returns a blink for
   "something waits here"; the blink owns the light while it runs, then hands it back as the pointer left it.
+
+## A menu as a 3D room: the Hangar showroom (2026-12-19)
+- **Agree the idea in words before any concept picture of a new screen.** Five pictures (three takes, two closed-hangar
+  ones) and four reviewer passes went on layouts of an idea Alan had not agreed: each kept the flat menu's pieces and
+  stood them in a room, and he refused them all. One page of numbered beats got "I like the idea" at once.
+- **Block the room in from plain parts in the real place, photograph it, then have the picture painted over that.** A
+  concept over a real screenshot still cheats when the new pieces have no real size; real blocks, real planes and the
+  real mechanic at the menu's camera gave a picture that was then built almost as drawn.
+- **In Studio's editor, aim the camera through `screen_capture`'s own `camera_position` and `look_at_position`.**
+  Setting `CurrentCamera.CFrame` there keeps the place and quietly changes the aim.
+- **A plane you turn every frame is built as a flying plane** (`Aircraft.build(..., false)` on an anchored `Root`):
+  its pieces ride on welds, so a skin's own movement plays as in a match. The photo way (every piece anchored) is for
+  planes that stay put.
+- **A floating thing that can be turned over needs its height worked out from how it is turned** (its box's reach
+  downward), or its nose goes through the stand.
+- **Astra with a fixed function shape and its own preview tool** (`.planning/hangar-scene/build/`: `ORDER.md`,
+  `look.py`, `preview.lua`) built the room's look in two rounds while the logic was written beside it; neither waited
+  on the other, and the two halves met on the first Play.
+- **A tap sent right after closing an overlay is lost** (the Gift Calendar's X, then the menu's Hangar button): wait
+  for the overlay to go, or tap twice, before reading the miss as a fault.

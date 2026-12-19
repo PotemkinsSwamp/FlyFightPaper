@@ -17,11 +17,11 @@ Previous (marketing): [three clips final, page music next](handoff-2026-12-16-15
 
 [First Fold trails saved](handoff-2026-12-09-1629-trails-lane-first-fold-saved.md). Cloud version 1623 includes Dragon gold and ash, unpublished. Next check ordinary equipment with two players.
 
-[Current beta handoff](handoff-2026-12-19-0046-beta-lane-first-visit-tips-and-gift-door-built-hangar-scene-next.md)
+[Current beta handoff](handoff-2026-12-19-0258-beta-lane-hangar-showroom-built-his-look-and-skin-ruling-next.md)
 
-★ START HERE (beta): goal: the beta is ready to open to strangers. Last night's doors, Claim all, mechanic's light and daily gift rule were checked in Play and passed by Alan; the phone sheen, the Treasure Map's Daily gift door, the first visit's new order, four tips for a lost player and the first-buy Paper pack cards are built (1,042 tests pass, nothing saved). Next: the menu's hangar scene (the cubby screen before Customize) redone as the workshop, his ruling: concept pictures over a real screenshot first, his yes, then build. Holds: uploads, saves, publish, the testers' list, the shop and prices, new mechanics or numbers; never a Robux button.
+★ START HERE (beta): goal: the beta is ready to open to strangers. The Hangar's first page is now a 3D showroom, built with Astra (planes on a pegboard as real models, the picked one floating over a wheel you can grab, the mechanic holding Customize, stats on an easel, craft supplies on the walls); in First Fold's code, nothing saved. Next: Alan's ruling on skins (one skin shows on every loadout because a skin belongs to the player: keep it, or one per loadout as a new rule), then his look at the second round; then the Hangar Tour, phone size and the Hangar from a desk, none checked yet. Remove ServerStorage.ClaudePreview and ClaudeShowroomPreview before any save.
 
-Previous (beta): [doors, Claim all and the gift calendar built, Plays next](handoff-2026-12-18-2307-beta-lane-doors-claim-all-and-gift-calendar-built-plays-next.md)
+Previous (beta): [first visit, tips and gift door built](handoff-2026-12-19-0046-beta-lane-first-visit-tips-and-gift-door-built-hangar-scene-next.md)
 
 ★ START HERE (skins, small fixes): [Race Car and Shark Jet have their shadow back, skins that load in flight sit right](handoff-2026-12-16-0403-skins-lane-shadow-and-in-flight-skins-fixed.md). Next: one look in First Fold when main is next synced there. Holds: code into First Fold, saves, publishing.
 
