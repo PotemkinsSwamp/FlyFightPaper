@@ -17,7 +17,7 @@ export type Set = {
 	pick: (number?) -> (),
 	tab: ("loadouts" | "presets", { range: boolean? }?) -> (),
 	stand: Model, hover: CFrame, heroSize: number,
-	stats: (string, { Row }, string?) -> (),
+	stats: (string, { Row }, string?, boolean?) -> (),
 	spots: { [string]: Spot },
 	step: (number) -> (), sign: (string?) -> (),
 }
@@ -132,6 +132,188 @@ local function lamp(parent, at, reach, power, soft)
 	light.Parent = mount
 end
 
+-- The left shelf holds folding supplies. On the right, short lengths of
+-- ribbon unwind from the dowel and the paintbrushes stand bristle-up.
+local MINT, APRICOT, LILAC = rgb(106, 167, 148), rgb(215, 145, 100), rgb(162, 143, 177)
+local LINEN, SLATE = rgb(225, 206, 165), rgb(101, 110, 119)
+
+local function shelf(parent, at, width, depth)
+	part(parent, "Shelf", V(width, 0.35, depth), at * C(0, -0.175, -depth/2), BIRCH, nil, TIMBER)
+	for _, x in { -width*0.38, width*0.38 } do
+		part(parent, "Cleat", V(0.57, 1.65, 0.42), at * C(x, -1.07, -0.24), HONEY, nil, TIMBER)
+		part(parent, "Brace", V(0.42, 0.49, depth*0.86), at * C(x, -1.02, -depth*0.43)
+			* turn(rad(28), 0, 0), HONEY, nil, TIMBER)
+	end
+end
+
+local function cylinder(parent, name, at, height, diameter, tint, material)
+	return part(parent, name, V(height, diameter, diameter), at * UP, tint, ROUND, material)
+end
+
+local function ovalPart(parent, name, at, size, tint, material)
+	local p = part(parent, name, size, at, tint, nil, material)
+	local mesh = Instance.new("SpecialMesh")
+	mesh.MeshType, mesh.Parent = Enum.MeshType.Sphere, p
+end
+
+local function foldingShelf(parent, wall)
+	local ledge = wall * C(0, 0, -0.15)
+	shelf(parent, ledge, 13.6, 4.35)
+	for i, tint in { MINT, LINEN, APRICOT, LILAC, LINEN, rgb(152, 180, 190) } do
+		local tilt = ({ 2, -5, 3, 0, -3, 6 })[i]
+		part(parent, "DrawingPaper", V(6.4, 0.16, 3.55), ledge * C(-2.25, i*0.16-0.08, -2.09)
+			* turn(0, rad(tilt), 0), tint, nil, CARD)
+	end
+	local fold = ledge * C(-2.22,1.26,-2.16) * turn(0,rad(68),0)
+	part(parent, "PaperKeel", V(0.11,0.61,2.91), fold, LINEN, nil, CARD)
+	for side = -1, 1, 2 do
+		local wing = fold * turn(0,0,rad(side*18)) * turn(0,0,rad(-side*90)) * C(0,0.77,0)
+		part(parent, "TestFold", V(0.085,1.54,3.25), wing, rgb(243,222,177), Enum.PartType.Wedge, CARD)
+	end
+	local stick = ledge * C(2.53, 0, -2.25)
+	cylinder(parent, "GlueStick", stick * C(0, 1.36, 0), 2.72, 1.28, LINEN)
+	cylinder(parent, "GlueWrapper", stick * C(0, 1.27, 0), 1.13, 1.32, MINT, CARD)
+	cylinder(parent, "GlueCap", stick * C(0, 2.91, 0), 0.64, 1.38, APRICOT)
+	local ruler = ledge * C(-1, 3.22, -0.24) * turn(0, 0, rad(-8))
+	part(parent, "Ruler", V(10.3, 1.18, 0.18), ruler, BIRCH, nil, TIMBER)
+	for i = -9, 9 do
+		local h = if i%2 == 0 then 0.51 else 0.28
+		part(parent, "Graduation", V(0.075, h, 0.06), ruler * C(i*0.5, (1.18-h)/2, -0.10), rgb(111, 77, 56))
+	end
+	pin(parent, ruler * C(4.68, -0.06, -0.1), HONEY, 0.38)
+end
+
+local function scissors(parent, at)
+	-- Twelve short sections leave a real opening in each moulded finger loop.
+	local function loop(handle)
+		for i = 0, 11 do
+			local a, b = i*math.pi/6, (i+1)*math.pi/6
+			local u = handle:PointToWorldSpace(V(0.83*math.cos(a), math.sin(a), 0))
+			local v = handle:PointToWorldSpace(V(0.83*math.cos(b), math.sin(b), 0))
+			part(parent, "ScissorGrip", V(0.30, 0.28, (u-v).Magnitude+0.13),
+				CFrame.lookAt((u+v)/2, v, handle.LookVector), MINT)
+		end
+	end
+	for s = -1, 1, 2 do
+		local blade = at * turn(0, 0, rad(s*17))
+		part(parent, "Shank", V(0.32, 1.45, 0.22), blade * C(0, 0.68, 0), MINT)
+		loop(blade * C(-s*0.28, 2.2, 0))
+		part(parent, "Blade", V(0.46, 2.53, 0.2), blade * C(0, -1.20, s*0.07), SLATE)
+		part(parent, "SafetyTip", V(0.2, 0.46, 0.46), blade * C(0, -2.46, s*0.07) * OUT, SLATE, ROUND)
+	end
+	pin(parent, at, BRASS, 0.42)
+	part(parent, "HangingPeg", V(1.02, 0.4, 0.4), at * C(0.96, 2.79, 0.20) * OUT, BIRCH, ROUND, TIMBER)
+end
+
+local function ribbonRack(parent, at)
+	local width = 10.4
+	part(parent, "BackRail", V(width, 0.89, 0.42), at * C(0,0,0.19), HONEY, nil, TIMBER)
+	for s = -1, 1, 2 do
+		part(parent, "DowelBracket", V(0.49, 1.25, 2.48), at * C(s*4.68,0,-1.02), BIRCH, nil, TIMBER)
+	end
+	local rod = at * C(0, 0.24, -1.95)
+	part(parent, "Dowel", V(width, 0.41, 0.41), rod, HONEY, ROUND, TIMBER)
+	for i, tint in { LILAC, MINT, APRICOT } do
+		local reel = rod * C((i-2)*2.82,0,0)
+		local length = ({ 2.05, 3.02, 1.54 })[i]
+		part(parent, "Ribbon", V(1.56, 1.92, 1.92), reel, tint, ROUND, CARD)
+		for _, x in { -0.87, 0.87 } do
+			part(parent, "SpoolEnd", V(0.20, 2.41, 2.41), reel * C(x, 0, 0), LINEN, ROUND, TIMBER)
+		end
+		local drop = reel * C(0, 0, -0.93) * turn(rad(5*i),0,0)
+		part(parent, "LooseRibbon", V(1.42, length, 0.09), drop * C(0,-length/2,0), tint, nil, CARD)
+		part(parent, "RibbonCurl", V(1.42, 0.78, 0.09), drop * C(0,-length,0)
+			* turn(rad(-39),0,0) * C(0,-0.37,0), tint, nil, CARD)
+	end
+end
+
+local function paintShelf(parent, wall)
+	shelf(parent, wall, 11.4, 3.52)
+	for i, tint in { APRICOT, MINT, LILAC } do
+		local pot = wall * C((i-2)*2.82, 0, -1.66)
+		cylinder(parent, "PaintPot", pot * C(0,0.85,0), 1.7, 1.89, tint)
+		cylinder(parent, "PotBand", pot * C(0,0.63,0), 0.39, 1.92, LINEN, CARD)
+		cylinder(parent, "Lid", pot * C(0,1.74,0), 0.39, 2.02, i==3 and SLATE or LINEN)
+		if i == 3 then
+			for j, slant in { -12, 15 } do
+				local brush = pot * C((j-1.5)*0.53,1.84,0) * turn(rad(j*5),0,rad(slant))
+				cylinder(parent, "BrushHandle", brush * C(0,1.64,0), 3.28, 0.27, BIRCH, TIMBER)
+				cylinder(parent, "Ferrule", brush * C(0,3.39,0), 0.62, 0.40, SLATE)
+				ovalPart(parent, "Bristles", brush * C(0,3.98,0), V(0.52,1.15,0.46), rgb(117,82,56))
+			end
+		end
+	end
+end
+
+-- Washi rolls laid on their rims in a shallow wooden trough. The hollow
+-- core is built from short arcs, so the shelf wall is visible through it.
+local function tapeTray(parent, wall)
+	shelf(parent, wall, 10.1, 3.74)
+	local tray = wall * C(0,0.24,-1.81)
+	part(parent, "TapeTray", V(8.8,0.46,2.92), tray, HONEY, nil, TIMBER)
+	for s = -1, 1, 2 do
+		part(parent, "TrayLip", V(8.8,0.41,0.18), tray * C(0,0.35,s*1.37), BIRCH, nil, TIMBER)
+	end
+	for i, tint in { MINT, LILAC, LINEN } do
+		local roll = tray * C((i-2)*2.73,1.40,0) * turn(0,rad(30+8*i),0)
+		for j = 0, 11 do
+			local rim = roll * turn(0,0,rad(30*j)) * C(0,0.92,0)
+			part(parent, "Washi", V(0.64,0.56,0.90), rim, tint, nil, CARD)
+		end
+	end
+end
+
+local function craftCorner(parent, bay)
+	local left = bay * C(-48, 9.3, 11) * turn(0,-math.pi/2,0)
+	foldingShelf(parent, left)
+	local right = bay * C(48, 11.2, 11) * turn(0,math.pi/2,0)
+	paintShelf(parent, right)
+	tapeTray(parent, right * C(-17.25,-3.75,0))
+	local reelAt = bay * C(43.32,12.32,0.44) * FRONT
+	local reels = model(parent, "RibbonRack", reelAt)
+	ribbonRack(reels, reelAt)
+	reels:ScaleTo(0.68)
+	-- The slivers of door outside the board face the desk camera.
+	scissors(parent, bay * C(-43.45, 11.1, 0.56) * FRONT * turn(0,0,rad(-15)))
+	local sticker = bay * C(43.32, 27.7, 0.30) * FRONT * turn(0,0,rad(7))
+	part(parent, "StickerSheet", V(4.38,5.7,0.14), sticker, LINEN, nil, CARD)
+	for i, tint in { MINT, LILAC, APRICOT, MINT, LILAC } do
+		local x, y = (i%2-0.5)*1.67, 1.44-math.floor((i-1)/2)*1.51
+		part(parent, "DotSticker", V(0.11,1.12,1.12), sticker * C(x,y,-0.10) * OUT, tint, ROUND, CARD)
+	end
+	pin(parent, sticker * C(0,2.5,-0.12), HONEY, 0.43)
+
+	-- The thumb grip has an open centre. It catches on a peg in the door.
+	local palette = bay * C(43.34,17.45,0.35) * FRONT * turn(0,0,rad(23))
+	ovalPart(parent, "MixingPalette", palette * C(0.15,-0.18,0), V(4.32,5.45,0.48), BIRCH, TIMBER)
+	local thumb = palette * C(-1.49,1.84,0)
+	for i = 0, 11 do
+		local edge = thumb * turn(0,0,rad(i*30)) * C(0,0.78,0)
+		part(parent, "PaletteGrip", V(0.59,0.54,0.29), edge, BIRCH, nil, TIMBER)
+	end
+	for i, swatch in { MINT, APRICOT, LILAC, rgb(106,144,177), LINEN } do
+		local angle = rad(-93 + i*48)
+		local x, y = 1.41*math.cos(angle), 1.99*math.sin(angle)
+		ovalPart(parent, "PaintDab", palette * C(x,y,-0.17) * turn(0,0,angle), V(0.88,0.98,0.24), swatch)
+	end
+	pin(parent, thumb * C(0,0.32,0.08), BRASS, 0.48)
+
+	-- Fold samples tucked behind a length of string on the side wall.
+	local line = left * C(20.6,7.6,-0.42)
+	part(parent, "Twine", V(12.8,0.13,0.15), line, rgb(144,108,76), nil, TIMBER)
+	for s = -1, 1, 2 do
+		pin(parent, line * C(s*6.31,0,0), HONEY, 0.47)
+	end
+	for i, colour in { rgb(150,178,182), LINEN, rgb(200,157,140) } do
+		local fold = line * C((i-2)*4.12,-1.70,0) * turn(0,0,rad(i*4-8))
+		for side = -1, 1, 2 do
+			local leaf = fold * turn(0,rad(side*13),0) * C(side*0.82,0,0)
+			part(parent, "FoldSample", V(1.66,3.73,0.10), leaf, colour, nil, CARD)
+		end
+		part(parent, "ClothesPeg", V(0.43,1.12,0.38), fold * C(0,1.55,-0.13), BIRCH, nil, TIMBER)
+	end
+end
+
 local function room(parent, origin)
 	local bay = origin * C(2, 0, -36)
 	local cream, manila = rgb(250, 228, 186), rgb(225, 190, 148)
@@ -157,8 +339,10 @@ local function room(parent, origin)
 			local x, y = 40 + 8*math.sin(a), 33 + 8*math.cos(a)
 			part(parent, "Fold", V(4.6, 1, 102), bay * C(s*x, y, 51) * turn(0, 0, -s*a), cream, nil, CARD)
 		end
-		crayon(parent, wall * C(s*43, 16, -1.1) * turn(0, 0, rad(2*s)), s < 0 and BLUE or RED)
-		crayon(parent, wall * C(s*43, 12.4, -1.1) * turn(0, 0, rad(-s)), s < 0 and YELLOW or BLUE)
+		if s > 0 then
+			crayon(parent, wall * C(28, 17.5, -1.1) * turn(0, 0, rad(2)), RED)
+			crayon(parent, wall * C(28, 13.9, -1.1) * turn(0, 0, rad(-1)), BLUE)
+		end
 		part(parent, "Door", V(47.8, 41, 1), bay * C(s*24.1, 20.5, -0.5), cream, nil, CARD)
 		part(parent, "Crease", V(0.88, 41, 0.2), bay * C(s*0.68, 20.5, 0.08), HONEY, nil, CARD)
 		for _, y in { 6.4, 24 } do
@@ -175,6 +359,7 @@ local function room(parent, origin)
 	lamp(parent, origin * C(-3, 23, 9), 36, 0.61)
 	lamp(parent, origin * C(16, 19, 17), 27, 0.36)
 	lamp(parent, origin * C(-19, 13, 17), 27, 0.24, true)
+	craftCorner(parent, bay)
 end
 
 local function board(parent, host, origin, spots)
@@ -212,7 +397,7 @@ local function board(parent, host, origin, spots)
 
 	local tabs = {}
 	for i, name in { "Loadouts", "Presets" } do
-		local mount = at * C(27.3 - 16.7*(i-1), 12.45, -0.68) * turn(0, 0, rad(i == 1 and -1.8 or 1))
+		local mount = at * C(20.6 - 16.7*(i-1), 12.45, -0.68) * turn(0, 0, rad(i == 1 and -1.8 or 1))
 		local tab = model(parent, name, mount)
 		local paper, gui = sheet(tab, host, name, mount, 16.2, 4.75, 344, 102)
 		local words = write(paper, "Title", name, 24, 1, 296, 94, 93)
@@ -318,12 +503,17 @@ local function turntable(parent, origin)
 	-- Narrow, concentric paint lines around the bare wood landing spot.
 	disk("Paint", 1.6, 0.04, 18.75, rgb(221, 145, 75), TIMBER)
 	disk("Centre", 1.62, 0.05, 18.46, BIRCH, TIMBER)
+	local registration = origin * turn(0, rad(-29), 0)
+	for i = 0, 2 do
+		local wick = registration * turn(0, rad(i*4.8), 0) * C(0,1.628,8.64)
+		part(stand, "CrayonTick", V(0.23,0.05,1.11-i*0.25), wick, rgb(76,124,161), nil, CARD)
+	end
 	return stand
 end
 
 local function easel(parent, host, origin, spots)
-	local foot = origin * C(-16.02, 0, 9.65) * turn(0, rad(-179), 0)
-	local boardAt = foot * turn(rad(20), 0, rad(-3.75)) * C(0, 7.83, 0)
+	local foot = origin * C(-18.75, 0, 9.12) * turn(0, rad(-167), 0)
+	local boardAt = foot * turn(rad(20), 0, rad(1.2)) * C(0, 7.83, 0)
 	local easel = model(parent, "Easel", foot)
 	local function wood(name, size, cf, tint)
 		return part(easel, name, size, cf, tint or HONEY, nil, TIMBER)
@@ -335,7 +525,7 @@ local function easel(parent, host, origin, spots)
 		local length = origin:PointToObjectSpace(top.Position).Y / top.UpVector:Dot(origin.UpVector)
 		wood("Leg", V(0.92, length, 0.84), top * C(0, -length/2, 0))
 		local hinge = boardAt * C(s*6.05, 5.9, 0.84)
-		local a, b = (foot * C(s*7.5 + 4.35, 0, 8.46)).Position, hinge.Position
+		local a, b = (foot * C(s*7.0 + 3.35, 0, 8.46)).Position, hinge.Position
 		local prop = CFrame.lookAt((a+b)/2, b, foot.LookVector) * turn(-math.pi/2, 0, 0)
 		wood("Prop", V(0.86, (a-b).Magnitude, 0.83), prop)
 		part(easel, "Hinge", V(1.18, 0.62, 0.62), hinge, BRASS, ROUND)
@@ -358,8 +548,9 @@ local function easel(parent, host, origin, spots)
 			w*13.13/640, h*13.6/682)
 	end
 	local name = write(page, "Title", "", 53, 40, 425, 99, 100)
-	crayonLine(page, RED, 68, 135, 401, 10).Rotation = -1.2
-	image(page, "Pencil", Assets.settings.pencil, 478, 70, 105, 39, 137)
+	local underline = crayonLine(page, RED, 68, 135, 401, 10)
+	underline.Rotation = -1.2
+	local pencil = image(page, "Pencil", Assets.settings.pencil, 478, 70, 105, 39, 137)
 	area("Name", 43, 39, 437, 110)
 	area("Pencil", 480, 39, 110, 110)
 	-- Keep the printed rows between profile refreshes. Replacing the pictures
@@ -370,18 +561,21 @@ local function easel(parent, host, origin, spots)
 		lines[i] = {
 			holder = line, cells = {},
 			strip = image(line, "Strip", Shelf.statLabel, 39, 0, 210, 76),
-			label = write(line, "Label", "", 56, 0, 176, 70, 64),
-			value = write(line, "Number", "", 252, 0, 119, 76, 70),
+			label = write(line, "Label", "", 56, 0, 176, 70, 69),
+			value = write(line, "Number", "", 252, 0, 119, 76, 75),
 		}
 		line.Visible = false
 		area(key, 33, 157 + 80*(i-1), 574, 80)
 	end
 	local notePaper = frame(page, "Note", 47, 542, 546, 103, -0.6)
 	dress(notePaper, "cream", 2)
-	local noteWords = write(notePaper, "Hint", "", 25, 9, 496, 84, 39)
+	local noteWords = write(notePaper, "Hint", "", 25, 9, 496, 84, 42)
 	noteWords.TextWrapped = true
-	return function(title, rows, note)
+	return function(title, rows, note, canRename)
 		name.Text = title
+		pencil.Visible = canRename ~= false
+		name.Size = UDim2.fromOffset(pencil.Visible and 425 or 534, 99)
+		underline.Position = UDim2.fromOffset(pencil.Visible and 68 or 119.5, 135)
 		notePaper.Visible = note ~= nil and note ~= ""
 		noteWords.Text = note or ""
 		local step = notePaper.Visible and 64 or 80
@@ -609,7 +803,8 @@ local function signHolder(parent, host, origin, spots)
 		part(arms, "Hand", Vector3.one*1.56, hand, grain, BALL, TIMBER)
 		part(arms, "Thumb", Vector3.one*0.76, hand * C(-s*0.45, -0.19, -0.4), grain, BALL, TIMBER)
 	end
-	spots.Customize = spot(feet * C(0, 7.17, -2.47) * turn(0, rad(12), 0) * turn(rad(15), 0, 0), 14.74, 15.54)
+	local signArea = feet * C(0, 7.17, -2.47) * turn(0, rad(12), 0) * turn(rad(15), 0, 0)
+	spots.Customize = spot(signArea * C(0, 0.35, 0), 14.74, 14.84)
 	local function sign(text)
 		action.Text = text or "Customize"
 	end
@@ -643,17 +838,23 @@ function Showroom.build(parent: Instance, origin: CFrame, gui: Instance): Set
 	tab("loadouts")
 	folder.Parent = parent
 
-	local eye = origin * C(2, 24, 56) * turn(rad(-10.6), 0, 0)
+	-- Sight through the wheel and the middle hook. A plane standing on its
+	-- nose then obscures less of the two neighbouring name tags.
+	local eye = origin * C(-3.25, 24, 56) * turn(0,rad(-3.34),0) * turn(rad(-10.6), 0, 0)
 	local function cameraFor(aspect)
-		-- Keep the 16:9 height on phones and fit the easel feet on tablets.
-		local halfHeight = math.max(432, 715 / aspect)
-		return eye, math.deg(2 * math.atan(halfHeight / 1320))
+		-- The red Back strip is fixed to the screen. Give it a clear patch
+		-- left of the ring on phones and room beyond the easel on tablets.
+		local phone = math.clamp((aspect - 16/9) / (19.5/9 - 16/9), 0, 1)
+			* math.clamp(1 - (aspect - 19.5/9)*1.85, 0, 1)
+		local tablet = math.clamp((16/9 - aspect) / (16/9 - 4/3), 0, 1)
+		local halfHeight = math.max(432, 750 / aspect)
+		return eye * turn(0, rad(3.3*phone + 0.55*tablet), 0), math.deg(2 * math.atan(halfHeight / 1320))
 	end
 	-- HangarStage can reuse a model between tabs. Its size has to fit both.
 	return {
 		folder = folder, cameraFor = cameraFor, layout = layout, slotSize = 11.45,
 		names = names, pick = pick, tab = tab, stand = stand,
-		hover = origin * C(0, 4.12, 0) * turn(0, rad(42), 0), heroSize = 17.35,
+		hover = origin * C(0, 1.645 + 3 + 2.2, 0) * turn(0, rad(42), 0), heroSize = 17.35,
 		spots = spots, stats = stats, step = step, sign = sign,
 	}
 end
