@@ -1,5 +1,8 @@
 # Planes and hangar
 
+## ThreeMaps only
+The [pre-beta refresh](../decisions/2026-12-19-pre-beta-sync.md) uses the showroom and workshops from First Fold. The pegboard shows six slots. The ladder unlocks the last three. Wear applies skins and trails to the selected build. A chest pick can dress several available builds. The fold effect stays with the pilot. See the [checks](../playtests/2026-12-19-pre-beta-sync.md).
+
 ## What the player sees
 A plane is four parts (nose, wings, body, tail) plus weapons on mounts. Slim bodies are fast and fragile, heavy bodies are tough and slow and carry more. In the hangar you build, compare, save and name five builds (click the name, up to 20 letters, Roblox-filtered). In the [Range](tutorial.md) it edits the Range's own five instead. Weapons that can't fit are crossed out with a crayon X saying why.
 The hangar opens on the build you fly; saving makes a build the one you fly next, and at your desk **Save & fly – 120

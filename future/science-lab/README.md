@@ -22,6 +22,10 @@ Use a directory named science-lab containing the isolated FlyFightPaper checkout
 
 ## Three-map rehearsal
 
+[December 19 sync](../../docs/decisions/2026-12-19-pre-beta-sync.md). Keep refresh.py's December 15 archive and the matching Update 1 input unchanged. After the vault overlays, rotation.py calls prebeta.py on the assembled three-map tree. It reads two pinned revisions from the main checkout, combines edits to shared scripts and checks expected overlaps before writing. Change BETA deliberately for a future sync and review changes to the merge rules, especially DeskHangar and the two pilot card modules. HangarBoards.rbxmx contains the three script-free pre-beta board props captured from First Fold. The player shells keep their back edge and grow to 95 studs. Keep the four smaller service hangars untouched in each room.
+
+Use the Update 1 approved asset step after staging. Test the pass and perks before joining on the normal level account. Then compare two identical builds wearing different skins, the workshop after a room transfer, and the desk vote. See [the sync playtest](../../docs/playtests/2026-12-19-pre-beta-sync.md).
+
 Open FlightTest/ThreeMaps-FlightTest.rbxlx with Rojo disconnected. Use Play and join normally. The lobby chooses the opening room and mode. Each new vote pairs each of the three modes with a different map. A repeat destination skips travel. This separate Studio trial does not change the beta or settle the Snow Day release date. See [the decision](../../docs/decisions/2026-12-15-three-maps.md).
 
 Run `python -B future/science-lab/rehearse.py --stage --three` from this checkout. It builds both room intermediates, applies the Update 1 vault, fits Snow Day and stages ThreeMaps-FlightTest.building. Keep the backup in update-one/Vault/ThreeMaps.rollback.gz. Verify the room and source checks, close only the local trial, replace the same ThreeMaps-FlightTest.rbxlx while unlocked and reopen it. Do not attach Rojo. See [Play results](../../docs/playtests/2026-12-15-first-fold-refresh.md).

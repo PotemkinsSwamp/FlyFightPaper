@@ -1,5 +1,7 @@
 # Decisions
 
+- [2026-12-19 Latest pre-beta in FlightTest](2026-12-19-pre-beta-sync.md)
+
 - [2026-12-15 Weather discoveries in FlightTest](2026-12-15-weather-awards.md)
 
 - [2026-12-15 First Fold refresh in ThreeMaps](2026-12-15-first-fold-refresh.md)

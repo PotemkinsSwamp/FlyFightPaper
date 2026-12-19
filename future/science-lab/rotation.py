@@ -261,6 +261,9 @@ if three:
     desk_vote(client,trial,module,add,replace)
     from finishes import apply
     apply(base,[base.find('Item[@class="Workspace"]'),winter,get(trial,'RoomHeater','Model')],name)
+    # Reconcile the newer pre-beta after the pinned Update 1 overlays.
+    from prebeta import install as add_prebeta
+    add_prebeta(base.getroot())
     OUT=target/'ThreeMaps-FlightTest.rbxlx'
     tmp=OUT.with_suffix('.building')
     base.write(tmp,encoding='utf-8')

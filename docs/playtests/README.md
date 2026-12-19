@@ -1,5 +1,7 @@
 # Playtests
 
+- [2026-12-19 Latest pre-beta and Update 1 together](2026-12-19-pre-beta-sync.md)
+
 - [2026-12-19 Courtyard continuity](2026-12-19-courtyard.md)
 
 - [2026-12-19 Staged room transfers in ThreeMaps](2026-12-19-staged-room-transfers.md)
