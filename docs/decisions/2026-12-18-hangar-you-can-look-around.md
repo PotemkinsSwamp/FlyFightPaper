@@ -159,6 +159,10 @@
   (`LaunchThrow` `HANGAR_PIECES`) are cut wrongly, one door carries a triangle of the other's half
   ([the two pieces closed, one red, one blue](../../.planning/hangar-chest/doors-cut-wrong.png)); the fix is a re-cut
   and two uploads (his go) or doors from plain parts.
+  **His rulings on the two open ones (same night): "re-cut the doors and upload, claim all skips the chests."** So: the two
+  door pieces are re-cut in Blender so they split down the middle and uploaded (his go given for these two uploads);
+  Claim all sits by "This week", looks like the other Claim buttons, claims every finished goal (today's, the week's,
+  the week's 15-goal prize) and leaves a goal whose chest asks Skin or Trail its own Claim button.
 - Props in the place file need his save go.
 
 - Order: concept pictures first (Alan, same day), then a desk-camera picture with the boards placed, then the camera, then
