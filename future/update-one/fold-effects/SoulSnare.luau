@@ -5,7 +5,7 @@ local pi=math.pi
 local rgb=Color3.fromRGB
 local night,deep,sea,mint,white=rgb(5,9,19),rgb(5,55,49),rgb(8,150,85),rgb(63,239,127),rgb(190,255,189)
 local iron,steel=rgb(43,68,74),rgb(91,126,129)
-local latch,yank,swallow,seal,finish=1.08,1.56,2.01,2.32,2.72
+local launch,latch,yank,swallow,seal,finish=.53,.71,1.76,2.01,2.32,2.72
 local function ramp(x) return math.clamp(x,0,1) end
 local function ease(x) x=ramp(x) return x*x*(3-2*x) end
 local function pulse(t) return t>=0 and math.exp(-t*11)*math.cos(t*38) or 0 end
@@ -331,14 +331,15 @@ end
 -- center. Sample by distance so the links alternate without piling up at bends.
 local function bind(v,t,hole,height,scale,turn)
     local s=v.s
-    local cinch=ease((t-.91)/.19)
+    local cinch=ease((t-latch+.074)/.074)
+    local reach=ramp((t-launch)/(latch-launch-.042))
+    local feed=(1-reach)^1.25
     local snap=pulse(t-latch)
     local top=height+scale*(v.top+.16)
     local knot=V(0,top,0)
     local cargo=C(0,height,0)*turn
     for i,leg in v.chains do
         local sx,sz=leg.x,leg.z
-        local reach=ease((t-.24-(i%2)*.12-(i>2 and .045 or 0))/.65)
         local root=V(sx*1.04,-4.96,sz*.79)
         local outside=v.half*(1.02-.24*cinch)
         local lift=(1-cinch)*1.82
@@ -354,27 +355,27 @@ local function bind(v,t,hole,height,scale,turn)
             return crest:Lerp(tip,math.clamp((u-a-b)/math.max(.001,c),0,1))
         end
         for j,p in leg.links do
-            local n=reach*count-j+1
-            if n<=0 or scale<.02 then p.Transparency=1 continue end
-            -- A shallow change in pitch tapers the links into the hole.
+            -- Feed full-sized links along the path from below the portal.
+            -- The leading link travels with the tip instead of appearing in place.
             local u0,u1=(j-1)/count,j/count
-            local a0=along(length*u0*(.66+.34*u0))
-            local b0=along(length*u1*(.66+.34*u1))
+            local head=u1*(.66+.34*u1)-feed
+            if head<=0 or scale<.02 then p.Transparency=1 continue end
+            local a0=along(length*math.max(0,u0*(.66+.34*u0)-feed))
+            local b0=along(length*head)
             local pivot=(a0+b0)*.5
             local rot=CFrame.lookAt(pivot,b0,Vector3.zAxis)*R(0,0,j*pi/2+sx*.50+.22*math.sin(t*7+j*.22))
-            local spark=math.max(0,1-math.abs(n-1)*.58,1-math.abs((t-1.01)*54-(count-j))*.42)
+            local spark=math.max(0,1-math.abs((t-latch)*96-(count-j))*.55)
             local shadow=ramp(-pivot.Y/5.14)
             p.Color=(j%2==0 and steel or iron):Lerp(mint,.09*cinch):Lerp(white,math.max(spark,math.max(0,snap)*.8)):Lerp(night,shadow)
             p.Material=if spark>.17 or snap>.36 then Enum.Material.Neon else Enum.Material.SmoothPlastic
             local w=(v.cheap and 1.17 or .79)*scale*(1-shadow*.5)
-            place(v,p,hole*C(pivot*s)*rot.Rotation,V(w,.255*scale,(b0-a0).Magnitude*1.42)*s,ramp(n*2)*(1-shadow^3))
+            place(v,p,hole*C(pivot*s)*rot.Rotation,V(w,.255*scale,(b0-a0).Magnitude*1.42)*s,1-shadow^3)
         end
     end
 end
 
-local cues={{.01,"wisp",1.48,.78},{.24,"chestMetal",1.14,.68},{.41,"chestMetal",1.25,.88},
-    {.65,"chestMetal",1.34,1.08},{.84,"chestMetal",1.2,1.32},{latch,"comboSlam",.73,.88},
-    {latch+.01,"chestMetal",1.7,.61},{1.40,"wisp",1.6,1.23},{yank,"throwSlam",.96,1.20},
+local cues={{.01,"wisp",1.48,.78},{launch,"chestMetal",1.5,1.32},{latch,"comboSlam",.85,.88},
+    {latch+.01,"chestMetal",1.7,.61},{yank-.12,"wisp",1.6,1.23},{yank,"throwSlam",1.18,1.2},
     {swallow,"comboSlam",.85,.70},{seal-.05,"wisp",1.6,.92},{seal,"chestMetal",1.2,.74}}
 
 function Snare.finish(model,v)
@@ -388,12 +389,11 @@ function Snare.advance(model,v,now)
     local t=now-v.start
     if t>=finish or not model.Parent then Snare.finish(model,v) return true end
     local set=ease(t/.40)
-    local tight=ease((t-.91)/.18)
+    local tight=ease((t-latch+.06)/.06)
     local snap=pulse(t-latch)
-    local wind=ease((t-1.22)/.32)
     local fall=ramp((t-yank)/(swallow-yank))
     local scale=1-ease((fall-.48)/.52)
-    local height=(7.05+1.04*math.sin(set*pi)-.94*tight-.60*snap+1.18*wind)*(1-fall^1.78)-4.68*fall^2
+    local height=(7.05+1.04*math.sin(set*pi)-.94*tight-.72*snap)*(1-fall)-4.68*fall^1.65
     local turn=R(.085*set+.06*snap-.57*fall,-.56*set-.36*fall,.15*set+.11*snap-.28*fall)
     local hole=v.stage*C(0,-7.05*v.s,0)
     if v.ship then

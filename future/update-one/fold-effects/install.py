@@ -177,7 +177,7 @@ function Stuffing.need(on)
                 local age=os.clock()-burst
                 if flat and flat.Magnitude>.1 then aim=flat.Unit end
                 local rise=math.clamp(age/.57,0,1)
-                local dive=math.clamp((age-1.49)/.57,0,1)
+                local dive=math.clamp((age-1.76)/.25,0,1)
                 local reduced=Root:GetAttribute("ReducedShake")
                 local narrow=math.max(1,1.45*camera.ViewportSize.Y/math.max(camera.ViewportSize.X,1))
                 distance=(23-(reduced and 2 or 5)*rise+(reduced and 1 or 3)*dive)*narrow
@@ -236,7 +236,7 @@ function Stuffing.need(on)
         end''')
 
     after('ChaseCamera','camera.FieldOfView = fov - (drift < 1 and 4 * math.sin(math.pi * drift) or 0)', '''        local signature=burst and plane:GetAttribute("FoldFinish")
-        local impactTime=if signature=="oof" then .36 elseif signature=="soul_snare" then (os.clock()-burst>1.49 and 2.01 or 1.08) elseif signature=="crystallized" then 1.42 elseif signature=="moofo" then (os.clock()-burst>1.8 and 2.14 or .57) elseif signature=="pixel_panic" then .57 elseif signature=="blossom_break" then .69 elseif signature=="dragonfire" then .46 else nil
+        local impactTime=if signature=="oof" then .36 elseif signature=="soul_snare" then (os.clock()-burst>1.62 and 2.01 or .71) elseif signature=="crystallized" then 1.42 elseif signature=="moofo" then (os.clock()-burst>1.8 and 2.14 or .57) elseif signature=="pixel_panic" then .57 elseif signature=="blossom_break" then .69 elseif signature=="dragonfire" then .46 else nil
         if impactTime and not Root:GetAttribute("ReducedShake") then
             local age=os.clock()-burst-impactTime
             local draw=math.clamp(1+age/.39,0,1)*(1-math.clamp(age/.11,0,1))

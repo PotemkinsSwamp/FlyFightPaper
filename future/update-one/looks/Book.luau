@@ -260,10 +260,16 @@ local function drawLooks(content,ctx)
         if state.dropAsk then caption(ui,content,"Discard","Back again to discard changes",330,986,580,45,32,true) end
         return
     else
-        local photo=ui.image(content,slot=="trail" and "TrailPaper" or "LookPhoto",Art.preview,318,223,610,450)
-        photo.ImageColor3=if slot=="fold" then Color3.fromRGB(155,207,244) else Color3.fromRGB(183,222,245)
+        ui.image(content,"LookPhoto",Art.preview,318,223,610,450)
+        local x,y,w,h=368,290,510,314
+        local edge=ui.instance(content,"PhotoEdge","Frame")
+        edge.BorderSizePixel=0
+        edge.BackgroundColor3=Color3.fromRGB(38,34,51)
+        edge.Position,edge.Size=UDim2.fromOffset(x-4,y-4),UDim2.fromOffset(w+8,h+8)
+        local backdrop=PaperUI.flightBackdrop(content,slot=="trail" and "TrailPaper" or "FlightLab",x,y,w,h,secret,ui.image)
+        backdrop.ClipsDescendants=true
         local skin=Customize.shownSkin(ctx)
-        ctx.preview(ctx.draft,{342,245,562,403},nil,true,nil,content,skin,slot=="trail" and (chosen or "") or nil,
+        ctx.preview(ctx.draft,{x,y,w,h},nil,true,nil,content,skin,slot=="trail" and (chosen or "") or nil,
             secret and (selected.mystery or true) or nil,slot=="fold" and chosen or nil)
     end
     local function wear()

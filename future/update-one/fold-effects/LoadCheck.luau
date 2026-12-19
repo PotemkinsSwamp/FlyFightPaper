@@ -122,8 +122,15 @@ local function run()
         play(m,"weapon")
         Folds.flush()
         local v=Folds.peek(m)
-        Folds.step(v.start+.25)
+        Folds.step(v.start+.52)
         assert(v.ship and v.chains[1].links[5].Transparency==1)
+        Folds.step(v.start+.72)
+        for _,leg in v.chains do
+            local tip=leg.links[#leg.links]
+            assert(tip.Transparency<.1 and tip.Position.Y>v.ship:GetPivot().Y,"Missed chain snap")
+        end
+        Folds.step(v.start+.99)
+        local held=v.ship:GetPivot().Position
         Folds.step(v.start+1.32)
         local mouth=v.stage.Position.Y-7.05*v.s
         report.smoothWall=v.wall~=nil
@@ -142,6 +149,10 @@ local function run()
             assert(low.Position.Y<mouth-3 and high.Position.Y>v.ship:GetPivot().Y,"Unattached chain")
             assert(math.abs(low.CFrame.UpVector:Dot(leg.links[2].CFrame.UpVector))<.3,"Parallel links")
         end
+        Folds.step(v.start+1.75)
+        assert((v.ship:GetPivot().Position-held).Magnitude<.06*v.s,"Drifting during the hold")
+        Folds.step(v.start+1.85)
+        assert(held.Y-v.ship:GetPivot().Y>2*v.s,"Slow pull")
         Folds.step(v.start+1.95)
         assert(v.ship and v.ship:GetPivot().Y<mouth,"Did not enter portal")
         Folds.step(v.start+2.09)

@@ -31,6 +31,73 @@ def print_index(book):
     return book.replace('LOOKS_PRINT_INDEX','{\n    '+',\n    '.join(cells.values())+'\n}')
 
 
+# Orbit only in Looks. Recalculate after the replacement meshes have loaded.
+TURN_TABLE="""local orbitPoints,lastPitch
+            local lift=0
+            local function fitSkin()
+                local points={}
+                local low,high=Vector3.one*math.huge,-Vector3.one*math.huge
+                for _,p in model.Appearance:GetDescendants() do
+                    if p:IsA("BasePart") and p.Transparency<1 and p.LocalTransparencyModifier<1 then
+                        local cf,half=p.CFrame,p.Size*.5
+                        for x=-1,1,2 do for y=-1,1,2 do for z=-1,1,2 do
+                            local q=cf*Vector3.new(x*half.X,y*half.Y,z*half.Z)
+                            low,high=low:Min(q),high:Max(q)
+                            table.insert(points,q)
+                        end end end
+                    end
+                end
+                if #points==0 then return end
+                target=(low+high)*.5
+                -- A longer lens keeps the near wing from looming over the paper edge.
+                camera.FieldOfView=16
+                orbitPoints={}
+                for _,pt in points do
+                    local d=pt-target
+                    table.insert(orbitPoints,Vector2.new(math.sqrt(d.X*d.X+d.Z*d.Z),d.Y))
+                end
+            end
+            local function fitPitch(pitch)
+                if not orbitPoints or pitch==lastPitch then return end
+                lastPitch=pitch
+                -- For each visible corner, fit its full circle about the Y axis.
+                -- Maximise depth + projected offset / slope for all four edges.
+                local c,s=math.cos(pitch),math.sin(pitch)
+                local sy=.90*math.tan(math.rad(camera.FieldOfView*.5))
+                local sx=sy*vw/vh
+                local side=math.sqrt(c*c+1/(sx*sx))
+                local top,bottom,across=-math.huge,-math.huge,-math.huge
+                for _,point in orbitPoints do
+                    local r,y=point.X,point.Y
+                    across=math.max(across,-s*y+side*r)
+                    top=math.max(top,-s*y+c*y/sy+math.abs(c+s/sy)*r)
+                    bottom=math.max(bottom,-s*y-c*y/sy+math.abs(c-s/sy)*r)
+                end
+                -- Balance the worst top and bottom margins once per tilt.
+                -- The lens stays still throughout a spin, including tall tails.
+                lift=(bottom-top)*sy*.5
+                cameraDistance=math.max(across,(top+bottom)*.5)
+            end"""
+
+def preview_changes(change):
+    change('Hangar','local trailBounds\n','local trailBounds\n            '+TURN_TABLE+'\n')
+    change('Hangar','local orbit = CFrame.new(target)', 'fitPitch(pitch)\n                local orbit = CFrame.new(target)')
+    change('Hangar','local assets = photoAssets(model)', '''if bare and not diagram and not foldID and not trailPage and state.slot=="skin" then fitSkin() end
+                    local assets = photoAssets(model)''')
+    change('Hangar','camera.CFrame = orbit * CFrame.new(0, 0, cameraDistance)','camera.CFrame = orbit * CFrame.new(0, -lift, cameraDistance)')
+    # The cloak refracts the actual cropped picture. Other hangar views use the old ruled sheet.
+    change('HangarTrailPreview','local focal = 400 / math.tan(math.rad(camera.FieldOfView / 2)) -- the print is 720 by 800',
+        '''local lab=paper.ScaleType==Enum.ScaleType.Crop
+    local height=lab and 409 or 800
+    local width=lab and height*paper.AbsoluteSize.X/math.max(1,paper.AbsoluteSize.Y) or 720
+    local left=lab and (1023-width)*.5 or 0
+    local focal=height*.5/math.tan(math.rad(camera.FieldOfView/2))''')
+    change('HangarTrailPreview','360 + p.X * scale, 400 - p.Y * scale','width*.5 + p.X * scale, height*.5 - p.Y * scale')
+    change('HangarTrailPreview','paper.ImageColor3, 0.08','paper.ImageColor3, lab and .28 or .08')
+    change('HangarTrailPreview','sample.X + w <= 720 and sample.Y + h <= 800','sample.X + w <= width and sample.Y + h <= height')
+    change('HangarTrailPreview','middle.X / 720, middle.Y / 800), UDim2.fromScale(w / 720, h / 800)','middle.X / width, middle.Y / height), UDim2.fromScale(w / width, h / height)')
+    change('HangarTrailPreview','math.round(sample.X), math.round(sample.Y)','math.round(sample.X+left), math.round(sample.Y)')
+
 def install(module,patch,read=lambda field:field.text):
     def lua(name):
         return (HERE/(name+'.luau')).read_text(encoding="utf8").rstrip()
@@ -139,6 +206,6 @@ def install(module,patch,read=lambda field:field.text):
     change(B,'UDim2.fromOffset(STATS_X + STATS_W + spare - w * s, top)','UDim2.fromOffset(623-w*s/2,225)')
     change(B,'holder.BackgroundTransparency, holder.ZIndex = 1, 2','holder.BackgroundTransparency, holder.ZIndex = 1, 5')
     change(H,'if last and not diagram and','if last and not foldID and not diagram and')
-    change(H,'local distance = math.max(size.X, size.Z) / 2 * 1.05','local distance = math.max(size.X, size.Z) / 2 * (if state.slot=="skin" and state.page=="customize" then .95 else 1.05)')
+    preview_changes(change)
     change(H,'Presets have fixed parts. You can wear skins and trails on them.', 'Presets have fixed parts. Customize them in Looks.')
     change(H,'if displayed then displayed.Parent = nil end','if displayed then displayed:SetAttribute("PreviewFold",nil) displayed.Parent = nil end')

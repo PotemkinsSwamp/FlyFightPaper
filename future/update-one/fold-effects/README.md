@@ -26,7 +26,7 @@ Run [check.py](check.py) with `--oof` at the Noob Blade desk. Add `--low` for re
 
 From the ThreeMaps desk, Dev > Looks > Test Soul Snare triggers the real bot fold. Customize > Looks > Fold Effects plays it with any plane. Selection lasts for the local unlocked session only. An attack uses the credited pilot's effect, and a solo crash uses the victim's.
 
-[SoulSnare.luau](SoulSnare.luau) reuses the trail's soul, wisps and ring links. The spirits climb out of a twisting 3D funnel and turn toward the viewer. Four chains rise from inside and cross over the display copy. They lock at 1.08 seconds and pull down at 1.56. The copy passes through the lip before disappearing at 2.01. The portal closes at 2.32, followed by a ripple. Cleanup is at 2.72. Only the victim gets the camera and screen effects. Reduced Shake suppresses the kicks and zoom punches.
+[SoulSnare.luau](SoulSnare.luau) reuses the trail's soul, wisps and ring links. The spirits climb out of a twisting 3D funnel and turn toward the viewer. Four chains shoot up together at 0.53 seconds, wrap over the display copy and lock at 0.71. After the initial jolt the hold stays still. The yank starts at 1.76. The copy passes through the lip before disappearing at 2.01. The portal closes at 2.32, followed by a ripple. Cleanup is at 2.72. Only the victim gets the camera and screen effects. Reduced Shake suppresses the kicks and zoom punches.
 
 The active renderer uses one compact, continuously deforming color surface for all visible openings. The binder has its own lifetime. When mesh memory is unavailable or the first fold beats preparation, descending layers of the existing ring mesh stand in. Keep the lip clear of the floor by raising only the display. No game physics or damage changes.
 

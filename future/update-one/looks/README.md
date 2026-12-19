@@ -8,6 +8,12 @@ Open Hangar > Customize > Looks. The right page holds three independent collecti
 
 [WearFold.luau](WearFold.luau) accepts a choice from the menu or a grounded desk only on the offline mock account. The server validates ownership and rechecks desk state on queued writes. Mint, Blossom Break, Pixel Panic, MooFO, Crystallized, Soul Snare, Oof! and Dragonfire are session choices for the unlocked developer account only. Keep this out of First Fold. [Studio checks](../../../docs/playtests/2026-12-18-looks.md).
 
+## Left photograph
+
+The three collections share the [Flight Lab window](../FlightLabWindow.jpg) with [the pass](../PassPreview.luau). Keep it behind the viewport and keep the trail version named TrailPaper for cloak refraction. The registered crop is 1023 by 409. A changed asset needs new refraction bounds. Hangar widgets reuse the picture across redraws.
+
+For skins, [the installer](install.py) fits each visible part after the replacement model loads. Each corner turns in a circle. Fit the outermost projected edges of those circles to the lens and balance the required height above and below the center. Recompute when the player tips the plane. A simple spin keeps its lens distance.
+
 ## Card art
 
 The approved Roblox sheets contain [11 fold scenes](FoldPrints.png) and [eight skin and trail prints](LookPrints.png). The latter cover Playmat, Wind-Up Rex, Cursed Plush and Noob Blade with their matching trails. Names and ownership are live. The art changes the right page in ThreeMaps only. No ownership, reward, shop or chest changes.

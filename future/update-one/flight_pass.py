@@ -174,8 +174,8 @@ def connect_pass(here,module,patch,add,folder,client,boot):
  local pass=e.snapshot.extensions and e.snapshot.extensions.flightPass
  e.player:SetAttribute("PassRevision",pass and pass.rev or 0)''')
 
-FLIGHT_BACKDROP="""function PaperUI.flightBackdrop(parent,name,x,y,w,h,mystery)
-    local view=PaperUI.image(parent,name,"rbxassetid://132119699807840",x,y,w,h)
+FLIGHT_BACKDROP="""function PaperUI.flightBackdrop(parent,name,x,y,w,h,mystery,image)
+    local view=(image or PaperUI.image)(parent,name,"rbxassetid://132119699807840",x,y,w,h)
     view.ScaleType=Enum.ScaleType.Crop
     view.BackgroundTransparency=0
     view.BackgroundColor3=Color3.fromRGB(166,198,219)
