@@ -2623,6 +2623,11 @@ Back to [HOME](../HOME.md)
   the workshop put a seam and tabs on the doors.
 - **Know which gui a HUD piece lives in before measuring against it.** The match strip is `MatchInfo.Round`, not in
   `FlightHUD`: a search in the wrong gui finds nothing and the fallback silently never fires.
+- **Search the Steam pack maker before changing a line the Steam version patches** (2026-12-19): `D:\FlyFightSteam\tools\make_pack.py`
+  rewrites some of our scripts by their exact wording; a rule that no longer finds its line stops `run_tests.py` on
+  today's code. Message the Steam lane before touching that file (I removed a rule first and told it after).
+- **Read the viewport size at the start of every Play** (2026-12-19): Alan switches Studio's device himself, and clicks
+  placed for the PC window miss on a phone (62 points across to add on iPhone 17 Pro, 59 on iPhone 16).
 - **A camera point is not a screen point on a notched phone:** `WorldToViewportPoint` counts from the notch's inner
   side, a `ScreenGui` with `ScreenInsets = None` from the glass's edge (62 points apart on Studio's iPhone 17 Pro).
   Take `GuiService:GetGuiInset()` plus the screen's own `AbsolutePosition` off the point (`FirstVisit`, 2026-12-18:
