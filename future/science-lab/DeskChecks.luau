@@ -26,10 +26,26 @@ return function()
         local layout=gui.DeskBallot.Layout
         assert(gui.DeskBallot.Enabled and gui.DeskHangar.Cover.Visible)
         assert(not gui.MatchInfo.Enabled and not gui.RoundEnd.Cover.Visible)
+        local function apart(a,b)
+            local p,q=a.AbsolutePosition,b.AbsolutePosition
+            local u,v=p+a.AbsoluteSize,q+b.AbsoluteSize
+            assert(u.X<=q.X or v.X<=p.X or u.Y<=q.Y or v.Y<=p.Y,a.Name.." covers "..b.Name)
+        end
+        local ready=gui.DeskBallot.Ready
+        assert(ready.Visible and ready.Action.Text==(if root:GetAttribute("DeskReady") then "Cancel launch" else "Ready to fly"))
+        assert(layout.Ticket.Time.Text:match("^%d+s$"))
+        local menu=gui.GameMenu.OpenMenu
+        if menu.Visible then
+            apart(menu,layout.Ticket)
+            apart(menu,ready)
+        end
         local seen={}
         for _,mode in require(root.Trial.RoomBallot).modes do
             local card=layout.Clothesline[mode]["Vote"..mode]
             assert(card.Illustration.IsLoaded and card.Labels.IsLoaded)
+            assert(card.YourVote.Visible==(game.Players.LocalPlayer:GetAttribute("Vote")==mode))
+            apart(card,ready)
+            if menu.Visible then apart(menu,card) end
             local name=card.MapPaper.Map.Text
             assert(name~="" and not seen[name],"duplicate destination")
             seen[name]=true

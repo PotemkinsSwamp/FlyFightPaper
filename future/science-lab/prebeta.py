@@ -128,11 +128,22 @@ def adapt(name,s):
     if name=='client_Hangar':
         s=preview_lifetime(s)
         s=s.replace('sign = classes and "Skins & trails"','sign = classes and "Looks"')
+    if name=='client_MenuController':
+        s=one(s,'  local bar=GuiService.TopbarInset',"""  -- The voting line and countdown occupy the top center. Give Menu
+  -- its own lane above the debug corner on small or narrow displays.
+  local size=gui.AbsoluteSize
+  if Root:GetAttribute("DeskBreak") and (PaperUI.isPhone() or size.X<1120) then
+   openButton.Position=UDim2.new(0,12+openButton.Size.X.Offset/2,1,-104)
+   return
+  end
+  local bar=GuiService.TopbarInset""")
+        s=one(s,' dock();GuiService:GetPropertyChangedSignal("TopbarInset"):Connect(dock)',""" dock();GuiService:GetPropertyChangedSignal("TopbarInset"):Connect(dock)
+ Root:GetAttributeChangedSignal("DeskBreak"):Connect(dock)
+ gui:GetPropertyChangedSignal("AbsoluteSize"):Connect(dock)""")
     if name=='client_DeskHangar':
         s=one(s,'for i = 1, 5 do\n\t\t\t\tlocal build = presets','for i = 1, require(Root.Trial.Ladder).totals(player:GetAttribute("Prestige")).slots do\n\t\t\t\tlocal build = presets')
-        s=one(s,'local remaining = plane:GetAttribute("ProtectionRemaining")', '''if Root:GetAttribute("DeskBreak") then
-            plateWords.Text=Root:GetAttribute("DeskReady") and "Tap to cancel" or "Tap to launch at the bell"
-            plateSafe.Text=Root:GetAttribute("DeskReady") and "Ready!" or ""
+        s=one(s,'local remaining = plane:GetAttribute("ProtectionRemaining")', '''plate.Visible=not Root:GetAttribute("DeskBreak")
+        if not plate.Visible then
             repair.Visible=false
             notePaper.Visible=false
             return

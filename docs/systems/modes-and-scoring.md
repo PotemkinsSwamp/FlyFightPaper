@@ -12,7 +12,7 @@ The [Flight Lab reveal](../playtests/2026-12-18-lab-podium.md) in [presentation.
 
 The [December 15 refresh](../playtests/2026-12-15-first-fold-refresh.md) preserves the active round timer and winner sequence with the newer First Fold HUD.
 
-The [desk intermission](../../future/science-lab/README.md#desk-intermission) replaces the vote lap in ThreeMaps-FlightTest only. The rules below describe the beta.
+The [desk intermission](../../future/science-lab/README.md#desk-intermission) replaces the vote lap in ThreeMaps-FlightTest only. The [desk voting review](../playtests/2026-12-19-desk-vote.md) covers the newer mechanic, saved selection and countdown. The rules below describe the beta.
 
 ## What the player sees
 Three modes, voted on after each round: free-for-all (8 minutes or 20 folds), team deathmatch (8 minutes or 60 team folds) and Airspace Control (hold a moving zone; first team to 240). Every point you earn pops up above your plane ("+100 FOLD"). Hidden kid-drawn paper targets on rooftops pay extra.

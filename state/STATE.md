@@ -1,6 +1,7 @@
 # Science lab FlightTest only
 
 ## Since Alan last checked
+- [The desk vote](../docs/playtests/2026-12-19-desk-vote.md) is ready for design review. Try Maps > Test vote. Change a choice, then try Ready to fly and Cancel launch.
 - [Looks and mobile navigation](../docs/playtests/2026-12-19-looks-review.md) checked in the local trial. Open Looks, go back to the showroom and open it again.
 - [Latest pre-beta sync](../docs/playtests/2026-12-19-pre-beta-sync.md) includes the new showroom, pit stops, loadout looks and match interactions on the existing local ThreeMaps file. Try the mechanic and swap two otherwise identical planes with different skins.
 - [Courtyard flight](../docs/playtests/2026-12-19-courtyard.md) keeps the snowy trees and playground together. Try Snow Day to Science Lab and back and watch the windows as the planes turn.

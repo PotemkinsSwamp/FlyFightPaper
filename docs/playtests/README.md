@@ -1,5 +1,7 @@
 # Playtests
 
+- [2026-12-19 Desk vote and countdown review](2026-12-19-desk-vote.md)
+
 - [2026-12-19 Looks and navigation on desktop and phone](2026-12-19-looks-review.md)
 
 - [2026-12-19 Latest pre-beta and Update 1 together](2026-12-19-pre-beta-sync.md)
