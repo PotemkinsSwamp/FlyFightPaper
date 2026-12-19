@@ -988,6 +988,18 @@
       "sha256": "30edea083a86d818676b424ea1ab9515b902df364e5cc2d4993d7a297f6d6905",
       "version": "1",
       "poseSha256": "3b7de78e24f35de84f0473357a70c719ecb0326f504765fe1e9ea6181a94ccd3"
+    },
+    "BearHug": {
+      "id": "122599462156054",
+      "sha256": "ffbd2380e5eb8f79e8f07a61f246573e575220838066c3657716206fc2f91a0c",
+      "version": "1",
+      "poseSha256": "f9be5a49359d3789b6eb2b59deb3f007e527a4f3212bbfc98f50530d9da4faa8"
+    },
+    "BearHugRight": {
+      "id": "97528894096455",
+      "sha256": "6759469dd248e9addf30769de6c4bbf269f9d80a88c01fd2055974e88d8e5ec0",
+      "version": "1",
+      "poseSha256": "ac5364f4d6a6337661e8adda3e797863352f6e0833c178f93d37f4db368004f2"
     }
   }
 }
