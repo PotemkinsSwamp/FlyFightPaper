@@ -2,7 +2,7 @@
   python .planning/hangar-look/ingame/look.py OUT.png "{ yaw = 40 }"     build the hangar, aim the camera, save a picture
   python .planning/hangar-look/ingame/look.py --lua "return 1 + 1"        run Luau in the editor (read-only looks, measurements)
   python .planning/hangar-look/ingame/look.py --shot OUT.png X Y Z  AX AY AZ   picture from a free camera spot, looking at a point
-Options (a Luau table): yaw (degrees, looking around), fov and back (lens and distance; the game has 72 and 24), others = true
+Options (a Luau table): yaw (degrees, looking around), fov and back (lens and distance; the game has 77 and 22.8, the defaults), others = true
 (all 12 hangars with stand-in planes), desk = "DeskNorth1", name, health, full, lift, liftMax, daily (a goals list), clean = true.
 Rojo is live: a saved src/client/HangarWalls.luau is in Studio about a second later; then run this again."""
 import json, subprocess, sys, time

@@ -10,7 +10,7 @@
 -- "cut" (cut off the hangar's mesh here instead of loading the uploaded pieces), real = true (frame(clock) takes
 -- real seconds, as the game plays it, for a video at the game's pace).
 local LEAD = 0.3 -- seconds of the desk view before the throw starts
-local VIEW = { back = 24, up = 6, ahead = 60, fov = 72 } -- the chase camera at the desk (ChaseCamera.VIEW)
+local VIEW = { back = 22.8, up = 6, ahead = 60, fov = 77 } -- the chase camera at the desk (ChaseCamera.VIEW)
 local SIT = "rbxassetid://2506281703" -- Roblox's R15 sit, held at 0.2 s (src/server/AvatarService.luau)
 
 local Players = game:GetService("Players")

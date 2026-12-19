@@ -98,6 +98,14 @@
   meets the roof and folds out to the sleeve at both ends; everything stops 11 studs inside the striped rim
   ([outside, before and after](../../.planning/hangar-look/ingame/before-after-outside.jpg)). Seen in the editor; his
   Play is still owed.
+- **The view stays still unless you drag; the desk camera is 77 degrees, 22.8 back (Alan, 2026-12-18 night, his Play).**
+  Camera: "yes to the camera." Looking around by pointer: "it's hard to grab the plane, click it, or fly it ... now
+  buttons are moving around ... It kind of makes me feel nauseous ... It also is not entirely necessary right now ...
+  if you hold left click, you can move it around. If not, it just stays static." Built: PC drags with the left button
+  held, as a phone drags with a finger; it drifts back after letting go (my pick, the phone's rule).
+- **The left side is not a mirror of the right (Alan, same Play).** "Move the today's goal board kind of closer in and
+  then maybe put the little toolbox in the front ... Right now it's mirrored. Instead of having it mirrored, we kind of
+  reverse it. So today's goals will be kind of closer up. And then the toy toolbox will be kind of at the end."
 - Props in the place file need his save go.
 
 - Order: concept pictures first (Alan, same day), then a desk-camera picture with the boards placed, then the camera, then

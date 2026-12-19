@@ -6,7 +6,7 @@
 --   require(game.ServerStorage.ClaudePreview:Clone())({ others = true }) -- all 12 hangars, with stand-in planes
 --   require(game.ServerStorage.ClaudePreview:Clone())({ clean = true })  -- put everything back
 -- Options: name, full, health, lift, liftMax, daily (a missions list), yaw (degrees, looking around), planeY, desk (a
--- desk's name), others, fov and back (the desk camera's lens and distance: 72 and 24 in the game; Astra proposes 79, 22.4).
+-- desk's name), others, fov and back (the desk camera's lens and distance: 77 and 22.8 in the game).
 -- Edit keeps OLD copies of modules it has already run (LaunchThrow, PaperUI...): only HangarWalls is run fresh here. If
 -- another module changed, lend the old table the new function first. Remove ServerStorage.ClaudePreview before any save.
 return function(o)
@@ -59,9 +59,9 @@ return function(o)
 	local focus, aim = body.Position + Vector3.yAxis * 2, body.LookVector
 	local yaw = CFrame.Angles(0, math.rad(o.yaw or 0), 0)
 	cam.CameraType = Enum.CameraType.Scriptable
-	local at = focus - aim * (o.back or 24) + Vector3.yAxis * 6
+	local at = focus - aim * (o.back or 22.8) + Vector3.yAxis * 6
 	cam.CFrame = CFrame.new(at) * yaw * (CFrame.lookAt(at, focus + aim * 60) - at)
-	cam.FieldOfView = o.fov or 72
+	cam.FieldOfView = o.fov or 77
 	local n = 0
 	for _, x in workspace:GetChildren() do if x.Name == "HangarWalls" then n += 1 end end
 	return ("ok %s %s rooms %d desks %d mine %s view %s"):format(tostring(ok2), tostring(err), n, #desks, mineDesk, tostring(cam.ViewportSize))
