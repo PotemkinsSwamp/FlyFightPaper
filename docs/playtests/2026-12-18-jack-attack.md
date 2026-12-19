@@ -19,3 +19,7 @@ Review the sound balance and timing with Alan. A physical phone, the pass invent
 Roblox approved the 11-second clip. Compared the returned sequence with the original in Studio. All 331 timestamps and 5,296 poses matched. The saved ThreeMaps file passed the upload check with no embedded draft.
 
 In a fresh 12-plane Play session, the real round ending started the registered animation and all ten sound cues. The first mix buried the quiet tines. A midrange lift brought their peak Studio loudness reading from 4 to 11. The score and toy were both zero over 44 sampled frames between the crank and lid. The lid sounded at 4.13 seconds relative to the first audible cue and the impact followed at 4.53. The score returned to 0.20 and the audio folder cleared. Client and server error checks were clean. Timing and playback were measured in Studio. Alan still needs to judge the final balance by ear.
+
+## Eerie melody
+
+Alan rejected the nursery tune. The follow-up used the APM music box and kept the approved animation. After a restart the 12-plane round played all ten cues, the tune slowed from 0.91 to 0.72 and the score faded about two seconds into the act. The toy and podium track stayed silent for all 47 samples in the tested gap. The lid and lens impact played 0.40 seconds apart, the score returned and the temporary sounds cleared. No client or server errors. The saved asset check passed. This verifies playback and timing, not Alan's judgment of the mood.

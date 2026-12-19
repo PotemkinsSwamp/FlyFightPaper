@@ -14,11 +14,11 @@ local function bounce(t,k,d)
     return if t<0 then 0 else math.sin(k*t)*math.exp(-t*d)
 end
 local winnersSound=require(script.Parent.Parent.WinnersSound)
--- Actual music-box tines and ratchet. Source offsets skip the long leads
--- on the mechanical samples. End before the recording's closing clack.
+-- APM's Eerie Music Box and a recorded key. The tune winds down on
+-- a hanging note. The mechanical samples start just before their attacks.
 -- Name, Roblox id, start, source offset, playback speed, gain, fade, stop.
 local cues={
-    {"Tines",9117044544,.025,.335,1.075,8.4,1.62,3.00},
+    {"Tines",131480789539493,.025,.075,.91,.295,1.48,3.00},
     {"Key",9117044099,.02,.285,.83,.54,.78,1.06},
     {"Ratchet",9117044099,.94,.29,1.04,.46,1.57,1.80},
     {"Last turn",9117044099,1.66,.29,1.21,.29,2.08,2.44},
@@ -40,15 +40,6 @@ local function prepare()
         s.SoundId="rbxassetid://"..cue[2]
         s.PlaybackSpeed=cue[5]
         s.Volume=0
-        if cue[1]=="Tines" then
-            -- The little steel comb sits at 1.3 to 1.7 kHz in this take.
-            -- Lift just that register and exclude the much louder lid noise.
-            local eq=Instance.new("EqualizerSoundEffect")
-            eq.LowGain,eq.MidGain,eq.HighGain=-4,9,1
-            eq.Parent=s
-            s.PlaybackRegionsEnabled=true
-            s.PlaybackRegion=NumberRange.new(0,3.64)
-        end
         s.Parent=folder
         players[i]=s
     end
@@ -64,7 +55,7 @@ local function sounds(st,t)
     -- Only the podium score ducks. The box is a physical sound effect and
     -- follows the effects slider even when the player has music disabled.
     if st.podium then
-        winnersSound.jackGain=.16*(1-ease(t,.54,2.36))+ease(t,5.40,6.97)
+        winnersSound.jackGain=.09*(1-ease(t,.54,2.03))+ease(t,5.40,6.97)
     end
     local volume=root:GetAttribute("SoundVolume") or 1
     for i,cue in cues do
@@ -73,6 +64,9 @@ local function sounds(st,t)
         if t>=cue[8] then
             if s.IsPlaying then s:Stop() end
         elseif age>=0 then
+            if cue[1]=="Tines" then
+                s.PlaybackSpeed=cue[5]-.19*ease(t,1.43,2.92)
+            end
             s.Volume=volume*cue[6]*(1-ease(t,cue[7],cue[8]))
             if not st.started[i] and s.IsLoaded then
                 st.started[i]=true

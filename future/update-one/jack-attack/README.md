@@ -21,7 +21,7 @@ The [builder](build.py) makes the R15 track, reuses the head mesh and texture ID
 
 ## Sound
 
-The five crank turns use [Music Box Wind Up 2](https://create.roblox.com/store/asset/9117044544) with three progressively shorter passes of [Music Box Winding Up 4](https://create.roblox.com/store/asset/9117044099). Both are Pro Sound Effects recordings. The first plays Frere Jacques. Lift the quiet comb notes and cut the take before its own loud closing clack. The room's score fades under the toy. The melody fades from 1.62 through 3 seconds and the lid stays quiet until the spring releases.
+The five crank turns use the opening of [Eerie Music Box by APM](https://create.roblox.com/store/asset/131480789539493) with three progressively shorter passes of [Music Box Winding Up 4 by Pro Sound Effects](https://create.roblox.com/store/asset/9117044099). The room's score fades under the toy. The tune slows from 0.91 to 0.72 speed, fading from 1.48 through 3 seconds. Leave the phrase unresolved until the lid releases.
 
 The lid hits with [a hollow wooden bang](https://create.roblox.com/store/asset/9120795716) and [a metal coil](https://create.roblox.com/store/asset/9119531221). The air rush leads into [Glass Boom 6](https://create.roblox.com/store/asset/9114589178) and the camera smack. Bring the score back after the camera lands. The toy uses Sound Volume. The score keeps Music Volume. Other first-place emotes keep the regular mix.
 
