@@ -61,6 +61,7 @@ end
 -- A hint (hint = true) is shown again (at most every GAP_SECONDS, not held back by other tips) until the player has
 -- done(c) the thing once; only then is it saved. Its arrow points at a place in the town (target): on screen at it, off
 -- screen from the screen's edge the way to turn. Hints replace the old Lift tip (tipLift, kept in saves).
+-- gone(c) = its words are no longer true: it goes at once.
 local TIPS = {
 	{ key = "tipEdge", text = "Stay out there too long and your plane unfolds. Turn back!", when = function(c)
 		return c.flying and Lines.is("turnBack", c.plane:GetAttribute("Message") or "") end },
@@ -74,7 +75,8 @@ local TIPS = {
 	-- Phones with two weapon types (Alan 2026-12-15: "it would have to say this in the match tip. Probably a few times"):
 	-- the aim guide's switch, in three matches, while the guide is at work (three saved keys; one a match: `group`).
 	LOCK_TIP(1), LOCK_TIP(2), LOCK_TIP(3),
-	{ key = "tipFolded", skip = "combat", text = "Folded! You'll be back at your desk in a moment.", when = function(c) return c.state == "DESTROYED" end },
+	{ key = "tipFolded", skip = "combat", text = "Folded! You'll be back at your desk in a moment.", when = function(c) return c.state == "DESTROYED" end,
+		gone = function(c) return c.state ~= "DESTROYED" end }, -- (it was still up at the desk, and in the next flight: 2026-12-19)
 	{ key = "tipFold", text = "Folded one! Every fold is points.", when = function(c) return c.recent(c.foldedAt) end },
 	{ key = "tipWall", text = "Scrapes tear your paper. Turn early.", when = function(c) return c.flying and c.recent(FlightState.scrapedAt) end },
 	{ key = "tipControl", text = "Hold the zone with your team.", point = "zone", when = function(c) return c.flying and c.mode == "CONTROL" end },
@@ -330,7 +332,8 @@ function Tips.start(getPlane)
 			end
 		end
 		-- (a hint also goes the moment your plane stops flying: no arrow to your desk over the fold cam)
-		if current and (shownFor >= (current.hint and HINT_SECONDS or SHOW_SECONDS) or current.hint and (seen[current.key] or not c.flying)) then
+		if current and (shownFor >= (current.hint and HINT_SECONDS or SHOW_SECONDS) or current.hint and (seen[current.key] or not c.flying)
+			or current.gone and current.gone(c)) then
 			lastShown[current.key], current, lastEnded = now, nil, now
 		end
 		if not current then
