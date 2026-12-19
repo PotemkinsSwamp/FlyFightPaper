@@ -174,10 +174,17 @@ def sources(blob):
     return found
 
 def shredder(raw):
+    import runpy
+    apply=runpy.run_path(str(HERE.parent/'paper-shredder/integrate.py'))['apply']
+    return apply(intake(raw))
+
+def intake(raw):
     """Place the approved intake in Trial. Never include draft body art."""
     folder=HERE.parent/'paper-shredder'
     code=(folder/'Intake.luau').read_text(encoding='utf8')
-    code=code.replace('SHREDDER_INDEX',(folder/'index.json').read_text().strip())
+    data=json.loads((folder/'index.json').read_text())
+    data['hull']=json.loads((folder/'Hull.json').read_text())
+    code=code.replace('SHREDDER_INDEX',json.dumps(data,separators=(',',':')))
     code=code.replace('SHREDDER_MESHES',pieces('Shredder')).replace('SHREDDER_STOCK',quoted(images['Shredder/stock.png']))
     assert 'SHREDDER_' not in code and ']]>' not in code
     tag=b'<string name="Name">Shredder</string>'

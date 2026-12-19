@@ -8,11 +8,10 @@ local assets=game:GetService("AssetService")
 local gameRoot=game.ReplicatedStorage.FlyFightPaper
 local feed=require(gameRoot.Trial.Shredder)
 local fit=require(gameRoot.Shared.SkinFit)
-local hull=game:GetService("HttpService"):JSONDecode([==[HULL_DATA]==])
+local hull=feed.data.hull
 local V,C,R=Vector3.new,CFrame.new,CFrame.Angles
 local key="PaperShredderFlight"
-local last=workspace:FindFirstChild(key)
-if last then last:Destroy() end
+local function start()
 local model=Instance.new("Model")
 model.Name=key
 local deform={}
@@ -37,7 +36,7 @@ end
 local sides={}
 local body
 local function build()
-    body=solid("Hull","HULL_SOURCE",hull.size)
+    body=solid("Hull",feed.library.Hull,hull.size)
     for i,side in {-1,1} do
         local mirror=side==1
         local function part(n)
@@ -200,7 +199,7 @@ local function place(s,time)
     s.dart.sheet.CFrame=ref*localAt(s.dart.pose)
     s.scrap.sheet.CFrame=ref*localAt(s.scrap.pose)
 end
-local elapsed=0
+local elapsed,work,frames=0,0,0
 local visible=true
 local function show(value)
     if visible==value then return end
@@ -208,6 +207,7 @@ local function show(value)
     for p in originalSize do p.LocalTransparencyModifier=if value then 0 else 1 end
 end
 local function render(dt)
+    local begin=os.clock()
     local now=target:FindFirstChild(mine)
     local root=now and now:FindFirstChild("Root")
     local look=now and now:FindFirstChild("Appearance")
@@ -229,7 +229,7 @@ local function render(dt)
         for _,s in sides do s.cycle=nil end
     end
     show(true)
-    cover()
+    if used==0 or elapsed%0.2<dt then cover() end
     if plane:GetAttribute("Trail")~="" then
         trail=plane:GetAttribute("Trail")
         plane:SetAttribute("Trail","")
@@ -251,10 +251,12 @@ local function render(dt)
     frame=mount*C(0,outline.wy,(outline.zN+outline.zT-hull.length*scale)/2)
     body.CFrame=frame*C(V(unpack(hull.center))*scale)
     local mouth=frame*C(V(unpack(hull.outlet))*scale)
-    if flying then track(mouth,dt) else table.clear(path) end
+    if not flying then table.clear(path) end
     used+=dt
-    local tick=used>=1/32
-    if tick then used=used%(1/32) end
+    local interval=if flying then 1/30 else 1/20
+    local tick=used>=interval
+    if tick then used=used%interval end
+    if tick and flying then track(mouth,dt) end
     for i,s in sides do
         local time=elapsed+(i-1)*feed.period*.5
         if tick or not s.cycle then setFeed(s,time) end
@@ -267,13 +269,35 @@ local function render(dt)
             s.previous.sheet.CFrame=mouth
         end
     end
+    work+=os.clock()-begin
+    frames+=1
+    if frames==45 then
+        model:SetAttribute("UpdateMs",math.round(work*100000/frames)/100)
+        frames,work=0,0
+    end
 end
 model.Destroying:Connect(function()
     run:UnbindFromRenderStep(key)
     restore()
     dispose()
 end)
+if not me:GetAttribute("ShredderTrial") then model:Destroy() return end
 show(false)
 model.Parent=workspace
 run:BindToRenderStep(key,Enum.RenderPriority.Last.Value-3,render)
-return {ready=model.Name,triangles=hull.triangles+2*feed.data.triangles,trailPeak=4*feed.data.parts.TrailSample.triangles}
+end
+local busy=false
+local function update()
+    local existing=workspace:FindFirstChild(key)
+    if not me:GetAttribute("ShredderTrial") then
+        if existing then existing:Destroy() end
+    elseif not busy and not existing then
+        busy=true
+        local worked,why=pcall(start)
+        busy=false
+        if not worked then warn("Shredder trial: "..tostring(why)) end
+    end
+end
+me:GetAttributeChangedSignal("ShredderTrial"):Connect(update)
+task.defer(update)
+return true

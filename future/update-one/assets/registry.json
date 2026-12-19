@@ -660,7 +660,8 @@
     "Shredder/MirrorWing": "132705549692156",
     "Shredder/Paper": "112520381067625",
     "Shredder/MirrorFront": "132909917858927",
-    "Shredder/TrailSample": "116847683446388"
+    "Shredder/TrailSample": "116847683446388",
+    "Shredder/Hull": "133686845678812"
   },
   "models": {
     "Clockwork": {
@@ -706,6 +707,11 @@
     "Shredder": {
       "id": "118810907264663",
       "sha256": "a1802c7413aef52321fecdcb1c786b8b33c642c076ff3c6e971b2548aababd50",
+      "version": "1"
+    },
+    "ShredderHull": {
+      "id": "133838681186153",
+      "sha256": "18396546b19df61eed7bc73a3e5ff378043b4611e29a24ad5e345fc46bc0d0e1",
       "version": "1"
     }
   },

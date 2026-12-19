@@ -21,7 +21,7 @@ Start with the [milestone lineup](TOYBOX-PROPOSAL.md), [current sheet](album/Mil
 
 ### 03 | Add a few map achievements
 
-- [ ] Review the [Paper Shredder flight](paper-shredder/README.md#full-flight). On approval promote the hull and connect the skin and shredded trail to their offensive mastery goals.
+- [ ] Review [Cut to Pieces](fold-effects/README.md#cut-to-pieces) and the scoring sound. Full Paper Shredder art is approved. Confirm rarity and connect the skin, trail and finish to rewards.
 
 - [x] Six [named discoveries](ACHIEVEMENTS.md#discoveries-in-threemaps) with hidden rules and achievement notices. [Bonus challenges](ACHIEVEMENTS.md#bonus-rewards) are in the same list. Storm Chaser gives a single trial chest for the pair of survival goals.
 - [ ] Review the trial thresholds with Alan before rollout. Decide whether to design matching cards or stamps. Keep Snow Day goals out of the available list until the map is playable.
@@ -53,6 +53,8 @@ Start with the [milestone lineup](TOYBOX-PROPOSAL.md), [current sheet](album/Mil
 - [ ] Check physical phone performance, controller focus and longer sessions. Review the remaining prize art. Keep desk and hangar decorations and launch effects in Update 2.
 
 ### 05 | Test Update 1 as a whole
+
+- [ ] Recheck the [15 FPS Studio baseline](../../docs/playtests/2026-12-19-shredder.md#frame-rate) in focused and standalone clients. Compare graphics time in the same scene and graphics mode before reducing weather density.
 
 - [x] [ThreeMaps test](../../docs/playtests/2026-12-19-update-one-integration.md) with one client and eleven bots. Check the full timer, a repeat map vote and the switch from Classroom City to Science Lab. Compare awards across the vote.
 - [x] Verify seven simulated reconnects, settlement retries, both tracks, retained cosmetics and [boost rollover](../../docs/decisions/2026-12-19-pass-boosts.md) on copied records.

@@ -40,6 +40,8 @@ def harness():
     if '--oof' in sys.argv or '--snare' in sys.argv or '--dragon' in sys.argv or '--crane' in sys.argv or '--pixel' in sys.argv or '--ufo' in sys.argv or '--crystal' in sys.argv:
         source = source.replace('if v.mine then\n        v.grade=', 'if false then\n        v.grade=')
         source = source.replace('if mine then\n        v.grade=', 'if false then\n        v.grade=')
+    if '--shredder' in sys.argv:
+        source=source.replace('if model.Name==myId and not props.preview then','if false then')
     if '--low' in sys.argv:
         # Exercise reduced geometry without changing the player's graphics settings.
         source = source.replace('local low=Root:GetAttribute("Quality")=="Low"', 'local low=true')
@@ -64,6 +66,7 @@ return Effects
     return ('assert(game.PlaceId==0 and game:GetService("RunService"):IsStudio())\n'
             'local script=game.Players.LocalPlayer.PlayerScripts.FlyFightPaper.PlaneDeaths\n'
             + source + '\nlocal benchCatalog=Folds.benchCatalog\n'
+            + ('local benchShredder=true\n' if '--shredder' in sys.argv else 'local benchShredder=false\n')
             + ('local benchOof=true\n' if '--oof' in sys.argv else 'local benchOof=false\n')
             + ('local benchSnare=true\n' if '--snare' in sys.argv else 'local benchSnare=false\n')
             + ('local benchCrystal=true\n' if '--crystal' in sys.argv else 'local benchCrystal=false\n')

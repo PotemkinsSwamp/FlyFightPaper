@@ -20,7 +20,7 @@ scene.Parent=workspace
 local models=Instance.new("Folder",scene)
 folder=Instance.new("Folder",scene)
 solid.FilterDescendantsInstances={workspace.Arena}
-local id=if benchOof then "oof" elseif benchSnare then "soul_snare" elseif benchCrystal then "crystallized" elseif benchUfo then "moofo" elseif benchPixel then "pixel_panic" elseif benchCrane then "blossom_break" elseif benchDragon then "dragonfire" elseif benchMint then "toybox_mint_condition" elseif benchJack then "toybox_jack_in_the_box" else "toybox_stuffing_burst"
+local id=if benchShredder then "cut_to_pieces" elseif benchOof then "oof" elseif benchSnare then "soul_snare" elseif benchCrystal then "crystallized" elseif benchUfo then "moofo" elseif benchPixel then "pixel_panic" elseif benchCrane then "blossom_break" elseif benchDragon then "dragonfire" elseif benchMint then "toybox_mint_condition" elseif benchJack then "toybox_jack_in_the_box" else "toybox_stuffing_burst"
 report.effect=id
 local function run()
     local roster={}
@@ -240,6 +240,25 @@ local function run()
             step(1/60)
             ms+=os.clock()-now
             frames+=1
+            if benchShredder and now-t>.84 and not res.verified then
+                local count,gears=0,0
+                for _,group in folder:GetChildren() do
+                    if group.Name~="CutToPieces" then continue end
+                    local drums,stock=0,0
+                    for _,p in group:GetChildren() do
+                        if not p:IsA("BasePart") then continue end
+                        assert(p.Anchored and not (p.CanQuery or p.CanCollide or p.CanTouch))
+                        if p.Name:match("^Shear") and p.Name~="ShearPlate" then
+                            drums+=1
+                            if p:IsA("MeshPart") then gears+=1 end
+                        elseif p.Name=="TornStock" and p.Transparency<1 then stock+=1 end
+                    end
+                    assert(drums==2 and stock>1, "Missing cutters or shredded paper")
+                    count+=1
+                end
+                assert(count==res.budget.active and gears==(low and 0 or 2))
+                res.verified=count
+            end
             if benchOof and now-t>.77 and not res.verified then
                 local count=0
                 for _,g in folder:GetChildren() do
@@ -448,7 +467,7 @@ local function run()
         until os.clock()-t>3.04
         if benchOof then assert(res.verified and not workspace.CurrentCamera:FindFirstChild("OofFlash")) end
         if benchSnare then assert(res.verified and not workspace.CurrentCamera:FindFirstChild("Haunting")) end
-        if benchMint or benchDragon or benchCrane or benchPixel or benchUfo or benchCrystal then assert(res.verified) end
+        if benchShredder or benchMint or benchDragon or benchCrane or benchPixel or benchUfo or benchCrystal then assert(res.verified) end
         if benchCrystal then assert(res.frozen and not workspace.CurrentCamera:FindFirstChild("CrystalFlash")) end
         if benchUfo then assert(not workspace.CurrentCamera:FindFirstChild("TractorLight")) end
         if benchPixel then assert(not workspace.CurrentCamera:FindFirstChild("PixelLight")) end

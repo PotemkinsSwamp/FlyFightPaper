@@ -12,6 +12,12 @@ From the desk use Dev > Match > Test Jack in the Box or Test Stuffing Burst. Thi
 
 In the main menu, open Free Stage 35 or Premium Stage 45 in Flight Pass to equip an earned effect or go back to Classic. Jack takes priority once earned if the player has never made a selection. Explicit choices always take priority, including Classic. The [Looks binder](../looks/README.md) lets players replay a fold on the current plane.
 
+## Cut to Pieces
+
+In the local ThreeMaps trial, choose Dev > Match > Paper Shredder on / off and then Fold a bot. The [effect](CutToPieces.luau) takes the defeated aircraft into a counter-rotating pair of cutting drums. It reuses the approved roller geometry. Less detailed folds use round drums. The attacker's effect wins a credited fold. A solo crash shows the pilot's own finish. Only a credited fold against another pilot gets the scoring cue. See the [trial instructions](../paper-shredder/README.md#full-flight) and [test results](../../../docs/playtests/2026-12-19-shredder.md#cut-to-pieces).
+
+The game mixes a short section of the free Pro Sound Effects [paper shredder](https://create.roblox.com/store/asset/9125724589) with the existing [paper tear](https://create.roblox.com/store/asset/9125724621). Run `python -B future/update-one/fold-effects/check.py --shredder` at the desk. Repeat with `--low`.
+
 ## Oof!
 
 Use Dev > Looks > Test Oof! at the ThreeMaps desk. Customize > Looks > Fold Effects has a silent replay. Selection is for the unlocked test account only. It uses the same attacker rule and solo crash fallback as the other signature effects.

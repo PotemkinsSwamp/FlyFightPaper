@@ -1,6 +1,6 @@
 """Show the approved wing study on the existing local ThreeMaps client."""
 from pathlib import Path
-import sys, json, subprocess, time, shutil, hashlib
+import sys, json, subprocess, time
 here=Path(__file__).resolve().parent
 repo=here.parents[2]
 out=repo.parent/'Vault'/'Shredder'
@@ -29,18 +29,6 @@ def connect():
         return call('execute_luau',datamodel_type=side,code=guard+code)
     return local,call,lua,env['p']
 
-def cache_hull():
-    exe=Path(subprocess.check_output(['powershell','-NoProfile','-Command',
-        '(Get-Process RobloxStudioBeta | Select-Object -First 1).Path'],text=True).strip())
-    assert exe.is_file() and exe.name.lower()=='robloxstudiobeta.exe'
-    source=out/'Hull.mesh'
-    version=hashlib.sha256(source.read_bytes()).hexdigest()[:12]
-    name='textures/firstfold_vault_paper/ShredderStudy/'+version+'/Hull.mesh'
-    target=exe.parent/'content'/name
-    target.parent.mkdir(exist_ok=True,parents=True)
-    shutil.copyfile(source,target)
-    (out/'hull-uri.txt').write_text('rbxasset://'+name)
-
 def main():
     fly='--fly' in sys.argv
     if fly and '--install' in sys.argv:
@@ -54,16 +42,24 @@ def main():
                 call('start_stop_play',is_start=False)
                 time.sleep(1.3)
             local('Edit')
-            if fly:cache_hull()
             assert lua('Edit','workspace:SetAttribute("DevMute",true) return workspace:GetAttribute("DevMute")').strip()=='true'
             call('start_stop_play',is_start=True)
             time.sleep(5)
         local('Play')
         if fly:
-            source=(here/'Flight.luau').read_text(encoding='utf8')
-            source=source.replace('HULL_DATA',(out/'Hull.json').read_text()).replace('HULL_SOURCE',(out/'hull-uri.txt').read_text())
-            reply=lua('Client',source)
+            reply=lua('Client',"""
+local me=game.Players.LocalPlayer
+local root=game.ReplicatedStorage:WaitForChild("FlyFightPaper")
+local untilTime=os.clock()+20
+while not me:GetAttribute("Dev") and os.clock()<untilTime do task.wait(.15) end
+assert(me:GetAttribute("Dev"),"Studio dev access required")
+if not me:GetAttribute("ShredderTrial") then root.RoundAction:FireServer("devShredder") end
+local model=workspace:WaitForChild("PaperShredderFlight",20)
+assert(model,"Shredder unavailable")
+return model.Name""")
             if 'PaperShredderFlight' not in reply: raise RuntimeError(reply)
+            if '--hear' in sys.argv:
+                lua('Client','game.ReplicatedStorage.FlyFightPaper:SetAttribute("ListenShredder",true)')
             print(reply)
             return
         source=(here/'show.luau').read_text(encoding='utf8')
