@@ -10,7 +10,9 @@ the launch (tap or flick it, or Space, Enter or A; a flick draws a chalk swoosh;
 the safety time, and follows it on screen), Repair bottom-right when hurt (no Pit stop button since 2026-12-18: the hangar's toy mechanic opens the sheet), words at
 least 30 pixels at 1080p and 19 points on a phone, and the Pit stop sheet. Invite friends is back as a corner
 button (2026-12-18, his ruling; seen in his Play: "fine with me"): bottom-right, the friends tag's scrap lapping onto a blue
-strip, Repair just above it; it steps aside for the Pit stop sheet and the tutorial room. A Rewards strip bottom-left was
+strip, Repair just above it; it steps aside for the Pit stop sheet and the tutorial room. A tap pops a small paper up over it (his ruling the same
+night; rehearsed in the PC version, not yet seen in Play or on a phone): "Bring a friend!", this round's five chests
+(earned ones in colour), the friends' bonus, Invite, and a "How it works" page; X or a tap anywhere else puts it down. A Rewards strip bottom-left was
 built the same night and refused: the Treasure Map gets a toy chest by the goals board instead (planned,
 [decision](../decisions/2026-12-18-hangar-you-can-look-around.md)). Missions
 is the hangar's cork board, and the Menu button carries a red count of Treasure Map prizes and missions waiting (`MenuController`,

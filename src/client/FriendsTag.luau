@@ -20,8 +20,9 @@ local MENU_STRIP = 180 -- the Menu strip's width (MenuController)
 local FADE = 0.7 -- how see-through it is while flying
 
 -- A tag in `parent`, laid out from its own Size (points, or a board's sheet units): the smiley at the left, the bonus
--- after it. Returns the tag (an ImageLabel: size and place it) and its tap button.
-function FriendsTag.new(parent)
+-- after it. Returns the tag (an ImageLabel: size and place it) and its tap button. tapped: what a tap does instead of
+-- opening Roblox's invite window (the desk's button opens its own paper first).
+function FriendsTag.new(parent, tapped)
 	local player = Players.LocalPlayer
 	local tag = Instance.new("ImageLabel")
 	tag.Name, tag.Image, tag.BackgroundTransparency, tag.Parent = "FriendsTag", UIAssets.settings.tag, 1, parent
@@ -34,7 +35,7 @@ function FriendsTag.new(parent)
 	local tap = Instance.new("TextButton")
 	tap.Name, tap.Text, tap.BackgroundTransparency, tap.Parent = "Invite", "", 1, tag
 	tap.AnchorPoint, tap.Position = Vector2.new(0.5, 0.5), UDim2.fromScale(0.5, 0.5)
-	tap.Activated:Connect(InviteFriends.invite)
+	tap.Activated:Connect(tapped or InviteFriends.invite)
 	-- Proportions of the 132 x 46 PC tag: smiley 70% of the height, words 52%, even room round them.
 	local function layout()
 		local w, h = tag.Size.X.Offset, tag.Size.Y.Offset

@@ -503,7 +503,7 @@ charts fill about a day after the first event; bots never count):
   **GiftClaimed** (value and label: the calendar day), **GiftStreak** (`Choice - save / drop`), **MapBox** (`Box 1-6`;
   the last is the treasure), **ChestOpened** (chest, what came out, `New` / `Duplicate`), **MissionClaimed**
   (`List - daily / weekly`), **TallyMarks** (marks held after a match). **Friends** (`Step - invite prompt / joined by
-  invite / played with a friend`), **Desk** (2026-12-18: `What - desk rewards / desk invite`, `Step - seen / tapped`, seen each time the desk shows; `What - mechanic`, `Step - tapped`), **FoldWeapon** (the fold cam's weapon card: `Step - seen / tapped / bought`; the desk's fold card it replaced was removed 2026-12-13) and
+  invite / played with a friend`), **Desk** (2026-12-18: `What - desk invite`, `Step - seen / tapped / how / invited`: the button shown with the desk, pressed, then its paper's How it works and Invite; `What - desk rewards` is kept for the hangar's treasure chest; `What - mechanic`, `Step - tapped`), **FoldWeapon** (the fold cam's weapon card: `Step - seen / tapped / bought`; the desk's fold card it replaced was removed 2026-12-13) and
   **FoldLook** (its skin and trail cards, 2026-12-13: `Step - seen / find in hangar / buy now / bought`, `Kind - skin /
   trail`; bought = a buy started there that arrived, told by the client) are events, not funnels: the steps happen
   to different players or need no order, and it keeps funnel slots free. The starter pack needs nothing new: shop visits

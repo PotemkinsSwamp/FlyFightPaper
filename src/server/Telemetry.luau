@@ -140,8 +140,9 @@ local LOOK_STEPS = { seen = true, ["find in hangar"] = true, ["buy now"] = true,
 local FOLD = { ["fold weapon"] = { seen = true, tapped = true, bought = true }, ["fold skin"] = LOOK_STEPS, ["fold trail"] = LOOK_STEPS }
 -- What pilots do to each other (PilotCard, Scoreboard, Reactions): shown or pressed.
 local MEET = { ["pilot card"] = { seen = true }, bounty = { seen = true }, challenge = { tapped = true }, reaction = { seen = true }, crowd = { seen = true } }
--- The desk's corner buttons and the hangar's toy mechanic (DeskHangar): shown with the desk, or pressed.
-local DESK = { ["desk rewards"] = { seen = true, tapped = true }, ["desk invite"] = { seen = true, tapped = true }, mechanic = { tapped = true } }
+-- The desk's Invite friends button (shown with the desk, pressed, then its paper's "How it works" and Invite), the
+-- hangar's treasure chest and its toy mechanic (DeskHangar).
+local DESK = { ["desk rewards"] = { seen = true, tapped = true }, ["desk invite"] = { seen = true, tapped = true, how = true, invited = true }, mechanic = { tapped = true } }
 local STEPS = { "Opened shop", "Looked at an item", "Pressed Buy", "Bought" }
 local LIMIT = 40 -- client reports a minute per player; more are dropped (a stuck or cheating client can't flood the dashboard)
 local players = setmetatable({}, { __mode = "k" })

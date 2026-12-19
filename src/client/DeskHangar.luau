@@ -2,7 +2,9 @@
 -- shown while your plane sits in its desk hangar. Only what a landing needs, so the runway, the match strip and the kill
 -- feed stay in view: the plane itself is the launch (tap or flick it, or Space, Enter or A; a plate under it says so with
 -- the hangar's safety time), Invite friends bottom-right (the friends tag's scrap with a blue strip under it; Alan
--- 2026-12-18) and Repair just above that, only while you're hurt. (A Rewards strip bottom-left was tried the same
+-- 2026-12-18) and Repair just above that, only while you're hurt. Invite friends pops a small paper up over the
+-- button, the main menu's "Bring a friend!" note made short: the chests you've earned, the friends' bonus, Invite, and
+-- "How it works" on its other page. (A Rewards strip bottom-left was tried the same
 -- night and refused: the Treasure Map gets a toy chest in the hangar instead.) The toy mechanic in the hangar (HangarWalls; Y on a controller) opens the Pit stop sheet: there is no
 -- Pit stop button any more (Alan 2026-12-18: "we have the mechanic guy now"). The sheet:
 -- your five loadouts or the six presets as photos taped on a strip of the desk's cork, the tapped plane's big photo and
@@ -30,6 +32,9 @@ local Touch = require(script.Parent.TouchControls)
 local FriendsTag = require(script.Parent.FriendsTag)
 local InviteFriends = require(script.Parent.InviteFriends)
 local Report = require(script.Parent.Report)
+local ChestArtwork = require(script.Parent.ChestArtwork)
+local EconomyRules = require(Root.Shared.EconomyRules)
+local Friends = require(Root.Generated.Economy).friends
 local dress = require(script.Parent.TornPaper).dress
 local DeskHangar = {}
 local player = Players.LocalPlayer
@@ -95,6 +100,17 @@ local ROW = {
 		plate = { 216, 62, 21 }, note = { 220, 48, 21 }, gap = 4, pin = 14, swoosh = 9 },
 }
 local FLICK = 24
+-- The invite paper over the Invite friends button (stage units, the paper's pieces from its own corner). paper: x, y,
+-- w, h. close: x, y, size. title, invite, how: x, y, w, h, words. chest: x, y, size, gap. count, bonus, steps, again:
+-- x, y, w, h. words: the body's size. Both pages keep the title, Invite and the blue strip in place; the middle changes.
+local POP = {
+	pc = { paper = { 1410, 424, 480, 452 }, close = { 410, 16, 54 }, title = { 70, 24, 340, 52, 44 }, chest = { 51, 90, 66, 12 },
+		count = { 24, 164, 432, 36 }, bonus = { 34, 202, 412, 72 }, steps = { 34, 88, 412, 148 }, again = { 24, 240, 432, 36 },
+		invite = { 70, 284, 340, 80, 46 }, how = { 100, 368, 280, 66, 34 }, words = 30 },
+	phone = { paper = { 536, 8, 308, 282 }, close = { 256, 8, 44 }, title = { 56, 10, 196, 32, 26 }, chest = { 33, 48, 42, 8 },
+		count = { 12, 94, 284, 26 }, bonus = { 16, 120, 276, 52 }, steps = { 16, 44, 276, 100 }, again = { 12, 146, 284, 26 },
+		invite = { 44, 174, 220, 52, 28 }, how = { 59, 228, 190, 45, 21 }, words = 21 },
+}
 -- The sheet (Alan 2026-12-17: the cream board, the photos taped on the desk's cork; 2026-12-18: nothing collides but a
 -- "Flying" tag on its photo, so the title, tabs and X each have their own room).
 -- Words at least 30 pixels at 1080p and 21 on a phone, 18 points on a notched iPhone (Alan 2026-12-18): papers grown to fit.
@@ -205,6 +221,8 @@ function DeskHangar.new(playerGui, api)
 	local pinned = {} -- pieces kept at the screen's right edge however wide it is: the piece, its x and width on the stage
 	-- (some phones and accounts can't send invites: then just the scrap with its bonus, as the Menu board hides its button)
 	-- (worded as the PC version's pack expects it, D:/FlyFightSteam tools/make_pack.py: no Roblox invites there)
+	local thanked = 0 -- how many invited friends have opened their gift chest (the profile's)
+	local pop, closeInvite -- the invite paper while it is up
 	local canInvite = false
 	task.spawn(function() canInvite = require(script.Parent.InviteFriends).canInvite() or game:GetService("RunService"):IsStudio() end)
 	local function fitRow()
@@ -216,6 +234,7 @@ function DeskHangar.new(playerGui, api)
 		-- as wide as the screen, so the buttons sit in its corners however wide it is (Studio's wide window)
 		row.Size = UDim2.fromOffset(math.max(view.X / s, stage.X), stage.Y)
 		for _, p in pinned do p[1].Position = UDim2.new(1, p[2] + p[3] / 2 - stage.X, 0, p[1].Position.Y.Offset) end
+		if pop then pop.frame.Size, pop.scale.Scale = row.Size, s end
 	end
 	-- Fly: what a tap or flick of the plane, Space, Enter or a controller's A does (today's throw, Bootstrap).
 	local function go()
@@ -237,7 +256,76 @@ function DeskHangar.new(playerGui, api)
 			task.delay(0.6, function() line:Destroy() end)
 		end
 	end
+	-- The invite paper: a tap anywhere else, its X, or the desk going away puts it down. A clear button over the whole
+	-- screen under it takes that tap (so it doesn't also throw the plane).
+	local catch = Instance.new("TextButton")
+	catch.Name, catch.Text, catch.BackgroundTransparency, catch.AutoButtonColor = "InviteCatch", "", 1, false
+	catch.Size, catch.ZIndex, catch.Visible, catch.Parent = UDim2.fromScale(1, 1), 2, false, cover
+	closeInvite = function()
+		if pop then pop.frame:Destroy() end
+		pop, catch.Visible = nil, false
+	end
+	catch.Activated:Connect(closeInvite)
+	local function openInvite(back)
+		closeInvite()
+		local P, stage = POP[kind()], STAGE[kind()]
+		-- (a frame the row's size and scale, over the catch: the paper sits at the screen's right edge like the buttons)
+		local frame = Instance.new("Frame")
+		frame.Name, frame.BackgroundTransparency, frame.AnchorPoint, frame.ZIndex = "InvitePop", 1, Vector2.new(0.5, 1), 3
+		frame.Position, frame.Size, frame.Parent = UDim2.fromScale(0.5, 1), row.Size, cover
+		local scale = Instance.new("UIScale")
+		scale.Scale, scale.Parent = rowScale.Scale, frame
+		local x, y, w, h = table.unpack(P.paper)
+		local paper = holder(frame, "Paper", 0, y, w, h, -1)
+		paper.Position = UDim2.new(1, x + w / 2 - stage.X, 0, y + h / 2)
+		paper.Active = true -- (a tap on the paper itself is not "anywhere else")
+		dress(paper, "board")
+		local grow = Instance.new("UIScale")
+		grow.Parent = paper
+		pop = { frame = frame, scale = scale }
+		catch.Visible = true
+		local function line(name, text, spot)
+			local words = PaperUI.words(paper, name, text, spot[1], spot[2], spot[3], spot[4], P.words)
+			words.TextXAlignment, words.TextWrapped = Enum.TextXAlignment.Center, true
+			return words
+		end
+		local tx, ty, tw, th, ts = table.unpack(P.title)
+		local title = PaperUI.loud(PaperUI.words(paper, "Title", back and "How it works" or "Bring a friend!", tx, ty, tw, th, ts))
+		title.TextXAlignment = Enum.TextXAlignment.Center
+		PaperUI.fitWords(title, tw)
+		local cx, cy, cs = table.unpack(P.close)
+		white(PaperUI.button(paper, "Close", Assets.mainmenu.boxRed, "X", cx, cy, cs, cs, 2, closeInvite, math.floor(cs * 0.7)).Label)
+		if back then
+			line("Steps", "1. Invite a new player\n2. They play one whole match\n3. They open their gift chest, you get yours", P.steps).TextYAlignment = Enum.TextYAlignment.Top
+			PaperUI.fitWords(line("Again", "After " .. #Friends.inviter_chests .. " chests it starts again.", P.again), P.again[3])
+		else
+			-- This round's chests, each in its own colours once that many friends have opened theirs (as the Menu board's note).
+			local got = EconomyRules.inviterChestIndex(thanked)
+			local ox, oy, size, gap = table.unpack(P.chest)
+			for i, id in Friends.inviter_chests do
+				local chest = PaperUI.image(paper, "Chest" .. i, "", ox + (i - 1) * (size + gap), oy, size, size)
+				ChestArtwork.picture(chest, { id = i <= got and id or "paper" })
+				chest.ImageColor3, chest.ImageTransparency = i <= got and WHITE or Color3.fromRGB(125, 125, 125), i <= got and 0 or 0.35
+			end
+			line("Count", got .. " of " .. #Friends.inviter_chests .. " chests earned", P.count)
+			line("Bonus", string.format("Friends in your match:\n+%d%% Paper each (up to %d)", math.round(Friends.paper_per_friend * 100), Friends.max_friends), P.bonus)
+		end
+		local ix, iy, iw, ih, is = table.unpack(P.invite)
+		PaperUI.button(paper, "Invite", Desk.stripGreen, "Invite", ix, iy, iw, ih, -1, function()
+			Report.offer("desk invite", "invited")
+			closeInvite()
+			InviteFriends.invite()
+		end, is)
+		local hx, hy, hw, hh, hs = table.unpack(P.how)
+		PaperUI.button(paper, "How", Desk.stripBlue, back and "Back" or "How it works", hx, hy, hw, hh, 1, function()
+			if not back then Report.offer("desk invite", "how") end
+			openInvite(not back)
+		end, hs)
+		Audio.opened("paper")
+		PaperUI.popUp(function(k) if grow.Parent then grow.Scale = k end end)
+	end
 	local function buildRow()
+		closeInvite()
 		if row then row:Destroy() end
 		local R = ROW[kind()]
 		local stage = STAGE[kind()]
@@ -286,14 +374,12 @@ function DeskHangar.new(playerGui, api)
 		pins(repair, Assets.hud.pinRed, R.pin)
 		repair.Visible = false
 		-- Invite friends in the bottom-right corner: the friends tag's scrap (smiley and bonus) lapping onto a blue strip.
-		local function ask() Report.offer("desk invite", "tapped"); InviteFriends.invite() end
+		local function ask() Report.offer("desk invite", "tapped"); if pop then closeInvite() else openInvite(false) end end
 		local ix, iy, iw, ih, is = table.unpack(R.invite)
 		invite = PaperUI.button(row, "Invite", Desk.stripBlue, "Invite friends", ix, iy, iw, ih, 1, ask, is)
 		local tx, ty, tw, th = table.unpack(R.tag)
-		local tap
-		tag, tap = FriendsTag.new(row)
+		tag = FriendsTag.new(row, ask)
 		tag.Size, tag.Position, tag.Rotation = UDim2.fromOffset(tw, th), UDim2.fromOffset(tx + tw / 2, ty + th / 2), -2
-		tap.Activated:Connect(function() Report.offer("desk invite", "tapped") end)
 		local rx0, _, rw0 = table.unpack(R.repair)
 		pinned = { { repair, rx0, rw0 }, { invite, ix, iw }, { tag, tx, tw } }
 		-- News from the desk (a repair done, a plane folded): a tape over the plane for a few seconds.
@@ -702,6 +788,7 @@ function DeskHangar.new(playerGui, api)
 	end)
 	Root:WaitForChild("ProfileView").OnClientEvent:Connect(function(profile)
 		earned = profile ~= nil and Capsule.earned(profile.capsule)
+		thanked = profile and profile.friends and profile.friends.thanked or 0
 		walls.missions(profile and profile.missions)
 		if profile and profile.presets then
 			local changed = HttpService:JSONEncode(profile.presets) ~= HttpService:JSONEncode(presets or {})
@@ -720,10 +807,11 @@ function DeskHangar.new(playerGui, api)
 		walls.update(plane, visible)
 		if visible and not cover.Visible then Report.offer("desk invite", "seen") end
 		cover.Visible = visible
-		if not visible then closeSheet(); return end
+		if not visible then closeSheet(); closeInvite(); return end
 		-- Invite friends steps aside for the Pit stop sheet, and stays out of the tutorial's room.
 		local corner = not sheet and not Root:GetAttribute("TutorialRoom")
 		tag.Visible, invite.Visible = corner, corner and canInvite
+		if not (corner and canInvite) then closeInvite() end
 		local skin = PlaneLooks.devSkin
 		if skin == nil then skin = plane:GetAttribute("Skin") end
 		if skin ~= worn then
