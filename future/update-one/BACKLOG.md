@@ -61,6 +61,7 @@ Start with the [milestone lineup](TOYBOX-PROPOSAL.md), [current sheet](album/Mil
 
 Start from the illustrated clothesline ballot in ThreeMaps-FlightTest. Use Maps > Test vote for a quick look, then watch one full round ending to judge the timing.
 
-- [ ] Review the rope, wooden clips, paper layers and motion against the rest of the hangar. Check the winning banner and countdown in the same pass.
-- [ ] Compare desktop and physical phone views with a full lobby. Check map and mode names, portraits, totals and the selected vote at playing size.
-- [ ] Try hiding the ballot, changing a vote and returning to loadouts or Customize. Make sure Ready and Cancel stay easy to find. Show Alan the current and revised designs side by side before finalizing.
+- [x] Redesign the clothesline, map and mode labels, vote receipt, Ready and Cancel, winning banner and countdown. Checked the full ending in ThreeMaps.
+- [x] Hide, reopen, change a vote and return from Customize and Loadouts. Checked the selected portrait, totals and launch choice on desktop and simulated phone.
+- [ ] Alan's side-by-side design review. See Vault/Desk-vote.html and the science-lab worktree's 2026-12-19-desk-vote playtest.
+- [ ] Physical phone and multiple human voters. The 12-plane test had eleven bots, which cannot vote.
