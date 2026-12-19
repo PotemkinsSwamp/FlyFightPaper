@@ -67,7 +67,7 @@ local function ink(item,print)
 end
 -- One phase drives the teeth and both optional feeds, even at low FPS.
 local function loadPaper(name,parent)
-    local mesh=assert(assets:CreateEditableMeshAsync(Content.fromUri(library[name]),{FixedSize=false}),"Paper mesh unavailable")
+    local mesh=assert(assets:CreateEditableMeshAsync(Content.fromUri(library[name]),{FixedSize=true}),"Paper mesh unavailable: "..name)
     for _,id in mesh:GetNormals() do mesh:ResetNormal(id) end
     local sheet=assets:CreateMeshPartAsync(Content.fromObject(mesh),{CollisionFidelity=Enum.CollisionFidelity.Box})
     sheet.Name=name

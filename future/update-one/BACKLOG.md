@@ -21,7 +21,7 @@ Start with the [milestone lineup](TOYBOX-PROPOSAL.md), [current sheet](album/Mil
 
 ### 03 | Add a few map achievements
 
-- [ ] Review the [offensive mastery wing study](paper-shredder/README.md) and sealed underside. Keep the central tail outlet and matching paper trail together.
+- [ ] Review the [Paper Shredder flight](paper-shredder/README.md#full-flight). On approval promote the hull and connect the skin and shredded trail to their offensive mastery goals.
 
 - [x] Six [named discoveries](ACHIEVEMENTS.md#discoveries-in-threemaps) with hidden rules and achievement notices. [Bonus challenges](ACHIEVEMENTS.md#bonus-rewards) are in the same list. Storm Chaser gives a single trial chest for the pair of survival goals.
 - [ ] Review the trial thresholds with Alan before rollout. Decide whether to design matching cards or stamps. Keep Snow Day goals out of the available list until the map is playable.

@@ -2,7 +2,7 @@
 
 ## Since Alan last checked
 
-- [Paper Shredder](../docs/playtests/2026-12-19-shredder.md) is a local one-wing study. Try Next feed in the muted ThreeMaps viewer. Compare the miniature plane with the strip sample. Review the underside concept before detailing the cover.
+- [Paper Shredder](../docs/playtests/2026-12-19-shredder.md) is flyable as a local pilot preview in muted ThreeMaps. Click the plane at the desk. Watch both intakes and the matching trail. The new hull and full effect await approval.
 
 - [Toybox finale](../docs/playtests/2026-12-19-toybox-polish.md) now uses the measured skin sizes, animated sets and matching mystery silhouettes. Test the final stages in Flight Pass. Foreground and phone performance remain open.
 

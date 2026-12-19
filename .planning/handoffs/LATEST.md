@@ -1,6 +1,8 @@
 # Latest FlyFightPaper handoffs
 
-START HERE for [Paper Shredder](handoff-2026-12-19-update-one-lane-shredder.md).
+START HERE for [Paper Shredder flight](handoff-2026-12-19-update-one-lane-shredder-flight.md).
+
+Previous [Paper Shredder](handoff-2026-12-19-update-one-lane-shredder.md).
 
 Previous [Toybox finale polish](handoff-2026-12-19-update-one-lane-toybox-polish.md).
 

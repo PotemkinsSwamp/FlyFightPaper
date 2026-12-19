@@ -1,8 +1,14 @@
-# Paper Shredder wing
+# Paper Shredder
 
 ## Where it stands
 
-A [measured](measure.html) one-wing prototype for offensive mastery, [tested in ThreeMaps](../../../docs/playtests/2026-12-19-shredder.md). The approved intake is in ThreeMaps as [Trial.Shredder](Intake.luau), with its [dimensions](index.json) and [Roblox assets](../assets/registry.json). The full plane remains a rehearsal. See the [full measurements](full.html). No catalog or saved profile changes. See the [closed return decision](../../../docs/decisions/2026-12-19-shredder.md).
+A [measured](measure.html) prototype for offensive mastery, [tested in ThreeMaps](../../../docs/playtests/2026-12-19-shredder.md). The approved intake is in ThreeMaps as [Trial.Shredder](Intake.luau), with its [dimensions](index.json) and [Roblox assets](../assets/registry.json). The full plane remains a rehearsal. See the [full measurements](full.html). No catalog or saved profile changes. See the [closed return decision](../../../docs/decisions/2026-12-19-shredder.md).
+
+## Full flight
+
+Use the existing ThreeMaps client at the menu. After the source build below, run `python -B preview.py --install --fly` from this folder. It stops ThreeMaps Play, caches only the unapproved hull, starts muted and loads the local pilot trial. Click Play, then launch from the desk. Repeat `python -B preview.py --fly` after restarting Play. The full preview lasts for that session. It does not unlock a reward. On approval, promote the hull and integrate the skin and trail with the permanent Looks and achievement flow.
+
+The [flight script](Flight.luau) fits to the local appearance, follows the launch copy, offsets the right intake by half a cycle and retains each print through transport. The tail uses distance samples of the outlet, including turns. Each side switches prints from the opening outward while the old strips travel away. Previous strips are pooled. The two intake halves share the [same deformation code](Intake.luau). The new [hull](hull.py) uses the approved atlas. Run Blender on [assemble.py](assemble.py) for the individual inspection renders and the Blender assembly. See the [flight check](../../../docs/playtests/2026-12-19-shredder.md#complete-plane).
 
 ## Running the study
 
