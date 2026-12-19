@@ -174,6 +174,16 @@ def connect_pass(here,module,patch,add,folder,client,boot):
  local pass=e.snapshot.extensions and e.snapshot.extensions.flightPass
  e.player:SetAttribute("PassRevision",pass and pass.rev or 0)''')
 
+FLIGHT_BACKDROP="""function PaperUI.flightBackdrop(parent,name,x,y,w,h,mystery)
+    local view=PaperUI.image(parent,name,"rbxassetid://132119699807840",x,y,w,h)
+    view.ScaleType=Enum.ScaleType.Crop
+    view.BackgroundTransparency=0
+    view.BackgroundColor3=Color3.fromRGB(166,198,219)
+    view.ImageTransparency=mystery and 0 or .25
+    view.ImageColor3=if mystery then Color3.fromRGB(152,112,183) else Color3.fromRGB(198,212,229)
+    return view
+end"""
+
 PREVIEW_LIGHT="""function TV.previewLight(set,h)
     -- The cone sits behind the pilot, like the live winner lights.
     -- Compensate for lens distance while keeping the pool on the books' mark.
@@ -188,6 +198,7 @@ def install_podium_rewards(module,patch):
     """Extend only the FlightTest modules. Keep the priced catalogue and bot pools intact."""
     def edit(name,old,new):
         patch(module(name),old,new)
+    edit('PaperUI','\nreturn PaperUI','\n'+FLIGHT_BACKDROP+'\n\nreturn PaperUI')
     edit('WinnersCutscene','TV.albumBooks=stackBooks','TV.albumBooks=stackBooks\n'+PREVIEW_LIGHT)
     # Reward IDs remain stable across seasons. The ordinary shop's free/paid
     # catalogue has a separate invariant: a price is required for Robux grants.

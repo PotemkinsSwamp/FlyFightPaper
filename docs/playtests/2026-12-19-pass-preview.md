@@ -15,7 +15,7 @@ Open Flight Pass at the main menu. Pause over a cosmetic or open its details. Tr
 
 After a fresh start at 2177 by 871, all five solo previews showed one pilot, the twelve classroom chalkboard parts and the winner light. Jack's camera dropped 4.09 studs, bounced and tilted 19.5 degrees while the game camera held still. Checked both sizes of the preview. The window aisle photo loaded behind Playmat, Rush Hour, Rex with Snap Attack and all three folds. The Stage 50 Secret remained a silhouette. The 100-slot check still found 19 pop-ups. Leaving quickly and scrolling cleared them without changing the account.
 
-The saved-place check found one local draft, [the window photo](../../future/update-one/FlightLabWindow.jpg). Approval and registration are still pending.
+Roblox approved the [window photo](../../future/update-one/FlightLabWindow.jpg) under the project owner. Studio fetched the registered image. A fresh Play without the local draft showed Playmat against the photo and Jack under the spotlight. The saved asset checkpoint passed.
 
 ## Still to check
 

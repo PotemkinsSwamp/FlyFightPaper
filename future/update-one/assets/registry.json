@@ -540,6 +540,11 @@
       "id": "111874089213822",
       "sha256": "2b3a6feea1e7cc5132b81f9f70d32008ab64f7f91cc46882e47a507ec0c95779",
       "version": "1"
+    },
+    "Previews/FlightLabWindow.jpg": {
+      "id": "132119699807840",
+      "sha256": "520bc3091f9fa7153ca7cc37aab5528cf464d7c031bd495af294a5224dda9db6",
+      "version": "1"
     }
   },
   "meshes": {

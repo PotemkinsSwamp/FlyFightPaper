@@ -35,14 +35,7 @@ local function window(parent,x,y,w,h,emote,mystery)
     host.BackgroundTransparency=0
     host.BackgroundColor3=Color3.fromRGB(16,20,23)
     if not emote then
-        -- Window aisle in Flight Lab, captured without a HUD or players.
-        local view=UI.image(host,"FlightLab","rbxasset://textures/flighttest_preview/FlightLabWindow.jpg",0,0,w,h,0)
-        view.ScaleType=Enum.ScaleType.Crop
-        if not mystery then
-            host.BackgroundColor3=Color3.fromRGB(166,198,219)
-            view.ImageTransparency=.25
-        end
-        view.ImageColor3=if mystery then Color3.fromRGB(152,112,183) else Color3.fromRGB(198,212,229)
+        UI.flightBackdrop(host,"FlightLab",0,0,w,h,mystery)
     end
     return host
 end

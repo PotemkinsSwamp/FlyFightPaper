@@ -1,18 +1,8 @@
 # Render original layered UI art into the same local-only cache as the rank frames.
-param([switch]$Clean, [switch]$PreviewOnly)
+param([switch]$Clean)
 $ErrorActionPreference='Stop'
 $studio=Get-Process RobloxStudioBeta | Select-Object -First 1
 $cache=Join-Path (Split-Path -Parent $studio.Path) 'content\textures\firstfold_vault_paper'
-# Keep the unapproved study separate from the registered pass sheets.
-$preview=Join-Path (Split-Path -Parent $cache) 'flighttest_preview'
-$photo=Join-Path $preview 'FlightLabWindow.jpg'
-if ($Clean) {
-    if (Test-Path -LiteralPath $photo) {Remove-Item -LiteralPath $photo}
-} else {
-    New-Item -ItemType Directory -Force -Path $preview | Out-Null
-    Copy-Item -LiteralPath "$PSScriptRoot\FlightLabWindow.jpg" -Destination $photo -Force
-}
-if ($PreviewOnly) {return}
 $vault=(Resolve-Path "$PSScriptRoot\..\..\..\Vault").Path
 $sheet=([Uri](Resolve-Path "$PSScriptRoot\PassArt.html").Path).AbsoluteUri
 if (!$Clean) {New-Item -ItemType Directory -Force -Path $cache | Out-Null}
