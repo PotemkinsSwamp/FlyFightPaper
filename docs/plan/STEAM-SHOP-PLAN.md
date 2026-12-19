@@ -1,75 +1,101 @@
-# The shop on Steam: a bought coin, and Paper you earn
+# The shop on Steam: Stamps you buy, and Paper you earn
 
-**Status:** second version of 2026-12-18, nothing built. Waiting for Alan's yes on the coin's name, the prices and starting to build.
-What he ruled: [a coin, not dollar prices](../decisions/2026-12-18-steam-coin-not-dollars.md). Why Steam: [Steam plan, section 6](STEAM-PLAN.md).
+**Status:** third version of 2026-12-18. The name (Stamps) and Paper packs for dollars are Alan's; prices and the buying steps wait for his yes; pictures are being
+drawn; nothing built. What he ruled: [a bought money, not dollar prices](../decisions/2026-12-18-steam-coin-not-dollars.md). Why Steam: [Steam plan, section 6](STEAM-PLAN.md).
 
 ## The rule
-**Two kinds of money, as on Roblox.** A coin you buy (what Robux is there), and Paper you earn by playing. Dollars show in one place only: where you buy coins,
-and on the starter pack.
+**Two kinds of money, as on Roblox.** **Stamps** you buy (what Robux is there), **Paper** you earn by playing. Stamps are small airmail stamps with a paper plane on
+them. Dollars show on packs only.
 
 | What | Price |
 |---|---|
-| Coin packs, starter pack | dollars |
-| An exact skin, trail or emote | coins |
-| 2x XP and 2x Paper, by the hour | coins, and also earned |
-| Paper packs | coins |
-| Chests | coins or Paper, and also earned |
+| Stamp packs, Paper packs, starter pack | dollars |
+| An exact skin, trail or emote | Stamps |
+| 2x XP and 2x Paper, by the hour | Stamps, and also earned |
+| Chests | Stamps or Paper, and also earned |
 | Parts and weapons | Paper only: no paying to get a weapon early |
 
-Level skips and forever-2x passes stay out, as decided for Steam before.
+Level skips and forever-2x passes stay out, as decided for Steam before. Not in the first version: Double this match, streak saves, the Paper jar and gifts.
 
-**The coin's name:** proposed **Lunch Money**. It is what a kid in a classroom would really spend, and it can't be mistaken for Paper. Others: Crayons, Stickers.
-(Gold stars already mean wins.)
+## The conversion
+**1 Stamp is 1 cent: 500 Stamps cost $4.99.** On Roblox 400 Robux cost $4.99, so **4 Robux are 5 Stamps**. Every price is then rounded to a 50, so prices and packs fit
+together. THE FINALS and Splitgate use the same 500 for $4.99; a penny each is easy to do in your head.
 
-## What other games do (looked up 2026-12-18)
-- **A coin for single things is the norm.** 21 of the 50 most played games of 2023 had one
-  ([European consumer groups](https://www.beuc.eu/sites/default/files/publications/BEUC-X-2024-068_A_legal_assessment_of_premium_in-game_currencies.pdf)): V-Bucks,
-  Riot Points, Apex Coins; on Steam THE FINALS (Multibucks), Splitgate (Splitcoin), Brawlhalla (Mammoth Coins).
-- **It sells better.** In one test 92.3% of players said paying in real money hurts more than paying in a game's coin
-  ([Norway's consumer council](https://storage02.forbrukerradet.no/media/2024/08/get-played-240523-2.pdf)). That is also why these groups dislike it.
-- **Dollars show on packs.** [THE FINALS on Steam](https://store.steampowered.com/dlc/2073850/THE_FINALS/) sells its starter packs ($7.99, $9.99) and outfit sets
-  ($19.99) in dollars, each with coins inside.
+| Thing | Robux | Stamps |
+|---|---|---|
+| Skin: Common, Rare, Legendary, Mythical | 49, 199, 599, 999 | 50, 250, 750, 1,250 |
+| Trail: Common, Rare, Legendary | 49, 149, 449 | 50, 200, 550 |
+| Emotes | 149, 249, 299, 449, 599 | 200, 300, 350, 550, 750 |
+| Skin chest: Paper, Sticker, Blue Ribbon, Golden Star | 45, 135, 295, 539 | 50, 150, 350, 650 |
+| Trail chest: the same four | 45, 99, 179, 399 | 50, 100, 200, 450 |
+| 2x boost: 1, 3, 5 hours | 25, 69, 99 | 50, 100, 150 |
+
+Checked by sum: every chest still costs less than its average prize, and less than the same chest through a Paper pack. The boosts are the one thing dearer than on
+Roblox (31, 86 and 124 by the plain conversion); Halo Infinite asks about 200 of its one-cent credits for a
+[small boost pack](https://www.haloinfinitenews.com/consumables/0c011a18-0f27-4ee5-be51-0afe2d0bf803). The 15 and 30 minute boosts go: too small to sell for 12 cents.
+
+## The packs
+| Stamps | Price | Bonus | | Paper | Price | Robux there |
+|---|---|---|---|---|---|---|
+| Strip, 100 | $0.99 | | | 1,500 | $1.49 | 99 |
+| Sheet, 500 | $4.99 | | | 5,000 | $3.99 | 299 |
+| Book, 1,150 | $9.99 | 150 | | 7,500 | $6.99 | 549 |
+| Roll, 2,400 | $19.99 | 400 | | 15,000 | $9.99 | 799 |
+| Mailbag, 6,250 | $49.99 | 1,250 | | 40,000 | $24.99 | 1,999 |
+
+- The Stamp packs from 500 up are [THE FINALS' sizes and prices](https://store.steampowered.com/itemstore/2073850/); the 100 is
+  [Splitgate's](https://www.splitgate.com/news/splitgate-arena-reloaded-store-update/) idea, so nobody is stuck a few short.
+- What they fit: a strip is a Common skin and its trail, a sheet two Rares, a book and a strip exactly a Mythical.
+- The Book stands in the middle: people drift to the middle of a row (medium proof, [P3](../research/PLAYER-PSYCHOLOGY-RESEARCH-2026-11-28.md)).
+- The Paper packs are the five Alan approved for Roblox, in dollars.
+
+**Starter pack: $4.99**, once per player: what the Roblox one holds (wings, 1,500 Paper, an hour of 2x XP, a Paper Skin Chest) and 250 Stamps, exactly one Rare skin of
+their choice. Others: [THE FINALS](https://store.steampowered.com/dlc/2073850/THE_FINALS/) $7.99 and $9.99, Splitgate $9.99,
+[Brawlhalla](https://store.steampowered.com/dlc/291550) $4.99.
+
+## How buying goes
+**Getting Stamps**
+1. Your Stamps stand beside your Paper at the top of the shop, hangar and Emotes, each with a small plus. The plus opens the shop's Stamps tab: the five packs in a row,
+   with dollar prices in the player's own currency.
+2. Click a pack. Steam's window opens over the game; they pay there. We never see a card.
+3. The Stamps fly onto the counter and it counts up. Cancel: back at the packs, nothing changed.
+
+**Spending them**
+1. A skin's price button shows the stamp picture and 250. Click: "Galaxy for 250 Stamps? You will have 120 left." Yes or no. (One wrong click must not cost money.)
+2. Yes: the skin unwraps and goes on the plane.
+3. Too few: the button says "130 more Stamps". It opens the packs with the smallest one that is enough marked, and after paying brings you back to that skin.
+
+**Paper packs** have their own tab with dollar prices: click, Steam's window, and the Paper is on your counter. No Stamps in between.
+
+**What we count:** packs seen, clicked and bought; "130 more Stamps" seen and followed. If few who follow it buy, the packs or prices are wrong, and we change those first.
 
 ## How it works on Steam, without a server of ours
-1. Coins are an item on Steam's own list. THE FINALS sells its coin [that way](https://store.steampowered.com/itemstore/2073850/). Steam's window opens over the game,
-   the player pays there, and the coins are on their Steam account.
-2. Spending them is a swap that Steam does itself: "300 coins for this skin". The game asks, Steam checks the player has them, takes them and gives the skin, all or
-   nothing ([Valve: recipes that "can be securely called from the client"](https://partner.steamgames.com/doc/features/inventory/schema)).
-3. A chest for coins is opened by Steam too: it rolls the prize by our odds.
+1. Stamps are an item on Steam's own list, the way THE FINALS [sells its coin](https://store.steampowered.com/itemstore/2073850/).
+2. Spending them is a swap that Steam does itself: it checks the player has them, takes them and gives the skin, all or nothing
+   ([Valve: recipes that "can be securely called from the client"](https://partner.steamgames.com/doc/features/inventory/schema)).
+3. A chest for Stamps is opened by Steam too: it rolls the prize by our odds.
 4. Boosts and Paper packs are items that are used up; the game then starts the boost or adds the Paper to the save.
 
 Things bought with money can't be faked by changing a file on the PC. Paper, levels and parts sit in the save and can be. Without a server the game can't give out
-free coins as a reward, only sell them.
+free Stamps as a reward, only sell them.
 
-## Prices to start from
-1 coin is about 1 cent. Our approved Robux prices in coins (1 Robux is about 1.25 coins), rounded.
-
-| Coin pack | Price | | Thing | Roblox | Coins |
-|---|---|---|---|---|---|
-| 100 | $0.99 | | Skin: Common, Rare, Legendary, Mythical | 49, 199, 599, 999 | 100, 300, 700, 1,200 |
-| 500 | $4.99 | | Trail: Common, Rare, Legendary | 49, 149, 449 | 100, 200, 500 |
-| 1,150 | $9.99 | | Three 1-hour 2x boosts | 25 each | 100 |
-| 2,400 | $19.99 | | Paper: 1,500, 5,000, 15,000 | 99, 299, 799 | 125, 375, 1,000 |
-| 6,250 | $49.99 | | Skin chest: Paper, Sticker, Blue Ribbon, Golden Star | 45, 135, 295, 539 | 60, 170, 375, 675 |
-
-The packs from 500 up are THE FINALS' own sizes and prices; the small 100 pack is
-[Splitgate's](https://www.splitgate.com/news/splitgate-arena-reloaded-store-update/), so nobody is stuck a few coins short. For scale: Splitgate's legendary set of three
-weapons is 1,550 of its coins (about $15).
-
-**Starter pack: $4.99**, once per player: what the Roblox one holds (wings, 1,500 Paper, an hour of 2x XP, a Paper Skin Chest) and 300 coins, enough for a Rare
-skin of their choice. Others: THE FINALS $7.99 and $9.99, Splitgate $9.99, [Brawlhalla](https://store.steampowered.com/dlc/291550) $4.99.
+## What other games do (looked up 2026-12-18)
+- **A bought coin for single things is the norm.** 21 of the 50 most played games of 2023 had one
+  ([European consumer groups](https://www.beuc.eu/sites/default/files/publications/BEUC-X-2024-068_A_legal_assessment_of_premium_in-game_currencies.pdf)).
+- **It sells better.** In one test 92.3% of players said paying in real money hurts more than paying in a game's coin
+  ([Norway's consumer council](https://storage02.forbrukerradet.no/media/2024/08/get-played-240523-2.pdf)). That is also why these groups dislike it.
 
 ## Paid chests: the rating, and two countries
-Chests for coins bring a 16 rating in most of Europe. Alan: fine. A law is different from a rating, and two places have one:
+Paid chests bring a 16 rating in most of Europe. Alan: fine. A law is different from a rating, and two places have one:
 - **Belgium** treats paid chests as unlicensed gambling; big publishers switch them off there.
 - **Brazil** forbids them since 2026-03-17 in games that under-18s are likely to play, and allows a version without them
   ([both, with sources](https://playpexo.com/are-loot-boxes-illegal-where-you-live)).
 
-So players there don't see coin prices on chests (and no Paper packs, since Paper buys chests). The Roblox game already has this switch. Read the rules again before
-release, they change every year.
+So players there don't see Stamp prices on chests (and no Paper packs, since Paper buys chests; the starter pack's chest becomes a skin). The Roblox game already has
+this switch. Read the rules again before release, they change every year.
 
 ## Building it
-1. **Now, without an account or money:** the whole shop with practice coins. A stand-in for Steam's window says no money is taken; coins arrive, buy things, and what you
-   buy is yours in that save. Seen, tapped and bought are counted, as for every offer.
+1. **Now, without an account or money:** the whole shop with practice purchases. A stand-in for Steam's window says no money is taken; Stamps arrive, buy things, and what
+   you buy is yours in that save.
 2. **Later:** the same buttons connected to Steam. Needs Alan's Steamworks account and the $100 fee. Valve lets our own team test purchases
    [without being charged](https://partner.steamgames.com/doc/api/ISteamInventory) before release. Valve keeps 30% of every sale.

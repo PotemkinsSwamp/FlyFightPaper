@@ -4,7 +4,9 @@
 
 ## Decision
 - **No dollar prices on single things.** Players buy a coin and pay with that, as Fortnite does with V-Bucks.
-- **A 16 rating in Europe is no reason to leave something out.** So Paper packs and chests for bought coins are allowed.
+- **It is called Stamps** (same day): "We need something more on theme than coins." Airmail stamps with a paper plane; Claude's Lunch Money was turned down.
+- **Paper packs are bought with money, not with Stamps.**
+- **A 16 rating in Europe is no reason to leave something out.** So Paper packs and paid chests are allowed.
 
 ## Why
 Alan: "Doing it with actual money showing up, to me, doesn't sound like a good idea. It's not a good marketing idea. It's not a good consumer behavior idea." And: "I don't

@@ -311,7 +311,7 @@ Everything else Roblox gave us for free: [the list](STEAM-ROBLOX-GAPS.md).
 player's own Fortnite outfit.
 
 ## 6. Free to play: looks and XP boosts
-**The shop itself (a bought coin beside Paper, prices, chests, countries):** [the Steam shop plan](STEAM-SHOP-PLAN.md).
+**The shop itself (Stamps you buy beside Paper you earn, prices, chests, countries):** [the Steam shop plan](STEAM-SHOP-PLAN.md).
 
 **What goes from the Roblox shop:** buying parts or weapons early, level skips and forever 2x
 passes. (Paper packs, the starter pack and paid chests may stay since [Alan's ruling of 2026-12-18](../decisions/2026-12-18-steam-coin-not-dollars.md).) **What stays earned:** every part and weapon, through levels and Paper.
@@ -337,7 +337,7 @@ from things like missions and levels. Probably not for Paper. That is what other
 stronger. Plenty of free boosts keep that fair. Prices come later, next to what these games charge.
 
 **How buying works on Steam**
-1. Coin packs and the starter pack show real money, in the player's own currency; everything else costs coins or Paper.
+1. Stamp packs, Paper packs and the starter pack show real money, in the player's own currency; everything else costs Stamps or Paper.
 2. They click Buy. Steam's own window opens over the game, and they pay with their Steam Wallet or card. We never see a
    card number.
 3. Valve tells our bank it is paid, and the bank hands over the item
