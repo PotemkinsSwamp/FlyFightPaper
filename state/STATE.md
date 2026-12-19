@@ -1,6 +1,7 @@
 # Science lab FlightTest only
 
 ## Since Alan last checked
+- [Flight Lab podium](../docs/playtests/2026-12-18-lab-podium.md) now dims like Classroom City. Use Dev > Match > End with Bear Hug in the lab and check that the winners only appear on arrival.
 - [Weather titles with hidden requirements](../docs/playtests/2026-12-15-weather-awards.md) and notices are in ThreeMaps. Try My Profile > Achievements > Flying, then launch in a normal round.
 - [The First Fold refresh](../docs/playtests/2026-12-15-first-fold-refresh.md) is in the existing local ThreeMaps-FlightTest. The beta and the recording session are untouched.
 - The normal clock, winners, vote and next match work. Both city layouts use the rebuilt tower and carpet. The lab shares the lighting and room materials.

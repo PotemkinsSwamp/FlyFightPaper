@@ -1,6 +1,8 @@
 # Latest FlyFightPaper handoffs
 
-START HERE for [Storm Chaser reward checks](handoff-2026-12-15-second-map-lane-title-rewards.md) in ThreeMaps FlightTest.
+START HERE for [Flight Lab podium entrance](handoff-2026-12-18-second-map-lane-podium-entrance.md).
+
+Previous [Storm Chaser reward checks](handoff-2026-12-15-second-map-lane-title-rewards.md) in ThreeMaps FlightTest.
 
 START HERE for [Weather discovery events](handoff-2026-12-15-second-map-lane-discoveries.md) in ThreeMaps FlightTest.
 

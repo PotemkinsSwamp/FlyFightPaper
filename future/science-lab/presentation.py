@@ -1,5 +1,27 @@
 """Adapt the current client for the two-room preview only."""
 
+def lab_entrance(win,replace):
+    # The shared curtain already dims both rooms. The lab has no CityToys
+    # obstruction list, and its small stage copies sit in front of scenery.
+    # Prepare them on time, but keep even their covers hidden until arrival.
+    replace(win,'if t < arrive and (Cutscene.behindBuilding',"""if lab and t < arrive then
+                seen = 0
+            elseif not lab and t < arrive and (Cutscene.behindBuilding""")
+    shine='shine(w, math.clamp(since / CLICK, 0, 1), up, seen)'
+    replace(win,shine,shine+'\n            if lab and t < arrive then w.cover.Enabled = false end')
+    # The west fan fills the lens with self-lit paper over the lab podium.
+    # Fade the sprites along with the other blockers. Reuse the existing
+    # restoration on both normal exit and interrupted cutscenes.
+    anchor='local rule = shotRule(item)'
+    replace(win,anchor,"""if item:IsA("ParticleEmitter") and item:FindFirstAncestor("FanWind") and workspace:GetAttribute("ActiveMap")=="Lab" then
+        local was=item.LocalTransparencyModifier
+        state.cleared[item]=was
+        item.LocalTransparencyModifier=was+(1-was)*(state.faded or 0)
+        return
+    end
+    local rule = shotRule(item)""")
+
+
 def connect(base,trial,module,replace):
     win=module('WinnersCutscene')
     replace(win,'local desks = {}\n\tfor i, name in Rounds.winner_desks do desks[i] = room and room:FindFirstChild(name) end','''local desks = {}
@@ -141,7 +163,7 @@ function Cutscene.play(winners, onStage, seed)''')
     replace(win,'(desk.Position - spots[place]):Dot(back) + desk.Size.Z / 2','(desk.Position - spots[place]):Dot(back) + (lab and desk.Size.X or desk.Size.Z) / 2')
     replace(win,'1 - (1 - POOL_CLEAR) * level','1 - (1 - (workspace:GetAttribute("ActiveMap")=="Lab" and .91 or POOL_CLEAR)) * level')
     replace(win,'local wide = CONE_WIDE * height * copy.big','local wide = (lab and .90 or CONE_WIDE) * height * copy.big')
-    replace(win,'1 - (1 - CURTAIN_CLEAR) *','1 - (1 - (lab and .31 or CURTAIN_CLEAR)) *')
+    lab_entrance(win,replace)
     replace(win,'local rule = shotRule(item)','''local rule = shotRule(item)
     if workspace:GetAttribute("ActiveMap")=="Lab" and item:IsA("BasePart") and item:IsDescendantOf(workspace.Arena) then
         local p=item.Position

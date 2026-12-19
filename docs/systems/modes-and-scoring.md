@@ -2,6 +2,8 @@
 
 ## Update 1 rehearsal
 
+The [Flight Lab reveal](../playtests/2026-12-18-lab-podium.md) in [presentation.py](../../future/science-lab/presentation.py) shares the Classroom City curtain setting. Prepare the winners during the glide and reveal their silhouettes only when the camera reaches the podium. Hide fan sprites during the shot and restore them on exit. Both classroom variants retain their building checks.
+
 [Weather discoveries](../decisions/2026-12-15-weather-awards.md) use server events in ThreeMaps only. They leave the scoreboard unchanged.
 
 The [December 15 refresh](../playtests/2026-12-15-first-fold-refresh.md) preserves the active round timer and winner sequence with the newer First Fold HUD.
