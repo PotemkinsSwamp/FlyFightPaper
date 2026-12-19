@@ -14,4 +14,4 @@ After the first drop and a short forward pass, the runner looks up around 3.1 se
 
 ## Before release
 
-Review the [podium checks](../../../docs/playtests/2026-12-18-yo-yo-pro.md) and the motion with Alan. Verify phone views and large accessories. After approval register both clips, verify playback and wire the Free Stage 10 reward into the runner-up collection and shop preview. Leave developer shortcuts out of release builds.
+Review the [podium checks](../../../docs/playtests/2026-12-18-yo-yo-pro.md) and the motion with Alan. Verify phone views and large accessories. Both clips now play from [uploaded assets](../assets/registry.json). Wire the Free Stage 10 reward into the runner-up collection and shop preview. Leave developer shortcuts out of release builds.

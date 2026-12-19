@@ -217,6 +217,22 @@ robot_spec=spec_from_file_location("robot_mode",HERE/"robot-mode"/"build.py")
 robot=module_from_spec(robot_spec)
 robot_spec.loader.exec_module(robot)
 robot.install(root,client,named,add,module,patch,wind)
+# Drafts stay in the authoring tools. Verify the source poses before replacing
+# approved sequences with IDs. A changed pose must go back through review.
+import hashlib
+approved=json.loads((HERE/'assets/registry.json').read_text())['animations']
+assets=named(root,'Assets','Folder')
+for name,record in approved.items():
+    clip=named(assets,name+'Clip','KeyframeSequence')
+    assets.remove(clip)
+    for item in clip.iter('Item'):
+        item.attrib.pop('referent',None)
+    digest=hashlib.sha256(ET.tostring(clip,encoding='utf-8')).hexdigest()
+    assert digest==record['poseSha256'],name+' poses differ from the approved upload'
+anchor='["emote_clips"] = JSONTypes.map({'
+lines=''.join('\n            ["'+name+'"] = "rbxassetid://'+record['id']+'",' for name,record in approved.items())
+gameplay=source(named(root,'Gameplay','ModuleScript'))
+patch(gameplay,anchor,anchor+lines)
 # Keep the regular desk, throw and flight controls on both maps.
 assert not any(key(i) in ('DeskFit','DeskFitKit') for i in base.iter('Item'))
 assert all('deskFitReturn' not in (p.text or '') for p in base.iter('ProtectedString'))

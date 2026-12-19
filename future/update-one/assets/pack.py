@@ -74,6 +74,9 @@ if __name__=='__main__':
         pieces={p.stem:read_piece(p.read_bytes()) for p in sorted((here/path).glob('*.mesh'))}
         assert pieces
         pack(opt.folder/(group+'.glb'),pieces)
+    folds={p.stem:read_piece(p.read_bytes()) for p in sorted((here/'fold-effects').glob('*/*.mesh'))}
+    assert len(folds)==7
+    pack(opt.folder/'PaperFinishes.glb',folds)
     import base64
     from xml.etree import ElementTree as ET
     def prop(v,k):return v.findtext('Properties/*[@name="'+k+'"]')

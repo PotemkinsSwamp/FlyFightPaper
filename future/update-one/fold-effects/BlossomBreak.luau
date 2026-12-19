@@ -14,17 +14,17 @@ local palette={rgb(255,140,182),rgb(255,212,227),rgb(240,82,141),rgb(255,175,202
 local cream=rgb(255,245,207)
 local blush=rgb(255,173,207)
 local shapes
-local uri="rbxasset://textures/crane_folds/"
+local art=CRANE_ASSETS
 local cache={}
 local closed=false
 local function load(name)
     local asset=game:GetService("AssetService")
-    local ok,p=pcall(asset.CreateMeshPartAsync,asset,Content.fromUri(uri..name..".mesh"),
+    local ok,p=pcall(asset.CreateMeshPartAsync,asset,Content.fromUri(art[name]),
         {CollisionFidelity=Enum.CollisionFidelity.Box})
     if not ok then warn("Crane fold asset unavailable",name) return end
     if closed then p:Destroy() return end
     local sz=p.Size
-    p.TextureID=uri.."Indigo.png"
+    p.TextureID=art.Indigo
     p.Anchored,p.CanCollide,p.CanTouch,p.CanQuery,p.CastShadow=true,false,false,false,false
     cache[name]={part=p,unit=sz/math.max(sz.X,sz.Y,sz.Z)}
 end
@@ -73,7 +73,7 @@ local function pose(v,f,frame,width,open,fade)
         if f.part then f.part.Transparency=1 end
         f.stage=stage
         f.part=paper(v,"Crane"..stage,entry,Color3.new(1,1,1))
-        f.part.TextureID=uri..f.ink..".png"
+        f.part.TextureID=art[f.ink]
     end
     local p=f.part
     local cupped=math.max(0,1-open)

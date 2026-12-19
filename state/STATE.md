@@ -1,9 +1,10 @@
 # Update 1 vault only
 
 ## Since Alan last checked
-- [Robot Mode](../future/update-one/robot-mode/README.md) is ready for review. Play > Dev > Match > End with Robot Mode. Check the face opening, lighter cardboard and spring after each stop.
+- [Checkpoint passed](../docs/playtests/2026-12-18-upload-checkpoint.md). Podium clips and both remaining local fold effects now use Roblox IDs. Repeat the [upload check](../future/update-one/assets/README.md#rule) after each approval. Bear Hug is next.
+- [Robot Mode](../future/update-one/robot-mode/README.md) is uploaded. Play > Dev > Match > End with Robot Mode. Check the face opening, lighter cardboard and spring after each stop.
 - [Yo-Yo Pro](../future/update-one/yo-yo-pro/README.md) is on both runner-up books. With bots, try Dev > Match > End with Yo-Yo Pro. Watch for the hopeful glance after the catch.
-- [Wind Me Up](../future/update-one/wind-me-up/README.md) is a local podium draft. Play > Dev > Match > End with Wind Me Up. Check the smaller crank and salute.
+- [Wind Me Up](../future/update-one/wind-me-up/README.md) is uploaded for the first-place podium. Play > Dev > Match > End with Wind Me Up. Check the smaller crank and salute.
 - [Looks artwork](../future/update-one/looks/README.md#card-art) now loads from Roblox in ThreeMaps. The two approved sheets cover 11 fold effects and eight skin and trail cards.
 - [Oof!](../future/update-one/fold-effects/README.md#oof) is in ThreeMaps. Try Dev > Looks > Test Oof! on Noob Blade, then on a paper plane. Listen for one oof as the plane comes apart.
 - [Soul Snare](../future/update-one/fold-effects/README.md#soul-snare) is in ThreeMaps. Try Dev > Looks > Test Soul Snare. Check the escaping faces and the chain pull.

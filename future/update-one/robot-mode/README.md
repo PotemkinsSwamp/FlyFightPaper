@@ -12,4 +12,4 @@ In ThreeMaps, join a round and choose Dev > Match > End with Robot Mode. This en
 
 ## Before release
 
-Review on more avatars and phones. Approve the timing and the reused sound cues before uploading the animation. Wire Premium Stage 10 to ownership, the picker and TV replay separately. Leave the draft and test button out of First Fold.
+Review on more avatars and phones. The motion now plays from the [approved upload](../assets/registry.json). Check the reused cues again on device. Wire Premium Stage 10 to ownership, the picker and TV replay separately. Leave the draft and test button out of First Fold.

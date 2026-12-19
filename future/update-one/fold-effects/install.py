@@ -2,6 +2,20 @@
 import json
 from pathlib import Path
 
+def artwork(assets,folder,filename):
+    """Only include the files used by this effect. No local Studio content paths."""
+    if filename=='Mint.luau':
+        token,meshes,images='MINT_ASSETS',('Card','Stamp','Foil','Shell'),('Stock','Label','Shine')
+    else:
+        assert filename=='BlossomBreak.luau'
+        token,meshes,images='CRANE_ASSETS',('Bud','Half','Bloom'),('Indigo','Rose')
+    ids={k:assets['meshes']['PaperFinishes/'+k] for k in meshes}
+    ids.update({k:assets['images']['Folds/'+k+'.png']['id'] for k in images})
+    table='{'+','.join(k+'="rbxassetid://'+v+'"' for k,v in ids.items())+'}'
+    text=(folder/filename).read_text(encoding='utf8')
+    assert text.count(token)==1
+    return text.replace(token,table)
+
 def install(module,patch):
     folder=Path(__file__).resolve().parent
     assets=json.loads((folder.parent/'assets/registry.json').read_text())
@@ -87,7 +101,7 @@ function Stuffing.need(on)
     end''')
     change('PlaneDeaths','end)\nreturn Stuffing','    end)\nend\nreturn Stuffing')
     registry=(folder/'FoldEffects.luau').read_text()
-    mint=(folder/'Mint.luau').read_text()
+    mint=artwork(assets,folder,'Mint.luau')
     registry=registry.replace('MINT_WIDTHS',(folder/'mint/widths.json').read_text())
     registry=registry.replace('MINT_HEIGHTS',(folder/'mint/heights.json').read_text())
     factories=[]
@@ -98,7 +112,7 @@ function Stuffing.need(on)
     factories.append('factories.crystallized=function(props)\n'+(folder/'Crystallized.luau').read_text().replace('JET_SURFACE',(folder/'crystal-surface.json').read_text())+'\nend')
     factories.append('factories.moofo=function(props)\n'+(folder/'MooFO.luau').read_text()+'\nend')
     factories.append('factories.pixel_panic=function(props)\n'+(folder/'PixelPanic.luau').read_text()+'\nend')
-    factories.append('factories.blossom_break=function(props)\n'+(folder/'BlossomBreak.luau').read_text()+'\nend')
+    factories.append('factories.blossom_break=function(props)\n'+artwork(assets,folder,'BlossomBreak.luau')+'\nend')
     factories.append('factories.dragonfire=function(props)\n'+(folder/'Dragon.luau').read_text()+'\nend')
     registry=registry.replace('-- REGISTER_EFFECTS','\n'.join(factories))
     # Let the new presentation use the existing rider's spherecast and bounce.

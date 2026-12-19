@@ -1,6 +1,6 @@
 # Update 1 vault
 
-Apply the [approved-art workflow](assets/README.md) on every ThreeMaps build. Use the stored asset IDs for accepted art and keep the active review local. No live place operations.
+Alan's approval of a playable asset starts the [upload checkpoint](assets/README.md#rule). Finish it before the next feature, including revised animations and effects. "Looks good" counts. Recheck the saved ThreeMaps build after restarting Play. Report any pending review or failed playback. Never edit or publish First Fold here.
 
 Apply the [cosmetic checklist](COSMETIC-CHECKLIST.md) to skins, trails and fold effects. Repeat the 12-plane stress check for each new fold type and report the actual memory results before approval.
 

@@ -1,7 +1,7 @@
--- Mint Condition. Local-only review, using the existing fold admission budget.
+-- Mint Condition. Uses the existing fold admission budget.
 local Mint={needsPlane=true}
 local asset=game:GetService("AssetService")
-local uri="rbxasset://textures/mint_review/"
+local art=MINT_ASSETS
 local fitTable,heights=aircraftProfiles()
 local V,C,R=Vector3.new,CFrame.new,CFrame.Angles
 local pi=math.pi
@@ -29,7 +29,7 @@ end
 -- Each slot keeps one reusable sheet. Its rest coordinates encode the 17
 -- forming stations and the rolled edge. Never allocate a mesh per skin.
 local function make(s)
-    local mesh=assert(asset:CreateEditableMeshAsync(Content.fromUri(uri.."Shell.mesh"),{FixedSize=true}),"plastic unavailable")
+    local mesh=assert(asset:CreateEditableMeshAsync(Content.fromUri(art.Shell),{FixedSize=true}),"plastic unavailable")
     if closed then mesh:Destroy() return end
     s.mesh=mesh
     local nodes={}
@@ -46,7 +46,7 @@ local function make(s)
     local p=asset:CreateMeshPartAsync(Content.fromObject(mesh),{CollisionFidelity=Enum.CollisionFidelity.Box})
     if closed then p:Destroy() return end
     s.p=lock(p,"Blister")
-    p.TextureID=uri.."Shine.png"
+    p.TextureID=art.Shine
     p.DoubleSided=true
     p.Reflectance=.025
 end
@@ -59,9 +59,9 @@ local function fill(count)
             for _,d in {{"Card","Stock"},{"Foil"},{"Stamp","Label"}} do
                 if closed then return end
                 if not cache[d[1]] then
-                    local p=asset:CreateMeshPartAsync(Content.fromUri(uri..d[1]..".mesh"),{CollisionFidelity=Enum.CollisionFidelity.Box})
+                    local p=asset:CreateMeshPartAsync(Content.fromUri(art[d[1]]),{CollisionFidelity=Enum.CollisionFidelity.Box})
                     if closed then p:Destroy() return end
-                    if d[2] then p.TextureID=uri..d[2]..".png" end
+                    if d[2] then p.TextureID=art[d[2]] end
                     cache[d[1]]=lock(p,d[1])
                 end
             end

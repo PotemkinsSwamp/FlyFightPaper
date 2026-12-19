@@ -218,8 +218,25 @@ def stage(raw):
         return b'<ProtectedString name="Source"><![CDATA['+text+b']]></ProtectedString>'
     return build(re.sub(rb'<ProtectedString name="Source">(.*?)</ProtectedString>',fix,raw,flags=re.S))
 
+def checkpoint(raw):
+    """Run after approval on the saved place, before starting another feature."""
+    assert b'<Item class="KeyframeSequence"' not in raw, 'Embedded animation draft left in ThreeMaps'
+    stock=(b'fonts/',b'sounds/',b'sky/',b'textures/particles/',b'textures/ui/',b'textures/sky/')
+    builtins={b'whiteCircle.png',b'TrowelTexture.png',b'bombtex.png',b'rocketlaunchertex.png',
+              b'face.png',b'SlingshotTexture.png',b'SwordTexture.png',b'PaintballGunTex128.png'}
+    # Mesh container IDs are for importing only. Check the child IDs in play.
+    ids=set(re.findall(rb'(?<![0-9])[0-9]{8,}(?![0-9])',raw))
+    for kind in ('images','meshes','audio','animations'):
+        for name,record in records[kind].items():
+            asset=record if kind=='meshes' else record['id']
+            assert asset.encode() in ids, (kind,name,'registered but absent from saved build')
+    paths=set(re.findall(rb'rbxasset://([A-Za-z0-9_./@%-]+)',raw))
+    pending={p for p in paths if not p.startswith(stock) and p not in {b'textures/'+x for x in builtins}}
+    assert not pending, ('Check local Studio paths before moving on',sorted(pending))
+
 if __name__=='__main__':
     parser=argparse.ArgumentParser()
+    parser.add_argument('--checkpoint',action='store_true')
     parser.add_argument('--apply',action='store_true')
     parser.add_argument('--staged',action='store_true')
     args=parser.parse_args()
@@ -238,6 +255,17 @@ if __name__=='__main__':
         if key.startswith('CursedPlush/'):
             marker='plush_'+Path(key).stem+'={'+record['id']+','
             assert marker.encode() in result,key
+    for key in (b'mint_review/',b'crane_folds/',b'MINT_ASSETS',b'CRANE_ASSETS'):
+        assert key not in result, key
+    for key,record in records['animations'].items():
+        assert ('<string name="Name">'+key+'Clip</string>').encode() not in result,key+' still has a local draft'
+        assert ('["'+key+'"] = "rbxassetid://'+record['id']+'"').encode() in result,key
+    for key,uri in {**images,**meshes}.items():
+        if key.startswith(('Folds/','PaperFinishes/')):
+            assert uri.encode() in result,key
+    if args.checkpoint:
+        assert not args.staged and not args.apply and result==raw, 'Check the saved place after applying approved assets'
+        checkpoint(result)
     print('ThreeMaps, asset check passed',len(result))
     if args.apply and raw!=result:
         assert not lock.exists() and not tmp.exists()

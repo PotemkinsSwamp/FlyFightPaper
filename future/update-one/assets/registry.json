@@ -515,6 +515,31 @@
       "id": "85773859851164",
       "sha256": "9afd126930b43c1a54674d98f5eaf9b81f8b6cc394c370c28e1ac5a4748128a8",
       "version": "1"
+    },
+    "Folds/Rose.png": {
+      "id": "122338511226822",
+      "sha256": "f58f8da6e089813e39a3da0c2454cb8c7c8262bf79360b950fb1beb99cfc77cb",
+      "version": "1"
+    },
+    "Folds/Label.png": {
+      "id": "103547462659347",
+      "sha256": "e226bd9cb008b0d74f58939f8593862710dd352cc50a879ece77ee347803cb3a",
+      "version": "1"
+    },
+    "Folds/Shine.png": {
+      "id": "121057845319618",
+      "sha256": "fbff8347dd58f8a36f2eb4a197ef9342616990e0a7cd176f0997ae02c8225cd4",
+      "version": "1"
+    },
+    "Folds/Stock.png": {
+      "id": "88314119256527",
+      "sha256": "74516421d98e43b5db911c086cf01d5d4d20839540d193a17bea691af068116c",
+      "version": "1"
+    },
+    "Folds/Indigo.png": {
+      "id": "111874089213822",
+      "sha256": "2b3a6feea1e7cc5132b81f9f70d32008ab64f7f91cc46882e47a507ec0c95779",
+      "version": "1"
     }
   },
   "meshes": {
@@ -604,7 +629,14 @@
     "Winter/Train1_1": "133852679301877",
     "Winter/Train2_1": "135488613880787",
     "Winter/Train3_1": "91369188377324",
-    "Winter/Veil1": "103895757314287"
+    "Winter/Veil1": "103895757314287",
+    "PaperFinishes/Foil": "75840818241434",
+    "PaperFinishes/Half": "82365093864603",
+    "PaperFinishes/Card": "104935623594733",
+    "PaperFinishes/Bloom": "74471065457272",
+    "PaperFinishes/Bud": "78432318587338",
+    "PaperFinishes/Stamp": "129934266764492",
+    "PaperFinishes/Shell": "91360892944652"
   },
   "models": {
     "Clockwork": {
@@ -641,6 +673,11 @@
       "id": "71441961210659",
       "sha256": "3b69ad2e325db6d0cff6a35b58aa5c82bd00cd6907706b95861e0720bec42140",
       "version": "2"
+    },
+    "PaperFinishes": {
+      "id": "89251924667317",
+      "sha256": "d561cfe54d1b45cdee8f79c5aefccedb913d4ff26af1579521a583b3ba702a4c",
+      "version": "1"
     }
   },
   "winterSize": {
@@ -925,6 +962,32 @@
       "id": "112106131933308",
       "sha256": "f8e6c710f13631d97264f42602d3f44deda7cbbd75a3dedbaf62e5cf3d58dd00",
       "version": "1"
+    }
+  },
+  "animations": {
+    "WindMeUp": {
+      "id": "101407882205689",
+      "sha256": "da9bf1065c0607b0169de5f29cd04dea5ea5ca858dae4c9a220d525fe6131a58",
+      "version": "1",
+      "poseSha256": "a444b61a4fe43af982815e3213dc330d20c786a3be744c318a7fc0c2d07df59f"
+    },
+    "RobotMode": {
+      "id": "77781886238487",
+      "sha256": "1cd9a8b673586a13d0932e4585c5edd263254ec6b82830f48018e150e1017086",
+      "version": "1",
+      "poseSha256": "e2718853deba3cead2bd7999258ec8129e0c6e58e4f4ebcd612be5105b90f252"
+    },
+    "YoYoPro": {
+      "id": "104883029254114",
+      "sha256": "b67cf73b060a67a53a7d31fda3e7a86b5adfd3d14b61677fb21ff24c63651484",
+      "version": "1",
+      "poseSha256": "35e1dfdf5c4cf180b0667d31377308d43e2f24b205d79463455060d741d7431f"
+    },
+    "YoYoProRight": {
+      "id": "102164651933509",
+      "sha256": "30edea083a86d818676b424ea1ab9515b902df364e5cc2d4993d7a297f6d6905",
+      "version": "1",
+      "poseSha256": "3b7de78e24f35de84f0473357a70c719ecb0326f504765fe1e9ea6181a94ccd3"
     }
   }
 }
