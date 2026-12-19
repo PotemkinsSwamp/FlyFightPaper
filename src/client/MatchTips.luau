@@ -81,7 +81,10 @@ local TIPS = {
 	-- Phones have no Tab (Alan 2026-12-14): the score strip opens the standings. Not after it has been opened once.
 	{ key = "tipStandings", text = "Tap the score at the top to see the standings.", point = "score",
 		when = function(c) return c.flying and Touch.active() and not Root:GetAttribute("StandingsOpen") end },
-	{ key = "tipDesk", skip = "flight", text = "Your desk: change your loadout here, then LAUNCH.", when = function(c) return c.state == "DESK" end },
+	{ key = "tipDesk", skip = "flight", text = function() -- (no LAUNCH or Pit stop button since 2026-12-18: the plane and the toy mechanic)
+			return game:GetService("UserInputService").PreferredInput == Enum.PreferredInput.Gamepad and "Your desk: Y changes your plane, A flies."
+				or "Your desk: the mechanic changes your plane. Flick your plane to fly."
+		end, when = function(c) return c.state == "DESK" end },
 }
 
 function Tips.start(getPlane)

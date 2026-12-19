@@ -1,10 +1,11 @@
 -- The friends tag (Alan 2026-11-30, docs/decisions/2026-11-30-bring-friends.md): a paper scrap with a crayon smiley and
 -- the friends' Paper bonus, 10% per friend in FriendsHere (the server's count, RoundRuntime:friendsTag): "0%" to "+50%".
 -- On the main menu it is pinned on the board (MenuBoard: under the photo on a PC, under the right-hand strips on a
--- phone). In a match it floats: on a PC in Roblox's top bar right of the Menu strip; on a phone or an iPad in the bottom-right
--- corner at the desk, where the thumb goes (Alan 2026-12-17; Repair sits above it), and bottom-left while flying. A tap opens Roblox's invite window (those invites count for the invite gift like any
--- other), except while flying: then it only shows, faded almost out, and takes no touches (the steering stick is under
--- it on a phone).
+-- phone). At the desk it is the Invite friends button's scrap, bottom-right (DeskHangar; Alan 2026-12-18). Flying, it
+-- floats, faded almost out and taking no touches: on a PC in Roblox's top bar right of the Menu strip, or under that
+-- strip when the match strip would be in its way (Alan 2026-12-18: "overlapping with the match timer"); on a phone or
+-- an iPad in the bottom-left corner (the steering stick is under it). A tap, where it takes one, opens Roblox's
+-- invite window (those invites count for the invite gift like any other).
 local GuiService = game:GetService("GuiService")
 local Players = game:GetService("Players")
 local Root = game.ReplicatedStorage:WaitForChild("FlyFightPaper")
@@ -12,6 +13,7 @@ local UIAssets = require(Root.Shared.UIAssets)
 local Economy = require(Root.Generated.Economy)
 local PaperUI = require(script.Parent.PaperUI)
 local InviteFriends = require(script.Parent.InviteFriends)
+local Touch = require(script.Parent.TouchControls)
 local FriendsTag = {}
 
 local MENU_STRIP = 180 -- the Menu strip's width (MenuController)
@@ -58,40 +60,39 @@ function FriendsTag.new(parent)
 	return tag, tap
 end
 
--- The floating tag for a match. where(): "match" while in a match with no menu open (the desk or flying, read from our
--- plane), anything else hides it.
+-- The floating tag for flying. where(): "match" while in a match with no menu open; anything else hides it, and so
+-- does the desk (our plane's state), which has its own.
 function FriendsTag.start(playerGui, where)
 	local player = Players.LocalPlayer
 	local gui = Instance.new("ScreenGui")
 	gui.Name, gui.DisplayOrder, gui.IgnoreGuiInset, gui.ResetOnSpawn, gui.Parent = "FriendsTag", 12, true, false, playerGui
 	local tag, tap = FriendsTag.new(gui)
+	-- Faded almost out (Alan 2026-11-30): there if you look for it, never in the way.
+	tap.Visible, tag.ImageTransparency, tag.Smiley.ImageTransparency, tag.Bonus.TextTransparency = false, FADE, FADE, FADE
+	local strip -- the match strip (FlightHUD's "Round")
 	local function refresh()
-		local spot
-		if where() == "match" then
-			local plane = workspace:FindFirstChild("Planes") and workspace.Planes:FindFirstChild(tostring(player.UserId))
-			spot = plane and plane:GetAttribute("State") == "DESK" and "desk" or "flying"
-		end
-		gui.Enabled = spot ~= nil and not Root:GetAttribute("TutorialRoom") and not Root:GetAttribute("WinnersMoment")
-			and not Root:GetAttribute("LensCovered") and not Root:GetAttribute("StandingsOpen") and not Root:GetAttribute("PitStopOpen")
+		local plane = workspace:FindFirstChild("Planes") and workspace.Planes:FindFirstChild(tostring(player.UserId))
+		gui.Enabled = where() == "match" and not (plane and plane:GetAttribute("State") == "DESK")
+			and not Root:GetAttribute("TutorialRoom") and not Root:GetAttribute("WinnersMoment")
+			and not Root:GetAttribute("LensCovered") and not Root:GetAttribute("StandingsOpen")
 		if not gui.Enabled then return end
 		local view = gui.AbsoluteSize -- (an iPad's narrow screen: in the top bar it lay over the match strip, 2026-12-16)
 		if PaperUI.isPhone() or view.X < view.Y * 1.5 then
-			-- Smaller on a phone (Alan: "it doesn't need to be big"), in its corner 8 points in.
-			local corner = spot == "desk" and Vector2.new(1, 1) or Vector2.new(0, 1)
-			tag.Size = UDim2.fromOffset(100, 38)
-			tag.Position = UDim2.new(corner.X, corner.X == 1 and -58 or 58, 1, -27)
+			-- Smaller on a phone (Alan: "it doesn't need to be big"), in the bottom-left corner 8 points in.
+			tag.Size, tag.Position = UDim2.fromOffset(100, 38), UDim2.new(0, 58, 1, -27)
 		else
-			-- As tall as the Menu strip and on its line (MenuController's dock), or its spot when there is no bar.
+			-- As tall as the Menu strip and on its line (MenuController's dock), or its spot when there is no bar...
 			local bar = GuiService.TopbarInset
-			tag.Size = UDim2.fromOffset(132, 46)
-			tag.Position = bar.Height > 0 and UDim2.fromOffset(bar.Min.X + 20 + MENU_STRIP + 66, bar.Min.Y + bar.Height / 2)
-				or UDim2.fromOffset(26 + MENU_STRIP + 66, 87)
-		end
-		tap.Visible = spot ~= "flying"
-		-- While flying, faded almost out (Alan 2026-11-30): there if you look for it, never in the way.
-		local fade = spot == "flying" and FADE or 0
-		if tag.ImageTransparency ~= fade then
-			tag.ImageTransparency, tag.Smiley.ImageTransparency, tag.Bonus.TextTransparency = fade, fade, fade
+			local x, y = bar.Min.X + 20 + MENU_STRIP + 66, bar.Min.Y + bar.Height / 2
+			if bar.Height <= 0 then x, y = 26 + MENU_STRIP + 66, 87 end
+			-- ...and under the Menu strip when the match strip comes within 12 points of it (a window of average width).
+			-- A touch screen has its Health and Lift there (FlightHUD): then the phone's corner.
+			local hud = playerGui:FindFirstChild("FlightHUD")
+			strip = strip and strip.Parent and strip or hud and hud:FindFirstChild("Round", true)
+			local near = strip and strip.Visible and strip.AbsolutePosition.X < x + 66 + 12
+			if near then x, y = x - MENU_STRIP - 10, y + 52 end
+			tag.Size, tag.Position = UDim2.fromOffset(132, 46), UDim2.fromOffset(x, y)
+			if near and Touch.active() then tag.Size, tag.Position = UDim2.fromOffset(100, 38), UDim2.new(0, 58, 1, -27) end
 		end
 	end
 	-- ponytail: a quarter-second look (the plane's state, the bar, the screen size) instead of a signal for each.
