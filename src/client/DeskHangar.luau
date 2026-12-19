@@ -411,13 +411,13 @@ function DeskHangar.new(playerGui, api)
 		if tab == "mine" then
 			for i = 1, 5 do
 				local build = presets and presets[i]
-				list[i] = { name = build and build.name or ("Loadout " .. i), loadout = build and build.loadout, pick = { "selectPreset", i }, skin = skinOf("loadout" .. i) }
+				list[i] = { name = build and build.name or ("Loadout " .. i), loadout = build and build.loadout, pick = { "selectPreset", i }, key = "loadout" .. i, skin = skinOf("loadout" .. i) }
 			end
 		else
 			local level = player:GetAttribute("Level") or 1
 			for i, class in classes do
 				list[i] = { name = class.name, loadout = Catalog:classLoadout(class.id, ANY_LEVEL), pick = { "selectClass", class.id },
-					locked = level < class.min_level and class.min_level or nil, skin = skinOf("class:" .. class.id) }
+					locked = level < class.min_level and class.min_level or nil, key = "class:" .. class.id, skin = skinOf("class:" .. class.id) }
 			end
 		end
 		return list
@@ -430,6 +430,9 @@ function DeskHangar.new(playerGui, api)
 	local function flyingIndex(tab, list)
 		local flying = flyingLoadout()
 		if not flying then return nil end
+		-- The server says which plane it is (LookKey: two with the same parts can wear different skins).
+		local key = live and live:GetAttribute("LookKey")
+		for i, plane in list do if plane.key == key and plane.loadout and Builder.equal(plane.loadout, flying) then return i end end
 		local picked = tab == "mine" and not player:GetAttribute("SelectedClass") and preset
 		if picked and list[picked] and list[picked].loadout and Builder.equal(list[picked].loadout, flying) then return picked end
 		for i, plane in list do if plane.loadout and Builder.equal(plane.loadout, flying) then return i end end

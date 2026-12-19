@@ -48,6 +48,10 @@ function Spec.run()
   assert(not Rules.freeSwap("FLYING",true,false,nil) and not Rules.freeSwap("DESK",false,true,nil))
   assert(not Rules.freeSwap("DESK",false,false,true)) -- lessons keep their plane
  end)
+ test("a pit stop to another loadout with the same parts still swaps: it is another plane, with its own skin",function()
+  assert(Rules.onDesk(true,"loadout1","loadout1") and Rules.onDesk(true,nil,"loadout1"))
+  assert(not Rules.onDesk(true,"loadout2","loadout1") and not Rules.onDesk(false,"loadout1","loadout1"))
+ end)
  test("a saved build's parts don't pass as a class",function()
   local plane=catalog:classLoadout("striker",50)
   plane.utility=nil

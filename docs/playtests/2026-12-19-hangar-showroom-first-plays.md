@@ -46,8 +46,27 @@ there too: a chest prize ticked onto loadouts 3 and 5, another skin worn on load
 ([picture](../../.planning/looks-per-loadout/pegboard-own-skins.jpg),
 [the pop-up](../../.planning/looks-per-loadout/wear-on-which-loadouts.jpg)).
 
-## Not checked
-The Hangar Tour's changed steps; the room at phone size in a Play (Astra measured the stat words at 13 to 20 pixels
-there, from editor pictures); the Hangar opened from a desk in a match; the other moving skins; Alan's look at round 2.
+## The owed checks (Claude's muted Plays, 2026-12-19, on Alan's "go ahead with the checks")
+Alan on the built change first: "It's pretty good to me."
+- **Each plane in its own skin, everywhere:** pegboard (Shark Jet, Dragon, Hazard Stripes, two plain), the Presets
+  board (the Fighter alone in Hazard Stripes), the Pit stop sheet's photos
+  ([picture](../../.planning/looks-per-loadout/pit-stop-own-skins.jpg)).
+- **Pit stop:** at the desk on loadout 2 (Dragon), Fly this on loadout 1: the plane on the desk became the Shark Jet.
+  **Found and fixed:** two loadouts with the same parts but different skins would not have swapped after a flight
+  (the server took "same parts" for "already on the desk"); the rule is `ServiceRules.onDesk`, with a test, and the
+  sheet's Flying tag now goes by which plane it is (`LookKey`). Not flown: that swap after a real landing.
+- **The Hangar from a desk:** Customize opens on the desk's plane, Back shows the room with nothing of the match
+  behind it, Back again returns the desk's camera.
+- **Moving skins on the floating plane:** the Shark Jet (its spray every four seconds plays there, and on its hung
+  copy) and the Dragon float whole. The other moving skins: not looked at.
+- **The Hangar Tour:** steps 1 to 5 (the board, pick a plane, name it, the six stat rows, Customize) light the right
+  pieces of the new room and hand over to step 6 on the Customize page; its note steps aside for Customize. Steps 6
+  to 15 are on the unchanged binder page and were not walked.
+- **Phone size (iPhone 16):** the room fits ([picture](../../.planning/looks-per-loadout/showroom-phone.jpg)), **but
+  its writing is small there:** the name tags and the stat rows come out about 9 to 11 pixels tall against a floor of
+  about 14, and Back sits against the board's left edge. Not fixed: the look is Astra's, his call first. The Wear
+  pop-up fits with no scrolling, names 27 and buttons 23 pixels a line
+  ([picture](../../.planning/looks-per-loadout/wear-pop-up-phone.jpg)).
+- Tests: 1,049 pass, run inside Studio (the Steam lane was mid-edit on the pack tool the outside runner uses).
 
 Back to [playtests](README.md)

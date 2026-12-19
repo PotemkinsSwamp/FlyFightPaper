@@ -108,6 +108,12 @@ end
 function Rules.freeSwap(state, hasLaunched, serviceBusy, practice)
     return state == "DESK" and not hasLaunched and not serviceBusy and not practice
 end
+-- Is the plane picked the one already on the desk? The same parts and the same plane of yours: two loadouts with the
+-- same parts are still two planes, each with its own skin and trail (Alan 2026-12-19). key: the picked plane's key in
+-- the save's looks.worn; flownKey: the desk plane's; a nil key says nothing (a bot, a test).
+function Rules.onDesk(sameParts, key, flownKey)
+    return sameParts == true and (key == nil or key == flownKey)
+end
 function Rules.devAllowed(userId, studio, creatorType, creatorId)
     return studio == true or creatorType == "User" and type(creatorId) == "number" and creatorId > 0 and userId == creatorId
 end

@@ -18,6 +18,8 @@ skin can be on any number of planes. Built and seen in Play 2026-12-19 (tests 1,
 - **In a match** the plane you launch, respawn or pit-stop into wears its own look (`FlightService:looksFor`, from
   `flight.selectedLooks` in `RoundRuntime`); a look worn while flying changes the plane in the air only when it is
   one of the planes named. The pegboard and the Pit stop sheet show every plane in its own skin.
+- **Two loadouts with the same parts are still two planes:** the pit stop swaps between them
+  (`ServiceRules.onDesk`), and the plane's model carries `LookKey` so the sheet's Flying tag marks the right one.
 
 ## Where it stands (2026-12-09)
 

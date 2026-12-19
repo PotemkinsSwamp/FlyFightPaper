@@ -251,6 +251,7 @@ function Service:build(p)
   TurnRate=p.stats.turn,PitchRate=p.stats.pitch,YawRate=p.stats.yaw,Health=p.stats.health,MaxHealth=p.stats.health,OriginalHealth=p.stats.health,DisplayName=p.name,ControllerType=p.kind,
   Message=Lines.pick("atDesk"),Desk=self.desks and self.desks[p.seat] and self.desks[p.seat].Name or nil,Loadout=p.loadoutName,LoadoutData=game:GetService("HttpService"):JSONEncode(p.loadout),Protected=true,Kills=self.records[p.id].kills}) do model:SetAttribute(key,value) end
  model:SetAttribute("Skin",p.skin);model:SetAttribute("Trail",p.trail)
+ model:SetAttribute("LookKey",p.lookKey) -- which of your planes this is (the Pit stop sheet's "Flying" tag: two can have the same parts)
  -- A practice flight stays one through crashes: every new plane carries the mark and its desk ring.
  if p.practice then model:SetAttribute("Practice",true);model:SetAttribute("PracticeRing",Landing.approach(p.home,Desk)) end
  -- Flight School (p.gentle): the pilot's client must not crumple it either, only bounce it off.
@@ -330,6 +331,7 @@ function Service:looksFor(p)
  if not key then return false end
  if Run:IsStudio() and typeof(p.player)=="Instance" and type(p.player:GetAttribute("DevSkin"))=="string" then skin=p.skin end
  p.lookKey=key
+ if p.model then p.model:SetAttribute("LookKey",key) end
  return true,skin,trail
 end
 function Service:replace(p)

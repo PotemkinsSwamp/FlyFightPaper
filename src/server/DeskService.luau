@@ -37,7 +37,10 @@ function Service:perform(p,action)
   -- folded in refold_seconds (RefoldShow), health and wear kept as a share, streak and hangar safety untouched.
   -- (The paid Full refold's saved intents are only settled now: ProfileService refunds any left from before.)
   local loadout=self.flight.selectedLoadout and self.flight.selectedLoadout(p.player) or p.loadout
-  if Builder.equal(loadout,p.loadout) then return end -- (already on the desk: a pick before the first launch swaps at once)
+  -- (already on the desk: a pick before the first launch swaps at once. Two planes with the same parts are still two
+  -- planes: each wears its own skin and trail, Alan 2026-12-19.)
+  local key=self.flight.selectedLooks and self.flight.selectedLooks(p.player)
+  if Rules.onDesk(Builder.equal(loadout,p.loadout),key,p.lookKey) then return end
   p.model:SetAttribute("Service",action)
   p.serviceBusy=true;p.model:SetAttribute("ServiceBusy",true);p.model:SetAttribute("Message",Lines.pick("refolding"))
   task.delay(Config.refold_seconds,function()
