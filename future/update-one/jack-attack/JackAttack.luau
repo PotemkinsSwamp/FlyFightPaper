@@ -250,9 +250,10 @@ function Jack.start(kit,who)
     local head=script.ClownHead:Clone()
     head.Transparency=1
     head.Parent=toy
-    local audio,players=prepare()
+    local audio,players
+    if not kit.preview then audio,players=prepare() end
     local st={kit=kit,track=track,held=true,model=m,at=at,joints=joints,arms=arms,chest=m.UpperTorso,
-        audio=audio,players=players,started={},podium=root:GetAttribute("WinnersMoment")==true,
+        audio=audio,players=players,started={},podium=not kit.preview and root:GetAttribute("WinnersMoment")==true,
         size=s,head=head,quiet=root:GetAttribute("ReducedShake"),
         case=group(toy,script.Case,s),lid=group(toy,script.Lid,s),crank=group(toy,script.Crank,s),
         wires={},paper={}}
@@ -297,7 +298,7 @@ function Jack.step(st,since,shot,steady,winners,fov)
     place(st.case,box)
     place(st.crank,crank)
     puppet(st,box,shot,since,fov or 50,w.shift)
-    sounds(st,since)
+    if st.audio then sounds(st,since) end
 end
 function Jack.camera(st,steady,t,h)
     local age=t-hit
@@ -327,6 +328,6 @@ end
 function Jack.stop(st)
     st.connection:Disconnect()
     if st.podium then winnersSound.jackGain=nil end
-    st.audio:Destroy()
+    if st.audio then st.audio:Destroy() end
 end
 return Jack

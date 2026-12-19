@@ -123,12 +123,32 @@ function Pass.logForMatch(p,stamp)
     s.flightLog=s.flightLog or {}
     return s.flightLog
 end
+-- Only display rows cross into the book, reward details and preview.
+-- A paid track, a high stage or the matching album card is not ownership.
+local hidden=table.freeze({name="???",label="Secret set",mystery=true,kind="secret"})
+function Pass.previewable(row)
+    return row.kind=="look" or row.mystery==true
+end
+function Pass.display(s,n,track)
+    local row=Pass.rows[n][track]
+    if s.secretOwned~=true then
+        if row.id=="toybox_cursed_plush" or row.id=="toybox_loose_threads" or row.bundle=="toybox_loose_threads" then return hidden end
+        if row.id=="album_card_plush" then
+            local card=table.clone(row)
+            card.name="Patchwork"
+            return card
+        end
+    end
+    return row
+end
 function Pass.view(p,now)
     local s=record(p) or initial()
     local d=day(s,now)
     local unlocked={}
     for _,title in Pass.titles do unlocked[title.id]=Titles.owns(p,title.id) end
-    return {leader=p.emotes.leader,runner_up=p.emotes.runnerUp,foldEffect=Pass.foldEffect(p),unlocked=unlocked,worn=require(script.Parent.Achievements).worn(p),rev=s.rev,day=d,stage=s.stage,xp=s.xp,premium=s.premium,free=s.free,paid=s.paid,
+    local permanent=p.extensions and p.extensions.collectibles
+    local secret=(permanent and permanent.toybox_cursed_plush==true) or s.items.toybox_cursed_plush==true
+    return {secretOwned=secret,leader=p.emotes.leader,runner_up=p.emotes.runnerUp,foldEffect=Pass.foldEffect(p),unlocked=unlocked,worn=require(script.Parent.Achievements).worn(p),rev=s.rev,day=d,stage=s.stage,xp=s.xp,premium=s.premium,free=s.free,paid=s.paid,
         bank=table.clone(s.bank),items=table.clone(s.items),stock=table.clone(p.chests.stock),
         last=s.last,lastXP=s.lastXP,paper=p.paperMilli//1000,first=not s.seenDays[tostring(d)]}
 end

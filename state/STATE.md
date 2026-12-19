@@ -1,6 +1,7 @@
 # Update 1 vault only
 
 ## Since Alan last checked
+- [Toybox previews](../docs/playtests/2026-12-19-pass-preview.md) are in ThreeMaps. Hover over cosmetics or tap to open. Try Jack Attack at Premium 40. The locked Secret at Premium 50 only shows a silhouette.
 - [Toybox rewards](../docs/playtests/2026-12-19-toybox-grants.md) work in ThreeMaps. Open Emotes > Toybox or equip from earned pass cards. Mint Condition shares Free 49 with the Paper payout.
 - [Jack Attack](../future/update-one/jack-attack/README.md) has approved, uploaded motion. In ThreeMaps with bots, use Dev > Match > End with Jack Attack. Listen for the real music box winding down, silence, then the lid and camera hit.
 - [Bear Hug](../future/update-one/bear-hug/README.md) is approved and uploaded. With bots, try Dev > Match > End with Bear Hug. Watch the pilot lean toward first place with the teddy out to one side, then draw it back in.

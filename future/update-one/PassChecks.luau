@@ -153,6 +153,43 @@ return function()
     assert(dinosaur.passStage==50 and dinosaur.tier=="legendary" and not dinosaur.sold)
     local plush="toybox_cursed_plush"
     local yarn="toybox_loose_threads"
+    -- Access is the durable skin grant. The Stage 49 collectible has
+    -- separate artwork and must never grant a preview of the final plane.
+    do
+        local p=schema.defaults(catalog)
+        local function masked()
+            local s=Pass.view(p,now)
+            local reward=Pass.display(s,50,2)
+            assert(Pass.previewable(reward))
+            for n,pair in Pass.rows do
+                for track,prize in pair do
+                    assert(Pass.previewable(Pass.display(s,n,track))==(prize.kind=="look"))
+                end
+            end
+            assert(reward.mystery and not reward.id and not reward.bundle and reward.name=="???")
+            assert(Pass.display(s,50,1).id==rex)
+            assert(Pass.display(s,49,2).id=="album_card_plush" and Pass.display(s,49,2).name=="Patchwork")
+        end
+        local function award(mode)
+            assert(Pass.apply(p,{mode=mode,rev=Pass.view(p,now).rev},now))
+        end
+        masked()
+        award("premium")
+        award("gold")
+        award("next")
+        assert(p.extensions.collectibles.album_card_plush)
+        masked()
+        award("finish")
+        local skin=Pass.display(Pass.view(p,now),50,2)
+        assert(skin.id==plush and skin.bundle==yarn)
+        p.extensions.flightPass=nil
+        assert(Pass.display(Pass.view(p,now),50,2).id==plush)
+        p=schema.defaults(catalog)
+        award("finish")
+        masked()
+        award("premium")
+        assert(Pass.display(Pass.view(p,now),50,2).id==plush)
+    end
     local doll=assert(Looks.item(plush))
     local threads=assert(Looks.item(yarn))
     assert(doll.trail==yarn and doll.matchingTrail==yarn and Pass.rows[50][2].bundle==yarn)

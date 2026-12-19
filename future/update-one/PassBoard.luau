@@ -39,10 +39,22 @@ local function art(parent,row,x,y,w,h)
             return pic
         end
     end
-    local folder=({toybox_playmat="Playmat",toybox_rush_hour="RushHour",toybox_wind_up_rex="WindUpRex/Stamped",toybox_cursed_plush="CursedPlush"})[row.id]
+    local folder=if row.mystery then "CursedPlush" else ({toybox_playmat="Playmat",toybox_rush_hour="RushHour",toybox_wind_up_rex="WindUpRex/Stamped",toybox_cursed_plush="CursedPlush"})[row.id]
     if folder then
         local s=math.min(w,h)
-        return image(parent,"Sticker","rbxasset://textures/firstfold_vault_paper/"..folder.."/Icon.png",x+(w-s)/2,y+(h-s)/2,s,s)
+        local uri="rbxasset://textures/firstfold_vault_paper/"..folder.."/Icon.png"
+        if row.mystery then
+            local shadow=Instance.new("ImageLabel")
+            shadow.Name="Mystery"
+            shadow.BackgroundTransparency=1
+            shadow.Position=UDim2.fromOffset(x+(w-s)/2,y+(h-s)/2)
+            shadow.Size=UDim2.fromOffset(s,s)
+            shadow.ImageColor3=Color3.new(0,0,0)
+            shadow.Image=uri
+            shadow.Parent=parent
+            return shadow
+        end
+        return image(parent,"Sticker",uri,x+(w-s)/2,y+(h-s)/2,s,s)
     end
     if row.label=="Pilot card" or row.label=="Stamp" or row.label=="Card + stamp" then
         local book=require(root.Trial.PilotCollection)
@@ -97,6 +109,7 @@ return function(gui,home,chests)
     require(script.Parent.ToyboxScene)(cover,page,A.mainmenu.plane,prefix)
     image(page,"Book","Book",0,0,1920,1080)
     local self={frame=cover}
+    local preview=require(script.Parent.PassPreview).new(cover,art,text,prefix)
     local data,body,mode,item,track,offset,busy,notice
     local draw,send,selected
     local function go(to)
@@ -157,7 +170,7 @@ return function(gui,home,chests)
         local move=Track(body,data,offset,text,image,art,function(n,t)
             item,track=n,t
             go("detail")
-        end,function(x) offset=x end)
+        end,function(x) offset=x end,preview)
         local function label(id,caption,sub,asset,y)
             local panel=image(body,id,asset,172,y,218,198)
             text(panel,caption,14,46,190,68,53,true)
@@ -209,18 +222,19 @@ return function(gui,home,chests)
         nav(id,title,tint,644,673,632,99,fn)
     end
     local function detail()
-        local row=Pass.rows[item][track]
+        local row=Pass.display(data,item,track)
         local got=item<=(track==1 and data.free or data.paid)
-        local card=sheet(body,"Detail",377,203,1166,617,track==1 and mint or gold)
-        image(card,"Tape",A.ingame.tapeLabel,422,-8,300,45,-3)
-        text(card,(track==1 and "Free" or "Premium").."   /   Stage "..item,45,34,1076,67,59,true)
-        art(card,row,456,109,254,161)
-        text(card,row.name,40,279,1086,78,67,true)
+        local card=sheet(body,"Detail",231,198,1458,623,track==1 and mint or gold)
+        image(card,"Tape",A.ingame.tapeLabel,561,-6,317,48,-3)
+        preview.detail(card,row,track==2)
+        text(card,(track==1 and "Free" or "Premium").."   /   Stage "..item,771,65,610,60,46)
+        text(card,row.mystery and "Secret prize" or row.name,761,132,630,85,65,true)
         local role=if row.role=="leader" then "1st place" else "2nd or 3rd place"
         local label=if row.emote then role.." emote" elseif row.extraPaper then "Fold effect + "..num(row.extraPaper).." Paper" else row.label
-        text(card,label.."    /    "..num(Pass.threshold[item]).." pass XP",55,363,1056,53,44)
+        text(card,label.."    /    "..num(Pass.threshold[item]).." pass XP",754,231,644,57,39)
         local bonus=track==1 and Titles.at(item)
-        local msg=if row.label=="Pilot card" or row.label=="Stamp" or row.label=="Card + stamp" then
+        local msg=if row.mystery then "We took the batteries out."
+            elseif row.label=="Pilot card" or row.label=="Stamp" or row.label=="Card + stamp" then
                 (got and "Earned   /   " or "").."My profile   /   Pilot album"
             elseif row.emote then (got and "Earned" or "Preview").."   /   Emotes   /   Toybox"
             elseif row.id=="toybox_mint_condition" then
@@ -238,10 +252,11 @@ return function(gui,home,chests)
             elseif row.kind=="paper" then "Added automatically to your Paper."
             else "Wear this title under your pilot name."
         if bonus then
-            text(card,"Bonus title",210,416,272,67,47,true)
-            Titles.picture(card,bonus.name,502,416,436,68)
+            text(card,"Bonus title",770,301,610,52,39)
+            Titles.picture(card,bonus.name,846,366,458,72)
         else
-            text(card,msg,47,427,1072,53,43)
+            text(card,msg,760,313,634,57,40)
+            if row.mystery then text(card,"It still giggles.",760,375,634,65,50,true) end
         end
         if got and row.emote and not player:GetAttribute("InMatch") then
             local worn=data[row.role]==row.emote
@@ -269,7 +284,7 @@ return function(gui,home,chests)
         elseif not got and track==2 and not data.premium and data.day<=42 then
             paid("PreviewPremium","Buy Premium",Pass.premiumPrice,682,690,556,94,42,function()go("premium")end)
         else
-            text(card,got and "Earned" or data.day>42 and "Season closed" or "Reach Stage "..item,100,500,966,60,48,true)
+            text(card,got and "Earned" or data.day>42 and "Season closed" or "Reach Stage "..item,246,500,966,60,48,true)
         end
     end
     local function wallet()
@@ -357,6 +372,7 @@ return function(gui,home,chests)
         nav("Cancel","Cancel","red",739,901,442,100,function()go("book")end)
     end
     function draw()
+        preview.close()
         if body then body:Destroy() end
         body=Instance.new("Frame")
         body.Name="PassContent"

@@ -50,6 +50,8 @@ From the menu, try +10 Stages and then Buy Premium. The first purchase advances 
 
 Open any earned emote on the main menu pass to equip it. Emotes > Toybox previews all five on the TV, including locked rewards. The two podium roles equip separately. [Reward checks](../../docs/playtests/2026-12-19-toybox-grants.md) cover the revised lineup.
 
+[PassPreview](PassPreview.luau) handles the single hover picture and the detail sheet. [RewardScene](RewardScene.luau) runs the mini camera and reuses the actual emote, aircraft, trail and fold systems. The pass filters Secret rewards before building either view. See [replay checks](../../docs/playtests/2026-12-19-pass-preview.md).
+
 The [Flight Pass calculator](../../future/update-one/FlightPass.html) supplies the two prize rows and default costs when building the combined export. Its controls only affect the forecast. [Print the full plan](../../future/update-one/FlightPass.pdf) or export the table to CSV from the calculator. See the [Studio checks](../../docs/playtests/2026-12-13-flight-pass.md).
 
 FlightPass.luau handles stage costs, completed matches, mission XP, banked boosts and grants. PassBoard.luau draws the book. PassEndpoint.luau accepts only named actions in the Studio mock. flight_pass.py converts the worksheet into PassCatalogue and connects the combined export to game menus, the profile writer, match results and the boost clock. PassChecks.luau runs against disposable profiles on the Play server. Keep the test routes out of live builds. PassTrack.luau handles the shared scroll position and builds only the nearby cards. PassNavigation.luau tests actual hit targets on a fresh local Play client and is excluded from the export.

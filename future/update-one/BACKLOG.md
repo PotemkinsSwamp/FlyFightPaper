@@ -44,7 +44,8 @@ Start with the [milestone lineup](TOYBOX-PROPOSAL.md), [current sheet](album/Mil
 - [ ] Retest idle lick, awakening and damage states. Keep mystery art and mixed-build tests on the list.
 
 - [x] Apply the [podium roles and balancing swaps](../../docs/decisions/2026-12-18-toybox-podium-and-previews.md). [Test earning and equipping all five emotes](../../docs/playtests/2026-12-19-toybox-grants.md), TV previews, normal podium selection and Mint Condition.
-- [ ] Build the [pass previews and Stage 50 secret teaser](../../docs/decisions/2026-12-18-toybox-podium-and-previews.md). Compare personalized and bot reward previews on phones and during rapid scrolling. Review the remaining prize art. Keep desk and hangar decorations and launch effects in Update 2.
+- [x] [Framed reward previews and Secret teaser](../../docs/playtests/2026-12-19-pass-preview.md) in FlightTest. Only cosmetics open hover previews.
+- [ ] Check physical phone performance, controller focus and longer sessions. Review the remaining prize art. Keep desk and hangar decorations and launch effects in Update 2.
 
 ### 05 | Test Update 1 as a whole
 

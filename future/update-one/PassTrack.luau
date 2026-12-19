@@ -27,8 +27,9 @@ local function hit(parent,id,fn)
     b.ZIndex=10
     b.Parent=parent
     b.Activated:Connect(fn)
+    return b
 end
-return function(body,s,offset,write,image,illustrate,choose,remember)
+return function(body,s,offset,write,image,illustrate,choose,remember,preview)
     local view=Instance.new("ScrollingFrame")
     view.Name="Rewards"
     view.Size=UDim2.fromOffset(width,530)
@@ -80,6 +81,7 @@ return function(body,s,offset,write,image,illustrate,choose,remember)
         end
     end
     local function gotoColumn(index,instant)
+        preview.close()
         stop()
         index=math.clamp(math.round(index),0,last)
         local target=Vector2.new(index*pitch(),0)
@@ -105,6 +107,7 @@ return function(body,s,offset,write,image,illustrate,choose,remember)
             if view.Parent then gotoColumn(wheelTarget or current) end
         end)
     end
+    local cover=body:FindFirstAncestor("Cover")
     local function build(n)
         local col=panel(view,"Stage"..n,(n-1)*step,0,step,514)
         local done=n<=s.stage
@@ -114,7 +117,7 @@ return function(body,s,offset,write,image,illustrate,choose,remember)
         write(col,"Stage "..n,8,231,step-16,57,43,true)
         if n==s.stage+1 then image(col,"Pin",A.hud.pinRed,6,242,31,31) end
         for t=1,2 do
-            local row=Pass.rows[n][t]
+            local row=Pass.display(s,n,t)
             local owned=n<=(t==1 and s.free or s.paid)
             local tile=panel(col,"Prize"..t,1,t==1 and 3 or 293,235,220)
             image(tile,"Paper",t==1 and "Free" or "Plus",0,0,235,220)
@@ -128,8 +131,13 @@ return function(body,s,offset,write,image,illustrate,choose,remember)
             else
                 write(tile,row.label,20,153,195,38,30)
             end
-            hit(tile,(t==1 and "Free" or "Premium")..n,function()
+            local button=hit(tile,(t==1 and "Free" or "Premium")..n,function()
                 if os.clock()>blockedUntil and not (drag and drag.moved) then choose(n,t) end
+            end)
+            preview.bind(body,button,row,n,t,function()
+                return view.Parent and cover.Visible and cover.Parent and cover.Parent.Enabled
+                    and not held and not tween and not edge.Visible and os.clock()>blockedUntil
+                    and n>math.round(current) and n<=math.round(current)+shown
             end)
         end
         return col
@@ -158,7 +166,6 @@ return function(body,s,offset,write,image,illustrate,choose,remember)
     end
     local links={}
     local function listen(signal,fn) table.insert(links,signal:Connect(fn)) end
-    local cover=body:FindFirstAncestor("Cover")
     local function active()
         return view.Parent and cover.Visible and cover.Parent and cover.Parent.Enabled
     end
@@ -169,11 +176,13 @@ return function(body,s,offset,write,image,illustrate,choose,remember)
     local previousPitch=pitch()
     listen(view:GetPropertyChangedSignal("CanvasPosition"),function()
         if not view.Parent or math.abs(pitch()-previousPitch)>.001 then return end
+        preview.close()
         update()
         snapLater()
     end)
     local function fit()
         if not view.Parent or pitch()<=0 then return end
+        preview.close()
         previousPitch=pitch()
         gotoColumn(goal or current,true)
         update()
@@ -185,6 +194,7 @@ return function(body,s,offset,write,image,illustrate,choose,remember)
         local kind=input.UserInputType
         if (kind==Enum.UserInputType.MouseButton1 or kind==Enum.UserInputType.Touch) and inside(input.Position) then
             stop()
+            preview.close()
             held=input
             if kind==Enum.UserInputType.MouseButton1 and input.Position.Y<view.AbsolutePosition.Y+view.AbsoluteWindowSize.Y then
                 drag={x=input.Position.X,at=current}

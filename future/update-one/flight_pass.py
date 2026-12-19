@@ -75,8 +75,8 @@ def connect_pass(here,module,patch,add,folder,client,boot):
     data=json.dumps(catalogue(here),separators=(',',':'))
     assert ']==]' not in data
     add(folder,'ModuleScript','PassCatalogue','return game:GetService("HttpService"):JSONDecode([==['+data+']==])')
-    for name in ('FlightPass','PassTitles','PassEndpoint','PassBoard','PassTrack','ToyboxScene'):
-        add(client if name in ('PassBoard','PassTrack','ToyboxScene') else folder,'ModuleScript',name,(here/(name+'.luau')).read_text(encoding='utf8'))
+    for name in ('FlightPass','PassTitles','PassEndpoint','PassBoard','PassTrack','PassPreview','RewardScene','ToyboxScene'):
+        add(client if name in ('PassBoard','PassTrack','PassPreview','RewardScene','ToyboxScene') else folder,'ModuleScript',name,(here/(name+'.luau')).read_text(encoding='utf8'))
     anchor='require(root.Trial.FlightProgress)(profiles,rounds)'
     patch(boot,anchor,anchor+'\nrequire(root.Trial.PassEndpoint)(profiles,rounds)')
     def edit(name,old,new):
