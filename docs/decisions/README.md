@@ -6,6 +6,7 @@ affects. If a decision is reversed, add a new note and mark the old one "Replace
 Claude's own smaller calls waiting for Alan's review live in [STATE](../../state/STATE.md) under
 "Decisions to review". Back to [HOME](../HOME.md).
 
+- [2026-12-18 Steam: "Invite a friend" goes, a picture is back in its place](2026-12-18-steam-no-invites.md)
 - [2026-12-18 Steam: the dry ice keeps its look; a real graphics menu with the options PC players expect; one door in the Flight Lab](2026-12-18-steam-dry-ice-and-graphics-menu.md)
 - [2026-12-18 The hangar you can look around: today's goals and your plane's bars on its walls](2026-12-18-hangar-you-can-look-around.md)
 - [2026-12-17 The desk becomes a pit stop: free plane changes, no paid Full refold, a calmer desk screen](2026-12-17-desk-becomes-a-pit-stop.md)

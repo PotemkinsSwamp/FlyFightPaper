@@ -342,6 +342,19 @@ stronger. Plenty of free boosts keep that fair. Prices come later, next to what 
    ([Valve](https://partner.steamgames.com/doc/features/microtransactions/implementation)).
 4. Valve keeps 30% and pays you the rest.
 
+**Three ways to build it** (looked up 2026-12-18 in Valve's own pages)
+
+| Way | What it is | What we need |
+|---|---|---|
+| **[Steam's own inventory and item shop](https://partner.steamgames.com/doc/features/inventory)** (my pick) | Steam keeps the list of what each player owns, the prices and the [shop page](https://partner.steamgames.com/doc/features/inventory/itemstore). Players could trade later, if we ever want that | No server for the buying itself. Without one the game can't hand out a chosen item for free, only by Steam's own rules |
+| [Our own shop](https://partner.steamgames.com/doc/features/microtransactions) | Our shop asks Steam for the money, then we hand over the item. Also the way to sell a coin in packs | An online server of ours that is always on, and we keep the books |
+| [DLC](https://partner.steamgames.com/doc/store/application/dlc) | An add-on on the store page | Nothing, but Valve itself says looks and coins are better sold the other two ways |
+
+**A coin in packs or plain money?** Steam allows both. Plain money is my pick: one step instead of two, no left-over coins, and the
+European Union's 2025 [guidance](https://techinsights.linklaters.com/post/102k6t4/game-changer-eu-introduces-consumer-protection-guidance-for-in-game-virtual-curr)
+(advice, not law) wants the real price beside every coin price and no packs that don't fit the items. Paper stays what you earn by playing.
+Refunds on things bought inside a game are [our choice](https://store.steampowered.com/steam_refunds/). Not found: a lowest price for an item.
+
 Valve has a pretend mode for testing purchases. I would price in plain dollars, not in a made-up coin: simpler, and
 easier to trust. Paid random chests stay out: new games with them get a
 [16 rating in most of Europe](https://www.reedsmith.com/articles/pegi-launches-interactive-risk-categories-overhauls-age-ratings-for-loot-boxes-in-game-spending-and-communication-features/),
@@ -537,6 +550,12 @@ servers hold", because Roblox runs the ones we use today. Steam's free
 | Update 1 | In, as a game of its own beside today's ([decision](../decisions/2026-12-15-steam-port-done-with-update-one.md): the port counts as finished only with it). Science Lab, Snow Day and Classroom City are there, each with its own light, and so are the flights between them, My Profile and the Flight Pass. A tool in the Steam project joins Codex's scripts with today's game and can be run again whenever Codex builds a newer place (last: 2026-12-15, 19:07, with the meteors and snowballs that heavy shots break). Still to check by playing: breaking those, the desk vote, the album, Prestige, the pass's rewards. Its things for Robux say "not out yet" |
 | A better-looking game than on Roblox | Started 2026-12-15, evening ([decision](../decisions/2026-12-15-steam-may-look-better-than-roblox.md)). Done the same evening: soft shading where things meet, light that bounces, sun through the windows, real surfaces (cardboard, wood, plastic, carpet, grass), shiny things that show our own room. Holds 60 at 1920x1080 here; not tried on a weaker card. Off when Graphics is Low. Later that evening: real trees, sky, grass and brick outside the windows, dents and a wavy cut edge in cardboard, wood grain on wooden blocks, moving light in the pool, and the dark lines painted round blocks are gone. Being made: the classroom's furniture, the loose things on the desks, the planes' paper and metal. The AAA pass comes after the port, with [one street corner as the sample](../decisions/2026-12-15-steam-port-done-with-update-one.md) |
 | Better models | Since 2026-12-15, evening ([decision](../decisions/2026-12-15-steam-maps-and-models-before-menus.md): maps and models come before menus). Made new so far: the classroom's furniture, trees, the schoolyard one flies through between the maps, the giant snowman, the air ducts, and in the lab the glass, the pipes, the instruments, the skeleton, the gerbil and the crystals. the lab's furniture and paper crafts, and Snow Day's snow in smooth drifts. Same size, same place, same openings. The volcano is a child's science project in papier-mache and poster paint (Alan, 2026-12-15), made in Blender by Astra 6.3 from the picture he picked; it is in and flies, and its lava, strips and rim get one more round, together with the rocks it throws. The list is in the Steam project's own page about better models. Speed with all of them in is not measured yet Fog, chalk dust, powder and the blizzard are real fog that fills the air since 2026-12-16; on Roblox they are painted sheets and puffs. |
+
+**2026-12-18, night, after Alan played it.** Repair pressed in the first two seconds after a landing was thrown away, because the desk was
+still refilling Lift, and the desk then said the plane was ready. Now the press counts and the repair comes right after; the same for Fresh
+plane and Full refold. **The Roblox game has the same fault**, untouched until he says so. Invites are out
+([decision](../decisions/2026-12-18-steam-no-invites.md)), the Flight Pass toys are bigger. `tests/play/crawl.py` there presses every
+button of every screen by itself and lists what does nothing; `tests/play/presets.py` flies every preset and fires every gun.
 
 ### The first night
 **Alan's go for 1 to 3: 2026-12-15. Done the same day**, in its own folder, `D:\FlyFightSteam`, which only reads the Roblox project.
