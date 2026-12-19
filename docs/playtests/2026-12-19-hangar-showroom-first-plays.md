@@ -64,7 +64,7 @@ Alan on the built change first: "It's pretty good to me."
   to 15 are on the unchanged binder page and were not walked.
 - **Phone size (iPhone 16):** the room fits ([picture](../../.planning/looks-per-loadout/showroom-phone.jpg)), **but
   its writing is small there:** the name tags and the stat rows come out about 9 to 11 pixels tall against a floor of
-  about 14, and Back sits against the board's left edge. Not fixed: the look is Astra's, his call first. The Wear
+  about 14, and Back sits against the board's left edge. **His ruling on the picture: "No, it's fine. Let's move on."** Left as it is. The Wear
   pop-up fits with no scrolling, names 27 and buttons 23 pixels a line
   ([picture](../../.planning/looks-per-loadout/wear-pop-up-phone.jpg)).
 - Tests: 1,049 pass, run inside Studio (the Steam lane was mid-edit on the pack tool the outside runner uses).
