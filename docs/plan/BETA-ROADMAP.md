@@ -98,7 +98,7 @@ Then: his phone and playtest notes, then the page pictures from the real game. N
 - ~~The day-7 chest drawn bigger on the Gift Calendar (E7)~~: dropped by Alan 2026-12-12 ("we don't need to do 9").
 - ~~A better FIRST FOLD! stamp (A9)~~: dropped by Alan 2026-12-12 ("I said it was fine").
 
-**Before going public (list put to Alan 2026-12-19, checked against the code that day; he picked the lessons first)**
+**Before going public (list put to Alan 2026-12-19, checked against the code that day; he picked the lessons first, then 26, 27, 28 in that order)**
 25. ~~Every Training lesson played and its stale steps fixed~~: done 2026-12-19, five faults ([note](../playtests/2026-12-19-training-lessons-check.md)); Combat School's later steps and phone sizes not replayed.
 26. Mine, open: ~~the desk and match screens at 1366 x 768~~ (done 2026-12-19, [note](../playtests/2026-12-19-laptop-size-screens.md)); the checks the showroom session left (other moving skins on the floating plane, a same-parts pit stop after a real landing, a Range build wearing its skin); the frame rate (20).
 27. Alan's looks owed: the first-buy Paper pack cards, the first visit's new order, the four tips, the backpack on a new level.
