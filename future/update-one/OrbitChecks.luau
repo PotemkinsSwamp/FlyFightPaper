@@ -94,9 +94,12 @@ return function()
             end
             if jet.EmeraldLight.Enabled and parts["Skin-Stone"].Material==Enum.Material.Neon then seen.gem=true end
             task.wait()
-        until os.clock()-start>1.25
+        until os.clock()-start>2.35
         assert(seen[1] and seen[2] and seen[3] and seen.gem)
         assert(not q.EmeraldLight.Enabled and not jet.EmeraldLight.Enabled)
+        for _,part in parts:GetChildren() do
+            if part:GetAttribute("SkinPiece") then assert(part:FindFirstChild("Lacquer"),part.Name) end
+        end
         assert(plane:GetAttribute("CheckmateHit")==before and plane:GetAttribute("State")=="DESK")
     end
     if not previous then key(Enum.KeyCode.F6) end

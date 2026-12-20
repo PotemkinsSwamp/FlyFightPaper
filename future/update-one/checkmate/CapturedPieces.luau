@@ -237,6 +237,12 @@ local function vapor(host,preview)
     end
     return cloud
 end
+local sweepTime,holdTime,fadeTime=1.62,.84,.54
+local function arrival(u)
+    -- Inverse of the leading edge's accelerating travel along the wake.
+    return sweepTime*(math.sqrt(.52^2+1.92*u)-.52)/.96
+end
+local boardEnd=arrival((2+7*1.98)/length)+holdTime+fadeTime
 local function billow(cloud,nodes,t,k,span,flare,far,eye,age)
     for i,w in cloud do
         local u=w.u
@@ -262,8 +268,8 @@ local function billow(cloud,nodes,t,k,span,flare,far,eye,age)
                 local alignment=math.abs(delta:Dot(f.LookVector))/math.max(.001,d)
                 coverage*=clamp((d-5.5)/10,0,1)*(1-.65*alignment^4)
             end
-            if age<1.16 and u<.54 then
-                coverage*=.32+.68*clamp((age-.58)/.58,0,1)
+            if age<boardEnd and u<.54 then
+                coverage*=.32+.68*clamp((age-arrival(u)-holdTime)/fadeTime,0,1)
             end
             local level=math.round(coverage*16)
             if level~=w.level then
@@ -283,7 +289,7 @@ end
 -- A four-file section of the board races back from the jet. The leading
 -- gold rank sweeps on down the entire wake as the older squares dissolve.
 local function strike(host,boardRows,nodes,age,span,eye)
-    if age>=1.16 then
+    if age>=boardEnd then
         if boardRows.active then
             for index=1,32 do boardRows[index].p.Transparency=1 end
             boardRows.edge.Transparency=1
@@ -303,19 +309,22 @@ local function strike(host,boardRows,nodes,age,span,eye)
         boardRows.edge=part(host,"GoldenWave",rgb(255,200,53),Enum.Material.Neon)
     end
     boardRows.active=true
-    local progress=clamp(age/.88,0,1)
+    local progress=clamp(age/sweepTime,0,1)
     local wave=progress*(.52+.48*progress)
     local edge=boardRows.edge
     local f=along(nodes,math.min(span,wave))
-    edge.CFrame=f*cf(0,.52,0)
-    edge.Size=v(1+7.9*clamp(progress*9,0,1),.105,.24)
+    edge.CFrame=f*cf(0,1.16,0)
+    edge.Size=v(1+7.9*clamp(progress*12,0,1),.16,.35)
     edge.Transparency=clamp((wave-.45)/.54,0,1)
     for j=0,7 do
         local u=(2+j*1.98)/length
-        local since=age-.88*(math.sqrt(.52^2+1.92*u)-.52)/.96
-        local rise=clamp((since+.06)/.095,0,1)
-        local fade=clamp((since-.26)/.32,0,1)
-        local row=along(nodes,u)*cf(0,.52,0)
+        local since=age-arrival(u)
+        local rise=clamp((since+.14)/.14,0,1)
+        local fade=clamp((since-holdTime)/fadeTime,0,1)
+        -- Lift one rank at a time at the gold crest, then settle onto the same board.
+        local crest=clamp(1-math.abs(since)/.21,0,1)
+        local rebound=math.sin(math.pi*clamp((since-.21)/.26,0,1))
+        local row=along(nodes,u)*cf(0,.52+.64*crest*crest-.13*rebound,0)
         if eye then fade=math.max(fade,clamp((5-(row.Position-eye).Magnitude)/3,0,1)) end
         for i=0,3 do
             local cell=boardRows[1+j*4+i]
@@ -323,7 +332,7 @@ local function strike(host,boardRows,nodes,age,span,eye)
             if opacity<=0 or u>span then cell.p.Transparency=1 continue end
             local drift=fade*fade
             cell.p.CFrame=row*cf((i-1.5)*(1.98+drift),drift*sin(j+i*3),0)*rot(.45*drift,0,(i-1.5)*drift)
-            cell.p.Color=gold:Lerp(if cell.pale then rgb(143,255,207) else rgb(0,53,41),clamp(since/.125,0,1))
+            cell.p.Color=gold:Lerp(if cell.pale then rgb(143,255,207) else rgb(0,53,41),clamp(since/.18,0,1))
             cell.p.Transparency=1-opacity*(if cell.pale then .83 else .73)
         end
     end
@@ -370,7 +379,7 @@ function Captured.start(s,plane)
             clock=now-math.max(0,workspace:GetServerTimeNow()-hit)
         end
         local age=if clock then now-clock else math.huge
-        local flare=clamp(1-age/.57,0,1)^2
+        local flare=clamp(1-age/.82,0,1)^2
         local span=sample(s,now,frame,past,nodes)/length
         local t=now-s.start
         -- Curl the whole current in 3D. Keep it tangent to the nozzle at the root.
@@ -378,7 +387,8 @@ function Captured.start(s,plane)
             local u=math.min(i/steps,span)
             local swing=2.46*u*(2-u)*k
             local phi=u*7.85-t*1.13
-            nodes[i]*=cf(swing*cos(phi),swing*.75*sin(phi),0)
+            local pulse=if age<sweepTime+.24 then clamp(1-math.abs(age-arrival(u))/.24,0,1) else 0
+            nodes[i]*=cf(swing*cos(phi),swing*.75*sin(phi)+pulse*.55,0)
         end
         local eye=not preview and workspace.CurrentCamera and workspace.CurrentCamera.CFrame.Position
         billow(cloud,nodes,t,k,span,flare,s.pixelsPerStud<2,eye,age)
@@ -414,8 +424,8 @@ function Captured.start(s,plane)
         scatter(men,.535*.55,4.02,"man")
         scatter(tiles,.79*.55,3.65,"tile")
         scatter(sparks,.78,3.55,"spark")
-        if age<1.12 then
-            local u=clamp((age-.09)/1.03,0,1)
+        if age<1.72 then
+            local u=clamp((age-.14)/1.58,0,1)
             local dist=math.min(span,.67*(1-(1-u)^1.33))
             local at=along(nodes,dist)
             for i=1,3 do
@@ -427,9 +437,9 @@ function Captured.start(s,plane)
                 if eye then fade=math.max(fade,clamp((6-(eye-pose.Position).Magnitude)/3,0,1)) end
                 show(burst[i],pose,1.12*clamp(u*12,0,1),fade)
             end
-        elseif clock and age>=1.16 then
+        elseif clock then
             for _,item in burst do show(item,nil,0,1) end
-            clock=nil
+            if age>=boardEnd then clock=nil end
         end
     end
 end

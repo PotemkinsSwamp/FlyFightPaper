@@ -42,6 +42,12 @@ Tested muted on the existing desktop ThreeMaps Play client at 2177 by 871. The f
 
 On two credited bot folds, the first lit wing pair appeared at 536 ms. The wave and board appeared at 548 and 558 ms respectively. All 32 squares lit, three extra pieces followed, and by 1.85 seconds after credit the temporary elements were hidden and brightness returned to normal. No collision, touch or query enabled on the visual parts. The first fold reward banner can briefly overlap the upper part of the view. The [saved module](../../future/update-one/checkmate/CapturedPieces.luau) was the only change to the prior saved game. Rebuilding from that file matched the new file byte for byte.
 
+## Longer queen slam
+
+On the existing muted Science Lab FlightTest, used Test > Fold a bot in a 12-plane free-for-all. At 2177 by 871 the first wing pair lit at 1.189 seconds from credit, the gold wave and first rank appeared at 1.203 seconds and three extra pieces appeared at 1.338 seconds. All 32 squares appeared. The last visible square was sampled at 3.387 seconds. The board and extra pieces had cleared and the normal brightness returned by 3.65 seconds. No interactive trail parts. The first fold reward can overlap the crown while it hovers.
+
+At the desk two local visual triggers half a second apart gave two slams at 1.194 and 3.368 seconds. Peak lift measured 1.44 studs. The queen returned to rest with all 17 finishes, no score change. This checked the visual signal directly, not menu input. The saved game matched a rebuild from the previous checkpoint. Only the two Checkmate modules changed.
+
 ## Limits
 
 The [catalogue tests](../../future/update-one/assets/trial_suite.py) passed independently for Looks (30) and WeeklyDeals (6). The general comparison against the working pre-beta tree reports newer unrelated changes, including match records, telemetry, menu code and tests. Keep them for the next [refresh](../../future/update-one/assets/PARITY.md). Checked the saved scripts against the pinned input separately. No phone, real multiplayer, all-build screen area or performance sign-off yet.

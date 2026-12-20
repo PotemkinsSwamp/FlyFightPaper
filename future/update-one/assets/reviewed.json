@@ -873,12 +873,12 @@
     "Checkmate native skin and credited queen animation": {
       "trial/Checkmate": [
         null,
-        "d1fb00973f4b3d7b29498b92321e8c01dd431c505ad4e92a8a4e9030dcc01b28",
+        "235439ebfe76feb1ba84999cd20d515630bea5c26bcb09f09eb32bca9ca409ce",
         "ModuleScript"
       ],
       "trial/Checkmate/CapturedPieces": [
         null,
-        "15da727f564e1f5e2020295ea4748fdcd86626ad2d3a99c9f80b69a26e61eba8",
+        "3d4c8f4c2acff4e33d782245dacc0acd810e33062917967c9916f23622ee486f",
         "ModuleScript"
       ]
     }

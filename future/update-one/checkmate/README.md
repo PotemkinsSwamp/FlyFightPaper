@@ -14,7 +14,7 @@ The [flight-scale comparison](style/compare.pdf) uses the width of the dart in [
 
 ## Model
 
-[Sheet](measure.pdf), [piece map](map.json), [source picture](concept.png) and [height comparison](sheet.png). Dimensions use the wing as zero and run aft from the nose. The new model uses 17 prebuilt MeshParts and 5,868 triangles. The swept fins rise 2.04 studs. The queen stands 2.53 tall above the wing and reaches 3.07 on a fold. The newest tail loft carries the fin roots directly. It supersedes the separate fairings and 0.16 lift in the earlier measurement sheet. The short exhaust flash stays on the skin with any trail.
+[Sheet](measure.pdf), [piece map](map.json), [source picture](concept.png) and [height comparison](sheet.png). Dimensions use the wing as zero and run aft from the nose. The new model uses 17 prebuilt MeshParts and 5,868 triangles. The swept fins rise 2.04 studs. The queen stands 2.53 tall above the wing and reaches 3.97 at the top of the windup on a fold. The newest tail loft carries the fin roots directly. It supersedes the separate fairings and 0.16 lift in the earlier measurement sheet. The short exhaust flash stays on the skin with any trail.
 
 ## Desk inspection
 
@@ -26,7 +26,7 @@ The [queen artwork](queen-concept.png) sets the relative sizes. The chase view e
 
 [CapturedPieces.luau](CapturedPieces.luau) reuses only the untextured child meshes of shieldofian's [knight](https://create.roblox.com/store/asset/11502202635), [pawn](https://create.roblox.com/store/asset/11502245529) and [rook](https://create.roblox.com/store/asset/11502210048). All three were single script-free meshes. The saved module provides the templates, including for the small binder print. No catalog calls in play. Six moving pieces, 19 tiles and 13 glints share the trail anchor. Twenty moving mist sources follow the banked path. The chase camera thins nearby mist and the binder uses translucent ellipsoids. The pieces travel at 11.77 studs per second along the 40 stud path. The loose tiles also move 45 percent slower than the initial trial.
 
-The queen's landing triggers a gold sweep. Four columns of eight squares light up in sequence near the jet, then drift apart. The wake briefly thins around the pattern. Three extra pieces, the board and the sweep are allocated once at the first queen slam and reused. Detaching the trail removes the entire anchor.
+The queen's landing triggers a gold sweep. Each of eight rows lifts with the gold crest and settles. The wave travels the full wake in 1.62 seconds. Each row stays for 0.84 seconds after its crest and dissolves over 0.54 seconds. The wake briefly thins around the pattern. Three extra pieces, the board and the sweep are allocated once at the first queen slam and reused. Detaching the trail removes the entire anchor.
 
 [RewardChecks.luau](RewardChecks.luau) runs against independent Studio records on the server. It checks both win thresholds, old owners and separate unlocks. See [flight results](../../../docs/playtests/2026-12-20-checkmate.md#captured-pieces).
 
@@ -40,4 +40,4 @@ Each piece carries its own Lacquer finish. The slam temporarily lifts the finish
 
 - [build.py](build.py) makes the saved template. The free [queen](https://create.roblox.com/store/asset/11502184692) alone exceeded the plane budget and the [lighter piece](https://create.roblox.com/store/asset/17898487807) lacked the low crown. No store content was imported.
 - [integrate.py](integrate.py) runs before the [Orbit controls](../flight_orbit.py) in the [binder](../assets/bind.py). It connects the credited life end, local appearance, trail outlet, Looks and non-sale entry. The server owns the credit time. Repeated identical victims can trigger it again. The existing template also supplies the Looks thumbnail until final illustrated art.
-- [Flight.luau](Flight.luau) fits, attaches and clears the appearance. The queen rises, turns a half revolution and slams at 0.518 seconds. The inner squares light on landing. The next pair lights after 95 ms and the third after 190 ms. Each holds for 205 ms and fades back to charcoal by 460 ms. Fast consecutive folds queue one more turn. Static previews do not subscribe to scoring. The game does not generate geometry while flying.
+- [Flight.luau](Flight.luau) fits, attaches and clears the appearance. The queen rises over 0.36 seconds, floats through a half turn, pulls up and drops in 0.12 seconds. Impact is 1.18 seconds after credit. The inner squares light on landing. Each following pair starts 115 ms later. Each holds for 430 ms and fades back to charcoal by 760 ms. A quick second fold queues one more turn after the wing lights reset. Static previews do not subscribe to scoring. The game does not generate geometry while flying.

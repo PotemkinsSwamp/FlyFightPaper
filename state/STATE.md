@@ -2,7 +2,7 @@
 
 ## Since Alan last checked
 
-- [Checkmate](../docs/playtests/2026-12-20-checkmate.md#desk-replay-and-fin-roots) is saved with integrated fin roots, a green lift and a short exhaust burst. The [slower trail and spectral board](../docs/playtests/2026-12-20-checkmate.md#emerald-vortex-and-spectral-board) are ready on Loadout 1. The [uploaded model and finish](../docs/playtests/2026-12-20-checkmate.md#approved-asset-check) passed the saved asset check. The latest pre-beta changes are ahead of the saved comparison again. Keep these changes separate until the next refresh.
+- [Checkmate](../docs/playtests/2026-12-20-checkmate.md#desk-replay-and-fin-roots) is saved with integrated fin roots, a green lift and a short exhaust burst. The [longer hover and traveling board wave](../docs/playtests/2026-12-20-checkmate.md#longer-queen-slam) are ready on Loadout 1. The [uploaded model and finish](../docs/playtests/2026-12-20-checkmate.md#approved-asset-check) passed the saved asset check. The latest pre-beta changes are ahead of the saved comparison again. Keep these changes separate until the next refresh.
 
 - [17 skin prints](../docs/playtests/2026-12-18-looks-prints.md#december-20-skin-prints) are uploaded and checked in ThreeMaps on desktop and simulated phone. The new prints are confined to Looks.
 

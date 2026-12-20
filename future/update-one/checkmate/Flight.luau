@@ -2,9 +2,9 @@
 local Checkmate={shape={pieces={}}}
 local source=script:WaitForChild("CheckmateParts")
 local live={}
-local impact=.518
-local tileTime=.46
-local tileInterval=.095
+local ascent,release,impact=.36,1.06,1.18
+local tileTime=.76
+local tileInterval=.115
 local finish=impact+2*tileInterval+tileTime
 local charcoal=Color3.fromRGB(38,32,34)
 local C=CFrame.new
@@ -40,7 +40,7 @@ end
 -- A local replay never writes a scoring attribute. Real hits and the desk
 -- preview both enter this clock and use the existing welds.
 local function cue(s,at)
-    if s.at and at-s.at<impact then
+    if s.at and at-s.at<finish then
         s.nextHit=true
     else
         s.at,s.nextHit=at,nil
@@ -93,10 +93,10 @@ local function emitter(part,name,k,pos,size,duration)
 end
 local function prepare(s)
     local k=s.k
-    s.halo=emitter(s.queen,"QueenAura",k,Vector3.new(0,.12,0),4.5,.55)
-    s.baseGlow=emitter(s.queen,"QueenLift",k,Vector3.new(0,-.99,0),3.5,.58)
+    s.halo=emitter(s.queen,"QueenAura",k,Vector3.new(0,.12,0),4.5,impact+.08)
+    s.baseGlow=emitter(s.queen,"QueenLift",k,Vector3.new(0,-.99,0),3.5,impact+.11)
     s.queenLight=light(s.queen,k)
-    s.flash=emitter(s.jet,"OutletFlare",k,Vector3.new(0,0,.38),3.6,.47)
+    s.flash=emitter(s.jet,"OutletFlare",k,Vector3.new(0,0,.38),4.1,.64)
     s.jetLight=light(s.jet,k)
     local sparks=emitter(s.jet,"EmeraldWake",k,Vector3.new(0,0,.36),.3,.42)
     sparks.Texture="rbxasset://textures/particles/SquareParticle.png"
@@ -123,14 +123,16 @@ local function illuminate(s,t,rise)
         s.baseGlow:Emit(2)
     end
     local after=t-impact
-    shine(s.queenLight,if after<0 then 2.7*rise else 4.3*math.clamp(1-after/.24,0,1)^2)
-    if not s.struck and after>=0 and after<.32 then
+    shine(s.queenLight,if after<0 then 2.35*rise else 5*math.clamp(1-after/.31,0,1)^2)
+    if not s.struck and after>=0 then
         s.struck=true
         s.lastSlam=s.at+impact
-        s.flash:Emit(2)
-        s.sparks:Emit(14)
+        if after<.32 then
+            s.flash:Emit(2)
+            s.sparks:Emit(19)
+        end
     end
-    shine(s.jetLight,if after<0 then 0 else 3.4*math.clamp(1-after/.48,0,1)^2)
+    shine(s.jetLight,if after<0 then 0 else 4*math.clamp(1-after/.69,0,1)^2)
 end
 -- Share the actual landing, including a queued second fold, with the equipped wake.
 function Checkmate.lastSlam(model)
@@ -158,7 +160,7 @@ function Checkmate.attach(model,fit,attach,preview)
         if tile or begins(p.Name,"Jewel") or begins(p.Name,"Stone") or begins(p.Name,"Jet") then
             -- Brighten opposite stones in pairs so a half-turn reads from the chase camera.
             local index=tonumber(p.Name:match("%d+"))
-            local delay=if moves then -.45+(index-1)*.067 else 0
+            local delay=if moves then .19-impact+(index-1)*.125 else 0
             -- Each Check mesh holds just one opposing pair on the two diagonals.
             if tile then delay=(index-1)*tileInterval end
             if p.Name=="Stone" then delay=-.08 end
@@ -188,11 +190,13 @@ function Checkmate.step()
         if not model.Parent or not s.body.Parent then Checkmate.clear(model) continue end
         if not s.at then continue end
         local t=math.max(0,now-s.at)
-        local rise=1-(1-math.min(t/.16,1))^3
-        local drop=math.clamp((t-.44)/(impact-.44),0,1)
-        local lift=.54*rise*(1-drop*drop)
+        -- Let the queen settle in midair, then draw her up for a short, accelerating strike.
+        local rise=1-(1-math.min(t/ascent,1))^3
+        local hover=math.clamp((t-ascent)/(release-ascent),0,1)
+        local drop=math.clamp((t-release)/(impact-release),0,1)
+        local lift=(1.22*rise-.12*math.sin(math.pi*hover)^2+.22*ease((hover-.7)/.3))*(1-drop^3)
         illuminate(s,t,rise)
-        local angle=math.pi*ease((t-.055)/.355)
+        local angle=math.pi*ease((t-.09)/.84)
         local at=s.pivot*C(0,lift*s.k,0)*CFrame.Angles(0,angle,0)
         if t>=impact then at=s.pivot end -- half-turn symmetry, reset to exact rest
         if t<impact or not s.rest then
@@ -201,7 +205,7 @@ function Checkmate.step()
         end
         for _,b in s.bands do
             local age=t-impact-b.delay
-            local duration=if b.tile or b.p==s.jet then tileTime else (if b.moving then .245 else .47)
+            local duration=if b.tile or b.p==s.jet then tileTime else (if b.moving then .48 else .63)
             if age>=0 and age<duration then
                 if not b.lit then
                     b.lit=true
@@ -211,7 +215,7 @@ function Checkmate.step()
                 if b.tile then
                     -- Hard impact, hold the completed move briefly, then fade to black.
                     local tone=if b.rim then mint else emerald
-                    b.p.Color=tone:Lerp(charcoal,ease((age-.205)/(tileTime-.205)))
+                    b.p.Color=tone:Lerp(charcoal,ease((age-.43)/(tileTime-.43)))
                 else
                     b.p.Color=emerald:Lerp(Color3.fromRGB(8,67,43),ease(age/duration))
                 end
@@ -222,9 +226,10 @@ function Checkmate.step()
                 if b.finish then b.finish.Parent=b.p end
             end
         end
-        if t>=.815 and s.nextHit then
-            cue(s,now)
-        elseif t>=finish then s.at=nil end
+        if t>=finish then
+            s.at=nil
+            if s.nextHit then cue(s,now) end
+        end
     end
 end
 -- Only draw the small static picture for a visible Looks entry.
