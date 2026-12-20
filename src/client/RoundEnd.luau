@@ -206,11 +206,13 @@ function RoundEnd.start()
 	local offerAmounts = words(offer, "Amounts", "", 12, 58, 290, 40, 34)
 	local offerTime = words(offer, "Time", "", 12, 102, 290, 40, 32)
 	for _, label in { offerAmounts, offerTime } do label.TextXAlignment = Enum.TextXAlignment.Center end
-	PaperUI.fitWords(offerAmounts, 280) -- big amounts: smaller, never past the column
+	PaperUI.fitWords(offerAmounts, 264) -- big amounts: smaller, never past the column
+	-- (Slice cuts are in the packed picture's pixels, first/UISheets: yellow 539 x 140, green 499 x 125. Cut for the old
+	-- full-size pictures they lost the right-hand tack and tore the edge flat, 2026-12-19.)
 	offer.SliceScale = 0.6
-	local offerBuy = PaperUI.robuxButton(offer, "Buy", 296, 64, 160, 66, "", "", 42, pressDouble)
+	local offerBuy = PaperUI.robuxButton(offer, "Buy", 288, 64, 160, 66, "", "", 42, pressDouble)
 	offerBuy.Price.Word1.Visible, offerBuy.ZIndex = false, offer.ZIndex + 1
-	offerBuy.ScaleType, offerBuy.SliceCenter, offerBuy.SliceScale = Enum.ScaleType.Slice, Rect.new(90, 70, 665, 120), 0.35
+	offerBuy.ScaleType, offerBuy.SliceCenter, offerBuy.SliceScale = Enum.ScaleType.Slice, Rect.new(59, 46, 440, 79), 0.53
 	local buyBounce = Instance.new("UIScale")
 	buyBounce.Parent = offerBuy
 	local offerCompact, offerSelling = false, true
@@ -219,7 +221,7 @@ function RoundEnd.start()
 		PaperUI.set(offer, { Size = compact and UDim2.fromOffset(PANEL.X, PANEL.Y) or UDim2.fromOffset(560, 140) })
 		offer.ScaleType = compact and Enum.ScaleType.Slice or Enum.ScaleType.Fit
 		offer.Image = compact and UIArt.mainmenu.strip.yellow or UIArt.mainmenu.strip.green
-		offer.SliceCenter = compact and Rect.new(90, 75, 671, 127) or Rect.new(0, 0, 0, 0) -- (the tacks stay in the corners)
+		offer.SliceCenter = compact and Rect.new(64, 53, 475, 90) or Rect.new(0, 0, 0, 0) -- (the tacks stay in the corners)
 		offer.Price.Visible, offerAmount.Visible = not compact, not compact
 		offerAmounts.Visible, offerTime.Visible, offerBuy.Visible = compact, compact and selling, compact and selling
 		offerLine.TextSize = compact and (selling and 44 or 46) or 30
@@ -227,7 +229,7 @@ function RoundEnd.start()
 			-- selling: words on the left, buy button on the right; paid or pressed: the words across the middle
 			offerLine.Position, offerLine.Size = UDim2.fromOffset(selling and 12 or 0, selling and 6 or 26), UDim2.fromOffset(selling and 290 or PANEL.X, 52)
 			offerAmounts.Position, offerAmounts.Size = UDim2.fromOffset(selling and 12 or 0, selling and 58 or 84), UDim2.fromOffset(selling and 290 or PANEL.X, 40)
-			worth.Position, worth.Size, worth.Rotation, worthWords.TextSize = UDim2.fromOffset(376, 30), UDim2.fromOffset(164, 50), 6, 28
+			worth.Position, worth.Size, worth.Rotation, worthWords.TextSize = UDim2.fromOffset(362, 31), UDim2.fromOffset(142, 48), 5, 26 -- (clear of the right-hand tack)
 		else
 			offerLine.Position, offerLine.Size = UDim2.fromOffset(selling and 20 or 0, 14), UDim2.fromOffset(selling and 380 or 560, 40)
 			worth.Position, worth.Size, worth.Rotation, worthWords.TextSize = UDim2.fromOffset(490, 21), UDim2.fromOffset(200, 66), 8, 30
@@ -325,12 +327,12 @@ function RoundEnd.start()
 		strips[i] = button(vote, "Vote" .. mode[1], UIArt.results.strip[mode[3]], "", 680 + (i - 2) * 590, 31, 560, 168, (i - 2) * 1.5, function()
 			Root.RoundAction:FireServer("vote", mode[1])
 		end, 38)
-		-- (wide, so the paper is as tall as its two lines: a phone's stuck out of it, 2026-12-16; a PC's lay on the tack,
-		-- 2026-12-19. The lines sit close and a little low, under the painted tack.)
-		local at = strips[i].Label.Position
-		strips[i].Label.TextScaled, strips[i].Label.LineHeight, strips[i].Label.Position = true, 0.72, at + UDim2.fromOffset(0, 6)
-		PaperUI.phone(strips[i], { Size = UDim2.fromOffset(570, 170), Position = UDim2.fromOffset(960 + (i - 2) * 600, 135) })
-		PaperUI.phone(strips[i].Label, { TextScaled = true, LineHeight = 0.72, Position = at + UDim2.fromOffset(0, 12) }) -- as big as fits, up to 50 ("3  Airspace Control" is long)
+		-- (a PC's two lines sit close and a little low, under the painted tack, 2026-12-19)
+		strips[i].Label.TextScaled, strips[i].Label.LineHeight, strips[i].Label.Position = true, 0.72, UDim2.fromOffset(0, 6)
+		-- A phone's bigger words stood taller than that thin strip, so there the paper is the main menu's: a third taller,
+		-- its tacks at the ends, the words between them (2026-12-19).
+		PaperUI.phone(strips[i], { Image = UIArt.mainmenu.strip[mode[3] == "pink" and "red" or mode[3]], Size = UDim2.fromOffset(606, 156), Position = UDim2.fromOffset(960 + (i - 2) * 626, 135) })
+		PaperUI.phone(strips[i].Label, { Size = UDim2.fromScale(0.76, 0.9), Position = UDim2.fromScale(0.12, 0.06) })
 		local most = Instance.new("UITextSizeConstraint")
 		most.MaxTextSize, most.Parent = 36, strips[i].Label
 		PaperUI.phone(most, { MaxTextSize = 46 })

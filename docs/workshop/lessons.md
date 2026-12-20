@@ -168,6 +168,9 @@ mistake would be easy to make twice.
   in ~66 KB chunks with `EncodingService:Base64Encode`, the MCP cuts replies near 100 KB) and compare.
 - **`ui_pieces.py` trims every piece to its visible pixels**, so a 9-slice `SliceCenter` must be measured on the
   trimmed `ready/` file, not the brief's size (Hangar outline: 512 drawn, 480 trimmed, band in the outer 48 px).
+  **A piece packed onto a menu sheet is smaller again** (2026-12-19, the report card's Double this match): `SliceCenter` counts the packed
+  picture's pixels, the size listed in `src/first/UISheets.luau`, not the `ready/` file's. Cut for the old size, the right-hand tack was lost
+  and the edge came out flat. Studio's output says it: "SliceCenter ... is outside the bounds of ImageRect".
 - **Menu previews before upload: draw them at the game's real sheet coordinates** (a PIL script using the same numbers
   as the Luau). Alan caught a flat shelf (no top board), empty space and a stretched photo paper this way, before any
   upload (2026-10-21). Landscape paper art stretched into a tall box looks bad: drop it or get a piece in that shape.
