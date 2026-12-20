@@ -47,19 +47,20 @@ squad, with what you earned.
 **Until there is a Steam account** your friends are the people you have flown with, and the code works with anybody. Steam's own list takes that place then.
 
 ## Voice
-Alan: "There should be voice at launch", with the ideas Roblox didn't allow.
+Alan: "There should be voice at launch", with the ideas Roblox didn't allow. **He said yes to how it works on 2026-12-20**
+([decision](../decisions/2026-12-20-steam-voice-agreed-audio-page-friends-page.md)).
 
 - **Who hears whom** is the table he made for Roblox ([piece 1](PLAYER-INTERACTION-PLAN.md#1-voice-who-hears-whom)): your team in a team round, everyone in Free for All and in the break,
   and for 5 seconds after a fold the two of you hear each other. Those rules are written and tested; only the sound itself was Roblox's.
 - **New: last words.** The winner also hears the last seconds *before* the fold, the shout as it happens. Roblox can't play back a microphone, so it was dropped there. Here
   each player's game keeps only the last 5 seconds, in memory, and they are never saved.
-- **The game asks once** whether enemies may hear you. Mute is one click, and reporting somebody must be as easy, before strangers play.
-- **Settings PC players expect:** which microphone, push to talk or always open, how loud.
+- **The game asks once** whether enemies may hear you, and how you want to talk: push to talk or an open microphone. Mute is one click, and reporting somebody must be as easy, before strangers play.
+- **An Audio page in Settings:** which microphone, which headset, push to talk (with its key) or open, a button that tests the microphone and shows its level, how loud it is, its sensitivity,
+  how loud the others are.
+- **A Friends page** goes with it: add people you meet in matches, talk to them. In words first, then a picture.
 - **Text chat** comes last, if at all; he finds it "not really necessary".
 - **How it is built:** your PC's microphone, squeezed small, over the same line as everything else. At release
   [Steam's own voice](https://partner.steamgames.com/doc/api/ISteamUser) can do the squeezing. I test it with sound files in place of microphones; two real voices need two people.
-
-How it works in detail goes to Alan in words first.
 
 ## Saving
 **Built 2026-12-20.** A save in a file on your PC can be opened by a cheater, who writes "level 50". So online it lives with us. Two small programs do it:
@@ -127,7 +128,8 @@ Known weak spot: the game is free, so somebody banned can come back with a new a
 | **3. Bad internet.** Squeezing, delay, lost messages, one clock for all | The numbers above are met. ★ **You fly it at 80 and say yes** | **Done 2026-12-19**, his yes the same night |
 | **4. The bank.** Saves, purchases, the limit for matches at home | Every nasty test above, and no save is ever lost | **Done 2026-12-20** |
 | **5. Rooms and squads of 4.** Finding a room, beginners' rooms, squads with a code | ★ **You OK the picture first.** Then a squad of three stays together for three matches | **Done 2026-12-20** |
-| **6. Voice.** Who hears whom, last words, mute, report, the settings | ★ **His yes to how it works first.** Then the right copies hear the right sound file, and nobody else | 1 to 2 days |
+| **6. Voice.** Who hears whom, last words, mute, report, the settings | His yes to how it works: given 2026-12-20. The right copies hear the right sound file, and nobody else; a microphone can be picked and tested | 1 to 2 days |
+| **6b. Friends page.** Add people from a match, see who is on, invite, talk | ★ **His yes to the words, then to a picture.** Then two copies on this PC become friends and see each other come and go | after voice |
 | **7. A crowd of robots** | We know how many rooms a machine holds, and so the real bill | half a day |
 | **8. [Cheating](#cheating), before release.** Locked code without test commands, Easy Anti-Cheat, report and ban | The players' version refuses test commands and changed files; a cheat program is kept out; a report reaches us and a ban holds | The first part can be done any time; the rest needs the Steam and Epic accounts |
 
