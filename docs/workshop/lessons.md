@@ -2680,3 +2680,6 @@ Back to [HOME](../HOME.md)
   screen, so the Toilet Roll couldn't be launched. For "in front" use the point's `Z > 0`. Try anything placed round a plane with the biggest one (the Bomber) on a fresh join:
   after a small plane the old place is still there and looks right.
 - **Clicks that do nothing after a few test matches** (2026-12-19): Roblox's own "Turn on Notifications" box, which our screenshots can't show. Look in `CoreGui.NotificationModals`, press Cancel.
+- **A cut-off search is not "it isn't there" (2026-12-19).** Claude told Alan no line in the game said "wobbled"; the search had stopped at its first 60 results and the line was further on. Before saying something doesn't exist, check the search wasn't cut short, and search the file that holds all the words (`Lines.luau`).
+- **A drawing on the underside of a part is turned sideways (2026-12-19).** A `SurfaceGui` on the Bottom face starts at the part's +X +Z corner: its width runs along -Z, its height along -X. On long narrow ceiling pieces it didn't draw at all in places, and it draws over parts less than about a stud in front of it: the ceiling tiles are real strips 3 studs thick.
+- **Esc in a Studio test opens Roblox's own menu too (2026-12-19),** which then eats every click: press Esc again before clicking.

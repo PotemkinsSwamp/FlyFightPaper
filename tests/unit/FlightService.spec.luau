@@ -164,6 +164,15 @@ function Spec.run()
    for _,p in flight.byId do p.model:Destroy() end
   end
  end)
+ test("a plane put back leaves a record: why, scraping or not, and how long it had stood still",function()
+  local Telemetry=require(game.ServerScriptService.FlyFightPaper.Telemetry)
+  table.clear(Telemetry.recent)
+  local pilot={player={},quiet=.8,lastScrape=99.5}
+  Flight.putBack(nil,pilot,"speed",100);Flight.putBack(nil,pilot,"turn",200);Flight.putBack(nil,{},"speed",100) -- (the last: a bot)
+  local a,b=Telemetry.recent[1],Telemetry.recent[2]
+  assert(#Telemetry.recent==2 and a[1]=="PutBack" and a[2]==800 and b[2]==0,"records")
+  assert(a[3]=="Why - speed | While - scraping | Ping - 0" and b[3]=="Why - turn | While - flying | Ping - 0",a[3].." / "..b[3])
+ end)
  return result
 end
 return Spec

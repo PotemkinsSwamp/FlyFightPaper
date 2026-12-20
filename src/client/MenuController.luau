@@ -105,6 +105,13 @@ function Menu.start()
  local settingsScreen=SettingsScreen.new(gui.Parent,{
   save=function(settings)action:FireServer("settings",settings);Options.apply(settings)end,
   back=function()state.screen="home";render()end,
+  -- The touch buttons are being dragged: no menu shows (render), and what was up comes back after, the one behind too.
+  moving=function(on)
+   local was=state.moving
+   state.moving=on and {} or nil
+   if not on and was then for screen in was do screen.frame.Visible=true end end
+   render()
+  end,
  })
  local hangarScreen
  hangarScreen=Hangar.new(gui.Parent,{
@@ -211,6 +218,11 @@ function Menu.start()
  end
 -- Rounds never stop (Alan 2026-10-17): the round end plays out in the room (RoundEnd), so no menu opens by itself.
 render=function()
+  if state.moving then
+   for _,screen in pairs(paper) do if screen.frame.Visible then state.moving[screen]=true;screen.frame.Visible=false end end
+   openButton.Visible,FirstVisit.atMenu=false,false
+   return
+  end
   local inMatch=player:GetAttribute("InMatch")==true
   local snap=state.snapshot
   local queued=player:GetAttribute("JoinQueued")==true

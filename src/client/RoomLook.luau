@@ -135,6 +135,24 @@ end
 -- The classroom ceiling faces away from the sun and read dark grey: it glows faintly, like light bounced up off the
 -- sunny floor (the approved picture's bright ceiling). The ceiling lamps' panels shine. Pools of lamp light along the
 -- air ducts, with shadows of the ribs.
+-- Ceiling tiles: one flat colour gave no sense of how near it was when flying up (a playtester, 2026-12-19). Strips
+-- just under each ceiling piece, on the room's own grid, so they run on from one piece to the next. Real strips, not
+-- lines drawn on the glow below: on the long narrow pieces Roblox left those out.
+local TILE = 70 -- a tile's side in studs (a plane is about 16 long)
+local function tiles(part)
+	local under = part.Position.Y - part.Size.Y / 2 - 1.5 -- (0.4 thin, the glow was drawn over them)
+	for axis, across in { X = "Z", Z = "X" } do
+		local low, long = part.Position[axis] - part.Size[axis] / 2, part.Size[axis]
+		for at = math.ceil(low / TILE) * TILE, low + long, TILE do
+			local strip = Instance.new("Part")
+			strip.Name, strip.Anchored, strip.CanCollide, strip.CanQuery, strip.CanTouch, strip.CastShadow = "CeilingStrip", true, false, false, false, false
+			strip.Material, strip.Color = Enum.Material.SmoothPlastic, Color3.fromRGB(205, 194, 170)
+			strip.Size = axis == "X" and Vector3.new(3, 3, part.Size[across]) or Vector3.new(part.Size[across], 3, 3)
+			strip.Position = axis == "X" and Vector3.new(at, under, part.Position.Z) or Vector3.new(part.Position.X, under, at)
+			strip.Parent = part
+		end
+	end
+end
 local function ceilingAndDucts()
 	for _, fixture in workspace.Arena.CityToys:GetChildren() do
 		if fixture.Name == "ceiling-light" then
@@ -154,6 +172,7 @@ local function ceilingAndDucts()
 			glow.SizingMode, glow.PixelsPerStud = Enum.SurfaceGuiSizingMode.PixelsPerStud, 1
 			local paint = Instance.new("Frame")
 			paint.Size, paint.BorderSizePixel, paint.BackgroundColor3, paint.Parent = UDim2.fromScale(1, 1), 0, Color3.fromRGB(214, 206, 188), glow
+			tiles(part)
 			glow.Parent = part
 			table.insert(shown, glow)
 		elseif part.Name == "DuctFloor" then

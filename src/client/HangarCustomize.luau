@@ -509,16 +509,17 @@ function Customize.draw(content, ctx)
 	else
 		ctx.nameTag(content, 115, 905, 450, 61, PaperUI.isPhone() and 50 or 40)
 	end
-	-- The plane as it would be with the card you're trying on: the same move Select makes, on a scratch copy; a part
-	-- you don't own yet is just swapped in.
+	-- The plane as it would be with the card you're trying on: the same move Select makes, on a scratch copy, also for a
+	-- part you don't own yet. (Just swapping a Swift or Racing Fold in kept gear it can't carry, so it had no stats and
+	-- the sheet showed your own: a playtester, 2026-12-19.) A gun with no place to go is swapped in for the picture.
 	local candidate = nil
 	if state.trying then
 		local part = state.trying
-		candidate = ctx.owned(part) and ctx.tryOn(function(scratch)
+		candidate = ctx.tryOn(function(scratch)
 			if state.slot == "weapons" then return scratch:placeWeapon(part.id, state.mount)
 			elseif state.slot == "boost" then return scratch:selectUtility(part.id)
 			else return scratch:selectStructure(state.slot, part.id) end
-		end)
+		end, not ctx.owned(part))
 		if not candidate then
 			candidate = assert(Schema.copy(draft))
 			if state.slot == "weapons" then candidate.weapon_mounts[math.min(state.mount, ctx.catalog:get(candidate.body).mount_count)] = part.id

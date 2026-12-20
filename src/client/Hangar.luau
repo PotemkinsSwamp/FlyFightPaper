@@ -757,7 +757,10 @@ function Hangar.new(playerGui, api)
 			owned = function(part) return devMode() or range or Catalog:owns(profile.ownership, part.id, player:GetAttribute("Level") or 1) end,
 			choose = choose, placeWeapon = placeWeapon, statSheet = statSheet, preview = preview, nameTag = nameTag,
 			-- A card being tried on: the same change on a scratch copy of the build, so the real one is untouched.
-			tryOn = function(pick) local scratch = Builder.new(Catalog, draft, ownership, level); return pick(scratch) and scratch.candidate or nil end,
+			tryOn = function(pick, any) -- any: a part you don't own yet, or above your level
+				local scratch = Builder.new(Catalog, draft, any and everything or ownership, any and 1e9 or level)
+				return pick(scratch) and scratch.candidate or nil
+			end,
 			save = save, atDesk = atDesk, api = api, render = render, mountColours = MOUNT_COLOURS,
 		})
 		ui.finish()

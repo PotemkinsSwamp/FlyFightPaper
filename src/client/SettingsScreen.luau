@@ -32,7 +32,7 @@ local function T(size) return size * 1.594 end
 local ROWS = { { 0, 0, 802, 249 }, { 0, 255, 802, 252 }, { 0, 513, 808, 251 } } -- plain cream strips (pieces1)
 local TICKBOX, TICK = { 587, 197, 147, 149 }, { 740, 197, 149, 146 } -- (pieces2)
 
--- api = { save(settings), back() }
+-- api = { save(settings), back(), moving(on) }
 function SettingsScreen.new(playerGui, api)
 	local cover, sheet = PaperUI.screen(playerGui, "SettingsScreen", {}) -- an overlay
 	cover.Parent.DisplayOrder = 11
@@ -188,12 +188,12 @@ function SettingsScreen.new(playerGui, api)
 	local steer = write(controls, "SensitivityLabel", "", X, BY + 200, 52)
 	-- 1 (the default) in the middle; the top was 3 until Alan's phone run (2026-10-28).
 	slider(controls, "sensitivity", X, BY + 236, 0.2, 1.8, 0.1, function(v) return string.format("%.1f", v) end, "0.2", "1.8")
-	-- Move FIRE, 2, BOOST and BRAKE over the game (TouchControls' editor; docs/plan/CONTROLS-PLAN.md). The whole layer
-	-- steps aside while they're dragged (MenuController re-shows the cover on every profile refresh).
+	-- Move FIRE, 2, BOOST and BRAKE over the game (TouchControls' editor; docs/plan/CONTROLS-PLAN.md). Every menu steps
+	-- aside while they're dragged: the main menu stayed up behind Settings and hid the buttons (a playtester, 2026-12-19).
 	local move = PaperUI.button(touchOnly, "MoveButtons", UI.mainmenu.strip.green, "Move buttons", X, BY + 350, 430, 108, 0, function()
-		cover.Parent.Enabled = false
+		api.moving(true)
 		Touch.editLayout(function(layout)
-			cover.Parent.Enabled = true
+			api.moving(false)
 			if layout ~= false then settings.touchLayout = layout; save() end
 		end)
 	end, T(48))

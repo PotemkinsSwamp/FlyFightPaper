@@ -172,6 +172,8 @@ function Touch.start(getPlane)
 	note.Name, note.Image, note.ScaleType, note.BackgroundTransparency = "Note", UI.ingame.stickyWide, Enum.ScaleType.Fit, 1
 	note.AnchorPoint, note.Position, note.Size, note.Rotation = Vector2.new(0.5, 0.5), UDim2.fromScale(0.25, 0.45), UDim2.fromOffset(420, 148), -1 -- the wide note's own shape
 	note.Parent = editor
+	local noteScale = Instance.new("UIScale") -- (wider than a small phone's half: Save was cut off at the edge, 2026-12-19)
+	noteScale.Parent = note
 	local noteWords = PaperUI.words(note, "Words", "Drag a button to move it.", 16, 46, 388, 32, 24) -- under the tape
 	noteWords.TextXAlignment, noteWords.TextWrapped = Enum.TextXAlignment.Center, true
 	local strip = UI.mainmenu.strip
@@ -228,6 +230,7 @@ function Touch.start(getPlane)
 		editing = done
 		for name in frames do frames[name].Visible = true end
 		editor.Enabled = true
+		noteScale.Scale = math.min(1, shade.AbsoluteSize.X * 0.94 / 420)
 		finish = function(how)
 			if how == "reset" then
 				spots = table.clone(defaults)

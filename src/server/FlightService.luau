@@ -595,6 +595,14 @@ function Service:rescue(p,part,now)
  p.checkCFrame,p.lastPosition,p.lastCFrame,p.seenPos,p.seenAt,p.scrapeSince=exit,exit.Position,exit,exit.Position,now,nil
  say(p,"wobble")
 end
+-- The telemetry's PutBack (a playtester 2026-12-19: "it froze, then said the plane wobbled"): why the server didn't believe
+-- where a player's plane was, whether it was scraping, the ping, and for how many milliseconds it had stood still before.
+function Service:putBack(p,why,now)
+ if not p.player then return end
+ local ping=typeof(p.player)=="Instance" and math.floor(p.player:GetNetworkPing()*1000) or 0
+ Telemetry.event(p.player,"PutBack",math.floor((p.quiet or 0)*1000),"Why - "..why,now-(p.lastScrape or -math.huge)<1 and "While - scraping" or "While - flying","Ping - "..Telemetry.band(ping))
+ p.quiet=0
+end
 -- The pilot's client flies the plane and felt a head-on crash (FlightController): it has already crumpled the plane on
 -- screen, so the server agrees whenever the plane is really beside that solid part of the room (Alan 2026-11-07: a thin
 -- rail folded a plane that then came back, because the server's own 10-a-second check missed the touch). A client can
@@ -603,7 +611,7 @@ function Service:crashed(p,part)
  if p.model:GetAttribute("State")~="FLYING" or self.safe or p.gentle then return false end
  if p.takeoffExit and workspace:GetServerTimeNow()<(p.spawnProtectionUntil or 0) then return false end -- (the launch bubble: Service:impact)
  if typeof(part)~="Instance" or not part:IsA("BasePart") or not part:IsDescendantOf(self.room) or not part.CanCollide then return false end
- if not table.find(workspace:GetPartBoundsInRadius(p.body.Position,40,self.overlap),part) then return false end
+ if not table.find(workspace:GetPartBoundsInRadius(p.body.Position,40,self.overlap),part) then self:putBack(p,"crash not seen",workspace:GetServerTimeNow());return false end
  self:destroy(p,{kind="crash",part=part.Name,outOfLift=p.model:GetAttribute("Lift")<=0},"collision")
  return true
 end
@@ -766,6 +774,7 @@ function Service:step(dt)
    if p.player then
     local pos=p.body.Position
     if pos~=p.seenPos then
+     p.quiet=math.clamp(now-(p.seenAt or now),p.quiet or 0,10)
      if p.seenPos and (pos-p.seenPos).Magnitude>(p.stats.speed*2.5+40)*(now-p.seenAt)+16 then p.blink=true end
      p.seenPos,p.seenAt=pos,now
     end
@@ -780,15 +789,16 @@ function Service:step(dt)
     if empty and not p.emptySince then p.emptySince,p.emptyY,p.emptyUp=now,p.checkCFrame.Y,0 end
     if not empty then p.emptySince=nil end
     if empty then p.emptyUp+=(p.model:GetAttribute("Updraft") or 0)*elapsed end
-    local allowed=Rules.movementAllowed(p.checkCFrame.Position,cf.Position,p.body.AssemblyLinearVelocity,elapsed,cruise*(empty and Gameplay.flight.glide_max_speed_factor or Gameplay.flight.lift_dive_max_speed_factor))
-     and Rules.turnAllowed(p.checkCFrame.LookVector,cf.LookVector,elapsed,p.stats.turn)
-     and (not empty or Rules.climbAllowed(cf.Y,p.emptyY,cruise,now-p.emptySince,p.emptyUp))
+    local wrong=not Rules.movementAllowed(p.checkCFrame.Position,cf.Position,p.body.AssemblyLinearVelocity,elapsed,cruise*(empty and Gameplay.flight.glide_max_speed_factor or Gameplay.flight.lift_dive_max_speed_factor)) and "speed"
+     or not Rules.turnAllowed(p.checkCFrame.LookVector,cf.LookVector,elapsed,p.stats.turn) and "turn"
+     or empty and not Rules.climbAllowed(cf.Y,p.emptyY,cruise,now-p.emptySince,p.emptyUp) and "climb"
     p.checkAt=now
-    if allowed then p.checkCFrame=cf;p.corrections=0
+    if not wrong then p.checkCFrame=cf;p.corrections,p.quiet=0,0
     else
      -- A client that keeps ignoring the correction is cheating (or hopelessly lagged): after 1.5 s of it the plane
      -- is lost, like leaving the room. One lag spike only snaps it back.
      p.corrections=(p.corrections or 0)+1
+     if p.corrections==1 then self:putBack(p,wrong,now) end
      if p.corrections>=6 then self:destroy(p,{kind="unfolded"},"bounds");continue end
      -- Lag or a bad client: put the plane back where it last flew legally instead of killing it.
      p.body.CFrame=p.checkCFrame;p.body.AssemblyLinearVelocity=p.checkCFrame.LookVector*p.stats.speed

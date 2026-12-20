@@ -41,6 +41,21 @@ function Spec.run()
 		assert(stats.health == expected.health and stats.speed == expected.speed and stats.turn == expected.turn and stats.lift == expected.lift)
 		assert(stats.health == 120 and stats.speed == 106 and math.abs(stats.turn - 116.9) < 1e-6 and stats.lift == 95)
 	end)
+	test("trying on any body from any build gives that body's own stats", function()
+		-- The gear a lighter body can't carry comes off, as Select does (a Swift or Racing Fold showed no numbers of its own).
+		local full = BuilderModel.new(catalog, starter, ownership, 1e9)
+		assert(full:selectMount(1, "crayon") and full:selectMount(2, "thumbtack"))
+		for _, build in { starter, full.candidate } do
+			for _, part in Config.structures do
+				if part.slot == "body" then
+					local model = BuilderModel.new(catalog, build, ownership, 1e9)
+					assert(model:selectStructure("body", part.id), part.id)
+					local stats = assert(catalog:deriveStats(model.candidate), part.id)
+					assert(stats.capacity == part.capacity, part.id)
+				end
+			end
+		end
+	end)
 	test("ordered three-mount heavy body pads every empty position with false", function()
 		local model = BuilderModel.new(catalog, starter, ownership, 50)
 		assert(model:selectStructure("body", "body_heavy"))

@@ -43,6 +43,7 @@ Nothing. No screen, no button, no wait (no thumbs up or down on the report card:
 | Join time to the menu and to Play-ready, per device | 1 event | The phone join bar, measured on strangers' phones |
 | Gift claimed (which day), streak saved, map stops, treasure, chests opened (which, what came out), missions finished, tally marks held | 6 events | Whether each reward loop is used; chest odds felt |
 | Boosts kept and used (kind, length); the "Use now or Keep" note seen, used, kept (built 2026-12-19) | 2 events | Whether kept boosts get used or forgotten |
+| A plane the server put back where it last flew properly (milliseconds it had stood still; why; scraping or flying; ping) (built 2026-12-19) | 1 event | A playtester's freeze: how common, on what connection, and whether scraping has to do with it |
 | Feedback sent: bug or idea, from a match or the menu (built 2026-12-19) | 1 event | Whether the button is found and used; the words themselves go [elsewhere](BUG-REPORT-PLAN.md) |
 | Friend invited, joined by invite, played with a friend | 1 funnel | Whether the friends' bonus brings players |
 | Settings changed (which) | 1 event, setting as label | Defaults to change |
