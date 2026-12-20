@@ -251,3 +251,13 @@ table.insert(l, b.Name .. "|" .. tostring(b.Outline.Visible) .. "|" .. (y and st
             if r is rows[0]: hover(r[3], r[4]); c.look("price-" + tab + "-hover")
         c.page("cards " + tab, only="ShopScreen", dry=True); c.shut("MenuBoard")
 PAGES["prices"] = prices
+def nextpart(c):  # the starter pack's offer over: "Your next part" stands in its place, its Paper price buys it
+    import time
+    c.k.lua('game.Players.LocalPlayer:SetAttribute("StarterPackEnds", 1) return 1'); c.press("Shop", "MenuBoard", 2.5); c.press("TabFeatured", "ShopScreen", 1.5); c.look("next-part")
+    paper = lambda: c.k.lua('return tostring(game.Players.LocalPlayer:GetAttribute("Paper"))')
+    card = [b for b in c.buttons() if b["gui"] == "ShopScreen" and b["name"] in ("NextPart", "BuyPaper")]; print("  ", [(b["name"], b["words"]) for b in card], "Paper", paper())
+    b = next(b for b in c.buttons() if b["name"] == "BuyPaper" and b["gui"] == "ShopScreen")
+    for _ in range(3): c.click(*b["at"], .35)  # three quick clicks: one part
+    time.sleep(2)
+    if True: print("   after one press: Paper", paper(), [(b["name"], b["words"]) for b in c.buttons() if b["name"] in ("NextPart", "BuyPaper")]); c.look("next-part-bought")
+PAGES["nextpart"] = nextpart

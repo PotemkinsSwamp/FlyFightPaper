@@ -694,10 +694,12 @@ function ShopScreen.new(playerGui, api)
 		return bob(still(parent, item, x0 * K, y0 * K, (x1 - x0) * K, (y1 - y0) * K, item.pose, 0.9))
 	end
 	-- Paper buy (at your level) or Unlock now for Robux, the Hangar's two ways (Paper short: the shop's note says how much).
+	local spentAt = -9 -- (the next part's price comes up where this one's was: a double click must not buy that too)
 	local function buyPaper(part)
 		local short = part.paper_price - (me:GetAttribute("Paper") or 0)
+		if os.clock() - spentAt < 1.5 then return end
 		if short > 0 then preview(string.format("%s costs %s Paper. You need %s more.", part.name, commas(part.paper_price), commas(short)))
-		else api.action:FireServer("purchasePart", part.id) end
+		else spentAt = os.clock(); api.action:FireServer("purchasePart", part.id) end
 	end
 	local function unlockNow(part)
 		require(script.Parent.PartBuyNote).show(part, function() api.action:FireServer("buyProduct", "part_" .. part.id) end)
