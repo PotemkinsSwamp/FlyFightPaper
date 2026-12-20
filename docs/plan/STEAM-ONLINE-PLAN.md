@@ -34,7 +34,7 @@ The Roblox invites are gone from the Steam game, and Alan asked for "a squad or 
    before we have a Steam account.
 6. **The +10% Paper** for flying with a friend comes back, for squad members in your room.
 7. **In a match your squad is green** ([decision](../decisions/2026-12-20-steam-squad-mates-are-green.md)): outline, name and a star, an arrow at the screen's edge with how far away
-   each one is, and the star on the scoreboard. Not in Free for All. A small strip with their health waits for his pick of two pictures.
+   each one is, and the star on the scoreboard. Under the Menu strip hangs a small slip for each: photo, name, health. Not in Free for All.
 8. **Talking:** your squad hears you, also between rounds ([voice](#voice)).
 
 **How it is kept:** the teller, the program that watches over saves at home, also knows every squad and every room. A player's game only says what it wants ("invite Max", "ready"); who is in which

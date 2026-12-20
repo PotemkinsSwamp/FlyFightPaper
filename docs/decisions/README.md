@@ -10,7 +10,7 @@ Claude's own smaller calls waiting for Alan's review live in [STATE](../../state
 - [2026-12-20 The fewest steps to any goal: a card's price is a button that buys; chests keep their chances page](2026-12-20-fewest-steps.md)
 - [2026-12-19 The match Menu: Feedback takes Training's place, Boosts stays](2026-12-19-match-menu-feedback-and-boosts.md)
 - [2026-12-19 The game stays on Alan's account, not under the group](2026-12-19-game-stays-on-alans-account.md)
-- [2026-12-20 Steam: in a match your squad is green, with a star and an arrow; not in Free for All](2026-12-20-steam-squad-mates-are-green.md)
+- [2026-12-20 Steam: in a match your squad is green, with a star, an arrow and a slip under Menu; not in Free for All](2026-12-20-steam-squad-mates-are-green.md)
 - [2026-12-20 Steam: the squad hangs on the menu as one sheet with four photos](2026-12-20-steam-squad-on-one-sheet.md)
 - [2026-12-20 Steam: cheating gets a step of its own before release (locked code, anti-cheat, report and ban)](2026-12-20-steam-cheating-before-release.md)
 - [2026-12-19 Steam: online play starts, squads of 4, voice at launch](2026-12-19-steam-online-play-squads-and-voice.md)
