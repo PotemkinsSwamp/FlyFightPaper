@@ -28,6 +28,8 @@ The [queen artwork](queen-concept.png) sets the relative sizes. The chase view e
 
 The queen's landing triggers a gold sweep. Each of eight rows lifts with the gold crest and settles. The wave travels the full wake in 1.62 seconds. Each row stays for 0.84 seconds after its crest and dissolves over 0.54 seconds. The wake briefly thins around the pattern. Three extra pieces, the board and the sweep are allocated once at the first queen slam and reused. Detaching the trail removes the entire anchor.
 
+[PairingChecks.luau](PairingChecks.luau) runs on the Studio client with an isolated model. It checks the normal wake without Checkmate, the paired slam, a mid-wave skin change and a fresh slam after re-equipping. Only a currently worn Checkmate can sustain the board. See [standalone trail checks](../../../docs/playtests/2026-12-20-checkmate.md#standalone-trail).
+
 [RewardChecks.luau](RewardChecks.luau) runs against independent Studio records on the server. It checks both win thresholds, old owners and separate unlocks. See [flight results](../../../docs/playtests/2026-12-20-checkmate.md#captured-pieces).
 
 ## Approved assets

@@ -48,6 +48,12 @@ On the existing muted Science Lab FlightTest, used Test > Fold a bot in a 12-pla
 
 At the desk two local visual triggers half a second apart gave two slams at 1.194 and 3.368 seconds. Peak lift measured 1.44 studs. The queen returned to rest with all 17 finishes, no score change. This checked the visual signal directly, not menu input. The saved game matched a rebuild from the previous checkpoint. Only the two Checkmate modules changed.
 
+## Standalone trail
+
+With the account still owning both items, took off Checkmate on Loadout 1 and folded a bot in a muted 12-plane Classroom City match. Checked the chase view at 2177 by 871. The regular pieces were visible through the fold. Over a 23 second observation there was no slam signal, board, gold wave or extra knight. Restored Checkmate at the desk.
+
+The [isolated client test](../../future/update-one/checkmate/PairingChecks.luau) initially reproduced an active board persisting after a simulated swap. The fix cleared all 20 visible squares, the wave and three extra pieces on the next draw while keeping all six regular pieces visible. The plain plane, Paper Shredder, delayed skin cleanup, fresh equip and second paired slam all passed. The saved game matched a rebuild and only the trail module changed.
+
 ## Limits
 
 The [catalogue tests](../../future/update-one/assets/trial_suite.py) passed independently for Looks (30) and WeeklyDeals (6). The general comparison against the working pre-beta tree reports newer unrelated changes, including match records, telemetry, menu code and tests. Keep them for the next [refresh](../../future/update-one/assets/PARITY.md). Checked the saved scripts against the pinned input separately. No phone, real multiplayer, all-build screen area or performance sign-off yet.

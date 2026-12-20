@@ -373,12 +373,15 @@ function Captured.start(s,plane)
     function s.drawCaptured(now,frame,past)
         if s.pixelsPerStud<2 and now<nextStep then return end
         nextStep=now+1/25
-        local hit=if not preview and plane then Checkmate.lastSlam(plane) else nil
+        -- A loadout can change skins without rebuilding the trail. Only the
+        -- currently equipped queen can sustain the board, surge and extra pieces.
+        local paired=not preview and plane and plane:GetAttribute("Skin")=="skin_crown"
+        local hit=if paired then Checkmate.lastSlam(plane) else nil
         if hit and hit~=slam then
             slam=hit
             clock=now-math.max(0,workspace:GetServerTimeNow()-hit)
         end
-        local age=if clock then now-clock else math.huge
+        local age=if clock and hit then now-clock else math.huge
         local flare=clamp(1-age/.82,0,1)^2
         local span=sample(s,now,frame,past,nodes)/length
         local t=now-s.start
