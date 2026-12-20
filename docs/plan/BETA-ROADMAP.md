@@ -107,7 +107,7 @@ Then: his phone and playtest notes, then the page pictures from the real game. N
 28. To open: save, publish and restart the servers (the save's number is 25; `ServerStorage.ClaudePreview` and `ClaudeShowroomPreview` out first); then his own real save, two real players and two mics; the rating questionnaire; the page; public, then the Street Race video.
 29. **Alan's next four (2026-12-19, 21:00; he isn't publishing yet):**
     - ~~**A group or not**~~: settled 2026-12-19, it stays on his account ([decision](../decisions/2026-12-19-game-stays-on-alans-account.md)).
-    - **A bug report button:** [how it would work](BUG-REPORT-PLAN.md), waiting for his yes.
+    - **A bug report button:** [how it works](BUG-REPORT-PLAN.md), his yes 2026-12-19, no word filter; to build.
     - **Telemetry:** "make sure all our custom telemetry is set up so we can read the players data to improve the game": every record in the [plan](TELEMETRY-PLAN.md) seen arriving from the live game, then read with `tools/read_telemetry.py` (needs his analytics key).
     - **"The survey or review, whatever it is":** taken to be Roblox's content rating form; [the answers are written](CONTENT-RATING-ANSWERS.md), he fills it in.
     - Also open: the marketing plan's answers.
