@@ -12,6 +12,14 @@ For an automated muted start after rebuilding, run `python -B preview.py --insta
 
 The [flight script](Flight.luau) fits to the local appearance, follows the launch copy, offsets the right intake by half a cycle and retains each print through transport. The tail uses distance samples of the outlet, including turns. Each side switches prints from the opening outward while the old strips travel away. Previous strips are pooled. The two intake halves share the [same deformation code](Intake.luau). The new [hull](hull.py) uses the approved atlas. Run Blender on [assemble.py](assemble.py) for the individual inspection renders and the Blender assembly. See the [flight check](../../../docs/playtests/2026-12-19-shredder.md#complete-plane).
 
+## Finish and trail review
+
+The [finish generator](finish.py) uses the original charcoal grain and seams in [build.py](build.py). It draws a 2048 color map, a 1024 roughness map and a 512 metalness map. They share the current UVs across the seven hard parts. The printed stock on the moving paper keeps its own color. No added triangles.
+
+Run `python -B future/update-one/paper-shredder/preview.py --finish --check` in muted ThreeMaps Play for the wing study. Close the study before joining. For the full plane in a fresh Play session, run `python -B future/update-one/paper-shredder/preview.py --finish --fly` before turning on the Shredder. The review creates one client material. Stop Play before changing files. The saved place uses the approved stock until the new material is approved, uploaded and bound to Trial.Shredder as ShredderMaterial.
+
+The Paper Shredder switch pairs the trail by default. Dev > Match > Paper scraps on / off lets you choose the trail independently for this session. With only the trail enabled a standard plane emits plain scraps. With both, the trail carries the prints in the cutters. With the scraps off, the original loadout trail remains available. Paper stays inside the outlet until the pilot is flying. No permanent pairing restriction or inventory change.
+
 ## Roller cycle
 
 The miniature first appears caught between the cutters. Each wing cycles once per shaft revolution, about 2.5 seconds. The wings alternate. Adjacent strips bend in opposite directions below the teeth. The tail starts showing the new print one tooth later, about 0.31 seconds. The [December 20 check](../../../docs/playtests/2026-12-19-shredder.md#roller-cycle) covers both wings, the close-up and a live launch.

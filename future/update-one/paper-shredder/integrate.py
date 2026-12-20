@@ -59,6 +59,17 @@ def apply(raw):
             '''+anchor),
         ('function DevTools.start(menu)','''function DevTools.start(menu)
     if RunService:IsStudio() and game.PlaceId==0 then task.defer(require,Root.Trial.ShredderFlight) end''')])
+    # Keep the equipped trail intact while previewing the scraps on any build.
+    patch('PlaneTrails','GetAttribute("ShredderOutlet")',[
+        ('local id = forced or plane:GetAttribute("Trail")',
+         'local id = if plane:GetAttribute("ShredderOutlet") then nil else forced or plane:GetAttribute("Trail")')])
+    patch('DevTools','SetAttribute("ShredderPaper",',[
+        (anchor,'{ "Paper scraps on / off", function()\n'
+                '                local player=Players.LocalPlayer\n'
+                '                local enabled=player:GetAttribute("ShredderPaper")\n'
+                '                if enabled==nil then enabled=player:GetAttribute("ShredderTrial")==true end\n'
+                '                player:SetAttribute("ShredderPaper",not enabled)\n'
+                '            end, close=true },\n            '+anchor)])
     patch('Audio','ShredderCue',[
         ('local token={group=group};busy[sound]=token;sound:Play()', '''if game.PlaceId==0 and game:GetService("RunService"):IsStudio() then
   local cue=(name=="shredderMotor" or name=="shredderTear") and name or nil

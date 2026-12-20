@@ -29,6 +29,51 @@ def connect():
         return call('execute_luau',datamodel_type=side,code=guard+code)
     return local,call,lua,env['p']
 
+
+def review(lua):
+    """Preview only in the local Play client until the owner accepts the finish."""
+    import hashlib, shutil
+    from finish import generate
+    folder=generate()
+    files={'ColorMap':'Shell.png','MetalnessMap':'Metal.png','RoughnessMap':'Satin.png'}
+    revision=hashlib.sha256(b''.join((folder/f).read_bytes() for f in files.values())).hexdigest()[:12]
+    sub='firstfold_vault_paper/ShredderStudy/'+revision
+    # Studio resolves local textures relative to its installed content folder.
+    script=('(Get-Process RobloxStudioBeta | Where-Object {$_.MainWindowTitle -like "*ThreeMaps-FlightTest.rbxlx*"} '
+            '| Select-Object -ExpandProperty Path)')
+    exe,=subprocess.check_output(['powershell.exe','-NoProfile','-Command',script],text=True).strip().splitlines()
+    directory=Path(exe).parent/'content'/'textures'
+    assert Path(exe).name=='RobloxStudioBeta.exe' and directory.is_dir()
+    dest=directory/sub
+    dest.mkdir(parents=True,exist_ok=True)
+    for f in files.values():
+        if not (dest/f).exists(): shutil.copyfile(folder/f,dest/f)
+        assert (dest/f).read_bytes()==(folder/f).read_bytes()
+    result=lua('Client','''
+local parent=game.ReplicatedStorage.FlyFightPaper.Trial.Shredder
+local old=parent:FindFirstChild("ShredderMaterial")
+if old and old:GetAttribute("ReviewKey")=="REVISION" then return "REVISION" end
+if old then assert(old:GetAttribute("LocalReview")) end
+local service=game:GetService("AssetService")
+local maps={}
+local sizes={}
+for role,name in {ColorMap="Shell",MetalnessMap="Metal",RoughnessMap="Satin"} do
+    local uri="rbxasset://textures/firstfold_vault_paper/ShredderStudy/REVISION/"..name..".png"
+    local image=assert(service:CreateEditableImageAsync(Content.fromUri(uri)),role)
+    sizes[role]=tostring(image.Size)
+    maps[role]=Content.fromObject(image)
+end
+local m=assert(service:CreateSurfaceAppearanceAsync(maps))
+m.Name="ShredderMaterial"
+m:SetAttribute("LocalReview",true)
+m:SetAttribute("ReviewKey","REVISION")
+if old then old:Destroy() end
+m.Parent=parent
+return {"REVISION",sizes}
+'''.replace('REVISION',revision))
+    assert revision in result,result
+    print("Review finish",revision)
+
 def main():
     fly='--fly' in sys.argv
     if fly and '--install' in sys.argv:
@@ -37,6 +82,8 @@ def main():
         subprocess.run([sys.executable,'-B',str(here/'check.py')],check=True)
     local,call,lua,link=connect()
     try:
+        if '--finish' in sys.argv:
+            if '--install' not in sys.argv and local()['mode']!='Play': raise RuntimeError('Start muted ThreeMaps Play first')
         if '--install' in sys.argv:
             if local()['mode']=='Play':
                 call('start_stop_play',is_start=False)
@@ -46,6 +93,8 @@ def main():
             call('start_stop_play',is_start=True)
             time.sleep(5)
         local('Play')
+        if '--finish' in sys.argv:
+            review(lua)
         if fly:
             reply=lua('Client',"""
 local me=game.Players.LocalPlayer

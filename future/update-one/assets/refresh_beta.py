@@ -132,7 +132,6 @@ def check(raw):
 
 def apply(raw):
     if b'<string name="Name">WeeklyDeals</string>' in raw:
-        raw = feedback(raw)
         check(raw)
         return raw
     assert b'ApprovedPlushMaterial' in raw and b'name="Name">MapRotation<' in raw
@@ -166,31 +165,5 @@ def apply(raw):
         cursor = b
     pieces.append(raw[cursor:])
     result = b''.join(pieces)
-    result = feedback(result)
     check(result)
     return result
-
-def feedback(raw):
-    """Apply both halves of the longer form together, including to the earlier export."""
-    if b'local MOST = 2000 -- letters' in raw and b'LEAST = 3, MOST = 2000,' in raw:
-        return raw
-    import subprocess
-    import tempfile
-    scripts = modules(raw)
-    paths = {'FeedbackScreen':'src/client/FeedbackScreen.luau', 'Feedback':'src/server/Feedback.luau'}
-    with tempfile.TemporaryDirectory() as folder:
-        root = Path(folder)
-        fields = {}
-        for name,path in paths.items():
-            (_,field), = scripts['ModuleScript',name]
-            fields[path] = field
-            (root/path).parent.mkdir(parents=True, exist_ok=True)
-            (root/path).write_bytes(field[1].replace(b'\r', b''))
-        patch = Path(__file__).with_name('feedback.patch').read_bytes().replace(b'\r\n', b'\n')
-        subprocess.run(['git','apply','--unidiff-zero','-'], input=patch, cwd=root, check=True)
-        for path,field in sorted(fields.items(),key=lambda pair:pair[1].start(),reverse=True):
-            a,b=field.span(1)
-            text=(root/path).read_bytes()
-            assert b']]>' not in text and b'MOST = 2000' in text
-            raw=raw[:a]+text+raw[b:]
-    return raw

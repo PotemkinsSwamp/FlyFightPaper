@@ -180,7 +180,7 @@ local function build()
         p.CFrame=C(unpack(info.center))
         p.Color=Color3.new(1,1,1)
         p.Material=Enum.Material.SmoothPlastic
-        p.TextureID=feed.stock
+        feed.finish(p)
         p.Parent=world
         objects[name]=p
     end

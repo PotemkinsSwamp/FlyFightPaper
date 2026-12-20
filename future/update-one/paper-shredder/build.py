@@ -29,19 +29,11 @@ eye=unproject(854,379)
 def ring(cx,cz,r,n=16):return [(cx+r*C(i*2*π/n),cz+r*S(i*2*π/n)) for i in range(n)]
 def scaled(loop,sx,sz):return [(x*sx,z*sz) for x,z in loop]
 hole=ring(*eye,.264,20)
-def paint():
-    rng=np.random.default_rng(5848)
-    # All hard surfaces share the same atlas. Grain lives in local coordinates.
-    tex=np.zeros((1024,1024,3),np.uint8)
-    def col(mask,c):tex[mask]=c
-    def grain(y0,y1,amp):
-        noise=rng.normal(0,1,(y1-y0,1024))
-        noise+=cv2.GaussianBlur(noise,(0,0),1.1)*2.1
-        tex[y0:y1]=np.clip(tex[y0:y1].astype(float)+amp*noise[:,:,None],0,255)
-    tex[0:480]=(61,54,58)
-    def top(x,z):return (int(21+(x+8.68)*64),int(300+64*z))
+def charcoal(tex,rng,scale=1):
+    tex[0:480*scale]=(61,54,58)
+    def top(x,z):return (int((21+(x+8.68)*64)*scale),int((300+64*z)*scale))
     # Fine worn fold edges, a double ink rule at the root and a yellow leading seam.
-    def path(points,color,w=1): cv2.polylines(tex,[np.array([top(*p) for p in points])],False,color,w,cv2.LINE_AA)
+    def path(points,color,w=1): cv2.polylines(tex,[np.array([top(*p) for p in points])],False,color,w*scale,cv2.LINE_AA)
     def fill(points,color):cv2.fillPoly(tex,[np.array([top(*p) for p in points])],color,cv2.LINE_AA)
     fill([wing[0],wing[1],wing[2],(5.95,2.34),(-5.7,.605)],(247,173,11))
     fill([wing[0],wing[3],(3.13,-4.23),(-6.47,.32)],(38,35,43))
@@ -55,8 +47,23 @@ def paint():
         x,z=rng.uniform(-7,6),rng.uniform(-5,2.2)
         path([(x,z),(x+rng.uniform(.03,.18),z+rng.uniform(-.06,.06))],(69,68,75))
     path(rim+[rim[0]],(23,20,24),10)
-    cv2.circle(tex,top(*eye),34,(25,21,20),-1)
-    grain(0,480,4.2)
+    cv2.circle(tex,top(*eye),34*scale,(25,21,20),-1)
+    # Keep the original fine, irregular grain at both export resolutions.
+    sheet=tex[:480*scale]
+    noise=rng.normal(0,1,sheet.shape[:2])
+    noise+=cv2.GaussianBlur(noise,(0,0),1.1)*2.1
+    sheet[:]=np.clip(sheet.astype(float)+4.2*noise[:,:,None],0,255)
+
+def paint():
+    rng=np.random.default_rng(5848)
+    # All hard surfaces share the same atlas. Grain lives in local coordinates.
+    tex=np.zeros((1024,1024,3),np.uint8)
+    def col(mask,c):tex[mask]=c
+    def grain(y0,y1,amp):
+        noise=rng.normal(0,1,(y1-y0,1024))
+        noise+=cv2.GaussianBlur(noise,(0,0),1.1)*2.1
+        tex[y0:y1]=np.clip(tex[y0:y1].astype(float)+amp*noise[:,:,None],0,255)
+    charcoal(tex,rng)
     # Rim graphic. Both long sides share the same diagonal pitch.
     y,x=np.mgrid[0:186,:1024]
     ax=(x-560)/104.0
@@ -118,7 +125,7 @@ def paint():
     cv2.imwrite(str(out/'stock.png'),cv2.cvtColor(tex,cv2.COLOR_RGB2BGR))
 SOLID={'gold':(255,190,9),'edge':(255,221,87),'honey':(169,88,4),'inside':(33,26,30),'crease':(16,16,24),
        'wall':(78,65,60),'steel':(230,224,221),'dark':(65,56,56),'shine':(201,193,185),'rim':(136,132,139),'page':(248,243,237),'core':(115,105,109)}
-paint()
+if __name__=="__main__":paint()
 def uv(key,p):
     x,y,z=p
     if key=='wing':return (21+(x+8.68)*64,300+z*64)

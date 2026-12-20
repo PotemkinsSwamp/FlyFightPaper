@@ -261,7 +261,7 @@
       ],
       "client/PlaneTrails": [
         "742e0d8bb5150d9a2673dd8fd1b5af3446927cee666737c5a350392912df8312",
-        "59aa5d723cc9df34f3a244730aa82b8b4fb0085c80805b8a5eee5264ef424437",
+        "4ba95efcafc0d6984e39f8a95a2033d5edd2479fc3ffb83a4a3d50ff383363eb",
         "ModuleScript"
       ],
       "client/RefoldShow": [
@@ -292,8 +292,8 @@
         "ModuleScript"
       ],
       "client/FlightHUD": [
-        "1f679991ebc38c7e84d1b811a36435cc19587c0d4fddd55981fb8e4b9ce5d0ec",
-        "c453bbd13eefed68b69868e30804f1164476a2ff08859249adda79cd94a9cca5",
+        "e4d84d0be809caf8efa167943ddc058fee5fce6fb96b1a0daf9420ff9a20ad92",
+        "4998035f34e5c25d81a357adfa28595809cb8706bbec385d583155f634e72f30",
         "ModuleScript"
       ],
       "client/TouchControls": [
@@ -378,8 +378,8 @@
         "ModuleScript"
       ],
       "client/Scoreboard": [
-        "3ac2293826c9ff72f29624511c0e145d2cf4ddc942869d5609b4ed27f510b376",
-        "4f7221901afd2277334da65c225e4fdbc6bbc80003653c0bc6a899f9647b885b",
+        "3b3e610ce55d4543a99f3f0bf4b61feb756dc89a5d8fbc711504fa10f9b568ff",
+        "912a14cc1885de9826b2f2087b3154c8c23b96e5b0c9f0fec7cf9c1156dab15c",
         "ModuleScript"
       ]
     },
@@ -854,19 +854,19 @@
       ],
       "trial/ShredderFlight": [
         null,
-        "7a481dac0b2c17e991e52d45670aeb3eb9e2a97235248dcd7bb6169c61f5fc8a",
+        "c4367c748088978ac667fc8d9d495eeec21be45858fd8a03738b4c7c4515f8a6",
         "ModuleScript"
       ],
       "trial/Shredder": [
         null,
-        "0720d7e90e4568f7fed6f173ddbfce5bbb21956f8c598068e116eb3bb6ed2c99",
+        "5b023edc7f52235f8c1a46300796f01caa207cf5286dc6569156e9b6a9f98693",
         "ModuleScript"
       ]
     },
     "Studio controls for orbit, room travel and seasonal previews": {
       "client/DevTools": [
         "99b30f6e962ea2a4d91546394c8967b2bdcd3e1c2a92208981d5c74f8fb339a7",
-        "39230dcd95bf9d572ea00668a7d56c8d2e67e07d26fd876e1621478b9c5eeaaa",
+        "fe89b3722c3b2d9ea48251931b5160fa2a53382b298eb10078e8886ed0df9fde",
         "ModuleScript"
       ]
     }
@@ -913,5 +913,5 @@
     "default.project.json": "8645372fde9846e757d207f4be1c3f0abf700ea9cdd924f850eb6ac8e26eceba",
     "serve.project.json": "777d1b93e5452a8cc8a212aeef4bd4a1d600b1d9c3f1eff82a492bed66aece42"
   },
-  "layout": "f95b129d2f2c5627aeaeb7c87bd72254a00871eded452f247b5fa10ad36ca685"
+  "layout": "5b21a04640e19afd92093482949018a27e75310bf8f992444a380a392c44793a"
 }

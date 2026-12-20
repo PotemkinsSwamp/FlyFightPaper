@@ -7,7 +7,6 @@ import io
 import re
 import subprocess
 import tarfile
-import tempfile
 
 from refresh_beta import TARGET, merge
 from prebeta import REPO
@@ -21,8 +20,7 @@ ROOTS = {
     'generated': 'ReplicatedStorage/FlyFightPaper/Generated',
     'tests': 'ServerStorage/FlyFightPaperTests',
 }
-LOCAL = ('ChestPapers', 'DailyGiftScreen', 'HangarWalls', 'PaperUI', 'SettingsScreen', 'TreasureMap', 'Hangar', 'Tutorial', 'PauseScreen',
-         'ChestsScreen', 'InviteWelcome', 'PickOne', 'ShopScreen')
+CLICK_FIXES = '843a13af252ed9e3afa59be1e76a6094412a08c0'
 RETIRED = ('StarterPlayer/StarterPlayerScripts/RocketSmokeTest', 'ReplicatedStorage/RocketSmokeModule')
 TAGS = re.compile(rb'<Item class="([^"]+)"[^>]*>|</Item>')
 SOURCE = re.compile(rb'<ProtectedString name="Source">.*?</ProtectedString>', re.S)
@@ -86,26 +84,15 @@ def inspect_place(raw):
 
 
 def pinned():
-    files = ['src/client/' + name + '.luau' for name in LOCAL]
-    data = subprocess.check_output(['git','-C',str(REPO),'archive',TARGET,'tests',*files])
-    with tarfile.open(fileobj=io.BytesIO(data)) as tf:
-        old = {f.name: clean(tf.extractfile(f).read().decode('utf-8-sig'))
-               for f in tf if f.name.endswith('.luau')}
-    new = old.copy()
-    # The phone edits and the longer feedback test were open on the pre-beta checkout.
-    # Apply their exact delta in isolation. Never run git apply in the main checkout.
-    with tempfile.TemporaryDirectory() as tmp:
-        paths = files + ['tests/unit/Feedback.spec.luau']
-        for path in paths:
-            dest = Path(tmp, path)
-            dest.parent.mkdir(parents=True, exist_ok=True)
-            dest.write_bytes((old[path] + '\n').encode())
-        patch = (HERE / 'input.patch').read_bytes().replace(b'\r\n', b'\n')
-        subprocess.run(['git','-c','core.autocrlf=false','apply','--unidiff-zero','-'],
-                       input=patch, cwd=tmp, check=True)
-        for path in paths:
-            new[path] = clean(Path(tmp,path).read_text(encoding='utf-8-sig'))
-    return old, new
+    # The December 20 click/feedback fixes are now committed together in pre-beta.
+    changed = subprocess.check_output(['git','-C',str(REPO),'diff','--name-only',
+                                      TARGET,CLICK_FIXES,'--','src']).decode().splitlines()
+    def read(commit):
+        data = subprocess.check_output(['git','-C',str(REPO),'archive',commit,'tests',*changed])
+        with tarfile.open(fileobj=io.BytesIO(data)) as tf:
+            return {f.name:clean(tf.extractfile(f).read().decode('utf-8-sig'))
+                    for f in tf if f.name.endswith('.luau')}
+    return read(TARGET),read(CLICK_FIXES)
 
 
 def source(text):

@@ -142,5 +142,15 @@ local function route(item,tick,center,mirror)
     item.sheet.Transparency=if phase==0 or consumed>2.25 then 1 else 0
 end
 
-return {data=data,library=library,stock=stock,rate=rate,period=period,exitDelay=exitDelay,alignment=alignment,
+local function finish(part)
+    local surface=script:FindFirstChild("ShredderMaterial")
+    if surface then
+        part.TextureID=""
+        surface:Clone().Parent=part
+    else
+        part.TextureID=stock
+    end
+end
+
+return {data=data,library=library,stock=stock,finish=finish,rate=rate,period=period,exitDelay=exitDelay,alignment=alignment,
     pick=pick,printFor=printFor,ink=ink,loadPaper=loadPaper,smooth=smooth,route=route}

@@ -2,7 +2,7 @@
 
 ## Since Alan last checked
 
-- [Paper Shredder](../docs/playtests/2026-12-19-shredder.md#roller-cycle) now cycles printed darts in the teeth. Saved and flown in Snow Day. V and right-drag give a closer angle.
+- [Paper Shredder](../docs/playtests/2026-12-19-shredder.md#material-and-standalone-trail) has a clean outlet and independent paper trail in ThreeMaps. The charcoal and metal finish is a local [review](../future/update-one/paper-shredder/README.md#finish-and-trail-review) pending Alan's approval. V and right-drag give a closer angle.
 - [ThreeMaps and pre-beta comparison](../docs/playtests/2026-12-20-parity.md) passed on the saved local file. All 75 tests match. Eight original expectations differ on purpose. The revised checks passed.
 - Run the [comparison](../future/update-one/assets/PARITY.md) on future refreshes. New differences require review.
 - [Performance work is deferred](../docs/decisions/2026-12-20-prebeta-refresh.md). Keep the [last measurements](../docs/playtests/2026-12-20-room-timing.md) for when Alan resumes it. The steady 60 FPS target is still open.
