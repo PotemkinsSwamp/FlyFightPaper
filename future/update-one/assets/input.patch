@@ -5,6 +5,12 @@ index 84f98493c..a59e0910b 100644
 @@ -95 +95 @@ function Papers.button(parent, base, name, text, x, y, w, size, pressed)
 -	hit.Activated:Connect(pressed)
 +	PaperUI.onPress(hit, pressed)
+diff --git a/src/client/ChestsScreen.luau b/src/client/ChestsScreen.luau
+index 706c489a1..cc8a8b6d0 100644
+--- a/src/client/ChestsScreen.luau
++++ b/src/client/ChestsScreen.luau
+@@ -12,0 +13 @@ function ChestsScreen.new(playerGui, api)
++	cover.Active = true -- (a tap on its empty paper stops here: from the desk it opened the goals board or the chest behind)
 diff --git a/src/client/DailyGiftScreen.luau b/src/client/DailyGiftScreen.luau
 index a8c600c99..6369a9e8c 100644
 --- a/src/client/DailyGiftScreen.luau
@@ -16,10 +22,12 @@ index a8c600c99..6369a9e8c 100644
 -	claimButton.Activated:Connect(claim)
 +	PaperUI.onPress(claimButton, claim)
 diff --git a/src/client/Hangar.luau b/src/client/Hangar.luau
-index a45fc087a..99d1997b9 100644
+index a45fc087a..d70657ad1 100644
 --- a/src/client/Hangar.luau
 +++ b/src/client/Hangar.luau
-@@ -378,2 +378,2 @@ function Hangar.new(playerGui, api)
+@@ -151,0 +152 @@ function Hangar.new(playerGui, api)
++	cover.Active = true -- (a tap on its empty paper stops here: from the desk it opened the goals board or the chest behind)
+@@ -378,2 +379,2 @@ function Hangar.new(playerGui, api)
 -		-- (On a phone a bigger pencil: 26 tall was a 9-point tap.)
 -		pencil.AnchorPoint, pencil.Position, pencil.Size = Vector2.new(0.5, 0.5), UDim2.fromOffset(x + w - 55, y + h / 2), UDim2.fromOffset(PaperUI.isPhone() and 130 or 96, PaperUI.isPhone() and 130 or 26)
 +		-- (On a phone a bigger pencil: 26 tall was a 9-point tap. Square on a PC too: the picture keeps its shape, and its slim stick was half missed.)
@@ -57,6 +65,12 @@ index caf2a57a1..2886afe18 100644
 +		local _, markPane = tapPane(room, "MarkTap", Vector3.new(4.5, 6, 0.05), mark:GetPivot() * CFrame.new(0, 0, -0.6), function() return parkedIn == hangar end, api.rewards)
 @@ -1182,0 +1201 @@ function HangarWalls.new(playerGui, api)
 +				markPane.CanQuery = waiting
+diff --git a/src/client/InviteWelcome.luau b/src/client/InviteWelcome.luau
+index d2adcddf6..425bd2531 100644
+--- a/src/client/InviteWelcome.luau
++++ b/src/client/InviteWelcome.luau
+@@ -70,0 +71 @@ function InviteWelcome.start(board)
++	cover.Active = true -- (a tap beside its papers stops here)
 diff --git a/src/client/PaperUI.luau b/src/client/PaperUI.luau
 index 4f2988a9a..5a32817cc 100644
 --- a/src/client/PaperUI.luau
@@ -124,6 +138,12 @@ index a9c50d121..74f0de851 100644
 +	blocker(cover, 1)
 @@ -39,0 +47 @@ function PauseScreen.new(playerGui, api)
 +	blocker(confirm, 3).ZIndex = 1 -- (while it asks, only its own two answers can be pressed: a tap beside Stay opened the Hangar under it)
+diff --git a/src/client/PickOne.luau b/src/client/PickOne.luau
+index b69698ea7..8ed7cfb57 100644
+--- a/src/client/PickOne.luau
++++ b/src/client/PickOne.luau
+@@ -67,0 +68 @@ function PickOne.new(playerGui, api)
++	cover.Active = true -- (a tap beside its papers stops here)
 diff --git a/src/client/SettingsScreen.luau b/src/client/SettingsScreen.luau
 index 6ae271166..3dc9c227e 100644
 --- a/src/client/SettingsScreen.luau
@@ -136,6 +156,12 @@ index 6ae271166..3dc9c227e 100644
 +		track.Position, track.Size, track.Parent = UDim2.fromOffset(x + w / 2, y + rh / 2), UDim2.fromOffset(w + 20, 80), page
 +		PaperUI.phone(track, { Size = UDim2.fromOffset(w + 20, 136) })
 +		track.InputBegan:Connect(grab)
+diff --git a/src/client/ShopScreen.luau b/src/client/ShopScreen.luau
+index 2308ee4b2..d5781527f 100644
+--- a/src/client/ShopScreen.luau
++++ b/src/client/ShopScreen.luau
+@@ -123,0 +124 @@ function ShopScreen.new(playerGui, api)
++	cover.Active = true -- (a tap on its empty paper stops here: from the desk it opened the goals board or the chest behind)
 diff --git a/src/client/TreasureMap.luau b/src/client/TreasureMap.luau
 index 3e757b182..535bb7a70 100644
 --- a/src/client/TreasureMap.luau

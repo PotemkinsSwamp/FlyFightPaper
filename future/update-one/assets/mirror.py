@@ -21,7 +21,8 @@ ROOTS = {
     'generated': 'ReplicatedStorage/FlyFightPaper/Generated',
     'tests': 'ServerStorage/FlyFightPaperTests',
 }
-LOCAL = ('ChestPapers', 'DailyGiftScreen', 'HangarWalls', 'PaperUI', 'SettingsScreen', 'TreasureMap', 'Hangar', 'Tutorial', 'PauseScreen')
+LOCAL = ('ChestPapers', 'DailyGiftScreen', 'HangarWalls', 'PaperUI', 'SettingsScreen', 'TreasureMap', 'Hangar', 'Tutorial', 'PauseScreen',
+         'ChestsScreen', 'InviteWelcome', 'PickOne', 'ShopScreen')
 RETIRED = ('StarterPlayer/StarterPlayerScripts/RocketSmokeTest', 'ReplicatedStorage/RocketSmokeModule')
 TAGS = re.compile(rb'<Item class="([^"]+)"[^>]*>|</Item>')
 SOURCE = re.compile(rb'<ProtectedString name="Source">.*?</ProtectedString>', re.S)

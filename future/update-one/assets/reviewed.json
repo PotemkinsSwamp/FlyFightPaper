@@ -326,8 +326,8 @@
     },
     "Loadout Looks, animated previews, level limits and desk ballot": {
       "client/Hangar": [
-        "0f6696a3c22478cb8707c6ec6edf8071d6f1463d48a1ca560769b72173ebd7e0",
-        "377b787bcc6dee08b0502102d6b187f930192b8c7c191e91fe419b8a5e2f1d6d",
+        "a8c090f022996da1863beb05292127d9a782785482b913b6aa7e01b0ea81e500",
+        "da304d7094ffb9be21ae4b5a7f3b3170ea9978f4307cd113bc1e9360bedac032",
         "ModuleScript"
       ],
       "client/HangarCustomize": [
@@ -385,8 +385,8 @@
     },
     "Pass chests and seasonal cards": {
       "client/ChestsScreen": [
-        "8c7f22a80a48cb36f76f28c824f052052b7e13660a1c3a9dde611a0363d00503",
-        "4cad8c63eb0fe674128b78ab39220a67b9b516bfb81148d68250e262524af1d1",
+        "7c8471e25dd17c5e19f71b2eadd4b7b6f7bdda9d241b2411401d61b3056bd6d8",
+        "dc2dde9875ab42dbd6f7161d6617842f294476834a7c4ffc7150f27708873e4d",
         "ModuleScript"
       ],
       "client/ChestOpening": [
