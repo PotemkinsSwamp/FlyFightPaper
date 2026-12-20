@@ -76,12 +76,12 @@ function Captured.icon(parent)
 end
 
 local bands={
-    -- Width, orbit, phase, tint, opacity. The middle is dark enough for the ivory silhouettes.
-    {4.4,.13,0,rgb(0,99,39),.46},
-    {2.85,.56,2.5,rgb(3,163,59),.59},
-    {1.5,.82,5.4,rgb(34,221,89),.47},
-    {.21,.89,1.3,rgb(164,254,118),.64},
-    {.075,1.07,4.3,rgb(255,215,48),.79},
+    -- Narrow highlights only. The volume comes from the eddies below.
+    {1.05,.12,0,rgb(3,224,122),.46},
+    {.38,.18,.5,rgb(196,255,223),.82},
+    {.16,.76,2.8,rgb(85,255,173),.62},
+    {.075,1.27,.95,rgb(255,204,48),.86},
+    {.055,1.56,4.12,rgb(255,232,95),.8},
 }
 local steps=11
 local function current(host,preview,b)
@@ -103,7 +103,7 @@ local function current(host,preview,b)
             beam.FaceCamera=false
             beam.Segments=4
             beam.LightInfluence=0
-            beam.LightEmission=if b[1]>1 then .08 else .42
+            beam.LightEmission=if b[1]>.5 then .38 else .65
             beam.Attachment0,beam.Attachment1=strand.points[i-1],strand.points[i]
             beam.Color=ColorSequence.new(b[4])
             local function fade(u) return 1-b[5]*(1-u^2) end
@@ -148,11 +148,11 @@ local function stream(line,b,nodes,now,flare,preview,k,eye)
     local last,width
     for i=0,steps do
         local u=i/steps
-        local phase=u*9.1+b[3]-now*2.6
+        local phase=u*9.1+b[3]-now*1.72+.48*sin(12*u-now*2.04+b[3])
         local radius=b[2]*(.08+1.67*(1-math.exp(-u*9)))*(1-.56*u)
         local at=nodes[i]*v(cos(phase)*radius*k,sin(phase)*radius*k*.65,0)
         local span=(.24+1.01*(1-math.exp(-u*12)))*(1-u^.95)*k*(1+.56*flare)
-        local wide=b[1]*span
+        local wide=b[1]*span*(.95+.21*sin(15*u-now*3.5+b[3]))
         line.positions[i]=at
         if i>0 then
             local seg=line.segments[i]
@@ -185,11 +185,156 @@ local function stream(line,b,nodes,now,flare,preview,k,eye)
     end
 end
 
+-- A soft, dark underside and two moving, lit edges. Curl the emitters in the
+-- plane's banked frame. Locked particles keep their place as the whole wake turns.
+-- Facing along the wake stacks the same mist several layers deep. Share a
+-- short fade table across pilots and never allocate sequences per frame.
+local density={}
+for i=0,16 do
+    local opacity=i/16
+    density[i]=NumberSequence.new({
+        NumberSequenceKeypoint.new(0,1),NumberSequenceKeypoint.new(.22,1-opacity),
+        NumberSequenceKeypoint.new(.49,1-.86*opacity),NumberSequenceKeypoint.new(1,1)})
+end
+local function vapor(host,preview)
+    local cloud={}
+    for i=1,20 do
+        local u=(i-.6)/20
+        local dark=i%2==0
+        local size=(if dark then 6.5 else 5.25)*(.41+.8*(1-math.exp(-u*14)))*(1-.46*u)
+        local tint=if dark then rgb(1,70,49) elseif i%4==1 then rgb(15,224,130) else rgb(2,160,82)
+        local w={u=u,dark=dark,size=size,phase=i*2.4}
+        if preview then
+            -- ViewportFrames omit particles. A stack of translucent, banked
+            -- ellipsoids follows the same two eddies on the binder page.
+            w.p=part(host,"EmeraldMist",tint,if dark then Enum.Material.SmoothPlastic else Enum.Material.Neon)
+            w.p.Shape=Enum.PartType.Ball
+        else
+            local a=Instance.new("Attachment")
+            a.Name="Eddy"
+            a.Parent=host
+            local e=Instance.new("ParticleEmitter")
+            e.Name="EmeraldMist"
+            e.Texture="rbxasset://textures/particles/smoke_main.dds"
+            e.Enabled=false
+            e.Rate=0
+            e.LockedToPart=true
+            e.LightInfluence=0
+            e.LightEmission=if dark then 0 else .32
+            e.Color=ColorSequence.new(tint,if dark then rgb(0,119,69) else rgb(84,255,183))
+            e.Lifetime=NumberRange.new(.67,.91)
+            e.SpreadAngle=Vector2.new(180,180)
+            e.Speed=NumberRange.new(.25,1.35)
+            e.Rotation=NumberRange.new(-180,180)
+            e.RotSpeed=NumberRange.new(-80,80)
+            e.Size=NumberSequence.new(size*.63,size*1.18)
+            w.opacity=(if dark then .8 else .63)*(1-u*u)
+            e.Transparency=density[0]
+            e.Parent=a
+            w.a,w.e,w.next=a,e,0
+        end
+        cloud[i]=w
+    end
+    return cloud
+end
+local function billow(cloud,nodes,t,k,span,flare,far,eye,age)
+    for i,w in cloud do
+        local u=w.u
+        if u>span then
+            if w.p then w.p.Transparency=1 elseif w.visible then w.e:Clear() end
+            w.visible=false
+            continue
+        end
+        local a=10*u-t*2.15+(if w.dark then math.pi else 0)
+        local curl=sin(w.phase+1.8*t)
+        local spread=(1-math.exp(-12*u))*(1-.32*u)*k
+        local radius=spread*(1.46+.63*curl+.78*flare)
+        local f=along(nodes,u)*cf(radius*cos(a),radius*.8*sin(a)+(if w.dark then -.43 else .43)*spread,0)
+        if w.p then
+            w.p.CFrame=f*rot(curl*.22,.24*sin(a),a)
+            w.p.Size=v(.82,.66,1.06)*(w.size*k*(.78+.11*curl))
+            w.p.Transparency=1-(if w.dark then .32 else .24)*(1-u*u)
+        else
+            local coverage=w.opacity
+            if eye then
+                local delta=eye-f.Position
+                local d=delta.Magnitude
+                local alignment=math.abs(delta:Dot(f.LookVector))/math.max(.001,d)
+                coverage*=clamp((d-5.5)/10,0,1)*(1-.65*alignment^4)
+            end
+            if age<1.16 and u<.54 then
+                coverage*=.32+.68*clamp((age-.58)/.58,0,1)
+            end
+            local level=math.round(coverage*16)
+            if level~=w.level then
+                w.e.Transparency=density[level]
+                w.level=level
+            end
+            w.a.WorldPosition=f.Position
+            if level>0 and t>=w.next then
+                w.e:Emit(if flare>.6 or not w.visible then 2 else 1)
+                w.next=t+(if far then .39 else .175)+.028*curl
+            end
+        end
+        w.visible=true
+    end
+end
+
+-- A four-file section of the board races back from the jet. The leading
+-- gold rank sweeps on down the entire wake as the older squares dissolve.
+local function strike(host,boardRows,nodes,age,span,eye)
+    if age>=1.16 then
+        if boardRows.active then
+            for index=1,32 do boardRows[index].p.Transparency=1 end
+            boardRows.edge.Transparency=1
+            boardRows.active=false
+        end
+        return
+    end
+    if not boardRows.edge then
+        for j=0,7 do
+            for i=0,3 do
+                local pale=(i+j)%2==0
+                local p=part(host,"SpectralSquare",if pale then rgb(157,255,213) else rgb(0,79,57),Enum.Material.Neon)
+                p.Size=v(1.86,.052,1.86)
+                table.insert(boardRows,{p=p,pale=pale})
+            end
+        end
+        boardRows.edge=part(host,"GoldenWave",rgb(255,200,53),Enum.Material.Neon)
+    end
+    boardRows.active=true
+    local progress=clamp(age/.88,0,1)
+    local wave=progress*(.52+.48*progress)
+    local edge=boardRows.edge
+    local f=along(nodes,math.min(span,wave))
+    edge.CFrame=f*cf(0,.52,0)
+    edge.Size=v(1+7.9*clamp(progress*9,0,1),.105,.24)
+    edge.Transparency=clamp((wave-.45)/.54,0,1)
+    for j=0,7 do
+        local u=(2+j*1.98)/length
+        local since=age-.88*(math.sqrt(.52^2+1.92*u)-.52)/.96
+        local rise=clamp((since+.06)/.095,0,1)
+        local fade=clamp((since-.26)/.32,0,1)
+        local row=along(nodes,u)*cf(0,.52,0)
+        if eye then fade=math.max(fade,clamp((5-(row.Position-eye).Magnitude)/3,0,1)) end
+        for i=0,3 do
+            local cell=boardRows[1+j*4+i]
+            local opacity=rise*(1-fade)
+            if opacity<=0 or u>span then cell.p.Transparency=1 continue end
+            local drift=fade*fade
+            cell.p.CFrame=row*cf((i-1.5)*(1.98+drift),drift*sin(j+i*3),0)*rot(.45*drift,0,(i-1.5)*drift)
+            cell.p.Color=gold:Lerp(if cell.pale then rgb(143,255,207) else rgb(0,53,41),clamp(since/.125,0,1))
+            cell.p.Transparency=1-opacity*(if cell.pale then .83 else .73)
+        end
+    end
+end
+
 function Captured.start(s,plane)
     local host=s.anchor
     local preview=s.previewSpeed~=nil
     local k=if preview then clamp(s.previewSpeed/37,.48,.87) else 1
     local lanes,men,tiles,sparks,burst,nodes={},{},{},{},{},{}
+    local cloud,boardRows=vapor(host,preview),{}
     for i,b in bands do lanes[i]=current(host,preview,b) end
     for i=1,6 do men[i]=man(host,i) end
     for i=1,19 do tiles[i]=tile(host,i) end
@@ -232,10 +377,12 @@ function Captured.start(s,plane)
         for i=1,steps do
             local u=math.min(i/steps,span)
             local swing=2.46*u*(2-u)*k
-            local phi=u*7.85-t*1.62
+            local phi=u*7.85-t*1.13
             nodes[i]*=cf(swing*cos(phi),swing*.75*sin(phi),0)
         end
         local eye=not preview and workspace.CurrentCamera and workspace.CurrentCamera.CFrame.Position
+        billow(cloud,nodes,t,k,span,flare,s.pixelsPerStud<2,eye,age)
+        strike(host,boardRows,nodes,age,span,eye)
         for i,line in lanes do stream(line,bands[i],nodes,t,flare,preview,k,eye or frame.Position+frame.UpVector*20) end
         if dust and now>=nextDust and span>.1 and s.pixelsPerStud>=2 then
             dust:Emit(if flare>.35 then 6 else 2)
@@ -247,14 +394,14 @@ function Captured.start(s,plane)
                 local u=cycle%1
                 if u>span then show(item,nil,0,1) continue end
                 local f=along(nodes,u)
-                local angle=i*2.4+math.floor(cycle)*1.71+u*3.9
+                local angle=i*2.4+math.floor(cycle)*1.71+u*(3.9+.8*sin(i*2.2))
                 local r=radius*(.84+.16*sin(4.57*i+u*7))*clamp(u*11,0,1)*k
                 local pose=f*cf(cos(angle)*r,sin(angle)*r*.62,0)
                 local scale=clamp(u*15,0,1)*(1-.52*u*u)*k
                 local alpha=clamp((u-.69)/.31,0,1)
                 if eye then alpha=math.max(alpha,clamp((5-(eye-pose.Position).Magnitude)/3,0,1)) end
                 if kind=="man" then
-                    pose*=rot(.08+.37*sin(angle+u*6),angle*.47+u*3,.58*cos(angle)+u*u*2.08)
+                    pose*=rot(.08+.37*sin(angle+u*6),angle*.47+u*(3+1.28*cos(i*1.3)),.58*cos(angle)+u*u*2.08)
                 elseif kind=="tile" then
                     pose*=rot(.85*sin(angle+u*4),.87*cos(angle+u*6),i*1.33+u*6)
                 else
@@ -264,12 +411,12 @@ function Captured.start(s,plane)
                 show(item,pose,scale,alpha)
             end
         end
-        scatter(men,.535,3.9,"man")
-        scatter(tiles,.79,3.45,"tile")
-        scatter(sparks,1.12,3.3,"spark")
-        if age<.78 then
-            local u=age/.78
-            local dist=math.min(span,.78*(1-(1-u)^1.68))
+        scatter(men,.535*.55,4.02,"man")
+        scatter(tiles,.79*.55,3.65,"tile")
+        scatter(sparks,.78,3.55,"spark")
+        if age<1.12 then
+            local u=clamp((age-.09)/1.03,0,1)
+            local dist=math.min(span,.67*(1-(1-u)^1.33))
             local at=along(nodes,dist)
             for i=1,3 do
                 if not burst[i] then burst[i]=man(host,i,true) end
@@ -280,7 +427,7 @@ function Captured.start(s,plane)
                 if eye then fade=math.max(fade,clamp((6-(eye-pose.Position).Magnitude)/3,0,1)) end
                 show(burst[i],pose,1.12*clamp(u*12,0,1),fade)
             end
-        elseif clock then
+        elseif clock and age>=1.16 then
             for _,item in burst do show(item,nil,0,1) end
             clock=nil
         end

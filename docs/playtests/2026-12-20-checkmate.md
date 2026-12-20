@@ -36,6 +36,12 @@ Ran muted local ThreeMaps at 2177 by 871 with 12 planes in Airspace Control. Che
 
 The three store meshes preloaded. The binder renderer advanced with Checkmate and a copy with the skin removed. Both preview anchors retired with zero interactive parts. Crown Chaser threshold and restoration tests passed. The revised Looks, Trails and WeeklyDeals suites passed 30, 24 and 6 checks respectively. The saved asset check and repeat build passed. Against the prior pinned build, only the eight expected scripts, mesh templates and a Studio-added empty video service differed. The broader comparison still has the limits below.
 
+## Emerald vortex and spectral board
+
+Tested muted on the existing desktop ThreeMaps Play client at 2177 by 871. The first mist trial obscured the plane in chase view. Retested in Science Lab Airspace Control with 12 planes after reducing the mist near the camera and along its line of sight. Checked the normal chase view and a temporary side view. A straight flight sample measured 11.77 studs of knight travel in one second, down from 21.4. The same renderer without a paired queen created no board and left no children after cleanup. Both binder tests advanced and retired with zero interactive parts.
+
+On two credited bot folds, the first lit wing pair appeared at 536 ms. The wave and board appeared at 548 and 558 ms respectively. All 32 squares lit, three extra pieces followed, and by 1.85 seconds after credit the temporary elements were hidden and brightness returned to normal. No collision, touch or query enabled on the visual parts. The first fold reward banner can briefly overlap the upper part of the view. The [saved module](../../future/update-one/checkmate/CapturedPieces.luau) was the only change to the prior saved game. Rebuilding from that file matched the new file byte for byte.
+
 ## Limits
 
 The [catalogue tests](../../future/update-one/assets/trial_suite.py) passed independently for Looks (30) and WeeklyDeals (6). The general comparison against the working pre-beta tree reports newer unrelated changes, including match records, telemetry, menu code and tests. Keep them for the next [refresh](../../future/update-one/assets/PARITY.md). Checked the saved scripts against the pinned input separately. No phone, real multiplayer, all-build screen area or performance sign-off yet.

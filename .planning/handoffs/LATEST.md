@@ -1,6 +1,8 @@
 # Latest FlyFightPaper handoffs
 
-START HERE for [Captured Pieces](handoff-2026-12-20-update-one-lane-captured-pieces.md).
+START HERE for [Spectral board](handoff-2026-12-20-update-one-lane-spectral-board.md).
+
+Previous [Captured Pieces](handoff-2026-12-20-update-one-lane-captured-pieces.md).
 
 Previous [Checkmate assets](handoff-2026-12-20-update-one-lane-checkmate-assets.md).
 
