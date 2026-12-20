@@ -580,6 +580,21 @@
       "id": "75905579290956",
       "sha256": "6d2d850e882c3b4f81f7294b9422117139908628d5ed9fbbc36cb3721baa1dcb",
       "version": "1"
+    },
+    "Checkmate/Board.png": {
+      "id": "86193497253912",
+      "sha256": "c954f20c22cb274534e9c5600683f44acb88d24f1ad6d4ee247f3e9a1f847006",
+      "version": "1"
+    },
+    "Checkmate/Metal.png": {
+      "id": "135402125195609",
+      "sha256": "0eb74bd618e1ff3fad61b94d04b22c0e3e87cc8057a6b0513eca2fdd07b9be7b",
+      "version": "1"
+    },
+    "Checkmate/Satin.png": {
+      "id": "110579854289029",
+      "sha256": "280fca7dc8c1732cb6d99e9e0735be5ec782c81b95f6f1b53e3d3845685b3048",
+      "version": "1"
     }
   },
   "meshes": {
@@ -687,7 +702,24 @@
     "Shredder/MirrorFront": "132909917858927",
     "Shredder/TrailSample": "116847683446388",
     "Shredder/Hull": "133686845678812",
-    "Clinker/BasaltShell": "138066064396449"
+    "Clinker/BasaltShell": "138066064396449",
+    "Checkmate/Stone": "139121477709775",
+    "Checkmate/Check2": "113036371086048",
+    "Checkmate/LaurelRight": "132328821501366",
+    "Checkmate/body": "117361719900495",
+    "Checkmate/Inlay": "134517830863229",
+    "Checkmate/Rim2": "91376605710861",
+    "Checkmate/Check3": "116472698022136",
+    "Checkmate/Jewel2": "114101050317305",
+    "Checkmate/Jewel4": "117545071124938",
+    "Checkmate/Jet": "105556678124546",
+    "Checkmate/Jewel3": "136822074232015",
+    "Checkmate/Rim3": "133975157901509",
+    "Checkmate/LaurelLeft": "92887206217904",
+    "Checkmate/Rim1": "79424402933100",
+    "Checkmate/Queen1": "70926548700628",
+    "Checkmate/Jewel1": "113058895572766",
+    "Checkmate/Check1": "136221672411469"
   },
   "models": {
     "Clockwork": {
@@ -743,6 +775,11 @@
     "Clinker": {
       "id": "79593234557097",
       "sha256": "3344f9b52d3d9aa85adea4d11d93ac3784d3bf3d912d697cd50048965239976a",
+      "version": "1"
+    },
+    "Checkmate": {
+      "id": "103895464210657",
+      "sha256": "a27a5baa3df0e599ae167b551a63a11d48a75a89d58ef45fc7c768970914b7f2",
       "version": "1"
     }
   },

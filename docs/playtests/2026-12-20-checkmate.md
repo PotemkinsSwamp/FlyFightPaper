@@ -12,7 +12,7 @@ On a disposable server profile with 299 wins and 74 free-for-all wins, an exclud
 
 Reopened the same muted local ThreeMaps file with the [revised artwork and measurements](../../future/update-one/checkmate/measure.pdf). Captured the top, reverse, queen, tail and chase views at 1920 x 768. In a 12-plane Snow Day match the credited bot fold produced a 0.160 rise, 180 degree turn, green pulse and restored checker texture. Rechecked the respawned plane. All 14 cosmetic parts loaded the same colour atlas with no mass, collisions, touch or queries.
 
-The assembled file reproduced byte for byte. Only the Checkmate module and the trail origin changed among the pinned scripts. The mesh checks read back all closed edges, normals, texture coordinates, span, height and length. The final client logged texture pack errors without identifying a Checkmate asset. Checkmate uses its colour atlas directly for this review. Material appearance with uploaded roughness and metalness remains untested.
+The assembled file reproduced byte for byte. Only the Checkmate module and the trail origin changed among the pinned scripts. The mesh checks read back all closed edges, normals, texture coordinates, span, height and length. The final client logged texture pack errors without identifying a Checkmate asset. Checkmate uses its colour atlas directly for this review. This early draft predates the [approved asset check](#approved-asset-check).
 
 ## Gold laurels and emerald squares
 
@@ -23,6 +23,12 @@ After respawn all 17 visual parts shared the current atlas. No visual part accep
 ## Desk replay and fin roots
 
 In the existing muted ThreeMaps file, checked the tail from behind and both fin seats from a low quarter view. The separate braces are gone. The [desk controls](2026-12-16-dev-orbit.md#december-20-parked-inspection) played the lift, slam and exhaust without changing the score or launching. In a 12-plane team match, Test > Fold a bot raised the queen by 0.54 studs, turned her 180 degrees and triggered her light, nose jewel and exhaust. The six squares illuminated in pairs at 540, 640 and 725 ms from credit, then reset. The fin emblems stayed visible. All 17 pieces remained noncolliding, massless and excluded from queries and touch. Rebinding reproduced the saved file. The pinned script comparison isolated FlightController, DevTools and Checkmate.
+
+## Approved asset check
+
+Roblox approved the model and all three maps. Studio read back the 17 mesh sizes within 0.00001 studs of the source. All assets loaded. On reopening ThreeMaps muted, checked both sides of the plane, Orbit, desk replay, launch and respawn. The 12-plane team match lit the pairs at 541, 634 and 734 ms after fold credit. The lift, half turn, halo, jewel and exhaust fired. All 17 finishes returned after the flash. No local references or collidable skin pieces remained.
+
+Studio reported one texture packing rate limit on startup. It did not identify a Checkmate asset or recur during the flight. Studio memory measured 3,756 MB parked, 3,757 MB after replay and 3,879 MB after flight and respawn. These are single samples. Rebuilding matched the saved bytes. The [asset check](../../future/update-one/assets/README.md) passed. Changes from the prior file were confined to Checkmate.
 
 ## Limits
 

@@ -1,6 +1,6 @@
 # Planes and hangar
 
-In the Update 1 vault, [Checkmate](../../future/update-one/checkmate/README.md) uses the loadout skin slot. The taller queen responds to a credited fold independently of the selected fold effect. The tapered rear keeps the exhaust at the tail, regardless of fin height.
+In the Update 1 vault, [Checkmate](../../future/update-one/checkmate/README.md) uses the loadout skin slot. The taller queen responds to a credited fold independently of the selected fold effect. The tapered rear keeps the exhaust at the tail, regardless of fin height. The [approved finish](../../future/update-one/checkmate/README.md#approved-assets) is shared by the parked and flying views.
 
 ## What the player sees
 A plane is four parts (nose, wings, body, tail) plus weapons on mounts. Slim bodies are fast and fragile, heavy bodies are tough and slow and carry more. In the hangar you build, compare, save and name five builds (click the name, up to 20 letters, Roblox-filtered). In the [Range](tutorial.md) it edits the Range's own five instead. Weapons that can't fit are crossed out with a crayon X saying why.

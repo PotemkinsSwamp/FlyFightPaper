@@ -1,6 +1,8 @@
 # Latest FlyFightPaper handoffs
 
-START HERE for [Desk Orbit and Checkmate replay](handoff-2026-12-20-update-one-lane-desk-orbit.md).
+START HERE for [Checkmate assets](handoff-2026-12-20-update-one-lane-checkmate-assets.md).
+
+Previous [Desk Orbit and Checkmate replay](handoff-2026-12-20-update-one-lane-desk-orbit.md).
 
 Previous [Checkmate laurels](handoff-2026-12-20-update-one-lane-checkmate-laurels.md).
 

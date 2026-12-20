@@ -1,8 +1,6 @@
 -- Prebuilt mesh template in Trial. Use the same appearance and cleanup path as other shape skins.
 local Checkmate={shape={pieces={}}}
 local source=script:WaitForChild("CheckmateParts")
--- Studio preview uses the companion colour atlas from the same mesh revision.
-local previewTexture=source.body.MeshId:gsub("body%.mesh$","Board.png")
 local live={}
 local impact=.518
 local tileTime=.46
@@ -27,11 +25,14 @@ function Checkmate.clear(model)
     live[model]=nil
     s.credit:Disconnect()
     s.gone:Disconnect()
+    -- A respawn can retire the plane during a pulse, while its finish is detached.
+    for _,b in s.bands do
+        if b.lit and b.finish then b.finish:Destroy() end
+    end
 end
 local function copy(p,k)
     local part=p:Clone()
     part.Name="Skin-"..p.Name
-    part.TextureID=previewTexture
     part.Size*=k
     part:SetAttribute("SkinPiece",true)
     return part,C(p.Position*k)*p.CFrame.Rotation
@@ -155,7 +156,7 @@ function Checkmate.attach(model,fit,attach,preview)
             -- Each Check mesh holds just one opposing pair on the two diagonals.
             if tile then delay=(index-1)*tileInterval end
             if p.Name=="Stone" then delay=-.08 end
-            table.insert(s.bands,{p=part,tile=tile,rim=rim,moving=moves,delay=delay,color=part.Color,material=part.Material,texture=part.TextureID})
+            table.insert(s.bands,{p=part,tile=tile,rim=rim,moving=moves,delay=delay,color=part.Color,material=part.Material,finish=part:FindFirstChildOfClass("SurfaceAppearance")})
         end
     end
     if preview then return end
@@ -198,7 +199,7 @@ function Checkmate.step()
             if age>=0 and age<duration then
                 if not b.lit then
                     b.lit=true
-                    b.p.TextureID=""
+                    if b.finish then b.finish.Parent=nil end
                     b.p.Material=Enum.Material.Neon
                 end
                 if b.tile then
@@ -212,7 +213,7 @@ function Checkmate.step()
                 b.lit=false
                 b.p.Color=b.color
                 b.p.Material=b.material
-                b.p.TextureID=b.texture
+                if b.finish then b.finish.Parent=b.p end
             end
         end
         if t>=.815 and s.nextHit then

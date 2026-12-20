@@ -316,11 +316,21 @@ def assemble():
 
 def template():
     data=assemble()
-    uri='rbxasset://textures/checkmate_flighttest/'+data['folder']+'/'
+    import runpy
+    records=json.loads((root.parent/'assets/registry.json').read_text())
+    tools=runpy.run_path(str(root.parent/'assets/pack.py'))
+    parts={n:tools['read_piece']((out/(n+'.mesh')).read_bytes()) for n in sorted(data['pieces'])}
+    glb=out/'Checkmate.glb'
+    tools['pack'](glb,parts)
+    assert hashlib.sha256(glb.read_bytes()).hexdigest()==records['models']['Checkmate']['sha256']
+    for filename in ('Board.png','Satin.png','Metal.png'):
+        assert hashlib.sha256((out/filename).read_bytes()).hexdigest()==records['images']['Checkmate/'+filename]['sha256']
     def props(keys,values):
         return ''.join('<%s>%.8g</%s>'%(a,v,a) for a,v in zip(keys,values))
-    def content(key,file):
-        return f'<Content name="{key}Content"><uri>{uri+file}</uri></Content>'
+    def content(key,asset):
+        return f'<Content name="{key}Content"><uri>rbxassetid://{asset}</uri></Content>'
+    maps=''.join(content(field,records['images']['Checkmate/'+file]['id']) for field,file in [
+        ('ColorMap','Board.png'),('RoughnessMap','Satin.png'),('MetalnessMap','Metal.png')])
     result=[]
     for name,piece in data['pieces'].items():
         xyz=props('XYZ',piece['size'])
@@ -332,24 +342,10 @@ def template():
             '<bool name="Anchored">true</bool><bool name="CanCollide">false</bool>'
             '<bool name="CanTouch">false</bool><bool name="CanQuery">false</bool>'
             '<bool name="Massless">true</bool><token name="CollisionFidelity">1</token>'
-            +content('Mesh',name+'.mesh')+'</Properties></Item>')
+            +content('Mesh',records['meshes']['Checkmate/'+name])+'</Properties>'
+            +f'<Item class="SurfaceAppearance" referent="CheckmateFinish{name}"><Properties>'
+            +'<string name="Name">Lacquer</string>'+maps+'</Properties></Item></Item>')
     return ''.join(result)
 
 if __name__=='__main__':
-    import argparse,shutil
-    cli=argparse.ArgumentParser()
-    cli.add_argument('--studio',type=Path,help='Local Studio executable for a FlightTest preview')
-    args=cli.parse_args()
-    data=assemble()
-    if args.studio:
-        binary=args.studio.resolve(strict=True)
-        assert binary.name.lower()=='robloxstudiobeta.exe'
-        folder=binary.parent/'content/textures/checkmate_flighttest'/data['folder']
-        folder.mkdir(exist_ok=True,parents=True)
-        for fn in [p+'.mesh' for p in data['pieces']]+['Board.png']:
-            target=folder/fn
-            if target.exists():
-                assert target.read_bytes()==(out/fn).read_bytes(),fn
-            else:
-                shutil.copyfile(out/fn,target)
-        print('Staged',folder)
+    template()

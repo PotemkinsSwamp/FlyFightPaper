@@ -20,11 +20,11 @@ The [flight-scale comparison](style/compare.pdf) uses the width of the dart in [
 
 Open Test > Orbit camera or press V. Hold right-click over the plane and drag. Release at the angle to inspect. Zoom with the wheel. Choose Test > Replay Checkmate slam at the desk. Replay is local and neither awards credit nor changes the server timestamp. The [input check](../OrbitChecks.luau) covers this path. The queen carries a soft green halo on the lift. On landing the emerald shines with the board and the nozzle emits a burst of square sparks. These effects are children of the equipped appearance and retire with it.
 
-## Local preview
+## Approved assets
 
-Run `python -B future/update-one/checkmate/build.py --studio <path-to-RobloxStudioBeta.exe>` before reopening in a different Studio installation. The draft lives in the sibling Vault/Checkmate/Art folder and the identified Studio content folder. The [finish generator](finish.py) draws the gold crest, green print, checker trim and material ramps. Use [check.py](check.py) to verify the exported shapes. Python needs NumPy, OpenCV and Shapely.
+The saved ThreeMaps template uses the approved model and three material maps in the [registry](../assets/registry.json). [build.py](build.py) verifies the regenerated model and maps against their approved fingerprints before binding the 17 meshes. [finish.py](finish.py) draws the colour, roughness and metalness maps. Run `python -B future/update-one/checkmate/check.py` to [check geometry](check.py) with NumPy, OpenCV and Shapely installed. Studio needs no local preview files.
 
-Play uses Board.png directly. The Satin and Metal maps are pending the [approved asset step](../assets/README.md). Keep this local build out of release until the mesh and material IDs are registered, the preview path is retired and the approved binding is verified on the saved file.
+Each piece carries its own Lacquer finish. The slam temporarily lifts the finish from the lit squares and restores it as they dim. Removing the skin mid-flash cleans up the detached finishes too.
 
 ## Code
 
