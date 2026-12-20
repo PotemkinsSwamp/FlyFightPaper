@@ -21,9 +21,12 @@
 ## Squads
 The Roblox invites are gone from the Steam game, and Alan asked for "a squad or party system ... I don't know, something". This is my idea of it:
 
-1. **On the main menu** your photo sits beside three empty seats. Click an empty one and your Steam friends list opens. A friend who says yes appears
-   in the seat, with their student and level.
-2. **You stay together.** Whoever is the leader presses Play and all of you go into the same room. Between rounds nobody is split up.
+1. **On the main menu**, where the old invite note hung, are four school photos: yours and three empty ones. Click an empty one and your Steam friends list
+   opens. The friend gets a note in their game, "Pilot wants you in their squad", with Yes and No. Until they answer, their place says "Asked...".
+   A yes, and their student's photo appears, with their name and level.
+2. **Ready, then Play.** The one who started the squad is its leader (a gold star). For the others the Play button says Ready, and a green tick shows on their
+   photo. The leader's Play takes everyone who is ready into the same room at once. Somebody still in the hangar isn't pulled out of it: they press Join when they are done
+   and come into the same room. Between rounds nobody is split up. Leaving is a click on your own photo; if the leader leaves, the next one gets the star.
 3. **Same team** in Team Deathmatch and Airspace Control. In Free for All you are against each other, like everyone.
 4. **Friends come before levels**, as on Roblox: a beginner in a squad goes where the squad goes.
 5. **A short code** does the same job without the friends list ("join with code"), for someone you only know from Discord. It is also how I test squads
@@ -31,7 +34,7 @@ The Roblox invites are gone from the Steam game, and Alan asked for "a squad or 
 6. **The +10% Paper** for flying with a friend comes back, for squad members in your room.
 7. **Talking:** your squad hears you, also between rounds ([voice](#voice)).
 
-The picture for the menu gets its own concept from Astra for your OK before I build the screen.
+The picture for the menu gets its own concept from Astra for his OK before I build the screen (drawn 2026-12-20).
 
 ## Voice
 Alan: "There should be voice at launch", with the ideas Roblox didn't allow.
@@ -67,6 +70,27 @@ What that means for a player:
 
 Update 1's test buttons (straight to the top level, the paid Flight Pass for nothing) are shut wherever real saves are. The pass opens again when it has its price in dollars.
 
+## Cheating
+Alan, 2026-12-20: "On Roblox, it's easy because Roblox has a built-in anti-cheat ... But on this, I mean, what do we do?" ([decision](../decisions/2026-12-20-steam-cheating-before-release.md)).
+On Roblox two things work together: Roblox's program on the player's PC, which keeps cheat programs out, and our own server, which checks everything. Only the first one is gone.
+
+**What a changed game can't do, because our machines decide:** fake a hit, fire faster, fly too fast, jump through the room, give itself Stamps, levels or things.
+**What it still can:** aim by machine, and show planes behind walls, since every player's PC is told where everyone is.
+
+Nothing can fully stop somebody from taking a game apart that runs on their own PC; with an AI it goes faster. So the rule is: **act as if cheaters have read all our code.**
+Secrets (the bank's key, everybody's saves) never leave our machines. On top of that, before strangers play:
+
+1. **Our own house.** Today our scripts lie in the game's folder as plain text, and the game still takes my test commands, which can start a pilot that flies and aims by itself. For release: the
+   test commands come out, the scripts are turned into machine instructions and locked, the Unity part becomes machine code, the teller's and the bank's own code is left out of what players get, and the game checks at its
+   start that nothing was changed. That is slow to get through, not impossible.
+2. **An anti-cheat program on the player's PC:** Easy Anti-Cheat. Epic owns it and gives the basic version away [without fees or a limit on players](https://onlineservices.epicgames.com/llms.txt); it works with Unity and on Steam,
+   and has nothing to do with Epic's engine or store. It needs an Epic developer account (Alan's hands).
+3. **Report and ban.** One click to report somebody. Steam [enforces our bans and shows them on the player's profile](https://partner.steamgames.com/doc/features/anticheat?l=english), but
+   [finding the cheater is up to us](https://partner.steamgames.com/doc/features/anticheat/vac_integration?language=english). A person looks at every case first: for Alan a wrong ban is worse than the cheat
+   ([2026-12-07](../decisions/2026-12-07-cheaters-measure-first.md)). Our server notes how players aim, to help with that; the first try at it on Roblox could not tell perfect aim from good aim.
+
+Known weak spot: the game is free, so somebody banned can come back with a new account.
+
 ## What I measured (2026-12-19, this PC)
 | Question | Before | Now |
 |---|---|---|
@@ -95,6 +119,7 @@ Update 1's test buttons (straight to the top level, the paid Flight Pass for not
 | **5. Rooms and squads of 4.** Finding a room, beginners' rooms, squads with a code | ★ **You OK the picture first.** Then a squad of three stays together for three matches | 1 to 2 days |
 | **6. Voice.** Who hears whom, last words, mute, report, the settings | ★ **His yes to how it works first.** Then the right copies hear the right sound file, and nobody else | 1 to 2 days |
 | **7. A crowd of robots** | We know how many rooms a machine holds, and so the real bill | half a day |
+| **8. [Cheating](#cheating), before release.** Locked code without test commands, Easy Anti-Cheat, report and ban | The players' version refuses test commands and changed files; a cheat program is kept out; a report reaches us and a ban holds | The first part can be done any time; the rest needs the Steam and Epic accounts |
 
 **Steps 1 to 4 took two evenings, not the 4 to 7 days I guessed.** So the rest is probably quicker than it says too. Each step leaves
 the game playable, and playing alone against bots keeps working the whole time.
@@ -112,6 +137,7 @@ the game playable, and playing alone against bots keeps working the whole time.
 ## What waits, and for what
 | Waits for | What |
 |---|---|
+| An Epic developer account (your hands) | Easy Anti-Cheat |
 | The Steam account ($100, your hands) | Proof of who a player is (until then a number is believed), real names, the friends list, invites, achievements, real purchases |
 | Launch | A rented machine, its daily backup, the crowd weekend |
 | A Linux version of the server | Rented machines mostly run Linux, not Windows. Our script runner needs a Linux version and Unity an extra free piece. Both are downloads, so your go then |
@@ -119,7 +145,7 @@ the game playable, and playing alone against bots keeps working the whole time.
 ## What can go wrong
 - **The feel.** You fly on your own PC, so your plane answers at once. What changes is everyone else: they are drawn a little late, as on Roblox today. Step 3 is early on
   purpose, so we find out before the rest is built. (Built: the others are drawn where they are by now, worked out from their speed and turn, not where they were.)
-- **Cheating.** The server judges every hit, as now. A cheater could still see through walls or aim by machine. Epic's free anti-cheat is for later, before release.
+- **Cheating.** [What we do about it](#cheating), step 8.
 - **Beta changes coming over later.** The online work sits under the game, in the layer that stands in for Roblox, so the newer beta can be laid on top afterwards.
   The places where the two could meet are few: rooms, saves and the friends' bonus.
 

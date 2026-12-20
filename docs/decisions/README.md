@@ -8,6 +8,7 @@ Claude's own smaller calls waiting for Alan's review live in [STATE](../../state
 
 - [2026-12-19 The match Menu: Feedback takes Training's place, Boosts stays](2026-12-19-match-menu-feedback-and-boosts.md)
 - [2026-12-19 The game stays on Alan's account, not under the group](2026-12-19-game-stays-on-alans-account.md)
+- [2026-12-20 Steam: cheating gets a step of its own before release (locked code, anti-cheat, report and ban)](2026-12-20-steam-cheating-before-release.md)
 - [2026-12-19 Steam: online play starts, squads of 4, voice at launch](2026-12-19-steam-online-play-squads-and-voice.md)
 - [2026-12-19 Boosts wait until you use them (before the beta)](2026-12-19-boosts-wait-until-you-use-them.md)
 - [2026-12-19 The Roblox shop follows the Steam version's new look, before the beta opens](2026-12-19-roblox-shop-follows-the-steam-look.md)
