@@ -181,7 +181,7 @@ local function setFeed(s,time)
         feed.ink(s.scrap,choice)
         if not s.exit then s.exit=choice feed.ink(s.plume,choice) end
     end
-    if tick>=1.61 and s.exit.id~=s.current.id then
+    if tick>=feed.exitDelay and s.exit.id~=s.current.id then
         s.previous,s.plume=s.plume,s.previous
         s.changed=time
         s.exit=s.current

@@ -12,6 +12,10 @@ For an automated muted start after rebuilding, run `python -B preview.py --insta
 
 The [flight script](Flight.luau) fits to the local appearance, follows the launch copy, offsets the right intake by half a cycle and retains each print through transport. The tail uses distance samples of the outlet, including turns. Each side switches prints from the opening outward while the old strips travel away. Previous strips are pooled. The two intake halves share the [same deformation code](Intake.luau). The new [hull](hull.py) uses the approved atlas. Run Blender on [assemble.py](assemble.py) for the individual inspection renders and the Blender assembly. See the [flight check](../../../docs/playtests/2026-12-19-shredder.md#complete-plane).
 
+## Roller cycle
+
+The miniature first appears caught between the cutters. Each wing cycles once per shaft revolution, about 2.5 seconds. The wings alternate. Adjacent strips bend in opposite directions below the teeth. The tail starts showing the new print one tooth later, about 0.31 seconds. The [December 20 check](../../../docs/playtests/2026-12-19-shredder.md#roller-cycle) covers both wings, the close-up and a live launch.
+
 ## Running the study
 
 Open the existing local ThreeMaps FlightTest in Edit. From this directory first run `blender -b --factory-startup --python-exit-code 1 -P classic.py` with Blender 5.3. Run `python -B build.py`, then `python -B preview.py --install`. Requires Python, NumPy, OpenCV, Shapely 2.1 and the Studio bridge. The installer restarts a running local test, checks the files and starts muted Play. The viewer uses approved assets through the [place binder](../assets/bind.py). For viewer-only changes use `python -B preview.py` over the existing Play menu. Close removes the viewer and releases the editable meshes.
@@ -26,5 +30,5 @@ The viewer uses distinct skins on other flying planes in the local match. One pr
 - [build.py](build.py) projects the [reference](concept.png) into roller coordinates. It generates a shared atlas and five wing meshes plus a separate strip sample in the sibling Vault/Shredder folder.
 - [check.py](check.py) reads the mesh files and tests cutter, support and cover clearance.
 - [preview.py](preview.py) targets the local Studio client only. [show.luau](show.luau) handles the viewer, shafts and deforming stock. The same clock advances both drums and the paper.
-- Run `python -B preview.py --check` to exercise [FeedChecks.luau](FeedChecks.luau) in the viewer. It tests filtering, distinct prints, team fallback, a mid-cycle skin swap, material resolution and the inlet and outlet through eleven cycles.
+- Run `python -B preview.py --check` to exercise [FeedChecks.luau](FeedChecks.luau) in the viewer. It tests filtering, distinct prints, team fallback, a mid-cycle skin swap, material resolution, both mirrored cutter paths and the outlet through eleven cycles.
 - Follow the [cosmetic checklist](../COSMETIC-CHECKLIST.md) and [asset approval rule](../assets/README.md) before integration.

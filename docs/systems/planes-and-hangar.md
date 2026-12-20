@@ -11,7 +11,7 @@ The [December 20 ThreeMaps refresh](../playtests/2026-12-20-prebeta-refresh.md) 
 
 [FlightTest rendering](../../future/update-one/performance/README.md) combines the lab rock panels and avoids updating fully hidden trail shapes. [Distant opponents](../../future/update-one/performance/README.md#distant-opponents) switch to cheaper effects while the pilot's trail stays at full detail. [Full lobby checks](../playtests/2026-12-19-shredder.md#full-mythical-eruption) also cover the server's nearby rock filter. [Paired tests and in-flight limits](../playtests/2026-12-19-shredder.md#object-isolation).
 
-The [Paper Shredder flight preview](../../future/update-one/paper-shredder/README.md#full-flight) runs on the local pilot in ThreeMaps.
+The [Paper Shredder flight preview](../../future/update-one/paper-shredder/README.md#full-flight) runs on the local pilot in ThreeMaps. Its [roller cycle](../../future/update-one/paper-shredder/README.md#roller-cycle) keeps the miniature inside the cutters.
 
 - **ThreeMaps only.** [Toybox finale sizing and motion](../playtests/2026-12-19-toybox-polish.md) includes a client fit table and isolated pass previews. The base flight and collision rules stay in place.
 - **ThreeMaps only.** [Looks](../../future/update-one/looks/README.md) replaces the two cosmetic tabs in Customize. The skin preview fits the visible parts after dressing the plane. A full turn holds its zoom. The same book includes replayable fold previews and [illustrated card prints](../../future/update-one/looks/README.md#card-art). [Signature folds](../decisions/2026-12-18-looks.md#unlocks--december-19) unlock from the owned skins. The player chooses one fold for all loadouts.

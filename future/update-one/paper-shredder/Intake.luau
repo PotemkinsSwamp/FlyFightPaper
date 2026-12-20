@@ -5,7 +5,10 @@ local V,C,R=Vector3.new,CFrame.new,CFrame.Angles
 local library=SHREDDER_MESHES
 local stock=SHREDDER_STOCK
 local data=game:GetService("HttpService"):JSONDecode([==[SHREDDER_INDEX]==])
-local period,rate=4.15,1.18
+local rate=1.18
+-- Eight bites per revolution. A print reaches the tail one tooth later.
+local period=2*math.pi*.47/rate
+local exitDelay=period/8
 local Looks=require(root.Shared.LooksRules)
 local shapes=require(root.Shared.SkinFit).shapes
 local function printFor(skin,team)
@@ -95,36 +98,40 @@ local alignment=C(0,axle,0)*R(0,0,.092)
 local cutRadius=.49
 local contact=math.asin(.42/cutRadius)
 local meet=axle+cutRadius*math.cos(contact)
-local ramp=.36
 local function smooth(x)
     x=math.clamp(x,0,1)
     return x*x*(3-2*x)
 end
+
+-- The nose stays in the nip. Roll the folded wings over the crown of the
+-- cutter, then split adjacent strips toward opposite sides of the throat.
 local function route(item,tick,center,mirror)
-    local enter=1-smooth(tick/.92)
-    local feed=math.max(0,tick-1.34)*rate-math.max(0,1.34-tick)*.78
+    local scrap=center<0
+    local phase=tick/period
+    local bite=phase*math.pi*16
+    local open=smooth(phase/.088)
+    local consumed=.10+phase*(.76+1.65*phase)-.024*math.sin(bite)
     local mesh=item.mesh
-    local approach=if center<0 then .63 else ramp
-    local contactLength=(contact-approach)*cutRadius
     for _,v in item.points do
-        local s=v.z-feed
+        local lane=if center%1==0 then v.cut else -v.cut
+        local s=v.z-consumed+.046*lane*math.sin(bite)
         local x,y,z=v.x,0,0
         if s>=0 then
-            local a=contact-math.min(s,contactLength)/cutRadius
-            local d=math.max(0,s-contactLength)
-            local h=smooth(s/.54)*v.h
-            y=axle+(cutRadius+h)*math.cos(a)+d*math.sin(approach)
-            z=.42-(cutRadius+h)*math.sin(a)+d*math.cos(approach)
-            y+=enter*(.44+v.z*.22)
-            x-=enter*(.30+v.z*.17)
+            -- Fold up from inside the teeth. There is no trajectory across the wing.
+            local arc=math.min(.78,s*open*(if scrap then .39 else .54))
+            local a=contact-arc/cutRadius
+            local ridge=smooth(arc/.44)
+            local radius=cutRadius+ridge*(.74*v.h+.032*lane*math.cos(bite))
+            y=axle+radius*math.cos(a)
+            z=.42-radius*math.sin(a)
+            if not scrap then z=-z end
         else
             local d=-s
             local bend=math.min(math.pi*.5,math.max(0,d-.61)/.28)
             local travel=math.max(0,d-.61-.28*math.pi*.5)
             -- Turn inward below the blades, into the sealed return channel.
-            -- Retire each length as it passes the internal transfer point.
             y=meet-math.min(d,.61)-.28*math.sin(bend)
-            z=v.cut*(if center%1==0 then .084 else -.084)*smooth(d/.18)
+            z=lane*.084*smooth(d/.18)
             z-=.28*(1-math.cos(bend))+math.min(.48,travel)*.87
             x+=math.min(.48,travel)*.49
         end
@@ -132,8 +139,8 @@ local function route(item,tick,center,mirror)
         mesh:SetPosition(v.id,V(x,y,z))
     end
     item.pose=if mirror then C(0,axle,0)*R(0,0,-.092)*C(-center,-axle,0) else alignment*C(center,-axle,0)
-    item.sheet.Transparency=math.max(1-smooth(tick/.3),smooth((tick-3.89)/.25))
+    item.sheet.Transparency=if phase==0 or consumed>2.25 then 1 else 0
 end
 
-return {data=data,library=library,stock=stock,rate=rate,period=period,alignment=alignment,
+return {data=data,library=library,stock=stock,rate=rate,period=period,exitDelay=exitDelay,alignment=alignment,
     pick=pick,printFor=printFor,ink=ink,loadPaper=loadPaper,smooth=smooth,route=route}

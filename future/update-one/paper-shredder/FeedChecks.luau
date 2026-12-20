@@ -33,12 +33,32 @@ local function check()
         local style=printFor(key,"")
         assert(style.id==key and style.texture:find("rbxassetid://",1,true),key)
     end
+    -- Actual editable vertices must stay inside the rollers, even on the
+    -- first frame of a fresh print. At least the nose is always past the bite.
+    for _,mirror in {false,true} do
+        for _,center in {1,.5,-1.5} do
+            local item=if center<0 then scrap else dart
+            local high=-math.huge
+            for step=0,60 do
+                feed.route(item,period*step/60,center,mirror)
+                local low=math.huge
+                for _,v in item.points do
+                    local p=item.mesh:GetPosition(v.id)
+                    assert(math.abs(p.Z)<.91 and p.Y<.61 and p.Y> -1.02,"escaped cutter")
+                    low=math.min(low,p.Y)
+                    high=math.max(high,p.Y)
+                end
+                assert(low<-.095,"floating above the teeth")
+            end
+            assert(high>.18,"no paper visible over the cutter")
+        end
+    end
     for i=0,10 do
         local start=i*period
-        motion(start+.78)
+        motion(start+feed.exitDelay*.5)
         local selected=dart.sheet:GetAttribute("Print")
         assert(selected and returns.sheet.Transparency==1)
-        motion(start+2.64)
+        motion(start+period*.48)
         for _,item in {dart,scrap,returns} do
             assert(item.sheet:GetAttribute("Print")==selected and item.sheet.TextureID==dart.sheet.TextureID)
         end

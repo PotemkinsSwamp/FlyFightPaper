@@ -118,10 +118,10 @@ end
 button("Wing","Wing",1,function()camera(1)end)
 button("Detail","Rollers",2,function()camera(2)end)
 button("Chase","Chase",3,function()camera(3)end)
-button("Repeat","Next feed",4,function()t=(math.floor(t/period)+1)*period halt=false bar.Pause.Label.Text="Pause" end,"stripGreen")
+button("Repeat","Next print",4,function()t=(math.floor(t/period)+1)*period halt=false bar.Pause.Label.Text="Pause" end,"stripGreen")
 button("Slow","Slow motion",5,function()slow=not slow bar.Slow.Label.Text=if slow then "Normal" else "Slow motion" end,"stripYellow")
 button("Pause","Pause",6,function()halt=not halt bar.Pause.Label.Text=if halt then "Resume" else "Pause" end,"stripYellow")
-button("Count","One feed",7,function()
+button("Count","Dart only",7,function()
     double=not double
     showScrap()
 end)
@@ -209,16 +209,17 @@ local function cost()
     return data.triangles-(if double then 0 else data.parts.Scrap.triangles)
 end
 showScrap=function()
-    bar.Count.Label.Text=if double then "One feed" else "Two feeds"
+    bar.Count.Label.Text=if double then "Dart only" else "Add scraps"
     stats.Text=ui.commas(cost()).." triangles"
     scrap.sheet.Parent=if double then world else nil
 end
 -- A separate outlet swatch shows the matching strips without opening
 -- the wing. These are printed spans from the same sheet as the feed.
 local function showReturn(tick)
-    local age=tick-1.61
+    local age=tick-feed.exitDelay
+    local lifetime=period-feed.exitDelay
     local part=returns.sheet
-    if age<=0 or age>=2.41 then part.Transparency=1 return end
+    if age<=0 or age>=lifetime then part.Transparency=1 return end
     local mesh=returns.mesh
     for _,v in returns.points do
         local lane=math.floor(v.x+.03)
@@ -233,7 +234,7 @@ local function showReturn(tick)
         local twist=phase*.81+lane
         mesh:SetPosition(v.id,V(x,y+side*math.sin(twist),z+side*math.cos(twist)))
     end
-    part.Transparency=math.max(1-smooth(age/.16),smooth((age-2.09)/.32))
+    part.Transparency=math.max(1-smooth(age/.16),smooth((age-lifetime+.32)/.32))
 end
 local active
 local lastStep=-1
@@ -248,7 +249,7 @@ local function motion(time)
         active=cycle
         local planes=workspace:FindFirstChild("Planes")
         local print,demo=pick(planes and planes:GetChildren() or {},tostring(me.UserId),cycle)
-        inlet.Text=if demo then "Demo feed" else "Match feed"
+        inlet.Text=if demo then "Sample print" else "Match print"
         printName.Text=print.name
         for _,item in {dart,scrap,returns} do ink(item,print) end
     end
