@@ -2,7 +2,7 @@
 
 ## Since Alan last checked
 
-- [Paper Shredder](../docs/playtests/2026-12-19-shredder.md) is saved in ThreeMaps. Dev > Match > Paper Shredder on / off enables the local trial. Try Fold a bot. Review Cut to Pieces and the shredder sound. [Meteor and trail changes](../docs/playtests/2026-12-19-shredder.md#object-isolation) are saved. Busy lab flights still dip below 60 FPS.
+- [Paper Shredder](../docs/playtests/2026-12-19-shredder.md) is saved in ThreeMaps. Dev > Match > Paper Shredder on / off enables the local trial. Try Fold a bot. Review Cut to Pieces and the shredder sound. [Meteor and trail changes](../docs/playtests/2026-12-19-shredder.md#object-isolation) are saved. [Full Mythical tests](../docs/playtests/2026-12-19-shredder.md#full-mythical-eruption) still miss 60 FPS. Watch the cost of other pilots' trails.
 
 - [Toybox finale](../docs/playtests/2026-12-19-toybox-polish.md) now uses the measured skin sizes, animated sets and matching mystery silhouettes. Test the final stages in Flight Pass. Foreground and phone performance remain open.
 

@@ -55,7 +55,7 @@ Start with the [milestone lineup](TOYBOX-PROPOSAL.md), [current sheet](album/Mil
 ### 05 | Test Update 1 as a whole
 
 - [x] [Isolate rendering costs](../../docs/playtests/2026-12-19-shredder.md#object-isolation) in fixed views. Combine moving rock panels and avoid redrawing hidden ash and graphite.
-- [ ] Measure sustained flight across crowded sightlines and compare standalone performance. The lab still drops below 60 FPS. Keep the weather and scenery intact.
+- [ ] Keep 60 FPS in [crowded Mythical fights](../../docs/playtests/2026-12-19-shredder.md#full-mythical-eruption). Compare distant trail quality and repeat in a standalone client. Keep the weather and scenery intact.
 
 - [x] [ThreeMaps test](../../docs/playtests/2026-12-19-update-one-integration.md) with one client and eleven bots. Check the full timer, a repeat map vote and the switch from Classroom City to Science Lab. Compare awards across the vote.
 - [x] Verify seven simulated reconnects, settlement retries, both tracks, retained cosmetics and [boost rollover](../../docs/decisions/2026-12-19-pass-boosts.md) on copied records.

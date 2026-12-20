@@ -9,8 +9,10 @@ def apply(raw):
     def patch(name,marker,edits,block=None):
         nonlocal raw
         tag=f'<string name="Name">{name}</string>'.encode()
-        assert raw.count(tag)==1,name
-        at=raw.index(tag)
+        matches=[m.start() for m in re.finditer(re.escape(tag),raw)
+                 if raw[raw.rfind(b'<Item class=',0,m.start()):m.start()].startswith(b'<Item class="ModuleScript"')]
+        assert len(matches)==1,name
+        at=matches[0]
         start=raw.rindex(b'<Properties>',0,at)
         end=raw.index(b'</Properties>',at)
         m=re.search(rb'<ProtectedString name="Source"><!\[CDATA\[(.*?)\]\]></ProtectedString>',raw[start:end],re.S)
@@ -18,14 +20,17 @@ def apply(raw):
         code=m[1].decode().replace('\r','')
         if marker in code:
             if not block:return
-            head,tail,source=block
-            assert code.count(head)==1 and code.count(tail)==1
-            old=code[code.index(head):code.index(tail)]
-            if old==source:return
-            edits=[(old,source)]
+            edits=[]
         for anchor,replacement in edits:
             assert code.count(anchor)==1,(name,anchor,code.count(anchor))
             code=code.replace(anchor,replacement)
+        if block:
+            head,tail,source=block
+            assert code.count(head)==1
+            a=code.index(head)
+            b=code.index(tail,a+len(head))
+            if not edits and code[a:b]==source:return
+            code=code[:a]+source+code[b:]
         assert marker in code and ']]>' not in code
         raw=raw[:start+m.start(1)]+code.encode()+raw[start+m.end(1):]
 
@@ -119,5 +124,143 @@ def apply(raw):
   if #shotParts>0 then workspace:BulkMoveTo(shotParts,shotFrames,Enum.BulkMoveMode.FireCFrameChanged) end
  end)
  local fanClock=0''')
+    ])
+    grid=(here/'Nearby.luau').read_text()
+    patch('LabEvents','function Events.candidates(',[
+        ('local function near(s,age,dt,p)',grid+'\nlocal function near(s,age,dt,p)'),
+        ('''    for i=math.max(1,last-math.ceil((MAX_AIR+dt)/INTERVAL)),last do
+        local s=stoneList[i]''','''    local first=math.max(1,last-math.ceil((MAX_AIR+dt)/INTERVAL))
+    local pose=p.body.CFrame
+    local previous=p.lastCFrame or pose
+    local reach=(p.model:GetAttribute("ContactSize") or p.body.Size).Magnitude*.5
+    local _,angle=previous:ToObjectSpace(pose):ToAxisAngle()
+    local indices
+    if math.abs(angle)<2.09 then
+        indices=Events.candidates(stoneList,first,last,now,dt,pose.Position,reach+(pose.Position-previous.Position).Magnitude,true)
+    end
+    for j=indices and 1 or first,indices and #indices or last do
+        local i=if indices then indices[j] else j
+        if i<first or i>last then continue end
+        local s=stoneList[i]'''),
+        ('    local first=1\n    local sleeping=true','''    -- Use the same attribute slots without constructing hundreds of
+    -- different names every frame. Shattering can still change any slot.
+    local names=table.create(COUNT)
+    for i=1,COUNT do names[i]=slot(i) end
+    local first=1
+    local sleeping=true'''),
+        ('local value=rock:GetAttribute(slot(i))','local value=rock:GetAttribute(names[i])')
+    ],block=('-- Ordered candidates','local function near(s,age,dt,p)',grid+'\n'))
+    patch('HazardBurst','local indices=Lab.candidates(',[
+        ('        for i=first,last do\n            local s=stones[i]','''        local indices=Lab.candidates(stones,first,last,now,dt,middle,reach)
+        for j=indices and 1 or first,indices and #indices or last do
+            local i=if indices then indices[j] else j
+            if i<first or i>last then continue end
+            local s=stones[i]''')
+    ])
+    # The zone has an unrelated Part with the same name. Only match scripts.
+    bounds=visibility.split('local function skipDecorativePose',1)[0]
+    arcs=(here/'ZoneArcs.luau').read_text().rstrip()
+    patch('ControlZone','local warningVisible',[
+        ('function ControlZone.start()',bounds+'function ControlZone.start()\n    local warningVisible'),
+        ('\t\tshow(ghost, state.moveIn <= Rounds.control_warning_seconds)','''        local warning=state.moveIn<=Rounds.control_warning_seconds
+        if warning~=warningVisible then
+            warningVisible=warning
+            show(ghost,warning)
+        end'''),
+        ('''		for i, bit in bits do
+			local a = bit.angle + turn
+			local r = zone.radius + math.sin(now * 0.7 + bit.phase) * 8
+			local y = (bit.top and c[2] + zone.half_height or math.max(c[2] - zone.half_height, LOW_LOOP)) + math.sin(now * 1.3 + bit.phase) * 10
+			frames[i] = CFrame.new(c[1] + math.cos(a) * r, y, c[3] + math.sin(a) * r)
+				* CFrame.Angles(bit.spin.X * now, bit.spin.Y * now, bit.spin.Z * now)
+		end
+		workspace:BulkMoveTo(parts, frames, Enum.BulkMoveMode.FireCFrameChanged)''',arcs)
+    ])
+    stage=(here/'StageStones.luau').read_text().rstrip()
+    patch('LabEvents','local function prepareStone(s)',[
+        ('    local function spawnStone(s)','    local function prepareStone(s)'),
+        ('            local e=emitter(prop.Core,"Fire tail"', '''            if not prop.Core:FindFirstChild("Fire tail") then
+            local e=emitter(prop.Core,"Fire tail"'''),
+        ('        end\n        prop:ScaleTo(s.scale)','''                if basalt then basalt=prop:Clone() end
+            end
+        end
+        prop:ScaleTo(s.scale)'''),
+        ('        prop.Parent=workspace\n        s.model=prop','''        return prop
+    end
+    local function spawnStone(s)
+        local prop=s.staged or prepareStone(s)
+        s.staged=nil
+        prop.Parent=workspace
+        s.model=prop'''),
+        ('    local function release(s)\n        if not s.model then return end','''    local function release(s)
+        if s.staged then table.insert(stash,s.staged) s.staged=nil end
+        if not s.model then return end'''),
+        ('    local sleeping=true\n    Run.PreRender:Connect(function()', '    local sleeping=true\n'+stage+'\n    Run.PreRender:Connect(function()'),
+        ('            start=at\n            first=1','            start=at\n            upcoming=1\n            first=1')
+    ])
+    patch('LegendaryTrailEffects','s.mythical=Mythical.supports',[
+        ('    if (s.drawings or s.lavaScale) and skipDecorativePose(s,now,frame) then return end','''    if s.mythical then
+        -- Keep native emitters and the full flight history moving even
+        -- behind the camera. The expensive drawing pass can be skipped.
+        skipDecorativePose(s,now,frame)
+    elseif (s.drawings or s.lavaScale or s.kind=="blossom") and skipDecorativePose(s,now,frame) then return end'''),
+        ('    if kind=="rush_hour" then RushHour.start(s) end','''    s.mythical=Mythical.supports(kind)
+    s.otherPilot=plane and plane.Name~=tostring(game.Players.LocalPlayer and game.Players.LocalPlayer.UserId)
+    if kind=="rush_hour" then RushHour.start(s) end''')
+    ])
+    aura=(here/'CrystalAura.luau').read_text().rstrip()
+    patch('MythicalTrailEffects','local function aura(pixels)',[
+        (' s.emitter.CFrame=frame',' s.emitter.CFrame=frame\n if s.poseSkipped then return end'),
+        ('s.draw(elapsed,s.sample,width,dt,frame,dist,s.previewEye)','s.draw(elapsed,s.sample,width,dt,frame,dist,s.previewEye,s.pixelsPerStud or math.huge)'),
+        ('return function(t,sample,width,dt,now,dist,eye)\n  clock,path,scale,travel=t,sample,width,dist\n  if preview then auraCards((eye or workspace.CurrentCamera.CFrame).Position) else aura() end','''return function(t,sample,width,dt,now,dist,eye,pixels)
+  clock,path,scale,travel=t,sample,width,dist
+  if preview then auraCards((eye or workspace.CurrentCamera.CFrame).Position) else aura(pixels) end'''),
+        ('local function aura()','local function aura(pixels)'),
+        (' local parts,used={},0',' local parts,used={},0\n local moving,poses={},{}\n local batch=folder:IsDescendantOf(workspace)'),
+        ('  o.CFrame,o.Size,o.Color,o.Transparency=cf,size,col,alpha or 0','''  if batch then
+   moving[used],poses[used]=o,cf
+  else o.CFrame=cf end
+  o.Size,o.Color,o.Transparency=size,col,alpha or 0'''),
+        ('  for i=used+1,#parts do parts[i].Transparency=1 end','''  if #moving>0 then
+   workspace:BulkMoveTo(moving,poses,Enum.BulkMoveMode.FireCFrameChanged)
+   table.clear(moving)
+   table.clear(poses)
+  end
+  for i=used+1,#parts do parts[i].Transparency=1 end'''),
+        (' return function(clock,path,scale)\n  local function cube',' return function(clock,path,scale,dt,now,dist,eye,pixels)\n  local function cube'),
+        ('  for j=math.floor(clock*rate)-rate+1,math.floor(clock*rate) do','''  -- Keep the same projected area for the finest dust. Index by birth,
+  -- so a moving tail never changes which grains are represented each frame.
+  local stride=math.clamp(math.floor((.70/(.185*pixels))^2),1,8)
+  if stride%3==0 then stride-=1 end
+  local oldest=math.floor(clock*rate)-rate+1
+  for j=oldest+(-oldest)%stride,math.floor(clock*rate),stride do'''),
+        ('(.055+.13*math.sin(j)^2)*scale,palette','(.055+.13*math.sin(j)^2)*scale*math.sqrt(stride),palette')
+    ],block=('local function aura(pixels)','-- aura() for the hangar',aura+'\n'))
+    patch('MythicalTrailEffects','local previousBend',[
+        # Split each cube exactly as before unless the whole separation is
+        # below one pixel. Parents still wind around the complete path.
+        ('if level<=3 and age>split then','if level<=3 and age>split and d*pixels*3>.85 then'),
+        (' local function draw(cf,size,col,alpha,ball)',' local painted=0\n local function draw(cf,size,col,alpha,ball)'),
+        ('  for i=used+1,#parts do parts[i].Transparency=1 end','  for i=used+1,painted do parts[i].Transparency=1 end\n  painted=used'),
+        ('local function wake(now)\n local length=math.min(LENGTH,travel)','''local previousBend
+local function wake(now,pixels)
+ local length=math.min(LENGTH,travel)'''),
+        (' for _,l in layers do l.o.CFrame=now l.o.Transparency=1-l.opacity end',''' for _,l in layers do l.o.CFrame=now l.o.Transparency=1-l.opacity end
+ -- Still move all four meshes every frame. Only reuse their internal
+ -- bend if even the end of the wake tracks the curve to a fraction
+ -- of a pixel. Always rebuild on a fresh appearance or a camera snap.
+ local endPose=path(length)
+ if pixels<2 and length>=LENGTH and endPose then
+  local relative=now:ToObjectSpace(endPose)
+  if previousBend and clock-previousBend.at<.04 and clock-previousBend.at>0
+      and (relative.Position-previousBend.tail).Magnitude*pixels<.48
+      and (now.LookVector-previousBend.look).Magnitude*length*pixels<.45 then
+   return
+  end
+  previousBend={at=clock,tail=relative.Position,look=now.LookVector}
+ else previousBend=nil end'''),
+        (' return function(t,sample,width,dt,now,dist,camera)\n  clock,path,scale,travel,eye=t,sample,width,dist,camera\n  if #layers>0 then wake(now)',''' return function(t,sample,width,dt,now,dist,camera,pixels)
+  clock,path,scale,travel,eye=t,sample,width,dist,camera
+  if #layers>0 then wake(now,pixels)'''),
     ])
     return raw

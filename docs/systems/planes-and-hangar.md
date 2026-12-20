@@ -7,7 +7,7 @@ Paper** also refolds it. Switching builds with unsaved changes asks first.
 
 ## Where it stands (2026-12-19)
 
-[FlightTest rendering](../../future/update-one/performance/README.md) combines the lab rock panels and avoids updating fully hidden pencil and ash trails. [Paired tests and in-flight limits](../playtests/2026-12-19-shredder.md#object-isolation).
+[FlightTest rendering](../../future/update-one/performance/README.md) combines the lab rock panels and avoids updating fully hidden trail shapes. [Full lobby checks](../playtests/2026-12-19-shredder.md#full-mythical-eruption) also cover the server's nearby rock filter. [Paired tests and in-flight limits](../playtests/2026-12-19-shredder.md#object-isolation).
 
 The [Paper Shredder flight preview](../../future/update-one/paper-shredder/README.md#full-flight) runs on the local pilot in ThreeMaps.
 

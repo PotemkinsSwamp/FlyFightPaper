@@ -14,7 +14,8 @@ end
 
 local function skipDecorativePose(s,now,frame)
     local camera=workspace.CurrentCamera
-    if not camera or s.previewSpeed or game:GetService("VRService").VREnabled then return false end
+    s.pixelsPerStud=math.huge
+    if not camera or s.previewSpeed or game:GetService("VRService").VREnabled then s.poseSkipped=nil s.nextBend=nil return false end
     -- Bound just the sampled path, including the older point needed to
     -- interpolate its tail. A tight box avoids paying for the empty space
     -- ahead of the plane when the whole trail is behind the camera.
@@ -23,10 +24,16 @@ local function skipDecorativePose(s,now,frame)
         local sample=s.history[i]
         local p=sample.frame.Position
         low,high=low:Min(p),high:Max(p)
-        if sample.time<=now-DURATION then break end
+        if not s.mythical and sample.time<=now-DURATION then break end
     end
     local center=(low+high)*.5
     local radius=(high-low).Magnitude*.5+38
+    if s.otherPilot and camera.ViewportSize.Y>1 then
+        local near=(center-camera.CFrame.Position).Magnitude-radius
+        if near>150 then
+            s.pixelsPerStud=camera.ViewportSize.Y/(2*near*math.tan(math.rad(camera.FieldOfView)*.5))
+        end
+    end
     local away=beyondView(camera,center,radius)
     -- Distant smoke already has a 20 Hz update interval. Its last visible
     -- pose can be older than the last position of the flying rocks.
@@ -40,7 +47,7 @@ local function skipDecorativePose(s,now,frame)
         s.poseSkipped=nil
     end
     s.lastCenter,s.lastRadius=center,radius
-    if s.lavaScale and ((frame.Position-camera.CFrame.Position).Magnitude<=180
+    if (s.lavaScale or s.kind=='blossom') and ((frame.Position-camera.CFrame.Position).Magnitude<=180
         or now>=(s.nextBend or 0)) then
         s.smokeCenter,s.smokeRadius=center,radius
     end

@@ -1,6 +1,8 @@
 # Latest FlyFightPaper handoffs
 
-START HERE for [FlightTest rendering](handoff-2026-12-19-update-one-lane-rendering.md).
+START HERE for [Full Mythical match](handoff-2026-12-19-update-one-lane-eruption.md).
+
+Previous [FlightTest rendering](handoff-2026-12-19-update-one-lane-rendering.md).
 
 Previous [Cut to Pieces](handoff-2026-12-19-update-one-lane-shredder-fold.md).
 
