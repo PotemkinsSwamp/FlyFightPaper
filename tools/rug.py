@@ -1051,6 +1051,7 @@ class PlanTown:
                         pt = SPoint(px, pz)
                         if self.road.distance(pt) < 2 or not self.paved.contains(pt) or pt.distance(solid) < 4: continue
                         if self.in_square(px, pz) or self.river.contains(pt) or any(pt.distance(q) < 10 for q in pylons): continue
+                        if any(t["kind"] == "lamp" and math.dist((px, pz), (t["x"], t["z"])) < 12 for t in self.toys): continue  # two streets meeting: one lamp (a tester saw three doubled, 2026-12-20)
                         self.toy("lamp", px, pz, 1.2, 38, math.atan2(tz, tx) + side * math.pi / 2)
         keep = unary_union([self.paved.buffer(4), self.river.buffer(8), solid.buffer(8)] + [l.buffer(5) for l in self.lots] +
                            [d.buffer(9) for d in self.drives] + [q.buffer(6) for _, q, _ in self.site_list] +

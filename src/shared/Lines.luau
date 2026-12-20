@@ -144,7 +144,7 @@ local THINGS = {
 	{ "tube%-tower", "Tube Tower", {} },
 	{ "cardboard%-tube", "cardboard tube", { "{v} got stuck in a cardboard tube" } },
 	{ "paper%-bunting|paper%-chain", "paper chain", { "{v} got tangled in the paper chain" } },
-	{ "tree", "tree", { "{v} got stuck in a tree like a lost kite", "{v} became a new leaf on a tree" } },
+	{ "%f[%a]tree", "tree", { "{v} got stuck in a tree like a lost kite", "{v} became a new leaf on a tree" } }, -- ("tree" as a word of its own: "street-lamp" holds it; a tester 2026-12-20)
 	{ "street%-lamp", "street lamp", { "{v} hugged a street lamp", "{v} didn't see the street lamp" } },
 	{ "bus", "toy bus", { "{v} missed the bus by hitting it" } },
 	{ "car%-|truck|tugboat|rowing", "toy car", { "{v} got caught in traffic", "{v} got run over by a toy car" } },

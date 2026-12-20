@@ -33,6 +33,7 @@ function Spec.run()
 		assert(name == "Milk Carton Tower", tostring(name))
 		assert(Lines.thing("Floor") == "classroom floor" and Lines.thing("WindowWallLower") == "window")
 		assert(Lines.thing("DeskNorth3Base") == "desk" and Lines.thing("tree-bushy12") == "tree")
+		assert(Lines.thing("street-lamp") == "street lamp", "street holds the letters of tree (a tester, 2026-12-20)")
 		for _ = 1, 20 do
 			local line = Lines.death({ kind = "crash", part = "milk-carton-tower/1" }, "you")
 			assert(line:find("^You ") and line:find("Milk Carton Tower") and not line:find("{"), line)

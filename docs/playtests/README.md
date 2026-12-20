@@ -3,6 +3,7 @@
 One note per time Alan played the game, newest first: what he said, and what changed because of it. Alan's word is
 final on these.
 
+- [2026-12-20 A playtester's note: doubled street lamps, and a lamp crash that said "tree"](2026-12-20-a-testers-lamp-notes.md)
 - [2026-12-20 Alan on his phone: the mechanic's sign didn't count as him, Back moves to the right corner; "it plays well"](2026-12-20-alan-on-his-phone.md)
 - [2026-12-19 The Steam game online, 80 ms away: "yes it still feels like our game"](2026-12-19-steam-online-at-80-ms.md)
 - [2026-12-19 A playtester's four notes: a freeze, the ceiling, stats of parts you don't own, Move buttons](2026-12-19-a-testers-four-notes.md)
