@@ -16,14 +16,19 @@ local function count(value)
 end
 local function careerCard(card,row,awards,word,earned)
     local ink=earned and green or blue
-    word(card,row.title,38,42,439,62,53,nil,ink)
-    local ribbon=UI.image(card,"Prize",A.mainmenu.cardWhite,37,114,441,62)
+    word(card,row.title,38,row.fold and 30 or 42,439,62,53,nil,ink)
+    local ribbon=UI.image(card,"Prize",A.mainmenu.cardWhite,37,row.fold and 94 or 114,441,row.fold and 88 or 62)
     ribbon.ScaleType=Enum.ScaleType.Crop
     ribbon.ImageColor3=Color3.fromHex("FFDF8B")
-    word(ribbon,(row.look and row.place.."  /  " or "Planned  /  ")..row.item,14,6,413,48,38,nil,Color3.fromHex("563114"))
+    if row.fold then
+        word(ribbon,row.item.." skin",12,2,417,42,36,nil,Color3.fromHex("563114"))
+        word(ribbon,"+ "..row.fold.." fold effect",12,43,417,40,33,nil,Color3.fromHex("563114"))
+    else
+        word(ribbon,(row.look and row.place.."  /  " or "Planned  /  ")..row.item,14,6,413,48,38,nil,Color3.fromHex("563114"))
+    end
     if earned then
         word(card,"Title earned!",45,198,425,60,48,nil,green)
-        word(card,row.look and "Equip in Looks > "..row.place.."s" or "Cosmetic reserved",45,254,425,50,37)
+        word(card,row.fold and "Equip separately in Looks" or row.look and "Equip in Looks > "..row.place.."s" or "Cosmetic reserved",45,254,425,50,37)
         return
     end
     local function requirement(y,taskName,key,target)

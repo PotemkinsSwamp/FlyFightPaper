@@ -86,11 +86,13 @@ def apply(raw):
         i=code.index(start)
         return code[:i]+code[code.index(end,i):]
     splice('RoundRuntime',lambda s:retire(s,'  elseif action=="devShredder"','  elseif action=="devMintTrial"')
-        .replace('actor.player:GetAttribute("ShredderTrial")','actor.skin=="skin_ink"'))
+        .replace('  if game.PlaceId==0 and Run:IsStudio() and actor.skin=="skin_ink" then return "cut_to_pieces" end\n','')
+        .replace('  if game.PlaceId==0 and Run:IsStudio() and actor.player:GetAttribute("ShredderTrial") then return "cut_to_pieces" end\n',''))
     splice('DevTools',lambda s:retire(s,'{ "Paper Shredder on / off"','{ "Fold a bot (a marked one first)"')
         .replace('    if RunService:IsStudio() and game.PlaceId==0 then task.defer(require,Root.Trial.ShredderFlight) end\n',''))
     splice('PlaneTrails',lambda s:s.replace('if plane:GetAttribute("ShredderOutlet") then nil else forced','forced'))
     splice('CombatEffects',lambda s:s.replace('game.Players.LocalPlayer:GetAttribute("ShredderTrial")','mine and mine:GetAttribute("Skin")=="skin_ink"'))
+    splice("SkinShapes",lambda s:retire(s,"function SkinShapes.shredderCard(view)","function SkinShapes.clear(model)"))
     patch('SkinFit','Shapes.skin_ink=',[
         ('    Shapes=table.clone(Shapes)','''    Shapes=table.clone(Shapes)
     Shapes.skin_ink=require(script.Parent.Parent.Trial.ShredderFlight).shape'''),
@@ -102,10 +104,7 @@ def apply(raw):
 local Shredder=require(Root.Trial.ShredderFlight)'''),
         ('function SkinShapes.step(t, eye, near)','''function SkinShapes.step(t, eye, near)
     Shredder.step(t,eye,near)'''),
-        ('function SkinShapes.clear(model)','''function SkinShapes.shredderCard(view)
-    Shredder.card(view,meshOf)
-end
-function SkinShapes.clear(model)
+        ('function SkinShapes.clear(model)','''function SkinShapes.clear(model)
     Shredder.clear(model)'''),
         ('        attach(part, at[1], shape.motionKind~=nil or', '''        if id=="skin_ink" then Shredder.finish(part) end
         local cutter=id=="skin_ink" and (name:find("Front") or name:find("Rear"))
@@ -143,7 +142,7 @@ function SkinShapes.clear(model)
       Audio.play(mine and mine:GetAttribute("Skin")=="noob_blade" and "old_slash" or "kill")
      end''')])
     # Preserve the original career IDs and let the real profile own the trail.
-    for label in ('Achievements','AwardBoard','AwardNotice'):
+    for label in ('Achievements','AwardBoard','AwardNotice','FlightPass'):
         splice(label,lambda _, label=label: (here.parent/(label+'.luau')).read_text(encoding='utf8'))
     anchor='    items, skinsByTier, soldTrails = freeze(byID), freeze(byTier), freeze(trails)'
     patch('LooksRules','achievement="ink_rush"',[
@@ -183,55 +182,38 @@ function SkinShapes.clear(model)
         ('function Effects.destroy(s)', 'function Effects.destroy(s)\n    if s.closePaper then s.closePaper() end')])
     patch('HangarTrailPreview','trail.effect=="paper_scraps"',[
         ('if trail.effect == "rush_hour"', 'if trail.effect=="paper_scraps" or trail.effect == "rush_hour"')])
-    anchor='local function printCard(ctx,card,item,slot,mystery)'
-    def print_card(code):
-        start=code.index(anchor)+len(anchor)
+    # A single approved print sheet replaces the viewport and temporary UI shapes.
+    import json,hashlib
+    image=json.loads((here.parent/'assets/registry.json').read_text())['images']['Shredder/ShredderPrints.png']
+    assert hashlib.sha256((here/'ShredderPrints.png').read_bytes()).hexdigest()==image['sha256']
+    def binder(code):
+        fn='local function printCard(ctx,card,item,slot,mystery)'
+        start=code.index(fn)+len(fn)
         end=code.index('    local sheet,cell,offset',start)
-        return code[:start]+'''
-    if item.id=="skin_ink" then
-        local view=Instance.new("ViewportFrame")
-        view.Name="ShredderCard"
-        view.Position=UDim2.fromOffset(24,14)
-        view.Size=UDim2.fromOffset(238,120)
-        view.BackgroundTransparency=1
-        view.ZIndex=3
-        view.Parent=card
-        task.defer(require(script.Parent.SkinShapes).shredderCard,view)
-        return
-    end
-    if item.id=="trail_ink" then
-        local mat=ctx.ui.image(card,"ScrapMat",Art.preview,23,16,240,120)
-        mat.ScaleType=Enum.ScaleType.Stretch
-        mat.ImageColor3=Color3.fromRGB(45,132,174)
-        mat.ZIndex=2
-        -- A hard crease on each piece keeps the scraps readable at thumbnail size.
-        for i,p in {{37,65,40,14,-32},{61,34,29,12,19},{69,88,22,9,-9},
-            {103,61,60,22,23},{135,31,24,10,-28},{149,87,37,14,-32},
-            {181,46,52,19,-47},{202,78,23,11,28}} do
-            for depth=1,0,-1 do
-                local cut=Instance.new("Frame")
-                cut.Name=if depth==1 then "Shadow" else "Cut"
-                cut.BorderSizePixel=0
-                cut.Position=UDim2.fromOffset(23+p[1]-p[3]/2+2*depth,16+p[2]-p[4]/2+4*depth)
-                cut.Size=UDim2.fromOffset(p[3],p[4])
-                cut.BackgroundColor3=if depth==1 then Color3.fromRGB(17,49,86) else Color3.fromRGB(255,252,238)
-                cut.Rotation=p[5]
-                cut.ZIndex=4-depth
-                cut.Parent=card
-                if depth==1 then continue end
-                local crease=Instance.new("UIGradient")
-                local light,shade=Color3.new(1,1,1),Color3.fromRGB(162,200,221)
-                crease.Color=ColorSequence.new({ColorSequenceKeypoint.new(0,light),
-                    ColorSequenceKeypoint.new(.42,shade),ColorSequenceKeypoint.new(.45,light),
-                    ColorSequenceKeypoint.new(1,Color3.fromRGB(232,240,255))})
-                crease.Rotation=if i%2==0 then 18 else 155
-                crease.Parent=cut
-            end
-        end
-        return
-    end
-'''+code[end:]
-    splice('HangarCustomize',print_card)
+        code=code[:start]+'\n'+code[end:]
+        index='local printIndex={'
+        code=re.sub(r'    \["(?:skin_ink|trail_ink|cut_to_pieces)"\]=[^\n]+\n','',code)
+        rows=''.join('    ["%s"]={"rbxassetid://%s",%s,2},\n'%(key,image['id'],2+340*i)
+            for i,key in enumerate(('skin_ink','trail_ink','cut_to_pieces')))
+        return code.replace(index+'\n',index+'\n'+rows)
+    splice("HangarCustomize",binder)
+    patch("HangarCustomize",'name="Cut to Pieces"',[
+        ('    {id="oof",name="Oof!"','''    {id="cut_to_pieces",name="Cut to Pieces",source="Eclipse Reaper",note="Steel rollers grab the plane and shred it."},
+    {id="oof",name="Oof!"'''),
+        ('if fold and not secret then','''if chosen=="skin_ink" then
+            note=if owned then "Includes Cut to Pieces. Choose it in Fold Effects." else "5,000 folds and 75 matches with 15+ folds. Includes Cut to Pieces."
+        elseif fold and not secret then''')])
+    patch("PlaneDeaths",'id=="cut_to_pieces" then 2.18',[
+        ('local stop=if id=="oof"','local stop=if id=="cut_to_pieces" then 2.18 elseif id=="oof"'),
+        ('if (id=="oof" or id=="moofo"', 'if (id=="cut_to_pieces" or id=="oof" or id=="moofo"'),
+        ('time=if id=="oof" then .89', 'time=if id=="cut_to_pieces" then .69 elseif id=="oof" then .89'),
+        ('elseif id=="oof" then\n                local poseTime','''elseif id=="cut_to_pieces" then
+                local phase=if finished then .69 else t
+                at=Vector3.new(0,-1.5-4*math.clamp(phase-.6,0,1),0)
+                dist=math.max(11.5,span*.62)+3*math.clamp(phase-.92,0,1)
+                tilt=-.26
+            elseif id=="oof" then
+                local poseTime''')])
     patch('HangarCustomize','label="Earn Inkstorm"',[
         ('        elseif selected.passStage then', '''        elseif selected.achievement=="ink_rush" then
             label="Earn Inkstorm"

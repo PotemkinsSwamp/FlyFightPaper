@@ -36,7 +36,7 @@ A.rows={
         task="Matches won",key="careerWins",goal=150,feat="Free-for-all wins",stat="ffaWins",times=25},
     {id="nova_rush",title="Starbreaker",prize="trail_nova",item="Supernova",place="Trail",
         task="Matches finished",key="careerMatches",goal=500,feat="Matches with a 5-fold streak",stat="streakFive",times=50},
-    {id="ink_legend",title="Eclipse Reaper",prize="skin_ink",item="Paper Shredder",place="Skin",look=true,
+    {id="ink_legend",title="Eclipse Reaper",prize="skin_ink",item="Paper Shredder",place="Skin",look=true,fold="Cut to Pieces",
         task="Planes folded",key="careerFolds",goal=5000,feat="Matches with 15+ folds",stat="fifteenFolds",times=75},
     {id="crown_legend",title="Sky Sovereign",prize="skin_crown",item="Royal Riot",place="Skin",
         task="Matches won",key="careerWins",goal=300,feat="Free-for-all wins",stat="ffaWins",times=75},

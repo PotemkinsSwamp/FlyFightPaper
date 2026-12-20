@@ -53,6 +53,31 @@ return function()
         send({kind="lookUnlock",lookID=skin})
         check(skin,effect)
     end
+    -- The Legendary career set is never awarded by a chest or a purchase.
+    local cut="cut_to_pieces"
+    local shred=schema.defaults(catalog)
+    shred.looks.owned.trail_ink=true
+    attach(shred)
+    choose(cut,"effect_locked")
+    shred.extensions={awards={counts={},earned={ink_legend=true},wear=""}}
+    attach(shred)
+    assert(looks.owns(record.Data,"skin_ink") and pass.foldSet(record.Data)[cut])
+    assert(pass.foldEffect(record.Data)=="classic")
+    choose(cut)
+    attach(record.Data)
+    assert(pass.foldEffect(record.Data)==cut)
+    send({kind="lookWear",slot="skin",lookID="skin_ink",planes={"loadout1"}})
+    choose("classic")
+    assert(record.Data.looks.worn.loadout1.skin=="skin_ink")
+    attach(record.Data)
+    assert(pass.foldEffect(record.Data)=="classic")
+    choose(cut)
+    send({kind="lookWear",slot="skin",lookID="",planes={"loadout1"}})
+    assert(pass.foldEffect(record.Data)==cut)
+    local existing=schema.defaults(catalog)
+    existing.looks.owned.skin_ink=true
+    attach(existing)
+    assert(pass.ownsFold(record.Data,cut) and pass.foldEffect(record.Data)=="classic")
     local fresh=schema.defaults(catalog)
     fresh.chests.stock.golden_star=2
     attach(fresh)
@@ -91,5 +116,5 @@ return function()
     assert(not pass.ownsFold({looks={owned={spirit_wake=true,toybox_wind_up_rex=true}}},"soul_snare"))
     assert(pass.foldEffect({extensions={foldChoice="oof"}})=="classic")
     store:detach(id)
-    return "8 existing + 8 new, rejoin, chest, duplicate, loadout, season rollover, pass and locked choices OK"
+    return "Shredder skin, standalone effect, Classic, 8 existing + 8 new, rejoin, chest, duplicate, loadout, season rollover, pass and locked choices OK"
 end

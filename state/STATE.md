@@ -2,12 +2,12 @@
 
 ## Since Alan last checked
 
-- [Paper Shredder](../docs/playtests/2026-12-19-shredder.md#material-and-standalone-trail) has its approved finish in ThreeMaps. Inkstorm earns [Paper Scraps](../future/update-one/paper-shredder/README.md#inkstorm-trail). The [last fold print and vote fix](../docs/playtests/2026-12-19-shredder.md#last-credited-fold-and-the-vote) are saved. Try Paper Scraps alone, then equip Paper Shredder in Looks > Skins.
+- [Paper Shredder and Cut to Pieces](../docs/playtests/2026-12-19-shredder.md#selectable-cut-to-pieces) unlock together and equip separately. The three Looks cards are uploaded. Inkstorm earns [Paper Scraps](../future/update-one/paper-shredder/README.md#inkstorm-trail). The [last fold print and vote fix](../docs/playtests/2026-12-19-shredder.md#last-credited-fold-and-the-vote) are saved. Try Paper Scraps alone, then equip Paper Shredder in Looks > Skins.
 - [ThreeMaps and pre-beta comparison](../docs/playtests/2026-12-20-parity.md) passed against the last committed input. Six newer menu edits await the next refresh. All 75 tests match. Eight original expectations differ on purpose. The revised checks passed.
 - Run the [comparison](../future/update-one/assets/PARITY.md) on future refreshes. New differences require review.
 - [Performance work is deferred](../docs/decisions/2026-12-20-prebeta-refresh.md). Keep the [last measurements](../docs/playtests/2026-12-20-room-timing.md) for when Alan resumes it. The steady 60 FPS target is still open.
 
-- [Paper Shredder](../docs/playtests/2026-12-19-shredder.md) is saved in ThreeMaps. Eclipse Reaper unlocks the skin. Try Fold a bot. Review Cut to Pieces and the shredder sound. [Meteor and trail changes](../docs/playtests/2026-12-19-shredder.md#object-isolation) are saved. [Full Mythical tests](../docs/playtests/2026-12-19-shredder.md#full-mythical-eruption) still miss 60 FPS. [Distant effects](../docs/playtests/2026-12-19-shredder.md#distant-trail-comparison) now use cheaper draws. [Runtime research](../future/update-one/performance/RESEARCH.md) covers idle RAM, map storage and the next paired tests.
+- [Paper Shredder](../docs/playtests/2026-12-19-shredder.md) is saved in ThreeMaps. Eclipse Reaper unlocks the skin. Try Fold a bot. Review the scoring sound. [Meteor and trail changes](../docs/playtests/2026-12-19-shredder.md#object-isolation) are saved. [Full Mythical tests](../docs/playtests/2026-12-19-shredder.md#full-mythical-eruption) still miss 60 FPS. [Distant effects](../docs/playtests/2026-12-19-shredder.md#distant-trail-comparison) now use cheaper draws. [Runtime research](../future/update-one/performance/RESEARCH.md) covers idle RAM, map storage and the next paired tests.
 
 - [Toybox finale](../docs/playtests/2026-12-19-toybox-polish.md) now uses the measured skin sizes, animated sets and matching mystery silhouettes. Test the final stages in Flight Pass. Foreground and phone performance remain open.
 

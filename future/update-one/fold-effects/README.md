@@ -14,7 +14,7 @@ In the main menu, open Free Stage 35 or Premium Stage 45 in Flight Pass to equip
 
 ## Cut to Pieces
 
-In the local ThreeMaps trial, choose Dev > Match > Paper Shredder on / off and then Fold a bot. The [effect](CutToPieces.luau) takes the defeated aircraft into a counter-rotating pair of cutting drums. It reuses the approved roller geometry. Less detailed folds use round drums. The attacker's effect wins a credited fold. A solo crash shows the pilot's own finish. Only a credited fold against another pilot gets the scoring cue. See the [trial instructions](../paper-shredder/README.md#full-flight) and [test results](../../../docs/playtests/2026-12-19-shredder.md#cut-to-pieces).
+In ThreeMaps equip Cut to Pieces under Hangar > Customize > Looks > Fold Effects, then use Dev > Match > Fold a bot. Any Paper Shredder owner can equip this with any skin. The [effect](CutToPieces.luau) takes the defeated aircraft into a counter-rotating pair of cutting drums. It reuses the approved roller geometry. Less detailed folds use round drums. The attacker's effect wins a credited fold. A solo crash shows the pilot's own finish. Only a credited fold against another pilot gets the scoring cue. See the [trial instructions](../paper-shredder/README.md#full-flight) and [test results](../../../docs/playtests/2026-12-19-shredder.md#cut-to-pieces).
 
 The game mixes a short section of the free Pro Sound Effects [paper shredder](https://create.roblox.com/store/asset/9125724589) with the existing [paper tear](https://create.roblox.com/store/asset/9125724621). Run `python -B future/update-one/fold-effects/check.py --shredder` at the desk. Repeat with `--low`.
 

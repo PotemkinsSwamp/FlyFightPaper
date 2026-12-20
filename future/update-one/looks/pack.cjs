@@ -36,7 +36,7 @@ for(let y=0;y<h;y++) for(let x=0;x<w;x++){
  paper.push({a:clamp(a),rim:.85*Math.max(0,a-inner)/255,light:1+.7*(creases.data[i]/mid-1)})
 }
 const compose = require("./foregrounds.cjs")
-const cache = new Map([["layers",compose("layers")],["flights",compose("flights")]])
+const cache = new Map()
 function place(out,index,[file,x0,y0,x1,y1,quarterTurn]){
  if(!cache.has(file))cache.set(file,load(path.resolve(here,file)))
  const src=cache.get(file)
@@ -63,8 +63,22 @@ function place(out,index,[file,x0,y0,x1,y1,quarterTurn]){
   out.data[o+3]=a
  }
 }
+module.exports = function strip(sources) {
+ const atlas=new PNG({width:1024,height:stepY})
+ sources.forEach((src,i)=>{
+  const key="source"+i
+  cache.set(key,src)
+  place(atlas,i,[key,0,0,src.width,src.height])
+  cache.delete(key)
+ })
+ return PNG.sync.write(atlas)
+}
+if(require.main===module){
+cache.set("layers",compose("layers"))
+cache.set("flights",compose("flights"))
 for(const [name,items] of Object.entries(plans)){
  const atlas=new PNG({width:1024,height:Math.ceil(Object.keys(items).length/3)*stepY})
  Object.values(items).forEach((row,i)=>place(atlas,i,row))
  fs.writeFileSync(path.join(here,name+".png"),PNG.sync.write(atlas))
+}
 }

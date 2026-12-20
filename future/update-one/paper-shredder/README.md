@@ -6,7 +6,11 @@ The [measured](measure.html) wing and [complete plane](full.html) use the [appro
 
 ## Full flight
 
-In Hangar > Customize > Looks, equip Paper Shredder under Skins and Paper Scraps under Trails on the same loadout. Both are Legendary in this trial. The [achievement rules](../ACHIEVEMENTS.md#career-goals) restore both rewards for Eclipse Reaper. The all-unlocked Studio account can try the pair immediately. No developer overlay or forced trail. The skin carries the Cut to Pieces effect and scoring cue during the trial.
+In Hangar > Customize > Looks, equip Paper Shredder under Skins and Paper Scraps under Trails on the same loadout. Both are Legendary in this trial. The [achievement rules](../ACHIEVEMENTS.md#career-goals) restore both rewards for Eclipse Reaper. The all-unlocked Studio account can try the pair immediately. No developer overlay or forced trail. Ownership unlocks Cut to Pieces under Fold Effects. Equip it on any skin or take it off to return to Classic. The scoring sound still belongs to the skin.
+
+## Looks images
+
+The three [card prints](ShredderPrints.png) use a single approved Roblox image. The [editable layers](prints.cjs) reuse the stock texture, menu plane, torn edge and crease masks. With the [Looks dependencies](../looks/README.md#card-art) and the approved stock in the sibling Vault/Shredder directory, run `node future/update-one/paper-shredder/prints.cjs` from the repo root. The binder checks the source fingerprint and draws the registered rectangles in the normal Looks book. [Selection and replay tests](../../../docs/playtests/2026-12-19-shredder.md#selectable-cut-to-pieces).
 
 The [binder](integrate.py) connects the [skin](Flight.luau) to SkinFit and SkinShapes. The normal appearance owns the hull, both wing assemblies and both pairs of cutters. Only the rollers and moving paper need animated joints. Keep the original loadout's weapon, booster and hit shapes. The [paper module](Intake.luau) samples appearances in the match until the pilot earns a fold. The server then snapshots the victim's skin and team into LastFoldPrint. Both intakes and new scraps use it until the next credited fold. The value survives a new plane and clears at the next round. Right and left intakes run half a cycle apart. The outlet changes prints one tooth later and retiring shreds keep their own print. For authoring see [hull](hull.py), [dimensions](Hull.json), [wing measurements](index.json) and [assembly](assemble.py).
 

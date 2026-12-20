@@ -47,27 +47,6 @@ function Skin.fit(o)
     return {placed=layout(origin,k),wings={},guns={},boosters={},offsets={}}
 end
 
--- Reuse the uploaded pieces and mesh cache for the small Legendary card.
-function Skin.card(view,meshOf)
-    local camera=Instance.new("Camera")
-    camera.FieldOfView=30
-    camera.CFrame=CFrame.lookAt(V(12,32,-10),Vector3.zero,Vector3.yAxis)
-    camera.Parent=view
-    view.CurrentCamera=camera
-    view.Ambient=Color3.fromRGB(180,180,195)
-    view.LightDirection=V(-.4,-1,.6)
-    for name,at in layout(C(-center),1) do
-        local src=meshOf(Skin.shape.pieces[name].mesh)
-        if not view.Parent or not src then return end
-        local part=src:Clone()
-        part.CFrame,part.Size=at[1],at[2]
-        part.Anchored=true
-        part.Color=Color3.new(1,1,1)
-        feed.finish(part)
-        part.Parent=view
-    end
-end
-
 function Skin.clear(model)
     local s=live[model]
     if not s then return end

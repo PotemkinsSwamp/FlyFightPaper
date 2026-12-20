@@ -123,7 +123,7 @@
     "Desk vote, transition, map telemetry, career goals, pass rewards and bonuses": {
       "server/RoundRuntime": [
         "b9c3ceebadf48bcf25106c79193f3a0368045ba0e48d2d21598f9de62a647bd0",
-        "bf8a15071812f7bb17bf9b4c8adfc116124369df0e93833ef1e6ab0853c11a39",
+        "185c5f8255e76e154b1a35ef790d52d284df2f54a23e0a5d4feefb6c6a5495bb",
         "ModuleScript"
       ],
       "server/VoteRings": [
@@ -271,7 +271,7 @@
       ],
       "client/SkinShapes": [
         "3c1c7c48f3ca08f749b2a8794c751d13756f4ca0d416e2ca995d5acb17777506",
-        "0cc3c6ee72cda9d1b45f83c0763b6130ae2fa2e08a7fff9893ac3e8ca96eda45",
+        "fc38120247dca773023a311fb79788764035531b3414a6ea96b3ce139fee21bc",
         "ModuleScript"
       ]
     },
@@ -332,7 +332,7 @@
       ],
       "client/HangarCustomize": [
         "6cb6c3d8c497b6a508bfa1d2911604ef08ec3ff2a33a0d4fb997f162cc0531ee",
-        "8f53ba1900b387a63a3cb2cdcf32ebae67c959eeaf656d5c30dd8cf6c2c72c79",
+        "9bd516ea56f38cbdbb63d3c13906ff3c227971fa480dc76076394a78a4a3f743",
         "ModuleScript"
       ],
       "client/HangarTrailPreview": [
@@ -398,7 +398,7 @@
     "Signature folds, camera, attribution and replay": {
       "client/PlaneDeaths": [
         "b8dcfb65d3ab4ca9b5bff734ccf369666c10885147bd2f51541c0ccbdd60e6fb",
-        "41ee525bfaa3ee9efb1dcbe2da705ffd9fcd24cb4f676bf8f3ea12a58592b705",
+        "7d3155635d9fb803a913871cda7bb148608a1878cef2bca3d35384220b4680d9",
         "ModuleScript"
       ],
       "client/FoldCam": [
@@ -499,12 +499,12 @@
     "Achievements, profile, album, practice identity, prestige and rank presentation": {
       "client/AwardBoard": [
         null,
-        "f11ef94d882dd1bee5b9ab239a3724e5b106e442b79a131b8a2c23b2cafd8b9e",
+        "0bd2c8be06720ccbf782b9382da2af0b4b67ef0af8ea929583562a830d81f0da",
         "ModuleScript"
       ],
       "client/AwardNotice": [
         null,
-        "7af3585aa0a1d23bd0fcee916f732a6fa63f480410b53bd91d1c02fdaa37de9c",
+        "c96ba31408c64ccb60ed2221ce1b7364b2d3e685c04bea748de68b15febc8c5b",
         "ModuleScript"
       ],
       "client/BadgeShelf": [
@@ -685,7 +685,7 @@
       ],
       "trial/Achievements": [
         null,
-        "cefc4a3ea88f2c6cc9a05b7078b82f8808e31ea2bfa220914dd98ca5b0cb253d",
+        "e3a3fa988bb8acdd1fdea14330ce770174472d5d74bcb7f456d0af8f830740ce",
         "ModuleScript"
       ],
       "trial/PassCatalogue": [
@@ -695,7 +695,7 @@
       ],
       "trial/FlightPass": [
         null,
-        "b0977f9bf695df41fa4a4be6ac441cc3909f82d80e5283dbd07f0236819c48fa",
+        "4b2de913254250554525ce06b4a381ec1d5f26feb61b8bf10cae7024dd3e3be8",
         "ModuleScript"
       ],
       "trial/PassTitles": [
@@ -854,7 +854,7 @@
       ],
       "trial/ShredderFlight": [
         null,
-        "d0c528c83f28e31394f5bccd9d1e159658b9666efee632f4c7eb2cf7ded30316",
+        "e1a7d59b092246aeb76d37cefc45f491b86dbd2967442f1fa221510acb36638a",
         "ModuleScript"
       ],
       "trial/Shredder": [

@@ -1,6 +1,8 @@
 # Latest FlyFightPaper handoffs
 
-START HERE for [Last fold print and the voting camera](handoff-2026-12-20-update-one-lane-shredder-vote.md).
+START HERE for [Independent Cut to Pieces selection](handoff-2026-12-20-update-one-lane-shredder-reward.md).
+
+Previous [Last fold print and the voting camera](handoff-2026-12-20-update-one-lane-shredder-vote.md).
 
 Previous [Equipped Paper Shredder](handoff-2026-12-20-update-one-lane-shredder-loadouts.md).
 
