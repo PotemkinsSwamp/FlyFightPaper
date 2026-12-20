@@ -54,7 +54,7 @@ Start with the [milestone lineup](TOYBOX-PROPOSAL.md), [current sheet](album/Mil
 
 ### 05 | Test Update 1 as a whole
 
-- [ ] Recheck the [15 FPS Studio baseline](../../docs/playtests/2026-12-19-shredder.md#frame-rate) in focused and standalone clients. Compare graphics time in the same scene and graphics mode before reducing weather density.
+- [ ] Follow the [focused flight measurements](../../docs/playtests/2026-12-19-shredder.md#focused-flight-follow-up). Isolate distant moving scenery, hangar updates and other aircraft in a fixed view. Compare with standalone before changing the weather.
 
 - [x] [ThreeMaps test](../../docs/playtests/2026-12-19-update-one-integration.md) with one client and eleven bots. Check the full timer, a repeat map vote and the switch from Classroom City to Science Lab. Compare awards across the vote.
 - [x] Verify seven simulated reconnects, settlement retries, both tracks, retained cosmetics and [boost rollover](../../docs/decisions/2026-12-19-pass-boosts.md) on copied records.
