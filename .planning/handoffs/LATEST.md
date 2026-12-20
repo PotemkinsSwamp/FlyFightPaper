@@ -17,11 +17,11 @@ Previous (marketing): [three clips final, page music next](handoff-2026-12-16-15
 
 [First Fold trails saved](handoff-2026-12-09-1629-trails-lane-first-fold-saved.md). Cloud version 1623 includes Dragon gold and ash, unpublished. Next check ordinary equipment with two players.
 
-[Current beta handoff](handoff-2026-12-19-2112-beta-lane-deals-on-sale-group-bug-button-telemetry-next.md)
+[Current beta handoff](handoff-2026-12-19-2230-beta-lane-feedback-button-testers-fixes-ceiling-with-astra-next.md)
 
-★ START HERE (beta): goal: the beta is ready to open to strangers. Live is version 2260 (2026-12-19, 19:55), whole; Alan tried both bug fixes in the real game: both work. The seven weekly deals are on sale and switched on in First Fold, waiting for his next publish (he isn't publishing yet). **Next, his list: weigh putting the game under a group, for his ruling; a bug report button whose comments an agent can sort; the telemetry proven readable (needs his analytics key); the content rating form.** Never roll back. Holds: uploads, publish, place saves, moving the game or account settings, the testers' list, prices and new products, new mechanics; never press a Robux button.
+★ START HERE (beta): goal: the beta is ready to open to strangers. Live is version 2262 (2026-12-19, 20:39). First Fold is whole and ahead of it: the Feedback button, stats for parts you don't own, Move buttons on phones, a first try at ceiling tiles; he may publish. **Next: a good ceiling texture, made with Astra (his words: the first tiles are "not great"); then the phone items, the telemetry proven, the content rating form.** The game stays on his account. Never roll back. Holds: uploads, publish, place saves, account settings, the testers' list, prices and new products, new mechanics; never press a Robux button.
 
-Previous (beta): [both live bugs fixed, phone vote cards next](handoff-2026-12-19-1932-beta-lane-two-live-bugs-fixed-phone-vote-cards-next.md)
+Previous (beta): [the deals on sale; group, bug button, telemetry next](handoff-2026-12-19-2112-beta-lane-deals-on-sale-group-bug-button-telemetry-next.md)
 
 ★ START HERE (skins, small fixes): [Race Car and Shark Jet have their shadow back, skins that load in flight sit right](handoff-2026-12-16-0403-skins-lane-shadow-and-in-flight-skins-fixed.md). Next: one look in First Fold when main is next synced there. Holds: code into First Fold, saves, publishing.
 

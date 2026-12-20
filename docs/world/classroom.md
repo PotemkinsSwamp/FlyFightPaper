@@ -15,7 +15,7 @@ old look from the same spots; Alan saved and published it).
 The place's Lighting style is Realistic. In a match `RoomLook` lights the room from above, as its ceiling lights
 would (the sun stands almost overhead, soft-edged, with a bright fill: Alan's second flight found a low window sun
 "so dark everywhere", [playtest](../playtests/2026-12-13-match-look-first-flight.md)), the ceiling lamps' panels
-shine, the ceiling glows faintly, warm haze, glow (no window sun shafts: Alan, 2026-12-13), soft dark strips at
+shine, the ceiling glows faintly and has tile strips every 70 studs (first try, 2026-12-19; a better texture is [to be made with Astra](../plan/BETA-ROADMAP.md)), warm haze, glow (no window sun shafts: Alan, 2026-12-13), soft dark strips at
 the foot of the 46 town buildings (Roblox has no ambient occlusion), a far-only focus blur that steps aside for the
 fold cam's and cutscenes' own, a light vignette, lamp pools with shadows along the air ducts, and the desk hangars
 lit inside like the desk outside: they cast no shadow (Alan, 2026-12-14: a hard line at the mouth, then a lamp glow
