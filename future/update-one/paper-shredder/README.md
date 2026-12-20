@@ -14,7 +14,7 @@ The [flight script](Flight.luau) fits to the local appearance, follows the launc
 
 ## Inkstorm trail
 
-In Hangar > Customize > Looks > Trails, Paper Scraps sits in Legendary. The locked page shows the actual goal. Equip or remove it on the current loadout after earning it. The same paper renderer runs in the book and on flying planes. Each plain trail uses two reusable meshes. The local skin switch takes over the outlet while paired, then hands it back when disabled.
+In Hangar > Customize > Looks > Trails, Paper Scraps sits in Legendary. The locked page shows the actual goal. Equip or remove it on the current loadout after earning it. The same paper renderer runs in the book and on flying planes. Each plain trail uses two reusable meshes. Six strips per mesh form creased wing sections. The outer pieces peel away, then the center seam separates while the other strips flutter past. The [flight checks](FeedChecks.luau) cover both halves in a bank. The local skin switch takes over the outlet while paired, then hands it back when disabled.
 
 ## Finish and trail review
 

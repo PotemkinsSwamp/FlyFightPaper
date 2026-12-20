@@ -68,6 +68,58 @@ local function ink(item,print)
     item.sheet.TextureID=print.texture
     item.sheet:SetAttribute("Print",print.id)
 end
+local function smooth(x)
+    x=math.clamp(x,0,1)
+    return x*x*(3-2*x)
+end
+
+-- Six of the existing nine strips can still be read as the two folded
+-- halves of a dart. The cuts on adjoining pieces share a ragged edge.
+local function cutFold(v,lane)
+    local side=if lane<3 then -1 else 1
+    local panel=lane%3
+    local edge=panel+(if v.x-lane>.42 then 1 else 0)
+    local t=math.clamp(math.round(v.z*10)/10,0,1)
+    local z=(t-.5)*3.65
+    local span=t*(1.78+.1*t)
+    local x,y=0,.64*t
+    if edge==1 then
+        x,y=.31*t,-.16*t
+    elseif edge==2 then
+        x,y=span*(.60+.065*math.sin(42*t+side)),.04*t
+    elseif edge==3 then
+        x,y=span,.15*t
+        z-=.40*t
+    end
+    if edge==0 then z-=.57*t end
+    v.fold=V(side*x,y,z)
+    v.panel=lane+1
+end
+
+-- The outer cut tears away first. Keep each folded half together as
+-- it rolls, then let the two sides peel away from the center seam.
+local function tear(frames,poses,scale,sign,time)
+    local age=(time*.69+(if sign<0 then .25 else 0))%1
+    local amount=smooth(age*10)*(1-smooth((age-.76)/.24))
+    local split=smooth((age-.46)/.46)
+    local travel=age*18
+    local k=math.floor(travel/1.04)
+    local root=poses[k]:Lerp(poses[k+1],travel/1.04-k)
+        *C(sign*(.34+age*1.36)*scale,(-.34-1.22*age)*scale,0)
+        *R(1.14+.22*math.sin(age*7),sign*(.38+age*.46),sign*(.18+age*.44))
+    for half=0,1 do
+        local side=if half==0 then -1 else 1
+        local wing=root*C(side*(.014+split*1.75)*scale,side*.52*split*scale,0)
+            *R(side*split*2.4,side*split*.86,-side*(.08+split*2.72))
+        local peel=smooth((age-(if side==sign then .14 else .36))/.5)
+        frames[half*3+1]=wing
+        frames[half*3+2]=wing
+        frames[half*3+3]=wing*C(side*peel*scale,-.65*peel*scale,peel*.8*scale)
+            *R(.98*peel,side*peel*.63,side*peel*2.45)
+    end
+    return scale*amount
+end
+
 -- One phase drives the teeth and both optional feeds, even at low FPS.
 local function loadPaper(name,parent)
     local mesh=assert(assets:CreateEditableMeshAsync(Content.fromUri(library[name]),{FixedSize=true}),"Paper mesh unavailable: "..name)
@@ -89,7 +141,10 @@ local function loadPaper(name,parent)
         local edge=math.abs(pt.X)
         local sign=if pt.X>0 then 1 else -1
         local bite=if edge<.125 or (edge>.375 and edge<.625) then 0 elseif edge<.375 then sign else -sign
-        table.insert(bend,{id=id,x=pt.X,h=pt.Y,z=pt.Z,cut=bite})
+        local v={id=id,x=pt.X,h=pt.Y,z=pt.Z,cut=bite}
+        local lane=math.floor(pt.X+.03)
+        if name=="TrailSample" and lane<6 then cutFold(v,lane) end
+        table.insert(bend,v)
     end
     return {mesh=mesh,sheet=sheet,points=bend,paperUV=paperUV}
 end
@@ -98,10 +153,6 @@ local alignment=C(0,axle,0)*R(0,0,.092)
 local cutRadius=.49
 local contact=math.asin(.42/cutRadius)
 local meet=axle+cutRadius*math.cos(contact)
-local function smooth(x)
-    x=math.clamp(x,0,1)
-    return x*x*(3-2*x)
-end
 
 -- The nose stays in the nip. Roll the folded wings over the crown of the
 -- cutter, then split adjacent strips toward opposite sides of the throat.
@@ -150,6 +201,7 @@ local function motion(shell)
     -- down the actual flight path, including bank and changes of heading.
     local path={}
     local poses={}
+    local frames={}
     local function track(cf,dt,size)
         scale=size
         if not path[1] or dt>.23 or (path[1].Position-cf.Position).Magnitude>27*scale then
@@ -183,8 +235,14 @@ local function motion(shell)
         local sign=side.side
         item.sheet.CFrame=mouth
         item.sheet.Transparency=0
+        local foldSize=if not shell then tear(frames,poses,scale,sign,time) else 0
         for _,v in item.points do
+            if not shell and v.fold then
+                mesh:SetPosition(v.id,frames[v.panel]*(v.fold*foldSize))
+                continue
+            end
             local lane=math.floor(v.x+.03)
+            if not shell then lane=(lane-6)*3+1 end
             local width=v.x-lane-.42
             local u=v.z
             local seed=lane*2.39996+sign*.82
