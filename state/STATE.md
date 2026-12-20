@@ -2,7 +2,7 @@
 
 ## Since Alan last checked
 
-- [Paper Shredder](../docs/playtests/2026-12-19-shredder.md) is saved in ThreeMaps. Dev > Match > Paper Shredder on / off enables the local trial. Try Fold a bot. Review Cut to Pieces and the shredder sound. Low frame rate remains open.
+- [Paper Shredder](../docs/playtests/2026-12-19-shredder.md) is saved in ThreeMaps. Dev > Match > Paper Shredder on / off enables the local trial. Try Fold a bot. Review Cut to Pieces and the shredder sound. [Meteor and trail changes](../docs/playtests/2026-12-19-shredder.md#object-isolation) are saved. Busy lab flights still dip below 60 FPS.
 
 - [Toybox finale](../docs/playtests/2026-12-19-toybox-polish.md) now uses the measured skin sizes, animated sets and matching mystery silhouettes. Test the final stages in Flight Pass. Foreground and phone performance remain open.
 
@@ -18,6 +18,8 @@
 [Backlog 05](../future/update-one/BACKLOG.md) is in progress. Keep the [release gates](../future/update-one/INTEGRATION.md) open. Use science-lab/FlightTest/ThreeMaps-FlightTest.rbxlx only. Play starts with a disposable account. First Fold is unchanged.
 
 ## Waiting on Alan
+
+- Fly through a crowded eruption and across Snow Day with FlightTest in front. Check turns past trails and the busiest views.
 
 - Try the three maps and watch the desk return, winner announcement and handoff into the next room. Compare the lab entrance and the return to Snow Day.
 - Check the [five prints](../docs/playtests/2026-12-19-pass-preview.md) in Flight Pass. Hover on Premium 40 for Jack Attack.

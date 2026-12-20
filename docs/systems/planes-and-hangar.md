@@ -5,7 +5,9 @@ A plane is four parts (nose, wings, body, tail) plus weapons on mounts. Slim bod
 The hangar opens on the build you fly; saving makes a build the one you fly next, and at your desk **Save & fly – 120
 Paper** also refolds it. Switching builds with unsaved changes asks first.
 
-## Where it stands (2026-12-18)
+## Where it stands (2026-12-19)
+
+[FlightTest rendering](../../future/update-one/performance/README.md) combines the lab rock panels and avoids updating fully hidden pencil and ash trails. [Paired tests and in-flight limits](../playtests/2026-12-19-shredder.md#object-isolation).
 
 The [Paper Shredder flight preview](../../future/update-one/paper-shredder/README.md#full-flight) runs on the local pilot in ThreeMaps.
 

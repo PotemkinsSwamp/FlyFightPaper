@@ -4,6 +4,8 @@ Hard-won rules from building this game. Each one cost real time (or, once, Alan'
 Claude's private memory on 2026-10-15 so everyone working on the game can see them. Add a lesson when the same
 mistake would be easy to make twice.
 
+**Compare foreground flight only (2026-12-19).** A background Studio window can render at 15 FPS while physics remains at 60. Discard takeoff, podium and focus changes. Compare the same camera, traffic and treatment order. Hiding a city with local transparency can increase draw calls. [FlightTest checks](../playtests/2026-12-19-shredder.md#object-isolation).
+
 **Check the loaded sheet size (2026-12-13, Update 1 only).** The local Studio texture loader displayed a 1254 px square sheet as 1024 px. Using source coordinates cut off the duck, flag and star. Export an explicit 1024 px sheet and scale the source rectangles by 1024/1254. Check the last column as well as the first in Play. See [the pass workshop](../../future/update-one/README.md).
 
 **Release inactive editable art (2026-12-09).** The moving skins worked individually in Studio. Keeping several invisible models beside the hangar previews exhausted the client's editable memory. Both mesh and image creation could then return nil. Keep the packed source for a review switch, destroy the old editable objects and build only the selected look. Check several switches in the same Play session.

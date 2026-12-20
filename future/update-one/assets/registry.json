@@ -661,7 +661,8 @@
     "Shredder/Paper": "112520381067625",
     "Shredder/MirrorFront": "132909917858927",
     "Shredder/TrailSample": "116847683446388",
-    "Shredder/Hull": "133686845678812"
+    "Shredder/Hull": "133686845678812",
+    "Clinker/BasaltShell": "138066064396449"
   },
   "models": {
     "Clockwork": {
@@ -712,6 +713,11 @@
     "ShredderHull": {
       "id": "133838681186153",
       "sha256": "18396546b19df61eed7bc73a3e5ff378043b4611e29a24ad5e345fc46bc0d0e1",
+      "version": "1"
+    },
+    "Clinker": {
+      "id": "79593234557097",
+      "sha256": "3344f9b52d3d9aa85adea4d11d93ac3784d3bf3d912d697cd50048965239976a",
       "version": "1"
     }
   },

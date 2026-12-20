@@ -176,7 +176,8 @@ def sources(blob):
 def shredder(raw):
     import runpy
     apply=runpy.run_path(str(HERE.parent/'paper-shredder/integrate.py'))['apply']
-    return apply(intake(raw))
+    render=runpy.run_path(str(HERE.parent/'performance/tune.py'))['apply']
+    return render(apply(intake(raw)))
 
 def intake(raw):
     """Place the approved intake in Trial. Never include draft body art."""
