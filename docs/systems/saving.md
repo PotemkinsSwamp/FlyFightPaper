@@ -132,7 +132,7 @@ A bot's bounty has no setter's save: it is paid on the spot. After publishing, r
 When a player asks Roblox to forget them, Roblox deletes whatever matches a template in Creator Hub > Configurations >
 Data stores manager > RTBF Deletion ([docs](https://create.roblox.com/docs/cloud-services/data-stores/right-to-be-forgotten)).
 A template only finds the account number in a fixed spot of a store's or key's name, so every store that keeps one is laid
-out that way, and the rest keep none:
+out that way, and the rest keep none. **All eight templates are in** (made 2026-12-20 at Alan's ask, each preview checked):
 
 | Store | What holds the account number | Template |
 |---|---|---|
