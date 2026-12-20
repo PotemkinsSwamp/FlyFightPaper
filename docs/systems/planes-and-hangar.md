@@ -5,7 +5,9 @@ A plane is four parts (nose, wings, body, tail) plus weapons on mounts. Slim bod
 The hangar opens on the build you fly; saving makes a build the one you fly next, and at your desk **Save & fly – 120
 Paper** also refolds it. Switching builds with unsaved changes asks first.
 
-## Where it stands (2026-12-19)
+## Where it stands (2026-12-20)
+
+The [December 20 ThreeMaps refresh](../playtests/2026-12-20-prebeta-refresh.md) uses the pre-beta phone controls and weekly prices in Update 1's Looks book. The Shop and Looks share the selected item's deal key. Earned Toybox prizes stay out of the rotation.
 
 [FlightTest rendering](../../future/update-one/performance/README.md) combines the lab rock panels and avoids updating fully hidden trail shapes. [Distant opponents](../../future/update-one/performance/README.md#distant-opponents) switch to cheaper effects while the pilot's trail stays at full detail. [Full lobby checks](../playtests/2026-12-19-shredder.md#full-mythical-eruption) also cover the server's nearby rock filter. [Paired tests and in-flight limits](../playtests/2026-12-19-shredder.md#object-isolation).
 

@@ -1,5 +1,7 @@
 # Playtests
 
+- [2026-12-20 Pre-beta refresh in ThreeMaps](2026-12-20-prebeta-refresh.md)
+
 - [2026-12-20 Room animation timing](2026-12-20-room-timing.md)
 
 - [2026-12-20 Dragon chase and eruption](2026-12-20-chase.md)

@@ -153,6 +153,19 @@ return function()
     assert(dinosaur.passStage==50 and dinosaur.tier=="legendary" and not dinosaur.sold)
     local plush="toybox_cursed_plush"
     local yarn="toybox_loose_threads"
+    do
+        local deals=require(root.Shared.DealRules)
+        for _,id in {key,rex,snap,plush,yarn,"toybox_rush_hour"} do
+            assert(Looks.item(id) and not deals.slot(id),"pass reward in deal pool: "..id)
+        end
+        local picks=deals.pick(deals.week(now),{},{},{})
+        assert(#picks==8,"weekly deal count")
+        local seen={}
+        for i,id in picks do
+            assert(not seen[id] and deals.slot(id)==deals.SLOTS[i] and not id:match("^toybox_"),id)
+            seen[id]=true
+        end
+    end
     -- Access is the durable skin grant. The Stage 49 collectible has
     -- separate artwork and must never grant a preview of the final plane.
     do
@@ -389,10 +402,17 @@ return function()
         end
         send("remove")
         assert(awards.worn(rec.Data)=="")
+        -- An ordinary boost waiting in the inventory is independent of banked pass minutes.
+        rec.Data.keptBoosts.xp_900=1
         send("usePaper")
         send("useXP")
+        assert(rec.Data.keptBoosts.xp_900==1,"pass use consumed a saved boost")
         assert(state().bank.paper==295 and state().bank.xp==310)
         assert(rec.Data.boosts.paperSeconds>890 and rec.Data.boosts.xpSeconds>890)
+        send({kind="useBoost",boost="xp_900"})
+        assert(not rec.Data.keptBoosts.xp_900 and rec.Data.boosts.xpSeconds>1790)
+        send({kind="useBoost",boost="xp_900"},"no_boost")
+        assert(state().bank.paper==295 and state().bank.xp==310,"inventory use spent pass minutes")
         send({kind="openChest",source="earned",chest="golden_star",opened=0})
         assert(state().stock.golden_star==0)
         send("end")
