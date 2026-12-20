@@ -63,7 +63,7 @@ function FeedbackScreen.new(playerGui, api)
 	box.TextWrapped, box.TextXAlignment, box.TextYAlignment = true, Enum.TextXAlignment.Left, Enum.TextYAlignment.Top
 	box.Position, box.Size, box.Parent = UDim2.fromOffset(36 * P.K, 22 * P.K), UDim2.fromOffset(1080 * P.K, 176 * P.K), card
 	P.strip(paper, "Note", "cream3", 54, 366, 1206, 434)
-	P.say(paper.Note, "Words", "We also get your device and what you were doing. Don't write your name or phone number.", 20, 0, 1132, 68, 30, true)
+	P.say(paper.Note, "Words", "Basic device and game info is included to help us fix it. No personal details, please.", 20, 0, 1132, 68, 30, true)
 	P.strip(paper, "Answer", "cream", 54, 450, 820, 534)
 	line = P.say(paper.Answer, "Words", "", 24, 0, 742, 84, 38, true)
 

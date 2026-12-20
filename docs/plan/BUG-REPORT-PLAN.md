@@ -4,7 +4,7 @@
 
 ## What the player sees
 1. **Feedback**: in the Menu during a match where Training was, and a small strip under Training on the main menu.
-2. A sheet of paper: two picks (**Something's broken** / **I have an idea**), one box for up to 300 letters, **Send**. A small line: "We also get your device and what you were doing. Don't write your name or phone number."
+2. A sheet of paper: two picks (**Something's broken** / **I have an idea**), one box for up to 300 letters, **Send**. A small line: "Basic device and game info is included to help us fix it. No personal details, please."
 3. "Got it, thanks!" and the sheet closes. If sending fails, the words stay in the box: "Couldn't send. Try again."
 
 ## What we get
@@ -36,7 +36,7 @@ A report sent in Studio Play shows its words and facts, and one sent from the li
 FFP, on First Fold only: `universe.analytics:read`; `universe-datastores.control:list`, `universe-datastores.objects:list` and `universe-datastores.objects:read`; and `universe-datastores.objects:delete` **for the data store `BugReports` only**. Never delete on every data store: the same key could then erase players' saves. The store doesn't exist until the first report is saved (checked 2026-12-19), so delete stays off until then and is added for that one store after it.
 
 Also worth it, all look-only (2026-12-19): `universe-datastores.versions:list` and `:read` (a player says their progress is gone: see their older saves), `universe.crash-dump:read` (server crashes), `universe.content-maturity:read` (the rating after the form), `universe:read` (the game's settings).
-Left off on purpose: anything that publishes, changes the game's settings or pays. FFP still has `legacy-universe.badge:manage-and-spend-robux` from making the badge; nothing needs it now.
+Left off on purpose: anything that publishes, changes the game's settings or pays. **Set by Alan and read back from Roblox 2026-12-19:** delete and `manage-and-spend-robux` are both off.
 
 ## Code
 | File | What |
