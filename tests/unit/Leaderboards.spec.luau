@@ -24,6 +24,38 @@ function Spec.run()
 		Board.new():set(player, { Wins = 1, HighestLevel = 12 }) -- Studio: the attributes only
 		assert(seen.Wins == 1 and seen.HighestLevel == 12)
 	end)
+	test("the board reads each store's top rows with names, keeps the last read when one is refused, and sets places", function()
+		local function store(values) -- an ordered store, highest first
+			local s = { refuse = false }
+			function s:GetSortedAsync(_, size)
+				if s.refuse then error("throttled") end
+				local page, pages = 1, {}
+				function pages:GetCurrentPage()
+					local rows = {}
+					for i = (page - 1) * size + 1, math.min(page * size, #values) do table.insert(rows, { key = tostring(100 + i), value = values[i] }) end
+					return rows
+				end
+				function pages:AdvanceToNextPageAsync() page += 1; pages.IsFinished = page * size >= #values end
+				pages.IsFinished = size >= #values
+				return pages
+			end
+			return s
+		end
+		local wins = store({ 50, 40, 30, 20, 10, 5, 1 })
+		local board, asked = Board.new({ Wins = wins }), 0
+		local attrs = { Wins = 25 }
+		local player = { GetAttribute = function(_, k) return attrs[k] end, SetAttribute = function(_, k, v) attrs[k] = v end }
+		local function names(ids) asked += 1; local out = {} for _, id in ids do table.insert(out, { Id = id, DisplayName = "P" .. id }) end return out end
+		local tops = board:refresh({ player }, names)
+		assert(#tops.Wins == 5 and tops.Wins[1][1] == 101 and tops.Wins[1][2] == 50 and tops.Wins[1][3] == "P101")
+		assert(attrs.WinsPlace == 4) -- 50, 40, 30 are higher than 25
+		assert(#tops.Folds == 5 and tops.Folds[1][1] < 1) -- no store: the pretend rows
+		wins.refuse = true
+		tops = board:refresh({ player }, names)
+		assert(tops.Wins[5][2] == 10 and asked == 1) -- the last read stays; names are asked once
+		board:set(player, { Wins = 45 })
+		assert(attrs.WinsPlace == 2)
+	end)
 	return result
 end
 return Spec

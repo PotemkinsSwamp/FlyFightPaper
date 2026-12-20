@@ -4,7 +4,7 @@
 A giant classroom, 2800 x 2200 studs and 620 tall, seen from the size of a paper plane. Twelve student desks line the
 walls, each with a runway, a paper-chain hoop to launch through and a giant seated avatar (your real Roblox avatar on
 your desk). Two neutral desks serve anyone. Sun comes through the windows onto a toy town in the middle of the floor.
-Up high: hanging planets, rings, paper chains and tubes to fly through. The chalkboard reads FOLD / FLY / FIGHT.
+Up high: hanging planets, rings, paper chains and tubes to fly through. The chalkboard, 1.5 times its old size since 2026-12-20, holds the leaderboard: "TOP PILOTS" in chalk, the top 5 for wins, folds, Paper and level with pinned avatar photos, and your own place under each ([decision](../decisions/2026-12-20-chalkboard-leaderboard-and-live-balance.md)).
 Outside the windows is a schoolyard.
 
 ## Where it stands (2026-12-14)
@@ -41,6 +41,8 @@ Earlier: room, desks, avatars, lighting (Stage 4a) and decor are in; the ducts a
 | What | Where |
 |---|---|
 | Room, desks, lamps, fans, planets, chalkboard | `assets/models/classroom.rbxmx` |
+| The chalkboard made 1.5 times bigger, the pictures round it moved clear (and the door), its writing face tagged `ChalkLeaderboard` (run once in Studio; the pictures' places are in `tools/classroom_pictures.lua` too) | `tools/chalkboard_bigger.lua` |
+| The leaderboard drawn on every part tagged `ChalkLeaderboard` (its Back face; a later map's chalkboard gets the tag): chalk words and drawings as a SurfaceGui, photos and pins as parts, your own row on your screen only | `src/client/ChalkLeaderboard.luau` |
 | Wall pictures, backpacks, globe, plants | `assets/models/classroom-decor.rbxmx` (exported by `tools/studio_export.lua`) |
 | Schoolyard | `assets/models/schoolyard.rbxm` (`tools/schoolyard.lua`) |
 | Ceiling (with vent holes) and the escape ducts above it | `assets/models/ducts.model.json` (`tools/ducts.py`; see [Escapes](../systems/escapes.md)) |

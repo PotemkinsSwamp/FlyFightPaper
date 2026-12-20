@@ -152,7 +152,8 @@ number) are removed once the new count (`c0:*`..`c6:*`) has filled on the live g
 | `src/server/Testers.luau` | Who besides the owner may use the test account: account numbers from the game's live settings |
 | `src/server/ProfileRuntime.luau` | One save session per player: load, autosave, final save, Studio mock |
 | `src/server/CosmeticOwners.luau` | Counts saved owners per cosmetic (by a random owner code) and imports older collections. `tests/unit/CosmeticOwners.spec.luau` covers repeats, interrupted updates and the code. |
-| `src/server/Leaderboards.luau` | Each player's wins, folds, Paper earned in matches (the save's `earnedPaperMilli`, kept since saves began) and highest level, in four ordered stores for the chalkboard. `tests/unit/Leaderboards.spec.luau` |
+| `src/server/Leaderboards.luau` | Each player's wins, folds, Paper earned in matches (the save's `earnedPaperMilli`, kept since saves began) and highest level, in four ordered stores for the chalkboard. Every 5 minutes it reads each store's top 1000 (Studio: pretend rows with a 20-letter name and 1.2M): the top 5 with names go to every client (workspace attribute `TopPilots`), each player's place to their own `<name>Place` attributes. `tests/unit/Leaderboards.spec.luau` |
+| `src/shared/TopPilots.luau` | How the chalkboard writes numbers (in full to 99,999, then 120K, 1.2M, 3.4B) and places (1st... exact under 1,000 ahead, then 1000+). `tests/unit/TopPilots.spec.luau` |
 | `src/server/ProfileService.luau` | Changes to a save (rewards, missions, boosts, refolds), each applied exactly once |
 | `src/server/RewardQueue.luau` | Retries a failed reward without blocking the round |
 | `src/shared/ProfileSchema.luau` | What a save file may contain |

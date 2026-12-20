@@ -36,7 +36,7 @@ function Runtime.new(catalog)
  if not mock then
   self.boards={};for _,name in Leaderboards.NAMES do self.boards[name]=game:GetService("DataStoreService"):GetOrderedDataStore(name) end
  end
- self.leaderboards=Leaderboards.new(self.boards)
+ self.leaderboards=Leaderboards.new(self.boards);self.leaderboards:start()
  if not mock then self.cosmeticOwners:startBackfill(Config.data_store) end
  ProfileStore.OnError:Connect(function(_,storeName,key)
   if storeName~=Config.data_store then return end

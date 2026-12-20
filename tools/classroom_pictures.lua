@@ -18,12 +18,13 @@ local NORTH = {at = function(u, y) return Vector3.new(u, y, -1099) end, turn = C
 local SOUTH = {at = function(u, y) return Vector3.new(u, y, 1099) end, turn = CFrame.identity}
 local EAST = {at = function(u, y) return Vector3.new(1399, y, u) end, turn = CFrame.Angles(0, math.pi / 2, 0)}
 -- name, image id, wall, along, y, width, height, border colour (nil: paper taped to the wall), tilt (degrees)
+-- (the pictures round the chalkboard moved out for its bigger size, 2026-12-20)
 local pictures = {
-  {"AlphabetBanner", "127851759818215", NORTH, 0, 478, 640, 80, nil, 0},
+  {"AlphabetBanner", "127851759818215", NORTH, 0, 572, 640, 80, nil, 0},
   {"SolarSystem", "84104908282105", NORTH, -899, 316, 270, 180, Color3.fromRGB(60, 90, 170), 0},
-  {"ClassRules", "102479042747277", NORTH, 460, 320, 120, 180, Color3.fromRGB(230, 70, 60), 0},
-  {"DrawingPlane", "91318445445422", NORTH, 610, 395, 120, 90, nil, -4},
-  {"DrawingHouse", "104933894347970", NORTH, 615, 265, 120, 90, nil, 3},
+  {"ClassRules", "102479042747277", NORTH, 615, 396, 120, 180, Color3.fromRGB(230, 70, 60), 0},
+  {"DrawingPlane", "91318445445422", NORTH, 860, 445, 120, 90, nil, -4},
+  {"DrawingHouse", "104933894347970", NORTH, 615, 235, 120, 90, nil, 3},
   {"FoldAPlane", "121582670286424", SOUTH, -1000, 330, 140, 210, Color3.fromRGB(250, 200, 60), 0},
   {"DrawingRocket", "103063732517460", SOUTH, 820, 330, 120, 90, nil, -3},
   {"ReadingCorner", "90551416783810", EAST, -480, 435, 200, 150, Color3.fromRGB(70, 160, 90), 0},
@@ -32,8 +33,8 @@ local pictures = {
   {"PlaneGarland", "111285522584071", EAST, 0, 300, 480, 80, nil, 0},
   -- more wall decor for the blank spots (Alan, 2026-10-11; brief .planning/briefs/2026-10-11-wall-decor.md)
   {"HandprintTree", "130841572778853", NORTH, -1220, 330, 200, 250, nil, 0},
-  {"DrawingDino", "108481781932152", NORTH, -620, 380, 130, 98, nil, -3},
-  {"DrawingRainbow", "84591700418278", NORTH, -470, 265, 130, 98, nil, 4},
+  {"DrawingDino", "108481781932152", NORTH, -620, 410, 130, 98, nil, -3},
+  {"DrawingRainbow", "84591700418278", NORTH, -620, 265, 130, 98, nil, 4},
   {"Birthdays", "130546354956076", NORTH, 1180, 320, 260, 200, Color3.fromRGB(240, 130, 180), 0},
   {"PaperButterflies", "127896322874131", SOUTH, -1240, 340, 220, 200, nil, 0},
   {"DrawingCat", "71768797420345", SOUTH, -815, 330, 140, 105, nil, 3},
@@ -49,8 +50,7 @@ for _, p in ipairs(pictures) do
   if p[8] then part("PictureFrame", Vector3.new(p[6] + 12, p[7] + 12, 1), cf, p[8]) end
   decal(part("Picture" .. p[1], Vector3.new(p[6], p[7], 0.4), cf + cf.LookVector * 0.8), p[2], cutout[p[1]])
 end
--- chalk drawing on the board (transparent image) and pinned papers on the bulletin board
-decal(part("PictureChalkArt", Vector3.new(570, 190, 0.2), CFrame.new(0, 318, -1090.2) * NORTH.turn), "81868224959608", true)
+-- pinned papers on the bulletin board (the chalkboard holds the leaderboard: tools/chalkboard_bigger.lua)
 decal(part("PictureBulletinPapers", Vector3.new(320, 225, 0.2), CFrame.new(300, 340, 1091.8)), "112521424302344", true)
 -- the wall clock moves from above the chalkboard to the middle of the east wall, above the cubby (Alan)
 decor.WallClock:PivotTo(CFrame.new(1389.55, 460, 0))   -- face toward -X, back on the wall

@@ -24,7 +24,7 @@ Every script in `tools/`, what it does and when you'd run it. Commands for Alan 
 | `tools/studio_shot.sh`, `studio_grab.ps1`, `studio_top.ps1` | Screenshot of the Studio window (only when Studio is in front) |
 | `tools/studio_export.lua` | Exports the classroom wall decor from Studio after editing it there |
 | `tools/model_sheets.py` | Photographs models from 4 angles in Studio for review sheets |
-| `tools/classroom_pictures.lua`, `classroom_trim.lua`, `schoolyard.lua` | Run inside Studio to rebuild wall pictures, wall trim, the schoolyard |
+| `tools/classroom_pictures.lua`, `classroom_trim.lua`, `schoolyard.lua`, `chalkboard_bigger.lua` | Run inside Studio to rebuild wall pictures, wall trim, the schoolyard; make the chalkboard bigger for the leaderboard |
 | `tools/ducts.py` | Builds the ceiling and escape ducts (`assets/models/ducts.model.json`) from `config/gameplay.json` `world.ducts` |
 
 ## Town and props

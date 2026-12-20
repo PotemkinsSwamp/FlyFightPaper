@@ -3,13 +3,22 @@
 -- number, written by the server when a number changes; a store only ever takes a higher number. The chalkboard reads
 -- the top of each; a deletion request reaches them through the Data Stores Manager's Ordered Key templates {UserId}.
 -- Studio (pretend saves) writes nothing: the player's attributes of the same names show the numbers.
+-- The chalkboard (docs/decisions/2026-12-20-chalkboard-leaderboard-and-live-balance.md, client/ChalkLeaderboard):
+-- every EVERY seconds the server reads each store's highest TopPilots.DEEP numbers; the top TopPilots.TOP of each,
+-- with names, go to every client as workspace attribute TopPilots (JSON {Wins = {{account, number, name}, ...}, ...}),
+-- and each player's own place in each column is their attribute <name>Place, drawn on their own screen only.
+-- Studio reads pretend rows (PRETEND), with a 20-letter name and a 1.2M number to check that they fit.
+local TopPilots = require(game.ReplicatedStorage.FlyFightPaper.Shared.TopPilots)
 local Board = {}
 Board.__index = Board
 Board.NAMES = { "Wins", "Folds", "PaperEarned", "HighestLevel" }
+-- ponytail: one shared read of the top 1000 per store (at most 40 page reads every 5 minutes, whatever the player
+-- count) instead of a count per player; raise EVERY if the GetSortedAsync budget (5 + 2 a player a minute) runs short.
+Board.EVERY = 300
 
 -- stores: name -> ordered data store; none in Studio.
 function Board.new(stores)
-	return setmetatable({ stores = stores or {}, sent = setmetatable({}, { __mode = "k" }) }, Board)
+	return setmetatable({ stores = stores or {}, sent = setmetatable({}, { __mode = "k" }), lists = {}, names = {} }, Board)
 end
 
 -- numbers: name -> whole number.
@@ -19,6 +28,7 @@ function Board:set(player, numbers)
 	for _, name in Board.NAMES do
 		local n, store = numbers[name], self.stores[name]
 		player:SetAttribute(name, n)
+		if self.lists[name] then player:SetAttribute(name .. "Place", TopPilots.place(self.lists[name], n or 0)) end
 		if not store or sent[name] == n then continue end
 		sent[name] = n
 		task.spawn(function() -- a refused write is tried again at the next change of the save
@@ -29,6 +39,73 @@ function Board:set(player, numbers)
 			if not ok then sent[name] = nil end
 		end)
 	end
+end
+
+-- Pretend rows for Studio: name, then each column's number (Wins, Folds, PaperEarned, HighestLevel), highest first.
+local PRETEND = {
+	{ "Supercalifragilistic", 312, 187, 1234567, 48 }, { "Finn", 290, 174, 95210, 45 }, { "Nova", 271, 160, 88120, 42 },
+	{ "Max", 253, 152, 76340, 39 }, { "Luna", 236, 145, 65010, 36 }, { "Pip", 120, 60, 12450, 19 },
+}
+
+-- One read of every store (or the pretend rows), then the board for everyone and each player's places.
+-- displayNames(accounts) -> UserService's infos (Id, DisplayName), so a test can stand in for it. Pretend rows
+-- have account numbers below 1 (the client shows the viewer's own photo on them).
+function Board:refresh(players, displayNames)
+	local tops = {}
+	for column, name in Board.NAMES do
+		local list, top, store = {}, {}, self.stores[name]
+		if store then
+			local ok, pages = pcall(store.GetSortedAsync, store, false, 100)
+			while ok do
+				for _, row in pages:GetCurrentPage() do
+					table.insert(list, row.value)
+					if #top < TopPilots.TOP then table.insert(top, { tonumber(row.key), row.value }) end
+				end
+				if pages.IsFinished or #list >= TopPilots.DEEP then break end
+				ok = pcall(pages.AdvanceToNextPageAsync, pages)
+			end
+			if not ok then list, top = self.lists[name], self.tops and self.tops[name] end -- a refused read keeps the last
+		else
+			for i, row in PRETEND do
+				list[i] = row[column + 1]
+				if i <= TopPilots.TOP then top[i] = { -i, row[column + 1], row[1] } end
+			end
+		end
+		self.lists[name], tops[name] = list, top
+	end
+	local missing = {}
+	for _, top in tops do
+		for _, row in top or {} do
+			if row[1] > 0 and not self.names[row[1]] then table.insert(missing, row[1]) end
+		end
+	end
+	if #missing > 0 then
+		local ok, infos = pcall(displayNames, missing)
+		for _, info in ok and infos or {} do self.names[info.Id] = info.DisplayName end
+	end
+	for _, top in tops do
+		for _, row in top or {} do row[3] = row[3] or self.names[row[1]] or "?" end
+	end
+	self.tops = tops
+	for _, player in players do
+		for _, name in Board.NAMES do
+			local n = player:GetAttribute(name)
+			if n and self.lists[name] then player:SetAttribute(name .. "Place", TopPilots.place(self.lists[name], n)) end
+		end
+	end
+	return tops
+end
+
+function Board:start()
+	local Players, UserService = game:GetService("Players"), game:GetService("UserService")
+	local Http = game:GetService("HttpService")
+	task.spawn(function()
+		while true do
+			local tops = self:refresh(Players:GetPlayers(), function(ids) return UserService:GetUserInfosByUserIdsAsync(ids) end)
+			workspace:SetAttribute("TopPilots", Http:JSONEncode(tops))
+			task.wait(Board.EVERY)
+		end
+	end)
 end
 
 return Board
