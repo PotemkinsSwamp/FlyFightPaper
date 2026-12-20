@@ -54,6 +54,7 @@ The game needs its name, description and genre (Shooter, Deathmatch Shooter) fil
 | Question | Answer | Why |
 |---|---|---|
 | Can players talk or share with each other | **Yes** | Roblox chat, voice chat ([decided on](../decisions/2026-12-09-no-bot-tag-voice-chat-on.md)) and emotes |
+| If it asks about the Feedback box | Players can type to **us**, never to each other | What they type goes to our own records; no other player sees it (added 2026-12-19) |
 | Can they block | **Yes** | Built into Roblox |
 | Can they report | **Yes** | Built into Roblox |
 | Is chat moderated | **Yes** | Built into Roblox |
