@@ -12,6 +12,14 @@ From the desk use Dev > Match > Test Jack in the Box or Test Stuffing Burst. Thi
 
 In the main menu, open Free Stage 35 or Premium Stage 45 in Flight Pass to equip an earned effect or go back to Classic. Jack takes priority once earned if the player has never made a selection. Explicit choices always take priority, including Classic. The [Looks binder](../looks/README.md) lets players replay a fold on the current plane.
 
+## Royal Stamp
+
+Checkmate ownership unlocks Royal Stamp in Looks > Fold Effects. Crown Chaser alone grants only the trail. The existing choice stays selected until the pilot equips an effect. Take off returns to Classic. The attacker's chosen effect plays on the defeated plane. A solo crash uses the pilot's own choice. This is independent of the [wake's checkerboard](../checkmate/README.md#captured-pieces).
+
+[RoyalStamp.luau](RoyalStamp.luau) reuses the five Checkmate queen and jewel meshes. The tilted board follows the viewer's angle. The renderer tries alternate banks, shifts and scales against the room, checking the board and upper travel separately. The entire assembly moves in one local frame. It compresses the actual appearance copy, ripples the squares, then clears before Fold Cam. Reduced detail uses fewer impact shards. The binder uses the same motion without sound, camera kick or competition for live slots.
+
+Use Test > Looks > Test Royal Stamp for a one-hit opponent override. For outgoing folds equip Royal Stamp and use Test > Fold a bot. Run [check.py](check.py) with `--royal`, then `--royal --low` at the desk. See the [checks](../../../docs/playtests/2026-12-20-checkmate.md#royal-stamp).
+
 ## Cut to Pieces
 
 In ThreeMaps equip Cut to Pieces under Hangar > Customize > Looks > Fold Effects, then use Dev > Match > Fold a bot. Any Paper Shredder owner can equip this with any skin. The [effect](CutToPieces.luau) takes the defeated aircraft into a counter-rotating pair of cutting drums. It reuses the approved roller geometry. Less detailed folds use round drums. The attacker's effect wins a credited fold. A solo crash shows the pilot's own finish. Only a credited fold against another pilot gets the scoring cue. See the [trial instructions](../paper-shredder/README.md#full-flight) and [test results](../../../docs/playtests/2026-12-19-shredder.md#cut-to-pieces).

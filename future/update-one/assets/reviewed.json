@@ -123,7 +123,7 @@
     "Desk vote, transition, map telemetry, career goals, pass rewards and bonuses": {
       "server/RoundRuntime": [
         "b9c3ceebadf48bcf25106c79193f3a0368045ba0e48d2d21598f9de62a647bd0",
-        "a67062a38799c65aaf50ec5eca6b4b7a5b3913c86750a42cfa0d50be0326d1c7",
+        "e331a0691e3e132d6b6ae1c05868554c55d36321ed6a748f2cee0806d157b81b",
         "ModuleScript"
       ],
       "server/VoteRings": [
@@ -278,7 +278,7 @@
     "Chase orbit, weather, input and active fold camera": {
       "client/ChaseCamera": [
         "04ba26042f8aae0db846578d62ffc208e25a8c1c4c2b8d9f6dc19bb79c71c305",
-        "7d18c230dec7f235662678c69648abfc155044207089dd8ca4ee52fc04a3eafd",
+        "b08c70cee155d5a0a1c5f785513c605333035af4efc111f7f57b0337f9fb0975",
         "ModuleScript"
       ],
       "client/CombatController": [
@@ -332,7 +332,7 @@
       ],
       "client/HangarCustomize": [
         "6cb6c3d8c497b6a508bfa1d2911604ef08ec3ff2a33a0d4fb997f162cc0531ee",
-        "142cabce4f56430a380a5177fc26c56a327bd010d23c10a295b9fbf4c2206a5c",
+        "318df0c7e098fb6516f6f93ed89390d1c6a2d0a99b8dbfbc0e5e46b10fdd2fae",
         "ModuleScript"
       ],
       "client/HangarTrailPreview": [
@@ -398,7 +398,7 @@
     "Signature folds, camera, attribution and replay": {
       "client/PlaneDeaths": [
         "b8dcfb65d3ab4ca9b5bff734ccf369666c10885147bd2f51541c0ccbdd60e6fb",
-        "7d3155635d9fb803a913871cda7bb148608a1878cef2bca3d35384220b4680d9",
+        "fe189b5e36e9843fb64ca3f5906b3fecebf46e698de61a1d965202b10eea26cd",
         "ModuleScript"
       ],
       "client/FoldCam": [
@@ -685,7 +685,7 @@
       ],
       "trial/Achievements": [
         null,
-        "b9f648bd6363d8c4fd7a23064044a49b63785323098c6bb09ebc7f25522b7fc7",
+        "b028efbb98734a6f5f53198f135fdd0b4de205dd40c1617e11703b5abd31767e",
         "ModuleScript"
       ],
       "trial/PassCatalogue": [
@@ -695,7 +695,7 @@
       ],
       "trial/FlightPass": [
         null,
-        "4b2de913254250554525ce06b4a381ec1d5f26feb61b8bf10cae7024dd3e3be8",
+        "03c30eff83f55ba2103576606241a5be492e022e9abb1f99ee295a0e6fccec7a",
         "ModuleScript"
       ],
       "trial/PassTitles": [
@@ -866,19 +866,19 @@
     "Studio controls for orbit, room travel and seasonal previews": {
       "client/DevTools": [
         "99b30f6e962ea2a4d91546394c8967b2bdcd3e1c2a92208981d5c74f8fb339a7",
-        "f6adbe5fb3aa8c37f81f43f886ac628dbc85e57ee2ac09ef1015e8f156319e8d",
+        "ea58089e72c3a7541f7a829b1d36a327e7c19d86ff9cdca9c10822eb9e8f5490",
         "ModuleScript"
       ]
     },
     "Checkmate native skin and credited queen animation": {
       "trial/Checkmate": [
         null,
-        "235439ebfe76feb1ba84999cd20d515630bea5c26bcb09f09eb32bca9ca409ce",
+        "f1954665d2bd9a234fb376b6fa0bf59998848ec3ea3c26f0f4b9b509f5b1e2e4",
         "ModuleScript"
       ],
       "trial/Checkmate/CapturedPieces": [
         null,
-        "d67aef128dd74095cbc0341b6e0ea559f47efc7555c0315a37aff6833b2f9af1",
+        "65f82e87617c02ec287b7e7e4bc037dfabf5d5cf3c52b8e4e772af9c34849458",
         "ModuleScript"
       ]
     }

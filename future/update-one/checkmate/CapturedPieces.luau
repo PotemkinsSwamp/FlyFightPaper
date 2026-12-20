@@ -51,30 +51,6 @@ local function show(item,pose,k,alpha)
     end
 end
 
--- A tiny posed version of the actual pieces on the Looks binder.
-function Captured.icon(parent)
-    local view=Instance.new("ViewportFrame")
-    view.Name="Print"
-    view.BackgroundTransparency=1
-    view.Size,view.Position=UDim2.fromScale(.86,.59),UDim2.fromScale(.07,.06)
-    view.ZIndex=2
-    view.Ambient,view.LightColor=rgb(175,156,135),rgb(255,249,223)
-    view.LightDirection=v(-.7,-1,-.6)
-    local cam=Instance.new("Camera")
-    cam.FieldOfView=24
-    cam.CFrame=cf(0,0,8)
-    cam.Parent=view
-    view.CurrentCamera=cam
-    for i=1,3 do
-        local x=i-2
-        show(man(view,i),cf(x*1.64,if i==2 then -.36 else .22,0)*rot(.16,-.67,x*-.37),1.14,0)
-    end
-    for i=1,7 do
-        show(tile(view,i),cf((i-4)*.93,.81*cos(i*1.61),-1)*rot(.3,.38,i*.8),1.12,0)
-    end
-    view.Parent=parent
-end
-
 local bands={
     -- Narrow highlights only. The volume comes from the eddies below.
     {1.05,.12,0,rgb(3,224,122),.46},

@@ -93,7 +93,7 @@ local burst,jack,mint="toybox_stuffing_burst","toybox_jack_in_the_box","toybox_m
 Pass.signatureSkin=table.freeze({
     dragonfire="dragon", blossom_break="origami_crane", pixel_panic="pixel_invader",
     moofo="ufo", crystallized="crystal_jet", soul_snare="phantom", oof="noob_blade",
-    [burst]="toybox_cursed_plush", cut_to_pieces="skin_ink",
+    [burst]="toybox_cursed_plush", cut_to_pieces="skin_ink", royal_stamp="skin_crown",
 })
 function Pass.ownsFold(p,id)
     if id=="classic" then return true end

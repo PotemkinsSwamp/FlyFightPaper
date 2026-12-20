@@ -20,7 +20,7 @@ scene.Parent=workspace
 local models=Instance.new("Folder",scene)
 folder=Instance.new("Folder",scene)
 solid.FilterDescendantsInstances={workspace.Arena}
-local id=if benchShredder then "cut_to_pieces" elseif benchOof then "oof" elseif benchSnare then "soul_snare" elseif benchCrystal then "crystallized" elseif benchUfo then "moofo" elseif benchPixel then "pixel_panic" elseif benchCrane then "blossom_break" elseif benchDragon then "dragonfire" elseif benchMint then "toybox_mint_condition" elseif benchJack then "toybox_jack_in_the_box" else "toybox_stuffing_burst"
+local id=if benchRoyal then "royal_stamp" elseif benchShredder then "cut_to_pieces" elseif benchOof then "oof" elseif benchSnare then "soul_snare" elseif benchCrystal then "crystallized" elseif benchUfo then "moofo" elseif benchPixel then "pixel_panic" elseif benchCrane then "blossom_break" elseif benchDragon then "dragonfire" elseif benchMint then "toybox_mint_condition" elseif benchJack then "toybox_jack_in_the_box" else "toybox_stuffing_burst"
 report.effect=id
 local function run()
     local roster={}
@@ -111,6 +111,43 @@ local function run()
     for _,m in roster do m:SetAttribute("FoldEquipped",id) end
     Folds.scan(models,true,os.clock())
     task.wait(1.5)
+    if benchRoyal then
+        -- Start one stud inside a wall with another wall at the side.
+        local m=roster[12]
+        local eye=workspace.CurrentCamera.CFrame.Position
+        local basis=CFrame.lookAt(m.Root.Position,eye)
+        local function wall(offset,size)
+            local p=Instance.new("Part")
+            p.Transparency,p.Anchored,p.Size,p.CFrame=1,true,size,basis*offset
+            p.Parent=scene
+            return p
+        end
+        local back=wall(CFrame.new(0,0,1),Vector3.new(90,90,4))
+        local side=wall(CFrame.new(3,0,0),Vector3.new(2,90,90))
+        solid.FilterDescendantsInstances={back,side}
+        local query=OverlapParams.new()
+        query.FilterType=Enum.RaycastFilterType.Include
+        query.FilterDescendantsInstances={back,side}
+        play(m,"weapon")
+        Folds.flush()
+        local v=Folds.peek(m)
+        report.shift=math.round((v.stage.Position-m.Root.Position).Magnitude*100)/100
+        assert(report.shift>1 and v.stage.UpVector:Dot((eye-v.stage.Position).Unit)>.24,"board faces away")
+        for _,t in {.32,.87,1.13,1.36,2.04} do
+            Folds.step(v.start+t)
+            for _,p in v.bits do
+                if p.Name~="StampShard" and p.Transparency<.95 then
+                    assert(#workspace:GetPartBoundsInBox(p.CFrame,p.Size,query)==0,"stamp inside wall: "..p.Name)
+                end
+            end
+        end
+        Folds.step(v.start+2.7)
+        assert(m:GetAttribute("FoldVisualDone"))
+        back:Destroy()
+        side:Destroy()
+        solid.FilterDescendantsInstances={workspace.Arena}
+        started[m]=nil
+    end
     if benchSnare then
         local m=roster[12]
         local desk=Instance.new("Part",scene)
@@ -240,6 +277,24 @@ local function run()
             step(1/60)
             ms+=os.clock()-now
             frames+=1
+            if benchRoyal and now-t>1.21 and not res.verified then
+                local count=0
+                for _,group in folder:GetChildren() do
+                    if group.Name~="RoyalStamp" then continue end
+                    local cells=0
+                    for _,p in group:GetChildren() do
+                        if p:IsA("BasePart") then
+                            assert(p.Anchored and not (p.CanTouch or p.CanQuery or p.CanCollide))
+                            if p.Name=="StampSquare" and p.Transparency<1 then cells+=1 end
+                        end
+                    end
+                    assert(cells==25 and group.StampQueen1.Transparency<1)
+                    assert(group.StampQueen1:FindFirstChild("Lacquer"))
+                    count+=1
+                end
+                assert(count==res.budget.active)
+                res.verified=true
+            end
             if benchShredder and now-t>.84 and not res.verified then
                 local count,gears=0,0
                 for _,group in folder:GetChildren() do
@@ -467,7 +522,7 @@ local function run()
         until os.clock()-t>3.04
         if benchOof then assert(res.verified and not workspace.CurrentCamera:FindFirstChild("OofFlash")) end
         if benchSnare then assert(res.verified and not workspace.CurrentCamera:FindFirstChild("Haunting")) end
-        if benchShredder or benchMint or benchDragon or benchCrane or benchPixel or benchUfo or benchCrystal then assert(res.verified) end
+        if benchRoyal or benchShredder or benchMint or benchDragon or benchCrane or benchPixel or benchUfo or benchCrystal then assert(res.verified) end
         if benchCrystal then assert(res.frozen and not workspace.CurrentCamera:FindFirstChild("CrystalFlash")) end
         if benchUfo then assert(not workspace.CurrentCamera:FindFirstChild("TractorLight")) end
         if benchPixel then assert(not workspace.CurrentCamera:FindFirstChild("PixelLight")) end

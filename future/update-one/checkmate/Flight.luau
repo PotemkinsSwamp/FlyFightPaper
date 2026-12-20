@@ -232,26 +232,4 @@ function Checkmate.step()
         end
     end
 end
--- Only draw the small static picture for a visible Looks entry.
-function Checkmate.icon(parent)
-    local v=Instance.new("ViewportFrame")
-    v.Name="Print"
-    v.BackgroundTransparency=1
-    v.Size=UDim2.fromScale(.86,.59)
-    v.Position=UDim2.fromScale(.07,.06)
-    v.ZIndex=2
-    v.Ambient=Color3.fromRGB(190,185,173)
-    v.LightColor=Color3.fromRGB(255,247,220)
-    v.LightDirection=Vector3.new(-.6,-1,.25)
-    local cam=Instance.new("Camera")
-    cam.FieldOfView=28
-    cam.CFrame=CFrame.lookAt(Vector3.new(21,17,-15),Vector3.new(0,0,9.6))
-    cam.Parent=v
-    v.CurrentCamera=cam
-    for _,p in source:GetChildren() do
-        local part=copy(p,1)
-        part.Parent=v
-    end
-    v.Parent=parent
-end
 return Checkmate

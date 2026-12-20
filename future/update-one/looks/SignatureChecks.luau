@@ -78,6 +78,25 @@ return function()
     existing.looks.owned.skin_ink=true
     attach(existing)
     assert(pass.ownsFold(record.Data,cut) and pass.foldEffect(record.Data)=="classic")
+    local royal="royal_stamp"
+    local chess=schema.defaults(catalog)
+    chess.looks.owned.trail_crown=true
+    attach(chess)
+    choose(royal,"effect_locked")
+    chess.extensions={awards={counts={},earned={crown_legend=true},wear=""}}
+    attach(chess)
+    assert(looks.owns(record.Data,"skin_crown") and pass.foldSet(record.Data)[royal])
+    assert(pass.foldEffect(record.Data)=="classic")
+    choose(royal)
+    attach(record.Data)
+    assert(pass.foldEffect(record.Data)==royal)
+    send({kind="lookWear",slot="skin",lookID="skin_crown",planes={"loadout1"}})
+    choose("classic")
+    assert(record.Data.looks.worn.loadout1.skin=="skin_crown")
+    local existingQueen=schema.defaults(catalog)
+    existingQueen.looks.owned.skin_crown=true
+    attach(existingQueen)
+    assert(pass.ownsFold(record.Data,royal) and pass.foldEffect(record.Data)=="classic")
     local fresh=schema.defaults(catalog)
     fresh.chests.stock.golden_star=2
     attach(fresh)
@@ -116,5 +135,5 @@ return function()
     assert(not pass.ownsFold({looks={owned={spirit_wake=true,toybox_wind_up_rex=true}}},"soul_snare"))
     assert(pass.foldEffect({extensions={foldChoice="oof"}})=="classic")
     store:detach(id)
-    return "Shredder skin, standalone effect, Classic, 8 existing + 8 new, rejoin, chest, duplicate, loadout, season rollover, pass and locked choices OK"
+    return "Checkmate, Shredder, standalone effects, Classic, 8 existing + 8 new, rejoin, chest, duplicate, loadout, season rollover, pass and locked choices OK"
 end

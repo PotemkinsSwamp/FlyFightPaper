@@ -91,10 +91,6 @@ def apply(raw):
     table.insert(raw.skins,{id=queen.id,name=queen.name,tier=queen.tier,sold=false})
     byID[queen.id]=queen
 '''+anchor)])
-    patch('HangarCustomize','Checkmate).icon(card)',[
-        ('local function printCard(ctx,card,item,slot,mystery)','''local function printCard(ctx,card,item,slot,mystery)
-    if item.id=="trail_crown" then require(Root.Trial.Checkmate.CapturedPieces).icon(card) return end
-    if item.id=="skin_crown" then require(Root.Trial.Checkmate).icon(card) return end''')])
     patch('LooksRules','achievement="crown_rush"',[
         (anchor,'''    queen.matchingTrail="trail_crown"
     local captured={id="trail_crown",name="Captured Pieces",kind="trail",tier="legendary",
@@ -139,4 +135,55 @@ def apply(raw):
         ('            if selected.achievement=="ink_rush" then', '''            if selected.achievement=="crown_rush" then
                 note="Pair with Checkmate for a burst on each queen slam."
             elseif selected.achievement=="ink_rush" then''')])
+    import hashlib
+    image=json.loads((HERE.parent/'assets/registry.json').read_text())['images']['Looks/CheckmatePrints.png']
+    assert hashlib.sha256((HERE/'CheckmatePrints.png').read_bytes()).hexdigest()==image['sha256']
+    art='rbxassetid://'+image['id']
+    # Rebind all three crops together. The previous preview had a live queen thumbnail.
+    raw=re.sub(rb'    \["(?:skin_crown|trail_crown|royal_stamp)"\]=\{"rbxassetid://[0-9]+",[0-9]+,2\},\n',b'',raw)
+    rows=''.join(f'    ["{key}"]={{"{art}",{x},2}},\n' for key,x in [('skin_crown',2),('trail_crown',342),('royal_stamp',682)])
+    patch('HangarCustomize','["royal_stamp"]={',[
+        ('    ["oof"]={',rows+'    ["oof"]={')])
+    raw=raw.replace(b'dist=span*.84*(1-a)+11.8*a',b'dist=span*.84*(1-a)+13.25*a')
+    patch('HangarCustomize','name="Royal Stamp"',[
+        ('    {id="cut_to_pieces",name=', '''    {id="royal_stamp",name="Royal Stamp",source="Grandmaster",note="The queen stamps the plane flat. Checkmate!"},
+    {id="cut_to_pieces",name='''),
+        ('        if chosen=="skin_ink" then','''        if chosen=="skin_crown" then
+            note=if owned then "Includes Royal Stamp. Choose it in Fold Effects." else "Win 300 matches, 75 in free-for-all. Includes Royal Stamp."
+        elseif chosen=="skin_ink" then''')])
+    # Replace the embedded renderer on every bind, including revisions after playtests.
+    start=b'-- ROYAL_STAMP_BEGIN'
+    end=b'-- ROYAL_STAMP_END'
+    if start in raw:
+        i=raw.index(start)
+        raw=raw[:i]+raw[raw.index(end,i)+len(end)+1:]
+    body=(HERE.parent/'fold-effects/RoyalStamp.luau').read_bytes().replace(b'\r',b'')
+    assert b']]>' not in body
+    pos=raw.index(b'-- SHREDDER_END\nlocal function acquire(id,now)')+len(b'-- SHREDDER_END\n')
+    raw=raw[:pos]+start+b'\nfactories.royal_stamp=function(props)\n'+body+b'\nend\n'+end+b'\n'+raw[pos:]
+    patch('PlaneDeaths','id=="royal_stamp" then 2.54',[
+        ('local stop=if id=="cut_to_pieces"','local stop=if id=="royal_stamp" then 2.54 elseif id=="cut_to_pieces"'),
+        ('if (id=="cut_to_pieces" or','if (id=="royal_stamp" or id=="cut_to_pieces" or'),
+        ('time=if id=="cut_to_pieces"','time=if id=="royal_stamp" then 1.30 elseif id=="cut_to_pieces"'),
+        ('            elseif id=="cut_to_pieces" then','''            elseif id=="royal_stamp" then
+                at=run.focus
+                dist=span*.84*(1-a)+13.25*a
+                tilt=-.42
+            elseif id=="cut_to_pieces" then''')])
+    patch('ChaseCamera','plane:GetAttribute("FoldFinish")=="royal_stamp"',[
+        ('            if plane:GetAttribute("FoldFinish")=="oof" then','''            if plane:GetAttribute("FoldFinish")=="royal_stamp" then
+                local age=os.clock()-burst
+                local wind=math.clamp(age/.46,0,1)
+                local crash=math.max(0,age-1.13)
+                local hit=if age>=1.13 and not Root:GetAttribute("ReducedShake") then math.exp(-6*crash) else 0
+                local narrow=math.max(1,1.45*camera.ViewportSize.Y/math.max(camera.ViewportSize.X,1))
+                distance=(24+4*wind-3*hit)*narrow
+                height=6+2*wind+2*math.clamp(crash*3,0,1)
+            elseif plane:GetAttribute("FoldFinish")=="oof" then''')])
+    patch('RoundRuntime','value=="royal"',[
+        ('local testing=(value=="oof"', 'local testing=(value=="royal" or value=="oof"'),
+        ('bot.testFold=testing and (value=="oof"', 'bot.testFold=testing and (value=="royal" and "royal_stamp" or value=="oof"')])
+    patch('DevTools','Test Royal Stamp',[
+        ('            { "Test Oof!",','''            { "Test Royal Stamp", function() round("devFoldMe","royal") end, studio=true, close=true },
+            { "Test Oof!",''')])
     return raw

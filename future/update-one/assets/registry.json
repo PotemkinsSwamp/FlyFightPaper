@@ -595,6 +595,11 @@
       "id": "110579854289029",
       "sha256": "280fca7dc8c1732cb6d99e9e0735be5ec782c81b95f6f1b53e3d3845685b3048",
       "version": "1"
+    },
+    "Looks/CheckmatePrints.png": {
+      "id": "73447118117621",
+      "sha256": "3a983a935c89e885845d01fdb7834237c4cb4a2e98a45f34492db012c6f933be",
+      "version": "1"
     }
   },
   "meshes": {

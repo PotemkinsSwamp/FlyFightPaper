@@ -18,6 +18,8 @@ For skins, [the installer](install.py) fits each visible part after the replacem
 
 ## Card art
 
+The [Checkmate sheet](../checkmate/README.md#looks-prints) supplies Checkmate, Captured Pieces and Royal Stamp. Use close details of the skin's material and emblems for skin prints. Fold prints are illustrated action scenes. The animated model belongs on the left page.
+
 [Seventeen skin illustrations](SkinPrints.png) replace the old texture crops in Looks only. The [first sheet](art/shark-to-dragon.png), [second sheet](art/bee-to-ufo.png) and [third sheet](art/crystal-to-plush.png) are the editable inputs. The approved Cursed Plush cell is the bottom right on the third sheet. The heart variant is excluded from the Roblox file. [Art decision](../../../docs/decisions/2026-12-18-looks.md#december-20-skin-prints) and [phone and desktop results](../../../docs/playtests/2026-12-18-looks-prints.md#december-20-skin-prints).
 
 Keep the cell order in [prints.json](prints.json). SkinPrints uses three columns and six rows at 340 by 170 spacing, starting at (2, 3). Each print is 336 by 168. Older sheets retain their own spacing. The [installer](install.py) uses the new cells in both fresh builds and saved ThreeMaps. Keep the approved original LookPrints sheet intact for other cards. The mystery check runs before the lookup.
