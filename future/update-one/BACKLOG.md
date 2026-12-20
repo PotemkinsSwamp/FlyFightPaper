@@ -21,7 +21,8 @@ Start with the [milestone lineup](TOYBOX-PROPOSAL.md), [current sheet](album/Mil
 
 ### 03 | Add a few map achievements
 
-- [ ] Review [Cut to Pieces](fold-effects/README.md#cut-to-pieces) and the scoring sound. Full Paper Shredder art is approved. Confirm rarity and connect the skin, trail and finish to rewards.
+- [x] Award [Paper Scraps](paper-shredder/README.md#inkstorm-trail) for Inkstorm.
+- [ ] Review [Cut to Pieces](fold-effects/README.md#cut-to-pieces) and the scoring sound. Full Paper Shredder art is approved. Confirm rarity and connect the skin and finish to rewards.
 
 - [x] Six [named discoveries](ACHIEVEMENTS.md#discoveries-in-threemaps) with hidden rules and achievement notices. [Bonus challenges](ACHIEVEMENTS.md#bonus-rewards) are in the same list. Storm Chaser gives a single trial chest for the pair of survival goals.
 - [ ] Review the trial thresholds with Alan before rollout. Decide whether to design matching cards or stamps. Keep Snow Day goals out of the available list until the map is playable.

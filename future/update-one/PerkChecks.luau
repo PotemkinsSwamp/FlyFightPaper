@@ -162,9 +162,13 @@ return function()
             assert(not awards.complete(row,marks),row.id)
             marks[row.stat]+=1
         end
-        local full={extensions={awards={counts=marks,earned={},wear=""}}}
+        local full={looks={owned={}},extensions={awards={counts=marks,earned={},wear=""}}}
         awards.credit(full,{mode="hold"},{type="TrialProgress"})
-        assert(awards.view(full).reserved[row.prize]==row.id,row.id)
+        if row.look then
+            assert(full.looks.owned[row.prize] and not awards.view(full).reserved[row.prize],row.id)
+        else
+            assert(awards.view(full).reserved[row.prize]==row.id,row.id)
+        end
         assert(awards.equip(full,row.id))
         awards.credit(full,{mode="hold"},{type="TrialProgress"})
         local after=awards.view(full)
@@ -200,6 +204,51 @@ return function()
         end
     end
     assert(payouts==6)
+    do
+        local looks=require(root.Shared.LooksRules)
+        local rules=require(root.Shared.DealRules)
+        local id="trail_ink"
+        local item=assert(looks.item(id))
+        assert(item.kind=="trail" and not item.robux and not item.sold and not rules.slot(id))
+        local rec={Data=schema.defaults(catalog),IsActive=function()return true end}
+        rec.Data.extensions={awards={counts={careerFolds=2489,tenFolds=24},earned={},wear=""}}
+        local function join()
+            local s=profiles.new({mock=true,catalog=catalog,unix=function()return now end})
+            local r=s:attach("819",rec,{connected=true,mapLoaded=true})
+            assert(r.status=="ok",r.code)
+            return s
+        end
+        local s=join()
+        local function play(input)
+            local op=assert(s:prepare("819",input))
+            local r=s:apply("819",op)
+            assert(r.status=="ok",r.code)
+            assert(s:apply("819",op).replayed)
+        end
+        local function match(n,credit)
+            play({kind="statistics",deltas={matches=1,eliminations=n},careerMatch=credit})
+        end
+        assert(not looks.wear(rec.Data,{"loadout1"},nil,id,"tooEarly"))
+        assert(not looks.grant(rec.Data,id,"notForSale"))
+        match(30,false)
+        match(10,true)
+        assert(not looks.owns(rec.Data,id) and awards.view(rec.Data).counts.careerFolds==2499)
+        match(1,true)
+        assert(looks.owns(rec.Data,id) and awards.view(rec.Data).earned.ink_rush)
+        assert(not awards.view(rec.Data).earned.ink_legend and not rec.Data.looks.owned.skin_ink)
+        play({kind="lookWear",slot="trail",lookID=id,planes={"loadout1"}})
+        assert(select(2,looks.worn(rec.Data.looks,"loadout1"))==id)
+        assert(select(2,looks.worn(rec.Data.looks,"loadout2"))=="")
+        s=join()
+        assert(select(2,looks.worn(rec.Data.looks,"loadout1"))==id)
+        play({kind="lookWear",slot="trail",lookID="",planes={"loadout1"}})
+        rec.Data.looks.owned[id]=nil -- prior title-only record
+        s=join()
+        assert(looks.owns(rec.Data,id) and select(2,looks.worn(rec.Data.looks,"loadout1"))=="")
+        local all=schema.defaults(catalog)
+        flight.previewAll(all)
+        assert(looks.owns(all,id) and schema.validate(all,catalog))
+    end
     local recordOwner={Data=schema.defaults(catalog),IsActive=function()return true end}
     local store=profiles.new({mock=true,catalog=catalog,unix=function()return now end,random=function()return 1 end})
     assert(store:attach("810",recordOwner,{connected=true,mapLoaded=true}).status=="ok")

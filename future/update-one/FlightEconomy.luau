@@ -92,6 +92,7 @@ function E.previewAll(p)
         for _,goal in list do a.earned[goal.id]=true end
     end
     Pass.previewAll(p)
+    Achievements.restoreLooks(p)
     local emotes=require(root.Shared.EmoteRules)
     for _,item in emotes.list() do
         if emotes.price(item.id) then p.emotes.owned[item.id]=true end

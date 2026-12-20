@@ -95,86 +95,7 @@ local function cover()
     end
 end
 
--- A short, distance-sampled outlet history. Transport each cross-section
--- down the actual flight path, including bank and changes of heading.
-local path={}
-local poses={}
-local function track(cf,dt)
-    if not path[1] or dt>.23 or (path[1].Position-cf.Position).Magnitude>27*scale then
-        table.clear(path)
-    end
-    if not path[1] or (cf.Position-path[1].Position).Magnitude>.48*scale then
-        table.insert(path,1,cf)
-        if #path>70 then path[71]=nil end
-    end
-    local inverse=cf:Inverse()
-    local prev=cf
-    local walked,index=0,1
-    for j=0,22 do
-        local wanted=scale*j*1.04
-        while path[index] and walked+(prev.Position-path[index].Position).Magnitude<=wanted do
-            walked+=(prev.Position-path[index].Position).Magnitude
-            prev=path[index]
-            index+=1
-        end
-        local nextCF=path[index]
-        local pose=if nextCF then prev:Lerp(nextCF,(wanted-walked)/math.max(.00001,(prev.Position-nextCF.Position).Magnitude))
-            else prev*C(0,0,wanted-walked)
-        poses[j]=inverse*pose
-    end
-end
-local function ribbons(side,time,mouth,old)
-    local item=if old then side.previous else side.plume
-    local advance=if side.changed then (time-side.changed)*17 else 24
-    if old and advance>=22 then item.sheet.Transparency=1 return end
-    local mesh=item.mesh
-    local sign=side.side
-    item.sheet.CFrame=mouth
-    item.sheet.Transparency=0
-    for _,v in item.points do
-        local lane=math.floor(v.x+.03)
-        local width=v.x-lane-.42
-        local u=v.z
-        local seed=lane*2.39996+sign*.82
-        local wave=time*6.35+seed
-        local reach=13.3+3.7*math.sin(seed)+1.1*math.cos(wave*.57)
-        local d=u*reach
-        local cut=1-feed.smooth((u-.74)*3.9)
-        local flake=not shell or lane==1 or lane==4 or lane==7
-        local drift=0
-        if flake then
-            -- Plain paper breaks into loose, independently tumbling fragments.
-            local age=(time*(.73+.15*math.sin(seed))+.317*lane+.12*sign)%1
-            local length=if shell then .83+.71*math.cos(seed*.8) else 1.85+.62*math.cos(seed)
-            d=age*18+(u-.5)*length
-            drift=age*(if lane==1 then -2.32 elseif lane==7 then 2.32 else sign*1.56)
-            cut=feed.smooth(age*9)*(1-feed.smooth((age-.77)*4.4))*(.75+.22*math.sin(u*16+seed))
-        end
-        if not shell then
-            local edge=if lane%2==0 then u else 1-u
-            cut*=1.6*(.09+.91*math.min(edge*1.45,1))*(1-.35*feed.smooth((edge-.82)/.18))
-        else
-            -- A material change travels down the stream rather than
-            -- recoloring strips that have already cleared the tail.
-            local fresh=feed.smooth((advance-d+.72)/1.44)
-            cut*=if old then 1-fresh else fresh
-        end
-        local amp=math.min(1,math.max(0,d)*.29)
-        local curl=(.64+.15*math.cos(seed))*d-wave*.89
-        local offset=(lane-4)*.246+sign*.042
-        local x=offset*(1+amp*.52)+amp*(.72*math.cos(curl*.82)+.44*math.sin(seed+.31*d))+drift
-        local y=sign*.154+.08*math.sin(seed)+amp*(.69*math.sin(curl)+.47*math.cos(seed+.39*d))-.042*d
-        if not shell then y+=.19*(1-math.abs(2*u-1))*math.cos(seed+wave) end
-        local turn=.22*math.sin(seed)+amp*(1.26*math.sin(curl*.78)+.68*math.cos(seed))
-        if flake then turn+=time*6+seed y+=drift*.43 end
-        local w=width*(.396+amp*.18)*cut
-        local z=math.max(-.22,d-.21)
-        local k=math.max(0,math.floor(z/1.04))
-        local p=V((x+w*math.cos(turn))*scale,(y+w*math.sin(turn))*scale,math.min(0,z)*scale)
-        local bend=poses[k]:Lerp(poses[k+1],math.max(0,z/1.04-k))
-        mesh:SetPosition(v.id,bend*p)
-    end
-end
+local track,ribbons,clearPath=feed.motion(shell)
 local originalSize={}
 for _,p in model:GetChildren() do originalSize[p]=p.Size end
 local function resize()
@@ -225,7 +146,7 @@ local emitting=false
 local function stopTrail()
     if not emitting then return end
     emitting=false
-    table.clear(path)
+    clearPath()
     for _,s in sides do
         s.plume.sheet.Transparency=1
         if s.previous then s.previous.sheet.Transparency=1 end
@@ -294,7 +215,7 @@ local function render(dt)
     local tick=used>=interval or (flying and paper and not emitting)
     if tick then used=used%interval end
     if tick and flying and paper then
-        track(mouth,dt)
+        track(mouth,dt,scale)
         emitting=true
     end
     for i,s in sides do

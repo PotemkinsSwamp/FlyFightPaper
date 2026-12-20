@@ -20,10 +20,10 @@ local function careerCard(card,row,awards,word,earned)
     local ribbon=UI.image(card,"Prize",A.mainmenu.cardWhite,37,114,441,62)
     ribbon.ScaleType=Enum.ScaleType.Crop
     ribbon.ImageColor3=Color3.fromHex("FFDF8B")
-    word(ribbon,"Planned  /  "..row.item,14,6,413,48,38,nil,Color3.fromHex("563114"))
+    word(ribbon,(row.look and "Trail  /  " or "Planned  /  ")..row.item,14,6,413,48,38,nil,Color3.fromHex("563114"))
     if earned then
         word(card,"Title earned!",45,198,425,60,48,nil,green)
-        word(card,"Cosmetic reserved",45,254,425,50,37)
+        word(card,row.look and "Equip in Looks > Trails" or "Cosmetic reserved",45,254,425,50,37)
         return
     end
     local function requirement(y,taskName,key,target)

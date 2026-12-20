@@ -1,6 +1,8 @@
 # Latest FlyFightPaper handoffs
 
-START HERE for [Full pre-beta comparison](handoff-2026-12-20-update-one-lane-parity.md).
+START HERE for [Inkstorm and Paper Scraps](handoff-2026-12-20-update-one-lane-inkstorm.md).
+
+Previous [Full pre-beta comparison](handoff-2026-12-20-update-one-lane-parity.md).
 
 Previous [ThreeMaps pre-beta refresh](handoff-2026-12-20-update-one-lane-prebeta-refresh.md).
 

@@ -30,13 +30,13 @@ A.rows={
         task="Missions claimed",key="missions",goal=100},
     {id="squad",title="Guardian Angel",prize="wall_squad",item="Squad mural",place="Inside",
         task="Assists",key="careerAssists",goal=500},
-    {id="ink_rush",title="Inkstorm",prize="trail_ink",item="Ink Eclipse",place="Trail",
+    {id="ink_rush",title="Inkstorm",prize="trail_ink",item="Paper Scraps",place="Trail",look=true,
         task="Planes folded",key="careerFolds",goal=2500,feat="Matches with 10+ folds",stat="tenFolds",times=25},
     {id="crown_rush",title="Crown Chaser",prize="trail_crown",item="Royal Riot",place="Trail",
         task="Matches won",key="careerWins",goal=150,feat="Free-for-all wins",stat="ffaWins",times=25},
     {id="nova_rush",title="Starbreaker",prize="trail_nova",item="Supernova",place="Trail",
         task="Matches finished",key="careerMatches",goal=500,feat="Matches with a 5-fold streak",stat="streakFive",times=50},
-    {id="ink_legend",title="Eclipse Reaper",prize="skin_ink",item="Ink Eclipse",place="Skin",
+    {id="ink_legend",title="Eclipse Reaper",prize="skin_ink",item="Paper Shredder",place="Skin",
         task="Planes folded",key="careerFolds",goal=5000,feat="Matches with 15+ folds",stat="fifteenFolds",times=75},
     {id="crown_legend",title="Sky Sovereign",prize="skin_crown",item="Royal Riot",place="Skin",
         task="Matches won",key="careerWins",goal=300,feat="Free-for-all wins",stat="ffaWins",times=75},
@@ -179,6 +179,14 @@ local function ensure(p)
     end
     return a
 end
+-- A career reward is a permanent unlock. Earlier reservations already carry
+-- the achievement ID, including pilots who changed their title or prestiged.
+function A.restoreLooks(p)
+    local a=record(p)
+    if not a or not p.looks then return end
+    if a.earned.ink_legend then a.earned.ink_rush=true end
+    if a.earned.ink_rush then p.looks.owned.trail_ink=true end
+end
 function A.view(p)
     local a=record(p) or {counts={},earned={},wear=""}
     local count=0
@@ -186,7 +194,7 @@ function A.view(p)
     for _,row in A.rows do
         if a.earned[row.id] then
             count+=1
-            if row.prize then reserved[row.prize]=row.id end
+            if row.prize and not row.look then reserved[row.prize]=row.id end
         end
     end
     return {counts=table.clone(a.counts),earned=table.clone(a.earned),wear=a.wear,total=count,reserved=reserved}
@@ -266,5 +274,6 @@ function A.credit(p,op,result)
             a.earned[row.id]=true
         end
     end
+    A.restoreLooks(p)
 end
 return A
