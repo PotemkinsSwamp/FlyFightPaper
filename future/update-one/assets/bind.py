@@ -1,4 +1,4 @@
-"""Apply approved art only to the offline ThreeMaps export. No cloud place API."""
+"""Apply approved art and streaming settings to the offline ThreeMaps export. No cloud place API."""
 from pathlib import Path
 import argparse, hashlib, json, re
 from xml.etree import ElementTree as ET
@@ -203,7 +203,52 @@ def intake(raw):
     entry=b'<Item class="ModuleScript" referent="ApprovedShredder"><Properties>'+tag+b'<ProtectedString name="Source"><![CDATA['+code.encode()+b']]></ProtectedString></Properties></Item>'
     return raw[:at]+entry+raw[at:]
 
+def streaming(raw):
+    """Restore First Fold's streaming contract after the local map composer."""
+    changes=[]
+    def setting(at,tag,key,value):
+        end=raw.index(b'</Properties>',at)
+        label=b'<'+tag+b' name="'+key+b'">'
+        assert raw.count(label,at,end)==1,key
+        start=raw.index(label,at,end)+len(label)
+        stop=raw.index(b'</'+tag+b'>',start,end)
+        if raw[start:stop]!=value:
+            changes.append((start,stop,value))
+
+    at=raw.index(b'<Item class="Workspace"')
+    setting(at,b'bool',b'StreamingEnabled',b'true')
+    setting(at,b'int',b'StreamingMinRadius',b'64')
+    setting(at,b'int',b'StreamingTargetRadius',b'1024')
+    # Only the two active roots. The parked room contains namesakes.
+    depth=0
+    roots=set()
+    for m in re.compile(rb'<Item class="([^"]+)"|</Item>').finditer(raw,at):
+        if not m[1]:
+            depth-=1
+            if not depth:break
+            continue
+        if depth==1 and m[1]==b'Model':
+            end=raw.index(b'</Properties>',m.end())
+            prop=raw[m.end():end]
+            for name in (b'Arena',b'CityRug'):
+                if b'<string name="Name">'+name+b'</string>' in prop:
+                    assert name not in roots
+                    roots.add(name)
+                    # PersistentPerPlayer. FlightService.sendTown adds each
+                    # pilot when ready, and MapRotation retains these roots.
+                    setting(m.end(),b'token',b'ModelStreamingMode',b'3')
+        depth+=1
+    assert roots=={b'Arena',b'CityRug'},roots
+    if not changes:return raw
+    chunks=[]
+    i=0
+    for start,stop,value in sorted(changes):
+        chunks.extend((raw[i:start],value))
+        i=stop
+    return b''.join(chunks+[raw[i:]])
+
 def build(raw):
+    raw=streaming(raw)
     if b'ApprovedPlushMaterial' in raw:
         assert raw.count(b'ApprovedSnow_')==44 and base.encode() not in raw
         return shredder(raw)

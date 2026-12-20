@@ -2,6 +2,8 @@
 
 19 December 2026 | Update 1 | Existing local ThreeMaps only
 
+**Follow-up.** The [fresh Studio and paired runs](../../../docs/playtests/2026-12-19-shredder.md#fresh-studio-and-matched-eruptions) supersede the streaming status below. The final binder now restores pre-beta streaming settings. The parked room remains replicated.
+
 **Investigate the editor's idle footprint and the game's frame cost separately.** At 60 FPS the whole frame has 16.67 ms. The [full Mythical match](../../../docs/playtests/2026-12-19-shredder.md#distant-trail-comparison) averaged about 30.7 ms per frame after the distance pass. Removing a few MB of idle objects might help memory without recovering any of those missing 14 ms.
 
 ## What occupied the machine with Play stopped?
@@ -29,7 +31,7 @@ The saved 227,466,810-byte XML contains 63,372 serialized items. The following c
 | ReplicatedStorage / MapShelf / Town | 26,941 | 19,402 |
 | ReplicatedStorage / MapShelf / Winter | 601 | 538 |
 
-The third room reuses the town with a winter layer. There are two large room collections. The stored map is offstage, so do not count its parts as active draw calls. The shelf still reaches players. The saved file and Edit both have StreamingEnabled off. Roblox [streams Workspace content](https://create.roblox.com/docs/workspace/streaming) and excludes ReplicatedStorage. Flipping streaming on by itself cannot remove the parked town from the player's copy.
+The third room reuses the town with a winter layer. There are two large room collections. The stored map is offstage, so do not count its parts as active draw calls. The shelf still reaches players. At the time of the initial investigation both the saved file and Edit had StreamingEnabled off. Roblox [streams Workspace content](https://create.roblox.com/docs/workspace/streaming) and excludes ReplicatedStorage. Flipping streaming on by itself cannot remove the parked town from the player's copy.
 
 [ServerStorage](https://create.roblox.com/docs/reference/engine/classes/ServerStorage) is the candidate for the bulk of the inactive room. The editor and server would still hold the room. A client would avoid receiving it until needed. Moving it wholesale would break current assumptions. MapRotation transfers models in batches. TownLines, Courtyard, RewardScene and LegendaryTrailEffects read the shelf directly. Identify the exact window scenery, preview references, flight paths and landmarks those clients need. Keep a small shared set and prepare the next room during the vote only once the destination is known. Compare transfer cost, readiness and memory for late joiners, both lab directions and the snow transition. Check the next classroom through the windows before the camera crosses. Test the longest sightline and fastest flight for pop-in before considering Workspace streaming.
 

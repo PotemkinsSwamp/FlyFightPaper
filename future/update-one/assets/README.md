@@ -1,5 +1,9 @@
 # Approved Update 1 art
 
+## Streaming in the final export
+
+The last binding step restores Workspace streaming after the room composer, including 64 and 1,024 stud radii and PersistentPerPlayer on Arena and CityRug. The server already adds each pilot to the models when ready. The [transfer patch](../performance/tune.py) keeps the large models intact on streamed maps. Always test the final bound file. The parked room is still in ReplicatedStorage.
+
 ## Rule
 
 Close each approved checkpoint before the next feature, even if Alan immediately names the next one. This includes motion clips, UI art, audio and every custom file used by an effect. A concept alone does not go on Roblox.

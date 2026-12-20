@@ -1,6 +1,6 @@
 # Performance
 
-[Update 1 runtime research](../../future/update-one/performance/RESEARCH.md) covers ThreeMaps only. Its map storage and streaming configuration differ from the original classroom.
+[Update 1 runtime research](../../future/update-one/performance/RESEARCH.md) covers ThreeMaps only. The [fresh Studio comparison](../playtests/2026-12-19-shredder.md#fresh-studio-and-matched-eruptions) covers the restored pre-beta streaming settings and the remaining room transfer hitches.
 
 ## What the player sees
 The game should run at a steady 60 frames per second with 12 planes in the match, with no buildings popping in, and

@@ -1,6 +1,8 @@
 # Latest FlyFightPaper handoffs
 
-START HERE for [Runtime research](handoff-2026-12-19-update-one-lane-runtime-research.md).
+START HERE for [Fresh Studio and streaming](handoff-2026-12-19-update-one-lane-streaming.md).
+
+Previous [Runtime research](handoff-2026-12-19-update-one-lane-runtime-research.md).
 
 Previous [Distant trails](handoff-2026-12-19-update-one-lane-distance.md).
 

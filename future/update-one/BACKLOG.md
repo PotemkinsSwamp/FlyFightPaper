@@ -55,7 +55,7 @@ Start with the [milestone lineup](TOYBOX-PROPOSAL.md), [current sheet](album/Mil
 ### 05 | Test Update 1 as a whole
 
 - [x] [Isolate rendering costs](../../docs/playtests/2026-12-19-shredder.md#object-isolation) in fixed views. Combine moving rock panels and avoid redrawing hidden ash and graphite.
-- [ ] Keep 60 FPS in [crowded Mythical fights](../../docs/playtests/2026-12-19-shredder.md#full-mythical-eruption). [Distant trail comparison](../../docs/playtests/2026-12-19-shredder.md#distant-trail-comparison) reached 32.6 FPS in a full Mythical eruption. Use the [runtime research plan](performance/RESEARCH.md) for the cold editor comparison, map residency, projectile pools and paired eruption tests. Keep the weather and scenery intact.
+- [ ] Keep 60 FPS in [crowded Mythical fights](../../docs/playtests/2026-12-19-shredder.md#full-mythical-eruption). [Distant trail comparison](../../docs/playtests/2026-12-19-shredder.md#distant-trail-comparison) reached 32.6 FPS in a full Mythical eruption. [Fresh-process paired runs](../../docs/playtests/2026-12-19-shredder.md#fresh-studio-and-matched-eruptions) averaged 51.4 FPS calm and 36.6 erupting. Profile the projectile pools, isolate other effects and check standalone. Address streamed map transfer hitches and repeated Play texture warnings. Keep the weather and scenery intact.
 
 - [x] [ThreeMaps test](../../docs/playtests/2026-12-19-update-one-integration.md) with one client and eleven bots. Check the full timer, a repeat map vote and the switch from Classroom City to Science Lab. Compare awards across the vote.
 - [x] Verify seven simulated reconnects, settlement retries, both tracks, retained cosmetics and [boost rollover](../../docs/decisions/2026-12-19-pass-boosts.md) on copied records.

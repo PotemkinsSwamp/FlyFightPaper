@@ -293,4 +293,10 @@ local function wake(now,pixels)
     patch('LegendaryTrailEffects','if useDistant(s) then',[
         ('if s.pixelsPerStud<(if s.farActive then 2.45 else 2.1) then','if useDistant(s) then'),
     ])
+    # Individual reparenting is expensive inside a streamed, persistent
+    # room. Retain the existing staging order and move each intact model
+    # once instead of moving 14,440 CityToys children one by one.
+    patch('MapRotation','split=split and not workspace.StreamingEnabled',[
+        ('to=to,count=count,split=split}', 'to=to,count=count,split=split and not workspace.StreamingEnabled}')
+    ])
     return raw
