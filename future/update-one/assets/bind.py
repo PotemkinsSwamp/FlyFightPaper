@@ -180,6 +180,8 @@ def shredder(raw):
     from refresh_beta import apply as refresh
     from mirror import apply as bring_current
     result=bring_current(refresh(render(apply(intake(raw)))))
+    update_prints=runpy.run_path(str(HERE.parent/'looks/install.py'))['bind_skin_cells']
+    result=update_prints(result,records['images']['Looks/SkinPrints.png'])
     # One immutable template for all seven hard parts. Paper keeps the opponent's print.
     material=b'<string name="Name">ShredderMaterial</string>'
     if material not in result:

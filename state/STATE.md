@@ -2,6 +2,8 @@
 
 ## Since Alan last checked
 
+- [17 skin prints](../docs/playtests/2026-12-18-looks-prints.md#december-20-skin-prints) are uploaded and checked in ThreeMaps on desktop and simulated phone. The new prints are confined to Looks.
+
 - [Paper Shredder and Cut to Pieces](../docs/playtests/2026-12-19-shredder.md#selectable-cut-to-pieces) unlock together and equip separately. The three Looks cards are uploaded. Inkstorm earns [Paper Scraps](../future/update-one/paper-shredder/README.md#inkstorm-trail). The [last fold print and vote fix](../docs/playtests/2026-12-19-shredder.md#last-credited-fold-and-the-vote) are saved. Try Paper Scraps alone, then equip Paper Shredder in Looks > Skins.
 - [ThreeMaps and pre-beta comparison](../docs/playtests/2026-12-20-parity.md) passed against the last committed input. Six newer menu edits await the next refresh. All 75 tests match. Eight original expectations differ on purpose. The revised checks passed.
 - Run the [comparison](../future/update-one/assets/PARITY.md) on future refreshes. New differences require review.

@@ -37,11 +37,11 @@ for(let y=0;y<h;y++) for(let x=0;x<w;x++){
 }
 const compose = require("./foregrounds.cjs")
 const cache = new Map()
-function place(out,index,[file,x0,y0,x1,y1,quarterTurn]){
+function place(out,index,[file,x0,y0,x1,y1,quarterTurn],pitch=stepY,topPad=pad){
  if(!cache.has(file))cache.set(file,load(path.resolve(here,file)))
  const src=cache.get(file)
  if(x0<0||y0<0||x1>src.width||y1>src.height||x1<=x0||y1<=y0)throw Error(file)
- const left=(index%3)*stepX+pad,top=Math.floor(index/3)*stepY+pad
+ const left=(index%3)*stepX+pad,top=Math.floor(index/3)*pitch+topPad
  for(let y=0;y<h;y++)for(let x=0;x<w;x++){
   let {a,rim,light}=paper[y*w+(index%2?w-x-1:x)]
   const o=((top+y)*out.width+left+x)*4
@@ -77,8 +77,11 @@ if(require.main===module){
 cache.set("layers",compose("layers"))
 cache.set("flights",compose("flights"))
 for(const [name,items] of Object.entries(plans)){
- const atlas=new PNG({width:1024,height:Math.ceil(Object.keys(items).length/3)*stepY})
- Object.values(items).forEach((row,i)=>place(atlas,i,row))
+ // Fit six rows on one sheet. The original sheets keep their exact cell positions.
+ const skin=name==="SkinPrints"
+ const atlas=new PNG({width:1024,height:skin?1024:Math.ceil(Object.keys(items).length/3)*stepY})
+ if(skin && Object.keys(items).length>18)throw Error("Skin print sheet full")
+ Object.values(items).forEach((row,i)=>place(atlas,i,row,skin?170:stepY,skin?3:pad))
  fs.writeFileSync(path.join(here,name+".png"),PNG.sync.write(atlas))
 }
 }

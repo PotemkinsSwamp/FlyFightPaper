@@ -2,6 +2,12 @@
 
 Used the existing ThreeMaps FlightTest in Studio Play at 2177 by 812. Opened the real hangar module in a temporary local screen with the unlocked trial profile. [Card sources and build](../../future/update-one/looks/README.md#card-art).
 
+## December 20 skin prints
+
+Saved the same local ThreeMaps file and reopened it muted. The approved [skin sheet](../../future/update-one/looks/SkinPrints.png) loaded in the real Hangar > Customize > Looks > Skins book. Scrolled to each group before measuring because Roblox can defer offscreen tiles. The desktop view was 2177 by 871 and the iPhone 14 simulator was landscape with a 749 by 389 safe viewport. All 17 visible prints matched their expected Roblox image, offset and size. The two original cards retained their own artwork. Locked Noob Blade and Cursed Plush used their original silhouettes and question marks. On the unlocked account Cursed Plush showed the zipper grin beside its live model. No client or server errors.
+
+The only changed runtime script was HangarCustomize. Fresh and saved builds agreed on the 17 cells, and a second bind made no changes. Asset checks used the last shared pre-beta revision. Newer menu changes remain for the next refresh.
+
 ## What passed
 
 Scrolled each collection from top to bottom to bring offscreen tiles into view. All 47 skin, 37 trail and 11 fold images loaded. All captions and ownership lines fit. The new cells covered four skins, four trails and all 11 effects. Inspected the visible cards against the surrounding prints. Checked the red nose and spring on Jack, the sealed dart and stamp on Mint, and chains over the star-marked dart on Soul Snare.

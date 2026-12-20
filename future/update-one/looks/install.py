@@ -8,6 +8,30 @@ import struct
 HERE=Path(__file__).resolve().parent
 
 
+def skin_cells(items, entry):
+    """The current two-to-one prints use six rows with a two pixel gutter."""
+    data=(HERE/'SkinPrints.png').read_bytes()
+    assert hashlib.sha256(data).hexdigest()==entry['sha256'], "Recheck uploaded skin art"
+    assert struct.unpack('>II',data[16:24])==(1024,1024)
+    assert 0<len(items)<=18 and not {'skin_ink','origami_crane'} & items.keys()
+    return {key:'['+json.dumps(key)+']={"rbxassetid://'+entry['id']+f'",{i%3*340+2},{i//3*170+3}'+'}'
+            for i,key in enumerate(items)}
+
+
+def bind_skin_cells(raw, entry):
+    """Refresh the existing Looks binder without changing Fold Cam, chests or locked art."""
+    items=json.loads((HERE/'prints.json').read_text())['SkinPrints']
+    cells=skin_cells(items,entry)
+    marker=b'local printIndex={\n'
+    assert raw.count(marker)==1
+    start=raw.index(marker)+len(marker)
+    end=raw.index(b'\n}',start)
+    current=raw[start:end].decode().strip().rstrip(',').split(',\n')
+    kept=[row.strip() for row in current if re.match(r'\s*\["([^"]+)"\]',row)[1] not in cells]
+    updated='    '+',\n    '.join([*kept,*cells.values()])
+    return raw[:start]+updated.encode()+raw[end:]
+
+
 def print_index(book):
     sheets=json.loads((HERE/'prints.json').read_text())
     ids=set(re.findall(r'\{id="([^"]+)",name=',book.split('local function which')[0]))
@@ -15,6 +39,9 @@ def print_index(book):
     approved=json.loads((HERE.parent/'assets'/'registry.json').read_text())['images']
     cells={}
     for name,items in sheets.items():
+        if name=='SkinPrints':
+            cells.update(skin_cells(items,approved['Looks/SkinPrints.png']))
+            continue
         data=(HERE/(name+'.png')).read_bytes()
         width,height=struct.unpack('>II',data[16:24])
         assert width==1024 and height==((len(items)+2)//3)*172 and height<=1024

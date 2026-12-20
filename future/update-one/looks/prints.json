@@ -21,5 +21,24 @@
     "toybox_loose_threads": ["art/trails.png",40,371,721,659],
     "noob_blade": ["../../../.planning/secret-skins/roblox/noob-blade.png",90,257,405,925,1],
     "tix_sparkles": ["art/trails.png",789,370,1449,660]
+  },
+  "SkinPrints": {
+    "shark_jet": ["art/shark-to-dragon.png",18,19,609,399],
+    "ninja": ["art/shark-to-dragon.png",645,19,1236,399],
+    "hot_rod": ["art/shark-to-dragon.png",18,437,609,817],
+    "stealth": ["art/shark-to-dragon.png",645,437,1236,817],
+    "race_car": ["art/shark-to-dragon.png",18,855,609,1235],
+    "dragon": ["art/shark-to-dragon.png",645,855,1236,1235],
+    "bumblebee": ["art/bee-to-ufo.png",18,16,706,346],
+    "mech": ["art/bee-to-ufo.png",742,16,1430,346],
+    "pirate": ["art/bee-to-ufo.png",18,378,706,708],
+    "rocket": ["art/bee-to-ufo.png",742,378,1430,708],
+    "pixel_invader": ["art/bee-to-ufo.png",18,740,706,1070],
+    "ufo": ["art/bee-to-ufo.png",742,740,1430,1070],
+    "crystal_jet": ["art/crystal-to-plush.png",18,16,706,346],
+    "phantom": ["art/crystal-to-plush.png",742,16,1430,346],
+    "noob_blade": ["art/crystal-to-plush.png",18,378,706,708],
+    "toybox_wind_up_rex": ["art/crystal-to-plush.png",742,378,1430,708],
+    "toybox_cursed_plush": ["art/crystal-to-plush.png",742,740,1430,1070]
   }
 }
