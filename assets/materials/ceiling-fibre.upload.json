@@ -1,0 +1,24 @@
+{
+  "path": "operations/53d6eadf-e50f-4987-867e-4567184babe7",
+  "operationId": "53d6eadf-e50f-4987-867e-4567184babe7",
+  "done": true,
+  "response": {
+    "path": "assets/104069032980739",
+    "revisionId": "1",
+    "revisionCreateTime": "2026-12-20T04:13:29.643Z",
+    "assetId": "104069032980739",
+    "displayName": "Classroom surface 1",
+    "description": "Retained FlyFightPaper classroom art, resized to a shared 1024-pixel atlas.",
+    "assetType": "Image",
+    "creationContext": {
+      "creator": {
+        "userId": "52064999"
+      }
+    },
+    "moderationResult": {
+      "moderationState": "Reviewing"
+    },
+    "state": "Active",
+    "isPublished": true
+  }
+}
