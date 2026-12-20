@@ -2,7 +2,7 @@
 
 **Sent by Alan 2026-12-20, about 4:10 in the morning. Rated the same minute: Roblox "Mild"** (Violence, repeated and mild; paid random items, with the
 country switch followed). By country: ESRB Everyone 10+ (Americas), PEGI 3 (Europe), General (Australia), 12+ in Germany and Russia, 7 in Saudi Arabia, all
-ages in Korea, and in Brazil 14 without chests for Robux or 18 with them. The answers below are the ones in the form when he sent it. An update that changes one of them means filling
+ages in Korea, and in Brazil 14 without chests for Robux or 18 with them. Roblox's own label decides who may play: Minimal and Mild are both open to every account, ages 5 to 8 included ([account types](https://create.roblox.com/docs/production/publishing/kids-and-select)), so a lower one would gain nobody, and Minimal means only "occasional" mild violence. The country labels show in Australia first (February 2027); Roblox hasn't said what the others will limit. The answers below are the ones in the form when he sent it. An update that changes one of them means filling
 it in again (Content rating > Edit).
 
 For Alan to fill in himself, beside the form. Written 2026-12-15 from Roblox's own

@@ -3,7 +3,7 @@
 **Status:** written 2026-12-09, parked the same day, **taken up again by Alan 2026-12-15** ("we can start building the
 actual experience page ... everything I put off till the end", [decision](../decisions/2026-12-15-experience-page-starts-now.md)).
 The icon and pictures were re-planned that day from [what gets a tile clicked](../research/STORE-TILE-RESEARCH-2026-12-15.md);
-waiting on his yes to the ideas below. Nothing made, nothing uploaded. Roblox's rules were re-read on 2026-12-15.
+he approved the title, icon, five pictures, description and video the same days. **The approved pictures are the final ones** (Alan, 2026-12-20: "we've kind of already decided on the pictures and videos we were going to upload"; redoing them from the game was Claude's own idea, dropped). Upload-size copies: `.planning/store-page/upload/`. Nothing uploaded yet.
 
 ## What a player sees before they ever join
 1. **On Roblox's Home and the charts:** one tile: a wide picture (or the square icon), the title, players online.
@@ -56,7 +56,7 @@ Refused the same day: launch over the shoulder (the arm was cut off from the bod
 large, plane looked odd).
 Dropped: plain sheet to Dragon (says a plane turns into a Dragon, which is not true), and the first round's pictures,
 which showed paper planes and skins but no fight. Concepts are drawn with Codex from the real planes' own pieces and
-frames of our own footage. The final ones use our real models in the real room, so the page matches the game.
+frames of our own footage.
 
 **The shelf test:** every concept is placed at real size in a row of the tiles it would sit beside on Roblox, before
 Alan sees it. One that doesn't stand out there is redone.
@@ -116,7 +116,7 @@ BETA: only beta players can earn the time capsule. Finish the 8 beta goals and i
 Play on PC, phone and tablet.
 ```
 
-- Counted from the game's own lists on 2026-12-15: 24 plane parts, 10 weapons, 43 skins and 33 trails. Re-count on the day.
+- Counted from the game's own lists on 2026-12-15 and again 2026-12-20: 24 plane parts, 10 weapons, 43 skins, 33 trails, 8 beta goals. Still right.
 - The Secret skin and trail are left out of those numbers. The words only hint: a secret inside, for beta players only
   (Alan, 2026-12-15).
 - No emojis (Alan doesn't like them, and [our count](../research/STORE-TILE-RESEARCH-2026-12-15.md#emojis-and-words)
@@ -127,7 +127,7 @@ Play on PC, phone and tablet.
 ### Genre
 **Shooter, Deathmatch Shooter** (Roblox's own wording fits: "the primary objective is eliminating the other players
 or team"). Genre does not change ranking, but it puts us on the Shooter chart, and Roblox says its hand-picked
-Standout Games row is short of shooters.
+Standout Games row is short of shooters. **The page says Action today, and Roblox lets the genre change only once every 3 months** (seen 2026-12-20).
 
 ### Event (backlog E4): none for the beta
 **Alan, 2026-12-15:** no event when the beta opens. The first one is the release / Update 1 event, once he has the beta
@@ -178,7 +178,7 @@ five pictures means one refusal does not leave the page bare. The description sa
 1. Alan's yes or changes to the ideas above.
 2. Concepts of the three icons and five pictures, through the shelf test and the design checklist. He picks.
 3. The words: title, description, and the questionnaire answer sheet. None of it needs Studio.
-4. The final pictures from the real models and room, when the First Fold window is free.
+4. ~~The final pictures from the real models and room~~: the approved ones go up as they are.
 5. The page video comes from the clips work ([creative plan](MARKETING-CREATIVE-PLAN.md)), not from here.
 6. Everything shown together as the page would look; upload on his go.
 
@@ -187,11 +187,11 @@ five pictures means one refusal does not leave the page bare. The description sa
 - Roblox's fees in the section above are separate and yours to decide.
 
 ## What I need from you
-1. Nothing on the pictures: the icon and all five are approved. The final ones come from the real game.
+1. Nothing on the pictures: the icon and all five are approved, ready at upload size.
 2. Nothing on your account: ID-verified, 2-step on, and Premium for more than 2 months (2026-12-15). So every account step for
-   players under 16 is met, with no fee to pay. What is left for them: the rating, and 100 engaged players of 16 and over.
+   players under 16 is met, with no fee to pay. What is left for them: ~~the rating~~ (Mild, 2026-12-20: open to Roblox's youngest accounts too), and 100 engaged players of 16 and over.
    Keep Premium running until the game is open to all ages.
-3. Fill in the [rating questionnaire](CONTENT-RATING-ANSWERS.md) when the beta's game page is set up.
+3. ~~Fill in the [rating questionnaire](CONTENT-RATING-ANSWERS.md)~~: sent 2026-12-20.
 
 ## Related
 [Beta roadmap](BETA-ROADMAP.md) · [Release backlog](RELEASE-BACKLOG.md) · [Charts research plan](CHARTS-RESEARCH-PLAN.md) ·
