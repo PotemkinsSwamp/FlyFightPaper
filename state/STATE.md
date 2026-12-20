@@ -2,6 +2,8 @@
 
 ## Since Alan last checked
 
+- [Room clock and parallel trial](../docs/playtests/2026-12-20-room-timing.md) in ThreeMaps. Calm 48.8 FPS, erupting 43.7 FPS. No steady 60 or standalone Player result. Kept the serial path for trail meshes.
+
 - [Player camera pass](../docs/playtests/2026-12-20-chase.md) saved in ThreeMaps. Real 12-second flights averaged 57.9 FPS calm and 41.1 erupting. Still below steady 60.
 
 - [Mythical trails and combat](../docs/playtests/2026-12-19-shredder.md#mythical-trail-and-combat-retest) are saved in ThreeMaps. Eruptions averaged 30.8 FPS in short flight samples and 58.9 from the fixed camera. Chase performance is still the main issue.

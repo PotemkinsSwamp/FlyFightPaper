@@ -570,4 +570,110 @@ function FireShot.new(kind, size, shooter)
         return replace_range(code,anchor,'\t\ttable.sort(behind,',anchor+markers+'\n')
 
     patch('FlightHUD','local shown,behind=0,{}',[],transform=display)
+    # One client room clock in the vault's replicated Trial folder. The
+    # callbacks are registered inside the original client entry points.
+    name=b'<string name="Name">VisualClock</string>'
+    if name not in raw:
+        parent=b'<string name="Name">Trial</string>'
+        assert raw.count(parent)==1
+        at=raw.index(b'</Properties>',raw.index(parent))+len(b'</Properties>')
+        entry=(b'<Item class="ModuleScript" referent="RoomVisualClock"><Properties>'+name+
+               b'<ProtectedString name="Source"><![CDATA[]]></ProtectedString></Properties></Item>')
+        raw=raw[:at]+entry+raw[at:]
+    patch('VisualClock','return Clock',[],transform=lambda _:(here/'VisualClock.luau').read_text().rstrip()+'\n')
+    clock='require(game:GetService("ReplicatedStorage"):WaitForChild("FlyFightPaper"):WaitForChild("Trial"):WaitForChild("VisualClock"))'
+    def schedule(module, edits):
+        patch(module,'local VisualClock = ',[(a,b.replace('CLOCK_MODULE',clock)) for a,b in edits])
+    schedule('RoomLife',[
+        ('\tRunService.PreSimulation:Connect(function(dt)',"""    local VisualClock = CLOCK_MODULE
+    local function holdPose()
+        -- The seated track can write between frames. Preserve its resting
+        -- pose for LaunchThrow, then reapply only the displaced joints.
+        for model,k in kids do
+            if k and model.Parent and k.parts.Head.LocalTransparencyModifier<1 and model:GetAttribute("SeatedPoseLoaded") then
+                for joint,pose in k.wrote do
+                    local applied=joint.Transform
+                    if not applied:FuzzyEq(pose,1e-5) then
+                        restOf[joint]=applied
+                        joint.Transform=pose
+                    end
+                end
+            end
+        end
+    end
+    VisualClock.pose(60,function(dt)"""),
+        ('\tend)\nend\n\nreturn Life','\tend,holdPose)\nend\n\nreturn Life')
+    ])
+    schedule('LabGerbil',[
+        ('    Run.PreSimulation:Connect(function()',"""    local VisualClock = CLOCK_MODULE
+    local out=false
+    VisualClock.pose(60,function()
+        local inactive=workspace:GetAttribute("ActiveMap")=="Town"
+        if inactive and out then return end
+        out=inactive""")
+    ])
+    schedule('HangarWalls',[
+        ('room.chest = RunService.Heartbeat:Connect(function()',"""local VisualClock = CLOCK_MODULE
+        room.chest = VisualClock.render(60,function()"""),
+        ('local now, parked = os.clock(), parkedIn == hangar',"""if parkedIn~=hangar and not here and resting and not shown then return end
+            local now, parked = os.clock(), parkedIn == hangar"""),
+        ('room.wave = RunService.Heartbeat:Connect(function()', 'room.wave = VisualClock.render(60,function()')
+    ])
+    schedule('DeskPieces',[
+        ('\tlocal refresh = 0\n\tRunService.RenderStepped:Connect(function(dt)',"""    local VisualClock = CLOCK_MODULE
+    VisualClock.render(60,function()"""),
+        ('\t\trefresh += dt\n\t\tif refresh < 0.05 then return end\n\t\trefresh = 0','\tend)\n\tVisualClock.render(20,function()\n\t\tlocal now=os.clock()')
+    ])
+    schedule('SpeedPickups',[
+        ('\tRunService.RenderStepped:Connect(function()',"""    local VisualClock = CLOCK_MODULE
+    local parts,poses={},{}
+    local shown=setmetatable({},{__mode="k"})
+    VisualClock.render(60,function()
+        table.clear(parts)
+        table.clear(poses)"""),
+        ('\t\tfor marker, bolt in pairs(tokens) do',"""        local turn=CFrame.Angles(0,clock*SPIN_PER_SECOND*math.pi*2,0)
+        local bob=Vector3.yAxis*(math.sin(clock*2)*BOB_STUDS)
+        for marker, bolt in pairs(tokens) do"""),
+        ('\t\t\tbolt.Transparency = ready and 0 or 1\n\t\t\tbolt.CFrame = CFrame.new(marker.Position) * CFrame.new(0, math.sin(clock * 2) * BOB_STUDS, 0) * CFrame.Angles(0, clock * SPIN_PER_SECOND * math.pi * 2, 0)\n\t\t\tbolt.Sparkle.Enabled = ready\n\t\tend',"""            if shown[bolt]~=ready then
+                shown[bolt]=ready
+                bolt.Transparency=ready and 0 or 1
+                bolt.Sparkle.Enabled=ready
+            end
+            local i=#parts+1
+            parts[i],poses[i]=bolt,turn+(marker.Position+bob)
+        end
+        if #parts>0 then workspace:BulkMoveTo(parts,poses,Enum.BulkMoveMode.FireCFrameChanged) end""")
+    ])
+    # A chest only animates where the local pilot is parked. Drive its
+    # lifetime from the same hangar selection as the existing tap target.
+    patch("HangarWalls","local activeChest",[
+        ('local shown, resting, began, here = true, true, os.clock(), false',"""local shown, resting, began, here = false, true, os.clock(), false
+        for _,piece in markParts do piece.Transparency=1 end"""),
+        ('room.chest = VisualClock.render(60,function()','local function drawChest()'),
+        ('if not box.Parent then room.chest:Disconnect(); return end','if not box.Parent then return end'),
+        ('\t\tend)\n\n\t\t-- The mechanic: in every hangar.',"""        end
+        function room.startChest()
+            if not room.chest then room.chest=VisualClock.render(60,drawChest) end
+        end
+        function room.stopChest()
+            if not room.chest then return end
+            room.chest:Disconnect()
+            room.chest=nil
+            drawChest() -- Reset the lid, box and mark once on departure.
+        end
+
+\t\t-- The mechanic: in every hangar."""),
+        ('\tlocal function unbuild(room)\n',"""\tlocal activeChest
+\tlocal function unbuild(room)
+        if activeChest==room then activeChest=nil end
+"""),
+        ('\t\tfor hangar, room in rooms do\n\t\t\tif not seen[hangar] then',"""        local nextChest=parkedIn and rooms[parkedIn]
+        if activeChest~=nextChest then
+            if activeChest then activeChest.stopChest() end
+            activeChest=nextChest
+            if activeChest then activeChest.startChest() end
+        end
+\t\tfor hangar, room in rooms do
+\t\t\tif not seen[hangar] then""")
+    ])
     return raw

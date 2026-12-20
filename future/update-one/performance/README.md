@@ -4,6 +4,14 @@
 
 [Flight results and limits](../../../docs/playtests/2026-12-19-shredder.md#object-isolation). Use only the existing ThreeMaps local file. The [asset checkpoint](../assets/README.md) applies [tune.py](tune.py) to the place after the Shredder integration. No changes to the beta project or to hit detection.
 
+## Room animation clock
+
+[VisualClock.luau](VisualClock.luau) is installed by the offline binder in the replicated Trial folder. Only client decoration callbacks register. PreRender runs the cosmetic updates and opens one pose window. PreSimulation applies the current poses and keeps seated joints from being overwritten between displays. The clock passes accumulated time once after a hitch. Flight, shooting, collision, hit timing and camera movement are outside this clock.
+
+Students, the gerbil, the mechanic, the parked chest, pickup motion and landing rings have a 60 Hz ceiling. Runway lights keep their 20 Hz rate. The clock offsets new jobs, handles self-disconnects and retires the prior chest when the player leaves a desk. The gerbil leaves the scene on the first city update. Do not suspend that first cleanup. Pickup visuals share a batch and retain the server ready time.
+
+Use [CheckClock.luau](CheckClock.luau) in a local Studio Edit command. Replace its CLOCK_BODY comment with VisualClock minus the local Run service declaration to use the synthetic signals. Keep the real production module unchanged. See [room timing and launch results](../../../docs/playtests/2026-12-20-room-timing.md) for the separate worker trial and the limits of the comparison.
+
 ## Player camera
 
 [Chase measurements](../../../docs/playtests/2026-12-20-chase.md) use [CheckChase.luau](CheckChase.luau) immediately after Launch in the same local muted match as CheckRoster. Run three calm and three peak eruption flights. Check 12 seconds in FLYING, the full roster throughout and rock counts. Keep the opening six seconds for comparison with older runs. Record any folded or incomplete sample separately. The camera replay is for diagnosis only.
