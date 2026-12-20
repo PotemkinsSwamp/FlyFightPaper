@@ -28,7 +28,7 @@ His ask: "give certain accounts a version of their account that has everything u
 skin in ("this is select people that I'm choosing"), and "we have to make sure this is airtight". **Built the same day; live once published and the list is set.**
 - **Who:** Roblox account numbers in the game's live settings (Creator Hub > Configs, key `testers`, `{ "Their name": their number }`), so no publish to add or
   remove one. Never a username alone: the number is looked up, and he confirms the person before it goes live. Every change is his go.
-- **On the live list** (settings version 1, 2026-12-17): RBXHitman17, confirmed by Alan. The list itself lives in the settings, not here. While the game is private a tester
+- **On the live list** (settings version 2, 2026-12-19): RBXHitman17 and youbroyay, each confirmed by Alan. The list itself lives in the settings, not here. While the game is private a tester
   also needs Play under Studio's Collaborate (never Edit).
 - **What they see:** a Test button at the main menu with three choices: Unlock everything, +100,000 Paper, Back to my real account. None of the Dev tools.
 - **What they get:** level 50, every part, weapon, booster, skin (the Secret one too), trail and emote, 100,000 Paper, on a copy of their account.
