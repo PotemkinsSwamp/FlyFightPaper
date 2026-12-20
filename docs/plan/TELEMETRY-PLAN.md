@@ -94,6 +94,7 @@ rate, errors, icon shown versus clicked.
   `TutorialStarted` (a brand-new account opens a lesson). They are steps for the live test, then the same command again two days later.
 
 ## Alan's answers
+- **2026-12-20: "We need maximum telemetry", for balance:** is a weapon, system, mechanic or combination too strong. Today's records give totals per weapon and per body, wings and tail, not results per build or per pair of weapons. The review and its plan are the next step, for his yes; nothing is built yet.
 - 2026-12-05: build it as written; the six per-match numbers go to analytics only, not the save; no report card thumbs.
 - Open: **no new key needed** (Roblox's own answer about today's key, FFP, 2026-12-19: it uploads and makes products, but can't read analytics or saved data). He adds [these permissions](BUG-REPORT-PLAN.md#what-the-key-needs) to FFP (analytics read, and data-store read for the bug reports, the purchase
   record and the live load log) for the beta game.

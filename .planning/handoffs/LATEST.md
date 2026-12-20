@@ -17,11 +17,11 @@ Previous (marketing): [three clips final, page music next](handoff-2026-12-16-15
 
 [First Fold trails saved](handoff-2026-12-09-1629-trails-lane-first-fold-saved.md). Cloud version 1623 includes Dragon gold and ash, unpublished. Next check ordinary equipment with two players.
 
-[Current beta handoff](handoff-2026-12-20-0335-beta-lane-click-check-one-click-shop-and-back-fixed-his-notes-next.md)
+[Current beta handoff](handoff-2026-12-20-0436-beta-lane-page-done-rated-mild-balance-telemetry-next.md)
 
-★ START HERE (beta): goal: the beta is ready to open to strangers. Live is version 2284 (2026-12-20, 00:33). First Fold is whole and ahead of it: every button pressed like a player would and twelve faults fixed, one-click buying, Back goes where you were. He buys the starter pack once in Studio, then may publish. **Next: his notes; then the content rating form.** Never roll back. Holds: uploads, publish, place saves, account settings, the testers' list, prices and new products, new mechanics; never press a Robux button.
+★ START HERE (beta): goal: the beta is ready to open to strangers. Live is version 2312 (2026-12-20, 03:54), the same code as First Fold. Rated Mild; the game's page is done but for its video; its name on Roblox is now "Fly, Fight, Paper Plane Dogfights [BETA]". **Next: telemetry good enough to say what is too strong, combinations included: what we can answer, what we can't, what to add, for Alan's yes.** Then the 12-plane frame rate and the live test. Never roll back. Holds: uploads, publish, place saves, account settings, the testers' list, prices and new products, new mechanics, going public; never press a Robux button.
 
-Previous (beta): [the Feedback button and a tester's fixes; the ceiling next](handoff-2026-12-19-2230-beta-lane-feedback-button-testers-fixes-ceiling-with-astra-next.md)
+Previous (beta): [the click check, one-click buying and Back](handoff-2026-12-20-0335-beta-lane-click-check-one-click-shop-and-back-fixed-his-notes-next.md)
 
 ★ START HERE (skins, small fixes): [Race Car and Shark Jet have their shadow back, skins that load in flight sit right](handoff-2026-12-16-0403-skins-lane-shadow-and-in-flight-skins-fixed.md). Next: one look in First Fold when main is next synced there. Holds: code into First Fold, saves, publishing.
 
