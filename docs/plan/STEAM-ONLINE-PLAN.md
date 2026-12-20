@@ -33,7 +33,9 @@ The Roblox invites are gone from the Steam game, and Alan asked for "a squad or 
 5. **A short code** does the same job without the friends list ("join with code"), for someone you only know from Discord. It is also how I test squads
    before we have a Steam account.
 6. **The +10% Paper** for flying with a friend comes back, for squad members in your room.
-7. **Talking:** your squad hears you, also between rounds ([voice](#voice)).
+7. **In a match your squad is green** ([decision](../decisions/2026-12-20-steam-squad-mates-are-green.md)): outline, name and a star, an arrow at the screen's edge with how far away
+   each one is, and the star on the scoreboard. Not in Free for All. A small strip with their health waits for his pick of two pictures.
+8. **Talking:** your squad hears you, also between rounds ([voice](#voice)).
 
 **How it is kept:** the teller, the program that watches over saves at home, also knows every squad and every room. A player's game only says what it wants ("invite Max", "ready"); who is in which
 squad, what level somebody has and which room they get is decided there. Nobody can guess a code (five wrong ones a minute, then it waits), and an invite is over after two minutes.
