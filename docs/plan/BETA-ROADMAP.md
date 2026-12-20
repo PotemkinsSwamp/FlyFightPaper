@@ -106,13 +106,12 @@ Then: his phone and playtest notes, then the page pictures from the real game. N
 27. Alan's looks owed: the first-buy Paper pack cards, the first visit's new order, the four tips, the backpack on a new level.
 28. To open: save, publish and restart the servers (the save's number is 25; `ServerStorage.ClaudePreview` and `ClaudeShowroomPreview` out first); then his own real save, two real players and two mics; the rating questionnaire; the page; public, then the Street Race video.
 29. **Alan's next four (2026-12-19, 21:00; he isn't publishing yet):**
-    - **A group or not:** "weigh the pros and cons of putting the game under a group". What is known is in "Moving the game to a group" below; still to find out: saves, products, badges, the 100-player count.
-    - **A bug report button:** "a dedicated button then we can route the comments somewhere that can be sorted and read by an agent workflow" (he had assumed it needs the group). To settle first: does Roblox have
-      its own feedback prompt, what its rules say about words players type, and where reports land. The reading runs outside the game (no AI calls in it), and the telemetry's "nothing typed" rule below needs its one exception written down.
+    - ~~**A group or not**~~: settled 2026-12-19, it stays on his account ([decision](../decisions/2026-12-19-game-stays-on-alans-account.md)).
+    - **A bug report button:** [how it would work](BUG-REPORT-PLAN.md), waiting for his yes.
     - **Telemetry:** "make sure all our custom telemetry is set up so we can read the players data to improve the game": every record in the [plan](TELEMETRY-PLAN.md) seen arriving from the live game, then read with `tools/read_telemetry.py` (needs his analytics key).
     - **"The survey or review, whatever it is":** taken to be Roblox's content rating form; [the answers are written](CONTENT-RATING-ANSWERS.md), he fills it in.
     - Also open: the marketing plan's answers.
-- **Moving the game to a group** (read 2026-12-19; Alan's ruling still open). The group CatNap Games, LLC and the game belong to the same account of his, so the move gives nothing away and the account conditions stay the same.
+- **Moving the game to a group** (read 2026-12-19; [not now](../decisions/2026-12-19-game-stays-on-alans-account.md)). The group CatNap Games, LLC and the game belong to the same account of his, so the move gives nothing away and the account conditions stay the same.
     - **[Roblox's page](https://create.roblox.com/docs/projects/game-ownership-transfer):** ids and address stay; the game goes private and its servers close until it is released again; up to 24 hours of weaker discovery; 30 days before another move. [It can't go back to a person](https://devforum.roblox.com/t/feedback-on-experience-ownership-transfer/4316500).
     - **Saves, products, badges:** they come along, by Roblox staff in [the announcement's thread](https://devforum.roblox.com/t/transfer-experiences-to-groups-track-group-activity/3299360) (posts 36 and 68); the docs page doesn't say. Old sales stay with the old owner, new ones go to the group's funds, which he pays out to himself.
     - **The 100-player count:** no Roblox page says. It starts only once the game is public, so a move before that has nothing to lose.

@@ -44,6 +44,7 @@ otherwise.
 - [Charts research plan](plan/CHARTS-RESEARCH-PLAN.md): the full pass on how Roblox picks games, then what moves those numbers, then what we change (research done; waiting on Alan's picks)
 - [Daily gift plan](plan/DAILY-GIFT-PLAN.md): the daily gift earned by a played match, bigger, shown on Rewards (how it works, waiting on Alan)
 - [Store page plan](plan/STORE-PAGE-PLAN.md) (title, icon, five pictures, description and event words approved 2026-12-15): title, icon, pictures, video, description, and Roblox's 16+ launch rule
+- [Bug report button](plan/BUG-REPORT-PLAN.md) (waiting for Alan's yes): what the player sees, where reports land, how an agent reads them
 - [Content rating answers](plan/CONTENT-RATING-ANSWERS.md): what to answer on Roblox's questionnaire, and when to redo it
 - [Player interaction plan](plan/PLAYER-INTERACTION-PLAN.md) (talking it through): voice, last words, paper balls, passed notes
 - [Marketing plan](plan/MARKETING-PLAN.md) (waiting on Alan): players for the beta: 16+ first, Roblox Moments, our own TikTok/Instagram/Shorts, Roblox Ads, small creators
