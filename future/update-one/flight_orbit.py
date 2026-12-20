@@ -44,3 +44,47 @@ def install(module,patch):
         if list.Visible and not open then task.defer(draw) end
     end)
     corner.Activated:Connect(function()""")
+
+def refresh(raw):
+    """Refresh the desk controls in both the existing and freshly composed trials."""
+    import re
+    assert b'<string name="Name">MapRotation</string>' in raw
+    def change(label,edit):
+        nonlocal raw
+        name=f'<string name="Name">{label}</string>'.encode()
+        assert raw.count(name)==1
+        at=raw.index(name)
+        start=raw.rindex(b'<Properties>',0,at)
+        end=raw.index(b'</Properties>',at)
+        m=re.search(rb'<ProtectedString name="Source"><!\[CDATA\[(.*?)\]\]></ProtectedString>',raw[start:end],re.S)
+        data=edit(m[1].decode().replace('\r','')).encode()
+        assert b']]>' not in data
+        if data!=m[1]:
+            raw=raw[:start+m.start(1)]+data+raw[start+m.end(1):]
+    def orbit(s):
+        marker="Controller.state.orbit=(function()\n"
+        begin=s.index(marker)+len(marker)
+        return s[:begin]+(HERE/'DevOrbit.luau').read_text(encoding='utf8').rstrip()+s[s.index('\nend)()',begin):]
+    def panel(s):
+        first='            -- Checkmate desk preview'
+        tail='            for _, category in categories do'
+        i=s.index(tail,s.index('Orbit camera  [V]'))
+        start=s.index(first) if first in s else i
+        return s[:start]+"""            -- Checkmate desk preview
+            local planes=workspace:FindFirstChild("Planes")
+            local mine=planes and planes:FindFirstChild(tostring(player.UserId))
+            if studio and game.PlaceId==0 and mine and mine:GetAttribute("State")=="DESK"
+                and mine:GetAttribute("Skin")=="skin_crown" then
+                table.insert(rows,{
+                    text="Replay Checkmate slam",
+                    colour=OPEN,
+                    press=function()
+                        list.Visible=false
+                        require(Root.Trial.Checkmate).replay()
+                    end,
+                })
+            end
+"""+s[i:]
+    change('FlightController',orbit)
+    change('DevTools',panel)
+    return raw

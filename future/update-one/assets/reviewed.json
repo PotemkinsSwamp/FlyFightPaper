@@ -288,7 +288,7 @@
       ],
       "client/FlightController": [
         "61e0b1dd79f4111e15be0530d2b1c40f3b2f7abfc4a0975038ab93cfec470374",
-        "28d1574f945efbb26b0ada063b25a185e94a5edbbbef6b9e290c7b0ac0a23c2a",
+        "d3fafdc6bc5dd2064b61274587f9b8353e59038b65d4e2769a419f47a65d740e",
         "ModuleScript"
       ],
       "client/FlightHUD": [
@@ -866,14 +866,14 @@
     "Studio controls for orbit, room travel and seasonal previews": {
       "client/DevTools": [
         "99b30f6e962ea2a4d91546394c8967b2bdcd3e1c2a92208981d5c74f8fb339a7",
-        "c42f9155ef27ccf3e0a0d0c78ac8d7e3429b5519dce696174c5831a734e126de",
+        "f6adbe5fb3aa8c37f81f43f886ac628dbc85e57ee2ac09ef1015e8f156319e8d",
         "ModuleScript"
       ]
     },
     "Checkmate native skin and credited queen animation": {
       "trial/Checkmate": [
         null,
-        "ab8313be92be0bf4d451f13896597da43b66992f748d3f599d0b264a75c9c9cc",
+        "fa29f63185fb60dd7d706a53ef13c383c1c1bb11be693579010893e75691eab4",
         "ModuleScript"
       ]
     }
@@ -920,5 +920,5 @@
     "default.project.json": "8645372fde9846e757d207f4be1c3f0abf700ea9cdd924f850eb6ac8e26eceba",
     "serve.project.json": "777d1b93e5452a8cc8a212aeef4bd4a1d600b1d9c3f1eff82a492bed66aece42"
   },
-  "layout": "750862f68ad8eb03a4c4be3c4516fd150b7465e411c9713334436a28b05358fa"
+  "layout": "caf7beef07d22afbe6c844f3955377750097ecdc5f33ba69991900d33b3c7f20"
 }

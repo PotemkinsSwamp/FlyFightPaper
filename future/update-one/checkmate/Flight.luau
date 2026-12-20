@@ -36,6 +36,100 @@ local function copy(p,k)
     part:SetAttribute("SkinPiece",true)
     return part,C(p.Position*k)*p.CFrame.Rotation
 end
+-- A local replay never writes a scoring attribute. Real hits and the desk
+-- preview both enter this clock and use the existing welds.
+local function cue(s,at)
+    if s.at and at-s.at<impact then
+        s.nextHit=true
+    else
+        s.at,s.nextHit=at,nil
+        s.raised,s.struck=false,false
+    end
+end
+function Checkmate.replay()
+    local pilot=game.Players.LocalPlayer
+    if not (game.PlaceId==0 and game:GetService("RunService"):IsStudio()
+        and pilot and pilot:GetAttribute("Dev")) then return end
+    local planes=workspace:FindFirstChild("Planes")
+    local model=planes and planes:FindFirstChild(tostring(pilot.UserId))
+    local s=model and live[model]
+    if s and model:GetAttribute("State")=="DESK" then cue(s,workspace:GetServerTimeNow()) end
+end
+local glow=Color3.fromRGB(19,255,132)
+local function light(part,k)
+    local l=Instance.new("PointLight")
+    l.Name="EmeraldLight"
+    l.Color=glow
+    l.Range=5.4*k
+    l.Brightness=0
+    l.Enabled=false
+    l.Shadows=false
+    l.Parent=part
+    return l
+end
+local function emitter(part,name,k,pos,size,duration)
+    local origin=Instance.new("Attachment")
+    origin.Name=name
+    origin.Position=pos*k
+    origin.Parent=part
+    local e=Instance.new("ParticleEmitter")
+    e.Enabled=false
+    e.Rate=0
+    e.Name=name
+    e.Texture="rbxassetid://127060728070099"
+    e.LightInfluence=0
+    e.LightEmission=1
+    e.LockedToPart=true
+    e.Color=ColorSequence.new(glow)
+    e.Lifetime=NumberRange.new(duration)
+    e.Size=NumberSequence.new(size*k,size*k*1.35)
+    e.Transparency=NumberSequence.new({
+        NumberSequenceKeypoint.new(0,.71),NumberSequenceKeypoint.new(.22,.26),
+        NumberSequenceKeypoint.new(.68,.36),NumberSequenceKeypoint.new(1,1)})
+    e.Speed=NumberRange.new(0)
+    e.Parent=origin
+    return e
+end
+local function prepare(s)
+    local k=s.k
+    s.halo=emitter(s.queen,"QueenAura",k,Vector3.new(0,.12,0),4.5,.55)
+    s.baseGlow=emitter(s.queen,"QueenLift",k,Vector3.new(0,-.99,0),3.5,.58)
+    s.queenLight=light(s.queen,k)
+    s.flash=emitter(s.jet,"OutletFlare",k,Vector3.new(0,0,.38),3.6,.47)
+    s.jetLight=light(s.jet,k)
+    local sparks=emitter(s.jet,"EmeraldWake",k,Vector3.new(0,0,.36),.3,.42)
+    sparks.Texture="rbxasset://textures/particles/SquareParticle.png"
+    sparks.Color=ColorSequence.new(Color3.fromRGB(153,255,211),glow)
+    sparks.EmissionDirection=Enum.NormalId.Back
+    sparks.Size=NumberSequence.new(.38*k,.035*k)
+    sparks.SpreadAngle=Vector2.new(14,14)
+    sparks.Speed=NumberRange.new(12*k,25*k)
+    sparks.Rotation=NumberRange.new(0,90)
+    sparks.RotSpeed=NumberRange.new(-190,190)
+    sparks.LightEmission=.78
+    sparks.Transparency=NumberSequence.new(0,1)
+    s.sparks=sparks
+end
+local function shine(l,level)
+    l.Enabled=level>.01
+    l.Brightness=level
+end
+local function illuminate(s,t,rise)
+    if not s.halo then prepare(s) end
+    if not s.raised and t<impact then
+        s.raised=true
+        s.halo:Emit(2)
+        s.baseGlow:Emit(2)
+    end
+    local after=t-impact
+    shine(s.queenLight,if after<0 then 2.7*rise else 4.3*math.clamp(1-after/.24,0,1)^2)
+    if not s.struck and after>=0 and after<.32 then
+        s.struck=true
+        s.flash:Emit(2)
+        s.sparks:Emit(14)
+    end
+    shine(s.jetLight,if after<0 then 0 else 3.4*math.clamp(1-after/.48,0,1)^2)
+end
 function Checkmate.attach(model,fit,attach,preview)
     local k=fit.k
     local pivot=fit.origin*C(0,.345*k,11.27*k)
@@ -49,7 +143,9 @@ function Checkmate.attach(model,fit,attach,preview)
         if moves then
             table.insert(s.moving,{weld=weld,offset=pivot:ToObjectSpace(home)})
         end
-        if p.Name=="body" then s.body=part end
+        if p.Name=="body" then s.body=part
+        elseif p.Name=="Queen1" then s.queen=part
+        elseif p.Name=="Jet" then s.jet=part end
         local rim=begins(p.Name,"Rim")
         local tile=rim or begins(p.Name,"Check")
         if tile or begins(p.Name,"Jewel") or begins(p.Name,"Stone") or begins(p.Name,"Jet") then
@@ -58,8 +154,8 @@ function Checkmate.attach(model,fit,attach,preview)
             local delay=if moves then -.45+(index-1)*.067 else 0
             -- Each Check mesh holds just one opposing pair on the two diagonals.
             if tile then delay=(index-1)*tileInterval end
-            if begins(p.Name,"Stone") then delay=.085 end
-            table.insert(s.bands,{p=part,tile=tile,rim=rim,delay=delay,color=part.Color,material=part.Material,texture=part.TextureID})
+            if p.Name=="Stone" then delay=-.08 end
+            table.insert(s.bands,{p=part,tile=tile,rim=rim,moving=moves,delay=delay,color=part.Color,material=part.Material,texture=part.TextureID})
         end
     end
     if preview then return end
@@ -69,14 +165,13 @@ function Checkmate.attach(model,fit,attach,preview)
         if live[model]~=s then return end
         local at=model:GetAttribute("CheckmateHit")
         if not at then return end
-        if s.at and at-s.at<.54 then s.nextHit=true else s.at=at s.nextHit=nil end
+        cue(s,at)
     end)
 end
 local function ease(u)
     u=math.clamp(u,0,1)
     return u*u*(3-2*u)
 end
-local jade=Color3.fromRGB(29,226,142)
 local emerald=Color3.fromRGB(5,132,79)
 local mint=Color3.fromRGB(102,255,174)
 function Checkmate.step()
@@ -88,7 +183,8 @@ function Checkmate.step()
         local t=math.max(0,now-s.at)
         local rise=1-(1-math.min(t/.16,1))^3
         local drop=math.clamp((t-.44)/(impact-.44),0,1)
-        local lift=.16*rise*(1-drop*drop)
+        local lift=.54*rise*(1-drop*drop)
+        illuminate(s,t,rise)
         local angle=math.pi*ease((t-.055)/.355)
         local at=s.pivot*C(0,lift*s.k,0)*CFrame.Angles(0,angle,0)
         if t>=impact then at=s.pivot end -- half-turn symmetry, reset to exact rest
@@ -98,7 +194,8 @@ function Checkmate.step()
         end
         for _,b in s.bands do
             local age=t-impact-b.delay
-            if age>=0 and age<(if b.tile then tileTime else .245) then
+            local duration=if b.tile or b.p==s.jet then tileTime else (if b.moving then .245 else .47)
+            if age>=0 and age<duration then
                 if not b.lit then
                     b.lit=true
                     b.p.TextureID=""
@@ -109,7 +206,7 @@ function Checkmate.step()
                     local tone=if b.rim then mint else emerald
                     b.p.Color=tone:Lerp(charcoal,ease((age-.205)/(tileTime-.205)))
                 else
-                    b.p.Color=jade:Lerp(Color3.fromRGB(8,67,43),ease(age/.245))
+                    b.p.Color=emerald:Lerp(Color3.fromRGB(8,67,43),ease(age/duration))
                 end
             elseif b.lit then
                 b.lit=false
@@ -119,8 +216,7 @@ function Checkmate.step()
             end
         end
         if t>=.815 and s.nextHit then
-            s.nextHit=nil
-            s.at=now
+            cue(s,now)
         elseif t>=finish then s.at=nil end
     end
 end

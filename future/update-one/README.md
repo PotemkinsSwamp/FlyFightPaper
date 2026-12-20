@@ -110,6 +110,6 @@ Run `./future/update-one/pass_cache.ps1` with Studio open before the first Play 
 
 ## Orbit camera
 
-In the existing ThreeMaps FlightTest, open Dev and select Orbit camera, or press V. Starts at the front quarter. Hold the right mouse button and drag to circle the plane. Release to keep the angle and resume mouse steering. Scroll to zoom. V toggles it off, F6 resets to chase. It works at the desk and in flight. The plane continues moving. While orbit is active right-click belongs to the camera. Close the menu to inspect the plane.
+In the existing ThreeMaps FlightTest, open Dev and select Orbit camera, or press V. Starts at the front quarter. Hold the right mouse button and drag to circle the plane. Release to keep the angle and resume mouse steering. Scroll to zoom. At the in-match desk, right-drag works directly on the invisible Launch button. With Checkmate equipped, Test > Replay Checkmate slam runs the animation locally without a launch. V toggles it off, F6 resets to chase. It works at the desk and in flight. The plane continues moving. While orbit is active right-click belongs to the camera. Close the menu to inspect the plane.
 
 flight_test.py calls flight_orbit.py to add DevOrbit.luau to the local flight controller and connect the existing chase camera, combat input and Dev panel. Keep the builder step out of the release export. OrbitChecks.luau is a separate [Studio input check](../../docs/playtests/2026-12-16-dev-orbit.md).

@@ -125,24 +125,32 @@ def spine():
     # reduces to the nozzle. Shell footprints include the entire gold cap.
     stations=[(0,.004,.001,-.006),(2.38,.625,.107,-.35),(2.42,.635,.11,-.36),
               (3.25,.84,.154,-.45),(5.5,.961,.216,-.664),(9.15,1.053,.241,-.90),
-              (10.85,1.11,.242,-.97),(12.26,1.12,.24,-1.015),(14.14,1.09,.22,-1.091),
-              (15.55,.835,.132,-1.126),(16.48,.576,.012,-1.11)]
+              (10.85,1.11,.242,-.97),(12.26,1.12,.24,-1.015),
+              (13.03,1.342,.225,-1.066),(14.14,1.227,.22,-1.091),
+              (15.64,1.078,.162,-1.126),(15.88,.908,.12,-1.133),
+              (16.17,.69,.067,-1.14),(16.41,.563,.013,-1.113)]
     rows=[]
     for s,w,h,low in stations:
         edge=h*.758
         side=[(0,h),(.034*w,h-.06*edge),(.09*w,h-.29*edge),(.69*w,h-.86*edge),(.944*w,h-1.25*edge),
               (w,h-1.57*edge),(.99*w,low*.34),(.91*w,low*.43),(.87*w,low*.465),
               (.42*w,low*.85),(.12*w,low*.972),(0,low)]
-        if s>=14.14:
-            t=np.interp(s,[14.14,15.55,16.48],[.13,.49,1.])
+        if s>=13.03:
+            # One skin from the centre seam to the fuselage belly. The fins
+            # sit directly in this shoulder. No overlapping support plates.
+            side=[(0,h),(.033*w,h-.008),(.095*w,h-.024),(.63*w,h-.076),
+                  (w-.08,.108),(w,.071),(w-.02,-.085),(.87*w,-.305),
+                  (.826*w,-.33),(.45*w,low*.84),(.12*w,low*.97),(0,low)]
+            t=np.interp(s,[15.64,15.88,16.17,16.41],[0,.28,.72,1.])
             side=[((1-t)*x+t*.563*sin(pi*i/11),(1-t)*y+t*(-.55+.563*cos(pi*i/11))) for i,(x,y) in enumerate(side)]
         rows.append([[x,y,s] for x,y in side]+[[-x,y,s] for x,y in side[-2:0:-1]])
     def shell(b,j):
         i=min(j,21-j)
+        if b>=11 and i in (4,5,6,7):return 'ebony'
         if b<2:return ['light','light','gold','light','gold','brass','brass','gold','gold','gold','light'][i]
         return ['gold','shadow','ebony','ebony','gold','green','green','gold','ebony','ebony','ebony'][i] if not (i>=8) else 'stamp'
     solid("body",rows,shell,'light','shadow',.91)
-    roundpart('body',[(16.31,.557),(16.45,.60),(16.76,.60),(16.83,.569),(16.83,.51),(16.76,.485),(16.49,.463)],
+    roundpart('body',[(16.36,.535),(16.45,.60),(16.76,.60),(16.83,.569),(16.83,.51),(16.76,.485),(16.49,.463)],
               ['ebony','ebony','gold','light','gold','green'],(0,-.55,0),20,axis=2)
     roundpart('Jet',[(16.51,.442),(16.54,.452)],'jade',(0,-.55,0),16,axis=2)
     # Octagonal plinth
@@ -240,16 +248,6 @@ def wings():
                        ((tile,-.015),(tile,.007),(inset,.007),(inset,-.015))]
                 solid('Rim'+str(i+1),rings,'check',None,None,loop=True)
         laurels(d,y)
-        # Blend the fin roots into the hull. Each section pinches down toward
-        # the nozzle, with a fine gold crease instead of a square step at the end.
-        shoulder=[]
-        for z,x,h in [(13.38,1.13,.12),(14.07,1.27,.16),(14.8,1.18,.16),
-                      (15.50,1.065,.14),(15.74,.974,.115),(16.00,.79,.085),(16.27,.54,.025)]:
-            shoulder.append([(d*u,v,z) for u,v in [(.34,h-.11),(x*.76,h-.046),
-                (x-.078,h),(x-.026,h-.014),(x,h-.06),(x-.044,h-.086),
-                (x*.71,-.185),(.34,-.31)]])
-        solid('body',shoulder,lambda b,j:['ebony','green','gold','gold','green','green','ebony','shadow'][j],
-              'ebony','ebony',.88)
         # Raked vertical stabilisers. The leading and trailing edges converge
         # slightly at the top. Flare the outside edge away from the crown.
         def panel(name,points,t,skin,trim,bevel=.015):

@@ -14,7 +14,11 @@ The [flight-scale comparison](style/compare.pdf) uses the width of the dart in [
 
 ## Model
 
-[Sheet](measure.pdf), [piece map](map.json), [source picture](concept.png) and [height comparison](sheet.png). Dimensions use the wing as zero and run aft from the nose. The new model uses 17 prebuilt MeshParts and 5,952 triangles. The swept fins rise 2.04 studs. The queen stands 2.53 tall above the wing and reaches 2.69 on a fold. The matching trail stays separate.
+[Sheet](measure.pdf), [piece map](map.json), [source picture](concept.png) and [height comparison](sheet.png). Dimensions use the wing as zero and run aft from the nose. The new model uses 17 prebuilt MeshParts and 5,868 triangles. The swept fins rise 2.04 studs. The queen stands 2.53 tall above the wing and reaches 3.07 on a fold. The newest tail loft carries the fin roots directly. It supersedes the separate fairings and 0.16 lift in the earlier measurement sheet. Captured Pieces stays separate.
+
+## Desk inspection
+
+Open Test > Orbit camera or press V. Hold right-click over the plane and drag. Release at the angle to inspect. Zoom with the wheel. Choose Test > Replay Checkmate slam at the desk. Replay is local and neither awards credit nor changes the server timestamp. The [input check](../OrbitChecks.luau) covers this path. The queen carries a soft green halo on the lift. On landing the emerald shines with the board and the nozzle emits a burst of square sparks. These effects are children of the equipped appearance and retire with it.
 
 ## Local preview
 
@@ -25,5 +29,5 @@ Play uses Board.png directly. The Satin and Metal maps are pending the [approved
 ## Code
 
 - [build.py](build.py) makes the saved template. The free [queen](https://create.roblox.com/store/asset/11502184692) alone exceeded the plane budget and the [lighter piece](https://create.roblox.com/store/asset/17898487807) lacked the low crown. No store content was imported.
-- [integrate.py](integrate.py) runs last in the [binder](../assets/bind.py). It connects the credited life end, local appearance, trail outlet, Looks and non-sale entry. The server owns the credit time. Repeated identical victims can trigger it again. The existing template also supplies the Looks thumbnail until final illustrated art.
+- [integrate.py](integrate.py) runs before the [Orbit controls](../flight_orbit.py) in the [binder](../assets/bind.py). It connects the credited life end, local appearance, trail outlet, Looks and non-sale entry. The server owns the credit time. Repeated identical victims can trigger it again. The existing template also supplies the Looks thumbnail until final illustrated art.
 - [Flight.luau](Flight.luau) fits, attaches and clears the appearance. The queen rises, turns a half revolution and slams at 0.518 seconds. The inner squares light on landing. The next pair lights after 95 ms and the third after 190 ms. Each holds for 205 ms and fades back to charcoal by 460 ms. Fast consecutive folds queue one more turn. Static previews do not subscribe to scoring. The game does not generate geometry while flying.

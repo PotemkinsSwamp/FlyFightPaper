@@ -20,6 +20,10 @@ In muted ThreeMaps Play, equip Checkmate, launch and use Test > Fold a bot. In a
 
 After respawn all 17 visual parts shared the current atlas. No visual part accepted collisions, touches or queries. [Mesh verification](../../future/update-one/checkmate/check.py) confirmed the same span, length, queen and fin heights, mirrored laurel centres, three matched square and rim pairs and closed geometry. Repeating the binder gave identical output. The pinned comparison found only the Checkmate module changed among scripts.
 
+## Desk replay and fin roots
+
+In the existing muted ThreeMaps file, checked the tail from behind and both fin seats from a low quarter view. The separate braces are gone. The [desk controls](2026-12-16-dev-orbit.md#december-20-parked-inspection) played the lift, slam and exhaust without changing the score or launching. In a 12-plane team match, Test > Fold a bot raised the queen by 0.54 studs, turned her 180 degrees and triggered her light, nose jewel and exhaust. The six squares illuminated in pairs at 540, 640 and 725 ms from credit, then reset. The fin emblems stayed visible. All 17 pieces remained noncolliding, massless and excluded from queries and touch. Rebinding reproduced the saved file. The pinned script comparison isolated FlightController, DevTools and Checkmate.
+
 ## Limits
 
 The [catalogue tests](../../future/update-one/assets/trial_suite.py) passed independently for Looks (30) and WeeklyDeals (6). The general comparison against the working pre-beta tree reports newer unrelated changes, including match records, telemetry, menu code and tests. Keep them for the next [refresh](../../future/update-one/assets/PARITY.md). Checked the saved scripts against the pinned input separately. No phone, real multiplayer, all-build screen area or performance sign-off yet.

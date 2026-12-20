@@ -51,6 +51,23 @@ local function eligible(plane)
     return not (Root:GetAttribute("OverlayOpen") or Root:GetAttribute("PhotoMode")
         or Root:GetAttribute("LensCovered") or player:GetAttribute("DevCamera") or Input:GetFocusedTextBox())
 end
+-- The desk plane has an invisible launch button. Roblox reports right-click
+-- and wheel over it as handled, even though Launch only uses left-click/touch.
+-- Accept that control alone. Keep unrelated buttons and overlays in charge.
+local function overLaunch()
+    if not active or not lastPlane or lastPlane:GetAttribute("State")~="DESK" then return false end
+    local gui=player:FindFirstChildOfClass("PlayerGui")
+    local layer=gui and gui:FindFirstChild("DeskHangar")
+    local cover=layer and layer:FindFirstChild("Cover")
+    local row=cover and cover:FindFirstChild("Row")
+    local launch=row and row:FindFirstChild("Launch")
+    if not launch or not cover.Visible then return false end
+    local pos=Input:GetMouseLocation()
+    for _,g in gui:GetGuiObjectsAtPosition(pos.X,pos.Y) do
+        if g.Active then return g==launch end
+    end
+    return false
+end
 local function startDrag()
     if not (active and eligible(lastPlane)) then return end
     dragging=true
@@ -101,17 +118,22 @@ function Orbit.start()
     end)
     Input.WindowFocusReleased:Connect(release)
     Input.InputBegan:Connect(function(input,processed)
-        if processed or Input:GetFocusedTextBox() then return end
+        if Input:GetFocusedTextBox() then return end
+        if input.UserInputType==button then
+            if not processed or overLaunch() then startDrag() end
+            return
+        end
+        if processed then return end
         if input.KeyCode==Enum.KeyCode.V then Orbit.set(not Orbit.enabled())
         elseif input.KeyCode==Enum.KeyCode.F6 or input.KeyCode==Enum.KeyCode.F10
             or (input.KeyCode==Enum.KeyCode.F8 and Input:IsKeyDown(Enum.KeyCode.LeftShift)) then
             Orbit.set(false)
-        elseif input.UserInputType==button then startDrag() end
+        end
     end)
     Input.InputChanged:Connect(function(input,processed)
         if input.UserInputType==Enum.UserInputType.MouseMovement and dragging then
             drag(input.Delta)
-        elseif input.UserInputType==Enum.UserInputType.MouseWheel and not processed and active then
+        elseif input.UserInputType==Enum.UserInputType.MouseWheel and active and (not processed or overLaunch()) then
             wheel(input.Position.Z)
         end
     end)

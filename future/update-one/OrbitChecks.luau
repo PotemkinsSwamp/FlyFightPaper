@@ -34,10 +34,12 @@ return function()
     local function turn(x,y)
         vi:SendMouseButton(center,right,true,1)
         task.wait(.06)
-        vi:SendMouseDelta(Vector2.new(x,y))
+        local moved,why=pcall(function() vi:SendMouseDelta(Vector2.new(x,y)) end)
         task.wait(.09)
         vi:SendMouseButton(center,right,false,1)
         task.wait(.09)
+        assert(moved,why)
+        assert(plane:GetAttribute("State")=="DESK","Right-drag launched the plane")
         assert(input.MouseBehavior==Enum.MouseBehavior.Default)
         return view()
     end
@@ -52,6 +54,8 @@ return function()
     click(assert(button,"Missing Dev button"))
     assert(player:GetAttribute("DevOrbit") and not menu.List.Visible)
     vi:SendMousePosition(center)
+    local launch=player.PlayerGui.DeskHangar.Cover.Row.Launch
+    assert(table.find(player.PlayerGui:GetGuiObjectsAtPosition(center.X,center.Y),launch),"Missed Launch hit area")
     local first=view()
     assert(first.Z<0,"Expected front quarter")
     local last=first
@@ -70,6 +74,31 @@ return function()
     assert(not player:GetAttribute("DevOrbit") and math.abs(cam.FieldOfView-fov)<.1)
     key(Enum.KeyCode.V)
     assert(player:GetAttribute("DevOrbit") and view().Z<0)
+    if plane:GetAttribute("Skin")=="skin_crown" then
+        local before=plane:GetAttribute("CheckmateHit")
+        click(menu.Dev)
+        local replay
+        for _,b in menu.List:GetChildren() do
+            if b:IsA("TextButton") and b.Text=="Replay Checkmate slam" then replay=b end
+        end
+        click(assert(replay,"Missing desk replay"))
+        local parts=plane.Appearance
+        local q=parts["Skin-Queen1"]
+        local jet=parts["Skin-Jet"]
+        assert(q.EmeraldLight.Enabled and not menu.List.Visible)
+        local seen={}
+        local start=os.clock()
+        repeat
+            for i=1,3 do
+                if parts["Skin-Check"..i].Material==Enum.Material.Neon then seen[i]=true end
+            end
+            if jet.EmeraldLight.Enabled and parts["Skin-Stone"].Material==Enum.Material.Neon then seen.gem=true end
+            task.wait()
+        until os.clock()-start>1.25
+        assert(seen[1] and seen[2] and seen[3] and seen.gem)
+        assert(not q.EmeraldLight.Enabled and not jet.EmeraldLight.Enabled)
+        assert(plane:GetAttribute("CheckmateHit")==before and plane:GetAttribute("State")=="DESK")
+    end
     if not previous then key(Enum.KeyCode.F6) end
     return "Orbit controls passed"
 end
