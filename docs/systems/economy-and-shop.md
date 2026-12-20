@@ -8,12 +8,14 @@ Built to [his list](../decisions/2026-12-19-roblox-shop-follows-the-steam-look.m
 ([Featured](../../.planning/roblox-shop/1-featured.jpg), [Deals](../../.planning/roblox-shop/2-deals.jpg), [Chests](../../.planning/roblox-shop/3-chests.jpg),
 [the starter pack](../../.planning/roblox-shop/4-starter-pack.jpg), [a phone](../../.planning/roblox-shop/5-phone-featured.jpg)). It replaces the chalkboard window
 of the [shop screen plan](../plan/SHOP-SCREEN-PLAN.md). **His look, 2026-12-19: "Looks good."** **The nine pictures are uploaded (2026-12-19, his go)** and load from Roblox; the seven deal products are on sale since the same evening (his go), all with one "Weekly deal" picture.
-Nobody has pressed a Robux button on it yet.
+Claude has pressed no Robux button on it.
 
 - **The week's eight:** 1 Mythical, 2 Legendary, 1 Rare and 1 Common skin, 1 Legendary, 1 Rare and 1 Common trail; new ones on Monday at 12:00 UTC. The looks the fewest
   players own come first (`CosmeticOwners`' count) and the best seller of the last four weeks takes its own place; a look rests three weeks after its week.
   The first server of a week picks and saves them, so every server shows the same eight.
 - **The price:** the deal's and the crossed-out usual one are both Roblox's price for that player. Customize asks the same deal price.
+- **One click to buy (2026-12-20, [the fewest steps](../decisions/2026-12-20-fewest-steps.md)):** the green price on Featured's small cards, on every deal and on the starter pack starts the buy; the rest of the card shows the thing bigger (a deal: a pop-up over
+  the Deals). "Your next part" is bought from its card when you have the Paper; extra quick clicks don't buy the one after it. The starter pack's chest has a "Prizes & odds" button and opens by itself when it comes. Chests keep their chances page before the buy.
 - **Buying:** seven products, one for each kind and rarity, used again every week. The look you press is saved before Roblox's box opens (the receipt names only the
   product), so it arrives even after a crash; while a paid deal is on its way another of its kind can't be started. A receipt whose look isn't known waits, it is never swallowed.
 - **On sale since 2026-12-19, about 20:40** (his go): the seven on Roblox, and `enabled` for each `deal_...` in `config/commerce.json`. Roblox's own answer was read for all eight looks of the week, deal and usual price, and the page shows the same numbers (PC size, level account). Where a kind's product is off, players see no deal on it, and no Deals tab when none is on. In Studio a deal is a practice buy.

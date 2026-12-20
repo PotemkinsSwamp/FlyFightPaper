@@ -393,7 +393,7 @@ The full look brief is in [Art direction](../vision/ART_DIRECTION.md) ("Menu and
 | File | What it does |
 |---|---|
 | `src/client/ClipGlint.luau` | The paperclip's warning glint (rules on the weapons page) |
-| `src/client/MenuController.luau` | Which screen shows; Esc; Tab opens the scoreboard |
+| `src/client/MenuController.luau` | Which screen shows, and the way back: every page's Back returns to where it was opened from (`goBack`, [decision](../decisions/2026-12-20-back-goes-where-you-were.md)); Esc; Tab opens the scoreboard |
 | `src/shared/TouchWords.luau` | Phone wording: "Click" becomes "Tap", "hold left click" "hold FIRE", key hints like [Space] go; TouchControls rewrites every text on screen with it on a touch screen, and puts the PC words back when the mouse takes over again (a touch laptop, Studio's Device Simulator; Settings' Shift plate stayed "BOOST" before, 2026-12-14) (tests: `tests/unit/TouchWords.spec.luau`, which also checks every lesson's text) |
 | `src/shared/AimHelp.luau` | Phone aim help numbers: how far a shot bends to the ring, how much the stick slows over an enemy, which plane the marker is on and the guide is hooked onto (tests: `tests/unit/AimHelp.spec.luau`) |
 | `src/client/MenuBoard.luau` | Bulletin-board main menu |
