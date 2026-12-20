@@ -1357,6 +1357,7 @@ pm-global`), which was 0.159.2 while his
 - **Studio Play takes Alan's mouse (2026-10-18):** a flying plane locks the mouse to the centre. Run Play only when
   Alan says go or is away, in one short batch, and stop it right after.
 ## Store and advert pictures (2026-12-15, the Roblox page's icon and five pictures)
+- **The Creator Dashboard's Thumbnails page ignores files from a browser tool** (2026-12-20; the icon page takes them). For the game's own page use Open Cloud: upload each as an Image (`tools/upload_texture.py`), then PATCH the place with `updateMask=previews`, the whole list each time. It makes no new place version. After clicking through a form with sections that open by themselves, read every answer back: one click in the rating form had landed on Yes instead of No.
 - **Ask what a picture says about how the game is played before drawing it.** The first eight were paper planes and skins with no
   fight, and one (a plain plane turning into the Dragon) said something untrue; Alan refused the lot. Sixteen Codex
   pictures and a review were spent on them.
