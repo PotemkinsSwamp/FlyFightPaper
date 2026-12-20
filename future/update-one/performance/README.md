@@ -1,5 +1,7 @@
 # FlightTest rendering
 
+[Runtime research and next measurements](RESEARCH.md) covers Windows memory, idle Studio, map storage and the active eruption.
+
 [Flight results and limits](../../../docs/playtests/2026-12-19-shredder.md#object-isolation). Use only the existing ThreeMaps local file. The [asset checkpoint](../assets/README.md) applies [tune.py](tune.py) to the place after the Shredder integration. No changes to the beta project or to hit detection.
 
 ## Runtime

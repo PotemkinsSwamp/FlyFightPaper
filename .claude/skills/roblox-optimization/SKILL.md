@@ -68,6 +68,8 @@ terrain" · "unions never instance" · "UnreliableRemoteEvent max 900 bytes" · 
 explained, with dates, in its reference file.
 
 ## Fly Fight Paper
+
+For the Update 1 ThreeMaps worktree, see [in-match optimization research](../../../future/update-one/performance/RESEARCH.md). Verify the active place's storage and streaming properties before using the older classroom assumptions below. Compare the idle editor separately from client frame costs.
 Ideas only; nothing here is decided. **Clean-up speed work waits until the content is done, before leaving beta**
 ([decision](../../../docs/decisions/2026-11-13-optimize-after-content-is-done.md)); until then use this skill only to
 avoid building new things the slow way. Alan's rule: [never trade looks for frame rate](../../../docs/decisions/2026-10-10-no-quality-cuts-for-fps.md).

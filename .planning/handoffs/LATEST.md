@@ -1,6 +1,8 @@
 # Latest FlyFightPaper handoffs
 
-START HERE for [Distant trails](handoff-2026-12-19-update-one-lane-distance.md).
+START HERE for [Runtime research](handoff-2026-12-19-update-one-lane-runtime-research.md).
+
+Previous [Distant trails](handoff-2026-12-19-update-one-lane-distance.md).
 
 Previous [Full Mythical match](handoff-2026-12-19-update-one-lane-eruption.md).
 

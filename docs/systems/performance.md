@@ -1,5 +1,7 @@
 # Performance
 
+[Update 1 runtime research](../../future/update-one/performance/RESEARCH.md) covers ThreeMaps only. Its map storage and streaming configuration differ from the original classroom.
+
 ## What the player sees
 The game should run at a steady 60 frames per second with 12 planes in the match, with no buildings popping in, and
 Play should start in seconds, not minutes.
