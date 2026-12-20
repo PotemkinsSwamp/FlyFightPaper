@@ -20,7 +20,7 @@ end = datetime.now(timezone.utc).replace(microsecond=0)
 body = {"metric": "CustomEventSumValue", "granularity": "None",
         "startTime": (end - timedelta(days=days)).isoformat().replace("+00:00", "Z"), "endTime": end.isoformat().replace("+00:00", "Z"),
         "breakdown": ["CustomField1", "CustomField2", "CustomField3"],
-        "filter": [{"dimension": "CustomEventName", "values": [event]}]}
+        "filter": [{"dimension": "CustomEventName", "values": [event], "operation": "In"}]}
 session = requests.Session()
 session.headers["x-api-key"] = key
 base = "https://apis.roblox.com/analytics-query-api/"
