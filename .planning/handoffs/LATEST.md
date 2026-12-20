@@ -6,8 +6,8 @@
 
 ★ START HERE (marketing): the approach to getting players waits on Alan. TikTok and Moments are read and seven TikTok creators picked by real views ([page](../../docs/research/TIKTOK-AND-MOMENTS-2026-12-16.md)). Next: his answer on one "In this Roblox game you..." rough from film we have, script first. The three clips are final; Street Race goes on the page with its own song, uploaded by him once the game is public. Holds: uploads, posting or sending, money, other downloads, main-place saves.
 
-★ START HERE (Steam): [voice carries sound between players, the first part](handoff-2026-12-20-1552-steam-lane-voice-carries-sound-audio-page-next.md). Next: the Audio page in Settings and the first-time question; the Friends page waits for Alan's yes to its picture. No controller, no newer beta work yet (his words).
-Previous (Steam): [squad mates marked, voice agreed](handoff-2026-12-20-0445-steam-lane-squad-marks-built-voice-agreed-friends-page-next.md)
+★ START HERE (Steam): [voice has its Audio page, a headset choice and the talking sign](handoff-2026-12-20-1730-steam-lane-voice-audio-page-talking-sign-done.md). Next: Alan's notes on the online test, then the Friends page on his yes to its picture. No controller, no newer beta work yet (his words).
+Previous (Steam): [voice carries sound between players](handoff-2026-12-20-1552-steam-lane-voice-carries-sound-audio-page-next.md)
 
 Previous (marketing): [three clips final, page music next](handoff-2026-12-16-1525-marketing-lane-three-clips-final-page-music-next.md)
 
