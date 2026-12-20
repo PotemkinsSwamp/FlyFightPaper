@@ -344,7 +344,8 @@ function Service:finish(shot,position,wall)
  self:emit({kind="end",id=shot.id,position=position or shot.position,wall=wall})
 end
 -- `soak`: a stuck spitball's soak damage (Service:soak): no new spitball, no hit marker, no dodge.
-function Service:hit(attacker,target,amount,now,position,weaponId,far,soak)
+-- `locked`: an eraser still homing on its target (for the match record only).
+function Service:hit(attacker,target,amount,now,position,weaponId,far,soak,locked)
  if not attacker or not self:enemy(attacker,target) or target.model:GetAttribute("State")=="DESTROYED" or self.flight:protected(target,now) then return end
  -- Lessons: an eraser-only practice target ignores everything else, and a Pal can never fold its player.
  local homing=weaponId and self.flight.catalog:get(weaponId).homing
@@ -359,7 +360,7 @@ function Service:hit(attacker,target,amount,now,position,weaponId,far,soak)
  table.insert(history,{attacker=attacker.id,at=now,damage=actual,identity=attacker.identity,weapon=weaponId,far=far or nil})
  local record=self.flight.records[attacker.id];record.damage+=actual
  if not soak then record.hits+=1;self.totalHits+=1;target.lastHitAt=now;target.lastHitBy=attacker end
- if self.onDamage then self.onDamage(attacker,target,actual,os.clock(),weaponId) end
+ if self.onDamage then self.onDamage(attacker,target,actual,os.clock(),weaponId,soak,locked) end
  self.flight:damage(target,actual,"weapon",nil,{kind="weapon",weapon=weaponId})
  if not soak and weaponId and self.flight.catalog:get(weaponId).sticks and target.model:GetAttribute("State")=="FLYING" then self.flight:spit(target,now,attacker.id) end
  self:emit({kind=soak and "soak" or "hit",owner=attacker.id,target=target.id,damage=actual,position=position or target.body.Position,weapon=weaponId}) -- (weapon: which shot's hit to draw, FireShot)
@@ -598,7 +599,7 @@ function Service:step(dt)
    if taken then -- a paper sign took the shot
    elseif target and (not result or t*delta.Magnitude<=result.Distance) then
     local at=shot.position+delta*t
-    shot.struck=target;self:hit(attacker,target,Rules.shotDamage(shot.weapon,(at-shot.origin).Magnitude),now,at,shot.weapon.id,falling);self:finish(shot,at)
+    shot.struck=target;self:hit(attacker,target,Rules.shotDamage(shot.weapon,(at-shot.origin).Magnitude),now,at,shot.weapon.id,falling,nil,shot.target==target);self:finish(shot,at)
    elseif result then
     self:chalkHit(result.Instance,now)
     if canHitProps and self.onProp then self.onProp(attacker,result.Instance) end

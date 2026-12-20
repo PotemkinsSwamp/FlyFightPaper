@@ -42,3 +42,5 @@ assets/models/*/repacked/*.png
 assets/models/*/repacked/*.fbx
 # Players' feedback fetched by tools/read_feedback.py (their own words: never on GitHub)
 /feedback/
+# Match records fetched by tools/read_matches.py
+/match-records/

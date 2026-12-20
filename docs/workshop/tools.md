@@ -11,6 +11,7 @@ Every script in `tools/`, what it does and when you'd run it. Commands for Alan 
 | `tools/skin_sizes.lua` | Run in Studio's Edit, once per body: the size at which each whole-shape skin covers as much of the chase view as the plain plane, with each wing, nose and tail, for `config/skin-sizes.json` ([planes and hangar](../systems/planes-and-hangar.md)). Every new whole-shape skin gets its rows before it ships |
 | `tools/save_place.py` | Rebuilds the working place with the art, keeping saved art, exact collision and the town (`CityToys`, now made in the place). Save to File in Studio first |
 | `tools/place_versions.py` | Says when First Fold was last saved on Roblox and which version is published (read-only). Run it before telling Alan what is saved or live |
+| `tools/read_matches.py` | Fetches the live game's match records to `match-records/` and says what looks too strong, how people went down and got away, and where they waited or quit ([the match record](../plan/TELEMETRY-PLAN.md#the-match-record-2026-12-20)). Read-only. `--check` tests its sums |
 | `tools/push_github.py` | Copies new `main` commits to GitHub (no Blender files or review pictures); runs by itself after every commit (`.githooks/post-commit`) |
 | `tools/exact_collision.lua` | Run in Studio after a rebuild: new meshes load as solid boxes until this turns on their exact shapes; then Ctrl+S |
 | `tools/studio_cli.py` | Calls Studio tools from the shell |

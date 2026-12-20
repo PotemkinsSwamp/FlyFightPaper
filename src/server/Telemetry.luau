@@ -65,19 +65,9 @@ function Telemetry.match(player, summary, place, level, extra)
 		Telemetry.event(player, each[1], n, mode, levels, Telemetry.band(n))
 	end
 	if place then Telemetry.event(player, "MatchPlace", place, mode, levels, "Place " .. place) end
-	for gear, g in summary.byGear or {} do
-		if not WEAPONS[gear] then continue end
-		Telemetry.event(player, "WeaponFolds", g.folds or 0, "Weapon - " .. gear, mode)
-		Telemetry.event(player, "WeaponDamage", g.damage or 0, "Weapon - " .. gear, mode)
-		Telemetry.event(player, "WeaponSeconds", g.seconds or 0, "Weapon - " .. gear, mode)
-	end
 	extra = extra or {}
 	local s = extra.stats or {}
-	for _, each in { { "WeaponShots", s.shots }, { "WeaponHits", s.hits } } do
-		for gear, n in each[2] or {} do
-			if WEAPONS[gear] then Telemetry.event(player, each[1], n, "Weapon - " .. gear, mode) end
-		end
-	end
+	Telemetry.gear(player, summary.mode, summary.byGear, s)
 	for how, n in s.deaths or {} do Telemetry.event(player, "Deaths", n, "Cause - " .. how, mode) end
 	for zone, seconds in s.zones or {} do Telemetry.event(player, "ZoneSeconds", math.floor(seconds), "Zone - " .. zone, mode) end
 	-- The pilot rating (PilotRating): the player's bot level and the room's average, in tenths (25 = level 2.5).
@@ -86,10 +76,26 @@ function Telemetry.match(player, summary, place, level, extra)
 	end
 	if extra.friends then Telemetry.event(player, "Friends", extra.friends, "Step - played with a friend") end
 	for state, seconds in s.states or {} do Telemetry.event(player, "StateSeconds", math.floor(seconds), "State - " .. state, mode) end
-	local l = extra.loadout
-	if l then Telemetry.event(player, "BuildFlown", 1, "Body - " .. tostring(l.body), "Wings - " .. tostring(l.wings), "Tail - " .. tostring(l.tail)) end
+	for _, l in extra.builds or { extra.loadout } do Telemetry.event(player, "BuildFlown", 1, "Body - " .. tostring(l.body), "Wings - " .. tostring(l.wings), "Tail - " .. tostring(l.tail)) end
 	local result = summary.wins == 1 and "Won" or place and extra.count and place <= extra.count / 2 and "Top half" or "Bottom half"
 	Telemetry.event(player, "MatchEnd", math.floor((summary.seconds or 0) / 60), mode, result, "Humans " .. Telemetry.band(extra.humans or 1))
+end
+
+-- Each weapon a player used: folds, damage, seconds in the air (a gun carried twice counts twice), shots and hits. At a
+-- match's end, or when they leave it early (2026-12-20: leavers' numbers used to be lost).
+function Telemetry.gear(player, mode, byGear, stats)
+	mode = "Mode - " .. tostring(mode)
+	for gear, g in byGear or {} do
+		if not WEAPONS[gear] then continue end
+		Telemetry.event(player, "WeaponFolds", g.folds or 0, "Weapon - " .. gear, mode)
+		Telemetry.event(player, "WeaponDamage", math.floor(g.damage or 0), "Weapon - " .. gear, mode)
+		Telemetry.event(player, "WeaponSeconds", math.floor(stats.gunSeconds and stats.gunSeconds[gear] or g.seconds or 0), "Weapon - " .. gear, mode)
+	end
+	for _, each in { { "WeaponShots", stats.shots }, { "WeaponHits", stats.hits } } do
+		for gear, n in each[2] or {} do
+			if WEAPONS[gear] then Telemetry.event(player, each[1], n, "Weapon - " .. gear, mode) end
+		end
+	end
 end
 
 -- Which named area of the town a flying plane is in (the dashboard's "dead parts of the map"): a tower zone reaches

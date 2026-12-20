@@ -93,8 +93,42 @@ rate, errors, icon shown versus clicked.
 - **Four older ones nobody has set off live:** `ItemTried` (fly a part you don't own in the Range), `PaperShort` (press Buy with too little Paper), `ComebackNote` (the come-back notification),
   `TutorialStarted` (a brand-new account opens a lesson). They are steps for the live test, then the same command again two days later.
 
+## The match record (2026-12-20)
+Alan: "Is this thing too powerful? Is this combination of things overpowered?" Roblox's charts keep totals with three labels, so they can't hold combinations. So each match also leaves **one record of its own** in the
+data store `MatchRecords` (a data store is the game's own online storage), written once, when the match ends or the server closes mid-match. Players see nothing.
+
+| In the record | What it answers |
+|---|---|
+| The match: mode, length, game version, room, why it ended | Before and after a balance change; modes that run long |
+| Each pilot, people and bots: level, matches played before, rating, device, how they play (touch, mouse, controller), frame rate, ping, place, points by source, seconds flying, at the desk, folded, and with no fight for 15 s, landings, repairs, pickups, braking, when and how they left | Whether a way of scoring wins matches; whether phones get too much aim help; waiting, boredom, quitting, controls nobody finds |
+| Each plane a pilot flew: every part, all its guns, booster, skin, seconds, shots, hits, damage, folds, deaths | Too strong: a weapon, a part, a pair |
+| Each fold: who, both planes, the weapon, each weapon's share of the damage, seconds, distance, the folder's health left, where, and what was in play (boost, eraser lock, stuck spitballs, a falling shot, help) | Which mechanic decides fights; folded right after taking off |
+| Each escape: a plane that was hit, then not again for 15 s, with what it tried (boost, brake, speed pickup, desk, chalk cloud, ducts) | Whether an escape is too good |
+
+- **No names, no account numbers:** a person is a throwaway code for one visit to one server, so there is nothing to find or delete for a player who asks. It also means the same person on two visits counts as two.
+- **Reading it:** `python tools/read_matches.py` fetches new records to `match-records/` (never on GitHub) and prints the report; `--since DAY` after a change, `--bots` to count bot fights too. No two-day wait.
+- **How it judges:** only fights where one side had the thing and the other didn't, against how often those two ratings should have won (`PilotRating`). "LOOK" needs 100 fights, 10 different people, 5 points off and three
+  standard errors (dozens of things are tested at once, so a lower bar would cry wolf). **Its blind spot:** someone who always flies the same strong gun gets a higher rating from it, which hides part of its strength.
+- **Size:** about 10 KB for a short match, at most about 100 KB; Roblox gives 500 MB plus 1 MB per player who ever joined ([limits](https://create.roblox.com/docs/cloud-services/data-stores/error-codes-and-limits), read 2026-12-20). Nothing is deleted yet. The server's work: 0.009 ms ten times a second for 12 planes.
+- **Checked 2026-12-20** in four muted Studio Plays: folds, deaths and assists equal the scoreboard for all 12 planes; three planes in one match kept apart; a leaver kept; boost, spitballs, pickups and the chalk cloud seen. **By unit test or not at all yet:** the ducts (unit test),
+  the eraser's lock, landings and repairs (no fold or landing with them happened in those Plays), and the live store itself, which Studio never touches: read it back after the publish.
+- A match ended by a dev button, the owner's test account and dev test builds are marked and left out of the report.
+
+**Four faults in the older events, fixed with it:** `WeaponSeconds` counted two of the same gun once (doubled guns looked twice as good); `WeaponHits` counted each second a stuck spitball soaks; a player who left early lost all
+their weapon numbers; `BuildFlown` sent only the last plane of a match. Numbers from before this publish carry those faults.
+
+### What else would help players' experience (proposed 2026-12-20, waiting for Alan's yes)
+Checked against the code: none of these is recorded today.
+1. **Why new players come back:** what happened in someone's first match (folds, times folded, device, tutorial or not) beside whether they returned. Needs one small stamp in the save.
+2. **Where in a lesson people give up:** today only started and finished.
+3. **What a setting is changed to:** today only which one.
+4. **Taps that do nothing:** three quick taps on the same dead spot, and on which screen.
+5. **Moving between rooms:** worked or failed, and how long it took; today only the newest 50 notes are kept.
+6. **Which mode people vote for.**
+7. **Matches played before the first part is bought.**
+
 ## Alan's answers
-- **2026-12-20: "We need maximum telemetry", for balance:** is a weapon, system, mechanic or combination too strong. Today's records give totals per weapon and per body, wings and tail, not results per build or per pair of weapons. The review and its plan are the next step, for his yes; nothing is built yet.
+- **2026-12-20: "We need maximum telemetry", for balance:** is a weapon, system, mechanic or combination too strong. Today's records give totals per weapon and per body, wings and tail, not results per build or per pair of weapons. The same day he said yes to the [match record](#the-match-record-2026-12-20) and the four fixes, and asked what else to record for the players' experience.
 - 2026-12-05: build it as written; the six per-match numbers go to analytics only, not the save; no report card thumbs.
 - Open: **no new key needed** (Roblox's own answer about today's key, FFP, 2026-12-19: it uploads and makes products, but can't read analytics or saved data). He adds [these permissions](BUG-REPORT-PLAN.md#what-the-key-needs) to FFP (analytics read, and data-store read for the bug reports, the purchase
   record and the live load log) for the beta game.

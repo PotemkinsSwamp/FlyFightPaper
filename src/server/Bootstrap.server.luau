@@ -43,6 +43,7 @@ report.OnServerEvent:Connect(function(player,kind,a,b) pcall(telemetry.report,pl
 require(script.Parent.Feedback).start(root) -- the Feedback page's Send
 local desks=require(script.Parent.DeskService).new(flight,profiles)
 local rounds=require(script.Parent.RoundRuntime).new(flight,combat,bots,profiles,commerce)
+report.OnServerEvent:Connect(function(player,kind,a,b) if kind=="perf" then rounds:note("perf",player,a,b,workspace:GetServerTimeNow()) end end) -- (Report.perf, for the match record)
 local props=require(script.Parent.PropsService).new(flight.room)
 rounds.onBegin=function()props:reset();combat:resetPaperTargets()end
 -- Hidden paper targets: one score per pilot per sign per round, with their own cap.

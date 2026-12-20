@@ -32,4 +32,22 @@ function Report.screen(name)
 	send("screen", name)
 end
 
+-- For the match record (server MatchRecord): in a match, every 30 s, how it is played and the frame rate (average, worst second).
+function Report.perf()
+	local frames = 0
+	game:GetService("RunService").PreRender:Connect(function() frames += 1 end)
+	while true do
+		local total, low, seconds = 0, math.huge, 0
+		for _ = 1, 30 do
+			frames = 0
+			local from = os.clock()
+			task.wait(1)
+			local rate = frames / (os.clock() - from)
+			total, low, seconds = total + rate, math.min(low, rate), seconds + 1
+			if screen ~= "game" then break end
+		end
+		if seconds == 30 then send("perf", game:GetService("UserInputService").PreferredInput.Name, { total / seconds, low }) end
+	end
+end
+
 return Report

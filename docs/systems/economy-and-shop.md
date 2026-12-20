@@ -517,6 +517,8 @@ charts fill about a day after the first event; bots never count):
   daily gift, treasure map, chest, part, refold, Robux ...; the part or chest as a label), from `ProfileRuntime:process`;
   LevelReached (label `Level 12`, value: matches played by then; matches, not minutes: no lifetime minutes are saved).
   In Studio nothing is sent; the last 300 records sit on ServerStorage's `TelemetryRecent` attribute (JSON).
+- **One record per match** (2026-12-20, `MatchRecord`): every pilot, plane, fold and escape, for balance ([what is in it and how it is read](../plan/TELEMETRY-PLAN.md#the-match-record-2026-12-20)). In Studio the last one sits on
+  ServerStorage's `MatchRecord` attribute (JSON). Since then WeaponSeconds counts a gun carried twice as two, WeaponHits leaves out soaking spitballs, leavers' weapon numbers are sent, and BuildFlown sends every plane flown.
 - **Step 2, the shop** (2026-12-06): the **Shop funnel**, one run per shop visit (the shop board, Customize or the
   chests open; it ends on any other screen): 1 Opened shop, 2 Looked at an item, 3 Pressed Buy, 4 Bought. Buys outside
   a visit (fold cam, report card's Double) are not in it. Roblox's purchase box is the **RobuxBox** event instead
@@ -606,7 +608,8 @@ and applicable permissions are verified. Mock UI is unambiguously development-on
 | `src/server/WeeklyDeals.luau` | Picks and saves the week's eight, remembers the look a player pressed, counts what sells. `tests/unit/WeeklyDeals.spec.luau` |
 | `src/server/CommerceService.luau` | Real Roblox purchases: receipts, pass checks, buy prompts (off) |
 | `src/server/Telemetry.luau` | The beta's analytics records: match numbers, Paper and XP in and out, levels reached, the shop funnel, looks and tries, Paper short, seconds on screens, match-end extras, leaving, idle, joins ([plan](../plan/TELEMETRY-PLAN.md)) |
-| `src/client/Report.luau` | Tells the server's telemetry the menu screen shown and how long an unowned card was tried on (MenuController, Hangar) |
+| `src/server/MatchRecord.luau` | One record per match for balance, in the data store `MatchRecords` ([what is in it](../plan/TELEMETRY-PLAN.md#the-match-record-2026-12-20)); fed by `RoundRuntime:note`. `tests/unit/MatchRecord.spec.luau` |
+| `src/client/Report.luau` | Tells the server's telemetry the menu screen shown and how long an unowned card was tried on (MenuController, Hangar); in a match, the input and frame rate every 30 s |
 | `src/client/InviteFriends.luau` | [Bring friends](#bring-friends-2026-11-30-being-built): Roblox's invite window and group join window |
 | `src/client/InviteWelcome.luau` | [Bring friends](#bring-friends-2026-11-30-being-built): an invited player's taped-shut chest on the main menu board and their one-time welcome note |
 | `src/client/FriendsTag.luau` | [Bring friends](#bring-friends-2026-11-30-being-built): the friends tag (crayon smiley and the friends' bonus, 0% to +50%), in one spot per screen; a tap invites on the menu and at the desk (there it is part of `DeskHangar`'s Invite friends button); flying it only shows |

@@ -141,5 +141,6 @@ do
 	Input.InputChanged:Connect(here)
 end
 Root.RoundAction:FireServer("mapReady")
+task.spawn(require(script.Parent.Report).perf)
 Loading.ready()
 for _,connection in ipairs(loadingEvents) do connection:Disconnect() end

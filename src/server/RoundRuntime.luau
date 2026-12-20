@@ -5,6 +5,7 @@ local Run=game:GetService("RunService")
 local Http=game:GetService("HttpService")
 local Analytics=game:GetService("AnalyticsService")
 local Telemetry=require(script.Parent.Telemetry)
+local MatchRecord=require(script.Parent.MatchRecord)
 local Root=game.ReplicatedStorage.FlyFightPaper
 local Match=require(script.Parent.MatchService)
 local MatchRules=require(game.ReplicatedStorage.FlyFightPaper.Shared.MatchRules)
@@ -71,7 +72,7 @@ function Runtime.new(flight,combat,bots,profiles,commerce)
  self.action.OnServerEvent:Connect(function(player,action,value)
   if type(action)~="string" then return end
   if action=="sendTown" then self.flight:sendTown(player);return end
-  if action=="loadTimes" then LoadLog.save(player,value);pcall(Telemetry.join,player,value);return end
+  if action=="loadTimes" then LoadLog.save(player,value);pcall(Telemetry.join,player,value);if type(value)=="table" then pcall(MatchRecord.device,player,value.device) end return end
   if action=="skinsAhead" then -- the skins' background load times (client Hangar.warmSkins), once per visit
    if type(value)=="string" and not player:GetAttribute("SkinsLogged") then player:SetAttribute("SkinsLogged",true);LoadLog.note(player,"skins ahead "..value) end
    return
@@ -306,7 +307,11 @@ function Runtime.new(flight,combat,bots,profiles,commerce)
    local r=self.engine.round
    if typeof(p.player)=="Instance" and p.identity and not p.practice and r then
     pcall(Telemetry.event,p.player,"MatchLeft",math.floor((self.engine.now-(r.startedAt or self.engine.now))/60),"Mode - "..tostring(r.mode),cause=="departure" and "How - left game" or "How - menu")
+    -- Leaving the game for good: their weapons' numbers now (those who go to the menu get theirs when the match ends).
+    local s=self.missionStats and self.missionStats[p.id]
+    if s and cause=="departure" then pcall(Telemetry.gear,p.player,r.mode,s.byGear,s) end
    end
+   if p.identity and not p.practice then self:note("leave",p,cause=="departure" and "game" or p.kind=="human" and "menu" or "room",workspace:GetServerTimeNow()) end
    self.engine:withdraw(p.id)
   elseif self.engine.round then self.engine:clearRival(p.id)
   end
@@ -315,15 +320,34 @@ function Runtime.new(flight,combat,bots,profiles,commerce)
  end
  flight.onLaunch=function(player) self:firstMinutes(player,4) end
  combat.onDamage=function(...) self:combatDamage(...) end
- combat.onShot=function(p,weapon) self:tally(p,"shots",weapon,1) end
+ combat.onShot=function(p,weapon) self:tally(p,"shots",weapon,1);if p.identity and self.engine.phase=="ACTIVE" then self:note("shot",p,weapon) end end
  flight.onPickup=function(p) local s=self:missionStat(p);if s then s.boosts+=1 end end
  profiles.onBountyLeave=function(player) self:returnBounties(tostring(player.UserId)) end
  combat.onDeath=function(...) return self:combatDeath(...) end
+ -- To the menu mid-match, then out of the game: their weapons' numbers go now (the match's end won't find them).
+ Players.PlayerRemoving:Connect(function(player)
+  local r,s=self.engine.round,self.missionStats and self.missionStats[tostring(player.UserId)]
+  if self:note("gone",player)==true and r and s then pcall(Telemetry.gear,player,r.mode,s.byGear,s) end
+ end)
+ -- The server closes mid-match (the last player left): the match record so far is still worth keeping.
+ game:BindToClose(function()
+  local round=self.engine.round
+  if round and self.engine.phase=="ACTIVE" and not Run:IsStudio() then self:note("save",workspace:GetServerTimeNow(),nil,round.earnings) end
+ end)
  Run.Heartbeat:Connect(function(dt) self:step(dt) end)
  flight.active=false;bots.enabled=false;combat.enabled=false
  return self
 end
-function Runtime:combatDamage(attacker,victim,amount,at,weapon)
+-- The match record (MatchRecord: what tools/read_matches.py balances by). A fault in it must never reach the match.
+function Runtime:note(what,...)
+ local record=self.record
+ if not record then return end
+ local ok,answer=pcall(record[what],record,...)
+ if not ok and not self.noteFault then self.noteFault=true;warn("Match record: "..tostring(answer)) end
+ return ok and answer
+end
+function Runtime:combatDamage(attacker,victim,amount,at,weapon,soak,locked)
+ if attacker.identity and victim.identity and self.engine.phase=="ACTIVE" then self:note("hit",attacker,victim,amount,weapon,soak,locked,workspace:GetServerTimeNow()) end
  self:combatEvent("weaponDamage",victim,{attacker=attacker.identity,amount=amount,
   posthumous=attacker.model:GetAttribute("State")=="DESTROYED",attackerDamageCount=attacker.damageCount or 0,
   victimDamageCount=victim.damageCount or 0,victimFull=victim.model:GetAttribute("Health")==victim.model:GetAttribute("MaxHealth")},at)
@@ -332,8 +356,9 @@ function Runtime:combatDamage(attacker,victim,amount,at,weapon)
  self.firstHits=self.firstHits or {};self.firstHits[key]=self.firstHits[key] or {}
  self.firstHits[key][attacker.id]=self.firstHits[key][attacker.id] or os.clock()
  self:gearCount(attacker,weapon,"damage",amount)
- self:tally(attacker,"hits",weapon,1)
+ if not soak then self:tally(attacker,"hits",weapon,1) end -- (a stuck spitball's soak is damage, not a hit)
 end
+local NO_DEATH={fresh="fresh",vacancy="vacancy",round_end="round_end"}
 function Runtime:combatDeath(victim,cause,killer,assists,history,damage,total,finisher,far,facts)
  local identities={}
  local function identity(id)
@@ -374,6 +399,10 @@ function Runtime:combatDeath(victim,cause,killer,assists,history,damage,total,fi
  local how=victim.deathHow and victim.deathHow.kind or cause
  if cause~="fresh" and cause~="vacancy" and cause~="round_end" and how~="left" then self:tally(victim,"deaths",how,1) end
  local folder=killer and self.flight.byId[killer]
+ if victim.identity and self.engine.phase=="ACTIVE" then
+  local helpers={};for _,id in ipairs(assists) do table.insert(helpers,self.flight.byId[id]) end
+  self:note("fold",victim,folder,NO_DEATH[cause] or how,folder and lastWeapon(killer),helpers,far,facts,workspace:GetServerTimeNow())
+ end
  if folder and typeof(folder.player)=="Instance" then
   self:firstMinutes(folder.player,5)
   -- A player's first fold ever pays a Paper gift once (ProfileService firstFoldGift; the stamp is FirstFold's).
@@ -464,6 +493,8 @@ function Runtime:bind(p)
  if entry and entry.real then self.testFlown=self.testFlown or {};self.testFlown[p.player.UserId]=self.engine.round.id end
  p.identity={actorId=p.id,lifeId=tostring(p.life),participationId=p.id,matchId=self.engine.round.id,teamId=p.team}
  assert(self.engine:lifeStarted(p.identity))
+ self:note("life",p,{level=p.player and EconomyRules.levelForXP(prior and prior.xpMilli or 0) or nil,matches=p.player and prior and prior.statistics and prior.statistics.matches or nil,
+  test=typeof(p.player)=="Instance" and p.player:GetAttribute("TestAccount")==true or nil},workspace:GetServerTimeNow())
  p.model:SetAttribute("Wanted",self.engine:wanted(p.id))
  local bounty=self.engine.round.bounties[p.id]
  p.model:SetAttribute("Bounty",bounty and bounty.amount)
@@ -1084,6 +1115,8 @@ function Runtime:begin(mode)
   assert(self.engine:cleanup(previous.id,{upstreamDrained=true,livesEnded=true,replayBarrier=true}))
  end
  assert(self.engine:startRound(mode or "FFA"))
+ self.record=MatchRecord.new(workspace:GetServerTimeNow(),{at=os.time(),version=game.PlaceVersion,server=self.engine.context.sessionId,n=self.engine.serial,mode=mode or "FFA",
+  room=self.matchmaking and self.matchmaking.class or nil})
  if self.onBegin then self.onBegin() end
  self.sequence=0;self.earningCursor=0;self.finished=false;self.settled=false;self.earnedTotals={};self.finalRewards={};self.settledRows={};self.missionStats={}
  self.friendPaper={};self.friendsSeen={};self.friendCounts={};self.giftWaiting={};self.tallyCounts={}
@@ -1595,9 +1628,13 @@ function Runtime:queueSettlement()
     local plane=self.flight.byId and self.flight.byId[row.actorId]
     pcall(Telemetry.match,finisher,summary,table.find(r.result.participants,row),profile and EconomyRules.levelForXP(profile.xpMilli),
      {stats=self.missionStats and self.missionStats[row.key],loadout=plane and plane.loadout,count=#r.result.participants,humans=humans,
+      builds=self.record and self.record:builds(row.actorId),
       friends=self.friendCounts and self.friendCounts[row.key] and self.friendCounts[row.key].count,bestCombo=row.bestCombo or 0,
       pilotLevel=row.rating and Rating.level(row.rating),roomLevel=self.bots:room()})
    end
+   -- Gone to the menu before the end: the weapons they used still count.
+   local gone,s=not row.present and Players:GetPlayerByUserId(row.userId),self.missionStats and self.missionStats[row.key]
+   if gone and s then pcall(Telemetry.gear,gone,r.mode,s.byGear,s) end
    if finisher and profile and profile.statistics then self:firstMinutes(finisher,profile.statistics.matches+6,profile.statistics.matches) end
    -- The pilot rating (PilotRating): a counted match's folds, deaths and finishing place, each a duel against the other
    -- plane's rating (participants come in scoreboard order).
@@ -1632,6 +1669,7 @@ function Runtime:queueSettlement()
  end
  -- Handed off for independent retries. A failed player cannot freeze the intermission.
  self.settled=true
+ task.spawn(self.note,self,"save",workspace:GetServerTimeNow(),r.result,r.earnings)
  if self.rewardQueue then self.rewardQueue:step() end
 end
 function Runtime:sendProfile(player)
@@ -1691,10 +1729,12 @@ function Runtime:step(dt)
    for _,p in pairs(self.flight.pilots) do
     if p.identity then
      self:tally(p,"states",p.model:GetAttribute("State"),ServerConfig.round.step_seconds)
+     self:note("tick",p,ServerConfig.round.step_seconds,workspace:GetServerTimeNow(),self.combat.eraser)
      if p.player and p.model:GetAttribute("State")=="FLYING" then self:tally(p,"zones",Telemetry.zone(p.body.Position),ServerConfig.round.step_seconds) end
      self.engine:observe(p.id,{state=p.model:GetAttribute("State"),protected=self.flight:protected(p,workspace:GetServerTimeNow()),eligible=true,overlay=p.overlay==true,position=p.body.Position})
      if p.player and p.model:GetAttribute("State")=="FLYING" then
       self:gearCount(p,nil,"seconds",ServerConfig.round.step_seconds)
+      for _,gun in ipairs(p.loadout.weapon_mounts) do if gun then self:tally(p,"gunSeconds",gun,ServerConfig.round.step_seconds) end end -- (two of a gun: twice the seconds)
       local direction=p.body.CFrame.LookVector
       if not p.activityDirection or direction:Dot(p.activityDirection)<.995 then self.engine:controlActivity(p.id);p.activityDirection=direction end
      end
