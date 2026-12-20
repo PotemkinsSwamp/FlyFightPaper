@@ -375,4 +375,152 @@ local function wake(now,pixels)
    table.clear(frames)
   end""")
     ])
+    grains=(here/'PixelGrains.luau').read_text().rstrip()
+    patch('MythicalTrailEffects','local function finishGrains()',[
+        (' local newest=math.floor(clock*16)',""" cycle+=1
+  local newest=math.floor(clock*16)"""),
+        (""" return function(clock,path,scale,dt,now,dist,eye,pixels)
+  local function cube""",' '+grains+'\n'+""" return function(clock,path,scale,dt,now,dist,eye,pixels)
+  local function cube"""),
+        ("""   draw(cf*C(pos*scale)*A(j+age*2,j*6+age,0),Vector3.one*(.055+.13*math.sin(j)^2)*scale*math.sqrt(stride),palette[j%3+1],1-fade)
+  end
+  finish()""","""   local pose=cf*C(pos*scale)*A(j+age*2,j*6+age,0)
+   if preview then draw(pose,Vector3.one*(.055+.13*math.sin(j)^2)*scale*math.sqrt(stride),palette[j%3+1],1-fade)
+   else grain(j,rate,stride,scale,pose,1-fade) end
+  end
+  finish()
+  if not preview then finishGrains() end"""),
+        ("""   local b=billboard(anchor)
+   row[k]={b=b,i=image(b,"smoke_main.dds")}""","""   local b=billboard(if k>3 then row[k-2].pin else anchor)
+   row[k]={b=b,pin=b.Parent,i=image(b,"smoke_main.dds")}"""),
+        ('star=i%5==0 and star(anchor) or nil','pin=b.Parent,star=i%5==0 and star(b.Parent) or nil'),
+        ('local function fragments()',"""local chipParts,chipFrames={},{}
+local function fragments()"""),
+        ('   v.o.CFrame=cf*C(pos*scale)*A(v.a+spin,1.7*v.a+spin*.82,v.a*.47-spin*.5)',"""   local pose=cf*C(pos*scale)*A(v.a+spin,1.7*v.a+spin*.82,v.a*.47-spin*.5)
+   if preview then v.o.CFrame=pose else
+    local index=#chipParts+1
+    chipParts[index],chipFrames[index]=v.o,pose
+   end"""),
+        (""" return count
+end
+
+ return function(t,sample,width,dt,now,dist,eye,pixels)""",""" if #chipParts>0 then
+  workspace:BulkMoveTo(chipParts,chipFrames,Enum.BulkMoveMode.FireCFrameChanged)
+  table.clear(chipParts)
+  table.clear(chipFrames)
+ end
+ return count
+end
+
+ return function(t,sample,width,dt,now,dist,eye,pixels)"""),
+        ('   l.mesh:SetColorAlpha(row.tint,fade)',"""   if row.fade~=fade then l.mesh:SetColorAlpha(row.tint,fade) row.fade=fade end
+   local shift=.21*math.sin(t+k)
+   local drift=.08*math.sin(a)"""),
+        ('local angle=2*math.pi*q+.21*math.sin(t+k)','local angle=2*math.pi*q+shift'),
+        ('Vector2.new(q+k*.21+.08*math.sin(a),v)','Vector2.new(q+k*.21+drift,v)'),
+        (' s.emitter.CFrame=frame',' if s.kind~="shard_dust" or s.previewSpeed then s.emitter.CFrame=frame end'),
+    ])
+    # The mesh and its full-size emitter stay welded. The model only
+    # needs its pivot during staging. Keep Impact with the model but off
+    # the moving core until its one-shot burst.
+    patch('LabEvents','local function settleStone(s,life)',[
+        ('        prop:ScaleTo(s.scale)',"""        prop.PrimaryPart=prop.Core
+        prop:ScaleTo(s.scale)"""),
+        ('        prop.Parent=workspace\n        s.model=prop',"""        if prop:FindFirstChild("BasaltShell") then
+            prop.PrimaryPart=nil
+            s.impact=prop.Core.Impact
+            s.impact.Parent=nil
+        end
+        prop.Parent=workspace
+        s.model=prop"""),
+        ('        s.model.Parent=nil\n        table.insert(stash,s.model)',"""        s.model.Parent=nil
+        -- A room switch can interrupt a flight before its burst.
+        if s.impact then s.impact.Parent=s.core s.impact=nil end
+        table.insert(stash,s.model)"""),
+        ('    local start,shots=nil,{}',"""    local function settleStone(s,life)
+        s.burst=true
+        local at=point(s,life)
+        Sound.play("labRock",at,340,.48)
+        if s.shell then
+            s.core.CFrame=CFrame.new(at)
+            s.impact.Parent=s.core
+            s.impact=nil
+        else
+            s.model:PivotTo(CFrame.new(at))
+        end
+        for _,p in s.model:GetDescendants() do
+            if p:IsA("BasePart") then p.Transparency=1
+            elseif p:IsA("ParticleEmitter") then p.Enabled=false end
+        end
+        s.core.Impact:Emit(32)
+    end
+    local start,shots=nil,{}"""),
+        ("""            elseif s.model and not s.burst then
+                s.burst=true
+                Sound.play("labRock",point(s,life),340,.48)
+                s.model:PivotTo(CFrame.new(point(s,life)))
+                for _,p in s.model:GetDescendants() do
+                    if p:IsA("BasePart") then p.Transparency=1
+                    elseif p:IsA("ParticleEmitter") then p.Enabled=false end
+                end
+                s.model.Core.Impact:Emit(32)""","""            elseif s.model and not s.burst then
+                settleStone(s,life)"""),
+        ('        ash.Rate=hot*28','        if ash.Rate~=hot*28 then ash.Rate=hot*28 end'),
+        ('        tint.TintColor=rgb(255,255,255):Lerp(rgb(255,216,191),hot)\n        tint.Contrast=hot*.09',"""        if hot~=previousHeat then
+            tint.TintColor=rgb(255,255,255):Lerp(rgb(255,216,191),hot)
+            tint.Contrast=hot*.09
+            previousHeat=hot
+        end"""),
+        ('    local tint=Instance.new("ColorCorrectionEffect")','    local previousHeat\n    local tint=Instance.new("ColorCorrectionEffect")')
+    ])
+    patch('FireShot','function FireShot.ready(kind)',[
+        ('function FireShot.new(kind, size, shooter)\n\tif (kind == "petal" and not petalTemplate) or (kind == "laser" and not ringTemplate) or (kind == "shard" and not shardTemplate) or (kind == "wisp" and not wispTemplate) then return nil end',"""function FireShot.ready(kind)
+    return not ((kind == "petal" and not petalTemplate) or (kind == "laser" and not ringTemplate)
+        or (kind == "shard" and not shardTemplate) or (kind == "wisp" and not wispTemplate))
+end
+function FireShot.new(kind, size, shooter)
+    if not FireShot.ready(kind) then return nil end"""),
+        ('\t\t\tlocal velocity = if root and root.Parent then root.AssemblyLinearVelocity else Vector3.zero',"""            local velocity = if specks>0 and root and root.Parent then root.AssemblyLinearVelocity else Vector3.zero
+            local direction = if specks>0 then flown.Unit else Vector3.zero"""),
+        ('ember(fire.look, fire.shed + flown.Unit *','ember(fire.look, fire.shed + direction *'),
+        ('specks > 0 then fire.shed + flown.Unit *','specks > 0 then fire.shed + direction *')
+    ])
+    patch('CombatEffects','local soundOnly=themed',[
+        ('local function acquire(weapon,ghost)\n  local kind=ghost',"""local function acquire(weapon,ghost,soundOnly)
+  local kind=soundOnly and "ShotAudio" or ghost"""),
+        ('local p=table.remove(pool[kind]);p.Transparency=0;return p','local p=table.remove(pool[kind]);if not soundOnly then p.Transparency=0 end;return p'),
+        ('  created+=1;activeCount+=1\n  local look=',"""  created+=1;activeCount+=1
+  if soundOnly then
+   local a=Instance.new("Attachment")
+   a.Name="ShotAudio"
+   a:SetAttribute("EffectKind",kind)
+   return a
+  end
+  local look="""),
+        ('  shot.part.Streak.Enabled=false','  if not shot.soundOnly then shot.part.Streak.Enabled=false end'),
+        ('  local part=acquire(weapon,ghost)\n  if not part then return end\n',''),
+        ('  local row=Catalog:get(weapon);local missile=row and row.homing',"""  local row=Catalog:get(weapon);local missile=row and row.homing
+  local themed=FireShot.themed(shooter,weapon)
+  -- A themed shot already has its own visible geometry. Its flying sound
+  -- needs only a point. Keep physical carriers for smoke, glints and ghosts.
+  local soundOnly=themed and FireShot.ready(themed) and not (missile or ghost or weapon=="paperclip")
+  local part=acquire(weapon,ghost,soundOnly)
+  if not part then return end
+  local rotation,length
+  if soundOnly then
+   part.Parent=workspace.Terrain
+   part.WorldPosition=position
+  else"""),
+        ('  local rotation=part:GetAttribute("EffectRotation") or CFrame.identity\n  local length=math.clamp(speed*.018,8,24)',
+         '  rotation=part:GetAttribute("EffectRotation") or CFrame.identity\n  length=math.clamp(speed*.018,8,24)'),
+        ('  Audio.flight(part,weapon)\n  local themed=FireShot.themed(shooter,weapon)','  end\n  Audio.flight(part,weapon)'),
+        ('  part.LocalTransparencyModifier=fire and 1 or 0','  if not soundOnly then part.LocalTransparencyModifier=fire and 1 or 0 end'),
+        ('  if fire then part.Streak.Enabled=false end\n  active[id]={weapon=weapon','  if fire and not soundOnly then part.Streak.Enabled=false end\n  active[id]={soundOnly=soundOnly,weapon=weapon'),
+        ('    local pose=CFrame.lookAt(position,position+look)*(shot.rotation or CFrame.identity)',"""    if shot.soundOnly then
+     shot.part.WorldPosition=position
+     FireShot.place(shot.fire,position,look)
+     continue
+    end
+    local pose=CFrame.lookAt(position,position+look)*(shot.rotation or CFrame.identity)""")
+    ])
     return raw

@@ -28,9 +28,13 @@ local function aura(pixels)
    local offset,color,a=odd,magenta,angle
    if k%2==0 then offset,color,a=even,cyan,other end
    if core then offset=Vector3.zero color=tint(d) end
-   local pos=cf:PointToWorldSpace(offset)
    if not row.active then b.Enabled=true end
-   b.Parent.WorldPosition=pos+(pos-eye).Unit*(core and 1.8 or .72)
+   -- The glow and the sharp ribbon share a center but keep their own
+   -- sizes, textures, opacity and depth relative to the camera.
+   if k<=3 then
+    local pos=cf:PointToWorldSpace(offset)
+    entry.pin.WorldPosition=pos+(pos-eye).Unit*(core and 1.8 or .72)
+   end
    if not entry.sized then
     local width=(core and 2.65 or outer and 2.12 or 1.06)*wide*(d>18 and 1.22 or 1)
     b.Size=UDim2.fromScale(width,width)
@@ -64,9 +68,8 @@ local function aura(pixels)
    local angle=j*2.4+a
    local scatter=V(math.cos(angle),math.sin(angle),0)*wide*(.06+.36*((j*37)%101)/100)
    local pos=cf:PointToWorldSpace(offset+scatter)
-   v.b.Parent.WorldPosition=pos+(eye-pos).Unit*.36
+   v.pin.WorldPosition=pos+(eye-pos).Unit*.36
    if v.star then
-    v.star.Parent.WorldPosition=v.b.Parent.WorldPosition
     local span=.24*pulse
     v.star.Size=UDim2.fromScale(span,span)
    end

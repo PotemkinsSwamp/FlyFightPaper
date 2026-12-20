@@ -4,6 +4,16 @@
 
 [Flight results and limits](../../../docs/playtests/2026-12-19-shredder.md#object-isolation). Use only the existing ThreeMaps local file. The [asset checkpoint](../assets/README.md) applies [tune.py](tune.py) to the place after the Shredder integration. No changes to the beta project or to hit detection.
 
+## Reusing visible effects
+
+The [trail and combat retest](../../../docs/playtests/2026-12-19-shredder.md#mythical-trail-and-combat-retest) covers the current changes. The binder applies each change to the local export only.
+
+- [PixelGrains.luau](PixelGrains.luau) indexes the grains by birth within their one-second life. Reuse the original tint and dimensions until a slot changes birth, stride or scale. Hide slots that disappear from the sample. Previews keep their own direct drawing path.
+- [CrystalAura.luau](CrystalAura.luau) uses the same attachment for two layers only when their centers coincide. Keep each layer's rotation, opacity and width. The crystal carrier stays stationary while the attachments follow the world path. Batch the moving chips. [tune.py](tune.py) also reuses repeated wave calculations for Spirit Wake.
+- Flying rocks keep both active emitters. Detach the impact emitter during movement, return it to the same core for all 32 sparks and restore it on early cleanup. Staging still uses the full model and its original pivot. The server owns flight, collision and shattering.
+- Use a pooled point for positional audio only when the themed geometry is ready and the ordinary shot has no other visible duties. Keep the normal fallback, eraser smoke, paperclip glints and spectral equipment on their part path. Both paths share the same shot cap, clock, near-miss checks and aim.
+- A local two-worker timing experiment was slower than computing 140 rock poses directly. Keep the direct loop. No extra worker scripts in the export.
+
 ## Meteor movement and trail poses
 
 [Clinker.luau](Clinker.luau) creates one anchored core and a matching unanchored, noncolliding BasaltShell held with a WeldConstraint. Clone the entire template so each joint references its own parts. Move only the core with BulkMoveTo. Roblox retains the scaled offset and rotation. A failed shell import still uses the complete original model via PivotTo. Leave all fire and smoke emitters attached to the full-sized core. A smaller carrier would change their distribution.

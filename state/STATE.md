@@ -2,6 +2,8 @@
 
 ## Since Alan last checked
 
+- [Mythical trails and combat](../docs/playtests/2026-12-19-shredder.md#mythical-trail-and-combat-retest) are saved in ThreeMaps. Eruptions averaged 30.8 FPS in short flight samples and 58.9 from the fixed camera. Chase performance is still the main issue.
+
 - [Eruption CPU check](../docs/playtests/2026-12-19-shredder.md#eruption-cpu-check) saved in ThreeMaps. Fixed view reached 50.8 FPS during eruptions. Short flight check reached 43.6 FPS. Keep the 60 FPS target open.
 
 - [Projectile drawing and retest](../docs/playtests/2026-12-19-shredder.md#projectile-retest) in ThreeMaps. Slow frames were less frequent. Still below steady 60 FPS. Overall Studio memory did not fall.

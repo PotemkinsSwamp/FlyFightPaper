@@ -1,6 +1,8 @@
 # Latest FlyFightPaper handoffs
 
-START HERE for [Eruption CPU](handoff-2026-12-19-update-one-lane-eruption-cpu.md).
+START HERE for [Mythical flight](handoff-2026-12-19-update-one-lane-mythical-flight.md).
+
+Previous [Eruption CPU](handoff-2026-12-19-update-one-lane-eruption-cpu.md).
 
 Previous [Projectile effects](handoff-2026-12-19-update-one-lane-projectiles.md).
 
