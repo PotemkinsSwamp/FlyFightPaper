@@ -1,5 +1,10 @@
 # Content rating answers (Roblox's questionnaire)
 
+**Sent by Alan 2026-12-20, about 4:10 in the morning. Rated the same minute: Roblox "Mild"** (Violence, repeated and mild; paid random items, with the
+country switch followed). By country: ESRB Everyone 10+ (Americas), PEGI 3 (Europe), General (Australia), 12+ in Germany and Russia, 7 in Saudi Arabia, all
+ages in Korea, and in Brazil 14 without chests for Robux or 18 with them. The answers below are the ones in the form when he sent it. An update that changes one of them means filling
+it in again (Content rating > Edit).
+
 For Alan to fill in himself, beside the form. Written 2026-12-15 from Roblox's own
 [rating guide](https://create.roblox.com/docs/production/promotion/content-ratings) (updated that day) and from what is in the
 game's code. Every answer is about the most extreme thing **we** made that a player can meet; players' own avatars don't count.
@@ -26,19 +31,21 @@ The game needs its name, description and genre (Shooter, Deathmatch Shooter) fil
 | Is there violence | **Yes** | Planes shoot each other down |
 | Against whom | **Non-humans only** | Paper planes with nobody inside. The players at the desks can't be hit or hurt. *Judgement call:* the Sneaky Toss emote throws a paper ball past the winner and misses; I read that as a joke, not violence |
 | Where | **Fantastical world** | Tiny paper planes at war over a toy town; nothing real works like that. *Judgement call:* Roblox lists schools under "realistic", but that is about copying a real place and real weapons |
-| Style | **Animated** | Cartoon 3D |
+| Pixelated or childlike style | **Yes** | Roblox's side note: "bright, colorful 3D art" |
 | How do they react | **Unrealistic** | They tear into paper or crumple into a ball. "Falling apart before respawning" is Roblox's own example |
 | How is it shown | **Often and far away** + **Rarely and close up** | What Roblox tells games with its normal view from behind to pick. Our camera sits farther back than that |
 | How do players know | **Direct violence** + **References to violence** | They are hit on screen, and messages say things like "stapled to the homework pile" |
 | Blood | **No** | None anywhere |
 | Gore | **No** | Only paper tears |
+| Creatures that act like humans; real-world animals | **No** to both | Paper planes. The Shark Jet and the Bumblebee are planes in costume |
+| Fierce sounds, sinister characters, dark overtones | **No** | *Judgement call* (Roblox means loud explosions, screams, fearsome characters): a fold is a short quiet pop, nobody screams |
 
 ### Other content
 | Question | Answer | Why |
 |---|---|---|
 | Fear, scary or horrifying | **No** | The Phantom and Pirate skins are toys, not frightening |
 | Sexuality, suggestiveness, dating | **No** | |
-| Gambling themes | **No** | No bets, cards, slots or wheels. Roblox says this question is **not** about chests |
+| Gambling themes | **No** | *Judgement call:* the treasure map has a prize wheel, but it is free and nothing is put in; Roblox calls it gambling when money, Robux or items of value are exchanged for a game of chance. No bets, cards or slots. Roblox says this question is **not** about chests |
 | Bad language, mild or strong | **No** | Searched the text in the code and settings for swear words; none |
 | Alcohol, tobacco, drugs | **No** | The bottle rockets are soda bottles |
 | Crude humor | **No** | One line comes near it: "got sneezed on by the Tissue Box Tower". Alan keeps it (below) |
@@ -49,6 +56,7 @@ The game needs its name, description and genre (Shooter, Deathmatch Shooter) fil
 | Can players buy digital goods | **Yes** | Paper, skins, trails, parts, emotes, chests with Robux |
 | Do purchases include random items | **Yes** | Chests, bought with Robux or with Paper, and Paper can be bought |
 | Rewards worth real money, NFTs | **No** | |
+| Can players trade items with each other for money or bought currency | **No** | *Judgement call:* no swaps and no auction. The nearest thing is a [bounty](PLAYER-INTERACTION-PLAN.md): one player's Paper goes to whoever folds the target, a prize for a fight. The game still hides bounties where Roblox switches trading off |
 
 ### Talking and safety
 | Question | Answer | Why |
