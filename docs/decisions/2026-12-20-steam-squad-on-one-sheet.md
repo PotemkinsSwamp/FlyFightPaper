@@ -7,6 +7,9 @@
 - The list of friends and the squad's code open over the menu, as in the second picture.
 - It works as it was told to him in words: [Squads](../plan/STEAM-ONLINE-PLAN.md#squads).
 
+- **No figure may look like a LEGO one.** The empty photos first had an outline with the little stud on its head. Alan: "That is a huge mistake. You cannot do that." Since the same day
+  they show our own student with messy hair. (The two concept pictures in `.planning/steam-squad/` still have the old outline: never take it from there.)
+
 ## What I added while building it
 - "Level 9" under a photo is bigger than in the drawing, so it can be read.
 - Once you are ready, the Play button says **Cancel**, as at the desk. It first said "Not ready", which reads like a message about you, not like a button.

@@ -6,8 +6,8 @@
 
 ★ START HERE (marketing): the approach to getting players waits on Alan. TikTok and Moments are read and seven TikTok creators picked by real views ([page](../../docs/research/TIKTOK-AND-MOMENTS-2026-12-16.md)). Next: his answer on one "In this Roblox game you..." rough from film we have, script first. The three clips are final; Street Race goes on the page with its own song, uploaded by him once the game is public. Holds: uploads, posting or sending, money, other downloads, main-place saves.
 
-★ START HERE (Steam): [saves live in a bank of our own, online steps 1 to 4 are done](handoff-2026-12-20-steam-lane-saves-in-a-bank-built-rooms-and-squads-next.md). Next, on Alan's go: step 5 of the [online plan](../../docs/plan/STEAM-ONLINE-PLAN.md), rooms and squads of 4, beginning with the squad on the menu in words and one concept picture for his yes. No controller, no newer beta work yet (his words).
-Previous (Steam): [online steps 1 to 3 built, his test flight](handoff-2026-12-19-2010-steam-lane-online-steps-1-to-3-built-his-test-flight-next.md)
+★ START HERE (Steam): [rooms and squads of four are built, online step 5 done](handoff-2026-12-20-0330-steam-lane-squads-built-voice-in-words-next.md). Next, on Alan's go: step 6 of the [online plan](../../docs/plan/STEAM-ONLINE-PLAN.md), voice, beginning with how it works in plain words for his yes. No controller, no newer beta work yet (his words).
+Previous (Steam): [saves live in a bank of our own, steps 1 to 4](handoff-2026-12-20-steam-lane-saves-in-a-bank-built-rooms-and-squads-next.md)
 
 Previous (marketing): [three clips final, page music next](handoff-2026-12-16-1525-marketing-lane-three-clips-final-page-music-next.md)
 
