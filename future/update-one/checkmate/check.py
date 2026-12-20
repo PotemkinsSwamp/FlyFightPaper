@@ -11,7 +11,7 @@ def check():
     data=assemble()
     parts=data['pieces']
     bounds={}
-    assert len(parts)==14
+    assert len(parts)==17
     count=0
     for k,p in parts.items():
         v,n,uv,_,faces=read_piece((out/(k+'.mesh')).read_bytes())
@@ -22,6 +22,18 @@ def check():
         assert np.allclose(np.ptp(v,axis=0),p['size'],atol=1e-5),k
         assert abs(np.linalg.norm(n,axis=1)-1).max()<1e-5
         bounds[k]=(v.min(0)+p['center'],v.max(0)+p['center'])
+    for i in range(3):
+        inner,rim='Check'+str(i+1),'Rim'+str(i+1)
+        assert parts[inner]['triangles']==24 and parts[rim]['triangles']==64
+        end=min(14.096,11.20+i*1.45)  # The last pair stops at the rear gold trim.
+        start=9.75+i*1.45
+        for k in [inner,rim]:
+            scale=.924 if k==inner else 1.
+            assert np.allclose(parts[k]['center'][::2],[0,(start+end)/2],atol=1e-5)
+            assert np.allclose(np.array(parts[k]['size'])[[0,2]],
+                               [4.70+i*2.90-1.45*(1-scale),(end-start)*scale],atol=1e-5)
+    assert parts['LaurelLeft']['triangles']==parts['LaurelRight']['triangles']
+    assert np.allclose(np.array(parts['LaurelLeft']['center'])*[-1,1,1],parts['LaurelRight']['center'])
     lo,hi=bounds['body']
     assert np.allclose([lo[2],hi[2],hi[0]-lo[0]],[0,16.83,14.968276],rtol=0,atol=1e-6)
     assert 2.03<hi[1]<2.05

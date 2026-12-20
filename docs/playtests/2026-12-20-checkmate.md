@@ -14,6 +14,12 @@ Reopened the same muted local ThreeMaps file with the [revised artwork and measu
 
 The assembled file reproduced byte for byte. Only the Checkmate module and the trail origin changed among the pinned scripts. The mesh checks read back all closed edges, normals, texture coordinates, span, height and length. The final client logged texture pack errors without identifying a Checkmate asset. Checkmate uses its colour atlas directly for this review. Material appearance with uploaded roughness and metalness remains untested.
 
+## Gold laurels and emerald squares
+
+In muted ThreeMaps Play, equip Checkmate, launch and use Test > Fold a bot. In a 12-plane team match the three pairs first appeared 526, 628 and 727 ms after the server credited the fold. The landing was scheduled at 518 ms. The queen lifted 0.16 studs and turned 180 degrees. The board restored its colour and texture and the knight print stayed on the fins. Checked both the front and rear of the actual plane and triggered the local motion at the desk to inspect the brief lit frame.
+
+After respawn all 17 visual parts shared the current atlas. No visual part accepted collisions, touches or queries. [Mesh verification](../../future/update-one/checkmate/check.py) confirmed the same span, length, queen and fin heights, mirrored laurel centres, three matched square and rim pairs and closed geometry. Repeating the binder gave identical output. The pinned comparison found only the Checkmate module changed among scripts.
+
 ## Limits
 
 The [catalogue tests](../../future/update-one/assets/trial_suite.py) passed independently for Looks (30) and WeeklyDeals (6). The general comparison against the working pre-beta tree reports newer unrelated changes, including match records, telemetry, menu code and tests. Keep them for the next [refresh](../../future/update-one/assets/PARITY.md). Checked the saved scripts against the pinned input separately. No phone, real multiplayer, all-build screen area or performance sign-off yet.

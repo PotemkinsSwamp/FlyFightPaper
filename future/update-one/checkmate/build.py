@@ -18,6 +18,13 @@ def uv(mat,v,n):
     x,y,z=v
     if mat in ('top','reverse'):
         return ((z-3.25)*68+25, (abs(x)-.8)*69+(528 if mat=='reverse' else 21))
+    if mat=='knight':
+        # Inverse bilinear coordinates on the two green fin faces.
+        t=(y-.215)/1.3
+        for _ in range(4):
+            s=(z-13.29-.995*t)/(2.25-.41*t)
+            t=(y-.215-.005*s)/(1.251+.075*s)
+        return 28+292*s,273+196*(1-t)
     if mat=='check':
         return 780+(z-3)*20,511+abs(x)*5.6
     if mat=='stamp':
@@ -33,20 +40,21 @@ def uv(mat,v,n):
         h=.49*n[0]+.25*n[1]+.24*n[2]+.21*sin(2.6*x+z*4)
     return (898+101*np.clip(h+.13*sin(2*z+x),-1,1),32+row*56+17*sin(z*.53+y+x))
 
-def solid(name,rings,paint,first,last,smooth=0):
+def solid(name,rings,paint,first,last,smooth=0,loop=False):
     """Closed section strip. Orient the entire shell, sharing shading only across shallow bends."""
     a=np.array(rings,float);L,N,_=a.shape
     v=a.reshape((-1,3));faces=[];materials=[]
     def add(i,j,k,m):
         faces.append((i,j,k));materials.append(m)
-    for b in range(L-1):
+    for b in range(L if loop else L-1):
         for j in range(N):
             u=b*N+j;w=b*N+(j+1)%N
             m=paint(b,j) if callable(paint) else paint
-            add(u,w,w+N,m);add(u,w+N,u+N,m)
+            add(u,w,(w+N)%len(v),m);add(u,(w+N)%len(v),(u+N)%len(v),m)
     e=(L-1)*N
-    for j in range(1,N-1):
-        add(0,j+1,j,first);add(e,e+j,e+j+1,last)
+    if not loop:
+        for j in range(1,N-1):
+            add(0,j+1,j,first);add(e,e+j,e+j+1,last)
     f=np.array(faces)
     p,q,r=v[f].transpose((1,0,2))
     normals=np.cross(q-p,r-p)
@@ -152,6 +160,47 @@ def spine():
     diamond('Stone',[(.254,.57,1.68),(.368,.326,1.025),(.465,.028,.59)],
             [['jade','green','green','leaf'],['glint','green','jade','leaf']])
 
+def laurels(side,height):
+    """Small raised, folded foil leaves on a dark green paper backing."""
+    name='LaurelLeft' if side<0 else 'LaurelRight'
+    # One stalk down the centre of each branch, all coordinates on the tilted wing.
+    def stalk(t):
+        u=1-t
+        return (u**3*np.array([1.025,7.66])+3*t*u*u*np.array([3.52,8.32])
+                +3*t*t*u*np.array([5.00,10.28])+t**3*np.array([5.2,13.29]))
+    def rail(p,dirn,width,relief,stem=False):
+        x,z=p
+        n=unit(np.array([-dirn[1],dirn[0]]))
+        coords=[(-1,-.009),(-1,.022),(-.783,.037),(0,relief),(.783,.037),(1,.022),(1,-.009)]
+        if stem:coords=[(-1,-.01),(-1,.031),(-.70,.059),(.55,.065),(1,.029),(1,-.01)]
+        row=[]
+        for a,h in coords:
+            xx,zz=p+n*width*a
+            assert xx<.80+(zz-3.25)*6.684/10.89 and zz<14.09,(xx,zz)
+            row.append([side*xx,height(xx)+h,zz])
+        return row
+    rows=[rail(stalk(t),stalk(t+.001)-stalk(t-.001),.093-.055*t,.08,True)
+          for t in np.linspace(0,.79,13)]
+    solid(name,rows,lambda b,j:('green','light','gold','brass','green','green')[j],'gold','green')
+    # Seven leaves. Alternate sides of the stem and taper the last leaf back
+    # toward the leading edge. Each half of the fold has its own foil tone.
+    for i,(t,tx,tz,bend,width) in enumerate([
+        (.095,3.41,7.99,-.205,.31),(.175,2.50,9.93,.20,.35),
+        (.32,4.48,9.95,-.14,.355),(.414,3.52,11.34,.24,.36),
+        (.563,5.40,11.64,-.06,.319),(.65,4.47,12.77,.24,.34),
+        (.775,5.97,13.58,-.12,.33)]):
+        p=stalk(t);d=np.array([tx,tz])-p
+        n=unit(np.array([-d[1],d[0]]))
+        row=[]
+        for u,w in [(0,.13),(.22,.79),(.465,1.),(.73,.633),(.905,.21),(1,.024)]:
+            pos=p+d*u+4*bend*u*(1-u)*n
+            dr=d+4*bend*(1-2*u)*n
+            row.append(rail(pos,dr,width*w,.043+.078*w))
+        def gilt(b,j):
+            if j in (0,1,4,5,6):return 'green'
+            return 'light' if j==(2 if i%2 else 3) else 'gold'
+        solid(name,row,gilt,'green','gold')
+
 def wings():
     from shapely.geometry import Polygon,box
     T=spec['starter']['wing_tip_x']
@@ -178,7 +227,19 @@ def wings():
                 p=Polygon(inner).intersection(box(x,s-1.45,x+1.45,s))
                 if p.area<.002:continue
                 tile=list(p.exterior.coords[:-1])
-                plate("Check"+str(i+1),[tile,tile],[-.015,.007],'check','check','check')
+                if i+j!=2:
+                    plate('body',[tile,tile],[-.015,.007],'check','check','check')
+                    continue
+                # The rim and centre meet along one boundary. No overlapping
+                # faces or extra shells above the original checker.
+                assert len(tile)==4 and p.area>2.09
+                inset=np.array(tile)
+                inset+=(np.mean(inset,axis=0)-inset)*.076
+                plate('Check'+str(i+1),[inset,inset],[-.015,.007],'check','check','check')
+                rings=[[(d*x,y(x)+h,s) for x,s in row] for row,h in
+                       ((tile,-.015),(tile,.007),(inset,.007),(inset,-.015))]
+                solid('Rim'+str(i+1),rings,'check',None,None,loop=True)
+        laurels(d,y)
         # Blend the fin roots into the hull. Each section pinches down toward
         # the nozzle, with a fine gold crease instead of a square step at the end.
         shoulder=[]
@@ -203,7 +264,7 @@ def wings():
             solid(name,[side(-t,bevel),side(-t*.68,0),side(t*.68,0),side(t,bevel)],
                   lambda b,j:trim if j!=2 else 'light',skin,skin)
         panel('body',[(13.03,.018),(15.64,.025),(16.37,1.736),(14.24,1.635)],.068,'ebony','gold')
-        panel('Inlay',[(13.29,.215),(15.54,.22),(16.125,1.546),(14.285,1.466)],.071,'green','shadow')
+        panel('Inlay',[(13.29,.215),(15.54,.22),(16.125,1.546),(14.285,1.466)],.074,'knight','shadow')
         # Three bevelled battlements on each fin. Individual bases follow the rail.
         def edge(u,h):
             return 14.20+2.18*u+(.70-.33*u)*(h-1.63),h+.105*u

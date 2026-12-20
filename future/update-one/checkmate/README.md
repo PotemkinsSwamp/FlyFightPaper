@@ -10,11 +10,11 @@ Alan flagged the first playable model as too far from the drawing. The [queen re
 
 ## Style concepts
 
-The [flight-scale comparison](style/compare.pdf) uses the width of the dart in [the current chase view](style/FlightTest.png). Three paintovers explore [gold laurels](style/Queens-Guard.png), [illuminated diagonals](style/Final-Move.png) and [opposing knights](style/Rival-Knights.png). The drawn rear angles are approximate. These are options for review only.
+The [flight-scale comparison](style/compare.pdf) uses the width of the dart in [the current chase view](style/FlightTest.png). Three paintovers explore [gold laurels](style/Queens-Guard.png), [illuminated diagonals](style/Final-Move.png) and [opposing knights](style/Rival-Knights.png). The drawn rear angles are approximate. Alan chose the first two together. Two branches of seven folded gold leaves sit over the board. The knight is printed onto both sides of each fin. Each of three diagonal square pairs has a separate luminous rim. See the [combined Play check](../../../docs/playtests/2026-12-20-checkmate.md#gold-laurels-and-emerald-squares). The measurements show the shape before decoration.
 
 ## Model
 
-[Sheet](measure.pdf), [piece map](map.json), [source picture](concept.png) and [height comparison](sheet.png). Dimensions use the wing as zero and run aft from the nose. The new model uses 14 prebuilt MeshParts and 4,336 triangles. The swept fins rise 2.04 studs. The queen stands 2.53 tall above the wing and reaches 2.69 on a fold. The matching trail stays separate.
+[Sheet](measure.pdf), [piece map](map.json), [source picture](concept.png) and [height comparison](sheet.png). Dimensions use the wing as zero and run aft from the nose. The new model uses 17 prebuilt MeshParts and 5,952 triangles. The swept fins rise 2.04 studs. The queen stands 2.53 tall above the wing and reaches 2.69 on a fold. The matching trail stays separate.
 
 ## Local preview
 
@@ -26,4 +26,4 @@ Play uses Board.png directly. The Satin and Metal maps are pending the [approved
 
 - [build.py](build.py) makes the saved template. The free [queen](https://create.roblox.com/store/asset/11502184692) alone exceeded the plane budget and the [lighter piece](https://create.roblox.com/store/asset/17898487807) lacked the low crown. No store content was imported.
 - [integrate.py](integrate.py) runs last in the [binder](../assets/bind.py). It connects the credited life end, local appearance, trail outlet, Looks and non-sale entry. The server owns the credit time. Repeated identical victims can trigger it again. The existing template also supplies the Looks thumbnail until final illustrated art.
-- [Flight.luau](Flight.luau) fits, attaches and clears the appearance. The queen rises, turns a half revolution and slams at 0.518 seconds. Green light travels across the checks. Fast consecutive folds queue one more turn. Static previews do not subscribe to scoring. The game does not generate geometry while flying.
+- [Flight.luau](Flight.luau) fits, attaches and clears the appearance. The queen rises, turns a half revolution and slams at 0.518 seconds. The inner squares light on landing. The next pair lights after 95 ms and the third after 190 ms. Each holds for 205 ms and fades back to charcoal by 460 ms. Fast consecutive folds queue one more turn. Static previews do not subscribe to scoring. The game does not generate geometry while flying.

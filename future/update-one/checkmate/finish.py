@@ -2,6 +2,44 @@
 import numpy as np
 import cv2
 
+def award_print(paper,metal,rough,grain):
+    """Fit the knight and the bright check into unused corners outside both wing triangles."""
+    # Upright knight in a gold frame. X runs aft along the swept panel.
+    knight=np.zeros((196,292),np.uint8)
+    def path(pts,ink=255):
+        cv2.fillPoly(knight,[np.array(pts,np.int32)],ink,cv2.LINE_AA)
+    def arc(a,b,c,d):
+        t=np.linspace(0,1,22)[:,None]
+        return ((1-t)**3*a+3*t*(1-t)**2*b+3*t**2*(1-t)*c+t**3*d).round().astype(int).tolist()
+    # Counter the sweep so the horse stands straight when seen side-on.
+    path([(103,139)]+arc([103,139],[104,118],[139,100],[134,81])+
+         [(124,92),(109,92),(96,105),(85,100),(80,90),(103,60),(111,47),
+          (113,26),(128,37),(143,25),(144,39)]+
+         arc([144,39],[191,50],[208,84],[204,139]))
+    path([(101,144),(203,144),(215,158),(91,158)])
+    path([(91,163),(214,163),(217,169),(88,169)])
+    # Separate the swept mane and cut the eye, bridle notch and nostril through the foil.
+    path(arc([149,49],[179,66],[191,111],[178,139])+[(170,139)]+arc([170,139],[187,102],[173,70],[149,49]),0)
+    path([(190,70),(173,68),(199,91),(187,89),(203,108),(199,105),(206,130),(220,116),(211,60)],0)
+    path([(110,63),(125,58),(116,69),(109,68)],0)
+    cv2.circle(knight,(94,89),3,0,-1,cv2.LINE_AA)
+    # Pre-shear the printed silhouette to compensate for the backwards lean.
+    knight=cv2.warpAffine(knight,np.float32([[.89,.296,-13],[0,1,0]]),(292,196))
+    cv2.rectangle(knight,(9,9),(282,186),255,4,cv2.LINE_AA)
+    v,u=np.mgrid[:196,:292]
+    shadow=cv2.GaussianBlur(np.roll(knight,(4,2),(0,1)),(9,9),2)/255
+    row=np.s_[273:469,28:320]
+    gleam=np.exp(-((u+.56*v-195)/24)**2)
+    backing=(np.array([2,91,54])+np.array([1,25,17])*((196-v)/196)[...,None])*(1-.69*shadow[...,None])
+    foil=np.array([244,163,31])+np.array([9,62,78])*(.28+.72*gleam)[...,None]
+    bevel=cv2.Sobel(knight,cv2.CV_32F,0,1)/1020.
+    foil+=(bevel*66)[...,None]
+    alpha=knight/255
+    paper[row]=backing+(foil-backing)*alpha[...,None]+grain[row][...,None]*1.5
+    metal[row]=alpha*157
+    rough[row]=112-58*alpha
+
+
 def paint(out,palette,spec):
     rng=np.random.default_rng(153)
     y,x=np.mgrid[:1024,:1024]
@@ -65,6 +103,7 @@ def paint(out,palette,spec):
     foil=mix(col('eca326'),col('ffe58b'),.5+.5*np.sin((x+.4*y)/18))
     paper=mix(paper,foil,mask/255)
     metal[mask>120]=133;rough[mask>120]=59
+    award_print(paper,metal,rough,grain)
     def save(name,arr):
         u=np.clip(arr,0,255).astype('uint8')
         if u.ndim==3:u=u[:,:,::-1]
