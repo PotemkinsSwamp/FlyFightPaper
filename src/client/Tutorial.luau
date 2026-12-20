@@ -280,6 +280,7 @@ function Tutorial.start(getPlane)
   cards[card.key]={tick=tickMark,button=PaperUI.button(paper,"Play",BoardArt.stripGreen,"Play",38,443,355,115,0,function() go(card.key) end,80)}
  end
  PaperUI.popIn(boardCover,pieces)
+ function Tutorial.putAway() boardCover.Visible,ask.Visible=false,false end -- (the match ended under the board: MenuController)
  function Tutorial.choose(before)
   ask.Visible=false;boardBefore=before
   for key,card in cards do local done=Lessons[key]~=nil and Tutorial.lessons[key]==true;card.tick.Visible=done;card.button.Label.Text=done and "Replay" or "Play" end

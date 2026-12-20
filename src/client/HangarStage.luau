@@ -226,6 +226,7 @@ function Stage.new(cover, catalog, api)
 			shown, started, held = true, os.clock(), nil
 			borrowed = { type = camera.CameraType, fov = camera.FieldOfView }
 			frame.Visible = true
+			Root:SetAttribute("Showroom", true) -- (the winners' scene and the vote cards keep out of it: RoundEnd)
 			RunService:BindToRenderStep(STEP, Enum.RenderPriority.Camera.Value + 5, step)
 		end
 		if count ~= #data.builds then
@@ -251,6 +252,7 @@ function Stage.new(cover, catalog, api)
 		if not shown then return end
 		shown, frame.Visible, held = false, false, nil
 		RunService:UnbindFromRenderStep(STEP)
+		Root:SetAttribute("Showroom", nil)
 		camera.CameraType, camera.FieldOfView = borrowed.type, borrowed.fov
 	end
 	self.hide = hide

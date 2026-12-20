@@ -654,6 +654,7 @@ function RoundEnd.start()
 				Root:SetAttribute("DevWinnersSong", nil)
 				state.stopSound = WinnersSound.play(song or WinnersSound.TRACKS[WinnersSound.pick()])
 				state.stage, state.cardAt = "card", os.clock() -- stays on the card if the cutscene can't play
+				require(script.Parent.MenuController).away(); PilotCard.close()
 				Cutscene.play(MatchRules.winners(snap.result), function(stage)
 					if stage == "card" and state.stage ~= "card" then state.cardAt = os.clock() end
 					state.stage = stage
@@ -666,7 +667,9 @@ function RoundEnd.start()
 			cover.Visible = false
 			return
 		end
-		cover.Visible = true
+		-- The Hangar's room shows through its own screen, so nothing of the round's end goes over it while it's open.
+		cover.Visible = not Root:GetAttribute("Showroom")
+		if not cover.Visible then return end
 		if snap.phase == "RESULTS" then
 			local first = state.stage == "card" and not state.helping and wantsHelp()
 			if first then
@@ -699,6 +702,16 @@ function RoundEnd.start()
 		end
 	end
 	Root:WaitForChild("RoundView").OnClientEvent:Connect(update)
+	-- The Hangar opened during the winners' scene ends the scene on this screen (both want the camera); the report card
+	-- or the vote is there when the Hangar closes.
+	Root:GetAttributeChangedSignal("Showroom"):Connect(function()
+		if Root:GetAttribute("Showroom") and state.phase == "RESULTS" and state.stage ~= "card" then
+			Cutscene.stop()
+			Crowd.stop()
+			state.stage, state.cardAt = "card", os.clock()
+		end
+		if state.snap then update(state.snap) end
+	end)
 	-- The server's news that this match's statistics finished at least one mission (RoundRuntime).
 	task.spawn(function()
 		Root:WaitForChild("MissionsFinished").OnClientEvent:Connect(function(finished)

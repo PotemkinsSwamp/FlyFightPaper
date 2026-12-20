@@ -200,6 +200,12 @@ function Menu.start()
   state.screen=screen;state.fromDesk=fromDesk==true;action:FireServer("profile");render()
   if screen=="shop" and page then shopScreen.jump(page) end -- page: a shop section ("Paper") or card ("PaperJar")
  end
+ -- The match is over (RoundEnd): whatever menu is open is put away, so the winners' scene and the vote are seen and can
+ -- be used (Alan 2026-12-19, live: the Hangar stayed, the vote cards lay over it and a click on one hit the plane
+ -- behind). A build left unsaved is kept: the Hangar opens on it next time.
+ function Menu.away()
+  if state.overlay then Tutorial.putAway();home();overlay(false) end
+ end
 -- Rounds never stop (Alan 2026-10-17): the round end plays out in the room (RoundEnd), so no menu opens by itself.
 render=function()
   local inMatch=player:GetAttribute("InMatch")==true

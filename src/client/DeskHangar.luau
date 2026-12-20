@@ -377,19 +377,27 @@ function DeskHangar.new(playerGui, api)
 		end
 	end)
 	-- Every frame the plate sits under the plane, the news over it, and the tap area covers both (at least TAP points).
-	-- The plane's box: its bounding box's corners as the camera sees them, in the row's units.
+	-- The plane's box: its pieces' corners as the camera sees them, in the row's units. Piece by piece, so a big plane's
+	-- tap area stays off the treasure chest and the mechanic. A corner off the screen still counts, only one behind the
+	-- camera (depth 0 or less) doesn't: WorldToViewportPoint's second answer is "on the screen", and giving up on it left
+	-- the Toilet Roll with no words and nothing to tap (Alan 2026-12-19, live).
+	local placed = { at = 0 } -- when, for which view and row: a still view is measured again 4 times a second (0.4 ms each)
 	local function place()
 		local camera = workspace.CurrentCamera
 		local body = live and live.Parent and live:FindFirstChild("Root")
 		if not (camera and body and row and rowScale.Scale > 0) then return end
-		local box, size = live:GetBoundingBox()
+		if placed.row == row and placed.view == camera.CFrame and os.clock() - placed.at < 0.25 then return end
+		placed.row, placed.view, placed.at = row, camera.CFrame, os.clock()
 		local low, high = Vector2.new(math.huge, math.huge), -Vector2.new(math.huge, math.huge)
-		for corner = 0, 7 do
-			local offset = Vector3.new(corner % 2 * 2 - 1, corner // 2 % 2 * 2 - 1, corner // 4 * 2 - 1) * size / 2
-			local point, ahead = camera:WorldToViewportPoint((box * CFrame.new(offset)).Position)
-			if not ahead then return end
-			low, high = low:Min(Vector2.new(point.X, point.Y)), high:Max(Vector2.new(point.X, point.Y))
+		for _, part in live:GetDescendants() do
+			if not part:IsA("BasePart") then continue end
+			local at, half = part.CFrame, part.Size / 2
+			for corner = 0, 7 do
+				local point = camera:WorldToViewportPoint(at * (Vector3.new(corner % 2 * 2 - 1, corner // 2 % 2 * 2 - 1, corner // 4 * 2 - 1) * half))
+				if point.Z > 0 then low, high = low:Min(Vector2.new(point.X, point.Y)), high:Max(Vector2.new(point.X, point.Y)) end
+			end
 		end
+		if low.X > high.X then return end -- (all of it behind the camera)
 		local s, origin = rowScale.Scale, row.AbsolutePosition
 		low, high = (low - origin) / s, (high - origin) / s
 		local R, stage, across = ROW[kind()], STAGE[kind()], row.Size.X.Offset
@@ -400,7 +408,10 @@ function DeskHangar.new(playerGui, api)
 		notePaper.Position = UDim2.fromOffset(math.clamp(middle, notePaper.Size.X.Offset / 2, across - notePaper.Size.X.Offset / 2), low.Y - R.gap)
 		local least = PaperUI.TAP / s
 		local left, right = math.min(low.X, x - pw / 2), math.max(high.X, x + pw / 2)
-		local top, bottom = low.Y, y + ph
+		-- A wide plane's tap area stops short of the mechanic and, as far on the other side, of the treasure chest.
+		local mechanic = mechanicBox and mechanicBox()
+		if mechanic then right = math.min(right, (mechanic.X - origin.X) / s - 8); left = math.max(left, 2 * middle - right) end
+		local top, bottom = low.Y + layer.AbsolutePosition.Y / s, y + ph -- (the camera counts from the screen's top, the row from under Roblox's bar: the nose was outside)
 		local wide, tall = math.max(right - left, least), math.max(bottom - top, least)
 		launch.Position = UDim2.fromOffset((left + right - wide) / 2, (top + bottom - tall) / 2)
 		launch.Size = UDim2.fromOffset(wide, tall)
@@ -762,8 +773,8 @@ function DeskHangar.new(playerGui, api)
 		if not pane then return nil end
 		local low, high = Vector2.new(math.huge, math.huge), -Vector2.new(math.huge, math.huge)
 		for corner = 0, 3 do
-			local point, ahead = camera:WorldToViewportPoint(pane.CFrame * (Vector3.new(corner % 2 - 0.5, corner // 2 - 0.5, 0) * pane.Size))
-			if not ahead then return nil end
+			local point = camera:WorldToViewportPoint(pane.CFrame * (Vector3.new(corner % 2 - 0.5, corner // 2 - 0.5, 0) * pane.Size))
+			if point.Z <= 0 then return nil end -- (a corner just off a narrow screen still counts, as in `place`)
 			low, high = low:Min(Vector2.new(point.X, point.Y)), high:Max(Vector2.new(point.X, point.Y))
 		end
 		return low, high
