@@ -24,6 +24,13 @@ local function printFor(skin,team)
     local name=if team=="team:1" then "Red" elseif team=="team:2" then "Blue" else "Red & blue"
     return {id=name,texture=stock,name=name,team=team or ""}
 end
+-- One replicated value pairs the victim's print and team at the instant of credit.
+local function creditedPrint(key)
+    if not key then return nil end
+    local skin,team=key:match("^([^|]*)|(.*)$")
+    if not skin then return nil end
+    return printFor(if skin~="" then skin else nil,team)
+end
 local samples={{false,"team:1"},{false,"team:2"},{"tie_dye"},{"toybox_playmat"},{false,""},{"jungle_camo"},{"hazard_stripes"}}
 local function pick(planes,selfKey,cycle)
     local choices={}
@@ -81,15 +88,30 @@ local function fragment(v,lane)
     local edge=if v.x-lane>.42 then 1 else -1
     local t=math.clamp((if row>5 then row-6 else row)/4,0,1)
     local seed=index*2.399963
-    local cut=math.sin(t*math.pi)
-    if row==0 or row==4 or row==5 or row==6 or row==10 then cut=0 end
-    local broad=index%3==1
-    local width=if broad then (.13+.52*t) else (.16+.067*math.sin(seed))
-    local x=edge*width*math.min(1,cut*1.65)
-    local y=(.10+.13*math.sin(seed))*(1-math.abs(t*2-1))
-    local z=(t-.5)*(1.33+.49*math.sin(seed*3))+x*.27
+    -- Triangle fans end at a common point to separate adjacent pieces.
+    -- Square off the shoulders instead of tapering every scrap like a leaf.
+    local width=.125+.085*(.5+.5*math.cos(seed*3))
+    local length=.9+.43*math.sin(seed*1.7)
+    local x,y,z=0,0,(t-.5)*length
+    if t>0 and t<1 then
+        x=edge*width
+        if t==.5 then
+            x*=if edge==1 then .83 else 1
+            y=width*(.65+.42*math.sin(seed))
+            z=length*(.055*edge-.075)
+        else
+            z=length*((t-.5)*1.78+edge*.055*math.sin(seed))
+        end
+    end
     v.chip=index
     v.shape=V(x,y,z)
+    -- A torn dart wing with a diagonal folded ridge on unprinted paper.
+    if index%4==1 then
+        local span=if t==1 then 0 else t*1.09
+        local reach=if edge==1 then span else -.18*span
+        local height=if t==.5 then .24 else -.09*reach
+        v.wing=V(reach-.28,height,(t-.5)*1.68-.33*reach)
+    end
 end
 
 -- One phase drives the teeth and both optional feeds, even at low FPS.
@@ -199,6 +221,7 @@ local function motion()
         local frames=side.frames
         if not frames then frames={} side.frames=frames end
         local any=false
+        local plain=not item.ink
         for j=1,18 do
             local seed=j*2.399963+sign*1.07
             local life=.81+.20*math.sin(seed*2.1)
@@ -212,7 +235,7 @@ local function motion()
             local z=.32+a*(17.6+3.1*math.sin(seed))
             local k=math.floor(z)
             local bend=poses[k]:Lerp(poses[k+1],z-k)
-            local spin=phase+sign*(a*3.8+age*2.6)
+            local spin=phase+sign*(a*3.8+age*2.6)*(if plain then .72 else 1)
             local spread=.14+a*(1.15+1.0*math.cos(seed*1.3))+age*age*2.45
             local x=sign*.32+spread*math.cos(spin)+a*.74*math.sin(phase)
             local y=.72*spread*math.sin(spin)+a*.59*math.cos(phase*3)-2.5*age*age
@@ -225,7 +248,8 @@ local function motion()
         item.sheet.CFrame=mouth
         for _,v in item.points do
             local frame=frames[v.chip]
-            item.mesh:SetPosition(v.id,if frame then frame*(v.shape*side.sizes[v.chip]) else Vector3.zero)
+            local shape=if plain and v.wing then v.wing else v.shape
+            item.mesh:SetPosition(v.id,if frame then frame*(shape*side.sizes[v.chip]) else Vector3.zero)
         end
     end
     return track,draw
@@ -316,4 +340,4 @@ local function finish(part)
 end
 
 return {motion=motion,startTrail=startTrail,prints=prints,data=data,library=library,stock=stock,finish=finish,rate=rate,period=period,exitDelay=exitDelay,alignment=alignment,
-    pick=pick,printFor=printFor,ink=ink,loadPaper=loadPaper,smooth=smooth,route=route}
+    creditedPrint=creditedPrint,pick=pick,printFor=printFor,ink=ink,loadPaper=loadPaper,smooth=smooth,route=route}

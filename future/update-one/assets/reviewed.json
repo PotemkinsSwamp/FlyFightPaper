@@ -88,7 +88,7 @@
     "Map loading, pilot titles, fold choice and flight checks during transfers": {
       "server/FlightService": [
         "d61e29d2a58a9447c38273c17ad0cb206de3e805c706d0331b27d631904f9f47",
-        "9689f1cd5230466c84d2b0d0a4b5c8dcc9e86f9d04a7979d0593412c3877caa9",
+        "933063d80aa10a1d83df236e20079e0f95f0bba05dbdbe569323c2133314df9f",
         "ModuleScript"
       ]
     },
@@ -123,7 +123,7 @@
     "Desk vote, transition, map telemetry, career goals, pass rewards and bonuses": {
       "server/RoundRuntime": [
         "b9c3ceebadf48bcf25106c79193f3a0368045ba0e48d2d21598f9de62a647bd0",
-        "edb6aa3ec4d6d153e24bbc41978a53178966a6f46107edfc1ef6dc5cdbe0abca",
+        "bf8a15071812f7bb17bf9b4c8adfc116124369df0e93833ef1e6ab0853c11a39",
         "ModuleScript"
       ],
       "server/VoteRings": [
@@ -398,7 +398,7 @@
     "Signature folds, camera, attribution and replay": {
       "client/PlaneDeaths": [
         "b8dcfb65d3ab4ca9b5bff734ccf369666c10885147bd2f51541c0ccbdd60e6fb",
-        "ef1b9699552a4b206691606e5bd166f48c95cfad8cc791351d9b520dd7ee1d83",
+        "41ee525bfaa3ee9efb1dcbe2da705ffd9fcd24cb4f676bf8f3ea12a58592b705",
         "ModuleScript"
       ],
       "client/FoldCam": [
@@ -420,7 +420,7 @@
       ],
       "client/WinnersCutscene": [
         "4a7b8e8f9cfd293e91740591f7f3db29c40fbb63158c44dff2426ea42a1690bb",
-        "092f70f5fa10601dc4f1a64e80d38e57642b923b64fd7ccaa2b811c57d0959c7",
+        "cca2c310ff40d1240d142e0c16938138fda155d6e78eeececfdb545b5b73f65c",
         "ModuleScript"
       ],
       "client/WinnersSound": [
@@ -854,12 +854,12 @@
       ],
       "trial/ShredderFlight": [
         null,
-        "a6f9a1d88acfb4db4862b62752be92ceca3d6e21974b0dc1d51cb2934f00c687",
+        "d0c528c83f28e31394f5bccd9d1e159658b9666efee632f4c7eb2cf7ded30316",
         "ModuleScript"
       ],
       "trial/Shredder": [
         null,
-        "a535c640c2cd1a7f48b2a028c68c11386ec6f3c56bfd9ae7495e0665280ba1af",
+        "624a1b643097430b035cc81699ebc7097ddc5d951b661e31bcfb01778014d86d",
         "ModuleScript"
       ]
     },

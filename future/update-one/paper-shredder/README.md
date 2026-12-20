@@ -8,13 +8,13 @@ The [measured](measure.html) wing and [complete plane](full.html) use the [appro
 
 In Hangar > Customize > Looks, equip Paper Shredder under Skins and Paper Scraps under Trails on the same loadout. Both are Legendary in this trial. The [achievement rules](../ACHIEVEMENTS.md#career-goals) restore both rewards for Eclipse Reaper. The all-unlocked Studio account can try the pair immediately. No developer overlay or forced trail. The skin carries the Cut to Pieces effect and scoring cue during the trial.
 
-The [binder](integrate.py) connects the [skin](Flight.luau) to SkinFit and SkinShapes. The normal appearance owns the hull, both wing assemblies and both pairs of cutters. Only the rollers and moving paper need animated joints. Keep the original loadout's weapon, booster and hit shapes. The [paper module](Intake.luau) samples other pilots' appearances on each feed cycle. Right and left intakes run half a cycle apart. The outlet changes prints one tooth later and retiring shreds keep their own print. For authoring see [hull](hull.py), [dimensions](Hull.json), [wing measurements](index.json) and [assembly](assemble.py).
+The [binder](integrate.py) connects the [skin](Flight.luau) to SkinFit and SkinShapes. The normal appearance owns the hull, both wing assemblies and both pairs of cutters. Only the rollers and moving paper need animated joints. Keep the original loadout's weapon, booster and hit shapes. The [paper module](Intake.luau) samples appearances in the match until the pilot earns a fold. The server then snapshots the victim's skin and team into LastFoldPrint. Both intakes and new scraps use it until the next credited fold. The value survives a new plane and clears at the next round. Right and left intakes run half a cycle apart. The outlet changes prints one tooth later and retiring shreds keep their own print. For authoring see [hull](hull.py), [dimensions](Hull.json), [wing measurements](index.json) and [assembly](assemble.py).
 
 After equipping and joining, run `python -B future/update-one/paper-shredder/preview.py --fly` to verify the real hull weld. Only add `--hear` for an audio check. Return to the main menu before using `--check` for a separate close-up study.
 
 ## Inkstorm trail
 
-Paper Scraps works on any skin. Each active sheet uses the same 180 triangles as the original print sample. The narrow gaps between chips have zero drawing area. Each chip gets its own launch direction, drag, roll and fading size. The wake follows the exhaust through turns. The [checks](FeedChecks.luau) examine the faces between adjacent chips during a bank.
+Paper Scraps works on any skin. On its own it has short, uneven cuts, creases and torn wing tips in plain paper. Only the paired skin can color them. Each active sheet uses the same 180 triangles as the original print sample. The narrow gaps between chips have zero drawing area. Each chip gets its own launch direction, drag, roll and fading size. The wake follows the exhaust through turns. The [checks](FeedChecks.luau) examine the faces between adjacent chips during a bank.
 
 ## Finish and trail review
 

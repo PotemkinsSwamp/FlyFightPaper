@@ -121,6 +121,12 @@ local function move(relative,part,weld,cf)
 end
 
 local function run(s,time,relative,draw)
+    local printKey=s.model:GetAttribute("LastFoldPrint")
+    if printKey~=s.lastKey then
+        s.lastKey=printKey
+        s.lastPrint=feed.creditedPrint(printKey)
+        for _,side in s.sides do side.cycle=nil end
+    end
     for i,side in s.sides do
         local t=time+(i-1)*feed.period*.5
         local angle=t*feed.rate/.47
@@ -131,9 +137,12 @@ local function run(s,time,relative,draw)
         local tick=t%feed.period
         if side.cycle~=cycle then
             side.cycle=cycle
-            local planes=workspace:FindFirstChild("Planes")
-            local choice,demo=feed.pick(if planes then planes:GetChildren() else {},s.model.Name,cycle*2+i-1)
-            if demo then choice=feed.printFor(nil,if i==2 then "team:2" else "team:1") end
+            local choice=s.lastPrint
+            if not choice then
+                local planes=workspace:FindFirstChild("Planes")
+                local picked,demo=feed.pick(if planes then planes:GetChildren() else {},s.model.Name,cycle*2+i-1)
+                choice=if demo then feed.printFor(nil,if i==2 then "team:2" else "team:1") else picked
+            end
             side.print=choice
             for _,key in {"Paper","Scrap"} do
                 if side[key] then feed.ink(side[key],choice) end

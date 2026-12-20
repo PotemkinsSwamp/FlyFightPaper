@@ -47,6 +47,40 @@ def apply(raw):
         pos=code.index('local function acquire(id,now)')
         return code[:pos]+section+'\n'+code[pos:]
     splice("PlaneDeaths",fold)
+    # Only accepted scoring events supply a print. A pilot may get a new
+    # aircraft during this round, so keep the snapshot on the pilot as well.
+    patch('RoundRuntime','winner.lastFoldPrint=',[
+        ('local ok,reason,folder=self.engine:consumeCombat(event)', '''local ok,reason,folder=self.engine:consumeCombat(event)
+ if ok and folder and kind=="lifeEnded" and not victim.practice and
+     not (victim.deathHow and victim.deathHow.kind=="left") then
+  local winner=self.flight.byId[folder]
+  if winner and winner~=victim and not winner.practice then
+   winner.lastFoldPrint=(victim.skin or "").."|"..(victim.team or "")
+   if winner.model then winner.model:SetAttribute("LastFoldPrint",winner.lastFoldPrint) end
+  end
+ end''')])
+    patch('FlightService','p.lastFoldPrint=nil',[
+        ('function Service:newRound(p)','''function Service:newRound(p)
+ p.lastFoldPrint=nil
+ p.model:SetAttribute("LastFoldPrint",nil)'''),
+        ('model:SetAttribute("Skin",p.skin);model:SetAttribute("Trail",p.trail)','''model:SetAttribute("Skin",p.skin);model:SetAttribute("Trail",p.trail)
+ model:SetAttribute("LastFoldPrint",p.lastFoldPrint)'''),
+        ('p.model:SetAttribute("Skin",skin);p.model:SetAttribute("Trail",trail)','''p.model:SetAttribute("Skin",skin);p.model:SetAttribute("Trail",trail)
+ if self.foldFor and not p.practice and not self.tutorialRoom then
+  p.model:SetAttribute("FoldEquipped",self.foldFor(p))
+ end''')])
+    # The desk plane can be rebuilt and dressed after the cutscene took
+    # its visibility snapshot. Respect the new skin throughout the fade.
+    patch('WinnersCutscene','item:GetAttribute("SkinHidden")',[
+        ('if typeof(was) == "number" then item.LocalTransparencyModifier = was + (1 - was) * amount end',
+         '''if typeof(was) == "number" then
+            item.LocalTransparencyModifier = if amount < 1 and item:GetAttribute("SkinHidden") then 1 else was + (1 - was) * amount
+        end'''),
+        ('item.Anchored, item.CanCollide, item.CanQuery, item.CanTouch, item.LocalTransparencyModifier = true, false, false, false, 0',
+         '''if item:GetAttribute("SkinHidden") then item.Transparency = 1 end
+            item.Anchored, item.CanCollide, item.CanQuery, item.CanTouch, item.LocalTransparencyModifier = true, false, false, false, 0''')])
+    patch('PlaneDeaths','hidden or d:GetAttribute("SkinHidden")',[
+        ('d.LocalTransparencyModifier = hidden and 1 or 0','d.LocalTransparencyModifier = (hidden or d:GetAttribute("SkinHidden")) and 1 or 0')])
     def retire(code,start,end):
         if start not in code: return code
         i=code.index(start)

@@ -1,6 +1,8 @@
 # Latest FlyFightPaper handoffs
 
-START HERE for [Equipped Paper Shredder](handoff-2026-12-20-update-one-lane-shredder-loadouts.md).
+START HERE for [Last fold print and the voting camera](handoff-2026-12-20-update-one-lane-shredder-vote.md).
+
+Previous [Equipped Paper Shredder](handoff-2026-12-20-update-one-lane-shredder-loadouts.md).
 
 Previous [Inkstorm and Paper Scraps](handoff-2026-12-20-update-one-lane-inkstorm.md).
 
