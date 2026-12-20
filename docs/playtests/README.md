@@ -3,6 +3,7 @@
 One note per time Alan played the game, newest first: what he said, and what changed because of it. Alan's word is
 final on these.
 
+- [2026-12-20 Alan on his phone: the mechanic's sign didn't count as him, Back moves to the right corner; "it plays well"](2026-12-20-alan-on-his-phone.md)
 - [2026-12-19 A playtester's four notes: a freeze, the ceiling, stats of parts you don't own, Move buttons](2026-12-19-a-testers-four-notes.md)
 - [2026-12-18 night: the workshop's walls closed in, looking around scrapped, the Pit stop button gone, the goals' flicker, the back as two flaps; the friends tag, Rewards and Invite friends still missing at the desk](2026-12-18-hangar-workshop-night-plays.md)
 - [2026-12-18 The hangar boards in Play: move them forward, hide the hangar's back, make the hangar's things real for everyone, the camera must look around; plan a hangar overhaul](2026-12-18-hangar-boards-first-play.md)

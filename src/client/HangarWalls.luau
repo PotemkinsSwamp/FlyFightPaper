@@ -1225,7 +1225,7 @@ function HangarWalls.new(playerGui, api)
 			dress(signPaper, "row", 1)
 			room.words = write(signPaper, "Words", "", px.X * 0.1, px.Y * 0.12, px.X * 0.8, px.Y * 0.76, SIGN.size, Enum.TextXAlignment.Center)
 			room.words.TextYAlignment = Enum.TextYAlignment.Center
-			table.insert(targets, signPart)
+			table.insert(targets, gui)
 		else
 			for _, d in guy:GetDescendants() do if d:IsA("BasePart") then d.CastShadow = false end end
 			for _, d in folder:GetChildren() do if d.Name:match("^Ticket") then d:Destroy() end end -- (no sign, no holder)
@@ -1238,10 +1238,12 @@ function HangarWalls.new(playerGui, api)
 		room.pane = pane
 		local buttons = {}
 		for _, target in targets do
-			local over = paperGui(playerGui, "HangarMechanicTap", target, Enum.NormalId.Front, Vector2.zero)
-			table.insert(guis, over)
+			-- (The sign's button lies on the sign's own paper: as a second layer on the same face it never got a tap, and the
+			-- sign stands in front of the pane. Alan 2026-12-20: "the sign is part of him".)
+			local over = target
+			if target == pane then over = paperGui(playerGui, "HangarMechanicTap", pane, Enum.NormalId.Front, Vector2.zero); table.insert(guis, over) end
 			local button = Instance.new("TextButton")
-			button.Name, button.Text, button.BackgroundTransparency, button.Size = "Open", "", 1, UDim2.fromScale(1, 1)
+			button.Name, button.Text, button.BackgroundTransparency, button.Size, button.ZIndex = "Open", "", 1, UDim2.fromScale(1, 1), 10
 			button.Parent = over
 			table.insert(buttons, button)
 			button.Activated:Connect(function()

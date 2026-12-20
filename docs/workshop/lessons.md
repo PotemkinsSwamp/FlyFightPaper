@@ -1095,6 +1095,8 @@ pm-global` (the Codex app's own are in `WindowsApps`).
   an empty ScreenGui with `ScreenInsets = None` reads the whole size. `WorldToViewportPoint` counts from the
   notch-free middle's corner (negative x is in the strip), and a default ScreenGui cannot draw in the strips, so
   clamp anything pinned to a 3D point. Fit a shot both ways (width and height), never by width alone.
+- **Two SurfaceGuis on one face: only one gets the taps (2026-12-20).** The mechanic's sign had its picture on one and an
+  unseen button on another, and no tap ever arrived. Put the button in the same SurfaceGui as the picture, on top.
 - **Tap areas placed from a 3D point onto a `ScreenInsets = None` layer (every `PaperUI.screen`) land a notch's width
   left (2026-12-20):** the camera's point counts from the notch-free corner, the layer from the glass's edge. Add
   `SafeArea.AbsolutePosition - cover.AbsolutePosition`. A script that taps a button's own middle never notices: draw the

@@ -183,8 +183,11 @@ function Hangar.new(playerGui, api)
 		render()
 	end, 54)
 	back.ZIndex = 5
-	-- Phones: under Roblox's own buttons (top left) a finger opened Roblox's menu instead; Back drops below them.
-	PaperUI.phone(back, { Position = UDim2.fromOffset(140, 245), Size = UDim2.fromOffset(300, 130) }) -- (130: a 44-point tap on a small phone)
+	-- Phones: in the top right corner, far from Roblox's own buttons (Alan 2026-12-20: below them, over the board's edge, it
+	-- was "atrocious"). The corner is the screen's, clear of a notch; the sheet is narrower. `render` puts it there.
+	local BACK_W, BACK_H = 300, 130 -- (130: a 44-point tap on a small phone)
+	PaperUI.phone(back, { Size = UDim2.fromOffset(BACK_W, BACK_H) })
+	local function corner() return (PaperUI.W + ScreenFit.view().X / ScreenFit.scale(0)) / 2 - BACK_W - 14 end -- Back's left edge on the sheet
 
 	-- Tapping a hung plane picks that build: the one you fly next (in the Range it swaps your plane). On the Presets
 	-- board it picks that ready-made plane (they can be flown but not changed).
@@ -658,8 +661,10 @@ function Hangar.new(playerGui, api)
 		if not room then stage.hide(); state.renaming = nil end
 		-- A small computer screen: Back drops until its word clears Roblox's own buttons, which never shrink (1366 x 768,
 		-- 2026-12-19). 80 is its drawn height, kept from 1080p up.
-		if not PaperUI.isPhone() then
-			back.Position = UDim2.fromOffset(back.Position.X.Offset, math.max(80, GuiService.TopbarInset.Max.Y / ScreenFit.scale(0) * 1.1 + 16))
+		if PaperUI.isPhone() then
+			back.Position = UDim2.fromOffset(corner() + BACK_W / 2, BACK_H / 2)
+		else
+			back.Position = UDim2.fromOffset(22 + BACK_W / 2, math.max(80, GuiService.TopbarInset.Max.Y / ScreenFit.scale(0) * 1.1 + 16))
 		end
 		if not profile then ui.finish(); return end
 		-- Telemetry (Report): the page shown, and a card tried on that isn't yours yet (not in the Range: practice).
@@ -752,6 +757,7 @@ function Hangar.new(playerGui, api)
 		shrink.Scale, shrink.Parent = Customize.BINDER_SCALE, binder
 		Customize.draw(binder, {
 			ui = ui, side = content, -- the unshrunk sheet: the stats paper, Save and Fly sit there
+			corner = PaperUI.isPhone() and corner() or nil, -- a phone's Back starts here: your Paper stands left of it
 			state = state, builder = builder, draft = draft, profile = profile, range = range, classes = classes, dev = devMode(), catalog = Catalog,
 			plane = planeKey(state.preset), -- whose skin and trail the Skins and Trails pages show and change
 			owned = function(part) return devMode() or range or Catalog:owns(profile.ownership, part.id, player:GetAttribute("Level") or 1) end,

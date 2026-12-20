@@ -341,9 +341,12 @@ function Customize.draw(content, ctx)
 		if new then
 			holder.BackgroundTransparency = 1
 			local w = PAPER_H * ProfileCard.PAPER_SHAPE
-			holder.Position, holder.Size = UDim2.fromOffset(MID - w / 2, PAPER_Y), UDim2.fromOffset(w, PAPER_H)
+			holder.Size = UDim2.fromOffset(w, PAPER_H)
 			setPaper[holder] = ProfileCard.paperSquare(holder, w)
 		end
+		-- (a phone's Back has the corner: your Paper stands left of it; its under paper reaches 13 past it)
+		local x = MID - holder.Size.X.Offset / 2
+		holder.Position = UDim2.fromOffset(ctx.corner and math.min(x, ctx.corner - 62 - holder.Size.X.Offset) or x, PAPER_Y)
 		setPaper[holder](Players.LocalPlayer:GetAttribute("Paper") or ctx.profile and ctx.profile.paper or 0)
 	end
 	-- Index tabs first so they tuck under the right page; the picked one sticks out further.

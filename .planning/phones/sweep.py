@@ -60,7 +60,7 @@ try:
     time.sleep(4)
     shape = lua('local p = Instance.new("ScreenGui") p.ScreenInsets = Enum.ScreenInsets.None p.IgnoreGuiInset = true p.Parent = game.Players.LocalPlayer.PlayerGui task.wait() local q, s = p.AbsolutePosition, p.AbsoluteSize p:Destroy() local b = game:GetService("GuiService").TopbarInset return string.format("shift %.0f whole %.0fx%.0f view %s bar %.0f,%.0f to %.0f,%.0f", -q.X, s.X, s.Y, tostring(workspace.CurrentCamera.ViewportSize), b.Min.X, b.Min.Y, b.Max.X, b.Max.Y)')
     print(shape); SHIFT = float(re.search(r"shift (\S+)", shape)[1])
-    import importlib.util
+    sys.modules["__main__"].SHIFT = SHIFT; import importlib.util
     spec = importlib.util.spec_from_file_location("pages", os.path.join(HERE, os.environ.get("PAGES", "pages.py"))); pages = importlib.util.module_from_spec(spec); spec.loader.exec_module(pages)
     pages.walk(tap, look, lua, only)
     from PIL import Image, ImageDraw, ImageFont
