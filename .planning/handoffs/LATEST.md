@@ -17,11 +17,11 @@ Previous (marketing): [three clips final, page music next](handoff-2026-12-16-15
 
 [First Fold trails saved](handoff-2026-12-09-1629-trails-lane-first-fold-saved.md). Cloud version 1623 includes Dragon gold and ash, unpublished. Next check ordinary equipment with two players.
 
-[Current beta handoff](handoff-2026-12-19-1840-beta-lane-boosts-built-two-live-bugs-next.md)
+[Current beta handoff](handoff-2026-12-19-1932-beta-lane-two-live-bugs-fixed-phone-vote-cards-next.md)
 
-★ START HERE (beta): goal: the beta is ready to open to strangers. Boosts wait until you use them, and the shop's pictures are uploaded: First Fold is whole (1,062 tests pass). **Next: two bugs Alan met in the live game: the Hangar open when a match ends (flicker, no vote, stuck), and joining with the Toilet Roll with no way to launch.** Live is version 2248 (2026-12-19, 18:03), which caught half-built work: he can publish First Fold now and restart the servers; never roll back. The seven deal products are made, off sale. Holds: on sale, uploads, publish, the testers' list, prices and new products, new mechanics; never press a Robux button.
+★ START HERE (beta): goal: the beta is ready to open to strangers. Both bugs from the live game are fixed and First Fold is whole (1,062 tests pass); a check for anything else half built found nothing. **Next: on a phone the vote cards' words stick out of their paper; then, once he has published, both fixes tried in the real game.** Live is still version 2248 (2026-12-19, 18:03), without the fixes: he can publish now and restart the servers; never roll back. The seven deal products are made, off sale. Holds: on sale, uploads, publish, the testers' list, prices and new products, new mechanics; never press a Robux button.
 
-Previous (beta): [the new shop built](handoff-2026-12-19-1750-beta-lane-new-shop-built-boosts-next.md)
+Previous (beta): [boosts built, two live bugs next](handoff-2026-12-19-1840-beta-lane-boosts-built-two-live-bugs-next.md)
 
 ★ START HERE (skins, small fixes): [Race Car and Shark Jet have their shadow back, skins that load in flight sit right](handoff-2026-12-16-0403-skins-lane-shadow-and-in-flight-skins-fixed.md). Next: one look in First Fold when main is next synced there. Holds: code into First Fold, saves, publishing.
 
