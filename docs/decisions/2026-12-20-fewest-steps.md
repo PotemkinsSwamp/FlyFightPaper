@@ -15,6 +15,8 @@ Featured's small cards and the week's Deals: one click on the price. "Your next 
 ## Steps that stay, and why
 - **Chests** (not the starter pack, which [buys at once since the same night](2026-12-20-back-goes-where-you-were.md)): Alan, the same night, first yes to one click, then: "chests are a little bit different because they show you the percentages and all that." The page with every prize and its chance stays before the
   buy. It is what the player decides on, and Roblox wants it [open to them before they pay](https://create.roblox.com/docs/production/monetization/paid-random-items).
+- **A chest's card opens its own chances page** (Alan, the same day, on the Paper Skin chest): "It shouldn't take me to the menu with all the rest of the chest... then that's 2 extra steps." One tap on the card, then the price.
+  The buy button there is the Robux symbol and the price, no words, and it hops and grows "because it's telling me to click on it". A chest you already have is opened from the same page ("Open earned"). The shelf with all the chests stays behind the Menu's Chests button.
 - **Roblox's own buy window:** always theirs.
 
 Back to [decisions](README.md)

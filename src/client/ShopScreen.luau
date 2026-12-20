@@ -933,9 +933,10 @@ function ShopScreen.new(playerGui, api)
 		for _, chest in Looks.config().chests do
 			if chest.family ~= state.family then continue end
 			local x0, y0 = 50 + n % 2 * 795, 210 + n // 2 * 352
-			local card = P.card(page, "Chest_" .. chest.id, n % 2 + 1, x0, y0, x0 + 777, y0 + 338, function() selectChest(chest) end)
-			chestIcon(card, chest, 18, 40, 298, 306)
 			local label = canPay and PREVIEW and Chests.purchaseLabel(lastProfile, "chest_" .. chest.id, chest.robux)
+			-- Straight to this chest's prizes, chances and price, never the shelf with all of them (Alan 2026-12-20: "2 extra steps").
+			local card = P.card(page, "Chest_" .. chest.id, n % 2 + 1, x0, y0, x0 + 777, y0 + 338, function() selectChest(chest, label and "robux" or "odds") end)
+			chestIcon(card, chest, 18, 40, 298, 306)
 			local pitch, worth
 			if label then pitch, worth = Chests.pitch(chest, saved and saved.misses) end
 			P.say(card, "Name", Chests.baseName(chest), 300, 48, 516, 108, 46, true)

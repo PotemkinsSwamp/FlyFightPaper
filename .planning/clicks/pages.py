@@ -106,7 +106,8 @@ def newplayer(c):
 PAGES["newplayer"] = newplayer
 
 PAGES["giftfriend"] = lambda c: c.page("gift a friend", ["Shop", "GiftFriend"], only="ShopScreen")
-PAGES["buyconfirm"] = lambda c: c.page("chest buy with Paper", ["Shop", "TabChests", "Chest_paper"], only="ShopScreen")
+def corner(name): return lambda c: next((c.click(*b["odd"]) for b in c.buttons() if b["name"] == name), None)  # pressed near its corner
+PAGES["chestpage"] = lambda c: (c.page("chest page", ["Shop", "TabChests", corner("Chest_paper")], only="ShopScreen", skip=("OpenYours",)), c.page("chest buy with Paper", ["Shop", "TabChests", "BuyPaper"], only="ShopScreen", skip=("ConfirmPaper",)))
 PAGES["leave"] = lambda c: (c.press("Play", "MenuBoard", 6), c.page("leave?", ["Menu", "Leave"], only="PauseScreen", skip=("ConfirmLeave",)))
 
 # Every page that can be open in a match: can the desk behind it be pressed? (the goals board, the chest, the mechanic, the clipboard)

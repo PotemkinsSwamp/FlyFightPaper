@@ -93,7 +93,8 @@ function Chests.receive(ctx)
 	local panel = state.chestPanel
 	if not wallet or not panel then return end
 	if panel.boughtAt ~= nil and wallet.paidStock and (wallet.paidStock[panel.selected.id] or 0) > panel.boughtAt then
-		panel.boughtAt, panel.page = nil, nil
+		panel.boughtAt = nil
+		if not panel.direct then panel.page = nil end -- (from the Shop it opens over this chest's own page, not the shelf)
 		task.defer(function()
 			if state.chestPanel == panel and not panel.expected then open(ctx, "paidStock") end
 		end)
@@ -174,7 +175,7 @@ local function payment(ui, parent, id, currency, text, x, y, w, h, enabled, call
 	if not robux then
 		btn.Label.TextColor3 = Color3.new(1, 1, 1)
 		PaperUI.blackOutline(btn.Label)
-		return
+		return btn
 	end
 	btn.ScaleType = Enum.ScaleType.Stretch
 	local row = ui.instance(btn, "Price", "Frame")
@@ -187,6 +188,22 @@ local function payment(ui, parent, id, currency, text, x, y, w, h, enabled, call
 	icon.LayoutOrder, icon.ImageColor3 = 1, PaperUI.INK
 	local amount = PaperUI.loud(ui.words(row, "Amount", text, 0, 0, 0, h, size))
 	amount.AutomaticSize, amount.LayoutOrder = Enum.AutomaticSize.X, 2
+	return btn
+end
+
+-- The price that asks to be pressed (Alan 2026-12-20: "bouncing and popping because it's telling me to click on it"):
+-- the Treasure Map's hop and shake, a little bigger in the air. It stands still while Roblox's window is up.
+local function hops(ui, btn, ready)
+	local scale, new = ui.instance(btn, "Pop", "UIScale")
+	btn:SetAttribute("Hops", ready)
+	if not new then return end
+	local m, step = { gui = btn, rest = btn.Position, hop = 0, turn = 0, shakeAt = -1 }, nil
+	step = game:GetService("RunService").RenderStepped:Connect(function()
+		if not btn.Parent then step:Disconnect(); return end
+		m.ready = btn:GetAttribute("Hops")
+		PaperUI.sway(m, os.clock(), 0)
+		scale.Scale = 1 + 0.08 * m.hop / 14
+	end)
 end
 
 -- "Buy another" on a chest's prize (Alan 2026-12-15: "continuously buy the same chest over and over without having to
@@ -321,7 +338,11 @@ local function oddsPage(ctx, sheet)
 	local odds, counts = Looks.chestOdds(selected.id, misses)
 	backButton(ctx, sheet, 1356)
 	chestPicture(ui, sheet, selected, 436, 104, 211, 180)
-	local heading = costsPaper and "Confirm Paper purchase" or robux and "Confirm Robux purchase" or "Prizes & odds"
+	-- A chest you already have, opened from here: the Shop's card comes straight to this page (Alan 2026-12-20).
+	local wallet, busy = ctx.profile.chests, panel.expected ~= nil
+	local earned, bought = wallet and wallet.stock[selected.base] or 0, wallet and wallet.paidStock and wallet.paidStock[selected.id] or 0
+	local yours = panel.direct and not costsPaper and panel.boughtAt == nil and (earned > 0 and "earned" or paying and bought > 0 and "paidStock") or nil
+	local heading = costsPaper and "Confirm Paper purchase" or "Prizes & odds"
 	ui.words(sheet, "PageHeading", heading, 657, 128, 674, 49, 36)
 	PaperUI.loud(ui.words(sheet, "OddsTitle", title(selected), 651, 175, 680, 76, 57))
 	local sentence = costsPaper and ("Open for " .. paperValue(selected.cost) .. ". Your balance is " .. paperValue(balance) .. ".")
@@ -347,7 +368,7 @@ local function oddsPage(ctx, sheet)
 	if robux then pitch, worth = Chests.pitch(selected, misses) end
 	local climbs = selected.climb ~= nil
 	local foot = (pitch or climbs) and 90 or 0 -- (the pitch's slip and the chance's bar take the list's foot)
-	local listHeight = ((costsPaper or robux) and 371 or 471) - foot
+	local listHeight = ((costsPaper or robux or yours) and 371 or 471) - foot
 	list.Position, list.Size = UDim2.fromOffset(listX, 394), UDim2.fromOffset(listWidth, listHeight)
 	list.BackgroundTransparency, list.BorderSizePixel = 1, 0
 	list.ScrollBarImageColor3, list.ScrollBarThickness = PaperUI.INK, 13
@@ -379,7 +400,7 @@ local function oddsPage(ctx, sheet)
 	if climbs then rounding = "Each opening without a " .. Looks.chanceName(selected.id) .. " adds " .. selected.climb.step .. "% to its chance, until you get one. Chances are rounded." end
 	center(ui.words(sheet, "Rounding", rounding, 208, 402 + listHeight, 1277, 48, 36))
 	if pitch then
-		-- What it might give (Alan 2026-12-13), on a pinned notebook slip over Buy with Robux, as the shop card's sticker.
+		-- What it might give (Alan 2026-12-13), on a pinned notebook slip over the Robux price, as the shop card's sticker.
 		local x, w = climbs and 180 or 340, climbs and 670 or 1000 -- (beside the chance's bar, or alone in the middle)
 		local shade = ui.image(sheet, "PitchShadow", Assets.hud.slip, x + 4, 746, w, 80)
 		shade.ScaleType, shade.ImageColor3, shade.ImageTransparency = Enum.ScaleType.Stretch, Color3.new(0, 0, 0), 0.8
@@ -391,7 +412,6 @@ local function oddsPage(ctx, sheet)
 	end
 	if climbs then ChanceBar.draw(ui, sheet, "PageChance", selected, misses, 0, 0, 628, 68).Position = UDim2.fromOffset(pitch and 872 or 532, 460 + listHeight) end
 	if costsPaper then
-		local busy = panel.expected ~= nil
 		local allowed = ctx.profile.chests ~= nil and balance >= selected.cost and (not busy or panel.retry)
 		local label = busy and (panel.retry and "Retry this opening" or "Opening") or "Spend " .. paperValue(selected.cost)
 		payment(ui, sheet, "ConfirmPaper", "paper", label, 201, 835, 615, 96, allowed, function() open(ctx, "paper") end, 43)
@@ -405,13 +425,16 @@ local function oddsPage(ctx, sheet)
 		local practice = ctx.profile.mock == true and not Prices.live
 		local key = "chest_" .. selected.id
 		local price = Prices.robux("chest_" .. selected.id, selected.robux)
-		local label = practice and ("Practice buy " .. tostring(price)) or "Buy with Robux"
-		payment(ui, sheet, "ConfirmRobux", "robux", label, 266, 829, 478, 103, panel.boughtAt == nil and Chests.purchaseLabel(ctx.profile, key, price) ~= nil,
-			function() askRobux(ctx, key) end, 42)
+		local ready = panel.boughtAt == nil and not busy and Chests.purchaseLabel(ctx.profile, key, price) ~= nil
+		-- Robux's own symbol and the price, no words (Alan 2026-12-20)
+		hops(ui, payment(ui, sheet, "ConfirmRobux", "robux", PaperUI.commas(price), 266, 843, 478, 100, ready, function() askRobux(ctx, key) end, 62), ready)
 		local help = practice and "Studio practice. No Robux are spent." or "Roblox shows the final price before purchase."
 		if panel.boughtAt ~= nil then help = game.Players.LocalPlayer:GetAttribute("MenuMessage") or "Waiting for the purchase. Back returns to the chests." end
-		local line = center(ui.words(sheet, "Status", help, 853, 828, 593, 98, 32))
-		line.TextWrapped = true
+		if not yours then center(ui.words(sheet, "Status", help, 853, 842, 593, 98, 32)).TextWrapped = true end
+	end
+	if yours then
+		local label = busy and (panel.retry and "Retry opening" or "Opening") or yours == "earned" and "Open earned (" .. earned .. ")" or "Open purchased (" .. bought .. ")"
+		action(ui, sheet, "OpenYours", label, robux and 853 or 547, 846, 593, 92, not busy or panel.retry, function() open(ctx, yours) end)
 	end
 end
 
