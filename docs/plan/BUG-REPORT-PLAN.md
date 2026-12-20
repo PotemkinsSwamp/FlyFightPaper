@@ -34,3 +34,6 @@ A report sent in Studio Play shows its words and facts, and one sent from the li
 
 ## What the key needs
 FFP, on First Fold only: `universe.analytics:read`; `universe-datastores.control:list`, `universe-datastores.objects:list` and `universe-datastores.objects:read`; and `universe-datastores.objects:delete` **for the data store `BugReports` only**. Never delete on every data store: the same key could then erase players' saves. If the page can't limit it to one store, leave delete off and let the game clear out old reports itself.
+
+Also worth it, all look-only (2026-12-19): `universe-datastores.versions:list` and `:read` (a player says their progress is gone: see their older saves), `universe.crash-dump:read` (server crashes), `universe.content-maturity:read` (the rating after the form), `universe:read` (the game's settings).
+Left off on purpose: anything that publishes, changes the game's settings or pays. FFP still has `legacy-universe.badge:manage-and-spend-robux` from making the badge; nothing needs it now.
