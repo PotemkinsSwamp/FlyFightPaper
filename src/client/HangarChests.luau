@@ -240,6 +240,7 @@ local function chestShelf(ctx, sheet)
 	local ui, panel, wallet = ctx.ui, ctx.state.chestPanel, ctx.profile.chests
 	local selected, balance = panel.selected, ctx.profile.paper or 0
 	local busy = panel.expected ~= nil
+	local phone = PaperUI.isPhone() -- (there a small screen showed these words at 10 to 12 points; 46 here is 14)
 	local function switch(chest)
 		if busy or panel.selected == chest then return end
 		panel.boughtAt, panel.selected = nil, chest
@@ -257,21 +258,22 @@ local function chestShelf(ctx, sheet)
 		local x, y = 131 + i % 2 * 335, 306 + math.floor(i / 2) * 232
 		local card = ui.button(sheet, chest.id, chest == selected and Assets.hangar.cardSelectedSquare or Assets.hangar.cardSquare,
 			"", x, y, 318, 221, 0, function() switch(chest) end)
-		chestPicture(ui, card, chest, 61, 17, 196, 116)
-		center(PaperUI.loud(ui.words(card, "Name", Chests.baseName(chest), 28, 130, 262, 43, 37)))
-		center(ui.words(card, "Stock", string.format("%d earned", wallet and wallet.stock[chest.base] or 0), 29, 169, 260, 41, 31))
+		-- (the words end well above the card's torn bottom edge: "0 earned" used to lie on it)
+		if phone then chestPicture(ui, card, chest, 75, 8, 169, 100) else chestPicture(ui, card, chest, 61, 9, 196, 116) end
+		center(PaperUI.loud(ui.words(card, "Name", Chests.baseName(chest), 28, phone and 105 or 121, 262, phone and 50 or 43, phone and 46 or 37)))
+		center(ui.words(card, "Stock", string.format("%d earned", wallet and wallet.stock[chest.base] or 0), 29, phone and 149 or 158, 260, phone and 46 or 41, phone and 44 or 31))
 		i += 1
 	end
 	ui.button(sheet, "ChestGoals", Assets.mainmenu.strip.blue, "How to earn chests", 166, 807, 584, 108, -1, function() go(ctx, "progress") end, 44)
 
 	center(PaperUI.loud(ui.words(sheet, "ChestTitle", title(selected), 808, 136, 693, 74, 50)))
-	center(ui.words(sheet, "Balance", "Your Paper  " .. PaperUI.commas(balance), 841, 213, 616, 56, 40))
+	center(ui.words(sheet, "Balance", "Your Paper  " .. PaperUI.commas(balance), 841, 213, 616, 56, phone and 46 or 40))
 	local odds, row = Looks.chestOdds(selected.id, wallet and wallet.misses), 0
 	for _, tier in TIERS do
 		if not odds[tier] or odds[tier] <= 0 then continue end
 		local x, y = 850 + row % 2 * 324, 287 + math.floor(row / 2) * 54
-		ui.words(sheet, tier, TIER_NAMES[tier], x, y, 166, 50, 36)
-		local chance = ui.words(sheet, tier .. "Odds", percentage(odds[tier]), x + 151, y, 126, 50, 35)
+		ui.words(sheet, tier, TIER_NAMES[tier], x, y, 166, 50, phone and 46 or 36)
+		local chance = ui.words(sheet, tier .. "Odds", percentage(odds[tier]), x + 151, y, 126, 50, phone and 46 or 35)
 		chance.TextXAlignment = Enum.TextXAlignment.Right
 		row += 1
 	end
@@ -289,11 +291,11 @@ local function chestShelf(ctx, sheet)
 	local notice = nil
 	if canPay then
 		payment(ui, sheet, "BuyChest", "paper", paperValue(selected.cost), 828, 765, 338, 92, balance >= selected.cost and not busy,
-			function() go(ctx, "buy") end, 37)
+			function() go(ctx, "buy") end, phone and 46 or 37)
 		local price = Chests.purchaseLabel(ctx.profile, "chest_" .. selected.id, selected.robux)
 		if price then
 			payment(ui, sheet, "BuyRobux", "robux", tostring(Prices.robux("chest_" .. selected.id, selected.robux)), 1182, 778, 264, 66, not busy,
-				function() go(ctx, "robux") end, 37)
+				function() go(ctx, "robux") end, phone and 46 or 37)
 		end
 		if balance < selected.cost then notice = "Need " .. paperValue(selected.cost - balance) .. " more for the Paper option." end
 	else

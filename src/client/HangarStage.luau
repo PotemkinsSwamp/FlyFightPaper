@@ -147,9 +147,13 @@ function Stage.new(cover, catalog, api)
 	local function place()
 		if not (set and shown and data) then return end
 		aim()
+		-- The camera counts from the screen clear of a phone's notch, the cover from the very edge: without this every tap
+		-- area sat a notch's width left of what it's for (2026-12-20; half a paper on an iPhone: Presets pressed Loadouts).
+		local clear = cover:FindFirstAncestorWhichIsA("PlayerGui").SafeArea.AbsolutePosition - cover.AbsolutePosition
+		frame.Position = UDim2.fromOffset(clear.X, clear.Y)
 		local spots = set.spots
 		for i = 1, 6 do
-			plate("Pick" .. i, i <= count and spots["Pick" .. i] or nil, function() api.pick(i) end).ZIndex = 2
+			plate("Pick" .. i, i <= count and spots["Pick" .. i] or nil, function() api.pick(i) end).ZIndex = 3 -- (over the floating plane's, which reaches up over the middle names)
 		end
 		-- A phone's view puts the two papers up in Roblox's own row of buttons, behind its chat and mic (Alan 2026-12-19):
 		-- there they move along the board until they clear the last button.
@@ -265,6 +269,7 @@ function Stage.new(cover, catalog, api)
 	self.hide = hide
 	camera:GetPropertyChangedSignal("ViewportSize"):Connect(place)
 	GuiService:GetPropertyChangedSignal("TopbarInset"):Connect(place) -- (Roblox adds a button, the mic's for one)
+	cover:GetPropertyChangedSignal("AbsolutePosition"):Connect(place) -- (a phone turned the other way up: its notch changes sides)
 	return self
 end
 

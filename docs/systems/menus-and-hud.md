@@ -147,6 +147,7 @@ Settings: the steering bar runs 0.2-1.8 with the default 1 in the middle (was 0.
 1.8, Alan 2026-10-28). Menu pictures drawn as 3D cards lift their words to the card's layer (a word under the card
 was hidden: the Hangar shelf's "Range" tab looked like a blank second Back). A phone tap area is sized from the
 button's resting size, so the hover grow can no longer switch it off mid-tap (that lost taps on the Range Hangar's Back).
+A button sized as a share of its parent (the red X in Settings and Missions) gets its full tap area too (2026-12-20).
 Phone screen check 2026-10-29 (Device Simulator): Training board, match desk, Range menu good; the vote's cards and
 help line were ~13 points, now taller cards with ~17-point words; the results card's names are ~14 points (heads crowd).
 Phone writing (2026-12-14, iPhone 17 Pro, measured as TextSize x the UIScale chain, or TextBounds for scaled words;

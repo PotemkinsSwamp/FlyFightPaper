@@ -1095,6 +1095,10 @@ pm-global` (the Codex app's own are in `WindowsApps`).
   an empty ScreenGui with `ScreenInsets = None` reads the whole size. `WorldToViewportPoint` counts from the
   notch-free middle's corner (negative x is in the strip), and a default ScreenGui cannot draw in the strips, so
   clamp anything pinned to a 3D point. Fit a shot both ways (width and height), never by width alone.
+- **Tap areas placed from a 3D point onto a `ScreenInsets = None` layer (every `PaperUI.screen`) land a notch's width
+  left (2026-12-20):** the camera's point counts from the notch-free corner, the layer from the glass's edge. Add
+  `SafeArea.AbsolutePosition - cover.AbsolutePosition`. A script that taps a button's own middle never notices: draw the
+  tap areas over the picture (`SHOW` in `.planning/phones/pages.py`) and look.
 - **Alan's "laptop" view is not what most players see (2026-11-20):** the simulator's "Current device" is Studio's
   own pane, 2.55 times wider than tall here; a framing judged there is far looser on a 16:9 screen. Check HD 1080
   in the simulator's computer list too. Switching device works in the middle of a Play; a code change needs a new

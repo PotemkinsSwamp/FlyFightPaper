@@ -350,11 +350,11 @@ function PaperUI.tapArea(button, tallOnly)
 	local function grow()
 		-- Measured at the button's resting size: the hover grow (1.05x) once lifted a button just under TAP over it,
 		-- hiding the Hit mid-tap so the tap was lost (the Range Hangar's Back, Alan's phone run 2026-10-28).
-		local scale = button.AbsoluteSize.X / math.max(button.Size.X.Offset, 1) -- screen points per drawn point
-		local base = rest[button] and rest[button].size or button.Size
-		local size = Vector2.new(base.X.Offset, base.Y.Offset) * scale
+		-- (A button sized as a share of its parent, a red box's X, has no drawn size: what shows is its resting size.)
+		local base, size = rest[button] and rest[button].size or button.Size, button.AbsoluteSize
+		if base.X.Offset > 0 then size = Vector2.new(base.X.Offset, base.Y.Offset) * size.X / math.max(button.Size.X.Offset, 1) end
 		local wide, tall = tallOnly and 0 or math.max(0, PaperUI.TAP - size.X), math.max(0, PaperUI.TAP - size.Y)
-		hit.Visible = PaperUI.isPhone() and scale > 0 and (wide > 0 or tall > 0)
+		hit.Visible = PaperUI.isPhone() and size.X > 0 and size.Y > 0 and (wide > 0 or tall > 0)
 		if not hit.Visible then return end
 		local others = {}
 		for _, other in button.Parent and button.Parent:GetChildren() or {} do
@@ -363,8 +363,8 @@ function PaperUI.tapArea(button, tallOnly)
 		local left, right, up, down = PaperUI.tapRoom(button.AbsolutePosition, button.AbsolutePosition + button.AbsoluteSize, others)
 		left, right = PaperUI.tapSplit(wide, left, right)
 		up, down = PaperUI.tapSplit(tall, up, down)
-		hit.Size = UDim2.new(1, (left + right) / scale, 1, (up + down) / scale)
-		hit.Position = UDim2.new(0.5, (right - left) / 2 / scale, 0.5, (down - up) / 2 / scale)
+		hit.Size = UDim2.fromScale(1 + (left + right) / size.X, 1 + (up + down) / size.Y)
+		hit.Position = UDim2.fromScale(0.5 + (right - left) / 2 / size.X, 0.5 + (down - up) / 2 / size.Y)
 	end
 	taps[button] = grow
 	for _, property in { "AbsoluteSize", "Position", "Visible", "Parent" } do
