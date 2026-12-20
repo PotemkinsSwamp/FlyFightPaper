@@ -510,6 +510,16 @@ function Spec.run()
 		assert(Schema.canonical({a="b:c",d="e"})~=Schema.canonical({a="b",c="d:e"}))
 		assert(Schema.canonical({a=1,b=2})==Schema.canonical({b=2,a=1}))
 	end)
+	test("a first match's stamp: checked to the field; old saves come up to 26 without one",function()
+		local p=fresh(); p.firstMatch={day=20000,folds=3,deaths=0,device="tablet",lessons=true}
+		assert(Schema.validate(p,catalog))
+		for _,bad in ipairs({{day=1,folds=1,deaths=1,device="toaster",lessons=true},{day=1,folds=-1,deaths=1,device="pc",lessons=true},{day=1,folds=1,deaths=1,device="pc",lessons=1},
+			{day=1,folds=1,deaths=1,device="pc",lessons=true,extra=1},{day=1.5,folds=1,deaths=1,device="pc",lessons=true},"x"}) do
+			local q=fresh(); q.firstMatch=bad; assert(not Schema.validate(q,catalog))
+		end
+		local old=fresh(); old.schemaVersion=25
+		local up=assert(Schema.migrate(Schema.freeze(old),catalog)); assert(up.schemaVersion==26 and up.firstMatch==nil and Schema.validate(up,catalog))
+	end)
 	return result
 end
 return Spec

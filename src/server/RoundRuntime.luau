@@ -1184,6 +1184,9 @@ function Runtime:firstJoin(player)
  if type(by)~="number" or by<1 then by=tonumber(join.LaunchData) end
  if by and by>=1 and by%1==0 and by~=player.UserId then self:reward(player.UserId,"invite:join:"..player.UserId,{kind="inviteJoin",by=by}) else by=nil end
  self:checkGroup(player)
+ if type(data)=="table" and type(data.sentAt)=="number" then -- moved here from another room (MatchmakingAdapter:send): how long it took
+  pcall(Telemetry.event,player,"RoomMove",math.clamp(os.time()-data.sentAt,0,600),"Step - arrived","To - "..tostring(Root:GetAttribute("RoomClass")))
+ end
  if self:tutorialRoom() then
   if type(data)=="table" and type(data.lesson)=="string" then player:SetAttribute("StartLesson",data.lesson) end
   return
@@ -1193,6 +1196,7 @@ function Runtime:firstJoin(player)
   while player.Parent and not self.profiles:view(player) and os.clock()<deadline do task.wait(.5) end
   local profile=self.profiles:view(player)
   if profile then self:firstMinutes(player,2,profile.statistics.matches);self:pilotRating(player,profile) end
+  if profile and profile.firstMatch then pcall(Telemetry.cameBack,player,profile.firstMatch,os.time()//86400) end
   if profile then self:inviteChest(player,by,profile) end
  end)
 end
@@ -1504,7 +1508,10 @@ function Runtime:finish()
 end
 -- A vote from the 1/2/3 keys, the card, or flying through a ring. The player's attribute lights their choice.
 function Runtime:castVote(player,mode)
- if self.engine:vote(tostring(player.UserId),mode) then player:SetAttribute("Vote",mode) end
+ if self.engine:vote(tostring(player.UserId),mode) then
+  if player:GetAttribute("Vote")~=mode then pcall(Telemetry.event,player,"ModeVote",1,"Mode - "..mode) end
+  player:SetAttribute("Vote",mode)
+ end
 end
 -- Each step of the vote lap: whose plane flew through a ring since last step.
 function Runtime:watchRings()
@@ -1647,7 +1654,10 @@ function Runtime:queueSettlement()
     local rated=profile and profile.statistics.rated or Config.bots.rating.settle_matches
     ratingChange=Rating.matchChange(row.rating,rated,row.foldRatings,row.deathRatings,above,below)
    end
-   self:reward(row.userId,r.id..":stats:"..row.key,{kind="statistics",deltas={matches=row.present and 1 or 0,wins=row.victory and row.present and 1 or 0,eliminations=row.kills,deaths=row.deaths},rating=ratingChange,missions=summary,devMission=devMission},nil,nil,function(input)
+   -- A first match ever: its stamp in the save (telemetry: who comes back after which kind of first match).
+   local first=finisher and profile and profile.statistics.matches==0 and {day=os.time()//86400,folds=row.kills,deaths=row.deaths,device=MatchRecord.deviceOf(finisher),
+    lessons=(profile.lessons.flight or profile.lessons.combat or profile.lessons.hangar)==true} or nil
+   self:reward(row.userId,r.id..":stats:"..row.key,{kind="statistics",deltas={matches=row.present and 1 or 0,wins=row.victory and row.present and 1 or 0,eliminations=row.kills,deaths=row.deaths},rating=ratingChange,first=first,missions=summary,devMission=devMission},nil,nil,function(input)
     if not input.missions then return end
     local contribution=earned and earned[row.actorId]
     local final=rewards[row.key]

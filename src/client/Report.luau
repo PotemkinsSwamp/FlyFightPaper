@@ -32,6 +32,38 @@ function Report.screen(name)
 	send("screen", name)
 end
 
+-- The Training lesson and step a player is on (Tutorial); nil when it is finished. How it was left: "menu" or "skipped".
+function Report.lesson(key, step) send("lesson", key, step) end
+function Report.lessonQuit(how) send("lessonQuit", how) end
+
+-- Three quick taps on one spot of a menu that does nothing: a button that looks like one but isn't, or one that is
+-- broken. Not over the game or the 3D Hangar and Customize, where taps steer or turn the plane.
+-- Dead: the topmost thing there that takes taps is not a button, or is a page's blocker (a button over the whole screen
+-- that catches every tap behind the page and does nothing).
+local WORLD = { game = true, hangar = true, customize = true, range = true }
+function Report.taps()
+	local taps, gui = {}, game:GetService("Players").LocalPlayer:WaitForChild("PlayerGui")
+	local function dead(x, y)
+		for _, o in gui:GetGuiObjectsAtPosition(x, y) do
+			if o:IsA("GuiButton") or o:IsA("TextBox") then
+				local size, view = o.AbsoluteSize, workspace.CurrentCamera.ViewportSize
+				return size.X >= view.X * 0.9 and size.Y >= view.Y * 0.9
+			end
+			if o.Active then return true end
+		end
+		return true
+	end
+	game:GetService("UserInputService").InputBegan:Connect(function(input)
+		local kind = input.UserInputType
+		if not screen or WORLD[screen] or kind ~= Enum.UserInputType.MouseButton1 and kind ~= Enum.UserInputType.Touch then return end
+		if not dead(input.Position.X, input.Position.Y) then return end
+		local now, at = os.clock(), Vector2.new(input.Position.X, input.Position.Y)
+		for i = #taps, 1, -1 do if now - taps[i][1] > 1.5 or (taps[i][2] - at).Magnitude > 60 then table.remove(taps, i) end end
+		table.insert(taps, { now, at })
+		if #taps >= 3 then table.clear(taps); send("deadtap", screen) end
+	end)
+end
+
 -- For the match record (server MatchRecord): in a match, every 30 s, how it is played and the frame rate (average, worst second).
 function Report.perf()
 	local frames = 0

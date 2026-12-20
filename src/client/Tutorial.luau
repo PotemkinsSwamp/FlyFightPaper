@@ -583,7 +583,7 @@ function Tutorial.start(getPlane)
  -- Space still goes early.
  local reading,readingAt=nil,0
  local function startStep(index)
-  Tutorial.index=index;ctx.data={};table.clear(clicked);stepStarted=os.clock();doneAt=nil;tick.Visible=false;Tutorial.gotIt=false;Tutorial.skipStep=false
+  Tutorial.index=index;require(script.Parent.Report).lesson(Tutorial.lessonKey,index);ctx.data={};table.clear(clicked);stepStarted=os.clock();doneAt=nil;tick.Visible=false;Tutorial.gotIt=false;Tutorial.skipStep=false
   clearCourse();star.Parent=nil;crashes=0;reading="waiting";Root:SetAttribute("LessonMechanic",nil)
   if Tutorial.lesson.screen then reading=nil end -- a menu lesson has nothing in the air to hold still
   if index==1 then airRoutes() end -- plan the room's air routes once, while the plane still sits on the desk
@@ -599,11 +599,13 @@ function Tutorial.start(getPlane)
  -- leave the lesson running, and it kept asking for a new plane: Alan 2026-10-19, "it keeps pulling me back".)
  function Tutorial.quit()
   if not Tutorial.active then return false end
+  require(script.Parent.Report).lessonQuit("menu")
   close();Root.RoundAction:FireServer("practiceDone","menu");return true
  end
  local function finish(skipped)
   close()
   Audio.play("finish")
+  if skipped then require(script.Parent.Report).lessonQuit("skipped") else require(script.Parent.Report).lesson(nil) end -- (telemetry: where lessons are given up)
   if not skipped then Tutorial.lessons[Tutorial.lessonKey]=true;Root.RoundAction:FireServer("lessonDone",Tutorial.lessonKey) end -- its tick on the Training board
   cardTitle.Text=skipped and "Lesson skipped" or Tutorial.lesson.doneTitle or (Tutorial.lesson.name.." done!")
   cardText.Text=Tutorial.lesson.doneText or "You can replay any lesson: Training, on the main menu."

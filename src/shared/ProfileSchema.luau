@@ -11,7 +11,7 @@ local Config = require(script.Parent.Parent.Generated.Server)
 local Gameplay = require(script.Parent.Parent.Generated.Gameplay)
 local TouchLayout = require(script.Parent.TouchLayout)
 local KeyBinds = require(script.Parent.KeyBinds)
-local Schema = { VERSION = 25,MAX_BYTES = Config.schema.max_bytes, MAX_ENTRIES = Config.schema.max_entries,
+local Schema = { VERSION = 26,MAX_BYTES = Config.schema.max_bytes, MAX_ENTRIES = Config.schema.max_entries,
 	MAX_DEPTH = Config.schema.max_depth, MAX_OPERATION_ID = Config.schema.max_id_bytes,
 	-- ponytail: the thanked-friends list keeps every id so each friend pays once; 200 (40 rounds of chests, Roblox's
 	-- old friend limit) keeps it ~10 KB and 200 entries of the save's caps. Past it no more inviter chests; a count +
@@ -33,6 +33,15 @@ Schema.LESSONS = (function()
 	for tip in Schema.TIPS do all[tip] = true end
 	return table.freeze(all)
 end)()
+-- A player's first finished match (telemetry, Alan 2026-12-20): what it was like, so a later visit can say who came back
+-- after which kind of first match. day: UTC days since 1970. Set once, never changed.
+local DEVICES = { phone = true, tablet = true, pc = true, other = true }
+function Schema.firstMatch(t)
+	if type(t) ~= "table" then return nil end
+	for k in pairs(t) do if k ~= "day" and k ~= "folds" and k ~= "deaths" and k ~= "device" and k ~= "lessons" then return nil end end
+	if not (integer(t.day) and integer(t.folds) and t.folds <= 999 and integer(t.deaths) and t.deaths <= 999 and DEVICES[t.device] and type(t.lessons) == "boolean") then return nil end
+	return { day = t.day, folds = t.folds, deaths = t.deaths, device = t.device, lessons = t.lessons }
+end
 function Schema.id(s) return type(s) == "string" and #s > 0 and #s <= Schema.MAX_OPERATION_ID and s:match("^[%w_%-:]+$") ~= nil end
 -- A Robux buy's record, kept as its receipt's value: "product key,Robux paid,unix time" (one short string: the save's
 -- entry cap counts table fields).
@@ -164,7 +173,7 @@ function Schema.validate(record, catalog)
 	local p, err = Schema.copy(record); if not p then return nil, err end
 	local ok, message = pcall(function()
 		exact(p, { schemaVersion=1, version=1, generation=1, lease=0, paperMilli=1, earnedPaperMilli=1, purchasedPaperMilli=1, paperJarMilli=1,
-			xpMilli=1, prestige=1, unlocksSeen=1, ownership=1, looks=1, emotes=1, chests=1, missions=1, presets=1, rangePresets=1, rangeSlot=1, settings=1, qualification=1, boosts=1, keptBoosts=1, dailyGift=1, playtime=1, seenAt=1, tallyMarks=1, starterPack=1, firstBuys=1, buysToday=1, doubleLocks=1, statistics=1, operationIds=1, operationSessions=1, receiptIds=1, giftIds=1, lessons=1, friends=1, extensions=0, refolds=0, bounty=0, bountyPayout=0, bountyPaid=0, capsule=0 }) -- capsule: the beta time capsule's goals (shared/Capsule); missing = none started
+			xpMilli=1, prestige=1, unlocksSeen=1, ownership=1, looks=1, emotes=1, chests=1, missions=1, presets=1, rangePresets=1, rangeSlot=1, settings=1, qualification=1, boosts=1, keptBoosts=1, dailyGift=1, playtime=1, seenAt=1, tallyMarks=1, starterPack=1, firstBuys=1, buysToday=1, doubleLocks=1, statistics=1, operationIds=1, operationSessions=1, receiptIds=1, giftIds=1, lessons=1, friends=1, firstMatch=0, extensions=0, refolds=0, bounty=0, bountyPayout=0, bountyPaid=0, capsule=0 }) -- capsule: the beta time capsule's goals (shared/Capsule); missing = none started
 		assert(p.schemaVersion == Schema.VERSION, "unsupported_schema")
 		if p.bounty ~= nil then
 			exact(p.bounty, {id=1,amount=1})
@@ -299,6 +308,7 @@ function Schema.validate(record, catalog)
 		local historyCount=0; for id, yes in pairs(p.qualification.history) do assert(Schema.id(id) and yes==true, "invalid_history"); historyCount+=1 end
 		assert(historyCount==p.qualification.count, "qualification_count_mismatch")
 		for lesson, done in pairs(p.lessons) do assert(Schema.LESSONS[lesson] and done==true, "invalid_lesson") end
+		assert(p.firstMatch==nil or Schema.firstMatch(p.firstMatch)~=nil, "invalid_first_match")
 		exact(p.statistics, {matches=1,wins=1,eliminations=1,deaths=1,rating=1,rated=1}); for _, n in pairs(p.statistics) do assert(integer(n), "invalid_statistic") end
 		if p.lease then exact(p.lease,{nonce=1,generation=1,expires=1}); assert(Schema.nonce(p.lease.nonce) and integer(p.lease.generation) and p.lease.generation>0 and p.lease.generation==p.generation and type(p.lease.expires)=="number" and p.lease.expires>=0, "invalid_lease") end
 		assert(#p.operationSessions<=Config.profiles.session_id_history,"operation_session_cap")
@@ -468,6 +478,7 @@ function Schema.migrate(record, catalog)
 		end
 		p.schemaVersion=25
 	end
+	if p.schemaVersion==25 then p.schemaVersion=26 end -- (26 may hold firstMatch: a save an older server can't read)
 	if p.schemaVersion==Schema.VERSION and type(p.emotes)=="table" then
 		p.emotes.leader=Emotes.worn(p.emotes,"leader")
 		p.emotes.runnerUp=Emotes.worn(p.emotes,"runner_up")

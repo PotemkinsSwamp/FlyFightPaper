@@ -142,5 +142,6 @@ do
 end
 Root.RoundAction:FireServer("mapReady")
 task.spawn(require(script.Parent.Report).perf)
+require(script.Parent.Report).taps()
 Loading.ready()
 for _,connection in ipairs(loadingEvents) do connection:Disconnect() end

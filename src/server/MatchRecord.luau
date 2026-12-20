@@ -70,6 +70,7 @@ function Record:perf(player, input, rates, now)
 	me.low = math.min(me.low or 999, math.clamp(low, 0, 999))
 	me.ping = (me.ping or 0) + player:GetNetworkPing() * 1000
 end
+function Record.deviceOf(player) return visitors[player] and visitors[player].device or "other" end
 function Record.device(player, text)
 	local kind = type(text) == "string" and text:match("^(%a+)")
 	visitor(player).device = (kind == "phone" or kind == "tablet" or kind == "pc") and kind or "other"

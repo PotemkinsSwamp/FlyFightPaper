@@ -117,15 +117,19 @@ data store `MatchRecords` (a data store is the game's own online storage), writt
 **Four faults in the older events, fixed with it:** `WeaponSeconds` counted two of the same gun once (doubled guns looked twice as good); `WeaponHits` counted each second a stuck spitball soaks; a player who left early lost all
 their weapon numbers; `BuildFlown` sent only the last plane of a match. Numbers from before this publish carry those faults.
 
-### What else would help players' experience (proposed 2026-12-20, waiting for Alan's yes)
-Checked against the code: none of these is recorded today.
-1. **Why new players come back:** what happened in someone's first match (folds, times folded, device, tutorial or not) beside whether they returned. Needs one small stamp in the save.
-2. **Where in a lesson people give up:** today only started and finished.
-3. **What a setting is changed to:** today only which one.
-4. **Taps that do nothing:** three quick taps on the same dead spot, and on which screen.
-5. **Moving between rooms:** worked or failed, and how long it took; today only the newest 50 notes are kept.
-6. **Which mode people vote for.**
-7. **Matches played before the first part is bought.**
+### What else would help players' experience (Alan's yes 2026-12-20: "build all seven, including the save stamp"; built the same day)
+| Record | What it is | Read it as |
+|---|---|---|
+| `FirstMatch`, `CameBack` | The save's `firstMatch` stamp (save 26: folds, times folded, device, lessons first or not, the day), sent once when made; `CameBack` on each visit on a later day, value = days since | Unique users with CameBack over unique users with FirstMatch, per label: which first matches bring people back |
+| `LessonLeft` | Lesson, step, and how: `menu`, `skipped` or `left game` (the client tells the step, `Tutorial`) | The step people give up on |
+| `SettingChanged` | Now with `To - <value>` | What the default should be |
+| `DeadTaps` | Three taps within 1.5 s and 60 px on one spot of a menu where nothing takes them, or a page's blocker does (`Report.taps`); not over the game, Hangar, Customize or Range | Screens that confuse people |
+| `RoomMove` | `Step - sending / no room / send failed / failed / arrived`; arrived: value = seconds the move took | Lost players between rooms |
+| `ModeVote` | `Mode - FFA / TDM / CONTROL`, once per change of vote | Which modes people want |
+| `FirstPart` | The first part that costs something, bought with Paper or Robux: value = matches played, the part | Whether early prices are too high |
+
+**Seen in a Studio Play 2026-12-20:** FirstMatch (and so the stamp in the save), LessonLeft, SettingChanged, ModeVote, DeadTaps. **By unit test only:** CameBack (needs a later day), FirstPart; **not at all:** RoomMove (Studio can't move between rooms). All wait for the live read.
+**Fixed on the way:** Roblox drops an event whose label holds a comma or a quote (seen in Studio's Output), so every label is cleaned in `Telemetry.event`; FirstMatch would have been lost.
 
 ## Alan's answers
 - **2026-12-20: "We need maximum telemetry", for balance:** is a weapon, system, mechanic or combination too strong. Today's records give totals per weapon and per body, wings and tail, not results per build or per pair of weapons. The same day he said yes to the [match record](#the-match-record-2026-12-20) and the four fixes, and asked what else to record for the players' experience.

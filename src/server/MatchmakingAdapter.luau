@@ -69,6 +69,7 @@ function Adapter:send(player,destination,canSend,data) -- data: teleport data fo
  if self.row and self.row.class=="tutorial" then note={tutorialSeen=true}
  -- Going to one: the lesson the player picked (Flight School or Combat School) opens there.
  elseif row.class=="tutorial" then note={tutorial=true,lesson=player:GetAttribute("WantLesson")} end
+ note.sentAt=os.time() -- (telemetry: how long the move took, RoundRuntime:firstJoin)
  options:SetTeleportData(Voice.pack(player,note))
  assert(not canSend or canSend(),"Room transfer cancelled or timed out")
  local teleport=self.teleport or Teleport;teleport:TeleportAsync(game.PlaceId,{player},options)

@@ -808,6 +808,7 @@ function Service:_effect(p,op,boostState,seed,playtimeClaim)
 		result={type="DevCapsule"}
 	elseif op.kind=="statistics" then
 		if type(op.deltas)~="table" then return nil,"invalid_statistics" end
+		local new=p.statistics.matches==0
 		for k,n in pairs(op.deltas) do if p.statistics[k]==nil then return nil,"invalid_statistic" end; local value=safeAdd(p.statistics[k],n); if not value then return nil,"overflow" end; p.statistics[k]=value end
 		-- The pilot rating's change from this counted match (PilotRating, Alan 2026-12-08): signed, so not a delta.
 		if op.rating~=nil then
@@ -816,6 +817,8 @@ function Service:_effect(p,op,boostState,seed,playtimeClaim)
 		end
 		-- The beta time capsule's match goals (shared/Capsule): a match that counted, from its own summary.
 		p.capsule=Capsule.match(p.capsule,op.missions,function(id) return table.find(self.catalog.weapons,self.catalog:get(id))~=nil end)
+		-- The first finished match's stamp (telemetry): once, and only on the save's very first match.
+		if new and p.statistics.matches>=1 and p.firstMatch==nil and op.first~=nil then p.firstMatch=Schema.firstMatch(op.first) end
 		result={type="StatisticsApplied"}
 	end
 	if err then return nil,err.code end

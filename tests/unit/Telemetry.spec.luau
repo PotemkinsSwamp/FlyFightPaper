@@ -173,6 +173,41 @@ function Spec.run()
 		assert(table.concat(lines, ";") == "ScreenSeconds 11 Screen - report card;FoldWeapon 1 Step - seen;FoldLook 1 Step - buy now | Kind - trail;"
 			.. "Desk 1 What - desk rewards | Step - tapped;Desk 1 What - desk invite | Step - invited;Missions 1 What - claim all | Step - tapped;Friends 1 Step - invite prompt", table.concat(lines, ";"))
 	end)
+	test("a first match's stamp: FirstMatch when it is made, CameBack on a later day only, with the same three labels", function()
+		table.clear(Telemetry.recent)
+		local first = { day = 100, folds = 2, deaths = 9, device = "phone", lessons = false }
+		Telemetry.saved(nil, { kind = "statistics" }, { paperMilli = 0, xpMilli = 0 }, { paperMilli = 0, xpMilli = 0, firstMatch = first })
+		Telemetry.saved(nil, { kind = "statistics" }, { paperMilli = 0, xpMilli = 0, firstMatch = first }, { paperMilli = 0, xpMilli = 0, firstMatch = first })
+		Telemetry.cameBack(nil, first, 100)
+		Telemetry.cameBack(nil, first, 103)
+		local lines = {}
+		for _, r in Telemetry.recent do table.insert(lines, r[1] .. " " .. r[2] .. " " .. r[3]) end
+		assert(table.concat(lines, ";") == "FirstMatch 1 Folds 2-3 | Folded 8+ | Device - phone - no lessons;CameBack 3 Folds 2-3 | Folded 8+ | Device - phone - no lessons", table.concat(lines, ";"))
+	end)
+	test("the first part bought says how many matches it took; free parts and later buys don't count", function()
+		table.clear(Telemetry.recent)
+		local starter = { body_standard = true, wings_0 = true }
+		local function buy(before, after, op) Telemetry.saved(nil, op, { paperMilli = 0, xpMilli = 0, ownership = before, statistics = { matches = 6 } }, { paperMilli = 0, xpMilli = 0, ownership = after, statistics = { matches = 6 } }) end
+		buy(starter, { body_standard = true, wings_0 = true, pellet = true }, { kind = "equipmentPurchase", catalogID = "pellet" }) -- free
+		buy(starter, { body_standard = true, wings_0 = true, wings_3 = true }, { kind = "equipmentPurchase", catalogID = "wings_3" })
+		buy({ wings_3 = true }, { wings_3 = true, nose_1 = true }, { kind = "receipt", grant = { catalogID = "nose_1" } })
+		assert(#Telemetry.recent == 1 and Telemetry.recent[1][1] == "FirstPart" and Telemetry.recent[1][2] == 6
+			and Telemetry.recent[1][3] == "Item - wings_3 | Matches 4-7 | With - Paper", Telemetry.recent[1][3])
+	end)
+	test("a lesson left by the menu, a skip or leaving the game says where; a finished one says nothing; dead taps by screen", function()
+		table.clear(Telemetry.recent)
+		local me = {}
+		Telemetry.report(me, "lesson", "flight", 3); Telemetry.report(me, "lessonQuit", "menu")
+		Telemetry.report(me, "lessonQuit", "menu") -- no lesson on: nothing
+		Telemetry.report(me, "lesson", "combat", 7); Telemetry.report(me, "lesson", nil); Telemetry.report(me, "lessonQuit", "skipped")
+		Telemetry.report(me, "lesson", "made_up", 2); Telemetry.report(me, "lesson", "combat", 2.5); Telemetry.report(me, "lessonQuit", "menu")
+		Telemetry.report(me, "lesson", "hangar", 2); Telemetry.left(me, nil)
+		local you = {}
+		Telemetry.report(you, "deadtap", "shop"); Telemetry.report(you, "deadtap", "nowhere")
+		local lines = {}
+		for _, r in Telemetry.recent do if r[1] ~= "LeftGame" then table.insert(lines, r[1] .. " " .. r[2] .. " " .. r[3]) end end
+		assert(table.concat(lines, ";") == "LessonLeft 3 Lesson - flight | Step 3 | How - menu;LessonLeft 2 Lesson - hangar | Step 2 | How - left game;DeadTaps 1 Screen - shop", table.concat(lines, ";"))
+	end)
 	return output
 end
 return Spec

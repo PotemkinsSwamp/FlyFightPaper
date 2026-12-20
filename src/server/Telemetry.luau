@@ -11,10 +11,10 @@ local Looks = require(Root.Shared.LooksRules)
 local Capsule = require(Root.Shared.Capsule)
 local Commerce = require(Root.Shared.CommerceRules)
 local CatalogData = require(Root.Generated.Catalog)
-local WEAPONS, PARTS = {}, {} -- (byGear also counts the plane's parts; the weapon records are weapons only)
+local WEAPONS, PARTS, PRICED = {}, {}, {} -- (PRICED: parts that cost something; the free ones come with the game) -- (byGear also counts the plane's parts; the weapon records are weapons only)
 for _, w in CatalogData.weapons do WEAPONS[w.id] = true end
 for _, list in { CatalogData.structures, CatalogData.weapons, CatalogData.utilities } do
-	for _, part in list do PARTS[part.id] = true end
+	for _, part in list do PARTS[part.id] = true; PRICED[part.id] = (part.paper_price or 0) > 0 or nil end
 end
 
 local Telemetry = { recent = {} }
@@ -34,7 +34,7 @@ end
 
 local function labels(list)
 	local t = {}
-	for i, text in list do t[KEYS[i]] = text end
+	for i, text in list do t[KEYS[i]] = (tostring(text):gsub("[,\"']", "")) end -- (Roblox drops an event whose label holds a comma or a quote)
 	return t
 end
 local function keep(record)
@@ -153,6 +153,7 @@ local DESK = { ["desk rewards"] = { seen = true, tapped = true }, ["desk invite"
 local MISSIONS = { ["claim all"] = { seen = true, tapped = true } } -- the Missions screen's Claim all button: shown (once an opening), pressed
 local BOOSTS = { ["boost note"] = { seen = true, used = true, kept = true } } -- "You got a boost!": shown, Use now, Keep
 local DEALS = { deals = { seen = true, opened = true } } -- the shop's weekly deals: the page shown (once a visit), one opened large
+local LESSONS = { flight = true, combat = true, hangar = true } -- the Training board's lessons (Tutorial)
 local STEPS = { "Opened shop", "Looked at an item", "Pressed Buy", "Bought" }
 local LIMIT = 40 -- client reports a minute per player; more are dropped (a stuck or cheating client can't flood the dashboard)
 local players = setmetatable({}, { __mode = "k" })
@@ -208,6 +209,13 @@ function Telemetry.report(player, kind, a, b)
 		Telemetry.event(player, "BoostNote", 1, "Step - " .. b)
 	elseif kind == "offer" and DEALS[a] and DEALS[a][b] then
 		Telemetry.event(player, "Deals", 1, "Step - " .. b)
+	elseif kind == "deadtap" and SCREENS[a] then -- three quick taps on one spot that does nothing (Report.taps)
+		Telemetry.event(player, "DeadTaps", 1, "Screen - " .. a)
+	elseif kind == "lesson" and (a == nil or LESSONS[a] and type(b) == "number" and b % 1 == 0 and b >= 1 and b <= 99) then
+		s.lesson = a and { a, b } or nil -- the lesson and step a player is on (Tutorial), nil once it is finished
+	elseif kind == "lessonQuit" and s.lesson and (a == "menu" or a == "skipped") then
+		Telemetry.event(player, "LessonLeft", s.lesson[2], "Lesson - " .. s.lesson[1], "Step " .. s.lesson[2], "How - " .. a)
+		s.lesson = nil
 	elseif kind == "invite" then
 		Telemetry.event(player, "Friends", 1, "Step - invite prompt")
 	elseif kind == "notify" and (a == "shown" or a == "can ask again" or a == "cannot ask again") then
@@ -230,6 +238,7 @@ end
 function Telemetry.left(player, planeState)
 	local s = state(player)
 	Telemetry.event(player, "LeftGame", 1, "Doing - " .. doing(s, planeState))
+	if s.lesson then Telemetry.event(player, "LessonLeft", s.lesson[2], "Lesson - " .. s.lesson[1], "Step " .. s.lesson[2], "How - left game") end
 	if s.screen then Telemetry.event(player, "ScreenSeconds", math.floor(os.clock() - s.since), "Screen - " .. s.screen) end
 	players[player] = nil
 end
@@ -284,7 +293,30 @@ local REWARDS = {
 	MissionClaimed = function(_, op) return "MissionClaimed", 1, "List - " .. tostring(op.list) end,
 	TallyMarked = function(r) return "TallyMarks", r.marks or 0, Telemetry.band(r.marks or 0) end,
 }
+-- A first match's stamp (ProfileSchema.firstMatch) as three labels: folds, times folded, device and whether lessons came first.
+local function firstLabels(f)
+	local folds = f.folds >= 4 and "4+" or f.folds >= 2 and "2-3" or tostring(f.folds)
+	local downs = f.deaths >= 8 and "8+" or f.deaths >= 4 and "4-7" or f.deaths >= 2 and "2-3" or "0-1"
+	return "Folds " .. folds, "Folded " .. downs, "Device - " .. f.device .. (f.lessons and " + lessons" or " - no lessons") -- (Roblox refuses a comma or quote in a label)
+end
+-- A visit on a later day than the first match (RoundRuntime:firstJoin): value, the days since. The number to watch: users
+-- with CameBack over users with FirstMatch, for each label (Custom events, count unique users, by label).
+function Telemetry.cameBack(player, first, today)
+	if today > first.day then Telemetry.event(player, "CameBack", today - first.day, firstLabels(first)) end
+end
+local function bought(ownership)
+	local n = 0
+	for id in ownership or {} do if PRICED[id] then n += 1 end end
+	return n
+end
 function Telemetry.saved(player, op, before, after, result)
+	if after.firstMatch and not before.firstMatch then Telemetry.event(player, "FirstMatch", 1, firstLabels(after.firstMatch)) end
+	-- The first part bought (Paper or Robux): how many matches it took. The number to watch: its average value.
+	if before.ownership and bought(before.ownership) == 0 and bought(after.ownership) > 0 then
+		local id = op.catalogID or type(op.grant) == "table" and op.grant.catalogID or "?"
+		local matches = after.statistics and after.statistics.matches or 0
+		Telemetry.event(player, "FirstPart", matches, "Item - " .. tostring(id), "Matches " .. Telemetry.band(matches), op.kind == "equipmentPurchase" and "With - Paper" or "With - Robux")
+	end
 	local reward = type(result) == "table" and REWARDS[result.type]
 	if reward then Telemetry.event(player, reward(result, op)) end
 	if op.kind == "dailyGift" and (op.choice == "save" or op.choice == "drop") then
