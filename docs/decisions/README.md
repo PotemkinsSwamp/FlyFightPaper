@@ -6,6 +6,7 @@ affects. If a decision is reversed, add a new note and mark the old one "Replace
 Claude's own smaller calls waiting for Alan's review live in [STATE](../../state/STATE.md) under
 "Decisions to review". Back to [HOME](../HOME.md).
 
+- [2026-12-20 The leaderboard goes on the chalkboard, readable across the room; live balance as a safety net; Paper per match](2026-12-20-chalkboard-leaderboard-and-live-balance.md)
 - [2026-12-20 Leaderboards (Roblox's: wins), a physical leaderboard in the town, deeper matchmaking; deletion requests, live Configs and Alerts: go](2026-12-20-leaderboards-matchmaking-and-live-tools.md)
 - [2026-12-20 One record per match, so we can tell what is too strong](2026-12-20-one-record-per-match.md)
 - [2026-12-20 Back goes back to where you were, on every page; a deal opens as a pop-up; the starter pack buys at once](2026-12-20-back-goes-where-you-were.md)

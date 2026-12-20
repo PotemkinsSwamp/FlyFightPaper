@@ -1,0 +1,18 @@
+# The leaderboard goes on the chalkboard; live balance as a safety net; Paper per match is needed
+
+**Decided by:** Alan, 2026-12-20 evening, after the talk-through of Configs, the physical leaderboard and matchmaking.
+
+> "I suppose we can put it just in case there's some like game breaking thing that we can adjust on the fly ... Maybe we should add it."
+> "We should have the paper earned in the save ... we need to know how much people are earning per match ... that's extremely necessary."
+> "I think we should move from the bell tower to being on the chalkboard ... we don't want it taking up the whole chalkboard, but we also have 4 different boards."
+> "lets make sure the leaderboards are large able to be seen from across the room."
+
+## What it means
+- **Live balance is built as a safety net, not the way balance changes** (those come in updates): the Configs entry `balance`, from the next match, within half to double ([how](../systems/weapons.md#tuning-numbers)).
+- **Paper earned:** the save's `earnedPaperMilli` (match Paper, kept since saves began) is the leaderboard's number; every match record keeps each pilot's Paper and `tools/read_matches.py` reports what a match pays by level ([telemetry plan](../plan/TELEMETRY-PLAN.md#the-match-record-2026-12-20)).
+- **The town leaderboard is on the classroom chalkboard**, not the bell tower or the arches (and on every later map's chalkboard, the Flight Lab's too): four boards (wins, folds, Paper earned, highest level), each with the mini profile's avatar picture, large enough to read from across the room, not covering the whole board. Concept pictures first, then the build after his OK.
+- **Alerts:** Roblox locks them until 100+ players a day (the page says so); nothing to set up yet.
+- **The eight deletion templates** were made by Claude at his ask ([which](../systems/saving.md#deletion-requests-robloxs-right-to-be-forgotten-2026-12-20)).
+- **Open, not yet answered:** whether to skip Roblox's own leaderboard (it shows only in the player list the game hides), and the matchmaking tie-breakers (language, controls, a nearby server).
+
+Back to [decisions](README.md)

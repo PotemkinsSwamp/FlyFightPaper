@@ -2709,6 +2709,11 @@ Back to [HOME](../HOME.md)
 - **A `Texture` on a part's underside** starts at the -X +Z corner (width along +X, height along -Z), adds its offsets, and a `Color3` above 1 lifts it out of the shade. Emissive and bump pictures don't show local files.
 
 ## Telemetry and the live game's tools (2026-12-20)
+- **The Studio tool's `require` is its own copy (2026-12-20).** `execute_luau` in a Play's Server or Client gets fresh module
+  instances: reading a module's state (`Balance.latest`, `Generated.Catalog` after a live change) shows the shipped values, not
+  the game's. Prove a change through something the game writes to the place (an attribute, a plane's `RefoldAt`).
+- **Luau's `cond and nil or x` is always `x` (2026-12-20).** An `UpdateAsync` callback meant to leave a key alone wrote it
+  every time; write `if cond then return nil end return x`. The unit test caught it.
 - **Roblox's analytics silently drops an event whose label holds a comma or a quote** (Studio's Output says "Event field CustomField03 is invalid"; nothing errors). `Telemetry.event` now strips `,` `"` `'` from every label: keep any new record going through it.
 - **A full-screen blocker behind a page is a `TextButton`**, so "did a button take this tap" (`gameProcessedEvent`, or the first `GuiButton` under the finger) says yes to taps on empty paper. `Report.taps` counts a button that covers 90% of the screen as no button.
 - **A comment added in the middle of a Luau line swallows the rest of the line**, and Rojo puts the broken file into Studio at once, where Alan may publish any minute (he published 40 s after the fix). Put a comment at the end of the line, and run the tests before moving on.
