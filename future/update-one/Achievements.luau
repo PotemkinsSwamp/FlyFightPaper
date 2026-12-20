@@ -38,7 +38,7 @@ A.rows={
         task="Matches finished",key="careerMatches",goal=500,feat="Matches with a 5-fold streak",stat="streakFive",times=50},
     {id="ink_legend",title="Eclipse Reaper",prize="skin_ink",item="Paper Shredder",place="Skin",look=true,fold="Cut to Pieces",
         task="Planes folded",key="careerFolds",goal=5000,feat="Matches with 15+ folds",stat="fifteenFolds",times=75},
-    {id="crown_legend",title="Sky Sovereign",prize="skin_crown",item="Royal Riot",place="Skin",
+    {id="crown_legend",title="Grandmaster",prize="skin_crown",item="Checkmate",place="Skin",look=true,
         task="Matches won",key="careerWins",goal=300,feat="Free-for-all wins",stat="ffaWins",times=75},
     {id="nova_legend",title="Gravity Breaker",prize="skin_nova",item="Supernova",place="Skin",
         task="Matches finished",key="careerMatches",goal=1000,feat="Matches with an 8-fold streak",stat="streakEight",times=150},
@@ -184,6 +184,7 @@ end
 function A.restoreLooks(p)
     local a=record(p)
     if not a or not p.looks then return end
+    if a.earned.crown_legend then p.looks.owned.skin_crown=true end
     if a.earned.ink_legend then
         p.looks.owned.skin_ink=true
         a.earned.ink_rush=true

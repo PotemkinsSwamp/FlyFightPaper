@@ -1,5 +1,7 @@
 # Playtests
 
+- [2026-12-20 Checkmate in ThreeMaps](2026-12-20-checkmate.md)
+
 - [2026-12-20 Full ThreeMaps and pre-beta comparison](2026-12-20-parity.md)
 
 - [2026-12-20 Pre-beta refresh in ThreeMaps](2026-12-20-prebeta-refresh.md)

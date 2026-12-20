@@ -123,7 +123,7 @@
     "Desk vote, transition, map telemetry, career goals, pass rewards and bonuses": {
       "server/RoundRuntime": [
         "b9c3ceebadf48bcf25106c79193f3a0368045ba0e48d2d21598f9de62a647bd0",
-        "185c5f8255e76e154b1a35ef790d52d284df2f54a23e0a5d4feefb6c6a5495bb",
+        "a67062a38799c65aaf50ec5eca6b4b7a5b3913c86750a42cfa0d50be0326d1c7",
         "ModuleScript"
       ],
       "server/VoteRings": [
@@ -216,12 +216,12 @@
     "Season skins, material support, paired trails and legendary animation": {
       "shared/LooksRules": [
         "f754c914e76c3332038f75ae00c4d17b4704fd33226ac33c9a195003c4969181",
-        "3fe91b948d5e3532d15ff79f0440ab5a9704810ba70f5c1438cf370befb565b0",
+        "921dafc57cdb02881735f52ec95f4e39ca304855624bb55e9d2b5f06894e0597",
         "ModuleScript"
       ],
       "shared/SkinFit": [
         "58f8850e3310bc749cc85a4777dbca30b94f3f7aaf2bc39cca7d5a35716d821f",
-        "0e5ce02f1bb586b3522317431691cc20ff9a2ec46328184cb0ae3445a3784ac8",
+        "296fe693e35987dedc5bf4c49557a421347e35a13ace9fbce5b3d797f1b10ec9",
         "ModuleScript"
       ],
       "shared/SkinMotion": [
@@ -261,7 +261,7 @@
       ],
       "client/PlaneTrails": [
         "742e0d8bb5150d9a2673dd8fd1b5af3446927cee666737c5a350392912df8312",
-        "09a68298a02e0f00fbc31963d386ec91fddad952d6d424fe4bf6528e90a4d8a1",
+        "de63388ced36bbfbc4d133b3967b8e95fea08e8ab86ac870c1964fa1faa486b1",
         "ModuleScript"
       ],
       "client/RefoldShow": [
@@ -271,7 +271,7 @@
       ],
       "client/SkinShapes": [
         "3c1c7c48f3ca08f749b2a8794c751d13756f4ca0d416e2ca995d5acb17777506",
-        "fc38120247dca773023a311fb79788764035531b3414a6ea96b3ce139fee21bc",
+        "60b3b3919e903a805cf0b7c746d8d65b60275869f16aa5b14b4230df3a64d1d1",
         "ModuleScript"
       ]
     },
@@ -332,7 +332,7 @@
       ],
       "client/HangarCustomize": [
         "6cb6c3d8c497b6a508bfa1d2911604ef08ec3ff2a33a0d4fb997f162cc0531ee",
-        "a81170fd95fa55ed44bbe4be7777d48df88be3867c22fdbb7956806c4a6d5d22",
+        "810d6ed21c73886aa74053642fd6785185b8168f3fbd467372696423e0a94553",
         "ModuleScript"
       ],
       "client/HangarTrailPreview": [
@@ -685,7 +685,7 @@
       ],
       "trial/Achievements": [
         null,
-        "e3a3fa988bb8acdd1fdea14330ce770174472d5d74bcb7f456d0af8f830740ce",
+        "35457c358fca0dcc22af835104f26df9a07a16e0374710614782595318ac561c",
         "ModuleScript"
       ],
       "trial/PassCatalogue": [
@@ -869,6 +869,13 @@
         "c42f9155ef27ccf3e0a0d0c78ac8d7e3429b5519dce696174c5831a734e126de",
         "ModuleScript"
       ]
+    },
+    "Checkmate native skin and credited queen animation": {
+      "trial/Checkmate": [
+        null,
+        "0b53fe17b9b04dbed30955a56447187c6556119a6649ce7788223dc35852b95f",
+        "ModuleScript"
+      ]
     }
   },
   "inputs": {
@@ -913,5 +920,5 @@
     "default.project.json": "8645372fde9846e757d207f4be1c3f0abf700ea9cdd924f850eb6ac8e26eceba",
     "serve.project.json": "777d1b93e5452a8cc8a212aeef4bd4a1d600b1d9c3f1eff82a492bed66aece42"
   },
-  "layout": "dca1ca62e8bf2a6c5188edd8ab4f515dba1b257a4df992edbf9b82ef9fd2eb0a"
+  "layout": "94af879f7cbed8d8a24aabd69a0fe47cc51e7934e25da07e85a8a9c1a55eb989"
 }

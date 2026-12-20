@@ -191,7 +191,7 @@ def shredder(raw):
                      dict(ColorMap='Shell',MetalnessMap='Metal',RoughnessMap='Satin'))
         result=result[:pos]+pack.encode()+result[pos:]
     assert result.count(material)==1
-    return result
+    return runpy.run_path(str(HERE.parent/"checkmate/integrate.py"))["apply"](result)
 
 def intake(raw):
     """Place the approved intake in Trial. Never include draft body art."""

@@ -1,6 +1,8 @@
 # Latest FlyFightPaper handoffs
 
-START HERE for [Illustrated skin cards in Looks](handoff-2026-12-20-update-one-lane-skin-prints.md).
+START HERE for [Checkmate](handoff-2026-12-20-update-one-lane-checkmate.md).
+
+Previous [Illustrated skin cards in Looks](handoff-2026-12-20-update-one-lane-skin-prints.md).
 
 Previous [Independent Cut to Pieces selection](handoff-2026-12-20-update-one-lane-shredder-reward.md).
 
