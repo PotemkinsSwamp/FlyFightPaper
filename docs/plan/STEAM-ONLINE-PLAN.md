@@ -61,6 +61,7 @@ Alan: "There should be voice at launch", with the ideas Roblox didn't allow. **H
 - **Text chat** comes last, if at all; he finds it "not really necessary".
 - **How it is built:** your PC's microphone, squeezed small, over the same line as everything else. At release
   [Steam's own voice](https://partner.steamgames.com/doc/api/ISteamUser) can do the squeezing. I test it with sound files in place of microphones; two real voices need two people.
+- **Built so far (2026-12-20):** the sound goes from player to player through the room, by the game's own rules plus the squad's; last words and the open microphone after a fold; push to talk on V. Not yet: the Audio page, the first-time question, the headset, squad voice at home.
 
 ## Saving
 **Built 2026-12-20.** A save in a file on your PC can be opened by a cheater, who writes "level 50". So online it lives with us. Two small programs do it:
