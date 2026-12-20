@@ -126,10 +126,16 @@ local function illuminate(s,t,rise)
     shine(s.queenLight,if after<0 then 2.7*rise else 4.3*math.clamp(1-after/.24,0,1)^2)
     if not s.struck and after>=0 and after<.32 then
         s.struck=true
+        s.lastSlam=s.at+impact
         s.flash:Emit(2)
         s.sparks:Emit(14)
     end
     shine(s.jetLight,if after<0 then 0 else 3.4*math.clamp(1-after/.48,0,1)^2)
+end
+-- Share the actual landing, including a queued second fold, with the equipped wake.
+function Checkmate.lastSlam(model)
+    local s=live[model]
+    return s and s.lastSlam
 end
 function Checkmate.attach(model,fit,attach,preview)
     local k=fit.k

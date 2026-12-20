@@ -598,6 +598,9 @@
     }
   },
   "meshes": {
+    "CapturedPieces/Knight": "11502568065",
+    "CapturedPieces/Pawn": "11501803520",
+    "CapturedPieces/Rook": "11502580672",
     "Clockwork/Cog": "92645714311814",
     "Clockwork/Spring": "116699229984123",
     "Ghost/crayon": "91426845433645",

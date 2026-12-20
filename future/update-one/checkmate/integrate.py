@@ -1,9 +1,28 @@
 """Only called for the Update 1 ThreeMaps export, after the other shape skins."""
 from pathlib import Path
+import json
 import re
 import runpy
 
 HERE=Path(__file__).resolve().parent
+
+def captured():
+    # Script-free Creator Store pieces. Only retain the visual mesh and native bounds.
+    ids=json.loads((HERE.parent/'assets/registry.json').read_text())['meshes']
+    code=(HERE/'CapturedPieces.luau').read_text(encoding='utf8')
+    assert ']]>' not in code
+    xml='<Item class="ModuleScript" referent="CapturedPieces"><Properties><string name="Name">CapturedPieces</string>'
+    xml+='<ProtectedString name="Source"><![CDATA['+code+']]></ProtectedString></Properties>'
+    for name,xyz in [('Knight',(3.413397,5.839684,3.413397)),('Pawn',(2.485003,4.988609,2.485004)),('Rook',(3.416811,5.9985,3.416811))]:
+        dims=''.join(f'<{key}>{v}</{key}>' for key,v in zip('XYZ',xyz))
+        mesh=ids['CapturedPieces/'+name]
+        xml+=(f'<Item class="MeshPart" referent="Captured{name}"><Properties><string name="Name">{name}</string>'
+              f'<Content name="MeshContent"><uri>rbxassetid://{mesh}</uri></Content>'
+              f'<Vector3 name="size">{dims}</Vector3><Vector3 name="InitialSize">{dims}</Vector3>'
+              '<bool name="Anchored">true</bool><bool name="CanCollide">false</bool><bool name="CanTouch">false</bool>'
+              '<bool name="CanQuery">false</bool><bool name="CastShadow">false</bool><bool name="Massless">true</bool>'
+              '<token name="CollisionFidelity">2</token></Properties></Item>')
+    return xml+'</Item>'
 
 def apply(raw):
     assert b'ApprovedShredderFlight' in raw and b'<string name="Name">MapRotation</string>' in raw
@@ -31,7 +50,7 @@ def apply(raw):
         i=raw.index(start)
         # Studio expands native parts and removes XML comments when saving.
         stop=raw.index(b'<Item class="ModuleScript" referent="ApprovedShredderFlight">',i)
-        assert raw[i:stop].count(b'<Item class="ModuleScript"')==1
+        assert raw[i:stop].count(b'<Item class="ModuleScript"')==1+raw[i:stop].count(b'referent="CapturedPieces"')
         assert b'<string name="Name">CheckmateParts</string>' in raw[i:stop]
         raw=raw[:i]+raw[stop:]
     i=raw.index(b'<Item class="ModuleScript" referent="ApprovedShredderFlight">')
@@ -41,7 +60,7 @@ def apply(raw):
     data=('<Properties><string name="Name">Checkmate</string>'
         '<ProtectedString name="Source"><![CDATA['+motion+']]></ProtectedString></Properties>'
         '<Item class="Folder" referent="CheckmateParts"><Properties><string name="Name">CheckmateParts</string>'
-        '</Properties>'+parts+'</Item></Item>').encode()
+        '</Properties>'+parts+'</Item>'+captured()+'</Item>').encode()
     raw=raw[:i]+start+data+end+raw[i:]
     patch('SkinFit','Shapes.skin_crown=',[
         ('    Shapes.skin_ink=', '    Shapes.skin_crown=require(script.Parent.Parent.Trial.Checkmate).shape\n    Shapes.skin_ink='),
@@ -74,10 +93,50 @@ def apply(raw):
 '''+anchor)])
     patch('HangarCustomize','Checkmate).icon(card)',[
         ('local function printCard(ctx,card,item,slot,mystery)','''local function printCard(ctx,card,item,slot,mystery)
+    if item.id=="trail_crown" then require(Root.Trial.Checkmate.CapturedPieces).icon(card) return end
     if item.id=="skin_crown" then require(Root.Trial.Checkmate).icon(card) return end''')])
+    patch('LooksRules','achievement="crown_rush"',[
+        (anchor,'''    queen.matchingTrail="trail_crown"
+    local captured={id="trail_crown",name="Captured Pieces",kind="trail",tier="legendary",
+        sold=false,source="Crown Chaser",achievement="crown_rush"}
+    assert(not byID[captured.id])
+    table.insert(raw.trails,{id=captured.id,name=captured.name,tier=captured.tier,sold=false})
+    byID[captured.id]=captured
+'''+anchor)])
+    row='        ["trail_ink"]=JSONTypes.map({'
+    patch('Trails','["trail_crown"]=',[
+        (row,'        ["trail_crown"]=JSONTypes.map({["effect"]="captured_pieces",["pieces"]=JSONTypes.array({})}),\n'+row)])
+    patch('LegendaryTrailEffects','CapturedPieces).start',[
+        ('    if kind=="paper_scraps" then','''    if kind=="captured_pieces" then
+        require(game.ReplicatedStorage.FlyFightPaper.Trial.Checkmate.CapturedPieces).start(s,plane)
+        return s
+    end
+    if kind=="paper_scraps" then'''),
+        ('    if s.mythical then\n        -- Keep native emitters', '''    if s.drawCaptured then
+        if not skipDecorativePose(s,now,frame) then s.drawCaptured(now,frame,past) end
+        return
+    end
+    if s.mythical then
+        -- Keep native emitters''')])
+    patch('HangarTrailPreview','trail.effect=="captured_pieces"',[
+        ('if trail.effect=="paper_scraps"', 'if trail.effect=="captured_pieces" or trail.effect=="paper_scraps"')])
     patch('HangarCustomize','label="Earn Grandmaster"',[
         ('        elseif selected.achievement=="ink_legend" then','''        elseif selected.achievement=="crown_legend" then
             label="Earn Grandmaster"
             note="Win 300 matches, including 75 free-for-all wins."
         elseif selected.achievement=="ink_legend" then''')])
+    # An earlier export repeated the Grandmaster caption. Keep one of each hint.
+    grand='''        elseif selected.achievement=="crown_legend" then
+            label="Earn Grandmaster"
+            note="Win 300 matches, including 75 free-for-all wins."
+'''
+    raw=raw.replace((grand+grand).encode(),grand.encode())
+    patch('HangarCustomize','label="Earn Crown Chaser"',[
+        (grand,grand+'''        elseif selected.achievement=="crown_rush" then
+            label="Earn Crown Chaser"
+            note="Win 150 matches, including 25 free-for-all wins."
+'''),
+        ('            if selected.achievement=="ink_rush" then', '''            if selected.achievement=="crown_rush" then
+                note="Pair with Checkmate for a burst on each queen slam."
+            elseif selected.achievement=="ink_rush" then''')])
     return raw

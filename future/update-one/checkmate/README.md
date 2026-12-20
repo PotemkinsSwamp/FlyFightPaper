@@ -2,7 +2,7 @@
 
 ## Where it stands
 
-In the existing ThreeMaps FlightTest, equip Checkmate under Hangar > Customize > Looks > Skins > Legendary. [Grandmaster](../Achievements.luau) uses the existing crown_legend record. The earlier trail reward is still reserved. See the [design decision](../../../docs/decisions/2026-12-20-checkmate.md) and [flight checks](../../../docs/playtests/2026-12-20-checkmate.md).
+In the existing ThreeMaps FlightTest, equip Checkmate under Hangar > Customize > Looks > Skins > Legendary. [Grandmaster](../Achievements.luau) uses the existing crown_legend record. Crown Chaser now unlocks Captured Pieces in Looks > Trails > Legendary. See the [design decision](../../../docs/decisions/2026-12-20-checkmate.md) and [flight checks](../../../docs/playtests/2026-12-20-checkmate.md).
 
 ## Art review
 
@@ -14,11 +14,19 @@ The [flight-scale comparison](style/compare.pdf) uses the width of the dart in [
 
 ## Model
 
-[Sheet](measure.pdf), [piece map](map.json), [source picture](concept.png) and [height comparison](sheet.png). Dimensions use the wing as zero and run aft from the nose. The new model uses 17 prebuilt MeshParts and 5,868 triangles. The swept fins rise 2.04 studs. The queen stands 2.53 tall above the wing and reaches 3.07 on a fold. The newest tail loft carries the fin roots directly. It supersedes the separate fairings and 0.16 lift in the earlier measurement sheet. Captured Pieces stays separate.
+[Sheet](measure.pdf), [piece map](map.json), [source picture](concept.png) and [height comparison](sheet.png). Dimensions use the wing as zero and run aft from the nose. The new model uses 17 prebuilt MeshParts and 5,868 triangles. The swept fins rise 2.04 studs. The queen stands 2.53 tall above the wing and reaches 3.07 on a fold. The newest tail loft carries the fin roots directly. It supersedes the separate fairings and 0.16 lift in the earlier measurement sheet. The short exhaust flash stays on the skin with any trail.
 
 ## Desk inspection
 
 Open Test > Orbit camera or press V. Hold right-click over the plane and drag. Release at the angle to inspect. Zoom with the wheel. Choose Test > Replay Checkmate slam at the desk. Replay is local and neither awards credit nor changes the server timestamp. The [input check](../OrbitChecks.luau) covers this path. The queen carries a soft green halo on the lift. On landing the emerald shines with the board and the nozzle emits a burst of square sparks. These effects are children of the equipped appearance and retire with it.
+
+## Captured Pieces
+
+The [queen artwork](queen-concept.png) sets the relative sizes. The chase view exaggerates pieces near the camera. Use the 14.97 stud wingspan and the upper view for the shape, then judge clearance and fade behind the actual plane. Before growth and fade, each ivory knight is 2.48 studs high, each rook 2.22 and each pawn 1.83. Gold-edged tiles are 0.78 to 1.30 studs wide. The 40 stud wake uses the existing flight samples. It curls with the plane's bank. The stationary Looks model uses the shorter binder distance and solid streaks in place of beams.
+
+[CapturedPieces.luau](CapturedPieces.luau) reuses only the untextured child meshes of shieldofian's [knight](https://create.roblox.com/store/asset/11502202635), [pawn](https://create.roblox.com/store/asset/11502245529) and [rook](https://create.roblox.com/store/asset/11502210048). All three were single script-free meshes. The saved module provides the templates, including for the small binder print. No catalog calls in play. Six moving pieces, 19 tiles and 13 glints share the trail anchor. Three extra pieces are allocated once at the first queen slam and reused. Detaching the trail removes the entire anchor.
+
+[RewardChecks.luau](RewardChecks.luau) runs against independent Studio records on the server. It checks both win thresholds, old owners and separate unlocks. See [flight results](../../../docs/playtests/2026-12-20-checkmate.md#captured-pieces).
 
 ## Approved assets
 

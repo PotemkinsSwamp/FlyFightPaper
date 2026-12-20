@@ -216,7 +216,7 @@
     "Season skins, material support, paired trails and legendary animation": {
       "shared/LooksRules": [
         "f754c914e76c3332038f75ae00c4d17b4704fd33226ac33c9a195003c4969181",
-        "921dafc57cdb02881735f52ec95f4e39ca304855624bb55e9d2b5f06894e0597",
+        "93034ca0c93cd2ac65e7677278d95d0d24961d35fdf3f2cc957582d39787066f",
         "ModuleScript"
       ],
       "shared/SkinFit": [
@@ -231,7 +231,7 @@
       ],
       "generated/Trails": [
         "c612950cece0c9f3289a32cf2aab2dec6d0fd297a5199ec7ed870ad7fe5a0146",
-        "86e49f8b5ad7e62ac26643dee6278d0a1d42a7e45557aa51ec8ac744a81d8561",
+        "ac37309de13dbd23d9a491db4d278e57a2604fe51073df217e10d7bc7248ee61",
         "ModuleScript"
       ],
       "client/AccessoryPrint": [
@@ -241,7 +241,7 @@
       ],
       "client/LegendaryTrailEffects": [
         "8761973c85feaf778ad5aa4436d683cd10d7d28ab151d249dc081dfd175a0465",
-        "62344de1f69ba19eadcf9b72e28325830040224af5fb7de9cfd7a0a38ee0f9b5",
+        "4ef11223cd5456f7f859af812cfa6fe9796672143a0dd72fd970a472c0358612",
         "ModuleScript"
       ],
       "client/MythicalTrailEffects": [
@@ -332,12 +332,12 @@
       ],
       "client/HangarCustomize": [
         "6cb6c3d8c497b6a508bfa1d2911604ef08ec3ff2a33a0d4fb997f162cc0531ee",
-        "810d6ed21c73886aa74053642fd6785185b8168f3fbd467372696423e0a94553",
+        "142cabce4f56430a380a5177fc26c56a327bd010d23c10a295b9fbf4c2206a5c",
         "ModuleScript"
       ],
       "client/HangarTrailPreview": [
         "180003c1244958295b75fc0179ad302a0eb75e9595ffc9d6a3a61d420d6a7ead",
-        "92596b5b4c33a42bc3faa4a254bca445be3c639ac9d5f9ded379ca4ed7ef521e",
+        "cc25cae325af50024a235af3389b587b158426af6030c86bea2d973e39624a85",
         "ModuleScript"
       ],
       "client/HangarWalls": [
@@ -685,7 +685,7 @@
       ],
       "trial/Achievements": [
         null,
-        "35457c358fca0dcc22af835104f26df9a07a16e0374710614782595318ac561c",
+        "b9f648bd6363d8c4fd7a23064044a49b63785323098c6bb09ebc7f25522b7fc7",
         "ModuleScript"
       ],
       "trial/PassCatalogue": [
@@ -873,7 +873,12 @@
     "Checkmate native skin and credited queen animation": {
       "trial/Checkmate": [
         null,
-        "1a8c982901c8e3a61779d4ebc64b7597133a2a810c0a5ce03faee3fbb57ba62e",
+        "d1fb00973f4b3d7b29498b92321e8c01dd431c505ad4e92a8a4e9030dcc01b28",
+        "ModuleScript"
+      ],
+      "trial/Checkmate/CapturedPieces": [
+        null,
+        "355de66f16e936adeb3abd64d091ba986b9faf6e450df22550c1c23bf0a12294",
         "ModuleScript"
       ]
     }
@@ -920,5 +925,5 @@
     "default.project.json": "8645372fde9846e757d207f4be1c3f0abf700ea9cdd924f850eb6ac8e26eceba",
     "serve.project.json": "777d1b93e5452a8cc8a212aeef4bd4a1d600b1d9c3f1eff82a492bed66aece42"
   },
-  "layout": "85467bbf7833c51dd2a6eebaba334db3e02b7e8670c674c932a65ab7d0c1f728"
+  "layout": "43ddcb0fae906526e5d793ba2fa0408e0a5342651f9b2efbc4d2c0c46c505982"
 }

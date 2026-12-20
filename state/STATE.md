@@ -2,7 +2,7 @@
 
 ## Since Alan last checked
 
-- [Checkmate](../docs/playtests/2026-12-20-checkmate.md#desk-replay-and-fin-roots) is saved with integrated fin roots, a green lift and a short exhaust burst. Captured Pieces remains separate. The [uploaded model and finish](../docs/playtests/2026-12-20-checkmate.md#approved-asset-check) passed the saved asset check. The latest pre-beta changes are ahead of the saved comparison again. Keep these changes separate until the next refresh.
+- [Checkmate](../docs/playtests/2026-12-20-checkmate.md#desk-replay-and-fin-roots) is saved with integrated fin roots, a green lift and a short exhaust burst. The [Captured Pieces trail](../docs/playtests/2026-12-20-checkmate.md#captured-pieces) is equipped with it for review. The [uploaded model and finish](../docs/playtests/2026-12-20-checkmate.md#approved-asset-check) passed the saved asset check. The latest pre-beta changes are ahead of the saved comparison again. Keep these changes separate until the next refresh.
 
 - [17 skin prints](../docs/playtests/2026-12-18-looks-prints.md#december-20-skin-prints) are uploaded and checked in ThreeMaps on desktop and simulated phone. The new prints are confined to Looks.
 
@@ -28,7 +28,7 @@
 
 ## Waiting on Alan
 
-- At the desk press V and right-drag on Checkmate. Choose Test > Replay Checkmate slam.
+- Fly Loadout 1 and use Test > Fold a bot to see the extra chess pieces. At the desk, Replay Checkmate slam shows the skin alone.
 
 - Try the plane clipboard and the reward marker at your desk on a phone. Confirm the weekly deal in Shop matches Looks.
 - Try the three maps and watch the desk return, winner announcement and handoff into the next room. Compare the lab entrance and the return to Snow Day.

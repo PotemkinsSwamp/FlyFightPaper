@@ -30,6 +30,12 @@ Roblox approved the model and all three maps. Studio read back the 17 mesh sizes
 
 Studio reported one texture packing rate limit on startup. It did not identify a Checkmate asset or recur during the flight. Studio memory measured 3,756 MB parked, 3,757 MB after replay and 3,879 MB after flight and respawn. These are single samples. Rebuilding matched the saved bytes. The [asset check](../../future/update-one/assets/README.md) passed. Changes from the prior file were confined to Checkmate.
 
+## Captured Pieces
+
+Ran muted local ThreeMaps at 2177 by 871 with 12 planes in Airspace Control. Checked the chase camera and a temporary side angle. The first green strips showed gaps on curves. Sharing the direction at each join and turning the layers toward the camera closed them. The real Test > Fold a bot path produced three extra pieces by 547 ms after credit. Brightness rose to 3.08 and returned to 1. No extra pieces were visible at 1.45 seconds. The trail left no anchor at the desk. No script errors on the final run.
+
+The three store meshes preloaded. The binder renderer advanced with Checkmate and a copy with the skin removed. Both preview anchors retired with zero interactive parts. Crown Chaser threshold and restoration tests passed. The revised Looks, Trails and WeeklyDeals suites passed 30, 24 and 6 checks respectively. The saved asset check and repeat build passed. Against the prior pinned build, only the eight expected scripts, mesh templates and a Studio-added empty video service differed. The broader comparison still has the limits below.
+
 ## Limits
 
 The [catalogue tests](../../future/update-one/assets/trial_suite.py) passed independently for Looks (30) and WeeklyDeals (6). The general comparison against the working pre-beta tree reports newer unrelated changes, including match records, telemetry, menu code and tests. Keep them for the next [refresh](../../future/update-one/assets/PARITY.md). Checked the saved scripts against the pinned input separately. No phone, real multiplayer, all-build screen area or performance sign-off yet.
