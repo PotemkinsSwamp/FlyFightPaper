@@ -105,7 +105,13 @@ Then: his phone and playtest notes, then the page pictures from the real game. N
 26. Mine, open: ~~the desk and match screens at 1366 x 768~~ (done 2026-12-19, [note](../playtests/2026-12-19-laptop-size-screens.md)); ~~the checks the showroom session left~~ (done 2026-12-19, [note](../playtests/2026-12-19-showroom-leftover-checks.md)); the frame rate (20), put off by Alan 2026-12-19 to the first thing on another day.
 27. Alan's looks owed: the first-buy Paper pack cards, the first visit's new order, the four tips, the backpack on a new level.
 28. To open: save, publish and restart the servers (the save's number is 25; `ServerStorage.ClaudePreview` and `ClaudeShowroomPreview` out first); then his own real save, two real players and two mics; the rating questionnaire; the page; public, then the Street Race video.
-29. On no list until now: whose name is on the game (below); the analytics key; the marketing plan's open answers; where players report bugs.
+29. **Alan's next four (2026-12-19, 21:00; he isn't publishing yet):**
+    - **A group or not:** "weigh the pros and cons of putting the game under a group". What is known is in "Moving the game to a group" below; still to find out: saves, products, badges, the 100-player count.
+    - **A bug report button:** "a dedicated button then we can route the comments somewhere that can be sorted and read by an agent workflow" (he had assumed it needs the group). To settle first: does Roblox have
+      its own feedback prompt, what its rules say about words players type, and where reports land. The reading runs outside the game (no AI calls in it), and the telemetry's "nothing typed" rule below needs its one exception written down.
+    - **Telemetry:** "make sure all our custom telemetry is set up so we can read the players data to improve the game": every record in the [plan](TELEMETRY-PLAN.md) seen arriving from the live game, then read with `tools/read_telemetry.py` (needs his analytics key).
+    - **"The survey or review, whatever it is":** taken to be Roblox's content rating form; [the answers are written](CONTENT-RATING-ANSWERS.md), he fills it in.
+    - Also open: the marketing plan's answers.
 - **Moving the game to a group** ([Roblox's pages](https://create.roblox.com/docs/projects/experience-ownership-transfer), read 2026-12-19): the game keeps its ids and address; Roblox takes it away from the public and closes its servers until it is released again; 30 days before it can move again; private scripts and packages have to be uploaded to the group first; for a group's game the **group owner's** account must meet the age-check, 2-step and Premium conditions. Not said there: what happens to saves, products, badges and the 100-player count. So the move is cheapest before the game is public.
 - Dropped: "the four small shared hangars" (a line in a handoff of 2026-12-18 that nothing explains; Alan 2026-12-19: "I don't even know what the 4 small shared hangers are").
 
