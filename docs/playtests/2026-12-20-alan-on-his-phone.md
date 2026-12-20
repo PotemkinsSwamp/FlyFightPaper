@@ -25,7 +25,7 @@ middle, on a PC and at an iPhone 16's size ([the tool](../workshop/testing.md#th
 - **Phones:** the scoreboard's Mute all lay under Roblox's own buttons (moved beside the X); on a small phone the match strip covered the scoreboard's column heads; a slider's thin ruler takes a press a little beside it.
 - **Tutorial:** a press on a phone's enlarged tap area wasn't counted, so a lesson waiting for Save & fly could wait for ever. The rename pencil takes a press all over.
 
-**Not checked:** a real phone, a controller, tablets, two real players, the lessons step by step, and no Robux button was pressed. **His call:** in the shop a tap anywhere on a deal, chest or skin opens it, but Paper packs, boosts and
+**Not checked:** a real phone, a controller, tablets, two real players, the lessons step by step, the trail and boost tabs of Customize on a phone (only mapped), and no Robux button was pressed. **His call:** in the shop a tap anywhere on a deal, chest or skin opens it, but Paper packs, boosts and
 passes answer only on their price.
 
 Back to [playtests](README.md)
