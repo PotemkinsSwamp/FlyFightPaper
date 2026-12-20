@@ -7,7 +7,7 @@ local function prepareShell(rock)
     end)
     if not ok then return nil end
     shell.Name="BasaltShell"
-    shell.Anchored=true
+    shell.Anchored=false
     shell.CanTouch=false
     shell.CanCollide=false
     shell.CanQuery=false
@@ -22,5 +22,12 @@ local function prepareShell(rock)
     core.Parent=template
     template.PrimaryPart=core
     shell.Parent=template
+    -- Move one anchored assembly. The weld is part of the template so
+    -- Clone and ScaleTo keep the imported offset, including after reuse.
+    local seam=Instance.new("WeldConstraint")
+    seam.Name="CrustJoint"
+    seam.Part0=core
+    seam.Part1=shell
+    seam.Parent=core
     return template
 end

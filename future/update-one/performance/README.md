@@ -4,6 +4,14 @@
 
 [Flight results and limits](../../../docs/playtests/2026-12-19-shredder.md#object-isolation). Use only the existing ThreeMaps local file. The [asset checkpoint](../assets/README.md) applies [tune.py](tune.py) to the place after the Shredder integration. No changes to the beta project or to hit detection.
 
+## Meteor movement and trail poses
+
+[Clinker.luau](Clinker.luau) creates one anchored core and a matching unanchored, noncolliding BasaltShell held with a WeldConstraint. Clone the entire template so each joint references its own parts. Move only the core with BulkMoveTo. Roblox retains the scaled offset and rotation. A failed shell import still uses the complete original model via PivotTo. Leave all fire and smoke emitters attached to the full-sized core. A smaller carrier would change their distribution.
+
+[CheckRocks.luau](CheckRocks.luau) checks mesh vertices, joint ownership and the pose after moving each core. Its original comparison uses the multi-part prop. Compare to the last two-part implementation separately by moving identical models along identical paths, with only the unjoined pair sending both transforms. Inspect a live eruption through several reuses, including shattering and the final impact. Check each visible shell against the original scaled offset on every frame.
+
+[Distant.luau](Distant.luau) builds each fixed sample color, opacity and width once. The position still follows the current flight path each frame. [tune.py](tune.py) batches the UFO cow and rings in the world and preserves direct poses for previews. [Results](../../../docs/playtests/2026-12-19-shredder.md#eruption-cpu-check).
+
 ## Runtime
 
 - [clinker.py](clinker.py) reads the ten rigid panels in the original Eruption kit and packs their outward normals and colors into one shell. The asset registry holds the approved mesh. Recheck its center before replacing the kit. Keep the core separate for light and emitters.

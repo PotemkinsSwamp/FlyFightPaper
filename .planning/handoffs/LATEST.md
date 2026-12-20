@@ -1,6 +1,8 @@
 # Latest FlyFightPaper handoffs
 
-START HERE for [Projectile effects](handoff-2026-12-19-update-one-lane-projectiles.md).
+START HERE for [Eruption CPU](handoff-2026-12-19-update-one-lane-eruption-cpu.md).
+
+Previous [Projectile effects](handoff-2026-12-19-update-one-lane-projectiles.md).
 
 Previous [Fresh Studio and streaming](handoff-2026-12-19-update-one-lane-streaming.md).
 

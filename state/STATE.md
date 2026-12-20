@@ -2,6 +2,8 @@
 
 ## Since Alan last checked
 
+- [Eruption CPU check](../docs/playtests/2026-12-19-shredder.md#eruption-cpu-check) saved in ThreeMaps. Fixed view reached 50.8 FPS during eruptions. Short flight check reached 43.6 FPS. Keep the 60 FPS target open.
+
 - [Projectile drawing and retest](../docs/playtests/2026-12-19-shredder.md#projectile-retest) in ThreeMaps. Slow frames were less frequent. Still below steady 60 FPS. Overall Studio memory did not fall.
 
 - [Fresh ThreeMaps benchmark](../docs/playtests/2026-12-19-shredder.md#fresh-studio-and-matched-eruptions) with streaming restored. Edit memory fell from 6.7 to 3.9 GiB after restart. The fixed view averaged 51.4 FPS calm and 36.6 during eruptions. Lab transfers still hitch.

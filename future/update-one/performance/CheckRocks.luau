@@ -52,6 +52,9 @@ local function sample()
                 end
             end
             if template==source then original[i]=m else
+                local joint=m.Core.CrustJoint
+                assert(joint.Part0==m.Core and joint.Part1==m.BasaltShell)
+                assert(m.Core.Anchored and not m.BasaltShell.Anchored)
                 packed[i]=m
                 offsets[i]=m.Core.CFrame:ToObjectSpace(m.BasaltShell.CFrame)
             end
@@ -73,8 +76,7 @@ local function sample()
                 if method==1 then original[j]:PivotTo(basis)
                 else
                     local k=#parts+1
-                    parts[k],parts[k+1]=packed[j].Core,packed[j].BasaltShell
-                    frames[k],frames[k+1]=basis,basis*offsets[j]
+                    parts[k],frames[k]=packed[j].Core,basis
                 end
             end
             if method==2 then workspace:BulkMoveTo(parts,frames,Enum.BulkMoveMode.FireCFrameChanged) end

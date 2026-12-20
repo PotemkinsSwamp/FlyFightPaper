@@ -341,4 +341,38 @@ local function wake(now,pixels)
         ('  if #shotParts>0 then workspace:BulkMoveTo','  FireShot.flush()\n  if #shotParts>0 then workspace:BulkMoveTo'),
         ('    -- Leave themed projectiles on their immediate path. Ordinary shot\n    -- positions, near misses and homing still advance every single frame.\n    if shot.spectral or shot.fire then','    -- The underlying sound and smoke carrier still moves every frame.\n    if shot.spectral then')
     ])
+    # Update both an older export and a freshly generated one.
+    def joined(code):
+        code=replace_range(code,'-- The neon core and server collision','local function visuals(pool)',shell)
+        code=code.replace('moving[i],moving[i+1]=s.core,s.shell\n        frames[i],frames[i+1]=cf,cf*s.offset',
+                          'moving[i],frames[i]=s.core,cf')
+        code=code.replace('\n        s.offset=s.shell and s.core.CFrame:ToObjectSpace(s.shell.CFrame)','')
+        code=code.replace('s.model,s.core,s.shell,s.offset=nil,nil,nil,nil','s.model,s.core,s.shell=nil,nil,nil')
+        assert 'moving[i],frames[i]=s.core,cf' in code and 's.offset' not in code
+        return code
+    patch('LabEvents','CrustJoint',[],transform=joined)
+    patch('MythicalTrailEffects','local tilt=A(math.pi/2,0,0)',[
+        (' local bearing=Vector3.zAxis',""" -- Submit the entire cow and its rings in one call. Keep preview
+ -- models outside Workspace on the direct path.
+ local batch=not preview and folder:IsDescendantOf(workspace)
+ local parts,frames={},{}
+ local function place(part,cf)
+  if not batch then part.CFrame=cf return end
+  local j=#parts+1
+  parts[j],frames[j]=part,cf
+ end
+ local tilt=A(math.pi/2,0,0)
+ local bearing=Vector3.zAxis"""),
+        ('    o.CFrame=cf*A(math.pi/2,0,0)','    place(o,cf*tilt)'),
+        ('  for _,v in cow do','  local size=(2.24-.35*phase)*scale\n  for _,v in cow do'),
+        ('    local size=(2.24-.35*phase)*scale\n',''),
+        ('    v[1].CFrame=base*C(v[2].Position*size)*v[2].Rotation\n   end\n  end',"""    place(v[1],base*C(v[2].Position*size)*v[2].Rotation)
+   end
+  end
+  if #parts>0 then
+   workspace:BulkMoveTo(parts,frames,Enum.BulkMoveMode.FireCFrameChanged)
+   table.clear(parts)
+   table.clear(frames)
+  end""")
+    ])
     return raw
