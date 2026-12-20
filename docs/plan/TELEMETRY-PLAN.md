@@ -81,8 +81,17 @@ rate, errors, icon shown versus clicked.
 4. A small reader for the dashboard numbers, once Alan makes an Open Cloud key with analytics read. **Built
    2026-12-06:** `python tools/read_telemetry.py UNIVERSE_ID EVENT [DAYS]` prints one event's totals split by its labels
    (Open Cloud's `analytics-query-api`, metric `CustomEventSumValue`). Tried with today's key: Roblox answers "Scope not
-   authorized", and the request was wrong too (a filter needs `operation: "In"`). **Both fixed 2026-12-19: the first live numbers came back** (MatchEnd, Deaths); every other record still to be checked. It reads `ROBLOX_ANALYTICS_API` from
+   authorized", and the request was wrong too (a filter needs `operation: "In"`). **Both fixed 2026-12-19: the live numbers come back** ([what has arrived](#seen-arriving-from-the-live-game-read-2026-12-19-the-last-30-days)). It reads `ROBLOX_ANALYTICS_API` from
    `.env` (else `ROBLOX_API`). On this PC Python needs the Norton certificate bundle ([lessons](../workshop/lessons.md)).
+
+## Seen arriving from the live game (read 2026-12-19, the last 30 days)
+`python tools/read_telemetry.py 10771424231 --all 30` asks Roblox for every record the code sends, the funnels and the Paper and XP flows.
+- **52 of 64 events have arrived**, both funnels (first minutes: 5 joined, 4 took off, 2 got a fold, 1 finished a match; Shop: 4 opened, 3 looked, 2 pressed Buy, 2 bought) and both
+  currencies. So the pipe works from end to end; these are Alan and his testers, too few to learn from.
+- **Roblox was two days behind:** nothing after 2026-12-17 was in yet. Eight of the twelve missing were built on the 18th or 19th and could not show: `Boosts`, `BoostNote`, `Deals`, `Desk`,
+  `Missions`, `GiftArrived`, and `FeedbackSent` and `PutBack`, which wait for the next publish.
+- **Four older ones nobody has set off live:** `ItemTried` (fly a part you don't own in the Range), `PaperShort` (press Buy with too little Paper), `ComebackNote` (the come-back notification),
+  `TutorialStarted` (a brand-new account opens a lesson). They are steps for the live test, then the same command again two days later.
 
 ## Alan's answers
 - 2026-12-05: build it as written; the six per-match numbers go to analytics only, not the save; no report card thumbs.
