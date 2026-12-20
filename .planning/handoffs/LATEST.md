@@ -1,6 +1,8 @@
 # Latest FlyFightPaper handoffs
 
-START HERE for [ThreeMaps pre-beta refresh](handoff-2026-12-20-update-one-lane-prebeta-refresh.md).
+START HERE for [Full pre-beta comparison](handoff-2026-12-20-update-one-lane-parity.md).
+
+Previous [ThreeMaps pre-beta refresh](handoff-2026-12-20-update-one-lane-prebeta-refresh.md).
 
 Previous [Room clock](handoff-2026-12-20-update-one-lane-room-clock.md).
 

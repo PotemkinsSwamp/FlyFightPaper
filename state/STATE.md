@@ -2,7 +2,8 @@
 
 ## Since Alan last checked
 
-- The [pre-beta refresh](../docs/playtests/2026-12-20-prebeta-refresh.md) is saved in ThreeMaps. Checked the shop, boosts, phone layouts, ceiling, feedback form and Update 1 menus. Phone simulation is off and FlightTest is in Edit.
+- [ThreeMaps and pre-beta comparison](../docs/playtests/2026-12-20-parity.md) passed on the saved local file. All 75 tests match. Eight original expectations differ on purpose. The revised checks passed. Desktop Edit restored.
+- Run the [comparison](../future/update-one/assets/PARITY.md) on future refreshes. New differences require review.
 - [Performance work is deferred](../docs/decisions/2026-12-20-prebeta-refresh.md). Keep the [last measurements](../docs/playtests/2026-12-20-room-timing.md) for when Alan resumes it. The steady 60 FPS target is still open.
 
 - [Paper Shredder](../docs/playtests/2026-12-19-shredder.md) is saved in ThreeMaps. Dev > Match > Paper Shredder on / off enables the local trial. Try Fold a bot. Review Cut to Pieces and the shredder sound. [Meteor and trail changes](../docs/playtests/2026-12-19-shredder.md#object-isolation) are saved. [Full Mythical tests](../docs/playtests/2026-12-19-shredder.md#full-mythical-eruption) still miss 60 FPS. [Distant effects](../docs/playtests/2026-12-19-shredder.md#distant-trail-comparison) now use cheaper draws. [Runtime research](../future/update-one/performance/RESEARCH.md) covers idle RAM, map storage and the next paired tests.
@@ -22,7 +23,7 @@
 
 ## Waiting on Alan
 
-- Check the weekly price in Shop and Looks. On a phone try Customize, Looks and Back.
+- Try the plane clipboard and the reward marker at your desk on a phone. Confirm the weekly deal in Shop matches Looks.
 - Try the three maps and watch the desk return, winner announcement and handoff into the next room. Compare the lab entrance and the return to Snow Day.
 - Check the [five prints](../docs/playtests/2026-12-19-pass-preview.md) in Flight Pass. Hover on Premium 40 for Jack Attack.
 - Check title fit on a phone and a wide pilot name before rollout.
