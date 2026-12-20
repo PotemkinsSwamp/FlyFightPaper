@@ -1,6 +1,8 @@
 # Latest FlyFightPaper handoffs
 
-START HERE for [Mythical flight](handoff-2026-12-19-update-one-lane-mythical-flight.md).
+START HERE for [Chase camera performance](handoff-2026-12-20-update-one-lane-chase.md).
+
+Previous [Mythical flight](handoff-2026-12-19-update-one-lane-mythical-flight.md).
 
 Previous [Eruption CPU](handoff-2026-12-19-update-one-lane-eruption-cpu.md).
 

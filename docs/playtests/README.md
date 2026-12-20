@@ -1,5 +1,7 @@
 # Playtests
 
+- [2026-12-20 Dragon chase and eruption](2026-12-20-chase.md)
+
 - [2026-12-19 Paper Shredder wing test](2026-12-19-shredder.md)
 
 - [2026-12-19 Toybox finale sizing, motion and stress checks](2026-12-19-toybox-polish.md)

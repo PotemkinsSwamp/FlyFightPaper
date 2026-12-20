@@ -4,6 +4,14 @@
 
 [Flight results and limits](../../../docs/playtests/2026-12-19-shredder.md#object-isolation). Use only the existing ThreeMaps local file. The [asset checkpoint](../assets/README.md) applies [tune.py](tune.py) to the place after the Shredder integration. No changes to the beta project or to hit detection.
 
+## Player camera
+
+[Chase measurements](../../../docs/playtests/2026-12-20-chase.md) use [CheckChase.luau](CheckChase.luau) immediately after Launch in the same local muted match as CheckRoster. Run three calm and three peak eruption flights. Check 12 seconds in FLYING, the full roster throughout and rock counts. Keep the opening six seconds for comparison with older runs. Record any folded or incomplete sample separately. The camera replay is for diagnosis only.
+
+- [AshMotion.luau](AshMotion.luau) shares each group's path and rotation and batches positions, colors and opacity using [EditableMesh](https://create.roblox.com/docs/reference/engine/classes/EditableMesh#BatchSetValues). An independent smoke lobe may skip motion only when its complete stretched radius plus one stud is behind the camera. Clear its opacity once and restore on the first visible frame. No camera culling in VR, distant held poses or previews. Keep the fire strip's transparent boundary row and all cherry blossom layers.
+- [RibbonMotion.luau](RibbonMotion.luau) reuses the four Spirit Wake layers' mesh indices. The seam shares a vertex but needs both texture coordinates.
+- [FlightMarkers.luau](FlightMarkers.luau) shares screen projections within the frame and leaves training cards out of arrows. The binder invalidates gun groups on mount or trigger preference changes. Keep aim, lead, occlusion and team rules unchanged.
+
 ## Reusing visible effects
 
 The [trail and combat retest](../../../docs/playtests/2026-12-19-shredder.md#mythical-trail-and-combat-retest) covers the current changes. The binder applies each change to the local export only.

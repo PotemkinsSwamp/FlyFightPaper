@@ -2,6 +2,8 @@
 
 [Update 1 runtime research](../../future/update-one/performance/RESEARCH.md) covers ThreeMaps only. The [fresh Studio comparison](../playtests/2026-12-19-shredder.md#fresh-studio-and-matched-eruptions) covers the restored pre-beta streaming settings and the remaining room transfer hitches.
 
+The local [player camera pass](../../future/update-one/performance/README.md#player-camera) batches trail geometry and shares marker projections. The [live Dragon flights](../playtests/2026-12-20-chase.md) still miss the 60 FPS goal.
+
 The [Mythical trail and combat pass](../../future/update-one/performance/README.md#reusing-visible-effects) reuses Pixel Burst parts and Crystal anchors, batches fragments and moves audio independently of hidden geometry. Use [chase and desk timings](../playtests/2026-12-19-shredder.md#mythical-trail-and-combat-retest) separately. Keep the serial meteor calculations.
 
 The local ThreeMaps [meteor and trail pass](../../future/update-one/performance/README.md#meteor-movement-and-trail-poses) keeps the full eruption and moves each rock as one assembly. The [CPU measurements](../playtests/2026-12-19-shredder.md#eruption-cpu-check) still miss steady 60 FPS.

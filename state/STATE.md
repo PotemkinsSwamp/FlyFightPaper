@@ -2,6 +2,8 @@
 
 ## Since Alan last checked
 
+- [Player camera pass](../docs/playtests/2026-12-20-chase.md) saved in ThreeMaps. Real 12-second flights averaged 57.9 FPS calm and 41.1 erupting. Still below steady 60.
+
 - [Mythical trails and combat](../docs/playtests/2026-12-19-shredder.md#mythical-trail-and-combat-retest) are saved in ThreeMaps. Eruptions averaged 30.8 FPS in short flight samples and 58.9 from the fixed camera. Chase performance is still the main issue.
 
 - [Eruption CPU check](../docs/playtests/2026-12-19-shredder.md#eruption-cpu-check) saved in ThreeMaps. Fixed view reached 50.8 FPS during eruptions. Short flight check reached 43.6 FPS. Keep the 60 FPS target open.

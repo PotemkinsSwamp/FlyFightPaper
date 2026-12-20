@@ -523,4 +523,51 @@ function FireShot.new(kind, size, shooter)
     end
     local pose=CFrame.lookAt(position,position+look)*(shot.rotation or CFrame.identity)""")
     ])
+    ash=(here/'AshMotion.luau').read_text().rstrip()
+    patch('LegendaryTrailEffects','local function stripBuffers(s)',[
+        ('\t\t\ttable.insert(lobe,q)',"""\t\t\ttable.insert(lobe,q)
+			local radius=q.offset.Magnitude*(if small then 1 else 1.85)
+			lobe[1].bound=math.max(lobe[1].bound or 0,radius)"""),
+        ('\tlocal last, width, opacity, previousRight',"""\tlocal strip=s.volume and (s.lavaScale or s.kind=="blossom") and stripBuffers(s)
+\tlocal last, width, opacity, previousRight"""),
+        ('lavaSection(s,i,localFrame,k,now,fade)','lavaSection(s,i,localFrame,k,now,fade,strip)'),
+        ('\t\t\t\tfor j, weight in profile do\n\t\t\t\t\ts.mesh:SetColorAlpha(row.tint[j], opacity * weight)\n\t\t\t\t\ts.mesh:SetPosition(row[j], localFrame * (offset + direction * ((j - 5) / 4)))',"""                local index=strip and #strip.points or 0
+                for j, weight in profile do
+                    local pos=localFrame * (offset + direction * ((j - 5) / 4))
+                    if strip then
+                        index+=1
+                        strip.tints[index],strip.alphas[index]=row.tint[j],opacity*weight
+                        strip.points[index],strip.positions[index]=row[j],pos
+                    else
+                        s.mesh:SetColorAlpha(row.tint[j],opacity*weight)
+                        s.mesh:SetPosition(row[j],pos)
+                    end"""),
+        ('\tif s.route then ink(s, now, eye) end','\tif strip then submitStrip(s,strip) end\n\tif s.route then ink(s, now, eye) end')
+    ],block=('local function billows(s,now,frame,eye)','local function cinderPart(',ash+'\n\n'))
+    ribbon=(here/'RibbonMotion.luau').read_text().rstrip()
+    patch('MythicalTrailEffects','local function ribbonIds(layer)',[
+        ('local function wake(now,pixels)','-- The four ribbons always have the same topology.\nlocal function wake(now,pixels)')
+    ],block=('-- The four ribbons always have the same topology.','local function drift()',ribbon+'\n'))
+    markers=(here/'FlightMarkers.luau').read_text().rstrip()
+    def display(code):
+        if 'local shown,behind=0,{}' not in code:
+            for original,replacement in (
+                ('local candidates = planes:GetChildren()', 'local candidates = planes:GetChildren()\n\t\tlocal planeCount=#candidates'),
+                ('local _, onScreen = camera:WorldToViewportPoint(root.Position)', 'local screenPoint, onScreen = camera:WorldToViewportPoint(root.Position)'),
+                ('seen = seen(root), onScreen = onScreen }', 'seen = seen(root), onScreen = onScreen, screenPoint=screenPoint }'),
+                ('\tlocal function gunWeapons(plane)\n\t\tlocal found = {}', """\tlocal previousMounts,previousOrder,previousGuns
+\tlocal function gunWeapons(plane)
+\t\tlocal mounts,order=plane:GetAttribute("Mounts") or "",fastFirst()
+\t\tif mounts==previousMounts and order==previousOrder then return previousGuns end
+\t\tlocal found = {}"""),
+                ('local ids=string.split(plane:GetAttribute("Mounts") or "", ",")\n\t\tlocal groups=assert(CombatRules.triggerGroups({weapon_mounts=ids}, fastFirst()))',
+                 'local ids=string.split(mounts, ",")\n\t\tlocal groups=assert(CombatRules.triggerGroups({weapon_mounts=ids}, order))'),
+                ('\t\treturn found\n\tend\n\t-- Words on paper', '\t\tpreviousMounts,previousOrder,previousGuns=mounts,order,found\n\t\treturn found\n\tend\n\t-- Words on paper'),
+            ):
+                assert code.count(original)==1,original
+                code=code.replace(original,replacement)
+        anchor='\t\tFlightState.target = target\n'
+        return replace_range(code,anchor,'\t\ttable.sort(behind,',anchor+markers+'\n')
+
+    patch('FlightHUD','local shown,behind=0,{}',[],transform=display)
     return raw
