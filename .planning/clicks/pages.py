@@ -233,3 +233,21 @@ PAGES["drymenus"] = lambda c: [c.page(n, p, only=g, dry=True) for n, p, g in (
     ("gift a friend", ["Shop", "GiftFriend"], "ShopScreen"), ("emotes", ["Emotes"], "EmoteShop"), ("rewards", ["Rewards"], "TreasureMap"), ("gift", ["Rewards", "Tap"], "DailyGiftScreen"),
     *(("shop " + t, ["Shop", "Tab" + t], "ShopScreen") for t in ("Featured", "Deals", "Chests", "Parts", "Boosts", "Paper")),
     ("customize skin", ["Hangar", "TabLoadouts", "Customize", "Tabskin"], "HangarScreen"))]
+
+# The green price on a small card is its own button: what lights up under the pointer (never pressed: it asks for Robux).
+def prices(c):
+    import time
+    for tab in ("Featured", "Deals"):
+        c.press("Shop", "MenuBoard", 2.5); c.press("Tab" + tab, "ShopScreen", 1.5); c.k.tool("user_mouse_input", {"datamodel_type": "Client", "actions": [{"action": "moveTo", "x": 4 + c.shift, "y": 4}]}); time.sleep(.5); c.look("price-" + tab)
+        STATE = """local l = {} for _, b in game.Players.LocalPlayer.PlayerGui.ShopScreen:GetDescendants() do
+if (b.Name:find("^Deal_") or b.Name:find("^More") or b.Name == "StarterPack" or b.Name == "NextPart") and b:IsA("GuiButton") then local y = b:FindFirstChild("Buy") or b:FindFirstChild("BuyPaper")
+table.insert(l, b.Name .. "|" .. tostring(b.Outline.Visible) .. "|" .. (y and string.format("%s|%.0f|%.0f|%.1f|%.1f", y.Name, y.AbsolutePosition.X + y.AbsoluteSize.X / 2, y.AbsolutePosition.Y + y.AbsoluteSize.Y / 2, y.AbsoluteSize.X, y.AbsoluteSize.Y) or "no price") .. "|" .. math.floor(b.AbsolutePosition.X + b.AbsoluteSize.X * .25) .. "|" .. math.floor(b.AbsolutePosition.Y + b.AbsoluteSize.Y * .4)) end end return table.concat(l, "\\n")"""
+        rows = [r.split("|") for r in c.k.lua(STATE).splitlines()]
+        for r in rows[:4] if tab == "Featured" else rows[:3]:
+            if len(r) < 8: print("  ", tab, r); continue
+            def hover(x, y): c.k.tool("user_mouse_input", {"datamodel_type": "Client", "actions": [{"action": "moveTo", "x": float(x) + c.shift, "y": float(y)}]}); time.sleep(.45); return next(q for q in (z.split("|") for z in c.k.lua(STATE).splitlines()) if q[0] == r[0])
+            a, b, d = hover(r[-2], r[-1]), hover(r[3], r[4]), hover(r[-2], r[-1])
+            print("   %s %-20s price %s x %s pt | on the card: line %s | on the price: line %s, price %s x %s | back on the card: line %s" % (tab, r[0], r[5], r[6], a[1], b[1], b[5], b[6], d[1]))
+            if r is rows[0]: hover(r[3], r[4]); c.look("price-" + tab + "-hover")
+        c.page("cards " + tab, only="ShopScreen", dry=True); c.shut("MenuBoard")
+PAGES["prices"] = prices

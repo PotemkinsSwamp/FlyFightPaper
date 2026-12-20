@@ -6,6 +6,7 @@ affects. If a decision is reversed, add a new note and mark the old one "Replace
 Claude's own smaller calls waiting for Alan's review live in [STATE](../../state/STATE.md) under
 "Decisions to review". Back to [HOME](../HOME.md).
 
+- [2026-12-20 The fewest steps to any goal: a card's price is a button that buys; chests keep their chances page](2026-12-20-fewest-steps.md)
 - [2026-12-19 The match Menu: Feedback takes Training's place, Boosts stays](2026-12-19-match-menu-feedback-and-boosts.md)
 - [2026-12-19 The game stays on Alan's account, not under the group](2026-12-19-game-stays-on-alans-account.md)
 - [2026-12-20 Steam: cheating gets a step of its own before release (locked code, anti-cheat, report and ban)](2026-12-20-steam-cheating-before-release.md)

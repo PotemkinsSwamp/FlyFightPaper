@@ -742,6 +742,9 @@ function ShopScreen.new(playerGui, api)
 			P.say(page["Label" .. i], "Words", (string.gsub(words, "\n", " ")), 12, 0, 268, 54, 30, true)
 		end
 	end
+	-- The green price buys at once wherever it stands: on the big offer and on every small card (Alan 2026-12-20).
+	local function buyLook(item) return function() api.buy(Deals.buyKey(item.id)) end end
+	local function buyStarter() selectChest(Looks.chest("paper"), "starter") end -- (its chest: what is in it and the chances come first, Roblox's rule)
 	local function featured()
 		local list = looks()
 		local item = state.big or list[1]
@@ -776,7 +779,7 @@ function ShopScreen.new(playerGui, api)
 			-- pieces cost bought one by one at today's prices.
 			local real = Prices.robux("part_wings_1", Customize.unlockRobux(Catalog:get("wings_1").paper_price)) + Prices.robux("paper_pack_1500", PRICE.paper_pack_1500)
 				+ Prices.robux("xp_boost_60m", PRICE.xp_boost_60m) + Prices.robux("chest_paper", Looks.chest("paper").robux)
-			pay(page, 1150, 424, 1622, 560, Prices.robux("starter_pack", STARTER.price), 78, function() selectChest(Looks.chest("paper"), "starter") end, real)
+			pay(page, 1150, 424, 1622, 560, Prices.robux("starter_pack", STARTER.price), 78, buyStarter, real)
 			-- The real timer: from the first time the player came in, saved (StarterPackEnds).
 			local ends = me:GetAttribute("StarterPackEnds") or now() + STARTER.seconds
 			under(function() return "Offer ends in " .. left(math.max(0, ends - now())) end)
@@ -786,7 +789,7 @@ function ShopScreen.new(playerGui, api)
 			P.say(page, "Until", "Wear it in the hangar", 1150, 560, 1622, 610, 31)
 		else
 			local price, usual = Deals.price(item.id)
-			pay(page, 1150, 424, 1622, 560, price, 78, function() api.buy(Deals.buyKey(item.id)) end, usual)
+			pay(page, 1150, 424, 1622, 560, price, 78, buyLook(item), usual)
 			if table.find(list, item) then under(newDeals) end
 		end
 		-- Two more, and the starter pack while you can still get it, then your next part.
@@ -805,19 +808,22 @@ function ShopScreen.new(playerGui, api)
 			if other.starter then
 				icon(card, "Bag", Art.iconGiftBag, 24, 8, half - 24, 216)
 				P.say(card, "Name", "Starter pack", half - 14, 48, w - 22, 104, 37, true)
-				P.price(card, Prices.robux("starter_pack", STARTER.price), nil, half - 4, 116, w - 60, 176, 42)
+				P.price(card, Prices.robux("starter_pack", STARTER.price), nil, half - 4, 116, w - 60, 176, 42, nil, buyStarter)
 			elseif other.next then
 				partView(card, other.next, 14, 20, half - 10, 206)
 				P.say(card, "Tag", "Your next part", half - 10, 34, w - 22, 78, 28)
 				P.say(card, "Name", other.next.part.name, half - 10, 76, w - 22, 132, 37, true)
-				P.say(card, "Line", partLine(other.next.part), half - 10, 134, w - 22, 180, 28)
+				local goal = other.next.part
+				if (me:GetAttribute("Level") or 1) >= goal.min_level and (me:GetAttribute("Paper") or 0) >= goal.paper_price then
+					paperPay(card, "BuyPaper", half - 6, 136, w - 26, 200, goal.paper_price, 33, function() buyPaper(goal) end) -- (you have the Paper: bought from here)
+				else P.say(card, "Line", partLine(goal), half - 10, 134, w - 22, 180, 28) end
 			else
 				one = plane(card, other, 10, 6, half + 4, 222)
 				P.say(card, "Name", other.name, half + 4, 48, w - 24, 104, 37, true)
 				if owned(other) then P.say(card, "Yours", "You own it", half + 4, 116, w - 24, 170, 32)
 				else
 					local price, usual = Deals.price(other.id)
-					P.price(card, price, usual, half - 4, 118, w - 34, 172, 35, i)
+					P.price(card, price, usual, half - 4, 118, w - 34, 172, 35, i, buyLook(other))
 				end
 			end
 		end
@@ -849,7 +855,7 @@ function ShopScreen.new(playerGui, api)
 			if owned(item) then P.say(card, "Yours", "You own it", 190, 228, 366, 274, 28)
 			else
 				local price, usual = Deals.price(item.id)
-				P.price(card, price, usual, 182, 228, 368, 274, 28, i)
+				P.price(card, price, usual, 182, 228, 368, 274, 28, i, buyLook(item))
 			end
 			P.tierLine(card, item.tier, 18, 280, 362)
 		end

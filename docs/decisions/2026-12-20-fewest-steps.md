@@ -1,0 +1,20 @@
+# The fewest steps to any goal
+
+**Decided by:** Alan, 2026-12-20, looking at the shop's Featured page.
+
+> "We don't need excess steps. If there's a goal, it needs to be done in the least amount of steps as possible. That goes for everything in the game." "An unnecessary step can cause a second guess."
+
+## What it means
+- **A price on a card is a button that buys.** The green price starts the purchase at once; the rest of the card shows the thing bigger. Two buttons, one on the other.
+- **Each lights up for itself:** the pointer on the card draws the card's yellow line; on the price, the price pops like every other button and the card's line goes.
+- For anything new: count the clicks from wanting it to having it, and cut every one that isn't a choice the player has to make.
+
+## Built (2026-12-20)
+Featured's small cards and the week's Deals: one click on the price. "Your next part" on Featured: its Paper price buys it when you have the Paper.
+
+## Steps that stay, and why
+- **Chests, and the starter pack (it holds a chest):** Alan, the same night, first yes to one click, then: "chests are a little bit different because they show you the percentages and all that." The page with every prize and its chance stays before the
+  buy. It is what the player decides on, and Roblox wants it [open to them before they pay](https://create.roblox.com/docs/production/monetization/paid-random-items).
+- **Roblox's own buy window:** always theirs.
+
+Back to [decisions](README.md)

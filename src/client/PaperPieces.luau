@@ -111,10 +111,17 @@ function P.card(parent, name, n, x0, y0, x1, y1, callback, hover)
 		local line = P.pic(card, "Outline", "", -7, -7, x1 - x0 + 7, y1 - y0 + 7)
 		torn(line, "outline", 0.83 * K, false, nil, nil, 72)
 		line.ZIndex, line.Visible = 6, false
-		local function over(on) line.Visible = on; if hover then hover(on) end end
+		local inside = false
+		local function over(on) inside, line.Visible = on, on; if hover then hover(on) end end
 		card.MouseEnter:Connect(function() over(true) end)
 		card.MouseLeave:Connect(function() over(false) end)
 		card.Activated:Connect(callback)
+		-- A button on the card (its price) does its own thing: with the pointer on it, it pops and the card's line goes.
+		card.ChildAdded:Connect(function(child)
+			if not child:IsA("GuiButton") then return end
+			child.MouseEnter:Connect(function() line.Visible = false end)
+			child.MouseLeave:Connect(function() line.Visible = inside end)
+		end)
 	end
 	return card
 end
@@ -154,10 +161,13 @@ function P.row(parent, name, x0, y0, x1, y1, pieces, align, gap)
 	return row, made
 end
 -- What something costs in Robux: the symbol, the usual price crossed out while it is a deal, and the price, a little turned, on its green patch
-function P.price(parent, price, usual, x0, y0, x1, y1, size, n)
+-- With `buy` the green patch is a button that buys at once (Alan 2026-12-20: "you shouldn't have to switch it over and then
+-- click the green button": no step that isn't needed).
+function P.price(parent, price, usual, x0, y0, x1, y1, size, n, buy)
 	local text, deal = PaperUI.commas(price), usual ~= nil and price < usual
 	local wide, tall = (#text * 0.66 + 1.15) * size, y1 - y0
-	local patch = P.strip(parent, "Patch", "price", x1 - wide, y0, x1, y1, deal and -4 or 0)
+	local patch = buy and P.button(parent, "Buy", "price", x1 - wide, y0, x1, y1, buy, deal and -4 or 0)
+		or P.strip(parent, "Patch", "price", x1 - wide, y0, x1, y1, deal and -4 or 0)
 	P.say(patch, "Price", text, 0, 0, wide, tall, size, true)
 	local row = { { picture = P.ROBUX, w = tall * 0.7 } }
 	if deal then table.insert(row, { PaperUI.commas(usual), size * 0.82, name = "Usual", cross = n or 1 }) end
