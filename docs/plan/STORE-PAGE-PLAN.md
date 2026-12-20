@@ -3,7 +3,7 @@
 **Status:** written 2026-12-09, parked the same day, **taken up again by Alan 2026-12-15** ("we can start building the
 actual experience page ... everything I put off till the end", [decision](../decisions/2026-12-15-experience-page-starts-now.md)).
 The icon and pictures were re-planned that day from [what gets a tile clicked](../research/STORE-TILE-RESEARCH-2026-12-15.md);
-he approved the title, icon, five pictures, description and video the same days. **The approved pictures are the final ones** (Alan, 2026-12-20: "we've kind of already decided on the pictures and videos we were going to upload"; redoing them from the game was Claude's own idea, dropped). Upload-size copies: `.planning/store-page/upload/`. Nothing uploaded yet.
+he approved the title, icon, five pictures, description and video the same days. **The approved pictures are the final ones** (Alan, 2026-12-20: "we've kind of already decided on the pictures and videos we were going to upload"; redoing them from the game was Claude's own idea, dropped). Upload-size copies: `.planning/store-page/upload/`. **On the page since 2026-12-20, about 4:20 (his go): the name, the description, the genre and the icon**, all saved. The five pictures wait for his own click: Roblox's Thumbnails page takes the file from a browser tool and does nothing with it (tried with one and five files, JPG and PNG, on both tabs).
 
 ## What a player sees before they ever join
 1. **On Roblox's Home and the charts:** one tile: a wide picture (or the square icon), the title, players online.
@@ -127,7 +127,7 @@ Play on PC, phone and tablet.
 ### Genre
 **Shooter, Deathmatch Shooter** (Roblox's own wording fits: "the primary objective is eliminating the other players
 or team"). Genre does not change ranking, but it puts us on the Shooter chart, and Roblox says its hand-picked
-Standout Games row is short of shooters. **The page says Action today, and Roblox lets the genre change only once every 3 months** (seen 2026-12-20).
+Standout Games row is short of shooters. Set 2026-12-20 (it was Action); Roblox locks it until 2027-01-19.
 
 ### Event (backlog E4): none for the beta
 **Alan, 2026-12-15:** no event when the beta opens. The first one is the release / Update 1 event, once he has the beta
