@@ -1,6 +1,6 @@
 # Steam: playing online (how it would work)
 
-2026-12-19. **Steps 1 to 3 are built and tested; step 3 waits for Alan to fly it. The rest waits for his go, step by step**
+2026-12-20. **Steps 1 to 4 are built and tested, and Alan flew it at 80 ms: "yes it still feels like our game". The rest waits for his go, step by step**
 ([his answers](../decisions/2026-12-19-steam-online-play-squads-and-voice.md)). No money is spent. Renting servers stays where he put it, [at launch](STEAM-PLAN.md#4-real-servers).
 
 ## In short
@@ -49,14 +49,23 @@ Alan: "There should be voice at launch", with the ideas Roblox didn't allow.
 How it works in detail goes to Alan in words first.
 
 ## Saving
-Today your progress is a file on your PC, and a cheater can open it and write "level 50". Online it lives with us, in **the bank**: one small program that
-keeps every player's save under their Steam number.
+**Built 2026-12-20.** A save in a file on your PC can be opened by a cheater, who writes "level 50". So online it lives with us. Two small programs do it:
 
-- **The game's own saving code stays.** It already locks a save while somebody is playing and records each purchase once. Only the place it writes to changes.
-- **If our server dies in the middle of a match**, you lose at most the last minute or so, never the whole save. A copy of everything is made every day.
-- **Stamps and bought things can only be given by the bank**, never by the player's PC.
-- **Matches against bots at home** are the weak spot, because they run on the player's own PC. My pick: they count, but the bank never accepts more than
-  somebody could really earn in that time. A cheater gains a few levels, which everyone gets by playing anyway, and no cosmetics that cost Stamps.
+- **The bank** keeps every player's save under their number, in one database, and does nothing else. Only our own servers may talk to it. It says "saved" only
+  when the disk has it, keeps the last ten versions of every save, and makes a checked copy of everything once a day (the last 14 stay).
+- **The teller** is for whoever plays at home: the menu, the hangar, the lessons, matches against bots. Those run on the player's own PC, which nobody can trust. So that PC
+  only *asks* ("open this chest", "I earned so much"), and the teller, our game's own code on our own machine, checks the price, throws the dice and writes it down. In a room our server does that itself.
+
+What that means for a player:
+- **The game's own saving code stays**, with its lock: a save is open in one place at a time. Log in twice and the older one is sent out, and the save goes along.
+- **If a server of ours dies**, what was bought, opened, won or finished is safe within a second, points within ten seconds. At home not even those are lost: the game tells the teller again.
+  You can be back in your save within about 20 seconds (40 and more on Roblox).
+- **If ours can't be reached when you start**, you play on a copy of your last progress. A line says so, and that what you earn won't count. When ours answers, it changes over by itself.
+- **Matches against bots at home count, with a limit:** about 650 points a minute, and one finished match every two and a half minutes. A good player makes about 150 a minute (only the test pilot, who never misses,
+  makes 1,000), so nobody honest should ever meet it. A cheater who sends a billion points gets one match's worth, and could level about four times as fast as a good player.
+- **Stamps, bought things and the Flight Pass's paid side can't be asked for from home at all**, only bought in the shop, which the teller runs.
+
+Update 1's test buttons (straight to the top level, the paid Flight Pass for nothing) are shut wherever real saves are. The pass opens again when it has its price in dollars.
 
 ## What I measured (2026-12-19, this PC)
 | Question | Before | Now |
@@ -65,7 +74,7 @@ keeps every player's save under their Steam number.
 | How much is sent when you join | 12 MB, the whole room; 2.2 MB squeezed | About a quarter MB: only what differs from the room on your disk. The room appears within a second even at 150 ms (aim: 2) |
 | How the others move on a bad line | Not possible yet | At 80 and 150 ms with 2 messages in 100 lost: no stops, almost no jumps |
 | Do your shots still count on a bad line | Not possible yet | 80% of the test pilot's shots hit on a clean line, 70 to 77% at 80 and 150 ms |
-| How hard the server works | 4 to 5 of the 16.7 thousandths of a second there are | 8 to 13 for a room with a program of its own, on a PC that also drew two or three games. **That is more than the cost plan assumed (2 rooms a core).** Step 7 measures it properly, and there is room to make it lighter |
+| How hard the server works | 4 to 5 of the 16.7 thousandths of a second there are | 4 to 10 for a room with a program of its own, on a PC that also drew the games (2026-12-20; the Flight Lab took 141 until one check was mended). **That is still more than the cost plan assumed (2 rooms a core).** Step 7 measures it properly |
 | When somebody joins | - | The server stands still for about a tenth of a second. The others glide through it |
 
 ## How it is tested without servers or money
@@ -81,13 +90,13 @@ keeps every player's save under their Steam number.
 |---|---|---|
 | **1. Two programs.** The server half runs on its own, the game connects to it over a real line | A whole match through the line, and every test we have today still passes | **Done 2026-12-19** |
 | **2. More people.** Joining late, leaving, dropping out, bots giving up their seats | Three copies and nine bots play a match to the end and into the next | **Done 2026-12-19** |
-| **3. Bad internet.** Squeezing, delay, lost messages, one clock for all | The numbers above are met. ★ **You fly it at 80 and say yes** | Built 2026-12-19; **waits for Alan's flight** (the second button on his desktop, "online test") |
-| **4. The bank.** Saves, purchases, the limit for matches at home | Every nasty test above, and no save is ever lost | 1 day |
+| **3. Bad internet.** Squeezing, delay, lost messages, one clock for all | The numbers above are met. ★ **You fly it at 80 and say yes** | **Done 2026-12-19**, his yes the same night |
+| **4. The bank.** Saves, purchases, the limit for matches at home | Every nasty test above, and no save is ever lost | **Done 2026-12-20** |
 | **5. Rooms and squads of 4.** Finding a room, beginners' rooms, squads with a code | ★ **You OK the picture first.** Then a squad of three stays together for three matches | 1 to 2 days |
 | **6. Voice.** Who hears whom, last words, mute, report, the settings | ★ **His yes to how it works first.** Then the right copies hear the right sound file, and nobody else | 1 to 2 days |
 | **7. A crowd of robots** | We know how many rooms a machine holds, and so the real bill | half a day |
 
-**Steps 1 to 3 took one evening, not the 3 to 6 days I guessed.** So the rest is probably quicker than it says too. Each step leaves
+**Steps 1 to 4 took two evenings, not the 4 to 7 days I guessed.** So the rest is probably quicker than it says too. Each step leaves
 the game playable, and playing alone against bots keeps working the whole time.
 
 ## What we build on
@@ -103,7 +112,7 @@ the game playable, and playing alone against bots keeps working the whole time.
 ## What waits, and for what
 | Waits for | What |
 |---|---|
-| The Steam account ($100, your hands) | Real names, the friends list, invites, achievements, real purchases |
+| The Steam account ($100, your hands) | Proof of who a player is (until then a number is believed), real names, the friends list, invites, achievements, real purchases |
 | Launch | A rented machine, its daily backup, the crowd weekend |
 | A Linux version of the server | Rented machines mostly run Linux, not Windows. Our script runner needs a Linux version and Unity an extra free piece. Both are downloads, so your go then |
 

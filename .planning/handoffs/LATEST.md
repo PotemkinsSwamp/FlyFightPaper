@@ -6,8 +6,8 @@
 
 ★ START HERE (marketing): the approach to getting players waits on Alan. TikTok and Moments are read and seven TikTok creators picked by real views ([page](../../docs/research/TIKTOK-AND-MOMENTS-2026-12-16.md)). Next: his answer on one "In this Roblox game you..." rough from film we have, script first. The three clips are final; Street Race goes on the page with its own song, uploaded by him once the game is public. Holds: uploads, posting or sending, money, other downloads, main-place saves.
 
-★ START HERE (Steam): [online steps 1 to 3 are built and tested](handoff-2026-12-19-2010-steam-lane-online-steps-1-to-3-built-his-test-flight-next.md). Next: Alan flies the "online test" button on his desktop, 80 ms away, and says yes or what is off; then step 4 of the [online plan](../../docs/plan/STEAM-ONLINE-PLAN.md) (saves) on his go. No controller, no newer beta work yet (his words).
-Previous (Steam): [the shop, two bugs and the file cleanup](handoff-2026-12-19-1840-steam-lane-shop-done-online-steps-1-to-3-started.md)
+★ START HERE (Steam): [saves live in a bank of our own, online steps 1 to 4 are done](handoff-2026-12-20-steam-lane-saves-in-a-bank-built-rooms-and-squads-next.md). Next, on Alan's go: step 5 of the [online plan](../../docs/plan/STEAM-ONLINE-PLAN.md), rooms and squads of 4, beginning with the squad on the menu in words and one concept picture for his yes. No controller, no newer beta work yet (his words).
+Previous (Steam): [online steps 1 to 3 built, his test flight](handoff-2026-12-19-2010-steam-lane-online-steps-1-to-3-built-his-test-flight-next.md)
 
 Previous (marketing): [three clips final, page music next](handoff-2026-12-16-1525-marketing-lane-three-clips-final-page-music-next.md)
 
