@@ -11,6 +11,7 @@ local MaterialService = game:GetService("MaterialService")
 local RunService = game:GetService("RunService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Options = require(script.Parent.Options)
+local CeilingLook = require(script.Parent.CeilingLook)
 local Root = ReplicatedStorage:WaitForChild("FlyFightPaper")
 local RoomLook = {}
 
@@ -132,27 +133,9 @@ local function vignette(player)
 	table.insert(shown, gui)
 end
 
--- The classroom ceiling faces away from the sun and read dark grey: it glows faintly, like light bounced up off the
--- sunny floor (the approved picture's bright ceiling). The ceiling lamps' panels shine. Pools of lamp light along the
+-- The ceiling's own look is CeilingLook. The ceiling lamps' panels shine. Pools of lamp light along the
 -- air ducts, with shadows of the ribs.
--- Ceiling tiles: one flat colour gave no sense of how near it was when flying up (a playtester, 2026-12-19). Strips
--- just under each ceiling piece, on the room's own grid, so they run on from one piece to the next. Real strips, not
--- lines drawn on the glow below: on the long narrow pieces Roblox left those out.
-local TILE = 70 -- a tile's side in studs (a plane is about 16 long)
-local function tiles(part)
-	local under = part.Position.Y - part.Size.Y / 2 - 1.5 -- (0.4 thin, the glow was drawn over them)
-	for axis, across in { X = "Z", Z = "X" } do
-		local low, long = part.Position[axis] - part.Size[axis] / 2, part.Size[axis]
-		for at = math.ceil(low / TILE) * TILE, low + long, TILE do
-			local strip = Instance.new("Part")
-			strip.Name, strip.Anchored, strip.CanCollide, strip.CanQuery, strip.CanTouch, strip.CastShadow = "CeilingStrip", true, false, false, false, false
-			strip.Material, strip.Color = Enum.Material.SmoothPlastic, Color3.fromRGB(205, 194, 170)
-			strip.Size = axis == "X" and Vector3.new(3, 3, part.Size[across]) or Vector3.new(part.Size[across], 3, 3)
-			strip.Position = axis == "X" and Vector3.new(at, under, part.Position.Z) or Vector3.new(part.Position.X, under, at)
-			strip.Parent = part
-		end
-	end
-end
+local setCeiling -- the ceiling's tiles (CeilingLook)
 local function ceilingAndDucts()
 	for _, fixture in workspace.Arena.CityToys:GetChildren() do
 		if fixture.Name == "ceiling-light" then
@@ -165,16 +148,10 @@ local function ceilingAndDucts()
 			table.insert(shown, panel)
 		end
 	end
+	local ceiling = {}
 	for _, part in workspace.Arena.Ducts:GetChildren() do
 		if part.Name == "Ceiling" then
-			local glow = Instance.new("SurfaceGui")
-			glow.Name, glow.Face, glow.LightInfluence, glow.Enabled = "CeilingGlow", Enum.NormalId.Bottom, 0.35, false
-			glow.SizingMode, glow.PixelsPerStud = Enum.SurfaceGuiSizingMode.PixelsPerStud, 1
-			local paint = Instance.new("Frame")
-			paint.Size, paint.BorderSizePixel, paint.BackgroundColor3, paint.Parent = UDim2.fromScale(1, 1), 0, Color3.fromRGB(214, 206, 188), glow
-			tiles(part)
-			glow.Parent = part
-			table.insert(shown, glow)
+			table.insert(ceiling, part)
 		elseif part.Name == "DuctFloor" then
 			local alongX = part.Size.X > part.Size.Z
 			local length = math.max(part.Size.X, part.Size.Z)
@@ -189,6 +166,7 @@ local function ceilingAndDucts()
 			end
 		end
 	end
+	setCeiling = CeilingLook.build(ceiling)
 end
 
 -- The rug's carpet bump lives on each piece's SurfaceAppearance, which a game script may not change: the old one is a
@@ -237,6 +215,7 @@ local function apply(on)
 	end
 	table.clear(undo)
 	for _, thing in shown do thing.Enabled = on end
+	setCeiling(on)
 	-- Soft is the place's style before this work; a game script may not be allowed to change it, then the Studio
 	-- plugin in tools/studio/ does it from this attribute (Dev button, Studio only).
 	local style = on and Enum.LightingStyle.Realistic or Enum.LightingStyle.Soft

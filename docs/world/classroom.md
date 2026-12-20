@@ -47,6 +47,7 @@ Earlier: room, desks, avatars, lighting (Stage 4a) and decor are in; the ducts a
 | Desk runways, rings, runway lights | `tools/desk_pieces.py`; drawn by `src/client/DeskPieces.luau` |
 | Seated avatars | `src/server/AvatarService.luau` |
 | Clock hands showing real time | `src/client/TowerClock.luau` |
+| The ceiling's panels seen from below (2 x 4 feet: one foot is 43 studs by the desks), their white strips and pinholes, by Astra 2026-12-19; the editor preview is `.planning/ceiling/look.py` | `src/client/CeilingLook.luau` |
 | The match look and the swap back to the old look; Dev menu > Room > Look compares; the haze thickness rule is `Options.haze` | `src/client/RoomLook.luau`, `src/client/Options.luau` |
 | Studio plugin that switches the light style for the Look button (install: run `tools/studio/install_look_style.ps1`) | `tools/studio/LookStyle.plugin.lua` |
 | The rug's carpet bump and the town's cardboard bump (`assets/materials/room-bumps/`) | `tools/art/room_bumps.py` |
