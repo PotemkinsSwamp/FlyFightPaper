@@ -6,8 +6,8 @@
 
 ★ START HERE (marketing): the approach to getting players waits on Alan. TikTok and Moments are read and seven TikTok creators picked by real views ([page](../../docs/research/TIKTOK-AND-MOMENTS-2026-12-16.md)). Next: his answer on one "In this Roblox game you..." rough from film we have, script first. The three clips are final; Street Race goes on the page with its own song, uploaded by him once the game is public. Holds: uploads, posting or sending, money, other downloads, main-place saves.
 
-★ START HERE (Steam): [the shop, two bugs and the file cleanup are done; online play starts](handoff-2026-12-19-1840-steam-lane-shop-done-online-steps-1-to-3-started.md). Next: steps 1 to 3 of the [online plan](../../docs/plan/STEAM-ONLINE-PLAN.md) (his go): a server of its own, several people in one room, bad internet; he flies it at 80. Squads of 4 and voice at launch are decided, each built on its own go. No controller, no practice mode, no newer beta work into Steam yet. Holds: Windows' protections, money, accounts, the Roblox game and place, Codex's checkouts, publishing, downloads other than sound files, a window on his screen, any change to the fog's look.
-Previous (Steam): [night scene and PC basics](handoff-2026-12-19-0420-steam-lane-night-scene-and-pc-basics-built.md)
+★ START HERE (Steam): [online steps 1 to 3 are built and tested](handoff-2026-12-19-2010-steam-lane-online-steps-1-to-3-built-his-test-flight-next.md). Next: Alan flies the "online test" button on his desktop, 80 ms away, and says yes or what is off; then step 4 of the [online plan](../../docs/plan/STEAM-ONLINE-PLAN.md) (saves) on his go. No controller, no newer beta work yet (his words).
+Previous (Steam): [the shop, two bugs and the file cleanup](handoff-2026-12-19-1840-steam-lane-shop-done-online-steps-1-to-3-started.md)
 
 Previous (marketing): [three clips final, page music next](handoff-2026-12-16-1525-marketing-lane-three-clips-final-page-music-next.md)
 

@@ -1,12 +1,12 @@
 # Steam: playing online (how it would work)
 
-2026-12-19. **Alan's go for steps 1 to 3 the same day; the rest waits for his go, step by step**
+2026-12-19. **Steps 1 to 3 are built and tested; step 3 waits for Alan to fly it. The rest waits for his go, step by step**
 ([his answers](../decisions/2026-12-19-steam-online-play-squads-and-voice.md)). No money is spent. Renting servers stays where he put it, [at launch](STEAM-PLAN.md#4-real-servers).
 
 ## In short
 - **The hard part is already there.** Our Steam game runs as two separate halves, a server and a player, that only send each other packed
-  messages. Today both sit inside one program on your PC. Online play means putting a real internet line between them and letting the server
-  serve twelve people instead of one.
+  messages. When you play alone both still sit inside one program on your PC. For a room the server half runs by itself and players connect to it over a
+  real line: that works since 2026-12-19, on one PC.
 - **It can all be written and tested on this PC for $0**, with several copies of the game open and a made-up bad connection.
 - **Only the last bits wait for money:** real Steam names and invites (Valve's $100), and rented machines (launch).
 
@@ -58,12 +58,15 @@ keeps every player's save under their Steam number.
 - **Matches against bots at home** are the weak spot, because they run on the player's own PC. My pick: they count, but the bank never accepts more than
   somebody could really earn in that time. A cheater gains a few levels, which everyone gets by playing anyway, and no cosmetics that cost Stamps.
 
-## What I measured (2026-12-19, this PC, the current version)
-| Question | Today | What it needs |
+## What I measured (2026-12-19, this PC)
+| Question | Before | Now |
 |---|---|---|
-| How much is sent to one player during a match | 110 to 140 KB a second, 60 times a second | Squeezed like a zip file it is about a third; 30 times a second instead of 60 about halves that again. Aim: under 30 KB |
-| How much is sent when you join | 12 MB: the server describes the whole room. 2.2 MB squeezed | Both sides already have the room on their disk, so only what changed has to be sent. Aim: under 2 seconds to join on an ordinary line |
-| How hard the server works | About 4 to 5 of the 16.7 thousandths of a second there are, on one core, with one person and eleven bots | That is 3 rooms a core on this PC. The cost plan assumed 2, so it still holds. With twelve people: not measured yet, step 7 does it |
+| How much is sent to one player during a match | 110 to 140 KB a second | About 30 KB, plus some 3 KB of addresses on the envelopes. The aim was under 30 |
+| How much is sent when you join | 12 MB, the whole room; 2.2 MB squeezed | About a quarter MB: only what differs from the room on your disk. The room appears within a second even at 150 ms (aim: 2) |
+| How the others move on a bad line | Not possible yet | At 80 and 150 ms with 2 messages in 100 lost: no stops, almost no jumps |
+| Do your shots still count on a bad line | Not possible yet | 80% of the test pilot's shots hit on a clean line, 70 to 77% at 80 and 150 ms |
+| How hard the server works | 4 to 5 of the 16.7 thousandths of a second there are | 8 to 13 for a room with a program of its own, on a PC that also drew two or three games. **That is more than the cost plan assumed (2 rooms a core).** Step 7 measures it properly, and there is room to make it lighter |
+| When somebody joins | - | The server stands still for about a tenth of a second. The others glide through it |
 
 ## How it is tested without servers or money
 - **One server program without a window, and several copies of the game**, all hidden on this PC. Three full copies at once is the most this PC takes today,
@@ -76,15 +79,15 @@ keeps every player's save under their Steam number.
 ## The steps
 | Step | Done when | My guess |
 |---|---|---|
-| **1. Two programs.** The server half runs on its own, the game connects to it over a real line | A whole match through the line, and every test we have today still passes | 1 to 2 days |
-| **2. More people.** Joining late, leaving, dropping out, bots giving up their seats | Three copies and nine bots play a match to the end and into the next | 1 to 2 days |
-| **3. Bad internet.** Squeezing, delay, lost messages, one clock for all | The numbers above are met. ★ **You fly it at 80 and say yes** | 1 to 2 days |
+| **1. Two programs.** The server half runs on its own, the game connects to it over a real line | A whole match through the line, and every test we have today still passes | **Done 2026-12-19** |
+| **2. More people.** Joining late, leaving, dropping out, bots giving up their seats | Three copies and nine bots play a match to the end and into the next | **Done 2026-12-19** |
+| **3. Bad internet.** Squeezing, delay, lost messages, one clock for all | The numbers above are met. ★ **You fly it at 80 and say yes** | Built 2026-12-19; **waits for Alan's flight** (the second button on his desktop, "online test") |
 | **4. The bank.** Saves, purchases, the limit for matches at home | Every nasty test above, and no save is ever lost | 1 day |
 | **5. Rooms and squads of 4.** Finding a room, beginners' rooms, squads with a code | ★ **You OK the picture first.** Then a squad of three stays together for three matches | 1 to 2 days |
 | **6. Voice.** Who hears whom, last words, mute, report, the settings | ★ **His yes to how it works first.** Then the right copies hear the right sound file, and nobody else | 1 to 2 days |
 | **7. A crowd of robots** | We know how many rooms a machine holds, and so the real bill | half a day |
 
-**Together about 6 to 11 days like the last ones.** That is a guess from how long the shop and the port took; after step 1 I will know better. Each step leaves
+**Steps 1 to 3 took one evening, not the 3 to 6 days I guessed.** So the rest is probably quicker than it says too. Each step leaves
 the game playable, and playing alone against bots keeps working the whole time.
 
 ## What we build on
@@ -106,7 +109,7 @@ the game playable, and playing alone against bots keeps working the whole time.
 
 ## What can go wrong
 - **The feel.** You fly on your own PC, so your plane answers at once. What changes is everyone else: they are drawn a little late, as on Roblox today. Step 3 is early on
-  purpose, so we find out before the rest is built.
+  purpose, so we find out before the rest is built. (Built: the others are drawn where they are by now, worked out from their speed and turn, not where they were.)
 - **Cheating.** The server judges every hit, as now. A cheater could still see through walls or aim by machine. Epic's free anti-cheat is for later, before release.
 - **Beta changes coming over later.** The online work sits under the game, in the layer that stands in for Roblox, so the newer beta can be laid on top afterwards.
   The places where the two could meet are few: rooms, saves and the friends' bonus.
