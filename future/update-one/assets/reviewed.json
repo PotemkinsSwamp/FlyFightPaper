@@ -261,7 +261,7 @@
       ],
       "client/PlaneTrails": [
         "742e0d8bb5150d9a2673dd8fd1b5af3446927cee666737c5a350392912df8312",
-        "de63388ced36bbfbc4d133b3967b8e95fea08e8ab86ac870c1964fa1faa486b1",
+        "9cac21a537b29f1b1c81f776d176daf3d2fa14ee1f07285d9c64d71f2805ac50",
         "ModuleScript"
       ],
       "client/RefoldShow": [
@@ -873,7 +873,7 @@
     "Checkmate native skin and credited queen animation": {
       "trial/Checkmate": [
         null,
-        "0b53fe17b9b04dbed30955a56447187c6556119a6649ce7788223dc35852b95f",
+        "afc748f7a08985395a4338a9e22f2c3c606c379928391cad1688be37419ca152",
         "ModuleScript"
       ]
     }
@@ -920,5 +920,5 @@
     "default.project.json": "8645372fde9846e757d207f4be1c3f0abf700ea9cdd924f850eb6ac8e26eceba",
     "serve.project.json": "777d1b93e5452a8cc8a212aeef4bd4a1d600b1d9c3f1eff82a492bed66aece42"
   },
-  "layout": "94af879f7cbed8d8a24aabd69a0fe47cc51e7934e25da07e85a8a9c1a55eb989"
+  "layout": "9655ded39e24e99dc1a92260f77330fbe3c95ecacc182c043159105204e7d252"
 }

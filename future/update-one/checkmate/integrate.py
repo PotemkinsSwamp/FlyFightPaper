@@ -51,11 +51,15 @@ def apply(raw):
         ('    Shredder.clear(model)','    Checkmate.clear(model)\n    Shredder.clear(model)'),
         ('    Shredder.step(t,eye,near)','    Checkmate.step()\n    Shredder.step(t,eye,near)'),
         ('if id=="skin_ink" then\n        Shredder.attach','if id=="skin_crown" then\n        Checkmate.attach(model,fitted,attach,preview)\n    elseif id=="skin_ink" then\n        Shredder.attach')])
+    outlet="Vector3.new(0,-(body.Size.Y*.5-.60),body.Size.Z*.5)"
+    for former in ["Vector3.new(0,-.005,7.175)*(body.Size.Z/14.07)","Vector3.new(0,-.585,8.415)*(body.Size.Z/16.83)"]:
+        if former.encode() in raw:
+            patch('PlaneTrails',outlet,[(former,outlet)])
     patch('PlaneTrails','skin=="skin_crown" and body',[
-        ('    if skin=="skin_ink" and body then','''    if skin=="skin_crown" and body then
-        return frame:PointToObjectSpace(body.CFrame*(Vector3.new(0,-.005,7.175)*(body.Size.Z/14.07)))
+        ('    if skin=="skin_ink" and body then',f"""    if skin=="skin_crown" and body then
+        return frame:PointToObjectSpace(body.CFrame*{outlet})
     end
-    if skin=="skin_ink" and body then''')])
+    if skin=="skin_ink" and body then""")])
     patch('RoundRuntime','SetAttribute("CheckmateHit"',[
         ('   winner.lastFoldPrint=', '''   if winner.model and winner.model:GetAttribute("Skin")=="skin_crown" then
     winner.model:SetAttribute("CheckmateHit",workspace:GetServerTimeNow())

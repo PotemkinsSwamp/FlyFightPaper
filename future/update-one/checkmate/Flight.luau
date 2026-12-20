@@ -1,6 +1,8 @@
--- Native template in Trial. Use the same appearance and cleanup path as other shape skins.
+-- Prebuilt mesh template in Trial. Use the same appearance and cleanup path as other shape skins.
 local Checkmate={shape={pieces={}}}
 local source=script:WaitForChild("CheckmateParts")
+-- Studio preview uses the companion colour atlas from the same mesh revision.
+local previewTexture=source.body.MeshId:gsub("body%.mesh$","Board.png")
 local live={}
 local C=CFrame.new
 local function begins(name,prefix)
@@ -24,13 +26,14 @@ end
 local function copy(p,k)
     local part=p:Clone()
     part.Name="Skin-"..p.Name
+    part.TextureID=previewTexture
     part.Size*=k
     part:SetAttribute("SkinPiece",true)
     return part,C(p.Position*k)*p.CFrame.Rotation
 end
 function Checkmate.attach(model,fit,attach,preview)
     local k=fit.k
-    local pivot=fit.origin*C(0,.20*k,11.27*k)
+    local pivot=fit.origin*C(0,.345*k,11.27*k)
     local s={moving={},bands={},k=k,pivot=pivot,rest=true}
     for _,p in source:GetChildren() do
         local part,rel=copy(p,k)
@@ -45,9 +48,11 @@ function Checkmate.attach(model,fit,attach,preview)
         if begins(p.Name,"Check") or begins(p.Name,"Seat") or begins(p.Name,"Jewel")
             or begins(p.Name,"Stone") or begins(p.Name,"Inlay") or begins(p.Name,"Jet") then
             -- Brighten opposite stones in pairs so a half-turn reads from the chase camera.
-            local delay=if moves then -.45+((tonumber(p.Name:match("%d+"))-1)%4)*.067 else math.abs(p.Position.X)*.036
+            local index=tonumber(p.Name:match("%d+"))
+            local delay=if moves then -.45+(index-1)*.067 else 0
+            if begins(p.Name,"Check") then delay=.045+(index-1)*.048 end
             if begins(p.Name,"Stone") then delay=.085 end
-            table.insert(s.bands,{p=part,delay=delay,color=part.Color,material=part.Material})
+            table.insert(s.bands,{p=part,delay=delay,color=part.Color,material=part.Material,texture=part.TextureID})
         end
     end
     if preview then return end
@@ -85,12 +90,17 @@ function Checkmate.step()
         for _,b in s.bands do
             local age=t-.518-b.delay
             if age>=0 and age<.245 then
-                if not b.lit then b.lit=true b.p.Material=Enum.Material.Neon end
-                b.p.Color=b.color:Lerp(jade,1-ease(age/.245))
+                if not b.lit then
+                    b.lit=true
+                    b.p.TextureID=""
+                    b.p.Material=Enum.Material.Neon
+                end
+                b.p.Color=jade:Lerp(Color3.fromRGB(8,67,43),ease(age/.245))
             elseif b.lit then
                 b.lit=false
                 b.p.Color=b.color
                 b.p.Material=b.material
+                b.p.TextureID=b.texture
             end
         end
         if t>=.815 and s.nextHit then
@@ -115,7 +125,10 @@ function Checkmate.icon(parent)
     cam.CFrame=CFrame.lookAt(Vector3.new(21,17,-15),Vector3.new(0,0,9.6))
     cam.Parent=v
     v.CurrentCamera=cam
-    for _,p in source:GetChildren() do p:Clone().Parent=v end
+    for _,p in source:GetChildren() do
+        local part=copy(p,1)
+        part.Parent=v
+    end
     v.Parent=parent
 end
 return Checkmate

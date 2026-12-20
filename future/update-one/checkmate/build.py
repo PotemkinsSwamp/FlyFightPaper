@@ -1,145 +1,296 @@
-"""Build an inert native Roblox template for the local ThreeMaps binder."""
-from math import sin, cos, pi, hypot
-from collections import Counter
+"""Checkmate. Offline Roblox mesh authoring in nose-first stud coordinates."""
 from pathlib import Path
-import json
+from math import pi,sin,cos
+import struct, json, hashlib
+from collections import defaultdict
 import numpy as np
 
-def template():
-    spec=json.loads(Path(__file__).with_name("map.json").read_text())
-    parts=[]
-    counts=Counter()
-    unit=np.eye(3)
-    def put(name,at,size,color,axes=unit,kind="Part",shape=1,metal=False):
-        assert min(size)>.004 and abs(np.linalg.det(axes)-1)<1e-5, (name,size,axes)
-        counts[name]+=1
-        if name!="body":name+=str(counts[name])
-        def fields(keys,values):
-            return ''.join('<%s>%.8g</%s>'%(a,v,a) for a,v in zip(keys,values))
-        frame=fields('XYZ',at)+fields(['R%d%d'%(i,j) for i in range(3) for j in range(3)],axes.flatten())
-        parts.append(f'<Item class="{kind}" referent="CheckmatePart{len(parts)}"><Properties>'
-            f'<string name="Name">{name}</string><CoordinateFrame name="CFrame">{frame}</CoordinateFrame>'
-            f'<Vector3 name="size">{fields("XYZ",size)}</Vector3>'
-            f'<Color3uint8 name="Color3uint8">{0xff000000+int(color,16)}</Color3uint8>'
-            f'<token name="Material">{1088 if metal else 272}</token>'
-            f'<float name="Reflectance">{.075 if metal else .02}</float>'
-            '<bool name="Anchored">true</bool><bool name="CanCollide">false</bool>'
-            '<bool name="CanTouch">false</bool><bool name="CanQuery">false</bool>'
-            '<bool name="Massless">true</bool><token name="TopSurface">0</token><token name="BottomSurface">0</token>'
-            +(f'<token name="shape">{shape}</token>' if kind=="Part" else '')+'</Properties></Item>')
-    black,ebony,gold,light,deep,ivory,green,gem="19191c","343033","f2af32","ffda68","975012","ffe6b9","005638","00ad60"
-    def turn(a):
-        return np.array([[cos(a),0,sin(a)],[0,1,0],[-sin(a),0,cos(a)]])
-    def strip(name,a,b,w,h,col,metal=True):
-        x,y,z=a;u,v,s=b
-        assert y==v
-        put(name,((x+u)/2,y,(z+s)/2),(w,h,hypot(x-u,z-s)),col,turn(np.arctan2(u-x,s-z)),metal=metal)
-    def triangle(name,pts,t,col,metal=False):
-        # Split at the altitude onto the longest side, preserving right triangles.
-        P=np.array(pts,dtype=float)
-        i=max(range(3),key=lambda j:np.linalg.norm(P[j-1]-P[j-2]))
-        a,b,c=P[i],P[i-1],P[i-2]
-        foot=b+(c-b)*np.dot(a-b,c-b)/np.dot(c-b,c-b)
-        h=np.linalg.norm(a-foot)
-        if h<.006:return
-        y=(a-foot)/h
-        for end in (b,c):
-            w=np.linalg.norm(foot-end)
-            if w<.006:continue
-            z=(foot-end)/w
-            put(name,(a+end)/2,(t,h,w),col,np.column_stack((np.cross(y,z),y,z)),kind="WedgePart",metal=metal)
-    def right(name,a,b,c,t,col,metal=False):
-        # a = square corner. b and c sit on the legs.
-        y=np.subtract(b,a);z=np.subtract(a,c)
-        h,w=np.linalg.norm(y),np.linalg.norm(z)
-        y=y/h;z=z/w
-        put(name,np.add(b,c)/2,(t,h,w),col,np.column_stack((np.cross(y,z),y,z)),kind="WedgePart",metal=metal)
-    # Small folded keel, flat seat on the centre ridge and a capped point.
-    put('body',(0,-.545,9.655),(1.82,1.25,14.07),black)
-    for d in (-1,1):
-        # A folded bevel rolls the flat deck down to the gold side seams.
-        right('Chamfer',(.909*d,.07,10.48),(1.232*d,.07,10.48),(.909*d,.098,10.48),12.4,'393433')
-        put('Shoulder',(1.083*d,-.178,10.475),(.354,.5,12.45),'242125')
-        right("Collar",(.91*d,-.178,4.25),(1.26*d,-.178,4.25),(.91*d,-.178,2.62),.5,'242125')
-        right('Point',(0,-.265,2.66),(.91*d,-.265,2.66),(0,-.265,0),.69,gold,True)
-        strip('Fold',(d*.028,.087,.14),(d*.028,.087,10.42),.05,.024,light if d==1 else deep)
-        strip('Rail',(d*1.23,.08,4.25),(d*1.23,.08,16.76),.07,.038,gold)
-        strip('Rail',(d*.90,.08,2.64),(d*1.23,.08,4.25),.07,.038,gold)
-        for b in (-1,1):
-            for name,w,l,mid,h,cl in [('Bezel',.66,1.89,.114,.07,gold),('Stone',.57,1.68,.19,.12,
-                {(1,1):'005b37',(1,-1):'00aa5b',(-1,1):'008747',(-1,-1):'5fdb88'}[d,b])]:
-                right(name,(0,mid,7.4),(d*w,mid,7.4),(0,mid,7.4+b*l),h,cl,name=='Bezel')
-    # Checkerboard faces clipped against the leading edge. No transparent decals.
-    tip=spec['starter']['wing_tip_x']; reach=tip-1.10
-    slope=9.89/reach
-    for d in (-1,1):
-        def uv(x,s,h):return [d*(1.1+x),h-.12*x/reach,s]
-        def face(name,a,b,c,h,t,col,metal=False):
-            right(name,uv(*a,h),uv(*b,h),uv(*c,h),t,col,metal)
-        face("Edge",(0,14.14),(reach,14.14),(0,4.25),-.108,.184,green)
-        face("Board",(0,14.14),(reach,14.14),(0,4.25),-.014,.028,ivory)
-        for i in range(5):
-            for j in range(7):
-                if (i+j)%2:continue
-                a,b=1.45*i,min(1.45*(i+1),reach)
-                s=14.14-1.45*j
-                end=max(4.25,s-1.45)
-                b=min(b,(s-4.25)/slope)
-                if b<=a+.005:continue
-                mid=max(a,min(b,(end-4.25)/slope))
-                def tile(x,u,p,q):
-                    if min(u-x,p-q)<.005:return
-                    angle=-d*np.arctan(.12/reach)
-                    rot=np.array([[cos(angle),-sin(angle),0],[sin(angle),cos(angle),0],[0,0,1]])
-                    put("Check",uv((x+u)/2,(p+q)/2,-.002),((u-x)/cos(angle),.02,p-q),ebony,rot)
-                tile(a,mid,s,end)
-                top=4.25+b*slope
-                tile(mid,b,s,top)
-                if b-mid>.006:
-                    face("Check",(mid,top),(b,top),(mid,4.25+mid*slope),-.002,.02,ebony)
-        # Edges follow the same slight dihedral as the board.
-        for a,b in [((0,4.25),(reach,14.14)),((0,14.14),(reach,14.14))]:
-            A,B=np.array(uv(*a,-.012)),np.array(uv(*b,-.012))
-            z=(B-A)/np.linalg.norm(B-A);u=np.cross([0,1,0],z);u/=np.linalg.norm(u)
-            put("Band",(A+B)/2,(.057,.074,np.linalg.norm(B-A)),gold,np.column_stack([u,np.cross(z,u),z]),metal=True)
-        face("Tip",(reach-.96,14.14),(reach,14.14),(reach-.96,13.22),-.086,.22,gold,True)
-        # Two vertical swept rook fins. Each rail carries three teeth.
-        put("Shelf",(1.26*d,-.19,15.25),(.58,.18,2.22),green)
-        put("ShelfBand",(1.535*d,-.111,15.25),(.04,.04,2.22),gold,metal=True)
-        def slab(name,x,t,y,h,front,back,sweep,col,metal=False):
-            a=front+sweep
-            put(name,(x*d,y+h/2,(a+back)/2),(t,h,back-a),col,metal=metal)
-            right(name,(x*d,y,a),(x*d,y+h,a),(x*d,y,front),t,col,metal)
-            right(name,(x*d,y+h,back),(x*d,y,back),(x*d,y+h,back+sweep),t,col,metal)
-        slab("Fin",1.18,.16,-.12,1.10,13.26,16.10,.62,black)
-        slab("Inlay",1.18,.165,.07,.78,13.58,16.03,.44,green)
-        for z in [13.26,16.10]:
-            put("Rim",(1.18*d,.43,z+.31),(.17,1.26,.054),gold, np.array([[1,0,0],[0,cos(.513),-sin(.513)],[0,sin(.513),cos(.513)]]),metal=True)
-        put("Parapet",(1.18*d,.946,15.30),(.19,.072,2.84),gold,metal=True)
-        for z in [14.28,15.30,16.32]:
-            put("Tooth",(1.18*d,1.10,z),(.20,.28,.68),gold,metal=True)
-    # The gold octagon has four cut corners. Black and gold turned layers share one pivot.
-    put("Seat",(0,.14,11.27),(1.72,.12,.94),gold,metal=True)
-    for d in [-1,1]:
-        put("Seat",(0,.14,11.27+d*.68),(.86,.12,.43),gold,metal=True)
-        for e in [-1,1]:
-            right('Seat',(.43*e,.14,11.27+d*.47),(.86*e,.14,11.27+d*.47),(.43*e,.14,11.27+d*.90),.12,gold,True)
-    def disk(name,y,r,h,col,metal=False):
-        put(name,(0,y,11.27),(h,r*2,r*2),col,np.array([[0,-1,0],[1,0,0],[0,0,1]]),shape=2,metal=metal)
-    for y,r,h,col in [(.245,.69,.09,black),(.32,.663,.07,gold),(.38,.60,.06,light),(.432,.533,.056,gold),
-                     (.497,.48,.074,black),(.55,.435,.04,gold),(.606,.395,.075,black),(.687,.342,.09,black),
-                     (.802,.29,.15,black),(.889,.378,.05,black),(.935,.48,.06,black),(.977,.448,.032,gold),
-                     (1.015,.411,.045,black),(1.087,.348,.115,black),(1.175,.412,.085,black),(1.258,.475,.09,black),
-                     (1.317,.519,.06,black),(1.37,.55,.06,gold)]:
-        disk('Queen',y,r,h,col,col in [gold,light])
+root=Path(__file__).resolve().parent
+spec=json.loads((root/'map.json').read_text())
+out=root.parents[3]/'Vault'/'Checkmate'/'Art'
+palette=['ebony','shadow','gold','light','brass','green','jade','leaf','glint','check','ivory','felt']
+group=defaultdict(list)
+
+def unit(x):
+    return x/np.maximum(np.linalg.norm(x,axis=-1,keepdims=True),1e-9)
+
+def uv(mat,v,n):
+    x,y,z=v
+    if mat in ('top','reverse'):
+        return ((z-3.25)*68+25, (abs(x)-.8)*69+(528 if mat=='reverse' else 21))
+    if mat=='check':
+        return 780+(z-3)*20,511+abs(x)*5.6
+    if mat=='stamp':
+        return (908+np.clip(x,-.72,.72)*143,861-np.clip(z-10,-.95,.95)*143)
+    # A broad painted bounce across the curved metal and turned ebony remains
+    # readable in the unlit hangar view. Local normals, never screen coordinates.
+    row=palette.index(mat)
+    h=(.61*n[0]+.16*n[2]+.31*n[1])
+    if mat=='ebony':
+        # Continuous vertical sheen on the turned stem, independent of ring count.
+        return 898+100*n[0],30+16*sin(1.8*y+z)
+    if mat in ('gold','light','brass'):
+        h=.49*n[0]+.25*n[1]+.24*n[2]+.21*sin(2.6*x+z*4)
+    return (898+101*np.clip(h+.13*sin(2*z+x),-1,1),32+row*56+17*sin(z*.53+y+x))
+
+def solid(name,rings,paint,first,last,smooth=0):
+    """Closed section strip. Orient the entire shell, sharing shading only across shallow bends."""
+    a=np.array(rings,float);L,N,_=a.shape
+    v=a.reshape((-1,3));faces=[];materials=[]
+    def add(i,j,k,m):
+        faces.append((i,j,k));materials.append(m)
+    for b in range(L-1):
+        for j in range(N):
+            u=b*N+j;w=b*N+(j+1)%N
+            m=paint(b,j) if callable(paint) else paint
+            add(u,w,w+N,m);add(u,w+N,u+N,m)
+    e=(L-1)*N
+    for j in range(1,N-1):
+        add(0,j+1,j,first);add(e,e+j,e+j+1,last)
+    f=np.array(faces)
+    p,q,r=v[f].transpose((1,0,2))
+    normals=np.cross(q-p,r-p)
+    volume=(normals*p).sum()/6
+    assert abs(volume)>1e-10 and min(np.linalg.norm(normals,axis=1))>1e-10,(name,volume)
+    if volume<0:f=f[:,::-1];normals=-normals
+    fn=unit(normals)
+    owners=defaultdict(set)
+    for face,n in zip(f,fn):
+        for i in face:owners[i].add(tuple(n.round(6)))
+    for face,n,m in zip(f,fn,materials):
+        vs=[]
+        for i in face:
+            nn=unit(np.sum([w for w in owners[i] if np.dot(w,n)>smooth],axis=0)) if smooth else n
+            vs.append((v[i],nn,np.array(uv(m,v[i],nn))/1024))
+        group[name].append(vs)
+
+def roundpart(name,profile,colors,at=(0,0,11.27),segments=24,axis=1,phase=0,smooth=.64):
+    rings=[]
+    for h,r in profile:
+        row=[]
+        for a in np.arange(segments)*2*pi/segments+phase:
+            p=[r*cos(a),h,r*sin(a)]
+            if axis==2:p=[p[0],p[2],p[1]]
+            row.append(np.array(at)+p)
+        rings.append(row)
+    if isinstance(colors,str):colors=[colors]*(len(profile)-1)
+    assert len(colors)==len(profile)-1
+    solid(name,rings,lambda b,j:colors[b],colors[0],colors[-1],smooth)
+
+def ball(name,c,r,col,n=8):
+    roundpart(name,[(r*sin(t),r*cos(t)) for t in [-1.40,-.78,0,.78,1.40]],col,c,n,smooth=.32)
+
+def queen():
+    # A single curved contour follows the five widths of the approved queen.
+    q=[(.195,.575),(.211,.636),(.25,.67),(.314,.661),(.363,.617),(.395,.537),
+       (.421,.476),(.452,.444),(.466,.459),(.503,.455),(.519,.424),(.56,.411),
+       (.67,.352),(.805,.298),(.918,.271),(1.02,.273),(1.105,.297),(1.19,.34),
+       (1.245,.403),(1.28,.44),(1.324,.45),(1.385,.425),(1.46,.348),(1.519,.222),
+       (1.536,.062),(1.587,.056)]
+    cols=['ebony']*(len(q)-1)
+    for i,col in {1:'shadow',2:'ebony',6:'shadow',7:'brass',8:'gold',9:'light',18:'brass',19:'gold',20:'light',24:'gold'}.items():cols[i]=col
+    # Keep a round, weighted foot, lengthen the concave neck and leave
+    # the beads spherical. The stem carries most of the added height.
+    def level(y):
+        return np.interp(y,[.195,.504,.918,1.28,1.536,1.587],[.337,.702,1.323,1.931,2.278,2.353])
+    q=[(level(y),r*np.interp(y,[.195,.504,.918,1.28,1.587],[1.06,1.08,1.04,1.065,1.1])) for y,r in q]
+    roundpart('Queen1',q,cols,segments=22)
+    ball('Queen1',(0,2.427,11.27),.103,'ebony',12)
+    # An actual hollow, scalloped coronet. Each crest meets its bead.
+    rings=[]
+    for h,r,dy,dr in [(1.28,.425,0,0),(1.331,.477,0,0),(1.352,.48,.197,.05),
+                       (1.361,.468,.196,.049),(1.345,.446,.194,.051),(1.304,.411,0,0)]:
+        ring=[]
+        for a in np.arange(48)*pi/24:
+            wave=(1-.5*(1-cos(8*a)))**2
+            width=(r+dr*wave)*1.065
+            ring.append([width*cos(a),level(h+dy*wave),11.27+width*sin(a)])
+        rings.append(ring)
+    # Bottom closure through the hidden cup. No flat surface across the scallops.
+    solid('Queen1',rings,lambda b,j:['gold','gold','light','gold','brass'][b],'brass','brass',.75)
     for i in range(8):
         a=i*pi/4
-        def radial(x,y,z):return np.array([0,y,11.27])+turn(a)@np.array([x,0,z])
-        for d in [-1,1]:
-            right('Queen',radial(0,1.39,.5),radial(.21*d,1.39,.5),radial(0,1.69,.5),.07,gold,True)
-        put('Queen',radial(0,1.68,.5),(.12,)*3,light,shape=0,metal=True)
-        put('Jewel',radial(0,1.46,.542),(.124,.129,.035),gem,turn(a)@np.array([[.8,-.6,0],[.6,.8,0],[0,0,1]]))
-    for name,r,z,depth,col in [('Socket',.60,16.57,.46,gold),('Bore',.49,16.79,.045,black),('Core',.404,16.804,.032,green),('Jet',.285,16.813,.034,gem)]:
-        put(name,(0,-.55,z),(depth,2*r,2*r),col,turn(-pi/2),shape=2,metal=name=='Socket')
-    assert counts["Tooth"]==6 and counts["body"]==1
-    return ''.join(parts)
+        ball('Jewel'+str(1+i%4),(.56*cos(a),level(1.553),11.27+.56*sin(a)),.062,'light')
+
+def spine():
+    # V-folded bottom, rounded shoulders, twin gold pinstripes. Final section
+    # reduces to the nozzle. Shell footprints include the entire gold cap.
+    stations=[(0,.004,.001,-.006),(2.38,.625,.107,-.35),(2.42,.635,.11,-.36),
+              (3.25,.84,.154,-.45),(5.5,.961,.216,-.664),(9.15,1.053,.241,-.90),
+              (10.85,1.11,.242,-.97),(12.26,1.12,.24,-1.015),(14.14,1.09,.22,-1.091),
+              (15.55,.835,.132,-1.126),(16.48,.576,.012,-1.11)]
+    rows=[]
+    for s,w,h,low in stations:
+        edge=h*.758
+        side=[(0,h),(.034*w,h-.06*edge),(.09*w,h-.29*edge),(.69*w,h-.86*edge),(.944*w,h-1.25*edge),
+              (w,h-1.57*edge),(.99*w,low*.34),(.91*w,low*.43),(.87*w,low*.465),
+              (.42*w,low*.85),(.12*w,low*.972),(0,low)]
+        if s>=14.14:
+            t=np.interp(s,[14.14,15.55,16.48],[.13,.49,1.])
+            side=[((1-t)*x+t*.563*sin(pi*i/11),(1-t)*y+t*(-.55+.563*cos(pi*i/11))) for i,(x,y) in enumerate(side)]
+        rows.append([[x,y,s] for x,y in side]+[[-x,y,s] for x,y in side[-2:0:-1]])
+    def shell(b,j):
+        i=min(j,21-j)
+        if b<2:return ['light','light','gold','light','gold','brass','brass','gold','gold','gold','light'][i]
+        return ['gold','shadow','ebony','ebony','gold','green','green','gold','ebony','ebony','ebony'][i] if not (i>=8) else 'stamp'
+    solid("body",rows,shell,'light','shadow',.91)
+    roundpart('body',[(16.31,.557),(16.45,.60),(16.76,.60),(16.83,.569),(16.83,.51),(16.76,.485),(16.49,.463)],
+              ['ebony','ebony','gold','light','gold','green'],(0,-.55,0),20,axis=2)
+    roundpart('Jet',[(16.51,.442),(16.54,.452)],'jade',(0,-.55,0),16,axis=2)
+    # Octagonal plinth
+    rings=[]
+    for y,w,l in [(.026,.78,.81),(.146,.86,.90),(.296,.815,.86),(.345,.744,.806)]:
+        rings.append([(w*cos(a)/cos(pi/8),y,11.27+l*sin(a)/cos(pi/8)) for a in np.arange(8)*pi/4+pi/8])
+    solid('body',rings,lambda b,j:('brass','gold','light')[b],'brass','gold')
+    def diamond(name,rows,cols):
+        rings=[]
+        for y,w,l in rows:
+            rings.append([(0,y,7.4-l),(w,y,7.4),(0,y,7.4+l),(-w,y,7.4)])
+        solid(name,rings,lambda b,j:cols[b][j],'brass',cols[-1][0])
+    diamond('body',[(.033,.63,1.85),(.225,.66,1.89),(.267,.619,1.82)],
+            [['brass','gold','gold','gold'],['light','gold','light','gold']])
+    diamond('Stone',[(.254,.57,1.68),(.368,.326,1.025),(.465,.028,.59)],
+            [['jade','green','green','leaf'],['glint','green','jade','leaf']])
+
+def wings():
+    from shapely.geometry import Polygon,box
+    T=spec['starter']['wing_tip_x']
+    a,b,c=(.80,3.25),(T,14.14),(.80,14.14)
+    def y(x):return -.51*(x-.80)/(T-.80)
+    for d in [-1,1]:
+        def plate(name,points,levels,edge,bottom,top):
+            rings=[[(d*x,y(x)+h,s) for x,s in row] for row,h in zip(points,levels)]
+            solid(name,rings,edge,bottom,top)
+        outline=np.array([a,b,c])
+        inner=outline.copy()
+        inner[0]+=(0,.118);inner[1]-=(.113,.044);inner[2]-=(0,.044)
+        plate('body',[inner,outline,outline,inner],[-.145,-.094,-.04,0],
+              lambda b,j:['gold','green','gold'][b],'reverse','top')
+        # The gold tips fold over the two faces. The cap intersects the edge rail.
+        tip=[(T-.61,13.16),(T,14.14),(T-1.04,14.14)]
+        inset=[(T-.616,13.22),(T-.087,14.11),(T-.995,14.11)]
+        plate('body',[inset,tip,tip,inset],[-.165,-.144,.012,.031],
+              lambda b,j:['light','gold','light'][b],'gold','gold')
+        for i in range(5):
+            for j in range(8):
+                if (i+j)%2:continue
+                x=.90+i*1.45;s=14.10-j*1.45
+                p=Polygon(inner).intersection(box(x,s-1.45,x+1.45,s))
+                if p.area<.002:continue
+                tile=list(p.exterior.coords[:-1])
+                plate("Check"+str(i+1),[tile,tile],[-.015,.007],'check','check','check')
+        # Blend the fin roots into the hull. Each section pinches down toward
+        # the nozzle, with a fine gold crease instead of a square step at the end.
+        shoulder=[]
+        for z,x,h in [(13.38,1.13,.12),(14.07,1.27,.16),(14.8,1.18,.16),
+                      (15.50,1.065,.14),(15.74,.974,.115),(16.00,.79,.085),(16.27,.54,.025)]:
+            shoulder.append([(d*u,v,z) for u,v in [(.34,h-.11),(x*.76,h-.046),
+                (x-.078,h),(x-.026,h-.014),(x,h-.06),(x-.044,h-.086),
+                (x*.71,-.185),(.34,-.31)]])
+        solid('body',shoulder,lambda b,j:['ebony','green','gold','gold','green','green','ebony','shadow'][j],
+              'ebony','ebony',.88)
+        # Raked vertical stabilisers. The leading and trailing edges converge
+        # slightly at the top. Flare the outside edge away from the crown.
+        def panel(name,points,t,skin,trim,bevel=.015):
+            def side(offset,shrink):
+                c=np.mean(points,axis=0)
+                vs=[]
+                for z,h in points:
+                    z,h=c+(np.array([z,h])-c)*(1-shrink)
+                    x=1.105-.102*(z-14.12)+.113*h+offset
+                    vs.append((x*d,h,z))
+                return vs
+            solid(name,[side(-t,bevel),side(-t*.68,0),side(t*.68,0),side(t,bevel)],
+                  lambda b,j:trim if j!=2 else 'light',skin,skin)
+        panel('body',[(13.03,.018),(15.64,.025),(16.37,1.736),(14.24,1.635)],.068,'ebony','gold')
+        panel('Inlay',[(13.29,.215),(15.54,.22),(16.125,1.546),(14.285,1.466)],.071,'green','shadow')
+        # Three bevelled battlements on each fin. Individual bases follow the rail.
+        def edge(u,h):
+            return 14.20+2.18*u+(.70-.33*u)*(h-1.63),h+.105*u
+        panel('body',[edge(0,1.56),edge(1,1.56),edge(1,1.672),edge(0,1.672)],.076,'gold','gold')
+        for i in range(3):
+            u=i*.377
+            panel('body',[edge(u,1.646),edge(u+.246,1.646),edge(u+.246,1.915),
+                          edge(u+.22,1.94),edge(u+.035,1.94),edge(u,1.89)],.077,'gold','gold',.043)
+
+def export(name,faces):
+    rows=[];idx=[];refs={}
+    for f in faces:
+        p,n,uv=[np.stack(c) for c in zip(*f)]
+        assert np.min(uv)>0 and np.max(uv)<1,(name,uv)
+        e,t=p[1:]-p[0];s,v=uv[1:]-uv[0]
+        det=s[0]*v[1]-s[1]*v[0]
+        face=[]
+        for i,q in enumerate(n):
+            tang=(v[1]*e-s[1]*t)*np.sign(det)
+            tang-=q*np.dot(q,tang)
+            if np.linalg.norm(tang)<1e-6:tang=np.cross(q,[1,0,0] if abs(q[0])<.9 else [0,1,0])
+            row=(*p[i],*q,*uv[i],*np.round(127*unit(tang)),127 if det>0 else -127)
+            if row not in refs:
+                refs[row]=len(rows)
+                rows.append(row)
+            face.append(refs[row])
+        idx.append(face)
+    v=np.array(rows)
+    low=v[:,:3].min(0);high=v[:,:3].max(0);center=(low+high)/2
+    v[:,:3]-=center
+    with (out/(name+'.mesh')).open('wb') as fp:
+        fp.write(b'version 2.00\n'+struct.pack('<HBBII',12,36,12,len(v),len(faces)))
+        for a in v:fp.write(struct.pack('<8f4b',*a[:8],*map(int,a[8:])))
+        fp.write(np.array(idx,'<u4').tobytes())
+    return dict(center=center.round(6).tolist(),size=(high-low).round(6).tolist(),triangles=len(faces))
+
+def assemble():
+    import runpy
+    group.clear()
+    out.mkdir(parents=True,exist_ok=True)
+    queen();spine();wings()
+    pieces={k:export(k,t) for k,t in group.items()}
+    runpy.run_path(str(root/'finish.py'))['paint'](out,palette,spec)
+    key=hashlib.sha256()
+    for n in sorted([name+'.mesh' for name in pieces]+['Board.png','Satin.png','Metal.png']):
+        key.update((out/n).read_bytes())
+    manifest=dict(pieces=pieces,folder=key.hexdigest()[:12])
+    (out/'model.json').write_text(json.dumps(manifest,indent=2))
+    print('Triangles',sum(d['triangles'] for d in pieces.values()),'in',len(pieces),'MeshParts')
+    return manifest
+
+def template():
+    data=assemble()
+    uri='rbxasset://textures/checkmate_flighttest/'+data['folder']+'/'
+    def props(keys,values):
+        return ''.join('<%s>%.8g</%s>'%(a,v,a) for a,v in zip(keys,values))
+    def content(key,file):
+        return f'<Content name="{key}Content"><uri>{uri+file}</uri></Content>'
+    result=[]
+    for name,piece in data['pieces'].items():
+        xyz=props('XYZ',piece['size'])
+        cf=props('XYZ',piece['center'])+props(['R%d%d'%(i,j) for i in range(3) for j in range(3)],np.eye(3).flatten())
+        result.append(f'<Item class="MeshPart" referent="CheckmatePart{name}"><Properties>'
+            f'<string name="Name">{name}</string><CoordinateFrame name="CFrame">{cf}</CoordinateFrame>'
+            f'<Vector3 name="size">{xyz}</Vector3><Vector3 name="InitialSize">{xyz}</Vector3>'
+            '<Color3uint8 name="Color3uint8">4294967295</Color3uint8><token name="Material">272</token>'
+            '<bool name="Anchored">true</bool><bool name="CanCollide">false</bool>'
+            '<bool name="CanTouch">false</bool><bool name="CanQuery">false</bool>'
+            '<bool name="Massless">true</bool><token name="CollisionFidelity">1</token>'
+            +content('Mesh',name+'.mesh')+'</Properties></Item>')
+    return ''.join(result)
+
+if __name__=='__main__':
+    import argparse,shutil
+    cli=argparse.ArgumentParser()
+    cli.add_argument('--studio',type=Path,help='Local Studio executable for a FlightTest preview')
+    args=cli.parse_args()
+    data=assemble()
+    if args.studio:
+        binary=args.studio.resolve(strict=True)
+        assert binary.name.lower()=='robloxstudiobeta.exe'
+        folder=binary.parent/'content/textures/checkmate_flighttest'/data['folder']
+        folder.mkdir(exist_ok=True,parents=True)
+        for fn in [p+'.mesh' for p in data['pieces']]+['Board.png']:
+            target=folder/fn
+            if target.exists():
+                assert target.read_bytes()==(out/fn).read_bytes(),fn
+            else:
+                shutil.copyfile(out/fn,target)
+        print('Staged',folder)

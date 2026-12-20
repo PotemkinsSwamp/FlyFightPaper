@@ -2,7 +2,7 @@
 
 ## Since Alan last checked
 
-- [Checkmate](../docs/playtests/2026-12-20-checkmate.md) is saved and playable. The latest pre-beta changes are ahead of the saved comparison again. Keep these changes separate until the next refresh.
+- [Checkmate](../docs/playtests/2026-12-20-checkmate.md#taller-queen-and-underside) is saved in ThreeMaps with a local draft mesh and print. Upload after playable approval. The latest pre-beta changes are ahead of the saved comparison again. Keep these changes separate until the next refresh.
 
 - [17 skin prints](../docs/playtests/2026-12-18-looks-prints.md#december-20-skin-prints) are uploaded and checked in ThreeMaps on desktop and simulated phone. The new prints are confined to Looks.
 
@@ -28,7 +28,7 @@
 
 ## Waiting on Alan
 
-- Fly Checkmate and use Test > Fold a bot. Check the low queen and the green wave.
+- Fly Checkmate and use Test > Fold a bot. Check the taller queen, swept tail and green underside.
 
 - Try the plane clipboard and the reward marker at your desk on a phone. Confirm the weekly deal in Shop matches Looks.
 - Try the three maps and watch the desk return, winner announcement and handoff into the next room. Compare the lab entrance and the return to Snow Day.

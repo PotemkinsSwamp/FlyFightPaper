@@ -1,6 +1,8 @@
 # Latest FlyFightPaper handoffs
 
-START HERE for [Checkmate](handoff-2026-12-20-update-one-lane-checkmate.md).
+START HERE for [Taller Checkmate](handoff-2026-12-20-update-one-lane-checkmate-rebuild.md).
+
+Previous [Checkmate](handoff-2026-12-20-update-one-lane-checkmate.md).
 
 Previous [Illustrated skin cards in Looks](handoff-2026-12-20-update-one-lane-skin-prints.md).
 
