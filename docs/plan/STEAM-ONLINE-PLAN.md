@@ -1,6 +1,6 @@
 # Steam: playing online (how it would work)
 
-2026-12-20. **Steps 1 to 4 are built and tested, and Alan flew it at 80 ms: "yes it still feels like our game". The rest waits for his go, step by step**
+2026-12-20. **Steps 1 to 5 are built and tested: rooms, squads of four, a bad line, saves in our own bank. Alan flew it at 80 ms: "yes it still feels like our game". The rest waits for his go, step by step**
 ([his answers](../decisions/2026-12-19-steam-online-play-squads-and-voice.md)). No money is spent. Renting servers stays where he put it, [at launch](STEAM-PLAN.md#4-real-servers).
 
 ## In short
@@ -19,9 +19,10 @@
 4. **Your name** is your Steam name, over your plane and in the standings.
 
 ## Squads
-The Roblox invites are gone from the Steam game, and Alan asked for "a squad or party system ... I don't know, something". This is my idea of it:
+**Built 2026-12-20**, with [the one-sheet picture he picked](../decisions/2026-12-20-steam-squad-on-one-sheet.md).
+The Roblox invites are gone from the Steam game, and Alan asked for "a squad or party system ... I don't know, something":
 
-1. **On the main menu**, where the old invite note hung, are four school photos: yours and three empty ones. Click an empty one and your Steam friends list
+1. **On the main menu**, where the old invite note hung, is a sheet with four school photos: yours and three empty ones. Click an empty one and your friends list
    opens. The friend gets a note in their game, "Pilot wants you in their squad", with Yes and No. Until they answer, their place says "Asked...".
    A yes, and their student's photo appears, with their name and level.
 2. **Ready, then Play.** The one who started the squad is its leader (a gold star). For the others the Play button says Ready, and a green tick shows on their
@@ -34,7 +35,14 @@ The Roblox invites are gone from the Steam game, and Alan asked for "a squad or 
 6. **The +10% Paper** for flying with a friend comes back, for squad members in your room.
 7. **Talking:** your squad hears you, also between rounds ([voice](#voice)).
 
-The picture for the menu gets its own concept from Astra for his OK before I build the screen (drawn 2026-12-20).
+**How it is kept:** the teller, the program that watches over saves at home, also knows every squad and every room. A player's game only says what it wants ("invite Max", "ready"); who is in which
+squad, what level somebody has and which room they get is decided there. Nobody can guess a code (five wrong ones a minute, then it waits), and an invite is over after two minutes.
+
+**Where Play takes you:** into the fullest room that has seats for all of you, beginners among themselves. With somebody in the squad who is no beginner, all go to the others' rooms. Going there
+takes about a second and a half in the same window. Whoever outgrows the beginners' rooms moves on after the round by itself, unless they fly with a squad. If a room dies you are back in the menu, still in your
+squad, with what you earned.
+
+**Until there is a Steam account** your friends are the people you have flown with, and the code works with anybody. Steam's own list takes that place then.
 
 ## Voice
 Alan: "There should be voice at launch", with the ideas Roblox didn't allow.
@@ -116,12 +124,12 @@ Known weak spot: the game is free, so somebody banned can come back with a new a
 | **2. More people.** Joining late, leaving, dropping out, bots giving up their seats | Three copies and nine bots play a match to the end and into the next | **Done 2026-12-19** |
 | **3. Bad internet.** Squeezing, delay, lost messages, one clock for all | The numbers above are met. ★ **You fly it at 80 and say yes** | **Done 2026-12-19**, his yes the same night |
 | **4. The bank.** Saves, purchases, the limit for matches at home | Every nasty test above, and no save is ever lost | **Done 2026-12-20** |
-| **5. Rooms and squads of 4.** Finding a room, beginners' rooms, squads with a code | ★ **You OK the picture first.** Then a squad of three stays together for three matches | 1 to 2 days |
+| **5. Rooms and squads of 4.** Finding a room, beginners' rooms, squads with a code | ★ **You OK the picture first.** Then a squad of three stays together for three matches | **Done 2026-12-20** |
 | **6. Voice.** Who hears whom, last words, mute, report, the settings | ★ **His yes to how it works first.** Then the right copies hear the right sound file, and nobody else | 1 to 2 days |
 | **7. A crowd of robots** | We know how many rooms a machine holds, and so the real bill | half a day |
 | **8. [Cheating](#cheating), before release.** Locked code without test commands, Easy Anti-Cheat, report and ban | The players' version refuses test commands and changed files; a cheat program is kept out; a report reaches us and a ban holds | The first part can be done any time; the rest needs the Steam and Epic accounts |
 
-**Steps 1 to 4 took two evenings, not the 4 to 7 days I guessed.** So the rest is probably quicker than it says too. Each step leaves
+**Steps 1 to 5 took three evenings, not the 5 to 9 days I guessed.** So the rest is probably quicker than it says too. Each step leaves
 the game playable, and playing alone against bots keeps working the whole time.
 
 ## What we build on
@@ -130,7 +138,7 @@ the game playable, and playing alone against bots keeps working the whole time.
   is for games that still need their two halves written, and ours are.
 - **At release the same messages go over [Steam's own network](https://partner.steamgames.com/doc/features/multiplayer/steamdatagramrelay).** It hides players' and servers'
   addresses, so nobody can be attacked, and it only works for games on Steam. I keep the line behind one small file, so swapping it is one change.
-- **Finding a room: our own rules.** They are written already and only need a shared list of open rooms, which the bank keeps. Epic's
+- **Finding a room: our own rules.** The list of open rooms is in the bank; every room says there every two seconds who is in it, and one that falls silent is left out. Epic's
   [free matchmaker](https://onlineservices.epicgames.com/licensing) stays a spare for the day Epic's store or consoles join.
 - **Who you are:** [Steam's signed ticket](https://partner.steamgames.com/doc/features/auth), checked by the bank, so nobody can pretend to be you. Until the Steam account exists, a test name.
 

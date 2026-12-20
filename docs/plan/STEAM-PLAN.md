@@ -602,9 +602,9 @@ set and Update 1 has been updated to it ("I don't want to do that anymore until 
 
 | Missing | What happens on Steam today | What it needs |
 |---|---|---|
-| Other players | The whole game runs on one PC, with bots | The online code: [steps 1 to 4 are built](STEAM-ONLINE-PLAN.md#the-steps) (2026-12-20, rooms and saves on one PC); then steps 5 to 7, each on his go. Then servers (none until launch) |
+| Other players | The whole game runs on one PC, with bots | The online code: [steps 1 to 5 are built](STEAM-ONLINE-PLAN.md#the-steps) (2026-12-20: rooms, squads and saves on one PC); then steps 6 to 8, each on his go. Then servers (none until launch) |
 | Controller | Nothing: a controller isn't seen at all | His OK on [how it works](STEAM-CONTROLLER.md) |
-| Names, friends, squads, gifts, the group | You are called "Pilot"; friends' bonus, invite chests, gifts and the group chest are off | Steam account; squads are in the [online plan](STEAM-ONLINE-PLAN.md#squads) |
+| Names, friends, squads, gifts, the group | You are called "Pilot"; invite chests, gifts and the group chest are off. [Squads](STEAM-ONLINE-PLAN.md#squads) are built, with their +10% Paper | Steam account, for real names and the real friends list |
 | Voice and text chat | None: Roblox carried the microphones | Voice at launch (Alan, 2026-12-19): [how](STEAM-ONLINE-PLAN.md#voice). Text last, if at all |
 | Achievements | None. The Roblox game has one badge, for beta testers | A list to design, then the Steam account |
 | Saves | A file on the PC, easy to edit for a cheater | Our bank and its teller are built ([how](STEAM-ONLINE-PLAN.md#saving)); they need a rented machine at launch |
