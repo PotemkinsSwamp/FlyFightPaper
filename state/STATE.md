@@ -2,6 +2,8 @@
 
 ## Since Alan last checked
 
+- [Projectile drawing and retest](../docs/playtests/2026-12-19-shredder.md#projectile-retest) in ThreeMaps. Slow frames were less frequent. Still below steady 60 FPS. Overall Studio memory did not fall.
+
 - [Fresh ThreeMaps benchmark](../docs/playtests/2026-12-19-shredder.md#fresh-studio-and-matched-eruptions) with streaming restored. Edit memory fell from 6.7 to 3.9 GiB after restart. The fixed view averaged 51.4 FPS calm and 36.6 during eruptions. Lab transfers still hitch.
 
 - [Paper Shredder](../docs/playtests/2026-12-19-shredder.md) is saved in ThreeMaps. Dev > Match > Paper Shredder on / off enables the local trial. Try Fold a bot. Review Cut to Pieces and the shredder sound. [Meteor and trail changes](../docs/playtests/2026-12-19-shredder.md#object-isolation) are saved. [Full Mythical tests](../docs/playtests/2026-12-19-shredder.md#full-mythical-eruption) still miss 60 FPS. [Distant effects](../docs/playtests/2026-12-19-shredder.md#distant-trail-comparison) now use cheaper draws. [Runtime research](../future/update-one/performance/RESEARCH.md) covers idle RAM, map storage and the next paired tests.

@@ -2,6 +2,8 @@
 
 [Update 1 runtime research](../../future/update-one/performance/RESEARCH.md) covers ThreeMaps only. The [fresh Studio comparison](../playtests/2026-12-19-shredder.md#fresh-studio-and-matched-eruptions) covers the restored pre-beta streaming settings and the remaining room transfer hitches.
 
+The local ThreeMaps [projectile drawing pass](../../future/update-one/performance/README.md#projectile-drawing) batches the six themed effects. See the [paired checks and full matches](../playtests/2026-12-19-shredder.md#projectile-retest).
+
 ## What the player sees
 The game should run at a steady 60 frames per second with 12 planes in the match, with no buildings popping in, and
 Play should start in seconds, not minutes.

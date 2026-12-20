@@ -6,7 +6,7 @@ import re
 here=Path(__file__).resolve().parent
 
 def apply(raw):
-    def patch(name,marker,edits,block=None):
+    def patch(name,marker,edits,block=None,transform=None):
         nonlocal raw
         tag=f'<string name="Name">{name}</string>'.encode()
         matches=[m.start() for m in re.finditer(re.escape(tag),raw)
@@ -18,7 +18,11 @@ def apply(raw):
         m=re.search(rb'<ProtectedString name="Source"><!\[CDATA\[(.*?)\]\]></ProtectedString>',raw[start:end],re.S)
         assert m,name
         code=m[1].decode().replace('\r','')
-        if marker in code:
+        if transform:
+            updated=transform(code)
+            if updated==code:return
+            code=updated
+        elif marker in code:
             if not block:return
             edits=[]
         for anchor,replacement in edits:
@@ -298,5 +302,43 @@ local function wake(now,pixels)
     # once instead of moving 14,440 CityToys children one by one.
     patch('MapRotation','split=split and not workspace.StreamingEnabled',[
         ('to=to,count=count,split=split}', 'to=to,count=count,split=split and not workspace.StreamingEnabled}')
+    ])
+    def replace_range(code, start, end, replacement):
+        assert code.count(start)==1, start
+        a=code.index(start)
+        b=code.index(end,a+len(start))
+        return code[:a]+replacement+code[b:]
+
+    def effects(code):
+        batch=(here/'ShotBatch.luau').read_text()
+        brief=(here/'ShotBursts.luau').read_text()
+        poses=(here/'ShotMotion.luau').read_text()
+        if 'function FireShot.beginFrame()' not in code:
+            code=replace_range(code,'\tlocal a = look.specks[look.speckTurn]', '\tif not a then',
+                '\tlocal color = look.speckTurn % #look.speck + 1\n\tlocal slots, index = nextSlot(look, color)\n\tlocal a = slots[index]\n')
+            code=code.replace('look.speck[look.speckTurn % #look.speck + 1]','look.speck[color]')
+            code=code.replace('look.specks[look.speckTurn] = a','slots[index] = a')
+            assert 'look.specks[look.speckTurn]' not in code
+            code=replace_range(code,'\t\tfor i = #brief, 1, -1 do','\n\tend)\nend\n\n-- Does this plane',
+                '\t\tframeStart(now)\n\t\tdrawBrief(now)')
+            code=replace_range(code,'\telseif fire.kind == "petal" then\n\t\tlocal long = fire.size / petalWide',
+                '\n\tif fire.gap then','\telse\n\t\tdrawTheme(fire, position, look, now, length, grown)\n\tend')
+            code=replace_range(code,'\t-- ponytail: one CFrame write a part,','\tlocal low = Root:GetAttribute','')
+            code=code.replace('\tlocal count = #fire.tail\n\tlocal old = fire.look.old','\tlocal old = fire.look.old')
+        for label,anchor,source in (
+            ('-- Shot batching','-- The folded petal is the trails',batch),
+            ('-- Burst placement','function start()\n\tif folder then return end',brief),
+            ('-- Themed shot placement','-- Each frame: the shot',poses)):
+            if label not in code:
+                assert code.count(anchor)==1,anchor
+                code=code.replace(anchor,label+'\n'+anchor)
+            code=replace_range(code,label,anchor,label+'\n'+source.rstrip()+'\n\n')
+        return code
+
+    patch('FireShot','function FireShot.beginFrame()',[],transform=effects)
+    patch('CombatEffects','FireShot.beginFrame()',[
+        ('  table.clear(shotParts) table.clear(shotFrames)','  FireShot.beginFrame()\n  table.clear(shotParts) table.clear(shotFrames)'),
+        ('  if #shotParts>0 then workspace:BulkMoveTo','  FireShot.flush()\n  if #shotParts>0 then workspace:BulkMoveTo'),
+        ('    -- Leave themed projectiles on their immediate path. Ordinary shot\n    -- positions, near misses and homing still advance every single frame.\n    if shot.spectral or shot.fire then','    -- The underlying sound and smoke carrier still moves every frame.\n    if shot.spectral then')
     ])
     return raw

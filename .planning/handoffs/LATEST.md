@@ -1,6 +1,8 @@
 # Latest FlyFightPaper handoffs
 
-START HERE for [Fresh Studio and streaming](handoff-2026-12-19-update-one-lane-streaming.md).
+START HERE for [Projectile effects](handoff-2026-12-19-update-one-lane-projectiles.md).
+
+Previous [Fresh Studio and streaming](handoff-2026-12-19-update-one-lane-streaming.md).
 
 Previous [Runtime research](handoff-2026-12-19-update-one-lane-runtime-research.md).
 

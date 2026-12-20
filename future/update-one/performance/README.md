@@ -11,6 +11,15 @@
 - [Visibility.luau](Visibility.luau) keeps recording flight history when the whole previous and current trail are out of sight. Test the last drawn ash separately because distant ash already redraws at 20 Hz. Never cull a visible section or a preview. Keep the transparent boundary row live.
 - Ordinary shot and pencil positions are submitted in batches. Themed shots still update immediately. No change to expiry, aim, damage, near misses or physics.
 
+## Projectile drawing
+
+The ThreeMaps binder changes the local FireShot and CombatEffects modules. The shared pre-beta sources and the server projectile simulation stay untouched.
+
+- [ShotBatch.luau](ShotBatch.luau) collects transforms for noncolliding parts and parks fully hidden shots. Keep the ordinary carrier moving for sound and built-in effects. Retain the same global 160-fleck limit per frame. Each theme and color has its own emitter list. An emitter can serve one fleck per frame and its color never changes. Trim excess after two demand windows so live particles have time to finish.
+- [ShotMotion.luau](ShotMotion.luau) sizes rigid parts on their first visible pose. The twisting petal, shard roll, wisp flex, flickering flame, pixel gaps and timed laser rings still follow the original equations. Advance path effects even for a parked mesh.
+- [ShotBursts.luau](ShotBursts.luau) batches sparks, puffs made of parts and fragments separately. Keep birth time and expiry for hidden parts. Recompute on their first visible frame. The camera check includes a margin around the complete effect and is disabled in VR.
+- [compare_shots.py](compare_shots.py) builds a local Studio check using the installed export and the earlier unbatched source plus its existing spare-part behavior. It prints the combined Luau without writing the place. Run the output in a local Studio client at the desk after the timed match. [CheckShots.luau](CheckShots.luau) controls time and randomness, checks placements and emitting positions, and then alternates the order of the old and revised 144-shot workloads. Exclude those synthetic frames from match results. Stop if the earlier source no longer matches the comparison fixture.
+
 ## Repeat the checks
 
 Use the Studio client at the desk in a disposable local Play session. Never install the checks as game scripts.
