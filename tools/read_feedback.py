@@ -18,6 +18,10 @@ OUT = ROOT / "feedback"
 STORE = "https://apis.roblox.com/cloud/v2/universes/10771424231/data-stores/BugReports/entries"
 
 
+def plain(entry_id):  # Roblox lists "global/<key>" (its scope first) but is asked for <key> (first live report, 2026-12-20)
+    return entry_id.removeprefix("global/")
+
+
 def split(key):  # "2026-12-20_123" -> day, a short code for the player
     day, user = key.split("_", 1)
     return day, hashlib.sha256(("ffp-feedback-" + user).encode()).hexdigest()[:8]
@@ -28,7 +32,7 @@ def merge(old, player, reports):  # a day's file with one player's reports in it
 
 
 def check():
-    day, code = split("2026-12-20_123")
+    day, code = split(plain("global/2026-12-20_123"))
     assert day == "2026-12-20" and len(code) == 8 and "123" != code and split("2026-12-21_123")[1] == code
     once = merge([], code, [{"text": "a"}, {"text": "b"}])
     assert merge(once, code, [{"text": "a"}, {"text": "b"}]) == once and len(merge(once, "other", [{"text": "c"}])) == 3
@@ -48,7 +52,7 @@ def main():
             print("No feedback yet: the store appears with the first live report.")
             return
         reply.raise_for_status()
-        names += [e["id"] for e in reply.json().get("dataStoreEntries", [])]
+        names += [plain(e["id"]) for e in reply.json().get("dataStoreEntries", [])]
         page = reply.json().get("nextPageToken", "")
         if not page:
             break
