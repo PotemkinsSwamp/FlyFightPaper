@@ -127,7 +127,12 @@ function SettingsScreen.new(playerGui, api)
 		end
 		pencil.InputBegan:Connect(grab)
 		PaperUI.tapArea(pencil, true).InputBegan:Connect(grab) -- (a phone's finger-sized grab)
-		ruler.InputBegan:Connect(grab)
+		-- The ruler is thin (8 points on a small phone): a press a little above or below it counts too.
+		local track = Instance.new("TextButton")
+		track.Name, track.Text, track.BackgroundTransparency, track.AnchorPoint, track.ZIndex = key .. "Track", "", 1, Vector2.new(0.5, 0.5), 2
+		track.Position, track.Size, track.Parent = UDim2.fromOffset(x + w / 2, y + rh / 2), UDim2.fromOffset(w + 20, 80), page
+		PaperUI.phone(track, { Size = UDim2.fromOffset(w + 20, 136) })
+		track.InputBegan:Connect(grab)
 		Input.InputChanged:Connect(function(input)
 			if dragging and (input.UserInputType == Enum.UserInputType.MouseMovement or input == dragging) then follow(input.Position.X) end
 		end)

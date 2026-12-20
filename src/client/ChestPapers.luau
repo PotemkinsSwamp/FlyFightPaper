@@ -92,7 +92,7 @@ function Papers.button(parent, base, name, text, x, y, w, size, pressed)
 	local function to(size) return function() TweenService:Create(scale, TweenInfo.new(0.12), { Scale = size }):Play() end end
 	hit.MouseEnter:Connect(to(1.05)); hit.MouseLeave:Connect(to(1))
 	hit.MouseButton1Down:Connect(to(0.95)); hit.MouseButton1Up:Connect(to(1.05))
-	hit.Activated:Connect(pressed)
+	PaperUI.onPress(hit, pressed)
 	return holder
 end
 

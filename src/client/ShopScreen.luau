@@ -121,6 +121,7 @@ end
 -- api = { buy(key), back() }
 function ShopScreen.new(playerGui, api)
 	local cover, sheet = PaperUI.screen(playerGui, "ShopScreen", {})
+	cover.Active = true -- (a tap on its empty paper stops here: from the desk it opened the goals board or the chest behind)
 	cover.BackgroundTransparency = 0
 	-- The cork and its wooden frame are as big as the window, whatever its shape; the paper hangs in the middle.
 	local function wall(name, image, z, how)

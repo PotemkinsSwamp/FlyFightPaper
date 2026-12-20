@@ -149,6 +149,7 @@ end
 -- api = { action = RoundAction remote, back(), flown() (after Save & fly), fly(loadout) (Studio only) }
 function Hangar.new(playerGui, api)
 	local cover, sheet = PaperUI.screen(playerGui, "HangarScreen", Shelf.bg)
+	cover.Active = true -- (a tap on its empty paper stops here: from the desk it opened the goals board or the chest behind)
 	local backdrop = cover:FindFirstChild("Backdrop") -- the cork: behind the binder only (the first page is the room)
 	local ui = HangarWidgets.new()
 	local image, words, button = ui.image, ui.words, ui.button
@@ -375,8 +376,8 @@ function Hangar.new(playerGui, api)
 		if newBox then PaperUI.loud(PaperUI.crayon(nameBox)) end -- the build's name reads like a title (Alan 2026-11-08)
 		local pencil = ui.instance(parent, "Rename", "ImageButton")
 		pencil.Name, pencil.Image, pencil.BackgroundTransparency, pencil.Rotation = "Rename", Assets.settings.pencil, 1, -35
-		-- (On a phone a bigger pencil: 26 tall was a 9-point tap.)
-		pencil.AnchorPoint, pencil.Position, pencil.Size = Vector2.new(0.5, 0.5), UDim2.fromOffset(x + w - 55, y + h / 2), UDim2.fromOffset(PaperUI.isPhone() and 130 or 96, PaperUI.isPhone() and 130 or 26)
+		-- (On a phone a bigger pencil: 26 tall was a 9-point tap. Square on a PC too: the picture keeps its shape, and its slim stick was half missed.)
+		pencil.AnchorPoint, pencil.Position, pencil.Size = Vector2.new(0.5, 0.5), UDim2.fromOffset(x + w - 55, y + h / 2), UDim2.fromOffset(PaperUI.isPhone() and 130 or 96, PaperUI.isPhone() and 130 or 96)
 		pencil.ZIndex, pencil.ScaleType, pencil.Parent = 4, Enum.ScaleType.Fit, parent
 		if not newBox then return end
 		pencil.Activated:Connect(function() nameBox:CaptureFocus() end)

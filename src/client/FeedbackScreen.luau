@@ -11,7 +11,7 @@ local P = require(script.Parent.PaperPieces)
 local Audio = require(script.Parent.Audio)
 local Report = require(script.Parent.Report)
 
-local MOST = 300 -- letters (server/Feedback checks it again)
+local MOST = 2000 -- letters, about a full page (server/Feedback checks it again; Alan 2026-12-20: 300 "isn't much")
 local PICKS = {
 	{ key = "bug", words = "Something's broken", ask = "What went wrong? What were you doing?" },
 	{ key = "idea", words = "I have an idea", ask = "What would make the game better?" },
@@ -43,9 +43,10 @@ function FeedbackScreen.new(playerGui, api)
 	local picked, sending = PICKS[1], false
 	local box, send, line, tabs = nil, nil, nil, {}
 	local function say(text) line.Text = text end
-	local function left() return string.format("%d letters left", MOST - (utf8.len(box.Text) or 0)) end
-	-- A long message is written smaller: a line with no room in the box isn't drawn at all.
-	local function fit() box.TextSize = math.round(((utf8.len(box.Text) or 0) > 200 and 26 or 34) * P.K * 1.3) end
+	local function left()
+		local more = MOST - (utf8.len(box.Text) or 0)
+		return more > 200 and "Say as much as you like." or string.format("%d letters left", more)
+	end
 	local function pick(choice)
 		picked = choice
 		for _, each in PICKS do P.colour(tabs[each.key], each == choice and "yellow" or "cream2") end
@@ -61,7 +62,24 @@ function FeedbackScreen.new(playerGui, api)
 	box.Name, box.BackgroundTransparency, box.ClearTextOnFocus, box.Text = "Box", 1, false, "" -- (one paragraph: Enter puts the keyboard away)
 	box.PlaceholderColor3, box.FontFace, box.TextColor3 = Color3.fromRGB(110, 92, 74), PaperUI.font, PaperUI.INK
 	box.TextWrapped, box.TextXAlignment, box.TextYAlignment = true, Enum.TextXAlignment.Left, Enum.TextYAlignment.Top
-	box.Position, box.Size, box.Parent = UDim2.fromOffset(36 * P.K, 22 * P.K), UDim2.fromOffset(1080 * P.K, 176 * P.K), card
+	box.TextSize = math.round(34 * P.K * 1.3)
+	-- The box is far taller than its window on the card, and the window scrolls as far as the words go: a line with no room
+	-- in its box isn't drawn at all, and what doesn't fit isn't counted in TextBounds.
+	local WIDE, TALL = 1096 * P.K, 176 * P.K
+	local window = Instance.new("ScrollingFrame")
+	window.Name, window.BackgroundTransparency, window.BorderSizePixel, window.ScrollingDirection = "Window", 1, 0, Enum.ScrollingDirection.Y
+	window.ScrollBarThickness, window.ScrollBarImageColor3, window.ElasticBehavior = 10, PaperUI.INK, Enum.ElasticBehavior.Never
+	window.Position, window.Size, window.CanvasSize, window.Parent = UDim2.fromOffset(36 * P.K, 22 * P.K), UDim2.fromOffset(WIDE, TALL), UDim2.new(), card
+	box.Size, box.Parent = UDim2.fromOffset(WIDE - 26, 6000), window
+	local function fit()
+		local scale = window.AbsoluteSize.X / WIDE
+		if scale <= 0 then return end
+		local tall = box.TextBounds.Y / scale + 8
+		window.CanvasSize = UDim2.fromOffset(0, tall > TALL and tall or 0)
+		-- Writing at the end keeps the last line in view; a change further up leaves the page where it was put.
+		if box:IsFocused() and box.CursorPosition > #box.Text then window.CanvasPosition = Vector2.new(0, math.max(0, tall - TALL) * scale) end
+	end
+	box:GetPropertyChangedSignal("TextBounds"):Connect(fit)
 	P.strip(paper, "Note", "cream3", 54, 366, 1206, 434)
 	P.say(paper.Note, "Words", "Basic device and game info is included to help us fix it. No personal details, please.", 20, 0, 1132, 68, 30, true)
 	P.strip(paper, "Answer", "cream", 54, 450, 820, 534)
@@ -93,10 +111,8 @@ function FeedbackScreen.new(playerGui, api)
 	box:GetPropertyChangedSignal("Text"):Connect(function()
 		local letters = utf8.len(box.Text)
 		if letters and letters > MOST then box.Text = box.Text:sub(1, utf8.offset(box.Text, MOST + 1) - 1); return end -- (comes back here)
-		fit()
 		if not sending then say(left()) end
 	end)
-	fit()
 	pick(picked)
 	say(left())
 

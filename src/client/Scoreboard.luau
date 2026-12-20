@@ -32,7 +32,7 @@ local PC = { board = { 101, 118, 1718, 944 }, x = { 148, 976 }, w = 796, top = 2
 	tag = { 140, 44, 36 }, beside = 10, plate = { 330, 52, 46 }, muteAll = { 156, 140, 206, 86, 56 }, close = { 1706, 146, 76 }, foot = { 804, 978, 312, 68, 52 } }
 local PHONE = { board = { 48, 10, 1824, 1064 }, x = { 84, 972 }, w = 864, top = 226, bottom = 1040, h = 104, under = { 850, 140 }, button = { 262, 110, 14 },
 	head = 192, headSize = 52, badge = { 128, 74 }, name = { 178, 82 }, folds = 560, crashes = 672, points = 836, number = 72,
-	tag = { 170, 54, 44 }, beside = 6, plate = { 380, 62, 54 }, muteAll = { 92, 36, 262, 110, 76 }, close = { 1732, 34, 104 }, foot = { 1440, 54, 272, 62, 46 } }
+	tag = { 170, 54, 44 }, beside = 6, plate = { 380, 62, 54 }, muteAll = { 1444, 32, 262, 110, 76 }, close = { 1732, 34, 104 }, foot = { 84, 160, 272, 62, 46 } } -- (nothing to press at the top left: Roblox's own buttons lie there, and Mute all was under them, 2026-12-20)
 local TEAMS = { { "Red team", "red", "team:1" }, { "Blue team", "blue", "team:2" } }
 local LOOK = { challenge = "green", bounty = "yellow", mute = "red" }
 local dress = require(script.Parent.TornPaper).dress -- (every paper one the game already had, recoloured)

@@ -164,7 +164,7 @@ function TreasureMap.new(playerGui, api)
 	giftTap.Size, giftTap.Parent = UDim2.fromOffset(420, 116), giftGroup
 	PaperUI.pressable(gift, giftTap)
 	for _, target in { giftTap, PaperUI.tapArea(giftTap) } do
-		target.Activated:Connect(function() if api.gift then api.gift() end end)
+		PaperUI.onPress(target, function() if api.gift then api.gift() end end)
 	end
 	local giftFlag = PaperUI.bang(giftGroup, 40, 64)
 	giftFlag.ZIndex, giftFlag.Position = 6, UDim2.fromOffset(406, 78)
@@ -278,7 +278,7 @@ function TreasureMap.new(playerGui, api)
 			mark.Position = UDim2.fromOffset(cross.X + marks[i].X - mark.Size.X.Offset / 2, cross.Y + marks[i].Y - mark.Size.Y.Offset / 2)
 			stop[key] = mover(mark)
 		end
-		button.Activated:Connect(function()
+		PaperUI.onPress(button, function()
 			if box == Rules.BOX_COUNT then return pressChest() end
 			if not stop.ready then -- not reached yet, or taken already: a shake of the head and the reason
 				stop.shakeAt = os.clock()
@@ -292,7 +292,7 @@ function TreasureMap.new(playerGui, api)
 	local chestButton = piece("chest", nil, "ImageButton")
 	chest = mover(chestButton)
 	pressable(chest, chestButton)
-	chestButton.Activated:Connect(pressChest)
+	PaperUI.onPress(chestButton, pressChest)
 	local plane = piece("plane")
 	plane.AnchorPoint, plane.ZIndex = Vector2.new(0.5, 0.5), 2 -- over the ribbon, behind the stops' pictures
 	-- "Next stop in 4:12" is 412 sheet pixels wide in the concept, ending at x 1626.

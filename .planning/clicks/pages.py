@@ -1,0 +1,173 @@
+# The places clicks.py can check: each starts from the main menu (or the desk) and ends there.
+OUT = ("Play", "Tutorial", "Invite", "Join", "Catch")  # they leave the menu: pressed in their own checks
+def shop(tab, **k): return lambda c: c.page("shop-" + tab, ["Shop", "Tab" + tab], only="ShopScreen", **k)
+PAGES = {
+    "menu": lambda c: c.page("menu", skip=OUT + ("Flip", "HowItWorks")),
+    "note": lambda c: (c.page("invite note", skip=OUT + ("Hangar", "Settings", "Feedback", "Shop", "Emotes", "Missions", "Rewards", "Boosts", "Chest", "Chests")), c.page("invite back", ["HowItWorks"], skip=OUT, only="none")),
+    "settings": lambda c: [c.page("settings " + w, ["Settings", w], only="SettingsScreen") for w in ("Controls", "Sound", "Screen", "Crosshair")],
+    "feedback": lambda c: c.page("feedback", ["Feedback"], only="FeedbackScreen"),
+    "missions": lambda c: c.page("missions", ["Missions"], only="MissionsScreen"),
+    "rewards": lambda c: c.page("rewards", ["Rewards"], only="TreasureMap"),
+    "boosts": lambda c: c.page("boosts", ["Boosts"], only="BoostsScreen"),
+    "chests": lambda c: (c.page("chests", ["Chests"], only="ChestsScreen", skip=("OpenEarned",)), c.page("chest odds", ["Chests", "ChestOdds"], only="ChestsScreen"), c.page("chest goals", ["Chests", "ChestGoals"], only="ChestsScreen")),
+    "emotes": lambda c: c.page("emotes", ["Emotes"], only="EmoteShop"),
+    "hangar": lambda c: c.page("hangar", ["Hangar", "TabLoadouts"], only="HangarScreen"),
+    "presets": lambda c: c.page("presets", ["Hangar", "TabPresets"], only="HangarScreen"),
+    "shopdry": lambda c: [shop(t, dry=True)(c) for t in ("Featured", "Deals", "Chests", "Parts", "Boosts", "Paper")],
+    **{"shop" + t.lower(): shop(t) for t in ("Featured", "Deals", "Chests", "Parts", "Boosts", "Paper")},
+}
+for slot in ("body", "nose", "wings", "tail", "weapons", "boost", "skin", "trail"):
+    PAGES["custom-" + slot] = lambda c, slot=slot: c.page("customize " + slot, ["Hangar", "TabLoadouts", "Customize", "Tab" + slot], only="HangarScreen")
+
+# The desk in a match: its things are in the room, so each is found by its part and pressed where a player would.
+PARTS = """local cam, l, near = workspace.CurrentCamera, {}, nil
+for _, p in workspace:GetDescendants() do if p.Name == "MechanicTap" and p:IsA("BasePart") then local d = (p.Position - cam.CFrame.Position).Magnitude if not near or d < near[2] then near = { p, d } end end end
+local function spot(name, cf) local v = cam:WorldToViewportPoint(cf.Position) table.insert(l, string.format("%s|%.0f|%.0f|%.1f", name, v.X, v.Y - 58, v.Z)) end
+local folder = near[1].Parent
+for _, p in folder:GetChildren() do
+	if p:IsA("BasePart") then
+		spot(p.Name, p.CFrame)
+		if p.Size.X > 5 then spot(p.Name .. " left", p.CFrame * CFrame.new(p.Size.X * .4, p.Size.Y * -.3, 0)) spot(p.Name .. " right", p.CFrame * CFrame.new(p.Size.X * -.4, p.Size.Y * .3, 0)) end
+	elseif p:IsA("Model") then
+		local cf, size = p:GetBoundingBox() spot(p.Name, cf)
+		spot(p.Name .. " top", CFrame.new(cf.Position + Vector3.new(0, size.Y * .42, 0))) spot(p.Name .. " foot", CFrame.new(cf.Position - Vector3.new(0, size.Y * .42, 0)))
+	end
+end
+return table.concat(l, "\\n")"""
+def desk(c, only=None, names=False):
+    import re, time
+    c.press("Play", "MenuBoard", 6)
+    c.k.lua('game.Players.LocalPlayer:SetAttribute("PlaytimeReady", 1) return 1'); time.sleep(1)  # (the chest's mark shows)
+    said = [l.split("|") for l in c.k.lua(PARTS).splitlines() if l.count("|") == 3]
+    c.look("desk")
+    if names: print("\n".join(" ".join(s) for s in said)); return
+    view = [float(v) for v in c.k.lua('local v = workspace.CurrentCamera.ViewportSize return v.X .. " " .. v.Y').split()]
+    home, done = c.run("OPEN()"), set()
+    for name, x, y, z in said:
+        x, y = float(x), float(y)
+        if float(z) <= 0 or not (4 < x < view[0] - 4 and -54 < y < view[1] - 62) or (only and not re.search(only, name)) or (round(x / 8), round(y / 8)) in done: continue
+        done.add((round(x / 8), round(y / 8)))
+        c.click(x, y, 1.1); now = c.run("OPEN()")
+        state = c.k.lua('local p = workspace.Planes:FindFirstChild(tostring(game.Players.LocalPlayer.UserId)) return p and tostring(p:GetAttribute("State")) or "no plane"')
+        print("   %-24s at %4.0f,%4.0f -> %s%s" % (name, x, y, "nothing" if now == home else " ".join("+" + g for g in now.split(",") if g not in home.split(",")), "" if state == "DESK" else "  PLANE " + state))
+        if now != home and not c.shut(home): print("   !! stuck on", now); c.look("desk-stuck"); return
+        if state != "DESK": print("   (it flew: stopping here)"); return
+PAGES["desk-new"] = lambda c: desk(c, only=r"^(Bang$|Bang top|Page|Clipboard foot|Pegboard$|CrayonWrap|Sign$|Goal2$|Chest$)")
+PAGES["deskparts"] = lambda c: desk(c, names=True)
+PAGES["desk"] = lambda c: desk(c, only=r"^(Cork|GoalsTitle|Goal\d|Bang|Chest|Page|Clipboard|CrayonWrap|Pegboard|Mechanic|Sign)")
+PAGES["deskpage"] = lambda c: (c.press("Play", "MenuBoard", 6), c.page("desk buttons", skip=("Launch", "Invite")))
+
+# One button pressed at human speed (down, a tenth of a second, up) on a grid over its whole drawn art: how many count.
+def spots(c, name, gui="MenuBoard", path=(), cols=7, rows=3):
+    base = c.run("OPEN()")
+    for p in path: c.press(p)
+    here = c.run("OPEN()")
+    b = next((b for b in c.buttons() if b["name"] == name and b["gui"] == gui), None)
+    if not b: print("   no", name); return
+    (x0, y0), (w, h) = [float(v) for v in b["box"][:2]], [float(v) for v in b["box"][2:]]
+    lines, hits = [], 0
+    for j in range(rows):
+        line = ""
+        for i in range(cols):
+            x, y = x0 + w * (.04 + .92 * i / (cols - 1)), y0 + h * (.08 + .84 * j / (rows - 1))
+            c.k.tool("user_mouse_input", {"datamodel_type": "Client", "actions": [{"action": "moveTo", "x": x + c.shift, "y": y}, {"action": "wait", "wait_time_ms": 200}, {"action": "mouseButtonDown", "mouse_button": "left"}, {"action": "wait", "wait_time_ms": 110}, {"action": "mouseButtonUp", "mouse_button": "left"}]})
+            import time; time.sleep(.9)
+            opened = c.run("OPEN()") != here; hits += opened; line += "#" if opened else "."
+            if opened and not c.shut(here): print("   !! stuck"); return
+            c.k.tool("user_mouse_input", {"datamodel_type": "Client", "actions": [{"action": "moveTo", "x": 5 + c.shift, "y": 300}]})
+        lines.append(line)
+    print("   SPOTS %-12s %d of %d count   %s" % (name, hits, cols * rows, " / ".join(lines)))
+for n in ("Emotes", "Settings", "Feedback", "Hangar"): PAGES["spots-" + n] = lambda c, n=n: spots(c, n)
+
+def match(c):
+    c.press("Play", "MenuBoard", 6)
+    c.page("desk buttons", skip=("Launch", "Invite", "Ask"))
+    c.page("pause", ["Menu"], only="PauseScreen", skip=("Leave",))
+    c.page("leave?", ["Menu", "Leave"], only="PauseScreen", skip=("ConfirmLeave",))
+PAGES["match"] = match
+
+# A brand-new player's first minutes, as they are led (FirstVisit): a picture at each step, every press a real one.
+def newplayer(c):
+    import time
+    root = 'game.ReplicatedStorage.FlyFightPaper'
+    state = lambda: c.k.lua('local p = workspace.Planes:FindFirstChild(tostring(game.Players.LocalPlayer.UserId)) return p and tostring(p:GetAttribute("State")) or "no plane"')
+    c.k.lua(root + ':SetAttribute("DevFirstVisit", true) return 1'); time.sleep(1.5); c.look("new-1-menu")
+    c.press("Play", "MenuBoard", 6); c.look("new-2-desk"); print("   at the desk:", state())
+    c.k.lua(root + ':SetAttribute("DevFirstVisit", "mechanic") return 1'); time.sleep(1.5); c.look("new-3-mechanic")
+    said = dict((l.split("|")[0], l.split("|")[1:]) for l in c.k.lua(PARTS).splitlines() if l.count("|") == 3)
+    for name in ("Sign right", "Mechanic"):
+        x, y, _ = said[name]; c.click(float(x), float(y), 1.2); print("   pressed his", name, "->", c.run("OPEN()"))
+        if "PitStop" in c.run("OPEN()"): break
+    c.look("new-4-sheet")
+    print("   sheet buttons:", "; ".join(b["name"] + " " + b["words"][:14] for b in c.buttons() if b["gui"] == "PitStop"))
+    for name in ("Presets", "Fighter", "Fly this"):
+        ok = c.press(name, "PitStop", 1.5); print("   pressed", name, ok); c.look("new-5-" + name)
+    print("   then:", c.run("OPEN()"), state())
+PAGES["newplayer"] = newplayer
+
+PAGES["giftfriend"] = lambda c: c.page("gift a friend", ["Shop", "GiftFriend"], only="ShopScreen")
+PAGES["buyconfirm"] = lambda c: c.page("chest buy with Paper", ["Shop", "TabChests", "Chest_paper"], only="ShopScreen")
+PAGES["leave"] = lambda c: (c.press("Play", "MenuBoard", 6), c.page("leave?", ["Menu", "Leave"], only="PauseScreen", skip=("ConfirmLeave",)))
+
+# Every page that can be open in a match: can the desk behind it be pressed? (the goals board, the chest, the mechanic, the clipboard)
+def behind(c):
+    import time
+    c.press("Play", "MenuBoard", 6); home = c.run("OPEN()")
+    said = {l.split("|")[0]: [float(v) for v in l.split("|")[1:3]] for l in c.k.lua(PARTS).splitlines() if l.count("|") == 3}
+    things = {n: said[n] for n in ("Cork", "Chest", "Mechanic", "Page") if n in said}
+    for label, path in (("pause", ["Menu"]), ("settings", ["Menu", "Settings"]), ("feedback", ["Menu", "Feedback"]), ("boosts", ["Menu", "Boosts"])):
+        for p in path: c.press(p)
+        here = c.run("OPEN()"); line = []
+        for n, (x, y) in things.items():
+            c.click(x, y, 1.0); now = c.run("OPEN()")
+            if now != here: line.append(n + " opened " + now); c.shut(home); [c.press(p) for p in path]
+        print("   %-10s %s" % (label, "; ".join(line) or "nothing behind it can be pressed")); c.shut(home)
+    for label, (x, y) in (("missions", things["Cork"]), ("map", things["Chest"]), ("pit stop", things["Mechanic"])):
+        c.click(x, y, 1.3); here = c.run("OPEN()"); line = []
+        for n, (a, b) in things.items():
+            c.click(a, b, 1.0); now = c.run("OPEN()")
+            if now != here: line.append(n + " -> " + now); c.shut(home); c.click(x, y, 1.3)
+        print("   %-10s %s" % (label, "; ".join(line) or "nothing behind it can be pressed")); c.shut(home)
+PAGES["behind"] = behind
+
+# From the desk: the shop (Boosts > Get more), the Hangar and its Customize page, with the desk behind them.
+def behind2(c):
+    import time
+    c.press("Play", "MenuBoard", 6); home = c.run("OPEN()")
+    for label, path in (("shop", ["Menu", "Boosts", "GetMore"]), ("hangar", ["Menu", "Hangar"]), ("customize", ["Menu", "Hangar", "Customize"])):
+        for p in path: c.press(p, wait=1.8)
+        here = c.run("OPEN()"); print("  ", label, here, "| taps reach:", c.run('LEAK("%s")' % ("ShopScreen" if label == "shop" else "HangarScreen")))
+        c.look("behind-" + label); print("   back:", c.shut(home), c.run("OPEN()"))
+PAGES["behind2"] = behind2
+
+def thing(name):  # press one of the desk's things
+    def go(c):
+        for l in c.k.lua(PARTS).splitlines():
+            b = l.split("|")
+            if b[0] == name and len(b) == 4: c.click(float(b[1]), float(b[2]), 1.4); return
+    return go
+def pit(c):
+    c.press("Play", "MenuBoard", 6)
+    c.page("pit stop", [thing("Mechanic")], only="PitStop", skip=("Fresh", "Fly"))
+    c.page("pit stop presets", [thing("Mechanic"), "Presets"], only="PitStop", skip=("Fresh", "Fly", "Close", "Customize"))
+def standings(c):
+    if "Menu" in c.run("OPEN()"): c.press("Play", "MenuBoard", 6)
+    c.page("standings", ["Standings"], only="Scoreboard"); c.page("invite paper", ["Invite friends"], skip=("Launch",))
+PAGES["pit"], PAGES["standings"] = pit, standings
+def rows(c):
+    c.press("Play", "MenuBoard", 6); c.press("Standings")
+    for n in ("Row1", "Row5", "Row5", "Row8", "Row3"):
+        b = next(b for b in c.buttons() if b["name"] == n and b["gui"] == "Scoreboard")
+        c.click(*b["at"], 1.0)
+        print("   pressed", n, "->", [x["name"] + ":" + x["words"] for x in c.buttons() if x["gui"] == "Scoreboard" and not x["name"].startswith("Row")]); c.look("rows-" + n)
+PAGES["rows"] = rows
+
+def inmatch(c):  # everything that opens at the desk, in one match
+    c.press("Play", "MenuBoard", 6)
+    c.page("desk buttons", skip=("Launch", "Invite", "Ask"))
+    c.page("pause", ["Menu"], only="PauseScreen", skip=("Leave",)); c.page("leave?", ["Menu", "Leave"], only="PauseScreen", skip=("ConfirmLeave",))
+    c.page("pit stop", [thing("Mechanic")], only="PitStop", skip=("Fresh", "Fly"))
+    c.page("standings", ["Standings"], only="Scoreboard", skip=tuple("Row%d" % i for i in range(1, 13)))
+PAGES["inmatch"] = inmatch
+
+PAGES["board"] = lambda c: (c.press("Play", "MenuBoard", 6), c.page("standings", ["Standings"], only="Scoreboard", skip=tuple("Row%d" % i for i in range(1, 13))))

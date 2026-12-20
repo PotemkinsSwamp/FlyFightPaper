@@ -179,7 +179,7 @@ function DailyGiftScreen.new(playerGui, api)
 		PaperUI.pressable(m, hit)
 		-- A day that can't be opened shakes and says why (Alan's list 2026-12-12, "greyed buttons say why"): m.why,
 		-- set with m.ready below, shows on the "Every day's gift" plate for two and a half seconds (say).
-		hit.Activated:Connect(function() if m.ready then claim() else m.shakeAt = os.clock(); if m.why then say(m.why) end end end)
+		PaperUI.onPress(hit, function() if m.ready then claim() else m.shakeAt = os.clock(); if m.why then say(m.why) end end end)
 	end
 	local days, order = {}, {}
 	-- A prize's words on a phone (Alan 2026-12-14: 11 points there, the skin names' 14 is the aim): bigger, two lines a
@@ -333,7 +333,7 @@ function DailyGiftScreen.new(playerGui, api)
 	end
 	local claimM = PaperUI.mover(claimButton)
 	PaperUI.pressable(claimM, claimButton)
-	claimButton.Activated:Connect(claim)
+	PaperUI.onPress(claimButton, claim)
 	local tomorrowPaper = shadow(plate("torn6", sheet, 927, 962, 80), nil, 3)
 	local tomorrow = ink(sheet, "Tomorrow", "See you tomorrow!", 927, 962, 300, 36)
 

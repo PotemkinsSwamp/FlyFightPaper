@@ -68,6 +68,7 @@ function InviteWelcome.start(board)
 
 	-- The note, over the board.
 	local cover, sheet = PaperUI.screen(player:WaitForChild("PlayerGui"), "InviteWelcome", {})
+	cover.Active = true -- (a tap beside its papers stops here)
 	cover.Parent.DisplayOrder = 11 -- (over the board, under nothing else)
 	-- The sticky note sliced so it can be taller than its picture without stretching its tape or peeled corner.
 	local note = PaperUI.image(sheet, "Note", Assets.ingame.stickyWide, 150, 570, 1210, 470)

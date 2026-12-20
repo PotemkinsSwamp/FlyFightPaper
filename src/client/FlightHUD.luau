@@ -789,7 +789,7 @@ function HUD.start(getPlane, action)
 		local menuButton = menu and menu:FindFirstChild("OpenMenu")
 		local menuRight = menuButton and menuButton.Visible and not Root:GetAttribute("StandingsOpen") and menuButton.AbsolutePosition.X + menuButton.AbsoluteSize.X or 0
 		local middle, normal = workspace.CurrentCamera.ViewportSize.X / 2, ScreenFit.scale(ScreenFit.HUD)
-		top.UIScale.Scale = math.clamp((middle - menuRight - ScreenFit.GAP * 2) / (round.Size.X.Offset / 2), 0.2, phone and math.max(normal, 0.6) or normal)
+		top.UIScale.Scale = math.clamp((middle - menuRight - ScreenFit.GAP * 2) / (round.Size.X.Offset / 2), 0.2, phone and (Root:GetAttribute("StandingsOpen") and math.min(0.6, ScreenFit.scale(0) * 1.65) or math.max(normal, 0.6)) or normal) -- (on the open scoreboard it stays above its column heads: the board shrinks on a small phone)
 		-- (the smallest phones, 667 points wide: even at its least size it would start under the Menu strip, so it moves over; not beside the report card,
 		-- where only "Tap for standings" shows, lower than Menu)
 		top.Position = UDim2.fromOffset(middle + (Root:GetAttribute("CardUp") and 0 or 1) * math.max(0, menuRight + ScreenFit.GAP - (middle - math.max(round.Size.X.Offset, 372) / 2 * top.UIScale.Scale)), 8) -- (372: "Tap for standings")

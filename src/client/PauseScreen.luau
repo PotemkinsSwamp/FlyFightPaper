@@ -10,6 +10,13 @@ function PauseScreen.new(playerGui, api)
 	local cover, sheet = PaperUI.screen(playerGui, "PauseScreen", {})
 	cover.Parent.DisplayOrder = 11 -- over the Hangar it was opened on (MenuController: Esc keeps the Hangar underneath)
 	local image, words, button = PaperUI.image, PaperUI.words, PaperUI.button
+	local function blocker(parent, wide) -- takes every tap beside the buttons (2026-12-20: the goals board and the chest behind opened)
+		local all = Instance.new("TextButton")
+		all.Name, all.Text, all.BackgroundTransparency, all.AutoButtonColor, all.ZIndex = "Blocker", "", 1, false, 0
+		all.AnchorPoint, all.Position, all.Size, all.Parent = Vector2.new(0.5, 0.5), UDim2.fromScale(0.5, 0.5), UDim2.fromScale(wide, wide), parent
+		return all
+	end
+	blocker(cover, 1)
 	local strip = Art.mainmenu.strip
 	local board = image(sheet, "Clipboard", Art.ingame.clipboard, 610, 40, 700, 1000, 0)
 	local title = PaperUI.loud(words(sheet, "Title", "Still flying!", 700, 215, 520, 90, 70))
@@ -37,6 +44,7 @@ function PauseScreen.new(playerGui, api)
 	require(script.Parent.BoostsScreen).count(boosts, 36, 64)
 	table.insert(pieces, 5, boosts)
 	-- The sticky note sits on top of the clipboard when you press Leave.
+	blocker(confirm, 3).ZIndex = 1 -- (while it asks, only its own two answers can be pressed: a tap beside Stay opened the Hangar under it)
 	image(confirm, "Sticky", Art.ingame.stickyNote, 660, 260, 600, 540, 3)
 	local ask = words(confirm, "Ask", "Leave the match?\nYou keep what you earned, but this life and streak end.", 720, 350, 480, 230, 40)
 	ask.TextXAlignment, ask.TextWrapped = Enum.TextXAlignment.Center, true

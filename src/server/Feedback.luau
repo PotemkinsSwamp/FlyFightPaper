@@ -7,7 +7,7 @@ local Run = game:GetService("RunService")
 local Http = game:GetService("HttpService")
 local Telemetry = require(script.Parent.Telemetry)
 
-local Feedback = { LEAST = 3, MOST = 300, WAIT = 60, A_DAY = 10, recent = {} }
+local Feedback = { LEAST = 3, MOST = 2000, WAIT = 60, A_DAY = 10, recent = {} }
 local KINDS = { bug = true, idea = true }
 local studio = Run:IsStudio() -- (Studio keeps its reports in memory, mirrored on ServerStorage's FeedbackRecent, and never touches the live store)
 local ok, store = pcall(function() return not studio and game:GetService("DataStoreService"):GetDataStore("BugReports") or nil end)

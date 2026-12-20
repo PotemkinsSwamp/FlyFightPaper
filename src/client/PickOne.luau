@@ -65,6 +65,7 @@ end
 function PickOne.new(playerGui, api)
 	local player = Players.LocalPlayer
 	local cover, sheet = PaperUI.screen(playerGui, "PickOne", {})
+	cover.Active = true -- (a tap beside its papers stops here)
 	cover.Parent.DisplayOrder, cover.BackgroundTransparency = 12, 1 -- over the map (10), under a won chest's opening (28)
 	local dim = Instance.new("TextButton") -- dims the map and keeps taps off it
 	dim.Name, dim.Text, dim.AutoButtonColor, dim.BorderSizePixel = "Dim", "", false, 0

@@ -847,6 +847,17 @@ function HangarWalls.new(playerGui, api)
 	-- green(): true while something waits there, and the pointer's light is green too (Alan, the same night).
 	-- call: a Root attribute's name; while it is set (and the thing can be clicked) the light stays on in yellow and
 	-- breathes: the first visit pointing at the mechanic in his own shape, no square (Alan 2026-12-18; FirstVisit).
+	-- A clear pane that takes taps (the pointer's ray has to find it): `does` runs for a plane parked in this hangar.
+	local function tapPane(room, name, size, at, allowed, does)
+		local pane = part(room.folder, name, size, at, Color3.new(1, 1, 1))
+		pane.Transparency, pane.CanQuery = 1, true
+		local gui = paperGui(playerGui, "Hangar" .. name, pane, Enum.NormalId.Front, Vector2.zero)
+		table.insert(room.guis, gui)
+		local button = Instance.new("TextButton")
+		button.Name, button.Text, button.BackgroundTransparency, button.Size, button.Parent = "Open", "", 1, UDim2.fromScale(1, 1), gui
+		button.Activated:Connect(function() if allowed() then does() end end)
+		return button, pane
+	end
 	local sheens = 0 -- (how many lights were made: each thing's place in its hangar's pass)
 	local function glow(buttons, model, allowed, green, call)
 		local white = Color3.new(1, 1, 1)
@@ -880,9 +891,9 @@ function HangarWalls.new(playerGui, api)
 		end
 		-- A phone has no pointer: about every 10 s a soft white light passes over each thing you can tap, one after the
 		-- other (Alan 2026-12-18: "a gliding sheen ... maybe like every like 10 seconds"). A shape's light cannot show a
-		-- band moving inside it, so the glide is the light travelling from thing to thing: goals, chest, mechanic.
+		-- band moving inside it, so the glide is the light travelling from thing to thing: goals, clipboard, chest, mechanic.
 		sheens += 1
-		local turn = (sheens - 1) % 3
+		local turn = (sheens - 1) % 4
 		local pass = game:GetService("TweenService"):Create(light,
 			TweenInfo.new(0.4, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut, 0, true), { FillTransparency = 0.5, OutlineTransparency = 0 })
 		task.spawn(function()
@@ -1069,6 +1080,11 @@ function HangarWalls.new(playerGui, api)
 		clip.Parent = folder
 		crayon(folder, pegAt * CFrame.new(-10.25, 7.15, -(front + 0.85)), RED)
 		crayon(folder, pegAt * CFrame.new(-10.25, 3, -(front + 0.85)), BLUE)
+		-- The whole board opens the Pit stop sheet, as the mechanic does: the goals board across from it can be tapped, and
+		-- a tap on your plane's name did nothing (the click check, 2026-12-20).
+		local function here() return parkedIn == hangar end
+		local plan = tapPane(room, "PlaneTap", Vector3.new(pegSize.X, pegSize.Y, 0.05), pegAt * CFrame.new(0, 0, -(front + 2)), here, api.pit)
+		glow({ plan }, clip, here)
 		-- The page: a flat piece of its own on the clipboard's paper, upright, so its picture is cut at the page's edges (a
 		-- turned picture frame is never cut, and the paper's own faces would need a quarter turn).
 		local sheet = clip:FindFirstChild("Paper", true)
@@ -1152,6 +1168,8 @@ function HangarWalls.new(playerGui, api)
 		open.Name, open.Text, open.BackgroundTransparency, open.Size, open.Parent = "Open", "", 1, UDim2.fromScale(1, 1), chestGui
 		open.Activated:Connect(function() if parkedIn == hangar then api.rewards() end end)
 		glow({ open }, box, function() return parkedIn == hangar end)
+		-- (the mark over it is the chest's too: its own pane, there while the mark is)
+		local _, markPane = tapPane(room, "MarkTap", Vector3.new(4.5, 6, 0.05), mark:GetPivot() * CFrame.new(0, 0, -0.6), function() return parkedIn == hangar end, api.rewards)
 		local lid = box.Lid
 		local lidHome, markHome, markParts = treasure:ToObjectSpace(lid:GetPivot()), mark:GetPivot(), mark:GetChildren()
 		local shown, resting, began, here = true, true, os.clock(), false
@@ -1180,6 +1198,7 @@ function HangarWalls.new(playerGui, api)
 			if waiting ~= shown then
 				shown = waiting
 				for _, p in markParts do p.Transparency = waiting and 0 or 1 end
+				markPane.CanQuery = waiting
 			end
 			if waiting then
 				local turn = now / 1.6 * 2 * math.pi

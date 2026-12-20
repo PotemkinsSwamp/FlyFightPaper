@@ -10,6 +10,7 @@ local ChestsScreen = {}
 -- api = { action (the RoundAction RemoteEvent), back() }
 function ChestsScreen.new(playerGui, api)
 	local cover, sheet = PaperUI.screen(playerGui, "ChestsScreen", {})
+	cover.Active = true -- (a tap on its empty paper stops here: from the desk it opened the goals board or the chest behind)
 	cover.Parent.DisplayOrder, cover.BackgroundTransparency = 11, 1 -- the shelf brings its own dimming
 	local board = Instance.new("Frame")
 	board.Name, board.BackgroundTransparency, board.Size, board.Parent = "Board", 1, UDim2.fromOffset(PaperUI.W, PaperUI.H), sheet

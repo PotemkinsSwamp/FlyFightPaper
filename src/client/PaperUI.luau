@@ -402,6 +402,48 @@ function PaperUI.fitWords(label, room)
 	fit()
 end
 
+-- A press counts where it began. Roblox asks where the button is as the pointer lets go, and ours has shrunk by then: a
+-- click near an edge or a tilted corner was lost (2026-12-20: 4 of 21 spots on the menu's Emotes). So when the pointer
+-- hardly moved and Roblox gave no press, this gives it.
+local SLIP = 14 -- points a click or a tap may wander
+local Input = game:GetService("UserInputService")
+local function onScreen(object)
+	while object and not object:IsA("LayerCollector") do
+		if object:IsA("GuiObject") and not object.Visible then return false end
+		object = object.Parent
+	end
+	return object ~= nil and object.Enabled
+end
+-- What takes a press at this point: the front button, or something that soaks presses up.
+local function front(at)
+	for _, object in game:GetService("Players").LocalPlayer.PlayerGui:GetGuiObjectsAtPosition(at.X, at.Y) do
+		if object.Active and (not object:IsA("GuiButton") or object.Interactable) then return object end
+	end
+end
+-- Every press that counts also marks `button` (the target, or the button whose tap area it is) with a "Pressed" attribute:
+-- the tutorial waits for one, and a phone's press lands on the tap area, not on the button.
+function PaperUI.onPress(target, answer, button)
+	local press = {}
+	local function callback(...)
+		(button or target):SetAttribute("Pressed", os.clock())
+		answer(...)
+	end
+	target.Activated:Connect(function(...) press.counted = true; callback(...) end)
+	target.InputBegan:Connect(function(input)
+		local kind, from = input.UserInputType, input.Position
+		if kind ~= Enum.UserInputType.MouseButton1 and kind ~= Enum.UserInputType.Touch or front(from) ~= target then return end
+		local this = {}
+		press = this
+		local ended
+		ended = Input.InputEnded:Connect(function(up)
+			if up ~= input and not (kind == Enum.UserInputType.MouseButton1 and up.UserInputType == kind) then return end
+			ended:Disconnect()
+			local moved = (up.Position - from).Magnitude
+			task.wait(0.04) -- (Roblox's own answer comes in the same frame)
+			if not this.counted and moved <= SLIP and target.Interactable and onScreen(target) then callback(up, 1) end
+		end)
+	end)
+end
 -- A paper button with a word on it: grows and tilts under the mouse, squishes when pressed.
 function PaperUI.button(parent, name, id, label, x, y, w, h, rotation, callback, size, fixedTarget)
 	local button = Instance.new("ImageButton")
@@ -430,10 +472,10 @@ function PaperUI.button(parent, name, id, label, x, y, w, h, rotation, callback,
 			target.MouseButton1Down:Connect(function() to(0.95, 0.92, -1.5) end)
 			target.MouseButton1Up:Connect(function() to(1.05, 1.05, -1.5) end)
 		end
-		target.Activated:Connect(function(...)
+		PaperUI.onPress(target, function(...)
 			if fixedTarget and target == button and hit.Visible then return end
 			callback(...)
-		end)
+		end, button)
 	end
 	return button
 end

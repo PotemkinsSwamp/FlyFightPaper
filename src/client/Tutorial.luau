@@ -522,7 +522,7 @@ function Tutorial.start(getPlane)
   spotNames={...}
   for _,name in spotNames do
    local item=findGui(name)
-   if item and item:IsA("GuiButton") and not hooked[item] then hooked[item]=true;item.Activated:Connect(function() clicked[name]=true end) end
+   if item and item:IsA("GuiButton") and not hooked[item] then hooked[item]=true;item.Activated:Connect(function() clicked[name]=true end);item:GetAttributeChangedSignal("Pressed"):Connect(function() clicked[name]=true end) end -- (Pressed: PaperUI.onPress)
   end
  end
  ctx.clicked=function(name) return clicked[name]==true end
