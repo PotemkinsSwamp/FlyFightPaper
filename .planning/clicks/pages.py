@@ -171,3 +171,65 @@ def inmatch(c):  # everything that opens at the desk, in one match
 PAGES["inmatch"] = inmatch
 
 PAGES["board"] = lambda c: (c.press("Play", "MenuBoard", 6), c.page("standings", ["Standings"], only="Scoreboard", skip=tuple("Row%d" % i for i in range(1, 13))))
+
+# What comes up by itself in a match (fold cam, winners, report card, vote): every button as it appears, with a picture,
+# and one real press near its corner for those in `press`.
+def watch(c, seconds, press=(), seen=None, tag=""):
+    import time
+    seen = set() if seen is None else seen; t0 = time.time()
+    while time.time() - t0 < seconds:
+        for b in c.buttons():
+            key = b["gui"] + "/" + b["name"]
+            if key in seen or b["gui"] in ("DeskHangar", "GameMenu", "TouchControls") and tag != "fly": continue
+            seen.add(key); note = []
+            if b["ok"] < b["n"]: note.append("%d of %d spots; rest: %s" % (b["ok"], b["n"], b["rest"]))
+            if b["high"] > b["n"] * .2: note.append("UNDER ROBLOX'S BUTTONS %d of %d" % (b["high"], b["n"])); c.bad.append((tag, key + " under Roblox's buttons"))
+            if b["under"]: note.append("pressed through " + b["under"])
+            if c.shift and min(b["w"], b["h"]) < 30: note.append("TINY %d x %d" % (b["w"], b["h"]))
+            print("   %4.0f s %-34s %-22r %s" % (time.time() - t0, key, b["words"][:20], " | ".join(note)))
+            c.look("%s-%s" % (tag, b["gui"]))
+            if b["name"] in press or key in press:
+                o, was = c.snap(); c.click(*b["odd"], .8); o2, now = c.snap()
+                print("          pressed: %s" % ("something changed" if now != was or o2 != o else "NOTHING"))
+        time.sleep(.6)
+    return seen
+def fire(c, *a): c.k.lua('game.ReplicatedStorage.FlyFightPaper.RoundAction:FireServer(%s) return 1' % ", ".join('"%s"' % x for x in a))
+def endround(c):
+    import time
+    c.press("Play", "MenuBoard", 6); c.press("Launch", "DeskHangar", 2.5); seen = watch(c, 4, tag="fly")
+    c.look("flying"); fire(c, "devFoldMe", "paid"); watch(c, 9, tag="foldcam", seen=seen, press=("React",))
+    fire(c, "endMatch", "watch"); watch(c, 75, seen=seen, tag="round-end", press=("Clap", "Winner2", "GotIt", "VoteTDM", "VoteCONTROL"))
+PAGES["endround"] = endround
+
+# Flows a page at a time can't show: a long report, a chest opened, the day's gift, training and back out.
+LONG = "The plane got stuck on the clock tower and then it would not turn. " * 14
+def flows(c):
+    import json, time
+    c.press("Feedback", "MenuBoard", 1.5)
+    c.k.lua('local b = game.Players.LocalPlayer.PlayerGui.FeedbackScreen:FindFirstChild("Box", true) b:CaptureFocus() b.Text = %s b.CursorPosition = #b.Text + 1 return 1' % json.dumps(LONG)); time.sleep(1); c.look("feedback-long")
+    print("   long report:", c.k.lua('local g = game.Players.LocalPlayer.PlayerGui.FeedbackScreen local b, w = g:FindFirstChild("Box", true), g:FindFirstChild("Window", true) return #b.Text .. " letters, words " .. math.floor(b.TextBounds.Y) .. " tall, window " .. math.floor(w.AbsoluteSize.Y) .. ", scrolled " .. math.floor(w.CanvasPosition.Y) .. " of " .. math.floor(w.AbsoluteCanvasSize.Y)'))
+    c.k.lua('local b = game.Players.LocalPlayer.PlayerGui.FeedbackScreen:FindFirstChild("Box", true) b:ReleaseFocus() return 1'); c.press("Send", "FeedbackScreen", .7); c.look("feedback-sent"); time.sleep(3); print("   after Send:", c.run("OPEN()"), "| kept:", c.k.lua('local s = game:GetService("ServerStorage"):GetAttribute("FeedbackRecent") return s and #s .. " letters on the server" or "nothing"', "Server"))
+    c.shut("MenuBoard")
+    c.press("Chests", "MenuBoard", 1.5); c.press("OpenEarned", "ChestsScreen", 1.0)
+    for i in range(9):
+        names = [b["name"] + ":" + b["words"][:14] for b in c.buttons() if b["gui"] == "ChestOpening"]; print("   chest", c.run("OPEN()"), names); c.look("chest-%d" % i)
+        if "ChestOpening" not in c.run("OPEN()"): break
+        if not c.press("Done", "ChestOpening", 1.2): c.click(*[float(v) for v in c.k.lua('local v = workspace.CurrentCamera.ViewportSize return v.X / 2 .. " " .. v.Y / 2 - 58').split()], 1.6)
+    c.shut("MenuBoard"); print("   back at", c.run("OPEN()"))
+    c.press("Rewards", "MenuBoard", 1.5); c.press("Tap", "TreasureMap", 1.5); print("   gift:", c.run("OPEN()"), [b["name"] for b in c.buttons() if b["gui"] == "DailyGiftScreen"][:6])
+    c.press("claim", "DailyGiftScreen", 3.5); c.look("gift-claimed"); print("   after Claim:", c.run("OPEN()")); c.shut("MenuBoard")
+    c.press("Tutorial", "MenuBoard", 7); c.look("training"); print("   training:", c.run("OPEN()"), ["%s/%s:%s" % (b["gui"], b["name"], b["words"][:16]) for b in c.buttons()][:14])
+PAGES["flows"] = flows
+
+def training(c):
+    import json
+    c.press("Tutorial", "MenuBoard", 2.5); print("   taps reach:", c.run('LEAK("TrainingBoard")'))
+    c.page("training board", only="TrainingBoard", dry=True)
+    b = next(b for b in c.buttons() if b["name"] == "Whole"); x, y, w, h = b["box"]; print("   the card's picture pressed:")
+    c.click(x + w * .5, y + h * .45, 9); print("   ->", c.run("OPEN()"), c.k.lua('return tostring(game.ReplicatedStorage.FlyFightPaper:GetAttribute("TutorialOpen")) .. " " .. tostring(game.ReplicatedStorage.FlyFightPaper:GetAttribute("TutorialLesson"))')); c.look("lesson")
+    print("   buttons:", ["%s/%s:%s" % (b["gui"], b["name"], b["words"][:16]) for b in c.buttons()][:12])
+PAGES["training"] = training
+PAGES["drymenus"] = lambda c: [c.page(n, p, only=g, dry=True) for n, p, g in (
+    ("gift a friend", ["Shop", "GiftFriend"], "ShopScreen"), ("emotes", ["Emotes"], "EmoteShop"), ("rewards", ["Rewards"], "TreasureMap"), ("gift", ["Rewards", "Tap"], "DailyGiftScreen"),
+    *(("shop " + t, ["Shop", "Tab" + t], "ShopScreen") for t in ("Featured", "Deals", "Chests", "Parts", "Boosts", "Paper")),
+    ("customize skin", ["Hangar", "TabLoadouts", "Customize", "Tabskin"], "HangarScreen"))]

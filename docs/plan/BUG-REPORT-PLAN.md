@@ -1,10 +1,10 @@
 # The Feedback button (bug reports and ideas)
 
-**Status:** built 2026-12-19 in First Fold, checked in Play on a PC and at phone size (menu, match, a report sent, a second one too soon, 300 wide letters); **live since 2026-12-20 (version 2284) and the first live report read, Alan's own; the daily job is not set up and the key may not delete yet**. Alan's rulings the same day: **no word filter** ("they're not going to players, it's only coming to me"); a scheduled job reads, sorts and then removes the reports from Roblox; in a match **Feedback takes Training's place** in the Menu ("you can go to main menu and then click training"), and the main menu gets "a small one". Back to [HOME](../HOME.md).
+**Status:** built 2026-12-19 in First Fold, checked in Play on a PC and at phone size (menu, match, a report sent, a second one too soon, 300 wide letters); **live since 2026-12-20 (version 2284) and the first live report read, Alan's own; the daily job and the key's delete wait until the game is launched (Alan 2026-12-20: "put that on a backlog item"); until then `--today` is read by hand**. Alan's rulings the same day: **no word filter** ("they're not going to players, it's only coming to me"); a scheduled job reads, sorts and then removes the reports from Roblox; in a match **Feedback takes Training's place** in the Menu ("you can go to main menu and then click training"), and the main menu gets "a small one". Back to [HOME](../HOME.md).
 
 ## What the player sees
 1. **Feedback**: in the Menu during a match where Training was, and a small strip under Training on the main menu.
-2. A sheet of paper: two picks (**Something's broken** / **I have an idea**), one box for up to 300 letters, **Send**. A small line: "Basic device and game info is included to help us fix it. No personal details, please."
+2. A sheet of paper: two picks (**Something's broken** / **I have an idea**), one box for up to 2,000 letters, which scrolls (300 until 2026-12-20: Alan, "isn't much"), **Send**. A small line: "Basic device and game info is included to help us fix it. No personal details, please."
 3. "Got it, thanks!" and the sheet closes. If sending fails, the words stay in the box: "Couldn't send. Try again."
 
 ## What we get

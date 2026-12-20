@@ -260,6 +260,7 @@ function Tutorial.start(getPlane)
   {key="hangar",art="paperHangar",x=980,turn=-1.5},{key="range",art="paperRange",x=1414,turn=1.5}}
  local boardCover,boardSheet=PaperUI.screen(player.PlayerGui,"TrainingBoard",BoardArt.bg,.85)
  boardCover.BackgroundTransparency,boardCover.BackgroundColor3=.45,Color3.fromRGB(20,14,8) -- the game dims behind the board
+ boardCover.Active=true -- (a tap on the board stops here: on a lesson's picture it pressed the main menu under it, 2026-12-20)
  boardCover.Parent.DisplayOrder=15 -- above the menus, under the lesson's own cards (Leave this match?)
  local pieces={PaperUI.image(boardSheet,"Title",BoardArt.title,365,80,1170,290,0)}
  local boardBefore=nil
@@ -277,6 +278,8 @@ function Tutorial.start(getPlane)
  for _,card in CARDS do
   local paper=PaperUI.image(boardSheet,"Card_"..card.key,BoardArt[card.art],card.x,378,420,600,card.turn);table.insert(pieces,paper)
   local tickMark=PaperUI.image(paper,"Tick",BoardArt.tick,297,332,110,100,-4);tickMark.Visible=false
+  local whole=Instance.new("TextButton");whole.Name="Whole";whole.Text="";whole.BackgroundTransparency=1;whole.Size=UDim2.fromScale(1,1);whole.ZIndex=0;whole.Parent=paper -- the whole card starts its lesson, not only its Play
+  whole.Activated:Connect(function() go(card.key) end)
   cards[card.key]={tick=tickMark,button=PaperUI.button(paper,"Play",BoardArt.stripGreen,"Play",38,443,355,115,0,function() go(card.key) end,80)}
  end
  PaperUI.popIn(boardCover,pieces)

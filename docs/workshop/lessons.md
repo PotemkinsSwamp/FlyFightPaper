@@ -1095,6 +1095,11 @@ pm-global` (the Codex app's own are in `WindowsApps`).
   an empty ScreenGui with `ScreenInsets = None` reads the whole size. `WorldToViewportPoint` counts from the
   notch-free middle's corner (negative x is in the strip), and a default ScreenGui cannot draw in the strips, so
   clamp anything pinned to a 3D point. Fit a shot both ways (width and height), never by width alone.
+- **A button that shrinks when pressed loses clicks at its edges (2026-12-20):** Roblox's `Activated` asks where the button is at
+  the release. New paper buttons use `PaperUI.onPress`, which counts a press where it began and marks the button "Pressed"
+  (the tutorial waits for that: on a phone the press lands on the tap area, not the button).
+- **A page that doesn't stop taps lets them through to what is under it (2026-12-20):** a `PaperUI.screen` with no Blocker needs
+  `cover.Active = true`, and so does a note laid over a page. Through the Training board you pressed the main menu.
 - **Two SurfaceGuis on one face: only one gets the taps (2026-12-20).** The mechanic's sign had its picture on one and an
   unseen button on another, and no tap ever arrived. Put the button in the same SurfaceGui as the picture, on top.
 - **Tap areas placed from a 3D point onto a `ScreenInsets = None` layer (every `PaperUI.screen`) land a notch's width

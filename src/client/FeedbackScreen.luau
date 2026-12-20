@@ -80,6 +80,7 @@ function FeedbackScreen.new(playerGui, api)
 		if box:IsFocused() and box.CursorPosition > #box.Text then window.CanvasPosition = Vector2.new(0, math.max(0, tall - TALL) * scale) end
 	end
 	box:GetPropertyChangedSignal("TextBounds"):Connect(fit)
+	box:GetPropertyChangedSignal("CursorPosition"):Connect(fit) -- (typing moves it after the words have grown)
 	P.strip(paper, "Note", "cream3", 54, 366, 1206, 434)
 	P.say(paper.Note, "Words", "Basic device and game info is included to help us fix it. No personal details, please.", 20, 0, 1132, 68, 30, true)
 	P.strip(paper, "Answer", "cream", 54, 450, 820, 534)

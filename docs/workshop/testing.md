@@ -73,6 +73,12 @@ Full reviews against the vision: [QA review 2026-10-07](../research/QA-2026-10-0
 
 Back to [HOME](../HOME.md)
 
+## The click check
+(Alan, 2026-12-20: "click every button like a player would".) `python .planning/clicks/clicks.py pc level=12 menu settings` (or `"iPhone 16"`; pages in its `pages.py`; `BUDGET=590` seconds for a long list, in the background)
+plays muted and, for every button of a page: presses it for real near a corner and says what changed (`NOTHING`), maps which of 35 spots on its art take the tap (`MAP`), and flags a press that goes through a paper lying on it (`THROUGH`),
+reaches what is behind the page (`BEHIND`), or lies under Roblox's own buttons (`ROBLOX`). `spots-Emotes` presses one button at 21 spots at human speed. It never presses a Robux button. `stop.py` ends a Play it left behind.
+Run it on every new screen. False alarms: the tab or card already picked, a slider at its end, pieces that only move.
+
 ## Screens without Studio (2026-12-16)
 **Works again since 2026-12-16, 23:50** (1,026 passed). From about 15:17 that day Windows' Smart App Control refused the PC version's engine file (`luau.dll`, unsigned), and neither the hidden
 version nor `run_tests.py` started ("DllNotFoundException: luau"). If that comes back: Alan's decision, never worked around; run the tests in a Studio Play, on the server side.
