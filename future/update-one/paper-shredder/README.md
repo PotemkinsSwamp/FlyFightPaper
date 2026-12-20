@@ -16,7 +16,7 @@ The [flight script](Flight.luau) fits to the local appearance, follows the launc
 
 The [finish generator](finish.py) uses the original charcoal grain and seams in [build.py](build.py). It draws a 2048 color map, a 1024 roughness map and a 512 metalness map. They share the current UVs across the seven hard parts. The printed stock on the moving paper keeps its own color. No added triangles.
 
-Run `python -B future/update-one/paper-shredder/preview.py --finish --check` in muted ThreeMaps Play for the wing study. Close the study before joining. For the full plane in a fresh Play session, run `python -B future/update-one/paper-shredder/preview.py --finish --fly` before turning on the Shredder. The review creates one client material. Stop Play before changing files. The saved place uses the approved stock until the new material is approved, uploaded and bound to Trial.Shredder as ShredderMaterial.
+The [approved finish](../assets/registry.json) is bound to Trial.Shredder as a single SurfaceAppearance template. Run `python -B future/update-one/paper-shredder/preview.py --check` in the muted Play client. The local color source is 2048 square. Studio read the uploaded copy back at 1024 square. Check the loaded material before judging sharpness.
 
 The Paper Shredder switch pairs the trail by default. Dev > Match > Paper scraps on / off lets you choose the trail independently for this session. With only the trail enabled a standard plane emits plain scraps. With both, the trail carries the prints in the cutters. With the scraps off, the original loadout trail remains available. Paper stays inside the outlet until the pilot is flying. No permanent pairing restriction or inventory change.
 

@@ -555,6 +555,21 @@
       "id": "118803012255234",
       "sha256": "13157cfee2e5a3f09ad7eb54406ef8a17d022d4c0bab70a503d82c4e69416d30",
       "version": "1"
+    },
+    "Shredder/Finish/Shell.png": {
+      "id": "80895094281065",
+      "sha256": "2bfa4305c4269b2a2562bd316cddb9e5d72a94b4bf60a29fb8052749bec45568",
+      "version": "1"
+    },
+    "Shredder/Finish/Metal.png": {
+      "id": "73698200687385",
+      "sha256": "c4caf676a72472c6c0844bf651e54e7349b6b0331ad7a824363e4bfa4bcdef13",
+      "version": "1"
+    },
+    "Shredder/Finish/Satin.png": {
+      "id": "75905579290956",
+      "sha256": "6d2d850e882c3b4f81f7294b9422117139908628d5ed9fbbc36cb3721baa1dcb",
+      "version": "1"
     }
   },
   "meshes": {

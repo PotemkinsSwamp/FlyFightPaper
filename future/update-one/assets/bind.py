@@ -179,7 +179,17 @@ def shredder(raw):
     render=runpy.run_path(str(HERE.parent/'performance/tune.py'))['apply']
     from refresh_beta import apply as refresh
     from mirror import apply as bring_current
-    return bring_current(refresh(render(apply(intake(raw)))))
+    result=bring_current(refresh(render(apply(intake(raw)))))
+    # One immutable template for all seven hard parts. Paper keeps the opponent's print.
+    material=b'<string name="Name">ShredderMaterial</string>'
+    if material not in result:
+        pos=result.index(b'<string name="Name">Shredder</string>')
+        pos=result.index(b'</Properties>',pos)+len(b'</Properties>')
+        pack=surface('ShredderMaterial','Shredder/Finish/',
+                     dict(ColorMap='Shell',MetalnessMap='Metal',RoughnessMap='Satin'))
+        result=result[:pos]+pack.encode()+result[pos:]
+    assert result.count(material)==1
+    return result
 
 def intake(raw):
     """Place the approved intake in Trial. Never include draft body art."""
