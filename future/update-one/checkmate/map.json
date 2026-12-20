@@ -1,0 +1,1110 @@
+{
+  "sheet": "future/update-one/checkmate/concept.png",
+  "out": "../Vault/Checkmate",
+  "zoom": 2,
+  "crops": {
+    "hero": [
+      65,
+      42,
+      1008,
+      591
+    ],
+    "chase": [
+      461,
+      672,
+      1070,
+      861
+    ]
+  },
+  "count_in": [
+    "hero"
+  ],
+  "length_px": 684,
+  "status": "Checkmate | measurement review only. Approved change: replace the king with a queen. Original marks locate the old top.",
+  "units": "s runs aft from the nose, x from centre, h up from the top of a wing. Stud dimensions are proposals in length, width, height order. Each size in px is the proposed extent normalized to 684 / 16.83, sorted longest first. Raw marks, contours and visible pixel spans are separate. Hidden thicknesses are estimates.",
+  "starter": {
+    "length": 16.83,
+    "span": 14.968276,
+    "top": 3.19200849533,
+    "wing_y": 1.067,
+    "min_y": -0.935,
+    "wing_tip_x": 7.484138,
+    "weapon_slots": [
+      [
+        -4.07,
+        9.614,
+        -0.629
+      ],
+      [
+        4.07,
+        9.614,
+        -0.629
+      ]
+    ],
+    "source": "ThreeMaps FlightTest, body_standard + nose_0 + wings_0 + tail_0, template bounds at 1.10 build scale, no weapons or cosmetics."
+  },
+  "cameras": {
+    "hero": {
+      "fit": "Perspective estimate, length fixed. Align at nose, tips, estimated tail centre, fin endpoints and plinth. Do not scale the whole drawing by pixel length.",
+      "yaw_pitch_roll_deg": [
+        38.373,
+        33.353,
+        1.85
+      ],
+      "distance": 57.66803429073371,
+      "center": [
+        416.22410828370386,
+        360.7792801675615
+      ],
+      "focal_px": 3157.4623399687857,
+      "free_span": 17.0247515163448,
+      "endpoints": [
+        [
+          93,
+          571
+        ],
+        [
+          678,
+          217
+        ]
+      ],
+      "tips": [
+        [
+          267,
+          85
+        ],
+        [
+          975,
+          395
+        ]
+      ],
+      "checker_run": [
+        [
+          244,
+          263
+        ],
+        [
+          294,
+          295
+        ],
+        [
+          353,
+          259
+        ],
+        [
+          403,
+          288
+        ],
+        [
+          457,
+          251
+        ]
+      ]
+    },
+    "chase": {
+      "fit": "Rear illustration. Relative frontal spans only. Unknown pitch and depth.",
+      "tips": [
+        [
+          496,
+          836
+        ],
+        [
+          1044,
+          836
+        ]
+      ],
+      "cross_top": [
+        769,
+        696
+      ],
+      "foot": [
+        769,
+        773
+      ],
+      "fins": [
+        [
+          725,
+          733
+        ],
+        [
+          812,
+          733
+        ]
+      ]
+    }
+  },
+  "modules": [
+    {
+      "name": "Spine",
+      "ids": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "views": [
+        "hero",
+        "chase"
+      ]
+    },
+    {
+      "name": "Wings",
+      "ids": [
+        5,
+        6,
+        7
+      ],
+      "views": [
+        "hero",
+        "chase"
+      ]
+    },
+    {
+      "name": "Socket",
+      "ids": [
+        8
+      ],
+      "views": [
+        "hero",
+        "chase"
+      ]
+    },
+    {
+      "name": "Queen",
+      "ids": [
+        9,
+        10,
+        11,
+        12
+      ],
+      "views": [
+        "hero",
+        "chase"
+      ]
+    },
+    {
+      "name": "Rook fins",
+      "ids": [
+        13,
+        14
+      ],
+      "views": [
+        "hero",
+        "chase"
+      ]
+    },
+    {
+      "name": "Outlet",
+      "ids": [
+        15
+      ],
+      "views": [
+        "hero",
+        "chase"
+      ]
+    }
+  ],
+  "pieces": [
+    {
+      "id": 1,
+      "name": "Spine",
+      "kind": "body",
+      "count": 1,
+      "marks": {
+        "hero": [
+          [
+            434,
+            321
+          ]
+        ],
+        "chase": [
+          [
+            769,
+            791
+          ]
+        ]
+      },
+      "count_in": [
+        "hero"
+      ],
+      "size": [
+        577.519,
+        102.417,
+        50.802
+      ],
+      "studs": [
+        14.21,
+        2.52,
+        1.25
+      ],
+      "station": "2.62 to 16.83",
+      "parent": null,
+      "of_parent": 0.84433,
+      "observed_px": "684 full projected axis including tip, aft end inferred",
+      "surface": "Ebony, thin gold centre line",
+      "section": "Folded ridge with flat rear seat. Level along the centre, deck h 0.08. Taper under the nose.",
+      "note": "Deck to belly 1.25 at outlet. Wing roots tuck in by 0.16.",
+      "trace_px": [
+        [
+          160,
+          476
+        ],
+        [
+          441,
+          280
+        ],
+        [
+          621,
+          181
+        ],
+        [
+          648,
+          201
+        ],
+        [
+          644,
+          252
+        ],
+        [
+          207,
+          505
+        ]
+      ]
+    },
+    {
+      "id": 2,
+      "name": "Nose cap",
+      "kind": "plate",
+      "count": 1,
+      "marks": {
+        "hero": [
+          [
+            149,
+            521
+          ]
+        ],
+        "chase": []
+      },
+      "count_in": [
+        "hero"
+      ],
+      "size": [
+        108.107,
+        73.968,
+        28.043
+      ],
+      "studs": [
+        2.66,
+        1.82,
+        0.69
+      ],
+      "station": "0 to 2.66",
+      "parent": 1,
+      "of_parent": 0.18719,
+      "observed_px": "126 tip to shoulder",
+      "surface": "Gold bevel",
+      "section": "Pointed folded wedge following ridge",
+      "note": "Overlap spine by 0.04. Hidden in rear view.",
+      "trace_px": [
+        [
+          93,
+          571
+        ],
+        [
+          158,
+          476
+        ],
+        [
+          208,
+          502
+        ],
+        [
+          209,
+          531
+        ]
+      ]
+    },
+    {
+      "id": 3,
+      "name": "Diamond rim",
+      "kind": "plate",
+      "count": 1,
+      "marks": {
+        "hero": [
+          [
+            375,
+            367
+          ]
+        ],
+        "chase": []
+      },
+      "count_in": [
+        "hero"
+      ],
+      "size": [
+        153.626,
+        53.647,
+        2.845
+      ],
+      "studs": [
+        3.78,
+        1.32,
+        0.07
+      ],
+      "station": "5.51 to 9.29",
+      "parent": 1,
+      "of_parent": 0.26601,
+      "observed_px": "162 long diagonal",
+      "surface": "Gold, 0.07 edge",
+      "section": "Four straight sides flat on ridge",
+      "note": "Seat at h 0.08. Hidden ahead of queen from rear.",
+      "trace_px": [
+        [
+          276,
+          401
+        ],
+        [
+          341,
+          334
+        ],
+        [
+          414,
+          317
+        ],
+        [
+          374,
+          373
+        ]
+      ]
+    },
+    {
+      "id": 4,
+      "name": "Emerald",
+      "kind": "plate",
+      "count": 1,
+      "marks": {
+        "hero": [
+          [
+            338,
+            361
+          ]
+        ],
+        "chase": []
+      },
+      "count_in": [
+        "hero"
+      ],
+      "size": [
+        136.556,
+        46.332,
+        4.877
+      ],
+      "studs": [
+        3.36,
+        1.14,
+        0.12
+      ],
+      "station": "5.72 to 9.08",
+      "parent": 3,
+      "of_parent": 0.88889,
+      "observed_px": "132 long diagonal",
+      "surface": "Emerald with bright facet",
+      "section": "Four facets rising from the rim",
+      "note": "Recess by 0.02. Peak h 0.25. Hidden in rear view.",
+      "trace_px": [
+        [
+          289,
+          393
+        ],
+        [
+          344,
+          340
+        ],
+        [
+          402,
+          324
+        ],
+        [
+          369,
+          368
+        ]
+      ]
+    },
+    {
+      "id": 5,
+      "name": "Board wing",
+      "kind": "plate",
+      "count": 2,
+      "marks": {
+        "hero": [
+          [
+            323,
+            222
+          ],
+          [
+            699,
+            360
+          ]
+        ],
+        "chase": [
+          [
+            662,
+            799
+          ],
+          [
+            877,
+            799
+          ]
+        ]
+      },
+      "count_in": [
+        "hero"
+      ],
+      "size": [
+        401.947,
+        259.462,
+        8.128
+      ],
+      "studs": [
+        9.89,
+        6.384138,
+        0.2
+      ],
+      "station": "4.25 to 14.14",
+      "parent": 1,
+      "of_parent": 0.69599,
+      "observed_px": "773 tip span hero, 548 rear",
+      "surface": "Ivory and charcoal checks, green folded edge",
+      "section": "Straight swept triangle. Level at root. Outer tip drops 0.12.",
+      "note": "Mirror from x 1.10 to 7.484. Clip 1.45 checks to outline. Paint gold edge 0.045 wide.",
+      "trace_px": [
+        [
+          284,
+          469
+        ],
+        [
+          645,
+          253
+        ],
+        [
+          975,
+          395
+        ]
+      ]
+    },
+    {
+      "id": 6,
+      "name": "Wing point",
+      "kind": "plate",
+      "count": 2,
+      "marks": {
+        "hero": [
+          [
+            273,
+            104
+          ],
+          [
+            928,
+            390
+          ]
+        ],
+        "chase": [
+          [
+            514,
+            832
+          ],
+          [
+            1024,
+            832
+          ]
+        ]
+      },
+      "count_in": [
+        "hero"
+      ],
+      "size": [
+        39.016,
+        37.39,
+        8.941
+      ],
+      "studs": [
+        0.92,
+        0.96,
+        0.22
+      ],
+      "station": "13.22 to 14.14",
+      "parent": 5,
+      "of_parent": 0.09707,
+      "observed_px": "82 near end, 51 far end",
+      "surface": "Gold",
+      "section": "Folded taper flush over wing point",
+      "note": "Replace outer corner in outline. No extra span.",
+      "trace_px": [
+        [
+          975,
+          395
+        ],
+        [
+          913,
+          368
+        ],
+        [
+          893,
+          399
+        ]
+      ]
+    },
+    {
+      "id": 7,
+      "name": "Tail shelf",
+      "kind": "plate",
+      "count": 2,
+      "marks": {
+        "hero": [
+          [
+            728,
+            243
+          ]
+        ],
+        "chase": [
+          [
+            734,
+            815
+          ],
+          [
+            804,
+            815
+          ]
+        ]
+      },
+      "count_in": [
+        "chase"
+      ],
+      "size": [
+        90.225,
+        23.572,
+        7.316
+      ],
+      "studs": [
+        2.22,
+        0.58,
+        0.18
+      ],
+      "station": "14.14 to 16.36",
+      "parent": 1,
+      "of_parent": 0.15623,
+      "observed_px": "73 visible green edge, far side hidden",
+      "surface": "Green, gold edge",
+      "section": "Short straight ledge under each fin",
+      "note": "Far mate inferred by symmetry. Centre x +/-1.26. Inset under fin root.",
+      "trace_px": [
+        [
+          647,
+          253
+        ],
+        [
+          730,
+          225
+        ],
+        [
+          750,
+          245
+        ],
+        [
+          706,
+          276
+        ]
+      ]
+    },
+    {
+      "id": 8,
+      "name": "Socket",
+      "kind": "plate",
+      "count": 1,
+      "marks": {
+        "hero": [
+          [
+            540,
+            295
+          ]
+        ],
+        "chase": [
+          [
+            792,
+            781
+          ]
+        ]
+      },
+      "count_in": [
+        "hero"
+      ],
+      "size": [
+        73.155,
+        69.904,
+        4.877
+      ],
+      "studs": [
+        1.8,
+        1.72,
+        0.12
+      ],
+      "station": "10.37 to 12.17",
+      "parent": 1,
+      "of_parent": 0.12667,
+      "observed_px": "136 wide hero, 64 rear",
+      "surface": "Gold bevel",
+      "section": "Eight sides, flat top",
+      "note": "Fixed on centre ridge at h 0.08 to 0.20. Pivot at s 11.27.",
+      "trace_px": [
+        [
+          445,
+          280
+        ],
+        [
+          452,
+          238
+        ],
+        [
+          480,
+          217
+        ],
+        [
+          553,
+          218
+        ],
+        [
+          581,
+          248
+        ],
+        [
+          577,
+          288
+        ],
+        [
+          546,
+          313
+        ],
+        [
+          493,
+          313
+        ]
+      ]
+    },
+    {
+      "id": 9,
+      "name": "Queen foot",
+      "kind": "body",
+      "count": 1,
+      "marks": {
+        "hero": [
+          [
+            515,
+            263
+          ]
+        ],
+        "chase": [
+          [
+            768,
+            773
+          ]
+        ]
+      },
+      "count_in": [
+        "hero"
+      ],
+      "size": [
+        56.086,
+        56.086,
+        10.567
+      ],
+      "studs": [
+        1.38,
+        1.38,
+        0.26
+      ],
+      "station": "11.27 centre",
+      "parent": 8,
+      "of_parent": 0.76667,
+      "observed_px": "103 wide hero, 52 rear",
+      "surface": "Black with broad gold band",
+      "section": "Flared round base, concentric with seat",
+      "note": "h 0.20 to 0.46. Lift the entire queen together by 0.16.",
+      "trace_px": []
+    },
+    {
+      "id": 10,
+      "name": "Waist",
+      "kind": "body",
+      "count": 1,
+      "marks": {
+        "hero": [
+          [
+            512,
+            221
+          ]
+        ],
+        "chase": [
+          [
+            768,
+            754
+          ]
+        ]
+      },
+      "count_in": [
+        "hero"
+      ],
+      "size": [
+        39.016,
+        39.016,
+        23.166
+      ],
+      "studs": [
+        0.96,
+        0.96,
+        0.57
+      ],
+      "station": "11.27 centre",
+      "parent": 9,
+      "of_parent": 0.69565,
+      "observed_px": "75 maximum width",
+      "surface": "Ebony, 0.035 gold line",
+      "section": "Concave taper, flared collar, 0.58 throat",
+      "note": "h 0.46 to 1.03. Collar formed in profile.",
+      "trace_px": []
+    },
+    {
+      "id": 11,
+      "name": "Crown cup",
+      "kind": "body",
+      "count": 1,
+      "marks": {
+        "hero": [
+          [
+            522,
+            167
+          ]
+        ],
+        "chase": [
+          [
+            770,
+            730
+          ]
+        ]
+      },
+      "count_in": [
+        "hero"
+      ],
+      "size": [
+        44.706,
+        44.706,
+        14.631
+      ],
+      "studs": [
+        1.1,
+        1.1,
+        0.36
+      ],
+      "station": "11.27 centre",
+      "parent": 10,
+      "of_parent": 1.14583,
+      "observed_px": "84 rim width",
+      "surface": "Black cup, gold lip",
+      "section": "Cup flares from 0.66 to 1.10",
+      "note": "h 1.03 to 1.39. One axis with waist.",
+      "trace_px": []
+    },
+    {
+      "id": 12,
+      "name": "Queen crown",
+      "kind": "plate",
+      "count": 1,
+      "marks": {
+        "hero": [
+          [
+            521,
+            112
+          ]
+        ],
+        "chase": [
+          [
+            769,
+            707
+          ]
+        ]
+      },
+      "count_in": [
+        "hero"
+      ],
+      "size": [
+        47.144,
+        47.144,
+        14.225
+      ],
+      "studs": [
+        1.16,
+        1.16,
+        0.35
+      ],
+      "station": "11.27 centre",
+      "parent": 11,
+      "of_parent": 1.05455,
+      "observed_px": "Old cross 45 by 54. Crown is new.",
+      "surface": "Warm gold tips and rim",
+      "section": "Low open circlet, eight rounded points, 0.07 wall",
+      "note": "h 1.39 to 1.74. Centre stays open. No cross. Peak h 1.90.",
+      "trace_px": []
+    },
+    {
+      "id": 13,
+      "name": "Rook fin",
+      "kind": "plate",
+      "count": 2,
+      "marks": {
+        "hero": [
+          [
+            604,
+            161
+          ],
+          [
+            704,
+            200
+          ]
+        ],
+        "chase": [
+          [
+            726,
+            791
+          ],
+          [
+            813,
+            791
+          ]
+        ]
+      },
+      "count_in": [
+        "hero"
+      ],
+      "size": [
+        140.62,
+        44.706,
+        6.503
+      ],
+      "studs": [
+        3.46,
+        0.16,
+        1.1
+      ],
+      "station": "13.26 to 16.72",
+      "parent": 1,
+      "of_parent": 0.24349,
+      "observed_px": "About 10 wide at rear including trim",
+      "surface": "Emerald inset with black border and gold front strip",
+      "section": "Vertical trapezoid. Root ends at 16.10. Top shifts 0.62 aft.",
+      "note": "Twin centres x +/-1.18. Sink 0.12 below board to h 0.98. No outward cant.",
+      "trace_px": [
+        [
+          646,
+          254
+        ],
+        [
+          681,
+          159
+        ],
+        [
+          754,
+          129
+        ],
+        [
+          729,
+          228
+        ]
+      ]
+    },
+    {
+      "id": 14,
+      "name": "Gold tooth",
+      "kind": "plate",
+      "count": 6,
+      "marks": {
+        "hero": [
+          [
+            585,
+            102
+          ],
+          [
+            615,
+            89
+          ],
+          [
+            646,
+            75
+          ],
+          [
+            696,
+            140
+          ],
+          [
+            723,
+            124
+          ],
+          [
+            750,
+            112
+          ]
+        ],
+        "chase": [
+          [
+            722,
+            748
+          ],
+          [
+            725,
+            742
+          ],
+          [
+            728,
+            737
+          ],
+          [
+            816,
+            748
+          ],
+          [
+            813,
+            742
+          ],
+          [
+            810,
+            737
+          ]
+        ]
+      },
+      "count_in": [
+        "hero"
+      ],
+      "size": [
+        27.636,
+        11.38,
+        8.128
+      ],
+      "studs": [
+        0.68,
+        0.2,
+        0.28
+      ],
+      "station": "14.28 / 15.30 / 16.32 centres",
+      "parent": 13,
+      "of_parent": 0.19653,
+      "observed_px": "Three per side, stacked from rear",
+      "surface": "Gold",
+      "section": "Flat stepped crenellations with a small bevel",
+      "note": "Inset 0.02 into rail. Top h 1.24. Two 0.34 gaps per fin.",
+      "trace_px": []
+    },
+    {
+      "id": 15,
+      "name": "Tail outlet",
+      "kind": "body",
+      "count": 1,
+      "marks": {
+        "hero": [],
+        "chase": [
+          [
+            749,
+            807
+          ]
+        ]
+      },
+      "count_in": [
+        "chase"
+      ],
+      "size": [
+        48.77,
+        48.77,
+        18.695
+      ],
+      "studs": [
+        0.46,
+        1.2,
+        1.2
+      ],
+      "station": "16.37 to 16.83",
+      "parent": 1,
+      "of_parent": 0.08445,
+      "observed_px": "54 outer diameter rear only",
+      "surface": "Gold lip, green inside",
+      "section": "Round recessed opening facing aft, bore 0.98",
+      "note": "Flush at tail. Centre h -0.55. Future trail origin. Occluded in hero.",
+      "trace_px": []
+    }
+  ],
+  "palette": {
+    "ivory": "#fbe1b9",
+    "check": "#3e3834",
+    "ebony": "#171615",
+    "gold": "#e7b153",
+    "glint": "#ffe472",
+    "emerald": "#004f33",
+    "gem": "#004415"
+  },
+  "exceptions": [
+    {
+      "view": "hero",
+      "box": [
+        480,
+        85,
+        565,
+        184
+      ],
+      "why": "Both drawings show a king. Use a queen with a low open crown.",
+      "governs": "approved queen change"
+    },
+    {
+      "view": "hero",
+      "box": [
+        438,
+        59,
+        767,
+        316
+      ],
+      "why": "The hero exaggerates the socket, piece and fins. Cap the moving top at 1.90 and the fins at 1.24.",
+      "governs": "starter tail limit"
+    },
+    {
+      "view": "hero",
+      "box": [
+        907,
+        361,
+        983,
+        420
+      ],
+      "why": "Free fit spans 17.02. Mirror the tips to fit 14.97.",
+      "governs": "starter span"
+    },
+    {
+      "view": "chase",
+      "box": [
+        736,
+        786,
+        801,
+        852
+      ],
+      "why": "Only the rear shows the round outlet. Its bore and length are estimates.",
+      "governs": "rear"
+    },
+    {
+      "view": "chase",
+      "box": [
+        711,
+        730,
+        827,
+        779
+      ],
+      "why": "Fin teeth overlap in projection. Keep three teeth on each side.",
+      "governs": "hero"
+    }
+  ],
+  "questions": [
+    "Review the low queen and fin heights, starter span and outlet before any geometry."
+  ]
+}
