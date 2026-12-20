@@ -75,9 +75,13 @@ function Menu.start()
  local OPENS={missions="paper",gift="paper",boosts="paper",feedback="paper",playtime="paper",shop="board",chests="board",emotes="cart"} -- (Menu.show)
  require(script.Parent.FriendsTag).start(player.PlayerGui,function()return state.tagWhere end) -- (where: set by render)
  local render
+ -- Back goes back to where you were, everywhere (Alan 2026-12-20: "not back to somewhere else"). trail: the pages under the
+ -- one that shows, oldest first, each as it was left; with none left, the place the first was opened from: the main menu,
+ -- the Menu's clipboard, or the game itself (state.fromDesk), and there state.again opens what it was pressed on.
+ local trail={}
  local function overlay(open)
   state.overlay=open
-  if not open then state.under=nil end -- (Roblox's own menu also opens on Esc: that mustn't drop the Hangar underneath)
+  if not open then state.under,state.again=nil,nil;table.clear(trail) end -- (Roblox's own menu also opens on Esc: that mustn't drop the Hangar underneath)
   Root:SetAttribute("OverlayOpen",open);action:FireServer("overlay",open)
   if render then render() end
  end
@@ -85,7 +89,19 @@ function Menu.start()
   -- A reply to the screen being left (a chest's "Racing Stripe is yours!") is not news for the board: it stayed above
   -- Play until the next reply (Alan 2026-11-28). The board's own replies (Play's room messages) arrive while it shows.
   if state.screen~="home" then player:SetAttribute("MenuMessage",nil) end
-  state.screen,state.under="home",nil;state.fromDesk=false;render()
+  state.screen,state.under="home",nil;state.fromDesk=false;table.clear(trail);render()
+ end
+ local function goBack()
+  local last,again=table.remove(trail),state.again
+  if last then
+   player:SetAttribute("MenuMessage",nil)
+   state.screen,state.fromDesk,state.giftFrom=last.screen,last.fromDesk,last.giftFrom
+   render()
+   if last.again then last.again() end
+  elseif state.fromDesk then
+   home();overlay(false)
+   if again then again() end
+  else home() end
  end
  local board=Board.new(gui.Parent,{
   play=function()Loading.town(function()action:FireServer("join")end)end,
@@ -116,9 +132,8 @@ function Menu.start()
  local hangarScreen
  hangarScreen=Hangar.new(gui.Parent,{
   action=action,
-  shop=Prices.selling and function()Audio.opened("board");state.screen="shop";render()end or nil, -- "Get Paper" (Studio, or once the shop is live: RobuxPrices)
-  -- Opened with Edit at the desk, Back (and Save & fly) go straight back to the desk.
-  back=function()if state.fromDesk then home();overlay(false) else home() end end,
+  shop=Prices.selling and function()Menu.show("shop",false,"Paper")end or nil, -- "Get Paper" (Studio, or once the shop is live: RobuxPrices)
+  back=goBack,
   flown=function()home();overlay(false)end,
   fly=function()Loading.town(function()
    local draft=hangarScreen.draft();home();overlay(false)
@@ -145,10 +160,10 @@ function Menu.start()
   feedback=function()Menu.show("feedback")end, -- (in Training's old place, Alan 2026-12-19: Training is on the main menu)
   leave=function()if not Tutorial.quit() then action:FireServer("withdraw",true) end;overlay(false);home()end,
  })
- local shopScreen=ShopScreen.new(gui.Parent,{hangar=function()Menu.show("hangar",false,"customize")end,action=action,buy=function(key)action:FireServer(Prices.buyAction,key)end,
-  back=function()home()end})
+ local shopScreen=ShopScreen.new(gui.Parent,{hangar=function()Menu.show("hangar",false,"customize","skin")end,action=action,buy=function(key)action:FireServer(Prices.buyAction,key)end,
+  back=goBack})
  -- Buying and putting on the winners' emotes (opened from the main menu, under Missions).
- local emoteScreen=EmoteShop.new(gui.Parent,{action=action,buy=function(key)action:FireServer(Prices.buyAction,key)end,back=function()home()end})
+ local emoteScreen=EmoteShop.new(gui.Parent,{action=action,buy=function(key)action:FireServer(Prices.buyAction,key)end,back=goBack})
  local waitScreen=WaitScreen.new(gui.Parent,{cancel=function()action:FireServer("withdraw",true)end})
  local missionsScreen=MissionsScreen.new(gui.Parent,{
   claim=function(list,index)action:FireServer("missionClaim",{list=list,index=index})end,
@@ -159,8 +174,7 @@ function Menu.start()
    local wallet=state.profile and state.profile.chests
    if wallet then action:FireServer("openChest",{chest=id,opened=wallet.opened,source="earned"}) end
   end,
-  -- From the desk (the phone's Missions strip): X goes straight back to the game (it left the menu open behind it).
-  back=function()if state.fromDesk then home();overlay(false) else home() end end})
+  back=goBack})
  -- The Treasure Map (playtime) and, over it, its chest's choice (PickOne): take a stop's number, or the chest's
  -- "paper", "boosts" or "spin". A chest won on the wheel can be opened at once (the earned chest, as the binder opens it).
  -- Opened from a Rewards strip (the main menu's or the desk's): its X goes back to where it was opened.
@@ -171,20 +185,20 @@ function Menu.start()
    if wallet then action:FireServer("openChest",{chest=id,opened=wallet.opened,source="earned"}) end
   end,
   gift=function()state.giftFrom="playtime";Menu.show("gift",state.fromDesk)end, -- the map's "Daily gift" button
-  back=function()if state.fromDesk then home();overlay(false) else home() end end})
+  back=goBack})
  -- The daily gift's week (docs/plan/DAILY-GIFT-PLAN.md): from the map's button its X goes back to the map; opened on
  -- join for missed days, back to the main menu. Save and No thanks are the server's answer about the missed days.
  local giftScreen=DailyGiftScreen.new(gui.Parent,{
-  back=function()if state.giftFrom then Menu.show(state.giftFrom,state.fromDesk) elseif state.fromDesk then home();overlay(false) else home() end end,
+  back=goBack,
   claim=function()action:FireServer("claimDailyGift","claim")end,
   save=function()action:FireServer("claimDailyGift","save")end,
   drop=function()action:FireServer("claimDailyGift","drop")end})
- local chestsScreen=ChestsScreen.new(gui.Parent,{action=action,back=function()home()end})
+ local chestsScreen=ChestsScreen.new(gui.Parent,{action=action,back=goBack})
  -- The boosts you have (Alan 2026-12-19): over the main menu, or over the Menu's clipboard in a match; X goes back to it.
  local function useBoost(key)action:FireServer("useBoost",key)end
- local boostsScreen=Boosts.new(gui.Parent,{use=useBoost,back=function()home()end,
+ local boostsScreen=Boosts.new(gui.Parent,{use=useBoost,back=goBack,
   shop=Prices.selling and function()player:SetAttribute("MenuMessage",nil);Menu.show("shop",false,"Boosts")end or nil}) -- (its answer to Use is not the shop's news)
- local feedbackScreen=FeedbackScreen.new(gui.Parent,{back=function()home()end}) -- over the main menu or the Menu's clipboard, as Boosts
+ local feedbackScreen=FeedbackScreen.new(gui.Parent,{back=goBack}) -- over the main menu or the Menu's clipboard, as Boosts
  local paper={home=board,settings=settingsScreen,hangar=hangarScreen,pause=pauseScreen,shop=shopScreen,emotes=emoteScreen,queued=waitScreen,missions=missionsScreen,playtime=mapScreen,gift=giftScreen,chests=chestsScreen,boosts=boostsScreen,feedback=feedbackScreen}
  Unlock.start({
   seen=function(level)action:FireServer("unlocksSeen",level)end,
@@ -198,8 +212,14 @@ function Menu.start()
  -- page: which Hangar page to open on ("customize" = the binder).
  -- slot: a Customize tab to open on (the unlock card's Put it on / See it).
  -- part: a part to open trying on, with its Buy (the fold cam's Buy).
- function Menu.show(screen,fromDesk,page,slot,part)
-  if player:GetAttribute("InMatch") and not state.overlay then overlay(true) end
+ -- again: opens the thing it was pressed on, when Back ends up in the game again (the desk's Pit stop sheet).
+ function Menu.show(screen,fromDesk,page,slot,part,again)
+  local fromGame=player:GetAttribute("InMatch")==true and not state.overlay
+  if fromGame or state.screen=="home" then table.clear(trail);state.again=again
+  elseif state.screen~=screen then
+   table.insert(trail,{screen=state.screen,fromDesk=state.fromDesk,again=state.screen=="shop" and shopScreen.here() or nil})
+  end
+  if fromGame then overlay(true) end
   state.under=nil
   if screen=="hangar" then hangarScreen.open(page,slot,part) end
   if (screen=="missions" or screen=="gift" or screen=="hangar" or screen=="boosts") and state.screen~=screen then player:SetAttribute("MenuMessage",nil) end
@@ -207,7 +227,7 @@ function Menu.start()
   local sound=screen=="hangar" and (page=="customize" and "paper" or "board") or OPENS[screen]
   if sound and state.screen~=screen and state.screen~="gift" then Audio.opened(sound) end
   if screen~="gift" then state.giftFrom=nil end
-  state.screen=screen;state.fromDesk=fromDesk==true;action:FireServer("profile");render()
+  state.screen=screen;state.fromDesk=fromDesk==true or fromGame;action:FireServer("profile");render()
   if screen=="shop" and page then shopScreen.jump(page) end -- page: a shop section ("Paper") or card ("PaperJar")
  end
  -- The match is over (RoundEnd): whatever menu is open is put away, so the winners' scene and the vote are seen and can
@@ -246,6 +266,10 @@ render=function()
   -- the street showed behind both, and the board popped in afresh on the way out (Alan 2026-12-12).
   local base=under and under~=paper.home and not state.fromDesk and not inMatch and paper.home or nil
   for _,screen in pairs(paper) do if screen~=current and screen~=under and screen~=base then screen.frame.Visible=false end end
+  -- (Back to an overlay from a whole page, Boosts from the shop: the menu it lay over had been put away.)
+  for _,screen in {base or false,under or false} do
+   if screen and current and not screen.frame.Visible then screen.update(player,state.profile,snap);screen.frame.Visible=true end
+  end
   if current==mapScreen then mapScreen.float(state.fromDesk==true) end -- from the desk: just the map, over the live game
   if current==missionsScreen then missionsScreen.float(state.fromDesk==true) end -- the same for Missions (Alan 2026-12-04)
   -- While a chest opens, the page behind it stays as it was: its new numbers gave the prize away (Alan 2026-12-15: back

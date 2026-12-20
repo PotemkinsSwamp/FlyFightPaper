@@ -633,7 +633,12 @@ function DeskHangar.new(playerGui, api)
 			if S.locked then return end
 			choose(function()
 				Root:SetAttribute("HangarEdited", true)
-				require(script.Parent.MenuController).show("hangar", true, "customize")
+				require(script.Parent.MenuController).show("hangar", true, "customize", nil, nil, function() -- (its Back comes back to this sheet)
+					for _ = 1, 20 do
+						if cover.Visible then openSheet(); return end
+						task.wait(0.05)
+					end
+				end)
 			end)
 		end, us)
 		white(S.custom.Label)

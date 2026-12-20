@@ -70,7 +70,7 @@ local function chestPicture(ui, parent, chest, x, y, w, h, name)
 	return image
 end
 
-function Chests.show(ctx, tier, family, id, page, previewPrice)
+function Chests.show(ctx, tier, family, id, page)
 	family = family or ctx.state.slot or "skin"
 	local selected = id and Looks.chest(id)
 	if not selected then
@@ -80,7 +80,7 @@ function Chests.show(ctx, tier, family, id, page, previewPrice)
 	end
 	if not selected then return end
 	-- direct: a page opened straight from a Shop card; leaving it goes back to the Shop, not to the chests' own page.
-	ctx.state.chestPanel = {selected = selected, page = page, previewPrice = previewPrice, direct = page ~= nil}
+	ctx.state.chestPanel = {selected = selected, page = page, direct = page ~= nil}
 	game.Players.LocalPlayer:SetAttribute("MenuMessage", nil)
 	ctx.render()
 end
@@ -315,8 +315,7 @@ local function oddsPage(ctx, sheet)
 	local selected = panel.selected
 	local paying = ctx.profile.chestPaperAllowed == true
 	local costsPaper = panel.page == "buy" and paying
-	local robux = (panel.page == "robux" or panel.page == "starter") and paying
-	local starter = panel.page == "starter"
+	local robux = panel.page == "robux" and paying
 	local balance = ctx.profile.paper or 0
 	local misses = ctx.profile.chests and ctx.profile.chests.misses
 	local odds, counts = Looks.chestOdds(selected.id, misses)
@@ -326,7 +325,6 @@ local function oddsPage(ctx, sheet)
 	ui.words(sheet, "PageHeading", heading, 657, 128, 674, 49, 36)
 	PaperUI.loud(ui.words(sheet, "OddsTitle", title(selected), 651, 175, 680, 76, 57))
 	local sentence = costsPaper and ("Open for " .. paperValue(selected.cost) .. ". Your balance is " .. paperValue(balance) .. ".")
-		or starter and "The Starter Pack includes this chest. Open it to get one skin."
 		or ("Get one " .. familyName(selected):lower() .. " per opening. If you already own it, you get Paper.")
 	center(ui.words(sheet, "Terms", sentence, 171, 265, 1335, 55, 36))
 
@@ -346,7 +344,7 @@ local function oddsPage(ctx, sheet)
 	columns(sheet, "Heading", listX, 332, familyName(selected), "Chance", "If duplicate", "Collection", true)
 	local list = ui.instance(sheet, "PossibleSkins", "ScrollingFrame")
 	local pitch, worth = nil, nil
-	if robux and not starter then pitch, worth = Chests.pitch(selected, misses) end
+	if robux then pitch, worth = Chests.pitch(selected, misses) end
 	local climbs = selected.climb ~= nil
 	local foot = (pitch or climbs) and 90 or 0 -- (the pitch's slip and the chance's bar take the list's foot)
 	local listHeight = ((costsPaper or robux) and 371 or 471) - foot
@@ -405,8 +403,8 @@ local function oddsPage(ctx, sheet)
 		end
 	elseif robux then
 		local practice = ctx.profile.mock == true and not Prices.live
-		local key = starter and "starter_pack" or "chest_" .. selected.id
-		local price = starter and panel.previewPrice or Prices.robux("chest_" .. selected.id, selected.robux)
+		local key = "chest_" .. selected.id
+		local price = Prices.robux("chest_" .. selected.id, selected.robux)
 		local label = practice and ("Practice buy " .. tostring(price)) or "Buy with Robux"
 		payment(ui, sheet, "ConfirmRobux", "robux", label, 266, 829, 478, 103, panel.boughtAt == nil and Chests.purchaseLabel(ctx.profile, key, price) ~= nil,
 			function() askRobux(ctx, key) end, 42)
@@ -447,7 +445,7 @@ function Chests.draw(ctx)
 	local page = ctx.state.chestPanel.page
 	if page == "progress" then
 		progressPage(ctx, sheet)
-	elseif page == "buy" or page == "robux" or page == "starter" or page == "odds" then
+	elseif page == "buy" or page == "robux" or page == "odds" then
 		oddsPage(ctx, sheet)
 		return
 	else

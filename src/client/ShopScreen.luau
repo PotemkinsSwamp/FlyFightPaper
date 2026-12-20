@@ -444,7 +444,7 @@ function ShopScreen.new(playerGui, api)
 		chestUi.finish()
 	end
 	local function selectChest(chest, where)
-		if lastProfile then Chests.show(chestCtx, nil, chest.family, chest.id, where, where == "starter" and Prices.robux("starter_pack", STARTER.price) or nil) end
+		if lastProfile then Chests.show(chestCtx, nil, chest.family, chest.id, where) end
 	end
 
 	local state = { page = PREVIEW and "Featured" or "Chests", family = "skin" } -- page; big: what is seen large (a look, or STARTER); order: the week's looks, yours last, as they were when the shop opened
@@ -729,7 +729,13 @@ function ShopScreen.new(playerGui, api)
 			or gap > 0 and commas(gap) .. " more Paper" or "You have the Paper!"
 	end
 
+	-- The pack holds a chest: its prizes and their chances are one press away wherever the pack is sold (Roblox's rule).
+	local function chances(parent, x0, y0, x1, y1, size)
+		local button = P.button(parent, "ChestOdds", "cream2", x0, y0, x1, y1, function() selectChest(Looks.chest("paper"), "odds") end)
+		P.say(button, "Words", "Prizes & odds", 12, 0, x1 - x0 - 12, y1 - y0, size, true)
+	end
 	local function starterPage()
+		chances(page, 810, 595, 1090, 644, 28)
 		icon(page, "Bag", Art.iconGiftBag, 130, 190, 500, 590).ZIndex = 2
 		for i, item in STARTER.items do
 			local x, y = 520 + (i - 1) % 2 * 290, 180 + (i - 1) // 2 * 215
@@ -746,13 +752,21 @@ function ShopScreen.new(playerGui, api)
 	end
 	-- The green price buys at once wherever it stands: on the big offer and on every small card (Alan 2026-12-20).
 	local function buyLook(item) return function() api.buy(Deals.buyKey(item.id)) end end
-	local function buyStarter() selectChest(Looks.chest("paper"), "starter") end -- (its chest: what is in it and the chances come first, Roblox's rule)
-	local function featured()
-		local list = looks()
-		local item = state.big or list[1]
+	-- The starter pack at once too, no chest page between (Alan 2026-12-20: "it should just buy the starter pack"); its
+	-- chest opens by itself when it comes (self.update).
+	local packChests -- how many bought Paper chests you had as you pressed
+	local function buyStarter()
+		local chests = lastProfile and lastProfile.chests
+		packChests = chests and chests.paidStock and chests.paidStock.paper or 0
+		api.buy("starter_pack")
+	end
+	-- One thing seen large on the drawn sky, with its tier, what it is and its price: Featured's top, and Deals' pop-up.
+	-- Returns its plane.
+	local function large(page, item)
+		local shownPlane
 		P.pic(page, "Sky", Assets.shopdeals.sky, 70, 132, 1136, 640)
 		if item.starter then starterPage() else
-			plane(page, item, 70, 134, 1150, 640, true)
+			shownPlane = plane(page, item, 70, 134, 1150, 640, true)
 			-- A long trail runs off the drawing: the paper comes over its end bit by bit, so it has no straight edge.
 			for _, side in { { 1040, 1152, 0 }, { 64, 130, 180 } } do
 				local over = P.pic(page, "Soft", Assets.shopdeals.sheet[1], side[1], 130, side[2], 642)
@@ -792,8 +806,14 @@ function ShopScreen.new(playerGui, api)
 		else
 			local price, usual = Deals.price(item.id)
 			pay(page, 1150, 424, 1622, 560, price, 78, buyLook(item), usual)
-			if table.find(list, item) then under(newDeals) end
+			if table.find(looks(), item) then under(newDeals) end
 		end
+		return shownPlane
+	end
+	local function featured()
+		local list = looks()
+		local item = state.big or list[1]
+		large(page, item)
 		-- Two more, and the starter pack while you can still get it, then your next part.
 		local rest, third = {}, nil
 		for _, other in list do if other ~= item and #rest < 2 then table.insert(rest, other) end end
@@ -809,8 +829,9 @@ function ShopScreen.new(playerGui, api)
 			local half = w * 0.5
 			if other.starter then
 				icon(card, "Bag", Art.iconGiftBag, 24, 8, half - 24, 216)
-				P.say(card, "Name", "Starter pack", half - 14, 48, w - 22, 104, 37, true)
-				P.price(card, Prices.robux("starter_pack", STARTER.price), nil, half - 4, 116, w - 60, 176, 42, nil, buyStarter)
+				P.say(card, "Name", "Starter pack", half - 14, 22, w - 22, 78, 37, true)
+				P.price(card, Prices.robux("starter_pack", STARTER.price), nil, half - 4, 84, w - 60, 144, 42, nil, buyStarter)
+				chances(card, half - 2, 156, w - 30, 210, 28)
 			elseif other.next then
 				partView(card, other.next, 14, 20, half - 10, 206)
 				P.say(card, "Tag", "Your next part", half - 10, 34, w - 22, 78, 28)
@@ -831,6 +852,38 @@ function ShopScreen.new(playerGui, api)
 		end
 	end
 
+	-- A deal seen up close, over the Deals (Alan 2026-12-20: it used to turn the shop to Featured): the same drawn sky, tier,
+	-- name and price, on a paper of its own.
+	local peekNote, peekPaper, peekPlane = overNote("Peek"), nil, nil
+	local function closePeek()
+		state.peek, peekNote.Visible = nil, false
+		Report.looking(nil)
+		if peekPlane then
+			if peekPlane.effect then peekPlane.effect:destroy(); peekPlane.effect = nil end
+			for _, list in { views, waiting } do local at = table.find(list, peekPlane); if at then table.remove(list, at) end end
+		end
+		if peekPaper then peekPaper:Destroy() end
+		peekPaper, peekPlane = nil, nil
+	end
+	local function drawPeek()
+		if peekPaper then peekPaper:Destroy() end
+		-- (64 to 1626 across and 130 to 637 down is what `large` draws; a phone's is as big as its screen lets it, under Roblox's buttons)
+		local s, x0, y0 = phone and 0.94 or 0.845, phone and 62 or 136, phone and 182 or 215
+		local w, h = 1562 * s + 80, 507 * s + 76
+		peekPaper = P.note(peekNote, x0, y0, x0 + w, y0 + h, closePeek)
+		local inner = Instance.new("Frame")
+		inner.Name, inner.BackgroundTransparency, inner.Size = "Large", 1, UDim2.fromOffset(PaperUI.W, PaperUI.H)
+		inner.Position, inner.Parent = UDim2.fromOffset((40 - 64 * s) * K, (36 - 130 * s) * K), peekPaper
+		Instance.new("UIScale", inner).Scale = s
+		peekPlane = large(inner, state.peek)
+		peekNote.Visible = true
+	end
+	local function peek(item)
+		Audio.opened("paper")
+		state.peek = item
+		Report.looking(item.id); Report.offer("deals", "opened")
+		drawPeek()
+	end
 	local function dealsPage()
 		heading("Title", "This week's deals", 134, 500)
 		aside(1200, 136, newDeals)
@@ -838,7 +891,7 @@ function ShopScreen.new(playerGui, api)
 			local col, row = (i - 1) % 4, (i - 1) // 4
 			local x0, y0 = 50 + col * 397.5, 210 + row * 318
 			local one
-			local card = P.card(page, "Deal_" .. item.id, i % 2 + 1, x0, y0, x0 + 380, y0 + 304, function() seeBig(item, "Deals") end, function(on) if one then one.over = on end end)
+			local card = P.card(page, "Deal_" .. item.id, i % 2 + 1, x0, y0, x0 + 380, y0 + 304, function() peek(item) end, function(on) if one then one.over = on end end)
 			one = plane(card, item, item.kind == "trail" and 14 or 8, 10, 372, 224)
 			if item.kind == "trail" then
 				-- Smoke runs past its window: the card's own paper comes over the edge bit by bit, so it is never cut straight.
@@ -1101,9 +1154,11 @@ function ShopScreen.new(playerGui, api)
 		if lastProfile then
 			PAGES[state.big and "Featured" or state.page]()
 			if state.page == "Deals" and not state.sawDeals then state.sawDeals = true; Report.offer("deals", "seen") end
+			if state.peek then drawPeek() end -- (the pages are drawn anew: the pop-up over them too)
 		end
 	end
 	open = function(name)
+		if state.peek then closePeek() end
 		state.page, state.big, state.from = name, nil, nil
 		Report.looking(nil)
 		draw()
@@ -1162,7 +1217,8 @@ function ShopScreen.new(playerGui, api)
 			TweenService:Create(hold, TweenInfo.new(0.3, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), { Position = rest }):Play()
 			draw()
 		else
-			chestState.chestPanel, shown = nil, nil
+			if state.peek then closePeek() end
+			chestState.chestPanel, shown, packChests = nil, nil, nil
 			chestCtx.render()
 			putAway()
 			if page then page:Destroy(); page = nil end
@@ -1174,8 +1230,18 @@ function ShopScreen.new(playerGui, api)
 	function self.jump(name)
 		open(tabs[name] and name or name == "PaperJar" and tabs.Paper and "Paper" or name == "Passes" and tabs.Boosts and "Boosts" or TABS[1][1])
 	end
+	-- Where the shop stands now, as a function that puts it there again (MenuController: Back from the Hangar it opened).
+	function self.here()
+		local name = state.page
+		return function() if tabs[name] then open(name) end end
+	end
 	function self.update(_, profile)
 		lastProfile = profile
+		local wallet = profile and profile.chests
+		if packChests and cover.Visible and wallet and wallet.paidStock and (wallet.paidStock.paper or 0) > packChests then
+			packChests = nil
+			api.action:FireServer("openChest", { chest = "paper", opened = wallet.opened, source = "paidStock" })
+		end
 		chestCtx.render()
 		showNote()
 		if cover.Visible and facts() ~= shown then draw() end

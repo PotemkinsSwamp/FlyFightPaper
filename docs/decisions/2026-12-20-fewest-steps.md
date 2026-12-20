@@ -13,7 +13,7 @@
 Featured's small cards and the week's Deals: one click on the price. "Your next part" on Featured: its Paper price buys it when you have the Paper.
 
 ## Steps that stay, and why
-- **Chests, and the starter pack (it holds a chest):** Alan, the same night, first yes to one click, then: "chests are a little bit different because they show you the percentages and all that." The page with every prize and its chance stays before the
+- **Chests** (not the starter pack, which [buys at once since the same night](2026-12-20-back-goes-where-you-were.md)): Alan, the same night, first yes to one click, then: "chests are a little bit different because they show you the percentages and all that." The page with every prize and its chance stays before the
   buy. It is what the player decides on, and Roblox wants it [open to them before they pay](https://create.roblox.com/docs/production/monetization/paid-random-items).
 - **Roblox's own buy window:** always theirs.
 

@@ -791,7 +791,8 @@ function Hangar.new(playerGui, api)
 	-- Customize on them. Opened in the Range it shows the Range's builds (switching lists drops the other list's draft).
 	-- page "customize" (the desk's Customize button) opens straight on the binder; slot: on that tab, on your own
 	-- loadout even if you fly a preset (the unlock card's Put it on / See it). part: a part's or look's id to open trying
-	-- on, its Buy showing (the fold cam's Buy, Alan 2026-12-04); Back then leaves the Hangar.
+	-- on, its Buy showing (the fold cam's Buy, Alan 2026-12-04). Opened straight on the binder, Back leaves the Hangar: the
+	-- room is not where you were (Alan 2026-12-20).
 	function self.open(page, slot, part)
 		state.chestPanel = nil
 		local range = inRange()
@@ -811,11 +812,12 @@ function Hangar.new(playerGui, api)
 		end
 		state.page, state.dropAsk, state.trying, state.tryLook = (unsaved or page == "customize") and "customize" or "shelf", nil, nil, nil
 		if page == "customize" and (slot or not unsaved) then state.slot = slot or "body" end
-		state.direct = part ~= nil and state.page == "customize" and state.slot == slot or nil
-		if state.direct and (slot == "skin" or slot == "trail") then
+		state.direct = page == "customize" or nil
+		local try = part ~= nil and state.page == "customize" and state.slot == slot
+		if try and (slot == "skin" or slot == "trail") then
 			state.tryLook = require(Root.Shared.LooksRules).item(part)
 			state.focusLook = part
-		elseif state.direct then
+		elseif try then
 			state.trying = Catalog:get(part)
 		end
 		if not unsaved then

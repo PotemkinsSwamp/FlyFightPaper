@@ -261,3 +261,62 @@ def nextpart(c):  # the starter pack's offer over: "Your next part" stands in it
     time.sleep(2)
     if True: print("   after one press: Paper", paper(), [(b["name"], b["words"]) for b in c.buttons() if b["name"] in ("NextPart", "BuyPaper")]); c.look("next-part-bought")
 PAGES["nextpart"] = nextpart
+
+# Back goes back to where you were (Alan 2026-12-20): each way in, and where its Back lands.
+def backs(c):
+    import time
+    tab = lambda: c.k.lua('local s = game.Players.LocalPlayer.PlayerGui.ShopScreen for _, n in {"Featured", "Deals", "Chests", "Parts", "Boosts", "Paper"} do end local h = s:FindFirstChild("AllLooks", true) return h and "on Deals" or s:FindFirstChild("ParentedNothing") and "" or "another tab"')
+    def way(label, steps, wants, back=("Back", "Close", "close")):
+        for p in steps: c.press(*(p if isinstance(p, tuple) else (p,)), wait=1.9) if not callable(p) else p(c)
+        at = c.run("OPEN()"); got = []
+        for want in wants:
+            if not any(c.press(n, wait=1.9) for n in back): got.append("no way back"); break
+            now = c.run("OPEN()") + (" " + tab() if "ShopScreen" in c.run("OPEN()") else ""); got.append(now)
+        ok = len(got) == len(wants) and all(w in g for w, g in zip(wants, got)); print("   %-4s %-34s %s | back: %s" % ("ok" if ok else "BAD", label, at, " then ".join(got)))
+        if not ok: c.bad.append(("back", label)); c.look("back-" + label)
+        c.shut("MenuBoard")
+    way("shop deals > hangar", ["Shop", "TabDeals", "AllLooks"], ["ShopScreen on Deals", "MenuBoard"])
+    way("boosts > shop", ["Boosts", "GetMore"], ["BoostsScreen,MenuBoard", "MenuBoard"])
+    way("map > daily gift", ["Rewards", ("Tap", "TreasureMap")], ["TreasureMap", "MenuBoard"])
+    way("hangar room > customize", ["Hangar", "Customize"], ["HangarScreen", "MenuBoard"], back=("Back",))
+    way("chests > odds", ["Chests", "ChestOdds"], ["ChestsScreen", "MenuBoard"], back=("ChestBack", "CloseChest"))
+    way("starter pack > odds", ["Shop", "TabFeatured", ("ChestOdds", "ShopScreen")], ["ShopScreen", "MenuBoard"], back=("ChestBack", "Back"))
+def backs2(c):  # in a match
+    c.press("Play", "MenuBoard", 6); home = c.run("OPEN()")
+    def way(label, steps, wants, back=("Back", "Close", "close")):
+        for p in steps: p(c) if callable(p) else c.press(p, wait=1.9)
+        at, got = c.run("OPEN()"), []
+        for want in wants:
+            if not any(c.press(n, wait=2.0) for n in back): got.append("no way back"); break
+            got.append(c.run("OPEN()"))
+        ok = len(got) == len(wants) and all(w == g for w, g in zip(wants, got)); print("   %-4s %-34s %s | back: %s" % ("ok" if ok else "BAD", label, at, " then ".join(got)))
+        if not ok: c.bad.append(("back", label)); c.look("back-" + label)
+        c.shut(home)
+    way("pit stop > customize", [thing("Mechanic"), "Customize"], ["DeskHangar,PitStop", "DeskHangar"])
+    way("menu > boosts > shop", ["Menu", "Boosts", "GetMore"], ["BoostsScreen,PauseScreen", "PauseScreen"])
+    way("menu > hangar", ["Menu", "Hangar"], ["PauseScreen"], back=("Back",))
+    way("goals board", [thing("Cork")], ["DeskHangar"])
+    way("chest > daily gift", [thing("Chest"), "Tap"], ["TreasureMap", "DeskHangar"])
+PAGES["backs"], PAGES["backs2"] = backs, backs2
+def peeks(c):
+    c.press("Shop", "MenuBoard", 2.2); c.press("TabFeatured", "ShopScreen", 1.5); c.look("starter-small"); c.press("StarterPack", "ShopScreen", 2); c.look("starter-big")
+    c.press("TabDeals", "ShopScreen", 1.6); c.press("Deal_mini_planes", "ShopScreen", 2.5); c.look("peek-trail")
+    print("   pop-up:", [(b["name"], b["words"], "R$" if b["robux"] else "", b["rest"][:60]) for b in c.buttons() if b["gui"] == "ShopScreen"]); print("   behind it:", c.run('LEAK("ShopScreen")'))
+    c.press("Close", "ShopScreen", 1.2); c.press("Deal_pirate", "ShopScreen", 2.5); c.look("peek-skin"); c.press("Close", "ShopScreen", 1.2); c.look("peek-closed"); print("   after X:", len([b for b in c.buttons() if b["name"].startswith("Deal_")]), "deals live")
+PAGES["peeks"] = peeks
+
+def jar(c):  # the report card's "See your jar" in a match: the shop's Back goes back to the game, not to the Menu
+    import time
+    c.press("Play", "MenuBoard", 6); fire(c, "endMatch", "watch")
+    for _ in range(40):
+        time.sleep(1)
+        if any(b["name"] == "SeeJar" for b in c.buttons()): break
+    print("   jar pressed:", c.press("SeeJar", "RoundEnd", 2), c.run("OPEN()")); c.press("Back", "ShopScreen", 1.5); print("   back:", c.run("OPEN()"), "(the report card or the desk, no PauseScreen)")
+PAGES["jar"] = jar
+def short(c):  # a part you can't afford: its note's Get Paper opens the shop on Paper; Back comes back to the part
+    for s in (("Hangar", "MenuBoard"), ("TabLoadouts",), ("Customize",), ("Tabweapons",), ("Precision Paperclip",)): c.press(*s, wait=2)
+    c.look("short-1"); print("   buttons:", [(b["name"], b["words"][:14]) for b in c.buttons() if b["name"] in ("BuyPart", "UnlockNow")])
+    c.press("BuyPart", wait=1.6); c.look("short-2"); print("   ", c.run("OPEN()"), [(b["gui"], b["name"], b["words"][:16], b["robux"]) for b in c.buttons() if b["gui"] == "PartBuyNote"])
+    names = [b["name"] for b in c.buttons() if b["gui"] == "PartBuyNote" and "aper" in b["words"] and not b["robux"]]
+    if names: c.press(names[0], "PartBuyNote", 2.5); print("   Get Paper ->", c.run("OPEN()")); c.look("short-3"); c.press("Back", "ShopScreen", 2.2); print("   back ->", c.run("OPEN()"), [b["words"] for b in c.buttons() if b["name"] == "BuyPart"]); c.look("short-4"); c.press("Back", "HangarScreen", 1.6); c.press("Back", "HangarScreen", 1.6); print("   back, back ->", c.run("OPEN()"))
+PAGES["short"] = short

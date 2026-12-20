@@ -39,7 +39,7 @@ function Board.start()
 			if ring and on then ring.CFrame = on.CFrame * CFrame.new(0, 0, 1) end
 		end
 		for slot = 1, 5 do
-			local word = strip("load" .. slot) and strip("load" .. slot).SurfaceGui:FindFirstChildOfClass("TextLabel")
+			local word = strip("load" .. slot) and strip("load" .. slot).Words:FindFirstChildOfClass("TextLabel") -- (RangeStage: words on their own canvas)
 			local preset = presets[slot]
 			if word then word.Text = slot .. "   " .. (preset and (preset.name ~= "" and preset.name or "Loadout " .. slot) or "(empty)") end
 		end
@@ -50,7 +50,7 @@ function Board.start()
 		local shots, hits = player:GetAttribute("RangeShots") or 0, player:GetAttribute("RangeHits") or 0
 		local lines = { "Hits  " .. hits, "Shots  " .. shots, (shots > 0 and math.floor(hits / shots * 100 + 0.5) or 0) .. "%" }
 		for i, text in lines do
-			local line = card.SurfaceGui:FindFirstChild("Line" .. i)
+			local line = card.Words:FindFirstChild("Line" .. i)
 			if line then line.Text = text end
 		end
 	end
@@ -115,7 +115,7 @@ function Board.start()
 		notes.used(what)
 		if what == "menu" then open(not isOpen)
 		elseif what == "close-menu" then open(false)
-		elseif what == "hangar" then open(false); require(script.Parent.MenuController).show("hangar", true)
+		elseif what == "hangar" then open(false); require(script.Parent.MenuController).show("hangar", true, nil, nil, nil, function() open(true) end)
 		else action:FireServer("range", what) end
 	end
 	-- What the crosshair is on when a shot is fired: the game's Menu button, a strip or a row plate.
