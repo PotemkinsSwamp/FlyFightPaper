@@ -3,7 +3,7 @@
 -- which mechanics in play, and who got away. RoundRuntime feeds it; nothing here changes the game, and every call there is pcall'd.
 -- It holds no name and no account number: a person is `who`, a throwaway code that lasts one visit to one server.
 -- Short keys (a row is written often):
---   pilots[i]: who | bot (tier), level, matches (played before), rating, team, place, won, done (a counted match), points,
+--   pilots[i]: who | bot (tier), level, matches (played before), rating, team, place, won, done (a counted match), points, paper (earned, as the report card shows it),
 --     by (points by source), folds, deaths, assists, st (seconds per plane state), quiet (flying, no fight for 15 s),
 --     lands, repairs, pickups, brake (seconds), device, input, fps, low (worst second), ping, left {t, how, state, later (by way of the menu)}, test
 --   pilots[i].planes[j]: body, nose, wings, tail, guns, booster, skin, test, s (seconds flying), boost (seconds), shots,
@@ -237,7 +237,7 @@ function Record:gone(player)
 end
 
 -- The whole match as one plain table. result and earnings: the match engine's (nil when the server closes mid-match).
-function Record:table(now, result, earnings)
+function Record:table(now, result, earnings, paid)
 	local out = { v = 1, secs = short(now - self.t0), pilots = {}, folds = self.folds, away = self.away }
 	for key, value in self.facts or {} do out[key] = value end
 	if result then out.why, out.teams, out.draw, out.team = result.reason, result.teams, result.draw or nil, result.winningTeam end
@@ -257,6 +257,7 @@ function Record:table(now, result, earnings)
 			if each.key ~= id then continue end
 			row.place, row.team, row.won, row.done = each.present and place or nil, each.teamId, each.victory or nil, each.completion or nil
 			row.points, row.rating, row.folds, row.deaths, row.assists = each.contribution, short(each.rating), each.kills, each.deaths, each.assists
+			row.paper = paid and paid[id]
 		end
 		for _, earned in earnings or {} do
 			if earned.participantKey == id then
@@ -272,13 +273,13 @@ end
 function Record:builds(id) return self.pilots[id] and self.pilots[id].row.planes or {} end
 
 -- Kept once. Studio never touches the live store: its last record waits on ServerStorage's MatchRecord attribute (JSON).
-function Record:save(now, result, earnings)
+function Record:save(now, result, earnings, paid)
 	if self.saved then return end
 	self.saved = true
 	local people = false
 	for _, me in self.order do people = people or me.player ~= nil end
 	if not people then return end
-	local out = self:table(now, result, earnings)
+	local out = self:table(now, result, earnings, paid)
 	if studio then
 		Record.last = out
 		game:GetService("ServerStorage"):SetAttribute("MatchRecord", Http:JSONEncode(out))

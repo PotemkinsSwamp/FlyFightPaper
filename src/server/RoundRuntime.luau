@@ -1679,7 +1679,8 @@ function Runtime:queueSettlement()
  end
  -- Handed off for independent retries. A failed player cannot freeze the intermission.
  self.settled=true
- task.spawn(self.note,self,"save",workspace:GetServerTimeNow(),r.result,r.earnings)
+ local paid={};for _,row in ipairs(r.result.participants) do local ok,t=pcall(self.matchTotals,self,row);paid[row.key]=ok and t.paper or nil end -- (the report card's Paper)
+ task.spawn(self.note,self,"save",workspace:GetServerTimeNow(),r.result,r.earnings,paid)
  if self.rewardQueue then self.rewardQueue:step() end
 end
 function Runtime:sendProfile(player)

@@ -139,7 +139,7 @@ out that way, and the rest keep none:
 | `PPD_ProfileStore_DEV_v1` (the save) | key `Player_<id>` | Standard Key, key `Player_{UserId}` |
 | `PPD_ProfileStore_DEV_v1_LookOwners1` | key `Owner_<id>` (the owner's random code for the skin count) and `pick:<id>` (the deal they pressed) | Standard Key `Owner_{UserId}`; Standard Key `pick:{UserId}` |
 | `BugReports_<id>` (feedback, one store per player) | the store's name | Standard Data Store `BugReports_{UserId}` |
-| `Wins` (ordered, Roblox's leaderboard) | key `<id>` | Ordered Key `{UserId}` |
+| `Wins`, `Folds`, `PaperEarned`, `HighestLevel` (ordered: the leaderboards' numbers) | key `<id>` | Ordered Key `{UserId}`, one for each of the four |
 | `LoadTimes`, `MatchRecords` | none: a throwaway code per visit | none |
 
 Left over from before: the skin count's old rows `0:*` to `6:*` and `backfill` in the LookOwners store (keyed by account
@@ -152,7 +152,7 @@ number) are removed once the new count (`c0:*`..`c6:*`) has filled on the live g
 | `src/server/Testers.luau` | Who besides the owner may use the test account: account numbers from the game's live settings |
 | `src/server/ProfileRuntime.luau` | One save session per player: load, autosave, final save, Studio mock |
 | `src/server/CosmeticOwners.luau` | Counts saved owners per cosmetic (by a random owner code) and imports older collections. `tests/unit/CosmeticOwners.spec.luau` covers repeats, interrupted updates and the code. |
-| `src/server/WinsBoard.luau` | Each player's wins in the ordered store `Wins` for Roblox's leaderboard. `tests/unit/WinsBoard.spec.luau` |
+| `src/server/Leaderboards.luau` | Each player's wins, folds, Paper earned in matches (the save's `earnedPaperMilli`, kept since saves began) and highest level, in four ordered stores for the chalkboard. `tests/unit/Leaderboards.spec.luau` |
 | `src/server/ProfileService.luau` | Changes to a save (rewards, missions, boosts, refolds), each applied exactly once |
 | `src/server/RewardQueue.luau` | Retries a failed reward without blocking the round |
 | `src/shared/ProfileSchema.luau` | What a save file may contain |

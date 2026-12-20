@@ -8,7 +8,7 @@ require(script.Parent.RewardQueue) -- Register offline flushing before ProfileSt
 local ProfileStore=require(script.Parent.Packages.ProfileStore)
 local Profile=require(script.Parent.ProfileService)
 local CosmeticOwners=require(script.Parent.CosmeticOwners)
-local WinsBoard=require(script.Parent.WinsBoard)
+local Leaderboards=require(script.Parent.Leaderboards)
 local Telemetry=require(script.Parent.Telemetry)
 local Schema=require(Root.Shared.ProfileSchema)
 local Looks=require(Root.Shared.LooksRules)
@@ -33,7 +33,10 @@ function Runtime.new(catalog)
  local self=setmetatable({catalog=catalog,entries={},mock=mock,stopping=false,store=mock and store.Mock or store},Runtime)
  self.service=Profile.new({catalog=catalog,mock=mock,unix=require(Root.Shared.DevClock).unix})
  self.cosmeticOwners=CosmeticOwners.new(Config.data_store,mock)
- self.wins=WinsBoard.new(not mock and game:GetService("DataStoreService"):GetOrderedDataStore("Wins") or nil)
+ if not mock then
+  self.boards={};for _,name in Leaderboards.NAMES do self.boards[name]=game:GetService("DataStoreService"):GetOrderedDataStore(name) end
+ end
+ self.leaderboards=Leaderboards.new(self.boards)
  if not mock then self.cosmeticOwners:startBackfill(Config.data_store) end
  ProfileStore.OnError:Connect(function(_,storeName,key)
   if storeName~=Config.data_store then return end
@@ -494,7 +497,10 @@ function Runtime:update(e)
  end
  if self.mock and self.cosmeticOwners and not e.real then self.cosmeticOwners:observe(e,e.snapshot) end
  e.player:SetAttribute("Paper",math.floor(e.snapshot.paperMilli/Economy.MILLI))
- if self.wins and not e.real then self.wins:set(e.player,e.snapshot.statistics.wins) end -- (not a test account's)
+ if self.leaderboards and not e.real then -- (not a test account's)
+  local st=e.snapshot.statistics
+  self.leaderboards:set(e.player,{Wins=st.wins,Folds=st.eliminations,PaperEarned=math.floor(e.snapshot.earnedPaperMilli/Economy.MILLI),HighestLevel=Economy.levelForXP(e.snapshot.xpMilli)})
+ end
  e.player:SetAttribute("XP",math.floor(e.snapshot.xpMilli/Economy.MILLI))
  e.player:SetAttribute("Level",Economy.levelForXP(e.snapshot.xpMilli))
  e.player:SetAttribute("Prestige",e.snapshot.prestige or 0)

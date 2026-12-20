@@ -175,6 +175,10 @@ def report(matches, bots):
     for source in sorted(both, key=lambda s: -both[s]):
         print(f"  {source:22}{percent(sides[True][source], sum(sides[True].values())):>6} of a winner's  {percent(sides[False][source], sum(sides[False].values())):>6} of the others'")
 
+    print("\nPAPER EARNED A MATCH, people who finished (as the report card shows it, boosts included)")
+    for line in paper_lines(people):
+        print(line)
+
     print("\nHOW IT FELT, people only")
     total = sum(sum((p.get("st") or {}).values()) for p in people) or 1
     state = lambda name: sum((p.get("st") or {}).get(name, 0) for p in people)
@@ -207,7 +211,21 @@ def report(matches, bots):
             print(f"  {device}: {sum(p['fps'] for p in rows) / len(rows):.0f} frames a second, worst second {min(p['low'] for p in rows)}, ping {sum(p.get('ping') or 0 for p in rows) / len(rows):.0f}")
 
 
+def paper_lines(people):  # the average and the middle earner, for everyone and by level
+    bands = [("everyone", 0, 10**9), ("level 1-5", 1, 5), ("level 6-15", 6, 15), ("level 16-30", 16, 30), ("level 31+", 31, 10**9)]
+    paid = [p for p in people if p.get("done") and p.get("paper") is not None]
+    lines = []
+    for name, low, high in bands:
+        got = sorted(p["paper"] for p in paid if name == "everyone" or low <= (p.get("level") or 0) <= high)
+        if got:
+            lines.append(f"  {name:14}{len(got):>5} matches  average {sum(got) / len(got):>6.0f}  middle {got[len(got) // 2]:>6}  most {got[-1]:>6}")
+    return lines or ["  none yet (the record keeps Paper from the publish after 2322 on)"]
+
+
 def check():
+    rows = [{"done": True, "paper": n, "level": lv} for n, lv in ((100, 3), (300, 3), (200, 20))] + [{"paper": 999}]
+    lines = paper_lines(rows)
+    assert "3 matches" in lines[0] and "average    200" in lines[0] and "middle    200" in lines[0] and "level 1-5" in lines[1], lines
     plane = lambda gun: {"body": "b", "nose": "n", "wings": "w", "tail": "t", "guns": [gun, gun], "s": 60, "dmg": {gun: 100}, "shots": {gun: 10}, "hits": {gun: 5}}
     assert ("two weapons", "x + x") in things(plane("x")) and ("booster", "no booster") in things(plane("x"))
     assert abs(expected(1000, 1000) - 0.5) < 1e-9 and expected(1400, 1000) > 0.9
