@@ -17,6 +17,12 @@ Use the Studio client at the desk in a disposable local Play session. Never inst
 2. Run [CheckTrails.luau](CheckTrails.luau) from a stationary camera. Read each row as trail, pass, median and 95th percentile microseconds, skipped poses. The two front passes require zero skips, including the first frame after turning. Both rear passes must skip after the tail clears.
 3. Trigger the live eruption and fly through a full lobby. Repeat in Snow Day during a blizzard. Record camera direction, number of active meteors, focus and traffic. Do not combine the podium, desk or background Studio with flight.
 
+## Distant opponents
+
+[Distant.luau](Distant.luau) samples the real wake in world space. The full set parks outside the live scene only for other pilots. Switch down at 2.1 pixels per stud and back at 2.45 to prevent flicker. Measure from the nearest side of the padded flight history and never switch inside 150 studs of that bound. Keep close, local, preview and VR draws intact. The UFO still uses the original rings and cow. The other five use compact effects with the same colors, sampled path and timing. Pixel Burst keeps the original native dust. All spawned objects leave with the trail.
+
+[CheckDistance.luau](CheckDistance.luau) runs in a local Studio client. The camera must be stationary. It drives all six effects between near, behind, distant and near again, checks local protection and verifies cleanup. It times trail callbacks, not the work of rendering the whole scene.
+
 ## Eruption and Mythical checks
 
 [Nearby.luau](Nearby.luau) groups rocks by horizontal position for up to 80 ms. Each bucket includes all adjacent cells in launch order. The filter accounts for the maximum displacement of a projectile, plane and rock before calling the same exact contact code. A turn of 120 degrees, a long tick or a large search area falls back to the full list. [StageStones.luau](StageStones.luau) prepares detached stones during the quarter second before launch. The server clock still decides when they appear. [ZoneArcs.luau](ZoneArcs.luau) moves visible groups of confetti and checks the old and current positions before skipping.

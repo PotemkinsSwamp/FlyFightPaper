@@ -1,6 +1,8 @@
 # Latest FlyFightPaper handoffs
 
-START HERE for [Full Mythical match](handoff-2026-12-19-update-one-lane-eruption.md).
+START HERE for [Distant trails](handoff-2026-12-19-update-one-lane-distance.md).
+
+Previous [Full Mythical match](handoff-2026-12-19-update-one-lane-eruption.md).
 
 Previous [FlightTest rendering](handoff-2026-12-19-update-one-lane-rendering.md).
 

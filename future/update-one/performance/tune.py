@@ -28,6 +28,8 @@ def apply(raw):
             head,tail,source=block
             assert code.count(head)==1
             a=code.index(head)
+            if head=='-- A padded sphere' and '-- At classroom distances' in code:
+                tail='-- At classroom distances'
             b=code.index(tail,a+len(head))
             if not edits and code[a:b]==source:return
             code=code[:a]+source+code[b:]
@@ -262,5 +264,33 @@ local function wake(now,pixels)
         (' return function(t,sample,width,dt,now,dist,camera)\n  clock,path,scale,travel,eye=t,sample,width,dist,camera\n  if #layers>0 then wake(now)',''' return function(t,sample,width,dt,now,dist,camera,pixels)
   clock,path,scale,travel,eye=t,sample,width,dist,camera
   if #layers>0 then wake(now,pixels)'''),
+    ])
+    distant=(here/'Distant.luau').read_text().rstrip()
+    patch('LegendaryTrailEffects','local function distantTrail(',[
+        ('function Effects.step(s, now, frame, growth, previewEye)',distant+'\n\nfunction Effects.step(s, now, frame, growth, previewEye)'),
+        ('        skipDecorativePose(s,now,frame)\n    elseif (s.drawings or s.lavaScale or s.kind=="blossom") and skipDecorativePose(s,now,frame) then return end','''        skipDecorativePose(s,now,frame)
+        if s.otherPilot and s.kind~="beam_rings" then
+            local skipped=s.poseSkipped
+            if useDistant(s) then
+                s.poseSkipped=true
+                Mythical.step(s,now,frame)
+                s.poseSkipped=skipped
+                distantTrail(s,now,frame)
+                return
+            elseif s.farActive then distantTrail(s,now,frame) end
+        end
+    elseif s.drawings or s.lavaScale or s.kind=="blossom" then
+        if skipDecorativePose(s,now,frame) or distantTrail(s,now,frame) then return end
+    end'''),
+        ('function Effects.destroy(s)\n','''function Effects.destroy(s)
+    if s.farView then
+        s.farView.host:Destroy()
+        s.farView.park:Destroy()
+        s.farView=nil
+    end
+''')
+    ],block=('-- At classroom distances','function Effects.step(s, now, frame, growth, previewEye)',distant+'\n\n'))
+    patch('LegendaryTrailEffects','if useDistant(s) then',[
+        ('if s.pixelsPerStud<(if s.farActive then 2.45 else 2.1) then','if useDistant(s) then'),
     ])
     return raw
