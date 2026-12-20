@@ -169,8 +169,17 @@ attackers can each have two; this is not a global target shield.
 | `src/shared/CombatRules.luau` | Heat, reloads, bullet drop and drag, eraser homing, hit tests |
 | `src/shared/WeaponLoadouts.luau` | Weapon choice to a legal starter loadout |
 | `src/server/CombatService.luau` | The server's final word on every shot and hit |
+| `src/shared/Balance.luau` | Live balance: the Configs entry `balance` changes listed numbers between half and double, from the next match on. `tests/unit/Balance.spec.luau` |
 
 ## Tuning numbers
+**Live balance (2026-12-20, Alan: a safety net for a game-breaking number between updates).** Creator Hub > Configs >
+the entry `balance` (JSON) holds only the changed numbers, for example `{ "weapons.pellet.damage": 3 }`. The server takes it
+as each match starts and gives it to every player's game (the root's `Balance` attribute), so no fight changes under anyone.
+It may change: each weapon's `damage`, `shot_interval`, `burst_period`, `shots_before_cooldown`, `cooldown_seconds`,
+`projectile_speed`; each part's `base_speed`, `base_health`, `base_turn`, `base_lift` and `*_delta`s; each booster's
+`boost_seconds`, `speed_factor`; `combat.respawn_seconds`, `combat.spawn_protection_seconds`. Anything else, or a number
+under half or over double the game's own, is ignored. An empty entry puts the game's own numbers back. Seen in a muted Play:
+`combat.respawn_seconds` 8 made the server's refold time 7.9 s at the fold instead of 4; a price was refused.
 `config/catalog.json` `weapons` (damage, speed, drag, drop, reload); `config/gameplay.json` `combat`.
 
 ## Related

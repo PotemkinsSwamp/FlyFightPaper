@@ -18,6 +18,12 @@ if game:GetService("RunService"):IsStudio() and workspace:GetAttribute("DevMute"
  game.DescendantAdded:Connect(function(d) pcall(hush,d) end)
 end
 local Root = game:GetService("ReplicatedStorage"):WaitForChild("FlyFightPaper")
+do -- live balance (Shared/Balance): the server's numbers for this match, taken as it starts
+ local Balance = require(Root:WaitForChild("Shared"):WaitForChild("Balance"))
+ local function take() Balance.apply(game:GetService("HttpService"):JSONDecode(Root:GetAttribute("Balance") or "{}")) end
+ Root:GetAttributeChangedSignal("Balance"):Connect(take)
+ take()
+end
 -- Rank words in Roblox's chat (Alan 2026-11-30): "[Dart] itsfinn: gg", the word in its badge's colour. Chat can't
 -- show pictures. ponytail: Roblox drops custom chat prefixes once its platform-integrated chat is required (May 2027).
 do

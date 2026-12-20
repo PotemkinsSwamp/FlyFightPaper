@@ -32,6 +32,7 @@ local combat = require(script.Parent.CombatService).new(flight)
 local bots=require(script.Parent.BotService).new(flight, combat)
 local profiles=require(script.Parent.ProfileRuntime).new(flight.catalog)
 profiles.isTester=require(script.Parent.Testers).has -- who besides the owner may use the test account
+require(game.ReplicatedStorage.FlyFightPaper.Shared.Balance).watch() -- live balance from Configs, taken as each match starts
 local commerce=require(script.Parent.CommerceService).new(profiles)
 commerce.deals=require(script.Parent.WeeklyDeals).new(profiles.cosmeticOwners.store,require(root.Shared.DevClock).unix)
 commerce.deals:start()
