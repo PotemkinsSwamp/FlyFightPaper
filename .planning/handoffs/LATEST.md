@@ -1,6 +1,8 @@
 # Latest FlyFightPaper handoffs
 
-START HERE for [Room clock](handoff-2026-12-20-update-one-lane-room-clock.md).
+START HERE for [ThreeMaps pre-beta refresh](handoff-2026-12-20-update-one-lane-prebeta-refresh.md).
+
+Previous [Room clock](handoff-2026-12-20-update-one-lane-room-clock.md).
 
 Previous [Chase camera performance](handoff-2026-12-20-update-one-lane-chase.md).
 

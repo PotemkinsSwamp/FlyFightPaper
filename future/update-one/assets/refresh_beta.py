@@ -186,8 +186,8 @@ def feedback(raw):
             fields[path] = field
             (root/path).parent.mkdir(parents=True, exist_ok=True)
             (root/path).write_bytes(field[1].replace(b'\r', b''))
-        subprocess.run(['git','apply','--unidiff-zero', str(Path(__file__).with_name('feedback.patch'))],
-                       cwd=root,check=True)
+        patch = Path(__file__).with_name('feedback.patch').read_bytes().replace(b'\r\n', b'\n')
+        subprocess.run(['git','apply','--unidiff-zero','-'], input=patch, cwd=root, check=True)
         for path,field in sorted(fields.items(),key=lambda pair:pair[1].start(),reverse=True):
             a,b=field.span(1)
             text=(root/path).read_bytes()

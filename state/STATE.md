@@ -2,17 +2,8 @@
 
 ## Since Alan last checked
 
-- [Room clock and parallel trial](../docs/playtests/2026-12-20-room-timing.md) in ThreeMaps. Calm 48.8 FPS, erupting 43.7 FPS. No steady 60 or standalone Player result. Kept the serial path for trail meshes.
-
-- [Player camera pass](../docs/playtests/2026-12-20-chase.md) saved in ThreeMaps. Real 12-second flights averaged 57.9 FPS calm and 41.1 erupting. Still below steady 60.
-
-- [Mythical trails and combat](../docs/playtests/2026-12-19-shredder.md#mythical-trail-and-combat-retest) are saved in ThreeMaps. Eruptions averaged 30.8 FPS in short flight samples and 58.9 from the fixed camera. Chase performance is still the main issue.
-
-- [Eruption CPU check](../docs/playtests/2026-12-19-shredder.md#eruption-cpu-check) saved in ThreeMaps. Fixed view reached 50.8 FPS during eruptions. Short flight check reached 43.6 FPS. Keep the 60 FPS target open.
-
-- [Projectile drawing and retest](../docs/playtests/2026-12-19-shredder.md#projectile-retest) in ThreeMaps. Slow frames were less frequent. Still below steady 60 FPS. Overall Studio memory did not fall.
-
-- [Fresh ThreeMaps benchmark](../docs/playtests/2026-12-19-shredder.md#fresh-studio-and-matched-eruptions) with streaming restored. Edit memory fell from 6.7 to 3.9 GiB after restart. The fixed view averaged 51.4 FPS calm and 36.6 during eruptions. Lab transfers still hitch.
+- The [pre-beta refresh](../docs/playtests/2026-12-20-prebeta-refresh.md) is saved in ThreeMaps. Checked the shop, boosts, phone layouts, ceiling, feedback form and Update 1 menus. Phone simulation is off and FlightTest is in Edit.
+- [Performance work is deferred](../docs/decisions/2026-12-20-prebeta-refresh.md). Keep the [last measurements](../docs/playtests/2026-12-20-room-timing.md) for when Alan resumes it. The steady 60 FPS target is still open.
 
 - [Paper Shredder](../docs/playtests/2026-12-19-shredder.md) is saved in ThreeMaps. Dev > Match > Paper Shredder on / off enables the local trial. Try Fold a bot. Review Cut to Pieces and the shredder sound. [Meteor and trail changes](../docs/playtests/2026-12-19-shredder.md#object-isolation) are saved. [Full Mythical tests](../docs/playtests/2026-12-19-shredder.md#full-mythical-eruption) still miss 60 FPS. [Distant effects](../docs/playtests/2026-12-19-shredder.md#distant-trail-comparison) now use cheaper draws. [Runtime research](../future/update-one/performance/RESEARCH.md) covers idle RAM, map storage and the next paired tests.
 
@@ -31,8 +22,7 @@
 
 ## Waiting on Alan
 
-- Fly through a crowded eruption and across Snow Day with FlightTest in front. Check turns past trails and the busiest views.
-
+- Check the weekly price in Shop and Looks. On a phone try Customize, Looks and Back.
 - Try the three maps and watch the desk return, winner announcement and handoff into the next room. Compare the lab entrance and the return to Snow Day.
 - Check the [five prints](../docs/playtests/2026-12-19-pass-preview.md) in Flight Pass. Hover on Premium 40 for Jack Attack.
 - Check title fit on a phone and a wide pilot name before rollout.

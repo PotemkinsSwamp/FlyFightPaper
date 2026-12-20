@@ -1,5 +1,7 @@
 # Decisions
 
+- [2026-12-20 Refresh FlightTest and defer performance work](2026-12-20-prebeta-refresh.md)
+
 - [2026-12-19 Paper Shredder feed and trail](2026-12-19-shredder.md)
 
 - [2026-12-19 Keep unspent Flight Pass boost minutes](2026-12-19-pass-boosts.md)
