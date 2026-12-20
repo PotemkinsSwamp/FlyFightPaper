@@ -110,7 +110,7 @@ data store `MatchRecords` (a data store is the game's own online storage), writt
 - **How it judges:** only fights where one side had the thing and the other didn't, against how often those two ratings should have won (`PilotRating`). "LOOK" needs 100 fights, 10 different people, 5 points off and three
   standard errors (dozens of things are tested at once, so a lower bar would cry wolf). **Its blind spot:** someone who always flies the same strong gun gets a higher rating from it, which hides part of its strength.
 - **Size:** about 10 KB for a short match, at most about 100 KB; Roblox gives 500 MB plus 1 MB per player who ever joined ([limits](https://create.roblox.com/docs/cloud-services/data-stores/error-codes-and-limits), read 2026-12-20). Nothing is deleted yet. The server's work: 0.009 ms ten times a second for 12 planes.
-- **Checked 2026-12-20** in four muted Studio Plays: folds, deaths and assists equal the scoreboard for all 12 planes; three planes in one match kept apart; a leaver kept; boost, spitballs, pickups and the chalk cloud seen. **By unit test or not at all yet:** the ducts (unit test),
+- **Live since version 2322 (2026-12-20, 16:22).** Checked 2026-12-20 in four muted Studio Plays: folds, deaths and assists equal the scoreboard for all 12 planes; three planes in one match kept apart; a leaver kept; boost, spitballs, pickups and the chalk cloud seen. **By unit test or not at all yet:** the ducts (unit test),
   the eraser's lock, landings and repairs (no fold or landing with them happened in those Plays), and the live store itself, which Studio never touches: read it back after the publish.
 - A match ended by a dev button, the owner's test account and dev test builds are marked and left out of the report.
 

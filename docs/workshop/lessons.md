@@ -2707,3 +2707,10 @@ Back to [HOME](../HOME.md)
 - **An unseen tap area that grows past its button covers the next button**, and the later one wins. `PaperUI.tapArea` stops half way to its neighbour.
 - **Size what belongs to the classroom by its desks: one foot is 43 studs.** A ceiling tile sized by the paper plane read as bathroom tile.
 - **A `Texture` on a part's underside** starts at the -X +Z corner (width along +X, height along -Z), adds its offsets, and a `Color3` above 1 lifts it out of the shade. Emissive and bump pictures don't show local files.
+
+## Telemetry and the live game's tools (2026-12-20)
+- **Roblox's analytics silently drops an event whose label holds a comma or a quote** (Studio's Output says "Event field CustomField03 is invalid"; nothing errors). `Telemetry.event` now strips `,` `"` `'` from every label: keep any new record going through it.
+- **A full-screen blocker behind a page is a `TextButton`**, so "did a button take this tap" (`gameProcessedEvent`, or the first `GuiButton` under the finger) says yes to taps on empty paper. `Report.taps` counts a button that covers 90% of the screen as no button.
+- **A comment added in the middle of a Luau line swallows the rest of the line**, and Rojo puts the broken file into Studio at once, where Alan may publish any minute (he published 40 s after the fix). Put a comment at the end of the line, and run the tests before moving on.
+- **Opening a lesson on a brand-new Studio account turns on Studio's stand-in tutorial room**, which runs no match: a test match after it sits at ENDING with no players. Start a fresh Play for the match.
+- **Roblox's guide is behind its dashboard:** Server management (with Restart Servers) is under Monitoring > Observability, not Configurations. Look at the real page before giving Alan click steps.

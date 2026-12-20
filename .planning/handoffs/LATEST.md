@@ -17,11 +17,11 @@ Previous (marketing): [three clips final, page music next](handoff-2026-12-16-15
 
 [First Fold trails saved](handoff-2026-12-09-1629-trails-lane-first-fold-saved.md). Cloud version 1623 includes Dragon gold and ash, unpublished. Next check ordinary equipment with two players.
 
-[Current beta handoff](handoff-2026-12-20-0436-beta-lane-page-done-rated-mild-balance-telemetry-next.md)
+[Current beta handoff](handoff-2026-12-20-1640-beta-lane-telemetry-live-2322-leaderboards-matchmaking-next.md)
 
-★ START HERE (beta): goal: the beta is ready to open to strangers. Live is version 2312 (2026-12-20, 03:54), the same code as First Fold. Rated Mild; the game's page is done but for its video; its name on Roblox is now "Fly, Fight, Paper Plane Dogfights [BETA]". **Next: telemetry good enough to say what is too strong, combinations included: what we can answer, what we can't, what to add, for Alan's yes.** Then the 12-plane frame rate and the live test. Never roll back. Holds: uploads, publish, place saves, account settings, the testers' list, prices and new products, new mechanics, going public; never press a Robux button.
+★ START HERE (beta): goal: the beta is ready for strangers. Live is version 2322 (2026-12-20, 16:22), whole: one record per match for balance, seven records for players' experience, save number 26 (never roll back), the tester's lamp fixes. **Next: deletion requests, live Configs, Alerts, Roblox's wins leaderboard (his yes); then the physical leaderboard and deeper matchmaking, talked through first.** Alan plays one live match, then `tools/read_matches.py`.
 
-Previous (beta): [the click check, one-click buying and Back](handoff-2026-12-20-0335-beta-lane-click-check-one-click-shop-and-back-fixed-his-notes-next.md)
+Previous (beta): [rated Mild, the game's page done](handoff-2026-12-20-0436-beta-lane-page-done-rated-mild-balance-telemetry-next.md)
 
 ★ START HERE (skins, small fixes): [Race Car and Shark Jet have their shadow back, skins that load in flight sit right](handoff-2026-12-16-0403-skins-lane-shadow-and-in-flight-skins-fixed.md). Next: one look in First Fold when main is next synced there. Holds: code into First Fold, saves, publishing.
 
