@@ -40,6 +40,7 @@ require(script.Parent.ComebackNotes).start(profiles) -- (off until economy comeb
 local telemetry=require(script.Parent.Telemetry)
 local report=Instance.new("RemoteEvent");report.Name="TelemetryReport";report.Parent=root
 report.OnServerEvent:Connect(function(player,kind,a,b) pcall(telemetry.report,player,kind,a,b) end)
+require(script.Parent.Feedback).start(root) -- the Feedback page's Send
 local desks=require(script.Parent.DeskService).new(flight,profiles)
 local rounds=require(script.Parent.RoundRuntime).new(flight,combat,bots,profiles,commerce)
 local props=require(script.Parent.PropsService).new(flight.room)

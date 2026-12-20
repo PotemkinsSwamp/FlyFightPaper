@@ -16,6 +16,7 @@ local Prices=require(game.ReplicatedStorage.FlyFightPaper.Shared.RobuxPrices) --
 local MissionsScreen=require(script.Parent.MissionsScreen)
 local TreasureMap=require(script.Parent.TreasureMap)
 local Boosts=require(script.Parent.BoostsScreen)
+local FeedbackScreen=require(script.Parent.FeedbackScreen)
 local DailyGiftScreen=require(script.Parent.DailyGiftScreen)
 local Clock=require(Root.Shared.DevClock)
 local WaitScreen=require(script.Parent.WaitScreen)
@@ -71,7 +72,7 @@ function Menu.start()
  local state={screen="home",snapshot=nil,profile=nil,overlay=false,lastPhase=nil}
  local fresh={} -- boosts that came in since the last "Use now or Keep": name -> how many (newBoosts)
  local Audio=require(script.Parent.Audio)
- local OPENS={missions="paper",gift="paper",boosts="paper",playtime="paper",shop="board",chests="board",emotes="cart"} -- (Menu.show)
+ local OPENS={missions="paper",gift="paper",boosts="paper",feedback="paper",playtime="paper",shop="board",chests="board",emotes="cart"} -- (Menu.show)
  require(script.Parent.FriendsTag).start(player.PlayerGui,function()return state.tagWhere end) -- (where: set by render)
  local render
  local function overlay(open)
@@ -96,6 +97,7 @@ function Menu.start()
   emotes=function()Menu.show("emotes")end, -- the Emotes page (docs/plan/EMOTE-SHOP-PLAN.md)
   rewards=function()Menu.show("playtime")end, -- the Treasure Map
   boosts=function()Menu.show("boosts")end,
+  feedback=function()Menu.show("feedback")end,
   chests=function()Menu.show("chests")end, -- the board's chest: the chest shelf over the menu
  })
  -- Settings is an overlay (Alan 2026-12-14): X goes back to the screen it was opened over (the main menu, the pause
@@ -133,7 +135,7 @@ function Menu.start()
   hangar=function()Menu.show("hangar")end,
   boosts=function()Menu.show("boosts")end,
   settings=function()Audio.opened("paper");state.screen="settings";render()end,
-  tutorial=function()Tutorial.choose(function()overlay(false)end)end, -- the Training board
+  feedback=function()Menu.show("feedback")end, -- (in Training's old place, Alan 2026-12-19: Training is on the main menu)
   leave=function()if not Tutorial.quit() then action:FireServer("withdraw",true) end;overlay(false);home()end,
  })
  local shopScreen=ShopScreen.new(gui.Parent,{hangar=function()Menu.show("hangar",false,"customize")end,action=action,buy=function(key)action:FireServer(Prices.buyAction,key)end,
@@ -175,7 +177,8 @@ function Menu.start()
  local function useBoost(key)action:FireServer("useBoost",key)end
  local boostsScreen=Boosts.new(gui.Parent,{use=useBoost,back=function()home()end,
   shop=Prices.selling and function()player:SetAttribute("MenuMessage",nil);Menu.show("shop",false,"Boosts")end or nil}) -- (its answer to Use is not the shop's news)
- local paper={home=board,settings=settingsScreen,hangar=hangarScreen,pause=pauseScreen,shop=shopScreen,emotes=emoteScreen,queued=waitScreen,missions=missionsScreen,playtime=mapScreen,gift=giftScreen,chests=chestsScreen,boosts=boostsScreen}
+ local feedbackScreen=FeedbackScreen.new(gui.Parent,{back=function()home()end}) -- over the main menu or the Menu's clipboard, as Boosts
+ local paper={home=board,settings=settingsScreen,hangar=hangarScreen,pause=pauseScreen,shop=shopScreen,emotes=emoteScreen,queued=waitScreen,missions=missionsScreen,playtime=mapScreen,gift=giftScreen,chests=chestsScreen,boosts=boostsScreen,feedback=feedbackScreen}
  Unlock.start({
   seen=function(level)action:FireServer("unlocksSeen",level)end,
   seenLevel=function()return state.profile and state.profile.unlocksSeen or 0 end,
@@ -223,7 +226,7 @@ render=function()
    or key=="gift" and (state.giftFrom and paper[state.giftFrom] or not state.fromDesk and paper.home)
    -- Missions and the Treasure Map are overlays too (Alan 2026-12-04): the main menu stays behind them, dimmed.
    or (key=="missions" or key=="playtime" or key=="chests") and not state.fromDesk and paper.home
-   or key=="boosts" and (inMatch and pauseScreen or paper.home)
+   or (key=="boosts" or key=="feedback") and (inMatch and pauseScreen or paper.home)
    -- Settings shows over what it was opened from (Alan 2026-12-14): the Hangar under the pause menu, the main menu, or
    -- in a match the live game (the pause clipboard steps aside).
    or key=="settings" and (state.under and paper[state.under] or not inMatch and paper.home)

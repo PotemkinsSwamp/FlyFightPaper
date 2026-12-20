@@ -1,20 +1,20 @@
-# Bug report button: how it would work
+# The Feedback button (bug reports and ideas)
 
-**Status:** yes from Alan 2026-12-19, with two changes of his: **no word filter** ("they're not going to players, it's only coming to me") and a scheduled job that reads, sorts and then removes the reports from Roblox. Asked for the same day: "a dedicated button then we can route the comments somewhere that can be sorted and read by an agent workflow". Not built yet. Back to [HOME](../HOME.md).
+**Status:** built 2026-12-19 in First Fold, checked in Play on a PC and at phone size (menu, match, a report sent, a second one too soon, 300 wide letters); **not published, so no live report has been read yet, and the daily job is not set up**. Alan's rulings the same day: **no word filter** ("they're not going to players, it's only coming to me"); a scheduled job reads, sorts and then removes the reports from Roblox; in a match **Feedback takes Training's place** in the Menu ("you can go to main menu and then click training"), and the main menu gets "a small one". Back to [HOME](../HOME.md).
 
 ## What the player sees
-1. A button, **Bug or idea?**, on the main menu and in the Menu during a match.
+1. **Feedback**: in the Menu during a match where Training was, and a small strip under Training on the main menu.
 2. A sheet of paper: two picks (**Something's broken** / **I have an idea**), one box for up to 300 letters, **Send**. A small line: "We also get your device and what you were doing. Don't write your name or phone number."
 3. "Got it, thanks!" and the sheet closes. If sending fails, the words stay in the box: "Couldn't send. Try again."
 
 ## What we get
 - The words, the pick and the time, plus facts the player needn't type: game version, device, screen they were on, in a match or not, level, plane, frame rate, ping, the last few errors.
 - **Limits:** one report a minute and ten a day for each player, counted on the server.
-- Counted in the telemetry: sheet opened, report sent.
+- Counted in the telemetry: seconds on the page (`ScreenSeconds`, Screen - feedback) and each report (`FeedbackSent`: bug or idea, from a match or the menu).
 
 ## Where it lands and how it is read
-- The server saves the words as typed in the game's own online storage, in a data store of its own named `BugReports`, one entry per report.
-- A small new reader tool fetches the new reports to this PC (never to GitHub), checks the copy is saved, **then deletes them from Roblox**, and swaps each account number for a short code. It uses today's key, FFP, with the [permissions below](#what-the-key-needs).
+- The server saves the words as typed in the game's own online storage, in a data store of its own named `BugReports`: one entry per player per day (UTC), so the ten a day hold across servers and a finished day never changes while it is read. Studio keeps its test reports in memory and never touches the live store.
+- `python tools/read_feedback.py` fetches the finished days to `feedback/` on this PC (never to GitHub), checks the copy is saved, **then deletes them from Roblox** if the key may, and swaps each account number for a short code. `--today` shows today's so far. It uses today's key, FFP, with the [permissions below](#what-the-key-needs).
 - **Once a day, by a scheduled task in the Claude app** (it runs while the app is open and the PC awake; a missed run happens at the next start, and the reports simply wait online). The tool runs first, with no AI; nothing new means it stops there.
 - The agent sorts them outside the game: bug, idea, complaint, praise, junk; the same thing said twice becomes one line with a count; each bug is checked against the code and the known list. Alan gets a short list, worst first.
 - **A player's words are only ever data.** Nothing written in a report can tell the agent to do anything.
@@ -37,3 +37,10 @@ FFP, on First Fold only: `universe.analytics:read`; `universe-datastores.control
 
 Also worth it, all look-only (2026-12-19): `universe-datastores.versions:list` and `:read` (a player says their progress is gone: see their older saves), `universe.crash-dump:read` (server crashes), `universe.content-maturity:read` (the rating after the form), `universe:read` (the game's settings).
 Left off on purpose: anything that publishes, changes the game's settings or pays. FFP still has `legacy-universe.badge:manage-and-spend-robux` from making the badge; nothing needs it now.
+
+## Code
+| File | What |
+|---|---|
+| `src/client/FeedbackScreen.luau` | The page: the two picks, the box, Send and its answers; the device, frame rate, last screens and last errors that go along |
+| `src/server/Feedback.luau` | Checks, limits and keeps a report. Tests: `tests/unit/Feedback.spec.luau` |
+| `tools/read_feedback.py` | Fetches the reports to this PC and clears them off Roblox |

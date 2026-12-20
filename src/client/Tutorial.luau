@@ -180,7 +180,7 @@ function Tutorial.start(getPlane)
  ScreenFit.watch(function()cardScale.Scale=ScreenFit.scale(ScreenFit.NOTE) end)
  local t,x=CARD.pc.title,CARD.pc.text
  local cardTitle=PaperUI.loud(PaperUI.words(card,"Title","",t[1],t[2],t[3],t[4],t[5]));cardTitle.TextXAlignment=Enum.TextXAlignment.Center
- local cardText=PaperUI.words(card,"Text","You can replay any lesson: Menu > Training.",x[1],x[2],x[3],x[4],x[5]);cardText.TextWrapped=true;cardText.TextXAlignment=Enum.TextXAlignment.Center
+ local cardText=PaperUI.words(card,"Text","You can replay any lesson: Training, on the main menu.",x[1],x[2],x[3],x[4],x[5]);cardText.TextWrapped=true;cardText.TextXAlignment=Enum.TextXAlignment.Center
  cardText.TextScaled=true;local cardCap=Instance.new("UITextSizeConstraint",cardText);cardCap.MaxTextSize=x[5] -- (a long end line shrinks to fit)
  -- A strip button on the card, placed by its middle (mid) on the buttons' row, at the main menu strips' own shape.
  local function cardButton(parent,name,colour,label,mid,turn,callback)
@@ -603,7 +603,7 @@ function Tutorial.start(getPlane)
   Audio.play("finish")
   if not skipped then Tutorial.lessons[Tutorial.lessonKey]=true;Root.RoundAction:FireServer("lessonDone",Tutorial.lessonKey) end -- its tick on the Training board
   cardTitle.Text=skipped and "Lesson skipped" or Tutorial.lesson.doneTitle or (Tutorial.lesson.name.." done!")
-  cardText.Text=Tutorial.lesson.doneText or "You can replay any lesson: Menu > Training."
+  cardText.Text=Tutorial.lesson.doneText or "You can replay any lesson: Training, on the main menu."
   Tutorial.nextKey=Tutorial.lesson.next
   nextButton.Visible=Tutorial.nextKey~=nil;nextButton.Label.Text=Tutorial.nextKey and "Next: "..Lessons[Tutorial.nextKey].name or ""
   local l=cardLayout()

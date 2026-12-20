@@ -1,7 +1,7 @@
 -- Tells the server's telemetry what the player sees (docs/plan/TELEMETRY-PLAN.md): the menu screen shown, and how long
 -- the card of an item they don't own was tried on. Sends only changes; the server checks and caps every report.
 local Root = game.ReplicatedStorage.FlyFightPaper
-local Report = {}
+local Report = { trail = {} } -- trail: the last screens shown, newest last (the Feedback page sends them along)
 local screen, looking, since
 
 local function send(...)
@@ -26,6 +26,8 @@ function Report.notify(step) send("notify", step) end -- Roblox's notification b
 function Report.screen(name)
 	if name == screen then return end
 	screen = name
+	table.insert(Report.trail, name)
+	if #Report.trail > 6 then table.remove(Report.trail, 1) end
 	if name ~= "customize" then Report.looking(nil) end -- (a card tried on while Customize opens keeps counting)
 	send("screen", name)
 end

@@ -40,3 +40,5 @@ assets/models/planes/paper-set/renders/*
 # Repacked town sheets and pieces (tools/art/repack.py remakes them byte for byte); only their json records are kept.
 assets/models/*/repacked/*.png
 assets/models/*/repacked/*.fbx
+# Players' feedback fetched by tools/read_feedback.py (their own words: never on GitHub)
+/feedback/

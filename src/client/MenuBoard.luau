@@ -47,6 +47,10 @@ function Board.new(playerGui, actions)
 	table.insert(pieces, button(buttons, "Hangar", Art.strip.blue, "Hangar", 710, 600, 500, 120, 1, actions.hangar))
 	table.insert(pieces, button(buttons, "Settings", Art.strip.green, "Settings", 710, 735, 500, 120, -1, actions.settings))
 	table.insert(pieces, button(buttons, "Tutorial", Art.strip.red, "Training", 715, 870, 490, 120, 0.5, actions.tutorial))
+	-- Feedback (Alan 2026-12-19: "a small one"): under Training, the size of the strips under the profile card.
+	local feedback = button(buttons, "Feedback", Art.strip.blue, "Feedback", 853, 1003, 214, 69, -1, actions.feedback, 34)
+	table.insert(pieces, feedback)
+	PaperUI.phone(feedback.Label, { TextSize = 46 })
 	-- A small phone draws the sheet at a third: 130 tall is a 46-point tap there (ScreenCheck asks 44).
 	for _, name in { "Hangar", "Settings", "Tutorial" } do PaperUI.phone(buttons[name], { Size = UDim2.fromOffset(500, 130) }) end
 	-- Shop, Missions, Emotes, Rewards, and Boosts under them: strips two by two under the profile card, as wide as the card together

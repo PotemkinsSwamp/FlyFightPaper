@@ -5,7 +5,7 @@ local Art = require(Root.Shared.UIAssets)
 local PaperUI = require(script.Parent.PaperUI)
 local PauseScreen = {}
 
--- api = { resume(), hangar(), boosts(), settings(), tutorial(), leave() }
+-- api = { resume(), hangar(), boosts(), settings(), feedback(), leave() }
 function PauseScreen.new(playerGui, api)
 	local cover, sheet = PaperUI.screen(playerGui, "PauseScreen", {})
 	cover.Parent.DisplayOrder = 11 -- over the Hangar it was opened on (MenuController: Esc keeps the Hangar underneath)
@@ -25,7 +25,7 @@ function PauseScreen.new(playerGui, api)
 		button(sheet, "Resume", strip.yellow, "Keep flying", 700, 400, 520, 120, -1, api.resume, 72),
 		button(sheet, "Hangar", strip.blue, "Hangar", 715, 530, 490, 100, 1, api.hangar),
 		button(sheet, "Settings", strip.green, "Settings", 715, 640, 490, 100, -1, api.settings),
-		button(sheet, "Tutorial", strip.yellow, "Training", 715, 750, 490, 100, 0.5, api.tutorial),
+		button(sheet, "Feedback", strip.yellow, "Feedback", 715, 750, 490, 100, 0.5, api.feedback),
 		button(sheet, "Leave", strip.red, "Leave match", 715, 860, 490, 100, -0.5, function() confirm.Visible = true; PaperUI.popUp(function(k) confirmPop.Scale = k end) end, 64),
 	}
 	-- Boosts shares the Hangar's row (Alan 2026-12-19): the two halves of that strip's own box.

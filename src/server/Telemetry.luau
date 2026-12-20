@@ -132,7 +132,7 @@ end
 -- Paper buys never show Roblox's box, so the box is the RobuxBox event, not a funnel step (a skipped step counts as done).
 local SHOP = { shop = true, customize = true, chests = true }
 local SCREENS = { game = true, home = true, pause = true, queued = true, settings = true, hangar = true, emotes = true,
-	missions = true, playtime = true, gift = true, range = true, boosts = true }
+	missions = true, playtime = true, gift = true, range = true, boosts = true, feedback = true }
 for name in SHOP do SCREENS[name] = true end
 local VIEWS = { ["report card"] = true, ["fold cam"] = true, standings = true,
 	["buy another"] = true } -- shown over the game, timed by the client (buy another: pressed on a chest's prize, seconds after it showed)
