@@ -4,6 +4,10 @@
 Your Paper, XP, level, owned parts, five saved builds and settings are kept between visits. Nothing you earned is
 lost if a save fails for a moment; it retries without stopping the match for everyone else.
 
+## Update 1 trial only
+
+The [December 20 comparison](../playtests/2026-12-20-parity.md) checks that the trial accepts the five saved loadouts from pre-beta. On enrollment the playable copy gains its sixth slot. Existing builds, Range slots and an already named sixth slot survive. Eligibility still follows Prestige. The new level reward tracker starts on enrollment. No live player record was migrated.
+
 ## Where it stands (2026-11-18)
 
 Schema 17 adds `emotes`. Its `owned` map holds paid emote IDs with value `true`. `leader` and `runnerUp` hold

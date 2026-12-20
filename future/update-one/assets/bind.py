@@ -178,7 +178,8 @@ def shredder(raw):
     apply=runpy.run_path(str(HERE.parent/'paper-shredder/integrate.py'))['apply']
     render=runpy.run_path(str(HERE.parent/'performance/tune.py'))['apply']
     from refresh_beta import apply as refresh
-    return refresh(render(apply(intake(raw))))
+    from mirror import apply as bring_current
+    return bring_current(refresh(render(apply(intake(raw)))))
 
 def intake(raw):
     """Place the approved intake in Trial. Never include draft body art."""
@@ -329,6 +330,9 @@ if __name__=='__main__':
         assert staged.stat().st_mtime_ns>PLACE.stat().st_mtime_ns,'Refresh the rehearsal first'
     before=hashlib.sha256(PLACE.read_bytes()).digest()
     raw=source.read_bytes()
+    if args.checkpoint:
+        from parity import audit
+        audit(raw, report=True)
     result=stage(raw) if args.staged else build(raw)
     assert b'ffp_plush/' not in result, 'Refresh the local Plush recordings from the registry'
     for key,record in records['audio'].items():

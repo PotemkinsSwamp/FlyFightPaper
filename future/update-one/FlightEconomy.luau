@@ -48,7 +48,9 @@ end
 -- Called inside the existing operation transaction before profile validation.
 -- The level cursor and chest stock commit with the XP, even on multi-level gains.
 function E.advance(p)
-    local t=ensure(p)
+    -- A pre-beta record has no level-reward cursor until the pilot joins the trial.
+    local t=ledger(p)
+    if not t then return end
     if P.level(p)<=t.rewards.through then return end
     local view=extract(p,t)
     local prev=table.clone(t.rewards.chests)
@@ -60,6 +62,11 @@ function E.advance(p)
     p.paperMilli,p.earnedPaperMilli=view.paperMilli,view.earnedPaperMilli
 end
 function E.seed(p)
+    -- Extend the playable copy once. A saved five-slot build and the Range stay intact.
+    if p.presets and #p.presets==5 then
+        local catalog=require(root.Shared.Catalog).new(require(root.Generated.Catalog),require(root.Generated.Gameplay))
+        p.presets[6]={name="Loadout 6",loadout=catalog:starterLoadout()}
+    end
     local initial=not ledger(p)
     local t=ensure(p)
     if initial then
@@ -95,6 +102,7 @@ function E.markPaid(p,id)
     t.paid[id]=t.paid[id] or "new"
 end
 function E.bonus(op,rank)
+    if rank==0 then return 0,0 end
     local paper,xp
     if op.kind=="contribution" then
         paper=math.round(op.points*cfg.paper_per_point*1000)
@@ -106,6 +114,7 @@ function E.bonus(op,rank)
     return Ladder.matchBonus(rank,paper,xp)
 end
 function E.match(p,op,result)
+    if not ledger(p) and (op.tier or p.prestige)==0 then return end
     local paper,xp=E.bonus(op,op.tier or p.prestige)
     p.xpMilli+=xp
     p.earnedPaperMilli+=paper

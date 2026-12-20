@@ -2,6 +2,10 @@
 
 **Vault only. No feature has release approval.** ThreeMaps includes the [December 20 pre-beta refresh](../../docs/playtests/2026-12-20-prebeta-refresh.md). The smaller standalone trials have older dependencies. Keep the current game as the base. Transfer one reviewed feature at a time. Never upload the combined test as First Fold.
 
+## Pre-beta comparison
+
+Run the [read-only comparison](assets/PARITY.md) on the saved ThreeMaps file before and after every pre-beta refresh. The final asset checkpoint also runs this check. Unexplained differences block sign-off. [December 20 results](../../docs/playtests/2026-12-20-parity.md).
+
 ## Approved art
 
 Follow the [permanent rule and binding step](assets/README.md) for every staged export. Recheck the [editable memory results](../../docs/playtests/2026-12-17-approved-art.md) after all preloads. Keep prototype paths out of any release.

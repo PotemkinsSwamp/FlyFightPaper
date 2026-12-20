@@ -21,7 +21,23 @@ return function()
         local account="1001"
         local ready=service:attach(account,holder,{connected=true,mapLoaded=true})
         assert(ready.status=="ok",ready.code)
+        -- Simulate the first join of a pre-beta pilot and a subsequent visit.
+        local prior=assert(schema.copy(holder.Data))
+        assert(#prior.presets==5 and #prior.rangePresets==5)
+        local function sameBuilds()
+            for i=1,5 do
+                assert(schema.canonical(prior.presets[i])==schema.canonical(holder.Data.presets[i]))
+            end
+            assert(schema.canonical(prior.rangePresets)==schema.canonical(holder.Data.rangePresets))
+        end
         flight.seed(holder.Data)
+        sameBuilds()
+        assert(#holder.Data.presets==6 and schema.validate(holder.Data,catalog))
+        holder.Data.presets[6].name="My sixth"
+        flight.seed(holder.Data)
+        sameBuilds()
+        assert(holder.Data.presets[6].name=="My sixth" and schema.validate(holder.Data,catalog))
+        holder.Data.presets[6].name="Loadout 6"
         local function apply(op,refused)
             local prepared=assert(service:prepare(account,op))
             local result=service:apply(account,prepared)
