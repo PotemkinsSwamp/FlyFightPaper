@@ -17,11 +17,11 @@ Previous (marketing): [three clips final, page music next](handoff-2026-12-16-15
 
 [First Fold trails saved](handoff-2026-12-09-1629-trails-lane-first-fold-saved.md). Cloud version 1623 includes Dragon gold and ash, unpublished. Next check ordinary equipment with two players.
 
-[Current beta handoff](handoff-2026-12-20-1815-beta-lane-chalkboard-leaderboard-approved-build-next.md)
+[Current beta handoff](handoff-2026-12-20-1900-beta-lane-checkpoint-chalkboard-built-chalk-lettering-and-matchmaking-mix.md)
 
-★ START HERE (beta): goal: the beta is ready for strangers. **Next: build the chalkboard leaderboard Alan approved** (chalk, pinned photos, top 5 per column, your own row, a bigger board; long names and big numbers fit). Built but not published (live 2322): deletion requests (templates in), the four leaderboard numbers, Paper per match, live balance. Then the matchmaking talk (Roblox's settings and weights against ours) before any build. Roblox's own leaderboard: skipped.
+★ START HERE (beta): goal: the beta is ready for strangers. The chalkboard leaderboard is built; **next: finish its hand-written chalk lettering** (uncommitted edits) and show Alan; then his go on the matchmaking mix (Roblox scoring for regulars with voice and device weights, beginners alone to bot rooms). Built but not published (live 2322).
 
-Previous (beta): [checkpoint: live tools built, concepts next](handoff-2026-12-20-1735-beta-lane-checkpoint-live-tools-built-chalkboard-concepts-next.md)
+Previous (beta): [chalkboard approved, build next](handoff-2026-12-20-1815-beta-lane-chalkboard-leaderboard-approved-build-next.md)
 
 ★ START HERE (skins, small fixes): [Race Car and Shark Jet have their shadow back, skins that load in flight sit right](handoff-2026-12-16-0403-skins-lane-shadow-and-in-flight-skins-fixed.md). Next: one look in First Fold when main is next synced there. Holds: code into First Fold, saves, publishing.
 
