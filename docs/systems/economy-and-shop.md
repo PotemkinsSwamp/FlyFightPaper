@@ -7,7 +7,7 @@ You earn **Paper** (money) and **XP** (levels) from points in every match. Paper
 Built to [his list](../decisions/2026-12-19-roblox-shop-follows-the-steam-look.md) and checked in Studio at PC, laptop and phone size
 ([Featured](../../.planning/roblox-shop/1-featured.jpg), [Deals](../../.planning/roblox-shop/2-deals.jpg), [Chests](../../.planning/roblox-shop/3-chests.jpg),
 [the starter pack](../../.planning/roblox-shop/4-starter-pack.jpg), [a phone](../../.planning/roblox-shop/5-phone-featured.jpg)). It replaces the chalkboard window
-of the [shop screen plan](../plan/SHOP-SCREEN-PLAN.md). **His look, 2026-12-19: "Looks good."** **The nine pictures are uploaded (2026-12-19, his go)** and load from Roblox; the seven deal products are made, off sale, all with one "Weekly deal" picture.
+of the [shop screen plan](../plan/SHOP-SCREEN-PLAN.md). **His look, 2026-12-19: "Looks good."** **The nine pictures are uploaded (2026-12-19, his go)** and load from Roblox; the seven deal products are on sale since the same evening (his go), all with one "Weekly deal" picture.
 Nobody has pressed a Robux button on it yet.
 
 - **The week's eight:** 1 Mythical, 2 Legendary, 1 Rare and 1 Common skin, 1 Legendary, 1 Rare and 1 Common trail; new ones on Monday at 12:00 UTC. The looks the fewest
@@ -16,7 +16,7 @@ Nobody has pressed a Robux button on it yet.
 - **The price:** the deal's and the crossed-out usual one are both Roblox's price for that player. Customize asks the same deal price.
 - **Buying:** seven products, one for each kind and rarity, used again every week. The look you press is saved before Roblox's box opens (the receipt names only the
   product), so it arrives even after a crash; while a paid deal is on its way another of its kind can't be started. A receipt whose look isn't known waits, it is never swallowed.
-- **Until the seven are on sale** (made 2026-12-19, off sale; `python tools/make_products.py --sync --live --only deal_` puts them on sale, then `enabled` for each `deal_...` in `config/commerce.json`): players see no Deals tab, and Featured shows the week's looks at their usual price. In Studio a deal is a practice buy.
+- **On sale since 2026-12-19, about 20:40** (his go): the seven on Roblox, and `enabled` for each `deal_...` in `config/commerce.json`. Roblox's own answer was read for all eight looks of the week, deal and usual price, and the page shows the same numbers (PC size, level account). Where a kind's product is off, players see no deal on it, and no Deals tab when none is on. In Studio a deal is a practice buy.
 - **Gift a friend** (redone 2026-12-19, Alan: the yellow note "looks really horrible"): the shop's cream paper on a blue one; ten friends to a page, each on a card with their head on crayon sky; More and Back instead of scrolling; then the gift large on the sky, who gets it, the green button. Who can get one, the search and the buying are as before. The Paper jar's "Are you sure?" has the same paper now.
 - **Counted:** the Deals page seen and a look opened (`Deals`), each look's box shown, bought or cancelled (`RobuxBox`, `deal_<look>`), and what sold each week.
 - **Not built:** a discount that follows the sales. Each other price needs seven more products; worth it once there are sales to read.

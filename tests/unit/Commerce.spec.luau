@@ -26,7 +26,6 @@ function Spec.run()
         assert(c.mode=="live" and c.authorized) -- the shop went live on Alan's word (2026-12-09)
         -- Every offer is on Roblox and enabled.
         for _,p in ipairs(Config.products) do
-            if p.benefit=="look_deal" and not p.enabled then assert(p.roblox_product_id~=JSON.Null,p.key);continue end -- (the seven weekly deals: made 2026-12-19, off until they are on sale)
             assert(p.enabled,p.key)
             assert(p.roblox_product_id~=JSON.Null and p.approved_robux_price~=JSON.Null,p.key)
         end

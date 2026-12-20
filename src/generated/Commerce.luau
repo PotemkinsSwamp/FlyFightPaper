@@ -1819,7 +1819,7 @@ return JSONTypes.map({
         [174] = JSONTypes.map({
             ["approved_robux_price"] = 749,
             ["benefit"] = "look_deal",
-            ["enabled"] = false,
+            ["enabled"] = true,
             ["key"] = "deal_skin_mythical",
             ["kind"] = "developer_product",
             ["roblox_product_id"] = 3748482208,
@@ -1827,7 +1827,7 @@ return JSONTypes.map({
         [175] = JSONTypes.map({
             ["approved_robux_price"] = 449,
             ["benefit"] = "look_deal",
-            ["enabled"] = false,
+            ["enabled"] = true,
             ["key"] = "deal_skin_legendary",
             ["kind"] = "developer_product",
             ["roblox_product_id"] = 3748482245,
@@ -1835,7 +1835,7 @@ return JSONTypes.map({
         [176] = JSONTypes.map({
             ["approved_robux_price"] = 149,
             ["benefit"] = "look_deal",
-            ["enabled"] = false,
+            ["enabled"] = true,
             ["key"] = "deal_skin_rare",
             ["kind"] = "developer_product",
             ["roblox_product_id"] = 3748482272,
@@ -1843,7 +1843,7 @@ return JSONTypes.map({
         [177] = JSONTypes.map({
             ["approved_robux_price"] = 39,
             ["benefit"] = "look_deal",
-            ["enabled"] = false,
+            ["enabled"] = true,
             ["key"] = "deal_skin_common",
             ["kind"] = "developer_product",
             ["roblox_product_id"] = 3748482302,
@@ -1851,7 +1851,7 @@ return JSONTypes.map({
         [178] = JSONTypes.map({
             ["approved_robux_price"] = 339,
             ["benefit"] = "look_deal",
-            ["enabled"] = false,
+            ["enabled"] = true,
             ["key"] = "deal_trail_legendary",
             ["kind"] = "developer_product",
             ["roblox_product_id"] = 3748482332,
@@ -1859,7 +1859,7 @@ return JSONTypes.map({
         [179] = JSONTypes.map({
             ["approved_robux_price"] = 109,
             ["benefit"] = "look_deal",
-            ["enabled"] = false,
+            ["enabled"] = true,
             ["key"] = "deal_trail_rare",
             ["kind"] = "developer_product",
             ["roblox_product_id"] = 3748482374,
@@ -1867,7 +1867,7 @@ return JSONTypes.map({
         [180] = JSONTypes.map({
             ["approved_robux_price"] = 39,
             ["benefit"] = "look_deal",
-            ["enabled"] = false,
+            ["enabled"] = true,
             ["key"] = "deal_trail_common",
             ["kind"] = "developer_product",
             ["roblox_product_id"] = 3748482410,
