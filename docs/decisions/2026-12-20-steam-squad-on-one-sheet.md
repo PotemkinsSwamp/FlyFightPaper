@@ -7,8 +7,8 @@
 - The list of friends and the squad's code open over the menu, as in the second picture.
 - It works as it was told to him in words: [Squads](../plan/STEAM-ONLINE-PLAN.md#squads).
 
-- **No figure may look like a LEGO one.** The empty photos first had an outline with the little stud on its head. Alan: "That is a huge mistake. You cannot do that." Since the same day
-  they show our own student with messy hair. (The two concept pictures in `.planning/steam-squad/` still have the old outline: never take it from there.)
+- **No figure may look like a LEGO one.** The empty photos first had an outline with the little stud on its head. Alan: "That is a huge mistake. You cannot do that." I had it
+  redrawn with messy hair; he liked that less: "I like the way it looked before, as long as it just didn't have the stud on top." So it is the first outline, with only the stud taken off. (The two concept pictures in `.planning/steam-squad/` still have the old outline: never take it from there.)
 
 ## What I added while building it
 - "Level 9" under a photo is bigger than in the drawing, so it can be read.

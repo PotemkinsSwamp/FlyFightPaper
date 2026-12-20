@@ -195,7 +195,7 @@ mistake would be easy to make twice.
   Run it with `REQUESTS_CA_BUNDLE` pointing at certifi's bundle plus Norton's `wscert.pem` (see Norton above).
 
 - **Look for other firms' shapes in every generated picture, zoomed in, before anything is taken from it** (2026-12-20). A concept for the Steam squad drew an empty person with a stud on the head, which is a LEGO
-  figure; the pieces were ordered from it and it reached Alan's screen. For "a person" use our own student's outline, with hair, and write "no stud, no toy figure" into the order. A check of all 3,685 pictures of the
+  figure; the pieces were ordered from it and it reached Alan's screen. Write "no stud, no toy figure" into the order. And when Alan names the one thing that is wrong, change that one thing: my redrawn figure with hair went too far, he wanted the old one without the stud. A check of all 3,685 pictures of the
   Steam game then found no second one, but three old screenshots of the Roblox game, one with Roblox's sign on it, that no script used: what comes along in a copied folder is looked at too.
 
 ## Making 3D models
