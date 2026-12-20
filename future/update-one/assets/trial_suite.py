@@ -43,13 +43,15 @@ CHANGES = {
             (id=="toybox_rush_hour" and trail.effect=="rush_hour"))'''),
     ],
     'Looks': [
-        ('#cfg.skins == 44 and #cfg.trails == 34', '#cfg.skins == 47 and #cfg.trails == 38'),
-        ('local prices = cfg.tiers[item.tier] or {}', 'local prices = if item.passStage then {} else cfg.tiers[item.tier] or {}'),
+        ('#cfg.skins == 44 and #cfg.trails == 34', '#cfg.skins == 48 and #cfg.trails == 38'),
+        ('local prices = cfg.tiers[item.tier] or {}', 'local prices = if item.passStage or item.achievement then {} else cfg.tiers[item.tier] or {}'),
         ('if entry.tier == "secret" then {} else', 'if entry.tier == "secret" or item.passStage or item.achievement then {} else'),
         ('local slot = entry.card', '''local slot = entry.card
                 local item=assert(Looks.item(entry.id))
                 if item.achievement then
-                    assert(item.id=="trail_ink" and item.achievement=="ink_rush" and not item.sold and not slot)
+                    assert(not item.sold and not slot)
+                    assert((item.id=="trail_ink" and item.achievement=="ink_rush") or
+                        (item.id=="skin_ink" and item.achievement=="ink_legend"))
                     continue
                 end
                 if item.passStage then

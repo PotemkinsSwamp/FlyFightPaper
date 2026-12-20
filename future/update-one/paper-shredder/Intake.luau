@@ -9,9 +9,9 @@ local rate=1.18
 -- Eight bites per revolution. A print reaches the tail one tooth later.
 local period=2*math.pi*.47/rate
 local exitDelay=period/8
-local Looks=require(root.Shared.LooksRules)
-local shapes=require(root.Shared.SkinFit).shapes
 local function printFor(skin,team)
+    local Looks=require(root.Shared.LooksRules)
+    local shapes=require(root.Shared.SkinFit).shapes
     local look=skin and Looks.item(skin)
     local shape=skin and shapes[skin]
     local print=look and look.picture
@@ -73,51 +73,23 @@ local function smooth(x)
     return x*x*(3-2*x)
 end
 
--- Six of the existing nine strips can still be read as the two folded
--- halves of a dart. The cuts on adjoining pieces share a ragged edge.
-local function cutFold(v,lane)
-    local side=if lane<3 then -1 else 1
-    local panel=lane%3
-    local edge=panel+(if v.x-lane>.42 then 1 else 0)
-    local t=math.clamp(math.round(v.z*10)/10,0,1)
-    local z=(t-.5)*3.65
-    local span=t*(1.78+.1*t)
-    local x,y=0,.64*t
-    if edge==1 then
-        x,y=.31*t,-.16*t
-    elseif edge==2 then
-        x,y=span*(.60+.065*math.sin(42*t+side)),.04*t
-    elseif edge==3 then
-        x,y=span,.15*t
-        z-=.40*t
-    end
-    if edge==0 then z-=.57*t end
-    v.fold=V(side*x,y,z)
-    v.panel=lane+1
-end
-
--- The outer cut tears away first. Keep each folded half together as
--- it rolls, then let the two sides peel away from the center seam.
-local function tear(frames,poses,scale,sign,time)
-    local age=(time*.69+(if sign<0 then .25 else 0))%1
-    local amount=smooth(age*10)*(1-smooth((age-.76)/.24))
-    local split=smooth((age-.46)/.46)
-    local travel=age*18
-    local k=math.floor(travel/1.04)
-    local root=poses[k]:Lerp(poses[k+1],travel/1.04-k)
-        *C(sign*(.34+age*1.36)*scale,(-.34-1.22*age)*scale,0)
-        *R(1.14+.22*math.sin(age*7),sign*(.38+age*.46),sign*(.18+age*.44))
-    for half=0,1 do
-        local side=if half==0 then -1 else 1
-        local wing=root*C(side*(.014+split*1.75)*scale,side*.52*split*scale,0)
-            *R(side*split*2.4,side*split*.86,-side*(.08+split*2.72))
-        local peel=smooth((age-(if side==sign then .14 else .36))/.5)
-        frames[half*3+1]=wing
-        frames[half*3+2]=wing
-        frames[half*3+3]=wing*C(side*peel*scale,-.65*peel*scale,peel*.8*scale)
-            *R(.98*peel,side*peel*.63,side*peel*2.45)
-    end
-    return scale*amount
+-- Two independent chips per original strip. The two quads between
+-- them have zero width at BOTH ends, so they can never draw a bridge.
+local function fragment(v,lane)
+    local row=math.clamp(math.round(v.z*10),0,10)
+    local index=lane*2+(if row>5 then 2 else 1)
+    local edge=if v.x-lane>.42 then 1 else -1
+    local t=math.clamp((if row>5 then row-6 else row)/4,0,1)
+    local seed=index*2.399963
+    local cut=math.sin(t*math.pi)
+    if row==0 or row==4 or row==5 or row==6 or row==10 then cut=0 end
+    local broad=index%3==1
+    local width=if broad then (.13+.52*t) else (.16+.067*math.sin(seed))
+    local x=edge*width*math.min(1,cut*1.65)
+    local y=(.10+.13*math.sin(seed))*(1-math.abs(t*2-1))
+    local z=(t-.5)*(1.33+.49*math.sin(seed*3))+x*.27
+    v.chip=index
+    v.shape=V(x,y,z)
 end
 
 -- One phase drives the teeth and both optional feeds, even at low FPS.
@@ -143,7 +115,7 @@ local function loadPaper(name,parent)
         local bite=if edge<.125 or (edge>.375 and edge<.625) then 0 elseif edge<.375 then sign else -sign
         local v={id=id,x=pt.X,h=pt.Y,z=pt.Z,cut=bite}
         local lane=math.floor(pt.X+.03)
-        if name=="TrailSample" and lane<6 then cutFold(v,lane) end
+        if name=="TrailSample" then fragment(v,lane) end
         table.insert(bend,v)
     end
     return {mesh=mesh,sheet=sheet,points=bend,paperUV=paperUV}
@@ -193,29 +165,22 @@ local function route(item,tick,center,mirror)
     item.sheet.Transparency=if phase==0 or consumed>2.25 then 1 else 0
 end
 
--- The developer's paired skin, the actual earned trail and its live Looks
--- preview share the same distance history and the same strips.
-local function motion(shell)
+-- The trail uses the same nozzle and recipe in Looks and in flight.
+-- Each bit travels with the exhaust briefly, then spins out into the wake.
+local prints=setmetatable({},{__mode="k"})
+local function motion()
+    local path,poses={},{}
     local scale=1
-    -- A short, distance-sampled outlet history. Transport each cross-section
-    -- down the actual flight path, including bank and changes of heading.
-    local path={}
-    local poses={}
-    local frames={}
     local function track(cf,dt,size)
         scale=size
-        if not path[1] or dt>.23 or (path[1].Position-cf.Position).Magnitude>27*scale then
-            table.clear(path)
-        end
+        if not path[1] or dt>.23 or (path[1].Position-cf.Position).Magnitude>27*scale then table.clear(path) end
         if not path[1] or (cf.Position-path[1].Position).Magnitude>.48*scale then
             table.insert(path,1,cf)
-            if #path>70 then path[71]=nil end
+            path[60]=nil
         end
-        local inverse=cf:Inverse()
-        local prev=cf
-        local walked,index=0,1
-        for j=0,22 do
-            local wanted=scale*j*1.04
+        local inverse,prev,walked,index=cf:Inverse(),cf,0,1
+        for j=0,24 do
+            local wanted=scale*j
             while path[index] and walked+(prev.Position-path[index].Position).Magnitude<=wanted do
                 walked+=(prev.Position-path[index].Position).Magnitude
                 prev=path[index]
@@ -227,109 +192,115 @@ local function motion(shell)
             poses[j]=inverse*pose
         end
     end
-    local function ribbons(side,time,mouth,old)
+    local function draw(side,time,mouth,old)
         local item=if old then side.previous else side.plume
-        local advance=if side.changed then (time-side.changed)*17 else 24
-        if old and advance>=22 then item.sheet.Transparency=1 return end
-        local mesh=item.mesh
+        if old and (not side.changed or time-side.changed>1.1) then item.sheet.Transparency=1 return end
         local sign=side.side
+        local frames=side.frames
+        if not frames then frames={} side.frames=frames end
+        local any=false
+        for j=1,18 do
+            local seed=j*2.399963+sign*1.07
+            local life=.81+.20*math.sin(seed*2.1)
+            local age=(time/life+seed*.618)%1
+            local born=time-age*life
+            local prior=side.changed~=nil and born<side.changed
+            if prior~=old then frames[j]=nil continue end
+            -- Fast ejection, then drag. Vary the launch direction each cycle.
+            local phase=seed+math.floor(time/life+seed*.618)*1.77
+            local a=age*(1.72-.72*age)
+            local z=.32+a*(17.6+3.1*math.sin(seed))
+            local k=math.floor(z)
+            local bend=poses[k]:Lerp(poses[k+1],z-k)
+            local spin=phase+sign*(a*3.8+age*2.6)
+            local spread=.14+a*(1.15+1.0*math.cos(seed*1.3))+age*age*2.45
+            local x=sign*.32+spread*math.cos(spin)+a*.74*math.sin(phase)
+            local y=.72*spread*math.sin(spin)+a*.59*math.cos(phase*3)-2.5*age*age
+            frames[j]=bend*C(x*scale,y*scale,0)*R(phase+age*(6+3*math.cos(seed)),age*4.8,spin+age*8)
+            side.sizes[j]=scale*smooth(age*28)*(1-smooth((age-.64)/.36))*(1+.27*math.sin(phase))
+            any=true
+        end
+        item.sheet.Transparency=if any then 0 else 1
+        if not any then return end
         item.sheet.CFrame=mouth
-        item.sheet.Transparency=0
-        local foldSize=if not shell then tear(frames,poses,scale,sign,time) else 0
         for _,v in item.points do
-            if not shell and v.fold then
-                mesh:SetPosition(v.id,frames[v.panel]*(v.fold*foldSize))
-                continue
-            end
-            local lane=math.floor(v.x+.03)
-            if not shell then lane=(lane-6)*3+1 end
-            local width=v.x-lane-.42
-            local u=v.z
-            local seed=lane*2.39996+sign*.82
-            local wave=time*6.35+seed
-            local reach=13.3+3.7*math.sin(seed)+1.1*math.cos(wave*.57)
-            local d=u*reach
-            local cut=1-smooth((u-.74)*3.9)
-            local flake=not shell or lane==1 or lane==4 or lane==7
-            local drift=0
-            if flake then
-                -- Plain paper breaks into loose, independently tumbling fragments.
-                local age=(time*(.73+.15*math.sin(seed))+.317*lane+.12*sign)%1
-                local length=if shell then .83+.71*math.cos(seed*.8) else 1.85+.62*math.cos(seed)
-                d=age*18+(u-.5)*length
-                drift=age*(if lane==1 then -2.32 elseif lane==7 then 2.32 else sign*1.56)
-                cut=smooth(age*9)*(1-smooth((age-.77)*4.4))*(.75+.22*math.sin(u*16+seed))
-            end
-            if not shell then
-                local edge=if lane%2==0 then u else 1-u
-                cut*=1.6*(.09+.91*math.min(edge*1.45,1))*(1-.35*smooth((edge-.82)/.18))
-            else
-                -- A material change travels down the stream rather than
-                -- recoloring strips that have already cleared the tail.
-                local fresh=smooth((advance-d+.72)/1.44)
-                cut*=if old then 1-fresh else fresh
-            end
-            local amp=math.min(1,math.max(0,d)*.29)
-            local curl=(.64+.15*math.cos(seed))*d-wave*.89
-            local offset=(lane-4)*.246+sign*.042
-            local x=offset*(1+amp*.52)+amp*(.72*math.cos(curl*.82)+.44*math.sin(seed+.31*d))+drift
-            local y=sign*.154+.08*math.sin(seed)+amp*(.69*math.sin(curl)+.47*math.cos(seed+.39*d))-.042*d
-            if not shell then y+=.19*(1-math.abs(2*u-1))*math.cos(seed+wave) end
-            local turn=.22*math.sin(seed)+amp*(1.26*math.sin(curl*.78)+.68*math.cos(seed))
-            if flake then turn+=time*6+seed y+=drift*.43 end
-            local w=width*(.396+amp*.18)*cut
-            local z=math.max(-.22,d-.21)
-            local k=math.max(0,math.floor(z/1.04))
-            local p=V((x+w*math.cos(turn))*scale,(y+w*math.sin(turn))*scale,math.min(0,z)*scale)
-            local bend=poses[k]:Lerp(poses[k+1],math.max(0,z/1.04-k))
-            mesh:SetPosition(v.id,bend*p)
+            local frame=frames[v.chip]
+            item.mesh:SetPosition(v.id,if frame then frame*(v.shape*side.sizes[v.chip]) else Vector3.zero)
         end
     end
-    return track,ribbons,function() table.clear(path) end
+    return track,draw
 end
 
-local function startPlain(state)
-    local track,draw=motion(false)
+local function startTrail(state,plane)
+    local track,draw=motion()
     local sides={}
-    local last
-    local scale=if state.previewSpeed then .8 else 1
-    local closed=false
+    local last,closed
     local function release(item)
-        item.sheet:Destroy()
-        item.mesh:Destroy()
+        if item then item.sheet:Destroy() item.mesh:Destroy() end
     end
     function state.closePaper()
         if closed then return end
         closed=true
-        for _,s in sides do release(s.plume) end
+        for _,s in sides do release(s.plume) release(s.previous) end
         table.clear(sides)
     end
+    local function prepare(s,old)
+        local ok,item=pcall(loadPaper,"TrailSample",nil)
+        if not ok then
+            if not closed then warn("Paper Scraps: "..tostring(item)) end
+            return
+        end
+        if closed or not state.anchor.Parent then release(item) return end
+        item.sheet.TextureID=""
+        item.sheet.Color=Color3.fromRGB(253,251,241)
+        item.sheet.CastShadow=false
+        item.sheet:SetAttribute("Print","Plain")
+        item.sheet.Transparency=1
+        item.sheet.Parent=state.anchor
+        if old then s.previous=item else s.plume=item end
+    end
     function state.drawPaper(now,cf)
-        if not last or now-last>=1/30 then
-            track(cf,now-(last or now),scale)
-            last=now
-            for i,s in sides do draw(s,now+(i-1)*period*.5,cf,false) end
-        else
-            for _,s in sides do s.plume.sheet.CFrame=cf end
+        local paired=plane and plane:GetAttribute("Skin")=="skin_ink"
+        local current=paired and prints[plane]
+        local scale=1
+        if paired then
+            local look=plane:FindFirstChild("Appearance")
+            local body=look and look:FindFirstChild("Skin-body")
+            if body then scale=body.Size.Z/data.hull.length end
+        end
+        if state.previewSpeed then scale*=.82 end
+        track(cf,now-(last or now),scale)
+        last=now
+        for i,s in sides do
+            if not s.plume then continue end
+            local style=current and current[i]
+            if style and s.plume.ink~=style.id then
+                if s.previous and s.plume.ink then
+                    s.plume,s.previous=s.previous,s.plume
+                    s.changed=now
+                end
+                ink(s.plume,style)
+                if not s.previous and not s.reserving then
+                    s.reserving=true
+                    task.defer(prepare,s,true)
+                end
+            elseif not paired and s.plume.ink then
+                s.plume.ink=nil
+                s.plume.sheet.TextureID=""
+                s.plume.sheet:SetAttribute("Print","Plain")
+                release(s.previous)
+                s.previous,s.changed,s.reserving=nil,nil,nil
+            end
+            draw(s,now,cf,false)
+            if s.previous then draw(s,now,cf,true) end
         end
     end
-    task.spawn(function()
-        for _,sign in {-1,1} do
+    task.defer(function()
+        for i,sign in {-1,1} do
             if closed then return end
-            local ok,item=pcall(loadPaper,"TrailSample",nil)
-            if not ok then
-                if not closed then warn("Paper Scraps: "..tostring(item)) end
-                state.closePaper()
-                return
-            end
-            if closed or not state.anchor.Parent then release(item) return end
-            item.sheet.TextureID=""
-            item.sheet.Color=Color3.fromRGB(249,246,235)
-            item.sheet.CastShadow=false
-            item.sheet:SetAttribute("Print","Plain")
-            item.sheet.Transparency=1
-            item.sheet.Parent=state.anchor
-            table.insert(sides,{plume=item,side=sign})
+            local side={side=sign,sizes={}}
+            sides[i]=side
+            prepare(side,false)
         end
     end)
 end
@@ -344,5 +315,5 @@ local function finish(part)
     end
 end
 
-return {motion=motion,startPlain=startPlain,data=data,library=library,stock=stock,finish=finish,rate=rate,period=period,exitDelay=exitDelay,alignment=alignment,
+return {motion=motion,startTrail=startTrail,prints=prints,data=data,library=library,stock=stock,finish=finish,rate=rate,period=period,exitDelay=exitDelay,alignment=alignment,
     pick=pick,printFor=printFor,ink=ink,loadPaper=loadPaper,smooth=smooth,route=route}

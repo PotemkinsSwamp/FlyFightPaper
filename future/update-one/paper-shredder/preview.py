@@ -50,15 +50,13 @@ def main():
         if fly:
             reply=lua('Client',"""
 local me=game.Players.LocalPlayer
-local root=game.ReplicatedStorage:WaitForChild("FlyFightPaper")
-local untilTime=os.clock()+20
-while not me:GetAttribute("Dev") and os.clock()<untilTime do task.wait(.15) end
-assert(me:GetAttribute("Dev"),"Studio dev access required")
-if not me:GetAttribute("ShredderTrial") then root.RoundAction:FireServer("devShredder") end
-local model=workspace:WaitForChild("PaperShredderFlight",20)
-assert(model,"Shredder unavailable")
-return model.Name""")
-            if 'PaperShredderFlight' not in reply: raise RuntimeError(reply)
+local plane=workspace.Planes:FindFirstChild(tostring(me.UserId))
+assert(plane and plane:GetAttribute("Skin")=="skin_ink","Equip Paper Shredder in Looks and join a match")
+local body=plane:WaitForChild("Appearance"):WaitForChild("Skin-body",10)
+assert(body and body:FindFirstChildOfClass("WeldConstraint"),"Missing Shredder hull")
+assert(not workspace:FindFirstChild("PaperShredderFlight"),"Unexpected overlay")
+return "Equipped Paper Shredder" """)
+            if 'Equipped Paper Shredder' not in reply: raise RuntimeError(reply)
             if '--hear' in sys.argv:
                 lua('Client','game.ReplicatedStorage.FlyFightPaper:SetAttribute("ListenShredder",true)')
             print(reply)

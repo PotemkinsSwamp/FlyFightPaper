@@ -13,7 +13,7 @@ Run from the update-one checkout. First Fold is a read-only source. The comparis
 
 Inspect the reported paths and diff the previous pre-beta input, new pre-beta source and the current trial together. Keep shared changes in the base and specific trial behavior in the vault. Recheck the named reason and both sides of each changed entry. Remove resolved entries. Never accept a whole directory, silently replace a baseline, or defer a pre-beta fix just because its file was already different.
 
-The [December refresh](refresh_beta.py) comes first. [The test and input merge](mirror.py) reads the December 20 click and feedback fixes from their committed pre-beta revision. This includes the original tests and the longer feedback form. [Compatibility changes](bridges.py) attach the trial features after this step. The [standard binder](bind.py) writes through a checked temporary file with the place closed. Reopen only the existing ThreeMaps file. Run the comparison on the saved result. Main remains untouched.
+The [December refresh](refresh_beta.py) comes first. [The test and input merge](mirror.py) reads the December 20 click, feedback and shop price button fixes from their committed pre-beta revision. This includes the original tests and the longer feedback form. [Compatibility changes](bridges.py) attach the trial features after this step. The [standard binder](bind.py) writes through a checked temporary file with the place closed. Reopen only the existing ThreeMaps file. Run the comparison on the saved result. Main remains untouched.
 
 ## Studio
 

@@ -2,19 +2,19 @@
 
 ## Where it stands
 
-A [measured](measure.html) prototype for offensive mastery, [tested in ThreeMaps](../../../docs/playtests/2026-12-19-shredder.md). The approved intake is in ThreeMaps as [Trial.Shredder](Intake.luau), with its [dimensions](index.json) and [Roblox assets](../assets/registry.json). The full plane remains a rehearsal. See the [full measurements](full.html). Its matching trail is an earned [career reward](../ACHIEVEMENTS.md#career-goals) in the local trial. See the [closed return decision](../../../docs/decisions/2026-12-19-shredder.md).
+The [measured](measure.html) wing and [complete plane](full.html) use the [approved assets](../assets/registry.json) in the existing ThreeMaps FlightTest. [Checks](../../../docs/playtests/2026-12-19-shredder.md#equipped-shredder) and [decisions](../../../docs/decisions/2026-12-19-shredder.md).
 
 ## Full flight
 
-The existing ThreeMaps place includes the approved [hull dimensions](Hull.json), animated intakes and [flight trial](Flight.luau). Start muted, press Play and choose Dev > Match > Paper Shredder on / off. Fold a bot is directly underneath. The server sets the trial only for a local Studio developer. No profile grant or weapon swap. The [binder extension](integrate.py) connects the effect, scoring cue and trial switch to the full build.
+In Hangar > Customize > Looks, equip Paper Shredder under Skins and Paper Scraps under Trails on the same loadout. Both are Legendary in this trial. The [achievement rules](../ACHIEVEMENTS.md#career-goals) restore both rewards for Eclipse Reaper. The all-unlocked Studio account can try the pair immediately. No developer overlay or forced trail. The skin carries the Cut to Pieces effect and scoring cue during the trial.
 
-For an automated muted start after rebuilding, run `python -B preview.py --install --fly`. To hear only the scoring cue for an audio review, run `python -B preview.py --fly --hear` in the active ThreeMaps session. The listening flag expires when Play ends. See the [fold test](../../../docs/playtests/2026-12-19-shredder.md#cut-to-pieces).
+The [binder](integrate.py) connects the [skin](Flight.luau) to SkinFit and SkinShapes. The normal appearance owns the hull, both wing assemblies and both pairs of cutters. Only the rollers and moving paper need animated joints. Keep the original loadout's weapon, booster and hit shapes. The [paper module](Intake.luau) samples other pilots' appearances on each feed cycle. Right and left intakes run half a cycle apart. The outlet changes prints one tooth later and retiring shreds keep their own print. For authoring see [hull](hull.py), [dimensions](Hull.json), [wing measurements](index.json) and [assembly](assemble.py).
 
-The [flight script](Flight.luau) fits to the local appearance, follows the launch copy, offsets the right intake by half a cycle and retains each print through transport. The tail uses distance samples of the outlet, including turns. Each side switches prints from the opening outward while the old strips travel away. Previous strips are pooled. The two intake halves share the [same deformation code](Intake.luau). The new [hull](hull.py) uses the approved atlas. Run Blender on [assemble.py](assemble.py) for the individual inspection renders and the Blender assembly. See the [flight check](../../../docs/playtests/2026-12-19-shredder.md#complete-plane).
+After equipping and joining, run `python -B future/update-one/paper-shredder/preview.py --fly` to verify the real hull weld. Only add `--hear` for an audio check. Return to the main menu before using `--check` for a separate close-up study.
 
 ## Inkstorm trail
 
-In Hangar > Customize > Looks > Trails, Paper Scraps sits in Legendary. The locked page shows the actual goal. Equip or remove it on the current loadout after earning it. The same paper renderer runs in the book and on flying planes. Each plain trail uses two reusable meshes. Six strips per mesh form creased wing sections. The outer pieces peel away, then the center seam separates while the other strips flutter past. The [flight checks](FeedChecks.luau) cover both halves in a bank. The local skin switch takes over the outlet while paired, then hands it back when disabled.
+Paper Scraps works on any skin. Each active sheet uses the same 180 triangles as the original print sample. The narrow gaps between chips have zero drawing area. Each chip gets its own launch direction, drag, roll and fading size. The wake follows the exhaust through turns. The [checks](FeedChecks.luau) examine the faces between adjacent chips during a bank.
 
 ## Finish and trail review
 
@@ -22,7 +22,7 @@ The [finish generator](finish.py) uses the original charcoal grain and seams in 
 
 The [approved finish](../assets/registry.json) is bound to Trial.Shredder as a single SurfaceAppearance template. Run `python -B future/update-one/paper-shredder/preview.py --check` in the muted Play client. The local color source is 2048 square. Studio read the uploaded copy back at 1024 square. Check the loaded material before judging sharpness.
 
-The Paper Shredder switch pairs the trail by default. Dev > Match > Paper scraps on / off lets you choose the trail independently for this session. With only the trail enabled a standard plane emits plain scraps. With both, the trail carries the prints in the cutters. With the scraps off, the original loadout trail remains available. Paper stays inside the outlet until the pilot is flying. The dev switches leave the equipped trail alone.
+Without Paper Shredder the pieces stay unprinted. Equipping only the skin leaves the outlet clear. Removing either item leaves the other equipped.
 
 ## Roller cycle
 

@@ -20,7 +20,7 @@ ROOTS = {
     'generated': 'ReplicatedStorage/FlyFightPaper/Generated',
     'tests': 'ServerStorage/FlyFightPaperTests',
 }
-CLICK_FIXES = '843a13af252ed9e3afa59be1e76a6094412a08c0'
+CLICK_FIXES = '4339443a329b0b38fc11434cdeee3fdf8d576575'
 RETIRED = ('StarterPlayer/StarterPlayerScripts/RocketSmokeTest', 'ReplicatedStorage/RocketSmokeModule')
 TAGS = re.compile(rb'<Item class="([^"]+)"[^>]*>|</Item>')
 SOURCE = re.compile(rb'<ProtectedString name="Source">.*?</ProtectedString>', re.S)
@@ -93,10 +93,6 @@ def pinned():
             return {f.name:clean(tf.extractfile(f).read().decode('utf-8-sig'))
                     for f in tf if f.name.endswith('.luau')}
     old,new = read(TARGET),read(CLICK_FIXES)
-    # Carry the reviewed follow-up taps until the next pre-beta pin.
-    new['src/client/FeedbackScreen.luau'] = new['src/client/FeedbackScreen.luau'].replace('\tbox:GetPropertyChangedSignal("TextBounds"):Connect(fit)\n', '\tbox:GetPropertyChangedSignal("TextBounds"):Connect(fit)\n\tbox:GetPropertyChangedSignal("CursorPosition"):Connect(fit) -- (typing moves it after the words have grown)\n')
-    new['src/client/Tutorial.luau'] = new['src/client/Tutorial.luau'].replace(' boardCover.BackgroundTransparency,boardCover.BackgroundColor3=.45,Color3.fromRGB(20,14,8) -- the game dims behind the board\n', " boardCover.BackgroundTransparency,boardCover.BackgroundColor3=.45,Color3.fromRGB(20,14,8) -- the game dims behind the board\n boardCover.Active=true -- (a tap on the board stops here: on a lesson's picture it pressed the main menu under it, 2026-12-20)\n")
-    new['src/client/Tutorial.luau'] = new['src/client/Tutorial.luau'].replace('  local tickMark=PaperUI.image(paper,"Tick",BoardArt.tick,297,332,110,100,-4);tickMark.Visible=false\n', '  local tickMark=PaperUI.image(paper,"Tick",BoardArt.tick,297,332,110,100,-4);tickMark.Visible=false\n  local whole=Instance.new("TextButton");whole.Name="Whole";whole.Text="";whole.BackgroundTransparency=1;whole.Size=UDim2.fromScale(1,1);whole.ZIndex=0;whole.Parent=paper -- the whole card starts its lesson, not only its Play\n  whole.Activated:Connect(function() go(card.key) end)\n')
     return old,new
 
 
@@ -127,9 +123,9 @@ def apply(raw):
                 raise ValueError(dest)
         elif script.text == text:
             continue
-        elif path in ('src/client/FeedbackScreen.luau','src/client/Tutorial.luau') and script.text == clean(
-                subprocess.check_output(['git','-C',str(REPO),'show',CLICK_FIXES+':'+path]).decode('utf-8-sig')):
-            # The installed file can already be at the intermediate pin.
+        elif path in ('src/client/PaperPieces.luau','src/client/ShopScreen.luau') and script.text == clean(
+                subprocess.check_output(['git','-C',str(REPO),'show','843a13af252ed9e3afa59be1e76a6094412a08c0:'+path]).decode('utf-8-sig')):
+            # These two menu modules are stock at the previous pin.
             pass
         else:
             text = clean(merge(script.text+'\n',old[path]+'\n',text+'\n'))

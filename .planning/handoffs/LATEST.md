@@ -1,6 +1,8 @@
 # Latest FlyFightPaper handoffs
 
-START HERE for [Inkstorm and Paper Scraps](handoff-2026-12-20-update-one-lane-inkstorm.md).
+START HERE for [Equipped Paper Shredder](handoff-2026-12-20-update-one-lane-shredder-loadouts.md).
+
+Previous [Inkstorm and Paper Scraps](handoff-2026-12-20-update-one-lane-inkstorm.md).
 
 Previous [Full pre-beta comparison](handoff-2026-12-20-update-one-lane-parity.md).
 

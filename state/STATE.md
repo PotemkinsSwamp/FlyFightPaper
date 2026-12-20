@@ -2,12 +2,12 @@
 
 ## Since Alan last checked
 
-- [Paper Shredder](../docs/playtests/2026-12-19-shredder.md#material-and-standalone-trail) has its approved finish in ThreeMaps. Inkstorm earns [Paper Scraps](../future/update-one/paper-shredder/README.md#inkstorm-trail). Equip it under Looks > Trails, then toggle the local skin to see the two prints.
+- [Paper Shredder](../docs/playtests/2026-12-19-shredder.md#material-and-standalone-trail) has its approved finish in ThreeMaps. Inkstorm earns [Paper Scraps](../future/update-one/paper-shredder/README.md#inkstorm-trail). Equip the skin under Looks > Skins and the trail under Looks > Trails on the same loadout.
 - [ThreeMaps and pre-beta comparison](../docs/playtests/2026-12-20-parity.md) passed on the saved local file. All 75 tests match. Eight original expectations differ on purpose. The revised checks passed.
 - Run the [comparison](../future/update-one/assets/PARITY.md) on future refreshes. New differences require review.
 - [Performance work is deferred](../docs/decisions/2026-12-20-prebeta-refresh.md). Keep the [last measurements](../docs/playtests/2026-12-20-room-timing.md) for when Alan resumes it. The steady 60 FPS target is still open.
 
-- [Paper Shredder](../docs/playtests/2026-12-19-shredder.md) is saved in ThreeMaps. Dev > Match > Paper Shredder on / off enables the local trial. Try Fold a bot. Review Cut to Pieces and the shredder sound. [Meteor and trail changes](../docs/playtests/2026-12-19-shredder.md#object-isolation) are saved. [Full Mythical tests](../docs/playtests/2026-12-19-shredder.md#full-mythical-eruption) still miss 60 FPS. [Distant effects](../docs/playtests/2026-12-19-shredder.md#distant-trail-comparison) now use cheaper draws. [Runtime research](../future/update-one/performance/RESEARCH.md) covers idle RAM, map storage and the next paired tests.
+- [Paper Shredder](../docs/playtests/2026-12-19-shredder.md) is saved in ThreeMaps. Eclipse Reaper unlocks the skin. Try Fold a bot. Review Cut to Pieces and the shredder sound. [Meteor and trail changes](../docs/playtests/2026-12-19-shredder.md#object-isolation) are saved. [Full Mythical tests](../docs/playtests/2026-12-19-shredder.md#full-mythical-eruption) still miss 60 FPS. [Distant effects](../docs/playtests/2026-12-19-shredder.md#distant-trail-comparison) now use cheaper draws. [Runtime research](../future/update-one/performance/RESEARCH.md) covers idle RAM, map storage and the next paired tests.
 
 - [Toybox finale](../docs/playtests/2026-12-19-toybox-polish.md) now uses the measured skin sizes, animated sets and matching mystery silhouettes. Test the final stages in Flight Pass. Foreground and phone performance remain open.
 

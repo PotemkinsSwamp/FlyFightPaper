@@ -197,6 +197,7 @@ def intake(raw):
     code=(folder/'Intake.luau').read_text(encoding='utf8')
     data=json.loads((folder/'index.json').read_text())
     data['hull']=json.loads((folder/'Hull.json').read_text())
+    data['shaped']['skin_ink']=images['Shredder/Finish/Shell.png']
     code=code.replace('SHREDDER_INDEX',json.dumps(data,separators=(',',':')))
     code=code.replace('SHREDDER_MESHES',pieces('Shredder')).replace('SHREDDER_STOCK',quoted(images['Shredder/stock.png']))
     assert 'SHREDDER_' not in code and ']]>' not in code

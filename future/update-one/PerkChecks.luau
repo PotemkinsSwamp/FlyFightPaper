@@ -119,10 +119,14 @@ return function()
             apply({kind="trialTitle",title="ink_legend"},"title_locked")
             apply(finish)
             local second=awards.view(holder.Data)
-            assert(second.earned.ink_legend and second.reserved.skin_ink=="ink_legend")
+            assert(second.earned.ink_legend and not second.reserved.skin_ink and holder.Data.looks.owned.skin_ink and holder.Data.looks.owned.trail_ink)
             assert(second.counts.fifteenFolds==75 and second.counts.tenFolds==2)
             apply({kind="trialTitle",title="ink_legend"})
-            assert(awards.worn(holder.Data)=="ink_legend" and not holder.Data.looks.owned.skin_ink)
+            assert(awards.worn(holder.Data)=="ink_legend" and holder.Data.looks.owned.skin_ink)
+            apply({kind="lookWear",slot="skin",lookID="skin_ink",planes={"loadout1"}})
+            apply({kind="lookWear",slot="trail",lookID="trail_ink",planes={"loadout1"}})
+            local skin,trail=require(root.Shared.LooksRules).worn(holder.Data.looks,"loadout1")
+            assert(skin=="skin_ink" and trail=="trail_ink")
         end
         for i=1,6 do
             local want=({3,4,4,5,5,6,6,6,6,6,6})[n+1]

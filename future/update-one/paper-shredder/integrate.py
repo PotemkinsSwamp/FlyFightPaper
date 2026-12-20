@@ -7,8 +7,11 @@ def apply(raw):
     def splice(name,edit):
         nonlocal raw
         tag=f'<string name="Name">{name}</string>'.encode()
-        assert raw.count(tag)==1,name
-        at=raw.index(tag)
+        hits=[m.start() for m in re.finditer(re.escape(tag),raw)]
+        if name=="SkinShapes":
+            hits=[i for i in hits if b'function SkinShapes.wear' in raw[raw.rindex(b'<Properties>',0,i):raw.index(b'</Properties>',i)]]
+        assert len(hits)==1,name
+        at=hits[0]
         start=raw.rindex(b'<Properties>',0,at)
         end=raw.index(b'</Properties>',at)
         m=re.search(rb'<ProtectedString name="Source"><!\[CDATA\[(.*?)\]\]></ProtectedString>',raw[start:end],re.S)
@@ -44,32 +47,45 @@ def apply(raw):
         pos=code.index('local function acquire(id,now)')
         return code[:pos]+section+'\n'+code[pos:]
     splice("PlaneDeaths",fold)
-    anchor='  elseif action=="devMintTrial"'
-    patch('RoundRuntime','action=="devShredder"',[
-        (anchor,'''  elseif action=="devShredder" and Run:IsStudio() and game.PlaceId==0 and player:GetAttribute("Dev")==true then
-   player:SetAttribute("ShredderTrial",not player:GetAttribute("ShredderTrial"))
-   local actor=flight.pilots[player]
-   if actor and actor.model then actor.model:SetAttribute("FoldEquipped",combat.foldFor(actor)) end
-'''+anchor),
-        ('  if game.PlaceId==0 and Run:IsStudio() and actor.player:GetAttribute("DevAll")', '''  if game.PlaceId==0 and Run:IsStudio() and actor.player:GetAttribute("ShredderTrial") then return "cut_to_pieces" end
-  if game.PlaceId==0 and Run:IsStudio() and actor.player:GetAttribute("DevAll")''')])
-    anchor='{ "Fold a bot (a marked one first)"'
-    patch('DevTools','round("devShredder")',[
-        (anchor,'''{ "Paper Shredder on / off", function() round("devShredder") end, close = true },
-            '''+anchor),
-        ('function DevTools.start(menu)','''function DevTools.start(menu)
-    if RunService:IsStudio() and game.PlaceId==0 then task.defer(require,Root.Trial.ShredderFlight) end''')])
-    # Keep the equipped trail intact while previewing the scraps on any build.
-    patch('PlaneTrails','GetAttribute("ShredderOutlet")',[
-        ('local id = forced or plane:GetAttribute("Trail")',
-         'local id = if plane:GetAttribute("ShredderOutlet") then nil else forced or plane:GetAttribute("Trail")')])
-    patch('DevTools','SetAttribute("ShredderPaper",',[
-        (anchor,'{ "Paper scraps on / off", function()\n'
-                '                local player=Players.LocalPlayer\n'
-                '                local enabled=player:GetAttribute("ShredderPaper")\n'
-                '                if enabled==nil then enabled=player:GetAttribute("ShredderTrial")==true end\n'
-                '                player:SetAttribute("ShredderPaper",not enabled)\n'
-                '            end, close=true },\n            '+anchor)])
+    def retire(code,start,end):
+        if start not in code: return code
+        i=code.index(start)
+        return code[:i]+code[code.index(end,i):]
+    splice('RoundRuntime',lambda s:retire(s,'  elseif action=="devShredder"','  elseif action=="devMintTrial"')
+        .replace('actor.player:GetAttribute("ShredderTrial")','actor.skin=="skin_ink"'))
+    splice('DevTools',lambda s:retire(s,'{ "Paper Shredder on / off"','{ "Fold a bot (a marked one first)"')
+        .replace('    if RunService:IsStudio() and game.PlaceId==0 then task.defer(require,Root.Trial.ShredderFlight) end\n',''))
+    splice('PlaneTrails',lambda s:s.replace('if plane:GetAttribute("ShredderOutlet") then nil else forced','forced'))
+    splice('CombatEffects',lambda s:s.replace('game.Players.LocalPlayer:GetAttribute("ShredderTrial")','mine and mine:GetAttribute("Skin")=="skin_ink"'))
+    patch('SkinFit','Shapes.skin_ink=',[
+        ('    Shapes=table.clone(Shapes)','''    Shapes=table.clone(Shapes)
+    Shapes.skin_ink=require(script.Parent.Parent.Trial.ShredderFlight).shape'''),
+        ('local placed, under, rise, hinge, belly, hang = SkinFit.fit(shape, o, id)',
+         '''if id=="skin_ink" then return require(script.Parent.Parent.Trial.ShredderFlight).fit(o) end
+    local placed, under, rise, hinge, belly, hang = SkinFit.fit(shape, o, id)''')])
+    patch('SkinShapes','Shredder.attach(model',[
+        ('local SkinShapes = {}','''local SkinShapes = {}
+local Shredder=require(Root.Trial.ShredderFlight)'''),
+        ('function SkinShapes.step(t, eye, near)','''function SkinShapes.step(t, eye, near)
+    Shredder.step(t,eye,near)'''),
+        ('function SkinShapes.clear(model)','''function SkinShapes.shredderCard(view)
+    Shredder.card(view,meshOf)
+end
+function SkinShapes.clear(model)
+    Shredder.clear(model)'''),
+        ('        attach(part, at[1], shape.motionKind~=nil or', '''        if id=="skin_ink" then Shredder.finish(part) end
+        local cutter=id=="skin_ink" and (name:find("Front") or name:find("Rear"))
+        attach(part, at[1], cutter or shape.motionKind~=nil or'''),
+        ('if id=="toybox_cursed_plush" and not preview then','''if id=="skin_ink" then
+        Shredder.attach(model,pieces,fitted.placed,attach,preview)
+    elseif id=="toybox_cursed_plush" and not preview then''')])
+    patch('PlaneTrails','skin=="skin_ink" and body',[
+        ('local shaped = skin and SkinFit.shapes[skin]','''local shaped = skin and SkinFit.shapes[skin]
+    if skin=="skin_ink" and body then
+        local hull=require(Root.Trial.Shredder).data.hull
+        local offset=Vector3.new(unpack(hull.outlet))-Vector3.new(unpack(hull.center))
+        return frame:PointToObjectSpace(body.CFrame*(offset*(body.Size.Z/hull.length)))
+    end''')])
     patch('Audio','ShredderCue',[
         ('local token={group=group};busy[sound]=token;sound:Play()', '''if game.PlaceId==0 and game:GetService("RunService"):IsStudio() then
   local cue=(name=="shredderMotor" or name=="shredderTear") and name or nil
@@ -87,7 +103,7 @@ def apply(raw):
  shredderTear={9125724621,.92,.40,.43,start=.015,soft={0,.07}},''')])
     anchor='marker(gui,true);Audio.play(mine and mine:GetAttribute("Skin")=="noob_blade" and "old_slash" or "kill")'
     patch('CombatEffects','Audio.play("shredderMotor")',[(anchor,'''marker(gui,true)
-     if not event.practice and event.victimId~=myId and game.Players.LocalPlayer:GetAttribute("ShredderTrial") then
+     if not event.practice and event.victimId~=myId and mine and mine:GetAttribute("Skin")=="skin_ink" then
       Audio.play("shredderMotor")
      else
       Audio.play(mine and mine:GetAttribute("Skin")=="noob_blade" and "old_slash" or "kill")
@@ -104,16 +120,27 @@ def apply(raw):
     byID[strips.id]=strips
 '''+anchor),
         ('if item.passStage then return 0 end','if item.passStage or item.achievement then return 0 end')])
+    patch('LooksRules','achievement="ink_legend"',[
+        (anchor,'''    local skin={id="skin_ink",name="Paper Shredder",kind="skin",tier="legendary",
+        sold=false,source="Eclipse Reaper",achievement="ink_legend",matchingTrail="trail_ink"}
+    assert(not byID[skin.id])
+    table.insert(raw.skins,{id=skin.id,name=skin.name,tier=skin.tier})
+    byID[skin.id]=skin
+'''+anchor),
+        ('local alreadyOwned = updated.looks.owned[id] == true',
+         '''local alreadyOwned = updated.looks.owned[id] == true
+    if item.achievement then return failure("not_sold","earn the matching achievement") end''')])
     patch('ProfileService','Awards.restoreLooks(data)',[
         ('if self.mock then FlightPass.migrateBank(data) end',
          'if self.mock then FlightPass.migrateBank(data) Awards.restoreLooks(data) end')])
     anchor='        ["toybox_rush_hour"]=JSONTypes.map({'
     patch('Trails','["trail_ink"]=',[
         (anchor,'        ["trail_ink"]=JSONTypes.map({["effect"]="paper_scraps",["pieces"]=JSONTypes.array({})}),\n'+anchor)])
-    patch('LegendaryTrailEffects','Trial.Shredder).startPlain',[
+    splice('LegendaryTrailEffects',lambda s:s.replace('Trial.Shredder).startPlain(s)','Trial.Shredder).startTrail(s,plane)'))
+    patch('LegendaryTrailEffects','Trial.Shredder).startTrail',[
         ('    if kind=="rush_hour" then RushHour.start(s) end',
          '''    if kind=="paper_scraps" then
-        require(game.ReplicatedStorage.FlyFightPaper.Trial.Shredder).startPlain(s)
+        require(game.ReplicatedStorage.FlyFightPaper.Trial.Shredder).startTrail(s,plane)
         return s
     end
     if kind=="rush_hour" then RushHour.start(s) end'''),
@@ -127,6 +154,17 @@ def apply(raw):
         start=code.index(anchor)+len(anchor)
         end=code.index('    local sheet,cell,offset',start)
         return code[:start]+'''
+    if item.id=="skin_ink" then
+        local view=Instance.new("ViewportFrame")
+        view.Name="ShredderCard"
+        view.Position=UDim2.fromOffset(24,14)
+        view.Size=UDim2.fromOffset(238,120)
+        view.BackgroundTransparency=1
+        view.ZIndex=3
+        view.Parent=card
+        task.defer(require(script.Parent.SkinShapes).shredderCard,view)
+        return
+    end
     if item.id=="trail_ink" then
         local mat=ctx.ui.image(card,"ScrapMat",Art.preview,23,16,240,120)
         mat.ScaleType=Enum.ScaleType.Stretch
@@ -169,4 +207,9 @@ def apply(raw):
                 note="Pair with Paper Shredder for printed scraps."
             end
             action("WearLook",worn and''')])
+    patch('HangarCustomize','selected.achievement=="ink_legend"',[
+        ('        elseif selected.achievement=="ink_rush" then','''        elseif selected.achievement=="ink_legend" then
+            label="Earn Eclipse Reaper"
+            note="Fold 5,000 planes. Get 15+ folds in 75 matches."
+        elseif selected.achievement=="ink_rush" then''')])
     return raw

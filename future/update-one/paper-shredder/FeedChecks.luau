@@ -56,17 +56,29 @@ local function check()
     -- Exercise the live trail too. The study's intake only draws the print.
     local origin=returns.sheet.CFrame
     local track,draw=feed.motion(false)
-    local wing={}
+    local chips={}
     for _,v in returns.points do
-        if v.panel then wing[v.panel]=(wing[v.panel] or 0)+1 end
+        chips[v.chip]=(chips[v.chip] or 0)+1
     end
-    for panel=1,6 do assert(wing[panel]==22,"missing paper fold") end
+    for i=1,18 do assert(chips[i]>=10,"missing paper chip") end
+    local byId={}
+    for _,v in returns.points do byId[v.id]=v.chip end
+    local bridges={}
+    for _,id in returns.mesh:GetFaces() do
+        local f=returns.mesh:GetFaceVertices(id)
+        if byId[f[1]]~=byId[f[2]] or byId[f[2]]~=byId[f[3]] then table.insert(bridges,f) end
+    end
+    assert(#bridges>0)
     for _,sign in {-1,1} do
-        local side={plume=returns,side=sign}
+        local side={plume=returns,side=sign,sizes={}}
         for i=0,60 do
             local cf=CFrame.Angles(0,i*.045,0)*CFrame.new(23,0,0)*CFrame.Angles(0,0,i*.035)
             track(cf,1/30,1)
             draw(side,i/30,cf,false)
+            for _,face in bridges do
+                local a,b,c=returns.mesh:GetPosition(face[1]),returns.mesh:GetPosition(face[2]),returns.mesh:GetPosition(face[3])
+                assert((b-a):Cross(c-a).Magnitude<.0001,"ribbon between chips")
+            end
             for _,v in returns.points do
                 assert(returns.mesh:GetPosition(v.id).Magnitude<28,"paper escaped the turn")
             end
