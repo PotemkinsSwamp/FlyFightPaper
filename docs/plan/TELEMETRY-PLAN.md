@@ -84,7 +84,7 @@ rate, errors, icon shown versus clicked.
 
 ## Alan's answers
 - 2026-12-05: build it as written; the six per-match numbers go to analytics only, not the save; no report card thumbs.
-- Open: when the beta is ready, an Open Cloud key with `universe.analytics:read` (and data-store read, for the purchase
+- Open: **no new key needed** (Roblox's own answer about today's key, FFP, 2026-12-19: it uploads and makes products, but can't read analytics or saved data). He adds two read permissions to FFP: `universe.analytics:read` and data-store read (for the [bug reports](BUG-REPORT-PLAN.md), the purchase
   record and the live load log) for the beta game.
 
 ## Cost
