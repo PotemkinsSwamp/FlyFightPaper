@@ -426,7 +426,7 @@ The full look brief is in [Art direction](../vision/ART_DIRECTION.md) ("Menu and
 | `tools/art/unlock_pieces.py` | The unlock backpack's pictures: sheet, its corner tapes, title tape, bags, pull, cream button and the 12 unzip frames (a real zipper's gap), plus the numbers UnlockMoment needs |
 | `tools/art/square_from_strip.py` | Cuts a little square of torn paper from a strip's plain middle (the notes' red X box), torn all round from the strip's own edge |
 | `src/client/ScreenFit.luau` | The one size rule ([screen fit plan](../plan/SCREEN-FIT-PLAN.md)): screen kind (phone, tablet, PC) and each piece's scale between its least and most; `dodger` keeps notes out of the way ([tutorial](tutorial.md)); Studio hooks `DevPhone`, `DevCover` |
-| `src/client/ScreenCheck.luau` | Studio tool: lists overlapping pieces, pieces under Roblox's buttons or off screen, small words and small taps |
+| `src/client/ScreenCheck.luau` | Studio tool: lists overlapping pieces, pieces and taps under Roblox's buttons or off screen, words that run off their paper, small words and small taps. `python .planning/phones/sweep.py "Samsung Galaxy A06"` opens every menu at one phone's size in a muted Play, with a picture and this list for each |
 | `src/first/UIAssets.luau` | Uploaded menu and HUD image IDs (in ReplicatedFirst, so the loading screen can fetch them first; `src/shared/UIAssets.luau` points to it) |
 | `src/shared/UIAssets.luau` | One line: returns `src/first/UIAssets.luau` |
 | `src/first/UISheets.luau` | Menu sheets (written by `tools/ui_sheets.py`): packed piece id -> its sheet and spot; `first/LoadingFirst` points every label showing one at its sheet |

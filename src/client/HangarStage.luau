@@ -6,6 +6,7 @@
 -- above the map, and the game's camera is lent to it while the page is up.
 local RunService = game:GetService("RunService")
 local UserInputService = game:GetService("UserInputService")
+local GuiService = game:GetService("GuiService")
 local HttpService = game:GetService("HttpService")
 local Root = game.ReplicatedStorage.FlyFightPaper
 local Aircraft = require(Root.Shared.Aircraft)
@@ -150,6 +151,12 @@ function Stage.new(cover, catalog, api)
 		for i = 1, 6 do
 			plate("Pick" .. i, i <= count and spots["Pick" .. i] or nil, function() api.pick(i) end).ZIndex = 2
 		end
+		-- A phone's view puts the two papers up in Roblox's own row of buttons, behind its chat and mic (Alan 2026-12-19):
+		-- there they move along the board until they clear the last button.
+		set.slideTabs(0)
+		local low, size = rect(spots.TabLoadouts)
+		local bar = GuiService.TopbarInset
+		if low.Y < bar.Max.Y then set.slideTabs((bar.Min.X + 8 - low.X) / size.X * spots.TabLoadouts.size.X) end
 		plate("TabLoadouts", data.tabs and spots.TabLoadouts or nil, function() api.tab(false) end)
 		plate("TabPresets", data.tabs and spots.TabPresets or nil, function() api.tab(true) end)
 		plate("Customize", spots.Customize, function() api.customize() end).ZIndex = 2 -- (over the wheel's wide tap area where they meet)
@@ -257,6 +264,7 @@ function Stage.new(cover, catalog, api)
 	end
 	self.hide = hide
 	camera:GetPropertyChangedSignal("ViewportSize"):Connect(place)
+	GuiService:GetPropertyChangedSignal("TopbarInset"):Connect(place) -- (Roblox adds a button, the mic's for one)
 	return self
 end
 

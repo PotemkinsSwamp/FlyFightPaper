@@ -396,8 +396,11 @@ local function board(parent, host, origin, spots)
 	end
 
 	local tabs = {}
+	local function tabAt(i, along)
+		return at * C(20.6 - 16.7*(i-1) - along, 12.45, -0.68) * turn(0, 0, rad(i == 1 and -1.8 or 1))
+	end
 	for i, name in { "Loadouts", "Presets" } do
-		local mount = at * C(20.6 - 16.7*(i-1), 12.45, -0.68) * turn(0, 0, rad(i == 1 and -1.8 or 1))
+		local mount = tabAt(i, 0)
 		local tab = model(parent, name, mount)
 		local paper, gui = sheet(tab, host, name, mount, 16.2, 4.75, 344, 102)
 		local words = write(paper, "Title", name, 24, 1, 296, 94, 93)
@@ -406,6 +409,14 @@ local function board(parent, host, origin, spots)
 		pin(tab, mount * C(6.87, 1.46, 0), BRASS, 0.68)
 		spots["Tab"..name] = spot(mount, 16.4, 5.1)
 		tabs[i] = { paper = paper, gui = gui, title = words, line = line, tab = tab }
+	end
+	-- Both papers this many studs to the right along the board's top edge (34: the board's end).
+	local function slideTabs(along)
+		for i, name in { "Loadouts", "Presets" } do
+			local mount = tabAt(i, math.clamp(along, 0, 34))
+			tabs[i].tab:PivotTo(mount)
+			spots["Tab"..name] = spot(mount, 16.4, 5.1)
+		end
 	end
 	local function tab(which, options)
 		local range = options and options.range
@@ -485,7 +496,7 @@ local function board(parent, host, origin, spots)
 			data.words.TextColor3 = if locked and locked[i] then rgb(102, 66, 47) else PaperUI.INK
 		end
 	end
-	return layout, names, pick, tab
+	return layout, names, pick, tab, slideTabs
 end
 
 local function turntable(parent, origin)
@@ -830,7 +841,7 @@ function Showroom.build(parent: Instance, origin: CFrame, gui: Instance): Set
 
 	local spots = {}
 	room(folder, origin)
-	local layout, names, pick, tab = board(folder, host, origin, spots)
+	local layout, names, pick, tab, slideTabs = board(folder, host, origin, spots)
 	local stand = turntable(folder, origin)
 	local stats = easel(folder, host, origin, spots)
 	local step, sign = signHolder(folder, host, origin, spots)
@@ -853,7 +864,7 @@ function Showroom.build(parent: Instance, origin: CFrame, gui: Instance): Set
 	-- HangarStage can reuse a model between tabs. Its size has to fit both.
 	return {
 		folder = folder, cameraFor = cameraFor, layout = layout, slotSize = 11.45,
-		names = names, pick = pick, tab = tab, stand = stand,
+		names = names, pick = pick, tab = tab, slideTabs = slideTabs, stand = stand,
 		hover = origin * C(0, 1.645 + 3 + 2.2, 0) * turn(0, rad(42), 0), heroSize = 17.35,
 		spots = spots, stats = stats, step = step, sign = sign,
 	}

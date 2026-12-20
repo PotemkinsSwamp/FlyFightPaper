@@ -3,6 +3,7 @@
 -- your next part), Deals (the week's eight, client/Deals), Chests, Parts, Boosts with the two passes, and Paper. Every page
 -- fits the screen; nothing scrolls. Positions are the approved pictures' pixels (.planning/steam-shop-concept, 1672 x 941;
 -- `K` turns them into sheet units); the papers are client/PaperPieces's.
+local GuiService = game:GetService("GuiService")
 local RunService = game:GetService("RunService")
 local TweenService = game:GetService("TweenService")
 local Root = game.ReplicatedStorage:WaitForChild("FlyFightPaper")
@@ -577,8 +578,9 @@ function ShopScreen.new(playerGui, api)
 		hold = Instance.new("Frame")
 		hold.Name, hold.BackgroundTransparency, hold.AnchorPoint = "Hold", 1, Vector2.new(0.5, 0)
 		hold.Position, hold.Size, hold.Parent = UDim2.fromScale(0.5, 0), UDim2.fromOffset(wide * K, PaperUI.H), sheet
-		P.sheet(hold, 36 - more, 38, wide + more - 28, 918, Color3.fromRGB(30, 15, 5), 0.6)
-		P.sheet(hold, 30 - more, 30, wide + more - 30, 914)
+		local foot = phone and 966 or 914 -- (a phone's paper reaches down to the frame: its page starts lower)
+		P.sheet(hold, 36 - more, 38, wide + more - 28, foot + 4, Color3.fromRGB(30, 15, 5), 0.6)
+		P.sheet(hold, 30 - more, 30, wide + more - 30, foot)
 		tabs = {}
 		local function leave() if state.from then open(state.from) else api.back() end end -- (from one thing seen large: back to the page it was on)
 		local function tab(name, x0, y0, x1, y1)
@@ -589,14 +591,22 @@ function ShopScreen.new(playerGui, api)
 			tabs[name] = strip
 		end
 		if phone then
-			local pitch = 836 / (#TABS + 1)
-			local tall = math.min(pitch - 14, 112)
+			-- The strips start under Roblox's own buttons (menu, chat, mic): Back was drawn behind them, so on a phone
+			-- nobody could leave the shop (2026-12-19).
+			local bar = GuiService.TopbarInset.Max.Y - GuiService:GetGuiInset().Y - sheet.AbsolutePosition.Y
+			local top = scale > 0 and math.clamp(bar / scale / K + 8, 54, 200) or 54
+			local low = 936 -- the page's bottom: inside the part of the screen a phone keeps clear
+			local pitch = (low - top) / (#TABS + 1)
+			local tall = math.min(pitch - 12, 112)
 			local edge = math.max(10, 50 - more)
-			P.button(hold, "Back", "red", edge, 54, edge + 206, 54 + tall, leave, -1)
+			-- The page starts there too: its top row (Skin chests, the headings) lay under the same buttons. Room left
+			-- over at the sides is shared out.
+			local fits = math.min((wide - 2 * edge - 222) / 1572, (low - top) / 784)
+			edge += (wide - 2 * edge - 222 - 1572 * fits) / 2
+			P.button(hold, "Back", "red", edge, top, edge + 206, top + tall, leave, -1)
 			P.say(hold.Back, "Words", "Back", 0, 0, 206, tall, 46, true)
-			for i, each in TABS do tab(each[1], edge, 54 + i * pitch, edge + 206, 54 + i * pitch + tall) end
-			local fits = math.min((wide - 2 * edge - 222) / 1572, 836 / 784)
-			home = { edge + 222 - 50 * fits, 52 + (836 - 784 * fits) / 2 - 126 * fits, fits }
+			for i, each in TABS do tab(each[1], edge, top + i * pitch, edge + 206, top + i * pitch + tall) end
+			home = { edge + 222 - 50 * fits, top + (low - top - 784 * fits) / 2 - 126 * fits, fits }
 		else
 			P.button(hold, "Back", "red", 54, 50, 222, 124, leave, -1)
 			P.say(hold.Back, "Words", "Back", 0, 0, 168, 74, 42, true)

@@ -307,6 +307,42 @@ PaperUI.TAP = 46 -- points: a phone's least tap size (44 asked, a little over so
 -- it, the size Apple and Google ask for; the art stays as drawn. It takes the taps, so code that listens to a
 -- button's own presses (a hold, a drag) listens to its Hit too. tallOnly: grow up and down only (a row of buttons
 -- close together, so one's tap area never covers its neighbour).
+-- Never over a neighbour: small buttons stacked close had areas that covered each other, and the lower one won, so on a
+-- small phone a tap in the middle of Shop opened Missions (2026-12-19). Each grows at most half way to the next button
+-- and takes what is missing on its free side.
+local taps = setmetatable({}, { __mode = "k" }) -- button -> its grow()
+local waiting = setmetatable({}, { __mode = "k" }) -- a parent whose buttons are asked again at the end of this step
+local function growAll(parent)
+	if not parent or waiting[parent] then return end
+	waiting[parent] = true
+	task.defer(function()
+		waiting[parent] = nil
+		for _, child in parent:GetChildren() do if taps[child] then taps[child]() end end
+	end)
+end
+-- Free points on each side of a button before half way to the next one: left, right, up, down.
+-- ponytail: a neighbour standing off a corner isn't asked; only its corner could be covered.
+function PaperUI.tapRoom(low, high, others)
+	local left, right, up, down = math.huge, math.huge, math.huge, math.huge
+	for _, other in others do
+		local a, b = other[1], other[2]
+		local across, along = math.min(high.X, b.X) - math.max(low.X, a.X), math.min(high.Y, b.Y) - math.max(low.Y, a.Y)
+		local thin, flat = math.min(high.X - low.X, b.X - a.X) / 2, math.min(high.Y - low.Y, b.Y - a.Y) / 2
+		if across > thin and along > flat then continue end -- one lies on the other (Invite on its flap)
+		if across > 2 and along <= flat then
+			if a.Y + b.Y < low.Y + high.Y then up = math.min(up, math.max(0, -along / 2)) else down = math.min(down, math.max(0, -along / 2)) end
+		elseif along > 2 and across <= thin then
+			if a.X + b.X < low.X + high.X then left = math.min(left, math.max(0, -across / 2)) else right = math.min(right, math.max(0, -across / 2)) end
+		end
+	end
+	return left, right, up, down
+end
+-- How far to grow on two opposite sides for `need` points in all.
+function PaperUI.tapSplit(need, roomA, roomB)
+	local b = math.min(need / 2, roomB)
+	local a = math.min(need - b, roomA)
+	return a, math.min(need - a, roomB)
+end
 function PaperUI.tapArea(button, tallOnly)
 	local hit = Instance.new("TextButton")
 	hit.Name, hit.Text, hit.BackgroundTransparency, hit.AutoButtonColor = "Hit", "", 1, false
@@ -319,10 +355,23 @@ function PaperUI.tapArea(button, tallOnly)
 		local size = Vector2.new(base.X.Offset, base.Y.Offset) * scale
 		local wide, tall = tallOnly and 0 or math.max(0, PaperUI.TAP - size.X), math.max(0, PaperUI.TAP - size.Y)
 		hit.Visible = PaperUI.isPhone() and scale > 0 and (wide > 0 or tall > 0)
-		if hit.Visible then hit.Size = UDim2.new(1, wide / scale, 1, tall / scale) end
+		if not hit.Visible then return end
+		local others = {}
+		for _, other in button.Parent and button.Parent:GetChildren() or {} do
+			if taps[other] and other ~= button and other.Visible then table.insert(others, { other.AbsolutePosition, other.AbsolutePosition + other.AbsoluteSize }) end
+		end
+		local left, right, up, down = PaperUI.tapRoom(button.AbsolutePosition, button.AbsolutePosition + button.AbsoluteSize, others)
+		left, right = PaperUI.tapSplit(wide, left, right)
+		up, down = PaperUI.tapSplit(tall, up, down)
+		hit.Size = UDim2.new(1, (left + right) / scale, 1, (up + down) / scale)
+		hit.Position = UDim2.new(0.5, (right - left) / 2 / scale, 0.5, (down - up) / 2 / scale)
 	end
-	button:GetPropertyChangedSignal("AbsoluteSize"):Connect(grow)
+	taps[button] = grow
+	for _, property in { "AbsoluteSize", "Position", "Visible", "Parent" } do
+		button:GetPropertyChangedSignal(property):Connect(function() growAll(button.Parent) end)
+	end
 	grow()
+	growAll(button.Parent)
 	return hit
 end
 -- Words too long for `room` (sheet units across, or a function giving it) get smaller until they fit; words that fit

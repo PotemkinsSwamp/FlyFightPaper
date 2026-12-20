@@ -2684,3 +2684,10 @@ Back to [HOME](../HOME.md)
 - **A drawing on the underside of a part is turned sideways (2026-12-19).** A `SurfaceGui` on the Bottom face starts at the part's +X +Z corner: its width runs along -Z, its height along -X. On long narrow ceiling pieces it didn't draw at all in places, and it draws over parts less than about a stud in front of it: the ceiling tiles are real strips 3 studs thick.
 - **Esc in a Studio test opens Roblox's own menu too (2026-12-19),** which then eats every click: press Esc again before clicking.
 - **Look again before repeating a to-do to Alan (2026-12-19).** Claude told him his key could still delete saves; he had already switched that off, and the check was an hour old. Read the live state in the same turn, then say it.
+
+## Phones, and things that belong to the room (2026-12-19)
+- **The top 58 points of a phone belong to Roblox's buttons**, about 208 points across with the chat's, more with the mic's. They take the tap, so a Back drawn there can't be pressed, and Studio's pictures
+  don't show them. Read `GuiService.TopbarInset`; `ScreenCheck` lists what lies under them.
+- **An unseen tap area that grows past its button covers the next button**, and the later one wins. `PaperUI.tapArea` stops half way to its neighbour.
+- **Size what belongs to the classroom by its desks: one foot is 43 studs.** A ceiling tile sized by the paper plane read as bathroom tile.
+- **A `Texture` on a part's underside** starts at the -X +Z corner (width along +X, height along -Z), adds its offsets, and a `Color3` above 1 lifts it out of the shade. Emissive and bump pictures don't show local files.

@@ -1,7 +1,7 @@
 -- Screen fit check (Studio tool, docs/plan/SCREEN-FIT-PLAN.md): lists what doesn't fit on the current screen.
 -- Run from the Studio MCP in Play: require(<PlayerScripts>.FlyFightPaper.ScreenCheck).run() returns lines:
 --   OVERLAP a <-> b (share of the smaller one covered), UNDER ROBLOX a, OFF SCREEN a, SMALL TEXT a (points),
---   SMALL TAP a (points).
+--   SMALL TAP a (points), TAP UNDER ROBLOX a, WORDS OFF PAPER a (how far; a tilted paper counts as straight).
 -- Pieces are the top-most drawn things (an image, words, a coloured frame, a 3D view); pieces drawn as one group
 -- (the same panel, or the same full-screen menu sheet) may overlap by design, so only separate groups are compared.
 -- A visible full-screen cover (a menu, a dim) hides what's under it, so lower layers are skipped.
@@ -42,6 +42,24 @@ local function area(low, high) return math.max(0, high.X - low.X) * math.max(0, 
 local function name(object)
 	local gui = object:FindFirstAncestorWhichIsA("ScreenGui")
 	return string.format("%s/%s/%s", gui and gui.Name or "?", object.Parent and object.Parent.Name or "?", object.Name)
+end
+
+-- How far a label's words run past the paper they are written on (its nearest drawn parent, or its own ground), or past
+-- their own box so that Roblox drops some; nil when they sit inside.
+local function offPaper(label, gui)
+	if label.Text == "" or label.TextTransparency > 0.95 then return nil end
+	if label.TextWrapped and not label.TextScaled and not label.TextFits then return "(cut: more lines than room)" end
+	local paper = label
+	while paper ~= gui and not (paper:IsA("GuiObject") and (paper:IsA("ImageLabel") or paper:IsA("ImageButton") or paper.BackgroundTransparency < 0.95) and draws(paper)) do paper = paper.Parent end
+	if paper == gui then return nil end
+	local low, high = rect(label)
+	local words, room = label.TextBounds, high - low
+	local x = label.TextXAlignment == Enum.TextXAlignment.Left and 0 or label.TextXAlignment == Enum.TextXAlignment.Right and 1 or 0.5
+	local y = label.TextYAlignment == Enum.TextYAlignment.Top and 0 or label.TextYAlignment == Enum.TextYAlignment.Bottom and 1 or 0.5
+	local from = low + Vector2.new((room.X - words.X) * x, (room.Y - words.Y) * y)
+	local paperLow, paperHigh = rect(paper)
+	local past = math.max(paperLow.X - from.X, from.X + words.X - paperHigh.X, paperLow.Y - from.Y, from.Y + words.Y - paperHigh.Y)
+	return past > 2 and string.format("by %.0f pt, off %s", past, paper.Name) or nil
 end
 
 function ScreenCheck.run()
@@ -109,11 +127,22 @@ function ScreenCheck.run()
 					local least = phone and MIN_TEXT_PHONE or MIN_TEXT
 					if points and points > 0 and points < least then report(string.format("SMALL TEXT %s %q %.0f pt", name(object), object.Text:sub(1, 24), points)) end
 				end
+				if object:IsA("TextLabel") or object:IsA("TextButton") then
+					local off = offPaper(object, gui)
+					if off then report(string.format("WORDS OFF PAPER %s %q %s", name(object), object.Text:sub(1, 32), off)) end
+				end
 				local tap = object:IsA("GuiButton") and object:FindFirstChild("Hit")
 				tap = tap and tap.Visible and tap or object -- (a paper button's tap area, PaperUI.button)
 				local isHit = object.Name == "Hit" and object.Parent:IsA("GuiButton") -- (counted with its button)
 				if touch and object:IsA("GuiButton") and not isHit and math.min(tap.AbsoluteSize.X, tap.AbsoluteSize.Y) < MIN_TAP then
 					report(string.format("SMALL TAP %s %.0f x %.0f pt", name(object), tap.AbsoluteSize.X, tap.AbsoluteSize.Y))
+				end
+				-- An unseen tap area (the Hangar room's papers) isn't a piece: asked here, or Roblox's buttons over it go unseen.
+				if object:IsA("GuiButton") and not big and not draws(object) and not isHit then
+					local a, b = rect(object)
+					if area(Vector2.new(math.max(a.X, robloxLow.X), math.max(a.Y, robloxLow.Y)), Vector2.new(math.min(b.X, robloxHigh.X), math.min(b.Y, robloxHigh.Y))) > 4 then
+						report("TAP UNDER ROBLOX " .. name(object))
+					end
 				end
 			end
 		end
