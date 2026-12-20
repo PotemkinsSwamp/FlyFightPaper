@@ -8,7 +8,7 @@ function Spec.run()
 		local rows, fail = {}, true
 		local store = {}
 		function store:UpdateAsync(key, apply)
-			if fail and key == "2:0" then fail = false; error("interrupted") end
+			if fail and key == "c2:0" then fail = false; error("interrupted") end
 			rows[key] = apply(rows[key]) or rows[key]
 		end
 		local index = Owners.new("", true, store)
@@ -36,7 +36,13 @@ function Spec.run()
 		assert(not index:backfillPage(profiles, "server-b") and read == 1)
 		assert(index:backfillPage(profiles, "server-a"))
 		assert(index:backfillPage(profiles, "server-b") and read == 2)
-		assert(index:record(1, {dragon = true}).dragon == 2)
+		assert(index:record(index:code(1), {dragon = true}).dragon == 2) -- (Player_1 again: counted once)
+	end)
+	test("an owner is a random code kept under their account number, the same every time", function()
+		local index = Owners.new("", true)
+		local mine = index:code(17)
+		assert(type(mine) == "number" and mine ~= 17 and index:code(17) == mine and index:code(18) ~= mine)
+		assert(index.store:GetAsync("Owner_17") == mine)
 	end)
 	return result
 end

@@ -70,9 +70,9 @@ function Spec.run()
 		local store, at = memory(), MONDAY
 		local function clock() return at end
 		local a, b = Weekly.new(store, clock), Weekly.new(store, clock)
-		store.rows["6:0"] = { totals = {} }
+		store.rows["c6:0"] = { totals = {} }
 		local first = a:load(Rules.week(at))
-		store.rows["6:0"] = { totals = { [first.ids[1]] = 900 } } -- (counted later: the week's eight stay)
+		store.rows["c6:0"] = { totals = { [first.ids[1]] = 900 } } -- (counted later: the week's eight stay)
 		assert(table.concat(b:load(Rules.week(at)).ids) == table.concat(first.ids) and b:has(first.ids[8]))
 		at += 7 * 86400
 		assert(not b:current() and not b:has(first.ids[1]))

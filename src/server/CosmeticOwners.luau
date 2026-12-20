@@ -1,5 +1,8 @@
 -- Counts distinct saved owners across servers. Each child contributes its latest totals.
 -- Replaying a partially completed update or receiving an older save cannot count an owner twice.
+-- No account numbers in the count (deletion requests, 2026-12-20): an owner is a random code kept in the key
+-- Owner_<account number>, which the Data Stores Manager's template Owner_{UserId} deletes; after that nothing ties the
+-- count's rows to the person. The rows are "c<level>:<bucket>"; the older "<level>:<bucket>" rows held account numbers.
 local DataStoreService = game:GetService("DataStoreService")
 local Http = game:GetService("HttpService")
 local Looks = require(game.ReplicatedStorage.FlyFightPaper.Shared.LooksRules)
@@ -7,7 +10,7 @@ local Owners = {}
 Owners.__index = Owners
 
 local WIDTH, ROOT_LEVEL = 256, 6
-local TOP = "6:0"
+local TOP = "c6:0" -- (WeeklyDeals reads it too)
 
 function Owners.new(profileStoreName, mock, override)
 	local store = override
@@ -23,17 +26,30 @@ function Owners.new(profileStoreName, mock, override)
 	return setmetatable({ store = store }, Owners)
 end
 
-function Owners:record(userId, owned)
+-- The player's owner code: made once, the same on every server.
+function Owners:code(userId)
+	local key = "Owner_" .. userId
+	local code = self.store:GetAsync(key)
+	if code then return code end
+	self.store:UpdateAsync(key, function(old)
+		code = old or Random.new():NextInteger(1, 2 ^ 52)
+		return code, { userId }
+	end)
+	return code
+end
+
+-- code: the owner's code (Owners:code), never an account number.
+function Owners:record(code, owned)
 	local contribution = {}
 	for id, yes in owned do
 		if yes and Looks.item(id) then contribution[id] = 1 end
 	end
 	if not next(contribution) then return {} end
-	local child = userId
+	local child = code
 	for level = 0, ROOT_LEVEL do
 		local bucket, slot = math.floor(child / WIDTH), tostring(child % WIDTH)
 		local totals
-		self.store:UpdateAsync(level .. ":" .. bucket, function(node)
+		self.store:UpdateAsync("c" .. level .. ":" .. bucket, function(node)
 			node = node or { children = {}, totals = {} }
 			local prior = node.children[slot] or {}
 			local changed = false
@@ -59,7 +75,7 @@ end
 -- a page. A lost lease can repeat a page safely because record() merges by owner.
 function Owners:backfillPage(profiles, worker)
 	local cursor, finished = nil, false
-	self.store:UpdateAsync("backfill", function(state)
+	self.store:UpdateAsync("backfillC", function(state)
 		state = state or { cursor = "" }
 		cursor, finished = nil, state.done == true
 		if finished or (state.worker ~= worker and (state.expires or 0) > os.time()) then return nil end
@@ -73,7 +89,7 @@ function Owners:backfillPage(profiles, worker)
 		if id then
 			local raw = profiles:GetAsync(info.KeyName)
 			local looks = raw and raw.Data and raw.Data.looks
-			if looks and looks.owned then self:record(id, looks.owned) end
+			if looks and looks.owned then self:record(self:code(id), looks.owned) end
 		end
 		task.wait(1)
 	end
@@ -81,7 +97,7 @@ function Owners:backfillPage(profiles, worker)
 	if not done and (not nextCursor or nextCursor == "" or nextCursor == cursor) then
 		error("Missing cursor while indexing saved collections")
 	end
-	self.store:UpdateAsync("backfill", function(state)
+	self.store:UpdateAsync("backfillC", function(state)
 		if not state or state.worker ~= worker or state.cursor ~= cursor then return nil end
 		return done and { done = true } or { cursor = nextCursor, worker = worker, expires = os.time() + 300 }
 	end)
@@ -122,7 +138,7 @@ function Owners:observe(entry, data)
 					local root = self.store:GetAsync(TOP)
 					if root then return root.totals end
 				end
-				return self:record(math.abs(entry.player.UserId), pending.owned)
+				return self:record(self:code(math.abs(entry.player.UserId)), pending.owned)
 			end)
 			if ok then
 				entry.indexedLooks = pending.signature

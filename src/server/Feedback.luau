@@ -1,6 +1,8 @@
 -- Players' feedback (docs/plan/BUG-REPORT-PLAN.md, Alan 2026-12-19): what they typed on the Feedback page, kept with the
--- facts they needn't type until tools/read_feedback.py fetches it. One entry per player per day (UTC) in the data store
--- BugReports, so the ten a day hold across servers and a finished day's entry never changes under the reader.
+-- facts they needn't type until tools/read_feedback.py fetches it. One entry per player per day (UTC), so the ten a day
+-- hold across servers and a finished day's entry never changes under the reader. Each player has their own data store,
+-- BugReports_<account number> (keys: the days), so a deletion request takes it all (the Data Stores Manager's template
+-- BugReports_{UserId}, 2026-12-20; until then one store BugReports, keys <day>_<account number>).
 -- The words are NOT filtered (Alan's ruling): no player may ever be shown a report. Show one in the game and it has to go
 -- through TextService first.
 local Run = game:GetService("RunService")
@@ -10,8 +12,10 @@ local Telemetry = require(script.Parent.Telemetry)
 local Feedback = { LEAST = 3, MOST = 2000, WAIT = 60, A_DAY = 10, recent = {} }
 local KINDS = { bug = true, idea = true }
 local studio = Run:IsStudio() -- (Studio keeps its reports in memory, mirrored on ServerStorage's FeedbackRecent, and never touches the live store)
-local ok, store = pcall(function() return not studio and game:GetService("DataStoreService"):GetDataStore("BugReports") or nil end)
-if not ok then store = nil end
+local function storeOf(userId)
+	local ok, store = pcall(function() return not studio and game:GetService("DataStoreService"):GetDataStore("BugReports_" .. userId) or nil end)
+	return ok and store or nil
+end
 
 -- Text from a client, at most `most` bytes, cut back to whole letters (a data store refuses broken ones).
 local function clean(text, most)
@@ -45,12 +49,13 @@ function Feedback.added(list, entry)
 	table.insert(list, entry)
 	return list
 end
-function Feedback.key(userId, now) return os.date("!%Y-%m-%d", now) .. "_" .. userId end
+function Feedback.day(now) return os.date("!%Y-%m-%d", now) end
 
 local function keep(userId, entry, now)
-	local key, full = Feedback.key(userId, now), false
+	local key, full, store = Feedback.day(now), false, storeOf(userId)
 	if not store then
 		if not studio then return "failed" end
+		key ..= "_" .. userId
 		local list = Feedback.added(Feedback.recent[key], entry)
 		if not list then return "full" end
 		Feedback.recent[key] = list

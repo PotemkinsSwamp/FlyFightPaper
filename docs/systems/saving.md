@@ -128,12 +128,31 @@ so a server that stops at any point neither loses nor doubles the Paper:
 
 A bot's bounty has no setter's save: it is paid on the spot. After publishing, restart the servers: an old server refuses a save with the new fields.
 
+## Deletion requests (Roblox's right to be forgotten, 2026-12-20)
+When a player asks Roblox to forget them, Roblox deletes whatever matches a template in Creator Hub > Configurations >
+Data stores manager > RTBF Deletion ([docs](https://create.roblox.com/docs/cloud-services/data-stores/right-to-be-forgotten)).
+A template only finds the account number in a fixed spot of a store's or key's name, so every store that keeps one is laid
+out that way, and the rest keep none:
+
+| Store | What holds the account number | Template |
+|---|---|---|
+| `PPD_ProfileStore_DEV_v1` (the save) | key `Player_<id>` | Standard Key, key `Player_{UserId}` |
+| `PPD_ProfileStore_DEV_v1_LookOwners1` | key `Owner_<id>` (the owner's random code for the skin count) and `pick:<id>` (the deal they pressed) | Standard Key `Owner_{UserId}`; Standard Key `pick:{UserId}` |
+| `BugReports_<id>` (feedback, one store per player) | the store's name | Standard Data Store `BugReports_{UserId}` |
+| `Wins` (ordered, Roblox's leaderboard) | key `<id>` | Ordered Key `{UserId}` |
+| `LoadTimes`, `MatchRecords` | none: a throwaway code per visit | none |
+
+Left over from before: the skin count's old rows `0:*` to `6:*` and `backfill` in the LookOwners store (keyed by account
+number) are removed once the new count (`c0:*`..`c6:*`) has filled on the live game; the old store `BugReports` (keys
+`<day>_<id>`) empties as `tools/read_feedback.py` reads it. Memory stores (rooms, come-back notes) expire on their own.
+
 ## Code
 | File | What it does |
 |---|---|
 | `src/server/Testers.luau` | Who besides the owner may use the test account: account numbers from the game's live settings |
 | `src/server/ProfileRuntime.luau` | One save session per player: load, autosave, final save, Studio mock |
-| `src/server/CosmeticOwners.luau` | Counts saved owners per cosmetic and imports older collections. `tests/unit/CosmeticOwners.spec.luau` covers repeats and interrupted updates. |
+| `src/server/CosmeticOwners.luau` | Counts saved owners per cosmetic (by a random owner code) and imports older collections. `tests/unit/CosmeticOwners.spec.luau` covers repeats, interrupted updates and the code. |
+| `src/server/WinsBoard.luau` | Each player's wins in the ordered store `Wins` for Roblox's leaderboard. `tests/unit/WinsBoard.spec.luau` |
 | `src/server/ProfileService.luau` | Changes to a save (rewards, missions, boosts, refolds), each applied exactly once |
 | `src/server/RewardQueue.luau` | Retries a failed reward without blocking the round |
 | `src/shared/ProfileSchema.luau` | What a save file may contain |

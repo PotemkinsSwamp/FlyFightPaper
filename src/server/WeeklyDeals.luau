@@ -9,7 +9,7 @@ local Rules = require(Root.Shared.DealRules)
 local Looks = require(Root.Shared.LooksRules)
 local Deals = {}
 Deals.__index = Deals
-local OWNERS = "6:0" -- CosmeticOwners' top row: every look's owners
+local OWNERS = "c6:0" -- CosmeticOwners' top row: every look's owners
 local SALES_WEEKS = 4
 
 -- store: CosmeticOwners' data store (in memory in Studio). unix: the game's day clock.

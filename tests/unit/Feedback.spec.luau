@@ -24,7 +24,7 @@ function Spec.run()
 		local list
 		for i = 1, Feedback.A_DAY do list = assert(Feedback.added(list, { i }), i) end
 		assert(#list == 10 and Feedback.added(list, { 11 }) == nil and #list == 10)
-		assert(Feedback.key(42, 0) == "1970-01-01_42" and Feedback.key(42, 86400) == "1970-01-02_42")
+		assert(Feedback.day(0) == "1970-01-01" and Feedback.day(86400) == "1970-01-02")
 	end)
 	return output
 end
