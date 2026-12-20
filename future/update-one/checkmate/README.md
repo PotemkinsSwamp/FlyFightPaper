@@ -8,6 +8,10 @@ In the existing ThreeMaps FlightTest, equip Checkmate under Hangar > Customize >
 
 Alan flagged the first playable model as too far from the drawing. The [queen redraw](queen-concept.png) replaces the king in both views and restores the curved waist, tapered spine and thin gold seams. The [underside proposal](underside-concept.png) carries the green folds across the belly with a checker stripe at the rear. Its curved nose edges differ from the original straight lines. Keep the original outline and measured height limits as the fit reference. Both views now guide the playable preview. The fourth sheet page compares it with the approved art.
 
+## Style concepts
+
+The [flight-scale comparison](style/compare.pdf) uses the width of the dart in [the current chase view](style/FlightTest.png). Three paintovers explore [gold laurels](style/Queens-Guard.png), [illuminated diagonals](style/Final-Move.png) and [opposing knights](style/Rival-Knights.png). The drawn rear angles are approximate. These are options for review only.
+
 ## Model
 
 [Sheet](measure.pdf), [piece map](map.json), [source picture](concept.png) and [height comparison](sheet.png). Dimensions use the wing as zero and run aft from the nose. The new model uses 14 prebuilt MeshParts and 4,336 triangles. The swept fins rise 2.04 studs. The queen stands 2.53 tall above the wing and reaches 2.69 on a fold. The matching trail stays separate.
