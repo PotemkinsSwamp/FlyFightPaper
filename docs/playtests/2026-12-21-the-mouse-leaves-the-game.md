@@ -12,7 +12,7 @@ blamed Studio or Roblox. **That was wrong:** it read the setting, not what Windo
 - **The mouse was free during the launch and takeoff, and from the moment of a fold**, while a pilot is still aiming and
   clicking. A click outside then takes the focus away, which starts the fault above.
 
-## What was changed (in First Fold's code; 1,103 tests pass)
+## What was changed (live since version 2370, 2026-12-21, 02:03)
 - Held from the press on LAUNCH until one second after a fold. Free at the desk, on the scoreboard, in menus and for the
   fold cam's cards.
 - Taken anew a quarter second after the window comes back to the front, and whenever a held pointer moves

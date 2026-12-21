@@ -5,7 +5,7 @@ The game should run at a steady 60 frames per second with 12 planes in the match
 Play should start in seconds, not minutes.
 
 ## Where it stands (2026-12-21)
-**The dips: the biggest cause found and fixed (2026-12-21, night; in First Fold's code, not published; 1,101 tests pass).** Alan: "look at what causes frame drops ... so we get a steady frame rate". Logged in half seconds, ace bots, Alan's PC:
+**The dips: the biggest cause found and fixed (2026-12-21, night; live since version 2370).** Alan: "look at what causes frame drops ... so we get a steady frame rate". Logged in half seconds, ace bots, Alan's PC:
 - **The skins loaded ahead** ([decision](../decisions/2026-11-30-skins-load-ahead.md)) were each drawn out of sight for 3 s in every 8, moving parts and all, so anew every frame: **4 to 6 ms a frame for five of the eight timed**, for the first six minutes after joining. They now stand still while drawn (the `Still` mark, `PlaneLooks`): nothing measurable for any of the eight (-0.9 to +0.5 ms). Each looks the same and as sharp as before when brought to the front; nothing on screen changes.
 - **The kill feed redrew all four lines at every fold** (about 100 pieces thrown away and 100 made). Now only the new line; the others move up: 32.
 - After both, the worst second of a match averaged 10.2 ms against a usual 6.7 (one quiet run).
