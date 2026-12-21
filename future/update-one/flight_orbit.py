@@ -70,7 +70,7 @@ def refresh(raw):
         tail='            for _, category in categories do'
         i=s.index(tail,s.index('Orbit camera  [V]'))
         start=s.index(first) if first in s else i
-        return s[:start]+"""            -- Checkmate desk preview
+        s=s[:start]+"""            -- Checkmate desk preview
             local planes=workspace:FindFirstChild("Planes")
             local mine=planes and planes:FindFirstChild(tostring(player.UserId))
             if studio and game.PlaceId==0 and mine and mine:GetAttribute("State")=="DESK"
@@ -83,17 +83,47 @@ def refresh(raw):
                         require(Root.Trial.Checkmate).replay()
                     end,
                 })
-            elseif studio and game.PlaceId==0 and mine and mine:GetAttribute("Skin")=="skin_nova" then
-                table.insert(rows,{
-                    text="Replay Event Horizon",
-                    colour=OPEN,
-                    press=function()
-                        list.Visible=false
-                        mine:SetAttribute("NovaReplayAt",os.clock())
-                    end,
-                })
             end
+            addStreakTest(rows)
 """+s[i:]
+        first='    -- Event Horizon streak control'
+        draw='\tlocal function draw()'
+        at=s.index(draw)
+        start=s.index(first) if first in s else at
+        s=s[:start]+"""    -- Event Horizon streak control
+    local function streakPlane()
+        if not studio or game.PlaceId~=0 or not player:GetAttribute("Dev") then return end
+        local planes=workspace:FindFirstChild("Planes")
+        local plane=planes and planes:FindFirstChild(tostring(player.UserId))
+        if plane and plane:GetAttribute("Skin")=="skin_nova" then return plane end
+    end
+    local function streakTest()
+        local plane=streakPlane()
+        if plane then
+            list.Visible=false
+            plane:SetAttribute("NovaReplayAt",os.clock())
+        end
+    end
+    local function addStreakTest(rows)
+        if streakPlane() then
+            table.insert(rows,{text="Test 8-fold streak [J]",colour=OPEN,press=streakTest})
+        end
+    end
+    if studio and game.PlaceId==0 and not initialCategory then
+        local shortcut=Input.InputBegan:Connect(function(key,processed)
+            if not processed and key.KeyCode==Enum.KeyCode.J and not Input:GetFocusedTextBox() then
+                streakTest()
+            end
+        end)
+        gui.Destroying:Once(function() shortcut:Disconnect() end)
+    end
+"""+s[at:]
+        marker='if open.name=="Looks" then addStreakTest(rows) end'
+        if marker not in s:
+            slot='for _, row in open.rows do'
+            assert s.count(slot)==1
+            s=s.replace(slot,marker+'\n\t\t\t'+slot)
+        return s
     change('FlightController',orbit)
     change('DevTools',panel)
     return raw

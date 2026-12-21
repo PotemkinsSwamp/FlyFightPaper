@@ -44,12 +44,10 @@ local function grow(s,a)
     s.Core.Size=source.Core.Size*(s.k*r)
     s.Arc.Size=source.Arc.Size*(s.k*arc)
     s.weld.Core.C0=s.origin*C(0,y*s.k,10.43*s.k)
-    s.weld.Arc.C0=s.origin*C(0,(y+.47*arc)*s.k,source.Arc.Position.Z*s.k)
     local outer=1+(4.8/3.62-1)*a
     s.Disk.Size=source.Disk.Size*Vector3.new(outer,1,outer)*s.k
     s.Iris.Size=source.Iris.Size*Vector3.new(r,1,r)*s.k
     s.a=a
-    for _,h in s.halo do h.point.Position=Vector3.new(h.side*(1.49+.5*a)*s.k,0,0) end
 end
 local function illuminate(s,index)
     local beam=s.ridges[index]
@@ -98,9 +96,153 @@ local function render(s,now)
     if s.a==s.target then s.start=nil end
 end
 
+-- Use the same prebuilt, emissive Decals and slide curves as the Rare
+-- finishes. The welded hull has a single top/bottom projection box.
+local function dress(s)
+    local root=script.Parent.Parent
+    local motion=require(root.Shared.SkinMotion)
+    local looks=root.Assets.SkinLooks
+    s.layers={}
+    s.motion=motion
+    local function add(skin,key,tint,opacity,rate)
+        local spec=motion.skins[skin]
+        if not spec then return end
+        for _,layer in spec.layers do
+            if layer.name~=key then continue end
+            local top=looks[skin].Layers[key]:Clone()
+            top.Name="Horizon_"..key
+            top.Face=Enum.NormalId.Top
+            top.Color3=tint
+            top.Transparency=1-opacity
+            local bottom=top:Clone()
+            bottom.Face=Enum.NormalId.Bottom
+            top.Parent=s.body
+            bottom.Parent=s.body
+            table.insert(s.layers,{top=top,bottom=bottom,layer=layer,rate=rate,opacity=opacity})
+        end
+    end
+    add("chrome","shine",Color3.fromRGB(139,134,255),.235,1.34)
+    add("holographic","glint",Color3.fromRGB(192,226,255),.38,1.21)
+end
+local function sheen(s)
+    for _,pair in s.layers do
+        local sx,_,ox,_,sy,oy,_,glow=s.motion.state(pair.layer,s.time*pair.rate)
+        local top,bottom=pair.top,pair.bottom
+        if not pair.ready then
+            pair.ready=true
+            top.UVScale=Vector2.new(sx,sy)
+            bottom.UVScale=Vector2.new(-sx,sy)
+            top.EmissiveStrength=glow*.67
+            bottom.EmissiveStrength=glow*.67
+        end
+        top.UVOffset=Vector2.new(ox,oy)
+        bottom.UVOffset=Vector2.new(ox+sx,oy)
+    end
+end
+
+-- Each head and its short tail live in core space. A flight turn cannot
+-- stretch them into a wake. Control points are allocated only on attachment.
+local function stream(s,side)
+    local nodes={}
+    local beams={}
+    local hue=if side<0 then Color3.fromRGB(255,46,203) else Color3.fromRGB(34,194,255)
+    local white=Color3.new(1,1,1)
+    for i=1,4 do
+        local a=Instance.new("Attachment")
+        a.Name=if i==4 then "FluxHead" else "FluxGuide"
+        a.Parent=s.Core
+        nodes[i]=a
+        if i==1 then continue end
+        local b=Instance.new("Beam")
+        b.Name="Infall"
+        b.Attachment0=nodes[i-1]
+        b.Attachment1=a
+        b.FaceCamera=true
+        b.LightEmission=1
+        b.LightInfluence=0
+        b.Brightness=2.6
+        b.Segments=6
+        b.Color=ColorSequence.new(hue:Lerp(white,((i-2)/3)^3),hue:Lerp(white,((i-1)/3)^3))
+        b.Transparency=NumberSequence.new(((5-i)/3)^3,((4-i)/3)^3)
+        b.Width0=.17*s.k*((i-2)/3)
+        b.Width1=.17*s.k*((i-1)/3)
+        b.Parent=s.Core
+        beams[i-1]=b
+    end
+    local head=nodes[4]
+    local glow=Instance.new("ParticleEmitter")
+    glow.Name="RecycledLight"
+    glow.Texture="rbxassetid://127060728070099"
+    glow.LockedToPart=true
+    glow.LightInfluence=0
+    glow.LightEmission=1
+    glow.Rate=14
+    glow.Speed=NumberRange.new(0)
+    glow.Lifetime=NumberRange.new(.21)
+    glow.Size=NumberSequence.new(1.10*s.k,1.66*s.k)
+    glow.Transparency=NumberSequence.new({
+        NumberSequenceKeypoint.new(0,.4),NumberSequenceKeypoint.new(.34,.15),NumberSequenceKeypoint.new(1,1)})
+    glow.Color=ColorSequence.new(hue)
+    glow.Parent=head
+    return {nodes=nodes,beams=beams,side=side,glow=glow}
+end
+
+local pi=math.pi
+local function smooth(t)
+    return t*t*(3-2*t)
+end
+local function orbit(u,side,inner,outer)
+    -- A turn inwards, a high pass over the lensed face, then an outward
+    -- sweep to the rim. Endpoints coincide even when the clock wraps.
+    local r,theta,h
+    if u<.42 then
+        local f=u/.42
+        r=outer+(inner-outer)*smooth(f)
+        theta=2*pi*(.72*f+.28*f*f)
+        h=.108+.079*math.sin(pi*f)
+    elseif u<.70 then
+        local f=(u-.42)/.28
+        local t=pi*f
+        return Vector3.new(side*inner*math.cos(t),.108+inner*math.sin(t),side*.20*math.sin(2*t))
+    else
+        local f=(u-.70)/.30
+        r=inner+(outer-inner)*smooth(f)
+        theta=pi*(1+f)
+        h=.108+.18*math.sin(pi*f)
+    end
+    return Vector3.new(side*r*math.cos(theta),h,side*r*math.sin(theta))
+end
+
+local function flow(s,arm,frame)
+    local u=(s.time/2.38+(if arm.side>0 then .5 else 0))%1
+    local inner=.92+.45*s.a
+    local outer=2.08+.32*s.a
+    local function point(phase)
+        return frame:VectorToWorldSpace(orbit(phase%1,arm.side,inner,outer))*s.k
+    end
+    local step=.041
+    local p0=point(u-4*step)
+    local p1=point(u-3*step)
+    local p2=point(u-2*step)
+    for i,node in arm.nodes do
+        local tangent=(p2-p0)/6
+        node.Position=p1
+        node.Axis=tangent.Unit
+        if i>1 then arm.beams[i-1].CurveSize1=tangent.Magnitude end
+        if i<4 then
+            arm.beams[i].CurveSize0=tangent.Magnitude
+            p0,p1,p2=p1,p2,point(u+(i-2)*step)
+        end
+    end
+    -- Brightest where the light leaves the inner orbit.
+    local flare=math.max(0,1-math.abs(u-.73)*10)
+    arm.glow.Brightness=1.05+1.9*flare+.55*s.a
+    return flare
+end
+
 function Nova.attach(model,fit,attach,preview)
     Nova.clear(model)
-    local s={connections={},weld={},origin=fit.origin,k=fit.k,a=0,angle=0,preview=preview,last=os.clock()}
+    local s={connections={},weld={},origin=fit.origin,k=fit.k,a=0,time=0,preview=preview,last=os.clock()}
     for _,p in source:GetChildren() do
         local name=p.Name
         local part=p:Clone()
@@ -122,6 +264,7 @@ function Nova.attach(model,fit,attach,preview)
         s[name]=part
         s.weld[name]=attach(part,cf,name~="body")
     end
+    dress(s)
     live[model]=s
     table.insert(s.connections,model.Destroying:Connect(function() Nova.clear(model) end))
     if preview then return end
@@ -134,29 +277,7 @@ function Nova.attach(model,fit,attach,preview)
     light.Brightness=0
     light.Parent=s.Core
     s.light=light
-    -- The halo stays at the lens, clear of the pearl surfaces.
-    s.halo={}
-    for _,side in {-1,1} do
-        local a=Instance.new("Attachment")
-        a.Name="LensEdge"
-        a.Position=Vector3.new(side*1.49*s.k,0,0)
-        a.Parent=s.Disk
-        local glow=Instance.new("ParticleEmitter")
-        glow.Texture="rbxassetid://127060728070099"
-        glow.Name="Bloom"
-        glow.Color=ColorSequence.new(if side<0 then Color3.fromRGB(255,64,214) else Color3.fromRGB(35,190,255))
-        glow.LockedToPart=true
-        glow.LightInfluence=0
-        glow.LightEmission=1
-        glow.Rate=5
-        glow.Speed=NumberRange.new(0)
-        glow.Lifetime=NumberRange.new(.55)
-        glow.Size=NumberSequence.new(1.7*fit.k,2.3*fit.k)
-        glow.Transparency=NumberSequence.new({
-            NumberSequenceKeypoint.new(0,1),NumberSequenceKeypoint.new(.44,.5),NumberSequenceKeypoint.new(1,1)})
-        glow.Parent=a
-        table.insert(s.halo,{point=a,side=side,glow=glow})
-    end
+    s.arms={stream(s,-1),stream(s,1)}
     local function sync()
         s.demo=nil
         charge(s,math.clamp(model:GetAttribute("NovaStreak") or 0,0,8),os.clock())
@@ -166,29 +287,68 @@ function Nova.attach(model,fit,attach,preview)
     local pilot=game.Players.LocalPlayer
     if game.PlaceId==0 and game:GetService("RunService"):IsStudio() and pilot and model.Name==tostring(pilot.UserId) then
         table.insert(s.connections,model:GetAttributeChangedSignal("NovaReplayAt"):Connect(function()
-            if pilot:GetAttribute("Dev") then s.demo=os.clock() end
+            if pilot:GetAttribute("Dev") then
+                local now=os.clock()
+                -- Press again during the climb to jump to maximum. At
+                -- maximum the same button immediately restores real play.
+                if not s.demo then s.demo=now
+                elseif now-s.demo<6.56 then s.demo=now-6.56
+                else sync() end
+            end
         end))
     end
 end
--- Spin in the plane of the disk. The lens above the sphere stays upright.
+local function distant(s,far)
+    if s.far==far then return end
+    s.far=far
+    for _,pair in s.layers do
+        pair.top.Transparency=if far then 1 else 1-pair.opacity
+        pair.bottom.Transparency=pair.top.Transparency
+    end
+    for _,arm in s.arms do
+        for _,beam in arm.beams do beam.Enabled=not far end
+        arm.glow.Enabled=not far
+    end
+    s.light.Enabled=not far
+end
+
+-- The arch turns about the sphere, not the centre of the arch's bounding
+-- box. The disk and iris move at different speeds around the same seat.
 local function rotate(s,now)
     local dt=now-s.last
-    if not s.preview and workspace.CurrentCamera and dt<.066 and (workspace.CurrentCamera.CFrame.Position-s.body.Position).Magnitude>145 then return end
+    if not s.preview then
+        local camera=workspace.CurrentCamera
+        local far=camera~=nil and (camera.CFrame.Position-s.body.Position).Magnitude>145
+        distant(s,far)
+        if far and dt<.066 then return end
+    end
     s.last=now
-    s.angle=(s.angle+dt*(1.38+1.12*s.a))%(math.pi*2)
-    local disk=tilt*CFrame.Angles(0,s.angle,0)
-    local iris=tilt*CFrame.Angles(0,s.angle+.22*math.sin(2*now),0)
+    s.time+=dt*(1+.68*s.a)
+    local clock=s.time
+    local frame=tilt*CFrame.Angles(0,-clock*.93,0)
+    local disk=tilt*CFrame.Angles(0,-clock*1.58,0)
+    local iris=tilt*CFrame.Angles(0,-clock*3.22,0)
+    local scale=1+.45/.94*s.a
+    local arc=frame*C(0,.47*scale*s.k,(source.Arc.Position.Z-10.43)*s.k)
     if s.preview then
-        local socket=s.body.CFrame*C(0,-.05*s.k,2.015*s.k)
-        s.Disk.CFrame=socket*disk
-        s.Iris.CFrame=socket*iris
+        local at=s.body.CFrame*C(0,-.09*s.k,2.015*s.k)
+        s.Disk.CFrame=at*C(0,.04*s.k,0)*disk
+        s.Iris.CFrame=at*C(0,.04*s.k,0)*iris
+        s.Arc.CFrame=at*arc
     else
-        local socket=s.origin*C(0,(.59+.36*s.a)*s.k,10.43*s.k)
+        local base=s.origin*C(0,(.55+.36*s.a)*s.k,10.43*s.k)
+        local socket=base*C(0,.04*s.k,0)
         s.weld.Disk.C0=socket*disk
         s.weld.Iris.C0=socket*iris
-        local pulse=.5-.5*math.cos(now*3.55)
-        s.light.Brightness=.23+.74*pulse+.58*s.a+(if s.level>=7 then .86 else 0)
-        for _,h in s.halo do h.glow.Brightness=.7+.9*pulse+.8*s.a end
+        s.weld.Arc.C0=base*arc
+        if s.far then return end
+        local flare=math.max(flow(s,s.arms[1],frame),flow(s,s.arms[2],frame))
+        local pulse=.5-.5*math.cos(clock*3.55)
+        s.light.Brightness=.23+.68*pulse+.82*s.a+1.1*flare+(if s.level>=7 then .86 else 0)
+    end
+    if not s.nextShine or now>=s.nextShine then
+        s.nextShine=now+1/30
+        sheen(s)
     end
 end
 function Nova.step()
@@ -198,7 +358,7 @@ function Nova.step()
         if not model.Parent or not s.body.Parent then Nova.clear(model) continue end
         if s.demo then
             local age=now-s.demo
-            if age<10 then
+            if age<12 then
                 charge(s,math.min(8,math.floor(age/.82)),now)
             else
                 s.demo=nil

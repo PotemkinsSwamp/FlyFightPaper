@@ -101,6 +101,41 @@ return function()
             if part:GetAttribute("SkinPiece") then assert(part:FindFirstChild("Lacquer"),part.Name) end
         end
         assert(plane:GetAttribute("CheckmateHit")==before and plane:GetAttribute("State")=="DESK")
+    elseif plane:GetAttribute("Skin")=="skin_nova" then
+        local parts=plane.Appearance
+        local body,arc,disk=parts["Skin-body"],parts["Skin-Arc"],parts["Skin-Disk"]
+        local head=parts["Skin-Core"]:FindFirstChild("FluxHead")
+        local k=body.Size.Z/16.83
+        local before=plane:GetAttribute("NovaStreak")
+        local width=disk.Size.X
+        local start=body.CFrame:ToObjectSpace(arc.CFrame)
+        local initial=body.Horizon_shine.UVOffset
+        local nearest,farthest,highest=math.huge,0,0
+        local deadline=os.clock()+2.6
+        repeat
+            task.wait()
+            local v=head.Position/k
+            nearest=math.min(nearest,v.Magnitude)
+            farthest=math.max(farthest,v.Magnitude)
+            highest=math.max(highest,v.Y)
+        until os.clock()>deadline
+        assert(farthest-nearest>.65 and highest>.82,"Light must circulate through both rings")
+        assert((body.Horizon_shine.UVOffset-initial).Magnitude>.05,"Skin layer stopped")
+        assert(start.RightVector:Dot(body.CFrame:ToObjectSpace(arc.CFrame).RightVector)<.85,"Stationary lens")
+        click(menu.Dev)
+        local replay
+        for _,b in menu.List:GetChildren() do
+            if b:IsA("TextButton") and b.Text=="Test 8-fold streak [J]" then replay=b end
+        end
+        click(assert(replay,"Missing streak test"))
+        task.wait(1.1)
+        assert(not menu.List.Visible and body.PolishedEdge.Enabled)
+        key(Enum.KeyCode.J)
+        task.wait(.74)
+        assert(math.abs(disk.Size.X/k-4.80)<.002,"Jump to full charge")
+        key(Enum.KeyCode.J)
+        task.wait(.75)
+        assert(math.abs(disk.Size.X-width)<.002 and plane:GetAttribute("NovaStreak")==before)
     end
     if not previous then key(Enum.KeyCode.F6) end
     return "Orbit controls passed"

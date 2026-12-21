@@ -79,8 +79,8 @@ def check():
         assert 1.23*outer/1.81*np.cos(np.pi/48)-1.04*r>.06
         assert y+.04-.035-outer*np.sin(np.deg2rad(5))>.30
     xml=template()
-    assert xml.count('Alloy.png')==5 and xml.count('TextureContent')==5
-    assert '.mesh' not in xml
+    assert xml.count('rbxassetid://'+data['texture'])==5 and xml.count('TextureContent')==5
+    assert '.mesh' not in xml and 'rbxasset://' not in xml
     for p in parts.values():
         assert xml.count('rbxassetid://'+p['id'])==1
     print('Seam checks, approved surfaces and moving lens clearance passed.',count,'triangles.')

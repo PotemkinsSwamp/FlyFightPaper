@@ -600,6 +600,11 @@
       "id": "73447118117621",
       "sha256": "3a983a935c89e885845d01fdb7834237c4cb4a2e98a45f34492db012c6f933be",
       "version": "1"
+    },
+    "EventHorizon/Alloy.png": {
+      "id": "109132502310987",
+      "sha256": "e9e74f8e2bb0379a371360322d020debdf8e9032ad5b9c97228590454467fa75",
+      "version": "1"
     }
   },
   "meshes": {

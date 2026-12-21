@@ -866,7 +866,7 @@
     "Studio controls for orbit, room travel and seasonal previews": {
       "client/DevTools": [
         "99b30f6e962ea2a4d91546394c8967b2bdcd3e1c2a92208981d5c74f8fb339a7",
-        "7d09bd4eb5a400624bd4ab3dbf6e4dfe93c44fac6dfbe6dc1a92905d521004af",
+        "1e04bf769bda9dbaff29e78f3ac0d953895548a5840a5aae03575b4dfd02dd4b",
         "ModuleScript"
       ]
     },
@@ -885,7 +885,7 @@
     "Event Horizon and eight-fold streak": {
       "trial/EventHorizon": [
         null,
-        "37c67f4ce64e434bc3205af41be8c7b1fa2f4cd9087e7f8eca50fc1f411b3982",
+        "181618704b5136eab4555654dce262cf201fd179bc8d316cee762355768ce9b0",
         "ModuleScript"
       ]
     }
@@ -932,5 +932,5 @@
     "default.project.json": "8645372fde9846e757d207f4be1c3f0abf700ea9cdd924f850eb6ac8e26eceba",
     "serve.project.json": "777d1b93e5452a8cc8a212aeef4bd4a1d600b1d9c3f1eff82a492bed66aece42"
   },
-  "layout": "18ba19e217419e3627ce999d276c3fa74353974a0a209277246d1a8db9e83d6a"
+  "layout": "d5b02e66bdfa7132a8b6cfac6b5f45a58d8c2e833406431daf147aa8b9664ee3"
 }

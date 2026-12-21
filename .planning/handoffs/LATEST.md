@@ -1,6 +1,8 @@
 # Latest FlyFightPaper handoffs
 
-START HERE for [Event Horizon metallic finish](handoff-2026-12-20-update-one-lane-horizon-finish.md).
+START HERE for [Event Horizon motion](handoff-2026-12-20-update-one-lane-horizon-motion.md).
+
+Previous [Event Horizon metallic finish](handoff-2026-12-20-update-one-lane-horizon-finish.md).
 
 Previous [Event Horizon shape review](handoff-2026-12-20-update-one-lane-horizon-geometry.md).
 

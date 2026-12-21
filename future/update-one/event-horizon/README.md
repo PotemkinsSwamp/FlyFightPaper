@@ -2,7 +2,7 @@
 
 ## Where it stands
 
-Alan selected [option B](concept.png) for the Supernova achievement set. The [measured skin](measure.pdf) uses the approved Roblox geometry with a local material preview in ThreeMaps. [Gravity Breaker](../Achievements.luau) grants it to new and existing earners. A separate Gravity Well trail is still pending. See the [rear profile correction](../../../docs/decisions/2026-12-20-event-horizon.md) and [FlightTest checks](../../../docs/playtests/2026-12-20-event-horizon.md).
+Alan selected [option B](concept.png) for the Supernova achievement set. The [measured skin](measure.pdf) uses the approved Roblox geometry and colour sheet in ThreeMaps. [Gravity Breaker](../Achievements.luau) grants it to new and existing earners. A separate Gravity Well trail is still pending. See the [rear profile correction](../../../docs/decisions/2026-12-20-event-horizon.md) and [FlightTest checks](../../../docs/playtests/2026-12-20-event-horizon.md).
 
 ## Art and scale
 
@@ -14,7 +14,7 @@ Read the starter template bounds from ThreeMaps at 1.10 scale. In the plane fram
 
 ## FlightTest
 
-Try Loadout 1 in the existing muted ThreeMaps place. Use TEST > Orbit camera or V and drag with the right mouse button to check the shape. TEST > Replay Event Horizon runs the visible growth sequence without changing the server streak.
+Try Loadout 1 in the existing muted ThreeMaps place. Use TEST > Orbit camera or V and drag with the right mouse button to check the shape. TEST > Test 8-fold streak or J starts a 12-second visual replay. The button is also under TEST > Looks. Press again while charging to jump to eight, or at maximum to end early. The real server streak is restored. A change to real credit interrupts the preview.
 
 ## Bare geometry review
 
@@ -24,8 +24,12 @@ Try Loadout 1 in the existing muted ThreeMaps place. Use TEST > Orbit camera or 
 
 All five parts use the [registered model](../assets/registry.json) with a new layout for the surface colours. [finish.py](finish.py) assigns the bevel, raised pearl surfaces, fin faces, upper and lower wings, central folds, collar, lens, rings and core to separate regions of one 1024 square sheet. Faint veins and sparse points stay on the darker wing surfaces. Narrow highlights follow the real folds.
 
-[Flight.luau](Flight.luau) uses native Metal with the local Alloy.png on the airframe and luminous materials on the rings. Each of the first six streak credits picks out the centre of one pearl ridge. The halo accelerates with the rotating disk, which grows from 3.62 to 4.80 studs in the reference frame. All pieces remain visual only. The baker also outputs the roughness and metallic maps for a future finish comparison. Those maps are not in this preview.
+[Flight.luau](Flight.luau) uses native Metal with the registered Alloy.png on the airframe and luminous materials on the rings. Each of the first six streak credits picks out the centre of one pearl ridge. The halo accelerates with the rotating disk, which grows from 3.62 to 4.80 studs in the reference frame. All pieces remain visual only. The baker also outputs the roughness and metallic maps for a future finish comparison. Those maps are not in this preview.
+
+## Moving finish
+
+The existing Chrome shine and Holographic glint slide over the top and underside using the Rare skin motion rules. Two lights spiral in from the disk edge, pass over the arch and spill back out in different phases. The arch turns about the centre of the sphere. The clock speeds up with charge. All guide points are relative to the core, so banking cannot pull them into a long trail. Outside 145 studs the finer layers and lights switch off and ring motion updates more slowly.
 
 ## Checks
 
-Run `python -B future/update-one/event-horizon/check.py` to verify closed edges, surface joins, the taper and lens clearance. The build writes to the sibling Vault/Supernova directory. The geometry check compares all triangles and normals with the approved gray model and verifies the registered GLB. Stage only the unapproved colour sheet with the --studio flag and the current Studio executable before applying [the binding](integrate.py). Once Alan approves the finish, replace the local image with the approved Roblox reference and recheck in Studio.
+Run `python -B future/update-one/event-horizon/check.py` to verify closed edges, surface joins, the taper and lens clearance. The build writes to the sibling Vault/Supernova directory. The geometry check compares all triangles and normals with the approved gray model and verifies the registered GLB. The [binding](integrate.py) checks the rebuilt colour sheet against the registered image and uses only Roblox IDs. Run [OrbitChecks](../OrbitChecks.luau) on the parked test account with the dev menu closed to exercise the light path, lens motion, slide and streak controls.

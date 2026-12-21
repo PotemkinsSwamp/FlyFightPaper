@@ -7,3 +7,5 @@ Alan wants at least as much surface detail on the top as underneath. The six pea
 Alan rejected the painted prototype and asked to review a [new untextured airframe](../../future/update-one/event-horizon/README.md#bare-geometry-review) in FlightTest before revisiting any finishes. Keep the achievement and growth rules.
 
 Alan accepted the rebuilt shape. Use the smooth metallic finish in the concept. Keep the galaxy pattern subdued so the folds and pearl panels remain visible.
+
+Alan approved the static finish. Use motion like the Rare skins, with light passing from the disk over a moving arch and back out. Keep a dedicated dev control for previewing the streak.

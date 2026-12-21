@@ -32,3 +32,11 @@ The [new finish](../../future/update-one/event-horizon/README.md#metallic-finish
 Checked the first material pass in Science Lab, then the polished version in a muted 12-plane Classroom City match at 2177 x 871. Verified the desk, rear quarter, underside and chase views. All five parts loaded from registered mesh IDs, shared the local colour sheet and were noncolliding. Six light strips appeared in the eight-fold replay with zero real streak credit. A subsequent credited bot fold in flight showed exactly one strip. The model returned to the desk at rest.
 
 The 60 revised Looks, trail and weekly deal checks and the progression checks passed. The saved place rebuilt identically, with only the Event Horizon script and template changed from the prior checkpoint. The live pre-beta gameplay and server configurations are ahead of the pinned comparison. Defer a live rebase to its own task.
+
+## Moving finish and streak test
+
+Alloy.png is now approved, registered and bound in the reopened 12-plane test. Five parts loaded the approved image without failures or local file references. Inspected the surface at different phases, at full charge, and in flight. Over a full cycle at rest a light moved between 0.93 and 2.08 studs from the centre and reached 1.03 studs above it in the reference frame.
+
+[Orbit checks](../../future/update-one/OrbitChecks.luau) passed on the parked plane. The TEST button started the sequence and J skipped to full then restored the real streak. In flight with one credited fold, J reached 4.80 diameter and six lit ridges and returned to one lit ridge at 3.72. The real fold counter stayed at one. The server progression checks and 60 shop, trail and weekly deal checks passed.
+
+The saved export passed the static asset checks, comparison with the pinned input and repeat build. The full checkpoint against newer pre-beta sources remains blocked by unrelated script, test and configuration changes. No pre-beta changes were imported in this pass.

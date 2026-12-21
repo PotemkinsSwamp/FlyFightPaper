@@ -348,16 +348,16 @@ def assemble():
     tools['pack'](model,meshes)
     assert hashlib.sha256(model.read_bytes()).hexdigest()==records['models']['EventHorizon']['sha256']
     paint['bake'](out)
-    key=hashlib.sha256()
-    key.update((out/'Alloy.png').read_bytes())
+    alloy=records['images']['EventHorizon/Alloy.png']
+    assert hashlib.sha256((out/'Alloy.png').read_bytes()).hexdigest()==alloy['sha256']
     for name in pieces:pieces[name]['id']=records['meshes']['EventHorizon/'+name]
-    data=dict(pieces=pieces,folder=key.hexdigest()[:12])
+    data=dict(pieces=pieces,texture=alloy['id'])
     (out/'model.json').write_text(json.dumps(data,indent=2))
     return data
 
 def template():
     data=assemble()
-    uri='rbxasset://textures/event_horizon_flighttest/'+data['folder']+'/'
+    uri='rbxassetid://'+data['texture']
     def props(keys,values):
         return ''.join('<%s>%.8g</%s>'%(a,v,a) for a,v in zip(keys,values))
     def content(key,file):
@@ -397,25 +397,9 @@ def template():
             '<bool name="Anchored">true</bool><bool name="CanCollide">false</bool>'
             '<bool name="CanTouch">false</bool><bool name="CanQuery">false</bool>'
             '<bool name="Massless">true</bool><token name="CollisionFidelity">1</token>'
-            +content('Mesh','rbxassetid://'+piece['id'])+content('Texture',uri+'Alloy.png')+'</Properties>'
+            +content('Mesh','rbxassetid://'+piece['id'])+content('Texture',uri)+'</Properties>'
             +(highlights() if name=='body' else '')+'</Item>')
     return ''.join(result)
 
 if __name__=='__main__':
-    import argparse,shutil
-    cli=argparse.ArgumentParser()
-    cli.add_argument('--studio',type=Path,help='Local Studio executable for a FlightTest preview')
-    args=cli.parse_args()
-    data=assemble()
-    if args.studio:
-        binary=args.studio.resolve(strict=True)
-        assert binary.name.lower()=='robloxstudiobeta.exe'
-        folder=binary.parent/'content/textures/event_horizon_flighttest'/data['folder']
-        folder.mkdir(exist_ok=True,parents=True)
-        for fn in ['Alloy.png']:
-            target=folder/fn
-            if target.exists():
-                assert target.read_bytes()==(out/fn).read_bytes(),fn
-            else:
-                shutil.copyfile(out/fn,target)
-        print('Staged',folder)
+    template()
