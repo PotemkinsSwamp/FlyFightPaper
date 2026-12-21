@@ -29,11 +29,39 @@ Studio's own panels (03:31:13 and 03:31:47; the second as Codex's Studio opened 
   free pointer in the window; its three are free, held in the middle and held where it is (docs read 2026-12-21).
 - **In flight Windows can drop the hold without a word to the game,** and after five slips the game stopped trying.
 
-Changed (built, not published, waiting for his try):
+Changed (built, not published; **his try the same night: it still slips**, next section):
 - **A fence** (`MouseFence`): in a match or a lesson a free pointer about to leave is held at the edge until it comes back in; one that is
   out already is pulled to the middle. Free at the main menu, while Roblox's own menu (Esc) is open, and after Alt+Tab.
-- **In flight** the hold is taken anew every 1.5 s, in a frame when the mouse is still, and a slip is caught however often it happens.
+- **In flight** a slip is tried again however often it happens. (Also built and taken out again: a hold renewed every 1.5 s. In Studio
+  the pointer then sat loose for 0.7 to 1.4 s after many renewals, long enough to leave.)
 - Seen in Play with the game's test pointer and in `mouse_watch.ps1` (behind another window the game never touches the mouse); the
   real mouse needs him. Studio's Output says `[Mouse] ...` at every slip until he says it stays; then those two prints go.
+
+## 03:44 to 03:56: ours in Studio, Wings Fight, ours live, with the pointer recorded
+Alan: "It still didn't work [...] maybe we should look at how Wingspy does it [Wings Fight] [...] We shouldn't be allowing the blue circle to
+travel as far as it does. So maybe we should just [...] lock the cursor movement in a dome, at least it can't reach the edge." Then, after our
+live game: "it definitely still happens, even not in Studio. So I think we might need to make ours more like" theirs; he doubts that
+never freeing the mouse is their secret. The recording (`tools/mouse_watch.ps1`; he was told only after it started, so next time ask
+first) is `.planning/mouse/2026-12-21-0342-three-games.csv`, on this PC only. Measured:
+
+| | Ours live (2370, first fix) | Wings Fight |
+|---|---|---|
+| Windows' hold lost in the middle of a flight | once in 171 s of holding, for 7.7 s | three times in 40 s of holding, for 13.8, 12.5 and 8.9 s |
+| Hand speed while loose | about 1,010 pixels a second | 130 to 310 |
+| Where the loose pointer went | every edge, the taskbar, the second screen | stayed inside the window |
+| After a fold | free: on the second screen 0.7 s later, twice | free too; Space flies again |
+
+- **Wings Fight loses the hold as well, more than we do.** Its pilot never notices: the pointer, hidden, wanders a little near the middle
+  and the plane goes on steering. So their way of holding the mouse is not the answer.
+- **The difference measured is how far the hand moves.** In ours a loose pointer crosses the screen in two or three seconds. That fits
+  Alan's idea: less mouse travel for the same turn, and an aim that cannot run far. One slip in ours, so a strong hint, not proof (he was
+  also looking for the edge by then).
+- **No other window came to the front and no button was pressed** when our hold went. What makes Windows drop it is not known.
+- **Our slip check never fired** in the 7.7 s: the game does not see a loose pointer in flight (`FlightRules.slipped` compares
+  `GetMouseLocation`, which seems to go on saying "the middle").
+- Two of the three escapes in our live game were after a fold, where the mouse is free: the fence (built, not published) is for those.
+- How theirs aims: crosshair always in the middle, the camera looks where the mouse points, the plane catches up. Ours: 0.12 degrees a
+  pixel (`flight.aim_degrees_per_pixel`), the camera follows the aim a moment later (`ChaseCamera` `ROTATION_RESPONSE` 16), so the
+  blue circle runs out from the middle on a quick move. It is drawn by the game; it is not the pointer.
 
 Back to [playtests](README.md)

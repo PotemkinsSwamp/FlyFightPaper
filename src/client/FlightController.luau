@@ -92,7 +92,6 @@ function Controller.start(plane)
 	-- 2026-12-21 with tools/mouse_watch.ps1). So the lock lets go for one frame and takes hold anew: a moment after the
 	-- window comes back, and when the pointer moves though it should be held (FlightRules.slipped).
 	local spot, retakeAt, retakes = nil, nil, 0 -- where the held pointer rests, when to take hold anew, how often this flight
-	local renewedAt, skip = 0, 0 -- the last hold taken anew while the mouse was still; frames whose movement isn't steering
 	RunService:BindToRenderStep("FlightMouseLock", Enum.RenderPriority.Camera.Value + 2, function()
 		local now, at = os.clock(), Input:GetMouseLocation()
 		if not locked then
@@ -108,12 +107,6 @@ function Controller.start(plane)
 		end
 		if mouse and retakeAt and now >= retakeAt then
 			retakeAt, lockedAt = nil, now -- (lockedAt: the jump back to the middle isn't steering)
-			Input.MouseBehavior = Enum.MouseBehavior.Default
-			return
-		end
-		skip = math.max(0, skip - 1)
-		if mouse and Rules.renewsHold(Input:GetMouseDelta(), now - math.max(lockedAt, renewedAt)) then
-			renewedAt, skip = now, 4 -- (loose, it jumps back to the middle: not steering either)
 			Input.MouseBehavior = Enum.MouseBehavior.Default
 			return
 		end
@@ -171,7 +164,7 @@ function Controller.start(plane)
 			local delta = Input:GetMouseDelta() * math.rad(Config.aim_degrees_per_pixel) * (Root:GetAttribute("Sensitivity") or 1)
 			-- Locking pulls the free cursor (just used on LAUNCH or the lesson's Go, right of centre) to the middle of
 			-- the screen, which reads as one big mouse move: the "jolt to the left" (Alan 2026-10-19). Skip that moment.
-			if os.clock() - lockedAt < 0.1 or skip > 0 then delta = Vector2.zero end
+			if os.clock() - lockedAt < 0.1 then delta = Vector2.zero end
 			-- Phones: the steering stick turns the aim at up to touch_stick_deg_per_s, the same way a mouse move does,
 			-- a little slower while the aim passes over an enemy's lead ring (AimHelp.slowdown) so small thumb moves can
 			-- settle on it. Only the aim slows: the plane itself turns as fast as ever.

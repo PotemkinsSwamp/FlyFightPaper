@@ -309,6 +309,7 @@ It is probably one piece of code reused for every screen.
 | Arrow keys | Pick a plane | — |
 | TAB (hold) | Scoreboard | — |
 
+- **Its mouse hold slips as ours does** (measured 2026-12-21, [the comparison](../playtests/2026-12-21-the-mouse-leaves-the-game.md)); the hand moves so little that nobody notices.
 - Steering is War Thunder's "mouse aim": the camera looks where you point, the plane turns to catch up, and the camera stays level with the horizon while the plane rolls. No throttle is shown; speed comes from diving and climbing (1,044 km/h in a dive [297.7 s], about 457 km/h in a long climb [245.5 s]; Glue's listed top speed is 943 km/h).
 - **"PULL UP!"** warns about 2.5 s before you'd hit the sea at your current sink rate, not at a set height: it showed at 420 m in a steep dive [248.4 s], at 123 m in a gentle one [287.2 s], and not at all in level flight at 60 m [232 s].
 

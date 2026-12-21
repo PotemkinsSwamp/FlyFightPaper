@@ -210,11 +210,6 @@ end
 function Rules.slipped(moved, since, tries)
 	return moved.Magnitude > 3 and since > (tries < 5 and 1 or 3)
 end
--- Take hold of the pointer anew now? Only while the mouse is still (`moved`: this frame's movement), so no steering is
--- lost, and at most every 1.5 s. Windows can drop the hold without a word to the game (Alan 2026-12-21, twice).
-function Rules.renewsHold(moved, since)
-	return moved.Magnitude == 0 and since > 1.5
-end
 -- The fence round a free pointer (MouseFence): would it leave the window within the next frames? `move`: its movement this
 -- frame. And is it out already?
 function Rules.fenced(at, move, size)
