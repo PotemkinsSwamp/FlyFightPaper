@@ -38,6 +38,10 @@ Event Horizon awakens on the first combo award of each chain (two folds in the s
 
 Paired with Gravity Well, either trigger recalls the planets. They spiral back from their current positions, disappear in a short pinch of light, then three crests run along the flight path. New planets start at the nozzle. Other skins keep the ordinary trail. Press J twice during flight in the local dev account to go straight to the recall. Scores and unlocks do not change.
 
+## Looks prints
+
+[HorizonArt.png](HorizonArt.png) contains the three full-bleed drawings. [Prints](prints.cjs) places the existing menu dart in front of the Singularity vortex and a sliver of the vortex over its nose. The [shared packer](../looks/pack.cjs) applies the paper edges and creases. With the [Looks dependencies](../looks/README.md#card-art), run `node future/update-one/event-horizon/prints.cjs` from the repository root to rebuild [HorizonPrints.png](HorizonPrints.png). Only the final strip goes to Roblox. The [installer](integrate.py) checks that file against the registered image and assigns all three crops.
+
 ## Checks
 
 Run `python -B future/update-one/event-horizon/check.py` to verify closed edges, surface joins, the taper and lens clearance. The build writes to the sibling Vault/Supernova directory. The geometry check compares all triangles and normals with the approved gray model and verifies the registered GLB. The [binding](integrate.py) checks the rebuilt colour sheet against the registered image and uses only Roblox IDs. Run [OrbitChecks](../OrbitChecks.luau) on the parked test account with the dev menu closed to exercise the light path, lens motion, slide and streak controls.

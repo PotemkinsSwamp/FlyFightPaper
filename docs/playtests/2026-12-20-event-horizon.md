@@ -60,3 +60,9 @@ Checked the rear and side views in muted 12-plane ThreeMaps at 1920 by 768. Corr
 In muted ThreeMaps with 12 planes, two marked bot folds about 0.21 seconds apart triggered the real combo award. The disk reached 4.80, the farthest planet returned to the nozzle by 1.41 seconds, and the first wave reached 16.7 studs by 2.24 seconds. The actual streak stayed at two and the disk returned to 3.83 by 3.98 seconds. Checked the moon in chase, side and Looks views at 1920 by 768.
 
 [Wake checks](../../future/update-one/event-horizon/WakeChecks.luau) passed for stream-in, combo overlap, simultaneous eighth fold, normal charge, standalone trail and the four bodies. Asset checks passed. The only differences from the file opened for this change were the skin, trail, Looks hint and server combo signal.
+
+## December 21 Looks pictures
+
+Rebuilt the [strip](../../future/update-one/event-horizon/README.md#looks-prints) twice with identical output. Roblox approved the single free image under the project owner. After reopening the same muted ThreeMaps, checked each selected picture in its actual tab at 1920 by 768. Each loaded at the expected offset, inside its paper, with the correct label and live preview. Scrolling all collections confirmed 50 skin, 40 trail and 14 fold pictures loaded. Four older skins needed a second pass. The wake checks passed. No client errors were logged. No device simulation in this pass.
+
+The saved asset check found all registered images, meshes, audio and animations with no local content paths. The only changed scripts were HangarCustomize and the two removed temporary picture functions in EventHorizon and GravityWell. The full pre-beta comparison still flags 87 differences including the file layout. Compared with the same test on the saved input before this art change, the list is identical. No refresh or publication was attempted.

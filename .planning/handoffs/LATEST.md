@@ -1,6 +1,8 @@
 # Latest FlyFightPaper handoffs
 
-START HERE for [Event Horizon combos](handoff-2026-12-21-update-one-lane-combo.md).
+START HERE for [Event Horizon Looks prints](handoff-2026-12-21-update-one-lane-horizon-prints.md).
+
+Previous [Event Horizon combos](handoff-2026-12-21-update-one-lane-combo.md).
 
 Previous [Gravity Well plume](handoff-2026-12-21-update-one-lane-plume.md).
 

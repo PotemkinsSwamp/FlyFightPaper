@@ -308,31 +308,4 @@ function Well.start(s,plane)
         flash.Transparency=1-pulse
     end
 end
-function Well.icon(card,fold)
-    local view=Instance.new("ViewportFrame")
-    view.Name="Print"
-    view.Position=UDim2.fromOffset(25,18)
-    view.Size=UDim2.fromOffset(236,119)
-    view.BackgroundColor3=rgb(24,10,64)
-    view.ZIndex=2
-    view.Ambient=rgb(175,171,195)
-    local cam=Instance.new("Camera",view)
-    cam.FieldOfView=30
-    cam.CFrame=C(0,0,11)
-    view.CurrentCamera=cam
-    local disk=part(view,"Halo",nil,lens.Disk)
-    disk.Size*=if fold then 2.6 else 3.35
-    disk.CFrame=R(.46,0,.34)
-    disk.Transparency=.02
-    if fold then
-        local core=part(view,"Core",nil,lens.Core)
-        core.Size*=1.96
-        core.CFrame=C()
-        core.Transparency=0
-    else
-        planet(view,1)(C(-1.82,-.53,1.6)*R(0,0,-.43),3,1)
-        planet(view,2)(C(1.73,.58,1.5),3.85,1)
-    end
-    view.Parent=card
-end
 return Well

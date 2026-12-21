@@ -605,6 +605,11 @@
       "id": "109132502310987",
       "sha256": "e9e74f8e2bb0379a371360322d020debdf8e9032ad5b9c97228590454467fa75",
       "version": "1"
+    },
+    "Looks/HorizonPrints.png": {
+      "id": "74587713133946",
+      "sha256": "0338ec8fb6c26c1e11da03394b1cecd62d5f6efa4b0245ea1f7c2bd8c10e8008",
+      "version": "1"
     }
   },
   "meshes": {

@@ -404,26 +404,4 @@ function Nova.step()
         rotate(s,now)
     end
 end
--- Tight crop of the actual lens and crescent plates during the art review.
-function Nova.icon(card)
-    local view=Instance.new("ViewportFrame")
-    view.Name="Print"
-    view.Position=UDim2.fromOffset(25,18)
-    view.Size=UDim2.fromOffset(236,119)
-    view.BackgroundTransparency=1
-    view.ZIndex=2
-    view.Ambient=Color3.fromRGB(130,130,130)
-    view.LightColor=Color3.fromRGB(255,255,255)
-    local cam=Instance.new("Camera")
-    cam.FieldOfView=25
-    cam.CFrame=CFrame.lookAt(Vector3.new(1,10,15.2),Vector3.new(0,0,10.35))
-    cam.Parent=view
-    view.CurrentCamera=cam
-    for _,p in source:GetChildren() do
-        local part=p:Clone()
-        if p.Name=="Iris" or p.Name=="Disk" then part.CFrame*=tilt end
-        part.Parent=view
-    end
-    view.Parent=card
-end
 return Nova

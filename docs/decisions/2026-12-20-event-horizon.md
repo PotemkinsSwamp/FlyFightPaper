@@ -17,3 +17,5 @@ Alan approved the moving skin. Keep the orbiting planets and purple plume. At aw
 Alan approved Singularity. Keep the Gravity Well plume tight and substantial in the pilot view as well as in profile. Remove the two permanent ribbons and the separate purple and white puffs. Make the planets identifiable by terrain, rings and size, including an Earth-like world.
 
 Alan accepted the tighter plume and requested a moon in place of Earth to keep the colours consistent. Keep the eight-fold awakening and add a trigger for consecutive folds that earn a combo.
+
+Alan requested illustrated quick pictures matching the existing Looks collection for Event Horizon, Gravity Well and Singularity. Keep the star-marked menu dart in the fold scene.

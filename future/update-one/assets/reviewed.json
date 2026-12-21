@@ -332,7 +332,7 @@
       ],
       "client/HangarCustomize": [
         "6cb6c3d8c497b6a508bfa1d2911604ef08ec3ff2a33a0d4fb997f162cc0531ee",
-        "9f8cd4dccc6a86d38f2f3f934239d5cd712637f75cd5a091cb52a0a30d3c514e",
+        "119b81d170245a9f6ec7cd42b974c644d9ad781e326d426a7329f860a6474b97",
         "ModuleScript"
       ],
       "client/HangarTrailPreview": [
@@ -885,14 +885,14 @@
     "Event Horizon and eight-fold streak": {
       "trial/EventHorizon": [
         null,
-        "0cdc1ba9d9c6ce34fb97963d4949b7b026c442ec4003156abe19699e33e502c9",
+        "d264fbe76cb8de6a87c028bf705b71fb3d08c739c924a151734668b6cd1cab12",
         "ModuleScript"
       ]
     },
     "Gravity Well and Singularity": {
       "trial/EventHorizon/GravityWell": [
         null,
-        "6f115989e71b1b7a147aa36b8d640185e13dacef3c1acc3724c1b2742ef84d50",
+        "64b284bd4b7c088cca5c1bd80f950041a5b55dc35fecddfa3b341ce353c62400",
         "ModuleScript"
       ],
       "trial/EventHorizon/Singularity": [

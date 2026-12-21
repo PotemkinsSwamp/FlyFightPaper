@@ -3,6 +3,7 @@ from pathlib import Path
 import re
 import json
 import runpy
+import hashlib
 
 HERE=Path(__file__).resolve().parent
 
@@ -97,12 +98,24 @@ def apply(raw):
             label="Earn Gravity Breaker"
             note="Finish 1,000 matches. Get an 8-fold streak in 150 of them."
         elseif selected.achievement=="crown_legend" then''')])
-    patch('HangarCustomize','EventHorizon).icon(card)',[
-        ('    local print=printIndex[item.id]','''    if item.id=="skin_nova" and not mystery then
+    # Older ThreeMaps files rendered an extra viewport per tile. Remove only
+    # those temporary right-page branches. The left preview stays live.
+    for temp in ('''    if (item.id=="trail_nova" or item.id=="singularity") and not mystery then
+        require(Root.Trial.EventHorizon.GravityWell).icon(card,item.id=="singularity")
+        return
+    end
+''','''    if item.id=="skin_nova" and not mystery then
         require(Root.Trial.EventHorizon).icon(card)
         return
     end
-    local print=printIndex[item.id]''')])
+'''):
+        raw=raw.replace(temp.encode(),b'')
+    image=json.loads((HERE.parent/'assets/registry.json').read_text())['images']['Looks/HorizonPrints.png']
+    assert hashlib.sha256((HERE/'HorizonPrints.png').read_bytes()).hexdigest()==image['sha256']
+    raw=re.sub(rb'    \["(?:skin_nova|trail_nova|singularity)"\]=\{"rbxassetid://[0-9]+",[0-9]+,2\},\n',b'',raw)
+    cells=''.join(f'    ["{key}"]={{"rbxassetid://{image["id"]}",{x},2}},\n'
+                  for key,x in [('skin_nova',2),('trail_nova',342),('singularity',682)])
+    patch('HangarCustomize',cells,[('local printIndex={\n','local printIndex={\n'+cells)])
     patch('LooksRules','achievement="nova_rush"',[(freeze,'''    nova.matchingTrail="trail_nova"
     local well={id="trail_nova",name="Gravity Well",kind="trail",tier="legendary",
         sold=false,source="Starbreaker",achievement="nova_rush"}
@@ -129,11 +142,6 @@ def apply(raw):
     patch('HangarCustomize','name="Singularity"',[
         ('    {id="royal_stamp",name=', '''    {id="singularity",name="Singularity",source="Gravity Breaker",note="A black hole swallows the plane and bursts."},
     {id="royal_stamp",name='''),
-        ('    if item.id=="skin_nova" and not mystery then','''    if (item.id=="trail_nova" or item.id=="singularity") and not mystery then
-        require(Root.Trial.EventHorizon.GravityWell).icon(card,item.id=="singularity")
-        return
-    end
-    if item.id=="skin_nova" and not mystery then'''),
         ('            if selected.achievement=="crown_rush" then','''            if selected.achievement=="nova_rush" then
                 note="Pair with Event Horizon to reverse gravity at eight folds."
             elseif selected.achievement=="crown_rush" then'''),
