@@ -607,10 +607,10 @@ set and Update 1 has been updated to it ("I don't want to do that anymore until 
 | Controller | Nothing: a controller isn't seen at all | His OK on [how it works](STEAM-CONTROLLER.md) |
 | Names, friends, squads, gifts, the group | You are called "Pilot"; invite chests, gifts and the group chest are off. [Squads](STEAM-ONLINE-PLAN.md#squads) are built, with their +10% Paper, and a Friends page of our own (friend codes, requests, who is on, Join) | Steam account, for real names and Steam's friends list |
 | Voice and text chat | Voice is built (2026-12-20): push-to-talk or open mic, mute, mute all, report from the profile, the talking sign ([how](STEAM-ONLINE-PLAN.md#voice)) | Text last, if at all |
-| Achievements | None. The Roblox game has one badge, for beta testers | A list to design, then the Steam account |
+| Achievements | None. The Roblox game has one badge, for beta testers | Wait for Update 1's achievements on Roblox, then copy them ([Alan, 2026-12-20](../decisions/2026-12-20-steam-numbers-and-languages-next-achievements-wait.md)); the Steam account to upload them |
 | Saves | A file on the PC, easy to edit for a cheater | Our bank and its teller are built ([how](STEAM-ONLINE-PLAN.md#saving)); they need a rented machine at launch |
-| Our numbers (who plays, where they stop) | Thrown away, except the shop's own counts | A place to send them |
-| Languages | English only | Alan's choice of languages |
+| Our numbers (who plays, where they stop) | Thrown away, except the shop's own counts | **Next** ([Alan, 2026-12-20](../decisions/2026-12-20-steam-numbers-and-languages-next-achievements-wait.md)): the same numbers the Roblox game logs, sent to our own server; a privacy note on the store page before release |
+| Languages | English only | **Next** ([Alan, 2026-12-20](../decisions/2026-12-20-steam-numbers-and-languages-next-achievements-wait.md)): Spanish, Portuguese (Brazil), Simplified Chinese, Russian. Chinese and Russian need fonts with their letters |
 | Flight Pass | Can be looked at; buying says "not out yet" | Its price and Update 1's final version |
 | Two sounds, and his ears on the rest | The "oof" and the cart's roll are made by computer | Recordings; he listens |
 | Weak PCs, laptops, Steam Deck | Only estimates | One try on a real one |
