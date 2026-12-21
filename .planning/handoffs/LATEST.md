@@ -6,8 +6,8 @@
 
 ★ START HERE (marketing): the approach to getting players waits on Alan. TikTok and Moments are read and seven TikTok creators picked by real views ([page](../../docs/research/TIKTOK-AND-MOMENTS-2026-12-16.md)). Next: his answer on one "In this Roblox game you..." rough from film we have, script first. The three clips are final; Street Race goes on the page with its own song, uploaded by him once the game is public. Holds: uploads, posting or sending, money, other downloads, main-place saves.
 
-★ START HERE (Steam): [every sentence has its words; the painted pictures are being redrawn in four languages](handoff-2026-12-21-0135-steam-lane-painted-words-being-redrawn-in-four-languages.md). Next: finish the 43 pictures with English painted on them, then list what is still English (`WORDS=ru python tests/play/crawl.py`) and give it words, then the older tests and Alan's copy. Holds: money, accounts, publishing, other downloads, the Roblox game and place, a window on his screen, Windows' protections, any change to the fog's look.
-Previous (Steam): [sentences built from parts can be translated](handoff-2026-12-21-0030-steam-lane-sentence-patterns-built-231-to-translate.md)
+★ START HERE (Steam): [the game speaks four languages, painted words too](handoff-2026-12-21-0155-steam-lane-painted-words-done-in-four-languages-last-texts-next.md). Next: `WORDS=ru python tests/play/crawl.py` lists the texts still in English; give them words, then look at the pages not seen yet in the four languages. Alan's copy is up to date (build 366). Holds: money, accounts, publishing, other downloads, the Roblox game and place, a window on his screen, Windows' protections, any change to the fog's look.
+Previous (Steam): [the 01:35 checkpoint](handoff-2026-12-21-0135-steam-lane-painted-words-being-redrawn-in-four-languages.md)
 
 Previous (marketing): [three clips final, page music next](handoff-2026-12-16-1525-marketing-lane-three-clips-final-page-music-next.md)
 
