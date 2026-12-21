@@ -85,9 +85,14 @@ mistake would be easy to make twice.
   uploads it and returns the id (write the uploads JSON by hand). Never hand Alan an upload command for this.
 - **Our own sounds upload free through the same Assets API** (2026-11-21, Book Kicker): `assetType` "Audio", the file
   as `audio/ogg` (`tools/upload_texture.py --audio`); .mp3, .wav and .flac are also taken, up to 7 minutes and 20 MB,
-  48 kHz at most. Roblox's pages disagree on the monthly limit (10 or 100 a month unverified, 100 or 2,000
-  verified). Unlike animations, a sound comes back "Reviewing", not approved at once: read its state again
+  48 kHz at most. The limit: 100 a month, 2,000 once ID verified (create.roblox.com/docs, audio assets, read 2026-12-21). Unlike animations, a sound comes back "Reviewing", not approved at once: read its state again
   (`GET assets/v1/assets/<id>`) before judging a silent Play.
+- **Finding music without ears (2026-12-21):** the store search (`toolbox-service/v2/assets:search?searchCategoryType=Audio`, no key) gives
+  album, artist and length, and whole APM albums share a style: "CHIPTUNE", "8 Bit Days", "RETRO GAMING" (bass-heavy), "VIDEO GAMES".
+  Measure in Edit with no sound at all: `AudioPlayer` wired to an `AudioAnalyzer` and to no output, 40 songs at once, `PlaybackSpeed` 4 for a
+  whole song in half a minute (loudness second by second shows where it hits). Then Alan picks by number from links with a start time.
+- **A test that sets `Sound.TimePosition` spoils the rest of that Play (2026-12-21):** every later `Play()` starts from the last value a script
+  set, so songs seemed to skip and repeat. To reach a song's end in a test, shorten its `PlaybackRegion` instead.
 - A large sheet can load successfully in Studio while each animation frame has too few pixels for a close-up. Inspect the held prize pose at player size. Give that pose its own image. Warm the image before the lid opens because a fully hidden copy may report `IsLoaded=false`.
 
 - **Look under the see-through parts too** (2026-12-16, the reactions' folding sheets): a picture's hidden pixels keep a colour, and stretched edge colours
