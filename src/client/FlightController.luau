@@ -30,6 +30,7 @@ function Controller.start(plane)
 	local orientation = body:WaitForChild("NoseOrientation")
 	-- The aim is a full rotation, not yaw/pitch angles, so it can go over the top: loops, rolls, inverted.
 	local heading, bank, aimFrame, lastSteer = body.CFrame.LookVector, 0, CFrame.identity, 0
+	local hand, sinceHold = Vector2.zero, 100 -- the mouse's speed (pixels a second, smoothed over 0.05 s), frames since its hold was taken anew
 	local wasFlying, locked, focused, boostSent, glide, momentum, lockedAt = false, false, true, false, nil, nil, 0
 	local foldedAt = nil -- when this plane was folded
 	-- A scrape's wobble: when it started and which way the plane rolls.
@@ -88,32 +89,29 @@ function Controller.start(plane)
 	end
 	-- The default camera scripts reset the mouse on right-click; re-lock after them every frame.
 	-- Windows drops the hold whenever another window comes to the front, even for a moment, and Roblox takes it again only
-	-- when the lock is newly set: until then the property says locked while the pointer slides off the window (measured
-	-- 2026-12-21 with tools/mouse_watch.ps1). So the lock lets go for one frame and takes hold anew: a moment after the
-	-- window comes back, and when the pointer moves though it should be held (FlightRules.slipped).
-	local spot, retakeAt, retakes = nil, nil, 0 -- where the held pointer rests, when to take hold anew, how often this flight
-	RunService:BindToRenderStep("FlightMouseLock", Enum.RenderPriority.Camera.Value + 2, function()
-		local now, at = os.clock(), Input:GetMouseLocation()
+	-- when the lock is newly set: until then the property says locked and GetMouseLocation says the middle, while the
+	-- pointer slides off the window (measured 2026-12-21). So the hold is taken anew every so often (Rules.renewsHold) and a
+	-- moment after the window comes back: one frame of the other lock, "held where it is", never a free one, which leaves no
+	-- gap (a frame of Default did).
+	local travel, still, retakeAt = Vector2.zero, 0, nil -- the hand's way and rest since the last hold, when to take it anew
+	RunService:BindToRenderStep("FlightMouseLock", Enum.RenderPriority.Camera.Value + 2, function(dt)
+		local now, moved = os.clock(), Input:GetMouseDelta()
 		if not locked then
-			spot, retakes = nil, 0
+			travel = Vector2.zero
 			if retakeAt and now > retakeAt then retakeAt = nil end -- (free by then: the next hold is a new one anyway)
 			return
 		end
-		local mouse = Input.PreferredInput == Enum.PreferredInput.KeyboardAndMouse
-		if now - lockedAt < 0.2 then spot = at end
-		if mouse and spot and Rules.slipped(at - spot, now - lockedAt, retakes) then
-			retakeAt, retakes = now, retakes + 1
-			if RunService:IsStudio() then print(("[Mouse] slipped in flight (%d, %d), taken again, try %d"):format(at.X, at.Y, retakes)) end -- TEMPORARY, until Alan says it stays (2026-12-21)
-		end
-		if mouse and retakeAt and now >= retakeAt then
-			retakeAt, lockedAt = nil, now -- (lockedAt: the jump back to the middle isn't steering)
-			Input.MouseBehavior = Enum.MouseBehavior.Default
+		travel += moved
+		still = moved.Magnitude > 0 and 0 or still + dt
+		if Input.PreferredInput == Enum.PreferredInput.KeyboardAndMouse and (retakeAt and now >= retakeAt or Rules.renewsHold(travel, still, workspace.CurrentCamera.ViewportSize)) then
+			travel, retakeAt, sinceHold = Vector2.zero, nil, 0
+			Input.MouseBehavior = Enum.MouseBehavior.LockCurrentPosition
 			return
 		end
 		Input.MouseBehavior = Enum.MouseBehavior.LockCenter
 	end)
 	local focusLost = Input.WindowFocusReleased:Connect(function() focused = false end)
-	local focusGained = Input.WindowFocused:Connect(function() focused, retakeAt, retakes = true, os.clock() + 0.25, 0 end) -- (after Windows has finished switching)
+	local focusGained = Input.WindowFocused:Connect(function() focused, retakeAt = true, os.clock() + 0.25 end) -- (after Windows has finished switching)
 	-- Your takeoff, flown here from the first frame so nothing is handed over in the air (server: FlightService:launch
 	-- gives this device the plane at LAUNCH and waits for it at the path's end). It starts once the plane is loose and
 	-- simulated here (ReceiveAge 0), so a slow phone starts late, never from the middle; a freeze counts as 0.15 s at most.
@@ -157,11 +155,21 @@ function Controller.start(plane)
 		end
 		local blocked = busy()
 		lockMouse(not blocked)
+		-- The mouse's own aim: more turn for a fast hand, and the camera turns with it (ChaseCamera). Not on phones and
+		-- controllers, nor in the Range, whose camera stands still. DevOldAim: the aim before 2026-12-21, to compare in Studio.
+		state.mouseAim = Input.PreferredInput == Enum.PreferredInput.KeyboardAndMouse and not plane:GetAttribute("Pinned") and not Root:GetAttribute("DevOldAim")
 		state.guiding = false -- phones, the aim guide on, a thumb on the stick (AimHelp.pick reads guiding, push and shoved)
 		local nudge, nudged = nil, 0 -- the aim guide's pull on the nose this frame (a turn, and its size in radians)
 		if not blocked then
 			-- Mouse moves turn the aim around its own axes, so "up" on screen is always up for the pilot.
-			local delta = Input:GetMouseDelta() * math.rad(Config.aim_degrees_per_pixel) * (Root:GetAttribute("Sensitivity") or 1)
+			local moved = Input:GetMouseDelta()
+			if moved.Magnitude == 0 and Rules.blindFrame(sinceHold) then
+				moved = hand * dt -- (the hand went on moving; Roblox just doesn't say)
+			elseif dt > 0 then
+				hand = hand:Lerp(moved / dt, 1 - math.exp(-dt / 0.05))
+			end
+			sinceHold += 1
+			local delta = moved * math.rad(state.mouseAim and Rules.mouseTurn(hand.Magnitude) or Config.aim_degrees_per_pixel) * (Root:GetAttribute("Sensitivity") or 1)
 			-- Locking pulls the free cursor (just used on LAUNCH or the lesson's Go, right of centre) to the middle of
 			-- the screen, which reads as one big mouse move: the "jolt to the left" (Alan 2026-10-19). Skip that moment.
 			if os.clock() - lockedAt < 0.1 then delta = Vector2.zero end
@@ -187,7 +195,10 @@ function Controller.start(plane)
 				slowSince = nil
 			end
 			delta += stick
-			if delta.Magnitude > 0 then aimFrame = aimFrame * CFrame.Angles(-delta.Y, -delta.X, 0); lastSteer = os.clock() end
+			if delta.Magnitude > 0 then
+				aimFrame = aimFrame * CFrame.Angles(-delta.Y, -delta.X, 0); lastSteer = os.clock()
+				if state.mouseAim then aimFrame = Rules.leadAim(aimFrame, heading) end
+			end
 			-- The aim guide: phones, near a plane's marker, the thumb steering toward it. It turns the NOSE (where shots go) part
 			-- of the way with the marker as it moves and pulls it on (AimHelp.guide says when); the aim circle turns with it so
 			-- the two never fight. The orange ring, or the blue diamond once 2 has been fired, until FIRE is pressed (Alan 2026-12-15, a switch): picking

@@ -772,8 +772,13 @@ return JSONTypes.map({
     }),
     ["flight"] = JSONTypes.map({
         ["aim_auto_level_per_s"] = 2.5,
+        ["aim_circle_give_deg"] = 4,
         ["aim_degrees_per_pixel"] = 0.12,
+        ["aim_fast_factor"] = 3,
+        ["aim_fast_px_s"] = 600,
+        ["aim_lead_max_deg"] = 90,
         ["aim_level_delay_s"] = 0.35,
+        ["aim_slow_px_s"] = 150,
         ["autopilot_full_bank_deg"] = 10,
         ["autopilot_settle_per_s"] = 8,
         ["bank_response"] = 10,

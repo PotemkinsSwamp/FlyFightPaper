@@ -5,6 +5,7 @@ local FlightState = require(script.Parent.FlightController).state
 local Deaths = require(script.Parent.PlaneDeaths)
 local Course = require(Root.Shared.TrainingCourse)
 local Air = require(Root.Shared.Airstream)
+local Rules = require(Root.Shared.FlightRules)
 local Camera = {}
 
 -- Feel tuning. Position follows a bit slower than rotation so turns read as motion.
@@ -13,6 +14,8 @@ local DISTANCE, HEIGHT, LOOK_AHEAD = 24, 6, 60
 -- like the concept (Alan 2026-10-19).
 local RANGE_DISTANCE, RANGE_HEIGHT, RANGE_TILT = 22, 8, math.rad(4)
 local POSITION_RESPONSE, ROTATION_RESPONSE = 9, 16
+local FIRM_RESPONSE = 30 -- the mouse's view: just enough to smooth out a mouse's uneven steps
+local GIVE = math.rad(require(Root.Generated.Gameplay).flight.aim_circle_give_deg)
 local BASE_FOV, MAX_EXTRA_FOV, FOV_RESPONSE = 72, 12, 4
 -- Parked at the desk (Alan 2026-12-18, Astra's pick in the real hangar): a little closer and wider than in flight, so
 -- both wall boards, the tool tote and the mechanic's waving wrench fit. `fov` is for 16:9 and wider; a narrower screen
@@ -49,7 +52,7 @@ end
 
 function Camera.start(getPlane)
 	local position, look, up
-	local previousHealth, previousLife, shake, fov = 0, nil, 0, BASE_FOV
+	local previousHealth, previousLife, shake, fov, tuck = 0, nil, 0, BASE_FOV, 0
 	local params = RaycastParams.new()
 	params.FilterType = Enum.RaycastFilterType.Include
 	params.FilterDescendantsInstances = { workspace:FindFirstChild("Arena") or workspace:WaitForChild("GreyboxRoom") }
@@ -113,15 +116,28 @@ function Camera.start(getPlane)
 		local lens = BASE_FOV
 		if atDesk then lens = deskFov(camera); Camera.VIEW.fov = lens end
 		if not position then position, look, up, fov = focus - aim * distance + aimUp * height, aim, aimUp, lens end
-		up = up:Lerp(aimUp, smooth(ROTATION_RESPONSE, dt)).Unit
+		-- With the mouse the view turns with the hand, as in Wings Fight (Alan 2026-12-21): the blue circle keeps its place
+		-- on the screen but for a little give, and only the way the camera trails a moving plane stays soft.
+		local firm = FlightState.mouseAim and FlightState.aim and not remains
+		local trail = firm and position + look * distance - up * height -- the spot the camera's arm hangs on
+		up = up:Lerp(aimUp, smooth(firm and FIRM_RESPONSE or ROTATION_RESPONSE, dt)).Unit
 		local desired = focus - aim * distance + up * height
-		if (desired - position).Magnitude > 150 then position, look = desired, aim end
-		position = position:Lerp(desired, smooth(POSITION_RESPONSE, dt))
-		look = look:Lerp(aim, smooth(ROTATION_RESPONSE, dt)).Unit
+		if (desired - position).Magnitude > 150 then position, look, trail = desired, aim, focus end
+		look = look:Lerp(aim, smooth(firm and FIRM_RESPONSE or ROTATION_RESPONSE, dt)).Unit
+		if firm then
+			look = Rules.turnDirection(aim, look, GIVE)
+			position = trail:Lerp(focus, smooth(POSITION_RESPONSE, dt)) - look * distance + up * height
+		else
+			position = position:Lerp(desired, smooth(POSITION_RESPONSE, dt))
+		end
+		-- In a turn the plane flies out from under a view this quick, down to the instruments in a hard loop: half of that
+		-- sideways trail is left out.
+		tuck += ((firm and 0.5 or 0) - tuck) * smooth(POSITION_RESPONSE, dt)
+		local behind = position + look * distance - up * height - focus
 		-- Pull in when a wall or building sits between the plane and the camera.
-		local offset = position - focus
+		local offset = position - (behind - look * behind:Dot(look)) * tuck - focus
 		local hit = offset.Magnitude > 0.1 and workspace:Spherecast(focus, 1.5, offset, params)
-		local final = hit and focus + offset.Unit * math.max(2, hit.Distance - 0.5) or position
+		local final = hit and focus + offset.Unit * math.max(2, hit.Distance - 0.5) or focus + offset
 		local health = plane:GetAttribute("Health") or 0
 		if previousLife == plane:GetAttribute("Life") and health < previousHealth then shake = SHAKE_ON_HIT end
 		previousLife, previousHealth = plane:GetAttribute("Life"), health
@@ -132,6 +148,10 @@ function Camera.start(getPlane)
 			jitter = CFrame.Angles(math.noise(t, 1) * shake * 0.05, math.noise(t, 2) * shake * 0.05, 0)
 		end
 		local view = CFrame.lookAt(final, focus + look * LOOK_AHEAD, up)
+		if firm then -- (the same tilt down as that, without the sideways part a trailing camera adds in a turn)
+			local back = math.max(distance, (focus - position):Dot(look))
+			view = CFrame.lookAt(final, final + look, up) * CFrame.Angles(-math.atan(height / (LOOK_AHEAD + back)), 0, 0)
+		end
 		camera.CFrame = view * jitter
 		-- Wider view and the airstream when faster than cruise (boost, speed power-ups, dives).
 		local cruise = math.max(1, plane:GetAttribute("Speed") or 1)

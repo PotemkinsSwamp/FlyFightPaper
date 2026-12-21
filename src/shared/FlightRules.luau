@@ -58,6 +58,22 @@ function Rules.autopilot(heading, bank, aim, yaw, pitch, dt, up)
  bank+=(target-bank)*(1-math.exp(-Config.bank_response*dt))
  return heading,bank,frame*CFrame.Angles(0,0,bank)
 end
+-- How far the aim turns for each pixel of mouse travel (degrees), by how fast the hand moves (pixels a second): slow,
+-- careful aiming as it always was, a fast sweep up to aim_fast_factor times as much, so the hand travels less and a mouse
+-- that Windows let go of is slower to leave the window (Alan 2026-12-21, "make ours more like" Wings Fight).
+function Rules.mouseTurn(speed)
+ local share=math.clamp((speed-Config.aim_slow_px_s)/(Config.aim_fast_px_s-Config.aim_slow_px_s),0,1)
+ return Config.aim_degrees_per_pixel*(1+(Config.aim_fast_factor-1)*share*share*(3-2*share))
+end
+-- The mouse's aim never gets more than aim_lead_max_deg ahead of the nose: past that a flick would end up behind the
+-- plane and turn it the other way.
+function Rules.leadAim(frame, heading)
+ local look=frame.LookVector
+ local over=math.acos(math.clamp(look:Dot(heading),-1,1))-math.rad(Config.aim_lead_max_deg)
+ local axis=look:Cross(heading)
+ if over<=0 or axis.Magnitude<1e-4 then return frame end
+ return CFrame.fromAxisAngle(axis.Unit,over)*frame
+end
 -- When the pilot stops steering, roll the aim back toward the sky so diagonal mouse moves don't leave the
 -- view tilted. Skipped near straight up or down, where "sky" has no direction.
 function Rules.levelAim(frame, dt)
@@ -204,11 +220,16 @@ end
 function Rules.holdsMouse(state, launching, folded)
 	return state == "FLYING" or state == "TAKEOFF" or (state == "DESK" and launching == true) or (state == "DESTROYED" and (folded or 0) < 1)
 end
--- Has a held pointer slipped? `moved`: how far it is from where it was held, `since`: seconds since it was taken. One try
--- a second, after five in a flight one every three (a try costs 0.1 s of steering, and a computer that reports a held
--- pointer differently would try all the time).
-function Rules.slipped(moved, since, tries)
-	return moved.Magnitude > 3 and since > (tries < 5 and 1 or 3)
+-- Time to take the mouse's hold anew? Windows can drop it in the middle of a flight and the game is never told (measured
+-- 2026-12-21), but the pointer then starts from the middle: taken anew before the hand has travelled far (`travel`,
+-- pixels since the last time) it can't have reached the window's edge. A hand at rest (`still`, seconds) costs nothing.
+function Rules.renewsHold(travel, still, size)
+	return travel.Magnitude > math.min(size.X, size.Y) / 4 or (still > 0.1 and travel.Magnitude > 20)
+end
+-- Roblox reports no mouse movement for two frames after each change of the hold, and a renewal is two changes, one frame
+-- apart: these frames after it are blind (the same on every one of five measured).
+function Rules.blindFrame(frame)
+	return frame == 1 or frame == 2 or frame == 5 or frame == 6
 end
 -- The fence round a free pointer (MouseFence): would it leave the window within the next frames? `move`: its movement this
 -- frame. And is it out already?

@@ -64,4 +64,19 @@ first) is `.planning/mouse/2026-12-21-0342-three-games.csv`, on this PC only. Me
   pixel (`flight.aim_degrees_per_pixel`), the camera follows the aim a moment later (`ChaseCamera` `ROTATION_RESPONSE` 16), so the
   blue circle runs out from the middle on a quick move. It is drawn by the game; it is not the pointer.
 
+## 04:15 to 04:30: the slip reproduced on purpose, and what stops it (built, not published; Alan has not flown it yet)
+With Alan's yes Claude drove his real mouse in Studio Play for a few minutes and made Windows let go on purpose (`ClipCursor(NULL)`
+from another program; `mouse_event` for the hand). It behaves exactly as in the 03:52 recording:
+- **The plane goes on steering, and Roblox reports the middle everywhere** (`GetMouseLocation`, `Mouse.X`, `InputObject.Position`).
+  So the game cannot see a slip; a loose pointer does harm only when it is outside the window at a click.
+- **The hold comes back whenever `MouseBehavior` changes** (about 0.03 s), never by setting the same value again. One frame of
+  `LockCurrentPosition` does it with no gap; one frame of `Default` (what was tried before) left 16 ms free.
+- **Each change costs two frames of hand movement** that Roblox reports as zero: four a renewal, always the same ones (1, 2, 5, 6).
+
+Built: the hold is renewed when the hand has travelled a quarter of the screen's shorter side since the last time, or rests
+(`FlightRules.renewsHold`), and the four blind frames are filled in from the hand's speed (`blindFrame`). With Windows made to let go every
+0.2 to 0.3 s in flight, the pointer got at most 146 to 189 pixels from the middle at 400 to 1,000 pixels a second, 388 at 2,500 (the
+edge is 508 down, 1,091 left); a 180-degree sweep came out at 183. The old check (`slipped`) never fired and is gone. Why Windows lets go is still unknown.
+The aim changed the same night: [decision](../decisions/2026-12-21-the-mouse-aim-turns-the-camera.md).
+
 Back to [playtests](README.md)

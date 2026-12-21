@@ -692,6 +692,19 @@ function DevTools.start(menu)
 		elseif input.KeyCode == Enum.KeyCode.F10 then DevTools.spectateNext() end
 	end)
 
+	-- P swaps the mouse aim in the air: today's, or the one before 2026-12-21 (FlightController, ChaseCamera). TEMPORARY,
+	-- until Alan has picked.
+	local aimNote = text:Clone()
+	aimNote.Name, aimNote.Size, aimNote.Position, aimNote.TextXAlignment = "AimNote", UDim2.fromOffset(190, 24), UDim2.new(0.5, -95, 1, -30), Enum.TextXAlignment.Center
+	aimNote.Parent = Instance.new("ScreenGui", gui.Parent)
+	aimNote.Parent.Name, aimNote.Parent.ResetOnSpawn = "DevAim", false
+	local function aimWords() aimNote.Text = Root:GetAttribute("DevOldAim") and "OLD aim  (P: new)" or "NEW aim  (P: old)" end
+	Root:GetAttributeChangedSignal("DevOldAim"):Connect(aimWords)
+	aimWords()
+	RunService:BindToRenderStep("DevAimNote", Enum.RenderPriority.Last.Value, function() aimNote.Visible = FlightState.aim ~= nil end)
+	Input.InputBegan:Connect(function(input, processed)
+		if not processed and input.KeyCode == Enum.KeyCode.P then Root:SetAttribute("DevOldAim", not Root:GetAttribute("DevOldAim") or nil) end
+	end)
 	-- F10: follow the next bot from behind and show what its brain is doing. F10 past the last bot, F6, Esc,
 	-- Tab or opening the menu stops (Alan got stuck with only F6 as the way out).
 	local watched

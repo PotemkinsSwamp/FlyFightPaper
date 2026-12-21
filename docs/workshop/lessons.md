@@ -1026,7 +1026,8 @@ pm-global` (the Codex app's own are in `WindowsApps`).
   Studio serves old cached files); click real buttons with `user_mouse_input` `instance_path`; check a file exists
   before closing its Studio (on 2026-10-08 a restart deleted the only copy).
 - **`MouseBehavior` says what was asked for, not what Windows does.** Another window in front for a moment ends the hold, and the
-  property goes on saying `LockCenter`; only a change of it takes the mouse again. Check with `tools/mouse_watch.ps1`
+  property goes on saying `LockCenter`; only a change of it takes the mouse again (one frame of `LockCurrentPosition`, never
+  `Default`; four frames of mouse movement read zero). Make a slip on purpose with user32 `ClipCursor(NULL)`; watch with `tools/mouse_watch.ps1`
   ([how it was found](../playtests/2026-12-21-the-mouse-leaves-the-game.md)).
 - **Locking the mouse reads as a mouse move.** Switching `MouseBehavior` to `LockCenter` pulls the cursor to the
   middle, and the next `GetMouseDelta` reports that jump: the plane's aim jolted left after every LAUNCH click or
