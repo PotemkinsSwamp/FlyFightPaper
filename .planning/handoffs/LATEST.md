@@ -1,6 +1,8 @@
 # Latest FlyFightPaper handoffs
 
-START HERE for [Event Horizon Looks prints](handoff-2026-12-21-update-one-lane-horizon-prints.md).
+START HERE for [ThreeMaps pre-beta refresh](handoff-2026-12-21-update-one-lane-beta-rendering.md).
+
+Previous [Event Horizon Looks prints](handoff-2026-12-21-update-one-lane-horizon-prints.md).
 
 Previous [Event Horizon combos](handoff-2026-12-21-update-one-lane-combo.md).
 

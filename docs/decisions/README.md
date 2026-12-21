@@ -1,5 +1,7 @@
 # Decisions
 
+- [2026-12-21 Refresh ThreeMaps and reuse pre-beta optimizations](2026-12-21-beta-rendering.md)
+
 - [2026-12-20 Event Horizon](2026-12-20-event-horizon.md)
 
 - [2026-12-20 Checkmate queen](2026-12-20-checkmate.md)

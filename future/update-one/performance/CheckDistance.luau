@@ -31,29 +31,32 @@ local function make()
    if i%6==1 then rs.RenderStepped:Wait() end
    local q=(i-1)/60
    local time=stamp+q
-   local frame=workspace.CurrentCamera.CFrame*CFrame.new(9*math.sin(q*4),3,({-54,400,-500,-1200})[k]-q*80)*CFrame.Angles(.3*q,.4*q,.2*q)
+   local frame=workspace.CurrentCamera.CFrame*CFrame.new(9*math.sin(q*4),3,({-34,400,-500,-1200})[k]-q*(if k==1 then 3 else 80))*CFrame.Angles(.3*q,.4*q,.2*q)
    for j,s in ready do
+    local previous=s.nextPose
     local t=clock()
     lib.step(s,time,frame*CFrame.new(8*(j-3.5),0,0),1)
-    if i==130 and k==3 and s.kind~="beam_rings" then
-        assert(s.farActive and s.farView.host.Parent==scene and s.farView.shown>0,s.kind.." failed distant draw")
+    if i==130 then
+        assert(s.seen==(k~=2),s.kind.." visibility")
+        if k==1 then assert(s.nextPose==time,s.kind.." near trail deferred") end
+        if k>=3 then assert(s.pixels<3,s.kind.." projection") end
     end
-    if i==130 and k==1 then assert(not s.farActive,"near pilot simplified") end
-    if i==1 and k==3 then assert(not s.poseSkipped,"return view remained stale") end
-    if s.poseSkipped then skips[j]+=1 end
+    if i==1 and k==3 then assert(s.seen and s.nextPose~=previous,"return view remained stale") end
+    if previous==s.nextPose then skips[j]+=1 end
     if i>94 then table.insert(bins[j],(clock()-t)*1000) end
    end
   end
   stamp+=148/60
-  for j,b in bins do table.sort(b) table.insert(samples,ready[j].kind..k..' '..math.round(b[27]*1000)..' '..skips[j]) end
+  for j,b in bins do
+    if k==1 then assert(skips[j]==0,"near trail missed redraw") end
+    if k==2 or k>=3 and ready[j].kind~="beam_rings" then assert(skips[j]>25,ready[j].kind.." did not rest") end
+    table.sort(b) table.insert(samples,ready[j].kind..k..' '..math.round(b[27]*1000)..' '..skips[j]) end
  end
  for _,s in ready do
     local home=workspace.CurrentCamera.CFrame*CFrame.new(0,0,-42)
     lib.step(s,10.2,home,1)
-    assert(not s.farActive and not s.poseSkipped and s.anchor.Parent==scene,s.kind.." stale when approaching")
-    s.otherPilot=false
-    lib.step(s,10.3,home*CFrame.new(0,0,-1250),1)
-    assert(not s.farActive and not s.poseSkipped,"changed local pilot")
+    lib.step(s,10.5,home,1)
+    assert(s.seen and s.nextPose==10.5 and s.anchor.Parent==scene,s.kind.." stale when approaching")
  end
 end
 local ok,e=pcall(make)

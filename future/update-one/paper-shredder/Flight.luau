@@ -141,6 +141,7 @@ end
 function Skin.step(now,eye,near)
     for model,s in live do
         if not model.Parent or not s.body.Parent then Skin.clear(model) continue end
+        if model:GetAttribute("Still") then continue end
         if s.preview then
             local view=s.body:FindFirstAncestorWhichIsA("ViewportFrame")
             if view and (not view.Visible or view.ImageTransparency>=1) then continue end

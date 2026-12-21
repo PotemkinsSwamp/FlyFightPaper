@@ -1,5 +1,11 @@
 # FlightTest rendering
 
+## Current renderer
+
+The [final pre-beta merge](../assets/PARITY.md#december-21-baseline) replaces the earlier Visibility, CrystalAura, PixelGrains and Distant substitutions in the shared trails. The older files below are inputs to the previous rehearsal. Keep the baseline's own distance and crowd rules. Every extra trail gets the visibility check after history capture. The rotating redraw budget is for effects that can move with their carrier between draws. The new effects still run at full cadence in view. The hangar marks hidden warmup models Still. Paper Shredder and Event Horizon honor that flag too.
+
+Science Lab keeps fountain timing and positional sound independent of visible bubble, cap and spray work. The lab skips that drawing outside the camera bounds and while parked. Snow Day uses the same shared motion batch for falling ice and chips, preserving the final size exactly and retiring the highlight normally. Server damage, warning times, weather density and aiming are unchanged. See [live checks](../../../docs/playtests/2026-12-21-beta-rendering.md).
+
 [Runtime research and next measurements](RESEARCH.md) covers Windows memory, idle Studio, map storage and the active eruption.
 
 [Flight results and limits](../../../docs/playtests/2026-12-19-shredder.md#object-isolation). Use only the existing ThreeMaps local file. The [asset checkpoint](../assets/README.md) applies [tune.py](tune.py) to the place after the Shredder integration. No changes to the beta project or to hit detection.
@@ -22,7 +28,7 @@ Use [CheckClock.luau](CheckClock.luau) in a local Studio Edit command. Replace i
 
 ## Reusing visible effects
 
-The [trail and combat retest](../../../docs/playtests/2026-12-19-shredder.md#mythical-trail-and-combat-retest) covers the current changes. The binder applies each change to the local export only.
+The [trail and combat retest](../../../docs/playtests/2026-12-19-shredder.md#mythical-trail-and-combat-retest) covers the earlier changes. The binder applies each change to the local export only.
 
 - [PixelGrains.luau](PixelGrains.luau) indexes the grains by birth within their one-second life. Reuse the original tint and dimensions until a slot changes birth, stride or scale. Hide slots that disappear from the sample. Previews keep their own direct drawing path.
 - [CrystalAura.luau](CrystalAura.luau) uses the same attachment for two layers only when their centers coincide. Keep each layer's rotation, opacity and width. The crystal carrier stays stationary while the attachments follow the world path. Batch the moving chips. [tune.py](tune.py) also reuses repeated wave calculations for Spirit Wake.
@@ -66,7 +72,7 @@ Use the Studio client at the desk in a disposable local Play session. Never inst
 
 [Distant.luau](Distant.luau) samples the real wake in world space. The full set parks outside the live scene only for other pilots. Switch down at 2.1 pixels per stud and back at 2.45 to prevent flicker. Measure from the nearest side of the padded flight history and never switch inside 150 studs of that bound. Keep close, local, preview and VR draws intact. The UFO still uses the original rings and cow. The other five use compact effects with the same colors, sampled path and timing. Pixel Burst keeps the original native dust. All spawned objects leave with the trail.
 
-[CheckDistance.luau](CheckDistance.luau) runs in a local Studio client. The camera must be stationary. It drives all six effects between near, behind, distant and near again, checks local protection and verifies cleanup. It times trail callbacks, not the work of rendering the whole scene.
+[CheckDistance.luau](CheckDistance.luau) runs in a local Studio client. The camera must be stationary. It drives all six effects between near, behind, distant and near again, checks near cadence, shared redraws, visibility recovery and cleanup. It times trail callbacks, not the work of rendering the whole scene.
 
 ## Eruption and Mythical checks
 

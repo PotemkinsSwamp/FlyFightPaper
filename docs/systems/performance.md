@@ -1,5 +1,7 @@
 # Performance
 
+The [current FlightTest renderer](../../future/update-one/performance/README.md#current-renderer) uses the pre-beta scheduling and batching rules, including in all three rooms. See the [December 21 measurements](../playtests/2026-12-21-beta-rendering.md).
+
 [Update 1 runtime research](../../future/update-one/performance/RESEARCH.md) covers ThreeMaps only. The [fresh Studio comparison](../playtests/2026-12-19-shredder.md#fresh-studio-and-matched-eruptions) covers the restored pre-beta streaming settings and the remaining room transfer hitches.
 
 The local [room clock](../../future/update-one/performance/README.md#room-animation-clock) limits repeated decoration work. The [room timing tests](../playtests/2026-12-20-room-timing.md) cover scheduling, worker overhead and all three rooms. The launch results are mixed.

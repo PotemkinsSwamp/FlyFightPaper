@@ -33,12 +33,13 @@ local function make()
    if i%3==1 then rs.RenderStepped:Wait() end
    local q=(i-1)/60
    local time=stamp+q
-   local frame=workspace.CurrentCamera.CFrame*CFrame.new(14*math.sin(q*4),3,if k%2==0 then 340-q*70 else -55-q*30)*CFrame.Angles(.3*q,.4*q,.2*q)
+   local frame=workspace.CurrentCamera.CFrame*CFrame.new(14*math.sin(q*4),3,if k%2==0 then 340-q*70 else -43-q*3)*CFrame.Angles(.3*q,.4*q,.2*q)
    for j,s in ready do
+    local previous=s.nextPose
     local t=clock()
     lib.step(s,time,frame,1)
-    if i==1 and k==3 then assert(not s.poseSkipped,"return view remained stale") end
-    if s.poseSkipped then skips[j]+=1 end
+    if i==1 and k==3 then assert(s.seen and s.nextPose~=previous,"return view remained stale") end
+    if previous==s.nextPose then skips[j]+=1 end
     if i>94 then table.insert(bins[j],(clock()-t)*1000) end
    end
   end

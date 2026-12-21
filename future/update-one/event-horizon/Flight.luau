@@ -387,6 +387,7 @@ function Nova.step()
     local now=os.clock()
     for model,s in live do
         if not model.Parent or not s.body.Parent then Nova.clear(model) continue end
+        if model:GetAttribute("Still") then continue end
         if s.demo then
             local age=now-s.demo
             if age<12 then

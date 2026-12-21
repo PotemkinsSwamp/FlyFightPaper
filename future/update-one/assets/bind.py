@@ -193,7 +193,8 @@ def shredder(raw):
     assert result.count(material)==1
     result=runpy.run_path(str(HERE.parent/"checkmate/integrate.py"))["apply"](result)
     result=runpy.run_path(str(HERE.parent/"event-horizon/integrate.py"))["apply"](result)
-    return runpy.run_path(str(HERE.parent/"flight_orbit.py"))["refresh"](result)
+    from sync_beta import apply as sync
+    return sync(runpy.run_path(str(HERE.parent/"flight_orbit.py"))["refresh"](result))
 
 def intake(raw):
     """Place the approved intake in Trial. Never include draft body art."""
@@ -266,6 +267,13 @@ def streaming(raw):
 
 def build(raw):
     raw=streaming(raw)
+    # The legacy stage before this pin contains old rendering substitutions
+    # and a test mirror. Never put those back over the current shared game.
+    if b'<string name="Name">EffectThrift</string>' in raw:
+        from sync_beta import apply as sync
+        assert b'ApprovedPlushMaterial' in raw and raw.count(b'ApprovedSnow_')==44
+        checkpoint(raw)
+        return sync(raw)
     if b'ApprovedPlushMaterial' in raw:
         assert raw.count(b'ApprovedSnow_')==44 and base.encode() not in raw
         return shredder(raw)

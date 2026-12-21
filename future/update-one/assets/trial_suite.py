@@ -146,7 +146,7 @@ def main():
     raw=run(studio,'return game.HttpService:JSONEncode(require(game.ServerStorage.FlyFightPaperTests.unit.TestRunner).run())')
     print('Original checks:',raw['passed'],'passed,',raw['failed'],'differences')
     actual = {s.split(': ',1)[0] for s in raw['failures']}
-    failed = actual!=EXPECTED or raw['failed']!=len(EXPECTED) or raw['suites']!=71 or raw['passed']+raw['failed']!=1087
+    failed = actual!=EXPECTED or raw['failed']!=len(EXPECTED) or raw['suites']!=76 or raw['passed']+raw['failed']!=1120
     if failed:
         print('Unexpected suite result:',raw)
     revised=0
@@ -155,7 +155,7 @@ def main():
         print(name,result)
         failed |= result['failed']!=0
         revised+=result['passed']
-    if revised != 104:
+    if revised != 106:
         raise ValueError('Recheck the changed suites and their expected totals')
     if failed:
         raise SystemExit(1)
