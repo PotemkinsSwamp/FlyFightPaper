@@ -130,7 +130,7 @@ Known weak spot: the game is free, so somebody banned can come back with a new a
 | **4. The bank.** Saves, purchases, the limit for matches at home | Every nasty test above, and no save is ever lost | **Done 2026-12-20** |
 | **5. Rooms and squads of 4.** Finding a room, beginners' rooms, squads with a code | ★ **You OK the picture first.** Then a squad of three stays together for three matches | **Done 2026-12-20** |
 | **6. Voice.** Who hears whom, last words, mute, report, the settings | His yes to how it works: given 2026-12-20. The right copies hear the right sound file, and nobody else; a microphone can be picked and tested | **Done 2026-12-20**, with mute and report |
-| **6b. Friends page.** Add people from a match, see who is on, invite, talk | ★ **His yes to the words, then to a picture.** Then two copies on this PC become friends and see each other come and go | after voice |
+| **6b. Friends page.** Add people from a match, see who is on, invite, talk | **Done 2026-12-20**, as drawn: a friend code each, requests with a count on the menu's purple Friends strip, who is on and where, Recently played (filled from the rooms), Join a friend's match, Invite to the squad. Tested with two and three copies on this PC | after voice |
 | **7. A crowd of robots** | We know how many rooms a machine holds, and so the real bill | half a day |
 | **8. [Cheating](#cheating), before release.** Locked code without test commands, Easy Anti-Cheat, report and ban | The players' version refuses test commands and changed files; a cheat program is kept out; a report reaches us and a ban holds | The first part can be done any time; the rest needs the Steam and Epic accounts |
 
