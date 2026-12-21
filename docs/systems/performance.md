@@ -4,7 +4,9 @@
 The game should run at a steady 60 frames per second with 12 planes in the match, with no buildings popping in, and
 Play should start in seconds, not minutes.
 
-## Where it stands (2026-12-20)
+## Where it stands (2026-12-21)
+**Every job in a frame is timed (2026-12-21): [where the time goes, and the ranked fixes](../research/WHERE-A-FRAME-GOES-2026-12-21.md).** The best players' room (ace bots wear Mythical skins) runs at 112 a second on Alan's PC, slowest 5% over 13.5 ms. The fixes wait for Alan's yes.
+
 **The big trails are cheap now (2026-12-20, late; in First Fold's code, not published).** Same plan, same PC, Studio in front, two minutes of worst case and half a minute each of the rooms:
 
 | 12 planes | Before | After | Slowest 5% before | after |

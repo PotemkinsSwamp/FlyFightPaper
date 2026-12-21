@@ -77,8 +77,11 @@ explained for Alan).
 - **Already right (keep):** client shot visuals, `UnreliableRemoteEvent` for combat cosmetics, decor flags off on
   effects, exact collision baked in Studio, StreamingEnabled with the town `PersistentPerPlayer` and menus first,
   Future lighting.
-- **Biggest structural cost:** almost nothing is reused (924 of 983 colour maps and 814 of 921 meshes used once):
-  every piece is its own draw call and download. Reuse is the detail-keeping fix; new art should come as kits.
+- **Where our frame time goes, measured, with the ranked fixes:**
+  [2026-12-21](../../../docs/research/WHERE-A-FRAME-GOES-2026-12-21.md). Draw calls are not our limit, and the town has been reused
+  parts since 2026-11-30 (18,457 pieces, 244 looks); the old "almost nothing is reused" count is out of date.
+- **Paper boards (`SurfaceGui`) cost the same at any distance and behind walls** until `MaxDistance` or `Enabled` stops them:
+  set one on every new board.
 - **Repacked atlases were worse (2026-10-25: ~8× picture memory):** texture streaming likely explains it; a shared atlas
   stays at the sharpest level any user needs. Keep per-piece textures; share only true duplicates.
 - **Settings to test first (cheap):** `StreamOutBehavior` Opportunistic, `ModelStreamingBehavior` Improved,

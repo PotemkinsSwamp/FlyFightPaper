@@ -2720,6 +2720,15 @@ Back to [HOME](../HOME.md)
 - **Opening a lesson on a brand-new Studio account turns on Studio's stand-in tutorial room**, which runs no match: a test match after it sits at ENDING with no players. Start a fresh Play for the match.
 - **Roblox's guide is behind its dashboard:** Server management (with Restart Servers) is under Monitoring > Observability, not Configurations. Look at the real page before giving Alan click steps.
 
+## Reading the MicroProfiler from a script (2026-12-21)
+- **In Play it records nothing until its window has been shown once:** `LibMP.Control:ShowUI(true)`, a moment, `ShowUI(false)`.
+  Without it every recording comes back whole-sized with 0 frames. The editor does not need it.
+- **It cannot name our scripts** ("Script_Bootstrap" for all of them). `ScriptProfilerService` can, function by function.
+- **Switching a thing off on thousands of pieces to see what it costs measures the switching.** Frames got slower with shadows off.
+  A small bench in the editor, or the recording itself, gives the answer.
+- **"A normal room" depends on who plays:** bots dress by skill, so test with `ClaudePart` = `tiers`.
+- Scripts: `.planning/engine-research/` (`mpcap.lua` records, `mpread.lua` prints, `sprof.lua` ranks our scripts).
+
 ## Making an effect faster (2026-12-20)
 - **Photograph old and new flying together before believing "it looks the same".** Both versions run side by side in Studio's
   editor (`.planning/trail-bench/`, no Play). It caught two faults no number showed: a trail that lost its colours, and one

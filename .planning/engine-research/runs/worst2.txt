@@ -1,0 +1,334 @@
+3/7 worst (flying 12) frames 14 avg 23.43 ms p50 22.75 p95 33.40 max 33.40 (43 a second)
+FrameTime 24.17 ms | RenderCPUFrameTime 15.15 ms | RenderGPUFrameTime 8.74 ms | HeartbeatTime 0.44 ms | PhysicsStepTime 1.02 ms | SceneDrawcallCount 3561 | SceneTriangleCount 1395423 | ShadowsDrawcallCount 124 | ShadowsTriangleCount 315226 | UI2DDrawcallCount 109 | UI3DDrawcallCount 0 | MovingPrimitivesCount 11033
+==  RBX Main busy 23.38 ms/frame
+  21.89 ms x2.7 Qt/$Event
+    12.46 ms x0.9 Render/PrepareBound
+      7.26 ms x0.9 Render/PreRender
+        6.77 ms x0.9 Render/RunService.RenderStepped
+          6.72 ms x31.6 Script/Script_Bootstrap
+            3.65 ms x2725.9 LuaBridge/$newindex
+              0.06 ms x7.1 Script/Script_LoadingFirst
+            1.19 ms x663.0 LuaBridge/$namecall
+            0.14 ms x926.4 LuaBridge/$index
+        0.32 ms x0.9 Render/fireBindToRenderStepCallbacks
+          0.29 ms x6.5 Script/Script_Bootstrap
+            0.15 ms x291.6 LuaBridge/$namecall
+              0.06 ms x5.6 Physics/RaycastBroadphase
+        0.12 ms x0.9 Render/UpdateUILayouts
+          0.08 ms x2.4 UI/Layout
+      5.19 ms x0.9 Render/Prepare
+        4.88 ms x0.9 Render/SceneUpdater::UpdatePrepare
+          3.05 ms x0.9 Render/SceneUpdater::updateInstancedClusters2
+          1.29 ms x0.9 Render/updateInvalidParts
+          0.38 ms x0.9 Render/updateInvalidatedFastClusters
+            0.38 ms x1.5 Render/FastCluster::updateEntity
+              0.37 ms x0.8 Render/FastCluster::updateGeometry
+                0.08 ms x0.8 Render/upload
+          0.12 ms x0.9 Render/SceneUpdater::updateDynamicParts
+            0.08 ms x0.9 Render/Parallel FastClusters
+              0.07 ms x0.9 Systems/waitUntilEmpty
+        0.15 ms x0.9 Render/Pass3dAdorn
+          0.12 ms x0.9 Render/RenderWorkspaceAdorns
+            0.12 ms x0.9 Render/StandardAdorns
+        0.10 ms x0.9 Render/Pass2d
+          0.09 ms x0.9 Render/Pass2d/PlayerGui
+    8.59 ms x0.9 Render/Perform
+      6.43 ms x6.5 Render/Scene
+        4.74 ms x0.9 Render/UpdateView
+          2.02 ms x0.9 Render/updateParticles
+          1.43 ms x0.9 Render/updateRenderQueue
+          0.92 ms x0.9 Render/Emitter estimated boundings
+          0.30 ms x8.4 Render/sortObjects
+          0.06 ms x0.9 Render/updatePlaneEffect
+        0.94 ms x0.9 Render/RenderView
+          0.75 ms x0.9 Render/DefaultPass
+            0.35 ms x0.9 Render/Id_Transparent
+              0.06 ms x0.9 Render/uploadBufferData
+            0.31 ms x0.9 Render/Id_Opaque
+              0.13 ms x0.9 Render/uploadBufferData
+            0.05 ms x0.9 Render/Id_Decals
+          0.07 ms x0.9 Render/Id_Transparent
+        0.62 ms x0.9 Render/SceneUpdater::computeLightingPerform
+          0.59 ms x0.9 Render/ShadowMapSystem::updatePerform
+            0.39 ms x0.9 Shadows/drawFrustums
+              0.19 ms x3.7 Render/VisibleQuery
+              0.09 ms x1.9 Shadows/depthPass
+              0.08 ms x1.9 Shadows/depthCachePass
+            0.20 ms x0.9 Shadows/buildFrustums
+              0.20 ms x0.9 Shadows/ShadowObjectDirectional
+                0.10 ms x2.8 Shadows/Fill tiled casters
+                0.07 ms x0.9 Shadows/Get shadow casters
+                  0.07 ms x0.9 Shadows/getPotentialShadowCasters
+      0.92 ms x6.5 UI/fillGuiVertices
+        0.46 ms x1508.1 UI/Process GuiEffect
+      0.77 ms x0.9 Render/Present
+      0.16 ms x0.9 Render/TextureManager2::processPendingRequests
+      0.04 ms x0.9 Render/updateParticleBoundings
+      0.04 ms x0.9 Render/SceneUpdater::performUpdateCoordinateFrame
+    0.48 ms x0.9 Render/PrepareStandalone
+      0.42 ms x5.6 Render/Prepare2dWindow
+        0.06 ms x84.5 UI/TextRender::render
+    0.27 ms x0.9 Render/WaitForLock
+  0.80 ms x0.1 Render/PrepareBound
+    0.44 ms x0.1 Render/PreRender
+      0.40 ms x0.1 Render/RunService.RenderStepped
+        0.40 ms x2.4 Script/Script_Bootstrap
+          0.23 ms x159.6 LuaBridge/$newindex
+          0.06 ms x47.9 LuaBridge/$namecall
+    0.36 ms x0.1 Render/Prepare
+      0.33 ms x0.1 Render/SceneUpdater::UpdatePrepare
+        0.16 ms x0.1 Render/SceneUpdater::updateInstancedClusters2
+        0.11 ms x0.1 Render/updateInvalidParts
+        0.05 ms x0.1 Render/updateInvalidatedFastClusters
+          0.05 ms x0.2 Render/FastCluster::updateEntity
+            0.05 ms x0.1 Render/FastCluster::updateGeometry
+  0.65 ms x0.1 Render/Perform
+    0.49 ms x0.5 Render/Scene
+      0.37 ms x0.1 Render/UpdateView
+        0.15 ms x0.1 Render/updateParticles
+        0.11 ms x0.1 Render/updateRenderQueue
+        0.07 ms x0.1 Render/Emitter estimated boundings
+      0.07 ms x0.1 Render/RenderView
+        0.06 ms x0.1 Render/DefaultPass
+      0.05 ms x0.1 Render/SceneUpdater::computeLightingPerform
+        0.04 ms x0.1 Render/ShadowMapSystem::updatePerform
+    0.07 ms x0.5 UI/fillGuiVertices
+    0.06 ms x0.1 Render/Present
+== GPU (GPU) busy 7.57 ms/frame
+  7.55 ms x7.0 GPU/Scene
+    5.57 ms x0.9 GPU/CopyTexture::LightMap
+    0.52 ms x1.0 GPU/CopyTexture::Skylight
+    0.30 ms x1.0 GPU/Id_Transparent
+    0.30 ms x1.0 GPU/Id_Opaque
+    0.26 ms x1.0 GPU/Shadows
+      0.09 ms x2.0 GPU/depthPass
+      0.07 ms x4.0 GPU/EVSM VBlur
+      0.06 ms x4.0 GPU/Convert into EVSM and HBlur
+    0.21 ms x1.0 GPU/Depth of Field
+      0.16 ms x1.0 GPU/DOF
+        0.06 ms x1.0 GPU/Bokeh Blur
+        0.04 ms x1.0 GPU/Copy Color Full Resolution
+    0.11 ms x2.0 GPU/UI
+      0.11 ms x1.0 GPU/Id_Screen
+    0.07 ms x1.0 GPU/HbaoRenderCompute
+==  RBX Worker A busy 2.58 ms/frame
+  20.85 ms x30.1 Runtime/Sleep
+  2.43 ms x40.5 Runtime/Thread (FG)
+    1.87 ms x13.3 Jobs/TS::ArbiterStep
+      0.99 ms x10.9 Jobs/Simulation(Simulation;Game)
+        0.99 ms x10.9 Jobs/TS::JobStep
+          0.99 ms x10.9 Jobs/Simulation
+            0.63 ms x2.6 Physics/gameStepped
+              0.58 ms x1.0 Physics/RunService.PreSimulation
+                0.58 ms x1.4 Script/Script_Bootstrap
+                  0.24 ms x189.5 LuaBridge/$namecall
+                  0.07 ms x470.9 LuaBridge/$index
+                  0.05 ms x70.6 LuaBridge/$newindex
+            0.35 ms x8.9 Physics/physicsSteppedTotal
+              0.35 ms x14.1 Physics/physicsStepped
+                0.22 ms x3.4 Physics/worldStep
+                  0.12 ms x3.4 Physics/adaptiveUpdateBroadphase
+                  0.08 ms x3.4 Physics/Kernel::stepWorld
+                0.05 ms x1.4 Physics/interpolateNetworkedAssemblies
+      0.45 ms x0.8 Jobs/Heartbeat(Heartbeat;Game)
+        0.45 ms x0.8 Jobs/TS::JobStep
+          0.45 ms x0.8 Jobs/Heartbeat
+            0.40 ms x0.8 Heartbeat/RunService.Heartbeat
+              0.37 ms x5.6 Script/Script_Bootstrap
+                0.22 ms x269.3 LuaBridge/$namecall
+      0.15 ms x1.8 Jobs/RenderJob(PostRender;Game)
+        0.14 ms x1.5 Jobs/TS::JobStep
+          0.05 ms x0.5 MicroProfiler/ThreadLoop
+          0.04 ms x0.5 MicroProfiler/MpDataUpdate
+      0.10 ms x0.8 Jobs/Replicator ProcessPackets(Network_ProcessIncoming;Game)
+        0.10 ms x0.8 Jobs/TS::JobStep
+          0.10 ms x0.8 Jobs/Replicator ProcessPackets
+            0.10 ms x1.1 Network/processPacket
+              0.04 ms x2.1 Script/Script_Bootstrap
+      0.06 ms x0.9 Jobs/LuaGc(Default;Game)
+        0.06 ms x0.9 Jobs/TS::JobStep
+          0.04 ms x0.6 Script/GC
+    0.29 ms x0.6 Render/CullJob
+      0.28 ms x0.6 Render/VisibleQuery
+        0.24 ms x0.6 Render/queryOcclusion
+    0.07 ms x10.4 Jobs/TS::Reschedule
+      0.06 ms x3.0 Jobs/Write Marshalled(NotOrderDependent;Game)
+        0.06 ms x1.3 Jobs/TS::JobStep
+          0.05 ms x1.3 Jobs/Write Marshalled
+  0.07 ms x50.2 Runtime/Sched
+==  RBX Worker B busy 2.46 ms/frame
+  20.97 ms x28.4 Runtime/Sleep
+  2.21 ms x38.6 Runtime/Thread (FG)
+    1.40 ms x12.4 Jobs/TS::ArbiterStep
+      0.68 ms x1.4 Jobs/Heartbeat(Heartbeat;Game)
+        0.68 ms x1.4 Jobs/TS::JobStep
+          0.68 ms x1.4 Jobs/Heartbeat
+            0.61 ms x1.2 Heartbeat/RunService.Heartbeat
+              0.55 ms x5.9 Script/Script_Bootstrap
+                0.30 ms x386.7 LuaBridge/$namecall
+      0.31 ms x10.6 Jobs/Simulation(Simulation;Game)
+        0.31 ms x10.6 Jobs/TS::JobStep
+          0.31 ms x10.6 Jobs/Simulation
+            0.20 ms x8.9 Physics/physicsSteppedTotal
+              0.19 ms x15.4 Physics/physicsStepped
+                0.08 ms x2.2 Physics/worldStep
+                0.04 ms x13.8 Physics/notifyMovingAssembliesAndPrimMovementCallbacks
+            0.11 ms x1.2 Physics/gameStepped
+              0.08 ms x0.2 Physics/RunService.PreSimulation
+                0.08 ms x0.4 Script/Script_Bootstrap
+      0.12 ms x0.6 Jobs/RenderJob(PostRender;Game)
+        0.12 ms x0.4 Jobs/TS::JobStep
+          0.04 ms x0.4 MicroProfiler/ThreadLoop
+      0.09 ms x0.5 Jobs/Replicator ProcessPackets(Network_ProcessIncoming;Game)
+        0.09 ms x0.5 Jobs/TS::JobStep
+          0.09 ms x0.5 Jobs/Replicator ProcessPackets
+            0.09 ms x0.5 Network/processPacket
+              0.05 ms x1.1 Script/Script_Bootstrap
+      0.07 ms x0.6 Jobs/Allocate Bandwidth and Run Senders(Network_MegaOutgoing;Game)
+        0.07 ms x0.6 Jobs/TS::JobStep
+          0.07 ms x0.6 Jobs/Allocate Bandwidth and Run Senders
+            0.05 ms x0.6 Network/Dispatch Data Senders
+              0.04 ms x0.6 Systems/waitUntilEmpty
+                0.04 ms x0.6 Systems/process
+                  0.04 ms x0.6 Systems/task()
+      0.05 ms x1.1 Jobs/LuaGc(Default;Game)
+        0.05 ms x1.1 Jobs/TS::JobStep
+    0.49 ms x1.1 Render/CullJob
+      0.47 ms x1.1 Render/VisibleQuery
+        0.39 ms x1.1 Render/queryOcclusion
+    0.05 ms x8.8 Jobs/TS::Reschedule
+  0.13 ms x3.9 Runtime/Thread (BG)
+  0.05 ms x47.9 Runtime/Sched
+==  RBX Worker C busy 1.45 ms/frame
+  21.62 ms x20.3 Runtime/Sleep
+  1.31 ms x25.1 Runtime/Thread (FG)
+    0.53 ms x1.6 Render/CullJob
+      0.52 ms x1.6 Render/VisibleQuery
+        0.47 ms x1.6 Render/queryOcclusion
+    0.35 ms x6.3 Jobs/TS::ArbiterStep
+      0.19 ms x1.4 Jobs/Heartbeat(Heartbeat;Game)
+        0.19 ms x1.3 Jobs/TS::JobStep
+          0.19 ms x1.3 Jobs/Heartbeat
+            0.15 ms x1.1 Heartbeat/RunService.Heartbeat
+              0.10 ms x0.3 Script/Script_Bootstrap
+                0.06 ms x64.1 LuaBridge/$namecall
+      0.04 ms x5.6 Jobs/Simulation(Simulation;Game)
+        0.04 ms x5.6 Jobs/TS::JobStep
+          0.04 ms x5.6 Jobs/Simulation
+  0.06 ms x3.4 Runtime/Thread (BG)
+  0.04 ms x34.5 Runtime/Sched
+==  RBX Worker F busy 1.24 ms/frame
+  21.18 ms x9.7 Runtime/Sleep
+  1.18 ms x9.7 Runtime/Thread (FG)
+    0.43 ms x2.4 Jobs/TS::ArbiterStep
+      0.43 ms x2.4 Jobs/Simulation(Simulation;Game)
+        0.43 ms x2.4 Jobs/TS::JobStep
+          0.43 ms x2.4 Jobs/Simulation
+            0.37 ms x0.6 Physics/gameStepped
+              0.36 ms x0.4 Physics/RunService.PreSimulation
+                0.36 ms x0.5 Script/Script_Bootstrap
+                  0.27 ms x92.0 LuaBridge/$namecall
+            0.05 ms x2.0 Physics/physicsSteppedTotal
+              0.05 ms x2.0 Physics/physicsStepped
+    0.37 ms x1.1 Render/CullJob
+      0.37 ms x1.1 Render/VisibleQuery
+        0.37 ms x1.1 Render/queryOcclusion
+==  RBX Worker D busy 1.23 ms/frame
+  21.19 ms x15.9 Runtime/Sleep
+  1.12 ms x26.4 Runtime/Thread (FG)
+    0.83 ms x10.7 Jobs/TS::ArbiterStep
+      0.39 ms x9.5 Jobs/Simulation(Simulation;Game)
+        0.39 ms x9.5 Jobs/TS::JobStep
+          0.39 ms x9.5 Jobs/Simulation
+            0.23 ms x7.4 Physics/physicsSteppedTotal
+              0.23 ms x10.0 Physics/physicsStepped
+                0.13 ms x2.8 Physics/worldStep
+                  0.07 ms x2.8 Physics/adaptiveUpdateBroadphase
+                  0.05 ms x2.8 Physics/Kernel::stepWorld
+                0.05 ms x1.2 Physics/interpolateNetworkedAssemblies
+            0.15 ms x2.1 Physics/gameStepped
+              0.13 ms x0.2 Physics/RunService.PreSimulation
+                0.13 ms x0.4 Script/Script_Bootstrap
+      0.24 ms x0.7 Jobs/Heartbeat(Heartbeat;Game)
+        0.24 ms x0.7 Jobs/TS::JobStep
+          0.24 ms x0.7 Jobs/Heartbeat
+            0.20 ms x0.6 Heartbeat/RunService.Heartbeat
+              0.17 ms x5.2 Script/Script_Bootstrap
+                0.10 ms x122.0 LuaBridge/$namecall
+      0.06 ms x0.8 Jobs/LuaGc(Default;Game)
+        0.06 ms x0.8 Jobs/TS::JobStep
+          0.06 ms x0.4 Script/GC
+      0.05 ms x0.8 Jobs/Replicator ProcessPackets(Network_ProcessIncoming;Game)
+        0.05 ms x0.8 Jobs/TS::JobStep
+          0.05 ms x0.8 Jobs/Replicator ProcessPackets
+            0.05 ms x0.4 Network/processPacket
+    0.10 ms x0.6 Render/CullJob
+      0.10 ms x0.6 Render/VisibleQuery
+        0.10 ms x0.6 Render/queryOcclusion
+==  RBX Worker E busy 0.81 ms/frame
+  21.61 ms x14.6 Runtime/Sleep
+  0.72 ms x17.2 Runtime/Thread (FG)
+    0.56 ms x6.4 Jobs/TS::ArbiterStep
+      0.23 ms x5.9 Jobs/Simulation(Simulation;Game)
+        0.23 ms x5.9 Jobs/TS::JobStep
+          0.23 ms x5.9 Jobs/Simulation
+            0.21 ms x1.5 Physics/gameStepped
+              0.18 ms x0.4 Physics/RunService.PreSimulation
+                0.18 ms x0.6 Script/Script_Bootstrap
+      0.22 ms x0.6 Jobs/Replicator ProcessPackets(Network_ProcessIncoming;Game)
+        0.22 ms x0.6 Jobs/TS::JobStep
+          0.22 ms x0.6 Jobs/Replicator ProcessPackets
+            0.21 ms x1.4 Network/processPacket
+              0.12 ms x4.7 Script/Script_Bootstrap
+                0.07 ms x28.1 LuaBridge/$newindex
+==  RBX Worker G busy 0.45 ms/frame
+  21.97 ms x8.9 Runtime/Sleep
+  0.36 ms x10.1 Runtime/Thread (FG)
+    0.14 ms x0.1 Render/CullJob
+      0.14 ms x0.1 Render/VisibleQuery
+        0.14 ms x0.1 Render/queryOcclusion
+    0.11 ms x3.9 Jobs/TS::ArbiterStep
+      0.07 ms x3.9 Jobs/Simulation(Simulation;Game)
+        0.07 ms x3.9 Jobs/TS::JobStep
+          0.07 ms x3.9 Jobs/Simulation
+            0.06 ms x3.7 Physics/physicsSteppedTotal
+              0.06 ms x3.7 Physics/physicsStepped
+==  RBX Worker I busy 0.21 ms/frame
+  21.71 ms x4.9 Runtime/Sleep
+  0.18 ms x4.9 Runtime/Thread (FG)
+    0.17 ms x1.9 Jobs/TS::ArbiterStep
+      0.13 ms x0.1 Jobs/Heartbeat(Heartbeat;Game)
+        0.13 ms x0.1 Jobs/TS::JobStep
+          0.13 ms x0.1 Jobs/Heartbeat
+            0.11 ms x0.1 Heartbeat/RunService.Heartbeat
+              0.09 ms x1.8 Script/Script_Bootstrap
+                0.06 ms x76.4 LuaBridge/$namecall
+==  RBX Worker H busy 0.21 ms/frame
+  21.93 ms x6.9 Runtime/Sleep
+  0.17 ms x10.5 Runtime/Thread (FG)
+    0.11 ms x4.3 Jobs/TS::ArbiterStep
+      0.08 ms x4.3 Jobs/Simulation(Simulation;Game)
+        0.08 ms x4.3 Jobs/TS::JobStep
+          0.08 ms x4.3 Jobs/Simulation
+            0.05 ms x0.1 Physics/gameStepped
+              0.05 ms x0.1 Physics/RunService.PreSimulation
+                0.05 ms x0.1 Script/Script_Bootstrap
+==  RBX Worker K busy 0.19 ms/frame
+  21.73 ms x2.3 Runtime/Sleep
+  0.18 ms x1.9 Runtime/Thread (FG)
+    0.17 ms x0.6 Jobs/TS::ArbiterStep
+      0.12 ms x0.1 Jobs/Heartbeat(Heartbeat;Game)
+        0.12 ms x0.1 Jobs/TS::JobStep
+          0.12 ms x0.1 Jobs/Heartbeat
+            0.12 ms x0.1 Heartbeat/RunService.Heartbeat
+              0.12 ms x0.3 Script/Script_Bootstrap
+                0.07 ms x67.4 LuaBridge/$namecall
+== FMOD stream thread busy 0.15 ms/frame
+  0.15 ms x2.2 Sound/FMOD::updateStreams
+==  RBX Worker J busy 0.08 ms/frame
+  22.47 ms x4.1 Runtime/Sleep
+  0.05 ms x3.5 Runtime/Thread (FG)
+== RBX IoEvLoop 0 busy 0.07 ms/frame
+  0.07 ms x29.6 RbxTransport/BasePacketSender.processPendingTx
+== FMOD mixer thread busy 0.04 ms/frame
+  0.04 ms x1.1 Sound/FMOD::Output::mix

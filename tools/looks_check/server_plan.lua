@@ -3,7 +3,9 @@
 -- planes; each skin on all planes), "trails", "rares" (each Rare, then Galaxy alone / Circuit Trace alone / both), "under" (each Rare, then nothing / Chrome / Galaxy / Lava / Graffiti three times round), or "ab" (nothing / Confetti / Circuit Trace / all dressed / Galaxy + Circuit
 -- Trace, switched every 13 s, four times round: the fair frame-rate comparison), "baseline" (each plane's own looks for
 -- two minutes, then every heavy trail and the two heaviest skins weighed one by one) or "worst" (attribute ClaudeWorst
--- "skin|trail" on all 12 for two minutes, then own looks and worst case switched every 20 s). ClaudeBase offsets the step numbers.
+-- "skin|trail" on all 12 for two minutes, then own looks and worst case switched every 20 s) or "profile" (own looks, three heavy, worst,
+-- twice round, then own looks for four minutes: for .planning/engine-research/) or "tiers" (bots dressed
+-- as regular, experienced and ace pilots really are, twice round). ClaudeBase offsets the step numbers.
 -- Runs the timeline. Every plane's Skin and Trail attributes are forced per segment (test rigging only:
 -- the server's own hit shapes do not follow), re-applied for respawned planes. Pauses outside the ACTIVE phase.
 if workspace:GetAttribute("ClaudeRun") then return "already running" end
@@ -68,18 +70,45 @@ if PART == "baseline" then
 		add("trail " .. id, "trail", 3, 11, "", function() return nil, id end)
 	end
 	for _, id in { "dragon", "phantom" } do add("skin " .. id, "skin", 5, 15, "", function() return id, nil end) end
-elseif PART == "worst" then
+elseif PART == "worst" or PART == "profile" then
 	local skin, trail = unpack(string.split(workspace:GetAttribute("ClaudeWorst"), "|"))
 	local worst = function() return skin, trail end
 	-- a room that could really happen: three bots in a Mythical or Legendary with its own heavy trail, the rest as they came
 	local HEAVY = { [2] = { "pixel_invader", "pixel_burst" }, [3] = { "phantom", "spirit_wake" }, [4] = { "dragon", "dragon_embers" } }
 	local three = function(i, plane) if HEAVY[i] then return HEAVY[i][1], HEAVY[i][2] end return ownLooks(i, plane) end
+	if PART == "profile" then -- for reading the MicroProfiler: a normal room, three heavy planes, the worst room, twice round
+		for round = 1, 2 do
+			add("own", "own", 4, 40, "", ownLooks)
+			add("three heavy", "mixed", 6, 26, "", three)
+			add("worst", "mixed", 6, 26, "", worst)
+		end
+		add("own long", "own", 4, 240, "", ownLooks)
+	else
 	for round = 1, 2 do add("worst", "mixed", 6, 47, "", worst) end
 	for round = 1, 2 do
 		add("AB own", "own", 4, 16, "", ownLooks)
 		add("AB three heavy", "mixed", 4, 16, "", three)
 	end
 	for _, id in { "shard_dust", "rocket_smoke", "spirit_wake", "volcano", "doodle_line", "coin_spray", "dragon_embers" } do add("trail " .. id, "trail", 3, 11, "", function() return nil, id end) end
+	end
+end
+if PART == "tiers" then -- the room a good player really meets: bots dress by skill (LooksRules.botLooks), same looks every run
+	local Looks = require(game.ReplicatedStorage.FlyFightPaper.Shared.LooksRules)
+	local function tier(name)
+		local dice, worn = Random.new(7), {}
+		return function(i, plane)
+			if plane:GetAttribute("ControllerType") == "human" then return ownLooks(i, plane) end
+			local w = worn[plane.Name]
+			if not w then w = { Looks.botLooks(name, function(n) return dice:NextInteger(1, n) end) }; worn[plane.Name] = w end
+			return w[1], w[2]
+		end
+	end
+	local regular, experienced, ace = tier("regular"), tier("experienced"), tier("ace")
+	for round = 1, 2 do
+		add("regular", "mixed", 6, 22, "", regular)
+		add("experienced", "mixed", 6, 30, "", experienced)
+		add("ace", "mixed", 6, 30, "", ace)
+	end
 end
 local base = workspace:GetAttribute("ClaudeBase") or 0
 
