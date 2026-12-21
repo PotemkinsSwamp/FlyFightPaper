@@ -147,7 +147,7 @@ local Shredder=require(Root.Trial.ShredderFlight)'''),
     anchor='    items, skinsByTier, soldTrails = freeze(byID), freeze(byTier), freeze(trails)'
     patch('LooksRules','achievement="ink_rush"',[
         (anchor,'''    local strips={id="trail_ink",name="Paper Scraps",kind="trail",tier="legendary",
-        sold=false,source="Inkstorm",achievement="ink_rush"}
+        sold=false,source="Paper Slicer",achievement="ink_rush"}
     assert(not byID[strips.id])
     table.insert(raw.trails,{id=strips.id,name=strips.name,tier=strips.tier,sold=false})
     byID[strips.id]=strips
@@ -155,7 +155,7 @@ local Shredder=require(Root.Trial.ShredderFlight)'''),
         ('if item.passStage then return 0 end','if item.passStage or item.achievement then return 0 end')])
     patch('LooksRules','achievement="ink_legend"',[
         (anchor,'''    local skin={id="skin_ink",name="Paper Shredder",kind="skin",tier="legendary",
-        sold=false,source="Eclipse Reaper",achievement="ink_legend",matchingTrail="trail_ink"}
+        sold=false,source="Master Shredder",achievement="ink_legend",matchingTrail="trail_ink"}
     assert(not byID[skin.id])
     table.insert(raw.skins,{id=skin.id,name=skin.name,tier=skin.tier})
     byID[skin.id]=skin
@@ -198,7 +198,7 @@ local Shredder=require(Root.Trial.ShredderFlight)'''),
         return code.replace(index+'\n',index+'\n'+rows)
     splice("HangarCustomize",binder)
     patch("HangarCustomize",'name="Cut to Pieces"',[
-        ('    {id="oof",name="Oof!"','''    {id="cut_to_pieces",name="Cut to Pieces",source="Eclipse Reaper",note="Steel rollers grab the plane and shred it."},
+        ('    {id="oof",name="Oof!"','''    {id="cut_to_pieces",name="Cut to Pieces",source="Master Shredder",note="Steel rollers grab the plane and shred it."},
     {id="oof",name="Oof!"'''),
         ('if fold and not secret then','''if chosen=="skin_ink" then
             note=if owned then "Includes Cut to Pieces. Choose it in Fold Effects." else "5,000 folds and 75 matches with 15+ folds. Includes Cut to Pieces."
@@ -214,9 +214,9 @@ local Shredder=require(Root.Trial.ShredderFlight)'''),
                 tilt=-.26
             elseif id=="oof" then
                 local poseTime''')])
-    patch('HangarCustomize','label="Earn Inkstorm"',[
+    patch('HangarCustomize','Pair with Paper Shredder for printed scraps.',[
         ('        elseif selected.passStage then', '''        elseif selected.achievement=="ink_rush" then
-            label="Earn Inkstorm"
+            label="Earn Paper Slicer"
             note="Fold 2,500 planes. Get 10+ folds in 25 matches."
         elseif selected.passStage then'''),
         ('            action("WearLook",worn and', '''            if selected.achievement=="ink_rush" then
@@ -225,7 +225,7 @@ local Shredder=require(Root.Trial.ShredderFlight)'''),
             action("WearLook",worn and''')])
     patch('HangarCustomize','selected.achievement=="ink_legend"',[
         ('        elseif selected.achievement=="ink_rush" then','''        elseif selected.achievement=="ink_legend" then
-            label="Earn Eclipse Reaper"
+            label="Earn Master Shredder"
             note="Fold 5,000 planes. Get 15+ folds in 75 matches."
         elseif selected.achievement=="ink_rush" then''')])
     return raw

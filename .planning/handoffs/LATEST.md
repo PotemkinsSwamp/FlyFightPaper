@@ -1,6 +1,8 @@
 # Latest FlyFightPaper handoffs
 
-START HERE for [ThreeMaps pre-beta refresh](handoff-2026-12-21-update-one-lane-beta-rendering.md).
+START HERE for [Career set previews](handoff-2026-12-21-update-one-lane-career-previews.md).
+
+Previous [ThreeMaps pre-beta refresh](handoff-2026-12-21-update-one-lane-beta-rendering.md).
 
 Previous [Event Horizon Looks prints](handoff-2026-12-21-update-one-lane-horizon-prints.md).
 

@@ -210,6 +210,23 @@ def ice(s):
     return one(s,'\t\t\tr.static=not release and scale==1\n\t\tend','\t\t\tr.static=not release and scale==1\n\t\tend\n        Thrift.flush(false)')
 
 
+def career_pages(raw):
+    """Keep the same achievement IDs in earlier exports and their Looks labels."""
+    from town_sync import replace
+    edits=[]
+    for dest,entry in inspect_place(raw)[0].items():
+        name=short(dest)
+        if name in ('trial/Achievements','client/AwardBoard','client/RewardScene'):
+            updated=clean((HERE.parent/(name.split('/')[-1]+'.luau')).read_text(encoding='utf8'))
+        elif name in ('client/HangarCustomize','shared/LooksRules'):
+            updated=entry.text.replace('Inkstorm','Paper Slicer').replace('Eclipse Reaper','Master Shredder')
+        else:
+            continue
+        if updated!=entry.text:
+            edits.append((*entry.span,source(updated)))
+    return replace(raw,edits) if edits else raw
+
+
 def apply(raw):
     from town_sync import town,replace,lab_board
     old,new=archive(CLICK_FIXES),archive(BASE)
@@ -228,7 +245,7 @@ def apply(raw):
             previous=archive('2e26e884c14aae75172f7f8ee7d63b9c7ca73062')[music]
             updated=combine('client/Audio',track.text,previous,new[music])
             raw=replace(raw,[(*track.span,source(updated))])
-        return lab_board(raw)
+        return career_pages(lab_board(raw))
     edits=[]
     for path,b in sorted(new.items()):
         if old.get(path)==b:continue
@@ -247,7 +264,7 @@ def apply(raw):
         path='src/generated/Gameplay.luau'
         text=update_world(short(dest),entry.text,old[path],new[path])
         if text!=entry.text:edits.append((*entry.span,source(text)))
-    out=lab_board(town(replace(raw,edits)))
+    out=career_pages(lab_board(town(replace(raw,edits))))
     saved,_=inspect_place(out)
     for path in new:
         if path.startswith('tests/'):assert saved[key(path)].text==new[path],path

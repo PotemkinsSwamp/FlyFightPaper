@@ -1,5 +1,7 @@
 # Playtests
 
+- [2026-12-21 Career set previews in ThreeMaps](2026-12-21-career-previews.md)
+
 - [2026-12-21 ThreeMaps rendering and pre-beta comparison](2026-12-21-beta-rendering.md)
 
 - [2026-12-20 Event Horizon in ThreeMaps](2026-12-20-event-horizon.md)

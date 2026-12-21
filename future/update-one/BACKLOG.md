@@ -21,8 +21,11 @@ Start with the [milestone lineup](TOYBOX-PROPOSAL.md), [current sheet](album/Mil
 
 ### 03 | Add a few map achievements
 
-- [x] Award [Paper Scraps](paper-shredder/README.md#inkstorm-trail) for Inkstorm.
-- [x] Equip [Paper Shredder](paper-shredder/README.md#full-flight) through Looks and grant it with Eclipse Reaper.
+- [x] Link all three [career sets](ACHIEVEMENTS.md#career-goals). Preview the nine Looks rewards from their achievement cards before or after unlocking them.
+- [ ] Review the new Shredder titles and preview page with Alan.
+
+- [x] Award [Paper Scraps](paper-shredder/README.md#paper-slicer-trail) for Paper Slicer.
+- [x] Equip [Paper Shredder](paper-shredder/README.md#full-flight) through Looks and grant it with Master Shredder.
 - [x] Unlock [Cut to Pieces](fold-effects/README.md#cut-to-pieces) with the skin, select it independently and upload all three [Looks prints](paper-shredder/README.md#looks-images).
 - [ ] Review the scoring sound and confirm the final tier.
 

@@ -69,6 +69,43 @@ local function row(n,key)
     assert(list:GetAttribute("Row")==n,"Expected row "..n.." got "..tostring(list:GetAttribute("Row")))
 end
 row(1)
+-- These are real button presses with a normal locked account. The viewer
+-- must start one scene, replace it on a tab change and release it on Back.
+local function live()
+    local cover=gui.MyProfile.Cover
+    local view=assert(cover:FindFirstChild("LivePrize",true))
+    local untilReady=os.clock()+12
+    repeat task.wait(.05) until view.Visible or not view.Parent or os.clock()>untilReady
+    assert(view.Parent and view.Visible and view.CurrentCamera,"Missing live reward")
+    local count=0
+    for _,obj in cover:GetDescendants() do
+        if obj.Name=="LivePrize" then count+=1 end
+    end
+    assert(count==1,"Multiple reward scenes")
+    return view
+end
+tap("Skin sets","Award_ink_legend")
+row(10)
+for _,set in {"ink","crown","nova"} do
+    tap("Preview_"..set.."_legend","View1")
+    local last=live()
+    for i=2,3 do
+        tap("View"..i,"LiveScene")
+        assert(not last.Parent,"Retained previous viewport")
+        last=live()
+    end
+    tap("Back","TitleList")
+    assert(not last.Parent and not gui.MyProfile.Cover:FindFirstChild("RewardSet",true))
+    row(10)
+end
+tap("Trails","Award_ink_rush")
+row(9)
+tap("Preview_ink_rush","View2")
+live()
+tap("Back","TitleList")
+row(9)
+tap("Jump","Award_wings")
+row(1)
 for i=2,4 do tap("Down >","Award_wings") row(i) end
 tap("Jump","Award_air_mail") row(5)
 tap("Down >","Award_storm_chaser") row(6)

@@ -6,7 +6,7 @@ The [measured](measure.html) wing and [complete plane](full.html) use the [appro
 
 ## Full flight
 
-In Hangar > Customize > Looks, equip Paper Shredder under Skins and Paper Scraps under Trails on the same loadout. Both are Legendary in this trial. The [achievement rules](../ACHIEVEMENTS.md#career-goals) restore both rewards for Eclipse Reaper. The all-unlocked Studio account can try the pair immediately. No developer overlay or forced trail. Ownership unlocks Cut to Pieces under Fold Effects. Equip it on any skin or take it off to return to Classic. The scoring sound still belongs to the skin.
+In Hangar > Customize > Looks, equip Paper Shredder under Skins and Paper Scraps under Trails on the same loadout. Both are Legendary in this trial. The [achievement rules](../ACHIEVEMENTS.md#career-goals) restore both rewards for Master Shredder. The all-unlocked Studio account can try the pair immediately. No developer overlay or forced trail. Ownership unlocks Cut to Pieces under Fold Effects. Equip it on any skin or take it off to return to Classic. The scoring sound still belongs to the skin.
 
 ## Looks images
 
@@ -16,7 +16,7 @@ The [binder](integrate.py) connects the [skin](Flight.luau) to SkinFit and SkinS
 
 After equipping and joining, run `python -B future/update-one/paper-shredder/preview.py --fly` to verify the real hull weld. Only add `--hear` for an audio check. Return to the main menu before using `--check` for a separate close-up study.
 
-## Inkstorm trail
+## Paper Slicer trail
 
 Paper Scraps works on any skin. On its own it has short, uneven cuts, creases and torn wing tips in plain paper. Only the paired skin can color them. Each active sheet uses the same 180 triangles as the original print sample. The narrow gaps between chips have zero drawing area. Each chip gets its own launch direction, drag, roll and fading size. The wake follows the exhaust through turns. The [checks](FeedChecks.luau) examine the faces between adjacent chips during a bank.
 

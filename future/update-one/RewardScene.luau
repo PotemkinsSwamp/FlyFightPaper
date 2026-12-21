@@ -170,6 +170,8 @@ local function plane(s,row)
         s.step=function(t)
             if t-last>3.42 then demo.replay() last=t end
             demo.step()
+            -- Leave a margin below the near corner of the chessboard.
+            if row.career and row.id=="royal_stamp" then cam.FieldOfView=46 end
         end
         return
     end
@@ -190,7 +192,23 @@ local function plane(s,row)
         local target=center.Position
         local distance=unit*1.91
         if motion then motion(t) end
-        if s.effect then
+        if row.career and s.effect then
+            -- A broadside view gives the plume the full width of the photo.
+            -- Scraps settle much earlier than the two long spectral trails.
+            local short=trail=="trail_ink"
+            local length=if short then 16 else s.effect.length
+            local nose=center.Position.Z-size.Z*.5
+            local extent=s.effect.tail.Z+length-nose
+            target=V(0,center.Position.Y-.7,nose+.49*extent)
+            angle=-1.52+.17*math.sin(.84*t)
+            roll=.075+.046*math.sin(1.05*t)
+            tilt=.58+.13*math.cos(.93*t)
+            distance=math.max(unit*1.69,extent*1.02)
+        elseif row.career then
+            angle=t*.57+1.74
+            tilt=.81+.23*math.cos(1.04*t)
+            distance=unit*1.71
+        elseif s.effect then
             local first=row.id=="toybox_rush_hour"
             local show=if first then 1 else .5-.5*math.cos(t*1.15)
             local reach=s.effect.tail.Z+s.effect.length-target.Z

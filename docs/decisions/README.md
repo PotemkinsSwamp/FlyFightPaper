@@ -1,5 +1,7 @@
 # Decisions
 
+- [2026-12-21 Paper Shredder achievement titles](2026-12-21-career-previews.md)
+
 - [2026-12-21 Refresh ThreeMaps and reuse pre-beta optimizations](2026-12-21-beta-rendering.md)
 
 - [2026-12-20 Event Horizon](2026-12-20-event-horizon.md)

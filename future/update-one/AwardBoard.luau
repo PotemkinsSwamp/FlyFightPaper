@@ -14,21 +14,170 @@ local art={
 local function count(value)
     return (tostring(value):reverse():gsub("(%d%d%d)","%1,"):reverse():gsub("^,",""))
 end
-local function careerCard(card,row,awards,word,earned)
-    local ink=earned and green or blue
-    word(card,row.title,38,row.fold and 30 or 42,439,62,53,nil,ink)
-    local ribbon=UI.image(card,"Prize",A.mainmenu.cardWhite,37,row.fold and 94 or 114,441,row.fold and 88 or 62)
-    ribbon.ScaleType=Enum.ScaleType.Crop
-    ribbon.ImageColor3=Color3.fromHex("FFDF8B")
-    if row.fold then
-        word(ribbon,row.item.." skin",12,2,417,42,36,nil,Color3.fromHex("563114"))
-        word(ribbon,"+ "..row.fold.." fold effect",12,43,417,40,33,nil,Color3.fromHex("563114"))
+-- Use the same nine prints as Looks. Only the open page owns a live scene.
+local Card=require(script.Parent.PilotCard)
+local effects={ink="cut_to_pieces",crown="royal_stamp",nova="singularity"}
+local sets={}
+for _,goal in goals.rows do
+    if goal.look then
+        local key=goal.prize:match("^%a+_(%w+)$")
+        if effects[key] then
+            local set=sets[key] or {}
+            sets[key]=set
+            if goal.fold then
+                set[1]={id=goal.prize,name=goal.item,kind="Skin",goal=goal}
+                set[3]={id=effects[key],name=goal.fold,kind="Fold effect",goal=goal}
+            else
+                set[2]={id=goal.prize,name=goal.item,kind="Trail",goal=goal}
+            end
+        end
+    end
+end
+local function printArt(parent,id,x,y,w,h)
+    local asset,offset,size=require(script.Parent.HangarCustomize).foldPrint(id)
+    local picture=UI.image(parent,"Print",assert(asset,id),x,y,w,h)
+    picture.ImageRectOffset,picture.ImageRectSize=offset,size
+    return picture
+end
+local function progress(parent,row,awards,word,y,x,w,sz)
+    for i,r in {{row.task,row.key,row.goal},{row.feat,row.stat,row.times}} do
+        local n=math.min(awards.counts[r[2]] or 0,r[3])
+        local at=y+(i-1)*(sz+7)
+        word(parent,r[1],x,at,w*.62,sz+5,sz,Enum.TextXAlignment.Left)
+        word(parent,if n==r[3] then "Done!" else count(n).." / "..count(r[3]),x+w*.63,at,w*.37,sz+5,sz,Enum.TextXAlignment.Right,if n==r[3] then green else blue)
+    end
+end
+
+local function viewer(parent,list,awards,word,strip)
+    local stage,stop,current,owner
+    local function clear()
+        current=nil
+        if stop then stop() stop=nil end
+        if stage then stage:Destroy() stage=nil end
+    end
+    local function close()
+        clear()
+        list.Visible=true
+        if owner and owner.Parent and game.GuiService.SelectedObject then game.GuiService.SelectedObject=owner end
+        owner=nil
+    end
+    local cover=parent:FindFirstAncestor("Cover")
+    local watch=cover:GetPropertyChangedSignal("Visible"):Connect(function()
+        if stage and not cover.Visible then close() end
+    end)
+    parent.Destroying:Connect(function() watch:Disconnect() clear() end)
+    local function open(set,index,button)
+        clear()
+        owner=button
+        list.Visible=false
+        stage=Card.frame(parent,"RewardSet",0,0,1920,1080)
+        local back=strip(stage,"Back",164,118,306,104,"blue",close)
+        local title=Card.paper(stage,"Title","strip",494,116,1256,105)
+        word(title,set[1].name.." set",61,9,1134,83,62,nil,blue)
+        -- Reuse the sliced Flight Pass photo paper so the deckled edge stays crisp.
+        local mount=UI.image(stage,"PhotoMount","rbxassetid://102994302314911",161,230,1017,644)
+        mount.ScaleType=Enum.ScaleType.Slice
+        mount.SliceCenter=Rect.new(48,64,422,364)
+        mount.SliceScale=.8
+        local edge=Card.frame(mount,"InkBorder",39,47,939,491)
+        edge.BackgroundColor3=Color3.fromRGB(35,33,46)
+        edge.BackgroundTransparency=0
+        edge.BorderSizePixel=0
+        local window=Card.frame(edge,"Window",6,6,927,479)
+        window.ClipsDescendants=true
+        UI.flightBackdrop(window,"FlightLab",0,0,927,479)
+        UI.image(mount,"Pin",A.hud.pinRed,481,8,54,52)
+        local caption=word(mount,"",47,545,923,64,48,nil,blue)
+        local ticket=Card.paper(stage,"Source","strip",164,880,1585,87)
+        local detail=word(ticket,"",64,6,1457,73,43,nil,blue)
+        local buttons={}
+        local activePage=stage
+        local function play(i)
+            if stage~=activePage then return end
+            if stop then stop() stop=nil end
+            if current then current:Destroy() end
+            local host=Card.frame(window,"LiveScene",0,0,927,479)
+            current=host
+            local item=set[i]
+            local g=item.goal
+            local earned=awards.earned[g.id]
+            for k,b in buttons do b.ImageColor3=if k==i then Color3.fromHex("FFDD79") else cream end
+            caption.Text=item.name
+            local rule
+            if g.key=="careerFolds" then
+                rule="Fold "..count(g.goal).." planes and get "..(if g.stat=="tenFolds" then "10" else "15").."+ folds in "..g.times.." matches."
+            elseif g.key=="careerWins" then
+                rule="Win "..count(g.goal).." matches, including "..g.times.." free-for-alls."
+            else
+                rule="Finish "..count(g.goal).." matches and get "..(if g.stat=="streakFive" then "a 5" else "an 8").."-fold streak in "..g.times.." of them."
+            end
+            detail.Text=if earned then "Earned with "..g.title.."   /   Equip in Looks" else g.title.."   /   "..rule
+            local still=printArt(host,item.id,164,90,600,300)
+            local row={label=item.kind,id=item.id,career=true}
+            if i==2 then row.id=set[1].id row.bundle=item.id end
+            local scene=require(script.Parent.RewardScene)
+            if host~=current then return end
+            stop=scene.open(host,row,function(ok)
+                if host~=current then return end
+                still.Visible=not ok
+                if not ok then caption.Text=item.name.."   /   Preview unavailable" end
+            end)
+        end
+        for k,item in set do
+            local b=Instance.new("ImageButton")
+            b.Name="View"..k
+            b.BackgroundTransparency=1
+            b.Image=A.mainmenu.cardWhite
+            b.ScaleType=Enum.ScaleType.Crop
+            b.Position=UDim2.fromOffset(1204,244+(k-1)*213)
+            b.Size=UDim2.fromOffset(550,197)
+            b.Parent=stage
+            buttons[k]=b
+            printArt(b,item.id,23,46,210,105)
+            word(b,item.kind,237,34,291,50,39,nil,blue)
+            word(b,item.name,229,86,304,65,49)
+            b.Activated:Connect(function() play(k) end)
+        end
+        if game.GuiService.SelectedObject then game.GuiService.SelectedObject=back end
+        play(index)
+    end
+    return open
+end
+
+local function lookCard(card,row,awards,word,strip,earned,open)
+    local set=sets[row.prize:match("^%a+_(%w+)$")]
+    local skin=row.fold~=nil
+    word(card,row.title,31,39,445,56,49,nil,earned and green or blue)
+    if skin then
+        printArt(card,row.prize,36,99,210,105)
+        printArt(card,set[3].id,261,99,210,105)
+        word(card,row.item,21,204,236,43,36)
+        word(card,row.fold,255,204,230,43,36)
     else
-        word(ribbon,(row.look and row.place.."  /  " or "Planned  /  ")..row.item,14,6,413,48,38,nil,Color3.fromHex("563114"))
+        printArt(card,row.prize,144,96,220,110)
+        word(card,row.item,30,204,447,43,39)
     end
     if earned then
+        word(card,"Earned!  Equip in Looks",35,262,437,61,38,nil,green)
+    else
+        progress(card,row,awards,word,251,36,435,35)
+    end
+    local b
+    b=strip(card,"Preview",earned and 27 or 102,345,earned and 206 or 305,77,"blue",function()
+        open(set,if skin then 1 else 2,b)
+    end)
+    b.Name="Preview_"..row.id
+end
+
+local function careerCard(card,row,awards,word,earned)
+    word(card,row.title,38,42,439,62,53,nil,earned and green or blue)
+    local ribbon=UI.image(card,"Prize",A.mainmenu.cardWhite,37,114,441,62)
+    ribbon.ScaleType=Enum.ScaleType.Crop
+    ribbon.ImageColor3=Color3.fromHex("FFDF8B")
+    word(ribbon,"Planned  /  "..row.item,14,6,413,48,38,nil,Color3.fromHex("563114"))
+    if earned then
         word(card,"Title earned!",45,198,425,60,48,nil,green)
-        word(card,row.fold and "Equip separately in Looks" or row.look and "Equip in Looks > "..row.place.."s" or "Cosmetic reserved",45,254,425,50,37)
+        word(card,"Cosmetic reserved",45,254,425,50,37)
         return
     end
     local function requirement(y,taskName,key,target)
@@ -71,7 +220,7 @@ local chapters={
     {5,"Career goals","Desk"},{6,"Career goals","Hangar"},
     {7,"Career goals","Trails"},{8,"Career goals","Skins"},
 }
-local function drawRow(holder,group,awards,word,strip,seen,wear,dev,unseen)
+local function drawRow(holder,group,awards,word,strip,seen,wear,dev,unseen,open)
     local career=group>4
     local entries={}
     for i,row in goals.rows do
@@ -89,7 +238,8 @@ local function drawRow(holder,group,awards,word,strip,seen,wear,dev,unseen)
         card.ImageColor3=earned and mint or (mystery and Color3.fromHex("BCDFFA") or cream)
         UI.image(card,"Pin",A.hud.pinRed,w/2-19,9,37,37).ZIndex=4
         if career then
-            if row.bonus then bonusCard(card,row,awards,word,earned) else careerCard(card,row,awards,word,earned) end
+            if row.look then lookCard(card,row,awards,word,strip,earned,open)
+            elseif row.bonus then bonusCard(card,row,awards,word,earned) else careerCard(card,row,awards,word,earned) end
         else
             local symbol=UI.image(card,"Illustration",art[index] or A.results.goldStar,w/2-56,48,112,106,-7)
             symbol.ScaleType=Enum.ScaleType.Fit
@@ -122,7 +272,10 @@ local function drawRow(holder,group,awards,word,strip,seen,wear,dev,unseen)
                 if not career then word(card,"New!",w-97,54,70,48,35,nil,green) end
                 table.insert(unseen,row.id)
             end
-            strip(card,worn and "Remove title" or "Wear title",career and 76 or 26,career and 318 or 285,career and 363 or w-52,career and 92 or 81,worn and "yellow" or "green",function()
+            local x,y,bw,bh=26,285,w-52,81
+            if row.look then x,y,bw,bh=235,345,248,77
+            elseif career then x,y,bw,bh=76,318,363,92 end
+            strip(card,worn and "Remove title" or "Wear title",x,y,bw,bh,worn and "yellow" or "green",function()
                 wear(worn and "" or row.id,group)
             end)
         elseif not career then
@@ -167,6 +320,9 @@ local function drawAlbum(holder,section,awards,entries,Card,word,note)
 end
 
 return function(page,awards,selected,go,word,strip,note,newGroups,seen,wear)
+    local body=page
+    page=Card.frame(body,"GoalList",0,0,1920,1080)
+    local open=viewer(body,page,awards,word,strip)
     local group=selected or 1
     local album=group=="album"
     local dev=game.Players.LocalPlayer:GetAttribute("DevAll")
@@ -211,7 +367,6 @@ return function(page,awards,selected,go,word,strip,note,newGroups,seen,wear)
     roll.ScrollingDirection=Enum.ScrollingDirection.Y
     roll.ElasticBehavior=Enum.ElasticBehavior.Never
     roll.Parent=page
-    local Card=require(script.Parent.PilotCard)
     local first=1
     local unread={}
     for i,chapter in sections do
@@ -228,7 +383,7 @@ return function(page,awards,selected,go,word,strip,note,newGroups,seen,wear)
         if album then
             drawAlbum(holder,chapter,awards,entries,Card,word,note)
         else
-            drawRow(holder,chapter[1],awards,word,strip,seen,wear,dev,list)
+            drawRow(holder,chapter[1],awards,word,strip,seen,wear,dev,list,open)
         end
     end
     local at=first
@@ -236,6 +391,13 @@ return function(page,awards,selected,go,word,strip,note,newGroups,seen,wear)
         if roll.AbsoluteCanvasSize.Y<=0 then return end
         local y=roll.AbsoluteCanvasSize.Y/#sections*(math.clamp(n,1,#sections)-1)
         roll.CanvasPosition=Vector2.new(0,y)
+    end
+    if not album then
+        for i,chapter in chapters do
+            local section=roll["Section_"..chapter[1]]
+            local target=if i==10 then 9 else 10
+            strip(section,if i==10 then "Trails" else "Skin sets",1285,8,292,95,"green",function() jump(target) end)
+        end
     end
     local prev=strip(page,"< Up",162,852,352,103,"blue",function() jump(at-1) end)
     local pageLabel=note(page,"",530,856,387,94,cream,43)
