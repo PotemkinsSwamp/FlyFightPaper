@@ -6,8 +6,8 @@
 
 ★ START HERE (marketing): the approach to getting players waits on Alan. TikTok and Moments are read and seven TikTok creators picked by real views ([page](../../docs/research/TIKTOK-AND-MOMENTS-2026-12-16.md)). Next: his answer on one "In this Roblox game you..." rough from film we have, script first. The three clips are final; Street Race goes on the page with its own song, uploaded by him once the game is public. Holds: uploads, posting or sending, money, other downloads, main-place saves.
 
-★ START HERE (Steam): [the game speaks four languages, painted words too](handoff-2026-12-21-0155-steam-lane-painted-words-done-in-four-languages-last-texts-next.md). Next: `WORDS=ru python tests/play/crawl.py` lists the texts still in English; give them words, then look at the pages not seen yet in the four languages. Alan's copy is up to date (build 366). **Ruled after that handoff:** the pictures drawn per language [stay for now](../../docs/decisions/2026-12-21-steam-everything-is-translated.md); for new ones, one copy without words plus text. Holds: money, accounts, publishing, other downloads, the Roblox game and place, a window on his screen, Windows' protections, any change to the fog's look.
-Previous (Steam): [the 01:35 checkpoint](handoff-2026-12-21-0135-steam-lane-painted-words-being-redrawn-in-four-languages.md)
+★ START HERE (Steam): [the languages are finished, the pictures take 1.9 GB instead of 4.7](handoff-2026-12-21-0400-steam-lane-languages-finished-pictures-shrunk.md). Next: play-test Update 1's parts as a player (breaking meteors and snowballs, the map vote at the desk, the album, Prestige, the pass rewards). Alan's copy is up to date (build 369). Holds: money, accounts, publishing, other downloads, the Roblox game and place, a window on his screen, Windows' protections, any change to the fog, newer beta work into Steam
+Previous (Steam): [painted words in four languages](handoff-2026-12-21-0155-steam-lane-painted-words-done-in-four-languages-last-texts-next.md)
 
 Previous (marketing): [three clips final, page music next](handoff-2026-12-16-1525-marketing-lane-three-clips-final-page-music-next.md)
 

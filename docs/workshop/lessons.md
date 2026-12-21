@@ -2626,6 +2626,14 @@ Back to [HOME](../HOME.md)
 - **Testing a save partway through** (2026-12-15): push a temporary `ProfileSchema` with the wanted starting values into Studio only, play, then push the repo's file back and search Studio for the marker before leaving.
 - **Cut a menu picture from its packed sheet** (2026-12-16): `first/LoadingFirst` points every label at the packed copy and resets `ImageRectOffset`/`ImageRectSize`, so a cut set on the picture is lost and the whole picture is squeezed in. Look the picture up in `first/UISheets` and cut from that sheet (`Scoreboard.dress`). A cut with a negative width mirrors it.
 - **Look in `assets/ui/*/ready` on one contact sheet before asking for new art** (2026-12-16): the desk menu's strips have no pins, the Hangar's white label takes any tint, and the pins are pictures of their own.
+- **Unity's editor leaves a picture unpacked when its sides aren't 2, 4, 8 ...** (2026-12-21): asked for a packed picture with smaller copies, it kept every other size plain, four times as big, and said nothing. That cost
+  1.5 GB. The Steam game's picture maker now packs each smaller copy by itself and widens a side by 1 to 3 dots so it divides by 4. Add up the finished files by size and kind after making them.
+- **Prove an alarm rings before trusting its silence** (2026-12-21): 1,779 pictures nothing names were taken out of the Steam game, and the game writes a line when it asks for one of them. One used picture was put aside on
+  purpose first: the line came, but the script that counts errors did not count it. Fixed, then all the tests were run.
+- **Make every sentence the game can build, don't wait to press on it** (2026-12-21): the button test in Russian met one weapon whose description was still English. Putting together every "name: description" from the
+  catalog showed 29 of 36 were, in all four languages: the sentence was cut at its comma before it was looked up whole. A few lines of script tried them all in a second.
+- **A search for missing words must say what it skips** (2026-12-21): mine left out single words, because most are names of parts, and so it never listed FOLD, STREAK, REVENGE and BOUNTY, the biggest words of every match.
+  Pictures of a match in Russian showed it. Beside any list, look at the real screens, the moments that come only sometimes too.
 - **Real plane pictures without a Play** (2026-12-17): in Edit, `Aircraft.build` each loadout into a temporary folder 8,000
   studs up (a schoolyard model sits near 3,000), move it with `PivotTo(GetPivot() + offset)` (a bare `CFrame.new(pos)` turns
   the plane round), stand a part behind it with a SurfaceGui frame of pure green at `LightInfluence = 0`, and `screen_capture`

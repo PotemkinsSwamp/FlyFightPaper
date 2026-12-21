@@ -10,8 +10,8 @@ call in the game's code (Update 1 included) on 2026-12-16.
 | On Roblox | In the Steam game today | What has to be decided |
 |---|---|---|
 | **You.** Your own avatar sits at your desk, throws the plane, reacts, stands on the winners' stand, is in your photo | One block body that the player dresses (skin, face, hair, hat, top, bottom, shoes, extras, colours) on a dressing screen behind the photo on the main menu. It breathes, fidgets, draws, cheers and slumps as on Roblox; each bot wears its own mix | Decided 2026-12-16: [one block body, dressed by the player](../decisions/2026-12-16-steam-block-characters.md). In the game since 2026-12-17. Left: a lawyer's look before Steam |
-| **Other people.** Players fill the room, friends join, invites pay a chest, a friend gives +10% Paper | You and eleven bots, always. The friends tag, invites and the invite chest are hidden | Nothing until servers (not before launch, Alan). Then Steam friends do the same jobs |
-| **Talking.** Roblox's chat, and voice chat since 2026-12-16 | Neither | Ready-made phrases, voice, or only emotes |
+| **Other people.** Players fill the room, friends join, invites pay a chest, a friend gives +10% Paper | You and eleven bots. Rooms online, squads (with the +10%), a Friends page and bots only in empty seats are built, and tried on one PC only ([the steps](STEAM-ONLINE-PLAN.md#the-steps)) | The Steam and Epic accounts, and a rented machine at launch |
+| **Talking.** Roblox's chat, and voice chat since 2026-12-16 | Voice is built (2026-12-20, [how](STEAM-ONLINE-PLAN.md#voice)); no text chat | Text last, if at all |
 | **Things for Robux.** 14 emotes, looks, the pass's Premium row, doubling a match, saving a streak | "Not out yet" | What is sold for real money, and at what price |
 | **Noob Blade**, its ten guns and trail, the time capsule | Left out: they are made of Roblox's own old toys | Leave the gap, or a Steam skin in its place |
 | **Music and library sounds** | Our own stand-ins | Alan's ears on the sounds; real songs |
@@ -22,13 +22,13 @@ call in the game's code (Update 1 included) on 2026-12-16.
 | On Roblox | In the Steam game today |
 |---|---|
 | Your name, and everyone's | Always "Pilot"; the bots have their names. The Steam name comes with Steam's own kit |
-| Saving on Roblox's servers | A file on this PC: no second PC, and it can be changed by hand. The day of the daily gift is the PC's date |
+| Saving on Roblox's servers | At home a file on this PC, which can be changed by hand. Our own bank for saves is [built](STEAM-ONLINE-PLAN.md#saving) and waits for the rented machine |
 | Names checked for bad words | Not checked: harmless alone, needed with other players |
-| Roblox's own menu: report, mute, block | Not there: needed with other players |
+| Roblox's own menu: report, mute, block | Mute and [report](../decisions/2026-12-20-steam-report-a-player.md) are built (2026-12-20); no block |
 | Who may not buy random chests, by age and country | Everyone counts as allowed: must be right before anything costs money |
 | Rooms for your level, moving between servers | One match on your own PC |
-| Roblox's numbers: who plays, for how long, what sells | Nothing is counted |
-| Players' languages | English only |
+| Roblox's numbers: who plays, for how long, what sells | Counted in our own bank since 2026-12-20 ([Steam plan](STEAM-PLAN.md)); a privacy note is needed before release |
+| Players' languages | Spanish, Portuguese (Brazil), Simplified Chinese and Russian ([Steam plan](STEAM-PLAN.md), Languages row) |
 | Controllers | Planned ([controller plan](STEAM-CONTROLLER.md)), not built |
 | Roblox's frame limit (up to 240) | Done 2026-12-17: Settings, Screen: 30, 60 or as many as the screen shows. Beside it: full screen, three graphics levels; the window can be dragged to any size |
 

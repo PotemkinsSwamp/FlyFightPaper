@@ -25,7 +25,9 @@ not compared the two before ordering them all. His answer:
 > "All right, we'll leave them for now."
 
 Claude's advice, not his ruling: a new language or a changed picture gets one copy without words plus the game's own text; before release, look
-at switching the posters with many small words too (the pictures by language take 600 MB).
+at switching the posters with many small words too. The pictures by language took 600 MB that day; packed better the same night, on his go
+("finish the languages then shrink the images"), they take 230 MB. All the game's pictures together went from 4.7 GB to 1.9 GB: 1.6 GB by packing, and 1.2 GB
+by putting aside 1,779 pictures nothing in the game asks for (kept outside the game's folder, nothing deleted).
 
 ## Where it lives
 [Steam plan](../plan/STEAM-PLAN.md) (Languages row) and the [languages decision](2026-12-20-steam-numbers-and-languages-next-achievements-wait.md).
