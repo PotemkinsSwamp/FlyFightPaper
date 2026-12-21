@@ -9,9 +9,11 @@ Asked whether to redraw only the Training board without its painted English and 
 
 ## What it means
 - Every word a player reads in the Steam game is in the chosen language: labels, sentences the game builds from parts, and words painted into
-  pictures. The painted ones found so far: Treasure Map (with its "Start"), Mission Planner, Flight Pass, the whole Training board and the
-  "First Fold" stamp. The list is not complete: other stamps, notes and the classroom's own signs and posters still have to be looked through.
-- What stays (Claude's reading, not said by Alan): the game's name, company names, players' names, the alphabet strip and the element signs.
+  pictures. All pictures were read through on 2026-12-21: 43 have English
+  painted on them (menu titles, the training cards, posters, chalkboards, book covers, the globe). The list with every word is
+  `looks/signs/signs.json` in the Steam project.
+- What stays (Claude's reading, not said by Alan): the game's name, company names, players' names, the children's names on the posters, the alphabet strip, the
+  element signs and the soda can's brand.
 - This replaces the recommendation in the handoff of 2026-12-21 00:30 that the titles can stay.
 - The Roblox game is not part of this.
 
