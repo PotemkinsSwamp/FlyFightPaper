@@ -47,9 +47,8 @@ goes round that part of its recording until the boost stops (the balloon's and t
 The sound brief is in [Art direction](../vision/ART_DIRECTION.md) ("Audio and effects"). Only licensed sounds from
 Roblox's free audio library or the Creator Store. Music: a shuffled playlist of nine free 8-bit APM tracks in menus and matches
 (ids in `Audio.luau`; [Alan's picks by ear, 2026-12-21](../decisions/2026-12-21-targets-in-the-vents-fans-give-lift-and-new-music.md)).
-Each tutorial lesson has one song of its own, looped and quiet, no classroom chatter, and a
-rising two-note chime for every finished step (Alan, 2026-10-18). Lesson songs (Alan's picks by ear, 2026-10-18): Flight School APM "Daisy Fresh"
-(1839864816); Combat Training APM "Liberty Bell (a) 60" (105397100521450).
+The tutorials carry on with the same playlist (Alan, 2026-12-21), quieter, no classroom chatter, and a rising two-note
+chime for every finished step (Alan, 2026-10-18). The Hangar Range has a slower, lighter 8-bit list of its own (`rangeList`).
 **Music turns down to a tenth under a moment over the menu** (a gift arriving, the unlock backpack, the whole of
 "Pick one!", any chest's opening), like the dimmed board behind it, and comes back after (Alan 2026-11-13: a fifth was
 still too loud; 2026-11-29: "the music needs to dim out for all animations and come back after"). The moment calls

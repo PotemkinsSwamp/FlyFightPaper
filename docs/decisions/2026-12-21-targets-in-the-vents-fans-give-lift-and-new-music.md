@@ -46,7 +46,14 @@ Studio, not published). The music: songs already on Roblox, his picks by ear (be
   needs to have pizaz and oomph". Five, a random one each round, never the same twice running; the four songs of 2026-11-21 are
   gone. The moment plays 19 seconds, so each starts where it hits: Final Boss 0:39, At the Gym 0:38, Cheat Code from its first
   note, Jump and Run 1:03, All Dropping 8 Bit Beats 1:41. Not picked: Rainbow Road, Out Runner, I'm a Copy Cat.
-- The two lesson songs: not looked at yet.
+- **The tutorials** play the match and menu songs too ("tutorials can just reuse the match and menu music"), quieter than in the
+  menu, so the step chimes stand out; the song that plays just carries on into the lesson. The two lesson songs of
+  2026-10-18 are gone. Built, seen in Play.
+- **The Hangar Range** gets its own: "a little more lighthearted and slower BPM, but still 8-bit". The place is built; four stand
+  in until he picks: Whimsical Walk 9045964455, 8 Bit Days (Instrumental) 9045966127, Fun and Games 9045965605, High-Class Hip
+  9045964747. Also sent: Be the Change 9045965238, Playfully Determined 9045964744, My Feisty Friend 9045965223, Crazy Daisy
+  1845556724. All APM, mostly the album "8 Bit Days" (most have a "Lite" mix too); measured slower and with fewer notes than
+  most of the match songs.
 - Songs by single artists (DistroKid) were left out: some copy famous games, and one could be taken down later.
 
 ## Limits

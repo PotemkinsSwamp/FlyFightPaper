@@ -416,7 +416,15 @@ function Audio.start(getPlane)
   {id=1837768450}, -- Emerald Speed
   {id=1837351044,gain=.65}, -- Escape the Donjon
  }
- for i=#playlist,2,-1 do local j=math.random(i);playlist[i],playlist[j]=playlist[j],playlist[i] end
+ -- The Hangar Range has its own: "a little more lighthearted and slower BPM, but still 8-bit" (Alan 2026-12-21). These
+ -- four stand in until he picks by ear.
+ local rangeList={
+  {id=9045964455,gain=1.4}, -- Whimsical Walk
+  {id=9045966127,gain=.9}, -- 8 Bit Days (Instrumental)
+  {id=9045965605,gain=.7}, -- Fun and Games
+  {id=9045964747,gain=.9}, -- High-Class Hip
+ }
+ for _,list in {playlist,rangeList} do for i=#list,2,-1 do local j=math.random(i);list[i],list[j]=list[j],list[i] end end
  -- Every sound loads, so the first play of each isn't cut short while it loads: once the join's own load is done (Loading
  -- sets AssetLoadFailures), so a phone's slow line serves the menu first. As Sounds: ids given as text are fetched as
  -- pictures and fail (2026-12-14: ~100 sounds failed three times each at every join, and none was preloaded).
@@ -426,22 +434,19 @@ function Audio.start(getPlane)
   pcall(game:GetService("ContentProvider").PreloadAsync,game:GetService("ContentProvider"),sounds)
   workspace:SetAttribute("SoundsLoaded",true) -- (the skins' warm-up waits for this: Hangar.warmSkins)
  end)
- -- Lessons have one calm song of their own (Alan: peaceful, focusing, playful, subtle, maybe classical; one song,
- -- not a playlist), looped, quiet, and no classroom chatter, so the step chimes stand out.
- -- Each lesson has its own (Alan's picks by ear 2026-10-18): Flight School APM "Daisy Fresh" (simple and
- -- child-like), Combat School APM "Liberty Bell (a) 60".
- local LESSON_SONGS={flight=1839864816,combat=105397100521450}
+ -- Lessons carry on with the same playlist (Alan 2026-12-21), quieter and with no classroom chatter, so the step
+ -- chimes stand out.
  local function inLesson() return Root:GetAttribute("TutorialOpen")==true end
+ local function placeList() return inLesson() and Root:GetAttribute("TutorialLesson")=="range" and rangeList or playlist end
  local music=Instance.new("Sound");music.Name="Music";music.SoundGroup=world;music.PlaybackRegionsEnabled=true;music.Parent=Sounds
- local track=0
+ local list,tracks=playlist,{[playlist]=0,[rangeList]=0} -- the list that plays, and how far each one has got
  local gain=1 -- (the song's own, see the playlist)
  local volumes
  local function nextTrack()
-  music.Looped=inLesson()
-  local from=0;gain=1
-  if inLesson() then music.SoundId="rbxassetid://"..(LESSON_SONGS[Root:GetAttribute("TutorialLesson")] or LESSON_SONGS.flight)
-  else track=track%#playlist+1;local song=playlist[track];music.SoundId="rbxassetid://"..song.id;from=song.from or 0;gain=song.gain or 1 end
-  music.PlaybackRegion=NumberRange.new(from,1e4)
+  list=placeList();tracks[list]=tracks[list]%#list+1
+  local song=list[tracks[list]]
+  music.SoundId="rbxassetid://"..song.id;gain=song.gain or 1
+  music.PlaybackRegion=NumberRange.new(song.from or 0,1e4)
   volumes()
   music:Play()
  end
@@ -480,7 +485,7 @@ function Audio.start(getPlane)
  Root:GetAttributeChangedSignal("MusicQuiet"):Connect(volumes)
  Root:GetAttributeChangedSignal("MusicVolume"):Connect(volumes);Root:GetAttributeChangedSignal("SoundVolume"):Connect(volumes)
  Root:GetAttributeChangedSignal("WinnersMoment"):Connect(volumes);Root:GetAttributeChangedSignal("Cutscene"):Connect(volumes)
- Root:GetAttributeChangedSignal("TutorialOpen"):Connect(nextTrack)
+ Root:GetAttributeChangedSignal("TutorialOpen"):Connect(function() if placeList()~=list then nextTrack() else volumes() end end)
  nextTrack()
  -- Folded: the muffle goes on over half a second (your own fold's crumple is heard first) and fades off over one.
  task.spawn(function()
