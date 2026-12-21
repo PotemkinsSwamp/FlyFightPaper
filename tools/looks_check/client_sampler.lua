@@ -277,8 +277,19 @@ RS.RenderStepped:Connect(function(dt)
 	end
 end)
 
+local pools = {} -- every frame of the steps that share a name, added up (LocalPlayer attribute ClaudePool_<name>)
 local function finalize(s)
 	local dts, n, sum, o20, o33 = s.dts, s.n, 0, 0, 0
+	local pool = pools[s.name] or {}
+	pools[s.name] = pool
+	table.move(dts, 1, n, #pool + 1, pool)
+	table.sort(pool)
+	if #pool > 0 then
+		local total, p20, p33 = 0, 0, 0
+		for _, d in pool do total += d; if d > 0.020 then p20 += 1 end; if d > 0.0333 then p33 += 1 end end
+		player:SetAttribute("ClaudePool_" .. string.gsub(s.name, "%W", "_"), ("frames %d fps %.1f p50 %.1f p95 %.1f p99 %.1f max %.1f over20 %d over33 %d"):format(#pool, #pool / total,
+			pool[math.ceil(#pool * 0.5)] * 1000, pool[math.ceil(#pool * 0.95)] * 1000, pool[math.ceil(#pool * 0.99)] * 1000, pool[#pool] * 1000, p20, p33))
+	end
 	table.sort(dts)
 	for i = 1, n do local d = dts[i]; sum += d; if d > 0.020 then o20 += 1 end; if d > 0.0333 then o33 += 1 end end
 	local function pct(p) return n > 0 and dts[math.max(1, math.ceil(n * p))] * 1000 or 0 end

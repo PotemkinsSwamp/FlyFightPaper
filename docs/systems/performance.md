@@ -4,7 +4,22 @@
 The game should run at a steady 60 frames per second with 12 planes in the match, with no buildings popping in, and
 Play should start in seconds, not minutes.
 
-## Where it stands (2026-12-18)
+## Where it stands (2026-12-20)
+**12 planes, a normal room against the worst case (2026-12-20, version 2343 with the phone bars, Alan's PC just restarted, Studio in front, top graphics, 2177x871 view, my plane on the test autopilot among 11 bots, frames counted only while it flew).** Studio now draws up to 240 frames a second; every run before this one was held at 60, so compare the slowest 5%, not the average.
+
+| Run | Average | Slowest 5% over | Longest | Over 20 ms | Over 33 ms |
+|---|---:|---:|---:|---:|---:|
+| Baseline: the looks bots really wear (3 x 45 s) | 129.6 a second | 11.4 ms | 24.3 ms | 2 of 9,296 | 0 |
+| Worst case: all 12 in the Dragon and Pixel Burst (3 x 47 s) | 11.3 a second | 102.1 ms | 121.2 ms | 833 of 833 | 833 |
+| Same flight as the worst case, normal looks (3 x 16 s) | 115.5 a second | 11.3 ms | 17.5 ms | 0 of 1,708 | 0 |
+| Same flight, three planes in their Mythical or Legendary with its own trail (Pixel Invader, Phantom, Dragon; 3 x 16 s) | 54.7 a second | 25.2 ms | 33.8 ms | 224 of 773 | 1 |
+
+- **A normal room passes** (bar: 60 a second, slowest 5% under 20 ms). **Three heavy trails in one room fail it, on a fast PC.** No phone was measured.
+- **It is the trails, not the skins.** The Dragon is the skin with the most drawn triangles (7,964; the Phantom draws 6,608, the rule was 4,000); on all 12 with no trail it held 114 a second, the Phantom 82.
+- **Trails on all 12, frames a second** (one short look each, 26 to 936 frames, so an order and not exact numbers): Pixel Burst 13, Spirit Wake 29, Rocket Smoke 30, Shard Dust 32, Dragon Embers 32, Volcano 33, Doodle Line 33, Coin Spray 40, Spray Paint 54, Leaf Flutter 57, Cherry Petals 67, Tie-Dye 76, Beam Rings 90; the rest 107 or more. Not measured: Circuit Trace, Silver Chaff, Pollen Bloom (my plane was down).
+- **Why (read in the code, not profiled):** these trails rebuild every piece by script on every frame, for every plane, also when the trail is behind the camera or too far away to make out. Pixel Burst alone moves several hundred cubes a plane, one at a time (`MythicalTrailEffects.luau`, `pixels`). Not fixed yet.
+- Run again: `tools/looks_check` with `ClaudePart` = `baseline`, then a fresh Play with `worst` ([tools](../workshop/tools.md)).
+
 First Fold now finds the fans, desk lights and rings, and clock hands in one room scan. Bootstrap routes later
 arrivals by name and remembers which tracker should forget each departing part. Fan offsets are fixed at arrival.
 Loading makes childless shape copies directly. The order of downloads, required shapes and menu timing are unchanged.

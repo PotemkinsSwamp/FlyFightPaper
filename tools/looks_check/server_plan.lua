@@ -1,7 +1,9 @@
 -- Scripted looks check, server half (docs/workshop/tools.md, "looks_check"): run in the Play SERVER after the client
 -- half. Workspace attribute ClaudePart picks the plan before it starts: "main" (nothing; all dressed; each trail on all
 -- planes; each skin on all planes), "trails", "rares" (each Rare, then Galaxy alone / Circuit Trace alone / both), "under" (each Rare, then nothing / Chrome / Galaxy / Lava / Graffiti three times round), or "ab" (nothing / Confetti / Circuit Trace / all dressed / Galaxy + Circuit
--- Trace, switched every 13 s, four times round: the fair frame-rate comparison). ClaudeBase offsets the step numbers.
+-- Trace, switched every 13 s, four times round: the fair frame-rate comparison), "baseline" (each plane's own looks for
+-- two minutes, then every heavy trail and the two heaviest skins weighed one by one) or "worst" (attribute ClaudeWorst
+-- "skin|trail" on all 12 for two minutes, then own looks and worst case switched every 20 s). ClaudeBase offsets the step numbers.
 -- Runs the timeline. Every plane's Skin and Trail attributes are forced per segment (test rigging only:
 -- the server's own hit shapes do not follow), re-applied for respawned planes. Pauses outside the ACTIVE phase.
 if workspace:GetAttribute("ClaudeRun") then return "already running" end
@@ -55,6 +57,29 @@ elseif PART == "ab" then -- same flight, looks switched every 13 s, four times r
 		add("AB galaxy+circuit x12", "mixed", 3, 12.5, "", function() return "galaxy", "circuit_trace" end)
 	end
 end
+-- Each plane's own looks as the game gave them: remembered by name before anything is forced on it.
+local own = {}
+for _, plane in planes:GetChildren() do own[plane.Name] = { plane:GetAttribute("Skin"), plane:GetAttribute("Trail") } end
+local ownLooks = function(_, plane) own[plane.Name] = own[plane.Name] or { plane:GetAttribute("Skin"), plane:GetAttribute("Trail") }; return own[plane.Name][1], own[plane.Name][2] end
+if PART == "baseline" then
+	for round = 1, 3 do add("own", "own", 4, 45, "", ownLooks) end
+	for _, id in { "circuit_trace", "glitch_pixels", "dragon_embers", "water_spray", "backfire", "silver_chaff", "photo_finish", "tix_sparkles", "rocket_smoke", "pixel_burst", "beam_rings", "shard_dust",
+		"spirit_wake", "pollen_bloom", "steam_bolts", "coin_spray", "cherry_petals", "spray_paint", "map_path", "volcano", "dye_swirl", "doodle_line", "leaf_flutter" } do
+		add("trail " .. id, "trail", 3, 11, "", function() return nil, id end)
+	end
+	for _, id in { "dragon", "phantom" } do add("skin " .. id, "skin", 5, 15, "", function() return id, nil end) end
+elseif PART == "worst" then
+	local skin, trail = unpack(string.split(workspace:GetAttribute("ClaudeWorst"), "|"))
+	local worst = function() return skin, trail end
+	-- a room that could really happen: three bots in a Mythical or Legendary with its own heavy trail, the rest as they came
+	local HEAVY = { [2] = { "pixel_invader", "pixel_burst" }, [3] = { "phantom", "spirit_wake" }, [4] = { "dragon", "dragon_embers" } }
+	local three = function(i, plane) if HEAVY[i] then return HEAVY[i][1], HEAVY[i][2] end return ownLooks(i, plane) end
+	for round = 1, 3 do add("worst", "mixed", 6, 47, "", worst) end
+	for round = 1, 3 do
+		add("AB own", "own", 4, 16, "", ownLooks)
+		add("AB three heavy", "mixed", 4, 16, "", three)
+	end
+end
 local base = workspace:GetAttribute("ClaudeBase") or 0
 
 local cur
@@ -66,7 +91,7 @@ local function apply(seg)
 		return a.Name < b.Name
 	end)
 	for i, plane in list do
-		local skin, trail = seg.pick(i)
+		local skin, trail = seg.pick(i, plane)
 		if plane:GetAttribute("Skin") ~= skin then plane:SetAttribute("Skin", skin) end
 		if plane:GetAttribute("Trail") ~= trail then plane:SetAttribute("Trail", trail) end
 	end

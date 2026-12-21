@@ -84,8 +84,8 @@ Then: his phone and playtest notes, then the page pictures from the real game. N
     reactions, clap and paper balls; [plan](PLAYER-INTERACTION-PLAN.md)). **Left:** Alan's save and publish, then a live test with
     two real players.
 19. ~~The boxes around the abacus hall's beads (H11)~~: fixed 2026-12-17 (the town's edge lines drew the block under each round bead: `TownLines`).
-20. **Next (Alan, 2026-12-20, 21:20): two 12-plane runs after he restarts his PC, when he says ready:** a baseline, then every bot in the most expensive skin (most triangles) and trail, to see the drop. Frame rate with 12 planes since the shine went in: measured many times before; once more at the very end (Alan 2026-12-17: "once we're done with a lot of
-    our to-do stuff").
+20. **The two 12-plane runs: done 2026-12-20** ([numbers](../systems/performance.md)). A normal room passes easily (130 a second, slowest 5% over 11.4 ms). All 12 in the Dragon and Pixel Burst: 11 a second. Three planes in heavy trails: 55.
+    **Left:** make the heavy trails cheaper with the same look (no work for a trail nobody can see), then both runs again and one on a phone.
 23. ~~Animations for the repair and the refuel~~ (B14; Alan 2026-12-17: wanted before the beta): **done, "they're good" (Alan, the same day, on the video).** **His yes to these beats the same day ("build both with those beats").** **Working in First Fold since 2026-12-17** (`DeskCare.luau`; PC, phone, all 16 whole-shape skins):
     - Repair (3 s): the plane stays on the desk; a strip of tape slaps onto the left wing, one onto the right, one across the body, the plane dipping at each; a
       little shake at the end. The tape stays on until LAUNCH.
