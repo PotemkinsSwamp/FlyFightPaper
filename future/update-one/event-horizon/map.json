@@ -89,7 +89,7 @@
           434
         ]
       ],
-      "projection": "approximate illustration, do not use for scale",
+      "projection": "Original art only. Rear core location superseded. Do not use this pose for module 4.",
       "yaw_pitch_roll_distance_focal_cx_cy": [
         20.7301,
         28.5928,
@@ -227,11 +227,11 @@
       1186
     ],
     "core": [
-      850,
+      750,
       1114
     ],
     "arcTop": [
-      850,
+      750,
       1060
     ],
     "bottomNose": [
@@ -254,12 +254,12 @@
     ]
   },
   "palette": {
-    "ink": "#150C4E",
-    "pearl": "#BDA5DD",
+    "ink": "#140658",
+    "pearl": "#D1B9F1",
     "starfield": "#18165E",
     "purple": "#8450F8",
-    "cool": "#1AE4FC",
-    "hot": "#FE77FB"
+    "cool": "#0CD5FC",
+    "hot": "#FE9CFD"
   },
   "modules": [
     {
@@ -356,8 +356,8 @@
       "marks": {
         "top": [
           [
-            449,
-            497
+            921,
+            496
           ]
         ],
         "side": [
@@ -427,29 +427,29 @@
       "count": 2,
       "kind": "body",
       "studs": [
-        11.38,
+        9.79,
         0.34,
         0.12
       ],
       "size": [
-        714.715,
+        614.856,
         21.354,
         7.537
       ],
       "parent": 1,
-      "of_parent": 0.6935,
+      "of_parent": 0.5966,
       "section": "Two ridges pressed into the keel. Ends converge at the nose, part before the core.",
-      "station": "0.12 - 11.50",
+      "station": "0.12 - 9.91",
       "note": "Violet highlight on the raised fold.",
       "marks": {
         "top": [
           [
-            607,
-            481
+            404,
+            480
           ],
           [
-            607,
-            516
+            404,
+            517
           ]
         ],
         "side": [
@@ -499,15 +499,15 @@
           483
         ],
         [
-          719,
-          466
+          505,
+          473
         ],
         [
-          783,
+          598,
           470
         ],
         [
-          679,
+          540,
           482
         ],
         [
@@ -616,28 +616,28 @@
       "kind": "plate",
       "studs": [
         2.771,
-        2.229,
+        2.28,
         0.155
       ],
       "size": [
         174.031,
-        139.991,
+        143.194,
         9.735
       ],
       "parent": 3,
       "of_parent": 0.2545,
       "section": "Convex pearl crescent, .03 bevel, root sunk .025 stud. Turn the point inward.",
-      "station": "7.88 - 10.65",
+      "station": "7.87 - 10.64",
       "note": "Pearl foil. Mirror each traced shape across the spine.",
       "marks": {
         "top": [
           [
             692,
-            312
+            314
           ],
           [
-            692,
-            675
+            691,
+            674
           ]
         ],
         "side": [
@@ -671,65 +671,69 @@
       "trace_px": [
         [
           589,
-          309
-        ],
-        [
-          589,
-          313
-        ],
-        [
-          599,
           308
         ],
         [
-          639,
-          315
+          589,
+          312
         ],
         [
-          681,
-          329
+          607,
+          309
         ],
         [
-          726,
-          355
+          615,
+          314
         ],
         [
-          759,
-          390
+          642,
+          316
+        ],
+        [
+          701,
+          340
+        ],
+        [
+          734,
+          366
+        ],
+        [
+          755,
+          395
         ],
         [
           761,
-          355
+          357
         ],
         [
           749,
           324
         ],
         [
-          718,
-          288
+          722,
+          291
         ],
         [
           677,
-          261
+          260
         ]
       ],
       "free": false,
       "pixel_boxes": [
         [
           589,
-          261,
-          174,
-          130
+          260,
+          173,
+          136
         ],
         [
-          589,
-          598,
-          174,
+          588,
+          596,
+          175,
           136
         ]
       ],
-      "xc": 3.03,
+      "xc": 3.014,
       "side_height_estimate": "9-11 pixels at the plate edge, including bevel. Side plate positions conflict with plan."
     },
     {
@@ -738,19 +742,19 @@
       "count": 2,
       "kind": "plate",
       "studs": [
-        2.118,
-        2.724,
+        2.102,
+        2.741,
         0.155
       ],
       "size": [
-        171.08,
-        133.02,
+        172.147,
+        132.015,
         9.735
       ],
       "parent": 3,
-      "of_parent": 0.2501,
+      "of_parent": 0.2517,
       "section": "Convex pearl crescent, .03 bevel, root sunk .025 stud. Turn the point inward.",
-      "station": "9.65 - 11.77",
+      "station": "9.66 - 11.77",
       "note": "Pearl foil. Mirror each traced shape across the spine.",
       "marks": {
         "top": [
@@ -793,70 +797,66 @@
       },
       "trace_px": [
         [
-          703,
-          241
+          772,
+          202
+        ],
+        [
+          709,
+          237
         ],
         [
           701,
-          249
+          248
         ],
         [
-          718,
-          249
+          717,
+          248
         ],
         [
-          737,
-          258
+          738,
+          259
         ],
         [
-          783,
+          782,
           295
         ],
         [
-          806,
-          329
+          802,
+          321
         ],
         [
           816,
-          362
+          363
         ],
         [
-          830,
-          326
+          832,
+          314
         ],
         [
-          830,
-          289
+          827,
+          275
         ],
         [
-          818,
-          255
-        ],
-        [
-          797,
-          225
-        ],
-        [
-          770,
-          203
+          802,
+          230
         ]
       ],
       "free": false,
       "pixel_boxes": [
         [
-          700,
-          203,
-          133,
-          160
+          701,
+          202,
+          132,
+          162
         ],
         [
-          700,
+          701,
           624,
-          133,
+          132,
           165
         ]
       ],
-      "xc": 3.82,
+      "xc": 3.818,
       "side_height_estimate": "9-11 pixels at the plate edge, including bevel. Side plate positions conflict with plan."
     },
     {
@@ -865,25 +865,25 @@
       "count": 2,
       "kind": "plate",
       "studs": [
-        1.775,
-        2.984,
+        1.783,
+        2.975,
         0.155
       ],
       "size": [
-        187.409,
-        111.478,
+        186.843,
+        111.98,
         9.735
       ],
       "parent": 3,
-      "of_parent": 0.274,
+      "of_parent": 0.2732,
       "section": "Convex pearl crescent, .03 bevel, root sunk .025 stud. Turn the point inward.",
-      "station": "11.18 - 12.95",
+      "station": "11.19 - 12.97",
       "note": "Pearl foil. Mirror each traced shape across the spine.",
       "marks": {
         "top": [
           [
-            866,
-            214
+            867,
+            213
           ],
           [
             867,
@@ -924,59 +924,67 @@
           143
         ],
         [
-          802,
-          182
+          798,
+          185
         ],
         [
-          796,
-          192
+          797,
+          191
         ],
         [
-          799,
-          187
+          800,
+          188
         ],
         [
-          814,
-          197
+          813,
+          196
         ],
         [
-          854,
-          240
+          849,
+          233
         ],
         [
-          873,
-          280
+          874,
+          282
+        ],
+        [
+          872,
+          290
         ],
         [
           877,
-          320
+          296
+        ],
+        [
+          879,
+          317
         ],
         [
           902,
-          270
+          271
         ],
         [
-          906,
-          220
+          907,
+          225
         ],
         [
           896,
-          182
+          179
         ]
       ],
       "free": false,
       "pixel_boxes": [
         [
-          796,
+          797,
           143,
           111,
-          178
+          175
         ],
         [
           796,
-          669,
-          112,
-          178
+          668,
+          113,
+          180
         ]
       ],
       "xc": 4.681,
@@ -999,26 +1007,26 @@
       ],
       "parent": 1,
       "of_parent": 0.0878,
-      "section": "Black pearl sphere. Seat in the centre spine at s 12.02, h 0.55. Crown h 1.27.",
-      "station": "11.30 - 12.74",
+      "section": "Black pearl sphere. Seat in the centre spine at s 10.43, h 0.55. Crown h 1.27.",
+      "station": "9.71 - 11.15",
       "note": "Use the black centre, excluding outer light.",
       "marks": {
         "top": [
           [
-            847,
-            488
+            752,
+            492
           ]
         ],
         "side": [
           [
-            850,
+            747,
             1093
           ]
         ],
         "reverse": [],
         "hero": [
           [
-            643,
+            762,
             235
           ]
         ],
@@ -1031,23 +1039,23 @@
       },
       "trace_px": [
         [
-          805,
-          494
+          711,
+          493
         ],
         [
-          817,
-          467
-        ],
-        [
-          845,
-          454
-        ],
-        [
-          874,
+          729,
           462
         ],
         [
-          891,
+          755,
+          455
+        ],
+        [
+          783,
+          467
+        ],
+        [
+          796,
           492
         ]
       ],
@@ -1071,25 +1079,25 @@
       "parent": 7,
       "of_parent": 2.5139,
       "section": "One translucent annulus, inner diameter 1.40. Centre h 0.59. Pitch 5 degrees down toward the tail.",
-      "station": "10.21 - 13.83",
+      "station": "8.62 - 12.24",
       "note": "Magenta to cyan. Glow spans up to 4.04.",
       "marks": {
         "top": [
           [
-            750,
+            655,
             495
           ]
         ],
         "side": [
           [
-            752,
+            657,
             1114
           ]
         ],
         "reverse": [],
         "hero": [
           [
-            550,
+            669,
             245
           ]
         ],
@@ -1102,36 +1110,36 @@
       },
       "trace_px": [
         [
+          632,
+          494
+        ],
+        [
+          673,
+          469
+        ],
+        [
           722,
-          491
+          449
         ],
         [
-          751,
-          467
-        ],
-        [
-          802,
+          804,
           452
         ],
         [
-          903,
-          455
-        ],
-        [
-          968,
+          857,
           480
         ],
         [
-          975,
-          504
+          870,
+          506
         ],
         [
-          902,
-          539
-        ],
-        [
-          786,
+          813,
           533
+        ],
+        [
+          708,
+          535
         ]
       ],
       "free": false
@@ -1154,25 +1162,25 @@
       "parent": 7,
       "of_parent": 1.3056,
       "section": "Thin half halo behind the core, seated on disk. High point h 1.49.",
-      "station": "12.10 - 12.24",
+      "station": "10.51 - 10.65",
       "note": "Light only. No second sphere.",
       "marks": {
         "top": [
           [
-            845,
-            421
+            750,
+            431
           ]
         ],
         "side": [
           [
-            842,
+            747,
             1066
           ]
         ],
         "reverse": [],
         "hero": [
           [
-            654,
+            773,
             181
           ]
         ],
@@ -1185,24 +1193,24 @@
       },
       "trace_px": [
         [
-          790,
-          1108
+          692,
+          1110
         ],
         [
-          816,
+          713,
           1068
         ],
         [
-          850,
+          748,
           1060
         ],
         [
-          889,
-          1073
+          784,
+          1074
         ],
         [
-          908,
-          1108
+          805,
+          1110
         ]
       ],
       "free": true
@@ -1231,11 +1239,11 @@
         "top": [
           [
             1001,
-            445
+            467
           ],
           [
             1001,
-            552
+            523
           ]
         ],
         "side": [
@@ -1391,10 +1399,10 @@
     {
       "view": "top",
       "box": [
-        716,
-        402,
-        983,
-        591
+        628,
+        412,
+        866,
+        580
       ],
       "why": "The ring is drawn edge-on even from above.",
       "governs": "Angled original for tilt, side for height"
@@ -1420,9 +1428,21 @@
       ],
       "why": "The outlet looks 0.41 from the side and roughly 0.94 below.",
       "governs": "Belly diameter and chase readability"
+    },
+    {
+      "view": "hero",
+      "box": [
+        510,
+        110,
+        837,
+        306
+      ],
+      "why": "Original core crowds the fins when expanded.",
+      "governs": "Updated plan at s 10.43 and growth limits"
     }
   ],
   "questions": [
+    "Accept the centre station 10.43 and the proposed maximum 2.16 sphere and 4.80 ring?",
     "Keep the fitted planform and the lower painted face?",
     "Use three plates per wing, reserving the ring and core as the last two streak cues?",
     "Approve the dimension choices and depth estimates?"
@@ -1518,5 +1538,45 @@
     "rim_width": 0.045,
     "mount_clearance_in_plan": 0.636
   },
-  "notes": "Top and underside use separate axis scales anchored to starter footprint. Visual-only render targets, heights above wing y 1.067. No changes to production game. Count double-sided prints as finishes."
+  "notes": "Top and underside use separate axis scales anchored to starter footprint. Visual-only render targets, heights above wing y 1.067. No changes to production game. Count double-sided prints as finishes.",
+  "growth": {
+    "station": 10.43,
+    "earlier_station": 12.02,
+    "seat_floor": -0.17,
+    "sphere_diameter": [
+      1.44,
+      2.16
+    ],
+    "core_h": [
+      0.55,
+      0.91
+    ],
+    "ring_h": [
+      0.59,
+      0.95
+    ],
+    "ring_diameter": [
+      3.62,
+      4.8
+    ],
+    "ring_bore": [
+      1.4,
+      2.1
+    ],
+    "arc_top": [
+      1.49,
+      2.3
+    ],
+    "ring_pitch_deg": 5,
+    "peak_fin_gap": 0.97,
+    "fin_start": 13.8,
+    "midpoint": 8.415,
+    "delta_to_midpoint": 2.015,
+    "delta_to_fin_start": 3.37,
+    "min_ring_to_plate_vertical": [
+      0.24,
+      0.55
+    ],
+    "motion": "Proposed. Same centre station and seat at every size. Animate the ring bore with the growing sphere. Limit the visible edge to radius 2.40. Disk passes above the inner wing panels. Keep the glow translucent and lift with the orb."
+  }
 }
