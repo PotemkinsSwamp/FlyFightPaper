@@ -172,4 +172,12 @@ end'''),
     patch('DevTools','Test Singularity',[
         ('            { "Test Royal Stamp",','''            { "Test Singularity", function() round("devFoldMe","singularity") end, studio=true, close=true },
             { "Test Royal Stamp",''')])
+    # Reuse the server score receipt. A combo only starts at the second fold.
+    patch('RoundRuntime','SetAttribute("NovaCombo"',[
+        ('   plane:SetAttribute("RexCombo",workspace:GetServerTimeNow())','''   plane:SetAttribute("RexCombo",workspace:GetServerTimeNow())
+  elseif row.combo==2 and plane and plane:GetAttribute("Skin")=="skin_nova" and plane:GetAttribute("State")=="FLYING" then
+   plane:SetAttribute("NovaCombo",workspace:GetServerTimeNow())''')])
+    patch('HangarCustomize','Event Horizon pulls',[
+        ('Pair with Event Horizon to reverse gravity at eight folds.',
+         'Event Horizon pulls planets back on combos or 8 folds.')])
     return raw

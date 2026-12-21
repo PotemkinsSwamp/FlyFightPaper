@@ -77,11 +77,19 @@ local function illuminate(s,index)
     s.ridges[index]=beam
     return beam
 end
+-- Both the eight-fold crossing and the first combo credit play one recall.
+-- A score arriving during intake or rebound cannot restart the animation.
+local function awaken(s,now)
+    if s.awake and now-s.awake<3.5 then return end
+    s.awake=now
+    s.surgeUntil=now+3.5
+end
 local function charge(s,level,now)
+    if s.streak~=nil and s.streak<8 and level==8 then awaken(s,now) end
+    if level==0 and s.streak~=0 then s.awake,s.surgeUntil=nil,nil end
+    s.streak=level
+    if s.surgeUntil then level=8 end
     if s.level==level then return end
-    -- An already charged skin can appear on equip or stream-in. Only play
-    -- the recall on a crossing. A ninth fold must not interrupt the wave.
-    s.awake=if s.level and level==8 then now else nil
     s.from=s.a
     s.target=if level==8 then 1 else level*.088
     s.start=now
@@ -282,11 +290,22 @@ function Nova.attach(model,fit,attach,preview)
     s.light=light
     s.arms={stream(s,-1),stream(s,1)}
     local function sync()
-        s.demo=nil
+        if s.demo then
+            s.demo,s.surgeUntil,s.awake,s.streak=nil,nil,nil,nil
+        end
         charge(s,math.clamp(model:GetAttribute("NovaStreak") or 0,0,8),os.clock())
     end
     sync()
     table.insert(s.connections,model:GetAttributeChangedSignal("NovaStreak"):Connect(sync))
+    -- Listen for new combo awards only. Equipping or streaming a model with
+    -- a previous award must not replay it. Keep charge separate from score.
+    table.insert(s.connections,model:GetAttributeChangedSignal("NovaCombo"):Connect(function()
+        if not model:GetAttribute("NovaCombo") then return end
+        local now=os.clock()
+        s.demo=nil
+        awaken(s,now)
+        charge(s,math.clamp(model:GetAttribute("NovaStreak") or 0,0,8),now)
+    end))
     local pilot=game.Players.LocalPlayer
     if game.PlaceId==0 and game:GetService("RunService"):IsStudio() and pilot and model.Name==tostring(pilot.UserId) then
         table.insert(s.connections,model:GetAttributeChangedSignal("NovaReplayAt"):Connect(function()
@@ -294,7 +313,9 @@ function Nova.attach(model,fit,attach,preview)
                 local now=os.clock()
                 -- Press again during the climb to jump to maximum. At
                 -- maximum the same button immediately restores real play.
-                if not s.demo then s.demo=now
+                if not s.demo then
+                    s.awake,s.surgeUntil=nil,nil
+                    s.demo=now
                 elseif now-s.demo<6.56 then s.demo=now-6.56
                 else sync() end
             end
@@ -326,7 +347,10 @@ local function rotate(s,now)
         if far and dt<.066 then return end
     end
     s.last=now
-    s.time+=dt*(1+.68*s.a)
+    -- Give another combo at full charge a visible response on the skin too.
+    local pulseAge=if s.surgeUntil then now-s.awake else math.huge
+    local rush=math.max(0,1-math.abs(pulseAge-1.57)/.73)
+    s.time+=dt*(1+.68*s.a+1.1*rush)
     local clock=s.time
     local frame=tilt*CFrame.Angles(0,-clock*.93,0)
     local disk=tilt*CFrame.Angles(0,-clock*1.58,0)
@@ -347,7 +371,7 @@ local function rotate(s,now)
         if s.far then return end
         local flare=math.max(flow(s,s.arms[1],frame),flow(s,s.arms[2],frame))
         local pulse=.5-.5*math.cos(clock*3.55)
-        s.light.Brightness=.23+.68*pulse+.82*s.a+1.1*flare+(if s.level>=7 then .86 else 0)
+        s.light.Brightness=.23+1.2*rush+.68*pulse+.82*s.a+1.1*flare+(if s.level>=7 then .86 else 0)
     end
     if not s.nextShine or now>=s.nextShine then
         s.nextShine=now+1/30
@@ -368,9 +392,13 @@ function Nova.step()
             if age<12 then
                 charge(s,math.min(8,math.floor(age/.82)),now)
             else
-                s.demo=nil
+                s.demo,s.surgeUntil,s.awake,s.streak=nil,nil,nil,nil
                 charge(s,math.clamp(model:GetAttribute("NovaStreak") or 0,0,8),now)
             end
+        end
+        if s.surgeUntil and now>=s.surgeUntil then
+            s.surgeUntil=nil
+            charge(s,s.streak,now)
         end
         if s.start then render(s,now) end
         rotate(s,now)

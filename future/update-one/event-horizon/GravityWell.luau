@@ -7,10 +7,10 @@ local V,C,R,rgb=Vector3.new,CFrame.new,CFrame.Angles,Color3.fromRGB
 local clamp,sin,cos=math.clamp,math.sin,math.cos
 local steps,length=14,41
 local ice=rgb(91,209,255)
--- Reuse the classroom globe, ringed mobile and gas giant at their native
+-- Reuse the classroom ringed mobile and gas giant at their native
 -- proportions. The ring span is measured tip to tip, not across the globe.
 local bodies={
-    {name="Earth",diameter=2.34,unit=1.98,mesh="7746757129",paint="9672736480",tint=V(.96,1.21,1.16)},
+    {name="Luna",diameter=2.19},
     {name="Saturn",diameter=5.55,unit=2048,mesh="130471156649351",paint="100211545101325",tint=V(1.16,1,.87)},
     {name="Ember",diameter=1.26},
     {name="Giant",diameter=3.35,unit=2048,mesh="11815180413",paint="11815181166",tint=V(.29,1.24,1.82)},
@@ -28,15 +28,44 @@ local function part(parent,name,c,template)
     p.Parent=parent
     return p
 end
-local function globe(p,spec,texture)
+local function globe(p,spec)
     p.Size=Vector3.one
     local mesh=Instance.new("SpecialMesh")
     mesh.MeshType=Enum.MeshType.FileMesh
     mesh.MeshId="rbxassetid://"..spec.mesh
-    mesh.TextureId="rbxassetid://"..(texture or spec.paint)
-    mesh.VertexColor=if texture then Vector3.one else spec.tint
+    mesh.TextureId="rbxassetid://"..spec.paint
+    mesh.VertexColor=spec.tint
     mesh.Parent=p
     return mesh
+end
+-- Cool stone, with shallow dark basins on both hemispheres. The lit edge of
+-- each basin and its floor share the same local axis as the moon turns.
+local function moon(host,world)
+    world.Shape=Enum.PartType.Ball
+    world.Material=Enum.Material.Limestone
+    world.Color=rgb(215,209,240)
+    local basins={}
+    for i,spec in {{.29,.03,.33},{-.43,.85,.19},{.37,1.72,.26},{-.36,2.24,.34},
+        {.57,3.14,.17},{-.12,3.85,.29},{.78,4.43,.21},{-.51,5.43,.27},{.05,5.28,.16}} do
+        local pit=part(host,"Crater")
+        pit.Shape=Enum.PartType.Ball
+        pit.Material=Enum.Material.Slate
+        pit.Color=if i%2==0 then rgb(146,141,174) else rgb(136,129,162)
+        local d=spec[3]
+        local face=R(0,spec[2],0)*R(spec[1],0,0)
+        basins[i]={p=pit,face=face,size=V(d,d,.108),depth=.5*math.sqrt(1-d*d)}
+    end
+    return function(frame,size,vis,time)
+        local home=frame*R(-.18,0,.32)*R(0,(time or 0)*.88,0)
+        world.CFrame=home
+        world.Size=Vector3.one*size
+        world.Transparency=1-vis
+        for _,g in basins do
+            g.p.CFrame=home*g.face*C(0,0,g.depth*size)
+            g.p.Size=g.size*size
+            g.p.Transparency=1-vis
+        end
+    end
 end
 local function planet(host,i)
     local spec=bodies[i]
@@ -44,6 +73,7 @@ local function planet(host,i)
     world:SetAttribute("Body",spec.name)
     world.Material=Enum.Material.SmoothPlastic
     world.Color=Color3.new(1,1,1)
+    if spec.name=="Luna" then return moon(host,world) end
     if spec.name=="Ember" then
         world.Shape=Enum.PartType.Ball
         world.Color=rgb(225,81,43)
@@ -62,12 +92,8 @@ local function planet(host,i)
         end
     end
     local mesh=globe(world,spec)
-    local air,clouds
-    if spec.name=="Earth" then
-        air=part(host,"Clouds")
-        air.Color=Color3.new(1,1,1)
-        clouds=globe(air,spec,"7746811308")
-    elseif spec.name=="Giant" then
+    local air
+    if spec.name=="Giant" then
         air=part(host,"Atmosphere",ice)
         air.Shape=Enum.PartType.Ball
     end
@@ -76,11 +102,6 @@ local function planet(host,i)
         if spec.name=="Saturn" then
             -- Let the poles precess slowly so the ring never spins like a coin.
             world.CFrame=frame*R(.19+.1*sin(time*1.8),.3*sin(time),-.44)
-        elseif clouds then
-            world.CFrame=frame*R(.22,0,.32)*R(0,time*1.52,0)
-            air.CFrame=frame*R(.22,0,.32)*R(0,time*1.81,0)
-            clouds.Scale=Vector3.one*(1.015*size/spec.unit)
-            air.Transparency=1-.64*vis
         else
             world.CFrame=frame*R(-.31,0,-.31)*R(0,time*.94,0)
             air.CFrame=world.CFrame

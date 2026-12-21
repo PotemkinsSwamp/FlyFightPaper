@@ -54,3 +54,9 @@ A bot applied Singularity to the test plane. The collapse darkened the view befo
 Checked the rear and side views in muted 12-plane ThreeMaps at 1920 by 768. Corrected inward-facing gas layers on the first run. Compared the tightened plume with the wider build. Retested in Science Lab during the eruption, including the ringed planet at the pilot's exhaust. The replay showed the returning wave and planets exiting again. The native objects loaded all eight image and mesh references. A two-second launch sample averaged 95 FPS, too short for a steady match performance claim.
 
 [Wake checks](../../future/update-one/event-horizon/WakeChecks.luau) passed for distinct bodies, no line or timed particle effects, visible plume faces in both directions, equal preview density, the recall, outgoing rings, standalone use and no repeated burst at nine. The saved ThreeMaps file matched its starting bytes after substituting only Gravity Well. Its pre-existing non-script layout already differed from the last reviewed baseline and has not been certified here.
+
+## December 21 combo check
+
+In muted ThreeMaps with 12 planes, two marked bot folds about 0.21 seconds apart triggered the real combo award. The disk reached 4.80, the farthest planet returned to the nozzle by 1.41 seconds, and the first wave reached 16.7 studs by 2.24 seconds. The actual streak stayed at two and the disk returned to 3.83 by 3.98 seconds. Checked the moon in chase, side and Looks views at 1920 by 768.
+
+[Wake checks](../../future/update-one/event-horizon/WakeChecks.luau) passed for stream-in, combo overlap, simultaneous eighth fold, normal charge, standalone trail and the four bodies. Asset checks passed. The only differences from the file opened for this change were the skin, trail, Looks hint and server combo signal.

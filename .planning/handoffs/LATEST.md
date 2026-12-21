@@ -1,6 +1,8 @@
 # Latest FlyFightPaper handoffs
 
-START HERE for [Gravity Well plume](handoff-2026-12-21-update-one-lane-plume.md).
+START HERE for [Event Horizon combos](handoff-2026-12-21-update-one-lane-combo.md).
+
+Previous [Gravity Well plume](handoff-2026-12-21-update-one-lane-plume.md).
 
 Previous [Gravity Well and Singularity](handoff-2026-12-20-update-one-lane-gravity-well.md).
 

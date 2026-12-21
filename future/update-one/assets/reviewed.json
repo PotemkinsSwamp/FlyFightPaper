@@ -123,7 +123,7 @@
     "Desk vote, transition, map telemetry, career goals, pass rewards and bonuses": {
       "server/RoundRuntime": [
         "b9c3ceebadf48bcf25106c79193f3a0368045ba0e48d2d21598f9de62a647bd0",
-        "e005fdee320a72f38d710473f3dae7e37b79fa718b114e538f4ade23fb54e303",
+        "2fb21e10eae65569b7ad7f875c7c11c7634f1be1afeb3fae92259d1968f67e6b",
         "ModuleScript"
       ],
       "server/VoteRings": [
@@ -332,7 +332,7 @@
       ],
       "client/HangarCustomize": [
         "6cb6c3d8c497b6a508bfa1d2911604ef08ec3ff2a33a0d4fb997f162cc0531ee",
-        "6e5ed28cf44fe45f1552fdef577a231b337fdb66af79ca89e6fe578f4205d7c9",
+        "9f8cd4dccc6a86d38f2f3f934239d5cd712637f75cd5a091cb52a0a30d3c514e",
         "ModuleScript"
       ],
       "client/HangarTrailPreview": [
@@ -885,14 +885,14 @@
     "Event Horizon and eight-fold streak": {
       "trial/EventHorizon": [
         null,
-        "ed68178e0d3ab0995d3c0bc75b01b5972335d5d2f23a2bd5faaafcc2b55fe1c2",
+        "0cdc1ba9d9c6ce34fb97963d4949b7b026c442ec4003156abe19699e33e502c9",
         "ModuleScript"
       ]
     },
     "Gravity Well and Singularity": {
       "trial/EventHorizon/GravityWell": [
         null,
-        "944bdf6d2dfcb7689b1410051f6a1757dac27578a4ded1f0e0424c7fdfa9247e",
+        "6f115989e71b1b7a147aa36b8d640185e13dacef3c1acc3724c1b2742ef84d50",
         "ModuleScript"
       ],
       "trial/EventHorizon/Singularity": [

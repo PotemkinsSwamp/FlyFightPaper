@@ -2,7 +2,7 @@
 
 ## Since Alan last checked
 
-- [Event Horizon](../future/update-one/event-horizon/README.md) uses registered Roblox assets in ThreeMaps. The moving finish and Singularity are approved. Try the [tighter Gravity Well plume and distinct planets](../docs/playtests/2026-12-20-event-horizon.md#december-21-plume-review). [Royal Stamp and the three Looks prints](../docs/playtests/2026-12-20-checkmate.md#royal-stamp) are approved and verified.
+- [Event Horizon](../future/update-one/event-horizon/README.md) uses registered Roblox assets in ThreeMaps. The moving finish and Singularity are approved. Try [Gravity Well with the moon and combo awakening](../docs/playtests/2026-12-20-event-horizon.md#december-21-combo-check). [Royal Stamp and the three Looks prints](../docs/playtests/2026-12-20-checkmate.md#royal-stamp) are approved and verified.
 
 - [Checkmate](../docs/playtests/2026-12-20-checkmate.md#desk-replay-and-fin-roots) is saved with integrated fin roots, a green lift and a short exhaust burst. The [longer hover and traveling board wave](../docs/playtests/2026-12-20-checkmate.md#longer-queen-slam) are approved. [Standalone trail checks](../docs/playtests/2026-12-20-checkmate.md#standalone-trail) passed. The [uploaded model and finish](../docs/playtests/2026-12-20-checkmate.md#approved-asset-check) passed the saved asset check. The latest pre-beta changes are ahead of the saved comparison again. Keep these changes separate until the next refresh.
 

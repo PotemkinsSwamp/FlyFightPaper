@@ -32,9 +32,11 @@ The existing Chrome shine and Holographic glint slide over the top and underside
 
 ## Gravity Well
 
-[Gravity Well](GravityWell.luau) follows the plane's last 41 studs of flight. Earth has moving clouds, Saturn carries its own tilted rings, the small red rock has an orbiting moon and the largest globe is a striped gas giant. Earth, Saturn and Jupiter reuse the classroom assets. A continuous purple plume follows one downward path from every angle. Its soft lengths overlap and bend along the flight line in both Looks and the world. Only the section right by the camera fades. See [plume checks](WakeChecks.luau).
+[Gravity Well](GravityWell.luau) follows the plane's last 41 studs of flight. A pale moon has rotating crater marks, Saturn carries its own tilted rings, the small red rock has an orbiting moon and the largest globe is a striped gas giant. Saturn and Jupiter reuse the classroom assets. The moon uses native stone parts. A continuous purple plume follows one downward path from every angle. Its soft lengths overlap and bend along the flight line in both Looks and the world. Only the section right by the camera fades. See [plume checks](WakeChecks.luau).
 
-An active Event Horizon crossing eight folds recalls the planets. They spiral back from their current positions, disappear in a short pinch of light, then three crests run along the flight path. New planets start at the nozzle. Other skins keep the ordinary trail. Press J twice during flight in the local dev account to go straight to the recall. Scores and unlocks do not change.
+Event Horizon awakens on the first combo award of each chain (two folds in the same life less than six seconds apart) or when the streak reaches eight. The server uses the existing combo award. A third fold does not start another combo. A 3.5-second visual surge protects a wave already in progress. Charge then follows the actual streak again. Equipping a skin with an old award does not replay it.
+
+Paired with Gravity Well, either trigger recalls the planets. They spiral back from their current positions, disappear in a short pinch of light, then three crests run along the flight path. New planets start at the nozzle. Other skins keep the ordinary trail. Press J twice during flight in the local dev account to go straight to the recall. Scores and unlocks do not change.
 
 ## Checks
 
