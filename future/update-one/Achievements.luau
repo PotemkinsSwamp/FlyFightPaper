@@ -40,7 +40,7 @@ A.rows={
         task="Planes folded",key="careerFolds",goal=5000,feat="Matches with 15+ folds",stat="fifteenFolds",times=75},
     {id="crown_legend",title="Grandmaster",prize="skin_crown",item="Checkmate",place="Skin",look=true,fold="Royal Stamp",
         task="Matches won",key="careerWins",goal=300,feat="Free-for-all wins",stat="ffaWins",times=75},
-    {id="nova_legend",title="Gravity Breaker",prize="skin_nova",item="Supernova",place="Skin",
+    {id="nova_legend",title="Gravity Breaker",prize="skin_nova",item="Event Horizon",place="Skin",look=true,
         task="Matches finished",key="careerMatches",goal=1000,feat="Matches with an 8-fold streak",stat="streakEight",times=150},
     -- Show each title by name. Keep the exact rule behind its clue.
     {id="snack",title="Gerbil Snack",task="Caught by the gerbil",hint="Mind the little paws",key="gerbilCaught",goal=1,group=1},
@@ -184,6 +184,7 @@ end
 function A.restoreLooks(p)
     local a=record(p)
     if not a or not p.looks then return end
+    if a.earned.nova_legend then p.looks.owned.skin_nova=true end
     if a.earned.crown_legend then
         p.looks.owned.skin_crown=true
         a.earned.crown_rush=true

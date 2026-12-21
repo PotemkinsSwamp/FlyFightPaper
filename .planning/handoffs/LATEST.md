@@ -1,6 +1,8 @@
 # Latest FlyFightPaper handoffs
 
-START HERE for [Royal Stamp](handoff-2026-12-20-update-one-lane-royal-stamp.md).
+START HERE for [Event Horizon](handoff-2026-12-20-update-one-lane-event-horizon.md).
+
+Previous [Royal Stamp](handoff-2026-12-20-update-one-lane-royal-stamp.md).
 
 Previous [Spectral board](handoff-2026-12-20-update-one-lane-spectral-board.md).
 

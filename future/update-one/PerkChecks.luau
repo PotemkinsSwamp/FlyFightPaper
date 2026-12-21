@@ -113,7 +113,7 @@ return function()
             finish.careerMatch=true
             apply(finish)
             local first=awards.view(holder.Data)
-            assert(first.earned.nova_legend and first.reserved.skin_nova=="nova_legend")
+            assert(first.earned.nova_legend and not first.reserved.skin_nova and holder.Data.looks.owned.skin_nova)
             assert(first.counts.ffaWins==1 and first.counts.careerAssists==2 and first.counts.careerMatches==1000)
             assert(first.counts.careerFolds==5000 and not first.earned.ink_legend)
             apply({kind="trialTitle",title="ink_legend"},"title_locked")

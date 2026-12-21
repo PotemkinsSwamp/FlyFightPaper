@@ -83,6 +83,15 @@ def refresh(raw):
                         require(Root.Trial.Checkmate).replay()
                     end,
                 })
+            elseif studio and game.PlaceId==0 and mine and mine:GetAttribute("Skin")=="skin_nova" then
+                table.insert(rows,{
+                    text="Replay Event Horizon",
+                    colour=OPEN,
+                    press=function()
+                        list.Visible=false
+                        mine:SetAttribute("NovaReplayAt",os.clock())
+                    end,
+                })
             end
 """+s[i:]
     change('FlightController',orbit)

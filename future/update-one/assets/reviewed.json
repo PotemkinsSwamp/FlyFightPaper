@@ -123,7 +123,7 @@
     "Desk vote, transition, map telemetry, career goals, pass rewards and bonuses": {
       "server/RoundRuntime": [
         "b9c3ceebadf48bcf25106c79193f3a0368045ba0e48d2d21598f9de62a647bd0",
-        "e331a0691e3e132d6b6ae1c05868554c55d36321ed6a748f2cee0806d157b81b",
+        "1905c9c690cea7f4706205382b94089537d6aae6124dd13bc73e9bb2cfb8080a",
         "ModuleScript"
       ],
       "server/VoteRings": [
@@ -216,12 +216,12 @@
     "Season skins, material support, paired trails and legendary animation": {
       "shared/LooksRules": [
         "f754c914e76c3332038f75ae00c4d17b4704fd33226ac33c9a195003c4969181",
-        "93034ca0c93cd2ac65e7677278d95d0d24961d35fdf3f2cc957582d39787066f",
+        "148ac9a4af90ff0c75e794e7c14cb8729cd982d6e66302260ce7fc2dd15c33f9",
         "ModuleScript"
       ],
       "shared/SkinFit": [
         "58f8850e3310bc749cc85a4777dbca30b94f3f7aaf2bc39cca7d5a35716d821f",
-        "296fe693e35987dedc5bf4c49557a421347e35a13ace9fbce5b3d797f1b10ec9",
+        "4ea26fab8f70c9c6669be7d2d6520b2fa185374fe0145ad79de27bbbb78ea334",
         "ModuleScript"
       ],
       "shared/SkinMotion": [
@@ -261,7 +261,7 @@
       ],
       "client/PlaneTrails": [
         "742e0d8bb5150d9a2673dd8fd1b5af3446927cee666737c5a350392912df8312",
-        "9cac21a537b29f1b1c81f776d176daf3d2fa14ee1f07285d9c64d71f2805ac50",
+        "bf08c9d45190b8470a3229d4211f27a07178eb662466d02117a7e6d0f97ba78e",
         "ModuleScript"
       ],
       "client/RefoldShow": [
@@ -271,7 +271,7 @@
       ],
       "client/SkinShapes": [
         "3c1c7c48f3ca08f749b2a8794c751d13756f4ca0d416e2ca995d5acb17777506",
-        "60b3b3919e903a805cf0b7c746d8d65b60275869f16aa5b14b4230df3a64d1d1",
+        "3b4d66ccfd0dad5ff6a9cbf0061e5df3715479b130d469e3c15542b344a706d8",
         "ModuleScript"
       ]
     },
@@ -332,7 +332,7 @@
       ],
       "client/HangarCustomize": [
         "6cb6c3d8c497b6a508bfa1d2911604ef08ec3ff2a33a0d4fb997f162cc0531ee",
-        "318df0c7e098fb6516f6f93ed89390d1c6a2d0a99b8dbfbc0e5e46b10fdd2fae",
+        "177a2752e2f1c497b8ab8f08e5f159cfcada34d10cda3bfc62dc3f0867c60641",
         "ModuleScript"
       ],
       "client/HangarTrailPreview": [
@@ -685,7 +685,7 @@
       ],
       "trial/Achievements": [
         null,
-        "b028efbb98734a6f5f53198f135fdd0b4de205dd40c1617e11703b5abd31767e",
+        "aa262732936ee3dbff338fca8574162b2f93673dfcb302f89f1c7fb70e8bb572",
         "ModuleScript"
       ],
       "trial/PassCatalogue": [
@@ -866,7 +866,7 @@
     "Studio controls for orbit, room travel and seasonal previews": {
       "client/DevTools": [
         "99b30f6e962ea2a4d91546394c8967b2bdcd3e1c2a92208981d5c74f8fb339a7",
-        "ea58089e72c3a7541f7a829b1d36a327e7c19d86ff9cdca9c10822eb9e8f5490",
+        "7d09bd4eb5a400624bd4ab3dbf6e4dfe93c44fac6dfbe6dc1a92905d521004af",
         "ModuleScript"
       ]
     },
@@ -879,6 +879,13 @@
       "trial/Checkmate/CapturedPieces": [
         null,
         "65f82e87617c02ec287b7e7e4bc037dfabf5d5cf3c52b8e4e772af9c34849458",
+        "ModuleScript"
+      ]
+    },
+    "Event Horizon and eight-fold streak": {
+      "trial/EventHorizon": [
+        null,
+        "e6e92ab9a7bcdb7a761877f46385ab00f18f13cdd4f5892f6412cefb9da86fff",
         "ModuleScript"
       ]
     }
@@ -925,5 +932,5 @@
     "default.project.json": "8645372fde9846e757d207f4be1c3f0abf700ea9cdd924f850eb6ac8e26eceba",
     "serve.project.json": "777d1b93e5452a8cc8a212aeef4bd4a1d600b1d9c3f1eff82a492bed66aece42"
   },
-  "layout": "43ddcb0fae906526e5d793ba2fa0408e0a5342651f9b2efbc4d2c0c46c505982"
+  "layout": "4578ca25a78929316ec2024aaabec55b04c478b70a701c51b106f0bb3c000fb7"
 }

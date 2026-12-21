@@ -192,6 +192,7 @@ def shredder(raw):
         result=result[:pos]+pack.encode()+result[pos:]
     assert result.count(material)==1
     result=runpy.run_path(str(HERE.parent/"checkmate/integrate.py"))["apply"](result)
+    result=runpy.run_path(str(HERE.parent/"event-horizon/integrate.py"))["apply"](result)
     return runpy.run_path(str(HERE.parent/"flight_orbit.py"))["refresh"](result)
 
 def intake(raw):

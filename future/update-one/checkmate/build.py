@@ -272,7 +272,7 @@ def wings():
             panel('body',[edge(u,1.646),edge(u+.246,1.646),edge(u+.246,1.915),
                           edge(u+.22,1.94),edge(u+.035,1.94),edge(u,1.89)],.077,'gold','gold',.043)
 
-def export(name,faces):
+def export(name,faces,out=out):
     rows=[];idx=[];refs={}
     for f in faces:
         p,n,uv=[np.stack(c) for c in zip(*f)]
