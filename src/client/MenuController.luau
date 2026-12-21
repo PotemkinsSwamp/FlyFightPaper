@@ -35,6 +35,7 @@ local ChestsScreen=require(script.Parent.ChestsScreen)
 local HangarChests=require(script.Parent.HangarChests)
 local WelcomeChest=require(script.Parent.WelcomeChest)
 local BetaWelcome=require(script.Parent.BetaWelcome)
+local BeginnerMatch=require(script.Parent.BeginnerMatch)
 local Menu={}
 function Menu.start()
  local player=Players.LocalPlayer
@@ -280,7 +281,7 @@ render=function()
   end
   state.shows=current and key or nil -- (which screen is up: offerBoosts)
   Report.screen(not current and "game" or key=="hangar" and hangarScreen.screen() or key) -- telemetry: seconds on each screen, shop visits
-  FirstVisit.atMenu=current==board and not BetaWelcome.showing() -- the arrow at Play shows only with nothing over the main menu
+  FirstVisit.atMenu=current==board and not BetaWelcome.showing() and not BeginnerMatch.showing() -- the arrow at Play shows only with nothing over the main menu
   -- Things unlocked and not yet opened: the backpack when the main menu shows (Alan 2026-11-11: not the in-match menu).
   if current and key=="home" and #Unlock.waiting(state.profile)>0 and not Tutorial.arriving then Unlock.offer(state.profile) end
   -- A friend's gift: the plane brings it when the main menu shows (after the backpack).
@@ -294,7 +295,7 @@ render=function()
  local function offerBoosts()
   local key=state.shows
   if not key or key=="pause" or key=="queued" or Tutorial.arriving or Boosts.asking() or Unlock.playing() or InviteWelcome.showing() or GiftMoment.playing()
-   or ChestOpening.busy() or BetaWelcome.showing() or mapScreen.busy() or giftScreen.busy() or RewardNotice.showing() then return end
+   or ChestOpening.busy() or BetaWelcome.showing() or BeginnerMatch.showing() or mapScreen.busy() or giftScreen.busy() or RewardNotice.showing() then return end
   local new,kept={},state.profile and state.profile.keptBoosts or {}
   for boost,n in fresh do new[boost]=math.min(n,kept[boost] or 0);if new[boost]==0 then new[boost]=nil end end -- (used meanwhile)
   table.clear(fresh)
@@ -432,6 +433,7 @@ render=function()
   return true
  end
  workspace:GetAttributeChangedSignal("DevBetaWelcome"):Connect(function() if workspace:GetAttribute("DevBetaWelcome") then BetaWelcome.show(gui.Parent,state.profile,render) end end)
+ BeginnerMatch.start(gui.Parent,render) -- (a beginner with a friend here: the server's question, BeginnerOffer)
  -- (Studio: workspace DevWelcomeChest, set by the dev menu's Welcome chest, plays it now)
  if game:GetService("RunService"):IsStudio() then
   workspace:GetAttributeChangedSignal("DevWelcomeChest"):Connect(function() if workspace:GetAttribute("DevWelcomeChest") then task.spawn(Menu.welcome,true) end end)

@@ -327,6 +327,8 @@ function DevTools.menu(initialCategory)
 			{ "Start over", function() round("devCapsule", "reset") end, studio = true },
 			-- The beta's two welcome papers (BetaWelcome), as a first visit shows them, with the goals done so far ticked.
 			{ "Beta welcome", function() workspace:SetAttribute("DevBetaWelcome", os.clock()) end, close = true },
+			-- The question a beginner with a friend in a players' room gets (BeginnerMatch; the server's real answer path).
+			{ "Friend message", function() round("devBeginnerOffer") end, studio = true, close = true },
 		} },
 		{ "Missions", {
 			{ "Finish missions", function() round("devFinishMissions") end, studio = true },

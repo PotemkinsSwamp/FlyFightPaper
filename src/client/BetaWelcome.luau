@@ -223,6 +223,8 @@ end
 -- For the checks: every line of writing, to prove none is wider than the paper allows.
 BetaWelcome.LINES = { LETTER, CAPSULE, FOOT }
 BetaWelcome.INNER, BetaWelcome.BODY = INNER, BODY
+-- The same notebook sheet's measures and writing, for the friend message (BeginnerMatch).
+BetaWelcome.RULE, BetaWelcome.LEFT, BetaWelcome.write, BetaWelcome.title = RULE, LEFT, write, title
 BetaWelcome.SHEET_W, BetaWelcome.SHEET_H = SHEET_W, SHEET_H
 
 return BetaWelcome
