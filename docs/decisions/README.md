@@ -17,6 +17,7 @@ Claude's own smaller calls waiting for Alan's review live in [STATE](../../state
 - [2026-12-19 The match Menu: Feedback takes Training's place, Boosts stays](2026-12-19-match-menu-feedback-and-boosts.md)
 - [2026-12-19 The game stays on Alan's account, not under the group](2026-12-19-game-stays-on-alans-account.md)
 - [2026-12-20 Steam: report a player from their profile, for harassment, cheating or something else; 5 an hour from one player on another; nothing recorded](2026-12-20-steam-report-a-player.md)
+- [2026-12-21: Steam: everything is translated, the words painted into pictures too](2026-12-21-steam-everything-is-translated.md)
 - [2026-12-20: Steam: game numbers and languages (Spanish, Portuguese, Chinese, Russian) next; achievements wait for Update 1's](2026-12-20-steam-numbers-and-languages-next-achievements-wait.md)
 - [2026-12-20 Steam: a crayon microphone beside a talker's name, coloured in as loud as they are; squad mates in Free for All or on the other team keep only their green outline](2026-12-20-steam-talking-sign-squad-marks-by-side.md)
 - [2026-12-20 Steam: how voice works is agreed, with an Audio page where you pick and test your microphone; a Friends page is needed](2026-12-20-steam-voice-agreed-audio-page-friends-page.md)
