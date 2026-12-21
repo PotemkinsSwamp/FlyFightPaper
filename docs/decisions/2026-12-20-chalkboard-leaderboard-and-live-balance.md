@@ -16,6 +16,7 @@
 - **Alerts:** Roblox locks them until 100+ players a day (the page says so); nothing to set up yet.
 - **The eight deletion templates** were made by Claude at his ask ([which](../systems/saving.md#deletion-requests-robloxs-right-to-be-forgotten-2026-12-20)).
 - **Roblox's own leaderboard: skipped** (Alan: "skip Roblox's own leaderboard"); the chalkboard shows the numbers. The ordered stores stay: the chalkboard reads them.
+- **After the build (Alan):** the lettering in the game's own font written in chalk ("Why not just use the font we use for everything else? And just make it look like it was written with chalk"); empty places a silhouette and 0; the board solid ("you can clip through the chalkboard. That's not okay"); "Don't worry about the Jupiter". Matchmaking went on to [its own decision](2026-12-20-matchmaking-mix.md).
 - **Matchmaking: talk before any build, after the chalkboard is finished** (Alan: "we'll discuss ... the matchmaking, all the settings it has, all the weights it has, and what's beneficial using it over what we currently have ... it's going through actual Roblox servers. Ours is just, we're forcing the Roblox servers to comply."). He leans toward Roblox's custom matchmaking. For the talk: every Roblox signal and weight, custom attributes and signals, and what moving to it would change (today our own picker moves players into reserved rooms; Roblox's only places joins among public servers).
 
 Back to [decisions](README.md)
