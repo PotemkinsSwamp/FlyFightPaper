@@ -118,7 +118,7 @@ function Effects.start(getPlane)
  -- One more slip in the feed; `entry` = { text, parts, paper }.
  local function addSlip(entry)
   table.insert(feed,entry)
-  while #feed>4 do table.remove(feed,1) end
+  local full=#feed>4;if full then table.remove(feed,1) end
   -- One notebook slip per line (FlightHUD makes Slip1..4), on FlightHUD's MatchInfo layer, which stays up at the desk too.
   local info=Players.LocalPlayer.PlayerGui:FindFirstChild("MatchInfo");local slips=info and info:FindFirstChild("KillFeed")
   if not slips then return end
@@ -129,8 +129,21 @@ function Effects.start(getPlane)
    for _,piece in {slip,slip.Pin} do piece.ImageTransparency=clear end
    NameLine.draw(slip.Words,feed[i] and feed[i].parts,slip.Size.X.Offset*.82,clear)
   end
-  for _,tween in fading do tween:Cancel() end;table.clear(fading)
-  for i=1,4 do paint(i,0) end
+  if #fading>0 then -- some were on their way out: all of them again at full strength
+   for _,tween in fading do tween:Cancel() end;table.clear(fading)
+   for i=1,4 do paint(i,0) end
+  else
+   -- Only the new line is drawn; the others move up as they are (redrawing all four on every fold was about 200 pieces
+   -- made and thrown away, in the busiest moments: 2026-12-21).
+   if full then
+    local rows={};for i=1,4 do rows[i]=slips:FindFirstChild("Slip"..i) end
+    if #rows==4 then
+     local places={};for i,row in rows do places[i]=row.Position end
+     for i,row in rows do local to=(i-2)%4+1;row.Name="Slip"..to;row.Position=places[to] end
+    end
+   end
+   paint(#feed,0)
+  end
   -- After 6 s with nothing new the slips fade, oldest first, and the list starts empty again.
   feedAt=os.clock();local at=feedAt
   task.delay(6,function()

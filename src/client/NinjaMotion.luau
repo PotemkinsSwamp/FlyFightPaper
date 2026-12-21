@@ -122,6 +122,7 @@ function NinjaMotion.step(now, eye, near)
 	for model, w in worn do
 		if not (model.Parent and w.body.Parent and w.root.Parent) then
 			worn[model] = nil
+		elseif model:GetAttribute("Still") then continue
 		elseif w.preview or (w.body.Position - eye).Magnitude <= near then
 			stepScarf(w, model, now)
 			local sweep = 0.34 + ((now * 24 + 7) % 44) * 0.034

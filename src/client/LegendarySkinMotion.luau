@@ -299,6 +299,7 @@ function Motion.step(now, eye, near)
 	for model, w in worn do
 		if not model.Parent or not w.body.Parent then
 			Motion.clear(model)
+		elseif model:GetAttribute("Still") then continue
 		elseif w.preview or (w.body.Position - eye).Magnitude <= near then
 			local t = now-w.start
 			local dt = w.last and math.min(.1,now-w.last) or 0

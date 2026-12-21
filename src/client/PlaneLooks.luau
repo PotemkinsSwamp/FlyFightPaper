@@ -110,6 +110,8 @@ local function layersOn(part, name, skin, look, model)
 		plane = model, side = sides[name],
 		preview = preview, screen = preview and preview:FindFirstAncestorWhichIsA("ScreenGui") }
 end
+-- A preview marked `Still` keeps its look and stops moving: a 3D picture with anything moving in it is drawn anew every
+-- frame, 4 to 6 ms (Hangar.warmSkins, 2026-12-21). Every motion module skips it too.
 -- One pass a frame: each layer's place is worked out once, then given to every near piece that wears it. Far pieces keep
 -- their layers standing still (Alan: planes are too fast to read a skin from far away).
 local function move()
@@ -119,7 +121,7 @@ local function move()
 	SkinShapes.step(t, eye, SkinMotion.near)
 	for part, worn in moving do
 		if not part.Parent then moving[part] = nil
-		elseif (worn.preview and worn.preview.Visible and worn.screen and worn.screen.Enabled)
+		elseif (worn.preview and worn.preview.Visible and worn.screen and worn.screen.Enabled and not worn.plane:GetAttribute("Still"))
 			or (not worn.preview and (part.Position - eye).Magnitude <= SkinMotion.near) then
 			local spec = worn.spec
 			if spec.glow and (spec.glow.pulse or spec.glow.flash) then worn.look.EmissiveStrength = SkinMotion.glow(spec.glow, t) end

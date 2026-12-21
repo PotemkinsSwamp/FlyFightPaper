@@ -122,6 +122,7 @@ function Motion.step(now, eye, near)
 			worn[model] = nil
 			continue
 		end
+		if model:GetAttribute("Still") then continue end
 		local dt = math.min(now - w.at, 0.1)
 		w.at = now
 		if dt <= 0 or (not w.still and (root.Position - eye).Magnitude > near) then continue end

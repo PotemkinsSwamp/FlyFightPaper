@@ -2729,6 +2729,20 @@ Back to [HOME](../HOME.md)
 - **"A normal room" depends on who plays:** bots dress by skill, so test with `ClaudePart` = `tiers`.
 - Scripts: `.planning/engine-research/` (`mpcap.lua` records, `mpread.lua` prints, `sprof.lua` ranks our scripts).
 
+## Finding what makes the frame rate dip (2026-12-21)
+- **Averages hide it. Log the match in half seconds, in time order** (`.planning/engine-research/halves.lua`), and look for
+  blocks: a jump that lasts the same few seconds each time is a job of ours switching on and off, not the fight.
+- **A 3D picture in the UI (ViewportFrame) with something moving in it is drawn anew every frame: 4 to 6 ms**, however faint
+  or small it is. One that stands still costs next to nothing. Mark the preview `Still` (`PlaneLooks`). Not a
+  `:Clone()`: hidden parts come back, and a skin with an editable mesh turns into a box once the original goes.
+- **A stand-in test can clear the guilty one:** a still copy of the hidden skin cost 0.1 ms, so the skin drawing was wrongly
+  ruled out for ten minutes. Test the real thing, switched on and off in the same match (`hidden-skins.lua`: the ms while it is
+  there against the second and a half on each side).
+- **A bench is not the match.** Parking spent shots far away beat taking them out of the world six to one in a bench; switched
+  on and off within one match it showed nothing sure (8.13 against 8.65 ms, then 8.02 against 7.98). Not kept.
+- **Before trusting a run, log what else the PC does.** Another session's nine-core job made a clean scene look three times
+  slower; the numbers looked perfectly believable.
+
 ## Letting unseen things rest (2026-12-21)
 - **Ask `InView` before moving something every frame**, and hide a loose copy before you let it rest: a piece left where its
   plane was hangs in the air when you turn round.

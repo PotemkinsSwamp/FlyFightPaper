@@ -152,6 +152,7 @@ function Motion.step(now,eye,near)
  for model,w in worn do
   local body=w.parts.body
   if not model.Parent or not body.Parent then Motion.clear(model) continue end
+  if model:GetAttribute("Still") then continue end
   local dt=math.clamp(now-(w.last or now),0,.1)
   w.last=now
   if dt<=0 or (not w.preview and (body.Position-eye).Magnitude>near) then continue end

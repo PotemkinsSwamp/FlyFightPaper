@@ -33,7 +33,7 @@ function Paper.step(now,eye,near)
 	for model,w in worn do
 		local body = w.body
 		if not model.Parent or (body and not body.Parent) then worn[model]=nil continue end
-		if not body then continue end
+		if not body or model:GetAttribute("Still") then continue end
 		local dt = math.clamp(now-(w.last or now),0,.1)
 		w.last=now
 		if not w.preview and (body.Position-eye).Magnitude>near then continue end

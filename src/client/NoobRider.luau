@@ -143,6 +143,7 @@ function Rider.step(now, eye, near)
 	local clock = os.clock()
 	for model, w in worn do
 		if not (model.Parent and w.piece.Parent) then Rider.clear(model); continue end
+		if model:GetAttribute("Still") then continue end
 		local dt = math.clamp(now - (w.last or now), 0, 0.1)
 		w.last = now
 		local want

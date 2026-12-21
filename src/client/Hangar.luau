@@ -133,6 +133,10 @@ function Hangar.warmSkins(getProfile)
 				local center, size = model:GetBoundingBox()
 				camera.CFrame = CFrame.lookAt(center.Position + Vector3.new(1, 0.8, 1).Unit * size.Magnitude, center.Position)
 				ContentProvider:PreloadAsync(photoAssets(model))
+				-- Once it has its shape it stands still (PlaneLooks): moving, it was drawn anew every frame, 4 to 6 ms a frame,
+				-- 3 s out of every 8, while you flew (2026-12-21).
+				task.wait(0.2)
+				model:SetAttribute("Still", true)
 			end)
 			table.insert(times, string.format("%s %s", id, if ok then string.format("%.1f", os.clock() - asked) else "failed"))
 			task.wait(WARM_DRAWN)
