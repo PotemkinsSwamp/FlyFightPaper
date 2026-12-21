@@ -6,8 +6,8 @@
 
 ★ START HERE (marketing): the approach to getting players waits on Alan. TikTok and Moments are read and seven TikTok creators picked by real views ([page](../../docs/research/TIKTOK-AND-MOMENTS-2026-12-16.md)). Next: his answer on one "In this Roblox game you..." rough from film we have, script first. The three clips are final; Street Race goes on the page with its own song, uploaded by him once the game is public. Holds: uploads, posting or sending, money, other downloads, main-place saves.
 
-★ START HERE (Steam): [the game's numbers are kept in our bank; the four languages next](handoff-2026-12-20-2110-steam-lane-numbers-built-languages-next.md). Next: fonts for Chinese and Russian (his go given), then Spanish, Portuguese, Chinese and Russian on every screen.
-Previous (Steam): [every online step without accounts is built](handoff-2026-12-20-2040-steam-lane-online-steps-done-numbers-and-languages-next.md)
+★ START HERE (Steam): [four languages are in and switch live; texts put together from parts next](handoff-2026-12-21-0027-steam-lane-four-languages-in-assembled-texts-next.md). Next: missions, Flight Pass stages and other sentences built from parts are still English; then the pages not looked at yet.
+Previous (Steam): [the game's numbers are kept in our bank](handoff-2026-12-20-2110-steam-lane-numbers-built-languages-next.md)
 
 Previous (marketing): [three clips final, page music next](handoff-2026-12-16-1525-marketing-lane-three-clips-final-page-music-next.md)
 
