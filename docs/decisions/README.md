@@ -6,6 +6,7 @@ affects. If a decision is reversed, add a new note and mark the old one "Replace
 Claude's own smaller calls waiting for Alan's review live in [STATE](../../state/STATE.md) under
 "Decisions to review". Back to [HOME](../HOME.md).
 
+- [2026-12-20 60 frames a second is the floor, in the worst room too; the engine is researched in depth and speed work starts now](2026-12-20-sixty-frames-is-the-floor.md)
 - [2026-12-20 Matchmaking: Roblox's scoring past beginner (friends, voice, device, level), beginners first play with bots, graduate after 2 matches](2026-12-20-matchmaking-mix.md)
 - [2026-12-20 The leaderboard goes on the chalkboard, readable across the room; live balance as a safety net; Paper per match](2026-12-20-chalkboard-leaderboard-and-live-balance.md)
 - [2026-12-20 Leaderboards (Roblox's: wins), a physical leaderboard in the town, deeper matchmaking; deletion requests, live Configs and Alerts: go](2026-12-20-leaderboards-matchmaking-and-live-tools.md)

@@ -17,11 +17,11 @@ Previous (marketing): [three clips final, page music next](handoff-2026-12-16-15
 
 [First Fold trails saved](handoff-2026-12-09-1629-trails-lane-first-fold-saved.md). Cloud version 1623 includes Dragon gold and ash, unpublished. Next check ordinary equipment with two players.
 
-[Current beta handoff](handoff-2026-12-20-2121-beta-lane-phone-bars-done-fps-check-next.md)
+[Current beta handoff](handoff-2026-12-20-2340-beta-lane-trails-fast-engine-research-next.md)
 
-★ START HERE (beta): goal: the beta is ready for strangers. Matchmaking is live (2340); the phone bars sit under the plane (not published). **Next, when Alan says ready (after his PC restart): two 12-plane frame-rate runs**, a baseline and every bot in the heaviest skin and trail.
+★ START HERE (beta): goal: the beta is ready for strangers, never under 60 frames a second. The big trails are fast now (three in a room 119, was 55; the worst room 46, was 11), not published. **Next: deep research into Roblox's engine and what each millisecond of our frame goes on**, then a ranked list of fixes for the whole game. Waiting on Alan: a look at the trails in flight and his publish.
 
-Previous (beta): [checkpoint: matchmaking live, phone HUD next](handoff-2026-12-20-2055-beta-lane-checkpoint-matchmaking-live-2340-phone-hud-next.md)
+Previous (beta): [matchmaking live, phone bars done](handoff-2026-12-20-2121-beta-lane-phone-bars-done-fps-check-next.md)
 
 ★ START HERE (skins, small fixes): [Race Car and Shark Jet have their shadow back, skins that load in flight sit right](handoff-2026-12-16-0403-skins-lane-shadow-and-in-flight-skins-fixed.md). Next: one look in First Fold when main is next synced there. Holds: code into First Fold, saves, publishing.
 

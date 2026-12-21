@@ -1,7 +1,7 @@
 # Speed work waits until the game's content is done
 
 **Decided:** 2026-11-13 (Alan)  
-**Status:** in force
+**Status:** replaced by [60 frames is the floor](2026-12-20-sixty-frames-is-the-floor.md) (speed work starts now)
 
 ## Decision
 None of the ideas from the [optimization research](../research/OPTIMIZATION-RESEARCH-2026-11-13.md) get built

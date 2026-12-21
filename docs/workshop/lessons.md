@@ -2719,3 +2719,14 @@ Back to [HOME](../HOME.md)
 - **A comment added in the middle of a Luau line swallows the rest of the line**, and Rojo puts the broken file into Studio at once, where Alan may publish any minute (he published 40 s after the fix). Put a comment at the end of the line, and run the tests before moving on.
 - **Opening a lesson on a brand-new Studio account turns on Studio's stand-in tutorial room**, which runs no match: a test match after it sits at ENDING with no players. Start a fresh Play for the match.
 - **Roblox's guide is behind its dashboard:** Server management (with Restart Servers) is under Monitoring > Observability, not Configurations. Look at the real page before giving Alan click steps.
+
+## Making an effect faster (2026-12-20)
+- **Photograph old and new flying together before believing "it looks the same".** Both versions run side by side in Studio's
+  editor (`.planning/trail-bench/`, no Play). It caught two faults no number showed: a trail that lost its colours, and one
+  drawn as solid black squares. A difference that stays put when the two are swapped over is the camera, not the change.
+- **A mesh with a see-through picture needs its part's `Transparency` at 0.03 or more**; at 0.01 it is drawn as solid.
+- **"Do it 30 times a second" saves nothing when the game runs under 30**: everything is due every frame, just when it hurts.
+  Share a fixed number of redraws a frame instead (`Effects.due`).
+- **A bench with planes spread wide flatters.** Pixel Burst read 105 frames a second spread out and 25 in a close dogfight.
+- **Look at the processor before a frame-rate run:** the Steam lane's own test games took a third off every number, and the
+  normal-looks steps in the same Play showed it.
