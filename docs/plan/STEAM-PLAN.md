@@ -603,10 +603,10 @@ set and Update 1 has been updated to it ("I don't want to do that anymore until 
 
 | Missing | What happens on Steam today | What it needs |
 |---|---|---|
-| Other players | The whole game runs on one PC, with bots | The online code: [steps 1 to 5 are built](STEAM-ONLINE-PLAN.md#the-steps) (2026-12-20: rooms, squads and saves on one PC); then steps 6 to 8, each on his go. Then servers (none until launch) |
+| Other players | The whole game runs on one PC, with bots, or online with everything on this PC (the online test) | The online code is [built up to step 8's first part](STEAM-ONLINE-PLAN.md#the-steps) (2026-12-20: rooms, squads, saves, voice, friends, the crowd measured, the players' copy locked); the rest needs the Steam and Epic accounts and a rented machine |
 | Controller | Nothing: a controller isn't seen at all | His OK on [how it works](STEAM-CONTROLLER.md) |
-| Names, friends, squads, gifts, the group | You are called "Pilot"; invite chests, gifts and the group chest are off. [Squads](STEAM-ONLINE-PLAN.md#squads) are built, with their +10% Paper | Steam account, for real names and the real friends list |
-| Voice and text chat | None: Roblox carried the microphones | Voice at launch (Alan, 2026-12-19): [how](STEAM-ONLINE-PLAN.md#voice). Text last, if at all |
+| Names, friends, squads, gifts, the group | You are called "Pilot"; invite chests, gifts and the group chest are off. [Squads](STEAM-ONLINE-PLAN.md#squads) are built, with their +10% Paper, and a Friends page of our own (friend codes, requests, who is on, Join) | Steam account, for real names and Steam's friends list |
+| Voice and text chat | Voice is built (2026-12-20): push-to-talk or open mic, mute, mute all, report from the profile, the talking sign ([how](STEAM-ONLINE-PLAN.md#voice)) | Text last, if at all |
 | Achievements | None. The Roblox game has one badge, for beta testers | A list to design, then the Steam account |
 | Saves | A file on the PC, easy to edit for a cheater | Our bank and its teller are built ([how](STEAM-ONLINE-PLAN.md#saving)); they need a rented machine at launch |
 | Our numbers (who plays, where they stop) | Thrown away, except the shop's own counts | A place to send them |
