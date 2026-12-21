@@ -137,6 +137,7 @@ otherwise.
 - [Beta as a second game, and deleting player data 2026-12-07](research/BETA-SECOND-GAME-AND-ERASURE-2026-12-07.md): Roblox allows a second copy but not spam copies; Experience Betas; who can publish public games; data-deletion templates and where our game keeps player IDs.
 - [Unlock pacing research 2026-11-08](research/UNLOCK-PACING-2026-11-08.md): how fast other games unlock things, and targets for our ladder.
 - [Performance research 2026-10-11](research/PERFORMANCE-RESEARCH-2026-10-11.md): why Play was slow, and the fixes.
+- [What moving things costs in the engine, 2026-12-20](research/ENGINE-COSTS-2026-12-20.md): measured in Studio, and the rules our effects are built by.
 - [Optimization research 2026-11-13](research/OPTIMIZATION-RESEARCH-2026-11-13.md): faster without losing detail; the ten best fits for us, and the `roblox-optimization` skill behind it.
 - [QA review 2026-10-07](research/QA-2026-10-07.md): requirement-by-requirement check.
 

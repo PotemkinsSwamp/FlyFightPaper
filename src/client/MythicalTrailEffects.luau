@@ -4,6 +4,7 @@ local Trails = {}
 local assets = game:GetService("AssetService")
 -- (The second place is where the live-editing tool, hot.py, loads this file from.)
 local compact = require(script.Parent:FindFirstChild("CompactMesh") or script.Parent.Parent:FindFirstChild("CompactMesh"))
+local Thrift = require(script.Parent:FindFirstChild("EffectThrift") or script.Parent.Parent:FindFirstChild("EffectThrift"))
 local V,C,A = Vector3.new,CFrame.new,CFrame.Angles
 local rgb,white = Color3.fromRGB,Color3.new(1,1,1)
 local function smooth(x)
@@ -69,16 +70,34 @@ haze.Transparency=NumberSequence.new(.88,1) haze.Color=ColorSequence.new(Color3.
 table.insert(dust,haze)
 
  end
- return function(clock,path,scale)
-  local function cube(cf,size,col,_,alpha)
-   draw(cf,Vector3.one*size*scale,col,alpha)
+ -- Every cube keeps its own part from birth to end, so its colour and size are sent once (EffectThrift).
+ local cubes,turn={},0
+ local function put(key,cf,size,col,alpha,coarse)
+  local q=cubes[key]
+  if not q then q={part=visual(folder)} q.part.Material=Enum.Material.Neon cubes[key]=q end
+  q.turn=turn
+  Thrift.pose(q.part,cf,Vector3.one*size,alpha,col,coarse)
+ end
+ -- Where the tail was when a piece came out: looked up while it is fresh, then kept. (The hangar's path never moves on.)
+ local births={}
+ local function birth(key,j,age,path)
+  local b=births[key]
+  if not b or b.j~=j or b.fresh or preview then
+   local cf=path(age*100,true)
+   b=cf and {j=j,cf=cf,fresh=age<.06} or nil
+   births[key]=b
   end
+  return b and b.cf
+ end
+ return function(clock,path,scale,_,_,_,_,pixelsPerStud)
+  turn+=1
+  local rough=if pixelsPerStud and pixelsPerStud<8 then 3 else 1 -- a cube there is a few pixels: bigger steps
   local newest=math.floor(clock*16)
   for j=newest-16,newest do
    local a=clock-j/16
-   local cf=path(a*100,true)
+   local cf=birth(-1-j%17,j,a,path)
    if not cf then continue end
-   local x,y,s=math.sin(j*4.7),math.cos(j*7.4),1
+   local x,y=math.sin(j*4.7),math.cos(j*7.4)
     -- Four founders orbit an irregular centre. Each division starts
     -- with coincident children, then separates them as their size falls.
     for n=1,4 do
@@ -87,44 +106,49 @@ table.insert(dust,haze)
      local theta=j*2.4+n*1.5708+.27*wave(2)
      local age=a/(.91+.08*wave(3))
      if age>=1 then continue end
-     local radius=(.44+.10*wave(4)+.45*age)*s
-     local origin=V(math.cos(theta)*radius+.16*x,math.sin(theta)*radius+.16*y,.57*wave(5)+.22*wave(6)*age)
-     local size=(.35+.055*wave(7))*s
      local opacity=ease((age-.025*(1+wave(8)))/.115)*(1-ease((age-.60)/.40))
+     local light=opacity*(.88+.12*math.cos(age*12+seed))
+     if light<=.015 then continue end
+     local radius=.44+.10*wave(4)+.45*age
+     local origin=V(math.cos(theta)*radius+.16*x,math.sin(theta)*radius+.16*y,.57*wave(5)+.22*wave(6)*age)
      local tint=palette[(j+n+(n==4 and j%3 or 0))%3+1]
-     local function divide(pos,d,level,key)
-      local angle=theta+level*1.96+math.sin(key*4.3)*1.6
+     local spin=A(.17,.24+age*.31,.13*wave(9))
+     local shrink=1.50*(1-.32*ease((age-.76)/.24))*scale
+     local own=((j%17)*4+n)*16 -- this founder's cubes: 1, then 2 and 3, then 4 to 7, then 8 to 15
+     local function divide(pos,d,level,key,leaf)
       local split=.19+(level-1)*.24+.078*math.sin(key*7.13)
       if level<=3 and age>split then
+       local angle=theta+level*1.96+math.sin(key*4.3)*1.6
        local f=ease((age-split)/.14)
        local offset=V(math.cos(angle),math.sin(angle),.7*math.sin(key*2.7))*d*(.48*f+.82*(age-split))
        local child=d*(1-.33*f)
-       divide(pos+offset,child,level+1,key+2.41)
-       divide(pos-offset,child,level+1,key-1.71)
-      else
-       local light=opacity*(.88+.12*math.cos(age*12+seed))
-       if light>.015 then
-        cube(cf*C(pos*scale)*CFrame.Angles(.17,.24+age*.31,.13*wave(9)),1.50*d*(1-.32*ease((age-.76)/.24)),tint,false,1-light)
-       end
-      end
+       divide(pos+offset,child,level+1,key+2.41,leaf*2)
+       divide(pos-offset,child,level+1,key-1.71,leaf*2+1)
+      else put(own+leaf,cf*C(pos*scale)*spin,d*shrink,tint,1-light,rough) end
      end
-     divide(origin,size,1,seed)
+     divide(origin,.35+.055*wave(7),1,seed,1)
     end
-
   end
   -- Small cubes keep depth when viewed across the wake. The binder
   -- cannot draw emitters, so it uses the same scattered cubes.
   local rate=if preview then 95 else 420
-  for j=math.floor(clock*rate)-rate+1,math.floor(clock*rate) do
+  local last=math.floor(clock*rate)
+  local least=.5/(pixelsPerStud or 1e9) -- smaller than half a pixel: nobody can see it
+  for j=last-rate+1,last do
+   local size=(.055+.13*math.sin(j)^2)*scale
+   if size<least then continue end
    local age=clock-j/rate
-   local cf=path(age*100,true)
+   local key=2000+j%rate
+   local was=cubes[key]
+   if was and was.j==j and age>.1 and clock<was.next and not preview then was.turn=turn continue end -- it hangs there and only spins: 30 looks a second
+   local cf=birth(key,j,age,path)
    if not cf then continue end
    local fade=1-ease((age-.48)/.52)
    local radius=(.32+.93*ease(age/.085))*fade
-   local pos=V(math.sin(j*37)*radius,math.cos(j*23)*radius*.73,0)
-   draw(cf*C(pos*scale)*A(j+age*2,j*6+age,0),Vector3.one*(.055+.13*math.sin(j)^2)*scale,palette[j%3+1],1-fade)
+   put(key,cf*C(math.sin(j*37)*radius*scale,math.cos(j*23)*radius*.73*scale,0)*A(j+age*2,j*6+age,0),size,palette[j%3+1],1-fade,2)
+   was=cubes[key] was.j=j was.next=clock+1/30
   end
-  finish()
+  for _,q in cubes do if q.turn~=turn then Thrift.hide(q.part) end end
  end
 end
 
@@ -164,10 +188,8 @@ local dust=particles("sparkles_main.dds",185,NumberRange.new(.45,3.7),S(.14,.045
    local cf=path(age*100,true)
    if cf then
     local width=(1.34+5.4*(1-math.exp(-3.2*age)))*scale
-    o.Size=V(width,(if preview then .055 else .021)*width,width)
-    o.CFrame=cf*A(math.pi/2,0,0)
-    o.Transparency=1-smooth(age/.036)*(1-smooth(age))*.93
-   else o.Transparency=1 end
+    Thrift.pose(o,cf*A(math.pi/2,0,0),V(width,(if preview then .055 else .021)*width,width),1-smooth(age/.036)*(1-smooth(age))*.93)
+   else Thrift.hide(o) end
   end
   local phase=((clock+.05)%3)/2
   local progress=.55*phase+.45*smooth(phase)
@@ -187,6 +209,46 @@ local dust=particles("sparkles_main.dds",185,NumberRange.new(.45,3.7),S(.14,.045
    end
   end
  end
+end
+
+-- Shard Dust's mist: a small square for every puff. Built once, a little a frame, then copied for each plane (building it
+-- anew at every takeoff held the game up for a tenth of a second).
+local mistMade,mistBusy
+local function copyMist(mist)
+ while mistBusy do task.wait() end
+ if not mistMade then
+  mistBusy=true
+  local ok,made=pcall(function()
+   local mesh=assert(assets:CreateEditableMesh(),"No editable mesh memory for the mist")
+   local uv=mesh:BatchAdd(Enum.MeshAttribute.UV,{Vector2.new(0,1),Vector2.new(1,1),Vector2.new(1,0),Vector2.new(0,0)})
+   local ids={}
+   for i,row in mist do
+    local at,hues,clear,faces,uvs,inks={},{},{},{},{},{}
+    for k=1,5 do
+     for _,x in {{-1,-1},{1,-1},{1,1},{-1,1}} do table.insert(at,V(x[1],x[2],row.d)) end
+     hues[k],clear[k]=row[k].hue,0
+    end
+    local v,ink=mesh:BatchAdd(Enum.MeshAttribute.Vertex,at),mesh:BatchAdd(Enum.MeshAttribute.Color,hues,clear)
+    ids[i]={}
+    for k=1,5 do
+     local q={v[k*4-3],v[k*4-2],v[k*4-1],v[k*4],ink=ink[k]}
+     ids[i][k]=q
+     for _,t in {{1,2,3},{1,3,4}} do
+      table.insert(faces,{q[t[1]],q[t[2]],q[t[3]]}) table.insert(uvs,{uv[t[1]],uv[t[2]],uv[t[3]]}) table.insert(inks,{q.ink,q.ink,q.ink})
+     end
+    end
+    local f=mesh:BatchAdd(Enum.MeshAttribute.Face,faces)
+    mesh:BatchSetFaceAttributes(f,uvs) mesh:BatchSetFaceAttributes(f,inks)
+    if i%40==0 then task.wait() end
+   end
+   return {mesh=compact(mesh),ids=ids}
+  end)
+  mistBusy=false
+  if not ok then error(made,0) end
+  mistMade=made
+ end
+ for i,row in mist do for k=1,5 do local from=mistMade.ids[i][k] local q=row[k] q[1],q[2],q[3],q[4],q.ink=from[1],from[2],from[3],from[4],from.ink end end
+ return assert(assets:CreateEditableMeshAsync(Content.fromObject(mistMade.mesh),{FixedSize=true}),"No editable mesh memory for the mist")
 end
 
 local function crystal(folder,anchor,preview,chip)
@@ -241,12 +303,37 @@ end
   local row={d=distance}
   for k=1,5 do
    if preview then row[k]=card("smoke_main.dds") continue end
-   local b=billboard(anchor)
-   row[k]={b=b,i=image(b,"smoke_main.dds")}
+   local core,outer=k==1,k>3
+   local wide=.40+.60*smooth(distance/4.8) -- (helix's own width and colour at this distance: they never change)
+   local cool,warm=math.min(distance*.52,10.3),math.min(distance*1.72,13.4)
+   row[k]={hue=tint(if core then distance elseif k%2==0 then cool else warm),
+    wide=(core and 2.65 or outer and 2.12 or 1.06)*wide*(distance>18 and 1.22 or 1),reach=if core then 0 else .84*wide,
+    solid=(core and .10 or outer and .18 or .60)*(distance>18 and 1.7 or 1),push=core and 1.8 or .72}
   end
   table.insert(mist,row)
   distance+=if preview then (distance<18 and .5 or 1.2) else (distance<18 and .30 or .85)
  end
+ -- In flight the mist is one mesh: a small square for every puff, turned to the camera, with the smoke picture on it.
+ -- (About 800 picture cards a plane cost more than the rest of the match together.) No room for a mesh: cards again.
+ local sheet,closed
+ local function puffs()
+  for _,row in mist do for k=1,5 do row[k].b=billboard(anchor) row[k].at=row[k].b.Parent row[k].i=image(row[k].b,"smoke_main.dds") end end
+  sheet=false
+ end
+ if not preview then task.spawn(function()
+  local mesh,o
+  local ok,err=pcall(function()
+   mesh=copyMist(mist)
+   o=assets:CreateMeshPartAsync(Content.fromObject(mesh),{CollisionFidelity=Enum.CollisionFidelity.Box})
+   o.Name="ShardMist" o.Anchored=true o.CanCollide=false o.CanTouch=false o.CanQuery=false o.CastShadow=false
+   o.DoubleSided=true o.Color=white o.Material=Enum.Material.Neon o.Transparency=.04
+   o.TextureContent=Content.fromUri("rbxasset://textures/particles/smoke_main.dds")
+  end)
+  if closed or not folder.Parent then if o then o:Destroy() end if mesh then mesh:Destroy() end return end
+  if not ok then warn("Shard Dust using picture cards: "..tostring(err)) if mesh then mesh:Destroy() end puffs() return end
+  o.CFrame=anchor.CFrame o.Parent=folder
+  sheet={mesh=Thrift.sheet(mesh),o=o}
+ end) end
  local chips={}
  for i=1,(if preview then 36 else 120) do
   local o=visual(folder,chip.part)
@@ -278,34 +365,55 @@ local function helix(d,side)
  local color=tint(side==0 and cool or warm)
  return offset,color,width,a
 end
-local function aura()
+-- A soft picture is told its size, turn, tint and see-through only when they moved enough to be seen.
+local function tell(q,width,turn,color,clear)
+ if not q.width or math.abs(width-q.width)>=.02*q.width then q.b.Size=UDim2.fromScale(width,width) q.width=width end
+ if turn and (not q.turn or math.abs(turn-q.turn)>=4) then q.i.Rotation=turn q.turn=turn end
+ if not q.color or math.abs(color.R-q.color.R)+math.abs(color.G-q.color.G)+math.abs(color.B-q.color.B)>=.03 then q.i.ImageColor3=color q.color=color end
+ if not q.clear or math.abs(clear-q.clear)>=.04 then q.i.ImageTransparency=clear q.clear=clear end
+end
+local function aura(now)
  local camera=workspace.CurrentCamera.CFrame
  local eye=camera.Position
- for _,row in mist do
+ local right,up=now:VectorToObjectSpace(camera.RightVector),now:VectorToObjectSpace(camera.UpVector)
+ if sheet then sheet.o.CFrame=now end
+ for _,row in (sheet==nil and {} or mist) do
   local d=row.d
   local cf,age=path(d)
   local fade=age and (1-smooth((age-.58)/.42)) or 0
   if cf and (cf.Position-eye):Dot(camera.LookVector)<-3 then fade=0 end
   if fade<.01 then
-   if row[1].b.Enabled then for k=1,5 do row[k].b.Enabled=false end end
+   if row.shown then
+    row.shown=false
+    for k=1,5 do if sheet then sheet.mesh:SetColorAlpha(row[k].ink,0) else row[k].b.Enabled=false end end
+   end
    continue
   end
+  if not row.shown and not sheet then for k=1,5 do row[k].b.Enabled=true end end
+  row.shown=true
+  local a=d*.80-clock*1.85
+  local x,y=math.cos(a),math.sin(a)
   for k=1,5 do
-   local b,i=row[k].b,row[k].i
-   local core,outer=k==1,k>3
-   local offset,color,wide,a=helix(d,k%2)
-   if core then offset=Vector3.zero color=tint(d) end
-   local pos=cf:PointToWorldSpace(offset)
-   b.Enabled=true
-   b.Parent.WorldPosition=pos+(pos-eye).Unit*(core and 1.8 or .72)
-   local width=(core and 2.65 or outer and 2.12 or 1.06)*wide*(d>18 and 1.22 or 1)
-   b.Size=UDim2.fromScale(width,width)
-   i.Rotation=math.deg(a*.29)
-   i.ImageColor3=color
-   local opacity=core and .10 or outer and .18 or .60
-   i.ImageTransparency=1-fade*opacity*(d>18 and 1.7 or 1)
+   local q=row[k]
+   local side=k%2==0 and q.reach or -q.reach -- the two strands stand opposite each other
+   local pos=cf*V(x*side,y*side,0)
+   pos+=(pos-eye).Unit*q.push
+   local turn=(a+(k%2)*math.pi)*.29
+   if sheet then
+    local at=now:PointToObjectSpace(pos)
+    local w=q.wide*.5
+    local c,n=math.cos(turn)*w,math.sin(turn)*w
+    local h,v=right*c-up*n,right*n+up*c
+    local mesh=sheet.mesh
+    mesh:SetPosition(q[1],at-h-v) mesh:SetPosition(q[2],at+h-v) mesh:SetPosition(q[3],at+h+v) mesh:SetPosition(q[4],at-h+v)
+    mesh:SetColorAlpha(q.ink,fade*q.solid)
+   else
+    q.at.WorldPosition=pos
+    tell(q,q.wide,math.deg(turn),q.hue,1-fade*q.solid)
+   end
   end
  end
+ if sheet then sheet.mesh:flush() end
  for j,v in glitter do
   local d=(j*.173+clock*(8.8+(j%5)*.56))%24
   local cf=path(d)
@@ -325,9 +433,7 @@ local function aura()
     v.star.Size=UDim2.fromScale(span,span)
    end
    local w=.085+.135*pulse
-   v.b.Size=UDim2.fromScale(w,w)
-   v.i.ImageColor3=color:Lerp(white,.86)
-   v.i.ImageTransparency=1-math.sqrt(pulse)
+   tell(v,w,nil,color:Lerp(white,.86),1-math.sqrt(pulse))
   end
  end
 end
@@ -404,20 +510,21 @@ local function fragments()
    local t=v.a+age*.61
    local pos=V(r*math.cos(t),r*.74*math.sin(t)-.32*age*age,0)
    local spin=v.spin*age
-   v.o.CFrame=cf*C(pos*scale)*A(v.a+spin,1.7*v.a+spin*.82,v.a*.47-spin*.5)
-   v.o.Size=v.size*scale*v.scale*(.56+.44*fade)*(if preview then CHIP else 1)
-   v.o.Transparency=1-fade
+   Thrift.pose(v.o,cf*C(pos*scale)*A(v.a+spin,1.7*v.a+spin*.82,v.a*.47-spin*.5),v.size*scale*v.scale*(.56+.44*fade)*(if preview then CHIP else 1),1-fade)
    if d<15 then count+=1 end
-  else v.o.Transparency=1 end
+  else Thrift.hide(v.o) end
  end
  return count
 end
 
  return function(t,sample,width,dt,now,dist,eye)
   clock,path,scale,travel=t,sample,width,dist
-  if preview then auraCards((eye or workspace.CurrentCamera.CFrame).Position) else aura() end
+  if preview then auraCards((eye or workspace.CurrentCamera.CFrame).Position) else aura(now) end
   fragments()
- end
+ end,function()
+  closed=true
+  if sheet then sheet.mesh:Destroy() end
+ end,function(frame) if sheet then sheet.o.CFrame=frame end end
 end
 
 -- looks: Assets.TrailSpirit, one finished SurfaceAppearance a layer (assets/models/trails/spirit-looks.rbxmx). A game
@@ -461,7 +568,7 @@ local function volume(name,opacity)
  o.DoubleSided=true o.Color=white o.Transparency=1
  assert(looks,"no TrailSpirit looks")[name]:Clone().Parent=o
  o.Parent=folder
- return {mesh=mesh,rows=rows,o=o,opacity=opacity}
+ return {mesh=Thrift.sheet(mesh),rows=rows,o=o,opacity=opacity}
 end
 
  local closed=false
@@ -530,6 +637,7 @@ local function wake(now)
    end
   end
  end
+ for _,l in layers do l.mesh:flush() end
 end
 local function drift()
  local count=0
@@ -548,14 +656,12 @@ local function drift()
    local pos=offset+V(math.cos(angle)*radius,math.sin(angle)*radius+.26*age,0)
    local flicker=.88+.08*math.sin(31*age+serial)+.04*math.sin(47*age)
    local fade=smooth(d/2.3)*(1-smooth((d-14)/23))*(1-smooth((age-.65)/.35))
-   w.o.CFrame=cf*C(pos*scale)*A(.26*math.sin(t+angle),.33*math.cos(angle),serial*.91+age*2)
    local amount=(peel and 1.45 or .83)+.21*math.sin(serial*4)
-   w.o.Size=w.size*scale*amount*flicker*(.48+.52*fade)
-   w.o.Transparency=1-fade*flicker
+   Thrift.pose(w.o,cf*C(pos*scale)*A(.26*math.sin(t+angle),.33*math.cos(angle),serial*.91+age*2),w.size*scale*amount*flicker*(.48+.52*fade),1-fade*flicker)
    w.glow.Brightness=.35*fade*flicker
    w.soft.ImageTransparency=1-.53*fade*flicker
    count+=1
-  else w.o.Transparency=1 w.soft.ImageTransparency=1 end
+  else Thrift.hide(w.o) w.soft.ImageTransparency=1 end
  end
  return count
 end
@@ -597,10 +703,8 @@ local function escape()
    local face=look-crown*look:Dot(crown)
    face=if face.Magnitude>.01 then face.Unit else out
    local fade=smooth((d-1.5)/3)*(1-smooth((d-22)/14))
-   o.CFrame=cf*CFrame.fromMatrix(pos*scale,face,crown)
-   o.Size=soul.unit*SOUL_TALL*SOUL_SHOW*scale*(.45+.55*smooth(d/8))
-   o.Transparency=1-math.min(1,SOUL_OPACITY*SOUL_SOLID)*fade
-  else o.Transparency=1 end
+   Thrift.pose(o,cf*CFrame.fromMatrix(pos*scale,face,crown),soul.unit*SOUL_TALL*SOUL_SHOW*scale*(.45+.55*smooth(d/8)),1-math.min(1,SOUL_OPACITY*SOUL_SOLID)*fade)
+  else Thrift.hide(o) end
  end
 end
 -- The hangar's window draws no glow, lights or BillboardGuis, and the plume came out thin and grey there: a row of
@@ -657,7 +761,7 @@ end
  end,function()
   closed=true
   for _,mesh in meshes do mesh:Destroy() end
- end
+ end,function(frame) for _,l in layers do l.o.CFrame=frame end end
 end
 
 function Trails.supports(kind)
@@ -690,11 +794,6 @@ function Trails.step(s,now,frame)
  local preview=s.previewSpeed
  local dt=math.max(.001,now-(s.lastTime or now))
  s.lastTime=now
- if not preview then
-  local h=s.history
-  local prev=h[#h-1]
-  h[#h].distance=if prev then prev.distance+(frame.Position-prev.frame.Position).Magnitude else 0
- end
  if not s.draw then
   local folder=s.anchor
   local kind=s.kind
@@ -708,9 +807,9 @@ function Trails.step(s,now,frame)
   elseif kind=="beam_rings" and s.shapes.beam_ring then
    s.draw=beam(folder,anchor,preview,s.shapes.beam_ring,s.assets and s.assets:FindFirstChild("TrailCow"))
   elseif kind=="shard_dust" and s.shapes.crystal_chip then
-   s.draw=crystal(folder,anchor,preview,s.shapes.crystal_chip)
+   s.draw,s.closeSpirit,s.ride=crystal(folder,anchor,preview,s.shapes.crystal_chip)
   elseif kind=="spirit_wake" and s.shapes.spirit_wisp then
-   s.draw,s.closeSpirit=spirit(folder,anchor,preview,s.shapes.spirit_wisp,s.assets and s.assets:FindFirstChild("TrailSpirit"),s.shapes.spirit_soul)
+   s.draw,s.closeSpirit,s.ride=spirit(folder,anchor,preview,s.shapes.spirit_wisp,s.assets and s.assets:FindFirstChild("TrailSpirit"),s.shapes.spirit_soul)
   end
   if not s.draw then anchor:Destroy() return end
   s.emitter=anchor
@@ -720,7 +819,7 @@ function Trails.step(s,now,frame)
  local dist=if preview then 38+elapsed*14 else s.history[#s.history].distance
  -- Compress the path to fit the card, but keep individual objects legible.
  local width=if preview then math.clamp(s.displayScale*4,.48,if s.kind=="spirit_wake" then 1 else .75) else 1
- s.draw(elapsed,s.sample,width,dt,frame,dist,s.previewEye)
+ s.draw(elapsed,s.sample,width,dt,frame,dist,s.previewEye,s.pixels)
 end
 
 return Trails

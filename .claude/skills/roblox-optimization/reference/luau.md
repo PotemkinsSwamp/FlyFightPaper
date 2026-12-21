@@ -76,7 +76,9 @@ Format: **tip**. Why. *Measure.* Source (date). Confidence.
 - **Write one `CFrame`, not Position then Orientation** (each write is a separate engine call). Medium-low (2022
   benchmark, disputed).
 - **Many non-physics parts moving each frame: `workspace:BulkMoveTo(parts, cframes, Enum.BulkMoveMode.FireCFrameChanged)`**
-  (one engine call). Anecdotal gains only; measure first.
+  (one engine call). **Measured here 2026-12-20:** 1.3 ms for 1,000 parts against 3.2 one by one; changing how
+  see-through a part is costs 8 ms for 1,000, six times a move, so fade in steps
+  ([all the numbers](../../../../docs/research/ENGINE-COSTS-2026-12-20.md)).
   [RTS case](https://devforum.roblox.com/t/how-we-are-developing-an-rts-game-with-good-performance-for-more-than-200-units/3281168) (2024). Medium-low.
 - **Pool short-lived parts** (shots, sparks) instead of `Instance.new`/`Destroy` per use. Widely recommended, never
   rigorously measured; the quoted "10-50x" numbers are self-reported. Measure at your real shot rate. Medium.

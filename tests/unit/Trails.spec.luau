@@ -293,6 +293,7 @@ function Spec.run()
 		assert(#times>=43 and longest-shortest>0.1,"expected a dense, irregular sequence")
 		for i = 2,#lines do
 			local a,b = lines[i-1],lines[i]
+			if a.Transparency == 1 or b.Transparency == 1 then continue end -- (a faded-out stroke is left where it was)
 			assert((a.Position-b.Position).Magnitude <= (a.Size.Z+b.Size.Z)/2+0.001)
 		end
 		-- A known open stroke tests the tip placement without loading assets.
@@ -588,6 +589,41 @@ function Spec.run()
 		assert(#points == 10 and points[1].Value == points[10].Value and points[1].Value == points[4].Value and points[2].Value == Color3.fromRGB(0, 255, 0))
 		spec.rainbow = 7
 		assert(not pcall(PlaneTrails.rainbow, spec), "more colour steps than Roblox takes must fail loudly")
+	end)
+	test("a trail nobody can see is redrawn five times a second, and at once when it comes into view", function()
+		local E = require(game.StarterPlayer.StarterPlayerScripts.FlyFightPaper.LegendaryTrailEffects)
+		local size, ahead = Vector2.new(1920, 1080), CFrame.identity
+		local s = { kind = "rocket_smoke", history = { { frame = CFrame.new(0, 0, 300) } } } -- behind you
+		assert(E.due(s, 10, ahead, 70, size) and not E.due(s, 10.1, ahead, 70, size) and E.due(s, 10.25, ahead, 70, size))
+		s.history[1].frame = CFrame.new(0, 0, -60)
+		assert(E.due(s, 10.26, ahead, 70, size) and E.due(s, 10.265, ahead, 70, size), "in view: every frame")
+		s.history[1].frame = CFrame.new(900, 0, -60)
+		assert(E.due(s, 10.27, ahead, 70, size) and not E.due(s, 10.28, ahead, 70, size), "off to the side is out of view")
+		local far = { kind = "sea", history = { { frame = CFrame.new(0, 0, -400) } } }
+		assert(E.due(far, 5, ahead, 70, size) and not E.due(far, 5.02, ahead, 70, size) and E.due(far, 5.08, ahead, 70, size), "far surfaces take turns")
+		local room, drawn = {}, 0
+		for i = 1, 11 do room[i] = { kind = "sea", history = { { frame = CFrame.new(i * 5, 0, -120) } } } end
+		for f = 1, 240 do
+			for _, other in room do if E.due(other, 20 + f / 60, ahead, 70, size) and f > 60 then drawn += 1; other.drawn = (other.drawn or 0) + 1 end end
+		end
+		assert(drawn / 180 < 3, "a crowd shares the turns: " .. drawn / 180)
+		for _, other in room do assert(other.drawn > 15, "everyone gets a turn") end
+	end)
+	test("a piece is told only what changed enough to be seen, and a hidden one shows again", function()
+		local Thrift = require(game.StarterPlayer.StarterPlayerScripts.FlyFightPaper.EffectThrift)
+		local part = Instance.new("Part")
+		Thrift.pose(part, CFrame.new(1, 0, 0), Vector3.one * 2, 0.5)
+		Thrift.pose(part, CFrame.new(2, 0, 0), Vector3.one * 2.01, 0.52)
+		Thrift.flush(true)
+		assert(math.abs(part.Transparency - 0.5) < 0.001 and math.abs(part.Size.X - 2) < 0.001 and part.Position.X == 2)
+		Thrift.pose(part, CFrame.new(3, 0, 0), Vector3.one * 3, 0.995)
+		assert(part.Transparency == 1, "nearly gone is gone")
+		Thrift.pose(part, CFrame.new(4, 0, 0), Vector3.one * 3, 0.97)
+		Thrift.flush(true)
+		assert(math.abs(part.Transparency - 0.97) < 0.001 and part.Size.X == 3 and part.Position.X == 4)
+		Thrift.hide(part)
+		assert(part.Transparency == 1)
+		part:Destroy()
 	end)
 	return result
 end

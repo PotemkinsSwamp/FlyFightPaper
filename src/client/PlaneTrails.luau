@@ -549,7 +549,7 @@ local function step(dt)
 	local forced = dev and dev:GetAttribute("DevTrail")
 	local now = os.clock()
 	local camera = workspace.CurrentCamera
-	local eye = camera and camera.CFrame.Position
+	local eye, look = camera and camera.CFrame.Position, camera and camera.CFrame.LookVector
 	local focalPixels = camera and camera.ViewportSize.Y * 0.5 / math.tan(math.rad(camera.FieldOfView) * 0.5)
 	-- A headless or not-yet-sized viewport has no useful pixel scale.
 	if not focalPixels or focalPixels < 2 then eye = nil end
@@ -579,13 +579,15 @@ local function step(dt)
 		local q = live[i]
 		local age = now - q.born
 		local k = age / q.life
-		-- Distant mesh poses can be held briefly. Continue to age them in real time and retire them on the exact frame.
-		if k < 1 and eye and DETAILED_MESH[q.model] then
+		-- Distant poses can be held briefly, and those behind you longer. Continue to age them in real time and retire them
+		-- on the exact frame.
+		if k < 1 and eye then
 			local offset = q.at - eye
 			local squared = offset:Dot(offset)
-			if squared > DETAIL_RANGE * DETAIL_RANGE then
+			local behind = offset:Dot(look) < -20
+			if behind or squared > DETAIL_RANGE * DETAIL_RANGE then
 				if q.nextPose and now < q.nextPose then continue end
-				q.nextPose = now + (if squared > 300 * 300 then 1 / 18 else 1 / 32)
+				q.nextPose = now + (if behind then 1 / 5 elseif squared > 300 * 300 then 1 / 18 else 1 / 32)
 			else
 				q.nextPose = nil
 			end

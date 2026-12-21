@@ -74,11 +74,12 @@ elseif PART == "worst" then
 	-- a room that could really happen: three bots in a Mythical or Legendary with its own heavy trail, the rest as they came
 	local HEAVY = { [2] = { "pixel_invader", "pixel_burst" }, [3] = { "phantom", "spirit_wake" }, [4] = { "dragon", "dragon_embers" } }
 	local three = function(i, plane) if HEAVY[i] then return HEAVY[i][1], HEAVY[i][2] end return ownLooks(i, plane) end
-	for round = 1, 3 do add("worst", "mixed", 6, 47, "", worst) end
-	for round = 1, 3 do
+	for round = 1, 2 do add("worst", "mixed", 6, 47, "", worst) end
+	for round = 1, 2 do
 		add("AB own", "own", 4, 16, "", ownLooks)
 		add("AB three heavy", "mixed", 4, 16, "", three)
 	end
+	for _, id in { "shard_dust", "rocket_smoke", "spirit_wake", "volcano", "doodle_line", "coin_spray", "dragon_embers" } do add("trail " .. id, "trail", 3, 11, "", function() return nil, id end) end
 end
 local base = workspace:GetAttribute("ClaudeBase") or 0
 

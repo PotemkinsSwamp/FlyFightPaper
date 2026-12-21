@@ -7,6 +7,7 @@
 local AssetService = game:GetService("AssetService")
 local Players = game:GetService("Players")
 local Compact = require(script.Parent.CompactMesh)
+local Thrift = require(script.Parent.EffectThrift)
 
 local RocketSmoke = {}
 
@@ -191,9 +192,8 @@ function RocketSmoke.step(t, now: number, dt: number, root: BasePart?)
 		for _, f in t.flame do
 			local w = (1 - f.k * TAPER) * FLAME_W * (0.9 + 0.2 * math.noise(now * 9, f.k * 3))
 			local at = tail + back * (f.k * flen * flick + 0.2)
-			f.outer.Size = Vector3.one * w * 1.4
-			f.inner.Size = Vector3.one * w * 0.8
-			f.outer.CFrame = CFrame.new(at); f.inner.CFrame = CFrame.new(at - back * 0.1)
+			Thrift.pose(f.outer, CFrame.new(at), Vector3.one * w * 1.4)
+			Thrift.pose(f.inner, CFrame.new(at - back * 0.1), Vector3.one * w * 0.8)
 		end
 		t.glow.Size = Vector3.one * 4.2 * flick
 		t.glow.CFrame = CFrame.new(tail + back * 0.6)
@@ -239,22 +239,24 @@ function RocketSmoke.step(t, now: number, dt: number, root: BasePart?)
 			c.CFrame = FAR
 		end
 	end
+	-- A grown puff hangs where it was left and swells slowly: 30 looks a second is enough up close, 15 far off.
+	local pause = if (target - eye).Magnitude > 180 then 1 / 15 else 1 / 30
 	for i = #t.puffs, 1, -1 do
 		local q = t.puffs[i]
 		local k = (now - q.born) / q.life
+		if k > 0.12 and k < 1 and q.next and now < q.next and not t.previewSpeed then continue end
+		q.next = now + pause
 		if k >= 1 then
 			releaseBall(t, q.b); t.puffs[i] = t.puffs[#t.puffs]; t.puffs[#t.puffs] = nil
 		else
 			local size = q.s0 + (q.s1 - q.s0) * k ^ 0.9
-			q.b.Size = Vector3.one * size
 			local hot = k < 0.04
-			q.b.Material = if hot then Enum.Material.Neon else Enum.Material.SmoothPlastic
-			q.b.Color = if hot then lerpc(Color3.fromRGB(255, 200, 110), WARM, k / 0.04) else lerpc(WARM, SMOKE, k / 0.25)
+			if q.hot ~= hot then q.b.Material, q.hot = if hot then Enum.Material.Neon else Enum.Material.SmoothPlastic, hot end
+			local tint = if hot then lerpc(Color3.fromRGB(255, 200, 110), WARM, k / 0.04) else lerpc(WARM, SMOKE, math.floor(k * 40) / 10)
 			local at = q.at + q.drift * (now - q.born) + q.out * k ^ 0.8
 			local tr = if hot then 0.35 else SMOKE_CLEAR + (1 - SMOKE_CLEAR) * k ^ 2.2
 			tr = math.max(tr, 1 - math.clamp(((eye - at).Magnitude - size / 2 - 4) / 10, 0, 1)) -- fades next to the camera
-			q.b.Transparency = clearBall(t.other, eye, target, SPAN, at, size / 2, tr)
-			q.b.CFrame = CFrame.new(at)
+			Thrift.pose(q.b, CFrame.new(at), Vector3.one * size, clearBall(t.other, eye, target, SPAN, at, size / 2, tr), tint)
 		end
 	end
 	for i = #t.rings, 1, -1 do

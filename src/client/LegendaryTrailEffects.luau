@@ -3,6 +3,7 @@
 local Mythical = require(script.Parent.MythicalTrailEffects)
 local Rocket = require(script.Parent.RocketSmoke)
 local Compact = require(script.Parent.CompactMesh)
+local Thrift = require(script.Parent.EffectThrift)
 local Effects = {}
 local random = Random.new()
 local OFF = CFrame.new(0, 1e5, 0)
@@ -36,6 +37,41 @@ local function remember(s, now, frame, growth)
 		last.time, last.frame, last.growth = now, frame, growth
 	end
 	if #h > 2 and h[2].time < now - 1.05 then table.remove(h, 1) end
+	local before, last = h[#h - 1], h[#h]
+	last.distance = if before then before.distance + (frame.Position - before.frame.Position).Magnitude else 0
+end
+
+-- Is it time to draw this trail again? The engine does not skip our work for what is out of view, so it is skipped here:
+-- behind you or off the screen a trail is redrawn five times a second (so a quick turn never finds an old one), and at
+-- once when it comes into view. Past the planes right beside you, the ones that redraw a whole surface or cloud do it 30
+-- times a second, far off 20. In between they ride along with the plane (`ride`), which on a straight flight is the same.
+-- However many there are, about PER_FRAME of them redraw in one frame: a crowd shares the turns, so a slow frame never
+-- brings more work with it.
+local REACH, UNSEEN, BESIDE, AFAR, PER_FRAME = 24, 0.2, 60, 180, 2
+local crowd = { at = 0, frame = 1 / 60, now = 0, before = 0 } -- how many are taking turns, this frame and the last
+local TAKES_TURNS = { pollen = true, sea = true, map = true, lava = true, dragon_embers = true, paint = true, blossom = true, pixel_burst = true, spirit_wake = true, shard_dust = true, pencil = true }
+function Effects.due(s, now, view, fov, size)
+	local up = math.tan(math.rad(fov) * 0.5)
+	local across = up * size.X / math.max(size.Y, 1)
+	local h, near, seen = s.history, math.huge, false
+	for i = #h, 1, -4 do
+		local p = view:PointToObjectSpace(h[i].frame.Position)
+		local ahead = math.max(0, -p.Z)
+		near = math.min(near, p.Magnitude)
+		if p.Z < REACH and math.abs(p.X) < REACH + across * ahead and math.abs(p.Y) < REACH + up * ahead then seen = true end
+	end
+	s.pixels = size.Y / (2 * up * math.max(near, 1)) -- how many pixels tall one stud is at its nearest point
+	if now ~= crowd.at then
+		crowd.frame, crowd.before, crowd.now, crowd.at = math.clamp(now - crowd.at, 1 / 240, 0.1), crowd.now, 0, now
+	end
+	local queued = seen and near > BESIDE and TAKES_TURNS[s.kind]
+	if queued then crowd.now += 1 end
+	if seen and not s.seen then s.nextPose = 0 end
+	s.seen = seen
+	if now < (s.nextPose or 0) then return false end
+	local wait = if not seen then UNSEEN elseif queued then math.max(if near < AFAR then 1 / 30 else 1 / 20, crowd.before * crowd.frame / PER_FRAME) else 0
+	s.nextPose = now + wait * random:NextNumber(0.8, 1.2) -- (never all in the same frame)
+	return true
 end
 
 local function past(s, time)
@@ -744,12 +780,8 @@ local function dye(s,now,frame,eye)
 		local width = scale*(0.50+1.38*smooth(k/0.24)+0.77*k)
 		local angle = index*TURN+latticeTurn(elapsed*0.77)
 		if cell.outer then
-			cell.outer.Size = Vector3.new(s.unitSize.X*width,s.unitSize.Y*width,math.max(0.01,length*1.08))
-			cell.outer.CFrame = pose*CFrame.Angles(0,0,angle)
-			cell.outer.Transparency = 1-0.53*opacity
-			cell.inner.Size = Vector3.new(s.unitSize.X*width*0.56,s.unitSize.Y*width*0.56,math.max(0.01,length*1.08))
-			cell.inner.CFrame = pose*CFrame.Angles(0,0,index*TURN-latticeTurn(elapsed*1.31))
-			cell.inner.Transparency = 1-0.89*opacity
+			Thrift.pose(cell.outer,pose*CFrame.Angles(0,0,angle),Vector3.new(s.unitSize.X*width,s.unitSize.Y*width,math.max(0.01,length*1.08)),1-0.53*opacity)
+			Thrift.pose(cell.inner,pose*CFrame.Angles(0,0,index*TURN-latticeTurn(elapsed*1.31)),Vector3.new(s.unitSize.X*width*0.56,s.unitSize.Y*width*0.56,math.max(0.01,length*1.08)),1-0.89*opacity)
 		else
 			for m,part in cell do
 				part.Size = Vector3.new(width,0.64*width,math.max(0.01,length*1.08))
@@ -1000,11 +1032,9 @@ local function pencil(s,now,frame,eye)
 			points[i] = p
 			local delta = p-previous
 			if delta.Magnitude>0.001 then
-				line.Size = Vector3.new(width,width,delta.Magnitude+width*0.38)
-				line.CFrame = CFrame.lookAlong((p+previous)*0.5,delta)
-				line.Transparency = 1-fade(p,k)
+				Thrift.pose(line,CFrame.lookAlong((p+previous)*0.5,delta),Vector3.new(width,width,delta.Magnitude+width*0.38),1-fade(p,k),nil,0) -- (0: the strokes must keep touching)
 			else
-				line.Transparency = 1
+				Thrift.hide(line)
 			end
 		end
 	end
@@ -1183,7 +1213,7 @@ local function buildSurface(s, first, last, foam)
 	if s.lavaScale then addBillows(s) end
 	mesh = Compact(mesh) -- built: from here its points only move
 	if not s.anchor.Parent then mesh:Destroy(); return end
-	if foam then s.foamMesh = mesh else s.mesh = mesh end
+	if foam then s.foamMesh = Thrift.sheet(mesh) else s.mesh = Thrift.sheet(mesh) end
 	local part = service:CreateMeshPartAsync(Content.fromObject(mesh), {CollisionFidelity = Enum.CollisionFidelity.Box})
 	if not s.anchor.Parent then part:Destroy(); return end
 	part.Name = if s.kind == "map" then "Parchment" elseif s.kind == "sea" then "SeaWake" elseif s.kind == "blossom" then "PetalHaze" else "PollenPlume"
@@ -1349,9 +1379,7 @@ local function ink(s, now, eye)
 				local k = a.k + (b.k-a.k)*t
 				local opacity = smooth(k*36) * (1-smooth((k-0.46)/0.54))
 				if eye then opacity *= smooth(((p-eye).Magnitude-3)/6) end
-				part.Size = (if cross then shape.unit*1.55 else Vector3.new(0.32,0.06,0.96))*scale
-				part.CFrame = CFrame.lookAlong(p, -delta, up)
-				part.Transparency = 1-opacity
+				Thrift.pose(part, CFrame.lookAlong(p, -delta, up), (if cross then shape.unit*1.55 else Vector3.new(0.32,0.06,0.96))*scale, 1-opacity)
 			end
 			index += 1
 			d += pitch
@@ -1359,7 +1387,7 @@ local function ink(s, now, eye)
 		d -= length
 	end
 	for key, pool in s.ink do
-		for i = used[key]+1, #pool do pool[i].Transparency = 1 end
+		for i = used[key]+1, #pool do Thrift.hide(pool[i]) end
 	end
 end
 
@@ -1368,10 +1396,6 @@ local function volume(s, now, frame)
 	if not s.volume and not s.lines then return end
 	local duration = if s.previewSpeed then DURATION else math.min(DURATION, now - s.start)
 	local eye = not s.previewSpeed and workspace.CurrentCamera and workspace.CurrentCamera.CFrame.Position
-	if eye and (frame.Position - eye).Magnitude > 180 then
-		if now < (s.nextBend or 0) then return end
-		s.nextBend = now + 1 / 20
-	end
 	if s.volume then
 		s.volume.CFrame = frame
 		if s.lavaScale then billows(s,now,frame,eye or s.previewEye) end
@@ -1679,7 +1703,16 @@ function Effects.new(kind, folder, shapes, assets, now, previewSpeed, palette, p
 end
 
 function Effects.step(s, now, frame, growth, previewEye)
-	if s.previewSpeed then s.now, s.frame = now, frame else remember(s, now, frame, growth) end
+	if s.previewSpeed then s.now, s.frame = now, frame
+	else
+		remember(s, now, frame, growth)
+		if s.emitter then s.emitter.CFrame = frame end -- its particles and cards never wait
+		if s.volume then s.volume.CFrame = frame end
+		if s.foam then s.foam.CFrame = frame end
+		if s.ride then s.ride(frame) end
+		local camera = workspace.CurrentCamera
+		if camera and not Effects.due(s, now, camera.CFrame, camera.FieldOfView, camera.ViewportSize) then return end
+	end
 	if s.rocket then
 		Rocket.atOutlet(s.rocket,now,math.min(0.1,now-s.previous),frame,previewEye)
 		s.previous = now
@@ -1703,6 +1736,11 @@ function Effects.step(s, now, frame, growth, previewEye)
 		volume(s,now,frame)
 		if s.rocks then meteors(s,now,not s.previewSpeed and workspace.CurrentCamera and workspace.CurrentCamera.CFrame.Position) end
 	elseif s.route or s.kind == "pollen" or s.kind == "sea" or s.kind == "blossom" or s.palette then volume(s, now, frame) end
+	if s.volume then -- (built: before that the meshes are still plain ones)
+		s.mesh:flush()
+		if s.foamMesh then s.foamMesh:flush() end
+	end
+	Thrift.flush(s.previewSpeed)
 end
 
 function Effects.destroy(s)

@@ -5,6 +5,18 @@ The game should run at a steady 60 frames per second with 12 planes in the match
 Play should start in seconds, not minutes.
 
 ## Where it stands (2026-12-20)
+**The big trails are cheap now (2026-12-20, late; in First Fold's code, not published).** Same plan, same PC, Studio in front, two minutes of worst case and half a minute each of the rooms:
+
+| 12 planes | Before | After | Slowest 5% before | after |
+|---|---:|---:|---:|---:|
+| Normal looks | 116 a second | 139 | 11.3 ms | 10.4 ms |
+| Three planes in Pixel Burst, Spirit Wake and Dragon Embers with their skins | 55 | **119** | 25.2 ms | 13.2 ms |
+| All 12 in the Dragon and Pixel Burst | 11 | **46** | 102 ms | 32 ms |
+
+All 12 in one trail, no skins: Rocket Smoke 127, Doodle Line 118, Dragon Embers 91, Shard Dust 89, Spirit Wake 88, Pixel Burst 70, Coin Spray 70, Volcano 69 (short looks). Pixel Burst got cheaper once more after the 46 was measured; that row was not run again. What was slow, how the engine works and the rules that came out of it: [engine costs](../research/ENGINE-COSTS-2026-12-20.md). The look: old and new photographed flying together, no difference seen; **how a trail moves from 60 studs away on is still for Alan's eyes. No phone was measured.**
+
+The first two runs of the same evening, before the fix:
+
 **12 planes, a normal room against the worst case (2026-12-20, version 2343 with the phone bars, Alan's PC just restarted, Studio in front, top graphics, 2177x871 view, my plane on the test autopilot among 11 bots, frames counted only while it flew).** Studio now draws up to 240 frames a second; every run before this one was held at 60, so compare the slowest 5%, not the average.
 
 | Run | Average | Slowest 5% over | Longest | Over 20 ms | Over 33 ms |
@@ -17,7 +29,7 @@ Play should start in seconds, not minutes.
 - **A normal room passes** (bar: 60 a second, slowest 5% under 20 ms). **Three heavy trails in one room fail it, on a fast PC.** No phone was measured.
 - **It is the trails, not the skins.** The Dragon is the skin with the most drawn triangles (7,964; the Phantom draws 6,608, the rule was 4,000); on all 12 with no trail it held 114 a second, the Phantom 82.
 - **Trails on all 12, frames a second** (one short look each, 26 to 936 frames, so an order and not exact numbers): Pixel Burst 13, Spirit Wake 29, Rocket Smoke 30, Shard Dust 32, Dragon Embers 32, Volcano 33, Doodle Line 33, Coin Spray 40, Spray Paint 54, Leaf Flutter 57, Cherry Petals 67, Tie-Dye 76, Beam Rings 90; the rest 107 or more. Not measured: Circuit Trace, Silver Chaff, Pollen Bloom (my plane was down).
-- **Why (read in the code, not profiled):** these trails rebuild every piece by script on every frame, for every plane, also when the trail is behind the camera or too far away to make out. Pixel Burst alone moves several hundred cubes a plane, one at a time (`MythicalTrailEffects.luau`, `pixels`). Not fixed yet.
+- **Why (read in the code, not profiled):** these trails rebuild every piece by script on every frame, for every plane, also when the trail is behind the camera or too far away to make out. Pixel Burst alone moved several hundred cubes a plane, one at a time (`MythicalTrailEffects.luau`, `pixels`). Fixed the same evening, above.
 - Run again: `tools/looks_check` with `ClaudePart` = `baseline`, then a fresh Play with `worst` ([tools](../workshop/tools.md)).
 
 First Fold now finds the fans, desk lights and rings, and clock hands in one room scan. Bootstrap routes later
