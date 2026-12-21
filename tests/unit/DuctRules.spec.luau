@@ -44,6 +44,9 @@ function Spec.run()
 		assert(math.abs(Rules.wind(at, flow) - (1 + Ducts.fans.wind)) < 1e-6, "with the fan's air")
 		assert(math.abs(Rules.wind(at, -flow) - (1 - Ducts.fans.wind * Ducts.fans.headwind_share)) < 1e-6, "against it, gentler")
 		assert(Rules.wind(at - Vector3.yAxis * 100, flow) == 1, "under the ceiling")
+		-- Lift comes from the moving air whichever way the plane flies through it (FlightService reads the second value)
+		for _, look in { flow, -flow, flow:Cross(Vector3.yAxis) } do assert(select(2, Rules.wind(at, look)) == true, "in the air") end
+		assert(select(2, Rules.wind(at - Vector3.yAxis * 100, flow)) == false, "no Lift under the ceiling")
 		local B = Ducts.blower
 		local home, other = Ducts.rooms[B.room], Ducts.rooms[B.link[1] == B.room and B.link[2] or B.link[1]]
 		local out = (Vector3.new(other[1], 0, other[2]) - Vector3.new(home[1], 0, home[2])).Unit

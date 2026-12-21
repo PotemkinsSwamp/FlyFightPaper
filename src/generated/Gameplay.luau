@@ -1390,12 +1390,12 @@ return JSONTypes.map({
         ["paper_targets"] = JSONTypes.array({
             [1] = JSONTypes.map({
                 ["at"] = JSONTypes.array({
-                    [1] = 602,
-                    [2] = 330.6,
-                    [3] = -190,
+                    [1] = 172,
+                    [2] = 629,
+                    [3] = 150,
                 }),
                 ["design"] = "broccoli",
-                ["yaw"] = 108,
+                ["yaw"] = -22,
             }),
             [2] = JSONTypes.map({
                 ["at"] = JSONTypes.array({
@@ -1435,12 +1435,12 @@ return JSONTypes.map({
             }),
             [6] = JSONTypes.map({
                 ["at"] = JSONTypes.array({
-                    [1] = -86,
-                    [2] = 189.6,
-                    [3] = 562,
+                    [1] = 1152,
+                    [2] = 629,
+                    [3] = -458,
                 }),
                 ["design"] = "spider",
-                ["yaw"] = -9,
+                ["yaw"] = 66,
             }),
             [7] = JSONTypes.map({
                 ["at"] = JSONTypes.array({
@@ -1479,7 +1479,7 @@ return JSONTypes.map({
                 ["yaw"] = -106,
             }),
         }),
-        ["paper_targets_comment"] = "Hidden kid-drawn paper targets (Alan 2026-10-13): rooftop points found in Studio (flat roofs 90-350 up, open sky above; re-placed 2026-10-16 for the new town), front faces the city middle. Each pilot has a private set per round; 2 points each = the prop cap.",
+        ["paper_targets_comment"] = "Hidden kid-drawn paper targets (Alan 2026-10-13): rooftop points found in Studio (flat roofs 90-350 up, open sky above; re-placed 2026-10-16 for the new town), front faces the city middle. The broccoli and the spider at y 629 stand in the ceiling ducts (Alan 2026-12-21), each in a room corner beside a duct mouth: K is seen coming out of the pipe, N coming from F; from the other way you fly past it. Each pilot has a private set per round; 2 points each = the prop cap.",
         ["plane_reference_length"] = 8,
         ["plane_reference_wingspan"] = 7,
         ["route_x_positions"] = JSONTypes.array({

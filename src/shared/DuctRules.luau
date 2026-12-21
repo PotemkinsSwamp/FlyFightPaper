@@ -160,17 +160,18 @@ function DuctRules.botRuns()
 end
 
 -- Speed factor from moving air for a plane at `position` flying along `look`: up to 1 + strength with the air,
--- down to 1 - strength x headwind_share against it, 1 anywhere still.
+-- down to 1 - strength x headwind_share against it, 1 anywhere still. Second: is it in moving air at all?
 function DuctRules.wind(position, look)
-	local factor = 1
+	local factor, blowing = 1, false
 	for _, w in ipairs(WINDS) do
 		local d = position - w.center
 		if math.abs(d.X) <= w.size.X / 2 and math.abs(d.Y) <= w.size.Y / 2 and math.abs(d.Z) <= w.size.Z / 2 then
+			blowing = true
 			local along = look:Dot(w.flow)
 			factor *= 1 + w.strength * along * (along < 0 and Ducts.fans.headwind_share or 1)
 		end
 	end
-	return factor
+	return factor, blowing
 end
 
 return DuctRules

@@ -683,8 +683,10 @@ function Service:regionsFor(p,now)
  end
  -- Spitballs are weight: they pull the plane down, a negative updraft (Alan 2026-11-07).
  p.model:SetAttribute("Updraft",updraft-CombatRules.spitballSink(self:spitballs(p,now)))
- -- Moving air in the ducts (fans, the blower): faster with it, slower against it.
- local wind=DuctRules.wind(p.body.Position,p.body.CFrame.LookVector)
+ -- Moving air in the ducts (fans, the blower): faster with it, slower against it, and Lift either way, as in the
+ -- room's fans (Alan 2026-12-21).
+ local wind,blowing=DuctRules.wind(p.body.Position,p.body.CFrame.LookVector)
+ if blowing then p.model:SetAttribute("Lift",Rules.fanLift(p.model:GetAttribute("Lift"),p.stats.lift,.1)) end
  if (wind>1.05)~=((p.wind or 1)>1.05) and wind>1.05 then p.model:SetAttribute("Message",Lines.pick("tailwind")) end
  if (wind<.95)~=((p.wind or 1)<.95) and wind<.95 then p.model:SetAttribute("Message",Lines.pick("headwind")) end
  if math.abs(wind-1)<.05 and math.abs((p.wind or 1)-1)>=.05 then p.model:SetAttribute("Message","") end

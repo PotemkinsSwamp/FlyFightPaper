@@ -5,7 +5,7 @@ In the middle of the classroom floor is a giant city play rug, like the classic 
 dashed lines, crosswalks, grass blocks, ponds and a playground. A town made of school supplies stands on it: book
 stacks, cardboard and carton towers, a glue tower, a sharpener tower, a stapler office block, a sweet shop and more.
 The **bell tower** over Town Square is the centrepiece. Ruler bridges run roof to roof. Toy cars, trees, houses and
-stalls fill the ground. Ten hidden kid-drawn paper targets sit on rooftops, and a chalk eraser lies in the fountain
+stalls fill the ground. Eight hidden kid-drawn paper targets sit on rooftops (two more are in the ceiling vents), and a chalk eraser lies in the fountain
 park south of the bell tower.
 
 ## Where it stands (2026-10-16, evening)

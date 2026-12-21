@@ -18,6 +18,8 @@ Ways to shake off a plane that is chasing you. Two are planned:
   or the hub takes 75% of your health and shoves you sideways; 0.8 turns a second (Alan: faster and more damage,
   then slightly slower). Fans blow air down their duct: with it you're up to 30% faster, against it up to 15% slower
   (easier to time the blades; Alan found 30% slower too slow). The blower on one room's wall blows the same way, 50%.
+  Any of this moving air also fills your Lift, 15 s a second, as the room's fans do (Alan 2026-12-21).
+  Two of the ten hidden paper targets stand up here ([where](../decisions/2026-12-21-targets-in-the-vents-fans-give-lift-and-new-music.md)).
   Wind swirls show which way the air goes. Inside it looks like real galvanised ductwork: an X pressed into every
   sheet, riveted joint bands, fans with a motor on four arms behind the hub. Up there: cobwebs in the corners, plastic
   spiders on the walls, dust bunnies, lost toys (toy cars, rubber ducks, a pile of toy spiders, marbles, a bouncy ball)
@@ -52,7 +54,7 @@ The rules are in the decisions below; the numbers are in `config/gameplay.json`.
 | `src/shared/CombatRules.luau` | `inChalkCloud`: is this plane hidden? (used by aiming, lock-on and bots) |
 | `src/client/FlightHUD.luau` | Hides markers for planes in the cloud |
 | `tools/ducts.py` | Builds the ceiling with its vent holes and the ducts into `assets/models/ducts.model.json` |
-| `src/server/FlightService.luau` | `headroom`: planes may fly above the ceiling up to the duct roof; `fanHit`; moving air's speed |
+| `src/server/FlightService.luau` | `headroom`: planes may fly above the ceiling up to the duct roof; `fanHit`; moving air's speed and Lift |
 | `src/shared/DuctRules.luau` | Where the duct fans are and how they turn, when a plane clips one, the moving air (fans, blower), the bots' duct runs |
 | `src/client/FanSpin.luau` | Turns the duct fans (on server time, matching the clip check) and the blower |
 | `src/client/FanWind.luau` | Swirls showing which way the air moves in the ducts |
