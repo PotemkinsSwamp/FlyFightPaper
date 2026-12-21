@@ -37,15 +37,15 @@ Studio, not published). The music: songs already on Roblox, his picks by ear (be
 > that. So we need like kind of lighthearted, also at the same time sometimes action music that's 8-bit."
 
 - **His picks for menus and matches, by ear (built 2026-12-21, not published):** Coin Bonus, Retro Gamer, the second half of High
-  Score (from 0:49, after its second of silence), Bossa Me, Bouncy Way, Battle Hero, Time Attack, Emerald Speed. All APM. They measure
+  Score (from 0:49, after its second of silence), Bossa Me, Bouncy Way, Battle Hero, Time Attack, Emerald Speed, and Escape the Donjon (sent for the winners: "it's light, it doesn't feel like
+  winner but is high bpm"; turned down by a third, it is recorded louder than the rest). All APM. They measure
   about 1 dB louder than the old eight, so the music's volume went from 0.2 to 0.175 to sit under the guns as before. Seen in Play:
-  all eight play in turn, High Score starts at 49.4 s.
+  all nine play in turn, High Score starts at 49.4 s.
 - **Not picked:** Jolly Adventure, Pocketful of Peanuts, Old Console Quest, Castle Level, Panic Stage.
-- **The winners' circle:** Final Boss (from 0:39, where the full band comes in), and "we need more for the winners circle but the
-  winner circle music needs to have pizaz and oomph". It plays 19 seconds. Sent to him, measured for bass, loudness and a strong
-  start: Rainbow Road 1837351107 (from 0:20), Out Runner 1837351130 (0:21), At the Gym 1837351072 (0:41), Cheat Code 1837351012 (0:00),
-  Escape the Donjon 1837351044 (0:00), Jump and Run 1837351212 (1:04), I'm a Copy Cat 1837351094 (1:00), All Dropping 8 Bit Beats
-  9048375035 (1:41). The four songs of 2026-11-21 stay in until he picks.
+- **The winners' circle, by ear (built 2026-12-21, not published):** "we need more for the winners circle but the winner circle music
+  needs to have pizaz and oomph". Five, a random one each round, never the same twice running; the four songs of 2026-11-21 are
+  gone. The moment plays 19 seconds, so each starts where it hits: Final Boss 0:39, At the Gym 0:38, Cheat Code from its first
+  note, Jump and Run 1:03, All Dropping 8 Bit Beats 1:41. Not picked: Rainbow Road, Out Runner, I'm a Copy Cat.
 - The two lesson songs: not looked at yet.
 - Songs by single artists (DistroKid) were left out: some copy famous games, and one could be taken down later.
 

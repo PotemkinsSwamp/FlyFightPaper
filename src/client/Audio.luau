@@ -404,8 +404,18 @@ function Audio.start(getPlane)
  -- Background music: a shuffled playlist of free APM tracks licensed for Roblox games. Add or remove ids here. The
  -- Music slider sets it; the classroom hum follows the Sound slider. 8-bit, lighthearted and some action: Alan's picks
  -- by ear 2026-12-21 (docs/decisions/2026-12-21-targets-in-the-vents-fans-give-lift-and-new-music.md).
- local playlist={1837768444,1837768352,1837768356,1837768517,1836039989,1837768494,1837768486,1837768450} -- Coin Bonus, Retro Gamer, High Score, Bossa Me, Bouncy Way, Battle Hero, Time Attack, Emerald Speed
- local STARTS={[1837768356]=49.4} -- High Score: only its second half (Alan), from the second of silence in its middle
+ -- `from`: the second it starts at; `gain`: how loud beside the others, so none jumps out.
+ local playlist={
+  {id=1837768444}, -- Coin Bonus
+  {id=1837768352}, -- Retro Gamer
+  {id=1837768356,from=49.4}, -- High Score: only its second half (Alan), from the second of silence in its middle
+  {id=1837768517}, -- Bossa Me
+  {id=1836039989}, -- Bouncy Way
+  {id=1837768494}, -- Battle Hero
+  {id=1837768486}, -- Time Attack
+  {id=1837768450}, -- Emerald Speed
+  {id=1837351044,gain=.65}, -- Escape the Donjon
+ }
  for i=#playlist,2,-1 do local j=math.random(i);playlist[i],playlist[j]=playlist[j],playlist[i] end
  -- Every sound loads, so the first play of each isn't cut short while it loads: once the join's own load is done (Loading
  -- sets AssetLoadFailures), so a phone's slow line serves the menu first. As Sounds: ids given as text are fetched as
@@ -424,12 +434,15 @@ function Audio.start(getPlane)
  local function inLesson() return Root:GetAttribute("TutorialOpen")==true end
  local music=Instance.new("Sound");music.Name="Music";music.SoundGroup=world;music.PlaybackRegionsEnabled=true;music.Parent=Sounds
  local track=0
+ local gain=1 -- (the song's own, see the playlist)
+ local volumes
  local function nextTrack()
   music.Looped=inLesson()
-  local from=0
+  local from=0;gain=1
   if inLesson() then music.SoundId="rbxassetid://"..(LESSON_SONGS[Root:GetAttribute("TutorialLesson")] or LESSON_SONGS.flight)
-  else track=track%#playlist+1;music.SoundId="rbxassetid://"..playlist[track];from=STARTS[playlist[track]] or 0 end
+  else track=track%#playlist+1;local song=playlist[track];music.SoundId="rbxassetid://"..song.id;from=song.from or 0;gain=song.gain or 1 end
   music.PlaybackRegion=NumberRange.new(from,1e4)
+  volumes()
   music:Play()
  end
  -- The next song starts a moment later: a Play() inside Ended itself is ignored (measured 2026-10-22), which left the
@@ -451,7 +464,7 @@ function Audio.start(getPlane)
    and not inLesson() and Root:GetAttribute("WinnersMoment")~=true
  end
  local wasThrowing=false
- local function volumes()
+ function volumes()
   local winners=Root:GetAttribute("WinnersMoment")==true
   -- The launch throw (LaunchThrow sets Cutscene): the music fades out in under half a second and swells back over
   -- two seconds after (Alan 2026-12-02: "we just don't want the music to be around when the animation happens";
@@ -462,13 +475,13 @@ function Audio.start(getPlane)
   -- A moment over the menu (a gift arriving, the unlock backpack) turns the music right down, like the dimmed board
   -- behind it (Alan 2026-11-13), so its own sounds are heard.
   local quiet=Root:GetAttribute("MusicQuiet")==true
-  game:GetService("TweenService"):Create(music,throwing and TweenInfo.new(.4,Enum.EasingStyle.Sine,Enum.EasingDirection.Out) or back and TweenInfo.new(2,Enum.EasingStyle.Sine,Enum.EasingDirection.In) or winners and TweenInfo.new(1.2) or quiet and TweenInfo.new(.5) or glide,{Volume=((winners or throwing) and 0 or inLesson() and .067 or .175)*(quiet and .1 or 1)*(Root:GetAttribute("MusicVolume") or 1)}):Play()
+  game:GetService("TweenService"):Create(music,throwing and TweenInfo.new(.4,Enum.EasingStyle.Sine,Enum.EasingDirection.Out) or back and TweenInfo.new(2,Enum.EasingStyle.Sine,Enum.EasingDirection.In) or winners and TweenInfo.new(1.2) or quiet and TweenInfo.new(.5) or glide,{Volume=((winners or throwing) and 0 or inLesson() and .067 or .175)*gain*(quiet and .1 or 1)*(Root:GetAttribute("MusicVolume") or 1)}):Play()
  end
  Root:GetAttributeChangedSignal("MusicQuiet"):Connect(volumes)
  Root:GetAttributeChangedSignal("MusicVolume"):Connect(volumes);Root:GetAttributeChangedSignal("SoundVolume"):Connect(volumes)
  Root:GetAttributeChangedSignal("WinnersMoment"):Connect(volumes);Root:GetAttributeChangedSignal("Cutscene"):Connect(volumes)
- Root:GetAttributeChangedSignal("TutorialOpen"):Connect(function() nextTrack();volumes() end)
- volumes();nextTrack()
+ Root:GetAttributeChangedSignal("TutorialOpen"):Connect(nextTrack)
+ nextTrack()
  -- Folded: the muffle goes on over half a second (your own fold's crumple is heard first) and fades off over one.
  task.spawn(function()
   local was,wasDown,wasMenu

@@ -6,7 +6,7 @@ affects. If a decision is reversed, add a new note and mark the old one "Replace
 Claude's own smaller calls waiting for Alan's review live in [STATE](../../state/STATE.md) under
 "Decisions to review". Back to [HOME](../HOME.md).
 
-- [2026-12-21 Two hidden targets go into the vents, the vents' fans give Lift, the music changes to the Steam game's 8-bit songs (targets and Lift built; music: eight 8-bit songs already on Roblox are in, more to come for the winners)](2026-12-21-targets-in-the-vents-fans-give-lift-and-new-music.md)
+- [2026-12-21 Two hidden targets go into the vents, the vents' fans give Lift, the music changes to the Steam game's 8-bit songs (targets and Lift built; music: 8-bit songs already on Roblox, nine for matches and five for the winners, all built)](2026-12-21-targets-in-the-vents-fans-give-lift-and-new-music.md)
 - [2026-12-21 Boards never lose their writing: far away a simpler version of the same words, sharper as you come closer; speed fixes 2 to 5 are a yes](2026-12-21-boards-sharpen-as-you-come-closer.md)
 - [2026-12-20 60 frames a second is the floor, in the worst room too; the engine is researched in depth and speed work starts now](2026-12-20-sixty-frames-is-the-floor.md)
 - [2026-12-20 Matchmaking: Roblox's scoring past beginner (friends, voice, device, level), beginners first play with bots, graduate after 2 matches](2026-12-20-matchmaking-mix.md)

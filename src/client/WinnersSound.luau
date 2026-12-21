@@ -11,14 +11,13 @@ local SoundService = game:GetService("SoundService")
 local WinnersSound = {}
 -- The winners' songs (all APM, licensed for Roblox games), a random one each round: `id`, `from` (the second it starts
 -- at: where the song hits hardest) and `gain` (how much louder, so all sound as loud as each other).
--- Final Boss: Alan's pick by ear 2026-12-21, when the game's music became 8-bit. The others are his of 2026-11-21 and
--- go once he has picked more 8-bit ones ("pizazz and oomph").
+-- Alan's picks by ear 2026-12-21, when the game's music became 8-bit: "pizazz and oomph".
 WinnersSound.TRACKS = {
 	boss = { id = 1837768323, from = 39.3, gain = 1.4 }, -- Final Boss (a)
-	depth = { id = 1836652816 }, -- Depth Charge 30
-	step = { id = 1836098839 }, -- Anthemic Step Music
-	hyped = { id = 1838051027 }, -- How Hyped How Hot (a) (30)
-	relent = { id = 9043799922 }, -- Relentless (b) 30
+	gym = { id = 1837351072, from = 38.4 }, -- At the Gym
+	cheat = { id = 1837351012, from = 0.25 }, -- Cheat Code
+	jump = { id = 1837351212, from = 63.65 }, -- Jump and Run
+	dropping = { id = 9048375035, from = 101.05, gain = 1.35 }, -- All Dropping 8 Bit Beats
 }
 local lastSong
 -- A random song, never the same one twice in a row.
