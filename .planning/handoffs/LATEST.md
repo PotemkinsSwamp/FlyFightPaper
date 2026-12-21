@@ -17,11 +17,11 @@ Previous (marketing): [three clips final, page music next](handoff-2026-12-16-15
 
 [First Fold trails saved](handoff-2026-12-09-1629-trails-lane-first-fold-saved.md). Cloud version 1623 includes Dragon gold and ash, unpublished. Next check ordinary equipment with two players.
 
-[Current beta handoff](handoff-2026-12-21-0216-beta-lane-frame-drops-and-mouse-fixed-publish-next.md)
+[Current beta handoff](handoff-2026-12-21-0230-beta-lane-vent-targets-fan-lift-and-music-next.md)
 
-★ START HERE (beta): goal: the beta is ready for strangers, never under 60 frames a second, steady. The biggest cause of the dips and the mouse leaving the game are fixed and live (version 2370). **Next: compare the old Mac's matches before and after on 2370 or newer.** Waiting on Alan: a publish (ceiling strings, crash words).
+★ START HERE (beta): goal: the beta is ready for strangers. **Next: two of the town's hidden targets move into the vents, the vents' fans give Lift, then the music becomes the Steam game's 8-bit songs** ([his words](../../docs/decisions/2026-12-21-targets-in-the-vents-fans-give-lift-and-new-music.md)). Waiting on Alan: a publish (fishing wire, crash words); a go for uploading the songs.
 
-Previous (beta): [the big trails are fast, engine research next](handoff-2026-12-20-2340-beta-lane-trails-fast-engine-research-next.md)
+Previous (beta): [frame drops and the escaping mouse fixed](handoff-2026-12-21-0216-beta-lane-frame-drops-and-mouse-fixed-publish-next.md)
 
 ★ START HERE (skins, small fixes): [Race Car and Shark Jet have their shadow back, skins that load in flight sit right](handoff-2026-12-16-0403-skins-lane-shadow-and-in-flight-skins-fixed.md). Next: one look in First Fold when main is next synced there. Holds: code into First Fold, saves, publishing.
 

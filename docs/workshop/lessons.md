@@ -2740,6 +2740,9 @@ Back to [HOME](../HOME.md)
 - **"A normal room" depends on who plays:** bots dress by skill, so test with `ClaudePart` = `tiers`.
 - Scripts: `.planning/engine-research/` (`mpcap.lua` records, `mpread.lua` prints, `sprof.lua` ranks our scripts).
 
+- **A thin part in the Fabric material draws almost black, whatever its colour** (2026-12-21: cream strings on the ceiling). Use
+  SmoothPlastic, and look at what is in the picture before showing it: Alan saw the black lines first.
+
 ## Finding what makes the frame rate dip (2026-12-21)
 - **Averages hide it. Log the match in half seconds, in time order** (`.planning/engine-research/halves.lua`), and look for
   blocks: a jump that lasts the same few seconds each time is a job of ours switching on and off, not the fight.
