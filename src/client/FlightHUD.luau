@@ -1,7 +1,6 @@
 local Players = game:GetService("Players")
 local Input = game:GetService("UserInputService")
 local RunService = game:GetService("RunService")
-local GuiService = game:GetService("GuiService")
 local Course = require(game:GetService("ReplicatedStorage"):WaitForChild("FlyFightPaper").Shared.TrainingCourse)
 local HUD = {}
 
@@ -462,8 +461,11 @@ function HUD.start(getPlane, action)
 	end
 	-- Words and cells keep about 30 pixels clear of the strip's torn ends (Alan: no text on the edge of the paper).
 	-- Trigger rows (`key` = "L" or "R") show the mouse button in a crayon box before the weapon's name.
-	local function bar(panel, name, y, cellsAt, width, key)
-		local row = { strip = PaperUI.image(panel, name .. "Strip", UIArt.hud.notebook, 0, y, width, 70) }
+	-- d: the row's measures (PC unless given): strip height, cell size and step, the words' box height and value width.
+	local PC = { strip = 70, cellW = 31, cellH = 32, step = 33, wordsH = 60, valueW = 82, valueAt = 128 }
+	local function bar(panel, name, y, cellsAt, width, key, d)
+		d = d or PC
+		local row = { strip = PaperUI.image(panel, name .. "Strip", UIArt.hud.notebook, 0, y, width, d.strip) }
 		PaperUI.keepShape(row.strip, UIArt.hud.notebook)
 		local nameAt = key and 92 or 42
 		if key then
@@ -472,23 +474,25 @@ function HUD.start(getPlane, action)
 			local letter = PaperUI.words(box, name .. "Letter", key, 0, 2, 48, 46, 38)
 			letter.TextXAlignment, letter.TextScaled = Enum.TextXAlignment.Center, true
 		end
-		row.name = PaperUI.words(panel, name .. "Name", key and "" or name:upper(), nameAt, y + 5, cellsAt - nameAt - 10, 60, 38)
+		nameAt = d.nameAt or nameAt
+		row.name = PaperUI.words(panel, name .. "Name", key and "" or name:upper(), nameAt, y + (d.strip - d.wordsH) / 2, cellsAt - nameAt - 10, d.wordsH, 38)
 		row.name.TextScaled = true
 		local cap = Instance.new("UITextSizeConstraint")
 		cap.MaxTextSize, cap.Parent = 38, row.name
-		row.value = PaperUI.words(panel, name .. "Value", "", width - 128, y + 8, 82, 56, 36)
+		row.value = PaperUI.words(panel, name .. "Value", "", width - d.valueAt, y + (d.strip - d.wordsH) / 2 + 3, d.valueW, d.wordsH - 4, 36)
 		row.value.TextXAlignment, row.value.TextScaled = Enum.TextXAlignment.Right, true
 		local valueCap = Instance.new("UITextSizeConstraint")
 		valueCap.MaxTextSize, valueCap.Parent = 36, row.value
 		row.cells = {}
+		local cellY = y + (d.strip - d.cellH) / 2
 		for k = 1, 10 do
-			local x = cellsAt + (k - 1) * 33
-			local empty = PaperUI.image(panel, name .. "Cell" .. k, HangarArt.bar.empty, x, y + 19, 31, 32)
+			local x = cellsAt + (k - 1) * d.step
+			local empty = PaperUI.image(panel, name .. "Cell" .. k, HangarArt.bar.empty, x, cellY, d.cellW, d.cellH)
 			local clip = Instance.new("Frame")
 			clip.Name, clip.BackgroundTransparency, clip.ClipsDescendants = "Fill", 1, true
-			clip.Position, clip.Size, clip.Parent = UDim2.fromOffset(x, y + 19), UDim2.fromOffset(31, 32), panel
+			clip.Position, clip.Size, clip.Parent = UDim2.fromOffset(x, cellY), UDim2.fromOffset(d.cellW, d.cellH), panel
 			local fill = Instance.new("ImageLabel")
-			fill.Name, fill.BackgroundTransparency, fill.Size, fill.Parent = "Crayon", 1, UDim2.fromOffset(31, 32), clip
+			fill.Name, fill.BackgroundTransparency, fill.Size, fill.Parent = "Crayon", 1, UDim2.fromOffset(d.cellW, d.cellH), clip
 			row.cells[k] = { empty = empty, clip = clip, fill = fill }
 		end
 		-- fills[k] = how full cell k is (0..1); missing cells are hidden. Cells from `worn` on are faded out.
@@ -497,7 +501,7 @@ function HUD.start(getPlane, action)
 				local on = row.on ~= false and fills[k] ~= nil
 				cell.empty.Visible, cell.clip.Visible = on, on
 				cell.fill.Image = HangarArt.bar[color]
-				cell.clip.Size = UDim2.fromOffset(31 * math.clamp(fills[k] or 0, 0, 1), 32)
+				cell.clip.Size = UDim2.fromOffset(d.cellW * math.clamp(fills[k] or 0, 0, 1), d.cellH)
 				cell.empty.ImageTransparency = worn and k > worn and 0.75 or 0
 			end
 		end
@@ -508,10 +512,12 @@ function HUD.start(getPlane, action)
 		return row
 	end
 	local left = corner("Bars", Vector2.new(0, 1), 630)
-	ScreenFit.atSide(left, function() return left.AnchorPoint.Y == 0 end) -- touch screens: up top, under the Menu button
-	local healthRow = bar(left, "Health", 160, 178, 630)
-	local liftRow = bar(left, "Lift", 85, 178, 630)
-	local boostRow = bar(left, "Boost", 10, 178, 630)
+	local pcRows = { health = bar(left, "Health", 160, 178, 630), lift = bar(left, "Lift", 85, 178, 630), boost = bar(left, "Boost", 10, 178, 630) }
+	-- Touch screens (Alan 2026-12-20, live 2340: up top they covered the view, worst with Boost): under the plane in the
+	-- bottom middle, slimmer and shorter strips, the words kept at their size (already a phone's smallest).
+	local PHONE = { strip = 52, cellW = 24, cellH = 26, step = 26, wordsH = 44, valueW = 74, valueAt = 108, nameAt = 34 }
+	local barsTouch = panel("BarsTouch", Vector2.new(0.5, 1), UDim2.new(0.5, 0, 1, -6), UDim2.fromOffset(540, 164))
+	local touchRows = { health = bar(barsTouch, "Health", 112, 166, 540, nil, PHONE), lift = bar(barsTouch, "Lift", 56, 166, 540, nil, PHONE), boost = bar(barsTouch, "Boost", 0, 166, 540, nil, PHONE) }
 	-- Under the middle of the view while the brake (Space) or a phone's speed matching is slowing the plane: the game's
 	-- crayon words, no paper (Alan 2026-11-11: white words didn't match; a notebook strip behind them, he didn't like).
 	local slowTag = PaperUI.loud(PaperUI.words(panel("Slow", Vector2.new(0.5, 0.5), UDim2.fromScale(0.5, 0.66), UDim2.fromOffset(520, 66)), "SlowTag", "", 0, 0, 520, 66, 36))
@@ -636,9 +642,8 @@ function HUD.start(getPlane, action)
 			direction = direction.Magnitude > 0.01 and direction.Unit or Vector2.new(0, 1)
 			-- Ride a box inset from the edges, kept above the bottom bars.
 			local size, scale = camera.ViewportSize, ScreenFit.scale(ScreenFit.NOTE)
-			-- Below the top strips (and, on touch screens, below Health and Lift, which move up there).
+			-- Below the top strips.
 			local roof = 190 * scale
-			if left.Visible and left.AnchorPoint.Y == 0 then roof = math.max(roof, left.AbsolutePosition.Y + left.AbsoluteSize.Y - gui.AbsolutePosition.Y + 40 * scale) end
 			local function edge(down)
 				local halfX, up = size.X / 2 - 70 * scale, size.Y / 2 - roof
 				return size / 2 + direction * math.min(halfX / math.max(math.abs(direction.X), 1e-3), (direction.Y < 0 and up or down) / math.max(math.abs(direction.Y), 1e-3))
@@ -646,6 +651,10 @@ function HUD.start(getPlane, action)
 			-- Bottom edge between the bar panels; if that lands on a panel, stop above it.
 			local at = edge(size.Y / 2 - 100 * scale)
 			if at.Y > size.Y - 250 * scale and (at.X < 640 * scale or at.X > size.X - 740 * scale) then at = edge(size.Y / 2 - 280 * scale) end
+			if barsTouch.Visible then -- (a touch screen: the bars are in the bottom middle; stop above them)
+				local top = barsTouch.AbsolutePosition - gui.AbsolutePosition
+				if at.Y > top.Y - 40 * scale and at.X > top.X - 40 * scale and at.X < top.X + barsTouch.AbsoluteSize.X + 40 * scale then at = edge(top.Y - 40 * scale - size.Y / 2) end
+			end
 			arrow.Position, arrow.Rotation = UDim2.fromOffset(at.X, at.Y), math.deg(math.atan2(direction.Y, direction.X))
 			arrow.UIScale.Scale = scale * 1.7
 			arrow.ImageColor3 = color
@@ -856,21 +865,24 @@ function HUD.start(getPlane, action)
 				and string.format("MOVING IN %d", math.ceil(zone.moveIn)) or crayon(holder[1], holder[2])
 		end
 		local health, cap, full = plane:GetAttribute("Health") or 0, plane:GetAttribute("MaxHealth") or 120, plane:GetAttribute("OriginalHealth") or 120
-		-- Worn maximum: repairs can't reach the faded cells.
-		healthRow.show(tenths(health, full), "red", cap < full and cap / full * 10 or nil)
-		healthRow.value.Text = tostring(math.max(0, math.ceil(health)))
 		local lift, liftMax = plane:GetAttribute("Lift") or 0, plane:GetAttribute("LiftMax") or 90
-		liftRow.show(tenths(lift, liftMax), "orange")
-		liftRow.value.Text = string.format("%ds", math.ceil(lift))
-		liftRow.name.TextColor3 = lift <= 0 and Color3.fromRGB(200, 40, 20) or PaperUI.INK -- out of Lift
 		local boostMax = plane:GetAttribute("BoostMax") or 0
-		boostRow.visible(boostMax > 0)
-		boostRow.show(tenths(plane:GetAttribute("Boost") or 0, boostMax), "blue")
-		boostRow.value.Text = string.format("%.1fs", plane:GetAttribute("Boost") or 0)
+		local touchNow = Touch.active()
+		local pinned = plane:GetAttribute("Pinned") -- the Range: nothing hurts you and Lift never runs out
+		left.Visible, barsTouch.Visible = not touchNow and not pinned, touchNow and not pinned
+		local rows = touchNow and touchRows or pcRows
+		-- Worn maximum: repairs can't reach the faded cells.
+		rows.health.show(tenths(health, full), "red", cap < full and cap / full * 10 or nil)
+		rows.health.value.Text = tostring(math.max(0, math.ceil(health)))
+		rows.lift.show(tenths(lift, liftMax), "orange")
+		rows.lift.value.Text = string.format("%ds", math.ceil(lift))
+		rows.lift.name.TextColor3 = lift <= 0 and Color3.fromRGB(200, 40, 20) or PaperUI.INK -- out of Lift
+		rows.boost.visible(boostMax > 0)
+		rows.boost.show(tenths(plane:GetAttribute("Boost") or 0, boostMax), "blue")
+		rows.boost.value.Text = string.format("%.1fs", plane:GetAttribute("Boost") or 0)
 		local flyingNow = plane:GetAttribute("State") == "FLYING"
 		local slow = flyingNow and (plane:GetAttribute("Braking") and "BRAKE" or FlightState.matching and "SPEED MATCH") or ""
 		slowTag.Text, slowTag.Visible = slow, slow ~= ""
-		left.Visible = not plane:GetAttribute("Pinned") -- the Range: nothing hurts you and Lift never runs out
 		local ids=string.split(plane:GetAttribute("Mounts") or "",",")
 		local groups=assert(CombatRules.triggerGroups({weapon_mounts=ids},fastFirst()));local eraserButton="right-click"
 		for slot,id in ipairs(ids) do if id=="eraser" then eraserButton=(groups[slot]==1 and "left" or "right").."-click" end end
@@ -904,11 +916,9 @@ function HUD.start(getPlane, action)
 				Touch.gauge(button, #fills > 0 and total / #fills or 0, color, weapon, row.waitSince and os.clock() - row.waitSince > 0.6 and "Reloading" or nil)
 			end
 		end
-		-- Phones: the FIRE and 2 buttons stand where the weapons panel was and show its state; Health and Lift move up
-		-- under the Menu button, away from the left thumb's stick.
+		-- Phones: the FIRE and 2 buttons stand where the weapons panel was and show its state; Health, Lift and Boost are
+		-- under the plane (BarsTouch).
 		right.Visible = not touch
-		left.AnchorPoint = touch and Vector2.zero or Vector2.new(0, 1)
-		left.Position = touch and UDim2.fromOffset(12, GuiService.TopbarInset.Max.Y + 4 - (boostRow.on ~= false and 10 or 85) * left.UIScale.Scale) or UDim2.new(0, 20, 1, -16)
 		-- Threats to you: once locked on or an eraser is coming, the screen edge flashes red.
 		local serverNow=workspace:GetServerTimeNow()
 		local incoming=serverNow<(plane:GetAttribute("EraserIncomingUntil") or 0)

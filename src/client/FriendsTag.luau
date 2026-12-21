@@ -92,7 +92,7 @@ function FriendsTag.start(playerGui, where)
 			local at = top.AbsolutePosition - gui.AbsolutePosition
 			tag.Size, tag.Position = UDim2.fromOffset(w, h), UDim2.fromOffset(at.X + top.AbsoluteSize.Y * 0.4 + w / 2, at.Y - h / 2 - 4)
 		else
-			-- A phone, an iPad or any touch screen (its bars are up under the Menu button): smaller (Alan: "it doesn't
+			-- A phone, an iPad or any touch screen (its bars are under the plane, bottom middle): smaller (Alan: "it doesn't
 			-- need to be big"), in the bottom-left corner 8 points in, where the steering stick is.
 			tag.Size, tag.Position = UDim2.fromOffset(100, 38), UDim2.new(0, 58, 1, -27)
 		end

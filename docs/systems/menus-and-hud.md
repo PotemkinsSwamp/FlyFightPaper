@@ -4,6 +4,11 @@
 Every screen is made of classroom crafts: a bulletin-board main menu, a kraft-folder hangar, lined-paper results, crayon lettering. In flight the HUD shows the aim circle and nose dot, health, Lift and boost, weapon readiness and heat, lock-on warnings, enemy markers with edge arrows, the kill feed and the round strip.
 
 ## Where it stands (2026-12-04)
+**Touch screens' Health, Lift and Boost (2026-12-20, after Alan's look at live 2340, [playtest](../playtests/2026-12-20-live-2340-first-look.md)):**
+they sit under the plane in the bottom middle (`BarsTouch`), slimmer and shorter strips (52 tall, cells 24 x 26, 540
+wide, against a PC's 70, 31 x 32 and 630), the words at their size (already a phone's smallest, about 17 px on an
+iPhone). Up top they covered the view, worst with Boost. On an iPhone they take 216 x 66 of 749 x 381 (were 252 x 92
+in the top-left corner). A PC keeps its bottom-left bars as they were. Seen in Play at iPhone size; not yet on his phone.
 **Small laptop screens (1366 x 768, 2026-12-19, [what was checked and fixed](../playtests/2026-12-19-laptop-size-screens.md)):**
 every desk and match screen fits. Between rounds the zone strip is away, the "Next round" banner hangs under the match
 strip, the fold cam closes when the round ends (not while a buy or a menu is open), and tips wait while a notice is up.
@@ -209,14 +214,14 @@ Top of the screen (screen fit step 2, every screen): one row (Roblox's bar, the 
 moves right of the Menu button when centred would hit it), then one column under it in a fixed order: Airspace
 capture strip, news note, lesson or Range note, warning or lock note, match tip; each sits under the real bottom of
 every shown piece above it that it would touch side to side (`ScreenFit.inRow`, `atSide`, `inColumn`, `place`). A
-note that would touch a top-corner piece (the kill feed, a touch screen's Health and Lift) slides into the gap
+note that would touch a top-corner piece (the kill feed) slides into the gap
 between them and shrinks to fit (small phones, Alan 2026-10-24). The match tip instead rewraps into the gap (it no
 longer covers the kill feed on a phone: Alan 2026-12-04). The desk's
 stat sheet's top is level with the photo's on every screen (Alan 2026-10-24); the photo's plane rebuilds when more
 of its parts arrive from the server (it once showed without a wing). Kill feed: up to 4 slips, level with the match
 strip on every screen, filling top down (newest at the bottom) and fading oldest-first after 6 s with no new kill (Alan
 2026-10-29); a slip about you is coloured paper: gold when you fold someone, red when you are folded, blue for your
-assist (the server's death news names the assisting pilots; built 2026-12-13, seen in Play with test slips; Alan: "looks good to me move on"); the desk's service strips start under the feed's real bottom; edge arrows stay below Health and Lift on touch
+assist (the server's death news names the assisting pilots; built 2026-12-13, seen in Play with test slips; Alan: "looks good to me move on"); the desk's service strips start under the feed's real bottom; edge arrows stop above the bars on touch
 screens. Match tip on a touch screen: tap the note (no Got it button).
 
 ## Rules

@@ -221,7 +221,10 @@ function Tips.start(getPlane)
 			end
 		elseif what == "lift" then
 			local hud = player.PlayerGui:FindFirstChild("FlightHUD")
-			local strip = hud and hud.Enabled and hud:FindFirstChild("LiftStrip", true)
+			local strip -- (a PC's and a touch screen's bars both have one: the one showing)
+			for _, item in hud and hud.Enabled and hud:GetDescendants() or {} do
+				if item.Name == "LiftStrip" and item.Parent.Visible then strip = item end
+			end
 			if strip then
 				local low = strip.AbsolutePosition - gui.AbsolutePosition
 				return low, low + strip.AbsoluteSize

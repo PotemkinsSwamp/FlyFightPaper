@@ -400,7 +400,8 @@ function Tutorial.start(getPlane)
    return
   end
   for _,item in player.PlayerGui:GetDescendants() do
-   if item.Name==name and item:IsA("GuiObject") and item.Visible and item.AbsoluteSize.X>0 then
+   if item.Name==name and item:IsA("GuiObject") and item.Visible and item.AbsoluteSize.X>0 and not (item.Parent:IsA("GuiObject") and not item.Parent.Visible) then
+    -- (the HUD's bars come twice, a PC's and a touch screen's: only the one showing counts)
     local layer=item:FindFirstAncestorWhichIsA("ScreenGui");if layer and layer.Enabled and layer~=gui then return item,layer end
    end
   end
