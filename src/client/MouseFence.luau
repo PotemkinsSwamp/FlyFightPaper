@@ -34,7 +34,6 @@ function MouseFence.start()
 		end
 		local at, size = Input:GetMouseLocation(), workspace.CurrentCamera.ViewportSize
 		local move = ours and Input:GetMouseDelta() or last and at - last or Vector2.zero
-		if last and Rules.outside(at, size) and game:GetService("RunService"):IsStudio() then print(("[Mouse] left the window from (%d, %d), pulled back"):format(last.X, last.Y)) end -- TEMPORARY, until Alan says it stays (2026-12-21)
 		last = at
 		if move.Magnitude > 0 then movedAt = os.clock() end
 		if Rules.outside(at, size) then -- (out of the window Roblox says -1, -1)

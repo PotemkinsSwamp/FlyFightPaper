@@ -1,7 +1,7 @@
 # The mouse aim works more like Wings Fight's: the camera turns with the hand
 
-**Decided by:** Alan, 2026-12-21, 04:10: "yes, build the aim", to a plan in words. **Built and tested in Studio the same night, not
-published. He has not flown it yet: the numbers are a first try.**
+**Decided by:** Alan, 2026-12-21, 04:10: "yes, build the aim", to a plan in words. **Flown by him in
+Studio the same night: "ok it works pretty good now". Not published yet.**
 
 > "We shouldn't be allowing the blue circle to travel as far as it does. So maybe we should just [...] lock the cursor movement in a dome"
 
@@ -14,10 +14,6 @@ published. He has not flown it yet: the numbers are a first try.**
 4. **The aim gets at most a quarter turn ahead of the nose,** or a flick would end up behind the plane and turn it the other way.
 
 Not changed: how fast planes turn, weapons, phones and controllers, the Hangar Range, the sensitivity setting.
-
-## Trying it
-In Studio, **P** swaps the new aim and the old one in the air; a small line at the bottom says which is on. The key, its line and the old
-aim go once he has picked.
 
 ## Why
 [The mouse kept leaving the game](../playtests/2026-12-21-the-mouse-leaves-the-game.md): a pointer Windows has let go of leaves the window

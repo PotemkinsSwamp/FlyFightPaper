@@ -156,8 +156,8 @@ function Controller.start(plane)
 		local blocked = busy()
 		lockMouse(not blocked)
 		-- The mouse's own aim: more turn for a fast hand, and the camera turns with it (ChaseCamera). Not on phones and
-		-- controllers, nor in the Range, whose camera stands still. DevOldAim: the aim before 2026-12-21, to compare in Studio.
-		state.mouseAim = Input.PreferredInput == Enum.PreferredInput.KeyboardAndMouse and not plane:GetAttribute("Pinned") and not Root:GetAttribute("DevOldAim")
+		-- controllers, nor in the Range, whose camera stands still.
+		state.mouseAim = Input.PreferredInput == Enum.PreferredInput.KeyboardAndMouse and not plane:GetAttribute("Pinned")
 		state.guiding = false -- phones, the aim guide on, a thumb on the stick (AimHelp.pick reads guiding, push and shoved)
 		local nudge, nudged = nil, 0 -- the aim guide's pull on the nose this frame (a turn, and its size in radians)
 		if not blocked then
