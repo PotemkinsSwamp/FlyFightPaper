@@ -2,7 +2,7 @@
 
 ## Where it stands
 
-Alan selected [option B](concept.png) for the Supernova achievement set. The [measured skin](measure.pdf) is in bare geometry review in local ThreeMaps. [Gravity Breaker](../Achievements.luau) grants it to new and existing earners. A separate Gravity Well trail is still pending. See the [rear profile correction](../../../docs/decisions/2026-12-20-event-horizon.md) and [FlightTest checks](../../../docs/playtests/2026-12-20-event-horizon.md).
+Alan selected [option B](concept.png) for the Supernova achievement set. The [measured skin](measure.pdf) uses the approved Roblox geometry with a local material preview in ThreeMaps. [Gravity Breaker](../Achievements.luau) grants it to new and existing earners. A separate Gravity Well trail is still pending. See the [rear profile correction](../../../docs/decisions/2026-12-20-event-horizon.md) and [FlightTest checks](../../../docs/playtests/2026-12-20-event-horizon.md).
 
 ## Art and scale
 
@@ -18,10 +18,14 @@ Try Loadout 1 in the existing muted ThreeMaps place. Use TEST > Orbit camera or 
 
 ## Bare geometry review
 
-[build.py](build.py) joins the wing surfaces, twin nose folds, curved shoulders, six raised crescents, swept tail fins and recessed exhaust into a single closed airframe. Each crest and fin shares the corresponding boundary with the wing. The orb, arc and two parts of the rotating disk are independent. A mid-gray untextured finish makes shadows and changes of slope visible. The largest ring still leaves 0.97 stud before the fins.
+[build.py](build.py) joins the wing surfaces, twin nose folds, curved shoulders, six raised crescents, swept tail fins and recessed exhaust into a single closed airframe. Each crest and fin shares the corresponding boundary with the wing. The orb, arc and two parts of the rotating disk are independent. The mid-gray shape review established the reference positions and normals. The largest ring still leaves 0.97 stud before the fins.
 
-[Flight.luau](Flight.luau) uses the existing local desk and flight paths. All five parts are visual only. The test keeps streak growth and ring rotation. It omits all paint, lights, beams, particle effects and streak colours. The [earlier finish](finish.py) is inactive. Its UV layout was for the retired model. Do not bind it to this one.
+## Metallic finish
+
+All five parts use the [registered model](../assets/registry.json) with a new layout for the surface colours. [finish.py](finish.py) assigns the bevel, raised pearl surfaces, fin faces, upper and lower wings, central folds, collar, lens, rings and core to separate regions of one 1024 square sheet. Faint veins and sparse points stay on the darker wing surfaces. Narrow highlights follow the real folds.
+
+[Flight.luau](Flight.luau) uses native Metal with the local Alloy.png on the airframe and luminous materials on the rings. Each of the first six streak credits picks out the centre of one pearl ridge. The halo accelerates with the rotating disk, which grows from 3.62 to 4.80 studs in the reference frame. All pieces remain visual only. The baker also outputs the roughness and metallic maps for a future finish comparison. Those maps are not in this preview.
 
 ## Checks
 
-Run `python -B future/update-one/event-horizon/check.py` to verify closed edges, surface joins, the taper and lens clearance. The build writes to the sibling Vault/Supernova directory. Stage the five review meshes using the --studio flag with the current Studio executable before applying [the binding](integrate.py). Keep this in the local Update 1 lane until Alan reviews the shape. A finished skin will need a separate material pass and asset registration.
+Run `python -B future/update-one/event-horizon/check.py` to verify closed edges, surface joins, the taper and lens clearance. The build writes to the sibling Vault/Supernova directory. The geometry check compares all triangles and normals with the approved gray model and verifies the registered GLB. Stage only the unapproved colour sheet with the --studio flag and the current Studio executable before applying [the binding](integrate.py). Once Alan approves the finish, replace the local image with the approved Roblox reference and recheck in Studio.

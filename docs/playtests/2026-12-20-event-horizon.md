@@ -23,4 +23,12 @@ The new build has a 3,344 triangle airframe and four movable lens parts, 5,804 t
 
 The local twelve-plane test verified the desk, front and rear angles, a credited bot fold and the full eight-step replay. Growth stayed on station 10.43, peaked at a 4.80 disk diameter and returned to 3.62. The actual streak stayed zero through the replay. The starter camera fit was recalculated with the rest of the 96 samples. For Standard Mk2 with Nose 2 the one-pixel sampling pass picked a further 0.4% correction. The final 96 samples were within 1% of the plain plane. The 60 revised Looks, trail and weekly deal checks passed, as did the isolated progression checks. Studio logged a texture pack rate limit on the final launch. Event Horizon has no texture pack and all five meshes loaded.
 
-This remains a local draft. No cloud upload, phone check, Gravity Well or live pre-beta sync in this pass.
+The shape review stayed local until Alan accepted the geometry. No phone check, Gravity Well or live pre-beta sync in this pass.
+
+## Metallic finish
+
+The [new finish](../../future/update-one/event-horizon/README.md#metallic-finish) passed the expanded triangle and normal comparison against all five gray pieces. Roblox approved the model. Read back the five mesh IDs and dimensions and checked that the model contained no scripts. The [registry](../../future/update-one/assets/registry.json) holds the model revision, owner, child meshes and source fingerprint. The texture remains a local draft.
+
+Checked the first material pass in Science Lab, then the polished version in a muted 12-plane Classroom City match at 2177 x 871. Verified the desk, rear quarter, underside and chase views. All five parts loaded from registered mesh IDs, shared the local colour sheet and were noncolliding. Six light strips appeared in the eight-fold replay with zero real streak credit. A subsequent credited bot fold in flight showed exactly one strip. The model returned to the desk at rest.
+
+The 60 revised Looks, trail and weekly deal checks and the progression checks passed. The saved place rebuilt identically, with only the Event Horizon script and template changed from the prior checkpoint. The live pre-beta gameplay and server configurations are ahead of the pinned comparison. Defer a live rebase to its own task.

@@ -1,8 +1,19 @@
 """Read back the local draft. No Studio connection, uploads or place writes."""
 import sys
+import hashlib
 from collections import Counter
 import numpy as np
 from build import assemble,out,root,growth,span,slope,hull,template
+
+# Position and normal triples from the approved, unpainted FlightTest build.
+# Index expansion makes this insensitive to seams in texture coordinates.
+APPROVED={
+    "body":"5e94dcc321250412496c0050a760f6ef3e45d9e69f002c00b35659c66d8da012",
+    "Arc":"fe832b3c673c000da5d81c4480786a88d59cbd280e461709b45e0227a6198cf4",
+    "Disk":"fa7da042a81aeffd7e808a81c2127ae40a31bea1cf0cceba9f5363540c06181f",
+    "Iris":"f4e1c196ebfad9fabfe08122c4a5d54487ec15d17b1052e1884f9ba42bc8bffc",
+    "Core":"80db57fd462d7ddd74d15371f3fb0230982c002e9eb68b0b3abbc0c2b0b383d9",
+}
 
 sys.path.insert(0,str(root.parent/'assets'))
 from pack import read_piece
@@ -15,6 +26,7 @@ def check():
     count=0
     for k,p in parts.items():
         v,n,uv,_,faces=read_piece((out/(k+'.mesh')).read_bytes())
+        assert hashlib.sha256(v[faces].tobytes()+n[faces].tobytes()).hexdigest()==APPROVED[k],k
         count+=len(faces)
         assert np.isfinite(v).all() and uv.min()>0 and uv.max()<1
         edges=Counter((tuple(a),tuple(b)) for t in v[faces] for a,b in zip(t,np.roll(t,-1,axis=0)))
@@ -67,8 +79,11 @@ def check():
         assert 1.23*outer/1.81*np.cos(np.pi/48)-1.04*r>.06
         assert y+.04-.035-outer*np.sin(np.deg2rad(5))>.30
     xml=template()
-    assert all(s not in xml for s in ('TextureContent','SurfaceAppearance','.png','class="Beam"'))
-    print('Seam checks, bare surfaces and moving lens clearance passed.',count,'triangles.')
+    assert xml.count('Alloy.png')==5 and xml.count('TextureContent')==5
+    assert '.mesh' not in xml
+    for p in parts.values():
+        assert xml.count('rbxassetid://'+p['id'])==1
+    print('Seam checks, approved surfaces and moving lens clearance passed.',count,'triangles.')
 
 if __name__=='__main__':
     check()

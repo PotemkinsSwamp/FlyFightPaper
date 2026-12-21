@@ -10,7 +10,7 @@ local Nova={shape={
 local source=script:WaitForChild("HorizonParts")
 local live={}
 local C=CFrame.new
--- One untextured finish. Keep the lens geometry in place for silhouette checks.
+-- The airframe stays a single welded mesh, including its six pearl ridges.
 local tilt=CFrame.Angles(math.rad(5),0,0)
 
 -- Only a mount search needs the surface grid. Both sides use the same half.
@@ -49,6 +49,35 @@ local function grow(s,a)
     s.Disk.Size=source.Disk.Size*Vector3.new(outer,1,outer)*s.k
     s.Iris.Size=source.Iris.Size*Vector3.new(r,1,r)*s.k
     s.a=a
+    for _,h in s.halo do h.point.Position=Vector3.new(h.side*(1.49+.5*a)*s.k,0,0) end
+end
+local function illuminate(s,index)
+    local beam=s.ridges[index]
+    if beam then return beam end
+    local a=s.body["Ridge"..index.."Start"]
+    local b=s.body["Ridge"..index.."End"]
+    local bend=(b.Position-a.Position).Magnitude*.36
+    local tint=if index%2==1 then Color3.fromRGB(255,87,226) else Color3.fromRGB(76,207,255)
+    beam=Instance.new("Beam")
+    beam.Name="PolishedEdge"
+    beam.Attachment0=a
+    beam.Attachment1=b
+    beam.Color=ColorSequence.new(tint,tint:Lerp(Color3.new(1,1,1),.56))
+    beam.CurveSize0=bend
+    beam.CurveSize1=bend*.86
+    beam.Width0=.17*s.k
+    beam.Width1=.052*s.k
+    beam.FaceCamera=false
+    beam.Segments=12
+    beam.LightEmission=.48
+    beam.LightInfluence=0
+    beam.Brightness=2.1
+    beam.Transparency=NumberSequence.new({
+        NumberSequenceKeypoint.new(0,1),NumberSequenceKeypoint.new(.16,.08),
+        NumberSequenceKeypoint.new(.72,.04),NumberSequenceKeypoint.new(1,1)})
+    beam.Parent=s.body
+    s.ridges[index]=beam
+    return beam
 end
 local function charge(s,level,now)
     if s.level==level then return end
@@ -56,6 +85,10 @@ local function charge(s,level,now)
     s.target=if level==8 then 1 else level*.088
     s.start=now
     s.level=level
+    for i=1,6 do
+        if i<=level then illuminate(s,i).Enabled=true
+        elseif s.ridges[i] then s.ridges[i].Enabled=false end
+    end
 end
 local function render(s,now)
     local f=math.clamp((now-s.start)/(if s.level==8 then .63 else .32),0,1)
@@ -74,6 +107,16 @@ function Nova.attach(model,fit,attach,preview)
         part.Name="Skin-"..name
         part.Size*=fit.k
         part:SetAttribute("SkinPiece",true)
+        if name=="body" then
+            part.Material=Enum.Material.Metal
+            part.Reflectance=.046
+            for _,node in part:GetChildren() do
+                if node:IsA("Attachment") then node.Position*=fit.k end
+            end
+        elseif name~="Core" then
+            part.Material=Enum.Material.Neon
+            part.CastShadow=false
+        end
         local cf=fit.origin*C(p.Position*fit.k)
         if name=="Disk" or name=="Iris" then cf*=tilt end
         s[name]=part
@@ -82,6 +125,38 @@ function Nova.attach(model,fit,attach,preview)
     live[model]=s
     table.insert(s.connections,model.Destroying:Connect(function() Nova.clear(model) end))
     if preview then return end
+    s.ridges={}
+    local light=Instance.new("PointLight")
+    light.Name="Vortex"
+    light.Color=Color3.fromRGB(164,84,255)
+    light.Shadows=false
+    light.Range=4.9*s.k
+    light.Brightness=0
+    light.Parent=s.Core
+    s.light=light
+    -- The halo stays at the lens, clear of the pearl surfaces.
+    s.halo={}
+    for _,side in {-1,1} do
+        local a=Instance.new("Attachment")
+        a.Name="LensEdge"
+        a.Position=Vector3.new(side*1.49*s.k,0,0)
+        a.Parent=s.Disk
+        local glow=Instance.new("ParticleEmitter")
+        glow.Texture="rbxassetid://127060728070099"
+        glow.Name="Bloom"
+        glow.Color=ColorSequence.new(if side<0 then Color3.fromRGB(255,64,214) else Color3.fromRGB(35,190,255))
+        glow.LockedToPart=true
+        glow.LightInfluence=0
+        glow.LightEmission=1
+        glow.Rate=5
+        glow.Speed=NumberRange.new(0)
+        glow.Lifetime=NumberRange.new(.55)
+        glow.Size=NumberSequence.new(1.7*fit.k,2.3*fit.k)
+        glow.Transparency=NumberSequence.new({
+            NumberSequenceKeypoint.new(0,1),NumberSequenceKeypoint.new(.44,.5),NumberSequenceKeypoint.new(1,1)})
+        glow.Parent=a
+        table.insert(s.halo,{point=a,side=side,glow=glow})
+    end
     local function sync()
         s.demo=nil
         charge(s,math.clamp(model:GetAttribute("NovaStreak") or 0,0,8),os.clock())
@@ -111,6 +186,9 @@ local function rotate(s,now)
         local socket=s.origin*C(0,(.59+.36*s.a)*s.k,10.43*s.k)
         s.weld.Disk.C0=socket*disk
         s.weld.Iris.C0=socket*iris
+        local pulse=.5-.5*math.cos(now*3.55)
+        s.light.Brightness=.23+.74*pulse+.58*s.a+(if s.level>=7 then .86 else 0)
+        for _,h in s.halo do h.glow.Brightness=.7+.9*pulse+.8*s.a end
     end
 end
 function Nova.step()

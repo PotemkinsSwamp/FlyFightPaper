@@ -5,3 +5,5 @@ Alan chose [Event Horizon and Gravity Well](../../future/update-one/event-horizo
 Alan wants at least as much surface detail on the top as underneath. The six pearl crescents should taper out of the wing, with curved joints at the rear fins. Keep the light flowing while the streak is idle in the finished version.
 
 Alan rejected the painted prototype and asked to review a [new untextured airframe](../../future/update-one/event-horizon/README.md#bare-geometry-review) in FlightTest before revisiting any finishes. Keep the achievement and growth rules.
+
+Alan accepted the rebuilt shape. Use the smooth metallic finish in the concept. Keep the galaxy pattern subdued so the folds and pearl panels remain visible.

@@ -1,4 +1,4 @@
-"""Event Horizon, unpainted geometry review. Studs: x across, y up, z aft from tip."""
+"""Event Horizon, metal and pearl finish. Studs: x across, y up, z aft from tip."""
 from collections import defaultdict
 from math import cos, pi, sin
 from pathlib import Path
@@ -17,6 +17,7 @@ span=spec['wing']['starboard_s_x'][1][1]
 growth=spec['growth']
 station=growth['station']
 slope=.51/(span-.8)
+paint=runpy.run_path(str(root/'finish.py'))
 
 def unit(v):
     return v/np.maximum(np.linalg.norm(v,axis=-1,keepdims=True),1e-12)
@@ -30,6 +31,10 @@ class Shell:
         self.verts={}
         self.faces=[]
         self.groups=[]
+        self.params={}
+
+    def map(self,p,uv):
+        self.params[key(p)]=uv
 
     def face(self,group,*corners):
         ids=[]
@@ -92,12 +97,13 @@ class Shell:
         stream=[]
         for i,row in enumerate(idx):
             vertices=[]
+            wrap=name in ('Iris','Disk') and np.mean(coords[row,2])<station
             for corner in row:
                 p=coords[corner]
                 normal=unit(smooth[corner,self.groups[i]])
                 if normal@ns[i]<.32:normal=ns[i]
-                # Neutral UVs for the Roblox binary writer. No images bound.
-                vertices.append((p,normal,(.5+p[0]/18,.05+p[2]/19)))
+                uv=paint['coords'](name,self.groups[i],p,normal,self.params.get(tuple(p)),wrap)
+                vertices.append((p,normal,uv))
             stream.append(vertices)
         return export(name,stream,out)
 
@@ -142,6 +148,7 @@ def crescent(mesh,d,index):
         pairs=[(pad,t) for t in ts]+[(1-pad,t) for t in ts[::-1]]
         contour=[xy(u,t) for u,t in pairs]
         row=[deck(d,x,z,height*(1.085-.36*t*t-.095*u)) for (x,z),(u,t) in zip(contour,pairs)]
+        for point,st in zip(row,pairs):mesh.map(point,st)
         if last is None:
             boundary=contour
         else:
@@ -163,6 +170,7 @@ def shoulder(mesh,d):
     for j,(z,x,w) in enumerate(path):
         lift=.109*sin(pi*j/(len(path)-1))**.65
         section=[deck(d,x+u*w,z,lift*h) for u,h in [(-1,0),(-.70,.78),(.26,1),(.73,.67),(1,0)]]
+        for point,u in zip(section,[0,.15,.63,.865,1]):mesh.map(point,(u,(z-4.02)/9.29))
         if last:
             mesh.join(lambda i:('shoulder',d,i==1 or i==4),last,section,False)
         ring.append([(abs(p[0]),p[2]) for p in section])
@@ -186,6 +194,7 @@ def sail(mesh,d):
             h=.17+floor(x)
             y=h+(1.49+.41*u-h)*t
             row.append((d*x,y,z))
+            mesh.map(row[-1],(u,t))
             if not j:base.append((x,z))
         if j:
             mesh.join(lambda i:('sail',d,i in (0,1,5,6),j==7),last,row)
@@ -257,6 +266,7 @@ def hull():
         pos=section(1,*stationdata)
         neg=section(-1,*stationdata)
         for d,row in ((1,pos),(-1,neg)):
+            for j,p in enumerate(row):m.map(p,j if i else 2.3)
             if i:
                 prev=rows[-1][d]
                 for j in range(1,len(row)):
@@ -298,13 +308,15 @@ def orb():
 def disk(profile,outer=False):
     m=Shell()
     rows=[]
-    for r,h in profile:
+    for k,(r,h) in enumerate(profile):
         def point(a):
             # The thin annular gap widens and narrows as the vortex turns.
             dr=.19*(1.81-r)/.58 if outer else -.14*(r-.70)/.34
             radius=r+dr*(.5+.5*sin(2*a+.6*sin(4*a)))
             return (radius*cos(a),growth['ring_h'][0]+h,station+radius*sin(a))
         rows.append([point(a) for a in np.arange(48)*pi/24])
+        v=([.51,.96,1,.94,.57,.51] if outer else [0,.38,.46,.41,.18,0])[k]
+        for p in rows[-1]:m.map(p,v)
     for i,row in enumerate(rows):m.join(i,rows[i-1],row)
     return m
 
@@ -329,8 +341,16 @@ def assemble():
     count=sum(p['triangles'] for p in pieces.values())
     print('Triangles',count,{name:p['triangles'] for name,p in pieces.items()})
     assert count<=6000
+    records=json.loads((root.parent/'assets/registry.json').read_text())
+    tools=runpy.run_path(str(root.parent/'assets/pack.py'))
+    meshes={n:tools['read_piece']((out/(n+'.mesh')).read_bytes()) for n in sorted(pieces)}
+    model=out/'EventHorizon.glb'
+    tools['pack'](model,meshes)
+    assert hashlib.sha256(model.read_bytes()).hexdigest()==records['models']['EventHorizon']['sha256']
+    paint['bake'](out)
     key=hashlib.sha256()
-    for name in sorted(pieces):key.update((out/(name+'.mesh')).read_bytes())
+    key.update((out/'Alloy.png').read_bytes())
+    for name in pieces:pieces[name]['id']=records['meshes']['EventHorizon/'+name]
     data=dict(pieces=pieces,folder=key.hexdigest()[:12])
     (out/'model.json').write_text(json.dumps(data,indent=2))
     return data
@@ -341,7 +361,31 @@ def template():
     def props(keys,values):
         return ''.join('<%s>%.8g</%s>'%(a,v,a) for a,v in zip(keys,values))
     def content(key,file):
-        return f'<Content name="{key}Content"><uri>{uri+file}</uri></Content>'
+        return f'<Content name="{key}Content"><uri>{file}</uri></Content>'
+    def highlights():
+        # Two sockets tangent to each raised face, measured on its actual
+        # centre curve. Only a credited fold lights that particular seam.
+        rows=[]
+        for i,ctrl in enumerate(CRESCENTS):
+            A,B,T,D,E=np.array(ctrl,float)
+            for d in (-1,1):
+                def crest(t):
+                    px,py=curved((A+E)/2,(B+D)/2,T,t)
+                    x=(498.5-py)*span/446.5
+                    z=(px-94)*16.83/1057
+                    p=deck(d,x,z,.198*(1.085-.36*t*t-.0475)+.027)
+                    return np.array(p)-data['pieces']['body']['center']
+                for t,suffix in [(.125,'Start'),(.837,'End')]:
+                    tangent=(crest(t+.001)-crest(t-.001))/.002
+                    axis=unit(tangent)
+                    across=unit(np.cross([d*slope,1,0],axis))
+                    rot=np.stack([axis,across,np.cross(axis,across)],axis=1)
+                    cf=props('XYZ',crest(t))+props(['R%d%d'%(k,j) for k in range(3) for j in range(3)],rot.flatten())
+                    n=f"Ridge{2*i+(1 if d<0 else 2)}{suffix}"
+                    rows.append(f'<Item class="Attachment" referent="Nova{n}"><Properties><string name="Name">{n}</string>'
+                                f'<CoordinateFrame name="CFrame">{cf}</CoordinateFrame></Properties></Item>')
+        return ''.join(rows)
+
     result=[]
     for name,piece in data['pieces'].items():
         xyz=props('XYZ',piece['size'])
@@ -349,12 +393,12 @@ def template():
         result.append(f'<Item class="MeshPart" referent="NovaPart{name}"><Properties>'
             f'<string name="Name">{name}</string><CoordinateFrame name="CFrame">{cf}</CoordinateFrame>'
             f'<Vector3 name="size">{xyz}</Vector3><Vector3 name="InitialSize">{xyz}</Vector3>'
-            '<Color3uint8 name="Color3uint8">4286940549</Color3uint8><token name="Material">272</token><float name="Reflectance">0.055</float>'
+            '<Color3uint8 name="Color3uint8">4294967295</Color3uint8><token name="Material">272</token><float name="Reflectance">0.015</float>'
             '<bool name="Anchored">true</bool><bool name="CanCollide">false</bool>'
             '<bool name="CanTouch">false</bool><bool name="CanQuery">false</bool>'
             '<bool name="Massless">true</bool><token name="CollisionFidelity">1</token>'
-            +content('Mesh',name+'.mesh')+'</Properties>'
-            +'</Item>')
+            +content('Mesh','rbxassetid://'+piece['id'])+content('Texture',uri+'Alloy.png')+'</Properties>'
+            +(highlights() if name=='body' else '')+'</Item>')
     return ''.join(result)
 
 if __name__=='__main__':
@@ -368,7 +412,7 @@ if __name__=='__main__':
         assert binary.name.lower()=='robloxstudiobeta.exe'
         folder=binary.parent/'content/textures/event_horizon_flighttest'/data['folder']
         folder.mkdir(exist_ok=True,parents=True)
-        for fn in [p+'.mesh' for p in data['pieces']]:
+        for fn in ['Alloy.png']:
             target=folder/fn
             if target.exists():
                 assert target.read_bytes()==(out/fn).read_bytes(),fn

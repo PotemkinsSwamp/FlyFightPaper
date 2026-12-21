@@ -727,7 +727,12 @@
     "Checkmate/Rim1": "79424402933100",
     "Checkmate/Queen1": "70926548700628",
     "Checkmate/Jewel1": "113058895572766",
-    "Checkmate/Check1": "136221672411469"
+    "Checkmate/Check1": "136221672411469",
+    "EventHorizon/Core": "120060263175838",
+    "EventHorizon/Arc": "113983110789604",
+    "EventHorizon/Disk": "88827990126553",
+    "EventHorizon/Iris": "75537687288957",
+    "EventHorizon/body": "134196653327285"
   },
   "models": {
     "Clockwork": {
@@ -788,6 +793,11 @@
     "Checkmate": {
       "id": "103895464210657",
       "sha256": "a27a5baa3df0e599ae167b551a63a11d48a75a89d58ef45fc7c768970914b7f2",
+      "version": "1"
+    },
+    "EventHorizon": {
+      "id": "110907367339080",
+      "sha256": "fd7e8e557487eda0f13cdd3206502e20a1daf0491c933d06bfae7506beefed3e",
       "version": "1"
     }
   },
