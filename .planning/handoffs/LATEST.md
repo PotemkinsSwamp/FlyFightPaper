@@ -1,6 +1,8 @@
 # Latest FlyFightPaper handoffs
 
-START HERE for [Gravity Well and Singularity](handoff-2026-12-20-update-one-lane-gravity-well.md).
+START HERE for [Gravity Well plume](handoff-2026-12-21-update-one-lane-plume.md).
+
+Previous [Gravity Well and Singularity](handoff-2026-12-20-update-one-lane-gravity-well.md).
 
 Previous [Event Horizon motion](handoff-2026-12-20-update-one-lane-horizon-motion.md).
 

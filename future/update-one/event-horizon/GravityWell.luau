@@ -6,10 +6,14 @@ local lens=script.Parent.HorizonParts
 local V,C,R,rgb=Vector3.new,CFrame.new,CFrame.Angles,Color3.fromRGB
 local clamp,sin,cos=math.clamp,math.sin,math.cos
 local steps,length=14,41
-local pink,ice,indigo=rgb(255,61,232),rgb(67,217,255),rgb(103,39,238)
+local ice=rgb(91,209,255)
+-- Reuse the classroom globe, ringed mobile and gas giant at their native
+-- proportions. The ring span is measured tip to tip, not across the globe.
 local bodies={
-    {2.95,V(.23,1.24,1.76),ice},{2.22,V(1.5,.72,.36),pink},
-    {2.6,V(.84,.68,2.25),indigo},{1.86,V(1.6,.42,1.26),pink},
+    {name="Earth",diameter=2.34,unit=1.98,mesh="7746757129",paint="9672736480",tint=V(.96,1.21,1.16)},
+    {name="Saturn",diameter=5.55,unit=2048,mesh="130471156649351",paint="100211545101325",tint=V(1.16,1,.87)},
+    {name="Ember",diameter=1.26},
+    {name="Giant",diameter=3.35,unit=2048,mesh="11815180413",paint="11815181166",tint=V(.29,1.24,1.82)},
 }
 local function ease(f)
     f=clamp(f,0,1)
@@ -24,27 +28,67 @@ local function part(parent,name,c,template)
     p.Parent=parent
     return p
 end
--- Reuse the hanging Jupiter's painted cloud bands with different atmospheres.
-local function planet(host,i)
-    local spec=bodies[i]
-    local p=part(host,"World",Color3.new(1,1,1))
+local function globe(p,spec,texture)
     p.Size=Vector3.one
-    p.Material=Enum.Material.SmoothPlastic
     local mesh=Instance.new("SpecialMesh")
     mesh.MeshType=Enum.MeshType.FileMesh
-    mesh.MeshId="rbxassetid://11815180413"
-    mesh.TextureId="rbxassetid://11815181166"
-    mesh.VertexColor=spec[2]
+    mesh.MeshId="rbxassetid://"..spec.mesh
+    mesh.TextureId="rbxassetid://"..(texture or spec.paint)
+    mesh.VertexColor=if texture then Vector3.one else spec.tint
     mesh.Parent=p
-    local shell=part(host,"Atmosphere",spec[3])
-    shell.Shape=Enum.PartType.Ball
-    return function(frame,size,vis)
-        p.CFrame=frame
-        mesh.Scale=Vector3.one*(size/2048)
-        p.Transparency=1-vis
-        shell.CFrame=frame
-        shell.Size=V(1.048,.987,1.048)*size
-        shell.Transparency=1-.17*vis
+    return mesh
+end
+local function planet(host,i)
+    local spec=bodies[i]
+    local world=part(host,"World")
+    world:SetAttribute("Body",spec.name)
+    world.Material=Enum.Material.SmoothPlastic
+    world.Color=Color3.new(1,1,1)
+    if spec.name=="Ember" then
+        world.Shape=Enum.PartType.Ball
+        world.Color=rgb(225,81,43)
+        world.Material=Enum.Material.Slate
+        local moon=part(host,"Moon")
+        moon.Color=rgb(242,218,189)
+        moon.Material=Enum.Material.Rock
+        moon.Shape=Enum.PartType.Ball
+        return function(frame,size,vis,time)
+            world.CFrame=frame*R(0,time*.8,.22)
+            world.Size=Vector3.one*size
+            world.Transparency=1-vis
+            moon.CFrame=frame*R(.52,time*3.8,-.36)*C(size,0,0)
+            moon.Size=Vector3.one*(.34*size)
+            moon.Transparency=1-vis
+        end
+    end
+    local mesh=globe(world,spec)
+    local air,clouds
+    if spec.name=="Earth" then
+        air=part(host,"Clouds")
+        air.Color=Color3.new(1,1,1)
+        clouds=globe(air,spec,"7746811308")
+    elseif spec.name=="Giant" then
+        air=part(host,"Atmosphere",ice)
+        air.Shape=Enum.PartType.Ball
+    end
+    return function(frame,size,vis,time)
+        time=time or 0
+        if spec.name=="Saturn" then
+            -- Let the poles precess slowly so the ring never spins like a coin.
+            world.CFrame=frame*R(.19+.1*sin(time*1.8),.3*sin(time),-.44)
+        elseif clouds then
+            world.CFrame=frame*R(.22,0,.32)*R(0,time*1.52,0)
+            air.CFrame=frame*R(.22,0,.32)*R(0,time*1.81,0)
+            clouds.Scale=Vector3.one*(1.015*size/spec.unit)
+            air.Transparency=1-.64*vis
+        else
+            world.CFrame=frame*R(-.31,0,-.31)*R(0,time*.94,0)
+            air.CFrame=world.CFrame
+            air.Size=V(1.045,.98,1.045)*size
+            air.Transparency=1-.13*vis
+        end
+        mesh.Scale=Vector3.one*(size/spec.unit)
+        world.Transparency=1-vis
     end
 end
 local function sample(s,now,frame,past,nodes)
@@ -72,107 +116,69 @@ local function along(nodes,u)
     local i=math.min(steps-1,math.floor(f))
     return nodes[i]:Lerp(nodes[i+1],f-i)
 end
-local fades={}
-for i=0,16 do
-    fades[i]=NumberSequence.new({NumberSequenceKeypoint.new(0,1),
-        NumberSequenceKeypoint.new(.25,1-i/16),NumberSequenceKeypoint.new(.61,1-i/19),
-        NumberSequenceKeypoint.new(1,1)})
-end
-local function haze(host,preview,i)
-    local shade=i%2==1
-    local c=if shade then rgb(21,8,71) elseif i%4==0 then rgb(116,25,254) else rgb(53,67,251)
-    if preview then
-        local p=part(host,"Dust",c)
-        if shade then p.Material=Enum.Material.SmoothPlastic end
-        p.Shape=Enum.PartType.Ball
-        return function(f,d,a)
-            p.CFrame=f
-            p.Size=V(d*.76,d*.68,d)
-            p.Transparency=1-a*(if shade then .74 else .37)
-        end
-    end
-    local a=Instance.new("Attachment",host)
-    local e=Instance.new("ParticleEmitter")
-    e.Name="Nebula"
-    e.Texture="rbxasset://textures/particles/smoke_main.dds"
-    e.Enabled,e.LockedToPart=false,true
-    e.LightInfluence,e.LightEmission=0,if shade then 0 else .46
-    e.Color=ColorSequence.new(c,if shade then rgb(40,12,99) else rgb(189,43,255))
-    e.Lifetime=NumberRange.new(.48,.61)
-    e.Rotation=NumberRange.new(-180,180)
-    e.RotSpeed=NumberRange.new(-95,95)
-    e.Speed=NumberRange.new(.25,1)
-    e.SpreadAngle=Vector2.new(180,180)
-    e.Parent=a
-    local stars
-    if i%3==0 then
-        stars=e:Clone()
-        stars.Name="Starfield"
-        stars.Texture="rbxasset://textures/particles/sparkles_main.dds"
-        stars.Size=NumberSequence.new(1.72,.26)
-        stars.LightEmission=1
-        stars.Brightness=2.5
-        stars.Speed=NumberRange.new(2,6)
-        stars.Color=ColorSequence.new(ice,pink)
-        stars.Parent=a
-    end
-    local nextPuff,prev=0,0
-    return function(f,d,alpha,now)
-        a.WorldPosition=f.Position
-        local step=math.floor(d*2+.5)
-        if step~=prev then
-            e.Size=NumberSequence.new(step*.36,step*.63)
-            prev=step
-        end
-        e.Transparency=fades[math.round(alpha*(if shade then 15 else 10))]
-        if now>=nextPuff and alpha>.03 then
-            nextPuff=now+.12
-            e:Emit(1)
-            if stars then stars.Transparency=e.Transparency stars:Emit(1) end
-        end
+-- Continuous overlapping lengths of gas. Both the flight camera and the
+-- binder see the same profile. No emission ticks, lifetime gaps or linework.
+local mist="rbxassetid://127060728070099"
+local function layer(host,edge)
+    local panel=part(host,if edge then "Aurora" else "Nebula")
+    panel.Material=Enum.Material.SmoothPlastic
+    local ink=Instance.new("Decal")
+    ink.Face=Enum.NormalId.Front
+    ink.Texture=mist
+    ink.Transparency=1
+    ink.Parent=panel
+    return function(at,axis,camera,width,length,tint,opacity)
+        if opacity<.005 then ink.Transparency=1 return end
+        -- Project the local flow into the view so the soft edges join around
+        -- a curve as well as along the pilot's line of sight.
+        local delta=camera.Position-at
+        if delta.Magnitude<.5 then ink.Transparency=1 return end
+        local normal=delta.Unit
+        local right=normal:Cross(axis)
+        local foreshorten=right.Magnitude
+        right=if foreshorten>.01 then right.Unit else normal:Cross(camera.UpVector).Unit
+        panel.CFrame=CFrame.fromMatrix(at,right,right:Cross(normal),-normal)
+        panel.Size=V(width,width+(length-width)*foreshorten,.02)
+        ink.Color3=tint
+        ink.Transparency=1-opacity
     end
 end
-local function ribbon(host,c,preview)
-    local points,links={},{}
-    for i=0,steps do
-        if not preview then points[i]=Instance.new("Attachment",host) end
-        if i==0 then continue end
-        if preview then
-            links[i]=part(host,"Flux",c)
-        else
-            local b=Instance.new("Beam")
-            b.Attachment0,b.Attachment1=points[i-1],points[i]
-            b.FaceCamera=true
-            b.Segments=6
-            b.LightInfluence,b.LightEmission,b.Brightness=0,.93,2.65
-            b.Color=ColorSequence.new(c)
-            b.Parent=host
-            links[i]=b
-        end
+local blue,violet,magenta=rgb(37,27,151),rgb(109,37,235),rgb(201,60,255)
+local deep,midnight=rgb(17,5,53),rgb(38,11,105)
+local function plume(host)
+    local core,rim={},{}
+    local count=22
+    for i=1,count do
+        core[i]=layer(host,false)
+        if i%2==0 then rim[i]=layer(host,true) end
     end
-    local last,width,prior
-    return function(i,pos,w)
-        if not preview then points[i].WorldPosition=pos end
-        if i>0 then
-            local link=links[i]
-            if preview then
-                local length=(last-pos).Magnitude
-                link.Transparency=if length<.01 or w<.01 then 1 else .18
-                if link.Transparency<1 then
-                    link.Size=V(w,w,length+.015)
-                    link.CFrame=CFrame.lookAt((last+pos)*.5,pos)
-                end
-            else
-                link.Width0,link.Width1=width,w
-                local delta=pos-last
-                local tangent=pos-(prior or last)
-                if tangent.Magnitude>.001 then points[i-1].WorldAxis=tangent.Unit end
-                if i==steps and delta.Magnitude>.001 then points[i].WorldAxis=delta.Unit end
-                local bend=delta.Magnitude/3
-                link.CurveSize0,link.CurveSize1=bend,bend
-            end
+    return function(nodes,camera,time,k,span,pull,front,clear)
+        for i=1,count do
+            -- Denser at the nozzle. Adjacent lengths always overlap, even
+            -- while the black hole draws the whole column inward.
+            local q=(i-.5)/count
+            local u=q*(.51+.49*q)
+            local f=along(nodes,u)
+            local tangent=along(nodes,math.min(1,u+.046)).Position-along(nodes,math.max(0,u-.046)).Position
+            tangent=if tangent.Magnitude>.001 then tangent.Unit else f.ZVector
+            local fade=(1-ease((u-span+.31)/.31))*clear(f.Position)
+            local wave=math.max(0,1-math.abs(front-u)*5.6)^2
+            local current=u*14.1-time*2.4+pull*4.6
+            local eddy=sin(current)*.5+.5
+            local density=(1-.85*pull+.83*wave)
+            local radius=(.22+.78*ease(u*5.4))*(1-.24*u*u)*density*k
+            local width=(11.35+1.06*sin(current))*radius
+            local reach=(8.3+u*11.2)*k
+            local base=deep:Lerp(midnight,eddy):Lerp(violet,.18*wave)
+            core[i](f.Position,tangent,camera,width,math.max(width,reach),base,fade*.93)
+            if not rim[i] then continue end
+            -- Broad irregular violet folds in the gas, with a travelling
+            -- highlight. This layer never traces a continuous outline.
+            local turn=2.4*i+time*.94+.8*sin(current)
+            local offset=V(cos(turn)*1.68,sin(turn)*1.26,0)*radius
+            local tint=blue:Lerp(violet,eddy):Lerp(magenta,.31+.32*wave)
+            rim[i](f*offset,tangent,camera,width*.75,reach*1.47,tint,fade*(.53+.19*eddy))
         end
-        prior,last,width=last,pos,w
     end
 end
 -- Freeze each body's original position on the crossing. Retrace its
@@ -191,11 +197,10 @@ function Well.start(s,plane)
     local host=s.anchor
     local preview=s.previewSpeed~=nil
     local k=if preview then clamp(s.previewSpeed/37,.48,.87) else 1
-    local fog,nodes,train,rings={},{},{},{}
-    local left,right=ribbon(host,pink,preview),ribbon(host,ice,preview)
-    for i=1,24 do fog[i]=haze(host,preview,i) end
+    local nodes,train,rings={},{},{}
+    local gas=plume(host)
     for i=1,4 do train[i]=planet(host,i) end
-    for i=5,31 do
+    for i=5,39 do
         local rock=i<=12
         local p=part(host,if rock then "Meteorite" else "Starlight",if rock then rgb(58,38,103) elseif i%2==0 then ice else rgb(255,196,255))
         if rock then p.Material=Enum.Material.Slate else p.Shape=Enum.PartType.Ball end
@@ -221,19 +226,15 @@ function Well.start(s,plane)
         local age=if crossed and now-origin<5 then now-crossed else -1
         local t=if age>=0 then now-previous else now-origin
         local time=now-s.start
-        local eye=not preview and workspace.CurrentCamera and workspace.CurrentCamera.CFrame.Position
+        local camera=if preview then s.previewEye else workspace.CurrentCamera and workspace.CurrentCamera.CFrame
+        if not camera then return end
         local span=sample(s,now,frame,past,nodes)
         host.CFrame=frame
-        -- When looking straight down the plume, let it spill below the hull
-        -- and slim its vertical orbit. Leave the full volume in side views.
-        local chase=0
-        if eye and (eye-frame.Position).Magnitude>.1 then
-            chase=ease(((eye-frame.Position).Unit:Dot(frame.ZVector)-.78)/.17)
-        end
         local function clear(pos)
-            if not eye then return 1 end
-            local distance=(pos-eye).Magnitude
-            return ease((distance-4-5*chase)/(6+3*chase))
+            if preview then return 1 end
+            -- Near-plane fade only. A side view and a chase view use
+            -- identical density, orbit, size and turbulence.
+            return ease(((camera.Position-pos).Magnitude-7)/7)
         end
         local pull=ease((age-.1)/1.24)*(1-ease((age-release)/.24))
         local front=(age-release)/1.67
@@ -247,38 +248,27 @@ function Well.start(s,plane)
             local u=i/steps
             local phi=8.6*u-time*1.34-4*pull
             local r=width(u)*ease(u*4)
-            local drop=chase*ease(u*3.3)*4.55
-            local f=nodes[i]*C(1.68*r*cos(phi),1.32*r*sin(phi)*(1-.52*chase)-drop,0)
-            nodes[i]=f
-            local a=13*u-time*1.51-5*pull
-            local offset=V(cos(a),sin(a)*(1-.47*chase),0)*width(u)*1.88
-            local w=(.15+.32*crest(u))*(1-ease((u-span+.24)/.24))*k
-            left(i,f*offset,w*clear(f*offset))
-            right(i,f*(-offset),w*clear(f*(-offset)))
+            -- A common downward curve leaves the nozzle tangent to the
+            -- fuselage before clearing the crosshair on a straight flight.
+            local drop=k*(3.85*ease(u*3.35)+.95*u)
+            nodes[i]*=C(1.37*r*cos(phi),.81*r*sin(phi)-drop,0)
         end
-        for i,draw in fog do
-            local u=(i-.5)/#fog
-            local w=width(u)
-            local a=i*2.4+time*1.4
-            local f=along(nodes,u)*C(w*cos(a),.94*w*sin(a)*(1-.5*chase),0)
-            local opacity=(1-ease((u-span+.22)/.22))*clear(f.Position)*(.84-.43*chase)
-            draw(f,(if i%2==1 then 7.65 else 5.95)*w*(1-.4*chase),opacity,now)
-        end
+        gas(nodes,camera,time,k,span,pull,front,clear)
         for i,p in train do
             local period=if i<=4 then 4.8 elseif i<=12 then 3.63 else 2.6
             local offset=if i<=4 then (i-1)*1.2 else (i*.618034%1)*period
             local u,inward=position(t,offset,period,age)
-            local r=width(u)*(if i<=4 then 2.68 else 1.64+(i%5)*.47)*ease(u*7)
+            local r=width(u)*(if i<=4 then 2.36 else 1.43+(i%5)*.38)*ease(u*7)
             local a=i*2.39+u*6.5+time*.62+inward*2.65
-            local f=along(nodes,u)*C(r*cos(a),r*sin(a)*(1-.6*chase)-chase*ease(u*6)*.74,0)
+            local f=along(nodes,u)*C(r*cos(a),r*sin(a)*.78,0)
             local visible=(1-ease((u-span+.19)/.19))*clear(f.Position)
-            local size=k*(1-.21*chase)*ease(u*8.5)*(.99+.27*crest(u))
+            local size=k*ease(u*8.5)*(.99+.27*crest(u))
             if i<=4 then
-                p(f*R(.25*sin(a),time*1.26,i*.72),math.max(.01,bodies[i][1]*size),visible*ease(size*3))
+                p(f,math.max(.01,bodies[i].diameter*size),visible*ease(size*3),time)
             else
                 p.Transparency=1-visible*ease(size*4)
                 local rock=i<=12
-                p.Size=if rock then V(.78,.69,.92)*((.48+.19*(i%5))*size) else V(.15,.15,.26+inward*.86)*size
+                p.Size=if rock then V(.78,.69,.92)*((.48+.19*(i%5))*size) else V(.19,.19,.25+inward*.86)*size
                 p.CFrame=if rock then f*R(i+time*1.5,a,time*2.4) else f
             end
         end
@@ -286,7 +276,7 @@ function Well.start(s,plane)
             local u=front-(i-1)*.079
             if u<0 or u>=span then p.Transparency=1 continue end
             local f=along(nodes,u)
-            local r=k*(1-.51*chase)*(3.45+.78*sin(u*3.14))*(1-(i-1)*.17)
+            local r=k*(3.45+.78*sin(u*3.14))*(1-(i-1)*.17)
             p.Size=lens.Disk.Size*V(r,k,r)
             p.CFrame=f*R(1.35,.18*sin(u*6),0)*R(0,8*time+i,0)
             p.Transparency=1-clear(f.Position)*(1-ease((u-span+.26)/.26))*(1-(i-1)*.24)
@@ -320,7 +310,7 @@ function Well.icon(card,fold)
         core.Transparency=0
     else
         planet(view,1)(C(-1.82,-.53,1.6)*R(0,0,-.43),3,1)
-        planet(view,2)(C(1.73,.58,1.5)*R(.2,0,.21),1.87,1)
+        planet(view,2)(C(1.73,.58,1.5),3.85,1)
     end
     view.Parent=card
 end

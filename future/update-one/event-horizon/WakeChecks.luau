@@ -17,14 +17,20 @@ return function()
         local origin=CFrame.new(0,4000,0)
         for i=44,0,-1 do table.insert(s.history,{frame=origin*CFrame.new(0,0,i)}) end
         trail.start(s,model)
-        local count=0
+        local count,bodies=0,{}
         for _,p in anchor:GetChildren() do
             if p:IsA("BasePart") then
                 assert(not p.CanCollide and not p.CanTouch and not p.CanQuery)
-                if p.Name=="World" then count+=1 end
+                if p.Name=="World" then
+                    count+=1
+                    bodies[p:GetAttribute("Body")]=p
+                end
             end
         end
-        assert(count==4)
+        assert(count==4 and bodies.Earth and bodies.Giant and bodies.Saturn and bodies.Ember)
+        assert(bodies.Saturn.Mesh.MeshId~=bodies.Earth.Mesh.MeshId)
+        assert(bodies.Giant.Mesh.MeshId~=bodies.Earth.Mesh.MeshId)
+        assert(anchor:FindFirstChild("Clouds") and anchor:FindFirstChild("Moon"))
         local function set(n)
             model:SetAttribute("NovaStreak",n)
             game:GetService("RunService").Heartbeat:Wait()
@@ -42,7 +48,32 @@ return function()
             end
             return far,ring
         end
-        assert(sample(0)>28 and sample(1.4)<.01)
+        assert(sample(0)>28)
+        local function plumeVisible(host,eye)
+            local segments,ink=0,0
+            for _,v in host:GetDescendants() do
+                assert(not v:IsA("Beam") and not v:IsA("ParticleEmitter"),"strands or timed smoke")
+                if v:IsA("Decal") and v.Parent.Name=="Nebula" and v.Transparency<1 then
+                    local cf=v.Parent.CFrame
+                    assert(cf.RightVector:Cross(cf.UpVector):Dot(cf.ZVector)>.99,"inside out")
+                    assert(cf.LookVector:Dot((eye-cf.Position).Unit)>.99,"plume faces away")
+                    segments+=1
+                    ink+=1-v.Transparency
+                end
+            end
+            assert(segments>16 and ink>14,"thin plume")
+            return ink
+        end
+        plumeVisible(anchor,workspace.CurrentCamera.CFrame.Position)
+        local view={anchor=Instance.new("Part",model),start=s.start,pixelsPerStud=10,previewSpeed=31}
+        trail.start(view,nil)
+        local function inspect(pos)
+            view.previewEye=CFrame.lookAt(pos,origin.Position)
+            view.drawGravity(event,origin,function(_,time) return origin*CFrame.new(0,0,(event-time)*31) end)
+            return plumeVisible(view.anchor,pos)
+        end
+        assert(inspect(origin*Vector3.new(42,8,18))==inspect(origin*Vector3.new(0,7,38)))
+        assert(sample(1.4)<.01)
         sample(1.57)
         assert(anchor.Ignition.Transparency<.01)
         local _,first=sample(1.95)
