@@ -54,6 +54,9 @@ Lines.ways = {
 	outOfLift = { "{v} ran out of Lift and drifted down to the floor", "{v} forgot to visit a fan", "{v} ran out of Lift halfway home" },
 	outOfLiftChased = { "{k} kept {v} busy until {vp} Lift ran out", "{v} ran out of Lift running from {k}" },
 	ram = { "{v} and {k} tried to use the same bit of sky", "{v} bumped wings with {k}", "{v} had a head-on with {k}" },
+	-- What was hit has no name below: nothing is pointed out (Alan 2026-12-21: "a catch-all message").
+	bump = { "{v} flew into something solid", "{v} didn't see that coming", "{v} took a wrong turn", "{v} found out paper isn't very strong", "{v} ran out of room to fly" },
+	bumpChased = { "{v} crashed running from {k}", "{k} chased {v} into something solid", "{v} looked back at {k} and crashed" },
 	fan = { "{v} went through a duct fan and came out as snow", "A duct fan chopped {v} into confetti", "{v} got sliced into paper strips by a duct fan" },
 	bounds = { "{v} left class without a hall pass", "{v} flew out of the classroom and got marked absent", "{v} skipped class" },
 	boundsChased = { "{k} chased {v} out of the classroom", "{v} fled from {k} all the way out of class" },
@@ -63,15 +66,16 @@ Lines.ways = {
 }
 
 -- What a crash hit, matched against the hit part's name (lower case), first match wins. name = {t}; lines are extra
--- lines for that thing on top of the general crash lines.
+-- lines for that thing on top of the general crash lines. Name a thing only when the pattern can't catch another one;
+-- the rest get Lines.ways.bump, which names nothing (a tester 2026-12-21: rowing boats and the train said "toy car").
 local THINGS = {
 	{ "^floor$", "classroom floor", { "{v} made an emergency landing on the classroom floor", "{v} became litter on the classroom floor", "{v} will need picking up off the floor" } },
 	{ "^rug", "town streets", { "{v} parked in the middle of the road, nose first", "{v} crash-landed in the middle of town", "{v} became a speed bump on the town rug" } },
 	{ "window", "window", { "{v} thought the window was open", "{v} flew into the window like a lost fly", "{v} left a smudge on the window" } },
-	{ "^wall", "classroom wall", { "{v} tried to fly through the classroom wall", "{v} found the edge of the classroom", "{v} got stuck to the wall like a drawing" } },
+	{ "^wall|^picture", "classroom wall", { "{v} tried to fly through the classroom wall", "{v} found the edge of the classroom", "{v} got stuck to the wall like a drawing" } },
 	{ "ceiling%-?light", "ceiling light", { "{v} flew into the ceiling light like a moth", "{v} got too close to the light" } },
 	{ "ceiling%-ring", "ring on the ceiling", { "{v} missed the hoop on the ceiling" } },
-	{ "ceiling", "ceiling", { "{v} tested how high the ceiling is", "{v} got stuck to the ceiling like an old spitball" } },
+	{ "^ceiling", "ceiling", { "{v} tested how high the ceiling is", "{v} got stuck to the ceiling like an old spitball" } },
 	{ "chalkboard", "chalkboard", { "{v} crashed into the chalkboard and left a mark", "{v} got written off on the chalkboard" } },
 	{ "chalkeraser", "chalk eraser", { "{v} flew into the chalk eraser and came out as chalk dust" } },
 	{ "landing%-ring", "landing ring", { "{v} flew into the landing ring instead of through it" } },
@@ -85,17 +89,17 @@ local THINGS = {
 	{ "worldmap", "world map", { "{v} flew off the edge of the world map" } },
 	{ "planet|saturn|jupiter|earth|starmobile|thread", "planet mobile", { "{v} got tangled in the planet mobile", "{v} crashed into a planet. Science class is over" } },
 	{ "clock%-tower", "Clock Tower", { "{v} ran out of time at the Clock Tower" } },
-	{ "clock", "wall clock", { "{v} ran out of time against the wall clock" } },
-	{ "plant", "classroom plant", { "{v} got lost in the classroom plant", "{v} became mulch for the classroom plant" } },
+	{ "^clock", "wall clock", { "{v} ran out of time against the wall clock" } },
+	{ "^plant", "classroom plant", { "{v} got lost in the classroom plant", "{v} became mulch for the classroom plant" } },
 	{ "pencilcup", "pencil cup", { "{v} got sorted into the pencil cup" } },
 	{ "cubby", "cubbies", { "{v} got put away in the cubbies" } },
 	{ "backpack", "backpack", { "{v} got packed into a backpack and sent home" } },
 	{ "papercrane", "paper crane", { "{v} lost a fight with a paper crane" } },
-	{ "paper%-?boat", "paper boat", { "{v} crashed into a paper boat and sank" } },
+	{ "paper.?boat", "paper boat", { "{v} crashed into a paper boat and sank" } },
 	{ "fanbase", "fan stand", { "{v} flew into the stand of a classroom fan" } },
 	{ "floor%-fan", "floor fan", { "{v} got blown apart by the floor fan" } },
 	{ "^duct|vent", "air ducts", { "{v} got lost in the air ducts", "{v} took a wrong turn in the air ducts" } },
-	{ "monorailtrain", "monorail", { "{v} missed the train by not missing it", "{v} got run over by the monorail", "{v} tried to board the monorail through the front" } },
+	{ "monorailtrain|^car%-%d", "monorail", { "{v} missed the train by not missing it", "{v} got run over by the monorail", "{v} tried to board the monorail through the front" } }, -- (its cars are named car-1 to car-3)
 	{ "monorail%-station%-south", "South Station", { "{v} got packed for lunch at the South Station" } },
 	{ "monorail%-station%-north", "North Station", { "{v} got boxed in at the North Station" } },
 	{ "monorail", "monorail track", { "{v} tripped over the monorail track", "{v} flew into a monorail pillar" } },
@@ -104,7 +108,7 @@ local THINGS = {
 	{ "cereal%-box", "Cereal Box Tower", { "{v} became breakfast at the Cereal Box Tower" } },
 	{ "crayon%-box", "Crayon Box Tower", { "{v} got colored in by the Crayon Box Tower" } },
 	{ "tissue%-box", "Tissue Box Tower", { "{v} got sneezed on by the Tissue Box Tower" } },
-	{ "tape%-roll", "Tape Roll Tower", { "{v} got stuck to the Tape Roll Tower" } },
+	{ "^tape%-roll", "Tape Roll Tower", { "{v} got stuck to the Tape Roll Tower" } },
 	{ "tape%-dispenser", "Tape Dispenser Depot", { "{v} got taped up at the Tape Dispenser Depot" } },
 	{ "glue", "Glue Tower", { "{v} got glued to the Glue Tower" } },
 	{ "notebook", "Notebook Tower", { "{v} became a page in the Notebook Tower" } },
@@ -146,11 +150,12 @@ local THINGS = {
 	{ "paper%-bunting|paper%-chain", "paper chain", { "{v} got tangled in the paper chain" } },
 	{ "%f[%a]tree", "tree", { "{v} got stuck in a tree like a lost kite", "{v} became a new leaf on a tree" } }, -- ("tree" as a word of its own: "street-lamp" holds it; a tester 2026-12-20)
 	{ "street%-lamp", "street lamp", { "{v} hugged a street lamp", "{v} didn't see the street lamp" } },
-	{ "bus", "toy bus", { "{v} missed the bus by hitting it" } },
-	{ "car%-|truck|tugboat|rowing", "toy car", { "{v} got caught in traffic", "{v} got run over by a toy car" } },
+	{ "^bus$|^bus/", "toy bus", { "{v} missed the bus by hitting it" } },
+	{ "truck", "toy truck", { "{v} got caught in traffic" } },
+	{ "^car%-", "toy car", { "{v} got caught in traffic", "{v} got run over by a toy car" } },
 	{ "basketball", "basketball hoop", { "{v} tried to dunk on the basketball hoop. The hoop won" } },
 	{ "slide|swing|seesaw|jungle|monkey|merry|spring%-rider|playground|crawl", "playground", { "{v} crashed at the playground and has to sit out recess", "{v} took the playground too seriously" } },
-	{ "fountain|ducks|boat", "fountain", { "{v} went for a swim in the fountain", "{v} scared the ducks and fell in" } },
+	{ "fountain|ducks", "fountain", { "{v} went for a swim in the fountain", "{v} scared the ducks and fell in" } },
 	{ "^crane|digger|cement|site%-|gravel|sand%-pile|pipe%-stack|plank|brick%-stack|barrier|cone", "building site", { "{v} wandered into the building site without a hard hat" } },
 	{ "court|grass|blacktop|mainbuilding|wing|mulch|sand|net|volleyball|chalk", "schoolyard", { "{v} went out for recess early", "{v} crash-landed on the schoolyard" } },
 	{ "house|station|boathouse|bench|picnic|fence", "town", { "{v} crash-landed in the middle of town" } },
@@ -158,10 +163,13 @@ local THINGS = {
 
 -- {t} and the extra lines for a hit part's name ("milk-carton-tower/3-ground-floor-back-left" -> Milk Carton Tower).
 function Lines.thing(partName)
-	local name = string.lower(partName or "")
+	-- A pattern counts only where a word starts ("street" holds "tree", "rowing" holds "wing"): "HangingPlanet" is read
+	-- both as it is and as "hanging-planet".
+	local name, words = string.lower(partName or ""), string.lower((string.gsub(partName or "", "(%l)(%u)", "%1-%2")))
 	for _, entry in THINGS do
 		for _, pattern in string.split(entry[1], "|") do
-			if name:find(pattern) then return entry[2], entry[3] end
+			if pattern:sub(1, 1) ~= "^" then pattern = "%f[%a]" .. pattern end
+			if name:find(pattern) or words:find(pattern) then return entry[2], entry[3] end
 		end
 	end
 	return nil, {}
@@ -212,13 +220,12 @@ function Lines.plan(how, killer)
 		local extra
 		if kind == "fan" then t, extra = "duct fan", Lines.ways.fan else t, extra = Lines.thing(how.part) end
 		if killer then
-			set, key = Lines.ways.chased, "chased"
-			t = t or "wall"
+			set, key = t and Lines.ways.chased or Lines.ways.bumpChased, t and "chased" or "bumpChased"
 		else
 			-- The thing's own lines, plus the general ones when we know its name.
 			set = table.clone(extra)
 			if t and kind == "crash" then table.move(Lines.ways.crash, 1, #Lines.ways.crash, #set + 1, set) end
-			if #set == 0 then set = { "{v} flew into something solid" } end
+			if #set == 0 then set = Lines.ways.bump end
 			key = "crash:" .. tostring(t)
 		end
 	elseif kind == "ram" then

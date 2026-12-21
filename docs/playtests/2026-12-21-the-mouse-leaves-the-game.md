@@ -17,7 +17,8 @@ blamed Studio or Roblox. **That was wrong:** it read the setting, not what Windo
   fold cam's cards.
 - Taken anew a quarter second after the window comes back to the front, and whenever a held pointer moves
   (`FlightRules.slipped`; at most five times a flight).
-- **Not yet seen with a hand on the mouse:** that taking it anew works. Alan's try decides.
+- **Tried by Alan the same night, in Studio: "Looks good to me."** The watcher ran beside it: 53 seconds of flying with the
+  mouse held, and it never left the window.
 - Alt+Tab still leaves the game, as it should. Roblox has no other way to fence the pointer in.
 
 Back to [playtests](README.md)

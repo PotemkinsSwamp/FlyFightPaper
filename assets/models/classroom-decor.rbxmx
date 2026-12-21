@@ -280,7 +280,7 @@
 						<token name="BottomSurfaceInput">0</token>
 						<CoordinateFrame name="CFrame">
 							<X>-300</X>
-							<Y>589</Y>
+							<Y>586.4</Y>
 							<Z>-480</Z>
 							<R00>1</R00>
 							<R01>0</R01>
@@ -352,7 +352,7 @@
 						</Vector3>
 						<Vector3 name="size">
 							<X>0.800000012</X>
-							<Y>62.000061</Y>
+							<Y>67.2</Y>
 							<Z>0.800000012</Z>
 						</Vector3>
 						<BinaryString name="AttributesSerialize" />
@@ -20262,7 +20262,7 @@
 									<token name="BottomSurfaceInput">0</token>
 									<CoordinateFrame name="CFrame">
 										<X>953.775818</X>
-										<Y>546.23999</Y>
+										<Y>553.775</Y>
 										<Z>-357.070007</Z>
 										<R00>1.74273482e-05</R00>
 										<R01>-0.826888978</R01>
@@ -20333,7 +20333,7 @@
 										<Z>0</Z>
 									</Vector3>
 									<Vector3 name="size">
-										<X>117.379311</X>
+										<X>132.45</X>
 										<Y>6.34482765</Y>
 										<Z>6.34482765</Z>
 									</Vector3>
@@ -20534,7 +20534,7 @@
 									<token name="BottomSurfaceInput">0</token>
 									<CoordinateFrame name="CFrame">
 										<X>929.959351</X>
-										<Y>519.276123</Y>
+										<Y>534.742</Y>
 										<Z>-267.978516</Z>
 										<R00>1.74273482e-05</R00>
 										<R01>-0.826888978</R01>
@@ -20605,7 +20605,7 @@
 										<Z>0</Z>
 									</Vector3>
 									<Vector3 name="size">
-										<X>139.586212</X>
+										<X>170.517</X>
 										<Y>6.34482765</Y>
 										<Z>6.34482765</Z>
 									</Vector3>
@@ -20667,7 +20667,7 @@
 									<token name="BottomSurfaceInput">0</token>
 									<CoordinateFrame name="CFrame">
 										<X>1011.2746</X>
-										<Y>568.446106</Y>
+										<Y>575.982</Y>
 										<Z>-419.196289</Z>
 										<R00>1.74273482e-05</R00>
 										<R01>-0.826888978</R01>
@@ -20738,7 +20738,7 @@
 										<Z>0</Z>
 									</Vector3>
 									<Vector3 name="size">
-										<X>72.9655228</X>
+										<X>88.0367</X>
 										<Y>6.34482765</Y>
 										<Z>6.34482765</Z>
 									</Vector3>
@@ -21332,7 +21332,7 @@
 									<token name="BottomSurfaceInput">0</token>
 									<CoordinateFrame name="CFrame">
 										<X>1033.6333</X>
-										<Y>558.932739</Y>
+										<Y>566.466</Y>
 										<Z>-284.777039</Z>
 										<R00>1.74273482e-05</R00>
 										<R01>-0.826888978</R01>
@@ -21403,7 +21403,7 @@
 										<Z>0</Z>
 									</Vector3>
 									<Vector3 name="size">
-										<X>92.0000076</X>
+										<X>107.067</X>
 										<Y>6.34482765</Y>
 										<Z>6.34482765</Z>
 									</Vector3>
@@ -21465,7 +21465,7 @@
 									<token name="BottomSurfaceInput">0</token>
 									<CoordinateFrame name="CFrame">
 										<X>1073.18884</X>
-										<Y>530.378601</Y>
+										<Y>540.293</Y>
 										<Z>-384.57019</Z>
 										<R00>1.74273482e-05</R00>
 										<R01>-0.826888978</R01>
@@ -21536,7 +21536,7 @@
 										<Z>0</Z>
 									</Vector3>
 									<Vector3 name="size">
-										<X>139.586212</X>
+										<X>159.415</X>
 										<Y>6.34482765</Y>
 										<Z>6.34482765</Z>
 									</Vector3>
@@ -24022,7 +24022,7 @@
 						<token name="BottomSurfaceInput">0</token>
 						<CoordinateFrame name="CFrame">
 							<X>-620</X>
-							<Y>596.567566</Y>
+							<Y>580.7</Y>
 							<Z>620</Z>
 							<R00>1</R00>
 							<R01>0</R01>
@@ -24094,7 +24094,7 @@
 						</Vector3>
 						<Vector3 name="size">
 							<X>0.800000012</X>
-							<Y>46.8648415</Y>
+							<Y>78.6</Y>
 							<Z>0.800000012</Z>
 						</Vector3>
 						<BinaryString name="AttributesSerialize" />
@@ -24102,6 +24102,210 @@
 						<bool name="DefinesCapabilities">false</bool>
 						<UniqueId name="HistoryId">00000000000000000000000000000000</UniqueId>
 						<string name="Name">PaperCrane1Thread</string>
+						<BinaryString name="SerializedOverrides" />
+						<int64 name="SourceAssetId">-1</int64>
+						<SharedString name="Tags">yuZpQdnvvUBOTYh1jqZ2cA==</SharedString>
+						<UniqueId name="UniqueId">0e464e8b76a84e3a0adc884b000050d7</UniqueId>
+					</Properties>
+				</Item>
+<Item class="Part" referent="PLANETMOBILETHREAD0">
+					<Properties>
+						<token name="shape">1</token>
+						<token name="formFactorRaw">1</token>
+						<bool name="Anchored">true</bool>
+						<bool name="AudioCanCollide">true</bool>
+						<float name="BackParamA">-0.5</float>
+						<float name="BackParamB">0.5</float>
+						<token name="BackSurface">0</token>
+						<token name="BackSurfaceInput">0</token>
+						<float name="BottomParamA">-0.5</float>
+						<float name="BottomParamB">0.5</float>
+						<token name="BottomSurface">4</token>
+						<token name="BottomSurfaceInput">0</token>
+						<CoordinateFrame name="CFrame">
+							<X>-1118</X>
+							<Y>587</Y>
+							<Z>-269</Z>
+							<R00>1</R00>
+							<R01>0</R01>
+							<R02>0</R02>
+							<R10>0</R10>
+							<R11>1</R11>
+							<R12>0</R12>
+							<R20>0</R20>
+							<R21>0</R21>
+							<R22>1</R22>
+						</CoordinateFrame>
+						<bool name="CanCollide">false</bool>
+						<bool name="CanQuery">true</bool>
+						<bool name="CanTouch">false</bool>
+						<bool name="CastShadow">true</bool>
+						<string name="CollisionGroup">Default</string>
+						<int name="CollisionGroupId">0</int>
+						<Color3uint8 name="Color3uint8">4293650135</Color3uint8>
+						<PhysicalProperties name="CustomPhysicalProperties">
+							<CustomPhysics>false</CustomPhysics>
+						</PhysicalProperties>
+						<bool name="EnableFluidForces">true</bool>
+						<float name="FrontParamA">-0.5</float>
+						<float name="FrontParamB">0.5</float>
+						<token name="FrontSurface">0</token>
+						<token name="FrontSurfaceInput">0</token>
+						<float name="LeftParamA">-0.5</float>
+						<float name="LeftParamB">0.5</float>
+						<token name="LeftSurface">0</token>
+						<token name="LeftSurfaceInput">0</token>
+						<bool name="Locked">false</bool>
+						<bool name="Massless">false</bool>
+						<token name="Material">1312</token>
+						<string name="MaterialVariantSerialized" />
+						<CoordinateFrame name="PivotOffset">
+							<X>0</X>
+							<Y>0</Y>
+							<Z>0</Z>
+							<R00>1</R00>
+							<R01>0</R01>
+							<R02>0</R02>
+							<R10>0</R10>
+							<R11>1</R11>
+							<R12>0</R12>
+							<R20>0</R20>
+							<R21>0</R21>
+							<R22>1</R22>
+						</CoordinateFrame>
+						<float name="Reflectance">0</float>
+						<float name="RightParamA">-0.5</float>
+						<float name="RightParamB">0.5</float>
+						<token name="RightSurface">0</token>
+						<token name="RightSurfaceInput">0</token>
+						<int name="RootPriority">0</int>
+						<Vector3 name="RotVelocity">
+							<X>0</X>
+							<Y>0</Y>
+							<Z>0</Z>
+						</Vector3>
+						<float name="TopParamA">-0.5</float>
+						<float name="TopParamB">0.5</float>
+						<token name="TopSurface">3</token>
+						<token name="TopSurfaceInput">0</token>
+						<float name="Transparency">0</float>
+						<Vector3 name="Velocity">
+							<X>0</X>
+							<Y>0</Y>
+							<Z>0</Z>
+						</Vector3>
+						<Vector3 name="size">
+							<X>0.800000012</X>
+							<Y>66</Y>
+							<Z>0.800000012</Z>
+						</Vector3>
+						<BinaryString name="AttributesSerialize" />
+						<SecurityCapabilities name="Capabilities">0</SecurityCapabilities>
+						<bool name="DefinesCapabilities">false</bool>
+						<UniqueId name="HistoryId">00000000000000000000000000000000</UniqueId>
+						<string name="Name">PlanetMobileThread</string>
+						<BinaryString name="SerializedOverrides" />
+						<int64 name="SourceAssetId">-1</int64>
+						<SharedString name="Tags">yuZpQdnvvUBOTYh1jqZ2cA==</SharedString>
+						<UniqueId name="UniqueId">0e464e8b76a84e3a0adc884b000050d7</UniqueId>
+					</Properties>
+				</Item>
+<Item class="Part" referent="PLANETMOBILETHREAD1">
+					<Properties>
+						<token name="shape">1</token>
+						<token name="formFactorRaw">1</token>
+						<bool name="Anchored">true</bool>
+						<bool name="AudioCanCollide">true</bool>
+						<float name="BackParamA">-0.5</float>
+						<float name="BackParamB">0.5</float>
+						<token name="BackSurface">0</token>
+						<token name="BackSurfaceInput">0</token>
+						<float name="BottomParamA">-0.5</float>
+						<float name="BottomParamB">0.5</float>
+						<token name="BottomSurface">4</token>
+						<token name="BottomSurfaceInput">0</token>
+						<CoordinateFrame name="CFrame">
+							<X>-853</X>
+							<Y>576</Y>
+							<Z>-422</Z>
+							<R00>1</R00>
+							<R01>0</R01>
+							<R02>0</R02>
+							<R10>0</R10>
+							<R11>1</R11>
+							<R12>0</R12>
+							<R20>0</R20>
+							<R21>0</R21>
+							<R22>1</R22>
+						</CoordinateFrame>
+						<bool name="CanCollide">false</bool>
+						<bool name="CanQuery">true</bool>
+						<bool name="CanTouch">false</bool>
+						<bool name="CastShadow">true</bool>
+						<string name="CollisionGroup">Default</string>
+						<int name="CollisionGroupId">0</int>
+						<Color3uint8 name="Color3uint8">4293650135</Color3uint8>
+						<PhysicalProperties name="CustomPhysicalProperties">
+							<CustomPhysics>false</CustomPhysics>
+						</PhysicalProperties>
+						<bool name="EnableFluidForces">true</bool>
+						<float name="FrontParamA">-0.5</float>
+						<float name="FrontParamB">0.5</float>
+						<token name="FrontSurface">0</token>
+						<token name="FrontSurfaceInput">0</token>
+						<float name="LeftParamA">-0.5</float>
+						<float name="LeftParamB">0.5</float>
+						<token name="LeftSurface">0</token>
+						<token name="LeftSurfaceInput">0</token>
+						<bool name="Locked">false</bool>
+						<bool name="Massless">false</bool>
+						<token name="Material">1312</token>
+						<string name="MaterialVariantSerialized" />
+						<CoordinateFrame name="PivotOffset">
+							<X>0</X>
+							<Y>0</Y>
+							<Z>0</Z>
+							<R00>1</R00>
+							<R01>0</R01>
+							<R02>0</R02>
+							<R10>0</R10>
+							<R11>1</R11>
+							<R12>0</R12>
+							<R20>0</R20>
+							<R21>0</R21>
+							<R22>1</R22>
+						</CoordinateFrame>
+						<float name="Reflectance">0</float>
+						<float name="RightParamA">-0.5</float>
+						<float name="RightParamB">0.5</float>
+						<token name="RightSurface">0</token>
+						<token name="RightSurfaceInput">0</token>
+						<int name="RootPriority">0</int>
+						<Vector3 name="RotVelocity">
+							<X>0</X>
+							<Y>0</Y>
+							<Z>0</Z>
+						</Vector3>
+						<float name="TopParamA">-0.5</float>
+						<float name="TopParamB">0.5</float>
+						<token name="TopSurface">3</token>
+						<token name="TopSurfaceInput">0</token>
+						<float name="Transparency">0</float>
+						<Vector3 name="Velocity">
+							<X>0</X>
+							<Y>0</Y>
+							<Z>0</Z>
+						</Vector3>
+						<Vector3 name="size">
+							<X>0.800000012</X>
+							<Y>88</Y>
+							<Z>0.800000012</Z>
+						</Vector3>
+						<BinaryString name="AttributesSerialize" />
+						<SecurityCapabilities name="Capabilities">0</SecurityCapabilities>
+						<bool name="DefinesCapabilities">false</bool>
+						<UniqueId name="HistoryId">00000000000000000000000000000000</UniqueId>
+						<string name="Name">PlanetMobileThread</string>
 						<BinaryString name="SerializedOverrides" />
 						<int64 name="SourceAssetId">-1</int64>
 						<SharedString name="Tags">yuZpQdnvvUBOTYh1jqZ2cA==</SharedString>
@@ -24318,7 +24522,7 @@
 						<token name="BottomSurfaceInput">0</token>
 						<CoordinateFrame name="CFrame">
 							<X>120</X>
-							<Y>601.567566</Y>
+							<Y>585.7</Y>
 							<Z>-820</Z>
 							<R00>1</R00>
 							<R01>0</R01>
@@ -24390,7 +24594,7 @@
 						</Vector3>
 						<Vector3 name="size">
 							<X>0.800000012</X>
-							<Y>36.8648453</Y>
+							<Y>68.6</Y>
 							<Z>0.800000012</Z>
 						</Vector3>
 						<BinaryString name="AttributesSerialize" />
@@ -24614,7 +24818,7 @@
 						<token name="BottomSurfaceInput">0</token>
 						<CoordinateFrame name="CFrame">
 							<X>720</X>
-							<Y>596.567566</Y>
+							<Y>580.7</Y>
 							<Z>260</Z>
 							<R00>1</R00>
 							<R01>0</R01>
@@ -24686,7 +24890,7 @@
 						</Vector3>
 						<Vector3 name="size">
 							<X>0.800000012</X>
-							<Y>46.8648453</Y>
+							<Y>78.6</Y>
 							<Z>0.800000012</Z>
 						</Vector3>
 						<BinaryString name="AttributesSerialize" />
@@ -24910,7 +25114,7 @@
 						<token name="BottomSurfaceInput">0</token>
 						<CoordinateFrame name="CFrame">
 							<X>-120</X>
-							<Y>606.567566</Y>
+							<Y>590.7</Y>
 							<Z>380</Z>
 							<R00>1</R00>
 							<R01>0</R01>
@@ -24982,7 +25186,7 @@
 						</Vector3>
 						<Vector3 name="size">
 							<X>0.800000012</X>
-							<Y>26.8648453</Y>
+							<Y>58.6</Y>
 							<Z>0.800000012</Z>
 						</Vector3>
 						<BinaryString name="AttributesSerialize" />
@@ -25206,7 +25410,7 @@
 						<token name="BottomSurfaceInput">0</token>
 						<CoordinateFrame name="CFrame">
 							<X>-1050</X>
-							<Y>599.067566</Y>
+							<Y>583.2</Y>
 							<Z>700</Z>
 							<R00>1</R00>
 							<R01>0</R01>
@@ -25278,7 +25482,7 @@
 						</Vector3>
 						<Vector3 name="size">
 							<X>0.800000012</X>
-							<Y>41.8648453</Y>
+							<Y>73.6</Y>
 							<Z>0.800000012</Z>
 						</Vector3>
 						<BinaryString name="AttributesSerialize" />

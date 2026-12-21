@@ -39,6 +39,20 @@ function Spec.run()
 			assert(line:find("^You ") and line:find("Milk Carton Tower") and not line:find("{"), line)
 		end
 	end)
+	test("a crash names only what it can be sure of; the rest get lines that name nothing", function()
+		assert(Lines.thing("car-2") == "monorail" and Lines.thing("car-taxi") == "toy car" and Lines.thing("fire-truck") == "toy truck")
+		assert(Lines.thing("Paper Boat Origami") == "paper boat" and Lines.thing("bus") == "toy bus" and Lines.thing("bus-stop") ~= "toy bus")
+		assert(Lines.thing("boathouse") == "town" and Lines.thing("bell-tower/Clock-Face") == "Bell Tower")
+		assert(Lines.thing("tape-dispenser-depot/TapeRoll-Hub") == "Tape Dispenser Depot" and Lines.thing("PictureHandprintTree") == "classroom wall")
+		assert(Lines.thing("HangingPlanet") == "planet mobile" and Lines.thing("swing-set") == "playground")
+		for _, part in { "rowing-boat", "tugboat", "Part", "Union" } do
+			assert(Lines.thing(part) == nil, part)
+			for _, killer in { false, "Mia" } do
+				local template, t = Lines.plan({ kind = "crash", part = part }, killer or nil)
+				assert(t == nil and not template:find("{t}") and not template:find("wall"), template)
+			end
+		end
+	end)
 	test("every way down fills in names, and a line about you starts with You or Your", function()
 		local hows = { { kind = "weapon", weapon = "eraser" }, { kind = "weapon" }, { kind = "crash", part = "Floor", outOfLift = true },
 			{ kind = "fan" }, { kind = "ram", other = "Leo" }, { kind = "bounds" }, { kind = "unfolded" }, { kind = "fresh" },
