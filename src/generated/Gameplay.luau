@@ -669,7 +669,7 @@ return JSONTypes.map({
         ["regular_human_ffa_min"] = 2,
         ["regular_human_team_min"] = 4,
         ["reward_factor"] = 1,
-        ["rookie_qualifying_matches"] = 5,
+        ["rookie_qualifying_matches"] = 2,
         ["run_below_health"] = 0.4,
         ["second_quirk_chance"] = JSONTypes.map({
             ["ace"] = 0.6,

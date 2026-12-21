@@ -480,7 +480,7 @@
       "below_average": 0.25,
       "spread": 0.5
     },
-    "rookie_qualifying_matches": 5,
+    "rookie_qualifying_matches": 2,
     "qualification_active_seconds": 120,
     "qualification_combat_or_objective_events": 3,
     "early_graduation_enabled": false,

@@ -58,18 +58,25 @@ done and the words slide left to make room (a round that ends first ticks "Finis
 over the start of the winners' "Pencils down!". **Match tips restyled 2026-12-03**
 ([decision](../decisions/2026-12-03-match-tip-note-restyle.md)): white letters with a dark edge, centred, one size with
 the paper growing round them, no Got it button.
-**Beginners' rooms from the door (built 2026-12-03, only testable published;
-[decision](../decisions/2026-12-03-beginners-rooms-and-friends-first.md)).** Every public room is a beginners' room,
-so a new player never moves. Once a save loads (`Matchmaking:arrived`), anyone else goes to a room of their class
-(regular rooms are private rooms; the adapter's lists find one with space) while their first loading screen is still up,
-and Roblox shows the same screen through the move (`Loading.moving`): one longer loading screen, never the menu in
-between. **Fixed 2026-12-14:** on Alan's phone (v1958, every join) the menu showed, then the move's screen came back:
+**Rooms: the matchmaking mix (built 2026-12-20, only testable published;
+[decision](../decisions/2026-12-20-matchmaking-mix.md); replaced the beginners' rooms of
+[2026-12-03](../decisions/2026-12-03-beginners-rooms-and-friends-first.md)).** Every public room is a players' room
+(`regular`), filled by Roblox's custom matchmaking with Alan's weights (set on Creator Hub, his go), so anyone past
+beginner never moves. Once a save loads (`Matchmaking:arrived`), a beginner who came alone goes to a reserved room of
+their own (`rookie`, alone with bots; `MatchmakingAdapter:destination` always reserves a fresh one) while their first
+loading screen is still up, and Roblox shows the same screen through the move (`Loading.moving`): one longer loading
+screen, never the menu in between. A beginner with a friend in a players' room (the one they followed or were invited
+by, or any friend there) who hasn't yet had a counted match is asked instead: "We recommend playing one beginner match"
+(player attribute `BeginnerOffer`, client `BeginnerMatch`): **Join friend** keeps them, **Play beginner match** moves them
+to their own room straight onto the desk, carrying the friend in the teleport data; once that match counts, the next
+round or Play takes them back to the friend. A regular in a beginner's room with no friend there goes back to a public
+room, Roblox's matchmaking picking which. Graduation: 2 counted matches. **Fixed 2026-12-14:** on Alan's phone (v1958, every join) the menu showed, then the move's screen came back:
 the move waited for the client's `mapReady`, sent only after the menu was up, and a fast phone reaches the menu in
 1.3 s. Now the server decides the room as the save loads (`RoundRuntime`'s join, then the player's `RoomSettled`
 attribute), and `Loading.run` keeps the first screen until `RoomSettled` or `Routing` (at most 15 s). A player with a friend in the room stays, whatever either one's level; one who followed a friend in (Roblox's
 Join) or came by a beginner's invite goes to that friend. Play still checks (`admit`) as the back-up; a move from Play
-lands at the desk in the next room (teleport data `{play=true}`). Roblox's custom matchmaking isn't used: it only picks
-among open public rooms and can't open a beginners' room.
+lands at the desk in the next room (teleport data `{play=true}`). Roblox's matchmaking only picks among public rooms; reserved
+rooms (beginners', practice) stay ours.
 **Phone-size check 2026-11-05 (Device Simulator, 733 x 392), steps skipped one by one, not played through:** every note in Flight School,
 Combat School, the Hangar Tour and the Range fits and says phone words; the eraser plane starts about 1,080 studs off. Fixed: the Range's
 notes stopped after note 2 (notes 3, 4 and 7 looked for the wrong or edge-touching button); they also wait for the Hangar Tour's end card.
@@ -88,7 +95,8 @@ round (in a corner it had appeared right in front of him).
 **Room moves (Alan's phone runs, v413, 2026-10-28):** the private tutorial room does know it is one (every join and
 move there logs `RoomClass` tutorial). The failure was the way out: the tutorial sent him to the public room he had
 just left (its list entry was still fresh, under 45 s), which had closed, so the move failed twice ("GameEnded").
-Fix: a closing room crosses itself off its list (`Matchmaking` BindToClose → `MatchmakingAdapter:forget`).
+Fix then: a closing room crossed itself off its list. Since 2026-12-20 there are no room lists to scan: reserved rooms
+are always made fresh and public rooms are Roblox's to pick.
 Each join's log entry carries `RoomClass` (public, tutorial, rookie, regular or the error) and every room move.
 **Phone fixes from Alan's run (2026-10-28):** a step that points at a HUD weapon or Boost row frames the round touch
 button instead (FIRE, 2, BOOST; they show during a lesson's read pause); the note waits while the player moves to the
@@ -277,8 +285,8 @@ air, the gun range sent, and how far and where each passed the nearest enemy's c
 | `src/client/FirstVisit.luau` | (2026-12-18: at the toy mechanic there is no crayon square; he lights up yellow in his own shape, a `Highlight` from `HangarWalls` switched by the `MechanicCall` attribute, and the note and arrow aim at his box on the screen read straight from the camera, `DeskHangar`'s `mechanicBox`.) A brand-new account's first visit: the crayon frame, arrow and one-line note at Play, then the desk's Switch to presets, Fighter and LAUNCH; the first match's goal note |
 | `src/client/RangeBoard.luau` | The Range's controls: the crosshair as cursor, the menu dropping and pulling up, score card, rings, keys 1-5 |
 | `src/server/RoundRuntime.luau` | Tutorial room: no rounds or bots; first-join routing; practice flights |
-| `src/server/Matchmaking.luau` | Rooms by level: moves a non-beginner out of a public (beginners') room on arrival, friends first; tutorial rooms and back |
-| `src/server/MatchmakingAdapter.luau` | Reserves tutorial rooms; never lists them; carries the lesson picked, and says `tutorial=true`, which is how the arriving screen knows (every move's note carries your mutes) |
+| `src/server/Matchmaking.luau` | Rooms by level: moves a lone beginner out of a public (players') room on arrival, asks a beginner with a friend (`offer`, `beginnerChoice`), friends first; tutorial rooms and back |
+| `src/server/MatchmakingAdapter.luau` | Reserves a fresh beginner's or tutorial room each time; a players' room is any public server (Roblox's matchmaking picks); carries the lesson picked, and says `tutorial=true`, which is how the arriving screen knows (every move's note carries your mutes) |
 | `src/server/CombatService.luau` | Practice pilots are nobody's enemy except their lesson's; a Pal can't fold you; slow Pal erasers |
 | `src/server/BotService.luau` | The Pals' brain: wandering, when they turn on you and shoot |
 | `src/server/FlightService.luau` | Gentle planes, slow motion, flying the practice targets |

@@ -125,6 +125,8 @@ function Runtime.new(flight,combat,bots,profiles,commerce)
     pcall(Telemetry.event,player,"Voice",1,"Step - enemies "..(value and "yes" or "no"))
    end
   elseif action=="doubleMatch" then self:doubleMatch(player)
+  elseif action=="beginnerChoice" then self.matchmaking:beginnerChoice(player,value) -- (the friend message: client BeginnerMatch)
+  elseif action=="devBeginnerOffer" and Run:IsStudio() and player:GetAttribute("Dev")==true then player:SetAttribute("BeginnerOffer",player.UserId)
   elseif action=="devPilotLevel" and Run:IsStudio() and player:GetAttribute("Dev")==true then
    -- Studio: play at bot level 1, 2.5 or 4, then the saved one again (pilotRating). The bots are dealt again at once.
    local now=player:GetAttribute("DevPilotLevel")

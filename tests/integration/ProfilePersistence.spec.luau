@@ -153,8 +153,9 @@ function Spec.run()
  test("qualification is idempotent and never exceeds the configured graduation count",function()
   local f=fixture(false)
   for i=1,10 do f:apply({kind="qualification",matchId="match"..i,activeSeconds=120,events=3}) end
-  assert(f:view().qualification.count==5)
-  f:apply({kind="qualification",matchId="match1",activeSeconds=120,events=3});assert(f:view().qualification.count==5)
+  local cap=require(Root.Generated.Gameplay).bots.rookie_qualifying_matches
+  assert(f:view().qualification.count==cap)
+  f:apply({kind="qualification",matchId="match1",activeSeconds=120,events=3});assert(f:view().qualification.count==cap)
  end)
  test("native ProfileStore Mock saves and reopens the same session profile",function()
   local Store=require(Server.Packages.ProfileStore)

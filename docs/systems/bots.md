@@ -100,8 +100,9 @@ one Experienced per team or per FFA. Sample sensibly for small populations. No a
 age, purchase prompt, current rank, or a desired forced loss. Occasional bot wins are possible; measure
 systematic dominance, do not remove real scores or force crashes when bots lead.
 
-A qualifying rookie participation requires 120 active seconds and three real combat/objective events. Five
-qualifying matches graduate. Only one qualification per match; substantial participation persists even if
+A qualifying rookie participation requires 120 active seconds and three real combat/objective events. Two
+qualifying matches graduate (five until 2026-12-20, [decision](../decisions/2026-12-20-matchmaking-mix.md); saves
+already counted up to five stay valid). Only one qualification per match; substantial participation persists even if
 player exits before final results. AFK/menu presence does not qualify. XP boosts/levels are irrelevant to
 this counter. Early graduation is disabled in the seed; optional later evidence-based change is not necessary
 for first candidate. Persist graduation server-side; old clients cannot claim rookie state.
@@ -109,7 +110,8 @@ for first candidate. Persist graduation server-side; old clients cannot claim ro
 A human who joins never waits for a bot to die or land: a bot leaves at once (dead, then parked, then one nobody
 is fighting, then any; [decision](../decisions/2026-10-17-real-players-join-instantly.md)). A player with a
 friend in the room stays there, whatever either one's level (Alan 2026-12-03,
-[decision](../decisions/2026-12-03-beginners-rooms-and-friends-first.md)); every public room is a beginners' room.
+[decision](../decisions/2026-12-03-beginners-rooms-and-friends-first.md)). Since the matchmaking mix (2026-12-20) every
+public room is a players' room and a beginner plays in a room of their own (see [tutorial](tutorial.md), "Rooms").
 
 Production matching must isolate rookies from established players. Initial implementation: each combat server
 hosts one eligibility class, with a small server-side routing adapter for compatible server/queue selection.
@@ -137,7 +139,7 @@ invulnerable debug bots or target-board practice.
 | `src/shared/PilotRating.luau` | The pilot rating: each counted match's change, rating to bot level, a bot's tier from the room's level. Test: `tests/unit/PilotRating.spec.luau` |
 | `src/server/AvatarService.luau` | Seated avatars at desks (none for lesson planes: Pals and practice targets, Alan 2026-10-22), bot looks (`Service.look`) |
 | `src/shared/AvatarLook.luau` | Takes the body's 3D clothing (jackets, sweaters, shirts, pants, shorts, skirts) off every avatar our game builds, players and bots, so emotes can be seen; hair, shoes, hats and the body stay ([decision](../decisions/2026-11-25-3d-clothing-comes-off.md)). Test: `tests/unit/AvatarLook.spec.luau` |
-| `src/server/Matchmaking.luau, src/server/MatchmakingAdapter.luau` | Rookie or regular servers, transfers |
+| `src/server/Matchmaking.luau, src/server/MatchmakingAdapter.luau` | Players' (public) or beginner's (reserved) rooms, transfers |
 
 ## Tuning numbers
 `config/gameplay.json` `world.town_routes` (the town map's heights, spacing and floor push) and `bots` (mixes, personalities, quirks, eraser skill, objective share; the town: `town_comment`; tricks: `tricks_comment`); `config/server.json` `routing`.

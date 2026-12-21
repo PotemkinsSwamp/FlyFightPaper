@@ -7,9 +7,9 @@ function Spec.run()
   local p=Instance.new("Folder");p.Parent=game.ServerStorage
   return p,{qualification={count=count}}
  end
- test("only five qualifying matches graduate; XP and client flags do not",function()
-  assert(Matching.classFor({qualification={count=4},xpMilli=999999999})=="rookie")
-  assert(Matching.classFor({qualification={count=5}})=="regular")
+ test("two qualifying matches graduate (Alan 2026-12-20), older saves counted to 5 too; XP and client flags do not",function()
+  assert(Matching.classFor({qualification={count=1},xpMilli=999999999})=="rookie")
+  for count=2,5 do assert(Matching.classFor({qualification={count=count}})=="regular") end
  end)
  test("Studio never moves anyone on arrival (it can't change rooms)",function()
   local p,profile=player(5)
@@ -61,11 +61,14 @@ function Spec.run()
   rooms.class="rookie";assert(rooms:admit(e),"a regular stays with a beginner friend too")
   a:Destroy();b:Destroy();d:Destroy();e:Destroy()
  end)
- test("on arrival a player is moved during loading only when the room isn't theirs and no friend keeps them",function()
+ test("on arrival a player is moved during loading only when the room isn't theirs and no friend keeps them; a beginner with a friend in a players' room is asked",function()
   for _,case in ipairs({
    {count=5,friend=false,room="rookie",want="regular"},{count=0,friend=false,room="rookie",want=nil},
    {count=5,friend=true,room="rookie",want=nil},{count=0,friend=false,room="regular",want="rookie"},
    {count=0,friend=false,room="tutorial",want=nil},{count=5,follow=42,room="rookie",want="friend"},
+   {count=5,friend=false,room="regular",want=nil},{count=0,friend=true,room="regular",want=nil,offer=7},
+   {count=1,friend=true,room="regular",want=nil},{count=0,follow=42,here=true,room="regular",want=nil,offer=42},
+   {count=0,follow=42,here=true,room="rookie",want=nil},{count=0,friend=true,room="rookie",want=nil},
   }) do
    local p,profile=player(case.count);local sent
    local profiles={entries={[p]={}},view=function()return profile end}
@@ -76,9 +79,10 @@ function Spec.run()
      assert(data==nil,"an arrival move goes to the menu, not straight to the desk")
     end}
    local rooms=setmetatable({profiles=profiles,platform=platform,mock=false,class=case.room,transfers={},
-    friendHere=function()return case.friend==true end,following=function()return case.follow or 0 end,playerHere=function()return false end},Matching)
+    friendHere=function()return case.friend and 7 or nil end,following=function()return case.follow or 0 end,playerHere=function()return case.here==true end,joinData=function()return nil end},Matching)
    rooms:arrived(p);task.wait(.15)
    assert(sent==case.want,string.format("count %d in a %s room: wanted %s, got %s",case.count,case.room,tostring(case.want),tostring(sent)))
+   assert(p:GetAttribute("BeginnerOffer")==case.offer,string.format("count %d in a %s room: asked %s",case.count,case.room,tostring(p:GetAttribute("BeginnerOffer"))))
    p:Destroy()
   end
  end)
@@ -193,6 +197,41 @@ function Spec.run()
   rooms:admit(p);task.wait()
   assert(not sent and loaded and not rooms.transfers[p] and not p:GetAttribute("Routing"))
   assert(p:GetAttribute("MenuMessage")=="Room transfer timed out. Your progress is safe. Try Play again.");p:Destroy()
+ end)
+ test("the beginner's answer: join friend keeps them; beginner match moves them to a room of their own, carrying the friend",function()
+  local p,profile=player(0);local requested,data
+  local profiles={entries={[p]={}},view=function()return profile end}
+  profiles.release=function()profiles.entries[p]=nil end
+  local rooms=setmetatable({profiles=profiles,mock=false,class="regular",transfers={},platform={destination=function(_,class)requested=class;return {class=class,accessCode="own"} end,
+   send=function(_,_,row,_,d)assert(row.accessCode=="own");data=d end}},Matching)
+  rooms:beginnerChoice(p,"beginner");task.wait(.15)
+  assert(requested==nil,"no question asked, no move: a client can't ask for one unasked")
+  p:SetAttribute("BeginnerOffer",42);rooms:beginnerChoice(p,"friend");task.wait(.15)
+  assert(p:GetAttribute("BeginnerOffer")==nil and requested==nil and next(rooms.transfers)==nil)
+  p:SetAttribute("BeginnerOffer",42);rooms:beginnerChoice(p,"beginner");task.wait(.15)
+  assert(p:GetAttribute("BeginnerOffer")==nil and requested=="rookie" and p:GetAttribute("MenuMessage")=="Opening your beginner match. Saving first.")
+  assert(data and data.play==true and data.friend==42 and data.count==0,"straight on to the desk, the friend to go back to")
+  p:Destroy()
+ end)
+ test("Studio answers the beginner match with a note, not a move",function()
+  local p,profile=player(0);p:SetAttribute("BeginnerOffer",42)
+  local rooms=Matching.new({view=function()return profile end},{mock=true})
+  rooms:beginnerChoice(p,"beginner")
+  assert(p:GetAttribute("BeginnerOffer")==nil and next(rooms.transfers)==nil and p:GetAttribute("MenuMessage"):find("Studio"));p:Destroy()
+ end)
+ test("in the beginner's own room the friend they left waits until that match counts, then Play takes them back",function()
+  local p,profile=player(0);local found=0;local sent
+  local profiles={entries={[p]={}},view=function()return profile end}
+  profiles.release=function()profiles.entries[p]=nil end
+  local rooms=setmetatable({profiles=profiles,mock=false,class="rookie",transfers={},following=function()return 0 end,playerHere=function()return false end,
+   joinData=function()return {play=true,friend=42,count=0} end,friendHere=function()return nil end,
+   platform={find=function(_,id)assert(id==42);found+=1;return {class="regular",jobId="friend-room"} end,send=function(_,_,row,_,d)sent=row.jobId=="friend-room" and d and d.play end}},Matching)
+  profile.friends={invitedBy=42}
+  rooms:arrived(p);task.wait(.1);assert(found==0 and sent==nil,"not sent straight back, even by the invite")
+  assert(rooms:admit(p) and found==0,"Play starts the beginner match here")
+  profile.qualification.count=1
+  assert(not rooms:admit(p));task.wait(.15)
+  assert(found==1 and sent==true,"after it counts: off to the friend, on to the desk");p:Destroy()
  end)
  return result
 end

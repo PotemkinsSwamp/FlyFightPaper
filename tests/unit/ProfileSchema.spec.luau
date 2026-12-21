@@ -32,6 +32,13 @@ function Spec.run()
 		assert(Schema.canonical(migrated.dailyGift)==Schema.canonical({next=6,lastDay=20700,playedDay=20700,freeSaveDay=20714,waiting={}}))
 		assert(old.dailyGift.waiting==nil)
 	end)
+	test("saves counted up to 5 matches before graduation dropped to 2 (2026-12-20) still load; 6 never did",function()
+		for count=0,6 do
+			local p=fresh();p.qualification.count=count
+			for i=1,count do p.qualification.history["m"..i]=true end
+			assert((Schema.validate(p,catalog) and true or false)==(count<=5),"count "..count)
+		end
+	end)
 	test("waiting accepts up to 400 calendar rows and rejects malformed queues",function()
 		local p=fresh()
 		p.dailyGift.waiting=table.create(400,28)
