@@ -165,12 +165,12 @@ def part(name, rec, color, cf, size, solid):
             '</Properties></Item>' + blocks + '</Item>')
 
 
-def thread(cf, size):
+def thread(cf, size):  # fishing wire: white, thin, hardly there (Alan 2026-12-21)
     rot = "".join(f"<R{i // 3}{i % 3}>{v}</R{i // 3}{i % 3}>" for i, v in enumerate(cf[3:]))
     return ('<Item class="Part"><Properties><string name="Name">thread</string><token name="shape">2</token>'
             '<bool name="Anchored">true</bool><bool name="CanCollide">false</bool><bool name="CanQuery">false</bool>'
-            '<bool name="CanTouch">false</bool><bool name="CastShadow">false</bool><token name="Material">1312</token>'
-            '<Color3uint8 name="Color3uint8">4294309365</Color3uint8>'
+            '<bool name="CanTouch">false</bool><bool name="CastShadow">false</bool><token name="Material">272</token>'
+            '<float name="Transparency">0.05</float><Color3uint8 name="Color3uint8">4294967295</Color3uint8>'
             f'<Vector3 name="size"><X>{size[0]}</X><Y>{size[1]}</Y><Z>{size[2]}</Z></Vector3>'
             f'<CoordinateFrame name="CFrame"><X>{cf[0]}</X><Y>{cf[1]}</Y><Z>{cf[2]}</Z>{rot}</CoordinateFrame>'
             '</Properties></Item>')

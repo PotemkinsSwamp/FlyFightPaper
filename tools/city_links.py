@@ -266,7 +266,7 @@ def place():
     def row(toy, x, y, z, rot, size, solid=True):
         rows.append(dict(toy=toy, color="color", cf=[x, y, z] + rot, size=size, solid=solid, building="links"))
     def thread(x, z, bottom):
-        row("thread", x, (bottom + CEILING) / 2, z, upright, [CEILING - bottom, .6, .6], solid=False)
+        row("thread", x, (bottom + CEILING) / 2, z, upright, [CEILING - bottom, .55, .55], solid=False)
     for r in json.loads(ROOFS.read_text()):                  # measured in Studio by `roofs`
         rows.append(dict(toy=r["toy"], color="color", cf=r["cf"], size=r["size"], solid=True, building="links"))
     for x, y, z, d in RINGS:                  # hole centre is 3 below the box centre (hanger loop on top)
@@ -322,8 +322,8 @@ def lua():
             f"local old={{}} for _,n in ipairs(H:JSONDecode('{json.dumps(names)}')) do old[n]=true end "
             "for _,c in ipairs(T:GetChildren()) do if old[c.Name] then c:Destroy() end end "
             f"local n=0 for _,r in ipairs(H:JSONDecode('{json.dumps(out)}')) do local p if r.n=='thread' then "
-            "p=Instance.new('Part') p.Shape=Enum.PartType.Cylinder p.Material=Enum.Material.Fabric "
-            "p.Color=Color3.fromRGB(245,245,245) p.CastShadow=false else "
+            "p=Instance.new('Part') p.Shape=Enum.PartType.Cylinder p.Material=Enum.Material.SmoothPlastic "
+            "p.Color=Color3.new(1,1,1) p.Transparency=.05 p.CastShadow=false else "
             "p=A:CreateMeshPartAsync('rbxassetid://'..r.m,{CollisionFidelity=Enum.CollisionFidelity.PreciseConvexDecomposition}) "
             "local s=Instance.new('SurfaceAppearance') s.Name='Paint' s.ColorMap='rbxassetid://'..r.c[1] "
             "s.NormalMap='rbxassetid://'..r.c[2] s.RoughnessMap='rbxassetid://'..r.c[3] s.Parent=p end "

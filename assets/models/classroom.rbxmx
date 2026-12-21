@@ -5482,15 +5482,15 @@ cnVzdGVkRWRpdFZlcmlmaWVkAwE=</BinaryString>
         <bool name="CanCollide">false</bool>
         <bool name="CanTouch">false</bool>
         <bool name="CanQuery">false</bool>
-        <float name="Transparency">0</float>
+        <float name="Transparency">0.05</float>
         <float name="Reflectance">0</float>
-        <token name="Material">256</token>
+        <token name="Material">272</token>
         <token name="TopSurface">0</token>
         <token name="BottomSurface">0</token>
         <Vector3 name="size">
-          <X>1</X>
+          <X>0.55</X>
           <Y>70</Y>
-          <Z>1</Z>
+          <Z>0.55</Z>
         </Vector3>
         <CoordinateFrame name="CFrame">
           <X>-950</X>
@@ -5507,11 +5507,11 @@ cnVzdGVkRWRpdFZlcmlmaWVkAwE=</BinaryString>
           <R22>1.0</R22>
         </CoordinateFrame>
         <Color3 name="Color">
-          <R>0.8313725490196079</R>
-          <G>0.7843137254901961</G>
-          <B>0.6705882352941176</B>
+          <R>1</R>
+          <G>1</G>
+          <B>1</B>
         </Color3>
-        <bool name="CastShadow">true</bool>
+        <bool name="CastShadow">false</bool>
       </Properties>
     </Item>
     <Item class="Part" referent="asset372">
@@ -5561,15 +5561,15 @@ cnVzdGVkRWRpdFZlcmlmaWVkAwE=</BinaryString>
         <bool name="CanCollide">false</bool>
         <bool name="CanTouch">false</bool>
         <bool name="CanQuery">false</bool>
-        <float name="Transparency">0</float>
+        <float name="Transparency">0.05</float>
         <float name="Reflectance">0</float>
-        <token name="Material">256</token>
+        <token name="Material">272</token>
         <token name="TopSurface">0</token>
         <token name="BottomSurface">0</token>
         <Vector3 name="size">
-          <X>1</X>
+          <X>0.55</X>
           <Y>70</Y>
-          <Z>1</Z>
+          <Z>0.55</Z>
         </Vector3>
         <CoordinateFrame name="CFrame">
           <X>600</X>
@@ -5586,11 +5586,11 @@ cnVzdGVkRWRpdFZlcmlmaWVkAwE=</BinaryString>
           <R22>1.0</R22>
         </CoordinateFrame>
         <Color3 name="Color">
-          <R>0.8313725490196079</R>
-          <G>0.7843137254901961</G>
-          <B>0.6705882352941176</B>
+          <R>1</R>
+          <G>1</G>
+          <B>1</B>
         </Color3>
-        <bool name="CastShadow">true</bool>
+        <bool name="CastShadow">false</bool>
       </Properties>
     </Item>
     <Item class="Part" referent="asset374">
@@ -5640,15 +5640,15 @@ cnVzdGVkRWRpdFZlcmlmaWVkAwE=</BinaryString>
         <bool name="CanCollide">false</bool>
         <bool name="CanTouch">false</bool>
         <bool name="CanQuery">false</bool>
-        <float name="Transparency">0</float>
+        <float name="Transparency">0.05</float>
         <float name="Reflectance">0</float>
-        <token name="Material">256</token>
+        <token name="Material">272</token>
         <token name="TopSurface">0</token>
         <token name="BottomSurface">0</token>
         <Vector3 name="size">
-          <X>1</X>
+          <X>0.55</X>
           <Y>70</Y>
-          <Z>1</Z>
+          <Z>0.55</Z>
         </Vector3>
         <CoordinateFrame name="CFrame">
           <X>900</X>
@@ -5665,11 +5665,11 @@ cnVzdGVkRWRpdFZlcmlmaWVkAwE=</BinaryString>
           <R22>1.0</R22>
         </CoordinateFrame>
         <Color3 name="Color">
-          <R>0.8313725490196079</R>
-          <G>0.7843137254901961</G>
-          <B>0.6705882352941176</B>
+          <R>1</R>
+          <G>1</G>
+          <B>1</B>
         </Color3>
-        <bool name="CastShadow">true</bool>
+        <bool name="CastShadow">false</bool>
       </Properties>
     </Item>
     <Item class="Part" referent="asset376">
