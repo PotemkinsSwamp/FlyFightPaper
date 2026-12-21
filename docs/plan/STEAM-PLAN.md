@@ -251,7 +251,8 @@ empty seats. The server flies the bots, judges every hit and gives the rewards. 
   as heavy, so 2 rooms a core. This machine has 6 cores: 12 rooms, and I use 8 to leave space. Six real people and six bots a
   room makes about **48 people at the same moment**, or 96 in full rooms. I assume the busiest moment is double the average.
   By the minute I had counted a whole processor for each room, which is probably too much.
-- **Still not measured with our game.** Step 4 does that.
+- **Measured with our game** (2026-12-20): a room takes 0.35 to 0.4 of a core on our PC and about 1.25 GB of memory, so the 2 rooms a core holds
+  for a slower rented processor ([the numbers](STEAM-ONLINE-PLAN.md#what-i-measured-2026-12-19-this-pc)). The machine needs 32 GB for 8 to 12 rooms.
 - **A fixed limit on rooms** means the bill can't surprise you. When it is full, people wait in a short line or fly against bots.
 - **Launch day is the spike.** Free games on Steam mostly peak on day one and settle at
   [6% to 20% of that](https://newsletter.gamediscover.co/p/how-goose-goose-duck-hit-700k-ccu) (2023). Flat machine for every

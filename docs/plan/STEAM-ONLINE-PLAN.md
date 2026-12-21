@@ -110,7 +110,7 @@ Known weak spot: the game is free, so somebody banned can come back with a new a
 | How much is sent when you join | 12 MB, the whole room; 2.2 MB squeezed | About a quarter MB: only what differs from the room on your disk. The room appears within a second even at 150 ms (aim: 2) |
 | How the others move on a bad line | Not possible yet | At 80 and 150 ms with 2 messages in 100 lost: no stops, almost no jumps |
 | Do your shots still count on a bad line | Not possible yet | 80% of the test pilot's shots hit on a clean line, 70 to 77% at 80 and 150 ms |
-| How hard the server works | 4 to 5 of the 16.7 thousandths of a second there are | 4 to 10 for a room with a program of its own, on a PC that also drew the games (2026-12-20; the Flight Lab took 141 until one check was mended). **That is still more than the cost plan assumed (2 rooms a core).** Step 7 measures it properly |
+| How hard the server works | 4 to 5 of the 16.7 thousandths of a second there are | About 5 for a full room of 12 planes, with 1 or 6 robot players and bots for the rest (step 7, 2026-12-20, up to 8 rooms at once on this PC): **0.35 to 0.4 of one processor core a room**, about **1.25 GB of memory** a room, about 22 KB a second sent to each player. On a slower rented processor that is about 2 rooms a core, as the cost plan assumed. Memory is the other limit: 8 to 12 rooms need a machine with 32 GB |
 | When somebody joins | - | The server stands still for about a tenth of a second. The others glide through it |
 
 ## How it is tested without servers or money
@@ -131,7 +131,7 @@ Known weak spot: the game is free, so somebody banned can come back with a new a
 | **5. Rooms and squads of 4.** Finding a room, beginners' rooms, squads with a code | ★ **You OK the picture first.** Then a squad of three stays together for three matches | **Done 2026-12-20** |
 | **6. Voice.** Who hears whom, last words, mute, report, the settings | His yes to how it works: given 2026-12-20. The right copies hear the right sound file, and nobody else; a microphone can be picked and tested | **Done 2026-12-20**, with mute and report |
 | **6b. Friends page.** Add people from a match, see who is on, invite, talk | **Done 2026-12-20**, as drawn: a friend code each, requests with a count on the menu's purple Friends strip, who is on and where, Recently played (filled from the rooms), Join a friend's match, Invite to the squad. Tested with two and three copies on this PC | after voice |
-| **7. A crowd of robots** | We know how many rooms a machine holds, and so the real bill | half a day |
+| **7. A crowd of robots** | We know how many rooms a machine holds, and so the real bill | **Done 2026-12-20** (`tests/play/load.ps1` in the game's repo): the numbers are in the server row above. Still to try on the rented machine itself, which runs Linux |
 | **8. [Cheating](#cheating), before release.** Locked code without test commands, Easy Anti-Cheat, report and ban | The players' version refuses test commands and changed files; a cheat program is kept out; a report reaches us and a ban holds | The first part can be done any time; the rest needs the Steam and Epic accounts |
 
 **Steps 1 to 5 took three evenings, not the 5 to 9 days I guessed.** So the rest is probably quicker than it says too. Each step leaves
