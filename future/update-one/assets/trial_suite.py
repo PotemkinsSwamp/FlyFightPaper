@@ -38,20 +38,22 @@ CHANGES = {
     'Trails': [
         ('or trail.effect == "spirit_wake")', '''or trail.effect == "spirit_wake" or
             (id=="trail_ink" and trail.effect=="paper_scraps") or
+            (id=="trail_nova" and trail.effect=="gravity_well") or
             (id=="trail_crown" and trail.effect=="captured_pieces") or
             (id=="toybox_loose_threads" and trail.effect=="loose_threads") or
             (id=="toybox_snap_attack" and trail.effect=="snap_attack") or
             (id=="toybox_rush_hour" and trail.effect=="rush_hour"))'''),
     ],
     'Looks': [
-        ('#cfg.skins == 44 and #cfg.trails == 34', '#cfg.skins == 50 and #cfg.trails == 39'),
+        ('#cfg.skins == 44 and #cfg.trails == 34', '#cfg.skins == 50 and #cfg.trails == 40'),
         ('local prices = cfg.tiers[item.tier] or {}', 'local prices = if item.passStage or item.achievement then {} else cfg.tiers[item.tier] or {}'),
         ('if entry.tier == "secret" then {} else', 'if entry.tier == "secret" or item.passStage or item.achievement then {} else'),
         ('local slot = entry.card', '''local slot = entry.card
                 local item=assert(Looks.item(entry.id))
                 if item.achievement then
                     assert(not item.sold and not slot)
-                    assert((item.id=="trail_crown" and item.achievement=="crown_rush") or
+                    assert((item.id=="trail_nova" and item.achievement=="nova_rush") or
+                        (item.id=="trail_crown" and item.achievement=="crown_rush") or
                         (item.id=="trail_ink" and item.achievement=="ink_rush") or
                         (item.id=="skin_ink" and item.achievement=="ink_legend") or
                         (item.id=="skin_nova" and item.achievement=="nova_legend") or
@@ -65,7 +67,7 @@ CHANGES = {
         ('local purchase = if item.sold then id else assert(bundles[id], id)', '''local p
             if item.achievement then
                 p=fresh(60000000)
-                assert((id=="trail_ink" or id=="trail_crown") and not Looks.owns(p,id))
+                assert((id=="trail_ink" or id=="trail_crown" or id=="trail_nova") and not Looks.owns(p,id))
                 p.extensions={awards={earned={[item.achievement]=true},counts={},wear=""}}
                 require(game.ReplicatedStorage.FlyFightPaper.Trial.Achievements).restoreLooks(p)
                 assert(Looks.owns(p,id))

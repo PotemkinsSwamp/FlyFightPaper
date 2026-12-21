@@ -1,5 +1,9 @@
 # Fold effects in ThreeMaps
 
+## Singularity
+
+[Singularity](Singularity.luau) borrows the Event Horizon rings and core. It banks the lens toward the viewer, checks the available space, draws the existing victim copy into the centre and snaps the disk down to a point before the shock ring. Camera impact and colour changes belong only to the local victim. The common effect budget, replay, fold ownership and cleanup rules apply. Try TEST > Test Singularity in ThreeMaps.
+
 [Stuffing Burst reference](../concepts/stuffing-burst.png) | [Live checks](../../../docs/playtests/2026-12-17-stuffing-burst.md) | [Ownership and camera choice](../../../docs/decisions/2026-12-17-fold-effects.md)
 
 For the illustrated cards and how to reprint one, see [Looks](../looks/README.md#card-art).

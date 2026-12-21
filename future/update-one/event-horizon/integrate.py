@@ -12,17 +12,23 @@ def apply(raw):
     tag=b'<string name="Name">EventHorizon</string>'
     if tag in raw:
         i=raw.rindex(b'<Item class="ModuleScript"',0,raw.index(tag))
-        assert i<end and raw[i:end].count(b'<Item class="ModuleScript"')==1
+        assert i<end and raw[i:end].count(b'<Item class="ModuleScript"') in (1,3)
         assert b'<string name="Name">HorizonParts</string>' in raw[i:end]
         raw=raw[:i]+raw[end:]
         end=i
     motion=(HERE/'Flight.luau').read_text(encoding="utf8")
     assert ']]>' not in motion
     parts=runpy.run_path(str(HERE/'build.py'))['template']()
+    def child(path):
+        text=path.read_text(encoding="utf8")
+        assert ']]>' not in text
+        return (f'<Item class="ModuleScript" referent="Nova{path.stem}"><Properties><string name="Name">{path.stem}</string>'
+                '<ProtectedString name="Source"><![CDATA['+text+']]></ProtectedString></Properties></Item>')
+    effects=child(HERE/'GravityWell.luau')+child(HERE.parent/'fold-effects/Singularity.luau')
     data=('<Item class="ModuleScript" referent="NovaSkin"><Properties><string name="Name">EventHorizon</string>'
           '<ProtectedString name="Source"><![CDATA['+motion+']]></ProtectedString></Properties>'
           '<Item class="Folder" referent="HorizonParts"><Properties><string name="Name">HorizonParts</string>'
-          '</Properties>'+parts+'</Item></Item>').encode()
+          '</Properties>'+parts+'</Item>'+effects+'</Item>').encode()
     raw=raw[:end]+data+raw[end:]
     def patch(name,marker,edits):
         nonlocal raw
@@ -97,4 +103,73 @@ def apply(raw):
         return
     end
     local print=printIndex[item.id]''')])
+    patch('LooksRules','achievement="nova_rush"',[(freeze,'''    nova.matchingTrail="trail_nova"
+    local well={id="trail_nova",name="Gravity Well",kind="trail",tier="legendary",
+        sold=false,source="Starbreaker",achievement="nova_rush"}
+    assert(not byID[well.id])
+    table.insert(raw.trails,{id=well.id,name=well.name,tier=well.tier,sold=false})
+    byID[well.id]=well
+'''+freeze)])
+    row='        ["trail_crown"]=JSONTypes.map({'
+    patch('Trails','["trail_nova"]=',[
+        (row,'        ["trail_nova"]=JSONTypes.map({["effect"]="gravity_well",["pieces"]=JSONTypes.array({})}),\n'+row)])
+    patch('LegendaryTrailEffects','GravityWell).start',[
+        ('    if kind=="captured_pieces" then','''    if kind=="gravity_well" then
+        require(game.ReplicatedStorage.FlyFightPaper.Trial.EventHorizon.GravityWell).start(s,plane)
+        return s
+    end
+    if kind=="captured_pieces" then'''),
+        ('    if s.drawCaptured then','''    if s.drawGravity then
+        if not skipDecorativePose(s,now,frame) then s.drawGravity(now,frame,past) end
+        return
+    end
+    if s.drawCaptured then''')])
+    patch('HangarTrailPreview','trail.effect=="gravity_well"',[
+        ('if trail.effect=="captured_pieces"', 'if trail.effect=="gravity_well" or trail.effect=="captured_pieces"')])
+    patch('HangarCustomize','name="Singularity"',[
+        ('    {id="royal_stamp",name=', '''    {id="singularity",name="Singularity",source="Gravity Breaker",note="A black hole swallows the plane and bursts."},
+    {id="royal_stamp",name='''),
+        ('    if item.id=="skin_nova" and not mystery then','''    if (item.id=="trail_nova" or item.id=="singularity") and not mystery then
+        require(Root.Trial.EventHorizon.GravityWell).icon(card,item.id=="singularity")
+        return
+    end
+    if item.id=="skin_nova" and not mystery then'''),
+        ('            if selected.achievement=="crown_rush" then','''            if selected.achievement=="nova_rush" then
+                note="Pair with Event Horizon to reverse gravity at eight folds."
+            elseif selected.achievement=="crown_rush" then'''),
+        ('        elseif selected.achievement=="nova_legend" then','''        elseif selected.achievement=="nova_rush" then
+            label="Earn Starbreaker"
+            note="Finish 500 matches. Get a 5-fold streak in 50 of them."
+        elseif selected.achievement=="nova_legend" then'''),
+        ('        if chosen=="skin_crown" then','''        if chosen=="skin_nova" then
+            note=if owned then "Includes Singularity. Choose it in Fold Effects." else "1,000 matches, 150 with an 8-fold streak. Includes Singularity."
+        elseif chosen=="skin_crown" then''')])
+    patch('PlaneDeaths','factories.singularity=',[
+        ('local factories={}', '''local factories={}
+factories.singularity=function(props)
+    return require(Root.Trial.EventHorizon.Singularity)(props,Root,myId,solid,remains,script.Parent)
+end'''),
+        ('local stop=if id=="royal_stamp"', 'local stop=if id=="singularity" then 2.50 elseif id=="royal_stamp"'),
+        ('if (id=="royal_stamp" or','if (id=="singularity" or id=="royal_stamp" or'),
+        ('time=if id=="royal_stamp"','time=if id=="singularity" then .54 elseif id=="royal_stamp"'),
+        ('            elseif id=="royal_stamp" then','''            elseif id=="singularity" then
+                at=run.focus
+                dist=span*.84*(1-a)+16*a
+                tilt=-.40
+            elseif id=="royal_stamp" then''')])
+    patch('ChaseCamera','plane:GetAttribute("FoldFinish")=="singularity"',[
+        ('            if plane:GetAttribute("FoldFinish")=="royal_stamp" then','''            if plane:GetAttribute("FoldFinish")=="singularity" then
+                local age=os.clock()-burst
+                local pull=math.clamp(age/1.42,0,1)^2
+                local shock=math.clamp((age-1.46)/.41,0,1)
+                local narrow=math.max(1,1.45*camera.ViewportSize.Y/math.max(camera.ViewportSize.X,1))
+                distance=(25-5*pull+10*shock)*narrow
+                height=6+pull*2
+            elseif plane:GetAttribute("FoldFinish")=="royal_stamp" then''')])
+    patch('RoundRuntime','value=="singularity"',[
+        ('local testing=(value=="royal"', 'local testing=(value=="singularity" or value=="royal"'),
+        ('bot.testFold=testing and (value=="royal"', 'bot.testFold=testing and (value=="singularity" and "singularity" or value=="royal"')])
+    patch('DevTools','Test Singularity',[
+        ('            { "Test Royal Stamp",','''            { "Test Singularity", function() round("devFoldMe","singularity") end, studio=true, close=true },
+            { "Test Royal Stamp",''')])
     return raw

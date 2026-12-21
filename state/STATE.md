@@ -2,7 +2,7 @@
 
 ## Since Alan last checked
 
-- [Event Horizon](../future/update-one/event-horizon/README.md) uses registered Roblox assets in ThreeMaps. The wing sheen and circulating light are ready for review. [Royal Stamp and the three Looks prints](../docs/playtests/2026-12-20-checkmate.md#royal-stamp) are approved and verified.
+- [Event Horizon](../future/update-one/event-horizon/README.md) uses registered Roblox assets in ThreeMaps. The moving finish is approved. Gravity Well and Singularity are ready to try in FlightTest. [Royal Stamp and the three Looks prints](../docs/playtests/2026-12-20-checkmate.md#royal-stamp) are approved and verified.
 
 - [Checkmate](../docs/playtests/2026-12-20-checkmate.md#desk-replay-and-fin-roots) is saved with integrated fin roots, a green lift and a short exhaust burst. The [longer hover and traveling board wave](../docs/playtests/2026-12-20-checkmate.md#longer-queen-slam) are approved. [Standalone trail checks](../docs/playtests/2026-12-20-checkmate.md#standalone-trail) passed. The [uploaded model and finish](../docs/playtests/2026-12-20-checkmate.md#approved-asset-check) passed the saved asset check. The latest pre-beta changes are ahead of the saved comparison again. Keep these changes separate until the next refresh.
 
@@ -30,7 +30,7 @@
 
 ## Waiting on Alan
 
-- Try [Event Horizon](../docs/playtests/2026-12-20-event-horizon.md) on Loadout 1. Use V and right-drag to check the finish. Press J or TEST > Test 8-fold streak. Repeat during the buildup to jump to eight, then again to return to real play.
+- Try [Event Horizon](../docs/playtests/2026-12-20-event-horizon.md) on Loadout 1. Use V and right-drag to check the finish. Press J or TEST > Test 8-fold streak. Repeat during flight to jump to the planet recall. Try Test Singularity to see the fold.
 
 - Try the plane clipboard and the reward marker at your desk on a phone. Confirm the weekly deal in Shop matches Looks.
 - Try the three maps and watch the desk return, winner announcement and handoff into the next room. Compare the lab entrance and the return to Snow Day.

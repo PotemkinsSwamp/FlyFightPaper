@@ -40,3 +40,11 @@ Alloy.png is now approved, registered and bound in the reopened 12-plane test. F
 [Orbit checks](../../future/update-one/OrbitChecks.luau) passed on the parked plane. The TEST button started the sequence and J skipped to full then restored the real streak. In flight with one credited fold, J reached 4.80 diameter and six lit ridges and returned to one lit ridge at 3.72. The real fold counter stayed at one. The server progression checks and 60 shop, trail and weekly deal checks passed.
 
 The saved export passed the static asset checks, comparison with the pinned input and repeat build. The full checkpoint against newer pre-beta sources remains blocked by unrelated script, test and configuration changes. No pre-beta changes were imported in this pass.
+
+## Gravity Well and Singularity
+
+Played muted ThreeMaps with 12 planes. In the first chase view the cloud hid the fuselage. Retested in the Lab at 1633 by 751 after lowering the wake and adjusting the plume density with viewing angle. Compared the side, chase, ring and crash views and opened the three Looks tabs. The thumbnails use temporary renders. The Looks trail preview uses translucent parts for the nebula.
+
+During the in-flight dev replay the farthest planet moved from 40.6 studs out to zero by 1.41 seconds. The first crest passed 6, 24 and 36 studs by 1.83, 2.54 and 3.05 seconds. [Wake checks](../../future/update-one/event-horizon/WakeChecks.luau) exercised the actual client modules with a disposable model. Starting charged, crossing eight, scoring nine, re-emission, a different skin and collision flags passed. An eight-fold run against live opponents remains untested.
+
+A bot applied Singularity to the test plane. The collapse darkened the view before impact, flashed near 1.49 seconds and released the grade and prop group with the completion flag set by 2.86 seconds. Checked the selected effect in the binder. The 60 Looks, trail and deal checks, progression and [signature tests](../../future/update-one/looks/SignatureChecks.luau) passed, including trail-only, previous unlocks, rejoin and choosing Classic. The saved file passed asset checks and a repeat build against the pinned source. The separate newer pre-beta inputs still differ.

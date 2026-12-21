@@ -34,13 +34,13 @@ A.rows={
         task="Planes folded",key="careerFolds",goal=2500,feat="Matches with 10+ folds",stat="tenFolds",times=25},
     {id="crown_rush",title="Crown Chaser",prize="trail_crown",item="Captured Pieces",place="Trail",look=true,
         task="Matches won",key="careerWins",goal=150,feat="Free-for-all wins",stat="ffaWins",times=25},
-    {id="nova_rush",title="Starbreaker",prize="trail_nova",item="Supernova",place="Trail",
+    {id="nova_rush",title="Starbreaker",prize="trail_nova",item="Gravity Well",place="Trail",look=true,
         task="Matches finished",key="careerMatches",goal=500,feat="Matches with a 5-fold streak",stat="streakFive",times=50},
     {id="ink_legend",title="Eclipse Reaper",prize="skin_ink",item="Paper Shredder",place="Skin",look=true,fold="Cut to Pieces",
         task="Planes folded",key="careerFolds",goal=5000,feat="Matches with 15+ folds",stat="fifteenFolds",times=75},
     {id="crown_legend",title="Grandmaster",prize="skin_crown",item="Checkmate",place="Skin",look=true,fold="Royal Stamp",
         task="Matches won",key="careerWins",goal=300,feat="Free-for-all wins",stat="ffaWins",times=75},
-    {id="nova_legend",title="Gravity Breaker",prize="skin_nova",item="Event Horizon",place="Skin",look=true,
+    {id="nova_legend",title="Gravity Breaker",prize="skin_nova",item="Event Horizon",place="Skin",look=true,fold="Singularity",
         task="Matches finished",key="careerMatches",goal=1000,feat="Matches with an 8-fold streak",stat="streakEight",times=150},
     -- Show each title by name. Keep the exact rule behind its clue.
     {id="snack",title="Gerbil Snack",task="Caught by the gerbil",hint="Mind the little paws",key="gerbilCaught",goal=1,group=1},
@@ -184,7 +184,11 @@ end
 function A.restoreLooks(p)
     local a=record(p)
     if not a or not p.looks then return end
-    if a.earned.nova_legend then p.looks.owned.skin_nova=true end
+    if a.earned.nova_legend then
+        p.looks.owned.skin_nova=true
+        a.earned.nova_rush=true
+    end
+    if a.earned.nova_rush then p.looks.owned.trail_nova=true end
     if a.earned.crown_legend then
         p.looks.owned.skin_crown=true
         a.earned.crown_rush=true

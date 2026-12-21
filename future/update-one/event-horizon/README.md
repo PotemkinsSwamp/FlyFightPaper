@@ -2,7 +2,7 @@
 
 ## Where it stands
 
-Alan selected [option B](concept.png) for the Supernova achievement set. The [measured skin](measure.pdf) uses the approved Roblox geometry and colour sheet in ThreeMaps. [Gravity Breaker](../Achievements.luau) grants it to new and existing earners. A separate Gravity Well trail is still pending. See the [rear profile correction](../../../docs/decisions/2026-12-20-event-horizon.md) and [FlightTest checks](../../../docs/playtests/2026-12-20-event-horizon.md).
+Alan selected [option B](concept.png) for the Supernova achievement set. The [measured skin](measure.pdf) uses the approved Roblox geometry and colour sheet in ThreeMaps. [Gravity Breaker](../Achievements.luau) grants it to new and existing earners. Starbreaker now unlocks Gravity Well. Gravity Breaker also includes the [Singularity fold](../fold-effects/README.md#singularity). See the [rear profile correction](../../../docs/decisions/2026-12-20-event-horizon.md) and [FlightTest checks](../../../docs/playtests/2026-12-20-event-horizon.md).
 
 ## Art and scale
 
@@ -29,6 +29,12 @@ All five parts use the [registered model](../assets/registry.json) with a new la
 ## Moving finish
 
 The existing Chrome shine and Holographic glint slide over the top and underside using the Rare skin motion rules. Two lights spiral in from the disk edge, pass over the arch and spill back out in different phases. The arch turns about the centre of the sphere. The clock speeds up with charge. All guide points are relative to the core, so banking cannot pull them into a long trail. Outside 145 studs the finer layers and lights switch off and ring motion updates more slowly.
+
+## Gravity Well
+
+[Gravity Well](GravityWell.luau) follows the plane's last 41 studs of flight. The four worlds reuse the classroom Jupiter with different colours. Stars, rocks, two streams and purple dust turn with the wake. The wake narrows and sinks when seen from directly behind to keep the sightline clear. The Looks preview uses solid mist shapes where the viewport cannot draw particles.
+
+An active Event Horizon crossing eight folds recalls the planets. They spiral back from their current positions, disappear in a short pinch of light, then three crests run along the flight path. New planets start at the nozzle. Other skins keep the ordinary trail. Press J twice during flight in the local dev account to go straight to the recall. Scores and unlocks do not change.
 
 ## Checks
 

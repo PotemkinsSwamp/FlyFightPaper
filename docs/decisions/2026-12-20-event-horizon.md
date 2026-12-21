@@ -9,3 +9,5 @@ Alan rejected the painted prototype and asked to review a [new untextured airfra
 Alan accepted the rebuilt shape. Use the smooth metallic finish in the concept. Keep the galaxy pattern subdued so the folds and pearl panels remain visible.
 
 Alan approved the static finish. Use motion like the Rare skins, with light passing from the disk over a moving arch and back out. Keep a dedicated dev control for previewing the streak.
+
+Alan approved the moving skin. Keep the orbiting planets and purple plume. At awakening, pull the planets back into the exhaust and let the collapse send a wave along the wake. The signature fold should swallow the victim in a black hole. The FlightTest name for that effect is Singularity.

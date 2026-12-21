@@ -123,7 +123,7 @@
     "Desk vote, transition, map telemetry, career goals, pass rewards and bonuses": {
       "server/RoundRuntime": [
         "b9c3ceebadf48bcf25106c79193f3a0368045ba0e48d2d21598f9de62a647bd0",
-        "1905c9c690cea7f4706205382b94089537d6aae6124dd13bc73e9bb2cfb8080a",
+        "e005fdee320a72f38d710473f3dae7e37b79fa718b114e538f4ade23fb54e303",
         "ModuleScript"
       ],
       "server/VoteRings": [
@@ -216,7 +216,7 @@
     "Season skins, material support, paired trails and legendary animation": {
       "shared/LooksRules": [
         "f754c914e76c3332038f75ae00c4d17b4704fd33226ac33c9a195003c4969181",
-        "148ac9a4af90ff0c75e794e7c14cb8729cd982d6e66302260ce7fc2dd15c33f9",
+        "e26b5d6506f167040b63a761cd5eb6952149e0a44d8fa6f81ae1c466e46a03ed",
         "ModuleScript"
       ],
       "shared/SkinFit": [
@@ -231,7 +231,7 @@
       ],
       "generated/Trails": [
         "c612950cece0c9f3289a32cf2aab2dec6d0fd297a5199ec7ed870ad7fe5a0146",
-        "ac37309de13dbd23d9a491db4d278e57a2604fe51073df217e10d7bc7248ee61",
+        "1d8b9061a026134bba64d755a4fef838b76d847e63dcb38daa360e690ea0ee2e",
         "ModuleScript"
       ],
       "client/AccessoryPrint": [
@@ -241,7 +241,7 @@
       ],
       "client/LegendaryTrailEffects": [
         "8761973c85feaf778ad5aa4436d683cd10d7d28ab151d249dc081dfd175a0465",
-        "4ef11223cd5456f7f859af812cfa6fe9796672143a0dd72fd970a472c0358612",
+        "5db70f0a3cdd05d8d441e6c15c449b5b2209fcbb504ae841d9992b66634f1587",
         "ModuleScript"
       ],
       "client/MythicalTrailEffects": [
@@ -278,7 +278,7 @@
     "Chase orbit, weather, input and active fold camera": {
       "client/ChaseCamera": [
         "04ba26042f8aae0db846578d62ffc208e25a8c1c4c2b8d9f6dc19bb79c71c305",
-        "b08c70cee155d5a0a1c5f785513c605333035af4efc111f7f57b0337f9fb0975",
+        "d4abd489aca2b98543c70d78a933a8dad3e8fb95abaf35a3b15ef4f0c5cbb74a",
         "ModuleScript"
       ],
       "client/CombatController": [
@@ -332,12 +332,12 @@
       ],
       "client/HangarCustomize": [
         "6cb6c3d8c497b6a508bfa1d2911604ef08ec3ff2a33a0d4fb997f162cc0531ee",
-        "177a2752e2f1c497b8ab8f08e5f159cfcada34d10cda3bfc62dc3f0867c60641",
+        "6e5ed28cf44fe45f1552fdef577a231b337fdb66af79ca89e6fe578f4205d7c9",
         "ModuleScript"
       ],
       "client/HangarTrailPreview": [
         "180003c1244958295b75fc0179ad302a0eb75e9595ffc9d6a3a61d420d6a7ead",
-        "cc25cae325af50024a235af3389b587b158426af6030c86bea2d973e39624a85",
+        "2c87783ecfb052598c6992d39841baa2f1f8b549c1cfecd7504d0de97f5685c3",
         "ModuleScript"
       ],
       "client/HangarWalls": [
@@ -398,7 +398,7 @@
     "Signature folds, camera, attribution and replay": {
       "client/PlaneDeaths": [
         "b8dcfb65d3ab4ca9b5bff734ccf369666c10885147bd2f51541c0ccbdd60e6fb",
-        "fe189b5e36e9843fb64ca3f5906b3fecebf46e698de61a1d965202b10eea26cd",
+        "091801927016147d53037814fba4d594c1607fa75293ad0fc39f2bb3b4015961",
         "ModuleScript"
       ],
       "client/FoldCam": [
@@ -685,7 +685,7 @@
       ],
       "trial/Achievements": [
         null,
-        "aa262732936ee3dbff338fca8574162b2f93673dfcb302f89f1c7fb70e8bb572",
+        "3620a8cf88a228fb3076828aa3f1ebe090b4cbd6245381fa03d8cb9a17c37cb9",
         "ModuleScript"
       ],
       "trial/PassCatalogue": [
@@ -695,7 +695,7 @@
       ],
       "trial/FlightPass": [
         null,
-        "03c30eff83f55ba2103576606241a5be492e022e9abb1f99ee295a0e6fccec7a",
+        "7ed7bba9c2af93e6d6588927d54efb164c61676d07317e10bde0edfd8a43429d",
         "ModuleScript"
       ],
       "trial/PassTitles": [
@@ -866,7 +866,7 @@
     "Studio controls for orbit, room travel and seasonal previews": {
       "client/DevTools": [
         "99b30f6e962ea2a4d91546394c8967b2bdcd3e1c2a92208981d5c74f8fb339a7",
-        "1e04bf769bda9dbaff29e78f3ac0d953895548a5840a5aae03575b4dfd02dd4b",
+        "d25ad69f71773913d623583c1191cefd0166f9b17d9b87a4d94f04cc3d957ef9",
         "ModuleScript"
       ]
     },
@@ -885,7 +885,19 @@
     "Event Horizon and eight-fold streak": {
       "trial/EventHorizon": [
         null,
-        "181618704b5136eab4555654dce262cf201fd179bc8d316cee762355768ce9b0",
+        "ed68178e0d3ab0995d3c0bc75b01b5972335d5d2f23a2bd5faaafcc2b55fe1c2",
+        "ModuleScript"
+      ]
+    },
+    "Gravity Well and Singularity": {
+      "trial/EventHorizon/GravityWell": [
+        null,
+        "340f4ef3bfa0236b9e82e67228c41693cc2a4207ab2c2f6d6abc8bb62fd03005",
+        "ModuleScript"
+      ],
+      "trial/EventHorizon/Singularity": [
+        null,
+        "65c9af7de819aa49aa9d9017f0a158075b816a8efa447c93aff6d3fd959a75bc",
         "ModuleScript"
       ]
     }
@@ -932,5 +944,5 @@
     "default.project.json": "8645372fde9846e757d207f4be1c3f0abf700ea9cdd924f850eb6ac8e26eceba",
     "serve.project.json": "777d1b93e5452a8cc8a212aeef4bd4a1d600b1d9c3f1eff82a492bed66aece42"
   },
-  "layout": "d5b02e66bdfa7132a8b6cfac6b5f45a58d8c2e833406431daf147aa8b9664ee3"
+  "layout": "befa80351086cabeed54bfd47b5e5af3e6e88f67c4558f558c4515b4d2a50235"
 }

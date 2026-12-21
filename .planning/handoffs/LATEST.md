@@ -1,6 +1,8 @@
 # Latest FlyFightPaper handoffs
 
-START HERE for [Event Horizon motion](handoff-2026-12-20-update-one-lane-horizon-motion.md).
+START HERE for [Gravity Well and Singularity](handoff-2026-12-20-update-one-lane-gravity-well.md).
+
+Previous [Event Horizon motion](handoff-2026-12-20-update-one-lane-horizon-motion.md).
 
 Previous [Event Horizon metallic finish](handoff-2026-12-20-update-one-lane-horizon-finish.md).
 

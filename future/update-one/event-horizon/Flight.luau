@@ -79,6 +79,9 @@ local function illuminate(s,index)
 end
 local function charge(s,level,now)
     if s.level==level then return end
+    -- An already charged skin can appear on equip or stream-in. Only play
+    -- the recall on a crossing. A ninth fold must not interrupt the wave.
+    s.awake=if s.level and level==8 then now else nil
     s.from=s.a
     s.target=if level==8 then 1 else level*.088
     s.start=now
@@ -350,6 +353,10 @@ local function rotate(s,now)
         s.nextShine=now+1/30
         sheen(s)
     end
+end
+function Nova.awakening(model)
+    local state=live[model]
+    return state and state.awake
 end
 function Nova.step()
     if not next(live) then return end

@@ -97,6 +97,21 @@ return function()
     existingQueen.looks.owned.skin_crown=true
     attach(existingQueen)
     assert(pass.ownsFold(record.Data,royal) and pass.foldEffect(record.Data)=="classic")
+    local nova=schema.defaults(catalog)
+    nova.extensions={awards={counts={},earned={nova_rush=true},wear=""}}
+    attach(nova)
+    assert(looks.owns(record.Data,"trail_nova") and not looks.owns(record.Data,"skin_nova"))
+    choose("singularity","effect_locked")
+    nova.extensions.awards.earned={nova_legend=true}
+    attach(nova)
+    assert(looks.owns(record.Data,"skin_nova") and looks.owns(record.Data,"trail_nova"))
+    assert(pass.foldEffect(record.Data)=="classic")
+    choose("singularity")
+    send({kind="lookWear",slot="trail",lookID="trail_nova",planes={"loadout1"}})
+    attach(record.Data)
+    assert(pass.foldEffect(record.Data)=="singularity")
+    choose("classic")
+    assert(record.Data.looks.worn.loadout1.trail=="trail_nova")
     local fresh=schema.defaults(catalog)
     fresh.chests.stock.golden_star=2
     attach(fresh)
@@ -135,5 +150,5 @@ return function()
     assert(not pass.ownsFold({looks={owned={spirit_wake=true,toybox_wind_up_rex=true}}},"soul_snare"))
     assert(pass.foldEffect({extensions={foldChoice="oof"}})=="classic")
     store:detach(id)
-    return "Checkmate, Shredder, standalone effects, Classic, 8 existing + 8 new, rejoin, chest, duplicate, loadout, season rollover, pass and locked choices OK"
+    return "Event Horizon, Checkmate, Shredder, standalone effects, Classic, 8 existing + 8 new, rejoin, chest, duplicate, loadout, season rollover, pass and locked choices OK"
 end
