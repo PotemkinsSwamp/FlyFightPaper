@@ -14,4 +14,26 @@
 - **A beginner who came for a friend** is told "we recommend playing one beginner match to learn the game before joining other players", with two buttons: join the friend anyway, or play the beginner match. The message shows in the friend's server as they arrive (Alan: "show the message in the friend's server"), so joining the friend needs no second trip; the beginner match moves them. A beginner who came alone gets no message.
 - **A beginner graduates after 2 matches**, not 5 (`rookie_qualifying_matches`). Saves already counting up to 5 must stay valid when the number drops.
 
+## Built (2026-12-20, not published)
+How the rooms work now is on the [tutorial page](../systems/tutorial.md) ("Rooms: the matchmaking mix"). My own calls
+inside it, for Alan to reverse: a beginner whom Roblox's matchmaking puts beside a friend (Friends weight 40) is asked
+too, as if they had followed them; the question only comes before a beginner's first counted match ("one beginner
+match"); after that match counts, the next round or Play takes them back to the friend, so nobody is stranded with bots.
+
+## Creator Hub settings (waiting on Alan's go; after the publish, as the new code reads them)
+1. **Deletion template first** (Configurations > Data stores manager > RTBF Deletion): Standard Key, data store
+   `MatchLevel`, key `{UserId}`. The game writes each player's highest level there (key = account number, value = the
+   level), the plain kind of store Roblox's matchmaking can read; the ordered `HighestLevel` may not be readable by it.
+2. **Attribute** (Configurations > Custom matchmaking > Attributes > Create Attribute): Player Attribute, name `Level`,
+   Number, default 1, data store `MatchLevel`, key template `{UserId}`, value path empty (the value is the number
+   itself), scope empty (global).
+3. **Configuration** (same page > Configuration > Create Configuration), name "Fly Fight mix": Add Custom Signal
+   "Experience": player numerical, attribute `Level`, aggregation Average, compared with the joining player, max
+   relevant difference 20 levels (my number: 20 or more apart scores 0). Weights: Friends 40, Experience 10, Latency 6,
+   Voice Chat 5, Device Type 5, Occupancy 3, Text Chat 3, Language 2, Age 1, Play History 0 (Experience does its job).
+   Apply it to the First Fold place.
+- Can't be tried in Studio. A live test with a second person proves it; until players have played the new version
+  their level reads as 1. Not yet known: whether Roblox's scoring also picks the server when we send a graduate from
+  their own room to a public one (the move asks for "any public server"); the live test shows it.
+
 Back to [decisions](README.md)

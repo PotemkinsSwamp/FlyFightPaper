@@ -26,6 +26,17 @@ function Spec.run()
 		Board.new({ Wins = store }, true):set(player, { Wins = 50 }) -- Studio (read only): never written
 		assert(rows["42"] == 9 and seen.Wins == 50)
 	end)
+	test("the level also goes to the plain MatchLevel store Roblox's matchmaking reads, once per change", function()
+		local rows, writes = {}, 0
+		local plain = {}
+		function plain:UpdateAsync(key, apply) local new = apply(rows[key]); if new ~= nil then rows[key] = new; writes += 1 end end
+		local player = { UserId = 42, SetAttribute = function() end }
+		local board = Board.new({ MatchLevel = plain })
+		board:set(player, { Wins = 3, HighestLevel = 7 }); board:set(player, { Wins = 4, HighestLevel = 7 })
+		assert(rows["42"] == 7 and writes == 1)
+		board:set(player, { HighestLevel = 8 }); assert(rows["42"] == 8 and writes == 2)
+		Board.new({ MatchLevel = plain }, true):set(player, { HighestLevel = 30 }); assert(rows["42"] == 8) -- (Studio: never)
+	end)
 	test("the board reads each store's top rows with names, keeps the last read when one is refused, and sets places", function()
 		local function store(values) -- an ordered store, highest first
 			local s = { refuse = false }

@@ -22,24 +22,32 @@ function Board.new(stores, readOnly)
 	return setmetatable({ stores = stores or {}, readOnly = readOnly, sent = setmetatable({}, { __mode = "k" }), lists = {}, names = {} }, Board)
 end
 
+local function keep(self, player, sent, name, n)
+	local store = self.stores[name]
+	if not store or self.readOnly or n == nil or sent[name] == n then return end
+	sent[name] = n
+	task.spawn(function() -- a refused write is tried again at the next change of the save
+		local ok = pcall(store.UpdateAsync, store, tostring(player.UserId), function(old)
+			if type(old) == "number" and old >= n then return nil end
+			return n
+		end)
+		if not ok then sent[name] = nil end
+	end)
+end
 -- numbers: name -> whole number.
 function Board:set(player, numbers)
 	local sent = self.sent[player] or {}
 	self.sent[player] = sent
 	for _, name in Board.NAMES do
-		local n, store = numbers[name], self.stores[name]
+		local n = numbers[name]
 		player:SetAttribute(name, n)
 		if self.lists[name] then player:SetAttribute(name .. "Place", TopPilots.place(self.lists[name], n or 0)) end
-		if not store or self.readOnly or sent[name] == n then continue end
-		sent[name] = n
-		task.spawn(function() -- a refused write is tried again at the next change of the save
-			local ok = pcall(store.UpdateAsync, store, tostring(player.UserId), function(old)
-				if type(old) == "number" and old >= n then return nil end
-				return n
-			end)
-			if not ok then sent[name] = nil end
-		end)
+		keep(self, player, sent, name, n)
 	end
+	-- The level once more, in stores.MatchLevel: a plain data store, the kind Roblox's custom matchmaking reads (its
+	-- Experience signal, key {UserId}; docs/decisions/2026-12-20-matchmaking-mix.md). Deleted on request by its own
+	-- Standard Key template {UserId}.
+	keep(self, player, sent, "MatchLevel", numbers.HighestLevel)
 end
 
 -- Pretend rows for Studio: name, then each column's number (Wins, Folds, PaperEarned, HighestLevel), highest first.
