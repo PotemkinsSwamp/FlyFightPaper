@@ -5,7 +5,7 @@ The game should run at a steady 60 frames per second with 12 planes in the match
 Play should start in seconds, not minutes.
 
 ## Where it stands (2026-12-21)
-**Speed fixes 2 to 4 are built (2026-12-21; in First Fold's code, not published; 1,101 tests pass).** The same match flown twice on Alan's quiet PC, today's code against yesterday's (which already had the faster trails), Studio in front, top graphics, 2177x871:
+**Speed fixes 2 to 4 are live (2026-12-21, version 2360; 1,101 tests pass).** The same match flown twice on Alan's quiet PC, today's code against yesterday's (which already had the faster trails), Studio in front, top graphics, 2177x871:
 
 | 12 planes | Yesterday | Now | Slowest 5% yesterday | now |
 |---|---:|---:|---:|---:|

@@ -3,6 +3,7 @@
 One note per time Alan played the game, newest first: what he said, and what changed because of it. Alan's word is
 final on these.
 
+- [2026-12-21 A tester on an old Mac: 53 to 58 frames a second with dips to 16, before the speed fixes](2026-12-21-a-tester-on-an-old-mac.md)
 - [2026-12-20 Alan's first look at live 2340: on a phone, Boost, Lift and Health cover the view](2026-12-20-live-2340-first-look.md)
 - [2026-12-20 Alan looks at the chalkboard leaderboard: our font in chalk, a solid board; "looks good"](2026-12-20-chalkboard-leaderboard.md)
 - [2026-12-20 A playtester's note: doubled street lamps, and a lamp crash that said "tree"](2026-12-20-a-testers-lamp-notes.md)
