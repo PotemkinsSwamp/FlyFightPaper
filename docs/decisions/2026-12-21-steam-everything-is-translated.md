@@ -17,5 +17,15 @@ Asked whether to redraw only the Training board without its painted English and 
 - This replaces the recommendation in the handoff of 2026-12-21 00:30 that the titles can stay.
 - The Roblox game is not part of this.
 
+## The drawn pictures stay for now (Alan, same day)
+41 of the 43 pictures were redrawn by Codex once per language (about 164 pictures). Alan asked why not one copy without words, with the text put
+on it. That would have been about 41 pictures, a quarter of the size on the disk, and a wrong word would be a line of text to change. Claude had
+not compared the two before ordering them all. His answer:
+
+> "All right, we'll leave them for now."
+
+Claude's advice, not his ruling: a new language or a changed picture gets one copy without words plus the game's own text; before release, look
+at switching the posters with many small words too (the pictures by language take 600 MB).
+
 ## Where it lives
 [Steam plan](../plan/STEAM-PLAN.md) (Languages row) and the [languages decision](2026-12-20-steam-numbers-and-languages-next-achievements-wait.md).
