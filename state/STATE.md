@@ -2,7 +2,7 @@
 
 ## Since Alan last checked
 
-- [Event Horizon](../future/update-one/event-horizon/README.md) has a flyable local draft with an animated vortex and swept fins. [Royal Stamp and the three Looks prints](../docs/playtests/2026-12-20-checkmate.md#royal-stamp) are approved and verified.
+- [Event Horizon](../future/update-one/event-horizon/README.md) has a revised upper finish, curved wing ridges, flared fin roots and moving reflections in local ThreeMaps. [Royal Stamp and the three Looks prints](../docs/playtests/2026-12-20-checkmate.md#royal-stamp) are approved and verified.
 
 - [Checkmate](../docs/playtests/2026-12-20-checkmate.md#desk-replay-and-fin-roots) is saved with integrated fin roots, a green lift and a short exhaust burst. The [longer hover and traveling board wave](../docs/playtests/2026-12-20-checkmate.md#longer-queen-slam) are approved. [Standalone trail checks](../docs/playtests/2026-12-20-checkmate.md#standalone-trail) passed. The [uploaded model and finish](../docs/playtests/2026-12-20-checkmate.md#approved-asset-check) passed the saved asset check. The latest pre-beta changes are ahead of the saved comparison again. Keep these changes separate until the next refresh.
 

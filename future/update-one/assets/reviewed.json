@@ -885,7 +885,7 @@
     "Event Horizon and eight-fold streak": {
       "trial/EventHorizon": [
         null,
-        "e6e92ab9a7bcdb7a761877f46385ab00f18f13cdd4f5892f6412cefb9da86fff",
+        "e16bcbfd86d06a5916978b38d3db560ea2ed00bd309ec3d23af94121ead0c358",
         "ModuleScript"
       ]
     }
@@ -932,5 +932,5 @@
     "default.project.json": "8645372fde9846e757d207f4be1c3f0abf700ea9cdd924f850eb6ac8e26eceba",
     "serve.project.json": "777d1b93e5452a8cc8a212aeef4bd4a1d600b1d9c3f1eff82a492bed66aece42"
   },
-  "layout": "4578ca25a78929316ec2024aaabec55b04c478b70a701c51b106f0bb3c000fb7"
+  "layout": "3abd4289716bf1f7bcfde2a395bbec7d2b6e1391b01f2072556845344a0c3354"
 }

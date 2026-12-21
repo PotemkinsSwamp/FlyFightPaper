@@ -2,15 +2,15 @@
 
 **Labels** kind=product | lane=update-one | branch=codex/update-one | areas=future/update-one/event-horizon
 
-**Time** 2026-12-20 19:53 -05:00
+**Time** 2026-12-20 20:08 -05:00
 
 ## STATE
 
-The [revised skin](../../future/update-one/event-horizon/README.md) is equipped in the existing muted ThreeMaps test account. Alan has yet to approve the curved rear and moving vortex.
+The [revised skin](../../future/update-one/event-horizon/README.md) is equipped in the existing muted ThreeMaps test account. Alan is reviewing the [upper finish](../../future/update-one/event-horizon/README.md#upper-finish) after the rear and vortex changes.
 
 ## NEXT ACTION + PLAN
 
-Let Alan inspect the desk, orbit and flight. On approval, register the mesh set and colour map through the normal checkpoint, switch the local references and verify after reopening. The matching trail is separate.
+Let Alan inspect the desk, orbit and flight. On approval, register the mesh set, colour map and scrolling glint texture through the normal checkpoint, switch the local references and verify after reopening. The matching trail is separate.
 
 ## DECISIONS & WHY
 

@@ -22,6 +22,18 @@ def check():
         assert np.allclose(np.ptp(v,axis=0),p['size'],atol=1e-5),k
         assert abs(np.linalg.norm(n,axis=1)-1).max()<1e-5
         bounds[k]=(v.min(0)+p['center'],v.max(0)+p['center'])
+        if k.startswith('Plate'):
+            # The light strip intersects the sloping deck and tapers at
+            # both ends. A block floating above the wing cannot pass.
+            x,y,z=(v+p['center']).T
+            height=y-.17+.51*(np.abs(x)-.8)/(span-.8)
+            assert -.025<height.min()<0 and .15<height.max()<.18
+            # The outer crescents turn back at their tips. Their farthest
+            # aft vertex is mid-curve, so use the longitudinal texture axis.
+            t=(uv[:,1]*1024-217)/197
+            for end in (0,.976):
+                h=height[np.isclose(t,end,atol=.001)]
+                assert len(h)>=3 and h.min()<0 and .01<h.max()<.02
     lo,hi=bounds['body']
     assert np.allclose([lo[2],hi[2],hi[0],lo[0],hi[1],lo[1]],[0,16.83,span,-span,1.9,-.62],atol=1e-6)
     for i in (1,3,5):

@@ -28,6 +28,7 @@ def atlas():
     low=cv2.imread(str(root/'underside.png'))
     def sample(mat,u,v):
         return cv2.remap(mat,u.astype('f'),v.astype('f'),cv2.INTER_CUBIC)
+    paint=runpy.run_path(str(root/'finish.py'))
     for rev in [0,1]:
         y,x=np.mgrid[:512,:810]
         z=(x-13)/55
@@ -42,26 +43,9 @@ def atlas():
             width=np.interp(wz,[0,115,300,477,700,1035],[0,30,96,180,310,526])
             fill=sample(low,626-width*np.clip(a/np.maximum(.05,edge),0,.982),31+wz)
         else:
-            u=94+np.minimum(z,zcap-.04)*scale
-            v=498.5-np.minimum(a,edge*.984)*lateral
-            fill=sample(top,u,v)
-            # The static wing passes under the movable lens. Continue the
-            # pearlescent inlay through its seat without printing a second orb.
-            mask=((u-751)/126)**2+((v-495)/81)**2<1.02
-            # Bridge the two ends of the pearl stroke at the same lateral
-            # level. Only the moving assembly supplies the visible halo.
-            ratio=np.clip((u-638)/223,0,1)
-            ref=sample(top,633+ratio*4,498.5-60*(a+.28))
-            far=sample(top,867+ratio*4,498.5-60*(a+.38))
-            mix=ref*(1-ratio[:,:,None])+far*ratio[:,:,None]
-            amount=np.clip((1.06-((u-751)/126)**2-((v-495)/81)**2)*3.6,0,1)
-            mix=fill+(mix-fill)*amount[:,:,None]
-            fill[mask]=mix[mask]
+            fill=paint['deck']((x-10)/47,(y-15)/64)
         tex[512*rev:512*(rev+1),:810]=fill
-    # Orthographic fin panel.
-    y,x=np.mgrid[:196,:200]
-    f=x/199; t=y/195
-    tex[:196,816:1016]=sample(top,934+110*f+t*(65+4*f),1134-3*f-t*(61+19*f))
+    paint['trim'](tex)
     y,x=np.mgrid[:196,:200]
     nx=(x-100)/96; ny=(y-98)/94
     r=np.hypot(nx,ny)
@@ -87,7 +71,7 @@ def atlas():
     glint=np.exp(-((v-.262-.045*np.sin(x/79))/.018)**2)
     edge=np.exp(-((v-.79)/.11)**2)
     tex[428:498,:604]=np.clip(hue*.22+[22,3,11]+shine[...,None]*[176,53,84]+
-        glint[...,None]*[180,145,155]+edge[...,None]*[86,15,51],0,255)
+        glint[...,None]*[180,145,155]+edge[...,None]*[86,15,51]+paint['spine'](x,v),0,255)
     tex[949:1019,:604]=sample(low,626-y*1.1,33+x*1114/603)
     # Directional bands with a hot inner filament and coloured outer falloff.
     y,x=np.mgrid[:162,:200]
@@ -102,27 +86,36 @@ def atlas():
     flare+=np.clip(np.sin(spiral*2),0,1)**10*.83
     tex[854:1016,816:1016]=np.clip(ramp*bright[...,None]+flare[...,None]*200,0,255)
     assert cv2.imwrite(str(out/'Spectrum.png'),tex)
+    # One seamless specular pass, native texture scroll along the two
+    # painted paths on each wing. Transparent beyond the edge of the foil.
+    y,x=np.mgrid[-1:1:64j,0:1:512j]
+    flare=np.exp(-((x-.68)/.035)**2)
+    run=np.exp(-((x-.64)/np.where(x<.64,.265,.062))**2)
+    opacity=run*(.53*np.exp(-5*y*y)+.82*np.exp(-140*y*y))
+    opacity+=flare*np.exp(-2.85*y*y)+.68*np.exp(-((x-.68)/.007)**2-1.5*y*y)
+    opacity+=.60*np.exp(-((y-.28)/.065)**2-((x-.35)/.117)**2)
+    white=np.full_like(x,255)
+    rgba=np.dstack([white,white,white,np.clip(opacity*255,0,255)]).astype('uint8')
+    assert cv2.imwrite(str(out/'Glint.png'),rgba)
 
 def uv(p,mat,n):
     x,h,z=p
-    if mat in ('plan','belly'):
-        return (13+55*min(13.45 if abs(x)<2.02 else 14.14,z),15+64*abs(x)+(512 if mat=='belly' else 0))
+    if mat=='plan':return (10+47*z,15+64*abs(x))
+    if mat=='belly':
+        return (13+55*min(13.45 if abs(x)<2.02 else 14.14,z),527+64*abs(x))
     if mat in ('keel','spine'):
         return (3+597*z/16.83,(951 if mat=='keel' else 430)+abs(x)*58)
     if isinstance(mat,tuple) and mat[0]=='lens':
         angle=np.arctan2(z-station,x)%(2*pi)
         if angle<.01 and mat[1]>.75:angle=2*pi
         return (819+193*angle/(2*pi),857+154*np.clip((np.hypot(x,z-station)-.7)/1.11,0,1))
-    if mat=='fin':
-        t=np.clip((h-.12)/1.76,0,1)
-        return (818+195*np.clip((z-13.8-1.03*t)/1.54,0,1),3+189*t)
     if mat=='core':
         return (916+96*n[0],298+94*n[1])
     if mat==7:mat=4
     line,t=mat if isinstance(mat,tuple) else (mat,.5+.49*x/(1.36 if mat in (3,4,5) else span))
     return (817+197*np.clip(t,0,1),432+line*64)
 
-def face(name,points,mat,normal):
+def face(name,points,mat,normal,coords=None):
     p=np.asarray(points,float)
     n=np.broadcast_to(normal,p.shape)
     for tri in [(0,1,2)]+([(0,2,3)] if len(p)==4 else []):
@@ -130,7 +123,7 @@ def face(name,points,mat,normal):
         cross=np.cross(b-a,c-a)
         assert np.linalg.norm(cross)>1e-9,(name,p)
         if np.dot(cross,n[list(tri)].mean(0))<0:tri=tri[::-1]
-        parts[name].append([(p[i],unit(n[i]),np.array(uv(p[i],mat,n[i]))/1024) for i in tri])
+        parts[name].append([(p[i],unit(n[i]),np.array(coords[i] if coords else uv(p[i],mat,n[i]))/1024) for i in tri])
 
 def strip(name,bottom,top,mat,axis):
     for i in range(len(top)):
@@ -173,34 +166,80 @@ def wing(d):
         [(589,310),(704,314),(755,395),(785,326),(677,260)],
         [(701,246),(800,280),(816,363),(866,273),(772,202)],
         [(798,189),(881,234),(879,317),(939,227),(872,143)]]):
-        pts=[]
-        for j in (0,2):
-            a,b,c=np.array(ctrl[j:j+3])
-            for t in np.linspace(0,1,10,endpoint=j==2):
-                u,v=(1-t)**2*a+2*t*(1-t)*b+t*t*c
-                pts.append(((498.5-v)/lateral,(u-94)/scale))
-        if not Polygon(pts).exterior.is_ccw:pts.reverse()
-        def gill(x,z,h):return point(x,z,.145+h)
-        panel('Plate'+str(2*i+(1 if d<0 else 2)),pts,gill,.155,'plan',0,[2,7])
+        # Sweep a raised rib from the printed leading edge into the deck.
+        # All four edges dip below the wing. No vertical wall or flat lid.
+        A,B,T,D,E=np.array(ctrl,float)
+        def section(u,t,h):
+            v=1-t
+            p=v*v*A+2*v*t*B+t*t*T
+            q=v*v*E+2*v*t*D+t*t*T
+            px,py=p+(q-p)*u
+            return point((498.5-py)/lateral,(px-94)/scale,.17+h)
+        spans=[0,.11,.28,.47,.66,.86,1.]
+        times=[0,.12,.27,.45,.62,.77,.89,.976]
+        grid=[]
+        for t in times:
+            amp=.166*np.sin(pi*t/.976)**1.2
+            row=[section(u,t,amp*np.sin(pi*u)**1.24-.008) for u in spans]
+            grid.append(row)
+        grid=np.array(grid)
+        normals=unit(np.cross(np.gradient(grid,axis=1),np.gradient(grid,axis=0)))
+        if normals[3,3,1]<0:normals*=-1
+        for j in range(len(times)-1):
+            for k in range(len(spans)-1):
+                quad=[(j,k),(j+1,k),(j+1,k+1),(j,k+1)]
+                texcoords=[(11+281*spans[c],217+197*times[r]) for r,c in quad]
+                face('body',[grid[rc] for rc in quad],0,[normals[rc] for rc in quad],texcoords)
+        # Close the hidden underside, respecting every boundary edge.
+        for j in range(1,len(times)-2):
+            face('body',[grid[j,0],grid[j,-1],grid[j+1,-1],grid[j+1,0]],0,[0,-1,0])
+        for j,m in [(0,1),(-1,-2)]:
+            for k in range(len(spans)-1):
+                face('body',[grid[j,k],grid[j,k+1],grid[m,0]],0,[0,-1,0])
+            face('body',[grid[m,0],grid[j,-1],grid[m,-1]],0,[0,-1,0])
+        # Only the central filament ignites. Keep the pearl flanks visible.
+        name='Plate'+str(2*i+(1 if d<0 else 2))
+        for j in range(len(times)-1):
+            def line(m):
+                return [grid[m,k]+[0,(-.010 if k!=3 else .021),0] for k in (2,3,4)]
+            a,b=line(j),line(j+1)
+            for k in range(2):
+                coords=[(11+281*spans[c],217+197*times[r]) for r,c in
+                        [(j,k+2),(j+1,k+2),(j+1,k+3),(j,k+3)]]
+                face(name,[a[k],b[k],b[k+1],a[k+1]],0,[0,1,0],coords)
+            # Triangular underside, with the ends rounded back into the wing.
+            face(name,[a[0],a[2],b[2],b[0]],0,[0,-1,0])
+        for j,other in [(0,1),(-1,-2)]:
+            row=line(j)
+            n=np.cross(row[1]-row[0],row[2]-row[0])
+            if np.dot(n,row[1]-line(other)[1])<0:n=-n
+            face(name,row,2,unit(n))
 
 def fin(d):
-    # The root follows the shoulder. Cant the top out and sweep the trailing
-    # tip farther out again, away from the taper of the exhaust.
-    def at(u,v,depth):
-        h=.09+v*(1.39+.42*u)
+    # A belled root section, swept back into the exhaust shoulder. The
+    # reflected edge becomes a fine knife edge as the section rises.
+    levels=[(0,.061,.26),(.05,.166,.213),(.112,.262,.128),
+            (.21,.425,.074),(.38,.68,.051),(.78,1.2,.041),(1,1.48,.024)]
+    def point(i,u,r):
+        v,y,w=levels[i]
+        h=y+.42*u*v
         z=13.8+1.45*u+v*(.84+.26*u)
-        x=.56+.29*u+v*(.37+.48*u)
-        return (d*(x+depth),h,z)
-    def row(inset,depth):
-        s=inset
-        return [at(u,v,depth) for u,v in [(s,s),(1-s,s),(1-s,1-s),(s,1-s)]]
-    for sign in (-1,1):
-        a=row(.016,sign*.047)
-        b=row(0,sign*.016)
-        face('body',a,'fin',[d*sign,0,0])
-        strip('body',a,b,lambda i:4 if i in (0,3) else 2,lambda i,q:[d*sign,0,0])
-    strip('body',row(0,-.016),row(0,.016),lambda i:3 if i!=3 else 4,
-          lambda i,q:q.mean(0)-np.mean(row(0,0),0))
+        x=.56+.228*u+v*(.37+.542*u)
+        return [d*(x+r*w*(1-.59*u*(1-v))),h,z]
+    # Lenticular sections join at the leading and trailing edges.
+    section=[(0,0),(.07,.58),(.31,1),(.78,.72),(.97,.27),(1,0),
+             (.97,-.27),(.78,-.72),(.31,-1),(.07,-.58)]
+    rings=np.array([[point(i,u,r) for u,r in section] for i in range(len(levels))])
+    normal=unit(np.cross(np.roll(rings,-1,axis=1)-np.roll(rings,1,axis=1),np.gradient(rings,axis=0)))
+    if normal[3,2,0]*d<0:normal*=-1
+    for i in range(len(rings)-1):
+        for j in range(len(section)):
+            at=[(i,j-1),(i,j),(i+1,j),(i+1,j-1)]
+            coords=[(819+193*section[c][0],3+188*levels[r][0]) for r,c in at]
+            face('body',[rings[rc] for rc in at],0,[normal[rc] for rc in at],coords)
+    for row,sign in [(rings[0],-1),(rings[-1],1)]:
+        for j in range(len(row)):
+            face('body',[row[j-1],row[j],row.mean(0)],4 if sign>0 else 0,[0,sign,0])
 
 def hull():
     # A loft from one fine nose to a circular nozzle. Continuous normals
@@ -268,8 +307,8 @@ def lens():
             colors=['lens',4,'lens',5]
         else:
             profile=[(r,-.035),(R,-.025),(R,.02),(1.76,.033),(1.6,.034),
-                     (1.49,.035),(1.39,.034),(1.2,.033),(1.16,.033),(r,.035)]
-            colors=['lens',3,4,'lens','lens','lens','lens','lens','lens','lens']
+                     (1.39,.034),(1.16,.033),(r,.035)]
+            colors=['lens',3,4,'lens','lens','lens','lens','lens']
         revolve(name,[(a,y+b) for a,b in profile],colors,56)
     # Round portal crest, visible across the top of the black sphere.
     rows=[]
@@ -304,7 +343,7 @@ def assemble():
     count=sum(d['triangles'] for d in pieces.values())
     assert count<=6000,count
     key=hashlib.sha256()
-    for n in sorted([name+'.mesh' for name in pieces]+['Spectrum.png']):
+    for n in sorted([name+'.mesh' for name in pieces]+['Spectrum.png','Glint.png']):
         key.update((out/n).read_bytes())
     data=dict(pieces=pieces,folder=key.hexdigest()[:12])
     (out/'model.json').write_text(json.dumps(data,indent=2))
@@ -322,6 +361,10 @@ def template():
     for name,piece in data['pieces'].items():
         xyz=props('XYZ',piece['size'])
         cf=props('XYZ',piece['center'])+props(['R%d%d'%(i,j) for i in range(3) for j in range(3)],np.eye(3).flatten())
+        beam=''
+        if name=='body':
+            beam=('<Item class="Beam" referent="NovaGlint"><Properties><string name="Name">FoilGlint</string>'
+                  '<bool name="Enabled">false</bool><Content name="Texture"><url>'+uri+'Glint.png</url></Content></Properties></Item>')
         result.append(f'<Item class="MeshPart" referent="NovaPart{name}"><Properties>'
             f'<string name="Name">{name}</string><CoordinateFrame name="CFrame">{cf}</CoordinateFrame>'
             f'<Vector3 name="size">{xyz}</Vector3><Vector3 name="InitialSize">{xyz}</Vector3>'
@@ -330,7 +373,7 @@ def template():
             '<bool name="CanTouch">false</bool><bool name="CanQuery">false</bool>'
             '<bool name="Massless">true</bool><token name="CollisionFidelity">1</token>'
             +content('Mesh',name+'.mesh')+content('Texture','Spectrum.png')+'</Properties>'
-            +'</Item>')
+            +beam+'</Item>')
     return ''.join(result)
 
 if __name__=='__main__':
@@ -344,7 +387,7 @@ if __name__=='__main__':
         assert binary.name.lower()=='robloxstudiobeta.exe'
         folder=binary.parent/'content/textures/event_horizon_flighttest'/data['folder']
         folder.mkdir(exist_ok=True,parents=True)
-        for fn in [p+'.mesh' for p in data['pieces']]+['Spectrum.png']:
+        for fn in [p+'.mesh' for p in data['pieces']]+['Spectrum.png','Glint.png']:
             target=folder/fn
             if target.exists():
                 assert target.read_bytes()==(out/fn).read_bytes(),fn

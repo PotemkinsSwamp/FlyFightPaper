@@ -71,6 +71,9 @@ local function charge(s,level,now)
     s.target=if level==8 then 1 else level*.088
     s.start=now
     s.level=level
+    if s.flows then
+        for _,flow in s.flows do flow.ray.TextureSpeed=flow.speed*(1+.107*level) end
+    end
     for i=1,6 do
         local p=s["Plate"..i]
         p.TextureID=if i<=level then "" else source["Plate"..i].TextureID
@@ -103,6 +106,58 @@ local function render(s,now)
     end
     if s.a==s.target and (s.level<8 or t>=1.85) then s.start=nil end
 end
+-- Follow the painted curves on each wing. The plane's slope is
+-- included in both tangents. The light never turns to face the camera.
+local function highlights(s)
+    local body=s.body
+    local template=body:FindFirstChild("FoilGlint")
+    if not template then return end
+    s.flows={}
+    local slope=.51/(7.484138-.8)
+    for _,side in {-1,1} do
+        local function onWing(x,z)
+            return Vector3.new(x*side,.192-(x-.8)*slope,z)
+        end
+        local function tip(pos,dir)
+            local a=Instance.new("Attachment")
+            a.Name="FoilGuide"
+            local up=Vector3.new(side*slope,1,0).Unit
+            a.CFrame=CFrame.fromMatrix((pos-source.body.Position)*s.k,dir.Unit,up:Cross(dir.Unit))
+            a.Parent=body
+            return a
+        end
+        local function path(a,b,c,d,width,rate)
+            local ray=template:Clone()
+            ray.Attachment0=tip(a,b-a)
+            ray.Attachment1=tip(d,d-c)
+            ray.CurveSize0=(b-a).Magnitude*s.k
+            ray.CurveSize1=(d-c).Magnitude*s.k
+            ray.Color=ColorSequence.new(if side<0 then left else right,white)
+            ray.Transparency=NumberSequence.new({
+                NumberSequenceKeypoint.new(0,1),NumberSequenceKeypoint.new(.1,.08),
+                NumberSequenceKeypoint.new(.86,0),NumberSequenceKeypoint.new(1,1)})
+            ray.LightEmission=1
+            ray.LightInfluence=0
+            ray.Brightness=2.6
+            ray.Width0=width*s.k
+            ray.Width1=width*.85*s.k
+            ray.FaceCamera=false
+            ray.Segments=22
+            ray.TextureMode=Enum.TextureMode.Stretch
+            ray.TextureLength=1
+            ray.TextureSpeed=rate
+            ray.Enabled=true
+            ray.Parent=body
+            table.insert(s.flows,{ray=ray,speed=rate})
+        end
+        -- Run from the tapered nose over the high part of each raised fold.
+        path(Vector3.new(side*.15,.169,2.65),Vector3.new(side*.235,.306,5.16),
+            Vector3.new(side*.246,.312,7.23),Vector3.new(side*.25,.285,9.93),.29,.78)
+        path(onWing(1.01,4.73),onWing(1.55,6.95),onWing(2.02,8.58),onWing(1.07,10.68),.71,.53)
+        path(onWing(6.94,13.94),onWing(3.84,13.05),onWing(1.80,13.90),onWing(1.03,10.53),.59,.67)
+    end
+    template:Destroy()
+end
 function Nova.attach(model,fit,attach,preview)
     Nova.clear(model)
     local s={connections={},weld={},origin=fit.origin,k=fit.k,a=0,angle=0,preview=preview,last=os.clock()}
@@ -129,6 +184,7 @@ function Nova.attach(model,fit,attach,preview)
         table.insert(s.connections,model.Destroying:Connect(function() Nova.clear(model) end))
         return
     end
+    highlights(s)
     local lamp=Instance.new("PointLight")
     lamp.Range=5*fit.k
     lamp.Color=violet

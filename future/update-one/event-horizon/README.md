@@ -14,9 +14,15 @@ Read the starter template bounds from ThreeMaps at 1.10 scale. In the plane fram
 
 ## FlightTest
 
-The [tail revision](../../../docs/decisions/2026-12-20-event-horizon.md) uses a smooth central fold and a curved return from 2.01 studs off centre. Each fin runs from 0.56 out to 0.85 at the base, reaching 1.70 at the raised tip. The conical lip tapers from 0.98 to 0.794 across. Roblox Metal and the shared atlas give a consistent finish without requiring locally resolved texture packs. Outer and inner spirals move together with a slight phase offset. The arc stays upright and the moving lights follow the disk.
+The [tail revision](../../../docs/decisions/2026-12-20-event-horizon.md) uses a smooth central fold and a curved return from 2.01 studs off centre. Each fin runs from 0.56 out to 0.788 at the centre of the flared base, reaching 1.70 at the raised tip. The conical lip tapers from 0.98 to 0.794 across. Roblox Metal and the shared atlas give a consistent finish without requiring locally resolved texture packs. Outer and inner spirals move together with a slight phase offset. The arc stays upright and the moving lights follow the disk.
 
 Page one shows the proposed growth limits. A 4.80 diameter disk passes above the inner plates and stops 0.97 ahead of the fin roots. The sphere grows to 2.16 with its floor fixed. The pulse and rotating spiral run at rest. The first six folds light alternating wing plates. Seven charges the ring and nozzle. Eight swells the core and pulses the arc. A new life uses the server streak. TEST > Replay Event Horizon previews all eight without changing score. For the angle and proportions of the original, the fitted perspective has about 45 pixels of RMS error over seven anchors. Do not trace it as a plan view.
+
+## Upper finish
+
+[finish.py](finish.py) paints a star field, violet gas, reflective pearl curves and crests in local wing coordinates. The six crests are swept surfaces with submerged perimeters. Their streak lights are thin centre inlays so both pearl flanks remain visible on a fully charged plane. The fins flare into the rear shoulders and taper to a narrow edge.
+
+The desk and flying models share the same six surface highlights. Each uses the small Glint.png texture and a curved Roblox Beam aligned with the fold. The engine scrolls each reflection. Speed rises with the streak. Include the beam texture and Spectrum.png when registering the approved set. The fixed Looks thumbnail is a temporary review crop.
 
 ## Checks
 
