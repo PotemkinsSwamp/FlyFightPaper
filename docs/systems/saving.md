@@ -132,7 +132,7 @@ A bot's bounty has no setter's save: it is paid on the spot. After publishing, r
 When a player asks Roblox to forget them, Roblox deletes whatever matches a template in Creator Hub > Configurations >
 Data stores manager > RTBF Deletion ([docs](https://create.roblox.com/docs/cloud-services/data-stores/right-to-be-forgotten)).
 A template only finds the account number in a fixed spot of a store's or key's name, so every store that keeps one is laid
-out that way, and the rest keep none. **All eight templates are in** (made 2026-12-20 at Alan's ask, each preview checked):
+out that way, and the rest keep none. **All nine templates are in** (made 2026-12-20 at Alan's ask, each preview checked):
 
 | Store | What holds the account number | Template |
 |---|---|---|
@@ -140,7 +140,7 @@ out that way, and the rest keep none. **All eight templates are in** (made 2026-
 | `PPD_ProfileStore_DEV_v1_LookOwners1` | key `Owner_<id>` (the owner's random code for the skin count) and `pick:<id>` (the deal they pressed) | Standard Key `Owner_{UserId}`; Standard Key `pick:{UserId}` |
 | `BugReports_<id>` (feedback, one store per player) | the store's name | Standard Data Store `BugReports_{UserId}` |
 | `Wins`, `Folds`, `PaperEarned`, `HighestLevel` (ordered: the leaderboards' numbers) | key `<id>` | Ordered Key `{UserId}`, one for each of the four |
-| `MatchLevel` (each player's highest level for Roblox's matchmaking, from 2026-12-20, not yet published) | key `<id>` | Standard Key `{UserId}`: **not made yet, Alan's go** ([settings](../decisions/2026-12-20-matchmaking-mix.md#creator-hub-settings-waiting-on-alans-go-after-the-publish-as-the-new-code-reads-them)) |
+| `MatchLevel` (each player's highest level for Roblox's matchmaking, from 2026-12-20, not yet published) | key `<id>` | Standard Key `{UserId}` (made 2026-12-20, [settings](../decisions/2026-12-20-matchmaking-mix.md#creator-hub-settings-made-2026-12-20-at-alans-ask-each-checked-after-saving)) |
 | `LoadTimes`, `MatchRecords` | none: a throwaway code per visit | none |
 
 Left over from before: the skin count's old rows `0:*` to `6:*` and `backfill` in the LookOwners store (keyed by account
