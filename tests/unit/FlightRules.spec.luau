@@ -200,6 +200,20 @@ function Spec.run()
 		assert(slide(2.5) >= 120, "a long slide destroys the plane: "..slide(2.5))
 		assert(Rules.collisionDamage(0, 100, true, 120, 1/60) == 120, "empty Lift on the floor")
 	end)
+	test("the mouse is held from LAUNCH until a moment after a fold, and free at the desk and for the fold cam's cards", function()
+		for _, state in { "FLYING", "TAKEOFF" } do assert(Rules.holdsMouse(state, false, nil), state) end
+		assert(Rules.holdsMouse("DESK", true, nil), "the launch throw")
+		assert(Rules.holdsMouse("DESTROYED", false, 0.3), "still firing as you fold")
+		assert(not Rules.holdsMouse("DESTROYED", false, 1.2), "the fold cam's cards")
+		for _, state in { "DESK", "LANDING", "none" } do assert(not Rules.holdsMouse(state, false, nil), state) end
+		assert(not Rules.holdsMouse(nil, false, nil), "no plane")
+	end)
+	test("a held pointer that moves has slipped; a still one, a fresh hold or a sixth try has not", function()
+		assert(Rules.slipped(Vector2.new(40, 0), 1.5, 0))
+		assert(not Rules.slipped(Vector2.new(1, 1), 1.5, 0), "still")
+		assert(not Rules.slipped(Vector2.new(40, 0), 0.5, 0), "just taken")
+		assert(not Rules.slipped(Vector2.new(40, 0), 1.5, 5), "given up")
+	end)
 	return result
 end
 return Spec

@@ -31,6 +31,7 @@ function Controller.start(plane)
 	-- The aim is a full rotation, not yaw/pitch angles, so it can go over the top: loops, rolls, inverted.
 	local heading, bank, aimFrame, lastSteer = body.CFrame.LookVector, 0, CFrame.identity, 0
 	local wasFlying, locked, focused, boostSent, glide, momentum, lockedAt = false, false, true, false, nil, nil, 0
+	local foldedAt = nil -- when this plane was folded
 	-- A scrape's wobble: when it started and which way the plane rolls.
 	local wobbleAt, wobbleSide = -math.huge, 0
 	local slowSince = nil -- when the touch aim came within the slowdown cone of an enemy's lead (AimHelp)
@@ -81,12 +82,35 @@ function Controller.start(plane)
 		Input.MouseBehavior = lock and Enum.MouseBehavior.LockCenter or Enum.MouseBehavior.Default
 		Input.MouseIconEnabled = not lock
 	end
+	local function busy() -- something else needs the mouse
+		return not focused or Input:GetFocusedTextBox() ~= nil or Root:GetAttribute("OverlayOpen") == true
+			or Root:GetAttribute("StandingsOpen") == true -- (the scoreboard: the mouse is free for it, the plane flies on where it aims)
+	end
 	-- The default camera scripts reset the mouse on right-click; re-lock after them every frame.
+	-- Windows drops the hold whenever another window comes to the front, even for a moment, and Roblox takes it again only
+	-- when the lock is newly set: until then the property says locked while the pointer slides off the window (measured
+	-- 2026-12-21 with tools/mouse_watch.ps1). So the lock lets go for one frame and takes hold anew: a moment after the
+	-- window comes back, and when the pointer moves though it should be held (FlightRules.slipped).
+	local spot, retakeAt, retakes = nil, nil, 0 -- where the held pointer rests, when to take hold anew, how often this flight
 	RunService:BindToRenderStep("FlightMouseLock", Enum.RenderPriority.Camera.Value + 2, function()
-		if locked then Input.MouseBehavior = Enum.MouseBehavior.LockCenter end
+		local now, at = os.clock(), Input:GetMouseLocation()
+		if not locked then
+			spot, retakes = nil, 0
+			if retakeAt and now > retakeAt then retakeAt = nil end -- (free by then: the next hold is a new one anyway)
+			return
+		end
+		local mouse = Input.PreferredInput == Enum.PreferredInput.KeyboardAndMouse
+		if now - lockedAt < 0.2 then spot = at end
+		if mouse and spot and Rules.slipped(at - spot, now - lockedAt, retakes) then retakeAt, retakes = now, retakes + 1 end
+		if mouse and retakeAt and now >= retakeAt then
+			retakeAt, lockedAt = nil, now -- (lockedAt: the jump back to the middle isn't steering)
+			Input.MouseBehavior = Enum.MouseBehavior.Default
+			return
+		end
+		Input.MouseBehavior = Enum.MouseBehavior.LockCenter
 	end)
 	local focusLost = Input.WindowFocusReleased:Connect(function() focused = false end)
-	local focusGained = Input.WindowFocused:Connect(function() focused = true end)
+	local focusGained = Input.WindowFocused:Connect(function() focused, retakeAt, retakes = true, os.clock() + 0.25, 0 end) -- (after Windows has finished switching)
 	-- Your takeoff, flown here from the first frame so nothing is handed over in the air (server: FlightService:launch
 	-- gives this device the plane at LAUNCH and waits for it at the path's end). It starts once the plane is loose and
 	-- simulated here (ReceiveAge 0), so a slow phone starts late, never from the middle; a freeze counts as 0.15 s at most.
@@ -106,7 +130,12 @@ function Controller.start(plane)
 			-- The Range's aim point too (Alan 2026-11-09: left set, the Range note stayed on the main menu and the match
 			-- strip hid at the desk).
 			wasFlying, state.aim, state.aimUp, state.aimPoint = false, nil, nil, nil
-			lockMouse(false)
+			-- The mouse is held from the press on LAUNCH and for a moment after a fold (Rules.holdsMouse): free there, it left
+			-- the window for a second screen or the taskbar, and the next click took the game out of focus (Alan 2026-12-21).
+			local now = plane.Parent and plane:GetAttribute("State")
+			foldedAt = now == "DESTROYED" and (foldedAt or os.clock()) or nil
+			lockMouse(Rules.holdsMouse(now, plane:GetAttribute("InHand") == true and Root:GetAttribute("Cutscene") == true,
+				foldedAt and os.clock() - foldedAt) and not busy())
 			return
 		end
 		if not wasFlying then
@@ -123,8 +152,7 @@ function Controller.start(plane)
 			lockMouse(false)
 			return
 		end
-		local blocked = not focused or Input:GetFocusedTextBox() ~= nil or Root:GetAttribute("OverlayOpen") == true
-			or Root:GetAttribute("StandingsOpen") == true -- (the scoreboard: the mouse is free for it, the plane flies on where it aims)
+		local blocked = busy()
 		lockMouse(not blocked)
 		state.guiding = false -- phones, the aim guide on, a thumb on the stick (AimHelp.pick reads guiding, push and shoved)
 		local nudge, nudged = nil, 0 -- the aim guide's pull on the nose this frame (a turn, and its size in radians)

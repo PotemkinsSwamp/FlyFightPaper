@@ -3,6 +3,7 @@
 One note per time Alan played the game, newest first: what he said, and what changed because of it. Alan's word is
 final on these.
 
+- [2026-12-21 The mouse leaves the game for the second monitor or the taskbar: cause found, fixed, his try next](2026-12-21-the-mouse-leaves-the-game.md)
 - [2026-12-21 A tester on an old Mac: 53 to 58 frames a second with dips to 28, before the speed fixes; Alan's phone after them: 60](2026-12-21-a-tester-on-an-old-mac.md)
 - [2026-12-20 Alan's first look at live 2340: on a phone, Boost, Lift and Health cover the view](2026-12-20-live-2340-first-look.md)
 - [2026-12-20 Alan looks at the chalkboard leaderboard: our font in chalk, a solid board; "looks good"](2026-12-20-chalkboard-leaderboard.md)

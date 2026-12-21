@@ -199,4 +199,15 @@ function Rules.contact(model, travel, overlap, single)
 	end
 	return nil
 end
+-- Does the game hold the mouse in this state? `launching`: the launch throw plays. `folded`: seconds since the fold (a
+-- pilot is still aiming and firing then; after it the fold cam's cards need the mouse).
+function Rules.holdsMouse(state, launching, folded)
+	return state == "FLYING" or state == "TAKEOFF" or (state == "DESK" and launching == true) or (state == "DESTROYED" and (folded or 0) < 1)
+end
+-- Has a held pointer slipped? `moved`: how far it is from where it was held, `since`: seconds since it was taken. At most
+-- one try a second and five a flight, so a computer that reports a held pointer differently never loses its steering.
+function Rules.slipped(moved, since, tries)
+	return moved.Magnitude > 3 and since > 1 and tries < 5
+end
+
 return table.freeze(Rules)

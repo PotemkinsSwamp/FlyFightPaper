@@ -29,7 +29,7 @@
 - 1 is built and seen in Studio: Most Wanted is paid at once, and both kinds land in the counting note ([how](../systems/modes-and-scoring.md)).
 - 8 is built: Dev > Marks and bonuses > **Lose a challenge: it gloats** / **good game**. Not tried by Alan yet.
 - 2, 3 and 4: [the look is picked](../decisions/2026-12-16-scoreboard-of-its-own.md), built the same day and checked in Studio (PC and phone size), not tried by Alan yet.
-- 6, measured 2026-12-16 in Studio while flying: **our game never lets go of the mouse**, not once at 56 frames a second or slowed to 8, right and left clicks included. The lock
+- 6 (**wrong, see [the cause found 2026-12-21](2026-12-21-the-mouse-leaves-the-game.md)**), measured 2026-12-16 in Studio while flying: **our game never lets go of the mouse**, not once at 56 frames a second or slowed to 8, right and left clicks included. The lock
   is the only tool Roblox gives a game, so a slip comes from Studio or Roblox itself and nothing of ours was changed. Not known: whether the real Roblox player slips too (it takes
   his screen to see).
 
