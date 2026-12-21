@@ -3,6 +3,8 @@
 **Decided:** 2026-11-21 (Alan)
 **Status:** built and heard by Alan in Play: the four songs, the spotlight switch, Camera Flick's and the runner-ups' sounds and the rule between them; his verdict on all of it: "all fine" ([playtest](../playtests/2026-11-21-winners-sound.md)).
 
+**Songs replaced 2026-12-21:** the four below gave way to [five 8-bit ones](2026-12-21-targets-in-the-vents-fans-give-lift-and-new-music.md); the rest stands.
+
 ## Decision
 - **The celebratory sounds go** (the crowd's cheering and clapping, the kids' "Yeah!", the winners' songs under the
   emotes): "we need to go away with the celebratory sounds, and it needs to be a more dramatic thing". This replaces
