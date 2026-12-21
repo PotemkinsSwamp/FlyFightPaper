@@ -21,8 +21,10 @@ function Spec.run()
 		assert(rows["42"] == 4 and writes == 2 and seen.Wins == 4)
 		rows["42"] = 9; board:set(player, { Wins = 5 }) -- (a higher number already there stays)
 		assert(rows["42"] == 9)
-		Board.new():set(player, { Wins = 1, HighestLevel = 12 }) -- Studio: the attributes only
+		Board.new():set(player, { Wins = 1, HighestLevel = 12 }) -- no stores: the attributes only
 		assert(seen.Wins == 1 and seen.HighestLevel == 12)
+		Board.new({ Wins = store }, true):set(player, { Wins = 50 }) -- Studio (read only): never written
+		assert(rows["42"] == 9 and seen.Wins == 50)
 	end)
 	test("the board reads each store's top rows with names, keeps the last read when one is refused, and sets places", function()
 		local function store(values) -- an ordered store, highest first

@@ -2,12 +2,13 @@
 -- folds, Paper earned in matches and highest level, one ordered data store each (Leaderboards.NAMES), key = account
 -- number, written by the server when a number changes; a store only ever takes a higher number. The chalkboard reads
 -- the top of each; a deletion request reaches them through the Data Stores Manager's Ordered Key templates {UserId}.
--- Studio (pretend saves) writes nothing: the player's attributes of the same names show the numbers.
+-- Studio (pretend saves) writes nothing (readOnly): the player's attributes of the same names show the numbers.
 -- The chalkboard (docs/decisions/2026-12-20-chalkboard-leaderboard-and-live-balance.md, client/ChalkLeaderboard):
 -- every EVERY seconds the server reads each store's highest TopPilots.DEEP numbers; the top TopPilots.TOP of each,
 -- with names, go to every client as workspace attribute TopPilots (JSON {Wins = {{account, number, name}, ...}, ...}),
 -- and each player's own place in each column is their attribute <name>Place, drawn on their own screen only.
--- Studio reads pretend rows (PRETEND), with a 20-letter name and a 1.2M number to check that they fit.
+-- Studio reads the live stores too (so it shows what the live board shows), or pretend rows (PRETEND, with a 20-letter
+-- name and a 1.2M number to check that they fit) while workspace attribute DevPretendBoard is set.
 local TopPilots = require(game.ReplicatedStorage.FlyFightPaper.Shared.TopPilots)
 local Board = {}
 Board.__index = Board
@@ -16,9 +17,9 @@ Board.NAMES = { "Wins", "Folds", "PaperEarned", "HighestLevel" }
 -- count) instead of a count per player; raise EVERY if the GetSortedAsync budget (5 + 2 a player a minute) runs short.
 Board.EVERY = 300
 
--- stores: name -> ordered data store; none in Studio.
-function Board.new(stores)
-	return setmetatable({ stores = stores or {}, sent = setmetatable({}, { __mode = "k" }), lists = {}, names = {} }, Board)
+-- stores: name -> ordered data store. readOnly: read them, never write (Studio).
+function Board.new(stores, readOnly)
+	return setmetatable({ stores = stores or {}, readOnly = readOnly, sent = setmetatable({}, { __mode = "k" }), lists = {}, names = {} }, Board)
 end
 
 -- numbers: name -> whole number.
@@ -29,7 +30,7 @@ function Board:set(player, numbers)
 		local n, store = numbers[name], self.stores[name]
 		player:SetAttribute(name, n)
 		if self.lists[name] then player:SetAttribute(name .. "Place", TopPilots.place(self.lists[name], n or 0)) end
-		if not store or sent[name] == n then continue end
+		if not store or self.readOnly or sent[name] == n then continue end
 		sent[name] = n
 		task.spawn(function() -- a refused write is tried again at the next change of the save
 			local ok = pcall(store.UpdateAsync, store, tostring(player.UserId), function(old)
@@ -54,7 +55,7 @@ function Board:refresh(players, displayNames)
 	local tops = {}
 	for column, name in Board.NAMES do
 		local list, top, store = {}, {}, self.stores[name]
-		if store then
+		if store and not workspace:GetAttribute("DevPretendBoard") then
 			local ok, pages = pcall(store.GetSortedAsync, store, false, 100)
 			while ok do
 				for _, row in pages:GetCurrentPage() do

@@ -4,7 +4,7 @@
 A giant classroom, 2800 x 2200 studs and 620 tall, seen from the size of a paper plane. Twelve student desks line the
 walls, each with a runway, a paper-chain hoop to launch through and a giant seated avatar (your real Roblox avatar on
 your desk). Two neutral desks serve anyone. Sun comes through the windows onto a toy town in the middle of the floor.
-Up high: hanging planets, rings, paper chains and tubes to fly through. The chalkboard, 1.5 times its old size since 2026-12-20, holds the leaderboard: "TOP PILOTS" in chalk, the top 5 for wins, folds, Paper and level with pinned avatar photos, and your own place under each ([decision](../decisions/2026-12-20-chalkboard-leaderboard-and-live-balance.md)).
+Up high: hanging planets, rings, paper chains and tubes to fly through. The chalkboard, 1.5 times its old size since 2026-12-20, holds the leaderboard: "TOP PILOTS" written in chalk in the game's own lettering (each letter a little crooked, with a chalk edge and dust), the top 5 for wins, folds, Paper and level with pinned avatar photos (an empty place: a grey silhouette and 0), and your own place under each; Studio shows the live numbers, read only ([decision](../decisions/2026-12-20-chalkboard-leaderboard-and-live-balance.md)).
 Outside the windows is a schoolyard.
 
 ## Where it stands (2026-12-14)

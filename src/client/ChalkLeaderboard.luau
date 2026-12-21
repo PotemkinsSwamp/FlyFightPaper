@@ -3,7 +3,8 @@
 -- .planning/chalkboard-board/concept-c-near.png): "TOP PILOTS" over four chalk columns, WINS (yellow, star), FOLDS
 -- (pink, plane), PAPER (light blue, paper stack) and LEVEL (green, medal), each with the top 5 (place, a pinned photo,
 -- name, number; first place a little bigger) and, under a line, your own place and number, drawn on your screen only.
--- Words and chalk lines are a SurfaceGui on the board; the photos and their pins are real parts.
+-- Every word is written by hand, letter by letter, and every line bends a little, as chalk does; they are a SurfaceGui on
+-- the board. The photos and their pins are real parts; an empty row shows a grey silhouette, no name and 0.
 -- Drawn on every part tagged "ChalkLeaderboard" (the classroom's writing face: tools/chalkboard_bigger.lua; a later
 -- map's chalkboard gets the same tag), on the part's Back face, laid out for a 952 x 317 board and scaled to fit.
 -- Rows come from the server's workspace attribute TopPilots and your own place from your <name>Place attributes
@@ -37,8 +38,11 @@ local TEXT, FIRST_TEXT, MIN_TEXT = 27, 31, 21 -- row lettering heights (units); 
 local CHALK = 2 -- units: a chalk line's width
 local PIN = Color3.fromRGB(214, 46, 42)
 local PHOTO_PAPER, PHOTO_BACK = Color3.fromRGB(246, 243, 236), Color3.fromRGB(196, 222, 240)
-local NAME_FONT = Font.new("rbxasset://fonts/families/Kalam.json", Enum.FontWeight.Bold)
-local WORD_FONT = Font.fromEnum(Enum.Font.FredokaOne)
+-- The game's own lettering (Kalam Bold, PaperUI.font), written in chalk (Alan 2026-12-20: "Why not just use the font we
+-- use for everything else? And just make it look like it was written with chalk").
+local WORD_FONT = require(script.Parent.PaperUI).font
+local NAME_FONT = WORD_FONT
+local SHADOW = Color3.fromRGB(150, 162, 176) -- an empty row's silhouette on its photo
 
 local function headshot(id) return "rbxthumb://type=AvatarHeadShot&id=" .. id .. "&w=150&h=150" end
 
@@ -51,18 +55,79 @@ local function chalk(parent)
 	g.Transparency, g.Rotation, g.Parent = NumberSequence.new(keys), streaks:NextNumber(60, 120), parent
 end
 
-local function label(parent, text, font, color, x, y, w, h, size, align)
-	local l = Instance.new("TextLabel")
-	l.BackgroundTransparency, l.Text, l.FontFace, l.TextColor3 = 1, text, font, color
-	l.Position, l.Size = UDim2.fromOffset(x * PX, y * PX), UDim2.fromOffset(w * PX, h * PX)
-	l.TextSize, l.TextXAlignment, l.TextTransparency = size * PX, align or Enum.TextXAlignment.Left, 0.04
-	chalk(l)
-	l.Parent = parent
-	return l
+-- Words written by hand in chalk: each letter its own label, a little turned, lifted and sized differently, so no two
+-- letters sit like print. A word shrinks to fit its box down to `small`, then ends in "…". Returns set(text, size, small),
+-- which gives the written width (units), and the box.
+local advances = {} -- font and letter -> its width at 100 pixels
+local function advance(font, letter)
+	local key = font.Family .. font.Weight.Name .. letter
+	if not advances[key] then
+		local params = Instance.new("GetTextBoundsParams")
+		params.Font, params.Size, params.Width, params.Text = font, 100, 100000, letter == " " and "n" or letter
+		local ok, bounds = pcall(TextService.GetTextBoundsAsync, TextService, params)
+		advances[key] = (ok and bounds.X or 50) * (letter == " " and 0.6 or 1)
+	end
+	return advances[key]
+end
+-- Every letter gets a soft chalk edge (heavier, as the game's loud words are) and a faint smudge of chalk dust behind it.
+-- set's `wide` gives the box a new width.
+local function writing(parent, font, color, x, y, w, h, align)
+	local box = Instance.new("Frame")
+	box.BackgroundTransparency, box.Position, box.Size = 1, UDim2.fromOffset(x * PX, y * PX), UDim2.fromOffset(w * PX, h * PX)
+	box.Parent = parent
+	local turn = 0 -- a newer set wins over one still measuring (measuring waits on the font)
+	return function(text, size, small, wide)
+		turn += 1
+		local mine, room = turn, (wide or w) * PX
+		local letters, seed = {}, 7
+		for _, code in utf8.codes(text) do
+			table.insert(letters, utf8.char(code))
+			seed = (seed * 31 + code) % 1000003
+		end
+		local function width(px)
+			local total = 0
+			for _, letter in letters do total += advance(font, letter) end
+			return total * px / 100
+		end
+		local px = size * PX
+		if width(px) > room then px = math.max(small * PX, px * room / width(px) * 0.999) end -- (a hair under: rounding)
+		if width(px) > room then
+			while #letters > 1 and width(px) + advance(font, "…") * px / 100 > room do table.remove(letters) end
+			table.insert(letters, "…")
+		end
+		advance(font, "…")
+		if turn ~= mine then return 0 end
+		box:ClearAllChildren()
+		box.Size = UDim2.fromOffset(room, h * PX)
+		local at = align == "right" and room - width(px) or align == "centre" and (room - width(px)) / 2 or 0
+		local hand = Random.new(seed)
+		for _, letter in letters do
+			local wide = advance(font, letter) * px / 100
+			if letter ~= " " then
+				local l = Instance.new("TextLabel")
+				l.BackgroundTransparency, l.Text, l.FontFace, l.TextColor3 = 1, letter, font, color
+				l.TextSize, l.Rotation = math.min(100, px * hand:NextNumber(0.92, 1.06)), hand:NextNumber(-6, 6)
+				l.AnchorPoint, l.Size = Vector2.new(0.5, 0.5), UDim2.fromOffset(wide + px * 0.3, h * PX)
+				l.Position = UDim2.fromOffset(at + wide / 2, h * PX / 2 + hand:NextNumber(-0.06, 0.06) * px)
+				l.TextTransparency = hand:NextNumber(0, 0.12)
+				local edge = Instance.new("UIStroke")
+				edge.Color, edge.Thickness, edge.Transparency, edge.Parent = color, 0.05 * px, 0.4, l
+				chalk(edge)
+				chalk(l)
+				local dust = l:Clone() -- (behind, a little off: chalk rubs onto the board round each stroke)
+				dust.TextTransparency, dust.ZIndex = 0.82, 0
+				dust.Position += UDim2.fromOffset(hand:NextNumber(-0.03, 0.03) * px, hand:NextNumber(-0.03, 0.03) * px)
+				dust.UIStroke.Thickness, dust.UIStroke.Transparency = 0.14 * px, 0.86
+				dust.Parent, l.Parent = box, box
+			end
+			at += wide
+		end
+		return width(px) / PX
+	end, box
 end
 
--- A chalk stroke from (x1, y1) to (x2, y2), in units.
-local function line(parent, x1, y1, x2, y2, color, width, fade)
+-- A straight piece of a chalk stroke, in units.
+local function segment(parent, x1, y1, x2, y2, color, width, fade)
 	local length = math.sqrt((x2 - x1) ^ 2 + (y2 - y1) ^ 2)
 	local f = Instance.new("Frame")
 	f.BorderSizePixel, f.BackgroundColor3, f.BackgroundTransparency = 0, color, fade or 0.08
@@ -73,6 +138,15 @@ local function line(parent, x1, y1, x2, y2, color, width, fade)
 	chalk(f)
 	f.Parent = parent
 	return f
+end
+
+-- A chalk stroke from (x1, y1) to (x2, y2), in units: drawn by hand, so its middle bends a little.
+local function line(parent, x1, y1, x2, y2, color, width, fade)
+	local length = math.sqrt((x2 - x1) ^ 2 + (y2 - y1) ^ 2)
+	local bend = streaks:NextNumber(-0.025, 0.025) * length
+	local mx, my = (x1 + x2) / 2 - (y2 - y1) / length * bend, (y1 + y2) / 2 + (x2 - x1) / length * bend
+	segment(parent, x1, y1, mx, my, color, width, fade)
+	segment(parent, mx, my, x2, y2, color, width, fade)
 end
 
 local function path(parent, points, color, x, y, s, closed)
@@ -117,25 +191,6 @@ local ICONS = {
 	end,
 }
 
--- Puts `text` in `l` (its box `width` pixels wide) as big as `size` pixels allow, down to `small`, then cut with "…".
-local function fit(l, text, size, small)
-	local params = Instance.new("GetTextBoundsParams")
-	params.Font, params.Size, params.Width = l.FontFace, 100, 100000
-	local function width(t)
-		params.Text = t
-		local ok, bounds = pcall(TextService.GetTextBoundsAsync, TextService, params)
-		return ok and bounds.X or #t * 50
-	end
-	local room = l.Size.X.Offset
-	local full = width(text)
-	local best = math.min(size, 100 * room / math.max(full, 1))
-	if best >= small then l.TextSize, l.Text = math.floor(best), text return end
-	l.TextSize = small
-	local n = utf8.len(text) or #text
-	while n > 1 and width(text:sub(1, (utf8.offset(text, n + 1) or #text + 1) - 1) .. "…") * small / 100 > room do n -= 1 end
-	l.Text = text:sub(1, (utf8.offset(text, n + 1) or #text + 1) - 1) .. "…"
-end
-
 local function build(face)
 	local player = Players.LocalPlayer
 	local scale = math.min(face.Size.X / DESIGN.X, face.Size.Y / DESIGN.Y) -- studs a unit
@@ -166,18 +221,26 @@ local function build(face)
 		picture.BorderSizePixel, picture.BackgroundColor3 = 0, PHOTO_BACK
 		picture.Position, picture.Size = UDim2.fromScale(0.08, 0.08), UDim2.fromScale(0.84, 0.84)
 		picture.Parent, sgui.Parent = sgui, card
+		local nobody = Instance.new("Frame") -- an empty row: a grey head and shoulders instead of a face
+		nobody.BackgroundTransparency, nobody.Size, nobody.Parent = 1, UDim2.fromScale(1, 1), picture
+		for _, piece in { { 0.5, 0.36, 0.36, 0.36 }, { 0.5, 0.86, 0.72, 0.44 } } do
+			local f, round = Instance.new("Frame"), Instance.new("UICorner")
+			f.BorderSizePixel, f.BackgroundColor3, f.AnchorPoint = 0, SHADOW, Vector2.new(0.5, 0.5)
+			f.Position, f.Size = UDim2.fromScale(piece[1], piece[2]), UDim2.fromScale(piece[3], piece[4])
+			round.CornerRadius, round.Parent, f.Parent = UDim.new(0.5, 0), f, nobody
+		end
 		local pin = Instance.new("Part")
 		pin.Name, pin.Shape, pin.Anchored, pin.CanCollide, pin.CanQuery, pin.CanTouch = "Pin", Enum.PartType.Ball, true, false, false, false
 		pin.Size, pin.Color, pin.Material = Vector3.one * 0.17 * stud, PIN, Enum.Material.SmoothPlastic
 		pin.CFrame = card.CFrame * CFrame.new(0, stud * 0.38, 0.3 * scale + pin.Size.Z * 0.35)
 		card.Parent, pin.Parent = photos, photos
-		return { picture = picture, card = card, pin = pin }
+		return { picture = picture, nobody = nobody }
 	end
 
 	-- The title and its chalk flourishes
-	label(board, "TOP PILOTS", WORD_FONT, WHITE, 0, TITLE.y, DESIGN.X, TITLE.h, TITLE.text, Enum.TextXAlignment.Center)
+	local titleW = writing(board, WORD_FONT, WHITE, 0, TITLE.y, DESIGN.X, TITLE.h, "centre")("TOP PILOTS", TITLE.text, TITLE.text)
 	for side = -1, 1, 2 do -- three short strokes either side, fanning out from the title
-		local x, y = DESIGN.X / 2 + side * 150, TITLE.y + TITLE.h / 2
+		local x, y = DESIGN.X / 2 + side * (titleW / 2 + 4), TITLE.y + TITLE.h / 2
 		for _, a in { -32, 0, 32 } do
 			local dx, dy = side * math.cos(math.rad(a)), math.sin(math.rad(a))
 			line(board, x + dx * 14, y + dy * 14, x + dx * 36, y + dy * 36, COLUMNS[1].color)
@@ -192,30 +255,22 @@ local function build(face)
 			for y = HEADER.y + 2, YOU.y + YOU.h, 14 do line(board, x0 - GAP / 2, y, x0 - GAP / 2, y + 7, WHITE, 1.6, 0.45) end
 		end
 		-- the column's word with its drawing in front, centred together
-		local header = Instance.new("Frame")
-		header.BackgroundTransparency, header.Position = 1, UDim2.fromOffset(x0 * PX, HEADER.y * PX)
-		header.Size, header.Parent = UDim2.fromOffset(COLUMN_W * PX, HEADER.h * PX), board
-		local list = Instance.new("UIListLayout")
-		list.FillDirection, list.HorizontalAlignment = Enum.FillDirection.Horizontal, Enum.HorizontalAlignment.Center
-		list.VerticalAlignment, list.Padding, list.SortOrder = Enum.VerticalAlignment.Center, UDim.new(0, 9 * PX), Enum.SortOrder.LayoutOrder
-		list.Parent = header
-		local drawing = Instance.new("Frame")
-		drawing.BackgroundTransparency, drawing.Size, drawing.Parent = 1, UDim2.fromOffset(30 * PX, 30 * PX), header
-		ICONS[column.icon](drawing, column.color, 0, 0, 30)
-		local word = label(header, column.word, WORD_FONT, column.color, 0, 0, 0, HEADER.h, 31)
-		word.AutomaticSize, word.LayoutOrder = Enum.AutomaticSize.X, 2
+		-- (the word's box starts 39 units in: the drawing and its gap, so the pair sits in the middle)
+		local wordW = writing(board, WORD_FONT, column.color, x0 + 39, HEADER.y, COLUMN_W - 39, HEADER.h, "centre")(column.word, 31, 20)
+		ICONS[column.icon](board, column.color, x0 + 39 + (COLUMN_W - 39 - wordW) / 2 - 39, HEADER.y + 1, 30)
 		cells[c] = {}
-		local numberW = 74
+		local numberW = 96 -- the widest a number may be; the name takes what the number leaves
 		for r, top in ROWS do
 			local h, text = r == 1 and FIRST_H or ROW_H, r == 1 and FIRST_TEXT or TEXT
 			local size = h - 4
 			cells[c][r] = {
-				place = label(board, tostring(r), WORD_FONT, WHITE, x0, top, 18, h, text - 2, Enum.TextXAlignment.Center),
 				photo = photo(x0 + 22, top + 2, size, c * 7 + r),
-				name = label(board, "", NAME_FONT, WHITE, x0 + 26 + size, top + 1, COLUMN_W - 33 - size - numberW, h, text),
-				number = label(board, "", WORD_FONT, column.color, x0 + COLUMN_W - numberW - 5, top, numberW, h, text, Enum.TextXAlignment.Right),
+				name = writing(board, NAME_FONT, WHITE, x0 + 26 + size, top + 1, COLUMN_W - 33 - size, h),
+				room = COLUMN_W - 33 - size, -- units from the name's start to the number's right edge
+				number = writing(board, WORD_FONT, column.color, x0 + COLUMN_W - numberW - 5, top, numberW, h, "right"),
 				text = text,
 			}
+			writing(board, WORD_FONT, WHITE, x0, top, 18, h, "centre")(tostring(r), text - 2, text - 2)
 		end
 		line(board, x0 + 4, LINE_Y, x0 + COLUMN_W - 4, LINE_Y + 1.5, WHITE, CHALK, 0.25)
 		-- your own row in a chalk box
@@ -227,11 +282,12 @@ local function build(face)
 		chalk(stroke)
 		corner.CornerRadius, corner.Parent = UDim.new(0, 3 * PX), box
 		box.Parent = board
-		photo(x0 + 7, YOU.y + 5, YOU.h - 10, c * 11).picture.Image = headshot(player.UserId)
-		label(board, "YOU", WORD_FONT, WHITE, x0 + 40, YOU.y, 52, YOU.h, TEXT - 1)
+		local you = photo(x0 + 7, YOU.y + 5, YOU.h - 10, c * 11)
+		you.picture.Image, you.nobody.Visible = headshot(player.UserId), false
+		writing(board, WORD_FONT, WHITE, x0 + 40, YOU.y, 52, YOU.h)("YOU", TEXT - 1, MIN_TEXT)
 		mine[c] = { -- (a "1000+" and a "99,999" side by side shrink to their boxes)
-			place = label(board, "", WORD_FONT, WHITE, x0 + 92, YOU.y, 54, YOU.h, TEXT - 4),
-			number = label(board, "", WORD_FONT, column.color, x0 + 152, YOU.y, COLUMN_W - 158, YOU.h, TEXT, Enum.TextXAlignment.Right),
+			place = writing(board, WORD_FONT, WHITE, x0 + 92, YOU.y, 54, YOU.h),
+			number = writing(board, WORD_FONT, column.color, x0 + 152, YOU.y, COLUMN_W - 158, YOU.h, "right"),
 		}
 	end
 	gui.Parent, photos.Parent = face, face
@@ -242,19 +298,20 @@ local function build(face)
 		for c, column in COLUMNS do
 			local rows = tops[column.name] or {}
 			for r, cell in cells[c] do
-				local row, shown = rows[r], rows[r] and 0 or 1 -- an empty row: no photo, no pin
-				cell.photo.card.Transparency, cell.photo.pin.Transparency, cell.photo.picture.Visible = shown, shown, row ~= nil
+				local row = rows[r] -- an empty row: a silhouette, no name, 0
+				cell.photo.nobody.Visible = row == nil
 				cell.photo.picture.Image = row and headshot(row[1] > 0 and row[1] or player.UserId) or "" -- (pretend rows: yours)
-				fit(cell.number, row and TopPilots.short(row[2]) or "", cell.text * PX, MIN_TEXT * PX)
-				fit(cell.name, row and row[3] or "", cell.text * PX, MIN_TEXT * PX)
+				-- a number is never cut (at most six characters, shrunk only if wider than its box); the name takes the rest
+				local numberW = cell.number(row and TopPilots.short(row[2]) or "0", cell.text, 8)
+				cell.name(row and row[3] or "", cell.text, MIN_TEXT, cell.room - numberW - 8)
 			end
 		end
 	end
 	local function drawMine()
 		for c, column in COLUMNS do
 			local n, place = player:GetAttribute(column.name), player:GetAttribute(column.name .. "Place")
-			fit(mine[c].number, n and TopPilots.short(n) or "", TEXT * PX, MIN_TEXT * PX)
-			fit(mine[c].place, place and TopPilots.ordinal(place) or "", (TEXT - 4) * PX, MIN_TEXT * PX)
+			mine[c].number(n and TopPilots.short(n) or "", TEXT, 8)
+			mine[c].place(place and TopPilots.ordinal(place) or "", TEXT - 4, 8)
 		end
 	end
 	local links = { workspace:GetAttributeChangedSignal("TopPilots"):Connect(drawRows) }

@@ -33,10 +33,9 @@ function Runtime.new(catalog)
  local self=setmetatable({catalog=catalog,entries={},mock=mock,stopping=false,store=mock and store.Mock or store},Runtime)
  self.service=Profile.new({catalog=catalog,mock=mock,unix=require(Root.Shared.DevClock).unix})
  self.cosmeticOwners=CosmeticOwners.new(Config.data_store,mock)
- if not mock then
-  self.boards={};for _,name in Leaderboards.NAMES do self.boards[name]=game:GetService("DataStoreService"):GetOrderedDataStore(name) end
- end
- self.leaderboards=Leaderboards.new(self.boards);self.leaderboards:start()
+ self.boards={} -- (Studio reads the live boards but never writes them; without Studio access to API services, none)
+ for _,name in Leaderboards.NAMES do pcall(function()self.boards[name]=game:GetService("DataStoreService"):GetOrderedDataStore(name)end) end
+ self.leaderboards=Leaderboards.new(self.boards,mock);self.leaderboards:start()
  if not mock then self.cosmeticOwners:startBackfill(Config.data_store) end
  ProfileStore.OnError:Connect(function(_,storeName,key)
   if storeName~=Config.data_store then return end
