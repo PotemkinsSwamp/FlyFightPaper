@@ -1,7 +1,7 @@
 # Two hidden targets go into the vents, the vents' fans give Lift, and the music changes to the Steam game's 8-bit songs
 
 **Decided by:** Alan, 2026-12-21, late. **The targets and the Lift are built (2026-12-21, tested in
-Studio, not published). The music waits for his go to upload.**
+Studio, not published). The music: songs already on Roblox, his picks by ear (below).**
 
 > "I want to move one of the targets that are in the city into the vents in like a not so noticeable spot. A reason for
 > that, eventually there will be an achievement that gives you something, and it'll be for getting all the targets in one
@@ -31,8 +31,22 @@ Studio, not published). The music waits for his go to upload.**
 - **Tested in one Play:** flown up a vent to each, both shot, both fell, 50 points each (0, 50, 100); Lift went from 75 to 95,
   full, in the long duct with the fan. 1,104 tests pass.
 
+## The music: 8-bit songs already on Roblox, not uploads (Alan, 2026-12-21)
+> "I'd like to try to find alternatives that are on the Roblox version that are like the songs that are in the Unity game.
+> [...] not necessarily childlike, but they kind of give that reminiscence of childhood. And to me, 8-bit music kind of does do
+> that. So we need like kind of lighthearted, also at the same time sometimes action music that's 8-bit."
+
+- Fourteen sent to him as links, all APM (the library our songs already come from), all load in Studio; nobody has listened yet:
+  - **Lighthearted:** Jolly Adventure 1837768333, Coin Bonus 1837768444, Retro Gamer 1837768352, High Score 1837768356,
+    Pocketful of Peanuts 1837768536, Bossa Me 1837768517, Bouncy Way 1836039989, Old Console Quest 1836040026.
+  - **Action:** Final Boss 1837768323, Battle Hero 1837768494, Time Attack 1837768486, Emerald Speed 1837768450,
+    Castle Level 1837768398, Panic Stage 1836039765.
+- More if these miss: APM's album "RETRO GAMING" (18 songs, but far more bass: dance music) and "8 Bit Beats" (hip-hop). The album
+  "CHIPTUNE" also has a second mix and a 60-second cut of most songs, the size the winners' moment needs.
+- Songs by single artists (DistroKid) were left out: some copy famous games, and one could be taken down later.
+
 ## Limits
 - The achievement for finding all ten in one match is for later ("eventually"): not part of this.
-- Uploading songs needs his go.
+- Nothing is uploaded; the Steam game keeps its own songs (Roblox's library is for Roblox only).
 
 Back to [decisions](README.md)
