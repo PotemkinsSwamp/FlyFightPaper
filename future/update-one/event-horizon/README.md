@@ -2,7 +2,7 @@
 
 ## Where it stands
 
-Alan selected [option B](concept.png) for the Supernova achievement set. The [measured skin](measure.pdf) is a local ThreeMaps draft. [Gravity Breaker](../Achievements.luau) grants it to new and existing earners. A separate Gravity Well trail is still pending. See the [rear profile correction](../../../docs/decisions/2026-12-20-event-horizon.md) and [FlightTest checks](../../../docs/playtests/2026-12-20-event-horizon.md).
+Alan selected [option B](concept.png) for the Supernova achievement set. The [measured skin](measure.pdf) is in bare geometry review in local ThreeMaps. [Gravity Breaker](../Achievements.luau) grants it to new and existing earners. A separate Gravity Well trail is still pending. See the [rear profile correction](../../../docs/decisions/2026-12-20-event-horizon.md) and [FlightTest checks](../../../docs/playtests/2026-12-20-event-horizon.md).
 
 ## Art and scale
 
@@ -14,16 +14,14 @@ Read the starter template bounds from ThreeMaps at 1.10 scale. In the plane fram
 
 ## FlightTest
 
-The [tail revision](../../../docs/decisions/2026-12-20-event-horizon.md) uses a smooth central fold and a curved return from 2.01 studs off centre. Each fin runs from 0.56 out to 0.788 at the centre of the flared base, reaching 1.70 at the raised tip. The conical lip tapers from 0.98 to 0.794 across. Roblox Metal and the shared atlas give a consistent finish without requiring locally resolved texture packs. Outer and inner spirals move together with a slight phase offset. The arc stays upright and the moving lights follow the disk.
+Try Loadout 1 in the existing muted ThreeMaps place. Use TEST > Orbit camera or V and drag with the right mouse button to check the shape. TEST > Replay Event Horizon runs the visible growth sequence without changing the server streak.
 
-Page one shows the proposed growth limits. A 4.80 diameter disk passes above the inner plates and stops 0.97 ahead of the fin roots. The sphere grows to 2.16 with its floor fixed. The pulse and rotating spiral run at rest. The first six folds light alternating wing plates. Seven charges the ring and nozzle. Eight swells the core and pulses the arc. A new life uses the server streak. TEST > Replay Event Horizon previews all eight without changing score. For the angle and proportions of the original, the fitted perspective has about 45 pixels of RMS error over seven anchors. Do not trace it as a plan view.
+## Bare geometry review
 
-## Upper finish
+[build.py](build.py) joins the wing surfaces, twin nose folds, curved shoulders, six raised crescents, swept tail fins and recessed exhaust into a single closed airframe. Each crest and fin shares the corresponding boundary with the wing. The orb, arc and two parts of the rotating disk are independent. A mid-gray untextured finish makes shadows and changes of slope visible. The largest ring still leaves 0.97 stud before the fins.
 
-[finish.py](finish.py) paints a star field, violet gas, reflective pearl curves and crests in local wing coordinates. The six crests are swept surfaces with submerged perimeters. Their streak lights are thin centre inlays so both pearl flanks remain visible on a fully charged plane. The fins flare into the rear shoulders and taper to a narrow edge.
-
-The desk and flying models share the same six surface highlights. Each uses the small Glint.png texture and a curved Roblox Beam aligned with the fold. The engine scrolls each reflection. Speed rises with the streak. Include the beam texture and Spectrum.png when registering the approved set. The fixed Looks thumbnail is a temporary review crop.
+[Flight.luau](Flight.luau) uses the existing local desk and flight paths. All five parts are visual only. The test keeps streak growth and ring rotation. It omits all paint, lights, beams, particle effects and streak colours. The [earlier finish](finish.py) is inactive. Its UV layout was for the retired model. Do not bind it to this one.
 
 ## Checks
 
-From the Update 1 checkout, run `python -B .claude/skills/concept-to-blender/sheet_tools.py map future/update-one/event-horizon/map.json` to verify the annotated reference counts. The output is in the sibling Vault/Supernova directory. Run `python -B future/update-one/event-horizon/check.py` to verify the closed mesh surfaces, measured bounds and moving clearances. [build.py](build.py) bakes a shared colour atlas and 12 native pieces in the sibling vault. Use its --studio flag with the active Studio executable to stage the review art before applying the [ThreeMaps binding](integrate.py). [Flight.luau](Flight.luau) handles the existing pilot, preview and cleanup paths. Replace local references with registered assets after approval.
+Run `python -B future/update-one/event-horizon/check.py` to verify closed edges, surface joins, the taper and lens clearance. The build writes to the sibling Vault/Supernova directory. Stage the five review meshes using the --studio flag with the current Studio executable before applying [the binding](integrate.py). Keep this in the local Update 1 lane until Alan reviews the shape. A finished skin will need a separate material pass and asset registration.

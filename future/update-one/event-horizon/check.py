@@ -2,7 +2,7 @@
 import sys
 from collections import Counter
 import numpy as np
-from build import assemble,out,root,growth,span
+from build import assemble,out,root,growth,span,slope,hull,template
 
 sys.path.insert(0,str(root.parent/'assets'))
 from pack import read_piece
@@ -11,35 +11,45 @@ def check():
     data=assemble()
     parts=data['pieces']
     bounds={}
-    assert len(parts)==12
+    assert set(parts)=={'body','Disk','Iris','Arc','Core'}
     count=0
     for k,p in parts.items():
         v,n,uv,_,faces=read_piece((out/(k+'.mesh')).read_bytes())
         count+=len(faces)
         assert np.isfinite(v).all() and uv.min()>0 and uv.max()<1
         edges=Counter((tuple(a),tuple(b)) for t in v[faces] for a,b in zip(t,np.roll(t,-1,axis=0)))
-        assert all(freq==edges[(b,a)] for (a,b),freq in edges.items()),k
+        assert all(freq==1 and edges[(b,a)]==1 for (a,b),freq in edges.items()),k
+        # A closed single genus-zero airframe. Only the annular pieces
+        # have a through hole. This catches loose caps and extra shells.
+        characteristic=len(np.unique(v,axis=0))-len(edges)//2+len(faces)
+        assert characteristic==(0 if k in ('Iris','Disk') else 2),k
         assert np.allclose(np.ptp(v,axis=0),p['size'],atol=1e-5),k
         assert abs(np.linalg.norm(n,axis=1)-1).max()<1e-5
         bounds[k]=(v.min(0)+p['center'],v.max(0)+p['center'])
-        if k.startswith('Plate'):
-            # The light strip intersects the sloping deck and tapers at
-            # both ends. A block floating above the wing cannot pass.
-            x,y,z=(v+p['center']).T
-            height=y-.17+.51*(np.abs(x)-.8)/(span-.8)
-            assert -.025<height.min()<0 and .15<height.max()<.18
-            # The outer crescents turn back at their tips. Their farthest
-            # aft vertex is mid-curve, so use the longitudinal texture axis.
-            t=(uv[:,1]*1024-217)/197
-            for end in (0,.976):
-                h=height[np.isclose(t,end,atol=.001)]
-                assert len(h)>=3 and h.min()<0 and .01<h.max()<.02
+    shell=hull()
+    positions=np.array(list(shell.verts))
+    for d in (-1,1):
+        # Read each actual wing patch, including its seam with the base.
+        for i in range(3):
+            ids={v for f,g in zip(shell.faces,shell.groups)
+                 if g[:3]==('crescent',d,i) for v in f}
+            x,y,z=positions[list(ids)].T
+            rise=y-.17+slope*(abs(x)-.8)
+            assert abs(rise.min())<1e-6 and .18<rise.max()<.225
+            assert sum(abs(rise)<1e-6)==16
+        ids={v for f,g in zip(shell.faces,shell.groups)
+             if g[:2]==('sail',d) for v in f}
+        x,y,z=positions[list(ids)].T
+        root=abs(y-.17+slope*(abs(x)-.8))<1e-6
+        assert root.sum()==10 and np.isclose(z[root].min(),growth['fin_start'])
+        assert np.max(abs(x[y>1.4]))>np.max(abs(x[root]))+.5
+    # One welded nose point and a pair of real raised creases ahead of the core.
+    assert sum(positions[:,2]==0)==1
+    across=positions[positions[:,2]==7.65]
+    assert np.min(across[abs(across[:,0])<.001,1])<0
+    assert across[:,1].max()-across[abs(across[:,0])<.001,1].max()>.28
     lo,hi=bounds['body']
     assert np.allclose([lo[2],hi[2],hi[0],lo[0],hi[1],lo[1]],[0,16.83,span,-span,1.9,-.62],atol=1e-6)
-    for i in (1,3,5):
-        a,b=[parts['Plate'+str(j)] for j in [i,i+1]]
-        assert np.allclose(np.array(a['center'])*[-1,1,1],b['center'])
-        assert np.allclose(a['size'],b['size'])
     assert count<=6000
     for k in ('Disk','Iris','Core'):
         assert np.isclose(parts[k]['center'][2],growth['station'])
@@ -53,9 +63,12 @@ def check():
         assert np.isclose(y-.72*r,growth['seat_floor'])
         assert growth['fin_start']-growth['station']-outer>=.97-1e-6
         assert y+.94*(1+.45/.94*a)<=growth['arc_top'][1]+1e-6
-        assert 1.04*r>1.01*outer/1.81
+        # Even the closest approach keeps the two concentric lips apart.
+        assert 1.23*outer/1.81*np.cos(np.pi/48)-1.04*r>.06
         assert y+.04-.035-outer*np.sin(np.deg2rad(5))>.30
-    print('Closed meshes, folded silhouette, plate pairs, moving lens and clearance verified.',count,'triangles.')
+    xml=template()
+    assert all(s not in xml for s in ('TextureContent','SurfaceAppearance','.png','class="Beam"'))
+    print('Seam checks, bare surfaces and moving lens clearance passed.',count,'triangles.')
 
 if __name__=='__main__':
     check()

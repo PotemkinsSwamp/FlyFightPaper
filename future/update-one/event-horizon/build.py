@@ -1,353 +1,338 @@
-"""Event Horizon. Bake the approved plan, underside and profile onto native Roblox meshes."""
-from pathlib import Path
+"""Event Horizon, unpainted geometry review. Studs: x across, y up, z aft from tip."""
 from collections import defaultdict
-from math import pi, sin, cos
-import hashlib, json, runpy
-import cv2
+from math import cos, pi, sin
+from pathlib import Path
+import hashlib
+import json
+import runpy
+
 import numpy as np
-from shapely import Polygon, constrained_delaunay_triangles
+from shapely import Polygon, constrained_delaunay_triangles, is_valid_reason
 
 root=Path(__file__).resolve().parent
 spec=json.loads((root/'map.json').read_text())
 out=root.parents[3]/'Vault'/'Supernova'/'Art'
 export=runpy.run_path(str(root.parent/'checkmate/build.py'))['export']
-def unit(x):
-    return x/np.maximum(np.linalg.norm(x,axis=-1,keepdims=True),1e-9)
-parts=defaultdict(list)
 span=spec['wing']['starboard_s_x'][1][1]
 growth=spec['growth']
 station=growth['station']
-scale=1057/16.83
-lateral=893/(2*span)
+slope=.51/(span-.8)
 
-# One shared UV atlas. The plan and belly use the same folded outline.
-# Reserve the last 200 columns for a spherical highlight, fins and spectral ramps.
-def atlas():
-    tex=np.zeros((1024,1024,3),np.uint8)
-    top=cv2.imread(str(root/'elevations.png'))
-    low=cv2.imread(str(root/'underside.png'))
-    def sample(mat,u,v):
-        return cv2.remap(mat,u.astype('f'),v.astype('f'),cv2.INTER_CUBIC)
-    paint=runpy.run_path(str(root/'finish.py'))
-    for rev in [0,1]:
-        y,x=np.mgrid[:512,:810]
-        z=(x-13)/55
-        a=(y-15)/64
-        # Walk across the corresponding chord on each drawing. Keep the
-        # painted perimeter just beyond the cut edge, including at the tip.
-        edge=np.interp(z,[0,3.25,14.14],[0,.8,span])
-        zcap=np.interp(a,[0,.8,1.65,span],[14.14,14.14,13.48,14.14])
-        if rev:
-            wz=np.minimum(z,zcap)
-            wz*=np.interp(a,[.6,1.65,span],[1050/14.14,1000/13.48,1032/14.14])
-            width=np.interp(wz,[0,115,300,477,700,1035],[0,30,96,180,310,526])
-            fill=sample(low,626-width*np.clip(a/np.maximum(.05,edge),0,.982),31+wz)
-        else:
-            fill=paint['deck']((x-10)/47,(y-15)/64)
-        tex[512*rev:512*(rev+1),:810]=fill
-    paint['trim'](tex)
-    y,x=np.mgrid[:196,:200]
-    nx=(x-100)/96; ny=(y-98)/94
-    r=np.hypot(nx,ny)
-    edge=np.clip(r,0,1)**10
-    glint=np.exp(-((nx+.43)**2/.027+(ny-.55)**2/.02))
-    tex[200:396,816:1016]=np.minimum(255,[13,2,6]+edge[...,None]*[126,13,57]+glint[...,None]*[255,205,255])
-    for i,(p,q) in enumerate([
-            ('18073b','581ce1'),('360990','f7ceff'),('4f39cd','d37bff'),
-            ('ff39db','21ceff'),('ffe6fd','dcffff'),('a113e3','1736ff'),
-            ('140526','05010b')]):
-        rgb=lambda h: np.array(list(bytes.fromhex(h))[::-1])
-        tex[400+i*64:464+i*64,816:1016]=np.linspace(rgb(p),rgb(q),200)
-    # Centre fold across the whole keel, including the taper aft of the wings.
-    y,x=np.mgrid[:70,:604]
-    # Extend an uninterrupted nose ridge aft. Avoid sampling the fixed
-    # disk or the swept fins into the centre of the hull.
-    ridge=np.interp(x,[0,118,250,360,495,603],[94,297,530,581,524,446])
-    # Metallic longitudinal flutes. Preserve the violet shadow between
-    # the folds, with a fine moving reflection from the material.
-    v=y/61
-    hue=sample(top,ridge,498.5-y*.90)
-    shine=np.exp(-((v-.255-.045*np.sin(x/79))/.065)**2)
-    glint=np.exp(-((v-.262-.045*np.sin(x/79))/.018)**2)
-    edge=np.exp(-((v-.79)/.11)**2)
-    tex[428:498,:604]=np.clip(hue*.22+[22,3,11]+shine[...,None]*[176,53,84]+
-        glint[...,None]*[180,145,155]+edge[...,None]*[86,15,51]+paint['spine'](x,v),0,255)
-    tex[949:1019,:604]=sample(low,626-y*1.1,33+x*1114/603)
-    # Directional bands with a hot inner filament and coloured outer falloff.
-    y,x=np.mgrid[:162,:200]
-    t=y/162
-    angle=(x-3)/193*2*pi
-    spiral=angle-6.4*t
-    bright=.61+.14*np.cos(spiral*3)+.17*np.sin(38*t+2*angle)
-    a=(.5+.5*np.cos(angle-.23*np.sin(spiral)))[...,None]
-    ramp=(1-a)*[236,4,255]+a*[255,199,4]
-    flare=.94*np.exp(-((t-.44-.045*np.sin(spiral*2))/.045)**2)
-    flare+=np.exp(-((t-.92)/.018)**2)+.7*np.exp(-((t-.14)/.027)**2)
-    flare+=np.clip(np.sin(spiral*2),0,1)**10*.83
-    tex[854:1016,816:1016]=np.clip(ramp*bright[...,None]+flare[...,None]*200,0,255)
-    assert cv2.imwrite(str(out/'Spectrum.png'),tex)
-    # One seamless specular pass, native texture scroll along the two
-    # painted paths on each wing. Transparent beyond the edge of the foil.
-    y,x=np.mgrid[-1:1:64j,0:1:512j]
-    flare=np.exp(-((x-.68)/.035)**2)
-    run=np.exp(-((x-.64)/np.where(x<.64,.265,.062))**2)
-    opacity=run*(.53*np.exp(-5*y*y)+.82*np.exp(-140*y*y))
-    opacity+=flare*np.exp(-2.85*y*y)+.68*np.exp(-((x-.68)/.007)**2-1.5*y*y)
-    opacity+=.60*np.exp(-((y-.28)/.065)**2-((x-.35)/.117)**2)
-    white=np.full_like(x,255)
-    rgba=np.dstack([white,white,white,np.clip(opacity*255,0,255)]).astype('uint8')
-    assert cv2.imwrite(str(out/'Glint.png'),rgba)
+def unit(v):
+    return v/np.maximum(np.linalg.norm(v,axis=-1,keepdims=True),1e-12)
 
-def uv(p,mat,n):
-    x,h,z=p
-    if mat=='plan':return (10+47*z,15+64*abs(x))
-    if mat=='belly':
-        return (13+55*min(13.45 if abs(x)<2.02 else 14.14,z),527+64*abs(x))
-    if mat in ('keel','spine'):
-        return (3+597*z/16.83,(951 if mat=='keel' else 430)+abs(x)*58)
-    if isinstance(mat,tuple) and mat[0]=='lens':
-        angle=np.arctan2(z-station,x)%(2*pi)
-        if angle<.01 and mat[1]>.75:angle=2*pi
-        return (819+193*angle/(2*pi),857+154*np.clip((np.hypot(x,z-station)-.7)/1.11,0,1))
-    if mat=='core':
-        return (916+96*n[0],298+94*n[1])
-    if mat==7:mat=4
-    line,t=mat if isinstance(mat,tuple) else (mat,.5+.49*x/(1.36 if mat in (3,4,5) else span))
-    return (817+197*np.clip(t,0,1),432+line*64)
+def key(v):
+    return tuple(round(float(a),7) for a in v)
 
-def face(name,points,mat,normal,coords=None):
-    p=np.asarray(points,float)
-    n=np.broadcast_to(normal,p.shape)
-    for tri in [(0,1,2)]+([(0,2,3)] if len(p)==4 else []):
-        a,b,c=p[list(tri)]
+class Shell:
+    """Stitch patch edges, orient once, then split normals only at designed folds."""
+    def __init__(self):
+        self.verts={}
+        self.faces=[]
+        self.groups=[]
+
+    def face(self,group,*corners):
+        ids=[]
+        for p in corners:
+            i=self.verts.setdefault(key(p),len(self.verts))
+            if i not in ids:ids.append(i)
+        if len(ids)<3:return
+        for j in range(1,len(ids)-1):
+            self.faces.append((ids[0],ids[j],ids[j+1]))
+            self.groups.append(group)
+
+    def join(self,group,a,b,loop=True):
+        assert len(a)==len(b)
+        for j in range(0 if loop else 1,len(a)):
+            name=group(j) if callable(group) else group
+            self.face(name,a[j-1],a[j],b[j],b[j-1])
+
+    def cap(self,group,row,p):
+        for i,v in enumerate(row):self.face(group,v,row[i-1],p)
+
+    def finish(self,name):
+        coords=np.array(list(self.verts))
+        edges=defaultdict(list)
+        for i,row in enumerate(self.faces):
+            for a,b in zip(row,row[1:]+row[:1]):
+                edges[min(a,b),max(a,b)].append((i,1 if b>a else -1))
+        graph=defaultdict(list)
+        for edge,pair in edges.items():
+            assert len(pair)==2,(name,coords[list(edge)],len(pair))
+            (i,a),(j,b)=pair
+            graph[i].append((j,-a*b))
+            graph[j].append((i,-a*b))
+        winding={0:1}
+        pending=[0]
+        while pending:
+            i=pending.pop()
+            for j,sign in graph[i]:
+                expected=winding[i]*sign
+                if j not in winding:
+                    winding[j]=expected
+                    pending.append(j)
+                assert winding[j]==expected
+        assert len(winding)==len(self.faces),name
+        idx=np.array([f if winding[i]==1 else f[::-1] for i,f in enumerate(self.faces)])
+        a,b,c=coords[idx].transpose(1,0,2)
+        if np.sum(np.cross(b-a,c-a)*a)<0:idx=idx[:,::-1]
+        tris=coords[idx]
+        a,b,c=tris.transpose(1,0,2)
         cross=np.cross(b-a,c-a)
-        assert np.linalg.norm(cross)>1e-9,(name,p)
-        if np.dot(cross,n[list(tri)].mean(0))<0:tri=tri[::-1]
-        parts[name].append([(p[i],unit(n[i]),np.array(coords[i] if coords else uv(p[i],mat,n[i]))/1024) for i in tri])
+        assert np.min(np.linalg.norm(cross,axis=1))>1e-8,name
+        ns=unit(cross)
+        smooth=defaultdict(lambda:np.zeros(3))
+        # Angle weighting avoids bright fans over long, thin deck triangles.
+        for j in range(3):
+            u=unit(tris[:,j-1]-tris[:,j])
+            v=unit(tris[:,(j+1)%3]-tris[:,j])
+            weight=np.arccos(np.clip((u*v).sum(1),-1,1))
+            for i,corner in enumerate(idx[:,j]):
+                smooth[corner,self.groups[i]]+=ns[i]*weight[i]
+        stream=[]
+        for i,row in enumerate(idx):
+            vertices=[]
+            for corner in row:
+                p=coords[corner]
+                normal=unit(smooth[corner,self.groups[i]])
+                if normal@ns[i]<.32:normal=ns[i]
+                # Neutral UVs for the Roblox binary writer. No images bound.
+                vertices.append((p,normal,(.5+p[0]/18,.05+p[2]/19)))
+            stream.append(vertices)
+        return export(name,stream,out)
 
-def strip(name,bottom,top,mat,axis):
-    for i in range(len(top)):
-        quad=np.array([bottom[i-1],bottom[i],top[i],top[i-1]])
-        n=np.cross(quad[1]-quad[0],quad[3]-quad[0])
-        if np.dot(n,axis(i,quad))<0:n=-n
-        face(name,quad,mat(i),unit(n))
+def floor(x):
+    return -slope*(x-.8)
 
-def panel(name,outline,point,width,top,bottom,side):
-    poly=Polygon(outline)
-    assert poly.is_valid and poly.exterior.is_ccw
-    caps=constrained_delaunay_triangles(poly)
-    for level,mat in [(0,bottom),(width,top)]:
-        for triangle in caps.geoms:
-            q=[point(x,z,level) for x,z in list(triangle.exterior.coords)[:-1]]
-            face(name,q,mat,[0,1 if level else -1,0])
-    levels=[0,width*.72,width]
-    def row(h):return [point(x,z,h) for x,z in outline]
-    def outward(i,q):
-        x,z=np.subtract(outline[i],outline[i-1])
-        return np.subtract(point(2+z,8-x,0),point(2,8,0))
-    for i in range(2):strip(name,row(levels[i]),row(levels[i+1]),lambda j:side[i],outward)
+def deck(d,x,z,h=0):
+    return (d*x,.17+floor(x)+h,z)
 
-def wing(d):
-    def point(x,z,h):return (d*x,-.51*(x-.8)/(span-.8)+h,z)
-    # Turn from the trailing edge into a long, curved wing root. Its
-    # inner seam is buried in the keel from nose to nozzle.
-    shape=[(.72,3.25),(.8,3.25),(span,14.14)]
-    for t in np.linspace(0,1,17):
-        a=1-t
-        x=2.01*a**3+3*1.31*t*a*a+3*1.15*t*t*a+.415*t**3
-        z=13.54*a**3+3*13.46*t*a*a+3*14.88*t*t*a+16.47*t**3
-        shape.append((x,z))
-    shape.extend([(.20,16.47),(.52,13.4)])
-    if not Polygon(shape).exterior.is_ccw:shape.reverse()
-    panel('body',shape,point,.17,'plan','belly',[5,3])
-    # Curved gills have real thickness. Follow the two arcs of each outline
-    # rather than extruding the small stair steps of the reference paint.
-    for i,ctrl in enumerate([
-        [(589,310),(704,314),(755,395),(785,326),(677,260)],
-        [(701,246),(800,280),(816,363),(866,273),(772,202)],
-        [(798,189),(881,234),(879,317),(939,227),(872,143)]]):
-        # Sweep a raised rib from the printed leading edge into the deck.
-        # All four edges dip below the wing. No vertical wall or flat lid.
-        A,B,T,D,E=np.array(ctrl,float)
-        def section(u,t,h):
-            v=1-t
-            p=v*v*A+2*v*t*B+t*t*T
-            q=v*v*E+2*v*t*D+t*t*T
-            px,py=p+(q-p)*u
-            return point((498.5-py)/lateral,(px-94)/scale,.17+h)
-        spans=[0,.11,.28,.47,.66,.86,1.]
-        times=[0,.12,.27,.45,.62,.77,.89,.976]
-        grid=[]
-        for t in times:
-            amp=.166*np.sin(pi*t/.976)**1.2
-            row=[section(u,t,amp*np.sin(pi*u)**1.24-.008) for u in spans]
-            grid.append(row)
-        grid=np.array(grid)
-        normals=unit(np.cross(np.gradient(grid,axis=1),np.gradient(grid,axis=0)))
-        if normals[3,3,1]<0:normals*=-1
-        for j in range(len(times)-1):
-            for k in range(len(spans)-1):
-                quad=[(j,k),(j+1,k),(j+1,k+1),(j,k+1)]
-                texcoords=[(11+281*spans[c],217+197*times[r]) for r,c in quad]
-                face('body',[grid[rc] for rc in quad],0,[normals[rc] for rc in quad],texcoords)
-        # Close the hidden underside, respecting every boundary edge.
-        for j in range(1,len(times)-2):
-            face('body',[grid[j,0],grid[j,-1],grid[j+1,-1],grid[j+1,0]],0,[0,-1,0])
-        for j,m in [(0,1),(-1,-2)]:
-            for k in range(len(spans)-1):
-                face('body',[grid[j,k],grid[j,k+1],grid[m,0]],0,[0,-1,0])
-            face('body',[grid[m,0],grid[j,-1],grid[m,-1]],0,[0,-1,0])
-        # Only the central filament ignites. Keep the pearl flanks visible.
-        name='Plate'+str(2*i+(1 if d<0 else 2))
-        for j in range(len(times)-1):
-            def line(m):
-                return [grid[m,k]+[0,(-.010 if k!=3 else .021),0] for k in (2,3,4)]
-            a,b=line(j),line(j+1)
-            for k in range(2):
-                coords=[(11+281*spans[c],217+197*times[r]) for r,c in
-                        [(j,k+2),(j+1,k+2),(j+1,k+3),(j,k+3)]]
-                face(name,[a[k],b[k],b[k+1],a[k+1]],0,[0,1,0],coords)
-            # Triangular underside, with the ends rounded back into the wing.
-            face(name,[a[0],a[2],b[2],b[0]],0,[0,-1,0])
-        for j,other in [(0,1),(-1,-2)]:
-            row=line(j)
-            n=np.cross(row[1]-row[0],row[2]-row[0])
-            if np.dot(n,row[1]-line(other)[1])<0:n=-n
-            face(name,row,2,unit(n))
+def curved(a,b,c,t):
+    return (1-t)**2*a+2*(1-t)*t*b+t*t*c
 
-def fin(d):
-    # A belled root section, swept back into the exhaust shoulder. The
-    # reflected edge becomes a fine knife edge as the section rises.
-    levels=[(0,.061,.26),(.05,.166,.213),(.112,.262,.128),
-            (.21,.425,.074),(.38,.68,.051),(.78,1.2,.041),(1,1.48,.024)]
-    def point(i,u,r):
-        v,y,w=levels[i]
-        h=y+.42*u*v
-        z=13.8+1.45*u+v*(.84+.26*u)
-        x=.56+.228*u+v*(.37+.542*u)
-        return [d*(x+r*w*(1-.59*u*(1-v))),h,z]
-    # Lenticular sections join at the leading and trailing edges.
-    section=[(0,0),(.07,.58),(.31,1),(.78,.72),(.97,.27),(1,0),
-             (.97,-.27),(.78,-.72),(.31,-1),(.07,-.58)]
-    rings=np.array([[point(i,u,r) for u,r in section] for i in range(len(levels))])
-    normal=unit(np.cross(np.roll(rings,-1,axis=1)-np.roll(rings,1,axis=1),np.gradient(rings,axis=0)))
-    if normal[3,2,0]*d<0:normal*=-1
-    for i in range(len(rings)-1):
-        for j in range(len(section)):
-            at=[(i,j-1),(i,j),(i+1,j),(i+1,j-1)]
-            coords=[(819+193*section[c][0],3+188*levels[r][0]) for r,c in at]
-            face('body',[rings[rc] for rc in at],0,[normal[rc] for rc in at],coords)
-    for row,sign in [(rings[0],-1),(rings[-1],1)]:
-        for j in range(len(row)):
-            face('body',[row[j-1],row[j],row.mean(0)],4 if sign>0 else 0,[0,sign,0])
+def surface(mesh,d,outline,holes,top):
+    poly=Polygon(outline,holes)
+    assert poly.is_valid,is_valid_reason(poly)
+    for f in constrained_delaunay_triangles(poly).geoms:
+        points=[deck(d,x,z,0 if top else -.17) for x,z in list(f.exterior.coords)[:-1]]
+        mesh.face(('deck' if top else 'under',d),*points)
+
+# The two boundaries meet at the inboard tip. A broad outer lip sweeps
+# into a longer, shallower inner ramp. No perimeter sits over another face.
+CRESCENTS=[
+    [(589,310),(704,314),(755,395),(785,326),(677,260)],
+    [(701,246),(800,280),(816,363),(866,273),(772,202)],
+    [(798,189),(881,234),(879,317),(939,227),(872,143)]]
+
+def crescent(mesh,d,index):
+    A,B,T,D,E=np.array(CRESCENTS[index],float)
+    def xy(u,t):
+        front=curved(A,B,T,t)
+        rear=curved(E,D,T,t)
+        px,py=front+(rear-front)*u
+        return ((498.5-py)*span/446.5,(px-94)*16.83/1057)
+    # A shallow fillet rises into a bevel and then into the cambered face.
+    # The sharp tip falls back into the wing instead of hanging above it.
+    times=np.array([0,.10,.24,.40,.57,.73,.87,.965])
+    last=None
+    for layer,(pad,begin,end,height) in enumerate([
+            (0,0,.984,0),(.029,.023,.966,.021),(.058,.059,.935,.14),
+            (.095,.099,.875,.198)]):
+        ts=begin+times/.965*(end-begin)
+        pairs=[(pad,t) for t in ts]+[(1-pad,t) for t in ts[::-1]]
+        contour=[xy(u,t) for u,t in pairs]
+        row=[deck(d,x,z,height*(1.085-.36*t*t-.095*u)) for (x,z),(u,t) in zip(contour,pairs)]
+        if last is None:
+            boundary=contour
+        else:
+            mesh.join(('crescent',d,index,layer),last,row)
+        last=row
+    for j in range(len(ts)-1):
+        mesh.face(('crown',d,index),row[j],row[j+1],row[-2-j],row[-1-j])
+    return boundary
+
+def shoulder(mesh,d):
+    # The long pearl stroke in plan is a real folded shoulder here.
+    path=[(4.02,.947,.061),(4.78,1.09,.164),(5.84,1.29,.226),
+          (6.85,1.50,.31),(7.81,1.62,.413),(8.58,1.63,.42),
+          (9.26,1.484,.344),(9.91,1.256,.246),(10.56,1.058,.187),
+          (11.12,1.016,.178),(11.67,1.094,.208),(12.18,1.278,.242),
+          (12.64,1.61,.267),(13.02,2.032,.217),(13.31,2.73,.071)]
+    ring=[]
+    last=None
+    for j,(z,x,w) in enumerate(path):
+        lift=.109*sin(pi*j/(len(path)-1))**.65
+        section=[deck(d,x+u*w,z,lift*h) for u,h in [(-1,0),(-.70,.78),(.26,1),(.73,.67),(1,0)]]
+        if last:
+            mesh.join(lambda i:('shoulder',d,i==1 or i==4),last,section,False)
+        ring.append([(abs(p[0]),p[2]) for p in section])
+        last=section
+    return ring[0]+[r[-1] for r in ring[1:-1]]+ring[-1][::-1]+[r[0] for r in ring[-2:0:-1]]
+
+def sail(mesh,d):
+    # A lenticular root is a hole in the deck. The first three sections
+    # roll smoothly from horizontal into the outward-swept vertical blade.
+    shape=[(0,0),(.065,.62),(.29,1),(.67,.93),(.91,.56),(1,0),
+           (.91,-.56),(.67,-.93),(.29,-1),(.065,-.62)]
+    base=[]
+    last=None
+    for j,(t,depth) in enumerate([(0,.211),(.013,.154),(.046,.098),(.147,.067),
+                                   (.33,.052),(.69,.042),(.975,.035),(1,.013)]):
+        row=[]
+        for u,r in shape:
+            flare=1+1.14*(1-u)*max(0,1-t/.29) if r>0 else 1
+            x=.765+.021*u+t*(.49+.34*u)+flare*depth*r*(1-.52*u)
+            z=13.8+1.45*u+t*(.645+.455*u)
+            h=.17+floor(x)
+            y=h+(1.49+.41*u-h)*t
+            row.append((d*x,y,z))
+            if not j:base.append((x,z))
+        if j:
+            mesh.join(lambda i:('sail',d,i in (0,1,5,6),j==7),last,row)
+        last=row
+    mesh.cap(('edge',d),row,np.mean(row,0))
+    return base
+# z, wing root half width, raised fold height, belly height, fold-to-cone blend.
+STATIONS=[
+    (0,0,0,0,0),(1.28,.313,.16,-.114,0),(2.50,.613,.231,-.208,0),
+    (3.25,.8,.287,-.27,0),(4.73,.754,.377,-.37,0),(6.05,.715,.442,-.443,0),
+    (7.65,.685,.464,-.497,0),(8.57,.682,.435,-.526,.04),(9.20,.69,.331,-.548,.1),
+    (9.85,.697,.254,-.561,.16),(10.43,.705,.216,-.586,.32),
+    (11.18,.69,.267,-.61,.48),(11.7,.644,.298,-.62,.60),
+    (12.86,.565,.352,-.61,.73),(13.80,.513,.391,-.60,.88),
+    (14.58,.491,.413,-.573,.95),(15.25,.46,.396,-.561,1),
+    (15.89,.433,.382,-.565,1),(16.35,.40,.361,-.565,1)]
+START=3
+
+def wing(mesh,d):
+    holes=[crescent(mesh,d,i) for i in range(3)]
+    holes.extend([shoulder(mesh,d),sail(mesh,d)])
+    # Round the transition at the trailing edge and bevel both sides of
+    # the perimeter. Ends of each row coincide with the central keel.
+    def edge(bevel):
+        row=[(.8,3.25),(span-.286*bevel,14.14-.136*bevel)]
+        for t in np.linspace(0,1,14)[:-1]:
+            a=1-t
+            x=2.01*a**3+3*1.31*t*a*a+3*1.15*t*t*a+.40*t**3
+            z=13.54*a**3+3*13.46*t*a*a+3*14.88*t*t*a+16.35*t**3
+            row.append((x-.035*bevel*a,z-.057*bevel*a))
+        row.append((.4,16.35))
+        return row
+    outline=edge(1)+[(x,z) for z,x,*_ in STATIONS[START+1:-1][::-1]]
+    surface(mesh,d,outline,holes,True)
+    surface(mesh,d,outline,[],False)
+    last=None
+    for j,(b,h) in enumerate([(1,0),(0,-.067),(0,-.108),(1,-.17)]):
+        pts=edge(b)
+        row=[deck(d,x,z,h) for x,z in pts]
+        if j==1:row[0],row[-1]=last[0],last[-1]
+        if j==2:row[0],row[-1]=[deck(d,*p,-.17) for p in (pts[0],pts[-1])]
+        if j:mesh.join(('rim',j,d),last,row,False)
+        last=row
+
+def section(d,z,w,high,low,q):
+    # Centre valley, twin sharp folds, rolled gutter and continuous underside.
+    if z==0:return [(0.,0.,0.)]*17
+    h=(.17+floor(w))*min(z/3.25,1)
+    y=floor(w)*min(z/3.25,1)
+    front=[(0,.18),(.113,.47),(.292,1.08),(.391,1.10),(.461,.791),
+           (.712,.40),(.782,.291),(.845,.137),(.922,.17),(1,0)]
+    row=[]
+    for u,v in front:
+        crown=high+(h-high)*(1-(1-u*u)**.57)
+        crease=u*h+v*(high-.32*h)
+        row.append((d*w*u,(1-q)*crease+q*crown,z))
+    row[-1]=(d*w,h,z)
+    row.append((d*w,y,z))
+    for u,v in [(1.01,.34),(.843,.59),(.566,.814),(.34,.91),(.13,.965),(0,1)]:
+        x=w*u*(1+.11*q)
+        f=(1-q)*v+q*sin(v*pi/2)
+        row.append((d*x,y+(low-y)*f,z))
+    return row
 
 def hull():
-    # A loft from one fine nose to a circular nozzle. Continuous normals
-    # across stations, two ridges at the front and a round fairing aft.
-    stations=[(0,.009,.004,-.003,0),(1.4,.35,.109,-.12,0),(3.25,.81,.19,-.27,0),
-              (5.8,.955,.24,-.43,0),(8.1,.971,.27,-.51,0),(9.91,.95,.25,-.56,0),
-              (11.7,.92,.26,-.62,.08),(12.95,.858,.30,-.61,.28),(13.8,.79,.374,-.60,.56),
-              (14.48,.698,.408,-.57,.78),(15.26,.596,.40,-.555,1),
-              (15.86,.531,.369,-.57,1),(16.44,.479,.347,-.567,1),(16.49,.473,.346,-.566,1)]
+    m=Shell()
     rows=[]
-    count=24
-    for z,w,y,b,q in stations:
-        row=[]
-        for i in range(count):
-            a=2*pi*i/count
-            side=sin(a)
-            x=abs(side)
-            top=np.interp(x,[0,.259,.5,.707,.866,.966,1],[.47,1,.92,.74,.55,.23,0])
-            h=y*top if cos(a)>0 else b*cos(a)**2
-            h=h*(1-q)+q*(y+b+(y-b)*cos(a))*.5
-            row.append((side*w,h,z))
-        rows.append(row)
-    rows=np.array(rows)
-    n=-unit(np.cross(np.roll(rows,-1,axis=1)-np.roll(rows,1,axis=1),np.gradient(rows,axis=0)))
-    for j in range(len(rows)-1):
-        for i in range(count):
-            at=[(j,i-1),(j,i),(j+1,i),(j+1,i-1)]
-            mat='spine' if i in (0,1,2,3,4,5,6,19,20,21,22,23) else 'keel'
-            face('body',[rows[k] for k in at],mat,[n[k] for k in at])
-    for row,sign in [(rows[0],-1),(rows[-1],1)]:
-        for i,p in enumerate(row):face('body',[row[i-1],p,(0,0,p[2])],0,[0,0,sign])
-    for d in (-1,1):
-        wing(d)
-        fin(d)
-    # Recess the exhaust into the tapered collar instead of capping the
-    # silhouette with a separate cylindrical tube.
-    revolve('body',[(.454,16.39),(.49,16.43),(.475,16.48),(.408,16.79),
-                    (.397,16.83),(.35,16.83),(.34,16.77),(.37,16.50)],
-             [2,4,1,2,4,5,6,0],32,True)
-    for j in range(32):
-        points=[(.365*cos(a),-.11+.365*sin(a),16.61) for a in (j*pi/16,((j+1)%32)*pi/16)]
-        face('Jet',[(0,-.11,16.62),*points],5,[0,0,1])
-        face('Jet',[(0,-.11,16.585),*points],6,[0,0,-1])
+    for i,stationdata in enumerate(STATIONS):
+        pos=section(1,*stationdata)
+        neg=section(-1,*stationdata)
+        for d,row in ((1,pos),(-1,neg)):
+            if i:
+                prev=rows[-1][d]
+                for j in range(1,len(row)):
+                    if i>START and j==10:continue
+                    # Split vertex normals on the sharp, folded centre valley,
+                    # eave and underside. Average over the rounded cone.
+                    tag=0 if j<=2 else 1 if j<=4 else 2 if j<=7 else 3 if j<=9 else 4 if j==10 else 5
+                    if i>13:tag=0 if j<=9 else 5
+                    m.face(('keel',d,tag),prev[j-1],prev[j],row[j],row[j-1])
+        rows.append({1:pos,-1:neg})
+    for d in (1,-1):wing(m,d)
+    def full(ends):
+        return ends[1]+ends[-1][-2:0:-1]
+    # The sloping wing meets the circular collar in a single closed shell.
+    # Keep the bore open right to the recessed turbine face.
+    last=full(rows[-1])
+    for z,r,group in [(16.46,.489,'shoulder'),(16.493,.482,'land'),
+                      (16.527,.457,'groove'),(16.568,.46,'seat'),
+                      (16.782,.401,'collar'),(16.83,.376,'lip'),
+                      (16.83,.338,'edge'),(16.769,.326,'barrel'),(16.51,.295,'barrel')]:
+        row=[(r*sin(a),-.11+r*cos(a),z) for a in np.arange(len(last))*2*pi/len(last)]
+        m.join(group,last,row)
+        last=row
+    m.cap('inside',last,(0,-.11,16.491))
+    return m
 
-def revolve(name,profile,colors,count,tail=False):
-    for i,(r,h) in enumerate(profile):
-        r2,h2=profile[(i+1)%len(profile)]
-        def turn(a,b,c):
-            return (a*cos(c),-.11+a*sin(c),b) if tail else (a*cos(c),b,station+a*sin(c))
-        for j in range(count):
-            u,v=2*pi*j/count,2*pi*(j+1)/count
-            pts=[turn(r,h,u),turn(r,h,v),turn(r2,h2,v),turn(r2,h2,u)]
-            def normal(t):
-                return np.subtract(turn(h2-h,r-r2,t),turn(0,0,0))
-            mat=('lens',j/count) if colors[i]=='lens' else colors[i]
-            face(name,pts,mat,[normal(u),normal(v),normal(v),normal(u)])
+def orb():
+    m=Shell()
+    radius=growth['sphere_diameter'][0]/2
+    yc=growth['core_h'][0]
+    last=None
+    for t in np.linspace(0,pi,17):
+        row=[(radius*sin(t)*cos(a),yc+radius*cos(t),station+radius*sin(t)*sin(a))
+             for a in np.arange(32)*pi/16]
+        if last:m.join('orb',last,row)
+        last=row
+    return m
+
+def disk(profile,outer=False):
+    m=Shell()
+    rows=[]
+    for r,h in profile:
+        def point(a):
+            # The thin annular gap widens and narrows as the vortex turns.
+            dr=.19*(1.81-r)/.58 if outer else -.14*(r-.70)/.34
+            radius=r+dr*(.5+.5*sin(2*a+.6*sin(4*a)))
+            return (radius*cos(a),growth['ring_h'][0]+h,station+radius*sin(a))
+        rows.append([point(a) for a in np.arange(48)*pi/24])
+    for i,row in enumerate(rows):m.join(i,rows[i-1],row)
+    return m
 
 def lens():
-    # Two concentric solids. The central band grows with the sphere so the
-    # aperture stays circular as the outer band reaches its travel limit.
-    y=growth['ring_h'][0]
-    for name,r,R in [('Iris',.7,1.04),('Disk',1.01,1.81)]:
-        if name=='Iris':
-            profile=[(r,-.026),(R,-.026),(R,.026),(r,.026)]
-            colors=['lens',4,'lens',5]
-        else:
-            profile=[(r,-.035),(R,-.025),(R,.02),(1.76,.033),(1.6,.034),
-                     (1.39,.034),(1.16,.033),(r,.035)]
-            colors=['lens',3,4,'lens','lens','lens','lens','lens']
-        revolve(name,[(a,y+b) for a,b in profile],colors,56)
-    # Round portal crest, visible across the top of the black sphere.
-    rows=[]
-    for t in np.linspace(0,pi,33):
-        rows.append([(r*cos(t),.55+r*sin(t),station+z) for r,z in
-                     [(.715,-.055),(.94,-.045),(.94,.04),(.895,.07),(.84,.07),
-                      (.81,.08),(.76,.07),(.715,.055)]])
-    for i,(a,b) in enumerate(zip(rows,rows[1:])):
-        center=(np.mean(a,0)+np.mean(b,0))/2
-        strip('Arc',a,b,lambda j:[3,3,3,4,5,3,4,5][j],lambda j,q:q.mean(0)-center)
-    for row in (rows[0],rows[-1]):
-        for i in range(len(row)):face('Arc',[row[i-1],row[i],np.mean(row,0)],5,[0,-1,0])
-    # Per-vertex normals keep the singularity smooth, even at close range.
-    for i in range(16):
-        for j in range(32):
-            def sphere(t,u):
-                if t==16:return (0,-1,0)
-                a,b=pi*t/16,2*pi*(u%32)/32
-                return (sin(a)*cos(b),cos(a),sin(a)*sin(b))
-            n=[sphere(i,j),sphere(i+1,j),sphere(i+1,j+1),sphere(i,j+1)]
-            if i==0:n.pop()
-            if i==15:n.pop(1)
-            face('Core',np.array(n)*.72+[0,.55,station],'core',n)
+    m=Shell()
+    # A slim stepped meniscus in the vertical plane of the singularity.
+    previous=None
+    for i,t in enumerate(np.linspace(0,pi,29)):
+        row=[(r*cos(t),.55+r*sin(t),station+z) for r,z in
+             [(.659,-.244),(.806,-.164),(.94,-.007),(.891,.054),(.818,.169),(.659,.253)]]
+        if previous:m.join(lambda j:('halo',j),previous,row)
+        if i in (0,28):m.cap('end',row,np.mean(row,axis=0))
+        previous=row
+    return m
 
 def assemble():
-    parts.clear()
     out.mkdir(parents=True,exist_ok=True)
-    atlas()
-    hull()
-    lens()
-    pieces={name:export(name,faces,out) for name,faces in parts.items()}
-    count=sum(d['triangles'] for d in pieces.values())
-    assert count<=6000,count
+    shells={'body':hull(),'Core':orb(),'Arc':lens(),
+            'Iris':disk([(.70,-.017),(.962,-.025),(1.04,0),(.99,.017),(.81,.026),(.70,.015)]),
+            'Disk':disk([(1.23,-.035),(1.76,-.018),(1.81,.001),(1.753,.019),(1.32,.035),(1.23,.028)],True)}
+    pieces={name:part.finish(name) for name,part in shells.items()}
+    count=sum(p['triangles'] for p in pieces.values())
+    print('Triangles',count,{name:p['triangles'] for name,p in pieces.items()})
+    assert count<=6000
     key=hashlib.sha256()
-    for n in sorted([name+'.mesh' for name in pieces]+['Spectrum.png','Glint.png']):
-        key.update((out/n).read_bytes())
+    for name in sorted(pieces):key.update((out/(name+'.mesh')).read_bytes())
     data=dict(pieces=pieces,folder=key.hexdigest()[:12])
     (out/'model.json').write_text(json.dumps(data,indent=2))
-    print('Triangles',count,'in',len(pieces),'MeshParts')
     return data
 
 def template():
@@ -361,19 +346,15 @@ def template():
     for name,piece in data['pieces'].items():
         xyz=props('XYZ',piece['size'])
         cf=props('XYZ',piece['center'])+props(['R%d%d'%(i,j) for i in range(3) for j in range(3)],np.eye(3).flatten())
-        beam=''
-        if name=='body':
-            beam=('<Item class="Beam" referent="NovaGlint"><Properties><string name="Name">FoilGlint</string>'
-                  '<bool name="Enabled">false</bool><Content name="Texture"><url>'+uri+'Glint.png</url></Content></Properties></Item>')
         result.append(f'<Item class="MeshPart" referent="NovaPart{name}"><Properties>'
             f'<string name="Name">{name}</string><CoordinateFrame name="CFrame">{cf}</CoordinateFrame>'
             f'<Vector3 name="size">{xyz}</Vector3><Vector3 name="InitialSize">{xyz}</Vector3>'
-            '<Color3uint8 name="Color3uint8">4294967295</Color3uint8><token name="Material">272</token>'
+            '<Color3uint8 name="Color3uint8">4286940549</Color3uint8><token name="Material">272</token><float name="Reflectance">0.055</float>'
             '<bool name="Anchored">true</bool><bool name="CanCollide">false</bool>'
             '<bool name="CanTouch">false</bool><bool name="CanQuery">false</bool>'
             '<bool name="Massless">true</bool><token name="CollisionFidelity">1</token>'
-            +content('Mesh',name+'.mesh')+content('Texture','Spectrum.png')+'</Properties>'
-            +beam+'</Item>')
+            +content('Mesh',name+'.mesh')+'</Properties>'
+            +'</Item>')
     return ''.join(result)
 
 if __name__=='__main__':
@@ -387,7 +368,7 @@ if __name__=='__main__':
         assert binary.name.lower()=='robloxstudiobeta.exe'
         folder=binary.parent/'content/textures/event_horizon_flighttest'/data['folder']
         folder.mkdir(exist_ok=True,parents=True)
-        for fn in [p+'.mesh' for p in data['pieces']]+['Spectrum.png','Glint.png']:
+        for fn in [p+'.mesh' for p in data['pieces']]:
             target=folder/fn
             if target.exists():
                 assert target.read_bytes()==(out/fn).read_bytes(),fn

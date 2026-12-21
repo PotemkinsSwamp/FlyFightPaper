@@ -1,6 +1,8 @@
 # Latest FlyFightPaper handoffs
 
-START HERE for [Event Horizon](handoff-2026-12-20-update-one-lane-event-horizon.md).
+START HERE for [Event Horizon shape review](handoff-2026-12-20-update-one-lane-horizon-geometry.md).
+
+Previous [Event Horizon](handoff-2026-12-20-update-one-lane-event-horizon.md).
 
 Previous [Royal Stamp](handoff-2026-12-20-update-one-lane-royal-stamp.md).
 

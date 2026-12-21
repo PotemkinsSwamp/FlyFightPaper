@@ -2,4 +2,6 @@
 
 Alan chose [Event Horizon and Gravity Well](../../future/update-one/event-horizon/README.md), option B. Keep the original dart outline and make a separate underside reference. Alan wants the growing black hole between the midpoint and the fin roots, closer to the midpoint. Use the revised [top and side reference](../../future/update-one/event-horizon/elevations.png) for placement. Alan approved the [measurement sheet](../../future/update-one/event-horizon/measure.pdf) for the first FlightTest build. After seeing the plane he asked for a continuous smooth metallic fold, a curved transition from each wing into a conical exhaust, fins that fan apart toward the tail, and a vortex that spins and pulses while idle. These rear details supersede the sheet. Keep the black hole at the approved station throughout the animation.
 
-Alan wants at least as much surface detail on the top as underneath. The six pearl crescents should taper out of the wing, with curved joints at the rear fins. Keep the light flowing while the streak is idle.
+Alan wants at least as much surface detail on the top as underneath. The six pearl crescents should taper out of the wing, with curved joints at the rear fins. Keep the light flowing while the streak is idle in the finished version.
+
+Alan rejected the painted prototype and asked to review a [new untextured airframe](../../future/update-one/event-horizon/README.md#bare-geometry-review) in FlightTest before revisiting any finishes. Keep the achievement and growth rules.

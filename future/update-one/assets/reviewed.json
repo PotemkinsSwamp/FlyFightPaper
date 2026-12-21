@@ -221,7 +221,7 @@
       ],
       "shared/SkinFit": [
         "58f8850e3310bc749cc85a4777dbca30b94f3f7aaf2bc39cca7d5a35716d821f",
-        "4ea26fab8f70c9c6669be7d2d6520b2fa185374fe0145ad79de27bbbb78ea334",
+        "a78e3ac312a7fc354f694543046b35eee7b697b6adefa5f0f44c0a16b75f7888",
         "ModuleScript"
       ],
       "shared/SkinMotion": [
@@ -885,7 +885,7 @@
     "Event Horizon and eight-fold streak": {
       "trial/EventHorizon": [
         null,
-        "e16bcbfd86d06a5916978b38d3db560ea2ed00bd309ec3d23af94121ead0c358",
+        "7df8564bde3baa8d890a8b76b12ab6e712bf32fe2f3a36775c30b8338d5e1f04",
         "ModuleScript"
       ]
     }
@@ -932,5 +932,5 @@
     "default.project.json": "8645372fde9846e757d207f4be1c3f0abf700ea9cdd924f850eb6ac8e26eceba",
     "serve.project.json": "777d1b93e5452a8cc8a212aeef4bd4a1d600b1d9c3f1eff82a492bed66aece42"
   },
-  "layout": "3abd4289716bf1f7bcfde2a395bbec7d2b6e1391b01f2072556845344a0c3354"
+  "layout": "b7f224fc65ae73bbe94f13b88419bb1ffc663801df6ab1f20e4855f923b535c8"
 }
