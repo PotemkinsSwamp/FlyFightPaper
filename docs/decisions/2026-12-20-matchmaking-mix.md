@@ -10,9 +10,8 @@
 ## What it means
 - **Everyone past beginner joins public servers picked by Roblox's custom matchmaking** (no room move, one loading screen). Our reserved regular rooms go. The practice room stays ours.
 - **The weights (his OK):** Friends 40 (above all the others added up, so friends always land together), a custom Experience signal from the player's level 10, Latency 6, Voice Chat 5, Device Type 5, Occupancy 3, Text Chat 3, Language 2, Age 1 ([how Roblox scores](https://create.roblox.com/docs/matchmaking/scoring)). Setting it up on Creator Hub is his go.
-- **A beginner playing alone plays in a room with bots** (moved there during the first loading screen). Two beginner friends share one.
-- **A beginner who came for a friend** is told "we recommend playing one beginner match to learn the game before joining other players", with two buttons: join the friend anyway, or play the beginner match. A beginner who came alone gets no message.
+- **A beginner playing alone plays alone with bots** in a room of their own (moved there during the first loading screen; Alan: "Alone with bots"). Two beginner friends share one.
+- **A beginner who came for a friend** is told "we recommend playing one beginner match to learn the game before joining other players", with two buttons: join the friend anyway, or play the beginner match. The message shows in the friend's server as they arrive (Alan: "show the message in the friend's server"), so joining the friend needs no second trip; the beginner match moves them. A beginner who came alone gets no message.
 - **A beginner graduates after 2 matches**, not 5 (`rookie_qualifying_matches`). Saves already counting up to 5 must stay valid when the number drops.
-- Not settled yet: whether a solo beginner is alone with bots or shares with other beginners plus bots (Claude's reading of "their own": alone), and where the friend message appears (in the beginners' room as he said, or before the move so "join friend" needs no second trip).
 
 Back to [decisions](README.md)
