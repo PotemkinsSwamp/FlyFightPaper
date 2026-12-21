@@ -79,7 +79,7 @@ function Spec.run()
      assert(data==nil,"an arrival move goes to the menu, not straight to the desk")
     end}
    local rooms=setmetatable({profiles=profiles,platform=platform,mock=false,class=case.room,transfers={},
-    friendHere=function()return case.friend and 7 or nil end,following=function()return case.follow or 0 end,playerHere=function()return case.here==true end,joinData=function()return nil end},Matching)
+    friendHere=function()return case.friend and 7 or nil end,following=function()return case.follow or 0 end,playerHere=function()return case.here==true end,joinData=function()return nil end,friendListWait=0},Matching)
    rooms:arrived(p);task.wait(.15)
    assert(sent==case.want,string.format("count %d in a %s room: wanted %s, got %s",case.count,case.room,tostring(case.want),tostring(sent)))
    assert(p:GetAttribute("BeginnerOffer")==case.offer,string.format("count %d in a %s room: asked %s",case.count,case.room,tostring(p:GetAttribute("BeginnerOffer"))))
@@ -142,7 +142,7 @@ function Spec.run()
    profiles.release=function()released+=1;profiles.entries[p]=nil end
    local platform={destination=function(_,class)requested=class;return {class=class}end,
     send=function(_,who,row,canSend)assert(who==p and row.class==Matching.classFor(profile) and canSend());sent+=1 end}
-   local rooms=setmetatable({profiles=profiles,platform=platform,mock=false,class="tutorial",transfers={},
+   local rooms=setmetatable({profiles=profiles,platform=platform,mock=false,class="tutorial",transfers={},friendListWait=0,
     friendHere=function()error("tutorial rooms cannot keep friends")end},Matching)
    assert(not rooms:admit(p));task.wait()
    assert(requested==Matching.classFor(profile) and sent==1 and released==1 and rooms:isTutorialRoom())
@@ -232,6 +232,28 @@ function Spec.run()
   profile.qualification.count=1
   assert(not rooms:admit(p));task.wait(.15)
   assert(found==1 and sent==true,"after it counts: off to the friend, on to the desk");p:Destroy()
+ end)
+ test("only friends share a beginner's room: a lone beginner joins a friend already in one, with no question",function()
+  for _,case in ipairs({
+   {rows={[5]={class="rookie",accessCode="friend-room"}},want="friend-room"},
+   {rows={[5]={class="regular",jobId="players-room"}},want="own"}, -- (a friend in a players' room: they came alone)
+   {rows={[6]={class="rookie",accessCode="stranger-room"}},want="own"}, -- (the device's list said 6; not a friend)
+   {rows={},want="own"},{rows={[5]={class="rookie",accessCode="friend-room"}},press=true,want="friend-room"},
+  }) do
+   local p,profile=player(0);local sent,data
+   local profiles={entries={[p]={}},view=function()return profile end}
+   profiles.release=function()profiles.entries[p]=nil end
+   local rooms=setmetatable({profiles=profiles,mock=false,class="regular",transfers={},following=function()return 0 end,joinData=function()return nil end,
+    friendHere=function()return nil end,isFriend=function(_,id)return id==5 end,friendListWait=1,
+    platform={find=function(_,id)return case.rows[id] end,destination=function(_,class)assert(class=="rookie");return {class="rookie",accessCode="own"} end,
+     send=function(_,_,row,_,d)sent=row.accessCode or row.jobId;data=d end}},Matching)
+   task.delay(.2,function()rooms:friendsPlaying(p,{6,5,"x",-1})end) -- (the device's list arrives a moment later)
+   if case.press then assert(not rooms:admit(p)) else rooms:arrived(p) end
+   task.wait(.15)
+   assert(sent==case.want,"wanted "..case.want..", got "..tostring(sent))
+   assert(p:GetAttribute("BeginnerOffer")==nil and (case.press==true)==(data~=nil and data.play==true))
+   p:Destroy()
+  end
  end)
  return result
 end

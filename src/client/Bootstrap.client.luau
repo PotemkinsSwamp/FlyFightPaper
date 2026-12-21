@@ -39,6 +39,14 @@ do
 end
 -- Roblox's own price for this player, for every price on screen (Shared.RobuxPrices).
 task.spawn(require(Root:WaitForChild("Shared"):WaitForChild("RobuxPrices")).load)
+-- Friends playing this game, for the server's room choice (Matchmaking.friendsPlaying: a lone beginner joins a friend's
+-- beginner room). Only this player's own device may ask Roblox who of its friends is online; the server checks each.
+task.spawn(function()
+ local me, ids = Players.LocalPlayer, {}
+ local ok, friends = pcall(me.GetFriendsOnlineAsync, me, 200)
+ if ok then for _, friend in friends do if friend.PlaceId == game.PlaceId and #ids < 50 then table.insert(ids, friend.VisitorId) end end end
+ Root:WaitForChild("RoundAction"):FireServer("friendsPlaying", ids)
+end)
 require(script.Parent.Loading).show()
 -- A room move, even one made while this first loading screen is up: one loading screen through it (Loading.moving).
 Players.LocalPlayer:GetAttributeChangedSignal("Routing"):Connect(function() require(script.Parent.Loading).moving(Players.LocalPlayer:GetAttribute("Routing")==true) end)

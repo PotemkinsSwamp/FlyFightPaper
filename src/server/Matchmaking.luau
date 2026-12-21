@@ -4,13 +4,15 @@ local Config=require(game.ReplicatedStorage.FlyFightPaper.Generated.Server).rout
 local LoadLog=require(script.Parent.LoadLog)
 local Telemetry=require(script.Parent.Telemetry) -- room moves are written beside the joins (tutorial room bug, Alan 2026-10-28)
 local TRANSFER_TIMEOUT=60 -- Bound the save wait so Play cannot stay stuck on routing.
+local FRIEND_LIST_WAIT=4 -- seconds a lone beginner's move waits for their device's list of friends playing (friendsPlaying)
 local TIMEOUT_MESSAGE="Room transfer timed out. Your progress is safe. Try Play again."
 local Service={};Service.__index=Service
 -- The matchmaking mix (Alan 2026-12-20, docs/decisions/2026-12-20-matchmaking-mix.md): public rooms are players' rooms
 -- ("regular"), filled by Roblox's own matchmaking, so anyone past beginner never moves. A beginner who came alone is
 -- moved, while their first loading screen is still up (arrived), to a room of their own with bots ("rookie", reserved,
 -- never shared with a stranger). A beginner with a friend in a players' room is asked first (offer). A player with a
--- friend in the room stays, whatever either one's level. Play still checks (admit), as the back-up.
+-- friend in the room stays, whatever either one's level. Only friends share a beginner's room (Alan 2026-12-20): a lone
+-- beginner whose friend is already in one goes there, with no question. Play still checks (admit), as the back-up.
 function Service.classFor(profile)
  return profile and profile.qualification and profile.qualification.count>=Gameplay.bots.rookie_qualifying_matches and "regular" or "rookie"
 end
@@ -98,6 +100,26 @@ function Service:routeTutorial(player)
  if self.mock or self.loading or self.unavailable or self.transfers[player] or self:isTutorialRoom() or not self.profiles:view(player) then return false end
  return transferPlayer(self,player,"tutorial","Opening your practice room. Saving first.")
 end
+-- The friends this player's device says are playing this game (only the player's own device may ask Roblox; the server
+-- checks each before using it, friendsRoom): up to 50 account numbers, once a visit.
+function Service:friendsPlaying(player,ids)
+ self.playing=self.playing or setmetatable({},{__mode="k"})
+ if type(ids)~="table" or self.playing[player] then return end
+ local list={}
+ for i,id in ipairs(ids) do if i>50 then break end;if type(id)=="number" and id>0 and id%1==0 then table.insert(list,id) end end
+ self.playing[player]=list
+end
+-- A friend's beginner room with space, or nil. Waits a moment for the device's list (sent as the game starts).
+local function friendsRoom(self,player)
+ local deadline=os.clock()+(self.friendListWait or FRIEND_LIST_WAIT)
+ while not (self.playing and self.playing[player]) and player.Parent and os.clock()<deadline do task.wait(.1) end
+ local isFriend=self.isFriend or function(p,id)local ok,yes=pcall(p.IsFriendsWith,p,id);return ok and yes end
+ for _,id in ipairs(self.playing and self.playing[player] or {}) do
+  local found,row=pcall(function()return self.platform:find(id)end)
+  if found and row and row.class=="rookie" and isFriend(player,id) then return row end
+ end
+ return nil
+end
 local function here(self,id) return (self.playerHere or function(i)return game:GetService("Players"):GetPlayerByUserId(i)~=nil end)(id) end
 -- A beginner who left a friend for one beginner match (beginnerChoice) carries {friend=, count=} in the move's teleport data.
 local function leftFriend(self,player)
@@ -148,6 +170,9 @@ function Service:arrived(player)
  if not player.Parent or self.transfers[player] then return end
  if class=="rookie" and self.class~="rookie" and friend then self:offer(player,profile,friend);return end
  if class==self.class or friend then return end
+ local room=class=="rookie" and friendsRoom(self,player)
+ if not player.Parent or self.transfers[player] then return end
+ if room then transferPlayer(self,player,"rookie","Flying to your friend.",room);return end
  transferPlayer(self,player,class,class=="rookie" and "Opening your beginner match." or "Finding a room for your level.")
 end
 -- Play: the back-up check (arrived should already have put the player in the right room).
@@ -177,6 +202,12 @@ function Service:admit(player)
   if friend then return true end
  end
  if self.mock then player:SetAttribute("MenuMessage","Studio keeps beginner and established rooms separate. Start a new Play session to test the other room.");return false end
+ if class=="rookie" then
+  self.checking=self.checking or {};if self.checking[player] then return false end
+  self.checking[player]=true;local room=friendsRoom(self,player);self.checking[player]=nil
+  if not player.Parent or self.transfers[player] then return false end
+  if room then transferPlayer(self,player,"rookie","Flying to your friend. Saving first.",room,{play=true});return false end
+ end
  transferPlayer(self,player,class,class=="rookie" and "Opening your beginner match. Saving first." or "Finding a room for your level. Saving first.",nil,{play=true})
  return false
 end

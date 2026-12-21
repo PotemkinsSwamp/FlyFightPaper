@@ -79,6 +79,7 @@ function Runtime.new(flight,combat,bots,profiles,commerce)
    return
   end
   if action=="here" then self.playtimeTouch[player]=os.clock();return end -- the player pressed, moved or tapped something
+  if action=="friendsPlaying" then self.matchmaking:friendsPlaying(player,value);return end -- (once, as the game starts: Bootstrap)
   if action=="mapReady" then
    if player:GetAttribute("ClassroomLoaded") then return end
    player:SetAttribute("ClassroomLoaded",true)
