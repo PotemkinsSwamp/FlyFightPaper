@@ -416,13 +416,12 @@ function Audio.start(getPlane)
   {id=1837768450}, -- Emerald Speed
   {id=1837351044,gain=.65}, -- Escape the Donjon
  }
- -- The Hangar Range has its own: "a little more lighthearted and slower BPM, but still 8-bit" (Alan 2026-12-21). These
- -- four stand in until he picks by ear.
+ -- The Hangar Range has its own: "a little more lighthearted and slower BPM, but still 8-bit". Alan's picks by ear
+ -- 2026-12-21, each as loud as the Range's song before them (Daisy Fresh, measured over the whole songs), as he asked.
  local rangeList={
-  {id=9045964455,gain=1.4}, -- Whimsical Walk
-  {id=9045966127,gain=.9}, -- 8 Bit Days (Instrumental)
-  {id=9045965605,gain=.7}, -- Fun and Games
-  {id=9045964747,gain=.9}, -- High-Class Hip
+  {id=9045965605,gain=.58}, -- Fun and Games
+  {id=9045964747,gain=.62}, -- High-Class Hip
+  {id=9045965223,gain=.58}, -- My Feisty Friend
  }
  for _,list in {playlist,rangeList} do for i=#list,2,-1 do local j=math.random(i);list[i],list[j]=list[j],list[i] end end
  -- Every sound loads, so the first play of each isn't cut short while it loads: once the join's own load is done (Loading

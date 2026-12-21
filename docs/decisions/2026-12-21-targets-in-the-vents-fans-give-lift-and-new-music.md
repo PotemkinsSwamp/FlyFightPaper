@@ -49,11 +49,11 @@ Studio, not published). The music: songs already on Roblox, his picks by ear (be
 - **The tutorials** play the match and menu songs too ("tutorials can just reuse the match and menu music"), quieter than in the
   menu, so the step chimes stand out; the song that plays just carries on into the lesson. The two lesson songs of
   2026-10-18 are gone. Built, seen in Play.
-- **The Hangar Range** gets its own: "a little more lighthearted and slower BPM, but still 8-bit". The place is built; four stand
-  in until he picks: Whimsical Walk 9045964455, 8 Bit Days (Instrumental) 9045966127, Fun and Games 9045965605, High-Class Hip
-  9045964747. Also sent: Be the Change 9045965238, Playfully Determined 9045964744, My Feisty Friend 9045965223, Crazy Daisy
-  1845556724. All APM, mostly the album "8 Bit Days" (most have a "Lite" mix too); measured slower and with fewer notes than
-  most of the match songs.
+- **The Hangar Range** gets its own: "a little more lighthearted and slower BPM, but still 8-bit". His picks by ear (built, seen in
+  Play): Fun and Games 9045965605, High-Class Hip 9045964747, My Feisty Friend 9045965223, all APM, album "8 Bit Days". "Make sure they
+  match the volume of the current song in the range": measured over the whole songs they are 4 to 5 dB louder than Daisy Fresh, the
+  Range's song until now, so each is turned down to it. Not picked: Whimsical Walk, 8 Bit Days, Be the Change, Playfully
+  Determined, Crazy Daisy.
 - Songs by single artists (DistroKid) were left out: some copy famous games, and one could be taken down later.
 
 ## Limits
