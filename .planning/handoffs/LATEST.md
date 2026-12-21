@@ -17,11 +17,11 @@ Previous (marketing): [three clips final, page music next](handoff-2026-12-16-15
 
 [First Fold trails saved](handoff-2026-12-09-1629-trails-lane-first-fold-saved.md). Cloud version 1623 includes Dragon gold and ash, unpublished. Next check ordinary equipment with two players.
 
-[Current beta handoff](handoff-2026-12-20-1945-beta-lane-chalkboard-done-matchmaking-mix-next.md)
+[Current beta handoff](handoff-2026-12-20-2055-beta-lane-checkpoint-matchmaking-live-2340-phone-hud-next.md)
 
-★ START HERE (beta): goal: the beta is ready for strangers. The chalkboard leaderboard is done (Alan: "looks good"). **Next: build the matchmaking mix he decided**: Roblox's scoring past beginner (his weights; Creator Hub page his go), a lone beginner alone with bots, the friend message in the friend's server, graduating after 2. Built but not published (live 2322).
+★ START HERE (beta): goal: the beta is ready for strangers. The matchmaking mix is live (2340, Alan's publish) and Roblox's custom matchmaking is set up with his weights. **Next: the phone HUD**: Boost, Lift and Health cover the view on a phone (his note on live 2340). Then a live test with a second person.
 
-Previous (beta): [checkpoint: chalkboard built, chalk lettering next](handoff-2026-12-20-1900-beta-lane-checkpoint-chalkboard-built-chalk-lettering-and-matchmaking-mix.md)
+Previous (beta): [chalkboard done, matchmaking mix next](handoff-2026-12-20-1945-beta-lane-chalkboard-done-matchmaking-mix-next.md)
 
 ★ START HERE (skins, small fixes): [Race Car and Shark Jet have their shadow back, skins that load in flight sit right](handoff-2026-12-16-0403-skins-lane-shadow-and-in-flight-skins-fixed.md). Next: one look in First Fold when main is next synced there. Holds: code into First Fold, saves, publishing.
 
