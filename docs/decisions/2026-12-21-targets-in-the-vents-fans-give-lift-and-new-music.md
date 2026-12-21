@@ -36,13 +36,17 @@ Studio, not published). The music: songs already on Roblox, his picks by ear (be
 > [...] not necessarily childlike, but they kind of give that reminiscence of childhood. And to me, 8-bit music kind of does do
 > that. So we need like kind of lighthearted, also at the same time sometimes action music that's 8-bit."
 
-- Fourteen sent to him as links, all APM (the library our songs already come from), all load in Studio; nobody has listened yet:
-  - **Lighthearted:** Jolly Adventure 1837768333, Coin Bonus 1837768444, Retro Gamer 1837768352, High Score 1837768356,
-    Pocketful of Peanuts 1837768536, Bossa Me 1837768517, Bouncy Way 1836039989, Old Console Quest 1836040026.
-  - **Action:** Final Boss 1837768323, Battle Hero 1837768494, Time Attack 1837768486, Emerald Speed 1837768450,
-    Castle Level 1837768398, Panic Stage 1836039765.
-- More if these miss: APM's album "RETRO GAMING" (18 songs, but far more bass: dance music) and "8 Bit Beats" (hip-hop). The album
-  "CHIPTUNE" also has a second mix and a 60-second cut of most songs, the size the winners' moment needs.
+- **His picks for menus and matches, by ear (built 2026-12-21, not published):** Coin Bonus, Retro Gamer, the second half of High
+  Score (from 0:49, after its second of silence), Bossa Me, Bouncy Way, Battle Hero, Time Attack, Emerald Speed. All APM. They measure
+  about 1 dB louder than the old eight, so the music's volume went from 0.2 to 0.175 to sit under the guns as before. Seen in Play:
+  all eight play in turn, High Score starts at 49.4 s.
+- **Not picked:** Jolly Adventure, Pocketful of Peanuts, Old Console Quest, Castle Level, Panic Stage.
+- **The winners' circle:** Final Boss (from 0:39, where the full band comes in), and "we need more for the winners circle but the
+  winner circle music needs to have pizaz and oomph". It plays 19 seconds. Sent to him, measured for bass, loudness and a strong
+  start: Rainbow Road 1837351107 (from 0:20), Out Runner 1837351130 (0:21), At the Gym 1837351072 (0:41), Cheat Code 1837351012 (0:00),
+  Escape the Donjon 1837351044 (0:00), Jump and Run 1837351212 (1:04), I'm a Copy Cat 1837351094 (1:00), All Dropping 8 Bit Beats
+  9048375035 (1:41). The four songs of 2026-11-21 stay in until he picks.
+- The two lesson songs: not looked at yet.
 - Songs by single artists (DistroKid) were left out: some copy famous games, and one could be taken down later.
 
 ## Limits

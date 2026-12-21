@@ -4,13 +4,22 @@
 -- are seconds from "Pencils down!" and match WinnersCutscene's own (banner 0.5, lights out 1.5, glide 2.0, then the
 -- spotlights: 3rd 4.6, 2nd 5.6, 1st 6.6; card 17-27).
 -- Uses Roblox's newer audio objects (AudioPlayer wired to the speakers): they also play in Studio's Edit mode, so
--- the same mix can be heard there (`WinnersSound.play(id)` from the command bar).
+-- the same mix can be heard there (`WinnersSound.play(WinnersSound.TRACKS.boss)` from the command bar).
 local RunService = game:GetService("RunService")
 local SoundService = game:GetService("SoundService")
 
 local WinnersSound = {}
--- The winners' songs (all APM, licensed for Roblox games). Alan's picks by ear 2026-11-21: all four, a random one each round.
-WinnersSound.TRACKS = { depth = 1836652816, step = 1836098839, hyped = 1838051027, relent = 9043799922 } -- Depth Charge 30, Anthemic Step Music, How Hyped How Hot (a) (30), Relentless (b) 30
+-- The winners' songs (all APM, licensed for Roblox games), a random one each round: `id`, `from` (the second it starts
+-- at: where the song hits hardest) and `gain` (how much louder, so all sound as loud as each other).
+-- Final Boss: Alan's pick by ear 2026-12-21, when the game's music became 8-bit. The others are his of 2026-11-21 and
+-- go once he has picked more 8-bit ones ("pizazz and oomph").
+WinnersSound.TRACKS = {
+	boss = { id = 1837768323, from = 39.3, gain = 1.4 }, -- Final Boss (a)
+	depth = { id = 1836652816 }, -- Depth Charge 30
+	step = { id = 1836098839 }, -- Anthemic Step Music
+	hyped = { id = 1838051027 }, -- How Hyped How Hot (a) (30)
+	relent = { id = 9043799922 }, -- Relentless (b) 30
+}
 local lastSong
 -- A random song, never the same one twice in a row.
 function WinnersSound.pick()
@@ -32,7 +41,8 @@ local MUSIC_AFTER = 0.5 -- the last spotlight's click lands in the quiet, then t
 -- and stops at the last.
 local function cues(track)
 	-- The music sits in the background, under the emotes' sounds (Alan 2026-11-21: at 0.5 it drowned them).
-	local list = { { track, { FIRST_LIGHT + MUSIC_AFTER, 0.2 }, { 17, 0.2 }, { 18, 0.14 }, { 23.5, 0.14 }, { 26, 0 } } }
+	local gain = track.gain or 1
+	local list = { { track.id, { FIRST_LIGHT + MUSIC_AFTER, 0.2 * gain }, { 17, 0.2 * gain }, { 18, 0.14 * gain }, { 23.5, 0.14 * gain }, { 26, 0 } } }
 	-- A switch for each spotlight, a second apart, 1st's the loudest.
 	for place, volume in { 0.9, 0.75, 0.6 } do
 		local at = FIRST_LIGHT - (place - 1)
@@ -68,7 +78,7 @@ function WinnersSound.play(track)
 		local player = Instance.new("AudioPlayer")
 		player.Asset = "rbxassetid://" .. keys[1]
 		player.Volume = 0
-		if keys[1] == CLICK then player.PlaybackSpeed = CLICK_SPEED end
+		if keys[1] == CLICK then player.PlaybackSpeed = CLICK_SPEED elseif track.from then player.TimePosition = track.from end
 		player.Parent = folder
 		local wire = Instance.new("Wire")
 		wire.SourceInstance, wire.TargetInstance = player, keys[1] == CLICK and hall or speakers
@@ -84,7 +94,7 @@ function WinnersSound.play(track)
 	connection = RunService.Heartbeat:Connect(function()
 		local t, left = os.clock() - start, false
 		for _, cue in live do
-			local scale = Root:GetAttribute(cue.keys[1] == track and "MusicVolume" or "SoundVolume") or 1
+			local scale = Root:GetAttribute(cue.keys[1] == track.id and "MusicVolume" or "SoundVolume") or 1
 			local first, last = cue.keys[2][1], cue.keys[#cue.keys][1]
 			if t < last then left = true end
 			if t >= first and t < last and not cue.started then

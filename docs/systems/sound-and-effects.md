@@ -45,8 +45,8 @@ goes round that part of its recording until the boost stops (the balloon's and t
 
 ## Rules
 The sound brief is in [Art direction](../vision/ART_DIRECTION.md) ("Audio and effects"). Only licensed sounds from
-Roblox's free audio library or the Creator Store. Music: a shuffled playlist of free APM tracks in menus and matches
-(ids in `Audio.luau`; Alan added Sprint, Comedy Clip (a), Tough Guys (A) and Silly Chase by ear, 2026-10-18).
+Roblox's free audio library or the Creator Store. Music: a shuffled playlist of eight free 8-bit APM tracks in menus and matches
+(ids in `Audio.luau`; [Alan's picks by ear, 2026-12-21](../decisions/2026-12-21-targets-in-the-vents-fans-give-lift-and-new-music.md)).
 Each tutorial lesson has one song of its own, looped and quiet, no classroom chatter, and a
 rising two-note chime for every finished step (Alan, 2026-10-18). Lesson songs (Alan's picks by ear, 2026-10-18): Flight School APM "Daisy Fresh"
 (1839864816); Combat Training APM "Liberty Bell (a) 60" (105397100521450).
