@@ -2640,6 +2640,15 @@ Back to [HOME](../HOME.md)
   the plane round), stand a part behind it with a SurfaceGui frame of pure green at `LightInfluence = 0`, and `screen_capture`
   from the desk photo's camera angles; key the green out with PIL. Delete the folder after: nothing to save.
 
+- **After taking in a newer version, look at every old edit again, not only at those that no longer fit** (2026-12-21). An edit from
+  the week before cut the painted light off the ceiling ("if this piece is the Ceiling, do nothing"). In the newer script the same
+  line collected the ceiling's pieces for its new panels, so the edit still fitted and the panels never came. No error, no failed
+  test; the pictures beside Roblox's showed it. The second check that finds such things: every screen and effect the newer version
+  brought gets its picture taken and laid beside Roblox's (`tests/play/folds.sh` and `trails.sh` in the Steam project).
+- **A little 3D window on a thing in the room is still in the room** (2026-12-21): the pilots' heads on the chalkboard fell through
+  the floor, because the moving world and the room's drawing both took them for pieces of the classroom. Everything inside a
+  ViewportFrame has to be left out of both.
+
 ## Astra builds in the real game through the command-line Studio tool (2026-12-18)
 - **Codex's own Studio link stays off; it sees Studio through `tools/studio_cli.py`.** Each call opens its own short
   link, so Claude's Studio tools keep working beside it. `.planning/hangar-look/ingame/look.py` wraps it for one

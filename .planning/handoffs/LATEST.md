@@ -6,8 +6,8 @@
 
 ★ START HERE (marketing): the approach to getting players waits on Alan. TikTok and Moments are read and seven TikTok creators picked by real views ([page](../../docs/research/TIKTOK-AND-MOMENTS-2026-12-16.md)). Next: his answer on one "In this Roblox game you..." rough from film we have, script first. The three clips are final; Street Race goes on the page with its own song, uploaded by him once the game is public. Holds: uploads, posting or sending, money, other downloads, main-place saves.
 
-★ START HERE (Steam): [the languages are finished, the pictures take 1.9 GB instead of 4.7](handoff-2026-12-21-0400-steam-lane-languages-finished-pictures-shrunk.md). Next: play-test Update 1's parts as a player (breaking meteors and snowballs, the map vote at the desk, the album, Prestige, the pass rewards). Alan's copy is up to date (build 369). Holds: money, accounts, publishing, other downloads, the Roblox game and place, a window on his screen, Windows' protections, any change to the fog, newer beta work into Steam
-Previous (Steam): [painted words in four languages](handoff-2026-12-21-0155-steam-lane-painted-words-done-in-four-languages-last-texts-next.md)
+★ START HERE (Steam): [caught up with the beta and Update 1, committed](handoff-2026-12-21-0532-steam-lane-caught-up-with-beta-and-update-1.md). Paused by Alan. Next: put this version into his copy (`tools/play.ps1`, his game closed; it still has build 369), then play-test Update 1's parts. Holds: money, accounts, publishing, other downloads, the Roblox game and place, a window on his screen, Windows' protections, any change to the fog
+Previous (Steam): [the languages are finished, the pictures take 1.9 GB instead of 4.7](handoff-2026-12-21-0400-steam-lane-languages-finished-pictures-shrunk.md)
 
 Previous (marketing): [three clips final, page music next](handoff-2026-12-16-1525-marketing-lane-three-clips-final-page-music-next.md)
 

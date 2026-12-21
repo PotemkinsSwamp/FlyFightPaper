@@ -13,7 +13,7 @@ call in the game's code (Update 1 included) on 2026-12-16.
 | **Other people.** Players fill the room, friends join, invites pay a chest, a friend gives +10% Paper | You and eleven bots. Rooms online, squads (with the +10%), a Friends page and bots only in empty seats are built, and tried on one PC only ([the steps](STEAM-ONLINE-PLAN.md#the-steps)) | The Steam and Epic accounts, and a rented machine at launch |
 | **Talking.** Roblox's chat, and voice chat since 2026-12-16 | Voice is built (2026-12-20, [how](STEAM-ONLINE-PLAN.md#voice)); no text chat | Text last, if at all |
 | **Things for Robux.** 14 emotes, looks, the pass's Premium row, doubling a match, saving a streak | "Not out yet" | What is sold for real money, and at what price |
-| **Noob Blade**, its ten guns and trail, the time capsule | Left out: they are made of Roblox's own old toys | Leave the gap, or a Steam skin in its place |
+| **Noob Blade**, its ten guns and trail, its Oof! fold effect, the time capsule | Left out: they are made of Roblox's own old toys | Leave the gap, or a Steam skin in its place |
 | **Music and library sounds** | Our own stand-ins | Alan's ears on the sounds; real songs |
 | **Reasons to come back.** Phone notes, the group chest, badges | None of the three. Update 1's own awards work | Steam achievements; a reward for following the game |
 
@@ -28,6 +28,10 @@ call in the game's code (Update 1 included) on 2026-12-16.
 | Who may not buy random chests, by age and country | Everyone counts as allowed: must be right before anything costs money |
 | Rooms for your level, moving between servers | One match on your own PC |
 | Roblox's numbers: who plays, for how long, what sells | Counted in our own bank since 2026-12-20 ([Steam plan](STEAM-PLAN.md)); a privacy note is needed before release |
+| The list of the best pilots on the chalkboard | Our own bank keeps it (2026-12-21): the hundred best of all who play with their saves in the bank, faces included. Without the bank the board shows only your own row |
+| The Feedback page | Written words go to our own bank, one a minute and ten a day as on Roblox (2026-12-21). Without the bank it says it couldn't send |
+| "Play one beginner match first?", asked of a new player who joins a friend | Never asked: our rooms and squads put beginners together in another way |
+| Numbers changed from afar without a new version (Roblox's Configs) | None: the numbers in the game are the numbers |
 | Players' languages | Spanish, Portuguese (Brazil), Simplified Chinese and Russian ([Steam plan](STEAM-PLAN.md), Languages row) |
 | Controllers | Planned ([controller plan](STEAM-CONTROLLER.md)), not built |
 | Roblox's frame limit (up to 240) | Done 2026-12-17: Settings, Screen: 30, 60 or as many as the screen shows. Beside it: full screen, three graphics levels; the window can be dragged to any size |
