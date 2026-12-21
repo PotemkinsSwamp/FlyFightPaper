@@ -19,6 +19,21 @@ blamed Studio or Roblox. **That was wrong:** it read the setting, not what Windo
   (`FlightRules.slipped`; at most five times a flight).
 - **Tried by Alan the same night, in Studio: "Looks good to me."** The watcher ran beside it: 53 seconds of flying with the
   mouse held, and it never left the window.
-- Alt+Tab still leaves the game, as it should. Roblox has no other way to fence the pointer in.
+- Alt+Tab still leaves the game, as it should.
+
+## Again the same night, 03:30, in Studio
+"My mouse kept slipping off of the game again [...] Is there not a native Roblox setting that locks it?" The fix was in and
+unchanged. Studio's own log of that match shows three clicks outside the game: one in another program (03:30:52, before a launch), two in
+Studio's own panels (03:31:13 and 03:31:47; the second as Codex's Studio opened its place in front). Two gaps were left:
+- **Free on purpose, with nothing round it:** the desk, the scoreboard, menus and the fold cam. Roblox has no setting that keeps a
+  free pointer in the window; its three are free, held in the middle and held where it is (docs read 2026-12-21).
+- **In flight Windows can drop the hold without a word to the game,** and after five slips the game stopped trying.
+
+Changed (built, not published, waiting for his try):
+- **A fence** (`MouseFence`): in a match or a lesson a free pointer about to leave is held at the edge until it comes back in; one that is
+  out already is pulled to the middle. Free at the main menu, while Roblox's own menu (Esc) is open, and after Alt+Tab.
+- **In flight** the hold is taken anew every 1.5 s, in a frame when the mouse is still, and a slip is caught however often it happens.
+- Seen in Play with the game's test pointer and in `mouse_watch.ps1` (behind another window the game never touches the mouse); the
+  real mouse needs him. Studio's Output says `[Mouse] ...` at every slip until he says it stays; then those two prints go.
 
 Back to [playtests](README.md)

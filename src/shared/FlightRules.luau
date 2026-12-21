@@ -204,10 +204,25 @@ end
 function Rules.holdsMouse(state, launching, folded)
 	return state == "FLYING" or state == "TAKEOFF" or (state == "DESK" and launching == true) or (state == "DESTROYED" and (folded or 0) < 1)
 end
--- Has a held pointer slipped? `moved`: how far it is from where it was held, `since`: seconds since it was taken. At most
--- one try a second and five a flight, so a computer that reports a held pointer differently never loses its steering.
+-- Has a held pointer slipped? `moved`: how far it is from where it was held, `since`: seconds since it was taken. One try
+-- a second, after five in a flight one every three (a try costs 0.1 s of steering, and a computer that reports a held
+-- pointer differently would try all the time).
 function Rules.slipped(moved, since, tries)
-	return moved.Magnitude > 3 and since > 1 and tries < 5
+	return moved.Magnitude > 3 and since > (tries < 5 and 1 or 3)
+end
+-- Take hold of the pointer anew now? Only while the mouse is still (`moved`: this frame's movement), so no steering is
+-- lost, and at most every 1.5 s. Windows can drop the hold without a word to the game (Alan 2026-12-21, twice).
+function Rules.renewsHold(moved, since)
+	return moved.Magnitude == 0 and since > 1.5
+end
+-- The fence round a free pointer (MouseFence): would it leave the window within the next frames? `move`: its movement this
+-- frame. And is it out already?
+function Rules.fenced(at, move, size)
+	local to = at + move * 2.5
+	return math.min(to.X, to.Y, size.X - to.X, size.Y - to.Y) < 3
+end
+function Rules.outside(at, size)
+	return math.min(at.X, at.Y, size.X - at.X, size.Y - at.Y) < 0
 end
 
 return table.freeze(Rules)
