@@ -2,6 +2,8 @@
 
 ## Since Alan last checked
 
+- [Flight Lab now has Top Pilots](../docs/playtests/2026-12-21-beta-rendering.md#flight-lab-leaderboard-and-music-follow-up). ThreeMaps includes the tutorial playlist and the three Hangar Range songs.
+
 - The [pre-beta refresh](../docs/playtests/2026-12-21-beta-rendering.md) is saved. All 27 rendering modules were checked. The two winter and lab drawing changes are in ThreeMaps. Full Mythical flight still falls short of 60 FPS.
 
 - [Event Horizon](../future/update-one/event-horizon/README.md) uses registered Roblox assets in ThreeMaps. The moving finish and Singularity are approved. All three [Looks cards](../docs/playtests/2026-12-20-event-horizon.md#december-21-looks-pictures) are uploaded and checked in Play. Try [Gravity Well with the moon and combo awakening](../docs/playtests/2026-12-20-event-horizon.md#december-21-combo-check). [Royal Stamp and the three Looks prints](../docs/playtests/2026-12-20-checkmate.md#royal-stamp) are approved and verified.

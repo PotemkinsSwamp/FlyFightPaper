@@ -299,8 +299,8 @@
     },
     "Season sounds, weapon effects and batched shots": {
       "client/Audio": [
-        "5b52ef2ada0e3ab5b22590d7b3ee188409a084d15b6f270703ccf4e235f41f22",
-        "cebde867d68af29ecbecf3faa037d9a42d2e72be7eea374b84dc06ecb773b9d4",
+        "c39645ac31d689753fb3b755a3ccb13de7b1535b2990c17f515f4befc59f670b",
+        "d32dcb2e7e41e808e1824a2677621117074f381cfc1cb34e9dc93c616e312451",
         "ModuleScript"
       ],
       "client/CombatEffects": [
@@ -934,5 +934,5 @@
     "default.project.json": "8645372fde9846e757d207f4be1c3f0abf700ea9cdd924f850eb6ac8e26eceba",
     "serve.project.json": "777d1b93e5452a8cc8a212aeef4bd4a1d600b1d9c3f1eff82a492bed66aece42"
   },
-  "layout": "f1fcb44fb7d2d3a9da4f5d665f901c9619f51740cc82d0b06c7775be56256907"
+  "layout": "c9f14d4b43d3355fa91e9cd2f39efddf6b71820272d4459fa4a0add068c1e0e8"
 }

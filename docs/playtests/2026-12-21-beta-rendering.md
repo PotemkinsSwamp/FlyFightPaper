@@ -27,3 +27,9 @@ The last full eruption sample had 47.98 ms render CPU and 8.43 ms GPU. A subsequ
 Only Audio and WinnersSound changed after the last flight measurements. Five podium song entries were present. Checked muted. The original 76 suites passed 1,112 checks and reported eight known differences. All 106 checks across the six adjusted suites for commerce, missions, ranks, deals, trails and Looks passed. Pass, perk and signature checks used disposable accounts. No verification of real purchases, cross-server routing, live stores, physical phones or audio playback by ear.
 
 One startup logged Roblox ChatScript failing to register its legacy chat connections. Both Edit places use LegacyChatService. A fresh muted Play started cleanly on client and server. Event Horizon, Gravity Well and Singularity were equipped at the desk. No chat setting changed.
+
+## Flight Lab leaderboard and music follow-up
+
+Compared the open pre-beta Edit session against the latest source files. All 331 script paths and content checks matched, with no extra scripts. Brought over the later tutorial and Hangar Range music change. Compared changed gameplay lines against the saved trial, including the Town vent coordinates in the room settings. Identical output from the previous checkpoint and a rebuild from the starting export. Reapplying left the file unchanged. The asset, rendering and parity checks passed. The original and adjusted Studio checks returned the same totals as above.
+
+Started muted in Lab, moved to Town and returned. Both boards displayed the same four top fives and viewer rows with the long sample name, 1.2M and pinned photos. Checked the near, middle and far versions on the existing 900 by 300 slate. Each board had three detail surfaces, only one enabled, and one photo set after returning. Only the active board was in the room. The test uses the built-in sample standings, without writes to live data. No client or server errors during the transfers.

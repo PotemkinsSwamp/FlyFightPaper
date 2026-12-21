@@ -117,3 +117,38 @@ def town(raw):
     # Each lamp owns its two matching colliders.
     deleted=[(a,b) for a,b,s in edits if not s]
     return replace(raw,[(a,b,s) for a,b,s in edits if not any(c<a and b<=d for c,d in deleted)])
+
+
+def lab_board(raw):
+    """Use the existing green slate and its exact footprint for the shared Back-face renderer."""
+    name=b'<string name="Name">Blackboard</string>'
+    assert raw.count(name)==1
+    board=raw.index(name)
+    end=item_end(raw,board)
+    slate=raw.index(b'<string name="Name">Slate</string>',board,end)
+    i=raw.rindex(b'<Item class="Part"',board,slate)
+    j=raw.index(b'</Properties>',slate,end)
+    stop=item_end(raw,slate)
+    props=raw[i:j].decode()
+    def values(prop,keys):
+        body=re.search(r'<\w+ name="'+prop+r'">(.*?)</\w+>\s*(?=<\w+ name=)',props,re.S)[1]
+        return tuple(float(re.search('<'+k+'>([^<]+)',body)[1]) for k in keys)
+    cf=values('CFrame',CF)
+    size=values('size',XYZ)
+    assert cf[:3]==(-1588,455,0)
+    back=(0,0,1,0,1,0,-1,0,0)
+    tag=b'<BinaryString name="Tags">'+base64.b64encode(b'ChalkLeaderboard')+b'</BinaryString>'
+    if tag in raw[i:j]:
+        assert cf[3:]==back and size==(900,300,6) and b'<Item class="Decal"' not in raw[j:stop]
+        return raw
+    assert size==(6,300,900) and cf[3:]==(1,0,0,0,1,0,0,0,1)
+    # Rotate local axes only. The wall, tray, chalk, clock and solid bounds stay put.
+    props=field(props,'CFrame',vec(CF,(*cf[:3],*back)))
+    props=field(props,'size',vec(XYZ,(900,300,6)))
+    empty=b'<SharedString name="Tags">yuZpQdnvvUBOTYh1jqZ2cA==</SharedString>'
+    assert raw.count(b'<SharedString md5="yuZpQdnvvUBOTYh1jqZ2cA=="></SharedString>')==1
+    assert raw[i:j].count(empty)==1
+    first=raw.index(b'<Item class="Decal"',j,stop)
+    last=item_end(raw,raw.index(b'<Properties>',first,stop))
+    assert b'rbxassetid://88815796760070' in raw[first:last] and raw[j:stop].count(b'<Item ')==1
+    return replace(raw,[(i,j,props.encode().replace(empty,tag)),(first,last,b'')])

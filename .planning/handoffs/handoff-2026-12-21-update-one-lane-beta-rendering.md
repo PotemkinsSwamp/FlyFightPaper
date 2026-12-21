@@ -6,7 +6,7 @@
 
 ## STATE
 
-The existing ThreeMaps file is saved and reopened muted with the normal roster. The [comparison](../../future/update-one/assets/PARITY.md) includes the pre-beta changes through the music update. First Fold was read only.
+The existing ThreeMaps file is saved and reopened muted with the normal roster. The [comparison](../../future/update-one/assets/PARITY.md) includes the pre-beta changes through the tutorial playlist and three Hangar Range songs. The [Flight Lab board](../../docs/playtests/2026-12-21-beta-rendering.md#flight-lab-leaderboard-and-music-follow-up) now shares Top Pilots with Classroom City. First Fold was read only.
 
 ## NEXT ACTION + PLAN
 

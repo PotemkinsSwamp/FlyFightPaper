@@ -13,7 +13,7 @@ from mirror import CLICK_FIXES, REPO, clean, inspect_place, key, source
 from parity import short
 from refresh_beta import merge
 
-BASE = '2e26e884c14aae75172f7f8ee7d63b9c7ca73062'
+BASE = 'ba3f5a9708c8d3cf5f952a67c284ee5f4fc59cd0'
 HERE = Path(__file__).resolve().parent
 CONFLICT = re.compile(r'^<<<<<<< TEST\n(.*?)^=======\n(.*?)^>>>>>>> BETA\n',re.M|re.S)
 
@@ -211,7 +211,7 @@ def ice(s):
 
 
 def apply(raw):
-    from town_sync import town,replace
+    from town_sync import town,replace,lab_board
     old,new=archive(CLICK_FIXES),archive(BASE)
     assert not old.keys()-new.keys()
     scripts,folders=inspect_place(raw)
@@ -221,7 +221,14 @@ def apply(raw):
         for name in ('MythicalTrailEffects','EffectThrift','InView','DeskPieces','BoardDetail'):
             path=f'src/client/{name}.luau'
             assert scripts[key(path)].text==new[path],name
-        return raw
+        # Files already synced before the tutorial and Range music change.
+        music='src/client/Audio.luau'
+        track=scripts[key(music)]
+        if 'local function placeList()' not in track.text:
+            previous=archive('2e26e884c14aae75172f7f8ee7d63b9c7ca73062')[music]
+            updated=combine('client/Audio',track.text,previous,new[music])
+            raw=replace(raw,[(*track.span,source(updated))])
+        return lab_board(raw)
     edits=[]
     for path,b in sorted(new.items()):
         if old.get(path)==b:continue
@@ -240,7 +247,7 @@ def apply(raw):
         path='src/generated/Gameplay.luau'
         text=update_world(short(dest),entry.text,old[path],new[path])
         if text!=entry.text:edits.append((*entry.span,source(text)))
-    out=town(replace(raw,edits))
+    out=lab_board(town(replace(raw,edits)))
     saved,_=inspect_place(out)
     for path in new:
         if path.startswith('tests/'):assert saved[key(path)].text==new[path],path
