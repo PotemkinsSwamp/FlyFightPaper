@@ -2,7 +2,7 @@
 
 ## Since Alan last checked
 
-- [Royal Stamp and the three Looks prints](../docs/playtests/2026-12-20-checkmate.md#royal-stamp) are in ThreeMaps. The angled queen stamp is equipped for review.
+- [Event Horizon](../future/update-one/event-horizon/README.md) has a measurement sheet and underside concept. No model yet. [Royal Stamp and the three Looks prints](../docs/playtests/2026-12-20-checkmate.md#royal-stamp) are approved and verified.
 
 - [Checkmate](../docs/playtests/2026-12-20-checkmate.md#desk-replay-and-fin-roots) is saved with integrated fin roots, a green lift and a short exhaust burst. The [longer hover and traveling board wave](../docs/playtests/2026-12-20-checkmate.md#longer-queen-slam) are approved. [Standalone trail checks](../docs/playtests/2026-12-20-checkmate.md#standalone-trail) passed. Both items are equipped on Loadout 1. The [uploaded model and finish](../docs/playtests/2026-12-20-checkmate.md#approved-asset-check) passed the saved asset check. The latest pre-beta changes are ahead of the saved comparison again. Keep these changes separate until the next refresh.
 
@@ -30,7 +30,7 @@
 
 ## Waiting on Alan
 
-- Choose Test > Looks > Test Royal Stamp for the incoming effect. Use Looks > Fold Effects to replay it or take it off.
+- Review the [Event Horizon sheet](../future/update-one/event-horizon/measure.pdf), especially the fitted underside and the six panels plus ring and core.
 
 - Try the plane clipboard and the reward marker at your desk on a phone. Confirm the weekly deal in Shop matches Looks.
 - Try the three maps and watch the desk return, winner announcement and handoff into the next room. Compare the lab entrance and the return to Snow Day.

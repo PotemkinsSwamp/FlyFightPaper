@@ -1,0 +1,1522 @@
+{
+  "sheet": "future/update-one/event-horizon/elevations.png",
+  "out": "../Vault/Supernova",
+  "zoom": 1,
+  "length_px": 1057,
+  "crops": {
+    "top": [
+      25,
+      12,
+      1210,
+      979
+    ],
+    "side": [
+      25,
+      989,
+      1210,
+      1233
+    ]
+  },
+  "count_in": [
+    "top"
+  ],
+  "status": "Measurement proposal only. No game edits, mesh, collision, upload or animation.",
+  "units": "studs. Station s starts at the nose and increases toward the tail. x is lateral, h above the wing. studs is [length, width, height] in local axes. size is the same card sorted by extent at 1057 px per 16.83 studs.",
+  "starter": {
+    "length": 16.83,
+    "span": 14.968276,
+    "top": 3.19200849533,
+    "wing_y": 1.067,
+    "min_y": -0.935,
+    "wing_tip_x": 7.484138,
+    "weapon_slots": [
+      [
+        -4.07,
+        9.614,
+        -0.629
+      ],
+      [
+        4.07,
+        9.614,
+        -0.629
+      ]
+    ],
+    "source": "ThreeMaps FlightTest, body_standard + nose_0 + wings_0 + tail_0, template bounds at 1.10 build scale, no weapons or cosmetics."
+  },
+  "cameras": {
+    "top": {
+      "frame": [
+        94,
+        498.5,
+        1057
+      ],
+      "width_px": 893
+    },
+    "side": {
+      "frame": [
+        94,
+        1148,
+        1057
+      ]
+    },
+    "reverse": {
+      "source": "underside.png",
+      "frame": [
+        626,
+        31,
+        1148
+      ],
+      "width_px": 1067,
+      "rotation_deg": 90
+    },
+    "hero": {
+      "source": "concept.png",
+      "nose": [
+        52,
+        608
+      ],
+      "outlet_estimate": [
+        758,
+        186
+      ],
+      "tips": [
+        [
+          221,
+          73
+        ],
+        [
+          1017,
+          434
+        ]
+      ],
+      "projection": "approximate illustration, do not use for scale",
+      "yaw_pitch_roll_distance_focal_cx_cy": [
+        20.7301,
+        28.5928,
+        17.378,
+        24.0,
+        1755.7512,
+        471.7849,
+        330.0313
+      ],
+      "reference_px": [
+        [
+          52,
+          608
+        ],
+        [
+          221,
+          73
+        ],
+        [
+          1017,
+          434
+        ],
+        [
+          644,
+          228
+        ],
+        [
+          689,
+          79
+        ],
+        [
+          835,
+          111
+        ],
+        [
+          758,
+          186
+        ]
+      ],
+      "anchors_in_studs_relative_midpoint": [
+        [
+          0.0,
+          0.0,
+          -8.415
+        ],
+        [
+          -7.484,
+          -0.51,
+          5.725
+        ],
+        [
+          7.484,
+          -0.51,
+          5.725
+        ],
+        [
+          0.0,
+          0.55,
+          3.6050000000000004
+        ],
+        [
+          -1.17,
+          1.9,
+          7.935000000000002
+        ],
+        [
+          1.17,
+          1.9,
+          7.935000000000002
+        ],
+        [
+          0.0,
+          -0.11,
+          8.415
+        ]
+      ],
+      "error_px": 44.88934991547302
+    },
+    "chase": {
+      "source": "concept.png",
+      "nose": [
+        770,
+        692
+      ],
+      "outlet": [
+        767,
+        843
+      ],
+      "tip_estimates": [
+        [
+          452,
+          827
+        ],
+        [
+          1085,
+          838
+        ]
+      ],
+      "role": "readability only"
+    }
+  },
+  "landmarks": {
+    "nose": [
+      94,
+      498.5
+    ],
+    "exhaust": [
+      1151,
+      498.5
+    ],
+    "tips": [
+      [
+        980,
+        52
+      ],
+      [
+        985,
+        945
+      ]
+    ],
+    "sideNose": [
+      94,
+      1148
+    ],
+    "finTip": [
+      1119,
+      1045
+    ],
+    "sideOutlet": [
+      1151,
+      1148
+    ],
+    "sideBelly": [
+      827,
+      1186
+    ],
+    "core": [
+      850,
+      1114
+    ],
+    "arcTop": [
+      850,
+      1060
+    ],
+    "bottomNose": [
+      626,
+      31
+    ],
+    "bottomTips": [
+      [
+        92,
+        1067
+      ],
+      [
+        1159,
+        1067
+      ]
+    ],
+    "bottomEnd": [
+      626,
+      1179
+    ]
+  },
+  "palette": {
+    "ink": "#150C4E",
+    "pearl": "#BDA5DD",
+    "starfield": "#18165E",
+    "purple": "#8450F8",
+    "cool": "#1AE4FC",
+    "hot": "#FE77FB"
+  },
+  "modules": [
+    {
+      "name": "Spine",
+      "ids": [
+        1,
+        2
+      ],
+      "views": [
+        "top",
+        "side",
+        "hero",
+        "chase",
+        "reverse"
+      ]
+    },
+    {
+      "name": "Wings",
+      "ids": [
+        3
+      ],
+      "views": [
+        "top",
+        "side",
+        "hero",
+        "chase",
+        "reverse"
+      ]
+    },
+    {
+      "name": "Gills",
+      "ids": [
+        4,
+        5,
+        6
+      ],
+      "views": [
+        "top",
+        "side",
+        "hero",
+        "chase"
+      ]
+    },
+    {
+      "name": "Core",
+      "ids": [
+        7,
+        8,
+        9
+      ],
+      "views": [
+        "top",
+        "side",
+        "hero",
+        "chase"
+      ]
+    },
+    {
+      "name": "Tail",
+      "ids": [
+        10,
+        11
+      ],
+      "views": [
+        "top",
+        "side",
+        "hero",
+        "chase",
+        "reverse"
+      ]
+    }
+  ],
+  "pieces": [
+    {
+      "id": 1,
+      "name": "Folded keel",
+      "count": 1,
+      "kind": "body",
+      "studs": [
+        16.41,
+        2.16,
+        0.9
+      ],
+      "size": [
+        1030.622,
+        135.658,
+        56.524
+      ],
+      "parent": null,
+      "of_parent": 0.975,
+      "section": "Taper the lower V from the tip into an aft round seat. Lowest point at s 11.70, h -0.62.",
+      "station": "0 - 16.41",
+      "note": "Indigo foil. Meet the collar at 16.41.",
+      "marks": {
+        "top": [
+          [
+            449,
+            497
+          ]
+        ],
+        "side": [
+          [
+            795,
+            1167
+          ]
+        ],
+        "reverse": [
+          [
+            626,
+            841
+          ]
+        ],
+        "hero": [
+          [
+            308,
+            420
+          ]
+        ],
+        "chase": [
+          [
+            771,
+            745
+          ]
+        ]
+      },
+      "trace_px": [
+        [
+          94,
+          1148
+        ],
+        [
+          382,
+          1136
+        ],
+        [
+          709,
+          1138
+        ],
+        [
+          845,
+          1130
+        ],
+        [
+          1126,
+          1137
+        ],
+        [
+          1126,
+          1160
+        ],
+        [
+          829,
+          1186
+        ],
+        [
+          94,
+          1148
+        ]
+      ],
+      "free": false
+    },
+    {
+      "id": 2,
+      "name": "Spine ridges",
+      "count": 2,
+      "kind": "body",
+      "studs": [
+        11.38,
+        0.34,
+        0.12
+      ],
+      "size": [
+        714.715,
+        21.354,
+        7.537
+      ],
+      "parent": 1,
+      "of_parent": 0.6935,
+      "section": "Two ridges pressed into the keel. Ends converge at the nose, part before the core.",
+      "station": "0.12 - 11.50",
+      "note": "Violet highlight on the raised fold.",
+      "marks": {
+        "top": [
+          [
+            607,
+            481
+          ],
+          [
+            607,
+            516
+          ]
+        ],
+        "side": [
+          [
+            282,
+            1139
+          ]
+        ],
+        "reverse": [
+          [
+            606,
+            788
+          ],
+          [
+            647,
+            788
+          ]
+        ],
+        "hero": [
+          [
+            373,
+            389
+          ],
+          [
+            382,
+            404
+          ]
+        ],
+        "chase": [
+          [
+            763,
+            750
+          ],
+          [
+            782,
+            750
+          ]
+        ]
+      },
+      "trace_px": [
+        [
+          102,
+          498
+        ],
+        [
+          340,
+          483
+        ],
+        [
+          719,
+          466
+        ],
+        [
+          783,
+          470
+        ],
+        [
+          679,
+          482
+        ],
+        [
+          400,
+          492
+        ]
+      ],
+      "free": false
+    },
+    {
+      "id": 3,
+      "name": "Swept wings",
+      "count": 2,
+      "kind": "plate",
+      "studs": [
+        10.89,
+        6.684138,
+        0.17
+      ],
+      "size": [
+        683.941,
+        419.794,
+        10.677
+      ],
+      "parent": 1,
+      "of_parent": 0.6636,
+      "section": "One thin tapered sheet each side. Root at x 0.80, h 0. Tip at x 7.484, h -0.51. Violet rim is a print.",
+      "station": "3.25 - 14.14",
+      "note": "Use the same planform on both faces.",
+      "marks": {
+        "top": [
+          [
+            556,
+            311
+          ],
+          [
+            556,
+            686
+          ]
+        ],
+        "side": [
+          [
+            538,
+            1147
+          ]
+        ],
+        "reverse": [
+          [
+            404,
+            778
+          ],
+          [
+            844,
+            778
+          ]
+        ],
+        "hero": [
+          [
+            270,
+            356
+          ],
+          [
+            860,
+            409
+          ]
+        ],
+        "chase": [
+          [
+            573,
+            814
+          ],
+          [
+            976,
+            813
+          ]
+        ]
+      },
+      "trace_px": [
+        [
+          296,
+          439
+        ],
+        [
+          980,
+          52
+        ],
+        [
+          924,
+          376
+        ],
+        [
+          982,
+          433
+        ],
+        [
+          334,
+          453
+        ]
+      ],
+      "free": false
+    },
+    {
+      "id": 4,
+      "name": "Inner gills",
+      "count": 2,
+      "kind": "plate",
+      "studs": [
+        2.771,
+        2.229,
+        0.155
+      ],
+      "size": [
+        174.031,
+        139.991,
+        9.735
+      ],
+      "parent": 3,
+      "of_parent": 0.2545,
+      "section": "Convex pearl crescent, .03 bevel, root sunk .025 stud. Turn the point inward.",
+      "station": "7.88 - 10.65",
+      "note": "Pearl foil. Mirror each traced shape across the spine.",
+      "marks": {
+        "top": [
+          [
+            692,
+            312
+          ],
+          [
+            692,
+            675
+          ]
+        ],
+        "side": [
+          [
+            426,
+            1135
+          ]
+        ],
+        "reverse": [],
+        "hero": [
+          [
+            304,
+            329
+          ],
+          [
+            548,
+            446
+          ]
+        ],
+        "chase": [
+          [
+            702,
+            780
+          ],
+          [
+            838,
+            780
+          ]
+        ]
+      },
+      "trace_px": [
+        [
+          589,
+          309
+        ],
+        [
+          589,
+          313
+        ],
+        [
+          599,
+          308
+        ],
+        [
+          639,
+          315
+        ],
+        [
+          681,
+          329
+        ],
+        [
+          726,
+          355
+        ],
+        [
+          759,
+          390
+        ],
+        [
+          761,
+          355
+        ],
+        [
+          749,
+          324
+        ],
+        [
+          718,
+          288
+        ],
+        [
+          677,
+          261
+        ]
+      ],
+      "free": false,
+      "pixel_boxes": [
+        [
+          589,
+          261,
+          174,
+          130
+        ],
+        [
+          589,
+          598,
+          174,
+          136
+        ]
+      ],
+      "xc": 3.03,
+      "side_height_estimate": "9-11 pixels at the plate edge, including bevel. Side plate positions conflict with plan."
+    },
+    {
+      "id": 5,
+      "name": "Middle gills",
+      "count": 2,
+      "kind": "plate",
+      "studs": [
+        2.118,
+        2.724,
+        0.155
+      ],
+      "size": [
+        171.08,
+        133.02,
+        9.735
+      ],
+      "parent": 3,
+      "of_parent": 0.2501,
+      "section": "Convex pearl crescent, .03 bevel, root sunk .025 stud. Turn the point inward.",
+      "station": "9.65 - 11.77",
+      "note": "Pearl foil. Mirror each traced shape across the spine.",
+      "marks": {
+        "top": [
+          [
+            782,
+            265
+          ],
+          [
+            783,
+            721
+          ]
+        ],
+        "side": [
+          [
+            549,
+            1134
+          ]
+        ],
+        "reverse": [],
+        "hero": [
+          [
+            296,
+            267
+          ],
+          [
+            658,
+            428
+          ]
+        ],
+        "chase": [
+          [
+            663,
+            795
+          ],
+          [
+            874,
+            795
+          ]
+        ]
+      },
+      "trace_px": [
+        [
+          703,
+          241
+        ],
+        [
+          701,
+          249
+        ],
+        [
+          718,
+          249
+        ],
+        [
+          737,
+          258
+        ],
+        [
+          783,
+          295
+        ],
+        [
+          806,
+          329
+        ],
+        [
+          816,
+          362
+        ],
+        [
+          830,
+          326
+        ],
+        [
+          830,
+          289
+        ],
+        [
+          818,
+          255
+        ],
+        [
+          797,
+          225
+        ],
+        [
+          770,
+          203
+        ]
+      ],
+      "free": false,
+      "pixel_boxes": [
+        [
+          700,
+          203,
+          133,
+          160
+        ],
+        [
+          700,
+          624,
+          133,
+          165
+        ]
+      ],
+      "xc": 3.82,
+      "side_height_estimate": "9-11 pixels at the plate edge, including bevel. Side plate positions conflict with plan."
+    },
+    {
+      "id": 6,
+      "name": "Outer gills",
+      "count": 2,
+      "kind": "plate",
+      "studs": [
+        1.775,
+        2.984,
+        0.155
+      ],
+      "size": [
+        187.409,
+        111.478,
+        9.735
+      ],
+      "parent": 3,
+      "of_parent": 0.274,
+      "section": "Convex pearl crescent, .03 bevel, root sunk .025 stud. Turn the point inward.",
+      "station": "11.18 - 12.95",
+      "note": "Pearl foil. Mirror each traced shape across the spine.",
+      "marks": {
+        "top": [
+          [
+            866,
+            214
+          ],
+          [
+            867,
+            773
+          ]
+        ],
+        "side": [
+          [
+            656,
+            1135
+          ]
+        ],
+        "reverse": [],
+        "hero": [
+          [
+            284,
+            202
+          ],
+          [
+            760,
+            402
+          ]
+        ],
+        "chase": [
+          [
+            616,
+            811
+          ],
+          [
+            919,
+            811
+          ]
+        ]
+      },
+      "trace_px": [
+        [
+          872,
+          143
+        ],
+        [
+          802,
+          182
+        ],
+        [
+          796,
+          192
+        ],
+        [
+          799,
+          187
+        ],
+        [
+          814,
+          197
+        ],
+        [
+          854,
+          240
+        ],
+        [
+          873,
+          280
+        ],
+        [
+          877,
+          320
+        ],
+        [
+          902,
+          270
+        ],
+        [
+          906,
+          220
+        ],
+        [
+          896,
+          182
+        ]
+      ],
+      "free": false,
+      "pixel_boxes": [
+        [
+          796,
+          143,
+          111,
+          178
+        ],
+        [
+          796,
+          669,
+          112,
+          178
+        ]
+      ],
+      "xc": 4.681,
+      "side_height_estimate": "9-11 pixels at the plate edge, including bevel. Side plate positions conflict with plan."
+    },
+    {
+      "id": 7,
+      "name": "Event core",
+      "count": 1,
+      "kind": "body",
+      "studs": [
+        1.44,
+        1.44,
+        1.44
+      ],
+      "size": [
+        90.439,
+        90.439,
+        90.439
+      ],
+      "parent": 1,
+      "of_parent": 0.0878,
+      "section": "Black pearl sphere. Seat in the centre spine at s 12.02, h 0.55. Crown h 1.27.",
+      "station": "11.30 - 12.74",
+      "note": "Use the black centre, excluding outer light.",
+      "marks": {
+        "top": [
+          [
+            847,
+            488
+          ]
+        ],
+        "side": [
+          [
+            850,
+            1093
+          ]
+        ],
+        "reverse": [],
+        "hero": [
+          [
+            643,
+            235
+          ]
+        ],
+        "chase": [
+          [
+            767,
+            807
+          ]
+        ]
+      },
+      "trace_px": [
+        [
+          805,
+          494
+        ],
+        [
+          817,
+          467
+        ],
+        [
+          845,
+          454
+        ],
+        [
+          874,
+          462
+        ],
+        [
+          891,
+          492
+        ]
+      ],
+      "free": false
+    },
+    {
+      "id": 8,
+      "name": "Accretion disk",
+      "count": 1,
+      "kind": "ring",
+      "studs": [
+        3.62,
+        3.62,
+        0.07
+      ],
+      "size": [
+        227.352,
+        227.352,
+        4.396
+      ],
+      "parent": 7,
+      "of_parent": 2.5139,
+      "section": "One translucent annulus, inner diameter 1.40. Centre h 0.59. Pitch 5 degrees down toward the tail.",
+      "station": "10.21 - 13.83",
+      "note": "Magenta to cyan. Glow spans up to 4.04.",
+      "marks": {
+        "top": [
+          [
+            750,
+            495
+          ]
+        ],
+        "side": [
+          [
+            752,
+            1114
+          ]
+        ],
+        "reverse": [],
+        "hero": [
+          [
+            550,
+            245
+          ]
+        ],
+        "chase": [
+          [
+            711,
+            810
+          ]
+        ]
+      },
+      "trace_px": [
+        [
+          722,
+          491
+        ],
+        [
+          751,
+          467
+        ],
+        [
+          802,
+          452
+        ],
+        [
+          903,
+          455
+        ],
+        [
+          968,
+          480
+        ],
+        [
+          975,
+          504
+        ],
+        [
+          902,
+          539
+        ],
+        [
+          786,
+          533
+        ]
+      ],
+      "free": false
+    },
+    {
+      "id": 9,
+      "name": "Lensed arc",
+      "count": 1,
+      "kind": "light",
+      "studs": [
+        0.14,
+        1.88,
+        0.9
+      ],
+      "size": [
+        118.072,
+        56.524,
+        8.793
+      ],
+      "parent": 7,
+      "of_parent": 1.3056,
+      "section": "Thin half halo behind the core, seated on disk. High point h 1.49.",
+      "station": "12.10 - 12.24",
+      "note": "Light only. No second sphere.",
+      "marks": {
+        "top": [
+          [
+            845,
+            421
+          ]
+        ],
+        "side": [
+          [
+            842,
+            1066
+          ]
+        ],
+        "reverse": [],
+        "hero": [
+          [
+            654,
+            181
+          ]
+        ],
+        "chase": [
+          [
+            770,
+            785
+          ]
+        ]
+      },
+      "trace_px": [
+        [
+          790,
+          1108
+        ],
+        [
+          816,
+          1068
+        ],
+        [
+          850,
+          1060
+        ],
+        [
+          889,
+          1073
+        ],
+        [
+          908,
+          1108
+        ]
+      ],
+      "free": true
+    },
+    {
+      "id": 10,
+      "name": "Swept fins",
+      "count": 2,
+      "kind": "plate",
+      "studs": [
+        2.55,
+        0.1,
+        1.78
+      ],
+      "size": [
+        160.152,
+        111.792,
+        6.28
+      ],
+      "parent": 1,
+      "of_parent": 0.1554,
+      "section": "Each fin seats along s 13.80 to 15.34 at x 0.97 and h 0.12. Tip at x 1.17, s 16.35 and h 1.90.",
+      "station": "13.80 - 16.35",
+      "note": "Folded indigo, thin cyan leading edge. Sweep aft.",
+      "marks": {
+        "top": [
+          [
+            1001,
+            445
+          ],
+          [
+            1001,
+            552
+          ]
+        ],
+        "side": [
+          [
+            1033,
+            1091
+          ]
+        ],
+        "reverse": [],
+        "hero": [
+          [
+            647,
+            126
+          ],
+          [
+            779,
+            179
+          ]
+        ],
+        "chase": [
+          [
+            737,
+            778
+          ],
+          [
+            800,
+            775
+          ]
+        ]
+      },
+      "trace_px": [
+        [
+          927,
+          1136
+        ],
+        [
+          996,
+          1073
+        ],
+        [
+          1119,
+          1045
+        ],
+        [
+          1053,
+          1137
+        ]
+      ],
+      "free": false
+    },
+    {
+      "id": 11,
+      "name": "Exhaust lip",
+      "count": 1,
+      "kind": "tube",
+      "studs": [
+        0.42,
+        0.98,
+        0.98
+      ],
+      "size": [
+        61.548,
+        61.548,
+        26.378
+      ],
+      "parent": 1,
+      "of_parent": 0.0597,
+      "section": "One rolled violet collar, bore .74. Outlet at x 0, s 16.83, h -0.11. Attach the wake once, facing aft.",
+      "station": "16.41 - 16.83",
+      "note": "Keep a dark hole in the centre.",
+      "marks": {
+        "top": [
+          [
+            1140,
+            495
+          ]
+        ],
+        "side": [
+          [
+            1139,
+            1148
+          ]
+        ],
+        "reverse": [
+          [
+            625,
+            1166
+          ]
+        ],
+        "hero": [],
+        "chase": [
+          [
+            767,
+            843
+          ]
+        ]
+      },
+      "trace_px": [
+        [
+          1127,
+          1136
+        ],
+        [
+          1149,
+          1137
+        ],
+        [
+          1151,
+          1155
+        ],
+        [
+          1132,
+          1160
+        ]
+      ],
+      "free": false
+    }
+  ],
+  "exceptions": [
+    {
+      "view": "top",
+      "box": [
+        85,
+        41,
+        1163,
+        954
+      ],
+      "why": "The plan gives 14.22 studs across. The belly gives 15.64.",
+      "governs": "Starter plane span of 14.9683"
+    },
+    {
+      "view": "reverse",
+      "box": [
+        90,
+        1024,
+        1159,
+        1099
+      ],
+      "why": "The underside puts both tips at station 15.19, aft of 14.14.",
+      "governs": "Upper outline and common wing edge"
+    },
+    {
+      "view": "side",
+      "box": [
+        365,
+        1115,
+        735,
+        1145
+      ],
+      "why": "The side gills sit about three studs too far forward.",
+      "governs": "Overhead stations, side thickness"
+    },
+    {
+      "view": "top",
+      "box": [
+        716,
+        402,
+        983,
+        591
+      ],
+      "why": "The ring is drawn edge-on even from above.",
+      "governs": "Angled original for tilt, side for height"
+    },
+    {
+      "view": "side",
+      "box": [
+        928,
+        1042,
+        1127,
+        1145
+      ],
+      "why": "The side fin peaks at 1.64. The approved view has a higher sail.",
+      "governs": "Proposed compromise at 1.90 above the wing"
+    },
+    {
+      "view": "side",
+      "box": [
+        1122,
+        1127,
+        1159,
+        1168
+      ],
+      "why": "The outlet looks 0.41 from the side and roughly 0.94 below.",
+      "governs": "Belly diameter and chase readability"
+    }
+  ],
+  "questions": [
+    "Keep the fitted planform and the lower painted face?",
+    "Use three plates per wing, reserving the ring and core as the last two streak cues?",
+    "Approve the dimension choices and depth estimates?"
+  ],
+  "underside": {
+    "art_only": true,
+    "lands": "Keep violet paper grain, pearl crescents and three printed cuts per wing. No duplicate ring or fins.",
+    "inlay_bounds_left": [
+      [
+        253,
+        763,
+        435,
+        858
+      ],
+      [
+        265,
+        831,
+        449,
+        918
+      ],
+      [
+        282,
+        900,
+        439,
+        979
+      ]
+    ],
+    "crescent_left": [
+      [
+        589,
+        358
+      ],
+      [
+        532,
+        507
+      ],
+      [
+        437,
+        662
+      ],
+      [
+        455,
+        804
+      ],
+      [
+        556,
+        941
+      ],
+      [
+        596,
+        1080
+      ],
+      [
+        565,
+        888
+      ],
+      [
+        515,
+        736
+      ],
+      [
+        560,
+        587
+      ],
+      [
+        601,
+        428
+      ]
+    ],
+    "mirror_x": 626,
+    "registration": "Fit art to the common perimeter. Keep nose, tail, centre fold and corrected wing tips pinned."
+  },
+  "wing": {
+    "starboard_s_x": [
+      [
+        3.25,
+        0.8
+      ],
+      [
+        14.14,
+        7.484138
+      ],
+      [
+        13.48,
+        1.65
+      ],
+      [
+        14.14,
+        0.8
+      ]
+    ],
+    "tip_drop": 0.51,
+    "rim_width": 0.045,
+    "mount_clearance_in_plan": 0.636
+  },
+  "notes": "Top and underside use separate axis scales anchored to starter footprint. Visual-only render targets, heights above wing y 1.067. No changes to production game. Count double-sided prints as finishes."
+}
