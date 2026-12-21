@@ -98,6 +98,9 @@ Two helpers searched Roblox's documents, its staff's posts and other developers'
   Roblox turns off first on a slow machine (it says it does not publish that).
 
 ## The ranked fixes
+**Built the same day: 2 (as a simpler version of the words, never none: [Alan's change](../decisions/2026-12-21-boards-sharpen-as-you-come-closer.md)), 3 and 4. 5 was measured and is not worth building.
+Results: [performance](../systems/performance.md).** The table is as it was offered.
+
 Expected gain per frame on Alan's PC; a slower machine gains more ms, in proportion. "Measured" means a bench or this recording
 shows the cost that goes away; "guess" means it needs a trial first.
 

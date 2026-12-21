@@ -4,10 +4,12 @@
 -- them so they look like real players; FlightService). None, or an empty desk, takes the carving away.
 local Root = game:GetService("ReplicatedStorage"):WaitForChild("FlyFightPaper")
 local TallyMarks = require(Root.Shared.TallyMarks)
+local BoardDetail = require(script.Parent.BoardDetail)
 
 local SIZE = Vector2.new(100, 90) -- studs: across the desk, along the runway
 local PIXELS = 20 -- canvas pixels a stud
 local SPOT = CFrame.new(-107, 6.03, 43) -- from the desk's middle, facing out of the hangar: on its top, left of the runway
+local SHARP = { 4, 0 } -- the full cuts show while a scratch is this many screen pixels wide, plain strokes after
 local WOOD = Color3.fromRGB(235, 199, 125) -- the desk top as it renders (measured on a capture)
 
 local DeskTally = {}
@@ -15,7 +17,7 @@ local DeskTally = {}
 function DeskTally.start()
 	local room = workspace:WaitForChild("Arena")
 	local function watch(desk)
-		local carving, set -- made the first time the desk has marks, then kept
+		local carving, sets -- made the first time the desk has marks, then kept
 		local function update()
 			local marks = desk:GetAttribute("TallyMarks") or 0
 			if marks > 0 and not carving then
@@ -26,15 +28,21 @@ function DeskTally.start()
 				carving.Transparency, carving.Size = 1, Vector3.new(SIZE.Y, 0.05, SIZE.X)
 				-- (a Top-face SurfaceGui runs along the part's Z: long side on Z, turned -90 so it reads left to right; lessons)
 				carving.CFrame = facing * SPOT * CFrame.Angles(0, math.rad(-90), 0)
-				local gui = Instance.new("SurfaceGui")
-				gui.Face, gui.SizingMode, gui.PixelsPerStud, gui.LightInfluence = Enum.NormalId.Top, Enum.SurfaceGuiSizingMode.PixelsPerStud, PIXELS, 1
-				gui.Parent = carving
 				local seed = 0 -- every desk its own scratches
 				for i = 1, #desk.Name do seed += desk.Name:byte(i) * i end
-				set = TallyMarks.carve(gui, SIZE.X * PIXELS, SIZE.Y * PIXELS, seed, WOOD)
+				local guis, wide = {}, nil
+				sets = {}
+				for detail = 1, #SHARP do
+					local gui = Instance.new("SurfaceGui")
+					gui.Face, gui.SizingMode, gui.PixelsPerStud, gui.LightInfluence = Enum.NormalId.Top, Enum.SurfaceGuiSizingMode.PixelsPerStud, PIXELS, 1
+					gui.MaxDistance, gui.Enabled, gui.Parent = 0, false, carving
+					guis[detail] = gui
+					sets[detail], wide = TallyMarks.carve(gui, SIZE.X * PIXELS, SIZE.Y * PIXELS, seed, WOOD, detail > 1)
+				end
 				carving.Parent = workspace
+				BoardDetail.watch(carving, guis, SHARP, wide / PIXELS)
 			end
-			if set then set(marks) end
+			for _, set in sets or {} do set(marks) end
 		end
 		desk:GetAttributeChangedSignal("TallyMarks"):Connect(update)
 		update()

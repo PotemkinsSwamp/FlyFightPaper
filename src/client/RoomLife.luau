@@ -12,6 +12,7 @@ local AssetService = game:GetService("AssetService")
 local Root = game:GetService("ReplicatedStorage"):WaitForChild("FlyFightPaper")
 local Trails = require(Root:WaitForChild("Generated"):WaitForChild("Trails")) -- the pencil is the drawing trail's
 local Arm = require(script.Parent.ArmBend)
+local InView = require(script.Parent.InView)
 
 local Life = {}
 local TAU, rad = math.pi * 2, math.rad
@@ -322,8 +323,10 @@ function Life.start()
 		local now, on = os.clock(), not player:GetAttribute("DevRoomLifeOff")
 		local show, showAt = player:GetAttribute("DevRoomMove"), player:GetAttribute("DevRoomMoveAt")
 		local watch = player:GetAttribute("DevRoomWatch")
+		InView.look()
 		for model, k in kids do
-			if k and model.Parent then
+			-- (a kid out of view keeps its pose until it comes back; 110 studs: all of it, arms and chair)
+			if k and model.Parent and InView.sees(k.parts.UpperTorso.Position, 110) then
 				local ok, problem = pcall(step, k, planes, now, dt, on, show, showAt, watch)
 				if not ok then warn("RoomLife: " .. tostring(problem)); drop(k); kids[model] = false end
 			end

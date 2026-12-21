@@ -14,6 +14,7 @@ local PaperUI = require(script.Parent.PaperUI)
 local Missions = require(script.Parent.MissionsScreen)
 local dress = require(script.Parent.TornPaper).dress
 local Throw = require(script.Parent.LaunchThrow)
+local InView = require(script.Parent.InView)
 local RunService = game:GetService("RunService")
 local UserInputService = game:GetService("UserInputService")
 local Players = game:GetService("Players")
@@ -828,6 +829,7 @@ function HangarWalls.hangarOf(desk)
 	return hangars[desk]
 end
 local FAR = 450 -- another pilot's boards are written only within this many studs of your camera
+local WAVE_SEEN = 700 -- studs: past this the mechanic is a few pixels tall, and his wave rests
 local GONE = 200 -- a hangar whose pilot has had no plane for this many refreshes (20 s) is cleared
 
 function HangarWalls.new(playerGui, api)
@@ -1176,6 +1178,7 @@ function HangarWalls.new(playerGui, api)
 		room.chest = RunService.Heartbeat:Connect(function()
 			if not box.Parent then room.chest:Disconnect(); return end -- (its hangar was cleared)
 			local now, parked = os.clock(), parkedIn == hangar
+			if not parked and resting and not shown then here = false; return end -- (nobody parked: nothing here moves)
 			local me = Players.LocalPlayer -- (nil in the editor's preview)
 			local waiting = parked and me ~= nil and (me:GetAttribute("PlaytimeReady") or 0) > 0
 			local every = waiting and CHEST_SOON or CHEST_EVERY
@@ -1223,6 +1226,8 @@ function HangarWalls.new(playerGui, api)
 			local angle, rock, rocked = 123, 0, 0
 			room.wave = RunService.Heartbeat:Connect(function()
 				if not guy.Parent then room.wave:Disconnect(); return end -- (his hangar was cleared)
+				InView.look()
+				if not InView.sees(feet, 30) or (workspace.CurrentCamera.CFrame.Position - feet).Magnitude > WAVE_SEEN then return end
 				local now = os.clock()
 				if not tapped then angle, rock = pose(WAIT, now % 2.8)
 				elseif now - tapped < 0.76 then angle, rock = pose(room.hop, now - tapped)

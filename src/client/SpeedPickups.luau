@@ -4,6 +4,8 @@
 local RunService = game:GetService("RunService")
 local Root = game:GetService("ReplicatedStorage"):WaitForChild("FlyFightPaper")
 
+local InView = require(script.Parent.InView)
+
 local SPIN_PER_SECOND = 0.6
 local BOB_STUDS = 2
 
@@ -25,7 +27,7 @@ end
 
 function SpeedPickups.start()
 	local folder = workspace:WaitForChild("SpeedPickups")
-	local tokens = {} -- marker -> bolt
+	local tokens, ready = {}, {} -- marker -> bolt; bolt -> what it last showed
 	local function track(marker)
 		if marker:IsA("BasePart") then tokens[marker] = token(marker) end
 	end
@@ -33,11 +35,14 @@ function SpeedPickups.start()
 	folder.ChildAdded:Connect(track)
 	RunService.RenderStepped:Connect(function()
 		local clock, now = os.clock(), workspace:GetServerTimeNow()
+		local turn = CFrame.new(0, math.sin(clock * 2) * BOB_STUDS, 0) * CFrame.Angles(0, clock * SPIN_PER_SECOND * math.pi * 2, 0)
+		InView.look()
 		for marker, bolt in pairs(tokens) do
-			local ready = now >= (marker:GetAttribute("ReadyAt") or 0)
-			bolt.Transparency = ready and 0 or 1
-			bolt.CFrame = CFrame.new(marker.Position) * CFrame.new(0, math.sin(clock * 2) * BOB_STUDS, 0) * CFrame.Angles(0, clock * SPIN_PER_SECOND * math.pi * 2, 0)
-			bolt.Sparkle.Enabled = ready
+			local here = now >= (marker:GetAttribute("ReadyAt") or 0)
+			if here ~= ready[bolt] then
+				ready[bolt], bolt.Transparency, bolt.Sparkle.Enabled = here, here and 0 or 1, here
+			end
+			if here and InView.sees(marker.Position, 12) then bolt.CFrame = CFrame.new(marker.Position) * turn end
 		end
 	end)
 end

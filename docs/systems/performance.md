@@ -5,7 +5,21 @@ The game should run at a steady 60 frames per second with 12 planes in the match
 Play should start in seconds, not minutes.
 
 ## Where it stands (2026-12-21)
-**Every job in a frame is timed (2026-12-21): [where the time goes, and the ranked fixes](../research/WHERE-A-FRAME-GOES-2026-12-21.md).** The best players' room (ace bots wear Mythical skins) runs at 112 a second on Alan's PC, slowest 5% over 13.5 ms. The fixes wait for Alan's yes.
+**Speed fixes 2 to 4 are built (2026-12-21; in First Fold's code, not published; 1,101 tests pass).** The same match flown twice on Alan's quiet PC, today's code against yesterday's (which already had the faster trails), Studio in front, top graphics, 2177x871:
+
+| 12 planes | Yesterday | Now | Slowest 5% yesterday | now |
+|---|---:|---:|---:|---:|
+| Beginners' and middling bots' looks | 116 a second | **146** | 11.5 ms | 9.7 ms |
+| The best players' room (ace bots wear Mythical skins) | 93 | **106** | 15.4 ms | 13.9 ms |
+| All 12 in the Dragon and Pixel Burst (289 frames yesterday, 1,304 now) | 44 | **80** | 31.6 ms | 21.9 ms |
+
+The worst room's slowest moments are still over the 16.7 ms that 60 a second allows, and it held for 69 ms once, as all 12 planes were dressed at the same moment. What changed:
+- **Boards sharpen as you come closer** ([decision](../decisions/2026-12-21-boards-sharpen-as-you-come-closer.md), [before and now](../../.planning/boards-before-now.jpg)): the Top Pilots board and the desks' tally marks, about 0.55 ms a frame.
+- **Unseen things rest** (`InView`): the seated kids, fans, landing rings, pick-ups, moving weapon parts, the mechanic. Shots move in one call. Who can be seen is looked up 20 times a second a plane, not every frame. About 0.45 ms of our scripts.
+- **Pixel Burst far away stops splitting cubes that are a pixel wide:** 12 of them 12.5 to 8.2 ms in the editor. Near it is the same; from 300 studs one more faint speck shows at the tail's end.
+- **Turning joints the cheaper way: measured, not built.** It would save under 0.01 ms.
+
+Every job in a frame is timed: [where the time goes, and the ranked fixes](../research/WHERE-A-FRAME-GOES-2026-12-21.md).
 
 **The big trails are cheap now (2026-12-20, late; in First Fold's code, not published).** Same plan, same PC, Studio in front, two minutes of worst case and half a minute each of the rooms:
 

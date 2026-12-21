@@ -186,6 +186,7 @@ A free fresh plane ends the life/streak and respawns normally. Streak has no esc
 | `src/client/LaunchThrow.luau` | The launch throw on your own screen: the stand-in kid, the plane's copy, the hangar's doors, the camera; hides the real kid, plane and hangar meanwhile; skip and the Settings switch |
 | `src/shared/LaunchThrowMoves.luau` | The throw's moves as numbers: every joint's turn, the plane in the hand, the lens and its distance from the head, the thrown plane's path onto the real one |
 | `src/client/DeskTally.luau` | Carves each desk's tally marks (the desk's `TallyMarks` attribute: its player's marks, or a match bot's; kept by `FlightService`, bots' grown at a match's end in `RoundRuntime`) |
+| `src/client/BoardDetail.luau` | Boards that sharpen as you come closer: a board with a lot on it is written in several versions, and only the one its size on screen needs is on (the Top Pilots chalkboard, the tally marks; [decision](../decisions/2026-12-21-boards-sharpen-as-you-come-closer.md)). Tests: `InView.spec.luau` |
 
 ## Tuning numbers
 `config/gameplay.json` `service`; refold price in `config/economy.json` `full_refold_cost_paper`.

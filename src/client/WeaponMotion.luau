@@ -7,6 +7,7 @@ local Root = game:GetService("ReplicatedStorage"):WaitForChild("FlyFightPaper")
 local Catalog = require(Root.Shared.Catalog).new(require(Root.Generated.Catalog), require(Root.Generated.Gameplay))
 local Deaths = require(script.Parent.PlaneDeaths)
 local Aircraft = require(Root.Shared.Aircraft)
+local InView = require(script.Parent.InView)
 
 local SPIN_TURNS_PER_SECOND = 3
 local HINGE_DEGREES = 40
@@ -119,6 +120,7 @@ function Motion.start()
 	RunService.RenderStepped:Connect(function(dt)
 		local now = os.clock()
 		table.clear(parts); table.clear(frames)
+		InView.look()
 		for _, model in ipairs(workspace.Planes:GetChildren()) do
 			local body = model:FindFirstChild("Root")
 			local entry = body and track(model)
@@ -127,21 +129,23 @@ function Motion.start()
 			local hidden = Deaths.dying(model) or model:GetAttribute("InHand")
 			local shown = SHOWN[model:GetAttribute("State")] and not hidden
 			local appearance = model:FindFirstChild("Appearance")
+			local seen = InView.sees(body.Position, 40) -- (out of view: nothing is worked out and the copies are put away)
 			for _, piece in ipairs(entry.pieces) do
 				-- Under a shape skin the gun is drawn moved (SkinShapes' "SkinMount1-pellet" copy) and the real piece stays
 				-- hidden: the piece moves from the moved spot, and only the moved copy shows at the desk.
 				local skin = appearance and appearance:FindFirstChild("Skin" .. piece.original.Name)
 				if not skin and piece.original:GetAttribute("SkinHidden") then -- a Mythical's own gun stands in for this one
 					if piece.original.LocalTransparencyModifier ~= 1 then piece.original.LocalTransparencyModifier = 1 end
-					piece.copy.LocalTransparencyModifier = 1
+					if piece.copy.LocalTransparencyModifier ~= 1 then piece.copy.LocalTransparencyModifier = 1 end
 					continue
 				end
 				local still = skin or piece.original
 				-- Drawn by the copy while flying; the welded original shows again in the hangar (its preview copies it).
 				local hideOriginal = (shown or hidden) and 1 or 0
 				if still.LocalTransparencyModifier ~= hideOriginal then still.LocalTransparencyModifier = hideOriginal end
-				local relative = shown and pose(entry, piece, now, dt)
-				piece.copy.LocalTransparencyModifier = relative and 0 or 1
+				local relative = shown and seen and pose(entry, piece, now, dt)
+				local clear = relative and 0 or 1
+				if piece.copy.LocalTransparencyModifier ~= clear then piece.copy.LocalTransparencyModifier = clear end
 				if relative then
 					table.insert(parts, piece.copy)
 					table.insert(frames, (skin and skin.CFrame * piece.unrest or body.CFrame) * relative)

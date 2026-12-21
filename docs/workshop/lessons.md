@@ -2729,6 +2729,16 @@ Back to [HOME](../HOME.md)
 - **"A normal room" depends on who plays:** bots dress by skill, so test with `ClaudePart` = `tiers`.
 - Scripts: `.planning/engine-research/` (`mpcap.lua` records, `mpread.lua` prints, `sprof.lua` ranks our scripts).
 
+## Letting unseen things rest (2026-12-21)
+- **Ask `InView` before moving something every frame**, and hide a loose copy before you let it rest: a piece left where its
+  plane was hangs in the air when you turn round.
+- **A cheaper drawing must carry the same amount of ink.** Plain letters read a fifth too faint and plain lines half too
+  strong until each was measured on a capture against the full one; after that the swap could not be seen.
+- **`Weld.C0` against `Motor6D.Transform`:** 2 against 0.2 millionths of a second a write, and the same for the engine. With
+  our few moving joints that is nothing. Measure before you rebuild.
+- **To compare two versions of the code in a real match**, fly the same plan twice, old and new sources put into Studio in
+  turn, with nothing else running on the PC. A run beside another game read a quarter slower.
+
 ## Making an effect faster (2026-12-20)
 - **Photograph old and new flying together before believing "it looks the same".** Both versions run side by side in Studio's
   editor (`.planning/trail-bench/`, no Play). It caught two faults no number showed: a trail that lost its colours, and one

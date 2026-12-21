@@ -91,7 +91,8 @@ table.insert(dust,haze)
  end
  return function(clock,path,scale,_,_,_,_,pixelsPerStud)
   turn+=1
-  local rough=if pixelsPerStud and pixelsPerStud<8 then 3 else 1 -- a cube there is a few pixels: bigger steps
+  local px=pixelsPerStud or 1e9
+  local function rough(size) return if size*px<4 then 3 else 1 end -- a cube of a few pixels may change in bigger steps
   local newest=math.floor(clock*16)
   for j=newest-16,newest do
    local a=clock-j/16
@@ -117,14 +118,14 @@ table.insert(dust,haze)
      local own=((j%17)*4+n)*16 -- this founder's cubes: 1, then 2 and 3, then 4 to 7, then 8 to 15
      local function divide(pos,d,level,key,leaf)
       local split=.19+(level-1)*.24+.078*math.sin(key*7.13)
-      if level<=3 and age>split then
+      if level<=3 and age>split and d*shrink*px>1.5 then -- (a cube of a pixel or so stays one: its halves could not be told apart)
        local angle=theta+level*1.96+math.sin(key*4.3)*1.6
        local f=ease((age-split)/.14)
        local offset=V(math.cos(angle),math.sin(angle),.7*math.sin(key*2.7))*d*(.48*f+.82*(age-split))
        local child=d*(1-.33*f)
        divide(pos+offset,child,level+1,key+2.41,leaf*2)
        divide(pos-offset,child,level+1,key-1.71,leaf*2+1)
-      else put(own+leaf,cf*C(pos*scale)*spin,d*shrink,tint,1-light,rough) end
+      else put(own+leaf,cf*C(pos*scale)*spin,d*shrink,tint,1-light,rough(d*shrink)) end
      end
      divide(origin,.35+.055*wave(7),1,seed,1)
     end

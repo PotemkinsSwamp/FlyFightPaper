@@ -398,6 +398,15 @@ function FireShot.smoke(position, size, kind)
 	return kind == "wisp" -- true: this look is the whole hit; the game's paper burst on a wall is not drawn with it
 end
 
+-- Every piece's move this frame, sent in one call by flush() (one call for all costs less than half of one each).
+local moving, places = {}, {}
+local function move(part, cf) table.insert(moving, part); table.insert(places, cf) end
+function FireShot.flush()
+	if #moving == 0 then return end
+	workspace:BulkMoveTo(moving, places, Enum.BulkMoveMode.FireCFrameChanged)
+	table.clear(moving); table.clear(places)
+end
+
 function start()
 	if folder then return end
 	folder = Instance.new("Folder")
@@ -417,7 +426,7 @@ function start()
 			elseif q.steps then -- a pixel: one size, no fade, in jumps
 				local jumped = q.at + q.fly * (q.life * math.ceil(k * q.steps) / q.steps)
 				q.part.Size = Vector3.one * q.size
-				q.part.CFrame = if q.root then q.root.CFrame * (CFrame.new(jumped) * q.turn) else CFrame.new(jumped) * q.turn
+				move(q.part, if q.root then q.root.CFrame * (CFrame.new(jumped) * q.turn) else CFrame.new(jumped) * q.turn)
 			else
 				-- pulse (a laser's hit): to three times its size in the first 0.3 of its life, then back to a point, faster
 				-- and faster. grow: to that many times its size. Else a flash at the gun grows a little, a spark shrinks.
@@ -428,7 +437,7 @@ function start()
 				q.part.Transparency = if q.pulse then faint elseif q.root then 0.1 + 0.9 * k
 					elseif q.hold then math.max(0, (k - q.hold) / (1 - q.hold)) -- (a splat: there, then fading)
 					else faint + (1 - faint) * k
-				q.part.CFrame = if q.tumble then CFrame.new(at) * CFrame.fromAxisAngle(q.tumble, (now - q.born) * 22) else CFrame.new(at) * (q.turn or CFrame.identity)
+				move(q.part, if q.tumble then CFrame.new(at) * CFrame.fromAxisAngle(q.tumble, (now - q.born) * 22) else CFrame.new(at) * (q.turn or CFrame.identity))
 			end
 		end
 	end)
@@ -451,8 +460,6 @@ end
 function FireShot.new(kind, size, shooter)
 	if (kind == "petal" and not petalTemplate) or (kind == "laser" and not ringTemplate) or (kind == "shard" and not shardTemplate) or (kind == "wisp" and not wispTemplate) then return nil end
 	start()
-	-- ponytail: one CFrame write a part, five parts a shot (three at Low quality). If several Dragons at once cost
-	-- frames, move them with workspace:BulkMoveTo like WeaponMotion does.
 	local low = Root:GetAttribute("Quality") == "Low"
 	local fire = { kind = kind, look = LOOKS[kind], size = size, shooter = shooter, born = os.clock(), tail = {}, sparks = low and 0 or SPARKS }
 	local count = low and 1 or TAIL
@@ -510,44 +517,51 @@ function FireShot.place(fire, position, look)
 		local unit, along = old.unit * fire.size, CFrame.lookAt(position, position + look)
 		if old.unit.Z > 2 then -- a bolt or a rocket: its front at the shot, growing out so it never pokes back through the gun
 			local long = math.max(unit.Z * grown, 0.05)
-			fire.core.Size, fire.core.CFrame = V(unit.X, unit.Y, long), along * CFrame.new(0, 0, long / 2)
+			fire.core.Size = V(unit.X, unit.Y, long)
+			move(fire.core, along * CFrame.new(0, 0, long / 2))
 		else -- a plate spins flat, a tiny brick tumbles
 			local t = now - fire.born
 			fire.core.Size = unit
-			fire.core.CFrame = along * (if old.spin then CFrame.Angles(0, t * old.spin, 0) else CFrame.fromAxisAngle(V(0.6, 0.64, 0.48), t * old.tumble))
+			move(fire.core, along * (if old.spin then CFrame.Angles(0, t * old.spin, 0) else CFrame.fromAxisAngle(V(0.6, 0.64, 0.48), t * old.tumble)))
 		end
 	elseif old then
-		fire.core.Size, fire.core.CFrame = Vector3.one * fire.size * (old.wide or 1), CFrame.new(position)
+		fire.core.Size = Vector3.one * fire.size * (old.wide or 1)
+		move(fire.core, CFrame.new(position))
 	elseif fire.kind == "petal" then
 		local long = fire.size / petalWide -- as wide as the real shot
 		local along = CFrame.lookAt(position, position + look)
 		local angle = (now - fire.born) * TWIST
 		fire.core.Size = petalUnit * long
-		fire.core.CFrame = along * CFrame.Angles(0, 0, angle) * petalTurn
+		move(fire.core, along * CFrame.Angles(0, 0, angle) * petalTurn)
 		fire.shell.Size = Vector3.one * fire.size * 0.34
-		fire.shell.CFrame = CFrame.new(position)
+		move(fire.shell, CFrame.new(position))
 		for i, b in fire.tail do
 			local k = i / count
 			b.Size = petalUnit * long * (0.8 - 0.4 * k)
 			-- each follower a little behind in the twist, so the tail reads as a spiral of petals
-			b.CFrame = (along - look * (length * k * grown)) * CFrame.Angles(0, 0, angle - 1.1 * k) * petalTurn
+			move(b, (along - look * (length * k * grown)) * CFrame.Angles(0, 0, angle - 1.1 * k) * petalTurn)
 		end
 	elseif fire.kind == "pixel" then
 		local along = CFrame.lookAt(position, position + look) -- square to its flight line, never turning about it
 		fire.along = along
-		fire.core.Size, fire.core.CFrame = Vector3.one * fire.size * 0.74, along
-		fire.shell.Size, fire.shell.CFrame = Vector3.one * fire.size, along
+		fire.core.Size = Vector3.one * fire.size * 0.74
+		move(fire.core, along)
+		fire.shell.Size = Vector3.one * fire.size
+		move(fire.shell, along)
 		for i, b in fire.tail do
 			local k = i / count
 			b.Size = Vector3.one * fire.size * (0.72 - 0.36 * k) -- smaller than the gaps between them: a dotted line
-			b.CFrame = along - look * (length * k * grown)
+			move(b, along - look * (length * k * grown))
 		end
 	elseif fire.kind == "laser" then
 		local w = fire.size
 		fire.way = look
-		fire.core.Size, fire.core.CFrame = Vector3.one * w * 0.6, CFrame.new(position)
-		fire.shell.Size, fire.shell.CFrame = Vector3.one * w, CFrame.new(position)
-		fire.tail[1].Size, fire.tail[1].CFrame = Vector3.new(2 * w, 2 * w * RING_THIN, 2 * w), CFrame.lookAt(position, position + look) * RING_TURN
+		fire.core.Size = Vector3.one * w * 0.6
+		move(fire.core, CFrame.new(position))
+		fire.shell.Size = Vector3.one * w
+		move(fire.shell, CFrame.new(position))
+		fire.tail[1].Size = Vector3.new(2 * w, 2 * w * RING_THIN, 2 * w)
+		move(fire.tail[1], CFrame.lookAt(position, position + look) * RING_TURN)
 		-- The rings it leaves: the first a moment after it left the gun, so none stands in the firing plane.
 		if fire.leave and now - (fire.left or fire.born) >= fire.leave then
 			fire.left = now
@@ -556,32 +570,35 @@ function FireShot.place(fire, position, look)
 	elseif fire.kind == "shard" then
 		local long = fire.size / SHARD_THIN -- as wide as the real shot
 		local at = CFrame.lookAt(position, position + look) * CFrame.Angles(0, 0, (now - fire.born) * SHARD_ROLL) * shardTurn
-		fire.core.Size, fire.core.CFrame = shardUnit * long, at
-		fire.shell.Size, fire.shell.CFrame = shardUnit * long * 0.5, at
+		fire.core.Size = shardUnit * long
+		move(fire.core, at)
+		fire.shell.Size = shardUnit * long * 0.5
+		move(fire.shell, at)
 	elseif fire.kind == "wisp" then
 		local long = fire.size / wispWide -- as wide as the real shot
 		local beat = (now - fire.born) * WAVER_BEATS
 		local along = CFrame.lookAt(position, position + look)
 		-- its head leads at the shot; its body swings from the head, side to side
 		fire.core.Size = wispUnit * long * (0.94 + 0.12 * math.noise(now * 14, fire.born))
-		fire.core.CFrame = along * CFrame.Angles(0, math.sin(beat) * WAVER_SWING, 0) * CFrame.new(0, 0, long / 2) * wispTurn
-		fire.shell.Size, fire.shell.CFrame = Vector3.one * fire.size * 0.42, along * CFrame.new(0, 0, long * 0.22)
+		move(fire.core, along * CFrame.Angles(0, math.sin(beat) * WAVER_SWING, 0) * CFrame.new(0, 0, long / 2) * wispTurn)
+		fire.shell.Size = Vector3.one * fire.size * 0.42
+		move(fire.shell, along * CFrame.new(0, 0, long * 0.22))
 		for i, b in fire.tail do
 			local k = i / count
 			b.Size = Vector3.one * fire.size * (0.4 - 0.28 * k) -- thinning to a thread
 			-- each a little later in the swing and swinging wider: the thread snakes behind the body
-			b.CFrame = along * CFrame.new(math.sin(beat - 0.9 - 1.2 * k) * WAVER * fire.size * (0.6 + k), 0, long * (0.95 + 0.5 * k * grown))
+			move(b, along * CFrame.new(math.sin(beat - 0.9 - 1.2 * k) * WAVER * fire.size * (0.6 + k), 0, long * (0.95 + 0.5 * k * grown)))
 		end
 	else
 		local d = fire.size * (0.92 + 0.16 * math.noise(now * 14, fire.born))
 		fire.core.Size = Vector3.one * d * 0.7
-		fire.core.CFrame = CFrame.new(position)
+		move(fire.core, CFrame.new(position))
 		fire.shell.Size = Vector3.one * d * 1.25
-		fire.shell.CFrame = CFrame.new(position)
+		move(fire.shell, CFrame.new(position))
 		for i, b in fire.tail do
 			local k = i / count
 			b.Size = Vector3.one * d * (1.05 - 0.7 * k)
-			b.CFrame = CFrame.new(position - look * (length * k * grown))
+			move(b, CFrame.new(position - look * (length * k * grown)))
 		end
 	end
 	if fire.gap then -- specks: laid along the path the tail's end has flown since the last frame

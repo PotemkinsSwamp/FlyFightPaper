@@ -539,6 +539,8 @@ function HUD.start(getPlane, action)
 		end)
 	end
 	local glint = require(script.Parent.ClipGlint).start()
+	local SIGHT_EVERY = 0.05
+	local sightline = setmetatable({}, { __mode = "k" }) -- plane's Root -> { clear: can the camera see it, again: when to look again }
 	local aimMemory = {} -- which plane the marker is on and the phone aim guide is hooked onto (AimHelp.pick)
 	-- Reticles move every frame, after the camera.
 	RunService:BindToRenderStep("FlightReticles", Enum.RenderPriority.Camera.Value + 3, function()
@@ -552,15 +554,18 @@ function HUD.start(getPlane, action)
 		end
 		if flying and FlightState.aim then place(aimCircle, camera.CFrame.Position + FlightState.aim * 1000) else aimCircle.Visible = false end
 		-- Only planes the pilot can actually see get markers: nothing shows through books or buildings.
-		local sightline = {}
+		-- (looked at again every SIGHT_EVERY seconds a plane, not all in the same frame)
+		local looked = os.clock()
 		local function seen(root)
-			if sightline[root] == nil then
+			local line = sightline[root]
+			if not line or looked >= line.again then
 				local from = camera.CFrame.Position
 				local hit = workspace:Raycast(from, root.Position - from, sight)
-				sightline[root] = not ChalkCloud.blocks(from, root.Position)
-					and (not hit or (hit.Instance.Transparency > 0.5 and not hit.Instance:GetAttribute("Solid")))
+				line = { again = looked + SIGHT_EVERY * (0.8 + 0.4 * math.random()), clear = not ChalkCloud.blocks(from, root.Position)
+					and (not hit or (hit.Instance.Transparency > 0.5 and not hit.Instance:GetAttribute("Solid"))) }
+				sightline[root] = line
 			end
-			return sightline[root]
+			return line.clear
 		end
 		glint(plane, body, flying and not Root:GetAttribute("TutorialOpen"), enemy, seen, camera)
 		-- The enemies the marker may go to (AimHelp.pick chooses). Track each plane's turning so the lead curves with it.

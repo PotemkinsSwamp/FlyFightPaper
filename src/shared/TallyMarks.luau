@@ -47,11 +47,15 @@ end
 -- angle, length and a kink partway, and every bundle its own slant and height; mark i always lands the same way, so
 -- earning one adds a stroke and moves nothing. Each piece is a cut: a greyed floor, the shadowed wall as a dark line
 -- inside it, a lit lip outside the other side (Reviewer 2026-12-02: one flat colour looked painted on; a dark fill
--- with the shadow outside looked like sticks lying on the desk). wood: the desk's colour. Returns set(marks).
-function TallyMarks.carve(parent, w, h, seed, wood)
+-- with the shadow outside looked like sticks lying on the desk). wood: the desk's colour. plain: the same scratches from far away, one stroke each in
+-- the colour a cut's dark and lit sides blur to (client/BoardDetail). Returns set(marks), and a scratch's width (pixels).
+function TallyMarks.carve(parent, w, h, seed, wood, plain)
 	local floor = wood:Lerp(Color3.new(0.38, 0.28, 0.2), 0.6)
 	local shadow = wood:Lerp(Color3.new(0.1, 0.05, 0.02), 0.8)
 	local lip = wood:Lerp(Color3.new(1, 1, 1), 0.5)
+	local THIN = 0.8 -- (a plain stroke's width against the cut's: the dark side reads, so it is thinner and darker than the whole)
+	local function blur(part) return math.clamp(wood[part] + (0.5 * (shadow[part] - wood[part]) + 0.5 * (floor[part] - wood[part]) + 0.3 * (lip[part] - wood[part])) / THIN, 0, 1) end
+	local blurred = Color3.new(blur("R"), blur("G"), blur("B"))
 	-- two bundles a row, two rows, as on the report card: big enough to read from across the room
 	local bw = w / 3.2 -- a bundle's width; most of another between the two in a row, so the fives read apart
 	local gap, tall = bw * 0.7, h / 2 * 0.72
@@ -60,17 +64,24 @@ function TallyMarks.carve(parent, w, h, seed, wood)
 	local function scratch(set, from, angle, length, width, rng)
 		-- two pieces with a kink between them, the second a little thinner: a point dragged by hand
 		local split, kink = rng:NextNumber(0.4, 0.65), rng:NextNumber(-6, 6)
+		local start = from
 		for part, piece in { { split, 0 }, { 1 - split, kink } } do
 			local bend = angle + piece[2]
 			local dir, len = Vector2.new(math.sin(math.rad(bend)), -math.cos(math.rad(bend))), length * piece[1]
 			local mid = from + dir * len / 2
 			local wide = width * (part == 1 and 1 or rng:NextNumber(0.75, 0.9))
 			local inset, edge = wide * 0.22, wide * 0.3
+			if plain then from += dir * len continue end
 			table.insert(set, stroke(parent, "Shadow", UDim2.fromOffset(mid.X - inset, mid.Y - inset), UDim2.fromOffset(wide * 0.5, len + wide * 0.5), bend, shadow, 3))
 			table.insert(set, stroke(parent, "Mark", UDim2.fromOffset(mid.X, mid.Y), UDim2.fromOffset(wide, len + wide), bend, floor, 2))
 			table.insert(set, stroke(parent, "Lip", UDim2.fromOffset(mid.X + edge, mid.Y + edge), UDim2.fromOffset(wide, len + wide), bend, lip, 1))
 			from += dir * len
 		end
+		if not plain then return end
+		local way, mid = from - start, (start + from) / 2
+		local one = stroke(parent, "Mark", UDim2.fromOffset(mid.X, mid.Y), UDim2.fromOffset(width * THIN, way.Magnitude + width), math.deg(math.atan2(way.X, -way.Y)), blurred, 2)
+		one:ClearAllChildren() -- (no rounded ends)
+		table.insert(set, one)
 	end
 	for i = 1, 20 do
 		local bundle, k = (i - 1) // 5, (i - 1) % 5 + 1
@@ -99,7 +110,7 @@ function TallyMarks.carve(parent, w, h, seed, wood)
 		for i, set in pieces do
 			for _, piece in set do piece.Visible = i <= marks end
 		end
-	end
+	end, thick
 end
 
 return TallyMarks

@@ -2,6 +2,8 @@
 -- about the runway line while hovering (bob, sway, slight jitter), and the runway light tips blink in a chase from the ring toward the hangar.
 local RunService = game:GetService("RunService")
 
+local InView = require(script.Parent.InView)
+
 local RING_TURNS_PER_SECOND = 0.05
 local HOVER_BOB, HOVER_SWAY, HOVER_JITTER, HOVER_TILT = 1.2, 0.6, 0.15, math.rad(2) -- studs, studs, studs, radians
 local CHASE_STUDS_PER_SECOND = 120 -- how fast the blink runs down the runway
@@ -10,6 +12,7 @@ local CHASE_GAP = 1.2 -- seconds between chases
 local DeskPieces = {}
 
 function DeskPieces.start(watch)
+	local lit = setmetatable({}, { __mode = "k" }) -- tip -> how see-through it was last made
 	local rings, tips = {}, {} -- part -> the CFrame it was placed at; tip -> its delay along the chase
 	local function track(part)
 		if part.Name == "landing-ring" then rings[part] = part.CFrame
@@ -23,17 +26,22 @@ function DeskPieces.start(watch)
 		return best / CHASE_STUDS_PER_SECOND
 	end
 	local refresh = 0
+	local parts, frames = {}, {}
 	RunService.RenderStepped:Connect(function(dt)
 		local now = os.clock()
 		local turn = CFrame.Angles(0, 0, now * RING_TURNS_PER_SECOND * math.pi * 2)
+		table.clear(parts); table.clear(frames)
+		InView.look()
 		for part, placed in pairs(rings) do
+			if not InView.sees(placed.Position, part.Size.Magnitude) then continue end
 			-- Hovering: a slow bob plus a small uneven sway and tilt, each ring out of step with the others.
 			local t = now + placed.Position.X * 0.01 + placed.Position.Z * 0.017
 			local drift = Vector3.new(math.sin(t * 1.3) * HOVER_SWAY + math.sin(t * 3.1) * HOVER_JITTER,
 				math.sin(t * 0.9) * HOVER_BOB + math.sin(t * 2.7) * HOVER_JITTER, 0)
 			local tilt = CFrame.Angles(math.sin(t * 0.7) * HOVER_TILT, math.sin(t * 1.1) * HOVER_TILT, 0)
-			part.CFrame = placed * CFrame.new(drift) * tilt * turn
+			table.insert(parts, part); table.insert(frames, placed * CFrame.new(drift) * tilt * turn)
 		end
+		workspace:BulkMoveTo(parts, frames, Enum.BulkMoveMode.FireCFrameChanged)
 		refresh += dt
 		if refresh < 0.05 then return end
 		refresh = 0
@@ -41,7 +49,8 @@ function DeskPieces.start(watch)
 			if not delay then delay = delayFor(tip); tips[tip] = delay end
 			-- Lit for a short moment as the chase passes; dim (not gone) the rest of the time.
 			local phase = (now - delay) % CHASE_GAP
-			tip.Transparency = phase < 0.18 and 0 or 0.65
+			local clear = phase < 0.18 and 0 or 0.65
+			if lit[tip] ~= clear then lit[tip], tip.Transparency = clear, clear end
 		end
 	end)
 end

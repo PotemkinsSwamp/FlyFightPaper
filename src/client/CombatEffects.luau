@@ -305,9 +305,11 @@ function Effects.start(getPlane)
  Root:WaitForChild("CombatEvents").OnClientEvent:Connect(receive)
  Root:WaitForChild("CombatCosmetics").OnClientEvent:Connect(receive)
  local nearMissAt=0
+ local moving,places={},{} -- every shot's move this frame, sent in one call
  Run.RenderStepped:Connect(function()
   local now=workspace:GetServerTimeNow()
   local me=workspace.Planes:FindFirstChild(myId);local body=me and me:GetAttribute("State")=="FLYING" and me:FindFirstChild("Root")
+  table.clear(moving);table.clear(places)
   for id,shot in pairs(active) do
    if now>=shot.expires then release(id)
    else
@@ -333,7 +335,7 @@ function Effects.start(getPlane)
     local look=step and step.Magnitude>.01 and step.Unit or shot.direction
     shot.last=position
     if shot.wobble and shot.wobble>0 then position+=CFrame.lookAt(Vector3.zero,shot.direction).RightVector*math.sin(elapsed*40)*shot.wobble end
-    shot.part.CFrame=CFrame.lookAt(position,position+look)*(shot.rotation or CFrame.identity)
+    table.insert(moving,shot.part);table.insert(places,CFrame.lookAt(position,position+look)*(shot.rotation or CFrame.identity))
     if shot.length and not shot.fire then -- themed shots have their own trail
      shot.origin=shot.origin or position
      local grown=math.min(shot.length,(position-shot.origin).Magnitude)
@@ -348,6 +350,8 @@ function Effects.start(getPlane)
     if shot.fire then FireShot.place(shot.fire,position,look) end
    end
   end
+  workspace:BulkMoveTo(moving,places,Enum.BulkMoveMode.FireCFrameChanged)
+  FireShot.flush()
  end)
  local fanClock=0
  Run.Heartbeat:Connect(function(dt)

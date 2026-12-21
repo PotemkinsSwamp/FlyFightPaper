@@ -5,6 +5,7 @@
 local RunService = game:GetService("RunService")
 local Root = game:GetService("ReplicatedStorage"):WaitForChild("FlyFightPaper")
 local DuctRules = require(Root.Shared.DuctRules)
+local InView = require(script.Parent.InView)
 local Ducts = require(Root.Generated.Gameplay).world.ducts
 
 local AXIS = CFrame.new(0.477, 0, -2.05)
@@ -27,17 +28,23 @@ function FanSpin.start(watch)
 		end
 	end
 	watch({ "floor-fan-blades", "DuctFanBlade" }, track, function(part) blades[part] = nil; ductBlades[part] = nil end)
+	local parts, frames = {}, {}
 	RunService.RenderStepped:Connect(function()
+		table.clear(parts); table.clear(frames)
+		InView.look()
+		local function move(part, cf) table.insert(parts, part); table.insert(frames, cf) end
 		local turn = CFrame.Angles(0, os.clock() * TURNS_PER_SECOND * math.pi * 2, 0)
 		for part, entry in pairs(blades) do
-			part.CFrame = entry[1] * turn * entry[2]
+			if InView.sees(entry[1].Position, part.Size.Magnitude) then move(part, entry[1] * turn * entry[2]) end
 		end
 		local now = workspace:GetServerTimeNow()
 		for part, entry in pairs(ductBlades) do
 			local offset, frame, index = entry[1], entry[2], entry[3]
+			if not InView.sees(frame.Position, part.Size.Magnitude) then continue end
 			local spin = index and CFrame.Angles(0, 0, DuctRules.fanAngle(now, index)) or CFrame.Angles(0, 0, (now % math.pi) * 2) -- wrapped: see DuctRules.fanAngle
-			part.CFrame = frame * spin * offset
+			move(part, frame * spin * offset)
 		end
+		workspace:BulkMoveTo(parts, frames, Enum.BulkMoveMode.FireCFrameChanged)
 	end)
 end
 
