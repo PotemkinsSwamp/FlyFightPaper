@@ -77,14 +77,14 @@ Then: his phone and playtest notes, then the page pictures from the real game. N
 16. ~~Phones: the one-time standings tip and the small "Tap for standings" paper~~: built 2026-12-15, pictures to Alan
     the same day, his look next ([decision](../decisions/2026-12-14-phone-gaps-order-standings-paper.md)).
 17. ~~The Paper count in the top right of Customize (same decision, spot A)~~: built 2026-12-15, his look next.
-18. The phone aim guide: stay on one plane when several overlap (Alan's idea), and a thumb tip that shows until it is
+18. ~~The phone aim guide~~ (Alan, 2026-12-15: "the aim guide is good now"; commit 325d4774e): stay on one plane when several overlap (Alan's idea), and a thumb tip that shows until it is
     learned: built 2026-12-15 ([decision](../decisions/2026-12-15-aim-guide-hooks-one-plane.md)). The tip is on. **The hook is off: it
     would not let go of a plane in Play;** the likely fix is in the decision note.
 22. ~~Players meeting each other~~: all built by 2026-12-17 (bonuses, Most Wanted, rivals, voice and mutes, bounties, challenges,
     reactions, clap and paper balls; [plan](PLAYER-INTERACTION-PLAN.md)). **Left:** Alan's save and publish, then a live test with
     two real players.
 19. ~~The boxes around the abacus hall's beads (H11)~~: fixed 2026-12-17 (the town's edge lines drew the block under each round bead: `TownLines`).
-20. Frame rate with 12 planes since the shine went in: measured many times before; once more at the very end (Alan 2026-12-17: "once we're done with a lot of
+20. **Next (Alan, 2026-12-20, 21:20): two 12-plane runs after he restarts his PC, when he says ready:** a baseline, then every bot in the most expensive skin (most triangles) and trail, to see the drop. Frame rate with 12 planes since the shine went in: measured many times before; once more at the very end (Alan 2026-12-17: "once we're done with a lot of
     our to-do stuff").
 23. ~~Animations for the repair and the refuel~~ (B14; Alan 2026-12-17: wanted before the beta): **done, "they're good" (Alan, the same day, on the video).** **His yes to these beats the same day ("build both with those beats").** **Working in First Fold since 2026-12-17** (`DeskCare.luau`; PC, phone, all 16 whole-shape skins):
     - Repair (3 s): the plane stays on the desk; a strip of tape slaps onto the left wing, one onto the right, one across the body, the plane dipping at each; a
