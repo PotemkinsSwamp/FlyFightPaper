@@ -17,11 +17,11 @@ Previous (marketing): [three clips final, page music next](handoff-2026-12-16-15
 
 [First Fold trails saved](handoff-2026-12-09-1629-trails-lane-first-fold-saved.md). Cloud version 1623 includes Dragon gold and ash, unpublished. Next check ordinary equipment with two players.
 
-[Current beta handoff](handoff-2026-12-21-0322-beta-lane-vents-built-8-bit-music-in-range-songs-next.md)
+[Current beta handoff](handoff-2026-12-21-0410-beta-lane-mouse-still-slips-aim-like-wings-fight-next.md)
 
-★ START HERE (beta): goal: the beta is ready for strangers. Built, waiting for a publish: two hidden targets and fan Lift in the vents, 8-bit music everywhere, the fishing wire, the crash words. **Next: the Hangar Range songs Alan picks by number** ([ids](../../docs/decisions/2026-12-21-targets-in-the-vents-fans-give-lift-and-new-music.md)), then his publish, then the old Mac's frame rates.
+★ START HERE (beta): goal: the beta is ready for strangers. **Next: the mouse still slips out of the game in flight; make our aim more like Wings Fight's** ([measured](../../docs/playtests/2026-12-21-the-mouse-leaves-the-game.md)), a plan for Alan's yes first. Built, waiting for his publish: two hidden targets and fan Lift in the vents, 8-bit music everywhere, the fishing wire, the crash words, the pointer fence.
 
-Previous (beta): [vent targets, fan Lift and music next](handoff-2026-12-21-0230-beta-lane-vent-targets-fan-lift-and-music-next.md)
+Previous (beta): [the 03:22 checkpoint](handoff-2026-12-21-0322-beta-lane-vents-built-8-bit-music-in-range-songs-next.md)
 
 ★ START HERE (skins, small fixes): [Race Car and Shark Jet have their shadow back, skins that load in flight sit right](handoff-2026-12-16-0403-skins-lane-shadow-and-in-flight-skins-fixed.md). Next: one look in First Fold when main is next synced there. Holds: code into First Fold, saves, publishing.
 
