@@ -29,8 +29,8 @@ TIERS = ["rookie", "regular", "experienced", "ace", "person", "sniper"]  # the l
 AUTO, SEMI, BURST, ALT = 0, 1, 2, 3
 # weapon row
 DMG, SPD, DRAG, DROP, MODE, GAP, LIFE, HEAT, COOL, LEADS, FANA, FANF, FANS, SPREAD, STICKS, HOMING, BCOUNT, BSPACE, RAD, R0 = range(20)
-ASSIST = 32
-WCOLS = 33
+ASSIST, BREATH, SHARE, WET = range(32, 36)  # not in the game yet: only for trials here (see weapon_rows)
+WCOLS = 36
 # plane row
 HP, SPEED, PITCH, YAW, LIFTS, BOOSTS, BOOSTF, SHAPE, SIZE, TIER, NG, G0 = range(12)  # G0..: per mount (weapon, group), 4 mounts
 PCOLS = G0 + 8
@@ -50,7 +50,10 @@ def weapon_rows():
         r[LEADS], r[FANA], r[FANF], r[FANS] = w.get("leads", 1), w.get("fan_after_studs", 0), w.get("fan_full_studs", 1), w.get("fan_studs", 0)
         r[SPREAD], r[STICKS], r[HOMING] = math.radians(w["spread_deg"]), bool(w.get("sticks")), w["homing"]
         r[BCOUNT], r[BSPACE], r[RAD] = w.get("burst_count", 1), w.get("burst_spacing", 0), w["projectile_radius"]
-        r[ASSIST] = math.radians(w.get("assist_deg", C["gun_assist_deg"]))  # assist_deg: not in the game yet, only for trials here
+        r[ASSIST] = math.radians(w.get("assist_deg", C["gun_assist_deg"]))
+        # breath: a held trigger slows down, this many times slower when out of breath. share: guns of this kind firing together
+        # each slow down (1 = all of them together fire like one). wet: each stuck spitball makes every hit this much worse.
+        r[BREATH], r[SHARE], r[WET] = w.get("breath", 0), w.get("share", 0), w.get("wet", 0)
         for k, (d, s) in enumerate(w.get("damage_by_range") or [[0, 1]]):  # up to 6 points; unused ones repeat the last
             r[R0 + 2 * k:R0 + 12:2], r[R0 + 2 * k + 1:R0 + 13:2] = d, s
     return rows
@@ -293,7 +296,7 @@ def match(seed, planes, weapons, prof, cells, seconds, teams, folds, downs, vers
     s_n = 0
     s_own, s_w = np.zeros(S, np.int64), np.zeros(S, np.int64)
     s_o, s_d, s_f, s_p, s_born, s_tgt = np.zeros((S, 3)), np.zeros((S, 3)), np.zeros((S, 3)), np.zeros((S, 3)), np.zeros(S), np.zeros(S, np.int64)
-    now, step = 0.0, 0
+    now, step, wet = 0.0, 0, weapons[:, WET].max()
     for i in range(n):
         r = planes[i]
         out_until[i] = U(0, 3)
@@ -681,6 +684,10 @@ def match(seed, planes, weapons, prof, cells, seconds, teams, folds, downs, vers
                     if not go: continue
                     if w[MODE] == SEMI or w[MODE] == ALT: one, rr[i, g] = False, m
                     if w[MODE] != BURST: ready[i, m] = now + w[GAP]
+                    if w[MODE] == AUTO and (w[BREATH] > 0 or w[SHARE] > 0):
+                        k = 0
+                        for o in range(ng): k += int(r[G0 + 2 * o]) == wi
+                        ready[i, m] = now + w[GAP] * (1 + w[BREATH] * heat[i, m] / max(1.0, w[HEAT])) * k / (1 + (1 - w[SHARE]) * (k - 1))
                     if w[MODE] == ALT:
                         k = 0
                         for o in range(ng): k += int(r[G0 + 2 * o + 1]) == g
@@ -704,6 +711,11 @@ def match(seed, planes, weapons, prof, cells, seconds, teams, folds, downs, vers
                     for l in range(int(w[LEADS])):
                         if s_n >= S: break
                         fx = fy = fz = 0.0
+                        if w[LEADS] == 1 and w[FANS] > 0:  # one shot that flutters off its line as it flies
+                            a, b = U(0, 2 * math.pi), math.sqrt(U(0, 1))
+                            rx, ry, rz, ux, uy, uz = frame(ax, ay, az)
+                            c, s = math.cos(a) * b, math.sin(a) * b
+                            fx, fy, fz = rx * c + ux * s, ry * c + uy * s, rz * c + uz * s
                         if l > 0:
                             a = math.pi / 2 + 2 * math.pi * (l - 1) / (w[LEADS] - 1)
                             rx, ry, rz, ux, uy, uz = frame(ax, ay, az)
@@ -778,7 +790,7 @@ def match(seed, planes, weapons, prof, cells, seconds, teams, folds, downs, vers
                     if d >= b: share = w[R0 + 2 * q + 3]
                     elif d > a: share = w[R0 + 2 * q + 1] + (w[R0 + 2 * q + 3] - w[R0 + 2 * q + 1]) * (d - a) / (b - a); break
                     else: break
-                amount = min(hp[bt], w[DMG] * share)
+                amount = min(hp[bt], w[DMG] * share * (1 + wet * spit[bt]))
                 hits[own, wi] += 1
                 shot_at[bt], shot_by[bt] = now, own
                 if w[STICKS] > 0:
