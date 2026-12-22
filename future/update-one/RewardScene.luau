@@ -204,6 +204,13 @@ local function plane(s,row)
             roll=.075+.046*math.sin(1.05*t)
             tilt=.58+.13*math.cos(.93*t)
             distance=math.max(unit*1.69,extent*1.02)
+            if trail=="trail_crown" then
+                -- Show the queen, the nozzle and the last tumbling piece together.
+                -- The tail is narrower than the other two career wakes.
+                distance=extent*.92
+                angle=-1.54+.09*math.sin(.84*t)
+                tilt=.68+.09*math.cos(.93*t)
+            end
         elseif row.career then
             angle=t*.57+1.74
             tilt=.81+.23*math.cos(1.04*t)

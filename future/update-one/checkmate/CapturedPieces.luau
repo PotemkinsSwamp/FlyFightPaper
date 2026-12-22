@@ -172,6 +172,7 @@ for i=0,16 do
         NumberSequenceKeypoint.new(0,1),NumberSequenceKeypoint.new(.22,1-opacity),
         NumberSequenceKeypoint.new(.49,1-.86*opacity),NumberSequenceKeypoint.new(1,1)})
 end
+local smoke="rbxasset://textures/particles/smoke_main.dds"
 local function vapor(host,preview)
     local cloud={}
     for i=1,20 do
@@ -180,18 +181,26 @@ local function vapor(host,preview)
         local size=(if dark then 6.5 else 5.25)*(.41+.8*(1-math.exp(-u*14)))*(1-.46*u)
         local tint=if dark then rgb(1,70,49) elseif i%4==1 then rgb(15,224,130) else rgb(2,160,82)
         local w={u=u,dark=dark,size=size,phase=i*2.4}
+        w.opacity=(if dark then .8 else .63)*(1-u*u)
         if preview then
-            -- ViewportFrames omit particles. A stack of translucent, banked
-            -- ellipsoids follows the same two eddies on the binder page.
-            w.p=part(host,"EmeraldMist",tint,if dark then Enum.Material.SmoothPlastic else Enum.Material.Neon)
-            w.p.Shape=Enum.PartType.Ball
+            -- HangarTrailPreview draws the flying particle texture on transparent
+            -- planes because a ViewportFrame cannot simulate emitters.
+            w.p=part(host,"EmeraldMist",tint,Enum.Material.SmoothPlastic)
+            local mist=Instance.new("Decal")
+            mist.Name="Wake"
+            mist.Face=Enum.NormalId.Front
+            mist.Texture=smoke
+            mist.Color3=tint
+            mist.Transparency=1
+            mist.Parent=w.p
+            w.mist=mist
         else
             local a=Instance.new("Attachment")
             a.Name="Eddy"
             a.Parent=host
             local e=Instance.new("ParticleEmitter")
             e.Name="EmeraldMist"
-            e.Texture="rbxasset://textures/particles/smoke_main.dds"
+            e.Texture=smoke
             e.Enabled=false
             e.Rate=0
             e.LockedToPart=true
@@ -204,7 +213,6 @@ local function vapor(host,preview)
             e.Rotation=NumberRange.new(-180,180)
             e.RotSpeed=NumberRange.new(-80,80)
             e.Size=NumberSequence.new(size*.63,size*1.18)
-            w.opacity=(if dark then .8 else .63)*(1-u*u)
             e.Transparency=density[0]
             e.Parent=a
             w.a,w.e,w.next=a,e,0
@@ -219,11 +227,11 @@ local function arrival(u)
     return sweepTime*(math.sqrt(.52^2+1.92*u)-.52)/.96
 end
 local boardEnd=arrival((2+7*1.98)/length)+holdTime+fadeTime
-local function billow(cloud,nodes,t,k,span,flare,far,eye,age)
+local function billow(cloud,nodes,t,k,span,flare,far,eye,age,view)
     for i,w in cloud do
         local u=w.u
         if u>span then
-            if w.p then w.p.Transparency=1 elseif w.visible then w.e:Clear() end
+            if w.mist then w.mist.Transparency=1 elseif w.visible then w.e:Clear() end
             w.visible=false
             continue
         end
@@ -232,10 +240,14 @@ local function billow(cloud,nodes,t,k,span,flare,far,eye,age)
         local spread=(1-math.exp(-12*u))*(1-.32*u)*k
         local radius=spread*(1.46+.63*curl+.78*flare)
         local f=along(nodes,u)*cf(radius*cos(a),radius*.8*sin(a)+(if w.dark then -.43 else .43)*spread,0)
-        if w.p then
-            w.p.CFrame=f*rot(curl*.22,.24*sin(a),a)
-            w.p.Size=v(.82,.66,1.06)*(w.size*k*(.78+.11*curl))
-            w.p.Transparency=1-(if w.dark then .32 else .24)*(1-u*u)
+        if w.mist then
+            -- Overlap the soft edges along the flight path. Keep the same
+            -- rotating eddies and falloff as flight, with no solid silhouettes.
+            -- One card stands in for several overlapping live particles.
+            local d=w.size*k*(1.66+.14*curl)
+            w.p.Size=v(d,d,.02)
+            w.p.CFrame=cf(f.Position)*view*rot(0,0,w.phase+.52*curl)
+            w.mist.Transparency=1-math.min(.97,w.opacity*1.9)
         else
             local coverage=w.opacity
             if eye then
@@ -370,7 +382,8 @@ function Captured.start(s,plane)
             nodes[i]*=cf(swing*cos(phi),swing*.75*sin(phi)+pulse*.55,0)
         end
         local eye=not preview and workspace.CurrentCamera and workspace.CurrentCamera.CFrame.Position
-        billow(cloud,nodes,t,k,span,flare,s.pixelsPerStud<2,eye,age)
+        local view=preview and (s.previewEye or frame).Rotation*rot(0,math.pi,0)
+        billow(cloud,nodes,t,k,span,flare,s.pixelsPerStud<2,eye,age,view)
         strike(host,boardRows,nodes,age,span,eye)
         for i,line in lanes do stream(line,bands[i],nodes,t,flare,preview,k,eye or frame.Position+frame.UpVector*20) end
         if dust and now>=nextDust and span>.1 and s.pixelsPerStud>=2 then

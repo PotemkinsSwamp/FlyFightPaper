@@ -2,6 +2,8 @@
 
 ## Where it stands
 
+[Captured Pieces in the journal](../../../docs/playtests/2026-12-22-pilot-journal.md#captured-pieces) and the hangar use the same built-in smoke texture as flight. In a ViewportFrame the trail projects it toward the preview camera using the hangar decal technique. The live emitter and Checkmate-only slam stay in flight.
+
 In the existing ThreeMaps FlightTest, equip Checkmate under Hangar > Customize > Looks > Skins > Legendary. [Grandmaster](../Achievements.luau) uses the existing crown_legend record. Crown Chaser now unlocks Captured Pieces in Looks > Trails > Legendary. See the [design decision](../../../docs/decisions/2026-12-20-checkmate.md) and [flight checks](../../../docs/playtests/2026-12-20-checkmate.md).
 
 ## Art review

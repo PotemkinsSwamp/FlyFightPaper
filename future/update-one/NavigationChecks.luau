@@ -99,6 +99,22 @@ local function live()
     assert(count==1,"Multiple reward scenes")
     return view
 end
+local function capturedPieces(view)
+    -- The old preview drew hard circles in front of the chessmen.
+    local layers,visible,models=0,0,{}
+    for _,part in view.WorldModel.TrailPreview:GetDescendants() do
+        if part.Name=="EmeraldMist" then
+            local decal=part:FindFirstChildOfClass("Decal")
+            assert(part.Transparency==1 and decal and decal.Texture=="rbxasset://textures/particles/smoke_main.dds","Wrong emerald plume")
+            layers+=1
+            if decal.Transparency<1 then visible+=1 end
+        elseif part:IsA("MeshPart") and part.Transparency<1 then
+            models[part.Name]=true
+        end
+    end
+    assert(layers==20 and visible>0,"Missing smoke")
+    assert(models.Knight and models.Pawn and models.Rook,"Missing chessmen")
+end
 tap("Skin sets","Award_ink_legend")
 row(10)
 for _,set in {"ink","crown","nova"} do
@@ -108,6 +124,7 @@ for _,set in {"ink","crown","nova"} do
         tap("View"..i,"LiveScene")
         assert(not last.Parent,"Retained previous viewport")
         last=live()
+        if set=="crown" and i==2 then capturedPieces(last) end
     end
     tap("Back","TitleList")
     assert(not last.Parent and not gui.MyProfile.Cover:FindFirstChild("RewardSet",true))

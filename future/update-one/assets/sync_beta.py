@@ -240,6 +240,9 @@ def career_pages(raw):
             updated=clean((HERE.parent/(name.split('/')[-1]+'.luau')).read_text(encoding='utf8'))
             if name in ('client/PilotCard','client/PilotAlbum'):
                 updated=bind(name.split('/')[-1],updated)
+        elif name=='trial/Checkmate/CapturedPieces':
+            # Already synced places retain the existing chess meshes and skip model assembly.
+            updated=clean((HERE.parent/'checkmate/CapturedPieces.luau').read_text(encoding='utf8'))
         elif name=='trial/WeatherAwards':
             # Rebind older ThreeMaps exports from the same source used by rotation.py.
             updated=clean((LAB/'WeatherAwards.luau').read_text(encoding='utf8'))

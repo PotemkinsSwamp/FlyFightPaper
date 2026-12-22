@@ -17,3 +17,11 @@ The server checks covered all seven weather titles, eight collectibles and seven
 ## Visual review
 
 Compared the approved notebook with desktop captures and a phone-sized Studio Play sheet. Checked title hierarchy, cropped card borders, tabs, the scroll shortcuts and the reward path. The first pass had a stray binder crop. A later draft enlarged short objectives at phone scale. The current layout uses the existing album paper, result highlighter, shop cards and chest artwork. The rosettes are blue and the margins use game stickers. Checked the journal text at sheet heights 320, 375, 390, 412, 480 and 720. All fit on Titles, Album goals and the Prestige path. Measured the Flying heading against the page at 10.5:1 and a first-card description against its mount at 5.3:1. No physical phone test. Alan's visual approval is pending.
+
+## Captured Pieces
+
+The original preview drew the 20 mist positions with translucent balls. Their outlines showed up as circles over the classroom. The correction uses the hangar's camera-facing smoke method on those same 20 positions and frames Checkmate closer in the achievement viewer. No additional upload. The first saved-place comparison caught an older copy of the wake in ThreeMaps. Rebinding now refreshes that script even when the mesh templates already exist.
+
+Use [NavigationChecks](../../future/update-one/NavigationChecks.luau) to verify all three kinds of chess pieces, the invisible supports and the smoke texture. [PairingChecks](../../future/update-one/checkmate/PairingChecks.luau) exercises the in-flight effect with and without Checkmate.
+
+On the reopened file all 62 presses passed. Desktop and phone-sized Play showed soft edges. All 40 samples moved, the preview object count remained constant, and the two paired slams fired while all six unpaired or reset checks stayed clear.

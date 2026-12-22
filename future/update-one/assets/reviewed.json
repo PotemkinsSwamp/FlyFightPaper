@@ -593,7 +593,7 @@
       ],
       "client/RewardScene": [
         null,
-        "f46b366394fc6a8e5baff9073a2548c12ecf67fbac8bc3149d7f5ea4b7dfd451",
+        "e57f77ca23814c7d0f13c8b2b62550f52d5c948b25c1272948e077e273b8ac27",
         "ModuleScript"
       ],
       "client/ToyboxScene": [
@@ -868,7 +868,7 @@
       ],
       "trial/Checkmate/CapturedPieces": [
         null,
-        "65f82e87617c02ec287b7e7e4bc037dfabf5d5cf3c52b8e4e772af9c34849458",
+        "633f0a942f87ce26960bb9221e81f3fad821ea8f9daaba0c50bfd91a0d3f7627",
         "ModuleScript"
       ]
     },
