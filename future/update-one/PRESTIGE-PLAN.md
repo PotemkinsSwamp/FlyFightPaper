@@ -4,6 +4,8 @@
 
 ## What the player should understand
 
+[ThreeMaps journal](ACHIEVEMENTS.md#where-it-stands) gives Prestige its own tab and keeps the rank previews, perk totals and final review on the same paper.
+
 "I can see what I will earn, what I will keep and what I will have to earn again." Show the first interesting reward before the reset rules. The player who first opens My Profile should be able to look all the way to the Secret at Prestige 10. The harder rewards should get noticed by other pilots, both on the desk and in flight.
 
 From My Profile, **Prestige** opens a dedicated school achievement board. A horizontal track alternates rewards above and below. Tap a numbered reward card or its unnumbered frame to inspect a locked reward. Keep the next goal visible, mark completed ranks, give 5 and 10 extra space and make the return to My Profile obvious. Tapping a preview never spends anything. A separate review step shows the current player's actual gains, retained items and resets before a two-second hold. At Prestige 10 the player finishes the last climb to level 50, with no eleventh reset.

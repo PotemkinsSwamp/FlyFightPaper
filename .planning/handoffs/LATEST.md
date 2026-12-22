@@ -1,6 +1,8 @@
 # Latest FlyFightPaper handoffs
 
-START HERE for [Weather album in FlightTest](handoff-2026-12-21-update-one-lane-weather-album.md).
+START HERE for [Pilot journal in FlightTest](handoff-2026-12-22-update-one-lane-pilot-journal.md).
+
+Previous [Weather album in FlightTest](handoff-2026-12-21-update-one-lane-weather-album.md).
 
 Previous [Career set previews](handoff-2026-12-21-update-one-lane-career-previews.md).
 

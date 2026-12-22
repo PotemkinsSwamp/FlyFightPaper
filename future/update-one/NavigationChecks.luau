@@ -63,7 +63,22 @@ for _,shortcut in {"Pilot album","Titles","EditPilotCard","EditPilotTitle"} do
     tap(shortcut,"PilotAlbum")
     tap("Back","Rank badges")
 end
+local function journal(active)
+    local cover=gui.MyProfile.Cover
+    local leaf=assert(cover:FindFirstChild("Journal leaf",true))
+    for _,name in {"Titles","Album goals","Prestige"} do
+        local tab=assert(leaf.Parent:FindFirstChild(name))
+        local above=tab.ZIndex>leaf.ZIndex
+        assert(above==(name==active) and tab.ZIndex~=leaf.ZIndex,"Wrong page order for "..name)
+        assert(tab.AbsolutePosition.Y<leaf.AbsolutePosition.Y and tab.AbsolutePosition.Y+tab.AbsoluteSize.Y>leaf.AbsolutePosition.Y)
+    end
+    assert(not leaf.Parent:FindFirstChild("Pin",true),"Pins on journal")
+    local card=leaf.Parent:FindFirstChild("Award_wings",true) or leaf.Parent:FindFirstChild("Prize1",true)
+        or leaf.Parent:FindFirstChild("Album_album_card_plane",true)
+    assert(card.Mount:GetAttribute("Paper") and card["Construction paper"]:GetAttribute("Paper"))
+end
 tap("Achievements","Award_wings")
+journal("Titles")
 local function row(n,key)
     local list=assert(gui.MyProfile.Cover:FindFirstChild(key or "TitleList",true))
     assert(list:GetAttribute("Row")==n,"Expected row "..n.." got "..tostring(list:GetAttribute("Row")))
@@ -128,6 +143,7 @@ for i=8,10 do tap("Down >","Award_globe") row(i) end
 tap("< Up","Award_ink_rush") row(9)
 tap("Jump","Award_wings") row(1)
 tap("Album goals","Album_album_card_plane")
+journal("Album goals")
 local album=gui.MyProfile.Cover:FindFirstChild("AlbumList",true)
 local goals=require(game.ReplicatedStorage.FlyFightPaper.Trial.Achievements)
 local sections=goals.albumRows(goals.album)
@@ -149,6 +165,7 @@ tap("< Up","AlbumList") row(#sections-1,"AlbumList")
 tap("Titles","Award_wings") row(1)
 tap("My profile","Rank badges")
 tap("Prestige","How to Prestige")
+journal("Prestige")
 tap("How to Prestige","Back to board")
 tap("My profile","Rank badges")
 tap("Level rewards","Earlier")

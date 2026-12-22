@@ -1,5 +1,7 @@
 # Planes and hangar
 
+The Update 1 [pilot journal](../../future/update-one/ACHIEVEMENTS.md#where-it-stands) connects the hangar reward previews, title list, album goals and Prestige. [FlightTest checks](../playtests/2026-12-22-pilot-journal.md).
+
 The ThreeMaps Pilot Album uses the [weather rewards](../../future/update-one/album/weather/README.md) on both the narrow card and the full pilot profile.
 
 In ThreeMaps, [Event Horizon](../../future/update-one/event-horizon/README.md) is the Legendary skin for Gravity Breaker. The [moving finish](../../future/update-one/event-horizon/README.md#moving-finish) uses two existing Rare layers, a rotating arch and a pair of circulating lights. The server streak lights the six pearl ridges. The TEST replay is local to the wearer. The [illustrated cards](../../future/update-one/event-horizon/README.md#looks-prints) share one Roblox image. See [Gravity Well](../../future/update-one/event-horizon/README.md#gravity-well) for the moon, continuous plume and combo and streak triggers, and [Singularity](../../future/update-one/fold-effects/README.md#singularity) for the independent fold choice.

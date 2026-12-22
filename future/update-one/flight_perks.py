@@ -166,6 +166,11 @@ def connect(module, patch, boot, root, named, source, add, here):
          '''local gate=Perks.lock(i,Players.LocalPlayer:GetAttribute("Prestige"))
             slot.view.ImageColor3=gate and Color3.fromRGB(70,70,80) or Color3.new(1,1,1)
             slot.tag.Text=gate and ("Prestige "..gate) or build and build.name or ("Loadout "..i)''')
+    journal(edit,after)
+
+
+def journal(edit,after):
+    """Shared between the original composer and rebinding a saved ThreeMaps file."""
     after('ProfileView','local state=request("read")','    assert(state and state.flight,"FlightTest profile unavailable")')
     edit('ProfileView','gains(1,prize.name,colors.green)','gains(1,prize.name.." (art later)",colors.blue)')
     edit('ProfileView','if game.Players.LocalPlayer:GetAttribute("InMatch") then',

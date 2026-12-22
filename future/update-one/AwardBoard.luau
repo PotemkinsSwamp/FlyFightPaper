@@ -2,9 +2,10 @@
 local root=game.ReplicatedStorage.FlyFightPaper
 local A=require(root.Shared.UIAssets)
 local UI=require(script.Parent.PaperUI)
+local J=require(script.Parent.PrestigeBoard).Journal
 local goals=require(root.Trial.Achievements)
 local blue,green=Color3.fromHex("21437A"),Color3.fromHex("135938")
-local cream,mint=Color3.fromHex("FFF4D9"),Color3.fromHex("D7F5DB")
+local cream=Color3.fromHex("FFF4D9")
 local art={
     A.mainmenu.plane,A.mainmenu.smiley,A.shop.iconClockStar,
     A.settings.check,A.results.goldStar,A.mainmenu.plane,
@@ -39,14 +40,7 @@ local function printArt(parent,id,x,y,w,h)
     picture.ImageRectOffset,picture.ImageRectSize=offset,size
     return picture
 end
-local function progress(parent,row,awards,word,y,x,w,sz)
-    for i,r in {{row.task,row.key,row.goal},{row.feat,row.stat,row.times}} do
-        local n=math.min(awards.counts[r[2]] or 0,r[3])
-        local at=y+(i-1)*(sz+7)
-        word(parent,r[1],x,at,w*.62,sz+5,sz,Enum.TextXAlignment.Left)
-        word(parent,if n==r[3] then "Done!" else count(n).." / "..count(r[3]),x+w*.63,at,w*.37,sz+5,sz,Enum.TextXAlignment.Right,if n==r[3] then green else blue)
-    end
-end
+local goalsPair
 
 local function viewer(parent,list,awards,word,strip)
     local stage,stop,current,owner
@@ -72,23 +66,17 @@ local function viewer(parent,list,awards,word,strip)
         list.Visible=false
         stage=Card.frame(parent,"RewardSet",0,0,1920,1080)
         local back=strip(stage,"Back",164,118,306,104,"blue",close)
-        local title=Card.paper(stage,"Title","strip",494,116,1256,105)
-        word(title,set[1].name.." set",61,9,1134,83,62,nil,blue)
-        -- Reuse the sliced Flight Pass photo paper so the deckled edge stays crisp.
-        local mount=UI.image(stage,"PhotoMount","rbxassetid://102994302314911",161,230,1017,644)
-        mount.ScaleType=Enum.ScaleType.Slice
-        mount.SliceCenter=Rect.new(48,64,422,364)
-        mount.SliceScale=.8
-        local edge=Card.frame(mount,"InkBorder",39,47,939,491)
+        J.loud(stage,set[1].name.." set",515,112,1142,101,67,blue)
+        local mount=J.panel(stage,"PhotoMount",190,223,988,644,1)
+        local edge=Card.frame(mount,"InkBorder",24,47,939,491)
         edge.BackgroundColor3=Color3.fromRGB(35,33,46)
         edge.BackgroundTransparency=0
         edge.BorderSizePixel=0
         local window=Card.frame(edge,"Window",6,6,927,479)
         window.ClipsDescendants=true
         UI.flightBackdrop(window,"FlightLab",0,0,927,479)
-        UI.image(mount,"Pin",A.hud.pinRed,481,8,54,52)
         local caption=word(mount,"",47,545,923,64,48,nil,blue)
-        local ticket=Card.paper(stage,"Source","strip",164,880,1585,87)
+        local ticket=Card.frame(stage,"Source",164,880,1585,87)
         local detail=word(ticket,"",64,6,1457,73,43,nil,blue)
         local buttons={}
         local activePage=stage
@@ -101,7 +89,7 @@ local function viewer(parent,list,awards,word,strip)
             local item=set[i]
             local g=item.goal
             local earned=awards.earned[g.id]
-            for k,b in buttons do b.ImageColor3=if k==i then Color3.fromHex("FFDD79") else cream end
+            for k,b in buttons do J.tint(b,if k==i then Color3.fromHex("FFDD79") else cream) end
             caption.Text=item.name
             local rule
             if g.key=="careerFolds" then
@@ -127,15 +115,14 @@ local function viewer(parent,list,awards,word,strip)
             local b=Instance.new("ImageButton")
             b.Name="View"..k
             b.BackgroundTransparency=1
-            b.Image=A.mainmenu.cardWhite
-            b.ScaleType=Enum.ScaleType.Crop
-            b.Position=UDim2.fromOffset(1204,244+(k-1)*213)
-            b.Size=UDim2.fromOffset(550,197)
+            b.Position=UDim2.fromOffset(1204,234+(k-1)*213)
+            b.Size=UDim2.fromOffset(524,191)
+            J.tileButton(b)
             b.Parent=stage
             buttons[k]=b
             printArt(b,item.id,23,46,210,105)
-            word(b,item.kind,237,34,291,50,39,nil,blue)
-            word(b,item.name,229,86,304,65,49)
+            word(b,item.kind,232,34,270,50,39,nil,blue)
+            word(b,item.name,225,86,280,65,49)
             b.Activated:Connect(function() play(k) end)
         end
         if game.GuiService.SelectedObject then game.GuiService.SelectedObject=back end
@@ -147,79 +134,66 @@ end
 local function lookCard(card,row,awards,word,strip,earned,open)
     local set=sets[row.prize:match("^%a+_(%w+)$")]
     local skin=row.fold~=nil
-    word(card,row.title,31,39,445,56,49,nil,earned and green or blue)
+    J.loud(card,row.title,24,32,447,60,47)
     if skin then
-        printArt(card,row.prize,36,99,210,105)
-        printArt(card,set[3].id,261,99,210,105)
-        word(card,row.item,21,204,236,43,36)
-        word(card,row.fold,255,204,230,43,36)
+        printArt(card,row.prize,36,105,210,105)
+        printArt(card,set[3].id,261,105,210,105)
+        word(card,row.item,29,225,211,48,34)
+        word(card,row.fold,253,225,211,48,34)
     else
-        printArt(card,row.prize,144,96,220,110)
-        word(card,row.item,30,204,447,43,39)
+        printArt(card,row.prize,116,94,260,130)
+        word(card,row.item,30,224,437,52,36)
     end
     if earned then
-        word(card,"Earned!  Equip in Looks",35,262,437,61,38,nil,green)
+        word(card,"Earned!  Equip in Looks",35,297,425,61,38,nil,green)
     else
-        progress(card,row,awards,word,251,36,435,35)
+        goalsPair(card,row,awards,281)
     end
     local b
-    b=strip(card,"Preview",earned and 27 or 102,345,earned and 206 or 305,77,"blue",function()
+    b=strip(card,"Preview",earned and 27 or 96,399,earned and 202 or 305,101,"blue",function()
         open(set,if skin then 1 else 2,b)
     end)
     b.Name="Preview_"..row.id
 end
 
-local function careerCard(card,row,awards,word,earned)
-    local star=UI.image(card,"TitleStar",A.results.goldStar,193,51,121,111,-7)
-    star.ScaleType=Enum.ScaleType.Fit
-    if not earned then star.ImageTransparency=.35 end
-    word(card,row.title,32,164,443,60,53,nil,earned and green or blue)
-    word(card,count(row.goal).." "..string.lower(row.task),33,228,441,56,42)
-    if not earned then
-        local done=math.min(awards.counts[row.key] or 0,row.goal)
-        word(card,count(done).." / "..count(row.goal),40,310,427,74,52,nil,blue)
+local book=require(root.Trial.PilotCollection)
+local rewards={A.mainmenu.plane,A.shop.iconPassPaper,A.results.goldStar,A.mainmenu.plane,A.settings.pencil,A.results.goldStar}
+local accents={{1,3,2,4,1},{1,2,3,4,1},{5,2,1,4},{3,1,2,5},{1,5,3},{4,2,1},{2,3,4},{2,3,4},
+    [15]={1,3,4},[16]={1,5,4}}
+goalsPair=function(card,row,awards,y)
+    for i,r in {{row.task,row.key,row.goal},{row.feat,row.stat,row.times}} do
+        local n=math.min(awards.counts[r[2]] or 0,r[3])
+        local top=y+(i-1)*57
+        J.ink(card,r[1],40,top,277,52,33,nil,Enum.TextXAlignment.Left)
+        J.ink(card,n==r[3] and "Done!" or count(n).." / "..count(r[3]),319,top,134,52,34,n==r[3] and green or blue,Enum.TextXAlignment.Right)
+        local line=Card.frame(card,"Ruled line",39,top+51,415,2)
+        line.BorderSizePixel=0
+        line.BackgroundTransparency=.7
+        line.BackgroundColor3=blue
     end
 end
-local book=require(root.Trial.PilotCollection)
+
 local function prizeArt(card,row,w,y)
     local order=row.albumPrizes
-    local scale=math.min((w-46)/(if #order==2 then 395 elseif order[1]:sub(1,5)=="card_" then 330 else 210),1.12)
-    local cw=if order[1]:sub(1,5)=="card_" then 230 else 98
-    local left=(w-(cw+(#order-1)*80+94)*scale)*.5
-    for i,suffix in order do
-        local width=if i==1 then cw else 78
-        local height=if width>100 then width/4 else width
-        Card.sprite(card,"AwardArt"..i,book.displays[suffix],left,y-height*.5*scale,width*scale,height*scale)
-        left+=(width+2)*scale
+    local banner=order[1]:sub(1,5)=="card_"
+    local width=banner and math.min(w-52,364) or 132
+    local height=banner and width/4 or width
+    local center=y-(order[2] and 24 or 0)
+    Card.sprite(card,"AwardArt1",book.displays[order[1]],(w-width)/2,center-height/2,width,height)
+    if order[2] then
+        Card.sprite(card,"AwardArt2",book.displays[order[2]],w-130,y+3,86,86,8)
     end
-    local image=A.hangarShelf.chestPrints[row.bonus.chest].half.image
-    UI.image(card,"Chest",image,left+8*scale,y-38*scale,84*scale,76*scale,-4)
 end
-local function bonusCard(card,row,awards,word,earned)
-    local chest=row.bonus.chest
-    local icon=chest and A.hangarShelf.chestPrints[chest].half.image or A.shop.iconPaperPile
-    word(card,row.title,35,45,436,61,54,nil,earned and green or blue)
+local function bonusCard(card,row,awards,w)
+    J.loud(card,row.title,31,24,w-62,70,53)
     if row.albumPrizes then
-        prizeArt(card,row,508,141)
-        word(card,book.prizeNames(row).." + "..goals.bonusText(row),31,185,446,41,35,nil,blue)
+        prizeArt(card,row,w,157)
+        J.ink(card,book.prizeNames(row).." + "..goals.bonusText(row),35,218,w-70,50,38,blue)
     else
-    local tab=require(script.Parent.PilotCard).paper(card,"Bonus","ticket",51,110,405,106)
-    tab.ImageColor3=Color3.fromHex("FFDB76")
-    UI.image(tab,"Prize",icon,24,16,79,74,-5).ScaleType=Enum.ScaleType.Fit
-    word(tab,"+ "..goals.bonusText(row),106,14,274,78,43,nil,Color3.fromHex("503013"))
+        J.disk(card,row.bonus.chest and A.shop.iconGiftBox or A.shop.iconPassPaper,w/2,155,135)
+        J.ink(card,goals.bonusText(row),35,222,w-70,55,43,blue)
     end
-    if earned then
-        word(card,"Reward collected!",32,230,440,73,45,nil,green)
-        return
-    end
-    for i,goal in {{row.task,row.key,row.goal},{row.feat,row.stat,row.times}} do
-        local n=math.min(awards.counts[goal[2]] or 0,goal[3])
-        local progress=n.." / "..goal[3]
-        if row.linked and n==goal[3] then progress="Earned!" end
-        local y=229+(i-1)*86
-        word(card,goal[1],23,y,462,37,37)
-        word(card,progress,40,y+36,427,45,42,nil,n==goal[3] and green or blue)
-    end
+    goalsPair(card,row,awards,288)
 end
 
 -- Both lists share one scrolling layout, with lower controls outside the canvas.
@@ -230,77 +204,79 @@ local chapters={
     {5,"Career goals",goals.groups[5]},{6,"Career goals",goals.groups[6]},
     {7,"Career goals","Trails"},{8,"Career goals","Skins"},
 }
+-- TextScaled inside a UIScale can enlarge a short objective past the title
+-- on phones. Keep the same pen size and balance longer clues at a word break.
+local function objective(card,text,w,y,compact)
+    local width=w-(compact and 66 or 81)
+    local function write(value,top)
+        local l=J.ink(card,value,(w-width)/2,top,width,43,compact and 31 or 34)
+        l.Name="Task"
+        l.UIStroke.Thickness=.46
+    end
+    local best
+    if #text>(compact and 13 or 22) then
+        for pos in text:gmatch("() ") do
+            if not best or math.abs(pos-#text/2)<math.abs(best-#text/2) then best=pos end
+        end
+    end
+    if best then
+        write(text:sub(1,best-1),y)
+        write(text:sub(best+1),y+38)
+    else
+        write(text,y+16)
+    end
+end
 local function drawRow(holder,group,awards,word,strip,seen,wear,dev,unseen,open)
-    local career=group>4
     local entries={}
     for i,row in goals.rows do
         if row.group==group then table.insert(entries,i) end
     end
-    local pitch=1600/#entries
-    local w=pitch-26
+    local pitch=1586/#entries
+    local w=pitch-(#entries>3 and 22 or 32)
+    local tight=#entries>3
     for pos,index in entries do
         local row=goals.rows[index]
         local earned=awards.earned[row.id]
         local worn=awards.wear==row.id
-        local card=UI.image(holder,"Award_"..row.id,A.shop.itemSquare,8+(pos-1)*pitch,career and 120 or 145,w,career and 450 or 400)
-        card.ScaleType=Enum.ScaleType.Stretch
-        local mystery=row.hint and not earned
-        card.ImageColor3=earned and mint or (mystery and Color3.fromHex("BCDFFA") or cream)
-        UI.image(card,"Pin",A.hud.pinRed,w/2-19,9,37,37).ZIndex=4
-        if career then
-            if row.look then lookCard(card,row,awards,word,strip,earned,open)
-            elseif row.bonus then bonusCard(card,row,awards,word,earned) else careerCard(card,row,awards,word,earned) end
+        local n=accents[group][pos]
+        local card=J.panel(holder,"Award_"..row.id,(pos-.5)*pitch-w/2,141,w,513,n,
+            row.hint and Color3.fromHex("E3F5FF") or nil,({-.94,.52,-.69,.88,-.6})[pos])
+        if row.look then
+            lookCard(card,row,awards,word,strip,earned,open)
+        elseif row.bonus and not row.hint then
+            bonusCard(card,row,awards,w)
         else
+            local size=tight and 159 or 214
             if row.albumPrizes then
-                prizeArt(card,row,w,91)
-                word(card,"+ "..goals.bonusText(row),18,138,w-36,35,31,nil,green)
+                prizeArt(card,row,w,121)
             else
-            local symbol=UI.image(card,"Illustration",art[index] or A.results.goldStar,w/2-56,48,112,106,-7)
-            symbol.ScaleType=Enum.ScaleType.Fit
-            if mystery then
-                symbol.ImageColor3=Color3.fromHex("203365")
-                word(card,"?",w/2-32,63,64,76,68,nil,cream)
+                J.badge(card,rewards[index-12] or art[index],w/2,33,size,n)
             end
-            end
-            word(card,row.title,22,row.albumPrizes and 174 or 158,w-44,row.albumPrizes and 45 or 54,44,nil,earned and green or blue)
+            local y=tight and 204 or 254
+            J.loud(card,row.title,30,y,w-60,67,tight and 40 or 54)
+            local task=row.hint and not earned and row.hint or row.task
+            if row.prize then task=count(row.goal).." "..string.lower(task) end
+            objective(card,task,w,y+63,tight)
             if row.hint then
-                -- Refit the clue or earned rule when the journal changes size.
-                Card.ink(card,"Ink",mystery and row.hint or row.task,21,217,w-42,49,38)
-            else
-                word(card,row.task,21,217,w-42,49,38)
+                J.ink(card,"+ "..goals.bonusText(row),28,y+147,w-56,46,32,blue)
             end
-            if mystery then
-                local fraction=math.min(1,(awards.counts[row.key] or 0)/row.goal)
-                local track=Instance.new("Frame")
-                track.Name="Progress"
-                track.Size=UDim2.fromOffset(w-90,11)
-                track.Position=UDim2.fromOffset(45,278)
-                track.BorderSizePixel=0
-                track.BackgroundColor3=Color3.fromHex("789BC0")
-                Instance.new("UICorner",track).CornerRadius=UDim.new(1,0)
-                track.Parent=card
-                local fill=track:Clone()
-                fill.Name="Found"
-                fill.Size=UDim2.fromScale(fraction,1)
-                fill.Position=UDim2.new()
-                fill.BackgroundColor3=blue
-                fill.Parent=track
+            if earned then
+                J.check(card,w-(tight and 59 or 85),35,tight and 35 or 52)
+            else
+                J.progress(card,math.min(awards.counts[row.key] or 0,row.goal),row.goal,w,391,n)
             end
         end
         if earned then
             if not dev and not seen[row.id] then
-                if not career and not row.albumPrizes then word(card,"New!",w-97,54,70,48,35,nil,green) end
+                if not row.look and not row.bonus then word(card,"New!",23,32,tight and 69 or 94,46,32,nil,green) end
                 table.insert(unseen,row.id)
             end
-            local x,y,bw,bh=26,285,w-52,81
-            if row.look then x,y,bw,bh=235,345,248,77
-            elseif career then x,y,bw,bh=76,318,363,92 end
-            strip(card,worn and "Remove title" or "Wear title",x,y,bw,bh,worn and "yellow" or "green",function()
+            local bw=math.min(w-40,365)
+            local x=(w-bw)/2
+            if row.look then x,bw=240,231 end
+            strip(card,worn and "Remove title" or "Wear title",x,399,bw,101,worn and "yellow" or "green",function()
                 wear(worn and "" or row.id,group)
             end)
-        elseif not career then
-            local n=math.min(awards.counts[row.key] or 0,row.goal)
-            word(card,earned and "Earned" or (n.." / "..row.goal),32,298,w-64,61,49,nil,earned and green or blue)
         end
     end
 end
@@ -310,52 +286,56 @@ local function drawAlbum(holder,section,awards,entries,Card,word,note)
     for i,row in section.items do
         local item=assert(entries[row.id],row.id)
         local got=awards.earned[row.id]
-        local x=793+(i-(n+1)/2)*539
-        local card=UI.image(holder,"Album_"..row.id,A.shop.itemSquare,x-239,118,478,387)
-        card.ScaleType=Enum.ScaleType.Stretch
-        card.ImageColor3=got and mint or cream
-        UI.image(card,"Pin",A.hud.pinRed,221,7,36,36).ZIndex=4
-        word(card,row.title,25,42,428,53,47,nil,got and green or blue)
+        local x=793+(i-(n+1)/2)*527
+        local accent=({1,3,4})[i]
+        local card=J.panel(holder,"Album_"..row.id,x-247,136,494,454,accent,nil,({-1,.55,-.7})[i])
         local isCard=string.find(row.id,"album_card_",1,true)
-        local w=isCard and 355 or 94
-        Card.sprite(card,"Prize",item,(478-w)/2,99,w,94)
-        word(card,item.name..(isCard and " card" or " stamp"),27,195,424,45,39)
-        word(card,row.task,28,245,422,48,38)
+        local w=isCard and 414 or 117
+        Card.sprite(card,"Prize",item,(494-w)/2,92-(isCard and w/8 or w/2),w,isCard and w/4 or w)
+        J.loud(card,row.title,30,161,434,62,48)
+        J.ink(card,item.name..(isCard and " card" or " stamp"),27,222,440,50,38,blue)
+        objective(card,row.task,494,267,false)
         local done=math.min(awards.counts[row.key] or 0,row.goal)
-        word(card,got and "Earned" or done.." / "..row.goal,35,295,408,63,52,nil,got and green or blue)
+        if got then
+            local seal=Card.frame(card,"Earned",161,362,172,55)
+            seal.Rotation=-4
+            local border=Instance.new("UIStroke")
+            border.Thickness=2 border.Color=green border.Parent=seal
+            Instance.new("UICorner",seal).CornerRadius=UDim.new(0,6)
+            J.ink(seal,"Earned",4,0,164,54,39,green)
+        else
+            J.progress(card,done,row.goal,494,343,accent)
+        end
     end
     local footer="Your album progress stays through every season and Prestige."
     if section.group=="Explorer" then
         local found={}
         for i,name in goals.vents do if awards.counts["vent"..i] then table.insert(found,name) end end
-        footer=#found>0 and ("Found   /   "..table.concat(found,"   /   ")) or "Look inside the ceiling vents in Classroom City."
+        footer=#found>0 and ("Found in the vents   ·   "..table.concat(found,", ")) or "Look inside the ceiling vents in Classroom City."
     elseif section.group=="Space" then
         local found={}
         for i,name in {"Far left","Left","Middle","Right","Far right"} do
             if awards.counts["lab"..i] then table.insert(found,name) end
         end
-        footer=#found>0 and ("Lab planets   /   "..table.concat(found,"   /   ")) or "Fly close to the planets. The two on the ends swing!"
+        footer=#found>0 and ("Lab planets   ·   "..table.concat(found,", ")) or "Fly close to the planets. The two on the ends swing!"
     end
-    note(holder,footer,93,515,1400,74,cream,38)
+    note(holder,footer,66,592,1454,88,cream,36)
 end
 
 return function(page,awards,selected,go,word,strip,note,newGroups,seen,wear)
+    word,strip,note=J.word,J.button,J.note
     local body=page
     page=Card.frame(body,"GoalList",0,0,1920,1080)
     local open=viewer(body,page,awards,word,strip)
     local group=selected or 1
     local album=group=="album"
     local dev=game.Players.LocalPlayer:GetAttribute("DevAll")
-    strip(page,"My profile",163,114,356,99,"blue",function() go(1) end)
     local fresh
     for _,chapter in chapters do
         if newGroups[chapter[1]] then fresh=chapter[1] break end
     end
-    strip(page,"Titles",537,114,400,99,not album and "yellow" or fresh and "green" or "blue",function()
-        go(9,fresh or 1)
-    end)
-    strip(page,"Album goals",956,114,398,99,album and "yellow" or "blue",function()
-        go(9,"album")
+    J.book(body,album and 2 or 1,function(n,detail)
+        go(n,if detail==1 then fresh or 1 else detail)
     end)
     local sections=chapters
     local entries={}
@@ -371,17 +351,18 @@ return function(page,awards,selected,go,word,strip,note,newGroups,seen,wear)
             end
         end
         sections=goals.albumRows(goals.album)
-        note(page,total.." / "..#goals.album.." earned",1373,119,380,88,cream,44)
+        J.top(page,go,total.." of "..#goals.album.." earned")
     else
-        note(page,awards.total.." / "..#goals.rows.." titles",1373,119,380,88,cream,45)
+        J.top(page,go,awards.total.." of "..#goals.rows.." titles")
     end
+    local rowHeight=690
     local roll=Instance.new("ScrollingFrame")
     roll.Name=album and "AlbumList" or "TitleList"
     roll.BackgroundTransparency=1
     roll.BorderSizePixel=0
-    roll.Position=UDim2.fromOffset(162,233)
-    roll.Size=UDim2.fromOffset(1605,600)
-    roll.CanvasSize=UDim2.fromOffset(0,600*#sections)
+    roll.Position=UDim2.fromOffset(178,166)
+    roll.Size=UDim2.fromOffset(1605,rowHeight)
+    roll.CanvasSize=UDim2.fromOffset(0,rowHeight*#sections)
     roll.ScrollBarThickness=9
     roll.ScrollBarImageColor3=blue
     roll.ScrollingDirection=Enum.ScrollingDirection.Y
@@ -391,13 +372,11 @@ return function(page,awards,selected,go,word,strip,note,newGroups,seen,wear)
     local unread={}
     for i,chapter in sections do
         if not album and chapter[1]==group then first=i end
-        local holder=Card.frame(roll,"Section_"..(album and i or chapter[1]),0,(i-1)*600,1586,600)
-        local banner=Card.paper(holder,"Heading","strip",323,8,940,99)
-        banner.ImageColor3=not album and chapter[1]>14 and Color3.fromHex("FFE498") or cream
-        local heading=album and ("Album goals   /   "..chapter.label) or chapter[2].."   /   "..chapter[3]
-        word(banner,heading,55,9,830,80,50,nil,blue)
-        UI.image(banner,"LeftPin",A.hud.pinRed,10,19,43,43)
-        UI.image(banner,"RightPin",A.hud.pinRed,887,19,43,43)
+        local holder=Card.frame(roll,"Section_"..(album and i or chapter[1]),0,(i-1)*rowHeight,1586,rowHeight)
+        J.header(holder,album and "Album goals" or chapter[2],album and chapter.label or chapter[3],i-1)
+        if album then
+            J.sketch(holder,1387,53,94,i+2)
+        end
         local list={}
         unread[i]=list
         if album then
@@ -416,16 +395,19 @@ return function(page,awards,selected,go,word,strip,note,newGroups,seen,wear)
         for i,chapter in chapters do
             local section=roll["Section_"..chapter[1]]
             local target=if i==10 then 9 else 10
-            strip(section,if i==10 then "Trails" else "Skin sets",1285,8,292,95,"green",function() jump(target) end)
+            strip(section,if i==10 then "Trails" else "Skin sets",1290,22,267,96,"green",function() jump(target) end)
         end
     end
-    local prev=strip(page,"< Up",162,852,352,103,"blue",function() jump(at-1) end)
-    local pageLabel=note(page,"",530,856,387,94,cream,43)
-    local _,caption=strip(page,"Jump",933,852,450,103,"green",function()
+    local prev=strip(page,"< Up",190,871,339,116,"blue",function() jump(at-1) end)
+    J.ink(page,"Row",550,888,112,72,43,blue)
+    J.fit(page,"Circle",A.results.redRing,666,879,105,86,-7)
+    local pageLabel=J.ink(page,"",671,884,94,75,47,Color3.fromHex("AD3026"))
+    J.ink(page,"of "..#sections,773,888,126,72,43,blue)
+    local _,caption=strip(page,"Jump",951,862,412,135,"green",function()
         if album then jump(at<#sections and #sections or 1) return end
         jump(if at<5 then 5 elseif at<7 then 7 else 1)
     end)
-    local nextRow=strip(page,"Down >",1399,852,352,103,"blue",function() jump(at+1) end)
+    local nextRow=strip(page,"Down >",1399,871,339,116,"blue",function() jump(at+1) end)
     local function update()
         if not roll.Parent or roll.AbsoluteCanvasSize.Y<=0 then return end
         local pos=roll.CanvasPosition.Y/roll.AbsoluteCanvasSize.Y*#sections
@@ -433,7 +415,7 @@ return function(page,awards,selected,go,word,strip,note,newGroups,seen,wear)
         if math.abs(pos-at+1)<.34 then
             for _,id in unread[at] do seen[id]=true end
         end
-        pageLabel.Text="Row "..at.." of "..#sections
+        pageLabel.Text=tostring(at)
         caption.Text=if album then (if at<#sections then "To bottom" else "Back to top") elseif at<5 then "To rewards" elseif at<7 then "To career" else "Back to top"
         prev.ImageTransparency=at==1 and .58 or 0
         nextRow.ImageTransparency=at==#sections and .58 or 0

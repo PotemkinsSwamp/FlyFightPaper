@@ -394,24 +394,22 @@ return function(gui,request,practice,exit)
     end
 
     local function review()
+        local strip,note=Board.Journal.button,Board.Journal.note
         local n=state.prestige+1
         if n>P.max then return end
         local ready=state.level==P.cap
         local prize=Ladder.rows[n]
         local earned=Ladder.changes(n)
         local function panel(index,title,tint)
-            local x=156+547*(index-1)
-            local paper=UI.image(pageRoot,title,A.shop.itemSquare,x,260,516,493)
-            paper.ScaleType=Enum.ScaleType.Stretch
-            paper.ImageColor3=tint
-            UI.image(paper,"Pin",A.hud.pinBlue,238,-9,41,41)
-            word(paper,title,25,39,466,65,59,nil,colors.blue)
+            local x=192+517*(index-1)
+            local paper=Board.Journal.panel(pageRoot,title,x,266,491,507,({2,3,5})[index])
+            Board.Journal.loud(paper,title,29,30,433,69,54,colors.blue)
             return function(i,text,color)
-                word(paper,text,27,107+(i-1)*60,462,57,43,nil,color)
+                word(paper,text,34,107+(i-1)*60,423,57,40,nil,color)
             end
         end
         strip(pageRoot,"Back to board",161,123,368,92,"blue",function() change(3) end)
-        strip(pageRoot,"Prestige "..n,704,116,512,110,"yellow")
+        Board.Journal.loud(pageRoot,"Prestige "..n,704,119,512,110,70,colors.blue)
         strip(pageRoot,"My profile",1381,123,364,92,"blue",function() change(1) end)
         local gains=panel(1,"You get",Color3.fromRGB(255,231,139))
         gains(1,prize.name,colors.green)
@@ -440,7 +438,7 @@ return function(gui,request,practice,exit)
             reset(4+(i-1)%2,item.name..(item.era=="paper" and "   Buy again" or "   Free at level "..item.level),colors.red)
         end
         if pages>1 then
-            strip(pageRoot,"Parts "..gearIndex.." / "..pages,1348,661,345,80,"blue",function()
+            strip(pageRoot,"Parts "..gearIndex.." / "..pages,1299,661,345,86,"blue",function()
                 cancel()
                 gearIndex=gearIndex%pages+1
                 draw()
@@ -500,10 +498,12 @@ return function(gui,request,practice,exit)
         if album then
             if tab==10 then album.open(pageRoot,state,selected) return end
             album.close()
-            if tab>2 and tab~=6 and tab~=7 then
+            if tab==3 or tab==4 or tab==8 then
+                Board.Journal.book(pageRoot,3,change)
+            elseif tab==5 then
                 -- Open the wide foldout. Mirror just the blue cover, excluding
                 -- the metal rings from the center of the continuous spread.
-                local index=if tab==9 then "Achievements" elseif tab==5 then "Rank badges" else "Prestige"
+                local index="Rank badges"
                 art(pageRoot,"Index",deskPath.."tab-selected.png",754,1,412,106)
                 for i=0,2 do
                     local part=art(pageRoot,"Foldout",deskPath.."binder-left.png",78+i*588,48,588,978)

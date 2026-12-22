@@ -2,6 +2,8 @@
 
 ## Where it stands
 
+[Journal design](../../docs/decisions/2026-12-22-pilot-journal.md). AwardBoard and ProfileView use PrestigeBoard.Journal for the three tabs, album page, highlighter, chest ribbons, progress, controls and layered TornPaper mounts. The saved ThreeMaps binder reapplies the flight perks when rebuilding these pages. [Play checks](../../docs/playtests/2026-12-22-pilot-journal.md).
+
 Open My profile > Achievements > Titles in the [combined FlightTest](README.md). Scroll or swipe through one list, move a row with Up and Down, or use the green shortcut to jump to the next section. Starter titles, Bonus rewards and Career goals share that list. Album goals stays separate. Opening the board goes to the first unseen title. The six blue discoveries show their names, a hint and numeric progress. Their exact rules remain hidden until earned, including in the Pilot Album.
 
 Earn a title automatically, then choose Wear title. It appears under the pilot name on the plane. A new choice replaces the previous one. Remove title clears the display only. No combat, Paper or XP bonus. All titles and counts survive a Prestige. Stopping Play clears the temporary profile. [Everything unlocked](README.md#pilot-album) grants test ownership without manufacturing achievement counts.

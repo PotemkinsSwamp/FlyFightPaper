@@ -210,14 +210,32 @@ def ice(s):
     return one(s,'\t\t\tr.static=not release and scale==1\n\t\tend','\t\t\tr.static=not release and scale==1\n\t\tend\n        Thrift.flush(false)')
 
 
+def journal_sources():
+    from bind import bind
+    from runpy import run_path
+    journal=run_path(str(HERE.parent/'flight_perks.py'))['journal']
+    pages={k:clean((HERE.parent/(k+'.luau')).read_text(encoding='utf8'))
+           for k in ('ProfileView','PrestigeBoard')}
+    def edit(name,before,after):
+        assert pages[name].count(before)==1,(name,before)
+        pages[name]=pages[name].replace(before,after)
+    edit('ProfileView','require(script.Parent.ProfileCard)','require(script.Parent.PracticeID)')
+    journal(edit,lambda name,before,added:edit(name,before,before+chr(10)+added))
+    pages['ProfileView']=bind('ProfileView',pages['ProfileView'])
+    return {'client/'+name:src for name,src in pages.items()}
+
+
 def career_pages(raw):
     """Use the reviewed award pages and the same registered album in both layouts."""
     from bind import bind
     from town_sync import replace
+    pages=journal_sources()
     edits=[]
     for dest,entry in inspect_place(raw)[0].items():
         name=short(dest)
-        if name in ('trial/Achievements','trial/PilotCollection','client/AwardBoard',
+        if name in pages:
+            updated=pages[name]
+        elif name in ('trial/Achievements','trial/PilotCollection','client/AwardBoard',
                     'client/AwardNotice','client/RewardScene','client/PilotCard','client/PilotAlbum'):
             updated=clean((HERE.parent/(name.split('/')[-1]+'.luau')).read_text(encoding='utf8'))
             if name in ('client/PilotCard','client/PilotAlbum'):

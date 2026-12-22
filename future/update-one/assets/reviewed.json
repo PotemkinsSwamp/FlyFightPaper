@@ -489,7 +489,7 @@
     "Achievements, profile, album, practice identity, prestige and rank presentation": {
       "client/AwardBoard": [
         null,
-        "a42f93c0fe9bef4ac5afcd4cb8bd515655d38c58ff01c6d9e6ae055369f56457",
+        "1d3537cb039eaefb8b48987086014750e18336e287a9db6c3337d7e488d8cbbc",
         "ModuleScript"
       ],
       "client/AwardNotice": [
@@ -524,7 +524,7 @@
       ],
       "client/PrestigeBoard": [
         null,
-        "4114b9ff7cbda0d6b9e56bef5a5414595d6f7889640aa3798d26edcbb045c384",
+        "5667bd9bdec89b34f7e2c6093995a0d562721448ecf324f623b9117e116285c5",
         "ModuleScript"
       ],
       "client/PrestigeFrame": [
@@ -534,7 +534,7 @@
       ],
       "client/ProfileView": [
         null,
-        "d923c1a612e98532b46e4e13eb2b1098abc1b750605f6e9d7ccd0274b3ece8e9",
+        "5c0af6a50cbfa9bf9e6f15111865b58357248fcaa21c779fab4be9b5a5dacfc9",
         "ModuleScript"
       ],
       "server/AlbumRoutes": [

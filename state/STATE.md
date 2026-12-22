@@ -2,6 +2,8 @@
 
 ## Since Alan last checked
 
+- [Pilot journal](../docs/playtests/2026-12-22-pilot-journal.md) in ThreeMaps uses only existing game pictures. Alan to judge Titles, Album goals and Prestige.
+
 - [Weather survival and career titles](../docs/playtests/2026-12-21-weather-album.md#continuous-flight-and-title-cards) are updated in ThreeMaps. Landing ends the current attempt. The six titles retain future decoration credit. [Prestige tokens](../future/update-one/PRESTIGE-PLAN.md#permanent-unlock-tokens) are still planned.
 - [Weather rewards](../future/update-one/album/weather/README.md) use approved Roblox art in ThreeMaps. [Fresh Play checks](../docs/playtests/2026-12-21-weather-album.md) passed with the preview files removed.
 

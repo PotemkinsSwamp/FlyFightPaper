@@ -1,5 +1,7 @@
 # Decisions
 
+- [2026-12-22 Pilot journal](2026-12-22-pilot-journal.md)
+
 - [2026-12-21 Permanent Prestige unlocks](2026-12-21-prestige-tokens.md)
 
 - [2026-12-21 Weather album rewards](2026-12-21-weather-album.md)
