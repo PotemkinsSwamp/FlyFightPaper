@@ -1739,6 +1739,12 @@ Back to [HOME](../HOME.md)
 - **`user_mouse_input` x, y are GUI points, not screenshot pixels** (2026-12-05): take a button's `AbsolutePosition`
   + half its `AbsoluteSize` (its ScreenGui ignores the inset), or give `instance_path` when the button's name is unique.
   Screenshot pixels missed every click.
+- **A Script made from the Studio link during Play runs inside the game** (2026-12-22, ram measuring and the lost kills):
+  `Instance.new("Script")` with its `Source` set, parented to ServerScriptService (a LocalScript to PlayerScripts on the
+  client), gets the game's own modules from `require`. So it can wrap a real function (`Flight.ram = function ...`) and
+  read `FlightService.active`, which `execute_luau` can't. It is gone when Play stops. Results out through attributes.
+- **Long text out of Studio comes back cut** (2026-12-22): a StringValue refuses more than 200,000 characters and the link
+  returns at most 100,000 a call. A two-minute recording was lost to it: save in pieces of 90,000 and check they parse.
 - **The match engine's public rows are frozen** (`MatchService:publicSnapshot`, 2026-11-30): writing a field into one
   errors on every server step and the round news never reaches players (stuck on loading). Decorate `table.clone`s.
   The unit tests passed (their stand-in flight has no records), so a server change to the round loop needs a Play join.
