@@ -31,6 +31,19 @@
   Pencil. Alan: leave those two alone for now.
 - The simulation can't see shots past 900 studs, the town, or a clever player who hangs back.
 
+## What the bot matches say (2026-12-22, 02:40; two muted matches of veterans, all on the Classic Fold, +- 6 points)
+| Plane | Won |
+|---|---:|
+| 1 Paperclip + 2 Pellets | 61% |
+| 3 Pellets | 55% |
+| 3 Staples (kick 0.75) | 53% |
+| 2 Rubber Bands + 2 Spitballs | 48% |
+| 2 Poppers | 23% (35% the night before, on a tougher plane, with the old single pop) |
+
+- No plane is far over 60%. The Popper is weak in bots' hands; the simulated people do better with it (about half). Nothing changed for it: Alan's call.
+- **The matches found a fault:** bots aimed up by their shot's fall over their own reaction time as well as its flight, so the new Pellet flew over
+  everyone (2% hits). Fixed in `BotService:leadWith`; players' ring never had it. The two matches before that fix don't count.
+
 ## Why
 The Paperclip had no downside: the shot is almost instant, and with 3 degrees of aim help a far plane is easier to hit than a near one. A plane
 with two of them won 67% in the bot matches, the most of five. The Pellet is the first gun a player gets and beat most others. Alan wants a
