@@ -18,7 +18,7 @@ Alan and a friend, both on phones, version 2388, about 22:03 to 22:08. The first
   plays it twice; 1,109 tests pass. **Live in version 2392 (22:26). The two of them tried it in one match
   at 22:40: "Okay, that works."**
 
-## The disappearing buttons: a fix built, not seen live
+## The disappearing buttons: fixed (version 2393; Alan, about 22:54: "All right, it works")
 - The load diary (`LoadLog`) has the friend's phone: a first visit, about 1,000 files still to come at 22:04:32, "Play beginner match" pressed and the move to another
   room started at 22:04:43, the next room fully loaded only at 22:05:50. So Alan's guess is right: they were sent on while still downloading.
 - Nothing in our normal code hides Roblox's buttons but the player list, and Roblox's own code hides its top bar only for its menu or when a game asks.
@@ -26,7 +26,7 @@ Alan and a friend, both on phones, version 2388, about 22:03 to 22:08. The first
   game taking that screen back on arrival; ours never did. Others report the same call leaving Roblox's own messages missing after a move
   ([1](https://devforum.roblox.com/t/100384), [2](https://devforum.roblox.com/t/639711)). That this is what hid the buttons is likely, not proven.
 - **Built 2026-12-21:** `first/LoadingFirst` takes the screen back at once, `Loading.show` removes it when the new room's own is up. A made-up arrival in Studio
-  handed over with no gap; 1,109 tests pass. Studio has no room moves: it takes a publish, and a beginner pressing "Play beginner match" in a friend's room.
+  handed over with no gap; 1,109 tests pass. Live, the diary shows a phone moved to a beginner room and on to the practice room, both loaded.
 - If it happens again: stop handing Roblox our screen (`SetTeleportGui`), at the price of Roblox's own loading screen between two of ours.
 
 Back to [playtests](README.md)

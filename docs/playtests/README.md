@@ -3,7 +3,7 @@
 One note per time Alan played the game, newest first: what he said, and what changed because of it. Alan's word is
 final on these.
 
-- [2026-12-21 Two phones in one match: no voice (fixed, heard live the same night), and Roblox's buttons gone after a room move (a fix built, not seen live)](2026-12-21-two-phones-and-no-voice.md)
+- [2026-12-21 Two phones in one match: no voice (fixed, heard live the same night), and Roblox's buttons gone after a room move (fixed, live)](2026-12-21-two-phones-and-no-voice.md)
 - [2026-12-21 A playtester: cranes and planets hang from nothing, boats and the train crash as "toy car"; a catch-all line](2026-12-21-a-testers-ceiling-and-crash-words.md)
 - [2026-12-21 The mouse leaves the game for the second monitor or the taskbar: slips reproduced on purpose, the hold now renews itself; good in Studio, live next](2026-12-21-the-mouse-leaves-the-game.md)
 - [2026-12-21 A tester on an old Mac: 53 to 58 frames a second with dips to 28, before the speed fixes; 60 after them, and two matches that paid the tester nothing; Alan's phone: 60](2026-12-21-a-tester-on-an-old-mac.md)
