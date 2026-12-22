@@ -8,7 +8,7 @@ The [measured](measure.html) wing and [complete plane](full.html) use the [appro
 
 In Hangar > Customize > Looks, equip Paper Shredder under Skins and Paper Scraps under Trails on the same loadout. Both are Legendary. The [achievement rules](../ACHIEVEMENTS.md#career-goals) restore both rewards for Master Shredder. The all-unlocked Studio account can try the pair immediately. No developer overlay or forced trail. Ownership unlocks Cut to Pieces under Fold Effects. Equip it on any skin or take it off to return to Classic. Only the skin gets the scoring sound on credited opponent folds outside practice. The [December 22 mix](../../../docs/playtests/2026-12-19-shredder.md#december-22-fold-sound) uses a continuous drive under load and a short burst of flying scraps. The trail is silent.
 
-For a sound check, use **Dev > Sound > Replay Shredder**. The slider below it controls the whole Shredder mix from 0% to 200% for this Play session, starting at 100%. It also works mid-replay and on actual scoring folds. The drive and blades slow down and fade from half a second in. The ejected scraps keep their speed. This Studio-only button works at the menu or desk without a target. It auditions one complete fold even when the game starts muted, leaves other sounds alone and ignores taps until the scraps clear. It changes no score or loadout.
+For a sound check, start Play with the [full game mix](../../docs/decisions/2026-12-19-shredder.md#sound-reviews) and use **Dev > Sound > Replay Shredder**. The slider below it controls the whole Shredder mix from 0% to 200% for this Play session, starting at 100%. It also works mid-replay and on actual scoring folds. The drive and blades slow down and fade from half a second in. The ejected scraps keep their speed. This Studio-only button works at the menu or desk without a target. It plays one complete fold and ignores taps until the scraps clear. A replay can bypass Studio mute, so confirm that music and normal match effects are audible as well. It changes no score or loadout.
 
 ## Looks images
 
@@ -16,7 +16,7 @@ The three [card prints](ShredderPrints.png) use a single approved Roblox image. 
 
 The [binder](integrate.py) connects the [skin](Flight.luau) to SkinFit and SkinShapes. The normal appearance owns the hull, both wing assemblies and both pairs of cutters. Only the rollers and moving paper need animated joints. Keep the original loadout's weapon, booster and hit shapes. The [paper module](Intake.luau) samples appearances in the match until the pilot earns a fold. The server then snapshots the victim's skin and team into LastFoldPrint. Both intakes and new scraps use it until the next credited fold. The value survives a new plane and clears at the next round. Right and left intakes run half a cycle apart. The outlet changes prints one tooth later and retiring shreds keep their own print. For authoring see [hull](hull.py), [dimensions](Hull.json), [wing measurements](index.json) and [assembly](assemble.py).
 
-After equipping and joining, run `python -B future/update-one/paper-shredder/preview.py --fly` to verify the real hull weld. Only add `--hear` for an audio check. Return to the main menu before using `--check` for a separate close-up study.
+After equipping and joining, run `python -B future/update-one/paper-shredder/preview.py --fly` to verify the real hull weld. The `--hear` shortcut only passes the Shredder through mute. It is insufficient for a mix review. Return to the main menu before using `--check` for a separate close-up study.
 
 ## Paper Slicer trail
 
