@@ -137,9 +137,14 @@ function Menu.start()
   back=goBack,
   flown=function()home();overlay(false)end,
   fly=function()Loading.town(function()
-   local draft=hangarScreen.draft();home();overlay(false)
-   -- From the main menu, join first; the build is fitted once our plane is waiting at a desk.
-   if not player:GetAttribute("InMatch") then action:FireServer("join") end
+   local draft=hangarScreen.draft()
+   -- From the main menu, join first; the build is fitted once our plane is waiting at a desk. The Hangar stays up until then
+   -- (the InMatch signal below); a join that is refused goes back to the menu, which says why.
+   if player:GetAttribute("InMatch") then home();overlay(false)
+   else
+    action:FireServer("join")
+    task.delay(3,function() if not player:GetAttribute("InMatch") and state.screen=="hangar" then state.screen="home";render() end end)
+   end
    task.spawn(function()
     for _=1,40 do
      local plane=workspace:FindFirstChild("Planes") and workspace.Planes:FindFirstChild(tostring(player.UserId))
@@ -239,6 +244,7 @@ function Menu.start()
  end
 -- Rounds never stop (Alan 2026-10-17): the round end plays out in the room (RoundEnd), so no menu opens by itself.
 render=function()
+  if state.boarding then return end -- (Play was pressed: this stays as it is until the plane is here)
   if state.moving then
    for _,screen in pairs(paper) do if screen.frame.Visible then state.moving[screen]=true;screen.frame.Visible=false end end
    openButton.Visible,FirstVisit.atMenu=false,false
@@ -477,7 +483,22 @@ render=function()
   end)
  end)
  if autoPlay then task.defer(function() Loading.town(function()action:FireServer("join")end) end) end
- player:GetAttributeChangedSignal("InMatch"):Connect(function()if player:GetAttribute("InMatch") then Tutorial.arriving=false;Boosts.dismiss() end;state.screen="home";state.overlay=false;Root:SetAttribute("OverlayOpen",false);render()end)
+ -- After Play the menu stays up until your plane is really here: InMatch comes up to a few seconds before it, and in between
+ -- the screen showed wherever the camera had been left, the Hangar's room most of all (Alan 2026-12-22).
+ local function here()
+  local plane=workspace:FindFirstChild("Planes") and workspace.Planes:FindFirstChild(tostring(player.UserId))
+  return plane and plane:FindFirstChild("Root") or player:GetAttribute("JoinQueued") or Root:GetAttribute("WinnersMoment") or not player:GetAttribute("InMatch")
+ end
+ player:GetAttributeChangedSignal("InMatch"):Connect(function()
+  if player:GetAttribute("InMatch") and not here() then
+   local since=os.clock();state.boarding=since
+   while not here() and os.clock()-since<6 do task.wait() end
+   if state.boarding~=since then return end
+  end
+  state.boarding=nil
+  if player:GetAttribute("InMatch") then Tutorial.arriving=false;Boosts.dismiss() end
+  state.screen="home";state.fromDesk,state.under=false,nil;table.clear(trail);state.overlay=false;Root:SetAttribute("OverlayOpen",false);render()
+ end)
  -- (never stuck without a menu: if the lesson hasn't started in 20 s, the menu shows after all)
  if Tutorial.arriving then task.delay(20,function() if Tutorial.arriving then Tutorial.arriving=false;render() end end) end
  player:GetAttributeChangedSignal("ProfileStatus"):Connect(render)

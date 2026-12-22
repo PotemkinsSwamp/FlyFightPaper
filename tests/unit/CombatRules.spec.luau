@@ -317,17 +317,17 @@ function Spec.run()
 		assert(down(wings.Size.X*.25,0),"a shot through the wing must hit")
 		HitShapes.forget(p);model:Destroy()
 	end)
-	test("Point Popper: 7 leads in one bundle to 50 studs, then a round spray opening at a steady rate; it falls past about 100 (Alan 2026-11-07)",function()
+	test("Point Popper: 14 leads in one bundle to 70 studs, then a round spray opening at a steady rate; it falls past about 140 (Alan 2026-12-22)",function()
 		local weapon=catalog:get("popper");local dir=Vector3.new(0,0,-1)
-		assert(weapon.leads==7 and weapon.damage==5 and weapon.class=="medium" and weapon.capacity==3)
-		assert(math.abs(Rules.shotRange(weapon)-100)<3,"range before falling "..Rules.shotRange(weapon))
+		assert(weapon.leads==14 and weapon.damage==2.5 and weapon.class=="medium" and weapon.capacity==3)
+		assert(math.abs(Rules.shotRange(weapon)-140)<3,"range before falling "..Rules.shotRange(weapon))
 		local fans=assert(Rules.leadFans(weapon,dir,Vector3.yAxis))
 		local sum=Vector3.zero
 		for i,fan in ipairs(fans) do
 			sum+=fan;assert(math.abs(fan.Z)<1e-6,"across the aim")
-			if i>1 then assert(math.abs(fan.Magnitude-1)<1e-6,"on the ring") end
+			if i>1 then assert(math.abs(fan.Magnitude-(i<=6 and .5 or 1))<1e-6,"five on the inner ring, eight on the outer") end
 		end
-		assert(#fans==7 and fans[1].Magnitude==0 and sum.Magnitude<1e-5,"a middle lead and an even ring")
+		assert(#fans==14 and fans[1].Magnitude==0 and sum.Magnitude<1e-5,"a middle lead and two even rings")
 		assert(fans[2].Y>0 and math.abs(fans[2].X)<1e-6,"the ring starts straight up")
 		assert(Rules.leadFans(catalog:get("pellet"),dir,Vector3.yAxis)==nil)
 		-- How many leads land on a plane seen from behind: about 8 wide, 1.2 tall, plus the lead's 0.3.
@@ -339,11 +339,10 @@ function Spec.run()
 			end
 			return count
 		end
-		assert(Rules.fanRadius(weapon,50)==0 and Rules.fanRadius(weapon,75)==1.5 and Rules.fanRadius(weapon,100)==3,"a steady rate")
-		assert(landing(10)==7 and landing(50)==7 and landing(60)==7,"all seven to about 65")
-		assert(landing(70)==5 and landing(78)==5,"the leads above and below miss first")
-		assert(landing(85)==1 and landing(95)==1,"near the end of its range only the middle lead")
-		near(Catalog.weaponDPS(weapon),2*35/1.6)
+		assert(Rules.fanRadius(weapon,70)==0 and Rules.fanRadius(weapon,105)==1.5 and Rules.fanRadius(weapon,140)==3,"a steady rate")
+		assert(landing(10)==14 and landing(70)==14 and landing(85)==14,"every lead to about 90")
+		assert(landing(105)==8 and landing(125)==5 and landing(138)==5,"then fewer and fewer: "..landing(105).." "..landing(125).." "..landing(138))
+		near(Catalog.weaponDPS(weapon),2*35/1.6) -- (35 a pop as before, spread over more leads)
 	end)
 	test("Thumbtack: steady shots, weaker with distance, falling past about 500 studs (Alan 2026-11-07)",function()
 		local weapon=catalog:get("thumbtack")
@@ -425,13 +424,13 @@ function Spec.run()
 		-- Weighed down into the floor with no hit in the window: the most weight folds it.
 		assert(Rules.credit({},30,120,"victim",nil,{x=4,y=8})=="y","the heaviest load gets the fold")
 	end)
-	test("one Point Popper click launches seven leads, each with its own fan",function()
+	test("one Point Popper click launches fourteen leads, each with its own fan",function()
 		local service,p,model=firingFixture("popper")
 		service:trigger(p,1,true);service:trigger(p,1,false)
-		assert(service.totalFired==7 and service.shotCount==7)
+		assert(service.totalFired==14 and service.shotCount==14)
 		local sum,count=Vector3.zero,0
 		for _,shot in pairs(service.shots) do assert(shot.fan and shot.weapon.id=="popper");sum+=shot.fan;count+=1 end
-		assert(count==7 and sum.Magnitude<1e-5)
+		assert(count==14 and sum.Magnitude<1e-5)
 		model:Destroy()
 	end)
 	test("Double pop: one click, two pops 0.2 s apart, then a new click after 1.6 s; two Poppers fire together (Alan 2026-12-22)",function()
@@ -440,13 +439,13 @@ function Spec.run()
 		service.worldCast=RaycastParams.new();service.worldCast.FilterType=Enum.RaycastFilterType.Include;service.worldCast.FilterDescendantsInstances={}
 		local mounts=service.info.tap.mounts
 		local now=workspace:GetServerTimeNow()
-		service:trigger(p,1,true);assert(service.totalFired==14,"both fire on the click")
+		service:trigger(p,1,true);assert(service.totalFired==28,"both fire on the click")
 		near(math.round((mounts[1].burstNext-now)*10)/10,.2);near(math.round((mounts[1].readyAt-now)*10)/10,1.6)
 		for _,m in ipairs(mounts) do m.burstNext=0 end
-		service:step(.016);assert(service.totalFired==28,"the second pop")
+		service:step(.016);assert(service.totalFired==56,"the second pop")
 		for _,m in ipairs(mounts) do m.readyAt=0 end
-		service:step(.016);assert(service.totalFired==28,"holding the button doesn't fire again")
-		service:trigger(p,1,false);service:trigger(p,1,true);assert(service.totalFired==42,"the next click does")
+		service:step(.016);assert(service.totalFired==56,"holding the button doesn't fire again")
+		service:trigger(p,1,false);service:trigger(p,1,true);assert(service.totalFired==84,"the next click does")
 		model:Destroy()
 	end)
 	test("the Staple kicks up: staples two and three leave above the ring by what the nose still shows, never more (Alan 2026-12-22)",function()

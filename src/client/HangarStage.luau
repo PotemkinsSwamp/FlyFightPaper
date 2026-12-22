@@ -235,7 +235,7 @@ function Stage.new(cover, catalog, api)
 		if not set then set = Showroom.build(workspace, ORIGIN, cover:FindFirstAncestorWhichIsA("PlayerGui")) end
 		if not shown then
 			shown, started, held = true, os.clock(), nil
-			borrowed = { type = camera.CameraType, fov = camera.FieldOfView }
+			borrowed = { type = camera.CameraType, fov = camera.FieldOfView, at = camera.CFrame }
 			frame.Visible = true
 			Root:SetAttribute("Showroom", true) -- (the winners' scene and the vote cards keep out of it: RoundEnd)
 			RunService:BindToRenderStep(STEP, Enum.RenderPriority.Camera.Value + 5, step)
@@ -264,7 +264,7 @@ function Stage.new(cover, catalog, api)
 		shown, frame.Visible, held = false, false, nil
 		RunService:UnbindFromRenderStep(STEP)
 		Root:SetAttribute("Showroom", nil)
-		camera.CameraType, camera.FieldOfView = borrowed.type, borrowed.fov
+		camera.CameraType, camera.FieldOfView, camera.CFrame = borrowed.type, borrowed.fov, borrowed.at -- (left here, it showed this room again after Play)
 	end
 	self.hide = hide
 	camera:GetPropertyChangedSignal("ViewportSize"):Connect(place)

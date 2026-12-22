@@ -49,12 +49,12 @@ with 40. Eraser damage is 30. Table data defines all six gun families.
 | Weapon | Damage | Weight | Speed (studs/s) | Fire timing |
 |---|---:|---:|---:|---|
 | Paper Pellet Gun | 2 | 2 | 1500, slowing and curving down in an arc: ~340 studs range | Hold; 0.1 s per shot; 30 shots then 1.5 s cooling |
-| Point Popper | 5 per lead, 7 leads | 3 | 500, ~100 studs range | One click, two pops 0.2 s apart; 1.6 s from click to click; two Poppers fire together |
+| Point Popper | 2.5 per lead, 14 leads | 3 | 660, ~140 studs range | One click, two pops 0.2 s apart; 1.6 s from click to click; two Poppers fire together |
 | Staple Burst Gun | 4.7 (14 a burst) | 2 | 1450, ~800 studs range | Hold; 3 shots, 0.09 s apart, each kicking the aim up 0.75 degrees (Recoil, below); 1.05 s between burst starts (2026-11-08: 13.3 a second like a Pellet's, was 17.5 and ~900 studs) |
 | Thumbtack Shooter | 6 close in, 3 at 300 studs, 2 at 500 | 2 | 900, ~500 studs range | One shot per click, up to 3 a second |
 | Spitball Straw | 3, and it sticks; each stuck one soaks 1 a second and makes every hit on that plane 5% harder | 1 | 600, ~350 studs range | One shot per click, up to 2 a second |
 | Rubber Band Repeater | 1.8 | 2 | 1400, ~1050 studs range | Hold; 0.06 s per shot; 80 shots then 1.5 s cooling |
-| Precision Paperclip | 12 to 150 studs, 60 at 600, 120 from 1000 on | 2 | 3600, ~2420 studs range | One shot per click; mounts take turns, 3.75 s reload each; aim help 1.5 degrees |
+| Precision Paperclip | 12 to 150 studs, 60 at 600, 120 from 1000 on | 2 | 3600, ~2420 studs range | One shot per click; mounts take turns, 3.75 s reload each; aim help 2.5 degrees |
 | Stubby Crayon | 40 | 4, heavy mount | 600, ~450 studs range, drop 8 | One shot per click, 2 s reload |
 | Guided Eraser | 30 | 3 | 200, slowing to 110 | Click to launch unguided or hold through the 1.5 s lock; 4 s reload |
 | Pencil Launcher | 260 | 5 | 650, ~1800 studs range | One shot per click, fires on the click; 4 s reload |
@@ -73,10 +73,10 @@ Past its range (the end of `lifetime`) a shot doesn't vanish: it slows hard (`co
 (`combat.shot_fall_gravity`) for up to `combat.shot_fall_seconds`, nose first, and still hits with its usual damage
 (`CombatRules.shotOffset`; an Eraser whose time is up stops seeking and falls the same way, `CombatRules.eraserFall`).
 A weapon with `leads` (the Point Popper) fires that many shots at once (`CombatRules.leadFans`): they fly in one tight
-bundle for `fan_after_studs`, then spray out in a circle: one lead straight on, the rest evenly round a ring starting
+bundle for `fan_after_studs`, then spray out in a circle: one lead straight on, five round an inner ring, eight round the outer one, each starting
 straight up. The ring opens at one steady rate, `fan_studs` out by `fan_full_studs` (`CombatRules.fanRadius`). A plane
-seen from behind is a thin T: all 7 leads hit to about 65 studs, the ones above and below miss first (5 hit to about
-80), and past that only the middle one does. Its DPS counts every lead. A weapon without its own model can borrow another's
+seen from behind is a thin T: all 14 leads hit to about 90 studs, 8 at 105,
+and 5 near the end of its range. Its DPS counts every lead. A weapon without its own model can borrow another's
 (`Aircraft.STAND_IN`, empty now). The four newer weapons keep the hit box they were balanced with (`Aircraft.AMMO`:
 pellet, staple, pencil and pellet ammo boxes); a piece named `clear` is see-through plastic (`plane_pieces.py`), and the
 Popper's lead draws thicker than its hit box would make it so it can be seen.
@@ -104,15 +104,15 @@ says which way a weapon's damage goes.
 **Recoil** (Alan 2026-12-22): a gun with `kick_deg` (the Staple) turns the pilot's nose and aim up by that much a shot, and only the
 hand brings it down (`FlightController`, from `state.kick`). The aim help would hide it, so a burst's second and third shot leave as far above
 the ring as the nose still is, up to the kicks so far (`CombatRules.recoil`; the client sends that height as `above` with its aim, the server
-caps it). Pulled down in time, the burst flies straight. Bots hold down their `trick_reliability` share. In Studio, Dev menu > Match > "Staple
+caps it). Pulled down in time, the burst flies straight. Bots hold down half their `trick_reliability` (their Staples were too strong). In Studio, Dev menu > Match > "Staple
 kick" changes it in the air; live, the `balance` entry can (`weapons.staple.kick_deg`).
 
 **Wet paper tears** (Alan 2026-12-22): each stuck spitball makes every hit on that plane, whoever fires, 5% harder
 (`combat.spitball_wet_each`, `CombatRules.spitballTear`); the soaking itself isn't a hit.
 
 Paperclip damage follows how far the shot flew (`damage_by_range` in `config/catalog.json`): 12 at 150 studs or less, 60
-at 600, 120 from 1000 on, in straight lines between. Its aim help is its own `assist_deg` (1.5 degrees, half of everyone's; a phone's is
-halved with it: `AimHelp.bend`). The lead ring picks targets out to 1000 studs, or to the shot's
+at 600, 120 from 1000 on, in straight lines between. Its aim help is its own `assist_deg` (2.5 degrees, everyone's is 3; a phone's shrinks
+with it: `AimHelp.bend`). 1.5 was tried for an evening and was too hard. The lead ring picks targets out to 1000 studs, or to the shot's
 full reach for a gun like this. See
 [the decision](../decisions/2026-11-06-paperclip-rewards-distance.md).
 

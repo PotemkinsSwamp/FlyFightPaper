@@ -10,7 +10,7 @@ function Spec.run()
   assert(AimHelp.bend(Combat,Combat.gun_assist_deg-.1,300)==1)
   assert(AimHelp.bend(Combat,Combat.gun_assist_deg+.1,300)==0)
  end)
- test("the Paperclip gets half of everyone's help, on a mouse and on a phone (Alan 2026-12-22)",function()
+ test("the Paperclip gets a little less help than the rest, on a mouse and on a phone (Alan 2026-12-22)",function()
   local clip={assist_deg=Combat.gun_assist_deg/2}
   assert(AimHelp.bend(Combat,1.4,300,nil,clip)==1 and AimHelp.bend(Combat,1.6,300,nil,clip)==0 and AimHelp.degrees(Combat,clip)==1.5)
   assert(AimHelp.bend(Combat,Combat.touch_gun_assist_deg/2-.1,300,true,clip)>0 and AimHelp.bend(Combat,Combat.touch_gun_assist_deg/2,300,true,clip)==0)

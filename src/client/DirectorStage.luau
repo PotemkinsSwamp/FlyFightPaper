@@ -33,7 +33,7 @@ local function segment(step, mt)
 	return nil
 end
 -- How fast each weapon's shot flies (studs a second) and how long it lives (seconds), as a match sends them.
-local SHOT = { pellet = { 1500, 3.336 }, thumbtack = { 900, 3.92 }, crayon = { 600, 3.94 }, rubber = { 1400, 4 }, popper = { 500, 3.26 }, spitball = { 600, 3.88 }, pencil = { 650, 6.2 },
+local SHOT = { pellet = { 1500, 3.336 }, thumbtack = { 900, 3.92 }, crayon = { 600, 3.94 }, rubber = { 1400, 4 }, popper = { 660, 3.276 }, spitball = { 600, 3.88 }, pencil = { 650, 6.2 },
 	staple = { 1450, 0.705 }, eraser = { 200, 8 } }
 
 local function flat(v)

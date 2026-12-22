@@ -186,8 +186,9 @@ end
 function Rules.fanRadius(weapon, along)
 	return weapon.fan_studs*math.max(0,along-weapon.fan_after_studs)/(weapon.fan_full_studs-weapon.fan_after_studs)
 end
--- The leads of one shot spray out in a circle: one straight down the aim, the rest evenly round a ring, starting
--- straight up so none sits level with the wings. A plane seen from behind is a thin T, so as the ring opens the leads
+-- The leads of one shot spray out in a circle: one straight down the aim, two in five of the rest evenly round an inner
+-- ring at half the spread, the others round the outer ring (Alan 2026-12-22: more leads, the same damage in all), each
+-- ring starting straight up so none sits level with the wings. A plane seen from behind is a thin T, so as the ring opens the leads
 -- above and below miss first. One drift direction per lead for shotOffset; nil for a one-shot weapon.
 function Rules.leadFans(weapon, direction, up)
 	local leads=weapon.leads or 1
@@ -196,9 +197,11 @@ function Rules.leadFans(weapon, direction, up)
 	right=right.Magnitude>1e-6 and right.Unit or direction:Cross(Vector3.zAxis).Unit
 	local above=right:Cross(direction).Unit
 	local fans={Vector3.zero}
-	for i=2,leads do
-		local angle=math.pi/2+2*math.pi*(i-2)/(leads-1)
-		fans[i]=right*math.cos(angle)+above*math.sin(angle)
+	local inner=math.floor((leads-1)*.4)
+	for i=0,leads-2 do
+		local near=i<inner
+		local angle=math.pi/2+2*math.pi*(near and i/inner or (i-inner)/(leads-1-inner))
+		fans[i+2]=(right*math.cos(angle)+above*math.sin(angle))*(near and .5 or 1)
 	end
 	return fans
 end

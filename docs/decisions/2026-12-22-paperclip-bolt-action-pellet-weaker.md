@@ -1,7 +1,7 @@
 # Six guns rebalanced, by behaviour first: what each does now
 
 **Decided:** 2026-12-22 (Alan, after the first [balance test](2026-12-21-balance-by-simulation-then-bot-matches.md))
-**Status:** built 2026-12-22 in First Fold, not published; Alan flew the Pellet and the Staple and changed both (below). Goal: every plane wins about 50 to 60% of its fights, 60% at the highest.
+**Status:** the six guns are live (Alan published version 2403 at 02:43). His changes after three live matches (below, 03:00) are in First Fold, not published. Goal: every plane wins about 50 to 60% of its fights, 60% at the highest.
 
 ## Decision
 | Gun | Today | Ruled |
@@ -16,8 +16,14 @@
 - **After his first flight (2026-12-22, about 01:40):** the Staple's kick was "just too much" while also flying: halved, from 1.5 to **0.75 degrees a
   staple**. The Pellet "shouldn't just like hit a wall and then drop vertically down": it keeps its reach (about 340 studs), damage and
   weight, but now curves down in an arc (`drag` 2.5, `drop` 500, `lifetime` 0.336). The old numbers let no ball pass 385 studs, whatever its speed.
-- **Bots and the kick:** the kick lowers their aim, not their nose. Each holds down a share by skill (rookies 40%, regulars 65%, veterans 85%, aces
-  98%) and the rest makes their second and third staple fly high.
+- **After three live matches (2026-12-22, about 03:00):**
+  - **Popper:** "it needs a little bit of a buff": reach 100 to **140 studs**, faster leads (500 to 660), and **14 leads of 2.5** instead of 7 of 5, so a pop
+    does the same 35. In the simulation the extra leads alone changed nothing; the reach did (at 150 studs two Poppers win 64%, too many).
+  - **Paperclip:** 1.5 degrees of aim help was "impossible to hit" with: **2.5** (everyone's is 3). The 3.75 s reload stays: "the timing was enough".
+    Checked: two of them do take turns (27 clicks, 27 shots), and shots on the ring from past 600 studs hit about 4 in 10; the rest miss because the target turned.
+  - **Staples in bots' hands** "need a nerf": in the live matches bots hit with 35% of them, people with 27%.
+- **Bots and the kick:** the kick lowers their aim, not their nose. Each holds down a share by skill (rookies 20%, regulars 33%, veterans 43%, aces
+  49%; half of what they first had) and the rest makes their second and third staple fly high.
 - **Bodies, the Pencil and everything else:** untouched until these are in and measured again.
 - **Never:** a slower fire rate or a longer reload for the Pellet, and nothing about breath ("it's on a paper plane. Who's using breath?").
 

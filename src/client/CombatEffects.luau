@@ -490,7 +490,7 @@ function Effects.start(getPlane)
    serial+=1
    -- The wall or floor this shot meets along its arc (it falls past its range): cast in short steps.
    local life,hitAfter,wallAt=Rules.shotLife(weapon),nil,nil
-   local last,steps=position,24
+   local last,steps=position,fans and 12 or 24 -- (a spray of leads: half the steps each)
    for i=1,steps do
     local at=position+Rules.shotOffset(weapon,direction,life*i/steps,fan)
     local wall=workspace:Raycast(last,at-last,room)

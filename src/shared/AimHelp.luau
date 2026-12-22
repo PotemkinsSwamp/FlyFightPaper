@@ -11,7 +11,7 @@ end
 -- How much of a shot bends from the nose to the lead marker (0 none, 1 all the way), `angle` degrees off it at
 -- `range` studs. Mouse: `touch` is nil. Touch never gets less than the mouse's (the fake-pilot test 2026-10-24 found
 -- touch with no help at all past the far limit: 5% hits on the Range's long row against 31% with the mouse's).
--- `weapon` with its own `assist_deg` (the Paperclip: half of everyone's, Alan 2026-12-22) shrinks both by the same share.
+-- `weapon` with its own `assist_deg` (the Paperclip: 2.5 degrees, Alan 2026-12-22) shrinks both by the same share.
 function AimHelp.bend(combat, angle, range, touch, weapon)
 	local own = AimHelp.degrees(combat, weapon)
 	local mouse = angle <= own and 1 or 0

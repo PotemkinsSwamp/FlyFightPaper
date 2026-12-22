@@ -711,7 +711,7 @@ def match(seed, planes, weapons, prof, cells, seconds, teams, folds, downs, vers
                         ax, ay, az = unit(ax + rx * a + ux * b, ay + ry * a + uy * b, az + rz * a + uz * b)
                     if w[KICK] > 0:
                         # nobody at level 4 or 5 (the people) pulls down here; a bot does, by its skill
-                        a = math.tan(w[KICK] * (w[BCOUNT] - 1 - burst[i, m]) * (1 - (p[P_REL] if r[TIER] < 4 else 0)))
+                        a = math.tan(w[KICK] * (w[BCOUNT] - 1 - burst[i, m]) * (1 - (p[P_REL] * .5 if r[TIER] < 4 else 0)))
                         ax, ay, az = unit(ax + up[i, 0] * a, ay + up[i, 1] * a, az + up[i, 2] * a)
                     if w[HOMING] > 0: erasers[i] += 1
                     for l in range(int(w[LEADS])):
@@ -723,9 +723,11 @@ def match(seed, planes, weapons, prof, cells, seconds, teams, folds, downs, vers
                             c, s = math.cos(a) * b, math.sin(a) * b
                             fx, fy, fz = rx * c + ux * s, ry * c + uy * s, rz * c + uz * s
                         if l > 0:
-                            a = math.pi / 2 + 2 * math.pi * (l - 1) / (w[LEADS] - 1)
+                            inner = int((w[LEADS] - 1) * .4)  # (CombatRules.leadFans: an inner ring at half the spread)
+                            near = l - 1 < inner
+                            a = math.pi / 2 + 2 * math.pi * ((l - 1) / inner if near else (l - 1 - inner) / (w[LEADS] - 1 - inner))
                             rx, ry, rz, ux, uy, uz = frame(ax, ay, az)
-                            c, s = math.cos(a), math.sin(a)
+                            c, s = math.cos(a) * (.5 if near else 1.0), math.sin(a) * (.5 if near else 1.0)
                             fx, fy, fz = rx * c + ux * s, ry * c + uy * s, rz * c + uz * s
                         s_own[s_n], s_w[s_n], s_born[s_n], s_tgt[s_n] = i, wi, now, lock_on[i] if w[HOMING] > 0 else -1
                         s_o[s_n, 0], s_o[s_n, 1], s_o[s_n, 2] = ox, oy, oz
