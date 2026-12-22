@@ -29,8 +29,8 @@ TIERS = ["rookie", "regular", "experienced", "ace", "person", "sniper"]  # the l
 AUTO, SEMI, BURST, ALT = 0, 1, 2, 3
 # weapon row
 DMG, SPD, DRAG, DROP, MODE, GAP, LIFE, HEAT, COOL, LEADS, FANA, FANF, FANS, SPREAD, STICKS, HOMING, BCOUNT, BSPACE, RAD, R0 = range(20)
-ASSIST, BREATH, SHARE, WET = range(32, 36)  # not in the game yet: only for trials here (see weapon_rows)
-WCOLS = 36
+ASSIST, BREATH, SHARE, WET, KICK = range(32, 37)  # not in the game yet: only for trials here (see weapon_rows)
+WCOLS = 37
 # plane row
 HP, SPEED, PITCH, YAW, LIFTS, BOOSTS, BOOSTF, SHAPE, SIZE, TIER, NG, G0 = range(12)  # G0..: per mount (weapon, group), 4 mounts
 PCOLS = G0 + 8
@@ -53,7 +53,8 @@ def weapon_rows():
         r[ASSIST] = math.radians(w.get("assist_deg", C["gun_assist_deg"]))
         # breath: a held trigger slows down, this many times slower when out of breath. share: guns of this kind firing together
         # each slow down (1 = all of them together fire like one). wet: each stuck spitball makes every hit this much worse.
-        r[BREATH], r[SHARE], r[WET] = w.get("breath", 0), w.get("share", 0), w.get("wet", 0)
+        # kick_deg: each shot of a burst after the first flies this much higher.
+        r[BREATH], r[SHARE], r[WET], r[KICK] = w.get("breath", 0), w.get("share", 0), w.get("wet", 0), math.radians(w.get("kick_deg", 0))
         for k, (d, s) in enumerate(w.get("damage_by_range") or [[0, 1]]):  # up to 6 points; unused ones repeat the last
             r[R0 + 2 * k:R0 + 12:2], r[R0 + 2 * k + 1:R0 + 13:2] = d, s
     return rows
@@ -677,7 +678,7 @@ def match(seed, planes, weapons, prof, cells, seconds, teams, folds, downs, vers
                     elif w[MODE] == SEMI: go = one and ready[i, m] <= now  # one a frame
                     elif w[MODE] == ALT: go = one and ready[i, m] <= now and now >= alt_at[i, g]
                     else:
-                        if held[i, g] and ready[i, m] <= now and burst[i, m] == 0: burst[i, m], burst_next[i, m], ready[i, m] = int(w[BCOUNT]), now, now + w[GAP]
+                        if held[i, g] and ready[i, m] <= now and burst[i, m] == 0 and not cooling[i, m]: burst[i, m], burst_next[i, m], ready[i, m] = int(w[BCOUNT]), now, now + w[GAP]
                         if burst[i, m] > 0 and now >= burst_next[i, m]:
                             go = True
                             burst[i, m] -= 1; burst_next[i, m] += w[BSPACE]
@@ -707,6 +708,9 @@ def match(seed, planes, weapons, prof, cells, seconds, teams, folds, downs, vers
                         rx, ry, rz, ux, uy, uz = frame(ax, ay, az)
                         a, b = math.tan(U(-w[SPREAD], w[SPREAD])), math.tan(U(-w[SPREAD], w[SPREAD]))
                         ax, ay, az = unit(ax + rx * a + ux * b, ay + ry * a + uy * b, az + rz * a + uz * b)
+                    if w[KICK] > 0:
+                        a = math.tan(w[KICK] * (w[BCOUNT] - 1 - burst[i, m]))
+                        ax, ay, az = unit(ax + up[i, 0] * a, ay + up[i, 1] * a, az + up[i, 2] * a)
                     if w[HOMING] > 0: erasers[i] += 1
                     for l in range(int(w[LEADS])):
                         if s_n >= S: break
