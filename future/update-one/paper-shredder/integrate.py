@@ -5,6 +5,14 @@ here=Path(__file__).resolve().parent
 
 def score_sound(name,code):
     """Use the same cue for new builds and saved ThreeMaps files with the old motor."""
+    if name=='DevTools':
+        if '"Replay Shredder"' in code:return code
+        anchor='{ "Sound", {'
+        assert code.count(anchor)==1
+        return code.replace(anchor,anchor+'''
+            { "Replay Shredder", function()
+                require(script.Parent.Audio).shredder(true)
+            end, studio=true },''')
     old='Audio.play("shredderMotor")'
     if name=='CombatEffects':
         if 'Audio.shredder()' in code:return code
@@ -26,7 +34,9 @@ def score_sound(name,code):
         code=code[:start]+code[end:]
         code=code.replace('local cue=(name=="shredderMotor" or name=="shredderTear") and name or nil',
                           'local cue=definition.shredder and name or nil')
-    assert 'local cue=definition.shredder' in code
+    code=code.replace('if cue and Root:GetAttribute("ListenShredder") then',
+                      'if cue and (group==shredPreview or Root:GetAttribute("ListenShredder")) then')
+    assert 'local cue=definition.shredder' in code and 'group==shredPreview' in code
     # Replace only the marked sections on repeat builds. Keep the shared pool,
     # volume controls, mute routing and the rest of the game's cues intact.
     def section(key,anchor,body):
@@ -43,30 +53,36 @@ def score_sound(name,code):
     section('CUTS','local definitions={',''' -- Seconds into the source recording, then a tight fade before each cut.
  -- Jack Attack latch and ratchet, Fold It Up scrunch, paper tear, Book Kicker thud.
  shredderClack={9120795716,.91,.40,.19,start=.103,soft={0,.05},shredder=true},
- shredderTeeth={9117044099,1.42,3.4,.435,start=.308,soft={0,.05},shredder=true},
- shredderCrush={77731942021002,1.42,.94,.405,start=.110,soft={.006,.055},shredder=true},
- shredderRip={9125724621,1.16,.60,.251,start=.072,soft={0,.05},shredder=true},
- shredderSplit={9125724621,.83,.52,.282,start=.123,soft={.008,.06},shredder=true},
+ shredderTeeth={9117044099,1.06,4.65,.44,start=.306,soft={0,.05},shredder=true},
+ shredderCrush={77731942021002,1.02,1.13,.212,start=.102,soft={.006,.055},shredder=true},
+ shredderRip={9125724621,1.10,.56,.273,start=.068,soft={0,.05},shredder=true},
+ shredderSplit={9125724621,.81,.53,.301,start=.119,soft={.008,.06},shredder=true},
  shredderStop={122025266957849,.92,.51,.223,start=.004,soft={0,.065},shredder=true},''')
     section('SCORE', 'local Audio={}','''local shredPitch=Random.new()
-local shredBeat=0
-function Audio.shredder()
+local shredBeat,previewUntil=0,0
+local shredPreview={}
+function Audio.shredder(preview)
+ -- Replay goes through the same mix. Only this button can audition it
+ -- in a muted Studio session. Repeated taps never stack two playbacks.
+ if preview and os.clock()<previewUntil then return end
+ local group=preview and shredPreview or nil
  -- Give every fold its own attack. A rapid second fold takes over any
  -- unsounded cuts, so delayed rips do not pile up behind the next one.
  shredBeat+=1
  local beat=shredBeat
- local rate=shredPitch:NextNumber(.95,1.055)
+ local rate=shredPitch:NextNumber(.97,1.035)
+ if preview then previewUntil=os.clock()+1.62/rate end
  local function cut(name,delay,variation)
   task.delay(delay/rate,function()
-   if beat==shredBeat then Audio.play(name,nil,nil,nil,rate*variation) end
+   if beat==shredBeat then Audio.play(name,nil,nil,group,rate*variation) end
   end)
  end
- Audio.play("shredderClack",nil,nil,nil,rate)
- cut("shredderTeeth",.038,1)
- cut("shredderCrush",.082,1)
- cut("shredderRip",.139,shredPitch:NextNumber(.95,1.06))
- cut("shredderSplit",shredPitch:NextNumber(.287,.325),1)
- cut("shredderStop",.568,1)
+ Audio.play("shredderClack",nil,nil,group,rate)
+ cut("shredderTeeth",.180,1)
+ cut("shredderCrush",.595,1)
+ cut("shredderRip",.792,shredPitch:NextNumber(.95,1.06))
+ cut("shredderSplit",shredPitch:NextNumber(1.056,1.085),1)
+ cut("shredderStop",1.397,1)
 end''')
     return code
 
@@ -197,7 +213,7 @@ local Shredder=require(Root.Trial.ShredderFlight)'''),
   end
  end
  local token={group=group};busy[sound]=token;sound:Play()''')])
-    for name in ('Audio','CombatEffects'):
+    for name in ('Audio','CombatEffects','DevTools'):
         splice(name,lambda code:score_sound(name,code))
     # Preserve the original career IDs and let the real profile own the trail.
     for label in ('Achievements','AwardBoard','AwardNotice','FlightPass'):

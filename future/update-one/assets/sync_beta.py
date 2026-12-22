@@ -242,7 +242,7 @@ def career_pages(raw):
             updated=clean((HERE.parent/(name.split('/')[-1]+'.luau')).read_text(encoding='utf8'))
             if name in ('client/PilotCard','client/PilotAlbum'):
                 updated=bind(name.split('/')[-1],updated)
-        elif name in ('client/Audio','client/CombatEffects'):
+        elif name in ('client/Audio','client/CombatEffects','client/DevTools'):
             updated=score(name.split('/')[-1],entry.text)
         elif name=='trial/Checkmate/CapturedPieces':
             # Already synced places retain the existing chess meshes and skip model assembly.
