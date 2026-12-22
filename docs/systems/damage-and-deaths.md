@@ -10,7 +10,7 @@ wobbled (8 health over 2 s of grinding), 45 degrees crashed; bots in a 2-minute 
 it; `tests/unit/HitShapes.spec.luau` fails without the fix). Not yet seen in a match.
 2026-12-04: plane collision changes from 2026-12-03 and 2026-12-04 rolled back (Alan: collisions with fast planes
 came off screen, the aim ring was off; [decision](../decisions/2026-12-04-plane-collisions-rolled-back.md)). Planes
-mostly pass through each other again. Next: a better plan, or no plane collisions.
+mostly pass through each other again. Next: the [plane into plane plan](../plan/PLANE-COLLISION-PLAN.md), waiting on Alan.
 
 ## Rules
 - **Scrape or crash by angle** ([decision](../decisions/2026-10-18-scrapes-wobble.md)): touching a building, the
