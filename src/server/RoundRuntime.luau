@@ -8,6 +8,7 @@ local Telemetry=require(script.Parent.Telemetry)
 local MatchRecord=require(script.Parent.MatchRecord)
 local Root=game.ReplicatedStorage.FlyFightPaper
 local Balance=require(Root.Shared.Balance)
+local testing=require(Root.Shared.ServiceRules).testing(Run:IsStudio(),game.GameId) -- the Dev menu's match tools work here
 local Match=require(script.Parent.MatchService)
 local MatchRules=require(game.ReplicatedStorage.FlyFightPaper.Shared.MatchRules)
 local Config=require(Root.Generated.Gameplay)
@@ -121,12 +122,12 @@ function Runtime.new(flight,combat,bots,profiles,commerce)
   elseif action=="doubleMatch" then self:doubleMatch(player)
   elseif action=="beginnerChoice" then self.matchmaking:beginnerChoice(player,value) -- (the friend message: client BeginnerMatch)
   elseif action=="devBeginnerOffer" and Run:IsStudio() and player:GetAttribute("Dev")==true then player:SetAttribute("BeginnerOffer",player.UserId)
-  elseif action=="devForgiving" and Run:IsStudio() and player:GetAttribute("Dev")==true then -- the Dev menu's "Beginner walls"
+  elseif action=="devForgiving" and testing and player:GetAttribute("Dev")==true then -- the Dev menu's "Beginner walls"
    Root:SetAttribute("RoomClass",Root:GetAttribute("RoomClass")~="rookie" and "rookie" or "regular")
-  elseif action=="devRams" and Run:IsStudio() and player:GetAttribute("Dev")==true then -- the Dev menu's "Ramming bots": your screen or today's rule
+  elseif action=="devRams" and testing and player:GetAttribute("Dev")==true then -- the Dev menu's "Ramming bots": your screen or today's rule
    Root:SetAttribute("ScreenRams",Root:GetAttribute("ScreenRams")~="on" and "on" or nil)
-  elseif action=="devRamBot" and Run:IsStudio() and player:GetAttribute("Dev")==true then self:devRamBot(player,value)
-  elseif action=="devPilotLevel" and Run:IsStudio() and player:GetAttribute("Dev")==true then
+  elseif action=="devRamBot" and testing and player:GetAttribute("Dev")==true then self:devRamBot(player,value)
+  elseif action=="devPilotLevel" and testing and player:GetAttribute("Dev")==true then
    -- Studio: play at bot level 1, 2.5 or 4, then the saved one again (pilotRating). The bots are dealt again at once.
    local now=player:GetAttribute("DevPilotLevel")
    player:SetAttribute("DevPilotLevel",now==nil and 1 or now==1 and 2.5 or now==2.5 and 4 or nil)
@@ -135,11 +136,11 @@ function Runtime.new(flight,combat,bots,profiles,commerce)
     if other.kind=="bot" and not other.foeOf then self.flight:remove(other,"vacancy");self.bots.brains[other.id]=nil end
    end
    self.bots:fill()
-  elseif action=="devMark" and Run:IsStudio() and player:GetAttribute("Dev")==true then
+  elseif action=="devMark" and testing and player:GetAttribute("Dev")==true then
    self:devMark(player,value)
-  elseif action=="devLose" and Run:IsStudio() and player:GetAttribute("Dev")==true then
+  elseif action=="devLose" and testing and player:GetAttribute("Dev")==true then
    self:devLose(player,value)
-  elseif action=="devBots" and Run:IsStudio() and player:GetAttribute("Dev")==true then
+  elseif action=="devBots" and testing and player:GetAttribute("Dev")==true then
    -- Studio: bots in the match (BotService:fill): all, 1, 2, 3, 5, none, then all again; at once, and in every match after.
    local next={[-1]=1,[1]=2,[2]=3,[3]=5,[5]=0}
    Root:SetAttribute("DevBots",next[Root:GetAttribute("DevBots") or -1])
@@ -150,7 +151,7 @@ function Runtime.new(flight,combat,bots,profiles,commerce)
    if not self:atMenu(player) or not player:GetAttribute("ClassroomLoaded") then return end
    self:flushPlaytime(player)
    if profiles:testAccount(player,value) then self:sendProfile(player) else player:SetAttribute("MenuMessage","Saving is busy. Try again shortly.") end
-  elseif action=="devKick" and Run:IsStudio() and player:GetAttribute("Dev")==true then -- the Dev menu's "Staple kick", live
+  elseif action=="devKick" and testing and player:GetAttribute("Dev")==true then -- the Dev menu's "Staple kick", live
    Root:SetAttribute("Balance",Http:JSONEncode(Balance.apply({["weapons.staple.kick_deg"]=value})))
   elseif action=="devMode" and player:GetAttribute("Dev")==true and (MatchRules.mode(value) or value=="NEXTSPOT") then
    -- Studio test mode: the next round uses this mode, and a running round ends now so the switch is quick.
@@ -166,7 +167,7 @@ function Runtime.new(flight,combat,bots,profiles,commerce)
    -- Dev test button: end the running round now; the next mode is left as it was. Between rounds (Alan 2026-11-21: no
    -- waiting for the next one to start) `step` skips what is left of the break and ends the next round as it starts.
    -- Studio: the presser's match counts as a properly played one (tally marks, missions), so it can be tried at once.
-   local pilot=Run:IsStudio() and flight.pilots[player]
+   local pilot=testing and flight.pilots[player]
    local entry=pilot and self.engine.round and self.engine.round.participants[pilot.id]
    if entry then entry.devFull=true end
    -- "watch": three bots beat you, so you are in the winners' scene's crowd; "win": you come 1st.
@@ -201,7 +202,7 @@ function Runtime.new(flight,combat,bots,profiles,commerce)
      end
     end
     if not bot then return end
-    if value=="rival" and Run:IsStudio() then self:devMark(player,"rival",bot) end -- "Rival folds you": the one about to
+    if value=="rival" and testing then self:devMark(player,"rival",bot) end -- "Rival folds you": the one about to
     local weapon
     if value=="paid" then -- "Fold cam, paid gun": the lowest-level paid gun you don't have names the fold (bots rarely carry one)
      local owns=(self.profiles:view(player) or {}).ownership or {};local best
@@ -894,10 +895,10 @@ function Runtime:devMark(player,kind,bot)
  local r=self.engine.phase=="ACTIVE" and self.engine.round
  local me=self.flight.pilots[player]
  local mine=r and me and r.participants[me.id];if not mine then return end
- if kind=="reactions" then if Run:IsStudio() then Root:SetAttribute("DevReact",not Root:GetAttribute("DevReact") or nil) end;return end -- bots send one after every fold
- if kind=="challengeMe" then if Run:IsStudio() then self:botChallenge(me.id) end;return end
+ if kind=="reactions" then if testing then Root:SetAttribute("DevReact",not Root:GetAttribute("DevReact") or nil) end;return end -- bots send one after every fold
+ if kind=="challengeMe" then if testing then self:botChallenge(me.id) end;return end
  if kind=="bounty" or kind=="bountyMe" then
-  if not Run:IsStudio() then return end
+  if not testing then return end
   local target=kind=="bountyMe" and me or nil
   if not target then
    local distance=math.huge
@@ -948,7 +949,7 @@ function Runtime:devHit(by,on,weapon)
 end
 -- Studio only: the nearest enemy bot is flown at you from ahead ("front"), your right ("side") or behind, so that the two
 -- meet on your screen: it aims past where the server has you by as long as your plane and its own are late there.
-local RAM_LATE=.4 -- seconds, both together (measured 2026-12-22, docs/plan/PLANE-COLLISION-PLAN.md)
+local RAM_LATE=.33 -- seconds, both together, plus the player's ping (measured 2026-12-22: .38 at 50 ms, .44 at 110)
 function Runtime:devRamBot(player,from)
  local me=self.flight.pilots[player];local bot,best
  if not me or me.devRam or me.model:GetAttribute("State")~="FLYING" then return end
@@ -960,6 +961,7 @@ function Runtime:devRamBot(player,from)
  end
  if not bot then return end
  me.devRam=true
+ local late=RAM_LATE+me.player:GetNetworkPing()
  local brain=self.bots.brains[bot.id];self.bots.brains[bot.id]=nil -- (this flies it meanwhile)
  local mine=me.body.AssemblyLinearVelocity
  local speed=math.max(bot.stats.speed,from=="behind" and mine.Magnitude+70 or 0)
@@ -971,7 +973,7 @@ function Runtime:devRamBot(player,from)
  bot.body.CFrame=CFrame.lookAt(start,me.body.Position)
  local till=workspace:GetServerTimeNow()+5
  local fly;fly=Run.Heartbeat:Connect(function()
-  local offset=me.body.Position+me.body.AssemblyLinearVelocity*RAM_LATE-bot.body.Position
+  local offset=me.body.Position+me.body.AssemblyLinearVelocity*late-bot.body.Position
   local on=me.model:GetAttribute("State")=="FLYING" and bot.model:GetAttribute("State")=="FLYING" and self.flight.byId[bot.id]==bot
   local past=offset.Magnitude<150 and offset:Dot(bot.body.CFrame.LookVector)<0
   if not on or past or workspace:GetServerTimeNow()>till then
@@ -1154,7 +1156,7 @@ function Runtime:begin(mode)
  end
  local trial=Run:IsStudio() and workspace:GetAttribute("DevBalance") -- (JSON: numbers on trial, tools/weapon_test.py)
  Root:SetAttribute("Balance",Http:JSONEncode(Balance.apply(trial and Http:JSONDecode(trial) or Balance.latest))) -- (live balance: every player's game takes it now too)
- if not Run:IsStudio() then Root:SetAttribute("ScreenRams",Balance.screenRams and "on" or nil) end -- (FlightService:rammed; in Studio the Dev menu turns it on)
+ if not testing then Root:SetAttribute("ScreenRams",Balance.screenRams and "on" or nil) end -- (FlightService:rammed; in Studio and FFP Test the Dev menu says)
  assert(self.engine:startRound(mode or "FFA"))
  self.record=MatchRecord.new(workspace:GetServerTimeNow(),{at=os.time(),version=game.PlaceVersion,server=self.engine.context.sessionId,n=self.engine.serial,mode=mode or "FFA",
   room=self.matchmaking and self.matchmaking.class or nil})
@@ -1246,7 +1248,7 @@ end
 -- Studio: DevPilotLevel (Dev > Match) plays at that bot level instead of the saved one.
 function Runtime:pilotRating(player,profile)
  local rating=profile.statistics.rating
- local dev=Run:IsStudio() and player:GetAttribute("DevPilotLevel")
+ local dev=testing and player:GetAttribute("DevPilotLevel")
  if type(dev)=="number" then rating=Config.bots.rating.start+(dev-1)*Config.bots.rating.points_per_level end
  player:SetAttribute("PilotRating",rating)
  player:SetAttribute("PilotBeginner",type(dev)~="number" and profile.qualification.count<Config.bots.rookie_qualifying_matches)

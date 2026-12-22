@@ -2827,3 +2827,6 @@ Back to [HOME](../HOME.md)
 - **It never reports what it starts inside**, so ask `GetPartsInPart` first.
 - **`WallsSafe` also turns the ramming off** (between rounds nothing hurts): a measuring script that wants safe walls gives the
   plane an endless `spawnProtectionUntil` instead.
+- **A Play of mine makes Alan's own game stutter** (same day: "it's so choppy"): with my test running in a second Studio his
+  window froze up to 306 ms at a time; stopped, 123 frames a second and none over 18 ms. Read `list_roblox_studios` for a
+  window in Play before starting one, and wait.

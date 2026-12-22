@@ -117,4 +117,10 @@ end
 function Rules.devAllowed(userId, studio, creatorType, creatorId)
     return studio == true or creatorType == "User" and type(creatorId) == "number" and creatorId > 0 and userId == creatorId
 end
+-- Where the Dev menu's match tools work: Studio, and our private test game FFP Test (docs/workshop/studio-and-rojo.md), whose
+-- bots fly on Roblox's servers (Alan 2026-12-22). Never the public game.
+Rules.TEST_GAME = 10793011117
+function Rules.testing(studio, gameId)
+    return studio == true or gameId == Rules.TEST_GAME
+end
 return Rules

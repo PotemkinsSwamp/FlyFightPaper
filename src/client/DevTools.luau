@@ -55,6 +55,7 @@ end
 function DevTools.menu(initialCategory)
 	local player = Players.LocalPlayer
 	local studio = RunService:IsStudio()
+	local testing = require(Root.Shared.ServiceRules).testing(studio, game.GameId) -- (rows marked `test` work in FFP Test too)
 	local function round(action, value) Root:WaitForChild("RoundAction"):FireServer(action, value) end
 	local Looks = require(Root.Shared.LooksRules)
 	local trailTurn, rankTurn, chest = 0, 0, nil
@@ -129,21 +130,21 @@ function DevTools.menu(initialCategory)
 				round("endMatch")
 			end },
 			-- The winners' scene from either side (WinnersCrowd): clap and throw paper, or be hit and throw one back.
-			{ "End match: you watch the winners", function() round("endMatch", "watch") end, close = true, studio = true },
-			{ "End match: you win it", function() round("endMatch", "win") end, close = true, studio = true },
+			{ "End match: you watch the winners", function() round("endMatch", "watch") end, close = true, test = true },
+			{ "End match: you win it", function() round("endMatch", "win") end, close = true, test = true },
 			-- How hard each staple kicks the aim up, changed in the air (Alan sets it by feel, 2026-12-22).
 			{ function() return "Staple kick: " .. stapleKick() .. " degrees" end, function()
 				local sizes = { 0.4, 0.5, 0.75, 1, 1.25, 1.5 }
 				round("devKick", sizes[(table.find(sizes, stapleKick()) or 0) % #sizes + 1])
-			end, studio = true },
-			{ function() return "Beginner walls: " .. (Root:GetAttribute("RoomClass") == "rookie" and "on" or "off") end, function() round("devForgiving") end, studio = true },
+			end, test = true },
+			{ function() return "Beginner walls: " .. (Root:GetAttribute("RoomClass") == "rookie" and "on" or "off") end, function() round("devForgiving") end, test = true },
 			-- Plane into plane (docs/plan/PLANE-COLLISION-PLAN.md): your screen decides against bots, or today's rule; and a bot
 			-- flown at you from ahead, the side or behind, one after the other.
-			{ function() return "Ramming bots: " .. (Root:GetAttribute("ScreenRams") == "on" and "new rule" or "old rule") end, function() round("devRams") end, studio = true },
+			{ function() return "Ramming bots: " .. (Root:GetAttribute("ScreenRams") == "on" and "new rule" or "old rule") end, function() round("devRams") end, test = true },
 			{ function() return "Send a bot at me: " .. RAM_WAYS[ramWay] end, function()
 				round("devRamBot", RAM_WAYS[ramWay])
 				ramWay = ramWay % #RAM_WAYS + 1
-			end, close = true, studio = true },
+			end, close = true, test = true },
 			{ "Next: free-for-all", function() round("devMode", "FFA") end },
 			{ "Next: team match", function() round("devMode", "TDM") end },
 			{ "Next: airspace", function() round("devMode", "CONTROL") end },
@@ -155,20 +156,20 @@ function DevTools.menu(initialCategory)
 		{ "Marks and bonuses", {
 			-- The marks and bonuses without earning them (Alan 2026-12-16: "a pain ... to wait for a plane to shoot you down
 			-- that many times"). The marks are real: folding the wanted bot pays, the rival's count goes on from there.
-			{ "Rival folds you (fold cam)", function() round("devFoldMe", "rival") end, close = true, studio = true },
-			{ "Mark a bot: RIVAL", function() round("devMark", "rival") end, studio = true },
-			{ "Mark a bot: WANTED", function() round("devMark", "wanted") end, studio = true },
-			{ "Mark me: WANTED", function() round("devMark", "me") end, studio = true },
+			{ "Rival folds you (fold cam)", function() round("devFoldMe", "rival") end, close = true, test = true },
+			{ "Mark a bot: RIVAL", function() round("devMark", "rival") end, test = true },
+			{ "Mark a bot: WANTED", function() round("devMark", "wanted") end, test = true },
+			{ "Mark me: WANTED", function() round("devMark", "me") end, test = true },
 			-- A bot puts 300 Paper on the nearest bot, or on you: the notice, the BOUNTY mark, and real Paper when you fold it.
-			{ "Bounty: 300 on a bot", function() round("devMark", "bounty") end, close = true, studio = true },
-			{ "A bot challenges you", function() round("devMark", "challengeMe") end, close = true, studio = true },
+			{ "Bounty: 300 on a bot", function() round("devMark", "bounty") end, close = true, test = true },
+			{ "A bot challenges you", function() round("devMark", "challengeMe") end, close = true, test = true },
 			-- The real steps: a bot asks, you accept, it folds you, the round ends, and after the result it does it (devLose).
 			-- Every bot that folds you, or that you fold, sends a reaction; and each of the six arriving, without a fold.
-			{ function() return "Bots always react: " .. (Root:GetAttribute("DevReact") and "on" or "off") end, function() round("devMark", "reactions") end, studio = true },
+			{ function() return "Bots always react: " .. (Root:GetAttribute("DevReact") and "on" or "off") end, function() round("devMark", "reactions") end, test = true },
 			{ "Show a reaction (the next of six)", function() require(script.Parent.Reactions).demo() end, studio = true },
-			{ "Lose a challenge: it gloats", function() round("devLose", "gloat") end, close = true, studio = true },
-			{ "Lose a challenge: good game", function() round("devLose", "goodgame") end, close = true, studio = true },
-			{ "Bounty: 300 on me", function() round("devMark", "bountyMe") end, close = true, studio = true },
+			{ "Lose a challenge: it gloats", function() round("devLose", "gloat") end, close = true, test = true },
+			{ "Lose a challenge: good game", function() round("devLose", "goodgame") end, close = true, test = true },
+			{ "Bounty: 300 on me", function() round("devMark", "bountyMe") end, close = true, test = true },
 			{ function() return "Show a bonus: " .. BONUSES[bonus % #BONUSES + 1]:gsub("_", " ") end, function()
 				bonus = bonus % #BONUSES + 1
 				require(script.Parent.ScorePopups).demo(BONUSES[bonus])
@@ -180,14 +181,14 @@ function DevTools.menu(initialCategory)
 					local bots = Root:GetAttribute("DevBots")
 					return "Bots in the match: " .. (bots == nil and "all" or bots == 0 and "none" or bots)
 				end,
-				function() round("devBots") end, studio = true },
+				function() round("devBots") end, test = true },
 			-- Regulars, Veterans and Aces only, every build (BotService MIXED_SKILLS).
 			{ "High-level bots", function() Root:WaitForChild("FlightAction"):FireServer("mixedBots") end },
 			-- Your bot level (PilotRating): 1, 2.5, 4, then your saved one; the bots are dealt again from it.
 			{ function()
 					return "Your bot level: " .. (player:GetAttribute("DevPilotLevel") or "saved") .. " (" .. (Root:GetAttribute("DevBotMix") or "?") .. ")"
 				end,
-				function() round("devPilotLevel") end, studio = true },
+				function() round("devPilotLevel") end, test = true },
 		} },
 		-- Marketing clips (Director): record the match, then replay it exactly with a scripted camera. The replay is
 		-- one-way: the live planes stay hidden until Play stops.
@@ -373,7 +374,7 @@ function DevTools.menu(initialCategory)
 	local categories = {}
 	for _, category in CATEGORIES do
 		local rows = {}
-		for _, row in category[2] do if studio or not row.studio then table.insert(rows, row) end end
+		for _, row in category[2] do if studio or not row.studio and (testing or not row.test) then table.insert(rows, row) end end
 		if #rows > 0 then table.insert(categories, { name = category[1], rows = rows }) end
 	end
 

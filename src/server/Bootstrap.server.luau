@@ -32,6 +32,7 @@ local combat = require(script.Parent.CombatService).new(flight)
 local bots=require(script.Parent.BotService).new(flight, combat)
 local profiles=require(script.Parent.ProfileRuntime).new(flight.catalog)
 profiles.isTester=require(script.Parent.Testers).has -- who besides the owner may use the test account
+if game.GameId==ServiceRules.TEST_GAME then game.ReplicatedStorage.FlyFightPaper:SetAttribute("ScreenRams","on") end -- FFP Test starts on the new ramming (Dev > Match switches it)
 require(game.ReplicatedStorage.FlyFightPaper.Shared.Balance).watch() -- live balance from Configs, taken as each match starts
 local commerce=require(script.Parent.CommerceService).new(profiles)
 commerce.deals=require(script.Parent.WeeklyDeals).new(profiles.cosmeticOwners.store,require(root.Shared.DevClock).unix)

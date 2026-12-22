@@ -50,7 +50,7 @@ shapes touch as drawn, or crossed since the last frame (`FlightRules.planesMet`)
 tells the server, which agrees when it could be true (`FlightService:rammed`: the record and the 0.33 s limit that shots use,
 plus `combat.ram_claim_slack_studs`). What it costs is the rule below, unchanged. Two bots, or two players, are still judged by
 the server. **The switch:** the public game's Configs entry `screenRams` = true turns it on from the next match
-(`Balance.watch`); no entry means off. In Studio: Dev > Match > **Ramming bots**, and **Send a bot at me** (front, side,
+(`Balance.watch`); no entry means off. In Studio and in FFP Test (which starts on it): Dev > Match > **Ramming bots**, and **Send a bot at me** (front, side,
 behind). "silent" only measures.
 
 Planes pass through each other (no bounce); the server decides when their exact shapes touch, or when their centres

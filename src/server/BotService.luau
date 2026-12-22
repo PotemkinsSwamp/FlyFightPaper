@@ -9,6 +9,7 @@ local Roster=require(Root.Shared.BotRosterRules)
 local Config=require(Root.Generated.Gameplay)
 local Routes=require(Root.Shared.AirRoutes)
 local Landing=require(Root.Shared.ServiceRules)
+local testing=Landing.testing(Run:IsStudio(),game.GameId) -- the Dev menu's match tools work here
 local DuctRules=require(Root.Shared.DuctRules)
 local Course=require(Root.Shared.TrainingCourse)
 local Tactics=require(Root.Shared.BotTactics)
@@ -218,7 +219,7 @@ function Service:room()
 end
 -- Studio: the room's level and its bots' skills, shown on the Dev menu's "Your bot level" row.
 function Service:showMix()
- if not Run:IsStudio() then return end
+ if not testing then return end
  local n={rookie=0,regular=0,experienced=0,ace=0}
  for _,p in pairs(self.flight.pilots) do if p.kind=="bot" and not p.foeOf and n[p.tier] then n[p.tier]+=1 end end
  Root:SetAttribute("DevBotMix",string.format("room %.1f: %d R, %d Reg, %d Vet, %d Ace",self:room(),n.rookie,n.regular,n.experienced,n.ace))
@@ -238,7 +239,7 @@ function Service:fill()
  if self.flight.active==false or self.flight.tutorialRoom then return end
  local count,seats=0,12;for _ in pairs(self.flight.pilots) do count+=1 end
  -- Studio only, the dev menu's "Bots in the match" (Alan 2026-12-16): this many bots beside the players, not a full room.
- local devBots=Run:IsStudio() and Root:GetAttribute("DevBots")
+ local devBots=testing and Root:GetAttribute("DevBots")
  if devBots then
   seats=devBots;for _,p in pairs(self.flight.pilots) do if p.kind~="bot" then seats+=1 end end
   seats=math.min(12,seats)
