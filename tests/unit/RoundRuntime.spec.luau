@@ -292,8 +292,8 @@ function Spec.run()
   for _,offline in {false,true} do
    local player={UserId=1}
    local row={controllerType="human",actorId="1",key="1",userId=1,contribution=0,present=not offline,
-    finalPaper=offline and 100 or 110,finalXP=0,wantedPaper=100}
-   local friend={controllerType="human",actorId="2",key="2",userId=2,contribution=0,present=true,finalPaper=0,finalXP=0}
+    finalPaper=offline and 100 or 110,finalXP=0,wantedPaper=100,kills=0,deaths=0}
+   local friend={controllerType="human",actorId="2",key="2",userId=2,contribution=0,present=true,finalPaper=0,finalXP=0,kills=0,deaths=0}
    local profiles={entries={[player]={account=1}},service={producerCapture=function()return {status="ok",value={paper=2,xp=2}}end}}
    local wallet={ownership={},paperMilli=0,earnedPaperMilli=0,purchasedPaperMilli=0,xpMilli=0}
    local claims=0
@@ -645,6 +645,29 @@ function Spec.run()
   failed=false
   for _,item in pairs(runtime.rewardQueue.players[1].items)do item.nextTry=0 end
   runtime.rewardQueue:step();assert(next(runtime.rewardQueue.players)==nil)
+ end)
+ test("leaving mid-match saves the kills and deaths at once, and the match's end pays only the rest",function()
+  local f=MatchSpec.fixture();f:join("a");f:join("b");f:join("victim",true)
+  local total,sources={},{}
+  local runtime=setmetatable({engine=f.m,earningCursor=0,earnedTotals={},finalRewards={},settledRows={}},Runtime)
+  function runtime:reward(userId,source,input)
+   if input.kind~="statistics" then return end
+   assert(not sources[source]);sources[source]=true
+   total[userId]=total[userId] or {matches=0,wins=0,eliminations=0,deaths=0}
+   for k,n in input.deltas do assert(n>=0);total[userId][k]+=n end
+  end
+  local function fold(killer,victim) f:event("lifeEnded",killer,victim);f:newLife(victim) end
+  fold("a","victim");fold("a","victim");fold("b","a")
+  assert(f.m:withdraw("a"));runtime:saveLeaver("a")
+  assert(total[1].eliminations==2 and total[1].deaths==1 and total[1].matches==0,"in the save before the match ends")
+  runtime:saveLeaver("a");runtime:saveLeaver("victim");runtime:saveLeaver("nobody")
+  assert(total[1].eliminations==2,"asked twice, paid once")
+  -- Back into the same match, one more, out again: only the new one is added.
+  assert(f.m:join({key="a",actorId=f:identity("a").actorId,controllerType="human",userId=1}));f:newLife("a")
+  fold("a","victim");assert(f.m:withdraw("a"));runtime:saveLeaver("a")
+  assert(total[1].eliminations==3 and total[1].deaths==1)
+  f:timer();runtime:queueSettlement()
+  assert(total[1].eliminations==3 and total[1].deaths==1 and total[1].matches==0 and total[2].eliminations==1 and total[2].matches==1)
  end)
  -- Bring friends, edge cases (Alan 2026-11-30, docs/decisions/2026-11-30-bring-friends.md).
  test("friends' 10% counts live: a friend who leaves halfway stops counting, and the leaver still gets theirs",function()

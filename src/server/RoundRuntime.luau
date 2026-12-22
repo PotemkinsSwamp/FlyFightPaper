@@ -314,6 +314,7 @@ function Runtime.new(flight,combat,bots,profiles,commerce)
    end
    if p.identity and not p.practice then self:note("leave",p,cause=="departure" and "game" or p.kind=="human" and "menu" or "room",workspace:GetServerTimeNow()) end
    self.engine:withdraw(p.id)
+   if p.identity and not p.practice then self:saveLeaver(p.id) end
   elseif self.engine.round then self.engine:clearRival(p.id)
   end
   self:scoringAttributes()
@@ -1114,7 +1115,7 @@ function Runtime:begin(mode)
  self.record=MatchRecord.new(workspace:GetServerTimeNow(),{at=os.time(),version=game.PlaceVersion,server=self.engine.context.sessionId,n=self.engine.serial,mode=mode or "FFA",
   room=self.matchmaking and self.matchmaking.class or nil})
  if self.onBegin then self.onBegin() end
- self.sequence=0;self.earningCursor=0;self.finished=false;self.settled=false;self.earnedTotals={};self.finalRewards={};self.settledRows={};self.missionStats={}
+ self.sequence=0;self.earningCursor=0;self.finished=false;self.settled=false;self.earnedTotals={};self.finalRewards={};self.settledRows={};self.missionStats={};self.leaverStats={}
  self.friendPaper={};self.friendsSeen={};self.friendCounts={};self.giftWaiting={};self.tallyCounts={}
  self.challenges={};self.asked={};self.challengeWins={}
  self.reacts={};self.botReacts={}
@@ -1567,6 +1568,20 @@ function Runtime:flushPlaytime(player)
   end
  end)
 end
+-- Somebody leaves mid-match: their downed planes and deaths go into the save now (Alan 2026-12-22: two kills, left early,
+-- the profile never showed them). The match's end is too late: a room with one real player closes when they go. The end
+-- pays only what came after (a rejoin keeps its row). A match, a win, missions and the rating still need the end.
+function Runtime:saveLeaver(key)
+ local r=self.engine.round
+ local row=r and r.participants[key]
+ if not row or row.controllerType~="human" then return end
+ self.leaverStats=self.leaverStats or {}
+ local saved=self.leaverStats[key] or {kills=0,deaths=0,times=0}
+ local kills,deaths=row.kills-saved.kills,row.deaths-saved.deaths
+ if kills+deaths<=0 then return end
+ self.leaverStats[key]={kills=row.kills,deaths=row.deaths,times=saved.times+1}
+ self:reward(row.userId,r.id..":left"..(saved.times+1)..":"..key,{kind="statistics",deltas={eliminations=kills,deaths=deaths}})
+end
 function Runtime:profileOf(userId) local player=Players:GetPlayerByUserId(userId);return player and self.profiles:view(player) end
 function Runtime:queueSettlement()
  local r=self.engine.round
@@ -1653,7 +1668,8 @@ function Runtime:queueSettlement()
    -- A first match ever: its stamp in the save (telemetry: who comes back after which kind of first match).
    local first=finisher and profile and profile.statistics.matches==0 and {day=os.time()//86400,folds=row.kills,deaths=row.deaths,device=MatchRecord.deviceOf(finisher),
     lessons=(profile.lessons.flight or profile.lessons.combat or profile.lessons.hangar)==true} or nil
-   self:reward(row.userId,r.id..":stats:"..row.key,{kind="statistics",deltas={matches=row.present and 1 or 0,wins=row.victory and row.present and 1 or 0,eliminations=row.kills,deaths=row.deaths},rating=ratingChange,first=first,missions=summary,devMission=devMission},nil,nil,function(input)
+   local saved=self.leaverStats and self.leaverStats[row.key] or {kills=0,deaths=0} -- (paid when they left: saveLeaver)
+   self:reward(row.userId,r.id..":stats:"..row.key,{kind="statistics",deltas={matches=row.present and 1 or 0,wins=row.victory and row.present and 1 or 0,eliminations=row.kills-saved.kills,deaths=row.deaths-saved.deaths},rating=ratingChange,first=first,missions=summary,devMission=devMission},nil,nil,function(input)
     if not input.missions then return end
     local contribution=earned and earned[row.actorId]
     local final=rewards[row.key]

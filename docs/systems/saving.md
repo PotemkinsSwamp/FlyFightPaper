@@ -4,6 +4,14 @@
 Your Paper, XP, level, owned parts, five saved builds and settings are kept between visits. Nothing you earned is
 lost if a save fails for a moment; it retries without stopping the match for everyone else.
 
+## Leaving a match early
+Your downed planes and deaths go into your profile the moment you leave a match, to the menu or out of the game
+(2026-12-22, `RoundRuntime:saveLeaver`). Before, the match's end saved them, and a room with one real player closes when
+that player quits, so they were lost. The end of the match pays only what came after, so a rejoin never counts twice.
+Paper and XP were already saved as they are earned. A played match, a win, missions, the time capsule and the pilot
+rating still need the match played to its end. Leaving with a plane counts as one death, as before.
+Checked in Play: two downed planes, 0 in the save before leaving, 2 right after; [tests](../../tests/unit/RoundRuntime.spec.luau) cover the rejoin.
+
 ## Where it stands (2026-11-18)
 
 Schema 17 adds `emotes`. Its `owned` map holds paid emote IDs with value `true`. `leader` and `runnerUp` hold
