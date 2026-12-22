@@ -211,13 +211,17 @@ def ice(s):
 
 
 def career_pages(raw):
-    """Keep the same achievement IDs in earlier exports and their Looks labels."""
+    """Use the reviewed award pages and the same registered album in both layouts."""
+    from bind import bind
     from town_sync import replace
     edits=[]
     for dest,entry in inspect_place(raw)[0].items():
         name=short(dest)
-        if name in ('trial/Achievements','client/AwardBoard','client/RewardScene'):
+        if name in ('trial/Achievements','trial/PilotCollection','client/AwardBoard',
+                    'client/AwardNotice','client/RewardScene','client/PilotCard','client/PilotAlbum'):
             updated=clean((HERE.parent/(name.split('/')[-1]+'.luau')).read_text(encoding='utf8'))
+            if name in ('client/PilotCard','client/PilotAlbum'):
+                updated=bind(name.split('/')[-1],updated)
         elif name in ('client/HangarCustomize','shared/LooksRules'):
             updated=entry.text.replace('Inkstorm','Paper Slicer').replace('Eclipse Reaper','Master Shredder')
         else:

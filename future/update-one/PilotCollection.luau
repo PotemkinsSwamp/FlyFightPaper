@@ -32,6 +32,9 @@ card("ufo","Area 51",116,"122E51","D6F7F0","1DBA84")
 card("lava","Lava Flow",113,"502020","FFE2C6","F35F25")
 card("arcade","High Score",109,"152B5A","DAF1FF","E73267")
 card("plane","First Flight",107,"52243B","FFE9D1","EA4D70")
+card("snack","Snack Time",142,"133C40","FFF0C4","F6AE19")
+card("cold","Cold Blooded",146,"122958","DBF3FF","28CFEF")
+card("storm","Fire & Ice",148,"302057","FFF0D7","FD6029")
 add(T,"brick","Building Brick","Toybox",59,933,325,321)
 add(T,"claw","Golden Claw","Toybox",460,931,332,323)
 add(T,"bear","Teddy Bear","Toybox",857,933,332,321)
@@ -44,6 +47,9 @@ for i,pair in {
 } do
     local sr=stamps[math.ceil(i/4)]
     add(T,pair[1],pair[2],"StampsAtlas",8+360*((i-1)%4),sr[1],351,sr[2]-sr[1])
+end
+for i,pair in {{"flame","Frozen Flame"},{"crispy","Extra Crispy"},{"rock","Space Rock"},{"brain","Brain Freeze"},{"pick","Ice Pick"}} do
+    add(T,pair[1],pair[2],"Weather",2+256*((i-1)%3),2+256*math.floor((i-1)/3),252,252)
 end
 -- Ownership follows permanent earned keys. Equipping a title or opening a page
 -- does not spend it or confer a second entitlement.
@@ -84,6 +90,22 @@ end
 local goals={}
 for _,row in Awards.album do goals[row.id]=row end
 local starter={card={graph=true,ruled=true},stamp={plane=true,duck=true,race=true,boat=true,bee=true}}
+local discoveries={}
+Collection.displays={}
+function Collection.prizeNames(row)
+    local words={}
+    for _,suffix in row.albumPrizes or {} do
+        table.insert(words,Collection.displays[suffix].name)
+    end
+    return table.concat(words," + ")
+end
+for _,row in Awards.rows do
+    for _,suffix in row.albumPrizes or {} do
+        local id="album_"..suffix
+        assert(not discoveries[id],id)
+        discoveries[id]=row
+    end
+end
 local passRows={}
 for i,pair in require(script.Parent.PassCatalogue).rows do
     for track,item in pair do
@@ -98,6 +120,13 @@ local function prepare(list,kind)
         item.id="album_"..kind.."_"..item.key
         if starter[kind][item.key] then
             item.source="Starter"
+        elseif discoveries[item.id] then
+            local row=discoveries[item.id]
+            Collection.displays[kind.."_"..item.key]=item
+            item.discovery=row.id
+            item.source=row.title
+            item.hint=row.hint or "Earn both weather survival titles"
+            discoveries[item.id]=nil
         elseif passRows[item.id] then
             item.pass=true
             item.source=passRows[item.id]
@@ -112,6 +141,7 @@ local function prepare(list,kind)
 end
 prepare(C,"card")
 prepare(T,"stamp")
+assert(not next(discoveries),"Missing weather prize")
 -- Keep the starter set together at the front.
 local function starterOrder(list)
     local order={}
@@ -122,8 +152,9 @@ starterOrder(T)
 function Collection.owns(p,item)
     if item.source=="Starter" then return true end
     local ext=p.extensions or {}
-    if item.goal then
-        return ext.awards~=nil and ext.awards.earned[item.goal]==true
+    local goal=item.discovery or item.goal
+    if goal then
+        return ext.awards~=nil and ext.awards.earned[goal]==true
     end
     return (ext.collectibles~=nil and ext.collectibles[item.id]==true)
         or (ext.flightPass~=nil and ext.flightPass.items[item.id]==true)

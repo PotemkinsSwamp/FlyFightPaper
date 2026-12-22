@@ -43,12 +43,12 @@ A.rows={
     {id="nova_legend",title="Gravity Breaker",prize="skin_nova",item="Event Horizon",place="Skin",look=true,fold="Singularity",
         task="Matches finished",key="careerMatches",goal=1000,feat="Matches with an 8-fold streak",stat="streakEight",times=150},
     -- Show each title by name. Keep the exact rule behind its clue.
-    {id="snack",title="Gerbil Snack",task="Caught by the gerbil",hint="Mind the little paws",key="gerbilCaught",goal=1,group=1},
-    {id="frostfire",title="Frostfire",task="Survive 5 blizzards",hint="Outlast the whiteout",key="snowSurvived",goal=5,group=1},
-    {id="survivor",title="Eruption Survivor",task="Survive 5 eruptions",hint="Wait out the ash",key="lavaSurvived",goal=5,group=2},
-    {id="thin_ice",title="Thin Ice",task="5 folds from dropped ice",hint="Look up. Time it right.",key="iceFolds",goal=5,group=2},
-    {id="snow_break",title="Slush Maker",task="Shatter 5 snowballs",hint="Catch a frozen pitch",key="snowBroken",goal=5,group=3},
-    {id="meteor_break",title="Meteor Breaker",task="Shatter 10 meteors",hint="Split a falling star",key="rocksBroken",goal=10,group=4},
+    {id="snack",albumPrizes={"card_snack"},bonus={chest="paper"},title="Gerbil Snack",task="Caught by the gerbil",hint="Mind the little paws",key="gerbilCaught",goal=1,group=1},
+    {id="frostfire",albumPrizes={"stamp_flame"},bonus={chest="sticker"},title="Frostfire",task="Survive 5 blizzards",hint="Outlast the whiteout",key="snowSurvived",goal=5,group=1},
+    {id="survivor",albumPrizes={"stamp_crispy"},bonus={chest="sticker"},title="Eruption Survivor",task="Survive 5 eruptions",hint="Wait out the ash",key="lavaSurvived",goal=5,group=2},
+    {id="thin_ice",albumPrizes={"card_cold","stamp_pick"},bonus={chest="sticker"},title="Thin Ice",task="5 folds from dropped ice",hint="Look up. Time it right.",key="iceFolds",goal=5,group=2},
+    {id="snow_break",albumPrizes={"stamp_brain"},bonus={chest="paper"},title="Slush Maker",task="Shatter 5 snowballs",hint="Catch a frozen pitch",key="snowBroken",goal=5,group=3},
+    {id="meteor_break",albumPrizes={"stamp_rock"},bonus={chest="paper"},title="Meteor Breaker",task="Shatter 10 meteors",hint="Split a falling star",key="rocksBroken",goal=10,group=4},
     -- Pair real milestones. Award both the title and its bonus on the same profile transaction.
     {id="air_mail",title="Air Mail",group=15,task="Launches",key="launches",goal=25,
         feat="Desk landings",stat="landings",times=10,bonus={paper=100}},
@@ -60,13 +60,14 @@ A.rows={
         feat="Matches finished",stat="careerMatches",times=10,bonus={paper=200}},
     {id="clutch",title="Clutch Pilot",group=16,task="Matches with a final-minute fold",key="late",goal=5,
         feat="Matches with a 2-fold streak",stat="doubles",times=3,bonus={chest="sticker"}},
-    {id="storm_chaser",title="Storm Chaser",group=16,task="Earn Frostfire",key="snowSurvived",goal=5,
+    {id="storm_chaser",albumPrizes={"card_storm"},title="Storm Chaser",group=16,task="Earn Frostfire",key="snowSurvived",goal=5,
         feat="Earn Eruption Survivor",stat="lavaSurvived",times=5,bonus={chest="blue_ribbon"},linked=true},
 }
 function A.bonusText(row)
     local b=row.bonus
     if not b then return "" end
     if b.paper then return b.paper.." Paper" end
+    if b.chest=="paper" then return "Paper chest" end
     return b.chest=="blue_ribbon" and "Blue Ribbon chest" or "Sticker chest"
 end
 -- Album goals are permanent unlocks, separate from wearable starter titles.
@@ -130,6 +131,7 @@ for i,row in A.rows do
     assert(not index[row.id] and row.goal>0)
     if row.hint then
         assert(row.group>=1 and row.group<=4 and not hidden[row.key])
+        assert(row.albumPrizes and (row.bonus.chest=="paper" or row.bonus.chest=="sticker"))
         hidden[row.key]=row
     elseif row.bonus then
         local b=row.bonus

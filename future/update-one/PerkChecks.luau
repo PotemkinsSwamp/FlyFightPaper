@@ -184,14 +184,16 @@ return function()
     -- Run each pair with either leg missing, both met, then an extra event.
     local payouts=0
     for _,row in awards.rows do
-        if not row.bonus then continue end
+        if not row.bonus or not row.stat then continue end
         payouts+=1
         for _,key in {row.key,row.stat} do
             local data=schema.defaults(catalog)
             local marks={[row.key]=row.goal,[row.stat]=row.times}
+            -- The individual survival payouts have their own threshold tests.
+            local prior=if row.linked then {survivor=true,frostfire=true} else {}
             marks[key]-=1
             data.extensions=data.extensions or {}
-            data.extensions.awards={counts=marks,earned={},wear=""}
+            data.extensions.awards={counts=marks,earned=prior,wear=""}
             local stock=data.chests.stock
             local balance,earned,paid=data.paperMilli,data.earnedPaperMilli,data.purchasedPaperMilli
             local sticker,ribbon=stock.sticker,stock.blue_ribbon

@@ -610,6 +610,41 @@
       "id": "74587713133946",
       "sha256": "0338ec8fb6c26c1e11da03394b1cecd62d5f6efa4b0245ea1f7c2bd8c10e8008",
       "version": "1"
+    },
+    "AlbumBanner_snack.png": {
+      "id": "126916880650195",
+      "sha256": "dc742209a05fdb7ac44dd3ecd1b4e02a2737162098f5a7f804adbfbfba99ce09",
+      "version": "1"
+    },
+    "AlbumProfile_snack.png": {
+      "id": "140028592675602",
+      "sha256": "ab003bb7eded0e3863e5a397838db0f79351e6ef0f0b1595a8d24657552d2f95",
+      "version": "1"
+    },
+    "AlbumBanner_cold.png": {
+      "id": "121076984838915",
+      "sha256": "c31a9d2c6e3bd4174c100b91211983febdc179ac8c06c0ae6d88f933d550027f",
+      "version": "1"
+    },
+    "AlbumProfile_cold.png": {
+      "id": "114474072906810",
+      "sha256": "7b5e683536e665bf8e061d76f681c3a28f462ac24fcc9c3aae8dccc3863e6bee",
+      "version": "1"
+    },
+    "AlbumBanner_storm.png": {
+      "id": "82787368198505",
+      "sha256": "b867589cbe3e364133502142a511f6d58d0760f03db309d4a0ae84b3617fce64",
+      "version": "1"
+    },
+    "AlbumProfile_storm.png": {
+      "id": "100103622962839",
+      "sha256": "173a228bff16ee699c139934350be7b7fb38d6a6bbb5aaeaecd64d48e8913b27",
+      "version": "1"
+    },
+    "AlbumWeather.png": {
+      "id": "95939676963013",
+      "sha256": "d43cfb9b0a76b7e32cdd7d63c9e803a2a156fbeaf1c16c678b7f1b61cf4f5234",
+      "version": "1"
     }
   },
   "meshes": {

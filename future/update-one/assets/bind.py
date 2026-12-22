@@ -272,8 +272,9 @@ def build(raw):
     if b'<string name="Name">EffectThrift</string>' in raw:
         from sync_beta import apply as sync
         assert b'ApprovedPlushMaterial' in raw and raw.count(b'ApprovedSnow_')==44
-        checkpoint(raw)
-        return sync(raw)
+        result=sync(raw)
+        checkpoint(result)
+        return result
     if b'ApprovedPlushMaterial' in raw:
         assert raw.count(b'ApprovedSnow_')==44 and base.encode() not in raw
         return shredder(raw)

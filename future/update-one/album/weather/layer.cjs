@@ -9,23 +9,14 @@ const png = bytes => 'data:image/png;base64,' + bytes.toString('base64')
 const out = process.argv[2] || path.resolve(__dirname,'../../../../../Vault/WeatherRewards')
 fs.mkdirSync(out,{recursive:true})
 const plane=read('../../../../assets/ui/mainmenu/ready/plane.png')
-const colored=PNG.sync.read(plane)
-if (colored.width!==680 || colored.height!==589) throw Error('Menu plane changed')
-const rgb=colored.data
-// Tint only the paper. Keep the pencil strokes, crease lighting and cast shadow.
-for(let i=0;i<rgb.length;i+=4) {
-    const [r,g,b]=rgb.subarray(i,i+3)
-    const ink=Math.min(1,Math.max(0,(b-r-5)/68))
-    const v=(r*.56+g*.36+b*.08)/245
-    const tint=[255*v**1.25,63*v**2,69*v**1.65]
-    for(let j=0;j<3;j++) rgb[i+j]=Math.min(255,Math.round(tint[j]*(1-ink)+rgb[i+j]*ink))
-}
-const dart=(name,x,y,angle,sx,sy,red=false)=>`<g id="${name}" transform="translate(${x} ${y}) rotate(${angle}) scale(${sx} ${sy}) rotate(46) translate(-654 -3)"><use xlink:href="#${red?'team-red':'menu-plane'}"/></g>`
+const originalDart=PNG.sync.read(plane)
+if (originalDart.width!==680 || originalDart.height!==589) throw Error('Menu plane changed')
+const dart=(name,x,y,angle,sx,sy)=>`<g id="${name}" transform="translate(${x} ${y}) rotate(${angle}) scale(${sx} ${sy}) rotate(46) translate(-654 -3)"><use xlink:href="#menu-plane"/></g>`
 function sheet(key,w,h,make){
     const data=read('sources/'+key+'.png')
     const base=read('sources/'+key+'Base.png')
     const img=(name,src,x,y)=>`<image id="${name}" width="${x}" height="${y}" xlink:href="${png(src)}"/>`
-    let defs=img('approved',data,w,h)+img('clean',base,w,h)+img('menu-plane',plane,680,589)+img('team-red',PNG.sync.write(colored),680,589)
+    let defs=img('approved',data,w,h)+img('clean',base,w,h)+img('menu-plane',plane,680,589)
     function clip(name,d,src='clean',transform=''){
         if (['gold','vortex','flight-path','indigo','torn-hole','plane-hole','whiteout','fire-gap'].includes(name)){
             defs+=`<mask id="mask-${name}" maskUnits="userSpaceOnUse" x="0" y="0" width="${w}" height="${h}"><path fill="white" d="${d}"/>${[3,6,10,16,26,36,50].map(b=>`<path stroke="#fff" stroke-opacity=".22" stroke-width="${b}" stroke-linejoin="round" fill="none" d="${d}"/>`).join('')}</mask>`
@@ -72,13 +63,13 @@ ${layers.join('\n')}
 
 sheet('PilotBanners',1374,1145,clip=>[
     clip('torn-hole','M208 234L249 216L309 222L357 206L387 210L411 228L483 212L477 302L407 312L359 339L241 317Z'),
-    dart('snack',477,271,4.7,.335,.208,true),
+    dart('snack',477,271,4.7,.335,.208),
     clip('muzzle','M219 213L268 178L350 190L352 218Q342 244 312 231Q279 258 249 225L217 252Z'),
     clip('paw','M297 335C297 304 334 287 355 312Q367 323 346 342L310 349Z'),
     clip('flight-path','M111 478L358 474L352 560L266 612L169 610L111 563Z'),
     dart('escaping',347,514,-7,.321,.194),
     clip('crash','M114 611L201 590L359 611L428 706L318 710L205 705L120 695Z'),
-    dart('target',354,671,9,.284,.15,true),
+    dart('target',354,671,9,.284,.15),
     clip('ice-over-wing','M297 695L329 624L375 562L503 468L556 468L471 640Z'),
     clip('vortex','M217 913L339 887L441 850L571 845L530 908L430 996L334 1047L230 998Z'),
     dart('storm',557,858,-26,.399,.314),
@@ -95,7 +86,7 @@ const stamps=sheet('Stamps',1536,1024,clip=>[
     clip('goggles',specs,'approved'),
     clip('indigo','M848 681L1009 615L1156 542L1191 552L1211 739L1211 830L1102 884L971 911L887 873Z'),
     clip('point-behind','M938 890L951 842L1001 823Z','approved'),
-    dart('ice-target',1185,762,-1,.495,.381,true),
+    dart('ice-target',1185,762,-1,.495,.381),
     clip('puncture',pick,'approved'),
     clip('shard','M964 696L983 706L987 735Z','approved')
 ])
@@ -104,11 +95,11 @@ sheet('MiniProfiles',1777,885,(clip,add)=>{
     add('stamps-finished',stamps,1536,1024)
     return [
         clip('plane-hole','M123 402L157 392L178 386L216 384L233 391L228 422L175 427L139 440L123 428Z'),
-        dart('snack-bite',228,412,2,.156,.112,true),
+        dart('snack-bite',228,412,2,.156,.112),
         clip('cheeks','M99 386L125 354L159 349L174 368L186 383Q183 401 159 394Q142 414 121 391Z'),
         clip('grip','M154 447Q156 425 181 431Q198 439 177 455L153 457Z'),
         clip('whiteout','M615 438L624 411L672 394L721 413L728 456L624 458Z'),
-        dart('crushed',688,433,5,.111,.083,true),
+        dart('crushed',688,433,5,.111,.083),
         clip('impact','M669 446L717 368L773 325L807 314L776 378Z'),
         clip('stamp-base','M1035 393Q1038 354 1078 343Q1123 342 1132 391Q1120 438 1081 438Q1037 436 1035 393Z'),
         clip('ice-pick','M1028 580A166 166 0 1 1 1027.9 580Z','stamps-finished','translate(1081 389) scale(.224) translate(-1028 -746)'),

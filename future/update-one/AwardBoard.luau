@@ -190,14 +190,34 @@ local function careerCard(card,row,awards,word,earned)
     requirement(row.stat and 188 or 242,row.task,row.key,row.goal)
     if row.stat then requirement(303,row.feat,row.stat,row.times) end
 end
+local book=require(root.Trial.PilotCollection)
+local function prizeArt(card,row,w,y)
+    local order=row.albumPrizes
+    local scale=math.min((w-46)/(if #order==2 then 395 elseif order[1]:sub(1,5)=="card_" then 330 else 210),1.12)
+    local cw=if order[1]:sub(1,5)=="card_" then 230 else 98
+    local left=(w-(cw+(#order-1)*80+94)*scale)*.5
+    for i,suffix in order do
+        local width=if i==1 then cw else 78
+        local height=if width>100 then width/4 else width
+        Card.sprite(card,"AwardArt"..i,book.displays[suffix],left,y-height*.5*scale,width*scale,height*scale)
+        left+=(width+2)*scale
+    end
+    local image=A.hangarShelf.chestPrints[row.bonus.chest].half.image
+    UI.image(card,"Chest",image,left+8*scale,y-38*scale,84*scale,76*scale,-4)
+end
 local function bonusCard(card,row,awards,word,earned)
     local chest=row.bonus.chest
     local icon=chest and A.hangarShelf.chestPrints[chest].half.image or A.shop.iconPaperPile
     word(card,row.title,35,45,436,61,54,nil,earned and green or blue)
+    if row.albumPrizes then
+        prizeArt(card,row,508,141)
+        word(card,book.prizeNames(row).." + "..goals.bonusText(row),31,185,446,41,35,nil,blue)
+    else
     local tab=require(script.Parent.PilotCard).paper(card,"Bonus","ticket",51,110,405,106)
     tab.ImageColor3=Color3.fromHex("FFDB76")
     UI.image(tab,"Prize",icon,24,16,79,74,-5).ScaleType=Enum.ScaleType.Fit
     word(tab,"+ "..goals.bonusText(row),106,14,274,78,43,nil,Color3.fromHex("503013"))
+    end
     if earned then
         word(card,"Reward collected!",32,230,440,73,45,nil,green)
         return
@@ -241,13 +261,18 @@ local function drawRow(holder,group,awards,word,strip,seen,wear,dev,unseen,open)
             if row.look then lookCard(card,row,awards,word,strip,earned,open)
             elseif row.bonus then bonusCard(card,row,awards,word,earned) else careerCard(card,row,awards,word,earned) end
         else
+            if row.albumPrizes then
+                prizeArt(card,row,w,91)
+                word(card,"+ "..goals.bonusText(row),18,138,w-36,35,31,nil,green)
+            else
             local symbol=UI.image(card,"Illustration",art[index] or A.results.goldStar,w/2-56,48,112,106,-7)
             symbol.ScaleType=Enum.ScaleType.Fit
             if mystery then
                 symbol.ImageColor3=Color3.fromHex("203365")
                 word(card,"?",w/2-32,63,64,76,68,nil,cream)
             end
-            word(card,row.title,22,158,w-44,54,47,nil,earned and green or blue)
+            end
+            word(card,row.title,22,row.albumPrizes and 174 or 158,w-44,row.albumPrizes and 45 or 54,44,nil,earned and green or blue)
             word(card,mystery and row.hint or row.task,21,217,w-42,49,38)
             if mystery then
                 local fraction=math.min(1,(awards.counts[row.key] or 0)/row.goal)
@@ -269,7 +294,7 @@ local function drawRow(holder,group,awards,word,strip,seen,wear,dev,unseen,open)
         end
         if earned then
             if not dev and not seen[row.id] then
-                if not career then word(card,"New!",w-97,54,70,48,35,nil,green) end
+                if not career and not row.albumPrizes then word(card,"New!",w-97,54,70,48,35,nil,green) end
                 table.insert(unseen,row.id)
             end
             local x,y,bw,bh=26,285,w-52,81

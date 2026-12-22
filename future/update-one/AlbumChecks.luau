@@ -25,7 +25,7 @@ return function()
     local collectibles={[title]=true}
     for _,list in {book.cards,book.stamps} do
         for _,item in list do
-            if item.goal then earned[item.id]=true else collectibles[item.id]=true end
+            if item.goal or item.discovery then earned[item.discovery or item.id]=true else collectibles[item.id]=true end
         end
     end
     all.extensions={collectibles=collectibles,awards={counts={},earned=earned,wear=""}}

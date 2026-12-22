@@ -24,7 +24,7 @@ end
 function Card.sprite(parent,id,style,x,y,w,h,angle)
     local pic=Card.image(parent,id,Card.path..style.file..".png",x,y,w,h,angle)
     -- Local Studio content is scaled to a 1024-pixel long edge.
-    local ratio=if style.file:sub(1,6)=="Banner" then 1
+    local ratio=if style.file=="Weather" or style.file:sub(1,6)=="Banner" then 1
         else 1024/((style.file=="Toybox" or style.file=="Paper") and 1254 or 1448)
     pic.ImageRectOffset=Vector2.new(style.x,style.y)*ratio
     pic.ImageRectSize=Vector2.new(style.w,style.h)*ratio
@@ -185,6 +185,10 @@ function Card.draw(parent,p,x,y,w,h,compact)
     -- paper grow into the illustration before reducing the lettering.
     local extra=math.clamp((length-9)/11,0,1)
     local left=.304-extra*.034
+    local theme=Collection.cards[ca or 1]
+    if theme and theme.discovery then
+        left=if theme.key=="snack" then .35 elseif theme.key=="cold" then .36 else .411
+    end
     local diameter=h*(.815-.10*extra)
     local right=stamp and (.967-diameter/w) or .95
     local tw,th=w*(right-left),h*(compact and .79 or .738)

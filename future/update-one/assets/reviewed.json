@@ -489,12 +489,12 @@
     "Achievements, profile, album, practice identity, prestige and rank presentation": {
       "client/AwardBoard": [
         null,
-        "0efc24741ddb347b799e1dc2663c2549c2dada5c9d026a02c3a8ef2bd54bdb46",
+        "6254778dd2baf6412e8d20b9ffc8c57e4794795a5a9538963394a16e1b70919c",
         "ModuleScript"
       ],
       "client/AwardNotice": [
         null,
-        "c96ba31408c64ccb60ed2221ce1b7364b2d3e685c04bea748de68b15febc8c5b",
+        "75031a53f235d4e9244251d1a2d9f221c48bf0cc3e21f9a929bbbde571e74b41",
         "ModuleScript"
       ],
       "client/BadgeShelf": [
@@ -509,7 +509,7 @@
       ],
       "client/PilotAlbum": [
         null,
-        "50b478b08a1f3fc31573c599f43ac5e2940b8577bb2a52cc39c0a405c95836f9",
+        "07deddd4c87cc67a69d7b6aef5ed1f31fea74e9b21907fb9fd25fb5cc8021741",
         "ModuleScript"
       ],
       "client/PilotScenes": [
@@ -544,7 +544,7 @@
       ],
       "client/PilotCard": [
         null,
-        "76fd78225b620703d18e7b49d95a48a3225370241e3f7c24737f7077aaff4d72",
+        "e5e87f8768c142a05c1ce7e041f85f7a6abfb37519c6bef533a73e17a9b01de2",
         "ModuleScript"
       ]
     },
@@ -675,7 +675,7 @@
       ],
       "trial/Achievements": [
         null,
-        "47170ded1dd42f5d10eb04b19d366ac2af6233fde8e2e3b4145780811e3e626d",
+        "41887f0952e50aca9d9ecd3edc9543d0002c0a725af19dfbd7e4b74865c97282",
         "ModuleScript"
       ],
       "trial/PassCatalogue": [
@@ -700,7 +700,7 @@
       ],
       "trial/PilotCollection": [
         null,
-        "5fa43dc8dd7a5d0353f4c77cf2250b31dbfe5f96d38423cb97701f530ad23882",
+        "4026829648c21621d8523d2462fa451034c78e84dc0bea99ca51aaf3a4a1b2a7",
         "ModuleScript"
       ]
     },

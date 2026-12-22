@@ -19,7 +19,7 @@ Earn a title automatically, then choose Wear title. It appears under the pilot n
 
 The trial uses one mark for the final break. Earlier hits, fragments, ordinary collisions and the Precision Paperclip do not earn it. Thin Ice excludes natural drops, a direct brush with fixed ice, nonfatal hits, teammates and self. It changes no match scoring. Survival requires flight at the start of the hazard after the warning and no fold or departure before it clears. Returning to the desk alive is allowed. A shortened event earns nothing. Progress belongs to the lifetime record.
 
-AwardNotice.luau gets newly earned keys only after the server updates a profile. The flight slip is brief. A second queue keeps full reveals for voting or leaving the match. On phone the larger card waits for the open ballot to close. Restoring a profile or changing to the preview account must not announce historical unlocks. The [weather album studies](album/weather/README.md) are for review only. Each cosmetic would accompany its title.
+AwardNotice.luau gets newly earned keys only after the server updates a profile. The flight slip is brief. A second queue keeps full reveals for voting or leaving the match. On phone the larger card waits for the open ballot to close. Restoring a profile or changing to the preview account must not announce historical unlocks. The [weather album rewards](album/weather/README.md) use registered Roblox images in ThreeMaps. A new discovery grants its chest once. Each card and stamp checks the same permanent key as the title, even after changing the worn title. [Reward checks](WeatherRewardChecks.luau) cover both survival orders and transaction retries.
 
 ## Bonus rewards
 

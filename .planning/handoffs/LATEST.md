@@ -1,6 +1,8 @@
 # Latest FlyFightPaper handoffs
 
-START HERE for [Career set previews](handoff-2026-12-21-update-one-lane-career-previews.md).
+START HERE for [Weather album in FlightTest](handoff-2026-12-21-update-one-lane-weather-album.md).
+
+Previous [Career set previews](handoff-2026-12-21-update-one-lane-career-previews.md).
 
 Previous [ThreeMaps pre-beta refresh](handoff-2026-12-21-update-one-lane-beta-rendering.md).
 

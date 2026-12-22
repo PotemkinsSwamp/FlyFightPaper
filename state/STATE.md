@@ -2,7 +2,9 @@
 
 ## Since Alan last checked
 
-- [Career previews](../docs/playtests/2026-12-21-career-previews.md) are in the achievement journal. Review Paper Slicer and Master Shredder. The pre-beta pointer changes since the Hangar Range checkpoint are still separate.
+- [Weather rewards](../future/update-one/album/weather/README.md) use approved Roblox art in ThreeMaps. [Fresh Play checks](../docs/playtests/2026-12-21-weather-album.md) passed with the preview files removed.
+
+- [Career previews](../docs/playtests/2026-12-21-career-previews.md) are in the achievement journal. Review Paper Slicer and Master Shredder. The next pre-beta sync needs the newer mouse, camera, flight and test-account payout fixes.
 
 - [Flight Lab now has Top Pilots](../docs/playtests/2026-12-21-beta-rendering.md#flight-lab-leaderboard-and-music-follow-up). ThreeMaps includes the tutorial playlist and the three Hangar Range songs.
 

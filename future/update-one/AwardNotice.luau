@@ -59,7 +59,9 @@ return function()
         Card.ink(paper,"Title",row.title,117,small and 56 or 46,413,small and 78 or 59,small and 60 or 50,UI.INK)
         if not small then
             local text=row.bonus and ("+ "..goals.bonusText(row)) or row.task
-            if row.fold then text=row.item.." skin + "..row.fold.." fold effect!"
+            if row.albumPrizes then
+                text=require(root.Trial.PilotCollection).prizeNames(row).." + "..goals.bonusText(row)
+            elseif row.fold then text=row.item.." skin + "..row.fold.." fold effect!"
             elseif row.look then text=row.item.." "..string.lower(row.place).." unlocked!"
             elseif row.prize then text=UI.commas(row.goal).." "..string.lower(text) end
             Card.ink(paper,"Detail",text,112,102,417,39,31,blue)
