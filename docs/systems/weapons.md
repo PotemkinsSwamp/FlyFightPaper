@@ -172,7 +172,7 @@ attackers can each have two; this is not a global target shield.
 | `src/shared/Balance.luau` | Live balance: the Configs entry `balance` changes listed numbers between half and double, from the next match on. `tests/unit/Balance.spec.luau` |
 
 ## Tuning numbers
-**Weapon test (2026-12-21, Alan: "use like the bots to check for balancing"; written, not run yet).** `python tools/weapon_test.py one-gun 4` plays muted
+**Weapon test (2026-12-21, Alan: "use like the bots to check for balancing"; written, never run: how to test guns and plane builds together is being decided with him first).** `python tools/weapon_test.py one-gun 4` plays muted
 matches in the open First Fold Studio where every bot has the same skill and the same plane, and only the guns differ; it prints how often each gun wins its duels. `--balance`
 puts numbers on trial without touching the game's own. Studio only: the workspace attributes `DevBotBuilds` (`BotService`) and `DevBalance` (`RoundRuntime`).
 
