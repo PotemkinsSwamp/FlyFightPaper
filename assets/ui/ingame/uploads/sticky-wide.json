@@ -1,0 +1,24 @@
+{
+  "path": "operations/37a5d521-b15c-4a16-a77f-69aeb668604a",
+  "operationId": "37a5d521-b15c-4a16-a77f-69aeb668604a",
+  "done": true,
+  "response": {
+    "path": "assets/91429942593722",
+    "revisionId": "1",
+    "revisionCreateTime": "2026-11-11T20:35:28.421Z",
+    "assetId": "91429942593722",
+    "displayName": "FlyFightPaper ingame sticky-wide",
+    "description": "Retained FlyFightPaper classroom art, resized to a shared 1024-pixel atlas.",
+    "assetType": "Image",
+    "creationContext": {
+      "creator": {
+        "userId": "52064999"
+      }
+    },
+    "moderationResult": {
+      "moderationState": "Reviewing"
+    },
+    "state": "Active",
+    "isPublished": true
+  }
+}

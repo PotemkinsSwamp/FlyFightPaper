@@ -36,6 +36,15 @@ what looks bad.
 - Bugs: after leaving the Hangar Range, its note ("The Range - note 1 of 7") stays on the main menu; in the Range the
   Menu strip couldn't be clicked and the view looked zoomed out (check whether try 2's Range change did it); the FFA
   strip was missing at the desk until launch (try 2's practice check; the plane likely keeps `Practice` after the Range).
+## Third look (2026-11-09 night to 2026-11-10): Alan on try 3
+- The rest of try 3 was fine; his notes were all about the stats papers.
+- Hangar: the trimmed paper left empty space on the right; make the rows proportionally bigger, centred between the tape
+  and the paper's bottom, cut the paper to fit, centre it with the Customize button. Then: the tape wasn't centred on
+  the paper ("that looks bad").
+- Customize: I made the paper much bigger and shrank the stats. "I literally said to make the piece of paper larger";
+  the words, boxes and numbers were never the problem. Keep them their original size, grow the paper only a little so
+  they fit, written on the lines, and move it down near Save loadout.
+- After the fixes (2026-11-10): "Those two images look better now. I'd say they're good."
 
 ## What changed because of it
 - Ruling in [the text style decision](../decisions/2026-11-08-text-style-crayon.md): keep the pictures exactly, fix the
