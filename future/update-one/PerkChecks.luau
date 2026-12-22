@@ -37,6 +37,13 @@ return function()
         end
         attach()
         flight.markPaid(holder.Data,"pencil")
+        local function verifyBalances()
+            local available=flight.tokenBalance(holder.Data)
+            local wallet=flight.describe(holder.Data).tokens
+            assert(available.part==wallet.part and available.gear==wallet.gear)
+            assert(available.items==nil and available.kept==nil)
+        end
+        verifyBalances()
         local function apply(kind,item,refusal,rev)
             local p=holder.Data
             local t=p.extensions.flightTest
@@ -54,6 +61,7 @@ return function()
                 assert(service:apply(account,request).replayed)
                 assert(holder.Data.paperMilli==p.paperMilli-cost)
             end
+            verifyBalances()
         end
         apply("hold")
         assert(holder.Data.presets[5].name=="Glider" and holder.Data.presets[5].loadout.wings=="wings_0")

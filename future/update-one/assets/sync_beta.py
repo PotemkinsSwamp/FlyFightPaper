@@ -227,13 +227,14 @@ def journal_sources():
 
 def token_button(text):
     """Route the existing parts binder to the shared FlightTest wallet."""
-    if 'Board.hangarTokens(ctx)' in text:
-        return text
-    start=text.index('local title = image(content, "TitleTape"')
+    start=text.index('local playerPilot = Players.LocalPlayer' if 'Board.hangarTokens(ctx)' in text
+                     else 'local title = image(content, "TitleTape"')
     end=text.index('-- Your Paper,',start)
     return one(text,text[start:end],'''local playerPilot = Players.LocalPlayer
+    local kind=state.slot=="weapons" and "gear" or "part"
+    local balance=ctx.profile and ctx.profile.tokenBalance
     local tokens = not ctx.classes and not ctx.range and not ctx.dev and not playerPilot:GetAttribute("InMatch")
-        and (playerPilot:GetAttribute("Prestige") or 0) >= 1
+        and balance and (balance[kind] or 0)>0
     local width = tokens and 610 or 900
     local title = image(content, "TitleTape", Assets.ingame.tapeLabel, 400, tokens and 37 or 21, width, tokens and 85 or 123)
     PaperUI.loud(words(title, "Label", ctx.classes and "Skins & trails" or ctx.range and "Range Customize" or "Customize",
@@ -244,7 +245,6 @@ def token_button(text):
             Board.hangarTokens(ctx)
         end,50)
         b.Label.Position,b.Label.Size=UDim2.fromOffset(96,0),UDim2.fromOffset(229,119)
-        local kind=state.slot=="weapons" and "gear" or "part"
         local old=b:FindFirstChild("Coin")
         if not old or old:GetAttribute("Kind")~=kind then
             if old then old:Destroy() end
@@ -269,6 +269,14 @@ def career_pages(raw):
         name=short(dest)
         if name in pages:
             updated=pages[name]
+        elif name=='server/RoundRuntime':
+            anchor='self.profileView:FireClient(player,{paper='
+            replacement='self.profileView:FireClient(player,{tokenBalance=require(Root.Trial.FlightEconomy).tokenBalance(profile),paper='
+            updated=entry.text if replacement in entry.text else one(entry.text,anchor,replacement)
+        elif name=='client/Hangar':
+            anchor='newProfile.ownership, newProfile.looks, newProfile.foldSet'
+            replacement='newProfile.tokenBalance, '+anchor
+            updated=entry.text if replacement in entry.text else one(entry.text,anchor,replacement)
         elif name=='server/ProfileService':
             # A deliberate save supersedes a shelved recipe, even if the
             # player explicitly saved the temporary starter configuration.

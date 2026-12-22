@@ -167,9 +167,15 @@ function Progress.respec(p)
     log.direct={}
     return true
 end
+-- Small enough for ordinary hangar refreshes. Keep full purchase history
+-- and the reset quote on the server until the journal actually opens.
+function Progress.tokenBalance(p)
+    return {part=balance(p,"part"),gear=balance(p,"gear")}
+end
 function Progress.wallet(p)
-    local wallet={part=balance(p,"part"),gear=balance(p,"gear"),items={},saved=0,parked={},used=0,
-        pending=p.refolds~=nil and next(p.refolds)~=nil}
+    local wallet=Progress.tokenBalance(p)
+    wallet.items,wallet.saved,wallet.parked,wallet.used={},0,{},0
+    wallet.pending=p.refolds~=nil and next(p.refolds)~=nil
     local after
     if p.tokens and next(p.tokens.kept) then
         after,wallet.parked=afterReset(p)

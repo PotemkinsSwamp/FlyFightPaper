@@ -270,10 +270,10 @@ local function tokenArt(p,kind,x,y,d,locked)
         if locked then im.ImageTransparency=.48 end
     end
     if gear then
-        mark(A.weapons.crayon,.55,90)
-        mark(A.weapons.pencil,.6,0)
+        mark(A.weapons.crayon,.46,90)
+        mark(A.weapons.pencil,.48,0)
     else
-        mark(A.mainmenu.plane,.63,-9)
+        mark(A.mainmenu.plane,.48,-9)
     end
     if not locked and d>=100 then
         fit(coin,"Foil",A.results.goldStar,d*.695,d*.67,d*.263,d*.263,9)
@@ -638,8 +638,8 @@ function B.draw(parent,state,selected,go,word,strip,note,exampleRank)
         local medal=frame(left,"Frame sample",246,113,220,220)
         Medal.draw(medal,state.level,n,1)
         label(left,Medal.label(n),39,351,634,53,44)
-        if Ladder.tokens[n] and state.tokens and state.flight then
-            local kind=Ladder.tokens[n]
+        local kind=Ladder.tokens[n]
+        if kind and state.tokens and state.flight and state.tokens[kind]>0 then
             local b=J.button(left,kind=="gear" and "Gear tokens" or "Part tokens",190,425,314,95,"green",function() go(11,{kind=kind}) end)
             tokenArt(left,kind,137,468,91)
             b.Name="View tokens"
@@ -670,12 +670,12 @@ function B.draw(parent,state,selected,go,word,strip,note,exampleRank)
 
     J.top(parent,go,"Level "..state.level.."   ·   Prestige "..rank)
     J.header(frame(parent,"Heading",167,134,1586,126),"Pilot milestones","Prestige rewards",0)
-    if state.tokens and state.flight then
+    if state.tokens and state.flight and (state.tokens.used>0 or state.tokens.part+state.tokens.gear>0) then
         local amount=state.tokens.gear+state.tokens.part
-        local button=J.button(parent,"Tokens ("..amount..")",1434,169,295,104,"green",function()
+        local button=J.button(parent,amount>0 and "Tokens ("..amount..")" or "My unlocks",1434,169,295,104,"green",function()
             go(11,{})
         end)
-        button.Name="Tokens"
+        button.Name=amount>0 and "Tokens" or "My unlocks"
     end
     local mid=532
     local function center(n) return 313+(n-1)*145 end

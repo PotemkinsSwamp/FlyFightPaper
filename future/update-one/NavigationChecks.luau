@@ -183,14 +183,23 @@ tap("Titles","Award_wings") row(1)
 tap("My profile","Rank badges")
 tap("Prestige","How to Prestige")
 journal("Prestige")
-tap("Tokens","Part tokens")
-tap("Part tokens","Filter_body")
-for _,name in {"body","nose","wings","tail","boost"} do tap("Filter_"..name,"Filter_body") end
-tap("Token wallet","Gear tokens")
-tap("Gear tokens","Filter_heavy")
-for _,name in {"light","medium","heavy"} do tap("Filter_"..name,"Filter_heavy") end
-tap("Token wallet","Back to board")
-tap("Back to board","How to Prestige")
+local balance=game.ReplicatedStorage.FlyFightPaper.Trial.Preview:InvokeServer("read").tokens
+if balance.part+balance.gear>0 then
+    tap("Tokens","Part tokens")
+    tap("Part tokens","Filter_body")
+    for _,name in {"body","nose","wings","tail","boost"} do tap("Filter_"..name,"Filter_body") end
+    tap("Token wallet","Gear tokens")
+    tap("Gear tokens","Filter_heavy")
+    for _,name in {"light","medium","heavy"} do tap("Filter_"..name,"Filter_heavy") end
+    tap("Token wallet","Back to board")
+    tap("Back to board","How to Prestige")
+else
+    assert(not gui.MyProfile.Cover:FindFirstChild("Tokens",true),"Empty token button")
+    if balance.used>0 then
+        tap("My unlocks","Reset tokens")
+        tap("Back to board","How to Prestige")
+    end
+end
 tap("How to Prestige","Back to board")
 tap("My profile","Rank badges")
 tap("Level rewards","Earlier")

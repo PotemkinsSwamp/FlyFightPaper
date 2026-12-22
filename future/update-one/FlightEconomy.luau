@@ -29,6 +29,10 @@ local function extract(p,t)
     for key in v.statistics do v.statistics[key]=p.statistics[key] or t.extra[key] or 0 end
     return v
 end
+function E.tokenBalance(p)
+    local t=ledger(p)
+    return P.tokenBalance({prestige=p.prestige or 0,tokens=t and t.tokens})
+end
 function E.describe(p)
     local t=ledger(p) or ensure({xpMilli=p.xpMilli})
     local state=P.describe(extract(p,t))

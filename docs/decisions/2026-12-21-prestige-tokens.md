@@ -15,3 +15,5 @@ Alan chose a [full respec](../../future/update-one/PRESTIGE-PLAN.md#reset-tokens
 ## Wallet design
 
 Alan rejected a single list of every purchase. The [FlightTest wallet](../../future/update-one/PRESTIGE-PLAN.md#permanent-unlock-tokens) keeps the grants visible and opens the relevant category from Customize. Keep ordinary weapon clicks for equipping.
+
+Alan wants the Tokens shortcut hidden when no token can be spent. Keep the centered plane and crossed weapons inside the inner rim. See the [wallet](../../future/update-one/PRESTIGE-PLAN.md#permanent-unlock-tokens) for the separate reset route.
