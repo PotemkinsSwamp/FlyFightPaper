@@ -123,9 +123,9 @@ read from the folds the match already counts; numbers in `gameplay.rounds.challe
 then the microphones are Roblox's own, not the game's. Heard live by two phones in one match the same night, version 2392. Not yet tried live: Mute, Mute all, teams, a folded enemy. Who hears whom is Alan's table ([plan, piece 1](../plan/PLAYER-INTERACTION-PLAN.md#1-voice-who-hears-whom)).
 - The server keeps each microphone's list of who may hear it (`VoiceService`), so a muted player's voice never reaches you. Everyone is equally loud:
   Roblox's own voice fades with distance, and the desks are far apart. At the main menu and in training nobody hears you and you hear nobody.
-- After a fold in a team round the two hear each other for 5 s, each only if the one speaking said yes. The question comes once a visit until it is
-  answered, at the desk in a team round, from the second match on (the first has the match tips). The answer is the `enemyVoice` setting,
-  also in Settings > Sound.
+- After a fold in a team round the two hear each other for 5 s, unless the one speaking switched it off: **Enemies hear me** in
+  Settings > Sound (`enemyVoice`), on from the start. The pop-up that asked is gone (Alan 2026-12-22: it came up about 2 minutes into a match and made no
+  sense to him; in Free-for-all everyone hears everyone, unasked).
 - **Mute** (under a clicked name) and **Mute all** are on the scoreboard only, which opens between matches too: not on the report card, which just shows who did what (Alan 2026-12-16). Both last until you leave the game. Bots have Mute too, or
   it would show who is a bot. Without voice chat on, none of these buttons show, and you hear nobody: never a voice you can't mute. The game asks Roblox
   whether you have voice when you join, then every 30 s until it is a yes (checked in Play 2026-12-16: the buttons came back by themselves with the scoreboard open).
@@ -134,7 +134,7 @@ then the microphones are Roblox's own, not the game's. Heard live by two phones 
 - The place needs `VoiceChatService.UseAudioApi` and `EnableDefaultVoice` on (both project files set them): Roblox puts a microphone under each player it lets talk, and
   its own playing of them, which fades with distance, hangs on a Character, which no player here has. Never give players one without looking at this. It also needs voice chat switched on in the game's
   own settings (Communication).
-- Counted as "Voice": can talk, enemies yes or no, muted one, muted all.
+- Counted as "Voice": can talk, muted one, muted all; the switch as `SettingChanged`.
 
 ## Reactions
 A fold gives each of the two one crayon drawing to send the other (Alan 2026-12-16, [the plan](../plan/PLAYER-INTERACTION-PLAN.md) piece 5): angry, laughing, crying,

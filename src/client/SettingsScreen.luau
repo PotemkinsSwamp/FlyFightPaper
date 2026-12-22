@@ -356,6 +356,7 @@ function SettingsScreen.new(playerGui, api)
 		settings.aimGuide = settings.aimGuide ~= false
 		settings.launchThrow = settings.launchThrow ~= false
 		settings.reactMenu = settings.reactMenu ~= false
+		settings.enemyVoice = settings.enemyVoice ~= false
 		voiceOnly.Visible = player:GetAttribute("VoiceOn") == true
 		for _, fn in refresh do fn() end
 	end

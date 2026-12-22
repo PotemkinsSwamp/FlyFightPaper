@@ -1,6 +1,6 @@
 -- Who hears whose microphone (Alan 2026-12-16, docs/plan/PLAYER-INTERACTION-PLAN.md piece 1). Free-for-all and the break:
--- everyone in the match. A team round: your own team, and an enemy for 5 s after one of you folds the other, if the one
--- speaking said yes to that (asked once, the enemyVoice setting). Nobody hears a pilot they muted, or anybody at all while
+-- everyone in the match. A team round: your own team, and an enemy for 5 s after one of you folds the other, unless the one
+-- speaking switched that off (Settings > Sound, the enemyVoice setting; no question: Alan 2026-12-22). Nobody hears a pilot they muted, or anybody at all while
 -- they have no Mute button (the VoiceOn attribute lights those). Roblox carries the sound
 -- and decides who may talk at all; the game only says who may hear each microphone (its access list). The client plays
 -- them (src/client/VoiceOut.luau). The microphones are Roblox's own, one under each player it lets talk: the place must have
@@ -13,7 +13,7 @@ Voice.__index = Voice
 local FOLD_SECONDS = 5
 Voice.ASK_AGAIN_SECONDS = 30 -- Roblox said no or didn't answer: voice can be switched on mid-visit
 
--- One microphone, one pair of ears. speaker and listener: { here (in the match), team, enemies (their yes), buttons (has Mute) }.
+-- One microphone, one pair of ears. speaker and listener: { here (in the match), team, enemies (not switched off), buttons (has Mute) }.
 function Voice.hears(speaker, listener, teamRound, folded, muted)
 	if muted or not listener.buttons or not speaker.here or not listener.here then return false end
 	if not teamRound or speaker.team ~= nil and speaker.team == listener.team then return true end

@@ -118,13 +118,6 @@ function Runtime.new(flight,combat,bots,profiles,commerce)
     self.voice:mute(player,value.id,value.on==true)
     if value.on==true then pcall(Telemetry.event,player,"Voice",1,"Step - "..(value.id=="all" and "muted all" or "muted one")) end
    end
-  elseif action=="enemyVoice" and type(value)=="boolean" then -- the question's answer, kept with the settings
-   local profile=self.profiles:view(player)
-   if profile then
-    local settings=Schema.copy(profile.settings);settings.enemyVoice=value
-    self.hangar:handle(player,"settings",settings)
-    pcall(Telemetry.event,player,"Voice",1,"Step - enemies "..(value and "yes" or "no"))
-   end
   elseif action=="doubleMatch" then self:doubleMatch(player)
   elseif action=="beginnerChoice" then self.matchmaking:beginnerChoice(player,value) -- (the friend message: client BeginnerMatch)
   elseif action=="devBeginnerOffer" and Run:IsStudio() and player:GetAttribute("Dev")==true then player:SetAttribute("BeginnerOffer",player.UserId)
@@ -976,8 +969,7 @@ function Runtime:devLose(player,said)
   me.devLose=nil
  end)
 end
--- Who hears whom right now (VoiceService), and the question, once a visit, to whoever hasn't answered it yet: at the desk in
--- a team round (the only place the answer matters), after their first match (the first one's desk has the match tips).
+-- Who hears whom right now (VoiceService).
 function Runtime:stepVoice()
  local round=self.engine.phase=="ACTIVE" and self.engine.round
  local teamRound=round and round.mode~="FFA" or false
@@ -989,14 +981,8 @@ function Runtime:stepVoice()
   end
   local pilot=self.flight.pilots[player]
   local profile=self.profiles:view(player)
-  local yes=profile and profile.settings.enemyVoice
-  people[player]={here=self.joined[player]==true and not (pilot and pilot.practice) and not self.flight.tutorialRoom,team=pilot and pilot.team,enemies=yes,
+  people[player]={here=self.joined[player]==true and not (pilot and pilot.practice) and not self.flight.tutorialRoom,team=pilot and pilot.team,enemies=profile~=nil and profile.settings.enemyVoice~=false, -- (on unless switched off in Settings > Sound: Alan 2026-12-22, no pop-up)
    buttons=player:GetAttribute("VoiceOn")==true}
-  if teamRound and profile and yes==nil and profile.qualification.count>0 and pilot and pilot.identity and pilot.model:GetAttribute("State")=="DESK"
-   and player:GetAttribute("VoiceOn") and not player:GetAttribute("VoiceAsked") then
-   player:SetAttribute("VoiceAsked",true)
-   self:tell(pilot.id,{kind="voiceAsk"})
-  end
  end
  self.voice:step(people,teamRound,os.clock())
 end
