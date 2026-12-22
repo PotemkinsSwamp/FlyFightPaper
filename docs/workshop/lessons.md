@@ -2629,6 +2629,12 @@ Back to [HOME](../HOME.md)
 - **Look in `assets/ui/*/ready` on one contact sheet before asking for new art** (2026-12-16): the desk menu's strips have no pins, the Hangar's white label takes any tint, and the pins are pictures of their own.
 - **Unity's editor leaves a picture unpacked when its sides aren't 2, 4, 8 ...** (2026-12-21): asked for a packed picture with smaller copies, it kept every other size plain, four times as big, and said nothing. That cost
   1.5 GB. The Steam game's picture maker now packs each smaller copy by itself and widens a side by 1 to 3 dots so it divides by 4. Add up the finished files by size and kind after making them.
+- **Play the new parts by hand even when every test is green** (2026-12-21, Steam): the button test had pressed everything in the Pilot album and found nothing wrong, while your own card was missing from the page made to show it, because
+  a 3D window was drawn over it. A test sees that a button does something, not that the picture is right: open each page and say what it is for, then look for that thing.
+- **Heavy jobs beside a timing test make its failures worthless** (2026-12-21): three of my own jobs plus another project's took all 16 cores, the games ran at a third of their speed, and shop, keys and lessons all "failed". Look at the
+  processor first, run one track, and count only what fails alone.
+- **A test place's settings come along with its scripts** (2026-12-21, Steam): Codex's Update 1 place has buying switched off (`mode` "mock" in its Commerce settings). Joined into the Steam game, the shop took the payment and gave
+  nothing. A whole day of rule tests stayed green; the shop test that buys one of everything caught it. After joining a test place, compare its settings files with the real game's, and let the pack maker refuse what must never ship.
 - **Prove an alarm rings before trusting its silence** (2026-12-21): 1,779 pictures nothing names were taken out of the Steam game, and the game writes a line when it asks for one of them. One used picture was put aside on
   purpose first: the line came, but the script that counts errors did not count it. Fixed, then all the tests were run.
 - **Make every sentence the game can build, don't wait to press on it** (2026-12-21): the button test in Russian met one weapon whose description was still English. Putting together every "name: description" from the
