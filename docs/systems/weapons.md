@@ -49,7 +49,7 @@ with 40. Eraser damage is 30. Table data defines all six gun families.
 | Weapon | Damage | Weight | Speed (studs/s) | Fire timing |
 |---|---:|---:|---:|---|
 | Paper Pellet Gun | 2 | 2 | 1500, slowing and curving down in an arc: ~340 studs range | Hold; 0.1 s per shot; 30 shots then 1.5 s cooling |
-| Point Popper | 2.5 per lead, 14 leads | 3 | 660, ~140 studs range | One click, two pops 0.2 s apart; 1.6 s from click to click; two Poppers fire together |
+| Point Popper | 2.5 per lead, 14 leads | 3 | 660, ~140 studs range | One click, two pops 0.2 s apart; 1.4 s from click to click; two Poppers fire together |
 | Staple Burst Gun | 4.7 (14 a burst) | 2 | 1450, ~800 studs range | Hold; 3 shots, 0.09 s apart, each kicking the aim up 0.75 degrees (Recoil, below); 1.05 s between burst starts (2026-11-08: 13.3 a second like a Pellet's, was 17.5 and ~900 studs) |
 | Thumbtack Shooter | 6 close in, 3 at 300 studs, 2 at 500 | 2 | 900, ~500 studs range | One shot per click, up to 3 a second |
 | Spitball Straw | 3, and it sticks; each stuck one soaks 1 a second and makes every hit on that plane 5% harder | 1 | 600, ~350 studs range | One shot per click, up to 2 a second |

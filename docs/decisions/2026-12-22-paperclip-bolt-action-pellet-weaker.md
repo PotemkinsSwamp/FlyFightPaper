@@ -19,6 +19,7 @@
 - **After three live matches (2026-12-22, about 03:00):**
   - **Popper:** "it needs a little bit of a buff": reach 100 to **140 studs**, faster leads (500 to 660), and **14 leads of 2.5** instead of 7 of 5, so a pop
     does the same 35. In the simulation the extra leads alone changed nothing; the reach did (at 150 studs two Poppers win 64%, too many).
+  - **Popper again (about 04:10):** the reload is "a little too much, especially when you miss a lot": 1.6 to **1.4 s** from click to click.
   - **Paperclip:** 1.5 degrees of aim help was "impossible to hit" with: **2.5** (everyone's is 3). The 3.75 s reload stays: "the timing was enough".
     Checked: two of them do take turns (27 clicks, 27 shots), and shots on the ring from past 600 studs hit about 4 in 10; the rest miss because the target turned.
   - **Staples in bots' hands** "need a nerf": in the live matches bots hit with 35% of them, people with 27%. Holding the kick half as well did nothing

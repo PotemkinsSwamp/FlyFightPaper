@@ -384,7 +384,7 @@
       "per_click": true,
       "burst_count": 2,
       "burst_spacing": 0.2,
-      "burst_period": 1.6,
+      "burst_period": 1.4,
       "lifetime": 0.276,
       "homing": false,
       "projectile_radius": 0.3,

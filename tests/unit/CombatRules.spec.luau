@@ -342,7 +342,7 @@ function Spec.run()
 		assert(Rules.fanRadius(weapon,70)==0 and Rules.fanRadius(weapon,105)==1.5 and Rules.fanRadius(weapon,140)==3,"a steady rate")
 		assert(landing(10)==14 and landing(70)==14 and landing(85)==14,"every lead to about 90")
 		assert(landing(105)==8 and landing(125)==5 and landing(138)==5,"then fewer and fewer: "..landing(105).." "..landing(125).." "..landing(138))
-		near(Catalog.weaponDPS(weapon),2*35/1.6) -- (35 a pop as before, spread over more leads)
+		near(Catalog.weaponDPS(weapon),2*35/1.4) -- (35 a pop as before, spread over more leads)
 	end)
 	test("Thumbtack: steady shots, weaker with distance, falling past about 500 studs (Alan 2026-11-07)",function()
 		local weapon=catalog:get("thumbtack")
@@ -433,14 +433,14 @@ function Spec.run()
 		assert(count==14 and sum.Magnitude<1e-5)
 		model:Destroy()
 	end)
-	test("Double pop: one click, two pops 0.2 s apart, then a new click after 1.6 s; two Poppers fire together (Alan 2026-12-22)",function()
+	test("Double pop: one click, two pops 0.2 s apart, then a new click after 1.4 s; two Poppers fire together (Alan 2026-12-22)",function()
 		local service,p,model=firingFixture();p.loadout.weapon_mounts={"popper","popper",false,false};service:attach(p)
 		service.clock=0;service.trackClock=0;service.flushClock=-1;service.flight.pilots={tap=p};service.flight.byId={[p.id]=p}
 		service.worldCast=RaycastParams.new();service.worldCast.FilterType=Enum.RaycastFilterType.Include;service.worldCast.FilterDescendantsInstances={}
 		local mounts=service.info.tap.mounts
 		local now=workspace:GetServerTimeNow()
 		service:trigger(p,1,true);assert(service.totalFired==28,"both fire on the click")
-		near(math.round((mounts[1].burstNext-now)*10)/10,.2);near(math.round((mounts[1].readyAt-now)*10)/10,1.6)
+		near(math.round((mounts[1].burstNext-now)*10)/10,.2);near(math.round((mounts[1].readyAt-now)*10)/10,1.4)
 		for _,m in ipairs(mounts) do m.burstNext=0 end
 		service:step(.016);assert(service.totalFired==56,"the second pop")
 		for _,m in ipairs(mounts) do m.readyAt=0 end

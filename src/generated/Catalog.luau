@@ -527,7 +527,7 @@ return JSONTypes.map({
         }),
         [2] = JSONTypes.map({
             ["burst_count"] = 2,
-            ["burst_period"] = 1.6,
+            ["burst_period"] = 1.4,
             ["burst_spacing"] = 0.2,
             ["capacity"] = 3,
             ["class"] = "medium",
