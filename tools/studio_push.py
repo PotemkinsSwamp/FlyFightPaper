@@ -1,10 +1,23 @@
 """Copies one repo script's text into the open Studio place (Edit), byte for byte, through Studio's own MCP
 (docs/workshop/tools.md; for when Rojo's Studio plugin is disconnected):
+  python tools/studio_push.py STUDIO_ID FILE...                      src/ and tests/ files, each to its own place (23 in 12 s)
   python tools/studio_push.py STUDIO_ID FILE "Luau path of the script"
 Compile-checked (loadstring) before it is set. One at a time: two runs at once mix their text up (_G.PUSH)."""
 import base64, json, os, subprocess, sys, threading, time
 
-studio, path, target = sys.argv[1], sys.argv[2], sys.argv[3]
+ROOTS = {"src/shared/": "ReplicatedStorage.FlyFightPaper.Shared", "src/generated/": "ReplicatedStorage.FlyFightPaper.Generated",
+         "src/first/": "ReplicatedFirst.FlyFightPaper", "src/server/": "ServerScriptService.FlyFightPaper",
+         "src/client/": "StarterPlayer.StarterPlayerScripts.FlyFightPaper", "tests/": "ServerStorage.FlyFightPaperTests"}
+
+
+def place(file):
+    root = next(r for r in ROOTS if file.startswith(r))
+    parts = file[len(root):].removesuffix(".luau").removesuffix(".server").removesuffix(".client").split("/")
+    return "game." + ROOTS[root] + "".join(f'["{p}"]' for p in parts)
+
+
+studio, rest = sys.argv[1], sys.argv[2:]
+jobs = [(rest[0], rest[1])] if len(rest) == 2 and rest[1].startswith("game.") else [(f, place(f.replace("\\", "/"))) for f in rest]
 proxy = subprocess.Popen(["python", "studio_mcp_proxy.py", "cmd", "/c", r".\mcp.bat"],
                          cwd=os.path.expandvars(r"%LOCALAPPDATA%\Roblox"),
                          stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL)
@@ -45,12 +58,13 @@ def luau(code):
 
 call("initialize", {"protocolVersion": "2025-11-25", "capabilities": {}, "clientInfo": {"name": "c", "version": "1"}}, 20)
 send({"jsonrpc": "2.0", "method": "notifications/initialized"})
-data = open(path, "rb").read()
-encoded = base64.b64encode(data).decode()
-print(luau("_G.PUSH = {} return 'ok'"))
-for i in range(0, len(encoded), 48000):
-    luau(f'table.insert(_G.PUSH, "{encoded[i:i + 48000]}") return "ok"')
-print(luau(f'''
+for path, target in jobs:
+    data = open(path, "rb").read()
+    encoded = base64.b64encode(data).decode()
+    luau("_G.PUSH = {} return 'ok'")
+    for i in range(0, len(encoded), 48000):
+        luau(f'table.insert(_G.PUSH, "{encoded[i:i + 48000]}") return "ok"')
+    print(path, luau(f'''
 local text = buffer.tostring(game:GetService("EncodingService"):Base64Decode(buffer.fromstring(table.concat(_G.PUSH))))
 _G.PUSH = nil
 local f, err = loadstring(text)

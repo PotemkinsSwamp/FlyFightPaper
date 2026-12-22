@@ -16,7 +16,7 @@
 - **After his first flight (2026-12-22, about 01:40):** the Staple's kick was "just too much" while also flying: halved, from 1.5 to **0.75 degrees a
   staple**. The Pellet "shouldn't just like hit a wall and then drop vertically down": it keeps its reach (about 340 studs), damage and
   weight, but now curves down in an arc (`drag` 2.5, `drop` 500, `lifetime` 0.336). The old numbers let no ball pass 385 studs, whatever its speed.
-- **After three live matches (2026-12-22, about 03:00):**
+- **After [three live matches](../playtests/2026-12-22-three-live-matches-with-the-new-guns.md) (2026-12-22, about 03:00):**
   - **Popper:** "it needs a little bit of a buff": reach 100 to **140 studs**, faster leads (500 to 660), and **14 leads of 2.5** instead of 7 of 5, so a pop
     does the same 35. In the simulation the extra leads alone changed nothing; the reach did (at 150 studs two Poppers win 64%, too many).
   - **Popper again (about 04:10):** the reload is "a little too much, especially when you miss a lot": 1.6 to **1.4 s** from click to click.
@@ -51,6 +51,10 @@
 - No plane is far over 60%. The Popper is weak in bots' hands; the simulated people do better with it (about half). Nothing changed for it: Alan's call.
 - **The matches found a fault:** bots aimed up by their shot's fall over their own reaction time as well as its flight, so the new Pellet flew over
   everyone (2% hits). Fixed in `BotService:leadWith`; players' ring never had it. The two matches before that fix don't count.
+
+Later the same night, the new Popper (reload still 1.6 s) in three matches: Poppers 39 and 40%, 3 Staples 59% before the bots' bigger kick and 52% after
+it (one match), **3 Pellets 61 and 68%**, Paperclip + 2 Pellets 53 and 42%, Rubber Bands + Spitballs 32 and 33%. Alan stopped the matches there ("we're not going
+to redo the bot matches"). The three-Pellet plane is the one to watch in the live records; the simulation has it at 52 to 59%.
 
 ## Why
 The Paperclip had no downside: the shot is almost instant, and with 3 degrees of aim help a far plane is easier to hit than a near one. A plane
