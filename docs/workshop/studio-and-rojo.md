@@ -39,6 +39,20 @@ cd D:\FlyFightPaper; python tools/save_place.py
 Then stop Play, reopen the place and reconnect Rojo. Do not install scripts by hand. See
 [Lessons learned](lessons.md#studio-and-the-place-file) for what a rebuild can throw away.
 
+## The private test game (FFP Test)
+Made 2026-12-22 ([why](../decisions/2026-12-22-private-test-game.md)): game (universe) 10793011117, place 134748327517583,
+[its page](https://www.roblox.com/games/134748327517583). Private: Alan and people he invites. The public game is universe
+10771424231, place 132768925825316; read the id in `list_roblox_studios` before touching either window.
+- **How it was made:** File > Download a Copy in the public game's window, that file opened in an empty Studio, File >
+  Publish (a file that was never published can only make a new game). Done with computer use at Alan's ask; Studio's File
+  menu takes a real mouse only. Our `ROBLOX_API` key can't download a place (no `legacy-asset:manage`).
+- **Settings copied from the public game:** 12 players, voice, camera, HTTP, Studio access to API services, Mesh / Image
+  APIs (off in a new game; the moving skins need it). Sharing its data for Roblox's AI training is off.
+- **Different there:** its own saves (everybody starts new), no Robux products, no ads, no `balance` or `testers` config.
+- **Into the public game:** File > Publish As in the FFP Test window, pick the public game, Overwrite; then Creator
+  Dashboard > Configurations > Server management > "Restart only servers with outdated versions". Not done yet: the first
+  time, check the version number and the public game's settings before restarting servers. Each publish is Alan's go.
+
 ## Claude's test copy
 Claude tests in a copy of the place (`FlightTest.rbxlx` in its session scratchpad) so it doesn't interrupt Alan's
 Play. Build it with `save_place.py` with `PLACE` pointed at the copy, set HttpEnabled, then push changed `src/`
