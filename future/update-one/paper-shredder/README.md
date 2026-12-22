@@ -6,9 +6,9 @@ The [measured](measure.html) wing and [complete plane](full.html) use the [appro
 
 ## Full flight
 
-In Hangar > Customize > Looks, equip Paper Shredder under Skins and Paper Scraps under Trails on the same loadout. Both are Legendary. The [achievement rules](../ACHIEVEMENTS.md#career-goals) restore both rewards for Master Shredder. The all-unlocked Studio account can try the pair immediately. No developer overlay or forced trail. Ownership unlocks Cut to Pieces under Fold Effects. Equip it on any skin or take it off to return to Classic. Only the skin gets the scoring sound on credited opponent folds outside practice. The [December 22 mix](../../../docs/playtests/2026-12-19-shredder.md#december-22-fold-sound) uses the existing pool for a clack, ratchet, paper crush, two tears and a closing thud. The trail is silent.
+In Hangar > Customize > Looks, equip Paper Shredder under Skins and Paper Scraps under Trails on the same loadout. Both are Legendary. The [achievement rules](../ACHIEVEMENTS.md#career-goals) restore both rewards for Master Shredder. The all-unlocked Studio account can try the pair immediately. No developer overlay or forced trail. Ownership unlocks Cut to Pieces under Fold Effects. Equip it on any skin or take it off to return to Classic. Only the skin gets the scoring sound on credited opponent folds outside practice. The [December 22 mix](../../../docs/playtests/2026-12-19-shredder.md#december-22-fold-sound) uses a continuous drive under load and a short burst of flying scraps. The trail is silent.
 
-For a sound check, use **Dev > Sound > Replay Shredder**. This Studio-only button works at the menu or desk without a target. It auditions one complete fold even when the game starts muted, leaves other sounds alone and ignores taps until the final stop. It changes no score or loadout.
+For a sound check, use **Dev > Sound > Replay Shredder**. This Studio-only button works at the menu or desk without a target. It auditions one complete fold even when the game starts muted, leaves other sounds alone and ignores taps until the scraps clear. It changes no score or loadout.
 
 ## Looks images
 

@@ -50,14 +50,14 @@ def score_sound(name,code):
         else:
             assert code.count(anchor)==1
             code=code.replace(anchor,anchor+'\n'+block)
-    section('CUTS','local definitions={',''' -- Seconds into the source recording, then a tight fade before each cut.
- -- Jack Attack latch and ratchet, Fold It Up scrunch, paper tear, Book Kicker thud.
- shredderClack={9120795716,.91,.40,.19,start=.103,soft={0,.05},shredder=true},
- shredderTeeth={9117044099,1.06,4.65,.44,start=.306,soft={0,.05},shredder=true},
- shredderCrush={77731942021002,1.02,1.13,.212,start=.102,soft={.006,.055},shredder=true},
- shredderRip={9125724621,1.10,.56,.273,start=.068,soft={0,.05},shredder=true},
- shredderSplit={9125724621,.81,.53,.301,start=.119,soft={.008,.06},shredder=true},
- shredderStop={122025266957849,.92,.51,.223,start=.004,soft={0,.065},shredder=true},''')
+    section('CUTS','local definitions={',''' -- One drive under load, followed by an air discharge carrying the scraps.
+ -- Pro Sound Effects: gear grind, spinning steel blades, heavy gear,
+ -- pneumatic air chuff and fast sheets of typing paper.
+ shredderDrive={9116494033,.913,1.18,1.445,start=.185,soft={.001,.32},shredder=true},
+ shredderBlades={9116244733,2.02,.56,1.165,start=.56,soft={.116,.213},shredder=true},
+ shredderBite={9116221387,1.09,.855,.912,start=.59,soft={.071,.192},shredder=true},
+ shredderAir={9113059926,.955,6.55,.51,start=.166,soft={.001,.215},shredder=true},
+ shredderScraps={9120300479,1.49,4.62,.62,start=.266,soft={.013,.24},shredder=true},''')
     section('SCORE', 'local Audio={}','''local shredPitch=Random.new()
 local shredBeat,previewUntil=0,0
 local shredPreview={}
@@ -70,19 +70,19 @@ function Audio.shredder(preview)
  -- unsounded cuts, so delayed rips do not pile up behind the next one.
  shredBeat+=1
  local beat=shredBeat
- local rate=shredPitch:NextNumber(.97,1.035)
- if preview then previewUntil=os.clock()+1.62/rate end
- local function cut(name,delay,variation)
+ -- One speed change per fold keeps the drive, teeth and ejection in sync.
+ local rate=shredPitch:NextNumber(.977,1.025)
+ if preview then previewUntil=os.clock()+1.76/rate end
+ local function cut(name,delay)
   task.delay(delay/rate,function()
-   if beat==shredBeat then Audio.play(name,nil,nil,group,rate*variation) end
+   if beat==shredBeat then Audio.play(name,nil,nil,group,rate) end
   end)
  end
- Audio.play("shredderClack",nil,nil,group,rate)
- cut("shredderTeeth",.180,1)
- cut("shredderCrush",.595,1)
- cut("shredderRip",.792,shredPitch:NextNumber(.95,1.06))
- cut("shredderSplit",shredPitch:NextNumber(1.056,1.085),1)
- cut("shredderStop",1.397,1)
+ Audio.play("shredderDrive",nil,nil,group,rate)
+ cut("shredderBlades",.115)
+ cut("shredderBite",.274)
+ cut("shredderScraps",1.126)
+ cut("shredderAir",1.135)
 end''')
     return code
 
