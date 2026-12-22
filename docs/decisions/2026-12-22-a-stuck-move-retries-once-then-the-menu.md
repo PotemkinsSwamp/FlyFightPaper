@@ -25,7 +25,7 @@ because the slowest good move seen (2026-12-21) took 20. Of three moves recorded
 - A move that is only slow may answer the second try with "already teleporting" (`Enum.TeleportResult.IsTeleporting`; check the docs): keep waiting,
   it isn't a failure.
 - Once the player has left this server, nothing here can help: a hang on the other side is Roblox's own error screen.
-- Studio can't move players: test with the pretend platform and clock in `tests/unit/Matchmaking.spec.luau`; after the publish, one real join on the
-  second account shows that ordinary moves still work. Telemetry: a "RoomMove" step for the second try.
+- Studio can't move players: test with the pretend platform and clock in `tests/unit/Matchmaking.spec.luau`; after the publish, Training and back on Alan's
+  one account (two real moves, the same code) shows that ordinary moves still work. Telemetry: a "RoomMove" step for the second try.
 
 Back to [decisions](README.md)
