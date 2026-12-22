@@ -183,6 +183,12 @@ attackers can each have two; this is not a global target shield.
    `DevBotBuilds` (`BotService`) and `DevBalance` (`RoundRuntime`).
 3. **Real players:** `python tools/read_matches.py` once strangers play.
 
+The records are nearly all bots, so agreeing with them does not prove the simulated *people*: they need everything people have. Without the
+aim help the big gunships looked weak and the Paperclip fair, both wrong (2026-12-22). New behaviours can be tried before they are built: the
+fields read in `weapon_rows` that the game doesn't have (`assist_deg`, `wet`, `kick_deg`, a flutter through `fan_studs`).
+
+**Ruled 2026-12-22, not built:** [six guns change](../decisions/2026-12-22-paperclip-bolt-action-pellet-weaker.md); the table above still says today's numbers.
+
 Both tools take `--balance '{"weapons.pellet.damage":1.6}'`: numbers on trial, without touching the game's own.
 
 **Live balance (2026-12-20, Alan: a safety net for a game-breaking number between updates).** Creator Hub > Configs >
