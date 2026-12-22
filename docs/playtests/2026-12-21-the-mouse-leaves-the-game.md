@@ -64,7 +64,7 @@ first) is `.planning/mouse/2026-12-21-0342-three-games.csv`, on this PC only. Me
   pixel (`flight.aim_degrees_per_pixel`), the camera follows the aim a moment later (`ChaseCamera` `ROTATION_RESPONSE` 16), so the
   blue circle runs out from the middle on a quick move. It is drawn by the game; it is not the pointer.
 
-## 04:15 to 04:30: the slip reproduced on purpose, and what stops it (flown by Alan in Studio: "ok it works pretty good now"; not published)
+## 04:15 to 04:30: the slip reproduced on purpose, and what stops it (flown by Alan in Studio: "ok it works pretty good now"; live since version 2388, 04:36)
 With Alan's yes Claude drove his real mouse in Studio Play for a few minutes and made Windows let go on purpose (`ClipCursor(NULL)`
 from another program; `mouse_event` for the hand). It behaves exactly as in the 03:52 recording:
 - **The plane goes on steering, and Roblox reports the middle everywhere** (`GetMouseLocation`, `Mouse.X`, `InputObject.Position`).

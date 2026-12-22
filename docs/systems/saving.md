@@ -79,6 +79,8 @@ it back, and runs first on leaving, on a server move or shutdown and when the se
 - Who: `Dev` (the owner) or `profiles.isTester` (`Testers.has`: the live setting `testers`, read on the server; a fault means nobody). A tester's choice is kept on the
   real save (`settings.testAccount`, only ever written by the server) and `resumeTest` turns it on again at the next load, if they are still on the list.
 - Anything that asks whose save this is checks `entry.real` on the server, or the `TestAccount` Player attribute.
+- "The classroom is loaded" goes to the real save even while the copy is on (`ProfileRuntime:mapReady`, 2026-12-21): a save that was never
+  told holds the first reward for ever, and every one behind it ([what a tester lost](../playtests/2026-12-21-a-tester-on-an-old-mac.md)).
 - Rewards carry a `test` flag (`RoundRuntime:reward`: this round was flown on the test account). Such a reward is dropped once the
   real profile is back; an unflagged one waits for it (`RewardQueue`, `ProfileRuntime:enqueue`).
 - The real save's `seenAt` still moves with each autosave, so a crash is not "15 minutes away" (tally marks, treasure map).

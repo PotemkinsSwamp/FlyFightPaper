@@ -83,7 +83,7 @@ function Runtime.new(flight,combat,bots,profiles,commerce)
   if action=="mapReady" then
    if player:GetAttribute("ClassroomLoaded") then return end
    player:SetAttribute("ClassroomLoaded",true)
-   local entry=profiles.entries[player];if entry and entry.loaded then profiles.service:setProducerMapLoaded(entry.account,true) end
+   profiles:mapReady(player)
    self:firstJoin(player)
    return
   end

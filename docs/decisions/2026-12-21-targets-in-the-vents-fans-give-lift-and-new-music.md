@@ -1,7 +1,7 @@
 # Two hidden targets go into the vents, the vents' fans give Lift, and the music changes to the Steam game's 8-bit songs
 
 **Decided by:** Alan, 2026-12-21, late. **The targets and the Lift are built (2026-12-21, tested in
-Studio, not published). The music: songs already on Roblox, his picks by ear (below).**
+Studio; live since version 2388, 2026-12-21, 04:36). The music: songs already on Roblox, his picks by ear (below).**
 
 > "I want to move one of the targets that are in the city into the vents in like a not so noticeable spot. A reason for
 > that, eventually there will be an achievement that gives you something, and it'll be for getting all the targets in one

@@ -10,7 +10,7 @@ Play should start in seconds, not minutes.
 - **The kill feed redrew all four lines at every fold** (about 100 pieces thrown away and 100 made). Now only the new line; the others move up: 32.
 - After both, the worst second of a match averaged 10.2 ms against a usual 6.7 (one quiet run).
 - **Tried, not kept:** parking spent shots far away instead of taking them out of the world: nothing sure in a real match.
-- **Not explained yet:** the tester's old Mac dipped in later matches too, long after its skins had loaded ([note](../playtests/2026-12-21-a-tester-on-an-old-mac.md)). Its next matches on the new versions will show what is left.
+- **Not explained yet:** the tester's old Mac dipped in later matches too, long after its skins had loaded ([note](../playtests/2026-12-21-a-tester-on-an-old-mac.md)). Its next two matches, on 2388: 60, slowest second 52 (was 28 to 46).
 
 **Speed fixes 2 to 4 are live (2026-12-21, version 2360; 1,101 tests pass).** The same match flown twice on Alan's quiet PC, today's code against yesterday's (which already had the faster trails), Studio in front, top graphics, 2177x871:
 

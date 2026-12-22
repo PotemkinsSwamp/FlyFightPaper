@@ -466,6 +466,19 @@ function Spec.run()
   now+=60;assert(runtime:view(player).boosts.paperSeconds==540)
   runtime.entries[player]=nil;runtime.service:detach(entry.account)
  end)
+ test("a tester back from the test account they joined on is paid for their matches",function()
+  local runtime,player,profile,entry=liveAccount();local now=100;local before=profile.Data.paperMilli
+  runtime.service.mono=function()return now end
+  -- As on a join: the save opens before the classroom is in, and the test account is back on before it too.
+  local session=runtime.service.sessions[entry.account];session.mapLoaded=false
+  session.clock=require(Root.Shared.BoostClock).new(profile.Data.boosts,now,false)
+  assert(runtime:testAccount(player,"all"));runtime:mapReady(player);now+=10
+  assert(runtime:testAccount(player,"off"));now+=10
+  local queue=require(Server.RewardQueue).new(runtime,function()return now end,function()end)
+  queue:add(player.UserId,"match:1:earned",{kind="contribution",points=10},now);now+=10;queue:step()
+  assert(runtime:flush(entry) and profile.Data.paperMilli>before and next(queue.players)==nil)
+  runtime.entries[player]=nil;runtime.service:detach(entry.account)
+ end)
  test("leaving with the test account on saves and keeps only the real profile",function()
   local runtime,player,profile,entry,store=liveAccount();local account=entry.account
   local real=assert(Schema.copy(profile.Data))

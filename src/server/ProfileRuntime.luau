@@ -478,6 +478,13 @@ function Runtime:endTest(e)
  self.service:setProducerConnected(e.account,true)
  e.player:SetAttribute("TestAccount",nil)
 end
+-- The player's classroom is in: their 2x time may run and rewards may be paid. Said to the real save even while a tester is
+-- on the test account (its copy starts with it): else, back on the real one, the first reward waited for ever and held up
+-- all behind it (a tester, 2026-12-21: two whole matches paid nothing).
+function Runtime:mapReady(player)
+ local e=self.entries[player]
+ if e and e.loaded then self.service:setProducerMapLoaded((e.real or e).account,true) end
+end
 function Runtime:flush(e)
  while e.queue[1] do if not self:process(e) then return false end end
  return true
