@@ -2,14 +2,14 @@
 
 ★ START HERE (First Fold performance) [Startup and idle effects checked in Studio](handoff-2026-12-18-performance-lane-first-fold.md). Foreground frame rate and total memory still need a matched run. No cloud save or publish.
 
-[Current marketing handoff](handoff-2026-12-16-2201-marketing-lane-tiktok-and-moments-read.md)
+[Current marketing handoff](handoff-2026-12-22-1840-marketing-lane-creators-emailed-replies-watched.md)
 
-★ START HERE (marketing): the approach to getting players waits on Alan. TikTok and Moments are read and seven TikTok creators picked by real views ([page](../../docs/research/TIKTOK-AND-MOMENTS-2026-12-16.md)). Next: his answer on one "In this Roblox game you..." rough from film we have, script first. The three clips are final; Street Race goes on the page with its own song, uploaded by him once the game is public. Holds: uploads, posting or sending, money, other downloads, main-place saves.
+★ START HERE (marketing): ten small creators were emailed for details on 2026-12-22 (how long, how they are paid, any guarantee); nobody is booked. A scheduled task reads the replies every 3 hours and drafts answers; its first run is still unproven. Next: the replies, side by side, then Alan picks. The list is on this PC only, in `private/creators`. Holds: every email, any price, date or money, uploads, posting, other downloads, main-place saves.
 
 ★ START HERE (Steam): [the hangar's clipboard is quiet and the goals board lights up whole, in Alan's copy](handoff-2026-12-22-0245-steam-lane-clipboard-quiet-goals-board-whole.md). Next: his next notes; then a speed reading on a quiet PC. Holds: money, accounts, publishing, other downloads, the Roblox game and place, a window on his screen, Windows' protections, any change to the fog's look.
 Previous (Steam): [the hangar's things answer the mouse](handoff-2026-12-22-0221-steam-lane-hangar-things-answer-the-mouse.md)
 
-Previous (marketing): [three clips final, page music next](handoff-2026-12-16-1525-marketing-lane-three-clips-final-page-music-next.md)
+Previous (marketing): [TikTok and Moments read, creators picked](handoff-2026-12-16-2201-marketing-lane-tiktok-and-moments-read.md)
 
 ★ START HERE for [matching 3D prints](handoff-2026-12-09-2044-matching-prints.md). Temporary comparison open in Play for Alan. No new place save by Codex.
 
