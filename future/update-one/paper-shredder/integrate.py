@@ -136,7 +136,7 @@ def score_sound(name,code):
     section('SCORE', 'local Audio={}','''local shredPitch=Random.new()
 local shredBeat,previewUntil=0,0
 local shredPreview={}
-local shredLevel,shredMix=1,{}
+local shredLevel,shredMix=0.30,{}
 function Audio.shredderLevel(value)
  if value then
   shredLevel=math.clamp(value,0,2)

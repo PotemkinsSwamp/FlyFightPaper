@@ -300,7 +300,7 @@
     "Season sounds, weapon effects and batched shots": {
       "client/Audio": [
         "c39645ac31d689753fb3b755a3ccb13de7b1535b2990c17f515f4befc59f670b",
-        "c7e0fd3f832c54d6cd0783b665941c6cc007b03ff3731c6444123fb29c706199",
+        "84526096aa14c272c900212920a0d7e2f2dfb64259ea1340ef6c3dc4d3fcd6f2",
         "ModuleScript"
       ],
       "client/CombatEffects": [
