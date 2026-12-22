@@ -22,6 +22,8 @@ local LINES = {
 	"Stacking the books into towers...", "Practising loop-the-loops...", "Picking the best paper...",
 }
 local FIRST_NOTE = "The first load is the longest. Next time it's much faster!"
+-- Still here after a few seconds: why, and how long (Alan 2026-12-21: his loads in a few seconds, some take 30).
+local SLOW_NOTE, SLOW_AFTER = "On a device low on storage, loading can take up to 30 seconds.", 5
 
 -- Called first thing on join so the player never sees the bare room while the game connects.
 function Loading.show()
@@ -42,6 +44,13 @@ function Loading.show()
 	-- Under the bar from the start (Alan 2026-10-28): only a phone's first join is slow.
 	skipNote = words(card, "SkipNote", FIRST_NOTE, 100, 295, 600, 70, 34)
 	skipNote.TextWrapped, skipNote.TextXAlignment = true, Enum.TextXAlignment.Center
+	local note, pop = skipNote, Instance.new("UIScale")
+	pop.Parent = note
+	task.delay(SLOW_AFTER, function()
+		if not note:IsDescendantOf(playerGui) then return end -- (loaded already)
+		note.Text = SLOW_NOTE
+		PaperUI.popUp(function(k) pop.Scale = k end)
+	end)
 	-- While loading, the plane keeps flying across nose first (Alan 2026-10-17), turned 24 degrees to its climb. No pin:
 	-- it only gets pinned on the menu board.
 	local plane = image(sheet, "Plane", menu.plane, 0, 0, 226, 195, 24)

@@ -140,8 +140,9 @@ def match(n):
     print(call("start_stop_play", {"is_start": False}), flush=True)
     time.sleep(4)
 
-SID = next(x["id"] for x in json.loads(call("list_roblox_studios", {}).splitlines()[-1])["studios"] if "FlyFightPaper" in x["name"])
-try:
-    for n in range(1, COUNT + 1): match(n)
-finally:
-    print(lua("Edit", 'workspace:SetAttribute("DevMute",nil) workspace:SetAttribute("DevBotTier",nil) return "cleared"'), flush=True)
+if __name__ == "__main__":
+    SID = next(x["id"] for x in json.loads(call("list_roblox_studios", {}).splitlines()[-1])["studios"] if "FlyFightPaper" in x["name"])
+    try:
+        for n in range(1, COUNT + 1): match(n)
+    finally:
+        print(lua("Edit", 'workspace:SetAttribute("DevMute",nil) workspace:SetAttribute("DevBotTier",nil) return "cleared"'), flush=True)

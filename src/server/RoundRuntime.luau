@@ -1118,7 +1118,8 @@ function Runtime:begin(mode)
   self.engine:acknowledgeSettlement(previous.id,previous.settlementId)
   assert(self.engine:cleanup(previous.id,{upstreamDrained=true,livesEnded=true,replayBarrier=true}))
  end
- Root:SetAttribute("Balance",Http:JSONEncode(Balance.apply(Balance.latest))) -- (live balance: every player's game takes it now too)
+ local trial=Run:IsStudio() and workspace:GetAttribute("DevBalance") -- (JSON: numbers on trial, tools/weapon_test.py)
+ Root:SetAttribute("Balance",Http:JSONEncode(Balance.apply(trial and Http:JSONDecode(trial) or Balance.latest))) -- (live balance: every player's game takes it now too)
  assert(self.engine:startRound(mode or "FFA"))
  self.record=MatchRecord.new(workspace:GetServerTimeNow(),{at=os.time(),version=game.PlaceVersion,server=self.engine.context.sessionId,n=self.engine.serial,mode=mode or "FFA",
   room=self.matchmaking and self.matchmaking.class or nil})

@@ -280,6 +280,10 @@ function Service:fill()
    pick=self.devPicks[tier]
   end
   local loadout,build=Builds.pick(tier,pick)
+  -- Studio only: DevBotBuilds (JSON, {name=,loadout=} each) hands the bots these planes in turn, so a weapon test can
+  -- differ in the guns alone (tools/weapon_test.py).
+  local test=dev and workspace:GetAttribute("DevBotBuilds")
+  if test then test=game:GetService("HttpService"):JSONDecode(test);test=test[self.serial%#test+1];loadout,build=test.loadout,test.name end
   local p=self.flight:add(nil,{id=row.actorKey,name=row.displayName,tier=tier,loadout=loadout,loadoutName=build,tally=true})
   if not p then break end
   count+=1

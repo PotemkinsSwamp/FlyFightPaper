@@ -17,11 +17,11 @@ Previous (marketing): [three clips final, page music next](handoff-2026-12-16-15
 
 [First Fold trails saved](handoff-2026-12-09-1629-trails-lane-first-fold-saved.md). Cloud version 1623 includes Dragon gold and ash, unpublished. Next check ordinary equipment with two players.
 
-[Current beta handoff](handoff-2026-12-21-2306-beta-lane-launch-tomorrow-loading-note-and-weapon-balance.md)
+[Current beta handoff](handoff-2026-12-21-2313-beta-lane-weapon-test-ready-launch-tomorrow.md)
 
-★ START HERE (beta): Alan opens the game to strangers on 2026-12-22, early afternoon. **Tonight: a loading note after 5 s, a weapon balance check (Pellet, Paperclip) with a proposal for his yes, a time limit on room moves.** Live is 2393 with everything committed.
+★ START HERE (beta): Alan opens the game to strangers on 2026-12-22, early afternoon. **Next: run the weapon test (`tools/weapon_test.py`, written, never run) and put one set of new numbers to him;** then a picture of the loading note, his answer on a time limit for room moves, the full tests, his publish. Live is 2393.
 
-Previous (beta): [the 04:10 handoff](handoff-2026-12-21-0410-beta-lane-mouse-still-slips-aim-like-wings-fight-next.md)
+Previous (beta): [the 23:06 checkpoint](handoff-2026-12-21-2306-beta-lane-launch-tomorrow-loading-note-and-weapon-balance.md)
 
 ★ START HERE (skins, small fixes): [Race Car and Shark Jet have their shadow back, skins that load in flight sit right](handoff-2026-12-16-0403-skins-lane-shadow-and-in-flight-skins-fixed.md). Next: one look in First Fold when main is next synced there. Holds: code into First Fold, saves, publishing.
 
