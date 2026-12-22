@@ -17,11 +17,11 @@ Previous (marketing): [three clips final, page music next](handoff-2026-12-16-15
 
 [First Fold trails saved](handoff-2026-12-09-1629-trails-lane-first-fold-saved.md). Cloud version 1623 includes Dragon gold and ash, unpublished. Next check ordinary equipment with two players.
 
-[Current beta handoff](handoff-2026-12-22-1532-beta-lane-public-first-strangers-crash-then-backlog.md)
+[Current beta handoff](handoff-2026-12-22-1629-beta-lane-walls-forgive-beginners-ramming-plan-approved.md)
 
-★ START HERE (beta): the beta is public (2414). The first strangers crash and leave: 48 of 51 downs were crashes, 25 of 29 left their first match. **Next: tell Alan, let him pick the order of roadmap 35 (crashes proposed first, plane into plane, crayon bots, Dragon skin).** Holds: uploads, publish, page or account changes, spending, gun numbers, bot matches.
+★ START HERE (beta): Alan approved the ramming plan. **Next: its step 1, which only measures today's plane-into-plane hits in Studio with added delay, against the plan's simulated table.** Beginner rooms forgive walls: built, "feels right", waits for his publish (live is 2414). Holds: uploads, publish, page or account changes, spending, gun numbers, bot matches.
 
-Previous (beta): [launch setup, then ads](handoff-2026-12-22-0406-beta-lane-launch-setup-then-ads.md)
+Previous (beta): [the beta is public; the first strangers crash and leave](handoff-2026-12-22-1532-beta-lane-public-first-strangers-crash-then-backlog.md)
 
 ★ START HERE (skins, small fixes): [Race Car and Shark Jet have their shadow back, skins that load in flight sit right](handoff-2026-12-16-0403-skins-lane-shadow-and-in-flight-skins-fixed.md). Next: one look in First Fold when main is next synced there. Holds: code into First Fold, saves, publishing.
 

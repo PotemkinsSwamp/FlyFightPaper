@@ -6,6 +6,7 @@ affects. If a decision is reversed, add a new note and mark the old one "Replace
 Claude's own smaller calls waiting for Alan's review live in [STATE](../../state/STATE.md) under
 "Decisions to review". Back to [HOME](../HOME.md).
 
+- [2026-12-22 Ramming: the rammer's screen decides, both planes take it, the other screen is made to show it (plan approved; step 1 measures)](2026-12-22-ramming-the-rammers-screen-decides.md)
 - [2026-12-22 Beginner rooms are more forgiving: a wall costs a quarter to half your health and turns you away before it folds you; a steering note; crashes recorded by what was hit (built, "feels right", waits for the publish)](2026-12-22-beginner-rooms-forgive-walls.md)
 - [2026-12-22 A move between servers that gets stuck tries once more, then shows the menu (built, waits for his publish)](2026-12-22-a-stuck-move-retries-once-then-the-menu.md)
 - [2026-12-22 Six guns rebalanced by behaviour: bolt-action Paperclip, Pellets that don't fly far, Double pop, Wet paper tears, longer Rubber Band, Staple recoil (live, the three later changes too)](2026-12-22-paperclip-bolt-action-pellet-weaker.md)

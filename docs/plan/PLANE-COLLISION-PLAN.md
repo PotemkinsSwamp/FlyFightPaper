@@ -1,6 +1,6 @@
 # Plane into plane plan: the rammer's screen decides, and the other screen is made to show it
 
-**Status:** plan, second version, waiting on Alan (2026-12-22). No code yet. His words: "when it said the planes collided a
+**Status:** approved by Alan 2026-12-22 ([decision](../decisions/2026-12-22-ramming-the-rammers-screen-decides.md)); step 1 is next. No code yet. His words: "when it said the planes collided a
 lot of the time the planes were actually not colliding, sometimes were not even close", and, on the first version (each
 player pays only for what their own screen showed): "the idea is you should be able to ram planes ... we can eventually make
 a weapon where the whole point is to ram planes ... there really must be a way." The last try was
