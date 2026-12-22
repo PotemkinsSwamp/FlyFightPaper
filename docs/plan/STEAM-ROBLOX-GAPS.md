@@ -40,6 +40,13 @@ call in the game's code (Update 1 included) on 2026-12-16.
 Roblox's tricks in the maps: painted fog sheets, snow that changed in one step, dark lines round blocks, lamps and
 shadows painted on ([ruling](../decisions/2026-12-15-steam-maps-and-models-before-menus.md)).
 
+## Different on purpose
+- **The boost** (2026-12-22): the wider view in a tenth of a second instead of over half a second, and a warp at the picture's edges that
+  fades. Roblox has neither.
+- **Streaks behind shots** grow from the gun, and the skins with shots of their own have one in their colours; on Roblox they start where the
+  shot is first drawn, and those skins have only sparks.
+- **The nose follows the cursor closer** ([ruling](../decisions/2026-12-19-steam-nose-follows-closer.md); "the aim's fine right now", 2026-12-22).
+
 ## Related
 - [Steam plan](STEAM-PLAN.md): the player at the desk is its section 5.
 - [Room liveliness](../decisions/2026-12-08-room-liveliness.md): what the seated kids do.

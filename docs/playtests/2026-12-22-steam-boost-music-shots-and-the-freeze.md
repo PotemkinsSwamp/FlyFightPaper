@@ -1,0 +1,19 @@
+# 2026-12-22, just after midnight: the Steam game with Update 1, first play
+
+Alan, on his own copy of the Steam game (build 374), his PC "being stretched thin right now" by other work.
+
+| What he said | What it was | What changed (build 383) |
+|---|---|---|
+| "the aim's fine right now" (no different in feel from before) | The closer nose of [2026-12-19](../decisions/2026-12-19-steam-nose-follows-closer.md) stays | Nothing |
+| The boost "feels like it lags to take effect ... a second later you're moving faster", and "it should kind of make the world kind of warp around you for a second. Like the instant you hit it and it kind of slowly fade as you're losing momentum" | The plane was fast after a tenth of a second; the picture was late: the view widened over more than half a second | The view jumps wide in a tenth of a second. The edges of the picture pull outward and smear at the press, fade, and a little stays while the plane is fast. Independent of the Motion blur setting; a third of it with Reduced shake. The speed starts at the press, not when the server has answered |
+| "I can't hear the music", few other sounds | A mute switch for tests, saved in the place Update 1 came in | Switches for tests are dropped when the place is made. Music plays in the menu and in flight |
+| Crystal Jet: "the projectiles are so small that you can't actually see them coming from your gun ... I wonder how many others are like that" | All of them, plain guns too. The upscaler (STP) builds the picture from the last few frames and averaged away what stands in one place for one frame. And a streak only began where the shot was first drawn, 25 to 40 studs from the gun | Shots, streaks and short sparks are drawn after the upscaling, at the window's own size. Streaks grow from the gun. The skins with shots of their own (Crystal Jet, Dragon, Crane, Phantom, UFO, Pixel) have a streak in their colours |
+| "the transition to the next map froze" | Our own drawing held the last picture while it put the new room up: up to 2.9 s in the middle of the film between the rooms | The room is handed over in small steps and put up while the film runs; the film comes back in once it stands |
+| Buying "did work, and it did equip" | | |
+
+Measured on the same PC at 90 to 100% load: the picture never stands still in a change of rooms any more (it did for up to 2.9 s), and the
+scripts' longest pause is about 0.5 s (it was 1 s). On so busy a PC the film between the rooms lasts some seconds longer instead.
+
+**The Roblox game** starts its streaks the same way (`CombatEffects`, `shot.origin`): not touched, a small thing to look at there.
+
+Back to [playtests](README.md)

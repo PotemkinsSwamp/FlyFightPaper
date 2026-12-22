@@ -6,8 +6,8 @@
 
 ★ START HERE (marketing): the approach to getting players waits on Alan. TikTok and Moments are read and seven TikTok creators picked by real views ([page](../../docs/research/TIKTOK-AND-MOMENTS-2026-12-16.md)). Next: his answer on one "In this Roblox game you..." rough from film we have, script first. The three clips are final; Street Race goes on the page with its own song, uploaded by him once the game is public. Holds: uploads, posting or sending, money, other downloads, main-place saves.
 
-★ START HERE (Steam): [Update 1 played through as a buyer, the shop delivers again, all of it in Alan's copy](handoff-2026-12-21-2355-steam-lane-update-1-played-through-in-alans-copy.md). Next: a speed reading of his copy on a quiet PC (60 frames a second in a match, the menu in 10 to 12 seconds). Holds: money, accounts, publishing, other downloads, the Roblox game and place, a window on his screen, Windows' protections, any change to the fog's look.
-Previous (Steam): [caught up with the beta and Update 1](handoff-2026-12-21-0532-steam-lane-caught-up-with-beta-and-update-1.md)
+★ START HERE (Steam): [Alan's notes from his first play with Update 1 are mended and in his copy](handoff-2026-12-22-0135-steam-lane-his-play-notes-mended.md). Next: his word on the boost, the shots, the music and a change of rooms; then a speed reading on a quiet PC. Holds: money, accounts, publishing, other downloads, the Roblox game and place, a window on his screen, Windows' protections, any change to the fog's look.
+Previous (Steam): [Update 1 played through as a buyer, the shop delivers again](handoff-2026-12-21-2355-steam-lane-update-1-played-through-in-alans-copy.md)
 
 Previous (marketing): [three clips final, page music next](handoff-2026-12-16-1525-marketing-lane-three-clips-final-page-music-next.md)
 

@@ -2635,6 +2635,10 @@ Back to [HOME](../HOME.md)
   processor first, run one track, and count only what fails alone.
 - **A test place's settings come along with its scripts** (2026-12-21, Steam): Codex's Update 1 place has buying switched off (`mode` "mock" in its Commerce settings). Joined into the Steam game, the shop took the payment and gave
   nothing. A whole day of rule tests stayed green; the shop test that buys one of everything caught it. After joining a test place, compare its settings files with the real game's, and let the pack maker refuse what must never ship.
+  The next evening the place file itself turned out to carry one too: `DevMute` (mute for tests) was saved in it, so Alan's copy had no music and few sounds. All my tests run muted, so none could notice.
+  Switches that start with Dev are now dropped when the place is made. After a joining, play once with the sound on and list what is really heard.
+- **A picture built from the last few frames hides whatever is quick** (2026-12-22, Steam): with upscaling on, shots that stand in one place for one frame were nearly averaged away, for every skin (Alan saw it on the Crystal Jet).
+  Look at fast things in the setting players really have, beside the same thing with that setting off.
 - **Prove an alarm rings before trusting its silence** (2026-12-21): 1,779 pictures nothing names were taken out of the Steam game, and the game writes a line when it asks for one of them. One used picture was put aside on
   purpose first: the line came, but the script that counts errors did not count it. Fixed, then all the tests were run.
 - **Make every sentence the game can build, don't wait to press on it** (2026-12-21): the button test in Russian met one weapon whose description was still English. Putting together every "name: description" from the

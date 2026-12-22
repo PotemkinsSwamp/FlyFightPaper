@@ -597,6 +597,11 @@ the hangar overhauled; until then only its borders were mended.
 ([picture](../../.planning/steam-shop-built.jpg), [what is built and what differs](STEAM-SHOP-PLAN.md#building-it)). Skins, trails, emotes,
 boosts and chests show Stamp prices again in the shop, the hangar, the Emotes page and on the fold cam. Weapons and parts stay Paper only.
 
+**After his first play with Update 1 (2026-12-22, [his notes](../playtests/2026-12-22-steam-boost-music-shots-and-the-freeze.md)).** The music was off through a
+test's mute switch that came along with Update 1's place; such switches are dropped now. A boost is felt the instant it is pressed: the view
+jumps wide and the picture's edges warp, then fade. Every gun's shots can be seen: they are drawn after the upscaling, and their streaks grow
+from the gun. A change of rooms no longer freezes: the new room is put up while the film between the rooms runs. The aim stays as it is.
+
 ### What still doesn't come over from Roblox
 Checked against the packed game and the engine, 2026-12-19, after Alan asked. The newer beta work and Update 1 came over on 2026-12-21, on [his word](../decisions/2026-12-21-steam-catches-up-with-the-beta-and-update-1.md);
 what both have built since then waits for the next catching-up.
