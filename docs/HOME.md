@@ -40,7 +40,7 @@ otherwise.
 - [Unlock moment plan](plan/UNLOCK-PLAN.md): the backpack that opens when you level up (ideas and talk first)
 - [Winners' circle and emotes plan](plan/WINNERS-CIRCLE-PLAN.md): the round-end scene redo and the emotes to sell by place (talking it through)
 - [Emote shop plan](plan/EMOTE-SHOP-PLAN.md): buy and equip the emotes in one menu, your character on a box TV (how it works approved 2026-11-24; prices open)
-- [Plane into plane plan](plan/PLANE-COLLISION-PLAN.md) (waiting on Alan): you only collide with what your own screen showed
+- [Plane into plane plan](plan/PLANE-COLLISION-PLAN.md) (second version, waiting on Alan): the rammer's screen decides, the other screen is made to show it
 - [Bots in the town plan](plan/BOTS-IN-TOWN-PLAN.md): bots fly through the streets and holes, follow and hide, and stop crashing (approved 2026-11-25)
 - [Charts research plan](plan/CHARTS-RESEARCH-PLAN.md): the full pass on how Roblox picks games, then what moves those numbers, then what we change (research done; waiting on Alan's picks)
 - [Daily gift plan](plan/DAILY-GIFT-PLAN.md): the daily gift earned by a played match, bigger, shown on Rewards (how it works, waiting on Alan)

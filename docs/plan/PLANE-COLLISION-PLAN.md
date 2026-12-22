@@ -1,7 +1,9 @@
-# Plane into plane plan: you only collide with what your own screen showed
+# Plane into plane plan: the rammer's screen decides, and the other screen is made to show it
 
-**Status:** plan, waiting on Alan (2026-12-22). No code yet. His words: "when it said the planes collided a lot of the
-time the planes were actually not colliding, sometimes were not even close." The last try was
+**Status:** plan, second version, waiting on Alan (2026-12-22). No code yet. His words: "when it said the planes collided a
+lot of the time the planes were actually not colliding, sometimes were not even close", and, on the first version (each
+player pays only for what their own screen showed): "the idea is you should be able to ram planes ... we can eventually make
+a weapon where the whole point is to ram planes ... there really must be a way." The last try was
 [rolled back](../decisions/2026-12-04-plane-collisions-rolled-back.md); this plan has to meet what that note asks for.
 
 ## What goes wrong
@@ -25,41 +27,58 @@ folding with air between them, and planes flying through each other.
 stretching its check, then by drawing every plane where it was guessed to be now. Moving the drawn planes broke the aim ring,
 and guesses about fast planes put collisions off screen.
 
-## The plan
-**Turn it round: the screen is right, and the server only checks it is possible.** Nothing drawn is moved or guessed.
+## What other games do (read 2026-12-22, three web helpers)
+No game found makes a fast crash between two real players look the same on both screens. They pick one of these:
 
-1. **Your game checks the planes exactly as drawn,** every frame, along the whole way they moved since the last frame, so
-   a slow phone can't skip a fast pass. Paper has to touch paper.
-2. **It must have been on your screen** for at least half a second in the last second. A plane that comes from behind or the side
-   unseen passes through you. That ends off-screen collisions.
-3. **You and a bot:** your screen decides for both. A bot has no screen.
-4. **You and another player:** each pays only for what their own screen showed (question 1 below).
-5. **It happens at the touch:** your plane crumples in that frame, as at a wall, and the bot's with it. The server confirms.
-6. **The server refuses the impossible:** the two planes must have been close enough for the delay to explain it. A cheater
-   could at worst fold themselves, or never be rammed; not fold another player.
-7. **Bot and bot:** as today, by the server.
+| Way | Who | Price for us |
+|---|---|---|
+| The attacker's screen decides, the server checks it | [Dead by Daylight](https://comicbook.com/gaming/news/dead-by-daylight-hit-validation-feature/), Battlefield 3's bullets, and **our own shots today** | The one who is hit saw a gap |
+| The host decides, then both screens play one shared impact that pulls the two together | [Halo: Reach's assassinations](https://slidetodoc.com/i-shot-you-first-gameplay-networking-in-halo/) | A small tug on screen |
+| Everybody drawn where they are guessed to be now | [Rocket League](https://www.youtube.com/watch?v=ueEmiDM94IE), [War Thunder](https://warthunder.com/en/news/4116--en) (which says it has "no good online solution" for players colliding), Roblox's own [Server Authority](https://create.roblox.com/docs/projects/server-authority) | Moves every target, so the aim ring and shots change; for Server Authority, flying is rebuilt too |
+| Guess harder only when a crash is about to happen, play it, then blend back | [Watch Dogs 2](https://media.gdcvault.com/gdc2017/Presentations/Matt_Delbosc_Replicating_Chaos.pdf) | A visible slide |
+| A wind-up before the charge, so both screens know it is coming | Charge attacks; Claude's reading, no maker's page found | None for a ram weapon: it is part of the weapon |
 
-What it costs stays: a slow brush takes a little health from each; in a real ram the plane with less health folds and the
-other loses that much and 15 more. Teammates, lessons and the launch bubble stay safe.
+**Wings Fight:** nobody has written how it does it. Alan only ever saw his own screen, where it looked exact. That is what the
+first way looks like to the person flying (a guess, not a finding).
 
-**Not touched:** the aim ring, shots, how planes are drawn, flying. One live switch puts today's rule back without a publish.
+## The plan: the first two together
+1. **The rammer's screen decides.** Your game checks the planes exactly as drawn, along the whole way they moved since the last
+   frame, so a slow phone can't skip a fast pass. Paper has to touch paper, and the other plane must have been on your screen.
+2. **The server checks it could be true,** against the record it already keeps of where every plane was (the one shots use),
+   with the same limit on delay as shots. A cheater can't ram somebody across the room.
+3. **Both planes take it, by today's rule:** the plane with less health folds, the other loses that much and 15 more. If both
+   screens saw it, it counts once.
+4. **The other player's screen shows the same crash.** As the word arrives, the rammer's plane is pulled the last stretch
+   into theirs in about a tenth of a second, then the crumple, paper burst and knock, and the fold cam as ever. How far it
+   is pulled (simulated at 50 and 110 ms ping):
 
-**Not chosen:** Roblox's Server Authority (the server flies every plane, each screen predicts). It is the official tool
-for fair physics, but it means rebuilding flying, aiming and shots, the very things that must stay.
+   | | Middle | What they see |
+   |---|---|---|
+   | Head-on | 11 to 17 studs, about one plane | They are looking at it: it looks like a crash |
+   | From the side | 36 to 45 studs | The plane flying at them arrives sooner than it seemed |
+   | From behind | 47 to 57 studs | They weren't looking, as when shot from behind |
+
+5. **You and a bot:** your screen decides for both, with nothing to hide. Most fights today are with bots. Bots ram each other
+   as today, by the server.
+6. **At the touch, not later:** the rammer sees both planes crumple in that frame, as at a wall; the server confirms.
+
+**Not touched:** the aim ring, shots, how planes are drawn while flying, flying itself. Teammates, lessons and the launch
+bubble stay safe. One live switch puts today's rule back without a publish.
+
+**The honest price:** a player hit from the side can feel they had got clear, as happens with shots now. No game found removes
+that. If the pull looks wrong in step 3, the next thing to try is Watch Dogs 2's way, only in the last moment before a touch.
+
+**The ram weapon later** stands on this: a wind-up of about a third of a second that everyone sees and hears, a charge, then
+the same rule. The wind-up warns the other player and gives their screen time to catch up, so it is the fairest ram of
+all. What it is and costs: its own plan.
 
 ## Steps, each with a stop
 1. **Measure, change nothing.** A silent test in Studio with added internet delay writes down, for every collision today's rule
-   calls, how far apart the planes were on the screen, and every touch it missed. If the table above is wrong, stop here.
+   calls, how far apart the planes were on the screen, and every touch it missed. If the first table is wrong, stop here.
 2. **Build it beside the old rule,** still silent, and compare on the same flights. Pass: no collision with air between
-   the planes on screen, no off-screen ones, no visible touch missed; shots landing and the aim ring's error the same as before.
-3. **Switch it on in Studio** with a dev button to swap old and new, and one that sends a bot at you head-on. Alan flies it.
+   the planes on the rammer's screen, no visible touch missed; shots landing and the aim ring's error the same as before.
+3. **The pull, seen from the other side,** with two players in Studio's own test and added delay: head-on, side and behind,
+   filmed on both screens. Then Alan flies it, with a dev button to swap old and new and one that sends a bot at him head-on.
 4. **Publish on his go,** then read the live records: rams a match and what they did.
-
-## Questions for Alan
-1. **Two players, and only one saw the touch. Who pays?** With two people this is the usual case: head-on, both screens show the
-   same touch about 3 times in 10; from the side or behind, almost never. Claude's pick: **only the one who saw it.** You fly
-   into somebody's side: you pay, they fly on. The price: a ram on a player often won't fold them. The other way, both pay,
-   folds people with a plane 25 to 50 studs away on their screen, which is today's complaint.
-2. **Half a second in view** before a collision counts: Claude's number, to tune by feel in step 3.
 
 Back to [HOME](../HOME.md)
