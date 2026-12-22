@@ -17,8 +17,30 @@
 Where the crashes were: 27 of 48 are marked "Open air", 5 by the centre towers, 5 at the ceiling, 3 in the ducts, the
 rest by other towers.
 
+## Why they crash (traced the same evening; 33 first matches by then, all in beginner rooms)
+By then 29 of 33 had left before the end, 54 of 59 downs were crashes, 27 of 33 had crashed, and 16 of the 29 left
+within 10 seconds of going down.
+
+- **"Open air" is not empty.** `Telemetry.zone` knows six circles (five tower groups and the ceiling) and calls everything
+  else Open air: the walls, windows, ceiling pipes, chalkboard and every toy tower outside a circle.
+- **One touch is the end.** Anything steeper than 25 degrees destroys the plane at full health (`FlightRules.crashes`),
+  with no warning first. The only wall tip (`tipWall`) shows after a scrape, never after a crash.
+- **Something solid is always close.** Measured in First Fold with a starter-size box at the starter's speed (106 studs a
+  second), 432 straight lines from the 12 takeoffs: half hit something within 8.6 s, the longest took 22 s. Flying
+  straight on from takeoff, 7 of the 12 desks meet a tower after 4 to 8 s.
+- So a new pilot crashes about once for every 73 s of flying.
+
+Checked and not the main cause:
+- **Lift running out:** a starter holds over 90 s; 49 of the 54 crashes came sooner.
+- **Being shot at:** in 30 of 54 nobody had hit them lately.
+- **A slow phone:** tablets at 50 frames a second crash as often as phones at 25 (1.0 a minute each; PC 0.6).
+- **Not knowing how to steer:** no first crash came before 12 s, so they do find it. But nothing outside Training says how,
+  and a phone's stick is invisible until a thumb lands on it (`TouchControls`).
+
+Still not known: the object each one hit. The server knows its name (`how.part`) but `MatchRecord` doesn't keep it.
+
 ## What it does not say
-- What they hit. The record keeps the zone, not the object, and "Open air" has not been traced in the code.
+- What each one hit: the record keeps the zone, not the object.
 - Why they left. Leaving right after a crash is a pattern, not a reason; people also leave new games quickly anyway.
 - 29 people is a small first day. Leaving is always written with the state DESTROYED, so that word proves nothing.
 
