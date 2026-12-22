@@ -64,6 +64,8 @@ function Loading.show()
 		while not first:GetAttribute("ArtAt") and os.clock() - shownAt < 10 do task.wait(0.05) end
 		mine:SetAttribute("Ready", first:GetAttribute("ArtAt") ~= nil) -- (its pictures are in: nothing to wait for out of sight)
 		mine.Visible = true
+		local arrived = playerGui:FindFirstChild("LoadingArrived") -- the last room's, shown through the move (first/LoadingFirst)
+		if arrived then task.wait(0.1); arrived:Destroy() end
 	end)
 end
 

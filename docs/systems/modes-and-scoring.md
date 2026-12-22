@@ -120,7 +120,7 @@ read from the folds the match already counts; numbers in `gameplay.rounds.challe
 
 ## Voice
 **Where it stands:** built 2026-12-16, rules tested. **The first live try, 2026-12-21, was silent** on both phones ([what happened](../playtests/2026-12-21-two-phones-and-no-voice.md)); since
-then the microphones are Roblox's own, not the game's. Not published; two people live have to prove it. Who hears whom is Alan's table ([plan, piece 1](../plan/PLAYER-INTERACTION-PLAN.md#1-voice-who-hears-whom)).
+then the microphones are Roblox's own, not the game's. Heard live by two phones in one match the same night, version 2392. Not yet tried live: Mute, Mute all, teams, a folded enemy. Who hears whom is Alan's table ([plan, piece 1](../plan/PLAYER-INTERACTION-PLAN.md#1-voice-who-hears-whom)).
 - The server keeps each microphone's list of who may hear it (`VoiceService`), so a muted player's voice never reaches you. Everyone is equally loud:
   Roblox's own voice fades with distance, and the desks are far apart. At the main menu and in training nobody hears you and you hear nobody.
 - After a fold in a team round the two hear each other for 5 s, each only if the one speaking said yes. The question comes once a visit until it is

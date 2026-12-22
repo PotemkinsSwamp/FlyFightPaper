@@ -30,7 +30,6 @@ most Roblox gave them. Not known: whether it was the same Mac; the connection wa
 account; the next visit starts on it, so "your classroom is loaded" was told to the test copy and never to the real save.
 Back on the real account, the game held the first reward of the match for ever, and all the others behind it. Only a listed
 tester who joins on the test account and then switches back can hit it: an ordinary player's save is always told. Fixed the
-same evening (`ProfileRuntime:mapReady`, a test in `ProfileRuntime.spec`; 1,108 tests pass); live after the next publish. Until
-then: after Back to my real account, leave the game and join again before playing.
+same evening (`ProfileRuntime:mapReady`, a test in `ProfileRuntime.spec`; 1,108 tests pass); live since version 2392 (22:26), not yet seen paying a tester there.
 
 Numbers: [performance](../systems/performance.md) · Back to [playtests](README.md)

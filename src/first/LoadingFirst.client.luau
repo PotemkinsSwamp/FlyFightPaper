@@ -4,12 +4,21 @@
 local Content = game:GetService("ContentProvider")
 script.Parent:SetAttribute("FirstAt", os.clock()) -- the load times count from here (Loading.luau)
 script.Parent:SetAttribute("QueueAtStart", Content.RequestQueueSize) -- files already waiting ahead of ours
+local playerGui = game:GetService("Players").LocalPlayer:WaitForChild("PlayerGui")
+-- Arriving from another of our rooms: Roblox holds the loading screen shown through the move (Loading.moving) in its own
+-- layer, over its own buttons, until the whole place is in. Taken back into ours at once, as its docs show (2026-12-21: a
+-- phone sent on while still downloading had no Roblox buttons in the next room). It goes when this room's own screen shows
+-- (Loading.show). (Never in Studio, which has no room moves; the PC version has no such call.)
+local moved, arrived = pcall(function() return game:GetService("TeleportService"):GetArrivingTeleportGui() end)
+if moved and arrived then
+	game:GetService("ReplicatedFirst"):RemoveDefaultLoadingScreen()
+	arrived.Name, arrived.DisplayOrder, arrived.Parent = "LoadingArrived", 101, playerGui
+end
 local Art = require(script.Parent:WaitForChild("UIAssets"))
 -- Menu sheets (tools/ui_sheets.py): most small menu pieces share a few big files. Any label showing a packed piece is
 -- pointed at its sheet and the piece's spot on it, however the screen code set it; the code keeps using piece ids.
 -- ponytail: one watcher on PlayerGui (all menus live there); a helper per call site if this ever misses one.
 local Sheets = require(script.Parent:WaitForChild("UISheets"))
-local playerGui = game:GetService("Players").LocalPlayer:WaitForChild("PlayerGui")
 local MenuArt = require(script.Parent:WaitForChild("MenuArt"))
 local function fit(label)
 	local id = label.Image

@@ -1,7 +1,7 @@
 """Copies one repo script's text into the open Studio place (Edit), byte for byte, through Studio's own MCP
 (docs/workshop/tools.md; for when Rojo's Studio plugin is disconnected):
   python tools/studio_push.py STUDIO_ID FILE "Luau path of the script"
-Compile-checked (loadstring) before it is set."""
+Compile-checked (loadstring) before it is set. One at a time: two runs at once mix their text up (_G.PUSH)."""
 import base64, json, os, subprocess, sys, threading, time
 
 studio, path, target = sys.argv[1], sys.argv[2], sys.argv[3]

@@ -15,11 +15,18 @@ Alan and a friend, both on phones, version 2388, about 22:03 to 22:08. The first
   (`HideUIWhenVoiceDefaultDisabled`, `CheckPlaceDisabledWithEnableDefaultVoice`). Also possible: the speaker was not on their own microphone's list.
 - **Changed the same night (Alan: "yes, switch to Roblox's own microphones"):** Roblox makes the microphones, the game only sets who may hear each,
   the speaker included ([voice](../systems/modes-and-scoring.md#voice)). In a muted Studio Play the microphone came, took the list, and nothing
-  plays it twice; 1,109 tests pass. **Not published. Only two people live can prove it.**
+  plays it twice; 1,109 tests pass. **Live in version 2392 (22:26). The two of them tried it in one match
+  at 22:40: "Okay, that works."**
 
-## The disappearing buttons: open
-"Play beginner match" moves a player to another server, with our loading screen shown through the move. Nothing in the game's normal code hides Roblox's
-buttons but the player list. Other developers write that Roblox takes its top bar off for a move and puts it back on arrival; the guess is that it
-never came back. Asked Alan: were they back after the friend joined again?
+## The disappearing buttons: a fix built, not seen live
+- The load diary (`LoadLog`) has the friend's phone: a first visit, about 1,000 files still to come at 22:04:32, "Play beginner match" pressed and the move to another
+  room started at 22:04:43, the next room fully loaded only at 22:05:50. So Alan's guess is right: they were sent on while still downloading.
+- Nothing in our normal code hides Roblox's buttons but the player list, and Roblox's own code hides its top bar only for its menu or when a game asks.
+- **Weak spot found:** through a move Roblox holds our loading screen in its own layer, over its own buttons, until the whole place is in. Its docs show a
+  game taking that screen back on arrival; ours never did. Others report the same call leaving Roblox's own messages missing after a move
+  ([1](https://devforum.roblox.com/t/100384), [2](https://devforum.roblox.com/t/639711)). That this is what hid the buttons is likely, not proven.
+- **Built 2026-12-21:** `first/LoadingFirst` takes the screen back at once, `Loading.show` removes it when the new room's own is up. A made-up arrival in Studio
+  handed over with no gap; 1,109 tests pass. Studio has no room moves: it takes a publish, and a beginner pressing "Play beginner match" in a friend's room.
+- If it happens again: stop handing Roblox our screen (`SetTeleportGui`), at the price of Roblox's own loading screen between two of ours.
 
 Back to [playtests](README.md)
