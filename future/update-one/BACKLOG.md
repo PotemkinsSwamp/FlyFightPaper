@@ -91,3 +91,9 @@ Alan paused optimization on December 20 to bring the pre-beta changes into Fligh
 - [ ] Trace what actually loads before Play. Check the equipped mini profile, other pilots' banners, stamp sheets, pass and achievement previews, skin warmup and parked maps. Measure first opens, repeated opens, map swaps and whether memory settles after closing.
 - [ ] Test one change at a time. Prioritize equipped and visible items, defer unused art, share sheets where it saves downloads and release idle previews. Check for delays moved to the first flight or menu open.
 - [ ] Keep changes only when repeated runs improve the measurements without reducing visual quality. Compare the same views at full size on the same device. Reject blur, late textures, missing details and pop-in. Report the before and after results and any regressions.
+
+### 09 | Permanent Prestige unlocks
+
+- [ ] Replace the slot prizes on the planning board with [permanent unlock tokens](PRESTIGE-PLAN.md#permanent-unlock-tokens). Preserve five usable beta slots. Schedule at least three part tokens and exactly one gear token across the ladder. Review Prestige 7 versus 8 for gear.
+- [ ] Agree on ownership, Paper costs and reset rules before building. Check both inventory and saved loadouts after a reset.
+- [ ] Explore the Prestige Vault separately. Decide what players can buy, how access works and whether it adds enough value. [Hangar themes and launch animations](../update-two/README.md#prestige-rewards) stay with the later customization update.

@@ -8,6 +8,15 @@
 
 From My Profile, **Prestige** opens a dedicated school achievement board. A horizontal track alternates rewards above and below. Tap a numbered reward card or its unnumbered frame to inspect a locked reward. Keep the next goal visible, mark completed ranks, give 5 and 10 extra space and make the return to My Profile obvious. Tapping a preview never spends anything. A separate review step shows the current player's actual gains, retained items and resets before a two-second hold. At Prestige 10 the player finishes the last climb to level 50, with no eleventh reset.
 
+## Permanent unlock tokens
+
+[Alan's December 21 direction](../../docs/decisions/2026-12-21-prestige-tokens.md) supersedes the saved-slot proposal below. This is a backlog item. The prototype still uses the old ladder.
+
+- For the first review, offer part tokens at 1, 3 and 5 in place of the three slot prizes. Try the one gear token at 7, where the deferred launch effect left room. Compare with 8, which already has the Mythical set. Keep all five loadouts usable and preserve names and builds.
+- Each token protects one previously owned item through later resets. Confirm whether to waive both the level gate and Paper repurchase, when to spend a token, and how to handle parts already bought with Robux. Show exactly what stays unlocked before confirmation.
+- Test spending later, reconnects, repeat claims, old saved builds, already protected items and crossing another Prestige. A part token must never unlock gear. A second gear unlock must be impossible even after a retry or season rollover.
+- Explore the Prestige Vault separately. Compare a small rank-gated collection bought with earned Paper against direct grants. Estimate art needs, prices and overlap with the shop and achievement rewards. Keep earned exclusives out of the store. No shop or purchase commitment.
+
 ## Reward ladder
 
 The rows below remain the old trial until the [scope review](TOYBOX-PROPOSAL.md). Do not commission desk or hangar models for Update 1.

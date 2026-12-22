@@ -1,5 +1,7 @@
 # Decisions
 
+- [2026-12-21 Permanent Prestige unlocks](2026-12-21-prestige-tokens.md)
+
 - [2026-12-21 Weather album rewards](2026-12-21-weather-album.md)
 
 - [2026-12-21 Paper Shredder achievement titles](2026-12-21-career-previews.md)

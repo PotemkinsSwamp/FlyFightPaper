@@ -2,6 +2,11 @@
 
 **Paused, 13 December 2026.** The [measured layout](HANGAR-PLAN.md), source for the test fixtures, sizing sheets and both playable examples live here or in the separate UpdateTwoVault next to the checkout. These are the measuring models. No decoration art, placement inventory or status editor has been built. Update 1 does not load this directory.
 
+## Prestige rewards
+
+- [ ] Plan earned hangar themes with a recognizable exterior and coordinated interior. Check visibility from other desks and passing planes.
+- [ ] Plan Prestige launch animations for both the full pilot sequence and the skipped launch. Check the release timing and sight lines. Leave rank assignments open until the customization pass.
+
 ## Status corner
 
 Give the back corner a purpose even for pilots who own no props. Leave the normal scratches on the desk. Let the owner pick one headline on a two-sided display. Start with tallies as the default. Offer lifetime wins, lifetime folds, folds this round and current place. Label the time period and stat clearly. Use a large total with a small caption, readable in a single pass. Keep selected stats separate from the board's shape. Avoid rotating stats while someone is trying to read them.
