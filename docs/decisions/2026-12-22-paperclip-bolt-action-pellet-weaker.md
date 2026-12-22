@@ -21,7 +21,8 @@
     does the same 35. In the simulation the extra leads alone changed nothing; the reach did (at 150 studs two Poppers win 64%, too many).
   - **Paperclip:** 1.5 degrees of aim help was "impossible to hit" with: **2.5** (everyone's is 3). The 3.75 s reload stays: "the timing was enough".
     Checked: two of them do take turns (27 clicks, 27 shots), and shots on the ring from past 600 studs hit about 4 in 10; the rest miss because the target turned.
-  - **Staples in bots' hands** "need a nerf": in the live matches bots hit with 35% of them, people with 27%.
+  - **Staples in bots' hands** "need a nerf": in the live matches bots hit with 35% of them, people with 27%. Holding the kick half as well did nothing
+    (59% wins, 31% hits in two bot matches), so a bot's kick is now 2.5 times a person's: 26% hits and 50% wins in the simulation.
 - **Bots and the kick:** the kick lowers their aim, not their nose. Each holds down a share by skill (rookies 20%, regulars 33%, veterans 43%, aces
   49%; half of what they first had) and the rest makes their second and third staple fly high.
 - **Bodies, the Pencil and everything else:** untouched until these are in and measured again.

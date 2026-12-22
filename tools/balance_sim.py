@@ -711,7 +711,7 @@ def match(seed, planes, weapons, prof, cells, seconds, teams, folds, downs, vers
                         ax, ay, az = unit(ax + rx * a + ux * b, ay + ry * a + uy * b, az + rz * a + uz * b)
                     if w[KICK] > 0:
                         # nobody at level 4 or 5 (the people) pulls down here; a bot does, by its skill
-                        a = math.tan(w[KICK] * (w[BCOUNT] - 1 - burst[i, m]) * (1 - (p[P_REL] * .5 if r[TIER] < 4 else 0)))
+                        a = math.tan(w[KICK] * (w[BCOUNT] - 1 - burst[i, m]) * ((1 - p[P_REL] * .5) * 2.5 if r[TIER] < 4 else 1))  # (CombatService: BOT_KICK)
                         ax, ay, az = unit(ax + up[i, 0] * a, ay + up[i, 1] * a, az + up[i, 2] * a)
                     if w[HOMING] > 0: erasers[i] += 1
                     for l in range(int(w[LEADS])):

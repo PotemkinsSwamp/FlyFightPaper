@@ -104,7 +104,8 @@ says which way a weapon's damage goes.
 **Recoil** (Alan 2026-12-22): a gun with `kick_deg` (the Staple) turns the pilot's nose and aim up by that much a shot, and only the
 hand brings it down (`FlightController`, from `state.kick`). The aim help would hide it, so a burst's second and third shot leave as far above
 the ring as the nose still is, up to the kicks so far (`CombatRules.recoil`; the client sends that height as `above` with its aim, the server
-caps it). Pulled down in time, the burst flies straight. Bots hold down half their `trick_reliability` (their Staples were too strong). In Studio, Dev menu > Match > "Staple
+caps it). Pulled down in time, the burst flies straight. A bot's shots stray instead: its kick is 2.5 times
+as hard (`BOT_KICK` in `CombatService`) and it holds down half its `trick_reliability`, so its Staples hit about as often as a person's. In Studio, Dev menu > Match > "Staple
 kick" changes it in the air; live, the `balance` entry can (`weapons.staple.kick_deg`).
 
 **Wet paper tears** (Alan 2026-12-22): each stuck spitball makes every hit on that plane, whoever fires, 5% harder

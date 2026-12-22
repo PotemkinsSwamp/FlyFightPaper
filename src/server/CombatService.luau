@@ -11,6 +11,9 @@ local Chalk=require(Root.Generated.Gameplay).world.chalk_eraser
 local Aircraft=require(Root.Shared.Aircraft)
 local HitShapes=require(script.Parent.HitShapes)
 local Course=require(Root.Shared.TrainingCourse)
+-- With the person's own kick bots hit with 32% of their Staples, as if there were none; with this 26%, people 27%
+-- (tools/balance_sim.py and the live matches, 2026-12-22: "the bots are a little strong with the staples").
+local BOT_KICK=2.5
 local Service={};Service.__index=Service
 function Service.new(flight)
  local self=setmetatable({flight=flight,info={},shots={},paperDown={},serial=0,events={},clock=0,shotCount=0,totalFired=0,totalHits=0,random=Random.new(),cards={}},Service)
@@ -283,10 +286,12 @@ function Service:launch(p,mount,now,target,origin)
  -- Guns meet at the pilot's target range (a bot's from trigger); 150 studs without one.
  local range=p.kind=="human" and aimData and aimData.range or p.kind=="bot" and info.ranges and info.ranges[mount.group]
  direction=Aircraft.converge(p.body,position,direction,range or Config.gun_convergence_studs)
- -- Recoil. A person's comes with their aim: how far their nose still shows it. A bot holds down its share by skill (BotService).
+ -- Recoil. A person's comes with their aim: how far their nose still shows it. A bot's shots just stray: it holds down its
+ -- share by skill (BotService) of a kick BOT_KICK times as hard, as it has no mouse to fight while flying.
  if weapon.kick_deg then
   local fired=Rules.burstFired(mount)
-  direction=Rules.recoil(weapon,direction,fired,p.kind=="bot" and p.body.CFrame.UpVector*math.rad(weapon.kick_deg*fired)*(1-(p.steady or 0)) or aimData and aimData.above)
+  if p.kind=="bot" then direction=(direction+p.body.CFrame.UpVector*math.tan(math.rad(weapon.kick_deg*fired)*BOT_KICK*(1-(p.steady or 0)))).Unit
+  else direction=Rules.recoil(weapon,direction,fired,aimData and aimData.above) end
  end
  if weapon.spread_deg>0 then
   local spread=math.rad(weapon.spread_deg)
