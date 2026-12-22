@@ -20,7 +20,6 @@ Previous (marketing): [three clips final, page music next](handoff-2026-12-16-15
 ★ START HERE (beta): [ramming is measured (go on), lost kills fixed, the private test game FFP Test is up](handoff-2026-12-22-1743-beta-lane-ram-measured-test-game-up-bots-part-next.md). Next: ramming against bots, the player's own screen deciding, behind a switch that is off in the public game. Public: 2414; the forgiving walls and the lost-kills fix wait for Alan's play in FFP Test and his publish.
 Previous (beta): [beginner rooms forgive walls; the ramming plan is approved](handoff-2026-12-22-1629-beta-lane-walls-forgive-beginners-ramming-plan-approved.md)
 
-★ START HERE (beta): Alan approved the ramming plan. **Next: its step 1, which only measures today's plane-into-plane hits in Studio with added delay, against the plan's simulated table.** Beginner rooms forgive walls: built, "feels right", waits for his publish (live is 2414). Holds: uploads, publish, page or account changes, spending, gun numbers, bot matches.
 
 
 ★ START HERE (skins, small fixes): [Race Car and Shark Jet have their shadow back, skins that load in flight sit right](handoff-2026-12-16-0403-skins-lane-shadow-and-in-flight-skins-fixed.md). Next: one look in First Fold when main is next synced there. Holds: code into First Fold, saves, publishing.
