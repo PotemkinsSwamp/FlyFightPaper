@@ -17,11 +17,11 @@ Previous (marketing): [three clips final, page music next](handoff-2026-12-16-15
 
 [First Fold trails saved](handoff-2026-12-09-1629-trails-lane-first-fold-saved.md). Cloud version 1623 includes Dragon gold and ash, unpublished. Next check ordinary equipment with two players.
 
-[Current beta handoff](handoff-2026-12-22-0406-beta-lane-launch-setup-then-ads.md)
+[Current beta handoff](handoff-2026-12-22-1532-beta-lane-public-first-strangers-crash-then-backlog.md)
 
-★ START HERE (beta): the beta opens today, 2026-12-22, early afternoon. The six guns are live (2403); Alan's changes to them wait for his publish. **Next: build the one retry for a stuck move between servers, then his publish; then the research he asked for: Roblox ads, the description, a gameplay video.** Holds: uploads, publish, page or account changes, spending.
+★ START HERE (beta): the beta is public (2414). The first strangers crash and leave: 48 of 51 downs were crashes, 25 of 29 left their first match. **Next: tell Alan, let him pick the order of roadmap 35 (crashes proposed first, plane into plane, crayon bots, Dragon skin).** Holds: uploads, publish, page or account changes, spending, gun numbers, bot matches.
 
-Previous (beta): [six guns ruled, now build](handoff-2026-12-22-0112-beta-lane-six-guns-ruled-now-build.md); the launch plan is in [the 23:13 handoff](handoff-2026-12-21-2313-beta-lane-weapon-test-ready-launch-tomorrow.md)
+Previous (beta): [launch setup, then ads](handoff-2026-12-22-0406-beta-lane-launch-setup-then-ads.md)
 
 ★ START HERE (skins, small fixes): [Race Car and Shark Jet have their shadow back, skins that load in flight sit right](handoff-2026-12-16-0403-skins-lane-shadow-and-in-flight-skins-fixed.md). Next: one look in First Fold when main is next synced there. Holds: code into First Fold, saves, publishing.
 
