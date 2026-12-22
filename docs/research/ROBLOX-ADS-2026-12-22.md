@@ -1,6 +1,7 @@
 # Roblox ads, the description and a gameplay video (2026-12-22)
 
-**Status:** researched for the launch. The ad set-up, the new description and the video are proposals: Alan's to pick, pay for and press.
+**Status:** researched for the launch. **Alan the same day:** the new description is picked; Street Race stays the page's video for now,
+and he records footage on 2026-12-23 for a plain one. The ad is his to pay for and start.
 Roblox's own pages were read today (last changed 2026-12-18). Developers' reports are single stories, marked as such.
 
 ## What changed since our 2026-12-14 notes
@@ -28,6 +29,13 @@ Roblox's own pages were read today (last changed 2026-12-18). Developers' report
 
 So the 100 could cost about $35 or far more than our $100. A player counts only after enough time in our game (Roblox doesn't say how much),
 so the first minutes decide the price. That is why the plan checks on day 3.
+
+## What $16 a day buys
+Roblox shows the ad, charges as it goes and stops for the day at $16. From what developers report for this goal: about $1 for 1,000 views
+([Fe_ct](https://devforum.roblox.com/t/highly-engaged-player-threshold-drops-to-250/4820164?page=7)) and 3 to 8 cents a play (three campaigns of $48 to $60 brought 624 to 1,961 plays; collected by an outside guide,
+not checked by us). So a day is roughly **16,000 views and 200 to 500 plays**; six days about 100,000 views and 1,200 to 3,200 plays. Views are not
+people: one person can see it more than once. Why 16: developers say it is the amount Roblox itself suggests ([1](https://devforum.roblox.com/t/highly-engaged-player-threshold-drops-to-250/4820164?page=2)), and
+the ads learn who taps and stays, so several small days beat one big one. The least is $5 a day.
 
 ## The ad: one campaign
 | Screen | Pick |
@@ -58,6 +66,8 @@ opened; name, kind of game, the most unusual thing, the aim. It is marked experi
 not the description, so it helps people already on our page and people searching on Google.
 
 ## A gameplay video: yes, one plain one, and it shouldn't hold up the launch
+**Alan, 2026-12-22:** "we can use Street Race for now, and then I'll play tomorrow and record a bunch of footage, and we'll snip it up."
+
 - **Why:** Home now plays it by itself, the page shows it first, and an ad may use it. Roblox tested +47% good plays (its hand-picked row) and up to +39% playtime (Home).
 - **Why not Street Race as that video:** Roblox now says no "cinematic trailers, dramatized gameplay", nothing that isn't in the game, and music from its
   own catalogue. Street Race has cars twice their size, an ending made for the clip and an outside song. A refusal costs one of three tries a month.

@@ -96,32 +96,13 @@ whether videos get the same check is not written anywhere we found.
    `Video music: "Closing in" by Mikael Hellman, "Yeah" and "Smash It" by Shane Ivers (CC BY 4.0).`
 
 ### Description (1,000 characters; the first 160 are what most players and Google show)
-Rewritten 2026-12-15 to Roblox's [guide](https://create.roblox.com/docs/en-us/production/publishing/descriptions): name,
-kind of game and the unusual thing in the first line, then what you do, then devices; no hashtags, no controls. First
-line 147 characters, all of it 877. Ready to paste:
-
-```
-Fly Fight Paper is a paper airplane dogfight game in a giant classroom. Build your plane, launch it from your desk and shoot rivals out of the sky!
-
-- Fight 12-plane battles over a toy town, between book towers and cardboard houses
-- Fold your own paper plane from 24 bodies, noses, wings and tails
-- Choose from 10 school-supply launchers, from the Spitball Straw to the Pencil Launcher
-- Vote on the next match: Free-for-all, Team Deathmatch or Airspace Control
-- Collect 43 skins and 33 trails, including a Dragon, a UFO and a Shark Jet
-- Claim a free gift every day, plus missions, chests and a treasure map
-- Fly with friends: 10% more Paper for each friend in your match, up to 5
-
-BETA: only beta players can earn the time capsule. Finish the 8 beta goals and it's yours. It opens when the full game launches, and what's inside is a secret.
-
-Play on PC, phone and tablet.
-```
-
-**Proposed 2026-12-22, waiting on Alan** (first line 156 characters, all of it 967; [why](../research/ROBLOX-ADS-2026-12-22.md#the-description)):
+**Picked by Alan 2026-12-22** ("use a new description"; [why it changed](../research/ROBLOX-ADS-2026-12-22.md#the-description)); the older ones are in this
+file's history. First line 156 characters, all of it 989. The last line is the credit Street Race's song needs while that video is up. Ready to paste:
 
 ```
 Fly Fight Paper is a paper plane dogfight game in a giant classroom. Fold your plane, flick it off your desk and shoot down 11 rivals. Can you finish first?
 
-BETA TIME CAPSULE: finish the 8 beta goals and it's yours. It opens when the full game launches, with a secret inside. Only beta players can earn it.
+BETA TIME CAPSULE: finish the 8 beta goals and it's yours. Beta players only. It opens when the full game launches, with a secret inside.
 
 - Dive between book towers and cardboard houses to shake off whoever is on your tail
 - Build your plane from 24 noses, bodies, wings and tails: fast and fragile, or slow and tough
@@ -130,10 +111,12 @@ BETA TIME CAPSULE: finish the 8 beta goals and it's yours. It opens when the ful
 - Vote on the next match: Free-for-all, Team Deathmatch or Airspace Control
 
 First flight? You start with a beginner match against bots.
-Flying with friends? You earn 10% more Paper for each friend in your match, up to 5.
+Fly with friends: 10% more Paper for each one in your match, up to 5.
 
 Free gift every day, plus missions, chests and a treasure map.
 Play on PC, phone and tablet.
+
+Video music: "Yeah" by Shane Ivers (CC BY 4.0).
 ```
 
 - Counted from the game's own lists on 2026-12-15, 2026-12-20 and again 2026-12-22: 24 plane parts, 10 weapons, 43 skins, 33 trails, 8 beta goals. Still right.
