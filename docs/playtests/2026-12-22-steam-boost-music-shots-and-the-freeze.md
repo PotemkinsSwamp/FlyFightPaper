@@ -16,4 +16,13 @@ scripts' longest pause is about 0.5 s (it was 1 s). On so busy a PC the film bet
 
 **The Roblox game** starts its streaks the same way (`CombatEffects`, `shot.origin`): not touched, a small thing to look at there.
 
+## The next play, the same night (build 383)
+"Everything that you fixed seems good. Big problem. None of the hangar desk stuff is interactable. The treasure chest, the mechanic, the
+mission board, none of that stuff is interactable."
+
+**What it was:** those buttons lie on things in the room, not on the screen, and our stand-in for Roblox only looked for buttons on the
+screen. They had never worked on Steam. **Now (build 385):** when nothing on the screen takes the mouse, it looks at the first thing in the
+room under the pointer. The goals board, the clipboard, the treasure chest, the mark over it, the mechanic and his sign all light up under
+the pointer and open their sheet; while a sheet is open nothing behind it answers. His light no longer shines through the sign's words.
+
 Back to [playtests](README.md)
