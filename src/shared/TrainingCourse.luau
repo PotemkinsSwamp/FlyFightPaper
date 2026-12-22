@@ -17,10 +17,12 @@ Course.DRILLS={
  still={{yaw=-25,range=220,health=12},{yaw=0,range=220,health=12},{yaw=25,range=220,health=12}},
  -- Measured in Play (2026-10-19): crossing at 100 studs/s 220 away, the plane's nose trailed the ring by 30-60 px, so
  -- the dot never sat in it. Further and slower: about 10 degrees/s across, the ring still a clear 40 px ahead.
- moving={{yaw=0,range=350,health=12,speed=60,span=130,depth=20},{yaw=0,range=350,rise=45,health=12,speed=60,span=130,depth=20,phase=math.pi}},
+ -- Pellet targets sit within its reach of about 340 studs (Alan 2026-12-22: paper balls don't fly far): 350 became 260, with
+ -- the speed and sweep shrunk alike, so they cross the view as before.
+ moving={{yaw=0,range=260,health=12,speed=45,span=97,depth=15},{yaw=0,range=260,rise=34,health=12,speed=45,span=97,depth=15,phase=math.pi}},
  eraser={{yaw=0,range=350,health=30,speed=45,span=110,depth=20,eraserOnly=true}}, -- one: its second lock step was cut
  -- Still slow motion for you, but twice as fast across (Alan 2026-10-19: at full speed you just caught up with it).
- fast={{yaw=0,range=350,health=12,speed=120,span=170,depth=25}},
+ fast={{yaw=0,range=260,health=12,speed=89,span=126,depth=19}},
  fastEraser={{yaw=0,range=350,health=30,speed=45,span=110,depth=20,eraserOnly=true}},
 }
 -- The Range (docs/plan/TUTORIAL-PLAN.md): far from the classroom, the plane hangs at `origin` facing the stage (-Z);

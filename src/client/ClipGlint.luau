@@ -6,6 +6,7 @@ local Run = game:GetService("RunService")
 local Players = game:GetService("Players")
 local Root = game:GetService("ReplicatedStorage"):WaitForChild("FlyFightPaper")
 local Rules = require(Root.Shared.CombatRules)
+local AimHelp = require(Root.Shared.AimHelp)
 local Gameplay = require(Root.Generated.Gameplay)
 local Catalog = require(Root.Shared.Catalog).new(require(Root.Generated.Catalog), Gameplay)
 local ClipGlint = {}
@@ -111,7 +112,7 @@ function ClipGlint.start()
 				local aimed = active and other:GetAttribute("State") == "FLYING" and enemy(plane, other)
 					and (dev or string.find(other:GetAttribute("Mounts") or "", "paperclip", 1, true) ~= nil
 						and distance > Combat.glint_min_studs and distance < reach
-						and Rules.aimedAt(weapon, root.Position, root.CFrame.LookVector, body.Position, body.AssemblyLinearVelocity, Combat.gun_assist_deg))
+						and Rules.aimedAt(weapon, root.Position, root.CFrame.LookVector, body.Position, body.AssemblyLinearVelocity, AimHelp.degrees(Combat, weapon)))
 					and seen(root)
 				state.held = aimed and state.held + dt or 0
 				local showing = state.held >= Combat.glint_hold_seconds

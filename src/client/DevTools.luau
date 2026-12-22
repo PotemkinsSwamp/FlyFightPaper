@@ -111,6 +111,9 @@ function DevTools.menu(initialCategory)
 			return kind == "off" and not player:GetAttribute("TestAccount") and "You're on your real account" or label
 		end, function() if not player:GetAttribute("InMatch") then round("devTest", kind) end end }
 	end
+	local function stapleKick()
+		for _, gun in require(Root.Generated.Catalog).weapons do if gun.id == "staple" then return gun.kick_deg end end
+	end
 	local BONUSES, bonus = { "rammed", "clutch", "turned_tables", "bodyguard", "beyond_bin", "class_dismissed", "walled_off", "final_bell",
 		"avenged", "clean_fold", "teachers_pet", "most_wanted" }, 0
 	local CATEGORIES = {
@@ -127,6 +130,11 @@ function DevTools.menu(initialCategory)
 			-- The winners' scene from either side (WinnersCrowd): clap and throw paper, or be hit and throw one back.
 			{ "End match: you watch the winners", function() round("endMatch", "watch") end, close = true, studio = true },
 			{ "End match: you win it", function() round("endMatch", "win") end, close = true, studio = true },
+			-- How hard each staple kicks the aim up, changed in the air (Alan sets it by feel, 2026-12-22).
+			{ function() return "Staple kick: " .. stapleKick() .. " degrees" end, function()
+				local sizes = { 0.75, 1, 1.5, 2, 2.5, 3 }
+				round("devKick", sizes[(table.find(sizes, stapleKick()) or 0) % #sizes + 1])
+			end, studio = true },
 			{ "Next: free-for-all", function() round("devMode", "FFA") end },
 			{ "Next: team match", function() round("devMode", "TDM") end },
 			{ "Next: airspace", function() round("devMode", "CONTROL") end },
@@ -650,13 +658,14 @@ function DevTools.start(menu)
 		local aim = player:GetAttribute("DevAim")
 		FlightState.aimOverride = aim and function() return aim end or nil
 	end)
-	-- DevAimLead: steer at the HUD's left-click lead ring (the orange ring) when there's clear air to it, else fly the
+	-- DevAimLead (a weapon's id, or true for the Pellet): steer at the HUD's left-click lead ring (the orange ring) when there's clear air to it, else fly the
 	-- loop above the city (Alan 2026-10-21: chasing bots through buildings isn't a test). DevFire is held only while the
 	-- dot is on the ring by the HUD's own red test (nose line within 2 studs of it), so each shot asks "dot in the
 	-- ring: did it hit?"; read the results from DevShotLog.
 	player:GetAttributeChangedSignal("DevAimLead"):Connect(function()
 		local Root = game.ReplicatedStorage.FlyFightPaper
-		local pellet = require(Root.Shared.Catalog).new(require(Root.Generated.Catalog), require(Root.Generated.Gameplay)):get("pellet")
+		local catalog = require(Root.Shared.Catalog).new(require(Root.Generated.Catalog), require(Root.Generated.Gameplay))
+		local gun = catalog:get(player:GetAttribute("DevAimLead")) or catalog:get("pellet") -- (DevAimLead: a weapon's id, or true)
 		local solid = RaycastParams.new()
 		solid.FilterType = Enum.RaycastFilterType.Include
 		solid.FilterDescendantsInstances = { workspace:FindFirstChild("Arena") or workspace:FindFirstChild("GreyboxRoom") }
@@ -669,7 +678,7 @@ function DevTools.start(menu)
 		end
 		if not player:GetAttribute("DevAimLead") then FlightState.aimOverride = nil; fire(false); return end
 		FlightState.aimOverride = function(body)
-			local lead = FlightState.leadFor and FlightState.leadFor(pellet)
+			local lead = FlightState.leadFor and FlightState.leadFor(gun)
 			local look = body.CFrame.LookVector
 			local clear = lead and body.Position.Y > 150 and not workspace:Raycast(body.Position, look * 220, solid)
 				and not workspace:Raycast(body.Position, lead - body.Position, solid)

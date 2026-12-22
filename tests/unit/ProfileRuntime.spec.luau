@@ -187,7 +187,9 @@ function Spec.run()
    local view=service:view("saved").value
    assert(view.paperMilli==1234567+((state=="reserved" or state=="delivered") and cost or 0))
    assert(view.xpMilli==60000000 and view.ownership.eraser and view.ownership.rubber and view.presets[1].name=="Saved guided build")
-   assert(Schema.canonical(view.presets[1].loadout)==Schema.canonical(catalog:starterLoadout()) and next(view.refolds)==nil)
+   local left=catalog:starterLoadout() -- (three types: the starter plane; too heavy: one gun lighter, Alan 2026-12-22)
+   if mounts[1]=="eraser" then left.weapon_mounts={"eraser",false,"rubber",false} end
+   assert(Schema.canonical(view.presets[1].loadout)==Schema.canonical(left) and next(view.refolds)==nil)
    local balance=view.paperMilli;service:detach("saved")
    assert(service:attach("saved",profile,{connected=true,mapLoaded=true}).status=="ok" and service:view("saved").value.paperMilli==balance)
   end end

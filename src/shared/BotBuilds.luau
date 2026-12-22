@@ -32,7 +32,7 @@ BotBuilds.TIERS={
 		-- (a booster to zip in and out: BotTactics' dart, Alan 2026-11-08).
 		{name="Popper Dart",loadout={
 			body="body_standard",nose="nose_1",wings="wings_1",tail="tail_1",utility="boost_band",
-			weapon_mounts={false,"popper","pellet","pellet"},
+			weapon_mounts={false,"popper","pellet",false},
 		}},
 		-- Spitballs on a medium plane (Alan 2026-11-08): too fast and it just catches up and brakes; a medium plane
 		-- sometimes can't catch small ones, so it slows them or makes them fall. Two ways to finish them: Rubber Bands at
@@ -48,7 +48,7 @@ BotBuilds.TIERS={
 		-- Steady tacks close in, Pellets further out; good turning.
 		{name="Tack Skirmisher",loadout={
 			body="body_standard_mk2",nose="nose_3",wings="wings_3",tail="tail_3",
-			weapon_mounts={"thumbtack","thumbtack","pellet","pellet"},
+			weapon_mounts={"thumbtack","thumbtack","pellet",false},
 		}},
 	},
 }
@@ -57,9 +57,7 @@ BotBuilds.TIERS.ace=BotBuilds.TIERS.experienced
 function BotBuilds.weapon(catalog,weaponId,range)
 	local weapon=catalog:get(weaponId)
 	assert(weapon and weapon.class,"Unknown weapon: "..tostring(weaponId))
-	local dps
-	if weapon.fire_mode=="burst" then dps=weapon.damage*weapon.burst_count/weapon.burst_period
-	else dps=weapon.damage*(weapon.leads or 1)/weapon.shot_interval end
+	local dps=weapon.damage*(weapon.leads or 1)*Rules.shotsPerSecond(weapon)
 	local time=Rules.travelTime(weapon,range) -- math.huge when out of range
 	return {
 		dps=dps,timeToTarget=time,leadStuds=110*time,

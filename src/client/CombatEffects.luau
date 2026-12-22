@@ -26,6 +26,7 @@ local Effects={}
 -- Gun assist: when the nose is within combat.gun_assist_deg (3) of the lead marker, shots go to the marker: a
 -- nudge for the nose trailing a moving aim. Alan 2026-10-19: 7 degrees felt like magnetised bullets ("like War
 -- Thunder" is the model), 1 too hard; lessons get the same. Phones get a wider one that fades at its edge (AimHelp).
+-- `above`, the 4th thing it returns: how far a kicking gun's nose still is over the marker (CombatRules.recoil).
 -- Also returns the target's range: both guns meet there. At a fixed 150 studs they crossed and flew past either
 -- side of a plane seen from behind at 300 (measured 2026-10-19), though the dot was red on the ring.
 function Effects.aim(body,weapon)
@@ -38,9 +39,11 @@ function Effects.aim(body,weapon)
  if leadFor and weapon then
   local offset=leadFor(weapon)-body.Position
   local look=body.CFrame.LookVector
-  local bend=AimHelp.bend(Config,math.deg(math.acos(math.clamp(look:Dot(offset.Unit),-1,1))),offset.Magnitude,Touch.active() or nil)
-  if bend>=1 then return offset.Unit,offset.Magnitude,true end -- true: this shot leaves right on the ring (Studio's shot log)
-  if bend>0 then return look:Lerp(offset.Unit,bend).Unit,offset.Magnitude end
+  local bend=AimHelp.bend(Config,math.deg(math.acos(math.clamp(look:Dot(offset.Unit),-1,1))),offset.Magnitude,Touch.active() or nil,weapon)
+  local up=weapon.kick_deg and bend>0 and (FlightState.aimUp or body.CFrame.UpVector)
+  local above=up and up*math.max(0,(look-offset.Unit):Dot(up))*bend or nil
+  if bend>=1 then return offset.Unit,offset.Magnitude,true,above end -- true: this shot leaves right on the ring (Studio's shot log)
+  if bend>0 then return look:Lerp(offset.Unit,bend).Unit,offset.Magnitude,nil,above end
   return look,offset.Magnitude
  end
  -- No target: the guns meet at the shot's full reach, so the streams never cross and spread out on the way
@@ -470,8 +473,13 @@ function Effects.start(getPlane)
   local position=body.CFrame:PointToWorldSpace(Aircraft.muzzleOffset(mount.slot,factor,mount.weapon.id,Aircraft.fitOf(plane)))
   -- Under a shape skin the gun you see hangs lower (SkinShapes): the drawn shot starts there and slides onto the real path.
   local move=body.CFrame:VectorToWorldSpace(plane:GetAttribute("SkinGunMove"..mount.slot) or Vector3.zero)+MythicalMotion.offset(plane,mount.slot) -- (+ where a hovering gun is right now)
-  local aim,range=Effects.aim(body,weapon)
+  local aim,range,_,above=Effects.aim(body,weapon)
   local direction=Aircraft.converge(body,position,aim,range or convergence)
+  if weapon.kick_deg then
+   direction=Rules.recoil(weapon,direction,Rules.burstFired(mount),above)
+   local together=0;for _,other in ipairs(mounts) do if other.group==mount.group then together+=1 end end
+   FlightState.kick=(FlightState.kick or 0)+weapon.kick_deg/together -- FlightController turns the nose (guns fired together kick as one)
+  end
   if weapon.spread_deg>0 then
    local spread=math.rad(weapon.spread_deg)
    direction=(CFrame.lookAt(Vector3.zero,direction)*CFrame.Angles(spreadRandom:NextNumber(-spread,spread),spreadRandom:NextNumber(-spread,spread),0)).LookVector
@@ -522,7 +530,7 @@ function Effects.start(getPlane)
       local turn=mounts[index]
       shoot(plane,turn,now);turn.readyAt=now+weapon.shot_interval;roundRobin[mount.group],altAt[mount.group]=index,nextAt
      end
-    elseif weapon.fire_mode=="burst" and mount.burstLeft==0 then mount.burstLeft,mount.burstNext,mount.readyAt=weapon.burst_count,now,now+weapon.burst_period
+    elseif weapon.fire_mode=="burst" and mount.burstLeft==0 and (not weapon.per_click or pressed==mount.group or repeating) then mount.burstLeft,mount.burstNext,mount.readyAt=weapon.burst_count,now,now+weapon.burst_period
     elseif weapon.fire_mode=="semiautomatic" and repeating and not weapon.homing and pressed==nil then shoot(plane,mount,now);mount.readyAt=now+weapon.shot_interval end
    end
    while mount.burstLeft>0 and now>=mount.burstNext do shoot(plane,mount,now);mount.burstLeft-=1;mount.burstNext+=weapon.burst_spacing end

@@ -254,12 +254,36 @@ function Catalog:validateLoadout(loadout, ownership, level)
 end
 
 -- A build saved when its body had more mounts (big bodies went from 6 and 5 to 3, Alan 2026-11-12): its guns packed in
--- order into the first free mount that takes them; the rest are dropped. nil when the build already fits.
+-- order into the first free mount that takes them; the rest are dropped. One saved when its guns weighed less (the Pellet
+-- went from 1 to 2, Alan 2026-12-22) loses guns until the weight fits: the cheapest first, the last of those that cost the
+-- same. nil when the build already fits.
 function Catalog:fitMounts(loadout)
 	local body = type(loadout) == "table" and self.byId[loadout.body]
 	local old = body and loadout.weapon_mounts
-	if type(old) ~= "table" or type(body.mount_count) ~= "number" or #old <= body.mount_count then return nil end
+	if type(old) ~= "table" or type(body.mount_count) ~= "number" then return nil end
 	local mounts = table.create(body.mount_count, false)
+	local function lighten()
+		local dropped = false
+		while true do
+			local weight, cheapest = 0, nil
+			for i, id in ipairs(mounts) do
+				local weapon = type(id) == "string" and self.byId[id]
+				if weapon and weapon.class then
+					weight += weapon.capacity
+					if not cheapest or weapon.paper_price <= self.byId[mounts[cheapest]].paper_price then cheapest = i end
+				end
+			end
+			if weight <= body.capacity then return dropped end
+			mounts[cheapest], dropped = false, true
+		end
+	end
+	if #old <= body.mount_count then
+		mounts = table.clone(old)
+		if not lighten() then return nil end
+		local fitted = table.clone(loadout)
+		fitted.weapon_mounts = mounts
+		return fitted
+	end
 	for _, id in ipairs(old) do
 		local weapon = type(id) == "string" and self.byId[id]
 		for i = 1, body.mount_count do
@@ -267,6 +291,7 @@ function Catalog:fitMounts(loadout)
 			if fits and fits[weapon.class] and mounts[i] == false then mounts[i] = id; break end
 		end
 	end
+	lighten()
 	local fitted = table.clone(loadout)
 	fitted.weapon_mounts = mounts
 	return fitted
@@ -340,8 +365,7 @@ end
 
 -- Damage per second from one gun firing nonstop (bursts count their pause; ignores misses and reloads).
 function Catalog.weaponDPS(weapon)
-	if weapon.fire_mode == "burst" then return weapon.damage * weapon.burst_count / weapon.burst_period end
-	return weapon.damage * (weapon.leads or 1) / weapon.shot_interval
+	return weapon.damage * (weapon.leads or 1) * CombatRules.shotsPerSecond(weapon)
 end
 
 -- How hard one shot hits, 1-5, for the hangar's pips (per-shot damage runs from 1.6 to 260).

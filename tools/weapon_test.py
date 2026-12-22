@@ -24,20 +24,23 @@ def plane(name, base, *guns):
 
 TOUGH = {"nose": "nose_2", "wings": "wings_1", "tail": "tail_2"}  # the parts tools/balance_sim.py finds best at most levels
 SETS = {
+    # the six guns ruled 2026-12-22, each on a plane it is strong on (a Pellet weighs 2 now: three on a Classic Fold)
+    "ruled": [plane("3 Staple", CLASSIC, *["staple"] * 3), plane("2 Rubber + 2 Spitball", CLASSIC, "rubber", "rubber", "spitball", "spitball"),
+              plane("free 3 Pellet", CLASSIC, *["pellet"] * 3), plane("Clip + 2 Pellet", CLASSIC, "paperclip", "pellet", "pellet"), plane("2 Popper", CLASSIC, "popper", "popper")],
     # the simulation's strongest and weakest (2026-12-21): does the real game agree?
-    "suspects": [plane("Swift 3 Pellet", dict(TOUGH, body="body_slim"), *["pellet"] * 3), plane("free 4 Pellet", CLASSIC, *["pellet"] * 4),
-                 plane("Courier 2 Clip + 2 Pellet", dict(TOUGH, body="body_standard_mk2"), "paperclip", "paperclip", "pellet", "pellet"),
+    "suspects": [plane("Swift 2 Pellet", dict(TOUGH, body="body_slim"), *["pellet"] * 2), plane("free 3 Pellet", CLASSIC, *["pellet"] * 3),
+                 plane("Courier 2 Clip + Pellet", dict(TOUGH, body="body_standard_mk2"), "paperclip", "paperclip", "pellet"),
                  plane("Classic 2 Popper", dict(TOUGH, body="body_standard"), "popper", "popper"), plane("Toilet Roll 3 Spitball", dict(TOUGH, body="body_heavy_mk2"), *["spitball"] * 3)],
     # as many of one gun as the plane can hold
-    "one-gun": [plane("4 Pellet", CLASSIC, *["pellet"] * 4), plane("3 Staple", CLASSIC, *["staple"] * 3), plane("3 Rubber", CLASSIC, *["rubber"] * 3),
+    "one-gun": [plane("3 Pellet", CLASSIC, *["pellet"] * 3), plane("3 Staple", CLASSIC, *["staple"] * 3), plane("3 Rubber", CLASSIC, *["rubber"] * 3),
                 plane("2 Tack", CLASSIC, *["thumbtack"] * 2), plane("2 Clip", CLASSIC, *["paperclip"] * 2)],
     # the Paperclip at its most (3) against the rest, on the big plane
     "big": [plane("3 Clip", ROLL, *["paperclip"] * 3), plane("3 Pellet", ROLL, *["pellet"] * 3), plane("3 Tack", ROLL, *["thumbtack"] * 3),
             plane("3 Staple", ROLL, *["staple"] * 3), plane("2 Crayon", ROLL, "crayon", "crayon")],
     # whole planes, filled the way a player would
-    "full": [plane("4 Pellet", CLASSIC, *["pellet"] * 4), plane("2 Clip + 2 Pellet", CLASSIC, "paperclip", "paperclip", "pellet", "pellet"),
-             plane("2 Tack + 2 Pellet", CLASSIC, "thumbtack", "thumbtack", "pellet", "pellet"), plane("Popper + 3 Pellet", CLASSIC, "pellet", "popper", "pellet", "pellet"),
-             plane("Crayon + 2 Pellet", CLASSIC, "crayon", False, "pellet", "pellet")],
+    "full": [plane("3 Pellet", CLASSIC, *["pellet"] * 3), plane("2 Clip + Pellet", CLASSIC, "paperclip", "paperclip", "pellet"),
+             plane("2 Tack + Pellet", CLASSIC, "thumbtack", "thumbtack", "pellet"), plane("Popper + Pellet", CLASSIC, "pellet", "popper"),
+             plane("Crayon + Pellet", CLASSIC, "crayon", False, "pellet")],
 }
 
 

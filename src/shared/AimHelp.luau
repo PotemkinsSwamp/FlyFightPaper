@@ -4,12 +4,18 @@
 -- Pure numbers, so the unit tests can check them; the game reads them in CombatEffects, FlightHUD and FlightController.
 local AimHelp = {}
 
+-- How near the lead marker the nose must be for the plain gun assist, in degrees.
+function AimHelp.degrees(combat, weapon)
+	return weapon and weapon.assist_deg or combat.gun_assist_deg
+end
 -- How much of a shot bends from the nose to the lead marker (0 none, 1 all the way), `angle` degrees off it at
 -- `range` studs. Mouse: `touch` is nil. Touch never gets less than the mouse's (the fake-pilot test 2026-10-24 found
 -- touch with no help at all past the far limit: 5% hits on the Range's long row against 31% with the mouse's).
-function AimHelp.bend(combat, angle, range, touch)
-	local mouse = angle <= combat.gun_assist_deg and 1 or 0
-	local cone = combat.touch_gun_assist_deg
+-- `weapon` with its own `assist_deg` (the Paperclip: half of everyone's, Alan 2026-12-22) shrinks both by the same share.
+function AimHelp.bend(combat, angle, range, touch, weapon)
+	local own = AimHelp.degrees(combat, weapon)
+	local mouse = angle <= own and 1 or 0
+	local cone = combat.touch_gun_assist_deg * own / combat.gun_assist_deg
 	if not touch or mouse == 1 or range > combat.touch_assist_max_range_studs or angle >= cone then return mouse end
 	local inner = cone * combat.touch_assist_inner_fraction
 	if angle <= inner then return 1 end

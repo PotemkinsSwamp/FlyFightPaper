@@ -152,6 +152,8 @@ function Runtime.new(flight,combat,bots,profiles,commerce)
    if not self:atMenu(player) or not player:GetAttribute("ClassroomLoaded") then return end
    self:flushPlaytime(player)
    if profiles:testAccount(player,value) then self:sendProfile(player) else player:SetAttribute("MenuMessage","Saving is busy. Try again shortly.") end
+  elseif action=="devKick" and Run:IsStudio() and player:GetAttribute("Dev")==true then -- the Dev menu's "Staple kick", live
+   Root:SetAttribute("Balance",Http:JSONEncode(Balance.apply({["weapons.staple.kick_deg"]=value})))
   elseif action=="devMode" and player:GetAttribute("Dev")==true and (MatchRules.mode(value) or value=="NEXTSPOT") then
    -- Studio test mode: the next round uses this mode, and a running round ends now so the switch is quick.
    -- "NEXTSPOT" (Alan 2026-10-16): Airspace with the zone held still; each click moves it to the next spot, so every

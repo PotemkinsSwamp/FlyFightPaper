@@ -2,7 +2,7 @@ local Root=game.ReplicatedStorage.FlyFightPaper
 local Rules=require(Root.Shared.CombatRules)
 local Suite=require(script.Parent.Parent.fixtures.Suite)
 local Spec={}
-local RANGES={pellet=750,staple=800,rubber=1050,pencil=1800,paperclip=2420}
+local RANGES={pellet=341,staple=800,rubber=1050,pencil=1800,paperclip=2420}
 local ORDER={"pellet","staple","rubber","pencil","paperclip"}
 function Spec.run()
 	local result,test=Suite.new()
@@ -24,11 +24,11 @@ function Spec.run()
 		local eraser=catalog:get("eraser") -- no drag: plain distance over speed
 		assert(math.abs(Rules.travelTime(eraser,400)-2)<1e-9 and Rules.travelTime(eraser,eraser.projectile_speed*eraser.lifetime+1)==math.huge)
 	end)
-	test("shots keep between half and three quarters of their speed at the end of flight",function()
+	test("shots keep between half and three quarters of their speed at the end of flight; paper balls lose nearly all of it (Alan 2026-12-22)",function()
 		for _,id in ipairs(ORDER) do
 			local weapon=catalog:get(id)
 			local ratio=Rules.shotSpeed(weapon,weapon.lifetime)/weapon.projectile_speed
-			assert(ratio>.5 and ratio<.75,id.." ratio "..ratio)
+			assert(id=="pellet" and ratio<.15 or id~="pellet" and ratio>.5 and ratio<.75,id.." ratio "..ratio)
 			assert(Rules.shotSpeed(weapon,0)==weapon.projectile_speed)
 		end
 	end)

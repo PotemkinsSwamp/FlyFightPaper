@@ -162,7 +162,7 @@ function Spec.run()
 	end)
 	test("saving repeated mounts of two types still queues the normal preset operation",function()
 		local service,player,profiles,catalog=fixture();local loadout=catalog:starterLoadout()
-		loadout.weapon_mounts={"staple","pellet","staple","pellet"}
+		loadout.weapon_mounts={"staple","pellet","staple",false}
 		service:handle(player,"savePreset",{slot=1,name="Two types",loadout=loadout})
 		assert(#profiles.calls==1 and profiles.calls[1].kind=="preset")
 		assert(Schema.canonical(profiles.calls[1].loadout)==Schema.canonical(loadout))

@@ -140,7 +140,7 @@ function Controller.start(plane)
 			return
 		end
 		if not wasFlying then
-			heading, bank, wasFlying, share = body.CFrame.LookVector, 0, true, 1
+			heading, bank, wasFlying, share, state.kick = body.CFrame.LookVector, 0, true, 1, 0
 			aimFrame = CFrame.lookAt(Vector3.zero, heading)
 		end
 		if Deaths.dying(plane) then drive.VectorVelocity = Vector3.zero; return end
@@ -254,6 +254,14 @@ function Controller.start(plane)
 			else
 				guide.on, markerWas, awaySince, push = nil, nil, nil, nil
 			end
+		end
+		-- A gun's recoil (degrees waiting in state.kick, CombatEffects) turns the nose and the aim up together, over a few
+		-- frames; nothing brings them back down but the pilot's hand (Alan 2026-12-22, the Staple).
+		if (state.kick or 0) > 0 then
+			local up = math.min(state.kick, 60 * dt)
+			state.kick -= up
+			local turn = CFrame.fromAxisAngle(aimFrame.RightVector, math.rad(up))
+			heading, aimFrame = turn * heading, turn * aimFrame
 		end
 		if state.aimOverride then setAim(state.aimOverride(body)); lastSteer = os.clock() end
 		local pinned = plane:GetAttribute("Pinned")

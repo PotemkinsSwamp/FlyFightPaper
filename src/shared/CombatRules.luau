@@ -96,6 +96,19 @@ function Rules.shotDamage(weapon, distance)
 	end
 	return math.round(weapon.damage * share)
 end
+-- Recoil (Alan 2026-12-22, the Staple): each shot of a burst kicks the nose up `kick_deg`, and pulling it down again is the
+-- skill. The aim help still puts a shot on the ring, but it never hides the kick: shot `fired`+1 of the burst leaves as far
+-- above the ring as the nose still is, up to the kicks so far. `above`: how far the nose is over the ring and which way is up
+-- (a vector, radians long); nil or nothing once the pilot has pulled down, and then the burst flies straight.
+function Rules.recoil(weapon, direction, fired, above)
+	local most = math.rad((weapon.kick_deg or 0) * fired)
+	if not above or most <= 0 or above.Magnitude < 1e-6 then return direction end
+	return (direction + above.Unit * math.tan(math.min(above.Magnitude, most))).Unit
+end
+-- How many shots of its burst a mount has already fired.
+function Rules.burstFired(mount)
+	return mount.burstLeft > 0 and mount.weapon.burst_count - mount.burstLeft or 0
+end
 -- Like a real seeker: a target that gets too far off the eraser's nose is lost (nil) for good.
 -- A hard break turn timed as the eraser closes in is how you dodge.
 function Rules.eraserSteer(direction, toTarget, dt)
@@ -206,6 +219,8 @@ function Rules.spitballsLeft(stuck, since)
 end
 function Rules.spitballLiftBurn(count) return 1 + count * Config.spitball_lift_burn_each end
 function Rules.spitballSpeed(count) return 1 - count * Config.spitball_slow_each end
+-- Wet paper tears (Alan 2026-12-22): every hit on the plane, whoever fires, is this much harder.
+function Rules.spitballTear(count) return 1 + count * Config.spitball_wet_each end
 function Rules.spitballSink(count) return count * Config.spitball_sink_each end
 -- Whose spitballs are on a plane: `owners` oldest first, of which the newest `left` are still stuck. A hit on a full
 -- plane knocks the oldest off (Alan 2026-11-07: a plane holds spitball_max in all, whoever shot them).

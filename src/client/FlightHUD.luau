@@ -727,7 +727,7 @@ function HUD.start(getPlane, action)
 					local look = body.CFrame.LookVector
 					local lands = (body.Position + look * offset.Magnitude - lead).Magnitude <= 2
 					local angle = math.deg(math.acos(math.clamp(look:Dot(offset.Unit), -1, 1)))
-					local helped = not lands and Touch.active() and AimHelp.bend(Gameplay.combat, angle, offset.Magnitude, true) >= 1
+					local helped = not lands and Touch.active() and AimHelp.bend(Gameplay.combat, angle, offset.Magnitude, true, weapon) >= 1
 					local reaches = pipper.Visible and CombatRules.travelTime(weapon, offset.Magnitude) < math.huge
 					local onTarget = reaches and lands
 					anyHit, anyHelped = anyHit or onTarget, anyHelped or (reaches and helped)

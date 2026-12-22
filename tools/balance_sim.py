@@ -29,7 +29,7 @@ TIERS = ["rookie", "regular", "experienced", "ace", "person", "sniper"]  # the l
 AUTO, SEMI, BURST, ALT = 0, 1, 2, 3
 # weapon row
 DMG, SPD, DRAG, DROP, MODE, GAP, LIFE, HEAT, COOL, LEADS, FANA, FANF, FANS, SPREAD, STICKS, HOMING, BCOUNT, BSPACE, RAD, R0 = range(20)
-ASSIST, BREATH, SHARE, WET, KICK = range(32, 37)  # not in the game yet: only for trials here (see weapon_rows)
+ASSIST, BREATH, SHARE, WET, KICK = range(32, 37)  # breath and share are only for trials here (see weapon_rows)
 WCOLS = 37
 # plane row
 HP, SPEED, PITCH, YAW, LIFTS, BOOSTS, BOOSTF, SHAPE, SIZE, TIER, NG, G0 = range(12)  # G0..: per mount (weapon, group), 4 mounts
@@ -54,7 +54,7 @@ def weapon_rows():
         # breath: a held trigger slows down, this many times slower when out of breath. share: guns of this kind firing together
         # each slow down (1 = all of them together fire like one). wet: each stuck spitball makes every hit this much worse.
         # kick_deg: each shot of a burst after the first flies this much higher.
-        r[BREATH], r[SHARE], r[WET], r[KICK] = w.get("breath", 0), w.get("share", 0), w.get("wet", 0), math.radians(w.get("kick_deg", 0))
+        r[BREATH], r[SHARE], r[WET], r[KICK] = w.get("breath", 0), w.get("share", 0), C["spitball_wet_each"] if w.get("sticks") else 0, math.radians(w.get("kick_deg", 0))
         for k, (d, s) in enumerate(w.get("damage_by_range") or [[0, 1]]):  # up to 6 points; unused ones repeat the last
             r[R0 + 2 * k:R0 + 12:2], r[R0 + 2 * k + 1:R0 + 13:2] = d, s
     return rows
@@ -709,7 +709,8 @@ def match(seed, planes, weapons, prof, cells, seconds, teams, folds, downs, vers
                         a, b = math.tan(U(-w[SPREAD], w[SPREAD])), math.tan(U(-w[SPREAD], w[SPREAD]))
                         ax, ay, az = unit(ax + rx * a + ux * b, ay + ry * a + uy * b, az + rz * a + uz * b)
                     if w[KICK] > 0:
-                        a = math.tan(w[KICK] * (w[BCOUNT] - 1 - burst[i, m]))
+                        # nobody at level 4 or 5 (the people) pulls down here; a bot does, by its skill
+                        a = math.tan(w[KICK] * (w[BCOUNT] - 1 - burst[i, m]) * (1 - (p[P_REL] if r[TIER] < 4 else 0)))
                         ax, ay, az = unit(ax + up[i, 0] * a, ay + up[i, 1] * a, az + up[i, 2] * a)
                     if w[HOMING] > 0: erasers[i] += 1
                     for l in range(int(w[LEADS])):
@@ -1026,7 +1027,7 @@ def sweep(levels, tier="person", matches=300, seed=1, top=10):
             if mine and not any(w in l["weapon_mounts"] for l, _ in cands): cands.append((full(*mine[0][1:]), tier))
         cands += [(full(b, m), tier) for _, b, m in sets[top:][-6:]]
         cands += [(full(*x[1:]), "sniper") for x in sets if "paperclip" in x[2]][:1]
-        cands.append(({"body": "body_standard", "nose": "nose_0", "wings": "wings_0", "tail": "tail_0", "weapon_mounts": ["pellet"] * 4, "utility": None}, tier))
+        cands.append(({"body": "body_standard", "nose": "nose_0", "wings": "wings_0", "tail": "tail_0", "weapon_mounts": ["pellet"] * 3 + [False], "utility": None}, tier))
         cands.append(({"body": "body_standard", "nose": "nose_0", "wings": "wings_0", "tail": "tail_0", "weapon_mounts": ["pellet", "pellet", False, False], "utility": None}, tier))
         # each candidate in 60 rooms, three to a room, the rest random planes of the level
         rooms, tiers, who = [], [], []
@@ -1060,10 +1061,10 @@ def sweep(levels, tier="person", matches=300, seed=1, top=10):
 
 def selftest():
     s = stats({"body": "body_standard", "nose": "nose_0", "wings": "wings_0", "tail": "tail_0", "weapon_mounts": ["pellet", "pellet"], "utility": None})
-    assert s[0] == 120 and abs(s[1] - (110 - 2 * 2)) < 1e-9 and abs(s[2] - (170 - 1.5 * 2) * .7) < 1e-9, s
+    assert s[0] == 120 and abs(s[1] - (110 - 2 * 4)) < 1e-9 and abs(s[2] - (170 - 1.5 * 4) * .7) < 1e-9, s
     w = weapon_rows()
     t = travel(w[W["pellet"]], 300.0)
-    assert abs(1500 / .9 * (1 - math.exp(-.9 * t)) - 300) < 1e-6
+    assert abs(1500 / 4 * (1 - math.exp(-4 * t)) - 300) < 1e-6
     c = shapes()[0]
     assert c.sum() == 197 and hits_shape(c, 0.0, 0.5, 40.0, 0.0, 0.5, -40.0) > 0 and hits_shape(c, 0.0, 5.9, 40.0, 0.0, 5.9, -40.0) < 0
     assert all(sum(PART[g]["capacity"] for g in m if g) <= PART[b]["capacity"] for b in BODIES for m in gunsets(b, 50))

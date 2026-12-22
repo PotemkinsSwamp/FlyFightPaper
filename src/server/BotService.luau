@@ -301,6 +301,7 @@ function Service:reset(p)
   goal=Vector3.new(p.home.Position.X*.5,210,p.home.Position.Z*.4),heading=p.body.CFrame.LookVector,bank=0,profile=profile}
  local b=self.brains[p.id]
  b.lag=random:NextNumber(profile.hand_delay_seconds[1],profile.hand_delay_seconds[2]);b.tier=tier
+ p.steady=profile.trick_reliability -- the share of a gun's recoil it holds down (CombatService:launch)
  -- Varied ways (plan step 4): each bot its own small extra cost on every route leg (up to 30%, fixed for the bot) and a
  -- liking for low ways or high ones (lowBias: low legs cost up to 35% less, or more), so they don't all fly one path.
  b.lowBias,b.legSeed=random:NextNumber(-.35,.35),random:NextNumber(0,1000)
@@ -859,7 +860,7 @@ function Service:steer(p,b,dt,now)
   local semi,eraser,spit,gun=false,false,false,nil
   for _,mount in ipairs(self.combat.info[p.id].mounts) do if mount.group==group then
    eraser=eraser or mount.weapon.homing
-   semi=semi or ((mount.weapon.fire_mode=="semiautomatic" or mount.weapon.fire_mode=="alternate") and not mount.weapon.homing)
+   semi=semi or ((mount.weapon.fire_mode=="semiautomatic" or mount.weapon.fire_mode=="alternate" or mount.weapon.per_click) and not mount.weapon.homing)
    spit=spit or mount.weapon.id=="spitball"
    if not mount.weapon.homing then gun=gun or mount.weapon end
   end end

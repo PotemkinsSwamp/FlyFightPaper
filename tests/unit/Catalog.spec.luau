@@ -142,7 +142,7 @@ function Suite.run()
 
 	check("CFG02 accepts repeated mounts of two types and refuses a third", function()
 		local loadout=catalog:starterLoadout()
-		loadout.weapon_mounts={"pellet","staple","staple","pellet"}
+		loadout.weapon_mounts={"pellet","staple","staple",false}
 		expect(catalog:validateLoadout(loadout,nil,50)==true)
 		loadout.weapon_mounts[3]="rubber"
 		expectRejected(catalog,loadout,nil,50,"two weapon types per plane")
@@ -190,10 +190,10 @@ function Suite.run()
 		local stats, err = catalog:deriveStats(catalog:starterLoadout())
 		expect(stats ~= nil, err)
 		expect(stats.health == 120, "starter health mismatch")
-		expect(math.abs(stats.speed - 106) < 1e-8, "starter speed mismatch") -- 2 studs/s a weight point
-		expect(math.abs(stats.turn - 116.9) < 1e-6 and stats.lift == 95, "starter turn/lift mismatch")
-		expect(stats.mass == 2 and stats.capacity == 6 and stats.used_capacity == 2
-			and stats.remaining_capacity == 4, "starter mass/capacity metrics mismatch")
+		expect(math.abs(stats.speed - 102) < 1e-8, "starter speed mismatch") -- 2 studs/s a weight point
+		expect(math.abs(stats.turn - 114.8) < 1e-6 and stats.lift == 92, "starter turn/lift mismatch")
+		expect(stats.mass == 4 and stats.capacity == 6 and stats.used_capacity == 4
+			and stats.remaining_capacity == 2, "starter mass/capacity metrics mismatch")
 	end)
 
 	check("more turn on a tail or wing always means less health", function()
@@ -214,7 +214,7 @@ function Suite.run()
 	check("CFG03 full Toilet Roll reference stats", function()
 		local heavy = {
 			body = "body_heavy_mk2", nose = "nose_0", wings = "wings_0", tail = "tail_0",
-			weapon_mounts = { "pencil", "pellet", "pellet" }, utility = nil,
+			weapon_mounts = { "pencil", "pellet", false }, utility = nil,
 		}
 		local stats, err = catalog:deriveStats(heavy)
 		expect(stats ~= nil, err)

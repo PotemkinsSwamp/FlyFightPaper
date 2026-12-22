@@ -9,7 +9,7 @@ local Gameplay = require(Root.Generated.Gameplay)
 
 local Balance = { KEY = "balance" }
 local FIELDS = {
-	weapons = { damage = true, shot_interval = true, burst_period = true, shots_before_cooldown = true, cooldown_seconds = true, projectile_speed = true },
+	weapons = { damage = true, shot_interval = true, burst_period = true, shots_before_cooldown = true, cooldown_seconds = true, projectile_speed = true, kick_deg = true },
 	utilities = { boost_seconds = true, speed_factor = true },
 	structures = { base_speed = true, base_health = true, base_turn = true, base_lift = true, speed_delta = true, health_delta = true, turn_delta = true, lift_delta = true },
 }

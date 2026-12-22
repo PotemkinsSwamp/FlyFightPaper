@@ -133,7 +133,8 @@ function Service:receive(p,packet,now)
   if p.body.CFrame.LookVector:Dot(packet.direction)<math.cos(arc) then return false end
   -- Where the guns meet: the client's target range (clamped; only moves where the two streams cross).
   local range=FlightRules.finite(packet.range) and math.clamp(packet.range,20,3000) or nil
-  info.aimData[packet.group]={arc=arc,at=now,latency=age,range=range,onRing=packet.onRing==true};info.latency=age
+  info.aimData[packet.group]={arc=arc,at=now,latency=age,range=range,onRing=packet.onRing==true,
+   above=FlightRules.vector(packet.above) and packet.above or nil};info.latency=age -- (above: Rules.recoil, which caps it)
  end
  -- One shot per click for every weapon that isn't automatic (Alan 2026-11-07); phones say `repeating` while FIRE is held
  -- (or auto-firing), and then those weapons keep firing as each one is ready.
@@ -282,6 +283,11 @@ function Service:launch(p,mount,now,target,origin)
  -- Guns meet at the pilot's target range (a bot's from trigger); 150 studs without one.
  local range=p.kind=="human" and aimData and aimData.range or p.kind=="bot" and info.ranges and info.ranges[mount.group]
  direction=Aircraft.converge(p.body,position,direction,range or Config.gun_convergence_studs)
+ -- Recoil. A person's comes with their aim: how far their nose still shows it. A bot holds down its share by skill (BotService).
+ if weapon.kick_deg then
+  local fired=Rules.burstFired(mount)
+  direction=Rules.recoil(weapon,direction,fired,p.kind=="bot" and p.body.CFrame.UpVector*math.rad(weapon.kick_deg*fired)*(1-(p.steady or 0)) or aimData and aimData.above)
+ end
  if weapon.spread_deg>0 then
   local spread=math.rad(weapon.spread_deg)
   direction=(CFrame.lookAt(Vector3.zero,direction)*CFrame.Angles(self.random:NextNumber(-spread,spread),self.random:NextNumber(-spread,spread),0)).LookVector
@@ -352,6 +358,7 @@ function Service:hit(attacker,target,amount,now,position,weaponId,far,soak,locke
  if target.drill and target.drill.spec.eraserOnly and not homing then return end
  if homing and attacker.practice and attacker.player then attacker.player:SetAttribute("EraserHits",(attacker.player:GetAttribute("EraserHits") or 0)+1) end
  local health=target.model:GetAttribute("Health")
+ if not soak and target.spitStuck then amount*=Rules.spitballTear(self.flight:spitballs(target,now)) end
  local actual=math.min(amount,attacker.foeOf==target.id and health-1 or health);if actual<=0 then return end
  if target.card then return self:cardHit(attacker,target,health-actual,actual,position,weaponId) end
  if self.flight.safe then return end -- FlightService will take no health, so this cannot start a scoring fight.
@@ -523,7 +530,7 @@ function Service:step(dt)
      elseif weapon.fire_mode=="automatic" then self:fire(p,mount,now)
      elseif weapon.fire_mode=="alternate" and info.repeating and info.repeating[mount.group] then self:fireAlternate(p,info,mount.group,now)
      elseif weapon.fire_mode=="semiautomatic" and info.repeating and info.repeating[mount.group] then self:fire(p,mount,now)
-     elseif weapon.fire_mode=="burst" and mount.burstLeft==0 then mount.burstLeft=weapon.burst_count;mount.burstNext=now;mount.readyAt=now+weapon.burst_period end
+     elseif weapon.fire_mode=="burst" and mount.burstLeft==0 and (not weapon.per_click or info.repeating and info.repeating[mount.group]) then mount.burstLeft=weapon.burst_count;mount.burstNext=now;mount.readyAt=now+weapon.burst_period end
     end
     if mount.burstLeft>0 then
      for _=1,3 do

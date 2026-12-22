@@ -312,6 +312,7 @@
     "spitball_hold_seconds": 6,
     "spitball_drop_seconds": 3,
     "spitball_soak_damage": 1,
+    "spitball_wet_each": 0.05,
     "eraser_lock_range": 750,
     "eraser_lock_cone_deg": 12,
     "eraser_lock_keep_deg": 20,
