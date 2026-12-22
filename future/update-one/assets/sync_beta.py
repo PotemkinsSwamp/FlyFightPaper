@@ -229,7 +229,9 @@ def career_pages(raw):
     """Use the reviewed award pages and the same registered album in both layouts."""
     from bind import bind
     from town_sync import replace
+    from runpy import run_path
     pages=journal_sources()
+    score=run_path(str(HERE.parent/'paper-shredder/integrate.py'))['score_sound']
     edits=[]
     for dest,entry in inspect_place(raw)[0].items():
         name=short(dest)
@@ -240,6 +242,8 @@ def career_pages(raw):
             updated=clean((HERE.parent/(name.split('/')[-1]+'.luau')).read_text(encoding='utf8'))
             if name in ('client/PilotCard','client/PilotAlbum'):
                 updated=bind(name.split('/')[-1],updated)
+        elif name in ('client/Audio','client/CombatEffects'):
+            updated=score(name.split('/')[-1],entry.text)
         elif name=='trial/Checkmate/CapturedPieces':
             # Already synced places retain the existing chess meshes and skip model assembly.
             updated=clean((HERE.parent/'checkmate/CapturedPieces.luau').read_text(encoding='utf8'))

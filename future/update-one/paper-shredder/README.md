@@ -6,7 +6,7 @@ The [measured](measure.html) wing and [complete plane](full.html) use the [appro
 
 ## Full flight
 
-In Hangar > Customize > Looks, equip Paper Shredder under Skins and Paper Scraps under Trails on the same loadout. Both are Legendary in this trial. The [achievement rules](../ACHIEVEMENTS.md#career-goals) restore both rewards for Master Shredder. The all-unlocked Studio account can try the pair immediately. No developer overlay or forced trail. Ownership unlocks Cut to Pieces under Fold Effects. Equip it on any skin or take it off to return to Classic. The scoring sound still belongs to the skin.
+In Hangar > Customize > Looks, equip Paper Shredder under Skins and Paper Scraps under Trails on the same loadout. Both are Legendary. The [achievement rules](../ACHIEVEMENTS.md#career-goals) restore both rewards for Master Shredder. The all-unlocked Studio account can try the pair immediately. No developer overlay or forced trail. Ownership unlocks Cut to Pieces under Fold Effects. Equip it on any skin or take it off to return to Classic. Only the skin gets the scoring sound on credited opponent folds outside practice. The [December 22 mix](../../../docs/playtests/2026-12-19-shredder.md#december-22-fold-sound) uses the existing pool for a clack, ratchet, paper crush, two tears and a closing thud. The trail is silent.
 
 ## Looks images
 

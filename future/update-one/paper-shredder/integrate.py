@@ -3,6 +3,74 @@ from pathlib import Path
 import re
 here=Path(__file__).resolve().parent
 
+def score_sound(name,code):
+    """Use the same cue for new builds and saved ThreeMaps files with the old motor."""
+    old='Audio.play("shredderMotor")'
+    if name=='CombatEffects':
+        if 'Audio.shredder()' in code:return code
+        if old in code:
+            assert code.count(old)==1 and '=="skin_ink"' in code
+            return code.replace(old,'Audio.shredder()')
+        anchor='marker(gui,true);Audio.play(mine and mine:GetAttribute("Skin")=="noob_blade" and "old_slash" or "kill")'
+        assert code.count(anchor)==1
+        return code.replace(anchor,'''marker(gui,true)
+     if not event.practice and event.victimId~=myId and mine and mine:GetAttribute("Skin")=="skin_ink" then
+      Audio.shredder()
+     else
+      Audio.play(mine and mine:GetAttribute("Skin")=="noob_blade" and "old_slash" or "kill")
+     end''')
+    assert name=='Audio'
+    if 'shredderMotor=' in code:
+        start=code.index(' -- Pro Sound Effects recordings. The teeth grab')
+        end=code.index('\n',code.index(' shredderTear=',start))+1
+        code=code[:start]+code[end:]
+        code=code.replace('local cue=(name=="shredderMotor" or name=="shredderTear") and name or nil',
+                          'local cue=definition.shredder and name or nil')
+    assert 'local cue=definition.shredder' in code
+    # Replace only the marked sections on repeat builds. Keep the shared pool,
+    # volume controls, mute routing and the rest of the game's cues intact.
+    def section(key,anchor,body):
+        nonlocal code
+        begin='-- SHREDDER_'+key+'_BEGIN'
+        finish='-- SHREDDER_'+key+'_END'
+        block=begin+'\n'+body+'\n'+finish
+        if begin in code:
+            i=code.index(begin)
+            code=code[:i]+block+code[code.index(finish,i)+len(finish):]
+        else:
+            assert code.count(anchor)==1
+            code=code.replace(anchor,anchor+'\n'+block)
+    section('CUTS','local definitions={',''' -- Seconds into the source recording, then a tight fade before each cut.
+ -- Jack Attack latch and ratchet, Fold It Up scrunch, paper tear, Book Kicker thud.
+ shredderClack={9120795716,.91,.40,.19,start=.103,soft={0,.05},shredder=true},
+ shredderTeeth={9117044099,1.42,3.4,.435,start=.308,soft={0,.05},shredder=true},
+ shredderCrush={77731942021002,1.42,.94,.405,start=.110,soft={.006,.055},shredder=true},
+ shredderRip={9125724621,1.16,.60,.251,start=.072,soft={0,.05},shredder=true},
+ shredderSplit={9125724621,.83,.52,.282,start=.123,soft={.008,.06},shredder=true},
+ shredderStop={122025266957849,.92,.51,.223,start=.004,soft={0,.065},shredder=true},''')
+    section('SCORE', 'local Audio={}','''local shredPitch=Random.new()
+local shredBeat=0
+function Audio.shredder()
+ -- Give every fold its own attack. A rapid second fold takes over any
+ -- unsounded cuts, so delayed rips do not pile up behind the next one.
+ shredBeat+=1
+ local beat=shredBeat
+ local rate=shredPitch:NextNumber(.95,1.055)
+ local function cut(name,delay,variation)
+  task.delay(delay/rate,function()
+   if beat==shredBeat then Audio.play(name,nil,nil,nil,rate*variation) end
+  end)
+ end
+ Audio.play("shredderClack",nil,nil,nil,rate)
+ cut("shredderTeeth",.038,1)
+ cut("shredderCrush",.082,1)
+ cut("shredderRip",.139,shredPitch:NextNumber(.95,1.06))
+ cut("shredderSplit",shredPitch:NextNumber(.287,.325),1)
+ cut("shredderStop",.568,1)
+end''')
+    return code
+
+
 def apply(raw):
     def splice(name,edit):
         nonlocal raw
@@ -121,7 +189,7 @@ local Shredder=require(Root.Trial.ShredderFlight)'''),
     end''')])
     patch('Audio','ShredderCue',[
         ('local token={group=group};busy[sound]=token;sound:Play()', '''if game.PlaceId==0 and game:GetService("RunService"):IsStudio() then
-  local cue=(name=="shredderMotor" or name=="shredderTear") and name or nil
+  local cue=definition.shredder and name or nil
   if cue or sound:GetAttribute("ShredderCue") then sound:SetAttribute("ShredderCue",cue) end
   if workspace:GetAttribute("DevMute") then
    local quiet=Sounds:FindFirstChild("DevMute")
@@ -129,18 +197,8 @@ local Shredder=require(Root.Trial.ShredderFlight)'''),
   end
  end
  local token={group=group};busy[sound]=token;sound:Play()''')])
-    patch('Audio','shredderMotor=',[
-        ('local definitions={','''local definitions={
- -- Pro Sound Effects recordings. The teeth grab at 0.4 s.
- shredderMotor={9125724589,1.14,.68,1.40,start=.35,soft={.025,.13},after={"shredderTear",.34}},
- shredderTear={9125724621,.92,.40,.43,start=.015,soft={0,.07}},''')])
-    anchor='marker(gui,true);Audio.play(mine and mine:GetAttribute("Skin")=="noob_blade" and "old_slash" or "kill")'
-    patch('CombatEffects','Audio.play("shredderMotor")',[(anchor,'''marker(gui,true)
-     if not event.practice and event.victimId~=myId and mine and mine:GetAttribute("Skin")=="skin_ink" then
-      Audio.play("shredderMotor")
-     else
-      Audio.play(mine and mine:GetAttribute("Skin")=="noob_blade" and "old_slash" or "kill")
-     end''')])
+    for name in ('Audio','CombatEffects'):
+        splice(name,lambda code:score_sound(name,code))
     # Preserve the original career IDs and let the real profile own the trail.
     for label in ('Achievements','AwardBoard','AwardNotice','FlightPass'):
         splice(label,lambda _, label=label: (here.parent/(label+'.luau')).read_text(encoding='utf8'))

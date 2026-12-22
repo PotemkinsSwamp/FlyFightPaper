@@ -22,12 +22,13 @@ Start with the [milestone lineup](TOYBOX-PROPOSAL.md), [current sheet](album/Mil
 ### 03 | Add a few map achievements
 
 - [x] Link all three [career sets](ACHIEVEMENTS.md#career-goals). Preview the nine Looks rewards from their achievement cards before or after unlocking them.
-- [ ] Review the new Shredder titles and preview page with Alan.
+- [x] Review the new Shredder titles and preview page with Alan. [Captured Pieces correction](../../docs/playtests/2026-12-22-pilot-journal.md#captured-pieces).
 
 - [x] Award [Paper Scraps](paper-shredder/README.md#paper-slicer-trail) for Paper Slicer.
 - [x] Equip [Paper Shredder](paper-shredder/README.md#full-flight) through Looks and grant it with Master Shredder.
 - [x] Unlock [Cut to Pieces](fold-effects/README.md#cut-to-pieces) with the skin, select it independently and upload all three [Looks prints](paper-shredder/README.md#looks-images).
-- [ ] Review the scoring sound and confirm the final tier.
+- [x] Keep Paper Shredder Legendary.
+- [ ] Alan to judge the [short mechanical fold sound](paper-shredder/README.md#full-flight) in a match.
 
 - [x] Six [named discoveries](ACHIEVEMENTS.md#discoveries-in-threemaps) with hidden rules and achievement notices. [Bonus challenges](ACHIEVEMENTS.md#bonus-rewards) are in the same list. Storm Chaser gives a single trial chest for the pair of survival goals.
 - [x] Upload [white-plane rewards](album/weather/README.md) and verify them in FlightTest without local art.
