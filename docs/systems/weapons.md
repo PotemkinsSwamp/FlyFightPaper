@@ -48,16 +48,18 @@ with 40. Eraser damage is 30. Table data defines all six gun families.
 
 | Weapon | Damage | Weight | Speed (studs/s) | Fire timing |
 |---|---:|---:|---:|---|
-| Paper Pellet Gun | 2 | 1 | 1500, ~750 studs range | Hold; 0.1 s per shot; 30 shots then 1.5 s cooling |
-| Point Popper | 5 per lead, 7 leads | 3 | 500, ~100 studs range | One shot per click, up to one a second |
-| Staple Burst Gun | 4.7 (14 a burst) | 2 | 1450, ~800 studs range | Hold; 3 shots, 0.09 s apart; 1.05 s between burst starts (2026-11-08: 13.3 a second like a Pellet's, was 17.5 and ~900 studs) |
+| Paper Pellet Gun | 2 | 2 | 1500, slowing and curving down in an arc: ~340 studs range | Hold; 0.1 s per shot; 30 shots then 1.5 s cooling |
+| Point Popper | 5 per lead, 7 leads | 3 | 500, ~100 studs range | One click, two pops 0.2 s apart; 1.6 s from click to click; two Poppers fire together |
+| Staple Burst Gun | 4.7 (14 a burst) | 2 | 1450, ~800 studs range | Hold; 3 shots, 0.09 s apart, each kicking the aim up 0.75 degrees (Recoil, below); 1.05 s between burst starts (2026-11-08: 13.3 a second like a Pellet's, was 17.5 and ~900 studs) |
 | Thumbtack Shooter | 6 close in, 3 at 300 studs, 2 at 500 | 2 | 900, ~500 studs range | One shot per click, up to 3 a second |
-| Spitball Straw | 3, and it sticks; each stuck one soaks 1 a second | 1 | 600, ~350 studs range | One shot per click, up to 2 a second |
-| Rubber Band Repeater | 1.6 | 2 | 1400, ~1050 studs range | Hold; 0.06 s per shot; 40 shots then 1.5 s cooling |
-| Precision Paperclip | 24 at 500 studs (12 close, 60 at full reach) | 2 | 3600, ~2420 studs range | One shot per click; mounts take turns, 1.75 s reload each |
+| Spitball Straw | 3, and it sticks; each stuck one soaks 1 a second and makes every hit on that plane 5% harder | 1 | 600, ~350 studs range | One shot per click, up to 2 a second |
+| Rubber Band Repeater | 1.8 | 2 | 1400, ~1050 studs range | Hold; 0.06 s per shot; 80 shots then 1.5 s cooling |
+| Precision Paperclip | 12 to 150 studs, 60 at 600, 120 from 1000 on | 2 | 3600, ~2420 studs range | One shot per click; mounts take turns, 3.75 s reload each; aim help 1.5 degrees |
 | Stubby Crayon | 40 | 4, heavy mount | 600, ~450 studs range, drop 8 | One shot per click, 2 s reload |
 | Guided Eraser | 30 | 3 | 200, slowing to 110 | Click to launch unguided or hold through the 1.5 s lock; 4 s reload |
 | Pencil Launcher | 260 | 5 | 650, ~1800 studs range | One shot per click, fires on the click; 4 s reload |
+
+A saved plane that got too heavy loses its cheapest guns until the weight fits, when the save loads (`Catalog:fitMounts`; Alan 2026-12-22).
 
 Only automatic weapons (pellets, rubber bands, staple bursts) keep firing while the button is held; every other weapon fires
 once per click (Alan 2026-11-07). On phones, holding FIRE (or auto-fire) keeps those firing as each is ready: the client
@@ -99,13 +101,23 @@ screen gets a splatter per spitball that slides off when they go (client `Spitba
 Thumbtack damage falls with distance the same way: full to 100 studs, half at 300, a quarter at 500. The Hangar card
 says which way a weapon's damage goes.
 
-Paperclip damage follows how far the shot flew (`damage_by_range` in `config/catalog.json`): 12 at 150 studs or less, 24
-at 500, 36 at 1000, 60 at 2400, in straight lines between. The lead ring picks targets out to 1000 studs, or to the shot's
+**Recoil** (Alan 2026-12-22): a gun with `kick_deg` (the Staple) turns the pilot's nose and aim up by that much a shot, and only the
+hand brings it down (`FlightController`, from `state.kick`). The aim help would hide it, so a burst's second and third shot leave as far above
+the ring as the nose still is, up to the kicks so far (`CombatRules.recoil`; the client sends that height as `above` with its aim, the server
+caps it). Pulled down in time, the burst flies straight. Bots hold down their `trick_reliability` share. In Studio, Dev menu > Match > "Staple
+kick" changes it in the air; live, the `balance` entry can (`weapons.staple.kick_deg`).
+
+**Wet paper tears** (Alan 2026-12-22): each stuck spitball makes every hit on that plane, whoever fires, 5% harder
+(`combat.spitball_wet_each`, `CombatRules.spitballTear`); the soaking itself isn't a hit.
+
+Paperclip damage follows how far the shot flew (`damage_by_range` in `config/catalog.json`): 12 at 150 studs or less, 60
+at 600, 120 from 1000 on, in straight lines between. Its aim help is its own `assist_deg` (1.5 degrees, half of everyone's; a phone's is
+halved with it: `AimHelp.bend`). The lead ring picks targets out to 1000 studs, or to the shot's
 full reach for a gun like this. See
 [the decision](../decisions/2026-11-06-paperclip-rewards-distance.md).
 
 A paperclip aimed at you glints (`ClipGlint.luau`; Alan 2026-11-06): the enemy is over `combat.glint_min_studs` away, in
-clear view, and their nose has stayed within `gun_assist_deg` of hitting you for `combat.glint_hold_seconds`. In view, a
+clear view, and their nose has stayed within its own `assist_deg` of hitting you for `combat.glint_hold_seconds`. In view, a
 bright flash on their plane; out of view, a reddish glint spread along the bottom of the screen, leaning to
 their side. No sound and no picture file. In Studio the attribute `DevGlint` on `ReplicatedStorage.FlyFightPaper` makes
 every enemy glint, to judge the look; `DevGlintPeak` there sets the red glint's strength live.
@@ -122,7 +134,7 @@ in a group fire one ready mount per press using stable round-robin order. One pr
 pencils. Each mount's readyAt changes only when that mount fires. Assign buttons by the lowest-numbered
 filled mount, never by weapon family. The hangar refuses a third type and labels filled mounts L or R.
 
-Each pellet shot adds 1 heat, with a limit of 30 per mount; rubber uses a limit of 40. Releasing the trigger
+Each pellet shot adds 1 heat, with a limit of 30 per mount; rubber uses a limit of 80. Releasing the trigger
 drains heat at the limit divided by 1.5 seconds. The shot reaching the limit fires, then that mount cannot
 fire until all heat drains over 1.5 seconds, even if the trigger stays held. Other mounts remain independent.
 The server enforces this for players and bots; predicted shots use the same heat rules and respect server
@@ -178,16 +190,17 @@ attackers can each have two; this is not a global target shield.
    matches: run that first, and after any change to how bots fly or guns fire (its rules are copied from `BotService`,
    `CombatService`, `FlightRules`, `CombatRules`). Plane shapes: `tools/plane_shapes.json`, measured in Studio. It can't see the
    town, wall crashes, team play or a real person's tricks.
-2. **Bot matches:** `python tools/weapon_test.py suspects 4` plays muted matches in the open First Fold Studio with five planes at
+2. **Bot matches:** `python tools/weapon_test.py ruled 2` plays muted matches in the open First Fold Studio with five planes at
    one skill, and prints how often each wins its duels (about 9.5 minutes a match). Studio only: the workspace attributes
    `DevBotBuilds` (`BotService`) and `DevBalance` (`RoundRuntime`).
 3. **Real players:** `python tools/read_matches.py` once strangers play.
 
 The records are nearly all bots, so agreeing with them does not prove the simulated *people*: they need everything people have. Without the
 aim help the big gunships looked weak and the Paperclip fair, both wrong (2026-12-22). New behaviours can be tried before they are built: the
-fields read in `weapon_rows` that the game doesn't have (`assist_deg`, `wet`, `kick_deg`, a flutter through `fan_studs`).
+fields read in `weapon_rows` that the game doesn't have (`breath`, `share`, a flutter through `fan_studs`). Simulated people never pull a
+kicking gun down; bots do, by their skill.
 
-**Ruled 2026-12-22, not built:** [six guns change](../decisions/2026-12-22-paperclip-bolt-action-pellet-weaker.md); the table above still says today's numbers.
+Six guns were rebalanced on 2026-12-22: [the decision and the results](../decisions/2026-12-22-paperclip-bolt-action-pellet-weaker.md).
 
 Both tools take `--balance '{"weapons.pellet.damage":1.6}'`: numbers on trial, without touching the game's own.
 
@@ -195,7 +208,7 @@ Both tools take `--balance '{"weapons.pellet.damage":1.6}'`: numbers on trial, w
 the entry `balance` (JSON) holds only the changed numbers, for example `{ "weapons.pellet.damage": 3 }`. The server takes it
 as each match starts and gives it to every player's game (the root's `Balance` attribute), so no fight changes under anyone.
 It may change: each weapon's `damage`, `shot_interval`, `burst_period`, `shots_before_cooldown`, `cooldown_seconds`,
-`projectile_speed`; each part's `base_speed`, `base_health`, `base_turn`, `base_lift` and `*_delta`s; each booster's
+`projectile_speed`, `kick_deg`; each part's `base_speed`, `base_health`, `base_turn`, `base_lift` and `*_delta`s; each booster's
 `boost_seconds`, `speed_factor`; `combat.respawn_seconds`, `combat.spawn_protection_seconds`. Anything else, or a number
 under half or over double the game's own, is ignored. An empty entry puts the game's own numbers back. Seen in a muted Play:
 `combat.respawn_seconds` 8 made the server's refold time 7.9 s at the fold instead of 4; a price was refused.

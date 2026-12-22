@@ -132,7 +132,7 @@ function DevTools.menu(initialCategory)
 			{ "End match: you win it", function() round("endMatch", "win") end, close = true, studio = true },
 			-- How hard each staple kicks the aim up, changed in the air (Alan sets it by feel, 2026-12-22).
 			{ function() return "Staple kick: " .. stapleKick() .. " degrees" end, function()
-				local sizes = { 0.75, 1, 1.5, 2, 2.5, 3 }
+				local sizes = { 0.4, 0.5, 0.75, 1, 1.25, 1.5 }
 				round("devKick", sizes[(table.find(sizes, stapleKick()) or 0) % #sizes + 1])
 			end, studio = true },
 			{ "Next: free-for-all", function() round("devMode", "FFA") end },

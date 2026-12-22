@@ -204,8 +204,8 @@ and, a beat later, each finished step. Alan's first look: [playtest](../playtest
 aiming: in slow motion first (your plane at 6% speed, almost still, Lift kept full; turning, shots and targets at full speed; colours
 soften, the music slows, a whoosh and a "SLOW MOTION" tag): the circle vs the dot (a star), three still targets
 (the dot turns red = it will hit; the dot is always green/red, whatever crosshair colour is set), two that sweep left and right across in front of you at a real plane's speed (crossing your view is what shows
-the lead): first a look step on the orange ring ("AIM HERE", "that's called leading"), then shoot them (350 studs away, crossing at 60 studs/s: measured in Play, faster
-crossings left the nose trailing the ring so the dot never sat in it); then one crossing twice as fast (120
+the lead): first a look step on the orange ring ("AIM HERE", "that's called leading"), then shoot them (260 studs away, crossing at 45 studs/s; until 2026-12-22 350 and 60, past the Pellet's new reach: measured in Play, faster
+crossings left the nose trailing the ring so the dot never sat in it); then one crossing twice as fast (89
 studs/s), still in slow motion (Alan 2026-10-19: at full speed you just caught up with it and felt no lead). HUD
 pieces it points at (crosshair, lead ring, eraser circle) get a soft frame: thin, half see-through, no dim.
 Until part 3 the plane has two pellet guns and no eraser (Alan 2026-10-19: its circle, sounds and lock-on distract

@@ -1,7 +1,7 @@
 # Six guns rebalanced, by behaviour first: what each does now
 
 **Decided:** 2026-12-22 (Alan, after the first [balance test](2026-12-21-balance-by-simulation-then-bot-matches.md))
-**Status:** ruled, not built. Goal: every plane wins about 50 to 60% of its fights, 60% at the highest.
+**Status:** built 2026-12-22 in First Fold, not published; Alan flew the Pellet and the Staple and changed both (below). Goal: every plane wins about 50 to 60% of its fights, 60% at the highest.
 
 ## Decision
 | Gun | Today | Ruled |
@@ -13,11 +13,16 @@
 | Rubber Band Repeater | 40 shots, damage 1.6 | 80 shots before the reload, damage 1.8. The spread stays: strong close, poor far away |
 | Staple Burst Gun | flies straight | Recoil: each staple of a burst kicks the aim up, enough that holding it down is a skill. A pilot who pulls down stays on target; one who doesn't loses the second and third staple |
 
+- **After his first flight (2026-12-22, about 01:40):** the Staple's kick was "just too much" while also flying: halved, from 1.5 to **0.75 degrees a
+  staple**. The Pellet "shouldn't just like hit a wall and then drop vertically down": it keeps its reach (about 340 studs), damage and
+  weight, but now curves down in an arc (`drag` 2.5, `drop` 500, `lifetime` 0.336). The old numbers let no ball pass 385 studs, whatever its speed.
+- **Bots and the kick:** the kick lowers their aim, not their nose. Each holds down a share by skill (rookies 40%, regulars 65%, veterans 85%, aces
+  98%) and the rest makes their second and third staple fly high.
 - **Bodies, the Pencil and everything else:** untouched until these are in and measured again.
 - **Never:** a slower fire rate or a longer reload for the Pellet, and nothing about breath ("it's on a paper plane. Who's using breath?").
 
 ## Numbers behind it (simulated people, level 16; `tools/balance_sim.py`)
-- Pellet: `drag` 4, `drop` 160, `lifetime` 0.6, `damage` 2, `capacity` 2. The free plane with three wins 57% (67% today with four); a match of
+- Pellet, as first ruled: `drag` 4, `drop` 160, `lifetime` 0.6, `damage` 2, `capacity` 2 (the arc of the same day plays the same: 55 to 60% each way). The free plane with three wins 57% (67% today with four); a match of
   beginners has 54 folds (68 today).
 - Staple: a climb of 1.5 degrees a staple that nobody corrects brings three Staples from 69 to 58%, 2 degrees to 56%. Fully corrected it is
   today's gun (69%), so good hands are paid well; the size is one number, for Alan to feel in the air.

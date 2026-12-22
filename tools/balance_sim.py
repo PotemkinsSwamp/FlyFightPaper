@@ -1064,7 +1064,7 @@ def selftest():
     assert s[0] == 120 and abs(s[1] - (110 - 2 * 4)) < 1e-9 and abs(s[2] - (170 - 1.5 * 4) * .7) < 1e-9, s
     w = weapon_rows()
     t = travel(w[W["pellet"]], 300.0)
-    assert abs(1500 / 4 * (1 - math.exp(-4 * t)) - 300) < 1e-6
+    assert abs(1500 / 2.5 * (1 - math.exp(-2.5 * t)) - 300) < 1e-6
     c = shapes()[0]
     assert c.sum() == 197 and hits_shape(c, 0.0, 0.5, 40.0, 0.0, 0.5, -40.0) > 0 and hits_shape(c, 0.0, 5.9, 40.0, 0.0, 5.9, -40.0) < 0
     assert all(sum(PART[g]["capacity"] for g in m if g) <= PART[b]["capacity"] for b in BODIES for m in gunsets(b, 50))

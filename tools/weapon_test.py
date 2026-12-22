@@ -73,6 +73,7 @@ def report(records):
                 rows[guns(lose)]["alone"] += 1
                 continue
             win = m["pilots"][f["b"] - 1]
+            if not win.get("bot"): continue  # (a person joined in: not a test of the gun)
             a, b = guns(win), guns(lose)
             rows[a]["folds"] += 1
             rows[b]["downs"] += 1
