@@ -29,13 +29,14 @@ TIERS = ["rookie", "regular", "experienced", "ace", "person", "sniper"]  # the l
 AUTO, SEMI, BURST, ALT = 0, 1, 2, 3
 # weapon row
 DMG, SPD, DRAG, DROP, MODE, GAP, LIFE, HEAT, COOL, LEADS, FANA, FANF, FANS, SPREAD, STICKS, HOMING, BCOUNT, BSPACE, RAD, R0 = range(20)
-WCOLS = 32
+ASSIST = 32
+WCOLS = 33
 # plane row
 HP, SPEED, PITCH, YAW, LIFTS, BOOSTS, BOOSTF, SHAPE, SIZE, TIER, NG, G0 = range(12)  # G0..: per mount (weapon, group), 4 mounts
 PCOLS = G0 + 8
 # profile row
 (P_LEAD, P_TURN, P_REL, P_ERR, P_STEALN, P_STEALB, P_JUDGE, P_EVCD, P_EVB, P_RE0, P_RE1, P_AIM0, P_AIM1, P_LAG0, P_LAG1, P_TRACK, P_PUR0, P_PUR1,
- P_LIFT, P_FIGHT, P_PULL, P_READ, P_LAGP, P_YOYO, P_EBREAK, P_RAMR, P_RAM, P_E0, P_E1, P_E2, P_E3, P_E4, P_R0, P_R1, P_R2, P_SNIPE) = range(36)
+ P_LIFT, P_FIGHT, P_PULL, P_READ, P_LAGP, P_YOYO, P_EBREAK, P_RAMR, P_RAM, P_E0, P_E1, P_E2, P_E3, P_E4, P_R0, P_R1, P_R2, P_SNIPE, P_HELP) = range(37)
 
 
 def weapon_rows():
@@ -49,16 +50,17 @@ def weapon_rows():
         r[LEADS], r[FANA], r[FANF], r[FANS] = w.get("leads", 1), w.get("fan_after_studs", 0), w.get("fan_full_studs", 1), w.get("fan_studs", 0)
         r[SPREAD], r[STICKS], r[HOMING] = math.radians(w["spread_deg"]), bool(w.get("sticks")), w["homing"]
         r[BCOUNT], r[BSPACE], r[RAD] = w.get("burst_count", 1), w.get("burst_spacing", 0), w["projectile_radius"]
+        r[ASSIST] = math.radians(w.get("assist_deg", C["gun_assist_deg"]))  # assist_deg: not in the game yet, only for trials here
         for k, (d, s) in enumerate(w.get("damage_by_range") or [[0, 1]]):  # up to 6 points; unused ones repeat the last
             r[R0 + 2 * k:R0 + 12:2], r[R0 + 2 * k + 1:R0 + 13:2] = d, s
     return rows
 
 
-PERSON_AIM = (2.5, 5.0)
+PERSON_AIM = (5.5, 11.0)
 
 
 def profile_rows():
-    rows = np.zeros((6, 36))
+    rows = np.zeros((6, 37))
     for i, t in enumerate(TIERS[:4]):
         p = B["profiles"][t]
         e, v = p["evade_moves"], p["reverse_moves"]
@@ -67,11 +69,13 @@ def profile_rows():
                    p["evade_cooldown_seconds"], p["evade_boost"], *p["reaction_seconds"], *map(math.radians, p["aim_error_deg"]), *p["hand_delay_seconds"],
                    p.get("tracks_in_view", False), *p["pursuit_seconds"], p["seek_lift_at_fraction"], p["fight_back"], p["pull"], p["read_attacker"], p["lag_pursuit"], p["yo_yo"],
                    p["eraser_break"], B["ram_health_ratio"][t], q, *[e.get(k, 0) for k in ("break_turn", "snake", "barrel_roll", "split_s", "wingover")],
-                   *[v.get(k, 0) for k in ("flat_reverse", "wingover", "split_s")], 0]
-    # PERSON: flies like a regular bot, never rams on purpose, and aims so its shots hit as often as people's do in the saved
+                   *[v.get(k, 0) for k in ("flat_reverse", "wingover", "split_s")], 0, 0]
+    # PERSON: flies like a regular bot, never rams on purpose, has the lead ring and the aim help people have (combat.gun_assist_deg:
+    # that near the ring, a shot goes right to it), and wanders so much that its shots hit as often as people's do in the saved
     # matches (pellets 19%, rubber bands 18%, 2026-12-21). SNIPER: the same, but turns away when a target gets close, to shoot from far.
     rows[4] = rows[1]
     rows[4, [P_AIM0, P_AIM1, P_RAM]] = math.radians(PERSON_AIM[0]), math.radians(PERSON_AIM[1]), 0
+    rows[4, [P_LEAD, P_LAG0, P_LAG1, P_HELP]] = 1, .03, .08, 1
     rows[5] = rows[4]
     rows[5, P_SNIPE] = 1
     return rows
@@ -643,6 +647,7 @@ def match(seed, planes, weapons, prof, cells, seconds, teams, folds, downs, vers
                         ax, ay, az = ax / d, ay / d, az / d
                         fire = nx * ax + ny * ay + nz * az > .97815
                         aim[i, g, 0], aim[i, g, 1], aim[i, g, 2] = aim_error(ax, ay, az, now, i * 2.37 + seed % 50, err[i])
+                        if p[P_HELP] > 0 and aim[i, g, 0] * ax + aim[i, g, 1] * ay + aim[i, g, 2] * az > math.cos(weapons[w, ASSIST]): aim[i, g, 0], aim[i, g, 1], aim[i, g, 2] = ax, ay, az
                         rng[i, g] = min(3000.0, max(20.0, d))
                     if spit_first and (weapons[w, STICKS] > 0) != want_spit: fire = False
                 if fire and spit_first and weapons[w, STICKS] > 0 and spit_since[i] < 0: spit_since[i] = now

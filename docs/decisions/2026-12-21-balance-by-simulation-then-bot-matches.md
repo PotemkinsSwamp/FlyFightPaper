@@ -15,4 +15,19 @@
 There are about 134,000 legal planes and the saved matches had flown 22 of them; a live match takes 8 minutes and tests five.
 Alan wanted planes and guns tested together, not guns alone.
 
+## First results (2026-12-22, the game's numbers as in version 2393)
+Four muted bot matches, five planes at Veteran skill; the simulation's guess was written down before the first one:
+
+| Plane | Guessed | Real wins (one standard error) |
+|---|---|---|
+| Courier Fold, 2 Paperclips + 2 Pellets | 63% | 67% (4) |
+| Swift Fold, 3 Pellets | 63% | 54% (6) |
+| Free plane, 4 Pellets | 56% | 50% (5) |
+| Classic Fold, 2 Poppers | 30% | 35% (6) |
+| Toilet Roll, 3 Spitballs | 21% | 32% (5) |
+
+- Guns first, bodies after (Alan, 2026-12-22): a body can look bad only because of the guns. He was right: the gunships looked weak
+  until the simulated people got the aim help real people have, then came out at 48 to 49%.
+- New numbers for the Pellet and a bolt-action Paperclip are put to Alan, not decided.
+
 Back to [decisions](README.md)
