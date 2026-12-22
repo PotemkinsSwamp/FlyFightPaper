@@ -1,7 +1,7 @@
 # Ramming: the rammer's screen decides, and the other screen is made to show it
 
 **Decided:** 2026-12-22 (Alan: "lets do it after the handoff")
-**Status:** go for the [plan](../plan/PLANE-COLLISION-PLAN.md), starting with step 1, which only measures. No code yet.
+**Status:** go for the [plan](../plan/PLANE-COLLISION-PLAN.md), starting with step 1, which only measured (done the same day: go on). No game code yet.
 
 ## Decision
 - A touch on the rammer's screen counts; the server checks it was possible. Both planes take it by today's rule, and the other
