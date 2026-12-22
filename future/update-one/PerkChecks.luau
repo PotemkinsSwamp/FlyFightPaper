@@ -180,6 +180,10 @@ return function()
         awards.credit(full,{mode="hold"},{type="TrialProgress"})
         local after=awards.view(full)
         assert(after.wear==row.id and after.counts[row.key]==row.goal and after.earned[row.id])
+        if not row.look then
+            assert(awards.equip(full,""))
+            assert(awards.view(full).reserved[row.prize]==row.id and not full.looks.owned[row.prize],row.id)
+        end
     end
     -- Run each pair with either leg missing, both met, then an extra event.
     local payouts=0

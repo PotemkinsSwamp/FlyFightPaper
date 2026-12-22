@@ -489,7 +489,7 @@
     "Achievements, profile, album, practice identity, prestige and rank presentation": {
       "client/AwardBoard": [
         null,
-        "6254778dd2baf6412e8d20b9ffc8c57e4794795a5a9538963394a16e1b70919c",
+        "a42f93c0fe9bef4ac5afcd4cb8bd515655d38c58ff01c6d9e6ae055369f56457",
         "ModuleScript"
       ],
       "client/AwardNotice": [
@@ -675,7 +675,7 @@
       ],
       "trial/Achievements": [
         null,
-        "41887f0952e50aca9d9ecd3edc9543d0002c0a725af19dfbd7e4b74865c97282",
+        "8ca985b6832492bdb4943ffe7f2c41d906d0afbb5b25d08e42004fe6c2f167d0",
         "ModuleScript"
       ],
       "trial/PassCatalogue": [
@@ -812,7 +812,7 @@
       ],
       "trial/WeatherAwards": [
         null,
-        "19ed83fec4f5f8af5e933e8e809e6476376d78a05e543e263854a10aa570b88b",
+        "20deef2ee8b16ce6925e171d31d3574c4e55e001bf8178b46d86d4ce4c613adf",
         "ModuleScript"
       ],
       "trial/HazardBurst": [

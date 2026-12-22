@@ -1,7 +1,7 @@
 -- One catalogue for the server's earned IDs and the player's award board.
 -- Counters only advance in successful profile operations. Wearing a title is optional.
 local A={}
-A.groups={"Flying","Matches","Collecting","Milestones","Desk","Hangar","Trails","Skins"}
+A.groups={"Flying","Matches","Collecting","Milestones","Flight honors","Class honors","Trails","Skins"}
 A.starters=12
 A.rows={
     {id="wings",title="First Flight",task="Launch from a desk",key="launches",goal=1},
@@ -35,18 +35,18 @@ A.rows={
     {id="crown_rush",title="Crown Chaser",prize="trail_crown",item="Captured Pieces",place="Trail",look=true,
         task="Matches won",key="careerWins",goal=150,feat="Free-for-all wins",stat="ffaWins",times=25},
     {id="nova_rush",title="Starbreaker",prize="trail_nova",item="Gravity Well",place="Trail",look=true,
-        task="Matches finished",key="careerMatches",goal=500,feat="Matches with a 5-fold streak",stat="streakFive",times=50},
+        task="Matches finished",key="careerMatches",goal=500,feat="5-fold streak matches",stat="streakFive",times=50},
     {id="ink_legend",title="Master Shredder",prize="skin_ink",item="Paper Shredder",place="Skin",look=true,fold="Cut to Pieces",
         task="Planes folded",key="careerFolds",goal=5000,feat="Matches with 15+ folds",stat="fifteenFolds",times=75},
     {id="crown_legend",title="Grandmaster",prize="skin_crown",item="Checkmate",place="Skin",look=true,fold="Royal Stamp",
         task="Matches won",key="careerWins",goal=300,feat="Free-for-all wins",stat="ffaWins",times=75},
     {id="nova_legend",title="Gravity Breaker",prize="skin_nova",item="Event Horizon",place="Skin",look=true,fold="Singularity",
-        task="Matches finished",key="careerMatches",goal=1000,feat="Matches with an 8-fold streak",stat="streakEight",times=150},
+        task="Matches finished",key="careerMatches",goal=1000,feat="8-fold streak matches",stat="streakEight",times=150},
     -- Show each title by name. Keep the exact rule behind its clue.
     {id="snack",albumPrizes={"card_snack"},bonus={chest="paper"},title="Gerbil Snack",task="Caught by the gerbil",hint="Mind the little paws",key="gerbilCaught",goal=1,group=1},
-    {id="frostfire",albumPrizes={"stamp_flame"},bonus={chest="sticker"},title="Frostfire",task="Survive 5 blizzards",hint="Outlast the whiteout",key="snowSurvived",goal=5,group=1},
-    {id="survivor",albumPrizes={"stamp_crispy"},bonus={chest="sticker"},title="Eruption Survivor",task="Survive 5 eruptions",hint="Wait out the ash",key="lavaSurvived",goal=5,group=2},
-    {id="thin_ice",albumPrizes={"card_cold","stamp_pick"},bonus={chest="sticker"},title="Thin Ice",task="5 folds from dropped ice",hint="Look up. Time it right.",key="iceFolds",goal=5,group=2},
+    {id="frostfire",albumPrizes={"stamp_flame"},bonus={chest="sticker"},title="Frostfire",task="5 full blizzards in flight",hint="Stay up in the snow",key="snowSurvived",goal=5,group=1},
+    {id="survivor",albumPrizes={"stamp_crispy"},bonus={chest="sticker"},title="Eruption Survivor",task="5 full eruptions in flight",hint="Stay aloft in the ash",key="lavaSurvived",goal=5,group=2},
+    {id="thin_ice",albumPrizes={"card_cold","stamp_pick"},bonus={chest="sticker"},title="Thin Ice",task="Drop ice for 5 folds",hint="Time the drop",key="iceFolds",goal=5,group=2},
     {id="snow_break",albumPrizes={"stamp_brain"},bonus={chest="paper"},title="Slush Maker",task="Shatter 5 snowballs",hint="Catch a frozen pitch",key="snowBroken",goal=5,group=3},
     {id="meteor_break",albumPrizes={"stamp_rock"},bonus={chest="paper"},title="Meteor Breaker",task="Shatter 10 meteors",hint="Split a falling star",key="rocksBroken",goal=10,group=4},
     -- Pair real milestones. Award both the title and its bonus on the same profile transaction.

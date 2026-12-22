@@ -11,7 +11,7 @@ import tarfile
 
 from mirror import CLICK_FIXES, REPO, clean, inspect_place, key, source
 from parity import short
-from refresh_beta import merge
+from refresh_beta import LAB, merge
 
 BASE = 'ba3f5a9708c8d3cf5f952a67c284ee5f4fc59cd0'
 HERE = Path(__file__).resolve().parent
@@ -222,6 +222,9 @@ def career_pages(raw):
             updated=clean((HERE.parent/(name.split('/')[-1]+'.luau')).read_text(encoding='utf8'))
             if name in ('client/PilotCard','client/PilotAlbum'):
                 updated=bind(name.split('/')[-1],updated)
+        elif name=='trial/WeatherAwards':
+            # Rebind older ThreeMaps exports from the same source used by rotation.py.
+            updated=clean((LAB/'WeatherAwards.luau').read_text(encoding='utf8'))
         elif name in ('client/HangarCustomize','shared/LooksRules'):
             updated=entry.text.replace('Inkstorm','Paper Slicer').replace('Eclipse Reaper','Master Shredder')
         else:

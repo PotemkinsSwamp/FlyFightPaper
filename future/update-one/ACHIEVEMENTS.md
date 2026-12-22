@@ -17,7 +17,7 @@ Earn a title automatically, then choose Wear title. It appears under the pilot n
 | Collecting | Slush Maker | Shatter five incoming snowballs |
 | Milestones | Meteor Breaker | Shatter ten meteors |
 
-The trial uses one mark for the final break. Earlier hits, fragments, ordinary collisions and the Precision Paperclip do not earn it. Thin Ice excludes natural drops, a direct brush with fixed ice, nonfatal hits, teammates and self. It changes no match scoring. Survival requires flight at the start of the hazard after the warning and no fold or departure before it clears. Returning to the desk alive is allowed. A shortened event earns nothing. Progress belongs to the lifetime record.
+The trial uses one mark for the final break. Earlier hits, fragments, ordinary collisions and the Precision Paperclip do not earn it. Thin Ice excludes natural drops, a direct brush with fixed ice, nonfatal hits, teammates and self. It changes no match scoring. Survival requires continuous flight from the end of the warning through the last hazard tick. Starting a landing, folding or leaving ends eligibility for that event. Relaunching only qualifies for a later event. A shortened event earns nothing. Progress belongs to the lifetime record.
 
 AwardNotice.luau gets newly earned keys only after the server updates a profile. The flight slip is brief. A second queue keeps full reveals for voting or leaving the match. On phone the larger card waits for the open ballot to close. Restoring a profile or changing to the preview account must not announce historical unlocks. The [weather album rewards](album/weather/README.md) use registered Roblox images in ThreeMaps. A new discovery grants its chest once. Each card and stamp checks the same permanent key as the title, even after changing the worn title. [Reward checks](WeatherRewardChecks.luau) cover both survival orders and transaction retries.
 
@@ -57,7 +57,7 @@ Open My profile > Achievements > Album goals to scroll through every card and st
 
 ## Career goals
 
-Use My profile > Achievements > Titles > Skin sets. Tap Preview for the animated skin, matching trail or fold effect. Trails opens the earlier row of standalone trail awards. The player can inspect locked sets. Only one scene runs at a time. Back closes the scene and keeps the list position. Wear title stays separate. The desk and hangar cards still reserve future cosmetics.
+Use My profile > Achievements > Titles > Skin sets. Tap Preview for the animated skin, matching trail or fold effect. Trails opens the earlier row of standalone trail awards. The player can inspect locked sets. Only one scene runs at a time. Back closes the scene and keeps the list position. Wear title stays separate. Flight honors and Class honors offer six titles. The cards show the goal, count or wear button. Keep the original achievement IDs and private reward mapping for Update 2. A title unlock adds no physical item in Update 1.
 
 Paper Slicer now grants the [Paper Scraps trail](paper-shredder/README.md#paper-slicer-trail) at 2,500 career folds and 25 matches with at least 10 folds each. Master Shredder unlocks the Paper Shredder skin and [Cut to Pieces](fold-effects/README.md#cut-to-pieces) fold effect, including the earlier trail if needed, at 5,000 career folds and 75 matches with at least 15 folds each. Existing title earners receive their rewards on attach. Equipping is optional and specific to the loadout. Changing the equipped title never changes ownership. No unbuilt item is added to the shop, inventory or chest pool.
 

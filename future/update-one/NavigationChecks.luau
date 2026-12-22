@@ -110,6 +110,20 @@ for i=2,4 do tap("Down >","Award_wings") row(i) end
 tap("Jump","Award_air_mail") row(5)
 tap("Down >","Award_storm_chaser") row(6)
 tap("Jump","Award_runway") row(7)
+local careerList=gui.MyProfile.Cover:FindFirstChild("TitleList",true)
+local titles=0
+for _,goal in require(game.ReplicatedStorage.FlyFightPaper.Trial.Achievements).rows do
+    if not goal.prize or goal.look then continue end
+    titles+=1
+    local card=assert(careerList:FindFirstChild("Award_"..goal.id,true))
+    assert(card:FindFirstChild("TitleStar") and not card:FindFirstChild("Prize"))
+    for _,v in card:GetDescendants() do
+        if v:IsA("TextLabel") then
+            assert(not v.Text:find(goal.item,1,true) and not v.Text:find("reserved") and not v.Text:find("Planned"),goal.id)
+        end
+    end
+end
+assert(titles==6)
 for i=8,10 do tap("Down >","Award_globe") row(i) end
 tap("< Up","Award_ink_rush") row(9)
 tap("Jump","Award_wings") row(1)

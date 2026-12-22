@@ -170,25 +170,15 @@ local function lookCard(card,row,awards,word,strip,earned,open)
 end
 
 local function careerCard(card,row,awards,word,earned)
-    word(card,row.title,38,42,439,62,53,nil,earned and green or blue)
-    local ribbon=UI.image(card,"Prize",A.mainmenu.cardWhite,37,114,441,62)
-    ribbon.ScaleType=Enum.ScaleType.Crop
-    ribbon.ImageColor3=Color3.fromHex("FFDF8B")
-    word(ribbon,"Planned  /  "..row.item,14,6,413,48,38,nil,Color3.fromHex("563114"))
-    if earned then
-        word(card,"Title earned!",45,198,425,60,48,nil,green)
-        word(card,"Cosmetic reserved",45,254,425,50,37)
-        return
+    local star=UI.image(card,"TitleStar",A.results.goldStar,193,51,121,111,-7)
+    star.ScaleType=Enum.ScaleType.Fit
+    if not earned then star.ImageTransparency=.35 end
+    word(card,row.title,32,164,443,60,53,nil,earned and green or blue)
+    word(card,count(row.goal).." "..string.lower(row.task),33,228,441,56,42)
+    if not earned then
+        local done=math.min(awards.counts[row.key] or 0,row.goal)
+        word(card,count(done).." / "..count(row.goal),40,310,427,74,52,nil,blue)
     end
-    local function requirement(y,taskName,key,target)
-        local done=math.min(awards.counts[key] or 0,target)
-        local text=count(done).." / "..count(target)
-        if done==target then text=text.."   Done!" end
-        word(card,taskName,32,y,451,47,41)
-        word(card,text,40,y+46,435,56,49,nil,done==target and green or blue)
-    end
-    requirement(row.stat and 188 or 242,row.task,row.key,row.goal)
-    if row.stat then requirement(303,row.feat,row.stat,row.times) end
 end
 local book=require(root.Trial.PilotCollection)
 local function prizeArt(card,row,w,y)
@@ -237,7 +227,7 @@ local chapters={
     {1,"Starter titles","Flying"},{2,"Starter titles","Matches"},
     {3,"Starter titles","Collecting"},{4,"Starter titles","Milestones"},
     {15,"Bonus rewards","Exploration"},{16,"Bonus rewards","Competition"},
-    {5,"Career goals","Desk"},{6,"Career goals","Hangar"},
+    {5,"Career goals",goals.groups[5]},{6,"Career goals",goals.groups[6]},
     {7,"Career goals","Trails"},{8,"Career goals","Skins"},
 }
 local function drawRow(holder,group,awards,word,strip,seen,wear,dev,unseen,open)
@@ -273,7 +263,12 @@ local function drawRow(holder,group,awards,word,strip,seen,wear,dev,unseen,open)
             end
             end
             word(card,row.title,22,row.albumPrizes and 174 or 158,w-44,row.albumPrizes and 45 or 54,44,nil,earned and green or blue)
-            word(card,mystery and row.hint or row.task,21,217,w-42,49,38)
+            if row.hint then
+                -- Refit the clue or earned rule when the journal changes size.
+                Card.ink(card,"Ink",mystery and row.hint or row.task,21,217,w-42,49,38)
+            else
+                word(card,row.task,21,217,w-42,49,38)
+            end
             if mystery then
                 local fraction=math.min(1,(awards.counts[row.key] or 0)/row.goal)
                 local track=Instance.new("Frame")

@@ -31,8 +31,9 @@ Start with the [milestone lineup](TOYBOX-PROPOSAL.md), [current sheet](album/Mil
 
 - [x] Six [named discoveries](ACHIEVEMENTS.md#discoveries-in-threemaps) with hidden rules and achievement notices. [Bonus challenges](ACHIEVEMENTS.md#bonus-rewards) are in the same list. Storm Chaser gives a single trial chest for the pair of survival goals.
 - [x] Upload [white-plane rewards](album/weather/README.md) and verify them in FlightTest without local art.
-- [ ] Review the [survival rule](../../docs/playtests/2026-12-21-weather-album.md#survival-rule-review) before changing targets. Decide whether landing during either event should count. Keep Snow Day goals out of the available list until the map is playable.
-- [ ] Review the six Desk and Hangar title cards. Preserve lifetime credit and decide whether to show the planned decorations before Update 2.
+- [x] Require [continuous flight](../../docs/playtests/2026-12-21-weather-album.md#continuous-flight-and-title-cards) for each of five complete events per weather title.
+- [ ] Review targets against actual completions before rollout. Keep Snow Day goals out of the available list until the map is playable.
+- [x] Show [six career titles](ACHIEVEMENTS.md#career-goals) without pending decoration rewards. Preserve lifetime credit for Update 2.
 
 ### 04 | Build the Toybox Takeover rewards
 
