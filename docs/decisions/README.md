@@ -6,6 +6,7 @@ affects. If a decision is reversed, add a new note and mark the old one "Replace
 Claude's own smaller calls waiting for Alan's review live in [STATE](../../state/STATE.md) under
 "Decisions to review". Back to [HOME](../HOME.md).
 
+- [2026-12-21 Balance is tested by simulation first, then bot matches, then real players; a plane that wins over 6 in 10 is too strong](2026-12-21-balance-by-simulation-then-bot-matches.md)
 - [2026-12-21 The beta opens on 2026-12-22, in the Christmas break; before it a loading note and a weapon balance check](2026-12-21-the-beta-opens-on-2026-12-22.md)
 - [2026-12-21 The mouse aim works more like Wings Fight's: the blue circle keeps its place, the camera turns with the hand, a fast hand turns up to three times as much (built, good in Studio; waits for a publish)](2026-12-21-the-mouse-aim-turns-the-camera.md)
 - [2026-12-21 Two hidden targets go into the vents, the vents' fans give Lift, the music changes to the Steam game's 8-bit songs (targets and Lift built; music: 8-bit songs already on Roblox, nine for matches and five for the winners, all built)](2026-12-21-targets-in-the-vents-fans-give-lift-and-new-music.md)

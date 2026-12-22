@@ -18,11 +18,16 @@ ROLL = {"body": "body_heavy_mk2", "nose": "nose_0", "wings": "wings_0", "tail": 
 
 
 def plane(name, base, *guns):
-    spots = 4 if base is CLASSIC else 3
+    spots = 4 if base["body"].startswith("body_standard") else 3
     return {"name": name, "loadout": dict(base, weapon_mounts=list(guns) + [False] * (spots - len(guns)))}
 
 
+TOUGH = {"nose": "nose_2", "wings": "wings_1", "tail": "tail_2"}  # the parts tools/balance_sim.py finds best at most levels
 SETS = {
+    # the simulation's strongest and weakest (2026-12-21): does the real game agree?
+    "suspects": [plane("Swift 3 Pellet", dict(TOUGH, body="body_slim"), *["pellet"] * 3), plane("free 4 Pellet", CLASSIC, *["pellet"] * 4),
+                 plane("Courier 2 Clip + 2 Pellet", dict(TOUGH, body="body_standard_mk2"), "paperclip", "paperclip", "pellet", "pellet"),
+                 plane("Classic 2 Popper", dict(TOUGH, body="body_standard"), "popper", "popper"), plane("Toilet Roll 3 Spitball", dict(TOUGH, body="body_heavy_mk2"), *["spitball"] * 3)],
     # as many of one gun as the plane can hold
     "one-gun": [plane("4 Pellet", CLASSIC, *["pellet"] * 4), plane("3 Staple", CLASSIC, *["staple"] * 3), plane("3 Rubber", CLASSIC, *["rubber"] * 3),
                 plane("2 Tack", CLASSIC, *["thumbtack"] * 2), plane("2 Clip", CLASSIC, *["paperclip"] * 2)],

@@ -172,9 +172,18 @@ attackers can each have two; this is not a global target shield.
 | `src/shared/Balance.luau` | Live balance: the Configs entry `balance` changes listed numbers between half and double, from the next match on. `tests/unit/Balance.spec.luau` |
 
 ## Tuning numbers
-**Weapon test (2026-12-21, Alan: "use like the bots to check for balancing"; written, never run: how to test guns and plane builds together is being decided with him first).** `python tools/weapon_test.py one-gun 4` plays muted
-matches in the open First Fold Studio where every bot has the same skill and the same plane, and only the guns differ; it prints how often each gun wins its duels. `--balance`
-puts numbers on trial without touching the game's own. Studio only: the workspace attributes `DevBotBuilds` (`BotService`) and `DevBalance` (`RoundRuntime`).
+**How balance is tested** ([Alan's choice](../decisions/2026-12-21-balance-by-simulation-then-bot-matches.md)):
+1. **Simulation:** `py -3.11 tools/balance_sim.py sweep --levels 10,40` flies thousands of made-up matches in about a minute with
+   the game's own numbers, so whole planes (guns, parts, booster) are judged together. `check` compares it with the saved real
+   matches: run that first, and after any change to how bots fly or guns fire (its rules are copied from `BotService`,
+   `CombatService`, `FlightRules`, `CombatRules`). Plane shapes: `tools/plane_shapes.json`, measured in Studio. It can't see the
+   town, wall crashes, team play or a real person's tricks.
+2. **Bot matches:** `python tools/weapon_test.py suspects 4` plays muted matches in the open First Fold Studio with five planes at
+   one skill, and prints how often each wins its duels (about 9.5 minutes a match). Studio only: the workspace attributes
+   `DevBotBuilds` (`BotService`) and `DevBalance` (`RoundRuntime`).
+3. **Real players:** `python tools/read_matches.py` once strangers play.
+
+Both tools take `--balance '{"weapons.pellet.damage":1.6}'`: numbers on trial, without touching the game's own.
 
 **Live balance (2026-12-20, Alan: a safety net for a game-breaking number between updates).** Creator Hub > Configs >
 the entry `balance` (JSON) holds only the changed numbers, for example `{ "weapons.pellet.damage": 3 }`. The server takes it
