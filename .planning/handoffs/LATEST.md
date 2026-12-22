@@ -1,6 +1,8 @@
 # Latest FlyFightPaper handoffs
 
-START HERE for [Prestige token respec](handoff-2026-12-22-update-one-lane-token-respec.md).
+START HERE for [Prestige token wallet](handoff-2026-12-22-update-one-lane-token-wallet.md).
+
+Previous [Prestige token respec](handoff-2026-12-22-update-one-lane-token-respec.md).
 
 Previous [Permanent Prestige unlocks](handoff-2026-12-22-update-one-lane-prestige-tokens.md).
 

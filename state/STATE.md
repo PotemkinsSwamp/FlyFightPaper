@@ -2,7 +2,7 @@
 
 ## Since Alan last checked
 
-- [Prestige tokens](../docs/playtests/2026-12-22-prestige-tokens.md) are ready for Alan in ThreeMaps. Test the [10,000 Paper full reset](../docs/playtests/2026-12-22-prestige-tokens.md#full-token-respec) after spending a token. No permanent beta data.
+- [Token wallet](../docs/playtests/2026-12-22-prestige-tokens.md#token-wallet) is in ThreeMaps. Use Hangar > Customize > Tokens or My profile > Prestige > Tokens. Trial accounts only.
 
 - [Pilot journal](../docs/playtests/2026-12-22-pilot-journal.md) in ThreeMaps uses only existing game pictures. Alan approved the updated pages and Captured Pieces preview.
 
@@ -41,6 +41,8 @@
 
 ## Waiting on Alan
 
+- Try a token on an old purchase at level 1 and check the full reset preview before paying test Paper.
+
 - Try [Event Horizon](../docs/playtests/2026-12-20-event-horizon.md) on Loadout 1. Use V and right-drag to check the finish. Press J or TEST > Test 8-fold streak. Repeat during flight to jump to the planet recall. Try Test Singularity to see the fold.
 
 - Try the plane clipboard and the reward marker at your desk on a phone. Confirm the weekly deal in Shop matches Looks.
@@ -49,6 +51,8 @@
 - Check title fit on a phone and a wide pilot name before rollout.
 
 ## Decisions to review
+
+- Parts spend the oldest available token first. The name stays under that token until reset.
 
 - The [Prestige pace](../docs/decisions/2026-12-12-prestige-economy.md), level payouts, achievement targets, pass costs and season calendar need beta data and final approval.
 - Desk and hangar decoration and launch effects remain in [Update 2](../future/update-two/README.md). The [cosmetic plan](../future/update-one/COSMETICS.md) keeps exterior displays prominent.

@@ -120,6 +120,11 @@ function Progress.spend(p,kind,id)
     log.seen[id]=true
     log.direct=log.direct or {}
     if p.ownership[id]==true then log.direct[id]=true end
+    -- Spend the oldest grant first. A full reset is the only way to remove one.
+    log.order=log.order or {}
+    local n=1
+    for _,used in log.kept do if used==kind then n+=1 end end
+    log.order[id]=n
     log.kept[id]=kind
     restore(p)
     return true
@@ -158,6 +163,7 @@ function Progress.respec(p)
     p.paperMilli-=cost
     p.ownership=owned
     log.kept={}
+    log.order={}
     log.direct={}
     return true
 end
@@ -174,6 +180,8 @@ function Progress.wallet(p)
         if kept then wallet.used+=1 end
         if eligible(p,id) or kept then
             table.insert(wallet.items,{id=id,kind=kind,name=entry.name,level=entry.min_level,
+                class=if kind=="gear" then entry.class else nil,
+                order=kept and p.tokens.order and p.tokens.order[id] or 0,
                 kept=kept,paid=p.paid[id]~=nil,stays=kept and after[id]==true,
                 slot=entry.slot or (entry.boost_seconds and "boost" or "weapons")})
         end

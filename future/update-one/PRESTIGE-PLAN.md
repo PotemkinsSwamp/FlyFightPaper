@@ -14,7 +14,9 @@ From My Profile, **Prestige** opens a dedicated school achievement board. A hori
 
 [Alan's December 21 direction](../../docs/decisions/2026-12-21-prestige-tokens.md) supersedes the saved-slot proposal below. The [ThreeMaps playtest](../../docs/playtests/2026-12-22-prestige-tokens.md) uses these rules on the level account.
 
-Open **My profile > Prestige > Tokens**. The board shows available tokens. The ceremony links directly to the earned type. Choose Keep on a purchased item, then Use token or Cancel. Spend outside a match. Previewing a rank and switching to the all-unlocked account never spend a token.
+Open **My profile > Prestige > Tokens** or follow View tokens from the ceremony. The wallet shows only the four grants, each with a Prestige rank and either Locked, Ready or the protected item. Blue plane coins are for Parts and orange crossed weapons are for Gear. The oldest available grant of that kind is spent first. Spend order lives alongside the protected item IDs in the trial account so names stay under the same coins.
+
+Use **Hangar > Customize > Tokens** on a part or Gear page outside a match. Trying on a previously purchased item goes straight to its confirmation. Otherwise the picker opens to that section. From the wallet choose a token type, then a part section or Light, Medium or Heavy. Tap the picture or Keep to review, then Use token or Cancel. Looking at a card never equips or buys it. The Range and all-unlocked preview cannot spend tokens.
 
 - The server derives lifetime allowances from Prestige and subtracts tokens in use. Parts include bodies, noses, wings, tails and boosters. Only weapons consume Gear. A first purchase is required. Prior Paper and documented Robux purchases count. Free level rewards, starters, grandfathered items and already protected items cannot consume a token.
 - Keep unused tokens across climbs. A confirmed item becomes available immediately at level 1 without a repeat purchase. It remains subject to mount and capacity rules. The server checks the revision, ownership, category and balance again when applying the change.

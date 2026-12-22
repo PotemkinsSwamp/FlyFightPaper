@@ -143,6 +143,7 @@ return function(parent,state,go,word,strip,note,preview)
         else "Back at level 1   /   Your Paper and looks are safe"
     caption(info,64,536,1042,58,42)
     if state.flight and not preview and ladder.tokens[n] then
+        require(script.Parent.PrestigeBoard).tokenArt(sheet,ladder.tokens[n],209,412,102)
         strip(parent,"View tokens",1044,852,540,106,"green",function() go(11,{kind=ladder.tokens[n]}) end)
     else
         strip(parent,"View rewards",1044,852,540,106,"green",function() go(3,n) end)

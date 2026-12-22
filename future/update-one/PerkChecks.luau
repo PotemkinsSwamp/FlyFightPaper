@@ -85,8 +85,22 @@ return function()
         assert(holder.Data.ownership.pencil and not holder.Data.ownership.crayon)
         holder.Data.extensions.flightPass=nil
         require(root.Trial.FlightPass).logForMatch(holder.Data,os.time())
+        -- Simulate a storage boundary, then reattach through a new profile service.
+        local http=game:GetService("HttpService")
+        local encoded=http:JSONEncode(holder.Data.extensions.flightTest.tokens)
         holder.Data=assert(schema.copy(holder.Data))
+        holder.Data.extensions.flightTest.tokens=http:JSONDecode(encoded)
         attach()
+        local counts={}
+        for _,item in flight.describe(holder.Data).tokens.items do
+            if item.kept then
+                local key=item.kind..item.order
+                assert(not counts[key])
+                counts[key]=item.id
+            end
+            assert((item.class~=nil)==(item.kind=="gear"))
+        end
+        assert(counts.part1=="wings_1" and counts.gear1=="pencil" and counts.part2 and counts.part3)
         for n=8,10 do apply("hold") end
         apply("gear","crayon","invalid_token")
         apply("part","nose_5","invalid_token")

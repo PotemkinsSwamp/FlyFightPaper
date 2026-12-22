@@ -11,3 +11,7 @@ Alan requires a purchase before a permanent unlock. Only weapons use Gear. Boost
 ## Full token reset
 
 Alan chose a [full respec](../../future/update-one/PRESTIGE-PLAN.md#reset-tokens) for 10,000 Paper. People should be able to use new equipment added later without starting over. While protected, the item never requires another purchase or another level climb. The [Update 2 backlog](../../future/update-two/README.md#weapon-mastery-and-talent-trees) now pairs weapon mastery with talent trees.
+
+## Wallet design
+
+Alan rejected a single list of every purchase. The [FlightTest wallet](../../future/update-one/PRESTIGE-PLAN.md#permanent-unlock-tokens) keeps the grants visible and opens the relevant category from Customize. Keep ordinary weapon clicks for equipping.
