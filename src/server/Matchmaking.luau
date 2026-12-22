@@ -4,7 +4,12 @@ local Config=require(game.ReplicatedStorage.FlyFightPaper.Generated.Server).rout
 local LoadLog=require(script.Parent.LoadLog)
 local Telemetry=require(script.Parent.Telemetry) -- room moves are written beside the joins (tutorial room bug, Alan 2026-10-28)
 local TRANSFER_TIMEOUT=60 -- Bound the save wait so Play cannot stay stuck on routing.
+-- A move that doesn't take the player goes once more, then the menu (Alan 2026-12-22, docs/decisions/2026-12-22-a-stuck-move-retries-once-then-the-menu.md).
+local TRIES=2
+local STUCK_SECONDS=25 -- a player still here this long after a send is stuck (the slowest good move seen took 20)
+local AGAIN_SECONDS,FLOODED_SECONDS=1,15 -- before sending a refused player again; "too many requests" needs longer (Roblox's own example)
 local FRIEND_LIST_WAIT=4 -- seconds a lone beginner's move waits for their device's list of friends playing (friendsPlaying)
+local FAILED_MESSAGE="Couldn't connect. Your progress is safe. Press Play."
 local TIMEOUT_MESSAGE="Room transfer timed out. Your progress is safe. Try Play again."
 local Service={};Service.__index=Service
 -- The matchmaking mix (Alan 2026-12-20, docs/decisions/2026-12-20-matchmaking-mix.md): public rooms are players' rooms
@@ -36,7 +41,7 @@ function Service.new(profiles,options)
  local self=setmetatable({profiles=profiles,mock=mock,transfers={},loading=not mock,friendHere=options.friendHere or anyFriendHere,now=options.monotonic or os.clock},Service)
  if not mock then
   self.platform=options.platform or require(script.Parent.MatchmakingAdapter).new()
-  self.platform:onFailure(function(player,result,message)LoadLog.note(player,"move failed: "..tostring(result).." "..tostring(message));pcall(Telemetry.event,player,"RoomMove",1,"Step - failed","Why - "..tostring(result));self:failed(player)end)
+  self.platform:onFailure(function(player,result,message)LoadLog.note(player,"move failed: "..tostring(result).." "..tostring(message));pcall(Telemetry.event,player,"RoomMove",1,"Step - failed","Why - "..tostring(result));self:refused(player,result)end)
   task.spawn(function()
    local attempt=0
    while self.loading or self.unavailable do
@@ -58,10 +63,16 @@ function Service.new(profiles,options)
  end
  return self
 end
+-- Roblox refused a move after taking it: transferPlayer, watching, sends again or gives up. "Already moving" is its answer
+-- to a second send while the first is only slow: keep waiting.
+function Service:refused(player,result)
+ local transfer=self.transfers[player]
+ if transfer and result~=Enum.TeleportResult.IsTeleporting then transfer.refused=result end
+end
 function Service:failed(player,message)
  if not self.transfers[player] then return end
  self.transfers[player]=nil;player:SetAttribute("Routing",false)
- player:SetAttribute("MenuMessage",message or "Room transfer failed. Your saved progress is safe. Try Play again.")
+ player:SetAttribute("MenuMessage",message or FAILED_MESSAGE)
  local e=self.profiles.entries[player]
  if player.Parent and not e then self.profiles:load(player)
  elseif player.Parent and (e.leaving or e.closing) then
@@ -90,9 +101,34 @@ local function transferPlayer(self,player,class,message,fixed,data)
   if self.transfers[player]~=transfer then return end
   if not player.Parent then self.transfers[player]=nil;return end
   if now()>=deadline then self:failed(player,TIMEOUT_MESSAGE);return end
-  local sent,err=pcall(function()self.platform:send(player,destination,function()return self.transfers[player]==transfer and player.Parent and now()<deadline end,data)end)
-  if not sent then LoadLog.note(player,"send failed: "..tostring(err));pcall(Telemetry.event,player,"RoomMove",1,"Step - send failed","To - "..class) end
-  if not sent and self.transfers[player]==transfer then self:failed(player,now()>=deadline and TIMEOUT_MESSAGE or nil) end
+  -- Waits, unless the player leaves, the move is called off or Roblox refuses it.
+  local function hold(seconds)
+   local till=now()+seconds
+   while self.transfers[player]==transfer and player.Parent and not transfer.refused and now()<till do task.wait(Config.transfer_poll_seconds) end
+  end
+  for try=1,TRIES do
+   if try>1 then
+    -- The save is already handed over: only a server is asked for afresh (a friend's room stays that room).
+    local why=transfer.refused;transfer.refused=nil
+    if why then hold(why==Enum.TeleportResult.Flooded and FLOODED_SECONDS or AGAIN_SECONDS) end
+    if self.transfers[player]==transfer and player.Parent then
+     LoadLog.note(player,"moving to "..class.." again");pcall(Telemetry.event,player,"RoomMove",1,"Step - second try","Why - "..(why and "refused" or "stuck"))
+     deadline=now()+STUCK_SECONDS;transfer.refused=nil
+     ok,destination=pcall(function()return fixed or self.platform:destination(class)end)
+     if not ok then LoadLog.note(player,"no room for "..class..": "..tostring(destination));break end
+    end
+   end
+   local sent,err=pcall(function()self.platform:send(player,destination,function()return self.transfers[player]==transfer and player.Parent and now()<deadline end,data)end)
+   if not sent and self.transfers[player]==transfer and player.Parent then
+    LoadLog.note(player,"send failed: "..tostring(err));pcall(Telemetry.event,player,"RoomMove",1,"Step - send failed","To - "..class)
+    if now()>=deadline then self:failed(player,TIMEOUT_MESSAGE);return end
+    transfer.refused=transfer.refused or Enum.TeleportResult.Failure
+   end
+   hold(STUCK_SECONDS)
+   if self.transfers[player]~=transfer then return end
+   if not player.Parent then self.transfers[player]=nil;return end -- (gone: moved, or left the game)
+  end
+  self:failed(player)
  end)
  return true
 end

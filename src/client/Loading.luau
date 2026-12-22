@@ -23,7 +23,7 @@ local LINES = {
 }
 local FIRST_NOTE = "The first load is the longest. Next time it's much faster!"
 -- Still here after a few seconds: why, and how long (Alan 2026-12-21: his loads in a few seconds, some take 30).
-local SLOW_NOTE, SLOW_AFTER = "On a device low on storage, loading can take up to 30 seconds.", 5
+local SLOW_NOTE, SLOW_AFTER = "On a device low on storage,\nloading can take up to 30 seconds.", 5
 
 -- Called first thing on join so the player never sees the bare room while the game connects.
 function Loading.show()
@@ -35,14 +35,15 @@ function Loading.show()
 	cover.Parent.DisplayOrder = 100
 	local image, words = PaperUI.image, PaperUI.words
 	image(sheet, "Title", menu.title, 450, 140, 1010, 340, -1)
-	local card = image(sheet, "Card", results.xpCard, 560, 520, 800, 380, 1)
-	status = words(card, "Status", "Loading the classroom", 70, 50, 660, 120, 66)
+	-- (As tall as its picture at this width: 380 drew the paper only 653 wide, and two lines of words ran off it.)
+	local card = image(sheet, "Card", results.xpCard, 560, 510, 800, 466, 1)
+	status = words(card, "Status", "Loading the classroom", 70, 74, 660, 140, 56)
 	status.TextXAlignment, status.TextWrapped = Enum.TextXAlignment.Center, true
-	fill = image(card, "Fill", results.xpFill, 95, 205, 1, 80)
-	fill.AnchorPoint, fill.Position, fill.ScaleType = Vector2.new(0, 0.5), UDim2.fromOffset(95, 245), Enum.ScaleType.Stretch
-	image(card, "Frame", results.xpFrame, 80, 190, 640, 110).ScaleType = Enum.ScaleType.Stretch
+	fill = image(card, "Fill", results.xpFill, 95, 230, 1, 80)
+	fill.AnchorPoint, fill.Position, fill.ScaleType = Vector2.new(0, 0.5), UDim2.fromOffset(95, 270), Enum.ScaleType.Stretch
+	image(card, "Frame", results.xpFrame, 80, 215, 640, 110).ScaleType = Enum.ScaleType.Stretch
 	-- Under the bar from the start (Alan 2026-10-28): only a phone's first join is slow.
-	skipNote = words(card, "SkipNote", FIRST_NOTE, 100, 295, 600, 70, 34)
+	skipNote = words(card, "SkipNote", FIRST_NOTE, 100, 330, 600, 80, 34)
 	skipNote.TextWrapped, skipNote.TextXAlignment = true, Enum.TextXAlignment.Center
 	local note, pop = skipNote, Instance.new("UIScale")
 	pop.Parent = note

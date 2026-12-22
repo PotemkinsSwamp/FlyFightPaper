@@ -1,7 +1,10 @@
 # A move between servers that gets stuck tries once more, then shows the menu
 
 **Decided:** 2026-12-22 (Alan: "yes, retry once then show the menu")
-**Status:** ruled, not built.
+**Status:** built 2026-12-22 (`src/server/Matchmaking.luau`, `transferPlayer`; four tests in `tests/unit/Matchmaking.spec.luau`), waiting for
+the publish. The menu's note: "Couldn't connect. Your progress is safe. Press Play.", on a torn slip above the title (`MenuBoard`; the
+server's messages used to sit over the title's edge, unreadable). A refused move is sent again after 1 second, 15 when Roblox says "too many requests" (Roblox's own example). Roblox failing to
+open a beginner's or practice room at all, before anything is sent, still goes straight to the menu.
 
 ## Decision
 1. A player still here 25 seconds after a move was sent, or whose move Roblox refuses, is sent again: the game asks for a server afresh.

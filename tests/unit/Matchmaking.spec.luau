@@ -198,6 +198,48 @@ function Spec.run()
   assert(not sent and loaded and not rooms.transfers[p] and not p:GetAttribute("Routing"))
   assert(p:GetAttribute("MenuMessage")=="Room transfer timed out. Your progress is safe. Try Play again.");p:Destroy()
  end)
+ -- A graduated player in a beginner's room presses Play, so is sent on; the clock is ours, the save is let go at once.
+ local function moving(options)
+  options=options or {}
+  local m={now=100,sends={},asked=0,released=0,loads=0};local p,profile=player(5);m.p=p
+  local profiles={entries={[p]={}},view=function()return profile end,release=function(self,who)m.released+=1;self.entries[who]=nil end,
+   load=function(self,who)m.loads+=1;self.entries[who]={}end}
+  m.rooms=setmetatable({profiles=profiles,mock=false,class="rookie",transfers={},now=function()return m.now end,friendHere=function()return nil end,
+   following=function()return options.friend and 42 or 0 end,playerHere=function()return false end,joinData=function()return nil end,
+   platform={find=function()return {class="regular",jobId="friend-room"}end,destination=function(_,class)m.asked+=1;return {class=class,jobId="room-"..m.asked}end,
+    send=function(_,_,row,canSend,data)assert(canSend() and data.play==true);table.insert(m.sends,row.jobId);if options.throw then error("refused at once") end end}},Matching)
+  assert(not m.rooms:admit(p));task.wait(.15)
+  function m.at(seconds)m.now=100+seconds;task.wait(.25)end
+  function m.refuse(why)m.rooms:refused(p,Enum.TeleportResult[why]);task.wait(.25)end
+  function m.atMenu()return m.rooms.transfers[p]==nil and p:GetAttribute("Routing")==false and p:GetAttribute("MenuMessage")=="Couldn't connect. Your progress is safe. Press Play." and m.loads==1 end
+  function m.onTheWay(sends)return m.rooms.transfers[p]~=nil and p:GetAttribute("Routing")==true and #m.sends==sends and m.loads==0 and m.released==1 end
+  return m
+ end
+ test("a move still stuck after 25 s goes once more to a fresh server, then the menu with a note (Alan 2026-12-22)",function()
+  local m=moving();assert(m.onTheWay(1))
+  m.at(24.9);assert(m.onTheWay(1),"a slow move is left alone")
+  m.at(25);assert(m.onTheWay(2) and m.sends[1]=="room-1" and m.sends[2]=="room-2","a server is asked for afresh; the save isn't handed over twice")
+  assert(not m.rooms:admit(m.p) and #m.sends==2,"a press of Play meanwhile starts nothing")
+  m.at(49.9);assert(m.onTheWay(2))
+  m.at(50.1);assert(m.atMenu() and #m.sends==2,"two failures: the menu, the save loaded back once")
+  m.p:Destroy()
+ end)
+ test("a move Roblox refuses goes once more, after a short wait (longer when Roblox says too many requests), then the menu",function()
+  for why,wait in pairs({Failure=1,GameFull=1,Flooded=15}) do
+   local m=moving();m.refuse(why);assert(m.onTheWay(1),why)
+   m.at(wait-.1);assert(m.onTheWay(1),why.." sent again too soon")
+   m.at(wait);assert(m.onTheWay(2),why.." not sent again")
+   m.refuse("Failure");assert(m.atMenu() and #m.sends==2,why);m.p:Destroy()
+  end
+  local m=moving({throw=true});m.at(1);assert(m.atMenu() and #m.sends==2,"a send that errors counts as refused");m.p:Destroy()
+ end)
+ test("'already moving' is no failure, and a player who has gone is let be",function()
+  local m=moving();m.at(25);m.refuse("IsTeleporting");assert(m.onTheWay(2))
+  m.p.Parent=nil;task.wait(.25);assert(m.rooms.transfers[m.p]==nil and m.loads==0);m.at(60);assert(#m.sends==2 and m.loads==0);m.p:Destroy()
+ end)
+ test("the second try to a friend goes to the friend's room again, not another",function()
+  local m=moving({friend=true});m.at(25);assert(m.onTheWay(2) and m.asked==0 and m.sends[1]=="friend-room" and m.sends[2]=="friend-room");m.p:Destroy()
+ end)
  test("the beginner's answer: join friend keeps them; beginner match moves them to a room of their own, carrying the friend",function()
   local p,profile=player(0);local requested,data
   local profiles={entries={[p]={}},view=function()return profile end}

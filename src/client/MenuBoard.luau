@@ -7,6 +7,7 @@ local PaperUI = require(script.Parent.PaperUI)
 local TreasureMap = require(script.Parent.TreasureMap)
 local InviteFriends = require(script.Parent.InviteFriends)
 local ChestArtwork = require(script.Parent.ChestArtwork)
+local GiftLayout = require(script.Parent.GiftCalendarLayout)
 local Economy = require(Root.Shared.EconomyRules)
 local EconomyConfig = require(Root.Generated.Economy)
 local Board = {}
@@ -34,7 +35,7 @@ function Board.new(playerGui, actions)
 	buttons.Name, buttons.BackgroundTransparency, buttons.Size = "Buttons", 1, UDim2.fromOffset(PaperUI.W, PaperUI.H)
 	buttons.Parent = sheet
 	-- Play answers at once (Alan 2026-10-28: no sign a tap landed, so players tap again and again): "Starting..." for
-	-- a moment, and while a room move is made (Routing) the server's message shows above it.
+	-- a moment, and while a room move is made (Routing). The server's message (a move that failed twice) shows above the title.
 	local play, pressedAt = nil, -9
 	play = button(buttons, "Play", Art.strip.yellow, "Play", 690, 445, 540, 140, -1, function()
 		pressedAt = os.clock(); play.Label.Text = "Starting..."
@@ -42,7 +43,11 @@ function Board.new(playerGui, actions)
 		actions.play()
 	end, 100)
 	table.insert(pieces, play)
-	local moving = PaperUI.words(buttons, "MenuMessage", "", 600, 395, 720, 46, 30)
+	-- On a torn slip of its own (2026-12-22: over the title's edge it was unreadable), the Gift Calendar's, already loaded.
+	local torn = GiftLayout.pieces.torn5
+	local slip = image(buttons, "MessageSlip", UIAssets.dailygift.sheets[torn.sheet], 561, 12, 798, 96, -0.6)
+	slip.ImageRectOffset, slip.ImageRectSize = Vector2.new(torn.rx, torn.ry), Vector2.new(torn.pw, torn.ph)
+	local moving = PaperUI.words(slip, "MenuMessage", "", 39, 20, 720, 54, 30)
 	moving.TextXAlignment, moving.TextScaled = Enum.TextXAlignment.Center, true
 	table.insert(pieces, button(buttons, "Hangar", Art.strip.blue, "Hangar", 710, 600, 500, 120, 1, actions.hangar))
 	table.insert(pieces, button(buttons, "Settings", Art.strip.green, "Settings", 710, 735, 500, 120, -1, actions.settings))
@@ -346,6 +351,7 @@ function Board.new(playerGui, actions)
 		badge.Visible, countText.Text = waiting > 0, waiting > 9 and "9+" or tostring(waiting)
 		local routing = player:GetAttribute("Routing") == true
 		moving.Text = player:GetAttribute("MenuMessage") or ""
+		slip.Visible = moving.Text ~= ""
 		if routing then play.Label.Text = "Starting..." elseif os.clock() - pressedAt >= 3 then play.Label.Text = "Play" end
 	end
 	return self

@@ -124,7 +124,7 @@ their weapon numbers; `BuildFlown` sent only the last plane of a match. Numbers 
 | `LessonLeft` | Lesson, step, and how: `menu`, `skipped` or `left game` (the client tells the step, `Tutorial`) | The step people give up on |
 | `SettingChanged` | Now with `To - <value>` | What the default should be |
 | `DeadTaps` | Three taps within 1.5 s and 60 px on one spot of a menu where nothing takes them, or a page's blocker does (`Report.taps`); not over the game, Hangar, Customize or Range | Screens that confuse people |
-| `RoomMove` | `Step - sending / no room / send failed / failed / arrived`; arrived: value = seconds the move took | Lost players between rooms |
+| `RoomMove` | `Step - sending / no room / send failed / failed / second try (Why - stuck or refused) / arrived`; arrived: value = seconds the last send took | Lost players between rooms |
 | `ModeVote` | `Mode - FFA / TDM / CONTROL`, once per change of vote | Which modes people want |
 | `FirstPart` | The first part that costs something, bought with Paper or Robux: value = matches played, the part | Whether early prices are too high |
 
