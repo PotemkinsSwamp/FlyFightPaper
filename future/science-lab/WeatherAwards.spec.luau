@@ -41,6 +41,35 @@ assert(#events==1,"late, folded, parked, interrupted or replaced run")
 weather.progress(f,330,.05,"lavaSurvived",330,400)
 weather.progress(f,400,.05,"lavaSurvived",330,400)
 assert(events[2]=="lavaSurvived")
+-- Each event has its own roster. Touching down disqualifies only that pilot,
+-- even if they relaunch before the final tick. A new event starts fresh.
+for _,key in {"snowSurvived","lavaSurvived"} do
+    for _,state in {"LANDING","DESK","TAKEOFF","DESTROYED"} do
+        local marks={}
+        local other={id="other",player=p.player,model=Instance.new("Model")}
+        other.model:SetAttribute("State","FLYING")
+        local flight={pilots={p,other},byId={pilot=p,other=other},records={pilot={deaths=0},other={deaths=0}}}
+        function flight.onMilestone(who,event)
+            assert(event==key)
+            marks[who]=(marks[who] or 0)+1
+        end
+        local function at(t,start) weather.progress(flight,t,.05,key,start,start+40) end
+        at(10,10)
+        p.model:SetAttribute("State",state)
+        at(11,10)
+        p.model:SetAttribute("State","FLYING")
+        at(12,10) at(50,10) at(50.01,10)
+        assert(not marks[p] and marks[other]==1,key.." rejoined during "..state)
+        at(90,90) at(130,90)
+        assert(marks[p]==1 and marks[other]==2)
+        at(200,200)
+        p.model:SetAttribute("State",state)
+        at(240,200)
+        assert(marks[p]==1 and marks[other]==3,key.." final tick "..state)
+        p.model:SetAttribute("State","FLYING")
+        other.model:Destroy()
+    end
+end
 local pos=Vector3.new(0,400,0)
 local victim={model=Instance.new("Model"),stats={health=100},body={Position=pos-Vector3.yAxis*6}}
 victim.model:SetAttribute("State","FLYING")
@@ -77,7 +106,7 @@ lethal=true p.team="Blue" victim.team="Blue" drop(0)
 victim.team="Red" drop(1)
 f.byId.pilot=nil drop(0)
 assert(events[3]=="iceFolds")
-local test={chests={stock={blue_ribbon=0}}}
+local test={chests={stock={blue_ribbon=0,paper=0,sticker=0}}}
 local n=0
 local locked=album.titles({})
 for _,row in awards.rows do

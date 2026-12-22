@@ -4,7 +4,7 @@ This is a future map, outside all live projects. The [approved sketch](../../.pl
 
 ## Discoveries
 
-[WeatherAwards](../../docs/decisions/2026-12-15-weather-awards.md) reads the LabEvents and Blizzard clocks in the combined rehearsal. Icefall keeps a trigger until the cluster breaks. HazardBurst reports the final hit and LabGerbil reports the catch. All four feed the active player's existing milestone queue. Run [the controlled checks](../../docs/playtests/2026-12-15-weather-awards.md) before changing the clocks or room lifecycle.
+[WeatherAwards](../../docs/decisions/2026-12-15-weather-awards.md) reads the LabEvents and Blizzard clocks in the combined rehearsal. Only pilots continuously flying from the start through the final tick qualify. See the [December 21 checks](../../docs/playtests/2026-12-15-weather-awards.md#continuous-flight). Icefall keeps a trigger until the cluster breaks. HazardBurst reports the final hit and LabGerbil reports the catch. All four feed the active player's existing milestone queue. Run [the controlled checks](../../docs/playtests/2026-12-15-weather-awards.md) before changing the clocks or room lifecycle.
 
 ## Shattering
 

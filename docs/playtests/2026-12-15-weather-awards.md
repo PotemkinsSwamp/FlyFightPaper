@@ -12,3 +12,9 @@ The revised WeatherAwards.spec.luau checks that a locked discovery shows its tit
 - A lethal falling cluster counted for the pilot who released it. Natural drops, a second trigger, a nonfatal hit, a teammate and a disconnected pilot gave no credit.
 - Snow Day checks passed nine cumulative thresholds, partial hits, a shared final hit and the Precision Paperclip exception. A separate Studio test interpreter loading lab flight code while the lab was parked warned that Dry ice was absent. Use the running server context for map checks.
 - This was a controlled attribution test. Recheck five real eruption runs and cross-player attribution with multiple clients before release.
+
+## Continuous flight
+
+On December 21 the ThreeMaps server ran WeatherAwards.spec.luau on temporary records for both hazards. Landing, sitting at the desk, takeoff and destruction disqualify the affected pilot even on the last tick. A relaunch cannot rejoin the event. Another pilot still earned credit, and the next event admitted the returning pilot. Rechecked discovery hints, chests, title wear, Prestige and ice attribution.
+
+A separate simulation sampled all 480 seconds on the real Blizzard clock using 12 test records. Eight uninterrupted pilots earned four marks. A landing and relaunch, a last-tick landing, a fold and a late arrival each cost only the affected pilot one mark. This exercised the clock and eligibility code with simulated states. No connected profile was credited.
