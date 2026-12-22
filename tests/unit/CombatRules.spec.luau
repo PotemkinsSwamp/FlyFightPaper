@@ -496,6 +496,16 @@ function Spec.run()
 			assert(spec.eraserOnly or Rules.travelTime(weapon,far)<math.huge,name.." target out of the Pellet's reach: "..far)
 		end end
 	end)
+	test("a bot aims up by its shot's fall, not by its own reaction time too (2026-12-22: its Pellets flew over everyone)",function()
+		local Bots=require(Server.BotService)
+		for _,weapon in ipairs(catalog.weapons) do if not weapon.homing then
+			local brain={view={at=0,position=Vector3.new(0,0,-90),velocity=Vector3.zero},turning=Vector3.zero,profile={lead_accuracy=1}}
+			local p={body={Position=Vector3.zero}}
+			local quick,slow=Bots.leadWith(nil,p,brain,0,weapon),Bots.leadWith(nil,p,brain,.3,weapon)
+			local lead=Rules.lead(weapon,Vector3.zero,function() return Vector3.new(0,0,-90) end)
+			assert((quick-lead).Magnitude<.1 and (slow-lead).Magnitude<.1,weapon.id.." "..tostring(quick).." "..tostring(slow).." want "..tostring(lead))
+		end end
+	end)
 	test("a quick pellet click fires even when released before the next server step",function()
 		local service,p,model=firingFixture()
 		service:trigger(p,1,true);service:trigger(p,1,false)

@@ -510,10 +510,11 @@ def match(seed, planes, weapons, prof, cells, seconds, teams, folds, downs, vers
                     w = weapons[gun_of[g]]
                     ax, ay, az = sx, sy, sz
                     for _ in range(3):
-                        T = age + min(2.0, travel(w, math.sqrt((ax - px) ** 2 + (ay - py) ** 2 + (az - pz) ** 2)))
+                        fly = min(2.0, travel(w, math.sqrt((ax - px) ** 2 + (ay - py) ** 2 + (az - pz) ** 2)))
+                        T = age + fly
                         q = .5 * T * T
                         acc = p[P_LEAD]
-                        ax, ay, az = sx + (vx * T + tx * q) * acc, sy + (vy * T + ty * q + w[DROP] * q) * acc, sz + (vz * T + tz * q) * acc
+                        ax, ay, az = sx + (vx * T + tx * q) * acc, sy + (vy * T + ty * q + w[DROP] * .5 * fly * fly) * acc, sz + (vz * T + tz * q) * acc
                     leads[g, 0], leads[g, 1], leads[g, 2] = ax, ay, az
                 lx, ly, lz = leads[0]
             # ---- steer

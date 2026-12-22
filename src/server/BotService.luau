@@ -915,8 +915,9 @@ function Service:leadWith(p,b,now,weapon)
  local predicted=seen.position
  for _=1,3 do
   local flight=CombatRules.travelTime(weapon,(predicted-origin).Magnitude)
-  local t=age+math.min(2,flight==math.huge and weapon.lifetime or flight)
-  predicted=seen.position+(seen.velocity*t+turning*(.5*t*t)+Vector3.yAxis*(.5*(weapon.drop or 0)*t*t))*accuracy
+  local fly=math.min(2,flight==math.huge and weapon.lifetime or flight)
+  local t=age+fly -- (the target also moved while the bot was reacting; its shot only falls while it flies)
+  predicted=seen.position+(seen.velocity*t+turning*(.5*t*t)+Vector3.yAxis*(.5*(weapon.drop or 0)*fly*fly))*accuracy
  end
  return predicted
 end
