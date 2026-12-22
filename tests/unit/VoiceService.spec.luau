@@ -3,7 +3,8 @@ local Suite=require(script.Parent.Parent.fixtures.Suite)
 local Spec={}
 local function person(id)
  local a={}
- return {UserId=id,SetAttribute=function(_,k,v)a[k]=v end,GetAttribute=function(_,k)return a[k] end}
+ return {UserId=id,SetAttribute=function(_,k,v)a[k]=v end,GetAttribute=function(_,k)return a[k] end,
+  FindFirstChildWhichIsA=function(self,class)return class=="AudioDeviceInput" and self.mic or nil end}
 end
 -- Who hears `who`'s microphone after a step, as "2,3".
 -- (made-up players get a made-up microphone: Roblox's own one takes only a real Player)
@@ -61,6 +62,16 @@ function Spec.run()
   local people={[a]={here=true},[b]={here=true,buttons=false}}
   assert(heard(v,a,people,false,0)=="" and heard(v,b,people,false,0)=="1")
   people[b].buttons=true;assert(heard(v,a,people,false,0)=="2")
+ end)
+ test("Roblox's own microphone, whenever it comes or is made anew, gets the list at once, its owner on it",function()
+  local v,a,b=Voice.new(),person(1),person(2)
+  local people={[a]={here=true},[b]={here=true}}
+  local function microphone()return{sent=0,SetUserIdAccessList=function(self,ids)self.ids,self.sent=table.concat(ids,","),self.sent+1 end}end
+  heard(v,a,people,false,0) -- none yet
+  a.mic=microphone();heard(v,a,people,false,0);heard(v,a,people,false,0)
+  assert(a.mic.AccessType==Enum.AccessModifierType.Allow and a.mic.ids=="2,1" and a.mic.sent==1)
+  people[b].here=false;heard(v,a,people,false,0);assert(a.mic.ids=="1") -- (nobody else hears a player alone)
+  a.mic=microphone();heard(v,a,people,false,0);assert(a.mic.AccessType==Enum.AccessModifierType.Allow and a.mic.ids=="1")
  end)
  return result
 end

@@ -3,8 +3,10 @@
 -- speaking said yes to that (asked once, the enemyVoice setting). Nobody hears a pilot they muted, or anybody at all while
 -- they have no Mute button (the VoiceOn attribute lights those). Roblox carries the sound
 -- and decides who may talk at all; the game only says who may hear each microphone (its access list). The client plays
--- them (src/client/VoiceOut.luau). The place must have VoiceChatService.UseAudioApi on and EnableDefaultVoice off, or
--- Roblox's own voice, which fades with distance, plays instead.
+-- them (src/client/VoiceOut.luau). The microphones are Roblox's own, one under each player it lets talk: the place must have
+-- VoiceChatService.UseAudioApi and EnableDefaultVoice on. (Until 2026-12-21 the game made them itself with default voice off:
+-- the mic button showed no sound and nobody was heard.) Roblox's own playing of them, which fades with distance, hangs on a
+-- player's Character, and this game has none.
 local Players = game:GetService("Players")
 local Voice = {}
 Voice.__index = Voice
@@ -53,16 +55,13 @@ end
 function Voice:step(people, teamRound, now)
 	for pair, ends in self.folds do if ends <= now then self.folds[pair] = nil end end
 	for speaker, says in people do
-		local mic = self.microphones[speaker]
-		if mic == nil then
-			local ok, device = pcall(Instance.new, "AudioDeviceInput") -- (the PC version has none)
-			mic = { device = ok and device or nil, heard = "" }
-			self.microphones[speaker] = mic
-			if mic.device then
-				mic.device.Name, mic.device.Player, mic.device.AccessType = "Microphone", speaker, Enum.AccessModifierType.Allow
-				mic.device:SetUserIdAccessList({})
-				mic.device.Parent = speaker
-			end
+		local mic = self.microphones[speaker] or { heard = "" }
+		self.microphones[speaker] = mic
+		-- (none yet: Roblox is still asking whether they may talk, or they may not; the PC version has none. It can come back as a new one)
+		local device = speaker:FindFirstChildWhichIsA("AudioDeviceInput")
+		if device ~= mic.device then
+			mic.device, mic.heard = device, nil
+			if device then device.AccessType = Enum.AccessModifierType.Allow end
 		end
 		local ids = {}
 		for listener, ears in people do
@@ -74,7 +73,8 @@ function Voice:step(people, teamRound, now)
 		local heard = table.concat(ids, ",")
 		if heard ~= mic.heard then
 			mic.heard = heard
-			if mic.device then mic.device:SetUserIdAccessList(ids) end
+			table.insert(ids, speaker.UserId) -- (their own mic button may listen to it too; VoiceOut never plays you yourself)
+			if device then device:SetUserIdAccessList(ids) end
 		end
 	end
 end
