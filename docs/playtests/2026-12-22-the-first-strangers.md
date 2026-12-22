@@ -37,7 +37,8 @@ Checked and not the main cause:
 - **Not knowing how to steer:** no first crash came before 12 s, so they do find it. But nothing outside Training says how,
   and a phone's stick is invisible until a thumb lands on it (`TouchControls`).
 
-Still not known: the object each one hit. The server knows its name (`how.part`) but `MatchRecord` doesn't keep it.
+Still not known: the object each one hit. From the next publish the record keeps it (`into`), and beginner rooms
+[forgive walls](../decisions/2026-12-22-beginner-rooms-forgive-walls.md).
 
 ## What it does not say
 - What each one hit: the record keeps the zone, not the object.

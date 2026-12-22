@@ -35,6 +35,8 @@ function Controller.start(plane)
 	local foldedAt = nil -- when this plane was folded
 	-- A scrape's wobble: when it started and which way the plane rolls.
 	local wobbleAt, wobbleSide = -math.huge, 0
+	-- Beginner rooms: the turn away from a wall just hit ({ goal, normal, till }), and when a hit last cost health.
+	local bounce, bouncedAt = nil, -math.huge
 	local slowSince = nil -- when the touch aim came within the slowdown cone of an enemy's lead (AimHelp)
 	-- The phone aim guide (AimHelp.guide): what it remembers, until when it stays off after the thumb broke off and since
 	-- when it has been pushing hard away, and the marker's direction last frame (for the follow) with the plane and marker it
@@ -74,6 +76,14 @@ function Controller.start(plane)
 			local knock = CFrame.fromAxisAngle(axis.Unit, math.rad(Config.scrape_knock_deg))
 			heading, aimFrame = knock:VectorToWorldSpace(heading), knock * aimFrame
 		end
+		wobbleAt, wobbleSide = now, orientation.CFrame.RightVector:Dot(normal) >= 0 and 1 or -1
+	end
+	-- A beginner's room: a head-on hit turns the nose and the aim away from the wall, quickly but not in one frame, and
+	-- wobbles the plane (Alan 2026-12-22: "it should still do damage, and it should just kind of bounce you").
+	local function bounceOff(normal, now)
+		local wall = Gameplay.combat.beginner_wall
+		state.scrapedAt = os.clock()
+		bounce = { goal = Rules.turnedAway(heading, normal, aimFrame.UpVector, wall.out_deg), normal = normal, till = now + wall.turn_seconds }
 		wobbleAt, wobbleSide = now, orientation.CFrame.RightVector:Dot(normal) >= 0 and 1 or -1
 	end
 	local function lockMouse(lock)
@@ -341,10 +351,19 @@ function Controller.start(plane)
 			local into = math.max(0, -drive.VectorVelocity:Dot(normal), -heading:Dot(normal) * speed)
 			-- Flight School planes (Gentle) never crash: the server only bounces them off, so the client mustn't crumple.
 			-- Nor in the launch bubble (Protected while flying): the server lifts a stuck plane back onto its takeoff path.
-			if not plane:GetAttribute("Gentle") and not Root:GetAttribute("WallsSafe") and not plane:GetAttribute("Protected") and (Rules.crashes(into, math.max(drive.VectorVelocity.Magnitude, speed)) or part.Name == "Floor" and lift <= 0) then
-				-- Tell the server once: it may have missed a brief touch (a thin rail) and would bring the plane back.
-				if not Deaths.dying(plane) then Root.FlightAction:FireServer("crashed", part) end
-				Deaths.predict(plane)
+			local top, floored = math.max(drive.VectorVelocity.Magnitude, speed), part.Name == "Floor" and lift <= 0
+			if not plane:GetAttribute("Gentle") and not Root:GetAttribute("WallsSafe") and not plane:GetAttribute("Protected") and (Rules.crashes(into, top) or floored) then
+				-- A beginner's room: it costs health and turns the plane away, unless that health is all it had.
+				local cost = not floored and Rules.forgivingRoom() and Rules.wallCost(into, top) or nil
+				local again = now - bouncedAt >= Gameplay.combat.beginner_wall.again_seconds
+				if cost and (not again or cost * (plane:GetAttribute("MaxHealth") or 0) < (plane:GetAttribute("Health") or 0)) then
+					if again then bouncedAt = now; Root.FlightAction:FireServer("crashed", part, cost) end
+					if not bounce then bounceOff(normal, now) end
+				else
+					-- Tell the server once: it may have missed a brief touch (a thin rail) and would bring the plane back.
+					if not Deaths.dying(plane) then Root.FlightAction:FireServer("crashed", part, cost) end
+					Deaths.predict(plane)
+				end
 			else
 				scrape(normal, now)
 			end
@@ -355,9 +374,20 @@ function Controller.start(plane)
 			-- Graze: drop the push into the surface and slide along it. The server's word is the only one for the
 			-- train, which the pilot's own wall check doesn't see.
 			local normal = plane:GetAttribute("CollisionNormal") or Vector3.zero
-			scrape(normal, now)
+			if not bounce and Rules.forgivingRoom() and not plane:GetAttribute("Gentle") and Rules.crashes(-heading:Dot(normal), 1) then bounceOff(normal, now) else scrape(normal, now) end
 			desired -= normal * math.min(0, desired:Dot(normal))
 			desired += normal * Config.graze_slide_push_studs_s
+		end
+		if bounce then
+			local left = math.acos(math.clamp(heading:Dot(bounce.goal), -1, 1))
+			if now >= bounce.till or left < 1e-3 then
+				bounce = nil
+			else
+				local axis = heading:Cross(bounce.goal)
+				local turn = CFrame.fromAxisAngle(axis.Magnitude > 1e-4 and axis.Unit or aimFrame.UpVector, left * math.min(1, dt / (bounce.till - now)))
+				heading, aimFrame = turn:VectorToWorldSpace(heading), turn * aimFrame
+				desired += bounce.normal * (Gameplay.combat.beginner_wall.push_studs_s - math.min(0, desired:Dot(bounce.normal)))
+			end
 		end
 		if now < (plane:GetAttribute("KnockUntil") or 0) then desired += plane:GetAttribute("Knock") end -- a duct fan's shove
 		local wobbling = now - wobbleAt

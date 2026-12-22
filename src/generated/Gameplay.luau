@@ -684,6 +684,15 @@ return JSONTypes.map({
     ["combat"] = JSONTypes.map({
         ["assist_min_fraction_original_health"] = 0.1,
         ["assist_window_seconds"] = 15,
+        ["beginner_wall"] = JSONTypes.map({
+            ["again_seconds"] = 1,
+            ["least_health"] = 0.25,
+            ["most_health"] = 0.5,
+            ["out_deg"] = 20,
+            ["push_studs_s"] = 45,
+            ["turn_seconds"] = 0.35,
+        }),
+        ["beginner_wall_comment"] = "Beginner rooms (Alan 2026-12-22): hitting something more head-on than the crash angle costs a share of full health (least at that angle, most dead-on) and turns the plane out_deg off the surface over turn_seconds, instead of ending it; the next hit counts again_seconds later.",
         ["bounds_grace_seconds"] = 2,
         ["collision_crash_angle_deg"] = 25,
         ["collision_scrape_doubling_seconds"] = 0.5,

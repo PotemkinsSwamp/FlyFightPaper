@@ -11,6 +11,7 @@ Lines.sets = {
 	atDesk = { "Your plane is folded and waiting.", "Fresh crease, sharp nose. Ready when you are.", "Your plane sits on your desk, ready to throw." },
 	takeoff = { "Launched off your desk. Class is in session.", "Off the desk while the teacher isn't looking.", "Thrown clear of your desk. Good luck up there." },
 	scraping = { "Your wing is scraping! Pull away.", "That surface is shaving your paper. Steer off it!", "Scraping paper off your belly. Pull up!" },
+	bounced = { "That wall took a bite out of your paper. Turn early.", "Straight into it! Your paper tore. Turn sooner.", "Your nose is bent. Steer away from walls." },
 	fanClip = { "A fan blade clipped your wing.", "The duct fan took a bite out of your plane.", "A spinning blade nicked your paper." },
 	updraft = { "The fan is pushing you up. Lift rising.", "Riding the fan's breeze. Lift filling up.", "Warm air from the fan is lifting you." },
 	tailwind = { "Wind at your back. Faster, and Lift rising.", "The fan's breeze is with you. Lift rising.", "Riding the breeze. Free speed and Lift." },

@@ -107,6 +107,38 @@ function Spec.run()
   m:SetAttribute("State","DESTROYED");destroyed=nil;assert(not f:crashed(p,rail) and destroyed==nil,"only a flying plane")
   room:Destroy();outside:Destroy();m:Destroy()
  end)
+ test("in a beginner's room a head-on hit costs a player health once a second and ends the plane when it is gone; bots crash",function()
+  local root=game.ReplicatedStorage.FlyFightPaper
+  local was=root:GetAttribute("RoomClass")
+  local room=Instance.new("Folder");room.Parent=workspace
+  local toys=Instance.new("Folder");toys.Name="CityToys";toys.Parent=room
+  local tower=Instance.new("Model");tower.Name="tube-tower";tower.Parent=toys
+  local wall=Instance.new("Part");wall.Name="Body-Walls";wall.Anchored=true;wall.Size=Vector3.new(200,1,1);wall.Position=Vector3.new(0,5000,0);wall.Parent=tower
+  local overlap=OverlapParams.new();overlap.FilterType=Enum.RaycastFilterType.Include;overlap.FilterDescendantsInstances={room};overlap.RespectCanCollide=true
+  local ended
+  local f=setmetatable({room=room,overlap=overlap,records={a={}},destroy=function(_,_,how) ended=how end},Flight)
+  local m=Instance.new("Folder")
+  for name,value in {State="FLYING",Lift=50,Health=120} do m:SetAttribute(name,value) end
+  local body=Instance.new("Part");body.Anchored=true;body.CFrame=CFrame.new(0,5003,0)*CFrame.Angles(-math.pi/2,0,0);body.Parent=m
+  local p={id="a",model=m,body=body,player={},stats={health=120,speed=100},previousVelocity=Vector3.new(0,-100,0)}
+  local ok,err=pcall(function()
+   root:SetAttribute("RoomClass","rookie")
+   assert(f:crashed(p,wall,.25) and m:GetAttribute("Health")==90 and not ended,"the client's hit")
+   f:impact(p,Vector3.yAxis,wall,p.bouncedAt+.5,1/60)
+   assert(m:GetAttribute("Health")==90,"the server feels the same touch: once")
+   f:impact(p,Vector3.yAxis,wall,p.bouncedAt+1.1,1/60)
+   assert(m:GetAttribute("Health")==30 and not ended,"dead-on, a second later: half")
+   p.bouncedAt=nil;f:crashed(p,wall,0/0)
+   assert(m:GetAttribute("Health")==0 and ended.kind=="crash" and ended.thing=="tube-tower","nothing left: it folds")
+   ended=nil;p.bouncedAt=nil;m:SetAttribute("Health",120);f:crashed(p,wall,-5)
+   assert(m:GetAttribute("Health")==90,"never less than the rule's least")
+   f:impact(p,Vector3.yAxis,wall,p.bouncedAt+.1,1/60,math.huge);assert(ended,"the train's front ends it all the same")
+   ended=nil;p.player=nil;f:crashed(p,wall);assert(ended,"a bot crashes")
+   ended=nil;p.player={};root:SetAttribute("RoomClass","regular");f:crashed(p,wall,.25);assert(ended,"any other room: the end")
+  end)
+  root:SetAttribute("RoomClass",was);room:Destroy();m:Destroy()
+  assert(ok,err)
+ end)
  test("a ram folds the plane with less health and costs the other that much plus a bit; a brush costs both a little",function()
   local function run(ha,hb,speed)
    local taken={}

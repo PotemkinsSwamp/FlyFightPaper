@@ -21,6 +21,11 @@ mostly pass through each other again. Next: a better plan, or no plane collision
   server and the pilot's client. The pilot's client crumples its own plane the moment it feels a crash and tells the
   server, which agrees if the plane is really beside that solid part of the room (`FlightService:crashed`; Alan
   2026-11-07: a thin rail folded a plane that came back, because the server's 10-a-second check missed the touch).
+- **Beginner rooms forgive** (built 2026-12-22, [decision](../decisions/2026-12-22-beginner-rooms-forgive-walls.md)): with
+  `RoomClass` "rookie", a player's head-on hit costs `combat.beginner_wall` least to most of full health by its angle and
+  turns the plane 20 degrees off the surface, at most once a second; it crashes only when the health is gone, or as
+  below with no Lift on the floor and against the train's front. The pilot's client turns the plane and tells the server
+  (`FlightController` `bounceOff`, `FlightService:bounce`, `Rules.wallCost`, `Rules.turnedAway`). Bots are not forgiven.
 - **What planes hit** (Alan 2026-11-07): every real object in the room is solid, including the hanging Earth and the
   rug's small toys (cars, lamps, boats, the building site); `SOLID` and `ALSO_SOLID` in `tools/town_toys.py`. The
   `ALSO_SOLID` toys collide as plain boxes, which carry no shape data for phones to download. Lamps and the crane collide

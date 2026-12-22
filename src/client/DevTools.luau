@@ -135,6 +135,7 @@ function DevTools.menu(initialCategory)
 				local sizes = { 0.4, 0.5, 0.75, 1, 1.25, 1.5 }
 				round("devKick", sizes[(table.find(sizes, stapleKick()) or 0) % #sizes + 1])
 			end, studio = true },
+			{ function() return "Beginner walls: " .. (Root:GetAttribute("RoomClass") == "rookie" and "on" or "off") end, function() round("devForgiving") end, studio = true },
 			{ "Next: free-for-all", function() round("devMode", "FFA") end },
 			{ "Next: team match", function() round("devMode", "TDM") end },
 			{ "Next: airspace", function() round("devMode", "CONTROL") end },

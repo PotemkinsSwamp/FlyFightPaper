@@ -56,7 +56,8 @@ function Touch.start(getPlane)
 
 	-- The stick: a clear sticker and its knob, hidden until a thumb lands.
 	local base, baseArt = sticker("StickBase", Art.pad, gui)
-	baseArt.ImageTransparency, base.Visible = 0.35, false
+	local BASE_CLEAR = 0.35
+	baseArt.ImageTransparency, base.Visible = BASE_CLEAR, false
 	local knob = sticker("Knob", Art.knob, base, 3)
 	local stickTouch, stickFrom, radius = nil, Vector2.zero, 60
 
@@ -261,6 +262,8 @@ function Touch.start(getPlane)
 		local at = Vector2.new(touch.Position.X, touch.Position.Y)
 		if at.X > workspace.CurrentCamera.ViewportSize.X * 0.5 then return end
 		stickTouch, stickFrom, Touch.steering = touch, at, true -- (steering: a thumb on the stick, pushed or not: the aim guide)
+		Touch.restStick = false
+		baseArt.ImageTransparency, knob.Art.ImageTransparency = BASE_CLEAR, 0
 		base.Position, base.Visible = UDim2.fromOffset(at.X, at.Y), true
 		knob.Position = UDim2.fromScale(0.5, 0.5)
 	end)
@@ -321,6 +324,11 @@ function Touch.start(getPlane)
 			if not showing then releaseAll() end
 		end
 		if editing then return end
+		-- A new player's first flight (MatchTips asks): the stick waits faintly where a thumb rests, until one lands.
+		if Touch.restStick and flying and not stickTouch and not base.Visible then
+			baseArt.ImageTransparency, knob.Art.ImageTransparency = 0.55, 0.4
+			base.Position, base.Visible, knob.Position = UDim2.fromScale(0.18, 0.72), true, UDim2.fromScale(0.5, 0.5)
+		end
 		local boostMax = flying and plane:GetAttribute("BoostMax") or 0
 		boost.Visible = boostMax > 0
 		if boost.Visible then

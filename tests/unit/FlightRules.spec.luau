@@ -214,6 +214,22 @@ function Spec.run()
 		assert(Rules.renewsHold(Vector2.new(30, 0), 0.2, size), "a pause after a move")
 		assert(not Rules.renewsHold(Vector2.new(2, 0), 5, size), "a resting hand: once is enough")
 	end)
+	test("a beginner's wall costs a quarter of full health at the crash angle and half dead-on", function()
+		local function into(degrees, speed) return speed * math.sin(math.rad(degrees)) end
+		assert(math.abs(Rules.wallCost(into(25, 100), 100) - 0.25) < 1e-3)
+		assert(math.abs(Rules.wallCost(100, 100) - 0.5) < 1e-6 and Rules.wallCost(500, 100) <= 0.5 + 1e-6)
+		assert(Rules.wallCost(into(60, 100), 100) > Rules.wallCost(into(40, 100), 100), "the straighter in, the more")
+	end)
+	test("a beginner's plane is turned until it points 20 degrees off what it hit, from any side", function()
+		for _, normal in { Vector3.xAxis, -Vector3.zAxis, Vector3.yAxis, -Vector3.yAxis, Vector3.new(1, 1, 0).Unit } do
+			for _, heading in { -normal, (-normal + Vector3.new(0.3, 0.2, 0.5)).Unit, (-normal + Vector3.new(-0.2, 0.4, -0.3)).Unit } do
+				local away = Rules.turnedAway(heading, normal, Vector3.yAxis, 20)
+				assert(math.abs(math.deg(math.asin(away:Dot(normal))) - 20) < 0.1 and math.abs(away.Magnitude - 1) < 1e-3)
+			end
+		end
+		local leaving = Vector3.new(0.9, 0, 0.1).Unit
+		assert(Rules.turnedAway(leaving, Vector3.xAxis, Vector3.yAxis, 20) == leaving, "already on its way out: untouched")
+	end)
 	test("a slow hand aims as before, a fast one turns three times as far, and faster never turns less", function()
 		local slow, fast = Rules.mouseTurn(100), Rules.mouseTurn(2000)
 		assert(math.abs(slow - 0.12) < 1e-6 and math.abs(fast - 0.36) < 1e-6)

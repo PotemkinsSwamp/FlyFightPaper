@@ -5,12 +5,13 @@
 -- Short keys (a row is written often):
 --   pilots[i]: who | bot (tier), level, matches (played before), rating, team, place, won, done (a counted match), points, paper (earned, as the report card shows it),
 --     by (points by source), folds, deaths, assists, st (seconds per plane state), quiet (flying, no fight for 15 s),
---     lands, repairs, pickups, brake (seconds), device, input, fps, low (worst second), ping, left {t, how, state, later (by way of the menu)}, test
+--     lands, repairs, pickups, bounces (walls hit and survived in a beginner's room), brake (seconds), device, input, fps, low (worst second), ping, left {t, how, state, later (by way of the menu)}, test
 --   pilots[i].planes[j]: body, nose, wings, tail, guns, booster, skin, test, s (seconds flying), boost (seconds), shots,
 --     hits, dmg (each by weapon), took, folds, deaths, assists
 --   folds: t, b + bp (folder and plane), v + vp (victim and plane), how, w (last weapon), by (damage by weapon), secs
 --     (first hit to fold), dist, hits, hp (folder's health left, 0 to 1), vhp (victim's at the first hit), boost, lock, far,
---     spit (stuck on the victim), help (assists), air (the victim's seconds in the air), zone, run (what the victim tried)
+--     spit (stuck on the victim), help (assists), air (the victim's seconds in the air), zone, run (what the victim tried),
+--     into (a crash: what was hit), empty (it had no Lift left)
 --   away: a chased plane not hit again for 15 s: t, v + vp, b + bp (last to hit it), hp, n (hits), run
 --   run: boost, pickup, brake, desk, cloud, duct
 local Run = game:GetService("RunService")
@@ -104,7 +105,7 @@ function Record:life(p, about, now)
 	if not me then
 		local person = p.player and visitor(p.player)
 		me = { id = p.id, index = #self.order + 1, builds = {}, from = now, repairedAt = p.repairedAt or 0, pickupUntil = p.pickupUntil or 0,
-			row = { who = person and person.who, bot = not person and (p.tier or "bot") or nil, planes = {}, st = {}, quiet = 0, lands = 0, repairs = 0, pickups = 0, brake = 0 } }
+			row = { who = person and person.who, bot = not person and (p.tier or "bot") or nil, planes = {}, st = {}, quiet = 0, lands = 0, repairs = 0, pickups = 0, bounces = 0, brake = 0 }, bouncedAt = p.bouncedAt or 0 }
 		for key, value in about or {} do me.row[key] = value end
 		me.player = person and p.player
 		table.insert(self.order, me)
@@ -167,6 +168,7 @@ function Record:fold(victim, killer, how, weapon, assists, far, facts, now)
 	end
 	local row = { t = short(now - self.t0), v = v.index, vp = v.at, how = how, help = #assists > 0 and #assists or nil, air = short(v.air),
 		zone = where(victim.body.Position), run = run(chase) }
+	if how == "crash" and victim.how then row.into, row.empty = victim.how.thing, victim.how.outOfLift or nil end
 	local k = killer and killer ~= victim and self.pilots[killer.id]
 	if k then
 		self:plane(killer, k).folds += 1
@@ -193,6 +195,7 @@ function Record:tick(p, dt, now, eraser)
 	end
 	if (p.repairedAt or 0) > me.repairedAt then me.repairedAt = p.repairedAt; row.repairs += 1 end
 	if (p.pickupUntil or 0) > me.pickupUntil then me.pickupUntil = p.pickupUntil; row.pickups += 1 end
+	if (p.bouncedAt or 0) > me.bouncedAt then me.bouncedAt = p.bouncedAt; row.bounces += 1 end
 	local boosting, braking = false, false
 	if state == "FLYING" then
 		local plane = self:plane(p, me)

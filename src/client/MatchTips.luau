@@ -19,6 +19,7 @@ local Touch = require(script.Parent.TouchControls)
 local Zone = require(script.Parent.ControlZone).state
 local Gameplay = require(Root.Generated.Gameplay)
 local Reactions = require(script.Parent.Reactions)
+local FlightRules = require(Root.Shared.FlightRules)
 local Tips = {}
 
 local SHOW_SECONDS, GAP_SECONDS, RECENT_SECONDS = 6, 20, 8 -- on screen; between tips; how long an event (a fold, a scrape) stays tip-worthy
@@ -35,6 +36,7 @@ local HINT_SECONDS, ENEMY_WAIT = 8, 10
 -- seconds parked without flying, taps on nothing within tapWindow seconds, folds in a row in the same plane, seconds
 -- parked with a hurt plane.
 local EARLY_MATCHES = 3
+local GRADUATE_MATCHES = 5 -- out of the beginner rooms, where walls forgive: told so until this many matches
 local LOST = { parked = 12, taps = 3, tapWindow = 10, folds = 2, hurt = 8 }
 local FANS = {} -- the floor fans (the bottom of each column of air, where the fan itself stands)
 for _, fan in Gameplay.world.fans do
@@ -62,7 +64,15 @@ end
 -- done(c) the thing once; only then is it saved. Its arrow points at a place in the town (target): on screen at it, off
 -- screen from the screen's edge the way to turn. Hints replace the old Lift tip (tipLift, kept in saves).
 -- gone(c) = its words are no longer true: it goes at once.
+-- early = true (or a number): only while the save has finished fewer matches than EARLY_MATCHES (or that number), never
+-- saved. now = true: not held back by the tip before it.
 local TIPS = {
+	-- The first flight ever (Alan 2026-12-22): nothing outside Training said how to steer, and a phone's stick shows only
+	-- under a thumb (so it waits there faintly until one lands: Touch.restStick).
+	{ key = "steer", early = 1, once = true, now = true, point = "stick", text = "Move the mouse to steer.", when = function(c) return c.flying end, gone = function(c) return not c.flying end },
+	-- Out of the beginner rooms (Alan 2026-12-22): from here a head-on hit ends the plane.
+	{ key = "realWalls", early = GRADUATE_MATCHES, once = true, now = true, text = "Walls fold you now. Turn early.", when = function(c)
+		return c.flying and c.graduate end, gone = function(c) return not c.flying end },
 	{ key = "tipEdge", text = "Stay out there too long and your plane unfolds. Turn back!", when = function(c)
 		return c.flying and Lines.is("turnBack", c.plane:GetAttribute("Message") or "") end },
 	{ key = "tipRefill", skip = "flight", hint = true, text = "Land at your desk to refill and repair.", target = "home",
@@ -199,7 +209,7 @@ function Tips.start(getPlane)
 			local centre = Zone.zone.center
 			local point, onScreen = workspace.CurrentCamera:WorldToViewportPoint(Vector3.new(centre[1], centre[2], centre[3]))
 			if onScreen then return Vector2.new(point.X, point.Y), Vector2.new(point.X, point.Y) end
-		elseif what == "stick" then
+		elseif what == "stick" and Touch.active() then
 			-- Where a left thumb rests (the stick appears under it, anywhere on the left half: TouchControls).
 			local at = gui.AbsoluteSize * Vector2.new(0.18, 0.72)
 			return at - Vector2.new(50, 50), at + Vector2.new(50, 50)
@@ -308,6 +318,8 @@ function Tips.start(getPlane)
 			if seenOne or not c.flying then lastSeen = now end -- ponytail: on screen counts as seen, even behind a wall
 		end
 		c.unseenFor = now - lastSeen
+		c.graduate = not FlightRules.forgivingRoom() and player:GetAttribute("PilotBeginner") == false
+		if Touch.restStick == nil and c.flying and matches < 1 then Touch.restStick = true end
 		local inReach = false
 		if c.flying and body and Touch.active() and FlightState.leadPoint and Root:GetAttribute("AimGuide") ~= false then
 			local to = FlightState.leadPoint - body.Position
@@ -341,9 +353,9 @@ function Tips.start(getPlane)
 		end
 		if not current then
 			for _, tip in TIPS do
-				local ready = if tip.hint then now - (lastShown[tip.key] or -math.huge) >= GAP_SECONDS else now - lastEnded >= GAP_SECONDS
+				local ready = if tip.hint or tip.now then now - (lastShown[tip.key] or -math.huge) >= GAP_SECONDS else now - lastEnded >= GAP_SECONDS
 				if ready and not seen[tip.key] and known[tip.key] ~= true and not (tip.skip and known[tip.skip] == true) and not (tip.once and shownRound[tip.group or tip.key])
-					and not (tip.early and matches >= EARLY_MATCHES) and tip.when(c) then
+					and not (tip.early and matches >= (tip.early == true and EARLY_MATCHES or tip.early)) and tip.when(c) then
 					current, shownFor = tip, 0
 					shownRound[tip.group or tip.key] = tip.key
 					thumbOn = -2 -- (the thumb tip: time to read it before using the guide counts)

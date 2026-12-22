@@ -187,6 +187,28 @@ function Rules.collisionDamage(into, speed, emptyOnFloor, maximum, dt, touching)
 	if emptyOnFloor or Rules.crashes(into, speed) then return maximum end
 	return maximum * combat.collision_scrape_health_per_second * 2 ^ ((touching or 0) / combat.collision_scrape_doubling_seconds) * dt
 end
+-- A beginner's room (Alan 2026-12-22, docs/decisions/2026-12-22-beginner-rooms-forgive-walls.md): there a head-on hit
+-- costs a player part of their health and turns the plane away instead of ending it. Bots crash as ever.
+function Rules.forgivingRoom()
+	return script.Parent.Parent:GetAttribute("RoomClass") == "rookie"
+end
+-- What such a hit costs, as a share of full health: the straighter in, the more.
+function Rules.wallCost(into, speed)
+	local combat = require(script.Parent.Parent.Generated.Gameplay).combat
+	local wall, from = combat.beginner_wall, combat.collision_crash_angle_deg
+	local angle = math.deg(math.asin(math.clamp(into / math.max(speed, 1), 0, 1)))
+	return wall.least_health + (wall.most_health - wall.least_health) * math.clamp((angle - from) / (90 - from), 0, 1)
+end
+-- Where the nose goes after it: turned the shortest way until it points `out` degrees off the surface; dead-on has no
+-- shortest way, so it turns round `up` (the pilot's own up: to the side).
+function Rules.turnedAway(heading, normal, up, out)
+	local left = math.deg(math.acos(math.clamp(heading:Dot(normal), -1, 1))) - (90 - out)
+	if left <= 0 then return heading end
+	local axis = heading:Cross(normal)
+	if axis.Magnitude < 0.05 then axis = up - normal * up:Dot(normal) end
+	if axis.Magnitude < 0.05 then axis = normal:Cross(math.abs(normal.Y) < 0.9 and Vector3.yAxis or Vector3.xAxis) end
+	return CFrame.fromAxisAngle(axis.Unit, math.rad(left)):VectorToWorldSpace(heading)
+end
 -- Which solid part a plane's exact-shape Colliders touch, and that surface's outward normal. Shared by the
 -- server (damage) and the pilot's client (stops the plane at the surface at once instead of a moment later).
 function Rules.contact(model, travel, overlap, single)

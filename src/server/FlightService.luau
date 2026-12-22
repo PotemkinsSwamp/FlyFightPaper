@@ -30,6 +30,13 @@ local SkinFit=require(Root.Shared.SkinFit)
 local DuctRules=require(Root.Shared.DuctRules)
 local MonorailRules=require(Root.Shared.MonorailRules)
 local Course=require(Root.Shared.TrainingCourse)
+-- What a plane hit, for the match record: the whole toy or fitting ("tube-tower"), not the piece of it ("Body-Walls").
+local GROUPS={CityToys=true,ClassroomDecor=true,Schoolyard=true,Ducts=true}
+local function thing(part,room)
+ local at=part
+ while at.Parent and at.Parent~=room and at.Parent~=workspace and not GROUPS[at.Parent.Name] do at=at.Parent end
+ return at.Name:sub(1,40)
+end
 local Service={};Service.__index=Service
 
 function Service.new()
@@ -97,7 +104,7 @@ function Service.new()
  self.neutralDesks={}
  for _,part in ipairs(self.room:GetChildren()) do if part:IsA("BasePart") and part.Name:match("^NeutralDesk%d+$") then table.insert(self.neutralDesks,part) end end
  self.remote=Instance.new("RemoteEvent");self.remote.Name="FlightAction";self.remote.Parent=Root
- self.remote.OnServerEvent:Connect(function(player,action,value)
+ self.remote.OnServerEvent:Connect(function(player,action,value,cost)
   -- Phones, Settings "Faster gun on FIRE" (Alan 2026-12-14; CombatController sends it, in a match or not): the faster
   -- gun goes on group 1 (CombatService:fastFirst); a flying plane's triggers are rebuilt at once.
   if action=="fastFirst" then
@@ -112,7 +119,7 @@ function Service.new()
    if type(value)=="boolean" then p[action.."Held"]=value end
    return
   end
-  if action=="crashed" then self:crashed(p,value);return end
+  if action=="crashed" then self:crashed(p,value,cost);return end
   -- The fold cam held while its player looks at a buy (FoldCam, Alan 2026-12-13: the mouse on its buttons, the buy note,
   -- Roblox's box, an unlock paper or a menu open), sent every half second: the desk waits a whole fold cam
   -- (fold_cam_seconds) past the last one, "the timer resets", with no cap (Alan 2026-12-13: a minute's cap brought the
@@ -560,7 +567,9 @@ function Service:impact(p,normal,part,now,dt,pushed)
  if not p.scrapeSince or now-(p.lastScrape or 0)>.25 then p.scrapeSince=now end
  p.lastScrape=now
  -- Crash or scrape by angle (Alan 2026-10-18): `into` against the plane's own speed.
- local amount=Rules.collisionDamage(into,math.max(incoming.Magnitude,p.stats.speed),part.Name=="Floor" and p.model:GetAttribute("Lift")<=0,p.stats.health,dt,now-p.scrapeSince)
+ local speed=math.max(incoming.Magnitude,p.stats.speed)
+ local floored=part.Name=="Floor" and p.model:GetAttribute("Lift")<=0
+ local amount=Rules.collisionDamage(into,speed,floored,p.stats.health,dt,now-p.scrapeSince)
  if Run:IsStudio() then self.records[p.id].lastImpact={part=part:GetFullName(),speed=into,at=now,position=tostring(p.body.Position)} end
  -- The launch bubble (Alan 2026-12-14: a plane dived into its desk just after launch, stuck there and folded as the
  -- bubble ended): the room costs nothing, and stuck against it a moment, the plane is put back where its takeoff ends.
@@ -571,7 +580,12 @@ function Service:impact(p,normal,part,now,dt,pushed)
  end
  -- Between rounds, and in Flight School, walls only bounce you off.
  if self.safe or p.gentle then p.model:SetAttribute("CollisionNormal",normal);p.model:SetAttribute("DeflectUntil",now+.35);return end
- local how={kind="crash",part=part.Name,outOfLift=p.model:GetAttribute("Lift")<=0}
+ local how={kind="crash",part=part.Name,thing=thing(part,self.room),outOfLift=p.model:GetAttribute("Lift")<=0}
+ -- (the train's front running into you ends you everywhere: into is endless)
+ if amount>=p.stats.health and not floored and into<math.huge and self:forgiven(p) then
+  p.model:SetAttribute("CollisionNormal",normal);p.model:SetAttribute("DeflectUntil",now+.35)
+  self:bounce(p,Rules.wallCost(into,speed),how,now);return
+ end
  if amount>=p.stats.health then
   self:destroy(p,how,"collision")
   return
@@ -579,6 +593,18 @@ function Service:impact(p,normal,part,now,dt,pushed)
  self:damage(p,amount,"collision",true,how)
  p.model:SetAttribute("CollisionNormal",normal);p.model:SetAttribute("DeflectUntil",now+.35)
  say(p,"scraping")
+end
+-- Beginner rooms (Alan 2026-12-22): a player's head-on hit costs health and turns the plane away (FlightController
+-- turns it); it ends the plane only when the health is gone. One touch is felt by the pilot's client and by this
+-- server, so it counts once every again_seconds; still against the wall after that, it costs again.
+function Service:forgiven(p) return p.player~=nil and Rules.forgivingRoom() end
+function Service:bounce(p,cost,how,now)
+ local wall=Gameplay.combat.beginner_wall
+ if now-(p.bouncedAt or -math.huge)<wall.again_seconds then return end
+ p.bouncedAt=now
+ if type(cost)~="number" or cost~=cost then cost=wall.most_health end -- (the client's word, held to the rule's range)
+ say(p,"bounced")
+ self:damage(p,math.clamp(cost,wall.least_health,wall.most_health)*p.stats.health,"collision",true,how)
 end
 -- A plane stuck against the room in its launch bubble goes back to where its takeoff ends, still flying, nothing lost.
 -- The note says where it was, to find out why it dived (Alan's phone, straight into a match: the plane went down into
@@ -607,12 +633,16 @@ end
 -- screen, so the server agrees whenever the plane is really beside that solid part of the room (Alan 2026-11-07: a thin
 -- rail folded a plane that then came back, because the server's own 10-a-second check missed the touch). A client can
 -- only ever crash itself this way.
-function Service:crashed(p,part)
+-- `cost`: in a beginner's room, the share of health its client worked out for the hit (Rules.wallCost).
+function Service:crashed(p,part,cost)
  if p.model:GetAttribute("State")~="FLYING" or self.safe or p.gentle then return false end
  if p.takeoffExit and workspace:GetServerTimeNow()<(p.spawnProtectionUntil or 0) then return false end -- (the launch bubble: Service:impact)
  if typeof(part)~="Instance" or not part:IsA("BasePart") or not part:IsDescendantOf(self.room) or not part.CanCollide then return false end
  if not table.find(workspace:GetPartBoundsInRadius(p.body.Position,40,self.overlap),part) then self:putBack(p,"crash not seen",workspace:GetServerTimeNow());return false end
- self:destroy(p,{kind="crash",part=part.Name,outOfLift=p.model:GetAttribute("Lift")<=0},"collision")
+ local empty=p.model:GetAttribute("Lift")<=0
+ local how={kind="crash",part=part.Name,thing=thing(part,self.room),outOfLift=empty}
+ if self:forgiven(p) and not (empty and part.Name=="Floor") then self:bounce(p,cost,how,workspace:GetServerTimeNow());return true end
+ self:destroy(p,how,"collision")
  return true
 end
 -- A duct fan blade: a big bite out of the plane and a shove the way the blade was moving.
@@ -792,7 +822,7 @@ function Service:step(dt)
     if not empty then p.emptySince=nil end
     if empty then p.emptyUp+=(p.model:GetAttribute("Updraft") or 0)*elapsed end
     local wrong=not Rules.movementAllowed(p.checkCFrame.Position,cf.Position,p.body.AssemblyLinearVelocity,elapsed,cruise*(empty and Gameplay.flight.glide_max_speed_factor or Gameplay.flight.lift_dive_max_speed_factor)) and "speed"
-     or not Rules.turnAllowed(p.checkCFrame.LookVector,cf.LookVector,elapsed,p.stats.turn) and "turn"
+     or now-(p.bouncedAt or -math.huge)>Gameplay.combat.beginner_wall.again_seconds and not Rules.turnAllowed(p.checkCFrame.LookVector,cf.LookVector,elapsed,p.stats.turn) and "turn" -- (a wall just turned it)
      or empty and not Rules.climbAllowed(cf.Y,p.emptyY,cruise,now-p.emptySince,p.emptyUp) and "climb"
     p.checkAt=now
     if not wrong then p.checkCFrame=cf;p.corrections,p.quiet=0,0

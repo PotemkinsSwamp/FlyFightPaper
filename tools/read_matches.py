@@ -154,6 +154,15 @@ def report(matches, bots):
         n = sum(1 for _, f in folds if test(f))
         print(f"  {label:30}{n:>5}  {percent(n, len(folds))}")
 
+    hit = defaultdict(int)
+    for m, f in folds:
+        if f.get("into"):
+            hit[f["into"] + (", out of Lift" if f.get("empty") else "")] += 1
+    if hit:
+        print("\nWHAT THEY CRASHED INTO")
+        for what, n in sorted(hit.items(), key=lambda r: -r[1])[:15]:
+            print(f"  {what:34}{n:>5}")
+
     runs = defaultdict(lambda: [0, 0])
     for m in matches:
         for got, rows in ((1, m.get("away") or []), (0, [f for f in m.get("folds") or [] if f.get("b")])):
@@ -203,6 +212,10 @@ def report(matches, bots):
     new = [p for p in people if p.get("matches") == 0]
     if new:
         print(f"  first match ever: {len(new)} people, {percent(sum(1 for p in new if not p.get('folds')), len(new))} without a fold, {sum(p.get('deaths') or 0 for p in new) / len(new):.1f} times folded each")
+        flown = sum((p.get("st") or {}).get("FLYING", 0) for p in new) / 60 or 1
+        crashed = [f for m, f in folds if f["how"] == "crash" and m["pilots"][f["v"] - 1].get("matches") == 0]
+        print(f"    left before its end: {percent(sum(1 for p in new if (p.get('left') or {}).get('how') == 'game'), len(new))}; crashes a minute of flying: {len(crashed) / flown:.2f};"
+              f" walls hit and survived: {sum(p.get('bounces') or 0 for p in new)}")
     for name, test in (("boosted", lambda p: any(x.get("boost") for x in p["planes"])), ("braked", lambda p: p.get("brake")), ("landed at a desk", lambda p: p.get("lands")), ("took a speed pickup", lambda p: p.get("pickups"))):
         print(f"  {name} at least once: {percent(sum(1 for p in people if test(p)), len(people))}")
     for device in sorted({p.get("device") or "?" for p in people}):

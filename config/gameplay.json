@@ -372,6 +372,8 @@
     "eraser_break_studs": 180,
     "gun_convergence_studs": 150,
     "collision_crash_angle_deg": 25,
+    "beginner_wall_comment": "Beginner rooms (Alan 2026-12-22): hitting something more head-on than the crash angle costs a share of full health (least at that angle, most dead-on) and turns the plane out_deg off the surface over turn_seconds, instead of ending it; the next hit counts again_seconds later.",
+    "beginner_wall": { "least_health": 0.25, "most_health": 0.5, "again_seconds": 1, "out_deg": 20, "turn_seconds": 0.35, "push_studs_s": 45 },
     "collision_scrape_health_per_second": 0.15,
     "ram_closing_speed": 30,
     "ram_extra_health": 15,

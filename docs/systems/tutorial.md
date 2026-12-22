@@ -24,6 +24,10 @@ the note says "Click me to see your plane.", then Presets, Fighter and Fly this 
 bottom left all the way. Fly this, closing the sheet or Skip ends it (saved as `tipMechanic`); flying off leaves it for
 the next time at the desk; it is offered in a save's first three matches only. In Studio the dev button runs both
 parts (`DevFirstVisit` true, then "mechanic").
+**Steering note and the end of forgiving walls (built 2026-12-22, [decision](../decisions/2026-12-22-beginner-rooms-forgive-walls.md);
+seen in Play at 2177 x 871, also with the phone layout on; not at a phone's size):** the first flight of a save with no
+match says "Move the mouse to steer." (phones: "Push the stick to steer.", the arrow at a faint stick, `Touch.restStick`);
+past the beginner rooms "Walls fold you now. Turn early.", once a match until 5 matches (`MatchTips` `steer`, `realWalls`).
 **Four tips for a player who seems lost at the desk** (`MatchTips`, `LOST`; a save's first three matches, each once a
 match, never saved; my words, Alan's to change): parked 12 s ("Click or flick your plane to fly.", arrow at the
 plane); three clicks on nothing in 10 s ("Click your plane to fly. Click the mechanic to change it."); folded twice
