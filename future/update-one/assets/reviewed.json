@@ -300,7 +300,7 @@
     "Season sounds, weapon effects and batched shots": {
       "client/Audio": [
         "c39645ac31d689753fb3b755a3ccb13de7b1535b2990c17f515f4befc59f670b",
-        "80c0cb1a525e06a0c13b51d9f31133b605930101f8336c6299ad3123422e7a21",
+        "c7e0fd3f832c54d6cd0783b665941c6cc007b03ff3731c6444123fb29c706199",
         "ModuleScript"
       ],
       "client/CombatEffects": [
@@ -856,7 +856,7 @@
     "Studio controls for orbit, room travel and seasonal previews": {
       "client/DevTools": [
         "07cc35c2d42941d3ae0707eac71f21257b86ea2b67af219462201b2e7f9c16c6",
-        "b7fd484fb2cde7c97100f3d4a2a0041c3671f86f7105f4d7b7ab3f4db6cdc83c",
+        "fd145b3aa21ae1942e2514589a9489880f138e639dd948ace6fe9d135a4a69c1",
         "ModuleScript"
       ]
     },

@@ -6,13 +6,88 @@ here=Path(__file__).resolve().parent
 def score_sound(name,code):
     """Use the same cue for new builds and saved ThreeMaps files with the old motor."""
     if name=='DevTools':
-        if '"Replay Shredder"' in code:return code
         anchor='{ "Sound", {'
         assert code.count(anchor)==1
-        return code.replace(anchor,anchor+'''
+        if '"Replay Shredder"' not in code:
+            code=code.replace(anchor,anchor+'''
             { "Replay Shredder", function()
                 require(script.Parent.Audio).shredder(true)
             end, studio=true },''')
+        if 'local function shredSlider(' in code:return code
+        # The menu recreates its rows after a press. Keep the level on Audio,
+        # and let the active drag finish before its button can be replaced.
+        anchor='local function draw()'
+        assert code.count(anchor)==1
+        code=code.replace(anchor,'''local adjustingShredder=false
+    local function shredSlider(bar)
+        local audio=require(script.Parent.Audio)
+        bar.Name="ShredderVolume"
+        bar.Text=""
+        bar.AutoButtonColor=false
+        local label=Instance.new("TextLabel")
+        label.BackgroundTransparency=1
+        label.Size=UDim2.new(1,0,.56,0)
+        label.TextColor3,label.Font,label.TextSize=bar.TextColor3,bar.Font,16
+        label.Parent=bar
+        local function line(parent,size,position,colour)
+            local part=Instance.new("Frame")
+            part.Size,part.Position,part.BackgroundColor3=size,position,colour
+            part.BorderSizePixel=0
+            Instance.new("UICorner",part).CornerRadius=UDim.new(.5,0)
+            part.Parent=parent
+            return part
+        end
+        local track=line(bar,UDim2.new(1,-30,0,6),UDim2.new(0,15,.74,-3),Color3.fromRGB(124,104,87))
+        local fill=line(track,UDim2.fromScale(0,1),UDim2.new(),Color3.fromRGB(255,193,65))
+        local knob=line(track,UDim2.fromOffset(16,16),UDim2.new(),Color3.fromRGB(255,250,235))
+        knob.AnchorPoint=Vector2.new(.5,.5)
+        local function show(level)
+            label.Text=string.format("Shredder volume  %d%%",math.round(level*100))
+            fill.Size=UDim2.fromScale(level/2,1)
+            knob.Position=UDim2.fromScale(level/2,.5)
+        end
+        show(audio.shredderLevel())
+        bar.InputBegan:Connect(function(input)
+            local mouse=input.UserInputType==Enum.UserInputType.MouseButton1
+            if adjustingShredder or not (mouse or input.UserInputType==Enum.UserInputType.Touch) then return end
+            local function move(p)
+                local x=(p.Position.X-track.AbsolutePosition.X)/math.max(1,track.AbsoluteSize.X)
+                show(audio.shredderLevel(math.round(x*200)/100))
+            end
+            adjustingShredder=true
+            local scroll=list.ScrollingEnabled
+            list.ScrollingEnabled=false
+            move(input)
+            local changed,ended,removed,blur
+            local function finish()
+                adjustingShredder=false
+                list.ScrollingEnabled=scroll
+                changed:Disconnect()
+                ended:Disconnect()
+                removed:Disconnect()
+                blur:Disconnect()
+            end
+            changed=Input.InputChanged:Connect(function(p)
+                if p==input or (mouse and p.UserInputType==Enum.UserInputType.MouseMovement) then move(p) end
+            end)
+            ended=Input.InputEnded:Connect(function(p)
+                if p==input or (mouse and p.UserInputType==Enum.UserInputType.MouseButton1) then finish() end
+            end)
+            removed=bar.Destroying:Connect(finish)
+            blur=Input.WindowFocusReleased:Connect(finish)
+        end)
+    end
+    local function draw()
+        if adjustingShredder then return end''')
+        anchor='for index, row in rows do'
+        assert code.count(anchor)==1
+        code=code.replace(anchor,'''if studio and open and open.name=="Sound" then
+            table.insert(rows,3,{text="",colour=BROWN,slider=true})
+        end
+        for index, row in rows do''')
+        anchor='b.Activated:Connect(function()\n\t\t\t\tlocal before = open'
+        assert code.count(anchor)==1
+        return code.replace(anchor,'if row.slider then shredSlider(b) continue end\n\t\t\t'+anchor)
     old='Audio.play("shredderMotor")'
     if name=='CombatEffects':
         if 'Audio.shredder()' in code:return code
@@ -53,14 +128,41 @@ def score_sound(name,code):
     section('CUTS','local definitions={',''' -- One drive under load, followed by an air discharge carrying the scraps.
  -- Pro Sound Effects: gear grind, spinning steel blades, heavy gear,
  -- pneumatic air chuff and fast sheets of typing paper.
- shredderDrive={9116494033,.913,1.18,1.445,start=.185,soft={.001,.32},shredder=true},
- shredderBlades={9116244733,2.02,.56,1.165,start=.56,soft={.116,.213},shredder=true},
- shredderBite={9116221387,1.09,.855,.912,start=.59,soft={.071,.192},shredder=true},
+ shredderDrive={9116494033,.913,1.18,1.68,start=.185,soft={.001,1.18},coast=true,shredder=true},
+ shredderBlades={9116244733,2.02,.56,1.565,start=.56,soft={.116,1.18},coast=true,shredder=true},
+ shredderBite={9116221387,1.09,.855,1.406,start=.59,soft={.071,1.18},coast=true,shredder=true},
  shredderAir={9113059926,.955,6.55,.51,start=.166,soft={.001,.215},shredder=true},
  shredderScraps={9120300479,1.49,4.62,.62,start=.266,soft={.013,.24},shredder=true},''')
     section('SCORE', 'local Audio={}','''local shredPitch=Random.new()
 local shredBeat,previewUntil=0,0
 local shredPreview={}
+local shredLevel,shredMix=1,{}
+function Audio.shredderLevel(value)
+ if value then
+  shredLevel=math.clamp(value,0,2)
+  for _,mix in shredMix do mix.Volume=shredLevel end
+ end
+ return shredLevel
+end
+local function shredBus(parent)
+ -- Keep World and the Studio mute switch in charge. A separate gain
+ -- changes an in-progress sound without fighting its fade tween.
+ if not shredMix[parent] then
+  local mix=Instance.new("SoundGroup")
+  mix.Name,mix.Volume,mix.Parent="Shredder",shredLevel,parent
+  shredMix[parent]=mix
+ end
+ return shredMix[parent]
+end
+local function coast(sound,token,seconds)
+ local tween=game:GetService("TweenService")
+ local sine=Enum.EasingStyle.Sine
+ token.spin=tween:Create(sound,TweenInfo.new(seconds,sine,Enum.EasingDirection.InOut),
+     {PlaybackSpeed=sound.PlaybackSpeed*.14})
+ token.fade=tween:Create(sound,TweenInfo.new(seconds,sine,Enum.EasingDirection.In),{Volume=0})
+ token.spin:Play()
+ token.fade:Play()
+end
 function Audio.shredder(preview)
  -- Replay goes through the same mix. Only this button can audition it
  -- in a muted Studio session. Repeated taps never stack two playbacks.
@@ -84,6 +186,26 @@ function Audio.shredder(preview)
  cut("shredderScraps",1.126)
  cut("shredderAir",1.135)
 end''')
+    def insert(before,after):
+        nonlocal code
+        if after in code:return
+        assert code.count(before)==1,before
+        code=code.replace(before,after)
+    begin='local token={group=group};busy[sound]=token;sound:Play()'
+    insert(begin,'if definition.shredder then sound.SoundGroup=shredBus(sound.SoundGroup or Sounds) end\n '+begin)
+    stop='sound:Stop();busy[sound]=nil'
+    insert(stop,'if token.spin then token.spin:Cancel() token.fade:Cancel() end\n  '+stop)
+    fade='task.delay(seconds-definition.soft[2]-.02,function()'
+    insert(fade,'''if definition.coast then
+     -- All three shafts start braking together, half a second into the
+     -- effect. The air and scrap recordings keep their natural speed.
+     local duration=definition.soft[2]/speed
+     task.delay(seconds-duration,function()
+      if busy[sound]==token then coast(sound,token,duration-.02) end
+     end)
+     return
+    end
+    '''+fade)
     return code
 
 
