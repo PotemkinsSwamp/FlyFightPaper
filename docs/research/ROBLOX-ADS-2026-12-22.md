@@ -1,0 +1,73 @@
+# Roblox ads, the description and a gameplay video (2026-12-22)
+
+**Status:** researched for the launch. The ad set-up, the new description and the video are proposals: Alan's to pick, pay for and press.
+Roblox's own pages were read today (last changed 2026-12-18). Developers' reports are single stories, marked as such.
+
+## What changed since our 2026-12-14 notes
+- The goals are now **All plays**, **Only longer plays** (new, 2026-12-16, mostly players over 18), **Earnings** and **Roblox Kids and Select**.
+  Only the last is built for our first need: the 100 highly engaged players that open the game to under-16s. Roblox says "Only longer
+  plays" doesn't count toward them. ([Ads Manager](https://create.roblox.com/docs/production/promotion/ads-manager))
+- The Kids and Select goal takes no targeting (no age, country or device), and **stops by itself at the 100**.
+  ([Ads API](https://create.roblox.com/docs/cloud/guides/advertising))
+- An ad for a **private game is rejected**. So: public first, then the ad. (same page)
+- Up to 25 pictures a campaign, shown evenly; each can be switched off later. Review within 24 hours; the first 24 hours after that are "learning".
+- Players from ads don't count for or against our place on Home. ([announcement](https://devforum.roblox.com/t/beta-new-ad-goal-for-longer-play-sessions-playtest-with-real-players/5035700))
+- Gameplay videos now **play by themselves on Home** (hover on a PC, a pause in scrolling on a phone): up to 39% more playtime from Home in
+  Roblox's tests. ([Home, update of 2026-07-29](https://devforum.roblox.com/t/how-we-are-improving-home-this-year/4502571)) An ad can show the page's video instead of its
+  picture, if Roblox offers that to the account (Ads API page).
+- Since 2026-12-15 a small share of phone players see a video ad, skippable after 5 seconds, while a free game loads; games can't opt out.
+  ([announcement](https://devforum.roblox.com/t/pre-roll-ads-a-new-way-to-earn-on-roblox/5032249)) Not checked: what it does to a beginner whose move to another server starts behind it.
+
+## What 100 engaged players may cost: nobody knows, and stories differ about 40 times
+| Developer's story | Spent | Counted players | Each |
+|---|---|---|---|
+| [NoobsterStudio](https://devforum.roblox.com/t/stuck-at-5-out-of-250-highly-engaged-players-has-anyone-actually-passed-this/4929776) | about 85 credits in 5 days, 16 a day | 250 | about $0.35 |
+| [Fe_ct](https://devforum.roblox.com/t/highly-engaged-player-threshold-drops-to-250/4820164?page=7) | about $40 (worked back from "$500 for 250") | 20 | about $2 |
+| [Chipato](https://devforum.roblox.com/t/stuck-at-5-out-of-250-highly-engaged-players-has-anyone-actually-passed-this/4929776), a game made for young kids | about $40, 823 players | 3 | about $13 |
+| [wravager](https://devforum.roblox.com/t/a-simpler-path-to-publish-plus-invite-early-testers/4930524?page=2) | $1,300, 30,000 plays | under 250 | over $5 |
+
+So the 100 could cost about $35 or far more than our $100. A player counts only after enough time in our game (Roblox doesn't say how much),
+so the first minutes decide the price. That is why the plan checks on day 3.
+
+## The ad: one campaign
+| Screen | Pick |
+|---|---|
+| Account | [create.roblox.com/advertise](https://create.roblox.com/advertise), Start creating; time zone Eastern; add a card (a $1 hold, given back; the first $5 is charged up front and used) |
+| Experience | our game; name `Launch 16+ A`; leave Advanced options alone |
+| Goal | **Roblox Kids and Select**. Not offered? **All plays**, All Players, no targeting |
+| Audience | All Players |
+| Budget | **Daily, $16** (developers report it is Roblox's own suggestion) |
+| Length | start now, **6 days**: $96 at most |
+| Pictures | all five page pictures |
+
+**When to look, what to do.** The count: Creator Hub > our game > Publish Settings > Manage Audience (every hour). The rest: Manage Ads.
+1. **First day after it starts:** change nothing; plays can take 48 hours to show.
+2. **Day 3 (about $48 spent):** 30 or more counted: let it run. 10 to 29: let it run, and expect to need more than $100. **Under 10: pause it**
+   and fix the first minutes, from our own match records. More money doesn't fix a game people leave.
+3. **Day 3, pictures:** switch off one only if its clicks per view are under half the best one's.
+4. **At 100:** it stops by itself. What is left goes to a new **All plays** campaign, all ages.
+
+Why not the others: All plays is cheapest a play but sends anyone; Only longer plays doesn't count toward the 100; Earnings is for games that already
+earn. Two campaigns would halve a small budget and teach us less.
+
+## The description
+The one up now and the proposal are on the [store page plan](../plan/STORE-PAGE-PLAN.md#description-1000-characters-the-first-160-are-what-most-players-and-google-show).
+What was weak: the first line ends flat, the only reason to come **now** (the time capsule) sits last, where few open it, and most lines count things
+instead of saying what you do. Roblox's [guide](https://create.roblox.com/docs/production/publishing/descriptions): the first 160 characters are all the phone app shows until
+opened; name, kind of game, the most unusual thing, the aim. It is marked experimental. **How much it can do:** players on Home see the picture and the title,
+not the description, so it helps people already on our page and people searching on Google.
+
+## A gameplay video: yes, one plain one, and it shouldn't hold up the launch
+- **Why:** Home now plays it by itself, the page shows it first, and an ad may use it. Roblox tested +47% good plays (its hand-picked row) and up to +39% playtime (Home).
+- **Why not Street Race as that video:** Roblox now says no "cinematic trailers, dramatized gameplay", nothing that isn't in the game, and music from its
+  own catalogue. Street Race has cars twice their size, an ending made for the clip and an outside song. A refusal costs one of three tries a month.
+  ([rules](https://create.roblox.com/docs/production/publishing/thumbnails)) This reopens Alan's [2026-12-16 choice](../decisions/2026-12-16-page-videos-are-our-clips.md), so it is his call. Street Race stays right for TikTok and YouTube.
+- **What it shows,** about 25 seconds, real flying with the normal screen on: flick off the desk; chase between the book towers; a kill; one swap in the Hangar;
+  a second kill; the results. No voice, no added words; it plays silent until tapped.
+- **What it takes:** his go to record one match on his PC (about 5 minutes of his flying), then about 40 minutes of Claude's work; the upload is his, when the game is public.
+
+## Related
+[Marketing plan](../plan/MARKETING-PLAN.md) · [Store page plan](../plan/STORE-PAGE-PLAN.md) · [Marketing research 2026-12-14](MARKETING-RESEARCH-2026-12-14.md) ·
+[How Roblox picks games](ROBLOX-DISCOVERY-2026-12-01.md)
+
+Back to [HOME](../HOME.md)

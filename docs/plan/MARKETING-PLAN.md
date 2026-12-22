@@ -86,8 +86,8 @@ capture can't look backwards, so recording has to start before the moment (for e
 
 **Launch week (stage 1)**
 - Go public on a Saturday (Home's busiest day). Clips post daily; Moments a few a day; creators post with the date.
-- Roblox Ads, Roblox Kids and Select choice, about $10 to $20 a day for 3 to 5 days, watching Creator Hub's Manage Audience
-  count toward the 100.
+- Roblox Ads: [one campaign, screen by screen, with when to stop](../research/ROBLOX-ADS-2026-12-22.md#the-ad-one-campaign)
+  (Kids and Select goal, $16 a day, 6 days; proposed 2026-12-22, Alan's to start).
 - Day 3 and day 7: what each door brought (share links), and what players did ([roadmap](BETA-ROADMAP.md) bars).
 
 **Stage 2 (all ages)**

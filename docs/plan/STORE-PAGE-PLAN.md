@@ -116,7 +116,27 @@ BETA: only beta players can earn the time capsule. Finish the 8 beta goals and i
 Play on PC, phone and tablet.
 ```
 
-- Counted from the game's own lists on 2026-12-15 and again 2026-12-20: 24 plane parts, 10 weapons, 43 skins, 33 trails, 8 beta goals. Still right.
+**Proposed 2026-12-22, waiting on Alan** (first line 156 characters, all of it 967; [why](../research/ROBLOX-ADS-2026-12-22.md#the-description)):
+
+```
+Fly Fight Paper is a paper plane dogfight game in a giant classroom. Fold your plane, flick it off your desk and shoot down 11 rivals. Can you finish first?
+
+BETA TIME CAPSULE: finish the 8 beta goals and it's yours. It opens when the full game launches, with a secret inside. Only beta players can earn it.
+
+- Dive between book towers and cardboard houses to shake off whoever is on your tail
+- Build your plane from 24 noses, bodies, wings and tails: fast and fragile, or slow and tough
+- Arm it with school supplies: staples, rubber bands, spitballs, even a pencil launcher
+- Fly as a Dragon, a UFO or a Shark Jet: 43 skins and 33 trails to collect
+- Vote on the next match: Free-for-all, Team Deathmatch or Airspace Control
+
+First flight? You start with a beginner match against bots.
+Flying with friends? You earn 10% more Paper for each friend in your match, up to 5.
+
+Free gift every day, plus missions, chests and a treasure map.
+Play on PC, phone and tablet.
+```
+
+- Counted from the game's own lists on 2026-12-15, 2026-12-20 and again 2026-12-22: 24 plane parts, 10 weapons, 43 skins, 33 trails, 8 beta goals. Still right.
 - The Secret skin and trail are left out of those numbers. The words only hint: a secret inside, for beta players only
   (Alan, 2026-12-15).
 - No emojis (Alan doesn't like them, and [our count](../research/STORE-TILE-RESEARCH-2026-12-15.md#emojis-and-words)
