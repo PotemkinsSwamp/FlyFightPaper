@@ -2819,3 +2819,11 @@ Back to [HOME](../HOME.md)
 - **A bench with planes spread wide flatters.** Pixel Burst read 105 frames a second spread out and 25 in a close dogfight.
 - **Look at the processor before a frame-rate run:** the Steam lane's own test games took a third off every number, and the
   normal-looks steps in the same Play showed it.
+
+## Shapes that touch, tested by the engine (2026-12-22)
+- **`Shapecast` hits its own part, whatever the filter lists:** from another spot (`cframeOverride`), and even from its own when
+  the part is a precise mesh, whose shapes hit each other. 239 "rams" were called for 50 real ones. Cast a copy parked far
+  away, posed with `cframeOverride`: 64 of 64 sweeps right. A test with plain boxes passed all along; use a real plane's parts.
+- **It never reports what it starts inside**, so ask `GetPartsInPart` first.
+- **`WallsSafe` also turns the ramming off** (between rounds nothing hurts): a measuring script that wants safe walls gives the
+  plane an endless `spawnProtectionUntil` instead.

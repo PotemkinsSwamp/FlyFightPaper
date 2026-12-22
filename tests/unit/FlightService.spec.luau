@@ -155,6 +155,90 @@ function Spec.run()
   a,b=run(70,70,100);assert(a==70 and b==70,"equal health: both destroyed")
   a,b=run(50,80,5);assert(a==12 and b==12,"slow brush: both lose a little: "..a..","..b)
  end)
+ test("a player's word that they touched a bot counts once, when it could be true, and only while the switch is on",function()
+  local root=game.ReplicatedStorage.FlyFightPaper
+  local was=root:GetAttribute("ScreenRams")
+  local now=workspace:GetServerTimeNow()
+  local rams,track=0,{}
+  local f=setmetatable({byId={},trackOf=function() return track end,ram=function() rams+=1 end},Flight)
+  local function pilot(id,player)
+   local m=Instance.new("Folder");m.Name=id;m:SetAttribute("State","FLYING");m:SetAttribute("ContactSize",Vector3.new(16,6,16))
+   local p={id=id,model=m,player=player,body={Position=Vector3.zero,AssemblyLinearVelocity=Vector3.new(100,0,0)}};f.byId[id]=p
+   return p
+  end
+  local me,bot,other=pilot("me",{}),pilot("bot"),pilot("other",{})
+  local function at(x,ago) table.clear(track);table.insert(track,{at=workspace:GetServerTimeNow()-ago,cf=CFrame.new(x,0,0)}) end
+  local ok,err=pcall(function()
+   root:SetAttribute("ScreenRams",nil);at(0,.1);assert(not f:rammed(me,bot.model) and rams==0,"switch off: nothing")
+   root:SetAttribute("ScreenRams","silent");assert(f:rammed(me,bot.model) and rams==0,"silent: only the answer")
+   root:SetAttribute("ScreenRams","on");me.rams=nil
+   at(400,.1);assert(not f:rammed(me,bot.model),"across the room")
+   at(0,.6);assert(not f:rammed(me,bot.model),"too long ago")
+   at(60,.1);assert(f:rammed(me,bot.model) and rams==1,"where the player's own plane is by now")
+   assert(not f:rammed(me,bot.model) and rams==1,"once")
+   me.rams=nil;assert(not f:rammed(me,other.model),"not another player (step 3)")
+   assert(not f:rammed(me,"bot") and not f:rammed(me,workspace) and not f:rammed(me,nil),"only a plane")
+   me.team,bot.team="red","red";assert(not f:rammed(me,bot.model),"never a teammate");me.team,bot.team=nil,nil
+   bot.foeOf="me";assert(not f:rammed(me,bot.model),"never a lesson's plane");bot.foeOf=nil
+   f.safe=true;assert(not f:rammed(me,bot.model),"between rounds");f.safe=nil
+   bot.model:SetAttribute("State","DESTROYED");assert(not f:rammed(me,bot.model) and rams==1,"already folded")
+  end)
+  root:SetAttribute("ScreenRams",was)
+  for _,p in f.byId do p.model:Destroy() end
+  assert(ok,err)
+ end)
+ test("two planes' paper meets when it touches or crossed since the last frame, not with air between",function()
+  local Rules=require(game.ReplicatedStorage.FlyFightPaper.Shared.FlightRules)
+  local function plane(at,sticker)
+   local m=Instance.new("Model");local body=Instance.new("Part");body.Name="Root";body.Anchored=true;body.CFrame=at;body.CanQuery=false;body.Parent=m
+   local c=Instance.new("Folder");c.Name="Colliders";c.Parent=m
+   local wing=Instance.new("Part");wing.Name=sticker and "wing-team-sticker" or "wings";wing.Anchored=true;wing.Size=Vector3.new(14,.4,4);wing.CFrame=at;wing.Parent=c
+   m.Parent=workspace;return m
+  end
+  local home=CFrame.new(0,6000,0)
+  local mine=plane(home)
+  local function met(at,otherWas,mineWas,sticker)
+   local other=plane(at,sticker);local hit=Rules.planesMet(mine,other,mineWas or home,otherWas or at);other:Destroy();return hit
+  end
+  local ok,err=pcall(function()
+   assert(met(home*CFrame.new(5,.2,0)),"touching now")
+   assert(not met(home*CFrame.new(5,.2,0),nil,nil,true),"a hidden sticker is no paper")
+   assert(not met(home*CFrame.new(0,3,0)),"3 studs of air")
+   assert(met(home*CFrame.new(0,0,12),home*CFrame.new(0,0,-12)),"crossed between two frames")
+   assert(met(home*CFrame.new(0,0,12),home*CFrame.new(0,0,12),home*CFrame.new(0,0,30)),"mine crossed it")
+   assert(not met(home*CFrame.new(0,3,12),home*CFrame.new(0,3,-12)),"passed over with air between")
+   assert(not met(home*CFrame.new(0,0,12),home*CFrame.new(0,0,36)),"still coming")
+   -- Real plane parts, each of several shapes: 12 studs over the other with air between, then through it.
+   local Root=game.ReplicatedStorage.FlyFightPaper
+   local Aircraft,Shapes=require(Root.Shared.Aircraft),require(game.ServerScriptService.FlyFightPaper.HitShapes)
+   local catalog=require(Root.Shared.Catalog).new(require(Root.Generated.Catalog))
+   local function real(at)
+    local m=Instance.new("Model");local body=Instance.new("Part");body.Name="Root";body.Anchored=true;body.CanQuery=false;body.CFrame=at;body.Parent=m
+    assert(Aircraft.build(m,catalog:starterLoadout(),catalog,true))
+    local pieces
+    for _=1,100 do -- (the exact shapes load in the background)
+     pieces=Shapes.place(m.Appearance,at,nil)
+     local ready=true;for _,piece in pieces do ready=ready and piece:IsA("MeshPart") end
+     if ready then break end
+     for _,piece in pieces do piece:Destroy() end
+     task.wait(.1)
+    end
+    m.Appearance:Destroy()
+    local c=Instance.new("Folder");c.Name="Colliders";c.Parent=m
+    for _,piece in pieces do assert(piece:IsA("MeshPart"),"exact shape");piece.Anchored=true;piece.CanQuery=true;piece.CFrame=at*piece.CFrame;piece.Parent=c end
+    m.Parent=workspace;return m
+   end
+   local a,b=real(home*CFrame.new(300,0,0)),real(home*CFrame.new(300,12,0))
+   local pa,pb=a.Root.CFrame,b.Root.CFrame
+   local ok2,err2=pcall(function()
+    assert(not Rules.planesMet(a,b,pa,pb),"12 studs apart")
+    assert(not Rules.planesMet(a,b,pa*CFrame.new(0,0,8),pb),"slid along under it, air between")
+    assert(Rules.planesMet(a,b,pa*CFrame.new(0,24,0),pb),"came down through it")
+   end)
+   a:Destroy();b:Destroy();assert(ok2,err2)
+  end)
+  mine:Destroy();assert(ok,err)
+ end)
  test("a single ram survivor takes fold credit after impact and preserves weapon assists",function()
   local server=game.ServerScriptService.FlyFightPaper
   local Combat,Runtime=require(server.CombatService),require(server.RoundRuntime)

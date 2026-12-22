@@ -63,6 +63,7 @@ local avatars=require(script.Parent.AvatarService).new(flight)
 -- Life changes are synchronous. A deferred signal must not reuse a newer plane's identity.
 flight.onSpawn=function(p) combat:attach(p);if p.kind=="bot" then bots:reset(p) end;rounds:bind(p);avatars:assign(p) end
 flight.onDeath=function(p,cause) combat:death(p,cause) end
+flight.trackOf=function(p) local info=combat.info[p.id];return info and info.track or {} end
 flight.onRefold=function(p) combat:refit(p) end
 flight.onLand=function(p) desks:perform(p,"refill") end
 -- The winners' moment: the top 3 jump up on their desks; everyone sits back down for the vote lap.

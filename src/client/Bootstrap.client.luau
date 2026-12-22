@@ -130,6 +130,7 @@ local Throw = require(script.Parent.LaunchThrow)
 Throw.start(function() return plane end, Camera.VIEW, require(script.Parent.Audio).play)
 require(script.Parent.RefoldShow).start(function() return plane end, require(script.Parent.Audio).play)
 require(script.Parent.DeskCare).start(function() return plane end, require(script.Parent.Audio).play)
+require(script.Parent.PlaneRams).start(function() return plane end)
 HUD.start(function() return plane end, function(name,value)
  if name=="launch" and game.ReplicatedStorage.FlyFightPaper:GetAttribute("Refolding") then return end -- the plane is still being refolded on this screen (RefoldShow): the greyed LAUNCH says "Folding..."
  if name=="launch" then require(script.Parent.FirstVisit).launched();Throw.launch(function() action:FireServer("launch") end) else action:FireServer(name,value) end

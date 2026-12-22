@@ -7,7 +7,7 @@ local Root = script.Parent.Parent
 local Catalog = require(Root.Generated.Catalog)
 local Gameplay = require(Root.Generated.Gameplay)
 
-local Balance = { KEY = "balance" }
+local Balance = { KEY = "balance", RAMS_KEY = "screenRams" }
 local FIELDS = {
 	weapons = { damage = true, shot_interval = true, burst_period = true, shots_before_cooldown = true, cooldown_seconds = true, projectile_speed = true, kick_deg = true },
 	utilities = { boost_seconds = true, speed_factor = true },
@@ -58,6 +58,11 @@ function Balance.watch()
 		local function take() Balance.latest = live:GetValue(Balance.KEY) end
 		live:GetValueChangedSignal(Balance.KEY):Connect(take)
 		take()
+		-- Plane into plane judged on the player's own screen (docs/plan/PLANE-COLLISION-PLAN.md): only while the Configs
+		-- entry "screenRams" is true; no entry, or one that can't be fetched, is today's rule.
+		local function rams() Balance.screenRams = live:GetValue(Balance.RAMS_KEY) == true end
+		live:GetValueChangedSignal(Balance.RAMS_KEY):Connect(rams)
+		rams()
 	end)
 end
 

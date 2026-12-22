@@ -116,6 +116,7 @@ function DevTools.menu(initialCategory)
 	end
 	local BONUSES, bonus = { "rammed", "clutch", "turned_tables", "bodyguard", "beyond_bin", "class_dismissed", "walled_off", "final_bell",
 		"avenged", "clean_fold", "teachers_pet", "most_wanted" }, 0
+	local RAM_WAYS, ramWay = { "front", "side", "behind" }, 1
 	local CATEGORIES = {
 		{ "Match", {
 			{ "Fold cam (a bot folds you)", function() round("devFoldMe") end, close = true },
@@ -136,6 +137,13 @@ function DevTools.menu(initialCategory)
 				round("devKick", sizes[(table.find(sizes, stapleKick()) or 0) % #sizes + 1])
 			end, studio = true },
 			{ function() return "Beginner walls: " .. (Root:GetAttribute("RoomClass") == "rookie" and "on" or "off") end, function() round("devForgiving") end, studio = true },
+			-- Plane into plane (docs/plan/PLANE-COLLISION-PLAN.md): your screen decides against bots, or today's rule; and a bot
+			-- flown at you from ahead, the side or behind, one after the other.
+			{ function() return "Ramming bots: " .. (Root:GetAttribute("ScreenRams") == "on" and "new rule" or "old rule") end, function() round("devRams") end, studio = true },
+			{ function() return "Send a bot at me: " .. RAM_WAYS[ramWay] end, function()
+				round("devRamBot", RAM_WAYS[ramWay])
+				ramWay = ramWay % #RAM_WAYS + 1
+			end, close = true, studio = true },
 			{ "Next: free-for-all", function() round("devMode", "FFA") end },
 			{ "Next: team match", function() round("devMode", "TDM") end },
 			{ "Next: airspace", function() round("devMode", "CONTROL") end },

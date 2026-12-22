@@ -120,6 +120,7 @@ function Service.new()
    return
   end
   if action=="crashed" then self:crashed(p,value,cost);return end
+  if action=="rammed" then self:rammed(p,value);return end
   -- The fold cam held while its player looks at a buy (FoldCam, Alan 2026-12-13: the mouse on its buttons, the buy note,
   -- Roblox's box, an unlock paper or a menu open), sent every half second: the desk waits a whole fold cam
   -- (fold_cam_seconds) past the last one, "the timer resets", with no cap (Alan 2026-12-13: a minute's cap brought the
@@ -684,6 +685,28 @@ function Service:ram(a,b,now)
  local survivor=loss~=nil and loss>0 and loss<ha
  self:damage(b,CombatRules.ramLoss(hb,ha,extra),"collision",nil,{kind="ram",other=a.name,rammer=survivor and a.id or nil})
 end
+-- Can these two ram at all? A lesson's targets and Pals never ram their player (Alan: a Pal can't fold you); nor do
+-- practice flights or teammates.
+function Service:rivals(p,q)
+ return q~=p and not (p.foeOf or q.foeOf or p.practice or q.practice) and not (p.team and p.team==q.team)
+  and p.model:GetAttribute("State")=="FLYING" and q.model:GetAttribute("State")=="FLYING"
+end
+-- A player and a bot: the player's own screen says when they touch (client PlaneRams), behind the Root's ScreenRams
+-- ("on"; "silent" only answers, for measuring; none: the server judges them below, as it does everybody else). Agreed
+-- when it could be true, by the record and the longest delay that shots use. A client can only ever claim its own plane.
+function Service:rammed(p,model)
+ local mode=Root:GetAttribute("ScreenRams")
+ local q=mode and typeof(model)=="Instance" and self.byId[model.Name]
+ if not q or q.model~=model or q.player or self.safe or not self:rivals(p,q) then return false end
+ local now=workspace:GetServerTimeNow()
+ p.rams=p.rams or {}
+ if now-(p.rams[q.id] or -math.huge)<.5 then return false end -- (the client says it once every 0.6 s of touching)
+ local near=CombatRules.nearestClaim(self.trackOf(q),now,p.body.Position,p.body.AssemblyLinearVelocity,Gameplay.combat.max_rewind_seconds)
+ if near>Rules.planeReach(p.model)+Rules.planeReach(q.model)+Gameplay.combat.ram_claim_slack_studs then return false,near end
+ p.rams[q.id]=now
+ if mode=="on" then self:ram(p,q,now) end
+ return true,near
+end
 function Service:inServiceZone(p,origin)
  local homes={}
  for _,desk in ipairs(self.desks) do table.insert(homes,desk.CFrame*CFrame.new(0,desk.Size.Y/2+2.8,0)) end
@@ -759,6 +782,7 @@ function Service:step(dt)
  if dt<=0 then return end
  local now=workspace:GetServerTimeNow()
  if not self.active then return end
+ local screens=Root:GetAttribute("ScreenRams")=="on" -- (a player and a bot: Service:rammed)
  local train=Gameplay.world.monorail.enabled and MonorailRules.cars(now)   -- the toy monorail: solid, it kills
  for _,p in pairs(self.pilots) do
   local state=p.model:GetAttribute("State")
@@ -881,8 +905,7 @@ function Service:step(dt)
     -- to overlap meant planes flew through each other, Alan 2026-11-06.)
     -- ponytail: every pair, every step; 12 planes is 66 distance checks. Overlap only, no sweep (see above).
     for _,q in pairs(self.pilots) do
-     -- A lesson's targets and Pals never ram their player (Alan: a Pal can't fold you); nor do practice flights or teammates.
-     if q~=p and not (p.foeOf or q.foeOf or p.practice or q.practice) and not (p.team and p.team==q.team) and q.model:GetAttribute("State")=="FLYING" and now-q.lastContact>.6
+     if self:rivals(p,q) and not (screens and (p.player==nil)~=(q.player==nil)) and now-q.lastContact>.6
       and (q.body.Position-p.body.Position).Magnitude<RAM_NEAR_STUDS and (self:touching(p,q)
        or Rules.closestPass(q.body.Position-p.body.Position,q.body.AssemblyLinearVelocity-p.body.AssemblyLinearVelocity,RAM_PASS_SECONDS)<RAM_PASS_STUDS) then
       self:ram(p,q,now);break

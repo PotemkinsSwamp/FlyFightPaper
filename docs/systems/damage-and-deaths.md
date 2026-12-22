@@ -11,7 +11,8 @@ it; `tests/unit/HitShapes.spec.luau` fails without the fix). Not yet seen in a m
 2026-12-04: plane collision changes from 2026-12-03 and 2026-12-04 rolled back (Alan: collisions with fast planes
 came off screen, the aim ring was off; [decision](../decisions/2026-12-04-plane-collisions-rolled-back.md)). Planes
 mostly pass through each other again. Next: the [plane into plane plan](../plan/PLANE-COLLISION-PLAN.md), approved 2026-12-22; step 1 measured
-that about nine in ten collisions show air between the planes on the player's screen. Step 2 is next.
+that about nine in ten collisions show air between the planes on the player's screen. Step 2, a player against bots, is built
+and passes the same flights (2026-12-22); it is off in the public game and waits for Alan to fly it. Two players: step 3.
 
 ## Rules
 - **Scrape or crash by angle** ([decision](../decisions/2026-10-18-scrapes-wobble.md)): touching a building, the
@@ -43,6 +44,15 @@ thresholds: under 15 normal studs/s no damage; 15–45 scale 0–25% original ma
 100% by 95. Use a 0.6-second contact damage gate and push away from the surface to prevent repeated overlap
 callbacks deleting the plane. Tune based on observed forgiveness, not just formula output.
 
+**A player and a bot, new rule (built 2026-12-22, off in the public game; [plan](../plan/PLANE-COLLISION-PLAN.md) step 2):** with
+the root's `ScreenRams` "on", the player's own screen decides: `PlaneRams` looks every frame whether the two planes' exact
+shapes touch as drawn, or crossed since the last frame (`FlightRules.planesMet`), crumples the plane that folds at once and
+tells the server, which agrees when it could be true (`FlightService:rammed`: the record and the 0.33 s limit that shots use,
+plus `combat.ram_claim_slack_studs`). What it costs is the rule below, unchanged. Two bots, or two players, are still judged by
+the server. **The switch:** the public game's Configs entry `screenRams` = true turns it on from the next match
+(`Balance.watch`); no entry means off. In Studio: Dev > Match > **Ramming bots**, and **Send a bot at me** (front, side,
+behind). "silent" only measures.
+
 Planes pass through each other (no bounce); the server decides when their exact shapes touch, or when their centres
 passed within 2.5 studs between two checks (`FlightRules.closestPass`, so a fast head-on pass is never missed; Alan
 2026-11-07). A slow brush costs each 10% of original max health. A real ram (relative speed `combat.ram_closing_speed`
@@ -69,6 +79,7 @@ to human figures. Respawn delay starts at four seconds (a player watching the [f
 | `src/server/CombatService.luau` | Kill and assist credit, hit tests; the Range's card targets (their Health and hits) |
 | `src/server/HitShapes.luau` | Exact plane hitboxes on the server (and the pieces of the crash shapes); a shot starting inside a plane counts; under a shape skin the wings turn and the guns move as drawn ([planes and hangar](planes-and-hangar.md)); the Range card's flat box |
 | `tests/unit/HitShapes.spec.luau` | Plane hits: starting inside, hitting from outside, missing above. The Propeller Booster on all six bodies: at its measured spot, resting at 45 degrees, strap in the plane's colours, seven hit shapes (no spare band). The Balloon Booster on all six bodies: seven pieces fitted (no limp balloon), its planned size on the starter, strap in the plane's colours, six hit shapes (shots pass the balloon) |
+| `src/client/PlaneRams.luau` | Plane into plane on the player's own screen, against bots, while `ScreenRams` is on: finds the touch, crumples at once, tells the server |
 | `src/client/PlaneDeaths.luau` | Paper ball and shred death visuals; the Noob Blade's rider breaks into his six pieces, which fall as the ball does ([plan](../plan/BETA-TESTER-REWARD-PLAN.md)) |
 
 ## Tuning numbers

@@ -123,6 +123,9 @@ function Runtime.new(flight,combat,bots,profiles,commerce)
   elseif action=="devBeginnerOffer" and Run:IsStudio() and player:GetAttribute("Dev")==true then player:SetAttribute("BeginnerOffer",player.UserId)
   elseif action=="devForgiving" and Run:IsStudio() and player:GetAttribute("Dev")==true then -- the Dev menu's "Beginner walls"
    Root:SetAttribute("RoomClass",Root:GetAttribute("RoomClass")~="rookie" and "rookie" or "regular")
+  elseif action=="devRams" and Run:IsStudio() and player:GetAttribute("Dev")==true then -- the Dev menu's "Ramming bots": your screen or today's rule
+   Root:SetAttribute("ScreenRams",Root:GetAttribute("ScreenRams")~="on" and "on" or nil)
+  elseif action=="devRamBot" and Run:IsStudio() and player:GetAttribute("Dev")==true then self:devRamBot(player,value)
   elseif action=="devPilotLevel" and Run:IsStudio() and player:GetAttribute("Dev")==true then
    -- Studio: play at bot level 1, 2.5 or 4, then the saved one again (pilotRating). The bots are dealt again at once.
    local now=player:GetAttribute("DevPilotLevel")
@@ -943,6 +946,46 @@ function Runtime:devHit(by,on,weapon)
  on.spawnProtectionUntil=0
  self.combat:hit(by,on,on.model:GetAttribute("Health"),workspace:GetServerTimeNow(),nil,weapon)
 end
+-- Studio only: the nearest enemy bot is flown at you from ahead ("front"), your right ("side") or behind, so that the two
+-- meet on your screen: it aims past where the server has you by as long as your plane and its own are late there.
+local RAM_LATE=.4 -- seconds, both together (measured 2026-12-22, docs/plan/PLANE-COLLISION-PLAN.md)
+function Runtime:devRamBot(player,from)
+ local me=self.flight.pilots[player];local bot,best
+ if not me or me.devRam or me.model:GetAttribute("State")~="FLYING" then return end
+ for _,q in pairs(self.flight.pilots) do
+  if q.kind=="bot" and self.flight:rivals(me,q) then
+   local far=(q.body.Position-me.body.Position).Magnitude
+   if not best or far<best then bot,best=q,far end
+  end
+ end
+ if not bot then return end
+ me.devRam=true
+ local brain=self.bots.brains[bot.id];self.bots.brains[bot.id]=nil -- (this flies it meanwhile)
+ local mine=me.body.AssemblyLinearVelocity
+ local speed=math.max(bot.stats.speed,from=="behind" and mine.Magnitude+70 or 0)
+ local out=(from=="side" and me.body.CFrame.RightVector or from=="behind" and -me.body.CFrame.LookVector or me.body.CFrame.LookVector)
+ local seconds=from=="behind" and 2.5 or 2
+ local start=me.body.Position+mine*(from=="behind" and 0 or seconds)+out*(from=="behind" and 70*seconds or speed*seconds)
+ local wall=workspace:Raycast(me.body.Position,start-me.body.Position,self.flight.cast)
+ if wall then start=me.body.Position+(start-me.body.Position)*math.max(0,wall.Distance-30)/(start-me.body.Position).Magnitude end
+ bot.body.CFrame=CFrame.lookAt(start,me.body.Position)
+ local till=workspace:GetServerTimeNow()+5
+ local fly;fly=Run.Heartbeat:Connect(function()
+  local offset=me.body.Position+me.body.AssemblyLinearVelocity*RAM_LATE-bot.body.Position
+  local on=me.model:GetAttribute("State")=="FLYING" and bot.model:GetAttribute("State")=="FLYING" and self.flight.byId[bot.id]==bot
+  local past=offset.Magnitude<150 and offset:Dot(bot.body.CFrame.LookVector)<0
+  if not on or past or workspace:GetServerTimeNow()>till then
+   fly:Disconnect();me.devRam=nil
+   if self.flight.byId[bot.id]==bot then self.bots.brains[bot.id]=brain;if brain then brain.heading=bot.body.CFrame.LookVector end end
+   return
+  end
+  -- Where the two would meet at their speeds, found by a few rounds of guessing.
+  local t=offset.Magnitude/speed
+  for _=1,4 do t=math.min((offset+me.body.AssemblyLinearVelocity*t).Magnitude/speed,3) end
+  local way=(offset+me.body.AssemblyLinearVelocity*t).Unit
+  bot.drive.VectorVelocity=way*speed;bot.orientation.CFrame=CFrame.lookAt(Vector3.zero,way)
+ end)
+end
 -- Studio only: a gloat or a good game done to you, through the real steps (Alan 2026-12-16: "as naturally as possible").
 -- A bot challenges you, you accept, it folds you until it leads, the round ends, and it says `said` after the result.
 function Runtime:devLose(player,said)
@@ -1111,6 +1154,7 @@ function Runtime:begin(mode)
  end
  local trial=Run:IsStudio() and workspace:GetAttribute("DevBalance") -- (JSON: numbers on trial, tools/weapon_test.py)
  Root:SetAttribute("Balance",Http:JSONEncode(Balance.apply(trial and Http:JSONDecode(trial) or Balance.latest))) -- (live balance: every player's game takes it now too)
+ if not Run:IsStudio() then Root:SetAttribute("ScreenRams",Balance.screenRams and "on" or nil) end -- (FlightService:rammed; in Studio the Dev menu turns it on)
  assert(self.engine:startRound(mode or "FFA"))
  self.record=MatchRecord.new(workspace:GetServerTimeNow(),{at=os.time(),version=game.PlaceVersion,server=self.engine.context.sessionId,n=self.engine.serial,mode=mode or "FFA",
   room=self.matchmaking and self.matchmaking.class or nil})

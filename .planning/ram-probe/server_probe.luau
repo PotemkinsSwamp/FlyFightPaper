@@ -23,6 +23,31 @@ Flight.ram=function(self,a,b,now)
   bot.model:SetAttribute("ClaudeRam",plan.row.n)
  end
 end
+-- The new rule, silent (FlightService:rammed): what the player's screen said, and whether the server would agree.
+RS.FlyFightPaper:SetAttribute("ScreenRams","silent")
+local FR=require(RS.FlyFightPaper.Shared.FlightRules)
+-- How long ago the server's record has the bot nearest to where the player's plane is about now.
+local function nearestAgo(self,p,model,now)
+ local best,ago=math.huge,nil
+ local at=p.body.Position+p.body.AssemblyLinearVelocity*.12
+ for _,s in self.trackOf(self.byId[model.Name]) do local d=(s.cf.Position-at).Magnitude if d<best then best=d;ago=now-s.at end end
+ return ago
+end
+local oldRammed=Flight.rammed
+Flight.rammed=function(self,p,model)
+ local ok,near=oldRammed(self,p,model)
+ local now=workspace:GetServerTimeNow()
+ local plan=typeof(model)=="Instance" and plans[model.Name]
+ if plan then
+  local row=plan.row
+  if now<plan.start+.75 then row.early=true
+  elseif not row.claim then
+   row.claim=now;row.agreed=ok
+   if near then row.near=near-FR.planeReach(p.model)-FR.planeReach(model);row.ago=nearestAgo(self,p,model,now) end
+  end
+ end
+ return ok,near
+end
 local function inside(v) return math.abs(v.X)<1330 and math.abs(v.Z)<1030 and v.Y>230 and v.Y<600 end
 local function make(p,mine,now)
  local pp,pv=mine.body.Position,mine.body.AssemblyLinearVelocity
@@ -54,6 +79,7 @@ end
 Bots.steer=function(self,p,b,dt,now)
  local mine=me();if not mine then return end
  mine.keepLift,p.keepLift=true,true
+ mine.spawnProtectionUntil=math.huge -- (walls can't crumple the player's plane on their screen; WallsSafe would stop the new rule too)
  if mine.model:GetAttribute("State")~="FLYING" then return end
  if mine.stats.speed~=cfg.mySpeed then mine.stats.speed=cfg.mySpeed;mine.model:SetAttribute("Speed",cfg.mySpeed) end
  local plan=plans[p.id]
@@ -88,6 +114,5 @@ end)
 script:GetAttributeChangedSignal("Config"):Connect(function()
  live=false;task.wait(3);cfg=H:JSONDecode(script:GetAttribute("Config"));live=true
 end)
-RS.FlyFightPaper:SetAttribute("WallsSafe",true)
 script:SetAttribute("Ready",true)
 while true do task.wait(1);script:SetAttribute("Count",n) end

@@ -1,6 +1,6 @@
 # Plane into plane plan: the rammer's screen decides, and the other screen is made to show it
 
-**Status:** approved by Alan 2026-12-22 ([decision](../decisions/2026-12-22-ramming-the-rammers-screen-decides.md)); step 1 is done (2026-12-22): **go on**, it is worse than the plan said. No game code yet. His words: "when it said the planes collided a
+**Status:** approved by Alan 2026-12-22 ([decision](../decisions/2026-12-22-ramming-the-rammers-screen-decides.md)); step 1 is done (2026-12-22): **go on**, it is worse than the plan said. Step 2, you against bots, is built the same day behind a switch that is off in the public game, and passes; it waits for Alan to fly it. His words: "when it said the planes collided a
 lot of the time the planes were actually not colliding, sometimes were not even close", and, on the first version (each
 player pays only for what their own screen showed): "the idea is you should be able to ram planes ... we can eventually make
 a weapon where the whole point is to ram planes ... there really must be a way." The last try was
@@ -95,6 +95,22 @@ all. What it is and costs: its own plan.
    calls, how far apart the planes were on the screen, and every touch it missed. If the first table is wrong, stop here.
 2. **Build it beside the old rule,** still silent, and compare on the same flights. Pass: no collision with air between
    the planes on the rammer's screen, no visible touch missed; shots landing and the aim ring's error the same as before.
+   **You against bots: built and passed 2026-12-22, waits for Alan to fly it** (how it works and the switch: [damage and deaths](../systems/damage-and-deaths.md)). Same flights as step 1, both rules at once:
+
+   | | Normal planes, 50 ms ping | Fast planes, 110 ms ping |
+   |---|---|---|
+   | Passes flown | 374 | 330 |
+   | Rams the new rule called | 64 | 43 |
+   | With paper on paper on your screen | 63 (the other: 0.75 studs) | 43 |
+   | Touches on your screen it missed | 0 of 63 | 0 of 43 |
+   | Rams the server agreed with | 64 | 43 |
+   | The old rule, same flights: collisions called, with a touch on your screen | 79, 8 | 83, 5 |
+
+   The check that looks for paper moves in 1.5-stud steps, so it can skip a graze as light as that 0.75. Shots and the aim
+   ring: the same frame read with the switch off and on, 3,412 rings and 71,196 shot checks, none different; no file that
+   aims, fires or flies was changed. Switched on in Play, bots sent from ahead, the side and behind: the weaker plane
+   crumpled in the frame of the touch, and the server agreed 0.06 to 0.10 s later. It costs about 1.4 ms, only in frames
+   with a plane within reach. Not tried: a phone, a ping over 120 ms, real Roblox.
 3. **The pull, seen from the other side,** with two players in Studio's own test and added delay: head-on, side and behind,
    filmed on both screens. Then Alan flies it, with a dev button to swap old and new and one that sends a bot at him head-on.
 4. **Publish on his go,** then read the live records: rams a match and what they did.

@@ -275,6 +275,21 @@ function Rules.sample(track, at)
 	end
 	return track[1].cf
 end
+-- Could a player's word that they touched another plane be true? The nearest that plane came, anywhere in its `track`
+-- since `window` seconds ago (their screen draws it late), to where their own plane can be on their screen: from where
+-- the server has it (`position`, late too) to `window` seconds further on at `velocity`.
+function Rules.nearestClaim(track, now, position, velocity, window)
+	local way = velocity * window
+	local best = math.huge
+	for _, seen in track do
+		if now - seen.at <= window then
+			local offset = seen.cf.Position - position
+			local along = math.clamp(offset:Dot(way) / math.max(way:Dot(way), 1e-6), 0, 1)
+			best = math.min(best, (offset - way * along).Magnitude)
+		end
+	end
+	return best
+end
 -- Earliest fraction (0 to 1) of a shot's path that enters a plane's box, or nil if it misses.
 function Rules.segmentBox(origin, delta, cf, half)
 	local start, step = cf:PointToObjectSpace(origin), cf:VectorToObjectSpace(delta)

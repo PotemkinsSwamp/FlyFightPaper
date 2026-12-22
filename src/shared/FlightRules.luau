@@ -237,6 +237,57 @@ function Rules.contact(model, travel, overlap, single)
 	end
 	return nil
 end
+-- Did two planes' paper meet between the last frame and this one, as this screen draws them? `mineWas`, `otherWas`: their
+-- Roots' CFrames last frame. The exact crash shapes, laid over each other now and swept along the whole way they moved
+-- against each other, so a slow phone can't skip a fast pass. Hidden sticker shapes are not paper you can see.
+local meetOverlap, meetCast = OverlapParams.new(), RaycastParams.new()
+meetOverlap.FilterType, meetCast.FilterType = Enum.RaycastFilterType.Include, Enum.RaycastFilterType.Include
+local function paper(model)
+	local pieces = {}
+	local colliders = model:FindFirstChild("Colliders")
+	for _, piece in colliders and colliders:GetChildren() or {} do
+		if not piece.Name:find("sticker") then table.insert(pieces, piece) end
+	end
+	return pieces
+end
+-- Copies of the last asked plane's pieces, parked far above the room, for the sweep: a plane part is several shapes, and
+-- swept from its own place one hits its own neighbours, whatever the filter says (measured 2026-12-22).
+local PARKED = CFrame.new(0, 20000, 0)
+local parked = { copies = {} }
+local function copiesOf(model, pieces)
+	if parked.colliders == model:FindFirstChild("Colliders") and #parked.copies == #pieces then return parked.copies end
+	if parked.folder then parked.folder:Destroy() end
+	parked = { colliders = model:FindFirstChild("Colliders"), folder = Instance.new("Folder"), copies = {} }
+	parked.folder.Name = "PlaneSweep"
+	for i, piece in pieces do
+		local copy = piece:Clone()
+		copy:ClearAllChildren()
+		copy.Anchored, copy.CanCollide, copy.CanTouch, copy.CanQuery, copy.CFrame = true, false, false, false, PARKED
+		copy.Parent = parked.folder
+		parked.copies[i] = copy
+	end
+	parked.folder.Parent = workspace
+	return parked.copies
+end
+function Rules.planesMet(mine, other, mineWas, otherWas)
+	local theirs = paper(other)
+	if #theirs == 0 then return false end
+	meetOverlap.FilterDescendantsInstances, meetCast.FilterDescendantsInstances = theirs, theirs
+	local root = mine.Root.CFrame
+	local pieces = paper(mine)
+	local copies = copiesOf(mine, pieces)
+	local from = other.Root.CFrame * otherWas:ToObjectSpace(mineWas) -- where mine was, seen from the other plane as it is now
+	for i, piece in pieces do
+		if #workspace:GetPartsInPart(piece, meetOverlap) > 0 then return true end
+		local back = (from * root:ToObjectSpace(piece.CFrame)).Position - piece.Position
+		if back.Magnitude > 0.01 and workspace:Shapecast(copies[i], back, meetCast, piece.CFrame) then return true end
+	end
+	return false
+end
+-- How far a plane reaches from its middle, at most (its corners).
+function Rules.planeReach(model)
+	return (model:GetAttribute("ContactSize") or Vector3.new(16, 6, 16)).Magnitude / 2
+end
 -- Does the game hold the mouse in this state? `launching`: the launch throw plays. `folded`: seconds since the fold (a
 -- pilot is still aiming and firing then; after it the fold cam's cards need the mouse).
 function Rules.holdsMouse(state, launching, folded)
