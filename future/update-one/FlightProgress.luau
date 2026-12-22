@@ -31,6 +31,15 @@ return function(profiles,rounds)
         elseif verb=="wear" then
             if typeof(title)~="string" or (title~="" and not s.titleOwned[title]) then return s end
         elseif player:GetAttribute("InMatch") then return s end
+        local spending=verb=="part" or verb=="gear"
+        if spending then
+            if type(title)~="string" or #title>64 or s.tokens[verb]<=0 then return s end
+            local found=false
+            for _,item in s.tokens.items do
+                if item.id==title and item.kind==verb and not item.kept then found=true break end
+            end
+            if not found then return s end
+        end
         if verb=="arm" or verb=="armEarly" then
             if s.prestige>=P.max or (s.level<P.cap)~=(verb=="armEarly") then return false end
             pending[player]={start=os.clock(),rev=s.rev,rank=s.prestige,early=s.level<P.cap}
@@ -41,10 +50,11 @@ return function(profiles,rounds)
         if verb=="hold" then
             if not hold or hold.rev~=expected or hold.rank~=s.prestige or os.clock()-hold.start<2
                 or os.clock()-hold.start>8 then return s end
-        elseif verb~="cap" and verb~="round" and verb~="wear" and verb~="album" then return s end
+        elseif not spending and verb~="cap" and verb~="round" and verb~="wear" and verb~="album" then return s end
         active[player]=true
         local op={kind=verb=="wear" and "trialTitle" or "trialProgress",mode=verb,rev=s.rev,user=player.UserId,
             early=verb=="hold" and hold.early or false,rank=s.prestige}
+        if spending then op.item=title end
         if verb=="wear" then op.title=title end
         if verb=="album" then op.kind="trialAlbum" op.choice=title end
         local done,ok=false,false

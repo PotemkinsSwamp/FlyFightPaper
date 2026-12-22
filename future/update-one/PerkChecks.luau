@@ -13,6 +13,82 @@ return function()
     local awards=require(root.Trial.Achievements)
     local missions=require(root.Shared.Missions)
     local now=1728000000
+    -- Private copy. The player supplies only the live Studio guard for E.apply.
+    -- No action is sent to the player's profile or the live profile service.
+    local user=game.Players:GetPlayers()[1]
+    if user and not user:GetAttribute("InMatch") and not user:GetAttribute("DevAll") then
+        local account="582924"
+        local holder={Data=schema.defaults(catalog),IsActive=function() return true end}
+        local data=holder.Data
+        data.xpMilli=progress.threshold(50)
+        data.ownership.wings_1=true
+        data.ownership.boost_band=true
+        data.ownership.crayon=true
+        data.ownership.pencil=true
+        data.ownership.tail_1=true
+        data.presets[5].name="Glider"
+        data.presets[5].loadout.wings="wings_1"
+        data.presets[3].loadout.tail="tail_1"
+        local service
+        local function attach()
+            service=profiles.new({mock=true,catalog=catalog,unix=function() return now end,random=function() return 1 end})
+            assert(service:attach(account,holder,{connected=true,mapLoaded=true}).status=="ok")
+            flight.seed(holder.Data)
+        end
+        attach()
+        flight.markPaid(holder.Data,"pencil")
+        local function apply(kind,item,refusal,rev)
+            local p=holder.Data
+            local t=p.extensions.flightTest
+            local op={kind="trialProgress",mode=kind,user=user.UserId,rev=rev or t.revision,
+                rank=p.prestige,early=progress.level(p)<50,item=item}
+            local request=assert(service:prepare(account,op))
+            local reply=service:apply(account,request)
+            if refusal then
+                assert(reply.status=="error" and reply.code==refusal,tostring(reply.code))
+                assert(holder.Data==p)
+            else
+                assert(reply.status=="ok",tostring(reply.code))
+                assert(holder.Data.paperMilli==p.paperMilli and holder.Data.extensions.flightTest.revision==t.revision+1)
+                assert(service:apply(account,request).replayed)
+            end
+        end
+        apply("hold")
+        assert(holder.Data.presets[5].name=="Glider" and holder.Data.presets[5].loadout.wings=="wings_0")
+        assert(flight.describe(holder.Data).tokens.saved==2)
+        apply("part","pencil","invalid_token")
+        apply("part","body_heavy","invalid_token")
+        apply("part","wings_1")
+        assert(holder.Data.presets[5].loadout.wings=="wings_1")
+        apply("part","tail_1","trial_unavailable",1)
+        local save=service:prepare(account,{kind="preset",slot=3,name="My change",loadout=catalog:starterLoadout()})
+        assert(service:apply(account,save).status=="ok")
+        for n=2,7 do
+            apply("hold")
+            if n<7 then apply("gear","crayon","invalid_token") end
+        end
+        local s=flight.describe(holder.Data)
+        assert(s.tokens.part==2 and s.tokens.gear==1)
+        apply("part","wings_1","invalid_token")
+        apply("part","boost_band")
+        apply("part","tail_1")
+        assert(holder.Data.presets[3].loadout.tail=="tail_0" and holder.Data.presets[3].name=="My change")
+        apply("gear","boost_band","invalid_token")
+        apply("gear","pencil")
+        assert(holder.Data.ownership.pencil and not holder.Data.ownership.crayon)
+        holder.Data.extensions.flightPass=nil
+        require(root.Trial.FlightPass).logForMatch(holder.Data,os.time())
+        holder.Data=assert(schema.copy(holder.Data))
+        attach()
+        for n=8,10 do apply("hold") end
+        apply("gear","crayon","invalid_token")
+        apply("part","nose_5","invalid_token")
+        local final=flight.describe(holder.Data)
+        assert(final.tokens.gear==0 and final.tokens.part==0)
+        assert(holder.Data.ownership.pencil and holder.Data.ownership.boost_band)
+        assert(holder.Data.presets[5].loadout.wings=="wings_1" and #holder.Data.presets==5)
+        assert(schema.validate(holder.Data,catalog))
+    end
     for n=0,10 do
         local service=profiles.new({mock=true,catalog=catalog,unix=function() return now end,random=function() return 1 end})
         local holder={Data=schema.defaults(catalog),IsActive=function()return true end}
@@ -32,12 +108,10 @@ return function()
         end
         flight.seed(holder.Data)
         sameBuilds()
-        assert(#holder.Data.presets==6 and schema.validate(holder.Data,catalog))
-        holder.Data.presets[6].name="My sixth"
+        assert(#holder.Data.presets==5 and schema.validate(holder.Data,catalog))
         flight.seed(holder.Data)
         sameBuilds()
-        assert(holder.Data.presets[6].name=="My sixth" and schema.validate(holder.Data,catalog))
-        holder.Data.presets[6].name="Loadout 6"
+        assert(#holder.Data.presets==5 and schema.validate(holder.Data,catalog))
         local function apply(op,refused)
             local prepared=assert(service:prepare(account,op))
             local result=service:apply(account,prepared)
@@ -132,9 +206,9 @@ return function()
             assert(skin=="skin_ink" and trail=="trail_ink")
         end
         for i=1,6 do
-            local want=({3,4,4,5,5,6,6,6,6,6,6})[n+1]
+            local want=5
             apply({kind="preset",slot=i,name="Test "..i,loadout=catalog:starterLoadout()},i>want and "locked_loadout" or nil)
-            assert((holder.Data.presets[i].name=="Test "..i)==(i<=want))
+            assert((holder.Data.presets[i]~=nil and holder.Data.presets[i].name=="Test "..i)==(i<=want))
         end
         assert(service:view(account,true).status=="ok")
         local free=1+(n>=7 and 2 or n>=3 and 1 or 0)

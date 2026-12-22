@@ -1,5 +1,7 @@
 # Playtests
 
+- [2026-12-22 Permanent Prestige unlocks](2026-12-22-prestige-tokens.md)
+
 - [2026-12-22 Pilot journal in ThreeMaps](2026-12-22-pilot-journal.md)
 
 - [2026-12-21 Weather album rewards](2026-12-21-weather-album.md)

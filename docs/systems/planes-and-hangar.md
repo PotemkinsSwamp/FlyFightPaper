@@ -1,5 +1,7 @@
 # Planes and hangar
 
+ThreeMaps has [permanent unlocks](../../future/update-one/PRESTIGE-PLAN.md#permanent-unlock-tokens) and [saved-build recovery tests](../playtests/2026-12-22-prestige-tokens.md).
+
 The Update 1 [pilot journal](../../future/update-one/ACHIEVEMENTS.md#where-it-stands) connects the hangar reward previews, title list, album goals and Prestige. [FlightTest checks](../playtests/2026-12-22-pilot-journal.md).
 
 The ThreeMaps Pilot Album uses the [weather rewards](../../future/update-one/album/weather/README.md) on both the narrow card and the full pilot profile.

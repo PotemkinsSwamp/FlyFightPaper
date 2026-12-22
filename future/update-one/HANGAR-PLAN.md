@@ -1,8 +1,8 @@
 # Saved plane capacity
 
-The local prototype tests three starting slots and three Prestige unlocks. This only changes saved builds. Review the existing beta promise before integrating.
+ThreeMaps keeps the five beta slots at every rank. The Range and fixed class lists are independent.
 
-The [permanent unlock proposal](PRESTIGE-PLAN.md#permanent-unlock-tokens) replaces the following draft for planning. Preserve existing beta builds.
+The [permanent unlock rules](PRESTIGE-PLAN.md#permanent-unlock-tokens) replace the earlier draft below.
 
 ## Earlier proposal
 

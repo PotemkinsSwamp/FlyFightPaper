@@ -45,6 +45,103 @@ local function unlockPaid(p)
     end
 end
 
+-- Only the server writes these lifetime records. The balance is derived
+-- from rank minus permanent selections, so a repeated join cannot award more.
+local Ladder=require(root.Trial.Ladder)
+local starters=economy.starterOwnership(catalog)
+local categories={}
+for id,entry in catalog.byId do
+    if not starters[id] and entry.paper_price>0 then
+        categories[id]=if entry.slot or entry.boost_seconds then "part" else "gear"
+    end
+end
+local function history(p)
+    p.tokens=p.tokens or {seen={},kept={},builds={}}
+    return p.tokens
+end
+local function remember(p)
+    local log=history(p)
+    for id in categories do
+        if p.ownership[id]==true or p.paid[id] then log.seen[id]=true end
+    end
+end
+local function balance(p,kind)
+    local available=Ladder.tokenCount(p.prestige,kind)
+    if p.tokens then
+        for _,used in p.tokens.kept do
+            if used==kind then available-=1 end
+        end
+    end
+    return available
+end
+
+-- Preserve the exact original recipe. A replacement saved by the pilot
+-- takes precedence over a temporary starter build, even after another reset.
+local function same(a,b)
+    for _,key in {"body","wings","nose","tail","utility"} do
+        if a[key]~=b[key] then return false end
+    end
+    if #a.weapon_mounts~=#b.weapon_mounts then return false end
+    for i,id in a.weapon_mounts do if b.weapon_mounts[i]~=id then return false end end
+    return true
+end
+local function restore(p)
+    if not p.tokens then return end
+    local level=Progress.level(p)
+    for id,kind in p.tokens.kept do
+        if categories[id]==kind then p.ownership[id]=true end
+    end
+    for key,old in p.tokens.builds do
+        local slot=p.presets[tonumber(key)]
+        if not slot or not same(slot.loadout,old.temporary) then
+            p.tokens.builds[key]=nil
+        elseif catalog:validateLoadout(old.original,p.ownership,level) then
+            slot.loadout=copy(old.original)
+            p.tokens.builds[key]=nil
+        end
+    end
+end
+function Progress.refresh(p)
+    remember(p)
+    unlockPaid(p)
+    restore(p)
+end
+local function eligible(p,id)
+    if not categories[id] or p.paid[id]=="legacy" then return false end
+    return (p.tokens and p.tokens.seen[id]==true) or p.paid[id]=="new"
+        or p.ownership[id]==true
+end
+function Progress.spend(p,kind,id)
+    if type(id)~="string" or (kind~="part" and kind~="gear") or categories[id]~=kind
+        or not eligible(p,id) or (p.tokens and p.tokens.kept[id]) or balance(p,kind)<=0 then
+        return false
+    end
+    local log=history(p)
+    log.seen[id]=true
+    log.kept[id]=kind
+    restore(p)
+    return true
+end
+function Progress.wallet(p)
+    local wallet={part=balance(p,"part"),gear=balance(p,"gear"),items={},saved=0}
+    for id,kind in categories do
+        local entry=catalog:get(id)
+        local kept=p.tokens and p.tokens.kept[id]~=nil or false
+        if eligible(p,id) or kept then
+            table.insert(wallet.items,{id=id,kind=kind,name=entry.name,level=entry.min_level,
+                kept=kept,paid=p.paid[id]~=nil,
+                slot=entry.slot or (entry.boost_seconds and "boost" or "weapons")})
+        end
+    end
+    table.sort(wallet.items,function(a,b)
+        if a.kept~=b.kept then return a.kept end
+        if a.level~=b.level then return a.level>b.level end
+        return a.id<b.id
+    end)
+    if p.tokens then for _ in p.tokens.builds do wallet.saved+=1 end end
+    return wallet
+end
+
 function Progress.new()
     return {
         xpMilli=config.initial_total_xp*1000, paperMilli=config.initial_paper*1000,
@@ -82,6 +179,7 @@ function Progress.advance(p,oldLevel,plan)
     end
     ledger.through=level
     unlockPaid(p)
+    restore(p)
     p.lastLevels=level-oldLevel
 end
 
@@ -115,10 +213,10 @@ function Progress.prestige(before,inMatch,early)
     if inMatch then return nil,"in_match" end
     -- Practice-only early reset. The private cap check never enters the session,
     -- never advances the level ledger and cannot return a playable capped state.
-    local candidate=before
+    local candidate=copy(before)
+    remember(candidate)
     if early then
         if Progress.level(before)>=Progress.cap then return nil,"already_free" end
-        candidate=copy(before)
         candidate.xpMilli=Progress.threshold(Progress.cap)
     end
     -- The existing rule validates cap, rank limit and unfinished refolds. Keep
@@ -127,9 +225,13 @@ function Progress.prestige(before,inMatch,early)
     if not result then return nil,err end
     local p=copy(result.profile)
     unlockPaid(p)
+    restore(p)
     for i,preset in before.presets do
         if catalog:validateLoadout(preset.loadout,p.ownership,Progress.level(p)) then
-            p.presets[i]=copy(preset)
+            -- A previously locked recipe may already have been restored.
+            if not before.tokens or not before.tokens.builds[tostring(i)] then p.presets[i]=copy(preset) end
+        elseif not p.tokens.builds[tostring(i)] then
+            p.tokens.builds[tostring(i)]={original=copy(preset.loadout),temporary=copy(p.presets[i].loadout)}
         end
     end
     p.rewards.through=Progress.level(p)
@@ -149,10 +251,10 @@ function Progress.describe(p)
     local gear={}
     for id in items do
         local entry=catalog:get(id)
-        table.insert(gear,{id=id,name=entry.name,level=entry.min_level,era=p.paid[id] or "paper",usable=p.ownership[id]==true})
+        table.insert(gear,{id=id,name=entry.name,level=entry.min_level,era=if p.tokens and p.tokens.kept[id] then "kept" else p.paid[id] or "paper",usable=p.ownership[id]==true})
     end
     table.sort(gear,function(a,b) return a.id<b.id end)
-    return {statistics=p.statistics,level=level,xp=p.xpMilli/1000,into=into/1000,need=need/1000,
+    return {tokens=Progress.wallet(p),statistics=p.statistics,level=level,xp=p.xpMilli/1000,into=into/1000,need=need/1000,
         paper=p.paperMilli//1000,prestige=p.prestige,gear=gear,slots=p.rewards.slots,summary=p.last,
         lastLevels=p.lastLevels or 0,sequence=p.settled,levelPaper=p.rewards.paper,
         chests=p.rewards.chests,lastGift=p.lastGift or 0,earned=p.earned,early=p.early}

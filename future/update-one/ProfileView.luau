@@ -419,18 +419,24 @@ return function(gui,request,practice,exit)
         local kept=panel(2,"You keep",Color3.fromRGB(196,246,201))
         kept(1,number(state.paper).." Paper",colors.green)
         kept(2,"Looks, boosts and passes")
-        kept(3,"Stats and earned slots")
+        kept(3,"Stats and all five loadouts")
         kept(4,"All Robux purchases")
-        kept(5,"Earlier purchases stay usable.")
-        kept(6,"No second part charge.")
+        local protected={}
+        for _,item in state.tokens.items do
+            if item.kept then table.insert(protected,item.kind) end
+        end
+        kept(5,"Unused tokens and unlocks",colors.green)
+        if #protected>0 and combined then
+            strip(pageRoot,"See "..#protected.." kept",777,664,357,84,"green",function() change(11,{kind=protected[1]}) end)
+        else kept(6,"No repeat Robux charge.") end
         local reset=panel(3,"What resets",Color3.fromRGB(255,216,194))
         local items={}
         for _,item in state.gear do
             if item.era=="paper" or item.era=="new" then table.insert(items,item) end
         end
         reset(1,"Level "..state.level.." to level 1, zero XP",colors.red)
-        reset(2,"New skips expire at Prestige.")
-        reset(3,"Locked builds use starter parts.")
+        reset(2,"Early access resets.")
+        reset(3,"Starter planes fill locked builds.")
         local pages=math.max(1,math.ceil(#items/2))
         gearIndex=math.min(gearIndex,pages)
         for i=(gearIndex-1)*2+1,math.min(gearIndex*2,#items) do
@@ -498,7 +504,7 @@ return function(gui,request,practice,exit)
         if album then
             if tab==10 then album.open(pageRoot,state,selected) return end
             album.close()
-            if tab==3 or tab==4 or tab==8 then
+            if tab==3 or tab==4 or tab==8 or tab==11 then
                 Board.Journal.book(pageRoot,3,change)
             elseif tab==5 then
                 -- Open the wide foldout. Mirror just the blue cover, excluding
@@ -513,7 +519,33 @@ return function(gui,request,practice,exit)
                 word(pageRoot,index,780,3,360,57,41,nil,inkBlue)
             end
         end
-        if tab==7 then
+        if tab==11 then
+            local function choose(page)
+                if busy then return end
+                selected=page
+                draw()
+            end
+            local function spend(kind,key)
+                if busy or not selected or selected.id~=key then return end
+                local original=state.rev
+                busy=true
+                local ok,new=pcall(request,kind,original,key)
+                busy=false
+                local success=false
+                if ok and type(new)=="table" and new.tokens then
+                    state=new
+                    for _,item in state.tokens.items do
+                        if item.id==key and item.kept then success=true break end
+                    end
+                end
+                if tab==11 and cover.Visible then
+                    choose({kind=kind,index=1,message=if success then "Permanent unlock saved. Ready in the hangar."
+                        else "No change confirmed. Reopen Tokens to check your balance."})
+                end
+            end
+            Board.tokens(pageRoot,state,selected,change,choose,spend)
+            return
+        elseif tab==7 then
             ceremony(pageRoot,{prestige=selected,previousLevel=P.cap},change,word,strip,note,true)
             return
         elseif tab==6 then

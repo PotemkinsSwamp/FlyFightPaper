@@ -12,28 +12,31 @@ From My Profile, **Prestige** opens a dedicated school achievement board. A hori
 
 ## Permanent unlock tokens
 
-[Alan's December 21 direction](../../docs/decisions/2026-12-21-prestige-tokens.md) supersedes the saved-slot proposal below. This is a backlog item. The prototype still uses the old ladder.
+[Alan's December 21 direction](../../docs/decisions/2026-12-21-prestige-tokens.md) supersedes the saved-slot proposal below. The [ThreeMaps playtest](../../docs/playtests/2026-12-22-prestige-tokens.md) uses these rules on the level account.
 
-- For the first review, offer part tokens at 1, 3 and 5 in place of the three slot prizes. Try the one gear token at 7, where the deferred launch effect left room. Compare with 8, which already has the Mythical set. Keep all five loadouts usable and preserve names and builds.
-- Each token protects one previously owned item through later resets. Confirm whether to waive both the level gate and Paper repurchase, when to spend a token, and how to handle parts already bought with Robux. Show exactly what stays unlocked before confirmation.
-- Test spending later, reconnects, repeat claims, old saved builds, already protected items and crossing another Prestige. A part token must never unlock gear. A second gear unlock must be impossible even after a retry or season rollover.
+Open **My profile > Prestige > Tokens**. The board shows available tokens. The ceremony links directly to the earned type. Choose Keep on a purchased item, then Use token or Cancel. Spend outside a match. Previewing a rank and switching to the all-unlocked account never spend a token.
+
+- The server derives lifetime allowances from Prestige and subtracts permanent choices. Parts include bodies, noses, wings, tails and boosters. Only weapons consume Gear. A first purchase is required. Prior Paper and documented Robux purchases count. Free level rewards, starters, grandfathered items and already protected items cannot consume a token.
+- Keep unused tokens across climbs. A confirmed item becomes available immediately at level 1 without a repeat purchase. It remains subject to mount and capacity rules. The server checks the revision, ownership, category and balance again when applying the change.
+- A locked build uses a temporary starter plane. Its original recipe returns when all its parts are usable, unless the pilot has saved a replacement. The five beta slots remain available. A sixth build from an earlier local trial is archived in the trial ledger. The separate Range stays unchanged.
+- Production still needs trusted prior ownership and a durable transaction record. Do not infer purchase history from a high level, a preview or a Range build. Verify real server changes before release.
 - Explore the Prestige Vault separately. Compare a small rank-gated collection bought with earned Paper against direct grants. Estimate art needs, prices and overlap with the shop and achievement rewards. Keep earned exclusives out of the store. No shop or purchase commitment.
 
 ## Reward ladder
 
-The rows below remain the old trial until the [scope review](TOYBOX-PROPOSAL.md). Do not commission desk or hangar models for Update 1.
+The token rewards below are usable. Exclusive art remains subject to the [scope review](TOYBOX-PROPOSAL.md). Do not commission desk or hangar models for Update 1.
 
-Each row adds to earlier rows. The vault represents the art with labeled mystery prizes. No cosmetic design, production entitlement or uploaded model is implied. Ranks 4 and 5 form a set. The hangar at 5 is a lasting change other people can see, giving the midpoint its own identity without putting the Mythical before the end stretch.
+Each row adds to earlier rows. The vault represents the art with labeled mystery prizes. No cosmetic design, production entitlement or uploaded model is implied. Ranks 4 and 5 form a set. Hangar and launch designs stay in Update 2.
 
 | Prestige | Prize to make later | New lasting benefit at this step |
 |---|---|---|
-| 1 | Rare skin A | Fourth saved build. A missed, unsaved gift goes back 21 days. |
+| 1 | Rare skin A | One permanent part token. A missed, unsaved gift goes back 21 days. |
 | 2 | Trail A matching the Rare skin | Missed gift goes back 14 days. Duplicate refund rises to 8%. |
-| 3 | Exclusive winner emote | Fifth saved build. One more free daily mission swap, two total. Missed gift goes back seven days. |
+| 3 | Exclusive winner emote | One permanent part token. One more free daily mission swap, two total. Missed gift goes back seven days. |
 | 4 | Legendary skin B | Duplicate refund rises to 11%. |
-| 5 | Matching trail B and the first earned hangar transformation | Sixth saved build. Playtime progress runs 5% faster. Free streak save every ten days. |
+| 5 | Matching trail B | One permanent part token. Playtime progress runs 5% faster. Free streak save every ten days. |
 | 6 | Exclusive fold effect visible to the folded pilot | Duplicate refund rises to 14%. |
-| 7 | Special launch effect visible from the desk and classroom | One more free daily mission swap, three total. |
+| 7 | Permanent gear token | One weapon for life. One more free daily mission swap, three total. |
 | 8 | Mythical skin and matching trail as a single bundle | Duplicate refund rises to 17%. |
 | 9 | Animated desk and hangar decorations | Add 10% to the Paper in daily gifts, rounded to the nearest whole Paper with halves up. |
 | 10 | Secret skin bundle and the ultimate earned hangar transformation | Duplicate refund reaches 20%. Playtime progress runs 10% faster. Free streak save every seven days. |
@@ -70,9 +73,9 @@ The rainbow is static. Before release check the fold feed, winners and results a
 
 ## Prestige review and ownership
 
-Use the existing menu-only level-50 rule. No action while a refold payout is pending. Show the affected item count and names, the fallback for unavailable saved builds and the next rank's gains. Return to level 1 with zero XP. Preserve Paper, purchased entitlements, looks, boosts, passes, trophy history and lifetime statistics. Paper equipment must be bought again. Preserve template names and the player's earned slots. Make the level skip separate from the purchase of a part.
+Use the existing menu-only level-50 rule. No action while a refold payout is pending. Show the affected item count and names, the fallback for unavailable saved builds and the next rank's gains. Return to level 1 with zero XP. Preserve Paper, purchased entitlements, looks, boosts, passes, trophy history and lifetime statistics. Paper equipment must be bought again unless protected. Preserve template names and all five slots. Make the level skip separate from the purchase of a part.
 
-The Robux price buys permanent ownership. After a disclosed reset the item is locked until its normal level, then becomes usable for free. A repeat early unlock can charge only for the skip. No second charge for ownership. Preview the new rule beside the buy action before Roblox's dialog, even on a direct fold offer. Claude's beta task is BETA-ROADMAP section 1b item 14 on main. The earlier "skip levels" wording did not promise a future re-lock. Keep the earlier exception in the trial until receipt history, warning coverage and the transition date are checked with Alan. Never take an item away to fix missing history.
+The Robux price buys permanent ownership. Unless protected by a token, after a disclosed reset the item is locked until its normal level, then becomes usable for free. A repeat early unlock can charge only for the skip. No second charge for ownership. Preview the new rule beside the buy action before Roblox's dialog, even on a direct fold offer. Claude's beta task is BETA-ROADMAP section 1b item 14 on main. The earlier "skip levels" wording did not promise a future re-lock. Keep the earlier exception in the trial until receipt history, warning coverage and the transition date are checked with Alan. Never take an item away to fix missing history.
 
 ## Economy trial and beta review
 

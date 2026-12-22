@@ -1,0 +1,16 @@
+# Permanent Prestige unlocks | December 22, 2026
+
+## Scope
+
+[Rules and entry points](../../future/update-one/PRESTIGE-PLAN.md#permanent-unlock-tokens). Only the existing local ThreeMaps place. Inventory and test currency were disposable. First Fold and live receipts were left alone.
+
+## Play checks
+
+- On a level 9 trial, bought Swept Wings, Split Tail and Balloon Booster with test Paper. The early Prestige hold awarded one Part token. The ceremony linked to Tokens. Cancel left the balance alone. The server rejected an unpurchased item, a category mismatch, a malformed ID and a stale request. Spent one token on Swept Wings without changing the Paper balance. The fifth loadout accepted those wings at level 1 and kept them equipped after another Prestige.
+- [Checks](../../future/update-one/Checks.luau) ran in Edit and on Play startup. [PerkChecks](../../future/update-one/PerkChecks.luau) passed in the Studio server on separate records while the level pilot was at the menu. Covered all ranks, the single Gear limit, purchased boosts, a recorded paid weapon, retry safety, no sixth slot, unchanged Range, recovery of a saved build and an explicit replacement. Replaced the pass record, copied the test profile and attached to another mock service. No live server handoff or permanent writes.
+- All 62 [navigation checks](../../future/update-one/NavigationChecks.luau), 420 album combinations and weather reward checks passed. The first layout had seams across item names. The final layout uses separate cards and the existing unlock viewer. Checked parts, weapons, second page and confirmation in desktop Play. Checked the two categories and confirmation on a phone-sized sheet. Restored desktop scale. No physical phone or controller check.
+- The review pilot used the temporary extra Paper test account, eleven simulated purchases and seven trial Prestiges. Both token balances were available for Alan at handoff. Stopping Play discards the account.
+
+## Release limits
+
+Verify migration with authoritative purchase history and persistent cross-server retries. The pre-beta comparison still needs the separate refresh described in the [journal review](2026-12-22-pilot-journal.md). The saved script comparison against the pre-token ThreeMaps file changed exactly the nine intended modules. Registered asset check passed without new uploads.

@@ -2,9 +2,11 @@
 
 ## Since Alan last checked
 
-- [Pilot journal](../docs/playtests/2026-12-22-pilot-journal.md) in ThreeMaps uses only existing game pictures. Alan to judge Titles, Album goals and Prestige.
+- [Prestige tokens](../docs/playtests/2026-12-22-prestige-tokens.md) are ready for Alan in ThreeMaps. Test Keep, Cancel and Use token. No permanent beta data.
 
-- [Weather survival and career titles](../docs/playtests/2026-12-21-weather-album.md#continuous-flight-and-title-cards) are updated in ThreeMaps. Landing ends the current attempt. The six titles retain future decoration credit. [Prestige tokens](../future/update-one/PRESTIGE-PLAN.md#permanent-unlock-tokens) are still planned.
+- [Pilot journal](../docs/playtests/2026-12-22-pilot-journal.md) in ThreeMaps uses only existing game pictures. Alan approved the updated pages and Captured Pieces preview.
+
+- [Weather survival and career titles](../docs/playtests/2026-12-21-weather-album.md#continuous-flight-and-title-cards) are updated in ThreeMaps. Landing ends the current attempt. The six titles retain future decoration credit.
 - [Weather rewards](../future/update-one/album/weather/README.md) use approved Roblox art in ThreeMaps. [Fresh Play checks](../docs/playtests/2026-12-21-weather-album.md) passed with the preview files removed.
 
 - [Career previews](../docs/playtests/2026-12-21-career-previews.md) are in the achievement journal. Review Paper Slicer and Master Shredder. The next pre-beta sync needs the newer mouse, camera, flight and test-account payout fixes.

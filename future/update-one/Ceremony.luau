@@ -137,10 +137,16 @@ return function(parent,state,go,word,strip,note,preview)
     caption("+"..totals.xp.."%",805,261,313,103,87)
     caption((n==5 and "Prestige 5   /   " or "")..medal.label(n).."   /   "..ladder.rows[n].label,67,466,1036,62,48)
     local info=if preview then "Ceremony preview   /   No progress changed"
+        elseif ladder.tokens[n]=="part" then "Part token earned! Choose now or save it for later."
+        elseif ladder.tokens[n]=="gear" then "Gear token earned! Your one permanent gear choice."
         elseif n==10 then "One last climb to level 50. Your rainbow frame is permanent."
         else "Back at level 1   /   Your Paper and looks are safe"
     caption(info,64,536,1042,58,42)
-    strip(parent,"View rewards",1044,852,540,106,"green",function() go(3,n) end)
+    if state.flight and not preview and ladder.tokens[n] then
+        strip(parent,"View tokens",1044,852,540,106,"green",function() go(11,{kind=ladder.tokens[n]}) end)
+    else
+        strip(parent,"View rewards",1044,852,540,106,"green",function() go(3,n) end)
+    end
     strip(parent,"My profile",346,852,510,106,"blue",function() go(1) end)
     if reduced then sound("purchase",1.35,1) return end
     local function later(dt,fn)

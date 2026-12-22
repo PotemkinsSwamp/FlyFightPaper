@@ -237,7 +237,15 @@ def career_pages(raw):
         name=short(dest)
         if name in pages:
             updated=pages[name]
-        elif name in ('trial/Achievements','trial/PilotCollection','client/AwardBoard',
+        elif name=='server/ProfileService':
+            # A deliberate save supersedes a shelved recipe, even if the
+            # player explicitly saved the temporary starter configuration.
+            before='Benefits.advance(data)\n Awards.credit(data,op,result)'
+            after='Benefits.advance(data,op)\n Awards.credit(data,op,result)'
+            updated=entry.text if after in entry.text else one(entry.text,before,after)
+        elif name in ('trial/Progress','trial/Ladder','trial/Checks','trial/FlightEconomy',
+                    'trial/FlightProgress','client/Ceremony',
+                    'trial/Achievements','trial/PilotCollection','client/AwardBoard',
                     'client/AwardNotice','client/RewardScene','client/PilotCard','client/PilotAlbum'):
             updated=clean((HERE.parent/(name.split('/')[-1]+'.luau')).read_text(encoding='utf8'))
             if name in ('client/PilotCard','client/PilotAlbum'):

@@ -6,12 +6,41 @@ return function()
     for rank=1,P.max do
         local t=ladder.totals(rank)
         assert(t.paper==rank*1.5 and t.xp==rank*2 and t.refund==5+3*(rank//2))
-        assert(t.slots==math.min(6,3+(rank+1)//2))
+        assert(t.slots==5 and not ladder.lock(5,rank))
+        assert(ladder.tokenCount(rank,"part")==math.min(3,(rank+1)//2))
+        assert(ladder.tokenCount(rank,"gear")==(rank>=7 and 1 or 0))
         assert(t.rerolls==(rank<3 and 0 or rank<7 and 1 or 2))
         assert(t.free==P.gift(rank).free_save_days and t.back==P.gift(rank).back_days)
         assert(t.playtime==rank//5*5 and t.upgraded==(rank>=9))
         assert(#ladder.changes(rank)>0 and #ladder.changes(rank)<=3)
     end
+    local empty=P.new()
+    assert(P.wallet(empty).part==0 and #P.wallet(empty).items==0)
+    empty.ownership.nose_2=true
+    empty.ownership.boost_band=true
+    empty.ownership.pencil=true
+    empty.ownership.crayon=true
+    empty.presets[1].loadout.nose="nose_2"
+    assert(not P.spend(empty,"part","nose_2"))
+    local first=assert(P.prestige(empty,false,true))
+    assert(P.wallet(first).part==1 and not first.ownership.nose_2)
+    assert(not P.spend(first,"part","wings_3") and not P.spend(first,"part","pencil"))
+    assert(not P.spend(first,"part","body_standard") and not P.spend(first,"gear","pellet"))
+    assert(P.spend(first,"part","nose_2") and first.presets[1].loadout.nose=="nose_2")
+    assert(not P.spend(first,"part","nose_2") and not P.spend(first,"part","boost_band"))
+    for rank=2,10 do
+        first=assert(P.prestige(first,false,true))
+        assert(first.ownership.nose_2 and first.presets[1].loadout.nose=="nose_2")
+        if rank<7 then assert(not P.spend(first,"gear","pencil"))
+        elseif rank==7 then
+            assert(not P.spend(first,"gear","boost_band") and not P.spend(first,"gear","staple"))
+            assert(P.spend(first,"gear","pencil"))
+        end
+        if rank>=7 then assert(first.ownership.pencil and not P.spend(first,"gear","crayon")) end
+    end
+    assert(P.wallet(first).part==2 and P.wallet(first).gear==0)
+    assert(P.spend(first,"part","boost_band") and first.ownership.boost_band)
+    assert(not P.spend(first,"part","nose_2") and P.wallet(first).part==1)
     local refunds={280,280,448,448,616,616,784,784,952,952,1120}
     for n=0,10 do
         local test=ladder.example(n)

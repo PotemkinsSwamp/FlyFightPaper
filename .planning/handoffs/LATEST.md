@@ -1,6 +1,8 @@
 # Latest FlyFightPaper handoffs
 
-START HERE for [Pilot journal in FlightTest](handoff-2026-12-22-update-one-lane-pilot-journal.md).
+START HERE for [Permanent Prestige unlocks](handoff-2026-12-22-update-one-lane-prestige-tokens.md).
+
+Previous [Pilot journal in FlightTest](handoff-2026-12-22-update-one-lane-pilot-journal.md).
 
 Previous [Weather album in FlightTest](handoff-2026-12-21-update-one-lane-weather-album.md).
 

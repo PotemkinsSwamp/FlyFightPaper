@@ -6,7 +6,7 @@ local Ladder=require(root.Trial.Ladder)
 local P=require(root.Trial.Progress)
 local color=Color3.fromHex
 local navy,blue,green,cream,gold=color("193861"),color("214770"),color("10583C"),color("FFF8E8"),color("FFDF68")
-local ids={plane=A.mainmenu.plane,trail=A.shop.sparkle,gift=A.shop.iconGiftBox,smile=A.mainmenu.smiley,star=A.shop.iconPassStar}
+local ids={gear=A.weapons.pencil,plane=A.mainmenu.plane,trail=A.shop.sparkle,gift=A.shop.iconGiftBox,smile=A.mainmenu.smiley,star=A.shop.iconPassStar}
 local J={blue=navy,green=green}
 local B={Journal=J}
 local Torn=require(script.Parent.TornPaper)
@@ -238,6 +238,111 @@ function J.top(p,go,text)
     fit(p,"Foil count",A.results.goldStar,1354,99,60,58,-10)
     ink(p,text,1419,95,313,70,38,navy)
 end
+local function tokenName(kind)
+    return kind=="gear" and "Gear" or "Part"
+end
+local function tokenArt(p,kind,x,y,d)
+    local tint=kind=="gear" and color("FFE990") or color("9EDAFD")
+    fit(p,"Token",A.shop.circlePale,x-d/2,y-d/2,d,d).ImageColor3=tint
+    fit(p,"Token mark",kind=="gear" and A.weapons.pencil or A.mainmenu.plane,
+        x-d*.38,y-d*.38,d*.76,d*.76,-8)
+end
+
+function B.tokens(p,state,page,go,choose,spend)
+    local wallet=state.tokens
+    local kind=page.kind or "part"
+    local balance=wallet[kind]
+    local items={}
+    local picked
+    for _,item in wallet.items do
+        if item.kind==kind then
+            table.insert(items,item)
+            if page.id==item.id then picked=item end
+        end
+    end
+    local pages=math.max(1,math.ceil(#items/4))
+    local index=math.clamp(page.index or 1,1,pages)
+    local function turn(what,n,id)
+        choose({kind=what,index=n,id=id})
+    end
+    J.button(p,"Back to board",191,102,342,90,"red",function() go(3) end)
+    loud(p,"Permanent unlocks",553,91,816,118,72,navy)
+    J.button(p,"My profile",1411,102,304,90,"red",function() go(1) end)
+    local catalog=require(root.Shared.Catalog).new(require(root.Generated.Catalog),require(root.Generated.Gameplay))
+    local function picture(parent,item,x,y,w,h)
+        local _,turn=require(script.Parent.UnlockMoment).view(parent,{kind=item.slot,part=catalog:get(item.id)},x,y,w,h)
+        turn(.63,-.55,nil,.84)
+    end
+    local key=tokenName(kind)
+    if picked and not picked.kept and balance>0 then
+        local c=J.panel(p,"ConfirmChoice",375,233,1170,531,kind=="part" and 1 or 2)
+        picture(c,picked,451,26,268,148)
+        loud(c,"Keep "..picked.name.."?",56,169,1058,95,65,navy)
+        ink(c,"Use 1 "..key.." token. You will have "..(balance-1).." left.",62,269,1046,60,44)
+        ink(c,"Use it at level 1 after every Prestige.",62,331,1046,56,39,green)
+        ink(c,picked.paid and "Your purchase stays yours. The level lock goes away."
+            or "You will never need to buy it again.",62,387,1046,50,36,green)
+        ink(c,"This choice is permanent. You cannot switch items.",62,448,1046,52,37,color("963C29"))
+        J.button(p,"Cancel",426,801,374,122,"red",function() turn(kind,index) end)
+        J.button(p,"Use token",1005,794,468,143,"green",function() spend(kind,picked.id) end)
+        return
+    end
+    for i,k in {"part","gear"} do
+        local x=405+(i-1)*584
+        tokenArt(p,k,x+42,280,89)
+        local name=tokenName(k).." tokens   "..wallet[k].." left"
+        local b=J.button(p,name,x+91,210,411,144,k==kind and "yellow" or "green",function() turn(k,1) end)
+        b.Name=k=="part" and "Part tokens" or "Gear tokens"
+        if k~=kind then b.ImageColor3=color("E2E0CA") end
+    end
+    local blocked=game.Players.LocalPlayer:GetAttribute("DevAll") or game.Players.LocalPlayer:GetAttribute("InMatch")
+    local hint=if kind=="gear" then "One gear token at Prestige 7. Choose a weapon you bought."
+        else "Earn a part token at Prestige 1, 3 and 5. Choose a part or booster you bought."
+    ink(p,hint,209,344,1502,62,40,navy)
+    if #items==0 then
+        local c=J.panel(p,"Empty",547,425,826,331,kind=="gear" and 2 or 1)
+        tokenArt(c,kind,413,78,97)
+        loud(c,kind=="gear" and "No gear to keep yet" or "No parts to keep yet",41,132,744,68,50,navy)
+        ink(c,"Buy an item in the hangar first.",52,206,722,53,39)
+        ink(c,"You can save tokens for later.",52,256,722,48,34,green)
+    else
+        local amount=math.min(4,#items-(index-1)*4)
+        for n=1,amount do
+            local item=items[(index-1)*4+n]
+            local x=960+(n-(amount+1)*.5)*389-183
+            local available=not blocked and not item.kept and balance>0
+            local card=J.panel(p,"Choice_"..item.id,x,421,366,343,item.kept and 3 or (kind=="gear" and 2 or 1),
+                item.kept and color("E3FFE8") or nil,n%2==1 and -.65 or .6)
+            picture(card,item,64,22,238,120)
+            loud(card,item.name,28,141,310,56,41,navy)
+            local slot=({body="Body",wings="Wings",nose="Nose",tail="Tail",boost="Boost",weapons="Gear"})[item.slot]
+            ink(card,slot.."   /   Level "..item.level,27,201,312,42,32,blue)
+            if item.kept then
+                J.check(card,282,31,52)
+                ink(card,"Unlocked forever",28,253,310,52,35,green)
+            elseif available then
+                local b=J.button(card,"Keep",70,241,226,84,"green",function() turn(kind,index,item.id) end)
+                b.Name="Keep_"..item.id
+            else
+                ink(card,"Purchased",28,253,310,54,36,blue)
+            end
+        end
+    end
+    local footer=page.message or (if blocked then "Use your level account outside a match to spend tokens."
+        elseif balance==0 then "Permanent unlocks survive every Prestige."
+        else "Keep an item through every Prestige, with no level gate or Paper cost.")
+    ink(p,footer,205,781,1510,64,38,page.message and green or navy)
+    if index>1 then J.button(p,"Previous",246,855,328,102,"yellow",function() turn(kind,index-1) end) end
+    if pages>1 then
+        ink(p,"Page "..index.." of "..pages,622,868,676,71,41,blue)
+    elseif wallet.saved>0 then
+        ink(p,"Saved builds waiting for parts   "..wallet.saved,432,865,1056,65,38,blue)
+    else
+        J.button(p,"My perks",792,851,336,108,"yellow",function() go(3,0) end)
+    end
+    if index<pages then J.button(p,"Next",1350,855,328,102,"yellow",function() turn(kind,index+1) end) end
+end
+
 function B.draw(parent,state,selected,go,word,strip,note,exampleRank)
     word,strip,note=J.word,J.button,J.note
     local rank=state.prestige
@@ -293,8 +398,14 @@ function B.draw(parent,state,selected,go,word,strip,note,exampleRank)
         label(left,r.name,45,37,622,75,63)
         local medal=frame(left,"Frame sample",246,113,220,220)
         Medal.draw(medal,state.level,n,1)
-        label(left,Medal.label(n),39,375,634,53,44)
-        label(left,r.detail,39,433,634,61,42,blue)
+        label(left,Medal.label(n),39,351,634,53,44)
+        if Ladder.tokens[n] and state.tokens and state.flight then
+            local kind=Ladder.tokens[n]
+            local b=J.button(left,kind=="gear" and "Gear tokens" or "Part tokens",190,425,314,95,"green",function() go(11,{kind=kind}) end)
+            b.Name="View tokens"
+        else
+            label(left,r.detail,39,433,634,61,42,blue)
+        end
         local right=J.panel(parent,"Benefits",914,264,814,536,1)
         label(right,"New at Prestige "..n,62,44,707,60,54,green)
         local gains=Ladder.changes(n)
@@ -319,7 +430,13 @@ function B.draw(parent,state,selected,go,word,strip,note,exampleRank)
 
     J.top(parent,go,"Level "..state.level.."   ·   Prestige "..rank)
     J.header(frame(parent,"Heading",167,134,1586,126),"Pilot milestones","Prestige rewards",0)
-    J.sketch(parent,1580,195,88,2)
+    if state.tokens and state.flight then
+        local amount=state.tokens.gear+state.tokens.part
+        local button=J.button(parent,"Tokens ("..amount..")",1434,169,295,104,"green",function()
+            go(11,{kind=state.tokens.part==0 and state.tokens.gear>0 and "gear" or "part"})
+        end)
+        button.Name="Tokens"
+    end
     local mid=532
     local function center(n) return 313+(n-1)*145 end
     local path=frame(parent,"Progression",center(1),mid-11,9*145,22,navy)
@@ -341,7 +458,10 @@ function B.draw(parent,state,selected,go,word,strip,note,exampleRank)
         J.disk(card,ids[r.art],w/2,59,91)
         if earned then J.check(card,w-51,22,33)
         elseif current then ink(card,"Next",w-77,19,64,38,29,color("774212")) end
-        local labelText=({[5]="Matching trail",[7]="Mystery prize",[9]="Mystery prize",[10]="Secret set"})[n] or r.label
+        local labelText=({[9]="Mystery prize",[10]="Secret set"})[n] or r.label
+        if Ladder.tokens[n]=="part" then
+            tokenArt(card,"part",195,73,55)
+        end
         ink(card,labelText,16,103,w-32,46,32)
         click(parent,"Reward "..n,x-w/2,y,w,h,function() go(3,n) end).ZIndex=4
         local d=if n>=7 then (n==10 and 122 or 109) else 125

@@ -25,7 +25,7 @@ local function extract(p,t)
     for _,key in {"paperMilli","earnedPaperMilli","purchasedPaperMilli","xpMilli","prestige","ownership","presets","refolds"} do
         v[key]=p[key]
     end
-    for _,key in {"paid","rewards","earned","early","lastGift","lastLevels","last"} do v[key]=t[key] end
+    for _,key in {"tokens","paid","rewards","earned","early","lastGift","lastLevels","last"} do v[key]=t[key] end
     for key in v.statistics do v.statistics[key]=p.statistics[key] or t.extra[key] or 0 end
     return v
 end
@@ -47,11 +47,17 @@ function E.describe(p)
 end
 -- Called inside the existing operation transaction before profile validation.
 -- The level cursor and chest stock commit with the XP, even on multi-level gains.
-function E.advance(p)
+function E.advance(p,op)
     -- A pre-beta record has no level-reward cursor until the pilot joins the trial.
     local t=ledger(p)
     if not t then return end
-    if P.level(p)<=t.rewards.through then return end
+    if op and op.kind=="preset" and t.tokens then t.tokens.builds[tostring(op.slot)]=nil end
+    if P.level(p)<=t.rewards.through then
+        if t.tokens and next(t.tokens.builds) and op and (op.kind=="equipmentPurchase" or op.kind=="partUnlock" or op.kind=="receipt" or op.kind=="starterPack") then
+            P.refresh(extract(p,t))
+        end
+        return
+    end
     local view=extract(p,t)
     local prev=table.clone(t.rewards.chests)
     P.advance(view,t.rewards.through,gifts)
@@ -62,13 +68,16 @@ function E.advance(p)
     p.paperMilli,p.earnedPaperMilli=view.paperMilli,view.earnedPaperMilli
 end
 function E.seed(p)
-    -- Extend the playable copy once. A saved five-slot build and the Range stay intact.
-    if p.presets and #p.presets==5 then
-        local catalog=require(root.Shared.Catalog).new(require(root.Generated.Catalog),require(root.Generated.Gameplay))
-        p.presets[6]={name="Loadout 6",loadout=catalog:starterLoadout()}
-    end
     local initial=not ledger(p)
     local t=ensure(p)
+    -- Preserve an old vault-only sixth build for migration without changing
+    -- any of the five beta builds or the separate Range presets.
+    if p.presets[6] then
+        t.archivedSixth=table.remove(p.presets,6)
+    end
+    local view=extract(p,t)
+    P.refresh(view)
+    t.tokens=view.tokens
     if initial then
         -- The test starts at level 9. Pay the eight completed rows once.
         t.rewards.through=1
@@ -161,13 +170,18 @@ function E.apply(p,op)
         or game.PlaceId~=0 or op.rev~=t.revision or player:GetAttribute("DevAll") then
         return nil,"trial_unavailable"
     end
-    if op.mode=="hold" then
+    if op.mode=="part" or op.mode=="gear" then
+        local view=extract(p,t)
+        if op.rank~=p.prestige or not P.spend(view,op.mode,op.item) then return nil,"invalid_token" end
+        t.tokens=view.tokens
+    elseif op.mode=="hold" then
         if p.prestige~=op.rank or op.early~=(P.level(p)<P.cap) then return nil,"review_again" end
         local result,err=P.prestige(extract(p,t),false,op.early)
         if not result then return nil,err end
         p.prestige,p.presets,p.xpMilli,p.ownership=result.prestige,result.presets,result.xpMilli,result.ownership
         p.unlocksSeen=1
         t.rewards,t.early,t.earned=result.rewards,result.early,result.earned
+        t.tokens=result.tokens
         t.last,t.lastGift,t.lastLevels=nil,0,0
         -- Shorten an outstanding wait on the milestone that changes its length.
         local old=Ladder.totals(op.rank).free
