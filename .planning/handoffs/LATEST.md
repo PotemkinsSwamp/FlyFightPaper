@@ -6,8 +6,8 @@
 
 ★ START HERE (marketing): the approach to getting players waits on Alan. TikTok and Moments are read and seven TikTok creators picked by real views ([page](../../docs/research/TIKTOK-AND-MOMENTS-2026-12-16.md)). Next: his answer on one "In this Roblox game you..." rough from film we have, script first. The three clips are final; Street Race goes on the page with its own song, uploaded by him once the game is public. Holds: uploads, posting or sending, money, other downloads, main-place saves.
 
-★ START HERE (Steam): [the hangar's things answer the mouse, in Alan's copy](handoff-2026-12-22-0221-steam-lane-hangar-things-answer-the-mouse.md). Next: his word on the mechanic, chest, clipboard and goals board; then a speed reading on a quiet PC. Holds: money, accounts, publishing, other downloads, the Roblox game and place, a window on his screen, Windows' protections, any change to the fog's look.
-Previous (Steam): [Alan's notes from his first play with Update 1 are mended](handoff-2026-12-22-0135-steam-lane-his-play-notes-mended.md)
+★ START HERE (Steam): [the hangar's clipboard is quiet and the goals board lights up whole, in Alan's copy](handoff-2026-12-22-0245-steam-lane-clipboard-quiet-goals-board-whole.md). Next: his next notes; then a speed reading on a quiet PC. Holds: money, accounts, publishing, other downloads, the Roblox game and place, a window on his screen, Windows' protections, any change to the fog's look.
+Previous (Steam): [the hangar's things answer the mouse](handoff-2026-12-22-0221-steam-lane-hangar-things-answer-the-mouse.md)
 
 Previous (marketing): [three clips final, page music next](handoff-2026-12-16-1525-marketing-lane-three-clips-final-page-music-next.md)
 

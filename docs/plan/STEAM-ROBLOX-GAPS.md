@@ -41,6 +41,7 @@ Roblox's tricks in the maps: painted fog sheets, snow that changed in one step, 
 shadows painted on ([ruling](../decisions/2026-12-15-steam-maps-and-models-before-menus.md)).
 
 ## Different on purpose
+- **The hangar's clipboard** only shows the plane's stats; on Roblox it also opens the Pit stop sheet (Alan, 2026-12-22).
 - **The boost** (2026-12-22): the wider view in a tenth of a second instead of over half a second, and a warp at the picture's edges that
   fades. Roblox has neither.
 - **Streaks behind shots** grow from the gun, and the skins with shots of their own have one in their colours; on Roblox they start where the

@@ -25,4 +25,11 @@ screen. They had never worked on Steam. **Now (build 385):** when nothing on the
 room under the pointer. The goals board, the clipboard, the treasure chest, the mark over it, the mechanic and his sign all light up under
 the pointer and open their sheet; while a sheet is open nothing behind it answers. His light no longer shines through the sign's words.
 
+## And the next (build 385)
+"Everything is interactable. One thing too much, apparently."
+- **The clipboard with the plane's stats** is "not supposed to be interactable because it brings up the same menu as the mechanic". It only
+  shows them now (build 386). On Roblox it still opens the Pit stop sheet, since [the click check](2026-12-20-alan-on-his-phone.md): asked him.
+- **A split down the goals board** when the pointer is on it: the light shone through the far half of the papers. It is painted under them now.
+- The clipboard's Health and Lift are the plane's at its best, not what is left of them: "I guess that works better". Kept.
+
 Back to [playtests](README.md)
