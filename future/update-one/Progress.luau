@@ -72,7 +72,7 @@ local function balance(p,kind)
             if used==kind then available-=1 end
         end
     end
-    return available
+    return math.max(0,available)
 end
 
 -- Preserve the exact original recipe. A replacement saved by the pilot
@@ -118,18 +118,63 @@ function Progress.spend(p,kind,id)
     end
     local log=history(p)
     log.seen[id]=true
+    log.direct=log.direct or {}
+    if p.ownership[id]==true then log.direct[id]=true end
     log.kept[id]=kind
     restore(p)
     return true
 end
+-- Quoting a reset and committing it use the same rules. A purchase on this
+-- climb remains usable. A token never buys the item a second time.
+local function retained(p,id,level)
+    return (p.tokens.direct and p.tokens.direct[id]==true) or p.paid[id]=="legacy"
+        or (p.paid[id]=="new" and level>=catalog:get(id).min_level)
+end
+local function afterReset(p)
+    local level=Progress.level(p)
+    local owned=table.clone(p.ownership)
+    for id in p.tokens.kept do
+        if not retained(p,id,level) then owned[id]=nil end
+    end
+    local parked={}
+    for i,slot in p.presets do
+        if not catalog:validateLoadout(slot.loadout,owned,level) then table.insert(parked,i) end
+    end
+    return owned,parked
+end
+function Progress.respec(p)
+    local log=p.tokens
+    if not log or not next(log.kept) then return false,"no_tokens_spent" end
+    if p.refolds and next(p.refolds) then return false,"refold_pending" end
+    local cost=Ladder.respecPaper*1000
+    if p.paperMilli<cost then return false,"insufficient_paper" end
+    local owned,parked=afterReset(p)
+    for _,i in parked do
+        local slot=p.presets[i]
+        local temporary=catalog:starterLoadout()
+        log.builds[tostring(i)]={original=copy(slot.loadout),temporary=copy(temporary)}
+        slot.loadout=temporary
+    end
+    p.paperMilli-=cost
+    p.ownership=owned
+    log.kept={}
+    log.direct={}
+    return true
+end
 function Progress.wallet(p)
-    local wallet={part=balance(p,"part"),gear=balance(p,"gear"),items={},saved=0}
+    local wallet={part=balance(p,"part"),gear=balance(p,"gear"),items={},saved=0,parked={},used=0,
+        pending=p.refolds~=nil and next(p.refolds)~=nil}
+    local after
+    if p.tokens and next(p.tokens.kept) then
+        after,wallet.parked=afterReset(p)
+    end
     for id,kind in categories do
         local entry=catalog:get(id)
         local kept=p.tokens and p.tokens.kept[id]~=nil or false
+        if kept then wallet.used+=1 end
         if eligible(p,id) or kept then
             table.insert(wallet.items,{id=id,kind=kind,name=entry.name,level=entry.min_level,
-                kept=kept,paid=p.paid[id]~=nil,
+                kept=kept,paid=p.paid[id]~=nil,stays=kept and after[id]==true,
                 slot=entry.slot or (entry.boost_seconds and "boost" or "weapons")})
         end
     end
@@ -215,6 +260,7 @@ function Progress.prestige(before,inMatch,early)
     -- never advances the level ledger and cannot return a playable capped state.
     local candidate=copy(before)
     remember(candidate)
+    candidate.tokens.direct={} -- A new climb ends ordinary access to Paper purchases.
     if early then
         if Progress.level(before)>=Progress.cap then return nil,"already_free" end
         candidate.xpMilli=Progress.threshold(Progress.cap)

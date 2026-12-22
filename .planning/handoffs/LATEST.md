@@ -1,6 +1,8 @@
 # Latest FlyFightPaper handoffs
 
-START HERE for [Permanent Prestige unlocks](handoff-2026-12-22-update-one-lane-prestige-tokens.md).
+START HERE for [Prestige token respec](handoff-2026-12-22-update-one-lane-token-respec.md).
+
+Previous [Permanent Prestige unlocks](handoff-2026-12-22-update-one-lane-prestige-tokens.md).
 
 Previous [Pilot journal in FlightTest](handoff-2026-12-22-update-one-lane-pilot-journal.md).
 

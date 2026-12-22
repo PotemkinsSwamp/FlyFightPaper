@@ -14,3 +14,9 @@
 ## Release limits
 
 Verify migration with authoritative purchase history and persistent cross-server retries. The pre-beta comparison still needs the separate refresh described in the [journal review](2026-12-22-pilot-journal.md). The saved script comparison against the pre-token ThreeMaps file changed exactly the nine intended modules. Registered asset check passed without new uploads.
+
+## Full token respec
+
+The second pass moved Gear to rank 5 and the last Part token to rank 7. Checks and PerkChecks passed, including the exact price, insufficient balance by one thousandth of a Paper, an empty selection, a pending refold, retries, an item bought during this climb, a paid weapon from a previous climb and old build recovery.
+
+In the saved, muted ThreeMaps trial, the temporary account bought eleven items with test Paper. The fifth reset had two Part tokens and one Gear token. At rank 7 the pilot protected Delta Wings, Compact Nose, Twin Bottle Rockets and Pencil Launcher. Loadout 5 used Delta Wings at level 1. The review listed the four items and slot 5. Checked desktop and simulated phone, then restored the desktop scale. Cancel left the amount and revision unchanged. Confirm took 30,430 Paper to 20,430, returned three Part tokens and one Gear token and parked the original loadout behind a starter build. A stale repeat did not charge again. No live currency or persistent account.

@@ -49,8 +49,10 @@ return function()
                 assert(holder.Data==p)
             else
                 assert(reply.status=="ok",tostring(reply.code))
-                assert(holder.Data.paperMilli==p.paperMilli and holder.Data.extensions.flightTest.revision==t.revision+1)
+                local cost=if kind=="respec" then 10000000 else 0
+                assert(holder.Data.paperMilli==p.paperMilli-cost and holder.Data.extensions.flightTest.revision==t.revision+1)
                 assert(service:apply(account,request).replayed)
+                assert(holder.Data.paperMilli==p.paperMilli-cost)
             end
         end
         apply("hold")
@@ -65,16 +67,21 @@ return function()
         assert(service:apply(account,save).status=="ok")
         for n=2,7 do
             apply("hold")
-            if n<7 then apply("gear","crayon","invalid_token") end
+            if n<5 then apply("gear","crayon","invalid_token") end
+            if n==5 then
+                local wallet=flight.describe(holder.Data).tokens
+                assert(wallet.gear==1 and wallet.part==1)
+                apply("gear","pencil")
+                apply("gear","crayon","invalid_token")
+            end
         end
         local s=flight.describe(holder.Data)
-        assert(s.tokens.part==2 and s.tokens.gear==1)
+        assert(s.tokens.part==2 and s.tokens.gear==0)
         apply("part","wings_1","invalid_token")
         apply("part","boost_band")
         apply("part","tail_1")
         assert(holder.Data.presets[3].loadout.tail=="tail_0" and holder.Data.presets[3].name=="My change")
         apply("gear","boost_band","invalid_token")
-        apply("gear","pencil")
         assert(holder.Data.ownership.pencil and not holder.Data.ownership.crayon)
         holder.Data.extensions.flightPass=nil
         require(root.Trial.FlightPass).logForMatch(holder.Data,os.time())
@@ -88,6 +95,24 @@ return function()
         assert(holder.Data.ownership.pencil and holder.Data.ownership.boost_band)
         assert(holder.Data.presets[5].loadout.wings=="wings_1" and #holder.Data.presets==5)
         assert(schema.validate(holder.Data,catalog))
+        local before=holder.Data
+        before.paperMilli=9999999
+        apply("respec",nil,"insufficient_paper")
+        assert(before.paperMilli==9999999 and before.ownership.wings_1)
+        before.paperMilli=10000000
+        assert(final.tokens.used==4 and final.tokens.parked[1]==5)
+        apply("respec")
+        assert(holder.Data.paperMilli==0 and holder.Data.prestige==10 and progress.level(holder.Data)==1)
+        local reset=flight.describe(holder.Data)
+        assert(reset.tokens.used==0 and reset.tokens.part==3 and reset.tokens.gear==1)
+        assert(not holder.Data.ownership.pencil and not holder.Data.ownership.wings_1)
+        assert(holder.Data.presets[5].loadout.wings=="wings_0")
+        apply("respec",nil,"no_tokens_spent")
+        apply("gear","crayon")
+        apply("gear","pencil","invalid_token")
+        apply("part","wings_1")
+        assert(holder.Data.presets[5].loadout.wings=="wings_1" and holder.Data.ownership.crayon)
+        assert(holder.Data.paperMilli==0 and schema.validate(holder.Data,catalog))
     end
     for n=0,10 do
         local service=profiles.new({mock=true,catalog=catalog,unix=function() return now end,random=function() return 1 end})

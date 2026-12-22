@@ -273,6 +273,43 @@ function B.tokens(p,state,page,go,choose,spend)
         local _,turn=require(script.Parent.UnlockMoment).view(parent,{kind=item.slot,part=catalog:get(item.id)},x,y,w,h)
         turn(.63,-.55,nil,.84)
     end
+    local blocked=game.Players.LocalPlayer:GetAttribute("DevAll") or game.Players.LocalPlayer:GetAttribute("InMatch")
+    if page.reset then
+        local cost=Ladder.respecPaper
+        local canPay=state.paper>=cost
+        local left=J.panel(p,"ReturnTokens",212,240,755,525,2)
+        local right=J.panel(p,"ResetCost",996,240,713,525,1)
+        local part,gear=0,0
+        loud(left,"Remove protection",42,26,671,82,54,navy)
+        for _,item in wallet.items do
+            if not item.kept then continue end
+            local y=121+94*(part+gear)
+            if item.kind=="gear" then gear+=1 else part+=1 end
+            picture(left,item,45,y,101,76)
+            ink(left,item.name,166,y,542,42,35,navy,Enum.TextXAlignment.Left)
+            local status=if item.stays then "Still usable this climb"
+                elseif item.paid then "Free again at level "..item.level
+                else "Relocks until bought or protected again"
+            ink(left,status,166,y+43,535,39,29,item.stays and green or color("933720"),Enum.TextXAlignment.Left)
+        end
+        loud(right,"Reset all tokens?",40,30,633,75,54,navy)
+        ink(right,"Return "..part.." Part and "..gear.." Gear",29,116,655,63,43,green)
+        ink(right,"Keep your level, Prestige and purchases.",30,184,653,50,36)
+        local count=#wallet.parked
+        local line=if count==0 then "All saved planes stay ready."
+            else "Starter replacement in slot"..(count>1 and "s " or " ")..table.concat(wallet.parked,", ")
+        ink(right,line,30,245,653,52,36,count>0 and color("933720") or green)
+        ink(right,"Cost   "..UI.commas(cost).." Paper",44,318,625,74,48,navy)
+        local amount=if canPay then UI.commas(state.paper-cost).." Paper left" else "Need "..UI.commas(cost-state.paper).." more Paper"
+        ink(right,amount,50,405,613,64,40,canPay and green or color("933720"))
+        J.button(p,"Cancel",363,801,382,125,"red",function() turn(kind,index) end)
+        if canPay and not wallet.pending and not blocked and wallet.used>0 then
+            J.button(p,"Pay "..UI.commas(cost).." Paper",957,790,640,157,"green",function() spend("respec") end).Name="Confirm reset"
+        else
+            ink(p,if wallet.pending then "Finish refolding before resetting." elseif blocked then "Leave the match to reset." else "Not enough Paper.",899,808,754,107,43,color("933720"))
+        end
+        return
+    end
     local key=tokenName(kind)
     if picked and not picked.kept and balance>0 then
         local c=J.panel(p,"ConfirmChoice",375,233,1170,531,kind=="part" and 1 or 2)
@@ -281,8 +318,8 @@ function B.tokens(p,state,page,go,choose,spend)
         ink(c,"Use 1 "..key.." token. You will have "..(balance-1).." left.",62,269,1046,60,44)
         ink(c,"Use it at level 1 after every Prestige.",62,331,1046,56,39,green)
         ink(c,picked.paid and "Your purchase stays yours. The level lock goes away."
-            or "You will never need to buy it again.",62,387,1046,50,36,green)
-        ink(c,"This choice is permanent. You cannot switch items.",62,448,1046,52,37,color("963C29"))
+            or "No Paper repurchase while protected.",62,387,1046,50,36,green)
+        ink(c,"Resetting all tokens costs "..UI.commas(Ladder.respecPaper).." Paper.",62,448,1046,52,37,color("963C29"))
         J.button(p,"Cancel",426,801,374,122,"red",function() turn(kind,index) end)
         J.button(p,"Use token",1005,794,468,143,"green",function() spend(kind,picked.id) end)
         return
@@ -295,9 +332,8 @@ function B.tokens(p,state,page,go,choose,spend)
         b.Name=k=="part" and "Part tokens" or "Gear tokens"
         if k~=kind then b.ImageColor3=color("E2E0CA") end
     end
-    local blocked=game.Players.LocalPlayer:GetAttribute("DevAll") or game.Players.LocalPlayer:GetAttribute("InMatch")
-    local hint=if kind=="gear" then "One gear token at Prestige 7. Choose a weapon you bought."
-        else "Earn a part token at Prestige 1, 3 and 5. Choose a part or booster you bought."
+    local hint=if kind=="gear" then "One gear token at Prestige 5. Choose a weapon you bought."
+        else "Earn a part token at Prestige 1, 3 and 7. Choose a part or booster you bought."
     ink(p,hint,209,344,1502,62,40,navy)
     if #items==0 then
         local c=J.panel(p,"Empty",547,425,826,331,kind=="gear" and 2 or 1)
@@ -333,7 +369,12 @@ function B.tokens(p,state,page,go,choose,spend)
         else "Keep an item through every Prestige, with no level gate or Paper cost.")
     ink(p,footer,205,781,1510,64,38,page.message and green or navy)
     if index>1 then J.button(p,"Previous",246,855,328,102,"yellow",function() turn(kind,index-1) end) end
-    if pages>1 then
+    if wallet.used>0 and not blocked then
+        if pages>1 then ink(p,"Page "..index.." of "..pages,603,856,249,97,37,blue) end
+        J.button(p,"Reset tokens",pages>1 and 891 or 780,845,360,123,"yellow",function()
+            choose({kind=kind,index=index,reset=true})
+        end)
+    elseif pages>1 then
         ink(p,"Page "..index.." of "..pages,622,868,676,71,41,blue)
     elseif wallet.saved>0 then
         ink(p,"Saved builds waiting for parts   "..wallet.saved,432,865,1056,65,38,blue)
@@ -459,8 +500,8 @@ function B.draw(parent,state,selected,go,word,strip,note,exampleRank)
         if earned then J.check(card,w-51,22,33)
         elseif current then ink(card,"Next",w-77,19,64,38,29,color("774212")) end
         local labelText=({[9]="Mystery prize",[10]="Secret set"})[n] or r.label
-        if Ladder.tokens[n]=="part" then
-            tokenArt(card,"part",195,73,55)
+        if Ladder.tokens[n] and n~=7 then
+            tokenArt(card,Ladder.tokens[n],195,73,55)
         end
         ink(card,labelText,16,103,w-32,46,32)
         click(parent,"Reward "..n,x-w/2,y,w,h,function() go(3,n) end).ZIndex=4

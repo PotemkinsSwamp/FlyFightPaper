@@ -99,5 +99,6 @@ Alan paused optimization on December 20 to bring the pre-beta changes into Fligh
 
 - [x] Replace slot rewards in ThreeMaps with [permanent unlock tokens](PRESTIGE-PLAN.md#permanent-unlock-tokens). Keep the five beta slots.
 - [x] Verify [purchase checks, saved planes and replay protection](../../docs/playtests/2026-12-22-prestige-tokens.md).
+- [x] Move the Gear token to Prestige 5 and add [full token resets](PRESTIGE-PLAN.md#reset-tokens) for 10,000 Paper.
 - [ ] Verify durable purchase history and cross-server spending before rollout.
 - [ ] Explore the Prestige Vault separately. Decide what players can buy, how access works and whether it adds enough value. [Hangar themes and launch animations](../update-two/README.md#prestige-rewards) stay with the later customization update.

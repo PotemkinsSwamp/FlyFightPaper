@@ -32,7 +32,9 @@ return function(profiles,rounds)
             if typeof(title)~="string" or (title~="" and not s.titleOwned[title]) then return s end
         elseif player:GetAttribute("InMatch") then return s end
         local spending=verb=="part" or verb=="gear"
-        if spending then
+        if verb=="respec" then
+            if title~=nil or s.tokens.used==0 or s.tokens.pending then return s end
+        elseif spending then
             if type(title)~="string" or #title>64 or s.tokens[verb]<=0 then return s end
             local found=false
             for _,item in s.tokens.items do
@@ -50,7 +52,7 @@ return function(profiles,rounds)
         if verb=="hold" then
             if not hold or hold.rev~=expected or hold.rank~=s.prestige or os.clock()-hold.start<2
                 or os.clock()-hold.start>8 then return s end
-        elseif not spending and verb~="cap" and verb~="round" and verb~="wear" and verb~="album" then return s end
+        elseif not spending and verb~="respec" and verb~="cap" and verb~="round" and verb~="wear" and verb~="album" then return s end
         active[player]=true
         local op={kind=verb=="wear" and "trialTitle" or "trialProgress",mode=verb,rev=s.rev,user=player.UserId,
             early=verb=="hold" and hold.early or false,rank=s.prestige}

@@ -1,7 +1,7 @@
 -- Lifetime grants are derived from rank, never from a claim or a seasonal counter.
 local config=require(game.ReplicatedStorage.FlyFightPaper.Generated.Economy)
-local Ladder={}
-Ladder.tokens={ [1]="part",[3]="part",[5]="part",[7]="gear" }
+local Ladder={respecPaper=10000}
+Ladder.tokens={ [1]="part",[3]="part",[5]="gear",[7]="part" }
 function Ladder.tokenCount(rank,kind)
     local count=0
     for n,category in Ladder.tokens do
@@ -16,7 +16,7 @@ Ladder.rows={
     {label="Legendary skin",name="Exclusive Legendary skin",art="plane",detail="The first half of the set. Its trail is at Prestige 5."},
     {label="Matching trail",name="Matching Legendary trail",art="trail",detail="Complete the set that starts at Prestige 4."},
     {label="Fold effect",name="Exclusive fold effect",art="star",detail="Both pilots see the effect when you fold another plane."},
-    {label="Gear token",name="Permanent gear token",art="gear",detail="Your only gear token. Use it now or save it for later."},
+    {label="Part token",name="Permanent part token",art="plane",detail="Keep a purchased part or booster at level 1."},
     {label="Mythical set",name="Mythical bundle",art="gift",detail="A Mythical skin and its matching trail together."},
     {label="Desk decor",name="Moving desk decorations",art="gift",detail="Animated trophies for your desk and hangar."},
     {label="Secret + hangar",name="Secret bundle and hangar",art="gift",detail="A Secret skin bundle and the final hangar transformation."},

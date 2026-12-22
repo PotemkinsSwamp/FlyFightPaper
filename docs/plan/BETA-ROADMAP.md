@@ -73,13 +73,13 @@ beta's numbers, the content is enough for the beta ([decision](../decisions/2026
 
 The [isolated pilot progress preview](../../future/update-one/README.md) is on the Update 1 branch only. See the [decision](../decisions/2026-12-12-update-one-vault.md) and [local Studio checks](../playtests/2026-12-12-update-one-vault.md). Beta is unchanged.
 
-Prestige and the "My profile" page; the season pass (F1); weapon mastery (its own plan); level-up rewards;
+Prestige and the "My profile" page; the season pass (F1); level-up rewards;
 Mythicals worth $15-20 (H9); more skins (H10);
 weekly live and surprise events; the fold card selling
 skins and trails (F6) and the winners' "check it out" link (F6b); moving the game to a group (E2, "at the end"). **Moved before the
 beta (Alan 2026-12-07, [decision](../decisions/2026-12-07-before-the-beta-engagement.md)):** the combo chain with rising
 hit pitch, room liveliness, the starting Paper chest, come-back reminders, bots at the players' skill.
-**Update 2:** weather events and the second map ([backlog](RELEASE-BACKLOG.md) J4); the second map's Tripo
+**Update 2:** [weapon mastery with talent trees](../../future/update-two/README.md#weapon-mastery-and-talent-trees), weather events and the second map ([backlog](RELEASE-BACKLOG.md) J4); the second map's Tripo
 reference models are being made now, before the subscription ends ([plan](SECOND-MAP-PLAN.md)).
 **Rhythm after the beta opens:** something new every week or two (E5); Update 1 aimed at whatever the numbers say is
 weakest.

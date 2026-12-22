@@ -174,6 +174,13 @@ function E.apply(p,op)
         local view=extract(p,t)
         if op.rank~=p.prestige or not P.spend(view,op.mode,op.item) then return nil,"invalid_token" end
         t.tokens=view.tokens
+    elseif op.mode=="respec" then
+        if op.rank~=p.prestige then return nil,"review_again" end
+        local view=extract(p,t)
+        local ok,err=P.respec(view)
+        if not ok then return nil,err end
+        p.ownership,p.paperMilli=view.ownership,view.paperMilli
+        t.tokens=view.tokens
     elseif op.mode=="hold" then
         if p.prestige~=op.rank or op.early~=(P.level(p)<P.cap) then return nil,"review_again" end
         local result,err=P.prestige(extract(p,t),false,op.early)

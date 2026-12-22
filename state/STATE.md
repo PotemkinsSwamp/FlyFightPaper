@@ -2,7 +2,7 @@
 
 ## Since Alan last checked
 
-- [Prestige tokens](../docs/playtests/2026-12-22-prestige-tokens.md) are ready for Alan in ThreeMaps. Test Keep, Cancel and Use token. No permanent beta data.
+- [Prestige tokens](../docs/playtests/2026-12-22-prestige-tokens.md) are ready for Alan in ThreeMaps. Test the [10,000 Paper full reset](../docs/playtests/2026-12-22-prestige-tokens.md#full-token-respec) after spending a token. No permanent beta data.
 
 - [Pilot journal](../docs/playtests/2026-12-22-pilot-journal.md) in ThreeMaps uses only existing game pictures. Alan approved the updated pages and Captured Pieces preview.
 

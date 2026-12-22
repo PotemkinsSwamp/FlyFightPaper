@@ -172,7 +172,7 @@ def connect(module, patch, boot, root, named, source, add, here):
 def journal(edit,after):
     """Shared between the original composer and rebinding a saved ThreeMaps file."""
     after('ProfileView','local state=request("read")','    assert(state and state.flight,"FlightTest profile unavailable")')
-    edit('ProfileView','gains(1,prize.name,colors.green)','gains(1,n==7 and "One lifetime choice" or prize.name.." (art later)",colors.blue)')
+    edit('ProfileView','gains(1,prize.name,colors.green)','gains(1,n==7 and "Keep a part or booster" or prize.name.." (art later)",colors.blue)')
     edit('ProfileView','if game.Players.LocalPlayer:GetAttribute("InMatch") then',
          '''if game.Players.LocalPlayer:GetAttribute("DevAll") then
             note(pageRoot,"Switch to the level account to Prestige.",450,804,1020,100)

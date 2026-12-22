@@ -526,7 +526,9 @@ return function(gui,request,practice,exit)
                 draw()
             end
             local function spend(kind,key)
-                if busy or not selected or selected.id~=key then return end
+                local resetting=kind=="respec"
+                if busy or not selected or (resetting and not selected.reset) or selected.id~=key then return end
+                local returnKind=selected.kind
                 local original=state.rev
                 busy=true
                 local ok,new=pcall(request,kind,original,key)
@@ -534,12 +536,16 @@ return function(gui,request,practice,exit)
                 local success=false
                 if ok and type(new)=="table" and new.tokens then
                     state=new
-                    for _,item in state.tokens.items do
-                        if item.id==key and item.kept then success=true break end
+                    if resetting then
+                        success=state.rev==original+1 and state.tokens.used==0
+                    else
+                        for _,item in state.tokens.items do
+                            if item.id==key and item.kept then success=true break end
+                        end
                     end
                 end
                 if tab==11 and cover.Visible then
-                    choose({kind=kind,index=1,message=if success then "Permanent unlock saved. Ready in the hangar."
+                    choose({kind=returnKind,index=1,message=if success and resetting then "Tokens returned. You can choose new items." elseif success then "Permanent unlock saved. Ready in the hangar."
                         else "No change confirmed. Reopen Tokens to check your balance."})
                 end
             end

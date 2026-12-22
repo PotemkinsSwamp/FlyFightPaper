@@ -2,6 +2,14 @@
 
 **Paused, 13 December 2026.** The [measured layout](HANGAR-PLAN.md), source for the test fixtures, sizing sheets and both playable examples live here or in the separate UpdateTwoVault next to the checkout. These are the measuring models. No decoration art, placement inventory or status editor has been built. Update 1 does not load this directory.
 
+## Weapon mastery and talent trees
+
+- [ ] Design a talent tree for each weapon. Build on the [original mastery idea](../../docs/plan/PROGRESS-EVERY-DAY-PLAN.md), where folds with a weapon earn mastery for that weapon. Show progress toward the next choice on the report card.
+- [ ] Prototype a first branch with meaningful tradeoffs. For example, compare a faster projectile with shorter effective range against a slower projectile with less drop. Test each choice against the base weapon and against new players before settling numbers. Keep skins, sounds and weapon ownership separate.
+- [ ] Plan how a pilot changes branches after a balance change. Consider a Paper respec that returns allocated points and preserves earned mastery. Decide the cost, branch limits and how retired talents return their points before building.
+
+This is an Update 2 design task. It does not change the Update 1 Prestige token system or weapon stats.
+
 ## Prestige rewards
 
 - [ ] Plan earned hangar themes with a recognizable exterior and coordinated interior. Check visibility from other desks and passing planes.

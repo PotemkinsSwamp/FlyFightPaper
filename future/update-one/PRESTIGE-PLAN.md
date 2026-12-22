@@ -16,10 +16,18 @@ From My Profile, **Prestige** opens a dedicated school achievement board. A hori
 
 Open **My profile > Prestige > Tokens**. The board shows available tokens. The ceremony links directly to the earned type. Choose Keep on a purchased item, then Use token or Cancel. Spend outside a match. Previewing a rank and switching to the all-unlocked account never spend a token.
 
-- The server derives lifetime allowances from Prestige and subtracts permanent choices. Parts include bodies, noses, wings, tails and boosters. Only weapons consume Gear. A first purchase is required. Prior Paper and documented Robux purchases count. Free level rewards, starters, grandfathered items and already protected items cannot consume a token.
+- The server derives lifetime allowances from Prestige and subtracts tokens in use. Parts include bodies, noses, wings, tails and boosters. Only weapons consume Gear. A first purchase is required. Prior Paper and documented Robux purchases count. Free level rewards, starters, grandfathered items and already protected items cannot consume a token.
 - Keep unused tokens across climbs. A confirmed item becomes available immediately at level 1 without a repeat purchase. It remains subject to mount and capacity rules. The server checks the revision, ownership, category and balance again when applying the change.
 - A locked build uses a temporary starter plane. Its original recipe returns when all its parts are usable, unless the pilot has saved a replacement. The five beta slots remain available. A sixth build from an earlier local trial is archived in the trial ledger. The separate Range stays unchanged.
 - Production still needs trusted prior ownership and a durable transaction record. Do not infer purchase history from a high level, a preview or a Range build. Verify real server changes before release.
+### Reset tokens
+
+Open Tokens > Reset tokens to review a full respec. It costs 10,000 Paper once for all spent tokens. Return every selection together and keep the pilot's rank, level, purchase history and unused tokens. A protected item skips its level and purchase requirements after every Prestige until the pilot resets the tokens.
+
+The review lists each selection and what will happen to it. Equipment bought during this climb stays usable for this climb. An older paid skip returns free at its required level. Earlier Paper purchases need a new purchase or a token to become usable again. Affected builds temporarily use starter planes and recover under the same rules as Prestige. Block empty resets, pending refolds, stale requests, insufficient funds, the all-unlocked account and in-match changes. The server handles the debit and token return in one profile operation.
+
+### Later options
+
 - Explore the Prestige Vault separately. Compare a small rank-gated collection bought with earned Paper against direct grants. Estimate art needs, prices and overlap with the shop and achievement rewards. Keep earned exclusives out of the store. No shop or purchase commitment.
 
 ## Reward ladder
@@ -34,9 +42,9 @@ Each row adds to earlier rows. The vault represents the art with labeled mystery
 | 2 | Trail A matching the Rare skin | Missed gift goes back 14 days. Duplicate refund rises to 8%. |
 | 3 | Exclusive winner emote | One permanent part token. One more free daily mission swap, two total. Missed gift goes back seven days. |
 | 4 | Legendary skin B | Duplicate refund rises to 11%. |
-| 5 | Matching trail B | One permanent part token. Playtime progress runs 5% faster. Free streak save every ten days. |
+| 5 | Matching trail B | One permanent gear token. Playtime progress runs 5% faster. Free streak save every ten days. |
 | 6 | Exclusive fold effect visible to the folded pilot | Duplicate refund rises to 14%. |
-| 7 | Permanent gear token | One weapon for life. One more free daily mission swap, three total. |
+| 7 | Permanent part token | One more part or booster. One more free daily mission swap, three total. |
 | 8 | Mythical skin and matching trail as a single bundle | Duplicate refund rises to 17%. |
 | 9 | Animated desk and hangar decorations | Add 10% to the Paper in daily gifts, rounded to the nearest whole Paper with halves up. |
 | 10 | Secret skin bundle and the ultimate earned hangar transformation | Duplicate refund reaches 20%. Playtime progress runs 10% faster. Free streak save every seven days. |
