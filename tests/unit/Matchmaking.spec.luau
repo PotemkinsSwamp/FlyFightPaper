@@ -7,9 +7,11 @@ function Spec.run()
   local p=Instance.new("Folder");p.Parent=game.ServerStorage
   return p,{qualification={count=count}}
  end
- test("two qualifying matches graduate (Alan 2026-12-20), older saves counted to 5 too; XP and client flags do not",function()
-  assert(Matching.classFor({qualification={count=1},xpMilli=999999999})=="rookie")
-  for count=2,5 do assert(Matching.classFor({qualification={count=count}})=="regular") end
+ test("out of beginner rooms after 3 matches with 15 takedowns, or 5 whatever happened (Alan 2026-12-22); XP does not count",function()
+  local function class(counted,finished,takedowns) return Matching.classFor({qualification={count=counted},statistics={matches=finished,eliminations=takedowns},xpMilli=999999999}) end
+  assert(Matching.classFor(nil)=="rookie" and class(0,0,0)=="rookie" and class(2,2,400)=="rookie")
+  assert(class(3,3,14)=="rookie" and class(3,3,15)=="regular" and class(4,4,0)=="rookie" and class(5,5,0)=="regular")
+  assert(class(0,3,15)=="regular" and class(1,5,0)=="regular","matches too quiet to be counted")
  end)
  test("Studio never moves anyone on arrival (it can't change rooms)",function()
   local p,profile=player(5)

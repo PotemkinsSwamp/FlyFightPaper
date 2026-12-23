@@ -685,7 +685,7 @@ function Service:_effect(p,op,boostState,seed,playtimeClaim)
 		p.unlocksSeen=math.max(p.unlocksSeen,math.min(op.level,currentLevel)); result={type="UnlocksSeen",level=p.unlocksSeen}
 	elseif op.kind=="qualification" then
 		if not Schema.id(op.matchId) or type(op.activeSeconds)~="number" or op.activeSeconds<Gameplay.bots.qualification_active_seconds or not Schema.integer(op.events) or op.events<Gameplay.bots.qualification_combat_or_objective_events then return nil,"not_qualified" end
-		local already=p.qualification.history[op.matchId]==true or p.qualification.count>=Gameplay.bots.rookie_qualifying_matches
+		local already=p.qualification.history[op.matchId]==true or p.qualification.count>=Gameplay.bots.beginner.most_matches
 		if not already then p.qualification.history[op.matchId]=true; p.qualification.count+=1 end
 		result={type="QualificationRecorded",count=p.qualification.count,alreadyQualified=already}
 	elseif op.kind=="boostIntent" and op.action=="duration" then

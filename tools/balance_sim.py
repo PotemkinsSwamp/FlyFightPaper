@@ -5,6 +5,8 @@ rewritten here from BotService, CombatService, FlightRules and CombatRules. If t
   py -3.11 tools/balance_sim.py check               does it agree with the saved real matches (match-records/)? Run this first
   py -3.11 tools/balance_sim.py sweep [--levels 1,10,40] [--pilots person] [--balance J]  every kind of plane at each level: the too
                                                     strong and the too weak. person: aims as well as people do; or a bot skill
+  py -3.11 tools/balance_sim.py beginner            a new player among rookies, aiming as live first-timers do: takedowns in a match
+                                                    by lifetime takedowns, with config bots.beginner and without it
   py -3.11 tools/balance_sim.py --selftest           tests its own sums
 
 --balance '{"weapons.pellet.damage":1.6}' puts numbers on trial, with shared/Balance.luau's names.
@@ -25,7 +27,7 @@ N = 12
 DT = 1 / 60
 WEAPONS = [w["id"] for w in CAT["weapons"]]
 W = {w: i for i, w in enumerate(WEAPONS)}
-TIERS = ["rookie", "regular", "experienced", "ace", "person", "sniper"]  # the last two are not bots: PERSON below
+TIERS = ["rookie", "regular", "experienced", "ace", "person", "sniper", "beginner"]  # the last three are not bots: PERSON, BEGINNER below
 AUTO, SEMI, BURST, ALT = 0, 1, 2, 3
 # weapon row
 DMG, SPD, DRAG, DROP, MODE, GAP, LIFE, HEAT, COOL, LEADS, FANA, FANF, FANS, SPREAD, STICKS, HOMING, BCOUNT, BSPACE, RAD, R0 = range(20)
@@ -33,10 +35,11 @@ ASSIST, BREATH, SHARE, WET, KICK = range(32, 37)  # breath and share are only fo
 WCOLS = 37
 # plane row
 HP, SPEED, PITCH, YAW, LIFTS, BOOSTS, BOOSTF, SHAPE, SIZE, TIER, NG, G0 = range(12)  # G0..: per mount (weapon, group), 4 mounts
-PCOLS = G0 + 8
+TAKEN, CRASH = G0 + 8, G0 + 9  # a player in a beginner room: lifetime takedowns (-1: anyone else), crashes a second in the air
+PCOLS = G0 + 10
 # profile row
 (P_LEAD, P_TURN, P_REL, P_ERR, P_STEALN, P_STEALB, P_JUDGE, P_EVCD, P_EVB, P_RE0, P_RE1, P_AIM0, P_AIM1, P_LAG0, P_LAG1, P_PUR0, P_PUR1,
- P_LIFT, P_FIGHT, P_PULL, P_READ, P_LAGP, P_YOYO, P_EBREAK, P_RAMR, P_RAM, P_E0, P_E1, P_E2, P_E3, P_E4, P_R0, P_R1, P_R2, P_SNIPE, P_HELP) = range(36)
+ P_LIFT, P_FIGHT, P_PULL, P_READ, P_LAGP, P_YOYO, P_EBREAK, P_RAMR, P_RAM, P_E0, P_E1, P_E2, P_E3, P_E4, P_R0, P_R1, P_R2, P_SNIPE, P_HELP, P_HOLD) = range(37)
 
 
 def weapon_rows():
@@ -61,10 +64,20 @@ def weapon_rows():
 
 
 PERSON_AIM = (5.5, 11.0)
+# BEGINNER: 103 people's first match ever (version 2414, 2026-12-22): 242 shots a minute in the air, 7.6% hit (the middle one 3.8%),
+# 39 damage and 0.26 takedowns a minute, down 1.08 times a minute, nearly always a crash. Flies like a rookie; its aim follows the
+# lead ring a hand's delay late (making up 70% of it), so a plane that turns hard slips it, and it holds the trigger HOLD of the time.
+BEGINNER_AIM, BEGINNER_HOLD, BEGINNER_CRASHES = (4.5, 9.0), .5, 1.0
+ROOM = B["beginner"]
+
+
+def ease_rows(on=True):  # shared/BeginnerRules.row
+    return np.array([[r["below"], r["hits"], r["turn"], r["dodge"], r["aim_error"], r["hurt"]] for r in ROOM["rows"]] if on else [[0.0, 1, 1, 1, 1, 1]], dtype=np.float64)
 
 
 def profile_rows():
-    rows = np.zeros((6, 36))
+    rows = np.zeros((7, 37))
+    rows[:, P_HOLD] = 1
     for i, t in enumerate(TIERS[:4]):
         p = B["profiles"][t]
         e, v = p["evade_moves"], p["reverse_moves"]
@@ -73,7 +86,7 @@ def profile_rows():
                    p["evade_cooldown_seconds"], p["evade_boost"], *p["reaction_seconds"], *map(math.radians, p["aim_error_deg"]), *p["hand_delay_seconds"],
                    *p["pursuit_seconds"], p["seek_lift_at_fraction"], p["fight_back"], p["pull"], p["read_attacker"], p["lag_pursuit"], p["yo_yo"],
                    p["eraser_break"], B["ram_health_ratio"][t], q, *[e.get(k, 0) for k in ("break_turn", "snake", "barrel_roll", "split_s", "wingover")],
-                   *[v.get(k, 0) for k in ("flat_reverse", "wingover", "split_s")], 0, 0]
+                   *[v.get(k, 0) for k in ("flat_reverse", "wingover", "split_s")], 0, 0, 1]
     # PERSON: flies like a regular bot, never rams on purpose, has the lead ring and the aim help people have (combat.gun_assist_deg:
     # that near the ring, a shot goes right to it), and wanders so much that its shots hit as often as people's do in the saved
     # matches (pellets 19%, rubber bands 18%, 2026-12-21). SNIPER: the same, but turns away when a target gets close, to shoot from far.
@@ -82,6 +95,9 @@ def profile_rows():
     rows[4, [P_LEAD, P_LAG0, P_LAG1, P_HELP]] = 1, .03, .08, 1
     rows[5] = rows[4]
     rows[5, P_SNIPE] = 1
+    rows[6] = rows[0]
+    rows[6, [P_AIM0, P_AIM1, P_RAM, P_LEAD]] = math.radians(BEGINNER_AIM[0]), math.radians(BEGINNER_AIM[1]), 0, 1
+    rows[6, [P_LAG0, P_LAG1, P_HOLD]] = .25, .45, BEGINNER_HOLD
     return rows
 
 
@@ -135,7 +151,7 @@ def plane_row(l, tier):
     for k, g in enumerate(guns):
         if g not in kinds: kinds.append(g)
         r[G0 + 2 * k], r[G0 + 2 * k + 1] = W[g], kinds.index(g)
-    r[NG] = len(guns)
+    r[NG], r[TAKEN] = len(guns), -1
     return r
 
 
@@ -251,6 +267,14 @@ MOVE = np.array([
     [[2, -12, .12, 0], [0, 0, 0, 0], [0, 0, 0, 0]],             # 6 extend
 ], dtype=np.float64)
 
+@njit(cache=True, fastmath=True)
+def ease_of(soft, taken, more):  # which row a player is met by; -1: as the bots are
+    if taken < 0: return -1
+    for k in range(len(soft)):
+        if taken + more < soft[k, 0]: return k
+    return -1
+
+
 U = np.random.uniform
 S = 4000  # most shots in the air
 HIST = 128
@@ -267,7 +291,7 @@ def pick(prob):
 
 
 @njit(cache=True, fastmath=True)
-def match(seed, planes, weapons, prof, cells, seconds, teams, folds, downs, versus, shots, hits, dmg, log, count):
+def match(seed, planes, weapons, prof, cells, soft, seconds, teams, folds, downs, versus, shots, hits, dmg, log, count):
     """One free-for-all. folds/downs: per plane; versus[a,b]: a folded b; shots/hits/dmg: plane x weapon; log: (seconds to fold, studs)."""
     np.random.seed(seed)
     n = len(planes)
@@ -313,6 +337,7 @@ def match(seed, planes, weapons, prof, cells, seconds, teams, folds, downs, vers
     s_own, s_w = np.zeros(S, np.int64), np.zeros(S, np.int64)
     s_o, s_d, s_f, s_p, s_born, s_tgt = np.zeros((S, 3)), np.zeros((S, 3)), np.zeros((S, 3)), np.zeros((S, 3)), np.zeros(S), np.zeros(S, np.int64)
     now, step, wet = 0.0, 0, weapons[:, WET].max()
+    chased = np.full(n, -1)  # the row it turns by (BotService:chasedBy)
     for i in range(n):
         r = planes[i]
         out_until[i] = U(0, 3)
@@ -370,6 +395,12 @@ def match(seed, planes, weapons, prof, cells, seconds, teams, folds, downs, vers
             if t >= 0 and (not alive[t] or now < shielded[t]): t = target[i] = -1
             if now >= next_dec[i]:
                 next_dec[i] = now + reaction[i]
+                chased[i], near = -1, CHASED
+                for o in range(n):
+                    if planes[o, TAKEN] < 0 or o == i or not alive[o]: continue
+                    ox, oy, oz = px - pos[o, 0], py - pos[o, 1], pz - pos[o, 2]
+                    d = math.sqrt(ox * ox + oy * oy + oz * oz) + 1e-6
+                    if d < near and (head[o, 0] * ox + head[o, 1] * oy + head[o, 2] * oz) / d > CHASED_COS: near, chased[i] = d, ease_of(soft, planes[o, TAKEN], folds[o])
                 # an eraser coming in
                 if now < dodge_seen[i]:
                     if dodge_at[i] > 1e8: dodge_at[i] = now + U(.05, .4) if np.random.random() < p[P_EBREAK] else 1e8
@@ -391,7 +422,9 @@ def match(seed, planes, weapons, prof, cells, seconds, teams, folds, downs, vers
                         if roll_by[i] != who or now - roll_at[i] > 20:
                             roll_by[i], roll_at[i], roll_fight[i] = who, now, np.random.random() < p[P_FIGHT]
                         moves = -1
-                        if roll_fight[i] and alive[who]:
+                        q = ease_of(soft, planes[who, TAKEN], folds[who])
+                        if q >= 0 and not (roll_fight[i] and alive[who]) and np.random.random() >= soft[q, 3]: evade_until[i] = now
+                        elif roll_fight[i] and alive[who]:
                             target[i] = t = who
                             pursue[i] = now + U(p[P_PUR0], p[P_PUR1]) * style[i, 0]
                             avenge[i], last_seen[i] = who, now
@@ -527,14 +560,14 @@ def match(seed, planes, weapons, prof, cells, seconds, teams, folds, downs, vers
                     ax, ay, az = sx, sy, sz
                     for _ in range(3):
                         fly = min(2.0, travel(w, math.sqrt((ax - px) ** 2 + (ay - py) ** 2 + (az - pz) ** 2)))
-                        T = age + fly
+                        T = age + fly if p[P_HOLD] == 1 else .7 * age + fly
                         q = .5 * T * T
                         acc = p[P_LEAD]
                         ax, ay, az = sx + (vx * T + tx * q) * acc, sy + (vy * T + ty * q + w[DROP] * .5 * fly * fly) * acc, sz + (vz * T + tz * q) * acc
                     leads[g, 0], leads[g, 1], leads[g, 2] = ax, ay, az
                 lx, ly, lz = leads[0]
             # ---- steer
-            tf = p[P_TURN]
+            tf = p[P_TURN] * (soft[chased[i], 2] if chased[i] >= 0 else 1.0)
             turn = max(r[PITCH], r[YAW]) * tf
             gx, gy, gz = goal[i]
             gap = 1e9
@@ -638,11 +671,17 @@ def match(seed, planes, weapons, prof, cells, seconds, teams, folds, downs, vers
             k = 1 - math.exp(-14 * dt)
             vel[i, 0] += (nx * sp - vel[i, 0]) * k; vel[i, 1] += (ny * sp + rise - vel[i, 1]) * k; vel[i, 2] += (nz * sp - vel[i, 2]) * k
             if mode[i] == REPAIR and (goal[i, 0] - px) ** 2 + (goal[i, 1] - py) ** 2 + (goal[i, 2] - pz) ** 2 < 6400:
+                if np.random.random() > LANDS:  # missed the landing: out into the room and round again
+                    goal[i, 2] = math.copysign(800.0 if abs(goal[i, 2]) < 700 else 440.0, goal[i, 2])
+                    continue
                 alive[i], heal[i], out_until[i] = False, True, now + 9
+                count[1] += 1
                 continue
             # ---- triggers
             spit_first = trick[i] == 2 and brake_at[i] > 0 and t >= 0 and (spit_since[i] < 0 or now - spit_since[i] < 3)
             want_spit = spit_first and spit[t] < 2
+            q = ease_of(soft, planes[t, TAKEN], folds[t]) if t >= 0 else -1
+            wander = soft[q, 4] if q >= 0 else 1.0
             for g in range(2):
                 w = gun_of[g]
                 if w < 0: continue
@@ -667,12 +706,12 @@ def match(seed, planes, weapons, prof, cells, seconds, teams, folds, downs, vers
                     if d > .1:
                         ax, ay, az = ax / d, ay / d, az / d
                         fire = nx * ax + ny * ay + nz * az > .97815
-                        aim[i, g, 0], aim[i, g, 1], aim[i, g, 2] = aim_error(ax, ay, az, now, i * 2.37 + seed % 50, err[i])
+                        aim[i, g, 0], aim[i, g, 1], aim[i, g, 2] = aim_error(ax, ay, az, now, i * 2.37 + seed % 50, err[i] * wander)
                         if p[P_HELP] > 0 and aim[i, g, 0] * ax + aim[i, g, 1] * ay + aim[i, g, 2] * az > math.cos(weapons[w, ASSIST]): aim[i, g, 0], aim[i, g, 1], aim[i, g, 2] = ax, ay, az
                         rng[i, g] = min(3000.0, max(20.0, d))
                     if spit_first and (weapons[w, STICKS] > 0) != want_spit: fire = False
                 if fire and spit_first and weapons[w, STICKS] > 0 and spit_since[i] < 0: spit_since[i] = now
-                held[i, g] = fire
+                held[i, g] = fire and (p[P_HOLD] == 1 or (now * .4 + i * .37) % 1 < p[P_HOLD])
         # ---- guns
         for i in range(n):
             if not alive[i]: continue
@@ -814,7 +853,14 @@ def match(seed, planes, weapons, prof, cells, seconds, teams, folds, downs, vers
                     if d >= b: share = w[R0 + 2 * q + 3]
                     elif d > a: share = w[R0 + 2 * q + 1] + (w[R0 + 2 * q + 3] - w[R0 + 2 * q + 1]) * (d - a) / (b - a); break
                     else: break
-                amount = min(hp[bt], w[DMG] * share * (1 + wet * spit[bt]))
+                times = 1.0
+                if planes[own, TAKEN] >= 0 and planes[bt, TAKEN] < 0:
+                    q = ease_of(soft, planes[own, TAKEN], folds[own])
+                    if q >= 0: times = soft[q, 1]
+                elif planes[bt, TAKEN] >= 0 and planes[own, TAKEN] < 0:
+                    q = ease_of(soft, planes[bt, TAKEN], folds[bt])
+                    if q >= 0: times = soft[q, 5]
+                amount = min(hp[bt], w[DMG] * share * (1 + wet * spit[bt]) * times)
                 hits[own, wi] += 1
                 shot_at[bt], shot_by[bt] = now, own
                 if w[STICKS] > 0:
@@ -857,6 +903,10 @@ def match(seed, planes, weapons, prof, cells, seconds, teams, folds, downs, vers
                     hurt(o, i, b if b <= a else min(a + 15, b - 1), now, hp, by_dmg, by_at, first_hit, last_hitter)
         # ---- folds
         for i in range(n):
+            if alive[i] and hp[i] > 0 and planes[i, CRASH] > 0 and np.random.random() < planes[i, CRASH] * dt:
+                downs[i] += 1
+                alive[i], out_until[i] = False, now + 4 + 1 + 7
+        for i in range(n):
             if not alive[i] or hp[i] > 0: continue
             alive[i], out_until[i] = False, now + 4 + 1 + 7
             downs[i] += 1
@@ -883,17 +933,19 @@ def hurt(v, a, amount, now, hp, by_dmg, by_at, first_hit, last_hitter):
 
 
 @njit(parallel=True, cache=True, fastmath=True)
-def many(seed, rooms, weapons, prof, cells, seconds, teams):
+def many(seed, rooms, weapons, prof, cells, soft, seconds, teams):
     """rooms: matches x 12 planes. Everything counted, per match and seat."""
     m, n = rooms.shape[0], rooms.shape[1]
     folds, downs, versus = np.zeros((m, n)), np.zeros((m, n)), np.zeros((m, n, n))
     shots, hits, dmg = np.zeros((m, n, len(weapons))), np.zeros((m, n, len(weapons))), np.zeros((m, n, len(weapons)))
-    log, count = np.zeros((m, 200, 2)), np.zeros((m, 1), np.int64)
+    log, count = np.zeros((m, 200, 2)), np.zeros((m, 2), np.int64)
     for i in prange(m):
-        match(seed + i, rooms[i], weapons, prof, cells, seconds, teams, folds[i], downs[i], versus[i], shots[i], hits[i], dmg[i], log[i], count[i])
+        match(seed + i, rooms[i], weapons, prof, cells, soft, seconds, teams, folds[i], downs[i], versus[i], shots[i], hits[i], dmg[i], log[i], count[i])
     return folds, downs, versus, shots, hits, dmg, log, count
 
 
+CHASED, CHASED_COS = float(ROOM["chased_studs"]), math.cos(math.radians(ROOM["chased_deg"]))
+LANDS = .08  # bots rarely manage a repair: 0.02 a minute in the live matches, 2026-12-22 (it was 0.34 here)
 F_EASE, F_BRAKE, F_BRAKET, F_BLEED = F["speed_ease_per_s"], F["brake_speed_factor"], F["brake_turn_factor"], F["turn_speed_bleed"]
 SPIT_SLOW, SPIT_BURN, SPIT_SINK, SPIT_SOAK = C["spitball_slow_each"], C["spitball_lift_burn_each"], C["spitball_sink_each"], float(C["spitball_soak_damage"])
 
@@ -942,7 +994,7 @@ def check(rounds=6):
             for s in good: names[key(s)] = f"{s[1][:4]} {name(s[0])}"
     data = np.array(rooms * rounds)
     t0 = time.time()
-    folds, downs, versus, shots, hits, dmg, log, count = many(1, data, weapon_rows(), profile_rows(), shapes(), 480.0, False)
+    folds, downs, versus, shots, hits, dmg, log, count = many(1, data, weapon_rows(), profile_rows(), shapes(), ease_rows(), 480.0, False)
     print(f"{len(data)} simulated matches in {time.time() - t0:.0f} s (first run compiles), {folds.sum() / len(data):.0f} folds a match (real, over 8 minutes: {480 * sum(len(m['folds']) for m in records()) / sum(m['secs'] for m in records()):.0f})")
     sim = defaultdict(lambda: [0, 0])
     for i in range(len(data)):
@@ -952,12 +1004,33 @@ def check(rounds=6):
                 if ks[a] != ks[b]: sim[ks[a]][0] += versus[i, a, b]; sim[ks[b]][1] += versus[i, a, b]
     L = np.concatenate([log[i, :count[i, 0]] for i in range(len(data))])
     print("seconds from first hit to fold, middle:", round(float(np.median(L[:, 0])), 1), "real", sorted(x[0] for x in rlog)[len(rlog) // 2], "| studs, middle:", round(float(np.median(L[:, 1]))), "real", sorted(x[1] for x in rlog)[len(rlog) // 2])
+    print(f"repairs per plane in 8 minutes: {count[:, 1].sum() / len(data) / N:.1f}")
     print("shots that hit:", ", ".join(f"{g} {100 * PART[g].get('leads', 1) * hits[..., W[g]].sum() / max(1, shots[..., W[g]].sum()):.0f}% (real {100 * rhit[g] / rsh[g]:.0f}%)" for g in rsh))
     rows = [(real[k][0] / sum(real[k]), sum(real[k]), sim[k][0] / max(1, sum(sim[k])), names[k]) for k in real if sum(real[k]) >= 40 and k in names]
     print(f"\n{'plane and skill':42}{'real won':>9}{'+-':>4}{'here':>6}")
     for r in sorted(rows, reverse=True): print(f"{r[3]:42}{100 * r[0]:>8.0f}%{100 * (r[0] * (1 - r[0]) / r[1]) ** .5:>4.0f}{100 * r[2]:>5.0f}%")
     a, b = np.array([r[0] for r in rows]), np.array([r[2] for r in rows])
     print(f"agreement (1 = perfect, 0 = none): {np.corrcoef(a, b)[0, 1]:.2f} over {len(rows)} planes; typical gap {100 * np.abs(a - b).mean():.0f} points")
+
+
+def beginner(matches=120):
+    """One new player in the starter plane among 11 rookies, by lifetime takedowns; then two of them side by side."""
+    presets = [c["loadout"] for c in CAT["classes"] if c["min_level"] <= 1]
+    def rooms(*taken):
+        out = np.array([[plane_row(presets[(m + s) % len(presets)], "rookie") for s in range(N)] for m in range(matches)])
+        for s, t in enumerate(taken):
+            out[:, s] = plane_row(CAT["starter_loadout"], "beginner")
+            out[:, s, [TAKEN, CRASH]] = t, BEGINNER_CRASHES / 60
+        return out
+    print(f"{'lifetime takedowns':24}{'takedowns a match':>18}{'a quarter get under / over':>28}{'none':>6}{'hit':>6}{'shots a min':>12}{'shot down':>10}")
+    for label, on, taken in [("0, as it was before", False, [0]), ("0", True, [0]), ("5", True, [5]), ("15", True, [15]), ("0 beside a 15", True, [0, 15])]:
+        folds, downs, versus, shots, hits, *_ = many(1, rooms(*taken), weapon_rows(), profile_rows(), shapes(), ease_rows(on), 480.0, False)
+        for s, t in enumerate(taken):
+            f = folds[:, s]
+            lost = versus[:, :, s].sum() / matches
+            flown = 480 - 12 * downs[:, s].mean()
+            name = label if len(taken) == 1 else f"{t} (two in a room)"
+            print(f"{name:24}{f.mean():>18.1f}{np.percentile(f, 25):>18.0f} / {np.percentile(f, 75):.0f}{100 * (f == 0).mean():>10.0f}%{100 * hits[:, s].sum() / shots[:, s].sum():>5.1f}%{60 * shots[:, s].sum() / matches / flown:>12.0f}{lost:>10.1f}")
 
 
 LEVELS = [1, 5, 10, 16, 24, 40]
@@ -1001,7 +1074,7 @@ def random_plane(rnd, level):
 def fly(planes, tiers, seed, chunk=400):
     """planes/tiers: matches x 12. Folds and downs per seat, who folded whom."""
     data = np.array([[plane_row(l, t) for l, t in zip(a, b)] for a, b in zip(planes, tiers)])
-    got = [many(seed + i, data[i:i + chunk], weapon_rows(), profile_rows(), shapes(), 480.0, False) for i in range(0, len(data), chunk)]
+    got = [many(seed + i, data[i:i + chunk], weapon_rows(), profile_rows(), shapes(), ease_rows(), 480.0, False) for i in range(0, len(data), chunk)]
     return [np.concatenate([g[k] for g in got]) for k in range(6)]
 
 
@@ -1097,6 +1170,7 @@ if __name__ == "__main__":
     if "--balance" in args: apply_balance(json.loads(args[args.index("--balance") + 1]))
     if "--selftest" in args: selftest()
     elif args and args[0] == "check": check()
+    elif args and args[0] == "beginner": beginner()
     elif args and args[0] == "sweep":
         option = lambda k, d: args[args.index(k) + 1] if k in args else d
         sweep([int(x) for x in option("--levels", ",".join(map(str, LEVELS))).split(",")], option("--pilots", "person"), int(option("--matches", 300)))

@@ -487,7 +487,18 @@
       "below_average": 0.25,
       "spread": 0.5
     },
-    "rookie_qualifying_matches": 2,
+    "beginner_comment": "Beginner rooms (Alan 2026-12-22, docs/plan/BEGINNER-WINS-PLAN.md; shared/BeginnerRules). Out after `matches` with `takedowns`, or after most_matches. rows, by a player's own lifetime takedowns (`below`): hits = their hits on bots count this many times; turn = the share of its turning a bot keeps while they chase it (within chased_studs, no more than chased_deg off their nose; a bot turning from a wall keeps all of it); dodge = how often a bot they shoot at dodges or runs (else it flies on); aim_error = how many times further a bot's aim wanders when it shoots at them; hurt = the share of its damage a bot does to them.",
+    "beginner": {
+      "matches": 3,
+      "takedowns": 15,
+      "most_matches": 5,
+      "chased_studs": 700,
+      "chased_deg": 40,
+      "rows": [
+        { "below": 5, "hits": 4, "turn": 0.6, "dodge": 0.25, "aim_error": 1.5, "hurt": 0.5 },
+        { "below": 15, "hits": 2, "turn": 0.8, "dodge": 0.6, "aim_error": 1.25, "hurt": 0.75 }
+      ]
+    },
     "qualification_active_seconds": 120,
     "qualification_combat_or_objective_events": 3,
     "early_graduation_enabled": false,

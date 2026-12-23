@@ -1,5 +1,5 @@
 local Run=game:GetService("RunService")
-local Gameplay=require(game.ReplicatedStorage.FlyFightPaper.Generated.Gameplay)
+local Beginner=require(game.ReplicatedStorage.FlyFightPaper.Shared.BeginnerRules)
 local Config=require(game.ReplicatedStorage.FlyFightPaper.Generated.Server).routing
 local LoadLog=require(script.Parent.LoadLog)
 local Telemetry=require(script.Parent.Telemetry) -- room moves are written beside the joins (tutorial room bug, Alan 2026-10-28)
@@ -19,7 +19,7 @@ local Service={};Service.__index=Service
 -- friend in the room stays, whatever either one's level. Only friends share a beginner's room (Alan 2026-12-20): a lone
 -- beginner whose friend is already in one goes there, with no question. Play still checks (admit), as the back-up.
 function Service.classFor(profile)
- return profile and profile.qualification and profile.qualification.count>=Gameplay.bots.rookie_qualifying_matches and "regular" or "rookie"
+ return Beginner.graduated(profile) and "regular" or "rookie"
 end
 function Service:isTutorialRoom()
  return self.class=="tutorial"

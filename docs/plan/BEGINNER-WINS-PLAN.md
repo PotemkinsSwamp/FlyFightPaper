@@ -1,7 +1,7 @@
 # Beginner wins plan: a new player takes planes down in their first minute
 
 **Status:** agreed with Alan 2026-12-22 ([decision](../decisions/2026-12-22-beginner-wins-feel-earned.md)). Step 1 is live (version 2428, 21:10);
-3, 4, 5 are not built, in that order; 2 is dropped.
+3 and 4 are built and tested (2026-12-22, 21:50), **not published**; 5 is not built; 2 is dropped.
 **His words:** "we need to give the new player a win ... they need to be able to down the planes and just like get like 5, 10, just
 like farm them out in the beginner matches ... at least 3 and then up to 5 of where they're just winning ... the bots slightly
 grow in difficulty, possibly ... so that the rooms don't feel so empty, we have to allow real players."
@@ -40,7 +40,20 @@ grow in difficulty, possibly ... so that the rooms don't feel so empty, we have 
    So two beginners side by side each get their own difficulty, and neither can tell. (Weaker bots for the whole room would have been
    too easy for one of them.) At today's aim four times is about 4 takedowns in a full match; bots that turn more gently should bring
    it into his 5 to 10. A sum, not a test. These takedowns do not move the pilot rating, or the bots after graduating would come too strong.
-4. **Agreed. Out of beginner rooms** after 3 matches with 15 takedowns, or after 5 whatever happens (today: after 2).
+   **The shares behind the words (Claude's, `config/gameplay.json` `bots.beginner`):**
+
+   | Your takedowns | A bot you chase keeps | It dodges your shots | Its aim at you wanders | Its hits on you |
+   |---|---|---|---|---|
+   | 0 to 4 | 60% of its turning | 1 time in 4 | 1.5 times as far | half |
+   | 5 to 14 | 80% | 6 times in 10 | 1.25 times as far | three quarters |
+
+   A bot turning from a wall keeps all its turning. **What it gives** (`py -3.11 tools/balance_sim.py beginner`, 120 matches a row; a new player
+   who shoots as the 103 first-timers of version 2414 did, 7.6% hitting, and crashes once a minute): **6.0 takedowns in a first match (half get 5
+   to 7), from 1.2.** From 5 takedowns on: 3.5 a match, so about 4 matches to 15. The middle first-timer hits half as often
+   (3.8%): about 3.7 in a first match, from 0.6. Turning gentler still gives no more; "three times" instead of "double" would give 4.5. A simulation, in open air: people decide.
+4. **Built. Out of beginner rooms** after 3 matches with 15 takedowns, or after 5 whatever happens (until 2428: after 2). A finished match counts even
+   when it was too quiet for the old rule (2 minutes flying and 3 real fights), which a weak beginner might never meet. Somebody who left with 2 matches comes
+   back for the rest.
 5. **Agreed. Real people: up to 4 beginners in a room, on one team against the easy bots.** On one team nobody can farm a newer player. This
    replaces "only friends share a beginner's room" ([2026-12-20](../decisions/2026-12-20-matchmaking-mix.md)). The biggest job
    here, so last, and it needs a live test.

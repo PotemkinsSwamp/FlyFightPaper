@@ -153,7 +153,7 @@ function Spec.run()
  test("qualification is idempotent and never exceeds the configured graduation count",function()
   local f=fixture(false)
   for i=1,10 do f:apply({kind="qualification",matchId="match"..i,activeSeconds=120,events=3}) end
-  local cap=require(Root.Generated.Gameplay).bots.rookie_qualifying_matches
+  local cap=require(Root.Generated.Gameplay).bots.beginner.most_matches
   assert(f:view().qualification.count==cap)
   f:apply({kind="qualification",matchId="match1",activeSeconds=120,events=3});assert(f:view().qualification.count==cap)
  end)

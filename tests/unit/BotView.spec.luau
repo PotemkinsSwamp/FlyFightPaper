@@ -34,6 +34,7 @@ local function pilot(walls,tier,made)
  return self,p,b,plane
 end
 
+Spec.pilot,Spec.HERE=pilot,HERE -- (Beginner.spec)
 function Spec.run()
  local result,test=Suite.new()
  local walls=Instance.new("Folder");walls.Name="BotViewWalls";walls.Parent=workspace

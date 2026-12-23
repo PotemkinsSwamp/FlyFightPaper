@@ -36,7 +36,7 @@ function Rating.matchChange(rating, rated, folds, deaths, above, below)
 end
 
 -- A bot's skill as it takes a seat: the room's average bot level minus below_average, plus or minus spread
--- (`sample` 0 to 1), rounded to a tier. `beginners`: someone in the room has fewer than 5 counted matches, so no
+-- (`sample` 0 to 1), rounded to a tier. `beginners`: someone in the room is not out of beginner rooms yet, so no
 -- veterans or aces.
 function Rating.botTier(roomLevel, sample, beginners)
 	local level = roomLevel - Config.below_average + (sample * 2 - 1) * Config.spread

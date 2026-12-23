@@ -10,7 +10,7 @@ Rules logic (damage, economy, rewards, build legality, saving) has unit tests in
 require(game.ServerStorage.FlyFightPaperTests.unit.TestRunner).run()
 ```
 
-Run in Play, not Edit (Edit can reuse stale cached modules and report false failures). Last count: 816 passing, 0 failing, 55 suites (2026-11-30, Claude's muted Play). 2026-12-01: 836 passing, 0 failing, 57 suites (Claude's muted Play, Alan's go). 2026-12-09: 931 passing, 0 failing, 64 suites, shop live (the practice-buy tests run only while the shop is off). 2026-12-17: 1,026 passing, 0 failing, 67 suites. In Edit, SkinFit stalls and ProfileRuntime, RewardQueue, RoundRuntime, ProfilePersistence and ShopSave need Play.
+Run in Play, not Edit (Edit can reuse stale cached modules and report false failures). Last count: 816 passing, 0 failing, 55 suites (2026-11-30, Claude's muted Play). 2026-12-01: 836 passing, 0 failing, 57 suites (Claude's muted Play, Alan's go). 2026-12-09: 931 passing, 0 failing, 64 suites, shop live (the practice-buy tests run only while the shop is off). 2026-12-17: 1,026 passing, 0 failing, 67 suites. 2026-12-22: 1,163 passing, 0 failing, 78 suites. In Edit, SkinFit stalls and ProfileRuntime, RewardQueue, RoundRuntime, ProfilePersistence and ShopSave need Play.
 
 | Folder | What it covers |
 |---|---|

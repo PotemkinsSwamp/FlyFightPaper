@@ -11,6 +11,7 @@ local Chalk=require(Root.Generated.Gameplay).world.chalk_eraser
 local Aircraft=require(Root.Shared.Aircraft)
 local HitShapes=require(script.Parent.HitShapes)
 local Course=require(Root.Shared.TrainingCourse)
+local Beginner=require(Root.Shared.BeginnerRules)
 -- With the person's own kick bots hit with 32% of their Staples, as if there were none; with this 26%, people 27%
 -- (tools/balance_sim.py and the live matches, 2026-12-22: "the bots are a little strong with the staples").
 local BOT_KICK=2.5
@@ -364,18 +365,23 @@ function Service:hit(attacker,target,amount,now,position,weaponId,far,soak,locke
  if homing and attacker.practice and attacker.player then attacker.player:SetAttribute("EraserHits",(attacker.player:GetAttribute("EraserHits") or 0)+1) end
  local health=target.model:GetAttribute("Health")
  if not soak and target.spitStuck then amount*=Rules.spitballTear(self.flight:spitballs(target,now)) end
- local actual=math.min(amount,attacker.foeOf==target.id and health-1 or health);if actual<=0 then return end
+ -- A beginner's hits on a bot count for more, and a bot's on a beginner for less. Everything that counts damage (missions,
+ -- the records, the size of the hit's burst) gets `told`, what those hits would have done anyway.
+ local mine,theirs=target.kind=="bot" and Beginner.row(attacker),attacker.kind=="bot" and Beginner.row(target)
+ local times=mine and mine.hits or theirs and theirs.hurt or 1
+ local actual=math.min(amount*times,attacker.foeOf==target.id and health-1 or health);if actual<=0 then return end
+ local told=mine and actual/times or actual
  if target.card then return self:cardHit(attacker,target,health-actual,actual,position,weaponId) end
  if self.flight.safe then return end -- FlightService will take no health, so this cannot start a scoring fight.
  local history=self.info[target.id].history
  for i=#history,1,-1 do if now-history[i].at>Config.assist_window_seconds then table.remove(history,i) end end
  table.insert(history,{attacker=attacker.id,at=now,damage=actual,identity=attacker.identity,weapon=weaponId,far=far or nil})
- local record=self.flight.records[attacker.id];record.damage+=actual
+ local record=self.flight.records[attacker.id];record.damage+=told
  if not soak then record.hits+=1;self.totalHits+=1;target.lastHitAt=now;target.lastHitBy=attacker end
- if self.onDamage then self.onDamage(attacker,target,actual,os.clock(),weaponId,soak,locked) end
+ if self.onDamage then self.onDamage(attacker,target,told,os.clock(),weaponId,soak,locked) end
  self.flight:damage(target,actual,"weapon",nil,{kind="weapon",weapon=weaponId})
  if not soak and weaponId and self.flight.catalog:get(weaponId).sticks and target.model:GetAttribute("State")=="FLYING" then self.flight:spit(target,now,attacker.id) end
- self:emit({kind=soak and "soak" or "hit",owner=attacker.id,target=target.id,damage=actual,position=position or target.body.Position,weapon=weaponId}) -- (weapon: which shot's hit to draw, FireShot)
+ self:emit({kind=soak and "soak" or "hit",owner=attacker.id,target=target.id,damage=told,position=position or target.body.Position,weapon=weaponId}) -- (weapon: which shot's hit to draw, FireShot)
 end
 -- A Range card takes the hit itself; folded, it tears (client RangeTargets) and is cleared after the respawn wait, and
 -- RoundRuntime:rangeTargets puts up a fresh one.
@@ -402,7 +408,7 @@ function Service:death(p,cause)
  if cause=="vacancy" or cause=="round_end" then killer=nil;assists={} end
  if killer and self.flight.records[killer] then
   local record=self.flight.records[killer];record.kills+=1
-  local actor=self.flight.byId[killer];if actor then actor.model:SetAttribute("Kills",record.kills) end
+  local actor=self.flight.byId[killer];if actor then actor.model:SetAttribute("Kills",record.kills);actor.takedowns=actor.takedowns and actor.takedowns+1 end -- (BeginnerRules)
   if actor then actor.protectionRemaining=require(Root.Generated.Gameplay).service.protected_seconds_per_life end -- a kill earns hangar safety back
  end
   -- The fold cam: a player folded by a pilot still in the air may watch that plane (FlightService:watch).

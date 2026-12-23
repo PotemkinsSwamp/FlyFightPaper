@@ -76,7 +76,7 @@ by, or any friend there) who hasn't yet had a counted match is asked instead: "W
 (player attribute `BeginnerOffer`, client `BeginnerMatch`): **Join friend** keeps them, **Play beginner match** moves them
 to their own room straight onto the desk, carrying the friend in the teleport data; once that match counts, the next
 round or Play takes them back to the friend. A regular in a beginner's room with no friend there goes back to a public
-room, Roblox's matchmaking picking which. Graduation: 2 counted matches. **Fixed 2026-12-14:** on Alan's phone (v1958, every join) the menu showed, then the move's screen came back:
+room, Roblox's matchmaking picking which. Graduation: 3 matches with 15 takedowns, or 5 matches (`BeginnerRules.graduated`; 2 matches until 2026-12-22). **Fixed 2026-12-14:** on Alan's phone (v1958, every join) the menu showed, then the move's screen came back:
 the move waited for the client's `mapReady`, sent only after the menu was up, and a fast phone reaches the menu in
 1.3 s. Now the server decides the room as the save loads (`RoundRuntime`'s join, then the player's `RoomSettled`
 attribute), and `Loading.run` keeps the first screen until `RoomSettled` or `Routing` (at most 15 s). A player with a friend in the room stays, whatever either one's level; one who followed a friend in (Roblox's

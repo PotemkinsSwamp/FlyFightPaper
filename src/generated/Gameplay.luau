@@ -353,6 +353,32 @@ return JSONTypes.map({
         ["standing_height_studs"] = 140,
     }),
     ["bots"] = JSONTypes.map({
+        ["beginner"] = JSONTypes.map({
+            ["chased_deg"] = 40,
+            ["chased_studs"] = 700,
+            ["matches"] = 3,
+            ["most_matches"] = 5,
+            ["rows"] = JSONTypes.array({
+                [1] = JSONTypes.map({
+                    ["aim_error"] = 1.5,
+                    ["below"] = 5,
+                    ["dodge"] = 0.25,
+                    ["hits"] = 4,
+                    ["hurt"] = 0.5,
+                    ["turn"] = 0.6,
+                }),
+                [2] = JSONTypes.map({
+                    ["aim_error"] = 1.25,
+                    ["below"] = 15,
+                    ["dodge"] = 0.6,
+                    ["hits"] = 2,
+                    ["hurt"] = 0.75,
+                    ["turn"] = 0.8,
+                }),
+            }),
+            ["takedowns"] = 15,
+        }),
+        ["beginner_comment"] = "Beginner rooms (Alan 2026-12-22, docs/plan/BEGINNER-WINS-PLAN.md; shared/BeginnerRules). Out after `matches` with `takedowns`, or after most_matches. rows, by a player's own lifetime takedowns (`below`): hits = their hits on bots count this many times; turn = the share of its turning a bot keeps while they chase it (within chased_studs, no more than chased_deg off their nose; a bot turning from a wall keeps all of it); dodge = how often a bot they shoot at dodges or runs (else it flies on); aim_error = how many times further a bot's aim wanders when it shoots at them; hurt = the share of its damage a bot does to them.",
         ["early_graduation_enabled"] = false,
         ["fight_comment"] = "Bots fight back (Alan 2026-12-12: 'if you attack them, they just run away ... there's no difference between the ace and the rookie'): fight_back = how often a bot that is shot at turns on its attacker and makes it its target for one hunt (Ace 90%, Veteran 75%, Regular 40%, Rookie 15%), rolled once per attacker like town_dive_chance; the shots tell it where from, as the red marker tells a player. run_below_health = a bot makes a street run (town_dive_chance) only with less than this share of its health left; above it, it fights or dodges.",
         ["hard_placement_cap"] = false,
@@ -675,7 +701,6 @@ return JSONTypes.map({
         ["regular_human_ffa_min"] = 2,
         ["regular_human_team_min"] = 4,
         ["reward_factor"] = 1,
-        ["rookie_qualifying_matches"] = 2,
         ["run_below_health"] = 0.4,
         ["second_quirk_chance"] = JSONTypes.map({
             ["ace"] = 0.6,

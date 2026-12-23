@@ -16,7 +16,7 @@ local Emotes=require(Root.Shared.EmoteRules)
 local Economy=require(Root.Shared.EconomyRules)
 local Commerce=require(Root.Shared.CommerceRules)
 local Playtime=require(Root.Shared.PlaytimeRules)
-local Gameplay=require(Root.Generated.Gameplay)
+local Beginner=require(Root.Shared.BeginnerRules)
 local Config=require(Root.Generated.Server).profiles
 local Capsule=require(Root.Shared.Capsule)
 local CapsuleBadge=require(Root.Generated.Economy).time_capsule.badge -- "First Fold Beta Tester"; 0 = none
@@ -516,7 +516,7 @@ function Runtime:update(e)
  e.player:SetAttribute("EmotesOwned",table.concat(owned,","))
  e.player:SetAttribute("EmoteLeader",Emotes.worn(emotes,"leader"))
  e.player:SetAttribute("EmoteRunnerUp",Emotes.worn(emotes,"runner_up"))
- e.player:SetAttribute("Graduated",e.snapshot.qualification.count>=Gameplay.bots.rookie_qualifying_matches)
+ e.player:SetAttribute("Graduated",Beginner.graduated(e.snapshot))
  local now=self.service.unix();local day=math.floor(now/86400)
  -- A press can collect the waiting pile or first record today's visit.
  local gift=e.snapshot.dailyGift

@@ -14,6 +14,14 @@ planes: 8 studs of slack takes 25% to 32%. They miss wide, because a bot flies a
 straight and at 65% speed: 40 of 73 (`.planning/ram-probe/dodge.py`; its rammers are scripted, not people). **To practise:** Dev > Bots >
 **Bots fly straight** (Studio and FFP Test). **Cardboard bots** (Dev > Bots, both; Alan 2026-12-22) refills the lobby at once with
 Cardboard Gunships without skins, whatever their skill: the biggest, slowest targets.
+**In a beginner room bots meet each player by that player's own takedowns (built 2026-12-22, not published; [plan, the numbers
+and what they give](../plan/BEGINNER-WINS-PLAN.md)):** the first 4, then up to 14, then as they are. `BeginnerRules.row` picks the
+row (`config/gameplay.json` `bots.beginner`); it is asked for a hit's damage, a bot's turning (by the nearest player with it in
+front of them, `BotService:chasedBy`), its dodges and its aim. Nothing else changes, and other rooms not at all. What the extra damage
+would leak into (missions, the records, the size of a hit's burst) hears the ordinary number; a match any of it was made easier for does not move
+the pilot rating.
+**Bots hardly ever manage a repair (seen 2026-12-22, not looked into):** 0.02 a minute live, every skill. A likely cause: in the last 80 studs
+before the ring `BotService:decide` no longer counts the plane as lined up and sends it back out into the room.
 **Bots see what a player's camera shows (built 2026-12-22, no switch; Alan, flying it: "it doesn't seem like they just know where you're at";
 [decision](../decisions/2026-12-22-bots-see-what-a-player-sees.md)):** every use a bot makes of another plane's place asks
 `BotService:sees` first (the picture of `ChaseView`, walls checked from the camera), or comes from what a player is told too (the red
@@ -121,9 +129,9 @@ one Experienced per team or per FFA. Sample sensibly for small populations. No a
 age, purchase prompt, current rank, or a desired forced loss. Occasional bot wins are possible; measure
 systematic dominance, do not remove real scores or force crashes when bots lead.
 
-A qualifying rookie participation requires 120 active seconds and three real combat/objective events. Two
-qualifying matches graduate (five until 2026-12-20, [decision](../decisions/2026-12-20-matchmaking-mix.md); saves
-already counted up to five stay valid). Only one qualification per match; substantial participation persists even if
+A qualifying rookie participation requires 120 active seconds and three real combat/objective events. Out of
+beginner rooms: `BeginnerRules.graduated`, 3 matches with 15 takedowns or 5 matches, and there a finished match counts even without
+those events (Alan 2026-12-22, [decision](../decisions/2026-12-22-beginner-wins-feel-earned.md)). Only one qualification per match; substantial participation persists even if
 player exits before final results. AFK/menu presence does not qualify. XP boosts/levels are irrelevant to
 this counter. Early graduation is disabled in the seed; optional later evidence-based change is not necessary
 for first candidate. Persist graduation server-side; old clients cannot claim rookie state.
@@ -158,6 +166,7 @@ invulnerable debug bots or target-board practice.
 | `src/shared/BotBuilds.luau` | Bot planes per skill tier |
 | `src/shared/BotTactics.luau` | Each build's trick, where a bot brakes or holds off, when it steals a damaged plane |
 | `src/shared/BotRosterRules.luau` | How many bots, which skill, and which cast name each takes |
+| `src/shared/BeginnerRules.luau` | Beginner rooms: when a player is done with them, and how bots meet each player there. Test: `tests/unit/Beginner.spec.luau` |
 | `src/shared/PilotRating.luau` | The pilot rating: each counted match's change, rating to bot level, a bot's tier from the room's level. Test: `tests/unit/PilotRating.spec.luau` |
 | `src/server/AvatarService.luau` | Seated avatars at desks (none for lesson planes: Pals and practice targets, Alan 2026-10-22), bot looks (`Service.look`) |
 | `src/shared/AvatarLook.luau` | Takes the body's 3D clothing (jackets, sweaters, shirts, pants, shorts, skirts) off every avatar our game builds, players and bots, so emotes can be seen; hair, shoes, hats and the body stay ([decision](../decisions/2026-11-25-3d-clothing-comes-off.md)). Test: `tests/unit/AvatarLook.spec.luau` |

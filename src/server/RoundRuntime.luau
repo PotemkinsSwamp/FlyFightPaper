@@ -30,6 +30,7 @@ local Missions=require(Root.Shared.Missions)
 local Playtime=require(Root.Shared.PlaytimeRules)
 local Ranks=require(Root.Shared.Ranks)
 local Rating=require(Root.Shared.PilotRating)
+local Beginner=require(Root.Shared.BeginnerRules)
 local Looks=require(Root.Shared.LooksRules)
 local WALL_GRACE_SECONDS=2 -- ponytail: a fixed grace; move to config/gameplay.json if it needs tuning
 local Runtime={};Runtime.__index=Runtime
@@ -506,6 +507,10 @@ function Runtime:bind(p)
  p.model:SetAttribute("Bounty",bounty and bounty.amount)
  self:challengeAttributes(p.id)
  if p.player and self.engine.round.participants[p.id].bountySet then p.player:SetAttribute("BountySet",true) end
+ -- Beginner rooms (BeginnerRules): how bots meet this player goes by their takedowns so far. A match any of it was made
+ -- easier for says nothing about their skill: it leaves the pilot rating alone (queueSettlement).
+ if p.player and prior and not p.takedowns then p.takedowns=prior.statistics.eliminations end
+ if Beginner.row(p) then self.engine.round.participants[p.id].eased=true end
  self.engine:setRating(p.id,p.kind=="bot" and Rating.tierRating(p.tier) or prior and self:pilotRating(p.player,prior))
  p.model:SetAttribute("Team",p.team or "")
  local text=p.body.PilotName:FindFirstChildOfClass("TextLabel")
@@ -1250,14 +1255,14 @@ function Runtime:firstJoin(player)
  end)
 end
 -- The player's pilot rating (PilotRating, Alan 2026-12-08), put on the Player so BotService can keep the room's
--- average bot level as players come and go; PilotBeginner: under 5 counted matches, so no veterans or aces in the room.
+-- average bot level as players come and go; PilotBeginner: not out of beginner rooms yet, so no veterans or aces here.
 -- Studio: DevPilotLevel (Dev > Match) plays at that bot level instead of the saved one.
 function Runtime:pilotRating(player,profile)
  local rating=profile.statistics.rating
  local dev=testing and player:GetAttribute("DevPilotLevel")
  if type(dev)=="number" then rating=Config.bots.rating.start+(dev-1)*Config.bots.rating.points_per_level end
  player:SetAttribute("PilotRating",rating)
- player:SetAttribute("PilotBeginner",type(dev)~="number" and profile.qualification.count<Config.bots.rookie_qualifying_matches)
+ player:SetAttribute("PilotBeginner",type(dev)~="number" and not Beginner.graduated(profile))
  return rating
 end
 -- An invited player's chest on the main menu (Alan 2026-11-30, pick B; client InviteWelcome): while it waits for their
@@ -1709,7 +1714,7 @@ function Runtime:queueSettlement()
    -- The pilot rating (PilotRating): a counted match's folds, deaths and finishing place, each a duel against the other
    -- plane's rating (participants come in scoreboard order).
    local ratingChange
-   if row.completion and row.rating then
+   if row.completion and row.rating and not row.eased then
     local above,below,mine={},{},table.find(r.result.participants,row)
     for i,other in ipairs(r.result.participants) do
      if other~=row and other.present and other.rating then table.insert(i<mine and above or below,other.rating) end

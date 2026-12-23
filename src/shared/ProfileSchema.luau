@@ -9,8 +9,6 @@ local Capsule = require(script.Parent.Capsule)
 local EconomyConfig = require(script.Parent.Parent.Generated.Economy)
 local Config = require(script.Parent.Parent.Generated.Server)
 local Gameplay = require(script.Parent.Parent.Generated.Gameplay)
--- Beginners graduated after 5 counted matches until 2026-12-20 (then 2): saves counted that far stay valid.
-local OLD_QUALIFYING_MATCHES = 5
 local TouchLayout = require(script.Parent.TouchLayout)
 local KeyBinds = require(script.Parent.KeyBinds)
 local Schema = { VERSION = 26,MAX_BYTES = Config.schema.max_bytes, MAX_ENTRIES = Config.schema.max_entries,
@@ -306,7 +304,7 @@ function Schema.validate(record, catalog)
 			assert(Schema.validDoubleLock(key,lock), "invalid_double_lock");lockCount+=1
 		end
 		assert(lockCount<=#Commerce.MATCH_DOUBLE_STEPS, "double_lock_cap")
-		exact(p.qualification, {count=1,history=1}); assert(integer(p.qualification.count) and p.qualification.count<=math.max(Gameplay.bots.rookie_qualifying_matches,OLD_QUALIFYING_MATCHES), "qualification_cap")
+		exact(p.qualification, {count=1,history=1}); assert(integer(p.qualification.count) and p.qualification.count<=Gameplay.bots.beginner.most_matches, "qualification_cap")
 		local historyCount=0; for id, yes in pairs(p.qualification.history) do assert(Schema.id(id) and yes==true, "invalid_history"); historyCount+=1 end
 		assert(historyCount==p.qualification.count, "qualification_count_mismatch")
 		for lesson, done in pairs(p.lessons) do assert(Schema.LESSONS[lesson] and done==true, "invalid_lesson") end

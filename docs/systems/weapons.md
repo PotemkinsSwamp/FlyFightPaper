@@ -191,6 +191,7 @@ attackers can each have two; this is not a global target shield.
    matches: run that first, and after any change to how bots fly or guns fire (its rules are copied from `BotService`,
    `CombatService`, `FlightRules`, `CombatRules`). Plane shapes: `tools/plane_shapes.json`, measured in Studio. It can't see the
    town, wall crashes, team play or a real person's tricks.
+   (2026-12-22: its bots repaired 16 times more often than live ones; fixed. It agrees with the real matches better, 0.41 from 0.32, and a takedown takes 150 damage, as live; folds a match are now too many, 70 against 55.)
 2. **Bot matches:** `python tools/weapon_test.py ruled 2` plays muted matches in the open First Fold Studio with five planes at
    one skill, and prints how often each wins its duels (about 9.5 minutes a match). Studio only: the workspace attributes
    `DevBotBuilds` (`BotService`) and `DevBalance` (`RoundRuntime`).

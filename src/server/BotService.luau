@@ -17,6 +17,7 @@ local Rating=require(Root.Shared.PilotRating)
 local Ranks=require(Root.Shared.Ranks)
 local View=require(Root.Shared.ChaseView)
 local InView=require(Root.Shared.InView)
+local Beginner=require(Root.Shared.BeginnerRules)
 local Service={};Service.__index=Service
 -- Combat Training's Pals (p.pal, set by RoundRuntime:lesson): they only fight while their player has been flying
 -- for 2 seconds (Alan: smooth after a crash), so a player back from a crash isn't jumped on takeoff.
@@ -137,7 +138,7 @@ local MIXED_SKILLS={"regular","experienced","ace"} -- the dev menu's "High-level
 local SEE_STUDS=900 -- a bot notices no plane further off than this
 local RING_STUDS=1000 -- the player's targeting ring shows on enemies this close (FlightHUD)
 local function aimError(direction,b,now)
- local drift=math.sin(now*.8+b.seed)*b.error
+ local drift=math.sin(now*.8+b.seed)*b.error*(b.wander or 1)
  return (CFrame.lookAt(Vector3.zero,direction)*CFrame.fromOrientation(drift*math.sin(now*.29+b.seed)*.4,drift,0)).LookVector
 end
 -- Maneuvers are flown, not aimed at: each segment holds a turn for `t` seconds. `roll` says which way the lift
@@ -210,7 +211,7 @@ function Service.new(flight,combat)
 end
 -- The room's average bot level (PilotRating, Alan 2026-12-08): every player in the server with a rating (RoundRuntime
 -- puts it on the Player and keeps it current); bots don't count. Worked out fresh each time, so it follows players
--- joining, leaving and finishing matches. beginners: someone in the room has under 5 counted matches.
+-- joining, leaving and finishing matches. beginners: someone here is not out of beginner rooms yet.
 function Service:room()
  local total,count,beginners=0,0,false
  for _,player in ipairs(Players:GetPlayers()) do
@@ -448,10 +449,23 @@ function Service:trickStep(p,b,now,delta)
   b.dartOutUntil=b.extendUntil
  end
 end
+-- In a beginner room a bot turns by who is chasing it (BeginnerRules): the nearest player with it in front of them. That is
+-- the game going easier, not something the bot knows (sees, above): it never changes where the bot goes.
+function Service:chasedBy(p)
+ local near,by=Config.bots.beginner.chased_studs,nil
+ for _,other in pairs(self.flight.pilots) do
+  if other.takedowns and other.model:GetAttribute("State")=="FLYING" and self.combat:enemy(p,other) then
+   local to=p.body.Position-other.body.Position
+   if to.Magnitude<near and other.body.CFrame.LookVector:Dot(to.Unit)>math.cos(math.rad(Config.bots.beginner.chased_deg)) then near,by=to.Magnitude,other end
+  end
+ end
+ return by and Beginner.row(by)
+end
 -- Priority state machine, run at the bot's reaction rate. Steering (every frame) adds the avoid override.
 function Service:decide(p,b,now)
  local position=p.body.Position
  local forward=p.body.CFrame.LookVector
+ b.chased=self:chasedBy(p)
  local lift=p.model:GetAttribute("Lift")
  local nearestFan,fanDistance=nil,math.huge
  for _,fan in ipairs(self.flight.updrafts) do local d=(fan.Position-position).Magnitude;if d<fanDistance then nearestFan,fanDistance=fan,d end end
@@ -526,7 +540,9 @@ function Service:decide(p,b,now)
      if not spot then answer=b.diveRoll.fights and "fight" or "dodge" end
     end
    end
-   if spot then b.run={spot=spot,by=attacker,threat=from.position,untilAt=now+b.random:NextNumber(10,15)};b.evadeUntil=now
+   local easy=attacker and Beginner.row(attacker) -- (a beginner's shots: it mostly just flies on)
+   if easy and answer~="fight" and b.random:NextNumber()>=easy.dodge then b.evadeUntil=now
+   elseif spot then b.run={spot=spot,by=attacker,threat=from.position,untilAt=now+b.random:NextNumber(10,15)};b.evadeUntil=now
    elseif answer=="fight" then
     b.target=attacker;b.pursueUntil=now+b.random:NextNumber(b.profile.pursuit_seconds[1],b.profile.pursuit_seconds[2])*b.style.pursuit_factor
     b.avenge={who=attacker,untilAt=b.pursueUntil}
@@ -726,7 +742,9 @@ function Service:steer(p,b,dt,now)
  -- Following a waypoint is control work, not a reaction-time decision. Fast planes can pass
  -- through a small waypoint between brain ticks and otherwise circle it until Lift runs out.
  -- Bots fly a little slower and turn a little wider than players of the same build, so a chasing player can catch up.
- local turn=p.stats.turn*b.profile.turn_factor
+ local nimble=b.profile.turn_factor*(b.chased and not b.avoid and not b.duct and b.chased.turn or 1)
+ local turn=p.stats.turn*nimble
+ local meets=b.target and Beginner.row(b.target);b.wander=meets and meets.aim_error
  local arrival=math.clamp(p.stats.speed/math.rad(turn)*1.25,45,100)
  while #b.route>1 and (position-b.route[1]).Magnitude<arrival and self.routes:clear(position,b.route[2],18) do table.remove(b.route,1) end
  local goal=b.route[1] or b.goal
@@ -872,7 +890,7 @@ function Service:steer(p,b,dt,now)
  local tight=braking and Config.flight.brake_turn_factor or 1
  -- Same autopilot as human pilots: the bot only chooses where to aim.
  local desired
- desired,b.bank,p.orientation.CFrame=FlightRules.autopilot(b.heading,b.bank,direction,p.stats.yaw*b.profile.turn_factor*(p.pal and .8 or 1)*tight,p.stats.pitch*b.profile.turn_factor*(p.pal and .8 or 1)*tight,dt)
+ desired,b.bank,p.orientation.CFrame=FlightRules.autopilot(b.heading,b.bank,direction,p.stats.yaw*nimble*(p.pal and .8 or 1)*tight,p.stats.pitch*nimble*(p.pal and .8 or 1)*tight,dt)
  local bleed=FlightRules.turnSpeedFactor(b.heading,desired,dt,turn)
  b.heading=desired
  -- A Popper dart boosts in while far off and boosts out after its blast (trickStep), at any skill.
