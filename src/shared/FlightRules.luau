@@ -85,6 +85,30 @@ function Rules.levelAim(frame, dt)
  local limit=Config.aim_auto_level_per_s*dt
  return CFrame.fromAxisAngle(look,math.clamp(angle,-limit,limit))*frame
 end
+-- A plane left upside down rights itself, even while steered (Alan 2026-12-22, docs/plan/HITS-AND-UPRIGHT-PLAN.md 2): after
+-- upright_after_s upside down the aim rolls level. Only the roll changes, never where the nose points. A loop is left alone:
+-- one pull (or push) that began right side up and goes on, a pause shorter than that time forgiven (a mouse is lifted),
+-- for at most upright_most_s upside down. Tipped sideways is not upside down. `memory`: a table kept between frames;
+-- `heading`: the nose. Returns the aim, and whether it is being rolled now.
+function Rules.upright(memory, frame, heading, dt)
+ local look,up=frame.LookVector,frame.UpVector
+ local moved=(heading-(memory.heading or heading))/math.max(dt,1e-4)
+ memory.heading,memory.t=heading,(memory.t or 0)+dt
+ local pull,side=math.deg(moved:Dot(up)),math.deg(moved:Dot(frame.RightVector))
+ local way=math.abs(pull)>=Config.upright_pull_deg_s and math.abs(pull)>=math.abs(side) and math.sign(pull) or 0
+ if way~=0 and (up.Y>=0 or way==memory.loop) then memory.loop,memory.loopAt=way,memory.t end
+ if memory.loop and memory.t-memory.loopAt>Config.upright_after_s then memory.loop=nil end
+ if math.abs(look.Y)>.95 then return frame,false end -- (straight up or down: no sky to roll to)
+ memory.under=up.Y<0 and (memory.under or 0)+dt or 0
+ local target=(Vector3.yAxis-look*look.Y).Unit
+ local angle=math.atan2(up:Cross(target):Dot(look),up:Dot(target))
+ if memory.under>=Config.upright_after_s and not memory.loop or memory.under>=Config.upright_most_s then memory.side=memory.side or math.sign(angle) end
+ if not memory.side then return frame,false end
+ if math.abs(angle)<math.rad(5) then memory.side=nil; return frame,false end
+ if math.abs(angle)>math.rad(150) then angle=math.abs(angle)*(memory.side==0 and 1 or memory.side) end -- (one way round, not back and forth)
+ local limit=Config.upright_roll_per_s*dt
+ return CFrame.fromAxisAngle(look,math.clamp(angle,-limit,limit))*frame,true
+end
 -- Hard turns cost speed: turning at the full rate keeps (1 - turn_speed_bleed) of cruise.
 function Rules.turnSpeedFactor(before, after, dt, turn)
  local used=math.acos(math.clamp(before:Dot(after),-1,1))/math.max(1e-6,math.rad(turn)*dt)

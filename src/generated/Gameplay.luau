@@ -894,6 +894,10 @@ return JSONTypes.map({
         ["turn_min_deg_s"] = 45,
         ["turn_rate_scale"] = 0.7,
         ["turn_speed_bleed"] = 0.25,
+        ["upright_after_s"] = 0.5,
+        ["upright_most_s"] = 3.5,
+        ["upright_pull_deg_s"] = 25,
+        ["upright_roll_per_s"] = 3.5,
         ["velocity_response"] = 14,
     }),
     ["menus"] = JSONTypes.map({

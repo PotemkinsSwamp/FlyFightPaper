@@ -261,9 +261,10 @@ function SettingsScreen.new(playerGui, api)
 	-- Screen (Graphics quality: Options.luau; Match tips: the notes in your first matches)
 	write(pages[3], "QualityLabel", "Graphics quality", X, BY + 230, 52)
 	choices(pages[3], "quality", BY + 262, { "Low", "Medium", "High" })
-	tickRow(pages[3], "reducedShake", "Reduced shake", BY + 500)
-	tickRow(pages[3], "matchTips", "Match tips", BY + 630)
-	tickRow(pages[3], "reactMenu", "React menu", BY + 760) -- the six drawings coming up after a fold (Reactions)
+	tickRow(pages[3], "reducedShake", "Reduced shake", BY + 480)
+	tickRow(pages[3], "matchTips", "Match tips", BY + 590)
+	tickRow(pages[3], "reactMenu", "React menu", BY + 700) -- the six drawings coming up after a fold (Reactions)
+	tickRow(pages[3], "stayUpright", "Stay upright", BY + 810) -- upside down for half a second: the plane rolls level (FlightRules.upright)
 
 	-- Crosshair: six stickers on a dark backing sheet (the chosen one bigger, with the tick), and the crosshair itself.
 	local cross = pages[4]
@@ -355,6 +356,7 @@ function SettingsScreen.new(playerGui, api)
 		settings.fasterOnFire = settings.fasterOnFire ~= false
 		settings.speedMatch = settings.speedMatch ~= false
 		settings.aimGuide = settings.aimGuide ~= false
+		settings.stayUpright = settings.stayUpright ~= false
 		settings.launchThrow = settings.launchThrow ~= false
 		settings.reactMenu = settings.reactMenu ~= false
 		settings.enemyVoice = settings.enemyVoice ~= false

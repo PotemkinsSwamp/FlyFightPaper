@@ -1,5 +1,6 @@
 local Root = game:GetService("ReplicatedStorage").FlyFightPaper
 local Rules = require(Root.Shared.FlightRules)
+local Flight = require(Root.Generated.Gameplay).flight
 local Suite = require(script.Parent.Parent.fixtures.Suite)
 local Spec = {}
 function Spec.run()
@@ -102,6 +103,36 @@ function Spec.run()
 		assert(tilted.UpVector.Y>.999)
 		local vertical=CFrame.lookAt(Vector3.zero,Vector3.yAxis,Vector3.zAxis)
 		assert(Rules.levelAim(vertical,1/60)==vertical,"straight up has no sky to level toward")
+	end)
+	-- Flies the aim by `hand(t)` (pitch and yaw in degrees a second in the pilot's own frame) for `secs` from `aim`; returns
+	-- how many frames it was being righted, the last aim and the seconds spent upside down.
+	local function flies(aim,secs,rate,hand)
+		local dt,memory,heading,bank,frames,under=1/60,{},aim.LookVector,0,0,0
+		for i=1,secs*60 do
+			local pitch,yaw=hand(i*dt); aim=aim*CFrame.Angles(math.rad(pitch)*dt,math.rad(yaw)*dt,0)
+			local rolled; local look=aim.LookVector; aim,rolled=Rules.upright(memory,aim,heading,dt)
+			assert(aim.LookVector:Dot(look)>.99999,"only the roll changes")
+			heading,bank=Rules.autopilot(heading,bank,aim.LookVector,rate,rate,dt,aim.UpVector)
+			frames+=rolled and 1 or 0; under+=aim.UpVector.Y<0 and dt or 0
+		end
+		return frames,aim,under
+	end
+	test("a full loop is never rolled: fast, slow, with the mouse lifted on the way, or pushed under",function()
+		local level=CFrame.identity
+		assert(flies(level,3.6,116,function() return 100,0 end)==0)
+		assert(flies(level,8,70,function() return 60,0 end)==0,"the slowest plane")
+		assert(flies(level,4,116,function(t) return t%.8<.5 and 160 or 0,0 end)==0,"in pulls")
+		assert(flies(level,3.6,116,function() return -100,0 end)==0,"an outside loop")
+		assert(flies(level,3.6,116,function() return 100,25 end)==0,"a crooked one")
+	end)
+	test("left upside down it rolls upright after half a second, still being steered; sideways it stays",function()
+		local over=CFrame.Angles(0,0,math.pi*.95)
+		local frames,aim,under=flies(over,2.5,116,function(t) return 5*math.sin(t*3),60 end)
+		assert(frames>10 and aim.UpVector.Y>.6 and under>Flight.upright_after_s-.05 and under<1.2,"turning: "..under)
+		frames,aim=flies(CFrame.identity,4.5,116,function(t) return t<1.8 and 100 or 0,t>1.8 and 30 or 0 end)
+		assert(frames>10 and aim.UpVector.Y>.9,"half a loop, then along")
+		frames=flies(CFrame.Angles(0,0,math.rad(80)),3,116,function() return 0,0 end)
+		assert(frames==0,"tipped sideways, between buildings")
 	end)
 	test("scripted pilots without a sky direction keep the eighty-degree pitch limit",function()
 		local heading,bank=Vector3.new(0,0,-1),0

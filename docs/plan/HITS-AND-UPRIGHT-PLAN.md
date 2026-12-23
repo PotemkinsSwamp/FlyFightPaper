@@ -59,6 +59,8 @@ Roblox's own shatter tool (`GeometryService:FragmentAsync`) is a beta feature on
 **Dropped:** whole wingtips or wings coming off (his drawing replaced it); small holes only; a jolt of the plane on each hit (he picked the sound and the pieces; "physical" may bring it back: try it on and off in the sample).
 
 ## 2. Staying upright
+**Built 2026-12-23, not published** ([how it works](../systems/flight.md)). Its numbers to set by feel: half a second, and a roll of 200 degrees a second.
+
 **Agreed:** tipping sideways stays free, for flying through gaps; a plane left upside down rights itself "even if you're still moving around"; **full loops stay.**
 
 **The rule (Alan, 2026-12-22: "Yes, half a second"):** a loop is one pull that began right side up, and it is left alone. A plane that has flown upside down for about half a second without

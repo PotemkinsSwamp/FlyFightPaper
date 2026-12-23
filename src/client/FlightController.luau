@@ -32,6 +32,7 @@ function Controller.start(plane)
 	-- The aim is a full rotation, not yaw/pitch angles, so it can go over the top: loops, rolls, inverted.
 	local heading, bank, aimFrame, lastSteer = body.CFrame.LookVector, 0, CFrame.identity, 0
 	local hand, sinceHold = Vector2.zero, 100 -- the mouse's speed (pixels a second, smoothed over 0.05 s), frames since its hold was taken anew
+	local righted = {} -- how long upside down (Rules.upright)
 	local wasFlying, locked, focused, boostSent, glide, momentum, lockedAt = false, false, true, false, nil, nil, 0
 	local foldedAt = nil -- when this plane was folded
 	-- A scrape's wobble: when it started and which way the plane rolls.
@@ -154,6 +155,7 @@ function Controller.start(plane)
 		if not wasFlying then
 			heading, bank, wasFlying, share, state.kick = body.CFrame.LookVector, 0, true, 1, 0
 			aimFrame = CFrame.lookAt(Vector3.zero, heading)
+			table.clear(righted)
 		end
 		if Deaths.dying(plane) then drive.VectorVelocity = Vector3.zero; return end
 		-- Held still (a lesson's read pause, the winners' moment): the aim stays on the nose and the mouse is free to
@@ -301,7 +303,9 @@ function Controller.start(plane)
 		end
 		if state.aimOverride then setAim(state.aimOverride(body)); lastSteer = os.clock() end
 		local pinned = plane:GetAttribute("Pinned")
-		if not pinned and os.clock() - lastSteer > Config.aim_level_delay_s then aimFrame = Rules.levelAim(aimFrame, dt) end
+		local rolled = false
+		if not pinned and not state.aimOverride and Root:GetAttribute("StayUpright") ~= false then aimFrame, rolled = Rules.upright(righted, aimFrame, heading, dt) end
+		if not pinned and not rolled and os.clock() - lastSteer > Config.aim_level_delay_s then aimFrame = Rules.levelAim(aimFrame, dt) end
 		aimFrame = aimFrame:Orthonormalize()
 		-- The Range: the aim is the crosshair's line from the still camera; it stays on the screen and never rolls
 		-- (Alan 2026-10-19), and the plane points at what the crosshair is on, so shots land on it.
