@@ -64,12 +64,41 @@ function Report.taps()
 	end)
 end
 
+-- Do the other planes stop on this screen (Alan 2026-12-23: "all the bots are lagging ... they just freeze")? Called every frame with where each
+-- flying plane is. memory.count: how often one stood still over 0.2 s; memory.one: the longest, in ms; memory.all: the longest all of
+-- them (two or more) stood still together, which is the connection or the server, not one plane. A frame of our own that took long
+-- doesn't count.
+local STILL = 0.2
+function Report.stills(memory, planes, now, dt)
+	local was, seen, count, moved = memory.planes or {}, {}, 0, false
+	for key, at in planes do
+		local p = was[key]
+		if not p or p.at ~= at or dt > 0.1 then p, moved = { at = at, since = now }, true end
+		local still = now - p.since
+		if still > STILL and not p.told then p.told = true; memory.count = (memory.count or 0) + 1 end
+		memory.one = math.max(memory.one or 0, still * 1000)
+		seen[key] = p; count += 1
+	end
+	memory.planes = seen
+	if moved or count < 2 then memory.movedAt = now end
+	memory.all = math.max(memory.all or 0, (now - (memory.movedAt or now)) * 1000)
+end
+
 -- For the match record (server MatchRecord): in a match, every 30 s, how it is played and the frame rate (average, worst second), and
 -- this visit's flying before and after it was found slow: frames a second (0: not flown so), the longest frame after, in ms, and
 -- whether light mode was held back (LightMode, COIN).
 function Report.perf()
 	local frames = 0
-	game:GetService("RunService").PreRender:Connect(function() frames += 1 end)
+	local memory, me = {}, tostring(game:GetService("Players").LocalPlayer.UserId)
+	game:GetService("RunService").PreRender:Connect(function(dt)
+		frames += 1
+		local folder, planes = workspace:FindFirstChild("Planes"), {}
+		for _, model in folder and folder:GetChildren() or {} do
+			local body = model.Name ~= me and model:GetAttribute("State") == "FLYING" and model:FindFirstChild("Root")
+			if body then planes[model] = body.Position end
+		end
+		Report.stills(memory, planes, os.clock(), dt)
+	end)
 	while true do
 		local total, low, seconds = 0, math.huge, 0
 		for _ = 1, 30 do
@@ -83,7 +112,8 @@ function Report.perf()
 		if seconds == 30 then
 			local Light = require(script.Parent.LightMode)
 			local lit, longest = Light.rate(true)
-			send("perf", game:GetService("UserInputService").PreferredInput.Name, { total / seconds, low, Light.rate(false) or 0, lit or 0, longest, Light.held() })
+			send("perf", game:GetService("UserInputService").PreferredInput.Name, { total / seconds, low, Light.rate(false) or 0, lit or 0, longest, Light.held() == true, memory.count or 0, memory.one or 0, memory.all or 0 })
+			memory.count, memory.one, memory.all = 0, 0, 0
 		end
 	end
 end

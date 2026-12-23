@@ -225,6 +225,11 @@ def report(matches, bots):
             rates = sorted(p["fps"] for p in rows)
             print(f"  {device}: {len(rows)} seats, frames a second: slowest quarter {rates[len(rows) // 4]}, middle {rates[len(rows) // 2]}, under 30: {percent(sum(1 for r in rates if r < 30), len(rows))};"
                   f" worst second {min(p['low'] for p in rows)}, ping {sum(p.get('ping') or 0 for p in rows) / len(rows):.0f}")
+    still = [p["still"] for p in people if p.get("still")]
+    if still:  # other planes standing still on the player's screen (Report.stills), and how smoothly the servers ran
+        ran = [m["steps"] for m in matches if m.get("steps")]
+        print(f"  other planes froze over 0.2 s: {percent(sum(1 for s in still if s['n']), len(still))} of seats, worst {max(s['one'] for s in still)} ms, all at once {max(s['all'] for s in still)} ms;"
+              f" servers' worst second {min((s['low'] for s in ran), default='?')} steps of 60, longest step {max((s['long'] for s in ran), default='?')} ms")
     for name, held in (("with light mode", False), ("without it", True)):  # slow devices, half and half (LightMode, COIN)
         rows = [p for p in people if p.get("light") and bool(p["light"].get("held")) == held]
         if rows:

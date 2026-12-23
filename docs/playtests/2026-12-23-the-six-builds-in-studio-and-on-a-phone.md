@@ -16,4 +16,11 @@
 | Tearing paper and the new hit sounds missing | Agreed, not built: he picks the sounds by ear, and the torn pieces are new uploads | After the pop-up |
 | PC aim: "That's pretty good"; self-righting: "good" | | As it is |
 
+## The third aim, online in FFP Test (version 69, about 07:18)
+Alan: "it seems to work better", and "all the bots are lagging ... they just freeze", hard to hit; hard to judge the aim because of it. **Cause not known yet.**
+- Not his phone: 57 to 60 frames a second. Not a slow connection: 52 and 70 ms delay (90 in the match before). Roblox reported no trouble.
+- The bots flew, shot and hit as usual on the server, and between version 68 and 69 only the phone aim changed.
+- His shots landed 35% of the time (286 of 828), 20% in the match before (304 of 1,524). One match each.
+- Nothing kept how smoothly the server ran, or whether other planes stood still on a player's screen. Both are in the match record from the next FFP Test publish on (`steps`, `still`).
+
 Back to [playtests](README.md)

@@ -12,6 +12,8 @@
 --     (first hit to fold), dist, hits, hp (folder's health left, 0 to 1), vhp (victim's at the first hit), boost, lock, far,
 --     spit (stuck on the victim), help (assists), air (the victim's seconds in the air), zone, run (what the victim tried),
 --     into (a crash: what was hit), empty (it had no Lift left)
+--   steps: how smoothly the server ran in this match: steps a second (60 is whole), its worst second, its longest step in ms
+--   pilots[i].still: other planes standing still on that player's screen (client Report.stills): n times over 0.2 s, one = the longest, all = all of them at once (ms)
 --   away: a chased plane not hit again for 15 s: t, v + vp, b + bp (last to hit it), hp, n (hits), run
 --   run: boost, pickup, brake, desk, cloud, duct
 local Run = game:GetService("RunService")
@@ -30,6 +32,17 @@ if not ok then store = nil end
 
 local Record = {}
 Record.__index = Record
+local steps = { total = 0, seconds = 0, low = 999, long = 0 } -- since the match began (one match at a time on a server)
+do
+	local count, clock = 0, 0
+	Run.Heartbeat:Connect(function(dt)
+		count += 1; clock += dt; steps.long = math.max(steps.long, dt * 1000)
+		if clock < 1 then return end
+		local rate = math.round(count / clock)
+		steps.total += rate; steps.seconds += 1; steps.low = math.min(steps.low, rate)
+		count, clock = 0, 0
+	end)
+end
 local visitors = setmetatable({}, { __mode = "k" }) -- player -> who, device, input
 
 local function visitor(player)
@@ -53,6 +66,7 @@ end
 local function boosted(p, now) return now - (p.boostedAt or -math.huge) < 3 end
 
 function Record.new(now, facts)
+	steps.total, steps.seconds, steps.low, steps.long = 0, 0, 999, 0
 	return setmetatable({ t0 = now, facts = facts, pilots = {}, order = {}, folds = {}, away = {}, chases = {}, fights = {} }, Record)
 end
 
@@ -69,6 +83,11 @@ function Record:perf(player, input, rates, now)
 	local off, on, long = rates[3], rates[4], rates[5]
 	if type(off) == "number" and type(on) == "number" and type(long) == "number" and off == off and long == long and on > 0 then
 		me.light = { off = math.round(math.clamp(off, 0, 999)), on = math.round(math.clamp(on, 0, 999)), long = math.round(math.clamp(long, 0, 99999)), held = rates[6] == true or nil }
+	end
+	local count, one, all = rates[7], rates[8], rates[9]
+	if type(count) == "number" and type(one) == "number" and type(all) == "number" and count == count and one == one and all == all then
+		local s = me.still or { n = 0, one = 0, all = 0 }
+		me.still = { n = s.n + math.round(math.clamp(count, 0, 9999)), one = math.max(s.one, math.round(math.clamp(one, 0, 99999))), all = math.max(s.all, math.round(math.clamp(all, 0, 99999))) }
 	end
 	me.frames = (me.frames or 0) + math.clamp(average, 0, 999)
 	me.reports = (me.reports or 0) + 1
@@ -248,6 +267,7 @@ end
 function Record:table(now, result, earnings, paid)
 	local out = { v = 1, secs = short(now - self.t0), pilots = {}, folds = self.folds, away = self.away }
 	for key, value in self.facts or {} do out[key] = value end
+	if steps.seconds > 0 then out.steps = { avg = math.round(steps.total / steps.seconds), low = steps.low, long = math.round(steps.long) } end
 	if result then out.why, out.teams, out.draw, out.team = result.reason, result.teams, result.draw or nil, result.winningTeam end
 	for _, me in self.order do
 		local id, row = me.id, table.clone(me.row)
@@ -260,7 +280,7 @@ function Record:table(now, result, earnings, paid)
 		local v = me.player and visitors[me.player]
 		if v then row.device, row.input = v.device, v.input end
 		if me.reports then row.fps, row.low, row.ping = math.round(me.frames / me.reports), math.round(me.low), math.round(me.ping / me.reports) end
-		row.light = me.light
+		row.light, row.still = me.light, me.still
 		out.pilots[me.index] = row
 		for place, each in result and result.participants or {} do
 			if each.key ~= id then continue end
