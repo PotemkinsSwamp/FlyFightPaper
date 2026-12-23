@@ -109,6 +109,10 @@ more smooth to fly at the same time. So that's what we're going to do next."
       reasonably see, like them up close to you ... within a few hundred studs". So light mode goes by **distance, not by a number of planes**: within about 300 studs (Claude's number, to be tried) a plane has its full skin, trail and
       moving parts, however many are there; further away it is the one-piece stand-in, in its skin's main colour (Claude's choice, so a skin still tells from afar), with an outline that is easy to see and a plain ribbon or no trail. If a close fight of many planes is still too slow,
       something else gives way, not the skins. Menus, the hangar, the fold cam and the winners' scene keep everything. Shots from far away: check that they are drawn too.
+      **Loosened the same night (Alan, 2026-12-23), and this wins over the 300 studs above and in the 01:25 handoff:** "it doesn't have to be a rule within 300 studs, but at a certain point ... if they're close to them, they need to be able
+      to see their trails and their skin. And then everything else around them can be lower, and maybe they see a lower quality version of the trails." So: how close is close may shrink on a weaker phone, but never to nothing; the skin up close is the real one;
+      the trail up close always shows and may be a **lighter version that is still recognisably that trail** (fewer pieces, fewer redraws a second). Trails are close to a quarter of our scripts' time at the lowest level (`LegendaryTrailEffects`, `PlaneTrails`, `EffectThrift`).
+      His eyes on the lighter trails, beside the real ones, before they ship.
    4. Decoration rests in light mode: moving weapon parts of far planes, seated kids, fans, signs nobody can read. **His yes to this "gets simpler" plan, 2026-12-23.**
    5. The record: frames before and after, how far Roblox draws, which steps are on, and the coin flip.
 3. **The record** keeps the frame rate before and after each step, draw calls and the graphics card's time. For the first days a coin decides which slow devices get light mode.
