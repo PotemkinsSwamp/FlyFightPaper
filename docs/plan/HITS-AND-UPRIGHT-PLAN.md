@@ -79,7 +79,9 @@ Half a second is the starting number; he sets it and the roll's speed by feel in
   no 4 s takeoff. The first launch of a match keeps the throw.
 - Nothing pressed: your desk, as today (4 s after a crash, 10 s on the fold cam), so somebody who walked away doesn't keep crashing.
 - Space is also the brake: only a new press after the buttons show counts. "Tap anywhere to refold" goes, now that there are two choices.
-- The mechanic's call waits until they come to the hangar themselves.
+- The mechanic's call waits until they come to the hangar themselves. **The catch, found 2026-12-22:** that call is where nearly every new player finds the presets (93 of 94), so a quick launch alone would hide them
+  ([the count](../playtests/2026-12-22-the-first-strangers.md)). *Proposed, not ruled on:* in a player's first three matches the same screen also shows the three planes open at level 1 as pictures; one tap flies that one.
+  *Also proposed:* the Fighter gets its own look, because today it looks exactly like the starter.
 - It changes his rule of 2026-12-03 that nobody is back before 4 s ([fold cam](../decisions/2026-12-03-fold-cam-no-roll-tap-to-refold-and-the-card.md)). Its price: fewer will watch the skin, weapon and trail that beat them. Bots stay at 4 s.
 
 ## Order to build (Claude's proposal, not ruled on)
@@ -92,7 +94,9 @@ Published one or two at a time, so the new players' numbers can say which one he
 
 ## Still to settle with Alan
 1. The sounds themselves: three licensed picks of the landing and the tear, to hear in a real fight.
-2. What the tester meant by "stable flying", and on what device: upside down is Alan's reading; a choppy phone or the wobble after a scrape would fit too.
+2. The presets on the going-down screen, and a look of its own for the Fighter (section 3).
+
+"Stable flying" is taken as answered by section 2 (Alan, 2026-12-22: "everything else we kind of addressed already"), unless the tester says otherwise: a choppy phone or the wobble after a scrape would fit too.
 
 ## How we'd know
 First matches ever (`python tools/read_matches.py --since DAY`): who is still there at 3 minutes, hits landed, a first takedown, and who quits in the 20 s after going down (63 of 130). If those only quit a little later,

@@ -81,6 +81,14 @@ Still not known: the object each one hit. From the next publish the record keeps
 - **Staying can't be judged on 22**, and Alan's paid Earnaldo testers may be among them.
 - A first look at 22:10 on 11 matches showed no drop in crashes (0.93 a minute). It was too small: wait for about 100.
 
+## "Too boring, need a more expensive plane" (a player's comment, passed on by Alan; counted over 160 first matches)
+Alan reads it as the basic plane being dull, with the presets there but not obvious enough.
+- **159 of 160 first flights were in the starter plane** (fly first, his order of 2026-12-18); 66 never flew anything else.
+- **94 did change, and 88 of those took the Fighter first**, the one the mechanic points at. The Fighter is the starter plane with a Thumbtack added: same body, nose, wings, tail
+  and colours. Only 5 first took one that looks different (Striker 4, Scout 1).
+- In the Fighter they do nearly twice the damage a minute (42 against 22) and hit more (8.5% of shots against 4.8%). Part of that is practice: it always comes second.
+- Those who changed stayed longer, but only people who stay get the chance to change: no proof.
+
 ## Again
 `python tools/read_matches.py --since 2026-12-22` (its "left mid-match" counts everyone, not only first matches). The
 table above keeps only people with `matches` = 0 on version 2414 or later; a fold's `v` counts seats from 1.
