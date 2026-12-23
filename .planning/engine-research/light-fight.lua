@@ -1,7 +1,7 @@
 -- Play client: close fights with light mode off and on (light-server.lua holds eleven planes in rings round one spot; the camera looks at them from
--- 165 studs). Joins and waits for the ring first, then: the planes as they came;
+-- 165 studs). Joins and waits for the ring first, then:
 -- every plane in a heavy skin and trail (one mix, the same on every day this ran), and without trails; the nine trails made lighter on
--- 2026-12-23, old against new. Runs by itself, the answer goes to LightFight. About 2.5 min with joining. 2026-12-23
+-- 2026-12-23, old against new. Runs by itself, the answer goes to LightFight. About 2 min with joining. 2026-12-23
 -- Old against new needs the test copy: trail-test-copy.py. One trail at a time is timed in Edit: trail-all-cost.lua.
 local RS, S = game:GetService("RunService"), game:GetService("Stats")
 local pl = game.Players.LocalPlayer
@@ -44,7 +44,8 @@ local function run(name, secs)
 	end
 end
 local function report()
-	local lines = table.clone(o)
+	local lines = {}
+	for i = 1, 3 do lines[i] = o[i] or "" end
 	for name, t in tot do
 		local a = table.clone(t.dt) table.sort(a)
 		local sum = 0 for _, x in a do sum += x end
@@ -59,24 +60,29 @@ local function wear(which, old) -- take the trails off first, so that each is bu
 	pl:SetAttribute("DevOldTrails", old or nil)
 	trails = which; dress()
 end
+local function room() -- growable editable meshes the client still has room for (5 in a match before 2026-12-23's trails)
+	local made, AS = {}, game:GetService("AssetService")
+	repeat
+		local ok, m = pcall(AS.CreateEditableMesh, AS)
+		if ok and m then made[#made + 1] = m end
+	until not ok or not m or #made == 40
+	for _, m in made do m:Destroy() end
+	return #made
+end
+-- The new trails first and the old ones last: the old copies fill the client's room for editable meshes, which is what spoiled the first run.
 local function fight()
-	for _ = 1, 2 do
-		light(false); task.wait(1); run("1 as they came, off", 3)
-		light(true); task.wait(1); run("2 as they came, on", 3)
-	end
-	report()
-	trails = "heavy"; dress(); task.wait(6)
-	for _ = 1, 2 do
-		light(false); dress(); task.wait(1); run("3 all heavy, off", 5)
-		light(true); dress(); task.wait(1); run("4 all heavy, on", 5)
+	light(true); trails = "heavy"; dress(); task.wait(6)
+	for i = 1, 2 do
+		run("4 all heavy, on", 5)
 		trails = "none"; dress(); task.wait(1.5); run("5 all heavy, on, no trails", 4)
-		trails = "heavy"; dress(); task.wait(1.5)
+		wear("nine"); task.wait(if i == 1 then 9 else 4); run("7 the nine, on, new", 5)
+		wear("heavy"); task.wait(4)
 	end
-	report()
-	for _ = 1, 2 do
-		wear("nine", true); task.wait(4); run("6 the nine, on, old", 5)
-		wear("nine"); task.wait(4); run("7 the nine, on, new", 5)
-	end
+	o[2] = "8 room for " .. room() .. " more growable meshes, all trails new"
+	light(false); dress(); task.wait(1); run("3 all heavy, off", 8)
+	light(true); wear("nine", true); task.wait(5); run("6 the nine, on, old", 8)
+	o[3] = "9 room for " .. room() .. " after the old ones too"
+	wear("nine")
 end
 task.spawn(function()
 	local t0 = os.clock()

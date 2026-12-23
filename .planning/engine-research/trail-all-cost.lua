@@ -12,7 +12,7 @@ local planes = Instance.new("Folder") planes.Name = "BenchPlanes" planes.Archiva
 -- _G.BenchOld set: the old versions, where the place holds a test copy that knows both (light-fight.lua).
 -- (Fresh copies of all it needs: Edit keeps the first version of a module it ever ran.)
 local bench = Instance.new("Folder") bench.Name = "TrailBench" bench.Archivable = false
-for _, name in { "LegendaryTrailEffects", "MythicalTrailEffects", "RocketSmoke", "CompactMesh", "EffectThrift", "EffectSpares", "JoinedPieces", "OldTrails" } do local m = C:FindFirstChild(name) if m then m:Clone().Parent = bench end end
+for _, name in { "LegendaryTrailEffects", "MythicalTrailEffects", "RocketSmoke", "CompactMesh", "FinishedShape", "EffectThrift", "EffectSpares", "JoinedPieces", "OldTrails" } do local m = C:FindFirstChild(name) if m then m:Clone().Parent = bench end end
 game.ReplicatedStorage.FlyFightPaper.Generated.JSONTypes:Clone().Parent = bench
 local trails = game.ReplicatedStorage.FlyFightPaper.Generated.Trails:Clone() trails.Parent = bench
 local copy = C.PlaneTrails:Clone()

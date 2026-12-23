@@ -3,7 +3,7 @@
 local C = game.StarterPlayer.StarterPlayerScripts.FlyFightPaper
 local AS = game:GetService("AssetService")
 local bench = Instance.new("Folder") bench.Name = "TrailBench" bench.Archivable = false
-for _, name in { "LegendaryTrailEffects", "MythicalTrailEffects", "RocketSmoke", "CompactMesh", "EffectThrift" } do C[name]:Clone().Parent = bench end
+for _, name in { "LegendaryTrailEffects", "MythicalTrailEffects", "RocketSmoke", "CompactMesh", "FinishedShape", "EffectThrift" } do C[name]:Clone().Parent = bench end
 bench.Parent = C
 local Cfg = require(game.ReplicatedStorage.FlyFightPaper.Generated.Trails)
 local shapes = {}

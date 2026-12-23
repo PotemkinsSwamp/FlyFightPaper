@@ -12,7 +12,7 @@ local labels = {}
 local pair = {}
 for i, which in { "Old", "New" } do
 	local bench = Instance.new("Folder") bench.Name = which .. "Bench" bench.Archivable = false
-	for _, name in { "LegendaryTrailEffects", "MythicalTrailEffects", "RocketSmoke", "CompactMesh", "EffectThrift", "EffectSpares", "JoinedPieces", "OldTrails", "PlaneTrails" } do C[name]:Clone().Parent = bench end
+	for _, name in { "LegendaryTrailEffects", "MythicalTrailEffects", "RocketSmoke", "CompactMesh", "FinishedShape", "EffectThrift", "EffectSpares", "JoinedPieces", "OldTrails", "PlaneTrails" } do C[name]:Clone().Parent = bench end
 	G.Trails:Clone().Parent = bench G.JSONTypes:Clone().Parent = bench
 	local m = bench.PlaneTrails
 	local function swap(a, b) local at, to = m.Source:find(a, 1, true) assert(at, "moved: " .. a) m.Source = m.Source:sub(1, at - 1) .. b .. m.Source:sub(to + 1) end
