@@ -62,6 +62,19 @@ One evening's count, so small differences mean nothing. Why a game grew is not p
 | 5. More of what worked, once under-16s can join | $700 | |
 | 6. Kept for the first big update | $500 | |
 
+**Step 1's first reading (2026-12-23, 10:10): its bar is met, just.** First matches ever, before the forgiving walls (versions 2414 to 2427, 119 players) and since (2428 and later, 101 players):
+
+| Still there at | Before | Since | Since, likely range |
+|---|---|---|---|
+| 1 minute | 76% | 79% | 70 to 86% |
+| 2 minutes | 50% | 63% | 54 to 72% |
+| 3 minutes | 36% | **52%** | 43 to 62% |
+| 5 minutes | 24% | 40% | 31 to 49% |
+
+- The middle player stays 3 min 20 s (was 1 min 59 s). Crashes per minute of flying fell from 1.0 to 0.45. A gap this big at 3 minutes comes from luck alone about 1 time in 70.
+- **Not proof that the walls did it:** the two groups played at other hours (afternoon and evening before, night and morning since), and the ad's pictures and the icon changed at 01:35.
+- **Easier bots (2433, 24 players) and the new first minute (2441, 10 players): too few to say.** Takedowns went up (19 of 67 on 2428, then 13 of 24, then 7 of 10); staying at 3 minutes did not (54%, 50%, 50%). Read again at 100 players on 2441 or later.
+
 That is $1,996. If steps 1 to 3 don't move the 3-minute number, steps 4 to 6 are not spent. Four first matches had come in on 2428 by 21:52: too few to say.
 
 ## Rules checked the same evening
