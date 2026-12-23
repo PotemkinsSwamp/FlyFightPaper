@@ -20,11 +20,18 @@ Only its hit feedback is the example; its crashing is not ([ruling](../decisions
 - **Paper bites, as in [his drawing](../../.planning/hit-feedback/alan-paper-bites-2026-12-22.png)** (white is the missing paper): out of the front and back edges of the wings, the tips,
   the tail, the side of the nose, and a hole in the middle. Never a whole wing or tail: "it still looks like it can fly." More go as health drops.
 - **Never the same twice:** "multiple spots and whichever ones fall off are random."
-- **Your own gun is louder, only on your own screen; everybody else's stay as they are** (Alan: "Yes, only mine"). He sets how loud by ear; the hit sound must still
-  cut through it. If it still feels weak, a low thump under the shot is the next thing to try.
+- **Physical, not louder** (Alan, minutes after a yes to a louder gun of his own, which this replaces): "It doesn't need to be louder. It almost needs to feel physical."
+  In Real Plane Damage the cursor, a small white X, flashed red on every hit, and the sounds "were kind of crunchy ... It was the sound of the plane getting damaged that I was
+  hearing." So the hit sound is the enemy's paper being crushed and torn, not a ping that says "hit". The guns' loudness stays as he set it.
 - **Looks only.** Missing paper changes nothing about flying: "it's still supposed to be kind of arcadey."
 
 **How (Claude's proposal)**
+- **One hit, everything on the same moment:** the crunch, the red X, scraps, and a bite when one is due. Several crunches taken in turn, so fast guns don't sound like a machine; a heavier gun crunches
+  deeper; the long rip is kept for a bite coming off.
+- **The X turns red** and snaps in round the nose dot, thicker than today's. The dot already goes red when a shot would land (his rule, 2026-10-19), so the two read as one: red dot, lined up; red X, hit.
+  Today's takedown mark is a bigger red X, so a takedown needs its own look.
+- **Phones can buzz** (`HapticEffect`, already used in `UnlockMoment.luau`): a light tap on a hit, a stronger one when a bite comes off, with a switch. Roblox lists phones and PlayStation pads, not tablets; 57 of the first 130 new
+  players were on a phone. Not ruled on.
 - Cut each plane part once, like a jigsaw: what stays, and the bites. The game hides a bite and lets that same scrap flutter off. The skin is printed on the part, so the
   scrap carries it. The torn edge is white paper.
 - **More spots than are used.** With 12 spots on a plane and 8 gone by the last quarter there are 495 different end looks, before counting the order. Picked by chance each life, the
@@ -46,7 +53,7 @@ Only its hit feedback is the example; its crashing is not ([ruling](../decisions
 The painted skins use their own printed copies of the same parts (`config/skin-pieces.json`), so the same cut runs on both sets. The cut pieces are new uploads: Alan's OK first.
 Roblox's own shatter tool (`GeometryService:FragmentAsync`) is a beta feature on models, needs sealed ones, and breaks like glass: not counted on.
 
-**Dropped:** whole wingtips or wings coming off (his drawing replaced it); small holes only; a jolt of the plane on each hit (he picked the sound and the pieces).
+**Dropped:** whole wingtips or wings coming off (his drawing replaced it); small holes only; a jolt of the plane on each hit (he picked the sound and the pieces; "physical" may bring it back: try it on and off in the sample).
 
 ## 2. Staying upright
 **Agreed:** tipping sideways stays free, for flying through gaps; a plane left upside down rights itself "even if you're still moving around"; **full loops stay.**
@@ -57,7 +64,7 @@ more than sideways for about 1.6 s, the slowest plane over 2 (sums, not measured
 Half a second is the starting number; he sets it and the roll's speed by feel in FFP Test.
 
 ## Still to settle with Alan
-1. The hit sounds: three licensed picks to hear in the moment.
+1. The phone buzz: yes or no. The crunch itself: three licensed picks to hear in a real fight.
 2. When bites start and how many go at each step (Claude's first idea: three-quarters, half, a quarter).
 3. The quick return to the air after a crash: [beginner wins plan](BEGINNER-WINS-PLAN.md), step 6.
 4. What the tester meant by "stable flying", and on what device: upside down is Alan's reading; a choppy phone or the wobble after a scrape would fit too.
