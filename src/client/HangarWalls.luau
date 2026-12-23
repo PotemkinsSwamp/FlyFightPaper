@@ -661,8 +661,8 @@ end
 
 -- What stands in the stall is what the shop's Featured page shows (Alan 2026-12-23: "it should be synced with the featured items in
 -- the shop"): its big one on the turntable, the two beside it on strings (Deals.shown, the shop's own order). Each is its printed
--- card (`print(name, id, wide)`: a part) until its plane has its skin on; a trail, and everything with the plainer picture on
--- (LightMode) or on a first visit's desk, stays a card. While `parked()` in your own hangar the turntable eases from
+-- card (`print(name, id, wide)`: a part) until its plane has its skin on; a trail, and everything on a first
+-- visit's desk, stays a card (not with the plainer picture on, LightMode: cards alone looked like skins that never loaded, Alan 2026-12-23). While `parked()` in your own hangar the turntable eases from
 -- side to side with the plane's top always to you (all the way round it was a thin line half the time), and the strings barely sway: a plane that flew out and looped drew the eye "in a bad way" (Alan, the same day).
 local function showFeatured(folder, model, at, parked, owns, print)
 	local S = STALL.scale
@@ -691,16 +691,21 @@ local function showFeatured(folder, model, at, parked, owns, print)
 		end
 		if plain then return end
 		task.spawn(function()
-			for i, slot in slots do
-				local item = list[i]
-				if item and item.kind == "skin" then
-					local ok, plane = pcall(dealPlane, folder, at * CFrame.new(0, -80, 0), item.id, slot.wide) -- (dressed out of sight, under the desk)
-					if mine ~= fill or not folder.Parent then if ok and plane then plane:Destroy() end return end
-					if ok and plane then
-						if slot.thing then slot.thing:Destroy() end
-						slot.thing, slot.plane = plane, true
-					elseif not ok then warn("Shop stall plane: " .. tostring(plane)) end
+			for _ = 1, 3 do -- (one that fails to load is tried again)
+				local missed = false
+				for i, slot in slots do
+					local item = list[i]
+					if item and item.kind == "skin" and not slot.plane then
+						local ok, plane = pcall(dealPlane, folder, at * CFrame.new(0, -80, 0), item.id, slot.wide) -- (dressed out of sight, under the desk)
+						if mine ~= fill or not folder.Parent then if ok and plane then plane:Destroy() end return end
+						if ok and plane then
+							if slot.thing then slot.thing:Destroy() end
+							slot.thing, slot.plane = plane, true
+						else missed = true; warn("Shop stall plane: " .. item.id .. " " .. tostring(plane)) end
+					end
 				end
+				if not missed then return end
+				task.wait(5)
 			end
 		end)
 	end
@@ -730,7 +735,7 @@ local function showFeatured(folder, model, at, parked, owns, print)
 	link = RunService.PreRender:Connect(function(dt)
 		if not model.Parent then link:Disconnect(); return end -- (its hangar was cleared)
 		if not parked() then checked = nil; return end
-		if not checked or clock - checked > 5 then checked = clock; stock(Root:GetAttribute("LightMode") == true or Root:GetAttribute("FirstDesk") == true) end
+		if not checked or clock - checked > 5 then checked = clock; stock(Root:GetAttribute("FirstDesk") == true) end
 		clock += dt
 		draw(clock)
 	end)
