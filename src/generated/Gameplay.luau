@@ -759,6 +759,7 @@ return JSONTypes.map({
         ["pencil_damage"] = 260,
         ["pencil_reload_seconds"] = 4,
         ["plane_contact_health_fraction"] = 0.1,
+        ["quick_launch_after_seconds"] = 1,
         ["ram_claim_slack_studs"] = 15,
         ["ram_closing_speed"] = 30,
         ["ram_extra_health"] = 15,

@@ -94,8 +94,6 @@ local TIPS = {
 	-- Phones with two weapon types (Alan 2026-12-15: "it would have to say this in the match tip. Probably a few times"):
 	-- the aim guide's switch, in three matches, while the guide is at work (three saved keys; one a match: `group`).
 	LOCK_TIP(1), LOCK_TIP(2), LOCK_TIP(3),
-	{ key = "tipFolded", skip = "combat", text = "Folded! You'll be back at your desk in a moment.", when = function(c) return c.state == "DESTROYED" end,
-		gone = function(c) return c.state ~= "DESTROYED" end }, -- (it was still up at the desk, and in the next flight: 2026-12-19)
 	{ key = "tipFold", text = "Folded one! Every fold is points.", when = function(c) return c.recent(c.foldedAt) end },
 	{ key = "tipWall", text = "Scrapes tear your paper. Turn early.", when = function(c) return c.flying and c.recent(FlightState.scrapedAt) end },
 	{ key = "tipControl", text = "Hold the zone with your team.", point = "zone", when = function(c) return c.flying and c.mode == "CONTROL" end },

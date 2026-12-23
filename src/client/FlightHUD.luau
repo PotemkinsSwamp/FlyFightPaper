@@ -807,8 +807,9 @@ function HUD.start(getPlane, action)
 		desk.update(plane,inHangar)
 		-- The fold cam: only the match strip and the kill feed stay over the shot (Alan 2026-12-04: no Lift, Health,
 		-- weapons or news note; its box says what happens next).
-		local foldCam=Players.LocalPlayer.PlayerGui:FindFirstChild("FoldCam")
-		local watching=foldCam~=nil and foldCam.Enabled
+		-- After a crash too, once Launch and Hangar are up (QuickLaunch): on a phone they stand where the bars are.
+		local foldCam,quick=Players.LocalPlayer.PlayerGui:FindFirstChild("FoldCam"),Players.LocalPlayer.PlayerGui:FindFirstChild("QuickLaunch")
+		local watching=foldCam~=nil and foldCam.Enabled or quick~=nil and quick.Enabled
 		gui.Enabled=shown and not inHangar and not Root:GetAttribute("WinnersMoment") and not watching and not Root:GetAttribute("StandingsOpen") -- (the report card's row sits where the weapon slip is)
 		matchInfo.Enabled=shown and not Root:GetAttribute("FirstDesk") -- (a first visit's desk: only the plane and its note)
 		-- The match strip stays in the middle (Alan 2026-12-04); where that would run into the Menu strip (phones) it

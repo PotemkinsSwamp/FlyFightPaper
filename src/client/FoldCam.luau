@@ -1,8 +1,8 @@
 -- The fold cam (Alan's idea; docs/plan/FIRST-MINUTES-PLAN.md piece 6). Folded by another plane, you watch your own
 -- plane tear apart for a moment; then the camera whips over to the plane that got you and films a fly-by: it comes at
 -- the camera and passes, and the camera settles behind it and follows. A box at the bottom shows that pilot's skin,
--- the weapon that folded you and their trail, their name and rank; under it "Tap to refold" from the usual wait on
--- (a tap, a click or Space; an early one is remembered). Do nothing and you watch for up to combat.fold_cam_seconds
+-- the weapon that folded you and their trail, their name and rank; under it the buttons back into the air or to your
+-- desk (QuickLaunch; until 2026-12-23 "Tap to refold", a tap anywhere). Do nothing and you watch for up to combat.fold_cam_seconds
 -- (the server's rule: FlightService:watch); looking at a buy keeps it longer (`interested`). On your screen only. (No
 -- victory roll: Alan 2026-12-03.)
 -- No fold cam for practice, for a crash nobody gets the fold for, or when the folder is already down.
@@ -28,6 +28,7 @@ local PartBuyNote = require(script.Parent.PartBuyNote)
 local MatchBoard = require(script.Parent.MatchBoard)
 local PilotCard = require(script.Parent.PilotCard)
 local Reactions = require(script.Parent.Reactions)
+local Quick = require(script.Parent.QuickLaunch)
 
 -- Timing, in seconds.
 local WAIT = 0.9 -- your own plane tearing apart first
@@ -54,8 +55,7 @@ local LEAD = math.rad(4) -- the folder sits this far off the middle of the pictu
 -- What shows (1080p sizes; Alan 2026-12-03 and 04): three of the Hangar's rarity cards (their skin, the weapon that
 -- folded you, wider, their trail) in a row at the bottom on a computer (at the side "you don't notice it"), in a column
 -- at the left on a phone (it fits there); under the row, or at the bottom middle on a phone, one line with the rank then
--- the name, then "Tap to refold" on a paper that darkens from light to deep green over the wait before you may refold
--- (a reload: no numbers, the colour counts it; deeper than the Buy's green, which means "buy"). The skin's and trail's
+-- the name, then the row of Launch and Hangar (QuickLaunch). The skin's and trail's
 -- cards are printed with a picture of the look, their words on two small plates
 -- (docs/decisions/2026-12-04-fold-cam-cards-printed-pictures.md). A skin or trail that isn't yours has two buttons
 -- along its card's bottom, Find in Hangar and Buy now (`lookCard`); yours, or the weapon's card when it isn't selling,
@@ -71,9 +71,7 @@ local OUT = Vector2.new(16, 18) -- how far it and the buttons stick out past the
 -- its own picture's shape (yellow 539 x 140, green 499 x 125: never cut or stretched); the words fill ROOM of its width
 -- (its pins sit in the top corners).
 local HANGAR_W, BUYNOW_W, PAIR_H, PAIR_GAP, PAIR_SIZE, ROOM = 177, 184, 46, 6, 36, 0.84
-local BOX_W, BOX_H = 700, 166 -- name and "Tap to refold"
-local WHO, AGAIN = 0, 68 -- their tops
-local WAITING, READY = Color3.fromRGB(214, 240, 206), Color3.fromRGB(34, 96, 52)
+local BOX_W, NAME_H = 700, 68 -- the name's line; under it the buttons' row, as high as they are (`boxH`)
 local WHITE, YELLOW = Color3.new(1, 1, 1), Color3.fromRGB(255, 222, 40)
 -- The printed cards. The prints: sheets of 15 cells (3 x 5 of 341 x 187, every 341 x 204: the box's own size, so
 -- nothing is blown up and the torn edges stay crisp), fixed slots in the looks config
@@ -133,7 +131,8 @@ function FoldCam.start(getPlane)
 	gui.Parent = Players.LocalPlayer:WaitForChild("PlayerGui")
 	local box = Instance.new("Frame")
 	box.Name, box.BackgroundTransparency, box.AnchorPoint = "Box", 1, Vector2.new(0.5, 1)
-	box.Position, box.Size, box.Parent = UDim2.new(0.5, 0, 1, -14), UDim2.fromOffset(BOX_W, BOX_H), gui
+	box.Position, box.Size, box.Parent = UDim2.new(0.5, 0, 1, -14), UDim2.fromOffset(BOX_W, NAME_H), gui
+	local boxH = NAME_H
 	local pop = Instance.new("UIScale")
 	pop.Parent = box
 	local column = Instance.new("Frame") -- the three cards: a row or a column (`place`)
@@ -146,17 +145,13 @@ function FoldCam.start(getPlane)
 		label.TextColor3, label.TextXAlignment = colour, Enum.TextXAlignment.Center
 		return label
 	end
-	local name = floating("Name", "", WHO, 62, 56, YELLOW)
+	local name = floating("Name", "", 0, 62, 56, YELLOW)
 	-- White words with the dark edge filling a paper (a plate or a button), centred.
 	local function on(paper, key, text, w, h, size)
 		local label = PaperUI.blackOutline(PaperUI.loud(PaperUI.words(paper, key, text, 0, 0, w, h, size)))
 		label.Size, label.TextColor3, label.TextXAlignment = UDim2.fromScale(1, 1), WHITE, Enum.TextXAlignment.Center
 		return label
 	end
-	local AGAIN_W = 340
-	local againPaper = PaperUI.image(box, "RefoldPaper", Assets.hangarShelf.statLabel, (BOX_W - AGAIN_W) / 2, AGAIN, AGAIN_W, AGAIN_W / PLATE)
-	againPaper.ScaleType = Enum.ScaleType.Stretch -- (sized to its own shape)
-	local again = on(againPaper, "Refold", "Tap to refold", AGAIN_W, AGAIN_W / PLATE, 44)
 	-- Folded by your rival, or the pilot you are in a challenge with (Alan 2026-12-16): the count between you, up top for as
 	-- long as the fold cam shows: "You 1 - 3 Mia" (MatchBoard). Their number slams up to the new count.
 	local RIVAL, TALLY = 820, 0.4 -- the board's width; seconds to the slam
@@ -277,15 +272,18 @@ function FoldCam.start(getPlane)
 	-- Interest in a buy (Alan 2026-12-13): the mouse on one of the box's buttons, the buy note open, Roblox's purchase
 	-- box open from here (it makes you wait before Buy), the unlock paper of what you just bought, or a menu over it (Find
 	-- in Hangar opens the Hangar over the fold cam; Back comes back to it). While it lasts the fold cam stays (the server
-	-- holds your desk: "foldHold"), and a whole fold cam (combat.fold_cam_seconds) after: "the timer resets". A tap
-	-- off the buttons still refolds.
+	-- holds your desk: "foldHold"), and a whole fold cam (combat.fold_cam_seconds) after: "the timer resets".
 	local hovered, boxAt = nil, nil -- the button under the mouse; when Roblox's box was asked for (nil: closed)
-	local function interested()
-		-- (hidden once used, React's strip never hears the mouse leave: it held the desk for minutes, 2026-12-19)
-		return hovered ~= nil and hovered.Parent ~= nil and hovered.Visible or PartBuyNote.isOpen() or PilotCard.isOpen()
+	local function over() -- something is open over it (Launch and Hangar wait)
+		return PartBuyNote.isOpen() or PilotCard.isOpen()
 			or Opening.busy() -- (a bought look's unlock paper, up until Done: Alan 2026-12-13)
 			or Root:GetAttribute("OverlayOpen") == true -- (the Hangar from Find in Hangar, or any menu, over it)
 			or boxAt ~= nil and os.clock() - boxAt < Gameplay.combat.fold_cam_hold_max_seconds -- (a box never heard closing)
+	end
+	Quick.busy = over
+	local function interested()
+		-- (hidden once used, React's strip never hears the mouse leave: it held the desk for minutes, 2026-12-19)
+		return hovered ~= nil and hovered.Parent ~= nil and hovered.Visible or over()
 	end
 	local function watched(button)
 		button.MouseEnter:Connect(function() hovered = button end)
@@ -472,16 +470,9 @@ function FoldCam.start(getPlane)
 		if not (got and shot) then return end
 		for paper, item in showing do if Looks.owns(view, item.id) then lookCard(paper, item) end end
 	end)
-	-- "Tap to refold": asks the server for the desk (it never comes sooner than the usual wait; an early ask is remembered).
+	-- Nothing more to watch: asks the server for the desk after the usual wait.
 	local flight = Root:WaitForChild("FlightAction")
 	local function refold() flight:FireServer("refold") end
-	game:GetService("UserInputService").InputBegan:Connect(function(input, taken)
-		-- (a press on a button of the box is `taken`: never a refold; nor one on Roblox's purchase box or the buy note)
-		if taken or not (shot and shot.mine) or interested() then return end
-		local kind, key = input.UserInputType, input.KeyCode
-		if kind == Enum.UserInputType.MouseButton1 or kind == Enum.UserInputType.Touch or key == Enum.KeyCode.Space
-			or key == Enum.KeyCode.Return or key == Enum.KeyCode.ButtonA then refold() end
-	end)
 	-- who: the folder's name, level and prestige. mine: your folded plane (nil: a dev showing, which skips the wait).
 	-- weapon: the Catalog id of the part that folded you (nil: none to show).
 	function FoldCam.show(folder, who, mine, weapon)
@@ -580,18 +571,24 @@ function FoldCam.start(getPlane)
 			end
 			-- Getting back at them: a bounty or a challenge, from here (PilotCard).
 			local who = { id = shot.folder.Name, name = shot.who[1], level = shot.who[2], prestige = shot.who[3] }
+			-- (on both sides of Launch and Hangar; not in a first match, which has only Launch)
 			local w, h, words = 168, 44, 34
-			if PaperUI.isPhone() then w, h, words = 262, 69, 52 end -- (they came out 15 points high; they grow outwards)
-			for _, each in { { "Bounty", "yellow", 168 - w, PilotCard.canBounty, PilotCard.bounty, "BountySet" }, { "Challenge", "green", BOX_W - 168, PilotCard.canChallenge, PilotCard.challenge, "ChallengeOk" } } do
+			if PaperUI.isPhone() then w, h, words = 230, 61, 46 end -- (they came out 15 points high)
+			local rowW, rowH = Quick.size()
+			local left, right, top = (BOX_W - rowW) / 2 - 20 - w, (BOX_W + rowW) / 2 + 20, NAME_H + (rowH - h) / 2
+			boxH = NAME_H + rowH
+			box.Size = UDim2.fromOffset(BOX_W, boxH)
+			mine = mine and not Players.LocalPlayer:GetAttribute("NewPilot") and mine or nil
+			for _, each in { { "Bounty", "yellow", left, PilotCard.canBounty, PilotCard.bounty, "BountySet" }, { "Challenge", "green", right, PilotCard.canChallenge, PilotCard.challenge, "ChallengeOk" } } do
 				if mine and each[4](who.id) then
-					local button = PaperUI.button(box, each[1], Assets.mainmenu.strip[each[2]], each[1], each[3], AGAIN + 46 - h / 2, w, h, 0, function() each[5](who) end, words)
+					local button = PaperUI.button(box, each[1], Assets.mainmenu.strip[each[2]], each[1], each[3], top, w, h, 0, function() each[5](who) end, words)
 					table.insert(made, watched(button))
 					Players.LocalPlayer:GetAttributeChangedSignal(each[6]):Once(function() button.Visible = false end) -- (used: it goes)
 				end
 			end
 			-- A crayon reaction for them (Reactions): opens the six, or puts them away.
 			if mine and Reactions.can(who.id) then
-				reactButton = PaperUI.button(box, "React", Assets.mainmenu.strip.blue, "React", BOX_W - 168 + (PilotCard.canChallenge(who.id) and w + 14 or 0), AGAIN + 46 - h / 2, w, h, 0, function()
+				reactButton = PaperUI.button(box, "React", Assets.mainmenu.strip.blue, "React", right + (PilotCard.canChallenge(who.id) and w + 14 or 0), top, w, h, 0, function()
 					if Reactions.isOpen(who.id) then Reactions.close() else Reactions.offer(who.id, who.name) end
 				end, words)
 				table.insert(made, watched(reactButton))
@@ -632,17 +629,16 @@ function FoldCam.start(getPlane)
 		focus.FocusDistance, focus.InFocusRadius = (camera.CFrame.Position - at).Magnitude, long * 1.2
 		focus.FarIntensity, focus.NearIntensity, focus.Enabled = BLUR_FAR * sharp, BLUR_NEAR * sharp, true
 
-		-- The box: pops in as the camera lands. "Tap to refold": its paper darkens over the usual wait (the server's word
-		-- on when it ends); the words are faint until then (an early tap is remembered all the same).
+		-- The box: pops in as the camera lands.
 		local view = camera.ViewportSize
 		local phone = ScreenFit.kind() == "phone"
 		local grow = outBack((ride - BOX_AT) / POP)
 		pop.Scale = math.min(view.Y / 1080, view.X / 1400) * grow
 		popCards.Scale = (if phone then pop.Scale else math.min(view.Y / 1080, view.X / (ROW.X + 40 + (selling and SPREAD * 2 or 0))) * grow)
 		if phone ~= shot.phone then shot.phone = phone; place(phone) end
-		-- (a computer: the row sits just over the name and "Tap to refold", clear of its Buy strips; Alan 2026-12-04 tried
+		-- (a computer: the row sits just over the name and the buttons, clear of its Buy strips; Alan 2026-12-04 tried
 		-- them swapped and kept this: the cards stay where the eye already is)
-		column.Position = if phone then UDim2.new(0, COL_X, 0.5, 0) else UDim2.new(0.5, 0, 1, -14 - (BOX_H + OUT.Y + 14) * pop.Scale)
+		column.Position = if phone then UDim2.new(0, COL_X, 0.5, 0) else UDim2.new(0.5, 0, 1, -14 - (boxH + OUT.Y + 14) * pop.Scale)
 		shot.shown = ride > BOX_AT
 		gui.Enabled = shot.shown and not Root:GetAttribute("OverlayOpen") -- (hidden under a menu: Find in Hangar's)
 		if selling and sticker then moment(ride, phone) end
@@ -656,12 +652,6 @@ function FoldCam.start(getPlane)
 				theirPop.Scale = 1 + 0.9 * math.exp(-9 * since) * math.cos(12 * since)
 			end
 		end
-		local from = mine and mine:GetAttribute("RefoldAt")
-		local wait = Gameplay.combat.respawn_seconds
-		local left = if mine then (from and from - workspace:GetServerTimeNow() or wait) else wait - t
-		local done = math.clamp(1 - left / wait, 0, 1)
-		againPaper.ImageColor3 = WAITING:Lerp(READY, done)
-		again.TextTransparency = done >= 1 and 0 or 0.55
 	end)
 end
 

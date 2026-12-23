@@ -67,6 +67,8 @@ more than sideways for about 1.6 s, the slowest plane over 2 (sums, not measured
 Half a second is the starting number; he sets it and the roll's speed by feel in FFP Test.
 
 ## 3. Quick launch after going down
+**The two buttons are built (2026-12-23, [how it works](../systems/tutorial.md)), not published.** The presets pop-up and the painted presets are not.
+
 **Agreed (Alan, 2026-12-22):** "there needs to be a quick launch ... You were in and out in seconds." Two buttons once you are down: **Launch** (Space), which sends you straight off, and
 **one that takes you back to the hangar.** "If you didn't actually want to launch, you can just fly back into the hangar." **In every room** ("Every room").
 

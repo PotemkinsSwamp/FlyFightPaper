@@ -1,0 +1,119 @@
+-- Down, and straight back up (Alan 2026-12-22: "You were in and out in seconds"; docs/plan/HITS-AND-UPRIGHT-PLAN.md 3).
+-- About a second after your plane goes down, folded or crashed, two buttons stand at the bottom middle: Launch (Space) puts
+-- the same plane back in the air at once, Hangar brings your desk. Nothing pressed: the desk, as ever (4 s, 10 s on the
+-- fold cam). In a first match there is only Launch, bigger; in the next two Hangar wears a "More planes" tag.
+-- The server says when (`LaunchFrom` on the plane: FlightService) and does both. The fold cam keeps its name line and its
+-- small buttons clear of them (`Quick.size`).
+local Players = game:GetService("Players")
+local RunService = game:GetService("RunService")
+local Input = game:GetService("UserInputService")
+local Root = game:GetService("ReplicatedStorage"):WaitForChild("FlyFightPaper")
+local Assets = require(Root.Shared.UIAssets)
+local PaperUI = require(script.Parent.PaperUI)
+local ScreenFit = require(script.Parent.ScreenFit)
+local Audio = require(script.Parent.Audio)
+
+local BOTTOM, GAP = 14, 22 -- the row's place above the screen's edge, and between the two
+local POP, DEAF = 0.18, 0.15 -- seconds: their pop-in; taps this soon after don't count (a thumb was still on its way)
+local AGAIN = 2 -- seconds without an answer after a press: the buttons come back
+local TAGGED = 3 -- "More planes" while a save has finished fewer matches than this
+-- 1080p sizes: Launch, Hangar (the strips' own shape), and Launch alone; a phone's are bigger to be 44 points tall and more.
+local SIZES = {
+	pc = { launch = Vector2.new(380, 99), hangar = Vector2.new(280, 73), alone = Vector2.new(480, 125) },
+	phone = { launch = Vector2.new(480, 125), hangar = Vector2.new(400, 104), alone = Vector2.new(600, 156) },
+}
+local PLATE, CHARCOAL = 313 / 90, Color3.fromRGB(58, 54, 52) -- the tags: the fold cam's plate
+
+local Quick = {}
+Quick.busy = function() return false end -- the fold cam sets it: a buy note or a card is open over it
+
+local player = Players.LocalPlayer
+local function first() return player:GetAttribute("NewPilot") == true end
+-- The row's width and height in 1080p sizes, for this screen.
+function Quick.size()
+	local s = SIZES[PaperUI.isPhone() and "phone" or "pc"]
+	if first() then return s.alone.X, s.alone.Y end
+	return s.launch.X + GAP + s.hangar.X, s.launch.Y
+end
+
+function Quick.start(getPlane)
+	local action = Root:WaitForChild("FlightAction")
+	local matches = math.huge
+	Root:WaitForChild("ProfileView").OnClientEvent:Connect(function(profile)
+		local stats = type(profile) == "table" and profile.statistics
+		if type(stats) == "table" and type(stats.matches) == "number" then matches = stats.matches end
+	end)
+	local gui = Instance.new("ScreenGui")
+	gui.Name, gui.IgnoreGuiInset, gui.ResetOnSpawn, gui.DisplayOrder, gui.Enabled = "QuickLaunch", true, false, 5, false
+	gui.ZIndexBehavior, gui.Parent = Enum.ZIndexBehavior.Sibling, player:WaitForChild("PlayerGui")
+	local row = Instance.new("Frame")
+	row.Name, row.BackgroundTransparency, row.AnchorPoint, row.Position, row.Parent = "Row", 1, Vector2.new(0.5, 1), UDim2.new(0.5, 0, 1, -BOTTOM), gui
+	local pop = Instance.new("UIScale")
+	pop.Parent = row
+
+	local since, pressed, asked -- when the buttons came up; the plane a press was for, and when
+	local function press(name)
+		if not since or os.clock() - since < DEAF then return end
+		pressed, asked = getPlane(), os.clock()
+		since, gui.Enabled = nil, false
+		Audio.play(name == "again" and "reactFly" or "service")
+		action:FireServer(name)
+	end
+	Input.InputBegan:Connect(function(input, taken)
+		if taken or not since then return end
+		local key = input.KeyCode
+		if key == Enum.KeyCode.Space or key == Enum.KeyCode.Return or key == Enum.KeyCode.ButtonA then press("again")
+		elseif key == Enum.KeyCode.ButtonB and not first() then press("hangar") end
+	end)
+
+	-- A small charcoal plate over a button's outer top corner (`x`), clear of the other button and of the fold cam's name.
+	local function tag(button, text, x, w, turn)
+		local h = w / PLATE
+		local strip = PaperUI.image(button, "Tag", Assets.hangarShelf.statLabel, x, -h * 0.5, w, h, turn)
+		strip.ScaleType, strip.ImageColor3, strip.ZIndex = Enum.ScaleType.Stretch, CHARCOAL, 3
+		local words = PaperUI.blackOutline(PaperUI.loud(PaperUI.words(strip, "Words", text, 0, 0, w, h, math.round(h * 0.62))))
+		words.Size, words.TextXAlignment, words.TextColor3, words.ZIndex = UDim2.fromScale(1, 1), Enum.TextXAlignment.Center, Color3.new(1, 1, 1), 3
+		PaperUI.fitWords(words, w * 0.8)
+	end
+	local drawn
+	local function draw()
+		local phone, alone, keys = PaperUI.isPhone(), first(), Input.PreferredInput == Enum.PreferredInput.KeyboardAndMouse
+		local key = table.concat({ tostring(phone), tostring(alone), tostring(keys), tostring(matches < TAGGED) }, " ")
+		if key == drawn then return end
+		drawn = key
+		for _, child in row:GetChildren() do if child:IsA("GuiObject") then child:Destroy() end end
+		local s = SIZES[phone and "phone" or "pc"]
+		local w, h = Quick.size()
+		row.Size = UDim2.fromOffset(w, h)
+		-- (the main menu's colours: yellow flies, blue is the Hangar)
+		local size = alone and s.alone or s.launch
+		local launch = PaperUI.button(row, "Launch", Assets.mainmenu.strip.yellow, "Launch", w - size.X, 0, size.X, size.Y, -1, function() press("again") end, math.round(size.Y * 0.6))
+		if keys then tag(launch, "Space", size.X - 130, 150, 3) end
+		if alone then return end
+		local hangar = PaperUI.button(row, "Hangar", Assets.mainmenu.strip.blue, "Hangar", 0, (h - s.hangar.Y) / 2, s.hangar.X, s.hangar.Y, 1, function() press("hangar") end, math.round(s.hangar.Y * 0.6))
+		if matches < TAGGED then tag(hangar, "More planes", -30, phone and 260 or 200, -3) end
+	end
+
+	RunService:BindToRenderStep("QuickLaunch", Enum.RenderPriority.Camera.Value + 3, function()
+		local plane = getPlane()
+		local from = plane and plane.Parent and plane:GetAttribute("State") == "DESTROYED" and plane:GetAttribute("LaunchFrom")
+		local on = from and workspace:GetServerTimeNow() >= from and not Root:GetAttribute("WinnersMoment") and not Root:GetAttribute("OverlayOpen")
+			and not Quick.busy() and not (pressed == plane and os.clock() - asked < AGAIN)
+		if not on then
+			if since then since, gui.Enabled = nil, false end
+			return
+		end
+		if not since then since = os.clock(); draw() end
+		local u = math.clamp((os.clock() - since) / POP, 0, 1) - 1
+		pop.Scale = Quick.scale() * math.max(0.01, 1 + 2.7 * u * u * u + 1.7 * u * u)
+		gui.Enabled = true
+	end)
+end
+
+-- 1080p sizes to this screen's points (the fold cam's box too).
+function Quick.scale()
+	local view = ScreenFit.view()
+	return math.min(view.Y / 1080, view.X / 1400)
+end
+
+return Quick

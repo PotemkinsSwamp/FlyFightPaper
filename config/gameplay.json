@@ -326,6 +326,7 @@
     "spawn_protection_seconds": 3,
     "launch_rescue_stuck_seconds": 0.5,
     "respawn_seconds": 4,
+    "quick_launch_after_seconds": 1,
     "fold_cam_seconds": 10,
     "fold_cam_hold_max_seconds": 60,
     "plane_contact_health_fraction": 0.1,

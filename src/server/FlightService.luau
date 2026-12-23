@@ -127,7 +127,7 @@ function Service.new()
   -- desk behind his Hangar; holding only keeps the holder out of the fight). A refold tap still brings it at once.
   -- (Before the throttle: it must not eat a refold tap.)
   if action=="foldHold" then
-   if p.refoldAt and p.model:GetAttribute("State")=="DESTROYED" then
+   if p.refoldAt and not p.asked and p.model:GetAttribute("State")=="DESTROYED" then
     p.respawnAt=math.max(p.respawnAt,workspace:GetServerTimeNow()+Gameplay.combat.fold_cam_seconds)
    end
    return
@@ -135,8 +135,11 @@ function Service.new()
   local now=workspace:GetServerTimeNow();if now-p.lastAction<0.35 then return end;p.lastAction=now
   if action=="launch" and p.model:GetAttribute("State")=="DESK" and not p.serviceBusy then self:launch(p);if self.onLaunch then self.onLaunch(player) end
   elseif action=="fresh" and p.model:GetAttribute("State")=="DESK" and not p.serviceBusy then self:destroy(p,{kind="fresh"},"fresh")
-  -- "Tap to refold" (the fold cam, Service:watch): back to the desk now, never sooner than the usual wait. A tap made
-  -- too early is remembered: the desk comes the moment the usual wait is over.
+  -- Down (QuickLaunch; Alan 2026-12-22): "again" puts the same plane back in the air at once (Service:again), "hangar"
+  -- brings the desk at once; neither sooner than quick_launch_after_seconds.
+  elseif (action=="again" or action=="hangar") and p.againFrom and p.model:GetAttribute("State")=="DESTROYED" then
+   p.asked,p.quick=true,action=="again";p.respawnAt=math.max(now,p.againFrom)
+  -- The fold cam (Service:watch) has nothing more to show: back to the desk after the usual wait, not the longer one.
   elseif action=="refold" and p.refoldAt and p.model:GetAttribute("State")=="DESTROYED" then
    p.respawnAt=math.min(p.respawnAt,math.max(workspace:GetServerTimeNow(),p.refoldAt))
   elseif action=="loadout" and player:GetAttribute("Dev")==true and p.model:GetAttribute("State")=="DESK" and not p.serviceBusy then
@@ -233,6 +236,7 @@ end
 -- One plane that fails to freeze or fly on must not keep the rest frozen (Alan 2026-12-14, his phone: "frozen all
 -- break", then crushed as the next round began; not reproduced in Studio): the error is logged with whose plane it was.
 function Service:hold(on)
+ self.holding=on or nil
  for _,p in pairs(self.pilots) do
   local ok,err=pcall(function()
    if not on then p.model:SetAttribute("Lift",p.stats.lift) end
@@ -255,7 +259,7 @@ function Service:build(p)
  -- Root is only the flight body; it never collides. The exact-shape Colliders below decide what the plane touches.
  local body=model:WaitForChild("Root");model.PrimaryPart=body;body.Anchored=true;body.CanCollide=false;body.CanQuery=true;body.CollisionGroup="Planes"
  body.CustomPhysicalProperties=PhysicalProperties.new(0.3,0.15,0.1)
- for key,value in pairs({OwnerId=p.player and p.player.UserId or 0,Life=p.life,State="DESK",LiftMax=p.stats.lift,Lift=p.stats.lift,Speed=p.stats.speed,
+ for key,value in pairs({OwnerId=p.player and p.player.UserId or 0,Life=p.life,State=p.quick and "FLYING" or "DESK",LiftMax=p.stats.lift,Lift=p.stats.lift,Speed=p.stats.speed,
   TurnRate=p.stats.turn,PitchRate=p.stats.pitch,YawRate=p.stats.yaw,Health=p.stats.health,MaxHealth=p.stats.health,OriginalHealth=p.stats.health,DisplayName=p.name,ControllerType=p.kind,
   Message=Lines.pick("atDesk"),Desk=self.desks and self.desks[p.seat] and self.desks[p.seat].Name or nil,Loadout=p.loadoutName,LoadoutData=game:GetService("HttpService"):JSONEncode(p.loadout),Protected=true,Kills=self.records[p.id].kills}) do model:SetAttribute(key,value) end
  model:SetAttribute("Skin",p.skin);model:SetAttribute("Trail",p.trail)
@@ -282,14 +286,18 @@ function Service:build(p)
  -- The rank badge sits just before the name (a child of the name, so hiding the name hides it too; RoundRuntime refreshes it each life).
  local badge=Ranks.badge(Ranks.pilot(p));badge.AnchorPoint=Vector2.new(1,.5);badge.Size=UDim2.fromOffset(20,20);badge.Position=UDim2.new(0,-2,.5,0);badge.Parent=text
  p.hangar=Landing.hangar(p.home,Desk)
- model.Parent=self.planes;model:PivotTo(p.hangar)
+ if p.quick then -- (Service:again: it appears at the end of its takeoff)
+  local legs=Landing.takeoff(p.hangar*CFrame.new(0,0,-Desk.hangar_back_studs),Desk,p.stats.speed);p.takeoffExit=legs[#legs].cframe
+ end
+ model:PivotTo(p.quick and p.takeoffExit or p.hangar);model.Parent=self.planes
  p.model,p.body,p.drive,p.orientation=model,body,drive,orientation
  p.lastAction,p.lastImpact,p.lastContact=0,0,0;p.fanInside={};p.lastPosition=body.Position;p.checkCFrame=body.CFrame;p.spitStuck=nil
  p.checkAt=workspace:GetServerTimeNow();p.regionClock=0;p.protectionRemaining=Desk.protected_seconds_per_life;p.outOfHangar=0;p.spawnProtectionUntil=0;p.outSince=nil;p.lastCFrame=body.CFrame
  p.launchAt=nil;p.respawnAt=nil;p.hasLaunched=false;p.serviceBusy=false;p.serviceHome=p.hangar
  local utility=p.loadout.utility and self.catalog:get(p.loadout.utility)
  p.boostHeld=false;model:SetAttribute("BoostMax",utility and utility.boost_seconds or 0);model:SetAttribute("Boost",utility and utility.boost_seconds or 0);model:SetAttribute("BoostSpeedFactor",1)
- p.padKey="desk:"..p.seat;self.padReservations[p.padKey]=p.id
+ p.asked,p.againFrom,p.seenPos=nil,nil,nil
+ if not p.quick then p.padKey="desk:"..p.seat;self.padReservations[p.padKey]=p.id end
  if self.onSpawn then self.onSpawn(p) end
 end
 -- Invisible exact copies of every part (body, nose, wings, tail, mounts, booster), welded on: what the plane crashes
@@ -355,6 +363,12 @@ function Service:replace(p)
  local old=p.model
  self:build(p)
  if old then old:Destroy() end
+end
+-- Quick launch (Alan 2026-12-22, docs/plan/HITS-AND-UPRIGHT-PLAN.md 3): the same plane again, already flying at the end of
+-- its runway: no desk, no throw, no takeoff.
+function Service:again(p)
+ self:replace(p);p.quick=nil;self:fly(p)
+ p.quickLaunches=(p.quickLaunches or 0)+1 -- (the match record)
 end
 -- The picked plane goes on the desk now if this one hasn't flown yet (ServiceRules.freeSwap). Hangar safety carries over: a swap never tops it up.
 function Service:swapAtDesk(p)
@@ -472,7 +486,11 @@ function Service:destroy(p,how,cause)
  p.drive.Enabled=false;p.orientation.Enabled=false
  if not p.body.Anchored then p.body:SetNetworkOwner(nil) end
  p.body.Anchored=true;p.body.CanCollide=false;p.body.CanQuery=false;p.respawnAt=workspace:GetServerTimeNow()+Gameplay.combat.respawn_seconds
- p.refoldAt=nil;p.model:SetAttribute("RefoldAt",nil)
+ p.refoldAt=nil
+ -- A player's own plane in a match may be sent straight back up (Service:again); LaunchFrom shows them the buttons.
+ local own=p.player and not p.practice and not p.drill and not p.gentle and not (how and (how.kind=="fresh" or how.kind=="left"))
+ p.asked,p.quick=nil,nil;p.againFrom=own and workspace:GetServerTimeNow()+Gameplay.combat.quick_launch_after_seconds or nil
+ p.model:SetAttribute("LaunchFrom",p.againFrom)
  if p.padKey then self.padReservations[p.padKey]=nil;p.padKey=nil end
  local record=self.records[p.id];record.deaths+=1
  if cause=="weapon" then record.weaponDeaths+=1 elseif cause=="collision" then record.collisionDeaths+=1 end
@@ -481,11 +499,9 @@ function Service:destroy(p,how,cause)
  if self.onDeath then self.onDeath(p,cause or "collision") end
 end
 -- The fold cam (Alan 2026-12-03): a player folded by a pilot who is still flying may watch that plane for up to
--- combat.fold_cam_seconds; "refold" brings the desk sooner, "foldHold" later. `RefoldAt` tells the client when "Tap to
--- refold" may show.
+-- combat.fold_cam_seconds; "again", "hangar" and "refold" end it sooner, "foldHold" later.
 function Service:watch(p)
  p.refoldAt=p.respawnAt;p.respawnAt=workspace:GetServerTimeNow()+Gameplay.combat.fold_cam_seconds
- p.model:SetAttribute("RefoldAt",p.refoldAt)
 end
 function Service:clearLandingQueue(p)
  if self.landingQueues then
@@ -792,7 +808,9 @@ function Service:step(dt)
   p.protectionRemaining,p.outOfHangar=Landing.hangarSafety(p.protectionRemaining,p.outOfHangar or 0,(state=="DESK" or state=="LANDING") and self:atDesk(p),dt,Desk.protected_seconds_per_life,Desk.protection_refill_out_seconds)
   if state=="DESTROYED" and p.drill then
    if now>=p.respawnAt then self:remove(p,"vacancy") end -- a folded practice target is gone for good
+  elseif state=="DESTROYED" and now>=p.respawnAt and p.quick and not self.holding then self:again(p) -- (the winners' moment: to the desk)
   elseif state=="DESTROYED" and now>=p.respawnAt then
+   p.quick=nil
    if not self.padReservations["desk:"..p.seat] then self:replace(p) else say(p,"padWait") end
   elseif state=="TAKEOFF" then self:takeoffStep(p,dt)
   elseif state=="FLYING" and p.held then -- holding still for the winners' moment

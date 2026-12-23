@@ -45,6 +45,26 @@ function Spec.run()
    end)
   end
  end)
+ test("a quick launch puts the same plane at the end of its runway, flying, and leaves the desk free",function()
+  withAddedPilot({UserId=12345,DisplayName="Test pilot"},{},function(f,p)
+   local flown;f.fly=function(_,pilot) flown=pilot end
+   local first,exit=p.model,nil
+   f:destroy(p,{kind="crash"},"collision")
+   assert(p.model:GetAttribute("LaunchFrom")~=nil and p.againFrom<p.respawnAt,"its buttons come before the usual wait ends")
+   p.quick=true;f:again(p);exit=p.takeoffExit
+   assert(p.model~=first and first.Parent==nil and flown==p and p.model:GetAttribute("State")=="FLYING" and p.quick==nil)
+   assert((p.body.Position-exit.Position).Magnitude<.1 and (exit.Position-p.hangar.Position).Magnitude>50)
+   assert(next(f.padReservations)==nil,"the desk is free");assert(p.model:GetAttribute("LaunchFrom")==nil)
+  end)
+ end)
+ test("only a player's own plane in a match gets the quick launch: not practice, a lesson, or a plane thrown away",function()
+  for name,change in {practice=function(p) p.practice=true end,gentle=function(p) p.gentle=true end,fresh=function() end} do
+   withAddedPilot({UserId=12345,DisplayName="Test pilot"},{},function(f,p)
+    change(p);f:destroy(p,{kind=name=="fresh" and "fresh" or "crash"},"collision")
+    assert(p.againFrom==nil and p.model:GetAttribute("LaunchFrom")==nil,name)
+   end)
+  end
+ end)
  test("bots roll their own difficulty-based skins and trails even when player look options are supplied",function()
   for _,tier in ipairs({"rookie","regular","experienced","ace"}) do
    withAddedPilot(nil,{id="look-test-bot",name="Test bot",tier=tier,skin="dragon",trail="dragon_embers"},function(f,p)
