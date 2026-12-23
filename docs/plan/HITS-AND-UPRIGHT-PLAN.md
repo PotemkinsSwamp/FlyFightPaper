@@ -103,7 +103,7 @@ more clean that kind of just made them aware that the presets exist, where to fi
 in beginner rooms wear a skin. It only paints the preset: the player doesn't own the skin (2,800 Paper or 49 Robux) and can't put it on their own builds; a skin of theirs still goes over it (`looks.worn`, `class:fighter`).
 No upload. Its price: six of the 16 Commons feel a little less special.
 
-| Preset | Opens | What it is | Skin (Claude's picks, not ruled on) | Why |
+| Preset | Opens | What it is | Skin (Alan: "Yes, use those") | Why |
 |---|---|---|---|---|
 | Fighter | level 1 | the all-rounder, one more gun | Flame Decal (navy, orange flames) | the classic hot plane |
 | Striker | level 1 | fastest, tears easily | Racing Stripe (red, cream stripes) | built for speed |
@@ -112,7 +112,7 @@ No upload. Its price: six of the 16 Commons feel a little less special.
 | Bomber | level 8 | big slow hits | Hazard Stripes (yellow and black) | danger, heavy load |
 | Carrier | level 10 | huge health, many guns | Digital Camo (blue and grey) | navy colours |
 
-Six different colours, so they can be told apart at a glance.
+Six different colours, so they can be told apart at a glance. Not yet seen on the presets' own shapes: check when built.
 
 ## Order to build (Claude's proposal, not ruled on)
 1. **Quick launch:** code and two buttons, no models; it goes at the moment most new players leave.
@@ -124,7 +124,6 @@ Published one or two at a time, so the new players' numbers can say which one he
 
 ## Still to settle with Alan
 1. The sounds themselves: three licensed picks of the landing and the tear, to hear in a real fight.
-2. The six presets' skins (the table in section 3).
 
 "Stable flying" is taken as answered by section 2 (Alan, 2026-12-22: "everything else we kind of addressed already"), unless the tester says otherwise: a choppy phone or the wobble after a scrape would fit too.
 
