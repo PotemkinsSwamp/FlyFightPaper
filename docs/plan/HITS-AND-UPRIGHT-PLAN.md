@@ -20,6 +20,7 @@ Only its hit feedback is the example; its crashing is not ([ruling](../decisions
   like they're getting closer to destroying it"; "it didn't sound like some made up sound ... a random beep. It sounded like the object"). It replaces the click, and with it the ping that climbs with the combo.
 - **Paper bites, as in [his drawing](../../.planning/hit-feedback/alan-paper-bites-2026-12-22.png)** (white is the missing paper): out of the front and back edges of the wings, the tips,
   the tail, the side of the nose, and a hole in the middle. Never a whole wing or tail: "it still looks like it can fly." More go as health drops.
+- **One bite for every tenth of health lost,** 9 by the end (Alan: "Every tenth", picked over 4 or 5 bigger ones). So a new player's 6 hits, about a tenth of a plane, can already tear one off.
 - **Never the same twice:** "multiple spots and whichever ones fall off are random."
 - **Physical, not louder** (Alan, minutes after a yes to a louder gun of his own, which this replaces): "It doesn't need to be louder. It almost needs to feel physical."
   In Real Plane Damage the cursor, a small white X, flashed red on every hit, and the sounds "were kind of crunchy ... It was the sound of the plane getting damaged that I was
@@ -36,7 +37,7 @@ Only its hit feedback is the example; its crashing is not ([ruling](../decisions
 - **The buzz** is `HapticEffect`, already used in `UnlockMoment.luau`. Roblox lists phones and PlayStation pads, not tablets; 57 of the first 130 new players were on a phone.
 - Cut each plane part once, like a jigsaw: what stays, and the bites. The game hides a bite and lets that same scrap flutter off. The skin is printed on the part, so the
   scrap carries it. The torn edge is white paper.
-- **More spots than are used.** With 12 spots on a plane and 8 gone by the last quarter there are 495 different end looks, before counting the order. Picked by chance each life, the
+- **More spots than are used.** With 12 spots on a plane and 9 gone at the end there are 220 different end looks, before counting the order. Picked by chance each life, the
   side being hit first, and never two that meet and would cut a wing off. Everyone in the room should see the same bites.
 - Big bites, not nibbles: players' takedowns happen about 120 studs away (middle of 76), where small holes don't show.
 - Shots count as if the plane were whole, or a hurt plane would be harder to finish. The desk's repair makes it whole.
@@ -67,9 +68,8 @@ Half a second is the starting number; he sets it and the roll's speed by feel in
 
 ## Still to settle with Alan
 1. The sounds themselves: three licensed picks of the landing and the tear, to hear in a real fight.
-2. When bites start and how many go at each step (Claude's first idea: three-quarters, half, a quarter).
-3. The quick return to the air after a crash: [beginner wins plan](BEGINNER-WINS-PLAN.md), step 6.
-4. What the tester meant by "stable flying", and on what device: upside down is Alan's reading; a choppy phone or the wobble after a scrape would fit too.
+2. The quick return to the air after a crash: [beginner wins plan](BEGINNER-WINS-PLAN.md), step 6.
+3. What the tester meant by "stable flying", and on what device: upside down is Alan's reading; a choppy phone or the wobble after a scrape would fit too.
 
 ## How we'd know
 First matches ever (`python tools/read_matches.py --since DAY`): who is still there at 3 minutes, hits landed, a first takedown. It should come after the easier beginner bots are live,
