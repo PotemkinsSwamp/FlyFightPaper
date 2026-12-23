@@ -146,8 +146,8 @@ plane, or a slow frame rate or high ping). Settled: no BOT tag, voice chat on
 ([decision](../decisions/2026-12-09-no-bot-tag-voice-chat-on.md)); the respawn wait stays 4 s (until the quick launch, 36a), balance waits for the
 beta's numbers, the content is enough for the beta ([decision](../decisions/2026-12-12-before-the-beta-rulings.md)).
 
-### The open list, least effort first (2026-12-23, Claude's sizes, waiting for Alan's yes)
-Alan: "order the backlog in a way that we do things that make sense from least effort to greatest ... get this all done tonight and publish it". Sizes are Claude's own building and checking, judged by how long
+### The open list, least effort first (agreed 2026-12-23)
+Alan: "order the backlog in a way that we do things that make sense from least effort to greatest ... get this all done tonight and publish it". **His yes to the list and tonight's cut: "Yes, that list".** If time runs short, row 5 goes before row 7. Sizes are Claude's own building and checking, judged by how long
 the last ones took (the beginner bots 40 minutes, his three notes of 2026-12-22 about 25, the first phone aim guide an hour and then five rounds with him). His looks come on top.
 
 | # | What | Size | Tonight? |

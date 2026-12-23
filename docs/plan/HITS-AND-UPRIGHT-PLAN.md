@@ -154,7 +154,7 @@ according to that. And those are the presets." The Marksman first: two Paperclip
 their Weight row can go and the note gets about four lines. The same words on the desk's Pit stop sheet if they fit there; the pop-up keeps its short line.
 
 ## Order to build
-On the [roadmap's list, least effort first](BETA-ROADMAP.md#the-open-list-least-effort-first-2026-12-23-claudes-sizes-waiting-for-alans-yes).
+On the [roadmap's list, least effort first](BETA-ROADMAP.md#the-open-list-least-effort-first-agreed-2026-12-23).
 
 ## Still to settle with Alan
 1. The sounds themselves: three licensed picks of the landing and the tear, to hear in a real fight.
