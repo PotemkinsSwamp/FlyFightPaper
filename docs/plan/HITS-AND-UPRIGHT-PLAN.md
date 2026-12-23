@@ -49,17 +49,17 @@ Roblox's own shatter tool (`GeometryService:FragmentAsync`) is a beta feature on
 ## 2. Staying upright
 **Agreed:** tipping sideways stays free, for flying through gaps; a plane left upside down rights itself "even if you're still moving around"; **full loops stay.**
 
-**How (Claude's proposal, not ruled on):** a loop is one pull that began right side up, and it is left alone. A plane that has flown upside down for about half a second without
+**The rule (Alan, 2026-12-22: "Yes, half a second"):** a loop is one pull that began right side up, and it is left alone. A plane that has flown upside down for about half a second without
 pulling through rolls upright, even while steered. Only the roll changes, never where the nose points. A time limit alone would break loops: they keep a starter
 more than sideways for about 1.6 s, the slowest plane over 2 (sums, not measured). On for everybody, with a switch in Settings, so nobody relearns flying later.
+Half a second is the starting number; he sets it and the roll's speed by feel in FFP Test.
 
 ## Still to settle with Alan
-1. The upright rule above: does it match what he pictured, and how fast may it roll (by feel).
-2. Your own gun louder, other planes' as they are.
-3. The hit sounds: three licensed picks to hear in the moment.
-4. When bites start and how many go at each step (Claude's first idea: three-quarters, half, a quarter).
-5. The quick return to the air after a crash: [beginner wins plan](BEGINNER-WINS-PLAN.md), step 6.
-6. What the tester meant by "stable flying", and on what device: upside down is Alan's reading; a choppy phone or the wobble after a scrape would fit too.
+1. Your own gun louder, other planes' as they are.
+2. The hit sounds: three licensed picks to hear in the moment.
+3. When bites start and how many go at each step (Claude's first idea: three-quarters, half, a quarter).
+4. The quick return to the air after a crash: [beginner wins plan](BEGINNER-WINS-PLAN.md), step 6.
+5. What the tester meant by "stable flying", and on what device: upside down is Alan's reading; a choppy phone or the wobble after a scrape would fit too.
 
 ## How we'd know
 First matches ever (`python tools/read_matches.py --since DAY`): who is still there at 3 minutes, hits landed, a first takedown. It should come after the easier beginner bots are live,
