@@ -2336,6 +2336,12 @@ Back to [HOME](../HOME.md)
   "loop" and `DevFire`. To see a shot as Alan does but larger, set the player's `DevCamera` behind the plane each
   frame and bind the camera's FieldOfView to about 22 one step after DevTools' own bind. Close cameras on the UFO's
   guns ended inside its hull five times (the guns sit in the hollow of its front edge): not worth the calls.
+- **A test pilot that aims must point from the camera, not from the plane (2026-12-22).** `FlightController.state.aimOverride` gives the aim circle's
+  direction, and the circle is drawn from the camera above and behind: a direction worked out from the plane keeps the nose about 5 degrees off, and three
+  Plays fired 4 shots. With `(goal - camera position).Unit` the same pilot fired 360 and hit with 168.
+- **"Can't reach" means the furthest the shot can really go, and a sum that finds an aim point must also say when there is none (2026-12-22).** The aim mark was
+  first cut off where the pellet stops flying true (341 studs), and Alan missed a circle on planes he could hit (it reaches about 750). Solving the whole arc then gave a
+  random point just past the furthest distance; only a test that flew the shot at every distance showed it.
 - **A themed gun's shot that reads as "paper" (2026-12-09, the UFO).** Thin dashes half a stud wide vanish at flight
   speed, and the player's own muzzle flash (`CombatEffects.luau`, `shoot`) is a pale orange block at the plane's real
   gun spot for every skin: with a themed gun it shows away from the gun. Check both from Alan's seat before calling

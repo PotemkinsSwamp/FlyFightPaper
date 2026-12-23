@@ -1,6 +1,6 @@
 # 2026-12-22 No target you can't reach, a gentler pellet, and a ring that always takes you in
 
-**Status:** all built 2026-12-22 (late), not published. He picked the pellet's curve C and ruled that the mark follows the whole arc (below).
+**Status:** all built 2026-12-22 (late), not published. He picked the pellet's curve C and ruled that the mark follows the whole arc (below); after flying that: "It works better now."
 
 **Alan, 2026-12-22, late evening:**
 1. **The ring:** "Depending on the angle you fly in your ring at, sometimes it won't pull you into the disk. It needs to pull you into the disk

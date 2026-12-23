@@ -7,7 +7,7 @@ Claude's own smaller calls waiting for Alan's review live in [STATE](../../state
 "Decisions to review". Back to [HOME](../HOME.md).
 
 - [2026-12-22 Crashes stay as they are: the crash games are another kind of game; compare with dogfight games](2026-12-22-crashes-stay-as-they-are.md)
-- [2026-12-22 No target you can't reach, a gentler pellet arc, and a ring that takes you in from any angle (not built)](2026-12-22-no-target-you-cannot-reach.md)
+- [2026-12-22 No target you can't reach, a gentler pellet arc, and a ring that takes you in from any angle (built, not published)](2026-12-22-no-target-you-cannot-reach.md)
 - [2026-12-22 Beginners win, and never feel it was handed to them: bots grow with each player's own takedowns, longer beginner rooms, beginners on one team (the first two built, not published)](2026-12-22-beginner-wins-feel-earned.md)
 - [2026-12-22 Bots see exactly what a player's camera shows: not behind them, not through walls (live, version 2428)](2026-12-22-bots-see-what-a-player-sees.md)
 - [2026-12-22 A private test game: updates are played on real Roblox before the public sees them; risky rules behind a switch](2026-12-22-private-test-game.md)
