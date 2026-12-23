@@ -515,7 +515,7 @@
     "tricks_comment": "Alan 2026-11-08. Every bot flies its build's trick (BotTactics.trick: Popper dart, Spitball first, else a close turn fight with the brake) and skill sets how well: each approach flies the trick (brakes, blasts, spitballs first) with chance trick_reliability, braking at 80 studs plus up to trick_error x 80 (a little under too). steal_notice: chances a second to notice a damaged plane in view and go for its fold; steal_bonus: studs a fully damaged plane is nearer when picking a target; switch_judgment: chance a switch is judged well (rolled once per target: finish the plane about to fold, never hop damaged to damaged; only planes within 500 studs). Bots fire whenever the targeting ring would show (1000 studs), each gun at its own lead, the guns meeting at that lead's distance. ace is Studio-only for now (DevBotTier ace or ace_mix); real lobbies decide in plan step 6.",
     "profiles": {
       "rookie": {
-        "lead_accuracy": 0.7,
+        "dodge_chance": 0.2, "dodge_ahead_seconds": 0.6, "lead_accuracy": 0.7,
         "turn_factor": 0.72,
         "trick_reliability": 0.4,
         "trick_error": 1.2,
@@ -550,7 +550,7 @@
         "reverse_moves": {"flat_reverse": 4, "wingover": 1}
       },
       "regular": {
-        "lead_accuracy": 0.92,
+        "dodge_chance": 0.4, "dodge_ahead_seconds": 0.7, "lead_accuracy": 0.92,
         "turn_factor": 0.82,
         "trick_reliability": 0.65,
         "trick_error": 0.6,
@@ -585,7 +585,7 @@
         "reverse_moves": {"flat_reverse": 2, "wingover": 2, "split_s": 1}
       },
       "experienced": {
-        "lead_accuracy": 0.95,
+        "dodge_chance": 0.6, "dodge_ahead_seconds": 0.85, "lead_accuracy": 0.95,
         "turn_factor": 0.92,
         "trick_reliability": 0.85,
         "trick_error": 0.25,
@@ -621,7 +621,7 @@
         "reverse_moves": {"wingover": 2, "split_s": 2, "flat_reverse": 1}
       },
       "ace": {
-        "lead_accuracy": 0.98,
+        "dodge_chance": 0.8, "dodge_ahead_seconds": 1.0, "lead_accuracy": 0.98,
         "turn_factor": 1.0,
         "trick_reliability": 0.98,
         "trick_error": 0.06,

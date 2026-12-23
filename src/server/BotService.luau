@@ -684,6 +684,16 @@ function Service:decide(p,b,now)
   if b.direct then b.route={b.goal} else b.route=self.routes:path(position,b.goal,p.body.CFrame.LookVector,cost) end
  end
 end
+-- A player's plane is on a course to hit this bot in `t` seconds: does it swerve (Tactics.dodges)? Only for one it can see
+-- (in front, no wall between). One approach lasts until the course has been clear for 1.5 s; the next is rolled anew.
+function Service:dodges(p,b,other,t,now)
+ if not self:sees(p,other) then return false end
+ b.coming=b.coming or {}
+ local c=b.coming[other.id]
+ if not c or now-c.last>1.5 then c={since=now,willing=b.random:NextNumber()<b.profile.dodge_chance};b.coming[other.id]=c end
+ c.last=now
+ return Tactics.dodges(b.profile,c.willing,now-c.since,b.reaction,t)
+end
 function Service:steer(p,b,dt,now)
  local position=p.body.Position
  -- Following a waypoint is control work, not a reaction-time decision. Fast planes can pass
@@ -764,11 +774,19 @@ function Service:steer(p,b,dt,now)
    local t=closing:Dot(closing)>1 and math.clamp(-offset:Dot(closing)/closing:Dot(closing),0,1.5) or 0
    local miss=offset+closing*t
    local safe=(p.body.Size.Magnitude+other.body.Size.Magnitude)*.5+20
-   if miss.Magnitude<safe and offset.Magnitude<400 then
+   -- (With the new ramming on, a player's plane only when a person would have; other bots, and everybody before it, always.)
+   if miss.Magnitude<safe and offset.Magnitude<400 and (not (other.player and Root:GetAttribute("ScreenRams")=="on") or self:dodges(p,b,other,t,now)) then
     local away=miss.Magnitude>1 and -miss.Unit or p.body.CFrame.RightVector*(p.seat%2==0 and 1 or -1)
     direction=(direction+away*(1+3*(1-t/1.5))).Unit
    end
   end
+ end
+ -- Dev > Bots > "Bots fly straight" (Studio and FFP Test, Alan 2026-12-22: "I can't even test the collisions"): level, slower,
+ -- never turning for a plane; only walls and the room's edges still turn them.
+ local straight=testing and Root:GetAttribute("DevStraight")==true and not p.foeOf
+ if straight and math.abs(localPos.X)<half.X-200 and math.abs(localPos.Z)<half.Z-200 then
+  local ahead=p.body.CFrame.LookVector*Vector3.new(1,0,1)
+  if ahead.Magnitude>.1 then direction=(ahead.Unit+Vector3.yAxis*math.clamp((330-position.Y)/300,-.3,.3)).Unit end
  end
  direction=FlightRules.limitPitch(direction)
  if now>=b.avoidAt then
@@ -840,7 +858,7 @@ function Service:steer(p,b,dt,now)
  -- Bots fly at their plane's full top speed like a player (Alan 2026-11-07); skill changes turning, not speed.
  local cruise,lift=p.stats.speed*(p.pal and p.pal.speed*catchUp or 1)*(p.model:GetAttribute("BoostSpeedFactor") or 1),p.model:GetAttribute("Lift")
  if p.model:GetAttribute("Boosting") then lift=math.max(lift,1) end -- boost flies along the nose even with no Lift
- local speed=cruise*bleed*b.brakeShare
+ local speed=cruise*bleed*b.brakeShare*(straight and .65 or 1)
  b.glide=lift<=0 and FlightRules.glide(b.glide or b.momentum,desired,cruise,dt) or nil
  b.momentum=lift>0 and FlightRules.dive(b.momentum,desired,cruise,dt) or nil
  local velocity=FlightRules.velocity(desired,speed*(b.momentum or cruise)/cruise,lift,p.model:GetAttribute("Updraft") or 0,b.glide,cruise)

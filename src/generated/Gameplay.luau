@@ -402,6 +402,8 @@ return JSONTypes.map({
                     [1] = 0.3,
                     [2] = 0.7,
                 }),
+                ["dodge_ahead_seconds"] = 1.0,
+                ["dodge_chance"] = 0.8,
                 ["duct_follow_chance"] = 0.9,
                 ["eraser_break"] = 0.85,
                 ["eraser_break_late_seconds"] = JSONTypes.array({
@@ -461,6 +463,8 @@ return JSONTypes.map({
                     [1] = 1.0,
                     [2] = 2.0,
                 }),
+                ["dodge_ahead_seconds"] = 0.85,
+                ["dodge_chance"] = 0.6,
                 ["duct_follow_chance"] = 0.6,
                 ["eraser_break"] = 0.75,
                 ["eraser_break_late_seconds"] = JSONTypes.array({
@@ -520,6 +524,8 @@ return JSONTypes.map({
                     [1] = 1.5,
                     [2] = 3,
                 }),
+                ["dodge_ahead_seconds"] = 0.7,
+                ["dodge_chance"] = 0.4,
                 ["duct_follow_chance"] = 0,
                 ["eraser_break"] = 0.55,
                 ["eraser_break_late_seconds"] = JSONTypes.array({
@@ -577,6 +583,8 @@ return JSONTypes.map({
                     [1] = 5,
                     [2] = 10,
                 }),
+                ["dodge_ahead_seconds"] = 0.6,
+                ["dodge_chance"] = 0.2,
                 ["duct_follow_chance"] = 0,
                 ["eraser_break"] = 0.35,
                 ["eraser_break_late_seconds"] = JSONTypes.array({

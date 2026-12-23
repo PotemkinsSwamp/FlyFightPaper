@@ -63,6 +63,20 @@ function Spec.run()
 		-- An Ace brakes at about 80 studs almost exactly, a veteran at 80-100 (Alan).
 		assert(80*(1+Config.bots.profiles.ace.trick_error)<=85 and math.abs(80*(1+Config.bots.profiles.experienced.trick_error)-100)<1e-9)
 	end)
+	test("a bot swerves from a player's plane like a person: some never, none before they react or while it is far off; better ones more",function()
+		local rookie=Config.bots.profiles.rookie
+		assert(Tactics.dodges(rookie,true,0.9,0.8,0.5),"saw it, had the time, it is close")
+		assert(not Tactics.dodges(rookie,false,5,0.8,0.5),"doesn't mind")
+		assert(not Tactics.dodges(rookie,true,0.5,0.8,0.5),"hasn't reacted yet")
+		assert(not Tactics.dodges(rookie,true,5,0.8,1.2),"still far off")
+		local previous
+		for _,tier in ipairs(ORDER) do
+			local p=Config.bots.profiles[tier]
+			assert(p.dodge_chance<1 and p.dodge_ahead_seconds<1.5,tier)
+			if previous then assert(p.dodge_chance>previous.dodge_chance and p.dodge_ahead_seconds>previous.dodge_ahead_seconds,tier) end
+			previous=p
+		end
+	end)
 	return result
 end
 return Spec

@@ -4,6 +4,15 @@
 Computer pilots fill empty seats so a match always has up to 12 planes. They fly with the same controls and limits as you, can't see behind them, and come in skill levels (rookie, regular, veteran) with separate personalities and quirks. They never wear an "AI" label. New players face rookies until they graduate.
 
 ## Where it stands (2026-11-08)
+**Ramming a bot is hard, and why is not settled (2026-12-22).** Alan: "these are rookie bots and they're dodging literally every
+single time ... a person would not be this good at it". Every bot of any skill did know where every plane would be 1.5 s on, behind
+it and through walls, and swerved at once. With the new ramming on ([damage and deaths](damage-and-deaths.md)), it now swerves
+from a player's plane only if it sees it, after its own `reaction_seconds`, by `dodge_chance` (rookie 0.2 to ace 0.8) and no sooner than
+`dodge_ahead_seconds` (`BotService:dodges`, `Tactics.dodges`). **Measured, that is not the main reason:** rammers with a person's quarter-second
+reaction, at rookies, hit 23 of 83 tries with it, 15 of 79 with the old dodge and 18 of 76 when bots never dodged. Nor is it thin
+planes: 8 studs of slack takes 25% to 32%. They miss wide, because a bot flies as fast as the player and keeps turning. Bots flying
+straight and at 65% speed: 40 of 73 (`.planning/ram-probe/dodge.py`; its rammers are scripted, not people). **To practise:** Dev > Bots >
+**Bots fly straight** (Studio and FFP Test).
 **Bots fight back (2026-12-12, [decision](../decisions/2026-12-12-bots-fight-back.md)):** a bot that is shot at rolls
 once per attacker (`fight_back`: Ace 90%, Veteran 75%, Regular 40%, Rookie 15%) to turn on it: the attacker becomes its
 target for one hunt (`pursuit_seconds`), and if it is behind, the bot comes round toward it with one of its reversing

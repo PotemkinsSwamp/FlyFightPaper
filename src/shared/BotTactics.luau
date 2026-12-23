@@ -39,6 +39,13 @@ function Tactics.shouldSteal(current, candidate, smart)
 	return candidate < current
 end
 
+-- A player's plane on a course to hit this bot: does it swerve, as a person would (Alan 2026-12-22: "a person would not be
+-- this good at it")? Not every pilot minds (`willing`, rolled once an approach from dodge_chance), it takes the pilot's own
+-- `reaction` after seeing it, and nobody swerves for a plane still far off (`t`: seconds until they would touch).
+function Tactics.dodges(profile, willing, seenFor, reaction, t)
+	return willing and seenFor >= reaction and t <= profile.dodge_ahead_seconds
+end
+
 -- Shot at: what a bot does about it (Alan 2026-12-12: good bots fight back; "run only when losing"). healthShare =
 -- its health left (0-1); runs and fights = this attacker's rolls (town_dive_chance, fight_back). "run": a street run
 -- away, only when hurt; "fight": turn on the attacker; "dodge": a dodge, then back to what it was doing.

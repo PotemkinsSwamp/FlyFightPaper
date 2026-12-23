@@ -126,6 +126,7 @@ function Runtime.new(flight,combat,bots,profiles,commerce)
    Root:SetAttribute("RoomClass",Root:GetAttribute("RoomClass")~="rookie" and "rookie" or "regular")
   elseif action=="devRams" and testing and player:GetAttribute("Dev")==true then -- the Dev menu's "Ramming bots": your screen or today's rule
    Root:SetAttribute("ScreenRams",Root:GetAttribute("ScreenRams")~="on" and "on" or nil)
+  elseif action=="devStraight" and testing and player:GetAttribute("Dev")==true then Root:SetAttribute("DevStraight",not Root:GetAttribute("DevStraight") or nil) -- (BotService:steer)
   elseif action=="devRamBot" and testing and player:GetAttribute("Dev")==true then self:devRamBot(player,value)
   elseif action=="devPilotLevel" and testing and player:GetAttribute("Dev")==true then
    -- Studio: play at bot level 1, 2.5 or 4, then the saved one again (pilotRating). The bots are dealt again at once.

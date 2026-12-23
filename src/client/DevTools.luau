@@ -182,6 +182,8 @@ function DevTools.menu(initialCategory)
 					return "Bots in the match: " .. (bots == nil and "all" or bots == 0 and "none" or bots)
 				end,
 				function() round("devBots") end, test = true },
+			-- Easy targets, to try ramming (BotService:steer).
+			{ function() return "Bots fly straight: " .. (Root:GetAttribute("DevStraight") and "on" or "off") end, function() round("devStraight") end, test = true },
 			-- Regulars, Veterans and Aces only, every build (BotService MIXED_SKILLS).
 			{ "High-level bots", function() Root:WaitForChild("FlightAction"):FireServer("mixedBots") end },
 			-- Your bot level (PilotRating): 1, 2.5, 4, then your saved one; the bots are dealt again from it.
