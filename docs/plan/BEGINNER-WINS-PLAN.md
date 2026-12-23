@@ -1,7 +1,7 @@
 # Beginner wins plan: a new player takes planes down in their first minute
 
-**Status:** talked through with Alan 2026-12-22: 1, 4 and 5 are agreed, 2 is dropped, 3 waits for his yes on how it works with
-several players. Nothing here is built but step 1.
+**Status:** agreed with Alan 2026-12-22 ([decision](../decisions/2026-12-22-beginner-wins-feel-earned.md)). Step 1 is live (version 2428, 21:10);
+3, 4, 5 are not built, in that order; 2 is dropped.
 **His words:** "we need to give the new player a win ... they need to be able to down the planes and just like get like 5, 10, just
 like farm them out in the beginner matches ... at least 3 and then up to 5 of where they're just winning ... the bots slightly
 grow in difficulty, possibly ... so that the rooms don't feel so empty, we have to allow real players."
@@ -24,8 +24,8 @@ grow in difficulty, possibly ... so that the rooms don't feel so empty, we have 
   16 of the 27 without. Friends who come together would stay longer anyway.
 - **Almost nobody reaches a second match** (8 records), so the first two minutes matter more than matches 3 to 5.
 
-## Proposal
-1. **The walls fix first.** Built ([decision](../decisions/2026-12-22-beginner-rooms-forgive-walls.md)), waiting for the publish.
+## The plan
+1. **The walls fix first.** Live ([decision](../decisions/2026-12-22-beginner-rooms-forgive-walls.md)).
 2. **Dropped: one easy plane waiting at takeoff.** Alan: "that makes it too easy for them. It just needs to be naturally easy, where in
    a way that they don't suspect that it's just being given to them." This holds for every step: bots still turn, chase and shoot.
 3. **Bots that grow with your takedowns,** in beginner rooms only. Alan: "if we do 5, how do we do 3?" **Per player, not per room:**

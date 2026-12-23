@@ -2,7 +2,7 @@
 
 **Decided:** 2026-12-22 (Alan: "beginner rooms bounce you, but not to the extent where you just don't fold ... it should
 still do damage, and it should just like kind of bounce you")
-**Status:** built 2026-12-22, checked in Claude's Play run; Alan, the same day: "bounce feels right". Waits for the publish.
+**Status:** built 2026-12-22, checked in Claude's Play run; Alan, the same day: "bounce feels right". Live since version 2428 (2026-12-22, 21:10).
 
 ## Decision
 1. **In a beginner's room** a player who hits something more head-on than 25 degrees loses part of their health and is

@@ -2830,3 +2830,8 @@ Back to [HOME](../HOME.md)
 - **A Play of mine makes Alan's own game stutter** (same day: "it's so choppy"): with my test running in a second Studio his
   window froze up to 306 ms at a time; stopped, 123 frames a second and none over 18 ms. Read `list_roblox_studios` for a
   window in Play before starting one, and wait.
+- **A test click in Play counts from under Roblox's top bar, in the window's real pixels** (2026-12-22): `user_mouse_input` takes a
+  button's `AbsolutePosition`, not the screenshot's place (that picture is scaled to 1,920 wide and starts 58 higher). Two of my clicks
+  pressed the row below. `instance_path` avoids it.
+- **`git diff-tree <merge>` prints nothing:** name the first parent (`<merge>^1 <merge>`), or a script that copies commits drops all a
+  merge brought. GitHub's copy missed 30 files for six weeks. After such a script, compare the two trees once.
