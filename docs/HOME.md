@@ -122,6 +122,7 @@ otherwise.
 - [Edit craft research 2026-12-15](research/EDIT-CRAFT-RESEARCH-2026-12-15.md): what makes a game "edit" exciting: the song leads, kills on the beat, speed that follows the beat, hits sized to the moment, measured limits on effects, open tools
 - [Store tile research 2026-12-15](research/STORE-TILE-RESEARCH-2026-12-15.md): what gets a Roblox tile clicked: 24 climbing new games against 24 shrinking ones, our nearest lookalikes, Roblox's picture advice.
 - [TikTok and Moments 2026-12-16](research/TIKTOK-AND-MOMENTS-2026-12-16.md): what the viral clips look like, which TikTok creators fit us (by real views), what they cost.
+- [How small Roblox games grow 2026-12-22](research/GROWING-THE-GAME-2026-12-22.md): plane games' live player counts, what the advice agrees on, a proposal for the $2,000, prize and tester rules.
 - [Roblox ads, the description and a gameplay video 2026-12-22](research/ROBLOX-ADS-2026-12-22.md): today's ad screens, what 100 engaged players may cost, when to stop, one plain page video.
 - [Marketing research 2026-12-14](research/MARKETING-RESEARCH-2026-12-14.md): the 16+ start, Roblox Moments, Roblox Ads costs, share links, creator prices and a starter list of 30, posting automation, the rules.
 - [Daily and playtime rewards 2026-12-01](research/DAILY-AND-PLAYTIME-REWARDS-2026-12-01.md): our 28-day gift and playtime map next to Wings Fight and Adopt Me; what saving a missed day costs elsewhere.
