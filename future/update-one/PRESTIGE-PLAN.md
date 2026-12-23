@@ -28,15 +28,13 @@ Open Tokens (or My unlocks) > Reset tokens to review a full respec. It costs 10,
 
 The review lists each selection and what will happen to it. Equipment bought during this climb stays usable for this climb. An older paid skip returns free at its required level. Earlier Paper purchases need a new purchase or a token to become usable again. Affected builds temporarily use starter planes and recover under the same rules as Prestige. Block empty resets, pending refolds, stale requests, insufficient funds, the all-unlocked account and in-match changes. The server handles the debit and token return in one profile operation.
 
-### Later options
-
-- Explore the Prestige Vault separately. Compare a small rank-gated collection bought with earned Paper against direct grants. Estimate art needs, prices and overlap with the shop and achievement rewards. Keep earned exclusives out of the store. No shop or purchase commitment.
+[Prestige Vault decision](../../docs/decisions/2026-12-21-prestige-tokens.md#prestige-vault-deferred)
 
 ## Reward ladder
 
 The token rewards below are usable. Exclusive art remains subject to the [scope review](TOYBOX-PROPOSAL.md). Do not commission desk or hangar models for Update 1.
 
-Each row adds to earlier rows. The vault represents the art with labeled mystery prizes. No cosmetic design, production entitlement or uploaded model is implied. Ranks 4 and 5 form a set. Hangar and launch designs stay in Update 2.
+Each row adds to earlier rows. FlightTest shows labeled placeholders for the unfinished art. No cosmetic design, production entitlement or uploaded model is implied. Ranks 4 and 5 form a set. Hangar and launch designs stay in Update 2.
 
 | Prestige | Prize to make later | New lasting benefit at this step |
 |---|---|---|

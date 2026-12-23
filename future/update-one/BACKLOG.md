@@ -101,4 +101,8 @@ Alan paused optimization on December 20 to bring the pre-beta changes into Fligh
 - [x] Verify [purchase checks, saved planes and replay protection](../../docs/playtests/2026-12-22-prestige-tokens.md).
 - [x] Move the Gear token to Prestige 5 and add [full token resets](PRESTIGE-PLAN.md#reset-tokens) for 10,000 Paper.
 - [ ] Verify durable purchase history and cross-server spending before rollout.
-- [ ] Explore the Prestige Vault separately. Decide what players can buy, how access works and whether it adds enough value. [Hangar themes and launch animations](../update-two/README.md#prestige-rewards) stay with the later customization update.
+- [x] Settle the [Prestige Vault proposal](../../docs/decisions/2026-12-21-prestige-tokens.md#prestige-vault-deferred).
+
+### 10 | Direct Prestige rewards
+
+- [ ] Review the [cosmetic ladder](PRESTIGE-PLAN.md#reward-ladder) for overlap with Robux items. Decide what Prestige 9 offers in Update 1 and confirm the Prestige 10 bundle. Keep [hangar and launch work](../update-two/README.md#prestige-rewards) in Update 2.
