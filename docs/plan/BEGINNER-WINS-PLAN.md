@@ -59,12 +59,7 @@ grow in difficulty, possibly ... so that the rooms don't feel so empty, we have 
 5. **Agreed. Real people: up to 4 beginners in a room, on one team against the easy bots.** On one team nobody can farm a newer player. This
    replaces "only friends share a beginner's room" ([2026-12-20](../decisions/2026-12-20-matchmaking-mix.md)). The biggest job
    here, so last, and it needs a live test.
-6. **Proposed, not agreed (growth lane, 2026-12-22 22:20): straight back in the air after a crash.** New players quit seven times as often in the
-   10 s after going down as while flying, and wait 16 s for every 30 s they fly ([the records](../playtests/2026-12-22-the-first-strangers.md)). In
-   a beginner's room, going down would show the crumple for about 2 s, then your same plane takes off again by itself: about 6 s in all.
-   No desk stop, no throw, no mechanic's call in between; he calls when they land at the desk themselves, or after the first match. Changing planes stays at the desk.
-   **To judge it:** quits in the 20 s after going down (63 of 130 first matches now), and who is still there at 3 minutes. If those quits only move to later, the
-   wait was not the reason: put it back.
+6. **Quick launch after going down** (Alan 2026-12-22, being talked through, not built): two buttons, Launch or hangar ([hits and upright plan](HITS-AND-UPRIGHT-PLAN.md#3-quick-launch-after-going-down)).
 
 ## How we'd know
 Counted today (`python tools/read_matches.py --since DAY`, "first match ever"): first-timers with a takedown (23% now) and still

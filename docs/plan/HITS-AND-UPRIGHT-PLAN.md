@@ -66,13 +66,30 @@ pulling through rolls upright, even while steered. Only the roll changes, never 
 more than sideways for about 1.6 s, the slowest plane over 2 (sums, not measured). On for everybody, with a switch in Settings, so nobody relearns flying later.
 Half a second is the starting number; he sets it and the roll's speed by feel in FFP Test.
 
+## 3. Quick launch after going down
+**Agreed (Alan, 2026-12-22):** "there needs to be a quick launch ... You were in and out in seconds." Two buttons once you are down: **Launch** (Space), which sends you straight off, and
+**one that takes you back to the hangar.** "If you didn't actually want to launch, you can just fly back into the hangar."
+
+**Why:** new players quit about seven times as often in the 10 s after going down as before their first crash, and take 16 s to fly again (18 s the first time)
+([the records](../playtests/2026-12-22-the-first-strangers.md)). It replaces Claude's idea of a plane that takes off by itself.
+
+**How (Claude's proposal)**
+- **After every way of going down, not only on the fold cam.** The fold cam shows only when a pilot who is still flying folded you; 317 of people's 383 downs were crashes, which have none.
+- The buttons come about 1 s after you go down, long enough to see your plane crumple or tear. Launch puts your same plane at the end of its runway, already flying, about a second later: no desk, no throw,
+  no 4 s takeoff. The first launch of a match keeps the throw.
+- Nothing pressed: your desk, as today (4 s after a crash, 10 s on the fold cam), so somebody who walked away doesn't keep crashing.
+- Space is also the brake: only a new press after the buttons show counts. "Tap anywhere to refold" goes, now that there are two choices.
+- The mechanic's call waits until they come to the hangar themselves.
+- It changes his rule of 2026-12-03 that nobody is back before 4 s ([fold cam](../decisions/2026-12-03-fold-cam-no-roll-tap-to-refold-and-the-card.md)). Its price: fewer will watch the skin, weapon and trail that beat them. Bots stay at 4 s.
+
 ## Still to settle with Alan
 1. The sounds themselves: three licensed picks of the landing and the tear, to hear in a real fight.
-2. The quick return to the air after a crash: [beginner wins plan](BEGINNER-WINS-PLAN.md), step 6.
+2. The quick launch: in every room, or beginner rooms only.
 3. What the tester meant by "stable flying", and on what device: upside down is Alan's reading; a choppy phone or the wobble after a scrape would fit too.
 
 ## How we'd know
-First matches ever (`python tools/read_matches.py --since DAY`): who is still there at 3 minutes, hits landed, a first takedown. It should come after the easier beginner bots are live,
+First matches ever (`python tools/read_matches.py --since DAY`): who is still there at 3 minutes, hits landed, a first takedown, and who quits in the 20 s after going down (63 of 130). If those only quit a little later,
+the wait was not the reason. It should come after the easier beginner bots are live,
 or few new players will land enough hits to see any of it.
 
 Back to [HOME](../HOME.md)
