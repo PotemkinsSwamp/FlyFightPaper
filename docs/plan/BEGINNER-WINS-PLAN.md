@@ -61,7 +61,7 @@ grow in difficulty, possibly ... so that the rooms don't feel so empty, we have 
    here, so last, and it needs a live test.
 6. **Quick launch after going down** (Alan 2026-12-22, being talked through, not built): two buttons, Launch or hangar ([hits and upright plan](HITS-AND-UPRIGHT-PLAN.md#3-quick-launch-after-going-down)).
 
-## A first reward that comes sooner (proposed 2026-12-23, not ruled on, not built)
+## A first reward that comes sooner (agreed 2026-12-23, on the backlog, not built)
 **From:** a player's comment, "add some interesting rewards". Alan: "I feel like we already have interesting rewards."
 
 | First matches ever, version 2414 on (167 players) | |
@@ -72,10 +72,10 @@ grow in difficulty, possibly ... so that the rooms don't feel so empty, we have 
 | Went down at least once; the middle first time | 133; 57 s in |
 | Took a plane down; went down again after it | 37; 31 |
 
-- **The idea: the welcome chest moves from the end of the first match to the first takedown.** The next time they are down, the plane carries the chest in as it does today; they open it, and the skin goes on their plane before they launch again.
+- **Agreed (Alan: "Yes, first takedown"): the welcome chest moves from the end of the first match to the first takedown.** The next time they are down, the plane carries the chest in as it does today; they open it, and the skin goes on their plane before they launch again.
   No takedown: the end of the match, as today. Nothing new to draw, and no bigger a gift: it only comes sooner.
 - **Why it should work:** a gift nobody expected, worth having, before we ask for anything (P4 on our [research page](../research/PLAYER-PSYCHOLOGY-RESEARCH-2026-11-28.md), medium, not tested in games). Tied to a takedown it is earned, as Alan's rule for this page asks.
-- **It leans on steps 3 and 4 above** and on [easier aim](EASY-AIM-PLAN.md): only 37 of 167 get a takedown today. The other way is the first time they go down (133 of 167), but that pays for being beaten.
+- **It leans on steps 3 and 4 above** and on [easier aim](EASY-AIM-PLAN.md): only 37 of 167 get a takedown today. Turned down: the first time they go down (133 of 167), which pays for being beaten.
 - **One thing at a time on that screen:** the chest first, then the presets pop-up, then the one-tap question, each on its own time down.
 - **The number:** first-timers who open it (counted today as "opened the welcome chest"), and of those, who is still there 2 minutes later. If opening it doesn't go with staying, it goes back to the match's end.
 
