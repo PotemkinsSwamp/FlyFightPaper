@@ -32,11 +32,11 @@ def last_copied():
 
 
 def copy(commit, tip, since=None, message=None):
-    """Replays main COMMIT (its change from SINCE, default its parent) on top of the GitHub tip."""
+    """Replays main COMMIT (its change from SINCE, default its first parent, so a merge brings its files too) on top of the GitHub tip."""
     env = dict(os.environ, GIT_INDEX_FILE=git("rev-parse", "--git-path", "github-index").strip())
     git("read-tree", tip, env=env)
     lines, skipped = [], []
-    for row in git("diff-tree", "-r", "--no-renames", "--no-commit-id", *([since] if since else []), commit).splitlines():
+    for row in git("diff-tree", "-r", "--no-renames", "--no-commit-id", since or f"{commit}^1", commit).splitlines():
         meta, path = row.split("\t", 1)
         _, mode, _, sha, status = meta.split()
         if SKIP.search(path):
