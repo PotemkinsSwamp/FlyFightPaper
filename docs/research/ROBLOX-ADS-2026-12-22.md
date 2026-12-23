@@ -126,6 +126,7 @@ not the description, so it helps people already on our page and people searching
   **How:** he plays two or three matches in Studio's Play (the tool records only there, so the other planes are bots), the [Director](../systems/director.md) replays them exactly and films them from outside with the screen writing off. Nothing staged, nothing resized (unlike Street Race), music from Roblox's catalogue.
   Filmed after the next publish, so it shows the newest version. Two tries are left, so he sees it before any upload.
   **Watch out:** he turned down the first automatic clips for cutting every 2 seconds ("way too choppy", [Director](../systems/director.md#directed-shorts-2026-12-14-alans-redo)). GO!!! cuts as fast, but each cut goes to a new named place; a rough draft shows him the pace first.
+  **The script, shot by shot:** [clip scripts, 6](../plan/CLIP-SCRIPTS.md#6-the-page-video-34-seconds-for-the-games-roblox-page-planned-2026-12-23-nothing-filmed).
 - **First plan, before that reference:** about 25 seconds, real flying with the normal screen on: flick off the desk; chase between the book towers; a kill; one swap in the Hangar;
   a second kill; the results. No voice, no added words; it plays silent until tapped.
 - **What it takes:** his go to record one match on his PC (about 5 minutes of his flying), then about 40 minutes of Claude's work; the upload is his, when the game is public.

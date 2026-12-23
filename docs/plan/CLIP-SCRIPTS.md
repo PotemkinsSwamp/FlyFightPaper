@@ -1,4 +1,4 @@
-# Clip scripts (Outnumbered, Street Race and Reversal are finished, 2026-12-16; The Long Shot is not made; a told story for TikTok waits for edits)
+# Clip scripts (Outnumbered, Street Race and Reversal are finished, 2026-12-16; The Long Shot is not made; a told story for TikTok and [the page video](#6-the-page-video-34-seconds-for-the-games-roblox-page-planned-2026-12-23-nothing-filmed) wait for edits)
 
 **Alan, 2026-12-16:** "I think we're only going to do one more, because it took all day to do one clip"; the next one should be
 quicker and "in one shot". After Street Race, the same day: "Let's do another one."
@@ -554,3 +554,48 @@ none of them on screen. The planes, the stapler, the room and every hit are the 
   two formats, the edit, a review).
 - Each short: about half a day.
 - No money. Downloads only if you say yes to more music.
+
+---
+
+# 6. THE PAGE VIDEO (34 seconds, for the game's Roblox page; planned 2026-12-23, nothing filmed)
+**In one sentence:** twelve paper planes fight all over a giant classroom, and one wins.
+**Shape agreed** ("Yes, that plan"), after the [GO!!! video](../research/ROBLOX-ADS-2026-12-22.md#a-gameplay-video-yes-one-plain-one-and-it-shouldnt-hold-up-the-launch). The beats below wait for his edits. Landscape only, 1920x1080.
+**How it differs from clips 1 to 4:** real matches, not staged; it cuts (a new place each time), where those are one flight; shots stay their real size; plain planes; a song from the game.
+
+**Roblox's rules that shape it** ([page](https://create.roblox.com/docs/production/publishing/thumbnails), read 2026-12-23). Allowed: any camera on real gameplay, a highlight reel, the game's logo, music from Roblox's catalogue.
+Refused: anything not in the game, pictures better than the game, voices, songs with words, advertising words ("free"). Words "sparingly", only to describe the game.
+
+| Code | Seconds | What we see | Camera | Words | Comes from |
+|---|---|---|---|---|---|
+| P1-P3 | 0-4 | The three best takedowns of his matches, about 1.3 s each: the last shots land, the plane tears apart | Close, beside or over the shooter's shoulder; both planes in the picture | none | replay |
+| P4 | 4-6 | A crowded sky, as many of the 12 as fit | Wide and still, planes coming at it | 12 PLANES. 1 WINNER. | replay |
+| P5 | 6-8 | His kid grabs the plane and throws it off the desk | The game's own throw camera | none | live |
+| P6 | 8-10 | A chase between the houses | Low behind the pair | TOWN STREETS | replay |
+| P7 | 10-12 | Round a book tower, wings straight up | Still, the planes rip past | BOOK STACK SPIRE | replay |
+| P8 | 12-14 | Under a desk, between the legs | Beside, level | UNDER THE DESKS | replay |
+| P9 | 14-15.5 | Over or beside the moving train | In front, looking back | MONORAIL | replay |
+| P10 | 15.5-17 | Through a spinning fan | Behind, straight through | AIR DUCTS | replay |
+| P11 | 17-19 | Along the giant chalkboard, a plane on his tail | Beside, long | CHALKBOARD | replay |
+| P12 | 19-22 | The hangar: three quite different planes, one after another | The game's own | BUILD YOUR PLANE | live |
+| P13 | 22-24 | Takedown with thumbtacks | Over the shoulder | none | replay |
+| P14 | 24-26 | Takedown with rubber bands | Beside | none | replay |
+| P15 | 26-28 | Takedown with the Stubby Crayon, the biggest | Behind the crayon plane, target large | none | replay |
+| P16 | 28-31 | The three winners on their stacks of books | The game's own | none | live |
+| P17 | 31-34 | Our logo over the last winner shot, softened | Still | the logo | edit |
+
+- **Whip-pans** (a fast blur sideways) only between the places, P6 to P11. The tags are the game's own names for its places (`Lines.luau`), except UNDER THE DESKS.
+- **Why those three supplies:** a level 1 plane has the tacks (Fighter) and the bands (Scout); the crayon is on the Bomber (level 8), which ordinary bots already fly in a new player's room.
+- **Live** means recorded off the Studio screen while he plays: the Director replays planes only, not kids, the hangar or the winners. That needs his yes to record that window.
+- **The two tries:** version 1 has the place tags, as GO!!! does. The same edit without the tags is kept ready, for the second try if Roblox says no.
+
+**Song (open, his pick by ear).** One of the game's own match songs: all APM, in Roblox's catalogue, already chosen by him 2026-12-21. The times above move to its beats once it is picked.
+[Escape the Donjon](https://create.roblox.com/store/asset/1837351044) (Claude's suggestion, from his words "high bpm"; Roblox tags it exciting), [Time Attack](https://create.roblox.com/store/asset/1837768486), [Battle Hero](https://create.roblox.com/store/asset/1837768494).
+
+**What he does: three free-for-all matches in Studio, after the publish, in a plain blue plane** (the plane in the icon)
+1. **Fighter:** fight with the tacks; fly the town streets, round the Book Stack Spire, under a desk.
+2. **Scout:** fight with the rubber bands; along the chalkboard, past the train, up a vent and through a fan.
+3. **Bomber:** fight with the crayon. Finish top three in any one of them for the winners.
+Missing a place is fine: Claude fills it from bots' matches, except the ducts (bots don't go up there by themselves).
+
+**Order of work:** song and script edits -> the recorder is tried on a whole bot match first (the longest so far is 50 s, his are up to 8 minutes) -> his three matches -> a rough draft, one hour of Claude's work at most, whatever exists then -> his yes -> polish -> his go for the upload.
+**Not sure yet:** whether tacks and bands show at their real size (pellets did not on a phone); if not, the camera goes closer, never the shot bigger.
