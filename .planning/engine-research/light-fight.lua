@@ -1,15 +1,15 @@
 -- Play client: close fights with light mode off and on (light-server.lua holds eleven planes in rings round one spot; the camera looks at them from
 -- 165 studs). Joins and waits for the ring first, then: the planes as they came;
--- every plane in a heavy skin and trail (one mix, the same on every day this ran), and without trails; the three trails made lighter on
--- 2026-12-23, old against new; then all eleven in one trail at a time. Runs by itself, the answer goes to LightFight. About 2.5 min. 2026-12-23
--- Old against new needs the old trail files in PlaneTrails' folder OldTrails and a PlaneTrails that picks them by DevOldTrails (a test copy, never in src).
+-- every plane in a heavy skin and trail (one mix, the same on every day this ran), and without trails; the nine trails made lighter on
+-- 2026-12-23, old against new. Runs by itself, the answer goes to LightFight. About 2.5 min with joining. 2026-12-23
+-- Old against new needs the test copy: trail-test-copy.py. One trail at a time is timed in Edit: trail-all-cost.lua.
 local RS, S = game:GetService("RunService"), game:GetService("Stats")
 local pl = game.Players.LocalPlayer
 local MIDDLE = Vector3.new(0, 400, 350)
 local MIX = { { "galaxy", "circuit_trace" }, { "dragon", "dragon_embers" }, { "origami_crane", "folded_petals" }, { "comic_book", "confetti" }, { "lava", "volcano" }, { "phantom", "spirit_wake" },
 	{ "holographic", "rainbow_marker" }, { "pixel_invader", "pixel_burst" }, { "thunderstorm", "storm_sparks" }, { "circuit_board", "spray_paint" }, { "tie_dye", "music_notes" }, { "neon_grid", "stardust" } }
-local THREE = { "rocket_smoke", "doodle_line", "pixel_burst" }
-local own, trails = {}, "own" -- trails: own, heavy, three, none, or one trail's name for all
+local NINE = { "rocket_smoke", "doodle_line", "pixel_burst", "coin_spray", "pollen_bloom", "leaf_flutter", "dragon_embers", "volcano", "shard_dust" }
+local own, trails = {}, "own" -- trails: own, heavy, nine, none
 local function dress()
 	local i = 0
 	for _, m in workspace.Planes:GetChildren() do
@@ -18,7 +18,7 @@ local function dress()
 		own[m] = own[m] or { m:GetAttribute("Skin"), m:GetAttribute("Trail") }
 		local want = if trails == "own" then own[m] else MIX[(i - 1) % #MIX + 1]
 		m:SetAttribute("Skin", want[1])
-		m:SetAttribute("Trail", if trails == "none" then nil elseif trails == "three" then THREE[i % 3 + 1] elseif trails == "own" or trails == "heavy" then want[2] else trails)
+		m:SetAttribute("Trail", if trails == "none" then nil elseif trails == "nine" then NINE[i % #NINE + 1] else want[2])
 	end
 end
 local function light(on) -- and wait until the room has changed
@@ -74,12 +74,8 @@ local function fight()
 	end
 	report()
 	for _ = 1, 2 do
-		wear("three", true); task.wait(2.5); run("6 the three, on, old", 4)
-		wear("three"); task.wait(3.5); run("7 the three, on, new", 4)
-	end
-	report()
-	for _, id in { "none", "circuit_trace", "folded_petals", "confetti", "rainbow_marker", "none", "storm_sparks", "music_notes", "stardust", "shard_dust", "spirit_wake", "none" } do
-		wear(id); task.wait(1.6); run(if id == "none" then "8 none" else "8 " .. id, 2)
+		wear("nine", true); task.wait(4); run("6 the nine, on, old", 5)
+		wear("nine"); task.wait(4); run("7 the nine, on, new", 5)
 	end
 end
 task.spawn(function()

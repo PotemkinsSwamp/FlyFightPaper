@@ -20,8 +20,8 @@ Previous (marketing): [TikTok and Moments read, creators picked](handoff-2026-12
 
 [First Fold trails saved](handoff-2026-12-09-1629-trails-lane-first-fold-saved.md). Cloud version 1623 includes Dragon gold and ash, unpublished. Next check ordinary equipment with two players.
 
-★ START HERE (beta): [slow phones: the three dearest trails cost a tenth and look the same to Alan](handoff-2026-12-23-0317-beta-lane-three-dearest-trails-lighter-close-fight-measure-next.md). Next: the close fight measured again, one Play of about 3 minutes on his go; the code is on the branch `light-mode`. Holds: each Play while he is at the PC, recordings, uploads, publish, place saves, account, page, money, ads.
-Previous (beta): [a close fight's cost is its trails; Doodle Line is a quarter of the price](handoff-2026-12-23-0245-beta-lane-close-fight-measured-doodle-line-lighter-rocket-smoke-next.md)
+★ START HERE (beta): [slow phones: the nine dearest trails are lighter and look the same to Alan](handoff-2026-12-23-0402-beta-lane-nine-dearest-trails-lighter-close-fight-measure-next.md). Built on the local branch `light-mode`, in no game. Next: the close fight measured again, one Play of about 4 minutes in FFP Test, his go. Holds: a Play while he is at the PC, publishing, uploads, saves, money, account or page changes.
+Previous (beta): [the three first ones](handoff-2026-12-23-0317-beta-lane-three-dearest-trails-lighter-close-fight-measure-next.md)
 
 
 

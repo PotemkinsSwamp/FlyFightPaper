@@ -2864,3 +2864,11 @@ Back to [HOME](../HOME.md)
 - **An effect that always moves the same way can be a flipbook of ready-made shapes (2026-12-23, Pixel Burst):** 90 small joined shapes, built in code one a frame (under 1 ms each on Alan's PC), one taking the last one's place 30 times a second:
   2.98 to 0.25 ms. Colours painted on a shape are dimmed by the part's own colour, which starts grey: make it white. Neon glows and fades the same either way.
 - **Old against new in the Edit window works for Alan's eyes (2026-12-23):** both fly loops side by side, no Play, his mouse stays his (`trail-compare.py`). Name them by left and right: signs parented to the Edit camera don't show.
+- **Time the whole thing through the game's own code before naming "the dearest" (2026-12-23):** the first list timed only the trails with their own effect code, without their loose pieces; through `PlaneTrails` six others cost more, Coin Spray four times as much as any on the list. And check
+  that a test holds what it is meant to test: the "heavy" fight had one of the three trails made lighter.
+- **Moving a part costs about 7 millionths of a second on Alan's PC, even in the one bulk call,** so count the moves: `trail-all-cost.lua` with 240 balls a plane spent as long on the moves as on our own sums. Joined in clumps of 12 to 30 and flown as a flipbook at 24 shapes a second: 2,644 moves a frame to 265.
+- **Compare costs at a fixed 60 steps a second,** not flat out: work that is done so many times a second looks smaller the faster the empty frame is.
+- **Roblox's smoke picture is mostly see-through, also in its middle:** on a square of a few pixels it is gone (Shard Dust's sparkles). Small specks want a plain shape without a picture; Neon ones about a fifth as solid as the picture card was asked to be.
+- **A mesh in Neon glares where a `Beam` was faint** (Leaf Flutter's wind): SmoothPlastic, a quarter more solid, matched.
+- **A photo of two moving versions needs one frozen moment:** `screen_capture` moves on a few frames after the script; stop the steps, set the emitters' `TimeScale` to 0, and give the tool the camera (`trail-pairs.lua`, TrailPairHold).
+- **Edit keeps the first version of a module it ever ran:** a bench must `require` fresh clones, their neighbours too.
