@@ -20,8 +20,8 @@ Previous (marketing): [TikTok and Moments read, creators picked](handoff-2026-12
 
 [First Fold trails saved](handoff-2026-12-09-1629-trails-lane-first-fold-saved.md). Cloud version 1623 includes Dragon gold and ash, unpublished. Next check ordinary equipment with two players.
 
-★ START HERE (beta): [the first minute, quick launch and easier aim are built and tested in Studio; the chest at the first takedown next](handoff-2026-12-23-0603-beta-lane-easier-aim-built-chest-at-first-takedown-next.md). Next: builds 4 to 6 in order. Holds: publishing, uploads, saves, money, ads, account or page changes.
-Previous (beta): [quick launch and the new first minute are built and tested in Studio; easier aim next](handoff-2026-12-23-0546-beta-lane-quick-launch-built-easier-aim-next.md)
+★ START HERE (beta): [the first minute, quick launch, easier aim and the early welcome chest are built and tested in Studio; planes that right themselves next](handoff-2026-12-23-0612-beta-lane-early-chest-built-upright-next.md). Next: builds 5 and 6. Holds: publishing, uploads, saves, money, ads, account or page changes.
+Previous (beta): [the first minute, quick launch and easier aim are built and tested in Studio; the chest at the first takedown next](handoff-2026-12-23-0603-beta-lane-easier-aim-built-chest-at-first-takedown-next.md)
 
 
 
