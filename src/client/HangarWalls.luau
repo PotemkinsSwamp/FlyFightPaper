@@ -73,7 +73,7 @@ local FLOOR = 0.3 -- the hangar's card floor above its box's bottom
 
 -- What his sign says, one line at a time (each says what a tap does), a new one every WORDS_EVERY seconds.
 -- (two short lines each, so every one is written at the same big size)
-local LINES = { "Change planes?\nClick me.", "New weapons?\nClick me.", "Pit stop?\nClick me." }
+local LINES = { "Change planes?\nClick me.", "New weapons?\nClick me.", "Click me to try\nother planes." }
 local HURT = "Plane hurt?\nHit Repair."
 local WORDS_EVERY = 8
 -- His movement (Astra's motion sheet, astra2/NOTES.md): rows of { seconds, the wrench arm's degrees up from hanging, the

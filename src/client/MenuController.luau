@@ -450,6 +450,7 @@ render=function()
   WelcomeChest.play({hold=function(on) Root:SetAttribute("OverlayOpen",on);action:FireServer("overlay",on) end,
    open=function() local wallet=state.profile and state.profile.chests;if wallet then action:FireServer("openChest",{chest="paper",opened=wallet.opened,source="earned"}) end end})
   flying=false
+  FirstVisit.chestDone=FirstVisit.firstMatch -- (the arrow at the mechanic: other planes)
   return true
  end
  -- Down, in a first match, with the chest earned: it comes in Launch's place, once the desk is there.

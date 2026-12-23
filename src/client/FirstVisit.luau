@@ -8,9 +8,11 @@
 -- Space, Enter, A) ends it, saved as tipFirstVisit, with tipDesk (the desk's match tip says the same thing).
 -- New = the server's player attribute NewPilot: no match finished yet (ProfileRuntime:update).
 -- Then, at the desk after the first match, the mechanic's call: everything dims but a round light on the toy
--- mechanic ("Click me to see your plane"), then Presets, Fighter and Fly this on his sheet, with a Skip button all the
+-- mechanic ("Click me to try a different plane"), then Presets, Fighter and Fly this on his sheet, with a Skip button all the
 -- way. Fly this, closing the sheet or Skip ends it, saved as tipMechanic; flying off instead leaves it for the next
 -- time at the desk. It is offered while a save has finished one or two matches.
+-- In the first match itself (Alan 2026-12-23: "they're just not seeing it"; without this 7 of 107 flew a second plane, 121 of 210 before): once the
+-- welcome chest is over the note and arrow point at him, no dimming, and whoever opens his sheet is shown the Presets tab until they have opened it.
 -- Studio's pretend save: Dev > Account > "Brand-new player", or the workspace attribute DevNewPlayer set before Play.
 local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
@@ -37,10 +39,10 @@ local STEPS = {
 	-- The pit stop desk (Alan 2026-12-17): the toy mechanic (he opens the Pit stop sheet; the button is gone, Alan
 	-- 2026-12-18), then Presets, Fighter and Fly this on its sheet. His note sits on the wall above him; notes over the
 	-- sheet sit in the open below what they point at, never on it.
-	pit = { text = "Click me to see\nyour plane.", turn = -2, place = function(low, high, size, s)
+	pit = { text = "Click me to try\na different plane.", turn = -2, place = function(low, high, size, s)
 		return Vector2.new((low.X + high.X) / 2, low.Y - GAP * s - size.Y / 2) end },
 	-- (why presets: planes built for you, with weapons you don't own yet; your own loadouts work too: Alan 2026-12-03)
-	switch = { text = "Presets let you try weapons you don't own yet.", turn = -2, place = function(low, high, size, s)
+	switch = { text = "Try ready-made planes with new weapons!", turn = -2, place = function(low, high, size, s)
 		return Vector2.new((low.X + high.X) / 2, high.Y + GAP * s + size.Y / 2) end },
 	fighter = { text = "Pick a plane. Fighter is a good first one.", turn = 2, place = function(low, high, size, s)
 		return Vector2.new(low.X + size.X / 2, high.Y + GAP * s + size.Y / 2) end },
@@ -55,6 +57,7 @@ local profile, done = nil, false
 local first = false -- in the first match, from its first launch until its last goal is ticked off
 local wasNew = false -- new at some point this visit (Studio's save is never "old": there the mechanic calls only then)
 local called, inSheet = false, false -- the mechanic's call is over; his sheet was opened in it
+local seenPresets = false -- they have opened the Presets tab this visit
 local CALL_MATCHES = 3 -- the mechanic's call is offered while a save has finished fewer matches than this
 
 local function isNew()
@@ -62,10 +65,14 @@ local function isNew()
 end
 
 -- A new player still has to be shown the presets: by the mechanic's call or by "Try a different plane!" (TryPlanes), whichever comes first.
+local function early()
+	if RunService:IsStudio() and not wasNew then return false end
+	local stats = profile and profile.statistics
+	return type(stats) == "table" and stats.matches < CALL_MATCHES
+end
 function FirstVisit.owed()
-	if called or RunService:IsStudio() and not wasNew then return false end
-	local stats, lessons = profile and profile.statistics, profile and profile.lessons
-	return type(stats) == "table" and stats.matches < CALL_MATCHES and type(lessons) == "table" and lessons.tipMechanic ~= true
+	local lessons = profile and profile.lessons
+	return not called and early() and type(lessons) == "table" and lessons.tipMechanic ~= true
 end
 function FirstVisit.looks() return profile and profile.looks end
 -- The mechanic's call is due: the first match is behind you and the call was never finished or skipped.
@@ -83,7 +90,7 @@ end
 
 function FirstVisit.presetsShown() if FirstVisit.owed() then endCall() end end
 
--- The step showing now and the button it rings, or nil.
+-- The step showing now, the button it rings, and whether it is the mechanic's call (dimmed, with Skip); or nil.
 local function current(player)
 	if player:GetAttribute("Routing") then return nil end
 	local new = isNew()
@@ -98,17 +105,26 @@ local function current(player)
 		if sheet then return nil end
 		return "launch", desk.launch
 	end
-	if not mechanicDue() then return nil end
+	if not mechanicDue() then
+		if not sheet then
+			if FirstVisit.chestDone and FirstVisit.owed() then return "pit", desk.mechanic end
+		elseif early() and not seenPresets then
+			if sheet.tab ~= "presets" then return "switch", sheet.tabs[2] end
+			seenPresets = true
+			FirstVisit.presetsShown()
+		end
+		return nil
+	end
 	if not sheet then
 		if inSheet then endCall(); return nil end -- (Fly this, or the sheet's own X)
-		return "pit", desk.mechanic
+		return "pit", desk.mechanic, true
 	end
 	inSheet = true
-	if sheet.tab ~= "presets" then return "switch", sheet.tabs[2] end
+	if sheet.tab ~= "presets" then return "switch", sheet.tabs[2], true end
 	local fighter
 	for i, plane in sheet.list do if plane.pick[2] == "fighter" then fighter = i end end
-	if sheet.sel ~= fighter then return "fighter", fighter and sheet.slots[fighter].front end
-	return "fly", sheet.fly
+	if sheet.sel ~= fighter then return "fighter", fighter and sheet.slots[fighter].front, true end
+	return "fly", sheet.fly, true
 end
 
 function FirstVisit.start(playerGui)
@@ -140,7 +156,7 @@ function FirstVisit.start(playerGui)
 	Root:WaitForChild("ProfileView").OnClientEvent:Connect(function(view)
 		if type(view) == "table" then profile = view end
 	end)
-	local function new() if player:GetAttribute("NewPilot") then done, called, inSheet, wasNew = false, false, false, true end end
+	local function new() if player:GetAttribute("NewPilot") then done, called, inSheet, seenPresets, wasNew = false, false, false, false, true end end
 	player:GetAttributeChangedSignal("NewPilot"):Connect(new)
 	new()
 	-- The mechanic's call: the screen dims but for a round light on him (a see-through disc whose very thick dark edge
@@ -154,7 +170,7 @@ function FirstVisit.start(playerGui)
 
 	RunService.RenderStepped:Connect(function()
 		Root:SetAttribute("FirstDesk", isNew() and player:GetAttribute("InMatch") == true or nil) -- (only the plane and its note: DeskHangar, FlightHUD, MenuController)
-		local key, target = current(player)
+		local key, target, calling = current(player)
 		local origin = gui.AbsolutePosition
 		local low, high
 		if type(target) == "function" then -- (the toy mechanic: his box on the screen, straight from the camera)
@@ -172,9 +188,8 @@ function FirstVisit.start(playerGui)
 		if not gui.Enabled then return end
 		local s = ScreenFit.scale(ScreenFit.NOTE)
 		local t = os.clock()
-		local calling = key ~= "play" and key ~= "launch"
-		dim.Visible, skip.Visible = key == "pit", calling
-		if key == "pit" then
+		dim.Visible, skip.Visible = calling and key == "pit" or false, calling == true
+		if dim.Visible then
 			local across = math.max(high.X - low.X, high.Y - low.Y) * 1.3
 			dim.Position, dim.Size = UDim2.fromOffset((low.X + high.X) / 2, (low.Y + high.Y) / 2), UDim2.fromOffset(across, across)
 		end
@@ -220,6 +235,7 @@ end
 
 -- The plane was launched (tapped, flicked, or Space, Enter or A): the first visit is over.
 function FirstVisit.launched()
+	FirstVisit.chestDone = nil
 	if not isNew() then return end
 	done, first = true, true
 	FirstVisit.firstMatch = true -- this match is the first: "What next?" at its end (MenuController)

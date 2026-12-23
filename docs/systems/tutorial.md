@@ -19,8 +19,10 @@ never stuck: 20 s without a desk and the menu shows after all).
   where Launch would be, over their desk (`QuickLaunch` asks `Quick.instead`, `MenuController`); Wear puts its skin straight on the plane they fly, with no "on which loadout?" in a
   first match (`WearPicker`).
 - **After the match, one thing at a time:** the report card, the welcome chest if no takedown brought it sooner, "What next?" (gone if the next round has started), and at the next desk the
-  mechanic's call: the screen dims but for a round light on him, "Click me to see your plane.", then Presets, Fighter and Fly this, with **Skip** bottom
+  mechanic's call: the screen dims but for a round light on him, "Click me to try a different plane.", then Presets, Fighter and Fly this, with **Skip** bottom
   left. It is offered in a save's first three matches (saved as `tipMechanic`). The tally marks' help note waits for the second match.
+- **The planes, already in the first match** (Alan 2026-12-23, built the same day, not published, [why](../plan/FIRST-LOOP-PLAN.md)): when the welcome chest is put away at the desk, the same note and arrow point at the mechanic with nothing dimmed and no Skip, until they fly (`FirstVisit.chestDone`). Whoever
+  opens his sheet in their first three matches gets an arrow at **Presets**, "Try ready-made planes with new weapons!", until they open that tab; that also counts as the call and the pop-up below.
 - **At the first main menu:** the beta's welcome. The Gift Calendar comes the next day.
 - **Exception:** a beginner with a friend already in a players' room is asked where to play first (`BeginnerMatch`); the answer leads to the desk.
 - **To try it:** Dev > Account > **Brand-new player (test)** at the main menu ([testing](../workshop/testing.md)).
