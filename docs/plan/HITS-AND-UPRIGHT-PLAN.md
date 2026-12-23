@@ -68,7 +68,7 @@ Half a second is the starting number; he sets it and the roll's speed by feel in
 
 ## 3. Quick launch after going down
 **Agreed (Alan, 2026-12-22):** "there needs to be a quick launch ... You were in and out in seconds." Two buttons once you are down: **Launch** (Space), which sends you straight off, and
-**one that takes you back to the hangar.** "If you didn't actually want to launch, you can just fly back into the hangar."
+**one that takes you back to the hangar.** "If you didn't actually want to launch, you can just fly back into the hangar." **In every room** ("Every room").
 
 **Why:** new players quit about seven times as often in the 10 s after going down as before their first crash, and take 16 s to fly again (18 s the first time)
 ([the records](../playtests/2026-12-22-the-first-strangers.md)). It replaces Claude's idea of a plane that takes off by itself.
@@ -82,10 +82,17 @@ Half a second is the starting number; he sets it and the roll's speed by feel in
 - The mechanic's call waits until they come to the hangar themselves.
 - It changes his rule of 2026-12-03 that nobody is back before 4 s ([fold cam](../decisions/2026-12-03-fold-cam-no-roll-tap-to-refold-and-the-card.md)). Its price: fewer will watch the skin, weapon and trail that beat them. Bots stay at 4 s.
 
+## Order to build (Claude's proposal, not ruled on)
+1. **Quick launch:** code and two buttons, no models; it goes at the moment most new players leave.
+2. **The hit's sound, red X and buzz:** the Pellet and the tears first, then the other nine guns' landings.
+3. **Staying upright.**
+4. **Paper bites:** the starter plane as a sample first; the dearest, and it needs new uploads.
+
+Published one or two at a time, so the new players' numbers can say which one helped. The easier beginner bots go first: they are built already.
+
 ## Still to settle with Alan
 1. The sounds themselves: three licensed picks of the landing and the tear, to hear in a real fight.
-2. The quick launch: in every room, or beginner rooms only.
-3. What the tester meant by "stable flying", and on what device: upside down is Alan's reading; a choppy phone or the wobble after a scrape would fit too.
+2. What the tester meant by "stable flying", and on what device: upside down is Alan's reading; a choppy phone or the wobble after a scrape would fit too.
 
 ## How we'd know
 First matches ever (`python tools/read_matches.py --since DAY`): who is still there at 3 minutes, hits landed, a first takedown, and who quits in the 20 s after going down (63 of 130). If those only quit a little later,
