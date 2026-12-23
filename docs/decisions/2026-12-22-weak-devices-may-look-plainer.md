@@ -158,7 +158,23 @@ more smooth to fly at the same time. So that's what we're going to do next."
      - **The six dearest: built in one go (Alan, 2026-12-23: "why cant we just apply the techniques ... on all the trails", then "go ahead"), and they go to everybody.** Alan, watching old and new of all six fly side by side: "they look the same to me" ([old above new](../../.planning/six-trails-old-new.jpg)). Our script for eleven planes in one trail,
        ms a step at 60 a second, before and after (`trail-all-cost.lua`'s fight, Edit): Coin Spray 29.7 to 6.4, Pollen Bloom 24.2 to 5.1, Leaf Flutter 21.4 to 6.9, Dragon Embers 15.3 to 6.5, Volcano 10.6 to 6.0, Shard Dust 6.1 to 4.3. On the branch, in no match yet.
        The other 25 are cheap already and stay as they are.
-     - **Next: the close fight measured again,** all nine lighter trails in it (one Play of about 4 minutes, his go; `trail-test-copy.py`, then `light-server.lua` and `light-fight.lua`). Compare and time with `.planning/engine-research/trail-compare.py`, photograph one frozen moment with `trail-stills.py` in the same folder.
+     - **The close fight measured again (2026-12-23, 04:09 and 04:21; his go for each; FFP Test in Studio, Roblox's lowest level; `trail-test-copy.py`, `light-server.lua`, `light-fight.lua`).** Middle frames in ms, 11 planes near and in view:
+
+       | | The third Play, 02:19 | 04:09, a fault in it | 04:21, the fault fixed |
+       |---|---:|---:|---:|
+       | Every plane in a heavy skin and trail, light mode off | 16.66 | 15.28 | 13.79 |
+       | The same, on | 15.96 | 14.89 | 14.92 |
+       | The same, on, without trails | 6.38 | 6.45 | 6.52 |
+       | The nine trails in their old version, on | | 22.19 | 23.39 |
+       | The nine in their new version, on | | 15.66 | **12.56** |
+
+       So a fight of these nine takes 46% less time a frame, and what the trails themselves add fell from about 17 to 6 ms. The heavy mix gained only about 1 ms: three of its eleven trails are among the nine.
+       Their own looks, 04:09 only: 7.74 ms with light mode off, 7.88 on. Light mode itself still does nothing for a close fight.
+       **The nine on his own plane, just after take-off, look as they should** ([seven of them](../../.planning/own-plane-trails-play.jpg); Coin Spray and Pollen Bloom seen too, Coin Spray before the fix).
+     - **The fault: the new trails filled the room Roblox gives a player for shapes made in code** (`EditableMesh`; moving skins such as Shark Jet need it too). About 260 ready-made shapes stayed in it, so in the first Play some trails fell back to loose pieces and Rocket Smoke's joined fire was not built. The test's old copies made it worse,
+       but a long evening with many trails could have done it to a player. **Fixed on the branch (`0e25f8cad`, `FinishedShape.luau`):** a shape that never bends is handed over as ordinary art and its editable copy let go. In the second Play the room for 6 more growable shapes was still free with all the trails built (about 5 in a match before any of this).
+     - **What is left in the heavy mix, 8.4 of 14.9 ms:** the ash clouds of Volcano and Dragon Embers first (1.1 to 1.3 ms a redraw each), then Spirit Wake and Spray Paint (0.8 to 0.9). An estimate from the Edit timings, not measured apart in a Play.
+   - **Two more freezes, 4.6 and 5.3 s, one in each of those Plays,** the server's half standing still too, outside the timed parts. By the clock each began within about two seconds of a switch to light mode; four more switches in the second Play gave no frame over 38 ms. So a link is likelier than it was, still not proven.
    - **The freezes came back: 1.5, 1.1 and 2.4 s,** all with light mode on; none in about 55 s of it off, too few to prove a link. The whole Studio program stood still, the server half too, inside Roblox's drawing step. Not the cause: the full PC, the graphics card's memory
      (5.4 of 16 GB used), the plain room (60 s of flying through it in Edit: worst frame 16 ms). Studio also froze for 1.6 s on 2026-12-13, long before light mode. Real players on the live game don't have such freezes: of 43 PC seats at 56 frames or more, one had a second under 30 (25), none under 10.
      **So probably Studio's own, not proven.** What would settle it: light mode in the real Roblox app, in FFP Test (his go to publish there).

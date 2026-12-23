@@ -2872,3 +2872,7 @@ Back to [HOME](../HOME.md)
 - **A mesh in Neon glares where a `Beam` was faint** (Leaf Flutter's wind): SmoothPlastic, a quarter more solid, matched.
 - **A photo of two moving versions needs one frozen moment:** `screen_capture` moves on a few frames after the script; stop the steps, set the emitters' `TimeScale` to 0, and give the tool the camera (`trail-pairs.lua`, TrailPairHold).
 - **Edit keeps the first version of a module it ever ran:** a bench must `require` fresh clones, their neighbours too.
+- **A shape made in code that never bends again should not stay an `EditableMesh` (2026-12-23):** hand it over with `AssetService:CreateDataModelContentAsync`, make the part from what comes back, destroy the mesh (`FinishedShape.luau` on the light-mode branch). It draws and clones the same and leaves the client's small room free; about 260 fixed-size copies
+  had filled it. It takes two frames a shape, so build them one after the other. Edit has no limit: only a Play shows it ("memory budget limits" in the log), so read the log after every Play that times something.
+- **In a test of old against new, fly the new first (2026-12-23):** the old copies used up what the new ones needed, and the new looked slower than it is.
+- **`studio_cli.py screen_capture` writes `shot.png` in the current folder, each over the last:** move it after every photo.
