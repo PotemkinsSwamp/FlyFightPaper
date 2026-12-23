@@ -427,8 +427,8 @@ function Runtime:combatDeath(victim,cause,killer,assists,history,damage,total,fi
  if cause~="fresh" and cause~="vacancy" and cause~="round_end" and how~="left" then
   self:tally(victim,"deaths",how,1)
   local by=killer and self.flight.byId[killer]
-  self:aimNote(victim,by and by~=victim and "down" or "crash",by)
-  if by~=victim then self:aimNote(by,"fold",victim) end
+  self:aimNote(victim,"down")
+  if by~=victim then self:aimNote(by,"fold") end
   for _,id in ipairs(assists) do self:aimNote(self.flight.byId[id],"assist") end
  end
  local folder=killer and self.flight.byId[killer]
@@ -560,13 +560,11 @@ function Runtime:countTakedowns(p)
  if prior and not p.takedowns then p.takedowns=dev or prior.statistics.eliminations end
  if typeof(p.player)~="Instance" then return end
  if testing then p.player:SetAttribute("Takedowns",p.takedowns) end
- if prior then self.aim:join(p.player,dev and {eliminations=0,deaths=0,rating=Config.bots.rating.start} or prior.statistics) end
+ if prior then self.aim:join(p.player) end
 end
--- Something the aim help is tuned by (AimTuner.event): only in a real match. `other`: the other plane, for its rating.
-function Runtime:aimNote(p,kind,other)
- if not (p and p.player and p.identity and self.engine.phase=="ACTIVE") or p.practice then return end
- local row=type(other)=="table" and self.engine.round.participants[other.id]
- self.aim:note(p.player,kind,type(other)=="number" and other or row and row.rating or Config.bots.rating.start)
+-- What the aim help goes by (AimTuner.event), counted only in a real match.
+function Runtime:aimNote(p,kind,seconds)
+ if p and p.player and p.identity and self.engine.phase=="ACTIVE" and not p.practice then self.aim:note(p.player,kind,seconds) end
 end
 function Runtime:placeBounty(by,target,amount)
  local r=self.engine.round
@@ -1768,7 +1766,7 @@ function Runtime:queueSettlement()
    for i,other in ipairs(r.result.participants) do
     if mine and other~=row and other.present and other.rating then table.insert(i<mine and above or below,other.rating) end
    end
-   if row.completion and finisher then self.aim:finished(finisher,above,below) end
+   if finisher and #above+#below>0 then self.aim:finished(finisher,#below/(#above+#below)) end -- (the aim help for their next match)
    if row.completion and row.rating and not row.eased then
     local rated=profile and profile.statistics.rated or Config.bots.rating.settle_matches
     ratingChange=Rating.matchChange(row.rating,rated,row.foldRatings,row.deathRatings,above,below)

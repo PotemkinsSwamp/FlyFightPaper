@@ -54,34 +54,24 @@ Alan on version 75: the aim "was worse than when I had played it a few versions 
 Alan: "We need a smarter cutoff. It needs to be gentler, more gradual, and the threshold needs to be way higher", then: "the amount of folds is a really bad stat. It needs to be folds as well as fold to folded ratio ... Also, streaks ... your whole skill level. As your skill level goes up, the aim assist should ... very gradually go down."
 - **One kind of guide all the way down,** so there is no step.
 
-## Tuned all the time, by everything a player does
-The first try at that (a formula of pilot rating, folds per time folded and streak) lasted an hour. Alan: "this doesn't feel sensitive enough ... what we're trying to do is bring everyone around kind of the same skill level ... it needs to be constantly tuning it ... this is basically just a KD ratio ...
-even the best player should still be the best, even with this thing trying to keep everyone kind of around the same level."
-Every player has a hidden aim skill, 950 to 1400, on the pilot rating's scale; all the help at the bottom, none at the top (`AimTuner`, `combat.aim_tuning`). It moves with:
-
-| What happens | Which way |
-|---|---|
-| Folding a plane | up, more the better that plane is |
-| Folds in a row | each counts a tenth more, up to half more |
-| Being folded | down, more the weaker the plane that did it |
-| Crashing | down a little |
-| Assist | up a little |
-| Every 20 shots | up or down by how many landed, against what a plane of that skill lands (6% for a rookie bot, 23% regular, 32% experienced, 35% ace: our match records) |
-| 30 s in the air without a hit | down a little |
-| The end of a match | up for each plane they finish above, down for each below |
-
+## Moved a little between matches, never under half
+Alan, on a formula of rating and folds per time folded: "we're trying to ... bring everyone around kind of the same skill level ... this is basically just a KD ratio ... even the best player should still be the best."
+On one that moved with every fold, weighed by how good the other plane was: "a little contrived", "it can't be like after every single kill ... so gradual that you don't really notice it until you're just like been on a high for a lot of matches ... then you start to do a little bit worse, and then it comes back up ... The player should never know what's happening ... it shouldn't go lower than 50%."
+- **A match gives a score** from the player's own flying only (`AimTuner`, `combat.aim_tuning`): folds a minute 30%, shots landed 20%, finishing place 20%, times down a minute 15%, longest streak 15%.
+- **Between matches the help moves a little toward what the score says:** at most 3 points of 100, never while they fly. A pilot who wins everything needs 29 matches from all of it to half. A bad spell brings it back the same way.
+- **Never under 50%.** Everybody starts at 100%, old players too, so nobody feels a drop the day it comes out.
+- **Nothing on the screen says so.** Only our Dev menu shows it (Dev > Match, "Aim help now"), and the match record keeps it (`help`).
 - **The best stay the best** because the help follows how well a player does, help included: two who do equally well get equal help, so the better one pulls ahead again.
-- **Small steps:** hundreds of nudges a match, the biggest 1.6 points of 100.
-- **In the simulated test** (eight players from very weak to very good, 40 matches): the best folded 6.4 times as many as the weakest without it, 4.4 times with it, in the same order. Aim help can't do more: flying and dodging are still the player's own.
-- **Kept 45 days** in a MemoryStore, not in the save (servers of the older version can't read a new field). Without a kept number it starts from the save's folds, times folded and pilot rating.
-- One number for a player on every device. The numbers are Claude's; not yet felt. Dev > Match shows "Aim help now"; the match record keeps it (`help`).
+- **In the simulated test** (eight people from very weak to very good, 80 matches): help from 99% for the weakest to 55% for the best, each player's own going up and down by up to 19 points; the best folds 4.4 times as many as the weakest instead of 5.2, in the same order. Half the help is the most it can take away, so it can't do more.
+- **Kept 45 days** in a MemoryStore, not in the save (servers of the older version can't read a new field). One number for a player on every device, a PC's light help too.
+- The numbers are Claude's; not yet felt.
 
 ## Why
 56 of 138 first-timers on a touch screen never hit a plane, with today's help on. Alan: "to Roblox players, easy is fun." Kept at full strength for good,
 a skilled thumb would be on target far more than a mouse (86% against 21% in the chase test).
 
 ## Claude's call inside it (Alan can reverse)
-The PC help eases off by the same number, to nothing; most players on a PC now keep some of it.
+The PC's light help goes by the same number, so everybody on a PC now keeps at least half of it.
 
 ## What it changes
 The rules of [2026-12-17](2026-12-17-aim-guide-needs-skill.md) hold for new players too, with softer numbers that ease down to everybody's.

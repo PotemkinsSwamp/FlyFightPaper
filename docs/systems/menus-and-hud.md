@@ -301,8 +301,8 @@ fake-pilot test there, not yet tried on a phone):** a wider gun assist that fade
 the stick sweeps it over an enemy's ring, unless the stick is leaving it. The plane itself always turns at full speed.
 The nose dot turns yellow (and the ring fills faintly) when the shots land only thanks to that help.
 **Easier aim for new players (built 2026-12-23, [decision](../decisions/2026-12-23-easier-aim-that-eases-off.md), [plan and numbers](../plan/EASY-AIM-PLAN.md);
-phones made weaker the same day after Alan's match).** The server puts `EasyAim` on the player, 1 to 0, and tunes it all the time by how they do
-(`src/server/AimTuner.luau`, numbers `combat.aim_tuning`, [how](../decisions/2026-12-23-easier-aim-that-eases-off.md#tuned-all-the-time-by-everything-a-player-does)); each device blends its help by it.
+phones made weaker the same day after Alan's match).** The server puts `EasyAim` on the player, 1 down to never under 0.5, and moves it a little between matches by how they do
+(`src/server/AimTuner.luau`, numbers `combat.aim_tuning`, [how](../decisions/2026-12-23-easier-aim-that-eases-off.md#moved-a-little-between-matches-never-under-half)); each device blends its help by it.
 - **Phones and tablets:** their own guide, `AimHelp.hold` (`easy_guide_*`, `easy_hold_*`). Steering at a plane within 18 degrees catches it. From then on the aim goes along with 95% of
   the plane's own move, also while the thumb goes wrong; the pull brings it by itself to 3.5 degrees from the ring, just outside the 3 where shots land, and further in only while the thumb goes there (never against a firm push away). While it holds, the thumb turns the aim at 40% of its speed, 20% the wrong
   way, so overcorrecting doesn't throw it off. It lets go a second after the thumb last moved the aim, past 26 degrees, or on a hard push away held a quarter second. A thumb that never steers gets nothing.
@@ -408,7 +408,7 @@ The full look brief is in [Art direction](../vision/ART_DIRECTION.md) ("Menu and
 | `src/client/ClipGlint.luau` | The paperclip's warning glint (rules on the weapons page) |
 | `src/client/MenuController.luau` | Which screen shows, and the way back: every page's Back returns to where it was opened from (`goBack`, [decision](../decisions/2026-12-20-back-goes-where-you-were.md)); Esc; Tab opens the scoreboard |
 | `src/shared/TouchWords.luau` | Phone wording: "Click" becomes "Tap", "hold left click" "hold FIRE", key hints like [Space] go; TouchControls rewrites every text on screen with it on a touch screen, and puts the PC words back when the mouse takes over again (a touch laptop, Studio's Device Simulator; Settings' Shift plate stayed "BOOST" before, 2026-12-14) (tests: `tests/unit/TouchWords.spec.luau`, which also checks every lesson's text) |
-| `src/server/AimTuner.luau` | How much aim help each player gets, tuned with every fold, fall, hit and finish; kept 45 days in a MemoryStore. Test: `tests/unit/AimTuner.spec.luau` |
+| `src/server/AimTuner.luau` | How much aim help each player gets: each match's score moves it a little for the next, never under half; kept 45 days in a MemoryStore. Test: `tests/unit/AimTuner.spec.luau` |
 | `src/shared/AimHelp.luau` | Phone aim help numbers: how far a shot bends to the ring, how much the stick slows over an enemy, which plane the marker is on and the guide is hooked onto (tests: `tests/unit/AimHelp.spec.luau`) |
 | `src/client/MenuBoard.luau` | Bulletin-board main menu |
 | `src/client/ChestsScreen.luau` | The chest shelf (`HangarChests`) over the main menu, opened by the board's chest; skin chests first, Skins/Trails inside; X back to the menu |
