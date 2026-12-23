@@ -20,8 +20,8 @@ Previous (marketing): [TikTok and Moments read, creators picked](handoff-2026-12
 
 [First Fold trails saved](handoff-2026-12-09-1629-trails-lane-first-fold-saved.md). Cloud version 1623 includes Dragon gold and ash, unpublished. Next check ordinary equipment with two players.
 
-★ START HERE (beta): Alan looks once more at the stall after flying, then he publishes: [the stall shows real skins in light mode too](handoff-2026-12-23-1633-beta-lane-the-stall-shows-real-skins-in-light-mode.md)
-Previous (beta): [the stall's planes stand still on show, no jitter](handoff-2026-12-23-1631-beta-lane-the-stalls-planes-are-calm-now.md)
+★ START HERE (beta): Alan tries the new arrows and publishes, and says yes or no to winning a weapon in the first match: [new players are pointed at the planes](handoff-2026-12-23-1648-beta-lane-new-players-are-pointed-at-the-planes.md)
+Previous (beta): [the stall shows real skins in light mode too](handoff-2026-12-23-1633-beta-lane-the-stall-shows-real-skins-in-light-mode.md)
 
 
 
