@@ -22,6 +22,11 @@ function Spec.run()
    assert(catalog:deriveStats(plane),class.id)
   end
  end)
+ test("each preset says how to fly it, and its agreed guns fill it",function()
+  local function guns(id) local out={} for _,gun in catalog:classLoadout(id,50).weapon_mounts do table.insert(out,gun or nil) end table.sort(out) return table.concat(out,",") end
+  assert(guns("striker")=="pellet,popper" and guns("scout")=="rubber,rubber,rubber" and guns("marksman")=="paperclip,paperclip,pellet")
+  for _,class in catalog:classes() do assert(#class.description>60 and #class.description<=125,class.id) end
+ end)
  test("no class carries an eraser or a pencil",function()
   for _,class in catalog:classes() do
    for _,weapon in catalog:classLoadout(class.id,50).weapon_mounts do assert(weapon~="eraser" and weapon~="pencil",class.id) end
@@ -34,7 +39,7 @@ function Spec.run()
  test("a class's plane is a copy, so changing one can't change the class",function()
   local plane=catalog:classLoadout("striker",50)
   plane.weapon_mounts[1]="pencil"
-  assert(catalog:classLoadout("striker",50).weapon_mounts[1]=="staple")
+  assert(catalog:classLoadout("striker",50).weapon_mounts[1]=="popper")
  end)
  test("a refold accepts only an open class's exact plane",function()
   local plane=catalog:classLoadout("carrier",50)

@@ -578,9 +578,9 @@ local function easel(parent, host, origin, spots)
 		line.Visible = false
 		area(key, 33, 157 + 80*(i-1), 574, 80)
 	end
-	local notePaper = frame(page, "Note", 47, 542, 546, 103, -0.6)
+	local notePaper = frame(page, "Note", 36, 400, 568, 258, -0.6) -- (four lines: how to fly a preset)
 	dress(notePaper, "cream", 2)
-	local noteWords = write(notePaper, "Hint", "", 25, 9, 496, 84, 42)
+	local noteWords = write(notePaper, "Hint", "", 30, 26, 508, 206, 54) -- (as big as the paper lets each one be)
 	noteWords.TextWrapped = true
 	return function(title, rows, note, canRename)
 		name.Text = title
@@ -589,7 +589,7 @@ local function easel(parent, host, origin, spots)
 		underline.Position = UDim2.fromOffset(pencil.Visible and 68 or 119.5, 135)
 		notePaper.Visible = note ~= nil and note ~= ""
 		noteWords.Text = note or ""
-		local step = notePaper.Visible and 64 or 80
+		local step = notePaper.Visible and 48 or 80
 		for i, line in lines do
 			local row = rows[i]
 			line.holder.Visible = row ~= nil

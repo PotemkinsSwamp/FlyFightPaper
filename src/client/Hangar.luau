@@ -726,13 +726,13 @@ function Hangar.new(playerGui, api)
 				local value = get(stats)
 				rows[i] = { name = name, filled = math.clamp(math.ceil((value - lo) / (hi - lo) * 5), 1, 5), cells = 5, text = string.format(format, value) }
 			end
-			table.insert(rows, { name = "Weight", filled = stats.used_capacity, cells = math.max(stats.capacity, 1),
-				text = string.format("%d/%d", stats.used_capacity, stats.capacity), warn = stats.used_capacity >= stats.capacity })
+			if not classes then table.insert(rows, { name = "Weight", filled = stats.used_capacity, cells = math.max(stats.capacity, 1),
+				text = string.format("%d/%d", stats.used_capacity, stats.capacity), warn = stats.used_capacity >= stats.capacity }) end -- (a preset can't be rebuilt: its note takes the room)
 			stage.show({ builds = builds, ring = ring, classes = classes == true, range = range == true,
 				tabs = not range and not Root:GetAttribute("TutorialOpen"), skins = skins, skin = skins[state.preset], draft = draft,
 				title = builds[state.preset].name, rows = rows, sign = classes and "Skins & trails" or "Customize",
-				-- Presets: what they are, written on the page under the rows.
-				note = classes and "Presets have fixed parts. You can wear skins and trails on them." or nil })
+				-- Presets: how to fly each one, on the paper under the rows (Alan 2026-12-23).
+				note = classes and Catalog:classById(builds[state.preset].id).description or nil })
 			if range then
 				-- Purple, and under Back on a phone (Alan 2026-10-28: red and on top of the moved Back, it read as a second Back).
 				-- At the strip's own shape (1024 x 227), the words between its ends. Short enough to clear the first plane's ring.

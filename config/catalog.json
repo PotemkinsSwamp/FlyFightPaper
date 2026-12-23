@@ -595,12 +595,12 @@
     }
   ],
   "classes": [
-    {"id": "fighter", "name": "Fighter", "min_level": 1, "loadout": {"body": "body_standard", "nose": "nose_0", "wings": "wings_0", "tail": "tail_0", "weapon_mounts": ["pellet", "thumbtack", "pellet", false], "utility": null}},
-    {"id": "striker", "name": "Striker", "min_level": 1, "loadout": {"body": "body_slim", "nose": "nose_1", "wings": "wings_1", "tail": "tail_0", "weapon_mounts": ["staple", "staple", false], "utility": "boost_band"}},
-    {"id": "scout", "name": "Scout", "min_level": 1, "loadout": {"body": "body_standard_mk2", "nose": "nose_0", "wings": "wings_2", "tail": "tail_2", "weapon_mounts": ["rubber", "rubber", false, false], "utility": "boost_band"}},
-    {"id": "marksman", "name": "Marksman", "description": "A ready-made plane with two Precision Paperclips for long shots.", "min_level": 5, "loadout": {"body": "body_standard", "nose": "nose_0", "wings": "wings_0", "tail": "tail_2", "weapon_mounts": ["paperclip", "paperclip", false, false], "utility": null}},
-    {"id": "bomber", "name": "Bomber", "description": "A ready-made heavy plane: a Stubby Crayon and two Pellet guns.", "min_level": 8, "loadout": {"body": "body_heavy_mk2", "nose": "nose_2", "wings": "wings_0", "tail": "tail_0", "weapon_mounts": ["crayon", "pellet", "pellet"], "utility": null}},
-    {"id": "carrier", "name": "Carrier", "description": "A ready-made big plane with three Pellet guns.", "min_level": 10, "loadout": {"body": "body_heavy", "nose": "nose_0", "wings": "wings_0", "tail": "tail_0", "weapon_mounts": ["pellet", "pellet", "pellet"], "utility": null}}
+    {"id": "fighter", "name": "Fighter", "description": "The all-rounder. Spray them with Pellets, then finish up close with the Thumbtack. A good first plane.", "min_level": 1, "loadout": {"body": "body_standard", "nose": "nose_0", "wings": "wings_0", "tail": "tail_0", "weapon_mounts": ["pellet", "thumbtack", "pellet", false], "utility": null}},
+    {"id": "striker", "name": "Striker", "description": "Too fast to catch. Dive in, pop them up close and be gone before they turn. It tears easily, so never sit and trade shots.", "min_level": 1, "loadout": {"body": "body_slim", "nose": "nose_1", "wings": "wings_1", "tail": "tail_0", "weapon_mounts": ["popper", "pellet", false], "utility": "boost_band"}},
+    {"id": "scout", "name": "Scout", "description": "Tough, and stays up longest. Get in close and hold the trigger: Rubber Bands shred up close and scatter far away.", "min_level": 1, "loadout": {"body": "body_standard_mk2", "nose": "nose_0", "wings": "wings_2", "tail": "tail_2", "weapon_mounts": ["rubber", "rubber", "rubber", false], "utility": "boost_band"}},
+    {"id": "marksman", "name": "Marksman", "description": "Keep your distance: Paperclips hit harder the farther they fly. If someone gets close, switch to the Pellets.", "min_level": 5, "loadout": {"body": "body_standard", "nose": "nose_0", "wings": "wings_0", "tail": "tail_2", "weapon_mounts": ["paperclip", "paperclip", "pellet", false], "utility": null}},
+    {"id": "bomber", "name": "Bomber", "description": "Slow and heavy. Aim the Crayon ahead of them, then chew up what's left with the Pellets.", "min_level": 8, "loadout": {"body": "body_heavy_mk2", "nose": "nose_2", "wings": "wings_0", "tail": "tail_0", "weapon_mounts": ["crayon", "pellet", "pellet"], "utility": null}},
+    {"id": "carrier", "name": "Carrier", "description": "A flying cardboard fortress. You won't catch anybody, so let them come to you and hold the trigger.", "min_level": 10, "loadout": {"body": "body_heavy", "nose": "nose_0", "wings": "wings_0", "tail": "tail_0", "weapon_mounts": ["pellet", "pellet", "pellet"], "utility": null}}
   ],
   "starter_loadout": {
     "body": "body_standard",

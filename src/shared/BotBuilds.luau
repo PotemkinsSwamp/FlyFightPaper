@@ -5,11 +5,16 @@ local BotBuilds={}
 local catalog=require(script.Parent.Catalog).new(require(script.Parent.Parent.Generated.Catalog),Config)
 -- Rookies fly the presets a new player has (level 1), regulars every preset but the Marksman, veterans their own builds
 -- made the way a player builds (Alan 2026-11-08). No bot carries a Paperclip, Eraser or Pencil.
+-- The presets got stronger guns on 2026-12-23 (docs/plan/HITS-AND-UPRIGHT-PLAN.md, section 3); bots keep the old ones, so a
+-- beginner's room gets no harder.
+local GUNS={striker={"staple","staple",false},scout={"rubber","rubber",false,false}}
 local function presets(maxLevel)
 	local list={}
 	for _,class in ipairs(catalog:classes()) do
 		if class.id~="marksman" and class.min_level<=maxLevel then
-			table.insert(list,{name=class.name,loadout=catalog:classLoadout(class.id,50)})
+			local loadout=catalog:classLoadout(class.id,50)
+			loadout.weapon_mounts=GUNS[class.id] or loadout.weapon_mounts
+			table.insert(list,{name=class.name,loadout=loadout})
 		end
 	end
 	return list

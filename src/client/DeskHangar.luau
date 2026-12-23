@@ -134,6 +134,14 @@ local function pins(button, id, size)
 	end
 end
 
+-- What a preset is for, on the hint's two lines: as many of its "how to fly it" sentences (catalog.json classes) as fit.
+local function inShort(text)
+	local out = ""
+	for sentence in text:gmatch("[^.]+%.") do
+		if #out + #sentence <= 66 then out ..= sentence end
+	end
+	return out
+end
 -- A loadout's weapons and booster in words: "2 Paper Pellet Guns, Thumbtack Shooter" (Fighter and Marksman look the same
 -- from above).
 local function weaponsLine(loadout)
@@ -434,7 +442,7 @@ function DeskHangar.new(playerGui, api)
 		else
 			local level = player:GetAttribute("Level") or 1
 			for i, class in classes do
-				list[i] = { name = class.name, loadout = Catalog:classLoadout(class.id, ANY_LEVEL), pick = { "selectClass", class.id },
+				list[i] = { name = class.name, about = class.description, loadout = Catalog:classLoadout(class.id, ANY_LEVEL), pick = { "selectClass", class.id },
 					locked = level < class.min_level and class.min_level or nil, key = "class:" .. class.id, skin = skinOf("class:" .. class.id) }
 			end
 		end
@@ -702,7 +710,7 @@ function DeskHangar.new(playerGui, api)
 		S.hint.Text = stats and mended and mended.restored >= 1
 				and string.format("You keep %d%% health on any plane.\nRepair leaves %d max health.", math.round(part * 100), math.round(stats.health * mended.lifeMaxHealth / full))
 			or part < 0.995 and string.format("Free. You keep your share of health:\n%d%% on any plane.", math.round(part * 100))
-			or "Free at your desk. Your streak keeps going."
+			or plane.about and inShort(plane.about) or "Free at your desk. Your streak keeps going."
 		S.locked = plane.locked ~= nil
 		local busy = live and live:GetAttribute("ServiceBusy")
 		local flyText = S.locked and ("Opens at level " .. plane.locked) or flyingAt == S.sel and "Flying now" or busy and "Wait..." or "Fly this"

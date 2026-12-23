@@ -149,7 +149,10 @@ function Spec.run()
 		for _,tier in ipairs({"rookie","regular"}) do
 			for _,build in ipairs(BotBuilds.TIERS[tier]) do
 				local class=assert(catalog:classLoadout(string.lower(build.name),50))
-				assert(catalog:isClassLoadout(build.loadout,50) and class.body==build.loadout.body,build.name)
+				local old=({Striker="staple,staple",Scout="rubber,rubber"})[build.name] -- (bots keep the guns from before 2026-12-23)
+				local guns={} for _,gun in ipairs(build.loadout.weapon_mounts) do if gun then table.insert(guns,gun) end end
+				assert(class.body==build.loadout.body and class.utility==build.loadout.utility,build.name)
+				assert(if old then table.concat(guns,",")==old else catalog:isClassLoadout(build.loadout,50),build.name)
 			end
 		end
 	end)

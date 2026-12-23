@@ -3,6 +3,7 @@ local JSONTypes = require(script.Parent.JSONTypes)
 return JSONTypes.map({
     ["classes"] = JSONTypes.array({
         [1] = JSONTypes.map({
+            ["description"] = "The all-rounder. Spray them with Pellets, then finish up close with the Thumbtack. A good first plane.",
             ["id"] = "fighter",
             ["loadout"] = JSONTypes.map({
                 ["body"] = "body_standard",
@@ -21,6 +22,7 @@ return JSONTypes.map({
             ["name"] = "Fighter",
         }),
         [2] = JSONTypes.map({
+            ["description"] = "Too fast to catch. Dive in, pop them up close and be gone before they turn. It tears easily, so never sit and trade shots.",
             ["id"] = "striker",
             ["loadout"] = JSONTypes.map({
                 ["body"] = "body_slim",
@@ -28,8 +30,8 @@ return JSONTypes.map({
                 ["tail"] = "tail_0",
                 ["utility"] = "boost_band",
                 ["weapon_mounts"] = JSONTypes.array({
-                    [1] = "staple",
-                    [2] = "staple",
+                    [1] = "popper",
+                    [2] = "pellet",
                     [3] = false,
                 }),
                 ["wings"] = "wings_1",
@@ -38,6 +40,7 @@ return JSONTypes.map({
             ["name"] = "Striker",
         }),
         [3] = JSONTypes.map({
+            ["description"] = "Tough, and stays up longest. Get in close and hold the trigger: Rubber Bands shred up close and scatter far away.",
             ["id"] = "scout",
             ["loadout"] = JSONTypes.map({
                 ["body"] = "body_standard_mk2",
@@ -47,7 +50,7 @@ return JSONTypes.map({
                 ["weapon_mounts"] = JSONTypes.array({
                     [1] = "rubber",
                     [2] = "rubber",
-                    [3] = false,
+                    [3] = "rubber",
                     [4] = false,
                 }),
                 ["wings"] = "wings_2",
@@ -56,7 +59,7 @@ return JSONTypes.map({
             ["name"] = "Scout",
         }),
         [4] = JSONTypes.map({
-            ["description"] = "A ready-made plane with two Precision Paperclips for long shots.",
+            ["description"] = "Keep your distance: Paperclips hit harder the farther they fly. If someone gets close, switch to the Pellets.",
             ["id"] = "marksman",
             ["loadout"] = JSONTypes.map({
                 ["body"] = "body_standard",
@@ -66,7 +69,7 @@ return JSONTypes.map({
                 ["weapon_mounts"] = JSONTypes.array({
                     [1] = "paperclip",
                     [2] = "paperclip",
-                    [3] = false,
+                    [3] = "pellet",
                     [4] = false,
                 }),
                 ["wings"] = "wings_0",
@@ -75,7 +78,7 @@ return JSONTypes.map({
             ["name"] = "Marksman",
         }),
         [5] = JSONTypes.map({
-            ["description"] = "A ready-made heavy plane: a Stubby Crayon and two Pellet guns.",
+            ["description"] = "Slow and heavy. Aim the Crayon ahead of them, then chew up what's left with the Pellets.",
             ["id"] = "bomber",
             ["loadout"] = JSONTypes.map({
                 ["body"] = "body_heavy_mk2",
@@ -93,7 +96,7 @@ return JSONTypes.map({
             ["name"] = "Bomber",
         }),
         [6] = JSONTypes.map({
-            ["description"] = "A ready-made big plane with three Pellet guns.",
+            ["description"] = "A flying cardboard fortress. You won't catch anybody, so let them come to you and hold the trigger.",
             ["id"] = "carrier",
             ["loadout"] = JSONTypes.map({
                 ["body"] = "body_heavy",

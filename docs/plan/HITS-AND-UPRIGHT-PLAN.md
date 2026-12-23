@@ -1,6 +1,6 @@
 # Hits you can feel, and planes that right themselves
 
-**Status:** talked through with Alan and put on the [backlog](BETA-ROADMAP.md) (item 36) at his word, 2026-12-22. **Nothing is built.**
+**Status:** talked through with Alan and put on the [backlog](BETA-ROADMAP.md) (item 36) at his word, 2026-12-22. **Built 2026-12-23, not published:** staying upright (2), the two buttons, the new preset guns and the how-to-fly lines (3). **Not built:** the hit (1), the presets pop-up, the painted presets.
 **Where it came from:** a paid tester wrote "add more strong sound effects of firing and a little bit of stable flying". Alan had also played
 Real Plane Damage: "you could feel the plane breaking apart as you were shooting it ... I think that's what we're missing, a little bit of that."
 Only its hit feedback is the example; its crashing is not ([ruling](../decisions/2026-12-22-crashes-stay-as-they-are.md)).
@@ -69,7 +69,7 @@ more than sideways for about 1.6 s, the slowest plane over 2 (sums, not measured
 Half a second is the starting number; he sets it and the roll's speed by feel in FFP Test.
 
 ## 3. Quick launch after going down
-**The two buttons are built (2026-12-23, [how it works](../systems/tutorial.md)), not published.** The presets pop-up and the painted presets are not.
+**The two buttons ([how it works](../systems/tutorial.md)), the new preset guns and the how-to-fly lines ([how it works](../systems/planes-and-hangar.md)) are built (2026-12-23), not published.** The presets pop-up and the painted presets are not.
 
 **Agreed (Alan, 2026-12-22):** "there needs to be a quick launch ... You were in and out in seconds." Two buttons once you are down: **Launch** (Space), which sends you straight off, and
 **one that takes you back to the hangar.** "If you didn't actually want to launch, you can just fly back into the hangar." **In every room** ("Every room").
@@ -140,7 +140,7 @@ according to that. And those are the presets." The Marksman first: two Paperclip
   The free starter plane: 51% and 27%. So all six land between 51 and 60%, inside his rule. **Agreed, all three changes** (Alan: "Yes, both", for the Striker and the Scout).
 - **Tried and not better:** a longer or stronger Boost, or sharper wings, on the Striker (53 to 54%); Spitballs on the Scout (52%, but 38% for first-timers); Boost on the Fighter; a Thumbtack with 2 Paperclips on the Toilet Roll (52%, and 16%
   for first-timers); 1 Paperclip and 2 Pellets (60%, as good, but less of a marksman).
-- **Bots keep today's guns** (*proposed*): beginner and regular bots fly these presets (`BotBuilds.luau`), and a stronger Scout would make beginner rooms harder.
+- **Bots keep today's guns** (*proposed; built that way*): beginner and regular bots fly these presets (`BotBuilds.luau`), and a stronger Scout would make beginner rooms harder.
 - **The simulation can't see** the town or a wall crash, and the Striker is the easiest to crash: check the live records after it goes out. Fighter stays the one we suggest first.
 
 **Each preset says how to fly it (Alan, 2026-12-23):** "descriptions that kind of explain how they should be used", "more done up, more on style, more on theme". The words below have his OK ("Yes, like that"); they fit the agreed builds.
