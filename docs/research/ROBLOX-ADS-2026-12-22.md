@@ -98,7 +98,7 @@ the check takes 24 to 48 hours. The guide says pictures are shown evenly, but on
 **The ad changed on 2026-12-23, about 01:35** ([what and why](../decisions/2026-12-23-pictures-show-the-first-match.md)): in it now are Street chase, the giant reaches in, My plane!, The throw and Ripped apart; $16 a day as before.
 To compare from: Street chase 26,837 views, 560 clicks, 2.1%; the giant 1,204, 22, 1.8%; the whole ad 29,002 views, 588 clicks, 151 plays, $12.74. Read again on 2026-12-25, per picture, clicks **and** plays.
 
-**Quick, and his to click:** Street chase first on the game's page; the page video (see below).
+**The game's page** opens with My plane! since the same night. Still to do: the page video (see below).
 
 ## The description
 The one up now and the proposal are on the [store page plan](../plan/STORE-PAGE-PLAN.md#description-1000-characters-the-first-160-are-what-most-players-and-google-show).
