@@ -299,7 +299,10 @@ function Runtime.new(flight,combat,bots,profiles,commerce)
   elseif action=="vote" and type(value)=="string" then self:castVote(player,value)
   else self.hangar:handle(player,action,value) end
  end)
- Players.PlayerRemoving:Connect(function(player) self.joined[player]=nil;self.aim:leave(player) end)
+ Players.PlayerRemoving:Connect(function(player)
+  self.joined[player]=nil;self.aim:leave(player)
+  if self.engine.round and self.engine.phase=="ACTIVE" then self.engine:disconnect(tostring(player.UserId)) end -- (from the menu too, where there is no plane to remove)
+ end)
  -- Who is a Roblox friend of whom here (the friends' Paper bonus, Alan 2026-11-30), asked once per pair as players
  -- arrive: IsFriendsWith waits on the web, too slow for the moment a match settles. ponytail: pairs kept for the server's life.
  self.friendPairs={}
@@ -338,7 +341,7 @@ function Runtime.new(flight,combat,bots,profiles,commerce)
     if s and cause=="departure" then pcall(Telemetry.gear,p.player,r.mode,s.byGear,s) end
    end
    if p.identity and not p.practice then self:note("leave",p,cause=="departure" and "game" or p.kind=="human" and "menu" or "room",workspace:GetServerTimeNow()) end
-   self.engine:withdraw(p.id)
+   if p.kind=="human" and cause~="departure" then self.engine:withdraw(p.id) else self.engine:disconnect(p.id) end
    if p.identity and not p.practice then self:saveLeaver(p.id) end
   elseif self.engine.round then self.engine:clearRival(p.id)
   end
@@ -1704,7 +1707,8 @@ function Runtime:queueSettlement()
    local bonus=EconomyRules.friendBonusPaper((self.friendPaper and self.friendPaper[row.actorId] or 0)+ordinaryPaper*atEnd,1)
    local counted=0;for _ in pairs(seen) do counted+=1 end
    self.friendCounts=self.friendCounts or {};self.friendCounts[row.key]=counted>0 and {count=counted,paper=bonus} or nil
-   local profile=row.present and self:profileOf(row.userId)
+   local counts=row.present or row.completion==true -- (at the menu when it ended: it counts for a player who flew enough)
+   local profile=counts and self:profileOf(row.userId)
    -- Tally marks (Alan 2026-12-01, docs/plan/TALLY-MARKS-PLAN.md): the marks held when the match ended add their share
    -- of the match's Paper, paid with the final bonus like the friends' (a 2x boost doubles it); then a properly played
    -- match draws one more, two in the top half of the scoreboard (participants come in scoreboard order).
@@ -1743,7 +1747,7 @@ function Runtime:queueSettlement()
    -- Matches per player per day, counted before ranks go in (docs/decisions/2026-11-30-ranks-by-level.md): the same
    -- rule as the matches statistic below. Creator Dashboard > Analytics > Custom shows its count, users and average per
    -- user each day. pcall: an analytics hiccup must never stop a match's rewards.
-   local finisher=row.present and Players:GetPlayerByUserId(row.userId)
+   local finisher=counts and Players:GetPlayerByUserId(row.userId)
    if finisher then pcall(Analytics.LogCustomEvent,Analytics,finisher,"MatchFinished",1,{[Enum.AnalyticsCustomFieldKeys.CustomField01.Name]="Mode - "..tostring(r.mode)}) end
    if finisher and summary then
     local humans=0
@@ -1756,7 +1760,7 @@ function Runtime:queueSettlement()
       pilotLevel=row.rating and Rating.level(row.rating),roomLevel=self.bots:room()})
    end
    -- Gone to the menu before the end: the weapons they used still count.
-   local gone,s=not row.present and Players:GetPlayerByUserId(row.userId),self.missionStats and self.missionStats[row.key]
+   local gone,s=not counts and Players:GetPlayerByUserId(row.userId),self.missionStats and self.missionStats[row.key]
    if gone and s then pcall(Telemetry.gear,gone,r.mode,s.byGear,s) end
    if finisher and profile and profile.statistics then self:firstMinutes(finisher,profile.statistics.matches+6,profile.statistics.matches) end
    -- The pilot rating (PilotRating): a counted match's folds, deaths and finishing place, each a duel against the other
@@ -1775,7 +1779,7 @@ function Runtime:queueSettlement()
    local first=finisher and profile and profile.statistics.matches==0 and {day=os.time()//86400,folds=row.kills,deaths=row.deaths,device=MatchRecord.deviceOf(finisher),
     lessons=(profile.lessons.flight or profile.lessons.combat or profile.lessons.hangar)==true} or nil
    local saved=self.leaverStats and self.leaverStats[row.key] or {kills=0,deaths=0} -- (paid when they left: saveLeaver)
-   self:reward(row.userId,r.id..":stats:"..row.key,{kind="statistics",deltas={matches=row.present and 1 or 0,wins=row.victory and row.present and 1 or 0,eliminations=row.kills-saved.kills,deaths=row.deaths-saved.deaths},rating=ratingChange,first=first,missions=summary,devMission=devMission},nil,nil,function(input)
+   self:reward(row.userId,r.id..":stats:"..row.key,{kind="statistics",deltas={matches=counts and 1 or 0,wins=row.victory and row.present and 1 or 0,eliminations=row.kills-saved.kills,deaths=row.deaths-saved.deaths},rating=ratingChange,first=first,missions=summary,devMission=devMission},nil,nil,function(input)
     if not input.missions then return end
     local contribution=earned and earned[row.actorId]
     local final=rewards[row.key]

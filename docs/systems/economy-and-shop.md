@@ -203,7 +203,7 @@ every five seconds do not double qualifying events. Target/prop-only activity
 cannot unlock completion. Do not award repeated completions for restarted or rapidly cancelled rounds.
 Staying to the end with the120 active seconds but without the three events pays 60 XP and no Paper (Alan 2026-11-07,
 `stayed_xp`): a struggling new player never ends a full match with nothing, and a plane left idle still earns nothing.
-Withdrawal forfeits final bonuses even after rejoin to the same round, not already-earned valid contribution.
+Leaving the game forfeits final bonuses even after a rejoin to the same round, not already-earned valid contribution; a trip to the menu forfeits nothing ([rule](modes-and-scoring.md)).
 
 Keep economic subunits internally so fractional base earnings and boosts do not change outcome through
 rounding order. Initial precision1000 subunits per currency/XP unit; credit integers with residual retained.

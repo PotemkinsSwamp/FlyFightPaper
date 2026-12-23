@@ -61,9 +61,10 @@ is contribution, eliminations, assists, fewer deaths, then stable seeded actor o
 FFA top-three bonuses use that result order. Team podium bonuses go only to top three on a winning team.
 Bots can hold result positions but have no wallet; do not shift positions to manufacture human rewards.
 
-A returning-menu confirmation says life/streak ends and final bonuses are forfeited. Keep earned contributions;
-award recent-attacker credit as above. A player withdrawing/rejoining the same round cannot reclaim final
-bonuses or wipe activity/graduation records. Historical team eliminations remain. New joiners start fresh,
+**Going to the menu is not leaving (Alan, 2026-12-22; built 2026-12-23):** the plane leaves the sky and its streak ends, but the player is still in the match, so nothing asks first ("Go to menu"). Back before
+the end: everything goes on, full bonuses and a win included. Still at the menu when it ends: the match counts (finish bonus, missions, pilot rating, one more match played) for a player who flew enough (2 minutes and 3
+real actions), but it can't be won and has no podium place. Leaving the game, from the sky or from the menu, forfeits the finish bonus, a rejoin included; kills and earned Paper stay (`Match:_depart`, `forfeited`).
+Award recent-attacker credit as above. No trip wipes activity/graduation records. Historical team eliminations remain. New joiners start fresh,
 not with a replaced bot's streak or damaged body. Partial participants qualify for final bonuses only under
 the same active-time/event requirements; do not create a completion farm from instant joins.
 

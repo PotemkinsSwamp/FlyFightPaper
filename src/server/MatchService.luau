@@ -215,7 +215,9 @@ function Match:lifeEnded(facts)
     end
     return true
 end
-function Match:_depart(key)
+-- To the menu (withdraw): out of the sky, the streak over, still in the match: back before its end and nothing is lost; at the menu
+-- when it ends, it counts for a player who flew enough, but can't be won. Out of the game (disconnect): forfeited (Alan 2026-12-22).
+function Match:_depart(key, quit)
     self:tick()
     if self.deliveryBlocked then return false, "combat_backlog" end
     if self.phase == "ENDING" then return false, "awaiting_results" end
@@ -225,13 +227,13 @@ function Match:_depart(key)
     self:_stopActivity(p)
     self:_endWanted(p)
     self:clearRival(key)
-    p.present, p.connected, p.forfeited, p.streak, p.sample, p.combo = false, false, true, 0, nil, nil
+    p.present, p.connected, p.forfeited, p.streak, p.sample, p.combo = false, false, p.forfeited or quit == true, 0, nil, nil
     p.activityUntil = self.now
     r.votes[key] = nil
     return true
 end
 function Match:withdraw(key) return self:_depart(key) end
-function Match:disconnect(key) return self:_depart(key) end
+function Match:disconnect(key) return self:_depart(key, true) end
 function Match:clearRival(key)
     for _, p in pairs(self.round.participants) do
         if p.key == key or p.rivalKey == key then p.rivalKey = nil end
@@ -734,11 +736,11 @@ function Match:_end(at, reason)
     for _, p in ipairs(Rules.podium(r.participants, self.seed + self.serial)) do
         local row = MathUtil.copy(p)
         row.sample, row.activityUntil, row.eligibleIntervals, row.activityIntervals = nil, nil, nil, nil
-        local eligible = p.present and not p.forfeited
+        local eligible = not p.forfeited
             and (p.devFull or Rules.qualified(p, e.completion_min_active_seconds, e.completion_min_qualifying_events)) -- (devFull: Studio's end button, RoundRuntime)
         -- Alan 2026-11-07: a full match always pays something, so a struggling new player never leaves with nothing.
         -- Still needs real flying time: a plane left idle at the desk earns no XP.
-        local stayed = p.present and not p.forfeited and p.activeSeconds >= e.completion_min_active_seconds
+        local stayed = not p.forfeited and p.activeSeconds >= e.completion_min_active_seconds
         local win, place = eligible and winners[p.key] == true, places[p.key]
         local podium = eligible and not draw and place and place <= 3
         row.place, row.victory, row.completion = place, winners[p.key] == true, eligible

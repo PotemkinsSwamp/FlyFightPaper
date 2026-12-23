@@ -603,7 +603,7 @@ function Spec.run()
   local nextPilot=newPilot();flight:build(nextPilot);runtime:bind(nextPilot)
   assert(first.identity.lifeId~=nextPilot.identity.lifeId)
   f:join("target",true);f:event("weaponDamage","1","target")
-  assert(f.m.round.participants["1"].damage==2 and f.m.round.participants["1"].forfeited)
+  assert(f.m.round.participants["1"].damage==2 and not f.m.round.participants["1"].forfeited)
   -- The round's time runs out just as a plane respawns (nothing has ticked yet): no new life, no error.
   f.clock:advance(500)
   local late=newPilot();flight:build(late);runtime:bind(late)
