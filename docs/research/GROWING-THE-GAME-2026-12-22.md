@@ -62,7 +62,7 @@ One evening's count, so small differences mean nothing. Why a game grew is not p
 | 5. More of what worked, once under-16s can join | $700 | |
 | 6. Kept for the first big update | $500 | |
 
-**Step 1's first reading (2026-12-23, 10:10): its bar is met, just.** First matches ever, before the forgiving walls (versions 2414 to 2427, 119 players) and since (2428 and later, 101 players):
+**Step 1's first reading (2026-12-23, 10:10): its bar looked met, just; see the second reading below.** First matches ever, before the forgiving walls (versions 2414 to 2427, 119 players) and since (2428 and later, 101 players):
 
 | Still there at | Before | Since | Since, likely range |
 |---|---|---|---|
@@ -74,6 +74,23 @@ One evening's count, so small differences mean nothing. Why a game grew is not p
 - The middle player stays 3 min 20 s (was 1 min 59 s). Crashes per minute of flying fell from 1.0 to 0.45. A gap this big at 3 minutes comes from luck alone about 1 time in 70.
 - **Not proof that the walls did it:** the two groups played at other hours (afternoon and evening before, night and morning since), and the ad's pictures and the icon changed at 01:35.
 - **Easier bots (2433, 24 players) and the new first minute (2441, 10 players): too few to say.** Takedowns went up (19 of 67 on 2428, then 13 of 24, then 7 of 10); staying at 3 minutes did not (54%, 50%, 50%). Read again at 100 players on 2441 or later.
+
+**Second reading (2026-12-23, 15:40): the bar is NOT safely met; the 52% above was probably flattered by paid testers.** First matches ever:
+
+| | Before the walls (2414-2427) | Walls and easier bots (2428-2440) | New first minute and aim (2441) |
+|---|---|---|---|
+| Players | 119 | 91 | 91 |
+| Still there at 1 minute | 76% | 81% | 84% |
+| Still there at 3 minutes | 36% | 53% | **42%** (likely 32 to 52%) |
+| Took a plane down | 23% | 35% | **62%** |
+| Played 10 minutes or more in all | 5 | 20 | 5 |
+| Played a second match | 6% | 24% | 9% |
+
+- **Certain: new players now win fights.** 23% to 62% is far outside luck.
+- **Not shown yet: that they stay longer.** 36% to 42% can be luck. At the same hours (13:00 to 16:00) it is 33% of 36 before and 51% of 47 now; that gap comes from luck about 1 time in 10.
+- **Why the middle column looks best (likely, not proven):** Alan's paid Earnaldo testers started that same evening; 12 of the 45 newcomers between 21:00 and midnight played 10 minutes or more, against 5 of 119 before. The records can't tell a paid tester from anyone else.
+- **Where they leave now:** on 2441, 27 of 91 go between 1 min 30 s and 3 minutes, about half at the desk and half in the air, 15 of them after a takedown. So the next question is what happens after the first win, not before it.
+- Roblox's own charts still end at 2026-12-22, before these updates. Highly engaged players: 17 of the 100 (13:00).
 
 That is $1,996. If steps 1 to 3 don't move the 3-minute number, steps 4 to 6 are not spent. Four first matches had come in on 2428 by 21:52: too few to say.
 

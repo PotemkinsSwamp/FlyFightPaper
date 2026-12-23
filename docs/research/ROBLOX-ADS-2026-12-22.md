@@ -98,6 +98,18 @@ the check takes 24 to 48 hours. The guide says pictures are shown evenly, but on
 **The ad changed on 2026-12-23, about 01:35** ([what and why](../decisions/2026-12-23-pictures-show-the-first-match.md)): in it now are Street chase, the giant reaches in, My plane!, The throw and Ripped apart; $16 a day as before.
 To compare from: Street chase 26,837 views, 560 clicks, 2.1%; the giant 1,204, 22, 1.8%; the whole ad 29,002 views, 588 clicks, 151 plays, $12.74. Read again on 2026-12-25, per picture, clicks **and** plays.
 
+**First reading after the change (2026-12-23, 15:45; early, plays can come 48 hours late):**
+
+| Picture | Shown since | Clicks | Rate |
+|---|---:|---:|---:|
+| The throw | 4,668 | 164 | **3.5%** |
+| Ripped apart | 318 | 11 | 3.5% |
+| My plane! | 666 | 16 | 2.4% |
+| Street chase | 8,721 | 182 | 2.1% |
+
+The whole ad went from 2.0% to 2.6%. The new three together get 3.4%, far enough above Street chase that it isn't luck; My plane! and Ripped apart were shown too little to judge alone.
+**Not cheaper yet:** a click costs 2.7 cents (was 2.2), a play 7.7 cents (was 8.4). In all: $22.69, 43,447 views, 961 clicks, 281 plays. Plays per new picture aren't in yet. Change nothing before 2026-12-25.
+
 **The game's page** opens with My plane! since the same night. Still to do: the page video (see below).
 
 ## The description
