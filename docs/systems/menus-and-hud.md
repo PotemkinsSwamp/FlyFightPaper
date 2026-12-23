@@ -292,7 +292,7 @@ when Roblox's own menu isn't open) goes back to the Hangar, not the room (Alan 2
 system menu too, and the press that closes it never reaches the game.
 The nose dot turns red when the shots would land with no aim help (Alan 2026-10-19,
 [decision](../decisions/2026-10-19-less-aim-assist.md)): the target in range and the nose line passing within 2 studs of
-the orange ring's point. The gun assist (`combat.gun_assist_deg`, 3 degrees, lessons too; was 7; without touch 4 within 300 studs, back to 3 by 400: `gun_assist_near_*`, Alan 2026-12-23, not published, not yet felt) sends
+the orange ring's point. The gun assist (`combat.gun_assist_deg`, 3 degrees, lessons too; was 7; without touch more the closer the plane, evenly from 3 at 500 studs to 6 at 100 and nearer: `gun_assist_near_*`, Alan 2026-12-23, not published, not yet felt) sends
 shots to the ring when the nose is that close.
 **Phones (Alan 2026-10-23, [research](../research/TOUCH-AIM-RESEARCH-2026-10-23.md); built, first numbers from the
 fake-pilot test there, not yet tried on a phone):** a wider gun assist that fades out towards its edge (`combat.touch_gun_assist_deg` 6, full inside

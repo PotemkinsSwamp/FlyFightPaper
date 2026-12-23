@@ -12,16 +12,17 @@ function Spec.run()
   local far=Combat.gun_assist_fade_studs
   assert(AimHelp.bend(Combat,Combat.gun_assist_deg-.1,far)==1 and AimHelp.bend(Combat,Combat.gun_assist_deg+.1,far)==0)
  end)
- test("a mouse gets 4 degrees within 300 studs, back to 3 by 400 (Alan 2026-12-23), and a phone its own",function()
+ test("a mouse gets more degrees the closer the plane, 3 from 500 studs to 6 at 100, never 7 (Alan 2026-12-23), and a phone its own",function()
   local near,plain=Combat.gun_assist_near_deg,Combat.gun_assist_deg
-  for _,range in {20,150,Combat.gun_assist_near_studs} do assert(AimHelp.bend(Combat,near-.05,range)==1 and AimHelp.bend(Combat,near+.05,range)==0) end
+  assert(near<7 and near<Combat.input_aim_slack_deg)
+  for _,range in {20,60,Combat.gun_assist_near_studs} do assert(AimHelp.bend(Combat,near-.05,range)==1 and AimHelp.bend(Combat,near+.05,range)==0) end
   local half=(Combat.gun_assist_near_studs+Combat.gun_assist_fade_studs)/2
   assert(AimHelp.bend(Combat,(near+plain)/2-.05,half)==1 and AimHelp.bend(Combat,(near+plain)/2+.05,half)==0)
   assert(AimHelp.bend(Combat,near-.05,100,true)<1,"a phone's is unchanged")
  end)
  test("the Paperclip gets a little less help than the rest, on a mouse and on a phone (Alan 2026-12-22)",function()
   local clip={assist_deg=Combat.gun_assist_deg/2}
-  assert(AimHelp.bend(Combat,1.4,400,nil,clip)==1 and AimHelp.bend(Combat,1.6,400,nil,clip)==0 and AimHelp.bend(Combat,1.9,300,nil,clip)==1 and AimHelp.bend(Combat,2.1,300,nil,clip)==0 and AimHelp.degrees(Combat,clip)==1.5)
+  assert(AimHelp.bend(Combat,1.4,500,nil,clip)==1 and AimHelp.bend(Combat,1.6,500,nil,clip)==0 and AimHelp.bend(Combat,2.9,100,nil,clip)==1 and AimHelp.bend(Combat,3.1,100,nil,clip)==0 and AimHelp.degrees(Combat,clip)==1.5)
   assert(AimHelp.bend(Combat,Combat.touch_gun_assist_deg/2-.1,300,true,clip)>0 and AimHelp.bend(Combat,Combat.touch_gun_assist_deg/2,300,true,clip)==0)
   assert(AimHelp.degrees(Combat,{})==Combat.gun_assist_deg)
   for _,weapon in ipairs(require(game.ReplicatedStorage.FlyFightPaper.Generated.Catalog).weapons) do assert((weapon.assist_deg~=nil)==(weapon.id=="paperclip"),weapon.id) end
@@ -35,7 +36,7 @@ function Spec.run()
   assert(AimHelp.bend(Combat,cone*.9,Combat.touch_assist_max_range_studs+1,true)==0)
   assert(cone>Combat.gun_assist_deg)
  end)
- test("touch help is never less than the mouse's from 400 studs on (closer, a mouse has its 4 degrees)",function()
+ test("touch help is never less than the mouse's from 500 studs on (closer, a mouse has more)",function()
   for _,range in {Combat.gun_assist_fade_studs,Combat.touch_assist_max_range_studs+100} do
    for angle=0,10,.25 do assert(AimHelp.bend(Combat,angle,range,true)>=AimHelp.bend(Combat,angle,range)) end
   end

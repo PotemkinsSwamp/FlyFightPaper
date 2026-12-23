@@ -36,10 +36,18 @@ thumb pointed the right way, so each overcorrection dropped the plane. Now `AimH
 **Then, after his next try:** "guide your cursor ... just a little bit outside the target, so that you still kind of have to aim it inside to hit your shots". The pull now goes by itself to 3.5 degrees from the ring (shots land within 3) and
 the last bit only with the thumb; it follows 95% of the plane's move. Chase test: never steers 7%, rests 17%, small touches 82%, overcorrects 65%, clumsy 68%, good 94%. **Approved by Alan the same morning: "The new aim is good."**
 
-## PC, everybody: 4 degrees up close
-Alan: "I think for PC we up the degrees from 3 to 4 ... if you're far away, it's actually really easy to kill somebody. But if someone's close to you, it's actually quite difficult. So we need to make it easier to kill someone within 300 studs." So without
-touch the shots go to the ring from 4 degrees off within 300 studs, easing back to 3 by 400 (`gun_assist_near_*`; the Paperclip by the same share, 2.5 to 3.3). Not yet felt.
-Up close degrees are little room: 3 degrees is 2.6 studs at 50 studs and 15.7 at 300. If 4 is too little, the next step is more degrees the nearer the plane.
+## PC, everybody: more degrees the closer the plane
+Alan: "if you're far away, it's actually really easy to kill somebody. But if someone's close to you, it's actually quite difficult"; first 4 degrees within 300 studs, then: "the closer a plane is, the more degrees it gets", from about 500 studs, "reasonable",
+never "like it's like a homing projectile". So without touch: 3 degrees from 500 studs out, evenly up to 6 at 100 and nearer (`gun_assist_near_*`; the Paperclip by the same share, 2.5 to 5). The numbers are Claude's; not yet felt. 6, because 7 at any distance felt like magnetised bullets to him on 2026-10-19.
+
+| Studs away | Degrees | Room to each side |
+|---:|---:|---:|
+| 500 | 3 (as before) | 26 studs |
+| 400 | 3.75 | 26 |
+| 300 | 4.5 | 24 (was 16) |
+| 200 | 5.25 | 18 (was 10) |
+| 100 | 6 | 11 (was 5) |
+| 50 | 6 | 5 (was 3) |
 
 Experienced players' guide is unchanged. If it feels good, the same idea may suit them too: Alan's call.
 

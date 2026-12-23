@@ -23,7 +23,7 @@ local AimHelp=require(Root.Shared.AimHelp)
 local Touch=require(script.Parent.TouchControls)
 local convergence=require(Root.Generated.Gameplay).combat.gun_convergence_studs
 local Effects={}
--- Gun assist: when the nose is within combat.gun_assist_deg (3; a mouse 4 within 300 studs) of the lead marker, shots go to the marker: a
+-- Gun assist: when the nose is within combat.gun_assist_deg (3; a mouse more the closer the plane, up to 6) of the lead marker, shots go to the marker: a
 -- nudge for the nose trailing a moving aim. Alan 2026-10-19: 7 degrees felt like magnetised bullets ("like War
 -- Thunder" is the model), 1 too hard; lessons get the same. Phones get a wider one that fades at its edge (AimHelp).
 -- `above`, the 4th thing it returns: how far a kicking gun's nose still is over the marker (CombatRules.recoil).
