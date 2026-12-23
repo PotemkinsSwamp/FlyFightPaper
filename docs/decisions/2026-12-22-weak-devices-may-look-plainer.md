@@ -32,7 +32,7 @@ more smooth to fly at the same time. So that's what we're going to do next."
   ([Improve](https://create.roblox.com/docs/performance-optimization/improve)), and lowers the other effects too.
 - **The nose trails the cursor by about 155 ms even at 60 frames a second** (worked out from `FlightRules.autopilot`, `autopilot_settle_per_s` 8 and `orientation_response` 35; not measured in
   Play), and by about 180 ms at 11. So the wait is mostly built in. What a slow picture adds is jumps: in the same steady turn the nose moves 1 degree between pictures at 60, 2 at 30, 5.5 at 11.
-- So these are two jobs: more frames on weak devices, and a nose that follows sooner or a view that hides the wait, for everybody.
+- The nose itself is not to be changed (Alan, below, plan step 1): with enough frames the wait doesn't bother.
 - **Not known: what slows the phones,** drawing the town or our own scripts. The record keeps only the average and the worst second.
 
 ## Found while planning (2026-12-22, night)
@@ -48,8 +48,9 @@ more smooth to fly at the same time. So that's what we're going to do next."
   18:00, tablets did not change (51 and 51), and nothing heavy was found in the player-side code between the two. So a gain needs a comparison inside one version.
 
 ## The plan (offered 2026-12-22, waits for Alan's yes)
-1. **Nose:** a Dev button with today's 8 and the quicker 12, 16 and 20 a second (about 155, 110, 90 and 80 ms behind, worked out); he picks by feel. Turn speed stays; bots keep 8.
-2. **Light mode, picked by the game** for a device under 45 frames a second in its first seconds of flying (41 of 72 phones, 17 of 48 tablets, 2 of 26 PCs so far), one step at a time: our own
+1. **The nose stays as it is.** Alan, the same night, dropping the Dev button offered here: "the nose is not really a problem. It's the problem of the nose combined with the frames. The nose is not a
+   problem if the frames stay above 50." So the one job is frames, and **50 a second is the bar**: 25 of 72 phones, 28 of 48 tablets and 21 of 26 PCs reach it so far.
+2. **Light mode, picked by the game** for a device under 50 frames a second in its first seconds of flying (47 of 72 phones, 20 of 48 tablets, 5 of 26 PCs so far), one step at a time: our own
    graphics setting goes to Low; decoration stands still; other planes' trails and moving skin parts get simple; and the town and walls are swapped for **one light copy**. Alan, the same night: "we
    need the light mode to keep the buildings and walls", "low resolution versions", "preserve frames but also the structure and look of the world". The copy: the same shapes, merged into a few
    pieces, windows and small things painted on; the real pieces stay unseen for crashes. A sample of one block and the walls to Alan first, beside the real one; it needs an upload, his go.
