@@ -114,6 +114,12 @@ No upload. Its price: six of the 16 Commons feel a little less special.
 
 Six different colours, so they can be told apart at a glance. Not yet seen on the presets' own shapes: check when built.
 
+**Stronger presets (Alan, 2026-12-23, being worked out):** "we just need to make them fun. They need to be kind of powerful for what they have. So we need to think about the most powerful builds and then how we build them
+according to that. And those are the presets." The Marksman first: two Paperclips alone "would be kind of bad"; add a Thumbtack, "if not, then a paper pellet".
+- **What fits:** a Thumbtack can't go on with two Paperclips on the Classic Fold: both are medium guns, and it has two spots for those. A Pellet fits, and fills the plane exactly (6 of 6). The Toilet Roll takes all three.
+- **How strong:** his rule of 2026-12-22 is that a plane wins about 50 to 60% of its fights ([six guns](../decisions/2026-12-22-paperclip-bolt-action-pellet-weaker.md)): the presets should sit at the top of that, not over it, or nobody needs a build of their own.
+- **Next:** today's presets against stronger versions in `tools/balance_sim.py`, then his pick.
+
 ## Order to build (Claude's proposal, not ruled on)
 1. **Quick launch:** code and two buttons, no models; it goes at the moment most new players leave.
 2. **The hit's sound, red X and buzz:** the Pellet and the tears first, then the other nine guns' landings.
@@ -124,6 +130,7 @@ Published one or two at a time, so the new players' numbers can say which one he
 
 ## Still to settle with Alan
 1. The sounds themselves: three licensed picks of the landing and the tear, to hear in a real fight.
+2. The six presets' guns and parts, made stronger (section 3).
 
 "Stable flying" is taken as answered by section 2 (Alan, 2026-12-22: "everything else we kind of addressed already"), unless the tester says otherwise: a choppy phone or the wobble after a scrape would fit too.
 
