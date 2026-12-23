@@ -1,6 +1,6 @@
 # How small Roblox games grow, and what it means for ours (2026-12-22)
 
-**Status:** researched the first evening the game was public. **Nothing here is decided;** the plan at the bottom waits for Alan.
+**Status:** researched the first evening the game was public. The plan for the money at the bottom waits for Alan; the crash idea is turned down.
 Alan: "it can't just be to brute force with ads ... I have a budget of like $2,000. That's including the marketing videos."
 Marked **measured** (read from Roblox or our records), **Roblox says**, **one developer** (a single story) or **opinion**.
 
@@ -18,7 +18,7 @@ Marked **measured** (read from Roblox or our records), **Roblox says**, **one de
 | Crash | PlaneNG | 5,193 | 2026-11-21 | "Every crash pays cash"; a Crash Index to fill |
 | Crash | Pleb's Plane Crash Sandbox | 1,124 | 2026-11-02 | on a personal account; one player a server; "new updates every day"; 11.9 million visits |
 | Kites | PipaX1 | 4,506 | 2026-11-26 | cut the other kite's line; on a personal account, with a team; only 1.3 million visits so far |
-| Dogfight | Skyfront | 2,410 | 2026-01-19 | military flight sim |
+| Flight sim | Skyfront | 2,410 | 2026-01-19 | "Military Flight Sim": not our kind either |
 | Dogfight | Tiny Skies | 1,199 | 2026-10-17 | players and AI, bases to bomb; 22 million visits |
 | Dogfight | Plane Duels | 744 | 2026-11-03 | 1v1 to 5v5 |
 | Dogfight | Wings Fight | 396 | 2026-11-04 | **4,049 on 1 December, 632 on the 15th**, with 97% likes, a pass and events |
@@ -45,16 +45,15 @@ One evening's count, so small differences mean nothing. Why a game grew is not p
   ([80.lv](https://80.lv/articles/realistic-roblox-fps-surpassed-8-million-plays-in-just-a-few-days)); its makers credited Roblox's algorithm.
 
 ## What it points to (opinion)
-1. **Make a crash worth seeing.** The plane already crumples into a paper ball. That could be a moment, not a dead stop: the ball bounces on through
-   the town, the hit is scored ("Crumpled! 3 bounces"), you are flying again quickly. It would also give clips anyone gets in one second.
-   A new mechanic, so it needs a short plan and Alan's yes first. The dogfight stays the game.
+1. **Turned down: making a crash worth seeing.** Alan: the crash games ride a falling-apart trend and are another kind of game
+   ([decision](../decisions/2026-12-22-crashes-stay-as-they-are.md)). Read the dogfight rows of the table, not the crash or simulator rows.
 2. **First wins:** already agreed and half built, on the [beginner wins plan](../plan/BEGINNER-WINS-PLAN.md) (an easy plane waiting at takeoff was turned down there).
 3. **Phone steering,** watched on real phones.
 
 ## The $2,000, in order (a proposal)
 | Step | Money | Move on when |
 |---|---|---|
-| 1. First minutes: forgiving walls (live since 21:10, version 2428), beginner wins, crashes, phone steering. The small ad already running is the measuring stick | the ad's $96 at most | over half of new players are still there at 3 minutes (43 of 119, 36%, before the walls fix) |
+| 1. First minutes: forgiving walls (live since 21:10, version 2428), beginner wins, phone steering. The small ad already running is the measuring stick | the ad's $96 at most | over half of new players are still there at 3 minutes (43 of 119, 36%, before the walls fix) |
 | 2. Watch five adults who never played, 20 minutes each | $100 | the same thing stops confusing them |
 | 3. More small ads if needed to reach the 100 engaged players | $150 | the 100 is reached |
 | 4. Ten to fifteen small creators at $10 to $50, each with their own link | $450 | two or three bring players who stay |
