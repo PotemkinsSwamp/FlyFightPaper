@@ -432,14 +432,16 @@ function Runtime.isTester() return false end -- (nobody, until Bootstrap hands i
 -- back. The real profile is parked in e.real: its session stays open and locked, its 2x time stands still, and no
 -- operation reaches it, so leaving, a server move or a crash can only bring the real one back. A tester's choice is the one
 -- thing written on the real save (settings.testAccount): the next room or visit starts on it again (resumeTest).
+-- "new" (Studio and FFP Test): the copy is a save nobody has played on, to go through a first visit.
 function Runtime:testAccount(player,kind)
  local e=self.entries[player]
  if not e or not e.loaded or e.leaving or e.closing or not self:flush(e) then return false end
+ if kind=="new" then self:endTest(e) end -- (a fresh copy each time)
  if kind=="off" then self:endTest(e)
  else
   if e.profile.Data.bounty or e.profile.Data.bountyPayout then return false end
   if not e.real then
-   local copy={Data=assert(Schema.copy(e.profile.Data)),IsActive=function()return true end,Save=function()return false end} -- nothing to save to
+   local copy={Data=kind=="new" and Schema.defaults(self.catalog) or assert(Schema.copy(e.profile.Data)),IsActive=function()return true end,Save=function()return false end} -- nothing to save to
    local account="-"..e.account -- (still a number: missions are dealt from it)
    if self.service:attach(account,copy,{connected=true,mapLoaded=true}).status~="ok" then return false end
    self.service.sessions[account].chestPaperAllowed=self.service.sessions[e.account].chestPaperAllowed
@@ -452,10 +454,11 @@ function Runtime:testAccount(player,kind)
    self:unlockEverything(data)
    data.emotes=assert(Schema.copy(data.emotes))
    for _,group in ipairs({"leader","runner_up"}) do for _,emote in ipairs(Emotes.list(group)) do if Emotes.price(emote.id) then data.emotes.owned[emote.id]=true end end end -- (the free ones are everybody's)
-  else data.paperMilli+=TEST_PAPER end
+  elseif kind~="new" then data.paperMilli+=TEST_PAPER end
   player:SetAttribute("TestAccount",true)
  end
- if self.isTester(player) then
+ e.firstVisit=kind=="new" or nil
+ if kind~="new" and self.isTester(player) then
   local save=(e.real and e.real.profile or e.profile).Data
   save.settings=table.clone(save.settings)
   save.settings.testAccount=if kind=="off" then nil elseif save.settings.testAccount=="all" then "all" else kind
@@ -516,6 +519,9 @@ function Runtime:update(e)
  e.player:SetAttribute("EmotesOwned",table.concat(owned,","))
  e.player:SetAttribute("EmoteLeader",Emotes.worn(emotes,"leader"))
  e.player:SetAttribute("EmoteRunnerUp",Emotes.worn(emotes,"runner_up"))
+ -- A first visit until the first match is over: straight to the desk, one thing at a time (client FirstVisit). Studio's
+ -- pretend save is always new, so there only when asked (workspace DevNewPlayer, or the Dev menu's "Brand-new player").
+ e.player:SetAttribute("NewPilot",e.snapshot.statistics.matches==0 and (not self.mock or e.firstVisit or workspace:GetAttribute("DevNewPlayer")==true) or nil)
  e.player:SetAttribute("Graduated",Beginner.graduated(e.snapshot))
  local now=self.service.unix();local day=math.floor(now/86400)
  -- A press can collect the waiting pile or first record today's visit.

@@ -20,6 +20,7 @@ local Zone = require(script.Parent.ControlZone).state
 local Gameplay = require(Root.Generated.Gameplay)
 local Reactions = require(script.Parent.Reactions)
 local FlightRules = require(Root.Shared.FlightRules)
+local FirstVisit = require(script.Parent.FirstVisit)
 local Tips = {}
 
 local SHOW_SECONDS, GAP_SECONDS, RECENT_SECONDS = 6, 20, 8 -- on screen; between tips; how long an event (a fold, a scrape) stays tip-worthy
@@ -31,6 +32,10 @@ local TEAM_NAMES = { ["team:1"] = "Red", ["team:2"] = "Blue" }
 -- Hints (docs/plan/FIRST-MINUTES-PLAN.md piece 4, Alan 2026-12-02): a hint goes after 8 s or once done; the enemy hint
 -- comes after 10 s with no enemy plane on screen.
 local HINT_SECONDS, ENEMY_WAIT = 8, 10
+-- A first match before its first takedown (Alan 2026-12-23: one short line at a time): only the tips marked `basic`. How
+-- to steer, gone after STEER_SEEN s on screen with STEER_DONE s of steering; then how to shoot, gone after SHOOT_DONE s of
+-- shooting; then, with no enemy on screen for BASIC_ENEMY s, the way to one.
+local STEER_SEEN, STEER_DONE, SHOOT_DONE, BASIC_ENEMY = 2.5, 1, 1, 4
 -- Tips for a player who seems lost at the desk (Alan 2026-12-18, docs/decisions/2026-12-18-hangar-you-can-look-around.md):
 -- shown in a save's first EARLY_MATCHES matches only, each once a match, never saved (`early`). Numbers to tune:
 -- seconds parked without flying, taps on nothing within tapWindow seconds, folds in a row in the same plane, seconds
@@ -69,7 +74,11 @@ end
 local TIPS = {
 	-- The first flight ever (Alan 2026-12-22): nothing outside Training said how to steer, and a phone's stick shows only
 	-- under a thumb (so it waits there faintly until one lands: Touch.restStick).
-	{ key = "steer", early = 1, once = true, now = true, point = "stick", text = "Move the mouse to steer.", when = function(c) return c.flying end, gone = function(c) return not c.flying end },
+	{ key = "steer", early = 1, basic = true, once = true, now = true, point = "stick", text = "Move the mouse to steer.", when = function(c) return c.flying end,
+		gone = function(c) return not c.flying or c.shownFor >= STEER_SEEN and c.steeredFor >= STEER_DONE end },
+	-- (again every GAP_SECONDS until the first second of shooting)
+	{ key = "shoot", early = 1, basic = true, now = true, point = "fire", text = "Hold left click to shoot.", when = function(c) return c.flying and c.shownRound.steer ~= nil and c.firedFor < SHOOT_DONE end,
+		gone = function(c) return not c.flying or c.shownFor >= 1.5 and c.firedFor >= SHOOT_DONE end },
 	-- Out of the beginner rooms (Alan 2026-12-22): from here a head-on hit ends the plane.
 	{ key = "realWalls", early = GRADUATE_MATCHES, once = true, now = true, text = "Walls fold you now. Turn early.", when = function(c)
 		return c.flying and c.graduate end, gone = function(c) return not c.flying end },
@@ -94,8 +103,8 @@ local TIPS = {
 		when = function(c) return c.flying and c.mode == "TDM" and TEAM_NAMES[c.plane:GetAttribute("Team")] ~= nil end },
 	{ key = "tipFfa", text = "Fold enemy planes for points. Most points wins.", when = function(c) return c.flying and c.mode == "FFA" end },
 	-- (done = a first fold: by then they know how to find one)
-	{ key = "tipEnemy", hint = true, text = "Enemy planes are this way!", target = "enemy",
-		when = function(c) return c.flying and c.enemy ~= nil and c.unseenFor >= ENEMY_WAIT end,
+	{ key = "tipEnemy", basic = true, hint = true, text = "Enemy planes are this way!", target = "enemy",
+		when = function(c) return c.flying and c.enemy ~= nil and c.unseenFor >= (c.basics and BASIC_ENEMY or ENEMY_WAIT) end,
 		done = function(c) return c.foldedAt ~= nil end },
 	-- Phones have no Tab (Alan 2026-12-14): the score strip opens the standings. Not after it has been opened once.
 	{ key = "tipStandings", text = "Tap the score at the top to see the standings.", point = "score",
@@ -106,7 +115,7 @@ local TIPS = {
 		when = function(c) return c.state == "DESK" and c.hurtFor >= LOST.hurt end },
 	{ key = "lostFolds", early = true, once = true, text = "Folded again? The mechanic has other planes to try.",
 		when = function(c) return c.state == "DESK" and c.foldsSame >= LOST.folds end },
-	{ key = "lostParked", early = true, once = true, point = "plane", when = function(c) return c.state == "DESK" and c.parkedFor >= LOST.parked end,
+	{ key = "lostParked", basic = true, early = true, once = true, point = "plane", when = function(c) return c.state == "DESK" and c.parkedFor >= LOST.parked end,
 		text = function() return Touch.active() and "Tap or flick your plane to fly." or "Click or flick your plane to fly." end },
 	{ key = "tipDesk", skip = "flight", text = function() -- (no LAUNCH or Pit stop button since 2026-12-18: the plane and the toy mechanic)
 			return game:GetService("UserInputService").PreferredInput == Enum.PreferredInput.Gamepad and "Your desk: Y changes your plane, A flies."
@@ -179,6 +188,7 @@ function Tips.start(getPlane)
 	-- in a row the chased plane's orange ring sat in the aim guide's reach with no thumb on the stick, and with one not
 	-- pushing away. `fights`: the hard pushes away from one plane in the last 10 s (FlightState.push), newest last.
 	local shownRound, thumbOff, thumbOn, fights = {}, 0, 0, {}
+	local steeredFor, firedFor = 0, 0 -- seconds of steering and of shooting, this visit (the first match's two lines)
 	-- Dev "tips again" button (FlightHUD's dev panel): every tip and hint shows again this session, seen or not.
 	Root:GetAttributeChangedSignal("DevTipsAgain"):Connect(function() seen, foldedAt = {}, nil; table.clear(shownRound) end)
 	local snapshot = {}
@@ -213,6 +223,13 @@ function Tips.start(getPlane)
 			-- Where a left thumb rests (the stick appears under it, anywhere on the left half: TouchControls).
 			local at = gui.AbsoluteSize * Vector2.new(0.18, 0.72)
 			return at - Vector2.new(50, 50), at + Vector2.new(50, 50)
+		elseif what == "fire" and Touch.active() then
+			local controls = player.PlayerGui:FindFirstChild("TouchControls")
+			local button = controls and controls.Enabled and controls:FindFirstChild("Fire")
+			if button then
+				local low = button.AbsolutePosition - gui.AbsolutePosition
+				return low, low + button.AbsoluteSize
+			end
 		elseif what == "score" then
 			local info = player.PlayerGui:FindFirstChild("MatchInfo")
 			local strip = info and info.Enabled and info:FindFirstChild("Round", true)
@@ -318,6 +335,7 @@ function Tips.start(getPlane)
 			if seenOne or not c.flying then lastSeen = now end -- ponytail: on screen counts as seen, even behind a wall
 		end
 		c.unseenFor = now - lastSeen
+		c.basics = matches < 1 and foldedAt == nil and player:GetAttribute("NewPilot") == true
 		c.graduate = not FlightRules.forgivingRoom() and player:GetAttribute("PilotBeginner") == false
 		if Touch.restStick == nil and c.flying and matches < 1 then Touch.restStick = true end
 		local inReach = false
@@ -327,6 +345,9 @@ function Tips.start(getPlane)
 				and body.CFrame.LookVector:Dot(to.Unit) > math.cos(math.rad(Gameplay.combat.touch_guide_keep_deg))
 		end
 		local steering = Touch.steering or RunService:IsStudio() and typeof(Root:GetAttribute("DevStick")) == "Vector2" -- (DevStick: FlightController)
+		if c.flying and (steering or not Touch.active() and Input:GetMouseDelta().Magnitude > 0) then steeredFor += dt end
+		if c.flying and FlightState.firing then firedFor += dt end
+		c.steeredFor, c.firedFor, c.shownFor = steeredFor, firedFor, shownFor
 		thumbOff = inReach and not steering and thumbOff + dt or 0
 		thumbOn = inReach and steering and thumbOn + dt or 0
 		local push = FlightState.push
@@ -353,6 +374,7 @@ function Tips.start(getPlane)
 		end
 		if not current then
 			for _, tip in TIPS do
+				if c.basics and not tip.basic then continue end
 				local ready = if tip.hint or tip.now then now - (lastShown[tip.key] or -math.huge) >= GAP_SECONDS else now - lastEnded >= GAP_SECONDS
 				if ready and not seen[tip.key] and known[tip.key] ~= true and not (tip.skip and known[tip.skip] == true) and not (tip.once and shownRound[tip.group or tip.key])
 					and not (tip.early and matches >= (tip.early == true and EARLY_MATCHES or tip.early)) and tip.when(c) then
@@ -370,6 +392,7 @@ function Tips.start(getPlane)
 			end
 		end
 		gui.Enabled = current ~= nil
+		FirstVisit.teaching = c.basics and (shownRound.steer == nil or firedFor < SHOOT_DONE and c.flying) -- (the goal note waits)
 		if not current then return end
 		shownFor += dt
 		-- Last in the top middle's column (ScreenFit): under the match strip and any news, warning or lock note (a bit

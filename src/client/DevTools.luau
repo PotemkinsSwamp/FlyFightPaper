@@ -112,6 +112,8 @@ function DevTools.menu(initialCategory)
 			return kind == "off" and not player:GetAttribute("TestAccount") and "You're on your real account" or label
 		end, function() if not player:GetAttribute("InMatch") then round("devTest", kind) end end }
 	end
+	local brandNew = testRow("Brand-new player (test)", "new")
+	brandNew.test, brandNew.close = true, true
 	local function stapleKick()
 		for _, gun in require(Root.Generated.Catalog).weapons do if gun.id == "staple" then return gun.kick_deg end end
 	end
@@ -252,8 +254,9 @@ function DevTools.menu(initialCategory)
 			end, function() round("devAll") end, studio = true },
 			-- The next rank's "RANK UP!" note (5, 10 ... 45, then round again); nothing saved.
 			{ "Rank up note", function() rankTurn = rankTurn % 9 + 1; Root:SetAttribute("DevLevelNote", rankTurn * 5) end, studio = true },
-			-- A brand-new account's first visit: the arrow at Play, then the desk's three, until LAUNCH.
-			{ "First visit", function() Root:SetAttribute("DevFirstVisit", true) end, studio = true, close = true },
+			-- A save nobody has played on, straight to the desk as a first visit goes (server testAccount "new"); Studio and
+			-- FFP Test. "Back to my real account" ends it.
+			brandNew,
 			-- The first match's last card, on its own (normally once, after the report card and the Gift Calendar).
 			{ "What next? card", function() require(script.Parent.MenuController).whatNext() end, close = true },
 			-- The server says no to your next save, gift claim or chest prize, to see where each screen says why

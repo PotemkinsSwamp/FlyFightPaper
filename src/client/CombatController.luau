@@ -76,6 +76,7 @@ function Controller.start(getPlane,effects)
   if fast~=fastSent then fastSent=fast;flightAction:FireServer("fastFirst",fast) end
   for which=1,2 do if burstUntil[which]>0 and os.clock()>=burstUntil[which] then burstUntil[which]=0;effects.press(which,down(which));send(which) end end
   local firing=down(1) or down(2)
+  FlightState.firing=firing -- (MatchTips: the first shots end the "how to shoot" line)
   if clock>=(firing and 1/30 or .1) then
    clock=0
    for which=1,2 do if down(which) or not firing then send(which) end end

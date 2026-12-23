@@ -24,6 +24,7 @@ local JarRules = require(Root.Generated.Economy).paper_jar
 local TALLY_MAX = require(Root.Generated.Economy).tally.max_marks
 local TallyMarks = require(Root.Shared.TallyMarks)
 local TallyHelp = require(script.Parent.TallyHelp)
+local FirstVisit = require(script.Parent.FirstVisit)
 local TweenService = game:GetService("TweenService")
 
 local MODES = { { "FFA", "Free-for-all", "blue" }, { "TDM", "Team dogfight", "pink" }, { "CONTROL", "Airspace Control", "green" } }
@@ -594,6 +595,7 @@ function RoundEnd.start()
 	-- The first game's tally help, once per account (saved like a Match Tip; the dev "tips again" button shows it again).
 	local function wantsHelp()
 		local known = Root:GetAttribute("DevTipsAgain") and {} or state.lessons
+		if FirstVisit.firstMatch or FirstVisit.after then return false end -- (one thing at a time: the first match's end has its chest and "What next?")
 		return not state.helpSeen and state.mine ~= nil and known ~= nil and known.tipTally ~= true
 	end
 	Root:GetAttributeChangedSignal("DevTipsAgain"):Connect(function() state.helpSeen = nil end)

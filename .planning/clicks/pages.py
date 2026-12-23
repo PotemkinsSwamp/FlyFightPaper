@@ -89,11 +89,10 @@ PAGES["match"] = match
 # A brand-new player's first minutes, as they are led (FirstVisit): a picture at each step, every press a real one.
 def newplayer(c):
     import time
-    root = 'game.ReplicatedStorage.FlyFightPaper'
+    # (start Play with workspace DevNewPlayer = true: the first visit goes straight to the desk)
     state = lambda: c.k.lua('local p = workspace.Planes:FindFirstChild(tostring(game.Players.LocalPlayer.UserId)) return p and tostring(p:GetAttribute("State")) or "no plane"')
-    c.k.lua(root + ':SetAttribute("DevFirstVisit", true) return 1'); time.sleep(1.5); c.look("new-1-menu")
-    c.press("Play", "MenuBoard", 6); c.look("new-2-desk"); print("   at the desk:", state())
-    c.k.lua(root + ':SetAttribute("DevFirstVisit", "mechanic") return 1'); time.sleep(1.5); c.look("new-3-mechanic")
+    c.look("new-1-desk"); print("   at the desk:", state())
+    c.k.lua('game.ReplicatedStorage.FlyFightPaper.RoundAction:FireServer("endMatch") return 1'); time.sleep(75); c.look("new-3-mechanic")
     said = dict((l.split("|")[0], l.split("|")[1:]) for l in c.k.lua(PARTS).splitlines() if l.count("|") == 3)
     for name in ("Sign right", "Mechanic"):
         x, y, _ = said[name]; c.click(float(x), float(y), 1.2); print("   pressed his", name, "->", c.run("OPEN()"))

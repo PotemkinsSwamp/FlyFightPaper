@@ -2,15 +2,16 @@
 -- tutorial?" question): a brand-new account is led, not asked. The tutorial's crayon frame breathes round the one thing
 -- to press, the crayon arrow sits beside it, and one line on a sticky note waits in the free space beside that. Nothing
 -- freezes or moves (a help note never moves the screen, Alan 2026-12-02).
--- The order (Alan 2026-12-18: fly first): Play on the main menu; at the desk only the plane (tap or flick it). Flying
--- (or Space, Enter, A) ends that part, saved as tipFirstVisit, with tipDesk (the desk's match tip says the same
--- thing). New = no match played and not yet seen.
--- Then, back at the desk after that first flight, the mechanic's call: everything dims but a round light on the toy
+-- The order (Alan 2026-12-23, docs/decisions/2026-12-23-the-first-sixty-seconds.md): loading ends at the desk of a running
+-- match (MenuController.straight: no menu, no pages), and there is one thing to do: "Tap your plane to fly!". While that
+-- shows (Root attribute FirstDesk) nothing else is on the screen and a tap anywhere flies (DeskHangar). Flying (or
+-- Space, Enter, A) ends it, saved as tipFirstVisit, with tipDesk (the desk's match tip says the same thing).
+-- New = the server's player attribute NewPilot: no match finished yet (ProfileRuntime:update).
+-- Then, at the desk after the first match, the mechanic's call: everything dims but a round light on the toy
 -- mechanic ("Click me to see your plane"), then Presets, Fighter and Fly this on his sheet, with a Skip button all the
 -- way. Fly this, closing the sheet or Skip ends it, saved as tipMechanic; flying off instead leaves it for the next
--- time at the desk. It is offered in a save's first three matches only.
--- Studio saves nothing, so there it shows only after the dev button "Dev: first visit" (DevTools): DevFirstVisit is
--- true for the first part and "mechanic" for the second.
+-- time at the desk. It is offered while a save has finished one or two matches.
+-- Studio's pretend save: Dev > Account > "Brand-new player", or the workspace attribute DevNewPlayer set before Play.
 local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
 local TextService = game:GetService("TextService")
@@ -46,39 +47,37 @@ local STEPS = {
 	fly = { text = "Fly this puts it on your desk.", turn = -2, place = function(low, high, size, s)
 		return Vector2.new(high.X - size.X / 2, low.Y - GAP * s - size.Y / 2) end },
 	-- (the ring goes round the plane and its plate: DeskHangar's tap area, Alan 2026-12-18)
-	launch = { text = "Click your plane to fly!", turn = -3, place = function(low, high, size, s)
-		return Vector2.new(low.X - 30 * s - size.X / 2, low.Y - 10 * s - size.Y / 2) end },
+	-- big: its words and paper this much bigger (the only thing to read before the first flight).
+	launch = { text = "Click your plane to fly!", turn = -2, big = 1.5, place = function(low, high, size, s)
+		return Vector2.new((low.X + high.X) / 2, low.Y - GAP * s - size.Y / 2) end },
 }
 local profile, done = nil, false
-local studioFirst = false -- Studio: flying after the dev button starts a first match (its goal note)
-local flown, called, inSheet = false, false, false -- flew once this session; the mechanic's call is over; his sheet was opened in it
+local first = false -- in the first match, from its first launch until its last goal is ticked off
+local wasNew = false -- new at some point this visit (Studio's save is never "old": there the mechanic calls only then)
+local called, inSheet = false, false -- the mechanic's call is over; his sheet was opened in it
 local CALL_MATCHES = 3 -- the mechanic's call is offered while a save has finished fewer matches than this
 
 local function isNew()
-	if done then return false end
-	if RunService:IsStudio() then return Root:GetAttribute("DevFirstVisit") == true end
-	local stats, lessons = profile and profile.statistics, profile and profile.lessons
-	return type(stats) == "table" and stats.matches == 0 and type(lessons) == "table" and lessons.tipFirstVisit ~= true
+	return not done and Players.LocalPlayer:GetAttribute("NewPilot") == true
 end
 
--- The mechanic's call is still owed: the first flight is behind you and the call was never finished or skipped.
+-- The mechanic's call is still owed: the first match is behind you and the call was never finished or skipped.
 local function mechanicDue()
-	if called then return false end
-	if RunService:IsStudio() then return Root:GetAttribute("DevFirstVisit") == "mechanic" end
+	if called or RunService:IsStudio() and not wasNew then return false end
+	-- (not in the break, nor before the first match's chest and "What next?" are done with: MenuController)
+	if FirstVisit.firstMatch or FirstVisit.after or Root:GetAttribute("WinnersMoment") or Root:GetAttribute("VoteOpen") or Root:GetAttribute("NextRoundUp") then return false end
 	local stats, lessons = profile and profile.statistics, profile and profile.lessons
-	return type(stats) == "table" and stats.matches < CALL_MATCHES and type(lessons) == "table" and lessons.tipMechanic ~= true
-		and (flown or lessons.tipFirstVisit == true)
+	return type(stats) == "table" and stats.matches > 0 and stats.matches < CALL_MATCHES and type(lessons) == "table" and lessons.tipMechanic ~= true
 end
 -- The call is over: Fly this was pressed, the sheet was closed, or Skip.
 local function endCall()
 	called, inSheet = true, false
-	if RunService:IsStudio() then Root:SetAttribute("DevFirstVisit", nil); return end
 	Root.RoundAction:FireServer("lessonDone", "tipMechanic")
 end
 
 -- The step showing now and the button it rings, or nil.
 local function current(player)
-	if player:GetAttribute("Welcome") or player:GetAttribute("Routing") then return nil end -- (a friend's welcome note first)
+	if player:GetAttribute("Routing") then return nil end
 	local new = isNew()
 	if FirstVisit.atMenu and not player:GetAttribute("InMatch") then
 		local board = player.PlayerGui:FindFirstChild("MenuBoard")
@@ -133,9 +132,9 @@ function FirstVisit.start(playerGui)
 	Root:WaitForChild("ProfileView").OnClientEvent:Connect(function(view)
 		if type(view) == "table" then profile = view end
 	end)
-	Root:GetAttributeChangedSignal("DevFirstVisit"):Connect(function()
-		if Root:GetAttribute("DevFirstVisit") == true then done, called, inSheet = false, false, false end
-	end)
+	local function new() if player:GetAttribute("NewPilot") then done, called, inSheet, wasNew = false, false, false, true end end
+	player:GetAttributeChangedSignal("NewPilot"):Connect(new)
+	new()
 	-- The mechanic's call: the screen dims but for a round light on him (a see-through disc whose very thick dark edge
 	-- covers the rest of the screen), and a Skip strip waits in the bottom left corner through all its steps.
 	local dim = Instance.new("Frame")
@@ -146,6 +145,7 @@ function FirstVisit.start(playerGui)
 	local skip = PaperUI.button(gui, "Skip", Art.unlock.buttonCream, "Skip", 0, 0, 230, 80, -2, endCall, 46, true)
 
 	RunService.RenderStepped:Connect(function()
+		Root:SetAttribute("FirstDesk", isNew() and player:GetAttribute("InMatch") == true or nil) -- (only the plane and its note: DeskHangar, FlightHUD, MenuController)
 		local key, target = current(player)
 		local origin = gui.AbsolutePosition
 		local low, high
@@ -183,11 +183,13 @@ function FirstVisit.start(playerGui)
 		-- The note: as big as its words, where its step puts it, a little turned.
 		local step = STEPS[key]
 		words.Text = say(step.text)
-		local measured = widths[key]
+		local measured, plain = widths[key], s
+		s *= step.big or 1
 		local size = Vector2.new(measured.X + PAD * 2, TOP + measured.Y + BOTTOM) * s
 		note.Size, note.SliceScale, note.Rotation = UDim2.fromOffset(size.X, size.Y), 0.5 * s, step.turn -- (the tape's corner stays above the words)
 		words.Size, words.Position = UDim2.fromOffset(size.X - PAD * 2 * s, measured.Y * s), UDim2.fromOffset(size.X / 2, (TOP + measured.Y / 2) * s)
 		words.TextSize = math.floor(WORDS * s)
+		s = plain
 		local middle = (low + high) / 2
 		local at = step.place(low, high, size, s, origin)
 		local screen = gui.AbsoluteSize
@@ -211,29 +213,20 @@ end
 -- The plane was launched (tapped, flicked, or Space, Enter or A): the first visit is over.
 function FirstVisit.launched()
 	if not isNew() then return end
-	done, studioFirst, flown = true, true, true
+	done, first = true, true
 	FirstVisit.firstMatch = true -- this match is the first: "What next?" at its end (MenuController)
-	if RunService:IsStudio() then Root:SetAttribute("DevFirstVisit", "mechanic"); return end -- (the mechanic's call comes next)
+	Root:SetAttribute("FirstDesk", nil)
 	Root.RoundAction:FireServer("lessonDone", "tipFirstVisit")
 	Root.RoundAction:FireServer("lessonDone", "tipDesk")
 end
 
--- Still new (MenuController holds the Gift Calendar back until the first match is over).
-FirstVisit.isNew = isNew
-
--- Piece 5 (Alan 2026-12-02): one goal on screen in the first match, the main goal only: "Fold a plane", then "Finish the
+-- Piece 5 (Alan 2026-12-02): one goal on screen in the first match, the main goal only: "Take a plane down", then "Finish the
 -- match", a crayon tick slapped on as each is done (a match that ends first ticks "Finish the match"). A sticky note in
--- the top left (ScreenFit.topLeft) while you're out of the desk in a running round. First match = no match finished
--- yet; Studio saves nothing, so there it's the match after the dev button's launch.
-local GOALS = { "Fold a plane", "Finish the match" }
+-- the top left (ScreenFit.topLeft) while you're out of the desk in a running round, once the "how to steer" and "how to
+-- shoot" lines have gone (FirstVisit.teaching, set by MatchTips: one line at a time, Alan 2026-12-23).
+local GOALS = { "Take a plane down", "Finish the match" } -- (not "fold": a new player doesn't know our word yet)
 local GOAL_WORDS, GOAL_PAD, GOAL_TOP, GOAL_BOTTOM = 48, 44, 70, 40 -- at 1080p: letters, side margins, under the title, bottom
 local TICK, HOLD = Vector2.new(56, 51), 2 -- the tick's size at 1080p; seconds it shows before the next goal (or the end)
-
-local function firstMatch()
-	if RunService:IsStudio() then return studioFirst end
-	local stats = profile and profile.statistics
-	return type(stats) == "table" and stats.matches == 0
-end
 
 function FirstVisit.goal(getPlane)
 	local player = Players.LocalPlayer
@@ -276,7 +269,7 @@ function FirstVisit.goal(getPlane)
 	Root:WaitForChild("RoundView").OnClientEvent:Connect(function(view)
 		if type(view) ~= "table" then return end
 		-- The round ended with you in it (its short ENDING may not reach us): the match is finished.
-		if view.phase ~= "ACTIVE" and snapshot.phase == "ACTIVE" and step <= 2 and firstMatch() and player:GetAttribute("InMatch") then
+		if view.phase ~= "ACTIVE" and snapshot.phase == "ACTIVE" and step <= 2 and first and player:GetAttribute("InMatch") then
 			step, tickedAt = 2, nil
 			tickIt()
 		end
@@ -286,14 +279,14 @@ function FirstVisit.goal(getPlane)
 	RunService.RenderStepped:Connect(function()
 		if tickedAt and os.clock() - tickedAt >= HOLD then
 			step, tickedAt, slide = step + 1, nil, 0
-			if step > #GOALS then studioFirst = false end
+			if step > #GOALS then first = false end
 			shown = false -- (the next goal pops in)
 		end
 		local plane = getPlane()
 		local state = plane and plane.Parent and plane:GetAttribute("State")
 		-- (the last tick shows over the first moments of the winners' cutscene, wherever your plane is)
 		local finished = step == #GOALS and tickedAt ~= nil
-		local show = step <= #GOALS and state ~= nil and (state ~= "DESK" or finished) and firstMatch() and player:GetAttribute("InMatch") == true
+		local show = step <= #GOALS and state ~= nil and (state ~= "DESK" and state ~= "DESTROYED" or finished) and first and (not FirstVisit.teaching or tickedAt ~= nil) and player:GetAttribute("InMatch") == true
 			and plane:GetAttribute("Pinned") == nil and not Root:GetAttribute("TutorialRoom") and not Root:GetAttribute("TutorialOpen")
 			and (snapshot.phase == "ACTIVE" or finished)
 			and not Root:GetAttribute("OverlayOpen") and not Root:GetAttribute("PhotoMode") and (finished or not Root:GetAttribute("Cutscene"))

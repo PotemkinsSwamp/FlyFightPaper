@@ -7,23 +7,22 @@ hangar, each weapon, and how building a plane works. It can be skipped and repla
 
 ## Where it stands (2026-12-13: the fold cam's buy moment, below)
 **Lessons checked against the new desk and showroom (2026-12-19, [what was played](../playtests/2026-12-19-training-lessons-check.md)):** Flight School's last step lights the toy mechanic in his own shape (`LessonMechanic`, handed on by `FirstVisit` to his call light); in a lesson Space is only the note's "Got it", Enter and a click fly (`DeskHangar`); the note's words on a PC fill the room from its title to its hint line and shrink only when they still don't fit; an end card's words always end above its buttons. Combat School's steps 3 to 15 and phone sizes were not replayed.
-**First visit: guided, not asked (built 2026-12-03; seen in Claude's Play run at 2177 x 824, all four steps fit, [pictures](../../.planning/first-visit/first-visit-steps.jpg); not yet tried by Alan or at phone size; Alan's plan
-[first three minutes](../plan/FIRST-MINUTES-PLAN.md) pieces 1-3, [decision](../decisions/2026-12-02-first-visit-guided.md)).**
-The "Welcome, pilot! Want a quick tutorial?" question is gone (it replaced Alan's 2026-10-19 rule "ask, like most
-games"); lessons stay on the Training board. A brand-new account (no match played) is led instead (`FirstVisit`): the
-lessons' crayon frame breathes round the one thing to press, the crayon arrow sits beside it, and one line on a sticky
-note (white letters, dark edge) sits in the free space, each placed by hand and a little turned (Alan 2026-12-03: on the menu up by the title's star, the arrow coming down at Play, "so it doesn't look so rigid"); nothing dims or moves. Main menu: Play ("Press Play
-to fly!"); at the desk: Pit stop, Presets, Fighter ("Pick a plane. Fighter is a good first one."), Fly this, then the
-plane ("Click your plane to fly!", "Tap" on a phone). Flying (or Space, Enter, A) at any point ends it, saved as `tipFirstVisit` with `tipDesk`; Match Tips wait while it shows. On a
-first visit the Gift Calendar is held back until the first match's report card has been read (3 s after it, over the
-game). Studio saves nothing, so there it shows only after the dev menu's **Account > First visit**.
-**New order (Alan 2026-12-18: fly first), built and seen in a phone-size Play the same night:** at the desk a new player
-now gets only the plane's note. Back at the desk after that first flight comes the mechanic's call: the screen dims
-but for a round light on the toy mechanic (a see-through disc with a very thick dark edge), his yellow light breathes,
-the note says "Click me to see your plane.", then Presets, Fighter and Fly this as before, with a **Skip** strip
-bottom left all the way. Fly this, closing the sheet or Skip ends it (saved as `tipMechanic`); flying off leaves it for
-the next time at the desk; it is offered in a save's first three matches only. In Studio the dev button runs both
-parts (`DevFirstVisit` true, then "mechanic").
+**First visit: straight to the desk (built 2026-12-23, [decision](../decisions/2026-12-23-the-first-sixty-seconds.md); played by Claude at PC and
+iPhone 16 size in Studio, not yet by Alan).** A save with no finished match (the player's `NewPilot` attribute, set by `ProfileRuntime:update`) sees no
+welcome pages and no main menu: the one loading screen stays until the plane is on the desk in a running match (`Menu.straight`, `Loading.straight`;
+never stuck: 20 s without a desk and the menu shows after all).
+- **The first desk** (`FirstDesk`): the crayon frame round the plane and one big note, "Click your plane to fly!" ("Tap" on a phone). A tap anywhere
+  flies. The wall boards and the mechanic's sign are blank, and the Menu button, the plate under the plane, Invite friends and the match strip are hidden.
+- **In the air, one line at a time** (`MatchTips`): how to steer, then "Hold left click to shoot." (phones: "Hold FIRE to shoot."), then "Enemy planes are
+  this way!" when none has been on screen for 4 s. Everything else waits for a first takedown. The goal note says "Take a plane down", then "Finish the match".
+- **After the match, one thing at a time:** the report card, the welcome chest, "What next?" (gone if the next round has started), and at the next desk the
+  mechanic's call: the screen dims but for a round light on him, "Click me to see your plane.", then Presets, Fighter and Fly this, with **Skip** bottom
+  left. It is offered in a save's first three matches (saved as `tipMechanic`). The tally marks' help note waits for the second match.
+- **At the first main menu:** the beta's welcome. The Gift Calendar comes the next day.
+- **Exception:** a beginner with a friend already in a players' room is asked where to play first (`BeginnerMatch`); the answer leads to the desk.
+- **To try it:** Dev > Account > **Brand-new player (test)** at the main menu ([testing](../workshop/testing.md)).
+
+It replaces the arrow at Play and the presets walk before the first flight ([2026-12-02](../decisions/2026-12-02-first-visit-guided.md)).
 **Steering note and the end of forgiving walls (built 2026-12-22, [decision](../decisions/2026-12-22-beginner-rooms-forgive-walls.md);
 seen in Play at 2177 x 871, also with the phone layout on; not at a phone's size):** the first flight of a save with no
 match says "Move the mouse to steer." (phones: "Push the stick to steer.", the arrow at a faint stick, `Touch.restStick`);
@@ -285,8 +284,8 @@ air, the gun range sent, and how far and where each passed the nearest enemy's c
 | `src/client/RangeNotes.luau` | The Range's first-visit sticky notes and their arrows |
 | `src/client/MatchTips.luau` | Match Tips: the one-line notes in your first real matches, each shown once; the hints with an arrow to the nearest fan, your desk or an enemy, until done once |
 | `src/client/FirstFold.luau` | A player's first fold ever: slowed bigger shreds, the camera drifts in and knocks, the FIRST FOLD! stamp, the +100 Paper slip into the Paper tab (`PaperNote`; the gift is the server's `firstFoldGift`) |
-| `src/client/WhatNext.luau` | "What next?" at the end of a first visit's first match (after the report card and Gift Calendar): Keep playing / Learn more / Main menu; goes when the next round starts |
-| `src/client/BetaWelcome.luau` | The beta's welcome, once on a first visit before the main menu: two notebook sheets (this is a beta; the time capsule, its photo and its goals) and "Got it", saved as `betaWelcome`. A phone scrolls down to the button. Studio: Dev > Time capsule > "Beta welcome". [Plan](../plan/BETA-TESTER-REWARD-PLAN.md#the-time-capsule-in-the-game). |
+| `src/client/WhatNext.luau` | "What next?" at the end of a first visit's first match (after the report card and the welcome chest): Keep playing / Learn more / Main menu; goes when the next round starts |
+| `src/client/BetaWelcome.luau` | The beta's welcome, once, at the first main menu after a first match: two notebook sheets (this is a beta; the time capsule, its photo and its goals) and "Got it", saved as `betaWelcome`. A phone scrolls down to the button. Studio: Dev > Time capsule > "Beta welcome". [Plan](../plan/BETA-TESTER-REWARD-PLAN.md#the-time-capsule-in-the-game). |
 | `src/client/BeginnerMatch.luau` | The friend message: a beginner with a friend in a players' room is asked on the beta welcome's notebook sheet whether to play one beginner match first (Play beginner match / Join friend; the server's `BeginnerOffer` and `beginnerChoice`). Studio: Dev > Time capsule > "Friend message". |
 | `src/client/FoldCam.luau` | The fold cam: folded by a plane, the camera whips to it, films a fly-by and follows; the bottom box (skin, weapon with its Buy, trail, name, rank) and "Tap to refold" |
 | `src/client/FirstVisit.luau` | (2026-12-18: at the toy mechanic there is no crayon square; he lights up yellow in his own shape, a `Highlight` from `HangarWalls` switched by the `MechanicCall` attribute, and the note and arrow aim at his box on the screen read straight from the camera, `DeskHangar`'s `mechanicBox`.) A brand-new account's first visit: the crayon frame, arrow and one-line note at Play, then the desk's Switch to presets, Fighter and LAUNCH; the first match's goal note |

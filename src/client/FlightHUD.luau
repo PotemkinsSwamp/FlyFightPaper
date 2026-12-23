@@ -810,7 +810,7 @@ function HUD.start(getPlane, action)
 		local foldCam=Players.LocalPlayer.PlayerGui:FindFirstChild("FoldCam")
 		local watching=foldCam~=nil and foldCam.Enabled
 		gui.Enabled=shown and not inHangar and not Root:GetAttribute("WinnersMoment") and not watching and not Root:GetAttribute("StandingsOpen") -- (the report card's row sits where the weapon slip is)
-		matchInfo.Enabled=shown
+		matchInfo.Enabled=shown and not Root:GetAttribute("FirstDesk") -- (a first visit's desk: only the plane and its note)
 		-- The match strip stays in the middle (Alan 2026-12-04); where that would run into the Menu strip (phones) it
 		-- shrinks to clear it, never moving off the middle, so it never meets the kill feed either.
 		-- The kill feed starts level with the match strip, four slips, on a phone too (Alan 2026-10-29); at the desk too.

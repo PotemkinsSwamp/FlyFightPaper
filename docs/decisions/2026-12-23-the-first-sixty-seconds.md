@@ -1,7 +1,7 @@
 # The first 60 seconds: straight to the desk, one tap, flying; the reading comes after the first match
 
 **Decided:** 2026-12-23 (Alan, about 05:10)
-**Status:** agreed, nothing of it built yet. It goes before the rest of [the open list](../plan/BETA-ROADMAP.md#the-open-list-least-effort-first-agreed-2026-12-23).
+**Status:** 1, 2, 3 and 7 built 2026-12-23 ([how it works](../systems/tutorial.md)), not published; 4, 5 and 6 are being built in the order below. It goes before the rest of [the open list](../plan/BETA-ROADMAP.md#the-open-list-least-effort-first-agreed-2026-12-23).
 
 **Alan:** "when people first join, we have way too much text, too much walls of text throwing at people. What matters most is the first 60 seconds. And if they're not getting in immediately in 60 seconds, launching and taking down a few planes and having fun in just 60 seconds, then we're failing ... We need a way to just push them in and get them having fun within 60 seconds and then have everything else naturally come after." To the plan below: "yes, go ahead with the new first minute in that order".
 

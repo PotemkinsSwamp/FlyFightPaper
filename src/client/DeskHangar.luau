@@ -209,7 +209,7 @@ function DeskHangar.new(playerGui, api)
 	end
 	-- Fly: what a tap or flick of the plane, Space, Enter or a controller's A does (today's throw, Bootstrap).
 	local function go()
-		if cover.Visible and not sheet then api.flight("launch") end
+		if cover.Visible and not sheet and not require(script.Parent.Loading).holding then api.flight("launch") end -- (holding: still behind a first visit's loading screen)
 	end
 	-- A flick draws a chalky crayon swoosh on up the screen from the plane, the way it went (cosmetic only). Screen
 	-- pixels, on the layer itself: the desk's pieces hide on the frame the throw starts.
@@ -237,6 +237,11 @@ function DeskHangar.new(playerGui, api)
 		pop, catch.Visible = nil, false
 	end
 	catch.Activated:Connect(closeInvite)
+	-- A first visit's desk (FirstDesk: FirstVisit): a tap anywhere flies, so nothing else in the hangar can be opened yet.
+	local anywhere = Instance.new("TextButton")
+	anywhere.Name, anywhere.Text, anywhere.BackgroundTransparency, anywhere.AutoButtonColor = "TapAnywhere", "", 1, false
+	anywhere.Size, anywhere.ZIndex, anywhere.Visible, anywhere.Parent = UDim2.fromScale(1, 1), 0, false, cover
+	anywhere.Activated:Connect(go)
 	local function openInvite(back)
 		closeInvite()
 		local P, stage = POP[kind()], STAGE[kind()]
@@ -411,7 +416,7 @@ function DeskHangar.new(playerGui, api)
 		-- A wide plane's tap area stops short of the mechanic and, as far on the other side, of the treasure chest.
 		local mechanic = mechanicBox and mechanicBox()
 		if mechanic then right = math.min(right, (mechanic.X - origin.X) / s - 8); left = math.max(left, 2 * middle - right) end
-		local top, bottom = low.Y + layer.AbsolutePosition.Y / s, y + ph -- (the camera counts from the screen's top, the row from under Roblox's bar: the nose was outside)
+		local top, bottom = low.Y + layer.AbsolutePosition.Y / s, plate.Visible and y + ph or high.Y + layer.AbsolutePosition.Y / s -- (the camera counts from the screen's top, the row from under Roblox's bar: the nose was outside)
 		local wide, tall = math.max(right - left, least), math.max(bottom - top, least)
 		launch.Position = UDim2.fromOffset((left + right - wide) / 2, (top + bottom - tall) / 2)
 		launch.Size = UDim2.fromOffset(wide, tall)
@@ -808,7 +813,9 @@ function DeskHangar.new(playerGui, api)
 		cover.Visible = visible
 		if not visible then closeSheet(); closeInvite(); return end
 		-- Invite friends steps aside for the Pit stop sheet and the report card (its jar sat on it, 2026-12-19), and stays out of the tutorial's room.
-		local corner = not sheet and not Root:GetAttribute("TutorialRoom") and not Root:GetAttribute("WinnersMoment")
+		-- Nor in a first match (NewPilot): nothing to do there but fly; its first desk hides the plate too.
+		local corner = not sheet and not Root:GetAttribute("TutorialRoom") and not Root:GetAttribute("WinnersMoment") and not player:GetAttribute("NewPilot")
+		anywhere.Visible, plate.Visible = Root:GetAttribute("FirstDesk") == true, not Root:GetAttribute("FirstDesk")
 		tag.Visible, invite.Visible = corner, corner and canInvite
 		if not (corner and canInvite) then closeInvite() end
 		local skin = PlaneLooks.devSkin
@@ -838,7 +845,7 @@ function DeskHangar.new(playerGui, api)
 		if message ~= lastMessage then lastMessage, messageAt = message, os.clock() end
 		local job = plane:GetAttribute("ServiceBusy") and plane:GetAttribute("Service")
 		note.Text = message or ""
-		note.Visible = os.clock() - messageAt < 4 and message ~= nil and message ~= "" and job ~= "repair" and job ~= "refill"
+		note.Visible = os.clock() - messageAt < 4 and message ~= nil and message ~= "" and job ~= "repair" and job ~= "refill" and not Root:GetAttribute("FirstDesk")
 		notePaper.Visible = note.Visible
 	end
 	return self

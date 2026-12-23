@@ -31,6 +31,9 @@ Flight feel, combat, visuals and frame rate are checked by playing in Studio:
   through a fly-through hole, window side, chalkboard wall, chase cam in a dogfight, hangar. The latest set is in the
   git-ignored `captures/` folder. Compare against the reference picture and the previous set.
 - F9 shows the performance overlay; see [Performance](../systems/performance.md).
+- **A brand-new player (2026-12-23):** Dev > Account > "Brand-new player (test)", at the main menu, in Studio and FFP Test: a fresh copy of an empty save each
+  time, nothing kept; the red TEST button brings the own account back. For a Play that starts that way, set workspace `DevNewPlayer` = true in Edit
+  (the first visit's steps on the usual Studio account).
 - **The Studio account** owns everything (every part, skin and trail, Alan 2026-11-18) at level 50 with 100,000 Paper (nothing is saved in Studio). To see what a
   new player sees (buy buttons, locked parts), press the dev switch at the bottom right in Play (Studio only, Alan
   2026-11-12): it flips between everything unlocked and a level account (workspace `DevAccountLevel`, default 12;

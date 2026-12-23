@@ -486,7 +486,7 @@ function Loading.run()
 				if os.clock() - away > 0.5 then break end
 			end
 		end
-		while Loading.isMoving do task.wait(0.1) end
+		while Loading.isMoving or Loading.holding do task.wait(0.1) end
 		screen:Destroy()
 	end)
 end
@@ -513,6 +513,25 @@ function Loading.waitTown()
 	local function ready(model) return model and NativeAssets.ready(model) end
 	while not (ready(room) and ready(assets) and (ready(workspace:FindFirstChild("CityRug")) or room.Name == "GreyboxRoom")) do task.wait(0.1) end
 	return room, assets
+end
+
+-- A first visit (Alan 2026-12-23: no menu before the first match): this one loading screen stays up until the plane is on
+-- its desk. join(): asks for the desk once the town is in; here(): the plane is there. After 8 s it goes anyway.
+function Loading.straight(join, here)
+	Loading.holding = true
+	local own
+	if not (cover and cover.Parent and cover.Parent.Parent) then Loading.show(); own = cover.Parent end
+	task.spawn(function()
+		while not townReady do task.wait(0.1) end
+		local since = os.clock()
+		while not shapesDone and os.clock() - since < SHAPES_WAIT do task.wait(0.1) end
+		join()
+		since = os.clock()
+		while not here() and os.clock() - since < 8 do task.wait() end
+		task.wait(0.3) -- (the camera is at the desk)
+		Loading.holding = false
+		if own then own:Destroy() end
+	end)
 end
 
 -- Bootstrap calls this once everything that needs the town has started.

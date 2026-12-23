@@ -253,13 +253,13 @@ render=function()
   local inMatch=player:GetAttribute("InMatch")==true
   local snap=state.snapshot
   local queued=player:GetAttribute("JoinQueued")==true
-  local open=(not inMatch and not Tutorial.arriving) or state.overlay or queued -- (arriving: the lesson opens instead)
-  openButton.Visible=inMatch and not open and not Root:GetAttribute("LensCovered") -- (LensCovered: Book Kicker's book is on the lens, WinnersCutscene)
+  local open=(not inMatch and not Tutorial.arriving and not state.straight) or state.overlay or queued -- (arriving: the lesson opens instead; straight: a first visit's desk)
+  openButton.Visible=inMatch and not open and not Root:GetAttribute("FirstDesk") and not Root:GetAttribute("LensCovered") -- (LensCovered: Book Kicker's book is on the lens, WinnersCutscene)
   -- Which paper screen shows: waiting for a desk, round results, the in-match clipboard, or the chosen screen.
   local key=queued and "queued" or state.screen=="home" and (inMatch and "pause") or state.screen
   local current=open and paper[key]
   -- The floating friends tag shows in a match with no menu open (the desk, flying); the board has its own.
-  state.tagWhere=inMatch and not open and "match" or nil
+  state.tagWhere=inMatch and not open and not player:GetAttribute("NewPilot") and "match" or nil -- (not in a first match)
   local under=key=="pause" and state.under and paper[state.under] -- stays as it was, under the pause menu
    -- The Gift Calendar pops up over the menu or map it came from (Alan 2026-12-02); after a first match, over the game.
    or key=="gift" and (state.giftFrom and paper[state.giftFrom] or not state.fromDesk and paper.home)
@@ -288,11 +288,11 @@ render=function()
   state.shows=current and key or nil -- (which screen is up: offerBoosts)
   Report.screen(not current and "game" or key=="hangar" and hangarScreen.screen() or key) -- telemetry: seconds on each screen, shop visits
   FirstVisit.atMenu=current==board and not BetaWelcome.showing() and not BeginnerMatch.showing() -- the arrow at Play shows only with nothing over the main menu
+  if player:GetAttribute("NewPilot") then return end -- (a first visit is on its way to the desk: nothing pops up over it)
   -- Things unlocked and not yet opened: the backpack when the main menu shows (Alan 2026-11-11: not the in-match menu).
   if current and key=="home" and #Unlock.waiting(state.profile)>0 and not Tutorial.arriving then Unlock.offer(state.profile) end
   -- A friend's gift: the plane brings it when the main menu shows (after the backpack).
-  -- A friend's invite: the welcome note first (once), then the gifts.
-  if current and key=="home" and not Tutorial.arriving and not Unlock.playing() then InviteWelcome.offer();if not InviteWelcome.showing() then GiftMoment.offer() end end
+  if current and key=="home" and not Tutorial.arriving and not Unlock.playing() and not InviteWelcome.showing() then GiftMoment.offer() end
   -- Rewards kept for the player (missions nobody claimed), then chests still waiting in the Hangar (Alan 2026-12-04).
   if current and key=="home" and not Tutorial.arriving and not Unlock.playing() and not InviteWelcome.showing() and not GiftMoment.playing() and not ChestOpening.busy() and not Boosts.asking() and not next(fresh) then RewardNotice.offer(state.profile) end -- (one pop-up at a time: a note waits for the chest prize to be put away)
  end
@@ -354,8 +354,8 @@ render=function()
   -- Today's gift not opened yet (Alan 2026-12-02: it pops up on joining, as in other games): the gift page opens once a
   -- day at the main menu, with its "save your streak?" note when missed days wait.
   local today=Clock.now()//86400
-  -- A first visit holds it back until the first match's report card has been read (RoundEnd's CardRead, below): nothing
-  -- beside the main goal before then (FIRST-MINUTES-PLAN piece 7, F2). A move from Play doesn't ask again either.
+  -- Not on the day of a first match (its chest is that day's gift: Menu.welcome), nor before the beta's welcome has been
+  -- read. A move from Play doesn't ask again either.
   -- Showing up counts the day (Alan 2026-12-18): the server is told once the day's first profile is in, and the gift
   -- then waits until claimed (the page, or Rewards > Treasure Map > Daily gift). While the "save your streak?" question
   -- is open it is told once a day; otherwise again after 30 s if the day still isn't counted (a busy save).
@@ -370,15 +370,18 @@ render=function()
    giftsWaiting+=1 -- (today's, about to be counted, or the question about missed days)
   end
   player:SetAttribute("GiftWaiting",giftsWaiting) -- the red "!" on Rewards and on the map's Daily gift button (TreasureMap)
+  if player:GetAttribute("NewPilot") then state.giftAsked=today end
   if state.giftAsked~=today and state.screen=="home" and not state.overlay and not player:GetAttribute("InMatch") and not Tutorial.arriving
-   and giftsWaiting>0 and not autoPlay then
-   if FirstVisit.isNew() then state.giftHeld=true else state.giftAsked=today;Menu.show("gift") end
+   and giftsWaiting>0 and not autoPlay and (profile.mock or profile.lessons and profile.lessons.betaWelcome) then
+   state.giftAsked=today;Menu.show("gift")
   end
-  -- The beta's welcome (BetaWelcome): once, before anything else on the menu. A Studio save keeps nothing, so there
-  -- it shows from the dev menu (workspace DevBetaWelcome) and not on every Play.
+  -- The beta's welcome (BetaWelcome): once, at the first main menu after a first match (Alan 2026-12-23: nothing to read
+  -- before flying). A Studio save keeps nothing, so there it shows from the dev menu (workspace DevBetaWelcome) or on the
+  -- Dev menu's brand-new account, not on every Play.
   -- Only at the main menu: a player sent straight into a match or a lesson (from a server still on the old version,
   -- say) gets it at their next menu, not over the flight.
-  if not profile.mock and profile.lessons and not profile.lessons.betaWelcome and not state.betaWelcomed
+  if (not profile.mock or player:GetAttribute("TestAccount")) and profile.lessons and not profile.lessons.betaWelcome and not state.betaWelcomed
+   and not player:GetAttribute("NewPilot") and profile.statistics and profile.statistics.matches>0
    and not player:GetAttribute("InMatch") and not Tutorial.arriving and not autoPlay then
    state.betaWelcomed=true;BetaWelcome.show(gui.Parent,profile,render)
   end
@@ -414,8 +417,7 @@ render=function()
   end
   render() -- screens skip the redraw themselves when nothing they show changed
  end)
- -- The first match's report card has been read (RoundEnd sets CardRead): the Gift Calendar held back on a first visit
- -- pops up now, over the game (FIRST-MINUTES-PLAN piece 7: report card, then the gift).
+ -- The first match's report card has been read (RoundEnd sets CardRead): the welcome chest, then "What next?".
  -- "What next?" (WhatNext): Learn more is the Pause menu's Training, Main menu its Leave. Also the dev menu's button.
  -- Main menu leaves the match (the Pause menu's Leave); Learn more does that, then opens the Training board as the main
  -- menu's own strip does (Alan 2026-12-05).
@@ -445,18 +447,15 @@ render=function()
   workspace:GetAttributeChangedSignal("DevWelcomeChest"):Connect(function() if workspace:GetAttribute("DevWelcomeChest") then task.spawn(Menu.welcome,true) end end)
  end
  Root:GetAttributeChangedSignal("CardRead"):Connect(function()
-  -- (a first visit's first match: the gift held back at the menu, or the first visit's LAUNCH in this match)
-  if not (state.giftHeld or FirstVisit.firstMatch) or not Root:GetAttribute("CardRead") then return end
-  local held=state.giftHeld
-  state.giftHeld,FirstVisit.firstMatch=nil,nil
+  if not FirstVisit.firstMatch or not Root:GetAttribute("CardRead") then return end
+  FirstVisit.firstMatch,FirstVisit.after=nil,true
   task.delay(3,function() -- (a moment to read the card)
-   local today,gift=Clock.now()//86400,state.profile and state.profile.dailyGift
-   if player:GetAttribute("InMatch") and Menu.welcome() then -- (the calendar waits for the next visit)
-   elseif held and gift and (gift.lastDay<today or #(gift.waiting or {})>0) and player:GetAttribute("InMatch") then state.giftFrom,state.giftAsked=nil,today;Menu.show("gift",true) end
+   if player:GetAttribute("InMatch") then Menu.welcome() end -- (the calendar waits for the next visit)
    -- Then "What next?" (piece 7) once the report card has gone (Alan 2026-12-05: "after the report card goes away";
    -- RoundEnd's WinnersMoment lasts while it's up) and the gift is put away.
    while (state.overlay or Root:GetAttribute("WinnersMoment")) and player:GetAttribute("InMatch") do task.wait(0.3) end
    if player:GetAttribute("InMatch") then Menu.whatNext() end
+   FirstVisit.after=nil
   end)
  end)
  -- Roblox's notification box (Alan 2026-12-07, docs/decisions/2026-12-07-reminders-box-timing-and-free-chest.md): when
@@ -482,7 +481,7 @@ render=function()
    pcall(notify.PromptOptIn,notify)
   end)
  end)
- if autoPlay then task.defer(function() Loading.town(function()action:FireServer("join")end) end) end
+ if autoPlay and not player:GetAttribute("NewPilot") then task.defer(function() Loading.town(function()action:FireServer("join")end) end) end
  -- After Play the menu stays up until your plane is really here: InMatch comes up to a few seconds before it, and in between
  -- the screen showed wherever the camera had been left, the Hangar's room most of all (Alan 2026-12-22).
  local function here()
@@ -495,10 +494,30 @@ render=function()
    while not here() and os.clock()-since<6 do task.wait() end
    if state.boarding~=since then return end
   end
-  state.boarding=nil
+  state.boarding,state.straight=nil,nil
   if player:GetAttribute("InMatch") then Tutorial.arriving=false;Boosts.dismiss() end
   state.screen="home";state.fromDesk,state.under=false,nil;table.clear(trail);state.overlay=false;Root:SetAttribute("OverlayOpen",false);render()
  end)
+ -- A first visit (Alan 2026-12-23, docs/decisions/2026-12-23-the-first-sixty-seconds.md): no menu, no pages, straight to
+ -- the desk in a running match behind the one loading screen. Only a beginner with a friend here is asked something first
+ -- (BeginnerMatch); its answer leads on here. Never stuck: 20 s without a desk and the menu shows after all.
+ function Menu.straight()
+  if not player:GetAttribute("NewPilot") or player:GetAttribute("InMatch") or player:GetAttribute("Routing") or player:GetAttribute("BeginnerOffer")
+   or BeginnerMatch.showing() or Tutorial.arriving or Root:GetAttribute("TutorialRoom") or state.straight then return end
+  local try={};state.straight=try;render()
+  Loading.straight(function()action:FireServer("join")end,function()return player:GetAttribute("InMatch") and here()end)
+  task.delay(20,function()
+   while Loading.holding and state.straight==try do task.wait(.5) end -- (a slow phone's town is still arriving)
+   if state.straight==try then state.straight=nil;render() end
+  end)
+ end
+ player:GetAttributeChangedSignal("NewPilot"):Connect(function()
+  if player:GetAttribute("NewPilot") and not player:GetAttribute("InMatch") then state.screen="home" end -- (the Dev menu's brand-new player, whatever page is open)
+  render();Menu.straight()
+ end)
+ player:GetAttributeChangedSignal("BeginnerOffer"):Connect(function() Menu.straight() end) -- (answered)
+ Root:GetAttributeChangedSignal("FirstDesk"):Connect(render)
+ Menu.straight()
  -- (never stuck without a menu: if the lesson hasn't started in 20 s, the menu shows after all)
  if Tutorial.arriving then task.delay(20,function() if Tutorial.arriving then Tutorial.arriving=false;render() end end) end
  player:GetAttributeChangedSignal("ProfileStatus"):Connect(render)

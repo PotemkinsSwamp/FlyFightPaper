@@ -154,12 +154,19 @@ function Runtime.new(flight,combat,bots,profiles,commerce)
    local next={[-1]=1,[1]=2,[2]=3,[3]=5,[5]=0}
    Root:SetAttribute("DevBots",next[Root:GetAttribute("DevBots") or -1])
    self.bots:fill()
-  elseif action=="devTest" and (player:GetAttribute("Dev")==true or profiles.isTester(player)) and (value=="all" or value=="paper" or value=="off") then
+  elseif action=="devTest" and (player:GetAttribute("Dev")==true or profiles.isTester(player)) and (value=="all" or value=="paper" or value=="off" or value=="new" and testing) then
    -- The test account, live too (ProfileRuntime:testAccount): the owner and the listed testers, only at the main menu, so no
    -- match is flown half on each.
    if not self:atMenu(player) or not player:GetAttribute("ClassroomLoaded") then return end
    self:flushPlaytime(player)
-   if profiles:testAccount(player,value) then self:sendProfile(player) else player:SetAttribute("MenuMessage","Saving is busy. Try again shortly.") end
+   if profiles:testAccount(player,value) then
+    if testing then -- a brand-new player starts in a beginner room, with nothing picked; back on your own account, yours
+     if value=="new" then player:SetAttribute("SelectedPreset",nil);player:SetAttribute("SelectedClass",nil) end
+     self.matchmaking:testRoom(player)
+     self:pilotRating(player,profiles:view(player))
+    end
+    self:sendProfile(player)
+   else player:SetAttribute("MenuMessage","Saving is busy. Try again shortly.") end
   elseif action=="devNumbers" and testing and player:GetAttribute("Dev")==true then
    -- The Dev menu's numbers on trial ("Staple kick"), live: one on top of the other, and kept into the next matches.
    self.trial=self.trial or {}
@@ -756,7 +763,10 @@ function Runtime:stepChallenges()
  self.botAsksAt=nil
  local free={}
  for key,row in pairs(self.engine.round.participants) do
-  if row.controllerType=="human" and row.present and not self.challenges[key] then table.insert(free,key) end
+  if row.controllerType=="human" and row.present and not self.challenges[key] then
+   local player=Players:GetPlayerByUserId(tonumber(key) or 0)
+   if not (player and player:GetAttribute("NewPilot")) then table.insert(free,key) end -- (a first match asks nothing)
+  end
  end
  if free[1] then self:botChallenge(free[math.random(#free)]) end
 end
@@ -1286,12 +1296,11 @@ function Runtime:pilotRating(player,profile)
 end
 -- An invited player's chest on the main menu (Alan 2026-11-30, pick B; client InviteWelcome): while it waits for their
 -- first real match, InviteChest = the friend's name and InviteFace = their id (ProfileRuntime clears them when the chest
--- arrives); Welcome = show the note once, here with the friend (or after Play has taken them to the friend).
+-- arrives).
 function Runtime:inviteChest(player,by,profile)
- local f,new=profile.friends,profile.statistics.matches==0
+ local f,new=profile.friends,profile.statistics.matches==0 -- (new: straight to the desk, so no note first; the chest on the board shows it when tapped)
  local from=f and not f.gifted and (f.invitedBy>0 and f.invitedBy or new and by) -- (this join's inviteJoin may not be saved yet)
  if not from then return end
- if new and not (by and not Players:GetPlayerByUserId(by)) then player:SetAttribute("Welcome",true) end
  player:SetAttribute("InviteFace",from)
  task.spawn(function()
   local ok,name=pcall(Players.GetNameFromUserIdAsync,Players,from)

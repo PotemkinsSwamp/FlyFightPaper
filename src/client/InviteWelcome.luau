@@ -1,9 +1,9 @@
 -- A friend's invite chest waiting (Alan 2026-11-30, pick B: docs/decisions/2026-11-30-bring-friends.md). While it
 -- waits for the player's first real match it sits taped shut on the main menu board, in the top-left drawing's place,
--- with a "From Sam" tag; tapping it shows the note again. On their first arrival a sticky note says who invited them and
--- how to open it, with the chest big beside it; "Let's fly!" sends the chest to its spot on the board, then the tutorial
--- question comes (Tutorial waits for Welcome to clear). When it's earned, the gift plane brings it (GiftMoment).
--- The server sets the player attributes InviteChest (the friend's name), InviteFace (their user id) and Welcome
+-- with a "From Sam" tag. Tapping it shows a sticky note: who invited them and how to open it, with the chest big beside
+-- it; "Let's fly!" sends the chest back to its spot on the board. (On a first arrival the note no longer comes by itself:
+-- a first visit goes straight to the desk, Alan 2026-12-23.) When it's earned, the gift plane brings it (GiftMoment).
+-- The server sets the player attributes InviteChest (the friend's name) and InviteFace (their user id)
 -- (RoundRuntime:inviteChest). Studio: set them on your player in Play to see it.
 local Players = game:GetService("Players")
 local TweenService = game:GetService("TweenService")
@@ -101,7 +101,6 @@ function InviteWelcome.start(board)
 	local function close(fly)
 		if not showing then return end
 		showing = false
-		player:SetAttribute("Welcome", nil) -- (on this screen only: Tutorial asks its question now)
 		note.Visible = false
 		if not fly then cover.Visible = false; return end
 		-- The chest flies to its place on the board, getting smaller, then the board's own one takes over.
@@ -138,12 +137,7 @@ function InviteWelcome.start(board)
 		refresh()
 	end
 	again.Activated:Connect(show)
-	-- MenuController calls this when the main menu shows: the note, once, if the server asked (Welcome).
-	function InviteWelcome.offer()
-		if player:GetAttribute("Welcome") and board.frame.Visible then show() end
-	end
-	-- (the name comes a moment after Welcome: the server asks Roblox for it)
-	for _, key in { "InviteChest", "InviteFace" } do player:GetAttributeChangedSignal(key):Connect(function() refresh(); InviteWelcome.offer() end) end
+	for _, key in { "InviteChest", "InviteFace" } do player:GetAttributeChangedSignal(key):Connect(refresh) end
 	refresh()
 	function InviteWelcome.showing() return showing end
 	-- (pinned.Visible follows showing: hide the board's chest while the big one is up, show it after it lands)

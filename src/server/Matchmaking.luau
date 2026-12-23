@@ -211,6 +211,14 @@ function Service:arrived(player)
  if room then transferPlayer(self,player,"rookie","Flying to your friend.",room);return end
  transferPlayer(self,player,class,class=="rookie" and "Opening your beginner match." or "Finding a room for your level.")
 end
+-- Studio and FFP Test, the Dev menu's test account changed: this room becomes that account's kind, so Play doesn't send
+-- them off to another server (where the test account would be gone).
+function Service:testRoom(player)
+ local profile=self.profiles:view(player)
+ if not profile or self:isTutorialRoom() then return end
+ self.class=Service.classFor(profile)
+ game.ReplicatedStorage.FlyFightPaper:SetAttribute("RoomClass",self.class)
+end
 -- Play: the back-up check (arrived should already have put the player in the right room).
 function Service:admit(player)
  local profile=self.profiles:view(player);if not profile or self.transfers[player] then return false end
