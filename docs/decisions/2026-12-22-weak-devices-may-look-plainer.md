@@ -26,6 +26,14 @@ more smooth to fly at the same time. So that's what we're going to do next."
 - **Not proven: that it makes them leave.** Most first-timers leave early at every frame rate. Few people a row, and somebody who left at once has no frame rate in the record.
 - Run it again: `python tools/read_matches.py`, under "first matches at".
 
+## Read again (2026-12-23, 04:40; 252 matches, 185 first matches)
+**Alan:** frames have to come down before the next round of ads, and trails are not it, "because if people are in beginners matches, there's not even that many trails". He is right: next is light mode switching itself on, not the ash clouds.
+- **Phones got worse with the live version, or the crowd changed:** on 2414 the middle phone ran at 45 and 12 of 49 were under 30; on 2428 27, and 35 of 61. Tablets the same (53 and 57); PCs under 30: 0 of 26, then 5 of 14. 46 of those 61 phones came between 22:00 and midnight. The player-side changes between
+  the two were read line by line: nothing heavy found. Not settled.
+- **Frames don't show as the reason people leave:** of first-timers on phones, gone within a minute: 31% under 20 frames, 24% at 56 and up (13 and 21 people); PCs at 56 and up 33% (24 people). They do spoil the play: 1 to 2% of shots hit under 30 frames, 10% at 56 and up.
+- 75% of first matches had no takedown at all, and 68% of all the times people went down were crashes.
+- **The room as it is loaded on every device, all the time:** 19,385 pieces, 4,798 pictures, 304 lights (FFP Test, Edit). No phone has ever been profiled.
+
 ## What the code does today
 - **Every new player starts on High graphics,** weak phones too (`ProfileSchema`, `quality = "High"`): shadows for the whole town, light rays and glow. Low and Medium exist in Settings;
   nothing picks them for a slow device. **But switching to Low would do little for a weak phone:** Roblox turns shadows off by itself below its level 4 of 21
