@@ -160,6 +160,21 @@ function Spec.run()
 		service:handle(player,"savePreset",{slot=1,name="Too many types",loadout=loadout})
 		assert(player.attributes.MenuMessage=="Two weapon types per plane: one for left click, one for right click." and #profiles.calls==0)
 	end)
+	test("'Put it on' while down saves the plane, flies that loadout and asks to go straight back up; anywhere else it is an ordinary save",function()
+		local service,player,profiles,catalog=fixture();local loadout=catalog:starterLoadout()
+		local pilot,asked,down={model={GetAttribute=function() return "DESTROYED" end}},0,true
+		service.flight.pilots[player]=pilot
+		function service.flight:sooner(p,again) assert(p==pilot and again==true);asked+=1;return down end
+		function service.flight:swapAtDesk() return false end
+		player.attributes.SelectedClass="fighter"
+		service:handle(player,"savePreset",{slot=1,loadout=loadout,again=true})
+		assert(#profiles.calls==1 and asked==1 and player.attributes.SelectedPreset==1 and player.attributes.SelectedClass==nil and player.attributes.MenuMessage==nil)
+		down=false
+		service:handle(player,"savePreset",{slot=1,loadout=loadout,again=true})
+		assert(asked==2 and player.attributes.MenuMessage=="Saved. Land at your desk to fly it.")
+		service:handle(player,"savePreset",{slot=1,loadout=loadout})
+		assert(asked==2)
+	end)
 	test("saving repeated mounts of two types still queues the normal preset operation",function()
 		local service,player,profiles,catalog=fixture();local loadout=catalog:starterLoadout()
 		loadout.weapon_mounts={"staple","pellet","staple",false}

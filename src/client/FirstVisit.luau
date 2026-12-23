@@ -22,6 +22,8 @@ local Root = game:GetService("ReplicatedStorage"):WaitForChild("FlyFightPaper")
 local Art = require(Root.Shared.UIAssets)
 local PaperUI = require(script.Parent.PaperUI)
 local ScreenFit = require(script.Parent.ScreenFit)
+local ChanceBar = require(script.Parent.ChanceBar)
+local Unlock = require(script.Parent.UnlockMoment)
 local FirstVisit = { atMenu = false }
 local function say(text) return require(Root.Shared.TouchWords).say(text, require(script.Parent.TouchControls).active()) end -- ("Click" is "Tap" on a phone)
 
@@ -47,6 +49,11 @@ local STEPS = {
 	fighter = { text = "Pick a plane. Fighter is a good first one.", turn = 2, place = function(low, high, size, s)
 		return Vector2.new(low.X + size.X / 2, high.Y + GAP * s + size.Y / 2) end },
 	fly = { text = "Fly this puts it on your desk.", turn = -2, place = function(low, high, size, s)
+		return Vector2.new(high.X - size.X / 2, low.Y - GAP * s - size.Y / 2) end },
+	-- A weapon just won and not put on yet (UnlockMoment.prize; Alan 2026-12-23: "shows them how to go through the hangar"): him, then Customize.
+	gun = { text = "Click me to put on\nyour new weapon!", turn = -2, place = function(low, high, size, s)
+		return Vector2.new((low.X + high.X) / 2, low.Y - GAP * s - size.Y / 2) end },
+	custom = { text = "Customize puts on your new weapon.", turn = 2, place = function(low, high, size, s)
 		return Vector2.new(high.X - size.X / 2, low.Y - GAP * s - size.Y / 2) end },
 	-- (the ring goes round the plane and its plate: DeskHangar's tap area, Alan 2026-12-18)
 	-- big: its words and paper this much bigger (the only thing to read before the first flight).
@@ -106,8 +113,11 @@ local function current(player)
 		return "launch", desk.launch
 	end
 	if not mechanicDue() then
+		local prize = early() and Unlock.prize()
 		if not sheet then
 			if FirstVisit.chestDone and FirstVisit.owed() then return "pit", desk.mechanic end
+			if prize then return "gun", desk.mechanic end
+		elseif prize and sheet.tab == "mine" and not sheet.locked then return "custom", sheet.custom
 		elseif early() and not seenPresets then
 			if sheet.tab ~= "presets" then return "switch", sheet.tabs[2] end
 			seenPresets = true
@@ -183,8 +193,8 @@ function FirstVisit.start(playerGui)
 		gui.Enabled = (key and low and widths[key] and high.X > low.X) == true
 		-- The mechanic is a toy in the room, not a flat button: no square round him. He lights up in his own shape instead
 		-- (HangarWalls' light on him, Alan 2026-12-18: "form-fitting ... wrapped around it"); the note and arrow still point.
-		Root:SetAttribute("MechanicCall", gui.Enabled and key == "pit" or Root:GetAttribute("LessonMechanic") or nil) -- (Flight School's last step lights him too)
-		frame.Visible = key ~= "pit"
+		Root:SetAttribute("MechanicCall", gui.Enabled and (key == "pit" or key == "gun") or Root:GetAttribute("LessonMechanic") or nil) -- (Flight School's last step lights him too)
+		frame.Visible = key ~= "pit" and key ~= "gun"
 		if not gui.Enabled then return end
 		local s = ScreenFit.scale(ScreenFit.NOTE)
 		local t = os.clock()
@@ -244,12 +254,13 @@ function FirstVisit.launched()
 	Root.RoundAction:FireServer("lessonDone", "tipDesk")
 end
 
--- Piece 5 (Alan 2026-12-02): one goal on screen in the first match, the main goal only: "Take a plane down", then "Finish the
--- match", a crayon tick slapped on as each is done (a match that ends first ticks "Finish the match"). A sticky note in
+-- Piece 5 (Alan 2026-12-02): one goal on screen in the first match, the main goal only: "Take a plane down", then "Win a new weapon!" with
+-- a bar that fills to its level and its picture at the end, once for each free weapon (Alan 2026-12-23), then "Finish the match"; a crayon tick slapped on as each is done (a match that ends first ticks "Finish the match"). A sticky note in
 -- the top left (ScreenFit.topLeft) while you're out of the desk in a running round, once the "how to steer" and "how to
 -- shoot" lines have gone (FirstVisit.teaching, set by MatchTips: one line at a time, Alan 2026-12-23).
-local GOALS = { "Take a plane down", "Finish the match" } -- (not "fold": a new player doesn't know our word yet)
+local GOALS = { "Take a plane down", "Win a new weapon!", "Finish the match" } -- (not "fold": a new player doesn't know our word yet)
 local GOAL_WORDS, GOAL_PAD, GOAL_TOP, GOAL_BOTTOM = 48, 44, 70, 40 -- at 1080p: letters, side margins, under the title, bottom
+local BAR = Vector2.new(470, 46) -- the weapon goal's bar, its picture over the end
 local TICK, HOLD = Vector2.new(56, 51), 2 -- the tick's size at 1080p; seconds it shows before the next goal (or the end)
 
 function FirstVisit.goal(getPlane)
@@ -266,6 +277,10 @@ function FirstVisit.goal(getPlane)
 	local words = PaperUI.blackOutline(PaperUI.loud(PaperUI.words(note, "Words", "", 0, 0, 10, 10, GOAL_WORDS)))
 	words.TextColor3 = Color3.new(1, 1, 1)
 	local tick = PaperUI.image(note, "Tick", Art.trainingboard.tick, 0, 0, 10, 10, -6)
+	local bar = ChanceBar.plain(note, "Bar", BAR.X, BAR.Y)
+	local barScale = Instance.new("UIScale")
+	barScale.Parent = bar
+	local winning, filled, picture -- the weapon the bar is for (Unlock.nextWeapon's item); how full it is drawn; its picture
 	local tickPop, notePop = Instance.new("UIScale"), Instance.new("UIScale")
 	tickPop.Parent, notePop.Parent = tick, note
 	-- Each goal's words measured once; the note fits them (each goal pops in on its own note).
@@ -293,8 +308,8 @@ function FirstVisit.goal(getPlane)
 	Root:WaitForChild("RoundView").OnClientEvent:Connect(function(view)
 		if type(view) ~= "table" then return end
 		-- The round ended with you in it (its short ENDING may not reach us): the match is finished.
-		if view.phase ~= "ACTIVE" and snapshot.phase == "ACTIVE" and step <= 2 and first and player:GetAttribute("InMatch") then
-			step, tickedAt = 2, nil
+		if view.phase ~= "ACTIVE" and snapshot.phase == "ACTIVE" and step <= #GOALS and first and player:GetAttribute("InMatch") then
+			step, tickedAt = #GOALS, nil
 			tickIt()
 		end
 		snapshot = view
@@ -302,9 +317,21 @@ function FirstVisit.goal(getPlane)
 
 	RunService.RenderStepped:Connect(function()
 		if tickedAt and os.clock() - tickedAt >= HOLD then
-			step, tickedAt, slide = step + 1, nil, 0
+			-- (a weapon won: the next one, while the next level has one)
+			step, tickedAt, slide, winning = if step == 2 and Unlock.nextWeapon() then 2 else step + 1, nil, 0, nil
 			if step > #GOALS then first = false end
 			shown = false -- (the next goal pops in)
+		end
+		local next = step == 2 and not tickedAt and Unlock.nextWeapon()
+		if step == 2 and not tickedAt then
+			if winning and (not next or next.item.part.id ~= winning.part.id) then tickIt()
+			elseif not next then step += 1
+			elseif not winning then
+				winning, filled = next.item, 0
+				if picture then picture:Destroy() end
+				picture = Unlock.view(bar, winning, BAR.X - 74, BAR.Y / 2 - 37, 74, 74)
+				picture.ZIndex = 7
+			end
 		end
 		local plane = getPlane()
 		local state = plane and plane.Parent and plane:GetAttribute("State")
@@ -322,8 +349,9 @@ function FirstVisit.goal(getPlane)
 		end
 		local s = ScreenFit.scale(ScreenFit.NOTE)
 		local measured = sizes[step] or Vector2.new(GOAL_WORDS * 8, GOAL_WORDS * 1.35)
-		local width = math.max(GOAL_PAD + measured.X + 16 + TICK.X + GOAL_PAD, (760 + 144) * 0.33) -- (no narrower than the slice's ends)
-		local size = Vector2.new(width, GOAL_TOP + measured.Y + GOAL_BOTTOM) * s
+		local barred = step == 2 and winning ~= nil
+		local width = math.max(GOAL_PAD + measured.X + 16 + TICK.X + GOAL_PAD, (760 + 144) * 0.33, barred and BAR.X + 2 * GOAL_PAD or 0) -- (no narrower than the slice's ends)
+		local size = Vector2.new(width, GOAL_TOP + measured.Y + (barred and BAR.Y + 18 or 0) + GOAL_BOTTOM) * s
 		note.Size, note.SliceScale = UDim2.fromOffset(size.X, size.Y), 0.33 * s
 		-- "Goal" left of the tape; the goal under it, centred; when the tick lands the words slide left to make room.
 		title.Position, title.Size, title.TextSize = UDim2.fromOffset(GOAL_PAD * s, 16 * s), UDim2.fromOffset(150 * s, 44 * s), math.floor(34 * s)
@@ -331,6 +359,12 @@ function FirstVisit.goal(getPlane)
 		slide += ((tickedAt and 1 or 0) - slide) * math.min(1, 12 / 60)
 		local left = (width - measured.X) / 2 - slide * (16 + TICK.X) / 2
 		words.Position, words.Size = UDim2.fromOffset(left * s, GOAL_TOP * s), UDim2.fromOffset(measured.X * s, measured.Y * s)
+		bar.Visible = barred
+		if barred then
+			filled += ((next and next.share or 1) * 100 - filled) * math.min(1, 6 / 60)
+			ChanceBar.set(bar, filled, "rare", "", true)
+			bar.Position, barScale.Scale = UDim2.fromOffset((width - BAR.X) / 2 * s, (GOAL_TOP + measured.Y + 12) * s), s
+		end
 		tick.Visible = tickedAt ~= nil
 		tick.Position = UDim2.fromOffset((left + measured.X + 16 + TICK.X / 2) * s, (GOAL_TOP + measured.Y / 2) * s)
 		tick.Size = UDim2.fromOffset(TICK.X * s, TICK.Y * s)

@@ -1,5 +1,6 @@
--- The unlock moment (docs/plan/UNLOCK-PLAN.md, Alan 2026-11-11). Leveling up in a match shows a small taped note with
--- confetti ("open Menu to see them"); opening the Menu with unlocks waiting plays the backpack: drag its zipper (right
+-- The unlock moment (docs/plan/UNLOCK-PLAN.md, Alan 2026-11-11). Leveling up in a match drops a small board from the top with what you
+-- unlocked (MatchNotices.unlock, Alan 2026-12-23), or the small taped note with confetti when it gave nothing or a new rank. A new free
+-- weapon can be put on the next time you are down (Unlock.prize: QuickLaunch, FirstVisit). Opening the Menu with unlocks waiting plays the backpack: drag its zipper (right
 -- to left), the things you unlocked pop out, each turning in 3D with Put it on / See it and Later. What's been opened
 -- is saved (profile.unlocksSeen, schema 8), so unopened unlocks pile up until the Menu is opened.
 local Players = game:GetService("Players")
@@ -15,6 +16,7 @@ local Ranks = require(Root.Shared.Ranks)
 local Catalog = require(Root.Shared.Catalog).new(require(Root.Generated.Catalog), require(Root.Generated.Gameplay))
 local Aircraft = require(Root.Shared.Aircraft)
 local PaperUI = require(script.Parent.PaperUI)
+local MatchNotices = require(script.Parent.MatchNotices)
 local ScreenFit = require(script.Parent.ScreenFit)
 local Audio = require(script.Parent.Audio)
 local Unlock = {}
@@ -36,6 +38,37 @@ local PATH = { {0.8452, 0.3731}, {0.8244, 0.3444}, {0.8049, 0.3138}, {0.7796, 0.
 
 function Unlock.levelOf(profile)
 	return (Economy.levelForXP(math.max(0, math.floor((profile and profile.xp or 0) * 1000)))) or 1
+end
+
+-- The newest free weapon you have but no loadout wears yet, with the plane it makes: { item, slot, loadout }; nil once put on, or
+-- once the backpack showed it. And the next one to win: { item, share } (how far its level is), nil when none comes next level.
+local mine, tookLevel -- the last save the server sent; the level of the last weapon put on from here
+function Unlock.prize()
+	if not mine or not mine.presets then return nil end
+	local level = Unlock.levelOf(mine)
+	if mine ~= Unlock.asked then
+		Unlock.asked, Unlock.answer = mine, nil
+		for _, item in Unlock.items(math.max(mine.unlocksSeen or level, 1), level) do
+			if item.kind == "weapons" and item.free and (not Unlock.answer or item.part.min_level > Unlock.answer.item.part.min_level) then
+				local worn = false
+				for _, preset in mine.presets do worn = worn or table.find(preset.loadout.weapon_mounts, item.part.id) ~= nil end
+				local slot = Players.LocalPlayer:GetAttribute("SelectedPreset") or 1
+				local loadout = not worn and mine.presets[slot] and Catalog:withWeapon(mine.presets[slot].loadout, item.part.id, mine.ownership, level)
+				Unlock.answer = loadout and { item = item, slot = slot, loadout = loadout } or nil
+			end
+		end
+	end
+	local answer = Unlock.answer
+	return answer and answer.item.part.min_level > (tookLevel or 0) and answer or nil
+end
+function Unlock.took(prize) tookLevel = prize.item.part.min_level end
+function Unlock.nextWeapon()
+	if not mine then return nil end
+	local level, into, needed = Economy.levelForXP(math.max(0, math.floor((mine.xp or 0) * 1000)))
+	for _, item in Unlock.items(level, level + 1) do
+		if item.kind == "weapons" and item.free then return { item = item, share = into / needed } end
+	end
+	return nil
 end
 
 -- Everything unlocked above level `from` up to `to`: free things first (the presets too), then by level and price.
@@ -637,13 +670,24 @@ function Unlock.start(api)
 		if t >= OPEN - 0.25 and not popped then popped = true; burst() end
 	end)
 
-	-- A level-up while playing shows the note (the backpack waits for the Menu).
+	-- A level-up while playing says so at once (the backpack waits for the Menu). The save comes every 3 s, and right after your own takedowns.
+	local function tell(newLevel, unlocked)
+		if #unlocked > 0 then MatchNotices.unlock(newLevel, unlocked[1], view) end
+		if #unlocked == 0 or Ranks.isRankUp(newLevel) then levelNote(newLevel, unlocked) end
+	end
+	Root:WaitForChild("CombatEvents").OnClientEvent:Connect(function(events)
+		for _, event in events do
+			if event.kind == "death" and event.killerId == tostring(player.UserId) and event.victimId ~= event.killerId then
+				task.delay(0.4, function() Root.RoundAction:FireServer("profile") end)
+			end
+		end
+	end)
 	local lastLevel
 	Root:WaitForChild("ProfileView").OnClientEvent:Connect(function(profile)
 		if type(profile) ~= "table" then return end
 		local now = Unlock.levelOf(profile)
-		if lastLevel and now > lastLevel and player:GetAttribute("InMatch") then levelNote(now, Unlock.items(lastLevel, now)) end
-		lastLevel = now
+		if lastLevel and now > lastLevel and player:GetAttribute("InMatch") then tell(now, Unlock.items(lastLevel, now)) end
+		mine, lastLevel = profile, now
 	end)
 
 	-- Studio test: while DevLevelUp is set, only its pretend level-up waits (your saved unlocks don't), and it isn't saved.
@@ -670,7 +714,7 @@ function Unlock.start(api)
 	if RunService:IsStudio() then
 		Root:GetAttributeChangedSignal("DevLevelUp"):Connect(function()
 			local n = Root:GetAttribute("DevLevelUp")
-			if type(n) == "number" and n > 1 then testList, testLevel = Unlock.items(n - 1, n), n; levelNote(n, testList) end
+			if type(n) == "number" and n > 1 then testList, testLevel = Unlock.items(n - 1, n), n; tell(n, testList) end
 		end)
 		Root:GetAttributeChangedSignal("DevUnlock"):Connect(function()
 			local n = Root:GetAttribute("DevUnlock")
@@ -678,7 +722,7 @@ function Unlock.start(api)
 		end)
 		Root:GetAttributeChangedSignal("DevLevelNote"):Connect(function()
 			local n = Root:GetAttribute("DevLevelNote")
-			if type(n) == "number" then levelNote(n, Unlock.items(n - 1, n)) end
+			if type(n) == "number" then tell(n, Unlock.items(n - 1, n)) end
 		end)
 	end
 end

@@ -3,7 +3,8 @@
 --   bounty: everyone sees who put how much on whom (his pick: torn black paper on red with a classic target mark);
 --   bountyBack: only who set it: the Paper is theirs again;
 --   challenge: the invitation (Accept / No, Y / N on a keyboard), that it is on, and how it ended; the winner may GLOAT or
---   say GOOD GAME, and the loser sees the winner's avatar do it.
+--   say GOOD GAME, and the loser sees the winner's avatar do it;
+--   unlock: what your new level just gave you (UnlockMoment; Alan 2026-12-23: "a small pop down ... but doesn't take up the whole field of view").
 -- The server's side: RoundRuntime (the events on CombatEvents).
 local Players = game:GetService("Players")
 local TweenService = game:GetService("TweenService")
@@ -40,7 +41,7 @@ local function busy()
 	local fold = player.PlayerGui:FindFirstChild("FoldCam")
 	return Root:GetAttribute("OverlayOpen") == true or Root:GetAttribute("Cutscene") == true or Root:GetAttribute("VoteOpen") == true
 		or Root:GetAttribute("NextRoundUp") == true or Root:GetAttribute("WinnersMoment") == true and not Root:GetAttribute("CardUp")
-		or fold ~= nil and fold.Enabled
+		or fold ~= nil and fold.Enabled or player.PlayerGui:FindFirstChild("TryPlanes") ~= nil -- (the presets' sheet)
 end
 MatchNotices.busy = busy
 
@@ -64,18 +65,22 @@ local function queue(patience, show)
 end
 
 -- A board slams down from 1.6 times its size; `at`: how far across the screen. leave(): crumples away.
-local function slam(name, width, kind, tab, at)
+local function slam(name, width, kind, tab, at, drop)
 	local board = MatchBoard.new(gui, name, width)
-	local u = unit()
+	local u = unit() * (drop and PaperUI.isPhone() and 0.76 or 1) -- (a phone's full-size board reached the plane)
 	board.paint(kind, tab)
 	local mine = workspace.Planes:FindFirstChild(tostring(player.UserId))
 	local desk = mine and mine:GetAttribute("State") == "DESK" -- a little right of the middle there: clear of the stats sheet
 	local phone = PaperUI.isPhone()
 	if at and phone then at -= 0.035 end -- (the bigger board lay on the report card's edge)
-	board.frame.Position = UDim2.new(at or desk and (phone and 0.62 or 0.54) or 0.5, 0, 0, ((phone and PHONE_TOP or TOP) + (tab and 40 or 0)) * u)
-	board.pop.Scale, board.frame.Visible = 1.6 * u, true
+	board.frame.Position = UDim2.new(at or desk and (phone and 0.62 or 0.54) or 0.5, 0, 0, ((phone and PHONE_TOP or TOP) + (tab and 40 or 0)) * unit())
+	board.pop.Scale, board.frame.Visible = drop and u or 1.6 * u, true
 	Root:SetAttribute("NoticeUp", true) -- (MatchTips waits: its tip lay under the board)
-	tween(board.pop, 0.13, { Scale = u }, Enum.EasingStyle.Quad, Enum.EasingDirection.In)
+	if drop then -- (comes down from over the screen's edge)
+		local to = board.frame.Position
+		board.frame.Position = to - UDim2.fromOffset(0, 420 * u)
+		tween(board.frame, 0.45, { Position = to }, Enum.EasingStyle.Back)
+	else tween(board.pop, 0.13, { Scale = u }, Enum.EasingStyle.Quad, Enum.EasingDirection.In) end
 	function board.leave()
 		Audio.play("chestPaper")
 		tween(board.pop, 0.28, { Scale = 0.1 * u }, Enum.EasingStyle.Back, Enum.EasingDirection.In)
@@ -260,6 +265,28 @@ local function said(event)
 	else view:Destroy() end
 	hold(4.5)
 	board.leave()
+end
+
+-- `item`: UnlockMoment.items' first (free things first); view: UnlockMoment.view.
+function MatchNotices.unlock(level, item, view)
+	queue(60, function()
+		local board = slam("Unlock", 540, "unlock", "LEVEL " .. level .. "!", nil, true)
+		Audio.play("ding")
+		local plate = PaperUI.image(board.frame, "Plate", Assets.shop.circlePale, 18, board.height / 2 - 61, 122, 122)
+		plate.ZIndex = 2
+		local picture, turn = view(board.frame, item, 26, board.height / 2 - 53, 106, 106)
+		picture.ZIndex = 3
+		turn(0.6)
+		local gun = item.kind == "weapons"
+		local what = item.kind == "class" and "New plane!" or gun and "New weapon!" or "New part!"
+		local how = item.kind == "class" and "Fly it: Hangar, then Presets." or item.free and "Put it on next time you're down." or "Buy it with Paper in the Hangar."
+		for i, row in { { what, 20, 38, 33, GOLD }, { item.part.name, 53, 54, 48 }, { how, 108, 34, 26 } } do
+			local label = board.say("Line" .. i, row[1], 146, row[2], 376, row[3], row[4], row[5])
+			PaperUI.fitWords(label, 376)
+		end
+		hold(4.5)
+		board.leave()
+	end)
 end
 
 local SHOW = {

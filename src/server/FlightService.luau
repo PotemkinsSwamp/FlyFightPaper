@@ -138,8 +138,7 @@ function Service.new()
   elseif action=="fresh" and p.model:GetAttribute("State")=="DESK" and not p.serviceBusy then self:destroy(p,{kind="fresh"},"fresh")
   -- Down (QuickLaunch; Alan 2026-12-22): "again" puts the same plane back in the air at once (Service:again), "hangar"
   -- brings the desk at once; neither sooner than quick_launch_after_seconds.
-  elseif (action=="again" or action=="hangar") and p.againFrom and p.model:GetAttribute("State")=="DESTROYED" then
-   p.asked,p.quick=true,action=="again";p.respawnAt=math.max(now,p.againFrom)
+  elseif action=="again" or action=="hangar" then self:sooner(p,action=="again")
   -- The fold cam (Service:watch) has nothing more to show: back to the desk after the usual wait, not the longer one.
   elseif action=="refold" and p.refoldAt and p.model:GetAttribute("State")=="DESTROYED" then
    p.respawnAt=math.min(p.respawnAt,math.max(workspace:GetServerTimeNow(),p.refoldAt))
@@ -374,6 +373,11 @@ function Service:replace(p)
 end
 -- Quick launch (Alan 2026-12-22, docs/plan/HITS-AND-UPRIGHT-PLAN.md 3): the same plane again, already flying at the end of
 -- its runway: no desk, no throw, no takeoff.
+function Service:sooner(p,again)
+ if not p.againFrom or p.model:GetAttribute("State")~="DESTROYED" then return false end
+ p.asked,p.quick=true,again;p.respawnAt=math.max(workspace:GetServerTimeNow(),p.againFrom)
+ return true
+end
 function Service:again(p)
  self:replace(p);p.quick=nil;self:fly(p)
  p.quickLaunches=(p.quickLaunches or 0)+1 -- (the match record)

@@ -63,6 +63,15 @@ function ChanceBar.set(holder, chance, tier, text, hide)
 	if holder.Percent.Text ~= number then holder.Percent.Text = number end
 end
 
+-- The bar alone, for something else to fill (ChanceBar.set), its end left to the caller: the first match's "Win a new weapon!" (FirstVisit).
+function ChanceBar.plain(parent, name, w, h)
+	local holder = Instance.new("Frame")
+	holder.Name, holder.Parent = name, parent
+	build(holder, w, h)
+	holder.Star:Destroy()
+	return holder
+end
+
 function ChanceBar.words(chest) return Looks.chanceName(chest.id) .. " chance" end
 
 -- Draws (or, with the Hangar's widgets, keeps up to date) the bar of `chest` at the player's `misses`; nil for a chest

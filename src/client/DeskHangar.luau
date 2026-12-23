@@ -34,6 +34,7 @@ local FriendsTag = require(script.Parent.FriendsTag)
 local InviteFriends = require(script.Parent.InviteFriends)
 local Report = require(script.Parent.Report)
 local ChestArtwork = require(script.Parent.ChestArtwork)
+local Unlock = require(script.Parent.UnlockMoment)
 local EconomyRules = require(Root.Shared.EconomyRules)
 local Friends = require(Root.Generated.Economy).friends
 local dress = require(script.Parent.TornPaper).dress
@@ -649,7 +650,7 @@ function DeskHangar.new(playerGui, api)
 			if S.locked then return end
 			choose(function()
 				Root:SetAttribute("HangarEdited", true)
-				require(script.Parent.MenuController).show("hangar", true, "customize", nil, nil, function() -- (its Back comes back to this sheet)
+				require(script.Parent.MenuController).show("hangar", true, "customize", Unlock.prize() and "weapons" or nil, nil, function() -- (a new weapon: on the weapons; its Back comes back to this sheet)
 					for _ = 1, 20 do
 						if cover.Visible then openSheet(); return end
 						task.wait(0.05)

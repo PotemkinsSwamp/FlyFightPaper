@@ -297,6 +297,28 @@ function Catalog:fitMounts(loadout)
 	return fitted
 end
 
+-- `loadout` with this weapon put on: in the mount and beside the guns that leave the plane fullest (the first of equals); nil when it
+-- can't go on. For "Put it on" (QuickLaunch): the player only says yes.
+function Catalog:withWeapon(loadout, id, ownership, level)
+	local best, most
+	for mount in loadout.weapon_mounts do
+		for keep = 0, 2 ^ #loadout.weapon_mounts - 1 do -- (which of the others stay)
+			local mounts, weight = {}, 0
+			for i, old in loadout.weapon_mounts do
+				mounts[i] = if i == mount then id elseif bit32.btest(keep, 2 ^ (i - 1)) then old else false
+				local weapon = mounts[i] and self.byId[mounts[i]]
+				weight += weapon and weapon.capacity or 0
+			end
+			if not most or weight > most then
+				local try = table.clone(loadout)
+				try.weapon_mounts = mounts
+				if self:validateLoadout(try, ownership, level) then best, most = try, weight end
+			end
+		end
+	end
+	return best
+end
+
 -- Free gear (Paper price 0) is yours from its level on, with nothing written to the save (Alan 2026-11-08: the
 -- first four weapons are free, everything after costs Paper).
 function Catalog:owns(ownership, id, level)

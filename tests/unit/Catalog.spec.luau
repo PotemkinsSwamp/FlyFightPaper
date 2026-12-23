@@ -331,6 +331,20 @@ function Suite.run()
 		for _, weapon in catalog.weapons do table.insert(order, weapon.id) end
 		expect(table.concat(order, " ") == "pellet popper staple thumbtack spitball rubber paperclip crayon eraser pencil", "weapon order changed: " .. table.concat(order, " "))
 	end)
+	check("'Put it on' puts each free weapon on the plane before it, legal and as full as it goes; not one you don't own", function()
+		local plane, guns = catalog:starterLoadout(), {}
+		for i, id in { "popper", "staple", "thumbtack" } do
+			local level = i + 1
+			plane = assert(catalog:withWeapon(plane, id, {}, level), id .. " can't go on")
+			expect(catalog:validateLoadout(plane, {}, level) == true and table.find(plane.weapon_mounts, id) ~= nil, id .. " not on")
+			local names = {}
+			for _, gun in plane.weapon_mounts do if gun then table.insert(names, gun) end end
+			table.sort(names)
+			table.insert(guns, table.concat(names, "+"))
+		end
+		expect(table.concat(guns, " ") == "pellet+popper popper+staple popper+thumbtack", table.concat(guns, " "))
+		expect(catalog:withWeapon(catalog:starterLoadout(), "popper", {}, 1) == nil and catalog:withWeapon(catalog:starterLoadout(), "spitball", {}, 50) == nil, "put on a weapon they don't have")
+	end)
 	return output
 end
 

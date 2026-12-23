@@ -1,5 +1,5 @@
--- "Try a different plane!" (Alan 2026-12-22, docs/plan/HITS-AND-UPRIGHT-PLAN.md 3): once, the first time a new player goes down with
--- nobody to watch, one sheet of paper over the empty screen: the three presets open from the start, each a photo in its own paint
+-- "Try a different plane!" (Alan 2026-12-22, docs/plan/HITS-AND-UPRIGHT-PLAN.md 3): once, from the second time a new player goes down
+-- (Alan 2026-12-23: the first is the chest's; the chest goes first whenever it is due) with nobody to watch, one sheet of paper over the empty screen: the three presets open from the start, each a photo in its own paint
 -- with one line and "Fly this", which puts you straight back up in it. Launch and Hangar stay under it and work at once (QuickLaunch
 -- opens and shuts it); the X closes it. It does the job of the mechanic's call (FirstVisit.owed): a player gets one or the other.
 -- The buy note's cream sheet and title strip, WearPicker's photos and torn labels. Studio: Dev > Rewards > "Try a plane".
@@ -34,8 +34,8 @@ local WHITE = Color3.new(1, 1, 1)
 local gui, upSince, board, pop -- the sheet while it is up
 function TryPlanes.up() return upSince and os.clock() - upSince end
 
-function TryPlanes.due()
-	return RunService:IsStudio() and workspace:GetAttribute("DevTryPlanes") == true or FirstVisit.owed()
+function TryPlanes.due(downs)
+	return RunService:IsStudio() and workspace:GetAttribute("DevTryPlanes") == true or downs > 1 and FirstVisit.owed()
 end
 
 local function torn(parent, name, paper, turn, x, y, w, h, tilt)
