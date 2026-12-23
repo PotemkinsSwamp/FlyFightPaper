@@ -92,6 +92,7 @@ more smooth to fly at the same time. So that's what we're going to do next."
    | Today | 7.95 ms | 11.8 ms |
    | Without the town's pieces, the other planes' looks and the signs | 5.08 ms | 7.1 ms |
 
+   **What the game's own work goes to there, roughly:** the other planes (pieces, skins, trails, moving guns) a third, the town and room a fifth, the HUD an eighth, signs, shots, kids and fans together an eighth, the rest Roblox's own.
    One at a time (each run wobbles by about half a ms): other planes' looks 1.4 ms, the town's and room's 17,000 pieces 1.2, our HUD 0.6, signs 0.4. Of our scripts' time nearly half is decoration (trails, moving weapon parts and skins, the seated kids, fans).
    About 1.7 ms of every row is the PC's own (handing over the picture, Studio's windows), so on a phone the share saved is bigger. **An estimate, not a promise:** the middle phone (38 frames) reaches 60, the slowest quarter (24) gets to somewhere from 43 to 55.
 
@@ -104,8 +105,11 @@ more smooth to fly at the same time. So that's what we're going to do next."
    **To build next (the game's code; nothing of it exists yet):**
    1. Load the copy only when it is needed, show it and hide the real pieces (their Decals too; collisions stay). Check in Play that hiding saves what taking out saved.
    2. When: under 50 frames in the first seconds of flying, or Roblox drawing less far than about 1,250 studs (the probe above). Back to the full look only with room to spare, never flipping back and forth. A player's own choice in our Settings wins.
-   3. Other planes: a stand-in, with an outline that is easy to see, while the real one is too far to be drawn; in light mode the full look only for the nearest few. Shots from far away: check the same.
-   4. Decoration rests in light mode: trails, moving weapon parts and skins, seated kids, fans, signs nobody can read.
+   3. **Other people's skins and trails always show up close, on every device (Alan's ruling, 2026-12-23):** "We can't remove seeing the skins ... that makes you want them", and full detail is for "only the things that you can
+      reasonably see, like them up close to you ... within a few hundred studs". So light mode goes by **distance, not by a number of planes**: within about 300 studs (Claude's number, to be tried) a plane has its full skin, trail and
+      moving parts, however many are there; further away it is the one-piece stand-in, in its skin's main colour (Claude's choice, so a skin still tells from afar), with an outline that is easy to see and a plain ribbon or no trail. If a close fight of many planes is still too slow,
+      something else gives way, not the skins. Menus, the hangar, the fold cam and the winners' scene keep everything. Shots from far away: check that they are drawn too.
+   4. Decoration rests in light mode: moving weapon parts of far planes, seated kids, fans, signs nobody can read. **His yes to this "gets simpler" plan, 2026-12-23.**
    5. The record: frames before and after, how far Roblox draws, which steps are on, and the coin flip.
 3. **The record** keeps the frame rate before and after each step, draw calls and the graphics card's time. For the first days a coin decides which slow devices get light mode.
 
