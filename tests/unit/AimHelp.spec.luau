@@ -73,7 +73,8 @@ function Spec.run()
   AimHelp.guide(Combat,m,5,"c",false,1,300,1,1); assert(m.on==5)
   assert(AimHelp.guide(Combat,m,6,nil,false,1,300,1,1)==0 and not m.on)
  end)
- test("a new player's guide starts far out, with a resting thumb, and never grabs the plane just pushed away from",function()
+ test("a guide that works with a resting thumb (touch_guide_idle, unused today) never grabs the plane just pushed away from",function()
+  local New=table.clone(New) New.touch_guide_idle,New.touch_guide_cone_deg,New.touch_guide_keep_deg=1,25,32
   local m={} AimHelp.guide(New,m,0,"a",false,20,300,0,-1)
   assert(AimHelp.guide(New,m,EASE,"a",false,20,300,0,-1)==1)
   assert(AimHelp.guide(New,m,1,"a",false,5,300,1,-1,true)==0,"pushing away always wins")
@@ -87,7 +88,7 @@ function Spec.run()
   local full,none=Combat.easy_aim_full,Combat.easy_aim_none
   assert(AimHelp.easy(Combat,0)==1 and AimHelp.easy(Combat,full)==1 and AimHelp.easy(Combat,none)==0 and AimHelp.easy(Combat,999)==0)
   assert(math.abs(AimHelp.easy(Combat,(full+none)/2)-.5)<1e-9)
-  assert(AimHelp.eased(Combat,0)==Combat and New.touch_guide_cone_deg==Combat.easy_guide_cone_deg and New.touch_guide_idle==1)
+  assert(AimHelp.eased(Combat,0)==Combat and New.touch_guide_cone_deg==Combat.easy_guide_cone_deg and New.touch_guide_idle==0)
   local half=AimHelp.eased(Combat,.5); assert(math.abs(half.touch_guide_cone_deg-(Combat.easy_guide_cone_deg+Combat.touch_guide_cone_deg)/2)<1e-9)
   assert(half.touch_gun_assist_deg==Combat.touch_gun_assist_deg,"the shots' bend stays")
  end)
@@ -209,16 +210,18 @@ function Spec.run()
   assert(n1<=n0+.001,"a still thumb gets no help")
   assert(s1>=c1*1.4,"steering well should pay")
  end)
- test("a new player's guide: a resting thumb hits, a clumsy one more, and a mouse gets a little",function()
+ -- (Alan 2026-12-23, after the strong one: "you're not even playing ... it aims for you and shoots for you"; "a balance between what we had before and what we have now")
+ test("a new player's guide: a resting thumb gets nothing, a clumsy one that steers about twice everybody's, and a mouse a little",function()
   Rules=New
   local still={delay=.2,gain=0,wobble=0,top=Flight.touch_stick_deg_per_s,touch=true}
   local clumsy={delay=.35,gain=4,wobble=45,top=Flight.touch_stick_deg_per_s,touch=true}
   local n,c=average(still,true),average(clumsy,true)
   Rules=Combat
+  local n0,c0=average(still,false),average(clumsy,true)
   local hand={delay=.25,gain=6,wobble=30,top=400}
   local m0=average(hand,false); hand.easy=1; local m1=average(hand,false)
   print(string.format("Easy aim chase, shots landing: still thumb %d%%, clumsy thumb %d%%, new mouse %d%% -> %d%%",n*100,c*100,m0*100,m1*100))
-  assert(n>=.5 and c>=.5 and m1>m0 and m1<m0*2.5)
+  assert(n<=n0+.001 and c>=c0*1.8 and c<=.55 and m1>m0 and m1<m0*2.5)
  end)
  test("a pilot pushing hard away from the plane gets away about as fast as with no guide: never a lock",function()
   local thumb={delay=.2,gain=8,wobble=15,top=Flight.touch_stick_deg_per_s,touch=true}

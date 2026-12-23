@@ -295,7 +295,8 @@ function Service:build(p)
  p.checkAt=workspace:GetServerTimeNow();p.regionClock=0;p.protectionRemaining=Desk.protected_seconds_per_life;p.outOfHangar=0;p.spawnProtectionUntil=0;p.outSince=nil;p.lastCFrame=body.CFrame
  p.launchAt=nil;p.respawnAt=nil;p.hasLaunched=false;p.serviceBusy=false;p.serviceHome=p.hangar
  local utility=p.loadout.utility and self.catalog:get(p.loadout.utility)
- p.boostHeld=false;model:SetAttribute("BoostMax",utility and utility.boost_seconds or 0);model:SetAttribute("Boost",utility and utility.boost_seconds or 0);model:SetAttribute("BoostSpeedFactor",1)
+ p.boostHeld,p.brakeHeld=false,false -- (a brake held while going down stayed on for the next plane: "BRAKE" shown, Lift draining, no braking; Alan 2026-12-23)
+ model:SetAttribute("BoostMax",utility and utility.boost_seconds or 0);model:SetAttribute("Boost",utility and utility.boost_seconds or 0);model:SetAttribute("BoostSpeedFactor",1)
  p.asked,p.againFrom,p.seenPos=nil,nil,nil
  if not p.quick then p.padKey="desk:"..p.seat;self.padReservations[p.padKey]=p.id end
  if self.onSpawn then self.onSpawn(p) end

@@ -14,6 +14,9 @@ end
 
 function Spec.run()
 	local result, test = Suite.new()
+	test("the plain room for graphics set by hand to the middle or lower, never on Automatic", function()
+		assert(not Light.short(0) and Light.short(1) and Light.short(5) and Light.short(6) and not Light.short(7) and not Light.short(10))
+	end)
 	test("light mode starts off", function() assert(not Light.on() and InView.reach == math.huge) end)
 	test("it goes on for a slow device, not for a stutter", function()
 		local steady, stutter, phone = table.create(120, 1 / 60), table.create(120, 1 / 60), table.create(60, 1 / 30)

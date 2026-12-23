@@ -271,10 +271,17 @@ function Spec.run()
 		assert(Schema.validate(p,catalog))
 	end)
 	test("auto-fire, speed match, the aim guide, the launch throw and the react menu are on for new profiles, optional for older saves and only true or false",function()
-		for _,key in ipairs({"autoFire","speedMatch","aimGuide","launchThrow","reactMenu","stayUpright"}) do
+		for _,key in ipairs({"autoFire","speedMatch","aimGuide","launchThrow","reactMenu"}) do
 			local p=fresh(); assert(p.settings[key]==true and Schema.validate(p,catalog))
 			p.settings[key]=false; assert(Schema.validate(p,catalog))
 			p.settings[key]=nil; assert(Schema.validate(p,catalog))
+			p.settings[key]="on"; assert(not Schema.validate(p,catalog))
+		end
+	end)
+	test("staying upright and auto-fire: not in a new save (on, and off), then only true or false",function()
+		for _,key in ipairs({"stayUpright","autoShoot"}) do
+			local p=fresh(); assert(p.settings[key]==nil and Schema.validate(p,catalog))
+			for _,value in {true,false} do p.settings[key]=value; assert(Schema.validate(p,catalog)) end
 			p.settings[key]="on"; assert(not Schema.validate(p,catalog))
 		end
 	end)

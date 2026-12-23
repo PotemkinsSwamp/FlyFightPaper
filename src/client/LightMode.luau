@@ -10,6 +10,9 @@
 --   able to see their trails and their skin"). Further off its drawn parts are taken out and one uploaded shape flies in its place, in
 --   the skin's main colour, wearing the outline: Roblox draws that from 1,000 studs and more even at its lowest level, a real plane to 500.
 --  Decoration further off than REST stands still (InView.reach).
+-- The room alone, for whoever set Roblox's graphics by hand to about the middle or lower (Alan 2026-12-23: "half of the world's not going to
+-- be rendered in"): Roblox then stops drawing what is 1,500 studs off, and the room is 2,000 across. The copy is drawn whole from anywhere.
+-- Shadows, planes and trails stay as they are. On Automatic the level can't be read, so nothing changes there.
 -- Others read Root's LightMode and a plane's Far (both set on this client only).
 local AssetService = game:GetService("AssetService")
 local CollectionService = game:GetService("CollectionService")
@@ -43,6 +46,7 @@ local byHand = false -- the Dev button decided: the game no longer does
 local held = false -- slow, but in the half that goes without
 local seen = { [false] = { frames = 0, secs = 0, worst = 0 }, [true] = { frames = 0, secs = 0, worst = 0 } } -- flying: before it was found slow, and after (light mode on, or held)
 local on = false -- light mode is wanted
+local short = false -- the player's own graphics setting doesn't draw the whole room: the copy, without the rest of light mode
 local ending = false -- the winners' scene is up
 local copy, board -- the copy's folder, and the leaderboard's far writing in it
 local shown = false -- the copy stands in for the room now
@@ -64,6 +68,11 @@ function Light.slow(times)
 	table.sort(sorted)
 	return #sorted > 0 and sorted[(#sorted + 1) // 2] > SLOW
 end
+
+-- Does Roblox stop drawing before the far wall at this SavedQualityLevel (0 Automatic, 1 to 10 by hand)? Measured in Studio 2026-12-23: its inner
+-- levels up to 12 of 21 draw 1,500 studs, 13 over 2,100, 14 and up everything.
+-- ponytail: the slider's 6 is taken as inner level 12 or 13; ask for the drawing distance instead if Roblox ever tells it.
+function Light.short(level) return level >= 1 and level <= 6 end
 
 -- Is a plane (or what turns plain at `near` studs) this far off drawn plain? `was`: it already is.
 function Light.far(distance, was, near) return distance > (near or NEAR) + (if was then 0 else SLACK) end
@@ -178,7 +187,7 @@ local function sweep(list, each, still)
 	end
 	return true
 end
-local function wanted() return on and not ending end
+local function wanted() return (on or short) and not ending end
 local function sign(gui)
 	if not gui:IsA("SurfaceGui") then return end
 	if string.match(gui.Name, "^TopPilots") then table.insert(boards, gui)
@@ -336,7 +345,7 @@ local function sense()
 		table.clear(times); sum = 0
 		if slow < WINDOWS then return end
 		slow = 0
-		if Light.without(Players.LocalPlayer.UserId, ServiceRules.testing(RunService:IsStudio(), game.GameId)) then held = true else Light.set(true) end
+		if not short and Light.without(Players.LocalPlayer.UserId, ServiceRules.testing(RunService:IsStudio(), game.GameId)) then held = true else Light.set(true) end
 	end)
 end
 
@@ -344,13 +353,23 @@ function Light.start()
 	sense()
 	folder = Instance.new("Folder")
 	folder.Name, folder.Parent = "FarPlanes", workspace
-	RunService.RenderStepped:Connect(function() if on then step() end end)
+	RunService.RenderStepped:Connect(function() if on or shown then step() end end)
 	workspace:WaitForChild("Planes").ChildRemoved:Connect(Light.whole)
 	local player = Players.LocalPlayer -- (the Dev button; a Studio test sets it too)
 	player:GetAttributeChangedSignal("DevLight"):Connect(function()
 		byHand, held = player:GetAttribute("DevLight") ~= nil, false
 		Light.set(player:GetAttribute("DevLight") == true)
 	end)
+	-- The graphics set by hand (Studio: the player attribute DevGraphics stands in for the slider).
+	local options = UserSettings():GetService("UserGameSettings")
+	local function look()
+		local level = RunService:IsStudio() and player:GetAttribute("DevGraphics") or options.SavedQualityLevel.Value
+		short = Light.short(level) and player:GetAttribute("ClassroomLoaded") == true
+		task.spawn(room)
+	end
+	options:GetPropertyChangedSignal("SavedQualityLevel"):Connect(look)
+	for _, name in { "ClassroomLoaded", "DevGraphics" } do player:GetAttributeChangedSignal(name):Connect(look) end
+	look()
 	-- Pieces that arrive late.
 	local function late(d) if shown and d:IsA("BasePart") then hidePiece(d) end end
 	for _, name in { "CityToys", "ClassroomDecor", "Ducts", "Schoolyard" } do

@@ -1393,16 +1393,11 @@ function HangarWalls.new(playerGui, api)
 					end
 					if mine then
 						waitingMarks(room, visible)
-						-- A first visit's desk: nothing written on the walls, only "Tap your plane to fly!" (FirstVisit).
-						local bare = Root:GetAttribute("FirstDesk") == true
-						if bare or room.bare then
-							room.bare = bare
-							for _, list in { room.guis, room.slips } do for _, g in list do if g:IsA("SurfaceGui") then g.Enabled = not bare end end end
-						end
 					end
 					if room.words then
 						local hurt = (model:GetAttribute("Health") or full) < (model:GetAttribute("MaxHealth") or full) - 0.5
-						local line = say(hurt and HURT or LINES[math.floor(os.clock() / WORDS_EVERY) % #LINES + 1])
+						-- (a first visit's desk: a tap anywhere flies, his sign too)
+						local line = say(Root:GetAttribute("FirstDesk") and mine and "Good luck,\npilot!" or hurt and HURT or LINES[math.floor(os.clock() / WORDS_EVERY) % #LINES + 1])
 						if UserInputService.PreferredInput == Enum.PreferredInput.Gamepad then line = line:gsub("Click me", "Press Y") end -- (a controller can't tap him: DeskHangar)
 						room.words.Text = line
 					end

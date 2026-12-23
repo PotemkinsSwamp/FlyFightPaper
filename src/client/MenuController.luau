@@ -121,7 +121,13 @@ function Menu.start()
  -- Settings is an overlay (Alan 2026-12-14): X goes back to the screen it was opened over (the main menu, the pause
  -- clipboard, or the pause clipboard over the Hangar).
  local settingsScreen=SettingsScreen.new(gui.Parent,{
-  save=function(settings)action:FireServer("settings",settings);Options.apply(settings)end,
+  save=function(settings)
+   -- The two newest settings are saved only when they aren't the usual, so a server of the version before can still read the save.
+   local kept=table.clone(settings)
+   if kept.stayUpright then kept.stayUpright=nil end
+   if not kept.autoShoot then kept.autoShoot=nil end
+   action:FireServer("settings",kept);Options.apply(settings)
+  end,
   back=function()state.screen="home";render()end,
   -- The touch buttons are being dragged: no menu shows (render), and what was up comes back after, the one behind too.
   moving=function(on)

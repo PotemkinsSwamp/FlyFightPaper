@@ -301,10 +301,10 @@ fake-pilot test there, not yet tried on a phone):** a wider gun assist that fade
 the stick sweeps it over an enemy's ring, unless the stick is leaving it. The plane itself always turns at full speed.
 The nose dot turns yellow (and the ring fills faintly) when the shots land only thanks to that help.
 **Easier aim for new players (built 2026-12-23, [decision](../decisions/2026-12-23-easier-aim-that-eases-off.md), [plan and numbers](../plan/EASY-AIM-PLAN.md);
-played by script in Studio, not yet by Alan).** The server puts `EasyAim` on the player: 1 up to 15 takedowns of their own, then evenly down to 0 at 50
+phones made weaker the same day after Alan's match).** The server puts `EasyAim` on the player: 1 up to 15 takedowns of their own, then evenly down to 0 at 50
 (`Runtime:countTakedowns`, `AimHelp.easy`); each device blends its help by it.
-- **Phones and tablets:** the guide below with stronger numbers (`easy_guide_*`, `AimHelp.eased`): it starts 25 degrees away, follows fully, pulls twice as hard and works with a
-  thumb that only rests on the stick. Only a firm push away (`away_push` 0.6) stops it, and it doesn't take back the plane just left until the thumb goes to it.
+- **Phones and tablets:** the guide below with stronger numbers (`easy_guide_*`, `AimHelp.eased`): it starts 18 degrees away (10), follows 85% (70) and pulls half as hard again. Like
+  everybody's it needs a thumb that steers: one that only rests gets nothing (it did for a day: Alan, "way too strong").
 - **PC:** near a plane or its ring (7 degrees), while the hand moves and not away, a share of the hand's own move is added toward the ring and the aim goes partly along with it
   (`AimHelp.mouse`, `mouse_guide_*`); a still mouse is never moved. Settings > Controls "Aim help" (the phone's "Aim guide" setting).
 - **For everybody:** the marked plane and the guide go by the plane or its ring, whichever is nearer the aim, and the hook (below) is on.
@@ -357,8 +357,8 @@ standings" (gone while it is open) and takes the tap too (real clicks on the pap
 a round is on, not over the fold cam; the notes stack under it; letters about 15 points on a phone). A one-time match tip
 says it once (`tipStandings`). Seconds it stays open are counted as the screen "standings".
 **Phone auto-fire (Alan 2026-10-28, built 2026-10-29):** on a touch screen FIRE (weapon 1) shoots by itself while its
-ring is red or yellow (the shots land), on by default, with an Auto-fire switch in Settings (touch screens only;
-`settings.autoFire`, missing = on). The 2 weapon fires on the press and again as each shot is ready while held.
+ring is red or yellow (the shots land), if Settings' Auto-fire is on (touch screens only; **off since 2026-12-23**, Alan: "people can enable it if they want";
+`settings.autoShoot`, missing = off; the old `autoFire` is read no more). The 2 weapon fires on the press and again as each shot is ready while held.
 `FlightHUD` sets `onTarget`, `CombatController` fires. The guide only pulls with a thumb on the stick, so phones get a
 thumb tip (`tipThumb`) and, with two weapon types, the switch's tip (`tipLock1` to `tipLock3`, [tutorial](tutorial.md)). **The faster gun on FIRE (phones, Alan 2026-12-14):** the big FIRE button
 fires whichever weapon type has more shots a second (`CombatRules.shotsPerSecond`: one over the time between shots, a

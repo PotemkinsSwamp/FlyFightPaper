@@ -53,6 +53,8 @@ Alan wants the bend left alone, so this is only the fallback if the guide isn't 
 - Roblox put an [aim assist](https://devforum.roblox.com/t/get-aim-assist-in-studio-templates-or-add-it-to-your-experience/4082644) in its own shooter templates. It turns the camera, so it doesn't fit our flying ([why](PHONE-AIM-GUIDE-PLAN.md)).
 - Studies of shooters: help that players barely notice is welcomed, help that grabs the aim isn't ([our research](../research/TOUCH-AIM-RESEARCH-2026-10-23.md)).
 
+**The phone half was too strong and was halved the same day** ([what and why](../decisions/2026-12-23-easier-aim-that-eases-off.md)); points 2 and the table below are the first version's.
+
 ## What it does in Studio Play (2026-12-23, scripted hands, one plane weaving 220 studs ahead)
 | | Time the nose is within 3 degrees of the ring |
 |---|---|

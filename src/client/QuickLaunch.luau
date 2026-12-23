@@ -1,7 +1,7 @@
 -- Down, and straight back up (Alan 2026-12-22: "You were in and out in seconds"; docs/plan/HITS-AND-UPRIGHT-PLAN.md 3).
 -- About a second after your plane goes down, folded or crashed, two buttons stand at the bottom middle: Launch (Space) puts
 -- the same plane back in the air at once, Hangar brings your desk. Nothing pressed: the desk, as ever (4 s, 10 s on the
--- fold cam). In a first match there is only Launch, bigger; in the next two Hangar wears a "More planes" tag.
+-- fold cam). In the first three matches Hangar wears a "More planes" tag.
 -- The server says when (`LaunchFrom` on the plane: FlightService) and does both. The fold cam keeps its name line and its
 -- small buttons clear of them (`Quick.size`).
 local Players = game:GetService("Players")
@@ -17,10 +17,10 @@ local BOTTOM, GAP = 14, 22 -- the row's place above the screen's edge, and betwe
 local POP, DEAF = 0.18, 0.15 -- seconds: their pop-in; taps this soon after don't count (a thumb was still on its way)
 local AGAIN = 2 -- seconds without an answer after a press: the buttons come back
 local TAGGED = 3 -- "More planes" while a save has finished fewer matches than this
--- 1080p sizes: Launch, Hangar (the strips' own shape), and Launch alone; a phone's are bigger to be 44 points tall and more.
+-- 1080p sizes: Launch and Hangar (the strips' own shape); a phone's are bigger to be 44 points tall and more.
 local SIZES = {
-	pc = { launch = Vector2.new(380, 99), hangar = Vector2.new(280, 73), alone = Vector2.new(480, 125) },
-	phone = { launch = Vector2.new(480, 125), hangar = Vector2.new(400, 104), alone = Vector2.new(600, 156) },
+	pc = { launch = Vector2.new(380, 99), hangar = Vector2.new(280, 73) },
+	phone = { launch = Vector2.new(480, 125), hangar = Vector2.new(400, 104) },
 }
 local PLATE, CHARCOAL = 313 / 90, Color3.fromRGB(58, 54, 52) -- the tags: the fold cam's plate
 
@@ -30,11 +30,9 @@ Quick.busy = function() return false end -- the fold cam sets it: a buy note or 
 Quick.instead = function() return false end -- MenuController: something comes in their place this once (the welcome chest)
 
 local player = Players.LocalPlayer
-local function first() return player:GetAttribute("NewPilot") == true end
 -- The row's width and height in 1080p sizes, for this screen.
 function Quick.size()
 	local s = SIZES[PaperUI.isPhone() and "phone" or "pc"]
-	if first() then return s.alone.X, s.alone.Y end
 	return s.launch.X + GAP + s.hangar.X, s.launch.Y
 end
 
@@ -66,7 +64,7 @@ function Quick.start(getPlane)
 		if taken or not since then return end
 		local key = input.KeyCode
 		if key == Enum.KeyCode.Space or key == Enum.KeyCode.Return or key == Enum.KeyCode.ButtonA then press("again")
-		elseif key == Enum.KeyCode.ButtonB and not first() then press("hangar") end
+		elseif key == Enum.KeyCode.ButtonB then press("hangar") end
 	end)
 
 	-- A small charcoal plate over a button's outer top corner (`x`), clear of the other button and of the fold cam's name.
@@ -80,8 +78,8 @@ function Quick.start(getPlane)
 	end
 	local drawn
 	local function draw()
-		local phone, alone, keys = PaperUI.isPhone(), first(), Input.PreferredInput == Enum.PreferredInput.KeyboardAndMouse
-		local key = table.concat({ tostring(phone), tostring(alone), tostring(keys), tostring(matches < TAGGED) }, " ")
+		local phone, keys = PaperUI.isPhone(), Input.PreferredInput == Enum.PreferredInput.KeyboardAndMouse
+		local key = table.concat({ tostring(phone), tostring(keys), tostring(matches < TAGGED) }, " ")
 		if key == drawn then return end
 		drawn = key
 		for _, child in row:GetChildren() do if child:IsA("GuiObject") then child:Destroy() end end
@@ -89,10 +87,9 @@ function Quick.start(getPlane)
 		local w, h = Quick.size()
 		row.Size = UDim2.fromOffset(w, h)
 		-- (the main menu's colours: yellow flies, blue is the Hangar)
-		local size = alone and s.alone or s.launch
+		local size = s.launch
 		local launch = PaperUI.button(row, "Launch", Assets.mainmenu.strip.yellow, "Launch", w - size.X, 0, size.X, size.Y, -1, function() press("again") end, math.round(size.Y * 0.6))
 		if keys then tag(launch, "Space", size.X - 130, 150, 3) end
-		if alone then return end
 		local hangar = PaperUI.button(row, "Hangar", Assets.mainmenu.strip.blue, "Hangar", 0, (h - s.hangar.Y) / 2, s.hangar.X, s.hangar.Y, 1, function() press("hangar") end, math.round(s.hangar.Y * 0.6))
 		if matches < TAGGED then tag(hangar, "More planes", -30, phone and 260 or 200, -3) end
 	end

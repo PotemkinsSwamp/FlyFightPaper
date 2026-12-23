@@ -1,0 +1,18 @@
+# The six builds: phone aim way too strong, a blank hangar, half the room missing on middle graphics
+
+**When:** 2026-12-23, FFP Test's code, as a brand-new player: PC in Studio first, then a phone.
+**Who:** Alan.
+
+## What he said, and what it was
+| He said | Cause | Now |
+|---|---|---|
+| Phone aim "insanely way too strong ... It aims for them, it drives for them"; auto-fire should be off, for people to switch on | With nobody steering, a new player's shots landed 99% of the time in the chase test: the guide worked with a resting thumb, and auto-fire shot | A resting thumb gets nothing again (7%); a clumsy thumb that steers 45% (20% before, 80% today). Auto-fire off for everybody until switched on |
+| "why is everything blank? In the hangar ... no reason" | Claude hid the boards' words on a first desk, on purpose | They show; the mechanic's sign says "Good luck, pilot!", because a tap anywhere flies there |
+| Graphics by hand at about half: "couldn't see the walls and everything" | Roblox then draws only 1,500 studs; the room is 2,000 across | The room's uploaded copy, which is drawn whole, stands in (`LightMode`, "short") |
+| "my break got stuck. It just kept saying break" | Held while going down, the brake stayed on for the next plane on the server: the word, and Lift draining twice as fast, no braking | Let go with each new plane |
+| "no button for taking you back to your hangar" | Left out in a first match, by Claude's choice | Hangar beside Launch from the first match on |
+| No pop-up about the presets | Agreed 2026-12-22, not built: Claude left it out of the six builds | Next |
+| Tearing paper and the new hit sounds missing | Agreed, not built: he picks the sounds by ear, and the torn pieces are new uploads | After the pop-up |
+| PC aim: "That's pretty good"; self-righting: "good" | | As it is |
+
+Back to [playtests](README.md)
