@@ -102,13 +102,27 @@ more smooth to fly at the same time. So that's what we're going to do next."
    ([picture](../../.planning/light-town-uploaded.jpg)). The globe, the books and the desks are fixed, a green hedge stands outside the windows, and the board has a far version of its writing with plain marks for names and numbers
    (`tools/light_board.py`), its own piece, to be hidden while the real writing shows. The stand-in plane is among the 22.
 
-   **Steps 1, 3 and 4 below are built (2026-12-23, night), on the git branch `light-mode`, not on `main`: off by default, switched by Dev > Room > "Light mode", never run in Play, so nothing here is measured.** Seen in Edit:
+   **Steps 1, 3 and 4 below are built (2026-12-23, night), on the git branch `light-mode`, not on `main`: off by default, switched by Dev > Room > "Light mode".** Seen in Edit:
    the switch shows the whole room and hides 23,251 real pieces and pictures (about 0.1 s on Alan's PC at once, so it is spread over frames). Moving eleven far stand-ins costs nothing measurable.
    - **Desks (Claude's choice):** in the first upload the desks are baked into the town, so the launch throw's hangar doors would open inside a closed plain hangar. New: every desk is its own piece, the real one within 400 studs, the plain one beyond
-     ([both, from 400 studs](../../.planning/light-desk-near-far.jpg)). It needs 15 new free uploads (7 town, 6 room, 2 desk shapes), Alan's go; the pictures, posters, board and stand-in plane stay as uploaded.
+     ([both, from 400 studs](../../.planning/light-desk-near-far.jpg)). Uploaded with Alan's go the same night (15 free shapes: 7 town, 6 room, 2 desks), in the branch's config; pictures, posters, board and stand-in plane as before.
    - **Shots from far away: nothing built.** An ordinary shot's streak is half a stud wide, so about a pixel or less past 500 studs, and Roblox draws it from there on. The big ones (a Mythical's shot, the pencil rocket) not checked.
    - Each skin's far colour is in the config, picked from its own picture; a new skin needs its row (a unit test says so).
    - The winners' scene gets the real room back; far planes have no trail; light mode flies on our Low graphics and leaves the player's setting alone.
+
+   **Measured in Play (2026-12-23, FFP Test in Studio, Alan's PC, Roblox's lowest level, 11 bots, my plane on autopilot; `.planning/engine-research/light-play.lua`):**
+
+   | | Middle frame | Average | Slowest 5% over | Draw calls |
+   |---|---:|---:|---:|---:|
+   | Light mode off | 6.96 ms | 7.51 | 12.0 | 385 |
+   | On | 4.23 | 5.59 (with the switching itself; 4.53 when steady) | 6.3 | 104 |
+   | On, the hidden pieces taken out too | 4.43 | 4.81 | 7.4 | 101 |
+
+   So the middle frame is 39% shorter, and hiding saves as much as taking out. **Nearly every plane was far away in that run (0.1 near): a close fight of many planes is not measured.** Every plane near the camera was whole and in one piece.
+   **Alan, watching it: "there is HUGE frame drops everytime it has to load something in".** He was right, two causes, both fixed on the branch the same night, **not yet seen in a Play**:
+   - *The switch itself* (my test flipped it every few seconds): off froze the picture for 177 ms, on was rough for 0.4 s. Now a small share of every frame: worst frame 7 to 11 ms in Edit.
+   - *A plane becoming whole again:* one frame of 11 ms on average, 27 at most, against 4.5. Its big trail was thrown away and built anew: volcano 27 ms, dragon 16, spray paint 13, measured one by one in Edit. Now it waits out of the world and starts afresh:
+     all 18 kinds come back with a worst frame of 6 to 8 ms. **The live game (2428) has the same stutter for everybody, at every take-off of a plane with a big trail;** the branch fixes that too.
 
    **To build (1, 3 and 4 as above; 2 and 5 not begun):**
    1. Load the copy only when it is needed, show it and hide the real pieces (their Decals too; collisions stay). Check in Play that hiding saves what taking out saved.
