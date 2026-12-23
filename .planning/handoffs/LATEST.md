@@ -20,8 +20,8 @@ Previous (marketing): [TikTok and Moments read, creators picked](handoff-2026-12
 
 [First Fold trails saved](handoff-2026-12-09-1629-trails-lane-first-fold-saved.md). Cloud version 1623 includes Dragon gold and ash, unpublished. Next check ordinary equipment with two players.
 
-★ START HERE (beta): [the new first minute is built and tested in Studio; quick launch next](handoff-2026-12-23-0534-beta-lane-first-minute-built-quick-launch-next.md). Next: builds 2 to 6 in order. Holds: publishing, uploads, saves, money, ads, account or page changes.
-Previous (beta): [light mode and the lighter trails are live; the new first minute is agreed](handoff-2026-12-23-0515-beta-lane-light-mode-live-new-first-minute-build-next.md)
+★ START HERE (beta): [quick launch and the new first minute are built and tested in Studio; easier aim next](handoff-2026-12-23-0546-beta-lane-quick-launch-built-easier-aim-next.md). Next: builds 3 to 6 in order. Holds: publishing, uploads, saves, money, ads, account or page changes.
+Previous (beta): [the new first minute is built and tested in Studio; quick launch next](handoff-2026-12-23-0534-beta-lane-first-minute-built-quick-launch-next.md)
 
 
 
