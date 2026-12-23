@@ -20,8 +20,8 @@ Previous (marketing): [TikTok and Moments read, creators picked](handoff-2026-12
 
 [First Fold trails saved](handoff-2026-12-09-1629-trails-lane-first-fold-saved.md). Cloud version 1623 includes Dragon gold and ash, unpublished. Next check ordinary equipment with two players.
 
-★ START HERE (beta): [slow phones: light mode is half built on the branch `light-mode`; two freezes and a close fight to measure](handoff-2026-12-23-0210-beta-lane-light-mode-half-built-on-a-branch-measure-next.md). Next: one short Play on a quiet PC with his go. Holds: each Play while he is at the PC, recordings, uploads, publish, place saves, account, page, money, ads.
-Previous (beta): [the plain room is uploaded; the code that switches it on is next](handoff-2026-12-23-0125-beta-lane-slow-phones-plain-room-uploaded-code-next.md)
+★ START HERE (beta): [slow phones: a close fight's cost is its trails; Doodle Line is a quarter of the price and looks the same](handoff-2026-12-23-0245-beta-lane-close-fight-measured-doodle-line-lighter-rocket-smoke-next.md). Next: Rocket Smoke the same way, on the branch `light-mode`; no Play needed. Holds: each Play while he is at the PC, recordings, uploads, publish, place saves, account, page, money, ads.
+Previous (beta): [light mode is half built on the branch `light-mode`](handoff-2026-12-23-0210-beta-lane-light-mode-half-built-on-a-branch-measure-next.md)
 
 
 

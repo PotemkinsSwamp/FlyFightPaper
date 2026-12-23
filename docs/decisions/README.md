@@ -8,7 +8,7 @@ Claude's own smaller calls waiting for Alan's review live in [STATE](../../state
 
 - [2026-12-23 The ad, the icon and the page show what a new player sees in the first match, not the rare skins](2026-12-23-pictures-show-the-first-match.md)
 - [2026-12-23 Easier aim for new players, strong on phones, easing off with their takedowns (not built)](2026-12-23-easier-aim-that-eases-off.md)
-- [2026-12-22 Weak devices may look a little plainer to run faster, and skins always show up close (light mode is half built, on a branch; a close fight still needs lighter trails)](2026-12-22-weak-devices-may-look-plainer.md)
+- [2026-12-22 Weak devices may look a little plainer to run faster, and skins always show up close (light mode is half built, on a branch; lighter trails that look the same go to everybody, Doodle Line first)](2026-12-22-weak-devices-may-look-plainer.md)
 - [2026-12-22 Crashes stay as they are: the crash games are another kind of game; compare with dogfight games](2026-12-22-crashes-stay-as-they-are.md)
 - [2026-12-22 No target you can't reach, a gentler pellet arc, and a ring that takes you in from any angle (built, not published)](2026-12-22-no-target-you-cannot-reach.md)
 - [2026-12-22 Beginners win, and never feel it was handed to them: bots grow with each player's own takedowns, longer beginner rooms, beginners on one team (the first two built, not published)](2026-12-22-beginner-wins-feel-earned.md)
