@@ -150,6 +150,8 @@ beta's numbers, the content is enough for the beta ([decision](../decisions/2026
 Alan: "order the backlog in a way that we do things that make sense from least effort to greatest ... get this all done tonight and publish it". **His yes to the list and tonight's cut: "Yes, that list".** **Who builds it:** the main session, once its frame-rate work is done (Alan, same night). If time runs short, row 5 goes before row 7. Sizes are Claude's own building and checking, judged by how long
 the last ones took (the beginner bots 40 minutes, his three notes of 2026-12-22 about 25, the first phone aim guide an hour and then five rounds with him). His looks come on top.
 
+**The order changed the same morning (Alan, 2026-12-23, about 05:10):** first [the new first minute](../decisions/2026-12-23-the-first-sixty-seconds.md) (about 45 min), then rows 6, 7, 5, 4, and 2 with 3. Row 1 is live (2433), row 14 too (light mode, on test with half of the slow players).
+
 | # | What | Size | Tonight? |
 |---|---|---|---|
 | 1 | Easier beginner bots and his three notes (ring, aim mark, flat Pellet) | built; he tries FFP Test, then publishes | yes |

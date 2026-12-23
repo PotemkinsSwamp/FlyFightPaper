@@ -20,8 +20,8 @@ Previous (marketing): [TikTok and Moments read, creators picked](handoff-2026-12
 
 [First Fold trails saved](handoff-2026-12-09-1629-trails-lane-first-fold-saved.md). Cloud version 1623 includes Dragon gold and ash, unpublished. Next check ordinary equipment with two players.
 
-★ START HERE (beta): [slow phones: the nine dearest trails are lighter and look the same to Alan](handoff-2026-12-23-0402-beta-lane-nine-dearest-trails-lighter-close-fight-measure-next.md). Built on the local branch `light-mode`, in no game. Next: the close fight measured again, one Play of about 4 minutes in FFP Test, his go. Holds: a Play while he is at the PC, publishing, uploads, saves, money, account or page changes.
-Previous (beta): [the three first ones](handoff-2026-12-23-0317-beta-lane-three-dearest-trails-lighter-close-fight-measure-next.md)
+★ START HERE (beta): [light mode and the lighter trails are live; the new first minute is agreed](handoff-2026-12-23-0515-beta-lane-light-mode-live-new-first-minute-build-next.md). Next: build it: loading ends at the desk, one tap and you fly, the reading comes after the first match. Holds: a Play while he is at the PC, publishing, uploads, saves, money, ads, account or page changes.
+Previous (beta): [the nine dearest trails lighter](handoff-2026-12-23-0402-beta-lane-nine-dearest-trails-lighter-close-fight-measure-next.md)
 
 
 
