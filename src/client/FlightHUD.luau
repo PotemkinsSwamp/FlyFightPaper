@@ -609,12 +609,12 @@ function HUD.start(getPlane, action)
 					end
 					local _, onScreen = camera:WorldToViewportPoint(root.Position)
 					inAir[root] = { angle = math.acos(math.clamp(look:Dot(way), -1, 1)), body = math.acos(math.clamp(look:Dot(away.Unit), -1, 1)),
-						nose = math.acos(math.clamp(body.CFrame.LookVector:Dot(way), -1, 1)), range = away.Magnitude, reach = reach, seen = seen(root), onScreen = onScreen }
+						nose = math.acos(math.clamp(math.max(body.CFrame.LookVector:Dot(way), body.CFrame.LookVector:Dot(away.Unit)), -1, 1)), range = away.Magnitude, reach = reach, seen = seen(root), onScreen = onScreen }
 				end
 			end
 		end
 		for root in pairs(motion) do if not root.Parent then motion[root] = nil end end
-		local target = AimHelp.pick(Gameplay.combat, aimMemory, FlightState, now, inAir)
+		local target = AimHelp.pick(AimHelp.eased(Gameplay.combat, Players.LocalPlayer:GetAttribute("EasyAim") or 0), aimMemory, FlightState, now, inAir)
 		FlightState.target = target
 		local shown = 0
 		for _, other in ipairs(flying and planes:GetChildren() or {}) do

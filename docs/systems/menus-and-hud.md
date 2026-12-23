@@ -300,6 +300,15 @@ fake-pilot test there, not yet tried on a phone):** a wider gun assist that fade
 (`touch_slowdown_scale` 0.65 within `touch_slowdown_cone_deg` 8, easing in over `touch_slowdown_ease_in_s` 0.25) while
 the stick sweeps it over an enemy's ring, unless the stick is leaving it. The plane itself always turns at full speed.
 The nose dot turns yellow (and the ring fills faintly) when the shots land only thanks to that help.
+**Easier aim for new players (built 2026-12-23, [decision](../decisions/2026-12-23-easier-aim-that-eases-off.md), [plan and numbers](../plan/EASY-AIM-PLAN.md);
+played by script in Studio, not yet by Alan).** The server puts `EasyAim` on the player: 1 up to 15 takedowns of their own, then evenly down to 0 at 50
+(`Runtime:countTakedowns`, `AimHelp.easy`); each device blends its help by it.
+- **Phones and tablets:** the guide below with stronger numbers (`easy_guide_*`, `AimHelp.eased`): it starts 25 degrees away, follows fully, pulls twice as hard and works with a
+  thumb that only rests on the stick. Only a firm push away (`away_push` 0.6) stops it, and it doesn't take back the plane just left until the thumb goes to it.
+- **PC:** near a plane or its ring (7 degrees), while the hand moves and not away, a share of the hand's own move is added toward the ring and the aim goes partly along with it
+  (`AimHelp.mouse`, `mouse_guide_*`); a still mouse is never moved. Settings > Controls "Aim help" (the phone's "Aim guide" setting).
+- **For everybody:** the marked plane and the guide go by the plane or its ring, whichever is nearer the aim, and the hook (below) is on.
+
 **Phone aim guide: pulls the nose (Alan's design and numbers, 2026-12-14,
 [decision](../decisions/2026-12-14-phone-aim-guide-approved.md); built, not yet tried on a phone).** The first builds
 ([plan](../plan/PHONE-AIM-GUIDE-PLAN.md)) moved only the aim circle; the shots go along the nose, which trails it, so on
@@ -365,8 +374,8 @@ on an iPhone 14 size, every word on the page, each tick clear of the box above.
 Mouse players are unchanged.
 The orange ring follows the enemy whose ring (its lead) is nearest the aim circle, not the nearest plane, and keeps it
 until another's ring is 3 degrees nearer (Alan 2026-10-19, [decision](../decisions/2026-10-19-range-row-picker-and-aim-pick.md)).
-PC has no aim guide of any kind (Alan 2026-12-14), only the 3-degree shot bend. **A hook that keeps one plane in a group is built
-but switched off** (`touch_hook_on`; it would not let go in Play: Alan 2026-12-15, [decision](../decisions/2026-12-15-aim-guide-hooks-one-plane.md): what lets go, and the numbers;
+An experienced PC player has only the 3-degree shot bend. **A hook keeps one plane in a group** (`touch_hook_on`; off from 2026-12-15, when it
+would not let go in Play, to 2026-12-23: a push away is now judged from the aim circle, not the nose; [decision](../decisions/2026-12-15-aim-guide-hooks-one-plane.md): what lets go, and the numbers;
 `AimHelp.pick`, the one place that chooses the marked plane for PC too; `touch_hook_*`). `FlightController` gives it the
 thumb's push (`state.guiding`) and the last hard push away (`state.push`). Behind a wall the hooked plane has no ring but is
 remembered. An earlier sticky pick (2026-12-14) was taken out the same day: it kept

@@ -2,7 +2,9 @@ local AimHelp=require(game.ReplicatedStorage.FlyFightPaper.Shared.AimHelp)
 local Combat=require(game.ReplicatedStorage.FlyFightPaper.Generated.Gameplay).combat
 local Flight=require(game.ReplicatedStorage.FlyFightPaper.Generated.Gameplay).flight
 local Suite=require(script.Parent.Parent.fixtures.Suite)
-local Hooked=table.clone(Combat);Hooked.touch_hook_on=true;Hooked.touch_guide_cone_deg=25 -- (the hook's tests run with it on and the reach it was built for, whatever the game has)
+local Hooked=table.clone(Combat);Hooked.touch_hook_on=true;Hooked.touch_guide_cone_deg=25
+local New=AimHelp.eased(Combat,1) -- a new player's guide
+-- (the hook's tests run with it on and the reach it was built for, whatever the game has)
 local Spec={}
 function Spec.run()
  local result,test=Suite.new()
@@ -60,7 +62,7 @@ function Spec.run()
   local m={} AimHelp.guide(Combat,m,0,"a",false,1,300,1,1)
   assert(AimHelp.guide(Combat,m,1,"a",false,1,300,1,1)==1 and AimHelp.guide(Combat,m,1+GRACE-.01,"a",false,1,300,0,-1)==1)
   assert(AimHelp.guide(Combat,m,1+GRACE+.01,"a",false,1,300,0,-1)==0)
-  assert(AimHelp.guide(Combat,m,2,"a",false,1,300,1,1)==1 and AimHelp.guide(Combat,m,2.02,"a",false,1,300,1,-1)==0,"no grace for a push away")
+  assert(AimHelp.guide(Combat,m,2,"a",false,1,300,1,1)==1 and AimHelp.guide(Combat,m,2.02,"a",false,1,300,1,-1,true)==0,"no grace for a push away")
  end)
  test("after a fold the guide rests, then the next plane has to be found by hand; planes crossing don't make it rest",function()
   local m={} AimHelp.guide(Combat,m,0,"a",false,1,300,1,1)
@@ -70,6 +72,33 @@ function Spec.run()
   assert(AimHelp.guide(Combat,m,1+REST+.01+EASE,"b",false,1,300,1,1)==1)
   AimHelp.guide(Combat,m,5,"c",false,1,300,1,1); assert(m.on==5)
   assert(AimHelp.guide(Combat,m,6,nil,false,1,300,1,1)==0 and not m.on)
+ end)
+ test("a new player's guide starts far out, with a resting thumb, and never grabs the plane just pushed away from",function()
+  local m={} AimHelp.guide(New,m,0,"a",false,20,300,0,-1)
+  assert(AimHelp.guide(New,m,EASE,"a",false,20,300,0,-1)==1)
+  assert(AimHelp.guide(New,m,1,"a",false,5,300,1,-1,true)==0,"pushing away always wins")
+  m.on,m.left=nil,"a"
+  assert(AimHelp.guide(New,m,2,"a",false,5,300,0,-1)==0 and AimHelp.guide(New,m,3,"a",false,5,300,0,-1)==0,"not the one just left")
+  assert(AimHelp.guide(New,m,3,"b",false,5,300,0,-1)==0 and AimHelp.guide(New,m,3.01+EASE,"b",false,5,300,0,-1)==1,"another one is fine")
+  m={left="a",plane="a"} AimHelp.guide(New,m,4,"a",false,5,300,1,1); assert(AimHelp.guide(New,m,4.01+EASE,"a",false,5,300,1,1)==1,"steered back to")
+  m={left="a",plane="a"} AimHelp.guide(New,m,5,"a",false,40,300,0,-1); assert(m.left==nil,"or found again")
+ end)
+ test("the easier aim eases off evenly with takedowns, down to everybody's guide",function()
+  local full,none=Combat.easy_aim_full,Combat.easy_aim_none
+  assert(AimHelp.easy(Combat,0)==1 and AimHelp.easy(Combat,full)==1 and AimHelp.easy(Combat,none)==0 and AimHelp.easy(Combat,999)==0)
+  assert(math.abs(AimHelp.easy(Combat,(full+none)/2)-.5)<1e-9)
+  assert(AimHelp.eased(Combat,0)==Combat and New.touch_guide_cone_deg==Combat.easy_guide_cone_deg and New.touch_guide_idle==1)
+  local half=AimHelp.eased(Combat,.5); assert(math.abs(half.touch_guide_cone_deg-(Combat.easy_guide_cone_deg+Combat.touch_guide_cone_deg)/2)<1e-9)
+  assert(half.touch_gun_assist_deg==Combat.touch_gun_assist_deg,"the shots' bend stays")
+ end)
+ test("a mouse is only ever helped by a share of its own move, toward the ring",function()
+  local near,gap,moved=math.rad(1),math.rad(1),math.rad(.5)
+  local turn,follow=AimHelp.mouse(Combat,1,near,gap,moved,1,moved*9)
+  local a,b=AimHelp.mouse(Combat,1,near,gap,0,1,moved)
+  assert(turn>0 and turn<=moved*Combat.mouse_guide_share and follow==moved and a==0 and b==0,"a still mouse is never moved")
+  a,b=AimHelp.mouse(Combat,1,near,gap,moved,-1,moved); assert(a==0 and b==0,"nor a hand going away")
+  assert(AimHelp.mouse(Combat,1,near,gap,moved,-.1,0)==0 and AimHelp.mouse(Combat,0,near,gap,moved,1,0)==0)
+  assert(AimHelp.mouse(Combat,1,math.rad(Combat.mouse_guide_cone_deg),gap,moved,1,0)==0 and AimHelp.mouse(Combat,1,0,math.rad(.01),moved,1,0)==math.rad(.01))
  end)
  test("the pull has a top speed and never pulls past the ring",function()
   local dt=1/60
@@ -87,6 +116,7 @@ function Spec.run()
  -- 2026-12-15), { swapAt } = the pilot goes for plane 2 the first time it is 8 degrees off after that. Returns the share of
  -- time on the plane wanted, how often the marker changed plane and, with swapAt, the seconds until it was on plane 2.
  local TURN=100
+ local Rules=Combat -- whose guide the chase runs: everybody's, or a new player's (New)
  local function others(t,ring)
   return {ring,ring+Vector2.new(9*math.sin(2*math.pi*.31*t+.5),5*math.sin(2*math.pi*.43*t)),
    ring+Vector2.new(8*math.sin(2*math.pi*.47*t+2),6*math.sin(2*math.pi*.29*t+1)),ring+Vector2.new(10*math.sin(2*math.pi*.23*t+4),4*math.sin(2*math.pi*.37*t+3))}
@@ -105,7 +135,7 @@ function Spec.run()
     local planes={}
     local rings=others(t,ring)
     for i,at in rings do planes[i]={angle=math.rad((at-aim).Magnitude),body=math.rad((at-lead(i,t)-aim).Magnitude),nose=math.rad((at-nose).Magnitude),range=300,reach=1000,seen=true,onScreen=true} end
-    marked=AimHelp.pick(Hooked,memory,{push=pushed,shoved=shoved,guiding=guided and pack.memory~=false},t,planes) or marked
+    marked=AimHelp.pick(if Rules==New then New else Hooked,memory,{push=pushed,shoved=shoved,guiding=guided and pack.memory~=false},t,planes) or marked
     if marked~=markedWas then changes+=1; was,awaySince,markedWas=nil,nil,marked end
     if pack.swapAt and not swapAt and t>=pack.swapAt and (rings[1]-rings[2]).Magnitude>=8 then swapAt,wanted=t,2 end
     if swapAt and marked==2 then return on/step,changes,t-swapAt end
@@ -128,23 +158,30 @@ function Spec.run()
    if pack then ring=pack.marker end -- (the help works on the marked plane, wanted or not)
    local toAim=ring-aim
    if pilot.touch and toAim.Magnitude<Combat.touch_slowdown_cone_deg and not (wish:Dot(toAim)<0 and toAim.Magnitude>Combat.touch_slowdown_cone_deg*.5) then wish*=Combat.touch_slowdown_scale end
+   if pilot.easy and wish.Magnitude>1e-6 and toAim.Magnitude>1e-6 then -- (a new player's mouse)
+    local sweep=was and ring-was or Vector2.zero
+    local turn,follow=AimHelp.mouse(Combat,pilot.easy,math.rad(toAim.Magnitude),math.rad(toAim.Magnitude),math.rad(wish.Magnitude)*dt,wish.Unit:Dot(toAim.Unit),math.rad(sweep.Magnitude))
+    aim+=toAim.Unit*math.deg(turn)+(sweep.Magnitude>1e-9 and sweep.Unit*math.deg(follow) or Vector2.zero)
+   end
    aim+=wish*dt
    local gap,spent=ring-nose,0
    if guided and gap.Magnitude>1e-6 then
-    local cos=push>1e-3 and wish.Unit:Dot(gap.Unit) or 1
+    local off=ring-aim -- (a push away is judged from the aim circle, as in FlightController)
+    local cos=push>1e-3 and off.Magnitude>Combat.touch_guide_leave_deg and wish.Unit:Dot(off.Unit) or 1
     if push>=Combat.touch_hook_swap_push and cos<=Combat.touch_hook_swap_away_cos then shoved=t end
     awaySince=push>=Combat.touch_guide_release_push and cos<=Combat.touch_guide_away_cos and (awaySince or t) or nil
     if awaySince and t-awaySince>=Combat.touch_guide_release_hold_s then
      offUntil=t+Combat.touch_guide_release_s
-     holding=holding or {plane=marked}; holding.at=t; pushed=holding
+     holding=holding or {plane=marked}; holding.at=t; pushed=holding; held.left=marked; held.on=nil
     else holding=nil end
-    if t>=offUntil then
+    local away=push>=Rules.touch_guide_away_push and cos<=Combat.touch_guide_away_cos
+    if t>=offUntil and not away then
      local course=gap+(was and (ring-was)/dt or Vector2.zero)*Combat.touch_guide_ahead_s
      local well=push>1e-3 and course.Magnitude>1e-6 and wish.Unit:Dot(course.Unit) or -1
-     local s=AimHelp.guide(Combat,held,t,marked,false,gap.Magnitude,300,push,well)
-     local move=(was and (ring-was)*Combat.touch_guide_follow*s or Vector2.zero) -- the follow: the marker's own move
+     local s=AimHelp.guide(Rules,held,t,marked,false,gap.Magnitude,300,push,well)
+     local move=(was and (ring-was)*Rules.touch_guide_follow*s or Vector2.zero) -- the follow: the marker's own move
      local left=ring-(nose+move)
-     if left.Magnitude>1e-6 then move+=left.Unit*math.deg(AimHelp.pull(Combat,math.rad(left.Magnitude),dt))*s end
+     if left.Magnitude>1e-6 then move+=left.Unit*math.deg(AimHelp.pull(Rules,math.rad(left.Magnitude),dt))*s end
      if move.Magnitude>TURN*dt then move=move.Unit*TURN*dt end
      spent=move.Magnitude
      nose+=move; aim+=move
@@ -172,12 +209,25 @@ function Spec.run()
   assert(n1<=n0+.001,"a still thumb gets no help")
   assert(s1>=c1*1.4,"steering well should pay")
  end)
+ test("a new player's guide: a resting thumb hits, a clumsy one more, and a mouse gets a little",function()
+  Rules=New
+  local still={delay=.2,gain=0,wobble=0,top=Flight.touch_stick_deg_per_s,touch=true}
+  local clumsy={delay=.35,gain=4,wobble=45,top=Flight.touch_stick_deg_per_s,touch=true}
+  local n,c=average(still,true),average(clumsy,true)
+  Rules=Combat
+  local hand={delay=.25,gain=6,wobble=30,top=400}
+  local m0=average(hand,false); hand.easy=1; local m1=average(hand,false)
+  print(string.format("Easy aim chase, shots landing: still thumb %d%%, clumsy thumb %d%%, new mouse %d%% -> %d%%",n*100,c*100,m0*100,m1*100))
+  assert(n>=.5 and c>=.5 and m1>m0 and m1<m0*2.5)
+ end)
  test("a pilot pushing hard away from the plane gets away about as fast as with no guide: never a lock",function()
   local thumb={delay=.2,gain=8,wobble=15,top=Flight.touch_stick_deg_per_s,touch=true}
-  for _,push in {1,Combat.touch_guide_release_push} do
+  for _,rules in {Combat,New} do for _,push in {1,Combat.touch_guide_release_push} do
+   Rules=rules
    local bare,helped=chase(thumb,false,7,push),chase(thumb,true,7,push)
    assert(type(bare)=="number" and type(helped)=="number" and helped<=bare+.05,"push "..push..": "..tostring(bare).." vs "..tostring(helped))
-  end
+  end end
+  Rules=Combat
  end)
  local skilled={delay=.2,gain=8,wobble=15,top=Flight.touch_stick_deg_per_s,touch=true}
  local clumsy={delay=.35,gain=4,wobble=45,top=Flight.touch_stick_deg_per_s,touch=true}
@@ -193,6 +243,7 @@ function Spec.run()
   end
  end)
  test("going for another plane of the pack gets the marker there",function()
+  for _,rules in {Combat,New} do Rules=rules
   for name,pilot in {skilled=skilled,clumsy=clumsy} do
    local worst,sum,missed=0,0,0
    for seed=1,30 do
@@ -203,6 +254,8 @@ function Spec.run()
    print(string.format("Aim guide, changing plane in a pack of four, %s thumb: %.1f s on average, %.1f s at worst, %d of 30 never",name,sum,worst,missed))
    assert(sum<(pilot==skilled and 3 or 5) and missed<=(pilot==skilled and 0 or 6),name) -- (known limit: a very shaky thumb misses about 1 in 6) -- (the shaky thumb keeps slipping off the new plane too)
   end
+  end
+  Rules=Combat
  end)
  local function plane(angle,more) local p={angle=math.rad(angle),body=math.rad(angle),nose=math.rad(angle),range=300,reach=1000,seen=true,onScreen=true}; for k,v in more or {} do p[k]=v end; return p end
  local LOST,SKIP=Combat.touch_hook_lost_s,Combat.touch_hook_skip_s

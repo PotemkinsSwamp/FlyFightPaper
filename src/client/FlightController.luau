@@ -1,5 +1,6 @@
 -- Mouse-aim flight: the mouse moves a free aim direction and the shared autopilot flies the nose toward it.
 local Input = game:GetService("UserInputService")
+local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
 local Root = game:GetService("ReplicatedStorage"):WaitForChild("FlyFightPaper")
 local Rules = require(Root.Shared.FlightRules)
@@ -41,6 +42,7 @@ function Controller.start(plane)
 	-- The phone aim guide (AimHelp.guide): what it remembers, until when it stays off after the thumb broke off and since
 	-- when it has been pushing hard away, and the marker's direction last frame (for the follow) with the plane and marker it
 	-- belonged to and how fast it crosses the view (smoothed).
+	local ringWas, ringOf -- the same for a new player's mouse (AimHelp.mouse): the ring from the camera last frame, and whose
 	local guide, guideOffUntil, awaySince, markerWas, markerKey, markerMove = {}, 0, nil, nil, nil, Vector3.zero
 	local push -- this hard push away ({ plane, at }, `at` kept fresh while it is held), or nil; state.push is the last one
 	-- Brake and speed matching: the share of cruise speed flown (eased), the brake as last sent, the plane followed.
@@ -207,14 +209,31 @@ function Controller.start(plane)
 			delta += stick
 			if delta.Magnitude > 0 then
 				aimFrame = aimFrame * CFrame.Angles(-delta.Y, -delta.X, 0); lastSteer = os.clock()
+				-- New players on a mouse: a share of the hand's own move is added toward the ring (AimHelp.mouse).
+				local easy = state.mouseAim and marker and not plane:GetAttribute("Pinned") and Root:GetAttribute("AimGuide") ~= false and Players.LocalPlayer:GetAttribute("EasyAim") or 0
+				if easy > 0 and state.target and state.target.Parent then
+					local eye, look = workspace.CurrentCamera.CFrame.Position, aimFrame.LookVector
+					local ring, on = (marker - eye).Unit, (state.target.Position - eye).Unit
+					local gap = math.acos(math.clamp(look:Dot(ring), -1, 1))
+					local want = Vector2.new(ring:Dot(aimFrame.RightVector), -ring:Dot(aimFrame.UpVector))
+					local sweep = ringOf == state.target and math.acos(math.clamp(ringWas:Dot(ring), -1, 1)) or 0
+					if sweep > math.rad(5) then sweep = 0 end -- (a jump is not a turn)
+					local turn, follow = AimHelp.mouse(Gameplay.combat, easy, math.min(gap, math.acos(math.clamp(look:Dot(on), -1, 1))), gap,
+						delta.Magnitude, want.Magnitude > 1e-6 and delta.Unit:Dot(want.Unit) or 0, sweep)
+					local axis = look:Cross(ring)
+					if turn > 1e-6 and axis.Magnitude > 1e-9 then aimFrame = CFrame.fromAxisAngle(axis.Unit, turn) * aimFrame end
+					if follow > 1e-6 then aimFrame = CFrame.fromAxisAngle(ringWas:Cross(ring).Unit, follow) * aimFrame end
+				end
 				if state.mouseAim then aimFrame = Rules.leadAim(aimFrame, heading) end
 			end
+			ringWas, ringOf = state.mouseAim and marker and (marker - workspace.CurrentCamera.CFrame.Position).Unit or nil, state.mouseAim and marker and state.target or nil
 			-- The aim guide: phones, near a plane's marker, the thumb steering toward it. It turns the NOSE (where shots go) part
 			-- of the way with the marker as it moves and pulls it on (AimHelp.guide says when); the aim circle turns with it so
 			-- the two never fight. The orange ring, or the blue diamond once 2 has been fired, until FIRE is pressed (Alan 2026-12-15, a switch): picking
 			-- by where the nose is grabbed the diamond on the way to the ring whenever it sat between them, and holding 2 to
 			-- pick it left no way to time a one-shot weapon.
-			local combat = Gameplay.combat
+			-- A new player's is far stronger and works with a resting thumb (AimHelp.eased: the server's EasyAim, 1 to 0).
+			local combat = AimHelp.eased(Gameplay.combat, Players.LocalPlayer:GetAttribute("EasyAim") or 0)
 			state.guiding = steering and Touch.active() and Root:GetAttribute("AimGuide") ~= false and not plane:GetAttribute("Pinned")
 			if marker and state.guiding then
 				local key = tostring(state.target) .. guideMarker
@@ -223,8 +242,12 @@ function Controller.start(plane)
 				local ring = (marker - body.Position).Unit
 				local gap = math.acos(math.clamp(heading:Dot(ring), -1, 1))
 				local toward = ring - heading -- the way the nose has to go, on screen (the stick's x is right, y down)
-				local want = Vector2.new(toward:Dot(aimFrame.RightVector), -toward:Dot(aimFrame.UpVector))
-				local cos = thumb.Magnitude > 1e-3 and want.Magnitude > 1e-6 and thumb.Unit:Dot(want.Unit) or 1
+				-- Pushing away is judged from the aim circle, which the thumb moves: the nose sits on the ring, where the way to
+				-- it is nearly random, and a pilot couldn't leave a plane (found 2026-12-15, fixed 2026-12-23).
+				local toLead = (marker - workspace.CurrentCamera.CFrame.Position).Unit
+				local want = Vector2.new(toLead:Dot(aimFrame.RightVector), -toLead:Dot(aimFrame.UpVector))
+				local apart = aimFrame.LookVector:Dot(toLead) < math.cos(math.rad(combat.touch_guide_leave_deg))
+				local cos = apart and thumb.Magnitude > 1e-3 and thumb.Unit:Dot(want.Unit) or 1
 				-- Follow: the marker's own move across the view since last frame (same plane, same marker; a jump is not a turn).
 				local sweep = markerKey == key and markerWas and math.acos(math.clamp(markerWas:Dot(ring), -1, 1)) or 0
 				-- Steering well is toward where the marker is going: on the ring, with the plane as it turns.
@@ -238,14 +261,17 @@ function Controller.start(plane)
 				if awaySince and os.clock() - awaySince >= combat.touch_guide_release_hold_s then
 					guideOffUntil = os.clock() + combat.touch_guide_release_s
 					push = push or { plane = state.target }
-					push.at, state.push = os.clock(), push
+					push.at, state.push, guide.left = os.clock(), push, push.plane
 				else
 					push = nil
 				end
 				local last = guide.plane
 				local gone = last ~= nil and last ~= state.target and (last.Parent == nil or last:GetAttribute("State") ~= "FLYING")
 				if os.clock() < guideOffUntil then guide.on = nil end -- (broken off: found again by hand)
-				local strength = AimHelp.guide(combat, guide, os.clock(), state.target, gone, math.deg(gap), range, os.clock() < guideOffUntil and 0 or thumb.Magnitude, well)
+				-- (it starts from the plane or its ring, whichever the nose is nearer)
+				local near = state.target and state.target.Parent and math.acos(math.clamp(heading:Dot((state.target.Position - body.Position).Unit), -1, 1)) or gap
+				local away = os.clock() < guideOffUntil or thumb.Magnitude >= combat.touch_guide_away_push and cos <= combat.touch_guide_away_cos
+				local strength = AimHelp.guide(combat, guide, os.clock(), state.target, gone, math.deg(math.min(gap, near)), range, thumb.Magnitude, well, away)
 				if strength > 0 then
 					local goal = heading
 					if sweep > 1e-5 and sweep < math.rad(5) then goal = CFrame.fromAxisAngle(markerWas:Cross(ring).Unit, sweep * combat.touch_guide_follow * strength) * goal end

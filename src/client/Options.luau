@@ -43,7 +43,7 @@ function Options.apply(settings)
  Root:SetAttribute("FasterOnFire",settings.fasterOnFire~=false) -- phones: the faster gun on the big FIRE button (CombatController)
  applyKeys(settings.keys)
  Root:SetAttribute("SpeedMatch",settings.speedMatch~=false) -- phones: slow to the enemy you tail (FlightController)
- Root:SetAttribute("AimGuide",settings.aimGuide~=false) -- phones: the aim follows the plane you chase (FlightController)
+ Root:SetAttribute("AimGuide",settings.aimGuide~=false) -- phones: the aim follows the plane you chase; a mouse: a new player's small pull (FlightController)
  -- phones: where the player moved their buttons (TouchControls; nil = the game's layout)
  Root:SetAttribute("TouchLayout",settings.touchLayout and game:GetService("HttpService"):JSONEncode(settings.touchLayout) or nil)
 end

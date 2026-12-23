@@ -210,12 +210,13 @@ function SettingsScreen.new(playerGui, api)
 	tickRow(touchOnly, "speedMatch", "Speed match", BY + 762) -- close behind an enemy, your speed eases to theirs
 	tickRow(touchOnly, "aimGuide", "Aim guide", BY + 840) -- pulls the nose toward the plane you chase (AimHelp.guide)
 	-- A PC's keys (docs/plan/CONTROLS-PLAN.md part 2): click a key's tab, press the new key.
-	tickRow(pcOnly, "launchThrow", "Launch throw", BY + 410, "launchThrowPc")
-	write(pcOnly, "KeysLabel", "Keys", X, BY + 520, 52, 200)
+	tickRow(pcOnly, "launchThrow", "Launch throw", BY + 378, "launchThrowPc")
+	tickRow(pcOnly, "aimGuide", "Aim help", BY + 452, "aimGuidePc") -- new players only: it eases off with their takedowns (AimHelp.mouse)
+	write(pcOnly, "KeysLabel", "Keys", X, BY + 536, 52, 200)
 	local waiting -- the action whose key the next key press sets
 	local keyTabs = {}
 	for i, a in { { "boost", "Boost" }, { "brake", "Brake" }, { "gotIt", "Got it" } } do
-		local line = BY + 610 + (i - 1) * 90
+		local line = BY + 618 + (i - 1) * 88
 		write(pcOnly, a[1] .. "Word", a[2], X + 10, line, 52, 230)
 		keyTabs[a[1]] = button(pcOnly, a[1] .. "Key", Art.tabOff, "", X + 250, line - 56, 190, 70, 40, function()
 			waiting = a[1]; refresh.keys()

@@ -32,6 +32,37 @@ function AimHelp.slowdown(combat, angle, inside, away)
 	return 1 - (1 - combat.touch_slowdown_scale) * ease
 end
 
+-- Easier aim for new players (Alan 2026-12-23: on phones "almost doing it for them", on a PC "slight"; docs/plan/EASY-AIM-PLAN.md).
+-- How much of it a player gets, 1 to 0, by their own takedowns: it eases off evenly, so nobody notices a step.
+function AimHelp.easy(combat, takedowns)
+	return math.clamp((combat.easy_aim_none - takedowns) / (combat.easy_aim_none - combat.easy_aim_full), 0, 1)
+end
+-- The phone guide's numbers for a player with that much of it (`easy`): from the strong guide's down to everybody's.
+local EASED = { "cone_deg", "keep_deg", "follow", "pull_per_s", "pull_max_deg_s", "idle", "away_push" }
+local eased = {} -- (made once for each strength: this is asked every frame)
+function AimHelp.eased(combat, easy)
+	if easy <= 0 then return combat end
+	local mine = eased[combat] or {}
+	eased[combat] = mine
+	if not mine[easy] then
+		local numbers = table.clone(combat)
+		for _, name in EASED do
+			numbers["touch_guide_" .. name] += (combat["easy_guide_" .. name] - combat["touch_guide_" .. name]) * easy
+		end
+		mine[easy] = numbers
+	end
+	return mine[easy]
+end
+-- A mouse, on top of the hand's own move of `moved` radians this frame: how far the aim turns toward the ring, and how far
+-- it goes along with the ring's own move of `sweep` radians. Only near a plane or its ring (`near`, radians), only while the
+-- hand moves and not away (`cos`), and never more than the hand itself, so a still mouse is never moved. `gap`: aim to ring.
+function AimHelp.mouse(combat, easy, near, gap, moved, cos, sweep)
+	local cone = math.rad(combat.mouse_guide_cone_deg)
+	if cos <= combat.touch_guide_away_cos or near >= cone then return 0, 0 end
+	local share = easy * (1 - near / cone)
+	return cos > 0 and math.min(gap, moved * combat.mouse_guide_share * share) or 0, math.min(moved, sweep * combat.mouse_guide_follow * share)
+end
+
 -- The phone aim guide (Alan 2026-12-14, docs/decisions/2026-12-14-phone-aim-guide-approved.md): while the thumb tries,
 -- it pulls the plane's NOSE (where shots go) all the way onto a weapon's marker (the lead ring or diamond, never the
 -- plane). It takes skill (Alan 2026-12-17, docs/decisions/2026-12-17-aim-guide-needs-skill.md: a thumb that only rested on
@@ -39,29 +70,39 @@ end
 -- Returns how strong it is now (0-1, eased in so it never snaps). `memory`: a table kept between frames. `plane`: whose
 -- marker it is, or nil; `gone`: the plane it was on is folded or gone. The nose is `angle` degrees off the marker at `range`
 -- studs; `push` is how far the stick is pushed (0-1), `cos` how well it points where the nose has to go (1 straight, 0
--- sideways, -1 away).
+-- sideways, -1 away); `away`: the thumb is taking the aim off the marker, so nothing holds it back.
 --   It starts within touch_guide_cone_deg and lets go past touch_guide_keep_deg. Only a thumb that steers toward the marker
 --   counts, with a short grace; one at rest gets nothing. After a fold it rests a moment, and the next plane is found by hand.
-function AimHelp.guide(combat, memory, now, plane, gone, angle, range, push, cos)
+--   New players (touch_guide_idle over 0, AimHelp.eased): a resting thumb gets that share too, and the guide finds the plane
+--   by itself, but never the one just pushed away from (`memory.left`) until the thumb goes back to it.
+function AimHelp.guide(combat, memory, now, plane, gone, angle, range, push, cos, away)
 	if plane ~= memory.plane then
 		if memory.on and gone then memory.restUntil = now + combat.touch_guide_rest_s end
 		memory.plane, memory.on = plane, nil
 	end
-	if plane == nil or angle > combat.touch_guide_keep_deg or range > combat.touch_assist_max_range_studs then memory.on = nil; return 0 end
-	if push >= combat.touch_guide_hold_push and cos >= combat.touch_guide_try_cos then
-		memory.tried = now
-		if not memory.on and angle <= combat.touch_guide_cone_deg and now >= (memory.restUntil or 0) then memory.on = now end
-	elseif push >= combat.touch_guide_hold_push and cos <= combat.touch_guide_away_cos then
-		return 0 -- (pushing away: no grace, so leaving is never held back)
+	if plane == nil or angle > combat.touch_guide_keep_deg or range > combat.touch_assist_max_range_studs then
+		memory.on = nil
+		if plane == memory.left then memory.left = nil end
+		return 0
 	end
-	if not memory.on or now - memory.tried > combat.touch_guide_grace_s then return 0 end
-	return math.clamp((now - memory.on) / combat.touch_guide_ease_in_s, 0, 1)
+	if away then return 0 end -- (no grace, so leaving is never held back)
+	local near = not memory.on and angle <= combat.touch_guide_cone_deg and now >= (memory.restUntil or 0)
+	if push >= combat.touch_guide_hold_push and cos >= combat.touch_guide_try_cos then
+		memory.tried, memory.left = now, nil
+		if near then memory.on = now end
+	elseif near and combat.touch_guide_idle > 0 and plane ~= memory.left then
+		memory.on = now
+	end
+	if not memory.on then return 0 end
+	local share = memory.tried and now - memory.tried <= combat.touch_guide_grace_s and 1 or combat.touch_guide_idle
+	return share * math.clamp((now - memory.on) / combat.touch_guide_ease_in_s, 0, 1)
 end
 
 -- Which enemy the marker is on this frame, or nil. `planes`: every enemy in the air, { angle = from the aim to where you'd
--- shoot to hit it, body = from the aim to the plane itself, nose = as angle but from the nose (radians), range, reach = how far off it may be picked (studs; 0 = no gun reaches it), seen =
--- nothing in the way, onScreen }. Plain: the one nearest the aim, not the plane itself (a near plane crossing the sight
--- mustn't steal it from a far one led well ahead: Alan 2026-10-19), kept until another is STICKY nearer.
+-- shoot to hit it, body = from the aim to the plane itself, nose = as angle but from the nose (radians), range (nose: from it to the plane itself if that is nearer), reach = how far off it may be picked (studs; 0 = no gun reaches it), seen =
+-- nothing in the way, onScreen }. Plain: the one nearest the aim, by the plane or by its lead, whichever is nearer (Alan
+-- 2026-12-23: point at the plane and the game works out the lead), kept until another is STICKY nearer (so a near plane
+-- crossing the sight doesn't steal it from a far one led well ahead: Alan 2026-10-19).
 -- Phones (`steer`, from FlightController.state: guiding = a thumb on the stick with the aim guide on; push = the last hard
 -- push away, { plane, at }, `at` kept fresh while it is held; shoved = when the stick was last pushed firmly away from the
 -- marker): the guide hooks the plane it starts on and the marker stays there however many others overlap it, until it is
@@ -71,8 +112,7 @@ end
 -- docs/decisions/2026-12-15-aim-guide-hooks-one-plane.md). `memory`: a table kept between frames.
 local WIDE, STICKY = math.rad(35), math.rad(3)
 function AimHelp.pick(combat, memory, steer, now, planes)
-	-- Off since the Play check of 2026-12-15: it holds, but a full push toward another plane got there only 2 times in 10
-	-- (the decision note says why). Off = no hook, the plain pick, as before it.
+	-- (off from 2026-12-15 to 2026-12-23: leaving was hard while a push was judged from the nose; now from the aim circle)
 	local push, guiding = combat.touch_hook_on and steer.push or nil, combat.touch_hook_on and steer.guiding
 	local hook = memory.hook
 	local it = hook and planes[hook]
@@ -105,7 +145,7 @@ function AimHelp.pick(combat, memory, steer, now, planes)
 	local skipped = push and now - push.at < combat.touch_hook_skip_s and push.plane or nil -- just let go of: only if it's alone
 	local target, spare, best = nil, nil, WIDE
 	for key, plane in planes do
-		local angle = plane.angle - (key == memory.picked and STICKY or 0)
+		local angle = math.min(plane.angle, plane.body) - (key == memory.picked and STICKY or 0)
 		if plane.seen and plane.range < plane.reach and angle < WIDE then
 			if key == skipped then spare = key elseif angle < best then target, best = key, angle end
 		end

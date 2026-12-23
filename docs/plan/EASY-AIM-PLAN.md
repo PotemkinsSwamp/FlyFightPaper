@@ -1,6 +1,6 @@
 # Easy aim: help that gets you onto a plane and keeps you there
 
-**Status:** agreed 2026-12-23 ([decision](../decisions/2026-12-23-easier-aim-that-eases-off.md)), on the backlog ([roadmap](BETA-ROADMAP.md) item 37). **Nothing is built.**
+**Status:** agreed 2026-12-23 ([decision](../decisions/2026-12-23-easier-aim-that-eases-off.md)), [roadmap](BETA-ROADMAP.md) item 37. **Built 2026-12-23, not published** ([how it works](../systems/menus-and-hud.md)).
 **Where it came from:** players' comments: "Hard to aim and needed a great aim. Just add a aim assist" and "controlling the plane, somewhat irritating, but it was good". Alan: "this isn't even the only one that said that."
 **What he asked for:** on phones, "make the aim assist easier and like super intuitive ... almost doing it for them". On PC "a slight aim assist, something that just helps them get onto target, that helps them stay on target"; the
 3-degree bend of the shots "is enough". Why: "to Roblox players, easy is fun." Nothing we have is taken out.
@@ -52,6 +52,15 @@ Alan wants the bend left alone, so this is only the fallback if the guide isn't 
 - Nothing public says how strong the help is in Wings Fight, Tiny Skies or Plane Duels (searched 2026-10-23, 2026-12-14 and 2026-12-23). Alan's own feel is the best record: "theirs is probably way more than 3 degrees".
 - Roblox put an [aim assist](https://devforum.roblox.com/t/get-aim-assist-in-studio-templates-or-add-it-to-your-experience/4082644) in its own shooter templates. It turns the camera, so it doesn't fit our flying ([why](PHONE-AIM-GUIDE-PLAN.md)).
 - Studies of shooters: help that players barely notice is welcomed, help that grabs the aim isn't ([our research](../research/TOUCH-AIM-RESEARCH-2026-10-23.md)).
+
+## What it does in Studio Play (2026-12-23, scripted hands, one plane weaving 220 studs ahead)
+| | Time the nose is within 3 degrees of the ring |
+|---|---|
+| Phone, thumb only resting, new player | 69% |
+| The same at 33 takedowns | 43% |
+| The same, experienced (as before) | 0% |
+| PC, a slow hand, new player | 35 to 39% |
+| The same hand, no help | 0 to 29% |
 
 ## Still to settle with Alan
 How strong the PC version may feel: by hand, in FFP Test.

@@ -11,7 +11,11 @@ After his phone match ([playtest](../playtests/2026-12-15-aim-guide-groups-and-t
   player has seen it and then used the guide for 3 s, in 3 matches.
 - **Out:** the thumb's direction picking the plane. It can't tell 3 or 4 overlapping planes apart.
 
-## Where it stands: the tip is on, the hook is switched off
+## Where it stands (2026-12-23): both are on
+The likely reason below was the reason. A push away is judged from the aim circle now (`touch_guide_leave_deg`), and in Studio Play (iPhone 16 size, four copies weaving,
+a scripted thumb) going to another plane at least 8 degrees away worked 10 times in 13, about 1.2 s each; two of the misses were crashes into a wall.
+
+## 2026-12-15: the hook was switched off
 **Switched off by Claude the same night** (`touch_hook_on` false in `config/gameplay.json`), after the first check in the real
 game. With it off, phones pick the marked plane as before. Built, tested both ways, loaded in First Fold.
 

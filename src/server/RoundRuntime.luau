@@ -31,6 +31,7 @@ local Playtime=require(Root.Shared.PlaytimeRules)
 local Ranks=require(Root.Shared.Ranks)
 local Rating=require(Root.Shared.PilotRating)
 local Beginner=require(Root.Shared.BeginnerRules)
+local AimHelp=require(Root.Shared.AimHelp)
 local Looks=require(Root.Shared.LooksRules)
 local WALL_GRACE_SECONDS=2 -- ponytail: a fixed grace; move to config/gameplay.json if it needs tuning
 local Runtime={};Runtime.__index=Runtime
@@ -429,7 +430,7 @@ function Runtime:combatDeath(victim,cause,killer,assists,history,damage,total,fi
   self:note("fold",victim,folder,NO_DEATH[cause] or how,folder and lastWeapon(killer),helpers,far,facts,workspace:GetServerTimeNow())
  end
  if folder and typeof(folder.player)=="Instance" then
-  if testing then self:countTakedowns(folder) end
+  self:countTakedowns(folder)
   self:firstMinutes(folder.player,5)
   -- A player's first fold ever pays a Paper gift once (ProfileService firstFoldGift; the stamp is FirstFold's).
   local profile=not folder.practice and not self:tutorialRoom() and self.profiles:view(folder.player)
@@ -542,10 +543,13 @@ function Runtime:bind(p)
 end
 -- A player's lifetime takedowns, for BeginnerRules: from their save as they start flying, then one more with each
 -- (CombatService:death). Where the Dev menu tests it, the number is on the player for its button to show.
+-- EasyAim: how much of a new player's aim help they get (AimHelp.easy), read by their own device.
 function Runtime:countTakedowns(p)
  local prior=p.player and self.profiles:view(p.player)
  if prior and not p.takedowns then p.takedowns=testing and p.player:GetAttribute("DevTakedowns") or prior.statistics.eliminations end
- if testing and typeof(p.player)=="Instance" then p.player:SetAttribute("Takedowns",p.takedowns) end
+ if typeof(p.player)~="Instance" then return end
+ if testing then p.player:SetAttribute("Takedowns",p.takedowns) end
+ if p.takedowns then p.player:SetAttribute("EasyAim",AimHelp.easy(Config.combat,p.takedowns)) end
 end
 function Runtime:placeBounty(by,target,amount)
  local r=self.engine.round
