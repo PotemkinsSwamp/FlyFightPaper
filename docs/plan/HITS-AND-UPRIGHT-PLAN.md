@@ -116,9 +116,27 @@ Six different colours, so they can be told apart at a glance. Not yet seen on th
 
 **Stronger presets (Alan, 2026-12-23, being worked out):** "we just need to make them fun. They need to be kind of powerful for what they have. So we need to think about the most powerful builds and then how we build them
 according to that. And those are the presets." The Marksman first: two Paperclips alone "would be kind of bad"; add a Thumbtack, "if not, then a paper pellet".
-- **What fits:** a Thumbtack can't go on with two Paperclips on the Classic Fold: both are medium guns, and it has two spots for those. A Pellet fits, and fills the plane exactly (6 of 6). The Toilet Roll takes all three.
+- **Marksman, agreed (2026-12-23): 2 Paperclips and a Pellet.** "It still needs to remain a marksman ... It's supposed to be far away." The Thumbtack can't go on: it is a medium gun like the Paperclip, and the Classic Fold has
+  two spots for those. With the Pellet the plane is exactly full (6 of 6).
+- **Striker: it has to live off its speed** (Alan: "it's a really hard plane to catch because of how fast it is, and so it needs to work off of that"). The live records agree: flown by rookie bots it takes 22 damage a minute, the
+  Fighter 46 and the Scout 60, but it takes down half as many. *Proposed:* a Point Popper and a Pellet in place of the 2 Staples (5 of 5): a quick, heavy hit up close, then away, instead of staying behind somebody.
+  His own two-Popper plane did 4 takedowns to 1 on 2026-12-22; bots do badly with it. In the simulation now.
 - **How strong:** his rule of 2026-12-22 is that a plane wins about 50 to 60% of its fights ([six guns](../decisions/2026-12-22-paperclip-bolt-action-pellet-weaker.md)): the presets should sit at the top of that, not over it, or nobody needs a build of their own.
 - **Next:** today's presets against stronger versions in `tools/balance_sim.py`, then his pick.
+
+**Each preset says how to fly it (Alan, 2026-12-23):** "descriptions that kind of explain how they should be used", "more done up, more on style, more on theme". *Claude's drafts, for the builds as they stand (the Striker's with a Popper):*
+
+| Preset | On its page |
+|---|---|
+| Fighter | The all-rounder. Spray them with Pellets, then finish up close with the Thumbtack. A good first plane. |
+| Striker | Too fast to catch. Dive in, pop them up close and be gone before they turn. It tears easily, so never sit and trade shots. |
+| Scout | Tough, and stays up longest. Get in close and hold the trigger: Rubber Bands shred up close and scatter far away. |
+| Marksman | Keep your distance: Paperclips hit harder the farther they fly. If someone gets close, switch to the Pellets. |
+| Bomber | Slow and heavy. Aim the Crayon ahead of them, then chew up what's left with the Pellets. |
+| Carrier | A flying cardboard fortress. You won't catch anybody, so let them come to you and hold the trigger. |
+
+*Where (proposed):* the paper note at the foot of the clipboard on the Hangar's Presets page (`HangarShowroom.luau`, "Note"), in place of "Presets have fixed parts. You can wear skins and trails on them." Presets can't be rebuilt, so
+their Weight row can go and the note gets about four lines. The same words on the desk's Pit stop sheet if they fit there; the pop-up keeps its short line.
 
 ## Order to build (Claude's proposal, not ruled on)
 1. **Quick launch:** code and two buttons, no models; it goes at the moment most new players leave.
