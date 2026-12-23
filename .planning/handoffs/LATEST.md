@@ -20,8 +20,8 @@ Previous (marketing): [TikTok and Moments read, creators picked](handoff-2026-12
 
 [First Fold trails saved](handoff-2026-12-09-1629-trails-lane-first-fold-saved.md). Cloud version 1623 includes Dragon gold and ash, unpublished. Next check ordinary equipment with two players.
 
-★ START HERE (beta): finish H, the Shop bag in the hangar, then put A, B, G and H in First Fold's window for Alan to publish: [the public game is live as 2441; presets pop-up, painted presets and the menu rule built](handoff-2026-12-23-0920-beta-lane-live-2441-presets-and-menu-built-shop-bag-next.md)
-Previous (beta): [phone aim approved with slow, hidden tuning; the server stall is gone; FFP Test 79 has everything, the public game does not yet; Alan picks what comes next from the backlog](handoff-2026-12-23-0844-beta-lane-aim-approved-backlog-next.md)
+★ START HERE (beta): hear what Alan found in A, B, G and H, fix it, then he publishes: [the four backlog pieces are built and in both Studio windows](handoff-2026-12-23-0930-beta-lane-four-backlog-pieces-built-alan-tries-and-publishes.md)
+Previous (beta): [the public game is live as 2441; presets pop-up, painted presets and the menu rule built](handoff-2026-12-23-0920-beta-lane-live-2441-presets-and-menu-built-shop-bag-next.md)
 
 
 
