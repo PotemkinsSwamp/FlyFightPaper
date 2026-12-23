@@ -88,7 +88,7 @@ Half a second is the starting number; he sets it and the roll's speed by feel in
 **The presets pop-up (Alan, 2026-12-22, instead of three plane cards on the fold cam):** "we don't want to take up too much of the view of the plane that just folded them. What if there was just a pop-up ... Something
 more clean that kind of just made them aware that the presets exist, where to find the presets, and what the presets can do for them, like showing them that they are different and they can give a different play."
 
-*How (Claude's proposal):*
+*How (agreed: "Yes, that's it"):*
 - **The fold cam keeps its picture:** nothing new over the plane that beat you, only the two buttons in place of "Tap to refold" (Bounty, Challenge and React move out for them: check at phone size). In the first three
   matches Hangar wears a small tag, "More planes".
 - **The pop-up comes once, the first time you go down with nobody to watch** (nobody gets the credit, so the screen is empty today). 91 of the 128 first-timers who went down had such a moment in their first match, 64 of
@@ -109,7 +109,7 @@ Published one or two at a time, so the new players' numbers can say which one he
 
 ## Still to settle with Alan
 1. The sounds themselves: three licensed picks of the landing and the tear, to hear in a real fight.
-2. The presets pop-up as laid out in section 3, and a look of its own for the Fighter.
+2. A look of its own for the Fighter.
 
 "Stable flying" is taken as answered by section 2 (Alan, 2026-12-22: "everything else we kind of addressed already"), unless the tester says otherwise: a choppy phone or the wobble after a scrape would fit too.
 
