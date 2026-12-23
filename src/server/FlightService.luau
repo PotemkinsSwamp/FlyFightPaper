@@ -127,7 +127,8 @@ function Service.new()
   -- desk behind his Hangar; holding only keeps the holder out of the fight). A refold tap still brings it at once.
   -- (Before the throttle: it must not eat a refold tap.)
   if action=="foldHold" then
-   if p.refoldAt and not p.asked and p.model:GetAttribute("State")=="DESTROYED" then
+   if p.againFrom and not p.asked and p.model:GetAttribute("State")=="DESTROYED" then
+    p.refoldAt=p.refoldAt or p.respawnAt -- ("Try a different plane!" holds it too, with nobody to watch: "refold" goes back to the usual wait)
     p.respawnAt=math.max(p.respawnAt,workspace:GetServerTimeNow()+Gameplay.combat.fold_cam_seconds)
    end
    return

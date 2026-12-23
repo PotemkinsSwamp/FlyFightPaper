@@ -347,6 +347,8 @@ function DevTools.menu(initialCategory)
 			end, close = true },
 			-- The first match's welcome chest (WelcomeChest): a real chest every press, the moment, its opening and prize.
 			{ "Welcome chest", function() round("devWelcomeChest"); workspace:SetAttribute("DevWelcomeChest", os.clock()) end, studio = true, close = true },
+			-- "Try a different plane!" (TryPlanes), the next time you go down with nobody to watch.
+			{ "Try a plane", function() workspace:SetAttribute("DevTryPlanes", true) end, studio = true, close = true },
 			-- The main menu's Free chest for joining the group, shown again; a tap pays a real chest and opens it as a trail.
 			{ "Free chest (group)", function() workspace:SetAttribute("DevFreeChest", true) end, studio = true, close = true },
 			-- Two pretend gifts from pretend friends, shown at the main menu (only here; nothing is given).

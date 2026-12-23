@@ -445,6 +445,7 @@ function FoldCam.start(getPlane)
 
 	-- The fold cam now: folder, mine, began, who; then from, fov, whip, arc, side, long, yaw, pull, last, lens.
 	local shot
+	Quick.watching = function() return shot ~= nil end
 	-- The folder's own small name tag hides while the caption names it.
 	local function ownTag(on)
 		local own = shot.folder.Parent and shot.folder:FindFirstChild("Root") and shot.folder.Root:FindFirstChild("PilotName")

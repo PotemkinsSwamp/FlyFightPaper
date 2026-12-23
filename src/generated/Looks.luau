@@ -157,6 +157,14 @@ return JSONTypes.map({
         }),
     }),
     ["duplicate_refund_percent"] = 5,
+    ["presets"] = JSONTypes.map({
+        ["bomber"] = "hazard_stripes",
+        ["carrier"] = "digital_camo",
+        ["fighter"] = "flame_decals",
+        ["marksman"] = "carbon_fiber",
+        ["scout"] = "jungle_camo",
+        ["striker"] = "racing_stripe",
+    }),
     ["skins"] = JSONTypes.array({
         [1] = JSONTypes.map({
             ["card"] = 0,

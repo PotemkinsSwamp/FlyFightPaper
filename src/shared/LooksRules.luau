@@ -125,6 +125,7 @@ function LooksRules.config()
 	end
 	for _, skill in ipairs({ "rookie", "regular", "experienced", "ace" }) do assert(raw.bot_tiers[skill], "missing bot skill") end
 	assert(#trails > 0, "bots need a sold trail")
+	for class, id in pairs(raw.presets) do assert(byID[id] and byID[id].kind == "skin" and byID[id].tier == "common", "bad preset paint: " .. class) end
 	local odds = raw.bot_looks -- chances in 100 (Alan 2026-11-16: one roll for a skin and a trail both)
 	assert(type(odds) == "table" and integer(odds.both) and integer(odds.skin) and integer(odds.trail) and integer(odds.neither), "invalid bot look chances")
 	assert(odds.both + odds.skin + odds.trail + odds.neither == 100, "bot look chances must add up to 100")
@@ -319,6 +320,13 @@ end
 function LooksRules.worn(looks, key)
 	local worn = type(looks) == "table" and type(looks.worn) == "table" and looks.worn[key]
 	return worn and worn.skin or "", worn and worn.trail or ""
+end
+-- What the plane looks like in the air: what it wears, and a preset with no skin on wears its own paint (looks.json `presets`; Alan
+-- 2026-12-23). Only the preset does: the player doesn't own that skin, and nothing of it is saved.
+function LooksRules.flown(looks, key)
+	local skin, trail = LooksRules.worn(looks, key)
+	local kind, class = LooksRules.plane(key)
+	return skin == "" and kind == "class" and LooksRules.config().presets[class] or skin, trail
 end
 -- keys: the planes it goes on (a chest prize's Wear can name several). skinID / trailID: nil leaves each plane's own.
 function LooksRules.wear(profile, keys, skinID, trailID, operationID)

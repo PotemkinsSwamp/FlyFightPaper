@@ -187,7 +187,7 @@ function DeskHangar.new(playerGui, api)
 	local worn -- Studio's dev try-on as last shown (it goes on every photo)
 	local function skinOf(key)
 		if PlaneLooks.devSkin ~= nil then return PlaneLooks.devSkin ~= "" and PlaneLooks.devSkin or nil end
-		local skin = Looks.worn(looks, key)
+		local skin = Looks.flown(looks, key)
 		return skin ~= "" and skin or nil
 	end
 	local live -- the plane on the desk now (update)

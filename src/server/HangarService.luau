@@ -124,6 +124,7 @@ end
 function Service:picked(player,name)
  local p=self.flight.pilots[player]
  if p and self.flight:swapAtDesk(p) then self:message(player,name.." is on your desk.")
+ elseif p and p.model:GetAttribute("State")=="DESTROYED" then self:message(player,name.." is your next plane.")
  elseif p then self:message(player,name.." picked. Fly it from Pit stop at your desk.")
  else self:message(player,name.." picked for your next flight.") end
 end
@@ -367,6 +368,7 @@ function Service:handle(player,action,value)
    -- The plane being flown changes at once when it is one of them.
    local p=self.flight.pilots[player]
    if p and (p.lookKey==nil or table.find(planes,p.lookKey)) then
+    if skinID=="" then skinID=Looks.flown(nil,p.lookKey) end -- (taken off a preset: its own paint is under it)
     self.flight:wear(p,if skinID==nil then p.skin elseif skinID~="" then skinID else nil,if trailID==nil then p.trail elseif trailID~="" then trailID else nil)
    end
    if self.onAnswer then self.onAnswer(player) end

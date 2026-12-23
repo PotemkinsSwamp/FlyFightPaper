@@ -61,19 +61,27 @@ local function isNew()
 	return not done and Players.LocalPlayer:GetAttribute("NewPilot") == true
 end
 
--- The mechanic's call is still owed: the first match is behind you and the call was never finished or skipped.
-local function mechanicDue()
+-- A new player still has to be shown the presets: by the mechanic's call or by "Try a different plane!" (TryPlanes), whichever comes first.
+function FirstVisit.owed()
 	if called or RunService:IsStudio() and not wasNew then return false end
+	local stats, lessons = profile and profile.statistics, profile and profile.lessons
+	return type(stats) == "table" and stats.matches < CALL_MATCHES and type(lessons) == "table" and lessons.tipMechanic ~= true
+end
+function FirstVisit.looks() return profile and profile.looks end
+-- The mechanic's call is due: the first match is behind you and the call was never finished or skipped.
+local function mechanicDue()
+	if not FirstVisit.owed() then return false end
 	-- (not in the break, nor before the first match's chest and "What next?" are done with: MenuController)
 	if FirstVisit.firstMatch or FirstVisit.after or Root:GetAttribute("WinnersMoment") or Root:GetAttribute("VoteOpen") or Root:GetAttribute("NextRoundUp") then return false end
-	local stats, lessons = profile and profile.statistics, profile and profile.lessons
-	return type(stats) == "table" and stats.matches > 0 and stats.matches < CALL_MATCHES and type(lessons) == "table" and lessons.tipMechanic ~= true
+	return profile.statistics.matches > 0
 end
 -- The call is over: Fly this was pressed, the sheet was closed, or Skip.
 local function endCall()
 	called, inSheet = true, false
 	Root.RoundAction:FireServer("lessonDone", "tipMechanic")
 end
+
+function FirstVisit.presetsShown() if FirstVisit.owed() then endCall() end end
 
 -- The step showing now and the button it rings, or nil.
 local function current(player)

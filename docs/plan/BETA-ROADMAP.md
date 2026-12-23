@@ -125,7 +125,7 @@ Then: his phone and playtest notes, then the page pictures from the real game. N
     - **The Dragon skin made again,** "since Opus 5.6 came out". Not said yet: what about today's Dragon he wants changed. He had more ideas that slipped his mind; ask.
 36. **Hits you can feel, a quick launch, planes that right themselves (Alan, 2026-12-22; a and c mostly built 2026-12-23, not published).** Every rule and his words: [the plan](HITS-AND-UPRIGHT-PLAN.md). After the easier beginner bots are live;
     the order is Claude's proposal, one or two to a publish so the new players' numbers show which one helped:
-    - **a. Quick launch after going down (the two buttons, the three new gun sets and the how-to-fly lines built 2026-12-23, not published; the pop-up and the paint not built):** two buttons, Launch (Space) or hangar, in every room. With it, one presets pop-up for new players, shown once, and all six presets painted in Common skins that suit them, each with a line on how to fly it, and new guns for three of them: Striker a Popper and a Pellet, Scout 3 Rubber Bands, Marksman 2 Paperclips and a Pellet (the bots keep today's). On the same screen, once, the [one-tap question](BUG-REPORT-PLAN.md) ("What's bugging you?"), the second time a new player goes down.
+    - **a. Quick launch after going down (the two buttons, the three new gun sets and the how-to-fly lines built 2026-12-23, live since version 2441; the pop-up and the paint built the same day, not published):** two buttons, Launch (Space) or hangar, in every room. With it, one presets pop-up for new players, shown once, and all six presets painted in Common skins that suit them, each with a line on how to fly it, and new guns for three of them: Striker a Popper and a Pellet, Scout 3 Rubber Bands, Marksman 2 Paperclips and a Pellet (the bots keep today's). On the same screen, once, the [one-tap question](BUG-REPORT-PLAN.md) ("What's bugging you?"), the second time a new player goes down.
     - **b. The hit:** that weapon's shot landing, then paper tearing; a red X; phones buzz, with a switch. The Pellet first; he picks the sounds by ear.
     - **c. Staying upright (built 2026-12-23, not published):** half a second upside down rolls the plane level, loops left alone, a switch in Settings; he sets the feel in FFP Test.
     - **d. Paper bites:** one for every tenth of health, at random spots. The starter plane first as a sample; the cut pieces are new uploads, his go first.
@@ -167,7 +167,7 @@ the last ones took (the beginner bots 40 minutes, his three notes of 2026-12-22 
 | 9 | The one-tap question (36a) | about 40 min | after |
 | 10 | Shop buttons on the escape menu and in the hangar (35) | about an hour; a picture for his OK first | after |
 | 11 | Going to the menu doesn't count as leaving (35) | about an hour | after |
-| 12 | Presets pop-up and the painted presets (36a) | 1 to 2 hours; new photos | after |
+| 12 | **Built 2026-12-23, not published:** Presets pop-up and the painted presets (36a) | 1 to 2 hours; new photos | after |
 | 13 | The new hit: Pellet and tearing first, then nine guns (36b) | 1 to 2 hours, his picks by ear, uploads | after |
 | 14 | More frames on weak devices ([numbers](../decisions/2026-12-22-weak-devices-may-look-plainer.md)) | not sized | after |
 | 15 | Beginners together on one team ([plan](BEGINNER-WINS-PLAN.md), 5) | large; needs a live test with people | after |

@@ -103,5 +103,6 @@
     {"id": "trail_golden_star", "base": "golden_star", "family": "trail", "name": "Golden Star Treasure Chest", "cost": 12000, "robux": 399, "weights": {"common": 0, "rare": 0, "legendary": 100, "mythical": 0}}
   ],
   "bot_tiers": { "rookie": "common", "regular": "rare", "experienced": "legendary", "ace": "mythical" },
-  "bot_looks": { "both": 35, "skin": 35, "trail": 15, "neither": 15 }
+  "bot_looks": { "both": 35, "skin": 35, "trail": 15, "neither": 15 },
+  "presets": { "fighter": "flame_decals", "striker": "racing_stripe", "scout": "jungle_camo", "marksman": "carbon_fiber", "bomber": "hazard_stripes", "carrier": "digital_camo" }
 }

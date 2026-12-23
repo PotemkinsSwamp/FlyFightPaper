@@ -217,6 +217,19 @@ function Spec.run()
 		end
 		for _, item in Looks.config().trails do assert(Trails.trails[item.id], item.id) end
 	end)
+	test("each preset flies in its own paint, which nobody owns by it; a skin put on it goes over it", function()
+		local p, seen = fresh(), {}
+		for _, class in catalog:classes() do
+			local skin, trail = Looks.flown(p.looks, "class:" .. class.id)
+			assert(Looks.item(skin).tier == "common" and trail == "" and not seen[skin], class.id)
+			seen[skin] = true
+			assert(not Looks.owns(p, skin) and Looks.worn(p.looks, "class:" .. class.id) == "")
+			local value, err = Looks.wear(p, {"loadout1"}, skin, nil, "not-yours"); rejected(value, err, "not_owned")
+		end
+		assert(Looks.flown(p.looks, "loadout1") == "" and Looks.flown(nil, nil) == "" and Looks.flown(nil, "class:nope") == "")
+		local own = assert(Looks.wear(assert(Looks.grant(p, "eight_bit", "g")).profile, {"class:fighter"}, "eight_bit", nil, "w")).profile
+		assert(Looks.flown(own.looks, "class:fighter") == "eight_bit" and Looks.flown(own.looks, "class:scout") == "jungle_camo")
+	end)
 	test("direct trail buys stay closed at every balance", function()
 		for _, balance in {0, 899999, 900000, 60000000} do
 			local p = fresh(balance)

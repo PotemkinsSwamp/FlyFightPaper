@@ -65,7 +65,7 @@ function Runtime.new(flight,combat,bots,profiles,commerce)
   if not profile then return nil end
   local class=player:GetAttribute("SelectedClass")
   local key=range and "range"..(player:GetAttribute("RangeSlot") or profile.rangeSlot) or class and "class:"..class or "loadout"..(player:GetAttribute("SelectedPreset") or 1)
-  local skin,trail=Looks.worn(profile.looks,key)
+  local skin,trail=Looks.flown(profile.looks,key)
   return key,skin~="" and skin or nil,trail~="" and trail or nil
  end
  flight.selectedLoadout=function(player)

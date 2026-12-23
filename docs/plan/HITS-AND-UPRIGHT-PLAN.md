@@ -1,6 +1,6 @@
 # Hits you can feel, and planes that right themselves
 
-**Status:** talked through with Alan and put on the [backlog](BETA-ROADMAP.md) (item 36) at his word, 2026-12-22. **Built 2026-12-23, not published:** staying upright (2), the two buttons, the new preset guns and the how-to-fly lines (3). **Not built:** the hit (1), the presets pop-up, the painted presets.
+**Status:** talked through with Alan and put on the [backlog](BETA-ROADMAP.md) (item 36) at his word, 2026-12-22. **Built 2026-12-23, not published:** staying upright (2), the two buttons, the new preset guns and the how-to-fly lines (3). The presets pop-up and the painted presets too (2026-12-23, after live version 2441). **Not built:** the hit (1).
 **Where it came from:** a paid tester wrote "add more strong sound effects of firing and a little bit of stable flying". Alan had also played
 Real Plane Damage: "you could feel the plane breaking apart as you were shooting it ... I think that's what we're missing, a little bit of that."
 Only its hit feedback is the example; its crashing is not ([ruling](../decisions/2026-12-22-crashes-stay-as-they-are.md)).
@@ -69,7 +69,7 @@ more than sideways for about 1.6 s, the slowest plane over 2 (sums, not measured
 Half a second is the starting number; he sets it and the roll's speed by feel in FFP Test.
 
 ## 3. Quick launch after going down
-**The two buttons ([how it works](../systems/tutorial.md)), the new preset guns and the how-to-fly lines ([how it works](../systems/planes-and-hangar.md)) are built (2026-12-23), not published.** The presets pop-up and the painted presets are not.
+**The two buttons ([how it works](../systems/tutorial.md)), the new preset guns and the how-to-fly lines ([how it works](../systems/planes-and-hangar.md)) are built (2026-12-23) and live since version 2441.** The presets pop-up ([how it works](../systems/tutorial.md)) and the painted presets are built the same day, not published.
 
 **Agreed (Alan, 2026-12-22):** "there needs to be a quick launch ... You were in and out in seconds." Two buttons once you are down: **Launch** (Space), which sends you straight off, and
 **one that takes you back to the hangar.** "If you didn't actually want to launch, you can just fly back into the hangar." **In every room** ("Every room").
@@ -116,7 +116,7 @@ No upload. Its price: six of the 16 Commons feel a little less special.
 | Bomber | level 8 | big slow hits | Hazard Stripes (yellow and black) | danger, heavy load |
 | Carrier | level 10 | huge health, many guns | Digital Camo (blue and grey) | navy colours |
 
-Six different colours, so they can be told apart at a glance. Not yet seen on the presets' own shapes: check when built.
+Six different colours, so they can be told apart at a glance. Seen on all six in the hangar 2026-12-23: each reads at once.
 
 **Stronger presets (Alan, 2026-12-23, agreed):** "we just need to make them fun. They need to be kind of powerful for what they have. So we need to think about the most powerful builds and then how we build them
 according to that. And those are the presets." The Marksman first: two Paperclips alone "would be kind of bad"; add a Thumbtack, "if not, then a paper pellet".

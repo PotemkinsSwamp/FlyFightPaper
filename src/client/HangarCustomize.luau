@@ -161,7 +161,7 @@ end
 function Customize.shownSkin(ctx)
 	local trying = ctx.state.tryLook
 	if trying and trying.kind == "skin" then return trying.id end
-	local id = saved(ctx).skin
+	local id = Looks.flown(ctx.profile and ctx.profile.looks, ctx.plane)
 	if ctx.state.slot ~= "skin" and ctx.state.slot ~= "trail" and PlaneLooks.devSkin ~= nil then id = PlaneLooks.devSkin end
 	return id ~= "" and id or nil
 end

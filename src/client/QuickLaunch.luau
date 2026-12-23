@@ -12,11 +12,13 @@ local Assets = require(Root.Shared.UIAssets)
 local PaperUI = require(script.Parent.PaperUI)
 local ScreenFit = require(script.Parent.ScreenFit)
 local Audio = require(script.Parent.Audio)
+local TryPlanes = require(script.Parent.TryPlanes)
 
 local BOTTOM, GAP = 14, 22 -- the row's place above the screen's edge, and between the two
 local POP, DEAF = 0.18, 0.15 -- seconds: their pop-in; taps this soon after don't count (a thumb was still on its way)
 local AGAIN = 2 -- seconds without an answer after a press: the buttons come back
 local TAGGED = 3 -- "More planes" while a save has finished fewer matches than this
+local HOLD, PATIENCE = 0.5, 20 -- "Try a different plane!" holds the desk: how often it says so, and how long at most (nobody there?)
 -- 1080p sizes: Launch and Hangar (the strips' own shape); a phone's are bigger to be 44 points tall and more.
 local SIZES = {
 	pc = { launch = Vector2.new(380, 99), hangar = Vector2.new(280, 73) },
@@ -27,6 +29,7 @@ local PLATE, CHARCOAL = 313 / 90, Color3.fromRGB(58, 54, 52) -- the tags: the fo
 local Quick = {}
 Quick.busy = function() return false end -- the fold cam sets it: a buy note or a card is open over it
 
+Quick.watching = function() return false end -- the fold cam sets it: somebody beat you, and you watch them
 Quick.instead = function() return false end -- MenuController: something comes in their place this once (the welcome chest)
 
 local player = Players.LocalPlayer
@@ -52,11 +55,13 @@ function Quick.start(getPlane)
 	pop.Parent = row
 
 	local offered -- the plane `instead` was asked about
+	local held = 0 -- when the desk was last asked to wait
 	local since, pressed, asked -- when the buttons came up; the plane a press was for, and when
 	local function press(name)
 		if not since or os.clock() - since < DEAF then return end
 		pressed, asked = getPlane(), os.clock()
 		since, gui.Enabled = nil, false
+		TryPlanes.close()
 		Audio.play(name == "again" and "reactFly" or "service")
 		action:FireServer(name)
 	end
@@ -66,6 +71,13 @@ function Quick.start(getPlane)
 		if key == Enum.KeyCode.Space or key == Enum.KeyCode.Return or key == Enum.KeyCode.ButtonA then press("again")
 		elseif key == Enum.KeyCode.ButtonB then press("hangar") end
 	end)
+
+	-- "Try a different plane!": a preset flies at once, as Launch does; its X (or nobody there) leaves the two buttons and the usual wait.
+	local function shut() TryPlanes.close(); action:FireServer("refold") end
+	local function fly(id)
+		Root.RoundAction:FireServer("selectClass", id)
+		press("again")
+	end
 
 	-- A small charcoal plate over a button's outer top corner (`x`), clear of the other button and of the fold cam's name.
 	local function tag(button, text, x, w, turn)
@@ -101,6 +113,7 @@ function Quick.start(getPlane)
 			and not Quick.busy() and not (pressed == plane and os.clock() - asked < AGAIN)
 		if not on then
 			if since then since, gui.Enabled = nil, false end
+			TryPlanes.close()
 			return
 		end
 		if offered ~= plane then
@@ -111,9 +124,17 @@ function Quick.start(getPlane)
 				return
 			end
 		end
-		if not since then since = os.clock(); draw() end
+		if not since then
+			since = os.clock(); draw()
+			if not Quick.watching() and TryPlanes.due() then TryPlanes.open(fly, shut) end
+		end
+		local up = TryPlanes.up()
+		if up and up > PATIENCE then shut()
+		elseif up and os.clock() - held > HOLD then held = os.clock(); action:FireServer("foldHold") end
 		local u = math.clamp((os.clock() - since) / POP, 0, 1) - 1
-		pop.Scale = Quick.scale() * math.max(0.01, 1 + 2.7 * u * u * u + 1.7 * u * u)
+		local grow = math.max(0.01, 1 + 2.7 * u * u * u + 1.7 * u * u)
+		pop.Scale = Quick.scale() * grow
+		TryPlanes.place(Quick.scale(), row.Size.Y.Offset + BOTTOM, grow)
 		gui.Enabled = true
 	end)
 end
