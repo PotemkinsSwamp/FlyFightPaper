@@ -42,7 +42,7 @@
   5.8 to 6.1 planes in a first match (6.0 before the honest mark).
 
 - **Flown in a muted Play (2026-12-22, FFP Test's window):** dived into the ring at 77 degrees and flown in 71 degrees off the runway's line: both landed (the
-  old limits were 60 and 35). With Pellets and Thumbtacks, about 11,000 looks at the screen: the Pellet's mark never past 341 studs, the Thumbtack's never past 490,
+  old limits were 60 and 35). With Pellets and Thumbtacks, about 8,000 looks at the screen: the Pellet's mark never past 341 studs, the Thumbtack's never past 490,
   none on a plane out of reach. Bots fought as before, no script errors.
 
 Pages it touches: [weapons](../systems/weapons.md), [desks and service](../systems/desks-and-service.md), [bots](../systems/bots.md). Back to [decisions](README.md)
