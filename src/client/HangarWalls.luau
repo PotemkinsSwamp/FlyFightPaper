@@ -41,8 +41,8 @@ local WEEKLY = { w = 23, h = 4.5, x = 5.5, y = -13.9, out = 0.9, size = 88 }
 -- the lid bumped open, a landing and a last rock. Two hops, then a rest: every CHEST_EVERY seconds, CHEST_SOON while a
 -- Treasure Map prize waits (the Menu board's chest keeps the same times).
 -- The shop's stall (Alan 2026-12-23: on the left, where the toolbox was, "just can't be too big"): studs right of the plane and toward
--- the mouth, degrees, its size, its word in pixels. Every `every` seconds its big plane flies out, and turns for home at `back`.
-local STALL = { x = -31, z = -43, turn = 0, scale = 1.65, size = 72, every = 9, back = 3.4 }
+-- the mouth, degrees, its size, its word in pixels, and its turntable: degrees to each side, seconds there and back.
+local STALL = { x = -31, z = -43, turn = 0, scale = 1.65, size = 72, sway = 22, slow = 16 }
 local HOP, LIFT, CHEST_EVERY, CHEST_SOON = 0.65, 0.86, 10, 3
 local ROLL = { { 0, 0 }, { 0.10, -3 }, { 0.15, 0 }, { 0.32, 4 }, { 0.46, -2 }, { 0.49, 0 }, { 0.57, 1.5 }, { 0.65, 0 } } -- seconds, degrees
 local LID = { { 0, 0 }, { 0.15, 0 }, { 0.32, 9 }, { 0.46, 0 }, { 0.65, 0 } }
@@ -568,8 +568,7 @@ end
 
 -- The shop's door (Alan 2026-12-22: "shouldn't we add buy moments in as many places as we can?"; his pick 2026-12-23, after a bag he
 -- found ugly: a market stall like a lemonade stand, built to .planning/shop-thing/stall.png). Its front faces `at`'s look. Returns
--- it, its counter's front (for the printed plane), the sign (for its word) and the turntable.
-local CONFETTI = { Color3.fromRGB(255, 203, 52), Color3.fromRGB(7, 199, 247), Color3.fromRGB(255, 82, 140), Color3.fromRGB(90, 215, 80), Color3.fromRGB(255, 140, 20) }
+-- it, its counter's front (for the printed plane), and the sign (for its word).
 local function stall(parent, at, castShadow)
 	local V, C, turn, rad = Vector3.new, CFrame.new, CFrame.Angles, math.rad
 	local model = Instance.new("Model")
@@ -628,7 +627,7 @@ local function stall(parent, at, castShadow)
 	end
 	local plate = put("Turntable", V(0.45, 5.4, 5.4), C(0, 3.82, -0.7) * UP, Color3.fromRGB(44, 92, 168), round, card)
 	put("Turntable", V(0.1, 4.9, 4.9), C(0, 4.08, -0.7) * UP, Color3.fromRGB(150, 170, 196), round, card)
-	put("Stem", V(0.7, 0.7, 0.7), C(0, 4.4, -0.7) * UP, PaperUI.INK, round)
+	put("Stem", V(1.3, 0.6, 0.6), C(0, 4.7, -0.7) * UP, PaperUI.INK, round)
 	local sign = put("Sign", V(7.2, 2.9, 0.16), C(0, 10.4, -DEEPNESS + 0.35), Color3.fromRGB(255, 232, 196), nil, card)
 	model.WorldPivot, model.Parent = at, parent
 	return model, counter, sign
@@ -646,7 +645,15 @@ local function dealPlane(parent, at, skin, wide)
 	local size = model:GetExtentsSize()
 	model:ScaleTo(wide / math.max(size.X, size.Z))
 	if require(Root.Shared.SkinFit).has(skin) then Looks.dressPreview(model, skin) end
+	-- A model on show: its skin's own flying movements and effects stop once it has its shape (they took the turning plate for hard
+	-- turns in the air, and its stones and panels jittered: Alan 2026-12-23), and so small a plane's shadows only flicker on itself.
+	task.wait(0.3)
 	if not model.Parent then model:Destroy(); return nil end
+	model:SetAttribute("Still", true)
+	for _, d in model:GetDescendants() do
+		if d:IsA("BasePart") then d.CastShadow = false
+		elseif d:IsA("ParticleEmitter") or d:IsA("Light") or d:IsA("Trail") or d:IsA("Beam") then d.Enabled = false end
+	end
 	local middle = model:GetBoundingBox()
 	root.PivotOffset = root.CFrame:ToObjectSpace(CFrame.new(middle.Position) * root.CFrame.Rotation)
 	return model
@@ -655,13 +662,12 @@ end
 -- What stands in the stall is what the shop's Featured page shows (Alan 2026-12-23: "it should be synced with the featured items in
 -- the shop"): its big one on the turntable, the two beside it on strings (Deals.shown, the shop's own order). Each is its printed
 -- card (`print(name, id, wide)`: a part) until its plane has its skin on; a trail, and everything with the plainer picture on
--- (LightMode), stays a card. While `parked()` in your own hangar the big one turns, and every STALL.every seconds it flies out over
--- the counter in a burst of paper, turns once in front of you and lands again. A first visit's desk (one thing to do there) has the
--- cards and no flying.
+-- (LightMode) or on a first visit's desk, stays a card. While `parked()` in your own hangar the turntable eases from
+-- side to side with the plane's top always to you (all the way round it was a thin line half the time), and the strings barely sway: a plane that flew out and looped drew the eye "in a bad way" (Alan, the same day).
 local function showFeatured(folder, model, at, parked, owns, print)
 	local S = STALL.scale
 	local slots = {
-		{ home = CFrame.new(0, 5.5 * S, -0.7 * S), wide = 5.9 * S, card = 4.6 * S },
+		{ foot = Vector3.new(0, 5.75, -0.7) * S, wide = 5.9 * S, card = 4.6 * S },
 		{ top = Vector3.new(2.65, 11.2, -0.3) * S, long = 3 * S, wide = 3.7 * S, card = 2.9 * S, yaw = -62 },
 		{ top = Vector3.new(-2.65, 11.2, -0.3) * S, long = 3 * S, wide = 3.7 * S, card = 2.9 * S, yaw = -48 },
 	}
@@ -669,17 +675,7 @@ local function showFeatured(folder, model, at, parked, owns, print)
 		if slot.top then slot.string = part(folder, "String", Vector3.new(slot.long, 0.12, 0.12), at, Color3.fromRGB(250, 244, 230), Enum.PartType.Cylinder) end
 		slot.phase = i * 2.1
 	end
-	local bits = {}
-	for i = 1, 14 do
-		local size = 0.6 + (i % 3) * 0.22
-		local bit = part(folder, "Confetti", Vector3.new(size, size, 0.06), at, CONFETTI[i % #CONFETTI + 1])
-		bit.Transparency = 1
-		local a = i * 2.4
-		bits[i] = { part = bit, out = Vector3.new(math.cos(a) * (6 + i % 4 * 2), 13 + i % 5 * 2.5, -4 - i % 4 * 2), spin = 3 + i % 4 }
-	end
-	local Looks, Deals = require(Root.Shared.LooksRules), require(Scripts.Deals)
-	local away, sign = at * CFrame.new(0, -80, 0), model:FindFirstChild("Sign")
-	local signHome = at:ToObjectSpace(sign.CFrame)
+	local Deals = require(Scripts.Deals)
 	local shown, fill = "", 0
 	-- Puts up the week's three; again when the week turns, or when you buy one and the shop moves it to the end.
 	local function stock(plain)
@@ -698,72 +694,45 @@ local function showFeatured(folder, model, at, parked, owns, print)
 			for i, slot in slots do
 				local item = list[i]
 				if item and item.kind == "skin" then
-					local ok, plane = pcall(dealPlane, folder, away, item.id, slot.wide) -- (dressed out of sight, under the desk)
+					local ok, plane = pcall(dealPlane, folder, at * CFrame.new(0, -80, 0), item.id, slot.wide) -- (dressed out of sight, under the desk)
 					if mine ~= fill or not folder.Parent then if ok and plane then plane:Destroy() end return end
-					if ok and plane then slot.thing:Destroy(); slot.thing, slot.plane = plane, true
+					if ok and plane then
+						if slot.thing then slot.thing:Destroy() end
+						slot.thing, slot.plane = plane, true
 					elseif not ok then warn("Shop stall plane: " .. tostring(plane)) end
 				end
 			end
 		end)
 	end
-	local function ease(x) x = math.clamp(x, 0, 1); return x * x * (3 - 2 * x) end
-	local LEAN = CFrame.Angles(math.rad(-24), 0, 0)
-	local began, here, checked, burst = 0, false, 0, false
-	-- Everything where it hangs or stands at `now`; `out` 0 to 1: how far the big one has flown out, `turned` its extra turn, `roll`.
-	local function draw(now, out, turned, roll, knock)
-		for i, slot in slots do
+	-- Their tops lean to you: that is where the skin is.
+	local LEAN, STAND = CFrame.Angles(math.rad(-24), 0, 0), CFrame.Angles(math.rad(-36), 0, 0) * CFrame.Angles(0, math.rad(-58), 0)
+	local function draw(clock)
+		for _, slot in slots do
 			local thing = slot.thing
 			if slot.top then
-				local swing = math.rad((2.5 + knock * 9) * math.sin(now * (1.5 + knock) + slot.phase))
-				local line = at * CFrame.new(slot.top) * CFrame.Angles(0, 0, swing)
+				local line = at * CFrame.new(slot.top) * CFrame.Angles(0, 0, math.rad(1.2 * math.sin(clock * 0.7 + slot.phase)))
 				slot.string.CFrame = line * CFrame.new(0, -slot.long / 2, 0) * CFrame.Angles(0, 0, math.rad(90))
 				if thing then
 					local low = line * CFrame.new(0, -slot.long - (slot.plane and 0.3 or 0.8) * S, 0)
-					thing:PivotTo(slot.plane and low * LEAN * CFrame.Angles(0, math.rad(slot.yaw + 6 * math.sin(now * 0.8 + slot.phase)), 0) or low)
+					thing:PivotTo(slot.plane and low * LEAN * CFrame.Angles(0, math.rad(slot.yaw), 0) or low)
 				end
 			elseif thing then
-				local rest = at * slot.home
-				if slot.plane then
-					local spot = rest * CFrame.new(0, (1.1 * out + math.sin(out * math.pi) * 0.9) * S, -5.2 * S * out)
-					thing:PivotTo(spot * CFrame.Angles(math.rad(-12 - 14 * out), 0, 0) * LEAN * CFrame.Angles(0, math.rad(-60 + now * 24 % 360 + turned), 0) * CFrame.Angles(0, 0, roll))
-				else thing:PivotTo(rest * CFrame.new(0, -0.35 * S, -0.5 * S) * CFrame.Angles(math.rad(-6), math.rad(5 * math.sin(now)), 0)) end
+				local foot = at * CFrame.new(slot.foot)
+				if slot.plane then thing:PivotTo(foot * CFrame.Angles(0, math.rad(STALL.sway * math.sin(clock * 2 * math.pi / STALL.slow)), 0) * STAND)
+				else thing:PivotTo(foot * CFrame.new(0, -0.6 * S, -0.5 * S) * CFrame.Angles(math.rad(-6), 0, 0)) end
 			end
 		end
-		local hung = CFrame.new(0, 1.1 * S, 0)
-		sign.CFrame = at * signHome * hung * CFrame.Angles(math.rad(knock * 10 * math.sin(now * 9)), 0, math.rad((0.8 + knock * 3) * math.sin(now * 1.7))) * hung:Inverse()
 	end
-	draw(0, 0, 0, 0, 0)
+	draw(0)
+	local clock, checked = 0, nil
 	local link
-	link = RunService.Heartbeat:Connect(function()
+	-- Its time is the frames' own (`dt`): read off os.clock its speed changed a third from frame to frame, which showed.
+	link = RunService.PreRender:Connect(function(dt)
 		if not model.Parent then link:Disconnect(); return end -- (its hangar was cleared)
-		if not parked() then
-			if here then
-				here = false
-				for _, bit in bits do bit.part.Transparency = 1 end
-				draw(os.clock(), 0, 0, 0, 0)
-			end
-			return
-		end
-		local now, first = os.clock(), Root:GetAttribute("FirstDesk")
-		if not here then here, began, checked = true, now - STALL.every + 1.5, 0 end -- (a second and a half after you arrive)
-		local t = now - began
-		if t >= STALL.every then
-			if now - checked > 1 then checked = now; stock(Root:GetAttribute("LightMode") == true or first == true) end
-			if not first then began, t, burst = now, 0, true end
-		elseif checked == 0 then checked = now; stock(Root:GetAttribute("LightMode") == true or first == true) end
-		local flies = slots[1].plane and not first and t < STALL.back + 1
-		local out = flies and ease(t / 0.8) * (1 - ease((t - STALL.back) / 0.8)) or 0
-		local spin = flies and 360 * ease((t - 0.7) / (STALL.back - 0.9)) or 0
-		local roll = flies and math.rad(360) * ease(t / 0.9) or 0
-		local knock = not first and math.exp(-t * 1.6) or 0
-		draw(now, out, spin, roll, knock)
-		if burst then
-			for _, bit in bits do
-				bit.part.Transparency = t > 1.7 and 1 or math.clamp((t - 1.2) / 0.4, 0, 1)
-				bit.part.CFrame = at * CFrame.new(bit.out.X * t, 5 * S + bit.out.Y * t - 17 * t * t, -2 * S + bit.out.Z * t) * CFrame.Angles(t * bit.spin, t * bit.spin * 1.7, 0)
-			end
-			if t > 1.7 then burst = false end
-		end
+		if not parked() then checked = nil; return end
+		if not checked or clock - checked > 5 then checked = clock; stock(Root:GetAttribute("LightMode") == true or Root:GetAttribute("FirstDesk") == true) end
+		clock += dt
+		draw(clock)
 	end)
 	return link
 end
