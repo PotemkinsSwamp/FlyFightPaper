@@ -2850,3 +2850,7 @@ Back to [HOME](../HOME.md)
   - **It measures to the piece's upright box, so a mesh turned 45 degrees counts as near from further away:** 2,040 studs a side becomes 2,890. That is how one copy of the room stays drawn from every corner.
   - **`AssetService:CreateAssetAsync` uploads a mesh or picture made in Edit straight from the Studio link** (2026-12-23): corner colours, size and the specks that hold a box open all came back the same. About 2 seconds each.
   - **A thing under about a pixel is not drawn at all**, so a probe or a stand-in needs a box of a few dozen studs.
+- **Hiding thousands of pieces at once is a freeze, and most of it is Roblox's own work after ours (2026-12-23):** 23,000 `LocalTransparencyModifier` writes took our script 33 ms and the picture stood still 177 ms. Spread by time, 8% of each frame: worst frame 7 to 11 ms.
+- **What a plane costs when it comes back into the world is what our scripts rebuild, not its parts (2026-12-23):** putting 28 parts back was 0.4 ms; its big trail built from nothing up to 27. Take a thing out of the world and keep it; never destroy what comes back in a minute.
+- **`Clone()` of a thing with `Archivable` off gives nil** (2026-12-23), with no error until the nil is used.
+- **Look at the processor before every Play that measures, also the second one the same hour (2026-12-23):** the first ran on a quiet PC; for the second another session had started 48 `node` programs, and two freezes of 1.4 and 2 s could not be told from its load.

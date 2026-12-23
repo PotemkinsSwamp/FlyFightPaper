@@ -119,10 +119,15 @@ more smooth to fly at the same time. So that's what we're going to do next."
    | On, the hidden pieces taken out too | 4.43 | 4.81 | 7.4 | 101 |
 
    So the middle frame is 39% shorter, and hiding saves as much as taking out. **Nearly every plane was far away in that run (0.1 near): a close fight of many planes is not measured.** Every plane near the camera was whole and in one piece.
-   **Alan, watching it: "there is HUGE frame drops everytime it has to load something in".** He was right, two causes, both fixed on the branch the same night, **not yet seen in a Play**:
+   **Alan, watching it: "there is HUGE frame drops everytime it has to load something in".** He was right, two causes, both fixed on the branch the same night:
    - *The switch itself* (my test flipped it every few seconds): off froze the picture for 177 ms, on was rough for 0.4 s. Now a small share of every frame: worst frame 7 to 11 ms in Edit.
    - *A plane becoming whole again:* one frame of 11 ms on average, 27 at most, against 4.5. Its big trail was thrown away and built anew: volcano 27 ms, dragon 16, spray paint 13, measured one by one in Edit. Now it waits out of the world and starts afresh:
      all 18 kinds come back with a worst frame of 6 to 8 ms. **The live game (2428) has the same stutter for everybody, at every take-off of a plane with a big trail;** the branch fixes that too.
+
+   **The second Play, the same night, with those fixes in** (the PC was full: another session ran 48 `node` programs, so its times stand for a starved processor, not for this PC):
+   - From one spot at the lowest level, today's town is mostly missing and light mode's is whole ([both](../../.planning/light-mode-vs-today.jpg)). Planes 1,092, 1,613 and 1,897 studs away show in their skins' colours, outline on. The launch's hangar and doors are right.
+   - Starved like that, a middle frame took 28.6 ms with it off, 14.7 on. Circling over the planes for 12 s, 7 came near and the worst frame was 42 ms (51 with it off): the stutter at each arrival is gone.
+   - **Not explained: two freezes, 1.4 and 2.0 s,** in the first 30 s after switching on, with no plane changing at that moment. The full PC may be why; not proven. **Still to do on a quiet PC:** those freezes, and a close fight (never more than 1 plane near on average).
 
    **To build (1, 3 and 4 as above; 2 and 5 not begun):**
    1. Load the copy only when it is needed, show it and hide the real pieces (their Decals too; collisions stay). Check in Play that hiding saves what taking out saved.
