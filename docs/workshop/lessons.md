@@ -2848,3 +2848,5 @@ Back to [HOME](../HOME.md)
   - **A MeshPart made from an EditableMesh is Roblox's default grey, and that darkens its corner colours:** set `Color` to white; then a wall matched the real one to the last digit.
   - `CreateEditableMeshAsync` refuses other people's meshes (the classroom's planets, pencils, plants). One mesh is at most 2,048 studs a side.
   - **It measures to the piece's upright box, so a mesh turned 45 degrees counts as near from further away:** 2,040 studs a side becomes 2,890. That is how one copy of the room stays drawn from every corner.
+  - **`AssetService:CreateAssetAsync` uploads a mesh or picture made in Edit straight from the Studio link** (2026-12-23): corner colours, size and the specks that hold a box open all came back the same. About 2 seconds each.
+  - **A thing under about a pixel is not drawn at all**, so a probe or a stand-in needs a box of a few dozen studs.

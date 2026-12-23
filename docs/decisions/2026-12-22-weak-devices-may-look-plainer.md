@@ -84,7 +84,6 @@ more smooth to fly at the same time. So that's what we're going to do next."
    - **Planes past 500 studs are not drawn at level 1 today**, not even with an outline (`Highlight`), while five of the ten guns reach further: staple 800, rubber 1,050, eraser 1,600, pencil 1,797, paperclip 2,419.
      A stand-in mesh held open to 2,040 studs, like the walls, is drawn at 1,000 and 1,480 (tested). A `BillboardGui` on an undrawn part is drawn too. To build: one stand-in a plane, shown only while the real one is too far to be drawn;
      the same question for the shots themselves.
-   - To fix in the plainest copy: the paper globe lost its continents, the bookshelf's books blur together.
    **What a frame costs at Roblox's lowest level (Studio Play, 12 planes, regular bots' skins, Alan's PC, 2026-12-23; `.planning/engine-research/lowest-level.lua`):** 7 to 8 ms, the same as at top graphics.
    So Roblox turning itself down hardly helps a slow phone: the processor's work stays.
 
@@ -98,6 +97,16 @@ more smooth to fly at the same time. So that's what we're going to do next."
 
    **How far Roblox draws can be sensed (proven in Edit, `.planning/engine-research/draw-distance-probe.lua`):** a piece of 6,000 specks 40 studs wide, held at a distance ahead, moves `Stats.SceneTriangleCount` by exactly 6,000 when it is drawn and by 0 when it is not:
    450 studs from level 1, 650 from level 2, 900 from level 3, 1,250 from level 4. `Stats` can be read by an ordinary game script (checked in Play); the level itself can't, and a script may not set it.
+   **Uploaded with Alan's yes (2026-12-23), not in the game yet:** 22 meshes and 2 pictures, listed in `config/light-town.json`; built back from the uploads alone in 3 seconds and photographed at Roblox's lowest level
+   ([picture](../../.planning/light-town-uploaded.jpg)). The globe, the books and the desks are fixed, a green hedge stands outside the windows, and the board has a far version of its writing with plain marks for names and numbers
+   (`tools/light_board.py`), its own piece, to be hidden while the real writing shows. The stand-in plane is among the 22.
+
+   **To build next (the game's code; nothing of it exists yet):**
+   1. Load the copy only when it is needed, show it and hide the real pieces (their Decals too; collisions stay). Check in Play that hiding saves what taking out saved.
+   2. When: under 50 frames in the first seconds of flying, or Roblox drawing less far than about 1,250 studs (the probe above). Back to the full look only with room to spare, never flipping back and forth. A player's own choice in our Settings wins.
+   3. Other planes: a stand-in, with an outline that is easy to see, while the real one is too far to be drawn; in light mode the full look only for the nearest few. Shots from far away: check the same.
+   4. Decoration rests in light mode: trails, moving weapon parts and skins, seated kids, fans, signs nobody can read.
+   5. The record: frames before and after, how far Roblox draws, which steps are on, and the coin flip.
 3. **The record** keeps the frame rate before and after each step, draw calls and the graphics card's time. For the first days a coin decides which slow devices get light mode.
 
 Pages it touches: [performance](../systems/performance.md), [flight](../systems/flight.md). Back to [decisions](README.md)

@@ -15,6 +15,7 @@ Every script in `tools/`, what it does and when you'd run it. Commands for Alan 
 | `tools/push_github.py` | Copies new `main` commits to GitHub (no Blender files or review pictures); runs by itself after every commit (`.githooks/post-commit`) |
 | `tools/exact_collision.lua` | Run in Studio after a rebuild: new meshes load as solid boxes until this turns on their exact shapes; then Ctrl+S |
 | `tools/studio/light_town.lua` | Run in Studio's Edit through `studio_cli.py`: builds the light town, one merged low-detail copy of the room for slow devices, in `workspace.LightTown` (never saved), and lists the real pieces it stands for in `_G.LIGHT_TOOK` ([why](../decisions/2026-12-22-weak-devices-may-look-plainer.md)) |
+| `tools/studio/light_upload.lua`, `tools/light_board.py` | The light town's upload, after `light_town.lua` with `_G.LIGHT_FAR = true` (Alan's go each time; run until it says "all up"; its answer goes into `config/light-town.json`), and the leaderboard's far writing it carries |
 | `tools/studio_cli.py` | Calls Studio tools from the shell |
 | `tools/mouse_watch.ps1` | Watches, never moves, the mouse beside a running game: where it is, whether Windows holds it, which program is in front (`powershell -File tools/mouse_watch.ps1 60 out.csv`). For "my mouse left the game" |
 | `tools/film_report_card.py` | Films the report card (and its Paper jar row) frame by frame in a running Studio Play and joins an MP4 (setup steps in its header; written 2026-11-12 from the scripts that made Alan's videos, not yet run as one piece) |

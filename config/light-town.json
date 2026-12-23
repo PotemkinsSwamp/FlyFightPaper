@@ -1,0 +1,27 @@
+{
+ "about": "The plain copy of the room for slow devices (light mode): uploaded meshes, made by tools/studio/light_town.lua (_G.LIGHT_FAR = true) and light_upload.lua. at = middle, turn = degrees about Y. board = the leaderboard's far writing, its own piece. plane = the far-off stand-in plane (16 studs across, points along -Z).",
+ "plane": {"mesh": 71132020580405},
+ "pieces": [
+  {"at": [0, 314, 0], "name": "Town", "size": [2040.01, 652.01, 2040], "mesh": 82215165692389, "turn": 0},
+  {"at": [0, 314, 0], "name": "Town", "size": [2040.01, 652.01, 2040], "mesh": 126334029194222, "turn": 0},
+  {"at": [0, 314, 0], "name": "Town", "size": [2040.01, 652.01, 2040], "mesh": 124743669674896, "turn": 0},
+  {"at": [0, 314, 0], "name": "Town", "size": [2040.01, 652.01, 2040], "mesh": 113588027673719, "turn": 0},
+  {"at": [0, 314, 0], "name": "Town", "size": [2040.01, 652.01, 2040], "mesh": 132550489612136, "turn": 0},
+  {"at": [0, 314, 0], "name": "Town", "size": [2040.01, 652.01, 2040], "mesh": 77614403470852, "turn": 0},
+  {"at": [0, 314, 0], "name": "Town", "size": [2040.01, 652.01, 2040], "mesh": 74360277533111, "turn": 0},
+  {"at": [0, 314, 0], "name": "Town", "size": [2040.01, 652.01, 2040], "mesh": 110472245458943, "turn": 0},
+  {"at": [425, 314, 645], "name": "Room", "size": [2044.01, 652.01, 2044], "mesh": 132689824192149, "turn": 45},
+  {"at": [-425, 314, 645], "name": "Room", "size": [2044.01, 652.01, 2044], "mesh": 125310064293482, "turn": 45},
+  {"at": [425, 314, -645], "name": "Room", "size": [2044.01, 652.01, 2044], "mesh": 128809516692529, "turn": 45},
+  {"at": [-425, 314, -645], "name": "Room", "size": [2044.01, 652.01, 2044], "mesh": 137992789742078, "turn": 45},
+  {"at": [520, 314, 0], "name": "Room", "size": [2044.01, 652.01, 2044], "mesh": 105175558818977, "turn": 45},
+  {"at": [-520, 314, 0], "name": "Room", "size": [2044.01, 652.01, 2044], "mesh": 81773342421566, "turn": 45},
+  {"at": [0, 314, 0], "name": "rug", "picture": 116899359803779, "size": [2040.01, 652.01, 2040], "mesh": 92399914470190, "turn": 0},
+  {"at": [425, 314, 645], "name": "posters", "picture": 113306124819795, "size": [2044.01, 652.01, 2044], "mesh": 108396417097553, "turn": 45},
+  {"at": [-425, 314, 645], "name": "posters", "picture": 113306124819795, "size": [2044.01, 652.01, 2044], "mesh": 98805418091506, "turn": 45},
+  {"at": [425, 314, -645], "name": "posters", "picture": 113306124819795, "size": [2044.01, 652.01, 2044], "mesh": 114393241815138, "turn": 45},
+  {"at": [-425, 314, -645], "name": "posters", "picture": 113306124819795, "size": [2044.01, 652.01, 2044], "mesh": 95864674021606, "turn": 45},
+  {"at": [520, 314, 0], "name": "posters", "picture": 113306124819795, "size": [2044.01, 652.01, 2044], "mesh": 114945404445599, "turn": 45},
+  {"at": [0, 314, -800], "name": "board", "picture": 116899359803779, "size": [2044.01, 652.01, 2044], "mesh": 73980583167274, "turn": 45}
+ ]
+}

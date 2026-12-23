@@ -13,10 +13,10 @@ local THIN = FAR and 4 or 1.3 -- studs: the edge faces of a plate thinner than t
 local PER_MESH = 9000 -- faces of up to 4 corners in one mesh (Roblox: 20,000 triangles, 60,000 corners)
 local CELLS = { ["street-lamp"] = 9, ["tree-bushy"] = 4, ["tree-lollipop"] = 4, ["tree-pine"] = 5, ["car-hatchback"] = 5, ["car-sedan"] = 5, ["car-taxi"] = 5, ["car-van"] = 5, ["runway-light"] = 2, ["landing-ring"] = 16, ["monorail-pylon"] = 8, ["monorail-beam"] = 3, ["desk-hangar"] = 12, ["desk-runway-droop"] = 30, ["paper-chain"] = 34, ["paper-bunting"] = 90, ["ceiling-ring"] = 14 }
 if FAR then
-	for name, cells in { ["street-lamp"] = 4, ["tree-bushy"] = 2, ["tree-lollipop"] = 2, ["tree-pine"] = 3, ["car-hatchback"] = 3, ["car-sedan"] = 3, ["car-taxi"] = 3, ["car-van"] = 3, ["landing-ring"] = 9, ["desk-hangar"] = 8, ["paper-chain"] = 20, ["paper-bunting"] = 60 } do CELLS[name] = cells end
+	for name, cells in { ["street-lamp"] = 4, ["tree-bushy"] = 2, ["tree-lollipop"] = 2, ["tree-pine"] = 3, ["car-hatchback"] = 3, ["car-sedan"] = 3, ["car-taxi"] = 3, ["car-van"] = 3, ["landing-ring"] = 9, ["desk-hangar"] = 8, ["paper-chain"] = 20, ["paper-bunting"] = 60, ["classroom-bookshelf"] = 26 } do CELLS[name] = cells end
 end
 local BOXED = { ["monorail-beam"] = V(1, 1, 1), ["monorail-pylon"] = V(0.35, 1, 0.35) } -- long thin shapes: a plain box, this share of its size
-local SMALL = { DustBunny = true, DuctCrease = true, ["runway-light-tip"] = true, cone = true, ducks = true, ["runway-light"] = FAR, Ball = FAR } -- left out: nobody misses them
+local SMALL = { DustBunny = true, DuctCrease = true, ["runway-light-tip"] = true, cone = true, ducks = true, ["runway-light"] = FAR } -- left out: nobody misses them
 -- These stay as they are: they move, or they are drawn by something the copy can't read.
 local REAL = { ["floor-fan-blades"] = true, Seconds = true, Minutes = true, Hours = true, MonorailTrain = true }
 
@@ -367,7 +367,17 @@ end
 local shaped = os.clock() - started
 -- 5. where the pictures hang
 for _, d in workspace.CityRug:GetDescendants() do if d:IsA("Part") then block(d, colourOf(d)) end end
-local pictured = { rug = {}, posters = {} } -- { four corners, their places in the picture, which way it faces }
+-- the schoolyard's hedge outside the window wall (x -1,404): round green bushes, so a window shows more than sky
+local function outside(colour, ...) local c = { ... }; table.insert(faces, { c, colour, V(1, 0, 0), nil, true }) end
+for i = -11, 11 do
+	local z, green = i * 90, Color3.fromRGB(58 + i * 37 % 30, 130 + i * 53 % 34, 44 + i * 29 % 20)
+	local top, wide = 330 + i * 41 % 60, 62 + i * 17 % 18
+	outside(green, V(-1436, 205, z - 46), V(-1436, top, z - 46), V(-1436, top, z + 46), V(-1436, 205, z + 46))
+	local ring = {}
+	for k = 0, 5 do local a = k / 5 * math.pi; ring[k] = V(-1434, top + math.sin(a) * wide * 1.2, z - math.cos(a) * wide) end
+	for _, q in { { 0, 1, 2, 3 }, { 0, 3, 4, 5 } } do outside(green, ring[q[1]], ring[q[2]], ring[q[3]], ring[q[4]]) end
+end
+local pictured = { rug = {}, posters = {}, board = {} } -- { four corners, their places in the picture, which way it faces }
 table.insert(pictured.rug, { { V(-1000, 0.6, -700), V(-1000, 0.6, 700), V(1000, 0.6, 700), V(1000, 0.6, -700) },
 	{ Vector2.new(0, 0), Vector2.new(0, 14 * TILE / 1024), Vector2.new(20 * TILE / 1024, 14 * TILE / 1024), Vector2.new(20 * TILE / 1024, 0) }, V(0, 1, 0) })
 for _, q in posters do
@@ -379,12 +389,36 @@ for _, q in posters do
 	table.insert(pictured.posters, { { at(-1, 1), at(-1, -1), at(1, -1), at(1, 1) }, { Vector2.new(a, b), Vector2.new(a, e), Vector2.new(c, e), Vector2.new(c, b) }, cf:VectorToWorldSpace(V(0, 0, out)) })
 end
 
+-- The leaderboard's far writing (tools/light_board.py), in the rug picture's empty strip, on the board's own green
+local face_ = game:GetService("CollectionService"):GetTagged("ChalkLeaderboard")[1]
+if _G.LIGHT_BOARD and face_ then
+	local B, green, most = _G.LIGHT_BOARD, Color3.fromRGB(17, 64, 40), 0
+	local m = shape(face_)
+	for _, t in ipairs(m or {}) do local w = (t[2] - t[1]):Cross(t[3] - t[1]).Magnitude; if w > most then most, green = w, t[4] end end
+	local letters, x, y = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ", 0, 0
+	local top = 718
+	for letter, many in B.runs:gmatch("(%a)(%d*)") do
+		local k, c = letters:find(letter, 1, true) - 2, green
+		if k >= 0 then local ink = B.inks[floor(k / 7) + 1]; c = green:Lerp(Color3.fromRGB(ink[1], ink[2], ink[3]), (k % 7 + 1) / 7) end
+		local v = 0xFF000000 + floor(c.B * 255) * 65536 + floor(c.G * 255) * 256 + floor(c.R * 255)
+		for _ = 1, many == "" and 1 or tonumber(many) do
+			buffer.writeu32(kept.rug, ((top + y) * 1024 + x) * 4, v)
+			x += 1; if x == B.w then x, y = 0, y + 1 end
+		end
+	end
+	local h, cf = face_.Size / 2, face_.CFrame
+	local function at(sx, sy) return cf * V(sx * h.X, sy * h.Y, h.Z + 0.4) end
+	local a, b, c, e = 1 / 1024, (top + 1) / 1024, (B.w - 1) / 1024, (top + B.h - 1) / 1024
+	table.insert(pictured.board, { { at(-1, 1), at(-1, -1), at(1, -1), at(1, 1) }, { Vector2.new(a, b), Vector2.new(a, e), Vector2.new(c, e), Vector2.new(c, b) }, cf:VectorToWorldSpace(V(0, 0, 1)) })
+end
+
 -- 6. the meshes. Sorted by who owns them, so walls and town never share one: a mesh is drawn while its nearest edge is.
 local old = workspace:FindFirstChild("LightTown")
 if old then old:Destroy() end
 local folder = Instance.new("Folder")
 folder.Name, folder.Archivable = "LightTown", false
 local triangles, meshes = 0, 0
+local made = {} -- { name, mesh, frame, size, picture }: what tools/studio/light_upload.lua uploads
 local function mesh(name, cf, half, fill) -- `half`: the box is held open this far, so that its nearest edge is near
 	local em = AS:CreateEditableMesh()
 	fill(em, function(p) return em:AddVertex(cf:PointToObjectSpace(p)) end, function(n) return em:AddNormal(cf:VectorToObjectSpace(n)) end)
@@ -395,6 +429,7 @@ local function mesh(name, cf, half, fill) -- `half`: the box is held open this f
 	part.Name, part.Anchored, part.CanCollide, part.CanTouch, part.CanQuery, part.Archivable = name, true, false, false, false, false
 	part.Material, part.Color, part.CastShadow, part.CFrame, part.Parent = Enum.Material.SmoothPlastic, Color3.new(1, 1, 1), false, cf, folder
 	meshes += 1
+	table.insert(made, { name = name, mesh = em, cf = cf, size = part.Size, part = part })
 	return part
 end
 local function build(list, name, cf, half)
@@ -433,11 +468,11 @@ local function spotOf(corners)
 end
 local function spotCFrame(i) return CFrame.new(SPOTS[i][1], 314, SPOTS[i][2]) * CFrame.Angles(0, math.pi / 4, 0) end
 local TOWN = CFrame.new(0, 314, 0)
-local groups, outside, town = {}, 0, {}
+local groups, gone, town = {}, 0, {}
 local function sort(f)
 	local out, beyond = false, false
 	for _, p in f[1] do out = out or abs(p.X) > 1018 or abs(p.Z) > 1018; beyond = beyond or abs(p.X) > 1412 or abs(p.Z) > 1112 or p.Y > 640 or p.Y < -12 end
-	if beyond then outside += 1; return end -- (behind the walls or above the ceiling)
+	if beyond and not f[5] then gone += 1; return end -- (behind the walls or above the ceiling)
 	if not out then table.insert(town, f); return end
 	local i = spotOf(f[1])
 	if i then groups[i] = groups[i] or {}; table.insert(groups[i], f); return end
@@ -445,16 +480,17 @@ local function sort(f)
 	assert(#c == 4, "LightTown: a long triangle")
 	if (c[2] - c[1]).Magnitude > (c[4] - c[1]).Magnitude then
 		local a, b = (c[1] + c[2]) / 2, (c[4] + c[3]) / 2
-		sort({ { c[1], a, b, c[4] }, f[2], f[3] }); sort({ { a, c[2], c[3], b }, f[2], f[3] })
+		sort({ { c[1], a, b, c[4] }, f[2], f[3], nil, f[5] }); sort({ { a, c[2], c[3], b }, f[2], f[3], nil, f[5] })
 	else
 		local a, b = (c[1] + c[4]) / 2, (c[2] + c[3]) / 2
-		sort({ { c[1], c[2], b, a }, f[2], f[3] }); sort({ { a, b, c[3], c[4] }, f[2], f[3] })
+		sort({ { c[1], c[2], b, a }, f[2], f[3], nil, f[5] }); sort({ { a, b, c[3], c[4] }, f[2], f[3], nil, f[5] })
 	end
 end
 for _, f in faces do sort(f) end
 build(town, "Town", TOWN, V(1020, 326, 1020))
 for i, list in groups do build(list, "Room", spotCFrame(i), HALF) end
-local function hang(name, cf, half, list)
+local images = {}
+local function hang(name, cf, half, list, picture_)
 	local part = mesh(name, cf, half, function(em, vertex, normal)
 		for _, q in list do
 			local n, vs, us = normal(q[3]), {}, {}
@@ -466,14 +502,31 @@ local function hang(name, cf, half, list)
 			end
 		end
 	end)
-	local image = AS:CreateEditableImage({ Size = Vector2.new(1024, 1024) })
-	image:WritePixelsBuffer(Vector2.zero, image.Size, kept[name])
-	part.TextureContent = Content.fromObject(image)
+	picture_ = picture_ or name
+	if not images[picture_] then
+		images[picture_] = AS:CreateEditableImage({ Size = Vector2.new(1024, 1024) })
+		images[picture_]:WritePixelsBuffer(Vector2.zero, Vector2.new(1024, 1024), kept[picture_])
+	end
+	part.TextureContent = Content.fromObject(images[picture_])
+	made[#made].picture = picture_
 end
 hang("rug", TOWN, V(1020, 326, 1020), pictured.rug)
 local walls = {}
 for _, q in pictured.posters do local i = spotOf(q[1]); walls[i] = walls[i] or {}; table.insert(walls[i], q) end
 for i, list in walls do hang("posters", spotCFrame(i), HALF, list) end
+if #pictured.board > 0 then hang("board", spotCFrame(8), HALF, pictured.board, "rug") end -- its own piece: hidden while the real writing shows
+-- One far-off paper plane, 16 studs across, pointing along -Z, white (its colour is the part's): the same open box keeps it drawn from
+-- 1,000 studs and more at Roblox's lowest level, where a real plane stops at 500.
+local plane = mesh("plane", CFrame.new(0, -5000, 0), V(1020, 1020, 1020), function(em, _, _)
+	local function side(a, b, c) -- both sides of a sheet
+		local x, y, z = em:AddVertex(a), em:AddVertex(b), em:AddVertex(c)
+		em:AddTriangle(x, y, z); em:AddTriangle(x, z, y)
+	end
+	local nose = V(0, 0, -10)
+	for s = -1, 1, 2 do side(nose, V(8 * s, 1, 8), V(s, 0, 8)); side(nose, V(0, -4, 8), V(s, 0, 8)) end
+end)
+plane.LocalTransparencyModifier = 1
+_G.LIGHT_MADE, _G.LIGHT_IMAGES = made, images
 local hide = {}
 for _, d in took do
 	if not unread[d] then
@@ -486,7 +539,7 @@ folder.Parent = workspace
 local top = {}
 for k, v in count do table.insert(top, { v, k }) end
 table.sort(top, function(a, b) return a[1] > b[1] end)
-local lines = { ("pieces %d, faces %d (" .. outside .. " out of the room left out), triangles %d, meshes %d, %.0f s"):format(#pieces, #faces, triangles, meshes, os.clock() - started) .. (" (pieces from %.0f, meshes from %.0f)"):format(mark, shaped) }
+local lines = { ("pieces %d, faces %d (" .. gone .. " out of the room left out), triangles %d, meshes %d, %.0f s"):format(#pieces, #faces, triangles, meshes, os.clock() - started) .. (" (pieces from %.0f, meshes from %.0f)"):format(mark, shaped) }
 for k, v in count do if v == 0 and k:find("^%(kept") then table.insert(lines, k) end end
 for i = 1, math.min(30, #top) do table.insert(lines, top[i][2] .. " " .. top[i][1]) end
 for _, p in folder:GetChildren() do table.insert(lines, p.Name .. " " .. tostring(p.Size)) end
