@@ -1,7 +1,7 @@
 # Weak devices may look a little plainer to run faster, and flying should feel smoother
 
 **Decided:** 2026-12-22 (Alan, late evening)
-**Status:** his direction; nothing built. It narrows [Never trade looks for frame rate](2026-10-10-no-quality-cuts-for-fps.md) for slow devices only: everybody else's picture stays as it is.
+**Status:** his direction; a plan is offered (below), nothing built. It narrows [Never trade looks for frame rate](2026-10-10-no-quality-cuts-for-fps.md) for slow devices only: everybody else's picture stays as it is.
 
 **Alan:** "if you're not getting 60 frames, because the nose lags behind the cursor, it feels so choppy ... on phones, that must be a huge thing. So a lot of people might
 just be leaving because the game just feels impossible to play ... I'm wondering if we can increase the frame rate on lower end devices without it looking horrible. And also, make it
@@ -28,10 +28,25 @@ more smooth to fly at the same time. So that's what we're going to do next."
 
 ## What the code does today
 - **Every new player starts on High graphics,** weak phones too (`ProfileSchema`, `quality = "High"`): shadows for the whole town, light rays and glow. Low and Medium exist in Settings;
-  nothing picks them for a slow device.
+  nothing picks them for a slow device. **But switching to Low would do little for a weak phone:** Roblox turns shadows off by itself below its level 4 of 21
+  ([Improve](https://create.roblox.com/docs/performance-optimization/improve)), and lowers the other effects too.
 - **The nose trails the cursor by about 155 ms even at 60 frames a second** (worked out from `FlightRules.autopilot`, `autopilot_settle_per_s` 8 and `orientation_response` 35; not measured in
   Play), and by about 180 ms at 11. So the wait is mostly built in. What a slow picture adds is jumps: in the same steady turn the nose moves 1 degree between pictures at 60, 2 at 30, 5.5 at 11.
 - So these are two jobs: more frames on weak devices, and a nose that follows sooner or a view that hides the wait, for everybody.
 - **Not known: what slows the phones,** drawing the town or our own scripts. The record keeps only the average and the worst second.
+
+## Found while planning (2026-12-22, night)
+- **At Roblox's lowest level most of the town and the walls are not drawn at all** ([three levels, one spot](../../.planning/roblox-graphics-levels.jpg); the public
+  game's place in Studio, Edit, five spots): 8 to 75 draw calls there, 173 to 360 at level 3, 540 to 952 at 21. Whether weak phones sit that low is not known; draw calls in the record would tell.
+- **A likely cause, not proven: the processor.** Alan's PC spends 5 to 7 ms on an ordinary frame, mostly processor work spread over many small jobs
+  ([where a frame goes](../research/WHERE-A-FRAME-GOES-2026-12-21.md)). A phone about 4 times slower would run at about 38, one 6 to 8 times slower at about 24: what the records show.
+- **Two versions can't be compared by the hour they were played.** First-match phones: middle 45 on 2414 (48 people), 28 on 2428 (20). But 2414 itself had 25 at 14:00 to 16:00 and 59 at 16:00 to
+  18:00, tablets did not change (51 and 51), and nothing heavy was found in the player-side code between the two. So a gain needs a comparison inside one version.
+
+## The plan (offered 2026-12-22, waits for Alan's yes)
+1. **Nose:** a Dev button with today's 8 and the quicker 12, 16 and 20 a second (about 155, 110, 90 and 80 ms behind, worked out); he picks by feel. Turn speed stays; bots keep 8.
+2. **Light mode, picked by the game** for a device under 45 frames a second in its first seconds of flying (41 of 72 phones, 17 of 48 tablets, 2 of 26 PCs so far), one step at a time: decoration
+   stands still; other planes' trails and moving skin parts get simple; the smallest town pieces go. Planes, shots, markers and buildings stay. Side by side to Alan before it ships.
+3. **The record** keeps the frame rate before and after each step, draw calls and the graphics card's time. For the first days a coin decides which slow devices get light mode.
 
 Pages it touches: [performance](../systems/performance.md), [flight](../systems/flight.md). Back to [decisions](README.md)
