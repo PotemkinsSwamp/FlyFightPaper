@@ -1162,7 +1162,7 @@ function Runtime:begin(mode)
  end
  local trial=Run:IsStudio() and workspace:GetAttribute("DevBalance") -- (JSON: numbers on trial, tools/weapon_test.py)
  Root:SetAttribute("Balance",Http:JSONEncode(Balance.apply(trial and Http:JSONDecode(trial) or Balance.latest))) -- (live balance: every player's game takes it now too)
- if not testing then Root:SetAttribute("ScreenRams",Balance.screenRams and "on" or nil) end -- (FlightService:rammed; in Studio and FFP Test the Dev menu says)
+ if not testing then Root:SetAttribute("ScreenRams",Balance.screenRams~=false and "on" or nil) end -- (FlightService:rammed; in Studio and FFP Test the Dev menu says)
  assert(self.engine:startRound(mode or "FFA"))
  self.record=MatchRecord.new(workspace:GetServerTimeNow(),{at=os.time(),version=game.PlaceVersion,server=self.engine.context.sessionId,n=self.engine.serial,mode=mode or "FFA",
   room=self.matchmaking and self.matchmaking.class or nil})

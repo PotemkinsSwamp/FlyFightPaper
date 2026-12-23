@@ -1,7 +1,7 @@
 # Bots see exactly what a player's camera shows
 
 **Decided:** 2026-12-22 (Alan)
-**Status:** built 2026-12-22 for every bot and every mode, no switch. Not published anywhere; Alan has not flown it yet.
+**Status:** built 2026-12-22 for every bot and every mode, no switch. Alan flew it the same day in Studio ("now it doesn't seem like they just know where you're at") and said to put it in the public game.
 
 ## Decision
 "The bots should have the same view as a player. Full stop." Not through walls, and behind them only as much as a player:

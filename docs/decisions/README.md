@@ -6,7 +6,7 @@ affects. If a decision is reversed, add a new note and mark the old one "Replace
 Claude's own smaller calls waiting for Alan's review live in [STATE](../../state/STATE.md) under
 "Decisions to review". Back to [HOME](../HOME.md).
 
-- [2026-12-22 Bots see exactly what a player's camera shows: not behind them, not through walls (built, waits for Alan's flight)](2026-12-22-bots-see-what-a-player-sees.md)
+- [2026-12-22 Bots see exactly what a player's camera shows: not behind them, not through walls (built and flown; goes public with the ramming)](2026-12-22-bots-see-what-a-player-sees.md)
 - [2026-12-22 A private test game: updates are played on real Roblox before the public sees them; risky rules behind a switch](2026-12-22-private-test-game.md)
 - [2026-12-22 Ramming: the rammer's screen decides, both planes take it, the other screen is made to show it (plan approved; step 1 measures)](2026-12-22-ramming-the-rammers-screen-decides.md)
 - [2026-12-22 Beginner rooms are more forgiving: a wall costs a quarter to half your health and turns you away before it folds you; a steering note; crashes recorded by what was hit (built, "feels right", waits for the publish)](2026-12-22-beginner-rooms-forgive-walls.md)

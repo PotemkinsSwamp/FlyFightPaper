@@ -58,9 +58,9 @@ function Balance.watch()
 		local function take() Balance.latest = live:GetValue(Balance.KEY) end
 		live:GetValueChangedSignal(Balance.KEY):Connect(take)
 		take()
-		-- Plane into plane judged on the player's own screen (docs/plan/PLANE-COLLISION-PLAN.md): only while the Configs
-		-- entry "screenRams" is true; no entry, or one that can't be fetched, is today's rule.
-		local function rams() Balance.screenRams = live:GetValue(Balance.RAMS_KEY) == true end
+		-- Plane into plane judged on the player's own screen (docs/plan/PLANE-COLLISION-PLAN.md), on since Alan's go of
+		-- 2026-12-22. The way back without a publish: the Configs entry "screenRams" = false, from the next match on.
+		local function rams() Balance.screenRams = live:GetValue(Balance.RAMS_KEY) ~= false end
 		live:GetValueChangedSignal(Balance.RAMS_KEY):Connect(rams)
 		rams()
 	end)

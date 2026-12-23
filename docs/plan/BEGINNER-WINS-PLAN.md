@@ -1,6 +1,7 @@
 # Beginner wins plan: a new player takes planes down in their first minute
 
-**Status:** a proposal, 2026-12-22, for Alan to talk through. Nothing here is built.
+**Status:** talked through with Alan 2026-12-22: 1, 4 and 5 are agreed, 2 is dropped, 3 waits for his yes on how it works with
+several players. Nothing here is built but step 1.
 **His words:** "we need to give the new player a win ... they need to be able to down the planes and just like get like 5, 10, just
 like farm them out in the beginner matches ... at least 3 and then up to 5 of where they're just winning ... the bots slightly
 grow in difficulty, possibly ... so that the rooms don't feel so empty, we have to allow real players."
@@ -25,21 +26,23 @@ grow in difficulty, possibly ... so that the rooms don't feel so empty, we have 
 
 ## Proposal
 1. **The walls fix first.** Built ([decision](../decisions/2026-12-22-beginner-rooms-forgive-walls.md)), waiting for the publish.
-2. **A sure first win.** At the first takeoffs one plane is already ahead, in view: it flies straight, has a quarter of the
-   health and does not shoot. (Combat Training's Pal does this today: `BotService:placePal`.)
-3. **Bots that grow with your takedowns,** in beginner rooms only (several beginners: the newest one decides):
+2. **Dropped: one easy plane waiting at takeoff.** Alan: "that makes it too easy for them. It just needs to be naturally easy, where in
+   a way that they don't suspect that it's just being given to them." This holds for every step: bots still turn, chase and shoot.
+3. **Bots that grow with your takedowns,** in beginner rooms only. Alan: "if we do 5, how do we do 3?" **Per player, not per room:**
+   the bots are the same planes for everyone, and what changes is how each one meets *you*, by your own takedowns:
 
-   | Takedowns so far | Health | Flying | Shooting |
+   | Your takedowns | Your hits on bots count | A bot you chase | A bot shooting at you |
    |---|---|---|---|
-   | 0 to 4 | a quarter | slow, gentle turns, no dodging | rarely, never the last hit |
-   | 5 to 14 | half | easy turns | like a rookie, weaker |
-   | 15 and up | full | today's rookie | today's rookie |
+   | 0 to 4 | four times | turns gently, rarely dodges | misses more, hits softer |
+   | 5 to 14 | double | turns more | a little under a rookie |
+   | 15 and up | as they are | today's rookie | today's rookie |
 
-   At today's aim a quarter of the health is about 4 takedowns in a full match; slower, straighter bots should bring it into his 5 to
-   10. A sum, not a test. These takedowns do not move the pilot rating, or the bots after graduating would come too strong.
-4. **Out of beginner rooms** after 3 matches with 15 takedowns, or after 5 whatever happens (today: after 2).
-5. **Real people: up to 4 beginners in a room, on one team against the easy bots.** On one team nobody can farm a newer player. This
-   would replace "only friends share a beginner's room" ([2026-12-20](../decisions/2026-12-20-matchmaking-mix.md)). The biggest job
+   So two beginners side by side each get their own difficulty, and neither can tell. (Weaker bots for the whole room would have been
+   too easy for one of them.) At today's aim four times is about 4 takedowns in a full match; bots that turn more gently should bring
+   it into his 5 to 10. A sum, not a test. These takedowns do not move the pilot rating, or the bots after graduating would come too strong.
+4. **Agreed. Out of beginner rooms** after 3 matches with 15 takedowns, or after 5 whatever happens (today: after 2).
+5. **Agreed. Real people: up to 4 beginners in a room, on one team against the easy bots.** On one team nobody can farm a newer player. This
+   replaces "only friends share a beginner's room" ([2026-12-20](../decisions/2026-12-20-matchmaking-mix.md)). The biggest job
    here, so last, and it needs a live test.
 
 ## How we'd know

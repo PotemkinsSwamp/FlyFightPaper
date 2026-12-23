@@ -13,8 +13,8 @@ reaction, at rookies, hit 23 of 83 tries with it, 15 of 79 with the old dodge an
 planes: 8 studs of slack takes 25% to 32%. They miss wide, because a bot flies as fast as the player and keeps turning. Bots flying
 straight and at 65% speed: 40 of 73 (`.planning/ram-probe/dodge.py`; its rammers are scripted, not people). **To practise:** Dev > Bots >
 **Bots fly straight** (Studio and FFP Test). **Cardboard bots** (Dev > Bots, both; Alan 2026-12-22) refills the lobby at once with
-Cardboard Gunships without skins, whatever their skill: the biggest, slowest targets. FFP Test starts with it on, until ramming is settled.
-**Bots see what a player's camera shows (built 2026-12-22, not published, no switch;
+Cardboard Gunships without skins, whatever their skill: the biggest, slowest targets.
+**Bots see what a player's camera shows (built 2026-12-22, no switch; Alan, flying it: "it doesn't seem like they just know where you're at";
 [decision](../decisions/2026-12-22-bots-see-what-a-player-sees.md)):** every use a bot makes of another plane's place asks
 `BotService:sees` first (the picture of `ChaseView`, walls checked from the camera), or comes from what a player is told too (the red
 hit mark, the lock warning). That took away what they knew too much: swerving from planes behind them and through walls (all

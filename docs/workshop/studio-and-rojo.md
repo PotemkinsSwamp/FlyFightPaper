@@ -50,13 +50,24 @@ Made 2026-12-22 ([why](../decisions/2026-12-22-private-test-game.md)): game (uni
   APIs (off in a new game; the moving skins need it). Sharing its data for Roblox's AI training is off.
 - **The Dev menu there** (Alan 2026-12-22: Studio's bots fly on his own PC, so online play is only tested here): the owner
   gets Dev > Match, Marks and Bots as in Studio (`ServiceRules.testing`: this game's id, never the public one's), and Account >
-  **Unlock everything (test)** at the main menu. It starts on the new ramming rule. The rows that need Studio's pretend saves stay
+  **Unlock everything (test)** at the main menu. The rows that need Studio's pretend saves stay
   Studio only.
 - **Code goes in** with `tools/studio_push.py` and that window's Studio id, then File > Publish to Roblox in that window.
 - **Different there:** its own saves (everybody starts new), no Robux products, no ads, no `balance` or `testers` config.
 - **Into the public game:** File > Publish As in the FFP Test window, pick the public game, Overwrite; then Creator
   Dashboard > Configurations > Server management > "Restart only servers with outdated versions". Not done yet: the first
   time, check the version number and the public game's settings before restarting servers. Each publish is Alan's go.
+
+## Going back if a publish goes wrong
+Alan, 2026-12-22: "we do need something to revert it back to the way it was yesterday". Three ways, smallest first:
+1. **Only the ramming:** Creator Hub > Configs, entry `screenRams` = false. No publish; the old rule is back from each room's next
+   match ([damage and deaths](../systems/damage-and-deaths.md)).
+2. **The whole public game:** Creator Dashboard > the game > Configurations > Places > the place > Version History > **Restore** beside
+   the good version, then open the place in Studio, File > Publish, then restart the servers. A restore alone does not reach players
+   ([Roblox's steps](https://create.roblox.com/docs/projects/version-history), read 2026-12-22). **The good version from before the
+   ramming, the bots' eyes and the forgiving walls is 2414.** The save format is the same in both, so nobody loses anything.
+   Never go back past the save's number 26 ([saving](../systems/saving.md)).
+3. **The code:** the tag `live-2414` on GitHub is the code of that version.
 
 ## Claude's test copy
 Claude tests in a copy of the place (`FlightTest.rbxlx` in its session scratchpad) so it doesn't interrupt Alan's

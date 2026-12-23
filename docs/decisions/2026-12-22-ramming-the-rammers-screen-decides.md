@@ -1,7 +1,7 @@
 # Ramming: the rammer's screen decides, and the other screen is made to show it
 
 **Decided:** 2026-12-22 (Alan: "lets do it after the handoff")
-**Status:** go for the [plan](../plan/PLANE-COLLISION-PLAN.md), starting with step 1, which only measured (done the same day: go on). Step 2, against bots, is built behind a switch (off in the public game) and waits for Alan to fly it.
+**Status:** go for the [plan](../plan/PLANE-COLLISION-PLAN.md), starting with step 1, which only measured (done the same day: go on). Step 2, against bots: Alan flew it in Studio the same evening ("the ramming does work. The collisions feel right") and wants it in the public game, with a way back ([how](../workshop/studio-and-rojo.md#going-back-if-a-publish-goes-wrong)). It is on by default since then. Not flown yet over a real connection. Player against player is still the old rule.
 
 ## Decision
 - A touch on the rammer's screen counts; the server checks it was possible. Both planes take it by today's rule, and the other
