@@ -222,7 +222,14 @@ def report(matches, bots):
     for device in sorted({p.get("device") or "?" for p in people}):
         rows = [p for p in people if (p.get("device") or "?") == device and p.get("fps")]
         if rows:
-            print(f"  {device}: {sum(p['fps'] for p in rows) / len(rows):.0f} frames a second, worst second {min(p['low'] for p in rows)}, ping {sum(p.get('ping') or 0 for p in rows) / len(rows):.0f}")
+            rates = sorted(p["fps"] for p in rows)
+            print(f"  {device}: {len(rows)} seats, frames a second: slowest quarter {rates[len(rows) // 4]}, middle {rates[len(rows) // 2]}, under 30: {percent(sum(1 for r in rates if r < 30), len(rows))};"
+                  f" worst second {min(p['low'] for p in rows)}, ping {sum(p.get('ping') or 0 for p in rows) / len(rows):.0f}")
+    for low, high in ((0, 20), (20, 30), (30, 45), (45, 56), (56, 999)):  # does a slow picture spoil the aim, or send people away?
+        rows = [p for p in new if p.get("fps") and low <= p["fps"] < high]
+        shots, hits = (sum(sum((x.get(k) or {}).values()) for p in rows for x in p["planes"]) for k in ("shots", "hits"))
+        if rows:
+            print(f"    first matches at {low} to {high if high < 999 else 'any'} frames a second: {len(rows)}, {percent(hits, shots)} of shots hit, left early {percent(sum(1 for p in rows if p.get('left')), len(rows))}")
 
 
 def paper_lines(people):  # the average and the middle earner, for everyone and by level

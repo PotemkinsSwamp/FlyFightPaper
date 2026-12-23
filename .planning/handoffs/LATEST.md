@@ -20,8 +20,8 @@ Previous (marketing): [TikTok and Moments read, creators picked](handoff-2026-12
 
 [First Fold trails saved](handoff-2026-12-09-1629-trails-lane-first-fold-saved.md). Cloud version 1623 includes Dragon gold and ash, unpublished. Next check ordinary equipment with two players.
 
-★ START HERE (beta): [the ring, the aim circle and the pellet's arc are built, and Alan likes them; not published](handoff-2026-12-22-2300-beta-lane-ring-circle-arc-built-publish-ffp-test-next.md). Next: one publish of FFP Test (ask who clicks), he tries the beginner bots there, then his go for the public game (2428 is live).
-Previous (beta): [beginner bots built, not published](handoff-2026-12-22-2200-beta-lane-beginner-bots-built-ring-mark-pellet-next.md)
+★ START HERE (beta): [more frames on weak devices, and smoother flying](handoff-2026-12-22-2320-beta-lane-frames-on-weak-devices-smoother-flying-next.md). Next: a short plan for Alan's yes; the ring, circle, pellet and beginner bots still wait for one publish of FFP Test (2428 is live).
+Previous (beta): [the ring, the aim circle and the pellet's arc are built; not published](handoff-2026-12-22-2300-beta-lane-ring-circle-arc-built-publish-ffp-test-next.md)
 
 
 
