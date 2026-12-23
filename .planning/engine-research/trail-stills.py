@@ -1,4 +1,4 @@
-"""One frozen moment of a big trail, old above new, from four sides, in FFP Test's Edit, no Play (2026-12-23):
+"""One frozen moment of a big trail, old above new, from six places, in FFP Test's Edit, no Play (2026-12-23):
     python .planning/engine-research/trail-stills.py STUDIO_ID KIND NEW_FILE OUT.jpg
 Both fly the same two seconds of the same turn in the same place; each is shown alone. About 40 s."""
 import json, os, subprocess, sys, tempfile
@@ -14,7 +14,8 @@ def lua(code):
     f = tmp / "c.lua"; f.write_text(code, encoding="utf8"); return run("execute_luau", {"code": str(f)})
 head = (here / "trail-side-by-side.lua").read_text(encoding="utf8").split("\nclear()\n")[0]
 head = head.replace("@@STEM@@", Path(new).stem).replace("@@NEW@@", "[" + "=" * n + "[\n" + text + "]" + "=" * n + "]")
-VIEWS = {"whole": ((0, 436, 288), (0, 398, 352)), "chase": ((42, 415, 365), (12, 406, 382)), "ahead": ((-4, 414, 404), (24, 402, 350)), "behind": ((-52, 412, 312), (6, 400, 326))} # chase: as the pilot, the others as somebody else
+VIEWS = {"whole": ((0, 436, 288), (0, 398, 352)), "chase": ((42, 415, 365), (12, 406, 382)), "ahead": ((-4, 414, 404), (24, 402, 350)), "behind": ((-52, 412, 312), (6, 400, 326)), "close": ((15, 405, 343), (33, 402, 343)), "tail": ((4, 402, 336), (12, 396, 318))}
+if os.environ.get("VIEWS"): VIEWS = {v: VIEWS[v] for v in os.environ["VIEWS"].split(",")} # e.g. VIEWS=close,tail # chase: as the pilot, the others as somebody else
 rows = []
 for view, (eye, at) in VIEWS.items():
     print(view, lua(head + """
@@ -23,7 +24,7 @@ local f=Instance.new("Folder") f.Name="TrailCompare" f.Archivable=false f.Parent
 local eye=Vector3.new(%s)
 for name,E in L do local dart=Instance.new("Model") dart.Name=name dart.Parent=f PLANE=dart
  local wing=Instance.new("WedgePart") wing.Name="Root" wing.Anchored=true wing.Color=Color3.new(1,1,1) wing.Size=Vector3.new(0.6,12,14) wing.Parent=dart
- local home=Instance.new("Folder") home.Name="trail" home.Parent=f E.new("%s",home,shapes,Root:FindFirstChild("Assets"),0,nil,nil,PLANE) task.wait(1.5) home:ClearAllChildren()
+ local home=Instance.new("Folder") home.Name="trail" home.Parent=f local first=E.new("%s",home,shapes,Root:FindFirstChild("Assets"),0,nil,nil,PLANE) for i=1,3 do E.step(first,i/60,CFrame.new(0,900,-i),1,eye) end task.wait(name=="new" and 2.5 or 1) E.destroy(first)
  local s=E.new("%s",home,shapes,Root:FindFirstChild("Assets"),0,nil,nil,PLANE) s.pencilSeed=4242 s.phase=1 if s.rocket then s.rocket.other=%s end
  for i=0,150 do local now=i/60 local a=1.05+(now-2.5)*110/34
   local p=Vector3.new(math.cos(a)*34,402+6*math.sin(a),350+math.sin(a)*34)

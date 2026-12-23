@@ -27,7 +27,8 @@ local ok,err=pcall(function()
  -- twelve of each stand ready; one kind flies at a time, turn and turn about, so a slow moment of the PC hits both
  local sets={}
  for name,L in {old=Old,new=New} do local set={} sets[name]={L=L,set=set} for i=1,12 do PLANE=Instance.new("Model") local root=Instance.new("Part") root.Name="Root" root.Anchored=true root.Transparency=1 root.Size=Vector3.new(14,2,15) root.Parent=PLANE PLANE.Parent=f set[i]=L.new("@@KIND@@",f,shapes,Root:FindFirstChild("Assets"),os.clock(),nil,PALETTE,PLANE) set[i].anchor.Parent=f set[i].root=root end end
- task.wait(1.5)
+ for _,e in sets do for i=1,3 do e.L.step(e.set[1],os.clock(),CFrame.new(MIDDLE+Vector3.new(0,0,i)),1) task.wait() end end
+ task.wait(2.5) -- (shapes built in code need a moment)
  local function fly(name,secs,keep)
   local e=name and sets[name] local t0,next=os.clock(),os.clock() local n,script,steps=0,0,0
   while os.clock()-t0<secs do

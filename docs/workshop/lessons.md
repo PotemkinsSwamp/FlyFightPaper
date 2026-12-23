@@ -2861,4 +2861,6 @@ Back to [HOME](../HOME.md)
 - **A cloud of many balls is cheaper as joined clumps, and looks the same (2026-12-23, Rocket Smoke):** eight balls to one shape that swells and fades as a whole: 2.95 to 0.29 ms. Three traps: a see-through shape
   draws its own balls in the order they were built, near or not, so a far ball paints over a near one (it looked like stacked plates, and only in flight): build them in a row, turn the last one toward the camera, and keep
   the shape fully solid while it is nearly solid; a shape is drawn round its own zero, not its middle; a joined shape must have as many triangles a ball as Roblox's own (144), no more.
+- **An effect that always moves the same way can be a flipbook of ready-made shapes (2026-12-23, Pixel Burst):** 90 small joined shapes, built in code one a frame (under 1 ms each on Alan's PC), one taking the last one's place 30 times a second:
+  2.98 to 0.25 ms. Colours painted on a shape are dimmed by the part's own colour, which starts grey: make it white. Neon glows and fades the same either way.
 - **Old against new in the Edit window works for Alan's eyes (2026-12-23):** both fly loops side by side, no Play, his mouse stays his (`trail-compare.py`). Name them by left and right: signs parented to the Edit camera don't show.
