@@ -99,6 +99,10 @@ more clean that kind of just made them aware that the presets exist, where to fi
 - **Tap a plane and you fly it.** Launch (Space) and Hangar stay under the sheet and work at once, an X closes it: it never holds anybody up. Taps in the first moment don't count (a thumb is still on the stick).
 - It does the job of the mechanic's call: a player gets one or the other, whichever comes first, never both.
 
+**The presets look new (Claude's proposal, not ruled on):** each of the three comes painted in a Common skin we already have, the Fighter in Flame Decal. Today the Fighter looks exactly like the starter, while 72% of the bots
+in beginner rooms wear a skin. It only paints the preset: the player doesn't own the skin (2,800 Paper or 49 Robux) and can't put it on their own builds; a skin of theirs still goes over it (`looks.worn`, `class:fighter`).
+No upload. Its price: three of the 16 Commons feel a little less special.
+
 ## Order to build (Claude's proposal, not ruled on)
 1. **Quick launch:** code and two buttons, no models; it goes at the moment most new players leave.
 2. **The hit's sound, red X and buzz:** the Pellet and the tears first, then the other nine guns' landings.
