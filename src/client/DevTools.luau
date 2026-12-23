@@ -138,6 +138,13 @@ function DevTools.menu(initialCategory)
 				round("devKick", sizes[(table.find(sizes, stapleKick()) or 0) % #sizes + 1])
 			end, test = true },
 			{ function() return "Beginner walls: " .. (Root:GetAttribute("RoomClass") == "rookie" and "on" or "off") end, function() round("devForgiving") end, test = true },
+			-- How the bots of a beginner room meet you, by your takedowns, the number in brackets (BeginnerRules): 0, 5, 15, then off.
+			{ function()
+				if Root:GetAttribute("RoomClass") ~= "rookie" then return "Beginner bots: off" end
+				local n = player:GetAttribute("Takedowns") or 0
+				local rows = require(Root.Generated.Gameplay).bots.beginner.rows
+				return "Beginner bots: " .. (n < rows[1].below and "easiest" or n < rows[2].below and "middle" or "normal") .. " (" .. n .. ")"
+			end, function() round("devTakedowns") end, test = true },
 			-- Plane into plane (docs/plan/PLANE-COLLISION-PLAN.md): your screen decides against bots, or today's rule; and a bot
 			-- flown at you from ahead, the side or behind, one after the other.
 			{ function() return "Ramming bots: " .. (Root:GetAttribute("ScreenRams") == "on" and "new rule" or "old rule") end, function() round("devRams") end, test = true },

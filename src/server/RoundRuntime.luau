@@ -125,6 +125,14 @@ function Runtime.new(flight,combat,bots,profiles,commerce)
   elseif action=="devBeginnerOffer" and Run:IsStudio() and player:GetAttribute("Dev")==true then player:SetAttribute("BeginnerOffer",player.UserId)
   elseif action=="devForgiving" and testing and player:GetAttribute("Dev")==true then -- the Dev menu's "Beginner walls"
    Root:SetAttribute("RoomClass",Root:GetAttribute("RoomClass")~="rookie" and "rookie" or "regular")
+  elseif action=="devTakedowns" and testing and player:GetAttribute("Dev")==true then
+   -- The Dev menu's "Beginner bots" (Alan 2026-12-22: "I'd like a way to test it in FFP"): this room is a beginner room and you
+   -- have 0, 5, then 15 takedowns, counting on from there; then the room and your own number as they were. At once, in the air too.
+   local now=player:GetAttribute("DevTakedowns")
+   if now==nil then self.roomWas=Root:GetAttribute("RoomClass") end
+   local to=now==nil and 0 or now==0 and 5 or now==5 and 15 or nil
+   player:SetAttribute("DevTakedowns",to);Root:SetAttribute("RoomClass",if to then "rookie" else self.roomWas)
+   local p=flight.pilots[player];if p then p.takedowns=nil;self:countTakedowns(p) end
   elseif action=="devRams" and testing and player:GetAttribute("Dev")==true then -- the Dev menu's "Ramming bots": your screen or today's rule
    Root:SetAttribute("ScreenRams",Root:GetAttribute("ScreenRams")~="on" and "on" or nil)
   elseif action=="devStraight" and testing and player:GetAttribute("Dev")==true then Root:SetAttribute("DevStraight",not Root:GetAttribute("DevStraight") or nil) -- (BotService:steer)
@@ -411,6 +419,7 @@ function Runtime:combatDeath(victim,cause,killer,assists,history,damage,total,fi
   self:note("fold",victim,folder,NO_DEATH[cause] or how,folder and lastWeapon(killer),helpers,far,facts,workspace:GetServerTimeNow())
  end
  if folder and typeof(folder.player)=="Instance" then
+  if testing then self:countTakedowns(folder) end
   self:firstMinutes(folder.player,5)
   -- A player's first fold ever pays a Paper gift once (ProfileService firstFoldGift; the stamp is FirstFold's).
   local profile=not folder.practice and not self:tutorialRoom() and self.profiles:view(folder.player)
@@ -509,7 +518,7 @@ function Runtime:bind(p)
  if p.player and self.engine.round.participants[p.id].bountySet then p.player:SetAttribute("BountySet",true) end
  -- Beginner rooms (BeginnerRules): how bots meet this player goes by their takedowns so far. A match any of it was made
  -- easier for says nothing about their skill: it leaves the pilot rating alone (queueSettlement).
- if p.player and prior and not p.takedowns then p.takedowns=prior.statistics.eliminations end
+ self:countTakedowns(p)
  if Beginner.row(p) then self.engine.round.participants[p.id].eased=true end
  self.engine:setRating(p.id,p.kind=="bot" and Rating.tierRating(p.tier) or prior and self:pilotRating(p.player,prior))
  p.model:SetAttribute("Team",p.team or "")
@@ -520,6 +529,13 @@ function Runtime:bind(p)
   text.Text=(p.team=="team:1" and "[■] " or "[●] ")..p.name
   text.TextColor3=p.team=="team:1" and Color3.fromRGB(255,120,110) or Color3.fromRGB(110,170,255)
  else text.Text=p.name;text.TextColor3=Color3.fromHSV((p.seat*.133)%1,0.65,0.9) end -- a plane flying on into a free-for-all
+end
+-- A player's lifetime takedowns, for BeginnerRules: from their save as they start flying, then one more with each
+-- (CombatService:death). Where the Dev menu tests it, the number is on the player for its button to show.
+function Runtime:countTakedowns(p)
+ local prior=p.player and self.profiles:view(p.player)
+ if prior and not p.takedowns then p.takedowns=testing and p.player:GetAttribute("DevTakedowns") or prior.statistics.eliminations end
+ if testing and typeof(p.player)=="Instance" then p.player:SetAttribute("Takedowns",p.takedowns) end
 end
 function Runtime:placeBounty(by,target,amount)
  local r=self.engine.round

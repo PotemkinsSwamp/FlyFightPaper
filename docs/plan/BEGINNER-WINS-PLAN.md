@@ -51,6 +51,8 @@ grow in difficulty, possibly ... so that the rooms don't feel so empty, we have 
    who shoots as the 103 first-timers of version 2414 did, 7.6% hitting, and crashes once a minute): **6.0 takedowns in a first match (half get 5
    to 7), from 1.2.** From 5 takedowns on: 3.5 a match, so about 4 matches to 15. The middle first-timer hits half as often
    (3.8%): about 3.7 in a first match, from 0.6. Turning gentler still gives no more; "three times" instead of "double" would give 4.5. A simulation, in open air: people decide.
+   **To try it (Studio and FFP Test):** in a match, Dev > Match > **Beginner bots**: easiest (you have 0 takedowns), middle (5), normal (15), then
+   off; it changes at once, in the air too, counts on with each takedown, and makes the room a beginner room (forgiving walls) meanwhile.
 4. **Built. Out of beginner rooms** after 3 matches with 15 takedowns, or after 5 whatever happens (until 2428: after 2). A finished match counts even
    when it was too quiet for the old rule (2 minutes flying and 3 real fights), which a weak beginner might never meet. Somebody who left with 2 matches comes
    back for the rest.
