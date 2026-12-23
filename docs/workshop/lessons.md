@@ -2858,4 +2858,7 @@ Back to [HOME](../HOME.md)
 - **To measure a close fight, hold the planes there (2026-12-23):** bots spread out, so on their own 0 to 1 is near. `light-server.lua` flies them in rings round one spot, the same every time, with their real looks and shots.
 - **A long thin line made of many sticks is cheaper as one bending shape, and looks the same (2026-12-23, Doodle Line):** 144 sticks to one four-sided tube of 73 rings: 0.83 to 0.20 ms. Two traps: a two-sided see-through shape fades half as much as asked (both sides are drawn), so leave
   `DoubleSided` off; and a ring cut straight across is too thin where the line runs aslant, so stretch it there.
+- **A cloud of many balls is cheaper as joined clumps, and looks the same (2026-12-23, Rocket Smoke):** eight balls to one shape that swells and fades as a whole: 2.95 to 0.29 ms. Three traps: a see-through shape
+  draws its own balls in the order they were built, near or not, so a far ball paints over a near one (it looked like stacked plates, and only in flight): build them in a row, turn the last one toward the camera, and keep
+  the shape fully solid while it is nearly solid; a shape is drawn round its own zero, not its middle; a joined shape must have as many triangles a ball as Roblox's own (144), no more.
 - **Old against new in the Edit window works for Alan's eyes (2026-12-23):** both fly loops side by side, no Play, his mouse stays his (`trail-compare.py`). Name them by left and right: signs parented to the Edit camera don't show.

@@ -3,20 +3,23 @@ local RS=game:GetService("RunService") local AS=game:GetService("AssetService")
 local Root=game.ReplicatedStorage.FlyFightPaper local C=game.StarterPlayer.StarterPlayerScripts.FlyFightPaper
 local Cfg=require(Root.Generated.Trails)
 local NEW=@@NEW@@
-local function clear() for _,d in workspace.CurrentCamera:GetChildren() do if d.Name=="TrailCompare" then d:Destroy() end end for _,d in C:GetChildren() do if d.Name=="LTEnew" then d:Destroy() end end end
-local function module(which) if which=="old" then local m=C.LegendaryTrailEffects:Clone() m.Name="LTEnew" m.Archivable=false m.Parent=C return require(m) end
- local m=C.LegendaryTrailEffects:Clone() m.Name="LTEnew" m.Archivable=false m.Source=NEW m.Parent=C return require(m) end
+local STEM="@@STEM@@" -- the module the new file replaces: the trails' own, or one of the two they call
+local function clear() for _,d in workspace.CurrentCamera:GetChildren() do if d.Name=="TrailCompare" then d:Destroy() end end for _,d in C:GetChildren() do if d.Name=="LTEnew" or d.Name=="LTEpart" then d:Destroy() end end end
+local function module(which) local m=C.LegendaryTrailEffects:Clone() m.Name="LTEnew" m.Archivable=false
+ if which=="new" then if STEM=="LegendaryTrailEffects" then m.Source=NEW else
+  local p=C[STEM]:Clone() p.Name="LTEpart" p.Archivable=false p.Source=NEW p.Parent=C
+  local src,n=m.Source:gsub("script%.Parent%."..STEM,"script.Parent.LTEpart") assert(n==1,"where is it called?") m.Source=src end end
+ m.Parent=C return require(m) end
 local function loadShapes() local shapes={} local left=0 for model,id in Cfg.meshes do if type(id)=="number" and id>0 then left+=1 task.spawn(function() pcall(function() local p=AS:CreateMeshPartAsync(Content.fromUri("rbxassetid://"..id)) p.Anchored=true local s=p.Size local m=math.max(s.X,s.Y,s.Z) shapes[model]={part=p,unit=s/m,long="Z"} end) left-=1 end) end end while left>0 do task.wait() end return shapes end
 
 clear()
-local PALETTE,PLANE -- (paint and dye want their colours, Rocket Smoke a plane with a Root: set them here)
-local old=C.LegendaryTrailEffects:Clone() old.Name="LTEnew" old.Archivable=false old.Parent=C
-local Old,New=require(old),module("new") local shapes=loadShapes()
+local PALETTE,PLANE -- (paint and dye want their colours: set them here)
+local Old,New=module("old"),module("new") local shapes=loadShapes()
 local f=Instance.new("Folder") f.Name="TrailCompare" f.Archivable=false f.Parent=workspace.CurrentCamera
 local pair={}
 for i,row in {{"TODAY",Old,-40},{"NEW",New,40}} do
  local dart=Instance.new("Model") dart.Parent=f
- local wing=Instance.new("WedgePart") wing.Anchored=true wing.CanCollide=false wing.Color=Color3.new(1,1,1) wing.Size=Vector3.new(0.6,12,14) wing.Parent=dart
+ local wing=Instance.new("WedgePart") wing.Anchored=true wing.CanCollide=false wing.Color=Color3.new(1,1,1) wing.Size=Vector3.new(0.6,12,14) wing.Name="Root" wing.Parent=dart PLANE=dart
  local sign=Instance.new("Part") sign.Anchored=true sign.CanCollide=false sign.Transparency=1 sign.Size=Vector3.one sign.Position=Vector3.new(row[3],437,345) sign.Parent=f
  local b=Instance.new("BillboardGui") b.Size=UDim2.fromOffset(220,60) b.AlwaysOnTop=true b.Parent=sign
  local t=Instance.new("TextLabel") t.Size=UDim2.fromScale(1,1) t.BackgroundTransparency=1 t.Text=row[1] t.Font=Enum.Font.GothamBlack t.TextSize=40 t.TextColor3=Color3.new(1,1,1) t.TextStrokeTransparency=0 t.Parent=b
@@ -39,4 +42,4 @@ task.spawn(function()
  end
  for _,p in pair do pcall(p.L.destroy,p.s) end for _,e in shapes do e.part:Destroy() end clear()
 end)
-workspace.CurrentCamera.CFrame=CFrame.lookAt(Vector3.new(0,409,266),Vector3.new(0,401,345)) task.wait(3) return "flying; spiral as one shape: "..tostring(pair[2].s.wirePart~=nil)
+workspace.CurrentCamera.CFrame=CFrame.lookAt(Vector3.new(0,414,238),Vector3.new(0,402,345)) task.wait(3) return "flying"
