@@ -40,7 +40,7 @@ function Controller.start(plane)
 	-- Beginner rooms: the turn away from a wall just hit ({ goal, normal, till }), and when a hit last cost health.
 	local bounce, bouncedAt = nil, -math.huge
 	local slowSince = nil -- when the touch aim came within the slowdown cone of an enemy's lead (AimHelp)
-	-- The phone aim guide (AimHelp.guide): what it remembers, until when it stays off after the thumb broke off and since
+	-- The phone aim guide (AimHelp.hold): what it remembers, until when it stays off after the thumb broke off and since
 	-- when it has been pushing hard away, and the marker's direction last frame (for the follow) with the plane and marker it
 	-- belonged to and how fast it crosses the view (smoothed).
 	local ringWas, ringOf -- the same for a new player's mouse (AimHelp.mouse): the ring from the camera last frame, and whose
@@ -198,7 +198,7 @@ function Controller.start(plane)
 			-- blue diamond. The slowdown and the aim guide both work on it.
 			local guideMarker = state.guideGroup == 2 and state.leadPoint2 and 2 or 1
 			local marker = guideMarker == 2 and state.leadPoint2 or state.leadPoint
-			-- A new player's numbers and their own kind of guide (AimHelp.hold: the server's EasyAim, 1 to 0).
+			-- The help is stronger the newer the player (the server's EasyAim, 1 to 0).
 			local ease = Players.LocalPlayer:GetAttribute("EasyAim") or 0
 			local combat = AimHelp.eased(Gameplay.combat, ease)
 			if stick.Magnitude > 0 and marker then
@@ -233,12 +233,12 @@ function Controller.start(plane)
 			end
 			ringWas, ringOf = state.mouseAim and marker and (marker - workspace.CurrentCamera.CFrame.Position).Unit or nil, state.mouseAim and marker and state.target or nil
 			-- The aim guide: phones, near a plane's marker, the thumb steering toward it. It turns the NOSE (where shots go) part
-			-- of the way with the marker as it moves and pulls it on (AimHelp.guide says when); the aim circle turns with it so
+			-- of the way with the marker as it moves and pulls it on (AimHelp.hold says when); the aim circle turns with it so
 			-- the two never fight. The orange ring, or the blue diamond once 2 has been fired, until FIRE is pressed (Alan 2026-12-15, a switch): picking
 			-- by where the nose is grabbed the diamond on the way to the ring whenever it sat between them, and holding 2 to
 			-- pick it left no way to time a one-shot weapon.
-			-- (a new player's goes on for a moment after the thumb is lifted)
-			state.guiding = (steering or ease > 0 and guide.on ~= nil and AimHelp.busy(combat, guide, os.clock())) and Touch.active() and Root:GetAttribute("AimGuide") ~= false and not plane:GetAttribute("Pinned")
+			-- (it goes on for a moment after the thumb is lifted)
+			state.guiding = (steering or guide.on ~= nil and AimHelp.busy(combat, guide, os.clock())) and Touch.active() and Root:GetAttribute("AimGuide") ~= false and not plane:GetAttribute("Pinned")
 			if marker and state.guiding then
 				local key = tostring(state.target) .. guideMarker
 				if combat.touch_hook_on and key ~= markerKey then awaySince = nil end -- (a push away from the last plane isn't one from this one)
@@ -274,14 +274,7 @@ function Controller.start(plane)
 				if os.clock() < guideOffUntil then guide.on = nil end -- (broken off: found again by hand)
 				-- (it starts from the plane or its ring, whichever the nose is nearer)
 				local near = state.target and state.target.Parent and math.acos(math.clamp(heading:Dot((state.target.Position - body.Position).Unit), -1, 1)) or gap
-				local away = os.clock() < guideOffUntil or thumb.Magnitude >= combat.touch_guide_away_push and cos <= combat.touch_guide_away_cos
-				local strength, pulls, short = 0, 0, 0
-				if ease > 0 then
-					strength, pulls, short = AimHelp.hold(combat, guide, os.clock(), state.target, gone, math.deg(math.min(gap, near)), range, thumb.Magnitude, well, os.clock() < guideOffUntil)
-				else
-					strength = AimHelp.guide(combat, guide, os.clock(), state.target, gone, math.deg(math.min(gap, near)), range, thumb.Magnitude, well, away)
-					pulls = strength
-				end
+				local strength, pulls, short = AimHelp.hold(combat, guide, os.clock(), state.target, gone, math.deg(math.min(gap, near)), range, thumb.Magnitude, well, os.clock() < guideOffUntil)
 				if strength > 0 then
 					local goal = heading
 					if sweep > 1e-5 and sweep < math.rad(5) then goal = CFrame.fromAxisAngle(markerWas:Cross(ring).Unit, sweep * combat.touch_guide_follow * strength) * goal end

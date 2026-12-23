@@ -423,13 +423,18 @@ function Runtime:combatDeath(victim,cause,killer,assists,history,damage,total,fi
  local function lastWeapon(id) for i=#history,1,-1 do if history[i].attacker==id then return history[i].weapon end end end
  if killer then self:gearCount(self.flight.byId[killer],lastWeapon(killer),"folds",1) end
  local how=victim.deathHow and victim.deathHow.kind or cause
- if cause~="fresh" and cause~="vacancy" and cause~="round_end" and how~="left" then self:tally(victim,"deaths",how,1) end
+ if cause~="fresh" and cause~="vacancy" and cause~="round_end" and how~="left" then
+  self:tally(victim,"deaths",how,1)
+  if victim.downs then victim.downs+=1 end
+ end
+ victim.foldStreak=0 -- (the aim help's streak and lifetime downs: countTakedowns, as their next plane flies)
  local folder=killer and self.flight.byId[killer]
  if victim.identity and self.engine.phase=="ACTIVE" then
   local helpers={};for _,id in ipairs(assists) do table.insert(helpers,self.flight.byId[id]) end
   self:note("fold",victim,folder,NO_DEATH[cause] or how,folder and lastWeapon(killer),helpers,far,facts,workspace:GetServerTimeNow())
  end
  if folder and typeof(folder.player)=="Instance" then
+  if folder~=victim then folder.foldStreak=(folder.foldStreak or 0)+1 end
   self:countTakedowns(folder)
   self:firstMinutes(folder.player,5)
   -- A player's first fold ever pays a Paper gift once (ProfileService firstFoldGift; the stamp is FirstFold's).
@@ -546,13 +551,16 @@ function Runtime:bind(p)
 end
 -- A player's lifetime takedowns, for BeginnerRules: from their save as they start flying, then one more with each
 -- (CombatService:death). Where the Dev menu tests it, the number is on the player for its button to show.
--- EasyAim: how much of a new player's aim help they get (AimHelp.easy), read by their own device.
+-- EasyAim: how much aim help they get, by their skill (AimHelp.easy), read by their own device.
 function Runtime:countTakedowns(p)
  local prior=p.player and self.profiles:view(p.player)
- if prior and not p.takedowns then p.takedowns=testing and p.player:GetAttribute("DevTakedowns") or prior.statistics.eliminations end
+ local dev=prior and testing and p.player:GetAttribute("DevTakedowns")
+ if prior and not p.takedowns then p.takedowns,p.downs=dev or prior.statistics.eliminations,dev and 0 or prior.statistics.deaths end
  if typeof(p.player)~="Instance" then return end
  if testing then p.player:SetAttribute("Takedowns",p.takedowns) end
- if p.takedowns then p.player:SetAttribute("EasyAim",AimHelp.easy(Config.combat,p.takedowns)) end
+ if prior and p.takedowns then
+  p.player:SetAttribute("EasyAim",AimHelp.easy(Config.combat,{folds=p.takedowns,downs=p.downs,streak=p.foldStreak or 0,rating=dev and Config.bots.rating.start or prior.statistics.rating}))
+ end
 end
 function Runtime:placeBounty(by,target,amount)
  local r=self.engine.round

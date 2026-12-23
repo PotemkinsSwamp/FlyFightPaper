@@ -301,7 +301,7 @@ fake-pilot test there, not yet tried on a phone):** a wider gun assist that fade
 the stick sweeps it over an enemy's ring, unless the stick is leaving it. The plane itself always turns at full speed.
 The nose dot turns yellow (and the ring fills faintly) when the shots land only thanks to that help.
 **Easier aim for new players (built 2026-12-23, [decision](../decisions/2026-12-23-easier-aim-that-eases-off.md), [plan and numbers](../plan/EASY-AIM-PLAN.md);
-phones made weaker the same day after Alan's match).** The server puts `EasyAim` on the player: 1 up to 15 takedowns of their own, then evenly down to 0 at 50
+phones made weaker the same day after Alan's match).** The server puts `EasyAim` on the player, 1 to 0, by their skill: pilot rating, folds per time folded and the streak, believed more the more folds they have (`easy_skill_*`; until the same day 1 up to 15 takedowns, 0 at 50)
 (`Runtime:countTakedowns`, `AimHelp.easy`); each device blends its help by it.
 - **Phones and tablets:** their own guide, `AimHelp.hold` (`easy_guide_*`, `easy_hold_*`). Steering at a plane within 18 degrees catches it. From then on the aim goes along with 95% of
   the plane's own move, also while the thumb goes wrong; the pull brings it by itself to 3.5 degrees from the ring, just outside the 3 where shots land, and further in only while the thumb goes there (never against a firm push away). While it holds, the thumb turns the aim at 40% of its speed, 20% the wrong
@@ -315,7 +315,7 @@ phones made weaker the same day after Alan's match).** The server puts `EasyAim`
 ([plan](../plan/PHONE-AIM-GUIDE-PLAN.md)) moved only the aim circle; the shots go along the nose, which trails it, so on
 his phone it "doesn't work at all" ([playtest](../playtests/2026-12-14-aim-guide-real-thumb-and-strong-bots.md)). Now,
 while a thumb is on the stick (`Touch.steering`), the guide flies the plane's nose with a weapon's marker and onto it,
-the aim circle turning with it (`AimHelp.guide`, `pull`; `FlightController`): the orange ring
+the aim circle turning with it (`AimHelp.hold`, `pull`; `FlightController`): the orange ring
 (`leadPoint`), or the secondary's blue diamond (`leadPoint2`, set by `FlightHUD` when there are two weapon types) once
 the 2 button has been pressed, until FIRE is pressed: **a switch** (Alan 2026-12-15,
 [decision](../decisions/2026-12-15-aim-locks-last-weapon-smooth-first-launch.md); `guideGroup`, set by
@@ -325,12 +325,10 @@ tap on 2, which fired in 0.12 s, 15 px from the diamond; after a tap on FIRE, 9 
 degrees nearer it: with a slow main gun (thumbtack) the faster gun's diamond sits between the plane and the ring, so
 the nose passed over it on the way and the guide held it there ("stops working altogether", Alan's phone; a hard thumb
 on the ring fell from 93% to about 50% in a chase sim). **It takes skill since 2026-12-17**
-([decision](../decisions/2026-12-17-aim-guide-needs-skill.md); before, a resting thumb got the full pull from 25 degrees off). **When** (`AimHelp.guide`): it
-starts with the nose within `touch_guide_cone_deg` 10 of the marker and lets go past `touch_guide_keep_deg` 15 or 800 studs; only a thumb pushed
-(`touch_guide_hold_push` 0.15) toward where the marker is going (`touch_guide_ahead_s` 0.15 s ahead, `touch_guide_try_cos` 0: anything but backwards) counts, with
-`touch_guide_grace_s` 0.25 s of grace, none for a push away; after a fold it rests `touch_guide_rest_s` 0.5 s; eased in over 0.3 s. **Follow:** the nose turns with
-`touch_guide_follow` 0.7 of the marker's own move across the view (a jump over 5 degrees is not followed). **Pull:** `touch_guide_pull_per_s` 8 x the gap a
-second, at most `touch_guide_pull_max_deg_s` 60. **Breaking off:** a hard push away (`touch_guide_release_push` 0.75, past `touch_guide_away_cos` -0.5) held
+([decision](../decisions/2026-12-17-aim-guide-needs-skill.md); before, a resting thumb got the full pull from 25 degrees off). **One kind of help for everybody since 2026-12-23** (`AimHelp.hold`, above under Easier aim): what everybody keeps at
+no `EasyAim` at all is `touch_guide_cone_deg` 14, `touch_guide_keep_deg` 20, follow 0.7, pull 6 a second and at most 50 degrees, the thumb at half speed while it holds (`touch_hold_*`),
+and the pull stops 6 degrees short unless the thumb goes there. After a fold it rests `touch_guide_rest_s` 0.5 s; eased in over 0.3 s; a jump over 5 degrees is not followed. The hook moves to
+another plane only from `touch_hook_swap_off_deg` 8 degrees off (was 5, nearer than the pull brings it: 17 wrong swaps a minute in the test, now 5). **Breaking off:** a hard push away (`touch_guide_release_push` 0.75, past `touch_guide_away_cos` -0.5) held
 `touch_guide_release_hold_s` 0.25 s lets go for `touch_guide_release_s` 0.5 s. The guide's turn is the plane's
 own: it comes out of that frame's turn speed, never above the plane's `TurnRate`. Settings > Controls "Aim guide"
 (phones, on by default). History: the first nose build stopped 3 to 6 degrees short (a close zone), which from behind

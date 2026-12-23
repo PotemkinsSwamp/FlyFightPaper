@@ -208,7 +208,7 @@ function SettingsScreen.new(playerGui, api)
 	tickRow(touchOnly, "autoShoot", "Auto-fire", BY + 606) -- FIRE shoots by itself while the dot is on target
 	tickRow(touchOnly, "fasterOnFire", "Fast gun on FIRE", BY + 684) -- the faster gun on the big button (CombatController)
 	tickRow(touchOnly, "speedMatch", "Speed match", BY + 762) -- close behind an enemy, your speed eases to theirs
-	tickRow(touchOnly, "aimGuide", "Aim guide", BY + 840) -- pulls the nose toward the plane you chase (AimHelp.guide)
+	tickRow(touchOnly, "aimGuide", "Aim guide", BY + 840) -- pulls the nose toward the plane you chase (AimHelp.hold)
 	-- A PC's keys (docs/plan/CONTROLS-PLAN.md part 2): click a key's tab, press the new key.
 	tickRow(pcOnly, "launchThrow", "Launch throw", BY + 378, "launchThrowPc")
 	tickRow(pcOnly, "aimGuide", "Aim help", BY + 452, "aimGuidePc") -- new players only: it eases off with their takedowns (AimHelp.mouse)

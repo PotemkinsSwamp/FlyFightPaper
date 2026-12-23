@@ -37,4 +37,6 @@ Alan: "it seems to work better", and "all the bots are lagging ... they just fre
 
 **PC aim that grows with nearness (3 to 6 degrees), in Studio, about 08:00:** "that's pretty good".
 
+**Version 75, phone, 08:06:** "They were still stuttering, and it felt like the aim assist that we made was worse than when I had played it a few versions ago." The aim: his takedowns had passed 50, where the help ended ([decision](../decisions/2026-12-23-easier-aim-that-eases-off.md#it-eases-off-by-skill-not-by-folds)). The stutter: the server's stall is gone, the rest is his phone's connection ([performance](../systems/performance.md)). 836 shots, 28% hit, 7 folds.
+
 Back to [playtests](README.md)

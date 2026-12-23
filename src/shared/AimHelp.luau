@@ -37,15 +37,23 @@ function AimHelp.slowdown(combat, angle, inside, away)
 end
 
 -- Easier aim for new players (Alan 2026-12-23: on phones "almost doing it for them", on a PC "slight"; docs/plan/EASY-AIM-PLAN.md).
--- How much of it a player gets, 1 to 0, by their own takedowns: it eases off evenly, so nobody notices a step.
-function AimHelp.easy(combat, takedowns)
-	return math.clamp((combat.easy_aim_none - takedowns) / (combat.easy_aim_none - combat.easy_aim_full), 0, 1)
+-- How much of it a player gets, 1 to 0, by how good they are (Alan 2026-12-23: folds alone is "a really bad stat ... it needs to take into
+-- account your whole skill level"): `pilot` = folds and downs (lifetime), rating (PilotRating: who they fold and who folds them, and their
+-- finishing places), streak (folds in this life). The numbers are explained at easy_skill_comment.
+function AimHelp.easy(combat, pilot)
+	local function share(value, name)
+		local from, to = combat["easy_skill_" .. name .. "_from"], combat["easy_skill_" .. name .. "_to"]
+		return combat["easy_skill_share_" .. name] * math.clamp((value - from) / (to - from), 0, 1)
+	end
+	local even = combat.easy_skill_even_folds
+	local skill = share(pilot.rating, "rating") + share((pilot.folds + even) / (pilot.downs + even), "ratio") + share(pilot.streak, "streak")
+	return 1 - skill * pilot.folds / (pilot.folds + combat.easy_skill_sure_folds)
 end
--- The phone guide's numbers for a player with that much of it (`easy`): from the strong guide's down to everybody's.
+-- The phone guide's numbers for a player with that much of it (`easy`): from the strong ones down to what everybody keeps. One kind of help
+-- all the way: at 50 takedowns it used to change to another, and shots that landed fell from 94% to 57% at once (Alan 2026-12-23).
 local EASED = { "cone_deg", "keep_deg", "follow", "pull_per_s", "pull_max_deg_s" }
 local eased = {} -- (made once for each strength: this is asked every frame)
 function AimHelp.eased(combat, easy)
-	if easy <= 0 then return combat end
 	local mine = eased[combat] or {}
 	eased[combat] = mine
 	if not mine[easy] then
@@ -53,8 +61,9 @@ function AimHelp.eased(combat, easy)
 		for _, name in EASED do
 			numbers["touch_guide_" .. name] += (combat["easy_guide_" .. name] - combat["touch_guide_" .. name]) * easy
 		end
-		numbers.hold_soft, numbers.hold_wrong = 1 + (combat.easy_hold_soft - 1) * easy, 1 + (combat.easy_hold_wrong - 1) * easy
-		numbers.hold_edge_deg = combat.easy_hold_edge_deg * easy
+		for _, name in { "soft", "wrong", "edge_deg" } do
+			numbers["touch_hold_" .. name] += (combat["easy_hold_" .. name] - combat["touch_hold_" .. name]) * easy
+		end
 		mine[easy] = numbers
 	end
 	return mine[easy]
@@ -69,43 +78,19 @@ function AimHelp.mouse(combat, easy, near, gap, moved, cos, sweep)
 	return cos > 0 and math.min(gap, moved * combat.mouse_guide_share * share) or 0, math.min(moved, sweep * combat.mouse_guide_follow * share)
 end
 
--- The phone aim guide (Alan 2026-12-14, docs/decisions/2026-12-14-phone-aim-guide-approved.md): while the thumb tries,
--- it pulls the plane's NOSE (where shots go) all the way onto a weapon's marker (the lead ring or diamond, never the
--- plane). It takes skill (Alan 2026-12-17, docs/decisions/2026-12-17-aim-guide-needs-skill.md: a thumb that only rested on
--- the stick folded as many planes as a good one): the pilot finds the plane and keeps steering, the guide helps him stay.
--- Returns how strong it is now (0-1, eased in so it never snaps). `memory`: a table kept between frames. `plane`: whose
--- marker it is, or nil; `gone`: the plane it was on is folded or gone. The nose is `angle` degrees off the marker at `range`
--- studs; `push` is how far the stick is pushed (0-1), `cos` how well it points where the nose has to go (1 straight, 0
--- sideways, -1 away); `away`: the thumb is taking the aim off the marker, so nothing holds it back.
---   It starts within touch_guide_cone_deg and lets go past touch_guide_keep_deg. Only a thumb that steers toward the marker
---   counts, with a short grace; one at rest gets nothing. After a fold it rests a moment, and the next plane is found by hand.
---   New players have AimHelp.hold instead.
-function AimHelp.guide(combat, memory, now, plane, gone, angle, range, push, cos, away)
-	if plane ~= memory.plane then
-		if memory.on and gone then memory.restUntil = now + combat.touch_guide_rest_s end
-		memory.plane, memory.on = plane, nil
-	end
-	if plane == nil or angle > combat.touch_guide_keep_deg or range > combat.touch_assist_max_range_studs then
-		memory.on = nil
-		return 0
-	end
-	if away then return 0 end -- (no grace, so leaving is never held back)
-	local near = not memory.on and angle <= combat.touch_guide_cone_deg and now >= (memory.restUntil or 0)
-	if push >= combat.touch_guide_hold_push and cos >= combat.touch_guide_try_cos then
-		memory.tried = now
-		if near then memory.on = now end
-	end
-	if not memory.on or now - memory.tried > combat.touch_guide_grace_s then return 0 end
-	return math.clamp((now - memory.on) / combat.touch_guide_ease_in_s, 0, 1)
-end
-
--- A new player's guide (Alan 2026-12-23: the one above fought him: "trying to keep it on there, you end up fighting it, and then it falls
--- off ... it needs to help you stay on it", with "some level of input"; docs/decisions/2026-12-23-easier-aim-that-eases-off.md).
--- The pilot catches the plane by steering at it; then the game keeps up with it through his mistakes, and the thumb only corrects.
--- Returns two shares, 0 to 1: how much of the marker's own move to go along with, and how much of the pull; and how many radians short
--- of the marker the pull stops: by itself just outside where shots land (Alan 2026-12-23: "guide your cursor ... just a little bit
--- outside the target, so that you still kind of have to aim it inside"), all the way in only while the thumb goes there, and not at all against a firm push away. It lets go past touch_guide_keep_deg, when its plane is gone, on a hard push away held a moment (`leaving`), and
--- easy_hold_rest_s after the thumb last moved the aim, so a thumb that rests loses the plane. Arguments as AimHelp.guide's.
+-- The phone aim guide (Alan 2026-12-14, docs/decisions/2026-12-14-phone-aim-guide-approved.md): it pulls the plane's NOSE (where shots go)
+-- to a weapon's marker (the lead ring or diamond, never the plane). It takes some input (Alan 2026-12-17: a still thumb that scored like
+-- a good one was "no skill whatsoever"), but never fights the thumb (2026-12-23, docs/decisions/2026-12-23-easier-aim-that-eases-off.md:
+-- one that let go at each wrong push, "you end up fighting it, and then it falls off ... it needs to help you stay on it").
+-- The pilot catches the plane by steering at it within touch_guide_cone_deg; then the game keeps up with it through his mistakes, and
+-- the thumb only corrects. Returns two shares, 0 to 1, eased in so it never snaps: how much of the marker's own move to go along with, and
+-- how much of the pull; and how many radians short of the marker the pull stops: by itself just outside where shots land ("guide your
+-- cursor ... just a little bit outside the target, so that you still kind of have to aim it inside"), all the way in only while the
+-- thumb goes there, and not at all against a firm push away. It lets go past touch_guide_keep_deg, when its plane is gone, on a hard
+-- push away held a moment (`leaving`), and touch_hold_rest_s after the thumb last moved the aim. After a fold it rests a moment.
+-- `memory`: a table kept between frames. `plane`: whose marker it is, or nil; `gone`: the plane it was on is folded or gone. The nose is
+-- `angle` degrees off the marker at `range` studs; `push` is how far the stick is pushed (0-1), `cos` how well it points where the nose
+-- has to go (1 straight, 0 sideways, -1 away).
 function AimHelp.hold(combat, memory, now, plane, gone, angle, range, push, cos, leaving)
 	if plane ~= memory.plane then
 		if memory.on and gone then memory.restUntil = now + combat.touch_guide_rest_s end
@@ -122,14 +107,14 @@ function AimHelp.hold(combat, memory, now, plane, gone, angle, range, push, cos,
 	if not memory.on then return 0, 0, 0 end
 	local share = math.clamp((now - memory.on) / combat.touch_guide_ease_in_s, 0, 1)
 	local leave = push >= combat.touch_guide_release_push and cos < 0 -- (a firm push away isn't pulled against)
-	return share, leave and 0 or share, toward and 0 or math.rad(combat.hold_edge_deg)
+	return share, leave and 0 or share, toward and 0 or math.rad(combat.touch_hold_edge_deg)
 end
 -- Has the thumb moved the aim lately enough for the hold to go on?
-function AimHelp.busy(combat, memory, now) return memory.busy ~= nil and now - memory.busy <= combat.easy_hold_rest_s end
+function AimHelp.busy(combat, memory, now) return memory.busy ~= nil and now - memory.busy <= combat.touch_hold_rest_s end
 -- The share of the thumb's turn that is kept while the hold is on: less, so it corrects instead of fighting it, and least the wrong way.
 function AimHelp.soft(combat, memory, wrong)
-	if not memory.on or not combat.hold_soft then return 1 end
-	return if wrong then combat.hold_wrong else combat.hold_soft
+	if not memory.on then return 1 end
+	return if wrong then combat.touch_hold_wrong else combat.touch_hold_soft
 end
 
 -- Which enemy the marker is on this frame, or nil. `planes`: every enemy in the air, { angle = from the aim to where you'd

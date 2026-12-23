@@ -4,6 +4,7 @@ local Flight=require(game.ReplicatedStorage.FlyFightPaper.Generated.Gameplay).fl
 local Suite=require(script.Parent.Parent.fixtures.Suite)
 local Hooked=table.clone(Combat);Hooked.touch_hook_on=true;Hooked.touch_guide_cone_deg=25
 local New=AimHelp.eased(Combat,1) -- a new player's guide
+local Everyone=AimHelp.eased(Combat,0) -- what everybody keeps
 -- (the hook's tests run with it on and the reach it was built for, whatever the game has)
 local Spec={}
 function Spec.run()
@@ -53,34 +54,8 @@ function Spec.run()
   assert(AimHelp.slowdown(Combat,cone*.25,10,true)<1)
  end)
  -- Alan, 2026-12-17: "a still thumb gets no help", found by the pilot within 10 degrees, no jumping to the next plane.
- local EASE,GRACE,REST=Combat.touch_guide_ease_in_s,Combat.touch_guide_grace_s,Combat.touch_guide_rest_s
+ local EASE=Combat.touch_guide_ease_in_s
  local START,KEEP,FAR=Combat.touch_guide_cone_deg,Combat.touch_guide_keep_deg,Combat.touch_assist_max_range_studs
- test("the aim guide starts near the marker, eases in, holds a little further out and lets go past that",function()
-  local m={}
-  assert(AimHelp.guide(Combat,m,0,"a",false,START+.1,300,1,1)==0 and AimHelp.guide(Combat,m,9,"a",false,START+.1,300,1,1)==0)
-  assert(AimHelp.guide(Combat,m,10,"a",false,START-.1,300,1,1)==0 and math.abs(AimHelp.guide(Combat,m,10+EASE/2,"a",false,1,300,1,1)-.5)<1e-6)
-  assert(AimHelp.guide(Combat,m,10+EASE,"a",false,0,300,1,1)==1 and AimHelp.guide(Combat,m,11,"a",false,KEEP-.1,300,1,1)==1)
-  assert(AimHelp.guide(Combat,m,11.1,"a",false,KEEP+.1,300,1,1)==0 and AimHelp.guide(Combat,m,11.2,"a",false,KEEP-.1,300,1,1)==0,"found again by hand")
-  assert(AimHelp.guide(Combat,{},0,"a",false,1,FAR+1,1,1)==0)
- end)
- test("a still thumb, or one pushing the wrong way, gets no help; a short lift doesn't drop it",function()
-  for _,thumb in {{0,-1},{0,1},{Combat.touch_guide_hold_push-.01,1},{1,-.1}} do
-   local m={} for t=0,2,.1 do assert(AimHelp.guide(Combat,m,t,"a",false,1,300,thumb[1],thumb[2])==0) end
-  end
-  local m={} AimHelp.guide(Combat,m,0,"a",false,1,300,1,1)
-  assert(AimHelp.guide(Combat,m,1,"a",false,1,300,1,1)==1 and AimHelp.guide(Combat,m,1+GRACE-.01,"a",false,1,300,0,-1)==1)
-  assert(AimHelp.guide(Combat,m,1+GRACE+.01,"a",false,1,300,0,-1)==0)
-  assert(AimHelp.guide(Combat,m,2,"a",false,1,300,1,1)==1 and AimHelp.guide(Combat,m,2.02,"a",false,1,300,1,-1,true)==0,"no grace for a push away")
- end)
- test("after a fold the guide rests, then the next plane has to be found by hand; planes crossing don't make it rest",function()
-  local m={} AimHelp.guide(Combat,m,0,"a",false,1,300,1,1)
-  assert(AimHelp.guide(Combat,m,1,"b",true,1,300,1,1)==0)
-  assert(AimHelp.guide(Combat,m,1+REST-.01,"b",false,1,300,1,1)==0 and not m.on)
-  assert(AimHelp.guide(Combat,m,1+REST+.01,"b",false,1,300,1,1)==0 and m.on)
-  assert(AimHelp.guide(Combat,m,1+REST+.01+EASE,"b",false,1,300,1,1)==1)
-  AimHelp.guide(Combat,m,5,"c",false,1,300,1,1); assert(m.on==5)
-  assert(AimHelp.guide(Combat,m,6,nil,false,1,300,1,1)==0 and not m.on)
- end)
  test("a new player's hold: caught by steering at the plane, kept through a wrong push, lost a second after the thumb stops or on leaving",function()
   local m={}
   assert(AimHelp.hold(New,m,0,"a",false,5,300,0,-1)==0 and AimHelp.hold(New,m,.1,"a",false,5,300,1,-1)==0 and AimHelp.hold(New,m,.2,"a",false,20,300,1,1)==0,"not by resting, pushing away or from far off")
@@ -89,19 +64,29 @@ function Spec.run()
   local short follow,pull,short=AimHelp.hold(New,m,2,"a",false,20,300,.5,-1)
   assert(follow==1 and pull==1 and short>math.rad(Combat.touch_gun_assist_deg*Combat.touch_assist_inner_fraction),"the wrong way: it keeps up, and pulls to just outside where shots land")
   assert(select(3,AimHelp.hold(New,m,2,"a",false,20,300,1,1))==0,"the last bit only for a thumb that goes there")
-  local rest=Combat.easy_hold_rest_s
+  local rest=Combat.touch_hold_rest_s
   assert(AimHelp.hold(New,m,2+rest*.9,"a",false,5,300,0,-1)==1 and AimHelp.hold(New,m,2+rest*1.1,"a",false,5,300,0,-1)==0,"a resting thumb")
   assert(AimHelp.soft(New,m,true)==1,"full thumb again")
   AimHelp.hold(New,m,5,"a",false,5,300,1,1); assert(AimHelp.hold(New,m,5+EASE,"a",false,5,300,1,1,true)==0,"leaving")
   AimHelp.hold(New,m,6,"a",false,5,300,1,1); assert(AimHelp.hold(New,m,6.5,"b",true,5,300,1,1)==0 and AimHelp.hold(New,m,6.5+Combat.touch_guide_rest_s*.9,"b",false,5,300,1,1)==0,"after a fold it rests")
   AimHelp.hold(New,m,8,"b",false,5,300,1,1); assert(AimHelp.hold(New,m,8.5,"b",false,Combat.easy_guide_keep_deg+1,300,1,1)==0,"too far off")
  end)
- test("the easier aim eases off evenly with takedowns, down to everybody's guide",function()
-  local full,none=Combat.easy_aim_full,Combat.easy_aim_none
-  assert(AimHelp.easy(Combat,0)==1 and AimHelp.easy(Combat,full)==1 and AimHelp.easy(Combat,none)==0 and AimHelp.easy(Combat,999)==0)
-  assert(math.abs(AimHelp.easy(Combat,(full+none)/2)-.5)<1e-9)
-  assert(AimHelp.eased(Combat,0)==Combat and New.touch_guide_cone_deg==Combat.easy_guide_cone_deg )
-  assert(AimHelp.eased(Combat,.001).hold_soft>.99,"the thumb is its own again at the end")
+ test("the aim help goes by skill: folds, folds per time folded, the pilot rating and the streak (Alan 2026-12-23), and never in a jump",function()
+  local function help(folds,downs,rating,streak) return AimHelp.easy(Combat,{folds=folds,downs=downs,rating=rating or 1000,streak=streak or 0}) end
+  assert(help(0,0)==1 and help(0,20,1000,0)==1 and help(1,0,1000,1)>.99,"a new player has all of it")
+  assert(help(1000,1000,1000)==1 and help(1000,3000,950)==1,"many folds alone take nothing away")
+  assert(help(300,100,1400)<help(100,33,1400) and help(300,100,1500)<help(300,100,1400) and help(300,60,1400)<help(300,100,1400) and help(300,100,1400,6)<help(300,100,1400,2))
+  assert(help(60,20,1200)>.85 and help(5000,500,1700,12)<.1 and help(5000,500,1700,12)>=0)
+  local folds,downs,streak,last=0,0,0,1
+  for i=1,3000 do -- a very good pilot, ten folds a life
+   folds+=1; streak+=1; local now=help(folds,downs,math.min(1600,1000+i),streak)
+   assert(last-now<=.03,"one fold takes a little"); last=now
+   if streak==10 then downs+=1; streak=0; last=help(folds,downs,math.min(1600,1000+i),0) end
+  end
+  local out={} for _,v in {{"new",0,0,1000},{"50 folds, 30 downs",50,30,1050},{"200, 150",200,150,1100},{"200, 60",200,60,1300},{"500, 150",500,150,1450},{"1000, 200",1000,200,1600},{"1000, 1000",1000,1000,1050}} do table.insert(out,string.format("%s: %d%%",v[1],math.round(help(v[2],v[3],v[4],3)*100))) end
+  print("Aim help by skill, "..table.concat(out," | "))
+  assert(Everyone.touch_guide_cone_deg==Combat.touch_guide_cone_deg and New.touch_guide_cone_deg==Combat.easy_guide_cone_deg)
+  assert(Everyone.touch_hold_soft==Combat.touch_hold_soft and math.abs(New.touch_hold_soft-Combat.easy_hold_soft)<1e-9)
   local half=AimHelp.eased(Combat,.5); assert(math.abs(half.touch_guide_cone_deg-(Combat.easy_guide_cone_deg+Combat.touch_guide_cone_deg)/2)<1e-9)
   assert(half.touch_gun_assist_deg==Combat.touch_gun_assist_deg,"the shots' bend stays")
  end)
@@ -130,7 +115,7 @@ function Spec.run()
  -- 2026-12-15), { swapAt } = the pilot goes for plane 2 the first time it is 8 degrees off after that. Returns the share of
  -- time on the plane wanted, how often the marker changed plane and, with swapAt, the seconds until it was on plane 2.
  local TURN=100
- local Rules=Combat -- whose guide the chase runs: everybody's, or a new player's (New)
+ local Rules=Everyone -- whose guide the chase runs: everybody's, or a new player's (New)
  local function others(t,ring)
   return {ring,ring+Vector2.new(9*math.sin(2*math.pi*.31*t+.5),5*math.sin(2*math.pi*.43*t)),
    ring+Vector2.new(8*math.sin(2*math.pi*.47*t+2),6*math.sin(2*math.pi*.29*t+1)),ring+Vector2.new(10*math.sin(2*math.pi*.23*t+4),4*math.sin(2*math.pi*.37*t+3))}
@@ -178,7 +163,7 @@ function Spec.run()
     local turn,follow=AimHelp.mouse(Combat,pilot.easy,math.rad(toAim.Magnitude),math.rad(toAim.Magnitude),math.rad(wish.Magnitude)*dt,wish.Unit:Dot(toAim.Unit),math.rad(sweep.Magnitude))
     aim+=toAim.Unit*math.deg(turn)+(sweep.Magnitude>1e-9 and sweep.Unit*math.deg(follow) or Vector2.zero)
    end
-   if Rules==New then wish*=AimHelp.soft(New,held,wish:Dot(ring-aim)<0) end
+   if guided then wish*=AimHelp.soft(Rules,held,wish:Dot(ring-aim)<0) end
    aim+=wish*dt
    local gap,spent=ring-nose,0
    if guided and gap.Magnitude>1e-6 then
@@ -190,12 +175,10 @@ function Spec.run()
      offUntil=t+Combat.touch_guide_release_s
      holding=holding or {plane=marked}; holding.at=t; pushed=holding; held.on=nil
     else holding=nil end
-    local away=push>=Rules.touch_guide_away_push and cos<=Combat.touch_guide_away_cos
-    if Rules==New or t>=offUntil and not away then
+    do
      local course=gap+(was and (ring-was)/dt or Vector2.zero)*Combat.touch_guide_ahead_s
      local well=push>1e-3 and course.Magnitude>1e-6 and wish.Unit:Dot(course.Unit) or -1
-     local s,pulls,short=AimHelp.hold(New,held,t,marked,false,gap.Magnitude,300,push,well,t<offUntil)
-     if Rules~=New then s=AimHelp.guide(Rules,held,t,marked,false,gap.Magnitude,300,push,well); pulls,short=s,0 end
+     local s,pulls,short=AimHelp.hold(Rules,held,t,marked,false,gap.Magnitude,300,push,well,t<offUntil)
      local move=(was and (ring-was)*Rules.touch_guide_follow*s or Vector2.zero) -- the follow: the marker's own move
      local left=ring-(nose+move)
      if left.Magnitude>1e-6 then move+=left.Unit*math.deg(AimHelp.pull(Rules,math.max(0,math.rad(left.Magnitude)-(short or 0)),dt))*pulls end
@@ -235,21 +218,38 @@ function Spec.run()
   local on={}
   Rules=New
   for name,pilot in pilots do pilot.top,pilot.touch=top,true; on[name]=average(pilot,true) end
-  Rules=Combat
+  Rules=Everyone
   local hand={delay=.25,gain=6,wobble=30,top=400}
   local m0=average(hand,false); hand.easy=1; local m1=average(hand,false)
   local said=string.format("still %d%%, steers then rests %d%%, small touches %d%%, overcorrects %d%%, clumsy %d%%, good %d%%, new mouse %d%% -> %d%%",on.still*100,on.rests*100,on.touches*100,on.overcorrects*100,on.clumsy*100,on.good*100,m0*100,m1*100)
   print("Easy aim chase, shots landing: "..said)
   assert(on.still<.1 and on.rests<.25 and on.touches>.6 and on.overcorrects>.55 and on.clumsy>.55 and on.good>.8 and on.good<.95 and m1>m0 and m1<m0*2.5,said)
  end)
+ test("the help eases off with no step anywhere (Alan 2026-12-23: \"gentler, more gradual\")",function()
+  local thumbs={clumsy={delay=.35,gain=4,wobble=45},good={delay=.2,gain=8,wobble=15}}
+  local said,ok="",true
+  for name,pilot in thumbs do
+   pilot.top,pilot.touch=Flight.touch_stick_deg_per_s,true
+   local last,first; said..=name..":"
+   for _,easy in {1,.8,.6,.4,.2,0} do
+    Rules=AimHelp.eased(Combat,easy)
+    local on=average(pilot,true); said..=string.format(" %d%%",on*100)
+    ok=ok and (not last or math.abs(on-last)<=.14); last=on; first=first or on
+   end
+   ok=ok and last<first
+  end
+  Rules=Everyone
+  print("Aim help as it eases off, all to none, "..said)
+  assert(ok,said)
+ end)
  test("a pilot pushing hard away from the plane gets away about as fast as with no guide: never a lock",function()
   local thumb={delay=.2,gain=8,wobble=15,top=Flight.touch_stick_deg_per_s,touch=true}
-  for _,rules in {Combat,New} do for _,push in {1,Combat.touch_guide_release_push} do
+  for _,rules in {Everyone,New} do for _,push in {1,Combat.touch_guide_release_push} do
    Rules=rules
    local bare,helped=chase(thumb,false,7,push),chase(thumb,true,7,push)
-   assert(type(bare)=="number" and type(helped)=="number" and helped<=bare+(rules==New and .6 or .05),"push "..push..": "..tostring(bare).." vs "..tostring(helped))
+   assert(type(bare)=="number" and type(helped)=="number" and helped<=bare+.6,"push "..push..": "..tostring(bare).." vs "..tostring(helped))
   end end
-  Rules=Combat
+  Rules=Everyone
  end)
  local skilled={delay=.2,gain=8,wobble=15,top=Flight.touch_stick_deg_per_s,touch=true}
  local clumsy={delay=.35,gain=4,wobble=45,top=Flight.touch_stick_deg_per_s,touch=true}
@@ -265,7 +265,7 @@ function Spec.run()
   end
  end)
  test("going for another plane of the pack gets the marker there",function()
-  for _,rules in {Combat,New} do Rules=rules
+  for _,rules in {Everyone,New} do Rules=rules
   for name,pilot in {skilled=skilled,clumsy=clumsy} do
    local worst,sum,missed=0,0,0
    for seed=1,30 do
@@ -277,7 +277,7 @@ function Spec.run()
    assert(sum<(pilot==skilled and 3 or 5) and missed<=(pilot==skilled and 0 or 6),name) -- (known limit: a very shaky thumb misses about 1 in 6) -- (the shaky thumb keeps slipping off the new plane too)
   end
   end
-  Rules=Combat
+  Rules=Everyone
  end)
  local function plane(angle,more) local p={angle=math.rad(angle),body=math.rad(angle),nose=math.rad(angle),range=300,reach=1000,seen=true,onScreen=true}; for k,v in more or {} do p[k]=v end; return p end
  local LOST,SKIP=Combat.touch_hook_lost_s,Combat.touch_hook_skip_s

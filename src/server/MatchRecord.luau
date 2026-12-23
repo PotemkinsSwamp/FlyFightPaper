@@ -3,7 +3,7 @@
 -- which mechanics in play, and who got away. RoundRuntime feeds it; nothing here changes the game, and every call there is pcall'd.
 -- It holds no name and no account number: a person is `who`, a throwaway code that lasts one visit to one server.
 -- Short keys (a row is written often):
---   pilots[i]: who | bot (tier), level, matches (played before), rating, team, place, won, done (a counted match), points, paper (earned, as the report card shows it),
+--   pilots[i]: who | bot (tier), level, matches (played before), rating, help (aim help at the end, 1 to 0: AimHelp.easy), team, place, won, done (a counted match), points, paper (earned, as the report card shows it),
 --     by (points by source), folds, deaths, assists, st (seconds per plane state), quiet (flying, no fight for 15 s),
 --     lands, repairs, pickups, bounces (walls hit and survived in a beginner's room), again (quick launches after going down), brake (seconds), device, input, fps, low (worst second), light {off, on (frames a second flying before and after the device was found slow, this visit), long (longest frame after, ms), held (went without light mode: the other half of the test)}, ping, left {t, how, state, later (by way of the menu)}, test
 --   pilots[i].planes[j]: body, nose, wings, tail, guns, booster, skin, test, s (seconds flying), boost (seconds), shots,
@@ -296,6 +296,7 @@ function Record:table(now, result, earnings, paid)
 		if v then row.device, row.input = v.device, v.input end
 		if me.reports then row.fps, row.low, row.ping = math.round(me.frames / me.reports), math.round(me.low), math.round(me.ping / me.reports) end
 		row.light, row.still = me.light, me.still
+		if typeof(me.player) == "Instance" then row.help = share(me.player:GetAttribute("EasyAim")) end
 		out.pilots[me.index] = row
 		for place, each in result and result.participants or {} do
 			if each.key ~= id then continue end

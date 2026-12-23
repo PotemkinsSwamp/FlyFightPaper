@@ -6,7 +6,7 @@
 ## Decision
 - **Phones and tablets: strong help for new players,** "almost doing it for them".
 - **PC: slight help** to get onto a plane and stay on it. The 3-degree bend of the shots stays as it is.
-- **The strong help eases off with a player's own takedowns** ("Yes, ease off"), down to today's strength.
+- **The strong help eases off** ("Yes, ease off"): first with a player's own takedowns, since later the same day with their skill (below).
 
 ## Changed the same day: about halfway, and it takes steering
 Alan on a phone: "Right now, you're not even playing. You just fly around and then it aims for you and shoots for you ... there must be a balance between what we had before and what we have now."
@@ -49,14 +49,29 @@ never "like it's like a homing projectile". So without touch: 3 degrees from 500
 | 100 | 6 | 11 (was 5) |
 | 50 | 6 | 5 (was 3) |
 
-Experienced players' guide is unchanged. If it feels good, the same idea may suit them too: Alan's call.
+## It eases off by skill, not by folds
+Alan on version 75: the aim "was worse than when I had played it a few versions ago". He had about 51 takedowns: the strong help was gone at 50, and there the game changed to another kind of guide, so shots that landed fell from 94% to 57% at once in the chase test.
+Alan: "We need a smarter cutoff. It needs to be gentler, more gradual, and the threshold needs to be way higher", then: "the amount of folds is a really bad stat. It needs to be folds as well as fold to folded ratio ... Also, streaks ... your whole skill level. As your skill level goes up, the aim assist should ... very gradually go down."
+- **Skill** = half the hidden pilot rating (1000 to 1600: who they fold, who folds them, finishing places), 3 tenths folds per time folded or crashed (1 to 5), 2 tenths the streak in this life (2 to 10 folds).
+- **The game believes it slowly:** by folds / (folds + 150). Help = 1 - skill x belief. So a lucky first match takes nothing away, a weak player keeps the help after a thousand folds, and one fold never takes more than 3 in 100. If they get worse it comes back.
+- **One kind of guide all the way down,** so there is no step. The numbers are Claude's; not yet felt.
+
+| Pilot (3-fold streak) | Rating | Help |
+|---|---:|---:|
+| New | 1000 | 100% |
+| 50 folds, 30 times folded | 1050 | 97% |
+| 200 and 150 | 1100 | 92% |
+| 200 and 60 | 1300 | 76% |
+| 500 and 150 | 1450 | 57% |
+| 1,000 and 200 | 1600 | 30% |
+| 1,000 and 1,000 | 1050 | 94% |
 
 ## Why
 56 of 138 first-timers on a touch screen never hit a plane, with today's help on. Alan: "to Roblox players, easy is fun." Kept at full strength for good,
 a skilled thumb would be on target far more than a mouse (86% against 21% in the chase test).
 
 ## Claude's call inside it (Alan can reverse)
-The PC help eases off to nothing by 50 takedowns, like the phone's to today's strength, so an experienced player on a PC feels no change.
+The PC help eases off by the same skill, to nothing; most players on a PC now keep some of it.
 
 ## What it changes
 The rules of [2026-12-17](2026-12-17-aim-guide-needs-skill.md) hold for new players too, with softer numbers that ease down to everybody's.
