@@ -226,7 +226,7 @@ end
 function Record:leave(p, how, now)
 	local me = self.pilots[p.id]
 	if not me then return end
-	me.row.left = { t = short(now - self.t0), how = how, state = p.model:GetAttribute("State") }
+	me.row.left = { t = short(now - self.t0), how = how, state = me.state or p.model:GetAttribute("State") } -- (the last step's: leaving destroys the plane first)
 	self.chases[p.id] = nil
 end
 

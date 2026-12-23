@@ -43,10 +43,42 @@ Still not known: the object each one hit. From the next publish the record keeps
 ## What it does not say
 - What each one hit: the record keeps the zone, not the object.
 - Why they left. Leaving right after a crash is a pattern, not a reason; people also leave new games quickly anyway.
-- 29 people is a small first day. Leaving is always written with the state DESTROYED, so that word proves nothing.
+- 29 people is a small first day. Leaving is always written with the state DESTROYED, so that word proves nothing (fixed in the code
+  the same night; true from the next publish on).
 
 ## By the evening
 117 first matches by 20:50, the same picture, and what they shot and hit: [beginner wins plan](../plan/BEGINNER-WINS-PLAN.md).
+
+## When they quit: in the ten seconds after a crash (22:10, 130 first matches, version 2414 and later)
+113 of the 130 left before the end: 50 of them within 10 s of going down, 63 within 20 s, 26 without ever going down.
+
+| Where they are | Quits for every 100 s a player spends there |
+|---|---|
+| Before their first crash | 0.3 |
+| **The first 10 s after going down** | **2.0, seven times as many** |
+| 10 to 16 s after | 0.8 |
+| 16 to 30 s after, most flying again | 0.2 |
+
+- **The wait is long beside the flying.** The middle life is 30 s in the air; from going down to flying again takes 16 s in
+  the middle case and over 26 s for one in four: 4 s folded, about 7 s at the desk, 4 s of takeoff. The first time is the longest
+  (18 s): that is when the mechanic's call dims the screen.
+- Those who get back in the air stop quitting. That fits "the wait loses them", and also "the ones who were going to quit have
+  quit": the records can't tell which. Only trying a shorter wait can.
+- **PC players leave as fast as phone players** (3 in 10 still there at 3 minutes, against 4 in 10), though they crash less
+  and hit more. So thumbs on glass are not the main reason.
+- 16 of the 103 on a phone or tablet never fired a shot, none of the 27 on a PC; half of those 16 hardly flew.
+
+## The forgiving walls, a first look (22:10, only 11 first matches on version 2428)
+| | Before (119) | Since (11) |
+|---|---|---|
+| Still there at 3 minutes | 36% | 4 of 11 |
+| Crashes a minute of flying | 1.0 | 0.93 (17 in 18 minutes) |
+| Shot down a minute of flying | 0.07 | 0.38 (7) |
+| Walls hit and survived | none | 52 |
+
+Staying can't be judged on 11. Crashing can, a little: had the walls halved it, 17 crashes in 18 minutes would be about a
+1 in 100 chance. They meet a wall nearly 4 times a minute, and two to four hits are a fold. In 6 of the 7 times one was shot down, the bot
+found them with a third of their health or less: walls (or an earlier bot) had done most of it.
 
 ## Again
 `python tools/read_matches.py --since 2026-12-22` (its "left mid-match" counts everyone, not only first matches). The
