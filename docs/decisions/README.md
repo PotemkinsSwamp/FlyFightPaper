@@ -1,5 +1,7 @@
 # Decisions
 
+- [2026-12-23 Hall of Fame pilot card](2026-12-23-hall-of-fame.md)
+
 - [2026-12-23 Prestige Vault deferred](2026-12-21-prestige-tokens.md#prestige-vault-deferred)
 
 - [2026-12-22 Pilot journal](2026-12-22-pilot-journal.md)

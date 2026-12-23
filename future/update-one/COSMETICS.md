@@ -2,6 +2,19 @@
 
 [Back to the board](PRESTIGE-PLAN.md). The artwork is deferred. Question marks on the prototype are intentional. Do not assign an existing concept to a rank by default.
 
+## Flight Academy concepts
+
+Review only. Each image shows the skin above and its matching trail below. Use the [current ladder](PRESTIGE-PLAN.md#reward-ladder) for grants. The older draft below predates the [Hall of Fame choice](../../docs/decisions/2026-12-23-hall-of-fame.md).
+
+| Prestige | Skin and trail | Review notes |
+|---|---|---|
+| 1 and 2 | [Straight A's and Extra Credit](flight-academy/straight-as.png) | Keep the standard folds and print the bronze stars flat. Let the red checkmarks draw themselves. |
+| 4 and 5 | [Varsity Ace and Homecoming](flight-academy/varsity-ace.png) | The FA patch avoids a red failing grade. Try the twin stadium lights on a combo. |
+| 8 | [Golden Scholar and Written in Gold](flight-academy/golden-scholar.png) | Keep the pen nib and page edges readable from behind. Explore a fuller ink plume with fewer symbols. |
+| 10 | [Valedictorian and Class of Legends](flight-academy/valedictorian.png) | The seal still needs the four-star mantle. Check the tassel against the two diploma exhausts. |
+
+[Built-in imagegen prompts](flight-academy/prompts.txt). These are style references. Review any measured sheets separately.
+
 ## What to commission later
 
 **On hold.** The desk collection moved to Update 2. Ranks 5, 7, 9 and 10 below describe the previous draft. Review the [scope change](TOYBOX-PROPOSAL.md) before scheduling any of these items.

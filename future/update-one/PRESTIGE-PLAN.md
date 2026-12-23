@@ -32,7 +32,7 @@ The review lists each selection and what will happen to it. Equipment bought dur
 
 ## Reward ladder
 
-The token rewards below are usable. Exclusive art remains subject to the [scope review](TOYBOX-PROPOSAL.md). Do not commission desk or hangar models for Update 1.
+The token rewards below are usable. Review the [Flight Academy concepts](COSMETICS.md#flight-academy-concepts) before any modeling. See the [scope review](TOYBOX-PROPOSAL.md). Do not commission desk or hangar models for Update 1.
 
 Each row adds to earlier rows. FlightTest shows labeled placeholders for the unfinished art. No cosmetic design, production entitlement or uploaded model is implied. Ranks 4 and 5 form a set. Hangar and launch designs stay in Update 2.
 
@@ -46,8 +46,8 @@ Each row adds to earlier rows. FlightTest shows labeled placeholders for the unf
 | 6 | Exclusive fold effect visible to the folded pilot | Duplicate refund rises to 14%. |
 | 7 | Permanent part token | One more part or booster. One more free daily mission swap, three total. |
 | 8 | Mythical skin and matching trail as a single bundle | Duplicate refund rises to 17%. |
-| 9 | Animated desk and hangar decorations | Add 10% to the Paper in daily gifts, rounded to the nearest whole Paper with halves up. |
-| 10 | Secret skin bundle and the ultimate earned hangar transformation | Duplicate refund reaches 20%. Playtime progress runs 10% faster. Free streak save every seven days. |
+| 9 | [Hall of Fame pilot card](../../docs/decisions/2026-12-23-hall-of-fame.md) | Add 10% to the Paper in daily gifts, rounded to the nearest whole Paper with halves up. |
+| 10 | Secret skin bundle | Duplicate refund reaches 20%. Playtime progress runs 10% faster. Free streak save every seven days. |
 
 ### What advances every time
 

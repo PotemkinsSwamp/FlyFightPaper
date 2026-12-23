@@ -105,4 +105,6 @@ Alan paused optimization on December 20 to bring the pre-beta changes into Fligh
 
 ### 10 | Direct Prestige rewards
 
-- [ ] Review the [cosmetic ladder](PRESTIGE-PLAN.md#reward-ladder) for overlap with Robux items. Decide what Prestige 9 offers in Update 1 and confirm the Prestige 10 bundle. Keep [hangar and launch work](../update-two/README.md#prestige-rewards) in Update 2.
+- [ ] Review the [cosmetic ladder](PRESTIGE-PLAN.md#reward-ladder) for overlap with Robux items. Review the [four Flight Academy concepts](COSMETICS.md#flight-academy-concepts) and confirm the Prestige 10 bundle. Keep [hangar and launch work](../update-two/README.md#prestige-rewards) in Update 2.
+
+- [ ] Design the [Hall of Fame card](../../docs/decisions/2026-12-23-hall-of-fame.md) for Prestige 9.
