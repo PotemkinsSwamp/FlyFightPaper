@@ -86,6 +86,9 @@ one ahead tears apart. Roblox's picture rules forbid guns pointed at the viewer,
 
 So the new pictures: one big threat, one tiny paper plane, low sun and deep shadow, no words. Briefs and drawings: `.planning/store-page/ctr/`.
 
+**Drawn the same night, waiting for Alan's look:** [the shark right behind you](../../.planning/store-page/ctr/1-shark-chase.png), [the dragon round the corner](../../.planning/store-page/ctr/2-dragon-ahead.png), [that was my plane](../../.planning/store-page/ctr/3-oh-no.png); [at real tile size](../../.planning/store-page/ctr/tile-size-today-and-new.jpg).
+A fourth (one plane against three) was too dark to read small and is dropped. **Not like the game in two ways, his call:** the shark and the dragon are drawn several times the small plane's size (in the game they are about the same), and the light is a sunset (the room is always in daylight).
+
 **Quick, and his to click:** Street chase first on the game's page; the page video (see below).
 
 ## The description
