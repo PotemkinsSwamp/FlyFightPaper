@@ -114,13 +114,13 @@ No upload. Its price: six of the 16 Commons feel a little less special.
 
 Six different colours, so they can be told apart at a glance. Not yet seen on the presets' own shapes: check when built.
 
-**Stronger presets (Alan, 2026-12-23, being worked out):** "we just need to make them fun. They need to be kind of powerful for what they have. So we need to think about the most powerful builds and then how we build them
+**Stronger presets (Alan, 2026-12-23, agreed):** "we just need to make them fun. They need to be kind of powerful for what they have. So we need to think about the most powerful builds and then how we build them
 according to that. And those are the presets." The Marksman first: two Paperclips alone "would be kind of bad"; add a Thumbtack, "if not, then a paper pellet".
 - **Marksman, agreed (2026-12-23): 2 Paperclips and a Pellet.** "It still needs to remain a marksman ... It's supposed to be far away." The Thumbtack can't go on: it is a medium gun like the Paperclip, and the Classic Fold has
   two spots for those. With the Pellet the plane is exactly full (6 of 6).
 - **Striker: it has to live off its speed** (Alan: "it's a really hard plane to catch because of how fast it is, and so it needs to work off of that"). The live records agree: flown by rookie bots it takes 22 damage a minute, the
-  Fighter 46 and the Scout 60, but it takes down half as many. *Proposed:* a Point Popper and a Pellet in place of the 2 Staples (5 of 5): a quick, heavy hit up close, then away, instead of staying behind somebody.
-  His own two-Popper plane did 4 takedowns to 1 on 2026-12-22; bots do badly with it. In the simulation now.
+  Fighter 46 and the Scout 60, but it takes down half as many. **Agreed:** a Point Popper and a Pellet in place of the 2 Staples (5 of 5): a quick, heavy hit up close, then away, instead of staying behind somebody.
+  His own two-Popper plane did 4 takedowns to 1 on 2026-12-22; bots do badly with it.
 - **How strong:** his rule of 2026-12-22 is that a plane wins about 50 to 60% of its fights ([six guns](../decisions/2026-12-22-paperclip-bolt-action-pellet-weaker.md)): the presets should sit at the top of that, not over it, or nobody needs a build of their own.
 - **Tested 2026-12-23** in `tools/balance_sim.py`'s matches: 40 matches a build at level 10 with people's aim (give or take 2 points), then 30 as a first-timer among beginner bots (give or take 4). Share of fights won:
 
@@ -133,13 +133,13 @@ according to that. And those are the presets." The Marksman first: two Paperclip
 | Bomber | Crayon, 2 Pellets | 60% | 31% | as it is | 60% | 31% |
 | Carrier | 3 Pellets | 59% | 25% | as it is | 59% | 25% |
 
-  The free starter plane: 51% and 27%. So all six land between 51 and 60%, inside his rule. *Proposed, not ruled on:* the Striker's and the Scout's.
+  The free starter plane: 51% and 27%. So all six land between 51 and 60%, inside his rule. **Agreed, all three changes** (Alan: "Yes, both", for the Striker and the Scout).
 - **Tried and not better:** a longer or stronger Boost, or sharper wings, on the Striker (53 to 54%); Spitballs on the Scout (52%, but 38% for first-timers); Boost on the Fighter; a Thumbtack with 2 Paperclips on the Toilet Roll (52%, and 16%
   for first-timers); 1 Paperclip and 2 Pellets (60%, as good, but less of a marksman).
 - **Bots keep today's guns** (*proposed*): beginner and regular bots fly these presets (`BotBuilds.luau`), and a stronger Scout would make beginner rooms harder.
 - **The simulation can't see** the town or a wall crash, and the Striker is the easiest to crash: check the live records after it goes out. Fighter stays the one we suggest first.
 
-**Each preset says how to fly it (Alan, 2026-12-23):** "descriptions that kind of explain how they should be used", "more done up, more on style, more on theme". The words below have his OK ("Yes, like that"); one changes only if its build does (the Striker's is written for a Popper).
+**Each preset says how to fly it (Alan, 2026-12-23):** "descriptions that kind of explain how they should be used", "more done up, more on style, more on theme". The words below have his OK ("Yes, like that"); they fit the agreed builds.
 
 | Preset | On its page |
 |---|---|
@@ -163,7 +163,6 @@ Published one or two at a time, so the new players' numbers can say which one he
 
 ## Still to settle with Alan
 1. The sounds themselves: three licensed picks of the landing and the tear, to hear in a real fight.
-2. The Striker's and the Scout's stronger guns (the table in section 3).
 
 "Stable flying" is taken as answered by section 2 (Alan, 2026-12-22: "everything else we kind of addressed already"), unless the tester says otherwise: a choppy phone or the wobble after a scrape would fit too.
 
