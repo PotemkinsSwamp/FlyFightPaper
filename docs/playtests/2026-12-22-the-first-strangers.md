@@ -89,6 +89,10 @@ Alan reads it as the basic plane being dull, with the presets there but not obvi
 - In the Fighter they do nearly twice the damage a minute (42 against 22) and hit more (8.5% of shots against 4.8%). Part of that is practice: it always comes second.
 - Those who changed stayed longer, but only people who stay get the chance to change: no proof.
 
+## "Hard to aim", "add some interesting rewards" (two more comments, passed on by Alan 2026-12-23; counted over 166 first matches)
+- **Aim:** 59 never hit anything, 56 of them among the 138 on a phone or tablet ([plan](../plan/EASY-AIM-PLAN.md)).
+- **Rewards:** 28 of 166 finished their first match. The welcome chest, the report card and the Gift Calendar all wait for its end, so 5 in 6 left before our first reward; only a first takedown pays earlier (100 Paper), and 37 got one.
+
 ## Again
 `python tools/read_matches.py --since 2026-12-22` (its "left mid-match" counts everyone, not only first matches). The
 table above keeps only people with `matches` = 0 on version 2414 or later; a fold's `v` counts seats from 1.

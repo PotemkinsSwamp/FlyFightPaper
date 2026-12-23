@@ -51,6 +51,8 @@ One evening's count, so small differences mean nothing. Why a game grew is not p
 3. **Phone steering,** watched on real phones.
 
 ## The $2,000, in order (a proposal)
+**Alan, 2026-12-23:** "That's a pretty sound plan." Step 2 has begun: he is paying playtesters, about $50 so far. Each spend is still his own go.
+
 | Step | Money | Move on when |
 |---|---|---|
 | 1. First minutes: forgiving walls (live since 21:10, version 2428), beginner wins, phone steering. The small ad already running is the measuring stick | the ad's $96 at most | over half of new players are still there at 3 minutes (43 of 119, 36%, before the walls fix) |
