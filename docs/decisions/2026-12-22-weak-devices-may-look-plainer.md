@@ -127,7 +127,26 @@ more smooth to fly at the same time. So that's what we're going to do next."
    **The second Play, the same night, with those fixes in** (the PC was full: another session ran 48 `node` programs, so its times stand for a starved processor, not for this PC):
    - From one spot at the lowest level, today's town is mostly missing and light mode's is whole ([both](../../.planning/light-mode-vs-today.jpg)). Planes 1,092, 1,613 and 1,897 studs away show in their skins' colours, outline on. The launch's hangar and doors are right.
    - Starved like that, a middle frame took 28.6 ms with it off, 14.7 on. Circling over the planes for 12 s, 7 came near and the worst frame was 42 ms (51 with it off): the stutter at each arrival is gone.
-   - **Not explained: two freezes, 1.4 and 2.0 s,** in the first 30 s after switching on, with no plane changing at that moment. The full PC may be why; not proven. **Still to do on a quiet PC:** those freezes, and a close fight (never more than 1 plane near on average).
+   - **Not explained: two freezes, 1.4 and 2.0 s,** in the first 30 s after switching on, with no plane changing at that moment. The full PC may be why; not proven. Done on a quiet PC the same night, next.
+
+   **The third Play, on a quiet PC (2026-12-23, 02:19; his go; FFP Test in Studio, Roblox's lowest level; `light-freeze.lua`, `light-server.lua`, `light-fight.lua`, `light-memory.lua` in `.planning/engine-research/`):**
+
+   Ordinary flight: middle frame 6.41 ms with it off, 4.18 on (35% shorter). Without the freezes below, no frame over 25 ms in 30 s after switching on; switching off gave one of 70 ms, four planes coming back at once.
+
+   | A close fight: 11 planes held within 300 studs, all in view | Middle frame | Slowest 5% over |
+   |---|---:|---:|
+   | Their own looks, light mode off | 9.00 ms | 15.8 |
+   | Their own looks, on | 9.22 | 15.9 |
+   | Every plane in a heavy skin and trail, off | 16.66 | 26.1 |
+   | The same, on | 15.96 | 25.3 |
+   | The same, on, without trails | 6.38 | 11.4 |
+
+   - **Light mode as built does nothing for a close fight, and the trails are why:** with every plane in a heavy one they take about 10 of its 16 ms. That is the worst room there can be, not a usual one. So lighter trails are needed.
+   - **What a big trail costs our own scripts** (Edit, `trail-steady-cost.lua`; ms a frame for one trail): Rocket Smoke 1.03, Doodle Line 0.65, Pixel Burst 0.62, Shard Dust 0.53, Spirit Wake 0.42, Volcano 0.36, the others less. Redrawn 15 times a second
+     instead, most fall by a fifth to a half: not enough alone, so a lighter trail needs fewer pieces too. (Frame times for one trail at a time wobbled more than what they measured, so they are not used.)
+   - **The freezes came back: 1.5, 1.1 and 2.4 s,** all with light mode on; none in about 55 s of it off, too few to prove a link. The whole Studio program stood still, the server half too, inside Roblox's drawing step. Not the cause: the full PC, the graphics card's memory
+     (5.4 of 16 GB used), the plain room (60 s of flying through it in Edit: worst frame 16 ms). Studio also froze for 1.6 s on 2026-12-13, long before light mode. Real players on the live game don't have such freezes: of 43 PC seats at 56 frames or more, one had a second under 30 (25), none under 10.
+     **So probably Studio's own, not proven.** What would settle it: light mode in the real Roblox app, in FFP Test (his go to publish there).
 
    **To build (1, 3 and 4 as above; 2 and 5 not begun):**
    1. Load the copy only when it is needed, show it and hide the real pieces (their Decals too; collisions stay). Check in Play that hiding saves what taking out saved.

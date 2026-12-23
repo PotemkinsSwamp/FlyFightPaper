@@ -2854,3 +2854,5 @@ Back to [HOME](../HOME.md)
 - **What a plane costs when it comes back into the world is what our scripts rebuild, not its parts (2026-12-23):** putting 28 parts back was 0.4 ms; its big trail built from nothing up to 27. Take a thing out of the world and keep it; never destroy what comes back in a minute.
 - **`Clone()` of a thing with `Archivable` off gives nil** (2026-12-23), with no error until the nil is used.
 - **Look at the processor before every Play that measures, also the second one the same hour (2026-12-23):** the first ran on a quiet PC; for the second another session had started 48 `node` programs, and two freezes of 1.4 and 2 s could not be told from its load.
+- **A freeze in Studio is not yet a freeze in the game (2026-12-23):** log the server's steps beside the player's frames (both stopped = the whole program), and look at the live match records' worst second (`low`) before hunting it in our code.
+- **To measure a close fight, hold the planes there (2026-12-23):** bots spread out, so on their own 0 to 1 is near. `light-server.lua` flies them in rings round one spot, the same every time, with their real looks and shots.
