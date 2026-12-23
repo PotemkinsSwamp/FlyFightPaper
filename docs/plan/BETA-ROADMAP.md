@@ -171,6 +171,8 @@ the last ones took (the beginner bots 40 minutes, his three notes of 2026-12-22 
 | 17 | Two real players ramming (35) | large; needs two people | after |
 | 18 | The Dragon again (35) | large | after |
 
+**Beside the list, not game work: the page video** (agreed 2026-12-23, [plan](../research/ROBLOX-ADS-2026-12-22.md#a-gameplay-video-yes-one-plain-one-and-it-shouldnt-hold-up-the-launch)). Right after tonight's publish: his two or three matches in Studio, a rough draft for his look, then the upload on his go.
+
 Rows 2 to 7 add up to about 4 hours. All in one publish shows whether the lot helped, not which part. Left out until ruled on: the [three Roblox-feel ideas](ROBLOX-FEEL-PLAN.md).
 
 ## 2. Update 1 (talked about, not built)
