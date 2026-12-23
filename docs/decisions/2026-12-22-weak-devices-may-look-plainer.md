@@ -54,6 +54,27 @@ more smooth to fly at the same time. So that's what we're going to do next."
    graphics setting goes to Low; decoration stands still; other planes' trails and moving skin parts get simple; and the town and walls are swapped for **one light copy**. Alan, the same night: "we
    need the light mode to keep the buildings and walls", "low resolution versions", "preserve frames but also the structure and look of the world". The copy: the same shapes, merged into a few
    pieces, windows and small things painted on; the real pieces stay unseen for crashes. A sample of one block and the walls to Alan first, beside the real one; it needs an upload, his go.
+   **The sample is made, and Alan says yes to its look (2026-12-23):** the whole room, not one block
+   ([one corner](../../.planning/light-town-sample.jpg), [the middle](../../.planning/light-town-sample-middle.jpg), [close up](../../.planning/light-town-sample-close.jpg)).
+   Made from the real pieces by `tools/studio/light_town.lua` (seconds a run, nothing saved, nothing uploaded). Studio Edit, five spots:
+
+   | Roblox's level | Real room, draw calls | Real, million triangles | Light copy, draw calls | Light, million triangles |
+   |---|---|---|---|---|
+   | 1 | 4 to 52 (most of the room is missing) | 0 to 0.08 | 29 to 30 | 0.21 |
+   | 3 | 66 to 236 | 0.06 to 0.61 | 32 to 57 | 0.21 to 0.27 |
+   | 5 | 73 to 328 | 0.07 to 1.02 | 48 to 64 | 0.28 to 0.32 |
+
+   So at level 1 the copy buys the look, **not** frames: it draws more than today's half-empty room. From level 3 up it is mostly lighter. No phone has run it, and we don't know which level slow
+   phones sit at. Plainer in it: no schoolyard outside the windows, tubes without their stripes, patchy desk runways; about 25 kinds of classroom things (planets, pencils, plants) can't be copied and stay real.
+   **His condition (2026-12-23):** "this is good as long as we can make sure that our game can sense waht the device can handle and automatically adjust their settings to give them the best expereince and
+   work with robloxs native settings cause we still want to make sure the walls and buildings are still being rendered in." So the light copy has **two** triggers, not one:
+   - frames under 50, and
+   - Roblox's own graphics level being low, whatever the frames: at levels 1 and 2 today's walls and buildings vanish even on a phone that runs at 60. A game can't read that level while it is on Automatic, so it has
+     to be worked out from what is drawn (`Stats.SceneDrawcallCount` and `SceneTriangleCount` jump between levels). **Not proven yet: the first step of the build.** A level the player picks by hand can be read (`SavedQualityLevel`).
+
+   **The leaderboard must still be there when you fly by (Alan, 2026-12-23).** Tested in Edit with stand-in writing on the real board: at level 1 the writing and photos show over the light copy up close, and vanish from
+   about 500 studs away, today and in light mode alike, leaving a blank board. To build: a plain far version of the writing on the copy, which the real writing replaces as you come near.
+   Also to fix before it ships: the brown patches on the desks' runways.
 3. **The record** keeps the frame rate before and after each step, draw calls and the graphics card's time. For the first days a coin decides which slow devices get light mode.
 
 Pages it touches: [performance](../systems/performance.md), [flight](../systems/flight.md). Back to [decisions](README.md)
