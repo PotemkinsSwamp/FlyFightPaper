@@ -278,9 +278,11 @@ function PlaneLooks.dress(model)
 	for _, part in appearance:GetChildren() do task.spawn(dressPart, model, part) end
 end
 
+local heard = setmetatable({}, { __mode = "k" }) -- the looks already listened to
 local function watch(model)
 	local function appearance(child)
-		if child.Name ~= "Appearance" then return end
+		if child.Name ~= "Appearance" or heard[child] then return end -- (back from far away, LightMode: dressed as it left)
+		heard[child] = true
 		child.ChildAdded:Connect(function(part)
 			if part:GetAttribute("SkinPiece") then return end -- a shape skin's own piece
 			task.spawn(dressPart, model, part)

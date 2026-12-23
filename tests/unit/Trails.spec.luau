@@ -251,31 +251,35 @@ function Spec.run()
 		local camera = Instance.new("Camera")
 		local preview = HangarPreview.new(world,model,"doodle_line")
 		preview:step(0.1,camera)
-		local lines = preview.effect.lines
+		for _ = 1,60 do if preview.effect.wirePart or preview.effect.lines then break end task.wait() end
+		assert(preview.effect.wirePart or preview.effect.lines,"neither the one shape nor the loose strokes came")
+		preview:step(0.01,camera)
+		local lines,mirror = table.unpack(preview.effect.strokePoints)
+		assert(#lines==72 and #mirror==72)
+		if preview.effect.wirePart then
+			local rows = preview.effect.wireRows
+			assert(#rows[1]==72 and #rows[2]==72 and rows[1][20].alpha>0.9 and rows[2][72].alpha<0.05,"solid near the plane, gone at the end")
+		end
 		local function across()
 			local widest = Vector3.zero
-			for i,line in lines do
-				local span = line.Position-preview.effect.mirror[i].Position
+			for i,point in lines do
+				local span = point-mirror[i]
 				if span.Magnitude>widest.Magnitude then widest = span end
 			end
 			return widest.Unit
 		end
 		local oldAxis = across()
-		local before = lines[20].Position
+		local before = lines[20]
 		preview:step(0.1,camera)
-		assert(lines[20].Position ~= before)
-		local low,high = lines[1].Position,lines[1].Position
-		for _,line in lines do
-			low,high = low:Min(line.Position),high:Max(line.Position)
-		end
+		assert(lines[20] ~= before)
+		local low,high = lines[1],lines[1]
+		for _,point in lines do low,high = low:Min(point),high:Max(point) end
 		assert(high.X-low.X>0.4 and high.Y-low.Y>0.4,"stroke must bounce in both directions")
-		local mirror = preview.effect.mirror
-		assert(#mirror==#lines)
 		local axis = across()
 		assert(math.abs(oldAxis:Dot(axis))<0.9999,"mirror plane must rotate")
 		assert(math.abs(axis.Z)<0.001)
-		for i,line in lines do
-			local a,b = line.Position,mirror[i].Position
+		for i,a in lines do
+			local b = mirror[i]
 			assert((a-2*a:Dot(axis)*axis-b).Magnitude<0.001,"strokes must stay mirrored as they roll")
 		end
 		local times,used = {},{}
@@ -292,9 +296,7 @@ function Spec.run()
 		end
 		assert(#times>=43 and longest-shortest>0.1,"expected a dense, irregular sequence")
 		for i = 2,#lines do
-			local a,b = lines[i-1],lines[i]
-			if a.Transparency == 1 or b.Transparency == 1 then continue end -- (a faded-out stroke is left where it was)
-			assert((a.Position-b.Position).Magnitude <= (a.Size.Z+b.Size.Z)/2+0.001)
+			assert((lines[i-1]-lines[i]).Magnitude<4,"a spiral breaks")
 		end
 		-- A known open stroke tests the tip placement without loading assets.
 		local template = Instance.new("Part")
@@ -318,11 +320,11 @@ function Spec.run()
 			end
 		end
 		assert(touched[1] and touched[2],"both pencils must draw")
-		local pens = preview.effect.pens
+		local pens,anchor = preview.effect.pens,preview.effect.anchor
 		template:Destroy()
 		preview:destroy()
 		assert(not pens[1].part.Parent and not pens[2].part.Parent)
-		assert(not lines[1].Parent and not mirror[1].Parent)
+		assert(not anchor.Parent and #anchor:GetChildren()==0)
 		camera:Destroy()
 		world:Destroy()
 	end)
@@ -608,6 +610,114 @@ function Spec.run()
 		end
 		assert(drawn / 180 < 3, "a crowd shares the turns: " .. drawn / 180)
 		for _, other in room do assert(other.drawn > 15, "everyone gets a turn") end
+	end)
+	test("Rocket Smoke is a few joined clumps with no gap between them, and loose balls until those are built", function()
+		local Rocket = require(game.StarterPlayer.StarterPlayerScripts.FlyFightPaper.RocketSmoke)
+		local home, plane, root = Instance.new("Folder"), Instance.new("Model"), Instance.new("Part")
+		home.Parent, plane.Parent, root.Parent = workspace, workspace, plane
+		root.Name, root.Anchored, root.Size = "Root", true, Vector3.new(14, 2, 15)
+		local t, now = Rocket.new(home, plane), 0
+		t.previewEye = Vector3.new(500, 2000, 0) -- well away: nothing fades for the camera
+		local function fly(frames)
+			for _ = 1, frames do now += 1 / 60; root.CFrame = CFrame.new(0, 2000, -110 * now); Rocket.step(t, now, 1 / 60, root) end
+		end
+		fly(1)
+		for _ = 1, 400 do if t.joined then break end task.wait() fly(1) end
+		fly(120)
+		assert(#t.puffs > 0 and #t.flame == (if t.joined then 6 else 60))
+		if t.joined then
+			assert(#t.puffs < 60, "clumps, not single puffs: " .. #t.puffs)
+			table.sort(t.puffs, function(a, b) return a.at.Z < b.at.Z end)
+			for i = 2, #t.puffs do
+				local a, b = t.puffs[i - 1].b, t.puffs[i].b
+				assert(b.Position.Z - a.Position.Z < (a.Size.Z + b.Size.Z) / 2, "the plume breaks")
+			end
+			local first, last = t.puffs[4].b, t.puffs[#t.puffs].b
+			assert(first.Transparency < 0.2 and last.Transparency > 0.6 and last.Size.X > first.Size.X * 1.5, "it swells and fades")
+			assert(math.abs(last.Size.X / last.Size.Z - first.Size.X / first.Size.Z) < 0.05, "its puffs stay round")
+		end
+		Rocket.destroy(t)
+		assert(#home:GetChildren() == 0)
+		home:Destroy(); plane:Destroy()
+	end)
+	test("Pixel Burst flies as ready-made bursts and clumps of crumbs, one shape in a burst's place at a time", function()
+		local E = require(game.StarterPlayer.StarterPlayerScripts.FlyFightPaper.LegendaryTrailEffects)
+		local home, now = Instance.new("Folder"), 0
+		home.Parent = workspace
+		local s = E.new("pixel_burst", home, {}, nil, 0)
+		local function fly(frames)
+			for _ = 1, frames do now += 1 / 60; s.nextPose = 0; E.step(s, now, CFrame.new(0, 2000, -105 * now), 1) end
+		end
+		local function shown()
+			local joined, loose, back = 0, 0, 0
+			for _, d in home:GetDescendants() do
+				if d:IsA("BasePart") and d.Transparency < 1 and d.Position.Y < 5000 then
+					if d:IsA("MeshPart") then joined += 1 else loose += 1 end
+					back = math.max(back, d.Position.Z + 105 * now)
+				end
+			end
+			return joined, loose, back
+		end
+		fly(90)
+		local joined, loose, back = shown()
+		assert(loose + joined > 30, "nothing flies: " .. loose .. " " .. joined)
+		for _ = 1, 400 do if joined > 0 then break end task.wait(); fly(1); joined, loose = shown() end
+		if joined > 0 then
+			fly(90)
+			joined, loose, back = shown()
+			assert(loose == 0, "no loose cube left: " .. loose)
+			assert(joined >= 40 and joined <= 50, "17 bursts and 32 clumps at most: " .. joined)
+			assert(back > 80 and back < 110, "a second of flight long: " .. back)
+		end
+		E.destroy(s)
+		assert(#home:GetChildren() == 0)
+		home:Destroy()
+	end)
+	test("pieces that fly joined: only plain balls and chips, born one after the other, gone when the last one is", function()
+		local Joined = require(game.StarterPlayer.StarterPlayerScripts.FlyFightPaper.JoinedPieces)
+		local rows = 0
+		for id, trail in Config.trails do
+			for _, spec in trail.pieces do
+				if not spec.join then continue end
+				rows += 1
+				assert(spec.model == "ball" or spec.model == "chip", id)
+				for _, key in { "swirl", "jump", "run", "align", "lattice", "upright", "level", "flash", "light", "finish", "vanish", "items", "pattern" } do
+					assert(spec[key] == nil, id .. ": a clump does not do " .. key)
+				end
+				local last = spec.life[2] / (spec.travel or 1) + spec.join / spec.rate
+				local function alive(age)
+					local n, ahead = 0, 0
+					Joined.pieces(spec, 1, age, PlaneTrails.sizeAt, function(at, size, _, tint)
+						n += 1
+						ahead = math.min(ahead, at.Z)
+						assert(size > 0 and size <= spec.size[2] + 1e-6 and spec.colors[tint], id)
+						assert(math.sqrt(at.X ^ 2 + at.Y ^ 2) < spec.spread * 1.42 + 6, id .. " flies off")
+					end)
+					return n, ahead
+				end
+				local early, middle = alive(spec.join / spec.rate / 2), alive(spec.join / spec.rate)
+				assert(early > 0 and early < spec.join and middle > early, id .. ": they come out one by one")
+				local _, ahead = alive(spec.join / spec.rate)
+				local long = spec.join / spec.rate * Joined.speed * (spec.travel or 1)
+				assert(ahead < -long * 0.6 and ahead > -long - spec.drift, id .. ": a clump reaches the next one")
+				assert(alive(last) == 0, id .. ": something is left")
+			end
+		end
+		assert(rows == 6, "joined rows: " .. rows)
+	end)
+	test("Leaf Flutter's wind is one shape, or beams where there can be none", function()
+		local E = require(game.StarterPlayer.StarterPlayerScripts.FlyFightPaper.LegendaryTrailEffects)
+		local home, now = Instance.new("Folder"), 0
+		home.Parent = workspace
+		local s = E.new("leaves", home, {}, nil, 0)
+		for _ = 1, 60 do if s.airRows or s.air then break end task.wait() end
+		for _ = 1, 90 do now += 1 / 60; s.nextPose = 0; E.step(s, now, CFrame.new(0, 2000, -105 * now), 1) end
+		local beams = 0
+		for _, d in home:GetDescendants() do if d:IsA("Beam") then beams += 1 end end
+		assert(if s.airRows then beams == 0 and s.volume ~= nil else beams > 0, "beams: " .. beams)
+		E.destroy(s)
+		assert(#home:GetChildren() == 0)
+		home:Destroy()
 	end)
 	test("a piece is told only what changed enough to be seen, and a hidden one shows again", function()
 		local Thrift = require(game.StarterPlayer.StarterPlayerScripts.FlyFightPaper.EffectThrift)

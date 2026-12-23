@@ -25,10 +25,17 @@ local function applyQuality(quality)
  for _,name in ipairs({"SunRays","Bloom"}) do local effect=Lighting:FindFirstChild(name);if effect then effect.Enabled=quality=="High" end end
  Options.haze(quality)
 end
+-- Light mode (LightMode) flies on Low whatever the setting says; the player's own choice is kept and comes back after it.
+local light,chosen=false,nil
+local function setQuality()
+ local quality=light and "Low" or chosen
+ applyQuality(quality);Root:SetAttribute("Quality",quality)
+end
+function Options.light(on) light=on;if chosen then setQuality() end end
 function Options.apply(settings)
- applyQuality(settings.quality)
+ chosen=settings.quality;setQuality()
  Root:SetAttribute("Sensitivity",math.min(settings.sensitivity,1.8));Root:SetAttribute("SoundVolume",settings.sound);Root:SetAttribute("MusicVolume",settings.music)
- Root:SetAttribute("ReducedShake",settings.reducedShake);Root:SetAttribute("Quality",settings.quality);Root:SetAttribute("CrosshairColor",settings.crosshairColor);Root:SetAttribute("CrosshairSize",settings.crosshairSize)
+ Root:SetAttribute("ReducedShake",settings.reducedShake);Root:SetAttribute("CrosshairColor",settings.crosshairColor);Root:SetAttribute("CrosshairSize",settings.crosshairSize)
  Root:SetAttribute("MatchTips",settings.matchTips~=false)
  Root:SetAttribute("LaunchThrow",settings.launchThrow~=false) -- the kid's throw when you press LAUNCH (LaunchThrow)
  Root:SetAttribute("ReactMenu",settings.reactMenu~=false) -- the six drawings come up by themselves after a fold (Reactions)

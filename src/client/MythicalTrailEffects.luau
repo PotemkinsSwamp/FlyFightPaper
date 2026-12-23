@@ -4,9 +4,11 @@ local Trails = {}
 local assets = game:GetService("AssetService")
 -- (The second place is where the live-editing tool, hot.py, loads this file from.)
 local compact = require(script.Parent:FindFirstChild("CompactMesh") or script.Parent.Parent:FindFirstChild("CompactMesh"))
+local finished = require(script.Parent:FindFirstChild("FinishedShape") or script.Parent.Parent:FindFirstChild("FinishedShape"))
 local Thrift = require(script.Parent:FindFirstChild("EffectThrift") or script.Parent.Parent:FindFirstChild("EffectThrift"))
 local V,C,A = Vector3.new,CFrame.new,CFrame.Angles
 local rgb,white = Color3.fromRGB,Color3.new(1,1,1)
+local AWAY = C(0,1e5,0)
 local function smooth(x)
  x=math.clamp(x,0,1)
  return x*x*(3-2*x)
@@ -38,10 +40,109 @@ local function pool(folder,shape)
  end
 end
 
+local PIXELS={rgb(255,6,166),rgb(0,215,255),rgb(255,197,0)}
+-- Pixel Burst's j-th burst, `a` of a second old: every cube's place, width, colour, how solid, turn. Two cubes part only while wider than `least`.
+local function burst(j,a,least,each)
+ local ease=smooth
+ local x,y=math.sin(j*4.7),math.cos(j*7.4)
+ -- Four founders orbit an irregular centre. Each division starts
+ -- with coincident children, then separates them as their size falls.
+ for n=1,4 do
+  local seed=j*7.129+n*13.37
+  local function wave(h) return math.sin(seed*h+h*3.17) end
+  local theta=j*2.4+n*1.5708+.27*wave(2)
+  local age=a/(.91+.08*wave(3))
+  if age>=1 then continue end
+  local opacity=ease((age-.025*(1+wave(8)))/.115)*(1-ease((age-.60)/.40))
+  local light=opacity*(.88+.12*math.cos(age*12+seed))
+  if light<=.015 then continue end
+  local radius=.44+.10*wave(4)+.45*age
+  local origin=V(math.cos(theta)*radius+.16*x,math.sin(theta)*radius+.16*y,.57*wave(5)+.22*wave(6)*age)
+  local tint=PIXELS[(j+n+(n==4 and j%3 or 0))%3+1]
+  local spin=A(.17,.24+age*.31,.13*wave(9))
+  local shrink=1.50*(1-.32*ease((age-.76)/.24))
+  local function divide(pos,d,level,key,leaf)
+   local split=.19+(level-1)*.24+.078*math.sin(key*7.13)
+   if level<=3 and age>split and d*shrink>least then
+    local angle=theta+level*1.96+math.sin(key*4.3)*1.6
+    local f=ease((age-split)/.14)
+    local offset=V(math.cos(angle),math.sin(angle),.7*math.sin(key*2.7))*d*(.48*f+.82*(age-split))
+    local child=d*(1-.33*f)
+    divide(pos+offset,child,level+1,key+2.41,leaf*2)
+    divide(pos-offset,child,level+1,key-1.71,leaf*2+1)
+   else each(n*16+leaf,pos,d*shrink,tint,light,spin) end -- (this founder's cubes: 1, then 2 and 3, then 4 to 7, then 8 to 15)
+  end
+  divide(origin,.35+.055*wave(7),1,seed,1)
+ end
+end
+
+-- The same bursts as ready-made shapes: about 260 dividing cubes and 420 crumbs a plane, each told where it is many times a second, were
+-- nearly all this trail cost (docs/research/ENGINE-COSTS-2026-12-20.md). A burst always divides the same way, so each of three is built
+-- once at every thirtieth of its second, and in flight one shape takes the last one's place. The crumbs are built in clumps of fourteen.
+local BURSTS,POSES,CRUMBS,CRUMB_LONG,CRUMB_WIDE=3,30,14,3.5,1.25
+local shapes,building=nil,false
+local corners={{-1,-1},{1,-1},{1,1},{-1,1}}
+local function addCube(mesh,at,size,color)
+ local seen={}
+ local function corner(...)
+  local x,y,z=...
+  local key=x*9+y*3+z
+  seen[key]=seen[key] or mesh:AddVertex(at*(V(x,y,z)*size/2))
+  return seen[key]
+ end
+ for axis=1,3 do
+  for side=-1,1,2 do
+   local ids={}
+   for i,c in corners do
+    local p={0,0,0}
+    p[axis],p[axis%3+1],p[(axis+1)%3+1]=side,c[1]*side,c[2]
+    ids[i]=corner(p[1],p[2],p[3])
+   end
+   mesh:SetFaceColors(mesh:AddTriangle(ids[1],ids[2],ids[3]),{color,color,color})
+   mesh:SetFaceColors(mesh:AddTriangle(ids[1],ids[3],ids[4]),{color,color,color})
+  end
+ end
+end
+local function shape(fill)
+ local mesh=assert(assets:CreateEditableMesh(),"no editable mesh memory")
+ fill(mesh)
+ local part
+ if #mesh:GetVertices()>0 then
+  part=finished(mesh)
+  part.Color=white -- (its own colour dims the ones painted on it)
+ else mesh:Destroy() end
+ return part
+end
+local function buildBursts()
+ local made={bursts={},crumbs={}}
+ for v=0,2 do
+  made.crumbs[v]=shape(function(mesh)
+   for i=0,CRUMBS-1 do
+    local j=v*CRUMBS+i
+    addCube(mesh,C(math.sin(j*37)*CRUMB_WIDE,math.cos(j*23)*.73*CRUMB_WIDE,((i+.5)/CRUMBS-.5)*CRUMB_LONG)*A(j,j*6,0),.055+.13*math.sin(j)^2,mesh:AddColor(PIXELS[j%3+1],1))
+   end
+  end)
+ end
+ for j=0,BURSTS-1 do
+  for k=0,POSES-1 do
+   made.bursts[j*POSES+k]=shape(function(mesh)
+    burst(j,(k+.5)/POSES,0,function(_,pos,size,tint,light,spin) addCube(mesh,C(pos)*spin,size,mesh:AddColor(tint,light)) end)
+   end)
+  end
+ end
+ shapes=made
+end
+
 local function pixels(folder,anchor,preview)
  local ease=smooth
- local palette={rgb(255,6,166),rgb(0,215,255),rgb(255,197,0)}
- local draw,finish=pool(folder)
+ local palette=PIXELS
+ if not preview and not building then
+  building=true
+  task.spawn(function()
+   local ok,why=pcall(buildBursts)
+   if not ok then warn("Pixel Burst using loose cubes: "..tostring(why)) end
+  end)
+ end
  if not preview then
   local holder=anchor
 local function attach(x)
@@ -89,7 +190,59 @@ table.insert(dust,haze)
   end
   return b and b.cf
  end
+ -- The ready-made shapes: seventeen bursts and thirty-odd clumps of crumbs, told only what changed.
+ local bursts,clumps,poses={},{},{}
+ local function joined(clock,path)
+  local newest=math.floor(clock*16)
+  for j=newest-16,newest do
+   local a=clock-j/16
+   local cf=birth(-1-j%17,j,a,path)
+   local key=j%BURSTS*POSES+math.floor(a*POSES)
+   local part=if cf and a<1 then poses[key] else nil
+   if cf and a<1 and not part and shapes.bursts[key] then
+    part=visual(folder,shapes.bursts[key])
+    part.Material,part.Transparency=Enum.Material.Neon,.02 -- (not 0: its cubes fade one by one)
+    poses[key]=part
+   end
+   local q=bursts[j%17]
+   if not q then q={} bursts[j%17]=q end
+   if q.part and q.part~=part then Thrift.pose(q.part,AWAY) end
+   if part and (q.part~=part or q.cf~=cf) then Thrift.pose(part,cf*A(0,0,math.pi/2*(j//BURSTS%4))) end
+   q.part,q.cf=part,cf
+  end
+  local last=math.floor(clock*30)
+  for c=last-32,last do
+   local q=clumps[c%33]
+   if not q then
+    q={part=visual(folder,shapes.crumbs[c%3]),full=shapes.crumbs[c%3].Size}
+    q.part.Material=Enum.Material.Neon
+    clumps[c%33]=q
+   end
+   if q.c~=c then q.c,q.middle,q.set,q.wide=c,nil,false,nil end
+   local young=math.max(0,clock-(c+1)/30)
+   if not q.set then -- while it is fresh it grows out of the tail; then it hangs where it was left
+    local from,to=path((clock-c/30)*100,true),path(young*100,true)
+    q.middle=from and to and from:Lerp(to,.5)
+    q.long=if q.middle then math.max((from.Position-to.Position).Magnitude,.1)/CRUMB_LONG else 0
+    q.set=young>.06
+   end
+   local age=math.max(0,clock-(c+.5)/30)
+   local fade=1-ease((age-.48)/.52)
+   local wide=(.32+.93*ease(age/.085))*fade/CRUMB_WIDE
+   if not q.middle or fade<=0 then Thrift.hide(q.part) q.wide=nil
+   elseif not q.set or q.wide~=wide then
+    q.wide=wide
+    Thrift.pose(q.part,q.middle,q.full*V(wide,wide,q.long),1-fade)
+   end
+  end
+ end
  return function(clock,path,scale,_,_,_,_,pixelsPerStud)
+  if shapes and not preview then
+   for _,q in cubes do q.part:Destroy() end
+   table.clear(cubes)
+   joined(clock,path)
+   return
+  end
   turn+=1
   local px=pixelsPerStud or 1e9
   local function rough(size) return if size*px<4 then 3 else 1 end -- a cube of a few pixels may change in bigger steps
@@ -98,37 +251,11 @@ table.insert(dust,haze)
    local a=clock-j/16
    local cf=birth(-1-j%17,j,a,path)
    if not cf then continue end
-   local x,y=math.sin(j*4.7),math.cos(j*7.4)
-    -- Four founders orbit an irregular centre. Each division starts
-    -- with coincident children, then separates them as their size falls.
-    for n=1,4 do
-     local seed=j*7.129+n*13.37
-     local function wave(h) return math.sin(seed*h+h*3.17) end
-     local theta=j*2.4+n*1.5708+.27*wave(2)
-     local age=a/(.91+.08*wave(3))
-     if age>=1 then continue end
-     local opacity=ease((age-.025*(1+wave(8)))/.115)*(1-ease((age-.60)/.40))
-     local light=opacity*(.88+.12*math.cos(age*12+seed))
-     if light<=.015 then continue end
-     local radius=.44+.10*wave(4)+.45*age
-     local origin=V(math.cos(theta)*radius+.16*x,math.sin(theta)*radius+.16*y,.57*wave(5)+.22*wave(6)*age)
-     local tint=palette[(j+n+(n==4 and j%3 or 0))%3+1]
-     local spin=A(.17,.24+age*.31,.13*wave(9))
-     local shrink=1.50*(1-.32*ease((age-.76)/.24))*scale
-     local own=((j%17)*4+n)*16 -- this founder's cubes: 1, then 2 and 3, then 4 to 7, then 8 to 15
-     local function divide(pos,d,level,key,leaf)
-      local split=.19+(level-1)*.24+.078*math.sin(key*7.13)
-      if level<=3 and age>split and d*shrink*px>1.5 then -- (a cube of a pixel or so stays one: its halves could not be told apart)
-       local angle=theta+level*1.96+math.sin(key*4.3)*1.6
-       local f=ease((age-split)/.14)
-       local offset=V(math.cos(angle),math.sin(angle),.7*math.sin(key*2.7))*d*(.48*f+.82*(age-split))
-       local child=d*(1-.33*f)
-       divide(pos+offset,child,level+1,key+2.41,leaf*2)
-       divide(pos-offset,child,level+1,key-1.71,leaf*2+1)
-      else put(own+leaf,cf*C(pos*scale)*spin,d*shrink,tint,1-light,rough(d*shrink)) end
-     end
-     divide(origin,.35+.055*wave(7),1,seed,1)
-    end
+   -- (a cube of a pixel or so stays one: its halves could not be told apart)
+   burst(j,a,1.5/px/scale,function(leaf,pos,size,tint,light,spin)
+    size*=scale
+    put((j%17)*64+leaf,cf*C(pos*scale)*spin,size,tint,1-light,rough(size))
+   end)
   end
   -- Small cubes keep depth when viewed across the wake. The binder
   -- cannot draw emitters, so it uses the same scattered cubes.
@@ -252,6 +379,24 @@ local function copyMist(mist)
  return assert(assets:CreateEditableMeshAsync(Content.fromObject(mistMade.mesh),{FixedSize=true}),"No editable mesh memory for the mist")
 end
 
+-- Its glitter: 140 plain white squares in one shape of their own (as picture cards they cost as much as the mist, 2026-12-23; in the
+-- mist's shape its soft picture left them all but clear).
+local speckMade
+local function copySpecks()
+ if not speckMade then
+  local mesh,ids=assert(assets:CreateEditableMesh(),"No editable mesh memory for the glitter"),{}
+  for i=1,140 do
+   local q={}
+   for c,x in corners do q[c]=mesh:AddVertex(V(x[1],x[2],i)) end
+   q.ink=mesh:AddColor(white,0)
+   for _,f in {{1,2,3},{1,3,4}} do mesh:SetFaceColors(mesh:AddTriangle(q[f[1]],q[f[2]],q[f[3]]),{q.ink,q.ink,q.ink}) end
+   ids[i]=q
+  end
+  speckMade={mesh=compact(mesh),ids=ids}
+ end
+ return assert(assets:CreateEditableMeshAsync(Content.fromObject(speckMade.mesh),{FixedSize=true}),"No editable mesh memory for the glitter"),speckMade.ids
+end
+
 local function crystal(folder,anchor,preview,chip)
  local clock,path,travel,scale=0,nil,0,1
 local palette={rgb(26,255,255),rgb(11,176,255),rgb(64,75,255),rgb(156,44,255),rgb(255,73,206)}
@@ -322,18 +467,23 @@ end
   sheet=false
  end
  if not preview then task.spawn(function()
-  local mesh,o
+  local mesh,o,dots,specks,ids
   local ok,err=pcall(function()
    mesh=copyMist(mist)
+   dots,ids=copySpecks()
+   specks=assets:CreateMeshPartAsync(Content.fromObject(dots),{CollisionFidelity=Enum.CollisionFidelity.Box})
+   specks.Name="ShardGlitter" specks.Anchored=true specks.CanCollide=false specks.CanTouch=false specks.CanQuery=false specks.CastShadow=false
+   specks.DoubleSided=true specks.Color=white specks.Material=Enum.Material.Neon specks.Transparency=.04
    o=assets:CreateMeshPartAsync(Content.fromObject(mesh),{CollisionFidelity=Enum.CollisionFidelity.Box})
    o.Name="ShardMist" o.Anchored=true o.CanCollide=false o.CanTouch=false o.CanQuery=false o.CastShadow=false
    o.DoubleSided=true o.Color=white o.Material=Enum.Material.Neon o.Transparency=.04
    o.TextureContent=Content.fromUri("rbxasset://textures/particles/smoke_main.dds")
   end)
-  if closed or not folder.Parent then if o then o:Destroy() end if mesh then mesh:Destroy() end return end
-  if not ok then warn("Shard Dust using picture cards: "..tostring(err)) if mesh then mesh:Destroy() end puffs() return end
+  if closed or not folder.Parent then for _,d in {o or false,specks or false,mesh or false,dots or false} do if d then d:Destroy() end end return end
+  if not ok then warn("Shard Dust using picture cards: "..tostring(err)) for _,d in {mesh or false,dots or false,specks or false} do if d then d:Destroy() end end puffs() return end
   o.CFrame=anchor.CFrame o.Parent=folder
-  sheet={mesh=Thrift.sheet(mesh),o=o}
+  specks.CFrame=anchor.CFrame specks.Parent=folder
+  sheet={mesh=Thrift.sheet(mesh),o=o,dots=Thrift.sheet(dots),specks=specks,ids=ids}
  end) end
  local chips={}
  for i=1,(if preview then 36 else 120) do
@@ -354,8 +504,7 @@ end
    glitter[i]={dot=lit(true),bars=i%5==0 and {lit(),lit()} or nil}
    continue
   end
-  local b=billboard(anchor)
-  glitter[i]={b=b,i=image(b,"smoke_main.dds"),star=i%5==0 and star(anchor) or nil}
+  glitter[i]={star=i%5==0 and star(anchor) or nil}
  end
 local function helix(d,side)
  local a=d*.80-clock*1.85+side*math.pi
@@ -377,7 +526,7 @@ local function aura(now)
  local camera=workspace.CurrentCamera.CFrame
  local eye=camera.Position
  local right,up=now:VectorToObjectSpace(camera.RightVector),now:VectorToObjectSpace(camera.UpVector)
- if sheet then sheet.o.CFrame=now end
+ if sheet then sheet.o.CFrame=now sheet.specks.CFrame=now end
  for _,row in (sheet==nil and {} or mist) do
   local d=row.d
   local cf,age=path(d)
@@ -414,29 +563,45 @@ local function aura(now)
    end
   end
  end
- if sheet then sheet.mesh:flush() end
- for j,v in glitter do
+ for j,v in (if sheet==nil then {} else glitter) do
   local d=(j*.173+clock*(8.8+(j%5)*.56))%24
   local cf=path(d)
   local pulse=.24+.76*(.5+.5*math.sin(j*31+clock*(4+j%5)))^3
   pulse*=smooth(d/.55)*(1-smooth((d-20)/4))
-  v.b.Enabled=cf~=nil and pulse>.02
-  if v.star then v.star.Enabled=v.b.Enabled and pulse>.40 end
-  if v.b.Enabled then
+  local on=cf~=nil and pulse>.02
+  if not sheet then
+   if not v.b then v.b=billboard(anchor) v.i=image(v.b,"smoke_main.dds") end
+   v.b.Enabled=on
+  elseif not on and v.on then sheet.dots:SetColorAlpha(sheet.ids[j].ink,0) end
+  v.on=on
+  if v.star then v.star.Enabled=on and pulse>.40 end
+  if on then
    local offset,color,wide,a=helix(d,j%2)
    local angle=j*2.4+a
    local scatter=V(math.cos(angle),math.sin(angle),0)*wide*(.06+.36*((j*37)%101)/100)
    local pos=cf:PointToWorldSpace(offset+scatter)
-   v.b.Parent.WorldPosition=pos+(eye-pos).Unit*.36
-   if v.star then
-    v.star.Parent.WorldPosition=v.b.Parent.WorldPosition
+   pos+=(eye-pos).Unit*.36
+   if v.star and pulse>.40 then
+    v.star.Parent.WorldPosition=pos
     local span=.24*pulse
     v.star.Size=UDim2.fromScale(span,span)
    end
    local w=.085+.135*pulse
-   tell(v,w,nil,color:Lerp(white,.86),1-math.sqrt(pulse))
+   local shade=color:Lerp(white,.86)
+   if sheet then
+    local mesh,q=sheet.dots,sheet.ids[j]
+    local at,h,n=now:PointToObjectSpace(pos),right*(w*.28),up*(w*.28)
+    mesh:SetPosition(q[1],at-h-n) mesh:SetPosition(q[2],at+h-n) mesh:SetPosition(q[3],at+h+n) mesh:SetPosition(q[4],at-h+n)
+    local was=v.color
+    if not was or math.abs(shade.R-was.R)+math.abs(shade.G-was.G)+math.abs(shade.B-was.B)>=.03 then mesh:SetColor(q.ink,shade) v.color=shade end
+    mesh:SetColorAlpha(q.ink,.18*math.sqrt(pulse)) -- (smaller and fainter than asked, as the soft round picture was)
+   else
+    v.b.Parent.WorldPosition=pos
+    tell(v,w,nil,shade,1-math.sqrt(pulse))
+   end
   end
  end
+ if sheet then sheet.mesh:flush() sheet.dots:flush() end
 end
 -- aura() for the hangar's window: the same curves and colours on the cards. GLINT: the glitter drawn bigger, or it
 -- is a pixel at the page's size.
@@ -524,8 +689,8 @@ end
   fragments()
  end,function()
   closed=true
-  if sheet then sheet.mesh:Destroy() end
- end,function(frame) if sheet then sheet.o.CFrame=frame end end
+  if sheet then sheet.mesh:Destroy() sheet.dots:Destroy() end
+ end,function(frame) if sheet then sheet.o.CFrame=frame sheet.specks.CFrame=frame end end
 end
 
 -- looks: Assets.TrailSpirit, one finished SurfaceAppearance a layer (assets/models/trails/spirit-looks.rbxmx). A game

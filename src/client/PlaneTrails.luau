@@ -10,6 +10,7 @@ local Root = game:GetService("ReplicatedStorage"):WaitForChild("FlyFightPaper")
 local Config = require(Root:WaitForChild("Generated"):WaitForChild("Trails"))
 local SkinFit = require(Root:WaitForChild("Shared"):WaitForChild("SkinFit"))
 local Legendary = require(script.Parent.LegendaryTrailEffects)
+local Joined = require(script.Parent.JoinedPieces)
 local spares = require(script.Parent.EffectSpares).new()
 local PlaneTrails = {}
 -- Studio only: the player attribute DevTrail (the "Dev: trail" button, or a test) puts one trail on every plane here.
@@ -33,6 +34,7 @@ local STAND = CFrame.Angles(-math.pi / 2, 0, 0)
 local FAR = CFrame.new(0, 1e5, 0) -- where resting and blinked-off parts wait (moving a part is cheaper than hiding it)
 local STEP = 0.08 -- ponytail: a part is resized only when its size has changed by this share (resizing is the costly call); 0 if steps ever show
 local DETAIL_RANGE = 140 -- beyond the player's chase view and a full second of ordinary flight
+local HANG_RANGE = 90 -- from here a piece that hangs where it was left (not riding the path) is moved 24 to 30 times a second: it creeps a pixel or two
 local DETAILED_MESH = { wavelet = true, droplet = true, ninja_star = true, forked_flame = true, tread_shred = true }
 local WHITE = Color3.new(1, 1, 1)
 local rng = Random.new()
@@ -48,6 +50,7 @@ end
 local folder
 local worn = {} -- plane -> { id, holder, rows = { { spec, emitters | model, owed } }, last (the tail a frame ago), g }
 local live, spare, shapes = {}, {}, {} -- flying parts; resting parts by model; model -> { part, unit, long }
+local clumps = {} -- pieces flying joined (JoinedPieces)
 local movers, frames = {}, {}
 local itemSpecs = setmetatable({}, { __mode = "k" }) -- a collection row -> the same row once for each of its items
 
@@ -114,6 +117,11 @@ end
 
 local function stopEffect(w)
 	if w.effect then Legendary.destroy(w.effect); w.effect = nil end
+end
+-- Off for now (at its desk, folded, far off in light mode): kept, as making a big one again at every take-off is a long frame.
+local function pauseEffect(w, now)
+	if w.effect and not Legendary.rest(w.effect, now) then stopEffect(w) end
+	w.last = nil
 end
 
 local function dress(plane, id)
@@ -280,6 +288,57 @@ end
 
 PlaneTrails.wind = Legendary.wind
 
+local function plain(part) part.Anchored, part.CanCollide, part.CanQuery, part.CanTouch, part.CastShadow, part.Name = true, false, false, false, false, "Trail-clump" end
+-- A row's ready-made clumps (JoinedPieces); nil: its pieces fly loose.
+local function book(spec)
+	local shape = spec.join and shapes[spec.model]
+	return shape and Joined.book(spec, shape.unit, spec.model == "ball", PlaneTrails.sizeAt, MATERIAL[spec.look], plain) or nil
+end
+-- Where a clump is `age` seconds old: riding the path, or hanging where it came out, falling and blown along.
+function PlaneTrails.clumpPose(q, now, age)
+	local spec = q.spec
+	if q.wake then
+		local centre, frame = Legendary.wakePoint(q.wake, now, age * spec.travel)
+		return frame.Rotation * q.roll + centre
+	end
+	local mean = math.max(0, age - spec.join / spec.rate / 2) -- (its pieces' middle age)
+	return q.turn + (q.at + q.vel * age + Vector3.new(0, 0.5 * (spec.rise or 0) * mean * mean, 0))
+end
+local function dropPage(q)
+	local leaf = q.leaf
+	if not leaf then return end
+	table.insert(leaf.free, q.part)
+	q.leaf, q.part = nil, nil
+end
+-- Moves every clump on: a new shape every 24th of a second, all of them gathered into the frame's one move.
+local function stepClumps(now, eye, look, n)
+	for i = #clumps, 1, -1 do
+		local q = clumps[i]
+		local age = now - q.born
+		local gone = age >= q.book.life or q.wake and not q.wake.anchor.Parent
+		local leaf = not gone and Joined.page(q.book, q.kind, math.max(age, 0))
+		if leaf ~= (q.leaf or false) then
+			if q.part then n += 1; movers[n], frames[n] = q.part, FAR end
+			dropPage(q)
+			if leaf then
+				local part = spares:take(leaf.free)
+				if not part then part = leaf.part:Clone(); part.Parent = folder end
+				local size = leaf.full * q.scale
+				if part.Size ~= size then part.Size = size end
+				q.leaf, q.part, q.nextPose = leaf, part, nil
+			end
+		end
+		if gone then clumps[i] = clumps[#clumps]; clumps[#clumps] = nil; continue end
+		if not q.part or q.nextPose and now < q.nextPose then continue end
+		local cf = PlaneTrails.clumpPose(q, now, age)
+		-- (one that hangs far off waits for its next shape)
+		q.nextPose = if not eye then nil elseif (cf.Position - eye):Dot(look) < -20 then now + 1 / 5
+			elseif not q.wake and (cf.Position - eye).Magnitude > HANG_RANGE then now + 1 else nil
+		n += 1; movers[n], frames[n] = q.part, cf
+	end
+	return n
+end
+
 local function emit(w, root, tail, dt, eye, focalPixels)
 	local shift = tail - w.last
 	local far = shift.Magnitude
@@ -319,6 +378,23 @@ local function emit(w, root, tail, dt, eye, focalPixels)
 			if row.other then for _, e in row.other do e.Size = sizes end end
 		end
 		local count = spec.rate * far / normal -- as many a stud at any speed, so the spacing stays even
+		local ready = book(spec)
+		if ready then
+			row.clumps = (row.clumps or 0) + count / spec.join
+			while row.clumps >= 1 do
+				row.clumps -= 1
+				local t = 1 - math.min(1, row.clumps * spec.join / count) -- evenly along the path
+				local born = now - dt * (1 - t)
+				local roll = CFrame.Angles(0, 0, rng:NextNumber(0, 2 * math.pi))
+				local vel = if spec.wind then PlaneTrails.wind(root.CFrame, born) else Vector3.zero
+				if spec.sprayLift then vel += up * (spec.sprayLift[1] + spec.sprayLift[2]) / 2 end
+				-- (in tenths, so that a shape is rarely resized)
+				local wide, long = math.round(w.g * 10) / 10, math.round(normal / Joined.speed * 10) / 10
+				table.insert(clumps, { book = ready, kind = rng:NextInteger(1, Joined.kinds), spec = spec, born = born, at = w.last + shift * t, vel = vel,
+					roll = roll, turn = root.CFrame.Rotation * roll, scale = Vector3.new(wide, wide, long), wake = spec.travel and w.effect })
+			end
+			continue
+		end
 		if pixelsPerStud and (spec.wind or w.trail.effect == "sea") and (spec.model == "ball" or spec.model == "square") then
 			-- Thin distant dust once individual grains are smaller than a pixel.
 			count *= math.clamp(spec.size[2] * pixelsPerStud, 0.08, 1)
@@ -559,19 +635,19 @@ local function step(dt)
 		local w = worn[plane]
 		if (w and w.id) ~= id then dress(plane, id); w = worn[plane] end
 		local root = w and plane:FindFirstChild("Root")
-		if root and plane:GetAttribute("State") == "FLYING" and not plane:GetAttribute("InHand") then -- (InHand: LaunchThrow)
+		if root and plane:GetAttribute("State") == "FLYING" and not plane:GetAttribute("InHand") and not plane:GetAttribute("Far") then -- (InHand: LaunchThrow; Far: LightMode)
 			local tail = root.CFrame * tailOffset(w, plane, root, now)
 			if w.last and ((tail - w.last).Magnitude > 60 or dt > 0.3) then
-				stopEffect(w)
-				w.last = nil
+				pauseEffect(w, now)
 			end
 			if w.last then emit(w, root, tail, dt, eye, focalPixels) end
 			if w.trail.effect then
 				w.effect = w.effect or Legendary.new(w.trail.effect, folder, shapes, Root:FindFirstChild("Assets"), now, nil, w.trail.effect == "paint" and w.trail.pieces[1].colors or w.trail.colors, plane)
+				Legendary.wake(w.effect, folder)
 				Legendary.step(w.effect, now, CFrame.new(tail) * root.CFrame.Rotation, w.g)
 			end
 			w.last = tail
-		elseif w then stopEffect(w); w.last = nil end
+		elseif w then pauseEffect(w, now) end
 	end
 	local n = 0
 	table.clear(movers); table.clear(frames)
@@ -588,6 +664,9 @@ local function step(dt)
 			if behind or squared > DETAIL_RANGE * DETAIL_RANGE then
 				if q.nextPose and now < q.nextPose then continue end
 				q.nextPose = now + (if behind then 1 / 5 elseif squared > 300 * 300 then 1 / 18 else 1 / 32)
+			elseif not q.wake and squared > HANG_RANGE * HANG_RANGE then
+				if q.nextPose and now < q.nextPose then continue end
+				q.nextPose = now + 1 / 30
 			else
 				q.nextPose = nil
 			end
@@ -602,6 +681,7 @@ local function step(dt)
 			frames[n] = PlaneTrails.piecePose(q, now, age, k, eye)
 		end
 	end
+	n = stepClumps(now, eye, look, n)
 	if n > 0 then workspace:BulkMoveTo(movers, frames, Enum.BulkMoveMode.FireCFrameChanged) end
 	spares:step(now) -- only after the final move of parts returned this frame
 end

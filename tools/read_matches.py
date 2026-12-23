@@ -225,6 +225,11 @@ def report(matches, bots):
             rates = sorted(p["fps"] for p in rows)
             print(f"  {device}: {len(rows)} seats, frames a second: slowest quarter {rates[len(rows) // 4]}, middle {rates[len(rows) // 2]}, under 30: {percent(sum(1 for r in rates if r < 30), len(rows))};"
                   f" worst second {min(p['low'] for p in rows)}, ping {sum(p.get('ping') or 0 for p in rows) / len(rows):.0f}")
+    for name, held in (("with light mode", False), ("without it", True)):  # slow devices, half and half (LightMode, COIN)
+        rows = [p for p in people if p.get("light") and bool(p["light"].get("held")) == held]
+        if rows:
+            before, after = (sorted(p["light"][k] for p in rows)[len(rows) // 2] for k in ("off", "on"))
+            print(f"  light mode, slow devices {name}: {len(rows)} seats, middle frames a second {before} before they were found slow, {after} after; longest frame {max(p['light']['long'] for p in rows)} ms")
     for low, high in ((0, 20), (20, 30), (30, 45), (45, 56), (56, 999)):  # does a slow picture spoil the aim, or send people away?
         rows = [p for p in new if p.get("fps") and low <= p["fps"] < high]
         shots, hits = (sum(sum((x.get(k) or {}).values()) for p in rows for x in p["planes"]) for k in ("shots", "hits"))

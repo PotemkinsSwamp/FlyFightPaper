@@ -34,6 +34,12 @@ more smooth to fly at the same time. So that's what we're going to do next."
 - 75% of first matches had no takedown at all, and 68% of all the times people went down were crashes.
 - **The room as it is loaded on every device, all the time:** 19,385 pieces, 4,798 pictures, 304 lights (FFP Test, Edit). No phone has ever been profiled.
 
+## On two real phones, and into the public game (2026-12-23, 04:43 to 05:00)
+Alan published the branch to FFP Test (version 49) and flew it. iPhone Duo: 60 frames with it off and on, longest frame 37 ms. iPhone 12 Pro Max (graphics by hand on full, 3% battery): light mode came on by itself; 57 before, 51 after, longest frame after 69 ms, worst second of the match 11.
+His words: "it did switch, and I didn't feel it ... it felt smooth the entire time ... I honestly didn't even notice it visually that it had changed." So: the look and the switch pass; no gain in speed shown yet (it switches when a phone has already slowed, so before and after is no fair test). No seconds-long freeze on either.
+- **Who is slow:** the last live joins name a screen, not a phone. Three visits with the narrow screens Android phones have (836x411, 899x436, 720x360) last read 39, 32 and 6 while loading; two with iPhone screens 60 and 46. No Android has run light mode.
+- **Alan, the same morning:** "bring our live public version up to date with the FFP changes. All of them." Offered with it and part of his yes: **half of the slow players go without light mode for the first days** (`COIN` in `LightMode.luau`, by account number; none in FFP Test), so the match records can say whether it helps (`python tools/read_matches.py`, "light mode"). Then `COIN` goes to false.
+
 ## What the code does today
 - **Every new player starts on High graphics,** weak phones too (`ProfileSchema`, `quality = "High"`): shadows for the whole town, light rays and glow. Low and Medium exist in Settings;
   nothing picks them for a slow device. **But switching to Low would do little for a weak phone:** Roblox turns shadows off by itself below its level 4 of 21

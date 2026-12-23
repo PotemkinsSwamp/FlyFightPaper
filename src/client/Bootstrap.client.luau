@@ -104,6 +104,7 @@ require(script.Parent.MatchNotices).start();require(script.Parent.Reactions).sta
 require(script.Parent.FirstFold).start();require(script.Parent.PaperNote).start()
 require(script.Parent.PlaneLooks).start()
 require(script.Parent.PlaneTrails).start()
+require(script.Parent.LightMode).start() -- the plainer room and far planes for slow devices (off by default)
 local Flight = require(script.Parent.FlightController)
 local Camera = require(script.Parent.ChaseCamera)
 local HUD = require(script.Parent.FlightHUD)

@@ -5,7 +5,7 @@
 -- Short keys (a row is written often):
 --   pilots[i]: who | bot (tier), level, matches (played before), rating, team, place, won, done (a counted match), points, paper (earned, as the report card shows it),
 --     by (points by source), folds, deaths, assists, st (seconds per plane state), quiet (flying, no fight for 15 s),
---     lands, repairs, pickups, bounces (walls hit and survived in a beginner's room), brake (seconds), device, input, fps, low (worst second), ping, left {t, how, state, later (by way of the menu)}, test
+--     lands, repairs, pickups, bounces (walls hit and survived in a beginner's room), brake (seconds), device, input, fps, low (worst second), light {off, on (frames a second flying before and after the device was found slow, this visit), long (longest frame after, ms), held (went without light mode: the other half of the test)}, ping, left {t, how, state, later (by way of the menu)}, test
 --   pilots[i].planes[j]: body, nose, wings, tail, guns, booster, skin, test, s (seconds flying), boost (seconds), shots,
 --     hits, dmg (each by weapon), took, folds, deaths, assists
 --   folds: t, b + bp (folder and plane), v + vp (victim and plane), how, w (last weapon), by (damage by weapon), secs
@@ -66,6 +66,10 @@ function Record:perf(player, input, rates, now)
 	me.perfAt = now
 	local average, low = rates[1], rates[2]
 	if type(average) ~= "number" or type(low) ~= "number" or average ~= average or low ~= low then return end
+	local off, on, long = rates[3], rates[4], rates[5]
+	if type(off) == "number" and type(on) == "number" and type(long) == "number" and off == off and long == long and on > 0 then
+		me.light = { off = math.round(math.clamp(off, 0, 999)), on = math.round(math.clamp(on, 0, 999)), long = math.round(math.clamp(long, 0, 99999)), held = rates[6] == true or nil }
+	end
 	me.frames = (me.frames or 0) + math.clamp(average, 0, 999)
 	me.reports = (me.reports or 0) + 1
 	me.low = math.min(me.low or 999, math.clamp(low, 0, 999))
@@ -255,6 +259,7 @@ function Record:table(now, result, earnings, paid)
 		local v = me.player and visitors[me.player]
 		if v then row.device, row.input = v.device, v.input end
 		if me.reports then row.fps, row.low, row.ping = math.round(me.frames / me.reports), math.round(me.low), math.round(me.ping / me.reports) end
+		row.light = me.light
 		out.pilots[me.index] = row
 		for place, each in result and result.participants or {} do
 			if each.key ~= id then continue end

@@ -3,6 +3,7 @@
 local Mythical = require(script.Parent.MythicalTrailEffects)
 local Rocket = require(script.Parent.RocketSmoke)
 local Compact = require(script.Parent.CompactMesh)
+local Finished = require(script.Parent.FinishedShape)
 local Thrift = require(script.Parent.EffectThrift)
 local Effects = {}
 local random = Random.new()
@@ -49,7 +50,7 @@ end
 -- brings more work with it.
 local REACH, UNSEEN, BESIDE, AFAR, PER_FRAME = 24, 0.2, 60, 180, 2
 local crowd = { at = 0, frame = 1 / 60, now = 0, before = 0 } -- how many are taking turns, this frame and the last
-local TAKES_TURNS = { pollen = true, sea = true, map = true, lava = true, dragon_embers = true, paint = true, blossom = true, pixel_burst = true, spirit_wake = true, shard_dust = true, pencil = true }
+local TAKES_TURNS = { pollen = true, sea = true, map = true, lava = true, dragon_embers = true, paint = true, blossom = true, pixel_burst = true, spirit_wake = true, shard_dust = true, pencil = true, leaves = true }
 function Effects.due(s, now, view, fov, size)
 	local up = math.tan(math.rad(fov) * 0.5)
 	local across = up * size.X / math.max(size.Y, 1)
@@ -564,6 +565,10 @@ end
 
 -- Narrow streams of fire remain visible through gaps between the clouds.
 local function lavaSection(s,i,frame,k,now,fade)
+	if k >= 0.42 then -- burnt out from here back: told so once
+		if s.burnt[i] then return end
+		s.burnt[i] = true
+	end
 	local flow = 22*k-3.8*now
 	for layer,rows in s.slices do
 		local row = rows[i]
@@ -837,8 +842,7 @@ local function outline(source)
 	end
 	original:Destroy()
 	assert(edges>=10,"Missing folded paper outline")
-	mesh = Compact(mesh)
-	local part = service:CreateMeshPartAsync(Content.fromObject(mesh),{CollisionFidelity=Enum.CollisionFidelity.Box})
+	local part = Finished(mesh)
 	part.DoubleSided = true
 	-- Imported faces have no drawing order. Walk the connected rim from
 	-- its lowest point, where the sketch sits on the graphite line.
@@ -862,7 +866,7 @@ local function outline(source)
 		assert(found,"Broken doodle outline")
 		table.remove(segments,found)
 	end
-	return {part=part,mesh=mesh,unit=part.MeshSize,path=path}
+	return {part=part,unit=part.MeshSize,path=path}
 end
 
 -- The streamer is a coiled strip. Average opposite edges of each
@@ -946,6 +950,70 @@ local function pencilWave(k,elapsed)
 		0.75*radius*math.sin(angle)+0.04*math.cos(7*angle)
 end
 
+-- The two spirals are one bending shape, a thin four-sided tube each: 144 loose sticks moved, stretched and faded one by one cost
+-- several times as much (docs/research/ENGINE-COSTS-2026-12-20.md). Points are in studs from the plane's tail.
+local WIRE_ROWS = 72
+local function buildWire(s)
+	local service = game:GetService("AssetService")
+	local mesh = assert(service:CreateEditableMesh(),"No editable mesh memory")
+	s.wire = mesh
+	local rows = {{},{}}
+	for strand,list in rows do
+		local x = if strand==1 then 2 else -2
+		for i = 0,WIRE_ROWS do
+			local row = {tint=mesh:AddColor(WHITE,0),alpha=0}
+			for c,at in {{1,1},{1,-1},{-1,-1},{-1,1}} do
+				row[c] = mesh:AddVertex(Vector3.new(x+at[1]*0.06,2*math.sin(i)+at[2]*0.06,i*1.6))
+			end
+			local last = list[i-1]
+			for c = 1,if last then 4 else 0 do
+				local n = c%4+1
+				mesh:SetFaceColors(mesh:AddTriangle(last[c],last[n],row[n]),{last.tint,last.tint,row.tint})
+				mesh:SetFaceColors(mesh:AddTriangle(last[c],row[n],row[c]),{last.tint,row.tint,row.tint})
+			end
+			list[i] = row
+		end
+	end
+	mesh = Compact(mesh) -- built: from here its points only move
+	s.wire = mesh
+	local part = service:CreateMeshPartAsync(Content.fromObject(mesh),{CollisionFidelity=Enum.CollisionFidelity.Box})
+	if not s.anchor.Parent then part:Destroy(); mesh:Destroy(); s.wire = nil; return end
+	part.Name,part.Color,part.Material = "PencilSpirals",graphite,Enum.Material.SmoothPlastic
+	part.Anchored,part.CanCollide,part.CanTouch,part.CanQuery,part.CastShadow = true,false,false,false,false
+	part.Transparency,part.Parent = 0.02,s.anchor -- (not 0: its points fade one by one; one-sided, or each fade counts twice)
+	s.wire,s.wireRows,s.wirePart = Thrift.sheet(mesh),rows,part
+end
+local function startWire(s)
+	local ok,err = pcall(buildWire,s)
+	if ok or not s.anchor.Parent then return end
+	warn("Doodle Line using loose strokes: "..tostring(err))
+	if s.wire then s.wire:Destroy(); s.wire = nil end
+	local lines,mirror = {},{}
+	for i = 1,WIRE_ROWS do
+		lines[i] = cinderPart(s,"PencilLine",Enum.Material.SmoothPlastic,graphite)
+		mirror[i] = cinderPart(s,"PencilMirror",Enum.Material.SmoothPlastic,graphite)
+	end
+	s.lines,s.mirror = lines,mirror
+end
+-- One ring of a spiral: its corners stand off the line outward and round it, further round where the line runs aslant (`lean`: how much
+-- of its length goes round), so it is as thick there as anywhere.
+local function wireRing(s,row,at,x,y,cx,cy,width,opacity,lean)
+	local r = math.max(math.sqrt(x*x+y*y),0.001)
+	local half = width*0.5/r
+	local u,v = x*half,y*half
+	half /= math.sqrt(1-math.min(lean*lean,0.75))
+	local a,b = -y*half,x*half
+	local wire = s.wire
+	wire:SetPosition(row[1],at*Vector3.new(cx+u+a,cy+v+b,0))
+	wire:SetPosition(row[2],at*Vector3.new(cx+u-a,cy+v-b,0))
+	wire:SetPosition(row[3],at*Vector3.new(cx-u-a,cy-v-b,0))
+	wire:SetPosition(row[4],at*Vector3.new(cx-u+a,cy-v+b,0))
+	if math.abs(opacity-row.alpha)>0.02 or opacity~=row.alpha and (opacity<=0 or opacity>=1) then
+		row.alpha = opacity
+		wire:SetColorAlpha(row.tint,opacity)
+	end
+end
+
 -- The classroom pencil mesh points along local +Y. Place its graphite
 -- tip exactly at the last visible stroke, then lift it to the next sketch.
 local function writeMark(s,pen,pose,path,size,progress,opacity,basis,side)
@@ -987,9 +1055,7 @@ local function writeMark(s,pen,pose,path,size,progress,opacity,basis,side)
 				end
 				pen.used = i
 				local w = size*0.049
-				stroke.Size = Vector3.new(w,w,delta.Magnitude+w*0.4)
-				stroke.CFrame = CFrame.lookAlong((finish+tip)*0.5,delta)
-				stroke.Transparency = 1-opacity
+				Thrift.pose(stroke,CFrame.lookAlong((finish+tip)*0.5,delta),Vector3.new(w,w,delta.Magnitude+w*0.4),1-opacity)
 			end
 			tip = finish
 		end
@@ -1001,8 +1067,7 @@ local function writeMark(s,pen,pose,path,size,progress,opacity,basis,side)
 	local axis = basis:VectorToWorldSpace(Vector3.new(side*0.82,0.48,0.58)).Unit
 	local y = -axis
 	local x = y:Cross(basis.ZVector).Unit
-	pen.part.CFrame = CFrame.fromMatrix(tip+axis*pen.part.Size.Y/2,x,y)
-	pen.part.Transparency = 1-opacity
+	Thrift.pose(pen.part,CFrame.fromMatrix(tip+axis*pen.part.Size.Y/2,x,y),nil,1-opacity)
 	pen.active = true
 end
 
@@ -1019,17 +1084,31 @@ local function pencil(s,now,frame,eye)
 		return alpha
 	end
 	for _,points in s.strokePoints do points[0] = frame.Position end
-	for i = 1,#s.lines do
-		local k = duration*i/#s.lines
+	local rows = s.wireRows
+	local home = rows and frame:Inverse()
+	if rows then
+		s.wirePart.CFrame = frame
+		for _,list in rows do wireRing(s,list[0],CFrame.identity,1,0,0,0,scale*0.119,fade(frame.Position,0),0) end
+	end
+	for i = 1,WIRE_ROWS do
+		local k = duration*i/WIRE_ROWS
 		local f = past(s,now-k*DURATION)*spin
 		local x,y = pencilWave(k,elapsed)
 		local spread = scale*smooth(k/0.065)
 		local width = scale*(0.119+0.019*math.sin(41*k-3*elapsed))
+		local at = home and home*f
 		for strand,points in s.strokePoints do
-			local line = if strand==1 then s.lines[i] else s.mirror[i]
+			local side = if strand==1 then x else -x
 			local previous = points[i-1]
-			local p = f*Vector3.new((if strand==1 then x else -x)*spread,y*spread,0)
+			local p = f*Vector3.new(side*spread,y*spread,0)
 			points[i] = p
+			if at then
+				local round = 21*duration/WIRE_ROWS*spread*math.sqrt(x*x+y*y)
+				wireRing(s,rows[strand][i],at,side,y,side*spread,y*spread,width,fade(p,k),round/math.max((p-previous).Magnitude,0.001))
+				continue
+			end
+			if not s.lines then continue end -- (the shape is still being built)
+			local line = if strand==1 then s.lines[i] else s.mirror[i]
 			local delta = p-previous
 			if delta.Magnitude>0.001 then
 				Thrift.pose(line,CFrame.lookAlong((p+previous)*0.5,delta),Vector3.new(width,width,delta.Magnitude+width*0.38),1-fade(p,k),nil,0) -- (0: the strokes must keep touching)
@@ -1038,6 +1117,7 @@ local function pencil(s,now,frame,eye)
 			end
 		end
 	end
+	if rows then s.wire:flush() end
 	for _,pool in s.drawings do pool.used = 0 end
 	for _,pen in s.pens do
 		pen.used,pen.active,pen.nextTip = 0,false,nil
@@ -1073,37 +1153,36 @@ local function pencil(s,now,frame,eye)
 		-- Sample the rendered segment itself, including through tight turns.
 		-- Rest the bottom of the sketch on it to keep hollow centres readable.
 		local points = s.strokePoints[m.strand]
-		local sample = k/duration*#s.lines
-		local i = math.min(math.floor(sample),#s.lines-1)
+		local sample = k/duration*WIRE_ROWS
+		local i = math.min(math.floor(sample),WIRE_ROWS-1)
 		local contact = points[i]:Lerp(points[i+1],sample-i)
 		local size = m.size*scale*(0.74+0.26*smooth(released/1.8))
 		if name=="curl" then size *= 0.61 end
 		local roll = 0.55*m.tilt+0.22*math.sin(21*k-2.35*elapsed)
 		local upright = f.Rotation*spin*CFrame.Angles(0,0,roll)
 		local at = contact+upright.UpVector*size*0.36
-		part.Size = shape.unit*size
-		part.CFrame = CFrame.new(at)*upright*CFrame.Angles(-1.0+0.17*m.tilt,0,0.47*math.sin(m.time+4*k))
+		local pose = CFrame.new(at)*upright*CFrame.Angles(-1.0+0.17*m.tilt,0,0.47*math.sin(m.time+4*k))
 		local opacity = fade(at,k)*smooth(k/0.022)
 		if not s.previewSpeed then opacity *= smooth((elapsed-k*DURATION)/0.07) end
 		local pen = s.pens[m.strand]
 		if age<0 then
-			pen.nextTip = if shape.path then part.CFrame*(shape.path[1]*size) else at
-			part.Transparency = 1
+			pen.nextTip = if shape.path then pose*(shape.path[1]*size) else at
+			Thrift.hide(part)
 		else
 			if progress<1 then
-				writeMark(s,pen,part.CFrame,shape.path,size,progress,opacity,f.Rotation*spin,if m.strand==1 then 1 else -1)
+				writeMark(s,pen,pose,shape.path,size,progress,opacity,f.Rotation*spin,if m.strand==1 then 1 else -1)
 				if pen.active and shape.path and progress<DRAW_SHARE then opacity=0
 				elseif not shape.path then opacity*=smooth(progress/DRAW_SHARE) end
 			end
-			part.Transparency = 1-opacity
+			Thrift.pose(part,pose,shape.unit*size,1-opacity)
 		end
 	end
 	for _,pen in s.pens do
-		if pen.part and not pen.active then pen.part.Transparency=1 end
-		for i=pen.used+1,#pen.ink do pen.ink[i].Transparency=1 end
+		if pen.part and not pen.active then Thrift.hide(pen.part) end
+		for i=pen.used+1,#pen.ink do Thrift.hide(pen.ink[i]) end
 	end
 	for _,pool in s.drawings do
-		for i=pool.used+1,#pool do pool[i].Transparency = 1 end
+		for i=pool.used+1,#pool do Thrift.hide(pool[i]) end
 	end
 end
 
@@ -1587,17 +1666,85 @@ local function airSegment(s,row,index,a,b,w0,w1,opacity)
 	end
 end
 
-local function visibleGust(s,now,eye)
+-- In flight all nine streams are one bending shape, flat strips turned to the camera: a bright line in the middle of a faint band. As 216
+-- Beams, each told seven things a redraw, they were more than half of what this trail cost (2026-12-23).
+local AIR_STREAMS,AIR_POINTS = 9,12
+local function buildAir(s)
+	local service = game:GetService("AssetService")
+	local mesh = assert(service:CreateEditableMesh(),"No editable mesh memory")
+	s.mesh = mesh
+	local tint = Color3.fromRGB(226,250,235) -- (the middle of airTint)
+	local rows = {}
+	for i = 1,AIR_STREAMS do
+		rows[i] = {}
+		for j = 0,AIR_POINTS do
+			local row = {line=mesh:AddColor(tint,0),band=mesh:AddColor(tint,0)}
+			for c = 1,4 do row[c] = mesh:AddVertex(Vector3.new(c-2.5,i-5,j)) end
+			local last = rows[i][j-1]
+			for c = 1,if last then 3 else 0 do
+				local a,b = if c==2 then last.line else last.band,if c==2 then row.line else row.band
+				mesh:SetFaceColors(mesh:AddTriangle(last[c],last[c+1],row[c+1]),{a,a,b})
+				mesh:SetFaceColors(mesh:AddTriangle(last[c],row[c+1],row[c]),{a,b,b})
+			end
+			rows[i][j] = row
+		end
+	end
+	mesh = Compact(mesh) -- built: from here its points only move
+	s.mesh = mesh
+	local part = service:CreateMeshPartAsync(Content.fromObject(mesh),{CollisionFidelity=Enum.CollisionFidelity.Box})
+	if not s.anchor.Parent then part:Destroy(); mesh:Destroy(); s.mesh = nil; return end
+	part.Name,part.Color,part.Material = "WindStreams",WHITE,Enum.Material.SmoothPlastic
+	part.Anchored,part.CanCollide,part.CanTouch,part.CanQuery,part.CastShadow = true,false,false,false,false
+	part.Transparency,part.DoubleSided,part.Parent = 0.02,true,s.anchor -- (not 0: its points fade one by one)
+	s.mesh,s.airRows,s.volume = Thrift.sheet(mesh),rows,part
+end
+local function startAir(s)
+	local ok,err = pcall(buildAir,s)
+	if ok or not s.anchor.Parent then return end
+	warn("Leaf Flutter's wind using beams: "..tostring(err))
+	if s.mesh then s.mesh:Destroy(); s.mesh = nil end
+	s.air = {}
+end
+-- One stream's strip through its points (world, width, opacity).
+local function airStrip(s,rows,points,frame,eye)
+	local mesh = s.mesh
+	for j = 0,AIR_POINTS do
+		local row,q = rows[j],points[j]
+		local seen = q.opacity>=0.012
+		-- (a quarter more than a Beam was given: Beams shine by themselves, this is lit by the room)
+		local line,band = if seen then math.min(1.25*q.opacity,1) else 0,if seen then math.round(12.5*q.opacity)/64 else 0
+		if line~=row.shown then
+			row.shown = line
+			mesh:SetColorAlpha(row.line,1-(1-line)*(1-band)) -- (the line was drawn over the band)
+			mesh:SetColorAlpha(row.band,band)
+		end
+		if not seen and not row.was then continue end
+		row.was = seen
+		local along = points[math.min(j+1,AIR_POINTS)].at-points[math.max(j-1,0)].at
+		local side = along:Cross(eye-q.at)
+		side = if side.Magnitude>0.0001 then frame:VectorToObjectSpace(side.Unit*q.width/2) else Vector3.zero
+		local at = frame:PointToObjectSpace(q.at)
+		mesh:SetPosition(row[1],at-side*5)
+		mesh:SetPosition(row[2],at-side)
+		mesh:SetPosition(row[3],at+side)
+		mesh:SetPosition(row[4],at+side*5)
+	end
+end
+
+local strip = {}
+for j = 0,AIR_POINTS do strip[j] = {} end
+local function visibleGust(s,now,eye,frame)
+	if not s.airRows and not s.air then return end -- being built
 	local elapsed = now-s.start
 	local scale = if s.previewSpeed then math.min(1,s.previewSpeed*DURATION/36) else 1
-	for i=1,9 do
-		local row = s.air[i]
-		if not row then row={} s.air[i]=row end
+	for i=1,AIR_STREAMS do
+		local row = s.air and s.air[i]
+		if s.air and not row then row={} s.air[i]=row end
 		local length = 0.17+0.13*(0.5+0.5*math.sin(i*4))
 		local head = ((elapsed*2.65/6.4+i*1.27/9)%1.27)
 		local previous,width,alpha
-		for j=0,12 do
-			local u = j/12
+		for j=0,AIR_POINTS do
+			local u = j/AIR_POINTS
 			local k = head-length*(1-u)
 			local t = math.clamp(k,0,1)
 			local centre,f,_,pulse = Effects.wakePoint(s,now,t*DURATION)
@@ -1614,9 +1761,11 @@ local function visibleGust(s,now,eye)
 			if not s.previewSpeed then
 				opacity *= smooth((elapsed-t*DURATION)/0.1)*smooth(((eye-at).Magnitude-5)/10)
 			end
+			if not row then strip[j].at,strip[j].width,strip[j].opacity = at,w,opacity continue end
 			if j>0 then airSegment(s,row,j,previous,at,width,w,(alpha+opacity)*0.5) end
 			previous,width,alpha = at,w,opacity
 		end
+		if not row then airStrip(s,s.airRows[i],strip,frame,eye) end
 	end
 end
 
@@ -1644,12 +1793,8 @@ local function brush(s,now,eye)
 		local resize = not pieces.scale or math.abs(scale-pieces.scale)>0.05*pieces.scale
 		if resize then pieces.scale = scale end
 		for _,piece in ipairs(pieces) do
-			piece.part.Transparency = 1-opacity
-			if resize then
-				piece.part.Size = piece.size*scale
-				piece.localPose = piece.pose.Rotation+piece.pose.Position*scale
-			end
-			if opacity>0 then piece.part.CFrame = pose*piece.localPose end
+			if resize then piece.localPose = piece.pose.Rotation+piece.pose.Position*scale end
+			Thrift.pose(piece.part,pose*piece.localPose,piece.size*pieces.scale,1-opacity)
 		end
 	end
 end
@@ -1673,17 +1818,17 @@ function Effects.new(kind, folder, shapes, assets, now, previewSpeed, palette, p
 		s.rocket.cycleStart = now
 		s.previous = now
 	end
-	if kind == "leaves" then s.sprigs,s.air = {},{} end
+	if kind == "leaves" then
+		s.sprigs = {}
+		if previewSpeed then s.air = {} else task.spawn(startAir,s) end
+	end
 	if kind == "pencil" then
 		s.pencilScale = if previewSpeed then math.min(1,previewSpeed*DURATION/38) else 1
-		s.lines,s.drawings = {},{star={},heart={},curl={}}
+		s.drawings = {star={},heart={},curl={}}
 		s.marks,s.pencilSeed = {},random:NextInteger(1,100000000)
-		s.mirror,s.strokePoints = {},{{},{}}
+		s.strokePoints = {{},{}}
 		s.pens = {{ink={}},{ink={}}}
-		for i = 1,72 do
-			s.lines[i] = cinderPart(s,"PencilLine",Enum.Material.SmoothPlastic,graphite)
-			s.mirror[i] = cinderPart(s,"PencilMirror",Enum.Material.SmoothPlastic,graphite)
-		end
+		task.spawn(startWire,s)
 	end
 	if kind == "dye" then
 		local pink,purple,teal,orange = table.unpack(s.palette)
@@ -1696,6 +1841,7 @@ function Effects.new(kind, folder, shapes, assets, now, previewSpeed, palette, p
 	end
 	if kind == "lava" or kind == "dragon_embers" then
 		if kind == "lava" then s.rocks = {} end
+		s.burnt = {}
 		s.lavaScale = if previewSpeed then math.min(1, previewSpeed * DURATION / 39) else 1
 	end
 	if s.lavaScale or s.route or kind == "pollen" or kind == "sea" or kind == "blossom" or s.palette then task.spawn(startVolume, s) end
@@ -1711,7 +1857,10 @@ function Effects.step(s, now, frame, growth, previewEye)
 		if s.foam then s.foam.CFrame = frame end
 		if s.ride then s.ride(frame) end
 		local camera = workspace.CurrentCamera
-		if camera and not Effects.due(s, now, camera.CFrame, camera.FieldOfView, camera.ViewportSize) then return end
+		if camera and not Effects.due(s, now, camera.CFrame, camera.FieldOfView, camera.ViewportSize) then
+			if s.sprigs and s.seen then brush(s,now,camera.CFrame.Position) Thrift.flush() end -- (twigs move nearly as fast as the plane: every frame)
+			return
+		end
 	end
 	if s.rocket then
 		Rocket.atOutlet(s.rocket,now,math.min(0.1,now-s.previous),frame,previewEye)
@@ -1723,7 +1872,7 @@ function Effects.step(s, now, frame, growth, previewEye)
 	elseif s.sprigs then
 		local camera = workspace.CurrentCamera
 		local eye = previewEye or (camera and camera.CFrame.Position) or frame.Position+frame.ZVector*12
-		visibleGust(s,now,eye)
+		visibleGust(s,now,eye,frame)
 		brush(s,now,eye)
 	elseif s.drawings then
 		local camera = workspace.CurrentCamera
@@ -1743,6 +1892,19 @@ function Effects.step(s, now, frame, growth, previewEye)
 	Thrift.flush(s.previewSpeed)
 end
 
+-- A trail that is off for a while (its plane at the desk, folded, or far away in light mode) waits out of the world and starts its path
+-- afresh: building one from nothing is a long frame (the volcano's 27 ms on Alan's PC, 2026-12-23). False: too new to keep, still being built.
+function Effects.rest(s, now)
+	if s.anchor.Parent and now - s.start < 2 then return false end
+	s.anchor.Parent = nil
+	return true
+end
+function Effects.wake(s, folder)
+	if s.anchor.Parent then return end
+	table.clear(s.history)
+	s.anchor.Parent = folder
+end
+
 function Effects.destroy(s)
 	if s.closeSpirit then s.closeSpirit() end
 	if s.rocket then Rocket.destroy(s.rocket) end
@@ -1750,6 +1912,7 @@ function Effects.destroy(s)
 	clearDyeMeshes(s)
 	if s.mesh then s.mesh:Destroy() end
 	if s.foamMesh then s.foamMesh:Destroy() end
+	if s.wire then s.wire:Destroy() end
 end
 
 return Effects

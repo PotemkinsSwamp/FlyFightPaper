@@ -13,20 +13,25 @@ local THIN = FAR and 4 or 1.3 -- studs: the edge faces of a plate thinner than t
 local PER_MESH = 9000 -- faces of up to 4 corners in one mesh (Roblox: 20,000 triangles, 60,000 corners)
 local CELLS = { ["street-lamp"] = 9, ["tree-bushy"] = 4, ["tree-lollipop"] = 4, ["tree-pine"] = 5, ["car-hatchback"] = 5, ["car-sedan"] = 5, ["car-taxi"] = 5, ["car-van"] = 5, ["runway-light"] = 2, ["landing-ring"] = 16, ["monorail-pylon"] = 8, ["monorail-beam"] = 3, ["desk-hangar"] = 12, ["desk-runway-droop"] = 30, ["paper-chain"] = 34, ["paper-bunting"] = 90, ["ceiling-ring"] = 14 }
 if FAR then
-	for name, cells in { ["street-lamp"] = 4, ["tree-bushy"] = 2, ["tree-lollipop"] = 2, ["tree-pine"] = 3, ["car-hatchback"] = 3, ["car-sedan"] = 3, ["car-taxi"] = 3, ["car-van"] = 3, ["landing-ring"] = 9, ["desk-hangar"] = 8, ["paper-chain"] = 20, ["paper-bunting"] = 60, ["classroom-bookshelf"] = 26 } do CELLS[name] = cells end
+	for name, cells in { ["street-lamp"] = 4, ["tree-bushy"] = 2, ["tree-lollipop"] = 2, ["tree-pine"] = 3, ["car-hatchback"] = 3, ["car-sedan"] = 3, ["car-taxi"] = 3, ["car-van"] = 3, ["landing-ring"] = 16, ["desk-hangar"] = 14, ["school-desk"] = 26, ["school-chair"] = 14, ["paper-chain"] = 20, ["paper-bunting"] = 60, ["classroom-bookshelf"] = 26 } do CELLS[name] = cells end
 end
 local BOXED = { ["monorail-beam"] = V(1, 1, 1), ["monorail-pylon"] = V(0.35, 1, 0.35) } -- long thin shapes: a plain box, this share of its size
 local SMALL = { DustBunny = true, DuctCrease = true, ["runway-light-tip"] = true, cone = true, ducks = true, ["runway-light"] = FAR } -- left out: nobody misses them
 -- These stay as they are: they move, or they are drawn by something the copy can't read.
 local REAL = { ["floor-fan-blades"] = true, Seconds = true, Minutes = true, Hours = true, MonorailTrain = true }
 
+-- A desk with its things is its own piece (one shape for every pupil's desk, one for the neutral ones): the real one shows up close,
+-- where the launch throw opens the hangar's doors, and the copy only from far away (LightMode).
+local DESK = { ["school-desk"] = true, ["school-chair"] = true, ["desk-hangar"] = true, ["desk-runway-droop"] = true, ["landing-ring"] = true, ["runway-light"] = true, ["runway-light-tip"] = true }
+
 local clock, started = os.clock(), os.clock()
 local function breathe() if os.clock() - clock > 0.05 then task.wait(); clock = os.clock() end end
 
 -- 1. the pieces
-local pieces, took = {}, {} -- `took`: the real pieces light mode hides, because the copy shows them (or they are too small to miss)
+local pieces, took, kit = {}, {}, {} -- `took`: the real pieces light mode hides, because the copy shows them (or they are too small to miss)
 local function take(list)
 	for _, d in list do
+		if FAR and DESK[d.Name] then table.insert(kit, d); continue end
 		local drawn = d:FindFirstChildWhichIsA("DataModelMesh")
 		if d:IsA("BasePart") and d.Transparency < 0.6 and not REAL[d.Name] and not d:IsA("PartOperation") and not (drawn and drawn:IsA("FileMesh") and drawn.MeshId ~= "") then
 			local p = d.Position
@@ -313,7 +318,7 @@ local function shape(d)
 end
 local mark, unread = os.clock() - started, {}
 local count = {}
-for _, d in pieces do
+local function draw(list) for _, d in list do
 	if SMALL[d.Name] then continue end
 	local s = d.Size
 	local before = #faces
@@ -348,6 +353,9 @@ for _, d in pieces do
 		if m then
 			local k, own = d.Size / m.size, d:FindFirstChildOfClass("SurfaceAppearance") == nil and colourOf(d) or nil
 			for _, t in ipairs(m) do face(nil, own or t[4], d.CFrame * (t[1] * k), d.CFrame * (t[2] * k), d.CFrame * (t[3] * k)) end
+			if d.Name == "school-desk" then -- (its legs are too thin for the grid)
+				for i = 0, 3 do block({ Size = V(9, s.Y * 0.9, 9), CFrame = d.CFrame * CFrame.new((i % 2 - 0.5) * s.X * 0.86, -s.Y * 0.05, (i // 2 - 0.5) * s.Z * 0.8) }, Color3.fromRGB(88, 106, 118)) end
+			end
 		end
 	elseif big >= LEAST_AREA then
 		local colour = colourOf(d)
@@ -362,6 +370,24 @@ for _, d in pieces do
 	local name = _G.LIGHT_COUNT == "kind" and d.Name:match("/(.+)$") or d.Name:match("^(.-)/") or d.Name
 	count[name] = (count[name] or 0) + #faces - before
 	breathe()
+end end
+draw(pieces)
+local desks, shapesOf = {}, {} -- every desk's { spot, kind }; kind -> its faces, from the first desk of that kind
+for _, d in kit do
+	if d.Name == "school-desk" then
+		local out = -d.Position * V(1, 0, 1) -- into the room, straight from its wall
+		out = abs(d.Position.Z) > 700 and V(0, 0, math.sign(out.Z)) or V(math.sign(out.X), 0, 0)
+		local kind, spot = out.X == 0 and "desk" or "neutral", CFrame.lookAlong(d.Position, out)
+		table.insert(desks, { spot = spot, kind = kind })
+		if not shapesOf[kind] then
+			local own, town_ = {}, faces
+			for _, k in kit do local at = spot:PointToObjectSpace(k.Position); if abs(at.X) < 200 and abs(at.Z) < 330 then table.insert(own, k) end end
+			faces = {}
+			draw(own)
+			for _, f in faces do for i, p in f[1] do f[1][i] = spot:PointToObjectSpace(p) end; f[3] = spot:VectorToObjectSpace(f[3]) end
+			shapesOf[kind], faces = faces, town_
+		end
+	end
 end
 
 local shaped = os.clock() - started
@@ -489,6 +515,21 @@ end
 for _, f in faces do sort(f) end
 build(town, "Town", TOWN, V(1020, 326, 1020))
 for i, list in groups do build(list, "Room", spotCFrame(i), HALF) end
+-- The desks: one mesh a kind, standing round 0, 0, 0 and held open the same way; the rest of its kind are copies of the part.
+local first = {}
+for kind, list in shapesOf do
+	build(list, kind, CFrame.Angles(0, math.pi / 4, 0), HALF)
+	first[kind] = made[#made]
+	first[kind].desks = {}
+end
+for _, d in desks do
+	local m = first[d.kind]
+	table.insert(m.desks, d.spot)
+	m.part.Archivable = true -- (a copy can only be made of an Archivable part)
+	local part = #m.desks == 1 and m.part or m.part:Clone()
+	m.part.Archivable, part.Archivable = false, false
+	part.CFrame, part.Parent = d.spot * m.cf, folder
+end
 local images = {}
 local function hang(name, cf, half, list, picture_)
 	local part = mesh(name, cf, half, function(em, vertex, normal)

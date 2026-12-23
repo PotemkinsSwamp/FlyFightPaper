@@ -282,7 +282,7 @@ function RoomLook.start()
 				other = other or child ~= focus and child:IsA("DepthOfFieldEffect") and child.Enabled
 			end
 		end
-		focus.Enabled = state and not other
+		focus.Enabled = state and not other and not Root:GetAttribute("LightMode")
 	end)
 	task.spawn(function()
 		local rug = workspace:WaitForChild("CityRug")

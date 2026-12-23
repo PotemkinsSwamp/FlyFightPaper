@@ -64,7 +64,9 @@ function Report.taps()
 	end)
 end
 
--- For the match record (server MatchRecord): in a match, every 30 s, how it is played and the frame rate (average, worst second).
+-- For the match record (server MatchRecord): in a match, every 30 s, how it is played and the frame rate (average, worst second), and
+-- this visit's flying before and after it was found slow: frames a second (0: not flown so), the longest frame after, in ms, and
+-- whether light mode was held back (LightMode, COIN).
 function Report.perf()
 	local frames = 0
 	game:GetService("RunService").PreRender:Connect(function() frames += 1 end)
@@ -78,7 +80,11 @@ function Report.perf()
 			total, low, seconds = total + rate, math.min(low, rate), seconds + 1
 			if screen ~= "game" then break end
 		end
-		if seconds == 30 then send("perf", game:GetService("UserInputService").PreferredInput.Name, { total / seconds, low }) end
+		if seconds == 30 then
+			local Light = require(script.Parent.LightMode)
+			local lit, longest = Light.rate(true)
+			send("perf", game:GetService("UserInputService").PreferredInput.Name, { total / seconds, low, Light.rate(false) or 0, lit or 0, longest, Light.held() })
+		end
 	end
 end
 

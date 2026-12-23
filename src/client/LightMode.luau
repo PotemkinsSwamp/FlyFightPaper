@@ -1,0 +1,362 @@
+-- Light mode (Alan 2026-12-22 and 23, docs/decisions/2026-12-22-weak-devices-may-look-plainer.md): what a slow device sees instead
+-- of the full room, on its own screen only. It switches itself on when the middle frame of six seconds of flying is slower than 50 a
+-- second, and stays on for the visit. For now only for half of the slow players in the public game (COIN), to learn whether it helps:
+-- the match record tells the two halves apart. Dev > Room > "Light mode" decides instead, once pressed.
+--  The room: the uploaded plain copy (config/light-town.json) shows and the real pieces are hidden, not taken away: planes still
+--   crash into them. The winners' scene has the real room (it moves desks and clears buildings out of its shots).
+--  A pupil's desk (with its chair, hangar, runway and ring) is its own piece: the real one within DESK_NEAR studs, where the launch
+--   throw opens the hangar's doors and planes land; the copy's from further off, where Roblox may not draw the real one.
+--  Planes: within NEAR studs of the camera each is whole, skin, trail and moving parts (Alan: "if they're close to them, they need to be
+--   able to see their trails and their skin"). Further off its drawn parts are taken out and one uploaded shape flies in its place, in
+--   the skin's main colour, wearing the outline: Roblox draws that from 1,000 studs and more even at its lowest level, a real plane to 500.
+--  Decoration further off than REST stands still (InView.reach).
+-- Others read Root's LightMode and a plane's Far (both set on this client only).
+local AssetService = game:GetService("AssetService")
+local CollectionService = game:GetService("CollectionService")
+local ContentProvider = game:GetService("ContentProvider")
+local Players = game:GetService("Players")
+local RunService = game:GetService("RunService")
+local Root = game:GetService("ReplicatedStorage"):WaitForChild("FlyFightPaper")
+local Config = require(Root:WaitForChild("Generated"):WaitForChild("LightTown"))
+local Aircraft = require(Root.Shared.Aircraft)
+local InView = require(Root.Shared.InView)
+local Options = require(script.Parent.Options)
+local ServiceRules = require(Root.Shared.ServiceRules)
+
+local SLOW = 1 / 50 -- seconds a frame: Alan's bar ("the nose is not a problem if the frames stay above 50")
+local SETTLE, WINDOW, WINDOWS = 1, 3, 2 -- seconds after take-off left out; seconds a look lasts; this many slow looks in a row switch it on
+local COIN = true -- false once the records have answered: then every slow device gets it
+local NEAR, SLACK = 300, 40 -- studs from the camera; a plane that is whole stays whole this much further, so it never flickers at the edge
+local REST = 300
+local SIGN = 300 -- a board or sign in the room is written only this near
+local BOARD = 450 -- the leaderboard: its own writing this near, the copy's far version beyond (Roblox stops drawing the real one at about 500)
+-- The builder's rule (tools/studio/light_town.lua): what the copy shows, or is too small to miss. These stay real: they move.
+local MOVES = { ["floor-fan-blades"] = true, Seconds = true, Minutes = true, Hours = true, MonorailTrain = true }
+local DESK = { ["school-desk"] = true, ["school-chair"] = true, ["desk-hangar"] = true, ["desk-runway-droop"] = true,
+	["landing-ring"] = true, ["runway-light"] = true, ["runway-light-tip"] = true }
+local DESK_NEAR = 400
+local REAL = {}
+for _, id in Config.real do REAL[tostring(id)] = true end
+
+local Light = {}
+local byHand = false -- the Dev button decided: the game no longer does
+local held = false -- slow, but in the half that goes without
+local seen = { [false] = { frames = 0, secs = 0, worst = 0 }, [true] = { frames = 0, secs = 0, worst = 0 } } -- flying: before it was found slow, and after (light mode on, or held)
+local on = false -- light mode is wanted
+local ending = false -- the winners' scene is up
+local copy, board -- the copy's folder, and the leaderboard's far writing in it
+local shown = false -- the copy stands in for the room now
+local working = false
+local hidden = {} -- every piece and picture this module hid
+local signs = {} -- sign -> how far it was written before
+local boards = {} -- the leaderboard's own signs: BoardDetail switches them on and off, so they are only told how far to show
+local desks = {} -- { part = the copy's desk, at = where, kit = the real pieces there, away = the copy's shows }
+local footShadows
+local far, spare = {}, {} -- plane -> { look = its drawn parts, shadow = its hull's (HullMotion), part = the shape in its place }; shapes not in use
+local stand, folder
+
+-- Are these frames (seconds each) too slow? By the middle one, so a stutter while something loads does not count.
+function Light.held() return held end
+-- Does this player go without? By account, so it is the same half on every visit.
+function Light.without(userId, testing) return COIN and not testing and userId % 2 == 1 end
+function Light.slow(times)
+	local sorted = table.clone(times)
+	table.sort(sorted)
+	return #sorted > 0 and sorted[(#sorted + 1) // 2] > SLOW
+end
+
+-- Is a plane (or what turns plain at `near` studs) this far off drawn plain? `was`: it already is.
+function Light.far(distance, was, near) return distance > (near or NEAR) + (if was then 0 else SLACK) end
+
+-- Does the copy show this piece of the room?
+function Light.covers(d)
+	if not d:IsA("BasePart") or MOVES[d.Name] or DESK[d.Name] or d:IsA("PartOperation") then return false end
+	if d.Transparency >= 0.6 then return false end
+	if d:IsA("MeshPart") then return not REAL[string.match(d.MeshId, "%d+") or ""] end
+	local drawn = d:FindFirstChildWhichIsA("DataModelMesh")
+	return not (drawn and drawn:IsA("FileMesh") and drawn.MeshId ~= "")
+end
+
+local function load(id, name, picture)
+	local part = AssetService:CreateMeshPartAsync(Content.fromUri("rbxassetid://" .. id), { CollisionFidelity = Enum.CollisionFidelity.Box, RenderFidelity = Enum.RenderFidelity.Precise })
+	part.Name, part.Anchored, part.CanCollide, part.CanTouch, part.CanQuery, part.CastShadow = name, true, false, false, false, false
+	part.Material, part.Color = Enum.Material.SmoothPlastic, Color3.new(1, 1, 1)
+	if picture then part.TextureID = "rbxassetid://" .. picture end
+	return part
+end
+
+-- The copy, loaded once, the first time it is needed. False if a piece won't come: then the real room stays.
+local function build()
+	if copy then return true end
+	local made, left, failed = {}, #Config.pieces, nil
+	for i, piece in Config.pieces do
+		task.spawn(function()
+			local ok, part = pcall(load, piece.mesh, piece.name, piece.picture)
+			if ok then
+				part.Size = Vector3.new(table.unpack(piece.size))
+				part.CFrame = CFrame.new(table.unpack(piece.at)) * CFrame.Angles(0, math.rad(piece.turn), 0)
+				made[i] = part
+			else failed = part end
+			left -= 1
+		end)
+	end
+	local tables = {}
+	for _, kind in Config.desks do
+		left += 1
+		task.spawn(function()
+			local ok, part = pcall(load, kind.mesh, "desk")
+			if ok then
+				part.Size = Vector3.new(table.unpack(kind.size))
+				for i, spot in kind.spots do -- { x, y, z, degrees about Y }; its box is turned another 45 (light_town.lua)
+					local one = if i == 1 then part else part:Clone()
+					one.CFrame = CFrame.new(spot[1], spot[2], spot[3]) * CFrame.Angles(0, math.rad(spot[4] + 45), 0)
+					table.insert(tables, { part = one, at = one.Position, kit = {}, away = true })
+				end
+			else failed = part end
+			left -= 1
+		end)
+	end
+	while left > 0 do task.wait() end
+	if failed then warn("LightMode: the plain room didn't load: " .. tostring(failed)); return false end
+	ContentProvider:PreloadAsync(made)
+	copy = Instance.new("Folder")
+	copy.Name = "LightTown"
+	for _, part in made do
+		if part.Name == "board" then board = part end
+		part.Parent = copy
+	end
+	desks = tables
+	for _, desk in desks do desk.part.Parent = copy end
+	return true
+end
+
+local function hide(item)
+	if item.LocalTransparencyModifier >= 1 then return end
+	item.LocalTransparencyModifier = 1
+	table.insert(hidden, item)
+end
+local function hidePiece(d)
+	if not Light.covers(d) then return end
+	hide(d)
+	for _, child in d:GetChildren() do if child:IsA("Decal") then hide(child) end end -- (a hidden piece's pictures still show)
+end
+local function lists() -- what the builder read, and the schoolyard: the copy has a hedge outside the windows instead
+	local arena, rug = workspace.Arena, workspace:FindFirstChild("CityRug")
+	local all = { arena:GetChildren() }
+	for name, whole in { CityToys = false, ClassroomDecor = true, Ducts = true, Schoolyard = true } do
+		local place = arena:FindFirstChild(name)
+		if place then table.insert(all, if whole then place:GetDescendants() else place:GetChildren()) end
+	end
+	if rug then table.insert(all, rug:GetDescendants()) end
+	return all
+end
+
+local function writeBoard(eye) -- the leaderboard far off: the copy's plain version
+	local face = CollectionService:GetTagged("ChalkLeaderboard")[1]
+	local away = shown and face ~= nil and (face.Position - eye).Magnitude > BOARD
+	if board then board.LocalTransparencyModifier = if away then 0 else 1 end
+	for _, gui in boards do gui.MaxDistance = if away then 0.01 else 0 end
+end
+
+local function setDesk(desk, away)
+	desk.away = away
+	desk.part.LocalTransparencyModifier = if away then 0 else 1
+	for _, piece in desk.kit do piece.LocalTransparencyModifier = if away then 1 else 0 end
+end
+
+-- 23,000 pieces at once freeze the picture (0.18 s on Alan's PC, 2026-12-23; Roblox's own work after it is three times ours), so a
+-- small share of every frame goes to it; more when the winners' scene is waiting. `still`: go on? Returns false when it was called off.
+local function sweep(list, each, still)
+	local from, slice = os.clock(), 0
+	for _, d in list do
+		each(d)
+		if os.clock() - from > slice then
+			slice = RunService.Heartbeat:Wait() * (if ending then 0.2 else 0.08)
+			from = os.clock()
+			if still and not still() then return false end
+		end
+	end
+	return true
+end
+local function wanted() return on and not ending end
+local function sign(gui)
+	if not gui:IsA("SurfaceGui") then return end
+	if string.match(gui.Name, "^TopPilots") then table.insert(boards, gui)
+	elseif gui.MaxDistance == 0 or gui.MaxDistance > SIGN then signs[gui] = gui.MaxDistance; gui.MaxDistance = SIGN end
+end
+
+local function showLight() -- the copy stands first, so nothing is ever missing
+	copy.Parent = workspace
+	shown = true
+	for _, desk in desks do table.clear(desk.kit) end
+	for _, d in workspace.Arena.CityToys:GetChildren() do
+		if not DESK[d.Name] then continue end
+		local nearest
+		for _, desk in desks do
+			if not nearest or (desk.at - d.Position).Magnitude < (nearest.at - d.Position).Magnitude then nearest = desk end
+		end
+		table.insert(nearest.kit, d)
+	end
+	for _, desk in desks do setDesk(desk, false) end -- (step picks the far ones)
+	for _, list in lists() do if not sweep(list, hidePiece, wanted) then return end end
+	for _, place in { workspace.Arena, Players.LocalPlayer:FindFirstChild("PlayerGui") } do
+		if not sweep(place:GetDescendants(), sign, wanted) then return end
+	end
+	footShadows = workspace:FindFirstChild("MatchLook") -- RoomLook's 240 soft strips at the foot of the buildings
+	if footShadows then footShadows.Parent = nil end
+end
+local function showReal() -- and the copy goes last
+	shown = false
+	if footShadows then footShadows.Parent, footShadows = workspace, nil end
+	for _, desk in desks do setDesk(desk, false) end
+	for gui, was in signs do gui.MaxDistance = was end
+	writeBoard(Vector3.zero)
+	table.clear(signs); table.clear(boards)
+	sweep(hidden, function(item) item.LocalTransparencyModifier = 0 end)
+	table.clear(hidden)
+	copy.Parent = nil
+end
+local function room()
+	if working then return end -- (the one at work looks again when it is done)
+	working = true
+	while shown ~= wanted() do
+		if shown then showReal() elseif not build() then break elseif wanted() then showLight() end
+	end
+	working = false
+end
+
+-- The winners' scene asks for the real room, and hands it back. standing(): the copy is still up.
+function Light.scene(up) ending = up; task.spawn(room) end
+function Light.standing() return copy ~= nil and copy.Parent ~= nil end
+
+local function colourOf(model)
+	local rgb = Config.colours[model:GetAttribute("Skin") or ""]
+	return if rgb then Color3.fromRGB(table.unpack(rgb)) else Aircraft.colours(model:GetAttribute("Team"), "wings-L").paper
+end
+
+-- A plane is whole again: before it dies, is thrown or is at its desk, and when it comes near.
+function Light.whole(model)
+	local f = far[model]
+	if not f then return end
+	far[model] = nil
+	model:SetAttribute("Far", nil)
+	local outline = model:FindFirstChild("Outline")
+	if outline then outline.Adornee = nil end
+	f.part.Parent = nil
+	table.insert(spare, f.part)
+	f.look.Parent = model
+	if f.shadow then f.shadow.Parent = model end
+end
+
+local parts, frames = {}, {}
+local function step()
+	local eye, me = workspace.CurrentCamera.CFrame.Position, tostring(Players.LocalPlayer.UserId)
+	table.clear(parts); table.clear(frames)
+	for _, model in workspace.Planes:GetChildren() do
+		local body, f = model:FindFirstChild("Root"), far[model]
+		local plain = on and stand and body and model.Name ~= me and model:GetAttribute("State") == "FLYING" and not model:GetAttribute("InHand")
+			and Light.far((body.Position - eye).Magnitude, f ~= nil)
+		if not plain then
+			Light.whole(model)
+			continue
+		end
+		if not f then
+			local look = model:FindFirstChild("Appearance")
+			if not look or require(script.Parent.PlaneDeaths).dying(model) then continue end
+			f = { look = look, shadow = model:FindFirstChild("SkinShadow"), part = table.remove(spare) or stand:Clone() }
+			far[model] = f
+			look.Parent = nil
+			if f.shadow then f.shadow.Parent = nil end
+			model:SetAttribute("Far", true) -- (PlaneTrails: no trail)
+			f.part.Color, f.part.Parent = colourOf(model), folder
+		end
+		local outline = model:FindFirstChild("Outline")
+		if outline and outline.Adornee ~= f.part then outline.Adornee = f.part end
+		table.insert(parts, f.part); table.insert(frames, body.CFrame)
+	end
+	if #parts > 0 then workspace:BulkMoveTo(parts, frames, Enum.BulkMoveMode.FireCFrameChanged) end
+	if shown then
+		writeBoard(eye)
+		for _, desk in desks do
+			local away = Light.far((desk.at - eye).Magnitude, desk.away, DESK_NEAR)
+			if away ~= desk.away then setDesk(desk, away) end
+		end
+	end
+end
+
+function Light.on() return on end
+function Light.set(wanted)
+	if wanted == on then return end
+	on = wanted
+	Root:SetAttribute("LightMode", on or nil)
+	Options.light(on)
+	InView.reach = if on then REST else math.huge
+	task.spawn(room)
+	if on and not stand then
+		task.spawn(function()
+			local ok, made = pcall(load, Config.plane.mesh, "FarPlane")
+			if ok then stand = made else warn("LightMode: the far plane didn't load: " .. tostring(made)) end
+		end)
+	end
+	if not on then step() end -- (every plane whole again)
+end
+
+-- Frames a second while flying so far (nil: hardly flown) and the longest frame in ms, with light mode off or on.
+function Light.rate(lit)
+	local s = seen[lit]
+	if s.secs < 2 then return nil, 0 end
+	return s.frames / s.secs, s.worst * 1000
+end
+function Light.readout()
+	local function say(lit)
+		local rate, worst = Light.rate(lit)
+		return if rate then ("%.0f (longest %.0f ms)"):format(rate, worst) else "-"
+	end
+	return "Frames, off: " .. say(false) .. ", on: " .. say(true)
+end
+
+-- Watches the player's own flying, and only that: menus and loading say little about a match.
+local function sense()
+	local times, sum, slow, since, away = {}, 0, 0, 0, false
+	local input = game:GetService("UserInputService")
+	input.WindowFocusReleased:Connect(function() away = true end) -- (a window at the back may be drawn slowly on a fast PC)
+	input.WindowFocused:Connect(function() away = false end)
+	local me = tostring(Players.LocalPlayer.UserId)
+	RunService.RenderStepped:Connect(function(dt)
+		local plane = workspace.Planes:FindFirstChild(me)
+		if away or not plane or plane:GetAttribute("State") ~= "FLYING" then since = 0; return end
+		since += dt
+		if since < SETTLE then return end
+		local s = seen[on or held]
+		s.frames += 1; s.secs += dt; s.worst = math.max(s.worst, dt)
+		if on or held or byHand then return end
+		table.insert(times, dt); sum += dt
+		if sum < WINDOW then return end
+		slow = if Light.slow(times) then slow + 1 else 0
+		table.clear(times); sum = 0
+		if slow < WINDOWS then return end
+		slow = 0
+		if Light.without(Players.LocalPlayer.UserId, ServiceRules.testing(RunService:IsStudio(), game.GameId)) then held = true else Light.set(true) end
+	end)
+end
+
+function Light.start()
+	sense()
+	folder = Instance.new("Folder")
+	folder.Name, folder.Parent = "FarPlanes", workspace
+	RunService.RenderStepped:Connect(function() if on then step() end end)
+	workspace:WaitForChild("Planes").ChildRemoved:Connect(Light.whole)
+	local player = Players.LocalPlayer -- (the Dev button; a Studio test sets it too)
+	player:GetAttributeChangedSignal("DevLight"):Connect(function()
+		byHand, held = player:GetAttribute("DevLight") ~= nil, false
+		Light.set(player:GetAttribute("DevLight") == true)
+	end)
+	-- Pieces that arrive late.
+	local function late(d) if shown and d:IsA("BasePart") then hidePiece(d) end end
+	for _, name in { "CityToys", "ClassroomDecor", "Ducts", "Schoolyard" } do
+		local place = workspace.Arena:FindFirstChild(name)
+		if place then place.DescendantAdded:Connect(function(d) if name ~= "CityToys" or d.Parent == place then late(d) end end) end
+	end
+end
+
+return Light

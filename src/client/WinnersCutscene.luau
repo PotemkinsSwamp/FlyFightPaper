@@ -15,6 +15,7 @@ local UIArt = require(Root.Shared.UIAssets).mainmenu
 local Ranks = require(Root.Shared.Ranks)
 local PaperUI = require(script.Parent.PaperUI)
 local Audio = require(script.Parent.Audio)
+local Light = require(script.Parent.LightMode)
 
 local PLACES = { "1st", "2nd", "3rd" }
 local COLORS = { Color3.fromRGB(255, 205, 40), Color3.fromRGB(220, 225, 235), Color3.fromRGB(230, 140, 70) }
@@ -1828,6 +1829,7 @@ function Cutscene.play(winners, onStage, seed)
 	sheet.Parent = state.curtain
 	state.curtain.Parent = state.set
 	Root:SetAttribute("Cutscene", true)
+	Light.scene(true) -- (the real room, whatever the device)
 	onStage("banner")
 
 	-- The outside desks slide in next to the middle one (put back in Cutscene.stop).
@@ -1950,6 +1952,7 @@ function Cutscene.play(winners, onStage, seed)
 	local function clearShot()
 		state.added = workspace.DescendantAdded:Connect(function(item) hideForShot(state, item) end)
 		task.spawn(function() -- a few hundred parts a frame, so nothing stutters; done well before the camera lands
+			while Light.standing() do RunService.Heartbeat:Wait() end -- (a slow phone's plain room is still being swapped for the real one)
 			for i, item in workspace:GetDescendants() do
 				if active ~= state then return end
 				hideForShot(state, item)
@@ -2094,6 +2097,7 @@ function Cutscene.stop()
 	for item, was in state.moved do if item.Parent then item:PivotTo(was) end end
 	workspace.CurrentCamera.CameraType, workspace.CurrentCamera.FieldOfView = state.cameraType, state.fov
 	Root:SetAttribute("Cutscene", false)
+	Light.scene(false)
 end
 
 -- ===== The emote shop's TV (docs/plan/EMOTE-SHOP-PLAN.md; Alan 2026-11-24: "you need to be able to see your

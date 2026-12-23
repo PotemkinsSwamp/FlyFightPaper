@@ -2,6 +2,8 @@
 -- things every frame asks here first and lets the unseen ones rest (docs/research/WHERE-A-FRAME-GOES-2026-12-21.md).
 local InView = {}
 
+InView.reach = math.huge -- studs: whatever is further off rests as well (light mode, src/client/LightMode.luau)
+
 local eye, up, across, high, wide = CFrame.identity, 1, 1, 1, 1
 
 -- Once at the start of a pass: take the camera as it is now. (`view`, `fov`, `size`: the unit test's own.)
@@ -18,7 +20,7 @@ end
 function InView.sees(point: Vector3, radius: number): boolean
 	local p = eye:PointToObjectSpace(point)
 	local ahead = -p.Z
-	return ahead > -radius and math.abs(p.X) < across * ahead + radius * wide and math.abs(p.Y) < up * ahead + radius * high
+	return ahead > -radius and ahead < InView.reach + radius and math.abs(p.X) < across * ahead + radius * wide and math.abs(p.Y) < up * ahead + radius * high
 end
 
 return InView

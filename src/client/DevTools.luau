@@ -225,6 +225,10 @@ function DevTools.menu(initialCategory)
 			-- The match look (RoomLook) against today's, while flying.
 			{ function() return "Look: " .. (player:GetAttribute("DevTodayLook") and "today's" or "new") end,
 				function() player:SetAttribute("DevTodayLook", not player:GetAttribute("DevTodayLook") or nil) end },
+			-- What a slow phone sees (LightMode): the plain room, simple far planes, far decoration at rest.
+			{ function() return "Light mode: " .. (Root:GetAttribute("LightMode") and "on" or "off") end,
+				function() player:SetAttribute("DevLight", not Root:GetAttribute("LightMode")) end },
+			{ function() return require(script.Parent.LightMode).readout() end, function() end },
 			-- The kids at the desks (RoomLife): off shows the old frozen sitting pose, to compare.
 			{ function() return "Room life: " .. (player:GetAttribute("DevRoomLifeOff") and "off" or "on") end,
 				function() player:SetAttribute("DevRoomLifeOff", not player:GetAttribute("DevRoomLifeOff") or nil) end, studio = true },

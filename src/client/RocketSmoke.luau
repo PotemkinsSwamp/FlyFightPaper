@@ -6,7 +6,7 @@
 -- Use: local t = RocketSmoke.new(folder, plane); RocketSmoke.step(t, now, dt, root or nil); RocketSmoke.destroy(t)
 local AssetService = game:GetService("AssetService")
 local Players = game:GetService("Players")
-local Compact = require(script.Parent.CompactMesh)
+local Finished = require(script.Parent.FinishedShape)
 local Thrift = require(script.Parent.EffectThrift)
 
 local RocketSmoke = {}
@@ -19,7 +19,9 @@ local WARM_EDGE, COOL_EDGE = Color3.fromRGB(255, 170, 200), Color3.fromRGB(150, 
 local WARM, SMOKE = Color3.fromRGB(255, 214, 170), Color3.fromRGB(250, 250, 252)
 local FLAME_BALLS = 30
 local FLAME_LEN, FLAME_W, TAPER = 0.9, 2.2, 0.75 -- flame length as a share of the plane's length; width in studs
+local FIRE_LONG = 13.5 -- the fire of a plane 15 studs long: its joined lengths are built for this
 local PUFFS_PER_STUD, PUFF_LIFE, PUFF_START, PUFF_END, SWELL, SMOKE_CLEAR = 2.2, 1.3, 1.6, 6.5, 5, 0.08
+local CLOUD_BALLS, CLOUD_LONG, CLOUD_WIDE = 8, 1.7, 0.57 -- a clump of the plume, in widths of one puff: how long, how far out its puffs stand
 local RING_GAP, RING_PAUSE, RING_LIFE, RING_GROW, RING_DRIFT = 0.4, 1.0, 1.1, 0.35, 6
 local RING_CLEAR, RING_CLEAR_MINE = 0.3, 0.78
 local CONE_LIFE, CONE_CLEAR, CONE_CLEAR_MINE, CONE_FAIR_MAX = 0.5, 0.3, 0.86, 0.5
@@ -27,6 +29,8 @@ local CONE_LIFE, CONE_CLEAR, CONE_CLEAR_MINE, CONE_FAIR_MAX = 0.5, 0.3, 0.86, 0.
 local rng = Random.new()
 local ringTemplate: MeshPart? = nil
 local coneTemplate: MeshPart? = nil
+local cloudTemplate: MeshPart? = nil
+local fireTemplates: { any }? = nil
 local loading = false
 
 local function lerpc(a: Color3, b: Color3, t: number): Color3 return a:Lerp(b, math.clamp(t, 0, 1)) end
@@ -55,10 +59,72 @@ local function makeCone(): MeshPart
 			f = em:AddTriangle(a.v, c.v, d.v); em:SetFaceColors(f, { a.c, c.c, d.c })
 		end
 	end
-	em = Compact(em)
-	local part = AssetService:CreateMeshPartAsync(Content.fromObject(em), { CollisionFidelity = Enum.CollisionFidelity.Box })
+	local part = Finished(em)
 	part.DoubleSided = true; part.Material = Enum.Material.SmoothPlastic; part.Color = Color3.new(1, 1, 1)
 	return part
+end
+
+-- Balls joined into one shape. On its own each of the plume's 275 puffs and the fire's 60 balls had to be moved, resized and faded many
+-- times a second, which was nearly all this trail cost (docs/research/ENGINE-COSTS-2026-12-20.md); joined, 35 clumps and six lengths do.
+local function addBall(em: EditableMesh, middle: Vector3, size: number, color: number?)
+	local sides, bands = 12, 7 -- 144 triangles, as Roblox's own ball has
+	local function point(b, j)
+		local up, round = b / bands * math.pi, j / sides * math.pi * 2
+		local n = Vector3.new(math.sin(up) * math.cos(round), math.cos(up), math.sin(up) * math.sin(round))
+		return { em:AddVertex(middle + n * size / 2), em:AddNormal(n) }
+	end
+	local function face(x, y, z)
+		local f = em:AddTriangle(x[1], y[1], z[1])
+		em:SetFaceNormals(f, { x[2], y[2], z[2] })
+		if color then em:SetFaceColors(f, { color, color, color }) end
+	end
+	local top, bottom, rows = point(0, 0), point(bands, 0), {}
+	for b = 1, bands - 1 do rows[b] = {}; for j = 0, sides - 1 do rows[b][j] = point(b, j) end end
+	for j = 0, sides - 1 do
+		local n = (j + 1) % sides
+		face(top, rows[1][n], rows[1][j]); face(bottom, rows[bands - 1][j], rows[bands - 1][n])
+		for b = 2, bands - 1 do face(rows[b - 1][j], rows[b - 1][n], rows[b][n]); face(rows[b - 1][j], rows[b][n], rows[b][j]) end
+	end
+	task.wait() -- one a frame, so building never makes a long one
+end
+
+-- A clump of the plume, in widths of one puff. It swells as a whole, so its puffs stay round.
+local function makeCloud(): MeshPart
+	local em = AssetService:CreateEditableMesh()
+	local dice = Random.new(7) -- the same clump for everyone; each is rolled its own way round
+	for i = 1, CLOUD_BALLS do
+		local a, out = i * 2.4, CLOUD_WIDE * dice:NextNumber(0.25, 0.95)
+		addBall(em, Vector3.new(math.cos(a) * out, math.sin(a) * out, ((i - 0.5) / CLOUD_BALLS - 0.5) * CLOUD_LONG),
+			0.6 + 0.7 * (i * 5 % CLOUD_BALLS) / (CLOUD_BALLS - 1)) -- in a row front to back: a see-through shape draws its balls in this order, near or not
+	end
+	return Finished(em)
+end
+
+-- The fire's balls: how far along (0 the nozzle, 1 the tip), width, colour, how see-through. White-hot middle, orange edge.
+local function flameBall(i: number)
+	local k = (i - 1) / (FLAME_BALLS - 1)
+	local w = (1 - k * TAPER) * FLAME_W
+	return k, w * 0.8, lerpc(WHITE_HOT, YELLOW, k * 1.4), 0.55 * k, w * 1.4, lerpc(YELLOW, ORANGE, k * 1.3), 0.35 + 0.5 * k
+end
+-- The same balls in lengths of five, for a fire FIRE_LONG studs long; other planes stretch them a little.
+local function makeFire()
+	local list = {}
+	for first = 1, FLAME_BALLS, 5 do
+		local em = AssetService:CreateEditableMesh()
+		local middle = (first + 1) / (FLAME_BALLS - 1) * FIRE_LONG -- (a shape is drawn round its own zero)
+		for layer = 1, 2 do -- what is drawn last covers the rest: the orange edge over the white middle
+			for i = first, first + 4 do
+				local k, inner, hot, clear, outer, edge, clearer = flameBall(i)
+				local at = k * FIRE_LONG - middle
+				if layer == 1 then addBall(em, Vector3.new(0, 0, at - 0.1), inner, em:AddColor(hot, (1 - clear) * 0.1)) -- (faint: each length is drawn over the edge of the one ahead)
+				else addBall(em, Vector3.new(0, 0, at), outer, em:AddColor(edge, 1 - clearer)) end
+			end
+		end
+		local part = Finished(em)
+		part.Material, part.Color, part.Transparency = Enum.Material.Neon, Color3.new(1, 1, 1), 0.02 -- (not 0: its balls are see-through)
+		table.insert(list, { part = part, k = middle / FIRE_LONG })
+	end
+	return list
 end
 
 local function loadShapes()
@@ -69,6 +135,10 @@ local function loadShapes()
 		if ok then ringTemplate = ring else warn("RocketSmoke ring: " .. tostring(ring)) end
 		local ok2, cone = pcall(makeCone)
 		if ok2 then coneTemplate = cone else warn("RocketSmoke cone: " .. tostring(cone)) end -- no editable meshes: no cone
+		local ok3, cloud = pcall(makeCloud)
+		if ok3 then cloudTemplate = cloud else warn("RocketSmoke clumps: " .. tostring(cloud)) end -- then every puff is a ball of its own
+		local ok4, fire = pcall(makeFire)
+		if ok4 then fireTemplates = fire else warn("RocketSmoke fire: " .. tostring(fire)) end -- the same
 	end)
 end
 
@@ -129,30 +199,50 @@ function RocketSmoke.measure(plane: Instance, cf: CFrame): (Vector3?, number, nu
 	return Vector3.new(0, (lo.Y + hi.Y) / 2, hi.Z), hi.Z - lo.Z, hi.X - lo.X
 end
 
+-- The fire's pieces: its six lengths, or loose balls until those are built and on a page (its short fire would squash them).
+local function lightFire(t)
+	for _, f in t.flame do f.b:Destroy() end
+	t.flame, t.joined = {}, fireTemplates ~= nil and not t.previewSpeed
+	if fireTemplates and t.joined then
+		for i, f in fireTemplates do
+			t.flame[i] = { b = setup(t, f.part:Clone()), k = f.k, near = 0.2, size = f.part.Size, long = true }
+		end
+		return
+	end
+	for i = 1, FLAME_BALLS do
+		local k, inner, hot, clear, outer, edge, clearer = flameBall(i)
+		for _, v in { { inner, hot, clear, 0.1 }, { outer, edge, clearer, 0.2 } } do
+			local b = ball(t, Enum.Material.Neon)
+			b.Color, b.Transparency = v[2], v[3]
+			table.insert(t.flame, { b = b, k = k, near = v[4], size = Vector3.one * v[1] })
+		end
+	end
+end
+
 function RocketSmoke.new(folder: Instance, plane: Instance)
 	loadShapes()
 	local player = Players.LocalPlayer
 	local t: any = {
 		folder = folder, plane = plane, other = not (player and plane.Name == tostring(player.UserId)),
-		puffs = {}, rings = {}, flame = {}, spareBalls = {}, spareRings = {}, owed = 0, cycleStart = 0, stage = 0,
+		puffs = {}, rings = {}, flame = {}, spareBalls = {}, spareClouds = {}, spareRings = {}, owed = 0, cycleStart = 0, stage = 0,
 		coneAt = -9, measuredAt = -9, tail = Vector3.new(0, 0, 4), len = 8, span = 8,
 	}
-	for i = 1, FLAME_BALLS do
-		local k = (i - 1) / (FLAME_BALLS - 1)
-		local outer = ball(t, Enum.Material.Neon)
-		outer.Color = lerpc(YELLOW, ORANGE, k * 1.3); outer.Transparency = 0.35 + 0.5 * k
-		local inner = ball(t, Enum.Material.Neon)
-		inner.Color = lerpc(WHITE_HOT, YELLOW, k * 1.4); inner.Transparency = 0.55 * k
-		t.flame[i] = { outer = outer, inner = inner, k = k }
-	end
 	t.glow = ball(t, Enum.Material.Neon); t.glow.Color = Color3.fromRGB(255, 170, 70); t.glow.Transparency = 0.78
 	local light = Instance.new("PointLight"); light.Color = Color3.fromRGB(255, 160, 70); light.Shadows = false; light.Range = 14
 	light.Parent = t.glow; t.light = light
 	return t
 end
 
-local function puff(t): Part return table.remove(t.spareBalls) or ball(t) end
-local function releaseBall(t, b: Part) b.Material = Enum.Material.SmoothPlastic; b.CFrame = FAR; table.insert(t.spareBalls, b) end
+local function puff(t, cloud: MeshPart?): BasePart
+	if cloud then
+		local b = table.remove(t.spareClouds)
+		if b then return b end
+		b = cloud:Clone(); b.Name, b.Material = "Smoke", Enum.Material.SmoothPlastic
+		return setup(t, b)
+	end
+	return table.remove(t.spareBalls) or ball(t)
+end
+local function releasePuff(t, q) q.b.Material = Enum.Material.SmoothPlastic; q.b.CFrame = FAR; table.insert(if q.wide == 1 then t.spareBalls else t.spareClouds, q.b) end
 local function ring(t): MeshPart?
 	local r = table.remove(t.spareRings)
 	if r then return r end
@@ -162,7 +252,7 @@ end
 local function releaseRing(t, r: MeshPart?) if r then r.CFrame = FAR; table.insert(t.spareRings, r) end end
 
 local function hide(t)
-	for _, f in t.flame do f.outer.CFrame = FAR; f.inner.CFrame = FAR end
+	for _, f in t.flame do f.b.CFrame = FAR end
 	if t.cone then t.cone.CFrame = FAR end
 	t.glow.CFrame = FAR; t.last = nil
 end
@@ -189,11 +279,11 @@ function RocketSmoke.step(t, now: number, dt: number, root: BasePart?)
 		-- the fire: white-hot middle, orange edge, a glow round the nozzle
 		local flen = LEN * FLAME_LEN
 		local flick = 0.9 + 0.2 * math.noise(now * 11, 0.5)
+		if #t.flame == 0 or fireTemplates and not t.joined and not t.previewSpeed then lightFire(t) end
 		for _, f in t.flame do
-			local w = (1 - f.k * TAPER) * FLAME_W * (0.9 + 0.2 * math.noise(now * 9, f.k * 3))
-			local at = tail + back * (f.k * flen * flick + 0.2)
-			Thrift.pose(f.outer, CFrame.new(at), Vector3.one * w * 1.4)
-			Thrift.pose(f.inner, CFrame.new(at - back * 0.1), Vector3.one * w * 0.8)
+			local wobble = 0.9 + 0.2 * math.noise(now * 9, f.k * 3)
+			local size = if f.long then f.size * Vector3.new(wobble, wobble, flen * flick / FIRE_LONG) else f.size * wobble
+			Thrift.pose(f.b, cf.Rotation + (tail + back * (f.k * flen * flick + f.near)), size)
 		end
 		t.glow.Size = Vector3.one * 4.2 * flick
 		t.glow.CFrame = CFrame.new(tail + back * 0.6)
@@ -202,14 +292,19 @@ function RocketSmoke.step(t, now: number, dt: number, root: BasePart?)
 		local birth = tail + back * flen * flick * 0.92
 		if t.last and (birth - t.last).Magnitude < 60 then
 			local shift = birth - t.last
-			t.owed += shift.Magnitude * PUFFS_PER_STUD
+			local cloud = if t.previewSpeed then nil else cloudTemplate -- (a page's plume is too short for clumps, and there is only one)
+			local rate = PUFFS_PER_STUD / (if cloud then CLOUD_BALLS else 1)
+			t.owed += shift.Magnitude * rate
 			while t.owed >= 1 do
 				t.owed -= 1
-				local u = rng:NextNumber()
+				local u = 1 - math.min(1, t.owed / math.max(shift.Magnitude * rate, 1e-3)) -- evenly along the path
 				local side = rng:NextUnitVector(); side = (side - fwd * side:Dot(fwd))
-				local big = rng:NextNumber(0.6, 1.3)
-				table.insert(t.puffs, { b = puff(t), at = t.last + shift * u + side * 0.3, born = now - dt * (1 - u),
-					out = side * SWELL * rng:NextNumber(0.3, 1), life = rng:NextNumber(0.8, 1) * PUFF_LIFE,
+				local big = if cloud then rng:NextNumber(0.9, 1.1) else rng:NextNumber(0.6, 1.3)
+				local at = t.last + shift * u + side * 0.3
+				local turn = cf.Rotation * CFrame.Angles(0, if (eye - at):Dot(back) < 0 then math.pi else 0, rng:NextNumber(0, 6.3)) -- its last ball toward you
+				table.insert(t.puffs, { b = puff(t, cloud), at = at, born = now - dt * (1 - u),
+					unit = if cloud then cloud.Size else Vector3.one, wide = if cloud then 2.2 else 1, turn = turn,
+					out = if cloud then side else side * SWELL * rng:NextNumber(0.3, 1), life = rng:NextNumber(0.8, 1) * PUFF_LIFE,
 					s0 = big * PUFF_START, s1 = big * PUFF_END, drift = rng:NextUnitVector() * 1.2 })
 			end
 		end
@@ -247,7 +342,7 @@ function RocketSmoke.step(t, now: number, dt: number, root: BasePart?)
 		if k > 0.12 and k < 1 and q.next and now < q.next and not t.previewSpeed then continue end
 		q.next = now + pause
 		if k >= 1 then
-			releaseBall(t, q.b); t.puffs[i] = t.puffs[#t.puffs]; t.puffs[#t.puffs] = nil
+			releasePuff(t, q); t.puffs[i] = t.puffs[#t.puffs]; t.puffs[#t.puffs] = nil
 		else
 			local size = q.s0 + (q.s1 - q.s0) * k ^ 0.9
 			local hot = k < 0.04
@@ -255,8 +350,11 @@ function RocketSmoke.step(t, now: number, dt: number, root: BasePart?)
 			local tint = if hot then lerpc(Color3.fromRGB(255, 200, 110), WARM, k / 0.04) else lerpc(WARM, SMOKE, math.floor(k * 40) / 10)
 			local at = q.at + q.drift * (now - q.born) + q.out * k ^ 0.8
 			local tr = if hot then 0.35 else SMOKE_CLEAR + (1 - SMOKE_CLEAR) * k ^ 2.2
-			tr = math.max(tr, 1 - math.clamp(((eye - at).Magnitude - size / 2 - 4) / 10, 0, 1)) -- fades next to the camera
-			Thrift.pose(q.b, CFrame.new(at), Vector3.one * size, clearBall(t.other, eye, target, SPAN, at, size / 2, tr), tint)
+			local radius = size / 2 * q.wide
+			tr = math.max(tr, 1 - math.clamp(((eye - at).Magnitude - radius - 4) / 10, 0, 1)) -- fades next to the camera
+			tr = clearBall(t.other, eye, target, SPAN, at, radius, tr)
+			if q.wide > 1 and tr < 0.12 then tr = 0 end -- (solid, a clump hides its own far side; see-through it can't)
+			Thrift.pose(q.b, q.turn + at, q.unit * size, tr, tint, if q.wide == 1 then 1 else 0.4) -- (a clump is big: it fades in finer steps)
 		end
 	end
 	for i = #t.rings, 1, -1 do
@@ -314,10 +412,10 @@ function RocketSmoke.atOutlet(t, now, dt, frame, eye)
 end
 
 function RocketSmoke.destroy(t)
-	for _, f in t.flame do f.outer:Destroy(); f.inner:Destroy() end
+	for _, f in t.flame do f.b:Destroy() end
 	for _, q in t.puffs do q.b:Destroy() end
 	for _, g in t.rings do for _, r in { g.main, g.warm, g.cool } do if r then r:Destroy() end end end
-	for _, b in t.spareBalls do b:Destroy() end
+	for _, list in { t.spareBalls, t.spareClouds } do for _, b in list do b:Destroy() end end
 	for _, r in t.spareRings do r:Destroy() end
 	if t.cone then t.cone:Destroy() end
 	t.glow:Destroy()

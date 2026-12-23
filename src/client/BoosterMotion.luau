@@ -154,7 +154,18 @@ function Motion.start()
 	RunService.RenderStepped:Connect(function(dt)
 		table.clear(parts); table.clear(frames)
 		for _, model in workspace.Planes:GetChildren() do
+			if model:GetAttribute("Far") then -- (light mode drew it plain: its copies wait, hidden, for when it comes near)
+				local away = planes[model]
+				if away and not away.waiting then
+					away.waiting = true
+					rest(away, "gush"); rest(away, "jet"); rest(away, "streaks")
+					sound(away, model, nil, false)
+					for _, piece in away.pieces do for _, copy in piece.copies do copy.LocalTransparencyModifier = 1 end end
+				end
+				continue
+			end
 			local entry = track(model)
+			entry.waiting = nil
 			if not (entry.spin or entry.tank or entry.soda) then continue end
 			local hidden = Deaths.dying(model) or model:GetAttribute("InHand")
 			local shown = SHOWN[model:GetAttribute("State")] and not hidden

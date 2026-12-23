@@ -4,6 +4,7 @@
 -- moment its client feels the hit (FlightController), before the server's word arrives.
 local RunService = game:GetService("RunService")
 local Root = game:GetService("ReplicatedStorage"):WaitForChild("FlyFightPaper")
+local Light = require(script.Parent.LightMode)
 
 local PAPER = Color3.fromRGB(246, 243, 230)
 local WHITE = Color3.fromRGB(252, 252, 255)
@@ -171,6 +172,7 @@ end
 
 local function play(model, cause)
 	started[model] = os.clock()
+	Light.whole(model) -- (far off in light mode its parts were away)
 	hide(model, true)
 	local parts, rider = pieces(model), {}
 	for i = #parts, 1, -1 do

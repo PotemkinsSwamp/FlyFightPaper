@@ -122,6 +122,12 @@ function Motion.start()
 		table.clear(parts); table.clear(frames)
 		InView.look()
 		for _, model in ipairs(workspace.Planes:GetChildren()) do
+			if model:GetAttribute("Far") then -- (light mode drew it plain: its copies wait, hidden, for when it comes near)
+				for _, piece in planes[model] and planes[model].pieces or {} do
+					if piece.copy.LocalTransparencyModifier ~= 1 then piece.copy.LocalTransparencyModifier = 1 end
+				end
+				continue
+			end
 			local body = model:FindFirstChild("Root")
 			local entry = body and track(model)
 			if not entry then continue end
