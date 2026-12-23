@@ -1,6 +1,6 @@
 # Hits you can feel, and planes that right themselves
 
-**Status:** talking it through with Alan, 2026-12-22. **Nothing is built, and it is not on the backlog (his words): we keep refining it here first.**
+**Status:** talked through with Alan and put on the [backlog](BETA-ROADMAP.md) (item 36) at his word, 2026-12-22. **Nothing is built.**
 **Where it came from:** a paid tester wrote "add more strong sound effects of firing and a little bit of stable flying". Alan had also played
 Real Plane Damage: "you could feel the plane breaking apart as you were shooting it ... I think that's what we're missing, a little bit of that."
 Only its hit feedback is the example; its crashing is not ([ruling](../decisions/2026-12-22-crashes-stay-as-they-are.md)).
