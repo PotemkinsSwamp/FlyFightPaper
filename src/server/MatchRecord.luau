@@ -12,8 +12,9 @@
 --     (first hit to fold), dist, hits, hp (folder's health left, 0 to 1), vhp (victim's at the first hit), boost, lock, far,
 --     spit (stuck on the victim), help (assists), air (the victim's seconds in the air), zone, run (what the victim tried),
 --     into (a crash: what was hit), empty (it had no Lift left)
---   steps: how smoothly the server ran in this match: steps a second (60 is whole), its worst second, its longest step in ms
---   pilots[i].still: other planes standing still on that player's screen (client Report.stills): n times over 0.2 s, one = the longest, all = all of them at once (ms)
+--   steps: how smoothly the server ran in this match: steps a second (60 is whole), its worst second, its longest step in ms, slow = {t, steps} of each second under 45
+--   pilots[i].still: other planes standing still on that player's screen (client Report.stills): n times over 0.2 s, one = the longest, all = all of them at once (ms),
+--     list = each time all of them stopped: t (when it ended), ms, and the KB a second then arriving (data, physics)
 --   away: a chased plane not hit again for 15 s: t, v + vp, b + bp (last to hit it), hp, n (hits), run
 --   run: boost, pickup, brake, desk, cloud, duct
 local Run = game:GetService("RunService")
@@ -32,7 +33,7 @@ if not ok then store = nil end
 
 local Record = {}
 Record.__index = Record
-local steps = { total = 0, seconds = 0, low = 999, long = 0 } -- since the match began (one match at a time on a server)
+local steps = { total = 0, seconds = 0, low = 999, long = 0, slow = {} } -- since the match began (one match at a time on a server)
 do
 	local count, clock = 0, 0
 	Run.Heartbeat:Connect(function(dt)
@@ -40,6 +41,7 @@ do
 		if clock < 1 then return end
 		local rate = math.round(count / clock)
 		steps.total += rate; steps.seconds += 1; steps.low = math.min(steps.low, rate)
+		if rate < 45 and #steps.slow < 60 then table.insert(steps.slow, { workspace:GetServerTimeNow(), rate }) end
 		count, clock = 0, 0
 	end)
 end
@@ -66,7 +68,7 @@ end
 local function boosted(p, now) return now - (p.boostedAt or -math.huge) < 3 end
 
 function Record.new(now, facts)
-	steps.total, steps.seconds, steps.low, steps.long = 0, 0, 999, 0
+	steps.total, steps.seconds, steps.low, steps.long, steps.slow = 0, 0, 999, 0, {}
 	return setmetatable({ t0 = now, facts = facts, pilots = {}, order = {}, folds = {}, away = {}, chases = {}, fights = {} }, Record)
 end
 
@@ -87,7 +89,12 @@ function Record:perf(player, input, rates, now)
 	local count, one, all = rates[7], rates[8], rates[9]
 	if type(count) == "number" and type(one) == "number" and type(all) == "number" and count == count and one == one and all == all then
 		local s = me.still or { n = 0, one = 0, all = 0 }
-		me.still = { n = s.n + math.round(math.clamp(count, 0, 9999)), one = math.max(s.one, math.round(math.clamp(one, 0, 99999))), all = math.max(s.all, math.round(math.clamp(all, 0, 99999))) }
+		me.still = { n = s.n + math.round(math.clamp(count, 0, 9999)), one = math.max(s.one, math.round(math.clamp(one, 0, 99999))), all = math.max(s.all, math.round(math.clamp(all, 0, 99999))), list = s.list or {} }
+		for i = 1, 20 do
+			local each = type(rates[10]) == "table" and rates[10][i]
+			if type(each) ~= "table" or #me.still.list >= 60 then break end
+			table.insert(me.still.list, { t = short((tonumber(each.at) or 0) - self.t0), ms = short(each.ms), data = short(each.data), physics = short(each.physics) })
+		end
 	end
 	me.frames = (me.frames or 0) + math.clamp(average, 0, 999)
 	me.reports = (me.reports or 0) + 1
@@ -267,7 +274,10 @@ end
 function Record:table(now, result, earnings, paid)
 	local out = { v = 1, secs = short(now - self.t0), pilots = {}, folds = self.folds, away = self.away }
 	for key, value in self.facts or {} do out[key] = value end
-	if steps.seconds > 0 then out.steps = { avg = math.round(steps.total / steps.seconds), low = steps.low, long = math.round(steps.long) } end
+	if steps.seconds > 0 then
+		out.steps = { avg = math.round(steps.total / steps.seconds), low = steps.low, long = math.round(steps.long), slow = {} }
+		for i, each in steps.slow do out.steps.slow[i] = { short(each[1] - self.t0), each[2] } end
+	end
 	if result then out.why, out.teams, out.draw, out.team = result.reason, result.teams, result.draw or nil, result.winningTeam end
 	for _, me in self.order do
 		local id, row = me.id, table.clone(me.row)

@@ -23,6 +23,11 @@ Alan: "it seems to work better", and "all the bots are lagging ... they just fre
 - His shots landed 35% of the time (286 of 828), 20% in the match before (304 of 1,524). One match each.
 - Nothing kept how smoothly the server ran, or whether other planes stood still on a player's screen. Both are in the match record from the next FFP Test publish on (`steps`, `still`).
 
-**Next try (version 70):** the bots were "still lagging everywhere", and "this kind of only happened after we did some changes". No match record of it had arrived by 07:33, so the new numbers are not in yet.
+**Next tries (version 70):** the bots were "still lagging everywhere", and "this kind of only happened after we did some changes". The record of the second one (07:33 to 07:35, 132 s):
+- Phone: 60 frames a second, worst second 58. Delay 29 ms.
+- Other planes stood still on his screen over 0.2 s 53 times; the longest was 1.3 s, **with all of them stopped together**.
+- Server: 60 steps a second on average, one second with only 16, longest step 90 ms: too short to explain 1.3 s.
+- So the planes' positions reached the phone late, in gaps. Whether the connection or something our game sends causes the gaps is not known. From the next publish the record also says when each gap was and how much data was arriving.
+- His shots landed 37% (330 of 890).
 
 Back to [playtests](README.md)
