@@ -17,8 +17,8 @@ Previous (marketing): [TikTok and Moments read, creators picked](handoff-2026-12
 
 [First Fold trails saved](handoff-2026-12-09-1629-trails-lane-first-fold-saved.md). Cloud version 1623 includes Dragon gold and ash, unpublished. Next check ordinary equipment with two players.
 
-★ START HERE (beta): [ramming, bots' eyes and forgiving walls are live, version 2428; bots new players can beat are next](handoff-2026-12-22-2115-beta-lane-ramming-live-beginner-bots-next.md). Next: in beginner rooms the bots grow with each player's own takedowns, and beginners stay longer. Way back: version 2414.
-Previous (beta): [ramming bots is built, off in the public game; bots' view is next](handoff-2026-12-22-2015-beta-lane-ram-bots-built-bots-view-next.md)
+★ START HERE (beta): [beginner bots are built, not published; the ring, the aim mark and the pellet's arc are next](handoff-2026-12-22-2200-beta-lane-beginner-bots-built-ring-mark-pellet-next.md). Next: Alan's three notes of tonight, then one publish of FFP Test, then his go for the public game (2428 is live).
+Previous (beta): [ramming, bots' eyes and forgiving walls are live, version 2428](handoff-2026-12-22-2115-beta-lane-ramming-live-beginner-bots-next.md)
 
 
 

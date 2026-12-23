@@ -2835,3 +2835,4 @@ Back to [HOME](../HOME.md)
   pressed the row below. `instance_path` avoids it.
 - **`git diff-tree <merge>` prints nothing:** name the first parent (`<merge>^1 <merge>`), or a script that copies commits drops all a
   merge brought. GitHub's copy missed 30 files for six weeks. After such a script, compare the two trees once.
+- **Check a simulator by the step in between, not only its end result (2026-12-22):** `tools/balance_sim.py` gave the right folds a match (55, real 55) for the wrong reasons: its bots repaired 16 times too often. Damage per fold (309 there, 150 live) showed it in one run. Compare two or three such numbers with `match-records/` before believing it on something new.
