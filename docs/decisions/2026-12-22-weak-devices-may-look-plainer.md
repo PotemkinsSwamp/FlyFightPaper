@@ -70,7 +70,7 @@ more smooth to fly at the same time. So that's what we're going to do next."
    work with robloxs native settings cause we still want to make sure the walls and buildings are still being rendered in." So the light copy has **two** triggers, not one:
    - frames under 50, and
    - Roblox's own graphics level being low, whatever the frames: at levels 1 and 2 today's walls and buildings vanish even on a phone that runs at 60. A game can't read that level while it is on Automatic, so it has
-     to be worked out from what is drawn (`Stats.SceneDrawcallCount` and `SceneTriangleCount` jump between levels). **Not proven yet: the first step of the build.** A level the player picks by hand can be read (`SavedQualityLevel`).
+     to be worked out from what is drawn (`Stats.SceneDrawcallCount` and `SceneTriangleCount` jump between levels). **Proven the same day, below.** A level the player picks by hand can be read (`SavedQualityLevel`).
 
    **The leaderboard must still be there when you fly by (Alan, 2026-12-23).** Tested in Edit with stand-in writing on the real board: at level 1 the writing and photos show over the light copy up close, and vanish from
    about 500 studs away, today and in light mode alike, leaving a blank board. To build: a plain far version of the writing on the copy, which the real writing replaces as you come near.
@@ -85,6 +85,19 @@ more smooth to fly at the same time. So that's what we're going to do next."
      A stand-in mesh held open to 2,040 studs, like the walls, is drawn at 1,000 and 1,480 (tested). A `BillboardGui` on an undrawn part is drawn too. To build: one stand-in a plane, shown only while the real one is too far to be drawn;
      the same question for the shots themselves.
    - To fix in the plainest copy: the paper globe lost its continents, the bookshelf's books blur together.
+   **What a frame costs at Roblox's lowest level (Studio Play, 12 planes, regular bots' skins, Alan's PC, 2026-12-23; `.planning/engine-research/lowest-level.lua`):** 7 to 8 ms, the same as at top graphics.
+   So Roblox turning itself down hardly helps a slow phone: the processor's work stays.
+
+   | At level 1 | Average frame | Slowest 5% over |
+   |---|---:|---:|
+   | Today | 7.95 ms | 11.8 ms |
+   | Without the town's pieces, the other planes' looks and the signs | 5.08 ms | 7.1 ms |
+
+   One at a time (each run wobbles by about half a ms): other planes' looks 1.4 ms, the town's and room's 17,000 pieces 1.2, our HUD 0.6, signs 0.4. Of our scripts' time nearly half is decoration (trails, moving weapon parts and skins, the seated kids, fans).
+   About 1.7 ms of every row is the PC's own (handing over the picture, Studio's windows), so on a phone the share saved is bigger. **An estimate, not a promise:** the middle phone (38 frames) reaches 60, the slowest quarter (24) gets to somewhere from 43 to 55.
+
+   **How far Roblox draws can be sensed (proven in Edit, `.planning/engine-research/draw-distance-probe.lua`):** a piece of 6,000 specks 40 studs wide, held at a distance ahead, moves `Stats.SceneTriangleCount` by exactly 6,000 when it is drawn and by 0 when it is not:
+   450 studs from level 1, 650 from level 2, 900 from level 3, 1,250 from level 4. `Stats` can be read by an ordinary game script (checked in Play); the level itself can't, and a script may not set it.
 3. **The record** keeps the frame rate before and after each step, draw calls and the graphics card's time. For the first days a coin decides which slow devices get light mode.
 
 Pages it touches: [performance](../systems/performance.md), [flight](../systems/flight.md). Back to [decisions](README.md)
