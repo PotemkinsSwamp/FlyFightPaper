@@ -45,6 +45,9 @@ Still not known: the object each one hit. From the next publish the record keeps
 - Why they left. Leaving right after a crash is a pattern, not a reason; people also leave new games quickly anyway.
 - 29 people is a small first day. Leaving is always written with the state DESTROYED, so that word proves nothing.
 
+## By the evening
+117 first matches by 20:50, the same picture, and what they shot and hit: [beginner wins plan](../plan/BEGINNER-WINS-PLAN.md).
+
 ## Again
 `python tools/read_matches.py --since 2026-12-22` (its "left mid-match" counts everyone, not only first matches). The
 table above keeps only people with `matches` = 0 on version 2414 or later; a fold's `v` counts seats from 1.

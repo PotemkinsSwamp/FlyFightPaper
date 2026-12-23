@@ -211,7 +211,8 @@ def report(matches, bots):
         print(f"  played the next match too: {percent(sum(s for s, _ in stayed), sum(n for _, n in stayed))} (of those whose room had one)")
     new = [p for p in people if p.get("matches") == 0]
     if new:
-        print(f"  first match ever: {len(new)} people, {percent(sum(1 for p in new if not p.get('folds')), len(new))} without a fold, {sum(p.get('deaths') or 0 for p in new) / len(new):.1f} times folded each")
+        total_of = lambda p, k: sum(x.get(k) or 0 for x in p["planes"])  # (a pilot's own totals are written only if they stayed to the end)
+        print(f"  first match ever: {len(new)} people, {percent(sum(1 for p in new if not total_of(p, 'folds')), len(new))} without a fold, {sum(total_of(p, 'deaths') for p in new) / len(new):.1f} times folded each")
         flown = sum((p.get("st") or {}).get("FLYING", 0) for p in new) / 60 or 1
         crashed = [f for m, f in folds if f["how"] == "crash" and m["pilots"][f["v"] - 1].get("matches") == 0]
         print(f"    left before its end: {percent(sum(1 for p in new if (p.get('left') or {}).get('how') == 'game'), len(new))}; crashes a minute of flying: {len(crashed) / flown:.2f};"
