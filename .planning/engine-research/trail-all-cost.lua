@@ -6,18 +6,23 @@ local C = game.StarterPlayer.StarterPlayerScripts.FlyFightPaper
 local Cfg = require(game.ReplicatedStorage.FlyFightPaper.Generated.Trails)
 local MIDDLE, N = Vector3.new(0, 400, 350), 11
 local ONLY, WARM = nil, 1 -- some trails by name, and seconds flown before timing (a big trail builds its shapes in the first two)
+for _, d in { workspace:FindFirstChild("BenchPlanes"), C:FindFirstChild("TrailBench") } do d:Destroy() end -- (a run that broke off)
 local before = {} for _, d in workspace.Terrain:GetChildren() do before[d] = true end
 local planes = Instance.new("Folder") planes.Name = "BenchPlanes" planes.Archivable = false planes.Parent = workspace
+-- _G.BenchOld set: the old versions, where the place holds a test copy that knows both (light-fight.lua).
 -- (Fresh copies of all it needs: Edit keeps the first version of a module it ever ran.)
 local bench = Instance.new("Folder") bench.Name = "TrailBench" bench.Archivable = false
-for _, name in { "LegendaryTrailEffects", "MythicalTrailEffects", "RocketSmoke", "CompactMesh", "EffectThrift", "EffectSpares", "OldTrails" } do local m = C:FindFirstChild(name) if m then m:Clone().Parent = bench end end
+for _, name in { "LegendaryTrailEffects", "MythicalTrailEffects", "RocketSmoke", "CompactMesh", "EffectThrift", "EffectSpares", "JoinedPieces", "OldTrails" } do local m = C:FindFirstChild(name) if m then m:Clone().Parent = bench end end
+game.ReplicatedStorage.FlyFightPaper.Generated.JSONTypes:Clone().Parent = bench
+local trails = game.ReplicatedStorage.FlyFightPaper.Generated.Trails:Clone() trails.Parent = bench
 local copy = C.PlaneTrails:Clone()
 local function swap(a, b) local at, to = copy.Source:find(a, 1, true) assert(at, "moved: " .. a) copy.Source = copy.Source:sub(1, at - 1) .. b .. copy.Source:sub(to + 1) end
-if copy.Source:find("DevOldTrails", 1, true) then swap('Players.LocalPlayer:GetAttribute("DevOldTrails")', "_G.BenchOld") end
+swap('Root:WaitForChild("Generated"):WaitForChild("Trails")', "script.Parent.Trails")
 swap('workspace:FindFirstChild("Planes")', 'workspace:FindFirstChild("BenchPlanes")')
 swap("RunService.RenderStepped:Connect(step)", "PlaneTrails.step = step")
 swap('dev and dev:GetAttribute("DevTrail")', "nil")
 copy.Parent = bench bench.Parent = C
+Cfg = require(trails)
 local r = settings().Rendering local q, eq = r.QualityLevel, r.EditQualityLevel
 r.QualityLevel, r.EditQualityLevel = Enum.QualityLevel.Level01, Enum.QualityLevel.Level01
 local cam = workspace.CurrentCamera local home = cam.CFrame
