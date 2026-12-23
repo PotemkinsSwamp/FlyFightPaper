@@ -20,8 +20,8 @@ Previous (marketing): [TikTok and Moments read, creators picked](handoff-2026-12
 
 [First Fold trails saved](handoff-2026-12-09-1629-trails-lane-first-fold-saved.md). Cloud version 1623 includes Dragon gold and ash, unpublished. Next check ordinary equipment with two players.
 
-★ START HERE (beta): [all 6 builds of the first 60 seconds are built and tested in Studio, in both windows, not published; Alan publishes FFP Test and tries it next](handoff-2026-12-23-0636-beta-lane-all-six-builds-built-alan-publishes.md). Holds: publishing, uploads, saves, money, ads, account or page changes.
-Previous (beta): [builds 1 to 5 of 6 (first minute, quick launch, easier aim, early chest, planes that right themselves) are built and tested in Studio; the preset guns next](handoff-2026-12-23-0619-beta-lane-upright-built-preset-guns-next.md)
+★ START HERE (beta): [phone aim approved; the server stalls in the first 14 seconds of a match on a fresh server, cause being measured; one more FFP Test match, then Alan publishes the real game](handoff-2026-12-23-0750-beta-lane-beta-lane-phone-aim-approved-server-stalls.md). Holds: a Play while he is at the PC, publishing, uploads, saves, money, ads, account or page changes.
+Previous (beta): [all 6 builds of the first 60 seconds are built and tested in Studio, in both windows, not published; Alan publishes FFP Test and tries it next](handoff-2026-12-23-0636-beta-lane-all-six-builds-built-alan-publishes.md)
 
 
 
