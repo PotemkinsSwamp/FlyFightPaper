@@ -12,7 +12,8 @@ from a player's plane only if it sees it, after its own `reaction_seconds`, by `
 reaction, at rookies, hit 23 of 83 tries with it, 15 of 79 with the old dodge and 18 of 76 when bots never dodged. Nor is it thin
 planes: 8 studs of slack takes 25% to 32%. They miss wide, because a bot flies as fast as the player and keeps turning. Bots flying
 straight and at 65% speed: 40 of 73 (`.planning/ram-probe/dodge.py`; its rammers are scripted, not people). **To practise:** Dev > Bots >
-**Bots fly straight** (Studio and FFP Test).
+**Bots fly straight** (Studio and FFP Test). **Next, not built:**
+[bots see exactly what a player's camera shows](../decisions/2026-12-22-bots-see-what-a-player-sees.md).
 **Bots fight back (2026-12-12, [decision](../decisions/2026-12-12-bots-fight-back.md)):** a bot that is shot at rolls
 once per attacker (`fight_back`: Ace 90%, Veteran 75%, Regular 40%, Rookie 15%) to turn on it: the attacker becomes its
 target for one hunt (`pursuit_seconds`), and if it is behind, the bot comes round toward it with one of its reversing

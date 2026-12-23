@@ -17,8 +17,8 @@ Previous (marketing): [TikTok and Moments read, creators picked](handoff-2026-12
 
 [First Fold trails saved](handoff-2026-12-09-1629-trails-lane-first-fold-saved.md). Cloud version 1623 includes Dragon gold and ash, unpublished. Next check ordinary equipment with two players.
 
-★ START HERE (beta): [ramming is measured (go on), lost kills fixed, the private test game FFP Test is up](handoff-2026-12-22-1743-beta-lane-ram-measured-test-game-up-bots-part-next.md). Next: ramming against bots, the player's own screen deciding, behind a switch that is off in the public game. Public: 2414; the forgiving walls and the lost-kills fix wait for Alan's play in FFP Test and his publish.
-Previous (beta): [beginner rooms forgive walls; the ramming plan is approved](handoff-2026-12-22-1629-beta-lane-walls-forgive-beginners-ramming-plan-approved.md)
+★ START HERE (beta): [ramming bots is built, off in the public game; bots' view is next](handoff-2026-12-22-2015-beta-lane-ram-bots-built-bots-view-next.md). Next: bots see exactly what a player's camera shows, then one publish of FFP Test, where Alan flies it. Public: 2414; the forgiving walls and the lost-kills fix wait for his play in FFP Test and his publish.
+Previous (beta): [ramming is measured, lost kills fixed, FFP Test is up](handoff-2026-12-22-1743-beta-lane-ram-measured-test-game-up-bots-part-next.md)
 
 
 

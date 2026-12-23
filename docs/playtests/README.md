@@ -3,6 +3,7 @@
 One note per time Alan played the game, newest first: what he said, and what changed because of it. Alan's word is
 final on these.
 
+- [2026-12-22 Ramming bots in Studio: test it online instead, choppy while Claude's test ran, bots almost impossible to ram](2026-12-22-ramming-bots-in-studio.md)
 - [2026-12-22 The Steam game with Update 1: the boost felt late, no music, shots nobody could see, a frozen change of maps; all four mended](2026-12-22-steam-boost-music-shots-and-the-freeze.md)
 - [2026-12-21 Two phones in one match: no voice (fixed, heard live the same night), and Roblox's buttons gone after a room move (fixed, live)](2026-12-21-two-phones-and-no-voice.md)
 - [2026-12-21 A playtester: cranes and planets hang from nothing, boats and the train crash as "toy car"; a catch-all line](2026-12-21-a-testers-ceiling-and-crash-words.md)
