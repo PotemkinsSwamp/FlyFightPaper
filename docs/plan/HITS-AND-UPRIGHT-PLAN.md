@@ -74,15 +74,24 @@ Half a second is the starting number; he sets it and the roll's speed by feel in
 ([the records](../playtests/2026-12-22-the-first-strangers.md)). It replaces Claude's idea of a plane that takes off by itself.
 
 **How (Claude's proposal)**
-- **After every way of going down, not only on the fold cam.** The fold cam shows only when a pilot who is still flying folded you; 317 of people's 383 downs were crashes, which have none.
+- **After every way of going down, not only on the fold cam.** The fold cam shows only when somebody still flying gets the credit (a crash soon after a hit counts too). In 232 of
+  people's 447 downs nobody did, and that screen is empty today.
 - The buttons come about 1 s after you go down, long enough to see your plane crumple or tear. Launch puts your same plane at the end of its runway, already flying, about a second later: no desk, no throw,
   no 4 s takeoff. The first launch of a match keeps the throw.
 - Nothing pressed: your desk, as today (4 s after a crash, 10 s on the fold cam), so somebody who walked away doesn't keep crashing.
 - Space is also the brake: only a new press after the buttons show counts. "Tap anywhere to refold" goes, now that there are two choices.
 - The mechanic's call waits until they come to the hangar themselves. **The catch, found 2026-12-22:** that call is where nearly every new player finds the presets (93 of 94), so a quick launch alone would hide them
-  ([the count](../playtests/2026-12-22-the-first-strangers.md)). *Proposed, not ruled on:* in a player's first three matches the same screen also shows the three planes open at level 1 as pictures; one tap flies that one.
+  ([the count](../playtests/2026-12-22-the-first-strangers.md)). The answer is the three planes on this screen, below.
   *Also proposed:* the Fighter gets its own look, because today it looks exactly like the starter.
 - It changes his rule of 2026-12-03 that nobody is back before 4 s ([fold cam](../decisions/2026-12-03-fold-cam-no-roll-tap-to-refold-and-the-card.md)). Its price: fewer will watch the skin, weapon and trail that beat them. Bots stay at 4 s.
+
+**The three planes on that screen (Alan, 2026-12-22: "I don't hate the idea ... we'd have to figure out how to make it fit"; the layout is Claude's proposal):**
+- **They use the fold cam's three card spots,** where its skin, weapon and trail cards sit today: a row over the buttons on a PC, a column at the left on a phone. Same places, same sizes (`FoldCam.luau`), already
+  shown to fit on both. No room is left for a second set, so in a player's first three matches the planes take the cards' place; from the fourth on it is the skin, weapon and trail again. The camera's ride stays.
+- **After a crash nobody gets credit for,** the same three planes and two buttons stand alone; from the fourth match on, only the two buttons.
+- **A card:** the plane's photo (`PlanePhoto.luau`, drawn live as on the Pit stop sheet, so no upload), its name, its guns in a few words. Always Fighter, Striker, Scout from left to right; the one you are in says so.
+- **One tap flies it,** about a second later. Launch flies the plane you just had. Taps in the first moment don't count: a thumb is still on the stick there.
+- Bounty, Challenge and React sit beside today's "Tap to refold": they move out to make room for Hangar next to Launch. To be checked at phone size.
 
 ## Order to build (Claude's proposal, not ruled on)
 1. **Quick launch:** code and two buttons, no models; it goes at the moment most new players leave.
@@ -94,7 +103,7 @@ Published one or two at a time, so the new players' numbers can say which one he
 
 ## Still to settle with Alan
 1. The sounds themselves: three licensed picks of the landing and the tear, to hear in a real fight.
-2. The presets on the going-down screen, and a look of its own for the Fighter (section 3).
+2. The three planes' layout, and a look of its own for the Fighter (section 3).
 
 "Stable flying" is taken as answered by section 2 (Alan, 2026-12-22: "everything else we kind of addressed already"), unless the tester says otherwise: a choppy phone or the wobble after a scrape would fit too.
 
