@@ -50,6 +50,7 @@ function AimHelp.eased(combat, easy)
 			numbers["touch_guide_" .. name] += (combat["easy_guide_" .. name] - combat["touch_guide_" .. name]) * easy
 		end
 		numbers.hold_soft, numbers.hold_wrong = 1 + (combat.easy_hold_soft - 1) * easy, 1 + (combat.easy_hold_wrong - 1) * easy
+		numbers.hold_edge_deg = combat.easy_hold_edge_deg * easy
 		mine[easy] = numbers
 	end
 	return mine[easy]
@@ -97,8 +98,9 @@ end
 -- A new player's guide (Alan 2026-12-23: the one above fought him: "trying to keep it on there, you end up fighting it, and then it falls
 -- off ... it needs to help you stay on it", with "some level of input"; docs/decisions/2026-12-23-easier-aim-that-eases-off.md).
 -- The pilot catches the plane by steering at it; then the game keeps up with it through his mistakes, and the thumb only corrects.
--- Returns two shares, 0 to 1: how much of the marker's own move to go along with, and how much of the pull onto it (only while the
--- thumb goes there). It lets go past touch_guide_keep_deg, when its plane is gone, on a hard push away held a moment (`leaving`), and
+-- Returns two shares, 0 to 1: how much of the marker's own move to go along with, and how much of the pull; and how many radians short
+-- of the marker the pull stops: by itself just outside where shots land (Alan 2026-12-23: "guide your cursor ... just a little bit
+-- outside the target, so that you still kind of have to aim it inside"), all the way in only while the thumb goes there, and not at all against a firm push away. It lets go past touch_guide_keep_deg, when its plane is gone, on a hard push away held a moment (`leaving`), and
 -- easy_hold_rest_s after the thumb last moved the aim, so a thumb that rests loses the plane. Arguments as AimHelp.guide's.
 function AimHelp.hold(combat, memory, now, plane, gone, angle, range, push, cos, leaving)
 	if plane ~= memory.plane then
@@ -109,13 +111,14 @@ function AimHelp.hold(combat, memory, now, plane, gone, angle, range, push, cos,
 	if moving then memory.busy = now end
 	if plane == nil or leaving or angle > combat.touch_guide_keep_deg or range > combat.touch_assist_max_range_studs or not AimHelp.busy(combat, memory, now) then
 		memory.on = nil
-		return 0, 0
+		return 0, 0, 0
 	end
 	local toward = moving and cos >= combat.touch_guide_try_cos
 	if toward and not memory.on and angle <= combat.touch_guide_cone_deg and now >= (memory.restUntil or 0) then memory.on = now end
-	if not memory.on then return 0, 0 end
+	if not memory.on then return 0, 0, 0 end
 	local share = math.clamp((now - memory.on) / combat.touch_guide_ease_in_s, 0, 1)
-	return share, toward and share or 0
+	local leave = push >= combat.touch_guide_release_push and cos < 0 -- (a firm push away isn't pulled against)
+	return share, leave and 0 or share, toward and 0 or math.rad(combat.hold_edge_deg)
 end
 -- Has the thumb moved the aim lately enough for the hold to go on?
 function AimHelp.busy(combat, memory, now) return memory.busy ~= nil and now - memory.busy <= combat.easy_hold_rest_s end

@@ -275,9 +275,9 @@ function Controller.start(plane)
 				-- (it starts from the plane or its ring, whichever the nose is nearer)
 				local near = state.target and state.target.Parent and math.acos(math.clamp(heading:Dot((state.target.Position - body.Position).Unit), -1, 1)) or gap
 				local away = os.clock() < guideOffUntil or thumb.Magnitude >= combat.touch_guide_away_push and cos <= combat.touch_guide_away_cos
-				local strength, pulls
+				local strength, pulls, short = 0, 0, 0
 				if ease > 0 then
-					strength, pulls = AimHelp.hold(combat, guide, os.clock(), state.target, gone, math.deg(math.min(gap, near)), range, thumb.Magnitude, well, os.clock() < guideOffUntil)
+					strength, pulls, short = AimHelp.hold(combat, guide, os.clock(), state.target, gone, math.deg(math.min(gap, near)), range, thumb.Magnitude, well, os.clock() < guideOffUntil)
 				else
 					strength = AimHelp.guide(combat, guide, os.clock(), state.target, gone, math.deg(math.min(gap, near)), range, thumb.Magnitude, well, away)
 					pulls = strength
@@ -286,7 +286,7 @@ function Controller.start(plane)
 					local goal = heading
 					if sweep > 1e-5 and sweep < math.rad(5) then goal = CFrame.fromAxisAngle(markerWas:Cross(ring).Unit, sweep * combat.touch_guide_follow * strength) * goal end
 					local left = math.acos(math.clamp(goal:Dot(ring), -1, 1))
-					if left > 1e-6 then goal = Rules.turnDirection(goal, ring, AimHelp.pull(combat, left, dt) * pulls) end
+					if left > 1e-6 then goal = Rules.turnDirection(goal, ring, AimHelp.pull(combat, math.max(0, left - short), dt) * pulls) end
 					-- Never faster than the plane can turn: the guide's turn is spent from this frame's turn speed (the autopilot).
 					local turn = math.acos(math.clamp(heading:Dot(goal), -1, 1))
 					local axis = heading:Cross(goal)

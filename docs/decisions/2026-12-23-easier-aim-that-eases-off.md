@@ -33,6 +33,9 @@ thumb pointed the right way, so each overcorrection dropped the plane. Now `AimH
 | Clumsy | 80% | 45% | 64% |
 | Good | 99% | 73% | 88% |
 
+**Then, after his next try:** "guide your cursor ... just a little bit outside the target, so that you still kind of have to aim it inside to hit your shots". The pull now goes by itself to 3.5 degrees from the ring (shots land within 3) and
+the last bit only with the thumb; it follows 95% of the plane's move. Chase test: never steers 7%, rests 17%, small touches 82%, overcorrects 65%, clumsy 68%, good 94%. Not yet felt by Alan.
+
 Experienced players' guide is unchanged. If it feels good, the same idea may suit them too: Alan's call.
 
 ## Why

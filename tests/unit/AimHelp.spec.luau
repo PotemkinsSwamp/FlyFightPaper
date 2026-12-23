@@ -78,7 +78,9 @@ function Spec.run()
   assert(AimHelp.hold(New,m,0,"a",false,5,300,0,-1)==0 and AimHelp.hold(New,m,.1,"a",false,5,300,1,-1)==0 and AimHelp.hold(New,m,.2,"a",false,20,300,1,1)==0,"not by resting, pushing away or from far off")
   AimHelp.hold(New,m,1,"a",false,15,300,1,1); local follow,pull=AimHelp.hold(New,m,1+EASE,"a",false,5,300,1,1); assert(follow>.99 and pull>.99)
   assert(math.abs(AimHelp.soft(New,m,false)-Combat.easy_hold_soft)<1e-9 and math.abs(AimHelp.soft(New,m,true)-Combat.easy_hold_wrong)<1e-9)
-  follow,pull=AimHelp.hold(New,m,2,"a",false,20,300,1,-1); assert(follow==1 and pull==0,"the wrong way: it keeps up, and pulls no more")
+  local short follow,pull,short=AimHelp.hold(New,m,2,"a",false,20,300,.5,-1)
+  assert(follow==1 and pull==1 and short>math.rad(Combat.touch_gun_assist_deg*Combat.touch_assist_inner_fraction),"the wrong way: it keeps up, and pulls to just outside where shots land")
+  assert(select(3,AimHelp.hold(New,m,2,"a",false,20,300,1,1))==0,"the last bit only for a thumb that goes there")
   local rest=Combat.easy_hold_rest_s
   assert(AimHelp.hold(New,m,2+rest*.9,"a",false,5,300,0,-1)==1 and AimHelp.hold(New,m,2+rest*1.1,"a",false,5,300,0,-1)==0,"a resting thumb")
   assert(AimHelp.soft(New,m,true)==1,"full thumb again")
@@ -184,11 +186,11 @@ function Spec.run()
     if Rules==New or t>=offUntil and not away then
      local course=gap+(was and (ring-was)/dt or Vector2.zero)*Combat.touch_guide_ahead_s
      local well=push>1e-3 and course.Magnitude>1e-6 and wish.Unit:Dot(course.Unit) or -1
-     local s,pulls=AimHelp.hold(New,held,t,marked,false,gap.Magnitude,300,push,well,t<offUntil)
-     if Rules~=New then s=AimHelp.guide(Rules,held,t,marked,false,gap.Magnitude,300,push,well); pulls=s end
+     local s,pulls,short=AimHelp.hold(New,held,t,marked,false,gap.Magnitude,300,push,well,t<offUntil)
+     if Rules~=New then s=AimHelp.guide(Rules,held,t,marked,false,gap.Magnitude,300,push,well); pulls,short=s,0 end
      local move=(was and (ring-was)*Rules.touch_guide_follow*s or Vector2.zero) -- the follow: the marker's own move
      local left=ring-(nose+move)
-     if left.Magnitude>1e-6 then move+=left.Unit*math.deg(AimHelp.pull(Rules,math.rad(left.Magnitude),dt))*pulls end
+     if left.Magnitude>1e-6 then move+=left.Unit*math.deg(AimHelp.pull(Rules,math.max(0,math.rad(left.Magnitude)-(short or 0)),dt))*pulls end
      if move.Magnitude>TURN*dt then move=move.Unit*TURN*dt end
      spent=move.Magnitude
      nose+=move; aim+=move

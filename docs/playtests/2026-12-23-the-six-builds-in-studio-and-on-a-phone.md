@@ -23,4 +23,6 @@ Alan: "it seems to work better", and "all the bots are lagging ... they just fre
 - His shots landed 35% of the time (286 of 828), 20% in the match before (304 of 1,524). One match each.
 - Nothing kept how smoothly the server ran, or whether other planes stood still on a player's screen. Both are in the match record from the next FFP Test publish on (`steps`, `still`).
 
+**Next try (version 70):** the bots were "still lagging everywhere", and "this kind of only happened after we did some changes". No match record of it had arrived by 07:33, so the new numbers are not in yet.
+
 Back to [playtests](README.md)

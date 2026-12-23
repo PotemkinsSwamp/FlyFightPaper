@@ -303,8 +303,8 @@ The nose dot turns yellow (and the ring fills faintly) when the shots land only 
 **Easier aim for new players (built 2026-12-23, [decision](../decisions/2026-12-23-easier-aim-that-eases-off.md), [plan and numbers](../plan/EASY-AIM-PLAN.md);
 phones made weaker the same day after Alan's match).** The server puts `EasyAim` on the player: 1 up to 15 takedowns of their own, then evenly down to 0 at 50
 (`Runtime:countTakedowns`, `AimHelp.easy`); each device blends its help by it.
-- **Phones and tablets:** their own guide, `AimHelp.hold` (`easy_guide_*`, `easy_hold_*`). Steering at a plane within 18 degrees catches it. From then on the aim goes along with 90% of
-  the plane's own move, also while the thumb goes wrong; the pull onto the ring works only while the thumb goes there. While it holds, the thumb turns the aim at 40% of its speed, 20% the wrong
+- **Phones and tablets:** their own guide, `AimHelp.hold` (`easy_guide_*`, `easy_hold_*`). Steering at a plane within 18 degrees catches it. From then on the aim goes along with 95% of
+  the plane's own move, also while the thumb goes wrong; the pull brings it by itself to 3.5 degrees from the ring, just outside the 3 where shots land, and further in only while the thumb goes there (never against a firm push away). While it holds, the thumb turns the aim at 40% of its speed, 20% the wrong
   way, so overcorrecting doesn't throw it off. It lets go a second after the thumb last moved the aim, past 26 degrees, or on a hard push away held a quarter second. A thumb that never steers gets nothing.
 - **PC:** near a plane or its ring (7 degrees), while the hand moves and not away, a share of the hand's own move is added toward the ring and the aim goes partly along with it
   (`AimHelp.mouse`, `mouse_guide_*`); a still mouse is never moved. Settings > Controls "Aim help" (the phone's "Aim guide" setting).
