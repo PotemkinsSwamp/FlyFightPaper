@@ -597,5 +597,17 @@ Refused: anything not in the game, pictures better than the game, voices, songs 
 3. **Bomber:** fight with the crayon. Finish top three in any one of them for the winners.
 Missing a place is fine: Claude fills it from bots' matches, except the ducts (bots don't go up there by themselves).
 
-**Order of work:** song and script edits -> the recorder is tried on a whole bot match first (the longest so far is 50 s, his are up to 8 minutes) -> his three matches -> a rough draft, one hour of Claude's work at most, whatever exists then -> his yes -> polish -> his go for the upload.
+**How it is made fast** (Claude's proposal, 2026-12-23, after Alan: "it took us forever to make a 40 second video last time"). Outnumbered took 5.8 working hours: its flying was invented, had to
+run 47 seconds without a cut, so one fault meant filming again, and both shapes were polished before he saw the whole. Street Race, 16 seconds, took about 70 minutes from the yes to film it (2026-12-16, 02:30 to 03:42). Here:
+1. **Nothing is invented.** The flying comes from recorded matches; `Director.find` lists the takedowns, chases and close passes with their seconds.
+2. **Film everything twice, choose later.** About 30 moments, 4 s each, from two camera places (beside, over the shoulder): about 4 minutes of screen time in one or two runs. At real speed: slow filming leaves shots and scraps at normal speed, so they would not match.
+3. **A bad shot is swapped, never repaired.** Another takedown takes its place. A place that won't film well in two tries is dropped (the ducts are the likeliest).
+4. **Landscape only, no effects, no new ending** (the logo exists). Sound: the song and the takedowns' paper sounds, no more; the page plays it silent until tapped.
+5. **One hour for the rough, then he sees it whole.** Polish only after his yes, one hour, one review.
+
+**Trial before he flies anything (45 minutes at most, waiting for his go):** one bots' match recorded, saved and replayed; three shots (a takedown with tacks, the streets, the crowded sky) cut into about 6 seconds. It answers what nobody knows yet:
+does a match longer than 50 s record and save, do tacks show at real size, does this pace look good to him, how long does one shot really take. **If a shot takes more than 10 minutes, we change to the plain way:** his own screen recorded while he plays, and cut.
+**Its warning:** the first clips (2026-12-14, 21 in one night) were made from replays like this, and he turned them down: too choppy, too close, no direction. The trial is where he sees whether a named place at each cut cures that.
+
+**Order after the trial:** song and script edits -> his matches (about 25 minutes of flying at most) -> filming (20 minutes with the PC left alone, Studio in front, his yes to record that screen) -> the rough -> his yes -> polish -> his go for the upload.
 **Not sure yet:** whether tacks and bands show at their real size (pellets did not on a phone); if not, the camera goes closer, never the shot bigger.
