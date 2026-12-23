@@ -4,7 +4,7 @@
 local RunService = game:GetService("RunService")
 local Root = game:GetService("ReplicatedStorage"):WaitForChild("FlyFightPaper")
 
-local InView = require(script.Parent.InView)
+local InView = require(Root.Shared.InView)
 
 local SPIN_PER_SECOND = 0.6
 local BOB_STUDS = 2

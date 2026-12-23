@@ -15,6 +15,8 @@ local Course=require(Root.Shared.TrainingCourse)
 local Tactics=require(Root.Shared.BotTactics)
 local Rating=require(Root.Shared.PilotRating)
 local Ranks=require(Root.Shared.Ranks)
+local View=require(Root.Shared.ChaseView)
+local InView=require(Root.Shared.InView)
 local Service={};Service.__index=Service
 -- Combat Training's Pals (p.pal, set by RoundRuntime:lesson): they only fight while their player has been flying
 -- for 2 seconds (Alan: smooth after a crash), so a player back from a crash isn't jumped on takeoff.
@@ -132,6 +134,7 @@ function Service:palAmbush(p,victim,now)
  self.combat:launch(p,mount,now,victim,frame.Position+offset)
 end
 local MIXED_SKILLS={"regular","experienced","ace"} -- the dev menu's "High-level bots": Regular, Veteran, Ace
+local SEE_STUDS=900 -- a bot notices no plane further off than this
 local RING_STUDS=1000 -- the player's targeting ring shows on enemies this close (FlightHUD)
 local function aimError(direction,b,now)
  local drift=math.sin(now*.8+b.seed)*b.error
@@ -332,13 +335,21 @@ function Service:reset(p)
   p.model:SetAttribute("BotStyle",tier.." "..b.personality.." "..b.trick..(#list>0 and ", "..table.concat(list,"+") or ""))
  end
 end
--- Bots notice planes like people do: only in front of them (a 120 degree view), never through walls and never
--- behind them (Alan's note 17, 2026-10-13: no eyes in the back of their head, even up close).
+-- Bots see what a player's camera would show from their plane (Alan 2026-12-22: "the same exact view as the players"; the
+-- camera is ChaseView's): never through walls, behind them only what is close enough to be in the picture. EVERY use a
+-- bot makes of another plane's place asks here first, or comes from what a player is told too: a hit or a near miss
+-- (b.shotFrom, the red mark), or being locked on to (the red arrow). (A lesson's Pals are staged and are not held to it.)
 function Service:sees(p,other)
- local delta=other.body.Position-p.body.Position
- if delta.Magnitude>900 then return false end
- if p.body.CFrame.LookVector:Dot(delta.Unit)<.5 then return false end
- return self.combat:visible(p.body.Position,other.body.Position)
+ local at=other.body.Position
+ if (at-p.body.Position).Magnitude>SEE_STUDS then return false end
+ local b=self.brains[p.id]
+ if not b.eye then -- (once a step: `step` clears it)
+  local velocity=p.body.AssemblyLinearVelocity
+  b.eye=View.behind(p.body.Position,b.look or p.body.CFrame.LookVector,velocity,self.flight.cast)
+  b.lens=View.lens(velocity.Magnitude,p.stats.speed)
+ end
+ InView.look(b.eye,b.lens,View.screen)
+ return InView.sees(at,0) and self.combat:visible(b.eye.Position,at)
 end
 -- Airspace Control (Alan 2026-10-14): every bot splits its time between the zone and hunting. Each stint it rolls
 -- whether it plays the zone; skill sets how often (veterans nearly always, rookies now and then). Veterans also move
@@ -360,17 +371,21 @@ end
 -- The ducts are for players (Alan 2026-11-08): a bot never takes them on its own, it only follows a plane it was
 -- chasing up the vent it just went into (duct_follow_chance, one roll per target), along one of that vent's runs
 -- (DuctRules.botRuns: up the vent, along the rooms, out another vent). Only with over half its Lift and enough to fly
--- the whole run (a dry plane sinks to the duct floor), never while holding a zone. Inside it never dodges.
+-- the whole run (a dry plane sinks to the duct floor), never while holding a zone. Inside it never dodges. It knows the
+-- plane went up there only from its last look: where that course meets the ceiling, and a vent being there.
 function Service:followDuct(p,b,now)
  local target,position=b.target,p.body.Position
- if b.duct or b.followFor==target or not b.lastKnown or now-(b.lastSeen or 0)>3 or target.body.Position.Y<=Config.world.height_studs then return false end
+ if b.duct or b.followFor==target or not b.lastKnown or now-(b.lastSeen or 0)>3 then return false end
+ local rise,climb=Config.world.height_studs-b.lastKnown.Y,b.lastVelocity.Y
+ local t=rise<=0 and 0 or climb>1 and rise/climb or math.huge
+ if t>now-b.lastSeen then return false end
  b.followFor=target
  if b.random:NextNumber()>=(b.profile.duct_follow_chance or 0) or position.Y>Config.world.height_studs
   or p.model:GetAttribute("Lift")<p.stats.lift*.5 or self.mode=="CONTROL" and b.onObjective then return false end
- -- The vent it went up: the one nearest where it was last seen (points[3] is the vent, in the duct).
- local vent,best=nil,400
+ -- The vent it went up (points[3] is the vent, in the duct about 80 studs over the ceiling).
+ local vent,best=nil,170
  for _,run in ipairs(DuctRules.botRuns()) do
-  local d=(run.points[3]-b.lastKnown).Magnitude
+  local d=(run.points[3]-b.lastKnown-b.lastVelocity*t).Magnitude
   if d<best then vent,best=run.vent,d end
  end
  local runs,lift,speed={},p.model:GetAttribute("Lift"),p.stats.speed
@@ -469,10 +484,13 @@ function Service:decide(p,b,now)
  local shotAt=math.max(p.lastHitAt or 0,p.shotAtAt or 0)
  local attacker=(p.shotAtAt or 0)>(p.lastHitAt or 0) and p.shotAtBy or p.lastHitBy
  if b.run and now>=b.run.untilAt then b.run=nil end
- -- Each new shot from the plane it is fighting back at says again where that plane is (a player's red marker).
+ -- A shot says where the plane that fired it is at that moment (a player's red marker): a place to turn to or run from.
  if shotAt>(b.heardShot or 0) then
   b.heardShot=shotAt
-  if b.avenge and b.avenge.who==attacker and attacker.body then b.lastSeen,b.lastKnown,b.lastVelocity=now,attacker.body.Position,attacker.body.AssemblyLinearVelocity end
+  local from=attacker and attacker.body and {position=attacker.body.Position,velocity=attacker.body.AssemblyLinearVelocity}
+  b.shotFrom=from
+  if from and b.avenge and b.avenge.who==attacker then b.lastSeen,b.lastKnown,b.lastVelocity=now,from.position,from.velocity end
+  if from and b.run and b.run.by==attacker then b.run.threat=from.position end
  end
  if now>=(b.nextEvade or 0) and shotAt>(b.lastEvadedHit or 0) then
   b.lastEvadedHit=shotAt
@@ -480,8 +498,9 @@ function Service:decide(p,b,now)
   if not b.duct and not b.run then
    -- Good pilots turn into the attacker (the shots show where from), forcing an overshoot; rookies pick at random.
    local side=b.random:NextNumber()<.5 and -1 or 1
-   if attacker and attacker.body and b.random:NextNumber()<b.profile.read_attacker then
-    side=forward:Cross(Vector3.yAxis):Dot(attacker.body.Position-position)>=0 and 1 or -1
+   local from=b.shotFrom
+   if from and b.random:NextNumber()<b.profile.read_attacker then
+    side=forward:Cross(Vector3.yAxis):Dot(from.position-position)>=0 and 1 or -1
    end
    -- Run, fight or dodge (Tactics.onShot), rolled once per attacker (again after 20 s). A street run (plan step 5, Alan
    -- 2026-11-25; since 2026-12-12 only when hurt): town_dive_chance to drop to the low routes and run away from it for
@@ -489,21 +508,21 @@ function Service:decide(p,b,now)
    -- away ... an above-average player will ... turn around ... and start attacking the plane that was attacking me"):
    -- fight_back to make the attacker its target for one hunt (b.avenge), reversing toward it if it is behind.
    local answer,spot="dodge",nil
-   if attacker and attacker.body then
+   if from then
     local fresh=not (b.diveRoll and b.diveRoll.by==attacker and now-b.diveRoll.at<20)
     if fresh then b.diveRoll={by=attacker,at=now,fights=b.random:NextNumber()<b.profile.fight_back} end
     answer=Tactics.onShot(model:GetAttribute("Health")/p.stats.health,Config.bots.run_below_health,fresh and b.random:NextNumber()<b.profile.town_dive_chance,b.diveRoll.fights)
     if answer=="run" then
-     spot=self.routes:runSpot(position,forward,attacker.body.Position)
+     spot=self.routes:runSpot(position,forward,from.position)
      if not spot then answer=b.diveRoll.fights and "fight" or "dodge" end
     end
    end
-   if spot then b.run={spot=spot,by=attacker,threat=attacker.body.Position,untilAt=now+b.random:NextNumber(10,15)};b.evadeUntil=now
+   if spot then b.run={spot=spot,by=attacker,threat=from.position,untilAt=now+b.random:NextNumber(10,15)};b.evadeUntil=now
    elseif answer=="fight" then
     b.target=attacker;b.pursueUntil=now+b.random:NextNumber(b.profile.pursuit_seconds[1],b.profile.pursuit_seconds[2])*b.style.pursuit_factor
     b.avenge={who=attacker,untilAt=b.pursueUntil}
-    b.lastSeen,b.lastKnown,b.lastVelocity=now,attacker.body.Position,attacker.body.AssemblyLinearVelocity
-    local toward=attacker.body.Position-position
+    b.lastSeen,b.lastKnown,b.lastVelocity=now,from.position,from.velocity
+    local toward=from.position-position
     if forward:Dot(toward.Unit)<0 then -- it is behind: come round toward it
      b.evadeUntil=self:startMove(b,now,"evade",{self:pickMove(b,b.profile.reverse_moves,position)},forward:Cross(Vector3.yAxis):Dot(toward)>=0 and 1 or -1)
     else b.evadeUntil=now end
@@ -519,9 +538,9 @@ function Service:decide(p,b,now)
  -- Fighting back lasts one hunt of that plane; it comes before holding the zone (a player shot at in the zone turns too).
  if b.avenge and (b.target~=b.avenge.who or now>=b.avenge.untilAt) then b.avenge=nil end
  local zone=self:objectiveZone(b,now)
- if zone and b.target and not b.avenge and not nearZone(b.target.body.Position,zone,b.profile.objective_leash) then b.target=nil end
  local seen=b.target and self:sees(p,b.target)
  if seen then b.lastSeen=now;b.lastKnown=b.target.body.Position;b.lastVelocity=b.target.body.AssemblyLinearVelocity end
+ if zone and b.target and not b.avenge and not nearZone(b.lastKnown,zone,b.profile.objective_leash) then b.target,seen=nil,false end
  -- Give up a run that is taking too long or got stuck, but only before the vent: once inside, the only way is through.
  if b.duct and position.Y<Config.world.height_studs and (now>b.duct.untilAt or b.recoverUntil and now<b.recoverUntil) then b.duct=nil end
  if b.duct then
@@ -549,10 +568,10 @@ function Service:decide(p,b,now)
   local lined=rel.Z< -80 and math.abs(rel.X)<30 and math.abs(rel.Y)<40
   b.mode="repair";b.goal=lined and (ring*CFrame.new(0,-5,60)).Position or (ring*CFrame.new(0,10,-260)).Position;b.target=nil
  elseif b.run and now<b.run.untilAt then
-  -- On a street run: low point after low point away from the attacker (where it is now, if it can tell), through the
+  -- On a street run: low point after low point away from the attacker (where it last saw it or was shot from), through the
   -- first hole that comes up ahead (one a run), then back to the fight when the time is up.
   local run=b.run
-  if run.by.body and run.by.model:GetAttribute("State")=="FLYING" then run.threat=run.by.body.Position end
+  if run.by.body and run.by.model:GetAttribute("State")=="FLYING" and self:sees(p,run.by) then run.threat=run.by.body.Position end
   local hole=not run.holed and self.routes:holeAhead(position,forward,400)
   if hole and self.routes:clear(position,hole[1],18) then
    run.holed,run.spot=true,nil
@@ -684,10 +703,9 @@ function Service:decide(p,b,now)
   if b.direct then b.route={b.goal} else b.route=self.routes:path(position,b.goal,p.body.CFrame.LookVector,cost) end
  end
 end
--- A player's plane is on a course to hit this bot in `t` seconds: does it swerve (Tactics.dodges)? Only for one it can see
--- (in front, no wall between). One approach lasts until the course has been clear for 1.5 s; the next is rolled anew.
+-- A player's plane it sees is on a course to hit this bot in `t` seconds: does it swerve (Tactics.dodges)? One approach
+-- lasts until the course has been clear for 1.5 s; the next is rolled anew.
 function Service:dodges(p,b,other,t,now)
- if not self:sees(p,other) then return false end
  b.coming=b.coming or {}
  local c=b.coming[other.id]
  if not c or now-c.last>1.5 then c={since=now,willing=b.random:NextNumber()<b.profile.dodge_chance};b.coming[other.id]=c end
@@ -712,10 +730,10 @@ function Service:steer(p,b,dt,now)
   goal=duct.points[math.min(duct.i,#duct.points)]
  end
  local lead=self:lead(p,b,now)
+ -- Where its target is and is going by what it last saw, carried forward, like a pilot does; not where it really is.
+ local spot,drift
+ if lead then drift=b.view.velocity;spot=b.view.position+drift*(now-b.view.at) end
  if b.mode=="chase" and b.direct and lead then
-  -- Veterans steer by what they last saw, carried forward, like a pilot does; not by where the target really is.
-  local view=b.profile.tracks_in_view and b.view or {position=b.target.body.Position,velocity=b.target.body.AssemblyLinearVelocity,at=now}
-  local spot,drift=view.position+view.velocity*(now-view.at),view.velocity
   local delta=spot-position
   goal=(lead-position).Magnitude<450 and lead or spot
   -- Some slack between entering and leaving so the nose doesn't flick between the two aim points.
@@ -728,10 +746,7 @@ function Service:steer(p,b,dt,now)
    if b.profile.yo_yo and (p.body.AssemblyLinearVelocity-drift):Dot(delta.Unit)>40 then goal+=Vector3.yAxis*delta.Magnitude*.6 end
   end
  end
- if b.mode=="ram" and b.target and (lead or not b.profile.tracks_in_view) then
-  local view=b.profile.tracks_in_view and b.view or {position=b.target.body.Position,velocity=b.target.body.AssemblyLinearVelocity,at=now}
-  goal=view.position+view.velocity*(now-view.at+.3)
- end
+ if b.mode=="ram" and lead then goal=spot+drift*.3 end
  if b.mode=="celebrate" and b.celebrateForward then
   goal=position+(CFrame.lookAt(Vector3.zero,b.celebrateForward)*CFrame.fromOrientation(.25,math.sin((b.celebrateUntil-now)*math.pi*3)*.7,0)).LookVector*100
  end
@@ -765,7 +780,7 @@ function Service:steer(p,b,dt,now)
  end
  if position.Y>half.Y*2-80 and not duct then direction=(direction-Vector3.yAxis*1.8).Unit end
  -- Planes are hard to see coming head-on at 200+ studs/s closing, so look 1.5 s ahead: if another plane's
- -- closest approach would touch, swerve away from that point now, harder the sooner it comes.
+ -- closest approach would touch, swerve away from that point now, harder the sooner it comes. Only from one it sees.
  local velocity=p.body.AssemblyLinearVelocity
  for _,other in pairs(self.flight.pilots) do
   if other~=p and other.model:GetAttribute("State")=="FLYING" and not (b.mode=="ram" and other==b.target) then
@@ -775,7 +790,7 @@ function Service:steer(p,b,dt,now)
    local miss=offset+closing*t
    local safe=(p.body.Size.Magnitude+other.body.Size.Magnitude)*.5+20
    -- (With the new ramming on, a player's plane only when a person would have; other bots, and everybody before it, always.)
-   if miss.Magnitude<safe and offset.Magnitude<400 and (not (other.player and Root:GetAttribute("ScreenRams")=="on") or self:dodges(p,b,other,t,now)) then
+   if miss.Magnitude<safe and offset.Magnitude<400 and self:sees(p,other) and (not (other.player and Root:GetAttribute("ScreenRams")=="on") or self:dodges(p,b,other,t,now)) then
     local away=miss.Magnitude>1 and -miss.Unit or p.body.CFrame.RightVector*(p.seat%2==0 and 1 or -1)
     direction=(direction+away*(1+3*(1-t/1.5))).Unit
    end
@@ -827,13 +842,17 @@ function Service:steer(p,b,dt,now)
   end
  end
  if b.avoid then direction=b.avoid end
+ -- Its camera turns to where it steers, as a player's does with the mouse, and no further ahead of the nose than theirs.
+ local aim=FlightRules.turnDirection(b.heading,direction,math.rad(Config.flight.aim_lead_max_deg))
+ local look=b.look or b.heading
+ b.look=FlightRules.turnDirection(look,aim,math.acos(math.clamp(look:Dot(aim),-1,1))*(1-math.exp(-View.turn*dt)))
  -- Brake (Alan 2026-11-08): close behind a target it is catching, a bot brakes like a player to stay on its tail and
  -- keep firing: slower and a little tighter in turns while held, eased like the player's; FlightService burns its Lift
  -- twice as fast meanwhile. Where it starts braking is this approach's roll (trickStep): about 80 studs, exactly for an
  -- Ace, sloppier lower down, sometimes not at all.
- local gap=(b.mode=="chase" and b.target) and b.target.body.Position-position or nil
+ local gap=b.mode=="chase" and lead and spot-position or nil
  local braking=gap~=nil and not p.pal and gap.Magnitude>1 and gap.Magnitude<(b.brakeAt or 0)
-  and (p.body.AssemblyLinearVelocity-b.target.body.AssemblyLinearVelocity):Dot(gap.Unit)>0
+  and (p.body.AssemblyLinearVelocity-drift):Dot(gap.Unit)>0
   and (p.model:GetAttribute("Lift") or 0)>p.stats.lift*.25
  -- A wall inside the look-ahead among the buildings (plan step 2): it eases off the same way.
  braking=braking or b.avoid~=nil and position.Y<270 and not p.pal and (p.model:GetAttribute("Lift") or 0)>p.stats.lift*.25
@@ -870,7 +889,7 @@ function Service:steer(p,b,dt,now)
  -- gun's range (Alan 2026-11-08: players don't know ranges; far planes are easier to hit). Each gun aims at its own lead,
  -- like the player's per-gun lead markers: a fast and a slow gun need different leads.
  local look=p.body.CFrame.LookVector
- local inRing=lead~=nil and (b.target.body.Position-position).Magnitude<RING_STUDS
+ local inRing=lead~=nil and (spot-position).Magnitude<RING_STUDS
  -- Spitball first (a Spitball build flying its trick): only the spitball until SPIT_WANT are stuck, then the other gun;
  -- both after SPIT_SECONDS of trying.
  local spitFirst=b.trick=="spitball" and (b.brakeAt or 0)>0 and b.target and now-(b.spitSince or now)<Tactics.SPIT_SECONDS
@@ -908,13 +927,13 @@ function Service:steer(p,b,dt,now)
 end
 -- Aim tracks the target every frame like a human's hand, but from what the bot saw `lag` seconds ago (a short
 -- hand-eye delay, not the slower decision reaction), then solves where the shot and the target meet. The bot only
--- learns something new while the target is in front of it (its 120 degree view).
+-- learns something new while it sees the target.
 function Service:lead(p,b,now)
  local target=b.target
  if not target or now-(b.lastSeen or 0)>=1.1 or target.model:GetAttribute("State")~="FLYING" then b.samples=nil;return nil end
  if not b.samples or b.samples.target~=target then b.samples={target=target} end
  local samples=b.samples
- if not b.profile.tracks_in_view or p.body.CFrame.LookVector:Dot((target.body.Position-p.body.Position).Unit)>.5 then
+ if self:sees(p,target) then
   table.insert(samples,{at=now,position=target.body.Position,velocity=target.body.AssemblyLinearVelocity})
  end
  if #samples==0 then return nil end
@@ -961,7 +980,8 @@ function Service:step(dt)
    end
   elseif state=="FLYING" then
    -- Through the takeoff ring: start flying from wherever the scripted takeoff left the plane.
-   if b.mode=="launch" then b.heading=p.body.CFrame.LookVector;b.bank=0;b.route={};b.routeAt=-math.huge;b.avoid=nil;b.target=nil;b.duct=nil;b.run=nil;b.mode="patrol";b.nextDecision=0 end
+   b.eye=nil -- (where its camera is: worked out again when it next looks)
+   if b.mode=="launch" then b.heading=p.body.CFrame.LookVector;b.look=nil;b.bank=0;b.route={};b.routeAt=-math.huge;b.avoid=nil;b.target=nil;b.duct=nil;b.run=nil;b.mode="patrol";b.nextDecision=0 end
    if now>=b.nextDecision then b.nextDecision=now+b.reaction;self:decide(p,b,now) end
    self:steer(p,b,dt,now)
   end

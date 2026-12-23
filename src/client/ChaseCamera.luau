@@ -6,17 +6,19 @@ local Deaths = require(script.Parent.PlaneDeaths)
 local Course = require(Root.Shared.TrainingCourse)
 local Air = require(Root.Shared.Airstream)
 local Rules = require(Root.Shared.FlightRules)
+local View = require(Root.Shared.ChaseView)
 local Camera = {}
 
 -- Feel tuning. Position follows a bit slower than rotation so turns read as motion.
-local DISTANCE, HEIGHT, LOOK_AHEAD = 24, 6, 60
+-- (The view's own numbers are ChaseView's: the bots see by them too.)
+local DISTANCE, HEIGHT, LOOK_AHEAD = View.distance, View.height, View.ahead
 -- The Range: a still camera behind and above the plane, tipped down a little, so the plane sits small at the bottom
 -- like the concept (Alan 2026-10-19).
 local RANGE_DISTANCE, RANGE_HEIGHT, RANGE_TILT = 22, 8, math.rad(4)
-local POSITION_RESPONSE, ROTATION_RESPONSE = 9, 16
-local FIRM_RESPONSE = 30 -- the mouse's view: just enough to smooth out a mouse's uneven steps
+local POSITION_RESPONSE, ROTATION_RESPONSE = View.follow, 16
+local FIRM_RESPONSE = View.turn -- the mouse's view: just enough to smooth out a mouse's uneven steps
 local GIVE = math.rad(require(Root.Generated.Gameplay).flight.aim_circle_give_deg)
-local BASE_FOV, MAX_EXTRA_FOV, FOV_RESPONSE = 72, 12, 4
+local BASE_FOV, FOV_RESPONSE = View.fov, 4
 -- Parked at the desk (Alan 2026-12-18, Astra's pick in the real hangar): a little closer and wider than in flight, so
 -- both wall boards, the tool tote and the mechanic's waving wrench fit. `fov` is for 16:9 and wider; a narrower screen
 -- (a tablet) gets a wider lens so it sees the same width of the room.
@@ -110,7 +112,7 @@ function Camera.start(getPlane)
 		local flat = look and Vector3.new(look.X, 0, look.Z)
 		local aim = remains and flat and flat.Magnitude > 0.1 and (flat.Unit - Vector3.yAxis * 0.4).Unit or FlightState.aim or body.CFrame.LookVector
 		local aimUp = not remains and FlightState.aimUp or Vector3.yAxis
-		local focus = remains or body.Position + aimUp * 2
+		local focus = remains or body.Position + aimUp * View.lift
 		local atDesk = plane:GetAttribute("State") == "DESK" and not remains
 		local distance, height = atDesk and DESK.back or DISTANCE, HEIGHT
 		local lens = BASE_FOV
@@ -132,12 +134,11 @@ function Camera.start(getPlane)
 		end
 		-- In a turn the plane flies out from under a view this quick, down to the instruments in a hard loop: half of that
 		-- sideways trail is left out.
-		tuck += ((firm and 0.5 or 0) - tuck) * smooth(POSITION_RESPONSE, dt)
+		tuck += ((firm and View.tuck or 0) - tuck) * smooth(POSITION_RESPONSE, dt)
 		local behind = position + look * distance - up * height - focus
 		-- Pull in when a wall or building sits between the plane and the camera.
 		local offset = position - (behind - look * behind:Dot(look)) * tuck - focus
-		local hit = offset.Magnitude > 0.1 and workspace:Spherecast(focus, 1.5, offset, params)
-		local final = hit and focus + offset.Unit * math.max(2, hit.Distance - 0.5) or focus + offset
+		local final = View.place(focus, offset, params)
 		local health = plane:GetAttribute("Health") or 0
 		if previousLife == plane:GetAttribute("Life") and health < previousHealth then shake = SHAKE_ON_HIT end
 		previousLife, previousHealth = plane:GetAttribute("Life"), health
@@ -150,13 +151,14 @@ function Camera.start(getPlane)
 		local view = CFrame.lookAt(final, focus + look * LOOK_AHEAD, up)
 		if firm then -- (the same tilt down as that, without the sideways part a trailing camera adds in a turn)
 			local back = math.max(distance, (focus - position):Dot(look))
-			view = CFrame.lookAt(final, final + look, up) * CFrame.Angles(-math.atan(height / (LOOK_AHEAD + back)), 0, 0)
+			view = CFrame.lookAt(final, final + look, up) * View.tilt(back)
 		end
 		camera.CFrame = view * jitter
 		-- Wider view and the airstream when faster than cruise (boost, speed power-ups, dives).
 		local cruise = math.max(1, plane:GetAttribute("Speed") or 1)
-		local overspeed = plane:GetAttribute("State") == "FLYING" and math.clamp(body.AssemblyLinearVelocity.Magnitude / cruise - 1, 0, 0.4) / 0.4 or 0
-		fov += (lens + MAX_EXTRA_FOV * overspeed - fov) * smooth(FOV_RESPONSE, dt)
+		local wider = plane:GetAttribute("State") == "FLYING" and View.lens(body.AssemblyLinearVelocity.Magnitude, cruise) - View.fov or 0
+		local overspeed = wider / View.extraFov
+		fov += (lens + wider - fov) * smooth(FOV_RESPONSE, dt)
 		local drift = (os.clock() - foldAt) / 0.9
 		camera.FieldOfView = fov - (drift < 1 and 4 * math.sin(math.pi * drift) or 0)
 		airstream(camera, dt, Air.scale(air, overspeed, plane:GetAttribute("Boosting") == true))

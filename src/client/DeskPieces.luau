@@ -2,7 +2,7 @@
 -- about the runway line while hovering (bob, sway, slight jitter), and the runway light tips blink in a chase from the ring toward the hangar.
 local RunService = game:GetService("RunService")
 
-local InView = require(script.Parent.InView)
+local InView = require(game:GetService("ReplicatedStorage"):WaitForChild("FlyFightPaper").Shared.InView)
 
 local RING_TURNS_PER_SECOND = 0.05
 local HOVER_BOB, HOVER_SWAY, HOVER_JITTER, HOVER_TILT = 1.2, 0.6, 0.15, math.rad(2) -- studs, studs, studs, radians

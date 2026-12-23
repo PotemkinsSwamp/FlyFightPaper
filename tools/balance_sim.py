@@ -35,8 +35,8 @@ WCOLS = 37
 HP, SPEED, PITCH, YAW, LIFTS, BOOSTS, BOOSTF, SHAPE, SIZE, TIER, NG, G0 = range(12)  # G0..: per mount (weapon, group), 4 mounts
 PCOLS = G0 + 8
 # profile row
-(P_LEAD, P_TURN, P_REL, P_ERR, P_STEALN, P_STEALB, P_JUDGE, P_EVCD, P_EVB, P_RE0, P_RE1, P_AIM0, P_AIM1, P_LAG0, P_LAG1, P_TRACK, P_PUR0, P_PUR1,
- P_LIFT, P_FIGHT, P_PULL, P_READ, P_LAGP, P_YOYO, P_EBREAK, P_RAMR, P_RAM, P_E0, P_E1, P_E2, P_E3, P_E4, P_R0, P_R1, P_R2, P_SNIPE, P_HELP) = range(37)
+(P_LEAD, P_TURN, P_REL, P_ERR, P_STEALN, P_STEALB, P_JUDGE, P_EVCD, P_EVB, P_RE0, P_RE1, P_AIM0, P_AIM1, P_LAG0, P_LAG1, P_PUR0, P_PUR1,
+ P_LIFT, P_FIGHT, P_PULL, P_READ, P_LAGP, P_YOYO, P_EBREAK, P_RAMR, P_RAM, P_E0, P_E1, P_E2, P_E3, P_E4, P_R0, P_R1, P_R2, P_SNIPE, P_HELP) = range(36)
 
 
 def weapon_rows():
@@ -64,14 +64,14 @@ PERSON_AIM = (5.5, 11.0)
 
 
 def profile_rows():
-    rows = np.zeros((6, 37))
+    rows = np.zeros((6, 36))
     for i, t in enumerate(TIERS[:4]):
         p = B["profiles"][t]
         e, v = p["evade_moves"], p["reverse_moves"]
         q = B["quirk_chance"][t] / 3 + B["quirk_chance"][t] * B["second_quirk_chance"][t] / 3
         rows[i] = [p["lead_accuracy"], p["turn_factor"], p["trick_reliability"], p["trick_error"], p["steal_notice"], p["steal_bonus"], p["switch_judgment"],
                    p["evade_cooldown_seconds"], p["evade_boost"], *p["reaction_seconds"], *map(math.radians, p["aim_error_deg"]), *p["hand_delay_seconds"],
-                   p.get("tracks_in_view", False), *p["pursuit_seconds"], p["seek_lift_at_fraction"], p["fight_back"], p["pull"], p["read_attacker"], p["lag_pursuit"], p["yo_yo"],
+                   *p["pursuit_seconds"], p["seek_lift_at_fraction"], p["fight_back"], p["pull"], p["read_attacker"], p["lag_pursuit"], p["yo_yo"],
                    p["eraser_break"], B["ram_health_ratio"][t], q, *[e.get(k, 0) for k in ("break_turn", "snake", "barrel_roll", "split_s", "wingover")],
                    *[v.get(k, 0) for k in ("flat_reverse", "wingover", "split_s")], 0, 0]
     # PERSON: flies like a regular bot, never rams on purpose, has the lead ring and the aim help people have (combat.gun_assist_deg:
@@ -186,6 +186,20 @@ def frame(hx, hy, hz):  # right, up of a plane with its nose on h and its wings 
 
 
 @njit(cache=True, fastmath=True)
+def in_view(lx, ly, lz, v, dx, dy, dz):
+    """Is the point d away from the plane in its pilot's camera (shared/ChaseView.luau: 24 back and v / 9 more, 6 + 2 up, tipped
+    down, 72 degrees tall on a 16:9 screen; it looks along l), within the 900 studs a bot notices?"""
+    if dx * dx + dy * dy + dz * dz > 810000: return False
+    rx, ry, rz, ux, uy, uz = frame(lx, ly, lz)
+    back = 24 + v / 9
+    a, u = dx * lx + dy * ly + dz * lz + back, dx * ux + dy * uy + dz * uz - 8
+    tip = math.atan(6 / (60 + back))
+    ahead, high = a * math.cos(tip) - u * math.sin(tip), u * math.cos(tip) + a * math.sin(tip)
+    tall = math.tan(math.radians(36)) * ahead
+    return ahead > 0 and abs(high) < tall and abs(dx * rx + dy * ry + dz * rz) < tall * 16 / 9
+
+
+@njit(cache=True, fastmath=True)
 def travel(w, d):
     v, k = w[SPD], w[DRAG]
     t = d / v
@@ -278,6 +292,7 @@ def match(seed, planes, weapons, prof, cells, seconds, teams, folds, downs, vers
     brake_for, brake_at, blast_at = np.full(n, -1), np.zeros(n), np.full(n, -1.0)
     seen_step, lagging = np.full(n, -1), np.zeros(n, np.bool_)
     lead_of = np.full(n, -1)
+    eyes = np.zeros((n, 3))  # where its camera looks: where it steers
     spit_since = np.full(n, -1.0)
     trick, ram = np.zeros(n, np.int64), np.zeros(n, np.bool_)  # 0 turnfight, 1 dart, 2 spitball
     style = np.zeros((n, 5))  # pursuit, repair at, evade cooldown, crowd, wounded
@@ -326,7 +341,7 @@ def match(seed, planes, weapons, prof, cells, seconds, teams, folds, downs, vers
             pos[i, 0], pos[i, 1], pos[i, 2] = -1125 + 450 * np.random.randint(0, 6), 130, side * 700
             head[i, 0], head[i, 1], head[i, 2] = 0, 0, -side
             bank[i], momentum[i], brake_share[i], born_step[i] = 0, r[SPEED], 1, step
-            for a in range(3): vel[i, a] = head[i, a] * r[SPEED]
+            for a in range(3): vel[i, a], eyes[i, a] = head[i, a] * r[SPEED], head[i, a]
             shielded[i] = now + 3
             target[i], mode[i], next_dec[i], mv_n[i], avenge[i], spit[i], last_seen[i] = -1, PATROL, now, 0, -1, 0, -99
             goal[i, 0], goal[i, 1], goal[i, 2] = U(-700, 700), U(60, 450), U(-500, 500)
@@ -349,6 +364,8 @@ def match(seed, planes, weapons, prof, cells, seconds, teams, folds, downs, vers
             p = prof[int(r[TIER])]
             hx, hy, hz = head[i]
             px, py, pz = pos[i]
+            ex, ey, ez = eyes[i]
+            pace = math.sqrt(vel[i, 0] ** 2 + vel[i, 1] ** 2 + vel[i, 2] ** 2)
             t = target[i]
             if t >= 0 and (not alive[t] or now < shielded[t]): t = target[i] = -1
             if now >= next_dec[i]:
@@ -394,8 +411,7 @@ def match(seed, planes, weapons, prof, cells, seconds, teams, folds, downs, vers
                 seen = False
                 if t >= 0:
                     dx, dy, dz = pos[t, 0] - px, pos[t, 1] - py, pos[t, 2] - pz
-                    d = math.sqrt(dx * dx + dy * dy + dz * dz)
-                    seen = d < 900 and hx * dx + hy * dy + hz * dz > .5 * d
+                    seen = in_view(ex, ey, ez, pace, dx, dy, dz)
                 need = max(r[LIFTS] * p[P_LIFT], min(r[LIFTS] * .7, math.sqrt((abs(px) - 600) ** 2 + (py - 230) ** 2 + pz * pz) / r[SPEED] * 1.4 + 15))
                 if lift[i] < need or (mode[i] == FAN and lift[i] < r[LIFTS] * .45) or spit[i] >= 2:
                     mode[i], target[i] = FAN, -1
@@ -415,7 +431,7 @@ def match(seed, planes, weapons, prof, cells, seconds, teams, folds, downs, vers
                             dx, dy, dz = pos[o, 0] - px, pos[o, 1] - py, pos[o, 2] - pz
                             d = math.sqrt(dx * dx + dy * dy + dz * dz) + 1e-6
                             dot = (hx * dx + hy * dy + hz * dz) / d
-                            if d > 900 or dot < .5: continue
+                            if not in_view(ex, ey, ez, pace, dx, dy, dz): continue
                             crowd = 0
                             for q in range(n): crowd += q != i and alive[q] and target[q] == o
                             score = d + crowd * 300 * style[i, 3] + (1 - dot) * 150 - (style[i, 4] + p[P_STEALB]) * (1 - hp[o] / planes[o, HP])
@@ -431,7 +447,7 @@ def match(seed, planes, weapons, prof, cells, seconds, teams, folds, downs, vers
                             if o == i or o == t or not alive[o] or now < shielded[o] or (teams and o % 2 == i % 2): continue
                             dx, dy, dz = pos[o, 0] - px, pos[o, 1] - py, pos[o, 2] - pz
                             d = math.sqrt(dx * dx + dy * dy + dz * dz)
-                            if d < 500 and hx * dx + hy * dy + hz * dz > .5 * d and hp[o] / planes[o, HP] < best: best, bt = hp[o] / planes[o, HP], o
+                            if d < 500 and in_view(ex, ey, ez, pace, dx, dy, dz) and hp[o] / planes[o, HP] < best: best, bt = hp[o] / planes[o, HP], o
                         if bt >= 0 and best <= .5:
                             cur = hp[t] / planes[t, HP] if seen else 9.0
                             if cur > 8 or (judged[i] and cur > .5) or (not judged[i] and best < cur):
@@ -487,7 +503,7 @@ def match(seed, planes, weapons, prof, cells, seconds, teams, folds, downs, vers
                 if k > born_step[i] and k > born_step[t]:
                     q = k % HIST
                     dx, dy, dz = hist_p[t, q, 0] - hist_p[i, q, 0], hist_p[t, q, 1] - hist_p[i, q, 1], hist_p[t, q, 2] - hist_p[i, q, 2]
-                    if p[P_TRACK] == 0 or hx * dx + hy * dy + hz * dz > .5 * math.sqrt(dx * dx + dy * dy + dz * dz): seen_step[i] = k
+                    if in_view(ex, ey, ez, pace, dx, dy, dz): seen_step[i] = k
                     elif seen_step[i] < 0: seen_step[i] = k
                 k = seen_step[i]
                 has_lead = k >= 0 and step - k < HIST - 20
@@ -522,13 +538,12 @@ def match(seed, planes, weapons, prof, cells, seconds, teams, folds, downs, vers
             turn = max(r[PITCH], r[YAW]) * tf
             gx, gy, gz = goal[i]
             gap = 1e9
-            if t >= 0: gap = math.sqrt((pos[t, 0] - px) ** 2 + (pos[t, 1] - py) ** 2 + (pos[t, 2] - pz) ** 2) + 1e-6
+            if has_lead:
+                ax, ay, az, bx, by, bz = sx + vx * age, sy + vy * age, sz + vz * age, vx, vy, vz
+                gap = math.sqrt((ax - px) ** 2 + (ay - py) ** 2 + (az - pz) ** 2) + 1e-6
             if (mode[i] == CHASE or mode[i] == RAM_) and t >= 0:
-                gx, gy, gz = pos[t]
+                gx, gy, gz = last_known[i]
                 if has_lead:
-                    if p[P_TRACK] > 0:
-                        ax, ay, az, bx, by, bz = sx + vx * age, sy + vy * age, sz + vz * age, vx, vy, vz
-                    else: ax, ay, az, bx, by, bz = pos[t, 0], pos[t, 1], pos[t, 2], vel[t, 0], vel[t, 1], vel[t, 2]
                     if mode[i] == RAM_: gx, gy, gz = ax + bx * .3, ay + by * .3, az + bz * .3
                     else:
                         dx, dy, dz = ax - px, ay - py, az - pz
@@ -584,12 +599,13 @@ def match(seed, planes, weapons, prof, cells, seconds, teams, folds, downs, vers
                 T = min(1.5, max(0.0, -(ox * cx + oy * cy + oz * cz) / cc)) if cc > 1 else 0.0
                 mx, my, mz = ox + cx * T, oy + cy * T, oz + cz * T
                 m = math.sqrt(mx * mx + my * my + mz * mz)
-                if m < 10.3 * (r[SIZE] + planes[o, SIZE]) + 20:
+                if m < 10.3 * (r[SIZE] + planes[o, SIZE]) + 20 and in_view(ex, ey, ez, pace, ox, oy, oz):
                     k = 1 + 3 * (1 - T / 1.5)
                     if m > 1: dx, dy, dz = unit(dx - mx / m * k, dy - my / m * k, dz - mz / m * k)
                     else: dx, dy, dz = unit(dx + rt[i, 0] * k, dy + rt[i, 1] * k, dz + rt[i, 2] * k)
             dx, dy, dz = limit_pitch(dx, dy, dz)
-            closing = t >= 0 and ((vel[i, 0] - vel[t, 0]) * (pos[t, 0] - px) + (vel[i, 1] - vel[t, 1]) * (pos[t, 1] - py) + (vel[i, 2] - vel[t, 2]) * (pos[t, 2] - pz)) > 0
+            eyes[i, 0], eyes[i, 1], eyes[i, 2] = turn_to(hx, hy, hz, dx, dy, dz, math.pi / 2)
+            closing = has_lead and ((vel[i, 0] - vx) * (sx + vx * age - px) + (vel[i, 1] - vy) * (sy + vy * age - py) + (vel[i, 2] - vz) * (sz + vz * age - pz)) > 0
             braking = mode[i] == CHASE and gap < brake_at[i] and closing and lift[i] > r[LIFTS] * .25
             ease = F_EASE * dt
             brake_share[i] += min(ease, max(-ease, (F_BRAKE if braking else 1.0) - brake_share[i]))

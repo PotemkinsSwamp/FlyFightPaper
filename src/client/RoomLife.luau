@@ -12,7 +12,7 @@ local AssetService = game:GetService("AssetService")
 local Root = game:GetService("ReplicatedStorage"):WaitForChild("FlyFightPaper")
 local Trails = require(Root:WaitForChild("Generated"):WaitForChild("Trails")) -- the pencil is the drawing trail's
 local Arm = require(script.Parent.ArmBend)
-local InView = require(script.Parent.InView)
+local InView = require(Root.Shared.InView)
 
 local Life = {}
 local TAU, rad = math.pi * 2, math.rad

@@ -1,5 +1,5 @@
 local Scripts = game.StarterPlayer.StarterPlayerScripts.FlyFightPaper
-local InView = require(Scripts.InView)
+local InView = require(game.ReplicatedStorage.FlyFightPaper.Shared.InView)
 local BoardDetail = require(Scripts.BoardDetail)
 local Suite = require(script.Parent.Parent.fixtures.Suite)
 local Spec = {}

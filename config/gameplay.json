@@ -603,7 +603,6 @@
           2.0
         ],
         "hand_delay_seconds": [0.15, 0.2],
-        "tracks_in_view": true,
         "pursuit_seconds": [
           4,
           9
@@ -642,7 +641,6 @@
           0.06,
           0.1
         ],
-        "tracks_in_view": true,
         "pursuit_seconds": [
           6,
           12

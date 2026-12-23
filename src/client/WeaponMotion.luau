@@ -7,7 +7,7 @@ local Root = game:GetService("ReplicatedStorage"):WaitForChild("FlyFightPaper")
 local Catalog = require(Root.Shared.Catalog).new(require(Root.Generated.Catalog), require(Root.Generated.Gameplay))
 local Deaths = require(script.Parent.PlaneDeaths)
 local Aircraft = require(Root.Shared.Aircraft)
-local InView = require(script.Parent.InView)
+local InView = require(Root.Shared.InView)
 
 local SPIN_TURNS_PER_SECOND = 3
 local HINGE_DEGREES = 40

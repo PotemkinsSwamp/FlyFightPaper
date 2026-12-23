@@ -12,8 +12,18 @@ from a player's plane only if it sees it, after its own `reaction_seconds`, by `
 reaction, at rookies, hit 23 of 83 tries with it, 15 of 79 with the old dodge and 18 of 76 when bots never dodged. Nor is it thin
 planes: 8 studs of slack takes 25% to 32%. They miss wide, because a bot flies as fast as the player and keeps turning. Bots flying
 straight and at 65% speed: 40 of 73 (`.planning/ram-probe/dodge.py`; its rammers are scripted, not people). **To practise:** Dev > Bots >
-**Bots fly straight** (Studio and FFP Test). **Next, not built:**
-[bots see exactly what a player's camera shows](../decisions/2026-12-22-bots-see-what-a-player-sees.md).
+**Bots fly straight** (Studio and FFP Test).
+**Bots see what a player's camera shows (built 2026-12-22, not published, no switch;
+[decision](../decisions/2026-12-22-bots-see-what-a-player-sees.md)):** every use a bot makes of another plane's place asks
+`BotService:sees` first (the picture of `ChaseView`, walls checked from the camera), or comes from what a player is told too (the red
+hit mark, the lock warning). That took away what they knew too much: swerving from planes behind them and through walls (all
+bots, old and new ramming), rookies and regulars following a target they could not see, knowing where the plane they run from
+is, and which vent an unseen plane went up. A lost plane is carried on along its last course. `tests/unit/BotView.spec.luau`
+flies the whole brain twice with an unseen plane in two different places: nothing the bot does may differ (the old brain failed
+25 of its 26). Measured in Studio: the bots' eyes against the game's own camera behind the same 11 bots, 2 studs and 1.6 degrees
+apart in the middle, under 4 and 4 in nine of ten; 0.07 ms more server time a step; bots hunt as much as before (42% against
+43% of the time). In the simulator (`tools/balance_sim.py`, bots only): 56 folds a match, from 61 (real matches: 56), and 1.8
+bots flying into each other, from 1.2.
 **Bots fight back (2026-12-12, [decision](../decisions/2026-12-12-bots-fight-back.md)):** a bot that is shot at rolls
 once per attacker (`fight_back`: Ace 90%, Veteran 75%, Regular 40%, Rookie 15%) to turn on it: the attacker becomes its
 target for one hunt (`pursuit_seconds`), and if it is behind, the bot comes round toward it with one of its reversing
@@ -140,7 +150,8 @@ invulnerable debug bots or target-board practice.
 ## Code
 | File | What it does |
 |---|---|
-| `src/server/BotService.luau` | Bot brain: vision, targets, states, zone play |
+| `src/server/BotService.luau` | Bot brain: vision (`sees`: the one view test), targets, states, zone play. Test: `tests/unit/BotView.spec.luau` |
+| `src/shared/ChaseView.luau` | What the chase camera shows from behind a plane: the numbers the player's camera and the bots' eyes share |
 | `src/shared/AirRoutes.luau` | Flight routes through the room and pathfinding (also the tutorial guide line); on the server also the town map (`buildTown`: low points over the town and points at every hole, built after start, a few ms a frame) |
 | `src/shared/AirMapRules.luau` | Pure route logic: the fastest route over the points (A* with a heap) and holes in a building from a grid of ray hits. Test: `tests/unit/AirMapRules.spec.luau` |
 | `src/shared/BotBuilds.luau` | Bot planes per skill tier |

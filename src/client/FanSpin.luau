@@ -5,7 +5,7 @@
 local RunService = game:GetService("RunService")
 local Root = game:GetService("ReplicatedStorage"):WaitForChild("FlyFightPaper")
 local DuctRules = require(Root.Shared.DuctRules)
-local InView = require(script.Parent.InView)
+local InView = require(Root.Shared.InView)
 local Ducts = require(Root.Generated.Gameplay).world.ducts
 
 local AXIS = CFrame.new(0.477, 0, -2.05)
