@@ -164,6 +164,8 @@ function Spec.run()
 		Telemetry.report(me, "offer", "fold hat", "seen")
 		Telemetry.report(me, "offer", "desk rewards", "tapped")
 		Telemetry.report(me, "offer", "desk invite", "invited")
+		Telemetry.report(me, "offer", "shop bag", "tapped")
+		Telemetry.report(me, "offer", "escape shop", "tapped")
 		Telemetry.report(me, "offer", "mechanic", "seen") -- (the mechanic is a toy in the hangar: only its taps count)
 		Telemetry.report(me, "offer", "claim all", "tapped")
 		Telemetry.report(me, "offer", "claim all", "bought") -- (not one of its steps)
@@ -171,7 +173,7 @@ function Spec.run()
 		local lines = {}
 		for _, r in Telemetry.recent do table.insert(lines, r[1] .. " " .. r[2] .. " " .. r[3]) end
 		assert(table.concat(lines, ";") == "ScreenSeconds 11 Screen - report card;FoldWeapon 1 Step - seen;FoldLook 1 Step - buy now | Kind - trail;"
-			.. "Desk 1 What - desk rewards | Step - tapped;Desk 1 What - desk invite | Step - invited;Missions 1 What - claim all | Step - tapped;Friends 1 Step - invite prompt", table.concat(lines, ";"))
+			.. "Desk 1 What - desk rewards | Step - tapped;Desk 1 What - desk invite | Step - invited;Desk 1 What - shop bag | Step - tapped;Desk 1 What - escape shop | Step - tapped;Missions 1 What - claim all | Step - tapped;Friends 1 Step - invite prompt", table.concat(lines, ";"))
 	end)
 	test("a first match's stamp: FirstMatch when it is made, CameBack on a later day only, with the same three labels", function()
 		table.clear(Telemetry.recent)

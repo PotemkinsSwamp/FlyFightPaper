@@ -40,6 +40,7 @@ local WEEKLY = { w = 23, h = 4.5, x = 5.5, y = -13.9, out = 0.9, size = 88 }
 -- The chest (Astra's beats, .planning/hangar-chest/NOTES.md): one hop is HOP seconds: a rock, an arc up LIFT studs with
 -- the lid bumped open, a landing and a last rock. Two hops, then a rest: every CHEST_EVERY seconds, CHEST_SOON while a
 -- Treasure Map prize waits (the Menu board's chest keeps the same times).
+local BAG = { x = 19, z = -9, turn = -14, size = 96 } -- the shop's bag on the floor: studs right of the plane and toward the mouth, degrees, its word in pixels
 local HOP, LIFT, CHEST_EVERY, CHEST_SOON = 0.65, 0.86, 10, 3
 local ROLL = { { 0, 0 }, { 0.10, -3 }, { 0.15, 0 }, { 0.32, 4 }, { 0.46, -2 }, { 0.49, 0 }, { 0.57, 1.5 }, { 0.65, 0 } } -- seconds, degrees
 local LID = { { 0, 0 }, { 0.15, 0 }, { 0.32, 9 }, { 0.46, 0 }, { 0.65, 0 } }
@@ -563,6 +564,47 @@ local function chest(parent, at, scale, castShadow)
 	return box
 end
 
+-- The shop's door (Alan 2026-12-22: "shouldn't we add buy moments in as many places as we can?"): a brown paper shopping bag, the
+-- starter pack's in the shop, stood open with red tissue in it. Its front faces `at`'s look; `label`: a holder for its paper.
+local function bag(parent, at, castShadow)
+	local V, C, turn, rad = Vector3.new, CFrame.new, CFrame.Angles, math.rad
+	local model = Instance.new("Model")
+	model.Name = "ShopBag"
+	local KRAFT, CREASE, DARK, CORD = Color3.fromRGB(226, 172, 112), Color3.fromRGB(190, 136, 82), Color3.fromRGB(92, 58, 34), Color3.fromRGB(150, 96, 52)
+	local W, H, D, card = 7.4, 7, 4.2, Enum.Material.Plaster
+	local function put(name, size, frame, tint, shape, material)
+		local p = part(model, name, size, at * frame, tint, shape, material)
+		p.CastShadow = castShadow == true
+		return p
+	end
+	local body = put("Paper", V(W, H, D), C(0, H / 2, 0), KRAFT, nil, card)
+	put("Inside", V(W - 0.3, 0.06, D - 0.3), C(0, H + 0.02, 0), DARK)
+	for s = -1, 1, 2 do
+		put("Rim", V(W, 0.8, 0.14), C(0, H + 0.38, s * (D / 2 - 0.07)), KRAFT, nil, card)
+		put("RimSide", V(0.14, 0.8, D - 0.28), C(s * (W / 2 - 0.07), H + 0.38, 0), CREASE, nil, card)
+		put("Crease", V(0.05, H - 0.2, 0.12), C(s * (W / 2 + 0.01), H / 2, 0), CREASE) -- (the fold down each side)
+		-- The cut edge: a row of paper teeth.
+		local teeth = 10
+		for i = 1, teeth do
+			local side = W / teeth
+			put("Tooth", V(side * 0.7071, side * 0.7071, 0.13), C((i - 0.5) * side - W / 2, H + 0.78, s * (D / 2 - 0.07)) * turn(0, 0, rad(45)), KRAFT, nil, card)
+		end
+		-- A twisted cord handle, a half hoop.
+		local steps, across, up = 10, 1.75, 2.5
+		for i = 1, steps do
+			local function on(k) local a = math.pi * k / steps; return V(-across * math.cos(a), H + 0.25 + up * math.sin(a), s * (D / 2 + 0.05)) end
+			local a, b = on(i - 1), on(i)
+			put("Handle", V((b - a).Magnitude + 0.12, 0.3, 0.3), CFrame.lookAt((a + b) / 2, b) * OUT, CORD, Enum.PartType.Cylinder)
+		end
+	end
+	-- Red tissue: crumpled sheets standing up out of it, two reds so the folds show.
+	for i, t in { { -1.9, 0.5, 18, 20 }, { -1.1, -0.3, -9, -14 }, { 0.3, 0.6, 12, 32 }, { 1.4, -0.4, -16, 8 }, { 1.95, 0.4, -24, -18 } } do
+		put("Tissue", V(2.1, 2.1, 0.5), C(t[1], H + 0.75, t[2]) * turn(rad(t[4] * 0.5), rad(t[4]), rad(45 + t[3])), i % 2 == 0 and Color3.fromRGB(232, 58, 48) or RED)
+	end
+	model.WorldPivot, model.Parent = at, parent
+	return model, put("Label", V(6.3, 3.5, 0.05), C(0, H * 0.47, -(D / 2 + 0.06)) * turn(0, 0, rad(2.5)), Color3.new(1, 1, 1))
+end
+
 -- A freestanding die-cut mark. Both layers taper, with a separate round dot
 -- and a thick coloured edge that shows as the mark turns.
 local function bang(parent, at)
@@ -815,7 +857,7 @@ do
 	end
 end
 
--- api.goals(): the goals board was tapped. api.rewards(): the treasure chest was tapped. api.pit(): the mechanic or his sign was tapped. api.name(): the name of the plane on the desk. api.boxes(stat, value): how
+-- api.goals(): the goals board was tapped. api.rewards(): the treasure chest was tapped. api.shop(): the shopping bag was tapped. api.pit(): the mechanic or his sign was tapped. api.name(): the name of the plane on the desk. api.boxes(stat, value): how
 -- many of the Pit stop sheet's five boxes that much Health or Lift fills.
 -- The hangar on the desk named `desk` ("DeskSouth3": a plane's Desk attribute, its pilot's own seat), or nil.
 local hangars = {}
@@ -893,9 +935,9 @@ function HangarWalls.new(playerGui, api)
 		end
 		-- A phone has no pointer: about every 10 s a soft white light passes over each thing you can tap, one after the
 		-- other (Alan 2026-12-18: "a gliding sheen ... maybe like every like 10 seconds"). A shape's light cannot show a
-		-- band moving inside it, so the glide is the light travelling from thing to thing: goals, clipboard, chest, mechanic.
+		-- band moving inside it, so the glide is the light travelling from thing to thing: goals, clipboard, chest, shop bag, mechanic.
 		sheens += 1
-		local turn = (sheens - 1) % 4
+		local turn = (sheens - 1) % 5
 		local pass = game:GetService("TweenService"):Create(light,
 			TweenInfo.new(0.4, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut, 0, true), { FillTransparency = 0.5, OutlineTransparency = 0 })
 		task.spawn(function()
@@ -1210,6 +1252,22 @@ function HangarWalls.new(playerGui, api)
 			end
 		end)
 
+		-- The shop: its bag on the floor under the clipboard, clear of the mechanic, turned to the pilot. In every hangar; it opens
+		-- the shop for whoever is parked here.
+		local bagFeet = floor * Vector3.new(BAG.x, 0, BAG.z)
+		local bagAt = CFrame.lookAt(bagFeet, Vector3.new(eye.X, bagFeet.Y, eye.Z)) * CFrame.Angles(0, math.rad(BAG.turn), 0)
+		local shopBag, label = bag(folder, bagAt, mine)
+		label.Transparency = 1
+		gui, px = paperGui(playerGui, "HangarShopLabel", label, Enum.NormalId.Front, Vector2.new(label.Size.X, label.Size.Y))
+		if not mine then gui.MaxDistance = FAR end
+		table.insert(guis, gui)
+		local tag = frame(gui, "Tag", 0, 0, px.X, px.Y)
+		dress(tag, "row", 2)
+		write(tag, "Words", "Shop", px.X * 0.12, px.Y * 0.1, px.X * 0.76, px.Y * 0.76, BAG.size, Enum.TextXAlignment.Center).TextYAlignment = Enum.TextYAlignment.Center
+		local shopTap, bagPane = tapPane(room, "ShopTap", Vector3.new(9, 11, 0.05), bagAt * CFrame.new(0, 5.2, -2.6), function() return parkedIn == hangar end, api.shop)
+		room.bagPane = bagPane
+		glow({ shopTap }, shopBag, function() return parkedIn == hangar end)
+
 		-- The mechanic: in every hangar. His wave, his shadow and his sign are in your own only ("only yours talks").
 		local guy = Instance.new("Model")
 		guy.Name = "Mechanic"
@@ -1356,6 +1414,11 @@ function HangarWalls.new(playerGui, api)
 	function self.mechanic()
 		local room = parkedIn and rooms[parkedIn]
 		return room and room.pane
+	end
+	-- The clear pane over the shop bag there (a wide plane's launch area stops short of it).
+	function self.bag()
+		local room = parkedIn and rooms[parkedIn]
+		return room and room.bagPane
 	end
 	-- Called by the HUD every 0.1 s with your plane: furnishes the hangar of every pilot who has a plane (one new hangar a
 	-- call, so a full room takes a second), and keeps each one's words current.

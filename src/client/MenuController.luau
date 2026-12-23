@@ -169,7 +169,7 @@ function Menu.start()
   resume=function()if state.under then back() else overlay(false) end end,
   hangar=function()Menu.show("hangar")end,
   boosts=function()Menu.show("boosts")end,
-  shop=function()Menu.show("shop")end,
+  shop=function()Report.offer("escape shop","tapped");Menu.show("shop")end,
   settings=function()Audio.opened("paper");state.screen="settings";render()end,
   feedback=function()Menu.show("feedback")end, -- (in Training's old place, Alan 2026-12-19: Training is on the main menu)
   leave=function()if not Tutorial.quit() then action:FireServer("withdraw",true) end;overlay(false);home()end,
