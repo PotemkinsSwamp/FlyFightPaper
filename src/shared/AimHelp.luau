@@ -38,7 +38,7 @@ function AimHelp.easy(combat, takedowns)
 	return math.clamp((combat.easy_aim_none - takedowns) / (combat.easy_aim_none - combat.easy_aim_full), 0, 1)
 end
 -- The phone guide's numbers for a player with that much of it (`easy`): from the strong guide's down to everybody's.
-local EASED = { "cone_deg", "keep_deg", "follow", "pull_per_s", "pull_max_deg_s", "idle", "away_push" }
+local EASED = { "cone_deg", "keep_deg", "follow", "pull_per_s", "pull_max_deg_s" }
 local eased = {} -- (made once for each strength: this is asked every frame)
 function AimHelp.eased(combat, easy)
 	if easy <= 0 then return combat end
@@ -49,6 +49,7 @@ function AimHelp.eased(combat, easy)
 		for _, name in EASED do
 			numbers["touch_guide_" .. name] += (combat["easy_guide_" .. name] - combat["touch_guide_" .. name]) * easy
 		end
+		numbers.hold_soft, numbers.hold_wrong = 1 + (combat.easy_hold_soft - 1) * easy, 1 + (combat.easy_hold_wrong - 1) * easy
 		mine[easy] = numbers
 	end
 	return mine[easy]
@@ -73,8 +74,7 @@ end
 -- sideways, -1 away); `away`: the thumb is taking the aim off the marker, so nothing holds it back.
 --   It starts within touch_guide_cone_deg and lets go past touch_guide_keep_deg. Only a thumb that steers toward the marker
 --   counts, with a short grace; one at rest gets nothing. After a fold it rests a moment, and the next plane is found by hand.
---   New players (touch_guide_idle over 0, AimHelp.eased): a resting thumb gets that share too, and the guide finds the plane
---   by itself, but never the one just pushed away from (`memory.left`) until the thumb goes back to it.
+--   New players have AimHelp.hold instead.
 function AimHelp.guide(combat, memory, now, plane, gone, angle, range, push, cos, away)
 	if plane ~= memory.plane then
 		if memory.on and gone then memory.restUntil = now + combat.touch_guide_rest_s end
@@ -82,20 +82,47 @@ function AimHelp.guide(combat, memory, now, plane, gone, angle, range, push, cos
 	end
 	if plane == nil or angle > combat.touch_guide_keep_deg or range > combat.touch_assist_max_range_studs then
 		memory.on = nil
-		if plane == memory.left then memory.left = nil end
 		return 0
 	end
 	if away then return 0 end -- (no grace, so leaving is never held back)
 	local near = not memory.on and angle <= combat.touch_guide_cone_deg and now >= (memory.restUntil or 0)
 	if push >= combat.touch_guide_hold_push and cos >= combat.touch_guide_try_cos then
-		memory.tried, memory.left = now, nil
+		memory.tried = now
 		if near then memory.on = now end
-	elseif near and combat.touch_guide_idle > 0 and plane ~= memory.left then
-		memory.on = now
 	end
-	if not memory.on then return 0 end
-	local share = memory.tried and now - memory.tried <= combat.touch_guide_grace_s and 1 or combat.touch_guide_idle
-	return share * math.clamp((now - memory.on) / combat.touch_guide_ease_in_s, 0, 1)
+	if not memory.on or now - memory.tried > combat.touch_guide_grace_s then return 0 end
+	return math.clamp((now - memory.on) / combat.touch_guide_ease_in_s, 0, 1)
+end
+
+-- A new player's guide (Alan 2026-12-23: the one above fought him: "trying to keep it on there, you end up fighting it, and then it falls
+-- off ... it needs to help you stay on it", with "some level of input"; docs/decisions/2026-12-23-easier-aim-that-eases-off.md).
+-- The pilot catches the plane by steering at it; then the game keeps up with it through his mistakes, and the thumb only corrects.
+-- Returns two shares, 0 to 1: how much of the marker's own move to go along with, and how much of the pull onto it (only while the
+-- thumb goes there). It lets go past touch_guide_keep_deg, when its plane is gone, on a hard push away held a moment (`leaving`), and
+-- easy_hold_rest_s after the thumb last moved the aim, so a thumb that rests loses the plane. Arguments as AimHelp.guide's.
+function AimHelp.hold(combat, memory, now, plane, gone, angle, range, push, cos, leaving)
+	if plane ~= memory.plane then
+		if memory.on and gone then memory.restUntil = now + combat.touch_guide_rest_s end
+		memory.plane, memory.on = plane, nil
+	end
+	local moving = push >= combat.touch_guide_hold_push
+	if moving then memory.busy = now end
+	if plane == nil or leaving or angle > combat.touch_guide_keep_deg or range > combat.touch_assist_max_range_studs or not AimHelp.busy(combat, memory, now) then
+		memory.on = nil
+		return 0, 0
+	end
+	local toward = moving and cos >= combat.touch_guide_try_cos
+	if toward and not memory.on and angle <= combat.touch_guide_cone_deg and now >= (memory.restUntil or 0) then memory.on = now end
+	if not memory.on then return 0, 0 end
+	local share = math.clamp((now - memory.on) / combat.touch_guide_ease_in_s, 0, 1)
+	return share, toward and share or 0
+end
+-- Has the thumb moved the aim lately enough for the hold to go on?
+function AimHelp.busy(combat, memory, now) return memory.busy ~= nil and now - memory.busy <= combat.easy_hold_rest_s end
+-- The share of the thumb's turn that is kept while the hold is on: less, so it corrects instead of fighting it, and least the wrong way.
+function AimHelp.soft(combat, memory, wrong)
+	if not memory.on or not combat.hold_soft then return 1 end
+	return if wrong then combat.hold_wrong else combat.hold_soft
 end
 
 -- Which enemy the marker is on this frame, or nil. `planes`: every enemy in the air, { angle = from the aim to where you'd

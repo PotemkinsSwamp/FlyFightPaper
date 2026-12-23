@@ -7,6 +7,7 @@
 | He said | Cause | Now |
 |---|---|---|
 | Phone aim "insanely way too strong ... It aims for them, it drives for them"; auto-fire should be off, for people to switch on | With nobody steering, a new player's shots landed 99% of the time in the chase test: the guide worked with a resting thumb, and auto-fire shot | A resting thumb gets nothing again (7%); a clumsy thumb that steers 45% (20% before, 80% today). Auto-fire off for everybody until switched on |
+| The halfway aim, later that evening: "extremely hard ... you end up fighting with the aim assist" | It let go at every push the wrong way | It keeps up with a caught plane through mistakes ([numbers](../decisions/2026-12-23-easier-aim-that-eases-off.md)) |
 | "why is everything blank? In the hangar ... no reason" | Claude hid the boards' words on a first desk, on purpose | They show; the mechanic's sign says "Good luck, pilot!", because a tap anywhere flies there |
 | Graphics by hand at about half: "couldn't see the walls and everything" | Roblox then draws only 1,500 studs; the room is 2,000 across | The room's uploaded copy, which is drawn whole, stands in (`LightMode`, "short") |
 | "my break got stuck. It just kept saying break" | Held while going down, the brake stayed on for the next plane on the server: the word, and Lift draining twice as fast, no braking | Let go with each new plane |

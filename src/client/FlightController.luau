@@ -198,13 +198,16 @@ function Controller.start(plane)
 			-- blue diamond. The slowdown and the aim guide both work on it.
 			local guideMarker = state.guideGroup == 2 and state.leadPoint2 and 2 or 1
 			local marker = guideMarker == 2 and state.leadPoint2 or state.leadPoint
+			-- A new player's numbers and their own kind of guide (AimHelp.hold: the server's EasyAim, 1 to 0).
+			local ease = Players.LocalPlayer:GetAttribute("EasyAim") or 0
+			local combat = AimHelp.eased(Gameplay.combat, ease)
 			if stick.Magnitude > 0 and marker then
 				local toLead = (marker - workspace.CurrentCamera.CFrame.Position).Unit
 				local function off(frame) return math.deg(math.acos(math.clamp(frame.LookVector:Dot(toLead), -1, 1))) end
 				local angle = off(aimFrame)
 				slowSince = angle < Gameplay.combat.touch_slowdown_cone_deg and (slowSince or os.clock()) or nil
 				local away = off(aimFrame * CFrame.Angles(-stick.Y, -stick.X, 0)) > angle
-				stick *= AimHelp.slowdown(Gameplay.combat, angle, slowSince and os.clock() - slowSince or 0, away)
+				stick *= AimHelp.slowdown(Gameplay.combat, angle, slowSince and os.clock() - slowSince or 0, away) * AimHelp.soft(combat, guide, away)
 			else
 				slowSince = nil
 			end
@@ -234,9 +237,8 @@ function Controller.start(plane)
 			-- the two never fight. The orange ring, or the blue diamond once 2 has been fired, until FIRE is pressed (Alan 2026-12-15, a switch): picking
 			-- by where the nose is grabbed the diamond on the way to the ring whenever it sat between them, and holding 2 to
 			-- pick it left no way to time a one-shot weapon.
-			-- A new player's is far stronger and works with a resting thumb (AimHelp.eased: the server's EasyAim, 1 to 0).
-			local combat = AimHelp.eased(Gameplay.combat, Players.LocalPlayer:GetAttribute("EasyAim") or 0)
-			state.guiding = steering and Touch.active() and Root:GetAttribute("AimGuide") ~= false and not plane:GetAttribute("Pinned")
+			-- (a new player's goes on for a moment after the thumb is lifted)
+			state.guiding = (steering or ease > 0 and guide.on ~= nil and AimHelp.busy(combat, guide, os.clock())) and Touch.active() and Root:GetAttribute("AimGuide") ~= false and not plane:GetAttribute("Pinned")
 			if marker and state.guiding then
 				local key = tostring(state.target) .. guideMarker
 				if combat.touch_hook_on and key ~= markerKey then awaySince = nil end -- (a push away from the last plane isn't one from this one)
@@ -263,7 +265,7 @@ function Controller.start(plane)
 				if awaySince and os.clock() - awaySince >= combat.touch_guide_release_hold_s then
 					guideOffUntil = os.clock() + combat.touch_guide_release_s
 					push = push or { plane = state.target }
-					push.at, state.push, guide.left = os.clock(), push, push.plane
+					push.at, state.push = os.clock(), push
 				else
 					push = nil
 				end
@@ -273,12 +275,18 @@ function Controller.start(plane)
 				-- (it starts from the plane or its ring, whichever the nose is nearer)
 				local near = state.target and state.target.Parent and math.acos(math.clamp(heading:Dot((state.target.Position - body.Position).Unit), -1, 1)) or gap
 				local away = os.clock() < guideOffUntil or thumb.Magnitude >= combat.touch_guide_away_push and cos <= combat.touch_guide_away_cos
-				local strength = AimHelp.guide(combat, guide, os.clock(), state.target, gone, math.deg(math.min(gap, near)), range, thumb.Magnitude, well, away)
+				local strength, pulls
+				if ease > 0 then
+					strength, pulls = AimHelp.hold(combat, guide, os.clock(), state.target, gone, math.deg(math.min(gap, near)), range, thumb.Magnitude, well, os.clock() < guideOffUntil)
+				else
+					strength = AimHelp.guide(combat, guide, os.clock(), state.target, gone, math.deg(math.min(gap, near)), range, thumb.Magnitude, well, away)
+					pulls = strength
+				end
 				if strength > 0 then
 					local goal = heading
 					if sweep > 1e-5 and sweep < math.rad(5) then goal = CFrame.fromAxisAngle(markerWas:Cross(ring).Unit, sweep * combat.touch_guide_follow * strength) * goal end
 					local left = math.acos(math.clamp(goal:Dot(ring), -1, 1))
-					if left > 1e-6 then goal = Rules.turnDirection(goal, ring, AimHelp.pull(combat, left, dt) * strength) end
+					if left > 1e-6 then goal = Rules.turnDirection(goal, ring, AimHelp.pull(combat, left, dt) * pulls) end
 					-- Never faster than the plane can turn: the guide's turn is spent from this frame's turn speed (the autopilot).
 					local turn = math.acos(math.clamp(heading:Dot(goal), -1, 1))
 					local axis = heading:Cross(goal)

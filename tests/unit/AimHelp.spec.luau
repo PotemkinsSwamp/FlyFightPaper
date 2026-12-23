@@ -73,22 +73,25 @@ function Spec.run()
   AimHelp.guide(Combat,m,5,"c",false,1,300,1,1); assert(m.on==5)
   assert(AimHelp.guide(Combat,m,6,nil,false,1,300,1,1)==0 and not m.on)
  end)
- test("a guide that works with a resting thumb (touch_guide_idle, unused today) never grabs the plane just pushed away from",function()
-  local New=table.clone(New) New.touch_guide_idle,New.touch_guide_cone_deg,New.touch_guide_keep_deg=1,25,32
-  local m={} AimHelp.guide(New,m,0,"a",false,20,300,0,-1)
-  assert(AimHelp.guide(New,m,EASE,"a",false,20,300,0,-1)==1)
-  assert(AimHelp.guide(New,m,1,"a",false,5,300,1,-1,true)==0,"pushing away always wins")
-  m.on,m.left=nil,"a"
-  assert(AimHelp.guide(New,m,2,"a",false,5,300,0,-1)==0 and AimHelp.guide(New,m,3,"a",false,5,300,0,-1)==0,"not the one just left")
-  assert(AimHelp.guide(New,m,3,"b",false,5,300,0,-1)==0 and AimHelp.guide(New,m,3.01+EASE,"b",false,5,300,0,-1)==1,"another one is fine")
-  m={left="a",plane="a"} AimHelp.guide(New,m,4,"a",false,5,300,1,1); assert(AimHelp.guide(New,m,4.01+EASE,"a",false,5,300,1,1)==1,"steered back to")
-  m={left="a",plane="a"} AimHelp.guide(New,m,5,"a",false,40,300,0,-1); assert(m.left==nil,"or found again")
+ test("a new player's hold: caught by steering at the plane, kept through a wrong push, lost a second after the thumb stops or on leaving",function()
+  local m={}
+  assert(AimHelp.hold(New,m,0,"a",false,5,300,0,-1)==0 and AimHelp.hold(New,m,.1,"a",false,5,300,1,-1)==0 and AimHelp.hold(New,m,.2,"a",false,20,300,1,1)==0,"not by resting, pushing away or from far off")
+  AimHelp.hold(New,m,1,"a",false,15,300,1,1); local follow,pull=AimHelp.hold(New,m,1+EASE,"a",false,5,300,1,1); assert(follow>.99 and pull>.99)
+  assert(math.abs(AimHelp.soft(New,m,false)-Combat.easy_hold_soft)<1e-9 and math.abs(AimHelp.soft(New,m,true)-Combat.easy_hold_wrong)<1e-9)
+  follow,pull=AimHelp.hold(New,m,2,"a",false,20,300,1,-1); assert(follow==1 and pull==0,"the wrong way: it keeps up, and pulls no more")
+  local rest=Combat.easy_hold_rest_s
+  assert(AimHelp.hold(New,m,2+rest*.9,"a",false,5,300,0,-1)==1 and AimHelp.hold(New,m,2+rest*1.1,"a",false,5,300,0,-1)==0,"a resting thumb")
+  assert(AimHelp.soft(New,m,true)==1,"full thumb again")
+  AimHelp.hold(New,m,5,"a",false,5,300,1,1); assert(AimHelp.hold(New,m,5+EASE,"a",false,5,300,1,1,true)==0,"leaving")
+  AimHelp.hold(New,m,6,"a",false,5,300,1,1); assert(AimHelp.hold(New,m,6.5,"b",true,5,300,1,1)==0 and AimHelp.hold(New,m,6.5+Combat.touch_guide_rest_s*.9,"b",false,5,300,1,1)==0,"after a fold it rests")
+  AimHelp.hold(New,m,8,"b",false,5,300,1,1); assert(AimHelp.hold(New,m,8.5,"b",false,Combat.easy_guide_keep_deg+1,300,1,1)==0,"too far off")
  end)
  test("the easier aim eases off evenly with takedowns, down to everybody's guide",function()
   local full,none=Combat.easy_aim_full,Combat.easy_aim_none
   assert(AimHelp.easy(Combat,0)==1 and AimHelp.easy(Combat,full)==1 and AimHelp.easy(Combat,none)==0 and AimHelp.easy(Combat,999)==0)
   assert(math.abs(AimHelp.easy(Combat,(full+none)/2)-.5)<1e-9)
-  assert(AimHelp.eased(Combat,0)==Combat and New.touch_guide_cone_deg==Combat.easy_guide_cone_deg and New.touch_guide_idle==0)
+  assert(AimHelp.eased(Combat,0)==Combat and New.touch_guide_cone_deg==Combat.easy_guide_cone_deg )
+  assert(AimHelp.eased(Combat,.001).hold_soft>.99,"the thumb is its own again at the end")
   local half=AimHelp.eased(Combat,.5); assert(math.abs(half.touch_guide_cone_deg-(Combat.easy_guide_cone_deg+Combat.touch_guide_cone_deg)/2)<1e-9)
   assert(half.touch_gun_assist_deg==Combat.touch_gun_assist_deg,"the shots' bend stays")
  end)
@@ -149,6 +152,7 @@ function Spec.run()
    local wish=(late-aim)*pilot.gain+wob -- deg/s the hand asks for
    if swapAt and (late-aim).Magnitude>2 then wish=(late-aim).Unit*pilot.top end
    if wish.Magnitude>pilot.top then wish=wish.Unit*pilot.top end
+   if pilot.taps and t>3 and t%1.5>pilot.taps or pilot.rest and t>pilot.rest then wish=Vector2.zero end -- (small touches; steers, then rests)
    if breakAway and not breakAt and t>20 and (ring-nose).Magnitude<1.5 then breakAt=t end
    if breakAt then
     if (ring-nose).Magnitude>KEEP then return t-breakAt end
@@ -164,6 +168,7 @@ function Spec.run()
     local turn,follow=AimHelp.mouse(Combat,pilot.easy,math.rad(toAim.Magnitude),math.rad(toAim.Magnitude),math.rad(wish.Magnitude)*dt,wish.Unit:Dot(toAim.Unit),math.rad(sweep.Magnitude))
     aim+=toAim.Unit*math.deg(turn)+(sweep.Magnitude>1e-9 and sweep.Unit*math.deg(follow) or Vector2.zero)
    end
+   if Rules==New then wish*=AimHelp.soft(New,held,wish:Dot(ring-aim)<0) end
    aim+=wish*dt
    local gap,spent=ring-nose,0
    if guided and gap.Magnitude>1e-6 then
@@ -173,16 +178,17 @@ function Spec.run()
     awaySince=push>=Combat.touch_guide_release_push and cos<=Combat.touch_guide_away_cos and (awaySince or t) or nil
     if awaySince and t-awaySince>=Combat.touch_guide_release_hold_s then
      offUntil=t+Combat.touch_guide_release_s
-     holding=holding or {plane=marked}; holding.at=t; pushed=holding; held.left=marked; held.on=nil
+     holding=holding or {plane=marked}; holding.at=t; pushed=holding; held.on=nil
     else holding=nil end
     local away=push>=Rules.touch_guide_away_push and cos<=Combat.touch_guide_away_cos
-    if t>=offUntil and not away then
+    if Rules==New or t>=offUntil and not away then
      local course=gap+(was and (ring-was)/dt or Vector2.zero)*Combat.touch_guide_ahead_s
      local well=push>1e-3 and course.Magnitude>1e-6 and wish.Unit:Dot(course.Unit) or -1
-     local s=AimHelp.guide(Rules,held,t,marked,false,gap.Magnitude,300,push,well)
+     local s,pulls=AimHelp.hold(New,held,t,marked,false,gap.Magnitude,300,push,well,t<offUntil)
+     if Rules~=New then s=AimHelp.guide(Rules,held,t,marked,false,gap.Magnitude,300,push,well); pulls=s end
      local move=(was and (ring-was)*Rules.touch_guide_follow*s or Vector2.zero) -- the follow: the marker's own move
      local left=ring-(nose+move)
-     if left.Magnitude>1e-6 then move+=left.Unit*math.deg(AimHelp.pull(Rules,math.rad(left.Magnitude),dt))*s end
+     if left.Magnitude>1e-6 then move+=left.Unit*math.deg(AimHelp.pull(Rules,math.rad(left.Magnitude),dt))*pulls end
      if move.Magnitude>TURN*dt then move=move.Unit*TURN*dt end
      spent=move.Magnitude
      nose+=move; aim+=move
@@ -210,25 +216,28 @@ function Spec.run()
   assert(n1<=n0+.001,"a still thumb gets no help")
   assert(s1>=c1*1.4,"steering well should pay")
  end)
- -- (Alan 2026-12-23, after the strong one: "you're not even playing ... it aims for you and shoots for you"; "a balance between what we had before and what we have now")
- test("a new player's guide: a resting thumb gets nothing, a clumsy one that steers about twice everybody's, and a mouse a little",function()
+ -- (Alan 2026-12-23: one that worked by itself was "way too strong", "you're not even playing"; one that dropped every wrong push was
+ -- "extremely hard", "you end up fighting with the aim assist". So: it stays with a thumb that works, however clumsy, and leaves one that rests.)
+ test("a new player's guide: nothing for a thumb that rests, much for one that works, and a mouse gets a little",function()
+  local top=Flight.touch_stick_deg_per_s
+  local pilots={still={delay=.2,gain=0,wobble=0},rests={delay=.2,gain=8,wobble=15,rest=5},touches={delay=.25,gain=6,wobble=20,taps=.5},
+   overcorrects={delay=.45,gain=6,wobble=35},clumsy={delay=.35,gain=4,wobble=45},good={delay=.2,gain=8,wobble=15}}
+  local on={}
   Rules=New
-  local still={delay=.2,gain=0,wobble=0,top=Flight.touch_stick_deg_per_s,touch=true}
-  local clumsy={delay=.35,gain=4,wobble=45,top=Flight.touch_stick_deg_per_s,touch=true}
-  local n,c=average(still,true),average(clumsy,true)
+  for name,pilot in pilots do pilot.top,pilot.touch=top,true; on[name]=average(pilot,true) end
   Rules=Combat
-  local n0,c0=average(still,false),average(clumsy,true)
   local hand={delay=.25,gain=6,wobble=30,top=400}
   local m0=average(hand,false); hand.easy=1; local m1=average(hand,false)
-  print(string.format("Easy aim chase, shots landing: still thumb %d%%, clumsy thumb %d%%, new mouse %d%% -> %d%%",n*100,c*100,m0*100,m1*100))
-  assert(n<=n0+.001 and c>=c0*1.8 and c<=.55 and m1>m0 and m1<m0*2.5)
+  local said=string.format("still %d%%, steers then rests %d%%, small touches %d%%, overcorrects %d%%, clumsy %d%%, good %d%%, new mouse %d%% -> %d%%",on.still*100,on.rests*100,on.touches*100,on.overcorrects*100,on.clumsy*100,on.good*100,m0*100,m1*100)
+  print("Easy aim chase, shots landing: "..said)
+  assert(on.still<.1 and on.rests<.25 and on.touches>.6 and on.overcorrects>.55 and on.clumsy>.55 and on.good>.8 and on.good<.95 and m1>m0 and m1<m0*2.5,said)
  end)
  test("a pilot pushing hard away from the plane gets away about as fast as with no guide: never a lock",function()
   local thumb={delay=.2,gain=8,wobble=15,top=Flight.touch_stick_deg_per_s,touch=true}
   for _,rules in {Combat,New} do for _,push in {1,Combat.touch_guide_release_push} do
    Rules=rules
    local bare,helped=chase(thumb,false,7,push),chase(thumb,true,7,push)
-   assert(type(bare)=="number" and type(helped)=="number" and helped<=bare+.05,"push "..push..": "..tostring(bare).." vs "..tostring(helped))
+   assert(type(bare)=="number" and type(helped)=="number" and helped<=bare+(rules==New and .6 or .05),"push "..push..": "..tostring(bare).." vs "..tostring(helped))
   end end
   Rules=Combat
  end)

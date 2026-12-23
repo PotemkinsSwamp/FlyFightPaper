@@ -20,6 +20,21 @@ Alan on a phone: "Right now, you're not even playing. You just fly around and th
 | Clumsy thumb | 20% | 80% | 45% |
 | Good thumb | 57% | 99% | 73% |
 
+## Changed again the same evening: the game keeps up with the plane, the pilot aims
+Alan, on the halfway one: "extremely hard ... harder than not having it assist", "you end up fighting with the aim assist ... it needs to help you stay on it", with "some level of input". It had helped only while the
+thumb pointed the right way, so each overcorrection dropped the plane. Now `AimHelp.hold` ([how it works](../systems/menus-and-hud.md)), not yet felt by Alan. The last column above is the halfway one; auto-fire stays off.
+
+| Chase test, shots that land | The strong one | Halfway | Now |
+|---|---:|---:|---:|
+| Never steers | 99% | 7% | 7% |
+| Steers 5 s, then rests | 99% | 11% | 17% |
+| A small touch every 1.5 s | 99% | 41% | 75% |
+| Overcorrects | 89% | 51% | 61% |
+| Clumsy | 80% | 45% | 64% |
+| Good | 99% | 73% | 88% |
+
+Experienced players' guide is unchanged. If it feels good, the same idea may suit them too: Alan's call.
+
 ## Why
 56 of 138 first-timers on a touch screen never hit a plane, with today's help on. Alan: "to Roblox players, easy is fun." Kept at full strength for good,
 a skilled thumb would be on target far more than a mouse (86% against 21% in the chase test).
