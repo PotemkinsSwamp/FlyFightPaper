@@ -90,6 +90,7 @@ One evening's count, so small differences mean nothing. Why a game grew is not p
 - **Not shown yet: that they stay longer.** 36% to 42% can be luck. At the same hours (13:00 to 16:00) it is 33% of 36 before and 51% of 47 now; that gap comes from luck about 1 time in 10.
 - **Why the middle column looks best (likely, not proven):** Alan's paid Earnaldo testers started that same evening; 12 of the 45 newcomers between 21:00 and midnight played 10 minutes or more, against 5 of 119 before. The records can't tell a paid tester from anyone else.
 - **Where they leave now:** on 2441, 27 of 91 go between 1 min 30 s and 3 minutes, about half at the desk and half in the air, 15 of them after a takedown. So the next question is what happens after the first win, not before it.
+- **At 102 players on 2441 (16:15) the same picture:** 44% at 3 minutes (likely 35 to 54%), 63% with a takedown.
 - Roblox's own charts still end at 2026-12-22, before these updates. Highly engaged players: 17 of the 100 (13:00).
 
 That is $1,996. If steps 1 to 3 don't move the 3-minute number, steps 4 to 6 are not spent. Four first matches had come in on 2428 by 21:52: too few to say.
