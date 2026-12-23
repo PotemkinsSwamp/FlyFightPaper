@@ -125,7 +125,7 @@ Then: his phone and playtest notes, then the page pictures from the real game. N
     - **The Dragon skin made again,** "since Opus 5.6 came out". Not said yet: what about today's Dragon he wants changed. He had more ideas that slipped his mind; ask.
 36. **Hits you can feel, a quick launch, planes that right themselves (Alan, 2026-12-22, talked through; not built).** Every rule and his words: [the plan](HITS-AND-UPRIGHT-PLAN.md). After the easier beginner bots are live;
     the order is Claude's proposal, one or two to a publish so the new players' numbers show which one helped:
-    - **a. Quick launch after going down:** two buttons, Launch (Space) or hangar, in every room. With it, one presets pop-up for new players, shown once.
+    - **a. Quick launch after going down:** two buttons, Launch (Space) or hangar, in every room. With it, one presets pop-up for new players, shown once, and the three presets painted in Common skins.
     - **b. The hit:** that weapon's shot landing, then paper tearing; a red X; phones buzz, with a switch. The Pellet first; he picks the sounds by ear.
     - **c. Staying upright:** half a second upside down rolls the plane level, loops left alone, a switch in Settings; he sets the feel in FFP Test.
     - **d. Paper bites:** one for every tenth of health, at random spots. The starter plane first as a sample; the cut pieces are new uploads, his go first.

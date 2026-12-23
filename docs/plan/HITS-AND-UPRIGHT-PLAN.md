@@ -99,7 +99,7 @@ more clean that kind of just made them aware that the presets exist, where to fi
 - **Tap a plane and you fly it.** Launch (Space) and Hangar stay under the sheet and work at once, an X closes it: it never holds anybody up. Taps in the first moment don't count (a thumb is still on the stick).
 - It does the job of the mechanic's call: a player gets one or the other, whichever comes first, never both.
 
-**The presets look new (Claude's proposal, not ruled on):** each of the three comes painted in a Common skin we already have, the Fighter in Flame Decal. Today the Fighter looks exactly like the starter, while 72% of the bots
+**The presets look new (Alan, 2026-12-22: "Yes, all three"):** each of the three comes painted in a Common skin we already have, the Fighter in Flame Decal. Today the Fighter looks exactly like the starter, while 72% of the bots
 in beginner rooms wear a skin. It only paints the preset: the player doesn't own the skin (2,800 Paper or 49 Robux) and can't put it on their own builds; a skin of theirs still goes over it (`looks.worn`, `class:fighter`).
 No upload. Its price: three of the 16 Commons feel a little less special.
 
@@ -113,7 +113,7 @@ Published one or two at a time, so the new players' numbers can say which one he
 
 ## Still to settle with Alan
 1. The sounds themselves: three licensed picks of the landing and the tear, to hear in a real fight.
-2. A look of its own for the Fighter.
+2. Which Common skins the Striker and the Scout wear (the Fighter: Flame Decal).
 
 "Stable flying" is taken as answered by section 2 (Alan, 2026-12-22: "everything else we kind of addressed already"), unless the tester says otherwise: a choppy phone or the wobble after a scrape would fit too.
 
