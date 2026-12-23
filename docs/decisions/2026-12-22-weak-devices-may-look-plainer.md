@@ -38,6 +38,10 @@ more smooth to fly at the same time. So that's what we're going to do next."
 ## Found while planning (2026-12-22, night)
 - **At Roblox's lowest level most of the town and the walls are not drawn at all** ([three levels, one spot](../../.planning/roblox-graphics-levels.jpg); the public
   game's place in Studio, Edit, five spots): 8 to 75 draw calls there, 173 to 360 at level 3, 540 to 952 at 21. Whether weak phones sit that low is not known; draw calls in the record would tell.
+- **Why it vanishes, and the way round it** (measured in Studio, Edit, with test pieces): Roblox draws a thing only if its nearest edge is within 500 studs of the camera at level 1, 800 at
+  2, 1,000 at 3, 1,500 at 4 to 10, over 4,000 at 21; planes too. One merged piece counts as one thing: a wall 2,400 studs away was still drawn at level 1, because the near edge of its piece was
+  within 500. A `MeshPart` is at most 2,048 studs long; a `SpecialMesh` scaled up was drawn from 4,000 studs away.
+- **What is behind the camera already costs no drawing** (0 triangles at every level in the same test), nor does what a building hides. Only our own scripts still work there.
 - **A likely cause, not proven: the processor.** Alan's PC spends 5 to 7 ms on an ordinary frame, mostly processor work spread over many small jobs
   ([where a frame goes](../research/WHERE-A-FRAME-GOES-2026-12-21.md)). A phone about 4 times slower would run at about 38, one 6 to 8 times slower at about 24: what the records show.
 - **Two versions can't be compared by the hour they were played.** First-match phones: middle 45 on 2414 (48 people), 28 on 2428 (20). But 2414 itself had 25 at 14:00 to 16:00 and 59 at 16:00 to
@@ -45,8 +49,10 @@ more smooth to fly at the same time. So that's what we're going to do next."
 
 ## The plan (offered 2026-12-22, waits for Alan's yes)
 1. **Nose:** a Dev button with today's 8 and the quicker 12, 16 and 20 a second (about 155, 110, 90 and 80 ms behind, worked out); he picks by feel. Turn speed stays; bots keep 8.
-2. **Light mode, picked by the game** for a device under 45 frames a second in its first seconds of flying (41 of 72 phones, 17 of 48 tablets, 2 of 26 PCs so far), one step at a time: decoration
-   stands still; other planes' trails and moving skin parts get simple; the smallest town pieces go. Planes, shots, markers and buildings stay. Side by side to Alan before it ships.
+2. **Light mode, picked by the game** for a device under 45 frames a second in its first seconds of flying (41 of 72 phones, 17 of 48 tablets, 2 of 26 PCs so far), one step at a time: our own
+   graphics setting goes to Low; decoration stands still; other planes' trails and moving skin parts get simple; and the town and walls are swapped for **one light copy**. Alan, the same night: "we
+   need the light mode to keep the buildings and walls", "low resolution versions", "preserve frames but also the structure and look of the world". The copy: the same shapes, merged into a few
+   pieces, windows and small things painted on; the real pieces stay unseen for crashes. A sample of one block and the walls to Alan first, beside the real one; it needs an upload, his go.
 3. **The record** keeps the frame rate before and after each step, draw calls and the graphics card's time. For the first days a coin decides which slow devices get light mode.
 
 Pages it touches: [performance](../systems/performance.md), [flight](../systems/flight.md). Back to [decisions](README.md)
