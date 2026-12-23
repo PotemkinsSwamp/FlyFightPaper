@@ -62,6 +62,8 @@ grow in difficulty, possibly ... so that the rooms don't feel so empty, we have 
 6. **Quick launch after going down** (Alan 2026-12-22, being talked through, not built): two buttons, Launch or hangar ([hits and upright plan](HITS-AND-UPRIGHT-PLAN.md#3-quick-launch-after-going-down)).
 
 ## A first reward that comes sooner (agreed 2026-12-23, on the backlog, not built)
+**Built 2026-12-23, not published** ([how it works](../systems/tutorial.md)).
+
 **From:** a player's comment, "add some interesting rewards". Alan: "I feel like we already have interesting rewards."
 
 | First matches ever, version 2414 on (167 players) | |

@@ -15,7 +15,10 @@ never stuck: 20 s without a desk and the menu shows after all).
   flies. The wall boards and the mechanic's sign are blank, and the Menu button, the plate under the plane, Invite friends and the match strip are hidden.
 - **In the air, one line at a time** (`MatchTips`): how to steer, then "Hold left click to shoot." (phones: "Hold FIRE to shoot."), then "Enemy planes are
   this way!" when none has been on screen for 4 s. Everything else waits for a first takedown. The goal note says "Take a plane down", then "Finish the match".
-- **After the match, one thing at a time:** the report card, the welcome chest, "What next?" (gone if the next round has started), and at the next desk the
+- **The first takedown earns the welcome chest** (Alan 2026-12-23, built the same day, [why](../plan/BEGINNER-WINS-PLAN.md)): the next time they are down it flies in
+  where Launch would be, over their desk (`QuickLaunch` asks `Quick.instead`, `MenuController`); Wear puts its skin straight on the plane they fly, with no "on which loadout?" in a
+  first match (`WearPicker`).
+- **After the match, one thing at a time:** the report card, the welcome chest if no takedown brought it sooner, "What next?" (gone if the next round has started), and at the next desk the
   mechanic's call: the screen dims but for a round light on him, "Click me to see your plane.", then Presets, Fighter and Fly this, with **Skip** bottom
   left. It is offered in a save's first three matches (saved as `tipMechanic`). The tally marks' help note waits for the second match.
 - **At the first main menu:** the beta's welcome. The Gift Calendar comes the next day.

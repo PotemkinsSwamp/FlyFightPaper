@@ -34,6 +34,7 @@ local RewardNotice=require(script.Parent.RewardNotice)
 local ChestsScreen=require(script.Parent.ChestsScreen)
 local HangarChests=require(script.Parent.HangarChests)
 local WelcomeChest=require(script.Parent.WelcomeChest)
+local Quick=require(script.Parent.QuickLaunch)
 local BetaWelcome=require(script.Parent.BetaWelcome)
 local BeginnerMatch=require(script.Parent.BeginnerMatch)
 local Menu={}
@@ -417,7 +418,7 @@ render=function()
   end
   render() -- screens skip the redraw themselves when nothing they show changed
  end)
- -- The first match's report card has been read (RoundEnd sets CardRead): the welcome chest, then "What next?".
+ -- The first match's report card has been read (RoundEnd sets CardRead): the welcome chest if no takedown earned it sooner, then "What next?".
  -- "What next?" (WhatNext): Learn more is the Pause menu's Training, Main menu its Leave. Also the dev menu's button.
  -- Main menu leaves the match (the Pause menu's Leave); Learn more does that, then opens the Training board as the main
  -- menu's own strip does (Alan 2026-12-05).
@@ -426,18 +427,33 @@ render=function()
   return WhatNext.show({hold=function(on) Root:SetAttribute("OverlayOpen",on);action:FireServer("overlay",on) end,
    learn=function() leave();Loading.town(function()Tutorial.choose(function()overlay(false)end)end) end, menu=leave})
  end
- -- The welcome chest (WelcomeChest; PROGRESS-EVERY-DAY-PLAN item 1): a first visit's first match ends with it in the
- -- Gift Calendar's place, once the server has given it (ProfileService welcomeChest, at the match's end); the calendar
- -- then counts day 1 from the next visit. Yields until it's over; false if no chest came. Also the dev menu's button
- -- (always: the moment even without a chest).
+ -- The welcome chest (WelcomeChest; PROGRESS-EVERY-DAY-PLAN item 1): a new player's first takedown earns it (Alan
+ -- 2026-12-23) and it flies in the next time they are down, over their desk, so its skin goes on the plane before they fly
+ -- again; no takedown: at the end of the first match, in the Gift Calendar's place. The server gives it (ProfileService
+ -- welcomeChest); the calendar then counts day 1 from the next visit. Yields until it's over; false if no chest came.
+ -- Also the dev menu's button (always: the moment even without a chest).
+ local function ready() local p=state.profile;return p and p.lessons and p.lessons.welcomeChest and p.chests and p.chests.stock.paper>=1 end
+ local flying,flown=false,false -- the moment is up; it has been, this visit
  function Menu.welcome(always)
-  local function ready() local p=state.profile;return p and p.lessons and p.lessons.welcomeChest and p.chests and p.chests.stock.paper>=1 end
+  if (flying or flown) and not always then return false end
   local deadline=os.clock()+(always and 3.5 or 8) -- (the profile comes every 3 s)
   while not ready() and os.clock()<deadline do task.wait(0.5) end
   if not ready() and not always then return false end
-  state.giftAsked=Clock.now()//86400
+  state.giftAsked,flying,flown=Clock.now()//86400,true,true
   WelcomeChest.play({hold=function(on) Root:SetAttribute("OverlayOpen",on);action:FireServer("overlay",on) end,
    open=function() local wallet=state.profile and state.profile.chests;if wallet then action:FireServer("openChest",{chest="paper",opened=wallet.opened,source="earned"}) end end})
+  flying=false
+  return true
+ end
+ -- Down, in a first match, with the chest earned: it comes in Launch's place, once the desk is there.
+ Quick.instead=function()
+  if flown or not FirstVisit.firstMatch or not ready() then return false end
+  task.spawn(function()
+   local function desk() local plane=workspace.Planes:FindFirstChild(tostring(player.UserId));return plane and plane:GetAttribute("State")=="DESK" end
+   local late=os.clock()+4
+   while not desk() and os.clock()<late do task.wait() end
+   if desk() and player:GetAttribute("InMatch") and not Root:GetAttribute("WinnersMoment") then Menu.welcome() end
+  end)
   return true
  end
  workspace:GetAttributeChangedSignal("DevBetaWelcome"):Connect(function() if workspace:GetAttribute("DevBetaWelcome") then BetaWelcome.show(gui.Parent,state.profile,render) end end)
@@ -453,7 +469,7 @@ render=function()
    if player:GetAttribute("InMatch") then Menu.welcome() end -- (the calendar waits for the next visit)
    -- Then "What next?" (piece 7) once the report card has gone (Alan 2026-12-05: "after the report card goes away";
    -- RoundEnd's WinnersMoment lasts while it's up) and the gift is put away.
-   while (state.overlay or Root:GetAttribute("WinnersMoment")) and player:GetAttribute("InMatch") do task.wait(0.3) end
+   while (flying or state.overlay or Root:GetAttribute("WinnersMoment")) and player:GetAttribute("InMatch") do task.wait(0.3) end
    if player:GetAttribute("InMatch") then Menu.whatNext() end
    FirstVisit.after=nil
   end)

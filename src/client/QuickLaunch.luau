@@ -27,6 +27,8 @@ local PLATE, CHARCOAL = 313 / 90, Color3.fromRGB(58, 54, 52) -- the tags: the fo
 local Quick = {}
 Quick.busy = function() return false end -- the fold cam sets it: a buy note or a card is open over it
 
+Quick.instead = function() return false end -- MenuController: something comes in their place this once (the welcome chest)
+
 local player = Players.LocalPlayer
 local function first() return player:GetAttribute("NewPilot") == true end
 -- The row's width and height in 1080p sizes, for this screen.
@@ -51,6 +53,7 @@ function Quick.start(getPlane)
 	local pop = Instance.new("UIScale")
 	pop.Parent = row
 
+	local offered -- the plane `instead` was asked about
 	local since, pressed, asked -- when the buttons came up; the plane a press was for, and when
 	local function press(name)
 		if not since or os.clock() - since < DEAF then return end
@@ -102,6 +105,14 @@ function Quick.start(getPlane)
 		if not on then
 			if since then since, gui.Enabled = nil, false end
 			return
+		end
+		if offered ~= plane then
+			offered = plane
+			if Quick.instead() then
+				pressed, asked = plane, math.huge -- (no buttons this time: the desk comes at once, under it)
+				action:FireServer("hangar")
+				return
+			end
 		end
 		if not since then since = os.clock(); draw() end
 		local u = math.clamp((os.clock() - since) / POP, 0, 1) - 1

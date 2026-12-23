@@ -712,7 +712,7 @@ function Spec.run()
  end)
  test("first minutes count only first-time steps: 1-6 before any finished match, 7 and 8 after the first",function()
   local step=Runtime.firstMinutesStep
-  assert(step(1,0)=="Joined" and step(5,0)=="First fold" and step(6,0)=="First match finished" and step(7,1)=="Second match finished" and step(8,1)=="Opened the welcome chest")
+  assert(step(1,0)=="Joined" and step(5,0)=="First fold" and step(6,0)=="First match finished" and step(7,1)=="Second match finished" and step(8,1)=="Opened the welcome chest" and step(8,0)==step(8,1))
   assert(step(1,1)==nil and step(3,4)==nil and step(6,1)==nil and step(7,0)==nil and step(7,2)==nil and step(8,2)==nil and step(9,1)==nil and step(1,nil)==nil)
  end)
  return result

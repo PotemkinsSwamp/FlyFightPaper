@@ -35,10 +35,13 @@ function WearPicker.show(item, profile, wear)
 	local builds = profile and profile.presets
 	if not builds then return end
 	local n = #builds
+	-- A first match (Alan 2026-12-23: reading comes later), or one loadout: nothing to ask, it goes on the plane they fly.
+	local selected = math.clamp(Players.LocalPlayer:GetAttribute("SelectedPreset") or 1, 1, n)
+	if n == 1 or Players.LocalPlayer:GetAttribute("NewPilot") then wear({ "loadout" .. selected }); return end
 	local left = (W - n * CARD - (n - 1) * GAP) / 2
 	local buttonY = TOP + PHOTO + 8 + PLATE + 30
 	local note = PartBuyNote.sheet(buttonY + 104 + 64, "Wear " .. item.name .. " on...")
-	local ticked = { [math.clamp(Players.LocalPlayer:GetAttribute("SelectedPreset") or 1, 1, n)] = true }
+	local ticked = { [selected] = true }
 	local confirm
 	local function show()
 		local any = next(ticked) ~= nil

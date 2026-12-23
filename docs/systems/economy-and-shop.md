@@ -75,7 +75,8 @@ Buying with Paper pays for an immediate opening. A Robux purchase delivers an un
 ## Where it stands (2026-11-18; daily gift screens 2026-12-02; earning halved 2026-12-05; products on Roblox 2026-12-06)
 **Welcome chest (built 2026-12-07, [plan](../plan/PROGRESS-EVERY-DAY-PLAN.md) item 1; made bigger the same day on
 Alan's look at a film, "all kind of small"; OK'd by Alan in Studio the same day; the banner is a Studio-only local
-picture until his go to upload it).** Every new save gets one Paper skin chest at the end of its first match ever
+picture until his go to upload it).** Every new save gets one Paper skin chest at its first takedown (since 2026-12-23, `Runtime:combatDeath`; it flies in the
+next time they are down: [the new first minute](tutorial.md)), or with none at the end of its first match ever
 (`ProfileService` `welcomeChest`, `economy.json welcome_chest`; saved as the `welcomeChest` lesson; a save already past
 its first match when this came in is only marked). On a first visit's first match, over the game once the report card
 is read and before "What next?" (the Gift Calendar's old place; `MenuController` `Menu.welcome`; the calendar then shows
@@ -502,8 +503,7 @@ conversion and profitability require first-party evidence and actual receipts/co
 charts fill about a day after the first event; bots never count):
 - **A new player's first minutes** (Alan 2026-11-30): the onboarding funnel, Creator Dashboard > the game > Analytics >
   Funnels. Steps: 1 Joined, 2 Classroom loaded, 3 Pressed Play, 4 Took off, 5 First fold, 6 First match finished,
-  7 Second match finished, 8 Opened the welcome chest (any earned chest opened after the first match and before the
-  second: the welcome chest, or an invited player's friend chest). Only first-time milestones count (a player with a finished match never counts in steps
+  7 Second match finished, 8 Opened the welcome chest (any earned chest opened before the second match ends; since 2026-12-23 in the first match too: the welcome chest, or an invited player's friend chest). Only first-time milestones count (a player with a finished match never counts in steps
   1-5); the tutorial room never counts. The drop between two steps shows where new players quit (1 to 2 is the
   loading screen). Step numbers never change meaning: a new step goes on the end.
 - **TutorialStarted** (custom event, field `Lesson - flight` etc.): a player with no finished match starts a lesson.

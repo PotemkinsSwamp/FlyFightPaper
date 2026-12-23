@@ -435,6 +435,9 @@ function Runtime:combatDeath(victim,cause,killer,assists,history,damage,total,fi
   -- A player's first fold ever pays a Paper gift once (ProfileService firstFoldGift; the stamp is FirstFold's).
   local profile=not folder.practice and not self:tutorialRoom() and self.profiles:view(folder.player)
   if profile and not profile.lessons.firstFold then self:reward(folder.player.UserId,"firstfold:"..folder.player.UserId,{kind="firstFoldGift"}) end
+  -- And a new player's welcome chest (Alan 2026-12-23): their first takedown earns it, and it flies in the next time they
+  -- are down (QuickLaunch, MenuController). No takedown: at the end of the match (queueSettlement, the same reward id).
+  if profile and not profile.lessons.welcomeChest and profile.statistics.matches==0 then self:reward(folder.player.UserId,"welcome:"..folder.player.UserId,{kind="welcomeChest"}) end
  end
  for _,id in ipairs(assists) do self:gearCount(self.flight.byId[id],lastWeapon(id),"assists",1) end
  return bounty
@@ -1245,13 +1248,13 @@ function Runtime:tutorialRoom()
 end
 -- A new player's first minutes (Alan 2026-11-30; the release analysis's "count the first minutes"): Roblox's onboarding
 -- funnel, Creator Dashboard > Analytics > Funnels. Only first-time milestones count: steps 1-5 before any finished
--- match, 6 and 7 as the first and second matches finish, 8 an earned chest opened between them (the welcome chest:
+-- match, 6 and 7 as the first and second matches finish, 8 an earned chest opened before the second one ends (the welcome chest:
 -- HangarService). Step numbers never change meaning: a new step goes on the end. Never in a tutorial room.
 -- ponytail: step 8 counts an invited player's friend chest too; a welcome flag on openChest if that ever matters.
 local FIRST_MINUTES={"Joined","Classroom loaded","Pressed Play","Took off","First fold","First match finished","Second match finished","Opened the welcome chest"}
 local MATCHES_BEFORE={0,0,0,0,0,0,1,1}
 function Runtime.firstMinutesStep(step,matches)
- return matches~=nil and matches==MATCHES_BEFORE[step] and FIRST_MINUTES[step] or nil
+ return matches~=nil and (matches==MATCHES_BEFORE[step] or step==8 and matches==0) and FIRST_MINUTES[step] or nil
 end
 function Runtime:firstMinutes(player,step,matches)
  local profile=matches==nil and self.profiles:view(player)
@@ -1708,7 +1711,8 @@ function Runtime:queueSettlement()
     if row.qualified then self:reward(row.userId,r.id..":invite:"..row.key,{kind="inviteGift"})
     else self.giftWaiting=self.giftWaiting or {};self.giftWaiting[row.key]=true end
    end
-   -- Every new player's first chest (ProfileService welcomeChest), after their first match ever; WelcomeChest flies it in.
+   -- Every new player's first chest (ProfileService welcomeChest), after their first match ever if no takedown
+   -- earned it sooner (combatDeath); WelcomeChest flies it in.
    if profile and not profile.lessons.welcomeChest then self:reward(row.userId,"welcome:"..row.userId,{kind="welcomeChest"}) end
    if finalPaper>0 or row.finalXP>0 then self:reward(row.userId,r.id..":bonus:"..row.key,{kind="finalBonus",finalPaper=finalPaper,finalXP=row.finalXP},r.endedAt,function(input)
     rewards[row.key]={paper=wanted+finalPaper*input.multipliers.paper,xp=row.finalXP*input.multipliers.xp,missed=input.multipliers.paper==1 and finalPaper or 0}
