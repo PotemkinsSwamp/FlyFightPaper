@@ -149,6 +149,15 @@ function Spec.run()
   assert(not follows(under,Vector3.xAxis*100,1),"it flew on level")
   assert(not follows(under+Vector3.new(300,0,0),Vector3.yAxis*100,1),"no vent there")
  end)
+ test("Dev's Cardboard bots: every skill flies the Cardboard Gunship, and only while it is on",function()
+  local was=Root:GetAttribute("DevCardboard")
+  for _,tier in {"rookie","regular","experienced","ace"} do for k=1,3 do
+   Root:SetAttribute("DevCardboard",true);local on=Bots.deal(tier,k)
+   Root:SetAttribute("DevCardboard",nil);local off=Bots.deal(tier,k)
+   Root:SetAttribute("DevCardboard",was)
+   assert(on.body=="body_heavy" and catalog:validateLoadout(on,nil,50) and off.body==require(Root.Shared.BotBuilds).pick(tier,k).body,tier)
+  end end
+ end)
  walls:Destroy()
  for _,model in made do model:Destroy() end
  return result

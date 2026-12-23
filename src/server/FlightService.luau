@@ -199,7 +199,7 @@ function Service:add(player,options)
  if player then p.skin,p.trail,p.lookKey=options.skin~="" and options.skin or nil,options.trail~="" and options.trail or nil,options.lookKey
   local dev=Run:IsStudio() and typeof(player)=="Instance" and player:GetAttribute("DevSkin") -- the Studio "Dev: skin" button (HangarService "devSkin"; test players are tables)
   if type(dev)=="string" then p.skin=dev~="" and dev or nil end
- else p.skin,p.trail=Looks.botLooks(p.tier,function(n) return math.random(n) end) end
+ elseif not options.plain then p.skin,p.trail=Looks.botLooks(p.tier,function(n) return math.random(n) end) end
  if not player then p.level,p.prestige=Ranks.botLevel(p.tier,tonumber(id:match("%d+$")) or #id) end -- the same bot keeps its rank (shared/Ranks)
  self.records[id]=self.records[id] or self:newRecord(p)
  self.pilots[key]=p;self.byId[id]=p;self:build(p)

@@ -1,12 +1,14 @@
 """When was First Fold last saved, and which version is published? Read-only (Open Cloud, the ROBLOX_API key; never printed).
 
     python tools/place_versions.py        the newest saves and the newest published version, in this PC's time
+                                         (another game: its place id after it; FFP Test is 134748327517583)
 """
 from datetime import datetime
 from pathlib import Path
+import sys
 import requests
 
-PLACE = 132768925825316
+PLACE = int(sys.argv[1]) if len(sys.argv) > 1 else 132768925825316
 env = (Path(__file__).resolve().parents[1] / ".env").read_text().splitlines()
 key = next(line.partition("=")[2].strip().strip("\"'") for line in env if line.startswith("ROBLOX_API"))
 versions, token = [], ""

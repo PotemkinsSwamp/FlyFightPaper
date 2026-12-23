@@ -227,13 +227,22 @@ function Service:showMix()
  for _,p in pairs(self.flight.pilots) do if p.kind=="bot" and not p.foeOf and n[p.tier] then n[p.tier]+=1 end end
  Root:SetAttribute("DevBotMix",string.format("room %.1f: %d R, %d Reg, %d Vet, %d Ace",self:room(),n.rookie,n.regular,n.experienced,n.ace))
 end
+-- A bot's plane: one of its skill's builds. With Dev > Bots > "Cardboard bots" (Studio and FFP Test, Alan 2026-12-22: big
+-- targets, to test ramming) every bot of any skill flies the Cardboard Tank, with no skin or trail over it (`plain`).
+local function cardboard() return testing and Root:GetAttribute("DevCardboard")==true end
+function Service.deal(tier,k)
+ if cardboard() then
+  for i,build in ipairs(Builds.TIERS.experienced) do if build.loadout.body=="body_heavy" then return Builds.pick("experienced",i) end end
+ end
+ return Builds.pick(tier,k)
+end
 -- A bot coming back after a fold takes a fresh skill from the room as it is now, with that skill's builds.
 function Service:redeal(p)
  if p.foeOf or p.drill or p.pal or self.mixed[p.id] or (Run:IsStudio() and workspace:GetAttribute("DevBotTier")) then return end
  local room,beginners=self:room()
  local tier=Rating.botTier(room,math.random(),beginners)
  if tier~=p.tier then
-  p.tier=tier;p.loadout,p.loadoutName=Builds.pick(tier,math.random(1,1000))
+  p.tier=tier;p.loadout,p.loadoutName=Service.deal(tier,math.random(1,1000))
   p.level,p.prestige=Ranks.botLevel(tier,tonumber(p.id:match("%d+$")) or #p.id) -- its badge matches its new skill
  end
  task.defer(function() self:showMix() end)
@@ -251,9 +260,9 @@ function Service:fill()
  if self.flight.mixedBots then
   while count<seats do
    local k=self.mixedCount;self.mixedCount+=1
-   local tier=MIXED_SKILLS[k%3+1];local loadout,build=Builds.pick(tier,k//3+1)
+   local tier=MIXED_SKILLS[k%3+1];local loadout,build=Service.deal(tier,k//3+1)
    self.mixed["bot-mix:"..k]=k
-   if not self.flight:add(nil,{id="bot-mix:"..k,name="Mix "..(k+1),tier=tier,loadout=loadout,loadoutName=build,tally=true}) then break end
+   if not self.flight:add(nil,{id="bot-mix:"..k,name="Mix "..(k+1),tier=tier,loadout=loadout,loadoutName=build,tally=true,plain=cardboard()}) then break end
    count+=1
   end
   return
@@ -283,12 +292,12 @@ function Service:fill()
    self.devPicks[tier]=(self.devPicks[tier] or Random.new():NextInteger(0,#Builds.TIERS[tier]-1))+1
    pick=self.devPicks[tier]
   end
-  local loadout,build=Builds.pick(tier,pick)
+  local loadout,build=Service.deal(tier,pick)
   -- Studio only: DevBotBuilds (JSON, {name=,loadout=} each) hands the bots these planes in turn, so a weapon test can
   -- differ in the guns alone (tools/weapon_test.py).
   local test=dev and workspace:GetAttribute("DevBotBuilds")
   if test then test=game:GetService("HttpService"):JSONDecode(test);test=test[self.serial%#test+1];loadout,build=test.loadout,test.name end
-  local p=self.flight:add(nil,{id=row.actorKey,name=row.displayName,tier=tier,loadout=loadout,loadoutName=build,tally=true})
+  local p=self.flight:add(nil,{id=row.actorKey,name=row.displayName,tier=tier,loadout=loadout,loadoutName=build,tally=true,plain=cardboard()})
   if not p then break end
   count+=1
  end

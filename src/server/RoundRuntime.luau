@@ -133,10 +133,9 @@ function Runtime.new(flight,combat,bots,profiles,commerce)
    local now=player:GetAttribute("DevPilotLevel")
    player:SetAttribute("DevPilotLevel",now==nil and 1 or now==1 and 2.5 or now==2.5 and 4 or nil)
    local profile=self.profiles:view(player);if profile then self:pilotRating(player,profile) end
-   for _,other in pairs(table.clone(self.flight.pilots)) do
-    if other.kind=="bot" and not other.foeOf then self.flight:remove(other,"vacancy");self.bots.brains[other.id]=nil end
-   end
-   self.bots:fill()
+   self:dealBotsAgain()
+  elseif action=="devCardboard" and testing and player:GetAttribute("Dev")==true then -- (BotService.deal)
+   Root:SetAttribute("DevCardboard",not Root:GetAttribute("DevCardboard") or nil);self:dealBotsAgain()
   elseif action=="devMark" and testing and player:GetAttribute("Dev")==true then
    self:devMark(player,value)
   elseif action=="devLose" and testing and player:GetAttribute("Dev")==true then
@@ -951,6 +950,12 @@ end
 -- Studio only: the nearest enemy bot is flown at you from ahead ("front"), your right ("side") or behind, so that the two
 -- meet on your screen: it aims past where the server has you by as long as your plane and its own are late there.
 local RAM_LATE=.33 -- seconds, both together, plus the player's ping (measured 2026-12-22: .38 at 50 ms, .44 at 110)
+function Runtime:dealBotsAgain() -- the Dev menu: every bot out, and new ones in their seats
+ for _,other in pairs(table.clone(self.flight.pilots)) do
+  if other.kind=="bot" and not other.foeOf then self.flight:remove(other,"vacancy");self.bots.brains[other.id]=nil end
+ end
+ self.bots:fill()
+end
 function Runtime:devRamBot(player,from)
  local me=self.flight.pilots[player];local bot,best
  if not me or me.devRam or me.model:GetAttribute("State")~="FLYING" then return end
