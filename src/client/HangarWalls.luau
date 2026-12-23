@@ -40,10 +40,9 @@ local WEEKLY = { w = 23, h = 4.5, x = 5.5, y = -13.9, out = 0.9, size = 88 }
 -- The chest (Astra's beats, .planning/hangar-chest/NOTES.md): one hop is HOP seconds: a rock, an arc up LIFT studs with
 -- the lid bumped open, a landing and a last rock. Two hops, then a rest: every CHEST_EVERY seconds, CHEST_SOON while a
 -- Treasure Map prize waits (the Menu board's chest keeps the same times).
--- The shop's bag (Alan 2026-12-23: on the left, where the toolbox was): studs right of the plane and toward the mouth, degrees,
--- its size, its word in pixels. Out of it comes a plane in one of this week's deals, `wide` studs across, `up` over the rim: every
--- `every` seconds the bag hops, the plane shoots out in a burst of paper, turns there until `down`, and dives back in.
-local BAG = { x = -31.5, z = -41, turn = 0, scale = 1.95, size = 118, wide = 15, up = 11, every = 8, down = 6.7 }
+-- The shop's stall (Alan 2026-12-23: on the left, where the toolbox was, "just can't be too big"): studs right of the plane and toward
+-- the mouth, degrees, its size, its word in pixels. Every `every` seconds its big plane flies out, and turns for home at `back`.
+local STALL = { x = -31, z = -43, turn = 0, scale = 1.65, size = 72, every = 9, back = 3.4 }
 local HOP, LIFT, CHEST_EVERY, CHEST_SOON = 0.65, 0.86, 10, 3
 local ROLL = { { 0, 0 }, { 0.10, -3 }, { 0.15, 0 }, { 0.32, 4 }, { 0.46, -2 }, { 0.49, 0 }, { 0.57, 1.5 }, { 0.65, 0 } } -- seconds, degrees
 local LID = { { 0, 0 }, { 0.15, 0 }, { 0.32, 9 }, { 0.46, 0 }, { 0.65, 0 } }
@@ -252,7 +251,7 @@ do
 		-- and the moving back plate's inside face is at -33.37 on the 95-stud sleeve.
 		local angle, startZ, endZ, tailZ = rad(3.25), 6, 48.4, -33.15
 		local innerX, height, thickness, tailHeight = 41.55, 30.1, 0.68, 20
-		-- From the still desk view the left board comes first, with the shop's bag beyond it.
+		-- From the still desk view the left board comes first, with the shop's stall beyond it.
 		local boardY, goalsZ, loadoutZ = 16.15, 25.2, 32.65
 		local skirting, batten, rail = 2.32, 1.12, 1.64
 		local benchZ, benchDepth, posterY = -6, 5.4, 14.4
@@ -567,53 +566,75 @@ local function chest(parent, at, scale, castShadow)
 	return box
 end
 
--- The shop's door (Alan 2026-12-22: "shouldn't we add buy moments in as many places as we can?"; 2026-12-23: "more style ...
--- needs to pop more"): a purple striped paper bag, brimming with bright tissue, a gold "Shop!" across it. Its front faces
--- `at`'s look; `label`: a holder for its paper.
+-- The shop's door (Alan 2026-12-22: "shouldn't we add buy moments in as many places as we can?"; his pick 2026-12-23, after a bag he
+-- found ugly: a market stall like a lemonade stand, built to .planning/shop-thing/stall.png). Its front faces `at`'s look. Returns
+-- it, its counter's front (for the printed plane), the sign (for its word) and the turntable.
 local CONFETTI = { Color3.fromRGB(255, 203, 52), Color3.fromRGB(7, 199, 247), Color3.fromRGB(255, 82, 140), Color3.fromRGB(90, 215, 80), Color3.fromRGB(255, 140, 20) }
-local function bag(parent, at, castShadow)
+local function stall(parent, at, castShadow)
 	local V, C, turn, rad = Vector3.new, CFrame.new, CFrame.Angles, math.rad
 	local model = Instance.new("Model")
-	model.Name = "ShopBag"
-	local PAPER, STRIPE, FOLD, DARK, CORD = Color3.fromRGB(150, 52, 224), Color3.fromRGB(206, 130, 255), Color3.fromRGB(110, 34, 172), Color3.fromRGB(52, 20, 84), Color3.fromRGB(255, 196, 40)
-	local W, H, D, card = 7.4, 7, 4.2, Enum.Material.Plaster
+	model.Name = "ShopStall"
+	local card, round = Enum.Material.SmoothPlastic, Enum.PartType.Cylinder -- (Plaster came out a fifth darker than the picture, its yellow greenish)
+	local PAINT, EDGE, SEAM = Color3.fromRGB(255, 172, 30), Color3.fromRGB(255, 186, 44), Color3.fromRGB(178, 104, 8)
+	local AWNING, CREAM, DEEP = Color3.fromRGB(240, 52, 44), Color3.fromRGB(255, 238, 212), Color3.fromRGB(176, 28, 26)
+	local UP = turn(0, 0, rad(90)) -- (a cylinder standing up)
 	local function put(name, size, frame, tint, shape, material)
 		local p = part(model, name, size, at * frame, tint, shape, material)
 		p.CastShadow = castShadow == true
 		return p
 	end
-	put("Paper", V(W, H, D), C(0, H / 2, 0), PAPER, nil, card)
-	put("Inside", V(W - 0.3, 0.06, D - 0.3), C(0, H + 0.02, 0), DARK)
+	-- The counter: a planked box between four posts, under a thick top.
+	local counter = put("Counter", V(9.6, 3, 4), C(0, 1.5, 0), PAINT, nil, card)
+	for _, y in { 1.05, 2.05 } do put("Seam", V(9.62, 0.06, 4.02), C(0, y, 0), SEAM) end
+	for x = -1, 1, 2 do for z = -1, 1, 2 do put("Post", V(1, 3, 1), C(x * 4.55, 1.5, z * 1.75), EDGE, nil, card) end end
+	put("Top", V(10.9, 0.6, 5), C(0, 3.3, 0), EDGE, nil, card)
+	-- The back and the two crayons that hold the awning.
+	put("Back", V(10, 9.4, 0.2), C(0, 8.3, 2.2), Color3.fromRGB(196, 138, 78), nil, card)
 	for s = -1, 1, 2 do
-		put("Rim", V(W, 0.8, 0.14), C(0, H + 0.38, s * (D / 2 - 0.07)), PAPER, nil, card)
-		put("RimSide", V(0.14, 0.8, D - 0.28), C(s * (W / 2 - 0.07), H + 0.38, 0), FOLD, nil, card)
-		put("Crease", V(0.05, H - 0.2, 0.12), C(s * (W / 2 + 0.01), H / 2, 0), FOLD) -- (the fold down each side)
-		-- Printed stripes, foot to rim, and the cut edge: a row of paper teeth in the same colours.
-		for i = -1, 1 do put("Stripe", V(W / 7, H + 0.78, 0.04), C(i * W * 2 / 7, (H + 0.78) / 2, s * (D / 2 + 0.01)), STRIPE, nil, card) end
-		put("StripeSide", V(0.04, H + 0.78, D / 4), C(s * (W / 2 + 0.01), (H + 0.78) / 2, -D / 4), STRIPE, nil, card)
-		local teeth = 7
-		for i = 1, teeth do
-			local side = W / teeth
-			put("Tooth", V(side * 0.7071, side * 0.7071, 0.13), C((i - 0.5) * side - W / 2, H + 0.78, s * (D / 2 - 0.07)) * turn(0, 0, rad(45)), i % 2 == 0 and STRIPE or PAPER, nil, card)
-		end
-		-- A twisted cord handle, a half hoop.
-		local steps, across, up = 10, 1.75, 2.5
-		for i = 1, steps do
-			local function on(k) local a = math.pi * k / steps; return V(-across * math.cos(a), H + 0.25 + up * math.sin(a), s * (D / 2 + 0.05)) end
-			local a, b = on(i - 1), on(i)
-			put("Handle", V((b - a).Magnitude + 0.12, 0.34, 0.34), CFrame.lookAt((a + b) / 2, b) * OUT, CORD, Enum.PartType.Cylinder)
-		end
+		local wax = s > 0 and Color3.fromRGB(70, 136, 220) or Color3.fromRGB(255, 190, 34)
+		local band = s > 0 and Color3.fromRGB(20, 48, 112) or Color3.fromRGB(214, 40, 30)
+		local function ring(name, y, tall, across, tint) put(name, V(tall, across, across), C(s * 4.55, y, -1.3) * UP, tint or wax, round) end
+		ring("Crayon", 6.9, 6.6, 1.1)
+		for _, y in { 4.4, 4.95, 8.9, 9.45 } do ring("CrayonBand", y, 0.3, 1.14, band) end
+		for k, across in { 0.95, 0.78, 0.6, 0.42 } do ring("CrayonTip", 10.2 + k * 0.32 - 0.16, 0.34, across, wax:Lerp(Color3.new(0, 0, 0), 0.12)) end
 	end
-	-- Tissue: crumpled sheets standing up out of it.
-	for i, t in { { -2.3, 0.5, 18, 20 }, { -1.3, -0.4, -9, -14 }, { 0.2, 0.7, 12, 32 }, { 1.2, -0.5, -16, 8 }, { 2.2, 0.4, -24, -18 } } do
-		put("Tissue", V(2.2, 2.2, 0.4), C(t[1], H + 0.95, t[2]) * turn(rad(t[4] * 0.5), rad(t[4]), rad(45 + t[3])), CONFETTI[i])
+	-- The awning: a gabled roof in seven stripes, each ending in a round scallop.
+	local EAVE, RIDGE, DEEPNESS, WIDE = 12.6, 14.9, 3.3, 11.2
+	local run, stripe = math.sqrt((RIDGE - EAVE) ^ 2 + DEEPNESS ^ 2) + 0.1, WIDE / 7
+	for i = 1, 7 do
+		local x, tint = (i - 4) * stripe, i % 2 == 1 and AWNING or CREAM
+		for s = -1, 1, 2 do
+			put("Awning", V(stripe, 0.3, run), CFrame.lookAt(V(x, (EAVE + RIDGE) / 2, s * DEEPNESS / 2), V(x, EAVE, s * DEEPNESS)), tint, nil, card)
+		end
+		put("Valance", V(stripe, 0.75, 0.26), C(x, EAVE - 0.3, -DEEPNESS), tint, nil, card)
+		put("Scallop", V(0.26, stripe, stripe), C(x, EAVE - 0.65, -DEEPNESS) * OUT, tint, round, card)
 	end
-	local label = put("Label", V(7.9, 3.7, 0.05), C(0, H * 0.46, -(D / 2 + 0.1)) * turn(0, 0, rad(4)), Color3.new(1, 1, 1))
+	for s = -1, 1, 2 do
+		put("Gable", V(0.2, RIDGE - EAVE, DEEPNESS), C(s * (WIDE / 2 - 0.2), (EAVE + RIDGE) / 2, -DEEPNESS / 2), DEEP, Enum.PartType.Wedge, card)
+		put("Gable", V(0.2, RIDGE - EAVE, DEEPNESS), C(s * (WIDE / 2 - 0.2), (EAVE + RIDGE) / 2, DEEPNESS / 2) * turn(0, math.pi, 0), DEEP, Enum.PartType.Wedge, card)
+		put("Eave", V(0.3, 0.3, DEEPNESS * 2), C(s * (WIDE / 2 - 0.15), EAVE - 0.1, 0), AWNING, nil, card)
+	end
+	-- The lamp over the turntable.
+	put("LampStem", V(3.4, 0.16, 0.16), C(0, 10.7, -0.6) * UP, DEEP, round)
+	for k, across in { 0.7, 1.2, 1.7, 2 } do put("LampShade", V(0.22, across, across), C(0, 9.1 - (k - 1) * 0.2, -0.6) * UP, Color3.fromRGB(122, 116, 108), round) end
+	local bulb = put("Bulb", V(0.16, 1.7, 1.7), C(0, 8.34, -0.6) * UP, Color3.fromRGB(255, 226, 150), round, Enum.Material.Neon)
+	if castShadow then
+		local light = Instance.new("SpotLight")
+		light.Face, light.Angle, light.Range, light.Brightness, light.Color, light.Parent = Enum.NormalId.Left, 120, 9, 4, Color3.fromRGB(255, 214, 140), bulb
+		-- A soft warm light on its front, so it stands out in the room.
+		local spot, warm = Instance.new("Attachment"), Instance.new("PointLight")
+		spot.CFrame, spot.Parent = C(0, 6.5, -9), counter
+		warm.Range, warm.Brightness, warm.Color, warm.Parent = 20, 0.45, Color3.fromRGB(255, 226, 180), spot
+	end
+	local plate = put("Turntable", V(0.45, 5.4, 5.4), C(0, 3.82, -0.7) * UP, Color3.fromRGB(44, 92, 168), round, card)
+	put("Turntable", V(0.1, 4.9, 4.9), C(0, 4.08, -0.7) * UP, Color3.fromRGB(150, 170, 196), round, card)
+	put("Stem", V(0.7, 0.7, 0.7), C(0, 4.4, -0.7) * UP, PaperUI.INK, round)
+	local sign = put("Sign", V(7.2, 2.9, 0.16), C(0, 10.4, -DEEPNESS + 0.35), Color3.fromRGB(255, 232, 196), nil, card)
 	model.WorldPivot, model.Parent = at, parent
-	return model, label
+	return model, counter, sign
 end
--- A plane out of this week's deals (Deals), `wide` studs across, for the shop bag: its middle is its Root. Waits while its
--- skin goes on; nil if it couldn't. (As HangarStage makes its own: a whole-shape skin goes on again once it has its size.)
+-- A plane in a skin, `wide` studs across: its middle is its Root. Waits while its skin goes on; nil if it couldn't. (As
+-- HangarStage makes its own: a whole-shape skin goes on again once it has its size.)
 local function dealPlane(parent, at, skin, wide)
 	local Looks = require(Scripts.PlaneLooks)
 	local catalog = require(Root.Shared.Catalog).new(require(Root.Generated.Catalog), Gameplay)
@@ -631,88 +652,117 @@ local function dealPlane(parent, at, skin, wide)
 	return model
 end
 
--- The bag's show while `parked()` (your own hangar only). None on a first visit's desk (it has one thing to do there); with the
--- plainer picture on (LightMode) the bag hops and bursts, with no plane to load. A phone loads one of the deals, not three.
-local function showDeals(folder, model, at, parked)
-	local rim, hover = 7.8 * BAG.scale, (7.8 + BAG.up / BAG.scale) * BAG.scale
-	local planes, asked, turn = {}, false, 0
-	local function load()
-		asked = true
+-- What stands in the stall is what the shop's Featured page shows (Alan 2026-12-23: "it should be synced with the featured items in
+-- the shop"): its big one on the turntable, the two beside it on strings (Deals.shown, the shop's own order). Each is its printed
+-- card (`print(name, id, wide)`: a part) until its plane has its skin on; a trail, and everything with the plainer picture on
+-- (LightMode), stays a card. While `parked()` in your own hangar the big one turns, and every STALL.every seconds it flies out over
+-- the counter in a burst of paper, turns once in front of you and lands again. A first visit's desk (one thing to do there) has the
+-- cards and no flying.
+local function showFeatured(folder, model, at, parked, owns, print)
+	local S = STALL.scale
+	local slots = {
+		{ home = CFrame.new(0, 5.5 * S, -0.7 * S), wide = 5.9 * S, card = 4.6 * S },
+		{ top = Vector3.new(2.65, 11.2, -0.3) * S, long = 3 * S, wide = 3.7 * S, card = 2.9 * S, yaw = -62 },
+		{ top = Vector3.new(-2.65, 11.2, -0.3) * S, long = 3 * S, wide = 3.7 * S, card = 2.9 * S, yaw = -48 },
+	}
+	for i, slot in slots do
+		if slot.top then slot.string = part(folder, "String", Vector3.new(slot.long, 0.12, 0.12), at, Color3.fromRGB(250, 244, 230), Enum.PartType.Cylinder) end
+		slot.phase = i * 2.1
+	end
+	local bits = {}
+	for i = 1, 14 do
+		local size = 0.6 + (i % 3) * 0.22
+		local bit = part(folder, "Confetti", Vector3.new(size, size, 0.06), at, CONFETTI[i % #CONFETTI + 1])
+		bit.Transparency = 1
+		local a = i * 2.4
+		bits[i] = { part = bit, out = Vector3.new(math.cos(a) * (6 + i % 4 * 2), 13 + i % 5 * 2.5, -4 - i % 4 * 2), spin = 3 + i % 4 }
+	end
+	local Looks, Deals = require(Root.Shared.LooksRules), require(Scripts.Deals)
+	local away, sign = at * CFrame.new(0, -80, 0), model:FindFirstChild("Sign")
+	local signHome = at:ToObjectSpace(sign.CFrame)
+	local shown, fill = "", 0
+	-- Puts up the week's three; again when the week turns, or when you buy one and the shop moves it to the end.
+	local function stock(plain)
+		local list = Deals.shown(owns)
+		local key = tostring(plain)
+		for i in slots do key ..= " " .. (list[i] and list[i].id or "") end
+		if key == shown then return end
+		shown, fill = key, fill + 1
+		local mine = fill
+		for i, slot in slots do
+			if slot.thing then slot.thing:Destroy() end
+			slot.plane, slot.thing = nil, list[i] and print("Featured" .. i, list[i].id, slot.card)
+		end
+		if plain then return end
 		task.spawn(function()
-			local Looks, most = require(Root.Shared.LooksRules), UserInputService.PreferredInput == Enum.PreferredInput.Touch and 1 or 3
-			for _, id in require(Scripts.Deals).now().ids do
-				local item = Looks.item(id)
-				if #planes < most and folder.Parent and item and item.kind == "skin" then
-					local ok, plane = pcall(dealPlane, folder, at * CFrame.new(0, -80, 0), id, BAG.wide) -- (dressed out of sight, under the desk)
-					if ok and plane then table.insert(planes, plane) elseif not ok then warn("Shop bag plane: " .. tostring(plane)) end
+			for i, slot in slots do
+				local item = list[i]
+				if item and item.kind == "skin" then
+					local ok, plane = pcall(dealPlane, folder, away, item.id, slot.wide) -- (dressed out of sight, under the desk)
+					if mine ~= fill or not folder.Parent then if ok and plane then plane:Destroy() end return end
+					if ok and plane then slot.thing:Destroy(); slot.thing, slot.plane = plane, true
+					elseif not ok then warn("Shop stall plane: " .. tostring(plane)) end
 				end
 			end
 		end)
 	end
-	local bits = {}
-	for i = 1, 14 do
-		local size = 0.7 + (i % 3) * 0.25
-		local bit = part(folder, "Confetti", Vector3.new(size, size, 0.06), at, CONFETTI[i % #CONFETTI + 1])
-		bit.Transparency = 1
-		local a = i * 2.4
-		bits[i] = { part = bit, out = Vector3.new(math.cos(a) * (5 + i % 4 * 2), 24 + i % 5 * 3, math.sin(a) * (3 + i % 3)), spin = 3 + i % 4 }
-	end
 	local function ease(x) x = math.clamp(x, 0, 1); return x * x * (3 - 2 * x) end
-	local away = at * CFrame.new(0, -80, 0)
-	local began, plane, here, burst
-	local function rest()
-		model:PivotTo(at)
-		for _, bit in bits do bit.part.Transparency = 1 end
-		if plane then plane:PivotTo(away) end
-		plane, burst = nil, false
+	local LEAN = CFrame.Angles(math.rad(-24), 0, 0)
+	local began, here, checked, burst = 0, false, 0, false
+	-- Everything where it hangs or stands at `now`; `out` 0 to 1: how far the big one has flown out, `turned` its extra turn, `roll`.
+	local function draw(now, out, turned, roll, knock)
+		for i, slot in slots do
+			local thing = slot.thing
+			if slot.top then
+				local swing = math.rad((2.5 + knock * 9) * math.sin(now * (1.5 + knock) + slot.phase))
+				local line = at * CFrame.new(slot.top) * CFrame.Angles(0, 0, swing)
+				slot.string.CFrame = line * CFrame.new(0, -slot.long / 2, 0) * CFrame.Angles(0, 0, math.rad(90))
+				if thing then
+					local low = line * CFrame.new(0, -slot.long - (slot.plane and 0.3 or 0.8) * S, 0)
+					thing:PivotTo(slot.plane and low * LEAN * CFrame.Angles(0, math.rad(slot.yaw + 6 * math.sin(now * 0.8 + slot.phase)), 0) or low)
+				end
+			elseif thing then
+				local rest = at * slot.home
+				if slot.plane then
+					local spot = rest * CFrame.new(0, (1.1 * out + math.sin(out * math.pi) * 0.9) * S, -5.2 * S * out)
+					thing:PivotTo(spot * CFrame.Angles(math.rad(-12 - 14 * out), 0, 0) * LEAN * CFrame.Angles(0, math.rad(-60 + now * 24 % 360 + turned), 0) * CFrame.Angles(0, 0, roll))
+				else thing:PivotTo(rest * CFrame.new(0, -0.35 * S, -0.5 * S) * CFrame.Angles(math.rad(-6), math.rad(5 * math.sin(now)), 0)) end
+			end
+		end
+		local hung = CFrame.new(0, 1.1 * S, 0)
+		sign.CFrame = at * signHome * hung * CFrame.Angles(math.rad(knock * 10 * math.sin(now * 9)), 0, math.rad((0.8 + knock * 3) * math.sin(now * 1.7))) * hung:Inverse()
 	end
+	draw(0, 0, 0, 0, 0)
 	local link
 	link = RunService.Heartbeat:Connect(function()
 		if not model.Parent then link:Disconnect(); return end -- (its hangar was cleared)
-		if not parked() or Root:GetAttribute("FirstDesk") then
-			if here then here = false; rest() end
+		if not parked() then
+			if here then
+				here = false
+				for _, bit in bits do bit.part.Transparency = 1 end
+				draw(os.clock(), 0, 0, 0, 0)
+			end
 			return
 		end
-		local now, light = os.clock(), Root:GetAttribute("LightMode")
-		if not here then here, began = true, now - BAG.every + 1.2 end -- (a second after you arrive)
-		if not asked and not light then load() end
-		if now - began >= BAG.every then
-			rest()
-			began, turn = now, turn + 1
-			plane = not light and planes[(turn - 1) % math.max(#planes, 1) + 1] or nil
-			burst = true
-		end
+		local now, first = os.clock(), Root:GetAttribute("FirstDesk")
+		if not here then here, began, checked = true, now - STALL.every + 1.5, 0 end -- (a second and a half after you arrive)
 		local t = now - began
-		-- The bag: the chest's hop as the plane leaves, a small one as it lands back in.
-		local h = t < HOP and t or plane and t - (BAG.down + 0.45) or HOP
-		local tall = t < HOP and 1.5 or 0.5
-		if h >= 0 and h < HOP then
-			local lift = h > 0.15 and h < 0.49 and tall * (1 - ((h - 0.32) / 0.17) ^ 2) or 0
-			model:PivotTo(at * CFrame.new(0, lift, 0) * CFrame.Angles(0, 0, math.rad(along(ROLL, h) * (tall > 1 and 1.6 or 0.8))))
-		elseif h < HOP + 0.2 then model:PivotTo(at) end
+		if t >= STALL.every then
+			if now - checked > 1 then checked = now; stock(Root:GetAttribute("LightMode") == true or first == true) end
+			if not first then began, t, burst = now, 0, true end
+		elseif checked == 0 then checked = now; stock(Root:GetAttribute("LightMode") == true or first == true) end
+		local flies = slots[1].plane and not first and t < STALL.back + 1
+		local out = flies and ease(t / 0.8) * (1 - ease((t - STALL.back) / 0.8)) or 0
+		local spin = flies and 360 * ease((t - 0.7) / (STALL.back - 0.9)) or 0
+		local roll = flies and math.rad(360) * ease(t / 0.9) or 0
+		local knock = not first and math.exp(-t * 1.6) or 0
+		draw(now, out, spin, roll, knock)
 		if burst then
-			local s = t - 0.28
 			for _, bit in bits do
-				if s < 0 or s > 1.7 then bit.part.Transparency = 1
-				else
-					bit.part.Transparency = math.clamp((s - 1.3) / 0.4, 0, 1)
-					bit.part.CFrame = at * CFrame.new(bit.out.X * s, rim + bit.out.Y * s - 19 * s * s, bit.out.Z * s) * CFrame.Angles(s * bit.spin, s * bit.spin * 1.7, 0)
-				end
+				bit.part.Transparency = t > 1.7 and 1 or math.clamp((t - 1.2) / 0.4, 0, 1)
+				bit.part.CFrame = at * CFrame.new(bit.out.X * t, 5 * S + bit.out.Y * t - 17 * t * t, -2 * S + bit.out.Z * t) * CFrame.Angles(t * bit.spin, t * bit.spin * 1.7, 0)
 			end
-			if s > 1.7 then burst = false end
-		end
-		if plane and plane.Parent then
-			-- Up nose first with a spin, level out facing you, a slow turn on show, then nose down and back in.
-			local rise, back = math.clamp((t - 0.26) / 0.6, 0, 1), math.clamp((t - BAG.down) / 0.55, 0, 1)
-			local over = 1 + 2.2 * (rise - 1) ^ 3 + 1.2 * (rise - 1) ^ 2 -- (a little past its place, then settles)
-			local inside = rim * 0.4
-			local y = inside + (hover - inside) * (over - back * back)
-			local level = ease((t - 0.75) / 0.5) * (1 - ease((t - BAG.down + 0.35) / 0.4))
-			local yaw = math.rad(-150 + (1 - ease((t - 0.26) / 1)) * -360 + math.max(0, t - 1) * 42)
-			local dart = CFrame.Angles(0, yaw, 0) * CFrame.Angles(math.rad(t < BAG.down - 0.5 and 90 or -90), 0, 0)
-			local show = CFrame.Angles(math.rad(-48), 0, 0) * CFrame.Angles(0, yaw, 0) -- (its top leans to you: that is where the skin is)
-			plane:PivotTo(t < 0.26 and away or back >= 1 and away
-				or at * CFrame.new(0, y + math.sin(t * 2.2) * 0.45 * level, 0) * dart:Lerp(show, level))
+			if t > 1.7 then burst = false end
 		end
 	end)
 	return link
@@ -970,7 +1020,7 @@ do
 	end
 end
 
--- api.goals(): the goals board was tapped. api.rewards(): the treasure chest was tapped. api.shop(): the shopping bag was tapped. api.pit(): the mechanic or his sign was tapped. api.name(): the name of the plane on the desk. api.boxes(stat, value): how
+-- api.goals(): the goals board was tapped. api.rewards(): the treasure chest was tapped. api.shop(): the shop's stall was tapped. api.owns(id): is this look yours. api.pit(): the mechanic or his sign was tapped. api.name(): the name of the plane on the desk. api.boxes(stat, value): how
 -- many of the Pit stop sheet's five boxes that much Health or Lift fills.
 -- The hangar on the desk named `desk` ("DeskSouth3": a plane's Desk attribute, its pilot's own seat), or nil.
 local hangars = {}
@@ -1048,7 +1098,7 @@ function HangarWalls.new(playerGui, api)
 		end
 		-- A phone has no pointer: about every 10 s a soft white light passes over each thing you can tap, one after the
 		-- other (Alan 2026-12-18: "a gliding sheen ... maybe like every like 10 seconds"). A shape's light cannot show a
-		-- band moving inside it, so the glide is the light travelling from thing to thing: goals, clipboard, chest, shop bag, mechanic.
+		-- band moving inside it, so the glide is the light travelling from thing to thing: goals, clipboard, chest, shop stall, mechanic.
 		sheens += 1
 		local turn = (sheens - 1) % 5
 		local pass = game:GetService("TweenService"):Create(light,
@@ -1365,25 +1415,45 @@ function HangarWalls.new(playerGui, api)
 			end
 		end)
 
-		-- The shop: its bag on the floor past the goals board, turned to the pilot. In every hangar; it opens the shop for whoever
-		-- is parked here.
-		local bagFeet = floor * Vector3.new(BAG.x, 0, BAG.z)
-		local bagAt = CFrame.lookAt(bagFeet, Vector3.new(eye.X, bagFeet.Y, eye.Z)) * CFrame.Angles(0, math.rad(BAG.turn), 0)
-		local shopBag, label = bag(folder, bagAt, mine)
-		local tagSize = Vector2.new(label.Size.X, label.Size.Y)
-		shopBag:ScaleTo(BAG.scale)
-		label.Transparency = 1
-		gui, px = paperGui(playerGui, "HangarShopLabel", label, Enum.NormalId.Front, tagSize)
-		gui.PixelsPerStud = PPS / BAG.scale -- (the paper and its word grow with the bag)
-		if not mine then gui.MaxDistance = FAR end
-		table.insert(guis, gui)
-		local tag = frame(gui, "Tag", 0, 0, px.X, px.Y)
-		dress(tag, "tagGold", 2)
-		write(tag, "Words", "Shop!", px.X * 0.12, px.Y * 0.08, px.X * 0.76, px.Y * 0.8, BAG.size, Enum.TextXAlignment.Center).TextYAlignment = Enum.TextYAlignment.Center
-		local shopTap, bagPane = tapPane(room, "ShopTap", Vector3.new(16, 32, 0.05), bagAt * CFrame.new(0, 16, -5), function() return parkedIn == hangar end, api.shop)
-		room.bagPane = bagPane
-		glow({ shopTap }, shopBag, function() return parkedIn == hangar end)
-		if mine then room.show = showDeals(folder, shopBag, bagAt, function() return parkedIn == hangar end) end
+		-- The shop: its stall on the floor past the goals board, turned to the pilot. In every hangar; it opens the shop for whoever
+		-- is parked here, and is stocked in your own only.
+		local S = STALL.scale
+		local stallFeet = floor * Vector3.new(STALL.x, 0, STALL.z)
+		local stallAt = CFrame.lookAt(stallFeet, Vector3.new(eye.X, stallFeet.Y, eye.Z)) * CFrame.Angles(0, math.rad(STALL.turn), 0)
+		local shop, counter, sign = stall(folder, stallAt, mine)
+		shop:ScaleTo(S)
+		local function onStall(name, on)
+			local made, size = paperGui(playerGui, name, on, Enum.NormalId.Front, Vector2.new(on.Size.X, on.Size.Y))
+			made.PixelsPerStud = PPS / S -- (its words grow with it)
+			if not mine then made.MaxDistance = FAR end
+			table.insert(guis, made)
+			return made, size / S
+		end
+		gui, px = onStall("HangarShopSign", sign)
+		write(gui, "Words", "SHOP", 0, px.Y * 0.16, px.X, px.Y * 0.84, STALL.size, Enum.TextXAlignment.Center).TextYAlignment = Enum.TextYAlignment.Center
+		gui, px = onStall("HangarShopCounter", counter)
+		local pic = require(Scripts.TreasureMapLayout).pieces.plane
+		local wide = px.X * 0.27
+		local sticker = image(gui, "Plane", Assets.playtime.map.sheets[pic.sheet], px.X * 0.52, px.Y * 0.5 - wide * pic.h / pic.w / 2, wide, wide * pic.h / pic.w)
+		sticker.ImageRectOffset, sticker.ImageRectSize = Vector2.new(pic.rx, pic.ry), Vector2.new(pic.w, pic.h)
+		for i, dash in { { 0.17, 0.76, -8 }, { 0.235, 0.62, -42 }, { 0.305, 0.52, 0 }, { 0.375, 0.6, 38 }, { 0.44, 0.72, 10 }, { 0.505, 0.66, -30 } } do
+			crayonLine(gui, Color3.fromRGB(255, 250, 235), (dash[1] - 0.022) * px.X, (dash[2] - 0.03) * px.Y, px.X * 0.044, px.Y * 0.06).Rotation = dash[3]
+		end
+		local shopTap, stallPane = tapPane(room, "ShopTap", Vector3.new(11.2 * S, 14.9 * S, 0.05), stallAt * CFrame.new(0, 7.45 * S, -4 * S), function() return parkedIn == hangar end, api.shop)
+		room.stallPane = stallPane
+		glow({ shopTap }, shop, function() return parkedIn == hangar end)
+		if mine then
+			room.show = showFeatured(folder, shop, stallAt, function() return parkedIn == hangar end, api.owns, function(name, id, across)
+				local sheet, cell, at = require(Scripts.ChestOpening).print(id)
+				if not sheet then return nil end
+				local paper = part(folder, name, Vector3.new(across, across * cell.Y / cell.X, 0.12), stallAt, Color3.fromRGB(255, 248, 232))
+				local face, size = onStall("Hangar" .. name, paper)
+				local shot = image(face, "Print", sheet, 0, 0, size.X, size.Y)
+				shot.ImageRectSize, shot.ImageRectOffset = cell, at
+				paper.Destroying:Connect(function() face:Destroy() end)
+				return paper
+			end)
+		end
 
 		-- The mechanic: in every hangar. His wave, his shadow and his sign are in your own only ("only yours talks").
 		local guy = Instance.new("Model")
@@ -1533,10 +1603,10 @@ function HangarWalls.new(playerGui, api)
 		local room = parkedIn and rooms[parkedIn]
 		return room and room.pane
 	end
-	-- The clear pane over the shop bag there (a wide plane's launch area stops short of it).
-	function self.bag()
+	-- The clear pane over the shop's stall there (a wide plane's launch area stops short of it).
+	function self.stall()
 		local room = parkedIn and rooms[parkedIn]
-		return room and room.bagPane
+		return room and room.stallPane
 	end
 	-- Called by the HUD every 0.1 s with your plane: furnishes the hangar of every pilot who has a plane (one new hangar a
 	-- call, so a full room takes a second), and keeps each one's words current.

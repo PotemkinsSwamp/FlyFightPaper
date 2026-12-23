@@ -23,6 +23,16 @@ function Deals.now()
 	if read and read.week == week then return read, true end
 	return { week = week, ends = Rules.ends(week), ids = Rules.pick(week, {}, {}, {}) }, false
 end
+-- The week's looks as the shop shows them: the dearest first, what you have (`owns(id)`) at the end. Featured shows the first three,
+-- and so does the stall in your hangar (HangarWalls).
+function Deals.shown(owns)
+	local list, have = {}, {}
+	for _, id in Deals.now().ids do
+		local item = Looks.item(id)
+		if item then table.insert(owns(id) and have or list, item) end
+	end
+	return table.move(have, 1, #have, #list + 1, list)
+end
 -- Is this look on sale now? (A kind whose deal product isn't on Roblox yet never is, except in Studio's practice shop.)
 function Deals.on(id)
 	local now, open = Deals.now()

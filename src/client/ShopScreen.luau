@@ -668,12 +668,7 @@ function ShopScreen.new(playerGui, api)
 	local function looks()
 		local week = Deals.now()
 		if state.week ~= week.week or state.told ~= Root:GetAttribute("WeeklyDeals") or not state.order then
-			local list, have = {}, {}
-			for _, id in week.ids do
-				local item = Looks.item(id)
-				if item then table.insert(owned(item) and have or list, item) end
-			end
-			state.week, state.told, state.order = week.week, Root:GetAttribute("WeeklyDeals"), table.move(have, 1, #have, #list + 1, list)
+			state.week, state.told, state.order = week.week, Root:GetAttribute("WeeklyDeals"), Deals.shown(function(id) return owned({ id = id }) end)
 		end
 		return state.order
 	end

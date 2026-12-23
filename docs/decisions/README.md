@@ -7,7 +7,7 @@ Claude's own smaller calls waiting for Alan's review live in [STATE](../../state
 "Decisions to review". Back to [HOME](../HOME.md).
 
 - [2026-12-23 The first 60 seconds: loading ends at the desk, one tap and you fly; the beta welcome, the menu and the tour come after the first match](2026-12-23-the-first-sixty-seconds.md)
-- 2026-12-23: [The menu keeps your desk and your streak; the shop bag puts on a show](2026-12-23-the-menu-keeps-your-desk-and-streak.md)
+- 2026-12-23: [The menu keeps your desk and your streak; the shop is a market stall in your hangar](2026-12-23-the-menu-keeps-your-desk-and-streak.md)
 - [2026-12-23 The ad, the icon and the page show what a new player sees in the first match, not the rare skins](2026-12-23-pictures-show-the-first-match.md)
 - [2026-12-23 Easier aim for new players, strong on phones, easing off with their takedowns](2026-12-23-easier-aim-that-eases-off.md)
 - [2026-12-22 Weak devices may look a little plainer to run faster, and skins always show up close (light mode is half built, on a branch; lighter trails that look the same go to everybody: nine are done)](2026-12-22-weak-devices-may-look-plainer.md)

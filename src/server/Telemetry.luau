@@ -148,9 +148,9 @@ local FOLD = { ["fold weapon"] = { seen = true, tapped = true, bought = true }, 
 -- What pilots do to each other (PilotCard, Scoreboard, Reactions): shown or pressed.
 local MEET = { ["pilot card"] = { seen = true }, bounty = { seen = true }, challenge = { tapped = true }, reaction = { seen = true }, crowd = { seen = true } }
 -- The desk's Invite friends button (shown with the desk, pressed, then its paper's "How it works" and Invite), the
--- hangar's treasure chest, toy mechanic and shop bag (DeskHangar).
+-- hangar's treasure chest, toy mechanic and shop stall (DeskHangar).
 local DESK = { ["desk rewards"] = { seen = true, tapped = true }, ["desk invite"] = { seen = true, tapped = true, how = true, invited = true }, mechanic = { tapped = true },
-	["shop bag"] = { tapped = true }, ["escape shop"] = { tapped = true } } -- (the shop's two doors in a match: the bag in the hangar, the escape menu)
+	["shop stall"] = { tapped = true }, ["escape shop"] = { tapped = true } } -- (the shop's two doors in a match: the stall in the hangar, the escape menu)
 local MISSIONS = { ["claim all"] = { seen = true, tapped = true } } -- the Missions screen's Claim all button: shown (once an opening), pressed
 local BOOSTS = { ["boost note"] = { seen = true, used = true, kept = true } } -- "You got a boost!": shown, Use now, Keep
 local DEALS = { deals = { seen = true, opened = true } } -- the shop's weekly deals: the page shown (once a visit), one opened large

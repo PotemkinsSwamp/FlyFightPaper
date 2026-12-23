@@ -179,7 +179,7 @@ function DeskHangar.new(playerGui, api)
 	layer.ZIndexBehavior, layer.Parent = Enum.ZIndexBehavior.Sibling, playerGui
 	local cover = Instance.new("Frame")
 	cover.Name, cover.Size, cover.BackgroundTransparency, cover.Visible, cover.Parent = "Cover", UDim2.fromScale(1, 1), 1, false, layer
-	local bagBox -- the shop bag's, the same way
+	local stallBox -- the shop stall's, the same way
 	local mechanicBox -- the toy mechanic's box on the screen (set once the hangar's furniture exists): the first visit's note points at it
 
 	local presets, preset = nil, player:GetAttribute("SelectedPreset") or 1
@@ -422,11 +422,11 @@ function DeskHangar.new(playerGui, api)
 		notePaper.Position = UDim2.fromOffset(math.clamp(middle, notePaper.Size.X.Offset / 2, across - notePaper.Size.X.Offset / 2), low.Y - R.gap)
 		local least = PaperUI.TAP / s
 		local left, right = math.min(low.X, x - pw / 2), math.max(high.X, x + pw / 2)
-		-- A wide plane's tap area stops short of the mechanic and, as far on the other side, of the treasure chest; and of the shop bag.
+		-- A wide plane's tap area stops short of the mechanic and, as far on the other side, of the treasure chest; and of the shop's stall.
 		local guy = mechanicBox()
 		if guy then right = math.min(right, (guy.X - origin.X) / s - 8); left = math.max(left, 2 * middle - right) end
-		local _, bagEnd = bagBox()
-		if bagEnd then left = math.max(left, (bagEnd.X - origin.X) / s + 8) end
+		local _, stallEnd = stallBox()
+		if stallEnd then left = math.max(left, (stallEnd.X - origin.X) / s + 8) end
 		local top, bottom = low.Y + layer.AbsolutePosition.Y / s, plate.Visible and y + ph or high.Y + layer.AbsolutePosition.Y / s -- (the camera counts from the screen's top, the row from under Roblox's bar: the nose was outside)
 		local wide, tall = math.max(right - left, least), math.max(bottom - top, least)
 		launch.Position = UDim2.fromOffset((left + right - wide) / 2, (top + bottom - tall) / 2)
@@ -784,9 +784,10 @@ function DeskHangar.new(playerGui, api)
 	local walls = require(script.Parent.HangarWalls).new(playerGui, {
 		goals = function() require(script.Parent.MenuController).show("missions", true) end,
 		rewards = function() Report.offer("desk rewards", "tapped"); require(script.Parent.MenuController).show("playtime", true) end,
-		shop = function() Report.offer("shop bag", "tapped"); require(script.Parent.MenuController).show("shop", true) end,
+		shop = function() Report.offer("shop stall", "tapped"); require(script.Parent.MenuController).show("shop", true) end,
 		pit = function() Report.offer("mechanic", "tapped"); openSheet() end,
 		name = deskName, boxes = boxes,
+		owns = function(id) return looks ~= nil and Looks.owns({ looks = looks }, id) end,
 	})
 	-- Where the toy mechanic is on the screen, as two corners in screen pixels (nil when he isn't in view). Read straight
 	-- from the camera each time: kept as a frame inside the desk's own screen it sat beside him on a phone (Alan 2026-12-18).
@@ -802,7 +803,7 @@ function DeskHangar.new(playerGui, api)
 		return low, high
 	end
 	mechanicBox = function() return boxOf(walls.mechanic()) end
-	bagBox = function() return boxOf(walls.bag()) end
+	stallBox = function() return boxOf(walls.stall()) end
 	Root:WaitForChild("ProfileView").OnClientEvent:Connect(function(profile)
 		earned = profile ~= nil and Capsule.earned(profile.capsule)
 		thanked = profile and profile.friends and profile.friends.thanked or 0
