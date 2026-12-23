@@ -1,6 +1,6 @@
 # Easy aim: help that gets you onto a plane and keeps you there
 
-**Status:** talking it through with Alan, 2026-12-23. **Nothing is built.**
+**Status:** agreed 2026-12-23 ([decision](../decisions/2026-12-23-easier-aim-that-eases-off.md)), on the backlog ([roadmap](BETA-ROADMAP.md) item 37). **Nothing is built.**
 **Where it came from:** players' comments: "Hard to aim and needed a great aim. Just add a aim assist" and "controlling the plane, somewhat irritating, but it was good". Alan: "this isn't even the only one that said that."
 **What he asked for:** on phones, "make the aim assist easier and like super intuitive ... almost doing it for them". On PC "a slight aim assist, something that just helps them get onto target, that helps them stay on target"; the
 3-degree bend of the shots "is enough". Why: "to Roblox players, easy is fun." Nothing we have is taken out.
@@ -31,6 +31,8 @@ So 56 of the 138 on a touch screen never hit a plane once, **with the aim help w
    ([Marathon's test players](https://www.pcgamer.com/games/fps/marathon-alpha-players-surprised-by-heavy-aim-assist-on-mouse-and-keyboard-and-shroud-really-hates-it-pc-players-would-rather-improve-their-mechanics-than-have-an-assist)), so a switch in Settings.
 5. **It eases off with a player's own takedowns,** as the beginner bots do, down to today's strength, little by little so nobody notices a step. Without that a good thumb with the strong guide has its shots on target 86% of the time in our chase
    test, a mouse 21%.
+   **Agreed** (Alan: "Yes, ease off"). *Claude's numbers:* full strength for the first 15 takedowns, then evenly down to today's by 50. Not from 5, where the
+   beginner bots step up ([table](BEGINNER-WINS-PLAN.md#the-plan)): the bots and the aim must not both get harder at once. What eases is the strength, the reach and the resting thumb; points 1 and 3 stay for everybody.
 
 **Phones and PCs apart:** already begun. Rooms prefer the same kind of device since [2026-12-20](../decisions/2026-12-20-matchmaking-mix.md) (weight 5 of about 75, so friends, level and lag come first); it can be raised once there are enough players.
 
@@ -52,8 +54,7 @@ Alan wants the bend left alone, so this is only the fallback if the guide isn't 
 - Studies of shooters: help that players barely notice is welcomed, help that grabs the aim isn't ([our research](../research/TOUCH-AIM-RESEARCH-2026-10-23.md)).
 
 ## Still to settle with Alan
-1. Does the strong help ease off with takedowns (proposed), or stay for good on phones?
-2. How strong the PC version may feel: by hand, in FFP Test.
+How strong the PC version may feel: by hand, in FFP Test.
 
 ## How we'd know
 First matches ever: the share who hit nothing (59 of 166 now), the middle player's hits, a first takedown (37 of 166), and who is still there at 3 minutes. Phone against PC takedowns in mixed rooms, so neither runs away with it.

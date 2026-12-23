@@ -6,6 +6,7 @@ affects. If a decision is reversed, add a new note and mark the old one "Replace
 Claude's own smaller calls waiting for Alan's review live in [STATE](../../state/STATE.md) under
 "Decisions to review". Back to [HOME](../HOME.md).
 
+- [2026-12-23 Easier aim for new players, strong on phones, easing off with their takedowns (not built)](2026-12-23-easier-aim-that-eases-off.md)
 - [2026-12-22 Weak devices may look a little plainer to run faster, and flying should feel smoother (not built)](2026-12-22-weak-devices-may-look-plainer.md)
 - [2026-12-22 Crashes stay as they are: the crash games are another kind of game; compare with dogfight games](2026-12-22-crashes-stay-as-they-are.md)
 - [2026-12-22 No target you can't reach, a gentler pellet arc, and a ring that takes you in from any angle (built, not published)](2026-12-22-no-target-you-cannot-reach.md)
