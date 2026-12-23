@@ -153,13 +153,8 @@ according to that. And those are the presets." The Marksman first: two Paperclip
 *Where (proposed):* the paper note at the foot of the clipboard on the Hangar's Presets page (`HangarShowroom.luau`, "Note"), in place of "Presets have fixed parts. You can wear skins and trails on them." Presets can't be rebuilt, so
 their Weight row can go and the note gets about four lines. The same words on the desk's Pit stop sheet if they fit there; the pop-up keeps its short line.
 
-## Order to build (Claude's proposal of 2026-12-23, not ruled on)
-Everything agreed for new players, one group to a publish, so their numbers can say which one helped:
-1. **Easier beginner bots:** built already ([plan](BEGINNER-WINS-PLAN.md)); waits for Alan's publish.
-2. **Easier to fly:** [easier aim](EASY-AIM-PLAN.md) and staying upright (section 2). Both are steering, code only, and set by his hand in one sitting in FFP Test. First to be built, because of the aim numbers and the two comments.
-3. **Going down:** quick launch, the presets pop-up with the painted presets and their new guns, the one-tap question, and the [welcome chest at the first takedown](BEGINNER-WINS-PLAN.md). They share one screen, so they are built together.
-4. **The hit:** the sounds, the red X and the buzz; the Pellet and the tears first, then the other nine guns' landings.
-5. **Paper bites:** the starter plane as a sample first; the dearest, and it needs new uploads.
+## Order to build
+On the [roadmap's list, least effort first](BETA-ROADMAP.md#the-open-list-least-effort-first-2026-12-23-claudes-sizes-waiting-for-alans-yes).
 
 ## Still to settle with Alan
 1. The sounds themselves: three licensed picks of the landing and the tear, to hear in a real fight.

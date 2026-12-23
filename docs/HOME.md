@@ -33,6 +33,7 @@ otherwise.
 - [Skins and trails plan](plan/SKINS-PLAN.md): whole-plane skins and wingtip trails for the shop (ideas and talk first)
 - [Controls plan](plan/CONTROLS-PLAN.md): move your phone buttons, then change your PC keys (ideas and talk first)
 - [Phone aim options](plan/PHONE-AIM-OPTIONS.md): staying on a tail on a phone (research, waiting on Alan)
+- [What Roblox players expect](plan/ROBLOX-FEEL-PLAN.md) (ideas, 2026-12-23; not ruled on): what they are used to, what a new player meets here, three ideas in our own theme
 - [Easy aim plan](plan/EASY-AIM-PLAN.md) (agreed 2026-12-23; not built): help that gets new players onto a plane and keeps them there, strong on phones, light on PC
 - [Phone aim guide](plan/PHONE-AIM-GUIDE-PLAN.md): a follow guide that keeps a phone's aim on the plane you chase (how-it-works note, waiting on Alan)
 - [Load plan](plan/LOAD-PLAN.md): fast joins on a phone, same look (ideas and talk first)

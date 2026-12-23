@@ -58,6 +58,28 @@ the ads learn who taps and stays, so several small days beat one big one. The le
 Why not the others: All plays is cheapest a play but sends anyone; Only longer plays doesn't count toward the 100; Earnings is for games that already
 earn. Two campaigns would halve a small budget and teach us less.
 
+## The first day's numbers (read from Ads Manager 2026-12-23, about 01:00; $12.46 spent)
+Alan: "our CTR ... was only 2%. That seems so low." CTR is clicks for every 100 times the ad is shown.
+
+| Picture | Shown | Clicks | Rate |
+|---|---:|---:|---:|
+| Street chase | 26,635 | 557 | 2.1% |
+| The giant reaches in | 1,204 | 22 | 1.8% |
+| Got one | 416 | 4 | 1% |
+| Winners | 328 | 2 | 0.6% |
+| Look up | 272 | 0 | 0% |
+
+- **2% is ordinary.** An outside ad company puts normal at 1 to 2% and strong at 3% and up ([1](https://bloxg.com/guides/roblox-ads-guide), [2](https://bloxg.com/statistics/roblox-advertising-benchmarks)); it sells ads, and Roblox publishes no figure.
+- **Roblox put about 19 of every 20 showings on Street chase.** The last three were shown too little to judge. So the campaign tests one picture, not five.
+- **The larger leak is after the click: 575 clicks, about 150 plays, 1 in 4.** Plays can show up to 48 hours late, so read it again on 2026-12-25. What a clicker meets on our page: 4 likes to 3 dislikes, no video ("Gameplay video not found" in Ads
+  Manager), and "Got one" first, not the picture they clicked. That these are the cause is an opinion.
+
+**What the pictures lack (opinion, from the [tile counts](STORE-TILE-RESEARCH-2026-12-15.md)):** all five show the same red and blue starter plane, and none shows what is most surprising here: the Shark Jet, the Dragon, the UFO. The best one is a chase, seen from
+the hunted plane's side. Ideas to draw, each true to the game: **1. the Shark Jet, jaws open, right behind a small paper plane** in the same street (will it get away?); **2. the Dragon over the desks,** a tiny paper plane in front of it; **3. from behind your own plane** as the
+one ahead tears apart. Roblox's picture rules forbid guns pointed at the viewer, crosshairs, and weapons in or near schools: planes and school supplies only.
+
+**Quick, and his to click:** Street chase first on the game's page; the page video (see below).
+
 ## The description
 The one up now and the proposal are on the [store page plan](../plan/STORE-PAGE-PLAN.md#description-1000-characters-the-first-160-are-what-most-players-and-google-show).
 What was weak: the first line ends flat, the only reason to come **now** (the time capsule) sits last, where few open it, and most lines count things

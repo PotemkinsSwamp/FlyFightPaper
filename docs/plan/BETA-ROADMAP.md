@@ -146,6 +146,33 @@ plane, or a slow frame rate or high ping). Settled: no BOT tag, voice chat on
 ([decision](../decisions/2026-12-09-no-bot-tag-voice-chat-on.md)); the respawn wait stays 4 s (until the quick launch, 36a), balance waits for the
 beta's numbers, the content is enough for the beta ([decision](../decisions/2026-12-12-before-the-beta-rulings.md)).
 
+### The open list, least effort first (2026-12-23, Claude's sizes, waiting for Alan's yes)
+Alan: "order the backlog in a way that we do things that make sense from least effort to greatest ... get this all done tonight and publish it". Sizes are Claude's own building and checking, judged by how long
+the last ones took (the beginner bots 40 minutes, his three notes of 2026-12-22 about 25, the first phone aim guide an hour and then five rounds with him). His looks come on top.
+
+| # | What | Size | Tonight? |
+|---|---|---|---|
+| 1 | Easier beginner bots and his three notes (ring, aim mark, flat Pellet) | built; he tries FFP Test, then publishes | yes |
+| 2 | New guns for the Striker, Scout and Marksman presets (36a) | about 15 min | yes |
+| 3 | How-to-fly lines on the presets (36a) | about 20 min | yes |
+| 4 | Staying upright (36c) | about 30 min, then his feel | yes |
+| 5 | Welcome chest at the first takedown (38) | about 40 min | yes |
+| 6 | Quick launch, two buttons (36a) | about 50 min | yes |
+| 7 | Easier aim (37) | an hour or more, then his feel on a phone; the one that can overrun | yes |
+| 8 | The Stubby Crayon bots: read the records first (35) | about 20 min | after |
+| 9 | The one-tap question (36a) | about 40 min | after |
+| 10 | Shop buttons on the escape menu and in the hangar (35) | about an hour; a picture for his OK first | after |
+| 11 | Going to the menu doesn't count as leaving (35) | about an hour | after |
+| 12 | Presets pop-up and the painted presets (36a) | 1 to 2 hours; new photos | after |
+| 13 | The new hit: Pellet and tearing first, then nine guns (36b) | 1 to 2 hours, his picks by ear, uploads | after |
+| 14 | More frames on weak devices ([numbers](../decisions/2026-12-22-weak-devices-may-look-plainer.md)) | not sized | after |
+| 15 | Beginners together on one team ([plan](BEGINNER-WINS-PLAN.md), 5) | large; needs a live test with people | after |
+| 16 | Paper bites (36d) | large; new models and uploads | after |
+| 17 | Two real players ramming (35) | large; needs two people | after |
+| 18 | The Dragon again (35) | large | after |
+
+Rows 2 to 7 add up to about 4 hours. All in one publish shows whether the lot helped, not which part. Left out until ruled on: the [three Roblox-feel ideas](ROBLOX-FEEL-PLAN.md).
+
 ## 2. Update 1 (talked about, not built)
 Prestige and the "My profile" page; the season pass (F1); weapon mastery (its own plan); level-up rewards;
 Mythicals worth $15-20 (H9); more skins (H10);
