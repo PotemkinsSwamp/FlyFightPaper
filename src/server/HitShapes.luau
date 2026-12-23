@@ -16,12 +16,14 @@ local precise={} -- mesh id -> precise MeshPart, false while loading, nil before
 local retryAt={}
 local copies={} -- pilot id -> {model=plane model it mirrors, folder=Model, complete=bool}
 
+Shapes.loading=0 -- how many are being built now (the match record: does it slow the server?)
 function Shapes.precise(mesh)
 	if precise[mesh]==nil and os.clock()>=(retryAt[mesh] or 0) then
-		precise[mesh]=false
+		precise[mesh]=false;Shapes.loading+=1
 		task.spawn(function()
 			local ok,part=pcall(AssetService.CreateMeshPartAsync,AssetService,Content.fromUri(mesh),
 				{CollisionFidelity=Enum.CollisionFidelity.PreciseConvexDecomposition})
+			Shapes.loading-=1
 			if ok then precise[mesh]=part;retryAt[mesh]=nil
 			else
 				precise[mesh]=nil;retryAt[mesh]=os.clock()+30

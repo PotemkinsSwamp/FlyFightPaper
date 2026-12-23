@@ -14,7 +14,10 @@ end
 -- `weapon` with its own `assist_deg` (the Paperclip: 2.5 degrees, Alan 2026-12-22) shrinks both by the same share.
 function AimHelp.bend(combat, angle, range, touch, weapon)
 	local own = AimHelp.degrees(combat, weapon)
-	local mouse = angle <= own and 1 or 0
+	-- A mouse gets more up close (Alan 2026-12-23: "if someone's close to you, it's actually quite difficult"): gun_assist_near_deg up to
+	-- gun_assist_near_studs, evenly back to the plain degrees by gun_assist_fade_studs. Phones have their own, wider and fading.
+	local close = touch and 0 or math.clamp((combat.gun_assist_fade_studs - range) / (combat.gun_assist_fade_studs - combat.gun_assist_near_studs), 0, 1)
+	local mouse = angle <= own * (1 + (combat.gun_assist_near_deg / combat.gun_assist_deg - 1) * close) and 1 or 0
 	local cone = combat.touch_gun_assist_deg * own / combat.gun_assist_deg
 	if not touch or mouse == 1 or range > combat.touch_assist_max_range_studs or angle >= cone then return mouse end
 	local inner = cone * combat.touch_assist_inner_fraction

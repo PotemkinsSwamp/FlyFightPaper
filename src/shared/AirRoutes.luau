@@ -88,6 +88,7 @@ function Routes:buildTown()
 	end
 	for _,leg in ipairs(legs) do join(leg[1],leg[2]) end
 	self.nodes,self.edges,self.holes=nodes,edges,holes
+	self.townBuilt=true
 	if game:GetService("RunService"):IsStudio() then
 		print(("Air routes: %d points (%d coarse), %d holes, built in %.1f s"):format(#nodes,self.coarse,#holes,os.clock()-started))
 	end

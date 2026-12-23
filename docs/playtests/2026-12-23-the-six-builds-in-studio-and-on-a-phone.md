@@ -30,4 +30,9 @@ Alan: "it seems to work better", and "all the bots are lagging ... they just fre
 - So the planes' positions reached the phone late, in gaps. Whether the connection or something our game sends causes the gaps is not known. From the next publish the record also says when each gap was and how much data was arriving.
 - His shots landed 37% (330 of 890).
 
+**Version 72, phone (07:40) and PC by cable (07:44), and Studio:** no lag in Studio or on the PC to his eye, still on the phone. He can't try mobile data. "The new aim is good." The records:
+- **The server itself stalled at the start of both matches:** 1 to 35 steps a second in most of the first 14 s (60 is whole), one step of 3.0 s (phone match) and 3.2 s (PC). After that it ran whole.
+- PC: all other planes stood still up to 0.55 s, only in the first 13 s. Phone: 3 s at 10 s in, by the server; and 0.4 to 0.5 s three times at 54 s, when the server ran whole: that part is the phone or its Wi-Fi.
+- Version 70's second match, probably on a server already up for a while, had one slow second only. So a fresh server is the suspect. First suspicion, not proved: 203 exact hit shapes built at once as a server starts (`HitShapes.preload`), and the bots' town map (`AirRoutes`). From the next publish each slow second in the record says what the server was busy with.
+
 Back to [playtests](README.md)

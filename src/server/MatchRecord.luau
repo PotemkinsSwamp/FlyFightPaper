@@ -12,7 +12,8 @@
 --     (first hit to fold), dist, hits, hp (folder's health left, 0 to 1), vhp (victim's at the first hit), boost, lock, far,
 --     spit (stuck on the victim), help (assists), air (the victim's seconds in the air), zone, run (what the victim tried),
 --     into (a crash: what was hit), empty (it had no Lift left)
---   steps: how smoothly the server ran in this match: steps a second (60 is whole), its worst second, its longest step in ms, slow = {t, steps} of each second under 45
+--   steps: how smoothly the server ran in this match: steps a second (60 is whole), its worst second, its longest step in ms, slow = {t, steps, longest step in ms, the most of
+--     {bots', combat's and flight's step in ms, hit shapes being built, the bots' town map being made}} of each second under 45
 --   pilots[i].still: other planes standing still on that player's screen (client Report.stills): n times over 0.2 s, one = the longest, all = all of them at once (ms),
 --     list = each time all of them stopped: t (when it ended), ms, and the KB a second then arriving (data, physics)
 --   away: a chased plane not hit again for 15 s: t, v + vp, b + bp (last to hit it), hp, n (hits), run
@@ -35,14 +36,18 @@ local Record = {}
 Record.__index = Record
 local steps = { total = 0, seconds = 0, low = 999, long = 0, slow = {} } -- since the match began (one match at a time on a server)
 do
-	local count, clock = 0, 0
+	local count, clock, long, busy = 0, 0, 0, {}
 	Run.Heartbeat:Connect(function(dt)
-		count += 1; clock += dt; steps.long = math.max(steps.long, dt * 1000)
+		count += 1; clock += dt; steps.long = math.max(steps.long, dt * 1000); long = math.max(long, dt * 1000)
+		if Record.work then for i, n in { Record.work() } do busy[i] = math.max(busy[i] or 0, n) end end -- (Bootstrap: what the server is busy with)
 		if clock < 1 then return end
 		local rate = math.round(count / clock)
 		steps.total += rate; steps.seconds += 1; steps.low = math.min(steps.low, rate)
-		if rate < 45 and #steps.slow < 60 then table.insert(steps.slow, { workspace:GetServerTimeNow(), rate }) end
-		count, clock = 0, 0
+		if rate < 45 and #steps.slow < 60 then 
+			for i, n in busy do busy[i] = math.round(n) end
+			table.insert(steps.slow, { workspace:GetServerTimeNow(), rate, math.round(long), busy })
+		end
+		count, clock, long, busy = 0, 0, 0, {}
 	end)
 end
 local visitors = setmetatable({}, { __mode = "k" }) -- player -> who, device, input
@@ -276,7 +281,7 @@ function Record:table(now, result, earnings, paid)
 	for key, value in self.facts or {} do out[key] = value end
 	if steps.seconds > 0 then
 		out.steps = { avg = math.round(steps.total / steps.seconds), low = steps.low, long = math.round(steps.long), slow = {} }
-		for i, each in steps.slow do out.steps.slow[i] = { short(each[1] - self.t0), each[2] } end
+		for i, each in steps.slow do out.steps.slow[i] = { short(each[1] - self.t0), each[2], each[3], each[4] } end
 	end
 	if result then out.why, out.teams, out.draw, out.team = result.reason, result.teams, result.draw or nil, result.winningTeam end
 	for _, me in self.order do

@@ -46,6 +46,9 @@ require(script.Parent.Feedback).start(root) -- the Feedback page's Send
 local desks=require(script.Parent.DeskService).new(flight,profiles)
 local rounds=require(script.Parent.RoundRuntime).new(flight,combat,bots,profiles,commerce)
 report.OnServerEvent:Connect(function(player,kind,a,b) if kind=="perf" then rounds:note("perf",player,a,b,workspace:GetServerTimeNow()) end end) -- (Report.perf, for the match record)
+-- What the server is busy with, for the match record's slow seconds: ms of its last bot, combat and flight step, hit shapes being built, the
+-- bots' town map being made (1) or done (0).
+require(script.Parent.MatchRecord).work=function() return bots.lastWorkMs or 0,combat.lastWorkMs or 0,flight.lastWorkMs or 0,require(script.Parent.HitShapes).loading,bots.routes.townBuilt and 0 or 1 end
 local props=require(script.Parent.PropsService).new(flight.room)
 rounds.onBegin=function()props:reset();combat:resetPaperTargets()end
 -- Hidden paper targets: one score per pilot per sign per round, with their own cap.

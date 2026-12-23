@@ -34,7 +34,12 @@ thumb pointed the right way, so each overcorrection dropped the plane. Now `AimH
 | Good | 99% | 73% | 88% |
 
 **Then, after his next try:** "guide your cursor ... just a little bit outside the target, so that you still kind of have to aim it inside to hit your shots". The pull now goes by itself to 3.5 degrees from the ring (shots land within 3) and
-the last bit only with the thumb; it follows 95% of the plane's move. Chase test: never steers 7%, rests 17%, small touches 82%, overcorrects 65%, clumsy 68%, good 94%. Not yet felt by Alan.
+the last bit only with the thumb; it follows 95% of the plane's move. Chase test: never steers 7%, rests 17%, small touches 82%, overcorrects 65%, clumsy 68%, good 94%. **Approved by Alan the same morning: "The new aim is good."**
+
+## PC, everybody: 4 degrees up close
+Alan: "I think for PC we up the degrees from 3 to 4 ... if you're far away, it's actually really easy to kill somebody. But if someone's close to you, it's actually quite difficult. So we need to make it easier to kill someone within 300 studs." So without
+touch the shots go to the ring from 4 degrees off within 300 studs, easing back to 3 by 400 (`gun_assist_near_*`; the Paperclip by the same share, 2.5 to 3.3). Not yet felt.
+Up close degrees are little room: 3 degrees is 2.6 studs at 50 studs and 15.7 at 300. If 4 is too little, the next step is more degrees the nearer the plane.
 
 Experienced players' guide is unchanged. If it feels good, the same idea may suit them too: Alan's call.
 
