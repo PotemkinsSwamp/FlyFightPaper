@@ -31,7 +31,7 @@ So 56 of the 138 on a touch screen never hit a plane once, **with the aim help w
    ([Marathon's test players](https://www.pcgamer.com/games/fps/marathon-alpha-players-surprised-by-heavy-aim-assist-on-mouse-and-keyboard-and-shroud-really-hates-it-pc-players-would-rather-improve-their-mechanics-than-have-an-assist)), so a switch in Settings.
 5. **It eases off with a player's own takedowns,** as the beginner bots do, down to today's strength, little by little so nobody notices a step. Without that a good thumb with the strong guide has its shots on target 86% of the time in our chase
    test, a mouse 21%.
-   **Agreed** (Alan: "Yes, ease off"). *(Replaced 2026-12-23: by skill, see the [decision](../decisions/2026-12-23-easier-aim-that-eases-off.md#it-eases-off-by-skill-not-by-folds).)* *Claude's numbers:* full strength for the first 15 takedowns, then evenly down to today's by 50. Not from 5, where the
+   **Agreed** (Alan: "Yes, ease off"). *(Replaced 2026-12-23: by skill, see the [decision](../decisions/2026-12-23-easier-aim-that-eases-off.md#tuned-all-the-time-by-everything-a-player-does).)* *Claude's numbers:* full strength for the first 15 takedowns, then evenly down to today's by 50. Not from 5, where the
    beginner bots step up ([table](BEGINNER-WINS-PLAN.md#the-plan)): the bots and the aim must not both get harder at once. What eases is the strength, the reach and the resting thumb; points 1 and 3 stay for everybody.
 
 **Phones and PCs apart:** already begun. Rooms prefer the same kind of device since [2026-12-20](../decisions/2026-12-20-matchmaking-mix.md) (weight 5 of about 75, so friends, level and lag come first); it can be raised once there are enough players.

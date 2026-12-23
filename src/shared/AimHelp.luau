@@ -37,18 +37,7 @@ function AimHelp.slowdown(combat, angle, inside, away)
 end
 
 -- Easier aim for new players (Alan 2026-12-23: on phones "almost doing it for them", on a PC "slight"; docs/plan/EASY-AIM-PLAN.md).
--- How much of it a player gets, 1 to 0, by how good they are (Alan 2026-12-23: folds alone is "a really bad stat ... it needs to take into
--- account your whole skill level"): `pilot` = folds and downs (lifetime), rating (PilotRating: who they fold and who folds them, and their
--- finishing places), streak (folds in this life). The numbers are explained at easy_skill_comment.
-function AimHelp.easy(combat, pilot)
-	local function share(value, name)
-		local from, to = combat["easy_skill_" .. name .. "_from"], combat["easy_skill_" .. name .. "_to"]
-		return combat["easy_skill_share_" .. name] * math.clamp((value - from) / (to - from), 0, 1)
-	end
-	local even = combat.easy_skill_even_folds
-	local skill = share(pilot.rating, "rating") + share((pilot.folds + even) / (pilot.downs + even), "ratio") + share(pilot.streak, "streak")
-	return 1 - skill * pilot.folds / (pilot.folds + combat.easy_skill_sure_folds)
-end
+-- How much of it a player gets, 1 to 0: src/server/AimTuner.luau, tuned all the time.
 -- The phone guide's numbers for a player with that much of it (`easy`): from the strong ones down to what everybody keeps. One kind of help
 -- all the way: at 50 takedowns it used to change to another, and shots that landed fell from 94% to 57% at once (Alan 2026-12-23).
 local EASED = { "cone_deg", "keep_deg", "follow", "pull_per_s", "pull_max_deg_s" }

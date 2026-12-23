@@ -147,6 +147,8 @@ function DevTools.menu(initialCategory)
 				local rows = require(Root.Generated.Gameplay).bots.beginner.rows
 				return "Beginner bots: " .. (n < rows[1].below and "easiest" or n < rows[2].below and "middle" or "normal") .. " (" .. n .. ")"
 			end, function() round("devTakedowns") end, test = true },
+			-- How much aim help you get right now (AimTuner): only shown, it tunes itself as you play.
+			{ function() return string.format("Aim help now: %d%%", math.round((player:GetAttribute("EasyAim") or 0) * 100)) end, function() end, test = true },
 			-- Plane into plane (docs/plan/PLANE-COLLISION-PLAN.md): your screen decides against bots, or today's rule; and a bot
 			-- flown at you from ahead, the side or behind, one after the other.
 			{ function() return "Ramming bots: " .. (Root:GetAttribute("ScreenRams") == "on" and "new rule" or "old rule") end, function() round("devRams") end, test = true },

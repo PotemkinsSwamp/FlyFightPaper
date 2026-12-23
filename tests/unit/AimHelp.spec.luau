@@ -71,20 +71,7 @@ function Spec.run()
   AimHelp.hold(New,m,6,"a",false,5,300,1,1); assert(AimHelp.hold(New,m,6.5,"b",true,5,300,1,1)==0 and AimHelp.hold(New,m,6.5+Combat.touch_guide_rest_s*.9,"b",false,5,300,1,1)==0,"after a fold it rests")
   AimHelp.hold(New,m,8,"b",false,5,300,1,1); assert(AimHelp.hold(New,m,8.5,"b",false,Combat.easy_guide_keep_deg+1,300,1,1)==0,"too far off")
  end)
- test("the aim help goes by skill: folds, folds per time folded, the pilot rating and the streak (Alan 2026-12-23), and never in a jump",function()
-  local function help(folds,downs,rating,streak) return AimHelp.easy(Combat,{folds=folds,downs=downs,rating=rating or 1000,streak=streak or 0}) end
-  assert(help(0,0)==1 and help(0,20,1000,0)==1 and help(1,0,1000,1)>.99,"a new player has all of it")
-  assert(help(1000,1000,1000)==1 and help(1000,3000,950)==1,"many folds alone take nothing away")
-  assert(help(300,100,1400)<help(100,33,1400) and help(300,100,1500)<help(300,100,1400) and help(300,60,1400)<help(300,100,1400) and help(300,100,1400,6)<help(300,100,1400,2))
-  assert(help(60,20,1200)>.85 and help(5000,500,1700,12)<.1 and help(5000,500,1700,12)>=0)
-  local folds,downs,streak,last=0,0,0,1
-  for i=1,3000 do -- a very good pilot, ten folds a life
-   folds+=1; streak+=1; local now=help(folds,downs,math.min(1600,1000+i),streak)
-   assert(last-now<=.03,"one fold takes a little"); last=now
-   if streak==10 then downs+=1; streak=0; last=help(folds,downs,math.min(1600,1000+i),0) end
-  end
-  local out={} for _,v in {{"new",0,0,1000},{"50 folds, 30 downs",50,30,1050},{"200, 150",200,150,1100},{"200, 60",200,60,1300},{"500, 150",500,150,1450},{"1000, 200",1000,200,1600},{"1000, 1000",1000,1000,1050}} do table.insert(out,string.format("%s: %d%%",v[1],math.round(help(v[2],v[3],v[4],3)*100))) end
-  print("Aim help by skill, "..table.concat(out," | "))
+ test("the guide blends from everybody's to a new player's, and nothing is halfway to the old one",function()
   assert(Everyone.touch_guide_cone_deg==Combat.touch_guide_cone_deg and New.touch_guide_cone_deg==Combat.easy_guide_cone_deg)
   assert(Everyone.touch_hold_soft==Combat.touch_hold_soft and math.abs(New.touch_hold_soft-Combat.easy_hold_soft)<1e-9)
   local half=AimHelp.eased(Combat,.5); assert(math.abs(half.touch_guide_cone_deg-(Combat.easy_guide_cone_deg+Combat.touch_guide_cone_deg)/2)<1e-9)

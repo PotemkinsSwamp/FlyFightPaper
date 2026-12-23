@@ -31,7 +31,6 @@ local Playtime=require(Root.Shared.PlaytimeRules)
 local Ranks=require(Root.Shared.Ranks)
 local Rating=require(Root.Shared.PilotRating)
 local Beginner=require(Root.Shared.BeginnerRules)
-local AimHelp=require(Root.Shared.AimHelp)
 local Looks=require(Root.Shared.LooksRules)
 local WALL_GRACE_SECONDS=2 -- ponytail: a fixed grace; move to config/gameplay.json if it needs tuning
 local Runtime={};Runtime.__index=Runtime
@@ -39,6 +38,8 @@ function Runtime.new(flight,combat,bots,profiles,commerce)
  local self=setmetatable({flight=flight,combat=combat,bots=bots,profiles=profiles,joined={},sequence=0,earningCursor=0,clock=0,finished=false,playtimePending=setmetatable({},{__mode="k"}),playtimeTouch=setmetatable({},{__mode="k"}),idleFrom=setmetatable({},{__mode="k"})},Runtime)
  self.matchmaking=require(script.Parent.Matchmaking).new(profiles)
  self.voice=require(script.Parent.VoiceService).new()
+ local kept=not Run:IsStudio() and select(2,pcall(function() return game:GetService("MemoryStoreService"):GetHashMap("AimSkill") end))
+ self.aim=require(script.Parent.AimTuner).new(typeof(kept)=="Instance" and kept or nil)
  self.engine=Match.new({clock={now=os.clock},config=Config,economy=Economy,sessionId=Http:GenerateGUID(false):gsub("%-",""):sub(1,12),seed=ServerConfig.round.seed,
   allowStudioTestUsers=Run:IsStudio(),combatDrainState=function() return {through=os.clock(),blocked=false} end,
   onScoringMoment=function(userId,kind,detail)
@@ -133,7 +134,7 @@ function Runtime.new(flight,combat,bots,profiles,commerce)
    if now==nil then self.roomWas=Root:GetAttribute("RoomClass") end
    local to=now==nil and 0 or now==0 and 5 or now==5 and 15 or nil
    player:SetAttribute("DevTakedowns",to);Root:SetAttribute("RoomClass",if to then "rookie" else self.roomWas)
-   local p=flight.pilots[player];if p then p.takedowns=nil;self:countTakedowns(p) end
+   local p=flight.pilots[player];if p then p.takedowns,self.aim.of[player]=nil,nil;self:countTakedowns(p) end
   elseif action=="devRams" and testing and player:GetAttribute("Dev")==true then -- the Dev menu's "Ramming bots": your screen or today's rule
    Root:SetAttribute("ScreenRams",Root:GetAttribute("ScreenRams")~="on" and "on" or nil)
   elseif action=="devStraight" and testing and player:GetAttribute("Dev")==true then Root:SetAttribute("DevStraight",not Root:GetAttribute("DevStraight") or nil) -- (BotService:steer)
@@ -298,7 +299,7 @@ function Runtime.new(flight,combat,bots,profiles,commerce)
   elseif action=="vote" and type(value)=="string" then self:castVote(player,value)
   else self.hangar:handle(player,action,value) end
  end)
- Players.PlayerRemoving:Connect(function(player) self.joined[player]=nil end)
+ Players.PlayerRemoving:Connect(function(player) self.joined[player]=nil;self.aim:leave(player) end)
  -- Who is a Roblox friend of whom here (the friends' Paper bonus, Alan 2026-11-30), asked once per pair as players
  -- arrive: IsFriendsWith waits on the web, too slow for the moment a match settles. ponytail: pairs kept for the server's life.
  self.friendPairs={}
@@ -346,7 +347,7 @@ function Runtime.new(flight,combat,bots,profiles,commerce)
  end
  flight.onLaunch=function(player) self:firstMinutes(player,4) end
  combat.onDamage=function(...) self:combatDamage(...) end
- combat.onShot=function(p,weapon) self:tally(p,"shots",weapon,1);if p.identity and self.engine.phase=="ACTIVE" then self:note("shot",p,weapon) end end
+ combat.onShot=function(p,weapon) self:tally(p,"shots",weapon,1);self:aimNote(p,"shot");if p.identity and self.engine.phase=="ACTIVE" then self:note("shot",p,weapon) end end
  flight.onPickup=function(p) local s=self:missionStat(p);if s then s.boosts+=1 end end
  profiles.onBountyLeave=function(player) self:returnBounties(tostring(player.UserId)) end
  combat.onDeath=function(...) return self:combatDeath(...) end
@@ -382,7 +383,7 @@ function Runtime:combatDamage(attacker,victim,amount,at,weapon,soak,locked)
  self.firstHits=self.firstHits or {};self.firstHits[key]=self.firstHits[key] or {}
  self.firstHits[key][attacker.id]=self.firstHits[key][attacker.id] or os.clock()
  self:gearCount(attacker,weapon,"damage",amount)
- if not soak then self:tally(attacker,"hits",weapon,1) end -- (a stuck spitball's soak is damage, not a hit)
+ if not soak then self:tally(attacker,"hits",weapon,1);self:aimNote(attacker,"hit") end -- (a stuck spitball's soak is damage, not a hit)
 end
 local NO_DEATH={fresh="fresh",vacancy="vacancy",round_end="round_end"}
 function Runtime:combatDeath(victim,cause,killer,assists,history,damage,total,finisher,far,facts)
@@ -425,16 +426,17 @@ function Runtime:combatDeath(victim,cause,killer,assists,history,damage,total,fi
  local how=victim.deathHow and victim.deathHow.kind or cause
  if cause~="fresh" and cause~="vacancy" and cause~="round_end" and how~="left" then
   self:tally(victim,"deaths",how,1)
-  if victim.downs then victim.downs+=1 end
+  local by=killer and self.flight.byId[killer]
+  self:aimNote(victim,by and by~=victim and "down" or "crash",by)
+  if by~=victim then self:aimNote(by,"fold",victim) end
+  for _,id in ipairs(assists) do self:aimNote(self.flight.byId[id],"assist") end
  end
- victim.foldStreak=0 -- (the aim help's streak and lifetime downs: countTakedowns, as their next plane flies)
  local folder=killer and self.flight.byId[killer]
  if victim.identity and self.engine.phase=="ACTIVE" then
   local helpers={};for _,id in ipairs(assists) do table.insert(helpers,self.flight.byId[id]) end
   self:note("fold",victim,folder,NO_DEATH[cause] or how,folder and lastWeapon(killer),helpers,far,facts,workspace:GetServerTimeNow())
  end
  if folder and typeof(folder.player)=="Instance" then
-  if folder~=victim then folder.foldStreak=(folder.foldStreak or 0)+1 end
   self:countTakedowns(folder)
   self:firstMinutes(folder.player,5)
   -- A player's first fold ever pays a Paper gift once (ProfileService firstFoldGift; the stamp is FirstFold's).
@@ -551,16 +553,20 @@ function Runtime:bind(p)
 end
 -- A player's lifetime takedowns, for BeginnerRules: from their save as they start flying, then one more with each
 -- (CombatService:death). Where the Dev menu tests it, the number is on the player for its button to show.
--- EasyAim: how much aim help they get, by their skill (AimHelp.easy), read by their own device.
+-- Their aim help starts here too (AimTuner: EasyAim, read by their own device).
 function Runtime:countTakedowns(p)
  local prior=p.player and self.profiles:view(p.player)
  local dev=prior and testing and p.player:GetAttribute("DevTakedowns")
- if prior and not p.takedowns then p.takedowns,p.downs=dev or prior.statistics.eliminations,dev and 0 or prior.statistics.deaths end
+ if prior and not p.takedowns then p.takedowns=dev or prior.statistics.eliminations end
  if typeof(p.player)~="Instance" then return end
  if testing then p.player:SetAttribute("Takedowns",p.takedowns) end
- if prior and p.takedowns then
-  p.player:SetAttribute("EasyAim",AimHelp.easy(Config.combat,{folds=p.takedowns,downs=p.downs,streak=p.foldStreak or 0,rating=dev and Config.bots.rating.start or prior.statistics.rating}))
- end
+ if prior then self.aim:join(p.player,dev and {eliminations=0,deaths=0,rating=Config.bots.rating.start} or prior.statistics) end
+end
+-- Something the aim help is tuned by (AimTuner.event): only in a real match. `other`: the other plane, for its rating.
+function Runtime:aimNote(p,kind,other)
+ if not (p and p.player and p.identity and self.engine.phase=="ACTIVE") or p.practice then return end
+ local row=type(other)=="table" and self.engine.round.participants[other.id]
+ self.aim:note(p.player,kind,type(other)=="number" and other or row and row.rating or Config.bots.rating.start)
 end
 function Runtime:placeBounty(by,target,amount)
  local r=self.engine.round
@@ -1758,11 +1764,12 @@ function Runtime:queueSettlement()
    -- The pilot rating (PilotRating): a counted match's folds, deaths and finishing place, each a duel against the other
    -- plane's rating (participants come in scoreboard order).
    local ratingChange
+   local above,below,mine={},{},table.find(r.result.participants,row)
+   for i,other in ipairs(r.result.participants) do
+    if mine and other~=row and other.present and other.rating then table.insert(i<mine and above or below,other.rating) end
+   end
+   if row.completion and finisher then self.aim:finished(finisher,above,below) end
    if row.completion and row.rating and not row.eased then
-    local above,below,mine={},{},table.find(r.result.participants,row)
-    for i,other in ipairs(r.result.participants) do
-     if other~=row and other.present and other.rating then table.insert(i<mine and above or below,other.rating) end
-    end
     local rated=profile and profile.statistics.rated or Config.bots.rating.settle_matches
     ratingChange=Rating.matchChange(row.rating,rated,row.foldRatings,row.deathRatings,above,below)
    end
@@ -1858,6 +1865,7 @@ function Runtime:step(dt)
      self.engine:observe(p.id,{state=p.model:GetAttribute("State"),protected=self.flight:protected(p,workspace:GetServerTimeNow()),eligible=true,overlay=p.overlay==true,position=p.body.Position})
      if p.player and p.model:GetAttribute("State")=="FLYING" then
       self:gearCount(p,nil,"seconds",ServerConfig.round.step_seconds)
+      self:aimNote(p,"air",ServerConfig.round.step_seconds)
       for _,gun in ipairs(p.loadout.weapon_mounts) do if gun then self:tally(p,"gunSeconds",gun,ServerConfig.round.step_seconds) end end -- (two of a gun: twice the seconds)
       local direction=p.body.CFrame.LookVector
       if not p.activityDirection or direction:Dot(p.activityDirection)<.995 then self.engine:controlActivity(p.id);p.activityDirection=direction end

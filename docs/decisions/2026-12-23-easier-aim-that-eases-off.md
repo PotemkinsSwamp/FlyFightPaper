@@ -52,26 +52,36 @@ never "like it's like a homing projectile". So without touch: 3 degrees from 500
 ## It eases off by skill, not by folds
 Alan on version 75: the aim "was worse than when I had played it a few versions ago". He had about 51 takedowns: the strong help was gone at 50, and there the game changed to another kind of guide, so shots that landed fell from 94% to 57% at once in the chase test.
 Alan: "We need a smarter cutoff. It needs to be gentler, more gradual, and the threshold needs to be way higher", then: "the amount of folds is a really bad stat. It needs to be folds as well as fold to folded ratio ... Also, streaks ... your whole skill level. As your skill level goes up, the aim assist should ... very gradually go down."
-- **Skill** = half the hidden pilot rating (1000 to 1600: who they fold, who folds them, finishing places), 3 tenths folds per time folded or crashed (1 to 5), 2 tenths the streak in this life (2 to 10 folds).
-- **The game believes it slowly:** by folds / (folds + 150). Help = 1 - skill x belief. So a lucky first match takes nothing away, a weak player keeps the help after a thousand folds, and one fold never takes more than 3 in 100. If they get worse it comes back.
-- **One kind of guide all the way down,** so there is no step. The numbers are Claude's; not yet felt.
+- **One kind of guide all the way down,** so there is no step.
 
-| Pilot (3-fold streak) | Rating | Help |
-|---|---:|---:|
-| New | 1000 | 100% |
-| 50 folds, 30 times folded | 1050 | 97% |
-| 200 and 150 | 1100 | 92% |
-| 200 and 60 | 1300 | 76% |
-| 500 and 150 | 1450 | 57% |
-| 1,000 and 200 | 1600 | 30% |
-| 1,000 and 1,000 | 1050 | 94% |
+## Tuned all the time, by everything a player does
+The first try at that (a formula of pilot rating, folds per time folded and streak) lasted an hour. Alan: "this doesn't feel sensitive enough ... what we're trying to do is bring everyone around kind of the same skill level ... it needs to be constantly tuning it ... this is basically just a KD ratio ...
+even the best player should still be the best, even with this thing trying to keep everyone kind of around the same level."
+Every player has a hidden aim skill, 950 to 1400, on the pilot rating's scale; all the help at the bottom, none at the top (`AimTuner`, `combat.aim_tuning`). It moves with:
+
+| What happens | Which way |
+|---|---|
+| Folding a plane | up, more the better that plane is |
+| Folds in a row | each counts a tenth more, up to half more |
+| Being folded | down, more the weaker the plane that did it |
+| Crashing | down a little |
+| Assist | up a little |
+| Every 20 shots | up or down by how many landed, against what a plane of that skill lands (6% for a rookie bot, 23% regular, 32% experienced, 35% ace: our match records) |
+| 30 s in the air without a hit | down a little |
+| The end of a match | up for each plane they finish above, down for each below |
+
+- **The best stay the best** because the help follows how well a player does, help included: two who do equally well get equal help, so the better one pulls ahead again.
+- **Small steps:** hundreds of nudges a match, the biggest 1.6 points of 100.
+- **In the simulated test** (eight players from very weak to very good, 40 matches): the best folded 6.4 times as many as the weakest without it, 4.4 times with it, in the same order. Aim help can't do more: flying and dodging are still the player's own.
+- **Kept 45 days** in a MemoryStore, not in the save (servers of the older version can't read a new field). Without a kept number it starts from the save's folds, times folded and pilot rating.
+- One number for a player on every device. The numbers are Claude's; not yet felt. Dev > Match shows "Aim help now"; the match record keeps it (`help`).
 
 ## Why
 56 of 138 first-timers on a touch screen never hit a plane, with today's help on. Alan: "to Roblox players, easy is fun." Kept at full strength for good,
 a skilled thumb would be on target far more than a mouse (86% against 21% in the chase test).
 
 ## Claude's call inside it (Alan can reverse)
-The PC help eases off by the same skill, to nothing; most players on a PC now keep some of it.
+The PC help eases off by the same number, to nothing; most players on a PC now keep some of it.
 
 ## What it changes
 The rules of [2026-12-17](2026-12-17-aim-guide-needs-skill.md) hold for new players too, with softer numbers that ease down to everybody's.
