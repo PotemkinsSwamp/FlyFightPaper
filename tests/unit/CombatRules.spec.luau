@@ -503,6 +503,10 @@ function Spec.run()
 			local quick,slow=Bots.leadWith(nil,p,brain,0,weapon),Bots.leadWith(nil,p,brain,.3,weapon)
 			local lead=Rules.lead(weapon,Vector3.zero,function() return Vector3.new(0,0,-90) end)
 			assert((quick-lead).Magnitude<.1 and (slow-lead).Magnitude<.1,weapon.id.." "..tostring(quick).." "..tostring(slow).." want "..tostring(lead))
+			-- and past its reach, along the falling arc
+			local far=Vector3.new(0,0,-math.min(Rules.shotRange(weapon)*1.05,900));brain.view.position=far
+			local want=Rules.lead(weapon,Vector3.zero,function() return far end);local got=Bots.leadWith(nil,p,brain,0,weapon)
+			assert((got-want).Magnitude<2,weapon.id.." far: "..tostring(got).." want "..tostring(want))
 		end end
 	end)
 	test("a quick pellet click fires even when released before the next server step",function()

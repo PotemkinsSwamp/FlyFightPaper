@@ -31,13 +31,13 @@ function Spec.measure(blocked)
 				for k = 1, MOMENTS do
 					local t0 = k * 0.77 + i
 					local function at(t) return Course.pose(spec, center, t0 + t, seat, side) end
-					local lead = Rules.lead(weapon, seat, function(t) return at(t).Position end)
-					if Rules.travelTime(weapon, (lead - seat).Magnitude) == math.huge then row.far += 1;continue end
+					local lead, gets = Rules.lead(weapon, seat, function(t) return at(t).Position end)
+					if not gets then row.far += 1;continue end
 					local muzzle = seat + MUZZLE
 					local direction = (lead - muzzle).Unit
 					row.shots += 1
 					local previous, landed, near = muzzle, false, math.huge
-					for n = 1, math.ceil(weapon.lifetime / STEP) do
+					for n = 1, math.ceil(Rules.flightTime(weapon, (lead - seat).Magnitude) / STEP) + 2 do
 						local position = muzzle + Rules.shotOffset(weapon, direction, n * STEP)
 						local delta = position - previous
 						if blocked and blocked(previous, delta) then row.blocked += 1;break end

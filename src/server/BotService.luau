@@ -930,7 +930,7 @@ function Service:steer(p,b,dt,now)
   end end
   local aim,aligned,range=self.combat.info[p.id].aim or look,false,nil
   if lead and gun then
-   local marked,on,far=self:gunAim(p,b,now,gun,gun==self:weaponFor(p) and lead or self:leadWith(p,b,now,gun))
+   local marked,on,far=self:gunAim(p,b,now,gun)
    if marked then aim,aligned,range=marked,on,far end
   end
   if semi then self.combat:trigger(p,group,false,aim,range) end
@@ -946,13 +946,14 @@ function Service:steer(p,b,dt,now)
   self.combat:trigger(p,group,fire,aim,range)
  end
 end
--- A gun's aim at its lead `point`, whether the nose is near enough to fire, and how far off it is; nil where a player would see no
--- mark for that gun (CombatRules.marked, Alan 2026-12-22), and then the bot holds its fire too.
+-- A gun's aim at its own lead, whether the nose is near enough to fire, and how far off it is; nil where a player would see no
+-- mark for that gun (CombatRules.lead, Alan 2026-12-22), and then the bot holds its fire too.
 -- The guns meet at the lead point, like a player's at their target's range (they met at 150 studs before
 -- 2026-11-08, so wing guns missed wide further out and an Ace's better aim was wasted there).
-function Service:gunAim(p,b,now,gun,point)
+function Service:gunAim(p,b,now,gun)
+ local point,gets=self:leadWith(p,b,now,gun)
  local to=point-p.body.Position
- if to.Magnitude<=.1 or not CombatRules.marked(gun,to.Magnitude) then return nil end
+ if not gets or to.Magnitude<=.1 then return nil end
  return aimError(to.Unit,b,now),p.body.CFrame.LookVector:Dot(to.Unit)>math.cos(math.rad(12)),to.Magnitude
 end
 -- Aim tracks the target every frame like a human's hand, but from what the bot saw `lag` seconds ago (a short
@@ -976,20 +977,23 @@ function Service:lead(p,b,now)
  b.turning=seen.at-old.at>.05 and (seen.velocity-old.velocity)/(seen.at-old.at) or Vector3.zero
  return self:leadWith(p,b,now,self:weaponFor(p))
 end
--- Where a shot from `weapon` meets the target, from what lead() saw this frame (b.view, b.turning).
+-- Where a shot from `weapon` meets the target, from what lead() saw this frame (b.view, b.turning), and whether it gets there.
 function Service:leadWith(p,b,now,weapon)
  local seen,turning=b.view,b.turning
  -- Skill sets lead accuracy: experts follow the whole turn, rookies lead short and shoot behind.
  local accuracy=b.profile.lead_accuracy
  local origin,age=p.body.Position,now-seen.at
- local predicted=seen.position
- for _=1,3 do
-  local flight=CombatRules.travelTime(weapon,(predicted-origin).Magnitude)
+ local predicted,off=seen.position,math.huge
+ for _=1,10 do
+  local flight=CombatRules.flightTime(weapon,(predicted-origin).Magnitude)
   local fly=math.min(2,flight==math.huge and weapon.lifetime or flight)
   local t=age+fly -- (the target also moved while the bot was reacting; its shot only falls while it flies)
-  predicted=seen.position+(seen.velocity*t+turning*(.5*t*t)+Vector3.yAxis*(.5*(weapon.drop or 0)*fly*fly))*accuracy
+  local was=predicted
+  predicted=seen.position+(seen.velocity*t+turning*(.5*t*t)+Vector3.yAxis*(weapon.homing and 0 or (CombatRules.shotFall(weapon,fly))))*accuracy
+  off=(predicted-was).Magnitude
+  if off<.05 then break end
  end
- return predicted
+ return predicted,off<2 and CombatRules.marked(weapon,(predicted-origin).Magnitude)
 end
 function Service:step(dt)
  if self.enabled==false or dt<=0 then return end -- a 0 s frame (Studio) makes speeds infinite: see FlightService:step

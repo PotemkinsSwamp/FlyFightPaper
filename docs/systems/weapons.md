@@ -48,7 +48,7 @@ with 40. Eraser damage is 30. Table data defines all six gun families.
 
 | Weapon | Damage | Weight | Speed (studs/s) | Fire timing |
 |---|---:|---:|---:|---|
-| Paper Pellet Gun | 2 | 2 | 1500, curving down in one even arc: ~340 studs range | Hold; 0.1 s per shot; 30 shots then 1.5 s cooling |
+| Paper Pellet Gun | 2 | 2 | 1500, one long flat arc: true for ~340 studs, can hit to ~750 | Hold; 0.1 s per shot; 30 shots then 1.5 s cooling |
 | Point Popper | 2.5 per lead, 14 leads | 3 | 660, ~140 studs range | One click, two pops 0.2 s apart; 1.4 s from click to click; two Poppers fire together |
 | Staple Burst Gun | 4.7 (14 a burst) | 2 | 1450, ~800 studs range | Hold; 3 shots, 0.09 s apart, each kicking the aim up 0.75 degrees (Recoil, below); 1.05 s between burst starts (2026-11-08: 13.3 a second like a Pellet's, was 17.5 and ~900 studs) |
 | Thumbtack Shooter | 6 close in, 3 at 300 studs, 2 at 500 | 2 | 900, ~500 studs range | One shot per click, up to 3 a second |
@@ -117,12 +117,14 @@ at 600, 120 from 1000 on, in straight lines between. Its aim help is its own `as
 with it: `AimHelp.bend`). 1.5 was tried for an evening and was too hard. See
 [the decision](../decisions/2026-11-06-paperclip-rewards-distance.md).
 
-**No aim mark on a plane you can't reach** (Alan 2026-12-22, [his words](../decisions/2026-12-22-no-target-you-cannot-reach.md)): the ring, the
-diamond, the bracket and the line show only where a shot aimed at the mark really gets there (`CombatRules.marked`), so the mark's height is
-always right about the drop. Each gun has its own reach: with two guns, one mark can show without the other. Never past 1,000 studs, except a gun
-that pays for long shots (the Paperclip). A mark that shows stays to the very end of the reach and a new one needs 10 studs to spare, so it doesn't
-flicker. Without a mark nothing bends the shots (`FlightState.leadFor` is nil). Bots hold their fire by the same rule. The small dots over far planes
-stay: they say where the enemies are.
+**The aim mark follows the whole arc, and goes only where a shot can't get there** (Alan 2026-12-22, [his words](../decisions/2026-12-22-no-target-you-cannot-reach.md)):
+the ring and the diamond sit as far above the plane as the shot will have fallen when it arrives, the fall past its range counted
+(`CombatRules.lead`, `flightTime`, `shotFall`), so they climb as the plane gets further off. The Pellet's is 13 studs up at 341, 41 at 500, about
+135 at 700. There is a mark as long as the shot would arrive flying forward faster than it falls (`CombatRules.marked`); past that, and where no aim
+gets there at all, the ring, diamond, bracket and line are gone. Out to: Pellet about 750 studs, Popper 230, Spitball 395, Crayon 540, Thumbtack 555; Staple,
+Rubber Band and Pencil 1,000 (never past that, except the Paperclip, which pays for long shots). With two guns, one mark can show without the other.
+A mark that shows stays to the very end and a new one needs 10 studs to spare, so it doesn't flicker. Without a mark nothing bends the shots
+(`FlightState.leadFor` is nil). Bots aim and hold their fire by the same rule. The small dots over far planes stay: they say where the enemies are.
 
 A paperclip aimed at you glints (`ClipGlint.luau`; Alan 2026-11-06): the enemy is over `combat.glint_min_studs` away, in
 clear view, and their nose has stayed within its own `assist_deg` of hitting you for `combat.glint_hold_seconds`. In view, a

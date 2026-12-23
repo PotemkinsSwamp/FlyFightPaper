@@ -44,35 +44,51 @@ function Spec.run()
 		local pellet=catalog:get("pellet")
 		assert(slope(pellet,pellet.lifetime+.4)<45,"the Pellet hits a wall: "..slope(pellet,pellet.lifetime+.4))
 	end)
-	test("the aim mark shows only where a shot aimed at it really hits, for every gun, and all the way out to there (Alan 2026-12-22)",function()
+	test("a shot aimed at the mark hits, falling or not, for every gun; the mark goes only where it can't get there (Alan 2026-12-22)",function()
 		for _,weapon in ipairs(catalog.weapons) do if not weapon.homing then
-			local shown,most=0,weapon.damage_by_range and math.huge or Rules.MARK_STUDS
-			for studs=40,2600,20 do for _,way in {Vector3.new(0,0,-1),Vector3.new(.3,.5,-1).Unit,Vector3.new(-.4,-.6,-1).Unit} do
+			for _,way in {Vector3.new(0,0,-1),Vector3.new(.3,.4,-1).Unit,Vector3.new(-.4,-.5,-1).Unit} do
 				for _,velocity in {Vector3.zero,Vector3.new(90,0,0),Vector3.new(0,-40,-80)} do
-					local function ahead(t) return way*studs+velocity*t end
-					local lead=Rules.lead(weapon,Vector3.zero,ahead)
-					local marked=Rules.marked(weapon,lead.Magnitude)
-					local near=math.huge
-					for t=0,Rules.shotLife(weapon),1/240 do near=math.min(near,(Rules.shotOffset(weapon,lead.Unit,t)-ahead(t)).Magnitude) end
-					-- (between two looks a shot flies up to speed/480 studs past)
-					assert(not marked or near<2.5+weapon.projectile_speed/480,`{weapon.id}: a mark at {studs} studs, and the shot passes {near} away`)
-					if marked then shown=math.max(shown,lead.Magnitude) end
+					local ended
+					for studs=40,3400,20 do
+						local function ahead(t) return way*studs+velocity*t end
+						local lead,gets=Rules.lead(weapon,Vector3.zero,ahead)
+						if gets then
+							assert(not ended,`{weapon.id}: a gap in the marks before {studs} studs`)
+							local t=Rules.flightTime(weapon,lead.Magnitude)
+							local miss=(Rules.shotOffset(weapon,lead.Unit,t)-ahead(t)).Magnitude
+							assert(miss<2,`{weapon.id}: a mark at {studs} studs, and the shot passes {miss} away`)
+						else ended=ended or studs end
+					end
+					assert(ended,weapon.id.." marks planes at any distance")
 				end
-			end end
-			local reach=math.min(most,Rules.shotRange(weapon))
-			assert(shown>math.min(reach,2600)-130 and shown<=reach,`{weapon.id}: marks out to {shown} of {reach}`)
+			end
 		end end
-		assert(not Rules.marked(catalog:get("pellet"),400) and Rules.marked(catalog:get("pellet"),330))
+	end)
+	test("the Pellet's mark climbs with the distance along its whole arc: there at 500 and 700 studs, gone at 850",function()
+		local pellet,last=catalog:get("pellet"),0
+		for _,studs in {200,341,400,500,600,700} do
+			local target=Vector3.new(0,0,-studs)
+			local lead,gets=Rules.lead(pellet,Vector3.zero,function() return target end)
+			assert(gets and lead.Y>last*1.2,`{studs}: {lead.Y} studs up`)
+			last=lead.Y
+		end
+		assert(last>100 and last<160,"aims about 135 studs over a plane 700 away: "..last)
+		for studs=800,1500,10 do
+			local _,gets=Rules.lead(pellet,Vector3.zero,function() return Vector3.new(0,0,-studs) end)
+			assert(not gets,"nothing gets to "..studs)
+		end
 	end)
 	test("a bot fires a gun only where a player's mark for it would show",function()
 		local Bots=require(game.ServerScriptService.FlyFightPaper.BotService)
-		local brain={seed=0,error=0}
+		local brain={seed=0,error=0,turning=Vector3.zero,profile={lead_accuracy=1}}
 		for _,weapon in ipairs(catalog.weapons) do if not weapon.homing then
 			for studs=50,2600,50 do
 				local p={id="b",body={Position=Vector3.zero,CFrame=CFrame.identity},model=Instance.new("Folder")}
-				local aim,on,far=Bots:gunAim(p,brain,0,weapon,Vector3.new(0,0,-studs))
-				assert((aim~=nil)==Rules.marked(weapon,studs),weapon.id.." at "..studs)
-				assert(aim==nil or on and far==studs)
+				brain.view={at=0,position=Vector3.new(0,0,-studs),velocity=Vector3.zero}
+				local aim,on,far=Bots:gunAim(p,brain,0,weapon)
+				local lead,gets=Rules.lead(weapon,Vector3.zero,function() return brain.view.position end)
+				assert((aim~=nil)==gets,weapon.id.." at "..studs)
+				assert(aim==nil or on==(lead.Unit:Dot(-Vector3.zAxis)>math.cos(math.rad(12))) and math.abs(far-lead.Magnitude)<2)
 			end
 		end end
 	end)

@@ -142,24 +142,52 @@ function Rules.travelTime(weapon, d)
 	end
 	return t>weapon.lifetime+1e-9 and math.huge or t
 end
--- Does the aim mark show on a target whose lead is `studs` away (FlightHUD)? Only where a shot aimed at it really gets there
--- (Alan 2026-12-22: "there shouldn't be a target if you cannot reach that target"; until then it showed out to 1,000 studs
--- whatever the gun). A gun with more reach than MARK_STUDS shows it that far, one that pays for long shots all the way
--- (Alan 2026-11-06). Bots fire by the same rule (BotService:gunAim).
+-- The same with the fall past its range counted: seconds until the shot is d studs along the aim line, wherever it has fallen to
+-- by then (shotFall); math.huge when it never gets that far. A seeker's own flight has no arc to count.
+function Rules.flightTime(weapon, d)
+	local reach=Rules.shotRange(weapon)
+	if weapon.homing or d<=reach then return Rules.travelTime(weapon,d) end
+	local k=weapon.fall_drag or Config.shot_fall_drag
+	local x=(d-reach)*k/Rules.shotSpeed(weapon,weapon.lifetime)
+	if x>=1 then return math.huge end
+	local u=-math.log(1-x)/k
+	return u>Config.shot_fall_seconds and math.huge or weapon.lifetime+u
+end
+-- How far under the aim line a shot is after t seconds, and how fast it falls then: its own drop, then past its range the rest.
+function Rules.shotFall(weapon, t)
+	local drop,u=weapon.drop or 0,math.max(0,t-weapon.lifetime)
+	local g=weapon.fall_gravity or Config.shot_fall_gravity
+	return 0.5*drop*t*t+0.5*g*u*u,drop*t+g*u
+end
+-- Does the aim mark show on a target whose lead (the point to aim at) is `studs` away (FlightHUD)? Wherever a shot aimed at the
+-- mark gets there while it still flies forward faster than it falls; past that it is dropping out of the air and there is no mark
+-- (Alan 2026-12-22: "if it's just completely out of range ... there shouldn't be a targeting circle", and "even at 500 studs, you
+-- should be able to hit a plane"). A gun with more reach than MARK_STUDS shows it that far, one that pays for long shots all the
+-- way (Alan 2026-11-06). Bots fire by the same rule (BotService:gunAim).
 Rules.MARK_STUDS = 1000
 function Rules.marked(weapon, studs)
-	return (weapon.damage_by_range ~= nil or studs <= Rules.MARK_STUDS) and Rules.travelTime(weapon, studs) < math.huge
+	if not weapon.damage_by_range and studs>Rules.MARK_STUDS then return false end
+	local t=Rules.flightTime(weapon,studs)
+	if t<=weapon.lifetime or weapon.homing then return t<math.huge end
+	if t==math.huge then return false end
+	local _,falling=Rules.shotFall(weapon,t)
+	return falling<=Rules.shotSpeed(weapon,weapon.lifetime)*math.exp(-(weapon.fall_drag or Config.shot_fall_drag)*(t-weapon.lifetime))
 end
 -- Where to aim a shot of `weapon` fired from `from` now, at a target that will be at `ahead(t)` t seconds from now
--- (the lead ring, FlightHUD): the travel time is found by a few rounds of guessing, and the aim rises by the drop.
+-- (the lead ring, FlightHUD): the flight time is found by a few rounds of guessing, and the aim rises by all the shot will have
+-- fallen when it arrives, so the ring climbs as the target gets further off. Also whether it can get there and be marked: past the
+-- furthest a shot can go the guesses never settle, and the point means nothing.
 function Rules.lead(weapon, from, ahead)
-	local lead=ahead(0)
-	for _=1,4 do
-		local t=Rules.travelTime(weapon,(lead-from).Magnitude)
+	local lead,off=ahead(0),math.huge
+	for _=1,14 do
+		local t=Rules.flightTime(weapon,(lead-from).Magnitude)
 		if t==math.huge then t=weapon.lifetime end
-		lead=ahead(t)+Vector3.yAxis*(0.5*(weapon.drop or 0)*t*t)
+		local was=lead
+		lead=ahead(t)+Vector3.yAxis*(weapon.homing and 0 or (Rules.shotFall(weapon,t)))
+		off=(lead-was).Magnitude
+		if off<.01 then break end
 	end
-	return lead
+	return lead,off<.5 and Rules.marked(weapon,(lead-from).Magnitude)
 end
 -- Is a plane at `from` with its nose on `nose` aimed well enough to hit a target at `target` flying at `velocity`?
 -- Within `coneDeg` of the lead, the same test as the gun assist (the paperclip glint, ClipGlint).
@@ -178,17 +206,15 @@ end
 -- its own `fall_drag` and `fall_gravity` keeps its own curve (the Pellet, Alan 2026-12-22: "like they're hitting a wall").
 -- `fan` (a weapon with `leads`, the Point Popper): which way this lead drifts off the aim (Rules.leadFans).
 function Rules.shotOffset(weapon, direction, t, fan)
-	local drop=0.5*(weapon.drop or 0)*t*t
 	local u=t-weapon.lifetime
-	local along,fall
-	if u<=0 then along,fall=Rules.shotDistance(weapon,t),0
+	local along
+	if u<=0 then along=Rules.shotDistance(weapon,t)
 	else
 		local k=weapon.fall_drag or Config.shot_fall_drag
-		along=Rules.shotDistance(weapon,weapon.lifetime)+Rules.shotSpeed(weapon,weapon.lifetime)/k*(1-math.exp(-k*u))
-		fall=0.5*(weapon.fall_gravity or Config.shot_fall_gravity)*u*u
+		along=Rules.shotRange(weapon)+Rules.shotSpeed(weapon,weapon.lifetime)/k*(1-math.exp(-k*u))
 	end
 	local spread=fan and fan*Rules.fanRadius(weapon,along) or Vector3.zero
-	return direction*along+spread-Vector3.yAxis*(drop+fall)
+	return direction*along+spread-Vector3.yAxis*(Rules.shotFall(weapon,t))
 end
 -- How far the spray's ring has opened after `along` studs (Alan 2026-11-07): one tight bundle to fan_after_studs, then
 -- opening at one steady rate, fan_studs (the ring's radius) more by fan_full_studs, and on at that rate as it falls.

@@ -541,11 +541,12 @@ function HUD.start(getPlane, action)
 	local glint = require(script.Parent.ClipGlint).start()
 	local SIGHT_EVERY = 0.05
 	local sightline = setmetatable({}, { __mode = "k" }) -- plane's Root -> { clear: can the camera see it, again: when to look again }
-	-- Does `weapon`'s mark show on `root`, its lead at `lead`? (CombatRules.marked.) A mark that shows stays to the very end of the
-	-- reach; a new one needs 10 studs to spare, so it never flickers at the edge.
+	-- Where `weapon`'s mark goes on `root`, or nil where it doesn't show: past the furthest its arc can hit (CombatRules.lead). A
+	-- mark that shows stays to the very end; a new one needs 10 studs to spare, so it never flickers at the edge.
 	local markOn = {} -- group -> the Root its mark is on
-	local function reaches(group, weapon, root, lead, body)
-		return CombatRules.marked(weapon, (lead - body.Position).Magnitude + (markOn[group] == root and 0 or 10))
+	local function markFor(group, weapon, root, m, body)
+		local lead, gets = leadOf(root, m, weapon, body)
+		return gets and (markOn[group] == root or CombatRules.marked(weapon, (lead - body.Position).Magnitude + 10)) and lead or nil
 	end
 	local aimMemory = {} -- which plane the marker is on and the phone aim guide is hooked onto (AimHelp.pick)
 	-- Reticles move every frame, after the camera.
@@ -603,8 +604,8 @@ function HUD.start(getPlane, action)
 					-- Only a plane a gun can reach is picked, by the lead of the first gun that does.
 					local way, reach = away.Unit, 0
 					for group = 1, 2 do
-						local lead = guns[group] and leadOf(root, m, guns[group], body)
-						if lead and reaches(group, guns[group], root, lead, body) then way, reach = (lead - body.Position).Unit, math.huge; break end
+						local lead = guns[group] and markFor(group, guns[group], root, m, body)
+						if lead then way, reach = (lead - body.Position).Unit, math.huge; break end
 					end
 					local _, onScreen = camera:WorldToViewportPoint(root.Position)
 					inAir[root] = { angle = math.acos(math.clamp(look:Dot(way), -1, 1)), body = math.acos(math.clamp(look:Dot(away.Unit), -1, 1)),
@@ -717,8 +718,8 @@ function HUD.start(getPlane, action)
 			-- Shared with the gun assist, which leads each weapon by its own speed, drag and drop.
 			-- nil past that weapon's reach: it has no mark there, so nothing pulls its shots onto one.
 			FlightState.leadFor = function(weapon)
-				local lead = leadOf(target, m, weapon, body)
-				return CombatRules.marked(weapon, (lead - body.Position).Magnitude) and lead or nil
+				local lead, gets = leadOf(target, m, weapon, body)
+				return gets and lead or nil
 			end
 			local path = Course.pathOf(target.Parent)
 			place(bracket, path and Course.pathAt(path, workspace:GetServerTimeNow()).Position or target.Position)
@@ -729,9 +730,9 @@ function HUD.start(getPlane, action)
 			FlightState.leadPoint2 = nil -- the secondary's diamond, when both weapons' marks show (the phone aim guide)
 			for group, pipper in ipairs(pippers) do
 				local weapon, line = guns[group], leadLines[group]
-				local lead = weapon and leadOf(target, m, weapon, body)
-				markOn[group] = lead and reaches(group, weapon, target, lead, body) and target or nil
-				if markOn[group] then
+				local lead = weapon and markFor(group, weapon, target, m, body)
+				markOn[group] = lead and target or nil
+				if lead then
 					place(pipper, lead)
 					if FlightState.leadPoint then FlightState.leadPoint2 = lead
 					else noseRange, FlightState.leadPoint = (lead - body.Position).Magnitude, lead end

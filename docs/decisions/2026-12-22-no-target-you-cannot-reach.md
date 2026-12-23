@@ -1,6 +1,6 @@
 # 2026-12-22 No target you can't reach, a gentler pellet, and a ring that always takes you in
 
-**Status:** all three built 2026-12-22 (late), not published. The pellet's curve is his to pick by feel: Dev > Match > **Pellet arc**.
+**Status:** all built 2026-12-22 (late), not published. He picked the pellet's curve C and ruled that the mark follows the whole arc (below).
 
 **Alan, 2026-12-22, late evening:**
 1. **The ring:** "Depending on the angle you fly in your ring at, sometimes it won't pull you into the disk. It needs to pull you into the disk
@@ -28,15 +28,15 @@
 ## What was built
 - **The ring:** any angle, your own ring only; a teammate's or a shared desk still wants you lined up, or a chase past it would end in a landing
   (Claude's choice, his to reverse).
-- **The mark:** gone past each gun's reach, and the bracket and line with it. The small dots that show where far enemies are stay.
-- **The pellet:** four curves on the button, all 2 damage and 341 studs of reach. How far below the aim, in studs:
+- **The mark:** gone where a shot can't get there, and the bracket and line with it. The small dots that show where far enemies are stay.
+- **The pellet:** four curves to try on a Dev button (since removed), all 2 damage and 341 studs of reach. How far below the aim, in studs:
 
 | Curve | at 341 | at 500 | at 600 |
 |---|---:|---:|---:|
 | The old one (live now) | 28 | 172 | never gets there |
 | A, nearest the old one | 28 | 96 | 176 |
-| B, middle (in the code until he picks) | 18 | 62 | 126 |
-| C, flattest | 13 | 41 | 77 |
+| B, middle | 18 | 62 | 126 |
+| **C, flattest: his pick** | 13 | 41 | 77 |
 
 - **Simulated, the curve is a matter of feel only:** three-Pellet planes win 57, 57, 57 and 58% on the four curves (+- 1), and a first-timer takes down
   5.8 to 6.1 planes in a first match (6.0 before the honest mark).
@@ -44,5 +44,16 @@
 - **Flown in a muted Play (2026-12-22, FFP Test's window):** dived into the ring at 77 degrees and flown in 71 degrees off the runway's line: both landed (the
   old limits were 60 and 35). With Pellets and Thumbtacks, about 8,000 looks at the screen: the Pellet's mark never past 341 studs, the Thumbtack's never past 490,
   none on a plane out of reach. Bots fought as before, no script errors.
+
+## His ruling after flying it (2026-12-22, late)
+"I think we go with C, but also the targeting needs to be dynamic ... even at 500 studs, you should be able to hit a plane ... The orange targeting circle needs
+to know where it's going to arrive based off the arc ... If it's just completely out of range, there's no way it could hit it, then there shouldn't be a
+targeting circle. But as I played, it felt like there was a lot of times where I could hit a plane and I wasn't getting a targeting circle yet."
+- **The first build stopped the mark at 341 studs,** where the pellet stops flying true. Now it solves the whole arc and shows to about 750 studs for the
+  Pellet, and as far as it can hit for every gun ([how far each](../systems/weapons.md)). Where it ends is Claude's line: once a shot falls faster than it flies forward.
+- **Flown in a muted Play:** three Pellets fired at the circle hit with 168 of 360 shots, some past 400 studs; the circle showed out to 766 studs. The first
+  tries of the sum gave a wrong point just past the furthest a shot can go; a test caught it, and now it says "can't get there".
+- **Simulated:** three Pellets still win 59% (58% before), and a first-timer still takes down about 6 planes in a first match. About 1 takedown in 7 with Pellets would be past
+  341 studs and so pay the 50 of Fold at a Distance.
 
 Pages it touches: [weapons](../systems/weapons.md), [desks and service](../systems/desks-and-service.md), [bots](../systems/bots.md). Back to [decisions](README.md)

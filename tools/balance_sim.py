@@ -42,6 +42,9 @@ PCOLS = G0 + 10
  P_LIFT, P_FIGHT, P_PULL, P_READ, P_LAGP, P_YOYO, P_EBREAK, P_RAMR, P_RAM, P_E0, P_E1, P_E2, P_E3, P_E4, P_R0, P_R1, P_R2, P_SNIPE, P_HELP, P_HOLD) = range(37)
 
 
+MARK_SLOPE = 1.0  # CombatRules.marked: no mark once a shot falls faster than it flies on
+
+
 def weapon_rows():
     rows = np.zeros((len(WEAPONS), WCOLS))
     for i, w in enumerate(CAT["weapons"]):
@@ -61,7 +64,10 @@ def weapon_rows():
         r[FDRAG], r[FGRAV] = w.get("fall_drag", C["shot_fall_drag"]), w.get("fall_gravity", C["shot_fall_gravity"])
         # how far off the aim mark shows (CombatRules.marked): people and bots fire at nothing further
         v, k = r[SPD], r[DRAG]
-        reach = v / k * (1 - math.exp(-k * r[LIFE])) if k > 0 else v * r[LIFE]
+        reach, left = v / k * (1 - math.exp(-k * r[LIFE])) if k > 0 else v * r[LIFE], v * math.exp(-k * r[LIFE])
+        q = 0.0
+        while not w["homing"] and r[DROP] * (r[LIFE] + q) + r[FGRAV] * q <= MARK_SLOPE * left * math.exp(-r[FDRAG] * q): q += .001
+        reach += left / r[FDRAG] * (1 - math.exp(-r[FDRAG] * q))
         r[MARK] = reach if w.get("damage_by_range") else min(1000, reach)
         for k, (d, s) in enumerate(w.get("damage_by_range") or [[0, 1]]):  # up to 6 points; unused ones repeat the last
             r[R0 + 2 * k:R0 + 12:2], r[R0 + 2 * k + 1:R0 + 13:2] = d, s
@@ -226,9 +232,17 @@ def travel(w, d):
     t = d / v
     if k > 0:
         x = k * d / v
-        if x >= 1: return w[LIFE]
-        t = -math.log(1 - x) / k
-    return min(t, w[LIFE])
+        t = -math.log(1 - x) / k if x < 1 else 1e9
+    if t <= w[LIFE] or w[HOMING] > 0: return min(t, w[LIFE])
+    reach = v / k * (1 - math.exp(-k * w[LIFE])) if k > 0 else v * w[LIFE]  # (CombatRules.flightTime: past its range, falling)
+    x = (d - reach) * w[FDRAG] / (v * math.exp(-k * w[LIFE]))
+    return w[LIFE] - math.log(1 - x) / w[FDRAG] if x < 1 else w[LIFE]
+
+
+@njit(cache=True, fastmath=True)
+def fallen(w, t):  # CombatRules.shotFall
+    q = max(0.0, t - w[LIFE])
+    return .5 * w[DROP] * t * t + .5 * w[FGRAV] * q * q
 
 
 @njit(cache=True, fastmath=True)
@@ -552,7 +566,7 @@ def match(seed, planes, weapons, prof, cells, soft, seconds, teams, folds, downs
                     span = max(DT, (k - max(k - 15, born_step[t] + 1)) * DT)
                     tx, ty, tz = (vx - hist_v[t, o, 0]) / span, (vy - hist_v[t, o, 1]) / span, (vz - hist_v[t, o, 2]) / span
             else: lead_of[i] = -1
-            leads = np.zeros((2, 3))
+            leads, gets = np.zeros((2, 3)), np.zeros(2)
             gun_of = (-1, -1)
             for g in range(int(r[NG])):
                 gr = int(r[G0 + 2 * g + 1])
@@ -563,13 +577,18 @@ def match(seed, planes, weapons, prof, cells, soft, seconds, teams, folds, downs
                     if gun_of[g] < 0: continue
                     w = weapons[gun_of[g]]
                     ax, ay, az = sx, sy, sz
-                    for _ in range(3):
+                    settled = False
+                    for _ in range(10):
+                        wx, wy, wz = ax, ay, az
                         fly = min(2.0, travel(w, math.sqrt((ax - px) ** 2 + (ay - py) ** 2 + (az - pz) ** 2)))
                         T = age + fly if p[P_HOLD] == 1 else .7 * age + fly
                         q = .5 * T * T
                         acc = p[P_LEAD]
-                        ax, ay, az = sx + (vx * T + tx * q) * acc, sy + (vy * T + ty * q + w[DROP] * .5 * fly * fly) * acc, sz + (vz * T + tz * q) * acc
+                        ax, ay, az = sx + (vx * T + tx * q) * acc, sy + (vy * T + ty * q + fallen(w, fly)) * acc, sz + (vz * T + tz * q) * acc
+                        settled = (ax - wx) ** 2 + (ay - wy) ** 2 + (az - wz) ** 2 < 4
+                        if settled: break
                     leads[g, 0], leads[g, 1], leads[g, 2] = ax, ay, az
+                    gets[g] = settled
                 lx, ly, lz = leads[0]
             # ---- steer
             tf = p[P_TURN] * (soft[chased[i], 2] if chased[i] >= 0 else 1.0)
@@ -708,7 +727,7 @@ def match(seed, planes, weapons, prof, cells, soft, seconds, teams, folds, downs
                 elif has_lead:
                     ax, ay, az = leads[g, 0] - px, leads[g, 1] - py, leads[g, 2] - pz
                     d = math.sqrt(ax * ax + ay * ay + az * az)
-                    if .1 < d <= weapons[w, MARK]:
+                    if gets[g] and .1 < d <= weapons[w, MARK]:
                         ax, ay, az = ax / d, ay / d, az / d
                         fire = nx * ax + ny * ay + nz * az > .97815
                         aim[i, g, 0], aim[i, g, 1], aim[i, g, 2] = aim_error(ax, ay, az, now, i * 2.37 + seed % 50, err[i] * wander)
@@ -1162,7 +1181,7 @@ def selftest():
     w = weapon_rows()
     t = travel(w[W["pellet"]], 300.0)
     k = PART["pellet"]["drag"]
-    assert abs(1500 / k * (1 - math.exp(-k * t)) - 300) < 1e-6 and 335 < w[W["pellet"]][MARK] < 345 and w[W["pencil"]][MARK] == 1000 and w[W["paperclip"]][MARK] > 2000
+    assert abs(1500 / k * (1 - math.exp(-k * t)) - 300) < 1e-6 and 750 < w[W["pellet"]][MARK] < 830 and w[W["pencil"]][MARK] == 1000 and w[W["paperclip"]][MARK] > 2000
     c = shapes()[0]
     assert c.sum() == 197 and hits_shape(c, 0.0, 0.5, 40.0, 0.0, 0.5, -40.0) > 0 and hits_shape(c, 0.0, 5.9, 40.0, 0.0, 5.9, -40.0) < 0
     assert all(sum(PART[g]["capacity"] for g in m if g) <= PART[b]["capacity"] for b in BODIES for m in gunsets(b, 50))

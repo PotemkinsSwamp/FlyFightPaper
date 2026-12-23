@@ -112,22 +112,8 @@ function DevTools.menu(initialCategory)
 			return kind == "off" and not player:GetAttribute("TestAccount") and "You're on your real account" or label
 		end, function() if not player:GetAttribute("InMatch") then round("devTest", kind) end end }
 	end
-	local function gun(id)
-		for _, row in require(Root.Generated.Catalog).weapons do if row.id == id then return row end end
-	end
-	local function stapleKick() return gun("staple").kick_deg end
-	-- The Pellet's curves to pick from by feel (Alan 2026-12-22): the same damage and the same reach, 341 studs. The game has B.
-	-- Out once he has picked. How far each has dropped at 341 and at 500 studs: old 28 and 172, A 28 and 96, B 18 and 62, C 13 and 41.
-	local ARCS = {
-		{ "B, middle", { drag = 2, drop = 400, lifetime = 0.303, fall_drag = 1.5, fall_gravity = 196.2 } },
-		{ "C, flattest", { drag = 1.6, drop = 320, lifetime = 0.283, fall_drag = 1, fall_gravity = 392 } },
-		{ "the old one", { drag = 2.5, drop = 500, lifetime = 0.336, fall_drag = 3, fall_gravity = 196.2 } },
-		{ "A, nearest the old one", { drag = 2.5, drop = 500, lifetime = 0.336, fall_drag = 0.75, fall_gravity = 100 } },
-	}
-	local function pelletArc()
-		local pellet = gun("pellet")
-		for i, arc in ARCS do if pellet.drag == arc[2].drag and pellet.fall_drag == arc[2].fall_drag then return i end end
-		return 1
+	local function stapleKick()
+		for _, gun in require(Root.Generated.Catalog).weapons do if gun.id == "staple" then return gun.kick_deg end end
 	end
 	local BONUSES, bonus = { "rammed", "clutch", "turned_tables", "bodyguard", "beyond_bin", "class_dismissed", "walled_off", "final_bell",
 		"avenged", "clean_fold", "teachers_pet", "most_wanted" }, 0
@@ -150,11 +136,6 @@ function DevTools.menu(initialCategory)
 			{ function() return "Staple kick: " .. stapleKick() .. " degrees" end, function()
 				local sizes = { 0.4, 0.5, 0.75, 1, 1.25, 1.5 }
 				round("devNumbers", { ["weapons.staple.kick_deg"] = sizes[(table.find(sizes, stapleKick()) or 0) % #sizes + 1] })
-			end, test = true },
-			{ function() return "Pellet arc: " .. ARCS[pelletArc()][1] end, function()
-				local numbers = {}
-				for field, n in ARCS[pelletArc() % #ARCS + 1][2] do numbers["weapons.pellet." .. field] = n end
-				round("devNumbers", numbers)
 			end, test = true },
 			{ function() return "Beginner walls: " .. (Root:GetAttribute("RoomClass") == "rookie" and "on" or "off") end, function() round("devForgiving") end, test = true },
 			-- How the bots of a beginner room meet you, by your takedowns, the number in brackets (BeginnerRules): 0, 5, 15, then off.

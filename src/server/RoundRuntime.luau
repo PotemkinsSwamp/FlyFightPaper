@@ -161,7 +161,7 @@ function Runtime.new(flight,combat,bots,profiles,commerce)
    self:flushPlaytime(player)
    if profiles:testAccount(player,value) then self:sendProfile(player) else player:SetAttribute("MenuMessage","Saving is busy. Try again shortly.") end
   elseif action=="devNumbers" and testing and player:GetAttribute("Dev")==true then
-   -- The Dev menu's "Staple kick" and "Pellet arc", live: one on top of the other, and kept into the next matches.
+   -- The Dev menu's numbers on trial ("Staple kick"), live: one on top of the other, and kept into the next matches.
    self.trial=self.trial or {}
    for path,n in type(value)=="table" and value or {} do self.trial[path]=n end
    Root:SetAttribute("Balance",Http:JSONEncode(Balance.apply(self.trial)))
