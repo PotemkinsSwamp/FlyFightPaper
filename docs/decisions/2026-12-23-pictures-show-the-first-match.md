@@ -8,7 +8,7 @@ They're going to expect something that's not there."
 **What it means**
 - The three shark and dragon pictures and the three shark icons are **not used**. His "Yes, all three" from earlier the same night no longer stands.
 - New pictures use only what is there in the first minutes: the throw off the desk, plain paper planes, someone on your tail, a plane ripping apart, the players at their desks, the town.
-- **Redrawn the same night, waiting for his pick:** [four ad pictures beside real tiles](../../.planning/store-page/first-match/ads-small-beside-real.jpg) (My plane!, The throw, Ripped apart, On your tail)
+- **Redrawn the same night; Alan: "Yes, My plane!"** for the icon and as the lead ad picture (The throw and Ripped apart go in beside it, On your tail stays out; Claude's proposal, uploads wait for his go): [four ad pictures beside real tiles](../../.planning/store-page/first-match/ads-small-beside-real.jpg) (My plane!, The throw, Ripped apart, On your tail)
   and [three icons](../../.planning/store-page/first-match/icons-today-and-new.jpg); upload copies `9-` to `12-` and `icon-*.png` in `.planning/store-page/upload/`. Nothing is uploaded.
 - The giant Pencil is out for the same reason: no beginner bot carries one (`src/shared/BotBuilds.luau`), so a new player would not meet it either.
 - **Why it fits the numbers:** only about 1 in 4 clicks became a play on the ad's first day. A picture that promises something else could win clicks and lose the player sooner. That link is a judgment, not measured.
