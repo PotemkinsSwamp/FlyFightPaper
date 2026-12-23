@@ -75,6 +75,16 @@ more smooth to fly at the same time. So that's what we're going to do next."
    **The leaderboard must still be there when you fly by (Alan, 2026-12-23).** Tested in Edit with stand-in writing on the real board: at level 1 the writing and photos show over the light copy up close, and vanish from
    about 500 studs away, today and in light mode alike, leaving a blank board. To build: a plain far version of the writing on the copy, which the real writing replaces as you come near.
    Also to fix before it ships: the brown patches on the desks' runways.
+   **The goal, sharpened (Alan, 2026-12-23):** "we need a way to get these low-end devices up to 60 and also seeing an illusion of the world", because "there will be planes that are 1,000 studs away that
+   aren't being drawn that will kill them". So: 60 frames, the whole room as at least an illusion, and far planes drawn. Shown in Edit the same day
+   ([before and after, three planes at 1,000 studs](../../.planning/light-town-far-planes.jpg)):
+   - **The plainest copy** (`_G.LIGHT_FAR = true` in `tools/studio/light_town.lua`): 111,000 triangles in 19 meshes instead of 207,000 in 28, and it still reads as the same town.
+   - **It costs the processor nothing we can measure.** Render time at level 1 on Alan's PC, middle of nine looks: empty sky 1.93 ms, the light copy 1.97, today's half-empty room 2.17 (each wobbles by 0.2 or more).
+     So drawing the town is not what holds a phone at level 1 back; the frames have to come from the rest of the processor's work (our scripts, planes, trails, boards, physics). Not measured at level 1 yet.
+   - **Planes past 500 studs are not drawn at level 1 today**, not even with an outline (`Highlight`), while five of the ten guns reach further: staple 800, rubber 1,050, eraser 1,600, pencil 1,797, paperclip 2,419.
+     A stand-in mesh held open to 2,040 studs, like the walls, is drawn at 1,000 and 1,480 (tested). A `BillboardGui` on an undrawn part is drawn too. To build: one stand-in a plane, shown only while the real one is too far to be drawn;
+     the same question for the shots themselves.
+   - To fix in the plainest copy: the paper globe lost its continents, the bookshelf's books blur together.
 3. **The record** keeps the frame rate before and after each step, draw calls and the graphics card's time. For the first days a coin decides which slow devices get light mode.
 
 Pages it touches: [performance](../systems/performance.md), [flight](../systems/flight.md). Back to [decisions](README.md)

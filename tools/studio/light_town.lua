@@ -7,12 +7,16 @@ local AS = game:GetService("AssetService")
 local V, floor, abs = Vector3.new, math.floor, math.abs
 local arena = workspace.Arena
 local BOX = _G.LIGHT
-local LEAST_AREA = 5 -- square studs: a piece whose biggest side is smaller is left out
-local THIN = 1.3 -- studs: the edge faces of a plate thinner than this are left out (a pane shows its front only)
+local FAR = _G.LIGHT_FAR -- true: the plainest copy, for the slowest phones
+local LEAST_AREA = FAR and 30 or 5 -- square studs: a piece whose biggest side is smaller is left out
+local THIN = FAR and 4 or 1.3 -- studs: the edge faces of a plate thinner than this are left out (a pane shows its front only)
 local PER_MESH = 9000 -- faces of up to 4 corners in one mesh (Roblox: 20,000 triangles, 60,000 corners)
 local CELLS = { ["street-lamp"] = 9, ["tree-bushy"] = 4, ["tree-lollipop"] = 4, ["tree-pine"] = 5, ["car-hatchback"] = 5, ["car-sedan"] = 5, ["car-taxi"] = 5, ["car-van"] = 5, ["runway-light"] = 2, ["landing-ring"] = 16, ["monorail-pylon"] = 8, ["monorail-beam"] = 3, ["desk-hangar"] = 12, ["desk-runway-droop"] = 30, ["paper-chain"] = 34, ["paper-bunting"] = 90, ["ceiling-ring"] = 14 }
+if FAR then
+	for name, cells in { ["street-lamp"] = 4, ["tree-bushy"] = 2, ["tree-lollipop"] = 2, ["tree-pine"] = 3, ["car-hatchback"] = 3, ["car-sedan"] = 3, ["car-taxi"] = 3, ["car-van"] = 3, ["landing-ring"] = 9, ["desk-hangar"] = 8, ["paper-chain"] = 20, ["paper-bunting"] = 60 } do CELLS[name] = cells end
+end
 local BOXED = { ["monorail-beam"] = V(1, 1, 1), ["monorail-pylon"] = V(0.35, 1, 0.35) } -- long thin shapes: a plain box, this share of its size
-local SMALL = { DustBunny = true, DuctCrease = true, ["runway-light-tip"] = true, cone = true, ducks = true } -- left out: nobody misses them
+local SMALL = { DustBunny = true, DuctCrease = true, ["runway-light-tip"] = true, cone = true, ducks = true, ["runway-light"] = FAR, Ball = FAR } -- left out: nobody misses them
 -- These stay as they are: they move, or they are drawn by something the copy can't read.
 local REAL = { ["floor-fan-blades"] = true, Seconds = true, Minutes = true, Hours = true, MonorailTrain = true }
 
@@ -207,7 +211,7 @@ end
 local function cylinder(d, colour)
 	local cf, h = d.CFrame, d.Size / 2
 	local r = math.min(h.Y, h.Z)
-	local n = r > 30 and 16 or r > 8 and 10 or r > 2 and 6 or 4
+	local n = r > 30 and (FAR and 10 or 16) or r > 8 and (FAR and 6 or 10) or r > 2 and not FAR and 6 or 4
 	local ring = {}
 	for i = 0, n - 1 do local a = (i + 0.5) / n * 2 * math.pi; ring[i] = V(0, math.cos(a) * r, math.sin(a) * r) end
 	local x = V(h.X, 0, 0)
@@ -223,7 +227,7 @@ end
 local function ball(d, colour, stretch)
 	local r, c = math.min(d.Size.X, d.Size.Y, d.Size.Z) / 2, d.Position
 	local reach = stretch and d.Size / 2 * stretch or V(r, r, r)
-	local across, up = r > 20 and 12 or 7, r > 20 and 8 or 5
+	local across, up = r > 20 and (FAR and 9 or 12) or FAR and 5 or 7, r > 20 and (FAR and 6 or 8) or FAR and 3 or 5
 	local function at(i, j) local a, b = i / across * 2 * math.pi, j / up * math.pi; return c + d.CFrame:VectorToWorldSpace(V(math.sin(b) * math.cos(a), math.cos(b), math.sin(b) * math.sin(a)) * reach) end
 	for j = 0, up - 1 do for i = 0, across - 1 do
 		if j == 0 then face(nil, colour, at(0, 0), at(i + 1, 1), at(i, 1))
@@ -254,19 +258,20 @@ local shapes = _G.LIGHT_SHAPES
 local function shape(d)
 	local map = d:FindFirstChildOfClass("SurfaceAppearance")
 	map = map and map.ColorMap or d.TextureID
-	local id = d.MeshId .. "|" .. map .. "|2|" .. (CELLS[d.Name] or 0)
+	local id = d.MeshId .. "|" .. map .. "|3|" .. (CELLS[d.Name] or FAR and "far" or 0)
 	if shapes[id] ~= nil then return shapes[id] end
 	shapes[id] = false
 	local ok, em = pcall(function() return AS:CreateEditableMeshAsync(Content.fromUri(d.MeshId)) end)
 	if not ok then warn("LightTown: no shape for " .. d.Name); return false end
 	local size, p = d.MeshSize, map ~= "" and picture(map) or nil
-	local step = math.max(size.X, size.Y, size.Z) / (CELLS[d.Name] or 7 + math.clamp(math.max(d.Size.X, d.Size.Y, d.Size.Z) / 20, 0, 9))
+	local step = math.max(size.X, size.Y, size.Z) / (CELLS[d.Name] or (FAR and 0.5 or 1) * (7 + math.clamp(math.max(d.Size.X, d.Size.Y, d.Size.Z) / 20, 0, 9)))
 	local sx, sy, sz = math.max(0.01, math.min(step, size.X)), math.max(0.01, math.min(step, size.Y)), math.max(0.01, math.min(step, size.Z)) -- (a thin side keeps its two faces)
-	local cells, where = {}, {}
+	local cells, where, many = {}, {}, 0
 	for _, v in em:GetVertices() do
 		local at = em:GetPosition(v)
 		local k = ("%d,%d,%d"):format(floor(at.X / sx + 0.5), floor(at.Y / sy + 0.5), floor(at.Z / sz + 0.5))
-		local c = cells[k] or { sum = Vector3.zero, n = 0 }
+		local c = cells[k]
+		if not c then many += 1; c = { sum = Vector3.zero, n = 0, id = many } end
 		cells[k] = c; c.sum += at; c.n += 1; where[v] = c
 	end
 	local got, list = {}, {}
@@ -286,10 +291,10 @@ local function shape(d)
 					r += x / 4; g += y / 4; bl += z / 4
 				end
 			end
-			local ids = { tostring(a), tostring(b), tostring(c) }
-			table.sort(ids)
 			local n = (pb - pa):Cross(pc - pa)
-			local k = table.concat(ids)
+			-- the same three corners, turned the same way round (a thin sheet's top and underside stay two faces, each with its colour)
+			local x, y, z = a.id, b.id, c.id
+			local k = x < y and x < z and x .. "," .. y .. "," .. z or y < z and y .. "," .. z .. "," .. x or z .. "," .. x .. "," .. y
 			local t = got[k]
 			if not t then t = { a, b, c, r = 0, g = 0, b = 0, w = 0, n = Vector3.zero }; got[k] = t; table.insert(list, t) end
 			t.r += r * area; t.g += g * area; t.b += bl * area; t.w += area; t.n += n
@@ -314,6 +319,13 @@ for _, d in pieces do
 	local before = #faces
 	local big = math.max(s.X * s.Y, s.Y * s.Z, s.X * s.Z)
 	if BOXED[d.Name] then block(d, Color3.fromRGB(150, 153, 158), BOXED[d.Name])
+	elseif FAR and d.Name:find("^tree%-") then -- a trunk and a round crown, in the crown's own colour
+		local m, r, g, b, n = shape(d), 0, 0, 0, 0
+		for _, t in ipairs(m or {}) do if t[1].Y + t[2].Y + t[3].Y > 0 then r += t[4].R; g += t[4].G; b += t[4].B; n += 1 end end
+		local pine = d.Name == "tree-pine"
+		local tall, wide = pine and 0.85 or 0.64, pine and 0.8 or 0.95
+		ball({ Size = V(s.X * wide, s.Y * tall, s.Z * wide), Position = d.CFrame * V(0, s.Y * (1 - tall) / 2, 0), CFrame = d.CFrame }, n > 0 and Color3.new(r / n, g / n, b / n) or Color3.fromRGB(70, 150, 50), V(1, 1, 1))
+		block({ Size = V(s.X * 0.13, s.Y * 0.5, s.X * 0.13), CFrame = d.CFrame * CFrame.new(0, -s.Y * 0.25, 0) }, Color3.fromRGB(120, 78, 44))
 	elseif d:IsA("MeshPart") then
 		local m = shape(d)
 		if not m then unread[d] = true; count["(kept real) " .. d.Name] = 0 end -- (someone else's shape: Roblox won't let us read it)
@@ -347,7 +359,7 @@ for _, d in pieces do
 			if d.Shape == Enum.PartType.Cylinder then cylinder(d, colour) elseif d.Shape == Enum.PartType.Ball then ball(d, colour) else block(d, colour) end
 		end
 	end
-	local name = d.Name:match("^(.-)/") or d.Name
+	local name = _G.LIGHT_COUNT == "kind" and d.Name:match("/(.+)$") or d.Name:match("^(.-)/") or d.Name
 	count[name] = (count[name] or 0) + #faces - before
 	breathe()
 end
