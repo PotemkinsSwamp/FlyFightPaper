@@ -1,6 +1,6 @@
 # 2026-12-22 No target you can't reach, a gentler pellet, and a ring that always takes you in
 
-**Status:** his words, not built. The causes were read in the code, not yet tried in Play.
+**Status:** all three built 2026-12-22 (late), not published. The pellet's curve is his to pick by feel: Dev > Match > **Pellet arc**.
 
 **Alan, 2026-12-22, late evening:**
 1. **The ring:** "Depending on the angle you fly in your ring at, sometimes it won't pull you into the disk. It needs to pull you into the disk
@@ -11,7 +11,7 @@
    work, and they think the game is broken."
 3. **The Paper Pellet Gun:** "their arc is still too steep. It's like they're hitting a wall and then falling."
 
-## What the code does today
+## What the code did before
 - **The ring** takes a plane only within 35 degrees of the runway's line left or right, "never from the side", and at most 60 degrees up or down
   (`ServiceRules.linedUp`; `config/gameplay.json` `service.approach_max_angle_degrees`, `approach_max_pitch_degrees`).
 - **The mark** shows on planes out to 1,000 studs whatever the gun (`FlightHUD`, `reach`). It allows for the drop only as far as the shot flies true;
@@ -24,5 +24,25 @@
 - With two guns, each mark shows only within its own gun's reach; none at all when neither reaches.
 - Bots shoot whenever a player's mark would show ("whatever the gun's range", 2026-11-08): they follow the new rule too.
 - The pellet keeps about the reach and the damage he ruled on earlier the same day ([note](2026-12-22-paperclip-bolt-action-pellet-weaker.md)); what changes is the curve. He picks it by feel.
+
+## What was built
+- **The ring:** any angle, your own ring only; a teammate's or a shared desk still wants you lined up, or a chase past it would end in a landing
+  (Claude's choice, his to reverse).
+- **The mark:** gone past each gun's reach, and the bracket and line with it. The small dots that show where far enemies are stay.
+- **The pellet:** four curves on the button, all 2 damage and 341 studs of reach. How far below the aim, in studs:
+
+| Curve | at 341 | at 500 | at 600 |
+|---|---:|---:|---:|
+| The old one (live now) | 28 | 172 | never gets there |
+| A, nearest the old one | 28 | 96 | 176 |
+| B, middle (in the code until he picks) | 18 | 62 | 126 |
+| C, flattest | 13 | 41 | 77 |
+
+- **Simulated, the curve is a matter of feel only:** three-Pellet planes win 57, 57, 57 and 58% on the four curves (+- 1), and a first-timer takes down
+  5.8 to 6.1 planes in a first match (6.0 before the honest mark).
+
+- **Flown in a muted Play (2026-12-22, FFP Test's window):** dived into the ring at 77 degrees and flown in 71 degrees off the runway's line: both landed (the
+  old limits were 60 and 35). With Pellets and Thumbtacks, about 11,000 looks at the screen: the Pellet's mark never past 341 studs, the Thumbtack's never past 490,
+  none on a plane out of reach. Bots fought as before, no script errors.
 
 Pages it touches: [weapons](../systems/weapons.md), [desks and service](../systems/desks-and-service.md), [bots](../systems/bots.md). Back to [decisions](README.md)

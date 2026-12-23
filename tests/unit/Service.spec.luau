@@ -172,6 +172,40 @@ function Spec.run()
         assert(not Rules.linedUp(home, ring, dive(75), cfg), "straight down is not an approach")
         assert(not Rules.linedUp(home, ring, Vector3.new(0, -1, 0), cfg))
     end)
+    test("your own ring takes you in from every angle outside it; flying out through it never does (Alan 2026-12-22)", function()
+        local cfg = { approach_out_studs = 145, approach_up_studs = 15, approach_box_studs = { 90, 90, 70 } }
+        for _, yaw in { 0, 90, 180, 225 } do
+            local home = CFrame.new(300, 110, -850) * CFrame.Angles(0, math.rad(yaw), 0)
+            local box = Rules.approach(home, cfg)
+            -- Straight lines in every direction through points all over the drawn ring (74 across, 2.8 above the box's middle),
+            -- looked at every 20 studs, as the server does for a fast plane: taken in, or flown out through the back?
+            local taken, out = 0, 0
+            for turn = 0, 345, 15 do for pitch = -90, 90, 15 do
+                local way = Vector3.new(math.sin(math.rad(turn)) * math.cos(math.rad(pitch)), math.sin(math.rad(pitch)), math.cos(math.rad(turn)) * math.cos(math.rad(pitch)))
+                for _, spot in { Vector3.zero, Vector3.new(34, 0, 0), Vector3.new(-34, 0, 0), Vector3.new(0, 34, 0), Vector3.new(0, -34, 0), Vector3.new(24, 24, 0) } do
+                    local through = spot + Vector3.new(0, 2.8, 0)
+                    -- where the line comes into the box: +Z is the wall's side
+                    local first
+                    for s = -200, 200, 0.5 do
+                        local p = through + way * s
+                        if math.abs(p.X) <= 45 and math.abs(p.Y) <= 45 and math.abs(p.Z) <= 35 then first = through + way * (s - 0.5); break end
+                    end
+                    local back = first.Z > 35
+                    if math.abs(math.abs(first.X) - 45) < 1 and math.abs(first.Z) > 34 or math.abs(math.abs(first.Y) - 45) < 1 and math.abs(first.Z) > 34 then continue end -- (over an edge: either)
+                    for start = 0, 15, 5 do
+                        local caught = false
+                        for s = -200 + start, 200, 20 do
+                            caught = caught or Rules.entersRing(home, box * (through + way * s), box:VectorToWorldSpace(way), cfg)
+                        end
+                        assert(caught ~= back, `turn {turn}, pitch {pitch}, at {spot}: {caught and "taken in on the way out" or "not taken in"}`)
+                    end
+                    if back then out += 1 else taken += 1 end
+                end
+            end end
+            assert(taken > 1000 and out > 200, taken .. " " .. out)
+            assert(not Rules.entersRing(home, box * Vector3.new(50, 0, 0), box:VectorToWorldSpace(Vector3.zAxis), cfg), "beside the ring")
+        end
+    end)
     test("menu click budget lets a burst land, then refills", function()
         local tokens, last, landed = nil, nil, 0
         for i = 1, 8 do

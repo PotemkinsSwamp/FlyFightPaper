@@ -82,8 +82,8 @@ sometimes not at all); eased to 60% speed, 15% tighter turns, Lift burns twice a
 planes are better picks (`steal_bonus`). Judged once per target (`switch_judgment`): a good switch finishes the plane
 about to fold and never hops from one damaged plane to another; a poor one hops to whichever looks weaker. Only damaged
 planes within 500 studs.
-**Firing** (Alan 2026-11-08): like a player, a bot shoots whenever the targeting ring would show on its target (within
-1000 studs), whatever the gun's range: players don't know ranges, and far planes are easier to hit. Each gun aims at its
+**Firing** (Alan 2026-11-08, 2026-12-22): like a player, a bot shoots whenever that gun's aim mark would show on its target
+(`BotService:gunAim`, `CombatRules.marked`: [weapons](weapons.md)), so never at a plane the gun can't reach. Each gun aims at its
 own lead, like the player's per-gun markers (until 2026-11-08 a bot's second gun used the first gun's lead and missed),
 and the guns meet at that lead's distance like a player's (until 2026-11-08 at a fixed 150 studs, so wing guns flew past
 either side of planes further out and an Ace's better aim was wasted there). Not yet flown in a match (needs Alan's go).

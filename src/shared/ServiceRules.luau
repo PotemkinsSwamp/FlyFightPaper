@@ -102,6 +102,21 @@ function Rules.linedUp(home, position, look, cfg)
     if math.abs(heading.Y) > math.sin(math.rad(cfg.approach_max_pitch_degrees)) or flat.Magnitude < 1e-6 then return false end
     return flat.Unit:Dot(Vector3.new(0, 0, 1)) >= math.cos(math.rad(cfg.approach_max_angle_degrees))
 end
+-- Your own ring takes you in from any angle (Alan 2026-12-22: "if you enter the ring in any form or fashion"); teammates' and
+-- shared desks keep linedUp, so chasing somebody past them doesn't end the chase. Only flying out through it doesn't count,
+-- as at takeoff: the plane's line, followed back, came into the box through its back, the wall's side.
+function Rules.entersRing(home, position, look, cfg)
+    local at = Rules.approach(home, cfg):PointToObjectSpace(position)
+    local heading, box = home:VectorToObjectSpace(look), cfg.approach_box_studs
+    local came, back = math.huge, false
+    for i, axis in { "X", "Y", "Z" } do
+        local half, along = box[i] / 2, heading[axis]
+        if math.abs(at[axis]) > half then return false end
+        local studs = math.abs(along) > 1e-6 and (half + math.sign(along) * at[axis]) / math.abs(along) or math.huge
+        if studs < came then came, back = studs, axis == "Z" and along < 0 end
+    end
+    return not back
+end
 -- Dev mode (Alan 2026-10-29): Studio, or the account that owns the game (a user, not a group) in live servers.
 -- A plane still waiting at its desk, never flown this life, changes to the picked plane at once and free (Alan 2026-11-06:
 -- at a match's start and after every respawn). Once it has flown it waits for a fold, a fresh plane or a full refold.

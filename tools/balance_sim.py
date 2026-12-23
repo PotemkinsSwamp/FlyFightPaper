@@ -31,8 +31,8 @@ TIERS = ["rookie", "regular", "experienced", "ace", "person", "sniper", "beginne
 AUTO, SEMI, BURST, ALT = 0, 1, 2, 3
 # weapon row
 DMG, SPD, DRAG, DROP, MODE, GAP, LIFE, HEAT, COOL, LEADS, FANA, FANF, FANS, SPREAD, STICKS, HOMING, BCOUNT, BSPACE, RAD, R0 = range(20)
-ASSIST, BREATH, SHARE, WET, KICK = range(32, 37)  # breath and share are only for trials here (see weapon_rows)
-WCOLS = 37
+ASSIST, BREATH, SHARE, WET, KICK, FDRAG, FGRAV, MARK = range(32, 40)  # breath and share are only for trials here (see weapon_rows)
+WCOLS = 40
 # plane row
 HP, SPEED, PITCH, YAW, LIFTS, BOOSTS, BOOSTF, SHAPE, SIZE, TIER, NG, G0 = range(12)  # G0..: per mount (weapon, group), 4 mounts
 TAKEN, CRASH = G0 + 8, G0 + 9  # a player in a beginner room: lifetime takedowns (-1: anyone else), crashes a second in the air
@@ -58,6 +58,11 @@ def weapon_rows():
         # each slow down (1 = all of them together fire like one). wet: each stuck spitball makes every hit this much worse.
         # kick_deg: each shot of a burst after the first flies this much higher.
         r[BREATH], r[SHARE], r[WET], r[KICK] = w.get("breath", 0), w.get("share", 0), C["spitball_wet_each"] if w.get("sticks") else 0, math.radians(w.get("kick_deg", 0))
+        r[FDRAG], r[FGRAV] = w.get("fall_drag", C["shot_fall_drag"]), w.get("fall_gravity", C["shot_fall_gravity"])
+        # how far off the aim mark shows (CombatRules.marked): people and bots fire at nothing further
+        v, k = r[SPD], r[DRAG]
+        reach = v / k * (1 - math.exp(-k * r[LIFE])) if k > 0 else v * r[LIFE]
+        r[MARK] = reach if w.get("damage_by_range") else min(1000, reach)
         for k, (d, s) in enumerate(w.get("damage_by_range") or [[0, 1]]):  # up to 6 points; unused ones repeat the last
             r[R0 + 2 * k:R0 + 12:2], r[R0 + 2 * k + 1:R0 + 13:2] = d, s
     return rows
@@ -700,10 +705,10 @@ def match(seed, planes, weapons, prof, cells, soft, seconds, teams, folds, downs
                     if cand != lock_on[i]: lock_on[i], lock_at[i] = cand, now
                     fire = cand >= 0 and now - lock_at[i] >= 1.5 and erasers[i] < 2
                     aim[i, g] = head[i]
-                elif has_lead and gap < 1000:
+                elif has_lead:
                     ax, ay, az = leads[g, 0] - px, leads[g, 1] - py, leads[g, 2] - pz
                     d = math.sqrt(ax * ax + ay * ay + az * az)
-                    if d > .1:
+                    if .1 < d <= weapons[w, MARK]:
                         ax, ay, az = ax / d, ay / d, az / d
                         fire = nx * ax + ny * ay + nz * az > .97815
                         aim[i, g, 0], aim[i, g, 1], aim[i, g, 2] = aim_error(ax, ay, az, now, i * 2.37 + seed % 50, err[i] * wander)
@@ -821,8 +826,8 @@ def match(seed, planes, weapons, prof, cells, soft, seconds, teams, folds, downs
                 fall = .5 * w[DROP] * T * T
                 if T > L:  # past its range: slows hard and falls
                     q = T - L
-                    along += w[SPD] * math.exp(-k * L) / 3 * (1 - math.exp(-3 * q))
-                    fall += .5 * 196.2 * q * q
+                    along += w[SPD] * math.exp(-k * L) / w[FDRAG] * (1 - math.exp(-w[FDRAG] * q))
+                    fall += .5 * w[FGRAV] * q * q
                     gone = q > 1.5
                 fan = w[FANS] * max(0.0, along - w[FANA]) / (w[FANF] - w[FANA])
                 x1, y1, z1 = s_o[j, 0] + s_d[j, 0] * along + s_f[j, 0] * fan, s_o[j, 1] + s_d[j, 1] * along + s_f[j, 1] * fan - fall, s_o[j, 2] + s_d[j, 2] * along + s_f[j, 2] * fan
@@ -1156,7 +1161,8 @@ def selftest():
     assert s[0] == 120 and abs(s[1] - (110 - 2 * 4)) < 1e-9 and abs(s[2] - (170 - 1.5 * 4) * .7) < 1e-9, s
     w = weapon_rows()
     t = travel(w[W["pellet"]], 300.0)
-    assert abs(1500 / 2.5 * (1 - math.exp(-2.5 * t)) - 300) < 1e-6
+    k = PART["pellet"]["drag"]
+    assert abs(1500 / k * (1 - math.exp(-k * t)) - 300) < 1e-6 and 335 < w[W["pellet"]][MARK] < 345 and w[W["pencil"]][MARK] == 1000 and w[W["paperclip"]][MARK] > 2000
     c = shapes()[0]
     assert c.sum() == 197 and hits_shape(c, 0.0, 0.5, 40.0, 0.0, 0.5, -40.0) > 0 and hits_shape(c, 0.0, 5.9, 40.0, 0.0, 5.9, -40.0) < 0
     assert all(sum(PART[g]["capacity"] for g in m if g) <= PART[b]["capacity"] for b in BODIES for m in gunsets(b, 50))

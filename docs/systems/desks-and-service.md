@@ -77,8 +77,12 @@ A menu overlay is a UI flag on an existing state, not an invulnerable state. Dur
 normal movement/Lift and damage; stop accepting new firing input. Saved presets can be edited but not applied
 to a flying actor. No auto-return to safety.
 
+**Your own ring takes you in from any angle** (Alan 2026-12-22: "if you enter the ring in any form or fashion"; `ServiceRules.entersRing`): from
+the side, from above, from below. Only flying out through it, from the wall's side, doesn't count. Teammates' and shared desks still want
+you lined up (`ServiceRules.linedUp`, 35 degrees to the side at most), so chasing somebody past them doesn't end the chase.
+
 Landing approach accepts eligible direction/speed inside a marked ring and reserves a free pad atomically.
-The catch box (`approach_box_studs`) reaches past the drawn ring on every side, and a plane may dive or climb at it
+The catch box (`approach_box_studs`) reaches past the drawn ring on every side, and at a teammate's a plane may dive or climb at it
 up to `approach_max_pitch_degrees` (Alan 2026-11-07: clipping the ring's edge or diving at it crashed you).
 Initial guided final approach lasts 1.5 seconds; no hard landing minigame. Invalid/enemy desks reject service.
 For team mates/neutral pads provide small queued holding approaches rather than stacking planes. Pad capacity

@@ -136,7 +136,6 @@ function Service:palAmbush(p,victim,now)
 end
 local MIXED_SKILLS={"regular","experienced","ace"} -- the dev menu's "High-level bots": Regular, Veteran, Ace
 local SEE_STUDS=900 -- a bot notices no plane further off than this
-local RING_STUDS=1000 -- the player's targeting ring shows on enemies this close (FlightHUD)
 local function aimError(direction,b,now)
  local drift=math.sin(now*.8+b.seed)*b.error*(b.wander or 1)
  return (CFrame.lookAt(Vector3.zero,direction)*CFrame.fromOrientation(drift*math.sin(now*.29+b.seed)*.4,drift,0)).LookVector
@@ -912,11 +911,9 @@ function Service:steer(p,b,dt,now)
  p.drive.VectorVelocity=p.drive.VectorVelocity:Lerp(velocity,1-math.exp(-Config.flight.velocity_response*dt))
  if lead and (lead-position).Magnitude>.1 then self.combat.info[p.id].aim=aimError((lead-position).Unit,b,now) end
  -- Triggers are hand work too: checked every frame against the live lead, not held between decisions. Like a player,
- -- a bot shoots whenever the targeting ring would show on its target (within RING_STUDS, the HUD's reach), whatever the
- -- gun's range (Alan 2026-11-08: players don't know ranges; far planes are easier to hit). Each gun aims at its own lead,
- -- like the player's per-gun lead markers: a fast and a slow gun need different leads.
+ -- a bot shoots whenever that gun's mark would show on its target (gunAim). Each gun aims at its own lead, like the player's
+ -- per-gun marks: a fast and a slow gun need different leads.
  local look=p.body.CFrame.LookVector
- local inRing=lead~=nil and (spot-position).Magnitude<RING_STUDS
  -- Spitball first (a Spitball build flying its trick): only the spitball until SPIT_WANT are stuck, then the other gun;
  -- both after SPIT_SECONDS of trying.
  local spitFirst=b.trick=="spitball" and (b.brakeAt or 0)>0 and b.target and now-(b.spitSince or now)<Tactics.SPIT_SECONDS
@@ -932,12 +929,9 @@ function Service:steer(p,b,dt,now)
    if not mount.weapon.homing then gun=gun or mount.weapon end
   end end
   local aim,aligned,range=self.combat.info[p.id].aim or look,false,nil
-  if inRing and gun then
-   local point=gun==self:weaponFor(p) and lead or self:leadWith(p,b,now,gun)
-   local to=point-position
-   -- The guns meet at the lead point, like a player's at their target's range (they met at 150 studs before
-   -- 2026-11-08, so wing guns missed wide further out and an Ace's better aim was wasted there).
-   if to.Magnitude>.1 then aim,aligned,range=aimError(to.Unit,b,now),look:Dot(to.Unit)>math.cos(math.rad(12)),to.Magnitude end
+  if lead and gun then
+   local marked,on,far=self:gunAim(p,b,now,gun,gun==self:weaponFor(p) and lead or self:leadWith(p,b,now,gun))
+   if marked then aim,aligned,range=marked,on,far end
   end
   if semi then self.combat:trigger(p,group,false,aim,range) end
   -- Bots are smart with erasers: they wait for a full lock. Guns and pencils need alignment.
@@ -951,6 +945,15 @@ function Service:steer(p,b,dt,now)
   end
   self.combat:trigger(p,group,fire,aim,range)
  end
+end
+-- A gun's aim at its lead `point`, whether the nose is near enough to fire, and how far off it is; nil where a player would see no
+-- mark for that gun (CombatRules.marked, Alan 2026-12-22), and then the bot holds its fire too.
+-- The guns meet at the lead point, like a player's at their target's range (they met at 150 studs before
+-- 2026-11-08, so wing guns missed wide further out and an Ace's better aim was wasted there).
+function Service:gunAim(p,b,now,gun,point)
+ local to=point-p.body.Position
+ if to.Magnitude<=.1 or not CombatRules.marked(gun,to.Magnitude) then return nil end
+ return aimError(to.Unit,b,now),p.body.CFrame.LookVector:Dot(to.Unit)>math.cos(math.rad(12)),to.Magnitude
 end
 -- Aim tracks the target every frame like a human's hand, but from what the bot saw `lag` seconds ago (a short
 -- hand-eye delay, not the slower decision reaction), then solves where the shot and the target meet. The bot only

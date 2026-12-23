@@ -541,6 +541,12 @@ function HUD.start(getPlane, action)
 	local glint = require(script.Parent.ClipGlint).start()
 	local SIGHT_EVERY = 0.05
 	local sightline = setmetatable({}, { __mode = "k" }) -- plane's Root -> { clear: can the camera see it, again: when to look again }
+	-- Does `weapon`'s mark show on `root`, its lead at `lead`? (CombatRules.marked.) A mark that shows stays to the very end of the
+	-- reach; a new one needs 10 studs to spare, so it never flickers at the edge.
+	local markOn = {} -- group -> the Root its mark is on
+	local function reaches(group, weapon, root, lead, body)
+		return CombatRules.marked(weapon, (lead - body.Position).Magnitude + (markOn[group] == root and 0 or 10))
+	end
 	local aimMemory = {} -- which plane the marker is on and the phone aim guide is hooked onto (AimHelp.pick)
 	-- Reticles move every frame, after the camera.
 	RunService:BindToRenderStep("FlightReticles", Enum.RenderPriority.Camera.Value + 3, function()
@@ -572,7 +578,6 @@ function HUD.start(getPlane, action)
 		local now = os.clock()
 		local inAir, guns = {}, flying and gunWeapons(plane) or {}
 		local look = FlightState.aim or (body and body.CFrame.LookVector)
-		local gun = guns[1] or guns[2]
 		-- The Range's card targets (CombatService:addCard) are picked like planes but get no diamond or arrow
 		-- (Alan 2026-10-21: the whole stage is in view).
 		local candidates = planes:GetChildren()
@@ -595,9 +600,12 @@ function HUD.start(getPlane, action)
 				end
 				if next(guns) and other:GetAttribute("State") == "FLYING" and enemy(plane, other) and (root == aimMemory.hook or seen(root)) then
 					local away = root.Position - body.Position
-					local way = gun and (leadOf(root, m, gun, body) - body.Position).Unit or away.Unit
-					-- The ring reaches 1000 studs; a gun that pays for long shots gets it out to the shot's full reach (Alan 2026-11-06).
-					local reach = gun and gun.damage_by_range and CombatRules.shotRange(gun) or 1000
+					-- Only a plane a gun can reach is picked, by the lead of the first gun that does.
+					local way, reach = away.Unit, 0
+					for group = 1, 2 do
+						local lead = guns[group] and leadOf(root, m, guns[group], body)
+						if lead and reaches(group, guns[group], root, lead, body) then way, reach = (lead - body.Position).Unit, math.huge; break end
+					end
 					local _, onScreen = camera:WorldToViewportPoint(root.Position)
 					inAir[root] = { angle = math.acos(math.clamp(look:Dot(way), -1, 1)), body = math.acos(math.clamp(look:Dot(away.Unit), -1, 1)),
 						nose = math.acos(math.clamp(body.CFrame.LookVector:Dot(way), -1, 1)), range = away.Magnitude, reach = reach, seen = seen(root), onScreen = onScreen }
@@ -707,20 +715,26 @@ function HUD.start(getPlane, action)
 			-- Where the target will be when a shot fired now reaches it, following its current turn.
 			local m = motion[target]
 			-- Shared with the gun assist, which leads each weapon by its own speed, drag and drop.
-			FlightState.leadFor = function(weapon) return leadOf(target, m, weapon, body) end
+			-- nil past that weapon's reach: it has no mark there, so nothing pulls its shots onto one.
+			FlightState.leadFor = function(weapon)
+				local lead = leadOf(target, m, weapon, body)
+				return CombatRules.marked(weapon, (lead - body.Position).Magnitude) and lead or nil
+			end
 			local path = Course.pathOf(target.Parent)
 			place(bracket, path and Course.pathAt(path, workspace:GetServerTimeNow()).Position or target.Position)
 			-- The nose dot sits at the left-click lead's range, so dot-on-marker means the guns really point there.
 			local anyHit, anyHelped, b = false, false, bracket.Position
 			FlightState.onTarget = false -- FIRE's ring is red or yellow (its shots land): phone auto-fire (CombatController)
-			FlightState.leadPoint2 = nil -- the secondary's diamond, when there are two weapons (the phone aim guide)
+			FlightState.leadPoint = nil -- the first mark that shows
+			FlightState.leadPoint2 = nil -- the secondary's diamond, when both weapons' marks show (the phone aim guide)
 			for group, pipper in ipairs(pippers) do
 				local weapon, line = guns[group], leadLines[group]
-				if weapon then
-					local lead = FlightState.leadFor(weapon)
+				local lead = weapon and leadOf(target, m, weapon, body)
+				markOn[group] = lead and reaches(group, weapon, target, lead, body) and target or nil
+				if markOn[group] then
 					place(pipper, lead)
-					if group == 1 or not guns[1] then noseRange, FlightState.leadPoint = (lead - body.Position).Magnitude, lead end
-					if group == 2 and guns[1] then FlightState.leadPoint2 = lead end
+					if FlightState.leadPoint then FlightState.leadPoint2 = lead
+					else noseRange, FlightState.leadPoint = (lead - body.Position).Magnitude, lead end
 					-- Red = the shots land if fired now without any aim help (Alan 2026-10-19: red only if you'd hit without the
 					-- assist): the nose line passes within 2 studs of the ring's point, where the guns meet.
 					local offset = lead - body.Position
@@ -728,11 +742,11 @@ function HUD.start(getPlane, action)
 					local lands = (body.Position + look * offset.Magnitude - lead).Magnitude <= 2
 					local angle = math.deg(math.acos(math.clamp(look:Dot(offset.Unit), -1, 1)))
 					local helped = not lands and Touch.active() and AimHelp.bend(Gameplay.combat, angle, offset.Magnitude, true, weapon) >= 1
-					local reaches = pipper.Visible and CombatRules.travelTime(weapon, offset.Magnitude) < math.huge
-					local onTarget = reaches and lands
-					anyHit, anyHelped = anyHit or onTarget, anyHelped or (reaches and helped)
-					if group == 1 then FlightState.onTarget = onTarget or reaches and helped end
-					pipper.BackgroundTransparency = onTarget and 0.35 or reaches and helped and 0.65 or 1
+					local onTarget = pipper.Visible and lands
+					helped = pipper.Visible and helped
+					anyHit, anyHelped = anyHit or onTarget, anyHelped or helped
+					if group == 1 then FlightState.onTarget = onTarget or helped end
+					pipper.BackgroundTransparency = onTarget and 0.35 or helped and 0.65 or 1
 					local a = pipper.Position
 					local dx, dy = a.X.Offset - b.X.Offset, a.Y.Offset - b.Y.Offset
 					line.Position = UDim2.fromOffset((a.X.Offset + b.X.Offset) / 2, (a.Y.Offset + b.Y.Offset) / 2)
@@ -746,6 +760,7 @@ function HUD.start(getPlane, action)
 			noseDot.BackgroundColor3, noseDot.Size = anyHit and NOSE_ON or anyHelped and NOSE_HELPED or NOSE, UDim2.fromOffset((on and 11 or 10) * crosshairScale, (on and 11 or 10) * crosshairScale)
 		else
 			FlightState.leadFor, FlightState.leadPoint, FlightState.leadPoint2, FlightState.onTarget = nil, nil, nil, false
+			table.clear(markOn)
 			noseDot.BackgroundColor3, noseDot.Size = NOSE, UDim2.fromOffset(10 * crosshairScale, 10 * crosshairScale)
 			bracket.Visible = false
 			for group, pipper in ipairs(pippers) do pipper.Visible, leadLines[group].Visible = false, false end

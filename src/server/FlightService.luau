@@ -773,7 +773,8 @@ function Service:regionsFor(p,now)
   for _,other in pairs(self.pilots) do if other~=p and other.team==p.team then table.insert(homes,{home=other.home,key="desk:"..other.seat}) end end
  end
  for _,slot in ipairs(homes) do
-  if Landing.linedUp(slot.home,p.body.Position,p.body.CFrame.LookVector,Desk) and self:land(p,slot.home,slot.key) then return end
+  local enters=slot.home==p.home and Landing.entersRing or Landing.linedUp
+  if enters(slot.home,p.body.Position,p.body.CFrame.LookVector,Desk) and self:land(p,slot.home,slot.key) then return end
  end
 end
 function Service:step(dt)

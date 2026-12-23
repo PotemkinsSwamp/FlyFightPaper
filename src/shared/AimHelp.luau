@@ -59,7 +59,7 @@ function AimHelp.guide(combat, memory, now, plane, gone, angle, range, push, cos
 end
 
 -- Which enemy the marker is on this frame, or nil. `planes`: every enemy in the air, { angle = from the aim to where you'd
--- shoot to hit it, body = from the aim to the plane itself, nose = as angle but from the nose (radians), range, reach = how far off it may be picked (studs), seen =
+-- shoot to hit it, body = from the aim to the plane itself, nose = as angle but from the nose (radians), range, reach = how far off it may be picked (studs; 0 = no gun reaches it), seen =
 -- nothing in the way, onScreen }. Plain: the one nearest the aim, not the plane itself (a near plane crossing the sight
 -- mustn't steal it from a far one led well ahead: Alan 2026-10-19), kept until another is STICKY nearer.
 -- Phones (`steer`, from FlightController.state: guiding = a thumb on the stick with the aim guide on; push = the last hard

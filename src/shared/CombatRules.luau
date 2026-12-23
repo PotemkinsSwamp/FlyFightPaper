@@ -142,6 +142,14 @@ function Rules.travelTime(weapon, d)
 	end
 	return t>weapon.lifetime+1e-9 and math.huge or t
 end
+-- Does the aim mark show on a target whose lead is `studs` away (FlightHUD)? Only where a shot aimed at it really gets there
+-- (Alan 2026-12-22: "there shouldn't be a target if you cannot reach that target"; until then it showed out to 1,000 studs
+-- whatever the gun). A gun with more reach than MARK_STUDS shows it that far, one that pays for long shots all the way
+-- (Alan 2026-11-06). Bots fire by the same rule (BotService:gunAim).
+Rules.MARK_STUDS = 1000
+function Rules.marked(weapon, studs)
+	return (weapon.damage_by_range ~= nil or studs <= Rules.MARK_STUDS) and Rules.travelTime(weapon, studs) < math.huge
+end
 -- Where to aim a shot of `weapon` fired from `from` now, at a target that will be at `ahead(t)` t seconds from now
 -- (the lead ring, FlightHUD): the travel time is found by a few rounds of guessing, and the aim rises by the drop.
 function Rules.lead(weapon, from, ahead)
@@ -166,7 +174,8 @@ function Rules.ramLoss(mine, theirs, extra)
 	return math.min(theirs + extra, mine - 1)
 end
 -- Past its range (`lifetime`, Alan 2026-11-07) a shot stops flying true: it slows hard (shot_fall_drag) and arcs down
--- (shot_fall_gravity) until it hits something or shot_fall_seconds pass. Still a real shot, with its usual damage.
+-- (shot_fall_gravity) until it hits something or shot_fall_seconds pass. Still a real shot, with its usual damage. A weapon with
+-- its own `fall_drag` and `fall_gravity` keeps its own curve (the Pellet, Alan 2026-12-22: "like they're hitting a wall").
 -- `fan` (a weapon with `leads`, the Point Popper): which way this lead drifts off the aim (Rules.leadFans).
 function Rules.shotOffset(weapon, direction, t, fan)
 	local drop=0.5*(weapon.drop or 0)*t*t
@@ -174,9 +183,9 @@ function Rules.shotOffset(weapon, direction, t, fan)
 	local along,fall
 	if u<=0 then along,fall=Rules.shotDistance(weapon,t),0
 	else
-		local k=Config.shot_fall_drag
+		local k=weapon.fall_drag or Config.shot_fall_drag
 		along=Rules.shotDistance(weapon,weapon.lifetime)+Rules.shotSpeed(weapon,weapon.lifetime)/k*(1-math.exp(-k*u))
-		fall=0.5*Config.shot_fall_gravity*u*u
+		fall=0.5*(weapon.fall_gravity or Config.shot_fall_gravity)*u*u
 	end
 	local spread=fan and fan*Rules.fanRadius(weapon,along) or Vector3.zero
 	return direction*along+spread-Vector3.yAxis*(drop+fall)

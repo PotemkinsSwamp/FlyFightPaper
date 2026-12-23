@@ -160,8 +160,11 @@ function Runtime.new(flight,combat,bots,profiles,commerce)
    if not self:atMenu(player) or not player:GetAttribute("ClassroomLoaded") then return end
    self:flushPlaytime(player)
    if profiles:testAccount(player,value) then self:sendProfile(player) else player:SetAttribute("MenuMessage","Saving is busy. Try again shortly.") end
-  elseif action=="devKick" and testing and player:GetAttribute("Dev")==true then -- the Dev menu's "Staple kick", live
-   Root:SetAttribute("Balance",Http:JSONEncode(Balance.apply({["weapons.staple.kick_deg"]=value})))
+  elseif action=="devNumbers" and testing and player:GetAttribute("Dev")==true then
+   -- The Dev menu's "Staple kick" and "Pellet arc", live: one on top of the other, and kept into the next matches.
+   self.trial=self.trial or {}
+   for path,n in type(value)=="table" and value or {} do self.trial[path]=n end
+   Root:SetAttribute("Balance",Http:JSONEncode(Balance.apply(self.trial)))
   elseif action=="devMode" and player:GetAttribute("Dev")==true and (MatchRules.mode(value) or value=="NEXTSPOT") then
    -- Studio test mode: the next round uses this mode, and a running round ends now so the switch is quick.
    -- "NEXTSPOT" (Alan 2026-10-16): Airspace with the zone held still; each click moves it to the next spot, so every
@@ -1182,7 +1185,7 @@ function Runtime:begin(mode)
   assert(self.engine:cleanup(previous.id,{upstreamDrained=true,livesEnded=true,replayBarrier=true}))
  end
  local trial=Run:IsStudio() and workspace:GetAttribute("DevBalance") -- (JSON: numbers on trial, tools/weapon_test.py)
- Root:SetAttribute("Balance",Http:JSONEncode(Balance.apply(trial and Http:JSONDecode(trial) or Balance.latest))) -- (live balance: every player's game takes it now too)
+ Root:SetAttribute("Balance",Http:JSONEncode(Balance.apply(trial and Http:JSONDecode(trial) or self.trial or Balance.latest))) -- (live balance: every player's game takes it now too)
  if not testing then Root:SetAttribute("ScreenRams",Balance.screenRams~=false and "on" or nil) end -- (FlightService:rammed; in Studio and FFP Test the Dev menu says)
  assert(self.engine:startRound(mode or "FFA"))
  self.record=MatchRecord.new(workspace:GetServerTimeNow(),{at=os.time(),version=game.PlaceVersion,server=self.engine.context.sessionId,n=self.engine.serial,mode=mode or "FFA",

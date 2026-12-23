@@ -48,7 +48,7 @@ with 40. Eraser damage is 30. Table data defines all six gun families.
 
 | Weapon | Damage | Weight | Speed (studs/s) | Fire timing |
 |---|---:|---:|---:|---|
-| Paper Pellet Gun | 2 | 2 | 1500, slowing and curving down in an arc: ~340 studs range | Hold; 0.1 s per shot; 30 shots then 1.5 s cooling |
+| Paper Pellet Gun | 2 | 2 | 1500, curving down in one even arc: ~340 studs range | Hold; 0.1 s per shot; 30 shots then 1.5 s cooling |
 | Point Popper | 2.5 per lead, 14 leads | 3 | 660, ~140 studs range | One click, two pops 0.2 s apart; 1.4 s from click to click; two Poppers fire together |
 | Staple Burst Gun | 4.7 (14 a burst) | 2 | 1450, ~800 studs range | Hold; 3 shots, 0.09 s apart, each kicking the aim up 0.75 degrees (Recoil, below); 1.05 s between burst starts (2026-11-08: 13.3 a second like a Pellet's, was 17.5 and ~900 studs) |
 | Thumbtack Shooter | 6 close in, 3 at 300 studs, 2 at 500 | 2 | 900, ~500 studs range | One shot per click, up to 3 a second |
@@ -71,7 +71,8 @@ flight) and fall a little (drop, 80 studs/s^2 for pellets down to 3 for pencils)
 
 Past its range (the end of `lifetime`) a shot doesn't vanish: it slows hard (`combat.shot_fall_drag`) and arcs down
 (`combat.shot_fall_gravity`) for up to `combat.shot_fall_seconds`, nose first, and still hits with its usual damage
-(`CombatRules.shotOffset`; an Eraser whose time is up stops seeking and falls the same way, `CombatRules.eraserFall`).
+(`CombatRules.shotOffset`; a weapon's own `fall_drag` and `fall_gravity` replace the shared ones: the Pellet's keep its curve even, with no
+sudden braking, Alan 2026-12-22; an Eraser whose time is up stops seeking and falls the same way, `CombatRules.eraserFall`).
 A weapon with `leads` (the Point Popper) fires that many shots at once (`CombatRules.leadFans`): they fly in one tight
 bundle for `fan_after_studs`, then spray out in a circle: one lead straight on, five round an inner ring, eight round the outer one, each starting
 straight up. The ring opens at one steady rate, `fan_studs` out by `fan_full_studs` (`CombatRules.fanRadius`). A plane
@@ -113,9 +114,15 @@ kick" changes it in the air; live, the `balance` entry can (`weapons.staple.kick
 
 Paperclip damage follows how far the shot flew (`damage_by_range` in `config/catalog.json`): 12 at 150 studs or less, 60
 at 600, 120 from 1000 on, in straight lines between. Its aim help is its own `assist_deg` (2.5 degrees, everyone's is 3; a phone's shrinks
-with it: `AimHelp.bend`). 1.5 was tried for an evening and was too hard. The lead ring picks targets out to 1000 studs, or to the shot's
-full reach for a gun like this. See
+with it: `AimHelp.bend`). 1.5 was tried for an evening and was too hard. See
 [the decision](../decisions/2026-11-06-paperclip-rewards-distance.md).
+
+**No aim mark on a plane you can't reach** (Alan 2026-12-22, [his words](../decisions/2026-12-22-no-target-you-cannot-reach.md)): the ring, the
+diamond, the bracket and the line show only where a shot aimed at the mark really gets there (`CombatRules.marked`), so the mark's height is
+always right about the drop. Each gun has its own reach: with two guns, one mark can show without the other. Never past 1,000 studs, except a gun
+that pays for long shots (the Paperclip). A mark that shows stays to the very end of the reach and a new one needs 10 studs to spare, so it doesn't
+flicker. Without a mark nothing bends the shots (`FlightState.leadFor` is nil). Bots hold their fire by the same rule. The small dots over far planes
+stay: they say where the enemies are.
 
 A paperclip aimed at you glints (`ClipGlint.luau`; Alan 2026-11-06): the enemy is over `combat.glint_min_studs` away, in
 clear view, and their nose has stayed within its own `assist_deg` of hitting you for `combat.glint_hold_seconds`. In view, a

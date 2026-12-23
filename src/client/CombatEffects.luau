@@ -35,9 +35,9 @@ function Effects.aim(body,weapon)
  -- ring and showed red while the shots flew ~2 degrees ahead: 2% hits on the long row.
  local point=FlightState.aimPoint
  if point then return body.CFrame.LookVector,(point-body.Position).Magnitude end
- local leadFor=FlightState.leadFor
- if leadFor and weapon then
-  local offset=leadFor(weapon)-body.Position
+ local lead=weapon and FlightState.leadFor and FlightState.leadFor(weapon) -- (nil out of this gun's reach: no mark, no help)
+ if lead then
+  local offset=lead-body.Position
   local look=body.CFrame.LookVector
   local bend=AimHelp.bend(Config,math.deg(math.acos(math.clamp(look:Dot(offset.Unit),-1,1))),offset.Magnitude,Touch.active() or nil,weapon)
   local up=weapon.kick_deg and bend>0 and (FlightState.aimUp or body.CFrame.UpVector)
