@@ -78,6 +78,14 @@ Alan: "our CTR ... was only 2%. That seems so low." CTR is clicks for every 100 
 the hunted plane's side. Ideas to draw, each true to the game: **1. the Shark Jet, jaws open, right behind a small paper plane** in the same street (will it get away?); **2. the Dragon over the desks,** a tiny paper plane in front of it; **3. from behind your own plane** as the
 one ahead tears apart. Roblox's picture rules forbid guns pointed at the viewer, crosshairs, and weapons in or near schools: planes and school supplies only.
 
+**Beside 33 tiles that were on the charts that night (looked at by Claude, 2026-12-23, 01:05; opinion):**
+- **Most show one person or thing facing something bigger or stranger:** a figure in a doorway, a giant snow creature, a spider in the headlights. You want to know what happens next. Ours show a scene, not a question.
+- **They have a dark or strongly coloured ground with one bright thing on it.** Four of ours are pale beige with small objects all over.
+- **Ours look made for small children,** all toy blocks and pastel, while only people of 16 and over can see the game now.
+- **The plane games around us are mostly a grey jet in the sky.** A shark or a dragon hunting a paper plane is something none of them has.
+
+So the new pictures: one big threat, one tiny paper plane, low sun and deep shadow, no words. Briefs and drawings: `.planning/store-page/ctr/`.
+
 **Quick, and his to click:** Street chase first on the game's page; the page video (see below).
 
 ## The description
