@@ -1,5 +1,5 @@
 -- In-match quick menu: a clipboard over the dimmed game (the match keeps going behind it).
--- "Go to menu" doesn't ask: the match waits for you, only the plane in the air and its streak end (Alan 2026-12-22).
+-- "Go to menu" doesn't ask: the match waits for you, with your desk and your streak (Alan 2026-12-22 and 23).
 local Root = game.ReplicatedStorage:WaitForChild("FlyFightPaper")
 local Art = require(Root.Shared.UIAssets)
 local PaperUI = require(script.Parent.PaperUI)

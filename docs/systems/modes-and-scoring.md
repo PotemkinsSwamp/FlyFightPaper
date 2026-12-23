@@ -61,8 +61,9 @@ is contribution, eliminations, assists, fewer deaths, then stable seeded actor o
 FFA top-three bonuses use that result order. Team podium bonuses go only to top three on a winning team.
 Bots can hold result positions but have no wallet; do not shift positions to manufacture human rewards.
 
-**Going to the menu is not leaving (Alan, 2026-12-22; built 2026-12-23):** the plane leaves the sky and its streak ends, but the player is still in the match, so nothing asks first ("Go to menu"). Back before
-the end: everything goes on, full bonuses and a win included. Still at the menu when it ends: the match counts (finish bonus, missions, pilot rating, one more match played) for a player who flew enough (2 minutes and 3
+**Going to the menu is not leaving (Alan, 2026-12-22; built 2026-12-23):** the plane leaves the sky, the player is still in the match, so nothing asks first ("Go to menu"). **The streak and the desk wait (Alan, 2026-12-23,
+[decision](../decisions/2026-12-23-the-menu-keeps-your-desk-and-streak.md)):** back before the end they are at the same desk in the same hangar with the same streak (and MOST WANTED), as hurt as they left; full bonuses and a win included. One case ends the streak:
+hit in the last 10 seconds and not at the desk, the trip counts as that enemy's takedown (`FlightService:away`, `giveBack`). Still at the menu when it ends: the match counts (finish bonus, missions, pilot rating, one more match played) for a player who flew enough (2 minutes and 3
 real actions), but it can't be won and has no podium place. Leaving the game, from the sky or from the menu, forfeits the finish bonus, a rejoin included; kills and earned Paper stay (`Match:_depart`, `forfeited`).
 Award recent-attacker credit as above. No trip wipes activity/graduation records. Historical team eliminations remain. New joiners start fresh,
 not with a replaced bot's streak or damaged body. Partial participants qualify for final bonuses only under

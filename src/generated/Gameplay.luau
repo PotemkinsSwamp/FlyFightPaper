@@ -929,7 +929,7 @@ return JSONTypes.map({
         ["menu_consumes_boost_time_when_loaded"] = true,
         ["overlay_pauses_game"] = false,
         ["saved_loadouts"] = 5,
-        ["withdrawal_ends_streak"] = true,
+        ["withdrawal_ends_streak"] = false,
         ["withdrawal_forfeits_final_bonuses"] = true,
     }),
     ["rounds"] = JSONTypes.map({

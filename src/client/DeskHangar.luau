@@ -46,7 +46,7 @@ local ANY_LEVEL = 1e9 -- (a preset's photo shows its plane whatever your level)
 local viewport, showBuild, BLUE, PHOTO_RATIO = PlanePhoto.viewport, PlanePhoto.show, PlanePhoto.BLUE, PlanePhoto.RATIO
 local TILTS = { -4, 3, -2, 4, -3, 2 }
 -- The time capsule's box in the hangar: the plane's own scale; studs right of and ahead of the plane; its turn in degrees.
-local BOX = { scale = 2.26, right = -14, ahead = 17, turn = 200 } -- (left of the plane since the shop bag stands on its right, 2026-12-23)
+local BOX = { scale = 2.26, right = 33, ahead = 47, turn = 148 } -- (at the end of the hangar by the right wall: Alan 2026-12-23)
 
 -- Both are drawn on a stage the size of the screen they were laid out on, scaled to fit the screen's safe area: a PC's
 -- 1920 x 1080, a phone's 852 x 393 points (the mock-up's). x, y, w, h; then word sizes.
@@ -422,11 +422,11 @@ function DeskHangar.new(playerGui, api)
 		notePaper.Position = UDim2.fromOffset(math.clamp(middle, notePaper.Size.X.Offset / 2, across - notePaper.Size.X.Offset / 2), low.Y - R.gap)
 		local least = PaperUI.TAP / s
 		local left, right = math.min(low.X, x - pw / 2), math.max(high.X, x + pw / 2)
-		-- A wide plane's tap area stops short of the shop bag and the mechanic and, as far on the other side, of the treasure chest.
-		for _, box in { mechanicBox, bagBox } do
-			local thing = box()
-			if thing then right = math.min(right, (thing.X - origin.X) / s - 8); left = math.max(left, 2 * middle - right) end
-		end
+		-- A wide plane's tap area stops short of the mechanic and, as far on the other side, of the treasure chest; and of the shop bag.
+		local guy = mechanicBox()
+		if guy then right = math.min(right, (guy.X - origin.X) / s - 8); left = math.max(left, 2 * middle - right) end
+		local _, bagEnd = bagBox()
+		if bagEnd then left = math.max(left, (bagEnd.X - origin.X) / s + 8) end
 		local top, bottom = low.Y + layer.AbsolutePosition.Y / s, plate.Visible and y + ph or high.Y + layer.AbsolutePosition.Y / s -- (the camera counts from the screen's top, the row from under Roblox's bar: the nose was outside)
 		local wide, tall = math.max(right - left, least), math.max(bottom - top, least)
 		launch.Position = UDim2.fromOffset((left + right - wide) / 2, (top + bottom - tall) / 2)
@@ -753,7 +753,7 @@ function DeskHangar.new(playerGui, api)
 		preset = player:GetAttribute("SelectedPreset") or 1
 	end)
 	-- The earned time capsule (shared/Capsule; docs/decisions/2026-12-12-time-capsule.md): the sealed box, the sword
-	-- leaning on it, stands in this desk's own hangar, left of the plane and a little ahead, its padlock to the desk
+	-- leaning on it, stands in this desk's own hangar, at its end by the right wall, its padlock to the desk
 	-- camera. Only its owner sees it (made here, never on the server), and nothing can hit it.
 	local earned, box, boxAt = false, nil, nil
 	local function showBox(plane)

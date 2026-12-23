@@ -40,7 +40,10 @@ local WEEKLY = { w = 23, h = 4.5, x = 5.5, y = -13.9, out = 0.9, size = 88 }
 -- The chest (Astra's beats, .planning/hangar-chest/NOTES.md): one hop is HOP seconds: a rock, an arc up LIFT studs with
 -- the lid bumped open, a landing and a last rock. Two hops, then a rest: every CHEST_EVERY seconds, CHEST_SOON while a
 -- Treasure Map prize waits (the Menu board's chest keeps the same times).
-local BAG = { x = 19, z = -9, turn = -14, size = 96 } -- the shop's bag on the floor: studs right of the plane and toward the mouth, degrees, its word in pixels
+-- The shop's bag (Alan 2026-12-23: on the left, where the toolbox was): studs right of the plane and toward the mouth, degrees,
+-- its size, its word in pixels. Out of it comes a plane in one of this week's deals, `wide` studs across, `up` over the rim: every
+-- `every` seconds the bag hops, the plane shoots out in a burst of paper, turns there until `down`, and dives back in.
+local BAG = { x = -31.5, z = -41, turn = 0, scale = 1.95, size = 118, wide = 15, up = 11, every = 8, down = 6.7 }
 local HOP, LIFT, CHEST_EVERY, CHEST_SOON = 0.65, 0.86, 10, 3
 local ROLL = { { 0, 0 }, { 0.10, -3 }, { 0.15, 0 }, { 0.32, 4 }, { 0.46, -2 }, { 0.49, 0 }, { 0.57, 1.5 }, { 0.65, 0 } } -- seconds, degrees
 local LID = { { 0, 0 }, { 0.15, 0 }, { 0.32, 9 }, { 0.46, 0 }, { 0.65, 0 } }
@@ -234,7 +237,7 @@ end
 -- loadout board, his sign at his waist, spots kept for later benches and posters). Astra 6.3's design from plain parts
 -- (order, notes, plan and previews: .planning/hangar-look/workshop/): manila card walls about 9 studs in from the paper
 -- sides, turned 3 degrees toward the runway ahead of the plane, pencil rails, wooden feet, a ruler, a tool rack, a red
--- tool tote on the left, and the sign's little wooden holder. The folded ends meet the paper sleeve.
+-- tool tote beside the mechanic (Alan 2026-12-23), and the sign's little wooden holder. The folded ends meet the paper sleeve.
 local workshop
 do
 	-- floor.LookVector points toward the runway. Frames face the aisle with -Z.
@@ -249,14 +252,14 @@ do
 		-- and the moving back plate's inside face is at -33.37 on the 95-stud sleeve.
 		local angle, startZ, endZ, tailZ = rad(3.25), 6, 48.4, -33.15
 		local innerX, height, thickness, tailHeight = 41.55, 30.1, 0.68, 20
-		-- From the still desk view the left board comes first, with the tote beyond it.
+		-- From the still desk view the left board comes first, with the shop's bag beyond it.
 		local boardY, goalsZ, loadoutZ = 16.15, 25.2, 32.65
 		local skirting, batten, rail = 2.32, 1.12, 1.64
 		local benchZ, benchDepth, posterY = -6, 5.4, 14.4
 		local badgeY, toolZ = 19, -21
 		local manX, manZ, manTurn = 38.9, 14.9, 110
 		local signX, signZ, signY, signTurn = 34.15, 8.55, 3.48, 106
-		local trayX, trayZ, trayYaw, trayScale = -35.4, 42.7, -94, 0.855
+		local trayX, trayZ, trayYaw, trayScale = 36.5, 25, 62, 0.855
 		local trayW, trayD, trayH = 12.8, 6.4, 3.7
 		local length = (endZ - startZ) / math.cos(angle)
 		local rearX = innerX + length * math.sin(angle)
@@ -304,7 +307,7 @@ do
 			Slat = traySize(trayW - 1.12, trayH - 0.49, 0.5),
 			Rim = traySize(trayW - 1.12, 0.39, 0.63),
 			Rivet = traySize(0.24, 0.51, 0.51),
-			BrushStick = traySize(0.91, 9.64, 0.77),
+			BrushStick = traySize(0.91, 7.2, 0.77),
 			BrushBand = traySize(2.22, 1.4, 0.91),
 			Bristles = traySize(2.08, 1.95, 0.81),
 			BluePaint = traySize(2.13, 0.8, 0.86),
@@ -438,7 +441,7 @@ do
 			mounts.slots[name .. "Badge"] = front(left and 37.2 or 13, badgeY, 0)
 		end
 
-		-- The tote sits beside the last foot. Let the brush and bottle show above the rim from the desk.
+		-- The tote stands at the mechanic's side, a little behind him. Let the brush and bottle show above the rim from the desk.
 		local tray = floor * C(trayX, 0, -trayZ) * turn(0, rad(trayYaw), 0)
 		local function trayOffset(x, y, z)
 			return C(x * trayScale, y * trayScale, z * trayScale)
@@ -460,11 +463,11 @@ do
 				put("Rivet", sizes.Rivet, face * trayOffset(j * 5.08, 2.02, s * 0.31) * out, brass, flat, round)
 			end
 		end
-		local brush = tray * trayOffset(2.25, 5.2, -1.3) * turn(0, 0, rad(-14))
+		local brush = tray * trayOffset(2.25, 4, -1.3) * turn(0, 0, rad(-14))
 		put("BrushStick", sizes.BrushStick, brush, honey, wood)
-		put("BrushBand", sizes.BrushBand, brush * trayOffset(0, 4.46, 0), ferrule, flat)
-		put("Bristles", sizes.Bristles, brush * trayOffset(0, 6.09, 0), cream, card)
-		put("BluePaint", sizes.BluePaint, brush * trayOffset(0, 6.87, 0), BLUE, flat)
+		put("BrushBand", sizes.BrushBand, brush * trayOffset(0, 3.24, 0), ferrule, flat)
+		put("Bristles", sizes.Bristles, brush * trayOffset(0, 4.87, 0), cream, card)
+		put("BluePaint", sizes.BluePaint, brush * trayOffset(0, 5.65, 0), BLUE, flat)
 		local pot = tray * trayOffset(-2.4, 0, -1.38)
 		local orange = rgb(255, 137, 32)
 		put("Glue", sizes.Glue, pot * trayOffset(0, 3.16, 0) * up, cream, flat, round)
@@ -564,45 +567,155 @@ local function chest(parent, at, scale, castShadow)
 	return box
 end
 
--- The shop's door (Alan 2026-12-22: "shouldn't we add buy moments in as many places as we can?"): a brown paper shopping bag, the
--- starter pack's in the shop, stood open with red tissue in it. Its front faces `at`'s look; `label`: a holder for its paper.
+-- The shop's door (Alan 2026-12-22: "shouldn't we add buy moments in as many places as we can?"; 2026-12-23: "more style ...
+-- needs to pop more"): a purple striped paper bag, brimming with bright tissue, a gold "Shop!" across it. Its front faces
+-- `at`'s look; `label`: a holder for its paper.
+local CONFETTI = { Color3.fromRGB(255, 203, 52), Color3.fromRGB(7, 199, 247), Color3.fromRGB(255, 82, 140), Color3.fromRGB(90, 215, 80), Color3.fromRGB(255, 140, 20) }
 local function bag(parent, at, castShadow)
 	local V, C, turn, rad = Vector3.new, CFrame.new, CFrame.Angles, math.rad
 	local model = Instance.new("Model")
 	model.Name = "ShopBag"
-	local KRAFT, CREASE, DARK, CORD = Color3.fromRGB(226, 172, 112), Color3.fromRGB(190, 136, 82), Color3.fromRGB(92, 58, 34), Color3.fromRGB(150, 96, 52)
+	local PAPER, STRIPE, FOLD, DARK, CORD = Color3.fromRGB(150, 52, 224), Color3.fromRGB(206, 130, 255), Color3.fromRGB(110, 34, 172), Color3.fromRGB(52, 20, 84), Color3.fromRGB(255, 196, 40)
 	local W, H, D, card = 7.4, 7, 4.2, Enum.Material.Plaster
 	local function put(name, size, frame, tint, shape, material)
 		local p = part(model, name, size, at * frame, tint, shape, material)
 		p.CastShadow = castShadow == true
 		return p
 	end
-	local body = put("Paper", V(W, H, D), C(0, H / 2, 0), KRAFT, nil, card)
+	put("Paper", V(W, H, D), C(0, H / 2, 0), PAPER, nil, card)
 	put("Inside", V(W - 0.3, 0.06, D - 0.3), C(0, H + 0.02, 0), DARK)
 	for s = -1, 1, 2 do
-		put("Rim", V(W, 0.8, 0.14), C(0, H + 0.38, s * (D / 2 - 0.07)), KRAFT, nil, card)
-		put("RimSide", V(0.14, 0.8, D - 0.28), C(s * (W / 2 - 0.07), H + 0.38, 0), CREASE, nil, card)
-		put("Crease", V(0.05, H - 0.2, 0.12), C(s * (W / 2 + 0.01), H / 2, 0), CREASE) -- (the fold down each side)
-		-- The cut edge: a row of paper teeth.
-		local teeth = 10
+		put("Rim", V(W, 0.8, 0.14), C(0, H + 0.38, s * (D / 2 - 0.07)), PAPER, nil, card)
+		put("RimSide", V(0.14, 0.8, D - 0.28), C(s * (W / 2 - 0.07), H + 0.38, 0), FOLD, nil, card)
+		put("Crease", V(0.05, H - 0.2, 0.12), C(s * (W / 2 + 0.01), H / 2, 0), FOLD) -- (the fold down each side)
+		-- Printed stripes, foot to rim, and the cut edge: a row of paper teeth in the same colours.
+		for i = -1, 1 do put("Stripe", V(W / 7, H + 0.78, 0.04), C(i * W * 2 / 7, (H + 0.78) / 2, s * (D / 2 + 0.01)), STRIPE, nil, card) end
+		put("StripeSide", V(0.04, H + 0.78, D / 4), C(s * (W / 2 + 0.01), (H + 0.78) / 2, -D / 4), STRIPE, nil, card)
+		local teeth = 7
 		for i = 1, teeth do
 			local side = W / teeth
-			put("Tooth", V(side * 0.7071, side * 0.7071, 0.13), C((i - 0.5) * side - W / 2, H + 0.78, s * (D / 2 - 0.07)) * turn(0, 0, rad(45)), KRAFT, nil, card)
+			put("Tooth", V(side * 0.7071, side * 0.7071, 0.13), C((i - 0.5) * side - W / 2, H + 0.78, s * (D / 2 - 0.07)) * turn(0, 0, rad(45)), i % 2 == 0 and STRIPE or PAPER, nil, card)
 		end
 		-- A twisted cord handle, a half hoop.
 		local steps, across, up = 10, 1.75, 2.5
 		for i = 1, steps do
 			local function on(k) local a = math.pi * k / steps; return V(-across * math.cos(a), H + 0.25 + up * math.sin(a), s * (D / 2 + 0.05)) end
 			local a, b = on(i - 1), on(i)
-			put("Handle", V((b - a).Magnitude + 0.12, 0.3, 0.3), CFrame.lookAt((a + b) / 2, b) * OUT, CORD, Enum.PartType.Cylinder)
+			put("Handle", V((b - a).Magnitude + 0.12, 0.34, 0.34), CFrame.lookAt((a + b) / 2, b) * OUT, CORD, Enum.PartType.Cylinder)
 		end
 	end
-	-- Red tissue: crumpled sheets standing up out of it, two reds so the folds show.
-	for i, t in { { -1.9, 0.5, 18, 20 }, { -1.1, -0.3, -9, -14 }, { 0.3, 0.6, 12, 32 }, { 1.4, -0.4, -16, 8 }, { 1.95, 0.4, -24, -18 } } do
-		put("Tissue", V(2.1, 2.1, 0.5), C(t[1], H + 0.75, t[2]) * turn(rad(t[4] * 0.5), rad(t[4]), rad(45 + t[3])), i % 2 == 0 and Color3.fromRGB(232, 58, 48) or RED)
+	-- Tissue: crumpled sheets standing up out of it.
+	for i, t in { { -2.3, 0.5, 18, 20 }, { -1.3, -0.4, -9, -14 }, { 0.2, 0.7, 12, 32 }, { 1.2, -0.5, -16, 8 }, { 2.2, 0.4, -24, -18 } } do
+		put("Tissue", V(2.2, 2.2, 0.4), C(t[1], H + 0.95, t[2]) * turn(rad(t[4] * 0.5), rad(t[4]), rad(45 + t[3])), CONFETTI[i])
 	end
+	local label = put("Label", V(7.9, 3.7, 0.05), C(0, H * 0.46, -(D / 2 + 0.1)) * turn(0, 0, rad(4)), Color3.new(1, 1, 1))
 	model.WorldPivot, model.Parent = at, parent
-	return model, put("Label", V(6.3, 3.5, 0.05), C(0, H * 0.47, -(D / 2 + 0.06)) * turn(0, 0, rad(2.5)), Color3.new(1, 1, 1))
+	return model, label
+end
+-- A plane out of this week's deals (Deals), `wide` studs across, for the shop bag: its middle is its Root. Waits while its
+-- skin goes on; nil if it couldn't. (As HangarStage makes its own: a whole-shape skin goes on again once it has its size.)
+local function dealPlane(parent, at, skin, wide)
+	local Looks = require(Scripts.PlaneLooks)
+	local catalog = require(Root.Shared.Catalog).new(require(Root.Generated.Catalog), Gameplay)
+	local model = Instance.new("Model")
+	model.Name = "DealPlane"
+	local root = part(model, "Root", Vector3.one, at, Color3.new(1, 1, 1))
+	root.Transparency, model.PrimaryPart, model.Parent = 1, root, parent
+	if not require(Root.Shared.Aircraft).build(model, catalog:starterLoadout(), catalog, true) or not Looks.dressPreview(model, skin) then model:Destroy(); return nil end
+	local size = model:GetExtentsSize()
+	model:ScaleTo(wide / math.max(size.X, size.Z))
+	if require(Root.Shared.SkinFit).has(skin) then Looks.dressPreview(model, skin) end
+	if not model.Parent then model:Destroy(); return nil end
+	local middle = model:GetBoundingBox()
+	root.PivotOffset = root.CFrame:ToObjectSpace(CFrame.new(middle.Position) * root.CFrame.Rotation)
+	return model
+end
+
+-- The bag's show while `parked()` (your own hangar only). None on a first visit's desk (it has one thing to do there); with the
+-- plainer picture on (LightMode) the bag hops and bursts, with no plane to load. A phone loads one of the deals, not three.
+local function showDeals(folder, model, at, parked)
+	local rim, hover = 7.8 * BAG.scale, (7.8 + BAG.up / BAG.scale) * BAG.scale
+	local planes, asked, turn = {}, false, 0
+	local function load()
+		asked = true
+		task.spawn(function()
+			local Looks, most = require(Root.Shared.LooksRules), UserInputService.PreferredInput == Enum.PreferredInput.Touch and 1 or 3
+			for _, id in require(Scripts.Deals).now().ids do
+				local item = Looks.item(id)
+				if #planes < most and folder.Parent and item and item.kind == "skin" then
+					local ok, plane = pcall(dealPlane, folder, at * CFrame.new(0, -80, 0), id, BAG.wide) -- (dressed out of sight, under the desk)
+					if ok and plane then table.insert(planes, plane) elseif not ok then warn("Shop bag plane: " .. tostring(plane)) end
+				end
+			end
+		end)
+	end
+	local bits = {}
+	for i = 1, 14 do
+		local size = 0.7 + (i % 3) * 0.25
+		local bit = part(folder, "Confetti", Vector3.new(size, size, 0.06), at, CONFETTI[i % #CONFETTI + 1])
+		bit.Transparency = 1
+		local a = i * 2.4
+		bits[i] = { part = bit, out = Vector3.new(math.cos(a) * (5 + i % 4 * 2), 24 + i % 5 * 3, math.sin(a) * (3 + i % 3)), spin = 3 + i % 4 }
+	end
+	local function ease(x) x = math.clamp(x, 0, 1); return x * x * (3 - 2 * x) end
+	local away = at * CFrame.new(0, -80, 0)
+	local began, plane, here, burst
+	local function rest()
+		model:PivotTo(at)
+		for _, bit in bits do bit.part.Transparency = 1 end
+		if plane then plane:PivotTo(away) end
+		plane, burst = nil, false
+	end
+	local link
+	link = RunService.Heartbeat:Connect(function()
+		if not model.Parent then link:Disconnect(); return end -- (its hangar was cleared)
+		if not parked() or Root:GetAttribute("FirstDesk") then
+			if here then here = false; rest() end
+			return
+		end
+		local now, light = os.clock(), Root:GetAttribute("LightMode")
+		if not here then here, began = true, now - BAG.every + 1.2 end -- (a second after you arrive)
+		if not asked and not light then load() end
+		if now - began >= BAG.every then
+			rest()
+			began, turn = now, turn + 1
+			plane = not light and planes[(turn - 1) % math.max(#planes, 1) + 1] or nil
+			burst = true
+		end
+		local t = now - began
+		-- The bag: the chest's hop as the plane leaves, a small one as it lands back in.
+		local h = t < HOP and t or plane and t - (BAG.down + 0.45) or HOP
+		local tall = t < HOP and 1.5 or 0.5
+		if h >= 0 and h < HOP then
+			local lift = h > 0.15 and h < 0.49 and tall * (1 - ((h - 0.32) / 0.17) ^ 2) or 0
+			model:PivotTo(at * CFrame.new(0, lift, 0) * CFrame.Angles(0, 0, math.rad(along(ROLL, h) * (tall > 1 and 1.6 or 0.8))))
+		elseif h < HOP + 0.2 then model:PivotTo(at) end
+		if burst then
+			local s = t - 0.28
+			for _, bit in bits do
+				if s < 0 or s > 1.7 then bit.part.Transparency = 1
+				else
+					bit.part.Transparency = math.clamp((s - 1.3) / 0.4, 0, 1)
+					bit.part.CFrame = at * CFrame.new(bit.out.X * s, rim + bit.out.Y * s - 19 * s * s, bit.out.Z * s) * CFrame.Angles(s * bit.spin, s * bit.spin * 1.7, 0)
+				end
+			end
+			if s > 1.7 then burst = false end
+		end
+		if plane and plane.Parent then
+			-- Up nose first with a spin, level out facing you, a slow turn on show, then nose down and back in.
+			local rise, back = math.clamp((t - 0.26) / 0.6, 0, 1), math.clamp((t - BAG.down) / 0.55, 0, 1)
+			local over = 1 + 2.2 * (rise - 1) ^ 3 + 1.2 * (rise - 1) ^ 2 -- (a little past its place, then settles)
+			local inside = rim * 0.4
+			local y = inside + (hover - inside) * (over - back * back)
+			local level = ease((t - 0.75) / 0.5) * (1 - ease((t - BAG.down + 0.35) / 0.4))
+			local yaw = math.rad(-150 + (1 - ease((t - 0.26) / 1)) * -360 + math.max(0, t - 1) * 42)
+			local dart = CFrame.Angles(0, yaw, 0) * CFrame.Angles(math.rad(t < BAG.down - 0.5 and 90 or -90), 0, 0)
+			local show = CFrame.Angles(math.rad(-48), 0, 0) * CFrame.Angles(0, yaw, 0) -- (its top leans to you: that is where the skin is)
+			plane:PivotTo(t < 0.26 and away or back >= 1 and away
+				or at * CFrame.new(0, y + math.sin(t * 2.2) * 0.45 * level, 0) * dart:Lerp(show, level))
+		end
+	end)
+	return link
 end
 
 -- A freestanding die-cut mark. Both layers taper, with a separate round dot
@@ -1252,21 +1365,25 @@ function HangarWalls.new(playerGui, api)
 			end
 		end)
 
-		-- The shop: its bag on the floor under the clipboard, clear of the mechanic, turned to the pilot. In every hangar; it opens
-		-- the shop for whoever is parked here.
+		-- The shop: its bag on the floor past the goals board, turned to the pilot. In every hangar; it opens the shop for whoever
+		-- is parked here.
 		local bagFeet = floor * Vector3.new(BAG.x, 0, BAG.z)
 		local bagAt = CFrame.lookAt(bagFeet, Vector3.new(eye.X, bagFeet.Y, eye.Z)) * CFrame.Angles(0, math.rad(BAG.turn), 0)
 		local shopBag, label = bag(folder, bagAt, mine)
+		local tagSize = Vector2.new(label.Size.X, label.Size.Y)
+		shopBag:ScaleTo(BAG.scale)
 		label.Transparency = 1
-		gui, px = paperGui(playerGui, "HangarShopLabel", label, Enum.NormalId.Front, Vector2.new(label.Size.X, label.Size.Y))
+		gui, px = paperGui(playerGui, "HangarShopLabel", label, Enum.NormalId.Front, tagSize)
+		gui.PixelsPerStud = PPS / BAG.scale -- (the paper and its word grow with the bag)
 		if not mine then gui.MaxDistance = FAR end
 		table.insert(guis, gui)
 		local tag = frame(gui, "Tag", 0, 0, px.X, px.Y)
-		dress(tag, "row", 2)
-		write(tag, "Words", "Shop", px.X * 0.12, px.Y * 0.1, px.X * 0.76, px.Y * 0.76, BAG.size, Enum.TextXAlignment.Center).TextYAlignment = Enum.TextYAlignment.Center
-		local shopTap, bagPane = tapPane(room, "ShopTap", Vector3.new(9, 11, 0.05), bagAt * CFrame.new(0, 5.2, -2.6), function() return parkedIn == hangar end, api.shop)
+		dress(tag, "tagGold", 2)
+		write(tag, "Words", "Shop!", px.X * 0.12, px.Y * 0.08, px.X * 0.76, px.Y * 0.8, BAG.size, Enum.TextXAlignment.Center).TextYAlignment = Enum.TextYAlignment.Center
+		local shopTap, bagPane = tapPane(room, "ShopTap", Vector3.new(16, 32, 0.05), bagAt * CFrame.new(0, 16, -5), function() return parkedIn == hangar end, api.shop)
 		room.bagPane = bagPane
 		glow({ shopTap }, shopBag, function() return parkedIn == hangar end)
+		if mine then room.show = showDeals(folder, shopBag, bagAt, function() return parkedIn == hangar end) end
 
 		-- The mechanic: in every hangar. His wave, his shadow and his sign are in your own only ("only yours talks").
 		local guy = Instance.new("Model")
@@ -1343,6 +1460,7 @@ function HangarWalls.new(playerGui, api)
 		for _, s in room.slips do s:Destroy() end
 		if room.wave then room.wave:Disconnect() end
 		if room.chest then room.chest:Disconnect() end
+		if room.show then room.show:Disconnect() end
 		for _, w in room.weekly or {} do w:Destroy() end
 		room.folder:Destroy()
 	end

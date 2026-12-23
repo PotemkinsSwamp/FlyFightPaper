@@ -509,7 +509,7 @@
     "saved_loadouts": 5,
     "overlay_pauses_game": false,
     "menu_consumes_boost_time_when_loaded": true,
-    "withdrawal_ends_streak": true,
+    "withdrawal_ends_streak": false,
     "withdrawal_forfeits_final_bonuses": true
   },
   "bots": {

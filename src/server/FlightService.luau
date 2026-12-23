@@ -70,7 +70,7 @@ function Service.new()
  self.planes=Instance.new("Folder");self.planes.Name="Planes";self.planes.Parent=workspace
  self.template=SS:WaitForChild("Assets"):WaitForChild("PaperPlane")
  self.catalog=Catalog.new(require(Root.Generated.Catalog),Gameplay)
- self.pilots={};self.byId={};self.records={};self.seats={};self.padReservations={};self.landingQueues={};self.lifeSerial=0
+ self.pilots={};self.byId={};self.records={};self.seats={};self.padReservations={};self.landingQueues={};self.kept={};self.lifeSerial=0
  pcall(function() Physics:RegisterCollisionGroup("Planes") end)
  Physics:CollisionGroupSetCollidable("Planes","Planes",false)
  self.cast=RaycastParams.new();self.cast.FilterType=Enum.RaycastFilterType.Include;self.cast.FilterDescendantsInstances={self.room};self.cast.RespectCanCollide=true
@@ -163,6 +163,7 @@ function Service.new()
   local p=self.pilots[player]
   pcall(Telemetry.left,player,p and p.model:GetAttribute("State")) -- (what they were doing, before the plane goes)
   if p then self:remove(p,"departure") end
+  self:giveBack(player)
  end)
  Run.Heartbeat:Connect(function(dt) local start=os.clock();self:step(dt);self.lastWorkMs=(os.clock()-start)*1000 end)
  Service.active=self
@@ -190,7 +191,8 @@ function Service:add(player,options)
    actors=self:rosterActors(),pendingHumanQueue={{userKey=id,arrivalOrder=0}},botIdentitySerial=1})
   local other=plan and plan.releaseProposal and self.byId[plan.releaseProposal.actorKey]
   -- Studio test modes skip the roster rules: any bot gives up its desk.
-  if not other and self.mixedBots then for _,bot in pairs(self.pilots) do if bot.kind=="bot" then other=bot;break end end end
+  -- (nor does a desk kept for somebody at the menu, which those rules count as free)
+  if not other and (self.mixedBots or next(self.kept or {})) then for _,bot in pairs(self.pilots) do if bot.kind=="bot" then other=bot;break end end end
   if other then self:remove(other,"vacancy");seat=self:seat() end
  end
  if not seat then return nil end
@@ -207,6 +209,10 @@ function Service:add(player,options)
  if not player then p.level,p.prestige=Ranks.botLevel(p.tier,tonumber(id:match("%d+$")) or #id) end -- the same bot keeps its rank (shared/Ranks)
  self.records[id]=self.records[id] or self:newRecord(p)
  self.pilots[key]=p;self.byId[id]=p;self:build(p)
+ if options.worn then -- (back from the menu: as hurt as it was, whichever plane was picked there)
+  local was=options.worn;local now=Landing.carry(was[1],was[2],was[3],p.stats.health)
+  if now then p.model:SetAttribute("MaxHealth",now.lifeMaxHealth);p.model:SetAttribute("Health",now.health) end
+ end
  -- The desk shows its pilot's tally marks to everyone (client DeskTally): a player's own, as they change; a match bot's
  -- made up as it sits down and earned at each match's end like a player's (RoundRuntime; Alan 2026-12-02: so bots look
  -- like real players; desk only, nothing paid).
@@ -388,6 +394,23 @@ function Service:remove(p,cause)
  if self.onRemoved then self.onRemoved(p,cause) end
  -- A lesson's targets and Pal go with their player.
  for _,other in pairs(self.pilots) do if other.foeOf==p.id then self:remove(other,cause) end end
+end
+-- To the menu and back (Alan 2026-12-23: "you should still be at your desk in the same hangar"): the plane goes, the desk stays
+-- theirs until they are back, start a lesson, leave the game or the next round starts without them.
+-- ponytail: one pilot fewer in the air meanwhile (12 desks, 12 pilots); a time limit if people park there for long.
+function Service:away(p)
+ local state=p.model:GetAttribute("State")
+ local worn=state~="DESTROYED" and {p.stats.health,p.model:GetAttribute("MaxHealth"),p.model:GetAttribute("Health")} or nil
+ p.parked=state=="DESK" or nil -- (safe at the desk: nobody takes the plane down by it, CombatService:death)
+ self:remove(p,"withdrawal")
+ self.seats[p.seat]=true
+ self.kept[p.player]={seat=p.seat,worn=not p.caught and worn or nil}
+end
+-- The desk kept for them (nil if none, or another plane has landed on it), free again for `add`.
+function Service:giveBack(player)
+ local kept=self.kept[player];if not kept then return nil end
+ self.kept[player]=nil;self.seats[kept.seat]=nil
+ return not self.padReservations["desk:"..kept.seat] and kept or nil
 end
 -- Automatic takeoff (D11): a scripted roll down the runway, off the desk and through the ring, like the scripted
 -- landing; the pilot (or bot) gets the plane once it is through. Weapons and steering wait for FLYING.

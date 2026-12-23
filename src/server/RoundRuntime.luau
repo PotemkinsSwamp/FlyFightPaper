@@ -1246,10 +1246,12 @@ function Runtime:begin(mode)
  for player in pairs(self.joined) do
   if player.Parent and self.profiles:view(player) and not self.flight.pilots[player] then
    local key,skin,trail=self.flight.selectedLooks(player)
-   local p=self.flight:add(player,{loadout=self.flight.selectedLoadout(player),skin=skin,trail=trail,lookKey=key})
+   local kept=self.flight:giveBack(player)
+   local p=self.flight:add(player,{loadout=self.flight.selectedLoadout(player),skin=skin,trail=trail,lookKey=key,seat=kept and kept.seat})
    if p then self:bind(p);player:SetAttribute("JoinQueued",false) end
   end
  end
+ for player in pairs(table.clone(self.flight.kept)) do self.flight:giveBack(player) end -- (still at the menu: a new round, a new desk)
  -- Planes carried over join the new round (and get their team) before bots fill the empty desks around them.
  local function bindNew() for _,p in pairs(self.flight.pilots) do if not p.practice and (not p.identity or p.identity.matchId~=self.engine.round.id) then self:bind(p) end end end
  bindNew();self.bots:fill();bindNew()
@@ -1535,6 +1537,7 @@ function Runtime:practice(player,lesson)
   pcall(Analytics.LogCustomEvent,Analytics,player,"TutorialStarted",1,{[Enum.AnalyticsCustomFieldKeys.CustomField01.Name]="Lesson - "..tostring(lesson)})
  end
  if self.flight.pilots[player] then self:withdraw(player) end
+ self.flight:giveBack(player)
  -- Replaying the tutorial from a match room opens a private room for it (live). Studio can't move players between
  -- servers, so this room becomes the tutorial room instead: the match pauses where it is and every bot leaves.
  player:SetAttribute("WantLesson",type(lesson)=="string" and lesson or nil) -- carried to the tutorial room
@@ -1579,14 +1582,15 @@ function Runtime:join(player)
  if not self.engine.round or self.engine.phase=="READY" then self:begin(Root:GetAttribute("DevMode") or "FFA")
  elseif self.engine.phase=="ACTIVE" and not self.flight.pilots[player] then
   local key,skin,trail=self.flight.selectedLooks(player)
-  local p=self.flight:add(player,{loadout=self.flight.selectedLoadout(player),skin=skin,trail=trail,lookKey=key})
+  local kept=self.flight:giveBack(player) or {} -- (their own desk, back from the menu)
+  local p=self.flight:add(player,{loadout=self.flight.selectedLoadout(player),skin=skin,trail=trail,lookKey=key,seat=kept.seat,worn=kept.worn})
   if p then self:bind(p);player:SetAttribute("JoinQueued",false)
   else player:SetAttribute("JoinQueued",true);player:SetAttribute("MenuMessage","Waiting for a safe desk vacancy. You'll join automatically.") end
  end
 end
 function Runtime:withdraw(player)
  local p=self.flight.pilots[player]
- if p then self.flight:remove(p,"withdrawal") end
+ if p then if p.practice then self.flight:remove(p,"withdrawal") else self.flight:away(p) end end
  self.joined[player]=nil;player:SetAttribute("InMatch",false)
  player:SetAttribute("JoinQueued",false)
  if self.engine.round and self.engine.phase=="ACTIVE" then self.engine:withdraw(tostring(player.UserId));self.bots:fill() end

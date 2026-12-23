@@ -405,7 +405,8 @@ function Service:death(p,cause)
   end
   table.sort(assists)
  end
- if cause=="vacancy" or cause=="round_end" then killer=nil;assists={} end
+ if cause=="vacancy" or cause=="round_end" or p.parked then killer=nil;assists={} end
+ p.caught=cause=="withdrawal" and killer~=nil or nil -- (to the menu just after a hit: a takedown for whoever hit them, FlightService:away)
  if killer and self.flight.records[killer] then
   local record=self.flight.records[killer];record.kills+=1
   local actor=self.flight.byId[killer];if actor then actor.model:SetAttribute("Kills",record.kills);actor.takedowns=actor.takedowns and actor.takedowns+1 end -- (BeginnerRules)

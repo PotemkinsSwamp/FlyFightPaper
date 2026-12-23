@@ -168,9 +168,10 @@ function Match:lifeStarted(facts)
     r.lifeBounds[bindingKey] = { startedAt = self.now, hits = {} }
     if p.lifeId ~= facts.lifeId then
         self:_stopActivity(p)
-        self:_endWanted(p)
-        p.streak, p.activityUntil, p.sample = 0, self.now, nil
+        if not p.away then self:_endWanted(p); p.streak = 0 end -- (back from the menu: the same streak goes on)
+        p.activityUntil, p.sample = self.now, nil
     end
+    p.away = nil
     p.lifeId, p.participationId = facts.lifeId, facts.participationId
     return true
 end
@@ -215,7 +216,7 @@ function Match:lifeEnded(facts)
     end
     return true
 end
--- To the menu (withdraw): out of the sky, the streak over, still in the match: back before its end and nothing is lost; at the menu
+-- To the menu (withdraw): out of the sky, still in the match, the streak waiting (Alan 2026-12-23): back before its end and nothing is lost; at the menu
 -- when it ends, it counts for a player who flew enough, but can't be won. Out of the game (disconnect): forfeited (Alan 2026-12-22).
 function Match:_depart(key, quit)
     self:tick()
@@ -225,9 +226,9 @@ function Match:_depart(key, quit)
     local p = r and r.participants[key]
     if not p then return false, "unknown_participant" end
     self:_stopActivity(p)
-    self:_endWanted(p)
+    if quit then self:_endWanted(p); p.streak = 0 end
     self:clearRival(key)
-    p.present, p.connected, p.forfeited, p.streak, p.sample, p.combo = false, false, p.forfeited or quit == true, 0, nil, nil
+    p.present, p.connected, p.forfeited, p.sample, p.combo, p.away = false, false, p.forfeited or quit == true, nil, nil, not quit
     p.activityUntil = self.now
     r.votes[key] = nil
     return true
@@ -434,11 +435,12 @@ function Match:consumeCombat(event)
         victim.combo = nil -- folded: the victim's combo chain ends
         victimLife.combatEnded = true
         victimLife.folder = killer and killer.key
-        if event.reason ~= "fresh_plane" and event.reason ~= "round_end" then victim.deaths += 1 end
+        local toMenu = event.reason == "withdrawal" and not killer -- (nobody took it down: no time down, the streak waits)
+        if event.reason ~= "fresh_plane" and event.reason ~= "round_end" and not toMenu then victim.deaths += 1 end
         if victim.lifeId == event.victim.lifeId then
             self:_stopActivity(victim)
-            self:_endWanted(victim, killer)
-            victim.streak, victim.sample = 0, nil
+            if not toMenu then self:_endWanted(victim, killer); victim.streak = 0 end
+            victim.sample = nil
         end
         if killer and killer ~= victim then
             killer.kills += 1
