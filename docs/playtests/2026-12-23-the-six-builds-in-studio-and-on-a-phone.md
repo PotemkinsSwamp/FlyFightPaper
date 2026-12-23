@@ -39,4 +39,6 @@ Alan: "it seems to work better", and "all the bots are lagging ... they just fre
 
 **Version 75, phone, 08:06:** "They were still stuttering, and it felt like the aim assist that we made was worse than when I had played it a few versions ago." The aim: his takedowns had passed 50, where the help ended ([decision](../decisions/2026-12-23-easier-aim-that-eases-off.md#moved-a-little-between-matches-never-under-half)). The stutter: the server's stall is gone, the rest is his phone's connection ([performance](../systems/performance.md)). 836 shots, 28% hit, 7 folds.
 
+**Version 79, phone, 08:41 (93 s, 8 folds, help 99%):** "Okay, it's good." The server ran whole after its first second (longest step 93 ms). Seven gaps on his phone between 37 and 57 s, the longest 1.6 s: still the phone's connection, he didn't mention them this time.
+
 Back to [playtests](README.md)

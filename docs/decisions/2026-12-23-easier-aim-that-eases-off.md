@@ -64,7 +64,7 @@ On one that moved with every fold, weighed by how good the other plane was: "a l
 - **The best stay the best** because the help follows how well a player does, help included: two who do equally well get equal help, so the better one pulls ahead again.
 - **In the simulated test** (eight people from very weak to very good, 80 matches): help from 99% for the weakest to 55% for the best, each player's own going up and down by up to 19 points; the best folds 4.4 times as many as the weakest instead of 5.2, in the same order. Half the help is the most it can take away, so it can't do more.
 - **Kept 45 days** in a MemoryStore, not in the save (servers of the older version can't read a new field). One number for a player on every device, a PC's light help too.
-- The numbers are Claude's; not yet felt.
+- The numbers are Claude's; the aim itself (version 79, at 99% help): "Okay, it's good." The slow drift takes many matches to feel.
 
 ## Why
 56 of 138 first-timers on a touch screen never hit a plane, with today's help on. Alan: "to Roblox players, easy is fun." Kept at full strength for good,

@@ -152,6 +152,8 @@ the last ones took (the beginner bots 40 minutes, his three notes of 2026-12-22 
 
 **The order changed the same morning (Alan, 2026-12-23, about 05:10):** first [the new first minute](../decisions/2026-12-23-the-first-sixty-seconds.md) (about 45 min), then rows 6, 7, 5, 4, and 2 with 3. Row 1 is live (2433), row 14 too (light mode, on test with half of the slow players).
 
+**Where it stands (2026-12-23, 08:45):** rows 1 to 7 are built and in FFP Test (version 79) and in First Fold's window; the public game is still 2433 and has only row 1. Rows 8 to 13 and 15 to 18 are not built; row 14 is on test (light mode).
+
 | # | What | Size | Tonight? |
 |---|---|---|---|
 | 1 | Easier beginner bots and his three notes (ring, aim mark, flat Pellet) | built; he tries FFP Test, then publishes | yes |
