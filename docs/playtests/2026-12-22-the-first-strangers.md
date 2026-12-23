@@ -68,17 +68,18 @@ Still not known: the object each one hit. From the next publish the record keeps
   and hit more. So thumbs on glass are not the main reason.
 - 16 of the 103 on a phone or tablet never fired a shot, none of the 27 on a PC; half of those 16 hardly flew.
 
-## The forgiving walls, a first look (22:10, only 11 first matches on version 2428)
-| | Before (119) | Since (11) |
+## The forgiving walls, a first look (22:46, 22 first matches on version 2428)
+| | Before (119) | Since (22) |
 |---|---|---|
-| Still there at 3 minutes | 36% | 4 of 11 |
-| Crashes a minute of flying | 1.0 | 0.93 (17 in 18 minutes) |
-| Shot down a minute of flying | 0.07 | 0.38 (7) |
-| Walls hit and survived | none | 52 |
+| Still there at 3 minutes | 36% | 10 of 22 |
+| Crashes a minute of flying | 1.0 | 0.66 (33 in 50 minutes) |
+| Shot down a minute of flying | 0.07 | 0.26 (13) |
+| Walls hit and survived | none | 98 |
 
-Staying can't be judged on 11. Crashing can, a little: had the walls halved it, 17 crashes in 18 minutes would be about a
-1 in 100 chance. They meet a wall nearly 4 times a minute, and two to four hits are a fold. In 6 of the 7 times one was shot down, the bot
-found them with a third of their health or less: walls (or an earlier bot) had done most of it.
+- **They crash about a third less, and are shot down more,** so going down altogether has hardly moved (1.09 to 1.01 a minute). If nothing had changed, as few as 33
+  crashes would be about a 1 in 130 chance. In 11 of the 13 times one was shot down, the bot found them with a third of their health or less: walls (or an earlier bot) had done most of it.
+- **Staying can't be judged on 22**, and Alan's paid Earnaldo testers may be among them.
+- A first look at 22:10 on 11 matches showed no drop in crashes (0.93 a minute). It was too small: wait for about 100.
 
 ## Again
 `python tools/read_matches.py --since 2026-12-22` (its "left mid-match" counts everyone, not only first matches). The

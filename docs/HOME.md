@@ -41,6 +41,7 @@ otherwise.
 - [Winners' circle and emotes plan](plan/WINNERS-CIRCLE-PLAN.md): the round-end scene redo and the emotes to sell by place (talking it through)
 - [Emote shop plan](plan/EMOTE-SHOP-PLAN.md): buy and equip the emotes in one menu, your character on a box TV (how it works approved 2026-11-24; prices open)
 - [Beginner wins plan](plan/BEGINNER-WINS-PLAN.md) (agreed 2026-12-22, walls live, the bots next): why most first-timers never take a plane down, and easy first wins
+- [Hits and upright plan](plan/HITS-AND-UPRIGHT-PLAN.md) (talking it through, 2026-12-22; not built): a paper sound on every hit, paper bites that come off at random, a plane that rights itself but still loops
 - [Plane into plane plan](plan/PLANE-COLLISION-PLAN.md) (approved 2026-12-22, step 1 measured): the rammer's screen decides, the other screen is made to show it
 - [Bots in the town plan](plan/BOTS-IN-TOWN-PLAN.md): bots fly through the streets and holes, follow and hide, and stop crashing (approved 2026-11-25)
 - [Charts research plan](plan/CHARTS-RESEARCH-PLAN.md): the full pass on how Roblox picks games, then what moves those numbers, then what we change (research done; waiting on Alan's picks)

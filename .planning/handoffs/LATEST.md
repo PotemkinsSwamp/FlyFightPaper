@@ -6,7 +6,8 @@
 
 ★ START HERE (marketing): ten small creators were emailed for details on 2026-12-22 (how long, how they are paid, any guarantee); nobody is booked. A scheduled task reads the replies every 3 hours and drafts answers; its first run is still unproven. Next: the replies, side by side, then Alan picks. The list is on this PC only, in `private/creators`. Holds: every email, any price, date or money, uploads, posting, other downloads, main-place saves.
 
-★ START HERE (growth): [why new players leave, how small games grow, the $2,000](handoff-2026-12-22-2215-growth-lane-research-done-measure-the-walls-next.md). Next: did the forgiving walls (live 21:10, version 2428) make new players stay? 36% were there at 3 minutes before. Holds: money, ads, account, group or page changes, messages, publishing, Earnaldo.
+★ START HERE (growth): [hits you can feel and planes that right themselves: a plan being talked through, not built](handoff-2026-12-22-2255-growth-lane-hits-and-upright-plan-keep-refining.md). Next: refine it with Alan until he agrees; then the walls' numbers at about 100 new players (22 so far). Holds: building it, uploads, publishing, money, ads, account, group or page changes, messages, Earnaldo.
+Previous (growth): [why new players leave, how small games grow, the $2,000](handoff-2026-12-22-2215-growth-lane-research-done-measure-the-walls-next.md)
 
 ★ START HERE (Steam): [the hangar's clipboard is quiet and the goals board lights up whole, in Alan's copy](handoff-2026-12-22-0245-steam-lane-clipboard-quiet-goals-board-whole.md). Next: his next notes; then a speed reading on a quiet PC. Holds: money, accounts, publishing, other downloads, the Roblox game and place, a window on his screen, Windows' protections, any change to the fog's look.
 Previous (Steam): [the hangar's things answer the mouse](handoff-2026-12-22-0221-steam-lane-hangar-things-answer-the-mouse.md)
