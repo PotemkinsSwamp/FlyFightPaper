@@ -1,0 +1,24 @@
+{
+  "path": "operations/770e0cbf-d8c9-468f-9920-075a6c7def5b",
+  "operationId": "770e0cbf-d8c9-468f-9920-075a6c7def5b",
+  "done": true,
+  "response": {
+    "path": "assets/93613777070227",
+    "revisionId": "1",
+    "revisionCreateTime": "2026-11-11T20:35:10.371Z",
+    "assetId": "93613777070227",
+    "displayName": "FlyFightPaper hangar card-selected-square",
+    "description": "Retained FlyFightPaper classroom art, resized to a shared 1024-pixel atlas.",
+    "assetType": "Image",
+    "creationContext": {
+      "creator": {
+        "userId": "52064999"
+      }
+    },
+    "moderationResult": {
+      "moderationState": "Reviewing"
+    },
+    "state": "Active",
+    "isPublished": true
+  }
+}

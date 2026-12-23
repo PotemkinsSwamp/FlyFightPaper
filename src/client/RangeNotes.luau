@@ -52,14 +52,14 @@ function Notes.new(getStage, menuOpen) -- menuOpen(): the Range menu is down
 	gui.Parent = player:WaitForChild("PlayerGui")
 	-- The tutorial's goal note (Tutorial.luau): same paper, size, place and words.
 	local note = Instance.new("ImageLabel")
-	note.Name, note.Image, note.ScaleType, note.BackgroundTransparency = "Note", Art.ingame.stickyNote, Enum.ScaleType.Stretch, 1
-	note.AnchorPoint, note.Position, note.Size, note.Rotation, note.Parent = Vector2.new(0.5, 0), UDim2.fromScale(0.5, 0.05), UDim2.fromOffset(620, 230), -1, gui
+	note.Name, note.Image, note.ScaleType, note.BackgroundTransparency = "Note", Art.ingame.stickyWide, Enum.ScaleType.Fit, 1
+	note.AnchorPoint, note.Position, note.Size, note.Rotation, note.Parent = Vector2.new(0.5, 0), UDim2.fromScale(0.5, 0.05), UDim2.fromOffset(740, 261), -1, gui -- its own shape
 	local scale = Instance.new("UIScale")
 	scale.Parent = note
 	ScreenFit.inColumn(note, 3)
-	local title = PaperUI.loud(PaperUI.words(note, "Title", "", 40, 24, 540, 34, 24))
+	local title = PaperUI.loud(PaperUI.words(note, "Title", "", 30, 48, 270, 28, 24)) -- left of the tape
 	title.TextColor3 = Color3.fromRGB(150, 60, 40)
-	local words = PaperUI.words(note, "Text", "", 40, 58, 540, 96, 30)
+	local words = PaperUI.words(note, "Text", "", 30, 82, 600, 104, 30)
 	words.TextWrapped, words.TextYAlignment = true, Enum.TextYAlignment.Top
 	local arrow = PaperUI.image(gui, "Arrow", Art.tutorial.arrow, 0, 0, 120, 75)
 	local arrowScale = Instance.new("UIScale")
@@ -92,8 +92,8 @@ function Notes.new(getStage, menuOpen) -- menuOpen(): the Range menu is down
 	local function active()
 		return gui.Enabled and not seen and STEPS[step] ~= nil
 	end
-	Options.gotItLabel(PaperUI.button(note, "GotIt", Art.mainmenu.strip.green or Art.mainmenu.strip.red, "", 40, 176, 240, 48, 1, function() if active() then advance() end end, 24).Label, "Got it")
-	local skip = PaperUI.button(note, "Skip", Art.mainmenu.strip.red, "Skip all  [K]", 330, 176, 250, 48, -1, function() if active() then finish() end end, 24)
+	Options.gotItLabel(PaperUI.button(note, "GotIt", Art.mainmenu.strip.green or Art.mainmenu.strip.red, "", 30, 196, 172, 44, 1, function() if active() then advance() end end, 24).Label, "Got it")
+	local skip = PaperUI.button(note, "Skip", Art.mainmenu.strip.red, "Skip all  [K]", 300, 196, 172, 44, -1, function() if active() then finish() end end, 24)
 	Input.InputBegan:Connect(function(input, processed)
 		if processed or not active() then return end
 		if input.KeyCode == Options.keys.gotIt then advance() elseif input.KeyCode == Enum.KeyCode.K then finish() end

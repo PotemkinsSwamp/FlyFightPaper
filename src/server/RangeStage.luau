@@ -40,6 +40,8 @@ local function paint(stage,origin,key,x,y,z,w,h,opt)
  local p,gui=flat(stage,origin,key,x,y,z,w,h)
  local img=Instance.new("ImageLabel");img.Size=UDim2.fromScale(1,1);img.BackgroundTransparency=1;img.Image=Art[key];img.Parent=gui
  local px=PX[key]
+ -- Drawn at the picture's own resolution (Alan 2026-11-09: at 1 pixel a stud the menu strips were a blurry blow-up).
+ gui.PixelsPerStud=math.max(px[1]/w,px[2]/h)
  if opt.tile then img.ScaleType=Enum.ScaleType.Tile;img.TileSize=UDim2.fromScale(h*px[1]/px[2]/w,1) end
  if opt.flip then img.ImageRectOffset=Vector2.new(px[1],0);img.ImageRectSize=Vector2.new(-px[1],px[2]) end
  return p
@@ -49,7 +51,9 @@ local function wide(key,h) return h*PX[key][1]/PX[key][2] end
 local function tall(key,w) return w*PX[key][2]/PX[key][1] end
 -- Words in dark ink on a painted piece. Scaled text stops at 100 px, so a small canvas keeps words big.
 local function write(p,text,size,pos,align)
- local gui=p.SurfaceGui;gui.PixelsPerStud=6
+ -- The words get their own small canvas over the picture's (its own stays sharp).
+ local gui=p:FindFirstChild("Words")
+ if not gui then gui=p.SurfaceGui:Clone();gui:ClearAllChildren();gui.Name,gui.PixelsPerStud,gui.ZOffset,gui.Parent="Words",6,1,p end
  local word=Instance.new("TextLabel");word.Size=size;word.Position=pos;word.BackgroundTransparency=1;word.Text=text
  word.TextScaled=true;word.LineHeight=.85;word.TextColor3=Color3.fromRGB(43,38,52);word.TextXAlignment=align or Enum.TextXAlignment.Center
  word.FontFace=Font.new("rbxasset://fonts/families/Kalam.json",Enum.FontWeight.Bold);word.Parent=gui

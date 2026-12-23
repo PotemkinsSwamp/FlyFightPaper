@@ -28,6 +28,8 @@
 - **Papers fit inside papers; make paper bigger rather than cram** (Alan, same night): a button, note or X sits fully on
   the paper under it, nothing overlaps another piece, and when rows don't fit, the paper grows. Small square buttons
   (the note's X) stay little square red paper boxes, not round stickers.
+- **A paper fits what's written on it** (Alan, 2026-11-10): the words, boxes and numbers keep their size; the paper grows
+  only as much as they need, rows sit on its ruled lines, no empty space beside them, and its tape stays centred.
 - Rejected: the rounded Fredoka styles (D, E), Luckiest Guy and Permanent Marker titles, Patrick Hand, Comic Neue.
 
 ## Why
