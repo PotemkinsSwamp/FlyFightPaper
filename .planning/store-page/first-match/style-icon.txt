@@ -1,0 +1,17 @@
+Use your image generation tool to make ONE SQUARE 1:1 picture, a game icon. Do not run any commands, do not read or write files, do not ask questions. Make the picture, look at it, and if anything below is broken make it again (at most 2 tries in all).
+
+THE GAME: "Fly Fight Paper", a Roblox game. Players fly small folded-paper jets and shoot each other down with school supplies, over a toy town built on a play rug inside a real-size school classroom. A plane that is shot down tears apart into its wings, body halves, nose and tail with small white paper scraps: no fire, no smoke.
+
+TRUE TO THE GAME: the attached room pictures are real game screenshots. Streets, green lawns, round toy trees, lamp posts, building shapes and colours, desks, bunting, paper chains and windows must look like those. Do not invent other toys, buildings or furniture. The buildings have plain smooth tops: no round building-brick studs anywhere.
+
+ONLY what a new player sees in the first minute of the first match: plain folded-paper planes, the desks, the players, the town. NO animal planes, NO special planes, NO monsters, NO giant weapons.
+
+THE PLANES: copy each one exactly from its attached sheet: same wings, tail, colours and proportions. All planes are the SAME real size; one only looks bigger when it is nearer to us. "starter-real" is the player's own small paper plane: everything left of its middle line RED with white squares, everything right of it BLUE with a white circle, white nose cone at the FRONT, one upright white fin at the BACK, crisp folded paper with sharp creases.
+
+THE LOOK: an action-movie frame for teenagers and adults, not a picture for small children. It is daytime in the classroom, as in the game: strong clear sunlight from big windows on one side, crisp bright edges on the subject, deep rich shadows on the other side. The background is darker, simpler and softer than the subject, in one calm colour (deep teal or deep blue shadow), so the subject jumps out. Rich, saturated colours, never pale beige. Real speed: motion streaks, tilted camera, things flying at us.
+
+IT WILL BE SEEN VERY SMALL, as a square of 100 to 150 pixels, on a phone, for one second. ONE big moment filling most of the picture, nothing else competing. The viewer must want to know what happens in the next second. At most two or three things in the whole picture, big and simple; the background is one dark calm colour with nothing in it you could count. Paint the full square to its edges: NO rounded corners, NO frame, NO border. Nothing important in the corners.
+
+MUST NOT appear: words, letters, logos, numbers; game screens, buttons, health bars, crosshairs; guns; fire, smoke or explosions; blood; anyone hurt; anything flying at a person; hands with separate fingers (Roblox hands are plain blocks).
+
+THE PICTURE:

@@ -86,10 +86,10 @@ one ahead tears apart. Roblox's picture rules forbid guns pointed at the viewer,
 
 So the new pictures: one big threat, one tiny paper plane, low sun and deep shadow, no words. Briefs and drawings: `.planning/store-page/ctr/`.
 
-**Drawn the same night; Alan, 2026-12-23: "Yes, all three"** (upload copies `6-`, `7-` and `8-` in `.planning/store-page/upload/`; not in the ad yet): [the shark right behind you](../../.planning/store-page/ctr/1-shark-chase.png), [the dragon round the corner](../../.planning/store-page/ctr/2-dragon-ahead.png), [that was my plane](../../.planning/store-page/ctr/3-oh-no.png); [at real tile size](../../.planning/store-page/ctr/tile-size-today-and-new.jpg).
+**Drawn the same night, then dropped by Alan: new players don't meet these skins** ([decision](../decisions/2026-12-23-pictures-show-the-first-match.md)); the redraw is in `.planning/store-page/first-match/`: [the shark right behind you](../../.planning/store-page/ctr/1-shark-chase.png), [the dragon round the corner](../../.planning/store-page/ctr/2-dragon-ahead.png), [that was my plane](../../.planning/store-page/ctr/3-oh-no.png); [at real tile size](../../.planning/store-page/ctr/tile-size-today-and-new.jpg).
 A fourth (one plane against three) was too dark to read small and is dropped. **Not like the game in two ways, his call:** the shark and the dragon are drawn several times the small plane's size (in the game they are about the same), and the light is a sunset (the room is always in daylight).
 
-**A new icon (Alan, same night: "I think the icon is also boring"):** three with the shark, [beside today's and real icons](../../.planning/store-page/ctr/icons/today-and-new.jpg); his pick is open.
+**A new icon (Alan, same night: "I think the icon is also boring"):** three with the shark were dropped for the same reason; new ones come with the redraw.
 The ad shows the picture and not the icon, so a new icon helps search and lists, not the ad's own click rate.
 
 **Adding pictures to a running ad** ([Roblox's guide](https://create.roblox.com/docs/production/promotion/ads-manager), read 2026-12-23): allowed while it runs, up to 25, each can be switched on or off;

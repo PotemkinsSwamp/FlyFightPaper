@@ -1,0 +1,20 @@
+# The ad, the icon and the page show what a new player sees in the first match, not the rare skins (2026-12-23)
+
+**Decided by:** Alan, after seeing three ad pictures and three icons built round the Shark Jet and the Dragon.
+
+His words: "I think using the shark too much, like relying on the skins too much, is just going to bite us ... people aren't going to see the skins as soon as they come in ...
+They're going to expect something that's not there."
+
+**What it means**
+- The three shark and dragon pictures and the three shark icons are **not used**. His "Yes, all three" from earlier the same night no longer stands.
+- New pictures use only what is there in the first minutes: the throw off the desk, plain paper planes, someone on your tail, a plane ripping apart, the players at their desks, the town.
+- **Redrawn the same night, waiting for his pick:** [four ad pictures beside real tiles](../../.planning/store-page/first-match/ads-small-beside-real.jpg) (My plane!, The throw, Ripped apart, On your tail)
+  and [three icons](../../.planning/store-page/first-match/icons-today-and-new.jpg); upload copies `9-` to `12-` and `icon-*.png` in `.planning/store-page/upload/`. Nothing is uploaded.
+- The giant Pencil is out for the same reason: no beginner bot carries one (`src/shared/BotBuilds.luau`), so a new player would not meet it either.
+- **Why it fits the numbers:** only about 1 in 4 clicks became a play on the ad's first day. A picture that promises something else could win clicks and lose the player sooner. That link is a judgment, not measured.
+- **Video:** Street Race can't be the page's video. A new one is filmed from real play, normal screen on ([what it shows](../research/ROBLOX-ADS-2026-12-22.md#a-gameplay-video-yes-one-plain-one-and-it-shouldnt-hold-up-the-launch)).
+  Alan: "not many people actually have game footage. But I do want game footage."
+
+**Could change it:** if beginner rooms ever show one Legendary or Mythical plane every match (idea 3 on the [Roblox feel plan](../plan/ROBLOX-FEEL-PLAN.md), not decided), a shark in a picture would be true.
+
+Related: [store page plan](../plan/STORE-PAGE-PLAN.md) · [ads research](../research/ROBLOX-ADS-2026-12-22.md). Back to [decisions](README.md)
