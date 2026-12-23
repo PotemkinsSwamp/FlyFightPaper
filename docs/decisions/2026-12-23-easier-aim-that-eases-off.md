@@ -38,7 +38,7 @@ the last bit only with the thumb; it follows 95% of the plane's move. Chase test
 
 ## PC, everybody: more degrees the closer the plane
 Alan: "if you're far away, it's actually really easy to kill somebody. But if someone's close to you, it's actually quite difficult"; first 4 degrees within 300 studs, then: "the closer a plane is, the more degrees it gets", from about 500 studs, "reasonable",
-never "like it's like a homing projectile". So without touch: 3 degrees from 500 studs out, evenly up to 6 at 100 and nearer (`gun_assist_near_*`; the Paperclip by the same share, 2.5 to 5). The numbers are Claude's; not yet felt. 6, because 7 at any distance felt like magnetised bullets to him on 2026-10-19.
+never "like it's like a homing projectile". So without touch: 3 degrees from 500 studs out, evenly up to 6 at 100 and nearer (`gun_assist_near_*`; the Paperclip by the same share, 2.5 to 5). The numbers are Claude's; Alan in Studio: "that's pretty good". 6, because 7 at any distance felt like magnetised bullets to him on 2026-10-19.
 
 | Studs away | Degrees | Room to each side |
 |---:|---:|---:|

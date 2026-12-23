@@ -35,4 +35,6 @@ Alan: "it seems to work better", and "all the bots are lagging ... they just fre
 - PC: all other planes stood still up to 0.55 s, only in the first 13 s. Phone: 3 s at 10 s in, by the server; and 0.4 to 0.5 s three times at 54 s, when the server ran whole: that part is the phone or its Wi-Fi.
 - Version 70's second match, probably on a server already up for a while, had one slow second only. So a fresh server is the suspect. First suspicion, not proved: 203 exact hit shapes built at once as a server starts (`HitShapes.preload`), and the bots' town map (`AirRoutes`). From the next publish each slow second in the record says what the server was busy with.
 
+**PC aim that grows with nearness (3 to 6 degrees), in Studio, about 08:00:** "that's pretty good".
+
 Back to [playtests](README.md)

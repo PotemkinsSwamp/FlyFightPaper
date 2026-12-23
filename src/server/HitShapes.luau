@@ -16,11 +16,18 @@ local precise={} -- mesh id -> precise MeshPart, false while loading, nil before
 local retryAt={}
 local copies={} -- pilot id -> {model=plane model it mirrors, folder=Model, complete=bool}
 
-Shapes.loading=0 -- how many are being built now (the match record: does it slow the server?)
-function Shapes.precise(mesh)
-	if precise[mesh]==nil and os.clock()>=(retryAt[mesh] or 0) then
-		precise[mesh]=false;Shapes.loading+=1
-		task.spawn(function()
+Shapes.loading=0 -- how many are still to be built (the match record: does it slow the server?)
+-- Built once in Studio and saved in the place (tools/hit_shapes.lua, ServerStorage.PlaneHitShapes, named by mesh number), like the
+-- town's. Building all ~200 at once as a server started stalled it for seconds in the first match (2026-12-23). One that isn't saved
+-- there is built here, two at a time, what a plane wears now before the rest; until then its plain box stands in.
+local saved=game:GetService("ServerStorage"):FindFirstChild("PlaneHitShapes")
+local BUILDERS=2
+local urgent,later,building={},{},0
+local function build()
+	while true do
+		local mesh=table.remove(urgent,1) or table.remove(later,1)
+		if not mesh then building-=1;return end
+		if precise[mesh]==false then
 			local ok,part=pcall(AssetService.CreateMeshPartAsync,AssetService,Content.fromUri(mesh),
 				{CollisionFidelity=Enum.CollisionFidelity.PreciseConvexDecomposition})
 			Shapes.loading-=1
@@ -29,21 +36,33 @@ function Shapes.precise(mesh)
 				precise[mesh]=nil;retryAt[mesh]=os.clock()+30
 				warn("Hit shape failed for "..mesh..": "..tostring(part))
 			end
-		end)
+		end
+	end
+end
+function Shapes.precise(mesh,canWait)
+	if precise[mesh]==nil and os.clock()>=(retryAt[mesh] or 0) then
+		local ready=saved and saved:FindFirstChild(mesh:match("%d+$") or "")
+		if ready then precise[mesh]=ready;return ready end
+		precise[mesh]=false;Shapes.loading+=1
+		table.insert(canWait and later or urgent,mesh)
+		if building<BUILDERS then building+=1;task.spawn(build) end
+	elseif precise[mesh]==false and not canWait then
+		local at=table.find(later,mesh)
+		if at then table.remove(later,at);table.insert(urgent,mesh) end
 	end
 	return precise[mesh] or nil
 end
--- Start building every shape at server start so the first fights already use them.
+-- Every shape a plane can need, asked for at server start so the first fights already use them.
 function Shapes.preload(folders)
 	for _,spec in SkinFit.shapes do
 		if spec.even then
 			for name,piece in spec.pieces do
-				if not spec.hitPiece or name==spec.hitPiece then Shapes.precise("rbxassetid://"..piece.mesh) end
+				if not spec.hitPiece or name==spec.hitPiece then Shapes.precise("rbxassetid://"..piece.mesh,true) end
 			end
 		end
 	end
 	for _,folder in ipairs(folders) do for _,part in ipairs(folder:GetDescendants()) do
-		if part:IsA("MeshPart") and part.MeshId~="" then Shapes.precise(part.MeshId) end
+		if part:IsA("MeshPart") and part.MeshId~="" then Shapes.precise(part.MeshId,true) end
 	end end
 end
 
