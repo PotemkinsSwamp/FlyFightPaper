@@ -20,8 +20,8 @@ Previous (marketing): [TikTok and Moments read, creators picked](handoff-2026-12
 
 [First Fold trails saved](handoff-2026-12-09-1629-trails-lane-first-fold-saved.md). Cloud version 1623 includes Dragon gold and ash, unpublished. Next check ordinary equipment with two players.
 
-★ START HERE (beta): hear what Alan found with the calmer market stall and the menu trip, fix it, then he publishes: [the stall's planes stand still on show, no jitter](handoff-2026-12-23-1631-beta-lane-the-stalls-planes-are-calm-now.md)
-Previous (beta): [the shop in the hangar is a market stall that shows the Featured looks](handoff-2026-12-23-1625-beta-lane-the-shop-is-a-market-stall-with-the-featured-looks.md)
+★ START HERE (beta): Alan looks once more at the stall after flying, then he publishes: [the stall shows real skins in light mode too](handoff-2026-12-23-1633-beta-lane-the-stall-shows-real-skins-in-light-mode.md)
+Previous (beta): [the stall's planes stand still on show, no jitter](handoff-2026-12-23-1631-beta-lane-the-stalls-planes-are-calm-now.md)
 
 
 
