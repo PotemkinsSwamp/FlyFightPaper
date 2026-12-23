@@ -124,7 +124,7 @@ according to that. And those are the presets." The Marksman first: two Paperclip
 - **How strong:** his rule of 2026-12-22 is that a plane wins about 50 to 60% of its fights ([six guns](../decisions/2026-12-22-paperclip-bolt-action-pellet-weaker.md)): the presets should sit at the top of that, not over it, or nobody needs a build of their own.
 - **Next:** today's presets against stronger versions in `tools/balance_sim.py`, then his pick.
 
-**Each preset says how to fly it (Alan, 2026-12-23):** "descriptions that kind of explain how they should be used", "more done up, more on style, more on theme". *Claude's drafts, for the builds as they stand (the Striker's with a Popper):*
+**Each preset says how to fly it (Alan, 2026-12-23):** "descriptions that kind of explain how they should be used", "more done up, more on style, more on theme". The words below have his OK ("Yes, like that"); one changes only if its build does (the Striker's is written for a Popper).
 
 | Preset | On its page |
 |---|---|
