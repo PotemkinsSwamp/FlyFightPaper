@@ -95,6 +95,9 @@ The ad shows the picture and not the icon, so a new icon helps search and lists,
 **Adding pictures to a running ad** ([Roblox's guide](https://create.roblox.com/docs/production/promotion/ads-manager), read 2026-12-23): allowed while it runs, up to 25, each can be switched on or off;
 the check takes 24 to 48 hours. The guide says pictures are shown evenly, but on our first day one of five got 19 of 20 views.
 
+**The ad changed on 2026-12-23, about 01:35** ([what and why](../decisions/2026-12-23-pictures-show-the-first-match.md)): in it now are Street chase, the giant reaches in, My plane!, The throw and Ripped apart; $16 a day as before.
+To compare from: Street chase 26,837 views, 560 clicks, 2.1%; the giant 1,204, 22, 1.8%; the whole ad 29,002 views, 588 clicks, 151 plays, $12.74. Read again on 2026-12-25, per picture, clicks **and** plays.
+
 **Quick, and his to click:** Street chase first on the game's page; the page video (see below).
 
 ## The description
@@ -115,7 +118,14 @@ not the description, so it helps people already on our page and people searching
   and Roblox staff answered that it must be a gameplay preview and not a trailer: real footage of the game as it is now, no "cinematic trailers, dramatized gameplay"
   ([July 2026](https://devforum.roblox.com/t/roblox-game-page-trailer-keeps-getting-rejected/4768090)). So don't appeal and don't upload Outnumbered or Reversal either: same kind of clip. The upload page (read 2026-12-23) says **2 of 3 tries left until 2027-01-21**, one video per game, at most 60 seconds and 100 MB, up to 1920x1080, mp4 or mov; an appeal goes through the support form (Discovery Content Quality > Video quality).
   If a plain recording is refused too, that is worth reporting: staff have undone a wrong refusal ([August 2026](https://devforum.roblox.com/t/promotional-video-never-meets-the-video-quality-guidelines/4805303)).
-- **What it shows,** about 25 seconds, real flying with the normal screen on: flick off the desk; chase between the book towers; a kill; one swap in the Hangar;
+- **The look to aim for (Alan, 2026-12-23: "not exactly but its a good reference for gameplay video"):** the video on [GO!!!](https://www.roblox.com/games/119560479355125/GO), a kart game; watched frame by frame. 37 seconds:
+  4 s of its best moments straight away; one line, "8 karts. 1 winner."; the start countdown; then about ten shots of 1 to 2 s, each in another place with the place's name on a small tag, whip-pans between; choosing a kart; a trick; the final lap;
+  5 s of logo and search box. The camera is outside the kart, in front or beside it, and the game's buttons are hidden. So Roblox does pass outside cameras, short words and a logo at the end. Its "Play free on Roblox" goes against the written rule on advertising words: leave that out.
+- **Ours in that shape (Claude's proposal, waiting for his yes), about 34 s:** 0-4 three takedowns straight away; 4-6 "12 planes. 1 winner."; 6-8 the throw off the desk; 8-19 six places, 2 s each, with a name tag (Main Street, book towers,
+  under the desks, monorail, vents, chalkboard); 19-22 choosing a plane; 22-28 three takedowns with three different school supplies; 28-31 the winners on their stacks of books; 31-34 our logo. Mostly plain planes, as he ruled for the pictures.
+  **How:** he plays two or three real matches, the [Director](../systems/director.md) replays them exactly and films them from outside with the screen writing off. Nothing staged, nothing resized (unlike Street Race), music from Roblox's catalogue.
+  Filmed after the next publish, so it shows the newest version. Two tries are left, so he sees it before any upload.
+- **First plan, before that reference:** about 25 seconds, real flying with the normal screen on: flick off the desk; chase between the book towers; a kill; one swap in the Hangar;
   a second kill; the results. No voice, no added words; it plays silent until tapped.
 - **What it takes:** his go to record one match on his PC (about 5 minutes of his flying), then about 40 minutes of Claude's work; the upload is his, when the game is public.
 
