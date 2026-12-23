@@ -16,22 +16,24 @@ Only its hit feedback is the example; its crashing is not ([ruling](../decisions
 
 ## 1. Hits
 **Agreed**
-- **A real paper sound on every hit** instead of the click: a punch, turning into a rip and then tearing as the plane weakens. It still climbs with the combo.
+- **Every hit sounds like that weapon's own shot landing, then paper tearing** (Alan: "what we should be hearing is the projectile and then the tearing of the paper every time they hit ...
+  like they're getting closer to destroying it"; "it didn't sound like some made up sound ... a random beep. It sounded like the object"). It replaces the click, and with it the ping that climbs with the combo.
 - **Paper bites, as in [his drawing](../../.planning/hit-feedback/alan-paper-bites-2026-12-22.png)** (white is the missing paper): out of the front and back edges of the wings, the tips,
   the tail, the side of the nose, and a hole in the middle. Never a whole wing or tail: "it still looks like it can fly." More go as health drops.
 - **Never the same twice:** "multiple spots and whichever ones fall off are random."
 - **Physical, not louder** (Alan, minutes after a yes to a louder gun of his own, which this replaces): "It doesn't need to be louder. It almost needs to feel physical."
   In Real Plane Damage the cursor, a small white X, flashed red on every hit, and the sounds "were kind of crunchy ... It was the sound of the plane getting damaged that I was
   hearing." So the hit sound is the enemy's paper being crushed and torn, not a ping that says "hit". The guns' loudness stays as he set it.
+- **Phones buzz:** a light tap on a hit, a stronger one when a bite comes off, with a switch in Settings (Alan: "Yeah, it should", with "a setting to turn it off").
 - **Looks only.** Missing paper changes nothing about flying: "it's still supposed to be kind of arcadey."
 
 **How (Claude's proposal)**
-- **One hit, everything on the same moment:** the crunch, the red X, scraps, and a bite when one is due. Several crunches taken in turn, so fast guns don't sound like a machine; a heavier gun crunches
-  deeper; the long rip is kept for a bite coming off.
+- **One hit, everything on the same moment:** the shot landing, the tear, the red X, scraps, and a bite when one is due.
+- **Two halves to the sound:** a landing for each weapon (a staple snicks in, a rubber band slaps, a spitball splats, a pencil stabs through) and a small set of tears shared by all, taken in turn so a fast
+  gun doesn't sound like a machine. Tears are short at first and get longer as the plane weakens; the longest comes with a bite. The sample needs only the Pellet's landing and the tears.
 - **The X turns red** and snaps in round the nose dot, thicker than today's. The dot already goes red when a shot would land (his rule, 2026-10-19), so the two read as one: red dot, lined up; red X, hit.
   Today's takedown mark is a bigger red X, so a takedown needs its own look.
-- **Phones can buzz** (`HapticEffect`, already used in `UnlockMoment.luau`): a light tap on a hit, a stronger one when a bite comes off, with a switch. Roblox lists phones and PlayStation pads, not tablets; 57 of the first 130 new
-  players were on a phone. Not ruled on.
+- **The buzz** is `HapticEffect`, already used in `UnlockMoment.luau`. Roblox lists phones and PlayStation pads, not tablets; 57 of the first 130 new players were on a phone.
 - Cut each plane part once, like a jigsaw: what stays, and the bites. The game hides a bite and lets that same scrap flutter off. The skin is printed on the part, so the
   scrap carries it. The torn edge is white paper.
 - **More spots than are used.** With 12 spots on a plane and 8 gone by the last quarter there are 495 different end looks, before counting the order. Picked by chance each life, the
@@ -64,7 +66,7 @@ more than sideways for about 1.6 s, the slowest plane over 2 (sums, not measured
 Half a second is the starting number; he sets it and the roll's speed by feel in FFP Test.
 
 ## Still to settle with Alan
-1. The phone buzz: yes or no. The crunch itself: three licensed picks to hear in a real fight.
+1. The sounds themselves: three licensed picks of the landing and the tear, to hear in a real fight.
 2. When bites start and how many go at each step (Claude's first idea: three-quarters, half, a quarter).
 3. The quick return to the air after a crash: [beginner wins plan](BEGINNER-WINS-PLAN.md), step 6.
 4. What the tester meant by "stable flying", and on what device: upside down is Alan's reading; a choppy phone or the wobble after a scrape would fit too.
