@@ -20,8 +20,8 @@ Previous (marketing): [TikTok and Moments read, creators picked](handoff-2026-12
 
 [First Fold trails saved](handoff-2026-12-09-1629-trails-lane-first-fold-saved.md). Cloud version 1623 includes Dragon gold and ash, unpublished. Next check ordinary equipment with two players.
 
-★ START HERE (beta): [more frames on weak devices, and smoother flying](handoff-2026-12-22-2320-beta-lane-frames-on-weak-devices-smoother-flying-next.md). Next: a short plan for Alan's yes; the ring, circle, pellet and beginner bots still wait for one publish of FFP Test (2428 is live).
-Previous (beta): [the ring, the aim circle and the pellet's arc are built; not published](handoff-2026-12-22-2300-beta-lane-ring-circle-arc-built-publish-ffp-test-next.md)
+★ START HERE (beta): [slow phones: the plain room is uploaded and agreed; the code that switches it on is next](handoff-2026-12-23-0125-beta-lane-slow-phones-plain-room-uploaded-code-next.md). Next: light mode, off by default, first the room behind a Dev button. Skins and trails always show up close. Holds: a Play while he is at the PC, further uploads, publishing.
+Previous (beta): [more frames on weak devices, and smoother flying](handoff-2026-12-22-2320-beta-lane-frames-on-weak-devices-smoother-flying-next.md)
 
 
 

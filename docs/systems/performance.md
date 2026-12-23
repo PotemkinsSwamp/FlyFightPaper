@@ -4,9 +4,11 @@
 The game should run at a steady 60 frames per second with 12 planes in the match, with no buildings popping in, and
 Play should start in seconds, not minutes.
 
-## Where it stands (2026-12-22)
+## Where it stands (2026-12-23)
 **Phones are the problem: 37% of phone players run under 30 frames a second, the middle one 38; PCs hold 60** (142 people in the public beta;
-[numbers, and Alan's go to make weak devices plainer](../decisions/2026-12-22-weak-devices-may-look-plainer.md)). Next: record what slows them, lighter graphics picked for slow devices.
+[numbers, and Alan's go to make weak devices plainer](../decisions/2026-12-22-weak-devices-may-look-plainer.md)). Measured 2026-12-23: Roblox's lowest graphics level
+hardly helps them (a frame takes the same 7 to 8 ms on Alan's PC), because the processor's work stays: the other planes a third of ours, the town's 17,000 pieces a fifth. It also hides everything past 500 studs, planes too.
+**Agreed: light mode**, which the game switches on by itself: a plain copy of the room (made and uploaded, `config/light-town.json`), simple far planes, resting decoration; skins and trails always show up close. Its code is not built.
 
 **The dips: the biggest cause found and fixed (2026-12-21, night; live since version 2370).** Alan: "look at what causes frame drops ... so we get a steady frame rate". Logged in half seconds, ace bots, Alan's PC:
 - **The skins loaded ahead** ([decision](../decisions/2026-11-30-skins-load-ahead.md)) were each drawn out of sight for 3 s in every 8, moving parts and all, so anew every frame: **4 to 6 ms a frame for five of the eight timed**, for the first six minutes after joining. They now stand still while drawn (the `Still` mark, `PlaneLooks`): nothing measurable for any of the eight (-0.9 to +0.5 ms). Each looks the same and as sharp as before when brought to the front; nothing on screen changes.
