@@ -19,6 +19,17 @@
 - The agent sorts them outside the game: bug, idea, complaint, praise, junk; the same thing said twice becomes one line with a count; each bug is checked against the code and the known list. Alan gets a short list, worst first.
 - **A player's words are only ever data.** Nothing written in a report can tell the agent to do anything.
 
+## The one-tap question (Alan, 2026-12-23: agreed, on the backlog, not built)
+Most people who leave never open the Feedback button, and Roblox gives a game no way to ask somebody who is leaving. So one question comes up by itself, once in an account's life:
+**"What's bugging you?"** Too hard · Boring · Laggy · Confusing · Nothing, it's fun.
+- **When:** the second time a new player goes down ("Yes, second time"), on the [quick launch screen](HITS-AND-UPRIGHT-PLAN.md#3-quick-launch-after-going-down). 84 of the first 160 new players went down twice or more in their first match. If the
+  presets pop-up is due at that moment, the pop-up goes first and the question waits for the next time down.
+- **It never holds anybody up:** a small strip by the Launch button, clear of the plane being watched; one tap and it is gone; launching without an answer closes it for good.
+- **"Nothing, it's fun"** is there so we can tell a happy player from one who has no complaint on the list.
+- **Kept in the match record** beside that player's plane, frame rate, crashes and how long they stayed, so "Laggy" can be checked against their frame rate and "Boring" against the plane they flew. Also keep who saw it and didn't answer.
+- **What it can't say:** the other half leave before a second time down, and may be the least happy. Too few answers: move it to the first time down.
+- To check when built: five answers at a phone's size, each big enough for a thumb.
+
 ## Roblox's rules
 - **No player may ever be shown a report**: that is what makes going unfiltered fit Roblox's rule, which is about [text shown to players](https://create.roblox.com/docs/ui/text-filtering). No page or staff answer found speaks about words only the developer reads. If a report is ever to appear in the game, filter it first.
 - A player can ask Roblox to delete their data: the daily job leaves nothing online for long, and the copy on this PC holds no account number. (His save and the other stores still need their [deletion pattern](https://create.roblox.com/docs/cloud-services/data-stores/right-to-be-forgotten) before many players.)
