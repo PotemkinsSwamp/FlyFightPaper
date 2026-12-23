@@ -20,6 +20,8 @@ Only its hit feedback is the example; its crashing is not ([ruling](../decisions
 - **Paper bites, as in [his drawing](../../.planning/hit-feedback/alan-paper-bites-2026-12-22.png)** (white is the missing paper): out of the front and back edges of the wings, the tips,
   the tail, the side of the nose, and a hole in the middle. Never a whole wing or tail: "it still looks like it can fly." More go as health drops.
 - **Never the same twice:** "multiple spots and whichever ones fall off are random."
+- **Your own gun is louder, only on your own screen; everybody else's stay as they are** (Alan: "Yes, only mine"). He sets how loud by ear; the hit sound must still
+  cut through it. If it still feels weak, a low thump under the shot is the next thing to try.
 - **Looks only.** Missing paper changes nothing about flying: "it's still supposed to be kind of arcadey."
 
 **How (Claude's proposal)**
@@ -55,11 +57,10 @@ more than sideways for about 1.6 s, the slowest plane over 2 (sums, not measured
 Half a second is the starting number; he sets it and the roll's speed by feel in FFP Test.
 
 ## Still to settle with Alan
-1. Your own gun louder, other planes' as they are.
-2. The hit sounds: three licensed picks to hear in the moment.
-3. When bites start and how many go at each step (Claude's first idea: three-quarters, half, a quarter).
-4. The quick return to the air after a crash: [beginner wins plan](BEGINNER-WINS-PLAN.md), step 6.
-5. What the tester meant by "stable flying", and on what device: upside down is Alan's reading; a choppy phone or the wobble after a scrape would fit too.
+1. The hit sounds: three licensed picks to hear in the moment.
+2. When bites start and how many go at each step (Claude's first idea: three-quarters, half, a quarter).
+3. The quick return to the air after a crash: [beginner wins plan](BEGINNER-WINS-PLAN.md), step 6.
+4. What the tester meant by "stable flying", and on what device: upside down is Alan's reading; a choppy phone or the wobble after a scrape would fit too.
 
 ## How we'd know
 First matches ever (`python tools/read_matches.py --since DAY`): who is still there at 3 minutes, hits landed, a first takedown. It should come after the easier beginner bots are live,
