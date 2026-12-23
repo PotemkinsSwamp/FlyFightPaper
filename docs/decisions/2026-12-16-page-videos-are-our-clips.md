@@ -1,5 +1,7 @@
 # The game page's videos are our finished clips, landscape, with their own songs (Alan, 2026-12-16)
 
+**Refused by Roblox, 2026-12-23:** the page video needs plain recorded play instead ([why and what](../research/ROBLOX-ADS-2026-12-22.md#a-gameplay-video-yes-one-plain-one-and-it-shouldnt-hold-up-the-launch)).
+
 **Decided by:** Alan, after Claude said each page video needs its own cut.
 
 His words:

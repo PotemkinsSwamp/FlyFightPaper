@@ -86,8 +86,14 @@ one ahead tears apart. Roblox's picture rules forbid guns pointed at the viewer,
 
 So the new pictures: one big threat, one tiny paper plane, low sun and deep shadow, no words. Briefs and drawings: `.planning/store-page/ctr/`.
 
-**Drawn the same night, waiting for Alan's look:** [the shark right behind you](../../.planning/store-page/ctr/1-shark-chase.png), [the dragon round the corner](../../.planning/store-page/ctr/2-dragon-ahead.png), [that was my plane](../../.planning/store-page/ctr/3-oh-no.png); [at real tile size](../../.planning/store-page/ctr/tile-size-today-and-new.jpg).
+**Drawn the same night; Alan, 2026-12-23: "Yes, all three"** (upload copies `6-`, `7-` and `8-` in `.planning/store-page/upload/`; not in the ad yet): [the shark right behind you](../../.planning/store-page/ctr/1-shark-chase.png), [the dragon round the corner](../../.planning/store-page/ctr/2-dragon-ahead.png), [that was my plane](../../.planning/store-page/ctr/3-oh-no.png); [at real tile size](../../.planning/store-page/ctr/tile-size-today-and-new.jpg).
 A fourth (one plane against three) was too dark to read small and is dropped. **Not like the game in two ways, his call:** the shark and the dragon are drawn several times the small plane's size (in the game they are about the same), and the light is a sunset (the room is always in daylight).
+
+**A new icon (Alan, same night: "I think the icon is also boring"):** three with the shark, [beside today's and real icons](../../.planning/store-page/ctr/icons/today-and-new.jpg); his pick is open.
+The ad shows the picture and not the icon, so a new icon helps search and lists, not the ad's own click rate.
+
+**Adding pictures to a running ad** ([Roblox's guide](https://create.roblox.com/docs/production/promotion/ads-manager), read 2026-12-23): allowed while it runs, up to 25, each can be switched on or off;
+the check takes 24 to 48 hours. The guide says pictures are shown evenly, but on our first day one of five got 19 of 20 views.
 
 **Quick, and his to click:** Street chase first on the game's page; the page video (see below).
 
@@ -105,6 +111,10 @@ not the description, so it helps people already on our page and people searching
 - **Why not Street Race as that video:** Roblox now says no "cinematic trailers, dramatized gameplay", nothing that isn't in the game, and music from its
   own catalogue. Street Race has cars twice their size, an ending made for the clip and an outside song. A refusal costs one of three tries a month.
   ([rules](https://create.roblox.com/docs/production/publishing/thumbnails)) This reopens Alan's [2026-12-16 choice](../decisions/2026-12-16-page-videos-are-our-clips.md), so it is his call. Street Race stays right for TikTok and YouTube.
+- **Refused, 2026-12-23 (Alan):** the upload "doesn't meet the video quality guidelines". Roblox gives no reason; the points above are the likely ones. Another creator asked about the same message
+  and Roblox staff answered that it must be a gameplay preview and not a trailer: real footage of the game as it is now, no "cinematic trailers, dramatized gameplay"
+  ([July 2026](https://devforum.roblox.com/t/roblox-game-page-trailer-keeps-getting-rejected/4768090)). So don't appeal and don't upload Outnumbered or Reversal either: same kind of clip. Two tries should be left this month.
+  If a plain recording is refused too, that is worth reporting: staff have undone a wrong refusal ([August 2026](https://devforum.roblox.com/t/promotional-video-never-meets-the-video-quality-guidelines/4805303)).
 - **What it shows,** about 25 seconds, real flying with the normal screen on: flick off the desk; chase between the book towers; a kill; one swap in the Hangar;
   a second kill; the results. No voice, no added words; it plays silent until tapped.
 - **What it takes:** his go to record one match on his PC (about 5 minutes of his flying), then about 40 minutes of Claude's work; the upload is his, when the game is public.

@@ -1,0 +1,15 @@
+Use your image generation tool to make ONE SQUARE 1:1 picture, a game icon. Do not run any commands, do not read or write files, do not ask questions. Make the picture, look at it, and if anything below is broken make it again (at most 2 tries in all).
+
+THE GAME: "Fly Fight Paper", a Roblox game. Players fly small folded-paper jets and shoot each other down with school supplies, over a toy town built on a play rug inside a real-size school classroom. Rare planes are special: one is a shark, one is a dragon, one is a ninja. A plane that is shot down tears apart into its wings, body halves, nose and tail with small white paper scraps: no fire, no smoke.
+
+TRUE TO THE GAME: the attached room pictures are real game screenshots. Streets, green lawns, round toy trees, lamp posts, building shapes and colours, desks, bunting, paper chains and windows must look like those. Do not invent other toys, buildings or furniture. The buildings have plain smooth tops: no round building-brick studs anywhere.
+
+THE PLANES: copy each one exactly from its attached sheet: same head, wings, tail, colours and proportions. "starter-real" is the player's own small paper plane: everything left of its middle line RED with white squares, everything right of it BLUE with a white circle, white nose cone at the FRONT, one upright white fin at the BACK, crisp folded paper with sharp creases.
+
+THE LOOK: this is a movie-poster moment, for teenagers and adults, not a picture for small children. Late sun through the classroom windows: strong warm light from one side, deep cool blue shadows, bright rim light round the main subject, dust and paper scraps glowing in the light. The background is darker, calmer and softer than the subject. Strong colour contrast between the threat and the small plane. Rich and saturated, never pale beige.
+
+IT WILL BE SEEN VERY SMALL, as a square of 100 to 150 pixels, with rounded corners. ONE huge face fills the square edge to edge; at most two things in the whole picture; the background is a simple dark glow with no buildings, trees or furniture you could count. Thick simple shapes, very strong light against dark. Nothing important in the corners.
+
+MUST NOT appear: words, letters, logos, numbers; game screens, buttons, health bars, crosshairs; guns; fire, smoke or explosions; blood; anyone hurt; anything flying at a person; hands with separate fingers (Roblox hands are plain blocks).
+
+THE PICTURE:
