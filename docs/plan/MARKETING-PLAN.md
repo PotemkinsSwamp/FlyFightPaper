@@ -1,7 +1,8 @@
 # Marketing plan: players for the beta
 
 **Status:** researched 2026-12-14; money picked (about $100 of Roblox ads first, creators after 2 weeks if the numbers are short; changed 2026-12-15: [decision](../decisions/2026-12-14-marketing-budget-small.md)); the other picks wait on Alan. Since 2026-12-16 Alan has been asking small creators for prices by direct message: eight quotes
-by 2026-12-22, $10 to $50 a video. That day ten were emailed for details (how long, how they are paid, any guarantee), and Alan booked one $15 TikTok; nothing paid yet (names, chats and email drafts stay on his PC, not here). Every fact and its
+by 2026-12-22, $10 to $50 a video. That day ten were emailed for details (how long, how they are paid, any guarantee), and Alan picked two videos, $15 and $25; nothing paid yet. The videos should all come out around the same time, about
+2027-01-08, so people keep seeing the game; we ask each creator when to come back to them, no deadlines put on them (Alan, 2026-12-23) (names, chats and email drafts stay on his PC, not here). Every fact and its
 source is on the [marketing research](../research/MARKETING-RESEARCH-2026-12-14.md) page; this page is what we do
 with it. Store page (title, pictures, video): its own [plan](STORE-PAGE-PLAN.md). What "going well" means: the
 [beta roadmap](BETA-ROADMAP.md).
