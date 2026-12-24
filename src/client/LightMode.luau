@@ -38,6 +38,10 @@ local MOVES = { ["floor-fan-blades"] = true, Seconds = true, Minutes = true, Hou
 local DESK = { ["school-desk"] = true, ["school-chair"] = true, ["desk-hangar"] = true, ["desk-runway-droop"] = true,
 	["landing-ring"] = true, ["runway-light"] = true, ["runway-light-tip"] = true }
 local DESK_NEAR = 400
+-- The vents above the ceiling: the copy ends at CEILING (light_town.lua `sort`), so what reaches higher stays real (Alan 2026-12-24: "You can
+-- see outside the map ... run into a wall that you can't see"). Only the walls' rivets and creases go: most of the pieces up there.
+local CEILING = 640
+local TRIM = { Rivet = true, DuctCrease = true }
 local REAL = {}
 for _, id in Config.real do REAL[tostring(id)] = true end
 
@@ -84,6 +88,14 @@ function Light.covers(d)
 	if d:IsA("MeshPart") then return not REAL[string.match(d.MeshId, "%d+") or ""] end
 	local drawn = d:FindFirstChildWhichIsA("DataModelMesh")
 	return not (drawn and drawn:IsA("FileMesh") and drawn.MeshId ~= "")
+end
+
+-- Is this piece of the vents above what the copy shows?
+function Light.aloft(d)
+	if TRIM[d.Name] then return false end
+	local half = d.Size / 2
+	local reach = math.abs(d.CFrame.RightVector.Y) * half.X + math.abs(d.CFrame.UpVector.Y) * half.Y + math.abs(d.CFrame.LookVector.Y) * half.Z
+	return d.Position.Y + reach > CEILING
 end
 
 local function load(id, name, picture)
@@ -146,6 +158,8 @@ local function hide(item)
 end
 local function hidePiece(d)
 	if not Light.covers(d) then return end
+	local vents = workspace.Arena:FindFirstChild("Ducts")
+	if vents and d:IsDescendantOf(vents) and Light.aloft(d) then return end
 	hide(d)
 	for _, child in d:GetChildren() do if child:IsA("Decal") then hide(child) end end -- (a hidden piece's pictures still show)
 end

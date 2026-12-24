@@ -41,6 +41,13 @@ function Spec.run()
 		mesh.MeshType, mesh.MeshId, mesh.Parent = Enum.MeshType.FileMesh, "rbxassetid://1", made
 		assert(not Light.covers(made), "somebody else's shape")
 	end)
+	test("the vents above the ceiling stay real, without their rivets", function()
+		local wall, floor, rivet = part("DuctWall"), part("DuctFloor"), part("Rivet")
+		wall.Size, wall.CFrame = Vector3.new(140, 8, 120), CFrame.new(0, 698, 0) * CFrame.Angles(0, 0, math.rad(90))
+		floor.Size, floor.CFrame = Vector3.new(240, 2, 120), CFrame.new(0, 628, 0)
+		rivet.CFrame = CFrame.new(0, 700, 0)
+		assert(Light.aloft(wall) and not Light.aloft(floor) and not Light.aloft(rivet))
+	end)
 	test("every skin has a colour for far away", function()
 		for _, skin in Looks.config().skins do assert(Config.colours[skin.id], skin.id) end
 	end)
