@@ -16,5 +16,11 @@
 - On a phone with a notch, Test in Range lay over the corner of the page arrow: a tap there left the page and lost the chosen spot. Its place is now measured from the sheet.
 - A plane with nothing to fly to went into the wall while its pilot read: it is turned back into the room.
 
+## Alan's own flight the same evening (17:15, FFP Test in Studio)
+- "The time went from like 2 minutes to 4" in a beginner match. The record of that Play shows one match of the 6-minute kind, 210 seconds long: he had joined on his own account first, gone to the menu and pressed "Brand-new player (test)". The room became a beginner room, but the match already running kept its 6 minutes.
+  Now it is cut to 3 minutes at that moment. **Real players don't get this:** all 661 finished beginner matches on version 2478 ran 3:00. A clock that jumps up inside one match was not found: a match's end is set once, and nothing moved it.
+- Bots ram without trying to avoid you: on the [open list](../plan/BETA-ROADMAP.md), row 21.
+- The effects of going faster were missed: [back for everybody](../decisions/2026-12-24-the-speed-effects-come-back.md).
+
 ## Not checked
 A real phone, a published game, and whether the cut-off for a slow phone is right.

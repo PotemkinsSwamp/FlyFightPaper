@@ -77,6 +77,12 @@ function Match:startRound(mode, beginner)
     self.lastPlayed[mode] = self.serial
     return true, matchId
 end
+-- The room became a beginner room with a match running (the Dev menu's brand-new player, only from the menu): no more than a beginner match is left.
+function Match:shorten()
+    local r, seconds = self.round, self.context.config.rounds.beginner_duration_seconds
+    if self.phase ~= "ACTIVE" or r.endsAt - self:_clock() <= seconds then return end
+    r.endsAt, r.fullSeconds = self:_clock() + seconds, seconds * self.context.economy.completion_min_active_share
+end
 function Match:_earned(p, points, kind, sourceId, at, identity, combo)
     if points <= 0 then return end
     table.insert(self.round.earnings, detached({ factId = self.round.id .. ":earned:" .. sourceId .. ":" .. p.key,

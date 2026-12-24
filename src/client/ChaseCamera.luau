@@ -114,7 +114,7 @@ function Camera.start(getPlane)
 		local aimUp = not remains and FlightState.aimUp or Vector3.yAxis
 		local focus = remains or body.Position + aimUp * View.lift
 		local atDesk = plane:GetAttribute("State") == "DESK" and not remains
-		-- Everybody's camera since 2026-12-24 (Alan): nothing shakes, widens or rushes past, the horizon stays level (Rules.calmAim) and the
+		-- Everybody's camera since 2026-12-24 (Alan): nothing shakes, the horizon stays level (Rules.calmAim) and the
 		-- plane is seen from further back. The one before it is Settings > Screen > Crazy Camera Flight (`legacyCamera`).
 		local calm = not Root:GetAttribute("LegacyCamera")
 		local back = calm and View.calm or 1
@@ -158,14 +158,15 @@ function Camera.start(getPlane)
 			view = CFrame.lookAt(final, final + look, up) * View.tilt(back)
 		end
 		camera.CFrame = view * jitter
-		-- Wider view and the airstream when faster than cruise (boost, speed power-ups, dives).
+		-- Wider view and the airstream when faster than cruise (boost, speed power-ups, dives), for everybody: without them "it actually
+		-- doesn't look like you're going faster" (Alan 2026-12-24).
 		local cruise = math.max(1, plane:GetAttribute("Speed") or 1)
-		local wider = not calm and plane:GetAttribute("State") == "FLYING" and View.lens(body.AssemblyLinearVelocity.Magnitude, cruise) - View.fov or 0
+		local wider = plane:GetAttribute("State") == "FLYING" and View.lens(body.AssemblyLinearVelocity.Magnitude, cruise) - View.fov or 0
 		local overspeed = wider / View.extraFov
 		fov += (lens + wider - fov) * smooth(FOV_RESPONSE, dt)
 		local drift = (os.clock() - foldAt) / 0.9
 		camera.FieldOfView = fov - (drift < 1 and not calm and 4 * math.sin(math.pi * drift) or 0)
-		airstream(camera, dt, not calm and Air.scale(air, overspeed, plane:GetAttribute("Boosting") == true) or 0)
+		airstream(camera, dt, Air.scale(air, overspeed, plane:GetAttribute("Boosting") == true))
 	end)
 end
 return Camera

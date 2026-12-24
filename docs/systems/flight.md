@@ -28,8 +28,9 @@ shares of the screen (`touchLayout`); lesson frames follow a moved button. Studi
 "still there after rejoining" can only be checked in the published game.
 
 ## Rules
-- **The camera is the calm one (2026-12-24, [decision](../decisions/2026-12-24-calm-camera-for-everybody.md); built, not published):** no shake, no widening lens, no air lines, the horizon stays level while the plane banks on screen, and the plane is seen from 1.35 times as far (`ChaseView`).
-  Settings > Screen > **Crazy Camera Flight** (off; the attribute `LegacyCamera` from `Options`, saved as `legacyCamera`) brings back the old one with its loops and rolls. Bots see through the calm view.
+- **The camera is the calm one (2026-12-24, [decision](../decisions/2026-12-24-calm-camera-for-everybody.md); built, not published):** no shake, the horizon stays level while the plane banks on screen, and the plane is seen from 1.35 times as far (`ChaseView`).
+  Settings > Screen > **Crazy Camera Flight** (off; the attribute `LegacyCamera` from `Options`, saved as `legacyCamera`) brings back the old one with its loops and rolls. Bots see through the same view.
+  **Faster than cruise, the view widens (72 to 84 degrees) and lines of air rush past, for everybody** ([his words](../decisions/2026-12-24-the-speed-effects-come-back.md); `Airstream`, `ChaseView.lens`).
 - **Nobody flies steeper than 70 degrees** (`flight.pitch_limit_deg`, 80 before), people and bots alike.
 - **Cheat checks (2026-10-17 audit):** the server compares each human plane's position and turn every 0.25 s and
   snaps it back if it moved too far; a booster's extra speed only counts while it fires; 6 snaps in a row (1.5 s)

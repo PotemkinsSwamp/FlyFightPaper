@@ -589,6 +589,15 @@ function Spec.run()
         assert(not flew.completion and flew.finalXP == 60 and flew.finalPaper == 0)
         assert(not idle.completion and idle.finalXP == 0 and idle.finalPaper == 0)
     end)
+    test("a room made a beginner room with a match running has a beginner match left at most, and is never made longer", function()
+        local clock=Clock.new(0)
+        local m=Match.new({config=gameplay,economy=economy,clock=clock,sessionId="cut",seed=3,
+            combatDrainState=function() return {through=clock:now(),blocked=false} end})
+        m:shorten();m:startRound("FFA");clock:advance(30);m:tick()
+        local short=gameplay.rounds.beginner_duration_seconds
+        m:shorten();assert(m.round.endsAt==30+short)
+        clock:advance(50);m:tick();m:shorten();assert(m.round.endsAt==30+short)
+    end)
     test("a beginner room's match is shorter, and a quarter of it flown still pays a finished match", function()
         local clock=Clock.new(0)
         local m=Match.new({config=gameplay,economy=economy,clock=clock,sessionId="short",seed=3,

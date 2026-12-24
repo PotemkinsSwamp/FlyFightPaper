@@ -356,8 +356,9 @@ function Service:sees(p,other)
  if not b.eye then -- (once a step: `step` clears it)
   local velocity=p.body.AssemblyLinearVelocity
   b.eye=View.behind(p.body.Position,b.look or p.body.CFrame.LookVector,velocity,self.flight.cast)
+  b.lens=View.lens(velocity.Magnitude,p.stats.speed)
  end
- InView.look(b.eye,View.fov,View.screen)
+ InView.look(b.eye,b.lens,View.screen)
  return InView.sees(at,0) and self.combat:visible(b.eye.Position,at)
 end
 -- Airspace Control (Alan 2026-10-14): every bot splits its time between the zone and hunting. Each stint it rolls

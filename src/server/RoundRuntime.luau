@@ -166,6 +166,7 @@ function Runtime.new(flight,combat,bots,profiles,commerce)
     if testing then -- a brand-new player starts in a beginner room, with nothing picked; back on your own account, yours
      if value=="new" then player:SetAttribute("SelectedPreset",nil);player:SetAttribute("SelectedClass",nil) end
      self.matchmaking:testRoom(player)
+     if Root:GetAttribute("RoomClass")=="rookie" then self.engine:shorten() end -- (your own 6-minute match went on in the "beginner" room, Alan 2026-12-24)
      self:pilotRating(player,profiles:view(player))
     end
     self:sendProfile(player)
