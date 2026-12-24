@@ -20,8 +20,8 @@ Previous (marketing): [TikTok and Moments read, creators picked](handoff-2026-12
 
 [First Fold trails saved](handoff-2026-12-09-1629-trails-lane-first-fold-saved.md). Cloud version 1623 includes Dragon gold and ash, unpublished. Next check ordinary equipment with two players.
 
-★ START HERE (beta): Alan tries winning a weapon as a brand-new player, then publishes: [the first loop is built](handoff-2026-12-23-1717-beta-lane-new-players-win-a-weapon-in-their-first-match.md)
-Previous (beta): [new players are pointed at the planes](handoff-2026-12-23-1648-beta-lane-new-players-are-pointed-at-the-planes.md)
+★ START HERE (beta): Alan tries his six notes on 2448 (daily gift, missions, launch, reactions, challenges, speed match), then publishes: [built and in both Studio windows](handoff-2026-12-23-1942-beta-lane-six-notes-on-2448-built.md)
+Previous (beta): [the first loop is built](handoff-2026-12-23-1717-beta-lane-new-players-win-a-weapon-in-their-first-match.md)
 
 
 
