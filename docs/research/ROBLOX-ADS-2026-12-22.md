@@ -110,6 +110,21 @@ To compare from: Street chase 26,837 views, 560 clicks, 2.1%; the giant 1,204, 2
 The whole ad went from 2.0% to 2.6%. The new three together get 3.4%, far enough above Street chase that it isn't luck; My plane! and Ripped apart were shown too little to judge alone.
 **Not cheaper yet:** a click costs 2.7 cents (was 2.2), a play 7.7 cents (was 8.4). In all: $22.69, 43,447 views, 961 clicks, 281 plays. Plays per new picture aren't in yet. Change nothing before 2026-12-25.
 
+**Can the ad run only at certain hours? No (checked 2026-12-24, Alan's question).** Roblox offers a start time, a length and an on/off switch, nothing by hour
+([guide](https://create.roblox.com/docs/production/promotion/ads-manager)). By hand, or with a script through the [Ads API](https://create.roblox.com/docs/cloud/guides/advertising), it can be paused and resumed; nothing
+promises that the money saved at night is spent by day. This goal also takes no country targeting. One whole ad day, from Creator Hub > Analytics > Explore, "Sponsored Ads spend" and
+"clicks" by hour (our ad day runs 1 AM to 1 AM Eastern), beside the newcomers in our match records:
+
+| 2026-12-23, Eastern | Spent | Clicks | A click | Newcomers | Still there at 3 min |
+|---|---:|---:|---:|---:|---:|
+| 1 AM to 7 AM | $3.25 | 129 | 2.5 cents | 29 | 17 |
+| 7 AM to 1 PM | $4.68 | 156 | 3.0 cents | 58 | 22 |
+| 1 PM to 7 PM | $4.42 | 175 | 2.5 cents | 96 | 51 |
+| 7 PM to 1 AM | $3.65 | 187 | 2.0 cents | 81 | 48 |
+
+Night takes a fifth of the money, its clicks cost the same and its newcomers stay as long. **Open:** fewer night clicks become newcomers (29 of 129), but the afternoon and evening counts also hold
+paid testers and friends, so the gap can't be sized yet. Look again when Roblox's own plays by source are in (about 2026-12-25). Until then: leave it running.
+
 **The game's page** opens with My plane! since the same night. Still to do: the page video (see below).
 
 ## The description
