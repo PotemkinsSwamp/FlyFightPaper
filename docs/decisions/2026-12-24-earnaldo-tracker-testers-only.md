@@ -1,7 +1,7 @@
 # Earnaldo's tracker goes in for paid testers only
 
 **Decided:** 2026-12-24 (Alan: "I would like to put the script in for testers only", then "Let's just put it in as it is. Let's not edit it").
-**Status:** in the public game's Studio window since 2026-12-24, about 05:00, **not published**.
+**Status:** in the public game's Studio window since 2026-12-24, about 04:35, **not published**.
 
 ## Decision
 - **Testers only.** Ordinary players are never reported: no id, no scrambled id, no buttons, no device.
