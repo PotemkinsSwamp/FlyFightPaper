@@ -6,6 +6,7 @@ affects. If a decision is reversed, add a new note and mark the old one "Replace
 Claude's own smaller calls waiting for Alan's review live in [STATE](../../state/STATE.md) under
 "Decisions to review". Back to [HOME](../HOME.md).
 
+- [2026-12-24 A smoother stick on phones: small thumb pushes only, nothing that slows a turn or a reaction (trial agreed, not built)](2026-12-24-smoother-stick-same-flying.md)
 - [2026-12-24 Customize is rebuilt inside the showroom, for every kind of part, like the three pictures (not built)](2026-12-24-customize-in-the-showroom.md)
 - [2026-12-24 One short tutorial after the first match that shows the hangar menu working, settings that come up where you feel them, a calm camera, dragging aims on phones (not built)](2026-12-24-crash-course-and-calm-camera.md)
 - [2026-12-24 Hits sound like the plane you hit and grow with the damage; braking into a turn drifts; a repair puts the torn pieces back; every skin tears (built, not published)](2026-12-24-hits-drift-and-the-mended-plane.md)

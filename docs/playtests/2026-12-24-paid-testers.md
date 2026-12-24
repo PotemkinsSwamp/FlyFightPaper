@@ -48,7 +48,7 @@ That fits "too sudden", but four people are few, and the aim help pulling at the
 
 ## What it points to (Claude's view)
 1. **Publish what is built.** It answers about 15 of these people (two are in two groups): the tutorial 7, the calm camera 3, stuck planes 3, the Customize board 3, dragging on the right 1.
-2. **A gentler stick on phones and tablets.** The largest complaint, and the easier aim didn't shrink it: aiming got help, but the turn itself is still sudden. Waiting for Alan's yes.
+2. **A smoother stick on phones and tablets.** The largest complaint, and the easier aim didn't shrink it: aiming got help, but the turn itself is still sudden. A trial is agreed that changes only the small pushes ([decision](../decisions/2026-12-24-smoother-stick-same-flying.md)).
 3. **Show what is there before adding more.** A third of those who want more ask for what we have.
 
 Earnaldo's checker refuses the word "phone" in questions; "mobile" passes. Back to [playtests](README.md)
