@@ -47,7 +47,7 @@ That fits "too sudden", but four people are few, and the aim help pulling at the
 - 14 left early and said why: wanted another game 7, boring 3, didn't load 3, an error 1. Of 214 sent, 156 joined.
 
 ## What it points to (Claude's view)
-1. **Publish what is built.** It answers up to 17 of these people: the tutorial 7, the calm camera 3, stuck planes 3, the Customize board 3, dragging on the right 1.
+1. **Publish what is built.** It answers about 15 of these people (two are in two groups): the tutorial 7, the calm camera 3, stuck planes 3, the Customize board 3, dragging on the right 1.
 2. **A gentler stick on phones and tablets.** The largest complaint, and the easier aim didn't shrink it: aiming got help, but the turn itself is still sudden. Waiting for Alan's yes.
 3. **Show what is there before adding more.** A third of those who want more ask for what we have.
 
