@@ -161,5 +161,8 @@ of them). Compared at the same moment, so a long stay can't flatter a group. Who
 - **No outside services that track Roblox users** ([Creator Third Party App Policy](https://en.help.roblox.com/hc/en-us/articles/37924211313044-Creator-Third-Party-App-Policy)).
   Earnaldo's tracker script does that; Roblox has not ruled on Earnaldo by name. Alan started an Earnaldo campaign on 2026-12-22 (evening) **without the script**:
   its paid players are mixed into our records from then on, and may count toward the 100.
+  **Its tracker file, version 5, read line by line 2026-12-24 (not installed):** no backdoor, no hidden text, no instructions aimed at an AI, Defender clean. Still advised against: Roblox's page says not to
+  "purchase or use third party services" that track or profile Roblox users; this download has ordinary-player tracking switched **on** (Earnaldo's own page calls off the default); the "local-only" random word that hides players' ids
+  arrives already filled in from Earnaldo's site, so they could know it and undo the hiding; and their server alone decides who counts as a playtester. The file holds a private campaign key: never post it.
 
 Back to [HOME](../HOME.md)
