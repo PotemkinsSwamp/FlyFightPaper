@@ -144,6 +144,23 @@ function Spec.run()
 		assert(not model:placeWeapon("pencil", 2) and model.candidate.weapon_mounts[3] == "pellet", "a refused pick changes nothing")
 		assert(model:findPlace("staple", 1), "a light weapon still fits")
 	end)
+	test("a weapon with no place says which gun could come off for it", function()
+		local plane = { body = "body_standard", nose = "nose_0", wings = "wings_0", tail = "tail_0", weapon_mounts = { "pellet", "pellet", false, false } }
+		local model = BuilderModel.new(catalog, plane, ownership, 50)
+		assert(not model:findPlace("eraser", 1) or #model:swaps("eraser") > 0)
+		-- Two kinds on: a third has no place until one of them goes.
+		plane.weapon_mounts = { "pellet", "staple", false, false }
+		model = BuilderModel.new(catalog, plane, ownership, 50)
+		assert(not model:findPlace("rubber", 3), "a third kind has no place on an empty spot")
+		local swaps = model:swaps("rubber")
+		assert(#swaps == 2 and swaps[1].out == "pellet" and swaps[2].out == "staple", "either kind can go")
+		assert(swaps[1].build.weapon_mounts[1] == "rubber" and swaps[1].build.weapon_mounts[2] == "staple", "it takes the spot of the one that goes")
+		for _, swap in swaps do assert(model:validate(swap.build), "every swap offered can fly") end
+		assert(model.candidate.weapon_mounts[1] == "pellet", "asking changes nothing")
+		-- Too big for every spot: nothing to swap.
+		local slim = { body = "body_slim", nose = "nose_0", wings = "wings_0", tail = "tail_0", weapon_mounts = { "pellet", false, false } }
+		assert(#BuilderModel.new(catalog, slim, ownership, 50):swaps("pencil") == 0)
+	end)
 	return result
 end
 return Spec

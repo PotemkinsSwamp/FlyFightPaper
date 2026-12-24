@@ -145,6 +145,14 @@ function Menu.start()
   shop=Prices.selling and function()Menu.show("shop",false,"Paper")end or nil, -- "Get Paper" (Studio, or once the shop is live: RobuxPrices)
   back=goBack,
   flown=function()home();overlay(false)end,
+  -- The Customize board's Fly away from a desk: back to the match you are in, else Play, as the main menu's button.
+  play=function()
+   if player:GetAttribute("InMatch") then home();overlay(false);return end
+   Loading.town(function()
+    action:FireServer("join")
+    task.delay(3,function() if not player:GetAttribute("InMatch") and state.screen=="hangar" then state.screen="home";render() end end)
+   end)
+  end,
   fly=function()Loading.town(function()
    local draft=hangarScreen.draft()
    -- From the main menu, join first; the build is fitted once our plane is waiting at a desk. The Hangar stays up until then

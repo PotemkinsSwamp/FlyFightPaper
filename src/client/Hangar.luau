@@ -13,9 +13,13 @@ local PaperUI = require(script.Parent.PaperUI)
 local ScreenFit = require(script.Parent.ScreenFit)
 local HangarStage = require(script.Parent.HangarStage)
 local Customize = require(script.Parent.HangarCustomize)
+local Parts = require(script.Parent.HangarParts)
+local ProfileCard = require(script.Parent.ProfileCard)
+local TornPaper = require(script.Parent.TornPaper)
 local PlaneLooks = require(script.Parent.PlaneLooks)
 local HangarTrailPreview = require(script.Parent.HangarTrailPreview)
 local HangarWidgets = require(script.Parent.HangarWidgets)
+local Chests = require(script.Parent.HangarChests)
 local Report = require(script.Parent.Report)
 local Hangar = {}
 
@@ -174,12 +178,38 @@ function Hangar.new(playerGui, api)
 		return plane ~= nil and plane:GetAttribute("Pinned") ~= nil
 	end
 	local profile, render
+	-- Customize is the board in the room (HangarParts). The old binder stays until Alan has compared them (Dev > Account >
+	-- "Customize"), and the Hangar Tour still teaches the binder.
+	local function onBoard() return Root:GetAttribute("OldHangar") ~= true and (not Root:GetAttribute("TutorialOpen") or Root:GetAttribute("TutorialLesson") == "range") end
+	state.undo, state.sent = {}, {}
+	-- The board saves by itself, a moment after the last change. sent: the build just saved, shown until the save is back.
+	local function flush()
+		if not state.dirty then return end
+		state.dirty = nil
+		local range, loadout = state.range and profile.rangePresets ~= nil, Builder.clone(state.builder.candidate)
+		state.sent[(range and "range" or "my") .. state.preset] = { loadout = loadout, at = os.clock() }
+		api.action:FireServer(range and "saveRangePreset" or "savePreset", { slot = state.preset, name = state.builds[state.preset].name, loadout = loadout })
+	end
+	local function commit()
+		if state.classes and not state.range then return end -- (a preset's build is fixed: only its skin and trail change)
+		local now = os.clock()
+		state.dirty = now
+		task.delay(0.8, function() if state.dirty == now then flush() end end)
+	end
+	cover:GetPropertyChangedSignal("Visible"):Connect(function() if not cover.Visible then flush() end end)
 	local displayed, pending, previewNote -- the last complete plane and the one currently loading
 
 	-- Back: from Customize to the shelf (unsaved changes ask once first), from the shelf out of the Hangar; opened from
 	-- the fold cam's Buy (`state.direct`), straight back to the game (Alan 2026-12-04: you came in from the match).
 	local back = PaperUI.button(sheet, "Back", Assets.range.stripRed, "Back", 22, 47, 300, 66, -3, function() -- the strip's own shape, clear of the photo
 		if state.page == "shelf" then api.back(); return end
+		if onBoard() then
+			flush()
+			local direct = state.direct
+			state.page, state.trying, state.tryLook, state.swap, state.said, state.direct, state.before = "shelf", nil, nil, nil, nil, nil, nil
+			if direct then api.back() else render() end
+			return
+		end
 		if state.unsaved and not state.dropAsk then state.dropAsk = true; render(); return end
 		local direct = state.direct
 		state.page, state.trying, state.tryLook, state.dropAsk, state.direct = "shelf", nil, nil, nil, nil
@@ -225,11 +255,18 @@ function Hangar.new(playerGui, api)
 	end
 	-- Presets are the fixed planes, loadouts your own (in this code `class` is a preset and `preset` a saved loadout: the
 	-- save keeps its names).
+	local function board(act) return function(...) if state.ctx then act(state.ctx, ...) end end end
 	local stage = HangarStage.new(cover, Catalog, {
+		kind = board(Parts.turnTo), card = board(Parts.card), page = board(Parts.page), mount = board(Parts.mount),
+		act = function(i) if state.acts and state.acts[i] then state.acts[i]() end end,
 		pick = pick,
 		tab = function(presets) if presets ~= (state.classes == true) then switchShelf(presets) end end,
 		customize = function()
 			state.page, state.slot, state.trying, state.tryLook = "customize", state.classes and not state.range and "skin" or "body", nil, nil
+			if onBoard() then
+				if state.slot == "body" then state.slot = "weapons" end
+				state.undo, state.before, state.mount, state.pages = {}, nil, nil, nil
+			end
 			require(script.Parent.Audio).opened("paper") -- the binder opens
 			render()
 		end,
@@ -656,11 +693,101 @@ function Hangar.new(playerGui, api)
 		api.flown()
 	end
 
+	-- The easel's rows for a plane: the binder's stats and its weight. against: the plane to show the changes from.
+	local function statRows(loadout, against)
+		local stats, was, rows = Catalog:deriveStats(loadout), against and Catalog:deriveStats(against), {}
+		local function changed(now, before)
+			local by = math.round(now) - math.round(before)
+			return by ~= 0 and by or nil
+		end
+		for i, entry in STATS do
+			local name, _, _, get, lo, hi, format = table.unpack(entry)
+			local value = get(stats)
+			rows[i] = { name = name, filled = math.clamp(math.ceil((value - lo) / (hi - lo) * 5), 1, 5), cells = 5, text = string.format(format, value), change = was and changed(value, get(was)) }
+		end
+		table.insert(rows, { name = "Weight", filled = stats.used_capacity, cells = math.max(stats.capacity, 1), change = was and changed(stats.used_capacity, was.used_capacity),
+			text = string.format("%d/%d", stats.used_capacity, stats.capacity), warn = stats.used_capacity >= stats.capacity })
+		return rows
+	end
+	-- Renaming (the easel's name or pencil was tapped): the name tape comes up to type on, at the top so a phone's keyboard
+	-- doesn't cover it, and goes when the typing is done.
+	local function renameTag(classes)
+		if not state.renaming or classes then return end
+		nameTag(content, 710, 70, 500, 68, 46)
+		local box = content:FindFirstChild("BuildName")
+		if box and not box:GetAttribute("Typing") then
+			box:SetAttribute("Typing", true)
+			box.FocusLost:Connect(function() state.renaming = nil; task.defer(render) end)
+			task.defer(function() if box.Parent then box:CaptureFocus() end end)
+		end
+	end
+	-- Customize as a board in the room (HangarParts, HangarStage), with your Paper, Undo and Fly laid over it.
+	local setPaper = setmetatable({}, { __mode = "k" })
+	local function drawBoard(builds, plane, range, classes, ownership, level)
+		local phone = PaperUI.isPhone()
+		local ctx = {
+			state = state, builder = state.builder, profile = profile, range = range, classes = classes, catalog = Catalog, plane = plane, level = level,
+			name = builds[state.preset].name, phone = phone, per = stage.perPage(phone), api = api, ui = ui, side = content, render = render, commit = commit, rows = statRows,
+			clone = Builder.clone, same = Builder.equal,
+			owned = function(part) return devMode() or range or Catalog:owns(profile.ownership, part.id, level) end,
+			tryOn = function(act) -- a scratch copy that may wear anything
+				local scratch = Builder.new(Catalog, state.builder.candidate, everything, 1e9)
+				return act(scratch) and scratch.candidate or nil
+			end,
+		}
+		Chests.receive(ctx)
+		local view = Parts.describe(ctx)
+		state.ctx, state.acts, state.draft = ctx, view.acts, state.builder.candidate
+		stage.parts(view)
+		-- Undo and Fly stand under the turntable, clear of the board, on any screen.
+		local fit = ScreenFit.scale(0)
+		local left = (PaperUI.W - ScreenFit.view().X / fit) / 2 -- the screen's left edge, on the sheet
+		local stand, edge = stage.middle()
+		local flyW = range and 340 or 250
+		local flyX = math.min((stand - cover.AbsolutePosition.X) / fit + left + 6, (edge - cover.AbsolutePosition.X) / fit + left - flyW - 16)
+		if not range then
+			local holder, new = ui.instance(content, "PaperCount", "Frame")
+			if new then
+				holder.BackgroundTransparency = 1
+				holder.Size = UDim2.fromOffset(130 * ProfileCard.PAPER_SHAPE, 130)
+				setPaper[holder] = ProfileCard.paperSquare(holder, holder.Size.X.Offset)
+			end
+			holder.Position = UDim2.fromOffset(phone and left + 40 or 352, phone and 150 or 24)
+			setPaper[holder](player:GetAttribute("Paper") or profile.paper or 0)
+		end
+		local function strip(name, paper, label, x, y, w, h, turn, act, size)
+			local got = button(content, name, "", label, x, y, w, h, turn, act, size)
+			TornPaper.dress(got, paper, turn > 0 and 1 or 0)
+			return got
+		end
+		if view.canUndo then strip("Undo", "cream", "Undo", flyX - 230, 944, 210, 96, -2, function() Parts.undo(ctx) end, 50) end
+		strip("Fly", "orange", range and "Test in Range" or "Fly", flyX, 936, flyW, 108, 1.5, function()
+			-- The plane on this page is the one you fly, also when another was picked (a preset picked, then Customize on Loadout 1).
+			local class = classes and builds[state.preset].id or nil
+			if not range and (class ~= player:GetAttribute("SelectedClass") or not class and state.preset ~= (player:GetAttribute("SelectedPreset") or 1)) then
+				api.action:FireServer(class and "selectClass" or "selectPreset", class or state.preset)
+			end
+			state.dirty = nil
+			if class then -- (its build can't change, so there is nothing to save: its own slot number is a loadout's)
+				if atDesk() then api.flown() else api.play() end
+			elseif range or atDesk() then save(true)
+			elseif devMode() then api.fly()
+			else
+				state.dirty = os.clock()
+				flush()
+				api.play()
+			end
+		end, 58)
+		renameTag(classes)
+		if state.chestPanel then Chests.draw(ctx) end
+	end
+
 	-- The screen's name for telemetry (Report): the Range's hangar is practice, not a shop.
 	local function screenName() return state.range and "range" or state.page == "customize" and "customize" or "hangar" end
 	render = function()
 		ui.begin()
-		local room = state.page == "shelf" and profile ~= nil
+		local customizing = state.page == "customize" and onBoard()
+		local room = (state.page == "shelf" or customizing) and profile ~= nil
 		cover.BackgroundTransparency = room and 1 or 0
 		if backdrop then backdrop.Visible = not room end
 		if not room then stage.hide(); state.renaming = nil end
@@ -692,6 +819,13 @@ function Hangar.new(playerGui, api)
 		-- A plane's key in the save's looks.worn (LooksRules.plane): its skin and trail belong to it, like its weapons
 		-- (Alan 2026-12-19: "that goes on the loadout. It doesn't go on the account").
 		local function planeKey(i) return range and "range" .. i or classes and "class:" .. builds[i].id or "loadout" .. i end
+		for i, build in builds do -- a build the board just saved, until the save is back
+			local sent = not classes and state.sent[(range and "range" or "my") .. i]
+			if sent and os.clock() - sent.at < 8 then
+				if builds == profile.presets or builds == profile.rangePresets then builds = table.clone(builds) end
+				builds[i] = { name = build.name, loadout = sent.loadout }
+			end
+		end
 		local dev = devMode()
 		local level = (dev or range or classes) and 50 or player:GetAttribute("Level") or 1
 		local ownership = (dev or range or classes) and everything or profile.ownership
@@ -720,14 +854,8 @@ function Hangar.new(playerGui, api)
 				for i, build in builds do if build.id == class then ring = i end end
 			elseif not (class and not range) then ring = state.preset end
 			-- The easel's page: the same rows as the binder's stats paper (statSheet).
-			local stats, rows = Catalog:deriveStats(draft), {}
-			for i, entry in STATS do
-				local name, _, _, get, lo, hi, format = table.unpack(entry)
-				local value = get(stats)
-				rows[i] = { name = name, filled = math.clamp(math.ceil((value - lo) / (hi - lo) * 5), 1, 5), cells = 5, text = string.format(format, value) }
-			end
-			if not classes then table.insert(rows, { name = "Weight", filled = stats.used_capacity, cells = math.max(stats.capacity, 1),
-				text = string.format("%d/%d", stats.used_capacity, stats.capacity), warn = stats.used_capacity >= stats.capacity }) end -- (a preset can't be rebuilt: its note takes the room)
+			local rows = statRows(draft)
+			if classes then table.remove(rows) end -- (no weight: a preset can't be rebuilt, and its note takes the room)
 			stage.show({ builds = builds, ring = ring, classes = classes == true, range = range == true,
 				tabs = not range and not Root:GetAttribute("TutorialOpen"), skins = skins, skin = skins[state.preset], draft = draft,
 				title = builds[state.preset].name, rows = rows, sign = classes and "Skins & trails" or "Customize",
@@ -741,17 +869,13 @@ function Hangar.new(playerGui, api)
 				text.TextXAlignment = Enum.TextXAlignment.Center
 				if not text:GetAttribute("Fitted") then text:SetAttribute("Fitted", true); PaperUI.fitWords(text, 188) end
 			end
-			-- Renaming (the easel's name or pencil was tapped): the name tape comes up to type on, at the top so a phone's
-			-- keyboard doesn't cover it, and goes when the typing is done.
-			if state.renaming and not classes then
-				nameTag(content, 710, 70, 500, 68, 46)
-				local box = content:FindFirstChild("BuildName")
-				if box and not box:GetAttribute("Typing") then
-					box:SetAttribute("Typing", true)
-					box.FocusLost:Connect(function() state.renaming = nil; task.defer(render) end)
-					task.defer(function() if box.Parent then box:CaptureFocus() end end)
-				end
-			end
+			renameTag(classes)
+			ui.finish()
+			return
+		end
+		if customizing then
+			putAway()
+			drawBoard(builds, planeKey(state.preset), range, classes, ownership, level)
 			ui.finish()
 			return
 		end
@@ -823,6 +947,10 @@ function Hangar.new(playerGui, api)
 			state.focusLook = part
 		elseif try then
 			state.trying = Catalog:get(part)
+		end
+		if onBoard() then
+			if state.slot == "body" and not slot then state.slot = "weapons" end
+			state.undo, state.before, state.mount, state.pages, state.swap, state.said, state.focus = {}, nil, nil, nil, nil, nil, part
 		end
 		if not unsaved then
 			state.preset = selected

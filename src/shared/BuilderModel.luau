@@ -176,6 +176,29 @@ function BuilderModel:findPlace(id, selected)
 	return nil, "Make room for a " .. weapon.class
 end
 
+-- When weapon `id` has no place (findPlace refused): each gun kind on the plane that would make room by coming off, as
+-- { out = that kind, build = the plane after, index = where `id` went } (the Customize board asks "Swap which?"). For
+-- each kind, best first: `id` takes every spot it had, one of them (the rest stay), or one of them (the rest go).
+function BuilderModel:swaps(id)
+	local out, seen = {}, {}
+	for _, kind in self.candidate.weapon_mounts do
+		if not kind or kind == id or seen[kind] then continue end
+		seen[kind] = true
+		local places = {}
+		for k, w in self.candidate.weapon_mounts do if w == kind then table.insert(places, k) end end
+		local found
+		for _, rest in { id, kind, false } do
+			for _, at in places do
+				local build = cloneLoadout(self.candidate)
+				for _, k in places do build.weapon_mounts[k] = k == at and id or rest end
+				if not found and self:validate(build) then found = { out = kind, build = build, index = at } end
+			end
+		end
+		if found then table.insert(out, found) end
+	end
+	return out
+end
+
 -- Put weapon `id` on the plane (chosen mount `selected`), moving things around if needed. Returns the mount used.
 function BuilderModel:placeWeapon(id, selected)
 	local option, reason = self:findPlace(id, selected)

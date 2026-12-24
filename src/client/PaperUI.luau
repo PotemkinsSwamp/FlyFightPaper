@@ -260,6 +260,31 @@ function PaperUI.ink(parent, name, text, x, y, w, h, size, align)
 	return label
 end
 
+-- A little mouse, `h` tall in the middle of `box`, with the button that fires a gun coloured in ("L" orange, "R" blue), like
+-- the gun's mark in the air (Alan 2026-12-24: people "are not going to intuitively know which buttons do what"; it was a
+-- letter, L or R).
+function PaperUI.mouse(box, key, h)
+	local s = h / 36
+	local function piece(parent, x, y, w, tall, color, round)
+		local f = Instance.new("Frame")
+		f.BorderSizePixel, f.BackgroundColor3, f.Position, f.Size = 0, color, UDim2.fromOffset(x * s, y * s), UDim2.fromOffset(w * s, tall * s)
+		if round then
+			local corner = Instance.new("UICorner")
+			corner.CornerRadius, corner.Parent = UDim.new(0, round * s), f
+		end
+		f.Parent = parent
+		return f
+	end
+	local body = piece(box, 0, 0, 26, 36, PaperUI.INK, 13)
+	body.Name, body.AnchorPoint, body.Position = "Mouse", Vector2.new(0.5, 0.5), UDim2.fromScale(0.5, 0.5)
+	piece(body, 3, 3, 20, 30, Color3.fromRGB(255, 252, 240), 10)
+	local clip = piece(body, key == "L" and 3 or 13, 3, 10, 13, PaperUI.INK) -- (the coloured half: a whole rounded shape, cut to its corner)
+	clip.BackgroundTransparency, clip.ClipsDescendants = 1, true
+	piece(clip, key == "L" and 0 or -10, 0, 20, 30, key == "L" and Color3.fromRGB(255, 130, 20) or Color3.fromRGB(20, 160, 235), 10)
+	piece(body, 3, 15, 20, 3, PaperUI.INK)
+	piece(body, 12, 3, 3, 13, PaperUI.INK)
+end
+
 -- Light letters over mixed paper or artwork need a black edge around the actual crayon fill.
 function PaperUI.blackOutline(label)
 	label:SetAttribute("BlackOutline", true)

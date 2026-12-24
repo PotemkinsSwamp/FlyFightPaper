@@ -10,6 +10,8 @@ type Spot = { cframe: CFrame, size: Vector2 }
 type Row = { name: string, filled: number, cells: number, text: string, warn: boolean? }
 export type Set = {
 	folder: Folder,
+	front: (boolean) -> (),
+	clipboard: (Instance, Instance, CFrame) -> (Model, Frame, CFrame),
 	cameraFor: (number) -> (CFrame, number),
 	layout: (number) -> { CFrame },
 	slotSize: number,
@@ -522,8 +524,8 @@ local function turntable(parent, origin)
 	return stand
 end
 
-local function easel(parent, host, origin, spots)
-	local foot = origin * C(-18.75, 0, 9.12) * turn(0, rad(-167), 0)
+local function clipboard(parent, host, foot, origin)
+	origin = origin or foot
 	local boardAt = foot * turn(rad(20), 0, rad(1.2)) * C(0, 7.83, 0)
 	local easel = model(parent, "Easel", foot)
 	local function wood(name, size, cf, tint)
@@ -553,7 +555,12 @@ local function easel(parent, host, origin, spots)
 	part(easel, "Eyelet", V(0.23, 0.61, 0.61), clip * C(0, 0.59, 0) * OUT, rgb(89, 78, 67), ROUND)
 	part(easel, "Spring", V(4.08, 0.27, 0.27), clip * C(0, -0.24, -0.08), dark, ROUND, Enum.Material.Metal)
 	part(easel, "Lip", V(4.02, 0.11, 0.15), clip * C(0, -0.2, -0.16), metal, ROUND)
+	return easel, page, at
+end
 
+local function easel(parent, host, origin, spots)
+	local foot = origin * C(-18.75, 0, 9.12) * turn(0, rad(-167), 0)
+	local _, page, at = clipboard(parent, host, foot, origin)
 	local function area(key, x, y, w, h)
 		spots[key] = spot(at * C((320-x-w/2)*13.13/640, (341-y-h/2)*13.6/682, -0.04),
 			w*13.13/640, h*13.6/682)
@@ -837,14 +844,23 @@ function Showroom.build(parent: Instance, origin: CFrame, gui: Instance): Set
 	folder.Name = "HangarShowroom"
 	local host = Instance.new("Folder")
 	host.Name, host.Parent = "ShowroomPaper", gui
-	folder.Destroying:Once(function() host:Destroy() end)
+	local first = Instance.new("Folder")
+	first.Name, first.Parent = "FirstPage", folder
+	local function front(on)
+		first.Parent = on and folder or nil
+		host.Parent = on and gui or nil
+	end
+	folder.Destroying:Once(function()
+		if not first.Parent then first:Destroy() end
+		host:Destroy()
+	end)
 
 	local spots = {}
 	room(folder, origin)
-	local layout, names, pick, tab, slideTabs = board(folder, host, origin, spots)
+	local layout, names, pick, tab, slideTabs = board(first, host, origin, spots)
 	local stand = turntable(folder, origin)
-	local stats = easel(folder, host, origin, spots)
-	local step, sign = signHolder(folder, host, origin, spots)
+	local stats = easel(first, host, origin, spots)
+	local step, sign = signHolder(first, host, origin, spots)
 	layout(5)
 	tab("loadouts")
 	folder.Parent = parent
@@ -863,7 +879,7 @@ function Showroom.build(parent: Instance, origin: CFrame, gui: Instance): Set
 	end
 	-- HangarStage can reuse a model between tabs. Its size has to fit both.
 	return {
-		folder = folder, cameraFor = cameraFor, layout = layout, slotSize = 11.45,
+		folder = folder, front = front, clipboard = clipboard, cameraFor = cameraFor, layout = layout, slotSize = 11.45,
 		names = names, pick = pick, tab = tab, slideTabs = slideTabs, stand = stand,
 		hover = origin * C(0, 1.645 + 3 + 2.2, 0) * turn(0, rad(42), 0), heroSize = 17.35,
 		spots = spots, stats = stats, step = step, sign = sign,

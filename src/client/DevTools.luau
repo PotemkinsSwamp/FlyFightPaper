@@ -255,6 +255,9 @@ function DevTools.menu(initialCategory)
 			testRow("Unlock everything (test)", "all"),
 			testRow("+100,000 Paper (test)", "paper"),
 			testRow("Back to my real account", "off"),
+			-- The old Customize binder, to compare with the board in the room (Alan 2026-12-24); open Customize again after a press.
+			{ function() return "Customize: " .. (Root:GetAttribute("OldHangar") and "old binder" or "new board") end,
+				function() Root:SetAttribute("OldHangar", not Root:GetAttribute("OldHangar") or nil) end },
 			{ function()
 				return player:GetAttribute("DevAll") == false and "Account: level " .. (player:GetAttribute("Level") or "?")
 					or "Account: everything unlocked"
