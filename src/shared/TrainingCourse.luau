@@ -25,6 +25,14 @@ Course.DRILLS={
  fast={{yaw=0,range=260,health=12,speed=89,span=126,depth=19}},
  fastEraser={{yaw=0,range=350,health=30,speed=45,span=110,depth=20,eraserOnly=true}},
 }
+-- The Crash Course's paper balloons (CombatService's cards with `ball`, their radius: a shot or the plane's own nose pops one;
+-- drawn by RangeTargets). They drift slowly across in front of the pilot, so the orange ring shows.
+Course.BALLOON=11
+Course.BALLOONS={
+ {yaw=-13,range=310,health=6,ball=11,speed=26,span=42,depth=6,bob=9},
+ {yaw=3,range=340,rise=22,health=6,ball=11,speed=28,span=46,depth=6,bob=9,phase=math.pi},
+ {yaw=17,range=310,health=6,ball=11,speed=26,span=42,depth=6,bob=9,phase=math.pi/2},
+}
 -- The Range (docs/plan/TUTORIAL-PLAN.md): far from the classroom, the plane hangs at `origin` facing the stage (-Z);
 -- targets are flat cut-outs on sticks in three rows (`at`: offset from origin; `row`: close, medium or long), each
 -- swinging side to side (it turns over at the ends) and bobbing. A folded one is replaced after the usual respawn wait.

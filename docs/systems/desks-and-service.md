@@ -103,6 +103,7 @@ Do not let one plane's expiry remove a teammate's protection. Document this as t
 owner's per-pilot timeout, not a universal glass wall that accidentally protects everyone forever.
 
 ### Repair math (delegated starting resolution)
+Repair pressed while the plane is still refilling waits its turn; a launch drops it (2026-12-24: the press used to be lost; `DeskService`).
 Track original maximum H, current life maximum M, and health h. Landing refills Lift/boost by itself after two
 seconds and never changes M. Free health repair after three seconds increases health but accumulates wear
 proportional to health actually restored. Initial equation:

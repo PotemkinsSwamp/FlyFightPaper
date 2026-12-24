@@ -110,6 +110,7 @@ end
 
 -- api = { hold(on): frees the mouse and pauses the controls; open(): opens the earned Paper chest (server) }.
 -- Yields until the moment and the prize it opened are both over.
+-- api.chest and api.title: another chest's id and words (the Crash Course's prize: "Crash Course done!").
 function WelcomeChest.play(api)
 	local player = Players.LocalPlayer
 	local cover, sheet = PaperUI.screen(player:WaitForChild("PlayerGui"), "WelcomeChest", {})
@@ -126,11 +127,11 @@ function WelcomeChest.play(api)
 	local rope = Instance.new("Frame")
 	rope.Name, rope.AnchorPoint, rope.BorderSizePixel, rope.BackgroundColor3 = "String", Vector2.new(0.5, 0.5), 0, Color3.fromRGB(74, 54, 38)
 	rope.Parent = sheet
-	local chest = ChestArtwork.picture(image(sheet, "Chest", "", 0, 0, CHEST, CHEST), Looks.chest("paper"))
+	local chest = ChestArtwork.picture(image(sheet, "Chest", "", 0, 0, CHEST, CHEST), Looks.chest(api.chest or "paper"))
 	chest.ScaleType = Enum.ScaleType.Stretch -- (it squashes as it lands)
 	local banner = image(sheet, "Banner", Assets.ingame.welcomeBanner, 0, 0, BANNER_W, BANNER_H)
 	banner.ScaleType = Enum.ScaleType.Stretch -- (it unrolls)
-	local welcome = PaperUI.loud(PaperUI.words(banner, "Title", "Welcome, pilot!", 0, 0, 1, 1, 94))
+	local welcome = PaperUI.loud(PaperUI.words(banner, "Title", api.title or "Welcome, pilot!", 0, 0, 1, 1, 94))
 	welcome.AnchorPoint, welcome.Position, welcome.Size = Vector2.new(0.5, 0.5), UDim2.fromScale(0.5, 0.4), UDim2.fromScale(0.62, 0.6)
 	welcome.TextXAlignment = Enum.TextXAlignment.Center
 	-- White lettering with a dark edge, as in the stills (and the button's).

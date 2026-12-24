@@ -359,6 +359,8 @@ function DevTools.menu(initialCategory)
 			{ "Bench: gun", function() require(script.Parent.FirstVisit).pretend("gun") end, studio = true, close = true },
 			{ "Bench: plane", function() require(script.Parent.FirstVisit).pretend("plane") end, studio = true, close = true },
 			-- The main menu's Free chest for joining the group, shown again; a tap pays a real chest and opens it as a trail.
+			-- The Crash Course's offer card, as after a first match (CrashOffer). The course itself is on the Training board.
+			{ "Crash Course offer", function() workspace:SetAttribute("DevCrashOffer", os.clock()) end, close = true },
 			{ "Free chest (group)", function() workspace:SetAttribute("DevFreeChest", true) end, studio = true, close = true },
 			-- Two pretend gifts from pretend friends, shown at the main menu (only here; nothing is given).
 			{ "Send me a gift", function() require(script.Parent.GiftMoment).pretend("xp_boost_60m,paper_pack_5000") end, close = true },

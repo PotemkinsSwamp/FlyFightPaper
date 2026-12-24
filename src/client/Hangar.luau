@@ -180,7 +180,7 @@ function Hangar.new(playerGui, api)
 	local profile, render
 	-- Customize is the board in the room (HangarParts). The old binder stays until Alan has compared them (Dev > Account >
 	-- "Customize"), and the Hangar Tour still teaches the binder.
-	local function onBoard() return Root:GetAttribute("OldHangar") ~= true and (not Root:GetAttribute("TutorialOpen") or Root:GetAttribute("TutorialLesson") == "range") end
+	local function onBoard() return Root:GetAttribute("OldHangar") ~= true and (not Root:GetAttribute("TutorialOpen") or Root:GetAttribute("TutorialLesson") == "range" or Root:GetAttribute("TutorialLesson") == "crash2") end
 	state.undo, state.sent = {}, {}
 	-- The board saves by itself, a moment after the last change. sent: the build just saved, shown until the save is back.
 	local function flush()
@@ -256,7 +256,7 @@ function Hangar.new(playerGui, api)
 	-- Presets are the fixed planes, loadouts your own (in this code `class` is a preset and `preset` a saved loadout: the
 	-- save keeps its names).
 	local function board(act) return function(...) if state.ctx then act(state.ctx, ...) end end end
-	local stage = HangarStage.new(cover, Catalog, {
+	local taps = {
 		kind = board(Parts.turnTo), card = board(Parts.card), page = board(Parts.page), mount = board(Parts.mount),
 		act = function(i) if state.acts and state.acts[i] then state.acts[i]() end end,
 		pick = pick,
@@ -271,7 +271,8 @@ function Hangar.new(playerGui, api)
 			render()
 		end,
 		rename = function() state.renaming = true; render() end,
-	})
+	}
+	local stage = HangarStage.new(cover, Catalog, taps)
 
 	local function choose(pick, ...)
 		state.builder.message = ""
@@ -904,7 +905,8 @@ function Hangar.new(playerGui, api)
 	local self = { frame = cover, screen = screenName }
 	-- The Hangar Tour (TutorialLessons) watches what the player does here (page, tab, picked build, spot, draft) and
 	-- can turn back to the binder or close it. ponytail: there is one Hangar screen, so a module field is enough.
-	Hangar.tour = { state = state, render = function() render() end, close = function() api.flown() end }
+	-- api and fly: the board's own taps, and its Fly (the Crash Course's hangar walk presses them: CrashCourse).
+	Hangar.tour = { api = taps, fly = function() save(true) end, state = state, render = function() render() end, close = function() api.flown() end }
 	-- Only refresh for displayed data. Dictionary order can change between identical network snapshots.
 	local shown
 	function self.update(player, newProfile)

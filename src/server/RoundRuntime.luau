@@ -269,6 +269,14 @@ function Runtime.new(flight,combat,bots,profiles,commerce)
    if Run:IsStudio() and Root:GetAttribute("DevTutorialRoom") then Root:SetAttribute("DevTutorialRoom",false);flight.tutorialRoom=false end
    if value~="menu" then self:join(player) end -- "menu": the player left the lesson for the menu, not a match
    bots:fill()
+  elseif action=="lessonDone" and value=="crash" then
+   -- The Crash Course's end: its chest, once (ProfileService crashChest). Steps may be skipped, so what is checked is the room, the
+   -- lesson being flown now, and that it wasn't started a moment ago.
+   local p,profile=flight.pilots[player],self.profiles:view(player)
+   if p and p.crashFrom and os.clock()-p.crashFrom>15 and self:tutorialRoom() and profile and not profile.lessons.crash then
+    self:reward(player.UserId,"crash:"..player.UserId,{kind="crashChest"},nil,function() self:sendProfile(player) end)
+    pcall(Telemetry.event,player,"LessonFinished",1,"Lesson - crash")
+   end
   elseif action=="lessonDone" and Schema.LESSONS[value] then
    -- A lesson's end card was reached in the tutorial room: tick it on the Training board (no rewards, so the
    -- client's word is enough; the server only checks the name and the room).
@@ -1383,7 +1391,7 @@ end
 -- (practice target planes), pal=mode or false (Combat Training's one enemy: "circle" flies the course and never
 -- shoots, "pellet" starts behind you and its shots hit you from behind until you're at half Health (BotService:palAmbush), "eraser" fires slow erasers until one misses)}.
 -- Targets and Pals fight only this player (CombatService:enemy) and can never fold them (CombatService:hit).
-local PAL_MODES={circle=true,pellet=true,eraser=true}
+local PAL_MODES={circle=true,pellet=true,eraser=true,run=true}
 -- A practice target's whole path, so the lead ring can follow the real curve rather than guess from its turn
 -- (FlightHUD); heldAt = frozen at that moment (TrainingCourse.pathAt).
 local function publishDrill(d) d.model:SetAttribute("DrillPath",game:GetService("HttpService"):JSONEncode(d.drill.path)) end
@@ -1394,6 +1402,15 @@ function Runtime:lesson(player,cmd)
  -- A share of speed (Flight School's hoops and landing: a little slower, not slow motion).
  if type(cmd.slow)=="number" and cmd.slow>=Course.SLOW_MO and cmd.slow<=1 then p.slow=cmd.slow;p.model:SetAttribute("SlowMo",p.slow) end
  if cmd.repair==true then p.model:SetAttribute("Health",p.stats.health) end
+ -- The Crash Course: in the air at once, low Lift before the fan, torn before the way home, its balloons, and a tired runaway.
+ if p.crash then
+  if cmd.air==true and p.model:GetAttribute("State")=="DESK" then local from=Course.POINTS[1]+Vector3.new(0,85,0);p.body.CFrame=CFrame.lookAt(from,from-Vector3.zAxis) --[[straight down the room: nothing in the way for 1,000 studs]];self.flight:fly(p) end
+  if cmd.lift==.25 then p.model:SetAttribute("Lift",(p.model:GetAttribute("LiftMax") or 90)*.25) end
+  if cmd.hurt==true then p.model:SetAttribute("Health",math.ceil(p.stats.health*.3)) end
+  if cmd.balloons==false then self:clearBalloons(p) elseif cmd.balloons=="fan" then self:fanBalloons(player,p,cmd.calm==true) end
+  local foe=self.flight.byId["tutorialFoe"..player.UserId]
+  if cmd.tire==true and foe and foe.pal then foe.pal.speed=math.max(.5,foe.pal.speed-.2) end
+ end
  -- Combat School's last part hands over the eraser: the plane refolds in the air with one on right click.
  if cmd.eraser==true and not table.find(p.loadout.weapon_mounts,"eraser") then self.flight:refold(p,Loadouts.make(self.flight.catalog,"training")) end
  if type(cmd.gentle)=="boolean" then p.gentle=cmd.gentle;p.model:SetAttribute("Gentle",cmd.gentle or nil) end
@@ -1408,9 +1425,15 @@ function Runtime:lesson(player,cmd)
    elseif d and not cmd.freeze and d.path.heldAt then d.t0+=now-d.path.heldAt;d.path.t0,d.path.heldAt=d.t0,nil;publishDrill(q) end
   end end
  end
- if cmd.drill==false or Course.DRILLS[cmd.drill] then
+ local drift=p.crash and cmd.balloons=="drift"
+ if cmd.drill==false or Course.DRILLS[cmd.drill] or drift then
+  local list=not drift and Course.DRILLS[cmd.drill] or {}
+  if drift then
+   self:clearBalloons(p)
+   for i=1,math.clamp(type(cmd.left)=="number" and cmd.left==cmd.left and cmd.left or 3,1,3) do local spec=table.clone(Course.BALLOONS[i]);if cmd.near==true then spec.range*=.65 end;table.insert(list,spec) end
+  end
   for _,other in pairs(table.clone(self.flight.pilots)) do if other.drill and other.foeOf==p.id then self.flight:remove(other,"vacancy") end end
-  player:SetAttribute("DrillDown",0)
+  if not drift or #list==3 then player:SetAttribute("DrillDown",0) end
   -- Each target goes in clear air near where the pilot is now: no part of the room within its reach, and a clear
   -- line from the pilot. ponytail: tries a fixed list of spots, falls back to the hand-checked course points.
   -- The same exact shapes the planes collide with (FlightService's room checks), tested with a ball of that reach.
@@ -1432,9 +1455,10 @@ function Runtime:lesson(player,cmd)
    for _,center in Course.candidates(spec,p.body.Position,heading) do if clear(spec,center) then return center end end
    return Course.POINTS[(i-1)%#Course.POINTS+1]
   end
-  for i,spec in ipairs(Course.DRILLS[cmd.drill] or {}) do
+  for i,spec in ipairs(list) do
    local center=spotFor(spec,i);table.insert(taken,center)
-   if not self:addDrill(player,p,spec,i,center,sideOf(center)) then break end
+   if drift then self:balloon(player,p,i,spec,center,sideOf(center))
+   elseif not self:addDrill(player,p,spec,i,center,sideOf(center)) then break end
   end
   ball:Destroy()
  end
@@ -1465,13 +1489,37 @@ function Runtime:lesson(player,cmd)
   -- Pals fly exactly your speed (same plane; Alan 2026-10-19: slower ones were harder, you overshoot and circle
   -- them) and can't crash or run out of Lift (gentle).
   foe.foeOf=p.id;foe.lessonPlayer=player;foe.gentle=true;foe.model:SetAttribute("Gentle",true)
-  foe.pal={mode=cmd.pal,speed=1,at=workspace:GetServerTimeNow(),eraserSlow=foe.pal and foe.pal.eraserSlow or .8}
+  foe.pal={mode=cmd.pal=="run" and "circle" or cmd.pal,runs=cmd.pal=="run",speed=1,at=workspace:GetServerTimeNow(),eraserSlow=foe.pal and foe.pal.eraserSlow or .8}
   player:SetAttribute("TutorialFoe",id)
   -- The next Pal now, not after the wait. The ambush (pellet) always starts afresh behind you, even if the last
   -- step's Pal already came back ahead of you, or the step restarted (Alan 2026-10-21: it kept appearing in front).
   local state=foe.model:GetAttribute("State")
   if state=="DESTROYED" or cmd.pal=="pellet" and state~="DESK" then self.flight:replace(foe) end
   self.bots:placePal(foe) -- in the air now, so the step's read pause holds it too
+  if cmd.pal=="run" then foe.model:SetAttribute("MaxHealth",30);foe.model:SetAttribute("Health",30) end -- (a good hit or two)
+ end
+end
+-- The Crash Course's balloons (TrainingCourse.BALLOONS): card targets like the Range's, popped by a shot or by flying into one.
+function Runtime:balloon(player,p,i,spec,center,side)
+ local id="balloon"..player.UserId.."_"..i;local old=self.combat.cards[id]
+ if old then self.combat:removeCard(old) end
+ spec.color="balloon";self.combat:addCard(p,id,spec,center,side)
+end
+function Runtime:clearBalloons(p)
+ for _,c in pairs(table.clone(self.combat.cards)) do if c.foeOf==p.id and c.spec.ball then self.combat:removeCard(c) end end
+end
+-- Two up the wind of the fan nearest the pilot, and one over the top, back the way they came (calm: no loops with Calm camera on, so on ahead).
+function Runtime:fanBalloons(player,p,calm)
+ self:clearBalloons(p);player:SetAttribute("DrillDown",0)
+ local from,best=p.body.Position,nil
+ for _,fan in Config.world.fans do
+  local at=Vector3.new(fan.center[1],fan.center[2],fan.center[3])
+  if fan.kind=="upward" and (not best or (at-from).Magnitude<(best-from).Magnitude) then best=at end
+ end
+ if not best then return end
+ local back=(from-best)*Vector3.new(1,0,1);back=back.Magnitude>1 and back.Unit or Vector3.xAxis
+ for i,at in {best+Vector3.new(0,-10,0),best+Vector3.new(0,130,0),best+Vector3.new(0,250,0)+back*(calm and -120 or 110)} do
+  self:balloon(player,p,i,{health=6,ball=Course.BALLOON},at,back:Cross(Vector3.yAxis))
  end
 end
 -- One Combat School practice target plane on its spot (TrainingCourse.DRILLS), flown there by FlightService.
@@ -1496,7 +1544,11 @@ function Runtime:rangeTargets(player,p)
  for i,spec in ipairs(Course.RANGE.targets) do
   local id="card"..player.UserId.."_"..i;local c=self.combat.cards[id]
   if rows=="all" or spec.row==rows then
-   if not c then self.combat:addCard(p,id,Course.difficulty(spec,player:GetAttribute("RangeDifficulty")),origin*spec.at,origin.RightVector) end
+   if not c then
+    local target=Course.difficulty(spec,player:GetAttribute("RangeDifficulty"))
+    if p.crash then target.health=6 end -- (the Crash Course: everything you shoot at breaks)
+    self.combat:addCard(p,id,target,origin*spec.at,origin.RightVector)
+   end
   elseif c then self:lowerCard(c) end
  end
 end
@@ -1548,6 +1600,7 @@ function Runtime:practice(player,lesson)
  if not self:tutorialRoom() and self.profiles:view(player).statistics.matches==0 then
   pcall(Analytics.LogCustomEvent,Analytics,player,"TutorialStarted",1,{[Enum.AnalyticsCustomFieldKeys.CustomField01.Name]="Lesson - "..tostring(lesson)})
  end
+ local crashWas=self.flight.pilots[player] and self.flight.pilots[player].crashFrom -- (its second half starts: practice "crash2")
  if self.flight.pilots[player] then self:withdraw(player) end
  self.flight:giveBack(player)
  -- Replaying the tutorial from a match room opens a private room for it (live). Studio can't move players between
@@ -1570,15 +1623,16 @@ function Runtime:practice(player,lesson)
  -- The Range flies its own builds, starting on the one last flown there (Alan 2026-10-19).
  -- The Hangar Tour runs in the Range on the same builds (TUTORIAL-PLAN Lesson 3).
  local profile=self.profiles:view(player)
- local range=lesson=="range" or lesson=="hangar"
+ local range=lesson=="range" or lesson=="hangar" or lesson=="crash2" -- (crash2: the Crash Course's second half, CrashCourse)
  if range then player:SetAttribute("RangeSlot",profile.rangeSlot) end
- local loadout=range and profile.rangePresets[profile.rangeSlot].loadout or Loadouts.make(self.flight.catalog,lesson=="combat" and "training_pellets" or "training")
+ local loadout=range and profile.rangePresets[profile.rangeSlot].loadout or Loadouts.make(self.flight.catalog,lesson=="combat" and "training_pellets" or lesson=="crash" and "training_crash" or "training")
  local key,skin,trail=self.flight.selectedLooks(player,range) -- (a lesson's training plane wears your picked plane's)
  local p=self.flight:add(player,{loadout=loadout,loadoutName=range and "range" or "training",practice=true,skin=skin,trail=trail,lookKey=key})
  if not p then player:SetAttribute("MenuMessage","No free desk for practice right now. Try again in a moment.");return end
  -- Flight School can't be lost (Alan 2026-10-18): walls only bounce you off, Lift stops at 1 second and Boost at 0.01.
  -- Combat School's aiming part asks for gentle itself (lesson cmd); its fights keep crashes (Alan).
- p.gentle=lesson=="flight";p.model:SetAttribute("Gentle",p.gentle or nil)
+ p.crash=lesson=="crash" or lesson=="crash2" or nil;p.crashFrom=p.crash and (lesson=="crash2" and crashWas or os.clock())
+ p.gentle=lesson=="flight" or lesson=="crash";p.model:SetAttribute("Gentle",p.gentle or nil)
  -- Combat School is about aiming and fighting: Lift stays full the whole lesson (Alan 2026-10-19).
  p.keepLift=lesson=="combat" or range
  for _,key in {"DrillDown","PalFolds","PalEraserHits","PalEraserMisses","EraserHits"} do player:SetAttribute(key,0) end

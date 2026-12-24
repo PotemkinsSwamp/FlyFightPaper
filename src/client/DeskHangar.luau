@@ -849,6 +849,7 @@ function DeskHangar.new(playerGui, api)
 		live = plane
 		showBox(plane)
 		walls.update(plane, visible)
+		if Root:GetAttribute("DeskAway") then visible = false end -- (the Crash Course's three guns have the desk to themselves)
 		if visible and not cover.Visible then Report.offer("desk rewards", "seen"); Report.offer("desk invite", "seen") end
 		cover.Visible = visible
 		if not visible then closeSheet(); closeInvite(); return end

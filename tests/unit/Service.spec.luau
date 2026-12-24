@@ -242,6 +242,13 @@ function Spec.run()
         p.life = 2
         p.finishService()
         assert(not p.serviceBusy and model:GetAttribute("Lift") == nil, "a new plane gets nothing from the old one's job")
+        -- Repair pressed while it refills waits its turn; a launch in between drops it.
+        model:SetAttribute("Health", 20)
+        flight.onService(p, "refill")
+        flight.onService(p, "repair")
+        assert(model:GetAttribute("Service") == "refill")
+        for _ = 1, 40 do if model:GetAttribute("Service") == "repair" then break end; task.wait(0.1) end
+        assert(p.serviceBusy and model:GetAttribute("Service") == "repair", "the repair follows the refill")
     end)
     return result
 end

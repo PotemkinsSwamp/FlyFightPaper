@@ -1,6 +1,6 @@
 # One short tutorial after the first match, a calm camera, and aiming on a phone
 
-**Status: agreed with Alan 2026-12-24 with his changes ([decision](../decisions/2026-12-24-crash-course-and-calm-camera.md)); built so far (not published): the Calm camera setting (his pick: d) and dragging on the right.** It answers players' notes: "made me nauseous", "I struggle with
+**Status: agreed with Alan 2026-12-24 with his changes ([decision](../decisions/2026-12-24-crash-course-and-calm-camera.md)); built, not published: the Calm camera setting (his pick: d), dragging on the right and the Crash Course ([how it works](../systems/tutorial.md)); left: the Hangar Tour's steps on the new board.** It answers players' notes: "made me nauseous", "I struggle with
 the camera angle", "I wish you would add a tutorial", "tell the player to use the joystick to aim, not rotate camera". What exists today: [tutorial](../systems/tutorial.md).
 
 ## What the match records say (508 first matches of real people, read 2026-12-24)

@@ -1,6 +1,6 @@
 # One short tutorial after the first match, settings that come up where you feel them, a calm camera, dragging aims on phones
 
-Alan, 2026-12-24, on [the plan](../plan/FLIGHT-SCHOOL-AND-COMFORT-PLAN.md). Not built yet.
+Alan, 2026-12-24, on [the plan](../plan/FLIGHT-SCHOOL-AND-COMFORT-PLAN.md). Built the same day, not published: [how it works](../systems/tutorial.md).
 
 - **A small two-minute tutorial that "encapsulates everything"**, offered after the first match with a sticker chest. It has to be short and fun.
 - **The hangar is shown, not only used.** The mechanic presents guns, "choose one", then the game opens the hangar menu, turns the pages, lights and picks things for the player: "walking them through how to, without them having to actually do it".

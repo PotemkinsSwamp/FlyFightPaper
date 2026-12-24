@@ -110,6 +110,7 @@ function Menu.start()
   hangar=function()Menu.show("hangar")end,
   settings=function()Audio.opened("paper");state.screen="settings";render()end,
   tutorial=function()Loading.town(function()Tutorial.choose(function()overlay(false)end)end)end, -- the Training board
+  crash=function()Loading.town(function()overlay(false);Tutorial.begin("crash")end)end, -- the Crash Course's tag
   shop=function()Menu.show("shop")end,
   missions=function()Menu.show("missions")end,
   emotes=function()Menu.show("emotes")end, -- the Emotes page (docs/plan/EMOTE-SHOP-PLAN.md)
@@ -118,18 +119,25 @@ function Menu.start()
   feedback=function()Menu.show("feedback")end,
   chests=function()Menu.show("chests")end, -- the board's chest: the chest shelf over the menu
  })
+ local function saveSettings(settings)
+  -- The newest settings are saved only when they aren't the usual, so a server of the version before can still read the save.
+  local kept=table.clone(settings)
+  if kept.stayUpright then kept.stayUpright=nil end
+  if kept.vibration then kept.vibration=nil end
+  if not kept.autoShoot then kept.autoShoot=nil end
+  if not kept.calmCamera then kept.calmCamera=nil end
+  action:FireServer("settings",kept);Options.apply(settings)
+ end
+ -- One setting changed outside the Settings screen (the Crash Course's notes).
+ function Options.change(key,value)
+  if not Options.settings then return end
+  local settings=table.clone(Options.settings);settings[key]=value
+  saveSettings(settings)
+ end
  -- Settings is an overlay (Alan 2026-12-14): X goes back to the screen it was opened over (the main menu, the pause
  -- clipboard, or the pause clipboard over the Hangar).
  local settingsScreen=SettingsScreen.new(gui.Parent,{
-  save=function(settings)
-   -- The newest settings are saved only when they aren't the usual, so a server of the version before can still read the save.
-   local kept=table.clone(settings)
-   if kept.stayUpright then kept.stayUpright=nil end
-   if kept.vibration then kept.vibration=nil end
-   if not kept.autoShoot then kept.autoShoot=nil end
-   if not kept.calmCamera then kept.calmCamera=nil end
-   action:FireServer("settings",kept);Options.apply(settings)
-  end,
+  save=function(settings) saveSettings(settings) end,
   back=function()state.screen="home";render()end,
   -- The touch buttons are being dragged: no menu shows (render), and what was up comes back after, the one behind too.
   moving=function(on)
@@ -480,6 +488,54 @@ render=function()
   flying=false
   return true
  end
+ -- The Crash Course's offer (CrashOffer): once, answered yes or no (tipCrash); a no leaves the small tag on Training. False if there is
+ -- nothing to offer. `always`: the dev menu's button. Yields until it is gone.
+ function Menu.crash(always)
+  local lessons=state.profile and state.profile.lessons
+  if not always and (type(lessons)~="table" or lessons.crash or lessons.tipCrash or state.crashAsked) then return false end
+  Report.offer("crash course","seen")
+  local answer=require(script.Parent.CrashOffer).show(function(on) Overlay.set("crash",on) end)
+  if answer==nil then return true end -- (the next round put it away: offered again after the next match)
+  state.crashAsked=true
+  Report.offer("crash course",answer and "tapped" or "no")
+  action:FireServer("lessonDone","tipCrash")
+  if answer then Tutorial.begin("crash") end
+  return true
+ end
+ -- Its chest, carried in like the welcome chest. False if none came.
+ function Tutorial.onPrize()
+  local kind=require(Root.Generated.Economy).crash_course.chest
+  local function won() local p=state.profile;return p and p.lessons and p.lessons.crash and p.chests and (p.chests.stock[kind] or 0)>=1 end
+  local deadline=os.clock()+10
+  while not won() and os.clock()<deadline do task.wait(0.2) end
+  if not won() then return false end
+  WelcomeChest.play({chest=kind,title="Crash Course done!",hold=function(on) Overlay.set("chest",on) end,
+   open=function() local wallet=state.profile and state.profile.chests;if wallet then action:FireServer("openChest",{chest=kind,opened=wallet.opened,source="earned"}) end end})
+  return true
+ end
+ -- Whoever left before their first match ended (most new players: 80%) is offered it at the desk on the next visit, before flying; and
+ -- a second or third match's card offers it to whoever hasn't answered yet.
+ task.spawn(function()
+  while not state.profile do task.wait(0.5) end
+  local lessons=state.profile.lessons
+  if type(lessons)~="table" or not lessons.tipFirstVisit or not player:GetAttribute("NewPilot") then return end
+  for _=1,120 do
+   local plane=workspace.Planes:FindFirstChild(tostring(player.UserId))
+   if plane and plane:GetAttribute("State")=="DESK" and player:GetAttribute("InMatch") and not state.overlay and not Root:GetAttribute("TutorialOpen") then
+    task.wait(1.5);Menu.crash();return
+   end
+   task.wait(0.5)
+  end
+ end)
+ Root:GetAttributeChangedSignal("CardRead"):Connect(function()
+  local p=state.profile
+  if FirstVisit.firstMatch or FirstVisit.after or not Root:GetAttribute("CardRead") or not (p and p.statistics and p.statistics.matches<=3) then return end
+  task.delay(3,function()
+   while (state.overlay or Root:GetAttribute("WinnersMoment")) and player:GetAttribute("InMatch") do task.wait(0.3) end
+   if player:GetAttribute("InMatch") and not FirstVisit.after then Menu.crash() end
+  end)
+ end)
+ workspace:GetAttributeChangedSignal("DevCrashOffer"):Connect(function() task.spawn(Menu.crash,true) end)
  workspace:GetAttributeChangedSignal("DevBetaWelcome"):Connect(function() if workspace:GetAttribute("DevBetaWelcome") then BetaWelcome.show(gui.Parent,state.profile,render) end end)
  BeginnerMatch.start(gui.Parent,render) -- (a beginner with a friend here: the server's question, BeginnerOffer)
  -- (Studio: workspace DevWelcomeChest, set by the dev menu's Welcome chest, plays it now)
@@ -493,7 +549,8 @@ render=function()
    if player:GetAttribute("InMatch") then Menu.welcome() end -- (the calendar waits for the next visit)
    -- Then the unlock, once the report card has gone (RoundEnd's WinnersMoment lasts while it's up) and the gift is put away.
    while (flying or state.overlay or Root:GetAttribute("WinnersMoment")) and player:GetAttribute("InMatch") do task.wait(0.3) end
-   if player:GetAttribute("InMatch") then Menu.unlocked() end
+   -- The Crash Course is offered in the unlock card's place (Alan 2026-12-24); the new gun waits on the workbench either way.
+   if player:GetAttribute("InMatch") and not Menu.crash() then Menu.unlocked() end
    FirstVisit.after=nil
   end)
  end)

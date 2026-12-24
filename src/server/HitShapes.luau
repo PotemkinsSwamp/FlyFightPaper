@@ -153,6 +153,16 @@ function Shapes.card(pose,origin,delta,size)
 	local frame=CFrame.new(pose.Position)*CFrame.Angles(0,0,look.X>=0 and tilt or -tilt)
 	return Rules.segmentBox(origin,delta,frame,CARD/2+Vector3.one*math.min(size.X,size.Y,size.Z)/2)
 end
+-- A balloon (TrainingCourse.BALLOONS) of this radius at `centre`: the same answer as Shapes.card.
+function Shapes.ball(centre,radius,origin,delta)
+	local from=origin-centre
+	local a,b,c=delta:Dot(delta),from:Dot(delta),from:Dot(from)-radius*radius
+	if c<=0 then return 0 end
+	local under=b*b-a*c
+	if a<1e-9 or b>=0 or under<0 then return nil end
+	local t=(-b-math.sqrt(under))/a
+	return t<=1 and t or nil
+end
 -- Sweep a projectile box (size, drawn with `rotation` around its travel direction) from origin along delta,
 -- against target p posed at `pose`. Returns the fraction of delta travelled before touching, or nil.
 -- Returns false when the target has no plane model to test (callers fall back to its body box).

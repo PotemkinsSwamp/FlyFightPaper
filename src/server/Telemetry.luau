@@ -120,7 +120,7 @@ local SOURCES = {
 	receipt = { "Robux", "IAP" }, purchasedPaper = { "Robux", "IAP" }, paperJar = { "paper jar", "IAP" },
 	starterPack = { "starter pack", "IAP" }, matchDouble = { "match double", "IAP" }, giftReceived = { "gift", "Gift" },
 	inviteGift = { "invite", "Onboarding" }, inviteReward = { "invite", "Gift" }, groupReward = { "group", "Gift" },
-	firstFoldGift = { "first fold", "Onboarding" }, prestige = { "prestige", "Gameplay" },
+	firstFoldGift = { "first fold", "Onboarding" }, crashChest = { "crash course", "Onboarding" }, prestige = { "prestige", "Gameplay" },
 }
 local function economy(player, currency, delta, balance, op)
 	local where = SOURCES[op.kind] or { op.kind, "Gameplay" }
@@ -151,11 +151,12 @@ local MEET = { ["pilot card"] = { seen = true }, bounty = { seen = true }, chall
 -- hangar's treasure chest, toy mechanic and shop stall (DeskHangar).
 local DESK = { ["desk rewards"] = { seen = true, tapped = true }, ["desk invite"] = { seen = true, tapped = true, how = true, invited = true }, mechanic = { tapped = true },
 	["unlock card"] = { seen = true, tapped = true }, ["bench gun"] = { seen = true, tapped = true }, ["bench plane"] = { seen = true, tapped = true }, -- (the first match's unlock, and what stands on the workbench)
+	["crash course"] = { seen = true, tapped = true, no = true }, -- (its offer: shown, Play, Keep fighting)
 	["shop stall"] = { tapped = true }, ["escape shop"] = { tapped = true } } -- (the shop's two doors in a match: the stall in the hangar, the escape menu)
 local MISSIONS = { ["claim all"] = { seen = true, tapped = true } } -- the Missions screen's Claim all button: shown (once an opening), pressed
 local BOOSTS = { ["boost note"] = { seen = true, used = true, kept = true } } -- "You got a boost!": shown, Use now, Keep
 local DEALS = { deals = { seen = true, opened = true } } -- the shop's weekly deals: the page shown (once a visit), one opened large
-local LESSONS = { flight = true, combat = true, hangar = true } -- the Training board's lessons (Tutorial)
+local LESSONS = { flight = true, combat = true, hangar = true, crash = true } -- the Training board's lessons (Tutorial)
 local STEPS = { "Opened shop", "Looked at an item", "Pressed Buy", "Bought" }
 local LIMIT = 40 -- client reports a minute per player; more are dropped (a stuck or cheating client can't flood the dashboard)
 local players = setmetatable({}, { __mode = "k" })

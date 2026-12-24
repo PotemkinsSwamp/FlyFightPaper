@@ -9,6 +9,7 @@ local SWAPS = {
 	{ "%s*%[[%a ]+%]$", "" }, -- the key hint ending a button, whatever the player's key is
 	{ "Move the mouse to steer", "Push the stick to steer" },
 	{ "Hold Shift for 1 second to boost", "Hold BOOST for 1 second to go faster" },
+	{ "Hold Shift", "Hold BOOST" },
 	{ "Move the mouse all the way", "Push the stick all the way" },
 	-- On a phone the dot also turns yellow when the touch aim help makes the shots land (FlightHUD).
 	{ "When the dot turns red, hold left click", "When the dot turns red or yellow, hold FIRE" },

@@ -21,7 +21,7 @@ local Config=require(Root.Generated.Server).profiles
 local Capsule=require(Root.Shared.Capsule)
 local CapsuleBadge=require(Root.Generated.Economy).time_capsule.badge -- "First Fold Beta Tester"; 0 = none
 local Runtime={};Runtime.__index=Runtime
-local rewardKinds={tally=true,contribution=true,finalBonus=true,qualification=true,statistics=true,inviteJoin=true,inviteGift=true,inviteReward=true,groupReward=true,firstFoldGift=true,welcomeChest=true}
+local rewardKinds={tally=true,contribution=true,finalBonus=true,qualification=true,statistics=true,inviteJoin=true,inviteGift=true,inviteReward=true,groupReward=true,firstFoldGift=true,welcomeChest=true,crashChest=true}
 function Runtime.new(catalog)
  ProfileStore.SetConstant("AUTO_SAVE_PERIOD",Config.auto_save_seconds)
  ProfileStore.SetConstant("START_SESSION_TIMEOUT",Config.load_timeout_seconds)

@@ -15,7 +15,7 @@ end
 -- A job that keeps the desk busy for `seconds`; a launch before that finishes it at once (p.finishService: FlightService).
 function Service:job(p,seconds,done)
  local life=p.life
- p.serviceBusy=true;p.model:SetAttribute("ServiceBusy",true)
+ p.serviceBusy=true;p.serviceAfter=nil;p.model:SetAttribute("ServiceBusy",true)
  local function finish()
   if p.finishService~=finish then return end
   p.finishService=nil
@@ -23,10 +23,20 @@ function Service:job(p,seconds,done)
   p.serviceBusy=false
  end
  p.finishService=finish
- task.delay(seconds,finish)
+ task.delay(seconds,function()
+  if p.finishService~=finish then return end
+  local after=p.serviceAfter -- (read before finish; a launch that cut the job short drops it)
+  finish();p.serviceAfter=nil
+  if after and self:valid(p,life) then self:perform(p,after) end
+ end)
 end
 function Service:perform(p,action)
- if p.serviceBusy or p.model:GetAttribute("State")~="DESK" then return end
+ if p.model:GetAttribute("State")~="DESK" then return end
+ if p.serviceBusy then
+  -- Repair pressed while the plane is still refilling waits its turn (2026-12-24: the press was lost).
+  if action=="repair" and p.model:GetAttribute("Service")=="refill" then p.serviceAfter=action end
+  return
+ end
  if action=="fresh" then self.flight:destroy(p,{kind="fresh"},"fresh");return end
  if action=="refill" or action=="repair" then
   p.model:SetAttribute("Service",action) -- which job, for the desk's greyed LAUNCH (client DeskHangar) and the plane's refold (RefoldShow)

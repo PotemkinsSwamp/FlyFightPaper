@@ -391,6 +391,7 @@ function Service:cardHit(attacker,c,left,actual,position,weaponId)
  self:emit({kind="hit",owner=attacker.id,target=c.id,damage=actual,position=position or c.body.Position,weapon=weaponId})
  if left>0 then return end
  c.model:SetAttribute("State","DESTROYED")
+ if c.spec.ball and attacker.player then attacker.player:SetAttribute("DrillDown",(attacker.player:GetAttribute("DrillDown") or 0)+1) end
  self:emit({kind="death",victim=c.name,victimId=c.id,killer=attacker.name,killerId=attacker.id,cause="weapon",position=c.body.Position,practice=true})
  task.delay(Config.respawn_seconds,function() self:removeCard(c) end)
 end
@@ -494,7 +495,8 @@ function Service:planeHit(shot,delta,now)
  -- The shooter's own Range cards, judged where the path had them when the shot was aimed (TrainingCourse.pathAt).
  for _,c in pairs(self.cards) do
   if c.foeOf==shooter.id and c.model:GetAttribute("State")=="FLYING" then
-   local t=HitShapes.card(self:cardPose(c,now-shot.pathRewind),shot.position,delta,size)
+   local pose=self:cardPose(c,now-shot.pathRewind)
+   local t=c.spec.ball and HitShapes.ball(pose.Position,c.spec.ball+size.X/2,shot.position,delta) or not c.spec.ball and HitShapes.card(pose,shot.position,delta,size) or nil
    if t and t<bestT then best,bestT=c,t end
   end
  end
@@ -515,7 +517,11 @@ end
 function Service:step(dt)
  local now=workspace:GetServerTimeNow();self.clock+=dt;self.trackClock+=dt
  for _,p in pairs(self.flight.pilots) do if p.spitStuck then self:soak(p,now) end end
- for _,c in pairs(self.cards) do if c.model:GetAttribute("State")=="FLYING" then c.body.CFrame=self:cardPose(c,now) end end
+ for _,c in pairs(self.cards) do if c.model:GetAttribute("State")=="FLYING" then
+  c.body.CFrame=self:cardPose(c,now)
+  local p=c.spec.ball and self.flight.byId[c.foeOf]
+  if p and p.model:GetAttribute("State")=="FLYING" and (p.body.Position-c.body.Position).Magnitude<c.spec.ball+10 then self:cardHit(p,c,0,c.spec.health,nil,"pellet") end -- (flown into: it pops)
+ end end
  if self.trackClock>=1/Config.track_hz then
   self.trackClock=0
   for _,p in pairs(self.flight.pilots) do

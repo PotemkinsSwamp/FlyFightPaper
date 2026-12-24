@@ -37,6 +37,7 @@ function Options.apply(settings)
  Root:SetAttribute("Sensitivity",math.min(settings.sensitivity,1.8));Root:SetAttribute("SoundVolume",settings.sound);Root:SetAttribute("MusicVolume",settings.music)
  Root:SetAttribute("ReducedShake",settings.reducedShake);Root:SetAttribute("CrosshairColor",settings.crosshairColor);Root:SetAttribute("CrosshairSize",settings.crosshairSize)
  Root:SetAttribute("MatchTips",settings.matchTips~=false)
+ Options.settings=settings
  Root:SetAttribute("LaunchThrow",settings.launchThrow~=false) -- the kid's throw when you press LAUNCH (LaunchThrow)
  Root:SetAttribute("ReactMenu",settings.reactMenu~=false) -- the six drawings come up by themselves after a fold (Reactions)
  Root:SetAttribute("AutoFire",settings.autoShoot==true) -- phones: FIRE shoots by itself on target (CombatController); off until you turn it on

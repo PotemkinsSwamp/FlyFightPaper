@@ -45,7 +45,7 @@ function Controller.start(getPlane,effects)
  Input.WindowFocusReleased:Connect(letGo)
  Root:GetAttributeChangedSignal("StandingsOpen"):Connect(function() if Root:GetAttribute("StandingsOpen") then letGo() end end)
  -- Not in the lessons (Alan 2026-10-29: they teach firing when the dot turns red); the Range keeps it.
- local function inLesson() return Root:GetAttribute("TutorialOpen")==true and Root:GetAttribute("TutorialLesson")~="range" end
+ local function inLesson() return Root:GetAttribute("TutorialOpen")==true and not ({range=true,crash=true,crash2=true})[Root:GetAttribute("TutorialLesson")] end -- (the Crash Course offers it)
  -- Phones: the Fire buttons (TouchControls) hold the triggers like the mouse buttons. The aim guide locks onto the weapon
  -- whose button was pressed last (Alan 2026-12-15: "basically like a switch": with 2 held to aim, a one-shot crayon or
  -- pencil could not be timed). Auto-fire is no press: it never takes the lock back.

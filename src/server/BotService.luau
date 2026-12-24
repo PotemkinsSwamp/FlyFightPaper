@@ -63,8 +63,9 @@ function Service:placePal(p)
  -- The eraser Pal starts far off, any way round (Alan 2026-10-29: flying in a corner, it appeared right in front of
  -- you and ruined the step): its erasers come at you from 300 studs anyway (palEraser).
  local far=p.pal.mode=="eraser"
+ local run=p.pal.runs -- (the Crash Course's runaway: near, in plain sight ahead of you)
  for _,turn in attack and {150,-150,130,-130,170,-170,110,-110} or far and {0,30,-30,60,-60,90,-90,120,-120,150,-150,180} or {0,20,-20,40,-40,70,-70,110,-110,180} do
-  for _,range in attack and {450,500,400} or far and {1100,1000,900,800} or {600,500,700,400} do
+  for _,range in attack and {450,500,400} or run and {360,310,420} or far and {1100,1000,900,800} or {600,500,700,400} do
    local at=from+CFrame.Angles(0,math.rad(turn),0):VectorToWorldSpace(heading)*range+Vector3.yAxis*20
    local inside=self.flight.boundsCF:PointToObjectSpace(at)
    ball.Position=at
@@ -72,7 +73,7 @@ function Service:placePal(p)
     open=open or at
     local blocked=workspace:Raycast(from,at-from,self.flight.cast)
     -- `hidden` = the spot wanted: behind a building ahead, or (attacking) behind you with a clear shot
-    if far or attack and not blocked or not attack and math.abs(turn)<=40 and blocked then hidden=at;break end
+    if far or (attack or run) and not blocked or not (attack or run) and math.abs(turn)<=40 and blocked then hidden=at;break end
    end
   end
   if hidden or not attack and open and (turn==-40 or math.abs(turn)>40) then break end
@@ -899,7 +900,7 @@ function Service:steer(p,b,dt,now)
  -- slower while you're far from it (Alan 2026-10-21: chasing one took a minute): you close in, then it matches you,
  -- so you catch it by cutting inside its turns (Alan 2026-10-22: 70%/95% made it too easy, no chase).
  local foe=p.pal and self.flight.byId[p.foeOf]
- local catchUp=foe and (foe.body.Position-position).Magnitude>250 and .85 or 1
+ local catchUp=foe and not p.pal.runs and (foe.body.Position-position).Magnitude>250 and .85 or 1
  -- Bots fly at their plane's full top speed like a player (Alan 2026-11-07); skill changes turning, not speed.
  local cruise,lift=p.stats.speed*(p.pal and p.pal.speed*catchUp or 1)*(p.model:GetAttribute("BoostSpeedFactor") or 1),p.model:GetAttribute("Lift")
  if p.model:GetAttribute("Boosting") then lift=math.max(lift,1) end -- boost flies along the nose even with no Lift

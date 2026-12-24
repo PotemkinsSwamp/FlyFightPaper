@@ -3,6 +3,7 @@
 -- faces the stage front, tilts with its swoop, and turns over on its stick when it changes direction. Each hit tears it more (pictures
 -- 0-3); when folded it rips in two, the halves fall away in a burst of scraps and the stick sinks out of sight (the
 -- server brings a fresh one up after the wait). Targets in rows no longer picked tip back whole and sink (`Lowered`);
+-- The Crash Course's paper balloons (`RangeTarget` = "balloon") hang from nothing and burst into scraps with a pop.
 -- the row-picker plates (RangeStage) tip back with a ting while picked (`Down`).
 local RunService = game:GetService("RunService")
 local TweenService = game:GetService("TweenService")
@@ -48,6 +49,26 @@ local function setArt(part, art)
 	end
 end
 
+local BALLOONS = { Color3.fromRGB(226, 66, 52), Color3.fromRGB(255, 196, 44), Color3.fromRGB(64, 132, 222) }
+local function balloon(name)
+	local d = Course.BALLOON * 2
+	local model = Instance.new("Model")
+	local function put(size, frame, color, shape)
+		local part = Instance.new("Part")
+		part.Size, part.CFrame, part.Color, part.Shape, part.Material = size, frame, color, shape or Enum.PartType.Block, Enum.Material.SmoothPlastic
+		part.Anchored, part.CanCollide, part.CanQuery, part.CanTouch, part.CastShadow, part.Parent = true, false, false, false, false, model
+		return part
+	end
+	local color = BALLOONS[(tonumber(name:match("(%d+)$")) or 1) % #BALLOONS + 1]
+	model.PrimaryPart = put(Vector3.one * d, CFrame.new(), color, Enum.PartType.Ball)
+	model.PrimaryPart.CanQuery = true -- (the plane points at what is under the crosshair)
+	put(Vector3.one * d * 0.86, CFrame.new(0, -d * 0.13, 0), color, Enum.PartType.Ball) -- (narrower at the foot)
+	put(Vector3.new(1.8, 3.2, 3.2), CFrame.new(0, -d * 0.58, 0) * CFrame.Angles(0, 0, math.pi / 2), color, Enum.PartType.Cylinder)
+	put(Vector3.one * d * 0.2, CFrame.new(-d * 0.22, d * 0.27, d * 0.27), Color3.new(1, 1, 1), Enum.PartType.Ball).Transparency = 0.35 -- (its shine)
+	put(Vector3.new(16, 0.5, 0.5), CFrame.new(0, -d * 0.58 - 8.6, 0) * CFrame.Angles(0, 0, math.pi / 2), Color3.fromRGB(250, 244, 230), Enum.PartType.Cylinder)
+	return model
+end
+
 function Targets.start()
 	local folder = Instance.new("Folder")
 	folder.Name, folder.Parent = "RangeTargets", workspace
@@ -64,6 +85,12 @@ function Targets.start()
 	local function add(model)
 		local color = model:GetAttribute("RangeTarget")
 		if not color or live[model] then return end
+		if color == "balloon" then
+			local t = { balloon = balloon(model.Name), born = os.clock() }
+			t.balloon.Parent = folder
+			live[model] = t
+			return
+		end
 		local t = { color = color, step = 0, turn = 0, tilt = 0, born = os.clock(), card = card(image(color, "0"), PX.full) }
 		t.stick = Instance.new("Part")
 		t.stick.Name, t.stick.Shape, t.stick.Size = "Stick", Enum.PartType.Cylinder, Vector3.new(STICK, 1.2, 1.2)
@@ -74,6 +101,22 @@ function Targets.start()
 	end
 	local function tearDown(model, t)
 		live[model] = nil
+		if t.balloon then
+			local at = t.balloon.PrimaryPart.CFrame
+			local popped = model:GetAttribute("State") == "DESTROYED" -- (else it was only put away)
+			t.balloon:Destroy()
+			if not popped then return end
+			Audio.play("pop", at.Position)
+			for i = 1, 5 do
+				local scrap = card(Art.scrap, PX.scrap)
+				scrap.Size *= 0.5 + 0.25 * i / 5
+				scrap.CFrame, scrap.CanQuery, scrap.Anchored, scrap.Parent = at * CFrame.Angles(0, i * 1.3, i), false, false, folder
+				scrap.AssemblyLinearVelocity = Vector3.new(math.cos(i * 1.26) * 34, 16 + i * 5, math.sin(i * 1.26) * 34)
+				scrap.AssemblyAngularVelocity = Vector3.new(i, 4 - i, 2)
+				Debris:AddItem(scrap, 1.6)
+			end
+			return
+		end
 		-- Two halves fly apart and fall, scraps burst out, the stick sinks below the row.
 		for _, half in { { key = "HalfBack", px = PX.back, at = Vector3.new(-0.19, 0.12, 0), push = -1 }, { key = "HalfFront", px = PX.front, at = Vector3.new(0.21, -0.05, 0), push = 1 } } do
 			local piece = card(image(t.color, half.key), half.px)
@@ -154,6 +197,12 @@ function Targets.start()
 			end
 			-- On its set path (TrainingCourse.pathOf), as the server judges it.
 			local pose = Course.pathAt(path, workspace:GetServerTimeNow())
+			if t.balloon then -- (it swells into place, and sways)
+				local up = math.min(1, (os.clock() - t.born) / RISE)
+				t.balloon:ScaleTo(math.max(0.05, up))
+				t.balloon:PivotTo(CFrame.new(pose.Position) * CFrame.Angles(0, 0, math.sin(os.clock() * 1.7 + pose.Position.X) * 0.12))
+				continue
+			end
 			-- Its heading on the stage: across (turns it over) and up/down (tilts it).
 			local look = stage:VectorToObjectSpace(pose.LookVector)
 			local facing = look.X >= 0 and 0 or math.pi

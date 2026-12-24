@@ -785,6 +785,7 @@ do
 	local FADED = Color3.fromRGB(91, 137, 211)
 	local PIT = Color3.fromRGB(151, 94, 48)
 
+	-- (HangarWalls.figure: the Crash Course stands him on the runway with three guns.)
 	-- tall is sole to bare crown. Feet on at, facing -Z, his own right is +X.
 	-- Returns the wrench arm and its shoulder frame for any angle up from hanging.
 	function mechanic(parent, at, tall)
@@ -1678,4 +1679,5 @@ function HangarWalls.new(playerGui, api)
 	return self
 end
 
+HangarWalls.figure = mechanic
 return HangarWalls

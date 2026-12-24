@@ -52,6 +52,21 @@ function Board.new(playerGui, actions)
 	table.insert(pieces, button(buttons, "Hangar", Art.strip.blue, "Hangar", 710, 600, 500, 120, 1, actions.hangar))
 	table.insert(pieces, button(buttons, "Settings", Art.strip.green, "Settings", 710, 735, 500, 120, -1, actions.settings))
 	table.insert(pieces, button(buttons, "Tutorial", Art.strip.red, "Training", 715, 870, 490, 120, 0.5, actions.tutorial))
+	-- The Crash Course's tag on Training (Alan 2026-12-24), once its offer was answered no: its chest and two words. The tag starts it.
+	do
+		local tag = Instance.new("TextButton")
+		tag.Name, tag.Text, tag.AutoButtonColor, tag.BackgroundTransparency, tag.Visible = "CrashTag", "", false, 1, false
+		tag.AnchorPoint, tag.Position, tag.Size, tag.Rotation, tag.Parent = Vector2.new(0.5, 0.5), UDim2.fromOffset(1334, 934), UDim2.fromOffset(236, 92), 3, buttons
+		require(script.Parent.TornPaper).dress(tag, "tagGold", 1)
+		require(script.Parent.ChestArtwork).picture(image(tag, "Chest", "", 14, 8, 80, 80), require(Root.Shared.LooksRules).chest(require(Root.Generated.Economy).crash_course.chest))
+		local words = PaperUI.words(tag, "Words", "2 minutes,\n1 chest", 98, 12, 138, 72, 29)
+		words.TextWrapped = true
+		tag.Activated:Connect(actions.crash)
+		Root:WaitForChild("ProfileView").OnClientEvent:Connect(function(profile)
+			local lessons = type(profile) == "table" and profile.lessons
+			tag.Visible = type(lessons) == "table" and lessons.tipCrash == true and not lessons.crash
+		end)
+	end
 	-- Feedback (Alan 2026-12-19: "a small one"): under Training, the size of the strips under the profile card.
 	local feedback = button(buttons, "Feedback", Art.strip.blue, "Feedback", 853, 1003, 214, 69, -1, actions.feedback, 34)
 	table.insert(pieces, feedback)

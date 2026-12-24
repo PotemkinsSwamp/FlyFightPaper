@@ -23,6 +23,10 @@ return JSONTypes.map({
     ["completion_paper"] = 45,
     ["completion_xp"] = 120,
     ["control_personal_points_max_per_match"] = 1920,
+    ["crash_course"] = JSONTypes.map({
+        ["_comment"] = "The Crash Course's prize (Alan 2026-12-24, docs/plan/FLIGHT-SCHOOL-AND-COMFORT-PLAN.md): once per player, for finishing it (ProfileService crashChest). CrashOffer shows this chest's real Robux price as its worth.",
+        ["chest"] = "sticker",
+    }),
     ["currency_rounding"] = "sum exact internal milli-units, floor credited integer, retain residual",
     ["daily_gift"] = JSONTypes.map({
         ["_comment"] = "docs/plan/DAILY-GIFT-PLAN.md (Alan 2026-12-01): one gift a day (the player's own calendar day), counted by showing up; 28 days that climb, then round from loop_from_day. The first grace_days missed in a row cost nothing, the streak goes on (Alan 2026-12-23); each one after them asks to be saved (free every free_save_days, else save_robux_per_day each, up to max_saved_days); a miss not saved moves the row back back_days (never below day 1). The ladder row used is the last one whose rank is at most the player's prestige.",
