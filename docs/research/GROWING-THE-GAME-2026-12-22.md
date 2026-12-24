@@ -116,6 +116,45 @@ Alan: "people are feeling like there's a lack of content ... should we just rele
   both built; read again at about 100 newcomers. If many then finish and still don't play on or return, more content (Update 1, maps) is the answer. Coming back the next day is the second weak spot.
 - **Not known:** who asked for more maps, and whether they were paid testers.
 
+## What makes them leave, and what to try if shorter matches don't work (2026-12-24)
+Alan: "What is it about our game that makes people not want to stay? ... maybe we should look at other shooters." Newcomers' first matches on versions 2428 to 2448 (381 people, paid testers among them; "2441 on" is 290
+of them). Compared at the same moment, so a long stay can't flatter a group. Who goes together with what is measured; **what causes what is not proven.**
+
+| Still there at 2 minutes: did they stay 2 more? | Yes | No |
+|---|---|---|
+| Had taken a plane down | 66% of 123 | 65% of 129 |
+| Had crashed | **58% of 140** | 75% of 112 |
+| The same, phones only | **49% of 83** | 73% of 62 |
+| Had another real person in the match | **92% of 25** | 63% of 227 |
+
+- **Winning fights is not what keeps them.** It no longer makes any difference; the older hint on the [beginner wins plan](../plan/BEGINNER-WINS-PLAN.md) is gone with more people.
+- **Our room beats them, not the other planes.** 2441 on: 69% of the times they went down was a crash, 13% a gun, 15% a ram. Two crashes in three, nobody was shooting them. For 58% of them the first bad thing that happens
+  is a crash. For 121 of the 229 who left early the last thing that happened was a crash. Within 20 seconds of a crash 14% are gone (a ram 17%, a gun 11%); of a takedown, 3%.
+- **Crashes went up again after the easier aim (2441):** 1.00 a minute of flying before the forgiving walls, 0.45 after, 0.74 on 2441, 0.65 on 2448. Other things changed too, so a suspicion only: a player whose aim is helped looks at the plane, not the wall.
+- **They are alone, and needn't be.** 28 of 381 had a real person with them, mostly pairs who left seconds apart, so probably friends, who stay longer anyway. On 2448, 132 of 167 played while another newcomer was playing in another room.
+  Beginners flying together is agreed (step 5 of the beginner wins plan) and **not built**.
+- **A third of the match is not flying** (desk 24%, down 4%, taking off 4%).
+
+**The market (measured, Roblox's own counts, 2026-12-24 early morning Eastern):**
+
+| Shooters on foot | Online | Dogfights | Online |
+|---|---:|---|---:|
+| RIVALS | 194,013 | Tiny Skies | 1,216 |
+| Voxel Wars (made 2026-10-28) | 33,417 | Plane Duels | 634 |
+| One Tap | 19,182 | Afterburn | 352 |
+| Hypershot | 15,407 | Wings Fight | 173 |
+| Tiny Snipers (made 2026-09-25) | 3,851 | | |
+
+- **Dogfights are a small crowd on Roblox:** these four together, about 2,400. Wings Fight had about 5,400 on 29 November; a pass, events, a boss and 97% likes did not hold it.
+- **What the shooters' own pages sell** (read, not played): small rooms of 8 to 20, one or two shots to win, free-for-all or short rounds, duels with friends. On foot you can stop, think and hide, and **a wall saves you. In ours you can't stop, and the wall is what kills you** (opinion on why it matters; the crashes are measured).
+- **The giant room works for others:** Tiny Snipers is toy-size snipers on foot in giant rooms.
+
+**The order Claude proposes (not agreed yet), one at a time, each read at about 100 newcomers:**
+1. The 3-minute matches and the one lit thing (built; Alan publishes).
+2. **Help near walls for new players:** the plane helps turn away before it hits, and the help fades with skill like the aim help. Crashing stays real. New; needs his yes.
+3. **Beginners fly together** (agreed, the biggest job of these).
+4. If they then finish matches and still don't come back the next day (similar games: about 1 in 10 do; ours: 2 of 164 so far), content or the idea itself is the problem. Decide that before Update 1 or more ad money.
+
 ## Rules checked the same evening
 - **No prize draws for gift cards or Robux** promoted in the game or group, and no outside links except in Social Links
   ([Community Standards](https://about.roblox.com/community-standards), "Contests & Sweepstakes" and "Directing Users Off-Platform").
