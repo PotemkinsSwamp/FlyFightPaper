@@ -15,6 +15,12 @@
 - **Never in this repo and never in `FlyFightPaper-WORKING.rbxlx`:** the script holds the campaign's private key, and both go to GitHub. So a place rebuilt from the repo does not have it.
 - Allow HTTP Requests was already on in the public place.
 
+## The second campaign (2026-12-24, 17:00): nothing to swap
+- Alan bought 200 more sessions; Earnaldo made it a new campaign and its page says the script is missing. He asked for the old script to be replaced with the new download, `EarnaldoTracker (2).rbxmx`.
+- **Not replaced: it is the same script.** Same key, same campaign number inside; the only real difference is that the new file tracks **every** player (the page's "Full Studio Pulse" choice). The installed one is the "Playtesters Only" version, which is what he decided.
+- **The page says "missing" because the script has never been published.** It waits for the game to report. After a publish it needs one join, then **the campaign starts by itself**.
+- **Players by country: no such setting** on the dashboard, its Tools tab or the first page of a new order (read 2026-12-24; the paid extras on the order's second page were not opened). Left to try: asking their team (Tools > Message our team), before the publish starts the sessions.
+
 ## Checked
 Both scripts are byte for byte the file's. One muted Play: about 45 seconds, no errors, no warning about the key or the connection, and the player there, not a tester, got nothing on their device. **Not shown yet:** a real tester
 being counted. Earnaldo's page still said "Add the tracker" after the Studio test; look again after the publish.
