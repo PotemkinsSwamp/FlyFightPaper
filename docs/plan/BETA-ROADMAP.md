@@ -175,6 +175,7 @@ the last ones took (the beginner bots 40 minutes, his three notes of 2026-12-22 
 | 16 | Paper bites (36d): built 2026-12-24, big skins and desk repair too | done | after |
 | 17 | Two real players ramming (35) | large; needs two people | after |
 | 18 | The Dragon again (35) | large | after |
+| 19 | Earnaldo's tracker, paid testers only ([how](../decisions/2026-12-24-earnaldo-tracker-testers-only.md)) | about 30 min, then one tester live; the key and the HTTP switch are Alan's | after |
 
 **Beside the list, not game work: the page video** (agreed 2026-12-23, [plan](../research/ROBLOX-ADS-2026-12-22.md#a-gameplay-video-yes-one-plain-one-and-it-shouldnt-hold-up-the-launch)). Right after tonight's publish: his two or three matches in Studio, a rough draft for his look, then the upload on his go.
 
