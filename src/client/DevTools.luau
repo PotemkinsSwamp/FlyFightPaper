@@ -165,6 +165,11 @@ function DevTools.menu(initialCategory)
 				function() player:SetAttribute("DevRangeCombo", not player:GetAttribute("DevRangeCombo") or nil) end, studio = true },
 		} },
 		{ "Marks and bonuses", {
+			-- Every plane torn as if it had lost that many tenths of its health (PaperBites); off again after nine.
+			{ function() return "Tear every plane: " .. (Root:GetAttribute("DevTorn") or "off") end, function()
+				local n = (Root:GetAttribute("DevTorn") or 0) + 1
+				Root:SetAttribute("DevTorn", if n > 9 then nil else n)
+			end, studio = true },
 			-- The marks and bonuses without earning them (Alan 2026-12-16: "a pain ... to wait for a plane to shoot you down
 			-- that many times"). The marks are real: folding the wanted bot pays, the rival's count goes on from there.
 			{ "Rival folds you (fold cam)", function() round("devFoldMe", "rival") end, close = true, test = true },
@@ -297,6 +302,8 @@ function DevTools.menu(initialCategory)
 			end, studio = true },
 		} },
 		{ "Sound", {
+			-- What landing a hit sounds like (HitFeel): the next of three sets, then the old ping; six hits on a plane getting weaker.
+			{ function() return "Hit sound: " .. require(script.Parent.HitFeel).name() end, function() require(script.Parent.HitFeel).try() end },
 			-- A booster's sound on a loop with a slider for how loud it is (Alan 2026-12-07); press again to close.
 			{ "Booster loudness", function() loudness() end, close = true },
 			-- How much lower every Mythical's shot plays on medium and heavy guns (x1 = same as a light gun), a step a

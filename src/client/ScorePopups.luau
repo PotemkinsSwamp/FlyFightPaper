@@ -45,7 +45,7 @@ local MAX_ROWS = 5 -- the oldest line slides up and away when a 6th comes, so th
 
 local ScreenFit = require(script.Parent.ScreenFit)
 local Audio = require(script.Parent.Audio)
-local ScorePopups = { chain = 1 } -- chain: the open chain's step (CombatEffects pitches the hit ping by it)
+local ScorePopups = {}
 -- Everything sits to the right of the aim point, in view but out of the line of sight (Alan 2026-12-08).
 local SIDE = 230 -- px at 1080p right of the screen's centre
 
@@ -153,7 +153,7 @@ function ScorePopups.start()
 	local function finish(l)
 		if not l or l.ending then return end
 		l.ending = true
-		if list == l then list = nil; ScorePopups.chain = 1 end
+		if list == l then list = nil end
 		counter.Visible = false
 		if l.serial == 1 then -- a lone fold with no bonuses: its line just goes up to the score
 			flyToScore(l.rows[1].label); l.frame:Destroy(); return
@@ -203,7 +203,6 @@ function ScorePopups.start()
 			list = { frame = frame, rows = {}, total = 0, serial = 0 }
 		end
 		list.count, list.lastAt = count, os.clock()
-		ScorePopups.chain = count
 		addRow(event.points, WORDS.fold[1], WORDS.fold[2])
 		if count >= 2 then
 			slam(count)

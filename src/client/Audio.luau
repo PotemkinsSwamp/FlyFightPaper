@@ -65,7 +65,21 @@ local definitions={
  lock={12221990,1.3,.5},lockbeep={12221990,1.8,.25},incoming={12221990,.8,.5},empty={"action_falling.ogg",1.4,.15},
  fan={9114185133,1.2,.15,1},land={9113563828,1,.5,.6},service={"volume_slider.ogg",1.9,.2},
  death={9125723704,1.1,.6,1},hit={"volume_slider.ogg",2.2,.35},kill={"impact_explosion_03.mp3",2.4,.3},start={105176025193207,1,.35,3},finish={9117261163,1,.4,.8},purchase={1169806635,1,.4,.8},
- -- The hit ping: deepened from 3 to 2.2 (Alan 2026-12-08) so it can climb with the combo chain (CombatEffects).
+ -- (hit: the ping before 2026-12-24, kept only as the Dev button's fourth choice.)
+ -- A shot landing in paper, a short tear and the long rip of a bite: three sets for Alan's ear (HitFeel). Pro Sound Effects, licensed for
+ -- Roblox: "Paper Impact" 10, 8, 7, 5 and 1, "Paper Tear Fast Harsh Rip", "Sleeve Rip 3", "Cloth Rip Zippy 1"; "Tissue Paper Impact" 9 and 1,
+ -- "Newspaper Wadding Into A Ball" 1 and 6, "Plastic Sheet Impacts Rips Paper Tears" 1 to 3, "Paper Bag Rips 15"; "Cardboard Box" 8 and 11,
+ -- "Canvas Rip 2". Starts and loudness from each one's measured peak, so they come out alike
+ -- ("Cloth Rip Zippy 1" and "Plastic Sheet ... 1" are not measured: Claude's guess).
+ crisp_land1={9117225875,1,.46,.22,start=.18},crisp_land2={9117225552,1,.57,.22,start=.18},crisp_land3={9117225438,1,.55,.22,start=.18},crisp_land4={9117225224,1,.45,.22,start=.2},
+ crisp_tear1={9125724621,1.1,.5,.3,start=.08,soft={0,.04}},crisp_tear2={9119194497,1,.4,.3,start=.08,soft={0,.04}},crisp_tear3={9113836444,1,.75,.3,soft={0,.04}},
+ crisp_rip={9125724939,1,.65,.75,start=.21,soft={0,.15}},
+ crunch_land1={9120080336,1,.52,.22,start=.05},crunch_land2={9120079536,1,.54,.22,start=.28},crunch_land3={9117087210,1,.48,.25,start=.03},crunch_land4={9117087578,1,.65,.25,start=.1},
+ crunch_tear1={9117624545,1,.55,.3,soft={0,.04}},crunch_tear2={9117624703,1,.55,.3,soft={0,.04}},crunch_tear3={9117203557,1,.4,.3,start=.33,soft={0,.04}},
+ crunch_rip={9117203557,.95,.58,.6,start=.33,soft={0,.15}},
+ card_land1={9113720101,1.1,.54,.22},card_land2={9113720183,1.1,.64,.22},card_land3={9117224751,1,.62,.22,start=.19},
+ card_tear1={9113716572,1,.42,.3,start=.05,soft={0,.04}},card_tear2={9117624452,1,.7,.3,start=.11,soft={0,.04}},card_tear3={9117624545,.85,.55,.3,soft={0,.04}},
+ card_rip={9125724895,.9,.8,.65,start=.17,soft={0,.15}},
  -- The tutorial's ding (a hoop, a finished step): the coin sound, soft (Alan: 30% quieter, the same ding every time).
  ding={1169806635,1,.28,.8},
  softDing={1169806635,1,.22,.8}, -- the Hangar Tour's: 20% quieter (Alan 2026-10-21)
@@ -276,8 +290,8 @@ function Audio.shot(weapon,plane,position,reach)
  if sound then sound.Volume*=Audio.loud[Class[weapon]] or 1 end
  return sound
 end
--- `speed` (optional): plays it that much slower and lower, for as much of the recording.
-function Audio.play(name,position,reach,group,speed)
+-- `speed` (optional): plays it that much slower and lower, for as much of the recording. `length`: that many seconds of it instead.
+function Audio.play(name,position,reach,group,speed,length)
  local definition=definitions[name];if not definition then return end
  if definition.after then task.delay(definition.after[2],Audio.play,definition.after[1],position,reach) end
  -- A player is reused only for the recording it last played, so it is loaded and starts at once. Given another
@@ -300,7 +314,7 @@ function Audio.play(name,position,reach,group,speed)
  sound.SoundGroup=position and match or world -- (a pooled player may have played the other kind last)
  if sound.SoundId~=recording then sound.SoundId=recording end
  speed=speed or 1
- local seconds=(definition[4] or .22)/speed
+ local seconds=(length or definition[4] or .22)/speed
  sound.PlaybackSpeed=definition[2]*speed;sound.Volume=definition[3]*(Root:GetAttribute("SoundVolume") or 1)
  local token={group=group};busy[sound]=token;sound:Play()
  local function stop()

@@ -241,9 +241,13 @@ function SettingsScreen.new(playerGui, api)
 			keyTabs[waiting].Label.Text = "Not that key" -- (it has another job: a letter, Shift, Ctrl, Alt or Space)
 		end
 	end)
+	local buzz = touchOnly:Clone() -- (on the Sound page)
+	buzz:ClearAllChildren()
+	buzz.Name, buzz.Parent = "Buzz", pages[2]
+	tickRow(buzz, "vibration", "Vibration", BY + 840) -- a tap when your shots land (HitFeel)
 	refresh.device = function()
 		local touch = Touch.active()
-		touchOnly.Visible, pcOnly.Visible = touch, not touch
+		touchOnly.Visible, pcOnly.Visible, buzz.Visible = touch, not touch, touch
 		steer.Text = touch and "Steering speed" or "Mouse sensitivity"
 	end
 	Input:GetPropertyChangedSignal("PreferredInput"):Connect(refresh.device) -- (a touch laptop switching mid-screen)
@@ -357,6 +361,7 @@ function SettingsScreen.new(playerGui, api)
 		settings.speedMatch = settings.speedMatch ~= false
 		settings.aimGuide = settings.aimGuide ~= false
 		settings.stayUpright = settings.stayUpright ~= false
+		settings.vibration = settings.vibration ~= false
 		settings.launchThrow = settings.launchThrow ~= false
 		settings.reactMenu = settings.reactMenu ~= false
 		settings.enemyVoice = settings.enemyVoice ~= false

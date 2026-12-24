@@ -108,8 +108,7 @@ running out over the 6 s. When the chain ends (6 s pass or you are folded) the l
 money-counting machine's whirr (volume .2, Alan's pick) while the music dips, and the total flies up to the score. A lone fold just flies up.
 Assists, zone, targets and props keep quick floating pop-ups, also to the right. Sounds: Pro Sound Effects "Boxing
 Hits 5" (slam); the counter is a member's upload (the licensed library has no counting machine; Alan decides before
-publishing). The hit marker ping is deeper and climbs two half steps per chain step, up to an octave
-(`CombatEffects`). Studio only: Dev > Match > Range combos makes the Hangar Range's folds act out what the server would
+publishing). Studio only: Dev > Match > Range combos makes the Hangar Range's folds act out what the server would
 pay, streak included (counted since it was turned on; the Range pays no points). Only folds are steps; leaving the
 match or being folded ends the chain (`MatchService`).
 

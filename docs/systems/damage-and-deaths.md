@@ -14,6 +14,17 @@ mostly pass through each other again. Next: the [plane into plane plan](../plan/
 that about nine in ten collisions show air between the planes on the player's screen. Step 2, a player against bots, is built
 and passes the same flights (2026-12-22); it is off in the public game and waits for Alan to fly it. Two players: step 3.
 
+## Paper bites
+**Built 2026-12-24, not published; seen in Studio's editor on a standing plane, not yet in a real match or on a phone.** For every tenth of health a plane loses, a bite comes out of its paper
+and that same scrap, printed like the plane, flutters off ([Alan's rules](../plan/HITS-AND-UPRIGHT-PLAN.md#1-hits)). `PaperBites` on each screen; the sums are in `PaperCut`.
+- **13 spots, 9 go:** each wing's front, two at its back and the tip; one through the middle; each side of the nose; two on the tail. Shuffled by the plane's name and `Life`, so every screen sees the same
+  tears and no life repeats. Sizes keep a wing from being cut through; a sliver left hanging on nothing goes too.
+- **How:** the piece's own mesh is read once, the ragged hole is cut through it, and the piece wears the cut mesh in the same place and size, skin and all. The white rim and the paper's white inside are a second part, `TornEdge`.
+- **Looks only.** Hits and crashes use the plane's `Colliders`, which never change.
+- **Repaired or a new life:** the whole mesh goes back on. Only planes within 500 studs of the camera are cut, one plane at a time, a bite a frame; it shows about 0.25 to 0.5 s after the hit in Studio.
+- **Not yet:** the 16 big skins (their own hulls). A mesh that can't be read stays whole.
+- **To see it:** Studio, Dev > Marks and bonuses > "Tear every plane": a tenth more each press.
+
 ## Rules
 - **Scrape or crash by angle** ([decision](../decisions/2026-10-18-scrapes-wobble.md)): touching a building, the
   room or the train's side at under 25 degrees between the flight path and the surface (`combat.collision_crash_angle_deg`)
@@ -81,6 +92,8 @@ to human figures. Respawn delay starts at four seconds (a player watching the [f
 | `tools/hit_shapes.lua` | Run in Studio in Edit after adding a plane piece, weapon or shape skin: builds the exact hit shapes once and saves them in the place (`ServerStorage.PlaneHitShapes`), so servers don't build them |
 | `tests/unit/HitShapes.spec.luau` | Plane hits: starting inside, hitting from outside, missing above. The Propeller Booster on all six bodies: at its measured spot, resting at 45 degrees, strap in the plane's colours, seven hit shapes (no spare band). The Balloon Booster on all six bodies: seven pieces fitted (no limp balloon), its planned size on the starter, strap in the plane's colours, six hit shapes (shots pass the balloon) |
 | `src/client/PlaneRams.luau` | Plane into plane on the player's own screen, against bots, while `ScreenRams` is on: finds the touch, crumples at once, tells the server |
+| `src/client/PaperBites.luau` | The bites: watches every plane's health, cuts its pieces, lets the scraps fall |
+| `src/shared/PaperCut.luau` | The cutting sums (`tests/unit/PaperCut.spec.luau`) |
 | `src/client/PlaneDeaths.luau` | Paper ball and shred death visuals; the Noob Blade's rider breaks into his six pieces, which fall as the ball does ([plan](../plan/BETA-TESTER-REWARD-PLAN.md)) |
 
 ## Tuning numbers

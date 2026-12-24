@@ -1,6 +1,6 @@
 # Hits you can feel, and planes that right themselves
 
-**Status:** talked through with Alan and put on the [backlog](BETA-ROADMAP.md) (item 36) at his word, 2026-12-22. **Built 2026-12-23, not published:** staying upright (2), the two buttons, the new preset guns and the how-to-fly lines (3). The presets pop-up and the painted presets too (2026-12-23, after live version 2441). **Not built:** the hit (1).
+**Status:** talked through with Alan and put on the [backlog](BETA-ROADMAP.md) (item 36) at his word, 2026-12-22. **Built 2026-12-23, not published:** staying upright (2), the two buttons, the new preset guns and the how-to-fly lines (3). The presets pop-up and the painted presets too (2026-12-23, after live version 2441). **The hit (1): built as a sample 2026-12-24, not published;** waits for Alan's ear and eye.
 **Where it came from:** a paid tester wrote "add more strong sound effects of firing and a little bit of stable flying". Alan had also played
 Real Plane Damage: "you could feel the plane breaking apart as you were shooting it ... I think that's what we're missing, a little bit of that."
 Only its hit feedback is the example; its crashing is not ([ruling](../decisions/2026-12-22-crashes-stay-as-they-are.md)).
@@ -15,6 +15,12 @@ Only its hit feedback is the example; its crashing is not ([ruling](../decisions
   a phone's thumb seldom lets go. How often it happens is not recorded.
 
 ## 1. Hits
+**Built 2026-12-24** (Alan: "make it more like those destroying games that people like"; [how it works](../systems/damage-and-deaths.md#paper-bites), [the sound](../systems/sound-and-effects.md)). Different from the proposal below:
+- **No uploads and no jigsaw:** the game cuts each plane's own pieces while it runs, so all 10 bodies, noses, wings and tails and all 28 painted skins tear already, not only the starter.
+- **The 16 big skins don't tear yet:** their hulls are single shapes that need their own work. They keep the scraps and smoke.
+- **The landing goes by the gun's weight** (light higher, heavy lower), not one for each weapon yet: first he picks among three sets by ear.
+- **[What it looks like](../../.planning/hit-feedback/torn-planes-2026-12-24.jpg)** (front row: a starter with 3, 6 and 9 bites, a Fighter with 9; behind: 7 to 9 on the bigger ones).
+
 **Agreed**
 - **Every hit sounds like that weapon's own shot landing, then paper tearing** (Alan: "what we should be hearing is the projectile and then the tearing of the paper every time they hit ...
   like they're getting closer to destroying it"; "it didn't sound like some made up sound ... a random beep. It sounded like the object"). It replaces the click, and with it the ping that climbs with the combo.

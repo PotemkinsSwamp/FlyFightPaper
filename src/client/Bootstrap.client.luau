@@ -104,6 +104,7 @@ require(script.Parent.MatchNotices).start();require(script.Parent.Reactions).sta
 require(script.Parent.FirstFold).start();require(script.Parent.PaperNote).start()
 require(script.Parent.PlaneLooks).start()
 require(script.Parent.PlaneTrails).start()
+local PaperBites=require(script.Parent.PaperBites);PaperBites.onBite=require(script.Parent.HitFeel).bite;PaperBites.start() -- planes tear as they are shot
 require(script.Parent.LightMode).start() -- the plainer room and far planes for slow devices (off by default)
 local Flight = require(script.Parent.FlightController)
 local Camera = require(script.Parent.ChaseCamera)

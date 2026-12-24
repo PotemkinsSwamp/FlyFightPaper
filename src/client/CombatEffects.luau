@@ -12,7 +12,7 @@ local Lines=require(Root.Shared.Lines)
 local NameLine=require(script.Parent.NameLine)
 local PaperUI=require(script.Parent.PaperUI)
 local Audio=require(script.Parent.Audio)
-local ScorePopups=require(script.Parent.ScorePopups)
+local HitFeel=require(script.Parent.HitFeel)
 local Motion=require(script.Parent.WeaponMotion)
 local FireShot=require(script.Parent.FireShot)
 local MythicalMotion=require(script.Parent.MythicalMotion)
@@ -181,20 +181,24 @@ function Effects.start(getPlane)
   Tween:Create(bar,TweenInfo.new(.9),{BackgroundTransparency=1}):Play()
   game:GetService("Debris"):AddItem(bar,1)
  end
- -- Hit marker: a white X on the nose dot for each confirmed hit; a bigger red X for a kill.
+ -- Hit marker: a red X that snaps in round the nose dot for each confirmed hit (Alan 2026-12-22, of Real Plane Damage's: it "flashed
+ -- red on every hit"; white before); a takedown's is bigger, thicker and edged in white.
  local function marker(gui,kill)
   local nose=gui:FindFirstChild("NoseDot");local x=gui:FindFirstChild("HitMarker")
   if not x then
    x=Instance.new("Frame");x.Name="HitMarker";x.AnchorPoint=Vector2.new(.5,.5);x.BackgroundTransparency=1;x.Parent=gui
    for i,angle in ipairs({45,-45}) do
     local bar=Instance.new("Frame");bar.Name="Bar"..i;bar.AnchorPoint=Vector2.new(.5,.5);bar.Position=UDim2.fromScale(.5,.5)
-    bar.Size=UDim2.new(1,0,0,3);bar.Rotation=angle;bar.BorderSizePixel=0;bar.Parent=x
+    bar.Rotation=angle;bar.BorderSizePixel=0
+    local edge=Instance.new("UIStroke");edge.Color=Color3.new(1,1,1);edge.Thickness=2;edge.Parent=bar;bar.Parent=x
    end
   end
-  x.Position=nose and nose.Position or UDim2.fromScale(.5,.5);x.Size=UDim2.fromOffset(kill and 40 or 22,kill and 40 or 22)
+  x.Position=nose and nose.Position or UDim2.fromScale(.5,.5);local wide=kill and 46 or 26
+  x.Size=UDim2.fromOffset(wide*1.6,wide*1.6);Tween:Create(x,TweenInfo.new(.07,Enum.EasingStyle.Quad,Enum.EasingDirection.Out),{Size=UDim2.fromOffset(wide,wide)}):Play()
   for _,bar in ipairs(x:GetChildren()) do
-   bar.BackgroundColor3=kill and Color3.fromRGB(255,80,70) or Color3.new(1,1,1);bar.BackgroundTransparency=0
-   Tween:Create(bar,TweenInfo.new(kill and .5 or .18),{BackgroundTransparency=1}):Play()
+   local fade=TweenInfo.new(kill and .6 or .24,Enum.EasingStyle.Quad,Enum.EasingDirection.In)
+   bar.Size=UDim2.new(1,0,0,kill and 7 or 4);bar.BackgroundColor3=Color3.fromRGB(235,40,35);bar.BackgroundTransparency=0;bar.UIStroke.Transparency=kill and 0 or 1
+   Tween:Create(bar,fade,{BackgroundTransparency=1}):Play();if kill then Tween:Create(bar.UIStroke,fade,{Transparency=1}):Play() end
   end
  end
  local function notify(event)
@@ -208,9 +212,9 @@ function Effects.start(getPlane)
   end
   local gui=Players.LocalPlayer.PlayerGui:FindFirstChild("FlightHUD");if not gui then return end
   if event.kind=="hit" and event.owner==myId then
-   -- The hit ping climbs with the combo chain (Alan 2026-12-08): two half steps higher for each step past the first,
-   -- up to an octave; deepened in Audio so it has room to climb.
-   marker(gui,false);local ping=Audio.play("hit");if ping then ping.PlaybackSpeed*=2^(math.min(ScorePopups.chain-1,6)*2/12) end
+   -- (the shot landing, then the paper tearing: HitFeel, in place of the ping that climbed with the combo)
+   local target=workspace.Planes:FindFirstChild(event.target)
+   marker(gui,false);HitFeel.hit(target,event.weapon,target and (target:GetAttribute("Health") or 0)/math.max(1,target:GetAttribute("MaxHealth") or 1) or 1)
   elseif event.kind=="hit" and event.target==myId then
    incoming(gui,event.owner)
   elseif event.kind=="wanted" then

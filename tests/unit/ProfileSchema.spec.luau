@@ -279,7 +279,7 @@ function Spec.run()
 		end
 	end)
 	test("staying upright and auto-fire: not in a new save (on, and off), then only true or false",function()
-		for _,key in ipairs({"stayUpright","autoShoot"}) do
+		for _,key in ipairs({"stayUpright","autoShoot","vibration"}) do
 			local p=fresh(); assert(p.settings[key]==nil and Schema.validate(p,catalog))
 			for _,value in {true,false} do p.settings[key]=value; assert(Schema.validate(p,catalog)) end
 			p.settings[key]="on"; assert(not Schema.validate(p,catalog))

@@ -122,9 +122,10 @@ function Menu.start()
  -- clipboard, or the pause clipboard over the Hangar).
  local settingsScreen=SettingsScreen.new(gui.Parent,{
   save=function(settings)
-   -- The two newest settings are saved only when they aren't the usual, so a server of the version before can still read the save.
+   -- The newest settings are saved only when they aren't the usual, so a server of the version before can still read the save.
    local kept=table.clone(settings)
    if kept.stayUpright then kept.stayUpright=nil end
+   if kept.vibration then kept.vibration=nil end
    if not kept.autoShoot then kept.autoShoot=nil end
    action:FireServer("settings",kept);Options.apply(settings)
   end,
