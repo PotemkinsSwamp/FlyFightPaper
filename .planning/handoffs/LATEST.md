@@ -20,8 +20,8 @@ Previous (marketing): [TikTok and Moments read, creators picked](handoff-2026-12
 
 [First Fold trails saved](handoff-2026-12-09-1629-trails-lane-first-fold-saved.md). Cloud version 1623 includes Dragon gold and ash, unpublished. Next check ordinary equipment with two players.
 
-★ START HERE (beta): Speed effects (air lines, widening view) are back for everybody, the brand-new-player test has a 3-minute clock, and Alan's five wishes after the Crash Course are built; in both Studio windows, not published. Next: a short note on bots that decide by health whether to ram, for his yes ([handoff](handoff-2026-12-24-1729-beta-lane-speed-effects-back-bots-ramming-noted.md)).
-Previous (beta): [handoff](handoff-2026-12-24-1706-beta-lane-hangar-sign-auto-graphics-pipe-gun-steps.md)
+★ START HERE (beta): The lessons' pipe is a gentle nudge now (the hand always wins), speed effects are back, the brand-new-player test has a 3-minute clock; in both Studio windows, not published. Next: a short note on bots that decide by health whether to ram, for his yes ([handoff](handoff-2026-12-24-1743-beta-lane-lesson-pipe-is-a-nudge.md)).
+Previous (beta): [handoff](handoff-2026-12-24-1729-beta-lane-speed-effects-back-bots-ramming-noted.md)
 
 
 
