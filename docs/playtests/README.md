@@ -3,6 +3,7 @@
 One note per time Alan played the game, newest first: what he said, and what changed because of it. Alan's word is
 final on these.
 
+- [2026-12-24 What 42 paid testers wrote: steering is the largest complaint, half of those who want more ask for what the game has](2026-12-24-42-paid-testers.md)
 - [2026-12-23 The six builds: phone aim way too strong, a blank hangar, half the room missing on middle graphics](2026-12-23-the-six-builds-in-studio-and-on-a-phone.md)
 - [2026-12-22 Ramming bots in Studio: test it online instead, choppy while Claude's test ran, bots almost impossible to ram](2026-12-22-ramming-bots-in-studio.md)
 - [2026-12-22 The Steam game with Update 1: the boost felt late, no music, shots nobody could see, a frozen change of maps; all four mended](2026-12-22-steam-boost-music-shots-and-the-freeze.md)

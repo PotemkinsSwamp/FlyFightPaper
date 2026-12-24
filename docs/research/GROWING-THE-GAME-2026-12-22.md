@@ -114,7 +114,7 @@ Alan: "people are feeling like there's a lack of content ... should we just rele
 - **7 in 10 who finish a match play again.** They are the keenest, so shorter matches won't keep the same share.
 - **Claude's advice, waiting for his yes:** first publish the [3-minute beginner matches](../decisions/2026-12-24-shorter-matches-and-the-cursor.md) and the [one lit thing](../decisions/2026-12-24-one-lit-thing.md),
   both built; read again at about 100 newcomers. If many then finish and still don't play on or return, more content (Update 1, maps) is the answer. Coming back the next day is the second weak spot.
-- **Not known:** who asked for more maps, and whether they were paid testers.
+- **Who asks for more maps:** 2 of 42 paid testers did ([what they wrote](../playtests/2026-12-24-42-paid-testers.md)); steering is their largest complaint.
 - **Corrected the same morning: the longest players are probably the paid ones.** Earnaldo's page says 36 paid sessions of 25 minutes were delivered. Since that campaign began, 34 of 431 people spent 20 minutes or more here from first match to last. The numbers fit so well that
   ordinary players may almost never stay 20 minutes, and "7 in 10 play again" is too rosy. A match of numbers, not proof: our records can't tell who is paid.
 
