@@ -102,7 +102,7 @@ local function checkList(list, tiers, owned)
 			local target = if daily then tier else "easy"
 			if mission.feat == "one_match" then
 				assert(table.find({"folds", "assists", "damage", "paper", "boosts", "targets"}, mission.action))
-				local factors = {easy = 0.75, medium = 1, hard = 1.25}
+				local factors = {easy = 0.55, medium = 0.75, hard = 0.95}
 				assert(mission.threshold == roundCount(Config.average[mission.action] * factors[target]))
 			elseif mission.feat == "best_life" then
 				assert(mission.action == "best_life" and target ~= "medium")

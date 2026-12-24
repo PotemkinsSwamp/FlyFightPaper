@@ -7,6 +7,9 @@ Players.CharacterAutoLoads = false
 -- own copy of this attribute (a client's change to it never reaches the server).
 local ServiceRules = require(ReplicatedStorage:WaitForChild("FlyFightPaper").Shared.ServiceRules)
 local function markDev(player)
+ -- Roblox's Shift Lock, a setting some players have on, answers to our Boost key: every press swapped the arrow for a
+ -- small aiming ring, or back (a player's report 2026-12-24: "his cursor randomly didn't appear" in the menu).
+ player.DevEnableMouseLock = false
  player:SetAttribute("Dev", ServiceRules.devAllowed(player.UserId, game:GetService("RunService"):IsStudio(), game.CreatorType.Name, game.CreatorId))
 end
 Players.PlayerAdded:Connect(markDev)

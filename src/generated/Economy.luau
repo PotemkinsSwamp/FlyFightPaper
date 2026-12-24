@@ -18,7 +18,7 @@ return JSONTypes.map({
         ["_comment"] = "Come-back notes (Alan 2026-12-07, docs/plan/COMEBACK-REMINDERS-PLAN.md): the Creator Dashboard notification string's id (DailyGift: 'Your day {day} gift is waiting: {prize}. Join to open it!'). Empty = off.",
         ["message_id"] = "2e39c8be-5c9a-4b42-ae6c-ce37a224fbd4",
     }),
-    ["completion_min_active_seconds"] = 120,
+    ["completion_min_active_share"] = 0.25,
     ["completion_min_qualifying_events"] = 3,
     ["completion_paper"] = 45,
     ["completion_xp"] = 120,
@@ -348,7 +348,7 @@ return JSONTypes.map({
         ["expected_win_fraction"] = 0.5,
         ["optional_refold_every_matches"] = 3,
         ["paper_targets"] = 2,
-        ["seconds_including_intermission"] = 510,
+        ["seconds_including_intermission"] = 390,
     }),
     ["schema_version"] = 1,
     ["starter_pack"] = JSONTypes.map({

@@ -463,9 +463,11 @@
       "ball_seconds": 1, "bot_claps": 0.5, "bot_throws": 0.33, "bot_throws_back": 0.5, "bot_from_seconds": 6.8, "bot_to_seconds": 15.5
     },
     "_comment": "Airspace Control moves every 90 seconds among these fixed cylinders, with a 15-second warning and no consecutive repeats. The Ceiling zone is wide and flat. Zone positions and sizes are a first pass, tuned in playtest (Alan 2026-10-14: tried 3x wider, then halved that: 300 radius; the ceiling zone moved over the east ceiling obstacles and stretched down well under the rings and cardboard rolls, 340-620 up).",
-    "duration_seconds": 480,
-    "tdm_elimination_target": 60,
-    "control_target": 240,
+    "duration_comment": "A match is 6 minutes, 3 in a beginner room (Alan 2026-12-24: 8 \"does feel a little long\"); the team targets shrank with it (60 and 240 at 8 minutes).",
+    "duration_seconds": 360,
+    "beginner_duration_seconds": 180,
+    "tdm_elimination_target": 45,
+    "control_target": 180,
     "control_points_per_second": 1,
     "control_move_seconds": 90,
     "control_warning_seconds": 15,
@@ -539,7 +541,7 @@
         { "below": 15, "hits": 2, "turn": 0.8, "dodge": 0.6, "aim_error": 1.25, "hurt": 0.75 }
       ]
     },
-    "qualification_active_seconds": 120,
+    "qualification_active_seconds": 45,
     "qualification_combat_or_objective_events": 3,
     "early_graduation_enabled": false,
     "regular_human_ffa_min": 2,

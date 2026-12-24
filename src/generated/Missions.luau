@@ -28,9 +28,9 @@ return JSONTypes.map({
             ["medium"] = 6,
         }),
         ["one_match"] = JSONTypes.map({
-            ["easy"] = 0.75,
-            ["hard"] = 1.25,
-            ["medium"] = 1.0,
+            ["easy"] = 0.55,
+            ["hard"] = 0.95,
+            ["medium"] = 0.75,
         }),
     }),
     ["fixed"] = JSONTypes.map({

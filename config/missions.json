@@ -30,7 +30,7 @@
     "daily_count": 1,
     "best_life": { "easy": 3, "hard": 4 },
     "max_deaths": { "easy": 8, "medium": 6, "hard": 4 },
-    "one_match": { "easy": 0.75, "medium": 1.0, "hard": 1.25 }
+    "one_match": { "easy": 0.55, "medium": 0.75, "hard": 0.95 }
   },
   "rounding": {
     "minimum": 1,

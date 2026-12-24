@@ -71,7 +71,7 @@
     30,
     15
   ],
-  "completion_min_active_seconds": 120,
+  "completion_min_active_share": 0.25,
   "completion_min_qualifying_events": 3,
   "damage_engagement_min_actual_damage": 30,
   "damage_engagement_idle_seconds": 5,
@@ -186,7 +186,7 @@
     "expected_win_fraction": 0.5,
     "expected_podium_paper": 5,
     "expected_podium_xp": 15,
-    "seconds_including_intermission": 510,
+    "seconds_including_intermission": 390,
     "optional_refold_every_matches": 3,
     "assist_damage_share": 0.4,
     "paper_targets": 2

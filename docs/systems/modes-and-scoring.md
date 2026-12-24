@@ -1,7 +1,7 @@
 # Modes and scoring
 
 ## What the player sees
-Three modes, voted on after each round: free-for-all (8 minutes or 20 folds), team deathmatch (8 minutes or 60 team folds) and Airspace Control (hold a moving zone; first team to 240). Every point you earn pops up above your plane ("+100 FOLD"). Hidden kid-drawn paper targets (eight on rooftops, two in the ceiling vents) pay extra.
+Three modes, voted on after each round: free-for-all (6 minutes), team deathmatch (6 minutes or 45 team folds) and Airspace Control (hold a moving zone; 6 minutes or first team to 180). In a beginner room every match is 3 minutes ([why](../decisions/2026-12-24-shorter-matches-and-the-cursor.md)). Every point you earn pops up above your plane ("+100 FOLD"). Hidden kid-drawn paper targets (eight on rooftops, two in the ceiling vents) pay extra.
 
 ## Where it stands (2026-10-17)
 Round end ([decision](../decisions/2026-10-17-rounds-never-stop.md)): nobody leaves the room; planes hold still for
@@ -46,7 +46,7 @@ only the ceiling spot floats. Compiles; not yet seen in Play.
 
 One match roster, at most twelve actors. FFA uses individual eliminations; TDM team eliminations; Airspace
 Control earns a team one point per second while at least one eligible flying member occupies the zone and
-no enemy does. Initial control target 240 or eight-minute timer. Zone centered (0,165,0), radius45, halfheight35.
+no enemy does. First to `control_target` or the timer (both in `config/gameplay.json` `rounds`). Zone centered (0,165,0), radius45, halfheight35.
 Protection/grounding/menu bodies cannot capture. Extra teammates do not multiply team tick rate. A contested
 zone pays nobody until uncontested. Personal contribution every ten eligible seconds uses economy config.
 
@@ -73,7 +73,7 @@ the same active-time/event requirements; do not create a completion farm from in
 A knockout is called a **fold**. Every point a pilot earns pops up on their screen as number + word
 ("+100 FOLD", "+35 FOLD ASSIST", "+20 ZONE", "+25 STREAK", "+25 REVENGE", "+100 FIRST FOLD", "+50 TARGET").
 Points (contribution) rank the results in every mode. Win conditions: FFA ends only when time runs out (no fold cap,
-Alan 2026-11-08: like other games), TDM at 60 team folds, Airspace at 240 team zone points.
+Alan 2026-11-08: like other games), TDM at 45 team folds, Airspace at 180 team zone points (60 and 240 until matches went from 8 to 6 minutes, 2026-12-24).
 
 | Earned for | Points |
 |---|---|

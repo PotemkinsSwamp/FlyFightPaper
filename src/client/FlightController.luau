@@ -1,5 +1,6 @@
 -- Mouse-aim flight: the mouse moves a free aim direction and the shared autopilot flies the nose toward it.
 local Input = game:GetService("UserInputService")
+local GuiService = game:GetService("GuiService")
 local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
 local Root = game:GetService("ReplicatedStorage"):WaitForChild("FlyFightPaper")
@@ -98,7 +99,7 @@ function Controller.start(plane)
 		Input.MouseIconEnabled = not lock
 	end
 	local function busy() -- something else needs the mouse
-		return not focused or Input:GetFocusedTextBox() ~= nil or Root:GetAttribute("OverlayOpen") == true
+		return not focused or GuiService.MenuIsOpen or Input:GetFocusedTextBox() ~= nil or Root:GetAttribute("OverlayOpen") == true
 			or Root:GetAttribute("StandingsOpen") == true -- (the scoreboard: the mouse is free for it, the plane flies on where it aims)
 	end
 	-- The default camera scripts reset the mouse on right-click; re-lock after them every frame.

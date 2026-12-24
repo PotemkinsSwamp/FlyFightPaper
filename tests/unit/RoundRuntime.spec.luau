@@ -631,7 +631,8 @@ function Spec.run()
   planes:Destroy()
  end)
  test("Timer results drain combat before reading the finalized result",function()
-  local f=MatchSpec.fixture();f:join("pilot",true);f:advance(480)
+  local length=require(game.ReplicatedStorage.FlyFightPaper.Generated.Gameplay).rounds.duration_seconds
+  local f=MatchSpec.fixture();f:join("pilot",true);f:advance(length)
   assert(f.m.phase=="ENDING" and f.m.round.result==nil and f.m.round.endedAt==nil)
   -- Rounds never stop (Alan 2026-10-17): only a practice flight leaves; everyone else holds still, safe.
   local removed,held=0,nil
@@ -642,7 +643,7 @@ function Spec.run()
    end},combat={enabled=true,shots={},totalFired=17,totalHits=3},bots={enabled=true}},Runtime)
   runtime:finish()
   assert(f.m.phase=="RESULTS" and f.m.round.result~=nil)
-  assert(runtime.lastRound.seconds==480 and runtime.lastRound.shots==17 and runtime.lastRound.hits==3)
+  assert(runtime.lastRound.seconds==length and runtime.lastRound.shots==17 and runtime.lastRound.hits==3)
   assert(runtime.finished and runtime.settled and removed==1 and held==true)
   assert(runtime.flight.active and runtime.flight.safe and not runtime.combat.enabled and not runtime.bots.enabled)
   runtime:finish();assert(removed==1)

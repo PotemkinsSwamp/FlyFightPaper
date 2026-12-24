@@ -54,7 +54,8 @@ function Match:_clock()
     assert(Rules.finite(now) and now >= self.now, "match clock must be monotonic")
     return now
 end
-function Match:startRound(mode)
+-- beginner: a beginner room's match is shorter.
+function Match:startRound(mode, beginner)
     self:tick()
     if self.deliveryBlocked then return false, "combat_backlog" end
     if self.phase ~= "READY" then return false, "not_ready" end
@@ -63,10 +64,11 @@ function Match:startRound(mode)
     if self.retainedCount >= Match.MAX_RETAINED_ROUNDS then return false, "cleanup_required" end
     self.serial += 1
     local matchId = "match:" .. self.context.sessionId .. ":" .. self.serial
-    local b = self.context.economy.bounty
+    local b, rounds = self.context.economy.bounty, self.context.config.rounds
+    local seconds = beginner and rounds.beginner_duration_seconds or rounds.duration_seconds
     local r = { id = matchId, mode = mode, startedAt = self.now, zoneSeed = self.seed + self.serial,
         bounties = {}, botBountyAt = self.now + math.random(b.bot_from_seconds,b.bot_to_seconds),
-        endsAt = self.now + self.context.config.rounds.duration_seconds, participants = {}, bindings = {}, lifeBounds = {},
+        endsAt = self.now + seconds, fullSeconds = seconds * self.context.economy.completion_min_active_share, participants = {}, bindings = {}, lifeBounds = {},
         actorKeys = {}, participantsCount = 0, bindingsCount = 0, events = {}, eventCount = 0,
         lastSequence = 0, lastEventAt = self.now, teams = { ["team:1"] = 0, ["team:2"] = 0 },
         votes = {}, earnings = {}, damageEngagements = {}, firstFoldAwarded = false, ended = false, acknowledged = false }
@@ -739,10 +741,10 @@ function Match:_end(at, reason)
         local row = MathUtil.copy(p)
         row.sample, row.activityUntil, row.eligibleIntervals, row.activityIntervals = nil, nil, nil, nil
         local eligible = not p.forfeited
-            and (p.devFull or Rules.qualified(p, e.completion_min_active_seconds, e.completion_min_qualifying_events)) -- (devFull: Studio's end button, RoundRuntime)
+            and (p.devFull or Rules.qualified(p, r.fullSeconds, e.completion_min_qualifying_events)) -- (devFull: Studio's end button, RoundRuntime)
         -- Alan 2026-11-07: a full match always pays something, so a struggling new player never leaves with nothing.
         -- Still needs real flying time: a plane left idle at the desk earns no XP.
-        local stayed = not p.forfeited and p.activeSeconds >= e.completion_min_active_seconds
+        local stayed = not p.forfeited and p.activeSeconds >= r.fullSeconds
         local win, place = eligible and winners[p.key] == true, places[p.key]
         local podium = eligible and not draw and place and place <= 3
         row.place, row.victory, row.completion = place, winners[p.key] == true, eligible

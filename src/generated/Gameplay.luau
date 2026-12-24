@@ -660,7 +660,7 @@ return JSONTypes.map({
                 ["yo_yo"] = false,
             }),
         }),
-        ["qualification_active_seconds"] = 120,
+        ["qualification_active_seconds"] = 45,
         ["qualification_combat_or_objective_events"] = 3,
         ["quirk_chance"] = JSONTypes.map({
             ["ace"] = 1.0,
@@ -935,6 +935,7 @@ return JSONTypes.map({
     ["rounds"] = JSONTypes.map({
         ["_comment"] = "Airspace Control moves every 90 seconds among these fixed cylinders, with a 15-second warning and no consecutive repeats. The Ceiling zone is wide and flat. Zone positions and sizes are a first pass, tuned in playtest (Alan 2026-10-14: tried 3x wider, then halved that: 300 radius; the ceiling zone moved over the east ceiling obstacles and stretched down well under the rings and cardboard rolls, 340-620 up).",
         ["allow_join_in_progress"] = true,
+        ["beginner_duration_seconds"] = 180,
         ["book_kicker"] = JSONTypes.map({
             ["HopFrom"] = 3.35,
             ["HopTo"] = 3.85,
@@ -971,7 +972,7 @@ return JSONTypes.map({
         }),
         ["control_move_seconds"] = 90,
         ["control_points_per_second"] = 1,
-        ["control_target"] = 240,
+        ["control_target"] = 180,
         ["control_warning_seconds"] = 15,
         ["control_zones"] = JSONTypes.array({
             [1] = JSONTypes.map({
@@ -1045,7 +1046,8 @@ return JSONTypes.map({
             ["bot_throws_back"] = 0.5,
             ["bot_to_seconds"] = 15.5,
         }),
-        ["duration_seconds"] = 480,
+        ["duration_comment"] = "A match is 6 minutes, 3 in a beginner room (Alan 2026-12-24: 8 \034does feel a little long\034); the team targets shrank with it (60 and 240 at 8 minutes).",
+        ["duration_seconds"] = 360,
         ["emote_clips"] = JSONTypes.map({
             ["APlus"] = "rbxassetid://127645622092530",
             ["BookKicker"] = "rbxassetid://73358935726911",
@@ -1114,7 +1116,7 @@ return JSONTypes.map({
         ["results_seconds"] = 27,
         ["round_end_comment"] = "Rounds never stop (Alan 2026-10-17): results_seconds is the winners' moment (planes hold still; a cutscene shows the top 3 on the winner_desks), vote_seconds the safe vote lap (no damage, walls bounce you off; fly through a mode's ring or press 1/2/3), then the next round starts where everyone is.",
         ["score_tie_rule"] = "shared_result_no_sudden_death",
-        ["tdm_elimination_target"] = 60,
+        ["tdm_elimination_target"] = 45,
         ["vote_ring_radius"] = 130,
         ["vote_rings"] = JSONTypes.array({
             [1] = JSONTypes.map({
