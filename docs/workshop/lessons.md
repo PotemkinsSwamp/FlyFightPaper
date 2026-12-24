@@ -1235,6 +1235,10 @@ pm-global` (the Codex app's own are in `WindowsApps`).
   screen from `assets/ui/*/ready/` pictures at the code's boxes (Fit inside the box, turned about its centre like
   `PaperUI.image`), then measure the gaps between the pictures' visible pixels, not the boxes. Never move a piece Alan
   approved to make room (the pinned plane's fly-in lands where it is).
+- **A screen that stacks by global layers (`ZIndexBehavior` Global) must be looked at in real Studio** (2026-12-24, the Crash Course's blank
+  paper): the hidden running copy orders two things on one layer differently, so it showed words that Roblox hid under their paper. Give paper a
+  lower ZIndex than its words, and never call such a screen checked from the hidden copy alone.
+- **A step that ends by its own safety timer looks like a pass** (2026-12-24): the Range said 3/3 with no shot fired. Read the shots and hits too.
 - **Overlapping UI pieces need ZIndex set** (2026-11-18): Roblox draws siblings with equal ZIndex in no fixed order, so
   a card picture drew over its own words and squares in Play though it was made first. Paper 0, words 1, marks above.
 - **Roblox shrinks and squashes pictures without smoothing** (2026-11-18): torn paper edges go jagged when a picture

@@ -7,17 +7,18 @@ hangar, each weapon, and how building a plane works. It can be skipped and repla
 
 ## Where it stands (2026-12-13: the fold cam's buy moment, below)
 **Crash Course: everything in about two minutes (built 2026-12-24, not published; [decision](../decisions/2026-12-24-crash-course-and-calm-camera.md), [pictures](../../.planning/crash-course/built-2026-12-24.jpg)).**
-Played through in the hidden running copy at PC and phone sizes by a test pilot; not yet in a Studio Play, on a real phone, or by a person.
+Played start to finish in real Studio at PC and iPhone 16 size by a test pilot after Alan's bug report ([what was wrong and what was played](../playtests/2026-12-24-the-crash-course-in-real-studio.md), [pictures](../../.planning/crash-course/real-studio-2026-12-24.jpg)); not yet on a real phone or in a published game, and not again by Alan.
+The plane flies at 50 to 70% of its speed (`SLOW` in `CrashCourse`), and the runaway slows with it.
 - **The offer** (`CrashOffer`): after the first match's report card and welcome chest, in the "You unlocked" card's place; for whoever left early, at the desk on the next visit, before flying (`tipFirstVisit`
   saved and still `NewPilot`). The Sticker chest, "2 minutes. Finish it and this chest is yours!", the chest's real Robux price, **Play** and **Keep fighting**. Any answer is saved (`tipCrash`) and it never comes back
   by itself; a round starting over it is no answer, and it comes again after the next match (first three matches). After a no: a small tag beside Training on the main menu. It is always on the Training board.
 - **Seven steps, never frozen, one torn strip of words at a time** (`CrashCourse`; `lesson.live`): 1 already in the air, 2 s of steering, then three drifting balloons and the orange ring; 2 up the fan's wind with Lift
   at a quarter, two balloons up and one behind you over the top (on ahead when Calm camera is on: it has no loops); 3 a plane that runs: boost, then the second gun; 4 torn, home through the ring, and the pilot presses
   **Repair**; 5 the mechanic holds out three real guns, tap one; then the hangar opens and a crayon arrow presses the real Customize board for them (Customize, Guns, the spot, the page, the gun, Test in Range) with a
-  few words beside each, a tap hurries it; 6 and 7 the Range with that gun (3 targets that break in a hit), then the chest, no card. The server calls it two lessons, `crash` and `crash2` (the second on the Range's stage).
+  few words beside each, a tap hurries it; 6 and 7 the Range with that gun (3 targets that break in a hit; its signs and score card are away, `RangeBoard`), then the chest, no card. The server calls it two lessons, `crash` and `crash2` (the second on the Range's stage).
 - **Settings where they are felt** (`Crash.setting`): one small paper with its switch and its place in Settings, gone after 7 s: Calm camera (first balloon), staying upside down (after the loop), Auto-fire on phones or
-  mouse speed on PC (the chase). A phone taps it, a PC presses T; the same press puts it back (`Options.change`).
-- **Never stuck:** nothing can fold you, balloons and the runaway come closer after 10 s, Repair presses itself after 10 s, the Range ends after 30 s, Skip skips a step (held: the whole course, no chest).
+  mouse speed on PC (the chase). It stands under the lesson's strip, never on it. A phone taps it, a PC presses T; the same press puts it back (`Options.change`).
+- **Never stuck:** nothing can fold you, balloons and the runaway come closer after 10 s, Repair presses itself after 10 s, the Range ends after 45 s without a hit, a plane held against a wall is put back, Skip skips a step (held: the whole course, no chest).
 - **The chest** comes once per player (`crashChest` in `ProfileService`), skipped steps or not; the server only checks the room and that the course wasn't started seconds ago. Counted: `crash course` seen / tapped / no, each step reached, finished.
 - **To try it:** Training > Crash Course, or Dev > Rewards > "Crash Course offer".
 

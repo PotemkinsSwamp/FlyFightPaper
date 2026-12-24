@@ -162,6 +162,9 @@ function Tutorial.start(getPlane)
  local LIVE=Vector2.new(940,156)
  local strip=Instance.new("Frame");strip.Name="Strip";strip.BackgroundTransparency=1;strip.Size=UDim2.fromOffset(LIVE.X,LIVE.Y);strip.ZIndex=0;strip.Visible=false;strip.Parent=note
  require(script.Parent.TornPaper).dress(strip,"cream",1)
+ -- This screen stacks by global layers, and of two things on one layer the later one is on top: the paper lay over its own words and Skip
+ -- (Alan 2026-12-24, a blank paper). So it goes on the layers under the words.
+ for _,part in strip.Paper:GetChildren() do part.ZIndex=part.Name=="Shadow" and -2 or -1 end
  SHAPES.live={note={Size=UDim2.fromOffset(LIVE.X,LIVE.Y),Image="",ScaleType=Enum.ScaleType.Fit},title=with(at(38,14,460,32),{TextSize=27}),hint=with(at(38,14,460,32),{TextSize=27}),
   text=with(at(38,46,664,92),{TextScaled=true}),key=with(at(500,8,130,38),{TextSize=26}),tick=with(at(556,8,150,40),{TextSize=34}),
   gotIt=button(720,30,180,96),gotItLabel={TextSize=30},skip=button(722,30,180,96),skipLabel={TextScaled=true}}
@@ -533,6 +536,10 @@ function Tutorial.start(getPlane)
    local flat=Vector2.new(way.X,-way.Y);if flat.Magnitude<.15 then flat=Vector2.new(1,0) end
    flat=flat.Unit
    local at=view/2+flat*(TURN_ARROW_REACH+math.sin(os.clock()*5)*10)
+   -- Under the lesson's note, never on its words (a phone's screen is short: smaller there too, 2026-12-24).
+   local small=math.clamp(view.Y/700,.6,1);turnArrow.Size=UDim2.fromOffset(130*small,82*small)
+   local top=note.AbsolutePosition-gui.AbsolutePosition;local foot=top.Y+note.AbsoluteSize.Y
+   if note.Visible and foot<view.Y/2 and at.X>top.X-65*small and at.X<top.X+note.AbsoluteSize.X+65*small then at=Vector2.new(at.X,math.max(at.Y,foot+62*small)) end
    turnArrow.Position=UDim2.fromOffset(at.X,at.Y);turnArrow.Rotation=math.deg(math.atan2(flat.Y,flat.X));turnArrow.ImageTransparency=.3;turnArrow.Visible=true
   end
   if not onScreen then return end

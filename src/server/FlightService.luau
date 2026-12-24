@@ -638,7 +638,7 @@ function Service:impact(p,normal,part,now,dt,pushed)
   return
  end
  -- Where walls don't fold you, a plane that hasn't got away from one after a second is stuck in it (players 2026-12-24).
- if (self.safe or p.gentle or self:forgiven(p)) and not p.slow and now-p.scrapeSince>=Gameplay.combat.stuck_seconds
+ if (self.safe or p.gentle or self:forgiven(p)) and (p.crash or not p.slow) and now-p.scrapeSince>=Gameplay.combat.stuck_seconds
   and (p.body.Position-(p.scrapeFrom or p.body.Position)).Magnitude<Gameplay.combat.stuck_studs and self:bringBack(p,"stuck",now) then return end
  -- Between rounds, and in Flight School, walls only bounce you off.
  if self.safe or p.gentle then p.model:SetAttribute("CollisionNormal",normal);p.model:SetAttribute("DeflectUntil",now+.35);return end
@@ -900,7 +900,7 @@ function Service:step(dt)
    p.liftDrain=(p.liftDrain or 0)+dt*(braking and Gameplay.flight.brake_lift_drain_factor or 1)*CombatRules.spitballLiftBurn(spit);p.boostDrain=(p.boostDrain or 0)+(boosting and dt or 0)
    if p.liftDrain>=.2 then
     -- Slow motion (the tutorial's aiming) keeps Lift full: you only turn and aim there (Alan 2026-10-19).
-    p.model:SetAttribute("Lift",(p.slow or p.keepLift) and p.stats.lift or math.max(p.gentle and 1 or 0,Rules.lift(p.model:GetAttribute("Lift"),p.stats.lift,p.liftDrain)));p.liftDrain=0
+    p.model:SetAttribute("Lift",(p.slow and not p.crash or p.keepLift) and p.stats.lift or math.max(p.gentle and 1 or 0,Rules.lift(p.model:GetAttribute("Lift"),p.stats.lift,p.liftDrain)));p.liftDrain=0
     if p.boostDrain>0 then p.model:SetAttribute("Boost",math.max(p.gentle and .01 or 0,p.model:GetAttribute("Boost")-p.boostDrain));p.boostDrain=0 end
    end
    -- (between rounds too: a plane could sit under the map all break, and was folded two seconds into the round)

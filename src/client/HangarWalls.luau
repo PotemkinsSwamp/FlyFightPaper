@@ -1478,6 +1478,17 @@ function HangarWalls.new(playerGui, api)
 			room.words = write(signPaper, "Words", "", px.X * 0.1, px.Y * 0.12, px.X * 0.8, px.Y * 0.76, SIGN.size, Enum.TextXAlignment.Center)
 			room.words.TextYAlignment = Enum.TextYAlignment.Center
 			table.insert(targets, gui)
+			-- The Crash Course's mechanic holds out three guns before the desk: this one, his holder and his sign step out meanwhile (two of him
+			-- stood there, 2026-12-24).
+			local sign = gui
+			local away = Root:GetAttributeChangedSignal("DeskAway"):Connect(function()
+				local gone = Root:GetAttribute("DeskAway") == true
+				local pieces = guy:GetDescendants()
+				for _, d in folder:GetChildren() do if d.Name:match("^Ticket") then table.insert(pieces, d); for _, each in d:GetDescendants() do table.insert(pieces, each) end end end
+				for _, d in pieces do if d:IsA("BasePart") or d:IsA("Decal") then d.LocalTransparencyModifier = gone and 1 or 0 end end
+				sign.Enabled = not gone
+			end)
+			guy.Destroying:Once(function() away:Disconnect() end)
 		else
 			for _, d in guy:GetDescendants() do if d:IsA("BasePart") then d.CastShadow = false end end
 			for _, d in folder:GetChildren() do if d.Name:match("^Ticket") then d:Destroy() end end -- (no sign, no holder)

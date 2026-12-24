@@ -266,7 +266,7 @@ function Runtime.new(flight,combat,bots,profiles,commerce)
   elseif action=="practiceDone" then
    if flight.pilots[player] and flight.pilots[player].practice then self:withdraw(player) end
    -- Studio's stand-in tutorial room turns back into a normal room; a real one sends the player on to a match room.
-   if Run:IsStudio() and Root:GetAttribute("DevTutorialRoom") then Root:SetAttribute("DevTutorialRoom",false);flight.tutorialRoom=false end
+   if Run:IsStudio() and Root:GetAttribute("DevTutorialRoom") then Root:SetAttribute("DevTutorialRoom",false);flight.tutorialRoom=false;if self.engine.phase=="VOTE" then self.rings:show() end end
    if value~="menu" then self:join(player) end -- "menu": the player left the lesson for the menu, not a match
    bots:fill()
   elseif action=="lessonDone" and value=="crash" then
@@ -1268,7 +1268,7 @@ function Runtime:begin(mode)
    local key,skin,trail=self.flight.selectedLooks(player)
    local kept=self.flight:giveBack(player)
    local p=self.flight:add(player,{loadout=self.flight.selectedLoadout(player),skin=skin,trail=trail,lookKey=key,seat=kept and kept.seat})
-   if p then self:bind(p);player:SetAttribute("JoinQueued",false) end
+   if p then self:bind(p);player:SetAttribute("JoinQueued",false) else self:queueJoin(player) end
   end
  end
  for player in pairs(table.clone(self.flight.kept)) do self.flight:giveBack(player) end -- (still at the menu: a new round, a new desk)
@@ -1409,7 +1409,7 @@ function Runtime:lesson(player,cmd)
   if cmd.hurt==true then p.model:SetAttribute("Health",math.ceil(p.stats.health*.3)) end
   if cmd.balloons==false then self:clearBalloons(p) elseif cmd.balloons=="fan" then self:fanBalloons(player,p,cmd.calm==true) end
   local foe=self.flight.byId["tutorialFoe"..player.UserId]
-  if cmd.tire==true and foe and foe.pal then foe.pal.speed=math.max(.5,foe.pal.speed-.2) end
+  if cmd.tire==true and foe and foe.pal then foe.pal.speed=math.max(.35,foe.pal.speed-.15) end
  end
  -- Combat School's last part hands over the eraser: the plane refolds in the air with one on right click.
  if cmd.eraser==true and not table.find(p.loadout.weapon_mounts,"eraser") then self.flight:refold(p,Loadouts.make(self.flight.catalog,"training")) end
@@ -1489,7 +1489,7 @@ function Runtime:lesson(player,cmd)
   -- Pals fly exactly your speed (same plane; Alan 2026-10-19: slower ones were harder, you overshoot and circle
   -- them) and can't crash or run out of Lift (gentle).
   foe.foeOf=p.id;foe.lessonPlayer=player;foe.gentle=true;foe.model:SetAttribute("Gentle",true)
-  foe.pal={mode=cmd.pal=="run" and "circle" or cmd.pal,runs=cmd.pal=="run",speed=1,at=workspace:GetServerTimeNow(),eraserSlow=foe.pal and foe.pal.eraserSlow or .8}
+  foe.pal={mode=cmd.pal=="run" and "circle" or cmd.pal,runs=cmd.pal=="run",speed=cmd.pal=="run" and p.slow or 1,at=workspace:GetServerTimeNow(),eraserSlow=foe.pal and foe.pal.eraserSlow or .8}
   player:SetAttribute("TutorialFoe",id)
   -- The next Pal now, not after the wait. The ambush (pellet) always starts afresh behind you, even if the last
   -- step's Pal already came back ahead of you, or the step restarted (Alan 2026-10-21: it kept appearing in front).
@@ -1606,7 +1606,11 @@ function Runtime:practice(player,lesson)
  -- Replaying the tutorial from a match room opens a private room for it (live). Studio can't move players between
  -- servers, so this room becomes the tutorial room instead: the match pauses where it is and every bot leaves.
  player:SetAttribute("WantLesson",type(lesson)=="string" and lesson or nil) -- carried to the tutorial room
- if not self:tutorialRoom() and not self.matchmaking:routeTutorial(player) and Run:IsStudio() then Root:SetAttribute("DevTutorialRoom",true) end
+ if not self:tutorialRoom() and not self.matchmaking:routeTutorial(player) and Run:IsStudio() then
+  Root:SetAttribute("DevTutorialRoom",true)
+  -- The paused match goes off the screen: its last news stayed up for good, so a vote's cards and hoops hung over the lesson (Alan 2026-12-24).
+  self.rings:hide();self.view:FireAllClients({phase="READY",mode="FFA",pilots={},serverTime=os.clock()})
+ end
  if self:tutorialRoom() then
   -- No round here: flying, shooting and the lesson's one enemy run without a clock, a score or a roster.
   self.flight.tutorialRoom=true;self.flight.active=true;self.flight:setSafe(false);self.combat.enabled=true;self.bots.enabled=true
@@ -1651,8 +1655,13 @@ function Runtime:join(player)
   local kept=self.flight:giveBack(player) or {} -- (their own desk, back from the menu)
   local p=self.flight:add(player,{loadout=self.flight.selectedLoadout(player),skin=skin,trail=trail,lookKey=key,seat=kept.seat,worn=kept.worn})
   if p then self:bind(p);player:SetAttribute("JoinQueued",false)
-  else player:SetAttribute("JoinQueued",true);player:SetAttribute("MenuMessage","Waiting for a safe desk vacancy. You'll join automatically.") end
+  else self:queueJoin(player) end
  end
+end
+-- No bot could give up its desk right now: asked again every step of the match (Runtime:step). Somebody who came in between two matches was
+-- forgotten here, and watched the whole next match without a plane (2026-12-24, found coming back from the Crash Course).
+function Runtime:queueJoin(player)
+ player:SetAttribute("JoinQueued",true);player:SetAttribute("MenuMessage","Waiting for a safe desk vacancy. You'll join automatically.")
 end
 function Runtime:withdraw(player)
  local p=self.flight.pilots[player]

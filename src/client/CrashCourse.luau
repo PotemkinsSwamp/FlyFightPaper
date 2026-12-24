@@ -26,6 +26,8 @@ local player = Players.LocalPlayer
 local STEPS = 7
 local STUCK = 10 -- seconds on one thing before it comes closer
 local STEERED = 2 -- seconds of steering before the balloons are spoken of
+-- A share of match speed: slow enough to read a line while flying (Alan 2026-12-24: at full speed from the fan on, "my plane is moving too fast").
+local SLOW = { first = 0.5, fan = 0.6, chase = 0.7, home = 0.7, ring = 0.55 }
 local GUNS = { "rubber", "crayon", "thumbtack", "staple", "popper" } -- what the mechanic holds out: the first three the Range plane can take on
 local picked -- the gun chosen, for the hangar walk
 
@@ -98,20 +100,30 @@ local function setting(key)
 		until_ = os.clock() + SETTING_SECONDS -- (time to feel it, and to put it back)
 		draw()
 	end
-	-- Off the lesson's note and the aim: at the right, under a PC's top row; in a phone's top corner, above its buttons.
+	-- Off the aim: at the right, under a PC's top row; in a phone's top corner, above its buttons. Always under the lesson's
+	-- note, wherever that stands (it covered Skip on a phone, 2026-12-24).
 	local function home()
-		local view = gui.AbsoluteSize
-		if PaperUI.isPhone() then return UDim2.fromOffset(view.X - 10, view.Y * 0.03) end
-		return UDim2.fromOffset(view.X - 18, view.Y * 0.3)
+		local view, phone = gui.AbsoluteSize, PaperUI.isPhone()
+		local right, y = view.X - (phone and 10 or 18), view.Y * (phone and 0.03 or 0.3)
+		local lesson = player.PlayerGui:FindFirstChild("Tutorial")
+		local strip = lesson and lesson:FindFirstChild("Note")
+		if strip and strip.Visible then
+			local corner = strip.AbsolutePosition - gui.AbsolutePosition
+			local foot = corner.Y + strip.AbsoluteSize.Y
+			if corner.X + strip.AbsoluteSize.X > right - paper.AbsoluteSize.X and corner.Y < y + paper.AbsoluteSize.Y and foot > y then y = foot + 4 end
+		end
+		return UDim2.fromOffset(right, y)
 	end
 	paper.Position = home() + UDim2.fromOffset(W, 0)
-	TweenService:Create(paper, TweenInfo.new(0.35, Enum.EasingStyle.Back), { Position = home() }):Play()
+	local slide = TweenService:Create(paper, TweenInfo.new(0.35, Enum.EasingStyle.Back), { Position = home() })
+	slide:Play()
 	Audio.play("rustle")
 	local mine = { gui = gui, paper = paper, links = {} }
 	note = mine
 	table.insert(mine.links, paper.Activated:Connect(change))
 	table.insert(mine.links, Input.InputBegan:Connect(function(input, processed) if not processed and input.KeyCode == Enum.KeyCode.T then change() end end))
-	table.insert(mine.links, RunService.Heartbeat:Connect(function()
+	table.insert(mine.links, RunService.Heartbeat:Connect(function(dt)
+		if slide.PlaybackState == Enum.PlaybackState.Completed then paper.Position = paper.Position:Lerp(home(), math.min(1, dt * 10)) end
 		if os.clock() > until_ or not Root:GetAttribute("TutorialOpen") then putAway() end
 	end))
 end
@@ -142,11 +154,11 @@ local function first() -- in the air at once: aim where it will be
 			if not ctx.data.steered then return touch() and "Left thumb aims. The view follows. Dragging on the right works too." or "Move the mouse to aim. The view follows." end
 			return "Pop the balloons! Put your aim on the orange ring and hold left click."
 		end, count = 3, counts = function(ctx) return ctx.data.steered end, linger = 0.4,
-		enter = function(ctx) ctx.data.held, ctx.data.best, ctx.data.asked, ctx.data.base = 0, 0, 0, ctx.count("DrillDown"); Touch.restStick = touch() end,
+		enter = function(ctx) ctx.data.held, ctx.data.best, ctx.data.asked, ctx.data.base = 0, 0, 0, ctx.count("DrillDown"); Touch.restStick = touch(); table.clear(shownSettings) end,
 		update = function(ctx)
 			local now = os.clock()
 			if ctx.state ~= "FLYING" then
-				if ctx.state == "DESK" and now - ctx.data.asked > 1 then ctx.data.asked = now; ctx.lesson({ air = true, slow = 0.55 }) end
+				if ctx.state == "DESK" and now - ctx.data.asked > 1 then ctx.data.asked = now; ctx.lesson({ air = true, slow = SLOW.first }) end
 				return 0
 			end
 			if not ctx.data.steered then
@@ -179,13 +191,13 @@ end
 local function over() -- up the fan's wind and over the top
 	return { text = function(ctx)
 			local got = popped(ctx)
-			if not ctx.data.inWind then return "Lift is low! Fly up into the fan. Its wind fills it." end
+			if not ctx.data.inWind then return "Lift is low! Fly into the fan's wind to fill it." end
 			if got < 2 then return "Up you go! Pop the balloons." end
 			return Root:GetAttribute("CalmCamera") and "One more, up there!" or "Keep pulling up, right over the top!"
 		end, count = 3, counts = function(ctx) return ctx.data.inWind end, linger = 1.6,
 		enter = function(ctx)
 			ctx.data.base, ctx.data.last, ctx.data.best = ctx.count("DrillDown"), os.clock(), 0
-			ctx.lesson({ slow = false, balloons = "fan", calm = Root:GetAttribute("CalmCamera") == true or nil, lift = 0.25 })
+			ctx.lesson({ slow = SLOW.fan, balloons = "fan", calm = Root:GetAttribute("CalmCamera") == true or nil, lift = 0.25 })
 		end,
 		update = function(ctx)
 			if not ctx.body then return 0 end
@@ -212,7 +224,7 @@ local function chase()
 			if ctx.data.close then return "Now your second gun: hold right click!" end
 			return "It's getting away! " .. boostKey() .. " to go faster."
 		end, linger = 1.4,
-		enter = function(ctx) ctx.lesson({ balloons = false, pal = "run", slow = false }); ctx.data.start, ctx.data.since = ctx.count("PalFolds"), os.clock() end,
+		enter = function(ctx) ctx.lesson({ balloons = false, pal = "run", slow = SLOW.chase }); ctx.data.start, ctx.data.since = ctx.count("PalFolds"), os.clock() end,
 		update = function(ctx)
 			local pal = ctx.pal()
 			if pal and ctx.body then
@@ -227,14 +239,14 @@ local function chase()
 		end }
 end
 local function home(ways)
-	return { text = function(ctx) return ctx.data.home and "Now press Repair. Your pieces fly back on!" or "You're torn! Fly home through the ring at your desk." end, land = true, linger = 2.2,
-		enter = function(ctx) ctx.lesson({ pal = false, hurt = true }) end,
+	return { text = function(ctx) return ctx.data.home and "Now press Repair. Your pieces fly back on!" or "You're torn! Fly home through the ring." end, land = true, linger = 2.2,
+		enter = function(ctx) ctx.lesson({ pal = false, hurt = true, slow = SLOW.home }) end,
 		update = function(ctx)
 			local ring, rel = ways.approach(ctx)
 			if ring and ctx.state == "FLYING" then
 				local off = ctx.data.off ~= false
 				if off and ways.lined(rel) then off = false elseif not off and ways.drifted(rel) then off = true end
-				if off ~= ctx.data.off then ctx.data.off = off; ctx.lesson({ slow = off and 1 or 0.7 }) end
+				if off ~= ctx.data.off then ctx.data.off = off; ctx.lesson({ slow = off and SLOW.home or SLOW.ring }) end
 				if off then ctx.marker((ring * ways.LINE_UP).Position, "THIS WAY", 24) else ctx.marker(ring.Position, "HOME", 24, ways.ringPart(ctx, ring)) end
 			end
 			if ctx.state ~= "DESK" or not ctx.data.flew then ctx.data.home = nil; return false end
@@ -284,7 +296,7 @@ local function choose()
 			if #list == 0 then ctx.data.none = true; return end
 			local gui = Instance.new("ScreenGui")
 			gui.Name, gui.IgnoreGuiInset, gui.ResetOnSpawn, gui.DisplayOrder = "ThreeGuns", true, false, 19
-			gui.ScreenInsets, gui.Parent = Enum.ScreenInsets.None, player.PlayerGui
+			gui.ScreenInsets, gui.ZIndexBehavior, gui.Parent = Enum.ScreenInsets.None, Enum.ZIndexBehavior.Sibling, player.PlayerGui
 			local folder = Instance.new("Folder")
 			folder.Name, folder.Parent = "ThreeGuns", workspace
 			-- The toy mechanic himself (HangarWalls' own), on the runway just past the plane, tall enough to look over the guns.
@@ -433,11 +445,11 @@ local function range()
 				if card:GetAttribute("DrillOf") == player.UserId and card:GetAttribute("State") == "DESTROYED" then ctx.data.broken[card] = true end
 			end
 			for _ in ctx.data.broken do n += 1 end
-			if n > ctx.data.best then ctx.data.best = n; ctx.ding() end
+			if n > ctx.data.best then ctx.data.best, ctx.data.since = n, os.clock(); ctx.ding() end
 			ctx.softSpot("LeadPipper"); ctx.softTag("AIM HERE")
 			local name = picked and Catalog:get(picked.id).name
 			ctx.pulse(ctx.plane and ctx.plane:GetAttribute("AlternateName") == name and "RightStrip" or "LeftStrip")
-			if os.clock() - ctx.data.since > 30 then return 3 end -- (never stuck here)
+			if os.clock() - ctx.data.since > 45 then return 3 end -- (never stuck here: 45 s without a hit)
 			return n
 		end }
 end

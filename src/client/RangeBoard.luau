@@ -89,6 +89,20 @@ function Board.start()
 		for p, at in corner do p.CFrame = at + shift end
 	end
 	PaperUI.onPhone(function() fitCorner() end)
+	-- The Crash Course's last step is only its targets: no signs, no score card, and nothing here answers a shot (a new
+	-- player who shot "Hangar" would have left the course, 2026-12-24).
+	local SIGNS = { menu = true, hangar = true, reset = true }
+	local function inCourse() return Root:GetAttribute("TutorialOpen") == true and Root:GetAttribute("TutorialLesson") == "crash2" end
+	local function dressCourse()
+		local away = inCourse()
+		for _, p in stage and stage:GetChildren() or {} do
+			if p.Name == "ScoreCard" or p.Name == "String" or SIGNS[p:GetAttribute("RangeBoard")] then
+				p.LocalTransparencyModifier = away and 1 or 0
+				for _, face in p:GetChildren() do if face:IsA("SurfaceGui") then face.Enabled = not away end end
+			end
+		end
+	end
+	for _, name in { "TutorialOpen", "TutorialLesson" } do Root:GetAttributeChangedSignal(name):Connect(dressCourse) end
 	local function hook(model)
 		stage = model
 		table.clear(corner)
@@ -99,6 +113,7 @@ function Board.start()
 		up, isOpen, height, speed = sheet:GetPivot(), false, LIFT, 0
 		refresh()
 		score()
+		dressCourse()
 	end
 	workspace.ChildAdded:Connect(function(child) if child.Name == "RangeStage" then hook(child) end end)
 	if workspace:FindFirstChild("RangeStage") then task.spawn(hook, workspace.RangeStage) end
@@ -112,6 +127,7 @@ function Board.start()
 
 	-- A click (either button) on whatever the crosshair is over; FlightState.aimPoint is only set in the Range.
 	local function click(what)
+		if inCourse() then return end
 		notes.used(what)
 		if what == "menu" then open(not isOpen)
 		elseif what == "close-menu" then open(false)

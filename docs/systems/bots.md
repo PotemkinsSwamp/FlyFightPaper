@@ -138,7 +138,9 @@ this counter. Early graduation is disabled in the seed; optional later evidence-
 for first candidate. Persist graduation server-side; old clients cannot claim rookie state.
 
 A human who joins never waits for a bot to die or land: a bot leaves at once (dead, then parked, then one nobody
-is fighting, then any; [decision](../decisions/2026-10-17-real-players-join-instantly.md)). A player with a
+is fighting, then any; [decision](../decisions/2026-10-17-real-players-join-instantly.md)). Somebody who came in between two matches and got no
+desk as the next one starts is queued like any other and asked again every step (`RoundRuntime:queueJoin`, 2026-12-24; before, a room full of
+bots left them without a plane for that whole match). A player with a
 friend in the room stays there, whatever either one's level (Alan 2026-12-03,
 [decision](../decisions/2026-12-03-beginners-rooms-and-friends-first.md)). Since the matchmaking mix (2026-12-20) every
 public room is a players' room and a beginner plays in a room of their own (see [tutorial](tutorial.md), "Rooms").

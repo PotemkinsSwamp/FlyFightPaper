@@ -70,7 +70,7 @@ local function make(thing)
 		local pieces = Root.Assets.AircraftPieces:FindFirstChild("launcher_" .. Aircraft.look(thing.id))
 		if not pieces then return nil end
 		for _, piece in pieces:GetChildren() do if piece:IsA("MeshPart") then piece:Clone().Parent = model end end
-	elseif not Aircraft.build(model, Catalog:classById(thing.id).loadout, Catalog, true) then return nil end
+	elseif not Aircraft.build(model, Catalog:classLoadout(thing.id, 50), Catalog, true) then return nil end
 	model.WorldPivot = CFrame.identity
 	return still(model)
 end
