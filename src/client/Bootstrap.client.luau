@@ -115,9 +115,10 @@ local action = Root:WaitForChild("FlightAction")
 local plane, stopFlight
 local function attach(model)
  if model.Name ~= tostring(Players.LocalPlayer.UserId) then return end
- if stopFlight then stopFlight() end
+ if stopFlight then stopFlight();stopFlight=nil end
  plane = model
  model:WaitForChild("Root")
+ if plane~=model then return end -- (another came in while this one loaded: two sets of controls fought over the mouse)
  stopFlight = Flight.start(model)
 end
 planes.ChildAdded:Connect(attach)

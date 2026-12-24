@@ -4,6 +4,7 @@ local GuiService=game:GetService("GuiService")
 local Root=game.ReplicatedStorage:WaitForChild("FlyFightPaper")
 local Hangar=require(script.Parent.Hangar)
 local Report=require(script.Parent.Report)
+local Overlay=require(script.Parent.Overlay)
 local Options=require(script.Parent.Options)
 local Tutorial=require(script.Parent.Tutorial)
 local Loading=require(script.Parent.Loading)
@@ -83,7 +84,7 @@ function Menu.start()
  local function overlay(open)
   state.overlay=open
   if not open then state.under,state.again=nil,nil;table.clear(trail) end -- (Roblox's own menu also opens on Esc: that mustn't drop the Hangar underneath)
-  Root:SetAttribute("OverlayOpen",open);action:FireServer("overlay",open)
+  Overlay.set("menu",open)
   if render then render() end
  end
  local function home()
@@ -440,7 +441,7 @@ render=function()
   if not (item or prize) then return end
   Report.offer("unlock card","seen")
   local going=false
-  UnlockCard.show(item or prize.item,function(on) Root:SetAttribute("OverlayOpen",on);action:FireServer("overlay",on) end,function() going=true;Report.offer("unlock card","tapped") end)
+  UnlockCard.show(item or prize.item,function(on) Overlay.set("unlock",on) end,function() going=true;Report.offer("unlock card","tapped") end)
   if not going then return end
   FirstVisit.after=nil
   task.spawn(function() -- (a plane just taking off or landing: asked again until it is there)
@@ -464,7 +465,7 @@ render=function()
   while not ready() and os.clock()<deadline do task.wait(0.5) end
   if not ready() and not always then return false end
   state.giftAsked,flying,flown=giftDay(),true,true
-  WelcomeChest.play({hold=function(on) Root:SetAttribute("OverlayOpen",on);action:FireServer("overlay",on) end,
+  WelcomeChest.play({hold=function(on) Overlay.set("chest",on) end,
    open=function() local wallet=state.profile and state.profile.chests;if wallet then action:FireServer("openChest",{chest="paper",opened=wallet.opened,source="earned"}) end end})
   flying=false
   return true
@@ -524,7 +525,7 @@ render=function()
   end
   state.boarding,state.straight=nil,nil
   if player:GetAttribute("InMatch") then Tutorial.arriving=false;Boosts.dismiss() end
-  state.screen="home";state.fromDesk,state.under=false,nil;table.clear(trail);state.overlay=false;Root:SetAttribute("OverlayOpen",false);render()
+  state.screen="home";state.fromDesk,state.under=false,nil;table.clear(trail);state.overlay=false;Overlay.clear();render()
  end)
  -- A first visit (Alan 2026-12-23, docs/decisions/2026-12-23-the-first-sixty-seconds.md): no menu, no pages, straight to
  -- the desk in a running match behind the one loading screen. Only a beginner with a friend here is asked something first

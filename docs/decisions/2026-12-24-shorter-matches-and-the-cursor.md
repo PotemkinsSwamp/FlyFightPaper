@@ -35,4 +35,9 @@ key is also Shift, and our place allowed Shift Lock (`EnableMouseLockOption` was
 (read in Roblox's own `MouseLockController`). That fits "randomly", and one friend having it and not the other. Not reproduced: it needs that setting on. The server now switches
 it off for everyone (`Bootstrap.server.luau`), and in flight the mouse is also let go whenever Roblox's own menu is open (`FlightController` `busy`).
 
+**A second cause, reproduced and fixed the same day.** The menu, the jar's help note, the welcome chest and the unlock card shared one switch, "something is over the game", and each wrote it itself: the first to
+close turned it off for all. The help note shows once, early in an account's life, and leaves by itself after 15 seconds; with the menu opened meanwhile over a flying plane, the cursor vanished and the menu
+stayed (seen in the hidden PC version: menu up, cursor off, mouse held in the middle). Now the switch stays on until the last of them has closed (`Overlay.luau`, with a test), the cursor's visibility is checked every
+frame, a chest prize, buy note or pilot card in the air frees the mouse too, and two planes arriving at once no longer leave two sets of controls running. Whether it is what that player had is not known: it needs their word.
+
 Back to [decisions](README.md), [modes and scoring](../systems/modes-and-scoring.md), [flight](../systems/flight.md).

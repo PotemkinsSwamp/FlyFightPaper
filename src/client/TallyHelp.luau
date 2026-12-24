@@ -95,7 +95,7 @@ function TallyHelp.new(playerGui)
 	local function hide()
 		if not self.showing then return end
 		self.showing, cover.Visible, dim.Enabled, lit = false, false, false, nil
-		if self.freed then self.freed = nil; Root:SetAttribute("OverlayOpen", false); Root.RoundAction:FireServer("overlay", false) end
+		if self.freed then self.freed = nil; require(script.Parent.Overlay).set("tally", false) end
 		local told = onClosed
 		onClosed = nil
 		if told then told() end
@@ -159,10 +159,8 @@ function TallyHelp.new(playerGui)
 		shade()
 		-- The mouse is free while it shows, even mid-flight, so Got it! can be clicked (Alan 2026-12-05); the plane holds
 		-- its fire meanwhile (the same switch as a menu over the game).
-		if Root:GetAttribute("OverlayOpen") ~= true then
-			self.freed = true
-			Root:SetAttribute("OverlayOpen", true); Root.RoundAction:FireServer("overlay", true)
-		end
+		self.freed = true
+		require(script.Parent.Overlay).set("tally", true)
 		-- It puts itself away after 15 s (Alan 2026-12-05), so an unread help never holds up what comes after it.
 		local token = {}
 		self.token = token

@@ -14,6 +14,7 @@ local Touch = require(script.Parent.TouchControls)
 local AimHelp = require(Root.Shared.AimHelp)
 local SpeedMatch = require(Root.Shared.SpeedMatch)
 local Options = require(script.Parent.Options)
+local PartBuyNote, PilotCard, ChestOpening = require(script.Parent.PartBuyNote), require(script.Parent.PilotCard), require(script.Parent.ChestOpening)
 local Controller = {}
 -- Read by the camera and HUD. `aimOverride` lets dev tools fly the plane without a mouse.
 Controller.state = { aim = nil, aimUp = nil, aimOverride = nil }
@@ -92,14 +93,15 @@ function Controller.start(plane)
 		wobbleAt, wobbleSide = now, orientation.CFrame.RightVector:Dot(normal) >= 0 and 1 or -1
 	end
 	local function lockMouse(lock)
+		if Input.MouseIconEnabled == lock then Input.MouseIconEnabled = not lock end -- (looked at every frame: a cursor hidden by anything comes back)
 		if lock == locked then return end
 		locked, state.mouseHeld = lock, lock -- (mouseHeld: MouseFence keeps out)
 		if lock then lockedAt = os.clock() end
 		Input.MouseBehavior = lock and Enum.MouseBehavior.LockCenter or Enum.MouseBehavior.Default
-		Input.MouseIconEnabled = not lock
 	end
 	local function busy() -- something else needs the mouse
 		return not focused or GuiService.MenuIsOpen or Input:GetFocusedTextBox() ~= nil or Root:GetAttribute("OverlayOpen") == true
+			or PartBuyNote.isOpen() or PilotCard.isOpen() or ChestOpening.busy() -- (pop-ups with buttons that no menu is under)
 			or Root:GetAttribute("StandingsOpen") == true -- (the scoreboard: the mouse is free for it, the plane flies on where it aims)
 	end
 	-- The default camera scripts reset the mouse on right-click; re-lock after them every frame.
