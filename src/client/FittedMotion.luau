@@ -8,6 +8,7 @@ local assets=game:GetService("AssetService")
 local C,V=CFrame.new,Vector3.new
 local units=16.83/8.4
 local worn={}
+local grids=setmetatable({},{__mode="k"}) -- a part whose cloth moves -> its points and the meshes that follow them
 local Motion={}
 
 local function box(piece)
@@ -17,14 +18,58 @@ end
 
 -- FBX splits UV seams and reorders vertices. Match each imported copy to its
 -- original cloth point once. Pose in the same units as the approved cloth rig.
+-- A point a torn hole added (PaperBites) has no original: it goes along with the nearest one, at its own distance.
+-- Waits. Returns the bending copy of `content`: { mesh, links, part }.
+local function bind(grid,content)
+ local mesh=assets:CreateEditableMeshAsync(content,{FixedSize=true})
+ assert(mesh,"No editable memory for cloth")
+ local links,known,new={},{},0 -- (known: a torn hole's corners share their spots)
+ for n,v in mesh:GetVertices() do
+  if n%1200==0 then task.wait() end
+  local p=mesh:GetPosition(v)*units+grid.center
+  local k=grid.key(p)
+  local best,dist=nil,.012
+  local function near(cell)
+   for _,i in grid.bins[cell] or {} do
+    local d=(p-grid.points[i]).Magnitude
+    if d<dist then best,dist=i,d end
+   end
+  end
+  near(k)
+  if dist>.002 and not known[k] then for x=-1,1 do for y=-1,1 do for z=-1,1 do near(k+V(x,y,z)) end end end end
+  local off=Vector3.zero
+  if not best then
+   best=known[k]
+   if not best then
+    dist=math.huge
+    local function try(i) local d=(p-grid.points[i]).Magnitude if d<dist then best,dist=i,d end end
+    local c=V(p.X//1,p.Y//1,p.Z//1)
+    for x=-1,1 do for y=-1,1 do for z=-1,1 do for _,i in grid.wide[c+V(x,y,z)] or {} do try(i) end end end end
+    if not best then for i in grid.points do try(i) end end
+    known[k]=best
+    new+=1
+    if new%300==0 then task.wait() end
+   end
+   off=p-grid.points[best]
+  end
+  links[best]=links[best] or {}
+  table.insert(links[best],{v,off})
+ end
+ local part=assets:CreateMeshPartAsync(Content.fromObject(mesh),{CollisionFidelity=Enum.CollisionFidelity.Box})
+ return {mesh=mesh,links=links,part=part}
+end
+
+local function wearCopy(part,set)
+ local size=part.Size
+ part:ApplyMesh(set.part)
+ part.Size=size
+ set.part:Destroy()
+end
+
 local function clothGrid(w,name,rest)
  local part=w.parts[name]
  local center=box(w.shape.pieces[name])
- local mesh=assets:CreateEditableMeshAsync(part.MeshContent,{FixedSize=true})
- assert(mesh,"No editable memory for cloth")
- if w.closed then mesh:Destroy() return end
- table.insert(w.meshes,mesh)
- local ids,points,bins,links={},{},{},{}
+ local ids,points,bins,wide={},{},{},{} -- (wide: the same points by whole units, for one with no original)
  local function key(p) return V(math.round(p.X*100),math.round(p.Y*100),math.round(p.Z*100)) end
  for i,xyz in rest do
   local p=V(table.unpack(xyz))
@@ -32,42 +77,53 @@ local function clothGrid(w,name,rest)
   local k=key(p)
   bins[k]=bins[k] or {}
   table.insert(bins[k],i)
+  local c=V(p.X//1,p.Y//1,p.Z//1)
+  wide[c]=wide[c] or {}
+  table.insert(wide[c],i)
  end
- for _,v in mesh:GetVertices() do
-  local p=mesh:GetPosition(v)*units+center
-  local k=key(p)
-  local best,dist=nil,.012
-  for x=-1,1 do for y=-1,1 do for z=-1,1 do
-   local bucket=bins[k+V(x,y,z)]
-   if bucket then
-    for _,i in bucket do
-     local d=(p-points[i]).Magnitude
-     if d<dist then best,dist=i,d end
-    end
-   end
-  end end end
-  assert(best,"Imported cloth does not match its source")
-  links[best]=links[best] or {}
-  table.insert(links[best],v)
- end
- local copy=assets:CreateMeshPartAsync(Content.fromObject(mesh),{CollisionFidelity=Enum.CollisionFidelity.Box})
- if not w.closed then
-  local size=part.Size
-  part:ApplyMesh(copy)
-  part.Size=size
- end
- copy:Destroy()
+ local given=part:Clone()
+ given:ClearAllChildren()
+ local grid={w=w,center=center,points=points,bins=bins,wide=wide,key=key,given=given,sets={},now={}}
+ local set=bind(grid,part.MeshContent)
+ if w.closed then set.mesh:Destroy() return end
+ grid.sets[1]=set
+ wearCopy(part,set)
+ grids[part]=grid
+ table.insert(w.grids,grid)
  return {
   GetVertices=function() return ids end,
   GetPosition=function(_,i) return points[i] end,
   SetPosition=function(_,i,p)
-   local copies=links[i]
-   if copies then
-    local q=(p-center)/units
-    for _,v in copies do mesh:SetPosition(v,q) end
+   grid.now[i]=p
+   for _,one in grid.sets do
+    for _,link in one.links[i] or {} do one.mesh:SetPosition(link[1],(p+link[2]-center)/units) end
    end
   end,
  }
+end
+
+-- A part whose cloth moves, as it was before it moved (nil for any other part): what PaperBites cuts.
+function Motion.painted(part) return grids[part] and grids[part].given end
+-- Put another mesh on such a part, and its torn edge on `rim`: made first, in the pose the cloth is in, then swapped in one go.
+-- Waits. False when this part's cloth doesn't move or the plane went.
+function Motion.swap(part,paper,rim)
+ local grid=grids[part]
+ if not grid then return false end
+ local sets={bind(grid,paper.MeshContent)}
+ if rim then sets[2]=bind(grid,rim.MeshContent) end
+ if grid.w.closed or not part.Parent then for _,set in sets do set.mesh:Destroy() end return false end
+ for _,set in sets do
+  for i,links in set.links do
+   local p=grid.now[i] or grid.points[i]
+   for _,link in links do set.mesh:SetPosition(link[1],(p+link[2]-grid.center)/units) end
+  end
+ end
+ local old=grid.sets
+ grid.sets=sets
+ wearCopy(part,sets[1])
+ if rim then wearCopy(rim,sets[2]) end
+ for _,set in old do set.mesh:Destroy() end
+ return true
 end
 
 local function cloth(w,data)
@@ -94,7 +150,7 @@ function Motion.clear(model)
  worn[model]=nil
  w.closed=true
  if w.cleanup then w.cleanup() end
- for _,mesh in w.meshes do mesh:Destroy() end
+ for _,grid in w.grids do for _,set in grid.sets do set.mesh:Destroy() end end
 end
 
 function Motion.wear(model,shape,parts,placed,looks,preview)
@@ -103,7 +159,7 @@ function Motion.wear(model,shape,parts,placed,looks,preview)
  local scale=parts.body.Size.Z/span.Z
  local origin=placed.body[1]*C(-center*scale)
  local w={kind=kind,parts=parts,shape=shape,scale=scale,origin=origin,preview=preview,
-  meshes={},carried={},rest=placed.body[1]:Inverse(),drive=Flight.new(),applied=placed.body[1],poses={},welds={}}
+  grids={},carried={},rest=placed.body[1]:Inverse(),drive=Flight.new(),applied=placed.body[1],poses={},welds={}}
  worn[model]=w
  for name,part in parts do
   w.poses[name]=placed[name][1]

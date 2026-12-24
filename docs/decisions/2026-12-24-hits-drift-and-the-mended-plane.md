@@ -8,6 +8,7 @@
 - **A drift:** "if you hold brake and turn while having momentum, it kind of flips you faster". Nothing teaches it: "people are going to figure it out" ([flight](../systems/flight.md)).
 - **The repair at the desk is "really important":** "the bandages should go over the pieces where it's broken, and then the paper should appear back under it" ([desks](../systems/desks-and-service.md)).
 - **Every skin tears.** After seeing them torn: "there shouldn't just be a floating wing ... be careful about where you place the broken areas" ([bites](../systems/damage-and-deaths.md#paper-bites)).
+- **After his first match with it, the same night:** the drift "is a little too strong", the X is "kind of hard to see", the sounds "feel good ... It feels like feedback now".
 - On the torn look itself: "I think it looks good."
 
-**Claude's, for him to reverse:** how strong the drift is (up to 2 times the turn), the loudness (0.55 of the first try), no bite where a gun hangs or on the Ninja's scarf.
+**Claude's, for him to reverse:** how strong the drift is (up to 1.5 times the turn; 2 was too strong), the loudness (0.55 of the first try), no bite where a gun hangs or on the Ninja's scarf.

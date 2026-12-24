@@ -15,13 +15,16 @@ that about nine in ten collisions show air between the planes on the player's sc
 and passes the same flights (2026-12-22); it is off in the public game and waits for Alan to fly it. Two players: step 3.
 
 ## Paper bites
-**Built 2026-12-24, not published; seen in Studio's editor on standing planes, not yet in a real match or on a phone.** Alan on the look: "I think it looks good". For every tenth of health a plane loses, a bite comes out of its paper
+**Built 2026-12-24, not published; Alan's first match found the holes vanishing on big skins and a second plane after a fold; both fixed the same night, seen in Studio's editor with the live skin code running, not yet in a match again or on a phone.** Alan on the look: "I think it looks good". For every tenth of health a plane loses, a bite comes out of its paper
 and that same scrap, printed like the plane, flutters off ([Alan's rules](../plan/HITS-AND-UPRIGHT-PLAN.md#1-hits)). `PaperBites` on each screen; the sums are in `PaperCut`.
 - **Every plane and every skin**, the 16 big ones too ([pictures](../../.planning/hit-feedback/torn-big-skins-2026-12-24.jpg)). 9 bites go, from up to 13 spots: each wing's front, two at its back and the tip; one through the middle; each side of the nose; the tail. Shuffled by the plane's name and `Life`, so every screen sees the same
   tears and no life repeats.
 - **Nothing is left floating** (Alan: "there shouldn't just be a floating wing"). On a big skin the plane is built of little cubes first (`Cut.hold`): with every spot gone at once, all of it must still hang together by a real neck of paper; a bite that would cut a wing off shrinks until it doesn't. No bite where a gun hangs, none on the Ninja's scarf ends.
 - **How:** the piece's own mesh is read once, the ragged hole is cut through it, and the piece wears the cut mesh in the same place and size, skin and all. The white rim is a second part, `TornEdge-...`; faces seen edge-on get none. A big skin is one mesh of up to 8,000 faces, so only the faces a bite touches are cut again (`HullBites`); its bones stay, so torn wings still beat.
 - **On the frame the health drops:** each plane's next bite is cut ahead. Measured in the editor: the scrap leaves 0 to 2 ms after the health changes, longest frame 51 ms. A plane's first bite can come later if it is hit within about 3 s of appearing. Only planes within 500 studs of the camera are cut.
+- **A tear never puts the skin on again.** `PlaneLooks` takes a new part without `SkinPiece` on a plane for a rebuilt plane and dresses it anew; the white edge carries that mark (without it every tear brought a whole skin back, and a fold in that moment left it flying).
+- **Skins that move keep moving, torn:** the Pirate's sails and the Phantom's cloak bend the torn mesh and its white edge (`FittedMotion` `Motion.swap`; their hole comes some frames later), so do the Shark's tail and the Race Car's wing (`HullMotion`).
+- **Cost:** no step of a cut works longer than about 2 ms on the biggest skin (7,964 faces); the rest is waiting.
 - **Looks only.** Hits and crashes use the plane's `Colliders`, which never change.
 - **Repaired:** at the desk the pieces fly back in one by one under tape ([desks](desks-and-service.md)). A new life starts whole.
 - **To see it:** Studio, Dev > Marks and bonuses > "Tear every plane": a tenth more each press.

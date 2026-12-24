@@ -182,7 +182,8 @@ function Effects.start(getPlane)
   game:GetService("Debris"):AddItem(bar,1)
  end
  -- Hit marker: a red X that snaps in round the nose dot for each confirmed hit (Alan 2026-12-22, of Real Plane Damage's: it "flashed
- -- red on every hit"; white before); a takedown's is bigger and edged in white. (Thinner and smaller since 2026-12-24, his word.)
+ -- red on every hit"; white before); a takedown's is bigger, its white edge thicker.
+ -- (24 with a hair of white edge since 2026-12-24: 26 and thick was "a little big", 20 with no edge "hard to see".)
  local function marker(gui,kill)
   local nose=gui:FindFirstChild("NoseDot");local x=gui:FindFirstChild("HitMarker")
   if not x then
@@ -193,12 +194,12 @@ function Effects.start(getPlane)
     local edge=Instance.new("UIStroke");edge.Color=Color3.new(1,1,1);edge.Thickness=2;edge.Parent=bar;bar.Parent=x
    end
   end
-  x.Position=nose and nose.Position or UDim2.fromScale(.5,.5);local wide=kill and 34 or 20
+  x.Position=nose and nose.Position or UDim2.fromScale(.5,.5);local wide=kill and 34 or 24
   x.Size=UDim2.fromOffset(wide*1.6,wide*1.6);Tween:Create(x,TweenInfo.new(.07,Enum.EasingStyle.Quad,Enum.EasingDirection.Out),{Size=UDim2.fromOffset(wide,wide)}):Play()
   for _,bar in ipairs(x:GetChildren()) do
-   local fade=TweenInfo.new(kill and .6 or .24,Enum.EasingStyle.Quad,Enum.EasingDirection.In)
-   bar.Size=UDim2.new(1,0,0,kill and 4 or 2);bar.BackgroundColor3=Color3.fromRGB(235,40,35);bar.BackgroundTransparency=0;bar.UIStroke.Transparency=kill and 0 or 1
-   Tween:Create(bar,fade,{BackgroundTransparency=1}):Play();if kill then Tween:Create(bar.UIStroke,fade,{Transparency=1}):Play() end
+   local fade=TweenInfo.new(kill and .6 or .34,Enum.EasingStyle.Quad,Enum.EasingDirection.In)
+   bar.Size=UDim2.new(1,0,0,kill and 4 or 3);bar.BackgroundColor3=Color3.fromRGB(255,45,38);bar.BackgroundTransparency=0;bar.UIStroke.Transparency=0;bar.UIStroke.Thickness=kill and 2 or 1
+   Tween:Create(bar,fade,{BackgroundTransparency=1}):Play();Tween:Create(bar.UIStroke,fade,{Transparency=1}):Play()
   end
  end
  local function notify(event)

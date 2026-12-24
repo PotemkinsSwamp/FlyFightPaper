@@ -12,6 +12,7 @@ local Cut = require(Root.Shared.PaperCut)
 local Finished = require(script.Parent.FinishedShape)
 local Hull = require(script.Parent.HullBites)
 local HullMotion = require(script.Parent.HullMotion)
+local Cloth = require(script.Parent.FittedMotion)
 local Bites = {}
 
 local REACH = 500 -- studs from the camera: further off nobody sees a hole
@@ -280,17 +281,18 @@ local function placeOf(state, part)
 	local slot, name = string.match(part.Name, "^([^-]+)%-(.+)$")
 	return SLOTS[slot] and slot or nil, name
 end
--- What this plane's part is made of, whole; nil when it can't tear (or wears a mesh that moves by itself: a sail).
+-- What this plane's part is made of, whole; nil when it can't tear (or wears a mesh of its own making).
 local function pieceOf(state, part, slot, name)
 	local piece = state.pieces[part]
 	if piece and not (piece.key and part.MeshId ~= "") then return piece end -- (else another skin was put on it since: its new mesh is whole)
 	if piece and piece.rim then piece.rim:Destroy() end
 	state.pieces[part] = nil
 	if slot == "hull" then HullMotion.still(part) end
-	if part.MeshId == "" then return nil end
-	local whole = part:Clone()
+	local given = Cloth.painted(part) or part
+	if given.MeshId == "" then return nil end
+	local whole = given:Clone()
 	whole:ClearAllChildren()
-	piece = { mesh = part.MeshId, content = part.MeshContent, size = part.Size, whole = whole }
+	piece = { mesh = given.MeshId, content = given.MeshContent, size = part.Size, whole = whole }
 	if slot ~= "hull" then piece.got = sheet(piece.mesh, piece.content, name, slot) elseif state.hull then piece.got = state.hull.pieces[name] end
 	if slot ~= "hull" and not piece.got then return nil end
 	state.pieces[part] = piece
@@ -300,12 +302,13 @@ end
 local function ready(state)
 	if state.order then return end
 	if state.skin then
-		local parts = {}
+		local parts, wholes = {}, {} -- (read from the whole copies: a skin that moves bends its own mesh meanwhile, or loses it as the plane goes)
 		for _, part in state.look:GetChildren() do
 			local slot, name = placeOf(state, part)
-			if slot and pieceOf(state, part, slot, name) then parts[name] = part end
+			local piece = slot and pieceOf(state, part, slot, name)
+			if piece then parts[name], wholes[name] = part, piece.whole end
 		end
-		local all = Hull.load(state.skin, parts)
+		local all = Hull.load(state.skin, wholes)
 		state.hull = all
 		for name, part in parts do
 			if state.pieces[part] then state.pieces[part].got = all.pieces[name] end
@@ -326,12 +329,13 @@ local function bitesOn(state, piece, slot, count)
 	return bites, #bites > 0 and piece.mesh .. "|" .. table.concat(keys, ",") or nil
 end
 
-local function wearRim(state, part, piece, torn)
+local function wearRim(state, part, piece, torn, made)
 	if piece.rim then piece.rim:Destroy(); piece.rim = nil end
 	if not (torn and torn.rim) then return end
-	local rim = torn.rim:Clone()
+	local rim = made or torn.rim:Clone()
 	rim.Name = "TornEdge-" .. part.Name
 	rim:SetAttribute("TornEdge", true)
+	rim:SetAttribute("SkinPiece", true) -- (PlaneLooks takes any other new part for a rebuilt plane and puts the whole skin on again)
 	rim.Size, rim.CFrame, rim.Anchored, rim.LocalTransparencyModifier, rim.DoubleSided = part.Size, part.CFrame, part.Anchored, part.LocalTransparencyModifier, true
 	local mine = {}
 	for _, child in part:GetChildren() do
@@ -351,6 +355,20 @@ local function wearRim(state, part, piece, torn)
 	piece.rim = rim
 end
 
+-- The part with this cut on it (nil: whole again) and its white edge. At once, but for cloth that moves (the Pirate's, the Phantom's).
+local function put(state, part, piece, torn, hull)
+	local paper, rim = if torn then torn.paper else piece.whole, nil
+	if Cloth.painted(part) then
+		rim = torn and torn.rim and torn.rim:Clone() or nil
+		if not Cloth.swap(part, paper, rim) then return end
+	else
+		if hull then HullMotion.still(part) end
+		part:ApplyMesh(paper)
+	end
+	part.Size, part.DoubleSided = piece.size, torn ~= nil and hull
+	wearRim(state, part, piece, torn, rim)
+end
+
 -- The plane with its first `count` bites out of it. At once when they were made ahead. `fall`: the new ones flutter off.
 local function show(state, count, fall)
 	for _, part in state.look:GetChildren() do
@@ -366,11 +384,9 @@ local function show(state, count, fall)
 		local torn, upTo
 		if key then torn, upTo = cut(piece.got, bites, key, part:GetAttribute("Region") == "sticker", from) end -- (a sticker shows the wing's own rim)
 		if part.Parent ~= state.look or key and not torn then continue end
-		if slot == "hull" then HullMotion.still(part) end
-		part:ApplyMesh(torn and torn.paper or piece.whole)
-		part.Size, part.DoubleSided = piece.size, torn ~= nil and slot == "hull"
+		put(state, part, piece, torn, slot == "hull")
+		if part.Parent ~= state.look then continue end
 		piece.key, piece.cut = key, upTo
-		wearRim(state, part, piece, torn)
 		if fall and part:GetAttribute("Region") ~= "sticker" and part.Transparency < 1 then
 			for i = state.shown + 1, math.min(count, #state.order) do
 				if table.find(bites, state.order[i]) then drop(part, piece, state.order[i], fall) end
@@ -402,9 +418,8 @@ local function whole(state) -- the paper as it was
 	for part, piece in state.pieces do
 		if piece.rim then piece.rim:Destroy() end
 		if piece.key and part.Parent then
-			if state.skin then HullMotion.still(part) end
-			part:ApplyMesh(piece.whole)
-			part.Size, part.DoubleSided = piece.size, false
+			piece.rim = nil
+			task.spawn(put, state, part, piece, nil, state.skin ~= nil)
 		end
 	end
 	table.clear(state.pieces)
