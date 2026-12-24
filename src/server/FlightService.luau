@@ -128,7 +128,6 @@ function Service.new()
   -- (Before the throttle: it must not eat a refold tap.)
   if action=="foldHold" then
    if p.againFrom and not p.asked and p.model:GetAttribute("State")=="DESTROYED" then
-    p.refoldAt=p.refoldAt or p.respawnAt -- ("Try a different plane!" holds it too, with nobody to watch: "refold" goes back to the usual wait)
     p.respawnAt=math.max(p.respawnAt,workspace:GetServerTimeNow()+Gameplay.combat.fold_cam_seconds)
    end
    return
@@ -143,7 +142,7 @@ function Service.new()
   end
   -- Down (QuickLaunch; Alan 2026-12-22): "again" puts the same plane back in the air at once (Service:again), "hangar"
   -- brings the desk at once; neither sooner than quick_launch_after_seconds.
-  if action=="again" or action=="hangar" then self:sooner(p,action=="again");return end
+  if action=="again" or action=="hangar" then if not (action=="hangar" and self:home(p)) then self:sooner(p,action=="again") end;return end
   local now=workspace:GetServerTimeNow();if now-p.lastAction<0.35 then return end;p.lastAction=now
   if action=="fresh" and p.model:GetAttribute("State")=="DESK" and not p.serviceBusy then self:destroy(p,{kind="fresh"},"fresh")
   -- The fold cam (Service:watch) has nothing more to show: back to the desk after the usual wait, not the longer one.
@@ -383,6 +382,13 @@ end
 function Service:sooner(p,again)
  if not p.againFrom or p.model:GetAttribute("State")~="DESTROYED" then return false end
  p.asked,p.quick=true,again;p.respawnAt=math.max(workspace:GetServerTimeNow(),p.againFrom)
+ return true
+end
+-- "Equip it" on the first match's unlock card (UnlockCard): from the vote lap straight to your desk. Only between rounds, when
+-- nothing can hurt anyone: never a way out of a fight.
+function Service:home(p)
+ if not (self.safe and p.player) or p.held or p.practice or p.pin or p.model:GetAttribute("State")~="FLYING" or not self:padAvailable("desk:"..p.seat,p.id) then return false end
+ self:clearLandingQueue(p);self:clearSpit(p);self:replace(p)
  return true
 end
 function Service:again(p)

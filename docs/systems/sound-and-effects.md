@@ -70,7 +70,7 @@ on what it is ... everything that opens something else should have a transitiona
   done the TV clicks on by itself with the first card, Toy Pilot ("one clean transition, one clean opening";
   `EmoteShop.luau`; Alan: "it's good").
 The menu pages get theirs in `Menu.show` (`MenuController.luau`, table `OPENS`); none on the way back from the Gift
-Calendar to the map. Also paper: the beta welcome, "What next?", the tally help note; board: the
+Calendar to the map. Also paper: the beta welcome, the tally help note; board: the
 pause clipboard. The moments with opening sounds of their own (the chests, "Pick one!", the backpack, a friend's
 gift, the welcome chest, the first fold) are left as they are. Not yet given one: the Range, the "waiting for a desk"
 note. All Pro Sound Effects, begun at their loud part and faded at the end, never cut off.

@@ -75,11 +75,11 @@ Buying with Paper pays for an immediate opening. A Robux purchase delivers an un
 ## Where it stands (2026-11-18; daily gift screens 2026-12-02; earning halved 2026-12-05; products on Roblox 2026-12-06)
 **Welcome chest (built 2026-12-07, [plan](../plan/PROGRESS-EVERY-DAY-PLAN.md) item 1; made bigger the same day on
 Alan's look at a film, "all kind of small"; OK'd by Alan in Studio the same day; the banner is a Studio-only local
-picture until his go to upload it).** Every new save gets one Paper skin chest at its first takedown (since 2026-12-23, `Runtime:combatDeath`; it flies in the
-next time they are down: [the new first minute](tutorial.md)), or with none at the end of its first match ever
+picture until his go to upload it).** Every new save gets one Paper skin chest: saved at its first takedown (`Runtime:combatDeath`, so leaving early keeps it) or, with none, at the end of its first match ever;
+shown only at that end (since 2026-12-24, [why](../decisions/2026-12-24-one-lit-thing.md))
 (`ProfileService` `welcomeChest`, `economy.json welcome_chest`; saved as the `welcomeChest` lesson; a save already past
 its first match when this came in is only marked). On a first visit's first match, over the game once the report card
-is read and before "What next?" (the Gift Calendar's old place; `MenuController` `Menu.welcome`; the calendar then shows
+is read and before the unlock card (the Gift Calendar's old place; `MenuController` `Menu.welcome`; the calendar then shows
 from the next visit), `WelcomeChest` plays: the main menu's paper plane swoops in from the left with the chest swinging
 on a string (a real pendulum hung from the plane), lets it go, the chest is tossed up and comes at you as it falls,
 lands with a squash and bounces, star sparkles puff out, light rays open behind it, the crayon banner "Welcome, pilot!"

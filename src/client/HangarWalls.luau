@@ -15,6 +15,7 @@ local Missions = require(script.Parent.MissionsScreen)
 local dress = require(script.Parent.TornPaper).dress
 local Throw = require(script.Parent.LaunchThrow)
 local InView = require(Root.Shared.InView)
+local Bench = require(script.Parent.HangarBench)
 local RunService = game:GetService("RunService")
 local UserInputService = game:GetService("UserInputService")
 local Players = game:GetService("Players")
@@ -1443,17 +1444,24 @@ function HangarWalls.new(playerGui, api)
 		if mine then
 			local hinge = CFrame.new(ROCK_AT * GUY_TALL, 0, 0)
 			local angle, rock, rocked = 123, 0, 0
+			local was = stand
 			room.wave = RunService.Heartbeat:Connect(function()
 				if not guy.Parent then room.wave:Disconnect(); return end -- (his hangar was cleared)
 				InView.look()
-				if not InView.sees(feet, 30) or (workspace.CurrentCamera.CFrame.Position - feet).Magnitude > WAVE_SEEN then return end
+				if not room.walk and not InView.sees(feet, 30) or (workspace.CurrentCamera.CFrame.Position - feet).Magnitude > WAVE_SEEN then return end
 				local now = os.clock()
 				if not tapped then angle, rock = pose(WAIT, now % 2.8)
 				elseif now - tapped < 0.76 then angle, rock = pose(room.hop, now - tapped)
 				else angle, rock = pose(IDLE, (now - tapped - 0.76) % 3.6) end
-				local lean = stand * hinge * CFrame.Angles(0, 0, math.rad(rock)) * hinge:Inverse()
-				if rock ~= rocked then rocked = rock; guy:PivotTo(lean) end
-				wrench:PivotTo(lean * stand:ToObjectSpace(armAt(angle)))
+				-- (bolting a gun on: over to the plane and back, HangarBench)
+				local at, arm = stand, angle
+				if room.walk then
+					at, arm = room.walk(now)
+					if not at then room.walk, at, arm = nil, stand, angle end
+				end
+				local lean = at * hinge * CFrame.Angles(0, 0, math.rad(rock)) * hinge:Inverse()
+				if rock ~= rocked or at ~= was then rocked, was = rock, at; guy:PivotTo(lean) end
+				wrench:PivotTo(lean * stand:ToObjectSpace(armAt(arm)))
 			end)
 			room.tapped = function() -- the hop starts from wherever his arm is
 				room.hop = { { 0, angle, rock }, table.unpack(TAPPED) }
@@ -1496,6 +1504,18 @@ function HangarWalls.new(playerGui, api)
 			end)
 		end
 		glow(buttons, guy, function() return parkedIn == hangar end, nil, "MechanicCall")
+		-- The workbench (HangarBench): in every hangar; in yours, what FirstVisit says comes next stands on it.
+		local benchFeet = floor * Vector3.new(Bench.AT.X, 0, -Bench.AT.Z)
+		local benchAt = CFrame.lookAt(benchFeet, Vector3.new(eye.X, benchFeet.Y, eye.Z))
+		local table_ = Bench.build(folder, benchAt, part, mine)
+		if mine then
+			room.bench = Bench.new(table_, floor, folder)
+			local take, benchPane = tapPane(room, "BenchTap", Vector3.new(9.4, 11, 0.05), benchAt * CFrame.new(0, 5.6, -3), function() return parkedIn == hangar and room.bench.thing() ~= nil end, api.bench)
+			room.benchPane, benchPane.CanQuery = benchPane, false
+			glow({ take }, table_, function() return parkedIn == hangar and room.bench.thing() ~= nil end)
+			room.benchGlow = table_:FindFirstChildOfClass("Highlight")
+			room.take = function(plane, fix, done) room.bench.take(plane, fix, done, function(walk) room.walk = walk end, stand) end
+		end
 		folder.Parent = workspace
 		return room
 	end
@@ -1582,6 +1602,21 @@ function HangarWalls.new(playerGui, api)
 		local room = parkedIn and rooms[parkedIn]
 		return room and room.stallPane
 	end
+	-- What stands on your workbench while you're parked there: its clear pane and its model, or nil. take(plane, fix, done): it goes onto
+	-- the plane (HangarBench).
+	function self.bench()
+		local room = parkedIn and rooms[parkedIn]
+		if not (room and room.bench and room.bench.thing()) then return nil end
+		return room.benchPane, room.bench.model()
+	end
+	function self.take(plane, fix, done)
+		local room = parkedIn and rooms[parkedIn]
+		if room and room.bench and room.bench.thing() then room.take(plane, fix, done); return true end
+	end
+	-- LAUNCH: a gun still being bolted on is on at once.
+	function self.cut()
+		for _, room in rooms do if room.bench and room.bench.cut then room.bench.cut() end end
+	end
 	-- Called by the HUD every 0.1 s with your plane: furnishes the hangar of every pilot who has a plane (one new hangar a
 	-- call, so a full room takes a second), and keeps each one's words current.
 	function self.update(live, visible)
@@ -1618,6 +1653,10 @@ function HangarWalls.new(playerGui, api)
 					end
 					if mine then
 						waitingMarks(room, visible)
+						room.bench.show(visible and parkedIn == hangar and api.onBench() or nil)
+						local on = room.bench.thing() ~= nil
+						room.benchPane.CanQuery = on
+						if not on then room.benchGlow.Enabled = false end -- (the pointer never says it left)
 					end
 					if room.words then
 						local hurt = (model:GetAttribute("Health") or full) < (model:GetAttribute("MaxHealth") or full) - 0.5

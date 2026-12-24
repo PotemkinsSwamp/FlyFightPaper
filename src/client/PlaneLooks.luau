@@ -271,8 +271,8 @@ local function shape(model)
 	end)
 end
 
-function PlaneLooks.dress(model)
-	local appearance = model:FindFirstChild("Appearance")
+function PlaneLooks.dress(model, fresh) -- fresh: the Appearance just put in (the old one may still be there)
+	local appearance = fresh or model:FindFirstChild("Appearance")
 	if not appearance then return end
 	shape(model)
 	for _, part in appearance:GetChildren() do task.spawn(dressPart, model, part) end
@@ -296,7 +296,7 @@ local function watch(model)
 				task.defer(late.Destroy, late)
 			end
 		end)
-		PlaneLooks.dress(model)
+		PlaneLooks.dress(model, child)
 	end
 	model.ChildAdded:Connect(appearance)
 	model:GetAttributeChangedSignal("Skin"):Connect(function() PlaneLooks.dress(model) end)

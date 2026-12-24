@@ -1746,8 +1746,12 @@ function Runtime:queueSettlement()
    -- Every new player's first chest (ProfileService welcomeChest), after their first match ever if no takedown
    -- earned it sooner (combatDeath); WelcomeChest flies it in.
    if profile and not profile.lessons.welcomeChest then self:reward(row.userId,"welcome:"..row.userId,{kind="welcomeChest"}) end
-   if finalPaper>0 or row.finalXP>0 then self:reward(row.userId,r.id..":bonus:"..row.key,{kind="finalBonus",finalPaper=finalPaper,finalXP=row.finalXP},r.endedAt,function(input)
-    rewards[row.key]={paper=wanted+finalPaper*input.multipliers.paper,xp=row.finalXP*input.multipliers.xp,missed=input.multipliers.paper==1 and finalPaper or 0}
+   -- A first match that pays any XP reaches level 2, so its first weapon is there to put on when it ends (UnlockCard; Alan
+   -- 2026-12-24). By the numbers of 2026-12-24 a third of new players would have ended a 3-minute match a little short.
+   local finalXP=row.finalXP
+   if finalXP>0 and profile and profile.statistics and profile.statistics.matches==0 then finalXP=math.max(finalXP,Economy.xp_next_level_base-math.floor((profile.xpMilli or 0)/1000)) end
+   if finalPaper>0 or finalXP>0 then self:reward(row.userId,r.id..":bonus:"..row.key,{kind="finalBonus",finalPaper=finalPaper,finalXP=finalXP},r.endedAt,function(input)
+    rewards[row.key]={paper=wanted+finalPaper*input.multipliers.paper,xp=finalXP*input.multipliers.xp,missed=input.multipliers.paper==1 and finalPaper or 0}
     if self.friendCounts[row.key] then self.friendCounts[row.key].paper=bonus*input.multipliers.paper end
     if self.tallyCounts[row.key] then self.tallyCounts[row.key].paper=tally*input.multipliers.paper end
    end) else rewards[row.key]={paper=wanted,xp=0,missed=0} end

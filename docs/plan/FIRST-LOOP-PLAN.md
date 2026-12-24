@@ -1,6 +1,6 @@
 # First loop plan: win, get something, fly something new, all in the first two minutes
 
-**Status:** parts A and B built 2026-12-23, not published ([picture](../../.planning/first-loop-built.jpg)). Back to [HOME](../HOME.md).
+**Status: replaced 2026-12-24 by [one lit thing at a time](../decisions/2026-12-24-one-lit-thing.md).** Parts A and B were built 2026-12-23 and are live in version 2448 ([picture](../../.planning/first-loop-built.jpg)). Back to [HOME](../HOME.md).
 
 **Alan (2026-12-23):** "a lot of people are saying ... I wish I could try more weapons. I wish I could try different planes. And there is a way, they're just not seeing it ... They're playing the first minute and then
 they're leaving after the first minute. ... I don't think we're showing a core gameplay loop. They're not seeing like the customization of the planes."

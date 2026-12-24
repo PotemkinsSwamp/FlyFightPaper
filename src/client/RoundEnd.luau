@@ -672,7 +672,8 @@ function RoundEnd.start()
 			return
 		end
 		-- The Hangar's room shows through its own screen, so nothing of the round's end goes over it while it's open.
-		cover.Visible = not Root:GetAttribute("Showroom")
+		-- Nor over a hangar where one lit thing waits (FirstVisit): the vote would be the second thing at once.
+		cover.Visible = not Root:GetAttribute("Showroom") and not Root:GetAttribute("OneLitThing")
 		if not cover.Visible then return end
 		if snap.phase == "RESULTS" then
 			local first = state.stage == "card" and not state.helping and wantsHelp()
@@ -706,6 +707,7 @@ function RoundEnd.start()
 		end
 	end
 	Root:WaitForChild("RoundView").OnClientEvent:Connect(update)
+	Root:GetAttributeChangedSignal("OneLitThing"):Connect(function() if state.snap then update(state.snap) end end)
 	-- The Hangar opened during the winners' scene ends the scene on this screen (both want the camera); the report card
 	-- or the vote is there when the Hangar closes.
 	Root:GetAttributeChangedSignal("Showroom"):Connect(function()

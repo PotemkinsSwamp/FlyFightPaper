@@ -283,6 +283,12 @@ function Refold.start(getPlane, play)
 		-- What changed? A different plane right after the last one (a swap), or this plane's skin or parts.
 		local busy = plane:GetAttribute("ServiceBusy") and plane:GetAttribute("Service") == "refold"
 		local key = tostring(PlaneLooks.devSkin) .. "/" .. tostring(plane:GetAttribute("Skin")) .. "/" .. tostring(plane:GetAttribute("LoadoutData"))
+		-- The mechanic is bolting a gun on (HangarBench): that is the show.
+		if Root:GetAttribute("Bolting") then
+			if spare then spare.copy.model:Destroy(); spare = nil end
+			seen.plane, seen.at, seen.key, pending = plane, now, key, nil
+			return
+		end
 		local changed = busy
 		if seen.plane ~= plane then
 			changed = changed or (seen.plane ~= nil and now - seen.at < SWAP)

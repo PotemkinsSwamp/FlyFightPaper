@@ -255,7 +255,7 @@ is one On/Off tab (like Auto-fire) and Launch throw sits beside it. **One pop-up
 under the prize). **Pop-ups pop in** (roadmap item 10, backlog G4; built 2026-12-12): every
 dimmed pop-up over another screen opens at 94% of its size, swells to 101% and settles in a quarter second
 (`PaperUI.popUp`, called by `PaperUI.screen` for a screen with no background that is not floating; the beta
-welcome, "What next?" and the Missions chest choice call
+welcome and the Missions chest choice call
 it themselves; Alan 2026-12-12: "it looks good", apply it everywhere it can be). Not popped: whole screens, floating layers that move
 their own pieces (Gift Calendar, report card) and the tally help note, whose frame must stay on its card.
 **Never half-built** (Alan 2026-12-12: "you'll see the buttons on top of it, but you won't see the background"; his

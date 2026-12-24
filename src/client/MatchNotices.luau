@@ -41,7 +41,7 @@ local function busy()
 	local fold = player.PlayerGui:FindFirstChild("FoldCam")
 	return Root:GetAttribute("OverlayOpen") == true or Root:GetAttribute("Cutscene") == true or Root:GetAttribute("VoteOpen") == true
 		or Root:GetAttribute("NextRoundUp") == true or Root:GetAttribute("WinnersMoment") == true and not Root:GetAttribute("CardUp")
-		or fold ~= nil and fold.Enabled or player.PlayerGui:FindFirstChild("TryPlanes") ~= nil -- (the presets' sheet)
+		or fold ~= nil and fold.Enabled
 end
 MatchNotices.busy = busy
 
@@ -279,7 +279,7 @@ function MatchNotices.unlock(level, item, view)
 		turn(0.6)
 		local gun = item.kind == "weapons"
 		local what = item.kind == "class" and "New plane!" or gun and "New weapon!" or "New part!"
-		local how = item.kind == "class" and "Fly it: Hangar, then Presets." or item.free and "Put it on next time you're down." or "Buy it with Paper in the Hangar."
+		local how = item.kind == "class" and "Fly it: Hangar, then Presets." or item.free and "It's on your hangar's workbench." or "Buy it with Paper in the Hangar."
 		for i, row in { { what, 20, 38, 33, GOLD }, { item.part.name, 53, 54, 48 }, { how, 108, 34, 26 } } do
 			local label = board.say("Line" .. i, row[1], 146, row[2], 376, row[3], row[4], row[5])
 			PaperUI.fitWords(label, 376)

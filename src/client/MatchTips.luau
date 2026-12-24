@@ -112,7 +112,7 @@ local TIPS = {
 	{ key = "lostHurt", early = true, once = true, point = "repair", text = "Your plane is hurt. Repair it before you fly.",
 		when = function(c) return c.state == "DESK" and c.hurtFor >= LOST.hurt end },
 	{ key = "lostFolds", early = true, once = true, text = "Folded again? The mechanic has other planes to try.",
-		when = function(c) return c.state == "DESK" and c.foldsSame >= LOST.folds end },
+		when = function(c) return c.state == "DESK" and c.foldsSame >= LOST.folds and not FirstVisit.firstMatch end },
 	{ key = "lostParked", basic = true, early = true, once = true, point = "plane", when = function(c) return c.state == "DESK" and c.parkedFor >= LOST.parked end,
 		text = function() return Touch.active() and "Tap or flick your plane to fly." or "Click or flick your plane to fly." end },
 	{ key = "tipDesk", skip = "flight", text = function() -- (no LAUNCH or Pit stop button since 2026-12-18: the plane and the toy mechanic)
@@ -295,7 +295,7 @@ function Tips.start(getPlane)
 		local guided = player.PlayerGui:FindFirstChild("FirstVisit") -- (a first visit's arrows at the desk say it already)
 		asking = asking or guided ~= nil and guided.Enabled
 		local foldCam = player.PlayerGui:FindFirstChild("FoldCam") -- (its box says what happens next; no tip over the shot)
-		local hidden = not inMatch or asking or (snapshot.phase ~= "ACTIVE" and snapshot.phase ~= nil) or Root:GetAttribute("OverlayOpen") or Root:GetAttribute("PhotoMode") or Root:GetAttribute("Cutscene")
+		local hidden = not inMatch or asking or (snapshot.phase ~= "ACTIVE" and snapshot.phase ~= nil) or Root:GetAttribute("OverlayOpen") or Root:GetAttribute("OneLitThing") or Root:GetAttribute("PhotoMode") or Root:GetAttribute("Cutscene")
 			or foldCam ~= nil and foldCam.Enabled or Reactions.overTip() or Root:GetAttribute("NoticeUp")
 		if snapshot.phase ~= nil and snapshot.phase ~= "ACTIVE" then table.clear(shownRound); foldClass, foldsSame = nil, 0 end
 		if hidden or Root:GetAttribute("MatchTips") == false or not profileLoaded then

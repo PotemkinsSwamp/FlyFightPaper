@@ -1,6 +1,6 @@
 -- The unlock moment (docs/plan/UNLOCK-PLAN.md, Alan 2026-11-11). Leveling up in a match drops a small board from the top with what you
 -- unlocked (MatchNotices.unlock, Alan 2026-12-23), or the small taped note with confetti when it gave nothing or a new rank. A new free
--- weapon can be put on the next time you are down (Unlock.prize: QuickLaunch, FirstVisit). Opening the Menu with unlocks waiting plays the backpack: drag its zipper (right
+-- weapon can be put on the next time you are down (Unlock.prize: the hangar's workbench, FirstVisit.bench). Opening the Menu with unlocks waiting plays the backpack: drag its zipper (right
 -- to left), the things you unlocked pop out, each turning in 3D with Put it on / See it and Later. What's been opened
 -- is saved (profile.unlocksSeen, schema 8), so unopened unlocks pile up until the Menu is opened.
 local Players = game:GetService("Players")
@@ -671,7 +671,10 @@ function Unlock.start(api)
 	end)
 
 	-- A level-up while playing says so at once (the backpack waits for the Menu). The save comes every 3 s, and right after your own takedowns.
+	-- (never in or right after a first match: nothing pops up there, the unlock card comes after the podium: MenuController)
 	local function tell(newLevel, unlocked)
+		local First = require(script.Parent.FirstVisit)
+		if First.firstMatch or First.after then return end
 		if #unlocked > 0 then MatchNotices.unlock(newLevel, unlocked[1], view) end
 		if #unlocked == 0 or Ranks.isRankUp(newLevel) then levelNote(newLevel, unlocked) end
 	end

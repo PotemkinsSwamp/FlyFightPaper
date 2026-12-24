@@ -70,6 +70,17 @@ function Spec.run()
    assert(next(f.padReservations)==nil,"the desk is free");assert(p.model:GetAttribute("LaunchFrom")==nil)
   end)
  end)
+ test("'Equip it' brings a flying plane to its desk between rounds only, whole and with nothing counted",function()
+  withAddedPilot({UserId=12345,DisplayName="Test pilot"},{},function(f,p)
+   p.model:SetAttribute("State","FLYING");local first=p.model
+   f.landingQueues={};assert(f:home(p)==false and p.model==first,"not while a round runs: it would be a way out of a fight")
+   f.safe=true;p.held=true
+   assert(f:home(p)==false,"nor while the winners' moment holds it")
+   p.held=nil;local deaths=f.records[p.id].deaths
+   assert(f:home(p)==true and p.model~=first and p.model:GetAttribute("State")=="DESK" and f.records[p.id].deaths==deaths)
+   assert(f:home(p)==false,"already there")
+  end)
+ end)
  test("only a player's own plane in a match gets the quick launch: not practice, a lesson, or a plane thrown away",function()
   for name,change in {practice=function(p) p.practice=true end,gentle=function(p) p.gentle=true end,fresh=function() end} do
    withAddedPilot({UserId=12345,DisplayName="Test pilot"},{},function(f,p)

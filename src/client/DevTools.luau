@@ -260,7 +260,7 @@ function DevTools.menu(initialCategory)
 			-- FFP Test. "Back to my real account" ends it.
 			brandNew,
 			-- The first match's last card, on its own (normally once, after the report card and the Gift Calendar).
-			{ "What next? card", function() require(script.Parent.MenuController).whatNext() end, close = true },
+			{ "Unlock card", function() local U = require(script.Parent.UnlockMoment); local n = U.nextWeapon(); if n then task.spawn(require(script.Parent.MenuController).unlocked, n.item) end end, close = true },
 			-- The server says no to your next save, gift claim or chest prize, to see where each screen says why
 			-- (Settings, Save & fly, the Gift Calendar's Claim, "Pick one!").
 			{ function() return player:GetAttribute("DevRefuse") and "Refuse next (set)" or "Refuse next" end,
@@ -347,8 +347,9 @@ function DevTools.menu(initialCategory)
 			end, close = true },
 			-- The first match's welcome chest (WelcomeChest): a real chest every press, the moment, its opening and prize.
 			{ "Welcome chest", function() round("devWelcomeChest"); workspace:SetAttribute("DevWelcomeChest", os.clock()) end, studio = true, close = true },
-			-- "Try a different plane!" (TryPlanes), the next time you go down with nobody to watch.
-			{ "Try a plane", function() workspace:SetAttribute("DevTryPlanes", true) end, studio = true, close = true },
+			-- What stands on your hangar's workbench (FirstVisit.bench): the next weapon, then the ready-made planes; at your desk.
+			{ "Bench: gun", function() require(script.Parent.FirstVisit).pretend("gun") end, studio = true, close = true },
+			{ "Bench: plane", function() require(script.Parent.FirstVisit).pretend("plane") end, studio = true, close = true },
 			-- The main menu's Free chest for joining the group, shown again; a tap pays a real chest and opens it as a trail.
 			{ "Free chest (group)", function() workspace:SetAttribute("DevFreeChest", true) end, studio = true, close = true },
 			-- Two pretend gifts from pretend friends, shown at the main menu (only here; nothing is given).

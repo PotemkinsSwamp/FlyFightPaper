@@ -7,12 +7,11 @@
 -- shows (Root attribute FirstDesk) nothing else is on the screen and a tap anywhere flies (DeskHangar). Flying (or
 -- Space, Enter, A) ends it, saved as tipFirstVisit, with tipDesk (the desk's match tip says the same thing).
 -- New = the server's player attribute NewPilot: no match finished yet (ProfileRuntime:update).
--- Then, at the desk after the first match, the mechanic's call: everything dims but a round light on the toy
--- mechanic ("Click me to try a different plane"), then Presets, Fighter and Fly this on his sheet, with a Skip button all the
--- way. Fly this, closing the sheet or Skip ends it, saved as tipMechanic; flying off instead leaves it for the next
--- time at the desk. It is offered while a save has finished one or two matches.
--- In the first match itself (Alan 2026-12-23: "they're just not seeing it"; without this 7 of 107 flew a second plane, 121 of 210 before): once the
--- welcome chest is over the note and arrow point at him, no dimming, and whoever opens his sheet is shown the Presets tab until they have opened it.
+-- Nothing pops up in the first match. After its podium, card and chest: the gun it unlocked ("Equip it", UnlockCard), then the
+-- hangar, where one thing at a time is lit and moving and the rest of the room is dim, with no words (Alan 2026-12-24,
+-- docs/decisions/2026-12-24-one-lit-thing.md): the gun on the workbench (`FirstVisit.bench`, HangarBench), and once it is on, the
+-- plane. The next times at the desk a ready-made plane stands there the same way, a different one each time, until one is taken or
+-- all three have been (saved as tipMechanic) or three matches are finished. Flying off is always fine: it is there again next time.
 -- Studio's pretend save: Dev > Account > "Brand-new player", or the workspace attribute DevNewPlayer set before Play.
 local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
@@ -22,8 +21,8 @@ local Root = game:GetService("ReplicatedStorage"):WaitForChild("FlyFightPaper")
 local Art = require(Root.Shared.UIAssets)
 local PaperUI = require(script.Parent.PaperUI)
 local ScreenFit = require(script.Parent.ScreenFit)
-local ChanceBar = require(script.Parent.ChanceBar)
 local Unlock = require(script.Parent.UnlockMoment)
+local Report = require(script.Parent.Report)
 local FirstVisit = { atMenu = false }
 local function say(text) return require(Root.Shared.TouchWords).say(text, require(script.Parent.TouchControls).active()) end -- ("Click" is "Tap" on a phone)
 
@@ -38,23 +37,6 @@ local desk -- DeskHangar's pieces (FirstVisit.desk)
 local STEPS = {
 	play = { text = "Press Play\nto fly!", turn = 4, place = function(low, high, size, s)
 		return Vector2.new(high.X + 130 * s, low.Y - 26 * s - size.Y / 2) end },
-	-- The pit stop desk (Alan 2026-12-17): the toy mechanic (he opens the Pit stop sheet; the button is gone, Alan
-	-- 2026-12-18), then Presets, Fighter and Fly this on its sheet. His note sits on the wall above him; notes over the
-	-- sheet sit in the open below what they point at, never on it.
-	pit = { text = "Click me to try\na different plane.", turn = -2, place = function(low, high, size, s)
-		return Vector2.new((low.X + high.X) / 2, low.Y - GAP * s - size.Y / 2) end },
-	-- (why presets: planes built for you, with weapons you don't own yet; your own loadouts work too: Alan 2026-12-03)
-	switch = { text = "Try ready-made planes with new weapons!", turn = -2, place = function(low, high, size, s)
-		return Vector2.new((low.X + high.X) / 2, high.Y + GAP * s + size.Y / 2) end },
-	fighter = { text = "Pick a plane. Fighter is a good first one.", turn = 2, place = function(low, high, size, s)
-		return Vector2.new(low.X + size.X / 2, high.Y + GAP * s + size.Y / 2) end },
-	fly = { text = "Fly this puts it on your desk.", turn = -2, place = function(low, high, size, s)
-		return Vector2.new(high.X - size.X / 2, low.Y - GAP * s - size.Y / 2) end },
-	-- A weapon just won and not put on yet (UnlockMoment.prize; Alan 2026-12-23: "shows them how to go through the hangar"): him, then Customize.
-	gun = { text = "Click me to put on\nyour new weapon!", turn = -2, place = function(low, high, size, s)
-		return Vector2.new((low.X + high.X) / 2, low.Y - GAP * s - size.Y / 2) end },
-	custom = { text = "Customize puts on your new weapon.", turn = 2, place = function(low, high, size, s)
-		return Vector2.new(high.X - size.X / 2, low.Y - GAP * s - size.Y / 2) end },
 	-- (the ring goes round the plane and its plate: DeskHangar's tap area, Alan 2026-12-18)
 	-- big: its words and paper this much bigger (the only thing to read before the first flight).
 	launch = { text = "Click your plane to fly!", turn = -2, big = 1.5, place = function(low, high, size, s)
@@ -62,42 +44,73 @@ local STEPS = {
 }
 local profile, done = nil, false
 local first = false -- in the first match, from its first launch until its last goal is ticked off
-local wasNew = false -- new at some point this visit (Studio's save is never "old": there the mechanic calls only then)
-local called, inSheet = false, false -- the mechanic's call is over; his sheet was opened in it
-local seenPresets = false -- they have opened the Presets tab this visit
-local CALL_MATCHES = 3 -- the mechanic's call is offered while a save has finished fewer matches than this
+local wasNew = false -- new at some point this visit (Studio's save is never "old": there the hangar guides only then)
+local TRY = { "fighter", "striker", "scout" } -- the ready-made planes, in the order they stand on the workbench
+local TRIES = 3 -- they stand there while a save has finished fewer matches than this
+local called, tried = false, 0 -- a ready-made plane was taken, or all were shown; how many were
+local stay = {} -- this time at the desk (until the next launch): plane = the one on the workbench; used; ready = what was taken is on
 
 local function isNew()
 	return not done and Players.LocalPlayer:GetAttribute("NewPilot") == true
 end
 
--- A new player still has to be shown the presets: by the mechanic's call or by "Try a different plane!" (TryPlanes), whichever comes first.
 local function early()
 	if RunService:IsStudio() and not wasNew then return false end
 	local stats = profile and profile.statistics
-	return type(stats) == "table" and stats.matches < CALL_MATCHES
+	return type(stats) == "table" and stats.matches < TRIES
 end
-function FirstVisit.owed()
+-- The ready-made planes are still to be shown.
+local function owed()
 	local lessons = profile and profile.lessons
 	return not called and early() and type(lessons) == "table" and lessons.tipMechanic ~= true
 end
-function FirstVisit.looks() return profile and profile.looks end
--- The mechanic's call is due: the first match is behind you and the call was never finished or skipped.
-local function mechanicDue()
-	if not FirstVisit.owed() then return false end
-	-- (not in the break, nor before the first match's chest and "What next?" are done with: MenuController)
-	if FirstVisit.firstMatch or FirstVisit.after or Root:GetAttribute("WinnersMoment") or Root:GetAttribute("VoteOpen") or Root:GetAttribute("NextRoundUp") then return false end
-	return profile.statistics.matches > 0
-end
--- The call is over: Fly this was pressed, the sheet was closed, or Skip.
 local function endCall()
-	called, inSheet = true, false
+	called = true
 	Root.RoundAction:FireServer("lessonDone", "tipMechanic")
 end
 
-function FirstVisit.presetsShown() if FirstVisit.owed() then endCall() end end
+-- What stands on your workbench now (HangarBench), or nil: { kind = "gun" or "plane", id, key, slot and prize (a gun's) }. A free gun
+-- you unlocked and haven't put on, whoever you are; else, for a new player, a ready-made plane they aren't flying.
+function FirstVisit.bench()
+	if stay.pretend then return stay.pretend end
+	if stay.used or isNew() or FirstVisit.firstMatch or FirstVisit.after then return nil end
+	local prize = Unlock.prize()
+	if prize then
+		local id = prize.item.part.id
+		return { kind = "gun", id = id, key = id, slot = table.find(prize.loadout.weapon_mounts, id), prize = prize }
+	end
+	if not stay.plane then
+		if not owed() or profile.statistics.matches < 1 then return nil end
+		if TRY[tried + 1] == Players.LocalPlayer:GetAttribute("SelectedClass") then tried += 1 end
+		tried += 1
+		stay.plane = TRY[tried]
+		if not stay.plane then endCall(); return nil end
+	end
+	return { kind = "plane", id = stay.plane, key = stay.plane }
+end
+-- It was tapped and is on its way (DeskHangar); it is on the plane.
+function FirstVisit.taken(thing)
+	stay.used, stay.pretend = true, nil
+	Report.offer("bench " .. thing.kind, "tapped")
+	if thing.kind == "plane" and not called then endCall() end
+end
+function FirstVisit.ready() stay.ready = stay.used end
+-- Studio's dev buttons: the next weapon, or the Fighter, on the workbench (Dev > Rewards).
+function FirstVisit.pretend(kind)
+	local slot = Players.LocalPlayer:GetAttribute("SelectedPreset") or 1
+	local item, mine = Unlock.nextWeapon(), profile and profile.presets and profile.presets[slot]
+	wasNew, stay = true, {}
+	if kind == "plane" then stay.pretend = { kind = "plane", id = "fighter", key = "fighter" }
+	elseif item and mine then
+		local loadout = table.clone(mine.loadout)
+		loadout.weapon_mounts = table.clone(loadout.weapon_mounts)
+		loadout.weapon_mounts[1] = item.item.part.id
+		stay.pretend = { kind = "gun", id = item.item.part.id, key = "pretend", slot = 1, prize = { item = item.item, slot = slot, loadout = loadout } }
+	end
+end
 
--- The step showing now, the button it rings, and whether it is the mechanic's call (dimmed, with Skip); or nil.
+-- The step showing now and what it is about (a button, or a function giving two corners on the screen), or nil. "bench" and "plane"
+-- have no words: the room is dim but for a round light on it, and it glows (`shape`: the model).
 local function current(player)
 	if player:GetAttribute("Routing") then return nil end
 	local new = isNew()
@@ -112,29 +125,16 @@ local function current(player)
 		if sheet then return nil end
 		return "launch", desk.launch
 	end
-	if not mechanicDue() then
-		local prize = early() and Unlock.prize()
-		if not sheet then
-			if FirstVisit.chestDone and FirstVisit.owed() then return "pit", desk.mechanic end
-			if prize then return "gun", desk.mechanic end
-		elseif prize and sheet.tab == "mine" and not sheet.locked then return "custom", sheet.custom
-		elseif early() and not seenPresets then
-			if sheet.tab ~= "presets" then return "switch", sheet.tabs[2] end
-			seenPresets = true
-			FirstVisit.presetsShown()
-		end
+	if sheet then
+		if sheet.tab == "presets" and owed() then endCall() end -- (found them on their own)
 		return nil
 	end
-	if not sheet then
-		if inSheet then endCall(); return nil end -- (Fly this, or the sheet's own X)
-		return "pit", desk.mechanic, true
-	end
-	inSheet = true
-	if sheet.tab ~= "presets" then return "switch", sheet.tabs[2], true end
-	local fighter
-	for i, plane in sheet.list do if plane.pick[2] == "fighter" then fighter = i end end
-	if sheet.sel ~= fighter then return "fighter", fighter and sheet.slots[fighter].front, true end
-	return "fly", sheet.fly, true
+	if Root:GetAttribute("WinnersMoment") or not (early() or stay.pretend) then return nil end
+	local shape = desk.onBench()
+	if shape and FirstVisit.bench() then return "bench", desk.bench, shape end
+	local plane = desk.plane()
+	if stay.ready and plane and not Root:GetAttribute("Refolding") and not plane:GetAttribute("ServiceBusy") then return "plane", desk.launch, plane:FindFirstChild("Appearance") end
+	return nil
 end
 
 function FirstVisit.start(playerGui)
@@ -166,21 +166,25 @@ function FirstVisit.start(playerGui)
 	Root:WaitForChild("ProfileView").OnClientEvent:Connect(function(view)
 		if type(view) == "table" then profile = view end
 	end)
-	local function new() if player:GetAttribute("NewPilot") then done, called, inSheet, seenPresets, wasNew = false, false, false, false, true end end
+	local function new() if player:GetAttribute("NewPilot") then done, called, tried, stay, wasNew = false, false, 0, {}, true end end
 	player:GetAttributeChangedSignal("NewPilot"):Connect(new)
 	new()
-	-- The mechanic's call: the screen dims but for a round light on him (a see-through disc whose very thick dark edge
-	-- covers the rest of the screen), and a Skip strip waits in the bottom left corner through all its steps.
+	-- The one lit thing: the screen dims but for a round light on it (a see-through disc whose very thick dark edge covers the
+	-- rest of the screen), and it glows yellow in its own shape, breathing.
 	local dim = Instance.new("Frame")
 	dim.Name, dim.BackgroundTransparency, dim.AnchorPoint, dim.ZIndex, dim.Visible, dim.Parent = "Dim", 1, Vector2.new(0.5, 0.5), 0, false, gui
 	Instance.new("UICorner", dim).CornerRadius = UDim.new(0.5, 0)
 	local dark = Instance.new("UIStroke")
 	dark.Color, dark.Transparency, dark.Thickness, dark.Parent = Color3.fromRGB(20, 14, 10), 0.42, 4000, dim
-	local skip = PaperUI.button(gui, "Skip", Art.unlock.buttonCream, "Skip", 0, 0, 230, 80, -2, endCall, 46, true)
+	local glow = Instance.new("Highlight")
+	glow.Name, glow.FillColor, glow.OutlineColor, glow.DepthMode = "OneLitThing", Color3.fromRGB(255, 214, 64), Color3.fromRGB(255, 214, 64), Enum.HighlightDepthMode.Occluded
+	glow.Enabled, glow.Parent = false, gui
+	local light = 0 -- how far the room has dimmed, 0 to 1
+	local seen -- the thing last counted as shown
 
-	RunService.RenderStepped:Connect(function()
+	RunService.RenderStepped:Connect(function(dt)
 		Root:SetAttribute("FirstDesk", isNew() and player:GetAttribute("InMatch") == true or nil) -- (only the plane and its note: DeskHangar, FlightHUD, MenuController)
-		local key, target, calling = current(player)
+		local key, target, shape = current(player)
 		local origin = gui.AbsolutePosition
 		local low, high
 		if type(target) == "function" then -- (the toy mechanic: his box on the screen, straight from the camera)
@@ -190,23 +194,29 @@ function FirstVisit.start(playerGui)
 			local shift = (game:GetService("GuiService"):GetGuiInset()) + origin
 			if low then low, high = low - shift, high - shift end
 		elseif key and target then low = target.AbsolutePosition - origin; high = low + target.AbsoluteSize end
-		gui.Enabled = (key and low and widths[key] and high.X > low.X) == true
-		-- The mechanic is a toy in the room, not a flat button: no square round him. He lights up in his own shape instead
-		-- (HangarWalls' light on him, Alan 2026-12-18: "form-fitting ... wrapped around it"); the note and arrow still point.
-		Root:SetAttribute("MechanicCall", gui.Enabled and (key == "pit" or key == "gun") or Root:GetAttribute("LessonMechanic") or nil) -- (Flight School's last step lights him too)
-		frame.Visible = key ~= "pit" and key ~= "gun"
+		local lit = shape ~= nil and low ~= nil
+		gui.Enabled = (key and low and (lit or widths[key]) and high.X > low.X) == true
+		Root:SetAttribute("MechanicCall", Root:GetAttribute("LessonMechanic") or nil) -- (Flight School's last step lights the mechanic: HangarWalls)
+		-- "bench", "plane", or "bolt" while the thing goes onto the plane: the vote waits (RoundEnd), and the desk's own words (DeskHangar).
+		Root:SetAttribute("OneLitThing", lit and key or Root:GetAttribute("Bolting") and "bolt" or nil)
+		frame.Visible, arrow.Visible, note.Visible, dim.Visible, glow.Enabled = not lit, not lit, not lit, lit, lit
+		if not lit then light = 0 end
 		if not gui.Enabled then return end
 		local s = ScreenFit.scale(ScreenFit.NOTE)
 		local t = os.clock()
-		dim.Visible, skip.Visible = calling and key == "pit" or false, calling == true
-		if dim.Visible then
-			local across = math.max(high.X - low.X, high.Y - low.Y) * 1.3
+		if lit then
+			local word = key == "bench" and FirstVisit.bench().key or key
+			if seen ~= word then
+				seen = word
+				if key == "bench" then Report.offer("bench " .. FirstVisit.bench().kind, "seen") end
+			end
+			light += (1 - light) * math.min(1, dt * 5)
+			local across = math.max(high.X - low.X, high.Y - low.Y) * 1.2
 			dim.Position, dim.Size = UDim2.fromOffset((low.X + high.X) / 2, (low.Y + high.Y) / 2), UDim2.fromOffset(across, across)
-		end
-		if calling then
-			local screen = gui.AbsoluteSize
-			skip.Size, skip.Position = UDim2.fromOffset(230 * s, 80 * s), UDim2.fromOffset(-origin.X + 155 * s, screen.Y - 80 * s) -- (clear of a phone's notch)
-			skip.Label.TextSize = math.floor(46 * s)
+			dark.Transparency = 1 - 0.55 * light
+			if glow.Adornee ~= shape then glow.Adornee = shape end
+			glow.FillTransparency = 0.92 - 0.06 * math.sin(t * 3)
+			return
 		end
 		-- The ring: round the button with a little room, breathing and wobbling to catch the eye (the lessons' look).
 		local room, breathe = (STEPS[key].room or Vector2.new(22, 22)) * s, 1 + 0.035 * math.sin(t * 5.5)
@@ -238,29 +248,28 @@ function FirstVisit.start(playerGui)
 	end)
 end
 
--- DeskHangar's pieces: { cover, mechanic() (the toy mechanic's box on the screen: two corners, or nil), launch, sheet() (the open Pit stop sheet: tab, tabs, list, slots, sel, fly) }.
+-- DeskHangar's pieces: { cover, launch (the plane's tap area), plane(), sheet() (the open Pit stop sheet, or nil), bench() (the workbench's
+-- box on the screen: two corners, or nil), onBench() (the model on it, or nil) }.
 function FirstVisit.desk(pieces)
 	desk = pieces
 end
 
 -- The plane was launched (tapped, flicked, or Space, Enter or A): the first visit is over.
 function FirstVisit.launched()
-	FirstVisit.chestDone = nil
+	stay = {}
 	if not isNew() then return end
 	done, first = true, true
-	FirstVisit.firstMatch = true -- this match is the first: "What next?" at its end (MenuController)
+	FirstVisit.firstMatch = true -- this match is the first: its chest and unlock come at the end (MenuController)
 	Root:SetAttribute("FirstDesk", nil)
 	Root.RoundAction:FireServer("lessonDone", "tipFirstVisit")
 	Root.RoundAction:FireServer("lessonDone", "tipDesk")
 end
 
--- Piece 5 (Alan 2026-12-02): one goal on screen in the first match, the main goal only: "Take a plane down", then "Win a new weapon!" with
--- a bar that fills to its level and its picture at the end, once for each free weapon (Alan 2026-12-23), then "Finish the match"; a crayon tick slapped on as each is done (a match that ends first ticks "Finish the match"). A sticky note in
+-- Piece 5 (Alan 2026-12-02): one goal on screen in the first match, the main goal only: "Take a plane down", then "Finish the match"; a crayon tick slapped on as each is done (a match that ends first ticks "Finish the match"). A sticky note in
 -- the top left (ScreenFit.topLeft) while you're out of the desk in a running round, once the "how to steer" and "how to
 -- shoot" lines have gone (FirstVisit.teaching, set by MatchTips: one line at a time, Alan 2026-12-23).
-local GOALS = { "Take a plane down", "Win a new weapon!", "Finish the match" } -- (not "fold": a new player doesn't know our word yet)
+local GOALS = { "Take a plane down", "Finish the match" } -- (not "fold": a new player doesn't know our word yet)
 local GOAL_WORDS, GOAL_PAD, GOAL_TOP, GOAL_BOTTOM = 48, 44, 70, 40 -- at 1080p: letters, side margins, under the title, bottom
-local BAR = Vector2.new(470, 46) -- the weapon goal's bar, its picture over the end
 local TICK, HOLD = Vector2.new(56, 51), 2 -- the tick's size at 1080p; seconds it shows before the next goal (or the end)
 
 function FirstVisit.goal(getPlane)
@@ -277,10 +286,6 @@ function FirstVisit.goal(getPlane)
 	local words = PaperUI.blackOutline(PaperUI.loud(PaperUI.words(note, "Words", "", 0, 0, 10, 10, GOAL_WORDS)))
 	words.TextColor3 = Color3.new(1, 1, 1)
 	local tick = PaperUI.image(note, "Tick", Art.trainingboard.tick, 0, 0, 10, 10, -6)
-	local bar = ChanceBar.plain(note, "Bar", BAR.X, BAR.Y)
-	local barScale = Instance.new("UIScale")
-	barScale.Parent = bar
-	local winning, filled, picture -- the weapon the bar is for (Unlock.nextWeapon's item); how full it is drawn; its picture
 	local tickPop, notePop = Instance.new("UIScale"), Instance.new("UIScale")
 	tickPop.Parent, notePop.Parent = tick, note
 	-- Each goal's words measured once; the note fits them (each goal pops in on its own note).
@@ -317,21 +322,9 @@ function FirstVisit.goal(getPlane)
 
 	RunService.RenderStepped:Connect(function()
 		if tickedAt and os.clock() - tickedAt >= HOLD then
-			-- (a weapon won: the next one, while the next level has one)
-			step, tickedAt, slide, winning = if step == 2 and Unlock.nextWeapon() then 2 else step + 1, nil, 0, nil
+			step, tickedAt, slide = step + 1, nil, 0
 			if step > #GOALS then first = false end
 			shown = false -- (the next goal pops in)
-		end
-		local next = step == 2 and not tickedAt and Unlock.nextWeapon()
-		if step == 2 and not tickedAt then
-			if winning and (not next or next.item.part.id ~= winning.part.id) then tickIt()
-			elseif not next then step += 1
-			elseif not winning then
-				winning, filled = next.item, 0
-				if picture then picture:Destroy() end
-				picture = Unlock.view(bar, winning, BAR.X - 74, BAR.Y / 2 - 37, 74, 74)
-				picture.ZIndex = 7
-			end
 		end
 		local plane = getPlane()
 		local state = plane and plane.Parent and plane:GetAttribute("State")
@@ -349,9 +342,8 @@ function FirstVisit.goal(getPlane)
 		end
 		local s = ScreenFit.scale(ScreenFit.NOTE)
 		local measured = sizes[step] or Vector2.new(GOAL_WORDS * 8, GOAL_WORDS * 1.35)
-		local barred = step == 2 and winning ~= nil
-		local width = math.max(GOAL_PAD + measured.X + 16 + TICK.X + GOAL_PAD, (760 + 144) * 0.33, barred and BAR.X + 2 * GOAL_PAD or 0) -- (no narrower than the slice's ends)
-		local size = Vector2.new(width, GOAL_TOP + measured.Y + (barred and BAR.Y + 18 or 0) + GOAL_BOTTOM) * s
+		local width = math.max(GOAL_PAD + measured.X + 16 + TICK.X + GOAL_PAD, (760 + 144) * 0.33) -- (no narrower than the slice's ends)
+		local size = Vector2.new(width, GOAL_TOP + measured.Y + GOAL_BOTTOM) * s
 		note.Size, note.SliceScale = UDim2.fromOffset(size.X, size.Y), 0.33 * s
 		-- "Goal" left of the tape; the goal under it, centred; when the tick lands the words slide left to make room.
 		title.Position, title.Size, title.TextSize = UDim2.fromOffset(GOAL_PAD * s, 16 * s), UDim2.fromOffset(150 * s, 44 * s), math.floor(34 * s)
@@ -359,12 +351,6 @@ function FirstVisit.goal(getPlane)
 		slide += ((tickedAt and 1 or 0) - slide) * math.min(1, 12 / 60)
 		local left = (width - measured.X) / 2 - slide * (16 + TICK.X) / 2
 		words.Position, words.Size = UDim2.fromOffset(left * s, GOAL_TOP * s), UDim2.fromOffset(measured.X * s, measured.Y * s)
-		bar.Visible = barred
-		if barred then
-			filled += ((next and next.share or 1) * 100 - filled) * math.min(1, 6 / 60)
-			ChanceBar.set(bar, filled, "rare", "", true)
-			bar.Position, barScale.Scale = UDim2.fromOffset((width - BAR.X) / 2 * s, (GOAL_TOP + measured.Y + 12) * s), s
-		end
 		tick.Visible = tickedAt ~= nil
 		tick.Position = UDim2.fromOffset((left + measured.X + 16 + TICK.X / 2) * s, (GOAL_TOP + measured.Y / 2) * s)
 		tick.Size = UDim2.fromOffset(TICK.X * s, TICK.Y * s)

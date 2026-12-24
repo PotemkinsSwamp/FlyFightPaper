@@ -140,7 +140,7 @@ local SHOP = { shop = true, customize = true, chests = true }
 local SCREENS = { game = true, home = true, pause = true, queued = true, settings = true, hangar = true, emotes = true,
 	missions = true, playtime = true, gift = true, range = true, boosts = true, feedback = true }
 for name in SHOP do SCREENS[name] = true end
-local VIEWS = { ["report card"] = true, ["fold cam"] = true, ["presets pop-up"] = true, standings = true,
+local VIEWS = { ["report card"] = true, ["fold cam"] = true, standings = true,
 	["buy another"] = true } -- shown over the game, timed by the client (buy another: pressed on a chest's prize, seconds after it showed)
 -- The fold cam's offers and their steps: the weapon's buy moment; a skin's or trail's card and each of its buttons.
 local LOOK_STEPS = { seen = true, ["find in hangar"] = true, ["buy now"] = true, bought = true }
@@ -150,6 +150,7 @@ local MEET = { ["pilot card"] = { seen = true }, bounty = { seen = true }, chall
 -- The desk's Invite friends button (shown with the desk, pressed, then its paper's "How it works" and Invite), the
 -- hangar's treasure chest, toy mechanic and shop stall (DeskHangar).
 local DESK = { ["desk rewards"] = { seen = true, tapped = true }, ["desk invite"] = { seen = true, tapped = true, how = true, invited = true }, mechanic = { tapped = true },
+	["unlock card"] = { seen = true, tapped = true }, ["bench gun"] = { seen = true, tapped = true }, ["bench plane"] = { seen = true, tapped = true }, -- (the first match's unlock, and what stands on the workbench)
 	["shop stall"] = { tapped = true }, ["escape shop"] = { tapped = true } } -- (the shop's two doors in a match: the stall in the hangar, the escape menu)
 local MISSIONS = { ["claim all"] = { seen = true, tapped = true } } -- the Missions screen's Claim all button: shown (once an opening), pressed
 local BOOSTS = { ["boost note"] = { seen = true, used = true, kept = true } } -- "You got a boost!": shown, Use now, Keep

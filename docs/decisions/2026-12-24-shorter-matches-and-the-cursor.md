@@ -7,7 +7,7 @@
 - **No new gun in the air** in the first match: "It would be a jarring experience."
 - **No "pick one of three guns" screen.** "It's better if we just show them that they unlocked ... you unlocked this thing, equip it in the hangar."
 - **Less text, but each note is there for a reason:** "if we're going to get rid of that text, we have to figure out how to get them to understand what those
-  texts were showing them intuitively." Open: the plan for that waits for his yes; nothing of it is built.
+  texts were showing them intuitively." [Built the same day](2026-12-24-one-lit-thing.md).
 
 ## Why (first matches ever on versions 2441 and 2448, 214 players, read 2026-12-24)
 | Still playing after | Players |

@@ -324,6 +324,20 @@ function Spec.run()
    assert(runtime:matchTotals(row).missedPaper==0 and runtime:matchTotals(row).doublePaper==expected-100)
   end
  end)
+ test("a first match that pays XP reaches level 2; one that pays none, and later matches, pay what they earned",function()
+  local base=require(game.ReplicatedStorage.FlyFightPaper.Generated.Economy).xp_next_level_base
+  local function paid(matches,had,earned)
+   local row={controllerType="human",actorId="1",key="1",userId=1,contribution=0,present=true,finalPaper=10,finalXP=earned,kills=0,deaths=0}
+   local xp;local profiles={entries={},service={}}
+   function profiles:playerForUserId()end;function profiles:hasPlayer()return false end
+   function profiles:messageReward(_,input)if input.kind=="finalBonus" then xp=input.finalXP end return true end
+   local r={id="m",mode="FFA",endedAt=100,result={participants={row}},participants={["1"]=row},earnings={}}
+   local runtime=setmetatable({engine={round=r},profiles=profiles,settledRows={},finalRewards={},earnedTotals={},earningCursor=0,friendPairs={}},Runtime)
+   function runtime:profileOf()return {xpMilli=had*1000,tallyMarks=20,lessons={welcomeChest=true},statistics={matches=matches}}end
+   runtime:queueSettlement();return xp
+  end
+  assert(paid(0,60,120)==base-60 and paid(0,150,120)==120 and paid(0,0,0)==0 and paid(1,60,120)==120,table.concat({tostring(paid(0,60,120)),tostring(paid(0,150,120)),tostring(paid(0,0,0)),tostring(paid(1,60,120))}," "))
+ end)
  test("a Most Wanted or bounty claim reaches the Paper note once, with the save's own total at that moment",function()
   local rt,f,p,fold=bountyMatch()
   rt.earnings,rt.earningCursor,rt.earnedTotals=nil,0,{}

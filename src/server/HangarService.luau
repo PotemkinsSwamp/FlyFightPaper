@@ -271,7 +271,8 @@ function Service:handle(player,action,value)
    self:select(player,value.slot)
    local p=self.flight.pilots[player]
    local atDesk=p and p.model and p.model:GetAttribute("State")=="DESK"
-   if value.again==true and p and self.flight:sooner(p,true) then return end -- ("Put it on" while down: straight back up in it)
+   -- The mechanic bolted a gun on at the workbench (HangarBench): on the plane now, its health and wear as they are.
+   if value.bolt==true and atDesk and not p.serviceBusy then self.flight:refold(p,Schema.copy(preset.loadout),true);return end
    if p and self.flight:swapAtDesk(p) then self:message(player,"Saved. It's on your desk.")
    elseif value.fly==true and atDesk and self.flight.onService then self:message(player,"Saved. Folding it at your desk.");self.flight.onService(p,"refold")
    else self:message(player,not p and "Saved. You fly this loadout next." or atDesk and "Saved. Fly it from Pit stop." or "Saved. Land at your desk to fly it.") end

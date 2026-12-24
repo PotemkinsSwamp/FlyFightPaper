@@ -35,6 +35,7 @@ local InviteFriends = require(script.Parent.InviteFriends)
 local Report = require(script.Parent.Report)
 local ChestArtwork = require(script.Parent.ChestArtwork)
 local Unlock = require(script.Parent.UnlockMoment)
+local FirstVisit = require(script.Parent.FirstVisit)
 local EconomyRules = require(Root.Shared.EconomyRules)
 local Friends = require(Root.Generated.Economy).friends
 local dress = require(script.Parent.TornPaper).dress
@@ -181,6 +182,7 @@ function DeskHangar.new(playerGui, api)
 	local cover = Instance.new("Frame")
 	cover.Name, cover.Size, cover.BackgroundTransparency, cover.Visible, cover.Parent = "Cover", UDim2.fromScale(1, 1), 1, false, layer
 	local stallBox -- the shop stall's, the same way
+	local benchBox -- what stands on the workbench, the same way
 	local mechanicBox -- the toy mechanic's box on the screen (set once the hangar's furniture exists): the first visit's note points at it
 
 	local presets, preset = nil, player:GetAttribute("SelectedPreset") or 1
@@ -206,6 +208,23 @@ function DeskHangar.new(playerGui, api)
 	local pop, closeInvite -- the invite paper while it is up
 	local canInvite = false
 	task.spawn(function() canInvite = require(script.Parent.InviteFriends).canInvite() or game:GetService("RunService"):IsStudio() end)
+	-- The workbench was tapped (HangarBench): the gun is bolted on and saved to this loadout, or the ready-made plane is folded on the desk.
+	local walls
+	local function takeBench()
+		local thing = live and not live:GetAttribute("ServiceBusy") and FirstVisit.bench()
+		if not thing then return false end
+		local plane = live
+		return walls.take(plane, function()
+			if thing.kind == "gun" then
+				Unlock.took(thing.prize)
+				api.round:FireServer("savePreset", { slot = thing.prize.slot, loadout = thing.prize.loadout, bolt = true })
+			else
+				api.round:FireServer("selectClass", thing.id)
+				api.round:FireServer("service", "refold")
+			end
+			FirstVisit.taken(thing)
+		end, FirstVisit.ready)
+	end
 	local function fitRow()
 		local stage = STAGE[kind()]
 		local view = layer.AbsoluteSize
@@ -219,7 +238,7 @@ function DeskHangar.new(playerGui, api)
 	end
 	-- Fly: what a tap or flick of the plane, Space, Enter or a controller's A does (today's throw, Bootstrap).
 	local function go()
-		if cover.Visible and not sheet and not require(script.Parent.Loading).holding then api.flight("launch") end -- (holding: still behind a first visit's loading screen)
+		if cover.Visible and not sheet and not require(script.Parent.Loading).holding then walls.cut(); api.flight("launch") end -- (holding: still behind a first visit's loading screen)
 	end
 	-- A flick draws a chalky crayon swoosh on up the screen from the plane, the way it went (cosmetic only). Screen
 	-- pixels, on the layer itself: the desk's pieces hide on the frame the throw starts.
@@ -375,7 +394,8 @@ function DeskHangar.new(playerGui, api)
 		note = say(notePaper, "Note", "", nw * 0.08, nh * 0.12, nw * 0.84, nh * 0.76, ns)
 		note.TextWrapped = true
 		fitRow()
-		require(script.Parent.FirstVisit).desk({ cover = cover, mechanic = function() if mechanicBox then return mechanicBox() end end, launch = launch, sheet = function() return sheet end })
+		FirstVisit.desk({ cover = cover, launch = launch, sheet = function() return sheet end, plane = function() return live end,
+			bench = function() if benchBox then return benchBox() end end, onBench = function() if walls then return select(2, walls.bench()) end end })
 	end
 	buildRow()
 	PaperUI.onPhone(function() buildRow() end)
@@ -385,7 +405,7 @@ function DeskHangar.new(playerGui, api)
 		-- In a lesson Space is the note's "Got it": it threw the plane off the desk under Flight School's last note (seen 2026-12-19).
 		local space = key == Enum.KeyCode.Space and not Root:GetAttribute("TutorialOpen")
 		if not processed and (space or key == Enum.KeyCode.Return or key == Enum.KeyCode.ButtonA) then go() end
-		if not processed and key == Enum.KeyCode.ButtonY then openSheet() end -- (a controller can't tap the toy mechanic)
+		if not processed and key == Enum.KeyCode.ButtonY and not (cover.Visible and not sheet and takeBench()) then openSheet() end -- (a controller can't tap the workbench, nor the toy mechanic)
 		if not processed and key == Enum.KeyCode.ButtonX and cover.Visible and not sheet then -- (nor the treasure chest)
 			Report.offer("desk rewards", "tapped")
 			require(script.Parent.MenuController).show("playtime", true)
@@ -426,8 +446,10 @@ function DeskHangar.new(playerGui, api)
 		-- A wide plane's tap area stops short of the mechanic and, as far on the other side, of the treasure chest; and of the shop's stall.
 		local guy = mechanicBox()
 		if guy then right = math.min(right, (guy.X - origin.X) / s - 8); left = math.max(left, 2 * middle - right) end
+		local bench = benchBox() -- (and of what stands on the workbench)
+		if bench then right = math.min(right, (bench.X - origin.X) / s - 8) end
 		local _, stallEnd = stallBox()
-		if stallEnd then left = math.max(left, (stallEnd.X - origin.X) / s + 8) end
+		if stallEnd and (stallEnd.Y - origin.Y) / s > low.Y then left = math.max(left, (stallEnd.X - origin.X) / s + 8) end -- (only where it reaches down beside the plane: the first visit's ring cut the left wing off)
 		local top, bottom = low.Y + layer.AbsolutePosition.Y / s, plate.Visible and y + ph or high.Y + layer.AbsolutePosition.Y / s -- (the camera counts from the screen's top, the row from under Roblox's bar: the nose was outside)
 		local wide, tall = math.max(right - left, least), math.max(bottom - top, least)
 		launch.Position = UDim2.fromOffset((left + right - wide) / 2, (top + bottom - tall) / 2)
@@ -782,7 +804,8 @@ function DeskHangar.new(playerGui, api)
 		box:PivotTo(CFrame.new(spot.X, (floor and floor.Position.Y or spot.Y) + size.Y / 2, spot.Z) * CFrame.Angles(0, yaw + math.rad(BOX.turn), 0))
 	end
 	-- The hangar's cork board (today's goals; tap: Missions) and pegboard (your plane's name, Health and Lift): HangarWalls.
-	local walls = require(script.Parent.HangarWalls).new(playerGui, {
+	walls = require(script.Parent.HangarWalls).new(playerGui, {
+		onBench = FirstVisit.bench, bench = function() takeBench() end,
 		goals = function() require(script.Parent.MenuController).show("missions", true) end,
 		rewards = function() Report.offer("desk rewards", "tapped"); require(script.Parent.MenuController).show("playtime", true) end,
 		shop = function() Report.offer("shop stall", "tapped"); require(script.Parent.MenuController).show("shop", true) end,
@@ -805,6 +828,7 @@ function DeskHangar.new(playerGui, api)
 	end
 	mechanicBox = function() return boxOf(walls.mechanic()) end
 	stallBox = function() return boxOf(walls.stall()) end
+	benchBox = function() return boxOf((walls.bench())) end
 	Root:WaitForChild("ProfileView").OnClientEvent:Connect(function(profile)
 		earned = profile ~= nil and Capsule.earned(profile.capsule)
 		thanked = profile and profile.friends and profile.friends.thanked or 0
@@ -830,8 +854,8 @@ function DeskHangar.new(playerGui, api)
 		if not visible then closeSheet(); closeInvite(); return end
 		-- Invite friends steps aside for the Pit stop sheet and the report card (its jar sat on it, 2026-12-19), and stays out of the tutorial's room.
 		-- Nor in a first match (NewPilot): nothing to do there but fly; its first desk hides the plate too.
-		local corner = not sheet and not Root:GetAttribute("TutorialRoom") and not Root:GetAttribute("WinnersMoment") and not player:GetAttribute("NewPilot")
-		anywhere.Visible, plate.Visible = Root:GetAttribute("FirstDesk") == true, not Root:GetAttribute("FirstDesk")
+		local corner = not sheet and not Root:GetAttribute("TutorialRoom") and not Root:GetAttribute("WinnersMoment") and not player:GetAttribute("NewPilot") and not Root:GetAttribute("OneLitThing")
+		anywhere.Visible, plate.Visible = Root:GetAttribute("FirstDesk") == true, not Root:GetAttribute("FirstDesk") and (not Root:GetAttribute("OneLitThing") or Root:GetAttribute("OneLitThing") == "plane")
 		tag.Visible, invite.Visible = corner, corner and canInvite
 		if not (corner and canInvite) then closeInvite() end
 		local skin = PlaneLooks.devSkin
@@ -859,7 +883,7 @@ function DeskHangar.new(playerGui, api)
 		if message ~= lastMessage then lastMessage, messageAt = message, os.clock() end
 		local job = plane:GetAttribute("ServiceBusy") and plane:GetAttribute("Service")
 		note.Text = message or ""
-		note.Visible = os.clock() - messageAt < 4 and message ~= nil and message ~= "" and job ~= "repair" and job ~= "refill" and not Root:GetAttribute("FirstDesk")
+		note.Visible = os.clock() - messageAt < 4 and message ~= nil and message ~= "" and job ~= "repair" and job ~= "refill" and not Root:GetAttribute("FirstDesk") and not Root:GetAttribute("OneLitThing")
 		notePaper.Visible = note.Visible
 	end
 	return self
