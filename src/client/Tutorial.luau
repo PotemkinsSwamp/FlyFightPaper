@@ -39,9 +39,10 @@ local TURN_ARROW_REACH=170 -- how far from the middle of the screen it sits, on 
 local MIN_HOLE_PIXELS=70 -- half the dim hole's size for a far-away target
 local MAX_HOLE_SHARE=.28 -- and at most this share of the screen's height for a close one
 -- Lost: this long with the way more than LOST_DEGREES off the nose, or this long without getting nearer a target that stands still. Then the
--- pipe is on (FlightRules.herd) until that target is reached. Not close to it: flying past is not being lost
+-- nudge is on (FlightRules.herd) until the nose is within LOST_FOUND degrees of the way; then they fly alone until they are lost again. Not close to it: flying past is not being lost
 -- (45 studs; a plane or balloon that moves 110, or the pipe would do the aiming).
-local LOST_SECONDS,LOST_DEGREES,LOST_STILL,LOST_NEAR,LOST_NEAR_MOVING=3.5,50,9,45,110
+local LOST_SECONDS,LOST_DEGREES,LOST_FOUND,LOST_STILL,LOST_NEAR,LOST_NEAR_MOVING=3.5,50,12,9,45,110
+local CORNER_STUDS=80 -- a turn of the path this close, with the next one in sight, is behind you: the way is the next one
 local MIDDLE,ROOMY=Vector3.new(0,300,0),Vector3.new(950,230,650) -- a step with nowhere to go: outside this box round the middle of the room, back in
 local HERD_SAYS=3.5 -- seconds the note says so
 local ROUTE_SECONDS=1 -- how often the guide line re-plans its path (often enough to follow you, not so often it jumps)
@@ -515,15 +516,18 @@ function Tutorial.start(getPlane)
  -- A 3D target: its glow, the guide line along a flyable path, the dim hole and tag round it when it's on screen,
  -- and the big arrow when it isn't. Returns the hole's box (in this layer's pixels) and the tag's words, or nil.
  local marked=nil
- local lost={} -- away (seconds the wrong way), at (the target), best and since (nearest so far, when), piped (since when)
+ local lost={} -- away (seconds the wrong way), at (the target), best and since (nearest so far, when), piped (nudged since when), said (when the note said so)
  local function herd(body,way,distance,dt)
   local now=os.clock()
   local moved=lost.at and (marked.position-lost.at).Magnitude or math.huge
   if moved>60 then lost={away=0,best=distance,since=now} elseif moved>.05 or distance<lost.best-15 then lost.best,lost.since,lost.moving=distance,now,moved>.05 end
   lost.at=marked.position
-  if distance<(lost.moving and LOST_NEAR_MOVING or LOST_NEAR) then return nil end
-  lost.away=way:Dot(body.CFrame.LookVector)<math.cos(math.rad(LOST_DEGREES)) and lost.away+dt or math.max(0,lost.away-dt*2)
-  if not lost.piped and (lost.away>LOST_SECONDS or now-lost.since>LOST_STILL) then lost.piped=now end
+  if distance<(lost.moving and LOST_NEAR_MOVING or LOST_NEAR) then lost.piped,lost.away,lost.since=nil,0,now;return nil end
+  local off=math.deg(math.acos(math.clamp(way:Dot(body.CFrame.LookVector),-1,1)))
+  lost.away=off>LOST_DEGREES and lost.away+dt or math.max(0,lost.away-dt*2)
+  if lost.piped then
+   if off<LOST_FOUND then lost.piped,lost.away,lost.best,lost.since=nil,0,distance,now end
+  elseif off>LOST_FOUND and (lost.away>LOST_SECONDS or now-lost.since>LOST_STILL) then lost.piped,lost.said=now,now end
   return lost.piped and way or nil
  end
  local function drawMarker(body,dt)
@@ -537,6 +541,10 @@ function Tutorial.start(getPlane)
     local paths=airRoutes()
     route=(not paths or paths:clear(body.Position,marked.position,12)) and {marked.position} or paths:path(body.Position,marked.position,body.CFrame.LookVector)
     if route[#route]~=marked.position then table.insert(route,marked.position) end
+   end
+   -- (A turn already flown stayed the way to go until the next plan, so the line and the nudge pulled back to it.)
+   if #route>1 and (route[1]-body.Position).Magnitude<CORNER_STUDS then
+    local paths=airRoutes();if not paths or paths:clear(body.Position,route[2],12) then table.remove(route,1) end
    end
    if (marked.position-body.Position).Magnitude>LINE_HIDE_STUDS then
     -- A smooth curve (Catmull-Rom) through the plane and the path's turns, starting straight at the first turn.
@@ -667,12 +675,16 @@ function Tutorial.start(getPlane)
   return model and model:GetAttribute("State")=="FLYING" and model or nil
  end
  ctx.star=function(position) star.Position=position;star.Parent=workspace;return star end
+ -- The nearest one when first asked, and that same one until it is taken: the nearest changed as the plane turned, and the way with it (Alan 2026-12-24).
+ local boltNow=nil
  ctx.nearestBolt=function(position)
   bolts=bolts or workspace:FindFirstChild("SpeedPickups");if not bolts then return nil end
   local best,distance=nil,math.huge;local now=workspace:GetServerTimeNow()
+  if boltNow and boltNow.Parent==bolts and (boltNow:GetAttribute("ReadyAt") or 0)<=now then return boltNow end
   for _,bolt in bolts:GetChildren() do
    if bolt:IsA("BasePart") and (bolt:GetAttribute("ReadyAt") or 0)<=now then local d=(bolt.Position-position).Magnitude;if d<distance then best,distance=bolt,d end end
   end
+  boltNow=best
   return best
  end
 
@@ -692,7 +704,7 @@ function Tutorial.start(getPlane)
   if Tutorial.lesson.screen or Tutorial.lesson.live then reading=nil end -- (live: the Crash Course never holds the world still) -- a menu lesson has nothing in the air to hold still
   if index==1 then airRoutes() end -- plan the room's air routes once, while the plane still sits on the desk
   local step=Tutorial.lesson.steps[index]
-  lost={}
+  lost={};boltNow=nil
   if step and step.enter then step.enter(ctx) end
  end
  local function close()
@@ -879,7 +891,7 @@ function Tutorial.start(getPlane)
   local finished=count and type(result)=="number" and result>=count or result==true or (step.gotIt and Tutorial.gotIt)
   -- A step's words can change with what's happening (a function of ctx), e.g. the eraser warnings.
   local words=type(step.text)=="function" and step.text(ctx) or step.text
-  if lost.piped and os.clock()-lost.piped<HERD_SAYS and not doneAt and not reading then words="This way! We'll help you steer." end
+  if lost.said and os.clock()-lost.said<HERD_SAYS and not doneAt and not reading then words="This way! We'll help you steer." end
   if not Touch.active() then words=words:gsub("Hold Shift","Hold "..Options.keyName("boost")) end -- (your key; a phone swaps its words from this text)
   text.Text=words..(count and (not step.counts or step.counts(ctx)) and type(result)=="number" and string.format("  %d/%d",math.min(result,count),count) or "")
   if waiting then text.Text=Tutorial.lesson.waitText or "One moment..." end

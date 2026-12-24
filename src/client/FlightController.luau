@@ -17,7 +17,7 @@ local Options = require(script.Parent.Options)
 local PartBuyNote, PilotCard, ChestOpening = require(script.Parent.PartBuyNote), require(script.Parent.PilotCard), require(script.Parent.ChestOpening)
 local Controller = {}
 -- Read by the camera and HUD. `aimOverride` lets dev tools fly the plane without a mouse.
--- `herd`: the way a lost pilot is steered in a lesson (Tutorial), nil: nobody helps.
+-- `herd`: the way a lost pilot's nose is nudged in a lesson (Tutorial), nil: nobody helps.
 Controller.state = { aim = nil, aimUp = nil, aimOverride = nil, herd = nil }
 local plateCast = RaycastParams.new() -- the Range's picker plates and target cut-outs (what the crosshair can be on)
 plateCast.FilterType = Enum.RaycastFilterType.Include
@@ -35,7 +35,7 @@ function Controller.start(plane)
 	local drive = body:WaitForChild("ForwardVelocity")
 	local orientation = body:WaitForChild("NoseOrientation")
 	-- The aim is a full rotation, not yaw/pitch angles, so it can go over the top: loops, rolls, inverted.
-	local heading, bank, aimFrame, lastSteer = body.CFrame.LookVector, 0, CFrame.identity, 0
+	local heading, bank, aimFrame, lastSteer, handAt = body.CFrame.LookVector, 0, CFrame.identity, 0, 0
 	local hand, sinceHold = Vector2.zero, 100 -- the mouse's speed (pixels a second, smoothed over 0.05 s), frames since its hold was taken anew
 	local righted = {} -- how long upside down (Rules.upright)
 	local wasFlying, locked, focused, boostSent, glide, momentum, lockedAt = false, false, true, false, nil, nil, 0
@@ -222,7 +222,7 @@ function Controller.start(plane)
 			end
 			delta += stick
 			if delta.Magnitude > 0 then
-				aimFrame = aimFrame * CFrame.Angles(-delta.Y, -delta.X, 0); lastSteer = os.clock()
+				aimFrame = aimFrame * CFrame.Angles(-delta.Y, -delta.X, 0); lastSteer = os.clock(); handAt = lastSteer
 				-- New players on a mouse: a share of the hand's own move is added toward the ring (AimHelp.mouse).
 				local easy = state.mouseAim and marker and not plane:GetAttribute("Pinned") and Root:GetAttribute("AimGuide") ~= false and Players.LocalPlayer:GetAttribute("EasyAim") or 0
 				if easy > 0 and state.target and state.target.Parent then
@@ -314,7 +314,7 @@ function Controller.start(plane)
 		if state.aimOverride then setAim(state.aimOverride(body)); lastSteer = os.clock() end
 		local pinned = plane:GetAttribute("Pinned")
 		if state.herd and not pinned and not blocked then
-			aimFrame = Rules.herd(aimFrame, state.herd, dt); lastSteer = os.clock()
+			aimFrame = Rules.herd(aimFrame, state.herd, dt, os.clock() - handAt < 0.4); lastSteer = os.clock()
 			if state.mouseAim then aimFrame = Rules.leadAim(aimFrame, heading) end
 		end
 		local rolled = false

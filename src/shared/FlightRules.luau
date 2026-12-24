@@ -85,16 +85,17 @@ function Rules.levelAim(frame, dt)
  local limit=Config.aim_auto_level_per_s*dt
  return CFrame.fromAxisAngle(look,math.clamp(angle,-limit,limit))*frame
 end
--- The pipe round a pilot who is lost in a lesson (Tutorial; Alan 2026-12-24: "like there's an invisible pipe around you that keeps you flying a
--- specific direction"): within HERD_FREE degrees of `way` they steer alone; past it the aim is turned back, the harder the further off.
-local HERD_FREE,HERD_PULL,HERD_MOST=18,4,160 -- degrees; share of what is over, a second; degrees a second at most (a thumb turns the aim at touch_stick_deg_per_s)
-function Rules.herd(frame, way, dt)
+-- The nudge for a pilot who is lost in a lesson (Tutorial; Alan 2026-12-24: "it's only supposed to guide you, point your nose where you have to
+-- be ... it was too strong and it was actually flying"): past HERD_FREE degrees off `way` the aim is turned back at an easy pace, and hardly at all
+-- while their own hand is `steering`, so a hand always wins (a thumb turns the aim at touch_stick_deg_per_s, 110).
+local HERD_FREE,HERD_PULL,HERD_MOST,HERD_STEERING=3,2,50,.3 -- degrees; share of what is over, a second; degrees a second at most; share of it while they steer
+function Rules.herd(frame, way, dt, steering)
  local look=frame.LookVector
  local over=math.deg(math.acos(math.clamp(look:Dot(way),-1,1)))-HERD_FREE
  if over<=0 then return frame end
  local axis=look:Cross(way)
  if axis.Magnitude<1e-3 then axis=Vector3.yAxis end -- (straight behind: round to a side)
- return CFrame.fromAxisAngle(axis.Unit,math.rad(math.min(over,math.min(over*HERD_PULL,HERD_MOST)*dt)))*frame
+ return CFrame.fromAxisAngle(axis.Unit,math.rad(math.min(over,math.min(over*HERD_PULL,HERD_MOST)*(steering and HERD_STEERING or 1)*dt)))*frame
 end
 -- Everybody's camera (Alan 2026-12-24, docs/decisions/2026-12-24-calm-camera-for-everybody.md): the aim, and the view behind it, never tips
 -- sideways. Level has no meaning straight up or down, so the aim stops pitch_limit_deg above or below the horizon, as a bot's does: no

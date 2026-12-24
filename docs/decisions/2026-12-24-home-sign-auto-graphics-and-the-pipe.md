@@ -16,3 +16,6 @@ Alan, 2026-12-24, after flying the rebuilt Crash Course ("otherwise, the crash c
 My numbers, his to change: the cut-off for a slow phone (about an iPhone XR, worked out from published speed scores against this PC, not measured on real phones; the match record now keeps every device's time, so it can be set from facts), and when a pilot counts as lost.
 
 Pages: [tutorial](../systems/tutorial.md) · [performance](../systems/performance.md) · [menus and HUD](../systems/menus-and-hud.md) · [flight](../systems/flight.md)
+
+**The pipe became a nudge the same evening** (Alan, on the speed bolt step: "it was too strong and it was actually flying, and you couldn't break away from it ... it's only supposed to guide you, point your nose where you have to be. And if you fly off course, it'll point your nose back"). Now it turns the nose back at an easy pace, gives way to the player's own hand, and lets go once they face the right way or get close.
+It glitched on sharp turns for two reasons, both fixed: the step always aimed at the nearest bolt, so the target changed while the plane turned, and a corner already flown past stayed the way to go for up to a second. In Studio with a scripted thumb, not yet by a person or on a phone. The nudge's strength is mine to change on his word.
