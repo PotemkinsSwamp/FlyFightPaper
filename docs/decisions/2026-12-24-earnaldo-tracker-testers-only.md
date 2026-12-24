@@ -1,7 +1,7 @@
 # Earnaldo's tracker goes in for paid testers only
 
 **Decided:** 2026-12-24 (Alan: "I would like to put the script in for testers only", then "Let's just put it in as it is. Let's not edit it").
-**Status:** in the public game's Studio window since 2026-12-24, about 04:35, **not published**.
+**Status:** published 2026-12-24, 18:06 (version 2503). Earnaldo's page saw it and started the second campaign by itself.
 
 ## Decision
 - **Testers only.** Ordinary players are never reported: no id, no scrambled id, no buttons, no device.
@@ -18,8 +18,15 @@
 ## The second campaign (2026-12-24, 17:00): nothing to swap
 - Alan bought 200 more sessions; Earnaldo made it a new campaign and its page says the script is missing. He asked for the old script to be replaced with the new download, `EarnaldoTracker (2).rbxmx`.
 - **Not replaced: it is the same script.** Same key, same campaign number inside; the only real difference is that the new file tracks **every** player (the page's "Full Studio Pulse" choice). The installed one is the "Playtesters Only" version, which is what he decided.
-- **The page says "missing" because the script has never been published.** It waits for the game to report. After a publish it needs one join, then **the campaign starts by itself**.
+- **The page says "missing" because the script had never been published.** It waited for the game to report; after the 18:06 publish **the campaign started by itself**.
 - **Players by country: no such setting** on the dashboard, its Tools tab or the first page of a new order (read 2026-12-24; the paid extras on the order's second page were not opened). Left to try: asking their team (Tools > Message our team), before the publish starts the sessions.
+
+## Testers only from 7 PM to 1 AM (Alan, 2026-12-24)
+- **Why:** he wants the paid sessions used by people who write English; many first-campaign testers wrote in Arabic and their answers helped less. Earnaldo has no country setting, so the hour is the only control.
+- **What the first campaign's 130 answers show (our time):** 10 PM to 1 AM, 0 of 14 in Arabic; 2 AM to 1 PM, 26 of 116. Only 14 answers, and many who write English are not from English-speaking countries, so this is a lean, not a filter. No answers exist for 1 PM to 10 PM.
+- **Why those hours:** evening across the US and daytime in Australia, while it is about 2 to 9 in the morning in Egypt and Saudi Arabia. Britain is asleep.
+- **How:** a scheduled job on Alan's PC, `earnaldo-pause-by-hour` (app sidebar, Scheduled), presses Pause at 1 AM and Resume at 7 PM, looks again an hour later, and switches itself off when all 200 sessions are used. It needs the PC on, the Claude app open and Chrome signed in. It presses nothing else.
+- **To run the campaign at other hours by hand, switch the job off first,** or it sets it back.
 
 ## Checked
 Both scripts are byte for byte the file's. One muted Play: about 45 seconds, no errors, no warning about the key or the connection, and the player there, not a tester, got nothing on their device. **Not shown yet:** a real tester

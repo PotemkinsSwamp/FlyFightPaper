@@ -175,7 +175,7 @@ the last ones took (the beginner bots 40 minutes, his three notes of 2026-12-22 
 | 16 | Paper bites (36d): built 2026-12-24, big skins and desk repair too | done | after |
 | 17 | Two real players ramming (35) | large; needs two people | after |
 | 18 | The Dragon again (35) | large | after |
-| 19 | Earnaldo's tracker, paid testers only ([how](../decisions/2026-12-24-earnaldo-tracker-testers-only.md)) | in the public place 2026-12-24, not published. The first paid campaign finished before it was live; a second one (200 sessions) is waiting for the publish and starts by itself after it | done |
+| 19 | Earnaldo's tracker, paid testers only ([how](../decisions/2026-12-24-earnaldo-tracker-testers-only.md)) | live since 2026-12-24, 18:06 (2503). The second paid campaign (200 sessions) runs from 7 PM to 1 AM only, by a scheduled job on Alan's PC | done |
 | 20 | Smoother stick on phones and tablets: only the small thumb pushes change, the flying doesn't ([the trial](../decisions/2026-12-24-smoother-stick-same-flying.md)) | about 20 min for the button, then his feel on a phone | after |
 | 21 | **Bots ram like people (Alan, 2026-12-24):** they "do not even try to avoid you. They will just straight ram you ... not smart at all"; they should decide by their health. Why it happens: a rookie swerves for a player's plane 1 time in 5 (an ace 4 in 5), only in the last 0.6 s, and its own health plays no part, though the healthier plane survives a ram. Wanted: the weaker bot breaks off early, the stronger one may hold its line, close ones differ by the bot's character ([how they dodge now](../systems/bots.md)). A short note for his yes first | about an hour, then bot matches on his go | after |
 
