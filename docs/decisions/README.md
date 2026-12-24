@@ -6,6 +6,7 @@ affects. If a decision is reversed, add a new note and mark the old one "Replace
 Claude's own smaller calls waiting for Alan's review live in [STATE](../../state/STATE.md) under
 "Decisions to review". Back to [HOME](../HOME.md).
 
+- [2026-12-24 One short tutorial after the first match that shows the hangar menu working, settings that come up where you feel them, a calm camera, dragging aims on phones (not built)](2026-12-24-crash-course-and-calm-camera.md)
 - [2026-12-24 Hits sound like the plane you hit and grow with the damage; braking into a turn drifts; a repair puts the torn pieces back; every skin tears (built, not published)](2026-12-24-hits-drift-and-the-mended-plane.md)
 - [2026-12-24 Earnaldo's tracker goes in for paid testers only (in the public place, not published)](2026-12-24-earnaldo-tracker-testers-only.md)
 - [2026-12-24 One lit thing at a time shows new players the hangar, instead of notes and arrows (built, not published)](2026-12-24-one-lit-thing.md)

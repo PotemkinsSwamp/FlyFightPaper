@@ -20,8 +20,8 @@ Previous (marketing): [TikTok and Moments read, creators picked](handoff-2026-12
 
 [First Fold trails saved](handoff-2026-12-09-1629-trails-lane-first-fold-saved.md). Cloud version 1623 includes Dragon gold and ash, unpublished. Next check ordinary equipment with two players.
 
-★ START HERE (beta): Alan flies one more fight with a Mythical on in the FFP Test window: the holes stay, one plane folds, drift and X as he wants them; then he publishes ([handoff](handoff-2026-12-24-0354-beta-lane-tears-stay-one-plane-folds.md)). Built, not published; both windows hold it.
-Previous (beta): [handoff](handoff-2026-12-24-0253-beta-lane-hits-drift-repair-every-skin-tears.md)
+★ START HERE (beta): Planes no longer go through walls or the floor (built, not published; the public game is 2478). Next: the calm camera trial on a Studio button, then dragging aims on phones, then the two-minute tutorial Alan agreed ([handoff](handoff-2026-12-24-0441-beta-lane-planes-stay-in-the-room-tutorial-agreed.md)).
+Previous (beta): [handoff](handoff-2026-12-24-0354-beta-lane-tears-stay-one-plane-folds.md)
 
 
 
