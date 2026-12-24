@@ -36,6 +36,7 @@ local HINT_SECONDS, ENEMY_WAIT = 8, 10
 -- to steer, gone after STEER_SEEN s on screen with STEER_DONE s of steering; then how to shoot, gone after SHOOT_DONE s of
 -- shooting; then, with no enemy on screen for BASIC_ENEMY s, the way to one.
 local STEER_SEEN, STEER_DONE, SHOOT_DONE, BASIC_ENEMY = 2.5, 1, 1, 4
+local SECOND_WAIT = 5
 -- Tips for a player who seems lost at the desk (Alan 2026-12-18, docs/decisions/2026-12-18-hangar-you-can-look-around.md):
 -- shown in a save's first EARLY_MATCHES matches only, each once a match, never saved (`early`). Numbers to tune:
 -- seconds parked without flying, taps on nothing within tapWindow seconds, folds in a row in the same plane, seconds
@@ -79,6 +80,11 @@ local TIPS = {
 	-- (again every GAP_SECONDS until the first second of shooting)
 	{ key = "shoot", early = 1, basic = true, now = true, point = "fire", text = "Hold left click to shoot.", when = function(c) return c.flying and c.shownRound.steer ~= nil and c.firedFor < SHOOT_DONE end,
 		gone = function(c) return not c.flying or c.shownFor >= 1.5 and c.firedFor >= SHOOT_DONE end },
+	-- Two kinds of gun aboard (Alan 2026-12-24: on PC people "might not know that you can hold the right click to fire"): said after
+	-- SECOND_WAIT s of flying without it, again every GAP_SECONDS, until the second one has been fired once; then never again.
+	{ key = "tipSecond", hint = true, point = "second", text = function(c) return "Hold right click to fire the " .. c.second .. "." end,
+		when = function(c) return c.flying and c.second ~= nil and c.withSecond >= SECOND_WAIT end,
+		done = function(c) return c.flying and c.second ~= nil and FlightState.firing2 == true end },
 	-- Out of the beginner rooms (Alan 2026-12-22): from here a head-on hit ends the plane.
 	{ key = "realWalls", early = GRADUATE_MATCHES, once = true, now = true, text = "Walls fold you now. Turn early.", when = function(c)
 		return c.flying and c.graduate end, gone = function(c) return not c.flying end },
@@ -186,6 +192,7 @@ function Tips.start(getPlane)
 	-- in a row the chased plane's orange ring sat in the aim guide's reach with no thumb on the stick, and with one not
 	-- pushing away. `fights`: the hard pushes away from one plane in the last 10 s (FlightState.push), newest last.
 	local shownRound, thumbOff, thumbOn, fights = {}, 0, 0, {}
+	local withSecond = 0 -- seconds in the air with a second kind of gun, this flight
 	local steeredFor, firedFor = 0, 0 -- seconds of steering and of shooting, this visit (the first match's two lines)
 	-- Dev "tips again" button (FlightHUD's dev panel): every tip and hint shows again this session, seen or not.
 	Root:GetAttributeChangedSignal("DevTipsAgain"):Connect(function() seen, foldedAt = {}, nil; table.clear(shownRound) end)
@@ -221,9 +228,16 @@ function Tips.start(getPlane)
 			-- Where a left thumb rests (the stick appears under it, anywhere on the left half: TouchControls).
 			local at = gui.AbsoluteSize * Vector2.new(0.18, 0.72)
 			return at - Vector2.new(50, 50), at + Vector2.new(50, 50)
-		elseif what == "fire" and Touch.active() then
+		elseif what == "second" and not Touch.active() then -- the mouse on its row, bottom right
+			local hud = player.PlayerGui:FindFirstChild("FlightHUD")
+			local row = hud and hud.Enabled and hud:FindFirstChild("RightKey", true)
+			if row and row.Visible then
+				local low = row.AbsolutePosition - gui.AbsolutePosition
+				return low, low + row.AbsoluteSize
+			end
+		elseif (what == "fire" or what == "second") and Touch.active() then
 			local controls = player.PlayerGui:FindFirstChild("TouchControls")
-			local button = controls and controls.Enabled and controls:FindFirstChild("Fire")
+			local button = controls and controls.Enabled and controls:FindFirstChild(what == "fire" and "Fire" or "Fire2")
 			if button then
 				local low = button.AbsolutePosition - gui.AbsolutePosition
 				return low, low + button.AbsoluteSize
@@ -346,6 +360,10 @@ function Tips.start(getPlane)
 		if c.flying and (steering or not Touch.active() and Input:GetMouseDelta().Magnitude > 0) then steeredFor += dt end
 		if c.flying and FlightState.firing then firedFor += dt end
 		c.steeredFor, c.firedFor, c.shownFor = steeredFor, firedFor, shownFor
+		local second = plane:GetAttribute("AlternateName")
+		c.second = second ~= "None" and second or nil
+		withSecond = c.flying and withSecond + dt or 0
+		c.withSecond = withSecond
 		thumbOff = inReach and not steering and thumbOff + dt or 0
 		thumbOn = inReach and steering and thumbOn + dt or 0
 		local push = FlightState.push
@@ -437,7 +455,9 @@ function Tips.start(getPlane)
 		note.Position, note.Rotation = UDim2.fromOffset(px, py), turn
 		arrow.Visible = low ~= nil or offScreen
 		arrow.Size = current.hint and UDim2.fromOffset(150, 94) or UDim2.fromOffset(120, 75)
-		if low then PaperUI.pointArrow(arrow, note.AbsolutePosition - gui.AbsolutePosition + note.AbsoluteSize / 2, low, high, s)
+		local from = note.AbsolutePosition - gui.AbsolutePosition + note.AbsoluteSize / 2
+		if low and current.point == "second" and not Touch.active() then from = Vector2.new(low.X - 400, (low.Y + high.Y) / 2) end -- (level, so the first gun's mouse above it shows)
+		if low then PaperUI.pointArrow(arrow, from, low, high, s)
 		elseif offScreen then edgeArrow(target, s) end
 		if current.hint and arrow.Visible then -- (a hint's arrow nudges the way it points, like the first visit's)
 			local way = math.rad(arrow.Rotation)

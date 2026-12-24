@@ -60,7 +60,10 @@ shown and the guide was then used for 3 s, in three matches; 2026-12-15,
 [decision](../decisions/2026-12-15-aim-guide-hooks-one-plane.md). The first version, `tipThumb`, ticked itself off in ordinary
 steering; kept in saves). A plain tip
 beside them, on phones with two weapon types: "Tap 2 and your aim locks onto the blue diamond. FIRE switches it back.",
-in three matches, once each, while the guide is at work (`tipLock1` to `tipLock3`; 2026-12-15). Also plain, once: "Tap the score at the top to see the standings.", the arrow at
+in three matches, once each, while the guide is at work (`tipLock1` to `tipLock3`; 2026-12-15). **Two kinds of gun aboard, on any
+device (Alan 2026-12-24: on PC people "might not know that you can hold the right click to fire"):** after 5 s of flying without using
+the second, "Hold right click to fire the Point Popper." (phones: "Hold 2 to fire ..."), the arrow at that gun's row or button, again every
+20 s until it has been fired once, then never again (`tipSecond`). Also plain, once: "Tap the score at the top to see the standings.", the arrow at
 the score strip (`tipStandings`, touch screens; 2026-12-15). Each hint goes after 8 s or once done, comes back at most every 20 s (not
 held back by other tips) and is saved only when done: through a fan, landing, a first fold. They replace the low-Lift
 tip (`tipLift`, kept in saves) and are skipped after Flight School (fan and desk). In the first match (no match

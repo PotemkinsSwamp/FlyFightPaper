@@ -460,9 +460,31 @@ function HUD.start(getPlane, action)
 		return fills
 	end
 	-- Words and cells keep about 30 pixels clear of the strip's torn ends (Alan: no text on the edge of the paper).
-	-- Trigger rows (`key` = "L" or "R") show the mouse button in a crayon box before the weapon's name.
+	-- Trigger rows (`key` = "L" or "R") show which mouse button in a crayon box before the weapon's name.
 	-- d: the row's measures (PC unless given): strip height, cell size and step, the words' box height and value width.
 	local PC = { strip = 70, cellW = 31, cellH = 32, step = 33, wordsH = 60, valueW = 82, valueAt = 128 }
+	-- A little mouse with the button that fires this weapon coloured in, like its mark in the air (Alan 2026-12-24: people "are not
+	-- going to intuitively know which buttons do what"; it was a letter, L or R).
+	local function mousePicture(box, key)
+		local function piece(parent, x, y, w, h, color, round)
+			local f = Instance.new("Frame")
+			f.BorderSizePixel, f.BackgroundColor3, f.Position, f.Size = 0, color, UDim2.fromOffset(x, y), UDim2.fromOffset(w, h)
+			if round then
+				local corner = Instance.new("UICorner")
+				corner.CornerRadius, corner.Parent = UDim.new(0, round), f
+			end
+			f.Parent = parent
+			return f
+		end
+		local body = piece(box, 11, 6, 26, 36, PaperUI.INK, 13)
+		body.Name = "Mouse"
+		piece(body, 3, 3, 20, 30, Color3.fromRGB(255, 252, 240), 10)
+		local clip = piece(body, key == "L" and 3 or 13, 3, 10, 13, PaperUI.INK) -- (the coloured half: a whole rounded shape, cut to its corner)
+		clip.BackgroundTransparency, clip.ClipsDescendants = 1, true
+		piece(clip, key == "L" and 0 or -10, 0, 20, 30, key == "L" and Color3.fromRGB(255, 130, 20) or Color3.fromRGB(20, 160, 235), 10)
+		piece(body, 3, 15, 20, 3, PaperUI.INK)
+		piece(body, 12, 3, 3, 13, PaperUI.INK)
+	end
 	local function bar(panel, name, y, cellsAt, width, key, d)
 		d = d or PC
 		local row = { strip = PaperUI.image(panel, name .. "Strip", UIArt.hud.notebook, 0, y, width, d.strip) }
@@ -471,8 +493,7 @@ function HUD.start(getPlane, action)
 		if key then
 			local box = PaperUI.image(panel, name .. "Key", UIArt.hud.keyBox, 36, y + 11, 48, 48)
 			box.ImageColor3 = PaperUI.INK
-			local letter = PaperUI.words(box, name .. "Letter", key, 0, 2, 48, 46, 38)
-			letter.TextXAlignment, letter.TextScaled = Enum.TextXAlignment.Center, true
+			mousePicture(box, key)
 		end
 		nameAt = d.nameAt or nameAt
 		row.name = PaperUI.words(panel, name .. "Name", key and "" or name:upper(), nameAt, y + (d.strip - d.wordsH) / 2, cellsAt - nameAt - 10, d.wordsH, 38)
