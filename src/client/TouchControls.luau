@@ -60,6 +60,7 @@ function Touch.start(getPlane)
 	baseArt.ImageTransparency, base.Visible = BASE_CLEAR, false
 	local knob = sticker("Knob", Art.knob, base, 3)
 	local stickTouch, stickFrom, radius = nil, Vector2.zero, 60
+	local stickRight = false -- that touch is on the right half
 
 	-- Moving the buttons (Settings > Phone buttons): while `editing`, presses move buttons instead of using them.
 	local editing, releaseAll = nil, nil
@@ -258,9 +259,19 @@ function Touch.start(getPlane)
 		for _, entry in buttons do entry.release() end
 	end
 	Input.TouchStarted:Connect(function(touch, processed)
-		if processed or stickTouch or not gui.Enabled or editing then return end
+		if processed or not gui.Enabled or editing then return end
+		-- The left half is the stick's; a drag on the right aims the same way (Alan 2026-12-24: a player "used the camera to aim"), unless it
+		-- starts on a button. A thumb on the left takes over from one on the right.
 		local at = Vector2.new(touch.Position.X, touch.Position.Y)
-		if at.X > workspace.CurrentCamera.ViewportSize.X * 0.5 then return end
+		local left = at.X <= workspace.CurrentCamera.ViewportSize.X * 0.5
+		if stickTouch and not (left and stickRight) then return end
+		if not left then
+			for _, entry in buttons do
+				local frame = entry.frame
+				if entry.touch == touch or frame.Visible and (at - frame.AbsolutePosition - frame.AbsoluteSize / 2).Magnitude <= frame.AbsoluteSize.X * 0.6 then return end
+			end
+		end
+		Touch.stick, stickRight = Vector2.zero, not left
 		stickTouch, stickFrom, Touch.steering = touch, at, true -- (steering: a thumb on the stick, pushed or not: the aim guide)
 		Touch.restStick = false
 		baseArt.ImageTransparency, knob.Art.ImageTransparency = BASE_CLEAR, 0

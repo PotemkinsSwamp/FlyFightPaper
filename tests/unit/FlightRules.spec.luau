@@ -265,6 +265,21 @@ function Spec.run()
 		assert(math.abs(front.Y - 5001.5) < 0.01, "put just in front of it")
 		assert(none == nil and still == nil, "over it, or not moving: nothing")
 	end)
+	test("the calm aim never tips sideways, stops short of straight up, and keeps its way", function()
+		local top = math.sin(math.rad(require(game.ReplicatedStorage.FlyFightPaper.Generated.Gameplay).flight.calm_pitch_deg))
+		for yaw = 0, 330, 30 do
+			for pitch = -85, 85, 17 do
+				local frame = CFrame.fromOrientation(math.rad(pitch), math.rad(yaw), math.rad(yaw - 160))
+				local calm = Rules.calmAim(frame)
+				assert(math.abs(calm.RightVector.Y) < 1e-4 and calm.UpVector.Y > 0, "level at " .. yaw .. " " .. pitch)
+				assert(math.abs(calm.LookVector.Y) <= top + 1e-4, "never steeper than the limit")
+				if math.abs(pitch) < 60 then assert(calm.LookVector:Dot(frame.LookVector) > 0.9999, "the way it points is kept") end
+			end
+		end
+		local over = CFrame.lookAt(Vector3.zero, Vector3.new(0, 1, 0.1), Vector3.new(0, -0.1, 1)) -- facing -Z, pulled just past straight up
+		assert(Rules.calmAim(over).LookVector.Z < 0, "pulled past the top it still faces the way it did")
+		assert(Rules.calmAim(CFrame.lookAt(Vector3.zero, Vector3.yAxis, Vector3.zAxis)).LookVector.Z < 0, "straight up is no trouble")
+	end)
 	test("a beginner's wall costs a quarter of full health at the crash angle and half dead-on", function()
 		local function into(degrees, speed) return speed * math.sin(math.rad(degrees)) end
 		assert(math.abs(Rules.wallCost(into(25, 100), 100) - 0.25) < 1e-3)

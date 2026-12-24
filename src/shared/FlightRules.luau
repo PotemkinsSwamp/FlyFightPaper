@@ -85,6 +85,16 @@ function Rules.levelAim(frame, dt)
  local limit=Config.aim_auto_level_per_s*dt
  return CFrame.fromAxisAngle(look,math.clamp(angle,-limit,limit))*frame
 end
+-- Calm camera (Alan 2026-12-24, docs/plan/FLIGHT-SCHOOL-AND-COMFORT-PLAN.md 4): the aim, and the view behind it, never tips sideways. Level has
+-- no meaning straight up or down, so the aim stops calm_pitch_deg above or below the horizon: no loops.
+function Rules.calmAim(frame)
+ local look=frame.LookVector
+ local flat=Vector3.new(look.X,0,look.Z)
+ if math.abs(look.Y)>.9 and frame.UpVector.Y<0 then flat=-flat end -- (a fast hand went over the top within one frame)
+ if flat.Magnitude<1e-3 then flat=Vector3.new(frame.UpVector.X,0,frame.UpVector.Z)*-math.sign(look.Y) end
+ local pitch=math.clamp(math.asin(math.clamp(look.Y,-1,1)),-math.rad(Config.calm_pitch_deg),math.rad(Config.calm_pitch_deg))
+ return CFrame.lookAt(Vector3.zero,flat.Unit*math.cos(pitch)+Vector3.yAxis*math.sin(pitch))
+end
 -- A plane left upside down rights itself, even while steered (Alan 2026-12-22, docs/plan/HITS-AND-UPRIGHT-PLAN.md 2): after
 -- upright_after_s upside down the aim rolls level. Only the roll changes, never where the nose points. A loop is left alone:
 -- one pull (or push) that began right side up and goes on, a pause shorter than that time forgiven (a mouse is lifted),

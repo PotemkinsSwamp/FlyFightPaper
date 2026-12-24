@@ -355,6 +355,9 @@ and its painted pins squash) right under the score always says "Tap for
 standings" (gone while it is open) and takes the tap too (real clicks on the paper and on the clock checked 2026-12-15; `FlightHUD`, `TapStandings`; touch screens, while
 a round is on, not over the fold cam; the notes stack under it; letters about 15 points on a phone). A one-time match tip
 says it once (`tipStandings`). Seconds it stays open are counted as the screen "standings".
+**Dragging on the right half aims too (Alan 2026-12-24, built, not published; not yet tried on a phone):** a player "used the camera to aim", and a finger there did nothing. Now a drag that starts on the right half, off the
+buttons, is the stick, drawn under that finger; a thumb landing on the left half takes over (`TouchControls`, `stickRight`).
+
 **Phone auto-fire (Alan 2026-10-28, built 2026-10-29):** on a touch screen FIRE (weapon 1) shoots by itself while its
 ring is red or yellow (the shots land), if Settings' Auto-fire is on (touch screens only; **off since 2026-12-23**, Alan: "people can enable it if they want";
 `settings.autoShoot`, missing = off; the old `autoFire` is read no more). The 2 weapon fires on the press and again as each shot is ready while held.

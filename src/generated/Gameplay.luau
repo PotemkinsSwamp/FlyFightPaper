@@ -876,6 +876,7 @@ return JSONTypes.map({
         ["brake_lift_drain_factor"] = 2,
         ["brake_speed_factor"] = 0.6,
         ["brake_turn_factor"] = 1.15,
+        ["calm_pitch_deg"] = 70,
         ["drive_force_g"] = 6,
         ["empty_lift_descent_studs_s"] = 12,
         ["empty_lift_speed_factor"] = 0.7,

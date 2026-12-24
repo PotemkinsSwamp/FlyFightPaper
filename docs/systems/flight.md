@@ -28,6 +28,9 @@ shares of the screen (`touchLayout`); lesson frames follow a moved button. Studi
 "still there after rejoining" can only be checked in the published game.
 
 ## Rules
+- **Calm camera, a trial (2026-12-24, not published; [plan](../plan/FLIGHT-SCHOOL-AND-COMFORT-PLAN.md#4-calm-camera)):** the attribute `CalmCamera` on `ReplicatedStorage.FlyFightPaper`, stepped by Dev > Match > "Camera: ...".
+  1 (calm A): no shake, no widening lens, no air lines (`ChaseCamera`). 2 (B): the horizon stays level too; the aim stops `flight.calm_pitch_deg` (70) above or below it, so no loops (`Rules.calmAim`). 3 (C): seen from 1.35 times as far as well.
+  Off (0) is the game as it was; bots never see by it. Measured in the hidden copy with the same hard turns and pulls: today and A tip up to 46 and 74 degrees and go upside down, B and C tip 0. Alan picks; then it becomes a switch in Settings > Screen.
 - **Cheat checks (2026-10-17 audit):** the server compares each human plane's position and turn every 0.25 s and
   snaps it back if it moved too far; a booster's extra speed only counts while it fires; 6 snaps in a row (1.5 s)
   lose the plane like leaving the room. Every step, a jump faster than 2.5x cruise (+40) since the last position the

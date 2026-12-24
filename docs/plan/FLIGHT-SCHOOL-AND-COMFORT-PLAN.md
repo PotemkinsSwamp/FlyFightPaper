@@ -1,6 +1,6 @@
 # One short tutorial after the first match, a calm camera, and aiming on a phone
 
-**Status: agreed with Alan 2026-12-24 with his changes ([decision](../decisions/2026-12-24-crash-course-and-calm-camera.md)); nothing here is built yet.** It answers players' notes: "made me nauseous", "I struggle with
+**Status: agreed with Alan 2026-12-24 with his changes ([decision](../decisions/2026-12-24-crash-course-and-calm-camera.md)); built so far (not published): the camera trial and dragging on the right.** It answers players' notes: "made me nauseous", "I struggle with
 the camera angle", "I wish you would add a tutorial", "tell the player to use the joystick to aim, not rotate camera". What exists today: [tutorial](../systems/tutorial.md).
 
 ## What the match records say (508 first matches of real people, read 2026-12-24)
@@ -63,7 +63,7 @@ because a level view would flip over at the top. Off by default; in Settings > S
 **First step is a trial, not a build:** a Studio button that steps through (a) today, (b) calm without the level horizon, (c) calm with it, (d) calm with it and further back. Alan gets sick from it himself, so he is the test.
 
 ## Order
-1. The camera trial: Alan flies the four and picks. 2. Dragging on the right aims on phones. 3. Crash Course steps 1 to 4, played by Alan. 4. The hangar walk, the Range, the chest and the offer.
+1. The camera trial: Alan flies the four and picks. 2. Dragging on the right aims on phones. 3. [The new Customize screen](HANGAR-REBUILD-PLAN.md) (Alan 2026-12-24: before the tutorial). Then: Crash Course steps 1 to 4, played by Alan. 4. The hangar walk, the Range, the chest and the offer.
 
 **My calls, his to change:** the Sticker chest as the prize (he named a sticker chest; he hasn't answered the $3 point), and the name.
 

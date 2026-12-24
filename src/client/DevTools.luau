@@ -120,8 +120,10 @@ function DevTools.menu(initialCategory)
 	local BONUSES, bonus = { "rammed", "clutch", "turned_tables", "bodyguard", "beyond_bin", "class_dismissed", "walled_off", "final_bell",
 		"avenged", "clean_fold", "teachers_pet", "most_wanted" }, 0
 	local RAM_WAYS, ramWay = { "front", "side", "behind" }, 1
+	local CALM = { [0] = "Camera: today", "Camera: calm A, no shake", "Camera: calm B, level horizon", "Camera: calm C, level, further back" }
 	local CATEGORIES = {
 		{ "Match", {
+			{ function() return CALM[Root:GetAttribute("CalmCamera") or 0] end, function() Root:SetAttribute("CalmCamera", ((Root:GetAttribute("CalmCamera") or 0) + 1) % 4) end },
 			{ "Fold cam (a bot folds you)", function() round("devFoldMe") end, close = true },
 			-- The fold cam's weapon card as the buy moment (Alan's pick B, 2026-12-13): folded with a paid gun you don't have.
 			{ "Fold cam, paid gun (Buy now)", function() round("devFoldMe", "paid") end, close = true },

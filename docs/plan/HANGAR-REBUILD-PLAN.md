@@ -1,6 +1,6 @@
 # Customize becomes part of the showroom: the plane on one side, a board of parts on the other
 
-**Status: a plan, waiting for Alan's yes on the pictures (2026-12-24).** Nothing here is built. Pictures, drawn over a real screenshot of the showroom: [guns](../../.planning/hangar-rebuild/customize-guns.png) ·
+**Status: Alan's yes, 2026-12-24: "build it like the pictures" ([decision](../decisions/2026-12-24-customize-in-the-showroom.md)).** Nothing here is built yet. Pictures, drawn over a real screenshot of the showroom: [guns](../../.planning/hangar-rebuild/customize-guns.png) ·
 [wings](../../.planning/hangar-rebuild/customize-wings.png) · [skins](../../.planning/hangar-rebuild/customize-skins.png). What exists today: [planes and hangar](../systems/planes-and-hangar.md).
 
 **Alan, 2026-12-24:** using the gear "is not very intuitive at all. There's limits, like you have to clear spot, you have to do this"; "it would have to be everything": skins, parts, boosters, trails; "a menu on one side and then ... the plane on the
