@@ -4,6 +4,7 @@ local assets = game:GetService("AssetService")
 local Flight = require(script.Parent.FlightMotion)
 local Hull = {}
 local V,C = Vector3.new,CFrame.new
+local bodies = setmetatable({},{__mode="k"}) -- body -> its w
 
 function Hull.clear(w)
 	w.closed = true
@@ -78,7 +79,13 @@ function Hull.new(w,box)
 	w.center = center
 end
 
+-- The body holds still, in the mesh it was given, so another can be put on it (PaperBites); the next step bends that one.
+function Hull.still(body)
+	if bodies[body] then Hull.sleep(bodies[body]) end
+end
+
 local function start(w)
+	bodies[w.body] = w
 	w.started = true
 	w.closed = false
 	w.generation = (w.generation or 0)+1

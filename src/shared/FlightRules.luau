@@ -114,6 +114,16 @@ function Rules.turnSpeedFactor(before, after, dt, turn)
  local used=math.acos(math.clamp(before:Dot(after),-1,1))/math.max(1e-6,math.rad(turn)*dt)
  return 1-Config.turn_speed_bleed*math.clamp(used,0,1)
 end
+-- The drift (Alan 2026-12-24: "hold brake and turn while having momentum, it kind of flips you faster"): with the brake held, how many
+-- times faster the plane turns, and how fast its path follows its nose. `speed` is what it still carries against its `cruise`: at full
+-- speed the nose whips round and the plane slides on the old way; as that speed is spent it turns as a braked plane always did.
+-- `off`: degrees from the nose to where it is asked to point; flying straight, the brake is only a brake.
+function Rules.drift(speed, cruise, off)
+ local left=math.clamp((speed/math.max(cruise,1)-Config.brake_speed_factor)/(1-Config.brake_speed_factor),0,1)
+ local hard=math.clamp(off/Config.brake_drift_full_deg,0,1)
+ return Config.brake_turn_factor+(Config.brake_drift_turn_factor-Config.brake_turn_factor)*left*hard,
+  Config.velocity_response+(Config.brake_drift_response-Config.velocity_response)*left*hard
+end
 -- Out of Lift the plane glides on its momentum (Alan, 2026-10-13): diving speeds it up (past cruise, up to
 -- `glide_max_speed_factor` times it), flying level or climbing slows it, so a dive can be traded for a climb. `glide` is the speed so far (nil = just ran out, at cruise).
 -- The steady glide angle (the old fixed glide) neither gains nor loses; at stall speed the plane can only sink.

@@ -359,7 +359,9 @@ function Controller.start(plane)
 		end
 		share += math.clamp(wanted - share, -Config.speed_ease_per_s * dt, Config.speed_ease_per_s * dt)
 		state.speedShare = share
-		local tight = braking and Config.brake_turn_factor or 1
+		-- Brake into a turn at speed: the nose whips round while the plane slides on (Rules.drift). Nothing tells players; they find it.
+		local tight, follow = 1, Config.velocity_response
+		if braking then tight, follow = Rules.drift(drive.VectorVelocity.Magnitude, plane:GetAttribute("Speed"), math.deg(heading:Angle(steer or state.aim))) end
 		local before = heading
 		if nudge then heading = nudge * heading end -- the aim guide's pull, taken out of the turn speed left for the autopilot
 		local spent = math.deg(nudged) / dt
@@ -432,7 +434,7 @@ function Controller.start(plane)
 			local fade = 1 - wobbling / Config.scrape_wobble_seconds
 			orientation.CFrame *= CFrame.Angles(0, 0, -wobbleSide * math.rad(Config.scrape_wobble_deg) * fade * fade * math.cos(2 * math.pi * Config.scrape_wobble_hz * wobbling))
 		end
-		drive.VectorVelocity = drive.VectorVelocity:Lerp(desired, 1 - math.exp(-Config.velocity_response * dt))
+		drive.VectorVelocity = drive.VectorVelocity:Lerp(desired, 1 - math.exp(-follow * dt))
 	end)
 	return function()
 		connection:Disconnect()

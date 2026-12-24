@@ -1,6 +1,7 @@
 -- The repair and the refill at your desk, as something you can watch (Alan 2026-12-17, backlog B14; the beats are his yes):
---   Repair (the 3 s it takes): a strip of tape slaps onto the left wing, one onto the right, one across the body; the plane
---   dips at each, then shakes itself once. The tape stays on until you leave the desk.
+--   Repair (the 3 s it takes): every piece shot off the plane (PaperBites) flies back into its hole, a strip of tape slaps over
+--   it and the paper under the tape is whole again (Alan 2026-12-24); the plane dips at each, then shakes itself once. With
+--   nothing torn off, three strips: left wing, right wing, body. The tape stays on until you leave the desk.
 --   Refill (2 s): crayon wind curls up under the wings, the plane floats up off the desk, wobbles, and settles as the wind
 --   fades. Nothing stays.
 -- On this screen only, on a copy (LaunchThrow.planeCopy) while the real plane hides, as in the refold (RefoldShow).
@@ -10,6 +11,7 @@ local Root = game:GetService("ReplicatedStorage"):WaitForChild("FlyFightPaper")
 local Gameplay = require(Root.Generated.Gameplay)
 local Assets = require(Root.Shared.UIAssets)
 local Throw = require(script.Parent.LaunchThrow)
+local Bites = require(script.Parent.PaperBites)
 
 local Care = {}
 -- Our paper tape, its torn ends drawn: how many times as long as it is wide; how wide the roll is (studs); tinted to
@@ -17,6 +19,8 @@ local Care = {}
 local TAPE, TAPE_SHAPE, WIDE, TINT = Assets.ingame.tapeLabel, 984 / 134, 1.5, Color3.new(1, 0.9, 0.66)
 local SWIRL = "rbxassetid://85637394548007" -- the fans' crayon swirl (FanWind)
 local SLAPS, FALL, DIP = { 0.35, 1.05, 1.75 }, 0.16, 0.5 -- seconds: when each strip lands, its fall, the dip after it
+local FIRST, LAST, APART = 0.55, 2.2, 0.7 -- seconds: the first torn piece is taped down, the last, and the most between two
+local FLY, FROM = 0.45, 5 -- seconds a piece flies in, and from how many studs up (and out to its own side)
 local SHAKE = 2.4 -- seconds: the shake at the end of a repair
 local RISE = 1.5 -- studs the wind lifts the plane
 local EVEN = 0.2 -- studs a strip on a wing may stand off it, or the wing tilt across it
@@ -24,12 +28,13 @@ local STEPS = 8 -- how finely the plane is felt out under half a strip
 
 -- A strip of tape over (x, z) in the plane's own frame, `reach` studs each way, turned `turn` (radians), pulled taut: the
 -- points it bends at, resting on the highest parts under it and bridging the dips, as real tape does. nil where an end
--- has no plane under it, or (`even`: how much is allowed) the plane under it has steps in it; a slope is fine. top(x, z): the plane's height there.
-local function lay(top, x, z, turn, reach, even)
+-- has no plane under it, or (`even`: how much is allowed) the plane under it has steps in it; a slope is fine. top(x, z): the plane's height there. `wide`: another roll.
+local function lay(top, x, z, turn, reach, even, wide)
+	wide = wide or WIDE
 	local function height(along) -- the highest across its width; its edges must be over the plane too
 		local high, low = -math.huge, math.huge
 		for _, side in { 0, 0.4, -0.4 } do
-			local y = top(x + math.cos(turn) * along - math.sin(turn) * side * WIDE, z + math.sin(turn) * along + math.cos(turn) * side * WIDE)
+			local y = top(x + math.cos(turn) * along - math.sin(turn) * side * wide, z + math.sin(turn) * along + math.cos(turn) * side * wide)
 			if not y then return nil end
 			high, low = math.max(high, y), math.min(low, y)
 		end
@@ -71,14 +76,16 @@ end
 -- Where the three strips go (left wing, right wing, over the body): found by looking down on the plane's true crash
 -- shapes, so they lie on any body, wing or skin. On a wing the longest strip that lies flat wins, then the one nearest
 -- the wing's middle; over the body, the lowest spot (not over a mast or horns).
-local function places(plane, size)
+local function feel(plane)
 	local body, params = plane.Root.CFrame, RaycastParams.new()
 	params.FilterType, params.FilterDescendantsInstances = Enum.RaycastFilterType.Include, { plane:FindFirstChild("Colliders") or plane.Root }
-	local function top(x, z)
+	return function(x, z)
 		local hit = workspace:Raycast(body * Vector3.new(x, 14, z), body.UpVector * -28, params)
 		return hit and body:PointToObjectSpace(hit.Position).Y
 	end
-	local found = {}
+end
+local function places(plane, size)
+	local top, found = feel(plane), {}
 	for i, side in { -1, 1 } do
 		for _, reach in { 2.7, 2.2, 1.7, 1.2, 0.8 } do
 			local nearest = math.huge
@@ -108,7 +115,8 @@ end
 
 -- The tape itself, in flat pieces between its bends. Each half is cut from its own end of the picture, so the torn ends
 -- show and nothing is stretched.
-local function tape(bends)
+local function tape(bends, wide)
+	wide = wide or WIDE
 	local long, run = 0, { 0 }
 	for i = 2, #bends do long += (bends[i] - bends[i - 1]).Magnitude; run[i] = long end
 	local points = {} -- { where, how far along }, with one more at the middle
@@ -118,7 +126,7 @@ local function tape(bends)
 		end
 		table.insert(points, { bend, run[i] })
 	end
-	local pieces, whole = {}, WIDE * TAPE_SHAPE
+	local pieces, whole = {}, wide * TAPE_SHAPE
 	for i = 2, #points do
 		local from, to = points[i - 1], points[i]
 		local along = to[1] - from[1]
@@ -126,7 +134,7 @@ local function tape(bends)
 		local z = x:Cross(Vector3.yAxis).Unit
 		local y = z:Cross(x)
 		local part = Instance.new("Part")
-		part.Name, part.Size, part.Transparency = "DeskTape", Vector3.new(along.Magnitude, 0.05, WIDE), 1
+		part.Name, part.Size, part.Transparency = "DeskTape", Vector3.new(along.Magnitude, 0.05, wide), 1
 		part.Anchored, part.CanCollide, part.CanQuery, part.CanTouch, part.CastShadow = true, false, false, false, false
 		local print, left = Instance.new("Decal"), long - to[2] -- left: tape still to come after this piece
 		print.Face, print.Texture, print.Color3 = Enum.NormalId.Top, TAPE, TINT
@@ -137,6 +145,71 @@ local function tape(bends)
 		table.insert(pieces, { part = part, at = CFrame.fromMatrix(from[1] + along / 2, x, y, z) })
 	end
 	return pieces
+end
+
+-- A strip over one torn place: the longest that lies there, a little further in if it must. `spot`: the piece's middle; `home`: the
+-- middle of what it came off (both in the plane's frame); `big`: how big the piece is, so a small one gets a narrow strip.
+local function patch(top, spot, home, big)
+	local wide = math.clamp(big * 0.7, 0.8, WIDE)
+	local inward = Vector3.new(home.X - spot.X, 0, home.Z - spot.Z)
+	inward = if inward.Magnitude > 0.1 then inward.Unit else Vector3.zero
+	for _, even in { EVEN, false } do
+		for _, reach in { 1.7, 1.3, 1, 0.7 } do
+			for _, step in { 0, 0.5, 1 } do
+				for _, turn in { 25, -25, 0, 65, -65, 90 } do
+					local strip = lay(top, spot.X + inward.X * step, spot.Z + inward.Z * step, math.rad(turn), reach, even or nil, wide)
+					if strip then return tape(strip, wide) end
+				end
+			end
+		end
+	end
+	return {}
+end
+-- The same on an upright tail: a strip on each side of it. `half`: half its thickness.
+local function patchTail(spot, home, half)
+	local middle, pieces = spot:Lerp(home, 0.35), {}
+	for _, side in { -1, 1 } do
+		local out = Vector3.new(side, 0, 0)
+		local lie = CFrame.fromMatrix(middle + out * (half + 0.05), Vector3.new(0, -0.34 * side, 0.94).Unit, out)
+		for _, piece in tape({ Vector3.new(-1.2, 0, 0), Vector3.new(1.2, 0, 0) }) do
+			piece.at, piece.from = lie * piece.at, out
+			table.insert(pieces, piece)
+		end
+	end
+	return pieces
+end
+
+-- The slaps of one repair, in order: { lands (seconds), tape() makes its strip, tilt (degrees the plane rolls under it), push (how hard),
+-- and for a torn place: bite, scraps = { { part, at, out, spin } } }. Second: the mender (PaperBites), or nil.
+local function slapsOf(plane, copy, size)
+	local slaps, mender = {}, Bites.mender(plane, copy)
+	if not mender then
+		local spots = places(plane, size)
+		for i, lands in SLAPS do
+			slaps[i] = { lands = lands, tape = function() return spots[i] and tape(spots[i]) or {} end, tilt = i == 1 and 9 or i == 2 and -9 or 0, push = 1 }
+		end
+		return slaps, nil
+	end
+	local body, top, count = plane.Root.CFrame, feel(plane), mender.count
+	for i = count, 1, -1 do
+		local parts, home, tail = mender.scraps(i)
+		local slap = { bite = i, scraps = {}, lands = FIRST + #slaps * math.min(APART, (LAST - FIRST) / math.max(1, count - 1)), push = if count > 3 then 0.6 else 1, tilt = 0,
+			tape = function() return {} end }
+		if parts[1] then
+			local spot = body:PointToObjectSpace(parts[1].Position)
+			home = body:PointToObjectSpace(home)
+			local half, big = parts[1].Size.X / 2, math.max(parts[1].Size.X, parts[1].Size.Z)
+			slap.tilt = -9 * math.clamp(spot.X / 4, -1, 1)
+			slap.tape = function() return if tail then patchTail(spot, home, half) else patch(top, spot, home, big) end
+			for _, part in parts do
+				slap.folder, part.Parent = part.Parent, nil
+				table.insert(slap.scraps, { part = part, at = body:ToObjectSpace(part.CFrame), out = Vector3.new(math.sign(spot.X) * 4, FROM, 1 + math.random() * 2),
+					spin = Vector3.new(math.random() - 0.5, math.random() - 0.5, math.random() - 0.5) * 7 })
+			end
+		end
+		table.insert(slaps, slap)
+	end
+	return slaps, mender
 end
 
 local function wind(size)
@@ -157,7 +230,7 @@ local function ease(x, style, way) return TweenService:GetValue(math.clamp(x, 0,
 
 -- getPlane() returns your plane model; play = Audio.play.
 function Care.start(getPlane, play)
-	local show -- { plane, job, at, copy, size, pieces, spots, landed, wind, blow }
+	local show -- { plane, job, at, copy, size, pieces, slaps, mender, landed, wind, blow }
 	local tapes, taped = {}, nil -- the strips on the plane now, each { pieces = { part, at (in the plane's frame) }, up }, and the plane they are on
 
 	local function peel()
@@ -167,6 +240,7 @@ function Care.start(getPlane, play)
 	local function stop()
 		if not show then return end
 		show.copy:Destroy()
+		for _, slap in show.slaps or {} do for _, scrap in slap.scraps or {} do scrap.part:Destroy() end end
 		if show.wind then show.wind:Destroy() end
 		-- (a launch throw that began meanwhile has the plane hidden for itself, and shows it again when it ends)
 		if show.plane.Parent and not Root:GetAttribute("Cutscene") then
@@ -185,7 +259,8 @@ function Care.start(getPlane, play)
 		end
 		if job == "repair" then
 			peel()
-			taped, show.spots = plane, places(plane, size)
+			taped = plane
+			show.slaps, show.mender = slapsOf(plane, copy, size)
 		else
 			show.wind, show.blow = wind(size)
 			show.wind.CFrame, show.wind.Parent = plane.Root.CFrame * CFrame.new(0, -0.5, 0), workspace
@@ -209,16 +284,19 @@ function Care.start(getPlane, play)
 			Throw.show(plane, true)
 			local t = os.clock() - show.at
 			if show.job == "repair" then
-				for i, lands in SLAPS do
-					if t >= lands - FALL and not tapes[i] then
-						tapes[i] = { pieces = show.spots[i] and tape(show.spots[i]) or {} }
+				for i, slap in show.slaps do
+					local lands = slap.lands
+					if t >= lands - FALL and not tapes[i] then tapes[i] = { pieces = slap.tape() } end
+					if t >= lands and show.landed < i then
+						show.landed = i
+						play("foldFlap")
+						if slap.bite then task.spawn(show.mender.close, slap.bite) end
 					end
-					if t >= lands and show.landed < i then show.landed = i; play("foldFlap") end
 					if tapes[i] then tapes[i].up = (1 - ease((t - lands + FALL) / FALL, Enum.EasingStyle.Quad, Enum.EasingDirection.In)) * 4 end
 					local after = (t - lands) / DIP
 					if after > 0 and after < 1 then -- pushed down by the slap, over to its side, and back
-						local push = math.sin(after * math.pi) * (1 - after * 0.5)
-						move *= CFrame.new(0, -0.4 * push, 0) * CFrame.Angles(0, 0, math.rad(i == 1 and 9 or i == 2 and -9 or 0) * push)
+						local push = math.sin(after * math.pi) * (1 - after * 0.5) * slap.push
+						move *= CFrame.new(0, -0.4 * push, 0) * CFrame.Angles(0, 0, math.rad(slap.tilt) * push)
 					end
 				end
 				local s = (t - SHAKE) / 0.45
@@ -231,9 +309,27 @@ function Care.start(getPlane, play)
 			end
 			local base = plane.Root.CFrame * move
 			for _, piece in show.pieces do piece.part.CFrame = base * piece.at end
+			if show.mender then
+				show.mender.follow()
+				for _, slap in show.slaps do
+					local flown = (t - slap.lands + FLY + 0.1) / FLY -- (home a moment before the tape)
+					if flown < 0 or not slap.scraps[1] then continue end
+					if t >= slap.lands and show.mender.left() < slap.bite then -- whole under the tape now
+						for _, scrap in slap.scraps do scrap.part:Destroy() end
+						table.clear(slap.scraps)
+						continue
+					end
+					local away = 1 - ease(flown, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut)
+					for _, scrap in slap.scraps do
+						local spin = scrap.spin * away
+						scrap.part.CFrame = base * CFrame.new(scrap.out * away) * scrap.at * CFrame.Angles(spin.X, spin.Y, spin.Z)
+						if not scrap.part.Parent then scrap.part.Parent = slap.folder end
+					end
+				end
+			end
 		end
 		for _, strip in tapes do
-			for _, piece in strip.pieces do piece.part.CFrame = plane.Root.CFrame * move * CFrame.new(0, strip.up or 0, 0) * piece.at end
+			for _, piece in strip.pieces do piece.part.CFrame = plane.Root.CFrame * move * CFrame.new((piece.from or Vector3.yAxis) * (strip.up or 0)) * piece.at end
 		end
 	end
 	RunService.RenderStepped:Connect(function()

@@ -182,7 +182,7 @@ function Effects.start(getPlane)
   game:GetService("Debris"):AddItem(bar,1)
  end
  -- Hit marker: a red X that snaps in round the nose dot for each confirmed hit (Alan 2026-12-22, of Real Plane Damage's: it "flashed
- -- red on every hit"; white before); a takedown's is bigger, thicker and edged in white.
+ -- red on every hit"; white before); a takedown's is bigger and edged in white. (Thinner and smaller since 2026-12-24, his word.)
  local function marker(gui,kill)
   local nose=gui:FindFirstChild("NoseDot");local x=gui:FindFirstChild("HitMarker")
   if not x then
@@ -193,11 +193,11 @@ function Effects.start(getPlane)
     local edge=Instance.new("UIStroke");edge.Color=Color3.new(1,1,1);edge.Thickness=2;edge.Parent=bar;bar.Parent=x
    end
   end
-  x.Position=nose and nose.Position or UDim2.fromScale(.5,.5);local wide=kill and 46 or 26
+  x.Position=nose and nose.Position or UDim2.fromScale(.5,.5);local wide=kill and 34 or 20
   x.Size=UDim2.fromOffset(wide*1.6,wide*1.6);Tween:Create(x,TweenInfo.new(.07,Enum.EasingStyle.Quad,Enum.EasingDirection.Out),{Size=UDim2.fromOffset(wide,wide)}):Play()
   for _,bar in ipairs(x:GetChildren()) do
    local fade=TweenInfo.new(kill and .6 or .24,Enum.EasingStyle.Quad,Enum.EasingDirection.In)
-   bar.Size=UDim2.new(1,0,0,kill and 7 or 4);bar.BackgroundColor3=Color3.fromRGB(235,40,35);bar.BackgroundTransparency=0;bar.UIStroke.Transparency=kill and 0 or 1
+   bar.Size=UDim2.new(1,0,0,kill and 4 or 2);bar.BackgroundColor3=Color3.fromRGB(235,40,35);bar.BackgroundTransparency=0;bar.UIStroke.Transparency=kill and 0 or 1
    Tween:Create(bar,fade,{BackgroundTransparency=1}):Play();if kill then Tween:Create(bar.UIStroke,fade,{Transparency=1}):Play() end
   end
  end
@@ -214,7 +214,7 @@ function Effects.start(getPlane)
   if event.kind=="hit" and event.owner==myId then
    -- (the shot landing, then the paper tearing: HitFeel, in place of the ping that climbed with the combo)
    local target=workspace.Planes:FindFirstChild(event.target)
-   marker(gui,false);HitFeel.hit(target,event.weapon,target and (target:GetAttribute("Health") or 0)/math.max(1,target:GetAttribute("MaxHealth") or 1) or 1)
+   marker(gui,false);HitFeel.hit(target,event.weapon,event.damage)
   elseif event.kind=="hit" and event.target==myId then
    incoming(gui,event.owner)
   elseif event.kind=="wanted" then

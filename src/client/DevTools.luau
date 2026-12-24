@@ -302,8 +302,6 @@ function DevTools.menu(initialCategory)
 			end, studio = true },
 		} },
 		{ "Sound", {
-			-- What landing a hit sounds like (HitFeel): the next of three sets, then the old ping; six hits on a plane getting weaker.
-			{ function() return "Hit sound: " .. require(script.Parent.HitFeel).name() end, function() require(script.Parent.HitFeel).try() end },
 			-- A booster's sound on a loop with a slider for how loud it is (Alan 2026-12-07); press again to close.
 			{ "Booster loudness", function() loudness() end, close = true },
 			-- How much lower every Mythical's shot plays on medium and heavy guns (x1 = same as a light gun), a step a

@@ -15,14 +15,15 @@ that about nine in ten collisions show air between the planes on the player's sc
 and passes the same flights (2026-12-22); it is off in the public game and waits for Alan to fly it. Two players: step 3.
 
 ## Paper bites
-**Built 2026-12-24, not published; seen in Studio's editor on a standing plane, not yet in a real match or on a phone.** For every tenth of health a plane loses, a bite comes out of its paper
+**Built 2026-12-24, not published; seen in Studio's editor on standing planes, not yet in a real match or on a phone.** Alan on the look: "I think it looks good". For every tenth of health a plane loses, a bite comes out of its paper
 and that same scrap, printed like the plane, flutters off ([Alan's rules](../plan/HITS-AND-UPRIGHT-PLAN.md#1-hits)). `PaperBites` on each screen; the sums are in `PaperCut`.
-- **13 spots, 9 go:** each wing's front, two at its back and the tip; one through the middle; each side of the nose; two on the tail. Shuffled by the plane's name and `Life`, so every screen sees the same
-  tears and no life repeats. Sizes keep a wing from being cut through; a sliver left hanging on nothing goes too.
-- **How:** the piece's own mesh is read once, the ragged hole is cut through it, and the piece wears the cut mesh in the same place and size, skin and all. The white rim and the paper's white inside are a second part, `TornEdge`.
+- **Every plane and every skin**, the 16 big ones too ([pictures](../../.planning/hit-feedback/torn-big-skins-2026-12-24.jpg)). 9 bites go, from up to 13 spots: each wing's front, two at its back and the tip; one through the middle; each side of the nose; the tail. Shuffled by the plane's name and `Life`, so every screen sees the same
+  tears and no life repeats.
+- **Nothing is left floating** (Alan: "there shouldn't just be a floating wing"). On a big skin the plane is built of little cubes first (`Cut.hold`): with every spot gone at once, all of it must still hang together by a real neck of paper; a bite that would cut a wing off shrinks until it doesn't. No bite where a gun hangs, none on the Ninja's scarf ends.
+- **How:** the piece's own mesh is read once, the ragged hole is cut through it, and the piece wears the cut mesh in the same place and size, skin and all. The white rim is a second part, `TornEdge-...`; faces seen edge-on get none. A big skin is one mesh of up to 8,000 faces, so only the faces a bite touches are cut again (`HullBites`); its bones stay, so torn wings still beat.
+- **On the frame the health drops:** each plane's next bite is cut ahead. Measured in the editor: the scrap leaves 0 to 2 ms after the health changes, longest frame 51 ms. A plane's first bite can come later if it is hit within about 3 s of appearing. Only planes within 500 studs of the camera are cut.
 - **Looks only.** Hits and crashes use the plane's `Colliders`, which never change.
-- **Repaired or a new life:** the whole mesh goes back on. Only planes within 500 studs of the camera are cut, one plane at a time, a bite a frame; it shows about 0.25 to 0.5 s after the hit in Studio.
-- **Not yet:** the 16 big skins (their own hulls). A mesh that can't be read stays whole.
+- **Repaired:** at the desk the pieces fly back in one by one under tape ([desks](desks-and-service.md)). A new life starts whole.
 - **To see it:** Studio, Dev > Marks and bonuses > "Tear every plane": a tenth more each press.
 
 ## Rules
@@ -93,6 +94,7 @@ to human figures. Respawn delay starts at four seconds (a player watching the [f
 | `tests/unit/HitShapes.spec.luau` | Plane hits: starting inside, hitting from outside, missing above. The Propeller Booster on all six bodies: at its measured spot, resting at 45 degrees, strap in the plane's colours, seven hit shapes (no spare band). The Balloon Booster on all six bodies: seven pieces fitted (no limp balloon), its planned size on the starter, strap in the plane's colours, six hit shapes (shots pass the balloon) |
 | `src/client/PlaneRams.luau` | Plane into plane on the player's own screen, against bots, while `ScreenRams` is on: finds the touch, crumples at once, tells the server |
 | `src/client/PaperBites.luau` | The bites: watches every plane's health, cuts its pieces, lets the scraps fall |
+| `src/client/HullBites.luau` | The same for the 16 big skins: where each can lose a piece, and the cut of only the faces a bite touches |
 | `src/shared/PaperCut.luau` | The cutting sums (`tests/unit/PaperCut.spec.luau`) |
 | `src/client/PlaneDeaths.luau` | Paper ball and shred death visuals; the Noob Blade's rider breaks into his six pieces, which fall as the ball does ([plan](../plan/BETA-TESTER-REWARD-PLAN.md)) |
 

@@ -64,9 +64,8 @@ local definitions={
  flight={9120989898,1,.3,1},tear={9125724621,1.2,.25,.35},
  lock={12221990,1.3,.5},lockbeep={12221990,1.8,.25},incoming={12221990,.8,.5},empty={"action_falling.ogg",1.4,.15},
  fan={9114185133,1.2,.15,1},land={9113563828,1,.5,.6},service={"volume_slider.ogg",1.9,.2},
- death={9125723704,1.1,.6,1},hit={"volume_slider.ogg",2.2,.35},kill={"impact_explosion_03.mp3",2.4,.3},start={105176025193207,1,.35,3},finish={9117261163,1,.4,.8},purchase={1169806635,1,.4,.8},
- -- (hit: the ping before 2026-12-24, kept only as the Dev button's fourth choice.)
- -- A shot landing in paper, a short tear and the long rip of a bite: three sets for Alan's ear (HitFeel). Pro Sound Effects, licensed for
+ death={9125723704,1.1,.6,1},kill={"impact_explosion_03.mp3",2.4,.3},start={105176025193207,1,.35,3},finish={9117261163,1,.4,.8},purchase={1169806635,1,.4,.8},
+ -- A shot landing in paper, a short tear and the long rip of a bite: three sets, one for each build of plane (HitFeel). Pro Sound Effects, licensed for
  -- Roblox: "Paper Impact" 10, 8, 7, 5 and 1, "Paper Tear Fast Harsh Rip", "Sleeve Rip 3", "Cloth Rip Zippy 1"; "Tissue Paper Impact" 9 and 1,
  -- "Newspaper Wadding Into A Ball" 1 and 6, "Plastic Sheet Impacts Rips Paper Tears" 1 to 3, "Paper Bag Rips 15"; "Cardboard Box" 8 and 11,
  -- "Canvas Rip 2". Starts and loudness from each one's measured peak, so they come out alike

@@ -126,9 +126,9 @@ Then: his phone and playtest notes, then the page pictures from the real game. N
 36. **Hits you can feel, a quick launch, planes that right themselves (Alan, 2026-12-22; a and c mostly built 2026-12-23, not published).** Every rule and his words: [the plan](HITS-AND-UPRIGHT-PLAN.md). After the easier beginner bots are live;
     the order is Claude's proposal, one or two to a publish so the new players' numbers show which one helped:
     - **a. Quick launch after going down (the two buttons, the three new gun sets and the how-to-fly lines built 2026-12-23, live since version 2441; the pop-up and the paint built the same day, not published):** two buttons, Launch (Space) or hangar, in every room. With it, one presets pop-up for new players, shown once, and all six presets painted in Common skins that suit them, each with a line on how to fly it, and new guns for three of them: Striker a Popper and a Pellet, Scout 3 Rubber Bands, Marksman 2 Paperclips and a Pellet (the bots keep today's). On the same screen, once, the [one-tap question](BUG-REPORT-PLAN.md) ("What's bugging you?"), the second time a new player goes down.
-    - **b. The hit (built as a sample 2026-12-24, not published; three sound sets for his ear):** that weapon's shot landing, then paper tearing; a red X; phones buzz, with a switch. The Pellet first; he picks the sounds by ear.
+    - **b. The hit (built 2026-12-24, not published; the sound goes by the plane that is hit, his ruling):** that weapon's shot landing, then paper tearing; a red X; phones buzz, with a switch. The Pellet first; he picks the sounds by ear.
     - **c. Staying upright (built 2026-12-23, not published):** half a second upside down rolls the plane level, loops left alone, a switch in Settings; he sets the feel in FFP Test.
-    - **d. Paper bites (built 2026-12-24, not published; every plane and painted skin, no uploads):** one for every tenth of health, at random spots. Left: the 16 big skins.
+    - **d. Paper bites (built 2026-12-24, not published; every plane and painted skin, no uploads):** one for every tenth of health, at random spots; the 16 big skins too, and the desk repair puts the pieces back.
 37. **Easier aim (Alan, 2026-12-23; built the same day, not published).** Point at the plane and the game works out the lead; a strong guide for new players on phones and tablets that eases off with their takedowns; a light one on PC, with a switch. Leaving one plane for another has to work first. [The plan](EASY-AIM-PLAN.md).
 38. **The welcome chest at a new player's first takedown (Alan, 2026-12-23; built the same day, not published),** not at the end of the first match; opened the next time they are down. [How and why](BEGINNER-WINS-PLAN.md#a-first-reward-that-comes-sooner-agreed-2026-12-23-on-the-backlog-not-built).
 39. **The first loop (Alan, 2026-12-23: "we need to work on that next"):** win, get a weapon, put it on, in the first two minutes. Built 2026-12-23, not published: the arrows, the bar, the drop-down and Put it on. [Numbers and plan](FIRST-LOOP-PLAN.md).
@@ -172,7 +172,7 @@ the last ones took (the beginner bots 40 minutes, his three notes of 2026-12-22 
 | 13 | The new hit (36b): built 2026-12-24; left: his pick by ear, then a landing for each gun if he wants it | an hour after his pick | after |
 | 14 | More frames on weak devices ([numbers](../decisions/2026-12-22-weak-devices-may-look-plainer.md)) | not sized | after |
 | 15 | Beginners together on one team ([plan](BEGINNER-WINS-PLAN.md), 5) | large; needs a live test with people | after |
-| 16 | Paper bites (36d): built 2026-12-24; left: the 16 big skins | large | after |
+| 16 | Paper bites (36d): built 2026-12-24, big skins and desk repair too | done | after |
 | 17 | Two real players ramming (35) | large; needs two people | after |
 | 18 | The Dragon again (35) | large | after |
 
