@@ -34,7 +34,7 @@ end
 -- direction at the loadout's turn rate, easing in near the target so it never overshoots.
 -- Banks hard into big turns and levels the wings when the aim sits near the nose.
 -- `up` is the pilot's sky direction. Players pass their aim's up, so loops and inverted flight work;
--- without it (bots for now) the world is up and pitch stays within the limit.
+-- without it (bots) the world is up and pitch stays within the limit, the same as a player's (calmAim).
 -- `yaw` (wings) limits left/right turning and `pitch` (tail) up/down; diagonal turns blend the two.
 function Rules.autopilot(heading, bank, aim, yaw, pitch, dt, up)
  if not up then aim=Rules.limitPitch(aim) end
@@ -85,14 +85,15 @@ function Rules.levelAim(frame, dt)
  local limit=Config.aim_auto_level_per_s*dt
  return CFrame.fromAxisAngle(look,math.clamp(angle,-limit,limit))*frame
 end
--- Calm camera (Alan 2026-12-24, docs/plan/FLIGHT-SCHOOL-AND-COMFORT-PLAN.md 4): the aim, and the view behind it, never tips sideways. Level has
--- no meaning straight up or down, so the aim stops calm_pitch_deg above or below the horizon: no loops.
+-- Everybody's camera (Alan 2026-12-24, docs/decisions/2026-12-24-calm-camera-for-everybody.md): the aim, and the view behind it, never tips
+-- sideways. Level has no meaning straight up or down, so the aim stops pitch_limit_deg above or below the horizon, as a bot's does: no
+-- loops, but for who turns on Settings > Screen > Legacy camera.
 function Rules.calmAim(frame)
  local look=frame.LookVector
  local flat=Vector3.new(look.X,0,look.Z)
  if math.abs(look.Y)>.9 and frame.UpVector.Y<0 then flat=-flat end -- (a fast hand went over the top within one frame)
  if flat.Magnitude<1e-3 then flat=Vector3.new(frame.UpVector.X,0,frame.UpVector.Z)*-math.sign(look.Y) end
- local pitch=math.clamp(math.asin(math.clamp(look.Y,-1,1)),-math.rad(Config.calm_pitch_deg),math.rad(Config.calm_pitch_deg))
+ local pitch=math.clamp(math.asin(math.clamp(look.Y,-1,1)),-math.rad(Config.pitch_limit_deg),math.rad(Config.pitch_limit_deg))
  return CFrame.lookAt(Vector3.zero,flat.Unit*math.cos(pitch)+Vector3.yAxis*math.sin(pitch))
 end
 -- A plane left upside down rights itself, even while steered (Alan 2026-12-22, docs/plan/HITS-AND-UPRIGHT-PLAN.md 2): after

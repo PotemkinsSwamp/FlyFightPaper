@@ -89,6 +89,16 @@ function Spec.run()
   assert(f:apply({kind="crashChest",again=true}).status=="error")
   assert(Schema.validate(f.profile.Data,f.catalog))
  end)
+ test("a finished lesson pays its Paper once, and only through its own op",function()
+  local f=fixture();local paper=f.profile.Data.paperMilli
+  for i,lesson in {"flight","combat","hangar"} do
+   assert(f:apply({kind="lessonDone",lesson=lesson}).status=="error" and f.profile.Data.lessons[lesson]~=true) -- (a client can't tick it)
+   assert(f:value({kind="lessonGift",lesson=lesson}).paper==1000 and f:value({kind="lessonGift",lesson=lesson}).paper==nil)
+   assert(f.profile.Data.lessons[lesson]==true and f.profile.Data.paperMilli==paper+i*1000*1000)
+  end
+  for _,lesson in {"crash","tipFold","range",1} do assert(f:apply({kind="lessonGift",lesson=lesson}).status=="error") end
+  assert(Schema.validate(f.profile.Data,f.catalog))
+ end)
  test("the first fold's Paper gift comes once",function()
   local f=fixture();local before=f.profile.Data.paperMilli
   assert(f:value({kind="firstFoldGift"}).paper==100 and f:value({kind="firstFoldGift"}).paper==nil)

@@ -277,9 +277,15 @@ function Runtime.new(flight,combat,bots,profiles,commerce)
     self:reward(player.UserId,"crash:"..player.UserId,{kind="crashChest"},nil,function() self:sendProfile(player) end)
     pcall(Telemetry.event,player,"LessonFinished",1,"Lesson - crash")
    end
+  elseif action=="lessonDone" and Schema.PAID_LESSONS[value] then
+   -- A lesson's end card: its tick and its Paper, once (ProfileService lessonGift). Checked like the Crash Course's.
+   local p,profile=flight.pilots[player],self.profiles:view(player)
+   if p and p.lessonIs==value and os.clock()-p.lessonAt>30 and self:tutorialRoom() and profile and not profile.lessons[value] then
+    self:reward(player.UserId,"lesson:"..value..":"..player.UserId,{kind="lessonGift",lesson=value},nil,function() self:sendProfile(player) end)
+    pcall(Telemetry.event,player,"LessonFinished",1,"Lesson - "..value)
+   end
   elseif action=="lessonDone" and Schema.LESSONS[value] then
-   -- A lesson's end card was reached in the tutorial room: tick it on the Training board (no rewards, so the
-   -- client's word is enough; the server only checks the name and the room).
+   -- A tip that was shown, or a gift's note read: no rewards, so the client's word is enough (the server only checks the name and the room).
    local profile=self.profiles:view(player)
    if profile and (self:tutorialRoom() or Schema.TIPS[value]) and not profile.lessons[value] then -- Match Tips: any room
     self.profiles:enqueue(player,{kind="lessonDone",lesson=value},nil,function(ok) if ok then self:sendProfile(player) end end)
@@ -1405,9 +1411,10 @@ function Runtime:lesson(player,cmd)
  -- The Crash Course: in the air at once, low Lift before the fan, torn before the way home, its balloons, and a tired runaway.
  if p.crash then
   if cmd.air==true and p.model:GetAttribute("State")=="DESK" then local from=Course.POINTS[1]+Vector3.new(0,85,0);p.body.CFrame=CFrame.lookAt(from,from-Vector3.zAxis) --[[straight down the room: nothing in the way for 1,000 studs]];self.flight:fly(p) end
-  if cmd.lift==.25 then p.model:SetAttribute("Lift",(p.model:GetAttribute("LiftMax") or 90)*.25) end
+  if cmd.lift==.25 or cmd.lift==1 then p.model:SetAttribute("Lift",(p.model:GetAttribute("LiftMax") or 90)*cmd.lift) end
   if cmd.hurt==true then p.model:SetAttribute("Health",math.ceil(p.stats.health*.3)) end
-  if cmd.balloons==false then self:clearBalloons(p) elseif cmd.balloons=="fan" then self:fanBalloons(player,p,cmd.calm==true) end
+  if cmd.home==true and p.model:GetAttribute("State")=="FLYING" then self.flight:replace(p) end -- (Skip on the way home: on its desk for the guns)
+  if cmd.balloons==false then self:clearBalloons(p) end
   local foe=self.flight.byId["tutorialFoe"..player.UserId]
   if cmd.tire==true and foe and foe.pal then foe.pal.speed=math.max(.35,foe.pal.speed-.15) end
  end
@@ -1430,7 +1437,7 @@ function Runtime:lesson(player,cmd)
   local list=not drift and Course.DRILLS[cmd.drill] or {}
   if drift then
    self:clearBalloons(p)
-   for i=1,math.clamp(type(cmd.left)=="number" and cmd.left==cmd.left and cmd.left or 3,1,3) do local spec=table.clone(Course.BALLOONS[i]);if cmd.near==true then spec.range*=.65 end;table.insert(list,spec) end
+   for i=1,math.clamp(type(cmd.left)=="number" and cmd.left==cmd.left and cmd.left or 3,1,3) do local spec=table.clone(Course.BALLOONS[i]);spec.keep=cmd.near==true and 120 or 200;table.insert(list,spec) end -- (`keep`: how near they let you come)
   end
   for _,other in pairs(table.clone(self.flight.pilots)) do if other.drill and other.foeOf==p.id then self.flight:remove(other,"vacancy") end end
   if not drift or #list==3 then player:SetAttribute("DrillDown",0) end
@@ -1507,20 +1514,6 @@ function Runtime:balloon(player,p,i,spec,center,side)
 end
 function Runtime:clearBalloons(p)
  for _,c in pairs(table.clone(self.combat.cards)) do if c.foeOf==p.id and c.spec.ball then self.combat:removeCard(c) end end
-end
--- Two up the wind of the fan nearest the pilot, and one over the top, back the way they came (calm: no loops with Calm camera on, so on ahead).
-function Runtime:fanBalloons(player,p,calm)
- self:clearBalloons(p);player:SetAttribute("DrillDown",0)
- local from,best=p.body.Position,nil
- for _,fan in Config.world.fans do
-  local at=Vector3.new(fan.center[1],fan.center[2],fan.center[3])
-  if fan.kind=="upward" and (not best or (at-from).Magnitude<(best-from).Magnitude) then best=at end
- end
- if not best then return end
- local back=(from-best)*Vector3.new(1,0,1);back=back.Magnitude>1 and back.Unit or Vector3.xAxis
- for i,at in {best+Vector3.new(0,-10,0),best+Vector3.new(0,130,0),best+Vector3.new(0,250,0)+back*(calm and -120 or 110)} do
-  self:balloon(player,p,i,{health=6,ball=Course.BALLOON},at,back:Cross(Vector3.yAxis))
- end
 end
 -- One Combat School practice target plane on its spot (TrainingCourse.DRILLS), flown there by FlightService.
 function Runtime:addDrill(player,p,spec,i,center,side)
@@ -1636,6 +1629,7 @@ function Runtime:practice(player,lesson)
  -- Flight School can't be lost (Alan 2026-10-18): walls only bounce you off, Lift stops at 1 second and Boost at 0.01.
  -- Combat School's aiming part asks for gentle itself (lesson cmd); its fights keep crashes (Alan).
  p.crash=lesson=="crash" or lesson=="crash2" or nil;p.crashFrom=p.crash and (lesson=="crash2" and crashWas or os.clock())
+ p.lessonIs,p.lessonAt=lesson,os.clock()
  p.gentle=lesson=="flight" or lesson=="crash";p.model:SetAttribute("Gentle",p.gentle or nil)
  -- Combat School is about aiming and fighting: Lift stays full the whole lesson (Alan 2026-10-19).
  p.keepLift=lesson=="combat" or range

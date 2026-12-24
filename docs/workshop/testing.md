@@ -99,3 +99,5 @@ in `D:\FlyFightSteam`, then `go NAME` with steps (`tap`, `see`, `pic`, `client:`
 - "End match now" during a countdown ends the next round the moment it starts. Use it in the vote only.
 - Roblox says no to paid trading there, so bounties need `BountyOk` set on the player by a `server:` step. New pictures and Roblox's own animations don't show. It is a rehearsal: Studio is still the check.
 - It misses what only Roblox does: on 2026-12-16 the gloat's avatar was there, and in Studio it was gone (a giant avatar's copy must be `ScaleTo(1)` before any move plays, and its box read from the original).
+- Its `ViewportSize` can be wrong: set `workspace.CurrentCamera.ViewportSize` yourself in a `client:` step before checking a layout.
+- **A test pilot steers with the player attribute `DevAim`, a direction of length 1, not a place** (2026-12-24: a place sent the plane into the ceiling and looked like a fault in the game). `DevFire` and `DevFire2` hold the guns.

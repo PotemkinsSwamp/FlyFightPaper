@@ -682,7 +682,7 @@ function Service:_effect(p,op,boostState,seed,playtimeClaim)
 		p.rangeSlot=op.slot; result={type="RangeSlotSaved",slot=op.slot}
 	elseif op.kind=="settings" then p.settings=op.settings; result={type="SettingsSaved"}
 	elseif op.kind=="lessonDone" then
-		if not Schema.LESSONS[op.lesson] or op.lesson=="crash" then return nil,"invalid_lesson" end -- (the Crash Course is ticked by its chest)
+		if not Schema.LESSONS[op.lesson] or op.lesson=="crash" or Schema.PAID_LESSONS[op.lesson] then return nil,"invalid_lesson" end -- (ticked by what they pay: crashChest, lessonGift)
 		p.lessons[op.lesson]=true; result={type="LessonDone",lesson=op.lesson}
 	elseif op.kind=="unlocksSeen" then
 		if not Schema.integer(op.level) or op.level<1 then return nil,"invalid_level" end
@@ -813,6 +813,15 @@ function Service:_effect(p,op,boostState,seed,playtimeClaim)
 			p.lessons.crash=true
 		end
 		result={type="CrashChest",chest=chest}
+	elseif op.kind=="lessonGift" then
+		-- A lesson finished for the first time (Alan 2026-12-24): its tick on the Training board and its Paper, once each.
+		local paper=nil
+		if not p.lessons[op.lesson] then
+			paper=EconomyConfig.lesson_gift.paper
+			local paid,why=payGiftReward(p,v,{paper=paper},op.id);if not paid then return nil,why end
+			p.lessons[op.lesson]=true
+		end
+		result={type="LessonGift",lesson=op.lesson,paper=paper}
 	elseif op.kind=="devCapsule" then
 		-- Studio's dev buttons (mock saves only, checked in apply): the next goal done, all of them, or none.
 		if op.step=="reset" then p.capsule=nil
@@ -848,7 +857,7 @@ function Service:_effect(p,op,boostState,seed,playtimeClaim)
 end
 local allowed={bountySet=true,bountyBack=true,bountyAward=true,bountyClaim=true,bountySent=true,tally=true,seen=true,paidChest=true,receipt=true,streakSave=true,giftReceived=true,passGrant=true,dailyGift=true,playtimeAdd=true,playtimeBox=true,starterPack=true,paperJar=true,doubleLock=true,matchDouble=true,contribution=true,finalBonus=true,equipmentPurchase=true,prestige=true,preset=true,rangePreset=true,rangeSlot=true,settings=true,lessonDone=true,unlocksSeen=true,
  qualification=true,purchasedPaper=true,boostIntent=true,useBoost=true,statistics=true,missionClaim=true,missionSwap=true,missionBank=true,devFinishMissions=true,devCapsule=true,refoldIntent=true,lookPurchase=true,lookWear=true,lookUnlock=true,openChest=true,
- emotePurchase=true,emoteWear=true,emoteUnlock=true,inviteJoin=true,inviteGift=true,inviteReward=true,groupReward=true,firstFoldGift=true,welcomeChest=true,crashChest=true,
+ emotePurchase=true,emoteWear=true,emoteUnlock=true,inviteJoin=true,inviteGift=true,inviteReward=true,groupReward=true,firstFoldGift=true,welcomeChest=true,crashChest=true,lessonGift=true,
  refoldDeliver=true,refoldCancel=true,refoldRetire=true,refoldRefund=true,refoldApplied=true}
 local function appliedOutcome(value,replayed)
  if value.type=="MissionRefused" then
@@ -858,7 +867,7 @@ local function appliedOutcome(value,replayed)
  applied.replayed=replayed
  return applied
 end
-local rewardKinds={tally=true,contribution=true,finalBonus=true,qualification=true,statistics=true,inviteJoin=true,inviteGift=true,inviteReward=true,groupReward=true,firstFoldGift=true,welcomeChest=true,crashChest=true}
+local rewardKinds={tally=true,contribution=true,finalBonus=true,qualification=true,statistics=true,inviteJoin=true,inviteGift=true,inviteReward=true,groupReward=true,firstFoldGift=true,welcomeChest=true,crashChest=true,lessonGift=true}
 -- dayOffset: the player's own clock against UTC (their DayOffset attribute), for the daily gift's day.
 function Service:apply(account,input,dayOffset)
  local s=self:_session(account);if not s then return outcome("retry","profile_unavailable") end
@@ -932,6 +941,9 @@ function Service:apply(account,input,dayOffset)
   for key in pairs(op) do if key~="kind" and key~="id" and key~="rewardSource" and key~=field and key~=again then return outcome("error","invalid_operation") end end
   if op.again~=nil and op.again~=true then return outcome("error","invalid_operation") end
   if field and not (Schema.integer(op[field]) and op[field]>=1) then return outcome("error","invalid_operation") end
+ elseif op.kind=="lessonGift" then
+  for key in pairs(op) do if key~="kind" and key~="id" and key~="rewardSource" and key~="lesson" then return outcome("error","invalid_operation") end end
+  if not Schema.PAID_LESSONS[op.lesson] then return outcome("error","invalid_operation") end
  elseif op.kind=="crashChest" then
   for key in pairs(op) do if key~="kind" and key~="id" and key~="rewardSource" then return outcome("error","invalid_operation") end end
  elseif op.kind=="welcomeChest" then

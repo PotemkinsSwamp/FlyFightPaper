@@ -1,21 +1,17 @@
--- The Crash Course (Alan 2026-12-24, docs/decisions/2026-12-24-crash-course-and-calm-camera.md; plan docs/plan/FLIGHT-SCHOOL-AND-COMFORT-PLAN.md,
--- section 2): a small piece of everything in about two minutes, offered after the first match with a Sticker chest at the end
--- (CrashOffer). One short line at a time while you fly: nothing is held still, nothing to read first, nothing can fold you.
--- Two halves the lessons' engine (Tutorial) plays as one, seven steps in all: `crash` in the air (balloons; up the fan and over the top;
--- the runaway; home through the ring; the mechanic's three guns), then `crash2` in the Range (the hangar walk, the targets, the chest).
--- The hangar walk presses the real Customize board for you: a crayon arrow goes from button to button and each one does what it does
--- (HangarStage's own taps), so it can never show an old hangar. A tap hurries it.
--- A setting comes up where it is felt (`setting`): one small paper with its switch on it, gone by itself.
+-- The Crash Course (Alan 2026-12-24, docs/decisions/2026-12-24-crash-course-and-calm-camera.md, made longer the same day:
+-- docs/decisions/2026-12-24-calm-camera-for-everybody.md): a piece of everything, offered after the first match with a Sticker chest at the
+-- end (CrashOffer). One short line at a time while you fly: nothing is held still, nothing to read first, nothing can fold you.
+-- Two halves the lessons' engine (Tutorial) plays as one: `crash` in the air (balloons, the fan, the brake turn, boost and a speed bolt,
+-- the guided eraser, home through the ring, the mechanic's three guns), then `crash2` in the Range (the real Hangar with the player doing
+-- every tap: the gun goes on, a part changes, what its numbers say; the targets; the Settings; the chest).
 local Players = game:GetService("Players")
 local Input = game:GetService("UserInputService")
 local TweenService = game:GetService("TweenService")
-local RunService = game:GetService("RunService")
 local Root = game:GetService("ReplicatedStorage"):WaitForChild("FlyFightPaper")
 local Gameplay = require(Root.Generated.Gameplay)
 local Catalog = require(Root.Shared.Catalog).new(require(Root.Generated.Catalog), Gameplay)
 local Aircraft = require(Root.Shared.Aircraft)
 local PaperUI = require(script.Parent.PaperUI)
-local ScreenFit = require(script.Parent.ScreenFit)
 local TornPaper = require(script.Parent.TornPaper)
 local Options = require(script.Parent.Options)
 local Touch = require(script.Parent.TouchControls)
@@ -23,111 +19,14 @@ local Audio = require(script.Parent.Audio)
 local Crash = {}
 
 local player = Players.LocalPlayer
-local STEPS = 7
+local STEPS = 14
 local STUCK = 10 -- seconds on one thing before it comes closer
-local STEERED = 2 -- seconds of steering before the balloons are spoken of
+local STEERED = 2 -- seconds of steering before the balloons are spoken of...
+local UNSTEERED = 6 -- ...or of flying without any (the end wall is 10 s off)
 -- A share of match speed: slow enough to read a line while flying (Alan 2026-12-24: at full speed from the fan on, "my plane is moving too fast").
-local SLOW = { first = 0.5, fan = 0.6, chase = 0.7, home = 0.7, ring = 0.55 }
+local SLOW = { first = 0.5, fan = 0.6, turn = 0.7, boost = 0.8, eraser = 0.7, home = 0.7, ring = 0.55 }
 local GUNS = { "rubber", "crayon", "thumbtack", "staple", "popper" } -- what the mechanic holds out: the first three the Range plane can take on
-local picked -- the gun chosen, for the hangar walk
-
----------------------------------------------------------------------------------------------------------------------------------
--- A setting where it is felt: what it does, a switch, and where to find it again. Phones tap the paper; a PC has one key (the mouse is
--- flying). The change is felt at once, and the same press puts it back.
-local SETTINGS = {
-	calmCamera = { text = "Do turns make you dizzy?\nTry Calm camera.", place = "Settings > Screen", value = function() return Root:GetAttribute("CalmCamera") == true end },
-	stayUpright = { text = "You roll level by yourself.\nRather stay upside down?", place = "Settings > Screen", value = function() return Root:GetAttribute("StayUpright") ~= false end },
-	autoShoot = { text = "Rather not hold FIRE?\nTry Auto-fire.", place = "Settings > Controls", value = function() return Root:GetAttribute("AutoFire") == true end },
-	sensitivity = { text = "Aim too fast or too slow?\nChange the mouse speed.", place = "Settings > Controls", value = function() return Options.settings and Options.settings.sensitivity or 1 end },
-}
-local SPEEDS = { 0.6, 1, 1.5 }
-local SETTING_SECONDS = 7
-local W, H = 620, 172 -- at 1080p
-local note -- the paper that is up
-local shownSettings = {}
-local function putAway()
-	if not note then return end
-	local old = note
-	note = nil
-	for _, link in old.links do link:Disconnect() end
-	local out = TweenService:Create(old.paper, TweenInfo.new(0.25, Enum.EasingStyle.Quad, Enum.EasingDirection.In), { Position = old.paper.Position + UDim2.fromOffset(old.paper.AbsoluteSize.X + 40, 0) })
-	out.Completed:Once(function() old.gui:Destroy() end)
-	out:Play()
-end
-local function setting(key)
-	if shownSettings[key] then return end
-	shownSettings[key] = true
-	putAway()
-	local spec = SETTINGS[key]
-	local gui = Instance.new("ScreenGui")
-	gui.Name, gui.IgnoreGuiInset, gui.ResetOnSpawn, gui.DisplayOrder = "SettingNote", true, false, 21
-	gui.ZIndexBehavior, gui.Parent = Enum.ZIndexBehavior.Sibling, player.PlayerGui
-	local paper = Instance.new("TextButton")
-	paper.Name, paper.Text, paper.AutoButtonColor, paper.BackgroundTransparency = "Setting", "", false, 1
-	paper.AnchorPoint, paper.Size, paper.Rotation = Vector2.new(1, 0), UDim2.fromOffset(W, H), 1
-	TornPaper.dress(paper, "cream", 1)
-	local scale = Instance.new("UIScale")
-	scale.Scale, scale.Parent = ScreenFit.scale(ScreenFit.NOTE), paper
-	if PaperUI.isPhone() then scale.Scale = gui.AbsoluteSize.X * 0.285 / W end
-	paper.Parent = gui
-	local words = PaperUI.words(paper, "Words", spec.text, 34, 20, 372, 84, 33)
-	words.TextWrapped, words.TextScaled = true, true
-	Instance.new("UITextSizeConstraint", words).MaxTextSize = 33
-	local place = PaperUI.words(paper, "Place", spec.place, 34, 110, 372, 38, 30)
-	place.TextColor3 = Color3.fromRGB(150, 60, 40)
-	local switch = Instance.new("Frame")
-	switch.Name, switch.BackgroundTransparency, switch.Size, switch.Position, switch.Parent = "Switch", 1, UDim2.fromOffset(170, 74), UDim2.fromOffset(418, 28), paper
-	local state = PaperUI.blackOutline(PaperUI.loud(PaperUI.words(switch, "State", "", 0, 0, 170, 74, 40)))
-	state.TextXAlignment, state.TextColor3, state.ZIndex = Enum.TextXAlignment.Center, Color3.new(1, 1, 1), 3
-	local press = PaperUI.words(paper, "Press", "", 410, 110, 186, 38, 28)
-	press.TextXAlignment, press.Text = Enum.TextXAlignment.Center, Touch.active() and "Tap to change" or "Press T"
-	local function draw()
-		local value = spec.value()
-		state.Text = type(value) == "number" and (value < 0.9 and "Slow" or value > 1.2 and "Fast" or "Normal") or value and "On" or "Off"
-		TornPaper.dress(switch, (type(value) == "number" or value) and "green" or "red", 0)
-	end
-	draw()
-	local until_ = os.clock() + SETTING_SECONDS
-	local function change()
-		local value = spec.value()
-		if type(value) == "number" then
-			local at = 1
-			for i, speed in SPEEDS do if math.abs(speed - value) < math.abs(SPEEDS[at] - value) then at = i end end
-			value = SPEEDS[at % #SPEEDS + 1]
-		else value = not value end
-		Options.change(key, value)
-		Audio.play("plate")
-		until_ = os.clock() + SETTING_SECONDS -- (time to feel it, and to put it back)
-		draw()
-	end
-	-- Off the aim: at the right, under a PC's top row; in a phone's top corner, above its buttons. Always under the lesson's
-	-- note, wherever that stands (it covered Skip on a phone, 2026-12-24).
-	local function home()
-		local view, phone = gui.AbsoluteSize, PaperUI.isPhone()
-		local right, y = view.X - (phone and 10 or 18), view.Y * (phone and 0.03 or 0.3)
-		local lesson = player.PlayerGui:FindFirstChild("Tutorial")
-		local strip = lesson and lesson:FindFirstChild("Note")
-		if strip and strip.Visible then
-			local corner = strip.AbsolutePosition - gui.AbsolutePosition
-			local foot = corner.Y + strip.AbsoluteSize.Y
-			if corner.X + strip.AbsoluteSize.X > right - paper.AbsoluteSize.X and corner.Y < y + paper.AbsoluteSize.Y and foot > y then y = foot + 4 end
-		end
-		return UDim2.fromOffset(right, y)
-	end
-	paper.Position = home() + UDim2.fromOffset(W, 0)
-	local slide = TweenService:Create(paper, TweenInfo.new(0.35, Enum.EasingStyle.Back), { Position = home() })
-	slide:Play()
-	Audio.play("rustle")
-	local mine = { gui = gui, paper = paper, links = {} }
-	note = mine
-	table.insert(mine.links, paper.Activated:Connect(change))
-	table.insert(mine.links, Input.InputBegan:Connect(function(input, processed) if not processed and input.KeyCode == Enum.KeyCode.T then change() end end))
-	table.insert(mine.links, RunService.Heartbeat:Connect(function(dt)
-		if slide.PlaybackState == Enum.PlaybackState.Completed then paper.Position = paper.Position:Lerp(home(), math.min(1, dt * 10)) end
-		if os.clock() > until_ or not Root:GetAttribute("TutorialOpen") then putAway() end
-	end))
-end
-Crash.setting = setting -- (Studio's look at one)
+local picked -- the gun chosen, for the hangar
 
 ---------------------------------------------------------------------------------------------------------------------------------
 -- In the air.
@@ -147,14 +46,17 @@ local function popped(ctx)
 	return now - (ctx.data.base or 0)
 end
 local function touch() return Touch.active() end
-local function boostKey() return "Hold Shift" end -- (Tutorial writes the player's own key; a phone's words come from TouchWords)
+-- Whoever takes their time on a step never runs out of Lift there (the fan step has shown what it is).
+local function topUp(ctx)
+	if (ctx.plane:GetAttribute("Lift") or 100) < 15 and os.clock() - (ctx.data.topped or 0) > 1 then ctx.data.topped = os.clock(); ctx.lesson({ lift = 1 }) end
+end
 
 local function first() -- in the air at once: aim where it will be
 	return { text = function(ctx)
 			if not ctx.data.steered then return touch() and "Left thumb aims. The view follows. Dragging on the right works too." or "Move the mouse to aim. The view follows." end
 			return "Pop the balloons! Put your aim on the orange ring and hold left click."
-		end, count = 3, counts = function(ctx) return ctx.data.steered end, linger = 0.4,
-		enter = function(ctx) ctx.data.held, ctx.data.best, ctx.data.asked, ctx.data.base = 0, 0, 0, ctx.count("DrillDown"); Touch.restStick = touch(); table.clear(shownSettings) end,
+		end, count = 3, counts = function(ctx) return ctx.data.steered end, linger = 0.6,
+		enter = function(ctx) ctx.data.held, ctx.data.best, ctx.data.asked, ctx.data.base = 0, 0, 0, ctx.count("DrillDown"); Touch.restStick = touch() end,
 		update = function(ctx)
 			local now = os.clock()
 			if ctx.state ~= "FLYING" then
@@ -165,74 +67,94 @@ local function first() -- in the air at once: aim where it will be
 				ctx.pulse("StickBase")
 				if Touch.steering or not touch() and Input:GetMouseDelta().Magnitude > 0 then ctx.data.held += ctx.dt end
 				ctx.data.flown = (ctx.data.flown or 0) + ctx.dt
-				if ctx.data.held < STEERED and ctx.data.flown < STUCK then return 0 end
+				if ctx.data.held < STEERED and ctx.data.flown < UNSTEERED then return 0 end
 				ctx.data.steered, Touch.restStick = true, false
 				ctx.data.last = now
-				ctx.lesson({ balloons = "drift", left = 3 })
-				ctx.data.asked = now
+				ctx.lesson({ balloons = "drift", left = 3, lift = 1 }) -- (far ahead, and they float off in front of you: TrainingCourse.floatOff)
 			end
 			local got, list = popped(ctx), balloons(ctx)
 			if got > ctx.data.best then ctx.data.best, ctx.data.last = got, now; ctx.ding() end
-			if got >= 1 then setting("calmCamera") end
 			ctx.pulse("Fire")
 			if list[1] then ctx.marker(list[1].Root.Position, "POP", 13, list[1]); ctx.softSpot("LeadPipper"); ctx.softTag("AIM HERE") end
-			-- All of them behind you, or 10 s without one: the rest come round in front, nearer.
-			local ahead = false
-			for _, model in list do if (model.Root.Position - ctx.body.Position):Dot(ctx.body.CFrame.LookVector) > 0 then ahead = true end end
-			local stuck = now - ctx.data.last > STUCK
-			if got < 3 and now - ctx.data.asked > 2.5 and (not ahead or stuck) then
-				ctx.data.asked = now
-				if stuck then ctx.data.last = now end
-				ctx.lesson({ balloons = "drift", left = 3 - got, near = stuck or nil })
+			-- 10 s without one: the rest come round in front again, and let you nearer.
+			if got < 3 and now - ctx.data.last > STUCK then
+				ctx.data.last = now
+				ctx.lesson({ balloons = "drift", left = 3 - got, near = true, lift = 1 })
 			end
 			return got
 		end }
 end
-local function over() -- up the fan's wind and over the top
-	return { text = function(ctx)
-			local got = popped(ctx)
-			if not ctx.data.inWind then return "Lift is low! Fly into the fan's wind to fill it." end
-			if got < 2 then return "Up you go! Pop the balloons." end
-			return Root:GetAttribute("CalmCamera") and "One more, up there!" or "Keep pulling up, right over the top!"
-		end, count = 3, counts = function(ctx) return ctx.data.inWind end, linger = 1.6,
-		enter = function(ctx)
-			ctx.data.base, ctx.data.last, ctx.data.best = ctx.count("DrillDown"), os.clock(), 0
-			ctx.lesson({ slow = SLOW.fan, balloons = "fan", calm = Root:GetAttribute("CalmCamera") == true or nil, lift = 0.25 })
-		end,
+local function fan() -- low Lift, and what fills it
+	return { text = function(ctx) return ctx.data.inWind and "Full again! Any fan does that. So does your desk." or "Lift is low! Fly into the fan's wind to fill it." end, linger = 2.6,
+		enter = function(ctx) ctx.lesson({ slow = SLOW.fan, balloons = false, lift = 0.25 }) end,
 		update = function(ctx)
-			if not ctx.body then return 0 end
-			local got, list = popped(ctx), balloons(ctx)
-			if ctx.inFan(ctx.body.Position) then ctx.data.inWind = true end
-			if got > ctx.data.best then ctx.data.best, ctx.data.last = got, os.clock(); ctx.ding() end
-			if not ctx.data.inWind then
-				ctx.pulse("LiftStrip")
-				local fan = ctx.fan(ctx.body.Position)
-				ctx.marker(fan.center - Vector3.new(0, fan.half.Y * 0.5, 0), "THE FAN", fan.half.X, fan.blades)
-			else
-				table.sort(list, function(a, b) return a.Name < b.Name end) -- (in order: up, up, over)
-				if list[1] then ctx.marker(list[1].Root.Position, "POP", 13, list[1]) end
-			end
-			if ctx.body.CFrame.UpVector.Y < -0.3 then ctx.data.under = true end
-			if ctx.data.under and ctx.body.CFrame.UpVector.Y > 0.8 then setting("stayUpright") end
-			-- Been up the wind and no balloon for 20 s: that will do.
-			if ctx.data.inWind and os.clock() - ctx.data.last > STUCK * 2 then return 3 end
-			return got
+			if not ctx.body then return false end
+			ctx.pulse("LiftStrip")
+			local fan = ctx.fan(ctx.body.Position)
+			if not ctx.data.inWind and (ctx.plane:GetAttribute("Lift") or 0) < 8 and os.clock() - (ctx.data.topped or 0) > 1 then ctx.data.topped = os.clock(); ctx.lesson({ lift = 0.25 }) end -- (low, never out)
+			ctx.marker(fan.center - Vector3.new(0, fan.half.Y * 0.5, 0), "THE FAN", fan.half.X, fan.blades)
+			if not ctx.data.inWind and ctx.inFan(ctx.body.Position) then ctx.data.inWind = true; ctx.lesson({ lift = 1 }) end
+			return ctx.data.inWind == true
 		end }
 end
-local function chase()
+local TURN = 150 -- degrees round with the brake held: nearly back the way you came
+local function whip() -- the brake turn
+	return { text = function() return touch() and "Hold BRAKE and steer hard. You whip round faster!" or "Hold " .. Options.keyName("brake") .. " and steer hard. You whip round faster!" end, linger = 1,
+		enter = function(ctx) ctx.data.turned, ctx.data.at = 0, os.clock(); ctx.lesson({ slow = SLOW.turn }) end,
+		update = function(ctx)
+			if not ctx.body then return false end
+			topUp(ctx)
+			ctx.pulse("Brake")
+			local look = ctx.body.CFrame.LookVector
+			if ctx.data.look and ctx.plane:GetAttribute("Braking") then ctx.data.turned += math.deg(look:Angle(ctx.data.look)) end
+			ctx.data.look = look
+			return ctx.data.turned > TURN and os.clock() - ctx.data.at > 4 -- (time to read it: a quick hand was done in 2 s)
+		end }
+end
+local function boost() -- the boost key, then a bolt in the air
 	return { text = function(ctx)
-			if ctx.data.close then return "Now your second gun: hold right click!" end
-			return "It's getting away! " .. boostKey() .. " to go faster."
+			if (ctx.data.boosted or 0) < 1 then return "Hold Shift to boost! You go much faster." end
+			return "Now fly through that speed bolt. More speed, for free!"
 		end, linger = 1.4,
-		enter = function(ctx) ctx.lesson({ balloons = false, pal = "run", slow = SLOW.chase }); ctx.data.start, ctx.data.since = ctx.count("PalFolds"), os.clock() end,
+		enter = function(ctx) ctx.data.boosted = 0; ctx.lesson({ slow = SLOW.boost }) end,
+		update = function(ctx)
+			if not ctx.body then return false end
+			topUp(ctx)
+			if ctx.plane:GetAttribute("Boosting") then
+				ctx.data.boosted += ctx.dt
+				if ctx.data.boosted >= 1 and not ctx.data.since then ctx.data.since, ctx.data.before = os.clock(), ctx.plane:GetAttribute("PickupUntil") or 0; ctx.ding() end -- (a bolt flown through before the words asked doesn't count)
+			end
+			if not ctx.data.since then ctx.pulse("BoostStrip"); return false end
+			local bolt = ctx.nearestBolt(ctx.body.Position)
+			if bolt then ctx.marker(bolt.Position, "SPEED BOLT", 14, bolt) end
+			return (ctx.plane:GetAttribute("PickupUntil") or 0) > ctx.data.before or os.clock() - ctx.data.since > STUCK * 3
+		end }
+end
+local ERASER = Catalog:get("eraser")
+local function eraser() -- something to look forward to
+	return { text = function(ctx)
+			local progress = ctx.plane and ctx.plane:GetAttribute("LockProgress") or 0
+			if ctx.count("PalFolds") > (ctx.data.start or 0) then return "Direct hit! The " .. ERASER.name .. " can be yours from level " .. ERASER.min_level .. "." end
+			if ctx.data.fired then return "There it goes. It chases the plane by itself!" end
+			if progress > 0 then return "Keep it in the pink circle... it fires by itself!" end
+			if ctx.data.far then return "An enemy, and it's getting away! Hold Shift to catch up." end
+			return "Try a " .. ERASER.name .. "! Hold right click with the plane in the pink circle."
+		end, linger = 3,
+		enter = function(ctx) ctx.data.start, ctx.data.since = ctx.count("PalFolds"), os.clock(); ctx.lesson({ eraser = true, pal = "run", slow = SLOW.eraser }) end,
 		update = function(ctx)
 			local pal = ctx.pal()
 			if pal and ctx.body then
+				topUp(ctx)
 				local far = (pal.Root.Position - ctx.body.Position).Magnitude
-				if far < 210 then ctx.data.close = true elseif far > 420 then ctx.data.close = false end
-				ctx.marker(pal.Root.Position, "CATCH IT", 16, pal)
-				ctx.pulse(ctx.data.close and "RightStrip" or "BoostStrip")
-				if ctx.data.close then setting(touch() and "autoShoot" or "sensitivity") end
+				if far > 480 then ctx.data.far = true elseif far < 330 then ctx.data.far = false end
+				ctx.marker(pal.Root.Position, "LOCK ON", 16, pal)
+				ctx.pulse(ctx.data.far and "BoostStrip" or "RightStrip")
+				if not ctx.data.far then ctx.softSpot("EraserSeeker") end
+				-- Locked, then not: it has gone. (Missed after 6 s: the words start over.)
+				local progress = ctx.plane:GetAttribute("LockProgress") or 0
+				if (ctx.data.lock or 0) > 0.85 and progress < 0.2 then ctx.data.fired = os.clock() end
+				if ctx.data.fired and os.clock() - ctx.data.fired > 6 then ctx.data.fired = nil end
+				ctx.data.lock = progress
 				if os.clock() - ctx.data.since > STUCK then ctx.data.since = os.clock(); ctx.lesson({ tire = true }) end
 			end
 			return ctx.count("PalFolds") > ctx.data.start
@@ -288,72 +210,75 @@ end
 Crash.offers = offers
 local HOLD = 0.7 -- seconds from the mechanic's hands to their places
 local function choose()
+	local function bring(ctx)
+		local list = offers()
+		if #list == 0 then ctx.data.none = true; return end
+		local gui = Instance.new("ScreenGui")
+		gui.Name, gui.IgnoreGuiInset, gui.ResetOnSpawn, gui.DisplayOrder = "ThreeGuns", true, false, 19
+		gui.ScreenInsets, gui.ZIndexBehavior, gui.Parent = Enum.ScreenInsets.None, Enum.ZIndexBehavior.Sibling, player.PlayerGui
+		local folder = Instance.new("Folder")
+		folder.Name, folder.Parent = "ThreeGuns", workspace
+		-- The toy mechanic himself (HangarWalls' own), on the runway just past the plane, tall enough to look over the guns.
+		if ctx.body then
+			local look = (ctx.body.CFrame.LookVector * Vector3.new(1, 0, 1)).Unit
+			local at = ctx.body.Position + look * 17
+			local rule = RaycastParams.new()
+			rule.FilterDescendantsInstances = { workspace.Planes, folder }
+			local ground = workspace:Raycast(at + Vector3.new(0, 6, 0), Vector3.new(0, -30, 0), rule)
+			local feet = ground and ground.Position or at - Vector3.new(0, 4, 0)
+			local camera = workspace.CurrentCamera
+			local ray = camera:ViewportPointToRay(camera.ViewportSize.X / 2, camera.ViewportSize.Y * 0.27)
+			local out = (feet - ray.Origin):Dot(look) / math.max(ray.Direction:Dot(look), 0.1)
+			local tall = math.clamp(ray.Origin.Y + ray.Direction.Y * out - feet.Y, 8, 40) / 1.12 -- (his cap stands over his crown)
+			local guy = Instance.new("Model")
+			guy.Name = "Mechanic"
+			require(script.Parent.HangarWalls).figure(guy, CFrame.lookAt(feet, feet - look), tall)
+			guy.Parent = folder
+		end
+		local shown = {}
+		for i, offer in list do
+			local source = Root.Assets.AircraftPieces:FindFirstChild("launcher_" .. Aircraft.look(offer.id))
+			local model = Instance.new("Model")
+			for _, piece in source:GetChildren() do if piece:IsA("MeshPart") then piece:Clone().Parent = model end end
+			for _, d in model:GetDescendants() do if d:IsA("BasePart") then d.Anchored, d.CanCollide, d.CanQuery, d.CanTouch, d.CastShadow = true, false, false, false, false end end
+			model.WorldPivot = CFrame.identity
+			local box, size = model:GetBoundingBox()
+			model.Parent = folder
+			local glow = Instance.new("Highlight")
+			glow.FillTransparency, glow.OutlineColor, glow.DepthMode, glow.Parent = 1, Color3.fromRGB(255, 214, 64), Enum.HighlightDepthMode.Occluded, model
+			local tap = Instance.new("TextButton")
+			tap.Name, tap.Text, tap.BackgroundTransparency, tap.AnchorPoint, tap.Parent = "Gun" .. i, "", 1, Vector2.new(0.5, 0.5), gui
+			local name = Instance.new("Frame")
+			name.Name, name.BackgroundTransparency, name.AnchorPoint, name.Size, name.Parent = "Name", 1, Vector2.new(0.5, 0.5), UDim2.fromOffset(400, 84), gui
+			name.Rotation = ({ -2, 1, -1 })[i]
+			TornPaper.dress(name, "cream", i % 2)
+			local fit = Instance.new("UIScale")
+			fit.Parent = name
+			local label = PaperUI.loud(PaperUI.words(name, "Words", Catalog:get(offer.id).name, 26, 14, 348, 56, 38))
+			label.TextXAlignment, label.TextScaled, label.ZIndex = Enum.TextXAlignment.Center, true, 3
+			Instance.new("UITextSizeConstraint", label).MaxTextSize = 38
+			tap.Activated:Connect(function()
+				if picked then return end
+				picked = offer
+				Audio.play("chestMetal")
+			end)
+			shown[i] = { model = model, middle = box.Position, size = math.max(size.X, size.Y, size.Z), tap = tap, name = name, fit = fit, scale = 1 }
+		end
+		Root:SetAttribute("DeskAway", true)
+		ctx.data.guns = { gui = gui, folder = folder, shown = shown, at = os.clock() }
+		Audio.play("testFlightWhoosh")
+	end
 	return { text = "Which gun do you want? Choose one.", land = true, linger = 0.5,
-		enter = function(ctx)
-			ctx.lesson({ slow = false })
-			picked = nil
-			local list = offers()
-			if #list == 0 then ctx.data.none = true; return end
-			local gui = Instance.new("ScreenGui")
-			gui.Name, gui.IgnoreGuiInset, gui.ResetOnSpawn, gui.DisplayOrder = "ThreeGuns", true, false, 19
-			gui.ScreenInsets, gui.ZIndexBehavior, gui.Parent = Enum.ScreenInsets.None, Enum.ZIndexBehavior.Sibling, player.PlayerGui
-			local folder = Instance.new("Folder")
-			folder.Name, folder.Parent = "ThreeGuns", workspace
-			-- The toy mechanic himself (HangarWalls' own), on the runway just past the plane, tall enough to look over the guns.
-			if ctx.body then
-				local look = (ctx.body.CFrame.LookVector * Vector3.new(1, 0, 1)).Unit
-				local at = ctx.body.Position + look * 17
-				local rule = RaycastParams.new()
-				rule.FilterDescendantsInstances = { workspace.Planes, folder }
-				local ground = workspace:Raycast(at + Vector3.new(0, 6, 0), Vector3.new(0, -30, 0), rule)
-				local feet = ground and ground.Position or at - Vector3.new(0, 4, 0)
-				local camera = workspace.CurrentCamera
-				local ray = camera:ViewportPointToRay(camera.ViewportSize.X / 2, camera.ViewportSize.Y * 0.27)
-				local out = (feet - ray.Origin):Dot(look) / math.max(ray.Direction:Dot(look), 0.1)
-				local tall = math.clamp(ray.Origin.Y + ray.Direction.Y * out - feet.Y, 8, 40) / 1.12 -- (his cap stands over his crown)
-				local guy = Instance.new("Model")
-				guy.Name = "Mechanic"
-				require(script.Parent.HangarWalls).figure(guy, CFrame.lookAt(feet, feet - look), tall)
-				guy.Parent = folder
-			end
-			local shown = {}
-			for i, offer in list do
-				local source = Root.Assets.AircraftPieces:FindFirstChild("launcher_" .. Aircraft.look(offer.id))
-				local model = Instance.new("Model")
-				for _, piece in source:GetChildren() do if piece:IsA("MeshPart") then piece:Clone().Parent = model end end
-				for _, d in model:GetDescendants() do if d:IsA("BasePart") then d.Anchored, d.CanCollide, d.CanQuery, d.CanTouch, d.CastShadow = true, false, false, false, false end end
-				model.WorldPivot = CFrame.identity
-				local box, size = model:GetBoundingBox()
-				model.Parent = folder
-				local glow = Instance.new("Highlight")
-				glow.FillTransparency, glow.OutlineColor, glow.DepthMode, glow.Parent = 1, Color3.fromRGB(255, 214, 64), Enum.HighlightDepthMode.Occluded, model
-				local tap = Instance.new("TextButton")
-				tap.Name, tap.Text, tap.BackgroundTransparency, tap.AnchorPoint, tap.Parent = "Gun" .. i, "", 1, Vector2.new(0.5, 0.5), gui
-				local name = Instance.new("Frame")
-				name.Name, name.BackgroundTransparency, name.AnchorPoint, name.Size, name.Parent = "Name", 1, Vector2.new(0.5, 0.5), UDim2.fromOffset(400, 84), gui
-				name.Rotation = ({ -2, 1, -1 })[i]
-				TornPaper.dress(name, "cream", i % 2)
-				local fit = Instance.new("UIScale")
-				fit.Parent = name
-				local label = PaperUI.loud(PaperUI.words(name, "Words", Catalog:get(offer.id).name, 26, 14, 348, 56, 38))
-				label.TextXAlignment, label.TextScaled, label.ZIndex = Enum.TextXAlignment.Center, true, 3
-				Instance.new("UITextSizeConstraint", label).MaxTextSize = 38
-				tap.Activated:Connect(function()
-					if picked then return end
-					picked = offer
-					Audio.play("chestMetal")
-				end)
-				shown[i] = { model = model, middle = box.Position, size = math.max(size.X, size.Y, size.Z), tap = tap, name = name, fit = fit, scale = 1 }
-			end
-			Root:SetAttribute("DeskAway", true)
-			ctx.data.guns = { gui = gui, folder = folder, shown = shown, at = os.clock() }
-			Audio.play("testFlightWhoosh")
-		end,
+		enter = function(ctx) picked = nil; ctx.lesson({ slow = false }) end,
 		leave = function(ctx)
 			Root:SetAttribute("DeskAway", nil)
 			if ctx.data.guns then ctx.data.guns.gui:Destroy(); ctx.data.guns.folder:Destroy(); ctx.data.guns = nil end
 		end,
 		update = function(ctx)
+			if not ctx.data.guns and not ctx.data.none then
+				if ctx.state == "DESK" and ctx.body then bring(ctx)
+				elseif os.clock() - (ctx.data.asked or 0) > 1 then ctx.data.asked = os.clock(); ctx.lesson({ home = true }) end -- (Skip was pressed on the way home)
+			end
 			local set = ctx.data.guns
 			if not set then return ctx.data.none == true end
 			local camera = workspace.CurrentCamera
@@ -385,52 +310,71 @@ local function choose()
 end
 
 ---------------------------------------------------------------------------------------------------------------------------------
--- The hangar walk: what the arrow goes to, the words beside it, and the press (the stage's own answer to that tap).
-local BEAT = { go = 0.75, hold = 0.95, after = 0.45 } -- seconds: on its way, there with its words, after the press
-local function walk(hangar)
-	local function api() return hangar.tour.api end
-	local function cardOf() -- the card of the gun, on the page it is on
-		local ctx = hangar.tour.state.ctx
-		for i, part in Catalog.weapons do if picked and part.id == picked.id then return math.ceil(i / ctx.per), (i - 1) % ctx.per + 1 end end
+-- The Hangar, the player's own taps (Alan 2026-12-24: "it should not do it for you. It should just highlight them and have you click").
+-- `beats`: one lit button after another inside one step; done(state) looks at the Hangar's own state, so whatever was already so is passed over.
+local function follow(hangar, beats, finished)
+	return function(ctx)
+		local tour = hangar.tour
+		local s = tour and tour.state.draft and tour.state
+		if not s or not ctx.menuOpen() then return false end
+		if finished(ctx, s) then return true end
+		for i, beat in beats do
+			if not beat.done(s, ctx) then
+				if ctx.data.beat and i > ctx.data.beat then ctx.ding() end
+				ctx.data.beat, ctx.data.words = i, beat.words
+				ctx.spotlight(beat.at(s))
+				return false
+			end
+		end
+		return false
+	end
+end
+local function said(ctx) local words = ctx.data.words; return type(words) == "function" and words() or words or "" end
+local CARDS = { "Card1", "Card2", "Card3", "Card4", "Card5", "Card6" }
+local SEE = 2.3 -- seconds a change on the plane is looked at
+local function gunOn(hangar)
+	local function cardOf(s) -- the page the gun is on, and its card there
+		for i, part in Catalog.weapons do if picked and part.id == picked.id then return math.ceil(i / s.ctx.per), (i - 1) % s.ctx.per + 1 end end
 		return 1, 1
 	end
-	local beats = {
-		{ name = function() return "Customize" end, words = "Change any part", press = function() api().customize() end },
-		{ name = function() return "Tab_weapons" end, words = "Pick a kind", press = function() api().kind("weapons") end },
-		{ name = function() return "Mount" .. picked.spot end, words = "Pick a spot", press = function() api().mount(picked.spot) end,
-			skip = function() return hangar.tour.state.mount == picked.spot end },
-		{ name = function() return "Next" end, words = "More guns", press = function() local page = cardOf(); api().page(page > (hangar.tour.state.pages.weapons or 1) and 1 or -1) end,
-			skip = function() return cardOf() == (hangar.tour.state.pages.weapons or 1) end },
-		{ name = function() local _, i = cardOf(); return "Card" .. i end, words = "Tap to put it on", press = function() local _, i = cardOf(); api().card(i) end,
-			skip = function() return table.find(hangar.tour.state.draft.weapon_mounts, picked.id) ~= nil end, after = 1.5 },
-		{ name = function() return "Fly" end, words = "Try it out!", press = function() hangar.tour.fly() end, after = 3 },
-	}
-	return { text = "", quiet = true, linger = 0.1, land = true,
-		enter = function(ctx) ctx.data.beat, ctx.data.at = 1, nil end,
+	return { text = said, linger = SEE,
+		update = follow(hangar, {
+			{ words = "This is your Hangar. Click the glowing Customize button.", at = function() return "Customize" end, done = function(s) return s.page == "customize" end },
+			{ words = "Every tab is a part of your plane. Click Guns.", at = function() return "Tab_weapons" end, done = function(s) return s.slot == "weapons" end },
+			{ words = "The rings are its gun spots. Click the glowing one.", at = function() return "Mount" .. picked.spot end, done = function(s) return s.mount == picked.spot end },
+			{ words = "Your new gun is on the other page. Click the arrow.", at = function(s) return cardOf(s) > (s.pages.weapons or 1) and "Next" or "Prev" end, done = function(s) return cardOf(s) == (s.pages.weapons or 1) end },
+			{ words = function() return "There it is! Click the " .. Catalog:get(picked.id).name .. " to put it on." end, at = function(s) local _, i = cardOf(s); return "Card" .. i end, done = function() return false end },
+		}, function(_, s)
+			picked = picked or offers()[1]
+			return not picked or table.find(s.draft.weapon_mounts, picked.id) ~= nil
+		end) }
+end
+local function partOn(hangar)
+	return { text = said, page = "customize", linger = SEE,
+		update = follow(hangar, {
+			{ words = "Now change a part. Click Wings.", at = function() return "Tab_wings" end, done = function(s) return s.slot == "wings" end },
+			{ words = "Click any other wings. They go straight on!", at = function() return table.unpack(CARDS) end, done = function() return false end },
+		}, function(ctx, s)
+			ctx.data.from = ctx.data.from or s.draft.wings
+			return s.draft.wings ~= ctx.data.from
+		end) }
+end
+local function numbers()
+	local names = {}
+	for _, name in { "Health", "Speed", "Climb", "Swerve", "Lift", "Weight" } do table.insert(names, name .. "Row") end
+	return { text = function(ctx)
+			if (ctx.data.page or 1) == 1 then return "These are your plane's numbers. Green went up, red went down." end
+			return "Every part weighs something. Weight full? Take a part off to add another."
+		end, gotIt = true, pages = 2, page = "customize",
 		update = function(ctx)
-			if not picked then picked = offers()[1] end
-			if not picked then return true end
-			local beat = beats[ctx.data.beat]
-			if not beat then return true end
-			if not ctx.menuOpen() then return ctx.data.pressed == true and ctx.data.beat == #beats end -- (Test in Range closed it: on to the stage)
-			if not ctx.data.at then
-				if beat.skip and beat.skip() then ctx.data.beat += 1; return false end
-				if not ctx.box({ beat.name() }) then -- (its button isn't there yet: the page is still opening; after 4 s go on without it)
-					ctx.data.wait = (ctx.data.wait or 0) + ctx.dt
-					if ctx.data.wait > 4 then ctx.data.wait = 0; beat.press(); ctx.data.beat += 1 end
-					return false
-				end
-				ctx.data.at, ctx.data.wait, ctx.data.pressed = os.clock(), 0, false
-			end
-			if ctx.hurried() then ctx.data.at -= 0.6 end
-			local t = os.clock() - ctx.data.at
-			ctx.arrow(beat.name(), math.clamp(t / BEAT.go, 0, 1), ctx.data.pressed)
-			if t > BEAT.go * 0.8 and not ctx.data.pressed then ctx.spotlight(beat.name()); ctx.words(beat.words) end
-			if t > BEAT.go + BEAT.hold and not ctx.data.pressed then ctx.data.pressed = true; Audio.play("plate"); beat.press() end
-			if t > BEAT.go + BEAT.hold + (beat.after or BEAT.after) then ctx.data.beat, ctx.data.at = ctx.data.beat + 1, nil end
-			return ctx.data.beat > #beats
+			if (ctx.data.page or 1) == 1 then ctx.spotlight(table.unpack(names)) else ctx.spotlight("WeightRow") end
+			return false
 		end }
 end
+local function tryIt()
+	return { text = "Click Test in Range to try it out!", page = "customize", update = function(ctx) ctx.spotlight("Fly"); return ctx.clicked("Fly") end }
+end
+
 local function range()
 	return { text = function(ctx)
 			if ctx.data.best and ctx.data.best >= 2 then return "Try any gun here, any time. It's free." end
@@ -454,15 +398,74 @@ local function range()
 		end }
 end
 
+---------------------------------------------------------------------------------------------------------------------------------
+-- The Settings, opened for the player (Alan 2026-12-24): first the question, and on a yes an arrow shows the whole way to the switch, which
+-- the player flips; then what else is in there.
+local SCREEN = "SettingsScreen"
+local GO = 0.9 -- seconds the arrow is on its way
+local function openSettings(ctx, section)
+	if ctx.menuOpen() then return true end
+	if os.clock() - (ctx.data.opened or 0) > 1 then
+		ctx.data.opened = os.clock()
+		require(script.Parent.MenuController).show("settings", true)
+		require(script.Parent.SettingsScreen).section(section)
+	end
+	return false
+end
+local function crazy()
+	return { screen = SCREEN, linger = 2.4,
+		text = function(ctx)
+			if ctx.data.on then return "Loops and rolls are on! Turn them off here any time." end
+			return ctx.data.there and "Click the box next to Legacy camera." or "Menu, then Settings, then Screen..."
+		end,
+		enter = function(ctx) ctx.ask("Crazy flying?", "Want crazy cool flying, with loops and rolls? We'll show you the switch!", function(yes) ctx.data.yes = yes end) end,
+		leave = function(ctx) ctx.ask(nil) end,
+		update = function(ctx)
+			if ctx.data.yes == nil then return false end
+			if not ctx.data.yes then return true end
+			if Root:GetAttribute("LegacyCamera") then ctx.data.on = true; return true end
+			if not openSettings(ctx, 1) then return false end
+			ctx.data.at = ctx.data.at or os.clock() + 0.7 -- (a look at the page first)
+			local t = os.clock() - ctx.data.at
+			if t < 0 then return false end
+			if not ctx.data.there then
+				ctx.arrow("SectionScreen", math.min(1, t / GO), t > GO + 0.4)
+				if t > GO + 0.4 and not ctx.data.pressed then ctx.data.pressed = true; Audio.play("plate"); require(script.Parent.SettingsScreen).section(3) end
+				if t > GO + 0.8 then ctx.data.there, ctx.data.at = true, os.clock() end
+				return false
+			end
+			ctx.arrow("legacyCameraRow", math.min(1, t / GO))
+			ctx.spotlight("legacyCameraRow")
+			return false
+		end }
+end
+local function settings()
+	return { screen = SCREEN, gotIt = true, pages = 2, reach = true, -- (`reach`: what is lit can be used too)
+		text = function(ctx)
+			if (ctx.data.page or 1) == 1 then return "Drag the pencil: that's how fast you aim. " .. (touch() and "You can move your buttons here too." or "Your keys are here too.") end
+			return "Sound and music are here. Find it all in Menu, then Settings."
+		end,
+		enter = function(ctx) if ctx.menuOpen() then require(script.Parent.SettingsScreen).section(1) end end,
+		leave = function() require(script.Parent.MenuController).away() end,
+		update = function(ctx)
+			if not openSettings(ctx, 1) then return false end
+			if (ctx.data.page or 1) == 1 then ctx.spotlight("SensitivityLabel", "sensitivityTrack", "sensitivityTag"); return false end
+			if not ctx.data.sound then ctx.data.sound = true; require(script.Parent.SettingsScreen).section(2) end
+			ctx.spotlight("SoundLabel", "soundTrack", "soundTag", "musicTrack", "musicTag")
+			return false
+		end }
+end
+
 -- helpers: what TutorialLessons knows of the room (fans, the way home).
 function Crash.lessons(ways, hangar)
 	return {
 		name = "Crash Course", live = true, total = STEPS, next = nil, thenKey = "crash2",
-		steps = { first(), over(), chase(), home(ways), choose() },
+		steps = { first(), fan(), whip(), boost(), eraser(), home(ways), choose() },
 	}, {
-		name = "Crash Course", live = true, total = STEPS, before = 5, reportAs = "crash", screen = "HangarScreen", ding = "softDing", waitText = "Opening the hangar...",
-		prize = true, doneTitle = "Crash Course done!", doneText = "Do it again any time: Training, on the main menu.",
-		ready = ways.ready, steps = { walk(hangar), range() },
+		name = "Crash Course", live = true, total = STEPS, before = 7, reportAs = "crash", screen = "HangarScreen", ding = "softDing", waitText = "Opening the hangar...",
+		prize = true, doneTitle = "Crash Course done!", doneText = "Do it again any time: Tutorials, on the main menu.",
+		ready = function(ctx, step) return step.screen ~= nil or ways.ready(ctx, step) end,
+		steps = { gunOn(hangar), partOn(hangar), numbers(), tryIt(), range(), crazy(), settings() },
 	}
 end
 

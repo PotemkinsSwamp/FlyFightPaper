@@ -331,7 +331,7 @@ local function hangarOpen(ctx) local layer=ctx.player.PlayerGui:FindFirstChild("
 local STATS={
  {"Health","Health: how many hits your plane can take before it folds. More boxes = tougher."},
  {"Speed","Speed: how fast your plane flies. More boxes = faster."},
- {"Climb","Climb: how fast your nose turns up and down. Good for loops and dodging."},
+ {"Climb","Climb: how fast your nose turns up and down. Good for climbing and dodging."},
  {"Swerve","Swerve: how fast you turn left and right. Good for chasing other planes."},
  {"Lift","Lift: how long you can stay up before you must refill at a fan or your desk."},
  {"Weight","Weight: how much gear your plane can carry. Each gear fills some of these boxes."},

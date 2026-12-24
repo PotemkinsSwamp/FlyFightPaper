@@ -178,6 +178,10 @@ return JSONTypes.map({
     ["initial_level"] = 1,
     ["initial_paper"] = 0,
     ["initial_total_xp"] = 0,
+    ["lesson_gift"] = JSONTypes.map({
+        ["_comment"] = "Flight School, Combat School and the Hangar Tour each pay this once per player, the first time they are finished (Alan 2026-12-24: '1,000 paper for each one done'; ProfileService lessonGift). The Crash Course pays its chest instead.",
+        ["paper"] = 1000,
+    }),
     ["level_cap"] = 50,
     ["paper_jar"] = JSONTypes.map({
         ["cap_paper"] = 5000,

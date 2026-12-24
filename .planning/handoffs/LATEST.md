@@ -20,8 +20,8 @@ Previous (marketing): [TikTok and Moments read, creators picked](handoff-2026-12
 
 [First Fold trails saved](handoff-2026-12-09-1629-trails-lane-first-fold-saved.md). Cloud version 1623 includes Dragon gold and ash, unpublished. Next check ordinary equipment with two players.
 
-★ START HERE (beta): The Crash Course is fixed after Alan's bug report and played through in real Studio at PC and phone size; in both Studio windows, not published. Next: Alan plays it ([handoff](handoff-2026-12-24-0855-beta-lane-crash-course-fixed-in-real-studio.md)).
-Previous (beta): [handoff](handoff-2026-12-24-0758-beta-lane-hangar-and-tutorial-built-alan-plays.md)
+★ START HERE (beta): The Crash Course is rebuilt after Alan flew it (14 steps, about 3 minutes, he presses everything), the calm camera is everybody's, lessons pay 1,000 Paper; played at PC and phone size, in both Studio windows, not published. Next: Alan plays it ([handoff](handoff-2026-12-24-1615-beta-lane-crash-course-rebuilt-calm-camera.md)).
+Previous (beta): [handoff](handoff-2026-12-24-0855-beta-lane-crash-course-fixed-in-real-studio.md)
 
 
 

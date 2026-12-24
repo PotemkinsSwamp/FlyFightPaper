@@ -20,6 +20,15 @@ function Spec.run()
 			assert(((b.Position-a.Position)/1e-3-velocity).Magnitude<velocity.Magnitude*.01+.5,"velocity off at t="..t)
 		end
 	end)
+	test("a course balloon floats off in front, holds still under the aim and leads nobody up to the ceiling",function()
+		local pilot,look=Vector3.new(0,300,0),-Vector3.zAxis
+		local function drift(at,from) return Course.floatOff(at,from or pilot,look,50,4,200,math.huge) end
+		assert(drift(Vector3.new(4,300,-100)).Z<-40,"caught up with: it moves off ahead")
+		assert(drift(Vector3.new(4,300,150)).Z<-40,"flown past: it comes round in front")
+		assert(drift(Vector3.new(4,300,-320)).Magnitude<.01,"further off than it keeps: it waits")
+		assert(drift(Vector3.new(30,310,-200)).Magnitude<.01,"in its part of the view: still")
+		assert(drift(Vector3.new(4,380,-200),Vector3.new(0,560,0)).Y<=.01,"a pilot up high: it doesn't follow them up")
+	end)
 	return result
 end
 return Spec

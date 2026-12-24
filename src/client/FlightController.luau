@@ -316,7 +316,7 @@ function Controller.start(plane)
 		if not pinned and not state.aimOverride and Root:GetAttribute("StayUpright") ~= false then aimFrame, rolled = Rules.upright(righted, aimFrame, heading, dt) end
 		if not pinned and not rolled and os.clock() - lastSteer > Config.aim_level_delay_s then aimFrame = Rules.levelAim(aimFrame, dt) end
 		aimFrame = aimFrame:Orthonormalize()
-		if Root:GetAttribute("CalmCamera") and not pinned then aimFrame = Rules.calmAim(aimFrame) end
+		if not Root:GetAttribute("LegacyCamera") and not pinned then aimFrame = Rules.calmAim(aimFrame) end
 		-- The Range: the aim is the crosshair's line from the still camera; it stays on the screen and never rolls
 		-- (Alan 2026-10-19), and the plane points at what the crosshair is on, so shots land on it.
 		local steer

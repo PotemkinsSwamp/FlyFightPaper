@@ -1,5 +1,5 @@
 -- The Crash Course's offer (Alan 2026-12-24, docs/decisions/2026-12-24-crash-course-and-calm-camera.md): one sheet of paper over the
--- game: the Sticker chest, "2 minutes. Finish it and this chest is yours.", what that chest costs in the shop (its real Robux price),
+-- game: the Sticker chest, "3 minutes. Finish it and this chest is yours.", what that chest costs in the shop (its real Robux price),
 -- Play and Keep fighting. MenuController shows it once, after a first match or at the desk on the next visit. A no is a no.
 local Players = game:GetService("Players")
 local Root = game:GetService("ReplicatedStorage"):WaitForChild("FlyFightPaper")
@@ -10,10 +10,11 @@ local PaperUI = require(script.Parent.PaperUI)
 local TornPaper = require(script.Parent.TornPaper)
 local CrashOffer = {}
 
-local W, H = 860, 616 -- 1080p sizes
+local W = 860 -- 1080p sizes
 
--- hold(on): frees the mouse and pauses the controls. Yields; true = Play, false = Keep fighting, nil = a round started over it.
-function CrashOffer.show(hold)
+-- The course's question sheet: a title, what draw(card) puts on it, a yes and a no. hold(on): frees the mouse and pauses the controls.
+-- Yields; true = yes, false = no, nil = a round started over it, or CrashOffer.close().
+function CrashOffer.ask(hold, H, heading, yes, nope, draw)
 	require(script.Parent.Audio).opened("paper")
 	local gui = Instance.new("ScreenGui")
 	gui.Name, gui.IgnoreGuiInset, gui.ResetOnSpawn, gui.DisplayOrder = "CrashOffer", true, false, 13
@@ -33,34 +34,22 @@ function CrashOffer.show(hold)
 
 	local title = PaperUI.image(card, "Title", Assets.mainmenu.strip.blue, (W - 720) / 2, -44, 720, 128, -1)
 	title.ScaleType = Enum.ScaleType.Stretch
-	local words = PaperUI.blackOutline(PaperUI.loud(PaperUI.words(title, "Words", "Crash Course", 60, 12, 600, 100, 76)))
+	local words = PaperUI.blackOutline(PaperUI.loud(PaperUI.words(title, "Words", heading, 60, 12, 600, 100, 76)))
 	words.TextColor3, words.TextXAlignment = Color3.new(1, 1, 1), Enum.TextXAlignment.Center
 
-	local kind = require(Root.Generated.Economy).crash_course.chest
-	local chest = Looks.chest(kind)
-	PaperUI.image(card, "Rays", Assets.shop.rays, 60, 96, 360, 360).ImageTransparency = 0.35
-	local picture = require(script.Parent.ChestArtwork).picture(PaperUI.image(card, "Chest", "", 96, 128, 288, 288), chest)
-	picture.ZIndex = 2
-	local line = PaperUI.words(card, "Line", "2 minutes.\nFinish it and this\nchest is yours!", 424, 122, 380, 176, 50)
-	line.TextWrapped, line.TextScaled = true, true
-	Instance.new("UITextSizeConstraint", line).MaxTextSize = 50
-	local worth = Instance.new("Frame")
-	worth.Name, worth.BackgroundTransparency, worth.Size, worth.Position, worth.Rotation, worth.Parent = "Worth", 1, UDim2.fromOffset(350, 84), UDim2.fromOffset(428, 322), -1.5, card
-	TornPaper.dress(worth, "tagGold", 0)
-	local price = PaperUI.loud(PaperUI.words(worth, "Words", "Worth " .. Prices.robux("chest_" .. kind, chest.robux) .. " Robux", 24, 12, 302, 60, 42))
-	price.TextXAlignment, price.TextScaled, price.ZIndex = Enum.TextXAlignment.Center, true, 3
-	Instance.new("UITextSizeConstraint", price).MaxTextSize = 42
+	draw(card)
 
 	local answer, closed = nil, false
-	local function close(yes)
+	local function close(value)
 		if closed then return end
-		answer, closed = yes, true
+		answer, closed = value, true
 		gui:Destroy()
 		hold(false)
 	end
-	local play = PaperUI.button(card, "Play", Assets.mainmenu.strip.green, "Play", 62, H - 172, 400, 122, 1, function() close(true) end, 74)
+	CrashOffer.close = close
+	local play = PaperUI.button(card, "Play", Assets.mainmenu.strip.green, yes, 62, H - 172, 400, 122, 1, function() close(true) end, 74)
 	PaperUI.blackOutline(play.Label).TextColor3 = Color3.new(1, 1, 1)
-	local no = PaperUI.button(card, "No", Assets.mainmenu.strip.red, "Keep fighting", 492, H - 162, 310, 102, -1, function() close(false) end, 44)
+	local no = PaperUI.button(card, "No", Assets.mainmenu.strip.red, nope, 492, H - 162, 310, 102, -1, function() close(false) end, 44)
 	PaperUI.blackOutline(no.Label).TextColor3 = Color3.new(1, 1, 1)
 	local press = game:GetService("UserInputService").InputBegan:Connect(function(input)
 		if input.KeyCode == Enum.KeyCode.ButtonA then close(true) elseif input.KeyCode == Enum.KeyCode.ButtonB then close(false) end
@@ -75,6 +64,32 @@ function CrashOffer.show(hold)
 	press:Disconnect()
 	watch:Disconnect()
 	return answer
+end
+
+local function offer(card)
+	local kind = require(Root.Generated.Economy).crash_course.chest
+	local chest = Looks.chest(kind)
+	PaperUI.image(card, "Rays", Assets.shop.rays, 60, 96, 360, 360).ImageTransparency = 0.35
+	local picture = require(script.Parent.ChestArtwork).picture(PaperUI.image(card, "Chest", "", 96, 128, 288, 288), chest)
+	picture.ZIndex = 2
+	local line = PaperUI.words(card, "Line", "3 minutes.\nFinish it and this\nchest is yours!", 424, 122, 380, 176, 50)
+	line.TextWrapped, line.TextScaled = true, true
+	Instance.new("UITextSizeConstraint", line).MaxTextSize = 50
+	local worth = Instance.new("Frame")
+	worth.Name, worth.BackgroundTransparency, worth.Size, worth.Position, worth.Rotation, worth.Parent = "Worth", 1, UDim2.fromOffset(350, 84), UDim2.fromOffset(428, 322), -1.5, card
+	TornPaper.dress(worth, "tagGold", 0)
+	local price = PaperUI.loud(PaperUI.words(worth, "Words", "Worth " .. Prices.robux("chest_" .. kind, chest.robux) .. " Robux", 24, 12, 302, 60, 42))
+	price.TextXAlignment, price.TextScaled, price.ZIndex = Enum.TextXAlignment.Center, true, 3
+	Instance.new("UITextSizeConstraint", price).MaxTextSize = 42
+end
+function CrashOffer.show(hold) return CrashOffer.ask(hold, 616, "Crash Course", "Play", "Keep fighting", offer) end
+-- A question in words (the course's own: "Crazy flying?").
+function CrashOffer.question(hold, heading, text)
+	return CrashOffer.ask(hold, 480, heading, "Yes!", "No thanks", function(card)
+		local line = PaperUI.words(card, "Line", text, 80, 104, 700, 180, 50)
+		line.TextWrapped, line.TextScaled, line.TextXAlignment = true, true, Enum.TextXAlignment.Center
+		Instance.new("UITextSizeConstraint", line).MaxTextSize = 50
+	end)
 end
 
 return CrashOffer

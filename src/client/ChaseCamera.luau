@@ -114,10 +114,10 @@ function Camera.start(getPlane)
 		local aimUp = not remains and FlightState.aimUp or Vector3.yAxis
 		local focus = remains or body.Position + aimUp * View.lift
 		local atDesk = plane:GetAttribute("State") == "DESK" and not remains
-		-- Calm camera (Settings > Screen; Alan's pick of four, 2026-12-24): nothing shakes, widens or rushes past, the horizon stays level
-		-- (Rules.calmAim) and the plane is seen from further back.
-		local calm = Root:GetAttribute("CalmCamera") == true
-		local back = calm and 1.35 or 1
+		-- Everybody's camera since 2026-12-24 (Alan): nothing shakes, widens or rushes past, the horizon stays level (Rules.calmAim) and the
+		-- plane is seen from further back. The one before it is Settings > Screen > Legacy camera.
+		local calm = not Root:GetAttribute("LegacyCamera")
+		local back = calm and View.calm or 1
 		local distance, height = atDesk and DESK.back or DISTANCE * back, atDesk and HEIGHT or HEIGHT * back
 		local lens = BASE_FOV
 		if atDesk then lens = deskFov(camera); Camera.VIEW.fov = lens end

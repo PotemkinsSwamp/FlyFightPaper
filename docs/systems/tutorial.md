@@ -3,24 +3,27 @@
 ## What the player sees
 A new player's first join goes straight into a guided lesson in an empty copy of the classroom: flying (steer, Lift,
 fans, landing), shooting paper targets, then a fight with one enemy, then what every part of the HUD means, the
-hangar, each weapon, and how building a plane works. It can be skipped and replayed, and never pays rewards.
+hangar, each weapon, and how building a plane works. It can be skipped and replayed; each lesson pays once.
 
 ## Where it stands (2026-12-13: the fold cam's buy moment, below)
-**Crash Course: everything in about two minutes (built 2026-12-24, not published; [decision](../decisions/2026-12-24-crash-course-and-calm-camera.md), [pictures](../../.planning/crash-course/built-2026-12-24.jpg)).**
-Played start to finish in real Studio at PC and iPhone 16 size by a test pilot after Alan's bug report ([what was wrong and what was played](../playtests/2026-12-24-the-crash-course-in-real-studio.md), [pictures](../../.planning/crash-course/real-studio-2026-12-24.jpg)); not yet on a real phone or in a published game, and not again by Alan.
-The plane flies at 50 to 70% of its speed (`SLOW` in `CrashCourse`), and the runaway slows with it.
+**Crash Course: a piece of everything in about three minutes (rebuilt 2026-12-24 after Alan flew it, not published; [decision](../decisions/2026-12-24-calm-camera-for-everybody.md), [pictures](../../.planning/crash-course/rebuilt-2026-12-24.jpg)).**
+Played start to finish in real Studio at PC and iPhone 16 size by a test pilot ([what was played](../playtests/2026-12-24-the-crash-course-again.md)); not yet on a real phone or in a published game, and not again by Alan.
+The plane flies at 50 to 80% of its speed (`SLOW` in `CrashCourse`), and the runaway slows with it.
 - **The offer** (`CrashOffer`): after the first match's report card and welcome chest, in the "You unlocked" card's place; for whoever left early, at the desk on the next visit, before flying (`tipFirstVisit`
-  saved and still `NewPilot`). The Sticker chest, "2 minutes. Finish it and this chest is yours!", the chest's real Robux price, **Play** and **Keep fighting**. Any answer is saved (`tipCrash`) and it never comes back
-  by itself; a round starting over it is no answer, and it comes again after the next match (first three matches). After a no: a small tag beside Training on the main menu. It is always on the Training board.
-- **Seven steps, never frozen, one torn strip of words at a time** (`CrashCourse`; `lesson.live`): 1 already in the air, 2 s of steering, then three drifting balloons and the orange ring; 2 up the fan's wind with Lift
-  at a quarter, two balloons up and one behind you over the top (on ahead when Calm camera is on: it has no loops); 3 a plane that runs: boost, then the second gun; 4 torn, home through the ring, and the pilot presses
-  **Repair**; 5 the mechanic holds out three real guns, tap one; then the hangar opens and a crayon arrow presses the real Customize board for them (Customize, Guns, the spot, the page, the gun, Test in Range) with a
-  few words beside each, a tap hurries it; 6 and 7 the Range with that gun (3 targets that break in a hit; its signs and score card are away, `RangeBoard`), then the chest, no card. The server calls it two lessons, `crash` and `crash2` (the second on the Range's stage).
-- **Settings where they are felt** (`Crash.setting`): one small paper with its switch and its place in Settings, gone after 7 s: Calm camera (first balloon), staying upside down (after the loop), Auto-fire on phones or
-  mouse speed on PC (the chase). It stands under the lesson's strip, never on it. A phone taps it, a PC presses T; the same press puts it back (`Options.change`).
-- **Never stuck:** nothing can fold you, balloons and the runaway come closer after 10 s, Repair presses itself after 10 s, the Range ends after 45 s without a hit, a plane held against a wall is put back, Skip skips a step (held: the whole course, no chest).
+  saved and still `NewPilot`). The Sticker chest, "3 minutes", the chest's real Robux price, **Play** and **Keep fighting**. Any answer is saved (`tipCrash`) and it never comes back
+  by itself; a round starting over it is no answer, and it comes again after the next match (first three matches). After a no: a small tag beside Tutorials on the main menu. It is always on the Training board.
+- **Fourteen steps, never frozen, one torn strip of words at a time** (`lesson.live`). In the air: 1 steer, then three balloons; 2 the fan, with Lift at a quarter; 3 the brake turn (at least 4 s, 150 degrees); 4 boost, then a speed bolt;
+  5 the Guided Eraser on a plane that runs; 6 torn, home through the ring, the pilot presses **Repair**; 7 the mechanic holds out three real guns, tap one. In the real Hangar, where the player presses everything and only the lit thing can be pressed:
+  8 Customize, the gun spot, the page, the gun; 9 Wings, any other wings; 10 the plane's numbers, then Weight; 11 Test in Range; 12 three targets; 13 "Crazy flying?": Yes opens the Settings, a crayon arrow goes to Screen, the player ticks Legacy camera;
+  14 aim speed, then sound. Then the chest, no card. The server calls it two lessons, `crash` and `crash2` (the second on the Range's stage).
+- **Balloons keep ahead** (`TrainingCourse.floatOff`, `CombatService`): they appear far off, hold their place across the view, drift away as you come, and swing toward the middle of the room near a wall. In the test the nearest was popped from 150 studs.
+- **Never stuck:** nothing can fold you, Lift is topped up when it runs low, balloons and the runaway come closer after 10 s, Repair presses itself after 10 s, the Range ends after 45 s without a hit, Skip skips a step (held: the whole course, no chest).
 - **The chest** comes once per player (`crashChest` in `ProfileService`), skipped steps or not; the server only checks the room and that the course wasn't started seconds ago. Counted: `crash course` seen / tapped / no, each step reached, finished.
-- **To try it:** Training > Crash Course, or Dev > Rewards > "Crash Course offer".
+- **To try it:** Tutorials > Crash Course, or Dev > Rewards > "Crash Course offer".
+
+**Each lesson pays 1,000 Paper the first time (2026-12-24, not published):** Flight School, Combat School and the Hangar Tour (`PAID_LESSONS`, [the amount](economy-and-shop.md#economy-details)). A gold tag on the lesson's card says so until it is done, and the end card says it was paid.
+The server pays only for the lesson being flown, 30 s in at the soonest, once per player; whoever had the tick already gets nothing. Skipping its steps still counts as finishing.
+The spotlight's dark layer is a screen of its own (`TutorialDim`): on a phone with a notch the bright window came out far too wide.
 
 **Lessons checked against the new desk and showroom (2026-12-19, [what was played](../playtests/2026-12-19-training-lessons-check.md)):** Flight School's last step lights the toy mechanic in his own shape (`LessonMechanic`, handed on by `FirstVisit` to his call light); in a lesson Space is only the note's "Got it", Enter and a click fly (`DeskHangar`); the note's words on a PC fill the room from its title to its hint line and shrink only when they still don't fit; an end card's words always end above its buttons. Combat School's steps 3 to 15 and phone sizes were not replayed.
 **First visit: straight to the desk (built 2026-12-23, [decision](../decisions/2026-12-23-the-first-sixty-seconds.md); played by Claude at PC and
@@ -308,8 +311,8 @@ air, the gun range sent, and how far and where each passed the nearest enemy's c
 |---|---|
 | `src/client/Tutorial.luau` | Lesson step engine: goal note, markers, spotlight, ticks, hints, Skip |
 | `src/client/TutorialLessons.luau` | Each lesson's steps: Flight School, Combat School (aiming, then fighting), the Hangar Tour |
-| `src/client/CrashCourse.luau` | The Crash Course's seven steps, the three guns, the hangar walk and the setting notes |
-| `src/client/CrashOffer.luau` | The Crash Course's offer card: chest, worth, Play, Keep fighting |
+| `src/client/CrashCourse.luau` | The Crash Course's fourteen steps, the three guns, the hangar steps and the visit to the Settings |
+| `src/client/CrashOffer.luau` | The Crash Course's offer card (chest, worth, Play, Keep fighting) and its yes-or-no question on the same paper |
 | `src/shared/TrainingCourse.luau` | The Training Room's course points, practice targets, slow-motion share and the Range's spot and targets |
 | `src/client/RangeTargets.luau` | The Range's targets drawn as painted cut-outs on sticks that turn over, tear, split and sink |
 | `src/server/RangeStage.luau` | The Range's puppet-theatre stage built from the painted pieces, measured from the concept; its controls (row plates, score card, Reset, Menu note, the menu on strings) |

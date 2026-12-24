@@ -120,7 +120,7 @@ local SOURCES = {
 	receipt = { "Robux", "IAP" }, purchasedPaper = { "Robux", "IAP" }, paperJar = { "paper jar", "IAP" },
 	starterPack = { "starter pack", "IAP" }, matchDouble = { "match double", "IAP" }, giftReceived = { "gift", "Gift" },
 	inviteGift = { "invite", "Onboarding" }, inviteReward = { "invite", "Gift" }, groupReward = { "group", "Gift" },
-	firstFoldGift = { "first fold", "Onboarding" }, crashChest = { "crash course", "Onboarding" }, prestige = { "prestige", "Gameplay" },
+	firstFoldGift = { "first fold", "Onboarding" }, crashChest = { "crash course", "Onboarding" }, lessonGift = { "lesson", "Onboarding" }, prestige = { "prestige", "Gameplay" },
 }
 local function economy(player, currency, delta, balance, op)
 	local where = SOURCES[op.kind] or { op.kind, "Gameplay" }

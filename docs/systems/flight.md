@@ -28,9 +28,9 @@ shares of the screen (`touchLayout`); lesson frames follow a moved button. Studi
 "still there after rejoining" can only be checked in the published game.
 
 ## Rules
-- **Calm camera (2026-12-24, built, not published; Alan flew four versions and picked the last):** Settings > Screen > "Calm camera", off until turned on, for who gets motion sick. No shake, no widening lens, no air lines, the horizon stays level while the plane banks on screen, and the plane is seen from 1.35 times as far.
-  The aim stops `flight.calm_pitch_deg` (70) above or below the horizon, so no loops while it is on (`Rules.calmAim`, `ChaseCamera`, the attribute `CalmCamera` from `Options`). Bots never see by it.
-  Measured in the hidden copy with the same hard turns and pulls: off, the view tips up to 46 to 74 degrees and goes upside down; on, saved through the server like a player's, it tips 0.
+- **The camera is the calm one (2026-12-24, [decision](../decisions/2026-12-24-calm-camera-for-everybody.md); built, not published):** no shake, no widening lens, no air lines, the horizon stays level while the plane banks on screen, and the plane is seen from 1.35 times as far (`ChaseView`).
+  Settings > Screen > **Legacy camera** (off; the attribute `LegacyCamera` from `Options`, saved as `legacyCamera`) brings back the old one with its loops and rolls. Bots see through the calm view.
+- **Nobody flies steeper than 70 degrees** (`flight.pitch_limit_deg`, 80 before), people and bots alike.
 - **Cheat checks (2026-10-17 audit):** the server compares each human plane's position and turn every 0.25 s and
   snaps it back if it moved too far; a booster's extra speed only counts while it fires; 6 snaps in a row (1.5 s)
   lose the plane like leaving the room. Every step, a jump faster than 2.5x cruise (+40) since the last position the
@@ -48,7 +48,7 @@ configurable sensitivity, and bounded look steering so crosshair/camera feedback
 No manual yaw/roll requirement. Camera follows behind/above with collision correction and restrained shake.
 Provide sensitivity, volume, reduced camera shake, and quality options from the main menu.
 
-Use the same bounded movement step for humans and bots. Pitch limit starts at 80 degrees; no realistic stall
+Use the same bounded movement step for humans and bots. Pitch limit is 70 degrees; no realistic stall
 minigame. Minimum forward flight prevents hovering except the explicit landing state. Apply acceleration/
 turn smoothing rather than instant orientation changes. Use fixed simulation time with bounded catch-up;
 never let a low frame rate increase speed, recharge, damage, or elapsed-paid time. Local predicted rendering

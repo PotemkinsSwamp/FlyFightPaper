@@ -3,6 +3,7 @@
 One note per time Alan played the game, newest first: what he said, and what changed because of it. Alan's word is
 final on these.
 
+- [2026-12-24 The Crash Course again: balloons too close, the hangar done for you, too short; rebuilt and played through](2026-12-24-the-crash-course-again.md)
 - [2026-12-24 The Crash Course in real Studio: a blank paper, a vote that never left, a plane too fast; ten faults fixed](2026-12-24-the-crash-course-in-real-studio.md)
 - [2026-12-24 What 130 paid testers wrote: steering is still the largest complaint, on phones the plane turns too suddenly](2026-12-24-paid-testers.md)
 - [2026-12-23 The six builds: phone aim way too strong, a blank hangar, half the room missing on middle graphics](2026-12-23-the-six-builds-in-studio-and-on-a-phone.md)

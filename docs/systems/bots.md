@@ -61,6 +61,7 @@ veterans or aces; Aces play in real rooms. Dev > Bots > **Your bot level** (Stud
 shows the room's mix. Replaces the fixed 85/15 mixes and the one-veteran cap below.
 Bots fly at their plane's full top speed, like a player ([decision](../decisions/2026-11-07-bots-fly-full-speed.md)); skill
 changes how hard they turn and pitch (`turn_factor`) and how they brake.
+They have a player's limits and view: 70 degrees up or down and what the calm camera shows ([decision](../decisions/2026-12-24-calm-camera-for-everybody.md); 11 bots watched for 70 s in Studio: steepest 71, 3 went down).
 **The presets' new guns of 2026-12-23 are for people only:** bots keep 2 Staples on the Striker and 2 Rubber Bands on the Scout (`GUNS` in `BotBuilds.luau`), so beginner rooms get no harder.
 **Planes** ([decision](../decisions/2026-11-08-unlock-ladder-and-bot-builds.md)): rookies fly the level-1 presets (Fighter,
 Striker, Scout), regulars every preset but the Marksman (adds Bomber, Carrier), veterans six builds made the way a

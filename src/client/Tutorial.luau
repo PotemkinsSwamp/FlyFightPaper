@@ -47,6 +47,8 @@ local BURST_ANGLES={-150,180,150,-30,0,30} -- the "look here" marks: three each 
 local FRAME_SLICE=Rect.new(64,64,448,192) -- frame-box.png (512x256): corners stay, sides stretch
 local FRAME_OUTSET=30 -- pixels a box frame sits outside its target: its crayon band (40 px art x .6 slice scale) clears the content
 local TAG_SLICE=Rect.new(96,40,416,120) -- tag.png (512x160)
+local PAID=require(Root.Shared.ProfileSchema).PAID_LESSONS
+local LESSON_PAPER=require(Root.Generated.Economy).lesson_gift.paper -- the first time each of those is finished
 local STEP_DING_DELAY=.4
 local GUI_DIM,WORLD_DIM=.22,.4 -- how see-through the dim is (lighter while flying: you still need to see the room)
 local YELLOW=Color3.fromRGB(255,225,70)
@@ -68,10 +70,14 @@ end
 function Tutorial.start(getPlane)
  local player=Players.LocalPlayer
  local gui=Instance.new("ScreenGui");gui.Name="Tutorial";gui.ResetOnSpawn=false;gui.IgnoreGuiInset=true;gui.DisplayOrder=20;gui.Parent=player.PlayerGui
+ gui.ClipToDeviceSafeArea=false -- the gold frame round a button at the edge may reach past the safe area (it was cut off on an iPhone)
 
  -- Spotlight: the whole screen dims except a hole on the target. The dim is one frame the size of the hole with a
  -- screen-wide outline, so the hole can be round (hoops) or a rounded box (buttons). Pulse: the frame only.
- local hole=Instance.new("Frame");hole.Name="Dim";hole.BackgroundTransparency=1;hole.Visible=false;hole.Parent=gui
+ -- It has a whole-screen layer of its own, just under the notes: on a phone with a notch the notes' layer is cut to the
+ -- safe area, and Roblox drew the hole far too wide there (Alan's Crash Course, 2026-12-24).
+ local dimGui=Instance.new("ScreenGui");dimGui.Name="TutorialDim";dimGui.ResetOnSpawn=false;dimGui.ScreenInsets=Enum.ScreenInsets.None;dimGui.DisplayOrder=gui.DisplayOrder-1;dimGui.Parent=player.PlayerGui
+ local hole=Instance.new("Frame");hole.Name="Dim";hole.BackgroundTransparency=1;hole.Visible=false;hole.Parent=dimGui
  local holeCorner=Instance.new("UICorner");holeCorner.Parent=hole
  local dimStroke=Instance.new("UIStroke");dimStroke.Color=Color3.new(0,0,0);dimStroke.Thickness=4000;dimStroke.Parent=hole
  -- Over a menu (the Hangar Tour, Alan 2026-10-21) only the spotlit button can be clicked: four see-through walls round
@@ -82,7 +88,6 @@ function Tutorial.start(getPlane)
  local walls={}
  for i=1,4 do
   local wall=Instance.new("TextButton");wall.Name="Block";wall.Text="";wall.BackgroundTransparency=1;wall.AutoButtonColor=false
-  wall.Activated:Connect(function() Tutorial.hurry=true end) -- (the Crash Course's hangar walk: a tap hurries it)
   wall.ZIndex=0;wall.Visible=false;wall.Parent=gui;walls[i]=wall
  end
  local function block(on,low,high)
@@ -167,7 +172,7 @@ function Tutorial.start(getPlane)
  for _,part in strip.Paper:GetChildren() do part.ZIndex=part.Name=="Shadow" and -2 or -1 end
  SHAPES.live={note={Size=UDim2.fromOffset(LIVE.X,LIVE.Y),Image="",ScaleType=Enum.ScaleType.Fit},title=with(at(38,14,460,32),{TextSize=27}),hint=with(at(38,14,460,32),{TextSize=27}),
   text=with(at(38,46,664,92),{TextScaled=true}),key=with(at(500,8,130,38),{TextSize=26}),tick=with(at(556,8,150,40),{TextSize=34}),
-  gotIt=button(720,30,180,96),gotItLabel={TextSize=30},skip=button(722,30,180,96),skipLabel={TextScaled=true}}
+  gotIt=button(720,30,180,96),gotItLabel={TextSize=42},skip=button(722,30,180,96),skipLabel={TextScaled=true}}
  SHAPES.pc={}
  for name,props in SHAPES.wide do SHAPES.pc[name]={};for k in props do SHAPES.pc[name][k]=notePieces[name][k] end end
  local shapeNow="pc"
@@ -193,7 +198,7 @@ function Tutorial.start(getPlane)
  ScreenFit.watch(function()cardScale.Scale=ScreenFit.scale(ScreenFit.NOTE) end)
  local t,x=CARD.pc.title,CARD.pc.text
  local cardTitle=PaperUI.loud(PaperUI.words(card,"Title","",t[1],t[2],t[3],t[4],t[5]));cardTitle.TextXAlignment=Enum.TextXAlignment.Center
- local cardText=PaperUI.words(card,"Text","You can replay any lesson: Training, on the main menu.",x[1],x[2],x[3],x[4],x[5]);cardText.TextWrapped=true;cardText.TextXAlignment=Enum.TextXAlignment.Center
+ local cardText=PaperUI.words(card,"Text","You can replay any lesson: Tutorials, on the main menu.",x[1],x[2],x[3],x[4],x[5]);cardText.TextWrapped=true;cardText.TextXAlignment=Enum.TextXAlignment.Center
  cardText.TextScaled=true;local cardCap=Instance.new("UITextSizeConstraint",cardText);cardCap.MaxTextSize=x[5] -- (a long end line shrinks to fit)
  -- A strip button on the card, placed by its middle (mid) on the buttons' row, at the main menu strips' own shape.
  local function cardButton(parent,name,colour,label,mid,turn,callback)
@@ -294,6 +299,12 @@ function Tutorial.start(getPlane)
   local whole=Instance.new("TextButton");whole.Name="Whole";whole.Text="";whole.BackgroundTransparency=1;whole.Size=UDim2.fromScale(1,1);whole.ZIndex=0;whole.Parent=paper -- the whole card starts its lesson, not only its Play
   whole.Activated:Connect(function() go(card.key) end)
   cards[card.key]={tick=tickMark,button=PaperUI.button(paper,"Play",BoardArt.stripGreen,"Play",38,443,355,115,0,function() go(card.key) end,80)}
+  if PAID[card.key] then -- what finishing it pays, until it has
+   local gift=Instance.new("Frame");gift.Name="Gift";gift.BackgroundTransparency=1;gift.Position,gift.Size,gift.Rotation=UDim2.fromOffset(60,372),UDim2.fromOffset(300,72),-2;gift.Parent=paper
+   require(script.Parent.TornPaper).dress(gift,"tagGold",0)
+   local words=PaperUI.loud(PaperUI.words(gift,"Words","+"..PaperUI.commas(LESSON_PAPER).." Paper",18,6,264,60,54));words.TextXAlignment=Enum.TextXAlignment.Center;words.ZIndex=3
+   cards[card.key].line=gift
+  end
  end
  -- The Crash Course (Alan 2026-12-24): its own paper in the board's free corner, the Sticker chest on it until it is won.
  do
@@ -408,8 +419,11 @@ function Tutorial.start(getPlane)
  -- A lesson that teaches a menu (lesson.screen: the Hangar Tour's HangarScreen) shows over it while it's open, and
  -- finds its buttons only on it, only if really on screen (the Hangar keeps its other page hidden, not removed).
  -- (Not while the pause menu sits on top of it: Esc over the Hangar keeps the Hangar showing underneath.)
+ -- A step can be about another one (step.screen: the Crash Course's Settings).
  local function menuLayer()
-  local layer=Tutorial.lesson and Tutorial.lesson.screen and player.PlayerGui:FindFirstChild(Tutorial.lesson.screen)
+  local step=Tutorial.lesson and Tutorial.lesson.steps[Tutorial.index]
+  local screen=step and step.screen or Tutorial.lesson and Tutorial.lesson.screen
+  local layer=screen and player.PlayerGui:FindFirstChild(screen)
   local cover=layer and layer:FindFirstChild("Cover")
   local pause=player.PlayerGui:FindFirstChild("PauseScreen")
   return cover and cover.Visible and not (pause and pause.Cover.Visible) and layer or nil
@@ -481,7 +495,7 @@ function Tutorial.start(getPlane)
   frame.Image=round and Pieces.frameRing or Pieces.frameBox;frame.ScaleType=round and Enum.ScaleType.Stretch or Enum.ScaleType.Slice
   frame.Position=UDim2.fromOffset(low.X,low.Y);frame.Size=UDim2.fromOffset(high.X-low.X,high.Y-low.Y)
   frame.Rotation=round and math.sin(clock*2.3)*1.5 or 0;frame.ImageTransparency=fade(soft and SOFT_SEE_THROUGH or 0)
-  hole.Position,hole.Size=frame.Position,frame.Size
+  local shift=gui.AbsolutePosition-dimGui.AbsolutePosition;hole.Position=UDim2.fromOffset(low.X+shift.X,low.Y+shift.Y);hole.Size=frame.Size
   for i,mark in bursts do
    local angle=math.rad(BURST_ANGLES[i]);local out=24+beat*16
    local at=center+Vector2.new(math.cos(angle)*(half.X+out),math.sin(angle)*(half.Y+out))
@@ -570,10 +584,15 @@ function Tutorial.start(getPlane)
  -- For the Crash Course: the fans, the hangar's own buttons, and the arrow that goes from one to the next.
  ctx.fan,ctx.inFan=Lessons.nearestFan,Lessons.inFan
  ctx.menuOpen=function() return menuLayer()~=nil end
- ctx.box=function(names) return box(names) end
- ctx.hurried=function() local yes=Tutorial.hurry;Tutorial.hurry=nil;return yes==true end
- local spotWords,arrowTo=nil,nil
- ctx.words=function(words) spotWords=words end -- on a tag under the spotlight
+ -- A yes or no question on the course's sheet, the game waiting behind it: answer(yes) once. nil: put it away unanswered.
+ ctx.ask=function(title,words,answer)
+  local Offer=require(script.Parent.CrashOffer)
+  if not title then if Offer.close then Offer.close(nil) end;return end
+  task.spawn(function()
+   answer(Offer.question(function(on) require(script.Parent.Overlay).set("crash",on) end,title,words)==true)
+  end)
+ end
+ local arrowTo=nil
  ctx.arrow=function(name,share,pressed) arrowTo={name=name,share=share,pressed=pressed} end
  local walker=Instance.new("ImageLabel");walker.Name="Walker";walker.Image=Pieces.arrow;walker.BackgroundTransparency=1;walker.ScaleType=Enum.ScaleType.Fit
  walker.AnchorPoint=Vector2.new(.5,.5);walker.ZIndex=9;walker.Visible=false;walker.Parent=gui
@@ -682,9 +701,10 @@ function Tutorial.start(getPlane)
   close()
   Audio.play("finish")
   if skipped then require(script.Parent.Report).lessonQuit("skipped") else require(script.Parent.Report).lesson(nil) end -- (telemetry: where lessons are given up)
+  local paid=not skipped and PAID[Tutorial.lessonKey] and not Tutorial.lessons[Tutorial.lessonKey]
   if not skipped then Tutorial.lessons[Tutorial.lessonKey]=true;Root.RoundAction:FireServer("lessonDone",Tutorial.lessonKey) end -- its tick on the Training board
   cardTitle.Text=skipped and "Lesson skipped" or Tutorial.lesson.doneTitle or (Tutorial.lesson.name.." done!")
-  cardText.Text=Tutorial.lesson.doneText or "You can replay any lesson: Training, on the main menu."
+  cardText.Text=(paid and "+"..PaperUI.commas(LESSON_PAPER).." Paper is yours! " or "")..(Tutorial.lesson.doneText or "You can replay any lesson: Tutorials, on the main menu.")
   Tutorial.nextKey=Tutorial.lesson.next
   nextButton.Visible=Tutorial.nextKey~=nil;nextButton.Label.Text=Tutorial.nextKey and "Next: "..Lessons[Tutorial.nextKey].name or ""
   local l=cardLayout()
@@ -764,7 +784,7 @@ function Tutorial.start(getPlane)
   note.Position=noteTop()
  end
  RunService.RenderStepped:Connect(function(dt)
-  marked,spotNames,pulseName,softSpot,softTag,spotWords,arrowTo=nil,nil,nil,false,nil,nil,nil
+  marked,spotNames,pulseName,softSpot,softTag,arrowTo=nil,nil,nil,false,nil,nil
   block(false);cover.Visible=false
   local menu=Tutorial.active and menuLayer()~=nil
   -- A menu open over the lesson (Esc) is what the player is looking at: no dim, spotlight or note on top of it (Alan 2026-10-19),
@@ -791,7 +811,7 @@ function Tutorial.start(getPlane)
   if ctx.state=="FLYING" then ctx.data.flew=true end
   -- Back at the desk after a crash: fly again by yourself (only the launch and landing steps wait for you).
   if ctx.state=="DESK" and Tutorial.index>1 and not step.land and not step.gotIt and os.clock()-relaunchAsked>2 then relaunchAsked=os.clock();Root.FlightAction:FireServer("launch") end
-  note.Visible=not overlay and not step.quiet
+  note.Visible=not overlay
   title.Text=string.format("%s  -  step %d of %d",Tutorial.lesson.name,Tutorial.index+(Tutorial.lesson.before or 0),Tutorial.lesson.total or #Tutorial.lesson.steps)
   -- Folded mid-lesson (Combat Training keeps crashes): a kind word and a countdown, then the plane takes off by
   -- itself and the step carries on where it was (the server keeps the targets and holds the Pal's fire).
@@ -839,6 +859,7 @@ function Tutorial.start(getPlane)
   if waiting then text.Text=Tutorial.lesson.waitText or "One moment..." end
   key.Text=step.key=="Shift" and not Touch.active() and Options.keyName("boost") or step.key or "";key.Visible=step.key~=nil and not (step.pcKey and Touch.active()) -- pcKey: a key a phone has no button for
   gotIt.Visible=step.gotIt==true and not waiting or reading==true
+  skip.Visible=not (gotIt.Visible and Tutorial.lesson.live) -- (the Crash Course's small note has room for one button; its Skip lay over Got it)
   gotIt.Label.Text=(reading==true and not step.gotIt and "Go" or "Got it")..(PaperUI.isPhone() and "" or "  ["..Options.keyName("gotIt").."]") -- (phones have no keys)
   local left=reading==true and math.clamp(1-(os.clock()-readingAt)/readFor,0,1) or 0
   readBar.Visible=left>0;readBar.Size=UDim2.new(left,-16*left,0,6)
@@ -864,7 +885,7 @@ function Tutorial.start(getPlane)
   if spotNames then
    local targetLow,targetHigh=low,high
    low,high=box(spotNames);spotLow,spotHigh=low,high
-   drawSpot(low,high,not softSpot and not step.quiet and (ctx.state=="FLYING" and not menu and WORLD_DIM or GUI_DIM) or nil,roundButton(spotNames),softSpot and softTag or spotWords,dt,softSpot)
+   drawSpot(low,high,not softSpot and (ctx.state=="FLYING" and not menu and WORLD_DIM or GUI_DIM) or nil,roundButton(spotNames),softSpot and softTag or nil,dt,softSpot)
    if targetLow then
     local grow=6+(math.sin(os.clock()*5)+1)*4
     targetRing.Position=UDim2.fromOffset(targetLow.X-grow,targetLow.Y-grow);targetRing.Size=UDim2.fromOffset(targetHigh.X-targetLow.X+grow*2,targetHigh.Y-targetLow.Y+grow*2)
@@ -881,8 +902,8 @@ function Tutorial.start(getPlane)
    barFrame.Image=round and Pieces.frameRing or Pieces.frameBox;barFrame.ScaleType=round and Enum.ScaleType.Stretch or Enum.ScaleType.Slice
    barFrame.Rotation=0;barFrame.ImageTransparency=0
   end
-  if menu and (step.quiet or not doneAt) and not waiting then
-   if step.gotIt or step.quiet then block(true) elseif spotLow then block(true,spotLow,spotHigh) end -- a lost button: nothing blocked, never stuck
+  if menu and not doneAt and not waiting then
+   if step.gotIt and not (step.reach and spotLow) then block(true) elseif spotLow then block(true,spotLow,spotHigh) end -- a lost button: nothing blocked, never stuck
   end
   table.insert(matters,{spotLow,spotHigh});table.insert(matters,{barLow,barHigh})
   placeNote(menu,spotLow,spotHigh,ctx.state=="FLYING" and matters or {},dt) -- at the desk it stays home (its buttons)

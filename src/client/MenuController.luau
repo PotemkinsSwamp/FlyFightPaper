@@ -125,14 +125,9 @@ function Menu.start()
   if kept.stayUpright then kept.stayUpright=nil end
   if kept.vibration then kept.vibration=nil end
   if not kept.autoShoot then kept.autoShoot=nil end
-  if not kept.calmCamera then kept.calmCamera=nil end
+  if not kept.legacyCamera then kept.legacyCamera=nil end
+  kept.calmCamera=nil -- (everybody's now)
   action:FireServer("settings",kept);Options.apply(settings)
- end
- -- One setting changed outside the Settings screen (the Crash Course's notes).
- function Options.change(key,value)
-  if not Options.settings then return end
-  local settings=table.clone(Options.settings);settings[key]=value
-  saveSettings(settings)
  end
  -- Settings is an overlay (Alan 2026-12-14): X goes back to the screen it was opened over (the main menu, the pause
  -- clipboard, or the pause clipboard over the Hangar).

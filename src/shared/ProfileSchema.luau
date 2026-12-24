@@ -28,6 +28,7 @@ end
 Schema.TIPS = table.freeze({ tipFfa = true, tipTeam = true, tipControl = true, tipDesk = true, tipFold = true, tipFolded = true,
 	tipWall = true, tipEdge = true, tipLift = true, tipVote = true, tipTally = true, tipFirstVisit = true,
 	tipEnemy = true, tipFan = true, tipRefill = true, tipThumb = true, tipThumb1 = true, tipThumb2 = true, tipThumb3 = true, tipLock1 = true, tipLock2 = true, tipLock3 = true, tipStandings = true, tipSecond = true, tipMechanic = true, tipCrash = true, betaWelcome = true }) -- betaWelcome: the beta's welcome papers were read (client BetaWelcome; here because it saves from the main menu) -- tipTally: the report card's tally help (TallyHelp) -- tipFirstVisit: the first visit's arrows were followed to LAUNCH (FirstVisit) -- tipEnemy/tipFan/tipRefill: the in-flight hints, saved once done (MatchTips) -- tipThumb1..3: the aim guide's thumb tip, shown and then used in three matches (tipThumb: its first version, ticked off unseen; kept so saves that have it stay valid) -- tipLock1..3: the aim guide's switch, told in three matches -- tipStandings: phones, the score opens the standings -- tipLift: replaced by them 2026-12-03 -- tipVote: retired 2026-10-23 (the vote card says it), kept so saves that have it stay valid
+Schema.PAID_LESSONS = table.freeze({ flight = true, combat = true, hangar = true }) -- each pays lesson_gift once (ProfileService lessonGift)
 Schema.LESSONS = (function()
 	local all = { flight = true, combat = true, hangar = true, crash = true, rangeNotes = true, firstFold = true, welcomeChest = true } -- rangeNotes: the Range's first-visit notes were seen -- firstFold: the first fold's Paper gift was paid (ProfileService firstFoldGift) -- welcomeChest: the welcome chest was given, or the save was past its first match when it came in (ProfileService welcomeChest)
 	for tip in Schema.TIPS do all[tip] = true end
@@ -244,7 +245,7 @@ function Schema.validate(record, catalog)
 			assert(catalog:validateLoadout(preset.loadout, nil, 1000000000))
 		end
 		assert(integer(p.rangeSlot) and p.rangeSlot>=1 and p.rangeSlot<=Gameplay.menus.saved_loadouts, "invalid_range_slot")
-		exact(p.settings, {music=1,sound=1,sensitivity=1,reducedShake=1,quality=1,crosshairColor=1,crosshairSize=1,matchTips=0,autoFire=0,fasterOnFire=0,speedMatch=0,aimGuide=0,launchThrow=0,reactMenu=0,stayUpright=0,autoShoot=0,calmCamera=0,vibration=0,enemyVoice=0,testAccount=0,touchLayout=0,keys=0}) -- matchTips, autoFire, fasterOnFire, speedMatch, aimGuide, launchThrow, reactMenu, stayUpright: missing = on; calmCamera: missing = off; autoShoot (auto-fire): missing = off, and autoFire is its old switch, on by default, read no more (older saves); touchLayout: missing = the game's buttons
+		exact(p.settings, {music=1,sound=1,sensitivity=1,reducedShake=1,quality=1,crosshairColor=1,crosshairSize=1,matchTips=0,autoFire=0,fasterOnFire=0,speedMatch=0,aimGuide=0,launchThrow=0,reactMenu=0,stayUpright=0,autoShoot=0,calmCamera=0,legacyCamera=0,vibration=0,enemyVoice=0,testAccount=0,touchLayout=0,keys=0}) -- matchTips, autoFire, fasterOnFire, speedMatch, aimGuide, launchThrow, reactMenu, stayUpright: missing = on; calmCamera: missing = off; autoShoot (auto-fire): missing = off, and autoFire is its old switch, on by default, read no more (older saves); touchLayout: missing = the game's buttons
 		assert(p.settings.matchTips==nil or type(p.settings.matchTips)=="boolean", "invalid_settings")
 		assert(p.settings.aimGuide==nil or type(p.settings.aimGuide)=="boolean", "invalid_settings")
 		assert(p.settings.autoFire==nil or type(p.settings.autoFire)=="boolean", "invalid_settings")
@@ -252,6 +253,7 @@ function Schema.validate(record, catalog)
 		assert(p.settings.autoShoot==nil or type(p.settings.autoShoot)=="boolean", "invalid_settings")
 		assert(p.settings.stayUpright==nil or type(p.settings.stayUpright)=="boolean", "invalid_settings")
 		assert(p.settings.calmCamera==nil or type(p.settings.calmCamera)=="boolean", "invalid_settings")
+		assert(p.settings.legacyCamera==nil or type(p.settings.legacyCamera)=="boolean", "invalid_settings")
 		assert(p.settings.vibration==nil or type(p.settings.vibration)=="boolean", "invalid_settings") -- (missing: on)
 		assert(p.settings.speedMatch==nil or type(p.settings.speedMatch)=="boolean", "invalid_settings")
 		assert(p.settings.launchThrow==nil or type(p.settings.launchThrow)=="boolean", "invalid_settings")

@@ -167,7 +167,7 @@ function Spec.run()
 	test("the pitch limit keeps a forward direction",function()
 		for _,vertical in ipairs({Vector3.yAxis,-Vector3.yAxis}) do
 			local direction=Rules.limitPitch(vertical)
-			assert(math.abs(direction.Magnitude-1)<1e-6 and math.abs(direction.Y)<=math.sin(math.rad(80))+1e-6)
+			assert(math.abs(direction.Magnitude-1)<1e-6 and math.abs(direction.Y)<=math.sin(math.rad(70))+1e-6)
 			assert(Vector3.new(direction.X,0,direction.Z).Magnitude>.17)
 		end
 		assert(Rules.limitPitch(Vector3.zAxis)==Vector3.zAxis)
@@ -266,7 +266,7 @@ function Spec.run()
 		assert(none == nil and still == nil, "over it, or not moving: nothing")
 	end)
 	test("the calm aim never tips sideways, stops short of straight up, and keeps its way", function()
-		local top = math.sin(math.rad(require(game.ReplicatedStorage.FlyFightPaper.Generated.Gameplay).flight.calm_pitch_deg))
+		local top = math.sin(math.rad(require(game.ReplicatedStorage.FlyFightPaper.Generated.Gameplay).flight.pitch_limit_deg))
 		for yaw = 0, 330, 30 do
 			for pitch = -85, 85, 17 do
 				local frame = CFrame.fromOrientation(math.rad(pitch), math.rad(yaw), math.rad(yaw - 160))

@@ -2,6 +2,8 @@
 
 Alan, 2026-12-24, on [the plan](../plan/FLIGHT-SCHOOL-AND-COMFORT-PLAN.md). Built the same day, not published: [how it works](../systems/tutorial.md).
 
+> **Partly replaced the same day by [the calm camera for everybody](2026-12-24-calm-camera-for-everybody.md):** the camera's default, the length, and who presses the hangar's buttons.
+
 - **A small two-minute tutorial that "encapsulates everything"**, offered after the first match with a sticker chest. It has to be short and fun.
 - **The hangar is shown, not only used.** The mechanic presents guns, "choose one", then the game opens the hangar menu, turns the pages, lights and picks things for the player: "walking them through how to, without them having to actually do it".
   Why: with the mechanic only bolting a gun on, nobody learns the hangar menu.

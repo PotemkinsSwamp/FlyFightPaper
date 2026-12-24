@@ -265,11 +265,16 @@ function SettingsScreen.new(playerGui, api)
 	-- Screen (Graphics quality: Options.luau; Match tips: the notes in your first matches)
 	write(pages[3], "QualityLabel", "Graphics quality", X, BY + 230, 52)
 	choices(pages[3], "quality", BY + 262, { "Low", "Medium", "High" })
-	tickRow(pages[3], "reducedShake", "Reduced shake", BY + 450)
-	tickRow(pages[3], "calmCamera", "Calm camera", BY + 542) -- level horizon, no shake, further back: for who gets motion sick (ChaseCamera)
-	tickRow(pages[3], "matchTips", "Match tips", BY + 634)
-	tickRow(pages[3], "reactMenu", "React menu", BY + 726) -- the six drawings coming up after a fold (Reactions)
-	tickRow(pages[3], "stayUpright", "Stay upright", BY + 818) -- upside down for half a second: the plane rolls level (FlightRules.upright)
+	tickRow(pages[3], "legacyCamera", "Legacy camera", BY + 450) -- loops, rolls, shake and rush: the camera from before 2026-12-24 (ChaseCamera)
+	tickRow(pages[3], "matchTips", "Match tips", BY + 542)
+	tickRow(pages[3], "reactMenu", "React menu", BY + 634) -- the six drawings coming up after a fold (Reactions)
+	tickRow(pages[3], "reducedShake", "Reduced shake", BY + 726)
+	local legacyOnly = Instance.new("Frame") -- (only the Legacy camera ever turns over)
+	legacyOnly.Name, legacyOnly.BackgroundTransparency, legacyOnly.Size, legacyOnly.Parent = "LegacyOnly", 1, UDim2.fromScale(1, 1), pages[3]
+	tickRow(legacyOnly, "stayUpright", "Stay upright", BY + 818) -- upside down for half a second: the plane rolls level (FlightRules.upright)
+	refresh.legacyCamera = (function(base)
+		return function() base(); legacyOnly.Visible = settings.legacyCamera == true end
+	end)(refresh.legacyCamera)
 
 	-- Crosshair: six stickers on a dark backing sheet (the chosen one bigger, with the tick), and the crosshair itself.
 	local cross = pages[4]
@@ -347,6 +352,7 @@ function SettingsScreen.new(playerGui, api)
 		if cover.Visible then show(1) else waiting = nil end -- opens on Controls; a key wait ends when it closes
 	end)
 
+	SettingsScreen.section = show -- (the Crash Course opens a section: 1 Controls, 2 Sound, 3 Screen, 4 Crosshair)
 	local self = { frame = cover }
 	function self.update(player, profile)
 		local reply = player:GetAttribute("MenuMessage") or ""
@@ -362,7 +368,7 @@ function SettingsScreen.new(playerGui, api)
 		settings.speedMatch = settings.speedMatch ~= false
 		settings.aimGuide = settings.aimGuide ~= false
 		settings.stayUpright = settings.stayUpright ~= false
-		settings.calmCamera = settings.calmCamera == true
+		settings.legacyCamera = settings.legacyCamera == true
 		settings.vibration = settings.vibration ~= false
 		settings.launchThrow = settings.launchThrow ~= false
 		settings.reactMenu = settings.reactMenu ~= false

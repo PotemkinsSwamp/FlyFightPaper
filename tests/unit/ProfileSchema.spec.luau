@@ -278,8 +278,8 @@ function Spec.run()
 			p.settings[key]="on"; assert(not Schema.validate(p,catalog))
 		end
 	end)
-	test("staying upright, auto-fire and the calm camera: not in a new save (on, off and off), then only true or false",function()
-		for _,key in ipairs({"stayUpright","autoShoot","calmCamera","vibration"}) do
+	test("staying upright, auto-fire and the legacy camera: not in a new save (on, off and off), then only true or false",function()
+		for _,key in ipairs({"stayUpright","autoShoot","calmCamera","legacyCamera","vibration"}) do
 			local p=fresh(); assert(p.settings[key]==nil and Schema.validate(p,catalog))
 			for _,value in {true,false} do p.settings[key]=value; assert(Schema.validate(p,catalog)) end
 			p.settings[key]="on"; assert(not Schema.validate(p,catalog))

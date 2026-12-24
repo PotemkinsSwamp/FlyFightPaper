@@ -51,7 +51,7 @@ function Board.new(playerGui, actions)
 	moving.TextXAlignment, moving.TextScaled = Enum.TextXAlignment.Center, true
 	table.insert(pieces, button(buttons, "Hangar", Art.strip.blue, "Hangar", 710, 600, 500, 120, 1, actions.hangar))
 	table.insert(pieces, button(buttons, "Settings", Art.strip.green, "Settings", 710, 735, 500, 120, -1, actions.settings))
-	table.insert(pieces, button(buttons, "Tutorial", Art.strip.red, "Training", 715, 870, 490, 120, 0.5, actions.tutorial))
+	table.insert(pieces, button(buttons, "Tutorial", Art.strip.red, "Tutorials", 715, 870, 490, 120, 0.5, actions.tutorial))
 	-- The Crash Course's tag on Training (Alan 2026-12-24), once its offer was answered no: its chest and two words. The tag starts it.
 	do
 		local tag = Instance.new("TextButton")

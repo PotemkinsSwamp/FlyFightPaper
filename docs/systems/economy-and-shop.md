@@ -172,6 +172,7 @@ and is switched off: with `mode` "mock" it never talks to Roblox's shop.
   servers (Roblox setting, Alan) and their match settings, special planes, drawing pass (paid outside check).
 
 ## Economy details
+- **A lesson pays 1,000 Paper the first time it is finished** (`economy.json` `lesson_gift`, `lessonGift` in `ProfileService`; [which lessons and how](tutorial.md); 2026-12-24, not published).
 All values here are initial tuning. They are not optimal prices, observed willingness to pay, or a forecast.
 The supplied research describes evidence limitations. The current source of numeric truth is `config/`.
 

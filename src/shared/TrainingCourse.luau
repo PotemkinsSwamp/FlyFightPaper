@@ -26,13 +26,28 @@ Course.DRILLS={
  fastEraser={{yaw=0,range=350,health=30,speed=45,span=110,depth=20,eraserOnly=true}},
 }
 -- The Crash Course's paper balloons (CombatService's cards with `ball`, their radius: a shot or the plane's own nose pops one;
--- drawn by RangeTargets). They drift slowly across in front of the pilot, so the orange ring shows.
+-- drawn by RangeTargets). They drift slowly across in front of the pilot, so the orange ring shows, and float off ahead of the plane
+-- (Alan 2026-12-24: "always staying in front of you, in case you fly past them"): `place` = where each keeps in the view, studs to the right.
 Course.BALLOON=11
 Course.BALLOONS={
- {yaw=-13,range=310,health=6,ball=11,speed=26,span=42,depth=6,bob=9},
- {yaw=3,range=340,rise=22,health=6,ball=11,speed=28,span=46,depth=6,bob=9,phase=math.pi},
- {yaw=17,range=310,health=6,ball=11,speed=26,span=42,depth=6,bob=9,phase=math.pi/2},
+ {yaw=-13,range=330,health=6,ball=11,speed=20,span=26,depth=4,bob=6,place=-48},
+ {yaw=2,range=360,rise=22,health=6,ball=11,speed=20,span=26,depth=4,bob=6,phase=math.pi,place=4},
+ {yaw=17,range=330,health=6,ball=11,speed=20,span=26,depth=4,bob=6,phase=math.pi/2,place=52},
 }
+-- How a balloon should move now, `at` where it hangs: it never comes toward the pilot, moves off as they get within `keep` studs, and
+-- swings round to stay ahead when they turn. In its own part of the view it holds still (one that always moved off the aim led a
+-- pilot up to the ceiling), and between the roofs and the ceiling. `look`: level; `reach`: clear air that way. Its drift, studs/s.
+function Course.floatOff(at,pilot,look,speed,place,keep,reach)
+ local right=look:Cross(Vector3.yAxis)
+ local far,side=(at-pilot):Dot(look),(at-pilot):Dot(right)
+ local goal=pilot+look*math.min(keep,reach)+right*math.clamp(far>0 and side or place,place-50,place+50)
+ goal=Vector3.new(goal.X,math.clamp(math.clamp(at.Y,pilot.Y-40,pilot.Y+40),220,380),goal.Z)
+ local way=goal-at
+ if far>keep and reach>=far then way-=look*way:Dot(look) end -- (further off than that: let the pilot come)
+ local most=speed*1.6+30
+ way/=.9
+ return way.Magnitude>most and way.Unit*most or way
+end
 -- The Range (docs/plan/TUTORIAL-PLAN.md): far from the classroom, the plane hangs at `origin` facing the stage (-Z);
 -- targets are flat cut-outs on sticks in three rows (`at`: offset from origin; `row`: close, medium or long), each
 -- swinging side to side (it turns over at the ends) and bobbing. A folded one is replaced after the usual respawn wait.
@@ -95,13 +110,17 @@ function Course.pathOf(model)
  if not cached or cached.json~=json then
   local d=game:GetService("HttpService"):JSONDecode(json)
   local function v(a) return Vector3.new(a[1],a[2],a[3]) end
-  cached={json=json,t0=d.t0,heldAt=d.heldAt,center=v(d.center),face=v(d.face),side=v(d.side),spec=d};paths[model]=cached
+  cached={json=json,t0=d.t0,heldAt=d.heldAt,center=v(d.center),face=v(d.face),side=v(d.side),spec=d,drift=d.drift and v(d.drift),t1=d.t1};paths[model]=cached
  end
  return cached
 end
 -- Where it is at server-clock `time`, and its velocity. Clients draw it at their synced server clock's now, and the
 -- server judges a shot at the moment its trigger message was sent (CombatService `pathRewind`), so both agree.
-function Course.pathAt(path,time) return Course.pose(path.spec,path.center,math.min(time,path.heldAt or math.huge)-path.t0,path.face,path.side) end
+-- `drift`: its centre moves (a balloon floating off), `center` being where it was at `t1`.
+function Course.pathAt(path,time)
+ time=math.min(time,path.heldAt or math.huge)
+ return Course.pose(path.spec,path.drift and path.center+path.drift*(time-path.t1) or path.center,time-path.t0,path.face,path.side)
+end
 -- The points a target passes through, to check its whole sweep is in clear air.
 function Course.sweep(drill,center,side)
  if not drill.speed then return {center} end

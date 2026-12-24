@@ -104,16 +104,37 @@ function Service:addCard(p,id,spec,center,side)
  body.Anchored,body.CanCollide,body.CanQuery,body.CanTouch,body.CastShadow=true,false,false,false,false
  local c={id=id,name="Target",card=true,life=1,foeOf=p.id,spec=spec,t0=workspace:GetServerTimeNow(),center=center,face=p.body.Position,side=side,model=model,body=body}
  body.CFrame=self:cardPose(c,c.t0);body.Parent=model;model.PrimaryPart=body
- local function v(x) return {x.X,x.Y,x.Z} end
- model:SetAttribute("DrillPath",game:GetService("HttpService"):JSONEncode({t0=c.t0,center=v(center),face=v(c.face),side=v(side),
-  speed=spec.speed,span=spec.span,depth=spec.depth,bob=spec.bob,phase=spec.phase,weave=spec.weave}))
+ self:cardPath(c)
  model:SetAttribute("Health",spec.health);model:SetAttribute("MaxHealth",spec.health);model:SetAttribute("State","FLYING")
  model:SetAttribute("RangeTarget",spec.color or "red");model:SetAttribute("DrillOf",p.player and p.player.UserId or 0)
  model.ModelStreamingMode=Enum.ModelStreamingMode.Persistent -- arrives whole, Root and all
  model.Name=id;model.Parent=folder;self.cards[id]=c
  return c
 end
-function Service:cardPose(c,at) return (Course.pose(c.spec,c.center,at-c.t0,c.face,c.side)) end
+-- Its path, as every screen draws it.
+function Service:cardPath(c)
+ local function v(x) return x and {x.X,x.Y,x.Z} end
+ local spec=c.spec
+ c.model:SetAttribute("DrillPath",game:GetService("HttpService"):JSONEncode({t0=c.t0,center=v(c.center),face=v(c.face),side=v(c.side),drift=v(c.drift),t1=c.t1,
+  speed=spec.speed,span=spec.span,depth=spec.depth,bob=spec.bob,phase=spec.phase,weave=spec.weave}))
+end
+function Service:cardPose(c,at) return (Course.pathAt(c,at)) end
+-- A Crash Course balloon keeps ahead of its pilot (TrainingCourse.floatOff), looked at again four times a second.
+function Service:floatOff(c,p,now)
+ if now-(c.t1 or 0)<.25 then return end
+ if c.drift then c.center+=c.drift*(now-c.t1) end
+ local look=p.body.CFrame.LookVector*Vector3.new(1,0,1)
+ look=look.Magnitude>.05 and look.Unit or Vector3.zAxis
+ local from,ahead=p.body.Position,c.spec.keep+40
+ local hit=workspace:Spherecast(from,c.spec.ball,look*ahead,self.flight.cast)
+ if hit then -- a wall ahead: they swing round toward the middle of the room, and lead the pilot off it
+  look=FlightRules.turnDirection(look,(from*Vector3.new(-1,0,-1)+Vector3.new(0,0,.01)).Unit,math.rad(80)*(1-hit.Distance/ahead))
+  hit=workspace:Spherecast(from,c.spec.ball,look*ahead,self.flight.cast)
+ end
+ local want=Course.floatOff(c.center,p.body.Position,look,p.body.AssemblyLinearVelocity.Magnitude,c.spec.place,c.spec.keep,hit and math.max(60,hit.Distance-30) or math.huge)
+ c.drift,c.t1=(c.drift or Vector3.zero):Lerp(want,.5),now
+ self:cardPath(c)
+end
 function Service:removeCard(c)
  if self.cards[c.id]~=c then return end
  self.cards[c.id]=nil;c.model:Destroy()
@@ -518,8 +539,9 @@ function Service:step(dt)
  local now=workspace:GetServerTimeNow();self.clock+=dt;self.trackClock+=dt
  for _,p in pairs(self.flight.pilots) do if p.spitStuck then self:soak(p,now) end end
  for _,c in pairs(self.cards) do if c.model:GetAttribute("State")=="FLYING" then
-  c.body.CFrame=self:cardPose(c,now)
   local p=c.spec.ball and self.flight.byId[c.foeOf]
+  if p and c.spec.place and p.model:GetAttribute("State")=="FLYING" then self:floatOff(c,p,now) end
+  c.body.CFrame=self:cardPose(c,now)
   if p and p.model:GetAttribute("State")=="FLYING" and (p.body.Position-c.body.Position).Magnitude<c.spec.ball+10 then self:cardHit(p,c,0,c.spec.health,nil,"pellet") end -- (flown into: it pops)
  end end
  if self.trackClock>=1/Config.track_hz then

@@ -214,12 +214,12 @@ def frame(hx, hy, hz):  # right, up of a plane with its nose on h and its wings 
 
 @njit(cache=True, fastmath=True)
 def in_view(lx, ly, lz, v, dx, dy, dz):
-    """Is the point d away from the plane in its pilot's camera (shared/ChaseView.luau: 24 back and v / 9 more, 6 + 2 up, tipped
+    """Is the point d away from the plane in its pilot's camera (shared/ChaseView.luau: 24 x 1.35 back and v / 9 more, 6 x 1.35 + 2 up, tipped
     down, 72 degrees tall on a 16:9 screen; it looks along l), within the 900 studs a bot notices?"""
     if dx * dx + dy * dy + dz * dz > 810000: return False
     rx, ry, rz, ux, uy, uz = frame(lx, ly, lz)
-    back = 24 + v / 9
-    a, u = dx * lx + dy * ly + dz * lz + back, dx * ux + dy * uy + dz * uz - 8
+    back = 32.4 + v / 9
+    a, u = dx * lx + dy * ly + dz * lz + back, dx * ux + dy * uy + dz * uz - 10.1
     tip = math.atan(6 / (60 + back))
     ahead, high = a * math.cos(tip) - u * math.sin(tip), u * math.cos(tip) + a * math.sin(tip)
     tall = math.tan(math.radians(36)) * ahead

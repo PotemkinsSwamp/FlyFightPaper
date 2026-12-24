@@ -46,7 +46,7 @@ function Spec.run()
   local other=plane("other",HERE,-Vector3.zAxis)
   local function sees(right,up,ahead) other.body.Position=HERE+Vector3.new(right,up,-ahead);return self:sees(p,other) end
   local function around(degrees,far) local a=math.rad(degrees);return sees(math.sin(a)*far,0,math.cos(a)*far) end
-  assert(View.fov==72 and View.distance==24 and View.height==6 and View.ahead==60,"the camera's numbers moved: check these places again")
+  assert(View.fov==72 and View.distance==24 and View.height==6 and View.ahead==60 and View.calm==1.35,"the camera's numbers moved: check these places again")
   assert(sees(0,0,850) and not sees(0,0,950),"straight ahead, up to how far they look")
   assert(around(48,850) and around(-48,850) and not around(56,850) and not around(-56,850),"the picture's sides (bots saw to 60)")
   local function high(degrees,far) local a=math.rad(degrees);return sees(0,math.sin(a)*far,math.cos(a)*far) end
@@ -55,7 +55,7 @@ function Spec.run()
   assert(sees(35,0,0) and sees(-35,0,0) and not sees(70,0,0),"beside the plane, close by")
   assert(sees(0,0,-12) and not sees(0,0,-60) and not sees(0,0,-400) and not sees(200,0,-200),"behind: only what is in front of the camera")
  end)
- test("it looks where it steers, as a player's camera follows the mouse, and wider when faster than cruise",function()
+ test("it looks where it steers, as a player's camera follows the mouse, and no wider when boosting (nobody's is, but the Legacy camera's)",function()
   local self,p,b,plane=pilot(walls,"ace",made)
   local other=plane("other",HERE+Vector3.new(400,0,0),-Vector3.zAxis)
   assert(not self:sees(p,other),"straight to the right")
@@ -63,7 +63,7 @@ function Spec.run()
   assert(self:sees(p,other),"steering to the right")
   b.look,b.eye=nil,nil;local a=math.rad(56);other.body.Position=HERE+Vector3.new(math.sin(a),0,-math.cos(a))*800
   assert(not self:sees(p,other));p.body.AssemblyLinearVelocity*=1.4;b.eye=nil
-  assert(self:sees(p,other) and b.lens==View.fov+View.extraFov,"boosting")
+  assert(not self:sees(p,other),"boosting")
  end)
  test("no wall is seen through, and a wall behind brings the camera in as it does a player's",function()
   local self,p,b,plane=pilot(walls,"ace",made)
