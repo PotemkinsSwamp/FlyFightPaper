@@ -115,6 +115,8 @@ Alan: "people are feeling like there's a lack of content ... should we just rele
 - **Claude's advice, waiting for his yes:** first publish the [3-minute beginner matches](../decisions/2026-12-24-shorter-matches-and-the-cursor.md) and the [one lit thing](../decisions/2026-12-24-one-lit-thing.md),
   both built; read again at about 100 newcomers. If many then finish and still don't play on or return, more content (Update 1, maps) is the answer. Coming back the next day is the second weak spot.
 - **Not known:** who asked for more maps, and whether they were paid testers.
+- **Corrected the same morning: the longest players are probably the paid ones.** Earnaldo's page says 36 paid sessions of 25 minutes were delivered. Since that campaign began, 34 of 431 people spent 20 minutes or more here from first match to last. The numbers fit so well that
+  ordinary players may almost never stay 20 minutes, and "7 in 10 play again" is too rosy. A match of numbers, not proof: our records can't tell who is paid.
 
 ## What makes them leave, and what to try if shorter matches don't work (2026-12-24)
 Alan: "What is it about our game that makes people not want to stay? ... maybe we should look at other shooters." Newcomers' first matches on versions 2428 to 2448 (381 people, paid testers among them; "2441 on" is 290

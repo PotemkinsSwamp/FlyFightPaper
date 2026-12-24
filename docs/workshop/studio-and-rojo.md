@@ -86,6 +86,8 @@ itself). In the copy only, in Edit, add `if workspace:GetAttribute("DevNoBots") 
 "join": a normal match with only his plane. Look at his screen before telling him it is ready (2026-12-09).
 `execute_luau` shows only the first of several returned values: return one string.
 
+- **The public place holds one script that is not in this repo:** `ServerScriptService.EarnaldoTracker` ([why, and why it stays out of git](../decisions/2026-12-24-earnaldo-tracker-testers-only.md)). Leave it there; never copy it into `src/` or the place file.
+
 ## Related
 - [Tools](tools.md) · [Testing](testing.md) · [Lessons learned](lessons.md)
 
