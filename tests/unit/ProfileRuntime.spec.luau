@@ -16,6 +16,7 @@ local function fixture()
  for i=1,2 do
   local player={UserId=i,attributes={}}
   function player:SetAttribute(key,value)self.attributes[key]=value end
+  function player:GetAttribute(key)return self.attributes[key]end
   local account=tostring(i);local profile=Fake.new(Schema.defaults(catalog))
   assert(runtime.service:attach(account,profile,{connected=true,mapLoaded=true}).status=="ok")
   runtime.entries[player]={player=player,account=account,queue={},seen={},callbacks={},loaded=true,lastSavedVersion=0}

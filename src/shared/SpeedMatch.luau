@@ -37,7 +37,8 @@ function SpeedMatch.pick(memory, me, others, now, cfg)
 	return best
 end
 
--- The share of cruise speed to fly at behind `other`: its speed, plus a little while further back than
+-- The share of `cruise` to fly at behind `other` (`cruise`: the speed you would really fly now, a pickup and a dive
+-- counted; with the plane's plain speed a pickup still carried you past, Alan 2026-12-23): its speed, plus a little while further back than
 -- `follow_studs` so you still close in; never faster than cruise, never below `floor_factor`.
 function SpeedMatch.factor(me, other, cruise, cfg)
 	local distance = (other.position - me.position).Magnitude

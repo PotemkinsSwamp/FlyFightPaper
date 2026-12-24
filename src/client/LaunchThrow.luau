@@ -444,9 +444,6 @@ end
 -- In the game -------------------------------------------------------------------------------------------------------
 local getPlane, chaseView
 local ready -- { kid = the real kid, stage, double } for the desk the plane waits at
-local noThrow -- the plane whose desk can have no throw (not your own desk, a body the moves can't pose): LAUNCH goes at once
-local READY_WAIT = 5 -- LAUNCH waits this long at most for the kid to be ready (a fresh join: the avatar is still arriving)
-local gaveUp = false -- the kid never came in that time (no avatar from Roblox): no more waiting until it does
 local playing = false
 
 -- Each joint's turn in the chair, read off the real kid (Roblox's sit, held by AvatarService). nil until it sits.
@@ -500,7 +497,7 @@ local function prepare()
 	local stage = kid and Throw.stage(body.CFrame)
 	local seated = stage and seatedTurns(kid)
 	if not seated then return end
-	if (kid:GetPivot().Position - stage.hips).Magnitude > 80 then noThrow = plane; return end -- (a friend's desk or a spare pad: no kid of yours)
+	if (kid:GetPivot().Position - stage.hips).Magnitude > 80 then return end -- (a friend's desk or a spare pad: no kid of yours)
 	local copy, size = Throw.planeCopy(plane)
 	if copy then copy:Destroy() end
 	if not size then return end
@@ -510,36 +507,28 @@ local function prepare()
 		own:Destroy()
 		local model = plain()
 		double = Throw.double(model, seated, stage)
-		if not double then model:Destroy(); noThrow = plane; return end
+		if not double then model:Destroy(); return end
 		double.plain = true
 	end
 	for _, piece in Throw.hangarPieces(stage.hangar) or {} do piece:Destroy() end -- (loads the cut once, ahead of the click)
 	if getPlane() ~= plane or not kid.Parent then double.model:Destroy(); return end
-	ready, gaveUp = { kid = kid, stage = stage, double = double }, false
+	ready = { kid = kid, stage = stage, double = double }
 end
 
 -- LAUNCH: `fire` sends the launch to the server. With no throw to play it goes at once, as before. With one, it goes
 -- when the takeoff it starts will end about a second after the plane leaves the hand (at once for a slow plane, up to
 -- a second and a half in for the fastest), so the thrown copy has time to fly onto the real plane's path.
--- A launch before the kid is in the chair (a fresh join) waits for it, so the first launch has its throw too (Alan
--- 2026-12-15): LAUNCH is greyed and says so (Root's Readying: DeskHangar).
+-- Nothing ever holds the launch back (Alan 2026-12-23: "make sure the plane launches immediately"; it waited up to 5 s for
+-- the kid to be in the chair): a kid not there yet (a fresh join) means this launch has no throw.
 function Throw.launch(fire)
-	if playing or Root:GetAttribute("Readying") then return end -- (Enter during the throw: the skip below takes it)
+	if playing then return end -- (Enter during the throw: the skip below takes it)
 	local plane = getPlane and getPlane()
 	local body = plane and plane:FindFirstChild("Root")
 	local function atDesk() return getPlane() == plane and plane.Parent ~= nil and plane:GetAttribute("State") == "DESK" and not plane:GetAttribute("ServiceBusy") end
 	local function here() return ready ~= nil and ready.kid.Parent ~= nil and (ready.stage.spot.Position - body.Position).Magnitude <= 1 end
-	if body and atDesk() and not here() and not gaveUp and noThrow ~= plane and Root:GetAttribute("LaunchThrow") ~= false then
-		local since = os.clock()
-		Root:SetAttribute("Readying", true)
-		while atDesk() and not here() and noThrow ~= plane and os.clock() - since < READY_WAIT do task.wait() end
-		Root:SetAttribute("Readying", nil)
-		if not atDesk() then return end -- (the plane changed or left meanwhile: that press is over)
-		gaveUp = not here() and noThrow ~= plane
-	end
 	local copy, size
-	-- (not while the desk is busy with a repair or refold: the server refuses that launch, and the throw would
-	-- start, find no takeoff and drop back to the desk; Alan 2026-12-10)
+	-- (not while the desk is busy with a repair or refold: the server finishes that job at the launch, and the plane in the
+	-- kid's hand would still be the old one)
 	if body and Root:GetAttribute("LaunchThrow") ~= false and atDesk() and here() then copy, size = Throw.planeCopy(plane) end
 	if not copy then fire(); return end
 	local stage, double = ready.stage, ready.double

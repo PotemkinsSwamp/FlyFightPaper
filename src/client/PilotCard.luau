@@ -80,7 +80,8 @@ function PilotCard.canBounty(id)
 		and (player:GetAttribute("Paper") or 0) >= Economy.bounty.min
 end
 -- (ChallengeOk: the server says you may invite somebody now: in a running round, with no challenge of your own.)
-function PilotCard.canChallenge(id) return rivalTo(id) ~= nil and player:GetAttribute("ChallengeOk") == true and player:GetAttribute("ChallengeId") == nil end
+function PilotCard.saidNo(id) return (player:GetAttribute("ChallengeNo") or ""):find("," .. id .. ",", 1, true) ~= nil end -- (twice, this round)
+function PilotCard.canChallenge(id) return rivalTo(id) ~= nil and not PilotCard.saidNo(id) and player:GetAttribute("ChallengeOk") == true and player:GetAttribute("ChallengeId") == nil end
 
 function PilotCard.challenge(who)
 	PilotCard.close()

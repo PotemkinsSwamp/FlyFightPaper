@@ -26,6 +26,7 @@ local function fixture(options)
  f.player={UserId=123,attributes={}}
  assert(f.service:chestPaperAllowed("user",f.player))
  function f.player:SetAttribute(key,value)self.attributes[key]=value end
+ function f.player:GetAttribute(key)return self.attributes[key] end
  f.entry={player=f.player,account="user",loaded=true,lastSavedVersion=0}
  f.runtime=setmetatable({service=f.service,mock=options.mock==true,entries={[f.player]=f.entry}},Runtime)
  f.runtime:update(f.entry)
@@ -509,6 +510,26 @@ function Spec.run()
   assert(f.profile.Data.dailyGift.freeSaveDay==20016 and f.profile.Data.dailyGift.next==3)
   hangar:handle(f.player,"claimDailyGift","claim")
   assert(f.player.attributes.MenuMessage=="Gift claimed: +125 Paper.")
+ end)
+ test("the gift's day follows the clock the player's device told, once a visit",function()
+  local f=fixture()
+  local profiles={view=function()return f.service:view("user").value end}
+  function profiles:enqueue(_,input,_,callback)local saved=f:apply(input);callback(saved.status=="ok",saved.value or saved.code);return true end
+  local hangar=Hangar.new({catalog=f.catalog},profiles,nil,{unix=function()return f.now end})
+  hangar:handle(f.player,"dayOffset",0/0);hangar:handle(f.player,"dayOffset","5")
+  assert(f.player.attributes.DayOffset==nil)
+  hangar:handle(f.player,"dayOffset",-5*3600);hangar:handle(f.player,"dayOffset",14*3600)
+  assert(f.player.attributes.DayOffset==-5*3600)
+  f.now=20000*DAY+20*3600;hangar:handle(f.player,"claimDailyGift","arrive") -- 3 p.m. in New York
+  f.now=20002*DAY+3600;hangar:handle(f.player,"claimDailyGift","arrive") -- 8 p.m. the next day, two UTC days on
+  assert(f.profile.Data.dailyGift.lastDay==20001 and f.profile.Data.dailyGift.next==3 and #f.profile.Data.dailyGift.waiting==2)
+ end)
+ test("a paid streak save counts by the player's own day",function()
+  local f=fixture({mock=true,setup=function(p)p.dailyGift={next=5,lastDay=19998,playedDay=19998,freeSaveDay=30000,waiting={}} end})
+  f.now=20001*DAY+3600 -- 8 p.m. on day 20000 in New York: one day missed there, two by UTC
+  local op=assert(f.service:prepare("user",{kind="streakSave",days=1}))
+  local saved=f.service:apply("user",op,-5*3600)
+  assert(saved.status=="ok" and f.profile.Data.dailyGift.lastDay==20000 and f.profile.Data.dailyGift.next==6,saved.code)
  end)
  test("Use starts one kept boost, Use all now a list of them, and bad names start nothing",function()
   local f=fixture({setup=function(p)p.keptBoosts={xp_900=2,paper_1800=1} end})

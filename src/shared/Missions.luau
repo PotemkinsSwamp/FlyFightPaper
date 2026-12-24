@@ -415,6 +415,21 @@ function Missions.applyMatch(state, summary, live)
 	return result, finished
 end
 
+-- A goal the running match has just reached is kept at once (Alan 2026-12-23: the hangar said Claim!, the save knew nothing
+-- of it until the match ended). Only finished goals: the match's end adds the rest, and passes over finished ones.
+function Missions.bank(state, summary)
+	local shown, finished = Missions.applyMatch(state, summary, true)
+	if not shown then return nil, finished end
+	local result = copyState(state)
+	for list in TIERS do
+		for index, mission in result[list] do
+			if isFinished(shown[list][index]) then mission.progress = shown[list][index].progress end
+		end
+	end
+	result.dailiesDone, result.calendar = shown.dailiesDone, shown.calendar
+	return result, finished
+end
+
 -- The week's calendar gets the day's gold star once STAR_DAILIES of today's dailies are done (Alan 2026-12-04).
 function Missions.starDay(state)
 	local done = 0

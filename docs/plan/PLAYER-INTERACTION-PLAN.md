@@ -144,7 +144,7 @@ the camera leaves; less when 1st's emote ends the shot itself or covers the scre
   chat. Where typing isn't allowed, only the doodles show.
 - **Doodles** (a crying face, a plane on fire, a trophy, a thumbs up) need no reading, can be cheeky where Roblox's phrase rules
   can't, and bots can send them.
-- One note a fold, one answer. A typed note to a bot gets no answer (the same accepted cost as voice).
+- One note a fold, one answer (no answers since 2026-12-23: only a fold gives you one). A typed note to a bot gets no answer (the same accepted cost as voice).
 
 **Alan's new version (2026-12-16): ready-made reactions instead of notes and doodles.** "Some custom doodles that just show like anger": click one, it folds
 into a paper airplane and flies away; on their screen it flies in and opens up at the side, with a tag at the bottom with the sender's name.
@@ -166,6 +166,7 @@ pictures are uploaded (his go, 2026-12-16); live after the next save and publish
   rival has 2). When they fold you, the fold cam shows the score, "You 1 - 3 Mia", for as long as it is there (nowhere else: Alan, after his first look).
 - **Challenge (Alan's change to dares):** tap a name, invite them; a small message pops up on their screen. If they accept, you two
   are rivals on purpose: a count of who folded whom more, until the round ends. Bots accept, and sometimes invite.
+  After a no you may ask once more; two noes end it for the round (Alan 2026-12-23).
 - **The winner of a challenge gets two buttons (Alan 2026-12-16): GLOAT or GOOD GAME;** the loser then sees the winner's avatar do it. He expects little use
   ("kind of useless, to be honest"), so it is kept cheap. **(Alan OK'd)** GLOAT holds up the loser's crumpled plane, points at them and laughs (Roblox's own
   point and laugh moves, which work on blocky hands); GOOD GAME plays our Good Game emote.

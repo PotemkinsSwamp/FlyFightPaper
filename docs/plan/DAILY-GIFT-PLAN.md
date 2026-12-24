@@ -51,7 +51,7 @@ on the [playtime rewards plan](PLAYTIME-REWARDS-PLAN.md).
    | 10 | 7 days | day 13 | 7 days |
 
    Ranks in between keep the row above them. The prestige sheet lists it with the rank's other prizes.
-5. **When "today" ends is shown:** the day turns over at UTC midnight (7 pm on the US east coast), so the row shows
+5. **When "today" ends is shown:** the day turns over at the player's own midnight (Alan 2026-12-23; it was UTC midnight, 7 pm on the US east coast), and the row shows
    "New gift in 3:12:05". With a paid save, a player must never lose a day they thought they still had.
 
 ## The 28 days (third draft; Alan's call)

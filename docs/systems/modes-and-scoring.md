@@ -118,7 +118,7 @@ rescaled so a reference match pays the same Paper and XP as before (config econo
 
 **Bounties and challenges (built 2026-12-16, run in the PC version, not yet in Studio;** rules: [plan](../plan/PLAYER-INTERACTION-PLAN.md) B.3 and piece 6**).** A bounty is Paper, never
 points ([how it is saved](saving.md#bounty-paper)); numbers in `economy.bounty`. A challenge pays nothing: folds between the two from the yes to the round's end,
-read from the folds the match already counts; numbers in `gameplay.rounds.challenge`. Dev > Marks and bonuses starts each of them.
+read from the folds the match already counts; numbers in `gameplay.rounds.challenge`. After a no you may ask once more; after two the button is grey for the round, and they can still ask you (`Runtime:saidNo`; Alan 2026-12-23). No answer counts as a no. Dev > Marks and bonuses starts each of them.
 
 ## Voice
 **Where it stands:** built 2026-12-16, rules tested. **The first live try, 2026-12-21, was silent** on both phones ([what happened](../playtests/2026-12-21-two-phones-and-no-voice.md)); since
@@ -145,8 +145,8 @@ stays 3 s, folds up and leaves.
 - **You folded someone:** the six show at the right for 6 s (keys 1 to 6, or a tap). It opens when they are back at their hangar.
 - **Settings > Screen > React menu** (Alan 2026-12-17, on by default): off, the six never come up by themselves; the fold cam's button still opens them and reactions still arrive.
 - **You were folded:** the fold cam's **React** button opens the six; you may still pick at the desk, until LAUNCH. The one who folded you sees it in flight, at the left.
-- One each a fold, until the round ends. When one arrives and yours for them is unused, the six come up again.
-- A pilot you muted (or Mute all) can't send you one, and isn't told. Bots send one after 1 fold in 4 and answer half of yours, 2 to 5 s later.
+- One each a fold, until the round ends. Never one back for a reaction (Alan 2026-12-23): one that arrives opens nothing.
+- A pilot you muted (or Mute all) can't send you one, and isn't told. Bots send some after a fold (`gameplay.rounds.reactions`), 2 to 5 s later, and never answer one.
 - All numbers are Claude's. The pictures are ours and nothing is typed or drawn, so Roblox's chat and drawing rules are not touched.
 - Phones and tablets (checked 2026-12-16 in Studio's device view: iPhone 7, iPhone 16 Pro Max, Galaxy A06, iPad 9): in flight the six sit in the top right corner, where
   the kill feed goes away while they are up (one script decides that, `FlightHUD` `showFeed`, since 2026-12-17; two made it flash); at the desk between the stats sheet and the buttons, where a match tip waits. Every drawing to tap is 46 points or more.

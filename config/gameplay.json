@@ -272,13 +272,13 @@
     "brake_lift_drain_factor": 2,
     "speed_ease_per_s": 1.5,
     "speed_match": {
-      "pick_range_studs": 250,
-      "pick_cone_deg": 12,
+      "pick_range_studs": 300,
+      "pick_cone_deg": 18,
       "keep_range_studs": 400,
-      "keep_cone_deg": 30,
-      "same_way_deg": 50,
-      "lost_seconds": 0.6,
-      "floor_factor": 0.6,
+      "keep_cone_deg": 45,
+      "same_way_deg": 65,
+      "lost_seconds": 1,
+      "floor_factor": 0.25,
       "follow_studs": 120,
       "close_per_stud": 0.5
     },
@@ -453,9 +453,9 @@
       "answer_seconds": 18, "bot_chance": 0.33, "bot_from_seconds": 60, "bot_to_seconds": 240
     },
     "reactions": {
-      "_comment": "A crayon drawing sent as a paper airplane (docs/plan/PLAYER-INTERACTION-PLAN.md piece 5): a fold gives both pilots one each for the other. How often a bot sends one after a fold, how often it answers one, how many seconds it takes, and which ones it picks when it was folded and when it did the folding. (0.25 and 0.5 until Alan 2026-12-19: \"reacting a little too much\".)",
+      "_comment": "A crayon drawing sent as a paper airplane (docs/plan/PLAYER-INTERACTION-PLAN.md piece 5): a fold gives both pilots one each for the other. How often a bot sends one after a fold, how many seconds it takes, and which ones it picks when it was folded and when it did the folding. (0.25 until Alan 2026-12-19: \"reacting a little too much\"; no answers to a reaction since 2026-12-23.)",
       "kinds": ["angry", "laughing", "crying", "shocked", "smug", "respect"],
-      "bot_sends": 0.1, "bot_answers": 0.25, "bot_from_seconds": 2, "bot_to_seconds": 5,
+      "bot_sends": 0.1, "bot_from_seconds": 2, "bot_to_seconds": 5,
       "bot_folded": ["angry", "crying", "shocked", "respect"], "bot_folder": ["laughing", "smug", "respect"]
     },
     "crowd": {

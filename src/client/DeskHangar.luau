@@ -845,11 +845,9 @@ function DeskHangar.new(playerGui, api)
 		local gain = mended and math.round(mended.restored) or 0
 		repair.Visible = gain >= 1 or plane:GetAttribute("Service") == "repair" and plane:GetAttribute("ServiceBusy") == true
 		if gain >= 1 then repair.Label.Text = "Repair +" .. gain end
-		-- While the desk is busy a tap does nothing (the server refuses the launch): the plate says why (item 9's rule).
-		-- (Refolding: the plane is still pressing flat or springing up on this screen, RefoldShow; the launch waits for it)
-		-- (Readying: the plane was tapped and goes by itself once your kid is in the chair, LaunchThrow)
+		-- What the desk is doing. A tap still flies at once, the job done (DeskService; Alan 2026-12-23).
+		-- (Refolding: the plane is still pressing flat or springing up on this screen, RefoldShow)
 		local busy = plane:GetAttribute("ServiceBusy") and BUSY[plane:GetAttribute("Service")] or Root:GetAttribute("Refolding") and BUSY.refold
-			or Root:GetAttribute("Readying") and "Get ready..."
 		plateWords.Text = busy or Touch.active() and "Tap or flick your plane to fly"
 			or Input.PreferredInput == Enum.PreferredInput.Gamepad and "Press A to fly" or "Click or flick your plane to fly"
 		plateWords.TextColor3 = busy and Color3.fromRGB(120, 112, 105) or PaperUI.INK

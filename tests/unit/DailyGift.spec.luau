@@ -40,6 +40,31 @@ function Spec.run()
 		local looped = Rules.comebackNote(gift(29, TODAY), left) -- after day 28 the row goes round from day 15
 		assert(looped.day == Gift.loop_from_day and looped.prize == Rules.giftWords(Gift.rewards[Gift.loop_from_day]))
 	end)
+	test("a day is the player's own calendar day, and moving to it never costs a streak", function()
+		local HOUR, east, tokyo = 3600, -5 * 3600, 9 * 3600
+		local function at(day, hour, offset) return day * 86400 + hour * HOUR - offset end
+		local function visit(state, now, offset) return Rules.giftAfter(state, Rules.giftToday(state, now, offset), true, 0) end
+		-- 3 p.m., back at 8 p.m. the next day: a day later, nothing missed. 1 a.m. after 11 p.m. is the next day too.
+		local state = visit(gift(5, TODAY - 1), at(TODAY, 15, east), east)
+		state = visit(state, at(TODAY + 1, 20, east), east)
+		assert(state.next == 7 and state.lastDay == TODAY + 1)
+		assert(visit(state, at(TODAY + 1, 23, east), east) == state and visit(state, at(TODAY + 2, 1, east), east).next == 8)
+		assert(Rules.giftMissedOnVisit(state, Rules.giftToday(state, at(TODAY + 3, 9, east), east)) == 1) -- a real miss still is one
+		-- Saved by UTC the evening before (already tomorrow there): never a miss, never "older than the save".
+		local evening = gift(5, TODAY + 1, TODAY + 1)
+		assert(Rules.giftToday(evening, at(TODAY + 1, 15, east), east) == TODAY + 1)
+		assert(visit(evening, at(TODAY + 2, 15, east), east).next == 6)
+		-- Saved by UTC in a Tokyo morning (still yesterday there): the next morning is no miss, both days are paid.
+		local morning = visit(gift(5, TODAY - 1), at(TODAY + 1, 8, tokyo), tokyo)
+		assert(morning.lastDay == TODAY)
+		morning = visit(visit(gift(5, TODAY), at(TODAY + 2, 8, tokyo), tokyo), at(TODAY + 2, 8, tokyo), tokyo)
+		assert(morning.next == 7 and morning.lastDay == TODAY + 2)
+		-- No clock told: UTC, as before.
+		assert(Rules.giftToday(gift(2, TODAY - 1), TODAY * 86400 + 5) == TODAY)
+		-- The come-back note waits for their midnight.
+		local note = Rules.comebackNote(gift(2, TODAY), at(TODAY, 0.5, east), east)
+		assert(note.due == at(TODAY + 1, 0, east) + 60 and note.expires == at(TODAY + 2, 0, east))
+	end)
 	test("arriving records one unpaid row a day", function()
 		local fresh = gift(1, -1)
 		assert(Rules.giftWaiting(fresh) == 0 and Rules.giftAfter(fresh, TODAY, false, 0) == fresh)

@@ -479,9 +479,15 @@ function Service:handle(player,action,value)
    if ok and #result.earned>0 then player:SetAttribute("PlaytimeStickers",(player:GetAttribute("PlaytimeStickers") or 0)+#result.earned) end
    self:message(player,ok and "Playtime added." or "Playtime could not be added.")
   end)
+ elseif action=="dayOffset" then
+  -- The player's own clock against UTC, for the daily gift's day (CommerceRules.giftToday). Once a visit, so moving the
+  -- clock back and forth can't earn days: the saved day only ever goes forward, a real day at a time.
+  if type(value)~="number" or value~=value or player:GetAttribute("DayOffset") then return end
+  player:SetAttribute("DayOffset",math.clamp(math.round(value/900)*900,-12*3600,14*3600))
+  if self.onAnswer then self.onAnswer(player) end
  elseif action=="claimDailyGift" then
   if value~="arrive" and value~="claim" and value~="save" and value~="drop" then return end
-  local day=math.floor(self.unix()/86400)
+  local day=CommerceRules.giftToday(profile.dailyGift,self.unix(),player:GetAttribute("DayOffset"))
   if value=="claim" then self:claimGifts(player,day,profile.lease.nonce);return end
   -- A paid save arrives through its receipt. Every save queues today's gift for a later claim.
   local paid=value=="save" and CommerceRules.giftSaveCost(profile.dailyGift,day)

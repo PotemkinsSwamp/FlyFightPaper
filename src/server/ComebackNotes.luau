@@ -57,7 +57,7 @@ function Notes.start(profiles)
 	Players.PlayerAdded:Connect(function(player) pcall(map.RemoveAsync, map, tostring(player.UserId)) end)
 	profiles.onLeave = function(player, view)
 		local now = unix()
-		local note = view and Rules.comebackNote(view.dailyGift, now)
+		local note = view and Rules.comebackNote(view.dailyGift, now, player:GetAttribute("DayOffset"))
 		if note then
 			task.spawn(pcall, map.SetAsync, map, tostring(player.UserId), note, math.max(60, note.expires - now), note.due)
 		end

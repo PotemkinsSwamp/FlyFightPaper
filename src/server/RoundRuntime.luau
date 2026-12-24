@@ -497,20 +497,24 @@ function Runtime:missionSummary(row,r)
   zone_folds=row.zoneFolds or 0,deaths=row.deaths,best_life=row.bestStreak,byGear=byGear,top_half=half and 1 or 0}
 end
 -- Live missions (Alan 2026-11-18): while a match is played, the profile view shows the saved missions plus this match's
--- running counts (Missions.applyMatch live). Never saved: the match's own statistics save it once at the end.
+-- running counts (Missions.applyMatch live). Not saved until the match's own statistics at the end, except a goal reached:
+-- sendProfile keeps that at once (the returned `finished` and `summary`), so a Claim! on screen always works.
+-- At the menu mid-match the counts stay on show: the match still counts for them (MatchService:_depart).
 -- ponytail: rides the profile view the client already asks for every 3 s and when the desk list opens; push on change
 -- if a screen ever shows missions mid-flight.
 function Runtime:liveMissions(player,missions)
  local r=self.engine and self.engine.phase=="ACTIVE" and self.engine.round
  if not r or not missions then return missions end
  for _,row in pairs(r.participants) do
-  if row.controllerType=="human" and row.userId==player.UserId and row.present then
+  if row.controllerType=="human" and row.userId==player.UserId and not row.forfeited then
    local ok,summary=pcall(self.missionSummary,self,row,r)
    if not ok then return missions end
    local earned=self.earnedTotals[row.actorId]
    summary.eligible,summary.completedAt=true,os.time()
    summary.paper=math.floor(summary.paper+(earned and earned.boostPaper or 0)) -- the end adds the final bonus, as the jar does
-   return Missions.applyMatch(missions,summary,true) or missions
+   local live,finished=Missions.applyMatch(missions,summary,true)
+   if not live then return missions end
+   return live,finished,summary,row.key
   end
  end
  return missions
@@ -690,7 +694,15 @@ function Runtime:challengeAttributes(key)
  end
  player:SetAttribute("ChallengeOk",row and row.present and not c and true or nil)
  player:SetAttribute("ChallengeId",id);player:SetAttribute("ChallengeMe",me);player:SetAttribute("ChallengeThem",them)
+ -- Whom you wait on for an answer, and who said no twice (",id,id,"): their Challenge button is grey (PilotCard, Scoreboard).
+ player:SetAttribute("ChallengeAsked",c and not c.on and c.a==key and r.participants[c.b].actorId or nil)
+ local no=""
+ for id,other in pairs(r and r.participants or {}) do if self:saidNo(key,id) then no..=other.actorId.."," end end
+ player:SetAttribute("ChallengeNo",no~="" and ","..no or nil)
 end
+-- A no may be asked once more; two are a no for the round (Alan 2026-12-23). self.asked["asker>asked"] = noes so far; it
+-- counts one way only, so whoever said no can still challenge them.
+function Runtime:saidNo(key,target) return (self.asked[key..">"..target] or 0)>=2 end
 function Runtime:dropChallenge(c)
  self.challenges[c.a],self.challenges[c.b]=nil,nil
  self:challengeAttributes(c.a);self:challengeAttributes(c.b)
@@ -703,8 +715,7 @@ function Runtime:challenge(key,target)
  if by==on or by.teamId and by.teamId==on.teamId then return false,"Pick an enemy pilot." end
  if self.challenges[key] then return false,"One challenge at a time." end
  if self.challenges[target] then return false,on.displayName.." is busy with another one." end
- if self.asked[key..">"..target] then return false,"You already asked them this round." end -- (a no is a no: nobody is asked over and over)
- self.asked[key..">"..target]=true
+ if self:saidNo(key,target) then return false,on.displayName.." said no twice. They can still challenge you." end
  local c={a=key,b=target,until_=self.engine.now+CHALLENGE.answer_seconds}
  if on.controllerType=="bot" then c.yesAt=self.engine.now+math.random(1,3) end
  self.challenges[key],self.challenges[target]=c,c
@@ -718,6 +729,7 @@ function Runtime:answerChallenge(key,yes)
  if not c or c.on or c.b~=key or self.engine.phase~="ACTIVE" then return not yes,"That challenge is gone." end
  local rows=self.engine.round.participants;local a,b=rows[c.a],rows[c.b]
  if not yes then
+  local pair=c.a..">"..c.b;self.asked[pair]=(self.asked[pair] or 0)+1
   self:dropChallenge(c)
   self:tell(c.a,{kind="challengeNo",text=b.displayName.." said no."})
   self:countChallenge(c.b,"declined",a)
@@ -804,7 +816,8 @@ function Runtime:botChallenge(key)
  return best and self:challenge(best,key)
 end
 -- Reactions (Alan 2026-12-16, docs/plan/PLAYER-INTERACTION-PLAN.md piece 5): a fold gives each of the two one drawing to
--- send the other, until the round ends. self.reacts["from>to"] = "folder" or "folded" (what `from` was) while it is unused;
+-- send the other, until the round ends. Never an answer to a reaction (Alan 2026-12-23): only a fold gives one, and nothing
+-- asks for one back. self.reacts["from>to"] = "folder" or "folded" (what `from` was) while it is unused;
 -- self.botReacts["from>to"] = when that bot sends its own.
 function Runtime:openReactions(folder,victim)
  local rows=self.engine.phase=="ACTIVE" and self.engine.round.participants
@@ -838,12 +851,11 @@ function Runtime:react(key,value)
  local from,to=self.flight.byId[key],self.flight.byId[value.to]
  if from and from.player then pcall(Telemetry.event,from.player,"Reaction",1,"Sent - "..value.kind,"With - "..(on.controllerType=="bot" and "bot" or "player")) end
  if not to then return true end
- local answer=self.reacts[value.to..">"..key]~=nil -- (they have theirs for you still: they may send it back)
  if to.player then
   -- A pilot they muted sends into nothing, and isn't told.
   local muted=self.voice.muted[to.player]
-  if not (muted and (muted.all or muted[key])) then self:tell(value.to,{kind="reaction",picture=value.kind,from=key,name=by.displayName,answer=answer or nil}) end
- elseif answer and from and not self.botReacts[value.to..">"..key] then self:botReaction(to,from,REACT.bot_answers) end
+  if not (muted and (muted.all or muted[key])) then self:tell(value.to,{kind="reaction",picture=value.kind,from=key,name=by.displayName}) end
+ end
  return true
 end
 -- The winners' scene (Alan 2026-12-16, docs/plan/PLAYER-INTERACTION-PLAN.md piece 4): the pilots who watch clap and throw paper
@@ -1223,7 +1235,7 @@ function Runtime:begin(mode)
  self.record=MatchRecord.new(workspace:GetServerTimeNow(),{at=os.time(),version=game.PlaceVersion,server=self.engine.context.sessionId,n=self.engine.serial,mode=mode or "FFA",
   room=self.matchmaking and self.matchmaking.class or nil})
  if self.onBegin then self.onBegin() end
- self.sequence=0;self.earningCursor=0;self.finished=false;self.settled=false;self.earnedTotals={};self.finalRewards={};self.settledRows={};self.missionStats={};self.leaverStats={}
+ self.sequence=0;self.earningCursor=0;self.finished=false;self.settled=false;self.earnedTotals={};self.finalRewards={};self.settledRows={};self.missionStats={};self.leaverStats={};self.banking={};self.banked={}
  self.friendPaper={};self.friendsSeen={};self.friendCounts={};self.giftWaiting={};self.tallyCounts={}
  self.challenges={};self.asked={};self.challengeWins={}
  self.reacts={};self.botReacts={}
@@ -1791,6 +1803,9 @@ function Runtime:queueSettlement()
     local finalBoost=final and final.paper-row.finalPaper or 0
     input.missions.paper=math.floor(basePaper+boostPaper+finalBoost)
    end)
+   -- Goals kept while the match was on (sendProfile) get the report card's gold star too.
+   local star=self.banked and self.banked[row.key] and Players:GetPlayerByUserId(row.userId)
+   if star then self.missionsFinished:FireClient(star,{true}) end
    self.settledRows[row.key]=true
   elseif row.controllerType=="bot" and not self.settledRows[row.key] then
    -- A match bot's desk marks grow by the players' rule (FlightService; Alan 2026-12-02): desk only, nothing paid.
@@ -1815,14 +1830,22 @@ function Runtime:sendProfile(player)
   local e=self.profiles.entries[player]
   local boost=self.profiles.service:liveBoostView(e.account)
   -- The first three daily goals, shared with everyone: the cork board in this player's hangar (client HangarWalls).
+  local live,finished,summary,key=self:liveMissions(player,profile.missions)
+  if finished and #finished>0 and not self.banking[key] then
+   local banking,banked=self.banking,self.banked
+   banking[key]=self.profiles:enqueue(player,{kind="missionBank",missions=summary},nil,function(ok)
+    banking[key]=nil
+    if ok then banked[key]=true end
+   end) or nil
+  end
   if typeof(player)=="Instance" then
-   local live,shown=self:liveMissions(player,profile.missions),{}
+   local shown={}
    for i=1,math.min(3,live and live.daily and #live.daily or 0) do shown[i]=live.daily[i] end
    local ok,text=pcall(function() return game:GetService("HttpService"):JSONEncode(shown) end)
    if ok then player:SetAttribute("HangarGoals",text) end
   end
   self.profileView:FireClient(player,{paper=math.floor(profile.paperMilli/1000),xp=math.floor(profile.xpMilli/1000),ownership=profile.ownership,looks=profile.looks,chests=profile.chests,dailyGift=profile.dailyGift,
-   missions=self:liveMissions(player,profile.missions),chestPaperAllowed=self.profiles.service:chestPaperAllowed(e.account,player),
+   missions=live,chestPaperAllowed=self.profiles.service:chestPaperAllowed(e.account,player),
    presets=profile.presets,rangePresets=profile.rangePresets,settings=profile.settings,lessons=profile.lessons,unlocksSeen=profile.unlocksSeen,qualification=profile.qualification,statistics=profile.statistics,capsule=profile.capsule,boosts=boost.status=="ok" and boost.value.boosts or profile.boosts,keptBoosts=profile.keptBoosts,mock=self.profiles.mock,
    friends=profile.friends and {thanked=#profile.friends.rewarded,group=profile.friends.group} or nil,
    kept=self.profiles.service:takeKept(e.account)}) -- missions paid by a day change, for the client's notice

@@ -224,6 +224,25 @@ function Spec.run()
         assert(not Rules.devAllowed(777, false, "Group", 777), "a group's id is not a user")
         assert(not Rules.devAllowed(0, false, "User", 0), "unpublished place, nobody")
     end)
+    test("a launch finishes a repair at once, and its old timer changes nothing later", function()
+        local Desk = require(game.ServerScriptService.FlyFightPaper.DeskService)
+        local model = Instance.new("Folder")
+        for name, value in { State = "DESK", Health = 20, MaxHealth = 100 } do model:SetAttribute(name, value) end
+        local p = { id = "1", life = 1, model = model, stats = { health = 100, lift = 90 } }
+        local flight = { byId = { ["1"] = p } }
+        Desk.new(flight, {})
+        flight.onService(p, "repair")
+        assert(p.serviceBusy and model:GetAttribute("ServiceBusy") and model:GetAttribute("Health") == 20)
+        local first = p.finishService
+        first()
+        assert(not p.serviceBusy and not p.finishService and not model:GetAttribute("ServiceBusy") and model:GetAttribute("Health") > 20, "repaired as it leaves")
+        flight.onService(p, "refill") -- (the next visit's job)
+        first()
+        assert(p.serviceBusy and p.finishService, "the first job's timer leaves the second alone")
+        p.life = 2
+        p.finishService()
+        assert(not p.serviceBusy and model:GetAttribute("Lift") == nil, "a new plane gets nothing from the old one's job")
+    end)
     return result
 end
 return Spec

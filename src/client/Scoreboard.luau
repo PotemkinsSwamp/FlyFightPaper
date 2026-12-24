@@ -68,7 +68,7 @@ function Scoreboard.start()
 	cover.Catch.ZIndex = 0
 
 	local M, ui, render -- the sizes in use, and the pieces drawn with them
-	local state = { snap = nil, picked = nil, asked = {}, matchId = nil }
+	local state = { snap = nil, picked = nil }
 	local function close() Root:SetAttribute("StandingsOpen", nil) end
 	local function planeOf(id) local planes = workspace:FindFirstChild("Planes"); return planes and planes:FindFirstChild(id) end
 	local function muted(id) return (player:GetAttribute("Muted") or ""):find("," .. id .. ",", 1, true) ~= nil end
@@ -166,10 +166,7 @@ function Scoreboard.start()
 			ui.buttons[kind] = button(ui.under, kind, LOOK[kind], "", 0, (M.under[2] - M.button[2]) / 2, M.button[1], M.button[2], function()
 				local who = ui.who
 				if not who or ui.off[kind] then return end
-				if kind == "challenge" then
-					state.asked[who.id] = true
-					PilotCard.challenge(who)
-					render()
+				if kind == "challenge" then PilotCard.challenge(who)
 				elseif kind == "bounty" then PilotCard.bounty(who)
 				else Root.RoundAction:FireServer("mute", { id = who.id, on = not muted(who.id) }) end
 			end, M.button[2] * 0.6)
@@ -208,7 +205,7 @@ function Scoreboard.start()
 			over = over, teammate = teamRound and mine ~= nil and mine.teamId == p.teamId, voice = player:GetAttribute("VoiceOn") == true,
 			muted = muted(p.actorId), mutedAll = player:GetAttribute("MutedAll") == true,
 			challengeOk = player:GetAttribute("ChallengeOk") == true and player:GetAttribute("ChallengeId") == nil,
-			challengedBy = player:GetAttribute("ChallengeId") == p.actorId, asked = state.asked[p.actorId],
+			challengedBy = player:GetAttribute("ChallengeId") == p.actorId, asked = player:GetAttribute("ChallengeAsked") == p.actorId, saidNo = PilotCard.saidNo(p.actorId),
 			bountyOk = player:GetAttribute("BountyOk") == true, bountySet = player:GetAttribute("BountySet") == true,
 			theirBounty = plane ~= nil and plane:GetAttribute("Bounty") ~= nil,
 			paper = player:GetAttribute("Paper") or 0, least = Economy.bounty.min,
@@ -288,13 +285,12 @@ function Scoreboard.start()
 	end
 	PaperUI.onPhone(function(phone) build(phone); render() end)
 	Root:WaitForChild("RoundView").OnClientEvent:Connect(function(snap)
-		if snap.matchId ~= state.matchId then state.matchId, state.asked = snap.matchId, {} end
 		if state.snap and snap.phase ~= state.snap.phase and (snap.phase == "ACTIVE" or state.snap.phase == "ACTIVE") then close() end -- each round starts and ends with it closed
 		state.snap = snap
 		update()
 	end)
 	for _, name in { "StandingsOpen", "OverlayOpen", "TutorialOpen", "Cutscene" } do Root:GetAttributeChangedSignal(name):Connect(update) end
-	for _, name in { "VoiceOn", "MutedAll", "Muted", "ChallengeOk", "ChallengeId", "BountySet", "BountyOk", "Paper", "RivalId" } do
+	for _, name in { "VoiceOn", "MutedAll", "Muted", "ChallengeOk", "ChallengeId", "ChallengeAsked", "ChallengeNo", "BountySet", "BountyOk", "Paper", "RivalId" } do
 		player:GetAttributeChangedSignal(name):Connect(function() render() end)
 	end
 end

@@ -38,6 +38,14 @@ function Spec.run()
   assert(SpeedMatch.factor(ME,plane(0,-100,0,-200),120,Cfg)==1)
   assert(SpeedMatch.factor(ME,plane(0,-100,0,-10),120,Cfg)==Cfg.floor_factor)
  end)
+ test("the fastest plane can sit behind the slowest one, a pickup included",function()
+  -- (Alan 2026-12-23: it "just like not really breaking at all": the floor was above the slowest planes' speed)
+  local F=require(game.ReplicatedStorage.FlyFightPaper.Generated.Gameplay).flight
+  local slow=plane(0,-Cfg.follow_studs,0,-F.speed_min_studs_s)
+  for _,mine in {F.speed_max_studs_s,F.speed_max_studs_s*1.15} do
+   assert(math.abs(SpeedMatch.factor(ME,slow,mine,Cfg)*mine-F.speed_min_studs_s)<1)
+  end
+ end)
  return result
 end
 return Spec

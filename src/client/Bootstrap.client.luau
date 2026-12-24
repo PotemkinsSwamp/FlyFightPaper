@@ -130,12 +130,12 @@ require(script.Parent.RoomLife).start() -- the kids at the desks are never still
 -- LAUNCH (the desk's button or Enter) goes through the launch throw, which sends it on and plays over the takeoff.
 local Throw = require(script.Parent.LaunchThrow)
 Throw.start(function() return plane end, Camera.VIEW, require(script.Parent.Audio).play)
-require(script.Parent.RefoldShow).start(function() return plane end, require(script.Parent.Audio).play)
+local RefoldShow = require(script.Parent.RefoldShow)
+RefoldShow.start(function() return plane end, require(script.Parent.Audio).play)
 require(script.Parent.DeskCare).start(function() return plane end, require(script.Parent.Audio).play)
 require(script.Parent.PlaneRams).start(function() return plane end)
 HUD.start(function() return plane end, function(name,value)
- if name=="launch" and game.ReplicatedStorage.FlyFightPaper:GetAttribute("Refolding") then return end -- the plane is still being refolded on this screen (RefoldShow): the greyed LAUNCH says "Folding..."
- if name=="launch" then require(script.Parent.FirstVisit).launched();Throw.launch(function() action:FireServer("launch") end) else action:FireServer(name,value) end
+ if name=="launch" then RefoldShow.finish();require(script.Parent.FirstVisit).launched();Throw.launch(function() action:FireServer("launch") end) else action:FireServer(name,value) end
 end)
 local effects=require(script.Parent.CombatEffects).start(function() return plane end)
 require(script.Parent.Director).start(require(script.Parent.CombatEffects)) -- Studio only: record and replay for marketing clips

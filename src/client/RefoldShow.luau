@@ -7,7 +7,7 @@
 -- out as a piece of paper with all the colors the skin is made up of so it looks like the paper folds up into the
 -- plane", and "yes" to the beats).
 -- On this screen only, on copies (LaunchThrow.planeCopy); the real plane hides meanwhile, as in the launch throw.
--- While it plays Root's Refolding is set: LAUNCH is greyed and waits (DeskHangar, Bootstrap).
+-- While it plays Root's Refolding is set, and the desk's plate says so. A launch ends it at once (Refold.finish; Alan 2026-12-23).
 local ContentProvider = game:GetService("ContentProvider")
 local RunService = game:GetService("RunService")
 local TweenService = game:GetService("TweenService")
@@ -246,6 +246,11 @@ function Refold.start(getPlane, play)
 		show = nil
 		Root:SetAttribute("Refolding", nil)
 	end
+	-- LAUNCH: nothing waits for the show. (A pit stop's refold is still the server's: its show ends as the plane takes off.)
+	function Refold.finish()
+		pending = nil
+		if show and not show.plane:GetAttribute("ServiceBusy") then drop() end
+	end
 	local function begin(plane, now)
 		local old = spare and spare.copy or pressable(plane)
 		spare = nil
@@ -295,7 +300,7 @@ function Refold.start(getPlane, play)
 			if changed then pending = pending or now end
 			if Root:GetAttribute("OverlayOpen") or Root:GetAttribute("PhotoMode") then awayAt = now; return end
 			if pending then
-				-- Only if the plane looks different from the one you left (a paid refold always shows: LAUNCH waits for it).
+				-- Only if the plane looks different from the one you left (a pit stop's refold always shows).
 				if busy or not spare or looks(plane) ~= spare.word then
 					pending = nil
 					begin(plane, now)
@@ -373,7 +378,7 @@ function Refold.start(getPlane, play)
 	end
 	RunService.RenderStepped:Connect(function()
 		local ok, problem = pcall(frame)
-		if not ok then -- never leave the plane hidden or LAUNCH waiting
+		if not ok then -- never leave the plane hidden
 			warn("RefoldShow: " .. tostring(problem))
 			if show then pcall(drop) end
 			show = nil

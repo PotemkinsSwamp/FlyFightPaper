@@ -38,6 +38,7 @@ function Spec.run()
 		assert(said({ teammate = true, challengeOk = true, bountyOk = true, voice = true }) == "Mute")
 		assert(said({ teammate = true }) == "")
 		assert(said({ asked = true, bountyOk = true, bountySet = true, voice = true, muted = true }) == "Asked-,1 per match-,Unmute")
+		assert(said({ saidNo = true, challengeOk = true }) == "Said no-" and said({ asked = true, saidNo = true }) == "Asked-")
 		assert(said({ challengedBy = true, asked = true, bountyOk = true, theirBounty = true, bountySet = true }) == "It's on!-,Has one-")
 		assert(said({ bountyOk = true, paper = 60, voice = true, mutedAll = true }) == "1 at a time-,Need 100-,All muted-")
 		assert(said({ over = true, challengeOk = true, bountyOk = true, voice = true }) == "Mute") -- between matches

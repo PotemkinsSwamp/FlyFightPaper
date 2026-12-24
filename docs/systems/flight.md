@@ -68,7 +68,8 @@ held and augments speed by the equipped module; clamp stacked environmental spee
   head-on never counts; the nearest such plane is picked). It keeps that plane while it stays within
   `keep_range_studs`/`keep_cone_deg` (another plane passing in front can't steal it) and lets go `lost_seconds` after
   losing it, or at once when it folds. Your speed eases to the enemy's, a little faster while further back than
-  `follow_studs` (so you close in), never faster than your own speed nor below `floor_factor`. Boost cancels it. No
+  `follow_studs` (so you close in), never faster than your own speed nor below `floor_factor`, which is low enough for the fastest
+  plane to sit behind the slowest; a pickup's and a dive's speed count ([2026-12-23](../decisions/2026-12-23-your-own-day-launch-at-once.md)). Boost cancels it. No
   extra Lift cost (it only works while tailing). Off: Settings > Speed match (phones only).
 
 ## Code

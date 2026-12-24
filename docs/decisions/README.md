@@ -6,6 +6,7 @@ affects. If a decision is reversed, add a new note and mark the old one "Replace
 Claude's own smaller calls waiting for Alan's review live in [STATE](../../state/STATE.md) under
 "Decisions to review". Back to [HOME](../HOME.md).
 
+- [2026-12-23 The daily gift goes by your own calendar day, the plane launches at once, no reaction back, a second challenge after a no, speed match slows enough](2026-12-23-your-own-day-launch-at-once.md)
 - [2026-12-23 The first 60 seconds: loading ends at the desk, one tap and you fly; the beta welcome, the menu and the tour come after the first match](2026-12-23-the-first-sixty-seconds.md)
 - 2026-12-23: [The menu keeps your desk and your streak; the shop is a market stall in your hangar](2026-12-23-the-menu-keeps-your-desk-and-streak.md)
 - [2026-12-23 The ad, the icon and the page show what a new player sees in the first match, not the rare skins](2026-12-23-pictures-show-the-first-match.md)

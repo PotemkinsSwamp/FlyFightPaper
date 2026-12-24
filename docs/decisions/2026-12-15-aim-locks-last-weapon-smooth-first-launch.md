@@ -17,6 +17,7 @@ After trying the last build ([playtest](../playtests/2026-12-15-aim-switch-and-f
   hold (it would swallow a timed tap).
 - Auto-fire never takes the lock back: only his own press does. The lock stays through a fold.
 - LAUNCH pressed before the kid is in the chair says "Get ready..." and goes by itself, after 5 s at most.
+  (Replaced 2026-12-23: [it goes at once](2026-12-23-your-own-day-launch-at-once.md).)
 
 ## Why the launch went wrong
 The server flew the takeoff and handed the plane to the player's device at its end. A phone still loading drew it in

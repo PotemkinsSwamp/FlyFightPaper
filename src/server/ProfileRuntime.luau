@@ -313,7 +313,7 @@ end
 function Runtime:process(e)
  local op=e.queue[1];if not op then return true end
  local before=e.profile and e.profile.Data -- (replaced, not changed, by a save change: Telemetry compares the two)
- local success,result=pcall(function()return self.service:apply(e.account,op)end)
+ local success,result=pcall(function()return self.service:apply(e.account,op,e.player:GetAttribute("DayOffset"))end)
  if not success or (result.status~="ok" and result.status~="error") then return false end
  table.remove(e.queue,1);e.failures=0
  if result.status=="ok" and before and e.profile.Data~=before then pcall(Telemetry.saved,e.player,op,before,e.profile.Data,result.value) end
@@ -526,16 +526,18 @@ function Runtime:update(e)
  local now=self.service.unix();local day=math.floor(now/86400)
  -- A press can collect the waiting pile or first record today's visit.
  local gift=e.snapshot.dailyGift
+ local offset=e.player:GetAttribute("DayOffset") or 0
+ local giftToday=Commerce.giftToday(gift,now,offset) -- (their own calendar's day)
  local waiting=Commerce.giftWaiting(gift)
- local ready=waiting>0 or day>gift.lastDay
+ local ready=waiting>0 or giftToday>gift.lastDay
  e.player:SetAttribute("DailyGiftWaiting",waiting)
- local giftDay=Commerce.dailyGiftDay(gift,day)
- local paidDays,free=Commerce.giftSaveCost(gift,day)
+ local giftDay=Commerce.dailyGiftDay(gift,giftToday)
+ local paidDays,free=Commerce.giftSaveCost(gift,giftToday)
  e.player:SetAttribute("DailyGiftNext",(giftDay-1)%7+1)
  e.player:SetAttribute("DailyGiftStreakDay",giftDay)
  e.player:SetAttribute("DailyGiftReady",ready)
- e.player:SetAttribute("DailyGiftSecondsLeft",ready and 0 or 86400-now%86400)
- e.player:SetAttribute("DailyGiftMissed",Commerce.giftMissedOnVisit(gift,day))
+ e.player:SetAttribute("DailyGiftSecondsLeft",ready and 0 or (giftToday+1)*86400-now-offset)
+ e.player:SetAttribute("DailyGiftMissed",Commerce.giftMissedOnVisit(gift,giftToday))
  e.player:SetAttribute("DailyGiftSavePaid",paidDays)
  e.player:SetAttribute("DailyGiftSaveFree",free==1)
  e.player:SetAttribute("TallyMarks",e.snapshot.tallyMarks)

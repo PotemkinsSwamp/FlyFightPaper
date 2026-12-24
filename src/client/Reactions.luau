@@ -217,10 +217,6 @@ local function arrive(event)
 	local tagPop = Instance.new("UIScale")
 	tagPop.Scale, tagPop.Parent = 0.2, tag
 	tween(tagPop, 0.18, { Scale = 1 })
-	if event.answer then -- (yours for them is still unused: send it back)
-		if not tray then popUp(event.from, event.name)
-		elseif tray.id == event.from and tray.air then tray.ends = os.clock() + AIR end
-	end
 	task.wait(HOLD)
 	tag:Destroy()
 	sheet.frame.Rotation = 0

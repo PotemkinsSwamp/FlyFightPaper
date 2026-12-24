@@ -96,6 +96,15 @@ function Rules.giftLadder(prestige) -- the prestige ladder's row: the last one w
 	for _, entry in ipairs(Gift.prestige_ladder) do if entry.rank <= (prestige or 0) then row = entry end end
 	return row
 end
+-- The gift's day by the player's own calendar (Alan 2026-12-23: played 3 p.m. yesterday, back at 8 p.m. today, "it should
+-- still count because it's the next day"; days used to turn over at UTC midnight, 7 p.m. for him). offset: their clock's
+-- seconds ahead of UTC (the DayOffset attribute). Never behind what is saved (a trip west, or a day saved by UTC), and a
+-- day is missed only when UTC missed it too (a trip east, or a day saved by UTC): then yesterday's gift comes first.
+function Rules.giftToday(gift, now, offset)
+	local utc, today = now // 86400, (now + (offset or 0)) // 86400
+	if today - gift.lastDay == 2 and utc - gift.lastDay == 1 then today = utc end
+	return math.max(today, gift.lastDay, gift.playedDay or -1)
+end
 function Rules.giftMissed(gift, today) -- missed days waiting on an answer; none while there's nothing to lose (day 1)
 	if gift.lastDay < 0 or upcoming(gift) == 1 then return 0 end
 	return math.max(0, today - gift.lastDay - 1)
@@ -145,16 +154,17 @@ function Rules.giftWords(reward)
 end
 -- The come-back note (Alan 2026-12-07, docs/plan/COMEBACK-REMINDERS-PLAN.md): only for a player who arrived today
 -- before leaving at `leftAt` (unix), so tomorrow's day is exactly what waits. Sent about 23 hours after they left (their
--- usual time) but never before the next UTC day starts, and only while that day lasts: after it the day is missed and
+-- usual time) but never before their next day starts (giftToday), and only while that day lasts: after it the day is missed and
 -- the words would be false. Returns {due, expires, day, prize} or nil.
-function Rules.comebackNote(gift, leftAt)
-	local today = leftAt // 86400
+function Rules.comebackNote(gift, leftAt, offset)
+	offset = offset or 0
+	local today = (leftAt + offset) // 86400
 	if type(gift) ~= "table" or gift.lastDay ~= today or Rules.giftWaiting(gift) >= Rules.MAX_WAITING_GIFTS then return nil end
 	local day = upcoming(gift)
 	local reward = Gift.rewards[day]
 	local prize = reward and Rules.giftWords(reward)
 	if not prize then return nil end
-	return { due = math.max(leftAt + 23 * 3600, (today + 1) * 86400 + 60), expires = (today + 2) * 86400, day = day, prize = prize }
+	return { due = math.max(leftAt + 23 * 3600, (today + 1) * 86400 - offset + 60), expires = (today + 2) * 86400 - offset, day = day, prize = prize }
 end
 function Rules.giftAfter(gift, today, played, prestige)
 	if not played or gift.lastDay >= today then return gift end

@@ -166,7 +166,7 @@ function Spec.run()
   assert(service:attach("player",profile,{connected=true,mapLoaded=true}).status=="ok")
   assert(service:apply("player",service:prepare("player",{kind="contribution",points=10,multipliers={paper=1,xp=1}})).status=="ok")
   local runtime=setmetatable({mock=true,entries={},service=service},require(Server.ProfileRuntime))
-  local player={UserId=1,SetAttribute=function()end}
+  local player={UserId=1,SetAttribute=function()end,GetAttribute=function()end}
   local entry={player=player,account="player",loaded=true,queue={},callbacks={},seen={},lastSavedVersion=0}
   runtime.entries[player]=entry
   assert(runtime:enqueue(player,{kind="contribution",points=5},"last_reward"))

@@ -177,7 +177,7 @@ function Spec.run()
   f:timer();rt:endChallenges()
   assert(last("1").won==nil and last("1").me==1 and last("2").won==nil and not next(rt.challengeWins))
  end)
- test("challenges refuse bad targets, teammates, a second one and asking again after a no",function()
+ test("challenges refuse bad targets, teammates, a second one and asking a third time after two noes",function()
   local rt,f,p,_,last=challengeMatch("TDM")
   local ally,enemy,other
   for key,pilot in pairs(p) do if key~="1" then if pilot.team==p["1"].team then ally=key elseif enemy then other=key else enemy=key end end end
@@ -185,7 +185,11 @@ function Spec.run()
   assert(not rt:challenge("1",nil) and not next(rt.challenges))
   assert(rt:challenge("1",enemy) and not rt:challenge("1",other))
   assert(rt:answerChallenge(enemy,false) and last("1").kind=="challengeNo" and not next(rt.challenges))
-  assert(not rt:challenge("1",enemy) and not rt:answerChallenge(enemy,true))
+  local me=p["1"].player
+  assert(not rt:answerChallenge(enemy,true) and me:GetAttribute("ChallengeNo")==nil and me:GetAttribute("ChallengeOk")==true)
+  assert(rt:challenge("1",enemy) and me:GetAttribute("ChallengeAsked")==enemy) -- once more
+  assert(rt:answerChallenge(enemy,false) and me:GetAttribute("ChallengeAsked")==nil and me:GetAttribute("ChallengeNo")==","..enemy..",")
+  assert(not rt:challenge("1",enemy) and rt:challenge(enemy,"1") and rt:answerChallenge("1",false)) -- they can still ask
   f.m.phase="READY";assert(not rt:challenge("1",other))
  end)
  test("leaving ends a challenge at once and frees the other pilot",function()
@@ -220,9 +224,9 @@ function Spec.run()
   end
   assert(not rt:react("3",{to="2",kind="angry"}) and #rt.told==0)
   assert(rt:react("2",{to="1",kind="crying"}))
-  local got=last("1");assert(got.kind=="reaction" and got.picture=="crying" and got.from=="2" and got.name and got.answer==true)
+  local got=last("1");assert(got.kind=="reaction" and got.picture=="crying" and got.from=="2" and got.name and got.answer==nil)
   assert(not rt:react("2",{to="1",kind="angry"})) -- one a fold
-  assert(rt:react("1",{to="2",kind="smug"}) and last("2").picture=="smug" and last("2").answer==nil)
+  assert(rt:react("1",{to="2",kind="smug"}) and last("2").picture=="smug")
   for _,muted in {{["1"]=true},{all=true}} do
    fold("1","2");rt.voice.muted[p["2"].player]=muted
    local before=#rt.told;assert(rt:react("1",{to="2",kind="angry"}) and #rt.told==before)
@@ -230,7 +234,7 @@ function Spec.run()
   fold("1","2");f.m.round.participants["2"].present=false;assert(not rt:react("1",{to="2",kind="angry"}))
   f.m.round.participants["2"].present=true;f:timer();assert(not rt:react("1",{to="2",kind="angry"}))
  end)
- test("bots send and answer reactions, fitting who folded whom, and never to each other",function()
+ test("bots send reactions fitting who folded whom, never to each other, and never as an answer",function()
   local rt,f,p,_,last=challengeMatch()
   local rules=require(game.ReplicatedStorage.FlyFightPaper.Generated.Gameplay).rounds.reactions
   rt.reacts,rt.botReacts,rt.voice={},{},{muted={}}
@@ -241,10 +245,8 @@ function Spec.run()
    f:advance(rules.bot_to_seconds);f.m:tick();rt:stepReactions()
    assert(not rt.reacts["4>1"] and not next(rt.botReacts) and table.find(rules[case[3]],last("1").picture))
   end
-  local chance
-  function rt:botReaction(from,to,c) chance={from.id,to.id,c} end
   rt.reacts["4>1"]="folded";rt.reacts["1>4"]="folder"
-  assert(rt:react("1",{to="4",kind="laughing"}) and chance[1]=="4" and chance[2]=="1" and chance[3]==rules.bot_answers)
+  assert(rt:react("1",{to="4",kind="laughing"}) and not next(rt.botReacts) and rt.reacts["4>1"])
  end)
  test("the winners' scene: watchers clap and throw, a winner throws back at the last one who hit them, and nothing else gets through",function()
   local rt,f,p=challengeMatch()
@@ -410,6 +412,24 @@ function Spec.run()
   assert(live.daily[1].progress==2 and live.daily[2].progress==450 and live.daily[3].progress==3)
   assert(saved.daily[1].progress==0)
   assert(runtime:liveMissions({UserId=8},saved)==saved)
+  row.present=false -- at the menu: the match still counts for them, so the counts stay on show
+  assert(runtime:liveMissions({UserId=7},saved).daily[1].progress==2)
+  row.forfeited=true
+  assert(runtime:liveMissions({UserId=7},saved)==saved)
+  row.present,row.forfeited=true,nil
+  -- A goal reached is kept at once, once.
+  row.kills=12
+  local player,ops={UserId=7},{}
+  runtime.banking,runtime.banked={},{}
+  runtime.profileView={FireClient=function()end}
+  runtime.profiles={entries={[player]={account="1"}},service={liveBoostView=function()return {status="ok",value={boosts={}}} end,
+   chestPaperAllowed=function()return false end,takeKept=function()return nil end},
+   view=function()return {paperMilli=0,xpMilli=0,missions=saved} end,
+   enqueue=function(_,_,input,_,callback)table.insert(ops,{input,callback});return true end}
+  runtime:sendProfile(player);runtime:sendProfile(player)
+  assert(#ops==1 and ops[1][1].kind=="missionBank" and ops[1][1].missions.folds==12)
+  ops[1][2](true)
+  assert(runtime.banked["1"] and not runtime.banking["1"])
   runtime.engine.phase="RESULTS"
   assert(runtime:liveMissions({UserId=7},saved)==saved)
  end)

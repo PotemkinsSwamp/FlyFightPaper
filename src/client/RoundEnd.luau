@@ -719,7 +719,7 @@ function RoundEnd.start()
 	-- The server's news that this match's statistics finished at least one mission (RoundRuntime).
 	task.spawn(function()
 		Root:WaitForChild("MissionsFinished").OnClientEvent:Connect(function(finished)
-			if type(finished) ~= "table" or #finished == 0 then return end
+			if type(finished) ~= "table" or #finished == 0 or state.missionDone then return end
 			state.missionDone, state.slipAt = true, os.clock()
 			if state.snap and state.snap.phase == "RESULTS" then update(state.snap) end
 		end)

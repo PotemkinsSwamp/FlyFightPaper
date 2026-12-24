@@ -48,6 +48,7 @@ function Controller.start(plane)
 	local push -- this hard push away ({ plane, at }, `at` kept fresh while it is held), or nil; state.push is the last one
 	-- Brake and speed matching: the share of cruise speed flown (eased), the brake as last sent, the plane followed.
 	local share, brakeSent, match = 1, false, {}
+	local dived = 1 -- how much faster than cruise a dive has it flying
 	local planes = workspace:WaitForChild("Planes")
 	-- Phones: the enemy you are tailing and the share of speed that matches it (SpeedMatch), or nil.
 	local function matched(now)
@@ -60,7 +61,7 @@ function Controller.start(plane)
 		local me = { position = body.Position, look = body.CFrame.LookVector, velocity = body.AssemblyLinearVelocity }
 		local id = SpeedMatch.pick(match, me, others, now, Config.speed_match)
 		if not id or not others[id] then return nil end
-		return id, SpeedMatch.factor(me, others[id], plane:GetAttribute("Speed"), Config.speed_match)
+		return id, SpeedMatch.factor(me, others[id], plane:GetAttribute("Speed") * (plane:GetAttribute("BoostSpeedFactor") or 1) * dived, Config.speed_match)
 	end
 	local function setAim(direction)
 		local look = aimFrame.LookVector
@@ -342,7 +343,7 @@ function Controller.start(plane)
 		if boost ~= boostSent then boostSent = boost; Root.FlightAction:FireServer("boost", boost) end
 		-- Brake (Space, Alan 2026-10-29): slower and a little tighter in turns while held; the server drains Lift faster.
 		-- Phones also have a BRAKE button, and close behind an enemy their speed eases down to its speed (Settings > Speed
-		-- match). Both at once never stack: the brake's speed wins (it is never above speed matching's lowest).
+		-- match). Both at once never stack: the brake's speed wins (the pilot's own hand on it).
 		local braking = not blocked and not boost and not pinned and (Input:IsKeyDown(Options.keys.brake) or Touch.brake)
 		if braking ~= brakeSent then brakeSent = braking; Root.FlightAction:FireServer("brake", braking) end
 		local wanted = braking and Config.brake_speed_factor or 1
@@ -371,6 +372,7 @@ function Controller.start(plane)
 		-- Running out of Lift mid-dive carries the dive's speed into the glide.
 		glide = lift <= 0 and Rules.glide(glide or momentum, heading, cruise, dt) or nil
 		momentum = lift > 0 and Rules.dive(momentum, heading, cruise, dt) or nil
+		dived = (glide or momentum) / math.max(cruise, 1)
 		local desired = Rules.velocity(heading, speed * (momentum or cruise) / cruise, lift, plane:GetAttribute("Updraft") or 0, glide, cruise)
 		-- The Range: the plane hangs on its spot and only turns to aim.
 		local pin = plane:GetAttribute("Pinned")

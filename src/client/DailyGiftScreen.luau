@@ -511,7 +511,7 @@ function DailyGiftScreen.new(playerGui, api)
 		ui.button(layer, "Drop", Assets.unlock.buttonCream, "No thanks", right + 70, 856, 360, 86, 1, function() api.drop() end, 44).ZIndex = 10
 	end
 
-	-- state = { gift = profile.dailyGift, today = UTC day, prestige, now = server time }
+	-- state = { gift = profile.dailyGift, today = the player's day (CommerceRules.giftToday), prestige, now = their own clock }
 	function self.show(newState)
 		state = newState
 		self.redraw()
@@ -532,8 +532,8 @@ function DailyGiftScreen.new(playerGui, api)
 			end
 		end
 		if not (profile and profile.dailyGift) then return end
-		local now = Clock.now()
-		self.show({ gift = profile.dailyGift, today = now // 86400, prestige = player:GetAttribute("Prestige") or 0, now = now })
+		local now, offset = Clock.now(), player:GetAttribute("DayOffset") or 0
+		self.show({ gift = profile.dailyGift, offset = offset, today = Rules.giftToday(profile.dailyGift, now, offset), prestige = player:GetAttribute("Prestige") or 0, now = now + offset })
 	end
 
 	-- While the page shows: the days pop in week by week, then today hops, the star bobs, the rays pulse, the stickers
@@ -560,8 +560,9 @@ function DailyGiftScreen.new(playerGui, api)
 			end
 			if now - last >= 1 and state then
 				last = now
-				state.now = Clock.now()
-				if state.now // 86400 ~= state.today then self.update(game:GetService("Players").LocalPlayer, { dailyGift = state.gift }) end
+				local offset = state.offset or 0
+				state.now = Clock.now() + offset
+				if Rules.giftToday(state.gift, state.now - offset, offset) ~= state.today then self.update(game:GetService("Players").LocalPlayer, { dailyGift = state.gift }) end
 				self.tick()
 			end
 		end)

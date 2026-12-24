@@ -279,7 +279,7 @@ yours yellow. A team round: red left, blue right, each with its score, places in
   stays over it; the rest of the flying screen steps away. A menu, a lesson or the end of the round puts it away, so the mouse is never left free.
 - **Between matches** (from the report card until the next round; not over the winners' scene) it opens too, with the last match's numbers and only Mute and Mute all
   (Alan 2026-12-16). On a phone "Tap for standings" is there from the vote on; during the report card only Tab opens it.
-- **Click a pilot:** Challenge, Bounty and Mute open under their strip, and that column closes up to make room. A button that can't be used is grey and says why ("Asked", "It's on!",
+- **Click a pilot:** Challenge, Bounty and Mute open under their strip, and that column closes up to make room. A button that can't be used is grey and says why ("Asked" while they haven't answered, "Said no" after two noes, "It's on!",
   "1 at a time", "Has one", "1 per match", "Need 100", "All muted"). A teammate has only Mute (without voice chat: "On your team"). Yourself: nothing.
 - **Tags,** one per pilot, the first that fits: WANTED, BOUNTY and its Paper, CHALLENGE, RIVAL, MUTED. Right of the name; under a long one, so the name stays big.
 - **Its papers** are the shop's cream square (the board), the Hangar's white label tinted (name strips, tags, grey buttons) and the desk menu's strips. `dress` pieces one together at its own

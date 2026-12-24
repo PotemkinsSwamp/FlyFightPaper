@@ -366,7 +366,12 @@ function Service:_missionAction(p,op,seed)
   if changed then return {type="MissionRefused",code=code,shortfall=shortfall} end
   return nil,code,shortfall and {shortfall=shortfall}
  end
- if op.kind=="missionClaim" then
+ if op.kind=="missionBank" then
+  local banked,finished=Missions.bank(p.missions,op.missions)
+  if not banked then return refuse(finished) end
+  p.missions=banked
+  return {type="MissionsBanked",count=#finished}
+ elseif op.kind=="missionClaim" then
   local claimed,reward=Missions.claim(p.missions,op.list,op.index)
   if not claimed then return refuse(reward) end
   local paid,why=payMissionReward(p,reward,op.id)
@@ -603,9 +608,9 @@ function Service:_effect(p,op,boostState,seed,playtimeClaim)
 		result={type="MatchDoubled",paper=paper,xp=amountXP,matchId=lock and lock.matchId or nil}
 	elseif op.kind=="dailyGift" or op.kind=="streakSave" then
 		-- A paid streak save (its receipt, or Studio's practice buy) answers "save" for the paid days waiting now.
-		-- ponytail: any number of them, so a UTC day passing between Roblox's box and the receipt costs us a day, never
+		-- ponytail: any number of them, so a day passing between Roblox's box and the receipt costs us a day, never
 		-- the buyer. Nothing waiting: refused, so Roblox keeps the receipt and retries it on later joins.
-		local day=op.kind=="streakSave" and math.floor(self.unix()/86400) or op.day
+		local day=op.day -- (a save's: the player's day now, set in apply)
 		local gift,reward,why=giftOutcome(p,op.kind=="streakSave" and {day=day,choice="save",played=true,paid=true} or op)
 		if not gift then return nil,why end
 		if reward then local paid,err=payGiftReward(p,v,reward,op.id);if not paid then return nil,err end end
@@ -759,7 +764,7 @@ function Service:_effect(p,op,boostState,seed,playtimeClaim)
 			end
 			result={type="RefoldCancelled",intentId=op.intentId}
 		end
-	elseif op.kind=="missionClaim" or op.kind=="missionSwap" or op.kind=="devFinishMissions" then
+	elseif op.kind=="missionClaim" or op.kind=="missionSwap" or op.kind=="missionBank" or op.kind=="devFinishMissions" then
 		return self:_missionAction(p,op,seed)
 	elseif op.kind=="inviteJoin" then
 		-- Came through a friend's invite (Alan 2026-11-30): kept only for a new player, and only the first inviter.
@@ -833,7 +838,7 @@ function Service:_effect(p,op,boostState,seed,playtimeClaim)
 	return assert(Schema.copy(result))
 end
 local allowed={bountySet=true,bountyBack=true,bountyAward=true,bountyClaim=true,bountySent=true,tally=true,seen=true,paidChest=true,receipt=true,streakSave=true,giftReceived=true,passGrant=true,dailyGift=true,playtimeAdd=true,playtimeBox=true,starterPack=true,paperJar=true,doubleLock=true,matchDouble=true,contribution=true,finalBonus=true,equipmentPurchase=true,prestige=true,preset=true,rangePreset=true,rangeSlot=true,settings=true,lessonDone=true,unlocksSeen=true,
- qualification=true,purchasedPaper=true,boostIntent=true,useBoost=true,statistics=true,missionClaim=true,missionSwap=true,devFinishMissions=true,devCapsule=true,refoldIntent=true,lookPurchase=true,lookWear=true,lookUnlock=true,openChest=true,
+ qualification=true,purchasedPaper=true,boostIntent=true,useBoost=true,statistics=true,missionClaim=true,missionSwap=true,missionBank=true,devFinishMissions=true,devCapsule=true,refoldIntent=true,lookPurchase=true,lookWear=true,lookUnlock=true,openChest=true,
  emotePurchase=true,emoteWear=true,emoteUnlock=true,inviteJoin=true,inviteGift=true,inviteReward=true,groupReward=true,firstFoldGift=true,welcomeChest=true,
  refoldDeliver=true,refoldCancel=true,refoldRetire=true,refoldRefund=true,refoldApplied=true}
 local function appliedOutcome(value,replayed)
@@ -845,7 +850,8 @@ local function appliedOutcome(value,replayed)
  return applied
 end
 local rewardKinds={tally=true,contribution=true,finalBonus=true,qualification=true,statistics=true,inviteJoin=true,inviteGift=true,inviteReward=true,groupReward=true,firstFoldGift=true,welcomeChest=true}
-function Service:apply(account,input)
+-- dayOffset: the player's own clock against UTC (their DayOffset attribute), for the daily gift's day.
+function Service:apply(account,input,dayOffset)
  local s=self:_session(account);if not s then return outcome("retry","profile_unavailable") end
  local op=Schema.copyOperation(input)
  if not op or not allowed[op.kind] or not Schema.id(op.id) then return outcome("error","invalid_operation") end
@@ -955,6 +961,7 @@ function Service:apply(account,input)
   end
   if op.kind=="emoteUnlock" and Emotes.owns(s.profile.Data.emotes,op.emoteID) then return outcome("error","owned") end
  end
+ if intent and intent.kind=="streakSave" then intent.day=Commerce.giftToday(s.profile.Data.dailyGift,self.unix(),dayOffset) end
  local advanced,why=self:_advance(s);if not advanced then return outcome("retry",why) end
  local playtimeClaim
  if op.kind=="playtimeBox" then

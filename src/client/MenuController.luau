@@ -354,6 +354,10 @@ render=function()
  ChestOpening.closed=function() task.defer(render) end -- (the page behind catches up, and the notes held back are offered)
  local function account() return tostring(player:GetAttribute("DevAll"))..tostring(player:GetAttribute("TestAccount")) end
  local devAll=account()
+ local function giftDay()
+  local gift=state.profile and state.profile.dailyGift
+  return gift and require(Root.Shared.CommerceRules).giftToday(gift,Clock.now(),player:GetAttribute("DayOffset")) or Clock.now()//86400
+ end
  Root:WaitForChild("ProfileView").OnClientEvent:Connect(function(profile)
   local oldLooks,oldBoosts=state.profile and state.profile.looks,state.profile and state.profile.keptBoosts
   local previous=state.profile and state.profile.chests
@@ -361,7 +365,11 @@ render=function()
   missionsWaiting=MissionsScreen.waiting(profile.missions);showCount()
   -- Today's gift not opened yet (Alan 2026-12-02: it pops up on joining, as in other games): the gift page opens once a
   -- day at the main menu, with its "save your streak?" note when missed days wait.
-  local today=Clock.now()//86400
+  -- Their own calendar's day (CommerceRules.giftToday). The server keeps the clock it is told once a visit, and answers
+  -- with a fresh profile; until then no day is counted.
+  local offset=player:GetAttribute("DayOffset")
+  if not offset then action:FireServer("dayOffset",Clock.ahead()) end
+  local today=giftDay()
   -- Not on the day of a first match (its chest is that day's gift: Menu.welcome), nor before the beta's welcome has been
   -- read. A move from Play doesn't ask again either.
   -- Showing up counts the day (Alan 2026-12-18): the server is told once the day's first profile is in, and the gift
@@ -369,7 +377,7 @@ render=function()
   -- is open it is told once a day; otherwise again after 30 s if the day still isn't counted (a busy save).
   local gift=profile.dailyGift
   local giftsWaiting=gift and #(gift.waiting or {}) or 0
-  if gift and gift.lastDay<today then
+  if offset and gift and gift.lastDay<today then
    local open=require(Root.Shared.CommerceRules).giftMissed(gift,today)>0
    if state.arriveDay~=today or not open and os.clock()-(state.arriveAt or -1e9)>30 then
     state.arriveDay,state.arriveAt=today,os.clock()
@@ -380,7 +388,7 @@ render=function()
   player:SetAttribute("GiftWaiting",giftsWaiting) -- the red "!" on Rewards and on the map's Daily gift button (TreasureMap)
   if player:GetAttribute("NewPilot") then state.giftAsked=today end
   if state.giftAsked~=today and state.screen=="home" and not state.overlay and not player:GetAttribute("InMatch") and not Tutorial.arriving
-   and giftsWaiting>0 and not autoPlay and (profile.mock or profile.lessons and profile.lessons.betaWelcome) then
+   and offset and giftsWaiting>0 and not autoPlay and (profile.mock or profile.lessons and profile.lessons.betaWelcome) then
    state.giftAsked=today;Menu.show("gift")
   end
   -- The beta's welcome (BetaWelcome): once, at the first main menu after a first match (Alan 2026-12-23: nothing to read
@@ -446,7 +454,7 @@ render=function()
   local deadline=os.clock()+(always and 3.5 or 8) -- (the profile comes every 3 s)
   while not ready() and os.clock()<deadline do task.wait(0.5) end
   if not ready() and not always then return false end
-  state.giftAsked,flying,flown=Clock.now()//86400,true,true
+  state.giftAsked,flying,flown=giftDay(),true,true
   WelcomeChest.play({hold=function(on) Root:SetAttribute("OverlayOpen",on);action:FireServer("overlay",on) end,
    open=function() local wallet=state.profile and state.profile.chests;if wallet then action:FireServer("openChest",{chest="paper",opened=wallet.opened,source="earned"}) end end})
   flying=false

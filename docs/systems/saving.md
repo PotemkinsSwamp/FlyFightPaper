@@ -100,6 +100,7 @@ The save keeps the current UTC day and week, both lists, swap counts, finished-d
 
 - The profile sent to the client and each Claim or Swap use refreshed missions. A UTC reset pays finished, unclaimed cards and saves the new lists together. An older server clock leaves a newer saved period in place.
 - `statistics` uses the match completion time for mission progress. An earlier-day, ineligible or invalid summary leaves mission progress alone. Match statistics and other rewards still settle. Freshly finished cards go to that player via `MissionsFinished` after the operation is accepted.
+- A goal finished mid-match is saved at once (`missionBank`, `Missions.bank`; 2026-12-23), so Claim! works before the match ends and the menu shows what the hangar shows. The match's end adds nothing to it again.
 - `missionClaim` pays the saved card's reward and marks it claimed together. Paper counts as earned Paper, XP goes toward levels, and chests enter earned stock.
 - `missionSwap` replaces the card and deducts the Paper together at the server's price. Each operation uses the saved sequence to handle retries.
 - `Dev: finish missions` marks the current cards ready to claim on Studio's practice profile. It also fills the fixed card's daily count. `Dev: finish one daily` finishes the next open daily as a real finish (the 15, the day's star at 2 of 3).

@@ -36,13 +36,13 @@ end
 
 -- The buttons under a picked pilot, in order: { kind, words, off }; off: greyed, its words say why. Empty for yourself,
 -- and for a teammate without voice chat. is: { mine, teammate, voice, muted, mutedAll, challengeOk (you may ask somebody),
--- challengedBy (your challenge is with them), asked (you already asked them), bountyOk (the account may), bountySet (yours
+-- challengedBy (your challenge is with them), asked (they haven't answered yet), saidNo (twice: not again this round), bountyOk (the account may), bountySet (yours
 -- is out), theirBounty, paper, least (the smallest bounty), over (between two matches: only Mute) }
 function ScoreRows.actions(is)
 	local list = {}
 	if is.mine then return list end
 	if not is.teammate and not is.over then
-		local why = is.challengedBy and "It's on!" or is.asked and "Asked" or not is.challengeOk and "1 at a time"
+		local why = is.challengedBy and "It's on!" or is.asked and "Asked" or is.saidNo and "Said no" or not is.challengeOk and "1 at a time"
 		table.insert(list, { kind = "challenge", words = why or "Challenge", off = why and true or nil })
 		if is.bountyOk then
 			why = is.theirBounty and "Has one" or is.bountySet and "1 per match" or is.paper < is.least and "Need " .. is.least

@@ -133,12 +133,19 @@ function Service.new()
    end
    return
   end
-  local now=workspace:GetServerTimeNow();if now-p.lastAction<0.35 then return end;p.lastAction=now
-  if action=="launch" and p.model:GetAttribute("State")=="DESK" and not p.serviceBusy then self:launch(p);if self.onLaunch then self.onLaunch(player) end
-  elseif action=="fresh" and p.model:GetAttribute("State")=="DESK" and not p.serviceBusy then self:destroy(p,{kind="fresh"},"fresh")
+  -- Into the air, always at once (Alan 2026-12-23: "there isn't a lag or a wait"), so before the throttle: another word sent
+  -- a moment earlier (the fold cam's end) ate the press and the buttons stayed away for 2 s. The plane's state is the guard.
+  if action=="launch" then
+   if p.model:GetAttribute("State")~="DESK" then return end
+   if p.finishService then p.finishService() end -- (a repair or refold under way is done)
+   if not p.serviceBusy then self:launch(p);if self.onLaunch then self.onLaunch(player) end end
+   return
+  end
   -- Down (QuickLaunch; Alan 2026-12-22): "again" puts the same plane back in the air at once (Service:again), "hangar"
   -- brings the desk at once; neither sooner than quick_launch_after_seconds.
-  elseif action=="again" or action=="hangar" then self:sooner(p,action=="again")
+  if action=="again" or action=="hangar" then self:sooner(p,action=="again");return end
+  local now=workspace:GetServerTimeNow();if now-p.lastAction<0.35 then return end;p.lastAction=now
+  if action=="fresh" and p.model:GetAttribute("State")=="DESK" and not p.serviceBusy then self:destroy(p,{kind="fresh"},"fresh")
   -- The fold cam (Service:watch) has nothing more to show: back to the desk after the usual wait, not the longer one.
   elseif action=="refold" and p.refoldAt and p.model:GetAttribute("State")=="DESTROYED" then
    p.respawnAt=math.min(p.respawnAt,math.max(workspace:GetServerTimeNow(),p.refoldAt))

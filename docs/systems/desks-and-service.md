@@ -9,8 +9,7 @@ Every pilot has a desk. You launch from it and can fly back to land: Lift and Bo
 LAUNCH the server gives the player's device the plane (`TakeoffFrom`, network owner) and `FlightController` flies the
 path (`ServiceRules.takeoffAt`), then straight on until the server, seeing the plane at the path's end, says FLYING.
 Nothing is handed over in the air. A plane that comes no nearer to the end for `takeoff_late_seconds` 3 is put there.
-Bots are still flown by the server. LAUNCH pressed before the kid is seated says "Get ready..." (`Readying`) and goes by
-itself (5 s at most); the avatar is made as the player joins (`AvatarService`), and the plain body and the hangar's doors
+Bots are still flown by the server. **Nothing holds a launch back since 2026-12-23** ([decision](../decisions/2026-12-23-your-own-day-launch-at-once.md)): before the kid is seated it goes without the throw; the avatar is made as the player joins (`AvatarService`), and the plain body and the hangar's doors
 are fetched ahead. Checked in Play on a simulated bad connection (about 330 ms round trip, 11 frames a second): steps
 even all the way (were 5 to 14 studs a frame), no jump at the end (was about 13 to 20 studs), the kid seated before the
 desk opened, the throw on the first launch; and through a 2.5 s freeze mid-takeoff the plane carried on from where it was.
@@ -131,11 +130,10 @@ refold takes the desk 3 s, so its four folds are spaced out to fill them, and th
 done and the new plane has stopped changing. Your screen only,
 on copies; the real plane hides meanwhile (`RefoldShow`, which keeps a copy of the finished plane ready, because a
 swapped plane is gone before the show starts). The plane presses flat at about its wings' height, not its belly or
-the hangar floor: from the desk's camera the note and LAUNCH cover everything lower. While it plays LAUNCH is greyed,
-says "Folding..." and waits (`Refolding` on the shared folder), which adds about 2 s to changes that were instant
-(Claude's call from "never an instant swap"). During a repair or a refill the server refuses LAUNCH, so the button
-is greyed there too with the job as its word (the plane's `Service` attribute with `ServiceBusy`: Taping...,
-Refilling...). A refused refold (too little Paper) folds and pops back into the same plane. A new plane after a fold, or your first
+the hangar floor: from the desk's camera the note and LAUNCH cover everything lower. While it plays the plate
+says "Folding..." (`Refolding` on the shared folder), and during a repair or a refill the job's word (the plane's
+`Service` attribute with `ServiceBusy`: Taping..., Refilling...). A tap flies at once all the same (Alan 2026-12-23): the
+show ends (`Refold.finish`) and the job is done on the spot (`DeskService:job`, `p.finishService`). A refused refold (too little Paper) folds and pops back into the same plane. A new plane after a fold, or your first
 one, just appears. Studio: Dev > Room > "Refold show (at your desk)" plays a 3 s refold on the plane you have,
 nothing changed or charged. **His notes on the second build (same day):** it played behind the Hangar menu when he
 clicked a skin ("I can hear it rebuilding while I'm still in the hanger menu"), so back at the desk "the new plane

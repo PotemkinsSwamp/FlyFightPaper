@@ -250,6 +250,21 @@ function Spec.run()
 		assert(#finished == 2 and live.daily[1].progress == 10 and live.daily[2].progress == 1 and live.dailiesDone == 2)
 	end)
 
+	test("a goal reached mid-match is kept at once, nothing else, and the match's end doesn't count it twice", function()
+		local state = stateAt()
+		state.daily = {total("easy", "boosts", 10), total("medium", "paper", 650, {progress = 500}), total("hard", "folds", 36)}
+		state.weekly = {total("two_day", "matches", 6), total("three_day", "wins", 3), total("five_day", "damage", 23400)}
+		local running = summary({boosts = 4, folds = 5, damage = 900, paper = 200})
+		local banked, finished = Missions.bank(state, running)
+		assert(#finished == 1 and banked.daily[2].progress == 700 and banked.dailiesDone == state.dailiesDone + 1 and Missions.valid(banked))
+		assert(banked.daily[1].progress == 0 and banked.daily[3].progress == 0 and banked.weekly[3].progress == 0)
+		local claimed, reward = Missions.claim(banked, "daily", 2)
+		assert(claimed and reward.paper == 200)
+		local done, more = Missions.applyMatch(claimed, summary({boosts = 6, folds = 9, damage = 1000, paper = 900}))
+		assert(#more == 0 and done.daily[2].progress == 700 and done.daily[1].progress == 6 and done.dailiesDone == banked.dailiesDone)
+		assert(#select(2, Missions.bank(banked, running)) == 0)
+	end)
+
 	test("ineligible matches leave state alone and eligible matches require the refreshed day", function()
 		local state = stateAt()
 		local unchanged, finished = Missions.applyMatch(state, summary({eligible = false, folds = 1000, completedAt = JAN_1 + DAY}))
