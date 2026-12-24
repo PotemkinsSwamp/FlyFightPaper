@@ -313,14 +313,18 @@ local function partFoot(ctx, tab)
 		local mounts = ctx.draft.weapon_mounts
 		local gun, on = mounts[state.mount], 0
 		for _, each in mounts do if each then on += 1 end end
-		if not gun then return { text = "This spot is empty. Tap a gun to put it on.", small = "It's a " .. ctx.catalog:get(ctx.draft.body).mount_types[state.mount] .. " spot." }, {}, {} end
-		local text, small = sentences(ctx.catalog:get(gun).description)
 		local function off(act) return function() drop(ctx); change(ctx, act); ctx.render() end end
-		local actions, acts = { { text = "Take off", tone = "red" } }, { off(function(builder) return builder:selectMount(state.mount, false) end) }
-		if on > 1 then
+		local actions, acts = {}, {}
+		if gun then
+			table.insert(actions, { text = "Take off", tone = "red" })
+			table.insert(acts, off(function(builder) return builder:selectMount(state.mount, false) end))
+		end
+		if on > 0 then -- (always there with any gun on, an empty spot chosen too: Alan 2026-12-24, "you have to click on one to get all off")
 			table.insert(actions, { text = "All off", tone = "red" })
 			table.insert(acts, off(function(builder) return builder:clearMounts() end))
 		end
+		if not gun then return { text = "This spot is empty. Tap a gun to put it on.", small = "It's a " .. ctx.catalog:get(ctx.draft.body).mount_types[state.mount] .. " spot." }, actions, acts end
+		local text, small = sentences(ctx.catalog:get(gun).description)
 		return { text = text, small = small }, actions, acts
 	elseif tab == "boost" then
 		local boost = ctx.draft.utility and ctx.catalog:get(ctx.draft.utility)

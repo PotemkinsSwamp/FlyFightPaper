@@ -28,6 +28,7 @@ local BOB, BOB_SECONDS = 0.3, 3.2 -- how far it rises and sinks, in studs, and h
 -- planes clipped the stand, and so did any plane tipped over to show its underside), so it rises as it tips.
 local GAP = 3
 local BACK = 9 -- how fast a let-go plane turns back to how it sat (Alan: "it should snap back"); bigger is faster
+local STAYS = 10 -- seconds a let-go plane stays as it was turned first, "so you can see things" (Alan 2026-12-24)
 local TAP_MIN = 56 -- a tap area's smallest side, in pixels (a 44-point finger)
 local STEP = "HangarStage"
 local GLIDE = 0.45 -- seconds the camera takes between the first page and Customize
@@ -53,9 +54,13 @@ function Stage.new(cover, catalog, api)
 	local set, slots, count
 	local hung, hero = {}, nil -- hung[i] = { key, model }; hero = { key, model, off }
 	-- Grab the wheel and it turns (the plane rides on it); grab the plane and it alone turns and tips, any way up, and
-	-- goes back to how it sat when let go (Alan 2026-12-19). wheel: the turntable's turn. own: the plane's own turn and
-	-- tip on top of that. held: the drag going on, on "plane" or "wheel".
+	-- goes back to how it sat STAYS seconds after it was let go (Alan 2026-12-19, 2026-12-24). The wheel stays where it is
+	-- put. wheel: the turntable's turn. own: the plane's own turn and tip on top of that. held: the drag going on, on
+	-- "plane" or "wheel". letGo: when the plane was last let go. parked: the wheel was turned by hand, so it no longer turns
+	-- by itself. spun: how far the wheel was turned in Customize, for the kind that is open (posed).
 	local wheel, own, held = 0.6, { turn = 0, tip = 0 }, nil
+	local letGo, parked, spun, posed = -math.huge, false, 0, nil
+	local function staying() return os.clock() - letGo < STAYS end
 	local shown, borrowed, started = false, nil, 0
 	local data, hide
 	-- Customize: view = the parts board (HangarPartsBoard), parts = what HangarParts says is on it (nil on the first page),
@@ -339,6 +344,7 @@ function Stage.new(cover, catalog, api)
 				it.hang = gun and px or nil -- (a gun's tag hangs beside it on a string: over it, it hid the gun)
 				draw(it, gun and parts.marks[gun] or "empty", i == parts.mount, px)
 			end
+			return -- (no dots for the other kinds here: a click by a wing gun opened Wings, Alan 2026-12-24)
 		end
 		if parts.board.tab == "trail" or #parts.board.tabs < 8 then return end
 		for kind, name in PIECES do
@@ -461,6 +467,10 @@ function Stage.new(cover, catalog, api)
 		tap("Name", 3, function() api.rename() end)
 		tap("Pencil", 3, function() api.rename() end)
 		for _, name in { "Health", "Speed", "Climb", "Swerve", "Lift", "Weight" } do plate(name .. "Row", spots[name]).Active = false end -- (for the Hangar Tour's light)
+		local round, size = set.stand:GetBoundingBox()
+		local turner = plate("Turner", { cframe = round, size = size })
+		turner.ZIndex = 1
+		wire(turner, "wheel")
 		local at, big = hover()
 		local grab = plate("HoldPlane", { cframe = CFrame.lookAt(at.Position, camera.CFrame.Position), size = Vector2.new(big * 1.05, big * 0.8) })
 		grab.ZIndex = 2
@@ -475,7 +485,8 @@ function Stage.new(cover, catalog, api)
 				down = nil
 				if moved > 10 then return end
 				local on = Vector2.new(input.Position.X, input.Position.Y) - grab.AbsolutePosition + Vector2.new(grab.Position.X.Offset, grab.Position.Y.Offset)
-				local best, near = nil, TAP_MIN * 1.6
+				local guns = parts.board.tab == "weapons"
+				local best, near = nil, guns and math.huge or TAP_MIN * 1.6 -- (with Guns open, wherever you tap the plane the nearest gun spot is meant)
 				for name, it in marks do
 					if not it.at then continue end
 					local where = camera:WorldToViewportPoint(hero.model.PrimaryPart.CFrame * it.at)
@@ -483,7 +494,9 @@ function Stage.new(cover, catalog, api)
 					if far < near then best, near = name, far end
 				end
 				if not best then return end
-				if best:find("^Mount") then api.mount(tonumber(best:match("%d+"))) else api.kind(best:sub(4)) end
+				if not guns then api.kind(best:sub(4)); return end
+				local spot = tonumber(best:match("%d+"))
+				if spot ~= parts.mount or near < TAP_MIN * 0.8 then api.mount(spot) end -- (the chosen gun comes off with a second tap: only one right on it)
 			end)
 		end
 	end
@@ -496,7 +509,10 @@ function Stage.new(cover, catalog, api)
 		if not (held and (input.UserInputType == Enum.UserInputType.MouseMovement or input == held.input)) then return end
 		local dx, dy = (input.Position.X - held.at.X) * 0.015, (input.Position.Y - held.at.Y) * 0.015
 		held.at = input.Position
-		if held.kind == "wheel" then wheel += dx else own.turn += dx; own.tip += dy end -- (all the way over: no stop)
+		if held.kind == "wheel" then
+			wheel += dx; parked = true
+			if parts then spun += dx end
+		else own.turn += dx; own.tip += dy; letGo = os.clock() end -- (all the way over: no stop)
 	end)
 	UserInputService.InputEnded:Connect(function(input)
 		if swipe and (input == swipe.input or input.UserInputType == Enum.UserInputType.MouseButton1) then
@@ -513,8 +529,10 @@ function Stage.new(cover, catalog, api)
 		if not cover.Visible then hide(); return end
 		aim()
 		local t = os.clock() - started
-		if not held and not parts then wheel += dt * SPIN end
-		if not (held and held.kind == "plane") then
+		if not (held or parts or parked or staying()) then wheel += dt * SPIN end
+		if held and held.kind == "plane" then
+			if staying() then letGo = os.clock() end -- (counted from when it is let go)
+		elseif not staying() then
 			-- back the short way round, to level and facing as the wheel has it
 			own.turn = (own.turn + math.pi) % (2 * math.pi) - math.pi
 			own.tip = (own.tip + math.pi) % (2 * math.pi) - math.pi
@@ -530,9 +548,13 @@ function Stage.new(cover, catalog, api)
 			local at = set.hover
 			if parts then
 				local want = POSES[parts.board.tab]
+				if posed ~= parts.board.tab then -- another kind: turned to show that one, from however it was left
+					if pose then pose = CFrame.Angles(own.tip, 0, 0) * CFrame.Angles(0, own.turn, 0) * CFrame.Angles(0, spun, 0) * pose end
+					posed, spun, own.turn, own.tip, letGo = parts.board.tab, 0, 0, 0, -math.huge
+				end
 				local aimed = (ORIGIN - ORIGIN.Position) * CFrame.Angles(0, math.rad(want[1]), 0) * CFrame.Angles(math.rad(want[2]), 0, math.rad(want[3]))
 				pose = (pose or facing):Lerp(aimed, 1 - math.exp(-dt * EASE))
-				facing = CFrame.Angles(own.tip, 0, 0) * CFrame.Angles(0, own.turn, 0) * pose
+				facing = CFrame.Angles(own.tip, 0, 0) * CFrame.Angles(0, own.turn, 0) * CFrame.Angles(0, spun, 0) * pose
 				at = hover()
 			end
 			-- how far the plane reaches down from its middle, turned as it is
@@ -564,16 +586,9 @@ function Stage.new(cover, catalog, api)
 					end
 					if it.string then it.string.Visible = it.button.Visible and it.hang ~= nil end
 				end
-				-- A dot under a gun's tag or an empty spot's ring steps aside: the guns are what is open.
-				for name, dot in marks do
-					if not name:find("^Dot") or not dot.button.Visible then continue end
-					for other, it in marks do
-						if other:find("^Mount") and it.button.Visible and math.abs(it.x - dot.x) + math.abs(it.y - dot.y) < it.button.AbsoluteSize.X * 1.1 then dot.button.Visible = false; break end
-					end
-				end
 				-- The trail flows from the plane once it is dressed and still; a hand turning the plane takes it away meanwhile.
 				-- ponytail: the preview's pieces live in the room, not on the plane, so they can't turn with it.
-				local still = hero.model and not held and math.abs(own.turn) + math.abs(own.tip) < 0.01 and pose.LookVector:Dot(((ORIGIN - ORIGIN.Position) * CFrame.Angles(0, math.rad(POSES.trail[1]), 0) * CFrame.Angles(math.rad(POSES.trail[2]), 0, math.rad(POSES.trail[3]))).LookVector) > 0.9999
+				local still = hero.model and not held and (staying() or math.abs(own.turn) + math.abs(own.tip) < 0.01) and pose.LookVector:Dot(((ORIGIN - ORIGIN.Position) * CFrame.Angles(0, math.rad(POSES.trail[1]), 0) * CFrame.Angles(math.rad(POSES.trail[2]), 0, math.rad(POSES.trail[3]))).LookVector) > 0.9999
 				local id = parts.trail
 				if trail and (trail.id ~= id or trail.model ~= model or not still) then dropTrail() end
 				if id and still and not trail then
@@ -596,7 +611,7 @@ function Stage.new(cover, catalog, api)
 		if not set then set = Showroom.build(workspace, ORIGIN, cover:FindFirstAncestorWhichIsA("PlayerGui")) end
 		if customizing and not view then view = PartsBoard.build(set, ORIGIN, cover:FindFirstAncestorWhichIsA("PlayerGui")) end
 		if not shown then
-			shown, started, held = true, os.clock(), nil
+			shown, started, held, parked, letGo = true, os.clock(), nil, false, -math.huge
 			borrowed = { type = camera.CameraType, fov = camera.FieldOfView, at = camera.CFrame }
 			frame.Visible = true
 			Root:SetAttribute("Showroom", true) -- (the winners' scene and the vote cards keep out of it: RoundEnd)
@@ -607,7 +622,7 @@ function Stage.new(cover, catalog, api)
 	end
 	local function leaveParts()
 		if not parts then return end
-		parts, pose, swipe = nil, nil, nil
+		parts, pose, swipe, posed, spun, letGo = nil, nil, nil, nil, 0, -math.huge
 		view.open(false)
 		dropTrail()
 		outline()
@@ -623,6 +638,7 @@ function Stage.new(cover, catalog, api)
 		enter(true)
 		local first = parts == nil
 		parts = new
+		if staying() then letGo = os.clock() end -- (still at work on it: the turned plane stays longer)
 		if first then
 			view.open(true)
 			for _, plane in hung do if plane.model then plane.model.Parent = nil end end

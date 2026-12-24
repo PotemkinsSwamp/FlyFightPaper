@@ -115,6 +115,7 @@ on the left, a pegboard with the real parts is the menu on the right, for all ei
 - **Taps on the plane** pick the nearest gun, spot or part; a drag turns it and it turns back. With a trail on the plane stands still, so the trail shows.
 - **Fly** flies the plane on the page, also when another was picked. At the desk it puts it on the desk; in the Range it says "Test in Range".
 - **Presets** show Skins and Trails only, and their own paint until you put a skin on; nothing of a preset is ever saved over a loadout.
+- **Turning it to see (2026-12-24, [his words](../decisions/2026-12-24-customize-in-the-showroom.md)):** drag the plane and it stays 10 s after your last touch (`STAYS` in `HangarStage`), then goes back; the wheel stays where you put it until another kind opens. With Guns open a click on the plane picks the nearest gun spot; the dots for the other kinds show on every other tab but Trails. A second click right on the chosen gun takes it off. All off shows whenever a gun is on.
 - **The old binder** (below) is still there: Dev > Account > "Customize: new board / old binder". Nothing else opens it since the Hangar Tour moved to the board (2026-12-24). It is deleted once Alan has compared them.
 
 **Hangar rework built; Alan played it and OK'd it 2026-10-21; try-on/Select approved with the tutorials 2026-10-22** (the desk's quick menu is next) ([plan](../plan/HANGAR-PLAN.md),

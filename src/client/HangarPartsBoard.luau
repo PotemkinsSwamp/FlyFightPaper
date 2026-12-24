@@ -653,8 +653,9 @@ function PartsBoard.build(set, origin: CFrame, gui: Instance): View
 	end
 	local function hoverFor(aspect, phone)
 		-- The diagonally opposite wing tips sweep a wider circle than the
-		-- span alone. Centre that circle between the clip and the left rail.
-		return origin * C(phone and -.45 or -.96, 17.4, 0) * FRONT, phone and 17.4 or 18.8
+		-- span alone. Centre that circle between the clip and the left rail, in the
+		-- middle of the screen (Alan 2026-12-24: at 17.4 it was "all the way at the top").
+		return origin * C(phone and 1.6 or .6, 10.4, 0) * FRONT, phone and 17.4 or 18.8
 	end
 	return {
 		open = open, cameraFor = cameraFor, hoverFor = hoverFor, perPage = perPage,

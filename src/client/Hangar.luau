@@ -909,7 +909,17 @@ function Hangar.new(playerGui, api)
 	Hangar.tour = { api = taps, fly = function() save(true) end, state = state, render = function() render() end, close = function() api.flown() end }
 	-- Only refresh for displayed data. Dictionary order can change between identical network snapshots.
 	local shown
+	local account
 	function self.update(player, newProfile)
+		-- Another account (the Dev menu's level account, the test account): nothing of the one before stays in here.
+		local now = tostring(player:GetAttribute("DevAll")) .. tostring(player:GetAttribute("TestAccount"))
+		if account ~= now then
+			if account then
+				state.builder, state.dirty, state.unsaved, state.wearing, state.trying, state.tryLook, state.swap, state.before = nil, nil, nil, nil, nil, nil, nil, nil
+				state.undo, state.sent, shown = {}, {}, nil
+			end
+			account = now
+		end
 		local key = newProfile and {player:GetAttribute("Paper") or newProfile.paper, newProfile.ownership, newProfile.looks, newProfile.presets, newProfile.rangePresets, newProfile.chests, newProfile.chestPaperAllowed, newProfile.dailyGift, newProfile.capsule,
 			player:GetAttribute("MenuMessage"), atDesk(), player:GetAttribute("Level"), devMode(), PaperUI.isPhone()}
 		if sameValues(key, shown) and #content:GetChildren() > 0 then return end

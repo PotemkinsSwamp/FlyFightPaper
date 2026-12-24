@@ -601,6 +601,7 @@ function Service:handle(player,action,value)
   if p then self.flight:wear(p,value~="" and value or nil,p.trail) end
  elseif action=="devAll" and Run:IsStudio() and self.profiles.mock==true and player:GetAttribute("Dev")==true then
   self.profiles:devSwitch(player) -- Alan's Studio-only button: his level account <-> everything unlocked
+  local p=self.flight.pilots[player];if p then self.flight:swapAtDesk(p) end -- (the desk's plane is the other account's)
  elseif action=="mockProduct" and Run:IsStudio() and self.profiles.mock==true and Commerce.mode=="mock" and Commerce.live_sales_authorized==false then
   if type(value)~="string" or value:match("^match_double_") or value:match("^streak_save_") or CommerceRules.giftBase(value) then return end
   local product

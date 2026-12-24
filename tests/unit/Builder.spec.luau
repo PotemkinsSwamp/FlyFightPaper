@@ -161,6 +161,18 @@ function Spec.run()
 		local slim = { body = "body_slim", nose = "nose_0", wings = "wings_0", tail = "tail_0", weapon_mounts = { "pellet", false, false } }
 		assert(#BuilderModel.new(catalog, slim, ownership, 50):swaps("pencil") == 0)
 	end)
+	test("the saved build changed under it: it is shown, unless a change here waits to be saved", function()
+		local function plane(...) return { body = "body_standard", nose = "nose_0", wings = "wings_0", tail = "tail_0", weapon_mounts = { ... } } end
+		local function show(model, loadout) model:update({ selectedLoadout = loadout, selectedRevision = 1, profile = { ownership = ownership, level = 50 } }) end
+		local model = BuilderModel.new(catalog, plane("pellet", false, false, false), ownership, 50)
+		show(model, plane("eraser", false, false, false)); assert(model.candidate.weapon_mounts[1] == "eraser")
+		show(model, plane("pellet", false, false, false)); assert(model.candidate.weapon_mounts[1] == "pellet", "another account's build")
+		assert(model:selectMount(2, "pellet"))
+		show(model, plane("pellet", false, false, false)); assert(model.candidate.weapon_mounts[2] == "pellet", "the change waits")
+		show(model, plane("staple", false, false, false)); assert(model.candidate.weapon_mounts[2] == "pellet", "still waiting")
+		show(model, plane("pellet", "pellet", false, false)); assert(model:clearMounts())
+		for _, gun in model.candidate.weapon_mounts do assert(gun == false, "all off") end
+	end)
 	return result
 end
 return Spec

@@ -45,7 +45,10 @@ function BuilderModel:update(vm)
 	self.ownership = type(profile.ownership) == "table" and profile.ownership or {}
 	local incoming = cloneLoadout(vm.selectedLoadout)
 	local hasRevision = vm.selectedRevision ~= nil
-	if hasRevision and vm.selectedRevision ~= self.revision then
+	-- The same build came back different and nothing here is waiting to be saved: it is the one that counts (another account's
+	-- plane stayed up, with a gun its new owner didn't have, and no change to it was legal: Alan 2026-12-24).
+	local replaced = incoming and self.authoritative and not equal(incoming, self.authoritative) and equal(self.candidate, self.authoritative)
+	if hasRevision and (vm.selectedRevision ~= self.revision or replaced) then
 		self:reset(incoming, vm.selectedRevision)
 	elseif not hasRevision and incoming and not equal(incoming, self.authoritative) and not equal(incoming, self.candidate) then
 		-- A changed selection matching this candidate reflects the local onSelect callback.
