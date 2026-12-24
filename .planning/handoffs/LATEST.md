@@ -20,8 +20,8 @@ Previous (marketing): [TikTok and Moments read, creators picked](handoff-2026-12
 
 [First Fold trails saved](handoff-2026-12-09-1629-trails-lane-first-fold-saved.md). Cloud version 1623 includes Dragon gold and ash, unpublished. Next check ordinary equipment with two players.
 
-★ START HERE (beta): Alan tries the hit sounds, the tearing on every skin, the brake drift and the new Repair in the FFP Test window; fix what he finds, then he publishes ([handoff](handoff-2026-12-24-0253-beta-lane-hits-drift-repair-every-skin-tears.md)). Built, not published; both windows hold it.
-Previous (beta): [the torn planes](handoff-2026-12-24-0202-beta-lane-hit-sound-and-paper-bites.md)
+★ START HERE (beta): Alan flies one more fight with a Mythical on in the FFP Test window: the holes stay, one plane folds, drift and X as he wants them; then he publishes ([handoff](handoff-2026-12-24-0354-beta-lane-tears-stay-one-plane-folds.md)). Built, not published; both windows hold it.
+Previous (beta): [handoff](handoff-2026-12-24-0253-beta-lane-hits-drift-repair-every-skin-tears.md)
 
 
 
