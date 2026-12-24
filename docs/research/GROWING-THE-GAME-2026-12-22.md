@@ -95,6 +95,27 @@ One evening's count, so small differences mean nothing. Why a game grew is not p
 
 That is $1,996. If steps 1 to 3 don't move the 3-minute number, steps 4 to 6 are not spent. Four first matches had come in on 2428 by 21:52: too few to say.
 
+## Is it a lack of content? (2026-12-24, 02:30)
+Alan: "people are feeling like there's a lack of content ... should we just release update 1 sooner than later?" Every newcomer in the match records since the beta opened (versions 2414 to 2448,
+455 people; his paid testers are among them; time in matches only):
+
+| How far they got | People |
+|---|---:|
+| Gone in the first minute | 83 (18%; 15% on 2441 and 2448) |
+| Still there at 3 minutes | 47% (2448 alone: 54% of 122) |
+| Finished the first match (8 minutes then) | 82 (18%) |
+| Played a second match | 59, all of them among those 82 |
+| Played three or more | 19 |
+| Played five or more | 2 |
+| Came back on a later day, of the 164 who started on 2026-12-22 | 2 |
+
+- **Nobody has used up what is there:** no newcomer reached ten matches; the longest has about 40 minutes in matches.
+- **Most of what is new comes after the first match** (report card, the guided new gun, another mode), and 4 in 5 never got there. More content would sit where they don't go.
+- **7 in 10 who finish a match play again.** They are the keenest, so shorter matches won't keep the same share.
+- **Claude's advice, waiting for his yes:** first publish the [3-minute beginner matches](../decisions/2026-12-24-shorter-matches-and-the-cursor.md) and the [one lit thing](../decisions/2026-12-24-one-lit-thing.md),
+  both built; read again at about 100 newcomers. If many then finish and still don't play on or return, more content (Update 1, maps) is the answer. Coming back the next day is the second weak spot.
+- **Not known:** who asked for more maps, and whether they were paid testers.
+
 ## Rules checked the same evening
 - **No prize draws for gift cards or Robux** promoted in the game or group, and no outside links except in Social Links
   ([Community Standards](https://about.roblox.com/community-standards), "Contests & Sweepstakes" and "Directing Users Off-Platform").
