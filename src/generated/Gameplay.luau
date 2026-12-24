@@ -817,6 +817,8 @@ return JSONTypes.map({
         ["spitball_slow_each"] = 0.06,
         ["spitball_soak_damage"] = 1,
         ["spitball_wet_each"] = 0.05,
+        ["stuck_seconds"] = 1,
+        ["stuck_studs"] = 25,
         ["touch_assist_inner_fraction"] = 0.5,
         ["touch_assist_max_range_studs"] = 800,
         ["touch_guide_ahead_s"] = 0.15,

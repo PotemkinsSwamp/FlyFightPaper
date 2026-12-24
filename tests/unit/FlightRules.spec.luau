@@ -254,6 +254,17 @@ function Spec.run()
 		assert(Rules.renewsHold(Vector2.new(30, 0), 0.2, size), "a pause after a move")
 		assert(not Rules.renewsHold(Vector2.new(2, 0), 5, size), "a resting hand: once is enough")
 	end)
+	test("a frozen screen's jump is stopped at the floor or the wall it went through, and free air is no wall", function()
+		local floor = Instance.new("Part"); floor.Anchored, floor.Size, floor.Position = true, Vector3.new(200, 10, 200), Vector3.new(0, 4995, 0); floor.Parent = workspace
+		local cast = RaycastParams.new(); cast.FilterType, cast.FilterDescendantsInstances = Enum.RaycastFilterType.Include, { floor }
+		local part, normal, front = Rules.wallBetween(Vector3.new(0, 5012, 0), Vector3.new(20, 4975, 0), cast)
+		local none = Rules.wallBetween(Vector3.new(0, 5012, 0), Vector3.new(60, 5004, 0), cast)
+		local still = Rules.wallBetween(Vector3.new(0, 5012, 0), Vector3.new(0, 5012, 0), cast)
+		floor:Destroy()
+		assert(part == floor and normal.Y > 0.99, "through the floor: the floor, seen from above")
+		assert(math.abs(front.Y - 5001.5) < 0.01, "put just in front of it")
+		assert(none == nil and still == nil, "over it, or not moving: nothing")
+	end)
 	test("a beginner's wall costs a quarter of full health at the crash angle and half dead-on", function()
 		local function into(degrees, speed) return speed * math.sin(math.rad(degrees)) end
 		assert(math.abs(Rules.wallCost(into(25, 100), 100) - 0.25) < 1e-3)

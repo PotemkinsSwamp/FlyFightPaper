@@ -151,6 +151,18 @@ function Spec.run()
   m:SetAttribute("State","DESTROYED");destroyed=nil;assert(not f:crashed(p,rail) and destroyed==nil,"only a flying plane")
   room:Destroy();outside:Destroy();m:Destroy()
  end)
+ test("a plane under the floor or outside the walls comes back to where it last flew free, twice a second at most",function()
+  local f=setmetatable({boundsCF=CFrame.new(0,310,0),boundsSize=Vector3.new(2800,620,2200)},Flight)
+  assert(f:outOfRoom(Vector3.new(0,-3,0)) and f:outOfRoom(Vector3.new(1405,100,0)) and f:outOfRoom(Vector3.new(0,100,-1105)),"outside")
+  assert(not f:outOfRoom(Vector3.new(0,1,0)) and not f:outOfRoom(Vector3.new(1395,100,0)) and not f:outOfRoom(Vector3.new(0,650,0)),"inside, and in the ducts")
+  local m=Instance.new("Folder");local body=Instance.new("Part");body.Anchored=true;body.CFrame=CFrame.new(0,-30,0);body.Parent=m
+  local p={id="a",model=m,body=body,stats={health=120,speed=100}}
+  assert(not f:bringBack(p,"outside",10),"never flew free: the old rule ends it")
+  p.freeWas,p.free=CFrame.new(0,80,0),CFrame.new(0,20,0)
+  assert(f:bringBack(p,"outside",10) and body.Position.Y==80 and m:GetAttribute("CollisionNormal").Y>.99,"back up, turned away from the floor")
+  body.CFrame=CFrame.new(0,-30,0);assert(not f:bringBack(p,"outside",10.2) and f:bringBack(p,"outside",10.6),"a lagging plane gets time to hear of it")
+  m:Destroy()
+ end)
  test("in a beginner's room a head-on hit costs a player health once a second and ends the plane when it is gone; bots crash",function()
   local root=game.ReplicatedStorage.FlyFightPaper
   local was=root:GetAttribute("RoomClass")

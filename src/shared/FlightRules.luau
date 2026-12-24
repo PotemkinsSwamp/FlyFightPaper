@@ -243,6 +243,15 @@ function Rules.turnedAway(heading, normal, up, out)
 	if axis.Magnitude < 0.05 then axis = normal:Cross(math.abs(normal.Y) < 0.9 and Vector3.yAxis or Vector3.xAxis) end
 	return CFrame.fromAxisAngle(axis.Unit, math.rad(left)):VectorToWorldSpace(heading)
 end
+-- The wall between where a plane's middle was a moment ago and where it is now: the part, its face, and the spot just in front of it (nil: none).
+-- The touch below only sees what the plane lies against right now, and a screen that stood still for a moment moves it 20 to 50 studs at once:
+-- through the 10-stud floor or into a building, whose faces then push it further in (players 2026-12-24: under the map, stuck in a building).
+function Rules.wallBetween(from, to, cast)
+	if (to - from).Magnitude < 1e-3 then return nil end
+	local hit = workspace:Raycast(from, to - from, cast)
+	if hit then return hit.Instance, hit.Normal, hit.Position + hit.Normal * 1.5 end
+	return nil
+end
 -- Which solid part a plane's exact-shape Colliders touch, and that surface's outward normal. Shared by the
 -- server (damage) and the pilot's client (stops the plane at the surface at once instead of a moment later).
 function Rules.contact(model, travel, overlap, single)

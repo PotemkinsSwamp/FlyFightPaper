@@ -332,6 +332,8 @@
     "ramming_awards_without_recent_weapon_damage": false,
     "spawn_protection_seconds": 3,
     "launch_rescue_stuck_seconds": 0.5,
+    "stuck_seconds": 1,
+    "stuck_studs": 25,
     "respawn_seconds": 4,
     "quick_launch_after_seconds": 1,
     "fold_cam_seconds": 10,

@@ -43,6 +43,11 @@ and that same scrap, printed like the plane, flutters off ([Alan's rules](../pla
   turns the plane 20 degrees off the surface, at most once a second; it crashes only when the health is gone, or as
   below with no Lift on the floor and against the train's front. The pilot's client turns the plane and tells the server
   (`FlightController` `bounceOff`, `FlightService:bounce`, `Rules.wallCost`, `Rules.turnedAway`). Bots are not forgiven.
+- **Never through or stuck in the room** (2026-12-24, not published; two players: "under the map", "stuck in a building instead of folding"). The touch check only sees what a plane lies against
+  at that moment, and a screen that froze for a moment moves the plane 20 to 50 studs at once. On the real map, of 1,500 such jumps at the floor it missed 660 and pushed 455 further in. Three nets now:
+  the pilot's screen looks along the way flown since the last frame and puts the plane back at the face it went through, where it folds or bounces by the rules above (`Rules.wallBetween`, `FlightController`);
+  the server brings a plane from outside the room back to where it last flew free, between rounds too (`FlightService:outOfRoom`, `bringBack`; it used to wait 2 seconds and never looked in the break);
+  and where walls don't fold you, a plane still within `combat.stuck_studs` of where it touched after `stuck_seconds` is brought back the same way. Coming back costs nothing and is recorded as `PutBack` ("outside", "stuck").
 - **What planes hit** (Alan 2026-11-07): every real object in the room is solid, including the hanging Earth and the
   rug's small toys (cars, lamps, boats, the building site); `SOLID` and `ALSO_SOLID` in `tools/town_toys.py`. The
   `ALSO_SOLID` toys collide as plain boxes, which carry no shape data for phones to download. Lamps and the crane collide

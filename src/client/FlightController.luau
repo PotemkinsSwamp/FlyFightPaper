@@ -24,6 +24,8 @@ local solid = OverlapParams.new()
 solid.FilterType, solid.RespectCanCollide = Enum.RaycastFilterType.Include, true
 solid.FilterDescendantsInstances = { workspace:FindFirstChild("Arena") or workspace:WaitForChild("GreyboxRoom") }
 local single = RaycastParams.new()
+local walls = RaycastParams.new() -- the same room, for Rules.wallBetween
+walls.FilterType, walls.RespectCanCollide, walls.FilterDescendantsInstances = Enum.RaycastFilterType.Include, true, solid.FilterDescendantsInstances
 single.FilterType = Enum.RaycastFilterType.Include
 
 function Controller.start(plane)
@@ -50,6 +52,7 @@ function Controller.start(plane)
 	local push -- this hard push away ({ plane, at }, `at` kept fresh while it is held), or nil; state.push is the last one
 	-- Brake and speed matching: the share of cruise speed flown (eased), the brake as last sent, the plane followed.
 	local share, brakeSent, match = 1, false, {}
+	local spot, spotAt = nil, 0 -- where the plane's middle was last frame, never behind a wall (Rules.wallBetween)
 	local dived = 1 -- how much faster than cruise a dive has it flying
 	local planes = workspace:WaitForChild("Planes")
 	-- Phones: the enemy you are tailing and the share of speed that matches it (SpeedMatch), or nil.
@@ -147,7 +150,7 @@ function Controller.start(plane)
 		if not plane.Parent or plane:GetAttribute("State") ~= "FLYING" then
 			-- The Range's aim point too (Alan 2026-11-09: left set, the Range note stayed on the main menu and the match
 			-- strip hid at the desk).
-			wasFlying, state.aim, state.aimUp, state.aimPoint = false, nil, nil, nil
+			wasFlying, spot, state.aim, state.aimUp, state.aimPoint = false, nil, nil, nil, nil
 			-- The mouse is held from the press on LAUNCH and for a moment after a fold (Rules.holdsMouse): free there, it left
 			-- the window for a second screen or the taskbar, and the next click took the game out of focus (Alan 2026-12-21).
 			local now = plane.Parent and plane:GetAttribute("State")
@@ -165,6 +168,7 @@ function Controller.start(plane)
 		-- Held still (a lesson's read pause, the winners' moment): the aim stays on the nose and the mouse is free to
 		-- click, so when it lets go the plane flies on where it points (Alan 2026-10-19: the aim drifted off while frozen).
 		if plane:GetAttribute("Held") then
+			spot = nil
 			heading, bank = body.CFrame.LookVector, 0
 			aimFrame = CFrame.lookAt(Vector3.zero, heading)
 			state.aim, state.aimUp = aimFrame.LookVector, aimFrame.UpVector
@@ -383,7 +387,17 @@ function Controller.start(plane)
 		local pin = plane:GetAttribute("Pinned")
 		if pin then desired = (pin - body.Position) * 4 end
 		-- Touching the room: never sink into it; slide along it. The server decides scrape damage or a crash.
-		local part, normal = Rules.contact(plane, heading, solid, single)
+		-- First: did it go through something since last frame? (A longer way than it can fly is the server moving it.)
+		local part, normal, front = nil, nil, nil
+		local flown = math.max(dt, os.clock() - spotAt) * math.max(drive.VectorVelocity.Magnitude, speed) * 1.5 + 10
+		if spot and not pin and now - (plane:GetAttribute("PlacedAt") or 0) > 0.5 and (body.Position - spot).Magnitude <= flown then part, normal, front = Rules.wallBetween(spot, body.Position, walls) end
+		if part then
+			body.CFrame = body.CFrame.Rotation + front
+			body.AssemblyLinearVelocity -= normal * math.min(0, body.AssemblyLinearVelocity:Dot(normal))
+		else
+			part, normal = Rules.contact(plane, heading, solid, single)
+		end
+		spot, spotAt = body.Position, os.clock()
 		if part then
 			-- A real crash (the server's own test): crumple now instead of sliding until the server's word arrives.
 			local into = math.max(0, -drive.VectorVelocity:Dot(normal), -heading:Dot(normal) * speed)

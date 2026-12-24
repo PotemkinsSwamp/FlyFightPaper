@@ -623,7 +623,7 @@ function Service:impact(p,normal,part,now,dt,pushed)
  -- `pushed`: how fast the surface itself moves into the plane (the monorail train).
  local into=math.max(0,-incoming:Dot(normal),-p.body.CFrame.LookVector:Dot(normal)*p.stats.speed,pushed or 0)
  -- Contact counts as continuous while touches are less than a quarter second apart.
- if not p.scrapeSince or now-(p.lastScrape or 0)>.25 then p.scrapeSince=now end
+ if not p.scrapeSince or now-(p.lastScrape or 0)>.25 then p.scrapeSince,p.scrapeFrom=now,p.body.Position end
  p.lastScrape=now
  -- Crash or scrape by angle (Alan 2026-10-18): `into` against the plane's own speed.
  local speed=math.max(incoming.Magnitude,p.stats.speed)
@@ -637,6 +637,9 @@ function Service:impact(p,normal,part,now,dt,pushed)
   p.model:SetAttribute("CollisionNormal",normal);p.model:SetAttribute("DeflectUntil",now+.35)
   return
  end
+ -- Where walls don't fold you, a plane that hasn't got away from one after a second is stuck in it (players 2026-12-24).
+ if (self.safe or p.gentle or self:forgiven(p)) and not p.slow and now-p.scrapeSince>=Gameplay.combat.stuck_seconds
+  and (p.body.Position-(p.scrapeFrom or p.body.Position)).Magnitude<Gameplay.combat.stuck_studs and self:bringBack(p,"stuck",now) then return end
  -- Between rounds, and in Flight School, walls only bounce you off.
  if self.safe or p.gentle then p.model:SetAttribute("CollisionNormal",normal);p.model:SetAttribute("DeflectUntil",now+.35);return end
  local how={kind="crash",part=part.Name,thing=thing(part,self.room),outOfLift=p.model:GetAttribute("Lift")<=0}
@@ -675,10 +678,30 @@ function Service:rescue(p,part,now)
  warn(("Launch rescue: %s stuck on %s %.1f s after the handover, at %.0f, %.0f, %.0f from its desk, %d studs from the handover, ping %d ms")
   :format(p.player and p.player.Name or tostring(p.id),part.Name,now-(p.launchAt or now),spot.X,spot.Y,spot.Z,
   math.floor((p.body.Position-(p.handedAt or p.body.Position)).Magnitude),ping))
- local exit=p.takeoffExit
- p.body.CFrame=exit;p.body.AssemblyLinearVelocity=exit.LookVector*p.stats.speed
- p.checkCFrame,p.lastPosition,p.lastCFrame,p.seenPos,p.seenAt,p.scrapeSince=exit,exit.Position,exit,exit.Position,now,nil
+ self:place(p,p.takeoffExit,now)
+end
+function Service:place(p,at,now)
+ p.body.CFrame=at;p.body.AssemblyLinearVelocity=at.LookVector*p.stats.speed
+ p.checkCFrame,p.lastPosition,p.lastCFrame,p.seenPos,p.seenAt,p.scrapeSince=at,at.Position,at,at.Position,now,nil
+ p.model:SetAttribute("PlacedAt",now) -- (its pilot's screen: this jump is ours, no wall was flown through)
  say(p,"wobble")
+end
+-- Behind the room's floor or walls (its middle a stud past their face)? The pilot's own screen stops that (Rules.wallBetween); this is the
+-- net under it. Not the ceiling: planes fly in the ducts above it.
+function Service:outOfRoom(position)
+ local at,half=self.boundsCF:PointToObjectSpace(position),self.boundsSize/2
+ return math.abs(at.X)>half.X+1 or math.abs(at.Z)>half.Z+1 or at.Y<-half.Y-1
+end
+-- A plane outside the room or stuck in something goes back to where it last flew free, half a second or more ago, and turns away from
+-- there. Costs nothing. Twice a second at most: a lagging player's plane needs a moment to hear of it. False when it never flew free.
+function Service:bringBack(p,why,now)
+ local free=p.freeWas or p.free
+ if not free or now-(p.broughtAt or -math.huge)<.5 then return false end
+ p.broughtAt=now
+ local away=free.Position-p.body.Position
+ self:putBack(p,why,now);self:place(p,free,now)
+ if away.Magnitude>1 then p.model:SetAttribute("CollisionNormal",away.Unit);p.model:SetAttribute("DeflectUntil",now+.35) end
+ return true
 end
 -- The telemetry's PutBack (a playtester 2026-12-19: "it froze, then said the plane wobbled"): why the server didn't believe
 -- where a player's plane was, whether it was scraping, the ping, and for how many milliseconds it had stood still before.
@@ -880,6 +903,8 @@ function Service:step(dt)
     p.model:SetAttribute("Lift",(p.slow or p.keepLift) and p.stats.lift or math.max(p.gentle and 1 or 0,Rules.lift(p.model:GetAttribute("Lift"),p.stats.lift,p.liftDrain)));p.liftDrain=0
     if p.boostDrain>0 then p.model:SetAttribute("Boost",math.max(p.gentle and .01 or 0,p.model:GetAttribute("Boost")-p.boostDrain));p.boostDrain=0 end
    end
+   -- (between rounds too: a plane could sit under the map all break, and was folded two seconds into the round)
+   if not p.pin and self:outOfRoom(p.body.Position) and self:bringBack(p,"outside",now) then continue end
    local localPos=self.boundsCF:PointToObjectSpace(p.body.Position)
    local outside=math.abs(localPos.X)>self.boundsSize.X/2+12 or (localPos.Y>self.boundsSize.Y/2+self.headroom+12 or localPos.Y<-self.boundsSize.Y/2-12) or math.abs(localPos.Z)>self.boundsSize.Z/2+12
    if outside and not p.pin then p.outSince=p.outSince or now;say(p,"turnBack") elseif p.outSince then p.outSince=nil;p.model:SetAttribute("Message","") end
@@ -930,9 +955,10 @@ function Service:step(dt)
    if p.regionClock>=.1 then p.regionClock%=.1;self:regionsFor(p,now) end
    if p.model:GetAttribute("State")~="FLYING" then continue end
    -- ponytail: overlap each frame, no sweep. A plane is ~15 studs long and moves under 10 per update, so it
-   -- cannot skip through the room's solid parts; add a swept check if thin, fast-crossed parts appear.
+   -- cannot skip through the room's solid parts; a frozen screen's jump is caught there (Rules.wallBetween) and by bringBack.
    local part,normal=self:contact(p)
-   if part then self:impact(p,normal,part,now,dt) end
+   if part then self:impact(p,normal,part,now,dt)
+   elseif now-(p.freeAt or -math.huge)>=.5 and not self:outOfRoom(p.body.Position) then p.freeWas,p.free,p.freeAt=p.free,p.body.CFrame,now end
    if p.lastPosition and p.body.Position.Y>Gameplay.world.ducts.floor_y then
     for i,frame in ipairs(self.ductFans) do
      local push=DuctRules.fanClip(frame:PointToObjectSpace(p.lastPosition),frame:PointToObjectSpace(p.body.Position),DuctRules.fanAngle(now,i))
