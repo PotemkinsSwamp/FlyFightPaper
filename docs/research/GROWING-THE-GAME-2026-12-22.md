@@ -164,5 +164,8 @@ of them). Compared at the same moment, so a long stay can't flatter a group. Who
   **Its tracker file, version 5, read line by line 2026-12-24 (not installed):** no backdoor, no hidden text, no instructions aimed at an AI, Defender clean. Still advised against: Roblox's page says not to
   "purchase or use third party services" that track or profile Roblox users; this download has ordinary-player tracking switched **on** (Earnaldo's own page calls off the default); the "local-only" random word that hides players' ids
   arrives already filled in from Earnaldo's site, so they could know it and undo the hiding; and their server alone decides who counts as a playtester. The file holds a private campaign key: never post it.
+  **How sure (2026-12-24, after Alan's "we're paying for it for playtesting"): not certain; Roblox has not ruled on it.** For him: Roblox's [reminder of 2 June](https://devforum.roblox.com/t/a-reminder-about-user-privacy-and-third-party-integrations/4665118)
+  allows outside services that help run a game. Against: the same post says they must not follow users across different games, and counts a single player's behaviour as protected data that may not go to a vendor for its own business. Earnaldo's
+  business is following its testers from game to game (Claude's reading). Testers only (organic tracking off) is a grey area; sending every player's data is much harder to defend, and checking testers doesn't need it.
 
 Back to [HOME](../HOME.md)
