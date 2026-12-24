@@ -20,8 +20,8 @@ Previous (marketing): [TikTok and Moments read, creators picked](handoff-2026-12
 
 [First Fold trails saved](handoff-2026-12-09-1629-trails-lane-first-fold-saved.md). Cloud version 1623 includes Dragon gold and ash, unpublished. Next check ordinary equipment with two players.
 
-★ START HERE (beta): Customize is rebuilt as a board of real parts in the showroom, on by default, the old binder behind a Dev button; tested in the hidden copy at PC, phone and tablet sizes, not published. Next: the two-minute tutorial on it ([handoff](handoff-2026-12-24-0646-beta-lane-customize-is-a-board-tutorial-next.md)).
-Previous (beta): [handoff](handoff-2026-12-24-0543-beta-lane-white-planes-fixed-customize-in-the-showroom-next.md)
+★ START HERE (beta): The Crash Course is built: offered after the first match, seven steps, the hangar walked for you, a Sticker chest at the end; played by a test pilot at PC and phone sizes, not published. Next: the Hangar Tour on the new board ([handoff](handoff-2026-12-24-0750-beta-lane-crash-course-built-hangar-tour-next.md)).
+Previous (beta): [handoff](handoff-2026-12-24-0646-beta-lane-customize-is-a-board-tutorial-next.md)
 
 
 
