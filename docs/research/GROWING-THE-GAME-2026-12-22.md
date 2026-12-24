@@ -114,9 +114,23 @@ Alan: "people are feeling like there's a lack of content ... should we just rele
 - **7 in 10 who finish a match play again.** They are the keenest, so shorter matches won't keep the same share.
 - **Claude's advice, waiting for his yes:** first publish the [3-minute beginner matches](../decisions/2026-12-24-shorter-matches-and-the-cursor.md) and the [one lit thing](../decisions/2026-12-24-one-lit-thing.md),
   both built; read again at about 100 newcomers. If many then finish and still don't play on or return, more content (Update 1, maps) is the answer. Coming back the next day is the second weak spot.
-- **Who asks for more maps:** 2 of 42 paid testers did ([what they wrote](../playtests/2026-12-24-42-paid-testers.md)); steering is their largest complaint.
+- **Who asks for more maps:** 8 of 130 paid testers did ([what they wrote](../playtests/2026-12-24-paid-testers.md)); steering is their largest complaint.
 - **Corrected the same morning: the longest players are probably the paid ones.** Earnaldo's page says 36 paid sessions of 25 minutes were delivered. Since that campaign began, 34 of 431 people spent 20 minutes or more here from first match to last. The numbers fit so well that
   ordinary players may almost never stay 20 minutes, and "7 in 10 play again" is too rosy. A match of numbers, not proof: our records can't tell who is paid.
+
+## Did the 3-minute matches help? First reading (2026-12-24, 15:00)
+First visits, version 2448 (8-minute beginner matches) against 2478 (3 minutes, and one lit thing at a time), from the first match's start to the last moment seen. Whoever stayed 15 minutes or more is taken out as a probable paid tester:
+| Still there after | 2448 (139 people) | 2478 (250 people) |
+|---|---:|---:|
+| 1 minute | 86% | 85% |
+| 3 minutes | 50% | 53% |
+| 5 minutes | 22% (16 to 29) | 35% (29 to 41) |
+| 10 minutes | 6% | 16% |
+| Played a second match | 9 people (6%) | 99 people (40%) |
+
+- **After the first three minutes: better.** Before them: no change; about half still leave.
+- **Flattered, by an unknown amount:** 88 paid sessions ran on 2478 and only 68 people were taken out, so some 20 or more paid testers are still in the 250. With 25 of them removed the 5-minute figure would be about 28%, inside the margin of error. A second match also comes sooner now, so that line would rise by itself.
+- **The clean reading comes now that the paid campaign is over:** at about 100 new people without testers.
 
 ## What makes them leave, and what to try if shorter matches don't work (2026-12-24)
 Alan: "What is it about our game that makes people not want to stay? ... maybe we should look at other shooters." Newcomers' first matches on versions 2428 to 2448 (381 people, paid testers among them; "2441 on" is 290
