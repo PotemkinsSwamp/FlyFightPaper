@@ -29,7 +29,7 @@ on the [playtime rewards plan](PLAYTIME-REWARDS-PLAN.md).
 3. **Rewards shows the week's row:** today's gift (waiting or opened), the streak, tomorrow's gift, the week's chest.
    It moves out of the Shop. A picture comes for Alan's OK before it's built (design-theory first). The
    [release backlog](RELEASE-BACKLOG.md)'s lean E7 (the chest day drawn bigger) fits here.
-4. **Missed days can be saved, up to 7 in a row** (Alan, 2026-12-01). The next time the player comes in, a note asks
+4. **One missed day is forgiven** (Alan, 2026-12-23; the days below are the ones after it). **Missed days can be saved, up to 7 in a row** (Alan, 2026-12-01). The next time the player comes in, a note asks
    to save the streak: each missed day costs 25 R$, flat; one free save every 14 days (Alan's lean) pays for one of
    them. Example: played day 1, back on day 6 (missed days 2-5): "You missed 4 days. Save your streak? 1 free + 3 x
    25 R$ = 75 R$". The most is 7 missed days (175 R$, 150 with the free one). All the missed days or none. The saved

@@ -452,7 +452,7 @@ local function progressPage(ctx, sheet)
 		PaperUI.loud(ui.words(sheet, base.."Reward", Chests.baseName(Looks.chest(base)) .. " chest", 800, y + 10, 570, 62, 43))
 	end
 	local day = streak and Rules.dailyGiftDay(streak, Rules.giftToday(streak, require(Root.Shared.DevClock).now(), game.Players.LocalPlayer:GetAttribute("DayOffset"))) or 1
-	center(ui.words(sheet, "Streak", "Day " .. day .. " of 28. A missed day can be saved.", 190, 666, 1289, 62, 37))
+	center(ui.words(sheet, "Streak", "Day " .. day .. " of 28. Missing one day is OK.", 190, 666, 1289, 62, 37))
 	center(ui.words(sheet, "Mission", "Daily and weekly missions earn chests too. Open Missions from the main menu.", 115, 761, 1440, 70, 38))
 end
 

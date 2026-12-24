@@ -492,7 +492,7 @@ function DailyGiftScreen.new(playerGui, api)
 			words.ZIndex = 9
 			return words
 		end
-		PaperUI.loud(line("NoteMissed", "You missed " .. missed .. (missed == 1 and " day!" or " days!"), 690, 62))
+		PaperUI.loud(line("NoteMissed", "You missed " .. missed + GIFT.grace_days .. " days!", 690, 62)) -- (the first one is forgiven, so never just one)
 		line("NoteAsk", "Save your streak and keep Day " .. day .. "?", 772, 46)
 		local dropped = Rules.giftDropped(gift, today, state.prestige)
 		line("NoteLose", "If not, you go back to Day " .. (dropped and Rules.dailyGiftDay(dropped, today) or 1) .. ".", 834, 46)
@@ -504,8 +504,8 @@ function DailyGiftScreen.new(playerGui, api)
 		else
 			ui.robuxButton(layer, "Save", right, 696, 500, 104, "Save", cost, 56, function() api.save() end).ZIndex = 10
 		end
-		local sum = free == 1 and (paid == 0 and "Your free streak save covers it" or string.format("1 day free + %d x %d Robux", paid, each))
-			or string.format("%d days x %d Robux", paid, each)
+		local gratis = free + GIFT.grace_days
+		local sum = paid == 0 and "Your free streak save covers it" or string.format("%d %s free + %d x %d Robux", gratis, gratis == 1 and "day" or "days", paid, each)
 		local words = ui.words(layer, "Sum", sum, right - 20, 806, 540, 44, 34)
 		words.TextXAlignment, words.ZIndex = Enum.TextXAlignment.Center, 9
 		ui.button(layer, "Drop", Assets.unlock.buttonCream, "No thanks", right + 70, 856, 360, 86, 1, function() api.drop() end, 44).ZIndex = 10

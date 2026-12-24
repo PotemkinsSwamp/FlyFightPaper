@@ -102,7 +102,7 @@
     "group_chest": "paper"
   },
   "daily_gift": {
-    "_comment": "docs/plan/DAILY-GIFT-PLAN.md (Alan 2026-12-01): one gift a UTC day, opened by the day's first properly played match; 28 days that climb, then round from loop_from_day. A missed day can be saved (free every free_save_days, else save_robux_per_day each, up to max_saved_days); a miss not saved moves the row back back_days (never below day 1). The ladder row used is the last one whose rank is at most the player's prestige.",
+    "_comment": "docs/plan/DAILY-GIFT-PLAN.md (Alan 2026-12-01): one gift a day (the player's own calendar day), counted by showing up; 28 days that climb, then round from loop_from_day. The first grace_days missed in a row cost nothing, the streak goes on (Alan 2026-12-23); each one after them asks to be saved (free every free_save_days, else save_robux_per_day each, up to max_saved_days); a miss not saved moves the row back back_days (never below day 1). The ladder row used is the last one whose rank is at most the player's prestige.",
     "rewards": [
       {"paper": 100}, {"paper": 125}, {"xp_seconds": 900}, {"paper": 150}, {"paper": 175}, {"paper_seconds": 900}, {"chest": "paper"},
       {"paper": 200}, {"paper": 225}, {"xp_seconds": 1800}, {"paper": 250}, {"paper": 275}, {"paper_seconds": 1800}, {"chest": "sticker"},
@@ -112,6 +112,7 @@
     "loop_from_day": 15,
     "save_robux_per_day": 25,
     "max_saved_days": 7,
+    "grace_days": 1,
     "prestige_ladder": [
       {"rank": 0, "back_days": 28, "free_save_days": 14},
       {"rank": 1, "back_days": 21, "free_save_days": 14},

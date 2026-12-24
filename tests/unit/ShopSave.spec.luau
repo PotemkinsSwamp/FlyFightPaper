@@ -503,11 +503,11 @@ function Spec.run()
   assert(inputs[4].choice==nil and inputs[4].played==true and inputs[5].claim==true and f.player.attributes.MenuMessage=="Gift claimed: +100 Paper.")
   hangar:handle(f.player,"claimDailyGift","claim")
   assert(f.player.attributes.MenuMessage=="Today's gift is already open. Back tomorrow!")
-  f.now+=2*DAY;f:arrive() -- a missed day
+  f.now+=3*DAY;f:arrive() -- two missed days, one forgiven
   hangar:handle(f.player,"claimDailyGift","save")
   assert(f.player.attributes.MenuMessage=="Your gifts are waiting. Press Claim to open them.")
   assert(f:arrive().value.waiting==1 and f.profile.Data.paperMilli==100000)
-  assert(f.profile.Data.dailyGift.freeSaveDay==20016 and f.profile.Data.dailyGift.next==3)
+  assert(f.profile.Data.dailyGift.freeSaveDay==20017 and f.profile.Data.dailyGift.next==3)
   hangar:handle(f.player,"claimDailyGift","claim")
   assert(f.player.attributes.MenuMessage=="Gift claimed: +125 Paper.")
  end)
@@ -525,8 +525,8 @@ function Spec.run()
   assert(f.profile.Data.dailyGift.lastDay==20001 and f.profile.Data.dailyGift.next==3 and #f.profile.Data.dailyGift.waiting==2)
  end)
  test("a paid streak save counts by the player's own day",function()
-  local f=fixture({mock=true,setup=function(p)p.dailyGift={next=5,lastDay=19998,playedDay=19998,freeSaveDay=30000,waiting={}} end})
-  f.now=20001*DAY+3600 -- 8 p.m. on day 20000 in New York: one day missed there, two by UTC
+  local f=fixture({mock=true,setup=function(p)p.dailyGift={next=5,lastDay=19997,playedDay=19997,freeSaveDay=30000,waiting={}} end})
+  f.now=20001*DAY+3600 -- 8 p.m. on day 20000 in New York: two days missed there (one forgiven), three by UTC
   local op=assert(f.service:prepare("user",{kind="streakSave",days=1}))
   local saved=f.service:apply("user",op,-5*3600)
   assert(saved.status=="ok" and f.profile.Data.dailyGift.lastDay==20000 and f.profile.Data.dailyGift.next==6,saved.code)
@@ -599,7 +599,7 @@ function Spec.run()
  test("older gifts remain claimable with a streak question open",function()
   local f=fixture()
   f:arrive()
-  f.now+=2*DAY
+  f.now+=3*DAY
   local question=f:arrive().value
   assert(question.missed==1 and question.waiting==1)
   local paid=f:claim().value

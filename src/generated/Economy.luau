@@ -25,7 +25,8 @@ return JSONTypes.map({
     ["control_personal_points_max_per_match"] = 1920,
     ["currency_rounding"] = "sum exact internal milli-units, floor credited integer, retain residual",
     ["daily_gift"] = JSONTypes.map({
-        ["_comment"] = "docs/plan/DAILY-GIFT-PLAN.md (Alan 2026-12-01): one gift a UTC day, opened by the day's first properly played match; 28 days that climb, then round from loop_from_day. A missed day can be saved (free every free_save_days, else save_robux_per_day each, up to max_saved_days); a miss not saved moves the row back back_days (never below day 1). The ladder row used is the last one whose rank is at most the player's prestige.",
+        ["_comment"] = "docs/plan/DAILY-GIFT-PLAN.md (Alan 2026-12-01): one gift a day (the player's own calendar day), counted by showing up; 28 days that climb, then round from loop_from_day. The first grace_days missed in a row cost nothing, the streak goes on (Alan 2026-12-23); each one after them asks to be saved (free every free_save_days, else save_robux_per_day each, up to max_saved_days); a miss not saved moves the row back back_days (never below day 1). The ladder row used is the last one whose rank is at most the player's prestige.",
+        ["grace_days"] = 1,
         ["loop_from_day"] = 15,
         ["max_saved_days"] = 7,
         ["prestige_ladder"] = JSONTypes.array({

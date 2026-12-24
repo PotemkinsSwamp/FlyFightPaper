@@ -98,25 +98,25 @@ function Rules.giftLadder(prestige) -- the prestige ladder's row: the last one w
 end
 -- The gift's day by the player's own calendar (Alan 2026-12-23: played 3 p.m. yesterday, back at 8 p.m. today, "it should
 -- still count because it's the next day"; days used to turn over at UTC midnight, 7 p.m. for him). offset: their clock's
--- seconds ahead of UTC (the DayOffset attribute). Never behind what is saved (a trip west, or a day saved by UTC), and a
--- day is missed only when UTC missed it too (a trip east, or a day saved by UTC): then yesterday's gift comes first.
+-- seconds ahead of UTC (the DayOffset attribute). Never behind what is saved (a trip west, or a day saved by UTC).
 function Rules.giftToday(gift, now, offset)
-	local utc, today = now // 86400, (now + (offset or 0)) // 86400
-	if today - gift.lastDay == 2 and utc - gift.lastDay == 1 then today = utc end
-	return math.max(today, gift.lastDay, gift.playedDay or -1)
+	return math.max((now + (offset or 0)) // 86400, gift.lastDay, gift.playedDay or -1)
 end
-function Rules.giftMissed(gift, today) -- missed days waiting on an answer; none while there's nothing to lose (day 1)
+local function skipped(gift, today) -- days without a visit; none while there's nothing to lose (day 1)
 	if gift.lastDay < 0 or upcoming(gift) == 1 then return 0 end
 	return math.max(0, today - gift.lastDay - 1)
+end
+-- The first missed day in a row is forgiven (Alan 2026-12-23: "it needs to be more forgiving ... there should be a grace
+-- period"): alone, the streak goes on and nothing is asked; of more, only the ones after it count.
+function Rules.giftMissed(gift, today) -- missed days waiting on an answer
+	return math.max(0, skipped(gift, today) - Gift.grace_days)
 end
 -- Yesterday's open question must not charge for the day it was seen. The first visit back still owes every
 -- genuinely missed day. This projection also prices a save correctly before today's arrival has been recorded.
 function Rules.giftMissedOnVisit(gift, today)
-	local missed = Rules.giftMissed(gift, today)
-	if missed > 0 and gift.playedDay > gift.lastDay and gift.playedDay < today then
-		return math.max(1, missed - 1)
-	end
-	return missed
+	local missed = skipped(gift, today)
+	if gift.playedDay > gift.lastDay and gift.playedDay < today then missed -= 1 end
+	return math.max(0, missed - Gift.grace_days)
 end
 function Rules.dailyGiftReward(day)
 	return Gift.rewards[day]
@@ -154,8 +154,7 @@ function Rules.giftWords(reward)
 end
 -- The come-back note (Alan 2026-12-07, docs/plan/COMEBACK-REMINDERS-PLAN.md): only for a player who arrived today
 -- before leaving at `leftAt` (unix), so tomorrow's day is exactly what waits. Sent about 23 hours after they left (their
--- usual time) but never before their next day starts (giftToday), and only while that day lasts: after it the day is missed and
--- the words would be false. Returns {due, expires, day, prize} or nil.
+-- usual time) but never before their next day starts (giftToday), and only while that day lasts. Returns {due, expires, day, prize} or nil.
 function Rules.comebackNote(gift, leftAt, offset)
 	offset = offset or 0
 	local today = (leftAt + offset) // 86400
@@ -173,7 +172,7 @@ function Rules.giftAfter(gift, today, played, prestige)
 		gift = Rules.giftDropped(gift, today, prestige)
 	elseif missed > 0 then
 		if gift.playedDay == today then return gift end
-		return giftWith(gift, { playedDay = today, lastDay = today - missed - 1 })
+		return giftWith(gift, { playedDay = today, lastDay = today - missed - 1 - Gift.grace_days })
 	end
 	local day = upcoming(gift)
 	local waiting = gift.waiting or {}

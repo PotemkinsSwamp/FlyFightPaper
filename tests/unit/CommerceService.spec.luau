@@ -428,7 +428,7 @@ function Spec.run()
  test("a streak save is sold for exactly the paid days waiting; its receipt saves the streak and leaves today's boost unpaid",function()
   local today=20000 -- the fixture's unix day
   local data=Schema.defaults(Catalog.new(require(Root.Generated.Catalog),require(Root.Generated.Gameplay)))
-  data.dailyGift={next=3,lastDay=today-5,playedDay=today-1,freeSaveDay=today+1,waiting={1,2}} -- 3 actual misses; yesterday was visited
+  data.dailyGift={next=3,lastDay=today-6,playedDay=today-1,freeSaveDay=today+1,waiting={1,2}} -- 3 misses after the forgiven one; yesterday was visited
   local f=fixture({data=data})
   local ok,why=f.commerce:prompt(f.player,"streak_save_2")
   assert(not ok and why=="no_streak_save" and #f.marketplace.calls==0)

@@ -49,16 +49,15 @@ function Spec.run()
 		state = visit(state, at(TODAY + 1, 20, east), east)
 		assert(state.next == 7 and state.lastDay == TODAY + 1)
 		assert(visit(state, at(TODAY + 1, 23, east), east) == state and visit(state, at(TODAY + 2, 1, east), east).next == 8)
-		assert(Rules.giftMissedOnVisit(state, Rules.giftToday(state, at(TODAY + 3, 9, east), east)) == 1) -- a real miss still is one
+		assert(Rules.giftMissedOnVisit(state, Rules.giftToday(state, at(TODAY + 3, 9, east), east)) == 0) -- one day missed is forgiven
+		assert(Rules.giftMissedOnVisit(state, Rules.giftToday(state, at(TODAY + 4, 0, east), east)) == 1) -- the second is not
 		-- Saved by UTC the evening before (already tomorrow there): never a miss, never "older than the save".
 		local evening = gift(5, TODAY + 1, TODAY + 1)
 		assert(Rules.giftToday(evening, at(TODAY + 1, 15, east), east) == TODAY + 1)
 		assert(visit(evening, at(TODAY + 2, 15, east), east).next == 6)
-		-- Saved by UTC in a Tokyo morning (still yesterday there): the next morning is no miss, both days are paid.
-		local morning = visit(gift(5, TODAY - 1), at(TODAY + 1, 8, tokyo), tokyo)
-		assert(morning.lastDay == TODAY)
-		morning = visit(visit(gift(5, TODAY), at(TODAY + 2, 8, tokyo), tokyo), at(TODAY + 2, 8, tokyo), tokyo)
-		assert(morning.next == 7 and morning.lastDay == TODAY + 2)
+		-- Saved by UTC in a Tokyo morning (still yesterday there): the next morning is no miss.
+		local morning = visit(gift(5, TODAY), at(TODAY + 2, 8, tokyo), tokyo)
+		assert(morning.next == 6 and morning.lastDay == TODAY + 2)
 		-- No clock told: UTC, as before.
 		assert(Rules.giftToday(gift(2, TODAY - 1), TODAY * 86400 + 5) == TODAY)
 		-- The come-back note waits for their midnight.
@@ -93,12 +92,12 @@ function Spec.run()
 	end)
 	test("an open question charges for actual absences, including the first gap and later skipped visits", function()
 		for _, misses in {1, 2, Gift.max_saved_days} do
-			local state = gift(10, TODAY - misses - 1, TODAY - misses - 1)
+			local state = gift(10, TODAY - misses - 2, TODAY - misses - 2) -- (and the forgiven day)
 			for today = TODAY, TODAY + 3 do
 				local paid, free = Rules.giftSaveCost(state, today)
 				assert(paid + free == misses)
 				state = Rules.giftAfter(state, today, true, 0)
-				assert(state.lastDay == today - misses - 1 and state.playedDay == today and state.next == 10)
+				assert(state.lastDay == today - misses - 2 and state.playedDay == today and state.next == 10)
 				assert(Rules.giftMissed(state, today) == misses and Rules.giftWaiting(state) == 0)
 				assert(Rules.giftAfter(state, today, true, 0) == state)
 			end
@@ -108,21 +107,33 @@ function Spec.run()
 		end
 	end)
 	test("missed days wait on an answer: the free save covers one, the rest need Robux", function()
-		local missedTwo = gift(10, TODAY - 3)
+		local missedTwo = gift(10, TODAY - 4) -- (three days away: one forgiven)
 		assert(Rules.giftMissed(missedTwo, TODAY) == 2)
 		local waits, none = Rules.giftAfter(missedTwo, TODAY, true, 0)
 		assert(none == nil and waits.playedDay == TODAY and waits.next == 10)
 		local paid, free = Rules.giftSaveCost(missedTwo, TODAY)
 		assert(paid == 1 and free == 1)
-		local noFree = gift(10, TODAY - 3, -1, TODAY + 1)
+		local noFree = gift(10, TODAY - 4, -1, TODAY + 1)
 		paid, free = Rules.giftSaveCost(noFree, TODAY)
 		assert(paid == 2 and free == 0)
-		assert(Rules.giftSaveCost(gift(10, TODAY - 9), TODAY) == nil) -- 8 missed: too many to save
+		assert(Rules.giftSaveCost(gift(10, TODAY - 10), TODAY) == nil) -- 8 missed after the forgiven one: too many to save
 		assert(Rules.giftMissed(gift(1, TODAY - 5), TODAY) == 0) -- on day 1 there's nothing to lose
 		assert(Rules.giftMissed(gift(10, -1), TODAY) == 0)
 	end)
+	test("one missed day costs nothing: the streak goes on, also over a question the old rule left open", function()
+		for _, before in { gift(10, TODAY - 2, TODAY - 2), -- away one whole day
+			gift(10, TODAY - 2, TODAY), -- the old rule's question from today, and from yesterday
+			gift(10, TODAY - 3, TODAY - 1) } do
+			assert(Rules.giftSaveCost(before, TODAY) == nil and Rules.giftMissedOnVisit(before, TODAY) == 0)
+			local arrived = Rules.giftAfter(before, TODAY, true, 0)
+			assert(arrived.next == 11 and arrived.waiting[1] == 10 and arrived.lastDay == TODAY and arrived.freeSaveDay == 0)
+		end
+		local state = gift(1, -1) -- every other day: one gift a visit, never back to the start
+		for visit = 1, 10 do state = Rules.giftAfter(state, TODAY + 2 * visit, true, 0) end
+		assert(state.next == 11 and Rules.giftWaiting(state) == 10)
+	end)
 	test("a saved day keeps the row and starts the free save's wait, shorter with prestige", function()
-		local missedOne = gift(10, TODAY - 2, TODAY)
+		local missedOne = gift(10, TODAY - 3, TODAY)
 		local saved = Rules.giftSaved(missedOne, TODAY, 0)
 		assert(saved.next == 10 and saved.lastDay == TODAY - 1 and saved.freeSaveDay == TODAY + 14)
 		local arrived = Rules.giftAfter(saved, TODAY, true, 0)
@@ -134,12 +145,12 @@ function Spec.run()
 	end)
 	test("a miss not saved moves the row back by the prestige ladder, never below day 1", function()
 		for prestige, day in pairs({ [0] = 1, [1] = 1, [2] = 6, [3] = 13, [7] = 13 }) do
-			local dropped = Rules.giftDropped(gift(20, TODAY - 2), TODAY, prestige)
+			local dropped = Rules.giftDropped(gift(20, TODAY - 3), TODAY, prestige)
 			assert(dropped.next == day and dropped.lastDay == TODAY - 1)
 		end
-		assert(Rules.giftDropped(gift(29, TODAY - 2), TODAY, 3).next == 8) -- round again: day 15 back 7
+		assert(Rules.giftDropped(gift(29, TODAY - 3), TODAY, 3).next == 8) -- round again: day 15 back 7
 		-- 8 missed can't be saved: arrival drops the row and queues that day's gift.
-		local opened, reward = Rules.giftAfter(gift(20, TODAY - 9), TODAY, true, 3)
+		local opened, reward = Rules.giftAfter(gift(20, TODAY - 10), TODAY, true, 3)
 		assert(opened.next == 14 and opened.lastDay == TODAY and reward == nil and opened.waiting[1] == 13)
 	end)
 	test("tally marks add 1% of the match's Paper each, up to 20", function()

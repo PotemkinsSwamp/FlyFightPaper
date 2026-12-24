@@ -5,6 +5,8 @@
 ## What he decided
 - **Daily gift:** "if I played 3 p.m. yesterday, and then I come back tomorrow ... even if it's 8 p.m. it should still count because it's the next day."
   A day is now the player's own calendar day, midnight to midnight where they are.
+- **A grace day** (later the same evening): "it needs to be more forgiving, as long as it's the next calendar day there should be a grace period." One
+  missed day in a row costs nothing and asks nothing.
 - **Missions:** the hangar and the menu must say the same, and a goal shown as done must pay.
 - **Launch:** "make sure the plane launches immediately and there isn't a lag or a wait". This replaces the "Get ready..." wait of
   [2026-12-15](2026-12-15-aim-locks-last-weapon-smooth-first-launch.md).
@@ -29,7 +31,10 @@
 - Speed match numbers: down to 25% of your speed (was 60%); it catches a plane within 300 studs and 18 degrees (250 and 12), holds it to 45 degrees (30) and for
   1 s after losing it (0.6). In a simulated minute behind a slow plane (60 against 140, with a speed pickup), a clumsy pilot was behind it 85% of the time, 15% before, and
   flew past it 0 times instead of 5 or 6; when it turns as hard as it can, 44% against 9%, and still past it 3 times.
-- East of London a player may once find two gifts waiting; in the Americas one may once wait until midnight. No streak is lost by the change.
+- The grace is one whole day (`daily_gift.grace_days` in `config/economy.json`), so play Monday, come back any time Wednesday, and the streak goes on;
+  the missed day's gift isn't paid. After two or more missed days the "save your streak?" question comes as before, but the first is always free: the free
+  save covers the second, 25 Robux each after that. A question the old rule left open over one missed day goes away by itself.
+- In the Americas a player may once wait until their midnight for a gift. No streak is lost by the change.
 - Missions still turn over at midnight in London (7 p.m. in New York): not asked for.
 
 ## Affects

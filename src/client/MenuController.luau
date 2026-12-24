@@ -378,7 +378,7 @@ render=function()
   local gift=profile.dailyGift
   local giftsWaiting=gift and #(gift.waiting or {}) or 0
   if offset and gift and gift.lastDay<today then
-   local open=require(Root.Shared.CommerceRules).giftMissed(gift,today)>0
+   local open=require(Root.Shared.CommerceRules).giftMissedOnVisit(gift,today)>0
    if state.arriveDay~=today or not open and os.clock()-(state.arriveAt or -1e9)>30 then
     state.arriveDay,state.arriveAt=today,os.clock()
     action:FireServer("claimDailyGift","arrive")
