@@ -244,13 +244,14 @@ function Schema.validate(record, catalog)
 			assert(catalog:validateLoadout(preset.loadout, nil, 1000000000))
 		end
 		assert(integer(p.rangeSlot) and p.rangeSlot>=1 and p.rangeSlot<=Gameplay.menus.saved_loadouts, "invalid_range_slot")
-		exact(p.settings, {music=1,sound=1,sensitivity=1,reducedShake=1,quality=1,crosshairColor=1,crosshairSize=1,matchTips=0,autoFire=0,fasterOnFire=0,speedMatch=0,aimGuide=0,launchThrow=0,reactMenu=0,stayUpright=0,autoShoot=0,vibration=0,enemyVoice=0,testAccount=0,touchLayout=0,keys=0}) -- matchTips, autoFire, fasterOnFire, speedMatch, aimGuide, launchThrow, reactMenu, stayUpright: missing = on; autoShoot (auto-fire): missing = off, and autoFire is its old switch, on by default, read no more (older saves); touchLayout: missing = the game's buttons
+		exact(p.settings, {music=1,sound=1,sensitivity=1,reducedShake=1,quality=1,crosshairColor=1,crosshairSize=1,matchTips=0,autoFire=0,fasterOnFire=0,speedMatch=0,aimGuide=0,launchThrow=0,reactMenu=0,stayUpright=0,autoShoot=0,calmCamera=0,vibration=0,enemyVoice=0,testAccount=0,touchLayout=0,keys=0}) -- matchTips, autoFire, fasterOnFire, speedMatch, aimGuide, launchThrow, reactMenu, stayUpright: missing = on; calmCamera: missing = off; autoShoot (auto-fire): missing = off, and autoFire is its old switch, on by default, read no more (older saves); touchLayout: missing = the game's buttons
 		assert(p.settings.matchTips==nil or type(p.settings.matchTips)=="boolean", "invalid_settings")
 		assert(p.settings.aimGuide==nil or type(p.settings.aimGuide)=="boolean", "invalid_settings")
 		assert(p.settings.autoFire==nil or type(p.settings.autoFire)=="boolean", "invalid_settings")
 		assert(p.settings.fasterOnFire==nil or type(p.settings.fasterOnFire)=="boolean", "invalid_settings")
 		assert(p.settings.autoShoot==nil or type(p.settings.autoShoot)=="boolean", "invalid_settings")
 		assert(p.settings.stayUpright==nil or type(p.settings.stayUpright)=="boolean", "invalid_settings")
+		assert(p.settings.calmCamera==nil or type(p.settings.calmCamera)=="boolean", "invalid_settings")
 		assert(p.settings.vibration==nil or type(p.settings.vibration)=="boolean", "invalid_settings") -- (missing: on)
 		assert(p.settings.speedMatch==nil or type(p.settings.speedMatch)=="boolean", "invalid_settings")
 		assert(p.settings.launchThrow==nil or type(p.settings.launchThrow)=="boolean", "invalid_settings")

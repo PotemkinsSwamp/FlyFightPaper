@@ -20,8 +20,8 @@ Previous (marketing): [TikTok and Moments read, creators picked](handoff-2026-12
 
 [First Fold trails saved](handoff-2026-12-09-1629-trails-lane-first-fold-saved.md). Cloud version 1623 includes Dragon gold and ash, unpublished. Next check ordinary equipment with two players.
 
-★ START HERE (beta): Four cameras stand ready for Alan to fly (Dev > Match > "Camera: today"); on phones the right half aims too; planes stay in the room; none of it published. Next: Customize rebuilt inside the showroom like his three pictures, then the two-minute tutorial ([handoff](handoff-2026-12-24-0515-beta-lane-cameras-ready-customize-in-the-showroom-next.md)).
-Previous (beta): [handoff](handoff-2026-12-24-0441-beta-lane-planes-stay-in-the-room-tutorial-agreed.md)
+★ START HERE (beta): White planes on phones are fixed and Alan's camera pick is the setting "Calm camera"; right-half aiming passed on his phone; not published (the public game, 2478, has the white fault). Next: Customize rebuilt inside the showroom like his three pictures, then the two-minute tutorial ([handoff](handoff-2026-12-24-0543-beta-lane-white-planes-fixed-customize-in-the-showroom-next.md)).
+Previous (beta): [handoff](handoff-2026-12-24-0515-beta-lane-cameras-ready-customize-in-the-showroom-next.md)
 
 
 

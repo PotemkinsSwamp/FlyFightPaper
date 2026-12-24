@@ -9,5 +9,6 @@ Alan, 2026-12-24, on [the plan](../plan/FLIGHT-SCHOOL-AND-COMFORT-PLAN.md). Not 
 - **No card with switches at the end.** Settings are said naturally while flying: feel sick, try this setting; don't want to press to shoot on a phone, try auto-fire; how flying moves can be changed in the settings.
 - **On phones the right half of the screen aims too.**
 - **Calm camera: "that looks good too"**, with the level horizon that costs loops while it is on. It goes into the tutorial, like the right half of the screen.
+  The same morning he flew four versions and picked "calm C": level horizon, nothing shakes or rushes past, seen from further back. Now a switch in Settings > Screen, off by default.
 
 Pages: [tutorial](../systems/tutorial.md) · [menus and HUD](../systems/menus-and-hud.md) · [flight](../systems/flight.md)

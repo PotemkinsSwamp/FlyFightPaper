@@ -127,6 +127,7 @@ function Menu.start()
    if kept.stayUpright then kept.stayUpright=nil end
    if kept.vibration then kept.vibration=nil end
    if not kept.autoShoot then kept.autoShoot=nil end
+   if not kept.calmCamera then kept.calmCamera=nil end
    action:FireServer("settings",kept);Options.apply(settings)
   end,
   back=function()state.screen="home";render()end,

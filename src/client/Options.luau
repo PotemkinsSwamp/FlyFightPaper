@@ -43,6 +43,7 @@ function Options.apply(settings)
  Root:SetAttribute("FasterOnFire",settings.fasterOnFire~=false) -- phones: the faster gun on the big FIRE button (CombatController)
  applyKeys(settings.keys)
  Root:SetAttribute("StayUpright",settings.stayUpright~=false) -- a plane left upside down rolls upright (FlightRules.upright)
+ Root:SetAttribute("CalmCamera",settings.calmCamera==true) -- for who gets motion sick (ChaseCamera, FlightRules.calmAim); off until you turn it on
  Root:SetAttribute("Vibration",settings.vibration~=false) -- phones buzz when your shots land (HitFeel)
  Root:SetAttribute("SpeedMatch",settings.speedMatch~=false) -- phones: slow to the enemy you tail (FlightController)
  Root:SetAttribute("AimGuide",settings.aimGuide~=false) -- phones: the aim follows the plane you chase; a mouse: a new player's small pull (FlightController)

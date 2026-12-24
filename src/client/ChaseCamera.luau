@@ -114,10 +114,10 @@ function Camera.start(getPlane)
 		local aimUp = not remains and FlightState.aimUp or Vector3.yAxis
 		local focus = remains or body.Position + aimUp * View.lift
 		local atDesk = plane:GetAttribute("State") == "DESK" and not remains
-		-- Calm camera, a trial (Alan flies them and picks one; Dev > Match): 1 = nothing shakes, widens or rushes past; 2 = the horizon
-		-- stays level too (Rules.calmAim); 3 = seen from further back as well.
-		local calm = Root:GetAttribute("CalmCamera") or 0
-		local back = calm >= 3 and 1.35 or 1
+		-- Calm camera (Settings > Screen; Alan's pick of four, 2026-12-24): nothing shakes, widens or rushes past, the horizon stays level
+		-- (Rules.calmAim) and the plane is seen from further back.
+		local calm = Root:GetAttribute("CalmCamera") == true
+		local back = calm and 1.35 or 1
 		local distance, height = atDesk and DESK.back or DISTANCE * back, atDesk and HEIGHT or HEIGHT * back
 		local lens = BASE_FOV
 		if atDesk then lens = deskFov(camera); Camera.VIEW.fov = lens end
@@ -148,7 +148,7 @@ function Camera.start(getPlane)
 		previousLife, previousHealth = plane:GetAttribute("Life"), health
 		shake = math.max(0, shake - SHAKE_DECAY * dt)
 		local jitter = CFrame.identity
-		if shake > 0 and calm == 0 and not Root:GetAttribute("ReducedShake") then
+		if shake > 0 and not calm and not Root:GetAttribute("ReducedShake") then
 			local t = os.clock() * 40
 			jitter = CFrame.Angles(math.noise(t, 1) * shake * 0.05, math.noise(t, 2) * shake * 0.05, 0)
 		end
@@ -160,12 +160,12 @@ function Camera.start(getPlane)
 		camera.CFrame = view * jitter
 		-- Wider view and the airstream when faster than cruise (boost, speed power-ups, dives).
 		local cruise = math.max(1, plane:GetAttribute("Speed") or 1)
-		local wider = calm == 0 and plane:GetAttribute("State") == "FLYING" and View.lens(body.AssemblyLinearVelocity.Magnitude, cruise) - View.fov or 0
+		local wider = not calm and plane:GetAttribute("State") == "FLYING" and View.lens(body.AssemblyLinearVelocity.Magnitude, cruise) - View.fov or 0
 		local overspeed = wider / View.extraFov
 		fov += (lens + wider - fov) * smooth(FOV_RESPONSE, dt)
 		local drift = (os.clock() - foldAt) / 0.9
-		camera.FieldOfView = fov - (drift < 1 and calm == 0 and 4 * math.sin(math.pi * drift) or 0)
-		airstream(camera, dt, calm == 0 and Air.scale(air, overspeed, plane:GetAttribute("Boosting") == true) or 0)
+		camera.FieldOfView = fov - (drift < 1 and not calm and 4 * math.sin(math.pi * drift) or 0)
+		airstream(camera, dt, not calm and Air.scale(air, overspeed, plane:GetAttribute("Boosting") == true) or 0)
 	end)
 end
 return Camera

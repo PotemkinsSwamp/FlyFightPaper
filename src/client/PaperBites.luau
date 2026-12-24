@@ -223,7 +223,7 @@ local function cut(got, bites, key, plain, from)
 		if #stays == 0 then return nil end
 		local paper = shape(stays, got)
 		if plain then return { paper = paper } end
-		local edge = shape(rim, got, stays)
+		local edge = shape(rim, got, table.move(rim, 1, #rim, #stays + 1, table.clone(stays))) -- (the rim from behind too: it is drawn from one side, wearRim)
 		edge.Name, edge.Color, edge.Material = "TornEdge", PAPER, Enum.Material.SmoothPlastic
 		return { paper = paper, rim = edge }
 	end)
@@ -336,7 +336,10 @@ local function wearRim(state, part, piece, torn, made)
 	rim.Name = "TornEdge-" .. part.Name
 	rim:SetAttribute("TornEdge", true)
 	rim:SetAttribute("SkinPiece", true) -- (PlaneLooks takes any other new part for a rebuilt plane and puts the whole skin on again)
-	rim.Size, rim.CFrame, rim.Anchored, rim.LocalTransparencyModifier, rim.DoubleSided = part.Size, part.CFrame, part.Anchored, part.LocalTransparencyModifier, true
+	rim.Size, rim.CFrame, rim.Anchored, rim.LocalTransparencyModifier = part.Size, part.CFrame, part.Anchored, part.LocalTransparencyModifier
+	-- A plain plane's holds the whole paper's white inside, in the very place of the coloured paper: drawn from both sides, a phone showed that
+	-- one and the plane went white (Alan, 2026-12-24). A big skin's is only the rim, so both sides may show.
+	rim.DoubleSided = state.skin ~= nil
 	local mine = {}
 	for _, child in part:GetChildren() do
 		if not child:IsA("Bone") then continue end
