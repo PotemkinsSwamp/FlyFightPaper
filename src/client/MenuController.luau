@@ -126,6 +126,7 @@ function Menu.start()
   if kept.vibration then kept.vibration=nil end
   if not kept.autoShoot then kept.autoShoot=nil end
   if not kept.legacyCamera then kept.legacyCamera=nil end
+  if kept.graphics=="Auto" then kept.graphics=nil end
   kept.calmCamera=nil -- (everybody's now)
   action:FireServer("settings",kept);Options.apply(settings)
  end

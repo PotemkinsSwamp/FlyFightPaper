@@ -286,7 +286,7 @@ local ERASER_STEPS={
     if ctx.data.hitOnce then return "It hit you. The next one is slower. Turn hard when you see BREAK NOW!" end
     return "This enemy fires erasers at you. Wait for BREAK NOW!, then turn hard."
    end,
-   hint="Turning too early lets the eraser follow you. Wait for the words.",
+   hint="Turning too early lets the eraser follow you. Wait for the words.",free=true,
    enter=function(ctx) ctx.lesson({drill=false,gentle=false,repair=true,pal="eraser"});ctx.data.misses=ctx.count("PalEraserMisses");ctx.data.hits=ctx.count("PalEraserHits") end,
    update=function(ctx)
     if ctx.count("PalEraserHits")>ctx.data.hits then ctx.data.hitOnce=true end

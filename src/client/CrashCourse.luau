@@ -3,7 +3,7 @@
 -- end (CrashOffer). One short line at a time while you fly: nothing is held still, nothing to read first, nothing can fold you.
 -- Two halves the lessons' engine (Tutorial) plays as one: `crash` in the air (balloons, the fan, the brake turn, boost and a speed bolt,
 -- the guided eraser, home through the ring, the mechanic's three guns), then `crash2` in the Range (the real Hangar with the player doing
--- every tap: the gun goes on, a part changes, what its numbers say; the targets; the Settings; the chest).
+-- every tap: a gun goes on an empty spot, one is swapped, one more is added, a part changes, what its numbers say; the targets; the Settings; the chest).
 local Players = game:GetService("Players")
 local Input = game:GetService("UserInputService")
 local TweenService = game:GetService("TweenService")
@@ -19,13 +19,13 @@ local Audio = require(script.Parent.Audio)
 local Crash = {}
 
 local player = Players.LocalPlayer
-local STEPS = 14
+local STEPS = 16
 local STUCK = 10 -- seconds on one thing before it comes closer
 local STEERED = 2 -- seconds of steering before the balloons are spoken of...
 local UNSTEERED = 6 -- ...or of flying without any (the end wall is 10 s off)
 -- A share of match speed: slow enough to read a line while flying (Alan 2026-12-24: at full speed from the fan on, "my plane is moving too fast").
 local SLOW = { first = 0.5, fan = 0.6, turn = 0.7, boost = 0.8, eraser = 0.7, home = 0.7, ring = 0.55 }
-local GUNS = { "rubber", "crayon", "thumbtack", "staple", "popper" } -- what the mechanic holds out: the first three the Range plane can take on
+local GUNS = { "rubber", "thumbtack", "staple" } -- what the mechanic holds out: each weighs 2, so three fit the practice plane (6)
 local picked -- the gun chosen, for the hangar
 
 ---------------------------------------------------------------------------------------------------------------------------------
@@ -183,31 +183,19 @@ end
 
 ---------------------------------------------------------------------------------------------------------------------------------
 -- The mechanic holds out three guns: the real things, in the air before the desk, turning slowly, each with its name. A tap takes one.
--- What the Range plane can carry (HangarParts' own rules): { id, spot } for a gun with a spot of its own.
+-- Which guns, and where they go, on the course's own practice plane: one Pellet Gun and three empty spots, whatever hangs in the player's Range
+-- (Alan 2026-12-24: "it should have had me click the weapon attachment point and then put on the rubber repeater, not replace one").
+local BASE = Catalog:starterLoadout()
+for i, gun in { "pellet", false, false, false } do BASE.weapon_mounts[i] = gun end
+local SPOTS = Catalog:get(BASE.body).mount_types
 local function offers()
-	local profile = Crash.profile
-	local build = profile and profile.rangePresets and profile.rangePresets[player:GetAttribute("RangeSlot") or profile.rangeSlot or 1]
-	local loadout = build and build.loadout or Catalog:starterLoadout()
-	local Builder = require(Root.Shared.BuilderModel)
-	local everything = {}
-	for _, list in { Catalog.weapons, Catalog.utilities } do for _, part in list do everything[part.id] = true end end
-	for _, list in Catalog.structuresBySlot do for _, part in list do everything[part.id] = true end end
 	local list = {}
-	for _, id in GUNS do
-		if table.find(loadout.weapon_mounts, id) or #list == 3 then continue end
-		local spot
-		for pass = 1, 2 do -- an empty spot first, then one with a gun on it
-			for i = 1, Catalog:get(loadout.body).mount_count do
-				local scratch = Builder.new(Catalog, loadout, everything, 1e9)
-				local ok, at = scratch:placeWeapon(id, i)
-				if not spot and ok and at == i and (pass == 2 or not loadout.weapon_mounts[i]) then spot = i end
-			end
-		end
-		if spot then table.insert(list, { id = id, spot = spot }) end
+	for i, id in GUNS do -- on the first empty spot; `swap`: the gun that takes the Pellet's place, and then goes on the last spot too
+		list[i] = { id = id, spot = 2, swap = id == GUNS[1] and GUNS[3] or GUNS[1], last = 3 }
 	end
 	return list
 end
-Crash.offers = offers
+Crash.offers, Crash.base = offers, BASE
 local HOLD = 0.7 -- seconds from the mechanic's hands to their places
 local function choose()
 	local function bring(ctx)
@@ -332,22 +320,49 @@ end
 local function said(ctx) local words = ctx.data.words; return type(words) == "function" and words() or words or "" end
 local CARDS = { "Card1", "Card2", "Card3", "Card4", "Card5", "Card6" }
 local SEE = 2.3 -- seconds a change on the plane is looked at
-local function gunOn(hangar)
-	local function cardOf(s) -- the page the gun is on, and its card there
-		for i, part in Catalog.weapons do if picked and part.id == picked.id then return math.ceil(i / s.ctx.per), (i - 1) % s.ctx.per + 1 end end
-		return 1, 1
+local function gun() picked = picked or offers()[1]; return picked end
+local function called(id) return Catalog:get(id).name end
+-- One gun onto one spot: the spot first, then the gun, each a tap of the player's (`intro` before them, `which`: the gun, the spot).
+local function fit(hangar, intro, which, spotWords, gunWords)
+	local function place(s, id) -- the page the gun is on, and its card there
+		for i, part in Catalog.weapons do if part.id == id then return math.ceil(i / s.ctx.per), (i - 1) % s.ctx.per + 1 end end
 	end
-	return { text = said, linger = SEE,
-		update = follow(hangar, {
-			{ words = "This is your Hangar. Click the glowing Customize button.", at = function() return "Customize" end, done = function(s) return s.page == "customize" end },
-			{ words = "Every tab is a part of your plane. Click Guns.", at = function() return "Tab_weapons" end, done = function(s) return s.slot == "weapons" end },
-			{ words = "The rings are its gun spots. Click the glowing one.", at = function() return "Mount" .. picked.spot end, done = function(s) return s.mount == picked.spot end },
-			{ words = "Your new gun is on the other page. Click the arrow.", at = function(s) return cardOf(s) > (s.pages.weapons or 1) and "Next" or "Prev" end, done = function(s) return cardOf(s) == (s.pages.weapons or 1) end },
-			{ words = function() return "There it is! Click the " .. Catalog:get(picked.id).name .. " to put it on." end, at = function(s) local _, i = cardOf(s); return "Card" .. i end, done = function() return false end },
-		}, function(_, s)
-			picked = picked or offers()[1]
-			return not picked or table.find(s.draft.weapon_mounts, picked.id) ~= nil
+	local beats = table.clone(intro)
+	table.insert(beats, { words = "Click Guns.", at = function() return "Tab_weapons" end, done = function(s) return s.slot == "weapons" end })
+	table.insert(beats, { words = spotWords, at = function() return "Mount" .. select(2, which()) end, done = function(s) return s.mount == select(2, which()) end })
+	table.insert(beats, { words = "That gun is on the other page. Click the arrow.", at = function(s) return place(s, (which())) > (s.pages.weapons or 1) and "Next" or "Prev" end,
+		done = function(s) return place(s, (which())) == (s.pages.weapons or 1) end })
+	table.insert(beats, { words = function() return gunWords(called((which()))) end, at = function(s) return "Card" .. select(2, place(s, (which()))) end, done = function() return false end })
+	return { text = said, page = #intro == 0 and "customize" or nil, linger = SEE,
+		update = follow(hangar, beats, function(ctx, s)
+			local id, spot = which()
+			-- The spot is always the player's own tap: another one is the chosen one first.
+			if s.slot == "weapons" and s.mount and not ctx.data.off then ctx.data.off = true; if s.mount == spot then s.mount = spot % #SPOTS + 1; hangar.tour.render() end end
+			return s.draft.weapon_mounts[spot] == id
 		end) }
+end
+local function addGun(hangar)
+	local step = fit(hangar, {
+		{ words = "This is your Hangar. Click the glowing Customize button.", at = function() return "Customize" end, done = function(s) return s.page == "customize" end },
+		{ words = "Every tab is a part of your plane. Click Guns.", at = function() return "Tab_weapons" end, done = function(s) return s.slot == "weapons" end },
+	}, function() return gun().id, gun().spot end,
+		"The rings are gun spots. Click this empty one!", function(name) return "Now click the " .. name .. ". It goes on that spot." end)
+	local update = step.update
+	step.update = function(ctx)
+		local tour = hangar.tour
+		local s = tour and tour.state.draft and tour.state
+		if s and s.builder and ctx.menuOpen() and not ctx.data.base then ctx.data.base = true; s.builder:setCandidate(BASE); tour.render() end
+		return update(ctx)
+	end
+	return step
+end
+local function swapGun(hangar)
+	return fit(hangar, {}, function() return gun().swap, 1 end,
+		"Now swap a gun. Click the spot with the " .. called("pellet") .. ".", function(name) return "Click the " .. name .. ". It takes the old one's place!" end)
+end
+local function oneMore(hangar)
+	return fit(hangar, {}, function() return gun().swap, gun().last end,
+		"One more! Click this empty spot.", function(name) return "Click the " .. name .. " again. You can have two of the same!" end)
 end
 local function partOn(hangar)
 	return { text = said, page = "customize", linger = SEE,
@@ -416,7 +431,7 @@ local function crazy()
 	return { screen = SCREEN, linger = 2.4,
 		text = function(ctx)
 			if ctx.data.on then return "Loops and rolls are on! Turn them off here any time." end
-			return ctx.data.there and "Click the box next to Legacy camera." or "Menu, then Settings, then Screen..."
+			return ctx.data.there and "Click the box next to Crazy Camera Flight." or "Menu, then Settings, then Screen..."
 		end,
 		enter = function(ctx) ctx.ask("Crazy flying?", "Want crazy cool flying, with loops and rolls? We'll show you the switch!", function(yes) ctx.data.yes = yes end) end,
 		leave = function(ctx) ctx.ask(nil) end,
@@ -465,7 +480,7 @@ function Crash.lessons(ways, hangar)
 		name = "Crash Course", live = true, total = STEPS, before = 7, reportAs = "crash", screen = "HangarScreen", ding = "softDing", waitText = "Opening the hangar...",
 		prize = true, doneTitle = "Crash Course done!", doneText = "Do it again any time: Tutorials, on the main menu.",
 		ready = function(ctx, step) return step.screen ~= nil or ways.ready(ctx, step) end,
-		steps = { gunOn(hangar), partOn(hangar), numbers(), tryIt(), range(), crazy(), settings() },
+		steps = { addGun(hangar), swapGun(hangar), oneMore(hangar), partOn(hangar), numbers(), tryIt(), range(), crazy(), settings() },
 	}
 end
 

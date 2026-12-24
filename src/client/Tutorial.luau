@@ -20,6 +20,7 @@ local PHONE_NAMES={LeftStrip="Fire",RightStrip="Fire2",BoostStrip="Boost"}
 local ROUND={Fire=true,Fire2=true,Boost=true,StickBase=true} -- round buttons get the round crayon ring, not the box
 local function roundButton(names) local name=names and names[1];return Touch.active() and (ROUND[name] or ROUND[PHONE_NAMES[name]])==true end
 local Course=require(Root.Shared.TrainingCourse)
+local Flying=require(script.Parent.FlightController).state
 local Tutorial={active=false}
 -- Arriving in the tutorial room (live): the move's teleport data says so at once, before the server knows its room
 -- (Alan 2026-10-28: the menu and its song showed for 1.5 s first). MenuController keeps the menu shut meanwhile.
@@ -37,6 +38,12 @@ local WRONG_WAY_DEGREES=75 -- the turn arrow shows when the way to go is more th
 local TURN_ARROW_REACH=170 -- how far from the middle of the screen it sits, on the side to turn to
 local MIN_HOLE_PIXELS=70 -- half the dim hole's size for a far-away target
 local MAX_HOLE_SHARE=.28 -- and at most this share of the screen's height for a close one
+-- Lost: this long with the way more than LOST_DEGREES off the nose, or this long without getting nearer a target that stands still. Then the
+-- pipe is on (FlightRules.herd) until that target is reached. Not close to it: flying past is not being lost
+-- (45 studs; a plane or balloon that moves 110, or the pipe would do the aiming).
+local LOST_SECONDS,LOST_DEGREES,LOST_STILL,LOST_NEAR,LOST_NEAR_MOVING=3.5,50,9,45,110
+local MIDDLE,ROOMY=Vector3.new(0,300,0),Vector3.new(950,230,650) -- a step with nowhere to go: outside this box round the middle of the room, back in
+local HERD_SAYS=3.5 -- seconds the note says so
 local ROUTE_SECONDS=1 -- how often the guide line re-plans its path (often enough to follow you, not so often it jumps)
 local LINE_STEP_STUDS=20 -- the line is smoothed into pieces about this long
 local LINE_PIECES=48 -- at most this many pieces
@@ -272,7 +279,7 @@ function Tutorial.start(getPlane)
  -- says you'll leave it (the lesson runs on another server).
  local BoardArt=Art.trainingboard
  Tutorial.lessons={}
- Root:WaitForChild("ProfileView").OnClientEvent:Connect(function(profile) if type(profile)=="table" then require(script.Parent.CrashCourse).profile=profile end;if type(profile)=="table" and type(profile.lessons)=="table" then Tutorial.lessons=profile.lessons end end)
+ Root:WaitForChild("ProfileView").OnClientEvent:Connect(function(profile) if type(profile)=="table" and type(profile.lessons)=="table" then Tutorial.lessons=profile.lessons end end)
  -- Sheet positions measured from the concept (1920x1080 sheet).
  local CARDS={{key="flight",art="paperFlight",x=106,turn=-1},{key="combat",art="paperCombat",x=548,turn=1},
   {key="hangar",art="paperHangar",x=980,turn=-1.5},{key="range",art="paperRange",x=1414,turn=1.5}}
@@ -508,7 +515,18 @@ function Tutorial.start(getPlane)
  -- A 3D target: its glow, the guide line along a flyable path, the dim hole and tag round it when it's on screen,
  -- and the big arrow when it isn't. Returns the hole's box (in this layer's pixels) and the tag's words, or nil.
  local marked=nil
- local function drawMarker(body)
+ local lost={} -- away (seconds the wrong way), at (the target), best and since (nearest so far, when), piped (since when)
+ local function herd(body,way,distance,dt)
+  local now=os.clock()
+  local moved=lost.at and (marked.position-lost.at).Magnitude or math.huge
+  if moved>60 then lost={away=0,best=distance,since=now} elseif moved>.05 or distance<lost.best-15 then lost.best,lost.since,lost.moving=distance,now,moved>.05 end
+  lost.at=marked.position
+  if distance<(lost.moving and LOST_NEAR_MOVING or LOST_NEAR) then return nil end
+  lost.away=way:Dot(body.CFrame.LookVector)<math.cos(math.rad(LOST_DEGREES)) and lost.away+dt or math.max(0,lost.away-dt*2)
+  if not lost.piped and (lost.away>LOST_SECONDS or now-lost.since>LOST_STILL) then lost.piped=now end
+  return lost.piped and way or nil
+ end
+ local function drawMarker(body,dt)
   glowOutline.Adornee=marked and marked.instance;glowOutline.Enabled=marked~=nil and marked.instance~=nil
   turnArrow.Visible=false
   local shown=0
@@ -538,12 +556,17 @@ function Tutorial.start(getPlane)
    end
   end
   for i=shown+1,#lines do lines[i].Enabled=false end
+  if not marked and body and dt then
+   local out=body.Position-MIDDLE
+   if math.abs(out.X)>ROOMY.X or math.abs(out.Y)>ROOMY.Y or math.abs(out.Z)>ROOMY.Z then Flying.herd=-out.Unit end
+  end
   if not marked then return end
   local camera=workspace.CurrentCamera
   local distance=body and math.floor((marked.position-body.Position).Magnitude) or 0
   local point,onScreen=camera:WorldToViewportPoint(marked.position)
   local view=camera.ViewportSize
   local nextPoint=route[1] or marked.position
+  if body and dt and not marked.free then Flying.herd=herd(body,(nextPoint-body.Position).Unit,distance,dt) end
   if body and (nextPoint-body.Position).Unit:Dot(body.CFrame.LookVector)<math.cos(math.rad(WRONG_WAY_DEGREES)) then
    -- The way to go, seen from the camera, flattened onto the screen; straight behind = turn right.
    local way=camera.CFrame:VectorToObjectSpace((nextPoint-body.Position).Unit)
@@ -669,6 +692,7 @@ function Tutorial.start(getPlane)
   if Tutorial.lesson.screen or Tutorial.lesson.live then reading=nil end -- (live: the Crash Course never holds the world still) -- a menu lesson has nothing in the air to hold still
   if index==1 then airRoutes() end -- plan the room's air routes once, while the plane still sits on the desk
   local step=Tutorial.lesson.steps[index]
+  lost={}
   if step and step.enter then step.enter(ctx) end
  end
  local function close()
@@ -785,6 +809,7 @@ function Tutorial.start(getPlane)
  end
  RunService.RenderStepped:Connect(function(dt)
   marked,spotNames,pulseName,softSpot,softTag,arrowTo=nil,nil,nil,false,nil,nil
+  Flying.herd=nil
   block(false);cover.Visible=false
   local menu=Tutorial.active and menuLayer()~=nil
   -- A menu open over the lesson (Esc) is what the player is looking at: no dim, spotlight or note on top of it (Alan 2026-10-19),
@@ -854,6 +879,7 @@ function Tutorial.start(getPlane)
   local finished=count and type(result)=="number" and result>=count or result==true or (step.gotIt and Tutorial.gotIt)
   -- A step's words can change with what's happening (a function of ctx), e.g. the eraser warnings.
   local words=type(step.text)=="function" and step.text(ctx) or step.text
+  if lost.piped and os.clock()-lost.piped<HERD_SAYS and not doneAt and not reading then words="This way! We'll help you steer." end
   if not Touch.active() then words=words:gsub("Hold Shift","Hold "..Options.keyName("boost")) end -- (your key; a phone swaps its words from this text)
   text.Text=words..(count and (not step.counts or step.counts(ctx)) and type(result)=="number" and string.format("  %d/%d",math.min(result,count),count) or "")
   if waiting then text.Text=Tutorial.lesson.waitText or "One moment..." end
@@ -873,11 +899,12 @@ function Tutorial.start(getPlane)
    -- Over a menu the ding comes with the click (Alan 2026-10-21: late, it didn't sound like his doing).
    if os.clock()-dingAt>.5 then if Tutorial.lesson.screen then ctx.ding() else task.delay(STEP_DING_DELAY,ctx.ding) end end
   end
+  if step.free and marked then marked.free=true end -- (a step about waiting or dodging: nobody steers you)
   if doneAt then spotNames,pulseName,marked,arrowTo=nil,nil,nil,nil end
   drawWalker()
   -- One focus look for everything: a button (spotlight, dims the rest) or the 3D target. A HUD bar the step
   -- talks about (pulse) gets its own breathing frame the whole step, so it shows next to a 3D target (Lift + fan).
-  local low,high,words=drawMarker(ctx.body)
+  local low,high,words=drawMarker(ctx.body,ctx.state=="FLYING" and not reading and dt or nil)
   local matters=ScreenFit.matters(plane);table.insert(matters,{low,high}) -- what the note must keep off (placeNote)
   for _,label in {tag,slowTag} do if label.Visible then local a=label.AbsolutePosition-gui.AbsolutePosition;table.insert(matters,{a,a+label.AbsoluteSize}) end end
   targetRing.Visible=spotNames~=nil and low~=nil

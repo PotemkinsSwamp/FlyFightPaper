@@ -285,6 +285,11 @@ function Spec.run()
 			p.settings[key]="on"; assert(not Schema.validate(p,catalog))
 		end
 	end)
+	test("graphics: Auto on every save (nothing kept), then Low, Medium or High only",function()
+		local p=fresh(); assert(p.settings.graphics==nil and Schema.validate(p,catalog))
+		for _,pick in {"Low","Medium","High"} do p.settings.graphics=pick; assert(Schema.validate(p,catalog)) end
+		p.settings.graphics="Auto"; assert(not Schema.validate(p,catalog))
+	end)
 	test("may enemies hear you: not asked yet on a new save, then yes or no only",function()
 		local p=fresh(); assert(p.settings.enemyVoice==nil and Schema.validate(p,catalog))
 		for _,answer in {true,false} do p.settings.enemyVoice=answer; assert(Schema.validate(p,catalog)) end

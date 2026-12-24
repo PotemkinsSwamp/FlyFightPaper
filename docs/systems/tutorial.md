@@ -12,11 +12,13 @@ The plane flies at 50 to 80% of its speed (`SLOW` in `CrashCourse`), and the run
 - **The offer** (`CrashOffer`): after the first match's report card and welcome chest, in the "You unlocked" card's place; for whoever left early, at the desk on the next visit, before flying (`tipFirstVisit`
   saved and still `NewPilot`). The Sticker chest, "3 minutes", the chest's real Robux price, **Play** and **Keep fighting**. Any answer is saved (`tipCrash`) and it never comes back
   by itself; a round starting over it is no answer, and it comes again after the next match (first three matches). After a no: a small tag beside Tutorials on the main menu. It is always on the Training board.
-- **Fourteen steps, never frozen, one torn strip of words at a time** (`lesson.live`). In the air: 1 steer, then three balloons; 2 the fan, with Lift at a quarter; 3 the brake turn (at least 4 s, 150 degrees); 4 boost, then a speed bolt;
+- **Sixteen steps, never frozen, one torn strip of words at a time** (`lesson.live`). In the air: 1 steer, then three balloons; 2 the fan, with Lift at a quarter; 3 the brake turn (at least 4 s, 150 degrees); 4 boost, then a speed bolt;
   5 the Guided Eraser on a plane that runs; 6 torn, home through the ring, the pilot presses **Repair**; 7 the mechanic holds out three real guns, tap one. In the real Hangar, where the player presses everything and only the lit thing can be pressed:
-  8 Customize, the gun spot, the page, the gun; 9 Wings, any other wings; 10 the plane's numbers, then Weight; 11 Test in Range; 12 three targets; 13 "Crazy flying?": Yes opens the Settings, a crayon arrow goes to Screen, the player ticks Legacy camera;
-  14 aim speed, then sound. Then the chest, no card. The server calls it two lessons, `crash` and `crash2` (the second on the Range's stage).
+  8 Customize, an empty gun spot, your gun onto it; 9 the spot with the Paper Pellet Gun, another gun in its place; 10 one more empty spot, the same gun again (a practice plane: one gun, three empty spots, Weight for exactly three guns);
+  11 Wings, any other wings; 12 the plane's numbers, then Weight; 13 Test in Range; 14 three targets; 15 "Crazy flying?": Yes opens the Settings, a crayon arrow goes to Screen, the player ticks Crazy Camera Flight; 16 aim speed, then sound. Then the chest, no card. The server calls it two lessons, `crash` and `crash2` (the second on the Range's stage).
 - **Balloons keep ahead** (`TrainingCourse.floatOff`, `CombatService`): they appear far off, hold their place across the view, drift away as you come, and swing toward the middle of the room near a wall. In the test the nearest was popped from 150 studs.
+- **The pipe (every lesson, `Tutorial`, `FlightRules.herd`; [decision](../decisions/2026-12-24-home-sign-auto-graphics-and-the-pipe.md)):** a pilot counts as lost after 3.5 s pointing more than 50 degrees off, or 9 s without getting nearer something that stands still; not within 45 studs of it (110 for something that moves).
+  The aim is then turned toward the way, gently, free within 18 degrees, until that target is reached. A step with nowhere to go turns a plane back only when it leaves the middle of the room. Combat School's "break away" step has none.
 - **Never stuck:** nothing can fold you, Lift is topped up when it runs low, balloons and the runaway come closer after 10 s, Repair presses itself after 10 s, the Range ends after 45 s without a hit, Skip skips a step (held: the whole course, no chest).
 - **The chest** comes once per player (`crashChest` in `ProfileService`), skipped steps or not; the server only checks the room and that the course wasn't started seconds ago. Counted: `crash course` seen / tapped / no, each step reached, finished.
 - **To try it:** Tutorials > Crash Course, or Dev > Rewards > "Crash Course offer".
@@ -311,7 +313,7 @@ air, the gun range sent, and how far and where each passed the nearest enemy's c
 |---|---|
 | `src/client/Tutorial.luau` | Lesson step engine: goal note, markers, spotlight, ticks, hints, Skip |
 | `src/client/TutorialLessons.luau` | Each lesson's steps: Flight School, Combat School (aiming, then fighting), the Hangar Tour |
-| `src/client/CrashCourse.luau` | The Crash Course's fourteen steps, the three guns, the hangar steps and the visit to the Settings |
+| `src/client/CrashCourse.luau` | The Crash Course's sixteen steps, the three guns, the hangar steps and the visit to the Settings |
 | `src/client/CrashOffer.luau` | The Crash Course's offer card (chest, worth, Play, Keep fighting) and its yes-or-no question on the same paper |
 | `src/shared/TrainingCourse.luau` | The Training Room's course points, practice targets, slow-motion share and the Range's spot and targets |
 | `src/client/RangeTargets.luau` | The Range's targets drawn as painted cut-outs on sticks that turn over, tear, split and sink |

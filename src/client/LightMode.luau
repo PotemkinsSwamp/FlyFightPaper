@@ -1,7 +1,10 @@
 -- Light mode (Alan 2026-12-22 and 23, docs/decisions/2026-12-22-weak-devices-may-look-plainer.md): what a slow device sees instead
--- of the full room, on its own screen only. It switches itself on when the middle frame of six seconds of flying is slower than 50 a
--- second, and stays on for the visit. For now only for half of the slow players in the public game (COIN), to learn whether it helps:
--- the match record tells the two halves apart. Dev > Room > "Light mode" decides instead, once pressed.
+-- of the full room, on its own screen only. Settings > Screen > Graphics quality: Low is light mode, Medium and High never are, and Auto
+-- (everybody's, Alan 2026-12-24: "It shouldn't have to load in for them ... automatically. Like from the start") decides by itself:
+--  before the first flight, by how long this device takes over a small sum (Light.weak: Roblox doesn't tell a game what it runs on, and a
+--   slow phone is held up by its processor: docs/decisions/2026-12-22-weak-devices-may-look-plainer.md);
+--  in the air, when the middle frame of six seconds is slower than 50 a second. It then stays on for the visit, through room moves too.
+-- Dev > Room > "Light mode" decides instead, once pressed.
 --  The room: the uploaded plain copy (config/light-town.json) shows and the real pieces are hidden, not taken away: planes still
 --   crash into them. The winners' scene has the real room (it moves desks and clears buildings out of its shots).
 --  A pupil's desk (with its chair, hangar, runway and ring) is its own piece: the real one within DESK_NEAR studs, where the launch
@@ -24,11 +27,14 @@ local Config = require(Root:WaitForChild("Generated"):WaitForChild("LightTown"))
 local Aircraft = require(Root.Shared.Aircraft)
 local InView = require(Root.Shared.InView)
 local Options = require(script.Parent.Options)
-local ServiceRules = require(Root.Shared.ServiceRules)
+local TeleportService = game:GetService("TeleportService")
 
 local SLOW = 1 / 50 -- seconds a frame: Alan's bar ("the nose is not a problem if the frames stay above 50")
 local SETTLE, WINDOW, WINDOWS = 1, 3, 2 -- seconds after take-off left out; seconds a look lasts; this many slow looks in a row switch it on
-local COIN = true -- false once the records have answered: then every slow device gets it
+-- Milliseconds over the sum (`work`), the best of TRIES: a phone or tablet slower than this starts in light mode (a PC only once it is slow in the air: 21 of 26 were not). A fast PC takes 0.75 (Alan's in Play,
+-- 2026-12-24); this is 2.3 times that, about an iPhone XR by published one-core scores (an iPhone 11 is 1.9 times slower, a cheap Android 7).
+-- ponytail: worked out, not measured on phones; the match record keeps every player's (light.cpu), so move it once those are in.
+local WEAK, TRIES = 1.75, 15
 local NEAR, SLACK = 300, 40 -- studs from the camera; a plane that is whole stays whole this much further, so it never flickers at the edge
 local REST = 300
 local SIGN = 300 -- a board or sign in the room is written only this near
@@ -47,8 +53,8 @@ for _, id in Config.real do REAL[tostring(id)] = true end
 
 local Light = {}
 local byHand = false -- the Dev button decided: the game no longer does
-local held = false -- slow, but in the half that goes without
-local seen = { [false] = { frames = 0, secs = 0, worst = 0 }, [true] = { frames = 0, secs = 0, worst = 0 } } -- flying: before it was found slow, and after (light mode on, or held)
+local weak = false -- this device is slow: by the sum, or found so in the air
+local seen = { [false] = { frames = 0, secs = 0, worst = 0 }, [true] = { frames = 0, secs = 0, worst = 0 } } -- flying: before it was found slow, and after (light mode on)
 local on = false -- light mode is wanted
 local short = false -- the player's own graphics setting doesn't draw the whole room: the copy, without the rest of light mode
 local ending = false -- the winners' scene is up
@@ -64,14 +70,36 @@ local far, spare = {}, {} -- plane -> { look = its drawn parts, shadow = its hul
 local stand, folder
 
 -- Are these frames (seconds each) too slow? By the middle one, so a stutter while something loads does not count.
-function Light.held() return held end
--- Does this player go without? By account, so it is the same half on every visit.
-function Light.without(userId, testing) return COIN and not testing and userId % 2 == 1 end
 function Light.slow(times)
 	local sorted = table.clone(times)
 	table.sort(sorted)
 	return #sorted > 0 and sorted[(#sorted + 1) // 2] > SLOW
 end
+
+-- The sum: plain script work, as the game's own is. The best of a few tries, one a frame, so what else is loading doesn't count.
+local function work()
+	local list, x = table.create(256, 1), 0
+	for i = 1, 40000 do
+		local k = i % 256 + 1
+		x += list[k] * 1.0001
+		list[k] = x % 7
+	end
+	return x
+end
+local function measure()
+	local best = math.huge
+	for _ = 1, TRIES do
+		local from = os.clock()
+		work()
+		best = math.min(best, (os.clock() - from) * 1000)
+		task.wait()
+	end
+	return best
+end
+function Light.weak(ms) return ms > WEAK end
+function Light.took() return Root:GetAttribute("DeviceMs") or 0 end
+-- Light mode on? `choice`: the Graphics quality picked, `slow`: this is a slow device.
+function Light.wanted(choice, slow) return choice == "Low" or choice == "Auto" and slow end
 
 -- Does Roblox stop drawing before the far wall at this SavedQualityLevel (0 Automatic, 1 to 10 by hand)? Measured in Studio 2026-12-23: its inner
 -- levels up to 12 of 21 draw 1,500 studs, 13 over 2,100, 14 and up everything.
@@ -335,7 +363,11 @@ function Light.readout()
 		local rate, worst = Light.rate(lit)
 		return if rate then ("%.0f (longest %.0f ms)"):format(rate, worst) else "-"
 	end
-	return "Frames, off: " .. say(false) .. ", on: " .. say(true)
+	return "Frames, off: " .. say(false) .. ", on: " .. say(true) .. (", sum %.1f ms"):format(Light.took())
+end
+
+local function decide()
+	if not byHand then Light.set(Light.wanted(Root:GetAttribute("Graphics") or "Auto", weak)) end
 end
 
 -- Watches the player's own flying, and only that: menus and loading say little about a match.
@@ -350,28 +382,39 @@ local function sense()
 		if away or not plane or plane:GetAttribute("State") ~= "FLYING" then since = 0; return end
 		since += dt
 		if since < SETTLE then return end
-		local s = seen[on or held]
+		local s = seen[on]
 		s.frames += 1; s.secs += dt; s.worst = math.max(s.worst, dt)
-		if on or held or byHand then return end
+		if on or weak or byHand then return end
 		table.insert(times, dt); sum += dt
 		if sum < WINDOW then return end
 		slow = if Light.slow(times) then slow + 1 else 0
 		table.clear(times); sum = 0
 		if slow < WINDOWS then return end
 		slow = 0
-		if not short and Light.without(Players.LocalPlayer.UserId, ServiceRules.testing(RunService:IsStudio(), game.GameId)) then held = true else Light.set(true) end
+		weak = true
+		pcall(TeleportService.SetTeleportSetting, TeleportService, "SlowDevice", true) -- (the next room starts in light mode)
+		decide()
 	end)
 end
 
 function Light.start()
 	sense()
+	task.spawn(function()
+		local _, known = pcall(TeleportService.GetTeleportSetting, TeleportService, "SlowDevice")
+		local took = measure()
+		Root:SetAttribute("DeviceMs", took)
+		weak = weak or known == true or game:GetService("UserInputService").TouchEnabled and Light.weak(took)
+			or RunService:IsStudio() and workspace:GetAttribute("DevSlow") == true -- (a test of a slow phone)
+		decide()
+	end)
+	Root:GetAttributeChangedSignal("Graphics"):Connect(decide)
 	folder = Instance.new("Folder")
 	folder.Name, folder.Parent = "FarPlanes", workspace
 	RunService.RenderStepped:Connect(function() if on or shown then step() end end)
 	workspace:WaitForChild("Planes").ChildRemoved:Connect(Light.whole)
 	local player = Players.LocalPlayer -- (the Dev button; a Studio test sets it too)
 	player:GetAttributeChangedSignal("DevLight"):Connect(function()
-		byHand, held = player:GetAttribute("DevLight") ~= nil, false
+		byHand = player:GetAttribute("DevLight") ~= nil
 		Light.set(player:GetAttribute("DevLight") == true)
 	end)
 	-- The graphics set by hand (Studio: the player attribute DevGraphics stands in for the slider).

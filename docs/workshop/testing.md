@@ -34,6 +34,7 @@ Flight feel, combat, visuals and frame rate are checked by playing in Studio:
 - **A brand-new player (2026-12-23):** Dev > Account > "Brand-new player (test)", at the main menu, in Studio and FFP Test: a fresh copy of an empty save each
   time, nothing kept; the red TEST button brings the own account back. For a Play that starts that way, set workspace `DevNewPlayer` = true in Edit
   (the first visit's steps on the usual Studio account).
+- **A slow phone:** set workspace `DevSlow` = true in Edit, then Play: the game starts in light mode as on a slow phone (Studio only). `DevAim` holds the aim every frame, so the lessons' pipe can't steer against it: use `DevStick` or let go.
 - **The Studio account** owns everything (every part, skin and trail, Alan 2026-11-18) at level 50 with 100,000 Paper (nothing is saved in Studio). To see what a
   new player sees (buy buttons, locked parts), press the dev switch at the bottom right in Play (Studio only, Alan
   2026-11-12): it flips between everything unlocked and a level account (workspace `DevAccountLevel`, default 12;

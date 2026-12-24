@@ -310,6 +310,19 @@ function Spec.run()
 			assert(math.abs(held:Dot(nose)) < 1e-3 and held:Dot(far.LookVector) > 0.6)
 		end
 	end)
+	test("the pipe round a lost pilot: free inside it, turned back outside, even with the thumb pushing away", function()
+		local way = Vector3.new(0, 0, -1)
+		local inside = CFrame.Angles(0, math.rad(15), 0)
+		assert(Rules.herd(inside, way, 1 / 60) == inside, "their own steering")
+		for _, off in { 40, 120, 180 } do
+			local aim = CFrame.Angles(0, math.rad(off), 0)
+			for _ = 1, 240 do aim = Rules.herd(CFrame.Angles(0, math.rad(110 / 60), 0) * aim, way, 1 / 60) end -- (a full thumb: 110 degrees a second)
+			assert(math.deg(math.acos(aim.LookVector:Dot(way))) < 50, "held to the way from " .. off)
+			aim = CFrame.Angles(0, math.rad(off), 0)
+			for _ = 1, 240 do aim = Rules.herd(aim, way, 1 / 60) end
+			assert(math.deg(math.acos(aim.LookVector:Dot(way))) < 20, "brought round from " .. off)
+		end
+	end)
 	test("the fence stops a pointer about to leave the window and lets it back in", function()
 		local size = Vector2.new(1920, 1080)
 		assert(not Rules.fenced(Vector2.new(960, 540), Vector2.new(200, 0), size), "middle of the screen")

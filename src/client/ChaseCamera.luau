@@ -115,7 +115,7 @@ function Camera.start(getPlane)
 		local focus = remains or body.Position + aimUp * View.lift
 		local atDesk = plane:GetAttribute("State") == "DESK" and not remains
 		-- Everybody's camera since 2026-12-24 (Alan): nothing shakes, widens or rushes past, the horizon stays level (Rules.calmAim) and the
-		-- plane is seen from further back. The one before it is Settings > Screen > Legacy camera.
+		-- plane is seen from further back. The one before it is Settings > Screen > Crazy Camera Flight (`legacyCamera`).
 		local calm = not Root:GetAttribute("LegacyCamera")
 		local back = calm and View.calm or 1
 		local distance, height = atDesk and DESK.back or DISTANCE * back, atDesk and HEIGHT or HEIGHT * back

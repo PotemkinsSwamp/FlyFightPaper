@@ -1,5 +1,7 @@
 # The calm camera is the camera, the Crash Course shows more and lets you do it, lessons pay 1,000 Paper
 
+(Later the same day: Legacy camera is called Crazy Camera Flight, and the gun step became three: [decision](2026-12-24-home-sign-auto-graphics-and-the-pipe.md).)
+
 Alan, 2026-12-24, after flying the Crash Course in Studio. Built the same day, not published: [tutorial](../systems/tutorial.md), [flight](../systems/flight.md).
 
 - **The calm camera becomes everybody's camera**, and the old one is a setting, **Legacy camera** ("crazy crazy cool flying"): loops, rolls, a tipping horizon. Replaces "off by default" in

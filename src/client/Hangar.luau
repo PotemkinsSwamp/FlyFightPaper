@@ -745,7 +745,7 @@ function Hangar.new(playerGui, api)
 		local left = (PaperUI.W - ScreenFit.view().X / fit) / 2 -- the screen's left edge, on the sheet
 		local stand, edge = stage.middle()
 		local flyW = range and 340 or 250
-		local flyX = math.min((stand - cover.AbsolutePosition.X) / fit + left + 6, (edge - cover.AbsolutePosition.X) / fit + left - flyW - 16)
+		local flyX = math.min((stand - content.AbsolutePosition.X) / fit + 6, (edge - content.AbsolutePosition.X) / fit - flyW - 16) -- (from the sheet itself: a phone's notch had it over the <- arrow)
 		if not range then
 			local holder, new = ui.instance(content, "PaperCount", "Frame")
 			if new then

@@ -25,15 +25,15 @@ local function applyQuality(quality)
  for _,name in ipairs({"SunRays","Bloom"}) do local effect=Lighting:FindFirstChild(name);if effect then effect.Enabled=quality=="High" end end
  Options.haze(quality)
 end
--- Light mode (LightMode) flies on Low whatever the setting says; the player's own choice is kept and comes back after it.
+-- Light mode (LightMode) flies on Low; Auto is High without it. LightMode reads the choice from Root's Graphics.
 local light,chosen=false,nil
 local function setQuality()
- local quality=light and "Low" or chosen
+ local quality=light and "Low" or chosen=="Auto" and "High" or chosen
  applyQuality(quality);Root:SetAttribute("Quality",quality)
 end
 function Options.light(on) light=on;if chosen then setQuality() end end
 function Options.apply(settings)
- chosen=settings.quality;setQuality()
+ chosen=settings.graphics or "Auto";setQuality();Root:SetAttribute("Graphics",chosen)
  Root:SetAttribute("Sensitivity",math.min(settings.sensitivity,1.8));Root:SetAttribute("SoundVolume",settings.sound);Root:SetAttribute("MusicVolume",settings.music)
  Root:SetAttribute("ReducedShake",settings.reducedShake);Root:SetAttribute("CrosshairColor",settings.crosshairColor);Root:SetAttribute("CrosshairSize",settings.crosshairSize)
  Root:SetAttribute("MatchTips",settings.matchTips~=false)

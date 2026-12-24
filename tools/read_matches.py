@@ -230,11 +230,18 @@ def report(matches, bots):
         ran = [m["steps"] for m in matches if m.get("steps")]
         print(f"  other planes froze over 0.2 s: {percent(sum(1 for s in still if s['n']), len(still))} of seats, worst {max(s['one'] for s in still)} ms, all at once {max(s['all'] for s in still)} ms;"
               f" servers' worst second {min((s['low'] for s in ran), default='?')} steps of 60, longest step {max((s['long'] for s in ran), default='?')} ms")
-    for name, held in (("with light mode", False), ("without it", True)):  # slow devices, half and half (LightMode, COIN)
-        rows = [p for p in people if p.get("light") and bool(p["light"].get("held")) == held]
+    for name, held in (("with light mode", False), ("without it", True)):  # slow devices, half and half (LightMode until 2026-12-24)
+        rows = [p for p in people if p.get("light") and p["light"]["on"] and p["light"].get("cpu") is None and bool(p["light"].get("held")) == held]
         if rows:
             before, after = (sorted(p["light"][k] for p in rows)[len(rows) // 2] for k in ("off", "on"))
             print(f"  light mode, slow devices {name}: {len(rows)} seats, middle frames a second {before} before they were found slow, {after} after; longest frame {max(p['light']['long'] for p in rows)} ms")
+    timed = [p for p in people if (p.get("light") or {}).get("cpu")]  # LightMode's sum: phones over WEAK (1.75) start plain
+    for low, high in ((0, 1.25), (1.25, 1.75), (1.75, 4), (4, 7), (7, 999)):
+        rows = [p for p in timed if low <= p["light"]["cpu"] < high]
+        if rows:
+            middle = lambda k: sorted(p["light"][k] for p in rows if p["light"][k])
+            print(f"  devices taking {low} to {high} ms over the sum: {len(rows)} seats; middle frames a second " + ", ".join(
+                f"{word} {v[len(v) // 2]} ({len(v)})" for word, v in (("in the full room", middle("off")), ("in light mode", middle("on"))) if v))
     for low, high in ((0, 20), (20, 30), (30, 45), (45, 56), (56, 999)):  # does a slow picture spoil the aim, or send people away?
         rows = [p for p in new if p.get("fps") and low <= p["fps"] < high]
         shots, hits = (sum(sum((x.get(k) or {}).values()) for p in rows for x in p["planes"]) for k in ("shots", "hits"))

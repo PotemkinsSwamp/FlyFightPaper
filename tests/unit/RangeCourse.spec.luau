@@ -20,6 +20,19 @@ function Spec.run()
 			assert(((b.Position-a.Position)/1e-3-velocity).Magnitude<velocity.Magnitude*.01+.5,"velocity off at t="..t)
 		end
 	end)
+	test("the Crash Course's gun steps fit its practice plane, whichever gun is chosen",function()
+		local Crash=require(game.StarterPlayer.StarterPlayerScripts.FlyFightPaper.CrashCourse)
+		local catalog=require(Root.Shared.Catalog).new(require(Root.Generated.Catalog),require(Root.Generated.Gameplay))
+		assert(#Crash.offers()==3)
+		for _,gun in Crash.offers() do
+			local builder=require(Root.Shared.BuilderModel).new(catalog,Crash.base,nil,1e9);builder.ownership=nil
+			for _,step in {{gun.id,gun.spot},{gun.swap,1},{gun.swap,gun.last}} do -- put on, swapped, one more
+				assert(step[2]==1 or builder.candidate.weapon_mounts[step[2]]==false,"an empty spot")
+				local ok,at=builder:placeWeapon(step[1],step[2]);assert(ok and at==step[2],gun.id.." "..step[1])
+			end
+			assert(builder.candidate.weapon_mounts[gun.spot]==gun.id and builder.candidate.weapon_mounts[4]==false,gun.id.." stays on")
+		end
+	end)
 	test("a course balloon floats off in front, holds still under the aim and leads nobody up to the ceiling",function()
 		local pilot,look=Vector3.new(0,300,0),-Vector3.zAxis
 		local function drift(at,from) return Course.floatOff(at,from or pilot,look,50,4,200,math.huge) end

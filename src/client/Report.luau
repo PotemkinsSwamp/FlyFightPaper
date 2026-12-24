@@ -92,7 +92,7 @@ end
 
 -- For the match record (server MatchRecord): in a match, every 30 s, how it is played and the frame rate (average, worst second), and
 -- this visit's flying before and after it was found slow: frames a second (0: not flown so), the longest frame after, in ms, and
--- whether light mode was held back (LightMode, COIN).
+-- how fast this device is (LightMode, the sum's ms).
 function Report.perf()
 	local frames = 0
 	local memory, me = {}, tostring(game:GetService("Players").LocalPlayer.UserId)
@@ -121,7 +121,7 @@ function Report.perf()
 		if seconds == 30 then
 			local Light = require(script.Parent.LightMode)
 			local lit, longest = Light.rate(true)
-			send("perf", game:GetService("UserInputService").PreferredInput.Name, { total / seconds, low, Light.rate(false) or 0, lit or 0, longest, Light.held() == true, memory.count or 0, memory.one or 0, memory.all or 0, memory.list or {} })
+			send("perf", game:GetService("UserInputService").PreferredInput.Name, { total / seconds, low, Light.rate(false) or 0, lit or 0, longest, Light.took(), memory.count or 0, memory.one or 0, memory.all or 0, memory.list or {} })
 			memory.count, memory.one, memory.all, memory.list = 0, 0, 0, nil
 		end
 	end

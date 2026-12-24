@@ -144,11 +144,11 @@ function SettingsScreen.new(playerGui, api)
 
 	-- A tick box and its words on a line; the whole row switches it. name: the row's own name when one setting has a
 	-- row on two pages (Launch throw: a PC's and a touch screen's Controls).
-	local function tickRow(page, key, label, line, name)
+	local function tickRow(page, key, label, line, name, size)
 		name = name or key
 		cut(page, name .. "Box", UI.planner.pieces2, TICKBOX, X, line - 54, 62, 62)
 		local tick = cut(page, name .. "Tick", UI.planner.pieces2, TICK, X - 3, line - 70, 71, 70)
-		write(page, name .. "Label", label, X + 84, line, 52, 420)
+		write(page, name .. "Label", label, X + 84, line, size or 52, 420)
 		local row = Instance.new("TextButton")
 		row.Name, row.Text, row.BackgroundTransparency, row.AutoButtonColor = name .. "Row", "", 1, false
 		row.Position, row.Size, row.ZIndex, row.Parent = UDim2.fromOffset(X - 10, line - 72), UDim2.fromOffset(520, 92), 4, page
@@ -160,13 +160,15 @@ function SettingsScreen.new(playerGui, api)
 
 	-- A row of choices: the chosen one yellow with the red tick. One word size for the row, the largest that fits
 	-- its longest word ("Medium") on the paper (about 13 points on a phone; was 11).
-	local CW, CH, STEP = 178, 92, 187
-	local function choices(page, key, y, options)
+	local CH = 92
+	local function choices(page, key, y, options, widths)
+		local at, x = {}, X -- (each paper as wide as its word asks: four in one row, the words as big as ever)
+		for i in options do at[i] = x; x += widths[i] + 5 end
 		local row, tick = {}, cut(page, key .. "Tick", UI.planner.pieces2, TICK, 0, y - 30, 56, 55)
 		tick.ZIndex = 5
 		local longest = options[1]
 		for i, option in options do
-			row[option] = button(page, key .. option, Art.tabOff, option, X + (i - 1) * STEP, y, CW, CH, 40,
+			row[option] = button(page, key .. option, Art.tabOff, option, at[i], y, widths[i], CH, 40,
 				function() settings[key] = option; refresh[key](); save() end)
 			if #option > #longest then longest = option end
 		end
@@ -175,13 +177,13 @@ function SettingsScreen.new(playerGui, api)
 			params.Text, params.Font, params.Size, params.Width = longest, PaperUI.font, T(40), 100000
 			local ok, bounds = pcall(TextService.GetTextBoundsAsync, TextService, params)
 			if not ok then return end
-			local size = math.min(T(40), math.floor(T(40) * CW * 0.7 / bounds.X))
+			local size = math.min(T(40), math.floor(T(40) * widths[table.find(options, longest)] * 0.7 / bounds.X))
 			for _, tab in row do tab.Label.TextSize = size end
 		end)
 		refresh[key] = function()
 			for option, tab in row do tab.Image = settings[key] == option and Art.tabOn or Art.tabOff end
 			local i = table.find(options, settings[key]) or 1
-			tick.Position = UDim2.fromOffset(X + (i - 1) * STEP + CW - 56 + 28, y - 30 + 27.5) -- (inside the page's edge)
+			tick.Position = UDim2.fromOffset(at[i] + widths[i] - 56 + 28, y - 30 + 27.5) -- (inside the page's edge)
 		end
 	end
 
@@ -264,12 +266,12 @@ function SettingsScreen.new(playerGui, api)
 
 	-- Screen (Graphics quality: Options.luau; Match tips: the notes in your first matches)
 	write(pages[3], "QualityLabel", "Graphics quality", X, BY + 230, 52)
-	choices(pages[3], "quality", BY + 262, { "Low", "Medium", "High" })
-	tickRow(pages[3], "legacyCamera", "Legacy camera", BY + 450) -- loops, rolls, shake and rush: the camera from before 2026-12-24 (ChaseCamera)
+	choices(pages[3], "graphics", BY + 262, { "Auto", "Low", "Medium", "High" }, { 124, 110, 176, 124 }) -- (Auto: LightMode decides)
+	tickRow(pages[3], "legacyCamera", "Crazy Camera Flight", BY + 450, nil, 47) -- loops, rolls, shake and rush: the camera from before 2026-12-24 (ChaseCamera)
 	tickRow(pages[3], "matchTips", "Match tips", BY + 542)
 	tickRow(pages[3], "reactMenu", "React menu", BY + 634) -- the six drawings coming up after a fold (Reactions)
 	tickRow(pages[3], "reducedShake", "Reduced shake", BY + 726)
-	local legacyOnly = Instance.new("Frame") -- (only the Legacy camera ever turns over)
+	local legacyOnly = Instance.new("Frame") -- (only the Crazy Camera Flight ever turns over)
 	legacyOnly.Name, legacyOnly.BackgroundTransparency, legacyOnly.Size, legacyOnly.Parent = "LegacyOnly", 1, UDim2.fromScale(1, 1), pages[3]
 	tickRow(legacyOnly, "stayUpright", "Stay upright", BY + 818) -- upside down for half a second: the plane rolls level (FlightRules.upright)
 	refresh.legacyCamera = (function(base)
@@ -299,7 +301,7 @@ function SettingsScreen.new(playerGui, api)
 	plate.ImageColor3 = DARK
 	local ring = image(plate, "Ring", UI.hud.ring, 95 - 38, 80 - 38, 76, 76)
 	write(cross, "SizeLabel", "Size", X, BY + 610, 52)
-	choices(cross, "crosshairSize", BY + 642, { "Small", "Medium", "Large" })
+	choices(cross, "crosshairSize", BY + 642, { "Small", "Medium", "Large" }, { 178, 178, 178 })
 	refresh.color = function()
 		local chosen = settings.crosshairColor
 		for color, dot in stickers do dot.Size = UDim2.fromOffset(color == chosen and 92 or 78, color == chosen and 92 or 78) end
@@ -363,6 +365,7 @@ function SettingsScreen.new(playerGui, api)
 		settings.crosshairColor = settings.crosshairColor or "blue"
 		settings.crosshairSize = settings.crosshairSize or "Medium"
 		settings.matchTips = settings.matchTips ~= false
+		settings.graphics = settings.graphics or "Auto"
 		settings.autoShoot = settings.autoShoot == true
 		settings.fasterOnFire = settings.fasterOnFire ~= false
 		settings.speedMatch = settings.speedMatch ~= false

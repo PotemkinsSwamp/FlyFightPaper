@@ -173,8 +173,8 @@ a match the live game; opened from the pause menu over the Hangar, the Hangar). 
 (the Mission Planner's) on the blue page, the open one yellow, bigger and pulled toward the page; the open section's
 settings on the cream page. Controls: a touch screen gets Steering speed, Move buttons (the green strip), Launch throw,
 Auto-fire, Speed match; a PC gets Mouse sensitivity, Launch throw and Aim help, its keys written on the page (Boost, Brake, Got
-it, Reset; the old sticky-note pop-up is gone). Sound: two pencil sliders, and Vibration on a touch screen. Screen: Graphics quality, Reduced shake,
-Legacy camera, Match tips, React menu, Stay upright (only with Legacy camera on). Crosshair: six stickers on a dark backing sheet (the white one showed poorly on cream), the chosen one
+it, Reset; the old sticky-note pop-up is gone). Sound: two pencil sliders, and Vibration on a touch screen. Screen: Graphics quality (Auto, Low, Medium, High; Auto for everybody until they pick), Reduced shake,
+Crazy Camera Flight, Match tips, React menu, Stay upright (only with Legacy camera on). Crosshair: six stickers on a dark backing sheet (the white one showed poorly on cream), the chosen one
 bigger with the red tick, and the crosshair drawn as the HUD draws it on a dark card. On/off settings are the
 planner's tick boxes; a chosen option is yellow with the red tick (not colour alone). One layout for PC, tablet and
 phone (the old touch-tablet overflow is gone): labels 18 points on an iPhone 17 Pro, 16 on a Galaxy A06; the
@@ -420,6 +420,7 @@ The full look brief is in [Art direction](../vision/ART_DIRECTION.md) ("Menu and
 | `src/client/RewardNotice.luau` | The yellow note over the main menu: missions the game paid without a Claim! (the server's `takeKept`, sent once in the profile view), then once a visit any earned chests waiting ([redo decision](../decisions/2026-12-04-missions-redo-and-overlays.md)) |
 | `src/client/MissionsScreen.luau` | Missions, the "Mission Planner" overlay: Today and This week pages, each mission's goal, crayon bar, count and reward, Swap / Claim! papers, the week's calendar ([redo decision](../decisions/2026-12-04-missions-redo-and-overlays.md)) |
 | `src/client/Hangar.luau`, `src/client/DeskHangar.luau` | Main-menu and in-game hangar; `Hangar.warmSkins` loads every skin's photo ahead in the background ([performance](performance.md)) |
+| `src/client/HomeSign.luau` | YOUR HANGAR: the paper with an arrow over your own hangar while you fly ([why](../decisions/2026-12-24-home-sign-auto-graphics-and-the-pipe.md)) |
 | `src/client/SettingsScreen.luau`, `src/client/Options.luau` | Settings screen and applying settings |
 | `src/client/PauseScreen.luau` | In-match clipboard menu: Keep flying; Hangar and Boosts; Shop (2026-12-23: a second way in, its Back comes back here); Settings and Feedback; "Go to menu", which asks nothing ([why](modes-and-scoring.md)) (Feedback in Training's old place since 2026-12-19: lessons start from the main menu) |
 | `src/client/RoundEnd.luau` | Round end in the room: "Pencils down!", the winners' cutscene with the results card, vote card (1/2/3), next round's name. At a match's end it puts every open menu away (`MenuController.away`; an unsaved build is kept), and nothing of it shows while the Hangar's room is up (Root's `Showroom`) (2026-12-19). A phone's vote cards use the main menu's taller strips, tacks at the ends, so both lines sit inside the paper (2026-12-19, iPhone 16 and Galaxy A06 size); a PC keeps its own. Invite friends steps aside at the desk while the winners' scene and report card are up |

@@ -32,6 +32,7 @@ local Ranks=require(Root.Shared.Ranks)
 local Rating=require(Root.Shared.PilotRating)
 local Beginner=require(Root.Shared.BeginnerRules)
 local Looks=require(Root.Shared.LooksRules)
+local BuilderModel=require(Root.Shared.BuilderModel)
 local WALL_GRACE_SECONDS=2 -- ponytail: a fixed grace; move to config/gameplay.json if it needs tuning
 local Runtime={};Runtime.__index=Runtime
 function Runtime.new(flight,combat,bots,profiles,commerce)
@@ -1621,8 +1622,12 @@ function Runtime:practice(player,lesson)
  -- The Hangar Tour runs in the Range on the same builds (TUTORIAL-PLAN Lesson 3).
  local profile=self.profiles:view(player)
  local range=lesson=="range" or lesson=="hangar" or lesson=="crash2" -- (crash2: the Crash Course's second half, CrashCourse)
- if range then player:SetAttribute("RangeSlot",profile.rangeSlot) end
- local loadout=range and profile.rangePresets[profile.rangeSlot].loadout or Loadouts.make(self.flight.catalog,lesson=="combat" and "training_pellets" or lesson=="crash" and "training_crash" or "training")
+ local slot=profile.rangeSlot
+ if lesson=="crash2" then -- (its plane is saved with Test in Range: over a Range build nobody has touched, while there is one)
+  for i,build in profile.rangePresets do if BuilderModel.equal(build.loadout,self.flight.catalog:starterLoadout()) then slot=i;break end end
+ end
+ if range then player:SetAttribute("RangeSlot",slot) end
+ local loadout=range and profile.rangePresets[slot].loadout or Loadouts.make(self.flight.catalog,lesson=="combat" and "training_pellets" or lesson=="crash" and "training_crash" or "training")
  local key,skin,trail=self.flight.selectedLooks(player,range) -- (a lesson's training plane wears your picked plane's)
  local p=self.flight:add(player,{loadout=loadout,loadoutName=range and "range" or "training",practice=true,skin=skin,trail=trail,lookKey=key})
  if not p then player:SetAttribute("MenuMessage","No free desk for practice right now. Try again in a moment.");return end

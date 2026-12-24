@@ -105,7 +105,7 @@ require(script.Parent.FirstFold).start();require(script.Parent.PaperNote).start(
 require(script.Parent.PlaneLooks).start()
 require(script.Parent.PlaneTrails).start()
 local PaperBites=require(script.Parent.PaperBites);PaperBites.onBite=require(script.Parent.HitFeel).bite;PaperBites.start() -- planes tear as they are shot
-require(script.Parent.LightMode).start() -- the plainer room and far planes for slow devices (off by default)
+require(script.Parent.LightMode).start() -- the plainer room and far planes for slow devices
 local Flight = require(script.Parent.FlightController)
 local Camera = require(script.Parent.ChaseCamera)
 local HUD = require(script.Parent.FlightHUD)
@@ -147,6 +147,7 @@ require(script.Parent.TouchControls).start(function() return plane end)
 require(script.Parent.Audio).start(function()return plane end)
 require(script.Parent.Tutorial).start(function()return plane end)
 require(script.Parent.MatchTips).start(function()return plane end)
+require(script.Parent.HomeSign).start(function()return plane end)
 require(script.Parent.FirstVisit).goal(function()return plane end)
 require(script.Parent.DevTools).start(Menu)
 -- Playtime chart: tell the server the player is here (any key, click, mouse move or touch), at most every 20 s.

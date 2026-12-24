@@ -24,8 +24,11 @@ function Spec.run()
 		assert(not Light.slow(steady) and not Light.slow(stutter) and Light.slow(phone) and not Light.slow({}))
 		assert(Light.slow(table.create(90, 1 / 45)) and not Light.slow(table.create(90, 1 / 55)), "the bar is 50")
 	end)
-	test("half of the slow players go without, nobody in the test game", function()
-		assert(Light.without(7, false) and not Light.without(8, false) and not Light.without(7, true) and not Light.held())
+	test("Low is light mode, Medium and High never are, Auto is for a slow device", function()
+		for _, slow in { true, false } do
+			assert(Light.wanted("Low", slow) and not Light.wanted("Medium", slow) and not Light.wanted("High", slow) and Light.wanted("Auto", slow) == slow)
+		end
+		assert(Light.weak(6) and not Light.weak(1), "a cheap phone, a fast PC")
 	end)
 	test("a plane near you is always whole, one far off is plain, and it never flickers at the edge", function()
 		assert(not Light.far(50, false) and not Light.far(299, true), "near")

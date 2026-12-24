@@ -17,7 +17,8 @@ local Options = require(script.Parent.Options)
 local PartBuyNote, PilotCard, ChestOpening = require(script.Parent.PartBuyNote), require(script.Parent.PilotCard), require(script.Parent.ChestOpening)
 local Controller = {}
 -- Read by the camera and HUD. `aimOverride` lets dev tools fly the plane without a mouse.
-Controller.state = { aim = nil, aimUp = nil, aimOverride = nil }
+-- `herd`: the way a lost pilot is steered in a lesson (Tutorial), nil: nobody helps.
+Controller.state = { aim = nil, aimUp = nil, aimOverride = nil, herd = nil }
 local plateCast = RaycastParams.new() -- the Range's picker plates and target cut-outs (what the crosshair can be on)
 plateCast.FilterType = Enum.RaycastFilterType.Include
 local solid = OverlapParams.new()
@@ -312,6 +313,10 @@ function Controller.start(plane)
 		end
 		if state.aimOverride then setAim(state.aimOverride(body)); lastSteer = os.clock() end
 		local pinned = plane:GetAttribute("Pinned")
+		if state.herd and not pinned and not blocked then
+			aimFrame = Rules.herd(aimFrame, state.herd, dt); lastSteer = os.clock()
+			if state.mouseAim then aimFrame = Rules.leadAim(aimFrame, heading) end
+		end
 		local rolled = false
 		if not pinned and not state.aimOverride and Root:GetAttribute("StayUpright") ~= false then aimFrame, rolled = Rules.upright(righted, aimFrame, heading, dt) end
 		if not pinned and not rolled and os.clock() - lastSteer > Config.aim_level_delay_s then aimFrame = Rules.levelAim(aimFrame, dt) end

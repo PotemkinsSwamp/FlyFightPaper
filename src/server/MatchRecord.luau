@@ -5,7 +5,7 @@
 -- Short keys (a row is written often):
 --   pilots[i]: who | bot (tier), level, matches (played before), rating, help (aim help at the end, 1 to 0: AimTuner), team, place, won, done (a counted match), points, paper (earned, as the report card shows it),
 --     by (points by source), folds, deaths, assists, st (seconds per plane state), quiet (flying, no fight for 15 s),
---     lands, repairs, pickups, bounces (walls hit and survived in a beginner's room), again (quick launches after going down), brake (seconds), device, input, fps, low (worst second), light {off, on (frames a second flying before and after the device was found slow, this visit), long (longest frame after, ms), held (went without light mode: the other half of the test)}, ping, left {t, how, state, later (by way of the menu)}, test
+--     lands, repairs, pickups, bounces (walls hit and survived in a beginner's room), again (quick launches after going down), brake (seconds), device, input, fps, low (worst second), light {off, on (frames a second flying before and after the device was found slow, this visit), long (longest frame after, ms), cpu (ms this device takes over LightMode's sum: a fast PC 0.75)}, ping, left {t, how, state, later (by way of the menu)}, test
 --   pilots[i].planes[j]: body, nose, wings, tail, guns, booster, skin, test, s (seconds flying), boost (seconds), shots,
 --     hits, dmg (each by weapon), took, folds, deaths, assists
 --   folds: t, b + bp (folder and plane), v + vp (victim and plane), how, w (last weapon), by (damage by weapon), secs
@@ -88,8 +88,8 @@ function Record:perf(player, input, rates, now)
 	local average, low = rates[1], rates[2]
 	if type(average) ~= "number" or type(low) ~= "number" or average ~= average or low ~= low then return end
 	local off, on, long = rates[3], rates[4], rates[5]
-	if type(off) == "number" and type(on) == "number" and type(long) == "number" and off == off and long == long and on > 0 then
-		me.light = { off = math.round(math.clamp(off, 0, 999)), on = math.round(math.clamp(on, 0, 999)), long = math.round(math.clamp(long, 0, 99999)), held = rates[6] == true or nil }
+	if type(off) == "number" and type(on) == "number" and type(long) == "number" and off == off and long == long and (on > 0 or off > 0) then
+		me.light = { off = math.round(math.clamp(off, 0, 999)), on = math.round(math.clamp(on, 0, 999)), long = math.round(math.clamp(long, 0, 99999)), cpu = type(rates[6]) == "number" and rates[6] == rates[6] and math.round(math.clamp(rates[6], 0, 999) * 10) / 10 or nil }
 	end
 	local count, one, all = rates[7], rates[8], rates[9]
 	if type(count) == "number" and type(one) == "number" and type(all) == "number" and count == count and one == one and all == all then
