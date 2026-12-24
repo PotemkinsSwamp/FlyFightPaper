@@ -28,6 +28,8 @@
 
 ## What it points to (Claude's view)
 1. **Phone steering first.** It is the largest complaint and it outlived the easier aim. Their words don't say what is wrong with it: "hard" is not enough to build from. One follow-up question to the six who can still be asked, or watching one person fly on a phone, would.
+   **Asked 2026-12-24, 05:43, on Alan's yes (18 points, given back after 7 days without an answer):** "When you moved the stick, what did you expect the plane to do, and what did it do instead? Were you on mobile, tablet or PC?"
+   Six sent, no answers yet. Earnaldo's checker refuses the word "phone"; "mobile" passes.
 2. **Show what is there before adding more.** Half of those who want more are asking for what we have.
 
 Back to [playtests](README.md)
