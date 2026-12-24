@@ -20,8 +20,8 @@ Previous (marketing): [TikTok and Moments read, creators picked](handoff-2026-12
 
 [First Fold trails saved](handoff-2026-12-09-1629-trails-lane-first-fold-saved.md). Cloud version 1623 includes Dragon gold and ash, unpublished. Next check ordinary equipment with two players.
 
-★ START HERE (beta): Alan says yes or no to guiding new players to the hangar without text; 6-minute matches (3 for beginners) and the cursor fix are [built and in both Studio windows](handoff-2026-12-24-0019-beta-lane-3-and-6-minute-matches.md), he publishes
-Previous (beta): [built and in both Studio windows](handoff-2026-12-23-2020-beta-lane-daily-gift-grace-day.md)
+★ START HERE (beta): Alan tries, on FFP Test, [the guide without notes and the cursor fix](handoff-2026-12-24-0115-beta-lane-one-lit-thing-and-the-cursor.md), then publishes First Fold; built and in both Studio windows
+Previous (beta): [built and in both Studio windows](handoff-2026-12-24-0019-beta-lane-3-and-6-minute-matches.md)
 
 
 
