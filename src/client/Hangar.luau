@@ -179,8 +179,8 @@ function Hangar.new(playerGui, api)
 	end
 	local profile, render
 	-- Customize is the board in the room (HangarParts). The old binder stays until Alan has compared them (Dev > Account >
-	-- "Customize"), and the Hangar Tour still teaches the binder.
-	local function onBoard() return Root:GetAttribute("OldHangar") ~= true and (not Root:GetAttribute("TutorialOpen") or Root:GetAttribute("TutorialLesson") == "range" or Root:GetAttribute("TutorialLesson") == "crash2") end
+	-- "Customize").
+	local function onBoard() return Root:GetAttribute("OldHangar") ~= true end
 	state.undo, state.sent = {}, {}
 	-- The board saves by itself, a moment after the last change. sent: the build just saved, shown until the save is back.
 	local function flush()

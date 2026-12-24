@@ -156,6 +156,9 @@ right side, left side (tilted 3 degrees) or bottom middle until the step or tip 
 the desk. On a phone the lesson note turns 560 x 400 at a side. Seen in Studio at phone size (bottom and right spots,
 both shapes); match tips and Range notes not yet seen (an account that has seen them all doesn't get them). Not yet
 seen by Alan.
+**The Hangar Tour's Customize steps are on the new board (built 2026-12-24, not published; [pictures](../../.planning/crash-course/hangar-tour-2026-12-24.jpg)).** Thirteen steps: the shelf, name and stat sheet as before, then Customize, the Wings tab, tap any wings (one tap puts them on),
+the Guns tab, tap a gun spot's ring, tap a gun, the Weight row, Test in Range (it saves by itself, so the Select and Save steps are gone), three targets. Clicked through from Customize to the Range in the hidden copy at PC and phone sizes; the first four steps were skipped and the last one's shooting wasn't played in that run.
+
 **The Hangar Tour's first steps point at the showroom since 2026-12-19 (not yet played):** "This is your Hangar. Your planes hang on the board.", "Click the glowing plane to pick it." (hint: "Click the plane in the bright frame."); the name step lights the easel's name and pencil. The words are Claude's, replacing the cubby ones; Alan's to change.
 
 **Flight School, Combat School, the Hangar Tour and the Training board approved by Alan 2026-10-22**

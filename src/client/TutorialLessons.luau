@@ -324,11 +324,8 @@ local HttpService=game:GetService("HttpService")
 local Hangar=require(script.Parent.Hangar)
 local Catalog=require(Root.Shared.Catalog).new(require(Root.Generated.Catalog),Gameplay)
 local LOOK_AFTER=2.3 -- seconds a step with a visible change stays up after it (the usual .8 + 1.5 to see it)
-local GEAR_IDS={};for _,part in Catalog.weapons do table.insert(GEAR_IDS,part.id) end
 local function tour() local t=Hangar.tour;return t and t.state.draft and t.state or nil end
 local function watch(update) return function(ctx) local s=tour();return s~=nil and update(ctx,s) end end
-local tourWings -- the wings on the plane when the try-on steps began
-local function spot(s) return math.min(2,Catalog:get(s.draft.body).mount_count) end
 local function hangarOpen(ctx) local layer=ctx.player.PlayerGui:FindFirstChild("HangarScreen");return layer~=nil and layer.Cover.Visible end
 -- Step 4 walks down the stat sheet one row at a time, in kid words (Alan 2026-10-21: say what every bar means).
 local STATS={
@@ -341,11 +338,6 @@ local STATS={
 }
 -- A stat's row on the sheet: its label strip and its boxes (Weight has as many boxes as the body carries).
 local function statRow(name) local names={name.."Row"};for k=1,12 do table.insert(names,name.."Box"..k) end;return table.unpack(names) end
--- A gear card on the page showing the red X (it can't go on this plane), if there is one right now.
-local function crossedCard(ctx)
- local layer=ctx.player.PlayerGui:FindFirstChild("HangarScreen")
- for _,id in GEAR_IDS do local card=layer and layer:FindFirstChild(id,true);if card and card:FindFirstChild("CrayonX") then return id end end
-end
 Lessons.hangar={name="Hangar Tour",screen="HangarScreen",stay="range",ding="softDing",waitText="Opening your Hangar...",doneTitle="Hangar Tour done!",
  doneText="Your match planes are in the main menu's Hangar. New parts open up as you level. The Range is yours now!",
  ready=function(ctx,step)
@@ -361,8 +353,8 @@ Lessons.hangar={name="Hangar Tour",screen="HangarScreen",stay="range",ding="soft
   local s=tour()
   if s and hangarOpen(ctx) then
    if step.page and s.page~=step.page then
-    if step.page=="shelf" then s.builder:reset(s.builds[s.preset].loadout,s.preset) end -- what Back does: unsaved changes go
-    s.page,s.dropAsk,s.trying=step.page,nil,nil;Hangar.tour.render()
+    if step.page=="shelf" then s.builder:reset(s.builds[s.preset].loadout,s.preset);s.page,s.dropAsk,s.trying=step.page,nil,nil;Hangar.tour.render() -- what Back does: unsaved changes go
+    else Hangar.tour.api.customize() end
    end
    return true
   end
@@ -395,53 +387,29 @@ Lessons.hangar={name="Hangar Tour",screen="HangarScreen",stay="range",ding="soft
   {text="Click the glowing Customize button to change its parts.",page="shelf",
    update=watch(function(ctx,s) ctx.spotlight("Customize");return s.page=="customize" end)},
   {text="Each tab is one part of the plane. Click the glowing Wings tab.",page="customize",
-   update=watch(function(ctx,s) ctx.spotlight("Tabwings");return s.slot=="wings" end)},
-  -- Two steps (Alan 2026-10-28: as one, it moved on before the numbers could be read): try a card on, then Select.
-  {text="Click a wing card to try it on: the numbers on the sheet show what it would change.",page="customize",hint="Pick a wing card that doesn't say Equipped.",
+   update=watch(function(ctx,s) ctx.spotlight("Tab_wings");return s.slot=="wings" end)},
+  -- One tap puts a part on (the board of 2026-12-24): no Select, and Fly saves it.
+  {text="Tap any wings and they go straight on. The sheet shows what changed: green is better, red is worse.",page="customize",hint="Pick wings that aren't on your plane yet.",
    linger=LOOK_AFTER,update=watch(function(ctx,s)
-    tourWings=tourWings or s.draft.wings
-    if s.trying or s.draft.wings~=tourWings then return true end
-    for _,part in Catalog.structuresBySlot.wings do if part.id~=tourWings then ctx.spotlight(part.id);break end end
-    return false
+    ctx.data.from=ctx.data.from or s.draft.wings
+    ctx.spotlight("Card1","Card2","Card3","Card4","Card5","Card6");return s.draft.wings~=ctx.data.from
    end)},
-  {text="Like them? Click Select to put them on.",page="customize",hint="No Select? Click a wing card first.",
-   linger=LOOK_AFTER,update=watch(function(ctx,s)
-    if s.draft.wings~=tourWings then tourWings=nil;return true end
-    if s.trying then ctx.spotlight("SelectPart") else for _,part in Catalog.structuresBySlot.wings do if part.id~=tourWings then ctx.spotlight(part.id);break end end end
-    return false
-   end)},
-  {text="Gear is what your plane shoots. Click the glowing Gear tab.",page="customize",
-   update=watch(function(ctx,s) ctx.spotlight("Tabweapons");return s.slot=="weapons" end)},
-  {text=function(ctx) return "These numbers are your gear spots. Click spot "..(ctx.data.spot or 2).."." end,page="customize",
-   update=watch(function(ctx,s) ctx.data.spot=spot(s);ctx.spotlight("Mount"..ctx.data.spot);return s.mount==ctx.data.spot end)},
-  {text=function(ctx) return "Click a gear card: it goes on spot "..(ctx.data.spot or 2)..". Too big for it? It goes on a spot that fits." end,page="customize",
-   hint="A card with a red X can't go there: try another.",linger=LOOK_AFTER,
+  {text="Guns are what your plane shoots. Click the glowing Guns tab.",page="customize",
+   update=watch(function(ctx,s) ctx.spotlight("Tab_weapons");return s.slot=="weapons" end)},
+  {text="The rings on your plane are its gun spots. Tap the glowing one.",page="customize",
    update=watch(function(ctx,s)
-    ctx.data.spot=spot(s)
+    if not ctx.data.spot then for i=1,Catalog:get(s.draft.body).mount_count do if i~=s.mount then ctx.data.spot=i;break end end end
+    ctx.spotlight("Mount"..ctx.data.spot);return s.mount==ctx.data.spot
+   end)},
+  {text="Now tap a gun to put it on that spot.",page="customize",hint="\"Too heavy\" or \"Bigger spot\" under a gun says why it can't go there: try another.",linger=LOOK_AFTER,
+   update=watch(function(ctx,s)
     local mounts=HttpService:JSONEncode(s.draft.weapon_mounts);ctx.data.before=ctx.data.before or mounts
-    if mounts~=ctx.data.before then return true end
-    ctx.spotlight(table.unpack(GEAR_IDS));return false
+    ctx.spotlight("Card1","Card2","Card3","Card4","Card5","Card6");return mounts~=ctx.data.before
    end)},
-  -- Three pages: the Weight boxes, the left/right click line, and a red X, shown only when a card really has one.
-  {text=function(ctx)
-    local page=ctx.data.page or 1
-    local text=page==1 and "Each gear weighs something. Its weight fills these boxes: a plane can't carry more than they hold."
-     or page==2 and "This line says which click fires this spot's gear: one gear type on left click, the other on right."
-     or "A red X means that gear can't go on your plane right now. The card says why."
-    return text.."  "..page.."/"..(crossedCard(ctx) and 3 or 2)
-   end,gotIt=true,page="customize",pages=function(ctx) return crossedCard(ctx) and 3 or 2 end,
-   update=function(ctx)
-    local page=ctx.data.page or 1
-    if page==1 then ctx.spotlight(statRow("Weight")) elseif page==2 then ctx.spotlight("GearTape") else ctx.spotlight(crossedCard(ctx) or "GearTape") end
-    return false
-   end},
-  {text="Click the glowing Save button to keep your loadout.",page="customize",
-   update=watch(function(ctx,s)
-    ctx.spotlight("SavePreset");ctx.data.dirty=ctx.data.dirty or s.unsaved
-    return ctx.clicked("SavePreset") or ctx.data.dirty and not s.unsaved
-   end)},
-  {text="Click the glowing Test in Range button to fly it.",page="customize",
-   update=function(ctx) ctx.spotlight("SaveFly");return ctx.clicked("SaveFly") end},
+  {text="Each gun weighs something, and its weight fills these boxes. A plane can't carry more than they hold.",gotIt=true,page="customize",
+   update=function(ctx) ctx.spotlight(statRow("Weight"));return false end},
+  {text="Click the glowing Test in Range button to fly it. Your changes are kept.",page="customize",
+   update=function(ctx) ctx.spotlight("Fly");return ctx.clicked("Fly") end},
   {text="Now try it! Put the green dot on 3 different targets and hold left click.",key="Left click",count=3,out=true,hint="A target counts once its Health drops. Try a different one each time.",
    update=function(ctx)
     -- Different targets (Alan 2026-10-21: one target hit three times finished it): a card counts once its Health drops.

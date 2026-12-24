@@ -115,7 +115,7 @@ on the left, a pegboard with the real parts is the menu on the right, for all ei
 - **Taps on the plane** pick the nearest gun, spot or part; a drag turns it and it turns back. With a trail on the plane stands still, so the trail shows.
 - **Fly** flies the plane on the page, also when another was picked. At the desk it puts it on the desk; in the Range it says "Test in Range".
 - **Presets** show Skins and Trails only, and their own paint until you put a skin on; nothing of a preset is ever saved over a loadout.
-- **The old binder** (below) is still there: Dev > Account > "Customize: new board / old binder". The Hangar Tour uses it until its steps are redone. It is deleted once Alan has compared them.
+- **The old binder** (below) is still there: Dev > Account > "Customize: new board / old binder". Nothing else opens it since the Hangar Tour moved to the board (2026-12-24). It is deleted once Alan has compared them.
 
 **Hangar rework built; Alan played it and OK'd it 2026-10-21; try-on/Select approved with the tutorials 2026-10-22** (the desk's quick menu is next) ([plan](../plan/HANGAR-PLAN.md),
 [decision](../decisions/2026-10-20-hangar-build-shelf.md)): the first screen is a cubby shelf (one still 3D plane per

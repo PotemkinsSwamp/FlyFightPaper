@@ -460,6 +460,7 @@ function Stage.new(cover, catalog, api)
 		for i = 1, 3 do tap("Action" .. i, 5, function() api.act(i) end) end
 		tap("Name", 3, function() api.rename() end)
 		tap("Pencil", 3, function() api.rename() end)
+		for _, name in { "Health", "Speed", "Climb", "Swerve", "Lift", "Weight" } do plate(name .. "Row", spots[name]).Active = false end -- (for the Hangar Tour's light)
 		local at, big = hover()
 		local grab = plate("HoldPlane", { cframe = CFrame.lookAt(at.Position, camera.CFrame.Position), size = Vector2.new(big * 1.05, big * 0.8) })
 		grab.ZIndex = 2
