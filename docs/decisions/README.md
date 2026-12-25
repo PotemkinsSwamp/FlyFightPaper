@@ -6,6 +6,7 @@ affects. If a decision is reversed, add a new note and mark the old one "Replace
 Claude's own smaller calls waiting for Alan's review live in [STATE](../../state/STATE.md) under
 "Decisions to review". Back to [HOME](../HOME.md).
 
+- 2026-12-25: [Every plane part free, weak at first, and upgraded (being planned)](2026-12-25-every-part-free-and-upgraded.md)
 - [2026-12-25 Bots decide by their health whether to ram (live since version 2509)](2026-12-25-bots-ram-by-their-health.md)
 - [2026-12-24 The air lines and the widening view at speed come back for everybody; shaking and tipping stay off (built, not published)](2026-12-24-the-speed-effects-come-back.md)
 - [2026-12-24 A sign over your own hangar, Auto graphics for everybody and light mode from the start on slow phones, a pipe that steers the lost, three gun steps, "Crazy Camera Flight" (built, not published)](2026-12-24-home-sign-auto-graphics-and-the-pipe.md)

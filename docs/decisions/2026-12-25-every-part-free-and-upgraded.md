@@ -1,0 +1,24 @@
+# Every plane part free, weak at first, and upgraded
+
+Alan, 2026-12-25, talking it through. **Nothing is built; the full plan with every number still needs his yes.**
+
+**His words, decided:**
+- Every plane part is free from the start but weak; parts are upgraded and their stats grow, ending slightly above
+  today's, possibly in different ways. The point: more kinds of plane from the first day.
+- Bots stay on the weaker, un-upgraded parts.
+- A part must obviously change as it levels, also under Common and Rare skins. No gold star sticker.
+- What changes is the part's **condition**, not its material: some parts already are a set material (a Cardboard
+  Gunship cannot start as newspaper).
+- The look may not cost a single frame on old devices.
+
+**Offered, he called it a good plan, numbers still open:** one free upgrade each level, more for Paper, the level caps
+how far a part goes; each upgrade is Stronger (more of its strength) or Steadier (less of its weakness); a new plane
+flies about like today's starter; a full plane at most about 15% better; guns and boosters keep unlocking by level;
+upgrades never sold for Robux; parts already bought arrive fully upgraded.
+
+**How the look can be free (tried in Studio's editor, 2026-12-25):** the part's own mesh is swapped for a bent copy with
+its shadows painted into the mesh (vertex colours, which do show through a skin's picture). Same number of pieces, no
+new picture, no layer on top. The five steps tried: Crumpled, Wrinkled, Creased, Crisp (today's part), Mint
+([picture](../../.planning/part-materials/in-studio-1.png)). A see-through layer over each part was dropped: a phone
+would paint every part twice. Tape was dropped: a skin's picture would colour it, so it needs an extra piece.
+Triangles for a starter plane with a skin: 730 today, 1,984 crumpled, 792 mint. Not measured yet: a real old phone.
