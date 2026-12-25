@@ -25,6 +25,7 @@
 - **Why:** he wants the paid sessions used by people who write English; many first-campaign testers wrote in Arabic and their answers helped less. Earnaldo has no country setting, so the hour is the only control.
 - **What the first campaign's 130 answers show (our time):** 10 PM to 1 AM, 0 of 14 in Arabic; 2 AM to 1 PM, 26 of 116. Only 14 answers, and many who write English are not from English-speaking countries, so this is a lean, not a filter. No answers exist for 1 PM to 10 PM.
 - **Why those hours:** evening across the US and daytime in Australia, while it is about 2 to 9 in the morning in Egypt and Saudi Arabia. Britain is asleep.
+- **First evening (read 23:50):** answers before 8 PM, 16 of 25 in Arabic; after 8 PM, 1 of 7. So 7 PM is too early; and only 7 sessions finished in the four hours after 8 PM, so the clean hours are slow. New hours put to Alan, not decided.
 - **How:** a scheduled job on Alan's PC, `earnaldo-pause-by-hour` (app sidebar, Scheduled), presses Pause at 1 AM and Resume at 7 PM, looks again an hour later, and switches itself off when all 200 sessions are used. It needs the PC on, the Claude app open and Chrome signed in. It presses nothing else.
 - **To run the campaign at other hours by hand, switch the job off first,** or it sets it back.
 
