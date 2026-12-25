@@ -1,6 +1,6 @@
 # Every plane part free, weak at first, and upgraded
 
-Alan, 2026-12-25, talking it through. **Nothing is built; the full plan with every number still needs his yes.**
+Alan, 2026-12-25, talking it through. **Agreed; being built in FFP Test.**
 
 **His words, decided:**
 - Every plane part is free from the start but weak; parts are upgraded and their stats grow, ending slightly above
@@ -51,4 +51,5 @@ strong. Three upgrades a part, so 3 tokens a Mint part, 12 a Mint plane, 72 for 
 [shop](../../.planning/upgrade-screens/2-shop.jpg), [level-up](../../.planning/upgrade-screens/3-level-up.jpg). Their numbers are examples, and
 their wrinkles are drawn stronger than the softer version he said is fine; the game follows the softer one.
 
-**The full plan with every number:** [part upgrades](../plan/PART-UPGRADES-PLAN.md), waiting on his yes.
+**The full plan with every number:** [part upgrades](../plan/PART-UPGRADES-PLAN.md), his yes the same day: "lets go with your plan we will go with
+whatever choice that prioritizes fps". So the look is bent copies of the parts, tried on one plane and a slow phone before the rest.

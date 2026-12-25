@@ -1,6 +1,7 @@
 # Every part free, then upgraded: the plan
 
-**Status:** waiting on Alan's yes (written 2026-12-25). Nothing is built. His rulings, in his words:
+**Status:** Alan's yes, 2026-12-25 ("lets go with your plan we will go with whatever choice that prioritizes fps"). Being built on the branch
+`part-upgrades` (working copy `D:/FlyFightPaper-upgrades`), nothing in the public game. His rulings, in his words:
 [every part free and upgraded](../decisions/2026-12-25-every-part-free-and-upgraded.md). The three screens:
 [Customize](../../.planning/upgrade-screens/1-customize.jpg), [shop](../../.planning/upgrade-screens/2-shop.jpg),
 [level-up](../../.planning/upgrade-screens/3-level-up.jpg).
@@ -98,6 +99,9 @@ a token is used; it asks first and says how many tokens come back. Never in a ma
 - 24 parts x 3 new conditions = 72 part looks, made in Blender from today's parts; Crisp is today's part untouched. Wrinkles follow
   [the softer version](../../.planning/part-materials/crumpled-softer.png). Bodies that are cardboard or toilet roll crumple as that.
 - Same number of pieces and no new pictures, so no extra drawing work beyond a few more triangles.
+- **Why bent copies and not pictures:** a skin is already the picture on a part (30 skins x 83 pieces, about 2,500 paint sets today), so wrinkles as
+  pictures would need about 7,500 more, each its own download; a clear layer on top draws every part twice. One bent copy works under every skin.
+- **Where looks and frame rate pull apart, frame rate wins** (Alan, same day).
 - The 15 skins that replace the whole shape stay clean; the condition then shows on the part's card only.
 - **Gate:** the same match on a real slow phone, before and after. If it loses a frame, weak phones see today's parts in the air and the
   conditions only in the Hangar.
