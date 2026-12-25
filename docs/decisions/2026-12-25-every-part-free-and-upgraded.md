@@ -26,3 +26,9 @@ and the outline (nose, wingtips, edges) stays straight ([softer version](../../.
 He said the softer version is fine, with four steps, so three upgrades a part: Crumpled, Creased, Crisp, Mint (Wrinkled dropped: too close to
 Crumpled on a skin).
 Triangles for a starter plane with a skin: 730 today, 1,984 crumpled, 792 mint. Not measured yet: a real old phone.
+
+**The screens (Alan, 2026-12-25, still words only):** the six presets stay and use your parts in the condition they are in (his yes);
+upgrades can also be made during a match ("I think they should be able to"); there is a way to take upgrades back and choose again
+("there should be a respite", read as respec; what it costs is open). His idea for the shop: fitted to the player, selling early
+upgrades or upgrade tokens (which one, and prices, open). On Steam money may not buy strength
+([ruling](2026-12-19-steam-sells-looks-boosts-and-paper-only.md)); Roblox sells parts early today.
