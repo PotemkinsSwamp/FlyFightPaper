@@ -21,4 +21,6 @@ its shadows painted into the mesh (vertex colours, which do show through a skin'
 new picture, no layer on top. The five steps tried: Crumpled, Wrinkled, Creased, Crisp (today's part), Mint
 ([picture](../../.planning/part-materials/in-studio-1.png)). A see-through layer over each part was dropped: a phone
 would paint every part twice. Tape was dropped: a skin's picture would colour it, so it needs an extra piece.
+Alan then: "The crumpled is a little too strong. It shouldn't be ugly." So worn, never broken: the wrinkles stay on the surface,
+and the outline (nose, wingtips, edges) stays straight ([softer version](../../.planning/part-materials/crumpled-softer.png)).
 Triangles for a starter plane with a skin: 730 today, 1,984 crumpled, 792 mint. Not measured yet: a real old phone.
