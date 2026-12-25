@@ -32,3 +32,9 @@ upgrades can also be made during a match ("I think they should be able to"); the
 ("there should be a respite", read as respec; what it costs is open). His idea for the shop: fitted to the player, selling early
 upgrades or upgrade tokens (which one, and prices, open). On Steam money may not buy strength
 ([ruling](2026-12-19-steam-sells-looks-boosts-and-paper-only.md)); Roblox sells parts early today.
+
+**Tokens and taking upgrades back (Alan, 2026-12-25):** upgrade tokens it is, and a bought token skips the level limit ("not that much powerful").
+Upgrades are not permanent: a prestige resets them, "so they shouldn't be expensive". Taking upgrades back needs a better
+name than respec; the first one is free, after that it costs Paper, more each time, or 100 Robux, always the same. Token
+prices, the Paper steps and the name are still open. Compare: Blox Fruits sells its stat reset for 75 Robux. To keep:
+players who bought a part were told it is theirs [forever](2026-12-05-hangar-buy-row-and-skip-level-price.md).
