@@ -16,6 +16,23 @@ hardly helps them (a frame takes the same 7 to 8 ms on Alan's PC), because the p
 
 **Which devices, second look (2026-12-25, 12:45): it is Android, with little or plenty of memory.** Creator Hub now lists single sessions (Observability > Sessions: system, phone/tablet/computer, memory; still no model names; its "Min FPS" reads about 60 for nearly everybody, so don't use it). Of the latest 500 sessions (24 Dec 18:30 to 25 Dec 12:44; sessions, not people, a move to another server starts a new one): Android phones 237, iPads 78, Windows 70, Android tablets 59, iPhones 56, so **Android 59%**; 175 of the 296 Android ones have about 4 GB or less. Middle frame rate on 24 Dec: Android 26, iPhone and iPad 41, Windows 73. **With the same 4 to 8 GB: Android 27, Apple 41, Windows 54**, and Android with 2 to 4 GB is 25, so memory is not what separates them. Our own last 18 people who joined, while loading (Apple told from Android by screen size, a guess): 10 of 11 Androids under 45, 8 of them under 23; all 6 Apple devices 43 to 60. **Paid testers:** of the 10 sessions of 18 minutes or more, 8 were Android, 2 Windows, none Apple; the other testers' visits are split by server moves and can't be picked out.
 
+**Old phones, or our game? Both (2026-12-25, 13:20).** Roblox names no models, not in a session's details or its log either. Our match records keep `light.cpu`, how long the device takes over a small sum (1.75 ms is about an iPhone XR of 2018, worked out, not measured). Everyone's first record since 2503, 255 phones:
+
+| The phone's time for the sum | Phones | Middle frame rate | Under 20 |
+|---|---:|---:|---:|
+| under 1 ms (fast) | 34 | 58 | 0 |
+| 1 to 1.4 ms | 38 | 45 | 0 |
+| 1.4 to 1.75 ms (about an iPhone XR) | 35 | 42 | 1 |
+| 1.75 to 2.5 ms | 63 | 31 | 9 |
+| 2.5 to 3.5 ms | 39 | 25 | 9 |
+| over 3.5 ms (very slow) | 46 | 10 | 38 |
+
+- **The phones are slow:** 148 of 255 (58%) are slower than the iPhone XR mark, and all 148 already have the light look. That can be an old phone or a new cheap one; the sum can't tell which.
+- **Our game is heavy too:** phones at or a little better than that mark get 42 to 45, not 60, most of them (62 of 73) with the light look on.
+- **It is the processor, not the picture:** the time for one frame grows in step with the time for the sum (about 15 times it from 1.4 to 3.5 ms). So a plainer look can't fix it; less work for the processor each frame can.
+- **Nothing here points to a fault only Android has,** but the records don't say Android or Apple, so it isn't ruled out.
+- **Found in a phone's log:** `Loading.luau`'s texture-memory reading is switched off there, so it reads 0 and writes a warning every 2.5 seconds while loading. Harmless; ask `Stats.MemoryTrackingEnabled` first.
+
 **Agreed: light mode**, which the game switches on by itself: a plain copy of the room (made and uploaded, `config/light-town.json`), simple far planes, resting decoration; skins and trails always show up close. Live since version 2433 (2026-12-23): the middle frame at the lowest level went from 6.96 to 4.23 ms with nearly every plane far away. **It does nothing for a close fight:** 11 planes in heavy skins and trails take 15 ms with or without it, and about 8 of those are the trails. Lighter trails that look the same go to every player: nine are done, the nine dearest of [all 34](../decisions/2026-12-22-weak-devices-may-look-plainer.md); a fight of those nine fell from 23.4 to 12.6 ms. Next: what the records say of the two halves (`COIN`)
 ([numbers and what is left](../decisions/2026-12-22-weak-devices-may-look-plainer.md)).
 **Graphics set by hand to about the middle or lower (1 to 6 of 10) get the plain copy of the room too, and nothing else of light mode (built 2026-12-23, not published):** Roblox then draws 1,500 studs
