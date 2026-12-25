@@ -23,6 +23,11 @@
 - **Who marks it down:** the 17 who wrote in Arabic gave 3.0 on average, the other 15 gave 4.0.
 - **When they came:** answers before 8 PM, 16 of 25 in Arabic; after 8 PM, 1 of 7. What that did to the hours is on [the tracker's page](../decisions/2026-12-24-earnaldo-tracker-testers-only.md).
 
+## The next 8 (2026-12-25, 11:45 to 12:40, version 2509)
+- **Marks:** 4.0 on average; would play again yes 4, maybe 3, no 1. One of the 8 wrote in Arabic. Nobody named the backpack.
+- **Lag: 2 of 8, so 6 of 40 in this campaign (15%; first campaign 4%).** The match records agree that phones are slow: on 2509, 17 of 77 new players on phones were under 20 frames a second (22%), average 33. On 2478 it was 45 of 223 (20%), average 35, and before that 19 of 166 (11%), average 40. The light look was already on for 65 of the 77. Different people came each time, so this doesn't show that a version made it slower; it does show the light look has not been enough.
+- **Once each:** flying in the air isn't much fun; didn't know the controls in the first minutes; a bit boring, with planes flying into each other; too hard and pay to win; the rocket is annoying (being hit by it or using it, not said); a bug tapped with no words.
+
 ## The stuck backpack: found and mended (2026-12-25)
 - **Cause, reproduced on the published code:** the bag opened only at 96% of the zip, and the zip's last bit curves down. A drag along our own drawn arrow stopped at 94.5%, straight left at 95.8%, a little higher at 86 to 89%. The bag looked wide open and nothing came out. The 2026-12-17 fix was about where touches land; this fault was there from the first version.
 - **Now:** past 80% the zip runs the rest by itself; the hint comes back after a half drag; the shut bag has an X (what you unlocked is still in the Hangar); and if a card's picture can't be built, the screen closes instead of staying open for good.
