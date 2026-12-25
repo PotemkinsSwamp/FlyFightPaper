@@ -11,7 +11,7 @@ Alan, 2026-12-25, talking it through. **Nothing is built; the full plan with eve
   Gunship cannot start as newspaper).
 - The look may not cost a single frame on old devices.
 
-**Offered, he called it a good plan, numbers still open:** one free upgrade each level, more for Paper, the level caps
+**Offered, he called it a good plan, numbers still open:** one free upgrade each level, more for Paper (overruled below), the level caps
 how far a part goes; each upgrade is Stronger (more of its strength) or Steadier (less of its weakness); a new plane
 flies about like today's starter; a full plane at most about 15% better; guns and boosters keep unlocking by level;
 upgrades never sold for Robux; parts already bought arrive fully upgraded.
@@ -38,3 +38,8 @@ Upgrades are not permanent: a prestige resets them, "so they shouldn't be expens
 name than respec; the first one is free, after that it costs Paper, more each time, or 100 Robux, always the same. Token
 prices, the Paper steps and the name are still open. Compare: Blox Fruits sells its stat reset for 75 Robux. To keep:
 players who bought a part were told it is theirs [forever](2026-12-05-hangar-buy-row-and-skip-level-price.md).
+
+**Tokens come from levels or Robux only (Alan, 2026-12-25):** "You should not be able to buy tokens with paper", and one token costs
+at least 80 Robux. His edge case: with level limits, bought tokens carry a part past the limit and the next earned one then
+goes further ahead for free. Offered fix, not yet answered: no level limits, one kind of token, every upgrade about equally
+strong. Three upgrades a part, so 3 tokens a Mint part, 12 a Mint plane, 72 for all 24 parts; 49 come free by level 50.
