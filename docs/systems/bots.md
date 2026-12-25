@@ -4,7 +4,7 @@
 Computer pilots fill empty seats so a match always has up to 12 planes. They fly with the same controls and limits as you, can't see behind them, and come in skill levels (rookie, regular, veteran) with separate personalities and quirks. They never wear an "AI" label. New players face rookies until they graduate.
 
 ## Where it stands (2026-11-08)
-**Bots decide by their health whether to ram (built 2026-12-25 on Alan's yes, not published; [decision](../decisions/2026-12-25-bots-ram-by-their-health.md)).** Before, only 1 rookie in 5 minded a
+**Bots decide by their health whether to ram (built 2026-12-25 on Alan's yes, live since version 2509 (2026-12-25); [decision](../decisions/2026-12-25-bots-ram-by-their-health.md)).** Before, only 1 rookie in 5 minded a
 player's plane coming at it, whatever its health. Now, once it sees you and has had its `reaction_seconds` (`BotService:dodges`,
 `Tactics.breakOff`; numbers `ram_even_share`, `break_off_seconds`, `personalities.*.nerve`):
 - **It has less health** (over 15% less): it always turns away, and earlier (1.3 s before you would touch). It is the one that would fold.
