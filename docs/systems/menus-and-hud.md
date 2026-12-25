@@ -83,7 +83,7 @@ count for the player (under 2 minutes active, or hits on fewer than 3 planes) dr
 at the top left, under the Menu button and tilted (`ScreenFit.topLeft`); it unfolds (the part below the fold shaded as it
 swings down, a faint crease after) with confetti that shoots up and tumbles down, sits 4 s, then folds and flies back
 out ("You unlocked 2 new things! See them in the main menu."). The card is the index card with three ruled rows cut out
-(two picture slices, nothing stretched). The main menu plays the backpack (never the in-match menu): drag the zipper, each thing pops out turning in 3D with Put it on /
+(two picture slices, nothing stretched). The main menu plays the backpack (never the in-match menu; after the beta welcome, never under it): drag the zipper (past 80% it opens by itself; a red X closes the shut bag), each thing pops out turning in 3D with Put it on /
 See it and Later. How it works and its numbers: [the unlock plan](../plan/UNLOCK-PLAN.md); saving: [saving](saving.md).
 Back/next are ink chevrons (Path2D: their points are shares of the box, they ignore UIScale); the zipper sound is one 1.3 s
 nylon zip (no loop): moving the pull either way earns a little of it (2 s per whole pull, 0.3 s banked at most), so it

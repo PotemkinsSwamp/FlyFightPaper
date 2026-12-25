@@ -26,7 +26,7 @@
 ## The stuck backpack: found and mended (2026-12-25)
 - **Cause, reproduced on the published code:** the bag opened only at 96% of the zip, and the zip's last bit curves down. A drag along our own drawn arrow stopped at 94.5%, straight left at 95.8%, a little higher at 86 to 89%. The bag looked wide open and nothing came out. The 2026-12-17 fix was about where touches land; this fault was there from the first version.
 - **Now:** past 80% the zip runs the rest by itself; the hint comes back after a half drag; the shut bag has an X (what you unlocked is still in the Hangar); and if a card's picture can't be built, the screen closes instead of staying open for good.
-- **Checked:** the same three drags open it (hidden PC copy); at iPhone 16 size in the public game's Studio place, with touch input: the drag along the arrow, Open, X, Later and Put it on. All 43 unlock cards build. **Not checked:** a real phone.
+- **Checked:** the same three drags open it (hidden PC copy); at iPhone 16 size in the public game's Studio place, with touch input: the drag along the arrow, Open, X, Later and Put it on. All 43 unlock cards build. **Live since version 2506 (2026-12-25, 00:14). Not checked:** a real phone.
 - **A second fault behind it, at every new player's first main menu:** the beta's welcome opened on top of the backpack, so both were up and a drag on the welcome reached the zip behind it. Now one at a time: welcome, "Got it", backpack, then the note (`MenuController`, `welcomeDue`; it also holds back a friend's gift and the reward note). Played at iPhone 16 size on the brand-new test account.
 - **Not explained:** the tester said nothing else worked, but Open did work from a half-open bag here. Their device isn't known.
 
