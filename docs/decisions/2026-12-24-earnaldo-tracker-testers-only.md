@@ -21,12 +21,12 @@
 - **The page says "missing" because the script had never been published.** It waited for the game to report; after the 18:06 publish **the campaign started by itself**.
 - **Players by country: no such setting** on the dashboard, its Tools tab or the first page of a new order (read 2026-12-24; the paid extras on the order's second page were not opened). Left to try: asking their team (Tools > Message our team), before the publish starts the sessions.
 
-## Testers only from midnight to 10 AM (Alan, 2026-12-25)
+## The campaign is paused from midnight to 10 AM (Alan, 2026-12-25)
 - **Why:** he wants the paid sessions used by people who write English; many first-campaign testers wrote in Arabic and their answers helped less. Earnaldo has no country setting, so the hour is the only control.
 - **What the first campaign's 130 answers show (our time):** 10 PM to 1 AM, 0 of 14 in Arabic; 2 AM to 1 PM, 26 of 116. Only 14 answers, and many who write English are not from English-speaking countries, so this is a lean, not a filter. No answers exist for 1 PM to 10 PM.
-- **Why those hours:** the first pick, 7 PM to 1 AM (Claude's, 2026-12-24), was wrong at its start. Alan: "7pm is way too early do it after 12am", then "So 12am - 10 am". In the first campaign those hours gave 20 of 88 answers in Arabic (4 of 26 before 5 AM, 16 of 62 after), and most of its sessions.
+- **The hours are Alan's:** "i want it to be paused from 12am to 10am", when most English speakers are asleep. Claude's first pick (running 7 PM to 1 AM only) is gone. **Against it, told to him:** the running hours include the late afternoon, where 16 of 25 answers were in Arabic on 2026-12-24; in the paused hours it was 20 of 88 in the first campaign. Count again after a day or two of answers.
 - **First evening (read 23:50):** answers before 8 PM, 16 of 25 in Arabic; after 8 PM, 1 of 7. Only 7 sessions finished in the four hours after 8 PM.
-- **How:** a scheduled job on Alan's PC, `earnaldo-pause-by-hour` (app sidebar, Scheduled), presses Resume at midnight and Pause at 10 AM, looks again an hour later, and switches itself off when all 200 sessions are used. It needs the PC on, the Claude app open and Chrome signed in. It presses nothing else.
+- **How:** a scheduled job on Alan's PC, `earnaldo-pause-by-hour` (app sidebar, Scheduled), presses Pause at midnight and Resume at 10 AM, looks again an hour later, and switches itself off when all 200 sessions are used. It needs the PC on, the Claude app open and Chrome signed in. It presses nothing else.
 - **To run the campaign at other hours by hand, switch the job off first,** or it sets it back.
 
 ## Checked
