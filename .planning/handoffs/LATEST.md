@@ -20,8 +20,8 @@ Previous (marketing): [TikTok and Moments read, creators picked](handoff-2026-12
 
 [First Fold trails saved](handoff-2026-12-09-1629-trails-lane-first-fold-saved.md). Cloud version 1623 includes Dragon gold and ash, unpublished. Next check ordinary equipment with two players.
 
-★ START HERE (beta): Every part free, then upgraded with tokens: planned and agreed (2026-12-25), being built on the branch `part-upgrades` in `D:/FlyFightPaper-upgrades`, for FFP Test only. Next: step 1, rules and saving ([handoff](handoff-2026-12-25-1818-beta-lane-part-upgrades-agreed.md)).
-Previous (beta): [handoff](handoff-2026-12-25-0131-beta-lane-smarter-bots-live.md)
+★ START HERE (beta): Part upgrades: rules, saving and flying are built and tested on the branch `part-upgrades` (`D:/FlyFightPaper-upgrades`), not in any game yet. Next: step 3, the Customize board ([handoff](handoff-2026-12-25-1847-beta-lane-part-upgrades-rules-and-flying.md)).
+Previous (beta): [handoff](handoff-2026-12-25-1818-beta-lane-part-upgrades-agreed.md)
 
 
 
