@@ -20,8 +20,8 @@ Previous (marketing): [TikTok and Moments read, creators picked](handoff-2026-12
 
 [First Fold trails saved](handoff-2026-12-09-1629-trails-lane-first-fold-saved.md). Cloud version 1623 includes Dragon gold and ash, unpublished. Next check ordinary equipment with two players.
 
-★ START HERE (beta): Bots decide by their health whether to ram (built and measured, not published); the public game is 2506 with the mended backpack. Next: Alan's go to publish, then read the first matches ([handoff](handoff-2026-12-25-0110-beta-lane-bots-ram-by-their-health.md)).
-Previous (beta): [handoff](handoff-2026-12-25-0017-beta-lane-stuck-backpack-mended-and-live.md)
+★ START HERE (beta): Bots that decide by their health whether to ram are live (version 2509, 2026-12-25), after the mended backpack (2506). Next: read the first matches on 2509 and compare the rams ([handoff](handoff-2026-12-25-0131-beta-lane-smarter-bots-live.md)).
+Previous (beta): [handoff](handoff-2026-12-25-0110-beta-lane-bots-ram-by-their-health.md)
 
 
 
