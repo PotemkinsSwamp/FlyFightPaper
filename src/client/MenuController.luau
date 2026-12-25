@@ -265,6 +265,12 @@ function Menu.start()
   if state.overlay then Tutorial.putAway();home();overlay(false) end
  end
 -- Rounds never stop (Alan 2026-10-17): the round end plays out in the room (RoundEnd), so no menu opens by itself.
+-- The beta's welcome is still to come at this main menu (once, after a first match; shown when the next profile arrives).
+local function welcomeDue(profile)
+ return (not profile.mock or player:GetAttribute("TestAccount")) and profile.lessons and not profile.lessons.betaWelcome and not state.betaWelcomed
+  and not player:GetAttribute("NewPilot") and profile.statistics and profile.statistics.matches>0
+  and not player:GetAttribute("InMatch") and not Tutorial.arriving and not autoPlay
+end
 render=function()
   if state.boarding then return end -- (Play was pressed: this stays as it is until the plane is here)
   if state.moving then
@@ -311,6 +317,9 @@ render=function()
   Report.screen(not current and "game" or key=="hangar" and hangarScreen.screen() or key) -- telemetry: seconds on each screen, shop visits
   FirstVisit.atMenu=current==board and not BetaWelcome.showing() and not BeginnerMatch.showing() -- the arrow at Play shows only with nothing over the main menu
   if player:GetAttribute("NewPilot") then return end -- (a first visit is on its way to the desk: nothing pops up over it)
+  -- One pop-up at a time: the beta's welcome lay over the backpack at every new player's first main menu, and drags on it reached
+  -- the zip behind (2026-12-25). Both papers draw this again when they close.
+  if BetaWelcome.showing() or BeginnerMatch.showing() or state.profile and welcomeDue(state.profile) then return end
   -- Things unlocked and not yet opened: the backpack when the main menu shows (Alan 2026-11-11: not the in-match menu).
   if current and key=="home" and #Unlock.waiting(state.profile)>0 and not Tutorial.arriving then Unlock.offer(state.profile) end
   -- A friend's gift: the plane brings it when the main menu shows (after the backpack).
@@ -410,9 +419,7 @@ render=function()
   -- Dev menu's brand-new account, not on every Play.
   -- Only at the main menu: a player sent straight into a match or a lesson (from a server still on the old version,
   -- say) gets it at their next menu, not over the flight.
-  if (not profile.mock or player:GetAttribute("TestAccount")) and profile.lessons and not profile.lessons.betaWelcome and not state.betaWelcomed
-   and not player:GetAttribute("NewPilot") and profile.statistics and profile.statistics.matches>0
-   and not player:GetAttribute("InMatch") and not Tutorial.arriving and not autoPlay then
+  if welcomeDue(profile) then
    state.betaWelcomed=true;BetaWelcome.show(gui.Parent,profile,render)
   end
   if profile.kept then RewardNotice.keep(profile.kept) end -- missions paid without a Claim!: told at the main menu
