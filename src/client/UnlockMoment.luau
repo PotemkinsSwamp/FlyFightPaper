@@ -28,6 +28,7 @@ local MID, ROW_Y = 985, 532 -- the card's middle across (the page's writing area
 local ZIP_SOUND, ZIP_FROM, ZIP_LONG = "rbxassetid://9113260940", 1.0, 1.3
 local ZIP_PER_PULL = 2 -- seconds of zip sound a whole pull along the zipper is worth
 local NOTE_SECONDS, HINT_AFTER, HINT_UP_TO = 4, 2, 4 -- level-up note on screen; drag hint after idle seconds, while seen <= this level
+local NEARLY = 0.8 -- pulled this far (0 shut, 1 open) the zip runs the last bit by itself
 local FRAMES = 12 -- in-between zipper pictures (tools/art/unlock_pieces.py)
 local FRAME_BOX = { 0.0336, 0.1508, 0.9444, 0.4535 } -- where they sit on the bag (shares of the bag picture)
 -- The pull's path from the closed pull (right) to the open pull (left), as shares of the bag picture.
@@ -252,7 +253,7 @@ function Unlock.start(api)
 	local pull = Instance.new("ImageLabel")
 	pull.Name, pull.BackgroundTransparency, pull.Image, pull.AnchorPoint = "Pull", 1, Art.pull, Vector2.new(0.42, 0.12)
 	pull.Size, pull.Visible, pull.ZIndex, pull.Parent = UDim2.fromOffset(92, 124), false, 4, bag
-	local open, finger, auto = nil, nil, false -- the Open button (set below); the touch on the zipper; Open pressed: it runs by itself
+	local open, exit, finger, auto = nil, nil, nil, false -- the Open button and the X (set below); the touch on the zipper; Open pressed or nearly there: it runs by itself
 
 	-- "Drag to unzip" with an ink arrow along the zipper (right to left), after a moment idle, the first few times.
 	local hint = Instance.new("Frame")
@@ -372,17 +373,21 @@ function Unlock.start(api)
 		sideViews = {}
 	end
 
+	local function counted()
+		if not testing and level > seenLocal then seenLocal = level; api.seen(level) end
+	end
 	-- The bag is open: it counts as seen, the first thing pops out turning once, then the card shows.
 	local function popOut()
 		if stage ~= "zip" then return end
 		stage, dragging, auto, p = "pop", false, false, 1
 		drawZip()
-		hint.Visible, open.Visible = false, false
-		if not testing and level > seenLocal then seenLocal = level; api.seen(level) end
+		hint.Visible, open.Visible, exit.Visible = false, false, false
+		counted()
 		Audio.play("ding"); buzz()
 		local item = items[index]
 		if not item then close(); return end
-		showCard()
+		local shown, why = pcall(showCard) -- (a picture that can't be built must not leave the player at an open bag)
+		if not shown then warn("The backpack's card: " .. tostring(why)); close(); return end
 		card.Visible = true
 		for _, label in { you, name, desc, status, counter } do label.Visible = false end
 		card.Action.Visible, card.Later.Visible, card.Back.Visible, card.Next.Visible, dots.Visible = false, false, false, false, false
@@ -410,7 +415,7 @@ function Unlock.start(api)
 		title.Text = "LEVEL " .. newLevel .. "!"
 		p, dragging, auto, idle = 0, false, false, 0
 		bag.Image, bag.Position = Art.bagClosed, UDim2.fromOffset(BAG_X + 667 / 2, BAG_Y + 317 + 420)
-		card.Visible, hint.Visible, open.Visible = false, false, true
+		card.Visible, hint.Visible, open.Visible, exit.Visible = false, false, true, true
 		drawZip()
 		blur = Instance.new("BlurEffect")
 		blur.Name, blur.Size, blur.Parent = "UnlockBlur", 16, Lighting
@@ -426,6 +431,12 @@ function Unlock.start(api)
 	-- took the place of a small Skip beside the bag, which did the same job.
 	open = PaperUI.button(bag, "Open", Assets.hangar.buttonGreen, "Open", 333 - 150, 296, 300, 95, -1, function() auto = stage == "zip" end, 56)
 	open.ZIndex = 5
+	-- The way out while the bag is shut (a tester was stuck here, 2026-12-24); the card has its Later. It counts as seen, or
+	-- the menu would bring the bag straight back.
+	exit = PaperUI.button(group, "Close", Assets.mainmenu.boxRed, "X", 1226, 212, 76, 76, 2, function()
+		if stage == "zip" then counted(); close() end
+	end, 46)
+	exit.ZIndex = 5
 	local function step(d)
 		if stage ~= "card" or #items < 2 then return end
 		index = (index - 1 + d) % #items + 1
@@ -478,7 +489,9 @@ function Unlock.start(api)
 		p, lastMove = q, os.clock()
 		if math.floor(p * (FRAMES + 1)) ~= before then buzz() end
 		drawZip()
-		if p >= 0.96 then popOut() end
+		-- The end of the zip curves down: a drag straight across, or along the drawn arrow, stopped at 0.86 to 0.958 of the way
+		-- and the bag looked open but never opened (a paid tester, 2026-12-24).
+		if p >= 0.96 then popOut() elseif p >= NEARLY then auto = true end
 	end
 	local swipeFrom
 	Input.InputBegan:Connect(function(input)
@@ -493,7 +506,7 @@ function Unlock.start(api)
 		end
 	end)
 	Input.InputChanged:Connect(function(input)
-		if not dragging then return end
+		if not dragging or auto then return end
 		if input.UserInputType ~= Enum.UserInputType.MouseMovement and input ~= finger then return end
 		pullTo(p + math.clamp(nearest(screenPoint(input)) - p, -0.3, 0.3)) -- (a quick flick: it catches up, where it used to stop)
 	end)
@@ -536,8 +549,8 @@ function Unlock.start(api)
 			zipSound:Stop()
 		end
 		if stage == "zip" then
-			idle += dt
-			hint.Visible = not moving and p == 0 and idle > HINT_AFTER and api.seenLevel() <= HINT_UP_TO
+			idle = moving and 0 or idle + dt
+			hint.Visible = not moving and idle > HINT_AFTER and api.seenLevel() <= HINT_UP_TO
 		end
 		-- The item turns all the way round as it pops out, then keeps turning slowly.
 		if turnMain then

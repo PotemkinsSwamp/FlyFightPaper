@@ -23,7 +23,10 @@
 - **Who marks it down:** the 17 who wrote in Arabic gave 3.0 on average, the other 15 gave 4.0.
 - **When they came:** answers before 8 PM, 16 of 25 in Arabic; after 8 PM, 1 of 7. What that did to the hours is on [the tracker's page](../decisions/2026-12-24-earnaldo-tracker-testers-only.md).
 
-## The stuck backpack: read in the code, not reproduced
-At level 5 the backpack ("Drag to unzip", `UnlockMoment`) opened and could not be dragged. The code gives no way out while the bag is shut: no X and no Later, only the drag and the Open button on the pocket, so anything that stops both leaves the player on that screen. Which device, and what stopped it, isn't known.
+## The stuck backpack: found and mended (2026-12-25)
+- **Cause, reproduced on the published code:** the bag opened only at 96% of the zip, and the zip's last bit curves down. A drag along our own drawn arrow stopped at 94.5%, straight left at 95.8%, a little higher at 86 to 89%. The bag looked wide open and nothing came out. The 2026-12-17 fix was about where touches land; this fault was there from the first version.
+- **Now:** past 80% the zip runs the rest by itself; the hint comes back after a half drag; the shut bag has an X (what you unlocked is still in the Hangar); and if a card's picture can't be built, the screen closes instead of staying open for good.
+- **Checked:** the same three drags open it (hidden PC copy); at iPhone 16 size in the public game's Studio place, with touch input: the drag along the arrow, Open, X, Later and Put it on. All 43 unlock cards build. **Not checked:** a real phone.
+- **Not explained:** the tester said nothing else worked, but Open did work from a half-open bag here. Their device isn't known.
 
 Back to [playtests](README.md)

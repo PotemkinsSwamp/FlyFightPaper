@@ -2884,3 +2884,6 @@ Back to [HOME](../HOME.md)
 - **Two surfaces in the same place are decided by the device (2026-12-24, white planes):** a PC picture proves nothing. Never leave a second copy facing the camera where the first one is; to test, make the copy 0.6% bigger and see if it shows.
 - **A new script file must be made in Studio before it can be pushed (2026-12-24).** `tools/studio_push.py` only fills scripts that exist; for a new one it prints "is not a valid member" and goes on, and the comparison
   counts only files git knows. Make an empty ModuleScript with that name first, push, and look for "same true" on every line.
+
+## A drag needs a forgiving end (2026-12-25)
+- **Test a drag the sloppy way, not along its path.** The backpack zip opened at 96% of a curved path; straight across stopped at 95.8% and looked done. Finish a drag by itself once it is clearly meant (80%), and never open a full-screen pop-up without a way out from its first moment.
