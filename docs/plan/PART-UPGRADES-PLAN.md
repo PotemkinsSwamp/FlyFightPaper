@@ -1,0 +1,123 @@
+# Every part free, then upgraded: the plan
+
+**Status:** waiting on Alan's yes (written 2026-12-25). Nothing is built. His rulings, in his words:
+[every part free and upgraded](../decisions/2026-12-25-every-part-free-and-upgraded.md). The three screens:
+[Customize](../../.planning/upgrade-screens/1-customize.jpg), [shop](../../.planning/upgrade-screens/2-shop.jpg),
+[level-up](../../.planning/upgrade-screens/3-level-up.jpg).
+
+## What the player gets
+1. All 24 plane parts from the first minute, Crumpled. Guns and boosters still open by level and cost Paper or Robux.
+2. One upgrade token at the start and one at every level. A token is one upgrade on any part, at any level. No locks.
+3. Each upgrade is a choice: **Stronger** (more of what the part is good at) or **Steadier** (less of what it is bad at).
+   Classic parts have no weakness, so they have one button, **Better**.
+4. Three upgrades a part: Crumpled, Creased, Crisp, Mint. The part's look changes each time.
+5. **Unfold** takes every upgrade back at once and returns all the tokens.
+
+## The numbers
+**A plane with no upgrades flies as today's starter plane does.** Every number below is one upgrade, as the Hangar shows it.
+
+| Part | Stronger | Steadier |
+|---|---|---|
+| Classic Fold, Nose, Wings, Tail (each) | Better: +2 Health, +1 Speed, +1 turning | |
+| Swift Fold | +2 Speed, +2 turning | +3 Health, +2 Lift |
+| Racing Fold | +3 Speed | +3 Health, +2 Lift |
+| Courier Fold | +3 Health, +3 Lift | +2 Speed, +1 turning |
+| Toilet Roll Gunship | +6 Health | +2 Speed, +2 turning |
+| Cardboard Gunship | +8 Health | +2 Speed, +2 turning |
+| Needle Nose | +3 Speed | +4 Health |
+| Blunt Nose | +4 Health | +2 Speed, +1 turning |
+| Long Point | +3 Speed | +3 Health, +1 turning |
+| Compact Nose | +4 turning | +4 Health |
+| Tape Nose | +4 Health | +2 Speed, +2 Lift |
+| Swept Wings | +3 Speed | +6 Swerve |
+| Broad Wings | +4 Swerve, +2 Lift | +2 Speed, +2 Health |
+| Delta Wings, Feather Folds | +6 Swerve | +4 Health |
+| Cardstock Wings | +4 Health | +2 Speed, +2 Swerve |
+| Split Tail, Guide Fin | +6 Climb | +4 Health |
+| Ridge Tail | +2 Speed, +2 Health | +6 Climb |
+| Wide Tail | +6 Climb | +3 Health, +1 Speed |
+| Tape Tail | +4 Health | +2 Speed, +2 Climb |
+
+"Turning" is Climb and Swerve both. The starter plane goes from 120 Health, 102 Speed, 115 turning to 144, 114, 127 at Mint.
+
+**How a part's own numbers are set:** with one of each upgrade it has today's numbers, so Crumpled is today less one Stronger and one
+Steadier. Then every body gets the same lift, so that the un-upgraded starter is exactly today's: +16 health, +12 turn, and +8 speed
+(+4 Toilet Roll; none on Swift and Racing, which are already near the top speed).
+In the catalog's own turn numbers (shown x 0.7): 2 = +1, 3 = +2, 6 = +4, 8 and 9 = +6.
+
+**Checked in the fight simulator (2026-12-25, about 30,000 fights a line; open air, no town, so bot matches must confirm):**
+
+| Who meets who, same guns and same parts | Wins of 100 |
+|---|---|
+| Whole Mint plane against no upgrades | 54 to 55 |
+| Whole Mint plane against half upgraded | 52 |
+| The best and worst free body at level 1 (Courier, Racing) against everyone | 55 and 41 |
+| Any nose, wings or tail at level 1 against everyone | 48 to 52 |
+
+Our own line for unfair is 60 ([decision](../decisions/2026-12-21-balance-by-simulation-then-bot-matches.md)). Racing Fold's 41 is not
+new: thin bodies carry two guns where the others carry three.
+
+**Top speed:** the game has a speed limit. Where an upgrade would change nothing (197 of 5,184 cases, mostly Racing Fold), its button is
+grey and says "Top speed reached". A token is never taken for nothing.
+
+## Tokens
+- **Free:** as many as your level, so 1 at the start and 50 at level 50. A whole Mint plane is 12: possible at level 12. All parts are 72.
+- **Why one each level is not too fast:** of 1,576 people in our match records 604 ever reached level 2, 124 level 8, 31 level 13.
+  The first ones matter most.
+- **Bought:** 49 Robux, one at a time, no packs, never for Paper. Bought from the part's own button, after the choice.
+- The buy note says: "Upgrades start over when you prestige." (Prestige comes in Update 1.)
+
+## Unfold
+Free the first time, then 500 Paper, 1,000, 1,500, up to 5,000, or 100 Robux each time. A small button on the Customize board, there once
+a token is used; it asks first and says how many tokens come back. Never in a match.
+
+## The screens
+- **Customize:** as in the picture. Quick build (Speed, Health, Handling, All-round) picks the best body, nose, wings and tail from your
+  parts in their condition now, keeps your guns when they fit, spends no tokens, and Undo takes it back.
+- **Phones:** four parts to a page, the two green buttons under them, Quick build as one button that opens the four.
+- **Shop, Parts:** your plane's four parts on top, guns and boosters under them.
+- **Level-up:** the backpack holds the token, then any new gun or booster. The small in-match board says "1 upgrade token".
+- **In a match:** at the pit stop on your desk, on the plane you are about to take. Not in the air.
+- **First visit:** nothing new before or during the first match. After it, the token plate in the Hangar moves until the first token is used.
+- **"Next" lines** (level bar, profile card) name the next gun or booster; when none is left, "Next: 1 upgrade token".
+
+## Who has what already
+- **Your level's tokens arrive at once** for everyone who already plays.
+- **A part bought with Paper or Robux arrives Mint.** Its three upgrades can be chosen again at an Unfold but never leave that part.
+- **Bought with Robux:** Mint for good, after a prestige too, because we told them it is theirs forever. The save already keeps what each
+  Robux buy was for.
+- **Starter pack (99 Robux):** its Swept Wings (49) become one upgrade token (49). The rest stays.
+- The 20 Robux products for plane parts go off sale. Two new ones: a token (49) and an Unfold (100).
+
+## Bots and ready-made planes
+- Bots never have upgrades. The Fighter flies exactly as today; every other bot plane nearly as today.
+- The six ready-made planes use your parts in their condition.
+- Rooms stay matched by level as now; upgrades do not count until the records say they should.
+
+## The look
+- 24 parts x 3 new conditions = 72 part looks, made in Blender from today's parts; Crisp is today's part untouched. Wrinkles follow
+  [the softer version](../../.planning/part-materials/crumpled-softer.png). Bodies that are cardboard or toilet roll crumple as that.
+- Same number of pieces and no new pictures, so no extra drawing work beyond a few more triangles.
+- The 15 skins that replace the whole shape stay clean; the condition then shows on the part's card only.
+- **Gate:** the same match on a real slow phone, before and after. If it loses a frame, weak phones see today's parts in the air and the
+  conditions only in the Hangar.
+
+## What we count
+Tokens earned, used (Stronger, Steadier, which part), bought, Unfolds, and what condition every plane in a match had. Watch: how many use
+their first token (nothing to compare with yet), how many play a second match (counted today), and Mint against no upgrades in real fights.
+**Undo or shrink it if** a whole Mint plane wins more than 60 of 100, or fewer new players come back for a second match.
+
+## Building it, all in FFP Test
+On its own branch, so the public game can still get fixes meanwhile. Each step works before the next starts.
+1. **Rules and saving:** the table above, tokens, Unfold, old buyers. With tests, and a copy of real-shaped old saves brought forward.
+2. **Flying:** upgrades change the real plane; bots stay plain. Simulator again with the built numbers, then bot matches.
+3. **Customize board, Unfold, Quick build,** with today's looks.
+4. **Shop, level-up, pit stop, starter pack, "Next" lines,** and every sentence in the game that says you buy a part.
+5. **The looks:** one plane's four parts first, on a real plane in FFP Test, for Alan's yes. Then the rest.
+6. **Slow phone test, then a whole play-through** as a new player and as an old one, PC and phone.
+7. Alan plays it in FFP Test. The public game only on his word.
+
+**Needs his go when it comes up:** the two new Robux products, taking the 20 off sale, uploading the 72 looks, bot matches, saving or
+publishing FFP Test, and the public game.
+
+Back to [the docs map](../HOME.md)

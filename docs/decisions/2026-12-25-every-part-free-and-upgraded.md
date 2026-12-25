@@ -50,3 +50,5 @@ strong. Three upgrades a part, so 3 tokens a Mint part, 12 a Mint plane, 72 for 
 **Concept pictures (2026-12-25, waiting on his word):** [Customize](../../.planning/upgrade-screens/1-customize.jpg),
 [shop](../../.planning/upgrade-screens/2-shop.jpg), [level-up](../../.planning/upgrade-screens/3-level-up.jpg). Their numbers are examples, and
 their wrinkles are drawn stronger than the softer version he said is fine; the game follows the softer one.
+
+**The full plan with every number:** [part upgrades](../plan/PART-UPGRADES-PLAN.md), waiting on his yes.

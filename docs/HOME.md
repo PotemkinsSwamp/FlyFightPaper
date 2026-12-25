@@ -59,6 +59,7 @@ otherwise.
 - [Come-back reminders plan](plan/COMEBACK-REMINDERS-PLAN.md): a phone note the next day when the daily gift is waiting (how it works, waiting on Alan)
 - [Playtime rewards plan](plan/PLAYTIME-REWARDS-PLAN.md): the treasure map for time played; built at 2 hours, a 1-hour map that starts over proposed (numbers waiting on Alan)
 - [Hangar rebuild plan](plan/HANGAR-REBUILD-PLAN.md): Customize inside the showroom, the plane left, a board of real parts right (agreed, not built)
+- [Part upgrades plan](plan/PART-UPGRADES-PLAN.md) (2026-12-25, waiting on Alan's yes; nothing built): every part free, tokens, Stronger or Steadier, Unfold
 - [Flight School and comfort plan](plan/FLIGHT-SCHOOL-AND-COMFORT-PLAN.md): one short tutorial after the first match with a chest, a calm camera, aiming on phones (waiting on Alan)
 - [First three minutes plan](plan/FIRST-MINUTES-PLAN.md): what a new player meets in their first one and three minutes, and third note: arrows to Play, presets and LAUNCH, hints while flying, the throw and fold cam (waiting on Alan)
 - [Tally marks plan](plan/TALLY-MARKS-PLAN.md): a pencil mark per properly played match, +1% Paper each up to 20%, rubbed out after 15 minutes away (numbers waiting on Alan)
