@@ -696,7 +696,7 @@ function Hangar.new(playerGui, api)
 
 	-- The easel's rows for a plane: the binder's stats and its weight. against: the plane to show the changes from.
 	local function statRows(loadout, against)
-		local stats, was, rows = Catalog:deriveStats(loadout), against and Catalog:deriveStats(against), {}
+		local stats, was, rows = Catalog:deriveStats(loadout, profile.upgrades), against and Catalog:deriveStats(against, profile.upgrades), {}
 		local function changed(now, before)
 			local by = math.round(now) - math.round(before)
 			return by ~= 0 and by or nil
@@ -832,7 +832,7 @@ function Hangar.new(playerGui, api)
 		local ownership = (dev or range or classes) and everything or profile.ownership
 		local saved = builds[state.preset].loadout
 		state.builder = state.builder or Builder.new(Catalog, saved, ownership, level)
-		state.builder:update({ selectedLoadout = saved, selectedRevision = state.preset, profile = { ownership = ownership, level = level } })
+		state.builder:update({ selectedLoadout = saved, selectedRevision = state.preset, profile = { ownership = ownership, level = level, upgrades = profile.upgrades } })
 		local builder = state.builder
 		local draft = builder.candidate
 		state.builds, state.draft = builds, draft

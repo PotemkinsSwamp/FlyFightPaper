@@ -113,8 +113,9 @@ their first token (nothing to compare with yet), how many play a second match (c
 
 ## Building it, all in FFP Test
 On its own branch, so the public game can still get fixes meanwhile. Each step works before the next starts.
-1. **Rules and saving:** the table above, tokens, Unfold, old buyers. With tests, and a copy of real-shaped old saves brought forward.
-2. **Flying:** upgrades change the real plane; bots stay plain. Simulator again with the built numbers, then bot matches.
+1. **Rules and saving** (built 2026-12-25)**:** the table above, tokens, Unfold, old buyers. With tests, and a copy of real-shaped old saves brought forward.
+2. **Flying** (built 2026-12-25, not yet seen in Studio)**:** upgrades change the real plane; bots stay plain. Simulator with the built numbers
+   (`py -3.11 .planning/part-upgrades/built_check.py`): Mint 54.6 of 100 against none, 53 against one upgrade a part. Bot matches still to run.
 3. **Customize board, Unfold, Quick build,** with today's looks.
 4. **Shop, level-up, pit stop, starter pack, "Next" lines,** and every sentence in the game that says you buy a part.
 5. **The looks:** one plane's four parts first, on a real plane in FFP Test, for Alan's yes. Then the rest.

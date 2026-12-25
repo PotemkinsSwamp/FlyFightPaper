@@ -388,7 +388,9 @@ function Spec.run()
     elseif offer.benefit=="starter_pack" then
      local pack=require(Root.Generated.Economy).starter_pack
      paper+=pack.paper*1000;xpSeconds+=pack.xp_seconds
-     assert(f.profile.LastSavedData.starterPack.bought and f.profile.LastSavedData.ownership[pack.part])
+     assert(f.profile.LastSavedData.starterPack.bought and f.profile.LastSavedData.tokensBought>=pack.tokens)
+    elseif offer.benefit=="upgrade_token" then assert(f.profile.LastSavedData.tokensBought>=1)
+    elseif offer.benefit=="unfold" then assert(f.outcomes[#f.outcomes].value.type=="Unfolded" and next(f.profile.LastSavedData.upgrades)==nil)
     elseif offer.benefit=="paper_jar" then
      assert(f.outcomes[#f.outcomes].value.type=="PaperJarBroken" and f.outcomes[#f.outcomes].value.paper==0)
      assert(f.profile.LastSavedData.paperJarMilli==0)
@@ -416,7 +418,7 @@ function Spec.run()
    end
   end
   local lookOffers=0;for _,o in ipairs(f.commerce.catalog.offers) do if o.benefit=="look_unlock" then lookOffers+=1 end end
-  assert(parts>0 and looks==lookOffers and lookOffers==70 and emotes==14 and n==51+parts+looks+emotes and streaks==7 and n==#f.commerce.catalog.offers-2-streaks-7) -- (2 passes, 7 weekly deals)
+  assert(parts>0 and looks==lookOffers and lookOffers==70 and emotes==14 and n==53+parts+looks+emotes and streaks==7 and n==#f.commerce.catalog.offers-2-streaks-7) -- (2 passes, 7 weekly deals)
   assert(f.profile.LastSavedData.paperMilli==paper and f.profile.LastSavedData.purchasedPaperMilli==paper)
   assert(f.profile.LastSavedData.xpMilli==xp)
   local kept={xp=0,paper=0} -- (bought boosts wait too: none of it is running)
@@ -647,12 +649,12 @@ function Spec.run()
   local f=fixture({config=config});f.unix+=259200;f.profile.failSave=true
   local info=f:receipt("starter_pack");local key=Profile.receiptKey(info.PurchaseId)
   assert(f.commerce:processReceipt(info)==Decisions.NotProcessedYet)
-  assert(f.profile.Data.receiptIds[key] and f.profile.Data.starterPack.bought and f.profile.Data.ownership.wings_1)
+  assert(f.profile.Data.receiptIds[key] and f.profile.Data.starterPack.bought and f.profile.Data.tokensBought==1)
   assert(f.profile.Data.paperMilli==1500000 and f.profile.Data.purchasedPaperMilli==1500000 and f.profile.Data.keptBoosts.xp_3600==1)
   assert(not f.profile.LastSavedData.receiptIds[key] and not f.profile.LastSavedData.starterPack.bought)
   f.profile.failSave=false;assert(f.commerce:processReceipt(info)==Decisions.PurchaseGranted)
   local saved=f.profile.LastSavedData
-  assert(saved.receiptIds[key] and saved.starterPack.bought and saved.ownership.wings_1)
+  assert(saved.receiptIds[key] and saved.starterPack.bought and saved.tokensBought==1)
   assert(saved.paperMilli==1500000 and saved.purchasedPaperMilli==1500000 and saved.keptBoosts.xp_3600==1 and saved.buysToday.count==1)
  end)
  test("jar checkout refuses below 1,500 Paper before prompting and grants nothing on prompt",function()

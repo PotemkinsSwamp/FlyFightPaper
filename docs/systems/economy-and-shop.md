@@ -159,6 +159,11 @@ and is switched off: with `mode` "mock" it never talks to Roblox's shop.
   owned pass, a timed boost the permanent pass already covers, or an ended starter offer. The shop window shows the approved prices from the plan; live, they must come from Roblox's product info.
 - **To switch on (Alan's go):** create the products and passes on Roblox, put their IDs and approved prices in
   `config/commerce.json`, set `enabled`, `mode` "live" and `live_sales_authorized` true, then test on a private server.
+- **Plane parts are free and upgraded** (2026-12-25, on the branch `part-upgrades`, not in the public game; the rules, numbers and prices are in
+  [the plan](../plan/PART-UPGRADES-PLAN.md)): price 0, level 1, `upgrades` on each part in `config/catalog.json`, `part_upgrades` in
+  `config/economy.json`. Free tokens are your level, never saved (`PartUpgrades.tokens`). Server actions: `upgradePart` and `buyUpgrade` ({part, way}: 1
+  Stronger, 2 Steadier), `unfold` ("robux" for Roblox's box). A token bought for one upgrade goes on it when it arrives. `buyProduct` keys `upgrade_token` and
+  `unfold` have no product on Roblox yet: in Studio they are practice buys. Plane parts' old products are off, but an old receipt still counts: that part is Mint.
 - **Free gear** (2026-11-08): anything with a Paper price of 0 is yours from its level on (`Catalog:owns`), with
   nothing written to the save, so a prestige takes it away until you level again. Today: the starter parts and the
   first four weapons (Pellet, Popper, Staple, Thumbtack); everything after costs Paper
@@ -581,6 +586,7 @@ and applicable permissions are verified. Mock UI is unambiguously development-on
 | File | What it does |
 |---|---|
 | `src/shared/EconomyRules.luau` | Points to Paper and XP, bonuses, levels, purchases |
+| `src/shared/PartUpgrades.luau` | Part upgrades: conditions, what each upgrade adds, tokens, what is refused, Unfold's price, parts bought before. Test: `tests/unit/PartUpgrades.spec.luau` |
 | `tools/pacing.py` | The pacing test (backlog D9): Paper and XP a day for a sparing, average and keen player, when each weapon, all parts and a skin come within reach; `--match`, `--boxes`, `--treasure`, `--gift`, `--missions`, `--weekly`, `--xp` and `--parts` try other numbers; it also prints the longest wait for something new |
 | `src/shared/CommerceRules.luau` | Shop products and 2x passes |
 | `src/shared/RobuxPrices.luau` | The Robux price Roblox gives this player (Plus, countries, price tests), read once at join; every screen's Robux number goes through it, the approved price until then or while off sale. Also the one shop switch (`selling`, `buyAction`; [shop live plan](../plan/SHOP-LIVE-PLAN.md)) |

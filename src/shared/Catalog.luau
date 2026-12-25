@@ -1,5 +1,6 @@
 local JSONTypes = require(script.Parent.Parent.Generated.JSONTypes)
 local CombatRules = require(script.Parent.CombatRules)
+local Upgrades = require(script.Parent.PartUpgrades)
 
 local Catalog = {}
 Catalog.__index = Catalog
@@ -326,27 +327,31 @@ function Catalog:owns(ownership, id, level)
 	return ownership[id] == true or definition ~= nil and definition.paper_price == 0 and level >= definition.min_level
 end
 
-function Catalog:deriveStats(loadout)
+-- upgrades: the pilot's own (PartUpgrades); nil is every part Crumpled, as bots fly.
+function Catalog:deriveStats(loadout, upgrades)
 	local valid, validationError = self:validateLoadout(loadout, nil, 1000000000)
 	if not valid then
 		return nil, validationError
 	end
 	local body = self.byId[loadout.body]
 	local parts = { self.byId[loadout.nose], self.byId[loadout.wings], self.byId[loadout.tail] }
-	local health = body.base_health
-	local speed = body.base_speed
-	local lift = body.base_lift
+	local more = { Upgrades.bonus(parts[1], upgrades), Upgrades.bonus(parts[2], upgrades), Upgrades.bonus(parts[3], upgrades) }
+	local own = Upgrades.bonus(body, upgrades)
+	local health = body.base_health + own.health
+	local speed = body.base_speed + own.speed
+	local lift = body.base_lift + own.lift
 	local mass = 0
 	local usedCapacity = 0
-	for _, part in ipairs(parts) do
-		health += part.health_delta
-		speed += part.speed_delta
-		lift += part.lift_delta
+	for i, part in ipairs(parts) do
+		health += part.health_delta + more[i].health
+		speed += part.speed_delta + more[i].speed
+		lift += part.lift_delta + more[i].lift
 	end
 	-- Like a real plane: the tail's elevator sets pitch (up/down), the wings' ailerons set yaw (left/right
 	-- through banking). The nose trims both.
-	local pitch = body.base_turn + parts[1].turn_delta + parts[3].turn_delta
-	local yaw = body.base_turn + parts[1].turn_delta + parts[2].turn_delta
+	local trim = body.base_turn + own.turn + parts[1].turn_delta + more[1].turn
+	local pitch = trim + parts[3].turn_delta + more[3].turn
+	local yaw = trim + parts[2].turn_delta + more[2].turn
 	for mountIndex = 1, body.mount_count do
 		local weaponId = loadout.weapon_mounts[mountIndex]
 		if weaponId ~= false then

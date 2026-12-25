@@ -191,10 +191,10 @@ function Spec.run()
 		local starter = { body_standard = true, wings_0 = true }
 		local function buy(before, after, op) Telemetry.saved(nil, op, { paperMilli = 0, xpMilli = 0, ownership = before, statistics = { matches = 6 } }, { paperMilli = 0, xpMilli = 0, ownership = after, statistics = { matches = 6 } }) end
 		buy(starter, { body_standard = true, wings_0 = true, pellet = true }, { kind = "equipmentPurchase", catalogID = "pellet" }) -- free
-		buy(starter, { body_standard = true, wings_0 = true, wings_3 = true }, { kind = "equipmentPurchase", catalogID = "wings_3" })
-		buy({ wings_3 = true }, { wings_3 = true, nose_1 = true }, { kind = "receipt", grant = { catalogID = "nose_1" } })
+		buy(starter, { body_standard = true, wings_0 = true, crayon = true }, { kind = "equipmentPurchase", catalogID = "crayon" })
+		buy({ crayon = true }, { crayon = true, rubber = true }, { kind = "receipt", grant = { catalogID = "rubber" } })
 		assert(#Telemetry.recent == 1 and Telemetry.recent[1][1] == "FirstPart" and Telemetry.recent[1][2] == 6
-			and Telemetry.recent[1][3] == "Item - wings_3 | Matches 4-7 | With - Paper", Telemetry.recent[1][3])
+			and Telemetry.recent[1][3] == "Item - crayon | Matches 4-7 | With - Paper", Telemetry.recent[1][3])
 	end)
 	test("a lesson left by the menu, a skip or leaving the game says where; a finished one says nothing; dead taps by screen", function()
 		table.clear(Telemetry.recent)

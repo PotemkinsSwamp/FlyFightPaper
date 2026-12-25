@@ -204,6 +204,7 @@ function DeskHangar.new(playerGui, api)
 	local pinned = {} -- pieces kept at the screen's right edge however wide it is: the piece, its x and width on the stage
 	-- (some phones and accounts can't send invites: then just the scrap with its bonus, as the Menu board hides its button)
 	-- (worded as the PC version's pack expects it, D:/FlyFightSteam tools/make_pack.py: no Roblox invites there)
+	local upgrades -- the pilot's own (PartUpgrades)
 	local thanked = 0 -- how many invited friends have opened their gift chest (the profile's)
 	local pop, closeInvite -- the invite paper while it is up
 	local canInvite = false
@@ -713,7 +714,7 @@ function DeskHangar.new(playerGui, api)
 			S.bigView.ImageColor3 = plane.locked and Color3.fromRGB(70, 70, 80) or WHITE
 			S.bigName.Text = plane.name
 		end
-		local stats = plane.loadout and Catalog:deriveStats(plane.loadout)
+		local stats = plane.loadout and Catalog:deriveStats(plane.loadout, upgrades)
 		local utility = plane.loadout and plane.loadout.utility and Catalog:get(plane.loadout.utility)
 		local boost = utility and utility.boost_seconds or 0
 		local part = share()
@@ -836,7 +837,7 @@ function DeskHangar.new(playerGui, api)
 		if profile and profile.presets then
 			local changed = HttpService:JSONEncode(profile.presets) ~= HttpService:JSONEncode(presets or {})
 			local dressed = HttpService:JSONEncode(profile.looks and profile.looks.worn or {}) ~= HttpService:JSONEncode(looks and looks.worn or {})
-			presets, looks = profile.presets, profile.looks
+			presets, looks, upgrades = profile.presets, profile.looks, profile.upgrades
 			if sheet and (dressed or changed and sheet.tab == "mine") then local sel = sheet.sel; showPhotos(); sheet.sel = sel; refresh() end
 		end
 	end)

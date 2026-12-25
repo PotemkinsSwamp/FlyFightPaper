@@ -593,12 +593,12 @@ function Spec.run()
   assert(retry.status=="ok" and retry.value.prestige==1 and Schema.canonical(profile.Data)==after)
   local reward=assert(service:prepare("user",{kind="contribution",points=300000,multipliers={paper=1,xp=1}}))
   assert(service:apply("user",reward).status=="ok" and Economy.levelForXP(profile.Data.xpMilli)==EconomyConfig.level_cap)
-  local purchase=assert(service:prepare("user",{kind="equipmentPurchase",catalogID="staple"}))
+  local purchase=assert(service:prepare("user",{kind="equipmentPurchase",catalogID="crayon"}))
   assert(service:apply("user",purchase).status=="ok")
   after=Schema.canonical(profile.Data)
   retry=service:apply("user",op)
   assert(retry.status=="ok" and retry.value.prestige==1 and Schema.canonical(profile.Data)==after)
-  assert(profile.Data.ownership.staple and profile.Data.operationIds[service.sessions.user.token]==3)
+  assert(profile.Data.ownership.crayon and profile.Data.operationIds[service.sessions.user.token]==3)
  end)
  test("prestige rejects a reused operation id with a different payload",function()
   local service,profile=fixture();local op=assert(service:prepare("user",{kind="prestige"}))
@@ -794,12 +794,12 @@ function Spec.run()
    local service,profile=fixture();profile.Data.xpMilli=0
    local before=assert(Schema.copy(profile.Data))
    local paperPurchase=service:apply("user",assert(service:prepare("user",{kind="equipmentPurchase",catalogID=id})))
-   assert(paperPurchase.status=="error" and paperPurchase.code=="level_locked",paperPurchase.code)
+   assert(paperPurchase.status=="error" and paperPurchase.code==(id=="nose_5" and "free_item" or "level_locked"),paperPurchase.code)
    assert(Schema.canonical(profile.Data)==Schema.canonical(before))
    local input={kind="receipt",receiptId="part/"..id,grant={kind="partUnlock",catalogID=id}}
    local op=assert(service:prepare("user",input));local first=service:apply("user",op)
    assert(first.status=="ok" and first.value.type=="PartUnlocked" and first.value.catalogID==id,first.code)
-   local expected=assert(Schema.copy(before));expected.ownership[id]=true;expected.receiptIds[Service.receiptKey(input.receiptId)]=true
+   local expected=assert(Schema.copy(before));expected.ownership[id]=true;if id=="nose_5" then expected.upgrades[id]={2,1} end;expected.receiptIds[Service.receiptKey(input.receiptId)]=true
    expected.buysToday={day=math.floor(service.unix()/86400),count=1}
    expected.version+=1;expected.operationIds[service.sessions.user.token]=2
    assert(Schema.canonical(profile.Data)==Schema.canonical(expected),"part unlock changed unrelated progress")

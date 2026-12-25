@@ -141,14 +141,16 @@ def stats(l):
     body, parts = PART[l["body"]], [PART[l[s]] for s in ("nose", "wings", "tail")]
     guns = [g for g in l["weapon_mounts"] if g]
     mass = sum(PART[g]["capacity"] for g in guns) + (PART[l["utility"]]["mass"] if l.get("utility") else 0)
-    add = lambda k: body["base_" + k] + sum(p[k + "_delta"] for p in parts)
+    up = l.get("up") or {}  # {part id: (Stronger, Steadier)}, as in a save; none = Crumpled, as bots fly
+    more = lambda p, k: sum(n * w.get(k, 0) for n, w in zip(up.get(p["id"], ()), p["upgrades"]))
+    add = lambda k: body["base_" + k] + more(body, k) + sum(p[k + "_delta"] + more(p, k) for p in parts)
     clamp = lambda v, lo, hi: max(lo, min(hi, v))
     speed = clamp(add("speed") - F["speed_equipment_penalty_per_mass"] * mass, F["speed_min_studs_s"], F["speed_max_studs_s"])
     speed = min(speed, {"heavy": 95, "standard": 135, "slim": 155}[body["archetype"]])
     rate = lambda v: clamp(v - F["turn_equipment_penalty_per_mass"] * mass, F["turn_min_deg_s"], F["turn_max_deg_s"]) * F["turn_rate_scale"]
-    nose = body["base_turn"] + parts[0]["turn_delta"]
+    nose = body["base_turn"] + more(body, "turn") + parts[0]["turn_delta"] + more(parts[0], "turn")
     lift = clamp(add("lift") - F["lift_equipment_penalty_per_mass"] * mass, F["lift_min_seconds"], F["lift_max_seconds"])
-    return clamp(add("health"), 45, 400), speed, rate(nose + parts[2]["turn_delta"]), rate(nose + parts[1]["turn_delta"]), lift
+    return clamp(add("health"), 45, 400), speed, rate(nose + parts[2]["turn_delta"] + more(parts[2], "turn")), rate(nose + parts[1]["turn_delta"] + more(parts[1], "turn")), lift
 
 
 def plane_row(l, tier):

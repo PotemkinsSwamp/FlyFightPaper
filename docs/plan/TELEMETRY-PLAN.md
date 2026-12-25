@@ -127,6 +127,7 @@ their weapon numbers; `BuildFlown` sent only the last plane of a match. Numbers 
 | `RoomMove` | `Step - sending / no room / send failed / failed / second try (Why - stuck or refused) / arrived`; arrived: value = seconds the last send took | Lost players between rooms |
 | `ModeVote` | `Mode - FFA / TDM / CONTROL`, once per change of vote | Which modes people want |
 | `FirstPart` | The first part that costs something, bought with Paper or Robux: value = matches played, the part | Whether early prices are too high |
+| `PartUpgraded`, `TokenBought`, `Unfolded` | Each upgrade (part, Stronger or Steadier, tokens left), each token bought, each Unfold (tokens back; free, Paper or Robux). The match record keeps every plane's conditions (`up`, body nose wings tail) | Whether new players use their first token; Mint against none in real fights |
 
 **Seen in a Studio Play 2026-12-20:** FirstMatch (and so the stamp in the save), LessonLeft, SettingChanged, ModeVote, DeadTaps. **By unit test only:** CameBack (needs a later day), FirstPart; **not at all:** RoomMove (Studio can't move between rooms). All wait for the live read.
 **Fixed on the way:** Roblox drops an event whose label holds a comma or a quote (seen in Studio's Output), so every label is cleaned in `Telemetry.event`; FirstMatch would have been lost.

@@ -35,6 +35,30 @@ function Spec.run()
 			assert(Schema.canonical(profile)==before)
 		end
 	end)
+	test("an upgrade is sent only for a real choice; a bought token goes on the choice it was bought for",function()
+		local service,player,profiles,_,profile=fixture();profile.xpMilli=0
+		for _,bad in {{part="nose_1"},{part="nose_1",way=3},{part="nose_0",way=2},{part="pellet",way=1},{way=1},"nose_1"} do service:handle(player,"upgradePart",bad);service:handle(player,"buyUpgrade",bad) end
+		assert(#profiles.calls==0)
+		profiles.defer=true;service:handle(player,"upgradePart",{part="nose_1",way=2})
+		local op=profiles.calls[1];assert(op.kind=="upgradePart" and op.part=="nose_1" and op.way==2)
+		profiles.pending(true,{count=1});assert(player.attributes.MenuMessage=="Needle Nose is Creased now.",player.attributes.MenuMessage)
+		profile.upgrades={nose_1={0,1}} -- (the one token is used)
+		local asked={};service.commerce={prompt=function(_,_,key)table.insert(asked,key);return true end}
+		service:handle(player,"buyUpgrade",{part="nose_1",way=1});assert(asked[1]=="upgrade_token" and #profiles.calls==1)
+		profile.tokensBought=1;service:useWanted(player)
+		assert(#profiles.calls==2 and profiles.calls[2].part=="nose_1" and profiles.calls[2].way==1)
+		service:useWanted(player);assert(#profiles.calls==2 and player.attributes.MenuMessage=="Your upgrade token is here.")
+		profile.tokensBought=5;service:handle(player,"buyUpgrade",{part="nose_1",way=1});assert(#asked==1 and #profiles.calls==3,"nobody pays while a token waits")
+	end)
+	test("Unfold: Paper or Robux in the Hangar, refused while your plane is in a match",function()
+		local service,player,profiles=fixture()
+		service.flight.pilots[player]={model={}}
+		service:handle(player,"unfold");assert(#profiles.calls==0 and player.attributes.MenuMessage=="Unfold in the Hangar, between matches.")
+		service.flight.pilots[player]=nil
+		service:handle(player,"unfold");assert(profiles.calls[1].kind=="unfold" and profiles.calls[1].paid==nil)
+		local asked;service.commerce={prompt=function(_,_,key)asked=key;return true end}
+		service:handle(player,"unfold","robux");assert(asked=="unfold" and #profiles.calls==1)
+	end)
 	test("chest buttons send only the chosen chest and source with the displayed opening number",function()
 		local service,player,profiles=fixture()
 		for _,source in {"earned","paper","paidStock"} do

@@ -3,6 +3,7 @@
 local Root=game.ReplicatedStorage.FlyFightPaper
 local Rules=require(Root.Shared.CommerceRules)
 local LooksRules=require(Root.Shared.LooksRules)
+local Upgrades=require(Root.Shared.PartUpgrades)
 local EconomyConfig=require(Root.Generated.Economy)
 local MAX_RECEIPTS=require(Root.Generated.Server).schema.max_receipts
 local Profile=require(script.Parent.ProfileService)
@@ -124,6 +125,7 @@ function Service:_processReceipt(info)
   if ok and type(value)=="table" and value.type=="MatchDoubled" and value.matchId then
    player:SetAttribute("MatchDoubled",value.matchId)
   end
+  if ok and type(value)=="table" and value.type=="UpgradeTokenGranted" and self.onToken then pcall(self.onToken,player) end
   granted=ok;code=value;completed=true
  end)
  if not queued then return Decisions.NotProcessedYet end
@@ -249,6 +251,8 @@ function Service:prompt(player,key)
  -- A streak save is sold only while exactly that many paid days wait on the daily gift's answer.
  if offer.benefit=="streak_save" and (Rules.giftSaveCost(view.dailyGift,Rules.giftToday(view.dailyGift,self.unix(),player:GetAttribute("DayOffset"))))~=offer.amount then return false,"no_streak_save" end
  if offer.benefit=="part_unlock" and view.ownership[offer.catalogID]==true then return false,"owned" end
+ if offer.benefit=="unfold" and next(view.upgrades)==nil then return false,"nothing_used" end
+ if offer.benefit=="upgrade_token" and not Upgrades.room(view,self.parts,player:GetAttribute("Level") or 1) then return false,"all_mint" end
  -- Above your level a part costs the part plus a skip (CommerceRules.partRobux): its "+ skip n levels" product, the
  -- last one for anything farther. Never sold at the part's own price there.
  local productID=offer.productID

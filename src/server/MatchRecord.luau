@@ -114,14 +114,15 @@ end
 
 -- The plane a pilot flies now; a new row only when the build or the skin is a new one.
 function Record:plane(p, me)
-	if me.plane and me.loadout == p.loadout and me.skin == p.skin then return me.plane end
-	me.loadout, me.skin = p.loadout, p.skin
+	if me.plane and me.loadout == p.loadout and me.skin == p.skin and me.up == p.conditions then return me.plane end
+	me.loadout, me.skin, me.up = p.loadout, p.skin, p.conditions
 	local l, guns = p.loadout, {}
 	for _, gun in ipairs(l.weapon_mounts or {}) do if gun then table.insert(guns, gun) end end
 	table.sort(guns)
 	local row = { body = l.body, nose = l.nose, wings = l.wings, tail = l.tail, guns = guns, booster = l.utility or nil, skin = p.skin or nil,
+		up = p.player and p.conditions or nil, -- its parts' upgrades, body nose wings tail (PartUpgrades.plane); a bot's has none
 		test = p.testLoadout ~= nil or nil }
-	local key = Http:JSONEncode({ l.body, l.nose, l.wings, l.tail, guns, l.utility or "", p.skin or "", row.test or false })
+	local key = Http:JSONEncode({ l.body, l.nose, l.wings, l.tail, guns, l.utility or "", p.skin or "", row.test or false, row.up or "" })
 	local index = me.builds[key]
 	if not index then
 		table.insert(me.row.planes, row)

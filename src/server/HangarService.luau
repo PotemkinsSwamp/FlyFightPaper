@@ -5,6 +5,7 @@ local Schema=require(Root.Shared.ProfileSchema)
 local Economy=require(Root.Shared.EconomyRules)
 local Missions=require(Root.Shared.Missions)
 local Looks=require(Root.Shared.LooksRules)
+local Upgrades=require(Root.Shared.PartUpgrades)
 local Emotes=require(Root.Shared.EmoteRules)
 local Commerce=require(Root.Generated.Commerce)
 local EconomyConfig=require(Root.Generated.Economy)
@@ -22,8 +23,41 @@ local PresetCount=require(Root.Generated.Gameplay).menus.saved_loadouts
 local Service={};Service.__index=Service
 function Service.new(flight,profiles,commerce,deps)
  deps=deps or {}
- return setmetatable({flight=flight,profiles=profiles,commerce=commerce,catalog=flight.catalog,unix=deps.unix or os.time,
+ local self=setmetatable({wanted=setmetatable({},{__mode="k"}),flight=flight,profiles=profiles,commerce=commerce,catalog=flight.catalog,unix=deps.unix or os.time,
   now=deps.now or os.clock,users=deps.users or game:GetService("UserService"),giftClaims=setmetatable({},{__mode="k"}),giftChecks=setmetatable({},{__mode="k"})},Service)
+ if commerce then commerce.onToken=function(player) self:useWanted(player) end end
+ return self
+end
+-- The plane at the desk or in the Range takes the change at once; one in the air has it on its next plane.
+function Service:refit(player)
+ local p=self.flight.pilots[player]
+ if not p or p.kind=="bot" or not p.model or self.flight:swapAtDesk(p) then return end
+ local desk=p.model:GetAttribute("State")=="DESK"
+ if not p.serviceBusy and (p.pin or desk) then self.flight:refold(p,p.loadout,not p.pin) end
+end
+function Service:upgrade(player,part,way)
+ self:enqueue(player,{kind="upgradePart",part=part,way=way},function(ok,result)
+  if ok then self:refit(player) end
+  self:message(player,ok and self.catalog:get(part).name.." is "..Upgrades.CONDITIONS[result.count+1].." now."
+   or result=="part_mint" and "That part is Mint already." or result=="no_token" and "No tokens left. You get one every level."
+   or "That upgrade could not be saved. Try again shortly.")
+ end)
+end
+-- A token bought for one upgrade goes on it the moment it arrives; unless it no longer can, then it waits with the others.
+function Service:useWanted(player)
+ local want=self.wanted[player];self.wanted[player]=nil
+ local profile=want and self.profiles:view(player)
+ if profile and not Upgrades.refuses(profile,self.catalog,Economy.levelForXP(profile.xpMilli),want.part,want.way) then self:upgrade(player,want.part,want.way)
+ else self:message(player,"Your upgrade token is here.") end
+end
+-- Roblox's box for a token or an Unfold. Until the products are on Roblox, a practice buy in Studio.
+function Service:buyUpgrade(player,key,after)
+ if not self.commerce then return end
+ local ok,why=self.commerce:prompt(player,key)
+ if ok then return end
+ if (why=="disabled" or why=="unmapped") and Run:IsStudio() and self.profiles.mock==true then
+  self:enqueue(player,key=="unfold" and {kind="unfold",paid=true} or {kind="upgradeToken"},after)
+ else self:message(player,why=="all_mint" and "Every part would be Mint already." or why=="nothing_used" and "No upgrades to take back." or shopClosed(player)) end
 end
 -- Every answer to a click also sends the fresh profile (Alan 2026-11-14: after Buy the screen waited for the 3-second
 -- refresh, then redrew). onAnswer: RoundRuntime's sendProfile.
@@ -304,6 +338,24 @@ function Service:handle(player,action,value)
   self:enqueue(player,{kind=value.range==true and "rangePreset" or "preset",slot=value.slot,name=name,loadout=entry.loadout},function(saved)
    self:message(player,saved and ("Renamed to "..name..".") or "Name could not be saved.")
   end)
+ elseif action=="upgradePart" or action=="buyUpgrade" then
+  if type(value)~="table" or type(value.part)~="string" then return end
+  local why=Upgrades.refuses(profile,self.catalog,Economy.levelForXP(profile.xpMilli),value.part,value.way)
+  if why=="unknown_part" or why=="invalid_upgrade" then return end
+  if action=="buyUpgrade" and why=="no_token" then
+   self.wanted[player]={part=value.part,way=value.way}
+   self:buyUpgrade(player,"upgrade_token",function(ok) if ok then self:useWanted(player) end end)
+  else self:upgrade(player,value.part,value.way) end
+ elseif action=="unfold" then
+  -- Every upgrade back (Alan 2026-12-25): in the Hangar, never in a match. value "robux": Roblox's box instead of Paper.
+  local p=self.flight.pilots[player]
+  if p and not p.pin then self:message(player,"Unfold in the Hangar, between matches.");return end
+  local function done(ok,result)
+   if ok then self:refit(player) end
+   self:message(player,ok and "Every part is Crumpled again. Your tokens are back." or result=="insufficient_paper" and "You need more Paper."
+    or result=="nothing_used" and "No upgrades to take back." or "That didn't work. Try again shortly.")
+  end
+  if value=="robux" then self:buyUpgrade(player,"unfold",done) else self:enqueue(player,{kind="unfold"},done) end
  elseif action=="purchasePart" then
   if type(value)~="string" or not self.catalog:get(value) then return end
   local legal,reason=Economy.validateEquipmentPurchase(Schema.economicView(profile),self.catalog,value,"preview")

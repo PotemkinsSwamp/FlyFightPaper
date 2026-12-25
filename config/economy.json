@@ -174,9 +174,15 @@
     "bot_none_share": 0.33,
     "bot_start_max": 19
   },
+  "part_upgrades": {
+    "_comment": "docs/plan/PART-UPGRADES-PLAN.md (Alan 2026-12-25): one free upgrade token a level; the first Unfold is free, the next 500 Paper, then 500 more each time up to the most.",
+    "per_part": 3,
+    "unfold_paper_step": 500,
+    "unfold_paper_max": 5000
+  },
   "starter_pack": {
     "chest": "paper",
-    "part": "wings_1",
+    "tokens": 1,
     "paper": 1500,
     "xp_seconds": 3600,
     "offer_seconds": 259200

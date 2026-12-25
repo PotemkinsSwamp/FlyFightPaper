@@ -91,13 +91,16 @@ function Spec.run()
 		incompatible.weapon_mounts[3] = "pencil"
 		ok, reason = model:setCandidate(incompatible)
 		assert(not ok and string.find(reason, "incompatible", 1, true))
-		model.level = 1
-		ok, reason = model:selectStructure("body", "body_slim")
+		local gun = BuilderModel.clone(starter)
+		gun.weapon_mounts[2] = "rubber"
+		model.level = 1; model.ownership = table.clone(model.ownership); model.ownership.rubber = nil
+		ok, reason = model:setCandidate(gun)
 		assert(not ok and string.find(reason, "requires level", 1, true))
 		model.level = 50
-		model.ownership.body_slim = nil
-		ok, reason = model:selectStructure("body", "body_slim")
+		ok, reason = model:setCandidate(gun)
 		assert(not ok and string.find(reason, "not owned", 1, true))
+		model.level = 1; model.ownership.body_slim = nil
+		assert(model:selectStructure("body", "body_slim"), "every plane part is free from the start")
 	end)
 	test("unchanged refresh preserves staged edits; revision and preset selection reset explicitly", function()
 		local model = BuilderModel.new(catalog, starter, ownership, 50)
@@ -121,7 +124,7 @@ function Spec.run()
 			weapon_mounts = { "pencil", "pellet", false } }
 		local model = BuilderModel.new(catalog, heavy, ownership, 50)
 		local stats = assert(model:stats())
-		assert(stats.health == 180 and stats.speed == 73 and math.abs(stats.turn - 87.15) < 1e-6 and stats.lift == 81.5)
+		assert(stats.health == 178 and stats.speed == 69 and math.abs(stats.turn - 87.85) < 1e-6 and stats.lift == 81.5)
 	end)
 	test("smart placing: a weapon too big for the chosen mount goes where it fits and moves what was there", function()
 		local heavy = { body = "body_heavy", nose = "nose_0", wings = "wings_0", tail = "tail_0",

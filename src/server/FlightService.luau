@@ -12,6 +12,7 @@ local Telemetry=require(script.Parent.Telemetry)
 local RAM_NEAR_STUDS=60 -- centre to centre; even two of the biggest planes can't touch from further away
 -- A pass between checks counts when the centres came this close in the last RAM_PASS_SECONDS (Rules.closestPass).
 local RAM_PASS_STUDS,RAM_PASS_SECONDS=2.5,.1
+local Upgrades=require(Root.Shared.PartUpgrades)
 local Landing=require(Root.Shared.ServiceRules)
 local Catalog=require(Root.Shared.Catalog)
 local Lines=require(Root.Shared.Lines)
@@ -264,16 +265,22 @@ function Service:freeze(p,on)
   p.model:SetAttribute("Held",true) -- the pilot's screen keeps the aim on the nose meanwhile
  elseif not on and p.held then p.held=nil;p.model:SetAttribute("Held",nil);self:fly(p) end
 end
+-- A person's plane flies with their own upgrades (upgradesOf: Bootstrap); a bot's parts are always Crumpled.
+function Service:derive(p)
+ local upgrades=p.player and self.upgradesOf and self.upgradesOf(p.player) or nil
+ p.conditions=Upgrades.plane(p.loadout,upgrades)
+ p.stats=assert(self.catalog:deriveStats(p.loadout,upgrades))
+end
 function Service:build(p)
  -- A returning account gets a new identity even when its previous pilot was removed.
- self.lifeSerial=(self.lifeSerial or 0)+1;p.life=self.lifeSerial;p.stats=assert(self.catalog:deriveStats(p.loadout))
+ self.lifeSerial=(self.lifeSerial or 0)+1;p.life=self.lifeSerial;self:derive(p)
  local model=self.template:Clone();model.Name=p.id;model.ModelStreamingMode=Enum.ModelStreamingMode.Persistent -- every plane, everywhere
  -- Root is only the flight body; it never collides. The exact-shape Colliders below decide what the plane touches.
  local body=model:WaitForChild("Root");model.PrimaryPart=body;body.Anchored=true;body.CanCollide=false;body.CanQuery=true;body.CollisionGroup="Planes"
  body.CustomPhysicalProperties=PhysicalProperties.new(0.3,0.15,0.1)
  for key,value in pairs({OwnerId=p.player and p.player.UserId or 0,Life=p.life,State=p.quick and "FLYING" or "DESK",LiftMax=p.stats.lift,Lift=p.stats.lift,Speed=p.stats.speed,
   TurnRate=p.stats.turn,PitchRate=p.stats.pitch,YawRate=p.stats.yaw,Health=p.stats.health,MaxHealth=p.stats.health,OriginalHealth=p.stats.health,DisplayName=p.name,ControllerType=p.kind,
-  Message=Lines.pick("atDesk"),Desk=self.desks and self.desks[p.seat] and self.desks[p.seat].Name or nil,Loadout=p.loadoutName,LoadoutData=game:GetService("HttpService"):JSONEncode(p.loadout),Protected=true,Kills=self.records[p.id].kills}) do model:SetAttribute(key,value) end
+  Message=Lines.pick("atDesk"),Desk=self.desks and self.desks[p.seat] and self.desks[p.seat].Name or nil,Loadout=p.loadoutName,LoadoutData=game:GetService("HttpService"):JSONEncode(p.loadout),Conditions=p.conditions,Protected=true,Kills=self.records[p.id].kills}) do model:SetAttribute(key,value) end
  model:SetAttribute("Skin",p.skin);model:SetAttribute("Trail",p.trail)
  model:SetAttribute("LookKey",p.lookKey) -- which of your planes this is (the Pit stop sheet's "Flying" tag: two can have the same parts)
  -- A practice flight stays one through crashes: every new plane carries the mark and its desk ring.
@@ -487,14 +494,14 @@ end
 -- fold until a repair, as on any plane. Without it (the Range) the new plane comes whole.
 function Service:refold(p,loadout,pit)
  local old={p.stats.health,p.model:GetAttribute("MaxHealth"),p.model:GetAttribute("Health")}
- p.loadout=loadout;p.stats=assert(self.catalog:deriveStats(loadout))
+ p.loadout=loadout;self:derive(p)
  local kept=pit and Landing.carry(old[1],old[2],old[3],p.stats.health)
  if not pit and p.stats.health<old[3] then p.damageCount=(p.damageCount or 0)+1 end
  if Aircraft.build(p.model,loadout,self.catalog,false) then self:colliders(p) end -- the old crash shapes were the old build's
  -- New parts welded on can hand the plane back to the server, which then flies it straight off (Alan 2026-10-19,
  -- swapping loadouts in the Range): give it back to its pilot.
  if p.player and not p.body.Anchored then p.body:SetNetworkOwner(p.player) end
- p.model:SetAttribute("LoadoutData",game:GetService("HttpService"):JSONEncode(loadout))
+ p.model:SetAttribute("LoadoutData",game:GetService("HttpService"):JSONEncode(loadout));p.model:SetAttribute("Conditions",p.conditions)
  for key,value in pairs({Speed=p.stats.speed,TurnRate=p.stats.turn,PitchRate=p.stats.pitch,YawRate=p.stats.yaw,OriginalHealth=p.stats.health,
   MaxHealth=kept and kept.lifeMaxHealth or p.stats.health,Health=kept and kept.health or p.stats.health,LiftMax=p.stats.lift,Lift=p.stats.lift}) do p.model:SetAttribute(key,value) end
  p.orientation.MaxAngularVelocity=math.rad(p.stats.turn)*Gameplay.flight.orientation_angular_headroom

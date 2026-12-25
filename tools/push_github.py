@@ -3,13 +3,14 @@
 GitHub holds a history-free snapshot of main, so each main commit is replayed there by file contents only, leaving
 Blender working files and review pictures off. Runs from .githooks/post-commit; safe to run by hand any time
 (`python tools/push_github.py`): it catches up every main commit not yet copied.
+A branch of ours goes along the same way once `git branch github-<name> github-snapshot` exists (made from the main commit it starts at).
 """
 import os
 import re
 import subprocess
 import sys
 
-BRANCH = "refs/heads/github-snapshot"
+BRANCH, SOURCE, TARGET = "refs/heads/github-snapshot", "refs/heads/main", "refs/heads/main"
 LFS_LINE = "assets/models/bell-tower/hero.blend filter=lfs diff=lfs merge=lfs -text\n"
 MAX_BYTES = 95_000_000  # GitHub refuses files over 100 MB
 SKIP = re.compile(r"(\.blend\d?$|(^|/)(renders?|closeups?|close-ups?)/|compare[^/]*\.png$|contact[^/]*\.png$)", re.I)
@@ -64,12 +65,16 @@ def copy(commit, tip, since=None, message=None):
 
 
 def main():
-    todo = git("rev-list", "--reverse", "--first-parent", f"{last_copied()}..refs/heads/main").split()
+    global BRANCH, SOURCE, TARGET
+    name = git("branch", "--show-current").strip()
+    if name != "main" and subprocess.run(["git", "show-ref", "-q", "--verify", f"refs/heads/github-{name}"]).returncode == 0:
+        BRANCH, SOURCE, TARGET = f"refs/heads/github-{name}", f"refs/heads/{name}", f"refs/heads/{name}"
+    todo = git("rev-list", "--reverse", "--first-parent", f"{last_copied()}..{SOURCE}").split()
     for commit in todo:
         skipped = copy(commit, git("rev-parse", BRANCH).strip())
         print(f"github: copied {commit[:8]}" + (f", left off {len(skipped)}: {', '.join(skipped)}" if skipped else ""))
     if todo:
-        r = subprocess.run(["git", "push", "-q", "origin", f"{BRANCH}:refs/heads/main"])
+        r = subprocess.run(["git", "push", "-q", "origin", f"{BRANCH}:{TARGET}"])
         print("github: pushed" if r.returncode == 0 else "github: push FAILED (next commit retries)")
         sys.exit(r.returncode)
 

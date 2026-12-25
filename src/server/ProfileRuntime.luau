@@ -381,7 +381,7 @@ end
 -- account owns both, so without this a boost could never be seen waiting in Studio; checkPasses leaves it alone too).
 -- Alan's Studio-only dev button (DevTools) switches between them in Play; the level account comes back as he left it.
 local TEST_PAPER=100000*Economy.MILLI
-local KEPT={"xpMilli","paperMilli","unlocksSeen","ownership","presets","looks","boosts","keptBoosts"}
+local KEPT={"xpMilli","paperMilli","unlocksSeen","ownership","upgrades","tokensBought","unfolds","presets","looks","boosts","keptBoosts"}
 local function xpFor(want) -- the least XP that is this level
  local lo,hi=0,1e12
  while lo<hi do local mid=(lo+hi)//2; if (Economy.levelForXP(mid) or 1)>=want then hi=mid else lo=mid+1 end end
@@ -393,7 +393,6 @@ function Runtime:unlockEverything(data)
  local owned={};for _,list in ipairs({Looks.config().skins,Looks.config().trails}) do for _,look in ipairs(list) do owned[look.id]=true end end
  data.looks={owned=owned,worn=data.looks.worn}
  for _,list in ipairs({self.catalog.weapons,self.catalog.utilities}) do for _,part in ipairs(list) do data.ownership[part.id]=true end end
- for _,list in pairs(self.catalog.structuresBySlot) do for _,part in ipairs(list) do data.ownership[part.id]=true end end
  data.xpMilli=math.max(data.xpMilli,xpFor(50));data.paperMilli=math.max(data.paperMilli,TEST_PAPER)
  data.unlocksSeen=math.max(data.unlocksSeen,Economy.levelForXP(data.xpMilli) or 1)
 end
@@ -413,7 +412,7 @@ function Runtime:devAccount(e,everything)
   e.devBoosts={data.boosts,data.keptBoosts};data.boosts,data.keptBoosts=fresh.boosts,fresh.keptBoosts
   local lo=xpFor(math.clamp(math.floor(tonumber(workspace:GetAttribute("DevAccountLevel")) or 12),1,50))
   data.xpMilli=lo;data.paperMilli=math.floor(tonumber(workspace:GetAttribute("DevAccountPaper")) or 3000)*1000
-  data.unlocksSeen=math.max(1,Economy.levelForXP(lo) or 1);data.ownership=fresh.ownership;data.presets=fresh.presets;data.looks=fresh.looks
+  data.unlocksSeen=math.max(1,Economy.levelForXP(lo) or 1);data.ownership=fresh.ownership;data.upgrades,data.tokensBought,data.unfolds={},0,0;data.presets=fresh.presets;data.looks=fresh.looks
  end
  if not everything then e.devLevel=nil end
  e.player:SetAttribute("DevAll",everything)

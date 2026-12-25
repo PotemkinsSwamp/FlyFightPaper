@@ -151,7 +151,7 @@
       "roblox_product_id": 3740577098,
       "approved_robux_price": 79,
       "skip_product_ids": [3740577112, 3740577125, 3740577134],
-      "enabled": true
+      "enabled": false
     },
     {
       "key": "part_body_heavy",
@@ -161,7 +161,7 @@
       "roblox_product_id": 3740577147,
       "approved_robux_price": 799,
       "skip_product_ids": [3740577159, 3740577167, 3740577178, 3740577185, 3740577199, 3740577206, 3740577216, 3740577225, 3740577237, 3740577242],
-      "enabled": true
+      "enabled": false
     },
     {
       "key": "part_body_standard_mk2",
@@ -171,7 +171,7 @@
       "roblox_product_id": 3740577251,
       "approved_robux_price": 279,
       "skip_product_ids": [3740577257, 3740577266, 3740577274, 3740577281, 3740577288, 3740577296, 3740577305, 3740577314, 3740577322, 3740577332],
-      "enabled": true
+      "enabled": false
     },
     {
       "key": "part_body_slim_mk2",
@@ -181,7 +181,7 @@
       "roblox_product_id": 3740577351,
       "approved_robux_price": 599,
       "skip_product_ids": [3740577360, 3740577377, 3740577383, 3740577390, 3740577395, 3740577399, 3740577407, 3740577412, 3740577422, 3740577432],
-      "enabled": true
+      "enabled": false
     },
     {
       "key": "part_body_heavy_mk2",
@@ -191,7 +191,7 @@
       "roblox_product_id": 3740577441,
       "approved_robux_price": 199,
       "skip_product_ids": [3740577448, 3740577453, 3740577456, 3740577459, 3740577467, 3740577471, 3740577475],
-      "enabled": true
+      "enabled": false
     },
     {
       "key": "part_nose_1",
@@ -201,7 +201,7 @@
       "roblox_product_id": 3740577486,
       "approved_robux_price": 49,
       "skip_product_ids": [3740577495],
-      "enabled": true
+      "enabled": false
     },
     {
       "key": "part_nose_2",
@@ -211,7 +211,7 @@
       "roblox_product_id": 3740577503,
       "approved_robux_price": 79,
       "skip_product_ids": [3740577513, 3740577519, 3740577530, 3740577545],
-      "enabled": true
+      "enabled": false
     },
     {
       "key": "part_nose_3",
@@ -221,7 +221,7 @@
       "roblox_product_id": 3740577552,
       "approved_robux_price": 129,
       "skip_product_ids": [3740577559, 3740577565, 3740577574, 3740577581, 3740577586, 3740577593, 3740577597, 3740577605, 3740577614],
-      "enabled": true
+      "enabled": false
     },
     {
       "key": "part_nose_4",
@@ -231,7 +231,7 @@
       "roblox_product_id": 3740577622,
       "approved_robux_price": 279,
       "skip_product_ids": [3740577626, 3740577633, 3740577638, 3740577648, 3740577654, 3740577658, 3740577664, 3740577668, 3740577672, 3740577673],
-      "enabled": true
+      "enabled": false
     },
     {
       "key": "part_nose_5",
@@ -241,7 +241,7 @@
       "roblox_product_id": 3740577676,
       "approved_robux_price": 449,
       "skip_product_ids": [3740577680, 3740577683, 3740577690, 3740577699, 3740577703, 3740577705, 3740577714, 3740577715, 3740577718, 3740577723],
-      "enabled": true
+      "enabled": false
     },
     {
       "key": "part_wings_1",
@@ -251,7 +251,7 @@
       "roblox_product_id": 3740577731,
       "approved_robux_price": 49,
       "skip_product_ids": [3740577735],
-      "enabled": true
+      "enabled": false
     },
     {
       "key": "part_wings_2",
@@ -261,7 +261,7 @@
       "roblox_product_id": 3740577740,
       "approved_robux_price": 79,
       "skip_product_ids": [3740577743, 3740577749, 3740577755, 3740577759],
-      "enabled": true
+      "enabled": false
     },
     {
       "key": "part_wings_3",
@@ -271,7 +271,7 @@
       "roblox_product_id": 3740577764,
       "approved_robux_price": 129,
       "skip_product_ids": [3740577773, 3740577780, 3740577787, 3740577795, 3740577801, 3740577808, 3740577810, 3740577818, 3740577822],
-      "enabled": true
+      "enabled": false
     },
     {
       "key": "part_wings_4",
@@ -281,7 +281,7 @@
       "roblox_product_id": 3740577831,
       "approved_robux_price": 279,
       "skip_product_ids": [3740577840, 3740577848, 3740577860, 3740577870, 3740577873, 3740577880, 3740577888, 3740577894, 3740577900, 3740577906],
-      "enabled": true
+      "enabled": false
     },
     {
       "key": "part_wings_5",
@@ -291,7 +291,7 @@
       "roblox_product_id": 3740577908,
       "approved_robux_price": 449,
       "skip_product_ids": [3740577913, 3740577921, 3740577926, 3740577930, 3740577939, 3740577948, 3740577954, 3740577966, 3740577976, 3740577984],
-      "enabled": true
+      "enabled": false
     },
     {
       "key": "part_tail_1",
@@ -301,7 +301,7 @@
       "roblox_product_id": 3740577992,
       "approved_robux_price": 49,
       "skip_product_ids": [3740578001],
-      "enabled": true
+      "enabled": false
     },
     {
       "key": "part_tail_2",
@@ -311,7 +311,7 @@
       "roblox_product_id": 3740578004,
       "approved_robux_price": 79,
       "skip_product_ids": [3740578010, 3740578016, 3740578022, 3740578026],
-      "enabled": true
+      "enabled": false
     },
     {
       "key": "part_tail_3",
@@ -321,7 +321,7 @@
       "roblox_product_id": 3740578032,
       "approved_robux_price": 129,
       "skip_product_ids": [3740578035, 3740578044, 3740578051, 3740578058, 3740578066, 3740578075, 3740578089, 3740578097, 3740578100],
-      "enabled": true
+      "enabled": false
     },
     {
       "key": "part_tail_4",
@@ -331,7 +331,7 @@
       "roblox_product_id": 3740578108,
       "approved_robux_price": 279,
       "skip_product_ids": [3740578111, 3740578113, 3740578118, 3740578121, 3740578127, 3740578140, 3740578147, 3740578152, 3740578157, 3740578167],
-      "enabled": true
+      "enabled": false
     },
     {
       "key": "part_tail_5",
@@ -341,7 +341,7 @@
       "roblox_product_id": 3740578176,
       "approved_robux_price": 449,
       "skip_product_ids": [3740578180, 3740578186, 3740578194, 3740578196, 3740578207, 3740578213, 3740578217, 3740578226, 3740578235, 3740578242],
-      "enabled": true
+      "enabled": false
     },
     {
       "key": "part_crayon",
@@ -450,6 +450,22 @@
       "roblox_product_id": 3740578863,
       "approved_robux_price": 1999,
       "enabled": true
+    },
+    {
+      "key": "upgrade_token",
+      "kind": "developer_product",
+      "benefit": "upgrade_token",
+      "roblox_product_id": null,
+      "approved_robux_price": 49,
+      "enabled": false
+    },
+    {
+      "key": "unfold",
+      "kind": "developer_product",
+      "benefit": "unfold",
+      "roblox_product_id": null,
+      "approved_robux_price": 100,
+      "enabled": false
     },
     {
       "key": "starter_pack",

@@ -4,6 +4,7 @@ local Run=game:GetService("RunService")
 local Root=game.ReplicatedStorage.FlyFightPaper
 local Schema=require(Root.Shared.ProfileSchema)
 local Economy=require(Root.Shared.EconomyRules)
+local Upgrades=require(Root.Shared.PartUpgrades)
 local Looks=require(Root.Shared.LooksRules)
 local Emotes=require(Root.Shared.EmoteRules)
 local Missions=require(Root.Shared.Missions)
@@ -44,8 +45,11 @@ local function validReceiptGrant(grant)
  elseif grant.kind=="paidChest" then
   if type(grant.chest)~="string" or not Looks.chest(grant.chest) then return false end
   fields={kind=true,chest=true}
- elseif grant.kind=="starterPack" or grant.kind=="paperJar" or grant.kind=="giftSent" then
+ elseif grant.kind=="starterPack" or grant.kind=="paperJar" or grant.kind=="giftSent" or grant.kind=="upgradeToken" then
   fields={kind=true}
+ elseif grant.kind=="unfold" then
+  if grant.paid~=true then return false end
+  fields={kind=true,paid=true}
  elseif grant.kind=="matchDouble" then
   if not Commerce.isMatchDoubleKey(grant.key) then return false end
   fields={kind=true,key=true}
@@ -517,7 +521,34 @@ function Service:_effect(p,op,boostState,seed,playtimeClaim)
 	elseif op.kind=="partUnlock" then
 		if not self.catalog:get(op.catalogID) then return nil,"unknown_part" end
 		if p.ownership[op.catalogID]==true then result={type="PartAlreadyOwned"}
-		else p.ownership[op.catalogID]=true;result={type="PartUnlocked",catalogID=op.catalogID} end
+		else
+			p.ownership[op.catalogID]=true;result={type="PartUnlocked",catalogID=op.catalogID}
+			-- A plane part's receipt from before they were free: Mint, and any tokens on it come back.
+			if Upgrades.bought(p.ownership,self.catalog:get(op.catalogID)) then Upgrades.arrive(p.upgrades,op.catalogID) end
+		end
+	elseif op.kind=="upgradePart" then
+		local level=assert(Economy.levelForXP(p.xpMilli))
+		local why=Upgrades.refuses(p,self.catalog,level,op.part,op.way)
+		if why then return nil,why end
+		Upgrades.add(p.upgrades,op.part,op.way)
+		result={type="PartUpgraded",part=op.part,way=op.way,count=Upgrades.count(p.upgrades,op.part),tokens=Upgrades.tokens(p,self.catalog,level)}
+	elseif op.kind=="upgradeToken" then
+		local total=safeAdd(p.tokensBought,1)
+		if not total then return nil,"overflow" end
+		p.tokensBought=total
+		result={type="UpgradeTokenGranted"}
+	elseif op.kind=="unfold" then
+		if next(p.upgrades)==nil then
+			-- A paid one with nothing to take back (bought twice): the next one is free again, so it is never lost.
+			if not op.paid then return nil,"nothing_used" end
+			p.unfolds=0;result={type="UnfoldKept"}
+		else
+			local price=op.paid and 0 or Upgrades.unfoldPaper(p.unfolds)*Economy.MILLI
+			if p.paperMilli<price then return nil,"insufficient_paper" end
+			local before=Upgrades.tokens(p,self.catalog,assert(Economy.levelForXP(p.xpMilli)))
+			p.paperMilli-=price;p.upgrades={};p.unfolds+=1
+			result={type="Unfolded",paper=price/Economy.MILLI,back=Upgrades.tokens(p,self.catalog,assert(Economy.levelForXP(p.xpMilli)))-before}
+		end
 	elseif op.kind=="lookUnlock" then applied,err=Looks.grant(v,op.lookID,op.id)
 	elseif op.kind=="lookPurchase" then applied,err=Looks.buyWithPaper(v,op.lookID,op.id)
 	elseif op.kind=="emotePurchase" then return nil,"robux_only"
@@ -576,6 +607,12 @@ function Service:_effect(p,op,boostState,seed,playtimeClaim)
 		if applied then
 			p.prestige=applied.profile.prestige;p.presets=assert(Schema.copy(applied.profile.presets))
 			p.unlocksSeen=assert(Economy.levelForXP(applied.profile.xpMilli))
+			-- Upgrades start over; a plane part bought with Robux stays, Mint.
+			local kept=Upgrades.forever(p.receiptIds,p.ownership,self.catalog)
+			local after=assert(Schema.copy(applied.profile))
+			for id in kept do after.ownership[id]=true end
+			applied={profile=after,operation=applied.operation}
+			p.upgrades,p.tokensBought,p.unfolds=Upgrades.fresh(after.ownership,self.catalog),0,0
 		end
 	elseif op.kind=="purchasedPaper" then
 		local amount=op.wholePaper
@@ -652,10 +689,11 @@ function Service:_effect(p,op,boostState,seed,playtimeClaim)
 		result={type="ChestDelivered",chest=chest.id}
 	elseif op.kind=="starterPack" then
 		local pack=EconomyConfig.starter_pack
-		if not self.catalog:get(pack.part) then return nil,"unknown_part" end
+		local tokens=safeAdd(p.tokensBought,pack.tokens)
+		if not tokens then return nil,"overflow" end
 		local paid,rejected=Economy.addPurchasedPaper(v,pack.paper,op.id)
 		if not paid then return nil,rejected.code end
-		Schema.mergeEconomic(p,paid.profile);p.ownership[pack.part]=true;p.starterPack.bought=true
+		Schema.mergeEconomic(p,paid.profile);p.tokensBought=tokens;p.starterPack.bought=true
 		local delivered,err=self:_effect(p,{kind="paidChest",chest=pack.chest})
 		if not delivered then return nil,err end
 		local kept,why=keepBoost(p,"xp",pack.xp_seconds,op.id);if not kept then return nil,why end
@@ -855,7 +893,7 @@ function Service:_effect(p,op,boostState,seed,playtimeClaim)
 	if not result then return nil,"unsupported_operation" end
 	return assert(Schema.copy(result))
 end
-local allowed={bountySet=true,bountyBack=true,bountyAward=true,bountyClaim=true,bountySent=true,tally=true,seen=true,paidChest=true,receipt=true,streakSave=true,giftReceived=true,passGrant=true,dailyGift=true,playtimeAdd=true,playtimeBox=true,starterPack=true,paperJar=true,doubleLock=true,matchDouble=true,contribution=true,finalBonus=true,equipmentPurchase=true,prestige=true,preset=true,rangePreset=true,rangeSlot=true,settings=true,lessonDone=true,unlocksSeen=true,
+local allowed={bountySet=true,bountyBack=true,bountyAward=true,bountyClaim=true,bountySent=true,tally=true,seen=true,paidChest=true,receipt=true,streakSave=true,giftReceived=true,passGrant=true,dailyGift=true,playtimeAdd=true,playtimeBox=true,starterPack=true,paperJar=true,upgradePart=true,upgradeToken=true,unfold=true,doubleLock=true,matchDouble=true,contribution=true,finalBonus=true,equipmentPurchase=true,prestige=true,preset=true,rangePreset=true,rangeSlot=true,settings=true,lessonDone=true,unlocksSeen=true,
  qualification=true,purchasedPaper=true,boostIntent=true,useBoost=true,statistics=true,missionClaim=true,missionSwap=true,missionBank=true,devFinishMissions=true,devCapsule=true,refoldIntent=true,lookPurchase=true,lookWear=true,lookUnlock=true,openChest=true,
  emotePurchase=true,emoteWear=true,emoteUnlock=true,inviteJoin=true,inviteGift=true,inviteReward=true,groupReward=true,firstFoldGift=true,welcomeChest=true,crashChest=true,lessonGift=true,
  refoldDeliver=true,refoldCancel=true,refoldRetire=true,refoldRefund=true,refoldApplied=true}
@@ -890,7 +928,7 @@ function Service:apply(account,input,dayOffset)
  elseif (op.kind=="devFinishMissions" or op.kind=="devCapsule") and not self.mock then
   return outcome("error","studio_only")
  end
- local mockBuy=op.kind=="paidChest" or op.kind=="purchasedPaper" or op.kind=="boostIntent" or op.kind=="starterPack" or op.kind=="paperJar" or op.kind=="matchDouble" or op.kind=="emoteUnlock" or op.kind=="lookUnlock" or op.kind=="streakSave"
+ local mockBuy=op.kind=="paidChest" or op.kind=="purchasedPaper" or op.kind=="boostIntent" or op.kind=="starterPack" or op.kind=="paperJar" or op.kind=="matchDouble" or op.kind=="emoteUnlock" or op.kind=="lookUnlock" or op.kind=="streakSave" or op.kind=="upgradeToken" or op.kind=="unfold" and op.paid~=nil
  if (op.kind=="paidChest" or op.kind=="starterPack") and self.mock and s.chestPaperAllowed~=true then return outcome("error","chest_paper_unavailable") end
  if mockBuy and not self.mock then return outcome("error","studio_only") end
  if mockBuy and count(s.profile.Data.receiptIds)>=ServerConfig.schema.max_receipts then return outcome("error","receipt_cap") end
@@ -971,6 +1009,10 @@ function Service:apply(account,input,dayOffset)
   end
   for field in pairs(op) do if not fields[field] then return outcome("error","invalid_operation") end end
   if op.kind=="lookUnlock" and Looks.owns(s.profile.Data,op.lookID) then return outcome("error","owned") end -- Studio practice buy
+ elseif op.kind=="upgradePart" or op.kind=="upgradeToken" or op.kind=="unfold" then
+  local fields=if op.kind=="upgradePart" then {kind=true,id=true,part=true,way=true} elseif op.kind=="unfold" then {kind=true,id=true,paid=true} else {kind=true,id=true}
+  for key in pairs(op) do if not fields[key] then return outcome("error","invalid_operation") end end
+  if op.paid~=nil and op.paid~=true then return outcome("error","invalid_operation") end
  elseif op.kind=="useBoost" then
   for key in pairs(op) do if key~="kind" and key~="id" and key~="boost" then return outcome("error","invalid_operation") end end
   local resource=Commerce.boostOf(op.boost)

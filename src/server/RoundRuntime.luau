@@ -1911,7 +1911,7 @@ function Runtime:sendProfile(player)
    local ok,text=pcall(function() return game:GetService("HttpService"):JSONEncode(shown) end)
    if ok then player:SetAttribute("HangarGoals",text) end
   end
-  self.profileView:FireClient(player,{paper=math.floor(profile.paperMilli/1000),xp=math.floor(profile.xpMilli/1000),ownership=profile.ownership,looks=profile.looks,chests=profile.chests,dailyGift=profile.dailyGift,
+  self.profileView:FireClient(player,{paper=math.floor(profile.paperMilli/1000),xp=math.floor(profile.xpMilli/1000),ownership=profile.ownership,upgrades=profile.upgrades,tokensBought=profile.tokensBought,unfolds=profile.unfolds,looks=profile.looks,chests=profile.chests,dailyGift=profile.dailyGift,
    missions=live,chestPaperAllowed=self.profiles.service:chestPaperAllowed(e.account,player),
    presets=profile.presets,rangePresets=profile.rangePresets,settings=profile.settings,lessons=profile.lessons,unlocksSeen=profile.unlocksSeen,qualification=profile.qualification,statistics=profile.statistics,capsule=profile.capsule,boosts=boost.status=="ok" and boost.value.boosts or profile.boosts,keptBoosts=profile.keptBoosts,mock=self.profiles.mock,
    friends=profile.friends and {thanked=#profile.friends.rewarded,group=profile.friends.group} or nil,

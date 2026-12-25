@@ -189,6 +189,12 @@ return JSONTypes.map({
         ["share"] = 0.25,
     }),
     ["paper_per_point"] = 0.182,
+    ["part_upgrades"] = JSONTypes.map({
+        ["_comment"] = "docs/plan/PART-UPGRADES-PLAN.md (Alan 2026-12-25): one free upgrade token a level; the first Unfold is free, the next 500 Paper, then 500 more each time up to the most.",
+        ["per_part"] = 3,
+        ["unfold_paper_max"] = 5000,
+        ["unfold_paper_step"] = 500,
+    }),
     ["playtime"] = JSONTypes.map({
         ["_comment"] = "docs/plan/PLAYTIME-REWARDS-PLAN.md (Alan 2026-12-01): 16 stops every 4 minutes, the treasure at 64; the map starts over when the treasure is opened, or on a join after away_seconds away with no treasure waiting.",
         ["boost_covered_paper_per_hour"] = 2000,
@@ -363,7 +369,7 @@ return JSONTypes.map({
         ["chest"] = "paper",
         ["offer_seconds"] = 259200,
         ["paper"] = 1500,
-        ["part"] = "wings_1",
+        ["tokens"] = 1,
         ["xp_seconds"] = 3600,
     }),
     ["status"] = "initial tuning, not measured retention or demand",

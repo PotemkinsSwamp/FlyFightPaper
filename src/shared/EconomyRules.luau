@@ -257,6 +257,7 @@ function EconomyRules.validateEquipmentPurchase(profile, catalog, catalogID, ope
 	local level, levelError = EconomyRules.levelForXP(updated.xpMilli, config)
 	if not level then return failure("invalid_level_config", levelError and levelError.message or "profile XP cannot produce a valid level") end
 	if level < definition.min_level then return failure("level_locked", "item requires level " .. tostring(definition.min_level)) end
+	if definition.paper_price == 0 then return failure("free_item", "free gear is never bought") end
 	local priceMilli = safeMultiply(definition.paper_price, MILLI)
 	if not priceMilli then return failure("overflow", "Catalog price exceeds safe integer range") end
 	if updated.paperMilli < priceMilli then return failure("insufficient_paper", "profile Paper is below Catalog price") end
