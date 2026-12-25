@@ -23,4 +23,6 @@ new picture, no layer on top. The five steps tried: Crumpled, Wrinkled, Creased,
 would paint every part twice. Tape was dropped: a skin's picture would colour it, so it needs an extra piece.
 Alan then: "The crumpled is a little too strong. It shouldn't be ugly." So worn, never broken: the wrinkles stay on the surface,
 and the outline (nose, wingtips, edges) stays straight ([softer version](../../.planning/part-materials/crumpled-softer.png)).
+He said the softer version is fine, with four steps, so three upgrades a part: Crumpled, Creased, Crisp, Mint (Wrinkled dropped: too close to
+Crumpled on a skin).
 Triangles for a starter plane with a skin: 730 today, 1,984 crumpled, 792 mint. Not measured yet: a real old phone.
