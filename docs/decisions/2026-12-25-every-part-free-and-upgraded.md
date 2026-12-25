@@ -40,6 +40,7 @@ prices, the Paper steps and the name are still open. Compare: Blox Fruits sells 
 players who bought a part were told it is theirs [forever](2026-12-05-hangar-buy-row-and-skip-level-price.md).
 
 **Tokens come from levels or Robux only (Alan, 2026-12-25):** "You should not be able to buy tokens with paper", and one token costs
-49 Robux (he first said at least 80, then: one token is only one upgrade on one part, so "kind of cheap"). His edge case: with level limits, bought tokens carry a part past the limit and the next earned one then
+49 Robux (he first said at least 80, then: one token is only one upgrade on one part, so "kind of cheap").
+No cheap whole-plane pack: one upgrade should feel like not much, but a whole plane "should be expensive" added up (12 x 49 = 588). His edge case: with level limits, bought tokens carry a part past the limit and the next earned one then
 goes further ahead for free. Offered fix, not yet answered: no level limits, one kind of token, every upgrade about equally
 strong. Three upgrades a part, so 3 tokens a Mint part, 12 a Mint plane, 72 for all 24 parts; 49 come free by level 50.
