@@ -63,18 +63,20 @@ function Spec.run()
 		-- An Ace brakes at about 80 studs almost exactly, a veteran at 80-100 (Alan).
 		assert(80*(1+Config.bots.profiles.ace.trick_error)<=85 and math.abs(80*(1+Config.bots.profiles.experienced.trick_error)-100)<1e-9)
 	end)
-	test("a bot swerves from a player's plane like a person: some never, none before they react or while it is far off; better ones more",function()
-		local rookie=Config.bots.profiles.rookie
-		assert(Tactics.dodges(rookie,true,0.9,0.8,0.5),"saw it, had the time, it is close")
-		assert(not Tactics.dodges(rookie,false,5,0.8,0.5),"doesn't mind")
-		assert(not Tactics.dodges(rookie,true,0.5,0.8,0.5),"hasn't reacted yet")
-		assert(not Tactics.dodges(rookie,true,5,0.8,1.2),"still far off")
+	test("a player's plane coming at it: the bot with less health always breaks off early, about even its character decides, the stronger one mostly holds (Alan 2026-12-25)",function()
+		local bots=Config.bots
+		local rookie,bold,careful=bots.profiles.rookie,bots.personalities.aggressive.nerve,bots.personalities.cautious.nerve
+		local function holds(nerve,mine,theirs) local n=0;for i=0,99 do if Tactics.breakOff(bots,rookie,nerve,mine,theirs,i/100)==0 then n+=1 end end;return n end
+		assert(holds(bold,50,100)==0 and holds(careful,84,100)==0,"weaker: never holds")
+		assert(Tactics.breakOff(bots,rookie,bold,50,100,0)==bots.break_off_seconds and bots.break_off_seconds>bots.profiles.ace.dodge_ahead_seconds,"and earlier than any other swerve")
+		assert(holds(bold,100,100)==50 and holds(careful,100,100)<=10 and holds(bold,90,100)==holds(bold,100,90),"about even: character")
+		assert(holds(careful,100,50)>holds(careful,100,100) and holds(bold,100,50)>holds(bold,100,100) and holds(careful,100,50)<100,"stronger: mostly holds")
+		assert(bots.break_off_seconds<1.5,"BotService looks 1.5 s ahead")
+		for _,style in pairs(bots.personalities) do assert(style.nerve>0 and style.nerve<1) end
 		local previous
 		for _,tier in ipairs(ORDER) do
-			local p=Config.bots.profiles[tier]
-			assert(p.dodge_chance<1 and p.dodge_ahead_seconds<1.5,tier)
-			if previous then assert(p.dodge_chance>previous.dodge_chance and p.dodge_ahead_seconds>previous.dodge_ahead_seconds,tier) end
-			previous=p
+			local ahead=bots.profiles[tier].dodge_ahead_seconds
+			assert(not previous or ahead>previous,tier);previous=ahead
 		end
 	end)
 	return result

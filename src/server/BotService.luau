@@ -728,14 +728,15 @@ function Service:decide(p,b,now)
   if b.direct then b.route={b.goal} else b.route=self.routes:path(position,b.goal,p.body.CFrame.LookVector,cost) end
  end
 end
--- A player's plane it sees is on a course to hit this bot in `t` seconds: does it swerve (Tactics.dodges)? One approach
+-- A player's plane it sees is on a course to hit this bot in `t` seconds: does it swerve? By both planes' health
+-- and its own character (Tactics.breakOff), and only once it has had time to react, as a person needs. One approach
 -- lasts until the course has been clear for 1.5 s; the next is rolled anew.
 function Service:dodges(p,b,other,t,now)
  b.coming=b.coming or {}
  local c=b.coming[other.id]
- if not c or now-c.last>1.5 then c={since=now,willing=b.random:NextNumber()<b.profile.dodge_chance};b.coming[other.id]=c end
+ if not c or now-c.last>1.5 then c={since=now,roll=b.random:NextNumber()};b.coming[other.id]=c end
  c.last=now
- return Tactics.dodges(b.profile,c.willing,now-c.since,b.reaction,t)
+ return now-c.since>=b.reaction and t<=Tactics.breakOff(Config.bots,b.profile,b.style.nerve,p.model:GetAttribute("Health"),other.model:GetAttribute("Health"),c.roll)
 end
 function Service:steer(p,b,dt,now)
  local position=p.body.Position

@@ -39,11 +39,14 @@ function Tactics.shouldSteal(current, candidate, smart)
 	return candidate < current
 end
 
--- A player's plane on a course to hit this bot: does it swerve, as a person would (Alan 2026-12-22: "a person would not be
--- this good at it")? Not every pilot minds (`willing`, rolled once an approach from dodge_chance), it takes the pilot's own
--- `reaction` after seeing it, and nobody swerves for a plane still far off (`t`: seconds until they would touch).
-function Tactics.dodges(profile, willing, seenFor, reaction, t)
-	return willing and seenFor >= reaction and t <= profile.dodge_ahead_seconds
+-- A player's plane on a course to hit this bot: how many seconds before they touch does it swerve (0: it holds its line)?
+-- The plane with less health folds in a ram, so it decides by that (Alan 2026-12-25): the weaker one always breaks off,
+-- early; about even, its character decides (`nerve`, the chance to hold); the stronger one mostly holds. roll: 0 to 1,
+-- one an approach. bots: config bots.
+function Tactics.breakOff(bots, profile, nerve, mine, theirs, roll)
+	if mine < theirs * (1 - bots.ram_even_share) then return bots.break_off_seconds end
+	local hold = theirs < mine * (1 - bots.ram_even_share) and (1 + nerve) / 2 or nerve
+	return roll < hold and 0 or profile.dodge_ahead_seconds
 end
 
 -- Shot at: what a bot does about it (Alan 2026-12-12: good bots fight back; "run only when losing"). healthShare =

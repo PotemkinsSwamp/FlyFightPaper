@@ -379,6 +379,7 @@ return JSONTypes.map({
             ["takedowns"] = 15,
         }),
         ["beginner_comment"] = "Beginner rooms (Alan 2026-12-22, docs/plan/BEGINNER-WINS-PLAN.md; shared/BeginnerRules). Out after `matches` with `takedowns`, or after most_matches. rows, by a player's own lifetime takedowns (`below`): hits = their hits on bots count this many times; turn = the share of its turning a bot keeps while they chase it (within chased_studs, no more than chased_deg off their nose; a bot turning from a wall keeps all of it); dodge = how often a bot they shoot at dodges or runs (else it flies on); aim_error = how many times further a bot's aim wanders when it shoots at them; hurt = the share of its damage a bot does to them.",
+        ["break_off_seconds"] = 1.3,
         ["early_graduation_enabled"] = false,
         ["fight_comment"] = "Bots fight back (Alan 2026-12-12: 'if you attack them, they just run away ... there's no difference between the ace and the rookie'): fight_back = how often a bot that is shot at turns on its attacker and makes it its target for one hunt (Ace 90%, Veteran 75%, Regular 40%, Rookie 15%), rolled once per attacker like town_dive_chance; the shots tell it where from, as the red marker tells a player. run_below_health = a bot makes a street run (town_dive_chance) only with less than this share of its health left; above it, it fights or dodges.",
         ["hard_placement_cap"] = false,
@@ -392,6 +393,7 @@ return JSONTypes.map({
             ["aggressive"] = JSONTypes.map({
                 ["crowd_penalty_factor"] = 0.5,
                 ["evade_cooldown_factor"] = 1.5,
+                ["nerve"] = 0.5,
                 ["objective_bonus"] = -0.15,
                 ["pursuit_factor"] = 1.5,
                 ["repair_at_fraction"] = 0.2,
@@ -400,6 +402,7 @@ return JSONTypes.map({
             ["cautious"] = JSONTypes.map({
                 ["crowd_penalty_factor"] = 1.5,
                 ["evade_cooldown_factor"] = 0.7,
+                ["nerve"] = 0.05,
                 ["objective_bonus"] = 0,
                 ["pursuit_factor"] = 0.8,
                 ["repair_at_fraction"] = 0.5,
@@ -408,6 +411,7 @@ return JSONTypes.map({
             ["objective"] = JSONTypes.map({
                 ["crowd_penalty_factor"] = 1.0,
                 ["evade_cooldown_factor"] = 1.0,
+                ["nerve"] = 0.2,
                 ["objective_bonus"] = 0.25,
                 ["pursuit_factor"] = 1.0,
                 ["repair_at_fraction"] = 0.35,
@@ -416,6 +420,7 @@ return JSONTypes.map({
             ["opportunist"] = JSONTypes.map({
                 ["crowd_penalty_factor"] = -0.3,
                 ["evade_cooldown_factor"] = 1.0,
+                ["nerve"] = 0.2,
                 ["objective_bonus"] = 0,
                 ["pursuit_factor"] = 1.0,
                 ["repair_at_fraction"] = 0.35,
@@ -429,7 +434,6 @@ return JSONTypes.map({
                     [2] = 0.7,
                 }),
                 ["dodge_ahead_seconds"] = 1.0,
-                ["dodge_chance"] = 0.8,
                 ["duct_follow_chance"] = 0.9,
                 ["eraser_break"] = 0.85,
                 ["eraser_break_late_seconds"] = JSONTypes.array({
@@ -489,7 +493,6 @@ return JSONTypes.map({
                     [2] = 2.0,
                 }),
                 ["dodge_ahead_seconds"] = 0.85,
-                ["dodge_chance"] = 0.6,
                 ["duct_follow_chance"] = 0.6,
                 ["eraser_break"] = 0.75,
                 ["eraser_break_late_seconds"] = JSONTypes.array({
@@ -549,7 +552,6 @@ return JSONTypes.map({
                     [2] = 3,
                 }),
                 ["dodge_ahead_seconds"] = 0.7,
-                ["dodge_chance"] = 0.4,
                 ["duct_follow_chance"] = 0,
                 ["eraser_break"] = 0.55,
                 ["eraser_break_late_seconds"] = JSONTypes.array({
@@ -608,7 +610,6 @@ return JSONTypes.map({
                     [2] = 10,
                 }),
                 ["dodge_ahead_seconds"] = 0.6,
-                ["dodge_chance"] = 0.2,
                 ["duct_follow_chance"] = 0,
                 ["eraser_break"] = 0.35,
                 ["eraser_break_late_seconds"] = JSONTypes.array({
@@ -673,6 +674,8 @@ return JSONTypes.map({
             [2] = "waggle",
             [3] = "split_s",
         }),
+        ["ram_comment"] = "A player's plane on a course to hit a bot (Alan 2026-12-25, docs/systems/bots.md): the plane with less health folds, so the bot with less breaks off, always, break_off_seconds before they would touch; within ram_even_share of each other its personality's nerve is the chance it holds its line (low: an even ram folds both); the one with more holds it halfway between nerve and always. When holding fails it swerves dodge_ahead_seconds before. Every bot needs its reaction_seconds first.",
+        ["ram_even_share"] = 0.15,
         ["ram_health_ratio"] = JSONTypes.map({
             ["ace"] = 1.05,
             ["experienced"] = 1.05,

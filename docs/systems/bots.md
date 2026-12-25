@@ -4,11 +4,26 @@
 Computer pilots fill empty seats so a match always has up to 12 planes. They fly with the same controls and limits as you, can't see behind them, and come in skill levels (rookie, regular, veteran) with separate personalities and quirks. They never wear an "AI" label. New players face rookies until they graduate.
 
 ## Where it stands (2026-11-08)
+**Bots decide by their health whether to ram (built 2026-12-25 on Alan's yes, not published; [decision](../decisions/2026-12-25-bots-ram-by-their-health.md)).** Before, only 1 rookie in 5 minded a
+player's plane coming at it, whatever its health. Now, once it sees you and has had its `reaction_seconds` (`BotService:dodges`,
+`Tactics.breakOff`; numbers `ram_even_share`, `break_off_seconds`, `personalities.*.nerve`):
+- **It has less health** (over 15% less): it always turns away, and earlier (1.3 s before you would touch). It is the one that would fold.
+- **About even:** its character decides. Bold holds its line half the time, careful 1 in 20, the others 1 in 5: an even ram folds both.
+- **It has more:** it mostly holds its line (bold 3 in 4, careful about half).
+How often they met, old rule then new, flying straight at a bot that is chasing you (`.planning/ram-probe/standing.py`, about 50 tries each):
+
+| | weaker bot | about even | stronger bot |
+|---|---|---|---|
+| Rookies | 34 of 51, **0 of 51** | 35 of 51, **5 of 51** | 32 of 51, **24 of 50** |
+| Best bots | 10 of 45, **0 of 45** | 10 of 45, **12 of 45** | 20 of 45, **28 of 45** |
+
+Ramming one on purpose works about as often as before (rookies 47 of 152, then 51 of 151; best bots 28 of 132, then 36 of 132). A first
+try with more nerve made the best bots take the player down with them at even health (5 of 40, then 16 of 40), so the nerve was lowered. Two bots still always swerve
+from each other, and the rammer quirk (`ram_health_ratio`) is as it was.
 **Ramming a bot is hard, and why is not settled (2026-12-22).** Alan: "these are rookie bots and they're dodging literally every
 single time ... a person would not be this good at it". Every bot of any skill did know where every plane would be 1.5 s on, behind
 it and through walls, and swerved at once. With the new ramming on ([damage and deaths](damage-and-deaths.md)), it now swerves
-from a player's plane only if it sees it, after its own `reaction_seconds`, by `dodge_chance` (rookie 0.2 to ace 0.8) and no sooner than
-`dodge_ahead_seconds` (`BotService:dodges`, `Tactics.dodges`). **Measured, that is not the main reason:** rammers with a person's quarter-second
+from a player's plane only if it sees it, after its own `reaction_seconds` and no sooner than `dodge_ahead_seconds` (how often: the rule above). **Measured, that is not the main reason:** rammers with a person's quarter-second
 reaction, at rookies, hit 23 of 83 tries with it, 15 of 79 with the old dodge and 18 of 76 when bots never dodged. Nor is it thin
 planes: 8 studs of slack takes 25% to 32%. They miss wide, because a bot flies as fast as the player and keeps turning. Bots flying
 straight and at 65% speed: 40 of 73 (`.planning/ram-probe/dodge.py`; its rammers are scripted, not people). **To practise:** Dev > Bots >
