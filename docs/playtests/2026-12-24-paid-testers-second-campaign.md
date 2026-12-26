@@ -54,6 +54,17 @@ The page shows only the newest 50 answers a question, so 43 of the second campai
 - **Going down is still mostly crashing:** 2,677 of 3,890 times people went down since 2026-12-25 (69%); ceiling 336 and floor 272 lead.
 - **Alan's view:** aiming is practically free already, the course can't be forced on anybody, and real players can't be conjured up; those complaints don't lead to work.
 
+### All 12 answered (read 2026-12-26, 15:50)
+In our words. One or two people a line, so clues, not proof.
+- **The arrows: both who were asked said no.** One finds them confusing, one no help. The second also says the buildings hide the enemies and flew at 13 frames a second. Speaks for rows 23 and 24 of the [backlog](../plan/BETA-ROADMAP.md).
+- **"New planes" is a thing they look for and don't find.** One opened the Hangar and Customize and saw no new planes; another's complicated menu was building the plane. With the four from before, at least 5 of 11 menu complaints are about the plane itself. Our six ready-made planes stand behind a tab called "Presets".
+- **The controls get better after a few minutes:** two say so, one because the game explained them in flight.
+- **Turning right also takes the nose down (phone, version 2509): not explained.** The old camera did that by its nature (worked out: a 30 degree climb is level after a quarter turn); today's holds the height to about 1 degree at 60 frames a second and 5 at 10. Left to look at: Crazy Camera Flight on, or the aim guide's pull.
+- **The "stuck at the top" is one place in the ceiling where the plane shakes** (phone, 2509). Most likely a vent and its grille; not reproduced.
+- **The black plane:** at the first join the small details of the wings were there and the rest of the plane was not. So the plane's own pieces were late or missing, not painted black. Same report as [the first campaign's](2026-12-24-paid-testers.md); not reproduced.
+- **The joystick (phone):** it appears where the thumb lands, so it moves about, and the finger covers the view. **Looking around (phone):** a drag on the right steers too, so there is no way to look about without turning. One person each.
+- **The nose dot (PC, 36 frames a second):** it trails behind the aim circle; they would rather it stood still. That is the plane's own turning, which Alan keeps as it is.
+
 ### Is it the language? (Alan's question, 2026-12-26)
 - **About a third of the second campaign's testers wrote in another language:** 72 of 193 (a few of those are English with the spelling mended).
 - **It doesn't go with the controls complaint:** 21% of those who wrote in English tapped "controls" (25 of 121) and 21% of the others (15 of 72). On PC 8 of 32 and 5 of 16; in the first campaign 12 of 101 and 2 of 29. Somebody who writes in English may still read it badly, so this doesn't rule it out.
