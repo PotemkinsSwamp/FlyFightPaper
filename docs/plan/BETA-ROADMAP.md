@@ -148,6 +148,15 @@ plane, or a slow frame rate or high ping). Settled: no BOT tag, voice chat on
 beta's numbers, the content is enough for the beta ([decision](../decisions/2026-12-12-before-the-beta-rulings.md)).
 
 ### The open list, least effort first (agreed 2026-12-23)
+**What gets built first now (Alan, 2026-12-26: "Yes, that order"), before the other open rows below.** It starts where new players quit most ([numbers](../playtests/2026-12-24-paid-testers-second-campaign.md#when-do-new-players-leave-alans-question-2026-12-26)):
+1. **Going down:** the payout (row 39) and the moving Launch button (row 36), one screen, built together.
+2. **Help near walls** (row 25).
+3. **The hand that shows steering and shooting** (row 36).
+4. **Closing the report card** (row 38).
+5. **The break in your Hangar,** beginner rooms first (row 37).
+
+Then the rest of row 36: pictures on the buttons and bars, the little ladder, the first desk, the Crash Course.
+
 Alan: "order the backlog in a way that we do things that make sense from least effort to greatest ... get this all done tonight and publish it". **His yes to the list and tonight's cut: "Yes, that list".** **Who builds it:** the main session, once its frame-rate work is done (Alan, same night). If time runs short, row 5 goes before row 7. Sizes are Claude's own building and checking, judged by how long
 the last ones took (the beginner bots 40 minutes, his three notes of 2026-12-22 about 25, the first phone aim guide an hour and then five rounds with him). His looks come on top.
 
