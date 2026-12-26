@@ -55,6 +55,7 @@ end
 -- Returns the number's label.
 local SQ_W, SQ_H = 340, 145
 local PAPER_STAT = { "paper", 27, 540, "stat1", UIAssets.shop.iconPaperSmall, 118, 626 / 476, "Paper" }
+local TOKEN_STAT = { "tokens", 27, 540, "stat2", "", 106, 1, "Tokens" }
 local function statSquare(card, sx, sy, plate, icon, iw, shape, label, phoneLabel, alone)
 	piece(card, plate, sx, sy, 376, SQ_H + 2 * PAD, true)
 	local ih = iw / shape
@@ -72,7 +73,7 @@ end
 -- The Paper square on its own, for other screens (Customize's top right, Alan 2026-12-14: spot A), `w` wide with its top
 -- left at (0, 0) of `holder`: laid on a second torn paper, bigger, blue and a little turned, each with a soft shadow
 -- (Alan 2026-12-15: no pin, no tape, "just put another piece of paper under it and apply layering effects").
--- Returns set(amount).
+-- Returns set(amount). tokens: the same square for your upgrade tokens.
 local UNDER = GiftLayout.pieces.torn8 -- a whole torn plate from the Gift Calendar's sheet
 local UNDER_TINT = Color3.fromRGB(96, 176, 255) -- (over its cream: the profile card's sky blue)
 local function softShadow(image, depth) -- three faint copies stepping out, so the edge is soft (as DailyGiftScreen's)
@@ -85,7 +86,7 @@ local function softShadow(image, depth) -- three faint copies stepping out, so t
 	image.ZIndex += 1
 end
 ProfileCard.PAPER_SHAPE = SQ_W / SQ_H
-function ProfileCard.paperSquare(holder, w)
+function ProfileCard.paperSquare(holder, w, tokens)
 	local square = Instance.new("Frame")
 	square.Name, square.BackgroundTransparency, square.Size, square.Parent = "PaperSquare", 1, UDim2.fromOffset(P(SQ_W), P(SQ_H)), holder
 	local grow = Instance.new("UIScale")
@@ -98,9 +99,13 @@ function ProfileCard.paperSquare(holder, w)
 	softShadow(under, 5)
 	local top = Instance.new("Frame")
 	top.Name, top.BackgroundTransparency, top.Size, top.ZIndex, top.Parent = "Top", 1, UDim2.fromScale(1, 1), 3, square
-	local plate, icon, iw, shape, label = table.unpack(PAPER_STAT, 4)
+	local plate, icon, iw, shape, label = table.unpack(tokens and TOKEN_STAT or PAPER_STAT, 4)
 	local number = statSquare(top, 0, 0, plate, icon, iw, shape, label, nil, true)
-	return function(amount) number.Text = tostring(amount) end
+	if tokens then require(script.Parent.TokenBadge).fill(top.Icon) end
+	return function(amount)
+		number.Text = PaperUI.commas(amount)
+		if tokens then top.Label.Text = amount == 1 and "Token" or "Tokens" end
+	end
 end
 -- A name cut out of cream paper round its letters (no plate): the letters' thick cream outline, a cream band filling
 -- the dips between them (running on to the left behind a badge by reachLeft), a darker rim, a soft shadow, ink letters

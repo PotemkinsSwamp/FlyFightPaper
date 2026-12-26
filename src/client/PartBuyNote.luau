@@ -112,4 +112,40 @@ function PartBuyNote.short(part, have, getPaper, buy)
 	shown()
 end
 
+-- No token left for the upgrade you picked: one for Robux, used on it at once. adds: "+3 Speed"; to: the condition it reaches.
+function PartBuyNote.token(name, way, adds, to, price, buy)
+	local warnY = TOP + 2 * (SLIP + GAP) - GAP + 26
+	local buttonY = warnY + 2 * LINE + 18
+	sheetFor(buttonY + 104 + 72, "1 upgrade token")
+	slip(1, string.format("%s: %s, %s", name, way, adds))
+	slip(2, string.format("It becomes %s.", to))
+	local words = PaperUI.words(note, "Prestige", "You also get one free every level.\nUpgrades start over when you prestige.", SIDE, warnY, W - 2 * SIDE, 2 * LINE, 54)
+	words.TextXAlignment, words.TextWrapped = Enum.TextXAlignment.Center, true
+	PaperUI.robuxButton(note, "Buy", 290, buttonY, 480, 104, "Buy", PaperUI.commas(price), 52, function() close(); buy() end)
+	PaperUI.button(note, "Cancel", Assets.mainmenu.strip.red, "Cancel", 810, buttonY, 300, 104, 1, close, 52)
+	shown()
+end
+
+-- Unfold: every upgrade taken back (Alan 2026-12-25). back: the tokens you get; paper: its price now (0 = free, the first
+-- time); next: the price after it; have: your Paper; go(nil) pays with Paper, go("robux") opens Roblox's box; getPaper(): the shop.
+function PartBuyNote.unfold(back, paper, next, have, robux, go, getPaper)
+	local short = paper > have
+	local third = paper == 0 and string.format("This one is free. The next costs %s Paper.", PaperUI.commas(next)) or short and string.format("You need %s more Paper.", PaperUI.commas(paper - have)) or nil
+	local top = TOP + (third and 3 or 2) * (SLIP + GAP) + 26
+	sheetFor(top + 104 + 72, "Unfold everything?")
+	slip(1, "Every part goes back to Crumpled.")
+	slip(2, string.format("You get %s back.", back == 1 and "1 token" or back .. " tokens"))
+	if third then slip(3, third, short and RED or nil) end
+	if paper == 0 then
+		PaperUI.button(note, "Unfold", Assets.mainmenu.strip.green, "Unfold, free", 270, top, 480, 104, -1, function() close(); go(nil) end, 52)
+		PaperUI.button(note, "Cancel", Assets.mainmenu.strip.red, "Cancel", 830, top, 300, 104, 1, close, 52)
+	else
+		PaperUI.button(note, "Paper", Assets.mainmenu.strip.yellow, short and "Get Paper" or PaperUI.commas(paper) .. " Paper", 230, top, 440, 104, -1,
+			function() close(); if short then getPaper() else go(nil) end end, 52)
+		PaperUI.robuxButton(note, "Robux", 730, top, 440, 104, "or", PaperUI.commas(robux), 52, function() close(); go("robux") end)
+		PaperUI.button(note, "Close", Assets.mainmenu.boxRed, "X", W - 130, 40, 72, 72, 2, close, 44)
+	end
+	shown()
+end
+
 return PartBuyNote

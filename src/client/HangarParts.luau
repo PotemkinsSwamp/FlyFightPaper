@@ -9,10 +9,13 @@ local CombatRules = require(Root.Shared.CombatRules)
 local Looks = require(Root.Shared.LooksRules)
 local Prices = require(Root.Shared.RobuxPrices) -- Roblox's price for this player
 local Capsule = require(Root.Shared.Capsule)
+local Upgrades = require(Root.Shared.PartUpgrades)
+local QuickBuild = require(Root.Shared.QuickBuild)
 local Deals = require(script.Parent.Deals)
 local PaperUI = require(script.Parent.PaperUI)
 local PlaneLooks = require(script.Parent.PlaneLooks)
 local PartBuyNote = require(script.Parent.PartBuyNote)
+local Audio = require(script.Parent.Audio)
 local Chests = require(script.Parent.HangarChests)
 local Opening = require(script.Parent.ChestOpening)
 local Parts = {}
@@ -27,6 +30,8 @@ local UNDO_MAX = 30
 local player = Players.LocalPlayer
 
 local function isLook(tab) return tab == "skin" or tab == "trail" end
+-- Your real level counts your tokens (the Dev menu's "every part" opens guns, not tokens): the server counts the same.
+local function tokensOf(ctx) return Upgrades.tokens(ctx.profile, ctx.catalog, player:GetAttribute("Level") or 1) end
 local function owned(ctx, id) return ctx.profile.looks ~= nil and ctx.profile.looks.owned[id] == true end
 -- A Secret skin you don't own shows nothing of itself: no name, a crayon drawing for its picture, its goals to do.
 local function hidden(ctx, item) return item.tier == "secret" and not owned(ctx, item.id) end
@@ -113,7 +118,7 @@ local function wear(ctx, kind, id)
 end
 local function drop(ctx) -- whatever was being tried on or asked about
 	local state = ctx.state
-	state.trying, state.tryLook, state.swap, state.said, state.wanted = nil, nil, nil, nil, nil
+	state.trying, state.tryLook, state.swap, state.said, state.calm, state.wanted, state.upgradesBefore, state.quick = nil, nil, nil, nil, nil, nil, nil, nil
 	player:SetAttribute("MenuMessage", nil)
 end
 local function put(ctx, tab, id)
@@ -142,6 +147,32 @@ function Parts.undo(ctx)
 	if not ctx.same(was.loadout, ctx.builder.candidate) and ctx.builder:setCandidate(was.loadout) then ctx.commit() end
 	for _, kind in { "skin", "trail" } do if was[kind] ~= Parts.worn(ctx, kind) then wear(ctx, kind, was[kind]) end end
 	ctx.render()
+end
+-- Speed, Health, Handling or All-round: the best plane of that kind from your parts as they are now, guns kept. Undo works.
+function Parts.quick(ctx, kind)
+	drop(ctx)
+	if change(ctx, function(builder) return builder:setCandidate(QuickBuild.best(builder, kind)) end) and ctx.state.before
+		and not ctx.same(ctx.state.before, ctx.builder.candidate) then
+		ctx.state.said = "Quick build: " .. kind .. ". Undo takes it back."
+	else ctx.state.said = "This is your best " .. kind .. " plane already." end
+	ctx.state.calm = true
+	ctx.render()
+end
+-- The token plate, tapped: to the first part on the plane that can still be upgraded.
+function Parts.toUpgrade(ctx)
+	for _, slot in { "body", "nose", "wings", "tail" } do
+		if Upgrades.count(ctx.profile.upgrades, ctx.builder.candidate[slot]) < Upgrades.PER_PART then Parts.turnTo(ctx, slot); return end
+	end
+	Parts.turnTo(ctx, "body")
+end
+function Parts.tokens(ctx) return tokensOf(ctx), Upgrades.used(ctx.profile, ctx.catalog) end
+-- Every upgrade back: asked first, with what it costs and how many tokens come back.
+function Parts.unfold(ctx)
+	local _, used = Parts.tokens(ctx)
+	PartBuyNote.unfold(used, Upgrades.unfoldPaper(ctx.profile.unfolds), Upgrades.unfoldPaper(ctx.profile.unfolds + 1), player:GetAttribute("Paper") or 0, Prices.robux("unfold"), function(how)
+		drop(ctx)
+		ctx.api.action:FireServer("unfold", how)
+	end, function() if ctx.api.shop then ctx.api.shop() end end)
 end
 function Parts.turnTo(ctx, tab)
 	if tab == ctx.state.slot then return end
@@ -243,7 +274,7 @@ local function partCards(ctx, tab, list, from, marks)
 				end
 			end
 		elseif tab == "boost" then card.line = string.format("+%d%% speed, %d seconds", math.round((part.speed_factor - 1) * 100), part.boost_seconds)
-		elseif tab == "body" and not (ctx.phone and locked) then card.line = "Carries " .. part.capacity end
+		else card.condition, card.upgrades = Upgrades.condition(ctx.profile.upgrades, part.id), Upgrades.count(ctx.profile.upgrades, part.id) end
 		if not mine and not locked and tab ~= "boost" then card.line = commas(part.paper_price) .. " Paper" end
 		cards[i], hang[i] = card, { kind = tab, id = part.id }
 	end
@@ -270,6 +301,54 @@ local function lookCards(ctx, tab, list, from)
 	return cards, hang
 end
 
+-- What one more upgrade of the part on the plane adds to this plane, as the clipboard shows it ("+2 Speed, +2 Turning").
+local function gain(ctx, part, way)
+	local now = ctx.profile.upgrades
+	local more = table.clone(now)
+	Upgrades.add(more, part.id, way)
+	local by, words = {}, {}
+	for _, row in ctx.rows(ctx.draft, ctx.draft, now, more) do by[row.name] = row.change end
+	if by.Climb and by.Swerve then by.Turning, by.Climb, by.Swerve = math.min(by.Climb, by.Swerve), nil, nil end
+	for _, name in { "Health", "Speed", "Turning", "Climb", "Swerve", "Lift" } do
+		if by[name] then table.insert(words, string.format("%+d %s", by[name], name)) end
+	end
+	return #words > 0 and table.concat(words, ", ") or nil
+end
+-- The part on the plane: what it is, what it becomes next, and its upgrades to pick from.
+local function upgradeFoot(ctx, tab)
+	local state, mine = ctx.state, ctx.profile
+	local part = ctx.catalog:get(ctx.draft[tab])
+	local small = tab == "body" and spotWords(part) .. " Carries " .. part.capacity .. "." or part.description
+	local n = Upgrades.count(mine.upgrades, part.id)
+	if n >= Upgrades.PER_PART then return { text = part.name, small = small }, { { text = "Mint", gain = "Fully upgraded", tone = "grey" } }, {} end -- (a plate where the buttons were: the cards stay put)
+	local bought, tokens = Upgrades.bought(mine.ownership, part), tokensOf(ctx)
+	local to = Upgrades.CONDITIONS[n + 2]
+	local pay = not bought and tokens < 1
+	if bought then small = "You bought this part, so its upgrades are free."
+	elseif pay then small = "No tokens left. You get one every level." end
+	local actions, acts = {}, {}
+	for way, name in Upgrades.ways(part) do
+		local adds = gain(ctx, part, way)
+		if not adds then actions[way] = { text = name, gain = "Top speed reached", tone = "grey" }; continue end
+		local price = Prices.robux("upgrade_token")
+		actions[way] = { text = name, gain = adds, tone = "green", token = not bought and not pay, robux = pay and price or nil }
+		local function send(action)
+			drop(ctx)
+			state.before, state.upgradesBefore = ctx.clone(ctx.draft), table.clone(mine.upgrades)
+			ctx.api.action:FireServer(action, { part = part.id, way = way })
+		end
+		acts[way] = function()
+			-- One press, one token: the next waits for the server's answer to this one, and a fast second tap does nothing
+			-- (it opened the Robux note the moment the last token was used, seen in Play 2026-12-25).
+			local sent = state.upgrading
+			if sent and os.clock() - sent.at < (sent.part == part.id and sent.n == n and 3 or 1) then return end
+			if pay then PartBuyNote.token(part.name, name, adds, to, price, function() send("buyUpgrade") end); return end
+			state.upgrading = { part = part.id, n = n, at = os.clock() }
+			send("upgradePart")
+		end
+	end
+	return { text = part.name .. ": next is " .. to, small = small }, actions, acts
+end
 -- What the slip at the bottom says and the buttons under it. do_ = what each button does, in order.
 local function partFoot(ctx, tab)
 	local state = ctx.state
@@ -332,9 +411,8 @@ local function partFoot(ctx, tab)
 		return { text = boost.description }, { { text = "Take off", tone = "red" } }, { function()
 			drop(ctx); change(ctx, function(builder) return builder:selectUtility(nil) end); ctx.render()
 		end }
-	elseif tab == "body" then return { text = spotWords(ctx.catalog:get(ctx.draft.body)) }, {}, {} end
-	local text = ctx.catalog:get(ctx.draft[tab]).description
-	return text and { text = text }, {}, {}
+	end
+	return upgradeFoot(ctx, tab)
 end
 local function lookFoot(ctx, tab)
 	local state = ctx.state
@@ -367,6 +445,10 @@ end
 function Parts.describe(ctx)
 	arrived(ctx)
 	local state = ctx.state
+	local made = 0
+	for id in ctx.profile.upgrades do made += Upgrades.count(ctx.profile.upgrades, id) end
+	if state.made and made ~= state.made then Audio.play(made > state.made and "reactFold" or "rustle") end -- (a sheet folded; every sheet opened)
+	state.made = made
 	if state.trying and ctx.owned(state.trying) then state.trying = nil end -- (yours by now: tap it to put it on)
 	if state.tryLook and owned(ctx, state.tryLook.id) then state.tryLook = nil end
 	local tab = state.slot
@@ -386,8 +468,10 @@ function Parts.describe(ctx)
 	local about, actions, acts = (isLook(tab) and lookFoot or partFoot)(ctx, tab)
 	-- The server's own words (a buy refused, a save refused) come first; its "Saved." is what tapping already showed.
 	local reply = player:GetAttribute("MenuMessage")
-	if reply and (reply:find("^Saved") or reply:find(" picked") or reply == "") then reply = nil end
-	if reply or state.said then about = { text = reply or state.said, warn = true } end
+	if reply and (reply:find("^Saved") or reply:find(" picked") or reply:find(" is %a+ now%.$") or reply == "") then reply = nil end
+	local good = reply and (reply:find("^Every part is Crumpled") or reply:find("^Your upgrade token")) ~= nil
+	-- (on an upgrade page the part's own line stays under it, so the cards above don't move)
+	if reply or state.said then about = { text = reply or state.said, small = actions[1] and actions[1].gain and about and about.text or nil, warn = not good and not (state.calm and not reply) } end
 	local armed = false
 	for _, gun in ctx.draft.weapon_mounts do armed = armed or gun ~= false end
 	if not armed and not about and tab ~= "weapons" then about = { text = "No guns on this plane.", small = "Tap Guns to put one on.", warn = true } end
@@ -404,7 +488,7 @@ function Parts.describe(ctx)
 				or { tier = tab == "skin" and "No skin" or "No trail", tone = "common", name = tab == "skin" and "Plain paper" or "Clear sky", line = "Looks only. Your stats stay the same." }
 		end
 	else
-		clip.rows = ctx.rows(shown, state.trying and ctx.draft or state.before)
+		clip.rows = ctx.rows(shown, state.trying and ctx.draft or state.before, state.upgradesBefore)
 	end
 	local tabs = Parts.TABS
 	if ctx.classes then tabs = { Parts.TABS[7], Parts.TABS[8] } end

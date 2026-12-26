@@ -116,7 +116,8 @@ On its own branch, so the public game can still get fixes meanwhile. Each step w
 1. **Rules and saving** (built 2026-12-25)**:** the table above, tokens, Unfold, old buyers. With tests, and a copy of real-shaped old saves brought forward.
 2. **Flying** (built 2026-12-25, not yet seen in Studio)**:** upgrades change the real plane; bots stay plain. Simulator with the built numbers
    (`py -3.11 .planning/part-upgrades/built_check.py`): Mint 54.6 of 100 against none, 53 against one upgrade a part. Bot matches still to run.
-3. **Customize board, Unfold, Quick build,** with today's looks.
+3. **Customize board, Unfold, Quick build** (built and played in Studio 2026-12-25: [picture and game](../../.planning/part-upgrades/customize-picture-vs-game.jpg),
+   [phone](../../.planning/part-upgrades/customize-phone.jpg))**,** with today's looks. The pit stop's Customize is the same board.
 4. **Shop, level-up, pit stop, starter pack, "Next" lines,** and every sentence in the game that says you buy a part.
 5. **The looks:** one plane's four parts first, on a real plane in FFP Test, for Alan's yes. Then the rest.
 6. **Slow phone test, then a whole play-through** as a new player and as an old one, PC and phone.

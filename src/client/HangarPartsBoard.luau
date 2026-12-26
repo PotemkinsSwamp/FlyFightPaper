@@ -4,6 +4,7 @@ local Root = game.ReplicatedStorage:WaitForChild("FlyFightPaper")
 local Art = require(Root.Shared.UIAssets)
 local PaperUI = require(script.Parent.PaperUI)
 local dress = require(script.Parent.TornPaper).dress
+local TokenBadge = require(script.Parent.TokenBadge)
 local PartsBoard = {}
 
 type Spot = { cframe: CFrame, size: Vector2 }
@@ -23,6 +24,7 @@ local INK, WHITE = PaperUI.INK, rgb(255, 250, 234)
 local RED, GREEN = rgb(172, 32, 24), rgb(21, 105, 39)
 local BIRCH, HONEY = rgb(247, 180, 108), rgb(210, 137, 70)
 local WOOD, ROUND = Enum.Material.Wood, Enum.PartType.Cylinder
+local DONE = rgb(70, 206, 62) -- an upgrade made
 local ROBUX = "rbxasset://textures/ui/common/robux@3x.png"
 local STAT = {
 	Health = rgb(230, 72, 65), Speed = rgb(52, 139, 224), Climb = rgb(76, 179, 77),
@@ -400,6 +402,36 @@ local function footer(p, board, data, spots, edge)
 	local actions, page = data.actions or {}, data.page
 	local paging = page and page.of > 1
 	local gap = phone and 4 or 9
+	local upgrades = actions[1] and actions[1].gain ~= nil
+	if upgrades then
+		local height, step = phone and 46 or 77, (w-edge*2+gap)/#actions
+		local y = bottom-height
+		for i, a in actions do
+			local aw, ah = step-gap, height-6
+			local x = edge+(i-1)*step
+			local f = p.paper(board.surface, "Action"..i, a.tone, i%4, x, y+3, aw, ah, i%2 == 1 and -.5 or .4)
+			local side = ah*(phone and .74 or .72)
+			local ink = a.tone == "grey" and INK or WHITE
+			-- One button alone (Better) keeps the picture and its words together in the middle.
+			local body = math.min(aw, phone and 260 or 390)
+			local left = (aw-body)/2 + body*.05
+			local wide = body*.9
+			if a.token then
+				TokenBadge.fill(p.frame(f, "Token", left, (ah-side)/2, side, side))
+				left, wide = left+side+gap, wide-side-gap
+			elseif a.robux then
+				p.image(f, "Robux", ROBUX, left+side*.2, ah*.13, side*.6, side*.6, 0, INK)
+				p.text(f, "Price", a.robux, left, ah*.52, side, ah*.38, ah*.36, ink)
+				left, wide = left+side+gap, wide-side-gap
+			end
+			p.text(f, "Action", a.text, left, ah*(ink == INK and .02 or -.05), wide, ah*.64, ah*.62, ink) -- (dark words are drawn a little higher)
+			p.text(f, "Gain", a.gain, left, ah*.43, wide, ah*.54, ah*.52, ink)
+			board.spot(spots, "Action"..i, x, y, aw, height)
+		end
+		bottom = y-gap
+		actions = {}
+	end
+	local between = upgrades and paging -- (phones: the slip takes the page count's place, one row for both)
 	if paging or #actions > 0 then
 		local height = phone and 46 or (paging and 57 or 77)
 		local y, side = bottom-height, phone and 46 or 60
@@ -417,15 +449,17 @@ local function footer(p, board, data, spots, edge)
 			end
 			local cw = phone and 49 or 73
 			local right = w-edge-side
-			if #actions == 0 then
+			if #actions == 0 and not between then
 				local centre = w/2
 				x, right = centre-cw/2-gap-side, centre+cw/2+gap
 			end
 			arrow("Prev", x, -1)
 			arrow("Next", right, 1)
 			local cx = #actions == 0 and (w-cw)/2 or right-gap-cw
-			local count = p.paper(board.surface, "Count", "cream", 2, cx, y+5, cw, height-10, -.65)
-			p.text(count, "Page", page.n.."/"..page.of, 3, 1, cw-6, height-12, phone and 23 or 33)
+			if not between then
+				local count = p.paper(board.surface, "Count", "cream", 2, cx, y+5, cw, height-10, -.65)
+				p.text(count, "Page", page.n.."/"..page.of, 3, 1, cw-6, height-12, phone and 23 or 33)
+			end
 			x += side+gap
 			wide = cx-gap-x
 		end
@@ -443,7 +477,7 @@ local function footer(p, board, data, spots, edge)
 			board.spot(spots, "Action"..i, x, y, aw, height)
 			x += step
 		end
-		bottom = y-gap
+		bottom = between and bottom or y-gap
 	end
 	if data.about then
 		local note = data.about
@@ -455,8 +489,9 @@ local function footer(p, board, data, spots, edge)
 			lines = balanced(both, math.min(3, math.ceil(#both/limit)))
 		end
 		local h = phone and (#lines == 3 and 52 or 38) or ({48, 72, 84})[#lines]
-		local width = w-edge*2
-		local slip = p.paper(board.surface, "About", "cream", 1, edge, bottom-h, width, h, .2, note.warn and rgb(255,218,200) or nil)
+		local width, left = w-edge*2, edge
+		if between then left, width, h = edge+46+gap, width-2*(46+gap), 42 end
+		local slip = p.paper(board.surface, "About", "cream", 1, left, bottom-h-(between and 2 or 0), width, h, .2, note.warn and rgb(255,218,200) or nil)
 		local pad, room = phone and 10 or 17, h*.85
 		local ink = note.warn and RED or INK
 		local step = room/#lines
@@ -496,13 +531,13 @@ local function cardAt(p, board, i, card, x, y, w, h, tab)
 	-- of its hook beside the name. Same for a booster with two extra lines.
 	local split = phone and (card.hit or tab == "boost")
 	local beside = phone and not split
-	local shelf = beside and (skin and 52 or 84) or 0
+	local shelf = beside and (skin and 52 or card.condition and 74 or 84) or 0
 	local width, middle = w-2*margin-shelf, beside and x+margin+shelf/2 or x+w/2
 	local title = phone and 20 or 28
 	local stat = card.hit and (phone and (h < 65 and 10 or 12) or 22) or 0
-	local lineH, slipH = phone and 16 or 23, phone and (split and 15 or 18) or 25
+	local lineH, slipH = phone and 16 or card.condition and 27 or 23, phone and (split and 15 or 18) or 25
 	local gap = phone and (h < 65 and 2 or 3.5) or 7
-	local extras = stat + (card.line and lineH or 0) + (locked and lineH or 0) + (card.slip and slipH or 0)
+	local extras = stat + (card.condition and lineH or 0) + (card.line and lineH or 0) + (locked and lineH or 0) + (card.slip and slipH or 0)
 	if beside then title = math.min((#card.name > 14 or not skin and card.name:find(" ")) and 37 or 26, h-2*inset-2*gap-extras) end
 	local height = split and (h < 65 and 22 or 24) or 2*gap + title + extras + (beside and 2 or 0)
 	local top = beside and y+(h-height)/2 or y+h-height-inset
@@ -530,7 +565,7 @@ local function cardAt(p, board, i, card, x, y, w, h, tab)
 		right -= title*.75+2
 		p.mouse(f, right+2, gap, title*.97, card.mark == "left")
 	end
-	local names = beside and title > 32 and balanced(card.name, 2) or { card.name }
+	local names = beside and title > (card.condition and 25 or 32) and balanced(card.name, 2) or { card.name }
 	local step = title/#names
 	for j, name in names do
 		local rowTop = (split and (height-title)/2 or gap)+(j-1)*step
@@ -560,6 +595,15 @@ local function cardAt(p, board, i, card, x, y, w, h, tab)
 	if card.hit then
 		gunStats(p, f, infoW, nextY+stat/2, card, phone)
 		nextY += stat
+	end
+	if card.condition then -- the word, then its three boxes, centred together
+		local tw, pitch = lineH*.5*#card.condition, lineH*(phone and .6 or .82)
+		local k = math.min(1, (infoW-2*pad)/(tw+lineH*.25+3*pitch))
+		tw, pitch = tw*k, pitch*k
+		local x = (infoW-tw-lineH*.25*k-3*pitch)/2
+		p.text(f, "Condition", card.condition, x, nextY, tw, lineH, lineH)
+		p.boxes(f, "Upgrade", x+tw+lineH*.25*k, nextY+lineH*.52, pitch, 3, card.upgrades, DONE)
+		nextY += lineH
 	end
 	if card.line then
 		p.text(f, "Line", card.line, pad, nextY, infoW-2*pad, lineH, lineH)

@@ -116,6 +116,13 @@ on the left, a pegboard with the real parts is the menu on the right, for all ei
 - **Fly** flies the plane on the page, also when another was picked. At the desk it puts it on the desk; in the Range it says "Test in Range".
 - **Presets** show Skins and Trails only, and their own paint until you put a skin on; nothing of a preset is ever saved over a loadout.
 - **Turning it to see (2026-12-24, [his words](../decisions/2026-12-24-customize-in-the-showroom.md)):** drag the plane and it stays 10 s after your last touch (`STAYS` in `HangarStage`), then goes back; the wheel stays where you put it until another kind opens. With Guns open a click on the plane picks the nearest gun spot; the dots for the other kinds show on every other tab but Trails. A second click right on the chosen gun takes it off. All off shows whenever a gun is on.
+- **Upgrades on the board** (built and played in FFP Test's Studio 2026-12-25, in no game yet; [plan](../plan/PART-UPGRADES-PLAN.md)): body, nose,
+  wings and tail cards show the part's condition and three boxes; under them the part on the plane, what it is next, and its choices (Stronger /
+  Steadier, or Better) with what each adds to *this* plane, counted by `ctx.rows` as the clipboard counts. Grey: "Top speed reached", or Mint.
+  No token left: the button shows 49 Robux and opens `PartBuyNote.token`. A second press waits for the server, and one second more. Token plate beside
+  the Paper: a tap goes to the first part that can be upgraded; it moves until the first token is used, from the first finished match on. Unfold under
+  it once a token is used, not at the desk. **Quick build** (`QuickBuild`): Speed, Health, Handling, All-round; Undo takes it back; phones open the four
+  from one button. None of these on the Presets board or in a lesson. The desk's Customize is the same board, and the plane there changes at once.
 - **The old binder** (below) is still there: Dev > Account > "Customize: new board / old binder". Nothing else opens it since the Hangar Tour moved to the board (2026-12-24). It is deleted once Alan has compared them.
 
 **Hangar rework built; Alan played it and OK'd it 2026-10-21; try-on/Select approved with the tutorials 2026-10-22** (the desk's quick menu is next) ([plan](../plan/HANGAR-PLAN.md),
@@ -243,6 +250,8 @@ the rest are dropped (`Catalog:fitMounts`). Pending refolds still recover normal
 | `src/client/PlanePhoto.luau` | A plane's photo (the desk menu's photo piece with the real 3D plane in its skin), shared by the Pit stop sheet and `WearPicker` |
 | `src/client/HangarParts.luau` | What the Customize board shows and what a tap does: tabs, pages, cards, trying on, buying, swapping, undo, looks |
 | `src/client/HangarPartsBoard.luau` | The Customize board's look (Astra's, from plain parts): tabs, cards with their pegs, words, buttons, the clipboard, the camera for each screen shape |
+| `src/shared/QuickBuild.luau` | Quick build: the best body, nose, wings and tail for Speed, Health, Handling or All-round in their condition now. Test: `tests/unit/QuickBuild.spec.luau` |
+| `src/client/TokenBadge.luau` | The upgrade token's picture, drawn from the shop's paper circle and plain pieces |
 | `src/client/HangarChests.luau` | Chest shelf, illustrated odds sheets with rarity totals, individual chances, duplicate refunds and ownership, plus paid and earned openings. |
 | `src/client/HangarWidgets.luau` | Retains the book, stat sheet, cards, scroll position and button handlers across changes in the binder. Regression: `tests/unit/HangarWidgets.spec.luau`. |
 | `src/client/ChestOpening.luau` | Plays the hinged chest opening in the Shop and binder. The clasp stays on the front, the lid stays up behind the prize, and glints accompany the backpack unlock sounds. The card shows the prize, rarity, owner count and duplicate refund. |

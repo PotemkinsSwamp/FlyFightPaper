@@ -14,6 +14,7 @@ local ScreenFit = require(script.Parent.ScreenFit)
 local HangarStage = require(script.Parent.HangarStage)
 local Customize = require(script.Parent.HangarCustomize)
 local Parts = require(script.Parent.HangarParts)
+local QuickBuild = require(Root.Shared.QuickBuild)
 local ProfileCard = require(script.Parent.ProfileCard)
 local TornPaper = require(script.Parent.TornPaper)
 local PlaneLooks = require(script.Parent.PlaneLooks)
@@ -695,8 +696,10 @@ function Hangar.new(playerGui, api)
 	end
 
 	-- The easel's rows for a plane: the binder's stats and its weight. against: the plane to show the changes from.
-	local function statRows(loadout, against)
-		local stats, was, rows = Catalog:deriveStats(loadout, profile.upgrades), against and Catalog:deriveStats(against, profile.upgrades), {}
+	-- wasUpgrades: that plane's upgrades then (an upgrade just made); upgrades: this one's, if not yours now.
+	local function statRows(loadout, against, wasUpgrades, upgrades)
+		local stats = Catalog:deriveStats(loadout, upgrades or profile.upgrades)
+		local was, rows = against and Catalog:deriveStats(against, wasUpgrades or profile.upgrades), {}
 		local function changed(now, before)
 			local by = math.round(now) - math.round(before)
 			return by ~= 0 and by or nil
@@ -724,6 +727,21 @@ function Hangar.new(playerGui, api)
 	end
 	-- Customize as a board in the room (HangarParts, HangarStage), with your Paper, Undo and Fly laid over it.
 	local setPaper = setmetatable({}, { __mode = "k" })
+	-- The token plate moves until your first token is used, once you have flown a match (the plan: nothing new before it).
+	-- One loop for the plate, stopped with it.
+	local function beckon(plate, on)
+		if plate:GetAttribute("Beckons") == on then return end
+		plate:SetAttribute("Beckons", on)
+		if not on then return end
+		task.spawn(function()
+			local grow = plate:FindFirstChildOfClass("UIScale") or Instance.new("UIScale", plate)
+			while plate.Parent and plate:GetAttribute("Beckons") do
+				grow.Scale = 1 + 0.05 * math.max(0, math.sin(os.clock() * 4))
+				RunService.RenderStepped:Wait()
+			end
+			grow.Scale = 1
+		end)
+	end
 	local function drawBoard(builds, plane, range, classes, ownership, level)
 		local phone = PaperUI.isPhone()
 		local ctx = {
@@ -760,6 +778,46 @@ function Hangar.new(playerGui, api)
 			local got = button(content, name, "", label, x, y, w, h, turn, act, size)
 			TornPaper.dress(got, paper, turn > 0 and 1 or 0)
 			return got
+		end
+		-- Your tokens beside it, and Unfold once one is used. Not on the Presets board (nothing to upgrade there), nor in a lesson.
+		local upgrading = not classes and not Root:GetAttribute("TutorialOpen")
+		local plateW = 130 * ProfileCard.PAPER_SHAPE
+		if upgrading then
+			local tokens, used = Parts.tokens(ctx)
+			local x, y = phone and left + 40 or 352, phone and 150 or 24
+			if not range then x += plateW + 44 end
+			local holder, new = ui.instance(content, "TokenCount", "TextButton")
+			if new then
+				holder.BackgroundTransparency, holder.Text, holder.AutoButtonColor = 1, "", false
+				holder.AnchorPoint, holder.Size = Vector2.new(0.5, 0.5), UDim2.fromOffset(plateW, 130)
+				setPaper[holder] = ProfileCard.paperSquare(holder, plateW, true)
+				PaperUI.onPress(holder, function() if state.ctx then Parts.toUpgrade(state.ctx) end end)
+			end
+			holder.Position = UDim2.fromOffset(x + plateW / 2, y + 65)
+			setPaper[holder](tokens)
+			beckon(holder, used == 0 and tokens > 0 and (profile.statistics and profile.statistics.matches or 0) > 0)
+			if used > 0 and not atDesk() then
+				strip("Unfold", "cream", "Unfold", x + plateW / 2 - 110, y + 142, 220, phone and 122 or 74, 2, function() Parts.unfold(ctx) end, phone and 60 or 46)
+			end
+		end
+		-- Quick build: four buttons under the turntable, between the easel and the board. A phone has one that opens them.
+		if upgrading and state.slot ~= "skin" and state.slot ~= "trail" then
+			local middle, right = (stand - content.AbsolutePosition.X) / fit, (edge - content.AbsolutePosition.X) / fit - 16
+			local half = math.min(326, right - middle)
+			local function choice(i, x, y, w, h, size)
+				local kind = QuickBuild.KINDS[i]
+				strip("Quick" .. i, "cream", kind, x, y, w, h, i % 2 == 0 and 1 or -1, function() Parts.quick(ctx, kind) end, size)
+			end
+			if not phone then
+				local w = (half * 2 - 3 * 12) / 4
+				local tag = strip("QuickTag", "tape", "Quick build", middle - 160, 796, 320, 54, -0.6, function() end, 44)
+				tag.Interactable = false
+				for i = 1, 4 do choice(i, middle - half + (i - 1) * (w + 12), 858, w, 68, 46) end
+			elseif state.quick then
+				for i = 1, 4 do choice(i, flyX - 230 + (i - 1) % 2 * 245, i < 3 and 690 or 814, 235, 112, 62) end
+			else
+				strip("QuickOpen", "cream", "Quick build", flyX - 230, 814, 480, 112, -1, function() state.quick = true; render() end, 66)
+			end
 		end
 		if view.canUndo then strip("Undo", "cream", "Undo", flyX - 230, 944, 210, 96, -2, function() Parts.undo(ctx) end, 50) end
 		strip("Fly", "orange", range and "Test in Range" or "Fly", flyX, 936, flyW, 108, 1.5, function()
@@ -920,7 +978,7 @@ function Hangar.new(playerGui, api)
 			end
 			account = now
 		end
-		local key = newProfile and {player:GetAttribute("Paper") or newProfile.paper, newProfile.ownership, newProfile.looks, newProfile.presets, newProfile.rangePresets, newProfile.chests, newProfile.chestPaperAllowed, newProfile.dailyGift, newProfile.capsule,
+		local key = newProfile and {player:GetAttribute("Paper") or newProfile.paper, newProfile.ownership, newProfile.upgrades, newProfile.tokensBought, newProfile.unfolds, newProfile.looks, newProfile.presets, newProfile.rangePresets, newProfile.chests, newProfile.chestPaperAllowed, newProfile.dailyGift, newProfile.capsule,
 			player:GetAttribute("MenuMessage"), atDesk(), player:GetAttribute("Level"), devMode(), PaperUI.isPhone()}
 		if sameValues(key, shown) and #content:GetChildren() > 0 then return end
 		shown, profile = key, newProfile
