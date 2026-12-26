@@ -107,7 +107,7 @@ function Unlock.items(from, to)
 	local n = from > 0 and Upgrades.earned(to) - Upgrades.earned(from) or 0
 	if n > 0 then
 		table.insert(list, 1, { kind = "token", free = true, part = { id = "token", min_level = to, name = n == 1 and "1 Upgrade Token" or n .. " Upgrade Tokens",
-			description = "Skips the Paper and the level." } })
+			description = "Takes any part to its next condition." } })
 	end
 	return list
 end

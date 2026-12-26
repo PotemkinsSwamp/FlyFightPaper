@@ -396,11 +396,11 @@ Lessons.hangar={name="Hangar Tour",screen="HangarScreen",stay="range",ding="soft
     ctx.spotlight("Card1","Card2","Card3","Card4","Card5","Card6");return s.draft.wings~=ctx.data.from
    end)},
   -- Upgrades (Alan 2026-12-26), on the wings just put on, with practice Paper (Hangar's `practice`): nothing of yours is spent.
-  {text="Every part is free, but starts Crumpled. This is your Paper: 1,000 makes one part better.",gotIt=true,page="customize",
+  {text="Every part is free, but starts Crumpled. Your Paper makes parts better.",gotIt=true,page="customize",
    update=function(ctx) ctx.spotlight("PaperCount");return false end},
   {text=function(ctx)
     if ctx.data.away then return "Click the glowing Wings tab." end
-    return ctx.data.one and "Click Better to upgrade these wings." or "Stronger adds to what a part is good at. Steadier fixes what it's bad at. Pick one!"
+    return ctx.data.one and "Fill the three boxes: click Better three times." or "Stronger adds to what a part is good at. Steadier fixes what it's bad at. Fill the three boxes!"
    end,page="customize",linger=LOOK_AFTER,
    update=watch(function(ctx,s)
     if not s.practice or s.practice.paper<1 then return true end
@@ -408,8 +408,8 @@ Lessons.hangar={name="Hangar Tour",screen="HangarScreen",stay="range",ding="soft
     if ctx.data.away then ctx.spotlight("Tab_wings") else ctx.spotlight("Action1",not ctx.data.one and "Action2" or nil) end
     return false
    end)},
-  {text="Three upgrades make a part Mint. Crisp opens at level 15 and Mint at level 30.",gotIt=true,page="customize",update=function() return false end},
-  {text="A token skips the Paper and the level. You get one every 10 levels. Changed your mind? Unfold gives everything back.",gotIt=true,page="customize",update=function() return false end},
+  {text="A full bar moves the part up: Creased, then Crisp from level 15, then Mint from level 30.",gotIt=true,page="customize",update=function() return false end},
+  {text="A token fills the whole bar, at any level. You get one every 10 levels. Unfold gives everything back.",gotIt=true,page="customize",update=function() return false end},
   {text="Guns are what your plane shoots. Click the glowing Guns tab.",page="customize",
    update=watch(function(ctx,s) ctx.spotlight("Tab_weapons");return s.slot=="weapons" end)},
   {text="The rings on your plane are its gun spots. Tap the glowing one.",page="customize",

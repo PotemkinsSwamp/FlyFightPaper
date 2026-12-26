@@ -980,11 +980,11 @@ function ShopScreen.new(playerGui, api)
 		local mine, plane, choices = lastProfile, (loadout()), {}
 		local how, why = payFor(part)
 		for way, name in Upgrades.ways(part) do
-			choices[way] = { text = name, gain = Upgrades.gain(Catalog, plane, mine.upgrades, part.id, way), robux = how == "robux" and Prices.robux("upgrade_token") or nil, token = how == "token", paper = how == "paper" and Upgrades.PAPER or nil,
+			choices[way] = { text = name, gain = Upgrades.gain(Catalog, plane, mine.upgrades, part.id, way, how), robux = how == "robux" and Prices.robux("upgrade_token") or nil, token = how == "token", paper = how == "paper" and Upgrades.price(mine.upgrades, part.id) or nil,
 				go = function() api.action:FireServer(how == "robux" and "buyUpgrade" or "upgradePart", { part = part.id, way = way, how = how }) end }
 		end
-		local n = Upgrades.count(mine.upgrades, part.id)
-		require(script.Parent.PartBuyNote).upgrade(part.name, string.format("%s now. Next: %s.", Upgrades.CONDITIONS[n + 1], Upgrades.CONDITIONS[n + 2]), choices, why)
+		local stage, filled = Upgrades.stage(mine.upgrades, part.id)
+		require(script.Parent.PartBuyNote).upgrade(part.name, string.format("%s: %d of %d to %s.", Upgrades.CONDITIONS[stage + 1], filled, Upgrades.BAR, Upgrades.CONDITIONS[stage + 2]), choices, why)
 	end
 	local function badge(parent, x, y, size)
 		local round = Instance.new("Frame")
@@ -1002,30 +1002,31 @@ function ShopScreen.new(playerGui, api)
 		P.say(page.Tokens, "Words", have == 1 and "1 token" or have .. " tokens", 100, 0, phone and 284 or 296, 66, 38, true)
 		for i, slot in { "body", "nose", "wings", "tail" } do
 			local part = Catalog:get(plane[slot])
-			local n, x0, w = Upgrades.count(lastProfile.upgrades, part.id), 50 + (i - 1) * 397.5, 379.5
+			local x0, w = 50 + (i - 1) * 397.5, 379.5
+			local stage, filled = Upgrades.stage(lastProfile.upgrades, part.id)
 			local card = P.card(page, "Plane" .. i, i % 2 + 1, x0, 208, x0 + w, 556)
 			P.pic(card, "Shadow", "soft", 70, 118, w - 70, 172).ImageColor3 = Color3.fromRGB(45, 30, 25)
 			card.Shadow.ImageTransparency = 0.68
 			partView(card, { kind = slot, part = part }, 40, 8, w - 40, 158)
 			P.strip(card, "NamePlate", "cream", 40, 160, w - 40, 212)
 			P.say(card.NamePlate, "Name", part.name, 14, 0, w - 94, 52, 36, true)
-			local row = P.row(card, "Condition", 20, 216, w - 20, 262, { { Upgrades.CONDITIONS[n + 1], 31, plain = true } }, nil, 14)
-			for box = 1, Upgrades.PER_PART do
+			local row = P.row(card, "Condition", 20, 216, w - 20, 262, { { Upgrades.CONDITIONS[stage + 1], 31, plain = true } }, nil, 14)
+			for box = 1, Upgrades.BAR do
 				local cell = Instance.new("Frame")
 				cell.Name, cell.LayoutOrder, cell.Size, cell.BorderSizePixel = "Box" .. box, 10 + box, UDim2.fromOffset(28 * K, 28 * K), 0
-				cell.BackgroundColor3, cell.BackgroundTransparency = Color3.fromRGB(70, 206, 62), box <= n and 0 or 1
+				cell.BackgroundColor3, cell.BackgroundTransparency = Color3.fromRGB(70, 206, 62), (box <= filled or stage == 3) and 0 or 1
 				local edge = Instance.new("UIStroke")
 				edge.Color, edge.Thickness, edge.Parent = INK, 3, cell
 				cell.Parent = row
 			end
-			if n >= Upgrades.PER_PART then
+			if stage == 3 then
 				P.strip(card, "Done", "cream2", 70, 268, w - 70, 334)
 				P.say(card.Done, "Words", "Done", 10, 0, w - 150, 66, 38, true)
 				continue
 			end
 			local how = payFor(part)
 			local free = how == "free"
-			if how == "paper" then paperPay(card, "Upgrade", 60, 266, w - 60, 336, Upgrades.PAPER, 40, function() upgrade(part) end)
+			if how == "paper" then paperPay(card, "Upgrade", 60, 266, w - 60, 336, Upgrades.price(lastProfile.upgrades, part.id), 40, function() upgrade(part) end)
 			elseif how ~= "robux" then
 				local button = P.button(card, "Upgrade", "green", 60, 266, w - 60, 336, function() upgrade(part) end)
 				if not free then badge(button, 18, 9, 52) end

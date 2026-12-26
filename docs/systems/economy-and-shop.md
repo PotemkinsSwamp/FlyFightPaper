@@ -15,7 +15,7 @@ Claude has pressed no Robux button on it.
   The first server of a week picks and saves them, so every server shows the same eight.
 - **The price:** the deal's and the crossed-out usual one are both Roblox's price for that player. Customize asks the same deal price.
 - **Parts page with upgrades** (built and pressed through in FFP Test's Studio 2026-12-25, in no game yet; [plan](../plan/PART-UPGRADES-PLAN.md),
-  [picture and game](../../.planning/part-upgrades/shop-picture-vs-game.jpg)): the four parts of the loadout you fly, their condition and one button each: 1,000 Paper,
+  [picture and game](../../.planning/part-upgrades/shop-picture-vs-game.jpg)): the four parts of the loadout you fly, their condition and one button each: Paper,
   a token or 49 Robux (`PartUpgrades.pay`), Done at Mint. It opens `PartBuyNote.upgrade`: each choice, what it adds to that plane, its own button. Under them guns and
   boosters: your next one, then two of the five nearest your level, new each day. The starter pack holds an upgrade token where the Swept Wings were; like every
   first purchase, a bought token ends the starter offer (`CommerceRules.starterPackEnds`).
@@ -166,7 +166,7 @@ and is switched off: with `mode` "mock" it never talks to Roblox's shop.
   `config/commerce.json`, set `enabled`, `mode` "live" and `live_sales_authorized` true, then test on a private server.
 - **Plane parts are free and upgraded** (2026-12-25, on the branch `part-upgrades`, not in the public game; the rules, numbers and prices are in
   [the plan](../plan/PART-UPGRADES-PLAN.md)): price 0, level 1, `upgrades` on each part in `config/catalog.json`, `part_upgrades` in
-  `config/economy.json`. An upgrade costs Paper from its level on; a token skips both, and
+  `config/economy.json`. A small upgrade costs Paper from its condition's level on; a token fills the bar and skips both, and
   five come free with levels, never saved (`PartUpgrades.tokens`). Server actions: `upgradePart` ({part, way, how}: way 1 Stronger, 2 Steadier; how "paper" or "token") and `buyUpgrade`, `unfold` ("robux" for Roblox's box). A token bought for one upgrade goes on it when it arrives. `buyProduct` keys `upgrade_token` and
   `unfold` have no product on Roblox yet: in Studio they are practice buys. Plane parts' old products are off, but an old receipt still counts: that part is Mint.
 - **Free gear** (2026-11-08): anything with a Paper price of 0 is yours from its level on (`Catalog:owns`), with

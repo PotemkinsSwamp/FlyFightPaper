@@ -845,12 +845,12 @@ function Hangar.new(playerGui, api)
 
 	-- The screen's name for telemetry (Report): the Range's hangar is practice, not a shop.
 	local function screenName() return state.range and "range" or state.page == "customize" and "customize" or "hangar" end
-	-- A lesson's Hangar (the Hangar Tour, the Crash Course) has upgrades of its own: every part Crumpled and Paper for one upgrade
+	-- A lesson's Hangar (the Hangar Tour, the Crash Course) has upgrades of its own: every part Crumpled and Paper to fill one bar
 	-- (Alan 2026-12-26), so a lesson never spends yours and works again on a replay. Nothing of it is sent to the server.
 	local real, worn -- the profile as it came; the Range plane wearing the practice upgrades
 	local function practise()
 		local on = state.range and real ~= nil and Root:GetAttribute("TutorialOpen") == true and Root:GetAttribute("TutorialLesson") ~= "range"
-		if on ~= (state.practice ~= nil) then state.practice, state.made = on and { upgrades = {}, paper = Upgrades.PAPER } or nil, nil end
+		if on ~= (state.practice ~= nil) then state.practice, state.made = on and { upgrades = {}, paper = Upgrades.BAR * Upgrades.price({}, "") } or nil, nil end
 		profile = real
 		if on then
 			profile = table.clone(real)

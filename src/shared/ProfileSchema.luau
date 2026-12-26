@@ -541,8 +541,8 @@ function Schema.migrate(record, catalog)
 	if type(p.upgrades)=="table" and type(p.ownership)=="table" and integer(p.tokensBought) then
 		local ok,fits=pcall(Upgrades.valid,p,catalog,level)
 		if not (ok and fits) then
-			local read,_,sheets=pcall(Upgrades.used,p,catalog)
-			if read and integer(sheets) and integer(p.paperMilli) then p.paperMilli+=sheets*Upgrades.PAPER*Economy.MILLI end
+			local read,_,spent=pcall(Upgrades.used,p,catalog)
+			if read and integer(spent) and integer(p.paperMilli) then p.paperMilli+=spent*Economy.MILLI end
 			p.upgrades=Upgrades.fresh(p.ownership,catalog)
 		end
 	end

@@ -163,9 +163,9 @@ the desk. On a phone the lesson note turns 560 x 400 at a side. Seen in Studio a
 both shapes); match tips and Range notes not yet seen (an account that has seen them all doesn't get them). Not yet
 seen by Alan.
 **Upgrades in the lessons (FFP Test only, 2026-12-26; [his words](../decisions/2026-12-25-every-part-free-and-upgraded.md)).** A lesson's Hangar has upgrades of its own:
-every part Crumpled and 1,000 practice Paper (`practise` in `Hangar.luau`), so a lesson never spends the player's own and works again on a replay; nothing of it reaches the
+every part Crumpled and 600 practice Paper (one bar) (`practise` in `Hangar.luau`), so a lesson never spends the player's own and works again on a replay; nothing of it reaches the
 server, no Robux shows, and the player's own upgrades are back when it ends or is skipped. The Crash Course has one step for it, before the wing swap, because the starter wings are the ones
-with bent looks: "They're Crumpled! Click the green button to smooth them out." The Hangar Tour has four after the wing swap: what 1,000 Paper does, Stronger or Steadier (or Better), the levels that open Crisp and
+with bent looks: "They're Crumpled! Click the green button to smooth them out." The Hangar Tour has four after the wing swap: what Paper does, filling the three boxes, Stronger or Steadier (or Better), the levels that open Crisp and
 Mint, and what a token skips and Unfold gives back. The Range's own Hangar shows the real Paper and tokens. The token version was played through on PC and iPhone size; the Paper one (2026-12-26) not yet.
 
 **The Hangar Tour's Customize steps are on the new board (built 2026-12-24, not published; [pictures](../../.planning/crash-course/hangar-tour-2026-12-24.jpg)).** Thirteen steps (seventeen in FFP Test, with the upgrade steps): the shelf, name and stat sheet as before, then Customize, the Wings tab, tap any wings (one tap puts them on),

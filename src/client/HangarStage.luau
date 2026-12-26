@@ -222,7 +222,7 @@ function Stage.new(cover, catalog, api)
 		return model, if want.kind == "body" then CFrame.Angles(math.rad(48), 0, 0) * CFrame.Angles(0, math.rad(72), 0) elseif want.kind == "tail" then CFrame.Angles(math.rad(16), 0, 0) * CFrame.Angles(0, math.rad(-58), 0) else CFrame.Angles(math.rad(50), 0, 0) * CFrame.Angles(0, math.rad(10), 0)
 	end
 	local function hangItem(i, want, hold, loadout)
-		local key = want and hold and table.concat({ want.kind, want.id, tostring(hold.size), tostring(hold.cframe), want.kind == "skin" and keyOf(loadout) or Upgrades.count(PlaneLooks.upgrades, want.id) }, "|") or nil
+		local key = want and hold and table.concat({ want.kind, want.id, tostring(hold.size), tostring(hold.cframe), want.kind == "skin" and keyOf(loadout) or Upgrades.condition(PlaneLooks.upgrades, want.id) }, "|") or nil
 		local now = items[i]
 		if (now and now.key) == key then return end
 		if now and now.model then now.model:Destroy() end

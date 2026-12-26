@@ -65,5 +65,8 @@ very sparingly ... Like 5 of them are given. Or you buy them with Robux." Condit
 limits" and "tokens are the only way to upgrade" above; tokens still can't be bought with Paper. The edge case he found (a bought token, then an earned one
 that carries further) is accepted: every token skips the level the same way.
 
+## Several upgrades before the condition changes (Alan, 2026-12-26)
+"i think there should be multiple upgrades until you move durability levels." Yes to: three small upgrades a condition at 200, 400 and 600 Paper, one token filling the whole bar.
+
 ## Mint without dark lines, and fewer triangles (Alan, 2026-12-26)
 On the picture of the other 20 parts: "they all look good. I just don't like on the mint condition ... there's just a really dark line on the nose and on the fins", and "the toilet roll gunship has way too many triangles". Mint is now shown by shape only, never a drawn line. The aim behind it: "ultimately we want this game to run at 60 frames on a device with a really old processor and 4 gigabytes of RAM", so every model gets looked at for triangles that can go ([what was found](../systems/performance.md)).

@@ -190,14 +190,18 @@ return JSONTypes.map({
     }),
     ["paper_per_point"] = 0.182,
     ["part_upgrades"] = JSONTypes.map({
-        ["_comment"] = "docs/plan/PART-UPGRADES-PLAN.md (Alan 2026-12-26): an upgrade costs paper, and its condition opens at a level (levels: Creased, Crisp, Mint); a token skips both, and comes free only at token_levels. The first Unfold is free, the next 500 Paper, then 500 more each time up to the most.",
+        ["_comment"] = "docs/plan/PART-UPGRADES-PLAN.md (Alan 2026-12-26): per_condition small upgrades take a part to its next condition (paper: what each costs on the way to Creased, Crisp, Mint; levels: when that opens); a token takes it there at once, and comes free only at token_levels. The first Unfold is free, the next 500 Paper, then 500 more each time up to the most.",
         ["levels"] = JSONTypes.array({
             [1] = 1,
             [2] = 15,
             [3] = 30,
         }),
-        ["paper"] = 1000,
-        ["per_part"] = 3,
+        ["paper"] = JSONTypes.array({
+            [1] = 200,
+            [2] = 400,
+            [3] = 600,
+        }),
+        ["per_condition"] = 3,
         ["token_levels"] = JSONTypes.array({
             [1] = 10,
             [2] = 20,

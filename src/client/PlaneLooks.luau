@@ -192,7 +192,10 @@ local function moved(key, plain, scale)
 		return CFrame.new(plain.CFrame:PointToObjectSpace(Vector3.new(table.unpack(bent.centre))) * scale)
 	elseif lies then -- lifted and tilted as the paper under it
 		local up, turn = Vector3.new(-lies[2], 1, -lies[3]).Unit, plain.CFrame.Rotation
-		return turn:Inverse() * CFrame.new(0, lies[1] * scale, 0) * CFrame.fromAxisAngle(Vector3.yAxis:Cross(up).Unit, math.acos(up.Y)) * turn
+		local axis = Vector3.yAxis:Cross(up)
+		-- (Lying flat it has no axis to tilt about: "0 / 0" there took the whole plane off the screen, Creased Swept Wings 2026-12-26.)
+		local tilt = axis.Magnitude > 1e-4 and CFrame.fromAxisAngle(axis.Unit, math.asin(math.min(axis.Magnitude, 1))) or CFrame.identity
+		return turn:Inverse() * CFrame.new(0, lies[1] * scale, 0) * tilt * turn
 	end
 	return CFrame.identity
 end

@@ -28,13 +28,13 @@ function Spec.run()
  test("an un-upgraded starter flies as before; one of each upgrade is the old part; Mint is the plan's",function()
   local plane=catalog:starterLoadout()
   local none,mint=catalog:deriveStats(plane),{}
-  for _,slot in {"body","nose","wings","tail"} do mint[plane[slot]]={3,0} end
+  for _,slot in {"body","nose","wings","tail"} do mint[plane[slot]]={9,0,0,0} end
   local best=assert(catalog:deriveStats(plane,mint))
   assert(none.health==120 and math.abs(none.speed-102)<1e-6 and math.abs(none.turn-114.8)<1e-6)
   assert(best.health==144 and math.abs(best.speed-114)<1e-6 and math.round(best.turn)==127 and math.round(best.pitch)==127 and math.round(best.yaw)==127,best.turn)
   -- Swept Wings: Stronger adds speed, Steadier adds swerve only.
   plane.wings="wings_1"
-  local bare,fast,steady=catalog:deriveStats(plane),catalog:deriveStats(plane,{wings_1={1,0}}),catalog:deriveStats(plane,{wings_1={0,1}})
+  local bare,fast,steady=catalog:deriveStats(plane),catalog:deriveStats(plane,{wings_1={3,0}}),catalog:deriveStats(plane,{wings_1={0,3}})
   assert(math.abs(fast.speed-bare.speed-3)<1e-6 and fast.yaw==bare.yaw and steady.speed==bare.speed and steady.yaw>bare.yaw and steady.pitch==bare.pitch)
  end)
  test("every part has its ways, each way gives something, and the conditions climb to Mint",function()
@@ -45,15 +45,34 @@ function Spec.run()
   end end
   assert(n==24)
   local names={};local upgrades={}
-  for _=0,3 do table.insert(names,Upgrades.condition(upgrades,"nose_1"));Upgrades.add(upgrades,"nose_1",2) end
-  assert(table.concat(names," ")=="Crumpled Creased Crisp Mint")
+  for i=0,9 do
+   table.insert(names,Upgrades.condition(upgrades,"nose_1"):sub(1,3));local _,filled=Upgrades.stage(upgrades,"nose_1");assert(filled==i%3)
+   if i<9 then Upgrades.add(upgrades,"nose_1",2,"paper") end
+  end
+  assert(table.concat(names," ")=="Cru Cru Cru Cre Cre Cre Cri Cri Cri Min" and upgrades.nose_1[3]==3600)
+ end)
+ test("every small upgrade shows on the plane, and three of them add up to one bar",function()
+  local flat=0
+  for slot,parts in catalog.structuresBySlot do for _,part in parts do for way,gives in part.upgrades do
+   local plane=catalog:starterLoadout();plane[slot]=part.id;plane=catalog:fitMounts(plane) or plane
+   local bar=Upgrades.bonus(part,{[part.id]={way==1 and 3 or 0,way==2 and 3 or 0,0,0}})
+   for stat,sum in bar do assert(math.abs(sum-(gives[stat] or 0))<1e-9,part.id) end
+   for n=0,8 do
+    local ways={way==1 and n or 0,way==2 and n or 0,0,0}
+    local before=catalog:deriveStats(plane,{[part.id]=ways});local more={[part.id]=ways};Upgrades.add(more,part.id,way,"paper")
+    local after=catalog:deriveStats(plane,more)
+    local moved=after.health>before.health or after.speed>before.speed+1e-6 or after.pitch>before.pitch+1e-6 or after.yaw>before.yaw+1e-6 or after.lift>before.lift+1e-6
+    if moved and not Upgrades.gain(catalog,plane,{[part.id]=ways},part.id,way,"paper") then flat+=1 end
+   end
+  end end end
+  assert(flat==0,flat.." small upgrades look like nothing")
  end)
  test("tokens: five by level 50, any part at any level, no Paper, never past Mint, never without one",function()
   local gave={};for level=1,50 do if Upgrades.earned(level)>Upgrades.earned(level-1) then table.insert(gave,level) end end
   assert(table.concat(gave," ")=="10 20 30 40 50")
   local f=fixture(function(p)p.xpMilli=xpFor(5);p.tokensBought=5 end)
   assert(f:tokens()==5)
-  for i=1,3 do local r=f:up("tail_4",i==2 and 2 or 1);assert(r.status=="ok" and r.value.count==i and r.value.tokens==5-i,r.code) end
+  for i=1,3 do local r=f:up("tail_4",i==2 and 2 or 1);assert(r.status=="ok" and r.value.count==i*3 and r.value.tokens==5-i,r.code) end
   f:same(f:up("tail_4"),"part_mint")
   f:same(f:up("body_standard",2),"invalid_upgrade") -- Classic has one way only
   f:same(f:up("pellet"),"unknown_part");f:same(f:up("nose_1",3),"invalid_upgrade")
@@ -64,26 +83,31 @@ function Spec.run()
   assert(f:apply({kind="receipt",receiptId="t1",grant={kind="upgradeToken"}}).status=="ok" and f:tokens()==1)
   assert(f:apply({kind="receipt",receiptId="t1",grant={kind="upgradeToken"}}).value.type=="ReceiptAlreadyGranted" and f:tokens()==1)
  end)
- test("Paper: 1,000 an upgrade, Crisp from level 15, Mint from 30; Unfold gives Paper back as Paper, never as tokens",function()
-  local f=fixture(function(p)p.xpMilli=xpFor(9);p.paperMilli=2500*1000 end)
+ test("Paper: 200, 400 and 600 a small upgrade, Crisp from level 15, Mint from 30; Unfold gives Paper back as Paper, never as tokens",function()
+  local f=fixture(function(p)p.xpMilli=xpFor(9);p.paperMilli=1000*1000 end)
   local function paper() return f.profile.Data.paperMilli/1000 end
   local function pay(id) local p=f.profile.Data;return Upgrades.pay(p,catalog,Economy.levelForXP(p.xpMilli),paper(),id) end
   assert(pay("nose_1")=="paper")
-  local r=f:up("nose_1",2,"paper");assert(r.status=="ok" and r.value.how=="paper" and paper()==1500 and f:tokens()==0)
+  local r;for i=1,3 do r=f:up("nose_1",i==2 and 1 or 2,"paper");assert(r.status=="ok" and r.value.how=="paper" and r.value.count==i and paper()==1000-200*i and f:tokens()==0) end
   f:same(f:up("nose_1",1,"paper"),"level_locked")
   local how,why,short=pay("nose_1");assert(how=="robux" and why=="Crisp opens at level 15." and not short,why)
-  assert(f:up("wings_2",1,"paper").status=="ok" and paper()==500);f:same(f:up("tail_1",1,"paper"),"insufficient_paper")
-  how,why,short=pay("tail_1");assert(how=="robux" and why=="You need 500 more Paper." and short,why)
-  f.profile.Data.tokensBought=1;assert(pay("nose_1")=="token" and f:up("nose_1",1).status=="ok" and f:tokens()==0 and paper()==500) -- a token skips the level
-  r=f:apply({kind="unfold"});assert(r.status=="ok" and r.value.back==1 and r.value.sheets==2 and paper()==2500 and f:tokens()==1)
+  assert(f:up("wings_2",1,"paper").status=="ok" and f:up("wings_2",2,"paper").status=="ok" and paper()==0);f:same(f:up("tail_1",1,"paper"),"insufficient_paper")
+  how,why,short=pay("tail_1");assert(how=="robux" and why=="You need 200 more Paper." and short,why)
+  f.profile.Data.tokensBought=1;assert(pay("nose_1")=="token" and f:up("nose_1",1).status=="ok" and f:tokens()==0 and paper()==0 and Upgrades.condition(f.profile.Data.upgrades,"nose_1")=="Crisp") -- a token skips the level
+  r=f:apply({kind="unfold"});assert(r.status=="ok" and r.value.back==1 and r.value.refund==1000 and paper()==1000 and f:tokens()==1)
   -- The Paper that comes back pays for the Unfold.
-  f:up("nose_1",1,"paper");f:up("wings_2",1,"paper");f.profile.Data.paperMilli=0
-  assert(f:apply({kind="unfold"}).status=="ok" and paper()==1500)
-  f.profile.Data.xpMilli=xpFor(30);f.profile.Data.paperMilli=3000*1000
-  for _=1,3 do assert(f:up("nose_1",1,"paper").status=="ok") end
+  for _=1,3 do f:up("nose_1",1,"paper") end;f.profile.Data.paperMilli=0
+  assert(f:apply({kind="unfold"}).status=="ok" and paper()==100)
+  -- A token on a part-full bar fills the rest of it; the Paper already in it still comes back.
+  f.profile.Data.paperMilli=200*1000;f:up("nose_1",2,"paper");r=f:up("nose_1",1)
+  assert(r.value.count==3 and f:tokens()==0 and Schema.canonical(f.profile.Data.upgrades)==Schema.canonical({nose_1={2,1,200,1}}))
+  r=f:apply({kind="unfold"});assert(r.code=="insufficient_paper",r.code)
+  f.profile.Data.upgrades={};f.profile.Data.tokensBought=0
+  f.profile.Data.xpMilli=xpFor(30);f.profile.Data.paperMilli=3600*1000
+  for _=1,9 do assert(f:up("nose_1",1,"paper").status=="ok") end
   assert(Upgrades.condition(f.profile.Data.upgrades,"nose_1")=="Mint" and paper()==0)
   -- A late receipt for the part gives its Paper back; a prestige does not.
-  assert(f:apply({kind="receipt",receiptId="late",grant={kind="partUnlock",catalogID="nose_1"}}).status=="ok" and paper()==3000)
+  assert(f:apply({kind="receipt",receiptId="late",grant={kind="partUnlock",catalogID="nose_1"}}).status=="ok" and paper()==3600)
   local named={};local level=1
   while true do local words,at=Upgrades.nextAt(level);if not at then break end;table.insert(named,at.." "..words);level=at end
   assert(table.concat(named,", ")=="10 1 upgrade token, 15 Crisp upgrades, 20 1 upgrade token, 30 Mint upgrades, 40 1 upgrade token, 50 1 upgrade token",table.concat(named,", "))
@@ -126,7 +150,7 @@ function Spec.run()
   local f=fixture(function(p)
    p.xpMilli=xpFor(50);p.tokensBought=2;p.unfolds=4
    p.ownership.wings_3=true;p.ownership.nose_5=true;p.ownership.wings_1=true;p.ownership.crayon=true
-   p.upgrades={wings_3={2,1},nose_5={0,3},wings_1={2,1},body_heavy={1,1}}
+   p.upgrades={wings_3={6,3,0,0},nose_5={0,9,0,0},wings_1={6,3,0,0},body_heavy={3,3,0,2}}
    p.receiptIds={a="part_nose_5_skip_3,449,1765000000",b="starter_pack,99,1765000000",c="part_body_heavy,799,1765000000",d=true}
   end)
   local r=f:apply({kind="prestige"});assert(r.status=="ok",r.code)
@@ -136,10 +160,13 @@ function Spec.run()
   assert(p.tokensBought==0 and p.unfolds==0 and f:tokens()==0)
  end)
  test("a save with more used than it has loads with every token and all the Paper back; a made-up one is refused",function()
-  local p=Schema.defaults(catalog);p.paperMilli=5000;p.upgrades={nose_1={1,1},tail_1={3,0,2}}
+  local p=Schema.defaults(catalog);p.paperMilli=5000;p.upgrades={nose_1={3,3,0,2},tail_1={3,0,600,0}}
   assert(not Schema.validate(p,catalog))
-  local fixed=assert(Schema.migrate(p,catalog));assert(next(fixed.upgrades)==nil and fixed.paperMilli==2005000)
-  for _,bad in {{pellet={1,0}},{nose_1={0,0}},{nose_1={4,0}},{nose_0={0,1}},{nose_1={.5,.5}},{nose_1={1}},{nose_1={1,0,2}},{nose_1={1,0,-1}},{nose_1={1,0,1,0}},{nose_1=1},{nothing={1,0}}} do
+  local fixed=assert(Schema.migrate(p,catalog));assert(next(fixed.upgrades)==nil and fixed.paperMilli==605000)
+  -- FFP Test 162 saved one number per condition: those loads too, crumpled, with its tokens.
+  local old=Schema.defaults(catalog);old.xpMilli=xpFor(20);old.tokensBought=1;old.upgrades={nose_1={1,1}}
+  old=assert(Schema.migrate(old,catalog));assert(next(old.upgrades)==nil and Upgrades.tokens(old,catalog,20)==3)
+  for _,bad in {{pellet={1,0,0,0}},{nose_1={0,0,0,0}},{nose_1={10,0,0,0}},{nose_0={0,1,0,0}},{nose_1={.5,.5,0,0}},{nose_1={1}},{nose_1={1,0}},{nose_1={1,0,-1,0}},{nose_1={3,0,0,4}},{nose_1={1,0,1,0,0}},{nose_1=1},{nothing={1,0,0,0}}} do
    local q=Schema.defaults(catalog);q.xpMilli=xpFor(20);q.tokensBought=9;q.upgrades=bad;assert(not Schema.validate(q,catalog))
   end
  end)
@@ -148,7 +175,7 @@ function Spec.run()
   local words=assert(Upgrades.gain(catalog,plane,{},"wings_1",1));assert(words:match("^%+%d+ Speed"),words)
   assert(Upgrades.gain(catalog,plane,{},"wings_1",2):find("Swerve"))
   assert(Upgrades.gain(catalog,plane,{},"tail_1",1)==nil) -- (not on this plane)
-  assert(Upgrades.first(plane,{})=="body" and Upgrades.first(plane,{[plane.body]={3,0},[plane.nose]={3,0}})=="wings")
+  assert(Upgrades.first(plane,{})=="body" and Upgrades.first(plane,{[plane.body]={9,0,0,0},[plane.nose]={9,0,0,0}})=="wings")
  end)
  test("no token is sold when nothing could take it",function()
   local p=Schema.defaults(catalog);assert(Upgrades.room(p,catalog,50))

@@ -526,7 +526,7 @@ function Service:_effect(p,op,boostState,seed,playtimeClaim)
 			-- A plane part's receipt from before they were free: Mint, and any tokens and Paper on it come back.
 			if Upgrades.bought(p.ownership,self.catalog:get(op.catalogID)) then
 				local ways=p.upgrades[op.catalogID]
-				local total=safeAdd(p.paperMilli,(ways and ways[3] or 0)*Upgrades.PAPER*Economy.MILLI)
+				local total=safeAdd(p.paperMilli,(ways and ways[3] or 0)*Economy.MILLI)
 				if not total then return nil,"overflow" end
 				p.paperMilli=total;Upgrades.arrive(p.upgrades,op.catalogID)
 			end
@@ -536,8 +536,8 @@ function Service:_effect(p,op,boostState,seed,playtimeClaim)
 		local why=Upgrades.refuses(p,self.catalog,level,op.part,op.way,op.how)
 		if why then return nil,why end
 		local how=Upgrades.bought(p.ownership,self.catalog:get(op.part)) and "free" or op.how
-		if how=="paper" then p.paperMilli-=Upgrades.PAPER*Economy.MILLI end
-		Upgrades.add(p.upgrades,op.part,op.way,how=="paper")
+		if how=="paper" then p.paperMilli-=Upgrades.price(p.upgrades,op.part)*Economy.MILLI end
+		Upgrades.add(p.upgrades,op.part,op.way,how)
 		result={type="PartUpgraded",part=op.part,way=op.way,how=how,count=Upgrades.count(p.upgrades,op.part),tokens=Upgrades.tokens(p,self.catalog,level)}
 	elseif op.kind=="upgradeToken" then
 		local total=safeAdd(p.tokensBought,1)
@@ -552,12 +552,12 @@ function Service:_effect(p,op,boostState,seed,playtimeClaim)
 		else
 			local price=op.paid and 0 or Upgrades.unfoldPaper(p.unfolds)*Economy.MILLI
 			-- Tokens come back as tokens and Paper as Paper: a token skips levels, so Paper may never turn into one.
-			local back,sheets=Upgrades.used(p,self.catalog)
-			local total=safeAdd(p.paperMilli,sheets*Upgrades.PAPER*Economy.MILLI)
+			local back,spent=Upgrades.used(p,self.catalog)
+			local total=safeAdd(p.paperMilli,spent*Economy.MILLI)
 			if not total then return nil,"overflow" end
 			if total<price then return nil,"insufficient_paper" end
 			p.paperMilli=total-price;p.upgrades={};p.unfolds+=1
-			result={type="Unfolded",paper=price/Economy.MILLI,back=back,sheets=sheets}
+			result={type="Unfolded",paper=price/Economy.MILLI,back=back,refund=spent}
 		end
 	elseif op.kind=="lookUnlock" then applied,err=Looks.grant(v,op.lookID,op.id)
 	elseif op.kind=="lookPurchase" then applied,err=Looks.buyWithPaper(v,op.lookID,op.id)

@@ -116,16 +116,17 @@ function PartBuyNote.short(part, have, getPaper, buy)
 	shown()
 end
 
--- An upgrade Paper can't make now (why: its level, or too little Paper): a token skips that. One of yours, or for Robux (price) and used
+-- An upgrade Paper can't make now (why: its level, or too little Paper): a token fills the rest of the bar
+-- (left: its small upgrades) all the same. One of yours, or for Robux (price) and used
 -- on it at once. adds: "+3 Speed"; to: the condition it reaches; getPaper(): the shop, when Paper is all that is missing.
-function PartBuyNote.token(name, way, adds, to, why, price, getPaper, go)
+function PartBuyNote.token(name, way, adds, to, left, why, price, getPaper, go)
 	local warnY = TOP + 3 * (SLIP + GAP) - GAP + 26
 	local buttonY = warnY + 2 * LINE + 18
 	sheetFor(buttonY + 104 + 72, price and "1 upgrade token" or "Use a token?")
 	slip(1, string.format("%s: %s, %s", name, way, adds))
 	slip(2, string.format("It becomes %s.", to))
 	slip(3, why, RED)
-	local words = PaperUI.words(note, "Prestige", "A token skips the level and the Paper.\nUpgrades start over when you prestige.", SIDE, warnY, W - 2 * SIDE, 2 * LINE, 54)
+	local words = PaperUI.words(note, "Prestige", (left < 3 and string.format("A token fills just the last %s now.\n", left == 1 and "box" or left .. " boxes") or "A token fills all three boxes at once.\n") .. "Upgrades start over when you prestige.", SIDE, warnY, W - 2 * SIDE, 2 * LINE, 54)
 	words.TextXAlignment, words.TextWrapped = Enum.TextXAlignment.Center, true
 	local x = getPaper and 690 or 290
 	local function use() close(); go() end

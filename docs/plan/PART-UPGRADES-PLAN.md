@@ -8,8 +8,8 @@
 
 ## What the player gets
 1. All 24 plane parts from the first minute, Crumpled. Guns and boosters still open by level and cost Paper or Robux.
-2. An upgrade costs 1,000 Paper. Creased is open from the start, Crisp opens at level 15, Mint at level 30.
-   A **token** is one upgrade on any part that skips both the Paper and the level: five free by level 50, more for Robux.
+2. Three small upgrades fill a bar and take a part to its next condition. Each costs 200 Paper on the way to Creased, 400 to Crisp, 600 to Mint. Creased is open from the start, Crisp opens at level 15, Mint at level 30.
+   A **token** fills the whole bar on any part and skips both the Paper and the level: five free by level 50, more for Robux.
 3. Each upgrade is a choice: **Stronger** (more of what the part is good at) or **Steadier** (less of what it is bad at).
    Classic parts have no weakness, so they have one button, **Better**.
 4. Three upgrades a part: Crumpled, Creased, Crisp, Mint. The part's look changes each time.
@@ -63,8 +63,12 @@ new: thin bodies carry two guns where the others carry three.
 grey and says "Top speed reached". A token is never taken for nothing.
 
 ## Paper, levels and tokens (Alan 2026-12-26; one free token a level was wrong: it left Paper with nothing to buy)
-- **Paper:** 1,000 an upgrade, about three average matches. A whole Mint plane is 12 upgrades, all parts are 72. The plane parts used to
-  cost 94,000 Paper of the game's 167,400; five tokens and 67,000 Paper now make every part Mint.
+- **Paper:** 200, 400, 600 a small upgrade (`part_upgrades.paper`; Alan 2026-12-26: "multiple upgrades until you move durability levels"). The first is
+  affordable after one average match (330). A Mint part is 9 small upgrades and 3,600 Paper, a Mint plane 14,400, all 24 parts 86,400; the plane parts used to
+  cost 94,000 of the game's 167,400.
+- **What a small upgrade adds:** a third of the bar, dealt a shown point at a time so each shows something (`pieces` in `PartUpgrades.luau`); three the same way add
+  up to exactly the old single upgrade, so Mint is as strong as the simulator measured. Stronger and Steadier can be mixed inside a bar.
+- **A token on a part-full bar** fills only the rest; its note says how many boxes.
 - **Levels:** Creased 1, Crisp 15, Mint 30 (`part_upgrades.levels`; the two levels are Claude's pick, Alan's idea). An average player
   passes level 12 on day 1 and 22 on day 2 or 3 (`tools/pacing.py`).
 - **Free tokens:** one at levels 10, 20, 30, 40 and 50, and nowhere else (`token_levels`).

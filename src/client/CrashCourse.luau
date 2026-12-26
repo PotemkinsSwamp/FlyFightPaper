@@ -370,10 +370,10 @@ local function partUp(hangar)
 	return { text = said, page = "customize", linger = 3.6,
 		update = follow(hangar, {
 			{ words = "Now your wings. Click Wings.", at = function() return "Tab_wings" end, done = function(s) return s.slot == "wings" end },
-			{ words = "They're Crumpled! Click the green button to smooth them out.", at = function() return "Action1" end, done = function() return false end },
+			{ words = "They're Crumpled! Fill the three boxes: click the green button.", at = function() return "Action1" end, done = function() return false end },
 		}, function(ctx, s)
 			if s.practice and s.practice.paper > 0 then return false end
-			ctx.data.words = "Better wings! Upgrades cost Paper.\nYou earn Paper in every match."
+			ctx.data.words = "They're Creased now! Upgrades cost Paper.\nYou earn Paper in every match."
 			return true
 		end) }
 end

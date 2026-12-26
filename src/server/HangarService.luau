@@ -38,7 +38,8 @@ end
 function Service:upgrade(player,part,way,how)
  self:enqueue(player,{kind="upgradePart",part=part,way=way,how=how},function(ok,result)
   if ok then self:refit(player) end
-  self:message(player,ok and self.catalog:get(part).name.." is "..Upgrades.CONDITIONS[result.count+1].." now."
+  self:message(player,ok and self.catalog:get(part).name..(result.count%Upgrades.BAR==0 and " is "..Upgrades.CONDITIONS[result.count//Upgrades.BAR+1].." now."
+    or string.format(": %d of %d to %s.",result.count%Upgrades.BAR,Upgrades.BAR,Upgrades.CONDITIONS[result.count//Upgrades.BAR+2]))
    or result=="part_mint" and "That part is Mint already." or result=="no_token" and "No tokens left."
    or result=="insufficient_paper" and "You need more Paper." or result=="level_locked" and "Reach the required level first, or use a token."
    or "That upgrade could not be saved. Try again shortly.")

@@ -117,9 +117,9 @@ on the left, a pegboard with the real parts is the menu on the right, for all ei
 - **Presets** show Skins and Trails only, and their own paint until you put a skin on; nothing of a preset is ever saved over a loadout.
 - **Turning it to see (2026-12-24, [his words](../decisions/2026-12-24-customize-in-the-showroom.md)):** drag the plane and it stays 10 s after your last touch (`STAYS` in `HangarStage`), then goes back; the wheel stays where you put it until another kind opens. With Guns open a click on the plane picks the nearest gun spot; the dots for the other kinds show on every other tab but Trails. A second click right on the chosen gun takes it off. All off shows whenever a gun is on.
 - **Upgrades on the board** (built and played in FFP Test's Studio 2026-12-25, in no game yet; [plan](../plan/PART-UPGRADES-PLAN.md)): body, nose,
-  wings and tail cards show the part's condition and three boxes; under them the part on the plane, what it is next, and its choices (Stronger /
+  wings and tail cards show the part's condition and three boxes (small upgrades toward the next one; all full at Mint); under them the part on the plane, what it is next, and its choices (Stronger /
   Steadier, or Better) with what each adds to *this* plane, counted by `ctx.rows` as the clipboard counts. Grey: "Top speed reached", or Mint.
-  The button carries its price: 1,000 Paper (goes at once), or a token or 49 Robux when the level is shut or Paper is short (`PartBuyNote.token` says why and asks). A second press waits for the server, and one second more. Token plate beside
+  The button carries its price: 200, 400 or 600 Paper (goes at once), or a token or 49 Robux when the level is shut or Paper is short (`PartBuyNote.token` says why and asks). A second press waits for the server, and one second more. Token plate beside
   the Paper: a tap goes to the first part that can be upgraded; it moves until the first token is used, from the first finished match on. Unfold under
   it once an upgrade is made, not at the desk. **Quick build** (`QuickBuild`): Speed, Health, Handling, All-round; Undo takes it back; phones open the four
   from one button. None of these on the Presets board or in a lesson. The desk's Customize is the same board, and the plane there changes at once.
