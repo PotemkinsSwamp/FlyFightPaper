@@ -1,13 +1,13 @@
 {
-  "path": "operations/02c3e747-090d-414b-8fdb-e24e20e69b19",
-  "operationId": "02c3e747-090d-414b-8fdb-e24e20e69b19",
+  "path": "operations/d8fab2bf-503b-46a5-88ce-304f662bde61",
+  "operationId": "d8fab2bf-503b-46a5-88ce-304f662bde61",
   "done": true,
   "response": {
-    "path": "assets/110112294418569",
+    "path": "assets/131790311565585",
     "revisionId": "1",
-    "revisionCreateTime": "2026-12-26T23:02:58.497Z",
-    "assetId": "110112294418569",
-    "displayName": "Town car-taxi",
+    "revisionCreateTime": "2026-12-26T23:41:00.814Z",
+    "assetId": "131790311565585",
+    "displayName": "Town simple car-taxi",
     "description": "Retained FlyFightPaper classroom art, resized to a shared 1024-pixel atlas.",
     "assetType": "Model",
     "creationContext": {

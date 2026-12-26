@@ -1,13 +1,13 @@
 {
-  "path": "operations/7af20393-c518-4215-8713-bcac5470192f",
-  "operationId": "7af20393-c518-4215-8713-bcac5470192f",
+  "path": "operations/7d776ac7-bba2-4dbc-9a36-d4aa493368a6",
+  "operationId": "7d776ac7-bba2-4dbc-9a36-d4aa493368a6",
   "done": true,
   "response": {
-    "path": "assets/111976067219728",
+    "path": "assets/106622961607687",
     "revisionId": "1",
-    "revisionCreateTime": "2026-12-26T23:02:48.962Z",
-    "assetId": "111976067219728",
-    "displayName": "Town car-sedan",
+    "revisionCreateTime": "2026-12-26T23:40:55.874Z",
+    "assetId": "106622961607687",
+    "displayName": "Town simple car-sedan",
     "description": "Retained FlyFightPaper classroom art, resized to a shared 1024-pixel atlas.",
     "assetType": "Model",
     "creationContext": {

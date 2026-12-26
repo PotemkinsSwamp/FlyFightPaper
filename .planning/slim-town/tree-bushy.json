@@ -1,13 +1,13 @@
 {
-  "path": "operations/6037cea7-96d0-46e5-bb15-64d846c82558",
-  "operationId": "6037cea7-96d0-46e5-bb15-64d846c82558",
+  "path": "operations/6fa48f6d-5c04-41ea-b140-df4720f25da6",
+  "operationId": "6fa48f6d-5c04-41ea-b140-df4720f25da6",
   "done": true,
   "response": {
-    "path": "assets/118716455692833",
+    "path": "assets/132362584182742",
     "revisionId": "1",
-    "revisionCreateTime": "2026-12-26T23:02:31.786Z",
-    "assetId": "118716455692833",
-    "displayName": "Town tree-bushy",
+    "revisionCreateTime": "2026-12-26T23:40:39.471Z",
+    "assetId": "132362584182742",
+    "displayName": "Town simple tree-bushy",
     "description": "Retained FlyFightPaper classroom art, resized to a shared 1024-pixel atlas.",
     "assetType": "Model",
     "creationContext": {

@@ -1,13 +1,13 @@
 {
-  "path": "operations/9e5d5817-2c23-4366-a8da-73e1bd5037fd",
-  "operationId": "9e5d5817-2c23-4366-a8da-73e1bd5037fd",
+  "path": "operations/8b106556-33f1-4dcd-8144-03a02fa07e3d",
+  "operationId": "8b106556-33f1-4dcd-8144-03a02fa07e3d",
   "done": true,
   "response": {
-    "path": "assets/105266828893752",
+    "path": "assets/130957536386231",
     "revisionId": "1",
-    "revisionCreateTime": "2026-12-26T23:03:07.129Z",
-    "assetId": "105266828893752",
-    "displayName": "Town car-van",
+    "revisionCreateTime": "2026-12-26T23:41:06.252Z",
+    "assetId": "130957536386231",
+    "displayName": "Town simple car-van",
     "description": "Retained FlyFightPaper classroom art, resized to a shared 1024-pixel atlas.",
     "assetType": "Model",
     "creationContext": {

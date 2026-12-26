@@ -1,13 +1,13 @@
 {
-  "path": "operations/2b5dc1b7-b255-48a4-b323-68e0d199792d",
-  "operationId": "2b5dc1b7-b255-48a4-b323-68e0d199792d",
+  "path": "operations/f0d3bdaf-9fa6-476a-b9ba-bc51185970b3",
+  "operationId": "f0d3bdaf-9fa6-476a-b9ba-bc51185970b3",
   "done": true,
   "response": {
-    "path": "assets/73893252418868",
+    "path": "assets/111640649579064",
     "revisionId": "1",
-    "revisionCreateTime": "2026-12-26T23:02:26.799Z",
-    "assetId": "73893252418868",
-    "displayName": "Town street-lamp",
+    "revisionCreateTime": "2026-12-26T23:40:34.869Z",
+    "assetId": "111640649579064",
+    "displayName": "Town simple street-lamp",
     "description": "Retained FlyFightPaper classroom art, resized to a shared 1024-pixel atlas.",
     "assetType": "Model",
     "creationContext": {
