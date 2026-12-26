@@ -305,7 +305,7 @@ function Runtime.new(flight,combat,bots,profiles,commerce)
    local p=flight.pilots[player];if p and flight.onService then flight.onService(p,value) end
   elseif action=="profile" then
    -- Not in the click budget (the client refreshes every 3 s), but at most once a second per player.
-   if os.clock()-(player:GetAttribute("LastProfileAt") or -math.huge)>=1 then player:SetAttribute("LastProfileAt",os.clock());self:sendProfile(player) end
+   if os.clock()-(player:GetAttribute("LastProfileAt") or -math.huge)>=1 then player:SetAttribute("LastProfileAt",os.clock());self:sendProfile(player,value=="tick") end
   elseif action=="groupJoined" then -- the client's join prompt said yes: check and pay (at most every 10 s)
    if os.clock()-(player:GetAttribute("GroupCheckedAt") or -math.huge)>=10 then
     player:SetAttribute("GroupCheckedAt",os.clock())
@@ -1894,7 +1894,9 @@ function Runtime:queueSettlement()
  task.spawn(self.note,self,"save",workspace:GetServerTimeNow(),r.result,r.earnings,paid)
  if self.rewardQueue then self.rewardQueue:step() end
 end
-function Runtime:sendProfile(player)
+-- tick: only the client's 3-second refresh. The same save again is not sent (a phone unpacks it once for each of its 16 listeners), but
+-- once every 30 s it is: a day change on the client's own clock is answered there.
+function Runtime:sendProfile(player,tick)
  local profile=self.profiles:view(player,true)
  if profile then
   local e=self.profiles.entries[player]
@@ -1914,11 +1916,15 @@ function Runtime:sendProfile(player)
    local ok,text=pcall(function() return game:GetService("HttpService"):JSONEncode(shown) end)
    if ok then player:SetAttribute("HangarGoals",text) end
   end
-  self.profileView:FireClient(player,{paper=math.floor(profile.paperMilli/1000),xp=math.floor(profile.xpMilli/1000),ownership=profile.ownership,upgrades=profile.upgrades,tokensBought=profile.tokensBought,unfolds=profile.unfolds,looks=profile.looks,chests=profile.chests,dailyGift=profile.dailyGift,
+  local sent={paper=math.floor(profile.paperMilli/1000),xp=math.floor(profile.xpMilli/1000),ownership=profile.ownership,upgrades=profile.upgrades,tokensBought=profile.tokensBought,unfolds=profile.unfolds,looks=profile.looks,chests=profile.chests,dailyGift=profile.dailyGift,
    missions=live,chestPaperAllowed=self.profiles.service:chestPaperAllowed(e.account,player),
    presets=profile.presets,rangePresets=profile.rangePresets,settings=profile.settings,lessons=profile.lessons,unlocksSeen=profile.unlocksSeen,qualification=profile.qualification,statistics=profile.statistics,capsule=profile.capsule,boosts=boost.status=="ok" and boost.value.boosts or profile.boosts,keptBoosts=profile.keptBoosts,mock=self.profiles.mock,
    friends=profile.friends and {thanked=#profile.friends.rewarded,group=profile.friends.group} or nil,
-   kept=self.profiles.service:takeKept(e.account)}) -- missions paid by a day change, for the client's notice
+   kept=self.profiles.service:takeKept(e.account)} -- missions paid by a day change, for the client's notice
+  local ok,text=pcall(Http.JSONEncode,Http,sent)
+  if tick and ok and e.sentText==text and os.clock()-e.sentAt<30 then return end
+  e.sentText,e.sentAt=ok and text or nil,os.clock()
+  self.profileView:FireClient(player,sent)
  end
 end
 function Runtime:matchTotals(row)
@@ -2007,6 +2013,15 @@ function Runtime:step(dt)
   end
   snapshot.result=result
  end
+ -- To every phone only when something on it changed, or the second a clock shows (it was ten times a second, changed or not, each
+ -- unpacked for a dozen listeners).
+ local now=snapshot.serverTime
+ snapshot.serverTime=nil
+ local ok,text=pcall(Http.JSONEncode,Http,snapshot)
+ local clock=math.ceil((snapshot.endsAt or 0)-now).." "..math.ceil((snapshot.phaseEndsAt or 0)-now)
+ if ok and text==self.viewText and clock==self.viewClock then return end
+ self.viewText,self.viewClock=ok and text or nil,clock
+ snapshot.serverTime=now
  self.view:FireAllClients(snapshot)
 end
 return Runtime
