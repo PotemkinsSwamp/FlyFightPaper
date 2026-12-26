@@ -20,8 +20,8 @@ Previous (marketing): [TikTok and Moments read, creators picked](handoff-2026-12
 
 [First Fold trails saved](handoff-2026-12-09-1629-trails-lane-first-fold-saved.md). Cloud version 1623 includes Dragon gold and ash, unpublished. Next check ordinary equipment with two players.
 
-★ START HERE (beta): Part upgrades: the other 20 parts have their Crumpled, Creased and Mint looks as a picture (2026-12-26), nothing uploaded; FFP Test is on 162, the public game untouched. Next: his OK on the picture, then upload and see them in FFP Test ([handoff](handoff-2026-12-26-0138-beta-lane-20-parts-looks-wait-for-his-ok.md)).
-Previous (beta): [handoff](handoff-2026-12-26-0101-beta-lane-ffp-test-162-lessons-teach-upgrades.md)
+★ START HERE (beta): Part upgrades: all 24 parts redrawn (2026-12-26), Mint without dark lines and about half the triangles; nothing uploaded; FFP Test is on 162, the public game untouched. Next: his OK on the picture, then upload and see them in FFP Test; after that slim the skins and the town ([handoff](handoff-2026-12-26-0243-beta-lane-mint-without-lines-slimmer-parts.md)).
+Previous (beta): [handoff](handoff-2026-12-26-0138-beta-lane-20-parts-looks-wait-for-his-ok.md)
 
 
 
