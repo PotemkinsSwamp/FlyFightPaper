@@ -20,8 +20,8 @@ Previous (marketing): [TikTok and Moments read, creators picked](handoff-2026-12
 
 [First Fold trails saved](handoff-2026-12-09-1629-trails-lane-first-fold-saved.md). Cloud version 1623 includes Dragon gold and ash, unpublished. Next check ordinary equipment with two players.
 
-★ START HERE (beta): The small and bigger backlog jobs and a first speed round are built (2026-12-26), in FFP Test's Studio, not published. Next: one Studio Play on Alan's go, his go to publish FFP Test, then a match on his iPhone to see where a phone's time goes. FFP Test is on 162, the public game untouched ([handoff](handoff-2026-12-26-1753-beta-lane-small-jobs-and-first-speed-round.md)).
-Previous (beta): [handoff](handoff-2026-12-26-1707-beta-lane-backlog-with-alan.md)
+★ START HERE (beta): The town's ground toys are cut to a quarter or less of their triangles and low mode's town is simpler too (2026-12-26), on the branch, not uploaded or published. Next, each on Alan's go: the two uploads, the rest of the muted Play, publishing FFP Test, then a match on his iPhone to see where a phone's time goes. FFP Test is on 162, the public game untouched ([handoff](handoff-2026-12-26-1823-beta-lane-town-toys-cut-low-mode-simpler.md)).
+Previous (beta): [handoff](handoff-2026-12-26-1753-beta-lane-small-jobs-and-first-speed-round.md)
 
 
 
