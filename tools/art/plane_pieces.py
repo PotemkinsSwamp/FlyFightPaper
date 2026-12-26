@@ -42,6 +42,9 @@ FLIP = {"pellet"}
 parts = json.loads((PLANES / "classic/parts.json").read_text(encoding="utf-8"))
 stickers = json.loads((PLANES / "stickers/stickers.json").read_text(encoding="utf-8"))
 meshes = json.loads((PLANES / "uploads.json").read_text(encoding="utf-8"))["meshes"]
+# The slimmed copies in the same boxes (tools/art/part_conditions.py, @2 = Crisp) take the place of the paper pieces' first meshes.
+SLIM = {k[:-2]: v["mesh"] for k, v in json.loads((PLANES / "conditions/uploads.json").read_text(encoding="utf-8")).items() if k.endswith("@2") and "mesh" in v
+        and not k.startswith("tail-")}  # (Classic's tail stays whole: slimmed, its fin strip stood off the paper)
 exports = {e["object"]: e for e in parts["exports"]}
 # The other parts and boosters (tools/art/plane_set.py): same frame and slot pivots; added once their meshes are read.
 SET = json.loads((PLANES / "set/parts.json").read_text(encoding="utf-8"))
@@ -165,7 +168,7 @@ def piece(stem):
     position = [round(e["slot_pivot"][i] + e["center_offset_from_slot"][i], 6) for i in range(3)]
     up = PAPER.get(stem)
     return mesh_part(stem, e["size"], position, e["suggested_color3_255"], e["region"],
-                     mesh=up["mesh"] if up else e.get("mesh"), paint=surface(up) if up else "")
+                     mesh=SLIM.get(stem) or (up["mesh"] if up else e.get("mesh")), paint=surface(up) if up else "")
 
 
 def weapon(folder):

@@ -204,6 +204,12 @@ mistake would be easy to make twice.
   Steam game then found no second one, but three old screenshots of the Roblox game, one with Roblox's sign on it, that no script used: what comes along in a copied folder is looked at too.
 
 ## Making 3D models
+- **Count the holes before uploading a slimmed or bent model** (2026-12-26, the plane parts). The game draws paper from the front only, so a dropped or flipped
+  triangle is a slit onto the sky, and Blender's pictures hide it by drawing both sides. 344 pieces went up and all six planes had slits that pictures
+  side by side had missed. The check: draw the model with and without back faces and count the pixels that differ, from 14 sides, today's model beside it.
+  The causes: judging "nobody can see this" from four points a triangle (use lines of sight from all round), and joining folds that lie close together, which turns triangles over.
+- **`ApplyMesh` stops the game until the shape is in memory** (about 120 ms a piece, 344 at worst). `CreateMeshPartAsync` alone is not enough (still 94 ms now and
+  then); `ContentProvider:PreloadAsync({part})` after it is (0.04 ms). See `shaped` in `src/client/PlaneLooks.luau`.
 - **A one-angle concept picture is a close wide-angle shot: fit a real camera before reading any size** (2026-12-10,
   Noob Blade). Read as a flat (orthographic) view, the picture gave a blade a third too long and wings twice too deep,
   and the first two builds were wrong everywhere. What worked: fit a perspective camera to something in the picture

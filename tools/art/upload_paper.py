@@ -56,9 +56,9 @@ if args[:1] == ["meshes"]:
     RECORD.write_text(json.dumps(rec, indent=2) + "\n")
     if MODE == "conditions":  # PlaneLooks.luau reads these; run tools/generate_config.py after
         man = json.loads((D / "pieces.json").read_text())
-        rows = {r["piece"]: {"mesh": int(rec[r["piece"]]["mesh"]), "centre": r["centre"], "size": r["size"]} for r in man["pieces"] if "mesh" in rec.get(r["piece"], {})}
+        rows = {r["piece"]: {"mesh": int(rec[r["piece"]]["mesh"]), "centre": r["centre"], "size": r["size"]} for r in man["pieces"] if r["step"] != 2 and "mesh" in rec.get(r["piece"], {})}
         (ROOT / "config/part-conditions.json").write_text(json.dumps({"_comment": "Bent copies of the plane pieces by condition (@0 Crumpled, @1 Creased, @3 Mint; Crisp is the "
-            "piece itself), in the part's own frame, and how a wing's sticker lies on them (lift, slope across, slope along). Written by tools/art/upload_paper.py conditions meshes.",
+            "piece itself: its slimmed mesh is in plane_pieces.py), in the part's own frame, and how a wing's sticker lies on them (lift, slope across, slope along). Written by tools/art/upload_paper.py conditions meshes.",
             "pieces": rows, "stickers": man["stickers"]}, indent=1) + "\n")
     if MODE == "sheet":  # the game reads the copies from config (PlaneLooks.luau); run tools/generate_config.py after
         pieces = {k: {key: int(v[key]) for key in ("mesh", "normal") if key in v} for k, v in sorted(rec.items()) if "mesh" in v}

@@ -235,21 +235,50 @@ def paint(pairs, shade, base, floor):
     return out
 
 
-def seen(pieces, share=.02):
-    """Drop the facets no eye can reach: `pieces` is one part's {name: [(corners, shade)]}. Judged on the part alone, so a face that a
-    neighbour hides stays (another nose or tail may leave it open)."""
+def seen(pieces, sights=400_000):
+    """Drop the facets no eye can reach: `pieces` is one part's {name: [(corners, shade)]}. Straight lines of sight from all round the part;
+    what none of them meets first is hidden. (Four points a facet let the sky show through on all six planes, 2026-12-26.) Judged on the part
+    alone, so a face that a neighbour hides stays (another nose or tail may leave it open)."""
     flat = [t for painted in pieces.values() for t, _ in painted]
     tree = BVHTree.FromPolygons([Vector(c[:3]) for t in flat for c in t], [(3 * i, 3 * i + 1, 3 * i + 2) for i in range(len(flat))], epsilon=0)
-    rng = np.random.default_rng(1); D = rng.normal(size=(96, 3)); D /= np.linalg.norm(D, axis=1)[:, None]
-    def open_(t):
-        P = t[:, :3]; n = np.cross(P[1] - P[0], P[2] - P[0]); n /= max(np.linalg.norm(n), 1e-12); hit = total = 0
-        for w in ((1, 1, 1), (4, 1, 1), (1, 4, 1), (1, 1, 4)):
-            at = Vector((np.array(w) @ P) / sum(w) + n * 2e-3)
-            for d in D:
-                d = d if d @ n > 0 else -d
-                total += 1; hit += tree.ray_cast(at, Vector(d))[0] is None
-        return hit > share * total
-    return {name: [(t, g) for t, g in painted if open_(t)] for name, painted in pieces.items()}
+    C = np.array([t[:, :3] for t in flat]).reshape(-1, 3); mid = (C.min(0) + C.max(0)) / 2; half = (C.max(0) - C.min(0)) / 2; far = float(np.linalg.norm(half)) * 3
+    rng = np.random.default_rng(1); D = rng.normal(size=(sights, 3)); D /= np.linalg.norm(D, axis=1)[:, None]
+    P = mid + rng.uniform(-1, 1, (sights, 3)) * half - D * far; met = np.zeros(len(flat), int)
+    for p, d in zip(P.tolist(), D.tolist()):
+        k = tree.ray_cast(Vector(p), Vector(d))[2]
+        if k is not None: met[k] += 1
+    keep = iter(met > 1); return {name: [f for f in painted if next(keep)] for name, painted in pieces.items()}
+
+
+def holes(tris, sights=40_000):
+    """How much sky shows through a part, in ten-thousandths of what is seen of it: the game draws paper from the front only."""
+    T = np.array([t[:, :3] for t in tris]); C = T.reshape(-1, 3); mid = (C.min(0) + C.max(0)) / 2; half = (C.max(0) - C.min(0)) / 2; far = np.linalg.norm(half) * 3
+    tree = BVHTree.FromPolygons([Vector(c) for c in C], [(3 * i, 3 * i + 1, 3 * i + 2) for i in range(len(T))], epsilon=0); N = np.cross(T[:, 1] - T[:, 0], T[:, 2] - T[:, 0])
+    rng = np.random.default_rng(3); D = rng.normal(size=(sights, 3)); D /= np.linalg.norm(D, axis=1)[:, None]; P = mid + rng.uniform(-1, 1, (sights, 3)) * half - D * far
+    seen_, through = 0, 0
+    for p, d in zip(P, D):
+        at, v, met = Vector(p), Vector(d), False
+        for _ in range(12):
+            spot, _, k, _ = tree.ray_cast(at, v)
+            if k is None: through += met; break
+            met = True
+            if N[k] @ d < 0: break
+            at = spot + v * 1e-3
+        seen_ += met
+    return 1e4 * through / max(seen_, 1)
+
+
+def joining(slot, ready, cond):
+    """How far this part's folds may be joined without tearing paper open: (share of tiny_of, angle). Too much turned whole facets over (2026-12-26)."""
+    painted = {n: v for n, v in ready.items() if "sticker" not in n}; most = holes([t for v in painted.values() for t, _ in v]) + 5; tried = []
+    for share, flat in ((1, None), (.5, None), (.2, None), (0, None), (0, JOIN[0] / 2), (0, JOIN[0] / 5), (0, .1)):
+        tris = []
+        for n, v in painted.items():
+            ob = build_mesh("try", v, lambda p: p[:3], share * tiny_of(slot, n, cond), flat); m = ob.data
+            tris += [np.array([m.vertices[i].co for i in f.vertices]) for f in m.polygons]; bpy.data.objects.remove(ob)
+        tried.append((holes(tris), share, flat))
+        if tried[-1][0] <= most: return tried[-1]
+    return min(tried, key=lambda x: x[0])
 
 
 # ---- reading today's pieces, building the bent ones ----------------------------------------------------------------------
@@ -266,7 +295,7 @@ def read_piece(path, pos, size):
     return tris
 
 
-def build_mesh(name, painted, place, tiny=0):
+def build_mesh(name, painted, place, tiny=0, flat=None):
     """A Blender mesh of the painted facets; `place` maps a point of the part's frame to the scene."""
     mesh = bpy.data.meshes.new(name)
     mesh.from_pydata([place(c[:3]) for t, _ in painted for c in t], [], [(3 * i, 3 * i + 1, 3 * i + 2) for i in range(len(painted))])
@@ -277,7 +306,7 @@ def build_mesh(name, painted, place, tiny=0):
     bm = bmesh.new(); bm.from_mesh(mesh); bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=1e-3)
     layer = bm.loops.layers.color.get("Shade")
     for e in bm.edges: e.seam = len(e.link_faces) == 2 and abs(e.link_faces[0].loops[0][layer][0] - e.link_faces[1].loops[0][layer][0]) > JOIN[1]
-    bmesh.ops.dissolve_limit(bm, angle_limit=math.radians(JOIN[0]), verts=bm.verts, edges=bm.edges, delimit={"UV", "SEAM"})
+    bmesh.ops.dissolve_limit(bm, angle_limit=math.radians(JOIN[0] if flat is None else flat), verts=bm.verts, edges=bm.edges, delimit={"UV", "SEAM"})
     if tiny: bmesh.ops.dissolve_degenerate(bm, dist=tiny, edges=bm.edges)   # folds that landed a hair apart become one
     bmesh.ops.triangulate(bm, faces=bm.faces); bm.to_mesh(mesh); bm.free()
     ob = bpy.data.objects.new(name, mesh); bpy.context.scene.collection.objects.link(ob); return ob
@@ -346,7 +375,7 @@ def look_of(part, slot, pieces, box, cond):
     return ready
 
 
-def tiny_of(slot, name, cond): return 0 if cond == "Crisp" or any(k in name for k in ("accent", "tape", "mk2-cardboard")) else .02 if cond == "Mint" else TINY[slot]
+def tiny_of(slot, name, cond): return 0 if cond == "Crisp" or any(k in name for k in ("accent", "tape", "mk2-cardboard", "sticker")) else .02 if cond == "Mint" else TINY[slot]
 
 
 def export(parts):
@@ -354,15 +383,18 @@ def export(parts):
     out = pa.PLANES / "conditions"; out.mkdir(exist_ok=True); bpy.ops.wm.read_factory_settings(use_empty=True); rows = []; stickers = {}
     for part in parts:
         slot = part.split("_")[0]; pieces, box = part_pieces(part, slot, [pa.PLANES / "paper-sample", pa.PLANES / "paper-set"])
-        for step, cond in ((0, "Crumpled"), (1, "Creased"), (3, "Mint")):
-            ready = look_of(part, slot, pieces, box, cond)
+        for step, cond in enumerate(CONDITIONS):          # Crisp (@2) takes the place of today's piece itself (plane_pieces.py)
+            ready = look_of(part, slot, pieces, box, cond); torn, share, flat = joining(slot, ready, cond); print("HOLES", part, cond, round(torn, 1), share, flat, flush=True)
             for name, pos, size, _ in pieces:
                 if "sticker" in name:
                     if step < 2: h, sx, sz = sticker_move(part, (pos[0], pos[2]), cond); stickers[f"{name}@{step}"] = [round(float(v), 5) for v in (h + .02, sx, sz)]
                     continue
-                ob = build_mesh(f"{name}@{step}", ready[name], lambda p: (p[0], -p[2], p[1]), tiny_of(slot, name, cond))
-                P = np.array([v.co for v in ob.data.vertices]); lo, hi = P.min(0), P.max(0); mid = (lo + hi) / 2
-                ob.data.transform(Matrix.Translation(-Vector(mid))); size2 = hi - lo
+                ob = build_mesh(f"{name}@{step}", ready[name], lambda p: (p[0], -p[2], p[1]), share * tiny_of(slot, name, cond), flat)
+                P = np.array([v.co for v in ob.data.vertices]); lo, hi = P.min(0), P.max(0); mid = (lo + hi) / 2; size2 = hi - lo
+                ob.data.transform(Matrix.Translation(-Vector(mid)))
+                if step == 2:                                             # in exactly today's box, so only the mesh id changes
+                    assert abs(size2 - (size[0], size[2], size[1])).max() < .08, name
+                    size2, mid = np.array((size[0], size[2], size[1])), np.array((pos[0], -pos[2], pos[1])); ob.data.transform(Matrix.Diagonal((*(size2 / (hi - lo)), 1)))
                 for o in bpy.data.objects: o.select_set(o == ob)
                 bpy.context.view_layer.objects.active = ob
                 bpy.ops.export_scene.fbx(filepath=str(out / f"{name}@{step}.fbx"), use_selection=True, object_types={"MESH"}, global_scale=.01, apply_unit_scale=False,
@@ -376,7 +408,7 @@ def export(parts):
 
 # ---- the picture ---------------------------------------------------------------------------------------------------------
 def material(name, color, normal, tint=None):
-    m = bpy.data.materials.new(name); m.use_nodes = True; nt = m.node_tree; b = nt.nodes["Principled BSDF"]; b.inputs["Roughness"].default_value = .75
+    m = bpy.data.materials.new(name); m.use_nodes = True; m.use_backface_culling = True; nt = m.node_tree; b = nt.nodes["Principled BSDF"]; b.inputs["Roughness"].default_value = .75
     def tex(path, data):
         x = nt.nodes.new("ShaderNodeTexImage"); x.image = bpy.data.images.load(str(path), check_existing=True)
         x.image.colorspace_settings.name = "Non-Color" if data else "sRGB"; return x.outputs[0]
@@ -411,14 +443,14 @@ def main():
         for c, cond in enumerate(names):
             total = before = 0; each = {}
             for slot, (pieces, box) in parts.items():
-                ready = look_of(lo[slot], slot, pieces, box, cond)
+                ready = look_of(lo[slot], slot, pieces, box, cond); _, share, flat = joining(slot, ready, cond)
                 for name, pos, size, tris in pieces:
                     w = where[name]; k = np.array(w["size"]) / np.array(size); at = np.array(w["centre"]); painted = ready[name]
                     def place(p):
                         q = at + (np.array(p) - np.array(pos)) * k
                         x, y = q[0] * math.cos(TURN) + q[2] * math.sin(TURN), -q[2] * math.cos(TURN) + q[0] * math.sin(TURN)
                         return (x + (c - (len(names) - 1) / 2) * GX, y - r * GZ, q[1])
-                    ob = build_mesh(f"{r}-{look}-{cond}-{name}", painted, place, tiny_of(slot, name, cond)); n = len(tris) if cond == "Crisp" else len(ob.data.polygons)
+                    ob = build_mesh(f"{r}-{look}-{cond}-{name}", painted, place, share * tiny_of(slot, name, cond), flat); n = len(tris) if cond == "Crisp" else len(ob.data.polygons)
                     if "sticker" not in name: before += len(tris); total += n; each[name] = each.get(name, 0) + n
                     if sheet and "sticker" in name: ob.hide_render = True
                     file = "wings-" + name.split("-", 1)[1] if "sticker" in name else name
