@@ -20,8 +20,8 @@ Previous (marketing): [TikTok and Moments read, creators picked](handoff-2026-12
 
 [First Fold trails saved](handoff-2026-12-09-1629-trails-lane-first-fold-saved.md). Cloud version 1623 includes Dragon gold and ash, unpublished. Next check ordinary equipment with two players.
 
-★ START HERE (beta): Part upgrades: the Customize board, Unfold and Quick build are built and played in FFP Test's Studio on the branch `part-upgrades`, not saved or published. Next: step 4, shop and level-up ([handoff](handoff-2026-12-25-1923-beta-lane-part-upgrades-customize-board.md)).
-Previous (beta): [handoff](handoff-2026-12-25-1847-beta-lane-part-upgrades-rules-and-flying.md)
+★ START HERE (beta): Part upgrades: the shop's Parts page, the level-up token and the starter pack are built and pressed through in FFP Test's Studio on the branch `part-upgrades`, not saved or published. Next: step 5, the four condition looks of one plane for his yes ([handoff](handoff-2026-12-25-1940-beta-lane-part-upgrades-shop-and-level-up.md)).
+Previous (beta): [handoff](handoff-2026-12-25-1923-beta-lane-part-upgrades-customize-board.md)
 
 
 
