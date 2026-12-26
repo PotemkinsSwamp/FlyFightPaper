@@ -107,6 +107,7 @@ a token is used; it asks first and says how many tokens come back. Never in a ma
   sticker keeps its own flat mesh and lies on the facet under it.
 - **Where looks and frame rate pull apart, frame rate wins** (Alan, same day).
 - The 15 skins that replace the whole shape stay clean; the condition then shows on the part's card only.
+- **The other 20 parts' looks, made 2026-12-26, waiting for Alan's OK on the picture; nothing uploaded** ([angled](../../.planning/part-upgrades/twenty-parts.jpg), [from behind](../../.planning/part-upgrades/twenty-parts-behind.jpg)): the same four conditions, drawn as five whole planes (`PLANES=` in `tools/art/part_conditions.py`). Swept and Delta have their own Creased folds; the pressed Mint lines are softer on cardboard. Triangles for a plane without stickers, today to Crumpled: 855 to 1,164, 965 to 1,561, 1,164 to 1,510, 1,110 to 1,902 (Cardboard Gunship), 2,719 to 3,024 (Toilet Roll Gunship); Creased and Mint stay within about 110 of today.
 - **Gate, settled 2026-12-26:** Alan has no slow phone to measure on, so slow devices simply never fly the bent parts. In light mode (which turns itself on
   for a slow device: [performance](../systems/performance.md)) every flying plane wears today's pieces, and only the menus' planes show their condition
   (`bentName` in `PlaneLooks.luau`; checked in Studio both ways). Built, not published. Every other device: 1.5% more triangles, no difference measured on Alan's PC.
