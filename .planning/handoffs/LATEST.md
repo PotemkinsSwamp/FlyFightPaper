@@ -20,8 +20,8 @@ Previous (marketing): [TikTok and Moments read, creators picked](handoff-2026-12
 
 [First Fold trails saved](handoff-2026-12-09-1629-trails-lane-first-fold-saved.md). Cloud version 1623 includes Dragon gold and ash, unpublished. Next check ordinary equipment with two players.
 
-★ START HERE (beta): The full audit's speed fixes are in and checked on the branch (2026-12-26); the uploaded plane pieces had slits, fixed, 278 to go up again; FFP Test is on 162, the public game untouched. Next: his go for the 278, then see them in FFP Test ([handoff](handoff-2026-12-26-0514-beta-lane-audit-fixes-in-pieces-reupload.md)).
-Previous (beta): [handoff](handoff-2026-12-26-0243-beta-lane-mint-without-lines-slimmer-parts.md)
+★ START HERE (beta): All 24 parts show their four conditions in FFP Test's Studio, checked up close and in a match (2026-12-26); not published; FFP Test is on 162, the public game untouched. Next: thin the big skins with before-and-after pictures, Dragon first ([handoff](handoff-2026-12-26-0609-beta-lane-parts-in-studio-checked.md)).
+Previous (beta): [handoff](handoff-2026-12-26-0514-beta-lane-audit-fixes-in-pieces-reupload.md)
 
 
 
