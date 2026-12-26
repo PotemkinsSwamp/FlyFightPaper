@@ -16,7 +16,7 @@ Alan sent a short video about it and asked whether the paper can help. The paper
 | Sensation, fantasy | our strongest: flying a paper plane through a giant classroom |
 | Challenge | the core, and too steep at the start (below) |
 | Expression | the Hangar and the skins, but most new players leave before they see it |
-| Submission | what Alan meant by "they just passively play". We have little of it; the balloons in [the new break](../decisions/2026-12-26-the-break-in-your-hangar.md) are a first piece |
+| Submission | what Alan meant by "they just passively play". We have little of it; [the new break](../decisions/2026-12-26-the-break-in-your-hangar.md) in your Hangar is a first piece |
 | Fellowship | teams, voice, friends; a new player is nearly always alone with bots |
 | Discovery, narrative | the vents and hidden targets; no story, and none needed |
 

@@ -65,7 +65,7 @@ People speed up when a goal is near and visible (medium, [P10](../research/PLAYE
 - **When it's paid:** as it is earned, so whoever leaves in the middle of a match keeps it. The finish bonus stays at the end.
 - **Not in** Training, the Range, the winners' moment or the break.
 - **Records:** add Lift refills and what each kind of pay brought to the match record, so the amounts can be checked.
-- **His looks, in this order:** a picture of the screen drawn on a real screenshot, PC and phone; three sounds each for boom, burst, tick and stamp, by ear in Studio; then the moment itself.
+- **His look, once (Alan, 2026-12-26):** the picture and the sounds together, in the one big test of everything built since.
 - **Checks:** going down with nothing earned, with two slips and with more than six; the bar filling twice at once; Launch pressed at every moment of it; on a slow phone; and with all words hidden.
 
 On the [roadmap](BETA-ROADMAP.md) as row 39. Back to [HOME](../HOME.md)
