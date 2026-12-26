@@ -96,6 +96,29 @@ function Spec.run()
 		end
 		for _, vent in ipairs(Ducts.vents) do assert(exits[vent], "no run comes out of vent " .. vent) end
 	end)
+	test("the way out of the ducts leads to a vent from anywhere in them, and is nil outside", function()
+		assert(Rules.wayOut(Vector3.new(0, 300, 0), Vector3.xAxis) == nil, "down in the room")
+		local floor = Ducts.floor_y + Ducts.height / 2
+		local function walk(at, look)
+			for step = 1, 40 do
+				local to, name = Rules.wayOut(at, look)
+				assert(to, "lost the way at " .. tostring(at))
+				if to.Y < Ducts.floor_y then return step, name end
+				look, at = (to - at).Unit, to
+				at = Vector3.new(at.X, floor, at.Z)
+			end
+			error("round and round from " .. tostring(at))
+		end
+		for name, spot in Ducts.rooms do walk(Vector3.new(spot[1], floor, spot[2]), Vector3.xAxis) end
+		for _, link in Ducts.links do
+			local a, b = Ducts.rooms[link[1]], Ducts.rooms[link[2]]
+			for share = 0.1, 0.9, 0.2 do
+				local at = Vector3.new(a[1] + (b[1] - a[1]) * share, floor, a[2] + (b[2] - a[2]) * share)
+				walk(at, Vector3.new(b[1] - a[1], 0, b[2] - a[2]).Unit)
+				walk(at, Vector3.new(a[1] - b[1], 0, a[2] - b[2]).Unit)
+			end
+		end
+	end)
 	return result
 end
 return Spec

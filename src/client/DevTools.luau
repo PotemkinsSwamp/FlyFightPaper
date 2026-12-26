@@ -359,6 +359,17 @@ function DevTools.menu(initialCategory)
 			{ "Bench: gun", function() require(script.Parent.FirstVisit).pretend("gun") end, studio = true, close = true },
 			{ "Bench: plane", function() require(script.Parent.FirstVisit).pretend("plane") end, studio = true, close = true },
 			-- The main menu's Free chest for joining the group, shown again; a tap pays a real chest and opens it as a trail.
+			-- The phone's stick, three ways (docs/decisions/2026-12-24-smoother-stick-same-flying.md): today's, then gentler small pushes. Its name says which is on.
+			{ "Stick: next feel", function()
+				local curve = ({ [1.5] = 2, [2] = 2.5, [2.5] = 1.5 })[Root:GetAttribute("DevStickCurve") or 1.5]
+				Root:SetAttribute("DevStickCurve", curve)
+				local note = require(script.Parent.PaperUI).loud(Instance.new("TextLabel"))
+				local gui = Instance.new("ScreenGui")
+				gui.DisplayOrder, gui.Parent = 50, player:WaitForChild("PlayerGui")
+				note.BackgroundTransparency, note.Size, note.Position, note.TextSize = 1, UDim2.new(1, 0, 0, 60), UDim2.fromScale(0, 0.3), 36
+				note.Text, note.Parent = ({ [1.5] = "Stick: today's", [2] = "Stick: A, softer", [2.5] = "Stick: B, softest" })[curve], gui
+				game:GetService("Debris"):AddItem(gui, 2.5)
+			end, test = true, close = true },
 			-- The Crash Course's offer card, as after a first match (CrashOffer). The course itself is on the Training board.
 			{ "Crash Course offer", function() workspace:SetAttribute("DevCrashOffer", os.clock()) end, close = true },
 			{ "Free chest (group)", function() workspace:SetAttribute("DevFreeChest", true) end, studio = true, close = true },

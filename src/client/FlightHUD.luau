@@ -160,8 +160,7 @@ function HUD.start(getPlane, action)
 		end
 		return marker
 	end
-	-- Off-screen arrows: a crayon double chevron (pointing right, turned to aim) at the screen edge pointing at an
-	-- enemy behind or beside you.
+	-- Off-screen arrows: a crayon double chevron (pointing right, turned to aim) at the screen edge.
 	local arrows = {}
 	local Zone = require(script.Parent.ControlZone)
 	local zoneArrow
@@ -174,7 +173,18 @@ function HUD.start(getPlane, action)
 		return arrow
 	end
 	zoneArrow = makeArrow("ZoneArrow")
+	-- Who is shooting you: a big red arrow that follows them until SHOT_FOR seconds after their last hit (Alan 2026-12-26: "the arrow
+	-- should only pop up if you're being shot at and it's pointing to the person that's shooting at you, not just all the enemies").
+	-- And one quiet arrow to the nearest enemy, only when none has been on screen for ALONE_FOR seconds: it finds a new player a fight.
+	local SHOT_FOR, ALONE_FOR = 3, 1
+	local shooterArrow, quietArrow = makeArrow("ShooterArrow"), makeArrow("NearestArrow")
+	quietArrow.ImageTransparency = 0.4
+	local seenAt, nearestFoe = 0, nil -- when an enemy was last on screen; the one the quiet arrow is on
 	local zoneMoveArrow, lastZone, zoneMovedUntil = makeArrow("ZoneMoveArrow"), nil, 0
+	local LOST_FOR = 6
+	local DuctRules = require(Root.Shared.DuctRules)
+	local outArrow, ductSince = makeArrow("WayOutArrow"), nil
+	local outWords -- "Way out", beside it (made below, with the lettering)
 	local voteArrow, votePhase, playing = makeArrow("VoteArrow"), false, false -- (playing: a round is on)
 	local function arrowFor(index)
 		local arrow = arrows[index]
@@ -209,6 +219,8 @@ function HUD.start(getPlane, action)
 	local PaperUI = require(script.Parent.PaperUI)
 	local NameLine = require(script.Parent.NameLine)
 	local UIArt = require(Root.Shared.UIAssets)
+	outWords = PaperUI.blackOutline(PaperUI.loud(PaperUI.words(gui, "WayOut", "Way out", 0, 0, 260, 50, 34)))
+	outWords.AnchorPoint, outWords.TextXAlignment, outWords.TextColor3, outWords.Visible = Vector2.new(0.5, 0.5), Enum.TextXAlignment.Center, Color3.new(1, 1, 1), false
 	local function panel(name, anchor, position, size)
 		local frame = Instance.new("Frame")
 		frame.Name, frame.AnchorPoint, frame.BackgroundTransparency = name, anchor, 1
@@ -522,6 +534,17 @@ function HUD.start(getPlane, action)
 	end
 	local left = corner("Bars", Vector2.new(0, 1), 630)
 	local pcRows = { health = bar(left, "Health", 160, 178, 630), lift = bar(left, "Lift", 85, 178, 630), boost = bar(left, "Boost", 10, 178, 630) }
+	-- The key that boosts, on a slip of its own at the bar's end (Alan 2026-12-26: "It needs to say shift"); it follows Settings > Controls.
+	do
+		local Options = require(script.Parent.Options)
+		local slip = PaperUI.keepShape(PaperUI.image(left, "BoostKeySlip", UIArt.hud.slip, 622, 14, 150, 62, 1.5), UIArt.hud.slip)
+		local words = PaperUI.words(slip, "Words", "", 26, 8, 104, 46, 34)
+		words.TextXAlignment, words.TextScaled = Enum.TextXAlignment.Center, true
+		Instance.new("UITextSizeConstraint", words).MaxTextSize = 34
+		local function show() words.Text = Options.keyName("boost") end
+		Root:GetAttributeChangedSignal("Key_boost"):Connect(show)
+		show()
+	end
 	-- Touch screens (Alan 2026-12-20, live 2340: up top they covered the view, worst with Boost): under the plane in the
 	-- bottom middle, slimmer and shorter strips, the words kept at their size (already a phone's smallest).
 	local PHONE = { strip = 52, cellW = 24, cellH = 26, step = 26, wordsH = 44, valueW = 74, valueAt = 108, nameAt = 34 }
@@ -639,28 +662,34 @@ function HUD.start(getPlane, action)
 		local target = AimHelp.pick(AimHelp.eased(Gameplay.combat, Players.LocalPlayer:GetAttribute("EasyAim") or 0), aimMemory, FlightState, now, inAir)
 		FlightState.target = target
 		local shown = 0
+		local hit = FlightState.hitBy
+		local shooter = hit and now - hit.at < SHOT_FOR and hit.id or nil
 		for _, m in foes do
 			if m.ahead and seen(m.root) then
 				shown += 1
 				local marker = markerFor(shown)
 				marker.Position, marker.Visible = UDim2.fromOffset(m.point.X, m.point.Y - 14), true
 				local mark = markOf(m.model)
-				marker.BackgroundColor3 = mark and mark.color or Color3.fromRGB(255, 120, 80)
+				marker.BackgroundColor3 = m.model.Name == shooter and Color3.fromRGB(255, 50, 40) or mark and mark.color or Color3.fromRGB(255, 120, 80)
+				marker.Size = m.model.Name == shooter and UDim2.fromOffset(15, 15) or UDim2.fromOffset(9, 9)
 			end
 		end
+		if shown > 0 or not flying then seenAt, nearestFoe = now, nil end
 		for index = shown + 1, #markers do markers[index].Visible = false end
-		-- Off-screen arrows: the nearest enemies within 800 studs that are behind or beside you and not hidden behind
-		-- the city (up to 4), plus always the plane locking on to you, in red.
+		-- Off-screen arrows, red: whoever is locking on to you, and whoever is shooting you.
+		local shotFrom, near, nearGap = nil, nil, math.huge
 		for _, m in foes do
 			local point = m.point
 			if not (m.ahead and point.X >= 0 and point.X <= screen.X and point.Y >= 0 and point.Y <= screen.Y) then
 				local locker = m.model:GetAttribute("LockTarget") == plane.Name
-				local distance = (m.root.Position - body.Position).Magnitude
-				if locker or distance < 800 and seen(m.root) then
-					m.locker, m.rank = locker, locker and -1 or distance
+				if m.model.Name == shooter then shotFrom = m.root
+				elseif locker then
+					m.rank = (m.root.Position - body.Position).Magnitude
 					table.insert(behind, m)
 				end
 			end
+			local gap = (m.root.Position - body.Position).Magnitude * (m.root == nearestFoe and 0.8 or 1) -- (it stays on one plane until another is clearly nearer)
+			if gap < nearGap then near, nearGap = m.root, gap end
 		end
 		table.sort(behind, nearer)
 		-- Puts an edge arrow on the screen's rim pointing at `world`.
@@ -693,14 +722,26 @@ function HUD.start(getPlane, action)
 			local arrow = entry and arrowFor(index) or arrows[index]
 			arrow.Visible = entry ~= nil and entry ~= false
 			if arrow.Visible then
-				pointAt(arrow, entry.root.Position, entry.locker and Color3.fromRGB(255, 50, 40) or Color3.fromRGB(255, 120, 80))
+				pointAt(arrow, entry.root.Position, Color3.fromRGB(255, 50, 40))
 			end
+		end
+		shooterArrow.Visible = shotFrom ~= nil
+		if shotFrom then
+			pointAt(shooterArrow, shotFrom.Position, Color3.fromRGB(255, 50, 40))
+			shooterArrow.UIScale.Scale *= 1.6
+		end
+		nearestFoe = near
+		quietArrow.Visible = flying and near ~= nil and now - seenAt > ALONE_FOR and not shotFrom and #behind == 0 and not ductSince and not FlightState.aimPoint
+		if quietArrow.Visible then
+			pointAt(quietArrow, near.Position, Color3.fromRGB(255, 150, 90))
+			quietArrow.UIScale.Scale *= 0.8
 		end
 		-- Airspace Control: a yellow arrow to the zone while it is off screen (to the next spot once it is about to move).
 		local zoneState = Zone.state
 		local goal = zoneState.zone and (zoneState.moveIn <= Gameplay.rounds.control_warning_seconds and zoneState.nextZone or zoneState.zone)
 		local goalAt = goal and Vector3.new(table.unpack(goal.center))
-		local _, goalSeen = goalAt and camera:WorldToViewportPoint(goalAt)
+		local goalSeen = false
+		if goalAt then _, goalSeen = camera:WorldToViewportPoint(goalAt) end
 		-- When the zone moves, a bigger green arrow flashes toward the new spot for a moment, on screen or not, so the
 		-- player can turn toward it (Alan 2026-10-14).
 		if zoneState.zone ~= lastZone then
@@ -714,6 +755,18 @@ function HUD.start(getPlane, action)
 		end
 		zoneArrow.Visible = flying and goalAt ~= nil and not goalSeen and not zoneMoveArrow.Visible
 		if zoneArrow.Visible then pointAt(zoneArrow, goalAt, Color3.fromRGB(255, 205, 40)) end
+		-- Lost in the ceiling ducts for LOST_FOR seconds: a green arrow to the next turn on the way to the nearest vent (DuctRules.wayOut).
+		local outAt = flying and DuctRules.wayOut(body.Position, body.CFrame.LookVector) or nil
+		ductSince = outAt and (ductSince or now) or nil
+		outArrow.Visible = outAt ~= nil and now - ductSince > LOST_FOR
+		if outArrow.Visible then
+			pointAt(outArrow, outAt, Color3.fromRGB(60, 220, 90))
+			local point, ahead = camera:WorldToViewportPoint(outAt)
+			if ahead and point.X > 0 and point.X < screen.X and point.Y > 0 and point.Y < screen.Y then outArrow.Position, outArrow.Rotation = UDim2.fromOffset(point.X, point.Y - 34 * outArrow.UIScale.Scale), 90 end
+			outArrow.UIScale.Scale *= 1.3
+			outWords.Position = outArrow.Position + UDim2.fromOffset(0, (outArrow.Rotation == 90 and -34 or 34) * outArrow.UIScale.Scale)
+		end
+		outWords.Visible = outArrow.Visible
 		-- The vote lap: a white arrow to the nearest vote ring while none is on screen.
 		local nearest, anySeen
 		if flying and votePhase then
@@ -740,7 +793,7 @@ function HUD.start(getPlane, action)
 			place(bracket, path and Course.pathAt(path, workspace:GetServerTimeNow()).Position or target.Position)
 			-- The nose dot sits at the left-click lead's range, so dot-on-marker means the guns really point there.
 			local anyHit, anyHelped, b = false, false, bracket.Position
-			FlightState.onTarget = false -- FIRE's ring is red or yellow (its shots land): phone auto-fire (CombatController)
+			FlightState.lands[1], FlightState.lands[2] = false, false -- each weapon's mark is red or yellow (its shots land): phone auto-fire (CombatController)
 			FlightState.leadPoint = nil -- the first mark that shows
 			FlightState.leadPoint2 = nil -- the secondary's diamond, when both weapons' marks show (the phone aim guide)
 			for group, pipper in ipairs(pippers) do
@@ -761,7 +814,7 @@ function HUD.start(getPlane, action)
 					local onTarget = pipper.Visible and lands
 					helped = pipper.Visible and helped
 					anyHit, anyHelped = anyHit or onTarget, anyHelped or helped
-					if group == 1 then FlightState.onTarget = onTarget or helped end
+					FlightState.lands[group] = onTarget or helped
 					pipper.BackgroundTransparency = onTarget and 0.35 or helped and 0.65 or 1
 					local a = pipper.Position
 					local dx, dy = a.X.Offset - b.X.Offset, a.Y.Offset - b.Y.Offset
@@ -775,7 +828,7 @@ function HUD.start(getPlane, action)
 			local on = anyHit or anyHelped
 			noseDot.BackgroundColor3, noseDot.Size = anyHit and NOSE_ON or anyHelped and NOSE_HELPED or NOSE, UDim2.fromOffset((on and 11 or 10) * crosshairScale, (on and 11 or 10) * crosshairScale)
 		else
-			FlightState.leadFor, FlightState.leadPoint, FlightState.leadPoint2, FlightState.onTarget = nil, nil, nil, false
+			FlightState.leadFor, FlightState.leadPoint, FlightState.leadPoint2, FlightState.lands[1], FlightState.lands[2] = nil, nil, nil, false, false
 			table.clear(markOn)
 			noseDot.BackgroundColor3, noseDot.Size = NOSE, UDim2.fromOffset(10 * crosshairScale, 10 * crosshairScale)
 			bracket.Visible = false
@@ -809,6 +862,40 @@ function HUD.start(getPlane, action)
 			lockBox.Visible = false
 		end
 	end)
+	-- Health, Lift and Boost change on the frame their number does (Alan 2026-12-26: these "have to be instant"), each redrawing only
+	-- itself; the ten looks a second below also call them (a new plane, a finger where there was a mouse).
+	local function rowsNow() return Touch.active() and touchRows or pcRows end
+	local draw = {}
+	function draw.health(plane)
+		local rows, health = rowsNow(), plane:GetAttribute("Health") or 0
+		local cap, full = plane:GetAttribute("MaxHealth") or 120, plane:GetAttribute("OriginalHealth") or 120
+		-- Worn maximum: repairs can't reach the faded cells.
+		rows.health.show(tenths(health, full), "red", cap < full and cap / full * 10 or nil)
+		rows.health.value.Text = tostring(math.max(0, math.ceil(health)))
+	end
+	function draw.lift(plane)
+		local rows, lift = rowsNow(), plane:GetAttribute("Lift") or 0
+		rows.lift.show(tenths(lift, plane:GetAttribute("LiftMax") or 90), "orange")
+		rows.lift.value.Text = string.format("%ds", math.ceil(lift))
+		rows.lift.name.TextColor3 = lift <= 0 and Color3.fromRGB(200, 40, 20) or PaperUI.INK -- out of Lift
+	end
+	function draw.boost(plane)
+		local rows, most = rowsNow(), plane:GetAttribute("BoostMax") or 0
+		rows.boost.visible(most > 0)
+		rows.boost.show(tenths(plane:GetAttribute("Boost") or 0, most), "blue")
+		rows.boost.value.Text = string.format("%.1fs", plane:GetAttribute("Boost") or 0)
+	end
+	local listening, ears = nil, {}
+	local function listen(plane)
+		if plane == listening then return end
+		for _, ear in ears do ear:Disconnect() end
+		listening = plane
+		table.clear(ears)
+		for attribute, bar in { Health = "health", MaxHealth = "health", Lift = "lift", Boost = "boost" } do
+			table.insert(ears, plane:GetAttributeChangedSignal(attribute):Connect(function() if gui.Enabled then draw[bar](plane) end end))
+		end
+	end
+	local TINT = { from = 150, full = 450, most = 0.5 } -- studs from the camera: none before `from`, `most` of the colour from `full` on
 	local update, noteAt = 0, 0
 	Root:GetAttributeChangedSignal("Cutscene"):Connect(function() update = 1 end) -- (the launch throw: the desk menu goes on the same frame)
 	RunService.RenderStepped:Connect(function(dt)
@@ -857,13 +944,20 @@ function HUD.start(getPlane, action)
 		for _, other in ipairs(planes:GetChildren()) do
 			if other ~= plane then
 				local outline = other:FindFirstChild("Outline") or Instance.new("Highlight")
-				outline.Name, outline.FillTransparency, outline.OutlineTransparency = "Outline", 1, 0.15
+				outline.Name, outline.OutlineTransparency = "Outline", 0.15
 				outline.DepthMode = Enum.HighlightDepthMode.Occluded
 				local mark = markOf(other)
 				outline.OutlineColor = not enemy(plane, other) and Color3.fromRGB(110, 190, 255) or mark and mark.color or Color3.fromRGB(255, 120, 80)
 				-- The red is close to the enemies' orange, so it also beats slowly.
 				if mark and mark.pulse then outline.OutlineTransparency = 0.25 + 0.25 * math.sin(os.clock() * 6) end
 				local root = other:FindFirstChild("Root")
+				-- A far plane also gets a light tint of the outline's colour (Alan 2026-12-26: "make the enemies more visible"), none up close,
+				-- so skins show. In steps: only what changed is written.
+				local gap = root and (root.Position - workspace.CurrentCamera.CFrame.Position).Magnitude or 0
+				local tint = math.round(math.clamp((gap - TINT.from) / (TINT.full - TINT.from), 0, 1) * 10) / 10
+				local fill = 1 - (Root:GetAttribute("DevTint") or TINT.most) * tint
+				if outline.FillTransparency ~= fill then outline.FillTransparency = fill end
+				if outline.FillColor ~= outline.OutlineColor then outline.FillColor = outline.OutlineColor end
 				-- The chalk cloud hides outlines like a wall (Alan 2026-10-15); outlines only stop at real walls.
 				outline.Enabled = other:GetAttribute("State") == "FLYING"
 					and not (root and ChalkCloud.blocks(workspace.CurrentCamera.CFrame.Position, root.Position))
@@ -901,22 +995,13 @@ function HUD.start(getPlane, action)
 			capture.Words.Text = zone.zone and zone.moveIn <= Gameplay.rounds.control_warning_seconds
 				and string.format("MOVING IN %d", math.ceil(zone.moveIn)) or crayon(holder[1], holder[2])
 		end
-		local health, cap, full = plane:GetAttribute("Health") or 0, plane:GetAttribute("MaxHealth") or 120, plane:GetAttribute("OriginalHealth") or 120
-		local lift, liftMax = plane:GetAttribute("Lift") or 0, plane:GetAttribute("LiftMax") or 90
-		local boostMax = plane:GetAttribute("BoostMax") or 0
 		local touchNow = Touch.active()
 		local pinned = plane:GetAttribute("Pinned") -- the Range: nothing hurts you and Lift never runs out
 		left.Visible, barsTouch.Visible = not touchNow and not pinned, touchNow and not pinned
-		local rows = touchNow and touchRows or pcRows
-		-- Worn maximum: repairs can't reach the faded cells.
-		rows.health.show(tenths(health, full), "red", cap < full and cap / full * 10 or nil)
-		rows.health.value.Text = tostring(math.max(0, math.ceil(health)))
-		rows.lift.show(tenths(lift, liftMax), "orange")
-		rows.lift.value.Text = string.format("%ds", math.ceil(lift))
-		rows.lift.name.TextColor3 = lift <= 0 and Color3.fromRGB(200, 40, 20) or PaperUI.INK -- out of Lift
-		rows.boost.visible(boostMax > 0)
-		rows.boost.show(tenths(plane:GetAttribute("Boost") or 0, boostMax), "blue")
-		rows.boost.value.Text = string.format("%.1fs", plane:GetAttribute("Boost") or 0)
+		listen(plane)
+		draw.health(plane)
+		draw.lift(plane)
+		draw.boost(plane)
 		local flyingNow = plane:GetAttribute("State") == "FLYING"
 		local slow = flyingNow and (plane:GetAttribute("Braking") and "BRAKE" or FlightState.matching and "SPEED MATCH") or ""
 		slowTag.Text, slowTag.Visible = slow, slow ~= ""

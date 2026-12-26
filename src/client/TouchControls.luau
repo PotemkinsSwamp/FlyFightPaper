@@ -286,7 +286,7 @@ function Touch.start(getPlane)
 		knob.Position = UDim2.new(0.5, offset.X, 0.5, offset.Y)
 		-- A gentle curve: small pushes turn slowly for fine aim, a full push turns at the full rate.
 		local push = offset.Magnitude / radius
-		Touch.stick = push > 0.08 and offset.Unit * push ^ Config.touch_stick_curve or Vector2.zero
+		Touch.stick = push > 0.08 and offset.Unit * push ^ (Root:GetAttribute("DevStickCurve") or Config.touch_stick_curve) or Vector2.zero
 	end)
 	Input.TouchEnded:Connect(function(touch)
 		if touch == stickTouch then stickTouch, Touch.stick, base.Visible, Touch.steering = nil, Vector2.zero, false, false end

@@ -262,6 +262,8 @@
     "aim_lead_max_deg": 90,
     "aim_circle_give_deg": 4,
     "touch_stick_deg_per_s": 110,
+    "wall_help": {"_comment": "Help near walls for new players (Alan 2026-12-26; FlightRules.steerClear): an aim that meets something solid within ahead_s seconds of flying is turned along it at up to turn_deg_s, most when it is close; none in a player's own hangar's way (home_studs).",
+      "ahead_s": 1.5, "turn_deg_s": 110, "radius_studs": 2.5, "head_on": 0.5, "off": 0.3, "home_studs": 420},
     "touch_stick_curve": 1.5,
     "touch_stick_radius": 0.13,
     "autopilot_settle_per_s": 8,

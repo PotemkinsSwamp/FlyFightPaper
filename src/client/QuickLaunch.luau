@@ -19,13 +19,21 @@ local AGAIN = 2 -- seconds without an answer after a press: the buttons come bac
 local TAGGED = 3 -- "More planes" while a save has finished fewer matches than this
 -- 1080p sizes: Launch and Hangar (the strips' own shape); a phone's are bigger to be 44 points tall and more.
 local SIZES = {
-	pc = { launch = Vector2.new(380, 99), hangar = Vector2.new(280, 73) },
-	phone = { launch = Vector2.new(480, 125), hangar = Vector2.new(400, 104) },
+	pc = { launch = Vector2.new(380, 99), hangar = Vector2.new(280, 73), course = Vector2.new(280, 73) },
+	phone = { launch = Vector2.new(480, 125), hangar = Vector2.new(360, 104), course = Vector2.new(360, 104) },
 }
 local PLATE, CHARCOAL = 313 / 90, Color3.fromRGB(58, 54, 52) -- the tags: the fold cam's plate
 
 local Quick = {}
 Quick.busy = function() return false end -- the fold cam sets it: a buy note or a card is open over it
+
+-- The Crash Course's own button (Alan 2026-12-26: "let's add the button after the second time after they go down"), left of the two: MenuController
+-- says whether this player is still to be asked and starts it. DOWNS times down in this visit without a takedown.
+local DOWNS = 2
+Quick.course = function() return false end
+Quick.startCourse = function() end
+local downs = 0
+local function offered() return downs >= DOWNS and Quick.course() end
 
 Quick.watching = function() return false end -- the fold cam sets it: somebody beat you, and you watch them
 
@@ -33,7 +41,7 @@ local player = Players.LocalPlayer
 -- The row's width and height in 1080p sizes, for this screen.
 function Quick.size()
 	local s = SIZES[PaperUI.isPhone() and "phone" or "pc"]
-	return s.launch.X + GAP + s.hangar.X, s.launch.Y
+	return s.launch.X + GAP + s.hangar.X + (offered() and s.course.X + GAP or 0), s.launch.Y
 end
 
 function Quick.start(getPlane)
@@ -42,6 +50,13 @@ function Quick.start(getPlane)
 	Root:WaitForChild("ProfileView").OnClientEvent:Connect(function(profile)
 		local stats = type(profile) == "table" and profile.statistics
 		if type(stats) == "table" and type(stats.matches) == "number" then matches = stats.matches end
+	end)
+	local me = tostring(player.UserId)
+	Root:WaitForChild("CombatEvents").OnClientEvent:Connect(function(events)
+		for _, event in events do
+			if event.kind ~= "death" or event.practice then continue end
+			if event.victimId == me then downs += 1 elseif event.killerId == me then downs = -math.huge end -- (one takedown: they know how)
+		end
 	end)
 	local gui = Instance.new("ScreenGui")
 	gui.Name, gui.IgnoreGuiInset, gui.ResetOnSpawn, gui.DisplayOrder, gui.Enabled = "QuickLaunch", true, false, 5, false
@@ -56,6 +71,7 @@ function Quick.start(getPlane)
 		if not since or os.clock() - since < DEAF then return end
 		pressed, asked = getPlane(), os.clock()
 		since, gui.Enabled = nil, false
+		if name == "course" then Audio.opened("paper"); Quick.startCourse(); return end
 		Audio.play(name == "hangar" and "service" or "reactFly")
 		action:FireServer(name)
 	end
@@ -78,18 +94,24 @@ function Quick.start(getPlane)
 	local drawn
 	local function draw()
 		local phone, keys = PaperUI.isPhone(), Input.PreferredInput == Enum.PreferredInput.KeyboardAndMouse
-		local key = table.concat({ tostring(phone), tostring(keys), tostring(matches) }, " ")
+		local key = table.concat({ tostring(phone), tostring(keys), tostring(matches), tostring(offered()) }, " ")
 		if key == drawn then return end
 		drawn = key
 		for _, child in row:GetChildren() do if child:IsA("GuiObject") then child:Destroy() end end
 		local s = SIZES[phone and "phone" or "pc"]
 		local w, h = Quick.size()
 		row.Size = UDim2.fromOffset(w, h)
+		local from = offered() and s.course.X + GAP or 0
+		if from > 0 then
+			local course = PaperUI.button(row, "Course", Assets.mainmenu.strip.green, "Crash Course", 0, (h - s.course.Y) / 2, s.course.X, s.course.Y, -1, function() press("course") end, math.round(s.course.Y * 0.5))
+			tag(course, "Free chest", -20, phone and 240 or 180, -3, 0.72)
+			require(script.Parent.Report).offer("crash course down", "seen")
+		end
 		-- (the main menu's colours: yellow flies, blue is the Hangar)
 		local size = s.launch
-		local launch = PaperUI.button(row, "Launch", Assets.mainmenu.strip.yellow, "Launch", s.hangar.X + GAP, 0, size.X, size.Y, -1, function() press("again") end, math.round(size.Y * 0.6))
+		local launch = PaperUI.button(row, "Launch", Assets.mainmenu.strip.yellow, "Launch", from + s.hangar.X + GAP, 0, size.X, size.Y, -1, function() press("again") end, math.round(size.Y * 0.6))
 		if keys then tag(launch, "Space", size.X - 130, 150, 3) end
-		local hangar = PaperUI.button(row, "Hangar", Assets.mainmenu.strip.blue, "Hangar", 0, (h - s.hangar.Y) / 2, s.hangar.X, s.hangar.Y, 1, function() press("hangar") end, math.round(s.hangar.Y * 0.6))
+		local hangar = PaperUI.button(row, "Hangar", Assets.mainmenu.strip.blue, "Hangar", from, (h - s.hangar.Y) / 2, s.hangar.X, s.hangar.Y, 1, function() press("hangar") end, math.round(s.hangar.Y * 0.6))
 		if matches > 0 and matches < TAGGED then tag(hangar, "More planes", -30, phone and 260 or 200, -3) end
 	end
 

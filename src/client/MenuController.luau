@@ -124,7 +124,7 @@ function Menu.start()
   local kept=table.clone(settings)
   if kept.stayUpright then kept.stayUpright=nil end
   if kept.vibration then kept.vibration=nil end
-  if not kept.autoShoot then kept.autoShoot=nil end
+  if kept.autoShoot~=false then kept.autoShoot=nil end
   if not kept.legacyCamera then kept.legacyCamera=nil end
   if kept.graphics=="Auto" then kept.graphics=nil end
   kept.calmCamera=nil -- (everybody's now)
@@ -504,6 +504,20 @@ render=function()
   action:FireServer("lessonDone","tipCrash")
   if answer then Tutorial.begin("crash") end
   return true
+ end
+ -- The same offer as a button beside Launch, after going down twice without a takedown (QuickLaunch; Alan 2026-12-26). Leaving it alone is no answer:
+ -- they are still asked after the match.
+ local Quick=require(script.Parent.QuickLaunch)
+ Quick.course=function()
+  local p=state.profile
+  local lessons=p and p.lessons
+  return type(lessons)=="table" and not lessons.crash and not lessons.tipCrash and not state.crashAsked and p.statistics~=nil and p.statistics.matches<=3
+ end
+ Quick.startCourse=function()
+  state.crashAsked=true
+  Report.offer("crash course down","tapped")
+  action:FireServer("lessonDone","tipCrash")
+  Tutorial.begin("crash")
  end
  -- Its chest, carried in like the welcome chest. False if none came.
  function Tutorial.onPrize()

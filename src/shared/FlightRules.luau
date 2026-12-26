@@ -97,6 +97,20 @@ function Rules.herd(frame, way, dt, steering)
  if axis.Magnitude<1e-3 then axis=Vector3.yAxis end -- (straight behind: round to a side)
  return CFrame.fromAxisAngle(axis.Unit,math.rad(math.min(over,math.min(over*HERD_PULL,HERD_MOST)*(steering and HERD_STEERING or 1)*dt)))*frame
 end
+-- Help near walls for new players (Alan 2026-12-26: "it would definitely need to fade"): the aim, on its way into something solid, is turned
+-- along it and a little off it. `normal`: that surface's; `side`: the way round when it is met head on; `near`: 0 at the end of the look
+-- ahead, 1 touching; `help`: 1 for a new player, down to 0. The plane turns no faster than it can; only its aim is moved.
+function Rules.steerClear(frame, normal, side, near, help, dt)
+ local look=frame.LookVector
+ local along=look-normal*look:Dot(normal)
+ if along.Magnitude<Config.wall_help.head_on then along+=side-normal*side:Dot(normal) end
+ if along.Magnitude<1e-3 then return frame end
+ local way=(along.Unit+normal*Config.wall_help.off).Unit
+ local angle=math.acos(math.clamp(look:Dot(way),-1,1))
+ local axis=look:Cross(way)
+ if angle<1e-4 or axis.Magnitude<1e-6 then return frame end
+ return CFrame.fromAxisAngle(axis.Unit,math.min(angle,math.rad(Config.wall_help.turn_deg_s)*help*math.sqrt(math.clamp(near,0,1))*dt))*frame
+end
 -- Everybody's camera (Alan 2026-12-24, docs/decisions/2026-12-24-calm-camera-for-everybody.md): the aim, and the view behind it, never tips
 -- sideways. Level has no meaning straight up or down, so the aim stops pitch_limit_deg above or below the horizon, as a bot's does: no
 -- loops, but for who turns on Settings > Screen > Crazy Camera Flight (`legacyCamera`).

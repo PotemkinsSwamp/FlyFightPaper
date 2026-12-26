@@ -85,7 +85,7 @@ local POP = {
 -- Words at least 30 pixels at 1080p and 21 on a phone, 18 points on a notched iPhone (Alan 2026-12-18): papers grown to fit.
 local SHEET = {
 	pc = { board = { 300, 110, 1320, 900 }, title = { 340, 136, 470, 111, 72 }, pin = 40, close = { 1512, 140, 76 },
-		tabs = { { 836, 160, 220, 64 }, { 1072, 160, 220, 64 }, 32 }, cork = { 340, 268, 1240, 214 }, corkPad = 24, gap = 24,
+		tabs = { { 836, 160, 220, 64 }, { 1072, 160, 400, 64 }, 32 }, cork = { 340, 268, 1240, 214 }, corkPad = 24, gap = 24,
 		thumb = 190, tape = { 176, 46, 30 }, flying = { 84, 40, 30 },
 		hint = { 350, 860, 440, 100, 30 }, big = { 360, 508, 400 }, bigTape = { 380, 56, 36 },
 		-- the notebook sheet at its own shape; rows stand on its ruled lines, right of the red margin (rows: label x, w;
@@ -95,7 +95,7 @@ local SHEET = {
 		custom = { 1250, 520, 320, 90, 40 }, fresh = { 1260, 636, 300, 80, 38 }, plate = { 1290, 722, 240, 50, 30 }, fly = { 1230, 800, 360, 112, 64 } },
 	-- a phone: the cork across the whole sheet (bigger photos), the hint over the buttons on the right
 	phone = { board = { 12, 6, 828, 381 }, title = { 24, 12, 150, 44, 26 }, pin = 15, close = { 782, 12, 46 },
-		tabs = { { 186, 14, 112, 42 }, { 308, 14, 100, 42 }, 21 }, cork = { 22, 62, 808, 116 }, corkPad = 10, gap = 10,
+		tabs = { { 186, 14, 112, 42 }, { 308, 14, 230, 42 }, 21 }, cork = { 22, 62, 808, 116 }, corkPad = 10, gap = 10,
 		thumb = 124, tape = { 104, 28, 21 }, flying = { 58, 28, 21 },
 		hint = { 466, 182, 364, 64, 21 }, big = { 24, 188, 178 }, bigTape = { 168, 30, 21 },
 		-- plain cream paper here: the notebook's ruled lines are too close together at this size for rows to stand on them
@@ -611,11 +611,11 @@ function DeskHangar.new(playerGui, api)
 		end
 		local cx, cy, cs = table.unpack(L.close)
 		white(PaperUI.button(stage, "Close", Assets.mainmenu.boxRed, "X", cx, cy, cs, cs, 2, function() closeSheet() end, math.floor(cs * 0.7)).Label)
-		-- My planes / Presets: the yellow one is the tab you're on (and its words say so too).
+		-- My planes / Ready-made planes: the yellow one is the tab you're on (and its words say so too).
 		local a, b, tabSize = table.unpack(L.tabs)
 		for i, spot in { a, b } do
 			local tab = i == 1 and "mine" or "presets"
-			S.tabs[i] = strip(stage, i == 1 and "MyPlanes" or "Presets", "cream", 2, i == 1 and "My planes" or "Presets",
+			S.tabs[i] = strip(stage, i == 1 and "MyPlanes" or "Presets", "cream", 2, i == 1 and "My planes" or "Ready-made planes",
 				spot[1], spot[2], spot[3], spot[4], 1, function() if S.tab ~= tab then setTab(tab) end end, tabSize)
 			S.tabs[i].Label.TextColor3 = PaperUI.INK
 		end

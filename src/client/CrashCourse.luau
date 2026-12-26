@@ -46,6 +46,7 @@ local function popped(ctx)
 	return now - (ctx.data.base or 0)
 end
 local function touch() return Touch.active() end
+local function auto() return Touch.active() and Root:GetAttribute("AutoFire") ~= false end
 -- Whoever takes their time on a step never runs out of Lift there (the fan step has shown what it is).
 local function topUp(ctx)
 	if (ctx.plane:GetAttribute("Lift") or 100) < 15 and os.clock() - (ctx.data.topped or 0) > 1 then ctx.data.topped = os.clock(); ctx.lesson({ lift = 1 }) end
@@ -54,6 +55,11 @@ end
 local function first() -- in the air at once: aim where it will be
 	return { text = function(ctx)
 			if not ctx.data.steered then return touch() and "Left thumb aims. The view follows. Dragging on the right works too." or "Move the mouse to aim. The view follows." end
+			if auto() then
+				-- (breaking away: the aim holds on to the one you picked until you push away from it)
+				if ctx.data.best > 0 then return "Your aim sticks to one. Push hard away, then steer at the next!" end
+				return "Pop the balloons! Put your aim on the orange ring. It shoots by itself."
+			end
 			return "Pop the balloons! Put your aim on the orange ring and hold left click."
 		end, count = 3, counts = function(ctx) return ctx.data.steered end, linger = 0.6,
 		enter = function(ctx) ctx.data.held, ctx.data.best, ctx.data.asked, ctx.data.base = 0, 0, 0, ctx.count("DrillDown"); Touch.restStick = touch() end,
@@ -408,6 +414,7 @@ local function range()
 			if ctx.data.best and ctx.data.best >= 2 then return "Try any gun here, any time. It's free." end
 			local name = picked and Catalog:get(picked.id).name or "gun"
 			local second = ctx.plane and ctx.plane:GetAttribute("AlternateName") == name
+			if auto() and ctx.plane and (ctx.plane:GetAttribute("AlternateName") or "None") ~= "None" then return "Break 3 targets! Orange ring: gun 1. Blue diamond: gun 2. Aim at either." end
 			return second and "Break 3 targets! Hold right click to fire the " .. name .. "." or "Break 3 targets! Hold left click to fire the " .. name .. "."
 		end, count = 3, out = true, linger = 1.2,
 		enter = function(ctx) ctx.data.broken, ctx.data.best, ctx.data.since = {}, 0, os.clock() end,
@@ -470,7 +477,7 @@ end
 local function settings()
 	return { screen = SCREEN, gotIt = true, pages = 2, reach = true, -- (`reach`: what is lit can be used too)
 		text = function(ctx)
-			if (ctx.data.page or 1) == 1 then return "Drag the pencil: that's how fast you aim. " .. (touch() and "You can move your buttons here too." or "Your keys are here too.") end
+			if (ctx.data.page or 1) == 1 then return "Drag the pencil: that's how fast you aim. " .. (touch() and "You can move your buttons and turn off Auto-fire here too." or "Your keys are here too.") end
 			return "Sound and music are here. Find it all in Menu, then Settings."
 		end,
 		enter = function(ctx) if ctx.menuOpen() then require(script.Parent.SettingsScreen).section(1) end end,

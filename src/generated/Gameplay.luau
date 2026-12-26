@@ -932,6 +932,15 @@ return JSONTypes.map({
         ["upright_pull_deg_s"] = 25,
         ["upright_roll_per_s"] = 3.5,
         ["velocity_response"] = 14,
+        ["wall_help"] = JSONTypes.map({
+            ["_comment"] = "Help near walls for new players (Alan 2026-12-26; FlightRules.steerClear): an aim that meets something solid within ahead_s seconds of flying is turned along it at up to turn_deg_s, most when it is close; none in a player's own hangar's way (home_studs).",
+            ["ahead_s"] = 1.5,
+            ["head_on"] = 0.5,
+            ["home_studs"] = 420,
+            ["off"] = 0.3,
+            ["radius_studs"] = 2.5,
+            ["turn_deg_s"] = 110,
+        }),
     }),
     ["menus"] = JSONTypes.map({
         ["menu_consumes_boost_time_when_loaded"] = true,

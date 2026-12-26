@@ -207,7 +207,7 @@ function SettingsScreen.new(playerGui, api)
 	whiteWords(move)
 	-- (78 apart, was 95, to fit the fifth with each tick clear of the box above: Alan 2026-12-14)
 	tickRow(touchOnly, "launchThrow", "Launch throw", BY + 528) -- the kid's throw when you press LAUNCH (LaunchThrow)
-	tickRow(touchOnly, "autoShoot", "Auto-fire", BY + 606) -- FIRE shoots by itself while the dot is on target
+	tickRow(touchOnly, "autoShoot", "Auto-fire", BY + 606) -- each gun shoots by itself while its own shots land
 	tickRow(touchOnly, "fasterOnFire", "Fast gun on FIRE", BY + 684) -- the faster gun on the big button (CombatController)
 	tickRow(touchOnly, "speedMatch", "Speed match", BY + 762) -- close behind an enemy, your speed eases to theirs
 	tickRow(touchOnly, "aimGuide", "Aim guide", BY + 840) -- pulls the nose toward the plane you chase (AimHelp.hold)
@@ -366,7 +366,7 @@ function SettingsScreen.new(playerGui, api)
 		settings.crosshairSize = settings.crosshairSize or "Medium"
 		settings.matchTips = settings.matchTips ~= false
 		settings.graphics = settings.graphics or "Auto"
-		settings.autoShoot = settings.autoShoot == true
+		settings.autoShoot = settings.autoShoot ~= false
 		settings.fasterOnFire = settings.fasterOnFire ~= false
 		settings.speedMatch = settings.speedMatch ~= false
 		settings.aimGuide = settings.aimGuide ~= false

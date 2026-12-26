@@ -49,9 +49,10 @@ for _, fan in Gameplay.world.fans do
 	if fan.kind == "upward" then table.insert(FANS, Vector3.new(fan.center[1], fan.center[2] - fan.halfsize[2] + 30, fan.center[3])) end
 end
 
+local function autoFire() return Touch.active() and Root:GetAttribute("AutoFire") ~= false end
 local function LOCK_TIP(n)
 	return { key = "tipLock" .. n, group = "tipLock", once = true,
-		text = "Tap 2 and your aim locks onto the blue diamond. FIRE switches it back.",
+		text = "Steer over to the blue diamond, or tap 2: your aim locks there.",
 		when = function(c) return c.flying and FlightState.leadPoint2 ~= nil and c.thumbOn >= 1 end }
 end
 -- Phones (Alan 2026-12-14, 2026-12-15, 2026-12-17): the aim guide helps only a thumb that steers toward the ring, close to
@@ -78,7 +79,7 @@ local TIPS = {
 	{ key = "steer", early = 1, basic = true, once = true, now = true, point = "stick", text = "Move the mouse to steer.", when = function(c) return c.flying end,
 		gone = function(c) return not c.flying or c.shownFor >= STEER_SEEN and c.steeredFor >= STEER_DONE end },
 	-- (again every GAP_SECONDS until the first second of shooting)
-	{ key = "shoot", early = 1, basic = true, now = true, point = "fire", text = "Hold left click to shoot.", when = function(c) return c.flying and c.shownRound.steer ~= nil and c.firedFor < SHOOT_DONE end,
+	{ key = "shoot", early = 1, basic = true, now = true, point = "fire", text = function() return autoFire() and "Aim at the orange ring. Your guns shoot by themselves!" or "Hold left click to shoot." end, when = function(c) return c.flying and c.shownRound.steer ~= nil and c.firedFor < SHOOT_DONE end,
 		gone = function(c) return not c.flying or c.shownFor >= 1.5 and c.firedFor >= SHOOT_DONE end },
 	-- Two kinds of gun aboard (Alan 2026-12-24: on PC people "might not know that you can hold the right click to fire"): said after
 	-- SECOND_WAIT s of flying without it, again every GAP_SECONDS, until the second one has been fired once; then never again.
@@ -100,6 +101,8 @@ local TIPS = {
 	-- Phones with two weapon types (Alan 2026-12-15: "it would have to say this in the match tip. Probably a few times"):
 	-- the aim guide's switch, in three matches, while the guide is at work (three saved keys; one a match: `group`).
 	LOCK_TIP(1), LOCK_TIP(2), LOCK_TIP(3),
+	-- Auto-fire is on for everybody (Alan 2026-12-26: "tell them they can turn it off"); told once, after the first match.
+	{ key = "tipAuto", text = "Your guns shoot by themselves on target. Turn it off in Settings.", when = function(c) return c.flying and autoFire() and not c.basics end },
 	{ key = "tipFold", text = "Folded one! Every fold is points.", when = function(c) return c.recent(c.foldedAt) end },
 	{ key = "tipWall", text = "Scrapes tear your paper. Turn early.", when = function(c) return c.flying and c.recent(FlightState.scrapedAt) end },
 	{ key = "tipControl", text = "Hold the zone with your team.", point = "zone", when = function(c) return c.flying and c.mode == "CONTROL" end },

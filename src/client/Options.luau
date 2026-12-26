@@ -40,7 +40,7 @@ function Options.apply(settings)
  Options.settings=settings
  Root:SetAttribute("LaunchThrow",settings.launchThrow~=false) -- the kid's throw when you press LAUNCH (LaunchThrow)
  Root:SetAttribute("ReactMenu",settings.reactMenu~=false) -- the six drawings come up by themselves after a fold (Reactions)
- Root:SetAttribute("AutoFire",settings.autoShoot==true) -- phones: FIRE shoots by itself on target (CombatController); off until you turn it on
+ Root:SetAttribute("AutoFire",settings.autoShoot~=false) -- phones: each gun shoots by itself when its own shots land (CombatController); on until you turn it off
  Root:SetAttribute("FasterOnFire",settings.fasterOnFire~=false) -- phones: the faster gun on the big FIRE button (CombatController)
  applyKeys(settings.keys)
  Root:SetAttribute("StayUpright",settings.stayUpright~=false) -- a plane left upside down rolls upright (FlightRules.upright)

@@ -509,7 +509,7 @@ function Parts.describe(ctx)
 			for i, row in rows do clip.goals.rows[i] = { text = row.text, done = row.done } end
 		else
 			clip.look = item and { tier = TIER_NAMES[item.tier], tone = item.tier, name = item.name,
-				line = not state.tryLook and Parts.worn(ctx, tab) == "" and "This preset's own paint." or "Looks only. Your stats stay the same." }
+				line = not state.tryLook and Parts.worn(ctx, tab) == "" and "This plane's own paint." or "Looks only. Your stats stay the same." }
 				or { tier = tab == "skin" and "No skin" or "No trail", tone = "common", name = tab == "skin" and "Plain paper" or "Clear sky", line = "Looks only. Your stats stay the same." }
 		end
 	else

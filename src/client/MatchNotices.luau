@@ -280,7 +280,7 @@ function MatchNotices.unlock(level, item, view, tokens)
 		turn(0.6)
 		local token = item.kind == "token"
 		local what = token and "You got" or (item.conditions and "New upgrades" or item.kind == "class" and "New plane" or item.kind == "weapons" and "New weapon" or "New booster") .. (tokens and ", and " .. tokens:lower() or "") .. "!"
-		local how = (token or item.conditions) and "Use it in the Hangar." or item.kind == "class" and "Fly it: Hangar, then Presets." or item.free and "It's on your hangar's workbench." or "Buy it with Paper in the Hangar."
+		local how = (token or item.conditions) and "Use it in the Hangar." or item.kind == "class" and "Fly it: Hangar, then Ready-made planes." or item.free and "It's on your hangar's workbench." or "Buy it with Paper in the Hangar."
 		for i, row in { { what, 20, 38, 33, GOLD }, { item.part.name, 53, 54, 48 }, { how, 108, 34, 26 } } do
 			local label = board.say("Line" .. i, row[1], 146, row[2], 376, row[3], row[4], row[5])
 			PaperUI.fitWords(label, 376)

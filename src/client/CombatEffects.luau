@@ -168,19 +168,6 @@ function Effects.start(getPlane)
  end
  local FEED_PAPER={fold=Color3.fromRGB(255,205,70),death=Color3.fromRGB(235,110,100),assist=Color3.fromRGB(110,165,240)} -- tints on the white slip
  local myId=tostring(Players.LocalPlayer.UserId)
- -- Damage direction: a red bar on a ring around the screen centre, on the side the shot came from.
- local function incoming(gui,attackerId)
-  local attacker=workspace:FindFirstChild("Planes") and workspace.Planes:FindFirstChild(attackerId)
-  local root=attacker and attacker:FindFirstChild("Root");if not root then return end
-  local camera=workspace.CurrentCamera.CFrame
-  local offset=camera:VectorToObjectSpace(root.Position-camera.Position)
-  local angle=(math.abs(offset.X)+math.abs(offset.Y)<1e-3) and math.pi or math.atan2(offset.X,offset.Y)
-  local bar=Instance.new("Frame");bar.Name="DamageDirection";bar.AnchorPoint=Vector2.new(.5,.5);bar.BorderSizePixel=0
-  bar.Size=UDim2.fromOffset(70,10);bar.BackgroundColor3=Color3.fromRGB(255,70,60);bar.Rotation=math.deg(angle)
-  bar.Position=UDim2.new(.5,math.sin(angle)*190,.5,-math.cos(angle)*190);bar.Parent=gui
-  Tween:Create(bar,TweenInfo.new(.9),{BackgroundTransparency=1}):Play()
-  game:GetService("Debris"):AddItem(bar,1)
- end
  -- Hit marker: a red X that snaps in round the nose dot for each confirmed hit (Alan 2026-12-22, of Real Plane Damage's: it "flashed
  -- red on every hit"; white before); a takedown's is bigger, its white edge thicker.
  -- (24 with a hair of white edge since 2026-12-24: 26 and thick was "a little big", 20 with no edge "hard to see".)
@@ -217,7 +204,7 @@ function Effects.start(getPlane)
    local target=workspace.Planes:FindFirstChild(event.target)
    marker(gui,false);HitFeel.hit(target,event.weapon,event.damage)
   elseif event.kind=="hit" and event.target==myId then
-   incoming(gui,event.owner)
+   FlightState.hitBy={id=event.owner,at=os.clock()} -- (FlightHUD's big red arrow follows them)
   elseif event.kind=="wanted" then
    local mine=event.id==myId
    local raw=mine and "You are MOST WANTED!" or "\1 is MOST WANTED!"

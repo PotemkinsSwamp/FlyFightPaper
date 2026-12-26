@@ -318,7 +318,8 @@ function Service:handle(player,action,value)
   -- there at once.
   if not slotOf(value) or not profile.rangePresets then return end
   local loadout=Schema.copy(value.loadout)
-  local ok,reason=loadout and self.catalog:validateLoadout(loadout,nil,1000000000)
+  local ok,reason
+  if loadout then ok,reason=self.catalog:validateLoadout(loadout,nil,1000000000) end
   if not ok then self:message(player,reason=="two weapon types per plane" and "Two weapon types per plane: one for left click, one for right click." or "That plane can't be built. Check capacity and mount types.");return end
   self:enqueue(player,{kind="rangePreset",slot=value.slot,name=profile.rangePresets[value.slot].name,loadout=loadout},function(saved)
    if not saved then self:message(player,"Loadout could not be saved.");return end

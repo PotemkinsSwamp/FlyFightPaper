@@ -5,6 +5,7 @@
 -- Short keys (a row is written often):
 --   pilots[i]: who | bot (tier), level, matches (played before), rating, help (aim help at the end, 1 to 0: AimTuner), team, place, won, done (a counted match), points, paper (earned, as the report card shows it),
 --     by (points by source), folds, deaths, assists, st (seconds per plane state), quiet (flying, no fight for 15 s),
+--     ms = {frame, cpu, gpu, physics, ours (our drawing scripts)} = {middle, slowest 5%} of a frame on that device,
 --     lands, repairs, pickups, bounces (walls hit and survived in a beginner's room), again (quick launches after going down), brake (seconds), device, input, fps, low (worst second), light {off, on (frames a second flying before and after the device was found slow, this visit), long (longest frame after, ms), cpu (ms this device takes over LightMode's sum: a fast PC 0.75)}, ping, left {t, how, state, later (by way of the menu)}, test
 --   pilots[i].planes[j]: body, nose, wings, tail, guns, booster, skin, test, s (seconds flying), boost (seconds), shots,
 --     hits, dmg (each by weapon), took, folds, deaths, assists
@@ -99,6 +100,15 @@ function Record:perf(player, input, rates, now)
 			local each = type(rates[10]) == "table" and rates[10][i]
 			if type(each) ~= "table" or #me.still.list >= 60 then break end
 			table.insert(me.still.list, { t = short((tonumber(each.at) or 0) - self.t0), ms = short(each.ms), data = short(each.data), physics = short(each.physics) })
+		end
+	end
+	-- Where the time of a frame goes on this device: {middle, slowest 5%} in ms, the last half minute's.
+	if type(rates[11]) == "table" then
+		me.ms = {}
+		for _, name in { "frame", "cpu", "gpu", "physics", "ours" } do
+			local each = rates[11][name]
+			local middle, slow = type(each) == "table" and tonumber(each[1]), type(each) == "table" and tonumber(each[2])
+			if middle and slow and middle == middle and slow == slow then me.ms[name] = { short(math.clamp(middle, 0, 9999)), short(math.clamp(slow, 0, 9999)) } end
 		end
 	end
 	me.frames = (me.frames or 0) + math.clamp(average, 0, 999)
@@ -296,7 +306,7 @@ function Record:table(now, result, earnings, paid)
 		local v = me.player and visitors[me.player]
 		if v then row.device, row.input = v.device, v.input end
 		if me.reports then row.fps, row.low, row.ping = math.round(me.frames / me.reports), math.round(me.low), math.round(me.ping / me.reports) end
-		row.light, row.still = me.light, me.still
+		row.light, row.still, row.ms = me.light, me.still, me.ms
 		if typeof(me.player) == "Instance" then row.help = share(me.player:GetAttribute("EasyAim")) end
 		out.pilots[me.index] = row
 		for place, each in result and result.participants or {} do
