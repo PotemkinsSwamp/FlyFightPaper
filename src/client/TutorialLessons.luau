@@ -348,6 +348,7 @@ Lessons.hangar={name="Hangar Tour",screen="HangarScreen",stay="range",ding="soft
   end
   if step.out then
    if hangarOpen(ctx) and Hangar.tour then Hangar.tour.close() end -- Test in Range was skipped: back to the stage
+   if Hangar.tour then Hangar.tour.wear(ctx.plane) end
    return true
   end
   local s=tour()
@@ -394,6 +395,21 @@ Lessons.hangar={name="Hangar Tour",screen="HangarScreen",stay="range",ding="soft
     ctx.data.from=ctx.data.from or s.draft.wings
     ctx.spotlight("Card1","Card2","Card3","Card4","Card5","Card6");return s.draft.wings~=ctx.data.from
    end)},
+  -- Upgrades (Alan 2026-12-26), on the wings just put on, with a practice token (Hangar's `practice`): nothing of yours is spent.
+  {text="Every part is free, but starts Crumpled. This is your token: it makes one part better.",gotIt=true,page="customize",
+   update=function(ctx) ctx.spotlight("TokenCount");return false end},
+  {text=function(ctx)
+    if ctx.data.away then return "Click the glowing Wings tab." end
+    return ctx.data.one and "Click Better to use your token on these wings." or "Stronger adds to what a part is good at. Steadier fixes what it's bad at. Pick one!"
+   end,page="customize",linger=LOOK_AFTER,
+   update=watch(function(ctx,s)
+    if not s.practice or s.practice.tokens<1 then return true end
+    ctx.data.away=s.slot~="wings";ctx.data.one=#Catalog:get(s.draft.wings).upgrades==1
+    if ctx.data.away then ctx.spotlight("Tab_wings") else ctx.spotlight("Action1",not ctx.data.one and "Action2" or nil) end
+    return false
+   end)},
+  {text="Three upgrades make a part Mint. You get a token every level. Unfold gives your tokens back.",gotIt=true,page="customize",
+   update=function(ctx) ctx.spotlight("TokenCount","Unfold");return false end},
   {text="Guns are what your plane shoots. Click the glowing Guns tab.",page="customize",
    update=watch(function(ctx,s) ctx.spotlight("Tab_weapons");return s.slot=="weapons" end)},
   {text="The rings on your plane are its gun spots. Tap the glowing one.",page="customize",

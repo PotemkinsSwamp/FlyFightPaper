@@ -18,6 +18,7 @@ local QuickBuild = require(Root.Shared.QuickBuild)
 local ProfileCard = require(script.Parent.ProfileCard)
 local TornPaper = require(script.Parent.TornPaper)
 local PlaneLooks = require(script.Parent.PlaneLooks)
+local Upgrades = require(Root.Shared.PartUpgrades)
 local HangarTrailPreview = require(script.Parent.HangarTrailPreview)
 local HangarWidgets = require(script.Parent.HangarWidgets)
 local Chests = require(script.Parent.HangarChests)
@@ -779,10 +780,10 @@ function Hangar.new(playerGui, api)
 			TornPaper.dress(got, paper, turn > 0 and 1 or 0)
 			return got
 		end
-		-- Your tokens beside it, and Unfold once one is used. Not on the Presets board (nothing to upgrade there), nor in a lesson.
+		-- Your tokens beside it, and Unfold once one is used. Not on the Presets board (nothing to upgrade there); in a lesson the practice one.
 		local upgrading = not classes and not Root:GetAttribute("TutorialOpen")
 		local plateW = 130 * ProfileCard.PAPER_SHAPE
-		if upgrading then
+		if upgrading or state.practice or range and Root:GetAttribute("TutorialLesson") == "range" then -- (the Range itself: your real tokens work there)
 			local tokens, used = Parts.tokens(ctx)
 			local x, y = phone and left + 40 or 352, phone and 150 or 24
 			if not range then x += plateW + 44 end
@@ -795,7 +796,7 @@ function Hangar.new(playerGui, api)
 			end
 			holder.Position = UDim2.fromOffset(x + plateW / 2, y + 65)
 			setPaper[holder](tokens)
-			beckon(holder, used == 0 and tokens > 0 and (profile.statistics and profile.statistics.matches or 0) > 0)
+			beckon(holder, not state.practice and used == 0 and tokens > 0 and (profile.statistics and profile.statistics.matches or 0) > 0)
 			if used > 0 and not atDesk() then
 				strip("Unfold", "cream", "Unfold", x + plateW / 2 - 110, y + 142, 220, phone and 122 or 74, 2, function() Parts.unfold(ctx) end, phone and 60 or 46)
 			end
@@ -843,7 +844,28 @@ function Hangar.new(playerGui, api)
 
 	-- The screen's name for telemetry (Report): the Range's hangar is practice, not a shop.
 	local function screenName() return state.range and "range" or state.page == "customize" and "customize" or "hangar" end
+	-- A lesson's Hangar (the Hangar Tour, the Crash Course) has upgrades of its own: every part Crumpled and one practice token
+	-- (Alan 2026-12-26), so a lesson never spends yours and works again on a replay. Nothing of it is sent to the server.
+	local real, worn -- the profile as it came; the Range plane wearing the practice upgrades
+	local function practise()
+		local on = state.range and real ~= nil and Root:GetAttribute("TutorialOpen") == true and Root:GetAttribute("TutorialLesson") ~= "range"
+		if on ~= (state.practice ~= nil) then state.practice, state.made = on and { upgrades = {}, tokens = 1 } or nil, nil end
+		profile = real
+		if on then
+			profile = table.clone(real)
+			profile.upgrades, profile.ownership = state.practice.upgrades, {}
+		end
+		if real then PlaneLooks.upgrades = profile.upgrades end
+	end
+	Root:GetAttributeChangedSignal("TutorialOpen"):Connect(function()
+		if not state.practice or Root:GetAttribute("TutorialOpen") then return end
+		practise()
+		if worn and worn.Parent then worn:SetAttribute("Conditions", Upgrades.plane(state.draft, real.upgrades)) end
+		worn, state.before, state.upgradesBefore = nil, nil, nil
+		task.defer(function() if cover.Visible then render() end end) -- (the whole lesson skipped with the Hangar open: your own again)
+	end)
 	render = function()
+		practise()
 		ui.begin()
 		local customizing = state.page == "customize" and onBoard()
 		local room = (state.page == "shelf" or customizing) and profile ~= nil
@@ -964,7 +986,13 @@ function Hangar.new(playerGui, api)
 	-- The Hangar Tour (TutorialLessons) watches what the player does here (page, tab, picked build, spot, draft) and
 	-- can turn back to the binder or close it. ponytail: there is one Hangar screen, so a module field is enough.
 	-- api and fly: the board's own taps, and its Fly (the Crash Course's hangar walk presses them: CrashCourse).
-	Hangar.tour = { api = taps, fly = function() save(true) end, state = state, render = function() render() end, close = function() api.flown() end }
+	Hangar.tour = { api = taps, fly = function() save(true) end, state = state, render = function() render() end, close = function() api.flown() end,
+		-- The Range's plane wears the lesson's upgrades too, on this screen.
+		wear = function(plane)
+			if not state.practice or not state.draft then return end
+			local conditions = Upgrades.plane(state.draft, state.practice.upgrades)
+			if plane:GetAttribute("Conditions") ~= conditions then worn = plane; plane:SetAttribute("Conditions", conditions) end
+		end }
 	-- Only refresh for displayed data. Dictionary order can change between identical network snapshots.
 	local shown
 	local account
@@ -981,7 +1009,7 @@ function Hangar.new(playerGui, api)
 		local key = newProfile and {player:GetAttribute("Paper") or newProfile.paper, newProfile.ownership, newProfile.upgrades, newProfile.tokensBought, newProfile.unfolds, newProfile.looks, newProfile.presets, newProfile.rangePresets, newProfile.chests, newProfile.chestPaperAllowed, newProfile.dailyGift, newProfile.capsule,
 			player:GetAttribute("MenuMessage"), atDesk(), player:GetAttribute("Level"), devMode(), PaperUI.isPhone()}
 		if sameValues(key, shown) and #content:GetChildren() > 0 then return end
-		shown, profile = key, newProfile
+		shown, real = key, newProfile
 		render()
 	end
 	function self.draft() return state.draft end

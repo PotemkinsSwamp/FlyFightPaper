@@ -157,7 +157,7 @@ function Tutorial.start(getPlane)
  -- middle of the view) "wide" and short at the top or bottom, or "tall" at a side (ScreenFit.dodger moves it out of the
  -- way), bigger words both ways, no key names on the buttons; a hint takes the title's line (showHint).
  local textCap=Instance.new("UITextSizeConstraint",text);textCap.MaxTextSize=30 -- (PC: its drawn size; phones 40, in shape())
- local skipCap=Instance.new("UITextSizeConstraint",skip.Label);skipCap.MaxTextSize=30 -- (a touch screen's "Skip  (hold: all)", TouchWords)
+ local skipCap=Instance.new("UITextSizeConstraint",skip.Label);skipCap.MaxTextSize=30
  local notePieces={note=note,title=title,hint=hint,text=text,key=key,tick=tick,gotIt=gotIt,gotItLabel=gotIt.Label,skip=skip,skipLabel=skip.Label}
  local function at(x,y,w,h) return {Position=UDim2.fromOffset(x,y),Size=UDim2.fromOffset(w,h)} end
  local function with(t,more) for k,v in more do t[k]=v end;return t end
@@ -189,7 +189,7 @@ function Tutorial.start(getPlane)
   shapeNow=which;for name,props in SHAPES[which] do PaperUI.set(notePieces[name],props) end
   textCap.MaxTextSize=which=="pc" and 30 or which=="live" and 42 or 40;strip.Visible=which=="live"
   text.TextYAlignment=which=="live" and Enum.TextYAlignment.Center or Enum.TextYAlignment.Top
-  skipCap.MaxTextSize=which=="live" and Touch.active() and 36 or 28;skip.Label.Text=which=="live" and Touch.active() and "Skip" or "Skip  [K]"
+  skipCap.MaxTextSize=Touch.active() and 36 or 28;skip.Label.Text=Touch.active() and "Skip" or "Skip  [K]" -- (a phone's "(hold: all)" hung off the strip, 2026-12-26; holding still skips the lesson)
  end
  local function showHint(words) hint.Text=words;title.Visible=words=="" or not PaperUI.isPhone() end
 

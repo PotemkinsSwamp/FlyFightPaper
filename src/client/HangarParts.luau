@@ -31,7 +31,10 @@ local player = Players.LocalPlayer
 
 local function isLook(tab) return tab == "skin" or tab == "trail" end
 -- Your real level counts your tokens (the Dev menu's "every part" opens guns, not tokens): the server counts the same.
-local function tokensOf(ctx) return Upgrades.tokens(ctx.profile, ctx.catalog, player:GetAttribute("Level") or 1) end
+local function tokensOf(ctx)
+	if ctx.state.practice then return ctx.state.practice.tokens end -- (a lesson's own: Hangar)
+	return Upgrades.tokens(ctx.profile, ctx.catalog, player:GetAttribute("Level") or 1)
+end
 local function owned(ctx, id) return ctx.profile.looks ~= nil and ctx.profile.looks.owned[id] == true end
 -- A Secret skin you don't own shows nothing of itself: no name, a crayon drawing for its picture, its goals to do.
 local function hidden(ctx, item) return item.tier == "secret" and not owned(ctx, item.id) end
@@ -165,6 +168,7 @@ end
 function Parts.tokens(ctx) return tokensOf(ctx), Upgrades.used(ctx.profile, ctx.catalog) end
 -- Every upgrade back: asked first, with what it costs and how many tokens come back.
 function Parts.unfold(ctx)
+	if ctx.state.practice then return end
 	local _, used = Parts.tokens(ctx)
 	PartBuyNote.unfold(used, Upgrades.unfoldPaper(ctx.profile.unfolds), Upgrades.unfoldPaper(ctx.profile.unfolds + 1), player:GetAttribute("Paper") or 0, Prices.robux("unfold"), function(how)
 		drop(ctx)
@@ -307,17 +311,25 @@ local function upgradeFoot(ctx, tab)
 	local bought, tokens = Upgrades.bought(mine.ownership, part), tokensOf(ctx)
 	local to = Upgrades.CONDITIONS[n + 2]
 	local pay = not bought and tokens < 1
+	local done = pay and state.practice ~= nil -- (a lesson: the practice token is used, and nothing is for sale)
 	if bought then small = "You bought this part, so its upgrades are free."
-	elseif pay then small = "No tokens left. You get one every level." end
+	elseif pay then small = done and "You get a token every level." or "No tokens left. You get one every level." end
 	local actions, acts = {}, {}
 	for way, name in Upgrades.ways(part) do
 		local adds = Upgrades.gain(ctx.catalog, ctx.draft, mine.upgrades, part.id, way)
 		if not adds then actions[way] = { text = name, gain = "Top speed reached", tone = "grey" }; continue end
+		if done then actions[way] = { text = name, gain = adds, tone = "grey" }; continue end
 		local price = Prices.robux("upgrade_token")
 		actions[way] = { text = name, gain = adds, tone = "green", token = not bought and not pay, robux = pay and price or nil }
 		local function send(action)
 			drop(ctx)
 			state.before, state.upgradesBefore = ctx.clone(ctx.draft), table.clone(mine.upgrades)
+			if state.practice then
+				Upgrades.add(mine.upgrades, part.id, way)
+				state.practice.tokens -= 1
+				ctx.render()
+				return
+			end
 			ctx.api.action:FireServer(action, { part = part.id, way = way })
 		end
 		acts[way] = function()

@@ -12,7 +12,7 @@ The plane flies at 50 to 80% of its speed (`SLOW` in `CrashCourse`), and the run
 - **The offer** (`CrashOffer`): after the first match's report card and welcome chest, in the "You unlocked" card's place; for whoever left early, at the desk on the next visit, before flying (`tipFirstVisit`
   saved and still `NewPilot`). The Sticker chest, "3 minutes", the chest's real Robux price, **Play** and **Keep fighting**. Any answer is saved (`tipCrash`) and it never comes back
   by itself; a round starting over it is no answer, and it comes again after the next match (first three matches). After a no: a small tag beside Tutorials on the main menu. It is always on the Training board.
-- **Sixteen steps, never frozen, one torn strip of words at a time** (`lesson.live`). In the air: 1 steer, then three balloons; 2 the fan, with Lift at a quarter; 3 the brake turn (at least 4 s, 150 degrees); 4 boost, then a speed bolt;
+- **Seventeen steps (sixteen in the public game), never frozen, one torn strip of words at a time** (`lesson.live`). In the air: 1 steer, then three balloons; 2 the fan, with Lift at a quarter; 3 the brake turn (at least 4 s, 150 degrees); 4 boost, then a speed bolt;
   5 the Guided Eraser on a plane that runs; 6 torn, home through the ring, the pilot presses **Repair**; 7 the mechanic holds out three real guns, tap one. In the real Hangar, where the player presses everything and only the lit thing can be pressed:
   8 Customize, an empty gun spot, your gun onto it; 9 the spot with the Paper Pellet Gun, another gun in its place; 10 one more empty spot, the same gun again (a practice plane: one gun, three empty spots, Weight for exactly three guns);
   11 Wings, any other wings; 12 the plane's numbers, then Weight; 13 Test in Range; 14 three targets; 15 "Crazy flying?": Yes opens the Settings, a crayon arrow goes to Screen, the player ticks Crazy Camera Flight; 16 aim speed, then sound. Then the chest, no card. The server calls it two lessons, `crash` and `crash2` (the second on the Range's stage).
@@ -139,7 +139,7 @@ Each join's log entry carries `RoomClass` (public, tutorial, rookie, regular or 
 **Phone fixes from Alan's run (2026-10-28):** a step that points at a HUD weapon or Boost row frames the round touch
 button instead (FIRE, 2, BOOST; they show during a lesson's read pause); the note waits while the player moves to the
 tutorial room (it showed "Tap LAUNCH" on the menu for 3 s); the Hangar's mount numbers are twice the size on a phone. Round buttons get the round crayon ring; the first shot
-step frames FIRE and the eraser card frames 2; Skip reads "Skip / (hold: all)" on two lines; the naming step shows no
+step frames FIRE and the eraser card frames 2; Skip reads just "Skip" (its "(hold: all)" hung off the strip; holding still skips the lesson, 2026-12-26); the naming step shows no
 key on a phone. A note that dodges to a side now sits under Health and Lift (it sat 58 points high: ScreenFit mixed
 two ways of counting from the top). Seen in Studio at a phone's size (2026-10-28); not yet on Alan's phone.
 **Second phone run (Alan, 2026-10-28 night), fixed:** the tutorial room opens the lesson at once (teleport data;
@@ -162,7 +162,13 @@ right side, left side (tilted 3 degrees) or bottom middle until the step or tip 
 the desk. On a phone the lesson note turns 560 x 400 at a side. Seen in Studio at phone size (bottom and right spots,
 both shapes); match tips and Range notes not yet seen (an account that has seen them all doesn't get them). Not yet
 seen by Alan.
-**The Hangar Tour's Customize steps are on the new board (built 2026-12-24, not published; [pictures](../../.planning/crash-course/hangar-tour-2026-12-24.jpg)).** Thirteen steps: the shelf, name and stat sheet as before, then Customize, the Wings tab, tap any wings (one tap puts them on),
+**Upgrades in the lessons (FFP Test only, 2026-12-26; [his words](../decisions/2026-12-25-every-part-free-and-upgraded.md)).** A lesson's Hangar has upgrades of its own:
+every part Crumpled and one practice token (`practise` in `Hangar.luau`), so a lesson never spends the player's tokens and works again on a replay; nothing of it reaches the
+server, no Robux shows, and the player's own upgrades are back when it ends or is skipped. The Crash Course has one step for it, before the wing swap, because the starter wings are the ones
+with bent looks: "They're Crumpled! Click the green button to smooth them out." The Hangar Tour has three after the wing swap: the token, Stronger or Steadier (or Better), and three upgrades make a
+part Mint, a token every level, Unfold. The Range's own Hangar shows the real token count. Played through on PC and iPhone size.
+
+**The Hangar Tour's Customize steps are on the new board (built 2026-12-24, not published; [pictures](../../.planning/crash-course/hangar-tour-2026-12-24.jpg)).** Thirteen steps (sixteen in FFP Test, with the upgrade steps): the shelf, name and stat sheet as before, then Customize, the Wings tab, tap any wings (one tap puts them on),
 the Guns tab, tap a gun spot's ring, tap a gun, the Weight row, Test in Range (it saves by itself, so the Select and Save steps are gone), three targets. Clicked through from Customize to the Range in the hidden copy at PC and phone sizes; the first four steps were skipped and the last one's shooting wasn't played in that run.
 
 **The Hangar Tour's first steps point at the showroom since 2026-12-19 (not yet played):** "This is your Hangar. Your planes hang on the board.", "Click the glowing plane to pick it." (hint: "Click the plane in the bright frame."); the name step lights the easel's name and pencil. The words are Claude's, replacing the cubby ones; Alan's to change.
@@ -313,7 +319,7 @@ air, the gun range sent, and how far and where each passed the nearest enemy's c
 |---|---|
 | `src/client/Tutorial.luau` | Lesson step engine: goal note, markers, spotlight, ticks, hints, Skip |
 | `src/client/TutorialLessons.luau` | Each lesson's steps: Flight School, Combat School (aiming, then fighting), the Hangar Tour |
-| `src/client/CrashCourse.luau` | The Crash Course's sixteen steps, the three guns, the hangar steps and the visit to the Settings |
+| `src/client/CrashCourse.luau` | The Crash Course's seventeen steps, the three guns, the hangar steps and the visit to the Settings |
 | `src/client/CrashOffer.luau` | The Crash Course's offer card (chest, worth, Play, Keep fighting) and its yes-or-no question on the same paper |
 | `src/shared/TrainingCourse.luau` | The Training Room's course points, practice targets, slow-motion share and the Range's spot and targets |
 | `src/client/RangeTargets.luau` | The Range's targets drawn as painted cut-outs on sticks that turn over, tear, split and sink |

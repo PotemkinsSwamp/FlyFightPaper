@@ -3,7 +3,7 @@
 -- end (CrashOffer). One short line at a time while you fly: nothing is held still, nothing to read first, nothing can fold you.
 -- Two halves the lessons' engine (Tutorial) plays as one: `crash` in the air (balloons, the fan, the brake turn, boost and a speed bolt,
 -- the guided eraser, home through the ring, the mechanic's three guns), then `crash2` in the Range (the real Hangar with the player doing
--- every tap: a gun goes on an empty spot, one is swapped, one more is added, a part changes, what its numbers say; the targets; the Settings; the chest).
+-- every tap: a gun goes on an empty spot, one is swapped, one more is added, the wings are upgraded, then changed, what its numbers say; the targets; the Settings; the chest).
 local Players = game:GetService("Players")
 local Input = game:GetService("UserInputService")
 local TweenService = game:GetService("TweenService")
@@ -19,7 +19,7 @@ local Audio = require(script.Parent.Audio)
 local Crash = {}
 
 local player = Players.LocalPlayer
-local STEPS = 16
+local STEPS = 17
 local STUCK = 10 -- seconds on one thing before it comes closer
 local STEERED = 2 -- seconds of steering before the balloons are spoken of...
 local UNSTEERED = 6 -- ...or of flying without any (the end wall is 10 s off)
@@ -364,11 +364,24 @@ local function oneMore(hangar)
 	return fit(hangar, {}, function() return gun().swap, gun().last end,
 		"One more! Click this empty spot.", function(name) return "Click the " .. name .. " again. You can have two of the same!" end)
 end
+-- One upgrade, seen on the plane (Alan 2026-12-26: "a brief, very brief explanation and maybe showing something"): before the wings are
+-- changed, while the starter's are on. The token is the lesson's own (Hangar's `practice`).
+local function partUp(hangar)
+	return { text = said, page = "customize", linger = 3.6,
+		update = follow(hangar, {
+			{ words = "Now your wings. Click Wings.", at = function() return "Tab_wings" end, done = function(s) return s.slot == "wings" end },
+			{ words = "They're Crumpled! Click the green button to smooth them out.", at = function() return "Action1" end, done = function() return false end },
+		}, function(ctx, s)
+			if s.practice and s.practice.tokens > 0 then return false end
+			ctx.data.words = "Better wings! You get a token every level.\nUse it on any part."
+			return true
+		end) }
+end
 local function partOn(hangar)
 	return { text = said, page = "customize", linger = SEE,
 		update = follow(hangar, {
-			{ words = "Now change a part. Click Wings.", at = function() return "Tab_wings" end, done = function(s) return s.slot == "wings" end },
-			{ words = "Click any other wings. They go straight on!", at = function() return table.unpack(CARDS) end, done = function() return false end },
+			{ words = "Click Wings.", at = function() return "Tab_wings" end, done = function(s) return s.slot == "wings" end },
+			{ words = "Now click any other wings. Every part is free!", at = function() return table.unpack(CARDS) end, done = function() return false end },
 		}, function(ctx, s)
 			ctx.data.from = ctx.data.from or s.draft.wings
 			return s.draft.wings ~= ctx.data.from
@@ -480,7 +493,7 @@ function Crash.lessons(ways, hangar)
 		name = "Crash Course", live = true, total = STEPS, before = 7, reportAs = "crash", screen = "HangarScreen", ding = "softDing", waitText = "Opening the hangar...",
 		prize = true, doneTitle = "Crash Course done!", doneText = "Do it again any time: Tutorials, on the main menu.",
 		ready = function(ctx, step) return step.screen ~= nil or ways.ready(ctx, step) end,
-		steps = { addGun(hangar), swapGun(hangar), oneMore(hangar), partOn(hangar), numbers(), tryIt(), range(), crazy(), settings() },
+		steps = { addGun(hangar), swapGun(hangar), oneMore(hangar), partUp(hangar), partOn(hangar), numbers(), tryIt(), range(), crazy(), settings() },
 	}
 end
 

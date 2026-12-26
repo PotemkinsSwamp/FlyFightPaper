@@ -53,3 +53,7 @@ their wrinkles are drawn stronger than the softer version he said is fine; the g
 
 **The full plan with every number:** [part upgrades](../plan/PART-UPGRADES-PLAN.md), his yes the same day: "lets go with your plan we will go with
 whatever choice that prioritizes fps". So the look is bent copies of the parts, tried on one plane and a slow phone before the rest.
+
+**The lessons show it (Alan, 2026-12-26):** "the tutorial also needs to be updated to also show them upgrading and how it works", and the Crash Course "should do a
+brief, very brief explanation and maybe showing something". His yes to: three steps in the Hangar Tour, one in the Crash Course, with a practice token that is
+not the player's own. How it works: [tutorial](../systems/tutorial.md).

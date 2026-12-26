@@ -101,7 +101,7 @@ a token is used; it asks first and says how many tokens come back. Never in a ma
 - Same number of pieces and no new pictures, so no extra drawing work beyond a few more triangles.
 - **Why bent copies and not pictures:** a skin is already the picture on a part (30 skins x 83 pieces, about 2,500 paint sets today), so wrinkles as
   pictures would need about 7,500 more, each its own download; a clear layer on top draws every part twice. One bent copy works under every skin.
-- **The starter plane's four looks, approved by Alan 2026-12-25 ("Yea but is there any way we can get the triangles down?") and working in FFP Test's Studio, not saved or published** ([in the game](../../.planning/part-upgrades/looks-in-game.jpg)) ([picture](../../.planning/part-upgrades/four-looks.jpg), `tools/art/part_conditions.py`):
+- **The starter plane's four looks, approved by Alan 2026-12-25 ("Yea but is there any way we can get the triangles down?") and published to FFP Test 2026-12-26** ([in the game](../../.planning/part-upgrades/looks-in-game.jpg)) ([picture](../../.planning/part-upgrades/four-looks.jpg), `tools/art/part_conditions.py`):
   Crumpled is a shaken grid of flat facets, Creased a fan of folds from the wing's front root, Mint has the wingtips folded up and pressed lines along nose, body
   and tail. Triangles for the plane without guns: 730 today, 1,162 Crumpled (1,943 before he asked), 864 Creased, 814 Mint. Twelve Crumpled planes add 1.5% to the triangles in view and no draw calls; no difference in frame time on Alan's PC. Every bend fades out where parts meet, and the
   sticker keeps its own flat mesh and lies on the facet under it.
@@ -125,6 +125,7 @@ On its own branch, so the public game can still get fixes meanwhile. Each step w
 4. **Shop, level-up, pit stop, starter pack, "Next" lines,** and every sentence in the game that says you buy a part (built and pressed through in Studio
    2026-12-25: [shop](../../.planning/part-upgrades/shop-picture-vs-game.jpg), [level-up](../../.planning/part-upgrades/level-up-picture-vs-game.jpg),
    [the product pictures](../../.planning/part-upgrades/product-pictures.jpg), not uploaded). The level-up card shows Crumpled wings turning Creased, as in his picture (seen on PC and phone, 2026-12-25).
+   The lessons teach it too (built 2026-12-26): [tutorial](../systems/tutorial.md).
 5. **The looks:** one plane's four parts first, on a real plane in FFP Test, for Alan's yes. Then the rest.
 6. **Slow phone test, then a whole play-through** as a new player and as an old one, PC and phone.
 7. Alan plays it in FFP Test. The public game only on his word.
