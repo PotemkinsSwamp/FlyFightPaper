@@ -126,7 +126,7 @@ function Aircraft.paint(model)
    if template then
     count+=1
     local sticker=template:Clone();sticker.Name=part.Name:match("^[^-]+").."-team-sticker"..count;sticker.Size=template.Size*part.Size.X/STICKER_SPOT;sticker.Color=WHITE
-    sticker.CFrame=part.CFrame;sticker.Anchored=part.Anchored;sticker.Massless=true;sticker:SetAttribute("TeamSticker",true)
+    sticker.CFrame=part.CFrame;sticker.Anchored=part.Anchored;sticker.Massless=true;sticker:SetAttribute("TeamSticker",true);sticker:SetAttribute("Spot",part.Name)
     sticker:SetAttribute("BareStickerTransparency",template.Transparency);sticker.Parent=appearance
     if body and not part.Anchored then local weld=Instance.new("WeldConstraint");weld.Part0=body;weld.Part1=sticker;weld.Parent=sticker end
    end

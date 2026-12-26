@@ -17,6 +17,7 @@ local Catalog = require(Root.Shared.Catalog).new(require(Root.Generated.Catalog)
 local Aircraft = require(Root.Shared.Aircraft)
 local Upgrades = require(Root.Shared.PartUpgrades)
 local PaperUI = require(script.Parent.PaperUI)
+local PlaneLooks = require(script.Parent.PlaneLooks)
 local MatchNotices = require(script.Parent.MatchNotices)
 local TokenBadge = require(script.Parent.TokenBadge)
 local ScreenFit = require(script.Parent.ScreenFit)
@@ -143,6 +144,7 @@ local function view(parent, item, x, y, w, h)
 		else loadout[item.kind] = item.part.id end
 	end
 	Aircraft.build(model, loadout, Catalog, true)
+	PlaneLooks.fold(model, loadout)
 	local look = model:FindFirstChild("Appearance") or model
 	local keep = KEEP[item.kind]
 	if keep then
@@ -195,12 +197,12 @@ local function view(parent, item, x, y, w, h)
 	turn(0.6)
 	-- Whole or not at all (Alan 2026-12-12: a part "being built piece by piece"): the first picture of a part stays
 	-- unseen until its shapes and paint are in (3 s at most: some pieces never report back), then fades in.
-	local key = item.kind .. item.part.id
+	local key = item.kind .. item.part.id .. model:GetAttribute("Conditions")
 	if not arrived[key] then
 		frame.ImageTransparency = 1
 		task.spawn(function()
 			local back, began = false, os.clock()
-			task.spawn(function() pcall(function() game:GetService("ContentProvider"):PreloadAsync({ look }) end); back = true end)
+			task.spawn(function() pcall(PlaneLooks.dressPreview, model); pcall(function() game:GetService("ContentProvider"):PreloadAsync({ look }) end); back = true end)
 			while not back and os.clock() - began < 3 do task.wait() end
 			arrived[key] = true
 			TweenService:Create(frame, TweenInfo.new(0.15), { ImageTransparency = 0 }):Play()

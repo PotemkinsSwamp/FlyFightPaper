@@ -1,6 +1,6 @@
 -- Tears bites out of a plane's paper (docs/plan/HITS-AND-UPRIGHT-PLAN.md, "Paper bites"; Alan's drawing 2026-12-22): plain sums on
 -- triangles, no engine calls, so tests/unit/PaperCut.spec.luau can check them. PaperBites does the looking and the drawing.
--- A triangle is its three corners, and `steep` (Cut.steep). A corner is { p = where on the mesh, uv, n, a, b, root (a big skin's: the
+-- A triangle is its three corners, `steep` (Cut.steep) and `shade` (its painted grey, 0 to 1; nil: none). A corner is { p = where on the mesh, uv, n, a, b, root (a big skin's: the
 -- mesh point it is or came from) }: a, b = its place on the flat drawing the bite is torn from (wings and body seen from above, a tail
 -- from the side). A bite is a ragged ring round a middle, cut straight through.
 local Cut = {}
@@ -40,8 +40,8 @@ local function side(shape, a1, b1, a2, b2, right)
 	end
 	return out
 end
-local function fan(into, shape, steep)
-	for i = 3, #shape do table.insert(into, { shape[1], shape[i - 1], shape[i], steep = steep }) end
+local function fan(into, shape, from)
+	for i = 3, #shape do table.insert(into, { shape[1], shape[i - 1], shape[i], steep = from and from.steep, shade = from and from.shade }) end
 end
 -- Is a triangle all but edge-on in the drawing? (its corners as they stand on the plane; `flat`: which way the drawing looks) It gets no
 -- white rim: that would run down the whole wall of a fin as a bar.
@@ -67,10 +67,10 @@ function Cut.tear(triangles, bite)
 			local after = bite.rays[i % #bite.rays + 1]
 			local slice = side(side(triangle, bite.a, bite.b, bite.a + ray.x, bite.b + ray.y), bite.a, bite.b, bite.a + after.x, bite.b + after.y, true)
 			if #slice < 3 then continue end
-			fan(kept, side(slice, ray.far[1], ray.far[2], after.far[1], after.far[2], true), triangle.steep)
+			fan(kept, side(slice, ray.far[1], ray.far[2], after.far[1], after.far[2], true), triangle)
 			local inside = side(slice, ray.far[1], ray.far[2], after.far[1], after.far[2])
 			if #inside < 3 then continue end
-			fan(off, inside, triangle.steep)
+			fan(off, inside, triangle)
 			if not triangle.steep then fan(rim, side(inside, ray.near[1], ray.near[2], after.near[1], after.near[2], true)) end
 		end
 		if #off == torn then table.insert(stays, triangle) else table.move(kept, 1, #kept, #stays + 1, stays) end

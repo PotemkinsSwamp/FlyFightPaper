@@ -9,6 +9,8 @@ local AssetService = game:GetService("AssetService")
 local RunService = game:GetService("RunService")
 local Root = game:GetService("ReplicatedStorage"):WaitForChild("FlyFightPaper")
 local Cut = require(Root.Shared.PaperCut)
+local Bent = {} -- mesh id -> a bent piece (its part's condition, PlaneLooks): its centre and size, not today's
+for _, one in require(Root.Generated.PartConditions).pieces do Bent[string.format("%d", one.mesh)] = one end
 local Finished = require(script.Parent.FinishedShape)
 local Hull = require(script.Parent.HullBites)
 local HullMotion = require(script.Parent.HullMotion)
@@ -47,8 +49,9 @@ end
 local function sheet(mesh, content, name, slot)
 	while sheets[mesh] == false do task.wait() end
 	if sheets[mesh] then return sheets[mesh] end
-	local stand = template(name)
+	local stand, bent = template(name), Bent[string.match(mesh, "%d+") or ""]
 	if not stand then return nil end
+	if bent then stand = { CFrame = stand.CFrame.Rotation + Vector3.new(table.unpack(bent.centre)), Size = Vector3.new(table.unpack(bent.size)) } end
 	sheets[mesh] = false
 	local ok, got = pcall(function()
 		local source = AssetService:CreateEditableMeshAsync(content, { FixedSize = true })
@@ -56,6 +59,7 @@ local function sheet(mesh, content, name, slot)
 		local corners = source:BatchGetFaceAttributes(Enum.MeshAttribute.Vertex, faces)
 		local uvs = source:BatchGetFaceAttributes(Enum.MeshAttribute.UV, faces)
 		local normals = source:BatchGetFaceAttributes(Enum.MeshAttribute.Normal, faces)
+		local paint = bent and source:BatchGetFaceAttributes(Enum.MeshAttribute.Color, faces) -- (one grey a triangle)
 		local low, high = Vector3.one * math.huge, -Vector3.one * math.huge
 		for _, id in source:GetVertices() do
 			local p = source:GetPosition(id)
@@ -73,6 +77,7 @@ local function sheet(mesh, content, name, slot)
 					a = if slot == "tail" then spot.Z else spot.X, b = if slot == "tail" then spot.Y else spot.Z }
 			end
 			triangle.steep = Cut.steep(stood[1], stood[2], stood[3], if slot == "tail" then Vector3.xAxis else Vector3.yAxis)
+			if paint then triangle.shade = math.round(source:GetColor(paint[i][1]).R * 50) / 50 end
 			triangles[i] = triangle
 		end
 		source:Destroy()
@@ -175,6 +180,15 @@ local function shape(triangles, box, back)
 	local ids = mesh:BatchAdd(Enum.MeshAttribute.Face, faces)
 	mesh:BatchSetFaceAttributes(ids, faceUv)
 	mesh:BatchSetFaceAttributes(ids, faceNormal)
+	if triangles[1] and triangles[1].shade then -- (its front only: the white inside and the box's specks stay plain)
+		local greys, paint = {}, {}
+		for k in faces do
+			local shade = triangles[k] and triangles[k].shade or 1
+			greys[shade] = greys[shade] or mesh:AddColor(Color3.new(shade, shade, shade), 1)
+			paint[k] = { greys[shade], greys[shade], greys[shade] }
+		end
+		mesh:BatchSetFaceAttributes(ids, paint)
+	end
 	local part = Finished(mesh)
 	part.CanCollide, part.CanTouch, part.CanQuery, part.Massless = false, false, false, true
 	return part, middle

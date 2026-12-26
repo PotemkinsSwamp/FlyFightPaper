@@ -8,6 +8,7 @@ Run from D:/FlyFightPaper:  python tools/art/upload_paper.py         (Classic, p
                                                                       picture, then each piece in pieces.json)
                             python tools/art/upload_paper.py balloon     (the Balloon Booster, booster-balloon/: the same)
                             python tools/art/upload_paper.py bottles     (the Twin Bottle Rockets, booster-bottles/: the same)
+                            python tools/art/upload_paper.py conditions  (the condition looks, conditions/: shapes only)
 Then read each uploaded Model's inner MeshId in Studio (the FBX uploads as a Model wrapping a MeshPart; the game
 needs the mesh id): `python tools/art/upload_paper.py [set] lua` prints Luau for Studio's execute_luau (Server);
 save its JSON output to a file and run `python tools/art/upload_paper.py [set] meshes <file>` to add "mesh" ids.
@@ -22,7 +23,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 args = sys.argv[1:]
-FOLDERS = {"set": "paper-set", "sheet": "skin-sheet", "propeller": "booster-propeller", "balloon": "booster-balloon", "bottles": "booster-bottles"}
+FOLDERS = {"set": "paper-set", "sheet": "skin-sheet", "propeller": "booster-propeller", "balloon": "booster-balloon", "bottles": "booster-bottles", "conditions": "conditions"}
 MODE = args[0] if args[:1] and args[0] in FOLDERS else ""
 SET = MODE == "set"
 args = args[1:] if MODE else args
@@ -37,10 +38,11 @@ if SET:
 if MODE == "sheet":  # skins use the skin's own colour picture; each copy brings only its creases
     NAMES = [e["piece_name"] for e in json.loads((D / "manifest.json").read_text())["pieces"]]
     NAMES += sorted(f.stem for f in D.glob("*.fbx") if f.stem not in NAMES)  # copies made elsewhere (propeller_booster.py): no crease map
-BOOSTER = MODE not in ("", "set", "sheet")  # a booster: every piece wears the folder's one picture
+if MODE == "conditions": NAMES = [e["piece"] for e in json.loads((D / "pieces.json").read_text())["pieces"]]  # bent copies: the shape only, they wear today's pictures
+BOOSTER = MODE not in ("", "set", "sheet", "conditions")  # a booster: every piece wears the folder's one picture
 if BOOSTER:
     NAMES = ["picture"] + [e["piece"] for e in json.loads((D / "pieces.json").read_text())["pieces"]]
-MAPS = () if BOOSTER else ("normal",) if MODE == "sheet" else ("color", "normal", "roughness")
+MAPS = () if BOOSTER or MODE == "conditions" else ("normal",) if MODE == "sheet" else ("color", "normal", "roughness")
 
 rec = json.loads(RECORD.read_text()) if RECORD.exists() else {}
 if args[:1] == ["lua"]:
@@ -52,6 +54,12 @@ if args[:1] == ["meshes"]:
     for k, v in json.loads(Path(args[1]).read_text()).items():
         rec[k]["mesh"] = v["mesh"]
     RECORD.write_text(json.dumps(rec, indent=2) + "\n")
+    if MODE == "conditions":  # PlaneLooks.luau reads these; run tools/generate_config.py after
+        man = json.loads((D / "pieces.json").read_text())
+        rows = {r["piece"]: {"mesh": int(rec[r["piece"]]["mesh"]), "centre": r["centre"], "size": r["size"]} for r in man["pieces"] if "mesh" in rec.get(r["piece"], {})}
+        (ROOT / "config/part-conditions.json").write_text(json.dumps({"_comment": "Bent copies of the plane pieces by condition (@0 Crumpled, @1 Creased, @3 Mint; Crisp is the "
+            "piece itself), in the part's own frame, and how a wing's sticker lies on them (lift, slope across, slope along). Written by tools/art/upload_paper.py conditions meshes.",
+            "pieces": rows, "stickers": man["stickers"]}, indent=1) + "\n")
     if MODE == "sheet":  # the game reads the copies from config (PlaneLooks.luau); run tools/generate_config.py after
         pieces = {k: {key: int(v[key]) for key in ("mesh", "normal") if key in v} for k, v in sorted(rec.items()) if "mesh" in v}
         (ROOT / "config/skin-pieces.json").write_text(json.dumps({"_comment": "Printed-sheet skin copies of the plane "

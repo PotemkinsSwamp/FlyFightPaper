@@ -384,7 +384,7 @@ render=function()
  Root:WaitForChild("ProfileView").OnClientEvent:Connect(function(profile)
   local oldLooks,oldBoosts=state.profile and state.profile.looks,state.profile and state.profile.keptBoosts
   local previous=state.profile and state.profile.chests
-  state.profile=profile;Options.apply(profile.settings)
+  state.profile=profile;require(script.Parent.PlaneLooks).upgrades=profile.upgrades;Options.apply(profile.settings)
   missionsWaiting=MissionsScreen.waiting(profile.missions);showCount()
   -- Today's gift not opened yet (Alan 2026-12-02: it pops up on joining, as in other games): the gift page opens once a
   -- day at the main menu, with its "save your streak?" note when missed days wait.

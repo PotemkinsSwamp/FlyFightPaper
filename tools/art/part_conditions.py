@@ -1,25 +1,29 @@
 """The condition looks of the plane's parts (docs/plan/PART-UPGRADES-PLAN.md, "The look"): bent copies of today's pieces.
 
     blender -b --factory-startup --python tools/art/part_conditions.py -- OUT_DIR [skin.png ...]
+    blender -b --factory-startup --python tools/art/part_conditions.py -- export body_standard nose_0 wings_0 tail_0
 
 Crumpled, Creased and Mint are the same pieces with the same pictures (the UVs are carried along), bent, with their
 shadows painted into the corners' colours, which show through any skin. Crisp is today's piece untouched. The bend is
 worked out in the part's own frame and is nothing at the joints, so any part in any condition still meets its neighbours.
-Renders the starter plane whole in each condition; nothing is uploaded or written into the game.
+Renders the starter plane whole in each condition; nothing is uploaded.
 Env: ONLY=Crumpled,Mint (conditions), VIEWS=chase,top, SIZE=1100x620, TURN=30 (degrees each plane is turned), WIDE and GAP (studs between planes), SHIFT (camera, studs right), SEED.
 """
-import math, os, sys
+import json, math, os, sys
 import bmesh, bpy
 import numpy as np
-from mathutils import Vector, noise
+from mathutils import Matrix, Vector, noise
+from mathutils.bvhtree import BVHTree
 from mathutils.geometry import delaunay_2d_cdt
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import plane_assembly as pa
 
 LIGHT = np.array((.45, .75, .48)); LIGHT /= np.linalg.norm(LIGHT)
 CONDITIONS = ("Crumpled", "Creased", "Crisp", "Mint")
-STICKERS, FOLD, BOXES = {}, {}, {}                 # by part, filled as its pieces are read
+STICKERS, FOLD, TIP, BOXES = {}, {}, {}, {}                 # by part, filled as its pieces are read
 SEED = int(os.environ.get("SEED", 7))
+STEP = float(os.environ.get("STEP", 2.0))                    # studs between the corners of a Crumpled wing
+TINY = {"body": .1, "nose": .05, "wings": .045, "tail": .05}   # studs: folds closer than this become one (more, and stripes tear loose)
 PRESSED = .13                                       # studs across a Mint part's pressed line
 
 
@@ -136,11 +140,11 @@ def bend(part, slot, tris, box, condition):
         root = .65
         if condition == "Crumpled":
             def height(u, v, jag): return jag * .3 * smooth((abs(u) - root) / 1.5)
-            return by_sheet(tris, crumple_sheet((lo[0] - .1, lo[2] - .1), (hi[0] + .1, hi[2] + .1), 2.0, height, SEED, still)), 1.15, .97, .6
+            return by_sheet(tris, crumple_sheet((lo[0] - .1, lo[2] - .1), (hi[0] + .1, hi[2] + .1), STEP, height, SEED, still)), 1.15, .97, .6
         if condition == "Creased":
             sheet = [((-root, lo[2] - 1, 0), (root, lo[2] - 1, 0), (root, hi[2] + 1, 0)), ((-root, lo[2] - 1, 0), (root, hi[2] + 1, 0), (-root, hi[2] + 1, 0))]
             for s in (1, -1):                              # the wide middle fold carries the sticker
-                ang = [math.radians(d if s > 0 else 180 - d) for d in (-90, 40, 47, 54, 79, 86, 91)]
+                ang = [math.radians(d if s > 0 else 180 - d) for d in (-90, 40, 46, 51, 81, 87, 91)]
                 sheet += fan_sheet((s * root, lo[2] - .05), ang, (0, 0, .032, -.024, .02, -.024, 0))
             return by_sheet(tris, sheet), 1.6, .97, .62
         fold = FOLD[part]                                  # Mint: the wingtips folded up, one clean fold
@@ -150,11 +154,11 @@ def bend(part, slot, tris, box, condition):
         return by_points(cut_at(tris, [((1, 0, 0), fold), ((1, 0, 0), -fold)]), move, 99), .7, 1, .72
     long = hi[2] - lo[2]
     if slot == "tail": ends = lambda p: smooth((p[1] - lo[1] - .5) / 1.2)
-    elif slot == "nose": ends = lambda p: smooth((hi[2] - p[2]) / .9) * smooth((p[2] - lo[2]) / 1.2)
+    elif slot == "nose": ends = lambda p: smooth((hi[2] - p[2]) / .9) * smooth((p[2] - TIP[part]) / .8)   # the tip's cap and the paper in it stay straight
     else: ends = lambda p: smooth((hi[2] - p[2]) / 1.2) * smooth((p[2] - lo[2]) / 1.2)
     side = lambda p, w: math.copysign(w * min(1, abs(p[0]) / .7), p[0])      # nothing at the middle, where the halves meet
     if condition == "Crumpled":
-        rng = np.random.default_rng(SEED + 1); n = {"body": 4, "nose": 2, "tail": 2}[slot]
+        rng = np.random.default_rng(SEED + 1); n = {"body": 2, "nose": 1, "tail": 1}[slot]
         planes = [((rng.uniform(-.45, .45), rng.uniform(-.45, .45), 1), lo[2] + long * (k + .6) / (n + .2)) for k in range(n)]
         def move(p):
             k = ends(p) * (1.2 if slot == "tail" else 1)
@@ -197,6 +201,23 @@ def paint(pairs, shade, base, floor):
     return out
 
 
+def seen(pieces, share=.02):
+    """Drop the facets no eye can reach: `pieces` is one part's {name: [(corners, shade)]}. Judged on the part alone, so a face that a
+    neighbour hides stays (another nose or tail may leave it open)."""
+    flat = [t for painted in pieces.values() for t, _ in painted]
+    tree = BVHTree.FromPolygons([Vector(c[:3]) for t in flat for c in t], [(3 * i, 3 * i + 1, 3 * i + 2) for i in range(len(flat))], epsilon=0)
+    rng = np.random.default_rng(1); D = rng.normal(size=(96, 3)); D /= np.linalg.norm(D, axis=1)[:, None]
+    def open_(t):
+        P = t[:, :3]; n = np.cross(P[1] - P[0], P[2] - P[0]); n /= max(np.linalg.norm(n), 1e-12); hit = total = 0
+        for w in ((1, 1, 1), (4, 1, 1), (1, 4, 1), (1, 1, 4)):
+            at = Vector((np.array(w) @ P) / sum(w) + n * 2e-3)
+            for d in D:
+                d = d if d @ n > 0 else -d
+                total += 1; hit += tree.ray_cast(at, Vector(d))[0] is None
+        return hit > share * total
+    return {name: [(t, g) for t, g in painted if open_(t)] for name, painted in pieces.items()}
+
+
 # ---- reading today's pieces, building the bent ones ----------------------------------------------------------------------
 def read_piece(path, pos, size):
     """Triangles (3 corners of x, y, z, u, v) in the part's own frame: the FBX fitted to its box, as the game shows it."""
@@ -211,7 +232,7 @@ def read_piece(path, pos, size):
     return tris
 
 
-def build_mesh(name, painted, place):
+def build_mesh(name, painted, place, tiny=0):
     """A Blender mesh of the painted facets; `place` maps a point of the part's frame to the scene."""
     mesh = bpy.data.meshes.new(name)
     mesh.from_pydata([place(c[:3]) for t, _ in painted for c in t], [], [(3 * i, 3 * i + 1, 3 * i + 2) for i in range(len(painted))])
@@ -223,6 +244,7 @@ def build_mesh(name, painted, place):
     layer = bm.loops.layers.color.get("Shade")
     for e in bm.edges: e.seam = len(e.link_faces) == 2 and abs(e.link_faces[0].loops[0][layer][0] - e.link_faces[1].loops[0][layer][0]) > .012
     bmesh.ops.dissolve_limit(bm, angle_limit=math.radians(.6), verts=bm.verts, edges=bm.edges, delimit={"UV", "SEAM"})
+    if tiny: bmesh.ops.dissolve_degenerate(bm, dist=tiny, edges=bm.edges)   # folds that landed a hair apart become one
     bmesh.ops.triangulate(bm, faces=bm.faces); bm.to_mesh(mesh); bm.free()
     ob = bpy.data.objects.new(name, mesh); bpy.context.scene.collection.objects.link(ob); return ob
 
@@ -234,11 +256,56 @@ def part_pieces(part, slot, folders):
         if path: got.append((name, pos, size, read_piece(path, pos, size)))
     P = np.concatenate([t[:, :3] for n, _, _, tris in got if "sticker" not in n for t in tris])
     BOXES[part] = (P.min(0), P.max(0))
+    if slot == "nose": TIP[part] = max((t[:, 2].max() for n, _, _, tris in got if "accent" in n for t in tris), default=P[:, 2].min())
     if slot == "wings":
         STICKERS[part] = [(pos[0], pos[2]) for n, pos, _, _ in got if "sticker" in n]
         tip = P[:, 0].max(); edge = min((abs(t[:, 0]).min() for n, _, _, tris in got if "accent" in n for t in tris), default=0) - .03
         FOLD[part] = edge if .7 * tip < edge < .9 * tip else .78 * tip       # just inside the tip's stripe, so the stripe folds with it
     return got, (P.min(0), P.max(0))
+
+
+def look_of(part, slot, pieces, box, cond):
+    """{piece: [(corners, shade)]} of one part in one condition, hidden facets gone."""
+    ready = {}
+    for name, pos, size, tris in pieces:
+        if "sticker" in name and cond in ("Crumpled", "Creased"):
+            h, sx, sz = sticker_move(part, (pos[0], pos[2]), cond); painted = []
+            for t in tris:
+                t = t.copy(); t[:, 1] += h + .02 + (t[:, 0] - pos[0]) * sx + (t[:, 2] - pos[2]) * sz; painted.append((t, 1.0))
+        elif cond == "Crisp" or "sticker" in name: painted = [(t, 1.0) for t in tris]
+        else: painted = paint(*bend(part, slot, tris, box, cond))
+        ready[name] = painted
+    if cond != "Crisp":                                    # stickers are swapped in the game: they hide nothing for good
+        ready.update(seen({k: v for k, v in ready.items() if "sticker" not in k}))
+    return ready
+
+
+def tiny_of(slot, name, cond): return 0 if cond == "Crisp" or "accent" in name else .04 if cond == "Mint" else TINY[slot]
+
+
+def export(parts):
+    """planes/conditions/<piece>@<step>.fbx and pieces.json (where each sits, and where the stickers lie), for upload_paper.py conditions."""
+    out = pa.PLANES / "conditions"; out.mkdir(exist_ok=True); bpy.ops.wm.read_factory_settings(use_empty=True); rows = []; stickers = {}
+    for part in parts:
+        slot = part.split("_")[0]; pieces, box = part_pieces(part, slot, [pa.PLANES / "paper-sample", pa.PLANES / "paper-set"])
+        for step, cond in ((0, "Crumpled"), (1, "Creased"), (3, "Mint")):
+            ready = look_of(part, slot, pieces, box, cond)
+            for name, pos, size, _ in pieces:
+                if "sticker" in name:
+                    if step < 2: h, sx, sz = sticker_move(part, (pos[0], pos[2]), cond); stickers[f"{name}@{step}"] = [round(float(v), 5) for v in (h + .02, sx, sz)]
+                    continue
+                ob = build_mesh(f"{name}@{step}", ready[name], lambda p: (p[0], -p[2], p[1]), tiny_of(slot, name, cond))
+                P = np.array([v.co for v in ob.data.vertices]); lo, hi = P.min(0), P.max(0); mid = (lo + hi) / 2
+                ob.data.transform(Matrix.Translation(-Vector(mid))); size2 = hi - lo
+                for o in bpy.data.objects: o.select_set(o == ob)
+                bpy.context.view_layer.objects.active = ob
+                bpy.ops.export_scene.fbx(filepath=str(out / f"{name}@{step}.fbx"), use_selection=True, object_types={"MESH"}, global_scale=.01, apply_unit_scale=False,
+                    apply_scale_options="FBX_SCALE_NONE", axis_forward="-Z", axis_up="Y", bake_space_transform=True, use_mesh_modifiers=False, use_triangles=True,
+                    mesh_smooth_type="FACE", add_leaf_bones=False, bake_anim=False, path_mode="STRIP", embed_textures=False, use_custom_props=False)
+                rows.append(dict(piece=f"{name}@{step}", part=part, step=step, centre=[round(float(v), 5) for v in (mid[0], mid[2], -mid[1])],
+                                 size=[round(float(v), 5) for v in (size2[0], size2[2], size2[1])], triangles=len(ob.data.polygons)))
+    (out / "pieces.json").write_text(json.dumps(dict(from_="tools/art/part_conditions.py", pieces=rows, stickers=stickers), indent=1) + "\n", encoding="utf-8")
+    print("EXPORT", len(rows), "pieces")
 
 
 # ---- the picture ---------------------------------------------------------------------------------------------------------
@@ -263,7 +330,9 @@ def material(name, color, normal, tint=None):
 
 
 def main():
-    a = sys.argv[sys.argv.index("--") + 1:]; out, skins = os.path.abspath(a[0]), [os.path.abspath(p) for p in a[1:]]
+    a = sys.argv[sys.argv.index("--") + 1:]
+    if a[0] == "export": return export(a[1:])
+    out, skins = os.path.abspath(a[0]), [os.path.abspath(p) for p in a[1:]]
     os.makedirs(out, exist_ok=True); bpy.ops.wm.read_factory_settings(use_empty=True); sc = bpy.context.scene
     lo = dict(body="body_standard", nose="nose_0", wings="wings_0", tail="tail_0")
     where = {p["name"]: p for p in pa.assemble(lo)}
@@ -276,20 +345,15 @@ def main():
         for c, cond in enumerate(names):
             total = before = 0; each = {}
             for slot, (pieces, box) in parts.items():
+                ready = look_of(lo[slot], slot, pieces, box, cond)
                 for name, pos, size, tris in pieces:
-                    w = where[name]; k = np.array(w["size"]) / np.array(size); at = np.array(w["centre"])
+                    w = where[name]; k = np.array(w["size"]) / np.array(size); at = np.array(w["centre"]); painted = ready[name]
                     def place(p):
                         q = at + (np.array(p) - np.array(pos)) * k
                         x, y = q[0] * math.cos(TURN) + q[2] * math.sin(TURN), -q[2] * math.cos(TURN) + q[0] * math.sin(TURN)
                         return (x + (c - (len(names) - 1) / 2) * GX, y - r * GZ, q[1])
-                    if "sticker" in name and cond in ("Crumpled", "Creased"):
-                        h, sx, sz = sticker_move(lo[slot], (pos[0], pos[2]), cond); painted = []
-                        for t in tris:
-                            t = t.copy(); t[:, 1] += h + .02 + (t[:, 0] - pos[0]) * sx + (t[:, 2] - pos[2]) * sz; painted.append((t, 1.0))
-                    elif cond == "Crisp" or "sticker" in name: painted = [(t, 1.0) for t in tris]
-                    else: painted = paint(*(lambda x: (x[0], x[1], x[2], x[3]))(bend(lo[slot], slot, tris, box, cond)))
-                    ob = build_mesh(f"{look}-{cond}-{name}", painted, place); n = len(ob.data.polygons)
-                    before += len(tris); total += n; each[slot] = each.get(slot, 0) + n
+                    ob = build_mesh(f"{look}-{cond}-{name}", painted, place, tiny_of(slot, name, cond)); n = len(tris) if cond == "Crisp" else len(ob.data.polygons)
+                    if "sticker" not in name: before += len(tris); total += n; each[name] = each.get(name, 0) + n
                     if sheet and "sticker" in name: ob.hide_render = True
                     d = pa.PLANES / "paper-sample"
                     left = name.endswith("-L")
@@ -302,7 +366,7 @@ def main():
     sun = bpy.data.objects.new("sun", bpy.data.lights.new("sun", "SUN")); sun.data.energy = 2.2; sun.rotation_euler = (.6, 0, .5); sc.collection.objects.link(sun)
     cam = bpy.data.objects.new("cam", bpy.data.cameras.new("cam")); sc.collection.objects.link(cam); sc.camera = cam; cam.data.type = "ORTHO"
     target = Vector((float(os.environ.get("SHIFT", 0)), -(len(looks) - 1) * GZ / 2, 0))
-    views = {"chase": (.0, -1, .62), "top": (0, -.12, 1), "front": (-.35, 1, .55), "side": (-1, -.25, .3)}
+    views = {"none": (0, 0, 1), "chase": (.0, -1, .62), "top": (0, -.12, 1), "front": (-.35, 1, .55), "side": (-1, -.25, .3)}
     for view in os.environ.get("VIEWS", "chase,top").split(","):
         d = Vector(views[view]).normalized(); cam.location = target + d * 200; cam.rotation_euler = (-d).to_track_quat("-Z", "Y").to_euler()
         cam.data.ortho_scale = len(names) * GX * 1.02; sc.render.filepath = os.path.join(out, view + ".png"); bpy.ops.render.render(write_still=True)

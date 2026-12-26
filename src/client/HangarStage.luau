@@ -20,6 +20,7 @@ local PartsBoard = require(script.Parent.HangarPartsBoard)
 local TrailPreview = require(script.Parent.HangarTrailPreview)
 local PaperUI = require(script.Parent.PaperUI)
 local PlaneLooks = require(script.Parent.PlaneLooks)
+local Upgrades = require(Root.Shared.PartUpgrades)
 
 local ORIGIN = CFrame.new(0, 3000, 0) -- empty sky: nothing of the map is near, and the room is closed anyway
 local SPIN = 0.35 -- radians a second the floating plane turns by itself (the old photo's speed)
@@ -88,7 +89,8 @@ function Stage.new(cover, catalog, api)
 		model.Parent = set.folder
 		if flying then model:SetAttribute("State", "FLYING"); model:SetAttribute("Cruising", true) end -- (the Hot Rod's pipes pop, the Ninja's scarf waves)
 		if not Aircraft.build(model, loadout, catalog, not flying) then model:Destroy(); return nil end
-		if skin then pcall(PlaneLooks.dressPreview, model, skin) end
+		PlaneLooks.fold(model, loadout)
+		pcall(PlaneLooks.dressPreview, model, skin)
 		if not model.Parent then return nil end
 		local size = model:GetExtentsSize() -- (Root stands square to the world: X is the wingspan, Z nose to tail)
 		model:ScaleTo(widest / math.max(size.X, size.Z))
@@ -100,7 +102,7 @@ function Stage.new(cover, catalog, api)
 		return model, root.CFrame:PointToObjectSpace(middle.Position), box / 2
 	end
 	local function keyOf(loadout, skin)
-		return HttpService:JSONEncode({ loadout.body, loadout.nose, loadout.wings, loadout.tail, loadout.utility or "", loadout.weapon_mounts, skin or "" })
+		return HttpService:JSONEncode({ loadout.body, loadout.nose, loadout.wings, loadout.tail, loadout.utility or "", loadout.weapon_mounts, skin or "", Upgrades.plane(loadout, PlaneLooks.upgrades) })
 	end
 	local function isPhone() return PaperUI.isPhone() end
 	local function shape() return camera.ViewportSize.X / math.max(camera.ViewportSize.Y, 1) end
@@ -220,7 +222,7 @@ function Stage.new(cover, catalog, api)
 		return model, if want.kind == "body" then CFrame.Angles(math.rad(48), 0, 0) * CFrame.Angles(0, math.rad(72), 0) elseif want.kind == "tail" then CFrame.Angles(math.rad(16), 0, 0) * CFrame.Angles(0, math.rad(-58), 0) else CFrame.Angles(math.rad(50), 0, 0) * CFrame.Angles(0, math.rad(10), 0)
 	end
 	local function hangItem(i, want, hold, loadout)
-		local key = want and hold and table.concat({ want.kind, want.id, tostring(hold.size), tostring(hold.cframe), want.kind == "skin" and keyOf(loadout) or "" }, "|") or nil
+		local key = want and hold and table.concat({ want.kind, want.id, tostring(hold.size), tostring(hold.cframe), want.kind == "skin" and keyOf(loadout) or Upgrades.count(PlaneLooks.upgrades, want.id) }, "|") or nil
 		local now = items[i]
 		if (now and now.key) == key then return end
 		if now and now.model then now.model:Destroy() end

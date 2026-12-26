@@ -498,7 +498,8 @@ function ShopScreen.new(playerGui, api)
 		world.Parent, model.Parent = view, world
 		if not Aircraft.build(model, plane, Catalog, true) then return end
 		local worn = item.kind == "skin" and item.id or (Looks.worn(lastProfile.looks, "loadout" .. n))
-		if worn ~= "" then PlaneLooks.dressPreview(model, worn) end
+		PlaneLooks.fold(model, plane)
+		PlaneLooks.dressPreview(model, worn ~= "" and worn or nil)
 		if not view.Parent or not model:FindFirstChild("Appearance") then return end
 		local camera = Instance.new("Camera")
 		camera.FieldOfView, camera.Parent, view.CurrentCamera, one.camera = 30, view, camera, camera

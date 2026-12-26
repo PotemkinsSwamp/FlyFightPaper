@@ -320,6 +320,11 @@ mistake would be easy to make twice.
   (`tools/art/closeups.py`) and melted parts are replaced through `touchup.json` before anyone sees it.
 - **Plain Blender vertex colours show correctly in Roblox.** Pieces built from plain shapes with per-face colours
   avoid texture smudges and moderation risk.
+- **A paper picture hides vertex colours (2026-12-25, the crumpled parts).** With a `SurfaceAppearance` that has a colour
+  picture, in every alpha mode, painted shading does not show: the bend was there, the creases were not. It shows with no
+  `SurfaceAppearance`, with one that has only grain and no colour picture, or with a plain `TextureID` (which takes no
+  team colour, so it fits skins). Check painted shading in the game, not in Blender.
+- **Moving a welded piece: set `Position` and `Orientation`, never `CFrame`.** `CFrame` takes the whole plane with it.
 - **Concept pictures are game renders, never photos** (Alan, 2026-11-07, on the four new weapons): "they need to look
   like they are in a roblox game". Give Codex the approved reference picture as the style and show the piece in the
   game's scene (a gadget under a paper plane's wing over the toy city), stylized and chunky, not a product photo on a
