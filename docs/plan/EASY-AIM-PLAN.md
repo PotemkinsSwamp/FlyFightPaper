@@ -81,7 +81,7 @@ First matches ever: the share who hit nothing (59 of 166 now), the middle player
 | PC | 6% | 18% |
 
 - **Whoever gets shots away does far better; a third of the touch players still never hit anything.** Easier bots and 3-minute matches came in between too, so not all of the rise is the aim's.
-- **Those who never hit mostly don't miss, they hardly shoot.** Touch players at 30 frames a second or more, from 2503 on: the 108 who never hit fired 82 shots a minute, the 293 who did 209; under 60 a minute: 43 of 108 against 21 of 293. They were away from any fight twice as much of the time
+- **Those who never hit shoot less than half as much as the rest.** Touch players at 30 frames a second or more, from 2503 on: the 108 who never hit fired 82 shots a minute, the 293 who did 209; under 60 a minute: 43 of 108 against 21 of 293. They were away from any fight twice as much of the time
   (30% against 15%) and bounced off walls twice as often (4.7 a minute against 2.2). So the trouble starts before aiming: steering with one thumb and holding FIRE with the other. They also flew less (80 s against 128), which is part of it.
 - **Under 20 frames a second** 58% of touch players never hit anything and the middle one lands 0.5% of the shots: for them it is the lag.
 - **Offered to Alan (2026-12-26), waits for his yes: Auto-fire on for a new phone or tablet player's first 3 matches, then off with a note.** It only shoots while the shots would land, so steering is all that is left to learn. He switched it off for everybody on 2026-12-23, when the guide still aimed with a resting thumb
