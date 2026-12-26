@@ -11,7 +11,7 @@
 Every word on the screen is covered. Somebody who has never seen the game gets the picture and is asked: "What do you press now, and how?" A wrong answer means it isn't done.
 
 ## What leans on words today (read in the code and on [older pictures of the Crash Course](../../.planning/crash-course/rebuilt-2026-12-24.jpg), not tested)
-**Alan's yes the same day** to going down, steering and shooting, and the buttons and bars. The desk and the Crash Course are Claude's idea and wait for his yes.
+**Alan's yes the same day** to all of it, the first desk and the Crash Course too.
 
 | Moment | Today | Without words |
 |---|---|---|
