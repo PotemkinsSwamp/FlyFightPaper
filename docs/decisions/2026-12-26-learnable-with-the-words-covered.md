@@ -19,6 +19,7 @@ Every word on the screen is covered. Somebody who has never seen the game gets t
 | Steering | "Move the mouse to steer." or "Push the stick to steer." | a hand moves the mouse or the stick, the plane leans with it |
 | Shooting | "Hold left click to shoot."; the phone's button says FIRE | a hand presses and stays down; the buttons get pictures: a gun, a brake, the yellow lightning bolt for Boost |
 | Lift, Boost, Health | three bars told apart by a word and a colour | a picture at each bar: a fan, a heart, the lightning bolt |
+| Am I winning? | the strip at the top in a free-for-all: "120 pts 7th"; only first place gets a gold star | a tiny ladder on the strip: your plane climbs it as you pass others, the star at its top; no mark on the leading plane (Alan's yes, 2026-12-26; [why](../research/EIGHT-KINDS-OF-FUN-2026-12-26.md)) |
 | Going down | two buttons, Launch and Hangar | Launch shows your plane taking off and moves; Hangar shows the hangar and stays quiet |
 | The vote | three mode names | none in beginner rooms ([the new break](2026-12-26-the-break-in-your-hangar.md)) |
 | The Crash Course | a line of words at each step, with a glowing ring | the hand does each step first |
