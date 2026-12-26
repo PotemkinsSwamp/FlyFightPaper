@@ -65,6 +65,12 @@ In our words. One or two people a line, so clues, not proof.
 - **The joystick (phone):** it appears where the thumb lands, so it moves about, and the finger covers the view. **Looking around (phone):** a drag on the right steers too, so there is no way to look about without turning. One person each.
 - **The nose dot (PC, 36 frames a second):** it trails behind the aim circle; they would rather it stood still. That is the plane's own turning, which Alan keeps as it is.
 
+### Who played more than 20 minutes? (Alan's question, 2026-12-26)
+From the match records since the game went public, a visit's first match to its last. Moves to another server are joined by guess (same device, level and match count within 5 minutes); the main menu isn't counted.
+- **238 of 2,209 visits lasted 20 minutes or more, nearly all while testers were paid to stay 25** (331 paid sessions; the records can't tell a tester from anybody else).
+- **Started while no campaign ran: 6 of 627 visits (1%).** Four of the six really flew (11 to 17 minutes in the air); the other two mostly stood still.
+- **The same 627:** 334 (53%) stayed 2 minutes, 124 (20%) 5, 46 (7%) 10, 14 (2%) 15. The middle visit lasted about 2 minutes.
+
 ### Is it the language? (Alan's question, 2026-12-26)
 - **About a third of the second campaign's testers wrote in another language:** 72 of 193 (a few of those are English with the spelling mended).
 - **It doesn't go with the controls complaint:** 21% of those who wrote in English tapped "controls" (25 of 121) and 21% of the others (15 of 72). On PC 8 of 32 and 5 of 16; in the first campaign 12 of 101 and 2 of 29. Somebody who writes in English may still read it badly, so this doesn't rule it out.
