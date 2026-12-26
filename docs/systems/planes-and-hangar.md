@@ -119,8 +119,8 @@ on the left, a pegboard with the real parts is the menu on the right, for all ei
 - **Upgrades on the board** (built and played in FFP Test's Studio 2026-12-25, in no game yet; [plan](../plan/PART-UPGRADES-PLAN.md)): body, nose,
   wings and tail cards show the part's condition and three boxes (small upgrades toward the next one; all full at Mint); under them the part on the plane, what it is next, and its choices (Stronger /
   Steadier, or Better) with what each adds to *this* plane, counted by `ctx.rows` as the clipboard counts. Grey: "Top speed reached", or Mint.
-  The button carries its price: 200, 400 or 600 Paper (goes at once), or a token or 49 Robux when the level is shut or Paper is short (`PartBuyNote.token` says why and asks). A second press waits for the server, and one second more. Token plate beside
-  the Paper: a tap goes to the first part that can be upgraded; it moves until the first token is used, from the first finished match on. Unfold under
+  The button carries its price: 200, 400 or 600 Paper (goes at once), or a token or 49 Robux when the level is shut or Paper is short (`PartBuyNote.token` says why and asks). A second press waits for the server, and one second more. Holding a token with enough Paper, a yellow row swaps the buttons between the two (`state.byToken`). Token plate beside
+  the Paper: a tap picks the token for the open part, or goes to the first part that can be upgraded; it moves until the first token is used, from the first finished match on. Unfold under
   it once an upgrade is made, not at the desk. **Quick build** (`QuickBuild`): Speed, Health, Handling, All-round; Undo takes it back; phones open the four
   from one button. None of these on the Presets board or in a lesson. The desk's Customize is the same board, and the plane there changes at once.
 - **The old binder** (below) is still there: Dev > Account > "Customize: new board / old binder". Nothing else opens it since the Hangar Tour moved to the board (2026-12-24). It is deleted once Alan has compared them.

@@ -979,11 +979,16 @@ function ShopScreen.new(playerGui, api)
 	local function upgrade(part)
 		local mine, plane, choices = lastProfile, (loadout()), {}
 		local how, why = payFor(part)
+		-- (Enough Paper and a token too: the token's choices come after, each filling the bar.)
+		local stage, filled = Upgrades.stage(mine.upgrades, part.id)
+		for way, name in how == "paper" and tokens() > 0 and Upgrades.ways(part) or {} do
+			choices[way + #Upgrades.ways(part)] = { text = name .. " to " .. Upgrades.CONDITIONS[stage + 2], gain = Upgrades.gain(Catalog, plane, mine.upgrades, part.id, way, "token"), token = true,
+				go = function() api.action:FireServer("upgradePart", { part = part.id, way = way, how = "token" }) end }
+		end
 		for way, name in Upgrades.ways(part) do
 			choices[way] = { text = name, gain = Upgrades.gain(Catalog, plane, mine.upgrades, part.id, way, how), robux = how == "robux" and Prices.robux("upgrade_token") or nil, token = how == "token", paper = how == "paper" and Upgrades.price(mine.upgrades, part.id) or nil,
 				go = function() api.action:FireServer(how == "robux" and "buyUpgrade" or "upgradePart", { part = part.id, way = way, how = how }) end }
 		end
-		local stage, filled = Upgrades.stage(mine.upgrades, part.id)
 		require(script.Parent.PartBuyNote).upgrade(part.name, string.format("%s: %d of %d to %s.", Upgrades.CONDITIONS[stage + 1], filled, Upgrades.BAR, Upgrades.CONDITIONS[stage + 2]), choices, why)
 	end
 	local function badge(parent, x, y, size)

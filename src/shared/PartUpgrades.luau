@@ -6,7 +6,8 @@
 local Config = require(script.Parent.Parent.Generated.Economy).part_upgrades
 local TURN_SHOWN = require(script.Parent.Parent.Generated.Gameplay).flight.turn_rate_scale
 local BAR = Config.per_condition
-local Upgrades = { BAR = BAR, PER_PART = 3 * BAR, CONDITIONS = table.freeze({ "Crumpled", "Creased", "Crisp", "Mint" }) }
+local Upgrades = { BAR = BAR, PER_PART = 3 * BAR, CONDITIONS = table.freeze({ "Crumpled", "Creased", "Crisp", "Mint" }),
+	SLOTS = table.freeze({ body = true, nose = true, wings = true, tail = true }) }
 local STATS = { "health", "speed", "turn", "lift" }
 
 -- The names of a part's choices: "Better" alone on a Classic part, which has no weakness.

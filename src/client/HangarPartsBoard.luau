@@ -405,9 +405,12 @@ local function footer(p, board, data, spots, edge)
 	local gap = phone and 4 or 9
 	local upgrades = actions[1] and actions[1].gain ~= nil
 	if upgrades then
-		local height, step = phone and 46 or 77, (w-edge*2+gap)/#actions
+		-- other: pay the other way, a token or Paper. A row of its own over the buttons; on a phone a small plate beside them.
+		local other, side = actions.other, 0
+		if other and phone then side = 72 end
+		local height, step = phone and 46 or 77, (w-edge*2+gap-side)/#actions
 		local y = bottom-height
-		for i, a in actions do
+		for i, a in ipairs(actions) do
 			local aw, ah = step-gap, height-6
 			local x = edge+(i-1)*step
 			local f = p.paper(board.surface, "Action"..i, a.tone, i%4, x, y+3, aw, ah, i%2 == 1 and -.5 or .4)
@@ -419,7 +422,7 @@ local function footer(p, board, data, spots, edge)
 			local wide = body*.9
 			if a.paper then
 				local iw = side*1.5
-				p.image(f, "Paper", PAPER, left+iw*.27, ah*.09, iw*.46, iw*.35, 0)
+				p.image(f, "PaperIcon", PAPER, left+iw*.27, ah*.09, iw*.46, iw*.35, 0)
 				p.text(f, "Price", a.paper, left, ah*.42, iw, ah*.54, ah*.52, ink)
 				left, wide = left+iw+gap, wide-iw-gap
 			elseif a.token then
@@ -433,6 +436,19 @@ local function footer(p, board, data, spots, edge)
 			p.text(f, "Action", a.text, left, ah*(ink == INK and .02 or -.05), wide, ah*.64, ah*.62, ink) -- (dark words are drawn a little higher)
 			p.text(f, "Gain", a.gain, left, ah*.43, wide, ah*.54, ah*.52, ink)
 			board.spot(spots, "Action"..i, x, y, aw, height)
+		end
+		if other then
+			local ox, ow, oh = phone and w-edge-side+gap or edge+40, phone and side-gap or w-edge*2-80, phone and height or 54
+			local oy = phone and y or y-oh-3
+			local f = p.paper(board.surface, "Action3", "yellow", 2, ox, oy+3, ow, oh-6, .5)
+			local icon, words = (oh-6)*(phone and .52 or .8), other[phone and "short" or "text"]
+			local ix, iy = phone and (ow-icon)/2 or ow*.05, phone and (oh-6)*.04 or (oh-6-icon)/2
+			if other.token then TokenBadge.fill(p.frame(f, "Token", ix, iy, icon, icon))
+			else p.image(f, "PaperIcon", PAPER, ix, iy+icon*.12, icon, icon*.76, 0) end
+			if phone then p.text(f, "Words", words, 2, oh*.46, ow-4, oh*.4, 18, INK)
+			else p.text(f, "Words", words, ix+icon+8, 0, ow*.9-icon-8, oh-8, 33, INK) end
+			board.spot(spots, "Action3", ox, oy, ow, oh)
+			if not phone then y = oy end
 		end
 		bottom = y-gap
 		actions = {}

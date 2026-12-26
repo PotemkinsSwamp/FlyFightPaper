@@ -73,7 +73,8 @@ grey and says "Top speed reached". A token is never taken for nothing.
   passes level 12 on day 1 and 22 on day 2 or 3 (`tools/pacing.py`).
 - **Free tokens:** one at levels 10, 20, 30, 40 and 50, and nowhere else (`token_levels`).
 - **Bought:** 49 Robux, one at a time, no packs, never for Paper. Bought from the part's own button, after the choice.
-- **What a button asks for:** Paper when the level is open and you have it; else a token if you hold one, after a note that says why and asks;
+- **What a button asks for:** Paper when the level is open and you have it, with a yellow "Use a token" row over it (phones: a small "Token" plate beside it) that
+  turns the buttons to the token and back (Alan 2026-12-26: "i see no way to use a token in the hangar"); the token plate at the top does the same. Else a token if you hold one, after a note that says why and asks;
   else 49 Robux. A token is never used without that note.
 - The buy note says: "Upgrades start over when you prestige." (Prestige comes in Update 1.)
 

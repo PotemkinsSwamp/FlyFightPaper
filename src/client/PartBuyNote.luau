@@ -125,7 +125,7 @@ function PartBuyNote.token(name, way, adds, to, left, why, price, getPaper, go)
 	sheetFor(buttonY + 104 + 72, price and "1 upgrade token" or "Use a token?")
 	slip(1, string.format("%s: %s, %s", name, way, adds))
 	slip(2, string.format("It becomes %s.", to))
-	slip(3, why, RED)
+	slip(3, why, why:find("^It saves") and Color3.fromRGB(21, 105, 39) or RED) -- (you picked the token yourself: good news)
 	local words = PaperUI.words(note, "Prestige", (left < 3 and string.format("A token fills just the last %s now.\n", left == 1 and "box" or left .. " boxes") or "A token fills all three boxes at once.\n") .. "Upgrades start over when you prestige.", SIDE, warnY, W - 2 * SIDE, 2 * LINE, 54)
 	words.TextXAlignment, words.TextWrapped = Enum.TextXAlignment.Center, true
 	local x = getPaper and 690 or 290

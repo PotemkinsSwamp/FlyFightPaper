@@ -116,7 +116,7 @@ local function wear(ctx, kind, id)
 end
 local function drop(ctx) -- whatever was being tried on or asked about
 	local state = ctx.state
-	state.trying, state.tryLook, state.swap, state.said, state.calm, state.wanted, state.upgradesBefore, state.quick = nil, nil, nil, nil, nil, nil, nil, nil
+	state.trying, state.tryLook, state.swap, state.said, state.calm, state.wanted, state.upgradesBefore, state.quick, state.byToken = nil, nil, nil, nil, nil, nil, nil, nil, nil
 	player:SetAttribute("MenuMessage", nil)
 end
 local function put(ctx, tab, id)
@@ -156,9 +156,14 @@ function Parts.quick(ctx, kind)
 	ctx.state.calm = true
 	ctx.render()
 end
--- The token plate, tapped: to the first part on the plane that can still be upgraded.
+-- The token plate, tapped: to the part that is open, or the first on the plane that can still be upgraded, with the token picked to pay.
 function Parts.toUpgrade(ctx)
-	Parts.turnTo(ctx, Upgrades.first(ctx.builder.candidate, ctx.profile.upgrades))
+	local open = ctx.draft[ctx.state.slot]
+	if not Upgrades.SLOTS[ctx.state.slot] or Upgrades.count(ctx.profile.upgrades, open) >= Upgrades.PER_PART then
+		Parts.turnTo(ctx, Upgrades.first(ctx.builder.candidate, ctx.profile.upgrades))
+	end
+	ctx.state.byToken = true
+	ctx.render()
 end
 -- Your tokens, then the upgrades tokens made and the ones Paper made. Your real level counts (the Dev menu's "every part" opens
 -- guns, not tokens): the server counts the same.
@@ -313,7 +318,17 @@ local function upgradeFoot(ctx, tab)
 	local how, why, short
 	if state.practice then how = state.practice.paper >= cost and "paper" or nil -- (a lesson: its own Paper, and nothing is for sale)
 	else how, why, short = Upgrades.pay(mine, ctx.catalog, player:GetAttribute("Level") or 1, player:GetAttribute("Paper") or 0, part.id) end
-	if how == "free" then small = "You bought this part, so its upgrades are free."
+	-- Enough Paper and a token too: Paper unless you pick the token (Alan 2026-12-26: "i see no way to use a token").
+	local other
+	if how == "paper" and not state.practice and Parts.tokens(ctx) > 0 then
+		local boxes = filled == 0 and "all 3 boxes" or filled == 1 and "2 boxes" or "1 box"
+		if state.byToken then
+			how, why, small = "token", string.format("It saves you %s Paper.", commas(cost * (Upgrades.BAR - filled))), "A token fills " .. boxes .. " at once."
+			other = { text = "Use Paper instead", short = "Paper" }
+		else other = { text = "Use a token: fill " .. boxes, short = "Token", token = true } end
+	end
+	if other then -- (its words are set)
+	elseif how == "free" then small = "You bought this part, so its upgrades are free."
 	elseif why then small = why .. " A token skips that."
 	elseif not how then small = "You earn Paper in every match." end
 	local actions, acts = {}, {}
@@ -346,6 +361,15 @@ local function upgradeFoot(ctx, tab)
 			end
 			if not why then go(); return end
 			PartBuyNote.token(part.name, name, adds, to, Upgrades.BAR - filled, why, how == "robux" and price or nil, short and ctx.api.shop or nil, go)
+		end
+	end
+	if other then
+		actions.other = other
+		acts[3] = function()
+			local pick = other.token
+			drop(ctx)
+			state.byToken = pick
+			ctx.render()
 		end
 	end
 	return { text = string.format("%s: %d of %d to %s", part.name, filled, Upgrades.BAR, to), small = small }, actions, acts
