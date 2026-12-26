@@ -20,7 +20,7 @@ Previous (marketing): [TikTok and Moments read, creators picked](handoff-2026-12
 
 [First Fold trails saved](handoff-2026-12-09-1629-trails-lane-first-fold-saved.md). Cloud version 1623 includes Dragon gold and ash, unpublished. Next check ordinary equipment with two players.
 
-★ START HERE (beta): Part upgrades: the starter plane shows Crumpled, Creased, Crisp and Mint in FFP Test's Studio on the branch `part-upgrades`, not saved or published. Next: with his go, publish FFP Test and fly it on a real slow phone ([handoff](handoff-2026-12-25-2057-beta-lane-part-upgrades-looks-in-game.md)).
+★ START HERE (beta): Part upgrades: the starter plane shows Crumpled, Creased, Crisp and Mint on the branch `part-upgrades`, published to FFP Test only as version 158 (2026-12-26). Next: fly it on a real slow phone, one match in the public game and one in FFP Test on the same phone, and compare frame rates ([handoff](handoff-2026-12-25-2057-beta-lane-part-upgrades-looks-in-game.md)).
 Previous (beta): [handoff](handoff-2026-12-25-1940-beta-lane-part-upgrades-shop-and-level-up.md)
 
 
