@@ -135,5 +135,6 @@ Every script in `tools/`, what it does and when you'd run it. Commands for Alan 
 | Script | What it does / when |
 |---|---|
 | `tools/check_docs.py` | Checks every link works, every page is linked, every code file and tool is on a page. Runs automatically before every commit (`.githooks/pre-commit`) |
+| `tools/check_code.py` | Finds likely bugs in the Luau code (a value that is never set, code that can't be read, two functions with one name) with `luau-analyze`, already installed with our Luau. Runs automatically before every commit on that commit's files; `python tools/check_code.py` checks all of `src/` in about 10 s. A line marked NEW stops the commit: mend it. Bugs already on the backlog are listed in the script as known and stop nothing; take them out when mended |
 
 Back to [HOME](../HOME.md)

@@ -5,3 +5,8 @@ python tools/check_docs.py || {
     echo "Commit stopped: fix the docs problems above (see docs/HOME.md), then commit again."
     exit 1
 }
+# Likely bugs in the Luau files of this commit (Alan 2026-12-26: "add it to our rotation so that we're kind of always using it").
+python tools/check_code.py --staged || {
+    echo "Commit stopped: mend the lines marked NEW above, then commit again (docs/workshop/tools.md)."
+    exit 1
+}

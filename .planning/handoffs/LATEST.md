@@ -20,8 +20,8 @@ Previous (marketing): [TikTok and Moments read, creators picked](handoff-2026-12
 
 [First Fold trails saved](handoff-2026-12-09-1629-trails-lane-first-fold-saved.md). Cloud version 1623 includes Dragon gold and ash, unpublished. Next check ordinary equipment with two players.
 
-★ START HERE (beta): Every part free, then upgraded with tokens: planned and agreed (2026-12-25), being built on the branch `part-upgrades` in `D:/FlyFightPaper-upgrades`, for FFP Test only. Next: step 1, rules and saving ([handoff](handoff-2026-12-25-1818-beta-lane-part-upgrades-agreed.md)).
-Previous (beta): [handoff](handoff-2026-12-25-0131-beta-lane-smarter-bots-live.md)
+★ START HERE (beta): A token can be used in the Hangar whenever you hold one (2026-12-26); the whole backlog is with Alan, he picks what is next. Upgrades are in FFP Test's Studio, not published; one Studio Play still to do. FFP Test is on 162, the public game untouched ([handoff](handoff-2026-12-26-1707-beta-lane-backlog-with-alan.md)).
+Previous (beta): [handoff](handoff-2026-12-26-1628-beta-lane-small-upgrades.md)
 
 
 
