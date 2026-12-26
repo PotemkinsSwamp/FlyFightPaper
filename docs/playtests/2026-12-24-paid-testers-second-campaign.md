@@ -47,6 +47,13 @@ Average mark 3.8 (first campaign 4.0); would play again: yes 44%, maybe 44%, no 
 **Marked on Earnaldo, on Alan's order (2026-12-26):** second campaign 43 helpful, 40 not helpful; first campaign 43 and 34 (his own earlier marks included). Helpful means it names something we can use; not helpful, it says nothing usable; short real complaints ("controls hard") stay unmarked. Nothing marked as spam by Claude: that gives the tester a strike, and no answer was clearly spam.
 The page shows only the newest 50 answers a question, so 43 of the second campaign's can't be marked or asked there. 197 points are left, 2 a question.
 
+### Asked back, and what can be done (2026-12-26)
+- **12 of 14 questions sent on Alan's yes** (24 points, 173 left; unanswered ones are refunded after 7 days): stuck at the top, turning downwards, the black plane, can't see enemies, the chaos and the arrows, the green dot, the joystick (2), what clicked, what seemed bad at first, where they looked for planes, which menu. Two can't be reached (Earnaldo: "no longer active"): the dead fire button and the crash with nobody attacking.
+- **The menu, 11 people in both campaigns:** 4 are about the plane itself (can't find where to buy new planes, how to change it is confusing, make upgrading easier, building it is confusing), 1 wants clearer icons at the start, 6 only say confusing, messy or dull. The first campaign's 3 came before the new Customize board.
+- **The Crash Course can't reach everybody:** of 682 new people on 2509 (2026-12-25), 246 (36%) left within 2 minutes of the match and 359 (53%) finished it, where the offer waits; 107 played a second match. How many tap Play isn't known yet: Roblox's counts (`Desk`, "crash course") only reached 23 December, the day before it went live.
+- **Going down is still mostly crashing:** 2,677 of 3,890 times people went down since 2026-12-25 (69%); ceiling 336 and floor 272 lead.
+- **Alan's view:** aiming is practically free already, the course can't be forced on anybody, and real players can't be conjured up; those complaints don't lead to work.
+
 ## The next 8 (2026-12-25, 11:45 to 12:40, version 2509)
 - **Marks:** 4.0 on average; would play again yes 4, maybe 3, no 1. One of the 8 wrote in Arabic. Nobody named the backpack.
 - **Lag: 2 of 8, so 6 of 40 in this campaign (15%; first campaign 4%).** The match records agree that phones are slow: on 2509, 17 of 77 new players on phones were under 20 frames a second (22%), average 33. On 2478 it was 45 of 223 (20%), average 35, and before that 19 of 166 (11%), average 40. The light look was already on for 65 of the 77. Different people came each time, so this doesn't show that a version made it slower; it does show the light look has not been enough.
