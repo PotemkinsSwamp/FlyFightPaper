@@ -364,6 +364,14 @@ says it once (`tipStandings`). Seconds it stays open are counted as the screen "
 **Dragging on the right half aims too (Alan 2026-12-24, in FFP Test 111, not in the public game; he tried it on his phone: "Works good"):** a player "used the camera to aim", and a finger there did nothing. Now a drag that starts on the right half, off the
 buttons, is the stick, drawn under that finger; a thumb landing on the left half takes over (`TouchControls`, `stickRight`).
 
+**Arrows and bars (built 2026-12-26 on the `part-upgrades` branch, not published):** orange arrows at everybody are gone. One big red arrow follows whoever hit you until 3 s after
+their last hit (`FlightState.hitBy`, set in `CombatEffects`), and their mark turns red and bigger; the red lock-on arrow stays; one faint arrow to the nearest
+enemy shows only after 1 s with none on screen, never in the vents. Airspace Control's zone arrow hides while the zone is on screen. Health, Lift and
+Boost bars change the moment their number does; Boost shows its key beside it on a PC. After 6 s in the vents one green "Way out" arrow points to the next turn towards the
+nearest vent (`DuctRules.wayOut`). Far enemy planes get a tint of their outline's colour from 150 studs, full at 450 (`TINT` in `FlightHUD`; Alan picks how
+strong, Root `DevTint` 0 to 1 tries it).
+**Auto-fire is on for every touch player unless they switch it off (built 2026-12-26 on the `part-upgrades` branch, not published, [why](../decisions/2026-12-26-auto-fire-always-on-shoots-what-lands.md)):**
+each weapon shoots when its own shots land, and a held aim moves to another plane only after a push away and steering nearer it (`AimHelp.over`). Older history:
 **Phone auto-fire (Alan 2026-10-28, built 2026-10-29):** on a touch screen FIRE (weapon 1) shoots by itself while its
 ring is red or yellow (the shots land), if Settings' Auto-fire is on (touch screens only; **off since 2026-12-23**, Alan: "people can enable it if they want";
 `settings.autoShoot`, missing = off; the old `autoFire` is read no more). The 2 weapon fires on the press and again as each shot is ready while held.

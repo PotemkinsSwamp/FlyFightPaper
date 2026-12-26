@@ -78,6 +78,11 @@ held and augments speed by the equipped module; clamp stacked environmental spee
   plane to sit behind the slowest; a pickup's and a dive's speed count ([2026-12-23](../decisions/2026-12-23-your-own-day-launch-at-once.md)). Boost cancels it. No
   extra Lift cost (it only works while tailing). Off: Settings > Speed match (phones only).
 
+**Help near walls (built 2026-12-26 on the `part-upgrades` branch, not published):** 1.5 s before a wall, the ceiling, the floor or a building the plane turns itself away
+(`FlightRules.steerClear`; numbers: `flight.wall_help` in `config/gameplay.json`). It follows the aim help: full for a new player, nothing at half help and below. Not near
+your own hangar. In the hidden PC copy a new player's plane with nobody steering flew 96 s without a crash; at half help it crashed 6 times in 94 s. Its feel in real hands is not checked.
+**Smoother stick, on trial:** the Dev menu's "Stick: next feel" goes through three curves (`TouchControls`, FFP Test only) for Alan's thumb on a phone.
+
 ## Code
 | File | What it does |
 |---|---|

@@ -11,6 +11,17 @@ hardly helps them (a frame takes the same 7 to 8 ms on Alan's PC), because the p
 **Full audit, everything that could be cheaper and look the same (2026-12-26, on the `part-upgrades` branch, not published):** [what was fixed, what is left,
 Alan's three choices](../research/FULL-AUDIT-2026-12-26.md). The same 12-plane match before and after on Alan's PC: our scripts took about a quarter less of a frame in
 light mode and a tenth less in full. One match each on a busy PC, different trails in each: a direction, not a number to quote. No phone measured.
+**Second round, looks the same (built 2026-12-26 on the `part-upgrades` branch, not published; nothing measured on a phone yet):**
+- Some 25 menu pictures kept ready were painted, nearly invisible, over a quarter of the screen each, every frame of a match: about six full screens of painting. They are clipped to 2 pixels now
+  (`Loading.luau`, `Slit`). Cheap for a PC, maybe a good part of a cheap phone's frame. **Check on a phone that menus still open sharp.**
+- The match's view went to every phone 10 times a second and the whole save every 3 s, each unpacked for a dozen listeners. Now only when something on it changed or a shown second passes
+  (`RoundRuntime` `step`, `sendProfile`).
+- Hangars are furnished a slice a frame, your own first (`HangarWalls` `breathe`).
+- Every match record keeps where the device's frame went: whole frame, processor, graphics chip, physics, our scripts; the middle and the slowest 5% of each (`Report.spread`; `row.ms` in `MatchRecord`).
+- **Ready, needs an upload:** lamps, two trees and four cars in half to two thirds of their triangles, 390,000 fewer of the town's 1.62 million, the same up close
+  ([old above new](../../.planning/slim-town/sheet.jpg), `tools/art/slim_toys.py`). Phones in light mode don't draw these, so it is for the others. The giant schoolyard trees keep the old shape.
+- **Looked at, not worth it:** small pieces' shadows (some 1,900 pieces, about 0.1 ms); thinner skins (all 12 planes in the heaviest is under 6% of the town's triangles; a skin costs by its moving parts and trail).
+- **Suspect for slow phones, not proven:** physics runs 240 steps a second whatever the frame rate, so the slower the phone, the bigger its share. The new timings show it.
 **Slow phones start in light mode, and everybody is on Auto (built 2026-12-24, not published; [decision](../decisions/2026-12-24-home-sign-auto-graphics-and-the-pipe.md)).** The cut-off is worked out, not measured on real phones: after the next publish read the frame rates by the sum's time and move `WEAK`.
 
 **What the half-and-half test says (read 2026-12-24, 405 slow devices in their first match, versions 2433 to 2478):** with light mode the middle device went from 28 to 39 frames a second, without it from 27 to 30 (things settle a little by themselves), so light mode gives about 6 more. It did not keep people longer: 77% against 79% were still there after 2 minutes. **The average over everybody did not rise:** phones 38 (average) before 2433, 42 on 2433, 39 on 2448, 35 on 2478. Part of the drop is the paid testers' slower phones (26 on 2478); without probable testers phones went 39, 42, 41, 38, so 2478 itself being a little slower isn't ruled out.

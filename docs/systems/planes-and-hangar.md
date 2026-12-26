@@ -97,6 +97,7 @@ on the body pair from the wing root (`ROOT_UNDER`, per wing set), on the wing sp
 bottom (`FLIP` in `plane_pieces.py`; Alan 2026-11-19: it hung by its straw). Checked on exact shapes in Studio: all 1,500 body x wings x weapon x spot placements touch, none pokes through.
 Not yet seen by Alan.
 
+(Players read "Ready-made planes" since 2026-12-26, on the `part-upgrades` branch, not published; the code still says presets.)
 **Presets (step 2 of the [classes plan](../plan/CLASSES-PLAN.md)):** six fixed planes, each open from its level (`classes`
 in `config/catalog.json`, the newer weapons now have their own models). The Hangar shows them on their own tab; the desk
 menu's "Switch to presets" flips its cork strip over to them (`DeskHangar.luau`). Players call their own builds loadouts.

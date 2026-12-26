@@ -33,7 +33,8 @@ script time counted in runs of one fixed sum (so a busy PC cancels out): light m
 | Server: guns' heat, eraser warning, hangar safety, voice check | written up to 60 times a second to every phone, some for bots nobody reads; whole save copied 10 times a second a player | only changes, players only, 15 a second |
 | Paper parts | 730 to 2,719 triangles a plane | slim Crisp pieces **replace** today's (393 to 1,017), so nothing extra loads: uploaded and in FFP Test's Studio. Crumpled is heavier than today on four of the six planes (888 against 730 on the starter) |
 
-## Found, not done yet, looks the same
+## Found, looks the same
+Rows 3, 5 and 6 are done and row 2 is ready to upload; row 1 turned out not worth it ([second round](../systems/performance.md)).
 Biggest first. Each needs its own build and check.
 1. **Skins' hidden and flat triangles**, replacing the skin's own file: Dragon 7,964 to about 5,900, Pixel Invader 3,588 to 690, Crystal Jet
    3,980 to 2,170, Phantom 6,000 to 5,000. Needs new uploads: Alan's go, with a before and after picture for each.

@@ -98,7 +98,16 @@ end
 -- A copy of a board model made `width` x `height` across and up its pivot: scaled evenly as far as both allow, then
 -- stretched the rest of the way (the clipboard, made for a tall page, holds a wide one; from the desk a stretched
 -- pegboard hole is under a pixel).
+-- A hangar is furnished a slice a frame, not in one go (some 300 pieces: a stutter for each of the 12 as a match began).
+local builder, sliceFrom -- the thread furnishing one now
+local function breathe()
+	if builder and coroutine.running() == builder and os.clock() - sliceFrom > 0.002 then
+		RunService.Heartbeat:Wait()
+		sliceFrom = os.clock()
+	end
+end
 local function copy(name, width, height)
+	breathe()
 	local model = Root.Assets.HangarBoards[name]:Clone()
 	local _, size = model:GetBoundingBox()
 	local even = math.min(width / size.X, height / size.Y)
@@ -152,6 +161,7 @@ local function crayonLine(parent, colour, x, y, w, h)
 end
 -- Words in crayon (PaperUI.ink), shrinking to fit their box.
 local function write(parent, name, text, x, y, w, h, size, align)
+	breathe()
 	local label = PaperUI.ink(parent, name, text, x, y, w, h, size, align or Enum.TextXAlignment.Left)
 	-- The ink is already bold. A thick edge closes up the small letters from across the desk.
 	label:FindFirstChildOfClass("UIStroke").Thickness = size * 0.009
@@ -161,6 +171,7 @@ local function write(parent, name, text, x, y, w, h, size, align)
 	return label
 end
 local function part(parent, name, size, cf, colour, shape, material)
+	breathe()
 	local p = Instance.new("Part")
 	p.Name, p.Size, p.CFrame, p.Color, p.Material = name, size, cf, colour, material or Enum.Material.SmoothPlastic
 	if shape then p.Shape = shape end
@@ -1630,17 +1641,18 @@ function HangarWalls.new(playerGui, api)
 	function self.cut()
 		for _, room in rooms do if room.bench and room.bench.cut then room.bench.cut() end end
 	end
-	-- Called by the HUD every 0.1 s with your plane: furnishes the hangar of every pilot who has a plane (one new hangar a
-	-- call, so a full room takes a second), and keeps each one's words current.
+	-- Called by the HUD every 0.1 s with your plane: furnishes the hangar of every pilot who has a plane (one at a time,
+	-- a slice a frame), and keeps each one's words current.
 	function self.update(live, visible)
 		local body = live and live.Parent and live:FindFirstChild("Root")
 		parkedIn = body and live:GetAttribute("State") == "DESK" and Throw.hangarAt(body.Position) or nil
 		if not Root.Assets:FindFirstChild("HangarBoards") then return end
 		local planes = workspace:FindFirstChild("Planes")
 		local models = planes and planes:GetChildren() or {}
-		if live and live.Parent ~= planes then table.insert(models, live) end
+		local at = live and table.find(models, live)
+		if at then models[1], models[at] = live, models[1] elseif live then table.insert(models, 1, live) end -- (your own hangar first)
 		local me = Players.LocalPlayer
-		local seen, built = {}, false
+		local seen = {}
 		for _, model in models do
 			local desk = model:GetAttribute("Desk")
 			local hangar = desk and HangarWalls.hangarOf(desk)
@@ -1649,9 +1661,13 @@ function HangarWalls.new(playerGui, api)
 				local mine = model == live or (me ~= nil and model:GetAttribute("OwnerId") == me.UserId)
 				local room = rooms[hangar]
 				if room and room.mine ~= mine then unbuild(room); room, rooms[hangar] = nil, nil end
-				if not room and not built then
-					room = build(hangar, 60 - hangar.Size.Z / 2, mine) -- (the parking spot, 60 studs from the mouth, along the hangar)
-					rooms[hangar], built = room, true
+				if not room and not builder then
+					task.spawn(function()
+						builder, sliceFrom = coroutine.running(), os.clock()
+						local ok, made = pcall(build, hangar, 60 - hangar.Size.Z / 2, mine) -- (the parking spot, 60 studs from the mouth, along the hangar)
+						builder = nil
+						if ok then rooms[hangar] = made else warn("HangarWalls: " .. tostring(made)) end
+					end)
 				end
 				if room then
 					room.gone = nil
