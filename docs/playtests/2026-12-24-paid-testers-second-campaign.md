@@ -67,8 +67,9 @@ In our words. One or two people a line, so clues, not proof.
 
 ### Who played more than 20 minutes? (Alan's question, 2026-12-26)
 From the match records since the game went public, a visit's first match to its last. Moves to another server are joined by guess (same device, level and match count within 5 minutes); the main menu isn't counted.
-- **238 of 2,209 visits lasted 20 minutes or more, nearly all while testers were paid to stay 25** (331 paid sessions; the records can't tell a tester from anybody else).
-- **Started while no campaign ran: 6 of 627 visits (1%).** Four of the six really flew (11 to 17 minutes in the air); the other two mostly stood still.
+- **238 of 2,209 visits lasted 20 minutes or more, nearly all while testers were paid to stay 25** (331 paid sessions; the records can't tell a tester from anybody else). **238 is too low:** in the second campaign Earnaldo counted 200 and this way of counting found 118.
+- **Started while no campaign ran: 6 of 627 visits, really somewhere from 6 to about 17 (1 to 3%).** Four of the six flew 11 to 17 minutes; the other two mostly stood still.
+- **Earnaldo's count holds (checked the same day).** Its second campaign's 193 answers, set beside our records half hour by half hour: at every moment we saw at least as many people playing as it had testers (85 hours of theirs inside 146 of ours). My count splits people: each server gives a new code, and a lesson or a long menu stop between two matches (over 5 minutes) starts a "new" visit. With 15 minutes allowed, 169 of the 200 are found and the 6 become 17.
 - **The same 627:** 334 (53%) stayed 2 minutes, 124 (20%) 5, 46 (7%) 10, 14 (2%) 15. The middle visit lasted about 2 minutes.
 
 ### Is it the language? (Alan's question, 2026-12-26)
