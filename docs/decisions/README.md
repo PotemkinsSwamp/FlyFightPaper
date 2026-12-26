@@ -6,6 +6,7 @@ affects. If a decision is reversed, add a new note and mark the old one "Replace
 Claude's own smaller calls waiting for Alan's review live in [STATE](../../state/STATE.md) under
 "Decisions to review". Back to [HOME](../HOME.md).
 
+- [2026-12-26 The break in your Hangar comes early: you start the next match yourself, balloons to pop meanwhile; the report card can be closed (agreed, not built)](2026-12-26-the-break-in-your-hangar.md)
 - [2026-12-26 The game must be learnable with every word covered up; the words stay for whoever reads (agreed, nothing built)](2026-12-26-learnable-with-the-words-covered.md)
 - [2026-12-26 The Crash Course is offered after a second time down, and again after the match; other languages get blank pictures with real text (agreed, not built)](2026-12-26-crash-course-offer-and-languages.md)
 - [2026-12-26 Auto-fire always on for phones and tablets; each weapon shoots when its own shots land, the lock moves when you steer it (agreed, not built)](2026-12-26-auto-fire-always-on-shoots-what-lands.md)
