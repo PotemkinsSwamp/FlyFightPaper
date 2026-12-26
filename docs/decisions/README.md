@@ -6,6 +6,7 @@ affects. If a decision is reversed, add a new note and mark the old one "Replace
 Claude's own smaller calls waiting for Alan's review live in [STATE](../../state/STATE.md) under
 "Decisions to review". Back to [HOME](../HOME.md).
 
+- [2026-12-26 The Crash Course is offered after a second time down, and again after the match; other languages get blank pictures with real text (agreed, not built)](2026-12-26-crash-course-offer-and-languages.md)
 - [2026-12-26 Auto-fire always on for phones and tablets; each weapon shoots when its own shots land, the lock moves when you steer it (agreed, not built)](2026-12-26-auto-fire-always-on-shoots-what-lands.md)
 - 2026-12-25: [Every plane part free, weak at first, and upgraded (being planned)](2026-12-25-every-part-free-and-upgraded.md)
 - [2026-12-25 Bots decide by their health whether to ram (live since version 2509)](2026-12-25-bots-ram-by-their-health.md)
