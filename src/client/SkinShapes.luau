@@ -13,6 +13,7 @@
 local AssetService = game:GetService("AssetService")
 local Root = game:GetService("ReplicatedStorage"):WaitForChild("FlyFightPaper")
 local SkinFit = require(Root:WaitForChild("Shared"):WaitForChild("SkinFit"))
+local InView = require(Root.Shared.InView)
 local NinjaMotion = require(script.Parent.NinjaMotion)
 local PaperMotion = require(script.Parent.PaperMotion)
 local FittedMotion = require(script.Parent.FittedMotion)
@@ -26,6 +27,7 @@ local meshes = {} -- mesh id -> MeshPart to copy (false while loading)
 
 SkinShapes.has = SkinFit.has
 function SkinShapes.step(t, eye, near)
+	InView.look() -- (each of these rests a plane that is out of view)
 	FittedMotion.step(t, eye, near)
 	PaperMotion.step(t, eye, near)
 	NinjaMotion.step(t, eye, near)

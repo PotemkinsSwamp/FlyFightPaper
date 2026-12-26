@@ -1010,6 +1010,7 @@ function HangarWalls.hangarOf(desk)
 	return hangars[desk]
 end
 local FAR = 450 -- another pilot's boards are written only within this many studs of your camera
+local FAR_MINE = 900 -- your own: a board is a dozen pixels tall there, and one without a limit costs the same from anywhere in town
 local WAVE_SEEN = 700 -- studs: past this the mechanic is a few pixels tall, and his wave rests
 local GONE = 200 -- a hangar whose pilot has had no plane for this many refreshes (20 s) is cleared
 
@@ -1119,7 +1120,7 @@ function HangarWalls.new(playerGui, api)
 		local p = part(room.folder, name, Vector3.new(w, h, 0.05), at, Color3.new(1, 1, 1))
 		p.Transparency = 1
 		local gui, px = paperGui(playerGui, "Hangar" .. name, p, Enum.NormalId.Front, Vector2.new(w, h))
-		if not room.mine then gui.MaxDistance = FAR end
+		gui.MaxDistance = room.mine and FAR_MINE or FAR
 		local paper = frame(gui, "Paper", 0, 0, px.X, px.Y)
 		dress(paper, "cream", turn)
 		return p, gui, paper, px
@@ -1276,7 +1277,7 @@ function HangarWalls.new(playerGui, api)
 		local pagePart = part(folder, "Page", Vector3.new(pageSize.X, pageSize.Y, 0.05), pageAt, Color3.new(1, 1, 1))
 		pagePart.Transparency = 1
 		gui, px = paperGui(playerGui, "HangarPlane", pagePart, Enum.NormalId.Front, pageSize)
-		if not mine then gui.MaxDistance = FAR end
+		gui.MaxDistance = mine and FAR_MINE or FAR
 		table.insert(guis, gui)
 		local page = frame(gui, "Page", 0, 0, px.X, px.Y)
 		page.ClipsDescendants = true
@@ -1401,7 +1402,7 @@ function HangarWalls.new(playerGui, api)
 		local function onStall(name, on)
 			local made, size = paperGui(playerGui, name, on, Enum.NormalId.Front, Vector2.new(on.Size.X, on.Size.Y))
 			made.PixelsPerStud = PPS / S -- (its words grow with it)
-			if not mine then made.MaxDistance = FAR end
+			made.MaxDistance = mine and FAR_MINE or FAR
 			table.insert(guis, made)
 			return made, size / S
 		end

@@ -6,6 +6,7 @@
 -- Everything here is in the craft's own frame (config/skin-shapes.json: studs at its uploaded length, nose to -z, up +y),
 -- scaled with the craft on the plane.
 local Rider = {}
+local InView = require(game:GetService("ReplicatedStorage"):WaitForChild("FlyFightPaper").Shared.InView)
 local worn = {} -- plane model -> its rider
 
 local U = 0.45 -- one of his studs (he is 2 wide, about 5 tall), at the craft's uploaded length: between the Blender
@@ -152,7 +153,7 @@ function Rider.step(now, eye, near)
 			if view and not view.Visible then continue end
 			want = (clock - w.born) % (SHOW * 2) > SHOW and 1 or 0
 		else
-			if (w.piece.Position - eye).Magnitude > near then continue end
+			if (w.piece.Position - eye).Magnitude > near or not InView.sees(w.piece.Position, 40) then continue end
 			want = clock - w.shotAt < HOLD and 1 or 0
 		end
 		w.blend = if want > w.blend then math.min(1, w.blend + dt / UP) else math.max(0, w.blend - dt / DOWN)

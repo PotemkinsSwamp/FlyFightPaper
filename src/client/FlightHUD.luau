@@ -187,14 +187,19 @@ function HUD.start(getPlane, action)
 	-- The aimed (non-homing) weapon on each trigger: { [1] = left-click weapon, [2] = right-click weapon }.
 	-- Phones with Settings "Faster gun on FIRE": the faster gun is trigger 1 (the server's word, CombatService:fastFirst).
 	local function fastFirst() return Players.LocalPlayer:GetAttribute("FastFirst") == true and Catalog or nil end
+	local gunsFor, gunsFound -- the mounts they were worked out from (asked every frame), and the answer
 	local function gunWeapons(plane)
+		local mounts = plane:GetAttribute("Mounts") or ""
+		local key = mounts .. (fastFirst() and "+" or "")
+		if key == gunsFor then return gunsFound end
 		local found = {}
-		local ids=string.split(plane:GetAttribute("Mounts") or "", ",")
+		local ids=string.split(mounts, ",")
 		local groups=assert(CombatRules.triggerGroups({weapon_mounts=ids}, fastFirst()))
 		for slot, id in ipairs(ids) do
 			local weapon = id ~= "" and Catalog:get(id)
 			if weapon and not weapon.homing then found[groups[slot]] = found[groups[slot]] or weapon end
 		end
+		gunsFor, gunsFound = key, found
 		return found
 	end
 	-- Words on paper (Alan, 2026-10-13: notebook strips and big crayon-marker words, like the menus). Panels are
@@ -495,17 +500,22 @@ function HUD.start(getPlane, action)
 			row.cells[k] = { empty = empty, clip = clip, fill = fill }
 		end
 		-- fills[k] = how full cell k is (0..1); missing cells are hidden. Cells from `worn` on are faded out.
+		-- (ten looks a second at some fifty cells: only what changed is written)
 		function row.show(fills, color, worn)
 			for k, cell in row.cells do
 				local on = row.on ~= false and fills[k] ~= nil
-				cell.empty.Visible, cell.clip.Visible = on, on
-				cell.fill.Image = HangarArt.bar[color]
-				cell.clip.Size = UDim2.fromOffset(d.cellW * math.clamp(fills[k] or 0, 0, 1), d.cellH)
-				cell.empty.ImageTransparency = worn and k > worn and 0.75 or 0
+				if cell.on ~= on then cell.on, cell.empty.Visible, cell.clip.Visible = on, on, on end
+				if cell.color ~= color then cell.color, cell.fill.Image = color, HangarArt.bar[color] end
+				local share = math.clamp(fills[k] or 0, 0, 1)
+				if cell.share ~= share then cell.share, cell.clip.Size = share, UDim2.fromOffset(d.cellW * share, d.cellH) end
+				local faded = worn ~= nil and k > worn
+				if cell.faded ~= faded then cell.faded, cell.empty.ImageTransparency = faded, faded and 0.75 or 0 end
 			end
 		end
 		function row.visible(on)
+			if row.on == on then return end
 			row.on = on
+			for _, cell in row.cells do cell.on = nil end -- (the line below shows them all: `show` puts them right)
 			for _, item in panel:GetChildren() do if item.Name:sub(1, #name) == name then item.Visible = on end end
 		end
 		return row
@@ -547,6 +557,8 @@ function HUD.start(getPlane, action)
 		local lead, gets = leadOf(root, m, weapon, body)
 		return gets and (markOn[group] == root or CombatRules.marked(weapon, (lead - body.Position).Magnitude + 10)) and lead or nil
 	end
+	local foes, inAir, behind = {}, {}, {} -- this frame's: the enemies flying (their entry in `motion`), those a gun may pick, those off the screen
+	local function nearer(a, b) return a.rank < b.rank end
 	local aimMemory = {} -- which plane the marker is on and the phone aim guide is hooked onto (AimHelp.pick)
 	-- Reticles move every frame, after the camera.
 	RunService:BindToRenderStep("FlightReticles", Enum.RenderPriority.Camera.Value + 3, function()
@@ -576,7 +588,10 @@ function HUD.start(getPlane, action)
 		glint(plane, body, flying and not Root:GetAttribute("TutorialOpen"), enemy, seen, camera)
 		-- The enemies the marker may go to (AimHelp.pick chooses). Track each plane's turning so the lead curves with it.
 		local now = os.clock()
-		local inAir, guns = {}, flying and gunWeapons(plane) or {}
+		local guns, armed = flying and gunWeapons(plane) or {}, false
+		armed = next(guns) ~= nil
+		table.clear(foes); table.clear(inAir); table.clear(behind)
+		local screen = camera.ViewportSize
 		local look = FlightState.aim or (body and body.CFrame.LookVector)
 		-- The Range's card targets (CombatService:addCard) are picked like planes but get no diamond or arrow
 		-- (Alan 2026-10-21: the whole stage is in view).
@@ -590,7 +605,7 @@ function HUD.start(getPlane, action)
 			if root and other ~= plane then
 				local m = motion[root]
 				local velocity = root.AssemblyLinearVelocity
-				if not m then m = { velocity = velocity, acceleration = Vector3.zero, at = now }; motion[root] = m end
+				if not m then m = { velocity = velocity, acceleration = Vector3.zero, at = now, root = root, aim = {} }; motion[root] = m end
 				local dt = now - m.at
 				if dt > 0 then
 					local raw = (velocity - m.velocity) / dt
@@ -598,17 +613,25 @@ function HUD.start(getPlane, action)
 					m.acceleration = m.acceleration:Lerp(raw, 1 - math.exp(-6 * dt))
 					m.velocity, m.at = velocity, now
 				end
-				if next(guns) and other:GetAttribute("State") == "FLYING" and enemy(plane, other) and (root == aimMemory.hook or seen(root)) then
-					local away = root.Position - body.Position
+				-- What the marker, the diamonds and the arrows all ask, once a plane.
+				if not flying or other:GetAttribute("State") ~= "FLYING" or not enemy(plane, other) then continue end
+				local at = root.Position
+				local point, onScreen = camera:WorldToViewportPoint(at)
+				m.point, m.ahead, m.model = point, onScreen, other
+				if other.Parent == planes then table.insert(foes, m) end
+				if armed and (root == aimMemory.hook or seen(root)) then
+					local away = at - body.Position
 					-- Only a plane a gun can reach is picked, by the lead of the first gun that does.
 					local way, reach = away.Unit, 0
 					for group = 1, 2 do
 						local lead = guns[group] and markFor(group, guns[group], root, m, body)
 						if lead then way, reach = (lead - body.Position).Unit, math.huge; break end
 					end
-					local _, onScreen = camera:WorldToViewportPoint(root.Position)
-					inAir[root] = { angle = math.acos(math.clamp(look:Dot(way), -1, 1)), body = math.acos(math.clamp(look:Dot(away.Unit), -1, 1)),
-						nose = math.acos(math.clamp(math.max(body.CFrame.LookVector:Dot(way), body.CFrame.LookVector:Dot(away.Unit)), -1, 1)), range = away.Magnitude, reach = reach, seen = seen(root), onScreen = onScreen }
+					local aim, straight, nose = m.aim, away.Unit, body.CFrame.LookVector
+					aim.angle, aim.body = math.acos(math.clamp(look:Dot(way), -1, 1)), math.acos(math.clamp(look:Dot(straight), -1, 1))
+					aim.nose = math.acos(math.clamp(math.max(nose:Dot(way), nose:Dot(straight)), -1, 1))
+					aim.range, aim.reach, aim.seen, aim.onScreen = away.Magnitude, reach, seen(root), onScreen
+					inAir[root] = aim
 				end
 			end
 		end
@@ -616,37 +639,30 @@ function HUD.start(getPlane, action)
 		local target = AimHelp.pick(AimHelp.eased(Gameplay.combat, Players.LocalPlayer:GetAttribute("EasyAim") or 0), aimMemory, FlightState, now, inAir)
 		FlightState.target = target
 		local shown = 0
-		for _, other in ipairs(flying and planes:GetChildren() or {}) do
-			local root = other:FindFirstChild("Root")
-			if root and other:GetAttribute("State") == "FLYING" and enemy(plane, other) then
-				local point, visible = camera:WorldToViewportPoint(root.Position)
-				if visible and seen(root) then
-					shown += 1
-					local marker = markerFor(shown)
-					marker.Position, marker.Visible = UDim2.fromOffset(point.X, point.Y - 14), true
-					local mark = markOf(other)
-					marker.BackgroundColor3 = mark and mark.color or Color3.fromRGB(255, 120, 80)
-				end
+		for _, m in foes do
+			if m.ahead and seen(m.root) then
+				shown += 1
+				local marker = markerFor(shown)
+				marker.Position, marker.Visible = UDim2.fromOffset(m.point.X, m.point.Y - 14), true
+				local mark = markOf(m.model)
+				marker.BackgroundColor3 = mark and mark.color or Color3.fromRGB(255, 120, 80)
 			end
 		end
 		for index = shown + 1, #markers do markers[index].Visible = false end
 		-- Off-screen arrows: the nearest enemies within 800 studs that are behind or beside you and not hidden behind
 		-- the city (up to 4), plus always the plane locking on to you, in red.
-		local behind = {}
-		for _, other in ipairs(flying and planes:GetChildren() or {}) do
-			local root = other:FindFirstChild("Root")
-			if root and other:GetAttribute("State") == "FLYING" and enemy(plane, other) then
-				local point, visible = camera:WorldToViewportPoint(root.Position)
-				local size = camera.ViewportSize
-				local onScreen = visible and point.X >= 0 and point.X <= size.X and point.Y >= 0 and point.Y <= size.Y
-				local locker = other:GetAttribute("LockTarget") == plane.Name
-				local distance = (root.Position - body.Position).Magnitude
-				if not onScreen and (locker or distance < 800 and seen(root)) then
-					table.insert(behind, { root = root, locker = locker, rank = locker and -1 or distance })
+		for _, m in foes do
+			local point = m.point
+			if not (m.ahead and point.X >= 0 and point.X <= screen.X and point.Y >= 0 and point.Y <= screen.Y) then
+				local locker = m.model:GetAttribute("LockTarget") == plane.Name
+				local distance = (m.root.Position - body.Position).Magnitude
+				if locker or distance < 800 and seen(m.root) then
+					m.locker, m.rank = locker, locker and -1 or distance
+					table.insert(behind, m)
 				end
 			end
 		end
-		table.sort(behind, function(a, b) return a.rank < b.rank end)
+		table.sort(behind, nearer)
 		-- Puts an edge arrow on the screen's rim pointing at `world`.
 		local function pointAt(arrow, world, color)
 			-- Direction on screen (x right, y down); straight behind points down.
@@ -918,7 +934,7 @@ function HUD.start(getPlane, action)
 				-- Guns that overheat: ten green cells while cool, emptying as the gun heats; red while it cools down.
 				local cool, color = 1 - (plane:GetAttribute(name .. "Heat") or 0), plane:GetAttribute(name .. "Cooling") and "red" or "green"
 				row.show(tenths(cool, 1), color)
-				Touch.gauge(button, cool, color, weapon, color == "red" and "Too hot" or nil) -- (a button that can't be used says why)
+				if touch then Touch.gauge(button, cool, color, weapon, color == "red" and "Too hot" or nil) end -- (a button that can't be used says why)
 			else
 				-- One pip per weapon on this trigger: orange while reloading, green when ready; a ready eraser's pip
 				-- fills blue while it locks and turns red once locked.
@@ -934,7 +950,7 @@ function HUD.start(getPlane, action)
 				for _, share in fills do total += share end
 				-- "Reloading" once the wait is long enough to read: said at once, a fast gun's button would flicker.
 				row.waitSince = color == "orange" and (row.waitSince or os.clock()) or nil
-				Touch.gauge(button, #fills > 0 and total / #fills or 0, color, weapon, row.waitSince and os.clock() - row.waitSince > 0.6 and "Reloading" or nil)
+				if touch then Touch.gauge(button, #fills > 0 and total / #fills or 0, color, weapon, row.waitSince and os.clock() - row.waitSince > 0.6 and "Reloading" or nil) end
 			end
 		end
 		-- Phones: the FIRE and 2 buttons stand where the weapons panel was and show its state; Health, Lift and Boost are

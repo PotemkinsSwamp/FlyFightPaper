@@ -7,6 +7,7 @@
 local RunService = game:GetService("RunService")
 local Root = game:GetService("ReplicatedStorage"):WaitForChild("FlyFightPaper")
 local Rounds = require(Root.Generated.Gameplay).rounds
+local InView = require(Root.Shared.InView)
 
 local PER_LOOP = 180 -- confetti bits in each of the two loops (sized to read from across the room)
 local TURNS_PER_SECOND = 0.02 -- the loops drift slowly round the zone
@@ -101,12 +102,19 @@ function ControlZone.start()
 		state.zone, state.nextZone, state.holder = Rounds.control_zones[index], Rounds.control_zones[nextIndex], holder
 		folder.Parent = workspace
 	end)
+	local ghostOn, placed -- the next spot's faint circle as last written; the zone the confetti was last put round
 	RunService.RenderStepped:Connect(function()
 		if not index then return end
 		state.moveIn = math.max(0, moveAt - (os.clock() - heardAt))
-		show(ghost, state.moveIn <= Rounds.control_warning_seconds)
+		local warn = state.moveIn <= Rounds.control_warning_seconds
+		if warn ~= ghostOn then ghostOn = warn; show(ghost, warn) end
 		local zone, now = state.zone, os.clock()
 		local c, turn = zone.center, now * TURNS_PER_SECOND * math.pi * 2
+		-- Every bit's place comes from the time alone: none is worked out while the zone is out of view (but put round a
+		-- new zone at once, so none is left standing at the old one).
+		InView.look()
+		if placed == zone and not InView.sees(Vector3.new(c[1], c[2], c[3]), zone.radius + zone.half_height + LOW_LOOP + 30) then return end
+		placed = zone
 		for i, bit in bits do
 			local a = bit.angle + turn
 			local r = zone.radius + math.sin(now * 0.7 + bit.phase) * 8

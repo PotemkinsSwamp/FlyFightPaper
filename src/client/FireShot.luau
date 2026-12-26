@@ -52,6 +52,7 @@ local AssetService = game:GetService("AssetService")
 local Root = game:GetService("ReplicatedStorage"):WaitForChild("FlyFightPaper")
 local Generated = Root:WaitForChild("Generated")
 local Shapes = require(Generated:WaitForChild("SkinShapes")).shapes
+local InView = require(Root:WaitForChild("Shared"):WaitForChild("InView"))
 
 local FireShot = {}
 local spares = require(script.Parent.EffectSpares).new()
@@ -513,6 +514,11 @@ function FireShot.place(fire, position, look)
 	local grown = math.min(1, (now - fire.born) / 0.1) -- the tail grows out, so it never pokes back through the gun
 	local count = #fire.tail
 	local old = fire.look.old
+	-- A shot out of view sheds no specks, and its flicker holds (sized once, so it is never a stray size).
+	InView.look()
+	local seen = InView.sees(position, 20)
+	local flicker = seen or not fire.sized
+	fire.sized = true
 	if old and old.unit then
 		local unit, along = old.unit * fire.size, CFrame.lookAt(position, position + look)
 		if old.unit.Z > 2 then -- a bolt or a rocket: its front at the shot, growing out so it never pokes back through the gun
@@ -579,7 +585,7 @@ function FireShot.place(fire, position, look)
 		local beat = (now - fire.born) * WAVER_BEATS
 		local along = CFrame.lookAt(position, position + look)
 		-- its head leads at the shot; its body swings from the head, side to side
-		fire.core.Size = wispUnit * long * (0.94 + 0.12 * math.noise(now * 14, fire.born))
+		if flicker then fire.core.Size = wispUnit * long * (0.94 + 0.12 * math.noise(now * 14, fire.born)) end
 		move(fire.core, along * CFrame.Angles(0, math.sin(beat) * WAVER_SWING, 0) * CFrame.new(0, 0, long / 2) * wispTurn)
 		fire.shell.Size = Vector3.one * fire.size * 0.42
 		move(fire.shell, along * CFrame.new(0, 0, long * 0.22))
@@ -591,17 +597,18 @@ function FireShot.place(fire, position, look)
 		end
 	else
 		local d = fire.size * (0.92 + 0.16 * math.noise(now * 14, fire.born))
-		fire.core.Size = Vector3.one * d * 0.7
+		if flicker then fire.core.Size = Vector3.one * d * 0.7 end
 		move(fire.core, CFrame.new(position))
-		fire.shell.Size = Vector3.one * d * 1.25
+		if flicker then fire.shell.Size = Vector3.one * d * 1.25 end
 		move(fire.shell, CFrame.new(position))
 		for i, b in fire.tail do
 			local k = i / count
-			b.Size = Vector3.one * d * (1.05 - 0.7 * k)
+			if flicker then b.Size = Vector3.one * d * (1.05 - 0.7 * k) end
 			move(b, CFrame.new(position - look * (length * k * grown)))
 		end
 	end
-	if fire.gap then -- specks: laid along the path the tail's end has flown since the last frame
+	if not seen then fire.shed = nil -- (seen again, the specks start from where it is then)
+	elseif fire.gap then -- specks: laid along the path the tail's end has flown since the last frame
 		local tail = position - look * (length * grown)
 		local flown = tail - (fire.shed or tail)
 		local specks = math.floor(flown.Magnitude / fire.gap)

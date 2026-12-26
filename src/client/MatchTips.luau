@@ -296,7 +296,15 @@ function Tips.start(getPlane)
 		arrow.Position, arrow.Rotation = UDim2.fromOffset(at.X, at.Y), math.deg(math.atan2(way.Y, way.X))
 	end
 
+	local waited, moved = 0, 0 -- seconds since the last look; of those, how long the mouse was moving
 	RunService.RenderStepped:Connect(function(dt)
+		-- Until a tip shows, ten looks a second are enough (every frame it cost as much as a third of the flight screen, 2026-12-26).
+		waited += dt
+		if Input:GetMouseDelta().Magnitude > 0 then moved += dt end
+		if not current and waited < 0.1 then return end
+		dt, waited = waited, 0
+		local mouse = moved
+		moved = 0
 		local plane = getPlane()
 		-- Your desk: where your plane sits before LAUNCH (every plane starts there; noted even while tips are hidden).
 		if plane and plane.Parent and plane:GetAttribute("State") == "DESK" and plane.PrimaryPart then home = plane.PrimaryPart.Position end
@@ -357,7 +365,7 @@ function Tips.start(getPlane)
 				and body.CFrame.LookVector:Dot(to.Unit) > math.cos(math.rad(Gameplay.combat.touch_guide_keep_deg))
 		end
 		local steering = Touch.steering or RunService:IsStudio() and typeof(Root:GetAttribute("DevStick")) == "Vector2" -- (DevStick: FlightController)
-		if c.flying and (steering or not Touch.active() and Input:GetMouseDelta().Magnitude > 0) then steeredFor += dt end
+		if c.flying then steeredFor += steering and dt or not Touch.active() and mouse or 0 end
 		if c.flying and FlightState.firing then firedFor += dt end
 		c.steeredFor, c.firedFor, c.shownFor = steeredFor, firedFor, shownFor
 		local second = plane:GetAttribute("AlternateName")

@@ -61,6 +61,7 @@ function Camera.start(getPlane)
 	params.RespectCanCollide = true
 	-- One frame of the airstream; `scale`: how strongly it blows (Air.scale).
 	local air, airParts, moved, frames = {}, {}, {}, {}
+	local told, parked = {}, {} -- each line's see-through as last written, and whether it already waits far away
 	local function airstream(camera, dt, scale)
 		local lines = Air.step(air, dt, scale)
 		table.clear(moved); table.clear(frames)
@@ -68,16 +69,23 @@ function Camera.start(getPlane)
 			local line, part = lines[i], airParts[i]
 			if line and not (part and part.Parent) then
 				part = airLine(camera)
-				airParts[i] = part
+				airParts[i], told[i], parked[i] = part, nil, nil
 			end
 			if part then
 				local x, y, ahead, solid
 				if line then
 					x, y, ahead, solid = Air.line(PATTERNS[line.n], line)
-					part.Transparency = 1 - solid
+					-- (in steps: a see-through write is the dearest one; the ends are always written)
+					local alpha, was = 1 - solid, told[i]
+					if alpha ~= was and (not was or alpha == 1 or alpha == 1 - Air.LINES.solid or math.abs(alpha - was) >= 0.05) then
+						part.Transparency, told[i] = alpha, alpha
+					end
 				end
-				table.insert(moved, part)
-				table.insert(frames, line and camera.CFrame * CFrame.new(x, y, -ahead) or FAR)
+				if line or not parked[i] then
+					parked[i] = not line
+					table.insert(moved, part)
+					table.insert(frames, line and camera.CFrame * CFrame.new(x, y, -ahead) or FAR)
+				end
 			end
 		end
 		workspace:BulkMoveTo(moved, frames, Enum.BulkMoveMode.FireCFrameChanged)

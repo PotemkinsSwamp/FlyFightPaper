@@ -20,6 +20,7 @@
 -- * Its own gun can swing (config gun "swing": the Phantom's lanterns, hung on two links): the same spring as the
 --   hover, but it turns about the top of the gun, where it hangs, instead of sliding; no bob.
 local Motion = {}
+local InView = require(game:GetService("ReplicatedStorage"):WaitForChild("FlyFightPaper").Shared.InView)
 local worn = {} -- model -> { root, velocity, pull, at, guns = { [slot] = { weld, rest, length, drift, speed, off } }, wings = { { bone, axis, sign, outer, small, phase } } }
 
 -- Alan's to change. Hover: how far it is thrown (of its own length) by FULL_PULL, the plane's change of speed in
@@ -126,6 +127,10 @@ function Motion.step(now, eye, near)
 		local dt = math.min(now - w.at, 0.1)
 		w.at = now
 		if dt <= 0 or (not w.still and (root.Position - eye).Magnitude > near) then continue end
+		if not w.still and not InView.sees(root.Position, 40) then
+			w.velocity = root.AssemblyLinearVelocity -- (kept up, so its guns are not thrown when it is seen again)
+			continue
+		end
 		-- The plane's change of speed, seen from the plane and smoothed (other planes' speeds arrive in steps).
 		local velocity = if root then root.AssemblyLinearVelocity else Vector3.zero
 		local change = if root then root.CFrame:VectorToObjectSpace(velocity - w.velocity) / dt else Vector3.zero

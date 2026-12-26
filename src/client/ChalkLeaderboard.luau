@@ -100,7 +100,11 @@ local function writing(boards, font, color, x, y, w, h, align)
 		return l
 	end
 	local turn = 0 -- a newer set wins over one still measuring (measuring waits on the font)
+	local written, writtenWide -- what stands on the board now, and its width: the same again is left as it is
 	return function(text, size, small, wide)
+		local key = table.concat({ text, size, small, wide or w }, "\0")
+		if key == written then return writtenWide end
+		written = nil
 		turn += 1
 		local mine, room = turn, (wide or w) * PX
 		local letters, seed = {}, 7
@@ -145,7 +149,8 @@ local function writing(boards, font, color, x, y, w, h, align)
 			end
 			at += wide
 		end
-		return width(px) / PX
+		written, writtenWide = key, width(px) / PX
+		return writtenWide
 	end
 end
 

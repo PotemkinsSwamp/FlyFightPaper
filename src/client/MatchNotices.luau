@@ -212,7 +212,8 @@ end
 -- loser's plane crumpled into a ball, points and laughs; good game is the Good Game emote's wave.
 local function said(event)
 	local desk
-	for _, model in workspace:GetDescendants() do
+	local room = workspace:FindFirstChild("Arena") or workspace:FindFirstChild("GreyboxRoom") -- (AvatarService puts them there)
+	for _, model in room and room:GetChildren() or {} do
 		if model:IsA("Model") and model:GetAttribute("SeatedAvatar") and model:GetAttribute("PilotId") == event.from then desk = model break end
 	end
 	local gloat = event.said == "gloat"

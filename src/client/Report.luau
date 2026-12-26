@@ -71,16 +71,18 @@ end
 -- doesn't count.
 local STILL = 0.2
 function Report.stills(memory, planes, now, dt)
-	local was, seen, count, moved = memory.planes or {}, {}, 0, false
+	local was, count, moved = memory.planes or {}, 0, false
+	memory.planes = was
+	for key in was do if not planes[key] then was[key] = nil end end
 	for key, at in planes do
 		local p = was[key]
-		if not p or p.at ~= at or dt > 0.1 then p, moved = { at = at, since = now }, true end
+		if not p then p = {}; was[key] = p end
+		if p.at ~= at or dt > 0.1 then p.at, p.since, p.told, moved = at, now, nil, true end
 		local still = now - p.since
 		if still > STILL and not p.told then p.told = true; memory.count = (memory.count or 0) + 1 end
 		memory.one = math.max(memory.one or 0, still * 1000)
-		seen[key] = p; count += 1
+		count += 1
 	end
-	memory.planes = seen
 	local held = now - (memory.movedAt or now)
 	if moved and count >= 2 and held > STILL and #(memory.list or {}) < 20 then
 		memory.list = memory.list or {}
@@ -95,10 +97,11 @@ end
 -- how fast this device is (LightMode, the sum's ms).
 function Report.perf()
 	local frames = 0
-	local memory, me = {}, tostring(game:GetService("Players").LocalPlayer.UserId)
+	local memory, me, planes = {}, tostring(game:GetService("Players").LocalPlayer.UserId), {}
 	game:GetService("RunService").PreRender:Connect(function(dt)
 		frames += 1
-		local folder, planes = workspace:FindFirstChild("Planes"), {}
+		local folder = workspace:FindFirstChild("Planes")
+		table.clear(planes)
 		for _, model in folder and folder:GetChildren() or {} do
 			local body = model.Name ~= me and model:GetAttribute("State") == "FLYING" and model:FindFirstChild("Root")
 			if body then planes[model] = body.Position end

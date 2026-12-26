@@ -436,6 +436,13 @@ function Tutorial.start(getPlane)
   local pause=player.PlayerGui:FindFirstChild("PauseScreen")
   return cover and cover.Visible and not (pause and pause.Cover.Visible) and layer or nil
  end
+ local function showing(item) -- the item's ScreenGui, if it's a piece really on screen
+  if item:IsA("GuiObject") and item.Visible and item.AbsoluteSize.X>0 and not (item.Parent:IsA("GuiObject") and not item.Parent.Visible) then
+   -- (the HUD's bars come twice, a PC's and a touch screen's: only the one showing counts)
+   local layer=item:FindFirstAncestorWhichIsA("ScreenGui");if layer and layer.Enabled and layer~=gui then return layer end
+  end
+ end
+ local found={} -- name -> the piece last found (walking all of PlayerGui every frame is slow)
  local function findGui(name)
   name=Touch.active() and PHONE_NAMES[name] or name -- a phone has round buttons where a PC has HUD rows
   local layer=menuLayer()
@@ -446,11 +453,12 @@ function Tutorial.start(getPlane)
    if item and item:IsA("GuiObject") and item.AbsoluteSize.X>0 then return item,layer end
    return
   end
+  local last=found[name]
+  local shownOn=last and last:IsDescendantOf(player.PlayerGui) and showing(last)
+  if shownOn then return last,shownOn end
   for _,item in player.PlayerGui:GetDescendants() do
-   if item.Name==name and item:IsA("GuiObject") and item.Visible and item.AbsoluteSize.X>0 and not (item.Parent:IsA("GuiObject") and not item.Parent.Visible) then
-    -- (the HUD's bars come twice, a PC's and a touch screen's: only the one showing counts)
-    local layer=item:FindFirstAncestorWhichIsA("ScreenGui");if layer and layer.Enabled and layer~=gui then return item,layer end
-   end
+   local on=item.Name==name and showing(item)
+   if on then found[name]=item;return item,on end
   end
  end
  local function box(names)

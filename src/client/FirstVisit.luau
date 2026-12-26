@@ -185,7 +185,7 @@ function FirstVisit.start(playerGui)
 	RunService.RenderStepped:Connect(function(dt)
 		Root:SetAttribute("FirstDesk", isNew() and player:GetAttribute("InMatch") == true or nil) -- (only the plane and its note: DeskHangar, FlightHUD, MenuController)
 		local key, target, shape = current(player)
-		local origin = gui.AbsolutePosition
+		local origin = target and gui.AbsolutePosition or Vector2.zero -- (asking makes the engine lay the screen out: only when there's need)
 		local low, high
 		if type(target) == "function" then -- (the toy mechanic: his box on the screen, straight from the camera)
 			low, high = target()

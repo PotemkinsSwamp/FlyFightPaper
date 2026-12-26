@@ -173,8 +173,9 @@ function PaperUI.crayon(label)
 	end
 	local shadow, outline, ink = copies[1], copies[2], copies[3]
 	local shadowEdge, outlineEdge, inkEdge = strokes[1], strokes[2], strokes[3]
+	local box, tall, wasHigh = label:IsA("TextBox"), nil, nil -- the letters' and the label's height the last time a scaled label was measured
 	local function refresh()
-		local own = typing or label:IsA("TextBox") and label.Text == ""
+		local own = typing or box and label.Text == ""
 		label.MaxVisibleGraphemes = own and -1 or 0
 		-- A size cap on the label caps its copies too (they drew scaled words at full box size: 2026-11-09).
 		local cap = label:FindFirstChildOfClass("UITextSizeConstraint")
@@ -188,7 +189,8 @@ function PaperUI.crayon(label)
 		-- Sheet-sized letters: a scaled label's TextBounds are screen pixels, its offset height is sheet units.
 		local size = label.TextSize
 		if label.TextScaled and label.AbsoluteSize.Y > 0 then
-			size = ink.TextBounds.Y * (label.Size.Y.Offset > 0 and label.Size.Y.Offset / label.AbsoluteSize.Y or 1)
+			tall, wasHigh = ink.TextBounds.Y, label.AbsoluteSize.Y
+			size = tall * (label.Size.Y.Offset > 0 and label.Size.Y.Offset / wasHigh or 1)
 		end
 		local loud, t = label:GetAttribute("Loud") == true, label.TextTransparency
 		local heavy = loud and size * (size >= 40 and 0.03 or 0.018) or 0
@@ -210,7 +212,16 @@ function PaperUI.crayon(label)
 		shadow.Position = UDim2.fromOffset((size * 0.04 + 1) * drop, (size * 0.06 + 1) * drop)
 	end
 	refresh()
-	watching = label.Changed:Connect(function(key) if WATCH[key] then refresh() end end)
+	-- A counter's new number (the flight screen's, every second or oftener) changes only the copies' words, not the fifty other settings,
+	-- unless the letters come out another size.
+	local function same() return not label.TextScaled or ink.TextBounds.Y == tall and label.AbsoluteSize.Y == wasHigh end
+	watching = label.Changed:Connect(function(key)
+		if key == "Text" and not box then
+			for _, copy in copies do copy.Text = label.Text end
+			if same() then return end
+		elseif key == "TextBounds" and same() then return end
+		if WATCH[key] then refresh() end
+	end)
 	label.AttributeChanged:Connect(function(key)
 		if watching and (key == "Loud" or key == "BlackOutline") then refresh() end
 	end)

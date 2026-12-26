@@ -123,6 +123,7 @@ otherwise.
 
 ## Research
 - [Audit 2026-10-07](research/AUDIT-2026-10-07.md): every problem found after the failed overnight build.
+- [Full audit 2026-12-26](research/FULL-AUDIT-2026-12-26.md): is there a cheaper way to do it? Every script and the big assets: what was fixed looking the same, what is left, Alan's choices
 - [Touch aim research 2026-10-23](research/TOUCH-AIM-RESEARCH-2026-10-23.md): how games give phone and controller players aim help, tuning numbers to start from, and how we'll measure it.
 - [How the hits climbed 2026-12-01](research/CHARTS-HITS-2026-12-01.md): Steal An Egg, Steal a Brainrot, Grow a Garden and autumn 2026's fastest new games: what held and grew them.
 - [How Roblox picks games 2026-12-01](research/ROBLOX-DISCOVERY-2026-12-01.md): Home's Recommended For You signals (days played, 60-minute playtime cap, bounce, co-play, spend days) and what each chart measures.

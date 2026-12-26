@@ -2,6 +2,7 @@
 -- Decal maps are cloned from SkinLooks because their glow images require authoring permissions.
 local Motion = {}
 local Hull = require(script.Parent.HullMotion)
+local InView = require(game:GetService("ReplicatedStorage"):WaitForChild("FlyFightPaper").Shared.InView)
 local worn = {}
 local UP, DOWN = Enum.NormalId.Top, Enum.NormalId.Bottom
 
@@ -300,7 +301,15 @@ function Motion.step(now, eye, near)
 		if not model.Parent or not w.body.Parent then
 			Motion.clear(model)
 		elseif model:GetAttribute("Still") then continue
-		elseif w.preview or (w.body.Position - eye).Magnitude <= near then
+		-- (awake, it sleeps only 100 studs further out: sleeping and waking build its mesh again)
+		elseif w.preview or (w.body.Position - eye).Magnitude <= near + (if w.last then 100 else 0) then
+			if not w.preview and not InView.sees(w.body.Position, 40) then -- out of view: still awake, no work
+				if w.last then w.last = now end
+				if w.jets then
+					for _,jet in w.jets do if jet.fired then clearPop(jet) end end -- (no flash's light left on)
+				end
+				continue
+			end
 			local t = now-w.start
 			local dt = w.last and math.min(.1,now-w.last) or 0
 			w.last = now

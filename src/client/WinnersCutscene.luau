@@ -221,8 +221,9 @@ local function blocks(part, shots)
 end
 
 -- Fade everything out of the shot (0 = as it was, 1 = gone); it fades during the glides so nothing pops.
+-- In steps of a twentieth: rewriting every faded piece every frame cost too much for a change nobody sees.
 local function fadeShot(state, amount)
-	if state.faded == amount then return end
+	if state.faded == amount or amount > 0 and amount < 1 and math.abs(amount - (state.faded or 0)) < 0.05 then return end
 	state.faded = amount
 	for item, was in state.cleared do
 		if typeof(was) == "number" then item.LocalTransparencyModifier = was + (1 - was) * amount end
@@ -268,6 +269,10 @@ end
 
 local function hideForShot(state, item)
 	if state.cleared[item] then return end
+	if item:IsA("RopeConstraint") or item:IsA("RodConstraint") or item:IsA("SpringConstraint") then
+		table.insert(state.strings, item) -- (dealt with after the pass: hideStrings)
+		return
+	end
 	local rule = shotRule(item)
 	if rule == "never" then return end
 	if item:IsA("BasePart") then
@@ -285,8 +290,8 @@ end
 
 -- Mobile strings go with whatever they hold.
 local function hideStrings(state)
-	for _, item in workspace:GetDescendants() do
-		if (item:IsA("RopeConstraint") or item:IsA("RodConstraint") or item:IsA("SpringConstraint")) and item.Visible then
+	for _, item in state.strings do
+		if item.Visible then
 			local a, b = item.Attachment0, item.Attachment1
 			if (a and state.cleared[a.Parent]) or (b and state.cleared[b.Parent]) then state.cleared[item] = "visible"; item.Visible = false end
 		end
@@ -1809,7 +1814,7 @@ function Cutscene.play(winners, onStage, seed)
 	-- picked there ("zoom 1.2", 2026-11-20), and on a PC the two are the same.
 	local whole = wholeScreen.AbsoluteSize.Y > 1 and wholeScreen.AbsoluteSize or camera.ViewportSize
 	local aspect = whole.X / math.max(whole.Y, 1)
-	local state = { start = os.clock(), winners = {}, hidden = {}, cleared = {}, stage = "banner", cameraType = camera.CameraType, fov = camera.FieldOfView, written = nil, home = camera.CFrame }
+	local state = { start = os.clock(), winners = {}, hidden = {}, cleared = {}, strings = {}, stage = "banner", cameraType = camera.CameraType, fov = camera.FieldOfView, written = nil, home = camera.CFrame }
 	active = state
 	state.blur = Instance.new("DepthOfFieldEffect") -- Roblox's own camera blur, on this screen only
 	state.smear = Instance.new("BlurEffect") -- Book Kicker's book on the lens

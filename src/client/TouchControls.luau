@@ -22,6 +22,7 @@ local Touch = { stick = Vector2.zero, boost = false, brake = false, onFire = nil
 -- The HUD's crayon colours (the weapon rows' cells): each button fills with its own weapon's state.
 local CRAYON = { green = Color3.fromRGB(110, 200, 95), red = Color3.fromRGB(230, 75, 60), orange = Color3.fromRGB(245, 155, 50),
 	blue = Color3.fromRGB(85, 150, 235) }
+local COPIES = { CrayonShadow = true, CrayonOutline = true, CrayonInk = true }
 local gauges = {}
 -- FlightHUD: button `name` ("Fire", "Fire2", "Boost") shows `share` (0-1) filled with crayon `color`, and `caption`
 -- (the weapon's name) under its word. A button that can't be used says `why` in place of its word ("Too hot",
@@ -307,15 +308,17 @@ function Touch.start(getPlane)
 		local said = Words.say(label.Text, true)
 		if said ~= label.Text then pcWords[label] = { was and was[1] or label.Text, said }; label.Text = said end
 	end
+	-- (not a crayon label's three copies: they take its words, PaperUI.crayon)
+	local function read(object) return (object:IsA("TextLabel") or object:IsA("TextButton")) and not COPIES[object.Name] end
 	local function watch(object)
-		if not (object:IsA("TextLabel") or object:IsA("TextButton")) then return end
+		if not read(object) then return end
 		object:GetPropertyChangedSignal("Text"):Connect(function() fix(object) end)
 		fix(object)
 	end
 	local playerGui = gui.Parent
 	playerGui.DescendantAdded:Connect(watch)
 	for _, object in playerGui:GetDescendants() do watch(object) end
-	local function fixAll() for _, object in playerGui:GetDescendants() do if object:IsA("TextLabel") or object:IsA("TextButton") then fix(object) end end end
+	local function fixAll() for _, object in playerGui:GetDescendants() do if read(object) then fix(object) end end end
 	Input:GetPropertyChangedSignal("PreferredInput"):Connect(fixAll)
 	if RunService:IsStudio() then Root:GetAttributeChangedSignal("DevTouch"):Connect(fixAll) end
 

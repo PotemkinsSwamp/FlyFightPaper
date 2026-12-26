@@ -524,6 +524,7 @@ function RoundEnd.start()
 	end
 	-- Your level bar fills from where you were before this round to where you are now.
 	RunService.RenderStepped:Connect(function()
+		if not cover.Visible then return end -- (nothing below shows; it runs again before the first frame that does)
 		-- seconds since the card came up; Studio's workspace DevCardTime holds it still (frame-by-frame videos)
 		local since = RunService:IsStudio() and workspace:GetAttribute("DevCardTime") or os.clock() - state.cardAt
 		local mine = state.mine

@@ -206,9 +206,10 @@ local function shine(part)
 	end
 end
 
-local state = false
+local state, turn = false, 0 -- turn: which switch this is
 local function apply(on)
 	state = on
+	turn += 1
 	for i = #undo, 1, -1 do
 		local u = undo[i]
 		u[1][u[2]] = u[3]
@@ -241,7 +242,17 @@ local function apply(on)
 		for face, id in ROOM_SKY do set(sky, "Skybox" .. face, id) end
 		set(sky, "CelestialBodiesShown", false)
 	end
-	for _, part in workspace.Arena.CityToys:GetDescendants() do shine(part) end
+	-- (some 18,000 pieces: a slice a frame, so the way into a match has no long frame)
+	local mine = turn
+	task.spawn(function()
+		for i, part in workspace.Arena.CityToys:GetDescendants() do
+			if i % 1500 == 0 then
+				task.wait()
+				if turn ~= mine then return end -- (switched again meanwhile)
+			end
+			shine(part)
+		end
+	end)
 	for _, part in workspace.Arena:GetChildren() do
 		local shiny = if part.Name == "Floor" then FLOOR_SHINE
 			elseif part.Name:match("^Desk%a+%d$") or part.Name:match("^NeutralDesk%d$") then DESK_SHINE else nil

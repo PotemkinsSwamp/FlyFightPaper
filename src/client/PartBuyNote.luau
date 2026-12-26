@@ -31,7 +31,11 @@ local function paper(parent, name, id, x, y, w, h, turn)
 	return piece
 end
 
-local function close() cover.Visible = false end
+local function close()
+	cover.Visible = false
+	-- Its 3D planes (WearPicker's) go too: hidden they still take memory, and every open builds the note afresh.
+	if note then for _, item in note:GetDescendants() do if item:IsA("ViewportFrame") then item:Destroy() end end end
+end
 
 -- A fresh cream sheet h tall in the middle of the screen, its title on the pinned blue strip over the top edge.
 local function sheetFor(h, title)

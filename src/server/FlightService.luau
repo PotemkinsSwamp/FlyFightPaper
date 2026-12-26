@@ -876,7 +876,9 @@ function Service:step(dt)
  for _,p in pairs(self.pilots) do
   local state=p.model:GetAttribute("State")
   p.model:SetAttribute("Protected",self:protected(p,now))
-  p.model:SetAttribute("ProtectionRemaining",p.protectionRemaining)
+  -- The desk shows whole seconds (and colours at 30, 10 and 0): a fifth of a second is fine enough to send.
+  local left,told=p.protectionRemaining,p.model:GetAttribute("ProtectionRemaining")
+  if not told or math.ceil(told*5)~=math.ceil(left*5) or left==Desk.protected_seconds_per_life then p.model:SetAttribute("ProtectionRemaining",left) end
   p.protectionRemaining,p.outOfHangar=Landing.hangarSafety(p.protectionRemaining,p.outOfHangar or 0,(state=="DESK" or state=="LANDING") and self:atDesk(p),dt,Desk.protected_seconds_per_life,Desk.protection_refill_out_seconds)
   if state=="DESTROYED" and p.drill then
    if now>=p.respawnAt then self:remove(p,"vacancy") end -- a folded practice target is gone for good

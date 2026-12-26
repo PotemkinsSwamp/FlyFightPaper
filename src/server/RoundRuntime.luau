@@ -1118,7 +1118,10 @@ function Runtime:stepVoice()
    task.spawn(function() if require(script.Parent.VoiceService).check(player) then pcall(Telemetry.event,player,"Voice",1,"Step - can talk") end end)
   end
   local pilot=self.flight.pilots[player]
-  local profile=self.profiles:view(player)
+  -- The kept copy of the save (renewed after every change): view() copies and checks all of it, too much for one
+  -- setting ten times a second.
+  local entry=self.profiles.entries[player]
+  local profile=entry and entry.snapshot
   people[player]={here=self.joined[player]==true and not (pilot and pilot.practice) and not self.flight.tutorialRoom,team=pilot and pilot.team,enemies=profile~=nil and profile.settings.enemyVoice~=false, -- (on unless switched off in Settings > Sound: Alan 2026-12-22, no pop-up)
    buttons=player:GetAttribute("VoiceOn")==true}
  end

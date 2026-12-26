@@ -16,6 +16,7 @@ local Upgrades = require(Root.Shared.PartUpgrades)
 local SkinShapes = require(script.Parent.SkinShapes)
 local AccessoryPrint = require(script.Parent.AccessoryPrint)
 local SkinMotion = require(Root.Shared.SkinMotion)
+local InView = require(Root.Shared.InView)
 local PlaneLooks = {}
 local meshes = {} -- piece -> MeshPart carrying the copy's mesh
 local mine = Players.LocalPlayer and tostring(Players.LocalPlayer.UserId) -- nil when a server test loads the menus
@@ -32,6 +33,13 @@ local function once(cache, key, make)
 	return cache[key]
 end
 local function asset(id) return Content.fromUri("rbxassetid://" .. id) end
+-- A part of this shape, its shape already in memory. ApplyMesh stops the whole game until a shape that isn't there is fetched (120 ms a
+-- piece in Play; made by its id alone still 94 now and then; fetched first 0.04, 2026-12-26).
+local function shaped(uri)
+	local part = AssetService:CreateMeshPartAsync(uri, { CollisionFidelity = Enum.CollisionFidelity.Box })
+	game:GetService("ContentProvider"):PreloadAsync({ part })
+	return part
+end
 
 -- Rares move (skins plan, "Moving Rares"): every piece wearing one carries a Decal a layer, in the layers' order.
 -- Each Decal projects from one face of a piece's box (SkinMotion.decal): a twin facing down moves the underside in step
@@ -124,7 +132,7 @@ local function move()
 	for part, worn in moving do
 		if not part.Parent then moving[part] = nil
 		elseif (worn.preview and worn.preview.Visible and worn.screen and worn.screen.Enabled and not worn.plane:GetAttribute("Still"))
-			or (not worn.preview and (part.Position - eye).Magnitude <= SkinMotion.near) then
+			or (not worn.preview and (part.Position - eye).Magnitude <= SkinMotion.near and InView.sees(part.Position, 20)) then -- (SkinShapes.step looked)
 			local spec = worn.spec
 			if spec.glow and (spec.glow.pulse or spec.glow.flash) then worn.look.EmissiveStrength = SkinMotion.glow(spec.glow, t) end
 			for i, layer in spec.layers do
@@ -233,26 +241,22 @@ local function dressPart(model, part)
 	if part:GetAttribute("Skin") == want and part:GetAttribute("Bent") == key then return true end
 	local mesh, face
 	if want then
-		mesh = once(meshes, name, function()
-			return AssetService:CreateMeshPartAsync(asset(ids.mesh), { CollisionFidelity = Enum.CollisionFidelity.Box })
-		end)
+		mesh = once(meshes, name, function() return shaped(asset(ids.mesh)) end)
 		-- Made ahead by tools/art/skin_looks.py: runtime-built looks need in-memory pictures (~4 MB each), too heavy.
 		local made = Root:WaitForChild("Assets"):FindFirstChild("SkinLooks")
 		face = made and made:FindFirstChild(want) and made[want]:FindFirstChild(name)
 	else -- skin taken off: today's piece and its own (team-tinted) look
 		face = plain and plain:FindFirstChildOfClass("SurfaceAppearance")
-		mesh = plain
+		mesh = plain and not bent and once(meshes, name .. " plain", function() return shaped(Content.fromUri(plain.MeshId)) end)
 		-- A bent piece wears no paper picture: it would cover the crease shadows painted in the shape, and it is cheaper to
 		-- draw without (looked the same from a nose's length away, 2026-12-25).
 		if bent then
-			mesh = once(meshes, key, function()
-				return AssetService:CreateMeshPartAsync(asset(bent.mesh), { CollisionFidelity = Enum.CollisionFidelity.Box })
-			end)
+			mesh = once(meshes, key, function() return shaped(asset(bent.mesh)) end)
 		end
 	end
 	-- The plane may have been rebuilt or re-skinned while the copy loaded.
 	if not (mesh and face and part.Parent and (sheetOf(model)) == want) then return false end
-	if bentName(model, part, name) ~= key and bent then return false end
+	if bent and bentName(model, part, name) ~= key then return false end
 	local size = part.Size
 	part:ApplyMesh(mesh)
 	part.Size = size

@@ -94,7 +94,7 @@ function ClipGlint.start()
 	local layer = Instance.new("ScreenGui")
 	layer.Name, layer.IgnoreGuiInset, layer.ResetOnSpawn, layer.DisplayOrder, layer.Parent = "ClipGlint", true, false, 1, gui
 	local behind, paint = ClipGlint.behind(layer)
-	local watched, strength, last = {}, 0, os.clock() -- root -> { held = seconds aimed, t = seconds shown, gui = its flash }
+	local watched, strength, last, painted = {}, 0, os.clock(), nil -- root -> { held = seconds aimed, t = seconds shown, gui = its flash }
 	local planes = workspace:WaitForChild("Planes")
 	return function(plane, body, active, enemy, seen, camera)
 		local now = os.clock()
@@ -116,9 +116,12 @@ function ClipGlint.start()
 					and seen(root)
 				state.held = aimed and state.held + dt or 0
 				local showing = state.held >= Combat.glint_hold_seconds
-				local point, ahead = camera:WorldToViewportPoint(root.Position)
-				local size = camera.ViewportSize
-				local inView = ahead and point.X >= 0 and point.X <= size.X and point.Y >= 0 and point.Y <= size.Y
+				local inView = false
+				if showing then
+					local point, ahead = camera:WorldToViewportPoint(root.Position)
+					local size = camera.ViewportSize
+					inView = ahead and point.X >= 0 and point.X <= size.X and point.Y >= 0 and point.Y <= size.Y
+				end
 				state.t = showing and state.t + dt or 0
 				if showing and inView and not state.gui then
 					local board = Instance.new("BillboardGui")
@@ -127,9 +130,9 @@ function ClipGlint.start()
 					state.star, state.gui = ClipGlint.flare(board), board
 				end
 				if state.gui then
-					state.gui.Enabled = showing and inView
-					state.star.UIScale.Scale = burst(state.t)
-					state.star.Rotation = state.t * 25
+					local on = showing and inView
+					if state.gui.Enabled ~= on then state.gui.Enabled = on end
+					if on then state.star.UIScale.Scale, state.star.Rotation = burst(state.t), state.t * 25 end
 				end
 				if showing and not inView and distance < nearest then
 					nearest, pulse = distance, burst(state.t)
@@ -144,7 +147,9 @@ function ClipGlint.start()
 			end
 		end
 		strength += ((nearest < math.huge and 1 or 0) - strength) * math.min(1, dt * 6)
-		paint(strength * (dev and Root:GetAttribute("DevGlintPeak") or BEHIND_PEAK) * (0.75 + pulse * 0.25))
+		if nearest == math.huge and strength < 0.004 then strength = 0 end
+		local now_ = strength * (dev and Root:GetAttribute("DevGlintPeak") or BEHIND_PEAK) * (0.75 + pulse * 0.25)
+		if now_ ~= painted then painted = now_; paint(now_) end
 		if nearest < math.huge then behind.Position = UDim2.fromScale(0.5 + side * 0.25, 1) end
 	end
 end

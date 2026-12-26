@@ -465,8 +465,8 @@ function Effects.start(getPlane)
   local weapon=mount.weapon
   mount.heat,mount.cooling=Rules.heatStep(mount.heat,mount.cooling,firing,now-mount.heatAt,weapon);mount.heatAt=now
   -- Local heat blocks instant feedback at the limit; the server's deadline also blocks a drifting prediction.
-  local untilAt=plane:GetAttribute("MountCoolingUntil"..mount.slot) or 0
-  if weapon.shots_before_cooldown and untilAt>now then
+  local untilAt=weapon.shots_before_cooldown and plane:GetAttribute("MountCoolingUntil"..mount.slot) or 0 -- (a gun that never overheats isn't asked, every frame)
+  if untilAt>now then
    mount.heat=math.max(mount.heat,(untilAt-now)*weapon.shots_before_cooldown/weapon.cooldown_seconds);mount.cooling=true
   end
  end
