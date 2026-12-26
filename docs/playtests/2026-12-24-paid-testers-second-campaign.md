@@ -1,6 +1,6 @@
-# What the second paid campaign wrote (Earnaldo, first 32 of 200, read 2026-12-24, 23:50)
+# What the second paid campaign wrote (Earnaldo, 200 sessions, finished 2026-12-25)
 
-**Who:** the first 32 people to finish a paid 25-minute session of Earnaldo's second campaign, all on version 2503 (published 18:06). No names or exact words here; they are on Alan's Earnaldo page, Feedback.
+**The first 32 (read 2026-12-24, 23:50; everybody's answers are [further down](#all-of-it-193-answers-read-2026-12-26-0210-the-campaign-is-finished-200-of-200)):** the first 32 people to finish a paid 25-minute session of Earnaldo's second campaign, all on version 2503 (published 18:06). No names or exact words here; they are on Alan's Earnaldo page, Feedback.
 **How far to trust it:** the same limits as [the first campaign](2026-12-24-paid-testers.md) (paid to answer, many translated), and only 32 people, so a gap of a few people can be chance. Counts are Claude's sorting; one person can be in two groups.
 **They really played:** the tracker saw all 32, active 22 to 25 minutes each. It blocked 2 idle sessions, which are not charged. It reported no script errors.
 
@@ -22,6 +22,30 @@
 - **Taps:** average 3.5 (first campaign 4.0); would play again yes 15, maybe 11, no 6. Controls are the most named bad thing: 7 of 32 (22%, was 11%), then too hard 5, boring 4.
 - **Who marks it down:** the 17 who wrote in Arabic gave 3.0 on average, the other 15 gave 4.0.
 - **When they came:** answers before 8 PM, 16 of 25 in Arabic; after 8 PM, 1 of 7. What that did to the hours is on [the tracker's page](../decisions/2026-12-24-earnaldo-tracker-testers-only.md).
+
+## All of it: 193 answers (read 2026-12-26, 02:10; the campaign is finished, 200 of 200)
+Average mark 3.8 (first campaign 4.0); would play again: yes 44%, maybe 44%, no 12%. Counts are Claude's sorting; one person can be in two groups.
+
+| What they wrote about | These 193 | First 130 | Their average mark |
+|---|---:|---:|---:|
+| **More of something:** planes, skins, weapons, effects, modes 29; maps or a bigger place 16 | 44 (23%) | 30 (23%) | 3.8; the map askers 4.1 |
+| **Steering, aiming or how the plane flies is hard** | 42 (22%) | 30 (23%) | 3.4 |
+| **Lag** | 29 (15%) | 5 (4%) | 3.4 |
+| Didn't understand it, wants teaching | 12 (6%) | 7 (5%) | 3.6 |
+| Boring or pointless | 9 (5%) | 5 (4%) | |
+| Menus, or can't find how to change or buy a plane | 8 (4%) | 3 (2%) | |
+| Nobody real to play with, can't tell bots from people | 7 (4%) | 4 (3%) | |
+| Hard to see planes or shots, or too many effects | 6 (3%) | 2 (2%) | 3.3 |
+| A named fault (below) | 5 (3%) | | |
+
+- **The controls are not only a phone problem:** "controls" was tapped as the bad thing by 13 of 48 on PC (27%) and 27 of 145 on phones and tablets (19%).
+- **Lag:** Earnaldo's own frame rates: phones middle 31, 55 of 122 under 30; tablets 34, 9 of 23; PCs 48, 9 of 48. But only 11 of the 29 who wrote about lag were under 30, and slow devices gave nearly the same mark (3.85 against 3.90 at 50 and up).
+- **Who asks for maps already likes the game** (10 of 16 would play again, 1 would not). The unhappy ones name controls and lag. So a second map early is not what these answers ask for first.
+- **Asked for what we have, again:** skins, buying planes, a crosshair choice, lower graphics, a guide for new players.
+- **Faults named:** the fire button may stay dead after a gun overheats; a plane stuck at the very top of the room; something wrong when turning downwards; crashing with nobody attacking; the backpack (mended). None reproduced yet.
+
+**Marked on Earnaldo, on Alan's order (2026-12-26):** second campaign 43 helpful, 40 not helpful; first campaign 43 and 34 (his own earlier marks included). Helpful means it names something we can use; not helpful, it says nothing usable; short real complaints ("controls hard") stay unmarked. Nothing marked as spam by Claude: that gives the tester a strike, and no answer was clearly spam.
+The page shows only the newest 50 answers a question, so 43 of the second campaign's can't be marked or asked there. 197 points are left, 2 a question.
 
 ## The next 8 (2026-12-25, 11:45 to 12:40, version 2509)
 - **Marks:** 4.0 on average; would play again yes 4, maybe 3, no 1. One of the 8 wrote in Arabic. Nobody named the backpack.
