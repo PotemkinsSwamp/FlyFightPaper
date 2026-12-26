@@ -1,4 +1,4 @@
-# Every time you go down, you see and hear what you earned (2026-12-26; the moment is agreed, the amounts wait for his yes; nothing built)
+# Every time you go down, you see and hear what you earned (2026-12-26; all agreed, nothing built)
 
 **Alan:** "Wings Fight had that where every time you went down, it showed you how much you progressed. It gave you a bunch of coins ... We need something that's showing you, hey, you're progressing. Hey, you're earning something ... every time you go down." It should sound good, and grow out of the [little ladder](../decisions/2026-12-26-learnable-with-the-words-covered.md).
 
@@ -30,7 +30,7 @@ No words are needed. It fills the level bar we already have: not a new kind of p
 
 **Why:** in new players' first matches (no campaign running) 692 of 943 times down (73%) came without a takedown. Of 738 who finished a first match since 2026-12-24 (paid testers included), 33% got no Paper at all.
 
-**The amounts (Claude's, his yes needed).** Paper; XP is twice that. Takedowns and assists pay as today (a takedown about 18 Paper).
+**The starting amounts (Claude's; Alan, 2026-12-26: "Yes, start there"; adjusted once real players' earnings are seen).** Paper; XP is twice that. Takedowns and assists pay as today (a takedown about 18 Paper).
 | What you do | Matches 1 to 3 | From match 10 on |
 |---|---|---|
 | Stay in the air | 2 every 10 seconds | 1 every 10 seconds |

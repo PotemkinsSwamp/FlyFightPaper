@@ -47,7 +47,7 @@ otherwise.
 - [Hits and upright plan](plan/HITS-AND-UPRIGHT-PLAN.md) (on the backlog 2026-12-22, not built): a paper sound on every hit, paper bites that come off at random, a plane that rights itself but still loops, a quick launch after going down
 - [Plane into plane plan](plan/PLANE-COLLISION-PLAN.md) (approved 2026-12-22, step 1 measured): the rammer's screen decides, the other screen is made to show it
 - [Bots in the town plan](plan/BOTS-IN-TOWN-PLAN.md): bots fly through the streets and holes, follow and hide, and stop crashing (approved 2026-11-25)
-- [Going down pays out](plan/GOING-DOWN-PAYOUT-PLAN.md): what you earned, seen and heard every time you go down, with small pay for simple things at the start (agreed; the amounts wait on Alan)
+- [Going down pays out](plan/GOING-DOWN-PAYOUT-PLAN.md): what you earned, seen and heard every time you go down, with small pay for simple things at the start (agreed, not built)
 - [Charts research plan](plan/CHARTS-RESEARCH-PLAN.md): the full pass on how Roblox picks games, then what moves those numbers, then what we change (research done; waiting on Alan's picks)
 - [Daily gift plan](plan/DAILY-GIFT-PLAN.md): the daily gift earned by a played match, bigger, shown on Rewards (how it works, waiting on Alan)
 - [Store page plan](plan/STORE-PAGE-PLAN.md) (title, icon, five pictures, description and event words approved 2026-12-15): title, icon, pictures, video, description, and Roblox's 16+ launch rule
