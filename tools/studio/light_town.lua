@@ -13,7 +13,7 @@ local THIN = FAR and 4 or 1.3 -- studs: the edge faces of a plate thinner than t
 local PER_MESH = 9000 -- faces of up to 4 corners in one mesh (Roblox: 20,000 triangles, 60,000 corners)
 local CELLS = { ["street-lamp"] = 9, ["tree-bushy"] = 4, ["tree-lollipop"] = 4, ["tree-pine"] = 5, ["car-hatchback"] = 5, ["car-sedan"] = 5, ["car-taxi"] = 5, ["car-van"] = 5, ["runway-light"] = 2, ["landing-ring"] = 16, ["monorail-pylon"] = 8, ["monorail-beam"] = 3, ["desk-hangar"] = 12, ["desk-runway-droop"] = 30, ["paper-chain"] = 34, ["paper-bunting"] = 90, ["ceiling-ring"] = 14 }
 if FAR then
-	for name, cells in { ["street-lamp"] = 4, ["tree-bushy"] = 2, ["tree-lollipop"] = 2, ["tree-pine"] = 3, ["car-hatchback"] = 3, ["car-sedan"] = 3, ["car-taxi"] = 3, ["car-van"] = 3, ["landing-ring"] = 16, ["desk-hangar"] = 14, ["school-desk"] = 26, ["school-chair"] = 14, ["paper-chain"] = 20, ["paper-bunting"] = 60, ["classroom-bookshelf"] = 26 } do CELLS[name] = cells end
+	for name, cells in { ["street-lamp"] = 9, ["tree-bushy"] = 2, ["tree-lollipop"] = 2, ["tree-pine"] = 3, ["car-hatchback"] = 3, ["car-sedan"] = 3, ["car-taxi"] = 3, ["car-van"] = 3, ["landing-ring"] = 16, ["desk-hangar"] = 14, ["school-desk"] = 26, ["school-chair"] = 14, ["paper-chain"] = 20, ["paper-bunting"] = 44, ["classroom-bookshelf"] = 18, ["ceiling-ring"] = 11 } do CELLS[name] = cells end
 end
 local BOXED = { ["monorail-beam"] = V(1, 1, 1), ["monorail-pylon"] = V(0.35, 1, 0.35) } -- long thin shapes: a plain box, this share of its size
 local SMALL = { DustBunny = true, DuctCrease = true, ["runway-light-tip"] = true, cone = true, ducks = true, ["runway-light"] = FAR } -- left out: nobody misses them
@@ -229,10 +229,11 @@ local function cylinder(d, colour)
 		face(d, colour, cf * (e - x), cf * (c - x), cf * (b - x), cf * (a - x))
 	end
 end
-local function ball(d, colour, stretch)
+local function ball(d, colour, stretch, plain)
 	local r, c = math.min(d.Size.X, d.Size.Y, d.Size.Z) / 2, d.Position
 	local reach = stretch and d.Size / 2 * stretch or V(r, r, r)
 	local across, up = r > 20 and (FAR and 9 or 12) or FAR and 5 or 7, r > 20 and (FAR and 6 or 8) or FAR and 3 or 5
+	if plain then across, up = 5, 2 end
 	local function at(i, j) local a, b = i / across * 2 * math.pi, j / up * math.pi; return c + d.CFrame:VectorToWorldSpace(V(math.sin(b) * math.cos(a), math.cos(b), math.sin(b) * math.sin(a)) * reach) end
 	for j = 0, up - 1 do for i = 0, across - 1 do
 		if j == 0 then face(nil, colour, at(0, 0), at(i + 1, 1), at(i, 1))
@@ -329,8 +330,35 @@ local function draw(list) for _, d in list do
 		for _, t in ipairs(m or {}) do if t[1].Y + t[2].Y + t[3].Y > 0 then r += t[4].R; g += t[4].G; b += t[4].B; n += 1 end end
 		local pine = d.Name == "tree-pine"
 		local tall, wide = pine and 0.85 or 0.64, pine and 0.8 or 0.95
-		ball({ Size = V(s.X * wide, s.Y * tall, s.Z * wide), Position = d.CFrame * V(0, s.Y * (1 - tall) / 2, 0), CFrame = d.CFrame }, n > 0 and Color3.new(r / n, g / n, b / n) or Color3.fromRGB(70, 150, 50), V(1, 1, 1))
+		ball({ Size = V(s.X * wide, s.Y * tall, s.Z * wide), Position = d.CFrame * V(0, s.Y * (1 - tall) / 2, 0), CFrame = d.CFrame }, n > 0 and Color3.new(r / n, g / n, b / n) or Color3.fromRGB(70, 150, 50), V(1, 1, 1), s.X < 60) -- (a giant's crown stays round)
 		block({ Size = V(s.X * 0.13, s.Y * 0.5, s.X * 0.13), CFrame = d.CFrame * CFrame.new(0, -s.Y * 0.25, 0) }, Color3.fromRGB(120, 78, 44))
+	elseif FAR and d.Name == "street-lamp" then -- three sides of post and a lit head (the grid left only specks of it in the air)
+		local m, foot, n = shape(d), Vector3.zero, 0
+		for _, t in ipairs(m or {}) do for i = 1, 3 do if t[i].Y < 0 then foot += t[i]; n += 1 end end end
+		foot = n > 0 and foot / n * (s / m.size) * V(1, 0, 1) or Vector3.zero
+		local green, ring = Color3.fromRGB(28, 110, 62), {}
+		for i = 0, 2 do local a = i / 3 * math.pi * 2; ring[i] = foot + V(math.cos(a), 0, -math.sin(a)) * 0.8 end
+		for i = 0, 2 do local q, w, up = ring[i], ring[(i + 1) % 3], V(0, s.Y / 2, 0); face(nil, green, d.CFrame * (q - up), d.CFrame * (w - up), d.CFrame * (w + up), d.CFrame * (q + up)) end
+		block({ Size = V(3.6, 4, 3.6), CFrame = d.CFrame * CFrame.new(-foot + V(0, s.Y * 0.4, 0)) }, Color3.fromRGB(246, 214, 120))
+	elseif FAR and d.Name:find("^car%-") then -- two blocks, the upper one all window, under a roof (Alan 2026-12-26: seen from the air, on the ground)
+		local r, g, b, n = 0, 0, 0, 0
+		for _, t in ipairs(shape(d) or {}) do -- its paint: the bright faces that look up, not its tyres and windows
+			local up, c = (t[2] - t[1]):Cross(t[3] - t[1]), t[4]
+			if up.Y > up.Magnitude * 0.5 and math.max(c.R, c.G, c.B) > 0.45 then r += c.R * up.Y; g += c.G * up.Y; b += c.B * up.Y; n += up.Y end
+		end
+		local paint, van, cf = n > 0 and Color3.new(r / n, g / n, b / n) or Color3.fromRGB(220, 60, 50), d.Name == "car-van", d.CFrame
+		local along = s.X > s.Z and V(1, 0, 0) or V(0, 0, 1)
+		local wide = V(1, 0, 1) - along
+		local function size(a, up, w) return along * s * a + V(0, s.Y * up, 0) + wide * s * w end
+		block({ Size = size(0.98, 0.42, 0.9), CFrame = cf * CFrame.new(0, -s.Y * 0.2, 0) }, paint)
+		block({ Size = size(van and 0.8 or 0.52, 0.45, 0.8), CFrame = cf * CFrame.new(0, s.Y * 0.23, 0) }, van and paint or Color3.fromRGB(48, 50, 56))
+		if not van then
+			local h, o = size(0.52, 0, 0.82) / 2, V(0, s.Y * 0.46, 0)
+			local a, w = along * h, wide * h
+			local q = { cf * (o - a - w), cf * (o - a + w), cf * (o + a + w), cf * (o + a - w) }
+			if (q[2] - q[1]):Cross(q[3] - q[1]).Y < 0 then q[2], q[4] = q[4], q[2] end
+			face(nil, paint, q[1], q[2], q[3], q[4])
+		end
 	elseif d:IsA("MeshPart") then
 		local m = shape(d)
 		if not m then unread[d] = true; count["(kept real) " .. d.Name] = 0 end -- (someone else's shape: Roblox won't let us read it)

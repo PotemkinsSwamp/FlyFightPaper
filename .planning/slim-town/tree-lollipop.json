@@ -1,0 +1,24 @@
+{
+  "path": "operations/78ca67ae-bd08-45e1-b522-05f175f3fc85",
+  "operationId": "78ca67ae-bd08-45e1-b522-05f175f3fc85",
+  "done": true,
+  "response": {
+    "path": "assets/113938690870765",
+    "revisionId": "1",
+    "revisionCreateTime": "2026-12-26T23:02:37.499Z",
+    "assetId": "113938690870765",
+    "displayName": "Town tree-lollipop",
+    "description": "Retained FlyFightPaper classroom art, resized to a shared 1024-pixel atlas.",
+    "assetType": "Model",
+    "creationContext": {
+      "creator": {
+        "userId": "52064999"
+      }
+    },
+    "moderationResult": {
+      "moderationState": "Approved"
+    },
+    "state": "Active",
+    "isPublished": true
+  }
+}

@@ -122,6 +122,8 @@ function Hangar.warmSkins(getProfile)
 		gui.Parent = player.PlayerGui
 		local times, started = {}, os.clock()
 		for _, id in order do
+			-- A slow device leaves it while a match is on (Alan 2026-12-26: memory first; a skin may show a moment late in the hangar).
+			while Root:GetAttribute("LightMode") and player:GetAttribute("InMatch") do task.wait(2) end
 			local loadout = getLoadout()
 			local view = Instance.new("ViewportFrame")
 			-- About the hangar photo's size: a phone fetches a look only as sharp as it's drawn.

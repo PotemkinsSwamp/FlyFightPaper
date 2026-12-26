@@ -6,6 +6,7 @@ affects. If a decision is reversed, add a new note and mark the old one "Replace
 Claude's own smaller calls waiting for Alan's review live in [STATE](../../state/STATE.md) under
 "Decisions to review". Back to [HOME](../HOME.md).
 
+- [2026-12-26 Ground toys may be simple for everybody, hints of toys in light mode; slow phones load no skins ahead during a match (built, not published)](2026-12-26-ground-toys-simple-slow-phones-load-less.md)
 - [2026-12-26 The Crash Course is offered after a second time down, and again after the match; other languages get blank pictures with real text (the button is built, languages not yet)](2026-12-26-crash-course-offer-and-languages.md)
 - [2026-12-26 Auto-fire always on for phones and tablets; each weapon shoots when its own shots land, the lock moves when you steer it (built, not published)](2026-12-26-auto-fire-always-on-shoots-what-lands.md)
 - 2026-12-25: [Every plane part free, weak at first, and upgraded (being planned)](2026-12-25-every-part-free-and-upgraded.md)
