@@ -19,7 +19,7 @@ light mode and a tenth less in full. One match each on a busy PC, different trai
 - Hangars are furnished a slice a frame, your own first (`HangarWalls` `breathe`).
 - Every match record keeps where the device's frame went: whole frame, processor, graphics chip, physics, our scripts; the middle and the slowest 5% of each (`Report.spread`; `row.ms` in `MatchRecord`).
 - **Ground toys, far simpler (Alan: [they need not be good](../decisions/2026-12-26-ground-toys-simple-slow-phones-load-less.md)):** lamps, three trees and four cars keep their colours and outline in a sixth to a quarter of their triangles.
-  About 810,000 fewer of the town's 1.62 million, so half ([old left, new right](../../.planning/slim-town/sheet.jpg), `tools/art/slim_toys.py`). Uploaded and in FFP Test's Studio 2026-12-26, not published. The giant schoolyard trees keep the old shape.
+  800,000 fewer: the town went from 1.62 million to 826,000 (counted after the swap) ([old left, new right](../../.planning/slim-town/sheet.jpg), `tools/art/slim_toys.py`). Uploaded and in FFP Test's Studio 2026-12-26, not published. The giant schoolyard trees keep the old shape.
 - **Light mode's copy:** 125,000 triangles before, about 100,000 now: cars are two blocks, trees a plain crown on a stick, and the lamps, which had been specks floating in the air, a post with a lit head
   ([picture](../../.planning/slim-town/lt-l.png), `tools/studio/light_town.lua`). Uploaded 2026-12-26, not published. The toys were a fifth of it, not most. Pictures on cards cost the same few triangles, plus see-through edges, and vanish from above.
 - Light mode loads no skins ahead during a match (`Hangar.luau`, `warmSkins`): they wait for the menu.
