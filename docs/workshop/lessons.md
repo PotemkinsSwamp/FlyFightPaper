@@ -208,6 +208,9 @@ mistake would be easy to make twice.
   triangle is a slit onto the sky, and Blender's pictures hide it by drawing both sides. 344 pieces went up and all six planes had slits that pictures
   side by side had missed. The check: draw the model with and without back faces and count the pixels that differ, from 14 sides, today's model beside it.
   The causes: judging "nobody can see this" from four points a triangle (use lines of sight from all round), and joining folds that lie close together, which turns triangles over.
+- **Measure a mesh's box from the corners its triangles use** (2026-12-26, the Toilet Roll's wrap). Cutting hidden paper away left loose corners behind; Roblox drops those,
+  so the piece came in smaller than its written size and was stretched into a wide sheet. And look at new pieces in the game on a bright pink wall, today's piece beside them: this,
+  a sunken band and tape that never bent were all missed in Blender's pictures.
 - **`ApplyMesh` stops the game until the shape is in memory** (about 120 ms a piece, 344 at worst). `CreateMeshPartAsync` alone is not enough (still 94 ms now and
   then); `ContentProvider:PreloadAsync({part})` after it is (0.04 ms). See `shaped` in `src/client/PlaneLooks.luau`.
 - **A one-angle concept picture is a close wide-angle shot: fit a real camera before reading any size** (2026-12-10,

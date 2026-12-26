@@ -390,9 +390,10 @@ def export(parts):
                     if step < 2: h, sx, sz = sticker_move(part, (pos[0], pos[2]), cond); stickers[f"{name}@{step}"] = [round(float(v), 5) for v in (h + .02, sx, sz)]
                     continue
                 ob = build_mesh(f"{name}@{step}", ready[name], lambda p: (p[0], -p[2], p[1]), share * tiny_of(slot, name, cond), flat)
+                bm = bmesh.new(); bm.from_mesh(ob.data); bmesh.ops.delete(bm, geom=[v for v in bm.verts if not v.link_faces], context="VERTS"); bm.to_mesh(ob.data); bm.free()     # Roblox drops corners no paper uses: kept, they made the box wrong
                 P = np.array([v.co for v in ob.data.vertices]); lo, hi = P.min(0), P.max(0); mid = (lo + hi) / 2; size2 = hi - lo
                 ob.data.transform(Matrix.Translation(-Vector(mid)))
-                if step == 2:                                             # in exactly today's box, so only the mesh id changes
+                if step == 2 and part != "body_heavy_mk2":                 # in exactly today's box, so only the mesh id changes (the roll's stuck-on pieces stand out a hair: squeezed back, the tube broke through)
                     assert abs(size2 - (size[0], size[2], size[1])).max() < .08, name
                     size2, mid = np.array((size[0], size[2], size[1])), np.array((pos[0], -pos[2], pos[1])); ob.data.transform(Matrix.Diagonal((*(size2 / (hi - lo)), 1)))
                 for o in bpy.data.objects: o.select_set(o == ob)

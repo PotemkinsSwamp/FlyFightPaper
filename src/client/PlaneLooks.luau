@@ -231,8 +231,10 @@ local function dressPart(model, part)
 	end
 	local name = part:IsA("MeshPart") and string.match(part.Name, "^[^-]+%-(.+)$")
 	local ids = name and Pieces[name]
-	if not ids then return true end
+	local tape = name and not ids and Bent.pieces[name .. "@0"] ~= nil -- (tape wears no skin, but it bends with the paper it is on)
+	if not (ids or tape) then return true end
 	local want, skin = sheetOf(model)
+	if tape then want, skin = nil, nil end
 	local pieces = Root:FindFirstChild("Assets") and Root.Assets:FindFirstChild("AircraftPieces")
 	local plain = pieces and pieces:FindFirstChild(name, true)
 	local key = bentName(model, part, name)
@@ -255,14 +257,14 @@ local function dressPart(model, part)
 		end
 	end
 	-- The plane may have been rebuilt or re-skinned while the copy loaded.
-	if not (mesh and face and part.Parent and (sheetOf(model)) == want) then return false end
+	if not (mesh and part.Parent and (tape or face and (sheetOf(model)) == want)) then return false end
 	if bent and bentName(model, part, name) ~= key then return false end
 	local size = part.Size
 	part:ApplyMesh(mesh)
 	part.Size = size
 	if plain then settle(model, part, key, plain) end
 	for _, old in part:GetChildren() do if old:IsA("SurfaceAppearance") then old:Destroy() end end
-	local look = not key and face:Clone() or nil
+	local look = not key and face and face:Clone() or nil
 	if look then
 		if not want then look.Color = part.Color end
 		look:SetAttribute("SkinLook", true)
@@ -351,7 +353,11 @@ end
 local heard = setmetatable({}, { __mode = "k" }) -- the looks already listened to
 local function watch(model)
 	local function appearance(child)
-		if child.Name ~= "Appearance" or heard[child] then return end -- (back from far away, LightMode: dressed as it left)
+		if child.Name ~= "Appearance" then return end
+		if heard[child] then -- back from far away (LightMode): dressed as it left, unless light mode has just ended
+			if not Root:GetAttribute("LightMode") then PlaneLooks.dress(model, child) end
+			return
+		end
 		heard[child] = true
 		child.ChildAdded:Connect(function(part)
 			if part:GetAttribute("SkinPiece") then return end -- a shape skin's own piece

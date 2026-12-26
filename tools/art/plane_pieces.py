@@ -44,6 +44,7 @@ stickers = json.loads((PLANES / "stickers/stickers.json").read_text(encoding="ut
 meshes = json.loads((PLANES / "uploads.json").read_text(encoding="utf-8"))["meshes"]
 # The slimmed copies in the same boxes (tools/art/part_conditions.py, @2 = Crisp) take the place of the paper pieces' first meshes.
 SLIM = {k[:-2]: v["mesh"] for k, v in json.loads((PLANES / "conditions/uploads.json").read_text(encoding="utf-8")).items() if k.endswith("@2") and "mesh" in v}
+SLIM_BOX = {r["piece"][:-2]: r for r in json.loads((PLANES / "conditions/pieces.json").read_text(encoding="utf-8"))["pieces"] if r["piece"].startswith("body_heavy_mk2") and r["piece"].endswith("@2")}  # (the roll's own: its stuck-on pieces stand out a hair further)
 exports = {e["object"]: e for e in parts["exports"]}
 # The other parts and boosters (tools/art/plane_set.py): same frame and slot pivots; added once their meshes are read.
 SET = json.loads((PLANES / "set/parts.json").read_text(encoding="utf-8"))
@@ -165,8 +166,8 @@ def surface(up):
 def piece(stem):
     e = exports[stem]
     position = [round(e["slot_pivot"][i] + e["center_offset_from_slot"][i], 6) for i in range(3)]
-    up = PAPER.get(stem)
-    return mesh_part(stem, e["size"], position, e["suggested_color3_255"], e["region"],
+    up, box = PAPER.get(stem), SLIM_BOX.get(stem)
+    return mesh_part(stem, box["size"] if box else e["size"], box["centre"] if box else position, e["suggested_color3_255"], e["region"],
                      mesh=SLIM.get(stem) or (up["mesh"] if up else e.get("mesh")), paint=surface(up) if up else "")
 
 

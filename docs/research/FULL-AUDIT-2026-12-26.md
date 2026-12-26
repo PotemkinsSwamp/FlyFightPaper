@@ -31,7 +31,7 @@ script time counted in runs of one fixed sum (so a busy PC cancels out): light m
 | Results screen, tutorial, fold camera, winners' scene | hidden work, or whole-town searches in one frame | skipped, remembered, or done in the pass already running |
 | Your own hangar's boards | cost the same from anywhere in town | off past 900 studs (a dozen pixels tall) |
 | Server: guns' heat, eraser warning, hangar safety, voice check | written up to 60 times a second to every phone, some for bots nobody reads; whole save copied 10 times a second a player | only changes, players only, 15 a second |
-| Paper parts | 730 to 2,719 triangles a plane | slim Crisp pieces will **replace** today's (393 to 1,017), so nothing extra loads: made, not in the game until 278 fixed pieces are uploaded. Crumpled is heavier than today on four of the six planes (888 against 730 on the starter) |
+| Paper parts | 730 to 2,719 triangles a plane | slim Crisp pieces **replace** today's (393 to 1,017), so nothing extra loads: uploaded and in FFP Test's Studio. Crumpled is heavier than today on four of the six planes (888 against 730 on the starter) |
 
 ## Found, not done yet, looks the same
 Biggest first. Each needs its own build and check.
