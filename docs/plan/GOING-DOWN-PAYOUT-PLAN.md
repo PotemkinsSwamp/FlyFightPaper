@@ -5,15 +5,24 @@
 ## The moment and the feeling
 Your plane just went down and you feel you failed. It should feel like "look what I got, one more". This is where new players quit most ([numbers](../playtests/2026-12-24-paid-testers-second-campaign.md#when-do-new-players-leave-alans-question-2026-12-26)). Today nothing on that screen shows what the flight was worth.
 
-## How it plays (Claude's idea; Alan: "I'd be okay with that ... I like the idea")
-1. **Your plane crumples,** as today.
-2. **A dotted flight path is drawn** above the Launch button. Your little plane sits on it where you left off; at its end stands a picture of the next thing you unlock.
-3. **Paper scraps fly out of the wreck** onto your pile, one after another. Each lands with a crinkle, a little higher in pitch than the one before. A takedown is a big scrap with a thump.
-4. **With every scrap your plane moves along the path.** Reaching the end: a stamp, and the prize pops up.
-5. **All of it takes about a second and a half and blocks nothing.** Launch works at its usual moment; press it early and the rest finishes small at the top while you fly.
+## How it plays, beat by beat (Alan's shape, 2026-12-26; the seconds and details are Claude's and wait for his yes)
+**Alan:** "plus this paper for this, plus this paper for this, like boom, boom, boom ... All kind of like fast paced ... You feel the booms. You hear them ... And then they break apart, so it's like you're getting more things ... It's breaking up into like plus experience for this ... and then filling up the bar."
 
-No words are needed. It fills the level bar we already have: not a new kind of progress, only a new place to see it.
-The ladder at the top stays for your place in the match. This one is a path, not a second ladder, so that nobody mixes the two up.
+| Seconds | What you see | What you hear and feel |
+|---|---|---|
+| 0.0 | your plane crumples, as today | the crumple |
+| 0.4 | **Paper slams down, one slip after another,** each with its picture and number (fan +3, hits +4, takedown +18), about 0.12 s apart, onto one pile | a boom each, every one a little higher; a small buzz each on phones and controllers; a takedown is the biggest slip and the deepest boom |
+| about 1.1 | **the pile bursts:** the Paper stays yours, and out of every slip flies a handful of XP scraps with their own small "+XP" | one tearing pop |
+| 1.2 to 1.9 | **the XP scraps rush into the level bar** and fill it; at its end stands a picture of the next thing you unlock | fast light ticks, climbing with the bar |
+| the bar is full | a stamp slams down and the prize pops up; the rest runs on into the next level | the biggest boom |
+
+- **At most six slips:** the same things are added together, the biggest comes last. A short flight with two slips is over in about a second and a half, a great one in about two and a half.
+- **It never holds anybody up:** Launch works at its usual moment. Pressed early, what is left rushes into the bar at once.
+- **The Paper must not look spent.** The pile and its number stay beside the bar while the XP flies: whoever doesn't read could think the Paper turned into XP and is gone.
+- **The buzz** follows the setting already agreed for hits.
+- **It has to stay a small show.** It plays every half minute or so; a new weapon or a full bar must still feel bigger.
+
+No words are needed. It fills the level bar we already have: not a new kind of progress, only a new place to see it. This replaces Claude's dotted path. The ladder at the top stays for your place in the match.
 
 ## Everybody gets something: small pay for simple things, fading out
 **Alan:** pay "a little bit for just basic actions. And then it kind of just pops up saying plus this, plus this, plus this for doing this ... And then eventually that scales down", until it is only for "kills and maybe how long you were in the air, how many times you refilled the lift. ... for the beginner who doesn't actually get any kills, they still get a lot. But then as they get experience, they can still get a lot, but not for the same things. But we still have to keep the balance of progression."
@@ -50,6 +59,6 @@ People speed up when a goal is near and visible (medium, [P10](../research/PLAYE
 **The number to watch:** how many new players launch again after going down the first time (`again` in the match records). If it doesn't rise, or the takedowns stop feeling special, take it back.
 
 ## Still needed
-His yes to the amounts; three sounds for each part to pick from by ear; a picture of the screen on a real screenshot, phone size too. The server counts everything, never the player's own device.
+His yes to the amounts; three sounds for each part (boom, burst, tick, stamp) to pick from by ear; a picture of the screen on a real screenshot, phone size too. The server counts everything, never the player's own device.
 
 On the [roadmap](BETA-ROADMAP.md) as row 39. Back to [HOME](../HOME.md)
