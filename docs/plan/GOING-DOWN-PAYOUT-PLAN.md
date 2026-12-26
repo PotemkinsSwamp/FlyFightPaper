@@ -1,11 +1,11 @@
-# Every time you go down, you see and hear what you earned (2026-12-26; Alan likes it, the amounts wait for his yes)
+# Every time you go down, you see and hear what you earned (2026-12-26; the moment is agreed, the amounts wait for his yes; nothing built)
 
 **Alan:** "Wings Fight had that where every time you went down, it showed you how much you progressed. It gave you a bunch of coins ... We need something that's showing you, hey, you're progressing. Hey, you're earning something ... every time you go down." It should sound good, and grow out of the [little ladder](../decisions/2026-12-26-learnable-with-the-words-covered.md).
 
 ## The moment and the feeling
 Your plane just went down and you feel you failed. It should feel like "look what I got, one more". This is where new players quit most ([numbers](../playtests/2026-12-24-paid-testers-second-campaign.md#when-do-new-players-leave-alans-question-2026-12-26)). Today nothing on that screen shows what the flight was worth.
 
-## How it plays, beat by beat (Alan's shape, 2026-12-26; the seconds and details are Claude's and wait for his yes)
+## How it plays, beat by beat (agreed, Alan 2026-12-26: "I agree with the whole moment")
 **Alan:** "plus this paper for this, plus this paper for this, like boom, boom, boom ... All kind of like fast paced ... You feel the booms. You hear them ... And then they break apart, so it's like you're getting more things ... It's breaking up into like plus experience for this ... and then filling up the bar."
 
 | Seconds | What you see | What you hear and feel |
@@ -16,6 +16,7 @@ Your plane just went down and you feel you failed. It should feel like "look wha
 | 1.2 to 1.9 | **the XP scraps rush into the level bar** and fill it; at its end stands a picture of the next thing you unlock | fast light ticks, climbing with the bar |
 | the bar is full | a stamp slams down and the prize pops up; the rest runs on into the next level | the biggest boom |
 
+The three things to watch are agreed too: the Paper stays in sight, Launch is never blocked, the show stays small.
 - **At most six slips:** the same things are added together, the biggest comes last. A short flight with two slips is over in about a second and a half, a great one in about two and a half.
 - **It never holds anybody up:** Launch works at its usual moment. Pressed early, what is left rushes into the bar at once.
 - **The Paper must not look spent.** The pile and its number stay beside the bar while the XP flies: whoever doesn't read could think the Paper turned into XP and is gone.
@@ -58,7 +59,13 @@ It pays small amounts about every second of a fight. The big count-up with ticks
 People speed up when a goal is near and visible (medium, [P10](../research/PLAYER-PSYCHOLOGY-RESEARCH-2026-11-28.md)). That a payout at this moment keeps people on Roblox is a good bet, not a fact.
 **The number to watch:** how many new players launch again after going down the first time (`again` in the match records). If it doesn't rise, or the takedowns stop feeling special, take it back.
 
-## Still needed
-His yes to the amounts; three sounds for each part (boom, burst, tick, stamp) to pick from by ear; a picture of the screen on a real screenshot, phone size too. The server counts everything, never the player's own device.
+## Building it
+- **Where:** the screen after going down, together with the moving Launch button (row 36 of the roadmap, job 1): `QuickLaunch.luau`, clear of the fold cam's name line and buttons (`FoldCam.luau`). The small "+2" in the air joins the score pop-ups (`ScorePopups.luau`).
+- **Who counts:** the server, never the player's own device: flying time, damage, Lift refills, landings, bolts and times down are all things it already knows. The amounts and limits go into `config/economy.json`, with unit tests for the limits and the fade.
+- **When it's paid:** as it is earned, so whoever leaves in the middle of a match keeps it. The finish bonus stays at the end.
+- **Not in** Training, the Range, the winners' moment or the break.
+- **Records:** add Lift refills and what each kind of pay brought to the match record, so the amounts can be checked.
+- **His looks, in this order:** a picture of the screen drawn on a real screenshot, PC and phone; three sounds each for boom, burst, tick and stamp, by ear in Studio; then the moment itself.
+- **Checks:** going down with nothing earned, with two slips and with more than six; the bar filling twice at once; Launch pressed at every moment of it; on a slow phone; and with all words hidden.
 
 On the [roadmap](BETA-ROADMAP.md) as row 39. Back to [HOME](../HOME.md)
