@@ -20,8 +20,8 @@ Previous (marketing): [TikTok and Moments read, creators picked](handoff-2026-12
 
 [First Fold trails saved](handoff-2026-12-09-1629-trails-lane-first-fold-saved.md). Cloud version 1623 includes Dragon gold and ash, unpublished. Next check ordinary equipment with two players.
 
-★ START HERE (beta): Part upgrades: FFP Test is published as version 162 (2026-12-26), with the Hangar Tour and Crash Course teaching upgrades; the public game is untouched. The slow phone test is dropped (Alan has no slow phone): slow devices now fly today's plain parts instead (on the branch, not published). Next: with his go, the other 20 parts' looks ([handoff](handoff-2026-12-26-0101-beta-lane-ffp-test-162-lessons-teach-upgrades.md)).
-Previous (beta): [handoff](handoff-2026-12-25-2057-beta-lane-part-upgrades-looks-in-game.md)
+★ START HERE (beta): Part upgrades: the other 20 parts have their Crumpled, Creased and Mint looks as a picture (2026-12-26), nothing uploaded; FFP Test is on 162, the public game untouched. Next: his OK on the picture, then upload and see them in FFP Test ([handoff](handoff-2026-12-26-0138-beta-lane-20-parts-looks-wait-for-his-ok.md)).
+Previous (beta): [handoff](handoff-2026-12-26-0101-beta-lane-ffp-test-162-lessons-teach-upgrades.md)
 
 
 
