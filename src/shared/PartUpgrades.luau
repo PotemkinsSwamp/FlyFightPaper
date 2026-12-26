@@ -1,8 +1,9 @@
--- Every plane part is free and starts Crumpled; tokens upgrade it to Mint (docs/plan/PART-UPGRADES-PLAN.md, Alan 2026-12-25).
--- Saved: upgrades[part id] = {Stronger, Steadier} (how many of each), tokensBought, unfolds. The free tokens are never saved:
--- they are your level. A part bought in the old shop (its id in `ownership`) keeps three upgrades of its own that cost none.
+-- Every plane part is free and starts Crumpled; Paper upgrades it to Mint, each condition from its level on. A token skips the
+-- Paper and the level: five come with levels, the rest are Robux (docs/plan/PART-UPGRADES-PLAN.md, Alan 2026-12-26).
+-- Saved: upgrades[part id] = {Stronger, Steadier, how many of them Paper paid for (left out: none)}, tokensBought, unfolds. The
+-- free tokens are never saved: they are your level. A part bought in the old shop (its id in `ownership`) keeps three upgrades of its own that cost none.
 local Config = require(script.Parent.Parent.Generated.Economy).part_upgrades
-local Upgrades = { PER_PART = Config.per_part, CONDITIONS = table.freeze({ "Crumpled", "Creased", "Crisp", "Mint" }) }
+local Upgrades = { PER_PART = Config.per_part, PAPER = Config.paper, CONDITIONS = table.freeze({ "Crumpled", "Creased", "Crisp", "Mint" }) }
 local STATS = { "health", "speed", "turn", "lift" }
 
 -- The names of a part's choices: "Better" alone on a Classic part, which has no weakness.
@@ -56,28 +57,65 @@ end
 function Upgrades.bought(ownership, part)
 	return part.slot ~= nil and #part.upgrades == 2 and ownership[part.id] == true
 end
+-- How many upgrades tokens made, and how many Paper did.
 function Upgrades.used(profile, catalog)
-	local n = 0
-	for id in profile.upgrades do
-		if not Upgrades.bought(profile.ownership, catalog:get(id)) then n += Upgrades.count(profile.upgrades, id) end
+	local tokens, paper = 0, 0
+	for id, ways in profile.upgrades do
+		if not Upgrades.bought(profile.ownership, catalog:get(id)) then
+			paper += ways[3] or 0
+			tokens += Upgrades.count(profile.upgrades, id) - (ways[3] or 0)
+		end
 	end
+	return tokens, paper
+end
+function Upgrades.earned(level)
+	local n = 0
+	for _, at in Config.token_levels do n += level >= at and 1 or 0 end
 	return n
 end
 function Upgrades.tokens(profile, catalog, level)
-	return level + profile.tokensBought - Upgrades.used(profile, catalog)
+	local used = Upgrades.used(profile, catalog)
+	return Upgrades.earned(level) + profile.tokensBought - used
 end
--- nil when this upgrade can be made now, else why not.
-function Upgrades.refuses(profile, catalog, level, id, way)
+-- The next thing a level brings to upgrades: its words, its level, and the condition it opens (nil: a token). nil when none is left.
+function Upgrades.nextAt(level)
+	local words, best, opens
+	for i, at in Config.levels do
+		if at > level and at < (best or math.huge) then words, best, opens = Upgrades.CONDITIONS[i + 1] .. " upgrades", at, i end
+	end
+	for _, at in Config.token_levels do
+		if at > level and at < (best or math.huge) then words, best, opens = "1 upgrade token", at, nil end
+	end
+	return words, best, opens
+end
+-- How this part's next upgrade is paid: "free" (bought in the old shop), "paper", else "token" or "robux" with why not Paper, and
+-- whether Paper is all that is missing. paper: whole Paper.
+function Upgrades.pay(profile, catalog, level, paper, id)
+	if Upgrades.bought(profile.ownership, catalog:get(id)) then return "free" end
+	local to = Upgrades.count(profile.upgrades, id) + 1
+	local locked = level < Config.levels[to]
+	if not locked and paper >= Config.paper then return "paper" end
+	local why = locked and string.format("%s opens at level %d.", Upgrades.CONDITIONS[to + 1], Config.levels[to])
+		or string.format("You need %s more Paper.", (tostring(Config.paper - paper):gsub("^(%d)(%d%d%d)$", "%1,%2")))
+	return Upgrades.tokens(profile, catalog, level) > 0 and "token" or "robux", why, not locked
+end
+-- nil when this upgrade can be made now, else why not. how: "paper" or "token".
+function Upgrades.refuses(profile, catalog, level, id, way, how)
 	local part = catalog:get(id)
 	if not part or not part.slot then return "unknown_part" end
 	if (way ~= 1 and way ~= 2) or not part.upgrades[way] then return "invalid_upgrade" end
-	if Upgrades.count(profile.upgrades, id) >= Upgrades.PER_PART then return "part_mint" end
-	if not Upgrades.bought(profile.ownership, part) and Upgrades.tokens(profile, catalog, level) < 1 then return "no_token" end
-	return nil
+	local n = Upgrades.count(profile.upgrades, id)
+	if n >= Upgrades.PER_PART then return "part_mint" end
+	if Upgrades.bought(profile.ownership, part) then return nil end
+	if how == "token" then return Upgrades.tokens(profile, catalog, level) < 1 and "no_token" or nil end
+	if how ~= "paper" then return "invalid_upgrade" end
+	if level < Config.levels[n + 1] then return "level_locked" end
+	return profile.paperMilli < Config.paper * 1000 and "insufficient_paper" or nil
 end
-function Upgrades.add(upgrades, id, way)
+function Upgrades.add(upgrades, id, way, paper)
 	local ways = upgrades[id] or { 0, 0 }
-	upgrades[id] = { ways[1] + (way == 1 and 1 or 0), ways[2] + (way == 2 and 1 or 0) }
+	local sheets = (ways[3] or 0) + (paper and 1 or 0)
+	upgrades[id] = { ways[1] + (way == 1 and 1 or 0), ways[2] + (way == 2 and 1 or 0), sheets > 0 and sheets or nil }
 end
 -- A part bought in the old shop arrives Mint (two Stronger, one Steadier; an Unfold lets its owner choose again).
 function Upgrades.arrive(upgrades, id)
@@ -122,12 +160,12 @@ end
 function Upgrades.valid(profile, catalog, level)
 	for id, ways in profile.upgrades do
 		local part = catalog:get(id)
-		if not (part and part.slot and type(ways) == "table" and #ways == 2) then return false end
+		if not (part and part.slot and type(ways) == "table" and (#ways == 2 or #ways == 3)) then return false end
 		for i, n in ways do
-			if type(i) ~= "number" or type(n) ~= "number" or n % 1 ~= 0 or n < 0 or (n > 0 and not part.upgrades[i]) then return false end
+			if type(i) ~= "number" or type(n) ~= "number" or n % 1 ~= 0 or n < 0 or (i < 3 and n > 0 and not part.upgrades[i]) then return false end
 		end
 		local n = ways[1] + ways[2]
-		if n < 1 or n > Upgrades.PER_PART then return false end
+		if n < 1 or n > Upgrades.PER_PART or (ways[3] or 0) > n then return false end
 	end
 	return Upgrades.tokens(profile, catalog, level) >= 0
 end

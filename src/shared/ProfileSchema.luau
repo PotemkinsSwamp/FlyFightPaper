@@ -537,10 +537,14 @@ function Schema.migrate(record, catalog)
 		end
 	end
 	if type(p.rangePresets)=="table" then for _,preset in ipairs(p.rangePresets) do recover(preset,nil,1000000000) end end
-	-- A change to the parts or the levels can leave more used than there is: every token comes back, never a save that won't load.
+	-- A change to the parts or the levels can leave more used than there is: every token and all the Paper come back, never a save that won't load.
 	if type(p.upgrades)=="table" and type(p.ownership)=="table" and integer(p.tokensBought) then
 		local ok,fits=pcall(Upgrades.valid,p,catalog,level)
-		if not (ok and fits) then p.upgrades=Upgrades.fresh(p.ownership,catalog) end
+		if not (ok and fits) then
+			local read,_,sheets=pcall(Upgrades.used,p,catalog)
+			if read and integer(sheets) and integer(p.paperMilli) then p.paperMilli+=sheets*Upgrades.PAPER*Economy.MILLI end
+			p.upgrades=Upgrades.fresh(p.ownership,catalog)
+		end
 	end
 	-- Pending refolds still pass validation so the normal join recovery can refund reserved Paper.
 	if type(p.refolds)=="table" then for _,intent in pairs(p.refolds) do recover(intent,p.ownership,level) end end

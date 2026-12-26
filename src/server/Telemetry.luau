@@ -115,7 +115,7 @@ local SOURCES = {
 	finalBonus = { "match", "Gameplay" }, contribution = { "match", "Gameplay" }, statistics = { "mission", "Gameplay" },
 	missionClaim = { "mission", "Gameplay" }, dailyGift = { "daily gift", "TimedReward" }, streakSave = { "daily gift", "TimedReward" },
 	playtimeBox = { "treasure map", "TimedReward" }, openChest = { "chest", "Shop" }, paidChest = { "chest", "Shop" },
-	unfold = { "unfold", "Shop" }, equipmentPurchase = { "part", "Shop" }, refoldIntent = { "refold", "ContextualPurchase" },
+	unfold = { "unfold", "Shop" }, upgradePart = { "part upgrade", "Shop" }, equipmentPurchase = { "part", "Shop" }, refoldIntent = { "refold", "ContextualPurchase" },
 	refoldRefund = { "refold refund", "ContextualPurchase" }, refoldCancel = { "refold refund", "ContextualPurchase" },
 	receipt = { "Robux", "IAP" }, purchasedPaper = { "Robux", "IAP" }, paperJar = { "paper jar", "IAP" },
 	starterPack = { "starter pack", "IAP" }, matchDouble = { "match double", "IAP" }, giftReceived = { "gift", "Gift" },
@@ -124,7 +124,7 @@ local SOURCES = {
 }
 local function economy(player, currency, delta, balance, op)
 	local where = SOURCES[op.kind] or { op.kind, "Gameplay" }
-	local item = op.chest or op.catalogID or op.packKey
+	local item = op.chest or op.catalogID or op.packKey or op.part
 	local flow = delta > 0 and Enum.AnalyticsEconomyFlowType.Source or Enum.AnalyticsEconomyFlowType.Sink
 	keep({ currency, delta, balance, where[1], item })
 	if not real(player) then return end
@@ -295,7 +295,7 @@ local REWARDS = {
 	ChestOpened = function(r) return "ChestOpened", 1, "Chest - " .. tostring(r.chest), "Got - " .. tostring(r.skin), (r.refund or 0) > 0 and "Duplicate" or "New" end,
 	MissionClaimed = function(_, op) return "MissionClaimed", 1, "List - " .. tostring(op.list) end,
 	-- Part upgrades (docs/plan/PART-UPGRADES-PLAN.md): which part and way, tokens bought, Unfolds with how many came back.
-	PartUpgraded = function(r) return "PartUpgraded", r.count, "Item - " .. r.part, "Way - " .. (r.way == 1 and "Stronger" or "Steadier"), "Left - " .. Telemetry.band(r.tokens) end,
+	PartUpgraded = function(r) return "PartUpgraded", r.count, "Item - " .. r.part, "Way - " .. (r.way == 1 and "Stronger" or "Steadier"), "With - " .. r.how end,
 	UpgradeTokenGranted = function() return "TokenBought", 1 end,
 	Unfolded = function(r, op) return "Unfolded", r.back, op.kind == "receipt" and "With - Robux" or r.paper == 0 and "With - free" or "With - Paper" end,
 	TallyMarked = function(r) return "TallyMarks", r.marks or 0, Telemetry.band(r.marks or 0) end,

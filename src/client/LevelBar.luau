@@ -8,6 +8,7 @@ local LEVEL_CAP = require(Root.Generated.Economy).level_cap
 local Catalog = require(Root.Shared.Catalog).new(require(Root.Generated.Catalog), require(Root.Generated.Gameplay))
 local PaperUI = require(script.Parent.PaperUI)
 local Ranks = require(Root.Shared.Ranks)
+local Upgrades = require(Root.Shared.PartUpgrades)
 
 local LevelBar = {}
 
@@ -21,10 +22,12 @@ local function nextUnlock(level)
 	for _, list in Catalog.structuresBySlot do for _, part in list do consider(part) end end
 	return best
 end
--- "Next: Staple Burst Gun at level 3"; with every gun and booster passed, the token each level brings.
+-- "Next: Staple Burst Gun at level 3"; or the next token or condition, whichever comes first.
 function LevelBar.nextLine(level)
 	local part = nextUnlock(level)
-	return part and string.format("Next: %s at level %d", part.name, part.min_level) or level < LEVEL_CAP and "Next: 1 upgrade token" or "Everything unlocked!"
+	local words, at = Upgrades.nextAt(level)
+	if part and part.min_level <= (at or math.huge) then words, at = part.name, part.min_level end
+	return words and string.format("Next: %s at level %d", words, at) or "Everything unlocked!"
 end
 
 -- rankGoal: the last line names the next rank ("Next rank: Glider in 3 levels", the report card) instead of the next unlock.

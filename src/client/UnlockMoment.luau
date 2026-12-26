@@ -1,5 +1,5 @@
 -- The unlock moment (docs/plan/UNLOCK-PLAN.md, Alan 2026-11-11). Leveling up in a match drops a small board from the top with what you
--- got (MatchNotices.unlock, Alan 2026-12-23: an upgrade token every level, 2026-12-25), and the small taped note with confetti at a new rank. A new free
+-- got (MatchNotices.unlock, Alan 2026-12-23: or, with nothing new, the taped note with what comes next), and the small taped note with confetti at a new rank. A new free
 -- weapon can be put on the next time you are down (Unlock.prize: the hangar's workbench, FirstVisit.bench). Opening the Menu with unlocks waiting plays the backpack: drag its zipper (right
 -- to left), the things you unlocked pop out, each turning in 3D with Use it / Put it on / See it and Later. What's been opened
 -- is saved (profile.unlocksSeen, schema 8), so unopened unlocks pile up until the Menu is opened.
@@ -75,8 +75,8 @@ function Unlock.nextWeapon()
 	return nil
 end
 
--- Everything unlocked above level `from` up to `to`: the upgrade tokens those levels bring (one each), then free things (the
--- presets too), then by level and price. From 0 it is the whole list, without tokens (the shop, the fold cam).
+-- Everything unlocked above level `from` up to `to`: the upgrade tokens those levels bring, a condition they open (Crisp, Mint), then free things (the
+-- presets too), then by level and price. From 0 it is the whole list, without these (the shop, the fold cam).
 function Unlock.items(from, to)
 	local list = {}
 	local function add(part, kind)
@@ -94,10 +94,20 @@ function Unlock.items(from, to)
 		if (a.part.paper_price or 0) ~= (b.part.paper_price or 0) then return (a.part.paper_price or 0) < (b.part.paper_price or 0) end
 		return a.part.name < b.part.name
 	end)
-	local n = from > 0 and to - from or 0
+	local at = from > 0 and from or math.huge
+	while true do
+		local words, level, opens = Upgrades.nextAt(at)
+		if not level or level > to then break end
+		if opens then
+			table.insert(list, 1, { kind = "wings", free = true, conditions = "00" .. opens .. "0", part = { id = "wings_0", min_level = level, name = words,
+				description = string.format("Any %s part can now be made %s.", Upgrades.CONDITIONS[opens], Upgrades.CONDITIONS[opens + 1]) } })
+		end
+		at = level
+	end
+	local n = from > 0 and Upgrades.earned(to) - Upgrades.earned(from) or 0
 	if n > 0 then
 		table.insert(list, 1, { kind = "token", free = true, part = { id = "token", min_level = to, name = n == 1 and "1 Upgrade Token" or n .. " Upgrade Tokens",
-			description = n == 1 and "Use it to make any part better." or "Use them to make any part better." } })
+			description = "Skips the Paper and the level." } })
 	end
 	return list
 end
@@ -388,8 +398,8 @@ function Unlock.start(api)
 		if token then drawSteps() end
 		for _, thing in steps:GetChildren() do thing.Visible = token end
 		desc.Position, desc.Size = UDim2.fromOffset(desc.Position.X.Offset, token and 700 or 712), UDim2.fromOffset(560, token and 46 or 108)
-		status.Text = token and "" or item.free and "Now in your Hangar" or "Now available for purchase in the Hangar"
-		card.Action.Label.Text = token and "Use it" or item.free and "Put it on" or "See it"
+		status.Text = token and "" or item.conditions and "Open in your Hangar" or item.free and "Now in your Hangar" or "Now available for purchase in the Hangar"
+		card.Action.Label.Text = token and "Use it" or item.free and not item.conditions and "Put it on" or "See it"
 		card.Back.Visible, card.Next.Visible = #items > 1, #items > 1
 		dots:ClearAllChildren()
 		counter.Text = #items > 8 and (index .. " of " .. #items) or ""
@@ -630,11 +640,11 @@ function Unlock.start(api)
 	local bits = { image(inner, "Bit1", Assets.ingame.tapeLabel, 40, 14, 80, 22, 35), image(inner, "Bit2", Assets.ingame.tapeLabel, 318, 8, 80, 22, -30) }
 	local line1 = PaperUI.loud(words(inner, "Line1", "", 30, 103, 580, 44, 40))
 	local line2 = words(inner, "Line2", "", 30, 147, 580, 36, 32)
-	noteTitle.Text, line2.Text = "RANK UP!", "And you got an upgrade token."
 	line1.TextXAlignment, line2.TextXAlignment = Enum.TextXAlignment.Center, Enum.TextXAlignment.Center
 	PaperUI.fitWords(line1, 570); PaperUI.fitWords(line2, 570)
 	cardTop.ZIndex, cardBottom.ZIndex, noteTape.ZIndex, noteTitle.ZIndex, bits[1].ZIndex, bits[2].ZIndex = 1, 1, 2, 3, 4, 4
-	-- Every fifth level the note is a rank-up (shared/Ranks): the new badge stuck on the card's top right.
+	-- Every fifth level the note is a rank-up (shared/Ranks): the new badge stuck on the card's top right. A level with nothing new
+	-- gets the plain note: its number and what comes next.
 	local noteBadge = Ranks.badge(1, 0)
 	noteBadge.Position, noteBadge.Size, noteBadge.Rotation, noteBadge.ZIndex = UDim2.fromOffset(440, 12), UDim2.fromOffset(92, 92), 6, 4
 	noteBadge.Parent = inner
@@ -680,9 +690,13 @@ function Unlock.start(api)
 		end
 	end
 
-	local function levelNote(newLevel)
-		Ranks.set(noteBadge, newLevel, player:GetAttribute("Prestige"))
-		line1.Text = "Level " .. newLevel .. ": you're a " .. Ranks.name(newLevel) .. " now!"
+	local function levelNote(newLevel, unlocked)
+		local rankUp = Ranks.isRankUp(newLevel)
+		noteBadge.Visible = rankUp
+		noteTitle.Text = rankUp and "RANK UP!" or "LEVEL UP!"
+		if rankUp then Ranks.set(noteBadge, newLevel, player:GetAttribute("Prestige")) end
+		line1.Text = rankUp and "Level " .. newLevel .. ": you're a " .. Ranks.name(newLevel) .. " now!" or "You're level " .. newLevel .. "!"
+		line2.Text = unlocked[1] and unlocked[1].kind == "token" and "And you got an upgrade token." or require(script.Parent.LevelBar).nextLine(newLevel)
 		noteAt, popped = os.clock(), false
 		noteGui.Enabled = true
 		Audio.play("ding")
@@ -722,9 +736,10 @@ function Unlock.start(api)
 	local function tell(newLevel, unlocked)
 		local First = require(script.Parent.FirstVisit)
 		if First.firstMatch or First.after then return end
-		local token, new, rankUp = unlocked[1], unlocked[2], Ranks.isRankUp(newLevel)
-		if new or not rankUp then MatchNotices.unlock(newLevel, new or token, view, token.part.name) end
-		if rankUp then levelNote(newLevel) end -- (it says the token too)
+		local token = unlocked[1] and unlocked[1].kind == "token" and unlocked[1] or nil
+		local new, rankUp = unlocked[token and 2 or 1], Ranks.isRankUp(newLevel)
+		if new or token and not rankUp then MatchNotices.unlock(newLevel, new or token, view, token and token.part.name) end
+		if rankUp or not (new or token) then levelNote(newLevel, unlocked) end -- (it says the token too)
 	end
 	Root:WaitForChild("CombatEvents").OnClientEvent:Connect(function(events)
 		for _, event in events do

@@ -35,11 +35,12 @@ function Service:refit(player)
  local desk=p.model:GetAttribute("State")=="DESK"
  if not p.serviceBusy and (p.pin or desk) then self.flight:refold(p,p.loadout,not p.pin) end
 end
-function Service:upgrade(player,part,way)
- self:enqueue(player,{kind="upgradePart",part=part,way=way},function(ok,result)
+function Service:upgrade(player,part,way,how)
+ self:enqueue(player,{kind="upgradePart",part=part,way=way,how=how},function(ok,result)
   if ok then self:refit(player) end
   self:message(player,ok and self.catalog:get(part).name.." is "..Upgrades.CONDITIONS[result.count+1].." now."
-   or result=="part_mint" and "That part is Mint already." or result=="no_token" and "No tokens left. You get one every level."
+   or result=="part_mint" and "That part is Mint already." or result=="no_token" and "No tokens left."
+   or result=="insufficient_paper" and "You need more Paper." or result=="level_locked" and "Reach the required level first, or use a token."
    or "That upgrade could not be saved. Try again shortly.")
  end)
 end
@@ -47,7 +48,7 @@ end
 function Service:useWanted(player)
  local want=self.wanted[player];self.wanted[player]=nil
  local profile=want and self.profiles:view(player)
- if profile and not Upgrades.refuses(profile,self.catalog,Economy.levelForXP(profile.xpMilli),want.part,want.way) then self:upgrade(player,want.part,want.way)
+ if profile and not Upgrades.refuses(profile,self.catalog,Economy.levelForXP(profile.xpMilli),want.part,want.way,"token") then self:upgrade(player,want.part,want.way,"token")
  else self:message(player,"Your upgrade token is here.") end
 end
 -- Roblox's box for a token or an Unfold. Until the products are on Roblox, a practice buy in Studio.
@@ -340,19 +341,20 @@ function Service:handle(player,action,value)
   end)
  elseif action=="upgradePart" or action=="buyUpgrade" then
   if type(value)~="table" or type(value.part)~="string" then return end
-  local why=Upgrades.refuses(profile,self.catalog,Economy.levelForXP(profile.xpMilli),value.part,value.way)
+  local how=action=="upgradePart" and value.how=="paper" and "paper" or "token"
+  local why=Upgrades.refuses(profile,self.catalog,Economy.levelForXP(profile.xpMilli),value.part,value.way,how)
   if why=="unknown_part" or why=="invalid_upgrade" then return end
   if action=="buyUpgrade" and why=="no_token" then
    self.wanted[player]={part=value.part,way=value.way}
    self:buyUpgrade(player,"upgrade_token",function(ok) if ok then self:useWanted(player) end end)
-  else self:upgrade(player,value.part,value.way) end
+  else self:upgrade(player,value.part,value.way,how) end
  elseif action=="unfold" then
   -- Every upgrade back (Alan 2026-12-25): in the Hangar, never in a match. value "robux": Roblox's box instead of Paper.
   local p=self.flight.pilots[player]
   if p and not p.pin then self:message(player,"Unfold in the Hangar, between matches.");return end
   local function done(ok,result)
    if ok then self:refit(player) end
-   self:message(player,ok and "Every part is Crumpled again. Your tokens are back." or result=="insufficient_paper" and "You need more Paper."
+   self:message(player,ok and "Every part is Crumpled again. You got it all back." or result=="insufficient_paper" and "You need more Paper."
     or result=="nothing_used" and "No upgrades to take back." or "That didn't work. Try again shortly.")
   end
   if value=="robux" then self:buyUpgrade(player,"unfold",done) else self:enqueue(player,{kind="unfold"},done) end

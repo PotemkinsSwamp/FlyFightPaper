@@ -175,8 +175,11 @@
     "bot_start_max": 19
   },
   "part_upgrades": {
-    "_comment": "docs/plan/PART-UPGRADES-PLAN.md (Alan 2026-12-25): one free upgrade token a level; the first Unfold is free, the next 500 Paper, then 500 more each time up to the most.",
+    "_comment": "docs/plan/PART-UPGRADES-PLAN.md (Alan 2026-12-26): an upgrade costs paper, and its condition opens at a level (levels: Creased, Crisp, Mint); a token skips both, and comes free only at token_levels. The first Unfold is free, the next 500 Paper, then 500 more each time up to the most.",
     "per_part": 3,
+    "paper": 1000,
+    "levels": [1, 15, 30],
+    "token_levels": [10, 20, 30, 40, 50],
     "unfold_paper_step": 500,
     "unfold_paper_max": 5000
   },

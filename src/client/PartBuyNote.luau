@@ -116,24 +116,32 @@ function PartBuyNote.short(part, have, getPaper, buy)
 	shown()
 end
 
--- No token left for the upgrade you picked: one for Robux, used on it at once. adds: "+3 Speed"; to: the condition it reaches.
-function PartBuyNote.token(name, way, adds, to, price, buy)
-	local warnY = TOP + 2 * (SLIP + GAP) - GAP + 26
+-- An upgrade Paper can't make now (why: its level, or too little Paper): a token skips that. One of yours, or for Robux (price) and used
+-- on it at once. adds: "+3 Speed"; to: the condition it reaches; getPaper(): the shop, when Paper is all that is missing.
+function PartBuyNote.token(name, way, adds, to, why, price, getPaper, go)
+	local warnY = TOP + 3 * (SLIP + GAP) - GAP + 26
 	local buttonY = warnY + 2 * LINE + 18
-	sheetFor(buttonY + 104 + 72, "1 upgrade token")
+	sheetFor(buttonY + 104 + 72, price and "1 upgrade token" or "Use a token?")
 	slip(1, string.format("%s: %s, %s", name, way, adds))
 	slip(2, string.format("It becomes %s.", to))
-	local words = PaperUI.words(note, "Prestige", "You also get one free every level.\nUpgrades start over when you prestige.", SIDE, warnY, W - 2 * SIDE, 2 * LINE, 54)
+	slip(3, why, RED)
+	local words = PaperUI.words(note, "Prestige", "A token skips the level and the Paper.\nUpgrades start over when you prestige.", SIDE, warnY, W - 2 * SIDE, 2 * LINE, 54)
 	words.TextXAlignment, words.TextWrapped = Enum.TextXAlignment.Center, true
-	PaperUI.robuxButton(note, "Buy", 290, buttonY, 480, 104, "Buy", PaperUI.commas(price), 52, function() close(); buy() end)
-	PaperUI.button(note, "Cancel", Assets.mainmenu.strip.red, "Cancel", 810, buttonY, 300, 104, 1, close, 52)
+	local x = getPaper and 690 or 290
+	local function use() close(); go() end
+	if price then PaperUI.robuxButton(note, "Buy", x, buttonY, 480, 104, "Buy", PaperUI.commas(price), 52, use)
+	else PaperUI.button(note, "Use", Assets.mainmenu.strip.green, "Use 1 token", x, buttonY, 480, 104, -1, use, 52) end
+	if getPaper then
+		PaperUI.button(note, "GetPaper", Assets.mainmenu.strip.yellow, "Get Paper", 230, buttonY, 400, 104, -1, function() close(); getPaper() end, 52)
+		PaperUI.button(note, "Close", Assets.mainmenu.boxRed, "X", W - 130, 40, 72, 72, 2, close, 44)
+	else PaperUI.button(note, "Cancel", Assets.mainmenu.strip.red, "Cancel", 810, buttonY, 300, 104, 1, close, 52) end
 	shown()
 end
 
 -- The shop's Upgrade: what the part is now and its choices, one a line (name, what it adds, its button). choices[i] = { text, gain
--- (nil: top speed reached), robux = a price, or token = uses one of yours, or neither: its own free one; go() }.
-function PartBuyNote.upgrade(title, now, choices)
-	local pays = choices[1].robux ~= nil
+-- (nil: top speed reached), paper = its Paper, robux = a price, or token = uses one of yours, or none: its own free one; go() }.
+-- why: what keeps Paper from paying for it.
+function PartBuyNote.upgrade(title, now, choices, why)
 	local warnY = TOP + (1 + #choices) * (SLIP + GAP) + 6
 	sheetFor(warnY + 2 * LINE + 66, title)
 	slip(1, now)
@@ -147,25 +155,27 @@ function PartBuyNote.upgrade(title, now, choices)
 		if not choice.gain then continue end
 		if choice.robux then PaperUI.robuxButton(note, "Buy" .. i, 930, y - 2, 340, 104, "Buy", PaperUI.commas(choice.robux), 52, go)
 		else
-			local button = PaperUI.button(note, "Use" .. i, Assets.mainmenu.strip.green, choice.token and "Use 1 token" or "Free", 930, y - 2, 340, 104, 1, go, 50)
+			local button = PaperUI.button(note, "Use" .. i, Assets.mainmenu.strip[choice.paper and "yellow" or "green"], choice.paper and PaperUI.commas(choice.paper) .. " Paper" or choice.token and "Use 1 token" or "Free", 930, y - 2, 340, 104, 1, go, 50)
 			PaperUI.fitWords(button.Label, 300)
 		end
 	end
-	local words = PaperUI.words(note, "Prestige", (pays and "You also get one free every level.\n" or "You get a token every level.\n") .. "Upgrades start over when you prestige.", SIDE, warnY, W - 2 * SIDE, 2 * LINE, 54)
+	local words = PaperUI.words(note, "Prestige", (why and why .. " A token skips that.\n" or "Unfold gives you everything back.\n") .. "Upgrades start over when you prestige.", SIDE, warnY, W - 2 * SIDE, 2 * LINE, 54)
 	words.TextXAlignment, words.TextWrapped = Enum.TextXAlignment.Center, true
 	PaperUI.button(note, "Close", Assets.mainmenu.boxRed, "X", W - 130, 40, 72, 72, 2, close, 44)
 	shown()
 end
 
--- Unfold: every upgrade taken back (Alan 2026-12-25). back: the tokens you get; paper: its price now (0 = free, the first
--- time); next: the price after it; have: your Paper; go(nil) pays with Paper, go("robux") opens Roblox's box; getPaper(): the shop.
-function PartBuyNote.unfold(back, paper, next, have, robux, go, getPaper)
+-- Unfold: every upgrade taken back (Alan 2026-12-25). back, sheets: the tokens and the Paper you get; paper: its price now (0 = free, the first
+-- time; the Paper that comes back pays for it too); next: the price after it; have: your Paper; go(nil) pays with Paper, go("robux") opens Roblox's box; getPaper(): the shop.
+function PartBuyNote.unfold(back, sheets, paper, next, have, robux, go, getPaper)
+	have += sheets
 	local short = paper > have
 	local third = paper == 0 and string.format("This one is free. The next costs %s Paper.", PaperUI.commas(next)) or short and string.format("You need %s more Paper.", PaperUI.commas(paper - have)) or nil
 	local top = TOP + (third and 3 or 2) * (SLIP + GAP) + 26
 	sheetFor(top + 104 + 72, "Unfold everything?")
 	slip(1, "Every part goes back to Crumpled.")
-	slip(2, string.format("You get %s back.", back == 1 and "1 token" or back .. " tokens"))
+	local tokens, sheetsBack = back == 1 and "1 token" or back .. " tokens", PaperUI.commas(sheets) .. " Paper"
+	slip(2, string.format("You get %s back.", sheets == 0 and tokens or back == 0 and sheetsBack or tokens .. " and " .. sheetsBack))
 	if third then slip(3, third, short and RED or nil) end
 	if paper == 0 then
 		PaperUI.button(note, "Unfold", Assets.mainmenu.strip.green, "Unfold, free", 270, top, 480, 104, -1, function() close(); go(nil) end, 52)

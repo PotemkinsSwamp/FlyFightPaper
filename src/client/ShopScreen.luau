@@ -975,16 +975,16 @@ function ShopScreen.new(playerGui, api)
 	-- Your plane's four parts with what each is now and one press to upgrade it, then guns and boosters (the approved picture,
 	-- .planning/upgrade-screens/2-shop.jpg; docs/plan/PART-UPGRADES-PLAN.md).
 	local function tokens() return Upgrades.tokens(lastProfile, Catalog, me:GetAttribute("Level") or 1) end
+	local function payFor(part) return Upgrades.pay(lastProfile, Catalog, me:GetAttribute("Level") or 1, me:GetAttribute("Paper") or 0, part.id) end
 	local function upgrade(part)
 		local mine, plane, choices = lastProfile, (loadout()), {}
-		local bought = Upgrades.bought(mine.ownership, part)
-		local pay = not bought and tokens() < 1
+		local how, why = payFor(part)
 		for way, name in Upgrades.ways(part) do
-			choices[way] = { text = name, gain = Upgrades.gain(Catalog, plane, mine.upgrades, part.id, way), robux = pay and Prices.robux("upgrade_token") or nil, token = not bought and not pay,
-				go = function() api.action:FireServer(pay and "buyUpgrade" or "upgradePart", { part = part.id, way = way }) end }
+			choices[way] = { text = name, gain = Upgrades.gain(Catalog, plane, mine.upgrades, part.id, way), robux = how == "robux" and Prices.robux("upgrade_token") or nil, token = how == "token", paper = how == "paper" and Upgrades.PAPER or nil,
+				go = function() api.action:FireServer(how == "robux" and "buyUpgrade" or "upgradePart", { part = part.id, way = way, how = how }) end }
 		end
 		local n = Upgrades.count(mine.upgrades, part.id)
-		require(script.Parent.PartBuyNote).upgrade(part.name, string.format("%s now. Next: %s.", Upgrades.CONDITIONS[n + 1], Upgrades.CONDITIONS[n + 2]), choices)
+		require(script.Parent.PartBuyNote).upgrade(part.name, string.format("%s now. Next: %s.", Upgrades.CONDITIONS[n + 1], Upgrades.CONDITIONS[n + 2]), choices, why)
 	end
 	local function badge(parent, x, y, size)
 		local round = Instance.new("Frame")
@@ -1023,8 +1023,10 @@ function ShopScreen.new(playerGui, api)
 				P.say(card.Done, "Words", "Done", 10, 0, w - 150, 66, 38, true)
 				continue
 			end
-			local free = Upgrades.bought(lastProfile.ownership, part)
-			if have > 0 or free then
+			local how = payFor(part)
+			local free = how == "free"
+			if how == "paper" then paperPay(card, "Upgrade", 60, 266, w - 60, 336, Upgrades.PAPER, 40, function() upgrade(part) end)
+			elseif how ~= "robux" then
 				local button = P.button(card, "Upgrade", "green", 60, 266, w - 60, 336, function() upgrade(part) end)
 				if not free then badge(button, 18, 9, 52) end
 				P.say(button, "Words", "Upgrade", free and 12 or 74, 0, w - 132, 70, 38, true)

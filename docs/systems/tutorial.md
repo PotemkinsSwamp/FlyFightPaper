@@ -163,12 +163,12 @@ the desk. On a phone the lesson note turns 560 x 400 at a side. Seen in Studio a
 both shapes); match tips and Range notes not yet seen (an account that has seen them all doesn't get them). Not yet
 seen by Alan.
 **Upgrades in the lessons (FFP Test only, 2026-12-26; [his words](../decisions/2026-12-25-every-part-free-and-upgraded.md)).** A lesson's Hangar has upgrades of its own:
-every part Crumpled and one practice token (`practise` in `Hangar.luau`), so a lesson never spends the player's tokens and works again on a replay; nothing of it reaches the
+every part Crumpled and 1,000 practice Paper (`practise` in `Hangar.luau`), so a lesson never spends the player's own and works again on a replay; nothing of it reaches the
 server, no Robux shows, and the player's own upgrades are back when it ends or is skipped. The Crash Course has one step for it, before the wing swap, because the starter wings are the ones
-with bent looks: "They're Crumpled! Click the green button to smooth them out." The Hangar Tour has three after the wing swap: the token, Stronger or Steadier (or Better), and three upgrades make a
-part Mint, a token every level, Unfold. The Range's own Hangar shows the real token count. Played through on PC and iPhone size.
+with bent looks: "They're Crumpled! Click the green button to smooth them out." The Hangar Tour has four after the wing swap: what 1,000 Paper does, Stronger or Steadier (or Better), the levels that open Crisp and
+Mint, and what a token skips and Unfold gives back. The Range's own Hangar shows the real Paper and tokens. The token version was played through on PC and iPhone size; the Paper one (2026-12-26) not yet.
 
-**The Hangar Tour's Customize steps are on the new board (built 2026-12-24, not published; [pictures](../../.planning/crash-course/hangar-tour-2026-12-24.jpg)).** Thirteen steps (sixteen in FFP Test, with the upgrade steps): the shelf, name and stat sheet as before, then Customize, the Wings tab, tap any wings (one tap puts them on),
+**The Hangar Tour's Customize steps are on the new board (built 2026-12-24, not published; [pictures](../../.planning/crash-course/hangar-tour-2026-12-24.jpg)).** Thirteen steps (seventeen in FFP Test, with the upgrade steps): the shelf, name and stat sheet as before, then Customize, the Wings tab, tap any wings (one tap puts them on),
 the Guns tab, tap a gun spot's ring, tap a gun, the Weight row, Test in Range (it saves by itself, so the Select and Save steps are gone), three targets. Clicked through from Customize to the Range in the hidden copy at PC and phone sizes; the first four steps were skipped and the last one's shooting wasn't played in that run.
 
 **The Hangar Tour's first steps point at the showroom since 2026-12-19 (not yet played):** "This is your Hangar. Your planes hang on the board.", "Click the glowing plane to pick it." (hint: "Click the plane in the bright frame."); the name step lights the easel's name and pencil. The words are Claude's, replacing the cubby ones; Alan's to change.

@@ -26,6 +26,7 @@ local BIRCH, HONEY = rgb(247, 180, 108), rgb(210, 137, 70)
 local WOOD, ROUND = Enum.Material.Wood, Enum.PartType.Cylinder
 local DONE = rgb(70, 206, 62) -- an upgrade made
 local ROBUX = "rbxasset://textures/ui/common/robux@3x.png"
+local PAPER = require(game.ReplicatedStorage:WaitForChild("FlyFightPaper").Shared.UIAssets).shop.iconPaperSmall
 local STAT = {
 	Health = rgb(230, 72, 65), Speed = rgb(52, 139, 224), Climb = rgb(76, 179, 77),
 	Swerve = rgb(46, 186, 196), Lift = rgb(246, 149, 36), Weight = rgb(163, 103, 210),
@@ -416,7 +417,12 @@ local function footer(p, board, data, spots, edge)
 			local body = math.min(aw, phone and 260 or 390)
 			local left = (aw-body)/2 + body*.05
 			local wide = body*.9
-			if a.token then
+			if a.paper then
+				local iw = side*1.5
+				p.image(f, "Paper", PAPER, left+iw*.27, ah*.09, iw*.46, iw*.35, 0)
+				p.text(f, "Price", a.paper, left, ah*.42, iw, ah*.54, ah*.52, ink)
+				left, wide = left+iw+gap, wide-iw-gap
+			elseif a.token then
 				TokenBadge.fill(p.frame(f, "Token", left, (ah-side)/2, side, side))
 				left, wide = left+side+gap, wide-side-gap
 			elseif a.robux then

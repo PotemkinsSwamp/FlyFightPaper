@@ -8,11 +8,12 @@
 
 ## What the player gets
 1. All 24 plane parts from the first minute, Crumpled. Guns and boosters still open by level and cost Paper or Robux.
-2. One upgrade token at the start and one at every level. A token is one upgrade on any part, at any level. No locks.
+2. An upgrade costs 1,000 Paper. Creased is open from the start, Crisp opens at level 15, Mint at level 30.
+   A **token** is one upgrade on any part that skips both the Paper and the level: five free by level 50, more for Robux.
 3. Each upgrade is a choice: **Stronger** (more of what the part is good at) or **Steadier** (less of what it is bad at).
    Classic parts have no weakness, so they have one button, **Better**.
 4. Three upgrades a part: Crumpled, Creased, Crisp, Mint. The part's look changes each time.
-5. **Unfold** takes every upgrade back at once and returns all the tokens.
+5. **Unfold** takes every upgrade back at once and returns the tokens and the Paper.
 
 ## The numbers
 **A plane with no upgrades flies as today's starter plane does.** Every number below is one upgrade, as the Hangar shows it.
@@ -61,29 +62,35 @@ new: thin bodies carry two guns where the others carry three.
 **Top speed:** the game has a speed limit. Where an upgrade would change nothing (197 of 5,184 cases, mostly Racing Fold), its button is
 grey and says "Top speed reached". A token is never taken for nothing.
 
-## Tokens
-- **Free:** as many as your level, so 1 at the start and 50 at level 50. A whole Mint plane is 12: possible at level 12. All parts are 72.
-- **Why one each level is not too fast:** of 1,576 people in our match records 604 ever reached level 2, 124 level 8, 31 level 13.
-  The first ones matter most.
+## Paper, levels and tokens (Alan 2026-12-26; one free token a level was wrong: it left Paper with nothing to buy)
+- **Paper:** 1,000 an upgrade, about three average matches. A whole Mint plane is 12 upgrades, all parts are 72. The plane parts used to
+  cost 94,000 Paper of the game's 167,400; five tokens and 67,000 Paper now make every part Mint.
+- **Levels:** Creased 1, Crisp 15, Mint 30 (`part_upgrades.levels`; the two levels are Claude's pick, Alan's idea). An average player
+  passes level 12 on day 1 and 22 on day 2 or 3 (`tools/pacing.py`).
+- **Free tokens:** one at levels 10, 20, 30, 40 and 50, and nowhere else (`token_levels`).
 - **Bought:** 49 Robux, one at a time, no packs, never for Paper. Bought from the part's own button, after the choice.
+- **What a button asks for:** Paper when the level is open and you have it; else a token if you hold one, after a note that says why and asks;
+  else 49 Robux. A token is never used without that note.
 - The buy note says: "Upgrades start over when you prestige." (Prestige comes in Update 1.)
 
 ## Unfold
 Free the first time, then 500 Paper, 1,000, 1,500, up to 5,000, or 100 Robux each time. A small button on the Customize board, there once
-a token is used; it asks first and says how many tokens come back. Never in a match.
+an upgrade is made; it asks first and says what comes back. Never in a match. Tokens come back as tokens and Paper as Paper: a token skips
+levels, so Paper turned into tokens would be a way round the levels. The Paper that comes back can pay for the Unfold.
 
 ## The screens
 - **Customize:** as in the picture. Quick build (Speed, Health, Handling, All-round) picks the best body, nose, wings and tail from your
   parts in their condition now, keeps your guns when they fit, spends no tokens, and Undo takes it back.
 - **Phones:** four parts to a page, the two green buttons under them, Quick build as one button that opens the four.
 - **Shop, Parts:** your plane's four parts on top, guns and boosters under them.
-- **Level-up:** the backpack holds the token, then any new gun or booster. The small in-match board says "1 upgrade token".
+- **Level-up:** the backpack holds the token or the condition a level opens ("Crisp upgrades"), then any new gun or booster. A level with nothing new
+  drops the taped note: "You're level 17! Next: 1 upgrade token at level 20".
 - **In a match:** at the pit stop on your desk, on the plane you are about to take. Not in the air.
 - **First visit:** nothing new before or during the first match. After it, the token plate in the Hangar moves until the first token is used.
-- **"Next" lines** (level bar, profile card) name the next gun or booster; when none is left, "Next: 1 upgrade token".
+- **"Next" lines** (level bar, profile card) name the next gun, booster, condition or token, whichever comes first.
 
 ## Who has what already
-- **Your level's tokens arrive at once** for everyone who already plays.
+- **The free tokens your level has passed arrive at once** for everyone who already plays.
 - **A part bought with Paper or Robux arrives Mint.** Its three upgrades can be chosen again at an Unfold but never leave that part.
 - **Bought with Robux:** Mint for good, after a prestige too, because we told them it is theirs forever. The save already keeps what each
   Robux buy was for.
@@ -118,8 +125,8 @@ a token is used; it asks first and says how many tokens come back. Never in a ma
   (`bentName` in `PlaneLooks.luau`; checked in Studio both ways). Built, not published. Every other device: 1.5% more triangles, no difference measured on Alan's PC.
 
 ## What we count
-Tokens earned, used (Stronger, Steadier, which part), bought, Unfolds, and what condition every plane in a match had. Watch: how many use
-their first token (nothing to compare with yet), how many play a second match (counted today), and Mint against no upgrades in real fights.
+Upgrades made (with Paper, a token or free; Stronger, Steadier, which part), bought, Unfolds, and what condition every plane in a match had. Watch: how many use
+their first upgrade (nothing to compare with yet), how many play a second match (counted today), and Mint against no upgrades in real fights.
 **Undo or shrink it if** a whole Mint plane wins more than 60 of 100, or fewer new players come back for a second match.
 
 ## Building it, all in FFP Test

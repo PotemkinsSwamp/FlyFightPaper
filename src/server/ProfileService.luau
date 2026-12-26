@@ -523,15 +523,22 @@ function Service:_effect(p,op,boostState,seed,playtimeClaim)
 		if p.ownership[op.catalogID]==true then result={type="PartAlreadyOwned"}
 		else
 			p.ownership[op.catalogID]=true;result={type="PartUnlocked",catalogID=op.catalogID}
-			-- A plane part's receipt from before they were free: Mint, and any tokens on it come back.
-			if Upgrades.bought(p.ownership,self.catalog:get(op.catalogID)) then Upgrades.arrive(p.upgrades,op.catalogID) end
+			-- A plane part's receipt from before they were free: Mint, and any tokens and Paper on it come back.
+			if Upgrades.bought(p.ownership,self.catalog:get(op.catalogID)) then
+				local ways=p.upgrades[op.catalogID]
+				local total=safeAdd(p.paperMilli,(ways and ways[3] or 0)*Upgrades.PAPER*Economy.MILLI)
+				if not total then return nil,"overflow" end
+				p.paperMilli=total;Upgrades.arrive(p.upgrades,op.catalogID)
+			end
 		end
 	elseif op.kind=="upgradePart" then
 		local level=assert(Economy.levelForXP(p.xpMilli))
-		local why=Upgrades.refuses(p,self.catalog,level,op.part,op.way)
+		local why=Upgrades.refuses(p,self.catalog,level,op.part,op.way,op.how)
 		if why then return nil,why end
-		Upgrades.add(p.upgrades,op.part,op.way)
-		result={type="PartUpgraded",part=op.part,way=op.way,count=Upgrades.count(p.upgrades,op.part),tokens=Upgrades.tokens(p,self.catalog,level)}
+		local how=Upgrades.bought(p.ownership,self.catalog:get(op.part)) and "free" or op.how
+		if how=="paper" then p.paperMilli-=Upgrades.PAPER*Economy.MILLI end
+		Upgrades.add(p.upgrades,op.part,op.way,how=="paper")
+		result={type="PartUpgraded",part=op.part,way=op.way,how=how,count=Upgrades.count(p.upgrades,op.part),tokens=Upgrades.tokens(p,self.catalog,level)}
 	elseif op.kind=="upgradeToken" then
 		local total=safeAdd(p.tokensBought,1)
 		if not total then return nil,"overflow" end
@@ -544,10 +551,13 @@ function Service:_effect(p,op,boostState,seed,playtimeClaim)
 			p.unfolds=0;result={type="UnfoldKept"}
 		else
 			local price=op.paid and 0 or Upgrades.unfoldPaper(p.unfolds)*Economy.MILLI
-			if p.paperMilli<price then return nil,"insufficient_paper" end
-			local before=Upgrades.tokens(p,self.catalog,assert(Economy.levelForXP(p.xpMilli)))
-			p.paperMilli-=price;p.upgrades={};p.unfolds+=1
-			result={type="Unfolded",paper=price/Economy.MILLI,back=Upgrades.tokens(p,self.catalog,assert(Economy.levelForXP(p.xpMilli)))-before}
+			-- Tokens come back as tokens and Paper as Paper: a token skips levels, so Paper may never turn into one.
+			local back,sheets=Upgrades.used(p,self.catalog)
+			local total=safeAdd(p.paperMilli,sheets*Upgrades.PAPER*Economy.MILLI)
+			if not total then return nil,"overflow" end
+			if total<price then return nil,"insufficient_paper" end
+			p.paperMilli=total-price;p.upgrades={};p.unfolds+=1
+			result={type="Unfolded",paper=price/Economy.MILLI,back=back,sheets=sheets}
 		end
 	elseif op.kind=="lookUnlock" then applied,err=Looks.grant(v,op.lookID,op.id)
 	elseif op.kind=="lookPurchase" then applied,err=Looks.buyWithPaper(v,op.lookID,op.id)
@@ -1010,7 +1020,7 @@ function Service:apply(account,input,dayOffset)
   for field in pairs(op) do if not fields[field] then return outcome("error","invalid_operation") end end
   if op.kind=="lookUnlock" and Looks.owns(s.profile.Data,op.lookID) then return outcome("error","owned") end -- Studio practice buy
  elseif op.kind=="upgradePart" or op.kind=="upgradeToken" or op.kind=="unfold" then
-  local fields=if op.kind=="upgradePart" then {kind=true,id=true,part=true,way=true} elseif op.kind=="unfold" then {kind=true,id=true,paid=true} else {kind=true,id=true}
+  local fields=if op.kind=="upgradePart" then {kind=true,id=true,part=true,way=true,how=true} elseif op.kind=="unfold" then {kind=true,id=true,paid=true} else {kind=true,id=true}
   for key in pairs(op) do if not fields[key] then return outcome("error","invalid_operation") end end
   if op.paid~=nil and op.paid~=true then return outcome("error","invalid_operation") end
  elseif op.kind=="useBoost" then

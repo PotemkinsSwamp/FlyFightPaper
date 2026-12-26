@@ -365,15 +365,15 @@ local function oneMore(hangar)
 		"One more! Click this empty spot.", function(name) return "Click the " .. name .. " again. You can have two of the same!" end)
 end
 -- One upgrade, seen on the plane (Alan 2026-12-26: "a brief, very brief explanation and maybe showing something"): before the wings are
--- changed, while the starter's are on. The token is the lesson's own (Hangar's `practice`).
+-- changed, while the starter's are on. The Paper is the lesson's own (Hangar's `practice`).
 local function partUp(hangar)
 	return { text = said, page = "customize", linger = 3.6,
 		update = follow(hangar, {
 			{ words = "Now your wings. Click Wings.", at = function() return "Tab_wings" end, done = function(s) return s.slot == "wings" end },
 			{ words = "They're Crumpled! Click the green button to smooth them out.", at = function() return "Action1" end, done = function() return false end },
 		}, function(ctx, s)
-			if s.practice and s.practice.tokens > 0 then return false end
-			ctx.data.words = "Better wings! You get a token every level.\nUse it on any part."
+			if s.practice and s.practice.paper > 0 then return false end
+			ctx.data.words = "Better wings! Upgrades cost Paper.\nYou earn Paper in every match."
 			return true
 		end) }
 end

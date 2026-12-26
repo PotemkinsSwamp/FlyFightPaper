@@ -58,5 +58,12 @@ whatever choice that prioritizes fps". So the look is bent copies of the parts, 
 brief, very brief explanation and maybe showing something". His yes to: three steps in the Hangar Tour, one in the Crash Course, with a practice token that is
 not the player's own. How it works: [tutorial](../systems/tutorial.md).
 
+## Upgrades cost Paper; tokens are rare (Alan, 2026-12-26)
+On finding 12 tokens at level 12: "you should definitely not get a token for every single level. It should cost paper to upgrade your plane. Tokens are something you
+buy for Robux that lets you not use paper. And they're rewards." And: "the tokens skip the paper and the level. But they're only given for rewards for when you level, and
+very sparingly ... Like 5 of them are given. Or you buy them with Robux." Conditions may be locked behind levels (his idea). This replaces "one token a level", "no level
+limits" and "tokens are the only way to upgrade" above; tokens still can't be bought with Paper. The edge case he found (a bought token, then an earned one
+that carries further) is accepted: every token skips the level the same way.
+
 ## Mint without dark lines, and fewer triangles (Alan, 2026-12-26)
 On the picture of the other 20 parts: "they all look good. I just don't like on the mint condition ... there's just a really dark line on the nose and on the fins", and "the toilet roll gunship has way too many triangles". Mint is now shown by shape only, never a drawn line. The aim behind it: "ultimately we want this game to run at 60 frames on a device with a really old processor and 4 gigabytes of RAM", so every model gets looked at for triangles that can go ([what was found](../systems/performance.md)).

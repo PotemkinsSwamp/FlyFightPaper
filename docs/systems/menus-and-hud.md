@@ -85,10 +85,10 @@ swings down, a faint crease after) with confetti that shoots up and tumbles down
 out ("You unlocked 2 new things! See them in the main menu."). The card is the index card with three ruled rows cut out
 (two picture slices, nothing stretched). The main menu plays the backpack (never the in-match menu; after the beta welcome, never under it): drag the zipper (past 80% it opens by itself; a red X closes the shut bag), each thing pops out turning in 3D with Put it on /
 See it and Later. How it works and its numbers: [the unlock plan](../plan/UNLOCK-PLAN.md); saving: [saving](saving.md).
-**With part upgrades** (2026-12-25, in no game yet; [picture and game](../../.planning/part-upgrades/level-up-picture-vs-game.jpg)): every level brings a token, so the backpack's
-first card is the token ("Use it" opens Customize on the first part of your plane that can take it), the board in a match shows the new gun with "and 1
-upgrade token", or the token alone, and the taped card is only for a new rank. "Next:" on the level bar and profile card is `LevelBar.nextLine`: the next gun
-or booster, then "1 upgrade token".
+**With part upgrades** (2026-12-25, in no game yet; [picture and game](../../.planning/part-upgrades/level-up-picture-vs-game.jpg)): levels 10, 20, 30, 40 and 50 bring a token, so the backpack's
+first card is then the token ("Use it" opens Customize on the first part of your plane that can take it), the board in a match shows the new gun with "and 1
+upgrade token", or the token alone. Levels 15 and 30 show the condition they open (Crisp, Mint). The taped card is for a new rank, and for a level with nothing new (its last line is what comes next). "Next:" on the level bar and profile card is `LevelBar.nextLine`: the next gun,
+booster, condition or token, whichever comes first.
 Back/next are ink chevrons (Path2D: their points are shares of the box, they ignore UIScale); the zipper sound is one 1.3 s
 nylon zip (no loop): moving the pull either way earns a little of it (2 s per whole pull, 0.3 s banked at most), so it
 pauses when you stop, carries on when you go on, plays back and forth, starts over at its end and plays out when the bag

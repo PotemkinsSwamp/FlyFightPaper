@@ -30,11 +30,6 @@ local UNDO_MAX = 30
 local player = Players.LocalPlayer
 
 local function isLook(tab) return tab == "skin" or tab == "trail" end
--- Your real level counts your tokens (the Dev menu's "every part" opens guns, not tokens): the server counts the same.
-local function tokensOf(ctx)
-	if ctx.state.practice then return ctx.state.practice.tokens end -- (a lesson's own: Hangar)
-	return Upgrades.tokens(ctx.profile, ctx.catalog, player:GetAttribute("Level") or 1)
-end
 local function owned(ctx, id) return ctx.profile.looks ~= nil and ctx.profile.looks.owned[id] == true end
 -- A Secret skin you don't own shows nothing of itself: no name, a crayon drawing for its picture, its goals to do.
 local function hidden(ctx, item) return item.tier == "secret" and not owned(ctx, item.id) end
@@ -165,12 +160,14 @@ end
 function Parts.toUpgrade(ctx)
 	Parts.turnTo(ctx, Upgrades.first(ctx.builder.candidate, ctx.profile.upgrades))
 end
-function Parts.tokens(ctx) return tokensOf(ctx), Upgrades.used(ctx.profile, ctx.catalog) end
--- Every upgrade back: asked first, with what it costs and how many tokens come back.
+-- Your tokens, then the upgrades tokens made and the ones Paper made. Your real level counts (the Dev menu's "every part" opens
+-- guns, not tokens): the server counts the same.
+function Parts.tokens(ctx) return Upgrades.tokens(ctx.profile, ctx.catalog, player:GetAttribute("Level") or 1), Upgrades.used(ctx.profile, ctx.catalog) end
+-- Every upgrade back: asked first, with what it costs and what comes back.
 function Parts.unfold(ctx)
 	if ctx.state.practice then return end
-	local _, used = Parts.tokens(ctx)
-	PartBuyNote.unfold(used, Upgrades.unfoldPaper(ctx.profile.unfolds), Upgrades.unfoldPaper(ctx.profile.unfolds + 1), player:GetAttribute("Paper") or 0, Prices.robux("unfold"), function(how)
+	local _, used, sheets = Parts.tokens(ctx)
+	PartBuyNote.unfold(used, sheets * Upgrades.PAPER, Upgrades.unfoldPaper(ctx.profile.unfolds), Upgrades.unfoldPaper(ctx.profile.unfolds + 1), player:GetAttribute("Paper") or 0, Prices.robux("unfold"), function(how)
 		drop(ctx)
 		ctx.api.action:FireServer("unfold", how)
 	end, function() if ctx.api.shop then ctx.api.shop() end end)
@@ -308,38 +305,43 @@ local function upgradeFoot(ctx, tab)
 	local small = tab == "body" and spotWords(part) .. " Carries " .. part.capacity .. "." or part.description
 	local n = Upgrades.count(mine.upgrades, part.id)
 	if n >= Upgrades.PER_PART then return { text = part.name, small = small }, { { text = "Mint", gain = "Fully upgraded", tone = "grey" } }, {} end -- (a plate where the buttons were: the cards stay put)
-	local bought, tokens = Upgrades.bought(mine.ownership, part), tokensOf(ctx)
 	local to = Upgrades.CONDITIONS[n + 2]
-	local pay = not bought and tokens < 1
-	local done = pay and state.practice ~= nil -- (a lesson: the practice token is used, and nothing is for sale)
-	if bought then small = "You bought this part, so its upgrades are free."
-	elseif pay then small = done and "You get a token every level." or "No tokens left. You get one every level." end
+	local how, why, short
+	if state.practice then how = state.practice.paper >= Upgrades.PAPER and "paper" or nil -- (a lesson: its own Paper, and nothing is for sale)
+	else how, why, short = Upgrades.pay(mine, ctx.catalog, player:GetAttribute("Level") or 1, player:GetAttribute("Paper") or 0, part.id) end
+	if how == "free" then small = "You bought this part, so its upgrades are free."
+	elseif why then small = why .. " A token skips that."
+	elseif not how then small = "You earn Paper in every match." end
 	local actions, acts = {}, {}
 	for way, name in Upgrades.ways(part) do
 		local adds = Upgrades.gain(ctx.catalog, ctx.draft, mine.upgrades, part.id, way)
 		if not adds then actions[way] = { text = name, gain = "Top speed reached", tone = "grey" }; continue end
-		if done then actions[way] = { text = name, gain = adds, tone = "grey" }; continue end
+		if not how then actions[way] = { text = name, gain = adds, tone = "grey" }; continue end
 		local price = Prices.robux("upgrade_token")
-		actions[way] = { text = name, gain = adds, tone = "green", token = not bought and not pay, robux = pay and price or nil }
+		actions[way] = { text = name, gain = adds, tone = "green", paper = how == "paper" and commas(Upgrades.PAPER) or nil, token = how == "token", robux = how == "robux" and price or nil }
 		local function send(action)
 			drop(ctx)
 			state.before, state.upgradesBefore = ctx.clone(ctx.draft), table.clone(mine.upgrades)
 			if state.practice then
 				Upgrades.add(mine.upgrades, part.id, way)
-				state.practice.tokens -= 1
+				state.practice.paper -= Upgrades.PAPER
 				ctx.render()
 				return
 			end
-			ctx.api.action:FireServer(action, { part = part.id, way = way })
+			ctx.api.action:FireServer(action, { part = part.id, way = way, how = how })
 		end
 		acts[way] = function()
-			-- One press, one token: the next waits for the server's answer to this one, and a fast second tap does nothing
+			-- One press, one upgrade: the next waits for the server's answer to this one, and a fast second tap does nothing
 			-- (it opened the Robux note the moment the last token was used, seen in Play 2026-12-25).
 			local sent = state.upgrading
 			if sent and os.clock() - sent.at < (sent.part == part.id and sent.n == n and 3 or 1) then return end
-			if pay then PartBuyNote.token(part.name, name, adds, to, price, function() send("buyUpgrade") end); return end
-			state.upgrading = { part = part.id, n = n, at = os.clock() }
-			send("upgradePart")
+			-- Paper goes at once; a token, rare, is asked about first.
+			local function go()
+				if how ~= "robux" then state.upgrading = { part = part.id, n = n, at = os.clock() } end
+				send(how == "robux" and "buyUpgrade" or "upgradePart")
+			end
+			if not why then go(); return end
+			PartBuyNote.token(part.name, name, adds, to, why, how == "robux" and price or nil, short and ctx.api.shop or nil, go)
 		end
 	end
 	return { text = part.name .. ": next is " .. to, small = small }, actions, acts

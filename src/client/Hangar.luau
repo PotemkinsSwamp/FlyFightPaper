@@ -765,7 +765,9 @@ function Hangar.new(playerGui, api)
 		local stand, edge = stage.middle()
 		local flyW = range and 340 or 250
 		local flyX = math.min((stand - content.AbsolutePosition.X) / fit + 6, (edge - content.AbsolutePosition.X) / fit - flyW - 16) -- (from the sheet itself: a phone's notch had it over the <- arrow)
-		if not range then
+		local ranging = range and Root:GetAttribute("TutorialLesson") == "range" -- (the Range itself: your real upgrades work there)
+		local paperShown = not range or state.practice ~= nil or ranging
+		if paperShown then
 			local holder, new = ui.instance(content, "PaperCount", "Frame")
 			if new then
 				holder.BackgroundTransparency = 1
@@ -773,20 +775,19 @@ function Hangar.new(playerGui, api)
 				setPaper[holder] = ProfileCard.paperSquare(holder, holder.Size.X.Offset)
 			end
 			holder.Position = UDim2.fromOffset(phone and left + 40 or 352, phone and 150 or 24)
-			setPaper[holder](player:GetAttribute("Paper") or profile.paper or 0)
+			setPaper[holder](state.practice and state.practice.paper or player:GetAttribute("Paper") or profile.paper or 0)
 		end
 		local function strip(name, paper, label, x, y, w, h, turn, act, size)
 			local got = button(content, name, "", label, x, y, w, h, turn, act, size)
 			TornPaper.dress(got, paper, turn > 0 and 1 or 0)
 			return got
 		end
-		-- Your tokens beside it, and Unfold once one is used. Not on the Presets board (nothing to upgrade there); in a lesson the practice one.
+		-- Your tokens beside it, and Unfold once one is used. Not on the Presets board (nothing to upgrade there), nor in a lesson (its Paper is enough).
 		local upgrading = not classes and not Root:GetAttribute("TutorialOpen")
 		local plateW = 130 * ProfileCard.PAPER_SHAPE
-		if upgrading or state.practice or range and Root:GetAttribute("TutorialLesson") == "range" then -- (the Range itself: your real tokens work there)
-			local tokens, used = Parts.tokens(ctx)
-			local x, y = phone and left + 40 or 352, phone and 150 or 24
-			if not range then x += plateW + 44 end
+		if upgrading or ranging then
+			local tokens, used, sheets = Parts.tokens(ctx)
+			local x, y = (phone and left + 40 or 352) + plateW + 44, phone and 150 or 24
 			local holder, new = ui.instance(content, "TokenCount", "TextButton")
 			if new then
 				holder.BackgroundTransparency, holder.Text, holder.AutoButtonColor = 1, "", false
@@ -796,8 +797,8 @@ function Hangar.new(playerGui, api)
 			end
 			holder.Position = UDim2.fromOffset(x + plateW / 2, y + 65)
 			setPaper[holder](tokens)
-			beckon(holder, not state.practice and used == 0 and tokens > 0 and (profile.statistics and profile.statistics.matches or 0) > 0)
-			if used > 0 and not atDesk() then
+			beckon(holder, used == 0 and tokens > 0 and (profile.statistics and profile.statistics.matches or 0) > 0)
+			if used + sheets > 0 and not atDesk() then
 				strip("Unfold", "cream", "Unfold", x + plateW / 2 - 110, y + 142, 220, phone and 122 or 74, 2, function() Parts.unfold(ctx) end, phone and 60 or 46)
 			end
 		end
@@ -844,12 +845,12 @@ function Hangar.new(playerGui, api)
 
 	-- The screen's name for telemetry (Report): the Range's hangar is practice, not a shop.
 	local function screenName() return state.range and "range" or state.page == "customize" and "customize" or "hangar" end
-	-- A lesson's Hangar (the Hangar Tour, the Crash Course) has upgrades of its own: every part Crumpled and one practice token
+	-- A lesson's Hangar (the Hangar Tour, the Crash Course) has upgrades of its own: every part Crumpled and Paper for one upgrade
 	-- (Alan 2026-12-26), so a lesson never spends yours and works again on a replay. Nothing of it is sent to the server.
 	local real, worn -- the profile as it came; the Range plane wearing the practice upgrades
 	local function practise()
 		local on = state.range and real ~= nil and Root:GetAttribute("TutorialOpen") == true and Root:GetAttribute("TutorialLesson") ~= "range"
-		if on ~= (state.practice ~= nil) then state.practice, state.made = on and { upgrades = {}, tokens = 1 } or nil, nil end
+		if on ~= (state.practice ~= nil) then state.practice, state.made = on and { upgrades = {}, paper = Upgrades.PAPER } or nil, nil end
 		profile = real
 		if on then
 			profile = table.clone(real)
