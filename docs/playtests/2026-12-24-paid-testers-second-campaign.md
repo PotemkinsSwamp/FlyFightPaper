@@ -71,6 +71,8 @@ From the match records since the game went public, a visit's first match to its 
 - **Started while no campaign ran: 6 of 627 visits, really somewhere from 6 to about 17 (1 to 3%).** Four of the six flew 11 to 17 minutes; the other two mostly stood still.
 - **Earnaldo's count holds (checked the same day).** Its second campaign's 193 answers, set beside our records half hour by half hour: at every moment we saw at least as many people playing as it had testers (85 hours of theirs inside 146 of ours). My count splits people: each server gives a new code, and a lesson or a long menu stop between two matches (over 5 minutes) starts a "new" visit. With 15 minutes allowed, 169 of the 200 are found and the 6 become 17.
 - **The same 627:** 334 (53%) stayed 2 minutes, 124 (20%) 5, 46 (7%) 10, 14 (2%) 15. The middle visit lasted about 2 minutes.
+- **Where a long visit's time went (118 visits during the second campaign, 24.5 minutes on average):** flying 11.7, the break between matches 4.5 (exactly 60 seconds each: winners 27, vote 30, countdown 3), at the desk 4.0, changing server 2.9 (loading, the menu and lessons together; can't be split), down 0.9, taking off 0.6.
+- **Loading itself is short:** in the newest 18 loads on record (2026-12-26 evening, version 2509) the menu was there after 0.8 seconds in the middle case and 7.7 at worst, the town after 2 and 29. Roblox's own joining screen before that isn't counted.
 
 ### Is it the language? (Alan's question, 2026-12-26)
 - **About a third of the second campaign's testers wrote in another language:** 72 of 193 (a few of those are English with the spelling mended).
