@@ -280,10 +280,17 @@ local function drop(part, piece, bite, velocity)
 		spin = Vector3.new(math.random() - 0.5, math.random() - 0.5, math.random() - 0.5) * 9 })
 end
 
--- The big skin over a plane's paper, if it wears one (its own pieces are "Skin-<name>"; the paper hides).
+-- The big skin over a plane's paper, if it wears one and all its pieces are on (its own pieces are "Skin-<name>"; the paper hides). Not while
+-- they still go on, or the last skin's are still there: what is read then is kept for that skin, and it would never tear again.
 local function hullOf(plane, look)
 	local id = plane:GetAttribute("Skin")
-	return id and Shapes[id] and look:FindFirstChildWhichIsA("MeshPart") and (look:FindFirstChild("Skin-body") or look:FindFirstChild("Skin-whole")) and id or nil
+	if not (id and Shapes[id]) then return nil end
+	for name in Shapes[id].pieces do
+		if not Hull.tears(id, name) then continue end
+		local part = look:FindFirstChild("Skin-" .. name)
+		if not part or part:GetAttribute("SkinPiece") ~= id then return nil end
+	end
+	return id
 end
 -- The part's place in the plane when it can tear: its slot, its piece's name.
 local function placeOf(state, part)

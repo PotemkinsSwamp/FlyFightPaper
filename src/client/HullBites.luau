@@ -21,10 +21,11 @@ function Hull.tears(id, name)
 	return shape and shape.pieces[name] ~= nil and name ~= shape.hitPiece and not name:match("^stone") and name ~= "flames"
 end
 
-local function open(content) return assert(AssetService:CreateEditableMeshAsync(content, { FixedSize = false }), "no editable mesh memory") end
+-- (`fixed`: only to read it. It takes the room of its own faces; one that can change takes a whole share, and a client has about eight: the Mech's 13 pieces never fitted)
+local function open(content, fixed) return assert(AssetService:CreateEditableMeshAsync(content, { FixedSize = fixed == true }), "no editable mesh memory") end
 
 local function read(shape, name, part)
-	local box, mesh = shape.pieces[name], open(part.MeshContent)
+	local box, mesh = shape.pieces[name], open(part.MeshContent, true)
 	local got = { mesh = part.MeshId, content = part.MeshContent, near = {}, triangles = {}, p = {}, at = {}, a = {}, b = {} } -- (at: on the drawing, with its height)
 	got.v = mesh:BatchGetFaceAttributes(Enum.MeshAttribute.Vertex, mesh:GetFaces())
 	local low, high = Vector3.one * math.huge, -Vector3.one * math.huge
@@ -143,8 +144,8 @@ function Hull.load(id, parts)
 	end)
 	for _, mesh in open_ do mesh:Destroy() end
 	if not ok then warn("HullBites " .. id .. ": " .. tostring(result)) end
-	loaded[id] = ok and result or { book = {}, pieces = {} }
-	return loaded[id]
+	loaded[id] = ok and result or nil -- (the room for shapes was full: this plane flies whole, and the next one tries again)
+	return loaded[id] or { book = {}, pieces = {} }
 end
 
 -- The book for one plane: without the spots its guns hang from, or a gun would be left in the air.

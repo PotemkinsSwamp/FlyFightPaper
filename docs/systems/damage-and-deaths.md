@@ -105,7 +105,7 @@ to human figures. Respawn delay starts at four seconds (a player watching the [f
 | `tests/unit/HitShapes.spec.luau` | Plane hits: starting inside, hitting from outside, missing above. The Propeller Booster on all six bodies: at its measured spot, resting at 45 degrees, strap in the plane's colours, seven hit shapes (no spare band). The Balloon Booster on all six bodies: seven pieces fitted (no limp balloon), its planned size on the starter, strap in the plane's colours, six hit shapes (shots pass the balloon) |
 | `src/client/PlaneRams.luau` | Plane into plane on the player's own screen, against bots, while `ScreenRams` is on: finds the touch, crumples at once, tells the server |
 | `src/client/PaperBites.luau` | The bites: watches every plane's health, cuts its pieces, lets the scraps fall |
-| `src/client/HullBites.luau` | The same for the 16 big skins: where each can lose a piece, and the cut of only the faces a bite touches |
+| `src/client/HullBites.luau` | The same for the 16 big skins: where each can lose a piece, and the cut of only the faces a bite touches. It reads a skin's pieces as fixed-size shapes and only once all of them are on (2026-12-26: before, the Mech never tore, and a skin changed at the desk could stop tearing for the rest of the visit) |
 | `src/shared/PaperCut.luau` | The cutting sums (`tests/unit/PaperCut.spec.luau`) |
 | `src/client/PlaneDeaths.luau` | Paper ball and shred death visuals; the Noob Blade's rider breaks into his six pieces, which fall as the ball does ([plan](../plan/BETA-TESTER-REWARD-PLAN.md)) |
 

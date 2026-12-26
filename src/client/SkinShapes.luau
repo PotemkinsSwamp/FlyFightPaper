@@ -156,7 +156,7 @@ function SkinShapes.wear(model, id)
 		else
 			part.Size = at[2]
 		end
-		part:SetAttribute("SkinPiece", true)
+		part:SetAttribute("SkinPiece", id) -- (whose piece it is: PaperBites)
 		local surface = look
 		if shape.floatPictures and (name=="flames" or name:match("^stone")) then surface=looks[id].Floating end
 		if surface then surface:Clone().Parent = part end
