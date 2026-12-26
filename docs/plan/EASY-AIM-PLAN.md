@@ -97,7 +97,7 @@ end the complaints about controls. Not built.
 | Stops just outside, you do the last bit | Yes: 3.5 degrees off for a new player, 6 for a good one; shots land inside 3 | Nothing |
 | Break away to another plane | A hard push away held a quarter second | Teach it |
 | Auto-fire | Off; shoots only the FIRE weapon | On unless switched off; a note says where the switch is |
-| Two weapons | Tapping 2 moves the lock to its blue diamond, but Auto-fire goes on shooting only FIRE's | *Claude's rule, waits for his yes:* it shoots the weapon the lock is on. Tap 2 to change, tap FIRE to change back. The Guided Eraser stays a tap: it has its own lock-on |
+| Two weapons | Tapping 2 moves the lock to its blue diamond, but Auto-fire goes on shooting only FIRE's | Each weapon shoots when its own shots land; the lock moves when you steer it to the other mark ([Alan's rule](../decisions/2026-12-26-auto-fire-always-on-shoots-what-lands.md)) |
 | Crash Course on touch screens | One target, one weapon at a time in the air | Breaking away to a second plane, and 2 |
 
 - **Two weapons is rare at first:** 849 of 877 planes in first matches since 2026-12-25 carried one kind.
