@@ -198,6 +198,29 @@ in. After Skip: the training
 range, the plane pieces, then the town's pictures. Each file is its own request, many side by side (a list is fetched
 one file after another, slow on a phone); see lessons. The rest is the [load plan](../plan/LOAD-PLAN.md).
 
+**Triangles that can go (2026-12-26, measured in Studio's Edit and Blender; nothing changed in the game yet).**
+- **A plane hidden under a skin is not drawn.** 20 copies of the Dragon added exactly 159,280 triangles; hidden the way `SkinShapes` hides the plane's own parts they added 0, and no draw calls. They still exist as pieces the game carries along; that cost was not measured.
+- **Whole-shape skins.** "No change" drops only triangles buried inside the model and joins flat ones; "within a pixel" also joins corners while the shape stays within 0.2% of its length. Both are estimates from the source models: painted seams, folding wings and opening parts will hold some back, and each needs its own before-and-after picture.
+
+| Skin | Today | No change | Within a pixel |
+|---|---:|---:|---:|
+| Dragon | 7,964 | 5,890 | 1,870 |
+| Phantom (body) | 6,000 | 5,000 | 2,070 |
+| UFO | 3,998 | 2,630 | 1,370 |
+| Crystal Jet | 3,980 | 2,170 | 1,330 |
+| Mech | 3,724 | 2,230 | 1,880 |
+| Pixel Invader | 3,588 | 690 | 610 |
+| Rocket | 3,442 | 2,670 | 930 |
+| Hot Rod | 3,330 | 2,180 | 930 |
+| Pirate | 3,126 | 2,290 | 1,720 |
+| Shark Jet | 2,186 | 1,460 | 400 |
+| Bumblebee (body) | 1,738 | 1,210 | 330 |
+| Stealth | 1,782 | 1,020 | 330 |
+| Race Car | 1,658 | 1,030 | 460 |
+
+- **The town is the bigger pile:** about 1.76 million triangles in all, of which 286 street lamps 295,000, 159 bushy trees 237,000, 165 lollipop trees 129,000 and 117 cars 371,000. Slow devices already see a plain copy of about 207,000 instead. The Edit camera's view drew 564,000 without any planes; 12 Dragons would add 96,000.
+- **Limit:** on the slowest phones the processor's work is what holds the frame up (above), so fewer triangles help the graphics half only. No frame-rate gain has been measured yet.
+
 ## Rules
 - Target: steady 60 FPS on Alan's PC in a 12-plane match, no pop-in (set in [AGENTS.md](../../AGENTS.md)).
 - Never trade looks for frame rate: see the decision below.

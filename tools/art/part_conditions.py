@@ -4,7 +4,8 @@
     blender -b --factory-startup --python tools/art/part_conditions.py -- export body_standard nose_0 wings_0 tail_0
 
 Crumpled, Creased and Mint are the same pieces with the same pictures (the UVs are carried along), bent, with their
-shadows painted into the corners' colours, which show through any skin. Crisp is today's piece untouched. The bend is
+shadows painted into the corners' colours, which show through any skin. Crisp is today's piece; all four start from it slimmed
+(`slimmed`; SLIM=0 leaves today's triangles). The bend is
 worked out in the part's own frame and is nothing at the joints, so any part in any condition still meets its neighbours.
 Renders whole planes in each condition (PLANES="body,nose,wings,tail;..."; the starter if not given); nothing is uploaded.
 Env: ONLY=Crumpled,Mint (conditions), VIEWS=chase,top, SIZE=1100x620, TURN=30 (degrees each plane is turned), WIDE and GAP (studs between planes), SHIFT (camera, studs right), SEED.
@@ -25,9 +26,10 @@ SEED = int(os.environ.get("SEED", 7))
 STEP = float(os.environ.get("STEP", 2.0))                    # studs between the corners of a Crumpled wing
 TINY = {"body": .1, "nose": .05, "wings": .045, "tail": .05}   # studs: folds closer than this become one (more, and stripes tear loose)
 FIXED = {"cardboard": (.381, .184, .065), "tube": (.479, .323, .181), "tape": (.672, .578, .352)}   # Aircraft.luau `fixed`, linear
-STARTER = ("body_standard", "nose_0", "wings_0", "tail_0")   # uploaded 2026-12-25: kept as they are
 SWEPT = (.76, .65)                                  # the way a swept wing runs (x, z)
-PRESSED = .13                                       # studs across a Mint part's pressed line
+JOIN = [float(v) for v in os.environ.get("JOIN", "6,.05").split(",")]   # facets this close in tilt (degrees) and shade become one
+KEEN = .22             # studs a Mint body's spine stands up
+SLIM = .03                                          # studs a slimmed piece may differ from today's: under a pixel in the chase view
 
 
 def noise2(u, v, seed): return noise.noise(Vector((u, v, seed)))
@@ -143,7 +145,7 @@ def bend(part, slot, tris, box, condition):
         root = .65
         if condition == "Crumpled":
             def height(u, v, jag): return jag * .3 * smooth((abs(u) - root) / 1.5)
-            return by_sheet(tris, crumple_sheet((lo[0] - .1, lo[2] - .1), (hi[0] + .1, hi[2] + .1), STEP, height, SEED, still)), 1.15, .97, .6
+            return by_sheet(tris, crumple_sheet((lo[0] - .1, lo[2] - .1), (hi[0] + .1, hi[2] + .1), STEP * (1.35 if part in ("wings_4", "wings_5") else 1), height, SEED, still)), 1.15, .97, .6
         if condition == "Creased":
             sheet = [((-root, lo[2] - 1, 0), (root, lo[2] - 1, 0), (root, hi[2] + 1, 0)), ((-root, lo[2] - 1, 0), (root, hi[2] + 1, 0), (-root, hi[2] + 1, 0))]
             x, z = next(p for p in STICKERS[part] if p[0] > 0)
@@ -187,13 +189,13 @@ def bend(part, slot, tris, box, condition):
             w = np.interp(p[2], [lo[2]] + at + [hi[2]], [0] + [(-1) ** k * .13 for k in range(n)] + [0]) * (ends(p) if slot == "tail" else 1)
             return np.array((side(p, w), w * .8, 0))
         return by_points(cut_at(tris, [((0, 0, 1), v) for v in at]), move, 99), 1.5, .97, .62
-    # Mint: freshly pressed lines along the part, each a thin dark strip (paint's `lines`)
-    if slot == "nose": lines = [((s, 0, -hi[0] * .7 / long), -lo[2] * hi[0] * .7 / long) for s in (1, -1)]
-    elif slot == "body": lines = [((s, 0, 0), hi[0] * k) for s in (1, -1) for k in (.4 if part == "body_heavy_mk2" else .7,)]     # (a tube is steep at .7: the line went wide)
-    else: lines = [((0, 1, 0), hi[1] - (hi[1] - lo[1]) * k) for k in (.2, .36)]
-    w = PRESSED / 2                                    # (softer on cardboard: a dark line there reads as tape)
-    pairs = by_points(cut_at(tris, [(n, d + e) for n, d in lines for e in (w, -w)]), lambda p: np.zeros(3), 99)
-    return [(a, b, (.78 if part.startswith("body_heavy") else .6) if any(abs(a[:, :3].mean(0) @ np.array(n) - d) < w for n, d in lines) else 1.0) for a, b in pairs], 0, 1, .5
+    # Mint: the sharpest it can be, by moving the corners it has (Alan 2026-12-26: no dark lines): a finer nose, a fin swept back, a crisp spine
+    if slot == "nose": return by_points(tris, lambda p: np.array((0, 0, -(hi[2] - p[2]) * .18)), 99), .6, 1, .8
+    if slot == "tail": return by_points(tris, lambda p: np.array((0, 0, max(0, p[1] - lo[1] - 1.1) * .6)), 99), .6, 1, .8
+    if part == "body_heavy_mk2": return [(t, t) for t in tris], 0, 1, 1        # a tube has no fold to sharpen
+    at = [lo[2] + 1.2, hi[2] - 1.2]
+    def move(p): return np.array((0, KEEN * max(0, 1 - abs(p[0]) / hi[0]) * np.interp(p[2], [lo[2], *at, hi[2]], [0, 1, 1, 0]) * (p[1] > (lo[1] + hi[1]) / 2), 0))
+    return by_points(cut_at(tris, [((0, 0, 1), v) for v in at]), move, 99), 1.2, 1, .8
 
 
 def sticker_move(part, spot, condition):
@@ -206,17 +208,18 @@ def sticker_move(part, spot, condition):
     return got[0], (got[1] - got[0]) / e, (got[2] - got[0]) / e
 
 
-def on_top(name): return any(k in name for k in ("accent", "tape", "mk2-cardboard", "mk2-paper-")) and not name.startswith("body_s") or "accent" in name
+def on_top(name): return "nose" not in name and any(k in name for k in ("accent", "tape", "mk2-cardboard", "mk2-paper-")) and not name.startswith("body_s") or "accent" in name and "nose" not in name or name == "nose_5-tape"
 
 
 def follow(tris, under, step, lift, rise):
     """Tape and panels stuck on a part: each corner moves as the spot of paper under it, so none lifts off or pokes through."""
-    flat = [f[:, :3] for f, _, *_ in under]; move = [b[:, :3] - f[:, :3] for f, b, *_ in under]
-    tree = BVHTree.FromPolygons([Vector(c) for t in flat for c in t], [(3 * i, 3 * i + 1, 3 * i + 2) for i in range(len(flat))], epsilon=0)
+    flat = [f[:, :3] for f, _ in under]; move = [b[:, :3] - f[:, :3] for f, b in under]
+    def tree_of(P): return BVHTree.FromPolygons([Vector(c) for t in P for c in t], [(3 * i, 3 * i + 1, 3 * i + 2) for i in range(len(P))], epsilon=0)
+    tree, own = tree_of(flat), tree_of([t[:, :3] for t in tris])
     def shift(p):
         at, _, i, _ = tree.find_nearest(Vector(p)); a, b, c = flat[i]
         w, *_ = np.linalg.lstsq(np.vstack((np.array((a, b, c)).T, (1, 1, 1))), np.array((*at, 1)), rcond=None)
-        n = np.cross(b - a, c - a); m = np.clip(w, 0, 1) @ move[i] + n / max(np.linalg.norm(n), 1e-9) * lift
+        m = np.clip(w, 0, 1) @ move[i] + np.array(own.find_nearest(Vector(p))[1]) * lift     # (outwards by its own face: a thin fin has paper on both sides)
         return m if rise else np.minimum(m, (9, 0, 9))
     return by_points(tris, shift, step)
 
@@ -224,11 +227,11 @@ def follow(tris, under, step, lift, rise):
 def paint(pairs, shade, base, floor):
     """One brightness per facet: how much its bend turns it from the light."""
     out = []
-    for flat, bent, *line in pairs:
+    for flat, bent in pairs:
         u, w = np.cross(flat[1][:3] - flat[0][:3], flat[2][:3] - flat[0][:3]), np.cross(bent[1][:3] - bent[0][:3], bent[2][:3] - bent[0][:3])
         a, b = np.linalg.norm(u), np.linalg.norm(w)
         if a < 1e-6 or b < 1e-6: continue
-        out.append((bent, float(np.clip(base + (w / b - u / a) @ LIGHT * shade, floor, 1)) * (line[0] if line else 1)))
+        out.append((bent, float(np.clip(base + (w / b - u / a) @ LIGHT * shade, floor, 1))))
     return out
 
 
@@ -273,11 +276,36 @@ def build_mesh(name, painted, place, tiny=0):
     # Weld, then join what lies flat and wears the same shade, so only real folds cost triangles.
     bm = bmesh.new(); bm.from_mesh(mesh); bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=1e-3)
     layer = bm.loops.layers.color.get("Shade")
-    for e in bm.edges: e.seam = len(e.link_faces) == 2 and abs(e.link_faces[0].loops[0][layer][0] - e.link_faces[1].loops[0][layer][0]) > .012
-    bmesh.ops.dissolve_limit(bm, angle_limit=math.radians(.6), verts=bm.verts, edges=bm.edges, delimit={"UV", "SEAM"})
+    for e in bm.edges: e.seam = len(e.link_faces) == 2 and abs(e.link_faces[0].loops[0][layer][0] - e.link_faces[1].loops[0][layer][0]) > JOIN[1]
+    bmesh.ops.dissolve_limit(bm, angle_limit=math.radians(JOIN[0]), verts=bm.verts, edges=bm.edges, delimit={"UV", "SEAM"})
     if tiny: bmesh.ops.dissolve_degenerate(bm, dist=tiny, edges=bm.edges)   # folds that landed a hair apart become one
     bmesh.ops.triangulate(bm, faces=bm.faces); bm.to_mesh(mesh); bm.free()
     ob = bpy.data.objects.new(name, mesh); bpy.context.scene.collection.objects.link(ob); return ob
+
+
+def slimmed(part, pieces):
+    """{name: triangles} of one part with what no eye can reach gone and corners joined while the shape stays within SLIM of today's."""
+    if os.environ.get("SLIM") == "0": return pieces
+    pieces = {n: [t for t, _ in v] for n, v in seen({n: [(t, 1.0) for t in tris] for n, tris in pieces.items()}).items()}
+    def tree(P): return BVHTree.FromPolygons([Vector(c) for t in P for c in t], [(3 * i, 3 * i + 1, 3 * i + 2) for i in range(len(P))], epsilon=0)
+    tol = SLIM * (1.7 if part in ("body_heavy_mk2", "nose_5", "wings_5", "tail_5") else .3 if part == "wings_0" else 1)     # (round and many-pieced: the dearest plane)
+    def off(a, b): b = tree(b); return max(b.find_nearest(Vector(w))[3] for t in a for w in (*t, (t[0] + t[1]) / 2, (t[1] + t[2]) / 2, (t[2] + t[0]) / 2, t.mean(0)))
+    out = {}
+    for name, tris in pieces.items():
+        ob = build_mesh("slim", [(t, 1.0) for t in tris], tuple); src = [t[:, :3] for t in tris]
+        def read(mesh):
+            uv = mesh.uv_layers[0].data; return [np.array([(*mesh.vertices[v].co, *uv[l].uv) for v, l in zip(f.vertices, f.loop_indices)]) for f in mesh.polygons]
+        best = read(ob.data)
+        for k in range(19, 1, -1):
+            ob.modifiers.clear(); ob.modifiers.new("d", "DECIMATE").ratio = k / 20
+            now = read(ob.evaluated_get(bpy.context.evaluated_depsgraph_get()).to_mesh()); flat = [t[:, :3] for t in now]
+            if not now or max(off(src, flat), off(flat, src)) > tol: break
+            best = now
+        if part == "body_heavy_mk2" and "tube" not in name:       # what is stuck on the round tube stands a hair further out, or its flatter sides dip in
+            for t in best:
+                for c in t: q = c[:2] - (0, -.25); c[:2] += q / np.linalg.norm(q) * .035
+        out[name] = best; bpy.data.objects.remove(ob)
+    return out
 
 
 def part_pieces(part, slot, folders):
@@ -288,7 +316,10 @@ def part_pieces(part, slot, folders):
         if path: got.append((name, pos, size, read_piece(path, pos, size)))
     P = np.concatenate([t[:, :3] for n, _, _, tris in got if "sticker" not in n for t in tris])
     BOXES[part] = (P.min(0), P.max(0))
-    if slot == "nose": TIP[part] = max((t[:, 2].max() for n, _, _, tris in got if "accent" in n for t in tris), default=P[:, 2].min())
+    if slot == "nose":
+        TIP[part] = max((t[:, 2].max() for n, _, _, tris in got if "accent" in n for t in tris), default=P[:, 2].min())
+    slim = slimmed(part, {n: tris for n, _, _, tris in got if "sticker" not in n})
+    got = [(n, pos, size, slim.get(n, tris)) for n, pos, size, tris in got]
     if slot == "wings":
         STICKERS[part] = [(pos[0], pos[2]) for n, pos, _, _ in got if "sticker" in n]
         tip = P[:, 0].max(); edge = min((abs(t[:, 0]).min() for n, _, _, tris in got if "accent" in n for t in tris), default=0) - .03
@@ -299,7 +330,7 @@ def part_pieces(part, slot, folders):
 def look_of(part, slot, pieces, box, cond):
     """{piece: [(corners, shade)]} of one part in one condition, hidden facets gone."""
     ready = {}; under = []
-    if cond == "Crumpled" and slot != "wings" and part not in STARTER:
+    if cond in ("Crumpled", "Creased") and slot != "wings":
         under = [q for name, _, _, tris in pieces if not on_top(name) for q in bend(part, slot, tris, box, cond)[0]]
     for name, pos, size, tris in pieces:
         if "sticker" in name and cond in ("Crumpled", "Creased"):
@@ -307,7 +338,7 @@ def look_of(part, slot, pieces, box, cond):
             for t in tris:
                 t = t.copy(); t[:, 1] += h + .02 + (t[:, 0] - pos[0]) * sx + (t[:, 2] - pos[2]) * sz; painted.append((t, 1.0))
         elif cond == "Crisp" or "sticker" in name: painted = [(t, 1.0) for t in tris]
-        elif under and on_top(name): painted = paint(follow([t for t, *_ in bend(part, slot, tris, box, cond)[0]], under, 1.6 if part == "body_slim_mk2" else .8, .035 if part == "body_heavy_mk2" else 0, part != "body_standard_mk2"), *bend(part, slot, tris[:1], box, cond)[1:])
+        elif under and on_top(name): painted = paint(follow([t for t, *_ in bend(part, slot, tris, box, cond)[0]], under, 1.6 if part == "body_slim_mk2" else .8, .03, part != "body_standard_mk2" or cond != "Crumpled"), *bend(part, slot, tris[:1], box, cond)[1:])
         else: painted = paint(*bend(part, slot, tris, box, cond))
         ready[name] = painted
     if cond != "Crisp":                                    # stickers are swapped in the game: they hide nothing for good
@@ -315,7 +346,7 @@ def look_of(part, slot, pieces, box, cond):
     return ready
 
 
-def tiny_of(slot, name, cond): return 0 if cond == "Crisp" or any(k in name for k in ("accent", "tape", "mk2-cardboard")) else .04 if cond == "Mint" else TINY[slot]
+def tiny_of(slot, name, cond): return 0 if cond == "Crisp" or any(k in name for k in ("accent", "tape", "mk2-cardboard")) else .02 if cond == "Mint" else TINY[slot]
 
 
 def export(parts):

@@ -57,3 +57,6 @@ whatever choice that prioritizes fps". So the look is bent copies of the parts, 
 **The lessons show it (Alan, 2026-12-26):** "the tutorial also needs to be updated to also show them upgrading and how it works", and the Crash Course "should do a
 brief, very brief explanation and maybe showing something". His yes to: three steps in the Hangar Tour, one in the Crash Course, with a practice token that is
 not the player's own. How it works: [tutorial](../systems/tutorial.md).
+
+## Mint without dark lines, and fewer triangles (Alan, 2026-12-26)
+On the picture of the other 20 parts: "they all look good. I just don't like on the mint condition ... there's just a really dark line on the nose and on the fins", and "the toilet roll gunship has way too many triangles". Mint is now shown by shape only, never a drawn line. The aim behind it: "ultimately we want this game to run at 60 frames on a device with a really old processor and 4 gigabytes of RAM", so every model gets looked at for triangles that can go ([what was found](../systems/performance.md)).
