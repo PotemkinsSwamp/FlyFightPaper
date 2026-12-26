@@ -145,6 +145,7 @@ local function view(parent, item, x, y, w, h)
 	end
 	Aircraft.build(model, loadout, Catalog, true)
 	PlaneLooks.fold(model, loadout)
+	if item.conditions then model:SetAttribute("Conditions", item.conditions); PlaneLooks.dress(model) end -- (the token card's before and after)
 	local look = model:FindFirstChild("Appearance") or model
 	local keep = KEEP[item.kind]
 	if keep then
@@ -303,6 +304,23 @@ function Unlock.start(api)
 	PaperUI.onPhone(function(phone) most.MaxTextSize = phone and 40 or 32 end)
 	PaperUI.phone(you, { TextSize = 52 }); PaperUI.phone(status, { TextSize = 42 })
 
+	-- The token's card: what one does, Crumpled wings to Creased (the approved picture, 2026-12-25). Made the first time it is needed.
+	local steps = Instance.new("Frame")
+	steps.Name, steps.BackgroundTransparency, steps.Size, steps.Parent = "Steps", 1, UDim2.fromOffset(PaperUI.W, PaperUI.H), card
+	local function drawSteps()
+		if #steps:GetChildren() > 0 then return end
+		for side, one in { [-1] = { "0000", "Crumpled" }, [1] = { "0010", "Creased" } } do
+			local wings, turn = view(steps, { kind = "wings", part = { id = "wings_0" }, conditions = one[1] }, MID + side * 160 - 125, 748, 250, 104)
+			wings.ZIndex = 6
+			turn(0, -1.15, nil, 0.98)
+			local label = words(steps, one[2], one[2], MID + side * 160 - 125, 848, 250, 42, 38)
+			label.TextXAlignment = Enum.TextXAlignment.Center
+			PaperUI.phone(label, { TextSize = 42 })
+		end
+		ink(steps, { { MID - 28, 802 }, { MID + 26, 800 } }, 8, PaperUI.W, PaperUI.H)
+		ink(steps, { { MID + 8, 784 }, { MID + 28, 800 }, { MID + 8, 817 } }, 8, PaperUI.W, PaperUI.H)
+	end
+
 	-- ===== State =====
 	local items, index, level, stage = {}, 1, 1, nil -- stage: nil (closed), "zip", "pop", "card"
 	local p, dragging, lastMove, idle, offered = 0, false, 0, 0, false
@@ -367,7 +385,10 @@ function Unlock.start(api)
 		name.Text, desc.Text = item.part.name, item.part.description or ""
 		local token = item.kind == "token"
 		you.Text = token and "You got" or "You unlocked"
-		status.Text = token and "Crumpled, Creased, Crisp, Mint: one step each." or item.free and "Now in your Hangar" or "Now available for purchase in the Hangar"
+		if token then drawSteps() end
+		for _, thing in steps:GetChildren() do thing.Visible = token end
+		desc.Position, desc.Size = UDim2.fromOffset(desc.Position.X.Offset, token and 700 or 712), UDim2.fromOffset(560, token and 46 or 108)
+		status.Text = token and "" or item.free and "Now in your Hangar" or "Now available for purchase in the Hangar"
 		card.Action.Label.Text = token and "Use it" or item.free and "Put it on" or "See it"
 		card.Back.Visible, card.Next.Visible = #items > 1, #items > 1
 		dots:ClearAllChildren()
@@ -410,7 +431,7 @@ function Unlock.start(api)
 		local shown, why = pcall(showCard) -- (a picture that can't be built must not leave the player at an open bag)
 		if not shown then warn("The backpack's card: " .. tostring(why)); close(); return end
 		card.Visible = true
-		for _, label in { you, name, desc, status, counter } do label.Visible = false end
+		for _, label in { you, name, desc, status, counter, steps } do label.Visible = false end
 		card.Action.Visible, card.Later.Visible, card.Back.Visible, card.Next.Visible, dots.Visible = false, false, false, false, false
 		mainView.Position, mainView.Size = UDim2.fromOffset(960, 700), UDim2.fromOffset(120, 70)
 		TweenService:Create(mainView, TweenInfo.new(0.9, Enum.EasingStyle.Back, Enum.EasingDirection.Out),
@@ -421,7 +442,7 @@ function Unlock.start(api)
 			stage = "card"
 			TweenService:Create(bag, TweenInfo.new(0.4, Enum.EasingStyle.Quad, Enum.EasingDirection.In),
 				{ Position = UDim2.fromOffset(BAG_X + 667 / 2, BAG_Y + 317 + 700) }):Play()
-			for _, label in { you, name, desc, status, counter } do label.Visible = true end
+			for _, label in { you, name, desc, status, counter, steps } do label.Visible = true end
 			card.Action.Visible, card.Later.Visible, card.Back.Visible, card.Next.Visible, dots.Visible = true, true, #items > 1, #items > 1, #items > 1
 		end)
 	end

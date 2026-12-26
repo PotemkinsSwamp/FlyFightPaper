@@ -124,7 +124,7 @@ On its own branch, so the public game can still get fixes meanwhile. Each step w
    [phone](../../.planning/part-upgrades/customize-phone.jpg))**,** with today's looks. The pit stop's Customize is the same board.
 4. **Shop, level-up, pit stop, starter pack, "Next" lines,** and every sentence in the game that says you buy a part (built and pressed through in Studio
    2026-12-25: [shop](../../.planning/part-upgrades/shop-picture-vs-game.jpg), [level-up](../../.planning/part-upgrades/level-up-picture-vs-game.jpg),
-   [the product pictures](../../.planning/part-upgrades/product-pictures.jpg), not uploaded). The two small wings on the level-up card wait for step 5's models.
+   [the product pictures](../../.planning/part-upgrades/product-pictures.jpg), not uploaded). The level-up card shows Crumpled wings turning Creased, as in his picture (seen on PC and phone, 2026-12-25).
 5. **The looks:** one plane's four parts first, on a real plane in FFP Test, for Alan's yes. Then the rest.
 6. **Slow phone test, then a whole play-through** as a new player and as an old one, PC and phone.
 7. Alan plays it in FFP Test. The public game only on his word.
