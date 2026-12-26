@@ -20,8 +20,8 @@ Previous (marketing): [TikTok and Moments read, creators picked](handoff-2026-12
 
 [First Fold trails saved](handoff-2026-12-09-1629-trails-lane-first-fold-saved.md). Cloud version 1623 includes Dragon gold and ash, unpublished. Next check ordinary equipment with two players.
 
-★ START HERE (beta): All 24 parts show their four conditions in FFP Test's Studio, checked up close and in a match (2026-12-26); not published; FFP Test is on 162, the public game untouched. Next: thin the big skins with before-and-after pictures, Dragon first ([handoff](handoff-2026-12-26-0609-beta-lane-parts-in-studio-checked.md)).
-Previous (beta): [handoff](handoff-2026-12-26-0514-beta-lane-audit-fixes-in-pieces-reupload.md)
+★ START HERE (beta): Upgrades cost 1,000 Paper and open at levels; tokens are rare and skip both (2026-12-26, Alan's rule). Built and in FFP Test's Studio, tests pass, not published; one Studio Play still to do. FFP Test is on 162, the public game untouched ([handoff](handoff-2026-12-26-1601-beta-lane-paper-upgrades.md)).
+Previous (beta): [handoff](handoff-2026-12-26-0609-beta-lane-parts-in-studio-checked.md)
 
 
 
