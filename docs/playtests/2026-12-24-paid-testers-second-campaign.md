@@ -54,6 +54,11 @@ The page shows only the newest 50 answers a question, so 43 of the second campai
 - **Going down is still mostly crashing:** 2,677 of 3,890 times people went down since 2026-12-25 (69%); ceiling 336 and floor 272 lead.
 - **Alan's view:** aiming is practically free already, the course can't be forced on anybody, and real players can't be conjured up; those complaints don't lead to work.
 
+### Is it the language? (Alan's question, 2026-12-26)
+- **About a third of the second campaign's testers wrote in another language:** 72 of 193 (a few of those are English with the spelling mended).
+- **It doesn't go with the controls complaint:** 21% of those who wrote in English tapped "controls" (25 of 121) and 21% of the others (15 of 72). On PC 8 of 32 and 5 of 16; in the first campaign 12 of 101 and 2 of 29. Somebody who writes in English may still read it badly, so this doesn't rule it out.
+- **What they saw was in English:** Roblox's list of in-game words was empty on 2026-12-26 ([backlog row 28](../plan/BETA-ROADMAP.md)).
+
 ## The next 8 (2026-12-25, 11:45 to 12:40, version 2509)
 - **Marks:** 4.0 on average; would play again yes 4, maybe 3, no 1. One of the 8 wrote in Arabic. Nobody named the backpack.
 - **Lag: 2 of 8, so 6 of 40 in this campaign (15%; first campaign 4%).** The match records agree that phones are slow: on 2509, 17 of 77 new players on phones were under 20 frames a second (22%), average 33. On 2478 it was 45 of 223 (20%), average 35, and before that 19 of 166 (11%), average 40. The light look was already on for 65 of the 77. Different people came each time, so this doesn't show that a version made it slower; it does show the light look has not been enough.

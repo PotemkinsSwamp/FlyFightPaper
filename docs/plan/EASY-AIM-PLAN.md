@@ -84,8 +84,23 @@ First matches ever: the share who hit nothing (59 of 166 now), the middle player
 - **Those who never hit shoot less than half as much as the rest.** Touch players at 30 frames a second or more, from 2503 on: the 108 who never hit fired 82 shots a minute, the 293 who did 209; under 60 a minute: 43 of 108 against 21 of 293. They were away from any fight twice as much of the time
   (30% against 15%) and bounced off walls twice as often (4.7 a minute against 2.2). So the trouble starts before aiming: steering with one thumb and holding FIRE with the other. They also flew less (80 s against 128), which is part of it.
 - **Under 20 frames a second** 58% of touch players never hit anything and the middle one lands 0.5% of the shots: for them it is the lag.
-- **Offered to Alan (2026-12-26), waits for his yes: Auto-fire on for a new phone or tablet player's first 3 matches, then off with a note.** It only shoots while the shots would land, so steering is all that is left to learn. He switched it off for everybody on 2026-12-23, when the guide still aimed with a resting thumb
-  ("It aims for them, it drives for them"); since that night a resting thumb gets nothing (7%). Not proven: on phones the never-hit share was lower while Auto-fire was on (23%), on tablets higher (39%).
+- **Auto-fire for the first 3 matches only: refused by Alan (2026-12-26),** since it would stop shooting without the player knowing why. His version is below.
 - **Not known:** why 13 of 48 paid testers on PC tapped "controls". PC players hit well.
+
+## Auto-fire on for everybody (2026-12-26)
+Alan's idea, his words: "it kind of locks onto it and kind of holds you to it, but you can break it away and move it to the other target to choose", it "stays a little bit out of it. You have to move it in there", and "we keep auto fire on always and then tell them they can turn it off." He adds that it makes the game easier and may not
+end the complaints about controls. Not built.
+
+| | Today | To change |
+|---|---|---|
+| Holds one plane | Yes, from the moment you steer at it (`AimHelp.pick`, `hold`) | Nothing; feel it again with Auto-fire on |
+| Stops just outside, you do the last bit | Yes: 3.5 degrees off for a new player, 6 for a good one; shots land inside 3 | Nothing |
+| Break away to another plane | A hard push away held a quarter second | Teach it |
+| Auto-fire | Off; shoots only the FIRE weapon | On unless switched off; a note says where the switch is |
+| Two weapons | Tapping 2 moves the lock to its blue diamond, but Auto-fire goes on shooting only FIRE's | *Claude's rule, waits for his yes:* it shoots the weapon the lock is on. Tap 2 to change, tap FIRE to change back. The Guided Eraser stays a tap: it has its own lock-on |
+| Crash Course on touch screens | One target, one weapon at a time in the air | Breaking away to a second plane, and 2 |
+
+- **Two weapons is rare at first:** 849 of 877 planes in first matches since 2026-12-25 carried one kind.
+- **The switch forgets a "no":** off is saved as nothing, so whoever tried Auto-fire and turned it off gets it again once.
 
 Back to [HOME](../HOME.md)
