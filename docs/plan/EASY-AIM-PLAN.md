@@ -70,4 +70,22 @@ How strong the PC version may feel: by hand, in FFP Test.
 ## How we'd know
 First matches ever: the share who hit nothing (59 of 166 now), the middle player's hits, a first takedown (37 of 166), and who is still there at 3 minutes. Phone against PC takedowns in mixed rooms, so neither runs away with it.
 
+## Did it work? (first matches ever with at least 30 s of flying, counted 2026-12-26)
+| | Before (to 2440) | Now (2509) |
+|---|---:|---:|
+| Phone: took a plane down | 10% of 92 | 41% of 304 |
+| Tablet | 13% of 54 | 39% of 208 |
+| PC | 35% of 31 | 51% of 45 |
+| Phone: never hit anything | 23% | 35% |
+| Tablet | 39% | 32% |
+| PC | 6% | 18% |
+
+- **Whoever gets shots away does far better; a third of the touch players still never hit anything.** Easier bots and 3-minute matches came in between too, so not all of the rise is the aim's.
+- **Those who never hit mostly don't miss, they hardly shoot.** Touch players at 30 frames a second or more, from 2503 on: the 108 who never hit fired 82 shots a minute, the 293 who did 209; under 60 a minute: 43 of 108 against 21 of 293. They were away from any fight twice as much of the time
+  (30% against 15%) and bounced off walls twice as often (4.7 a minute against 2.2). So the trouble starts before aiming: steering with one thumb and holding FIRE with the other. They also flew less (80 s against 128), which is part of it.
+- **Under 20 frames a second** 58% of touch players never hit anything and the middle one lands 0.5% of the shots: for them it is the lag.
+- **Offered to Alan (2026-12-26), waits for his yes: Auto-fire on for a new phone or tablet player's first 3 matches, then off with a note.** It only shoots while the shots would land, so steering is all that is left to learn. He switched it off for everybody on 2026-12-23, when the guide still aimed with a resting thumb
+  ("It aims for them, it drives for them"); since that night a resting thumb gets nothing (7%). Not proven: on phones the never-hit share was lower while Auto-fire was on (23%), on tablets higher (39%).
+- **Not known:** why 13 of 48 paid testers on PC tapped "controls". PC players hit well.
+
 Back to [HOME](../HOME.md)
