@@ -101,6 +101,10 @@ a token is used; it asks first and says how many tokens come back. Never in a ma
 - Same number of pieces and no new pictures, so no extra drawing work beyond a few more triangles.
 - **Why bent copies and not pictures:** a skin is already the picture on a part (30 skins x 83 pieces, about 2,500 paint sets today), so wrinkles as
   pictures would need about 7,500 more, each its own download; a clear layer on top draws every part twice. One bent copy works under every skin.
+- **The starter plane's four looks, made in Blender 2026-12-25, waiting on his yes** ([picture](../../.planning/part-upgrades/four-looks.jpg), `tools/art/part_conditions.py`):
+  Crumpled is a shaken grid of flat facets, Creased a fan of folds from the wing's front root, Mint has the wingtips folded up and pressed lines along nose, body
+  and tail. Triangles for the plane without guns: 850 today, 2,063 Crumpled, 1,184 Creased, 1,116 Mint. Every bend fades out where parts meet, and the
+  sticker keeps its own flat mesh and lies on the facet under it.
 - **Where looks and frame rate pull apart, frame rate wins** (Alan, same day).
 - The 15 skins that replace the whole shape stay clean; the condition then shows on the part's card only.
 - **Gate:** the same match on a real slow phone, before and after. If it loses a frame, weak phones see today's parts in the air and the
