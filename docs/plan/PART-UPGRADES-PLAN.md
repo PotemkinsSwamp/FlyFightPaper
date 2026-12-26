@@ -107,8 +107,9 @@ a token is used; it asks first and says how many tokens come back. Never in a ma
   sticker keeps its own flat mesh and lies on the facet under it.
 - **Where looks and frame rate pull apart, frame rate wins** (Alan, same day).
 - The 15 skins that replace the whole shape stay clean; the condition then shows on the part's card only.
-- **Gate:** the same match on a real slow phone, before and after. If it loses a frame, weak phones see today's parts in the air and the
-  conditions only in the Hangar.
+- **Gate, settled 2026-12-26:** Alan has no slow phone to measure on, so slow devices simply never fly the bent parts. In light mode (which turns itself on
+  for a slow device: [performance](../systems/performance.md)) every flying plane wears today's pieces, and only the menus' planes show their condition
+  (`bentName` in `PlaneLooks.luau`; checked in Studio both ways). Built, not published. Every other device: 1.5% more triangles, no difference measured on Alan's PC.
 
 ## What we count
 Tokens earned, used (Stronger, Steadier, which part), bought, Unfolds, and what condition every plane in a match had. Watch: how many use
@@ -127,7 +128,7 @@ On its own branch, so the public game can still get fixes meanwhile. Each step w
    [the product pictures](../../.planning/part-upgrades/product-pictures.jpg), not uploaded). The level-up card shows Crumpled wings turning Creased, as in his picture (seen on PC and phone, 2026-12-25).
    The lessons teach it too (built 2026-12-26): [tutorial](../systems/tutorial.md).
 5. **The looks:** one plane's four parts first, on a real plane in FFP Test, for Alan's yes. Then the rest.
-6. **Slow phone test, then a whole play-through** as a new player and as an old one, PC and phone.
+6. **A whole play-through** as a new player and as an old one, PC and phone.
 7. Alan plays it in FFP Test. The public game only on his word.
 
 **Needs his go when it comes up:** the two new Robux products, taking the 20 off sale, uploading the 72 looks, bot matches, saving or

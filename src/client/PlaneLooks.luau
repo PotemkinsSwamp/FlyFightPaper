@@ -170,7 +170,10 @@ end
 -- like a skin's: the hit shape stays today's. Returns the piece's name with its condition ("wings-paper-L@0"), nil = as it is.
 -- ponytail: a skinned plane keeps today's shape until the skin's own bent copies are made.
 local SLOTS = { body = 1, nose = 2, wings = 3, tail = 4 }
+-- A slow device (light mode) sees today's pieces on every flying plane, so conditions cost it nothing in the air; the menus' planes (fold)
+-- still show them (Alan 2026-12-25: "whatever choice that prioritizes fps"; no slow phone to measure on, 2026-12-26).
 local function bentName(model, part, name)
+	if Root:GetAttribute("LightMode") and not model:GetAttribute("OnShow") then return nil end
 	local digits, i = model:GetAttribute("Conditions"), SLOTS[string.match(part.Name, "^[^-]+")]
 	return digits and i and not sheetOf(model) and name .. "@" .. string.sub(digits, i, i) or nil
 end
@@ -268,6 +271,7 @@ end
 
 -- Your own planes in the menus wear your parts' conditions. PlaneLooks.upgrades: your profile's (MenuController sets it).
 function PlaneLooks.fold(model, loadout)
+	model:SetAttribute("OnShow", true)
 	model:SetAttribute("Conditions", Upgrades.plane(loadout, PlaneLooks.upgrades))
 	PlaneLooks.dress(model)
 end
@@ -371,6 +375,9 @@ function PlaneLooks.start()
 	local planes = workspace:WaitForChild("Planes")
 	planes.ChildAdded:Connect(watch)
 	for _, model in planes:GetChildren() do watch(model) end
+	Root:GetAttributeChangedSignal("LightMode"):Connect(function()
+		for _, model in planes:GetChildren() do PlaneLooks.dress(model) end
+	end)
 end
 
 -- Studio dev button: wear a skin on your own plane without owning it (DevTools also tells the server, for hit shapes).
