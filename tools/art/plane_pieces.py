@@ -43,8 +43,7 @@ parts = json.loads((PLANES / "classic/parts.json").read_text(encoding="utf-8"))
 stickers = json.loads((PLANES / "stickers/stickers.json").read_text(encoding="utf-8"))
 meshes = json.loads((PLANES / "uploads.json").read_text(encoding="utf-8"))["meshes"]
 # The slimmed copies in the same boxes (tools/art/part_conditions.py, @2 = Crisp) take the place of the paper pieces' first meshes.
-SLIM = {k[:-2]: v["mesh"] for k, v in json.loads((PLANES / "conditions/uploads.json").read_text(encoding="utf-8")).items() if k.endswith("@2") and "mesh" in v
-        and not k.startswith("tail-")}  # (Classic's tail stays whole: slimmed, its fin strip stood off the paper)
+SLIM = {k[:-2]: v["mesh"] for k, v in json.loads((PLANES / "conditions/uploads.json").read_text(encoding="utf-8")).items() if k.endswith("@2") and "mesh" in v}
 exports = {e["object"]: e for e in parts["exports"]}
 # The other parts and boosters (tools/art/plane_set.py): same frame and slot pivots; added once their meshes are read.
 SET = json.loads((PLANES / "set/parts.json").read_text(encoding="utf-8"))
