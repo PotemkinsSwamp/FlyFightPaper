@@ -339,7 +339,7 @@ local STATS={
 -- A stat's row on the sheet: its label strip and its boxes (Weight has as many boxes as the body carries).
 local function statRow(name) local names={name.."Row"};for k=1,12 do table.insert(names,name.."Box"..k) end;return table.unpack(names) end
 Lessons.hangar={name="Hangar Tour",screen="HangarScreen",stay="range",ding="softDing",waitText="Opening your Hangar...",doneTitle="Hangar Tour done!",
- doneText="Your match planes are in the main menu's Hangar. New parts open up as you level. The Range is yours now!",
+ doneText="Your match planes are in the main menu's Hangar. New guns open up as you level. The Range is yours now!",
  ready=function(ctx,step)
   -- First the plane onto the Range stage (asked again until the server has made it), then the Hangar open on the right page.
   if not ctx.plane or ctx.plane:GetAttribute("Pinned")==nil then

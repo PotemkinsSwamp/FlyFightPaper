@@ -1,6 +1,6 @@
 -- The shop (docs/decisions/2026-12-19-roblox-shop-follows-the-steam-look.md): one sheet of drawing paper on a cork board in
 -- a wooden frame. Featured (the week's dearest look large over a crayon sky, live in 3D, two more, and the starter pack or
--- your next part), Deals (the week's eight, client/Deals), Chests, Parts, Boosts with the two passes, and Paper. Every page
+-- your next gun or booster), Deals (the week's eight, client/Deals), Chests, Parts, Boosts with the two passes, and Paper. Every page
 -- fits the screen; nothing scrolls. Positions are the approved pictures' pixels (.planning/steam-shop-concept, 1672 x 941;
 -- `K` turns them into sheet units); the papers are client/PaperPieces's.
 local GuiService = game:GetService("GuiService")
@@ -14,6 +14,8 @@ local Art = Assets.shop
 local PaperUI = require(script.Parent.PaperUI)
 local P = require(script.Parent.PaperPieces)
 local Deals = require(script.Parent.Deals)
+local TokenBadge = require(script.Parent.TokenBadge)
+local Upgrades = require(Root.Shared.PartUpgrades)
 local Aircraft = require(Root.Shared.Aircraft)
 local Audio = require(script.Parent.Audio)
 local HangarTrailPreview = require(script.Parent.HangarTrailPreview)
@@ -21,7 +23,6 @@ local PlaneLooks = require(script.Parent.PlaneLooks)
 local Report = require(script.Parent.Report)
 local Unlock = require(script.Parent.UnlockMoment)
 local Prices = require(game.ReplicatedStorage.FlyFightPaper.Shared.RobuxPrices) -- Roblox's price for this player
-local Customize = require(script.Parent.HangarCustomize) -- (a part's Unlock now price)
 local Chests = require(script.Parent.HangarChests)
 local ChestOpening = require(script.Parent.ChestOpening)
 local ChanceBar = require(script.Parent.ChanceBar)
@@ -54,7 +55,7 @@ local JAR = require(Root.Generated.Economy).paper_jar -- share, cap_paper, min_b
 local JAR_BOTTOM, JAR_TOP = 0.97, 0.2
 -- How a real part is shown in a card, by kind: { turn, tilt } in degrees. Flat parts from nearly above, the rest at a
 -- three-quarter angle. An item can give its own `pose` instead.
-local POSE = { wings = { 0, -65 }, tail = { 0, -60 }, default = { 35, -25 } }
+local POSE = { wings = { 0, -65 }, tail = { 62, -14 }, default = { 35, -25 } }
 -- A part's still 3D picture at its pose, centred as seen: inside its round reach (to stay in a circle), or filling that
 -- share of its box when given one.
 local function still(parent, item, x, y, w, h, pose, fill)
@@ -65,7 +66,7 @@ local function still(parent, item, x, y, w, h, pose, fill)
 end
 -- The starter pack preview (example contents, Alan's OK pending: docs/decisions/2026-11-11-shop-direction.md).
 local STARTER = { price = 99, seconds = (2 * 24 + 14) * 3600 + 5 * 60,
-	items = { { part = "wings_1", kind = "wings" }, { icon = "iconStack", label = "1,500 Paper" }, { icon = "iconClockStar", label = "1 hour\n2x XP" }, { chest = "paper", label = "Paper Skin\nChest" } } } -- Alan 2026-11-12: 2x XP, not 2x Paper
+	items = { { token = true, label = "1 Upgrade Token" }, { icon = "iconStack", label = "1,500 Paper" }, { icon = "iconClockStar", label = "1 hour\n2x XP" }, { chest = "paper", label = "Paper Skin\nChest" } } } -- Alan 2026-11-12: 2x XP, not 2x Paper
 
 local TIER = { common = "Common", rare = "Rare", legendary = "Legendary", mythical = "Mythical" }
 local SKIN_POSE, TRAIL_POSE = { -128, -24 }, { 52, -30 } -- where the camera stands (turn, tilt): a skin's nose comes to the lower left, a trail runs there
@@ -735,10 +736,7 @@ function ShopScreen.new(playerGui, api)
 		for i, item in STARTER.items do
 			local x, y = 520 + (i - 1) % 2 * 290, 180 + (i - 1) // 2 * 215
 			local words = item.label
-			if item.part then
-				local part = Catalog:get(item.part)
-				words = part.name
-				partView(page, { kind = item.kind, part = part }, x + 40, y, x + 240, y + 138).ZIndex = 2
+			if item.token then bob((Unlock.view(page, { kind = "token" }, (x + 70) * K, y * K, 140 * K, 138 * K))).ZIndex = 2
 			elseif item.chest then bob(chestIcon(page, Looks.chest(item.chest), x + 50, y, x + 230, y + 138)).ZIndex = 2
 			else icon(page, "Icon" .. i, Art[item.icon], x + 50, y, x + 230, y + 138).ZIndex = 2 end
 			P.strip(page, "Label" .. i, "cream", x, y + 142, x + 280, y + 196)
@@ -788,7 +786,7 @@ function ShopScreen.new(playerGui, api)
 		if item.starter then
 			-- The crossed-out price is only ever the real one (docs/decisions/2026-11-25-real-prices-only.md): what its
 			-- pieces cost bought one by one at today's prices.
-			local real = Prices.robux("part_wings_1", Customize.unlockRobux(Catalog:get("wings_1").paper_price)) + Prices.robux("paper_pack_1500", PRICE.paper_pack_1500)
+			local real = Prices.robux("upgrade_token") + Prices.robux("paper_pack_1500", PRICE.paper_pack_1500)
 				+ Prices.robux("xp_boost_60m", PRICE.xp_boost_60m) + Prices.robux("chest_paper", Looks.chest("paper").robux)
 			pay(page, 1150, 424, 1622, 560, Prices.robux("starter_pack", STARTER.price), 78, buyStarter, real)
 			-- The real timer: from the first time the player came in, saved (StarterPackEnds).
@@ -973,46 +971,92 @@ function ShopScreen.new(playerGui, api)
 		end
 	end
 
+	-- Your plane's four parts with what each is now and one press to upgrade it, then guns and boosters (the approved picture,
+	-- .planning/upgrade-screens/2-shop.jpg; docs/plan/PART-UPGRADES-PLAN.md).
+	local function tokens() return Upgrades.tokens(lastProfile, Catalog, me:GetAttribute("Level") or 1) end
+	local function upgrade(part)
+		local mine, plane, choices = lastProfile, (loadout()), {}
+		local bought = Upgrades.bought(mine.ownership, part)
+		local pay = not bought and tokens() < 1
+		for way, name in Upgrades.ways(part) do
+			choices[way] = { text = name, gain = Upgrades.gain(Catalog, plane, mine.upgrades, part.id, way), robux = pay and Prices.robux("upgrade_token") or nil, token = not bought and not pay,
+				go = function() api.action:FireServer(pay and "buyUpgrade" or "upgradePart", { part = part.id, way = way }) end }
+		end
+		local n = Upgrades.count(mine.upgrades, part.id)
+		require(script.Parent.PartBuyNote).upgrade(part.name, string.format("%s now. Next: %s.", Upgrades.CONDITIONS[n + 1], Upgrades.CONDITIONS[n + 2]), choices)
+	end
+	local function badge(parent, x, y, size)
+		local round = Instance.new("Frame")
+		round.Name, round.BackgroundTransparency, round.Position, round.Size = "Badge", 1, UDim2.fromOffset(x * K, y * K), UDim2.fromOffset(size * K, size * K)
+		round.Parent = parent
+		TokenBadge.fill(round)
+	end
 	local function partsPage()
-		local level, first = me:GetAttribute("Level") or 1, nextPart()
-		heading("Title", "Your next part", 134, 420)
+		local level, plane, have = me:GetAttribute("Level") or 1, (loadout()), tokens()
 		if phone then wallet(page, 1380, 128, 1622, 194) end
-		if not first then
-			P.strip(page, "AllYours", "cream", 420, 420, 1252, 540)
-			P.say(page.AllYours, "Words", "Every part is yours. Wow!", 30, 0, 802, 120, 54, true)
+		heading("Title", "Your plane", 134, 376)
+		local tx = phone and 1070 or 1312
+		P.strip(page, "Tokens", "cream3", tx, 132, tx + (phone and 296 or 310), 198)
+		badge(page.Tokens, 34, 4, 58)
+		P.say(page.Tokens, "Words", have == 1 and "1 token" or have .. " tokens", 100, 0, phone and 284 or 296, 66, 38, true)
+		for i, slot in { "body", "nose", "wings", "tail" } do
+			local part = Catalog:get(plane[slot])
+			local n, x0, w = Upgrades.count(lastProfile.upgrades, part.id), 50 + (i - 1) * 397.5, 379.5
+			local card = P.card(page, "Plane" .. i, i % 2 + 1, x0, 208, x0 + w, 556)
+			P.pic(card, "Shadow", "soft", 70, 118, w - 70, 172).ImageColor3 = Color3.fromRGB(45, 30, 25)
+			card.Shadow.ImageTransparency = 0.68
+			partView(card, { kind = slot, part = part }, 40, 8, w - 40, 158)
+			P.strip(card, "NamePlate", "cream", 40, 160, w - 40, 212)
+			P.say(card.NamePlate, "Name", part.name, 14, 0, w - 94, 52, 36, true)
+			local row = P.row(card, "Condition", 20, 216, w - 20, 262, { { Upgrades.CONDITIONS[n + 1], 31, plain = true } }, nil, 14)
+			for box = 1, Upgrades.PER_PART do
+				local cell = Instance.new("Frame")
+				cell.Name, cell.LayoutOrder, cell.Size, cell.BorderSizePixel = "Box" .. box, 10 + box, UDim2.fromOffset(28 * K, 28 * K), 0
+				cell.BackgroundColor3, cell.BackgroundTransparency = Color3.fromRGB(70, 206, 62), box <= n and 0 or 1
+				local edge = Instance.new("UIStroke")
+				edge.Color, edge.Thickness, edge.Parent = INK, 3, cell
+				cell.Parent = row
+			end
+			if n >= Upgrades.PER_PART then
+				P.strip(card, "Done", "cream2", 70, 268, w - 70, 334)
+				P.say(card.Done, "Words", "Done", 10, 0, w - 150, 66, 38, true)
+				continue
+			end
+			local free = Upgrades.bought(lastProfile.ownership, part)
+			if have > 0 or free then
+				local button = P.button(card, "Upgrade", "green", 60, 266, w - 60, 336, function() upgrade(part) end)
+				if not free then badge(button, 18, 9, 52) end
+				P.say(button, "Words", "Upgrade", free and 12 or 74, 0, w - 132, 70, 38, true)
+			else pay(card, 70, 266, w - 70, 336, Prices.robux("upgrade_token"), 42, function() upgrade(part) end) end
+		end
+		-- Guns and boosters: your next one, then two of the five others nearest your level, new every day at UTC midnight (the daily
+		-- gift's day; docs/plan/SHOP-MONEY-PLAN.md H); which two is personal.
+		heading("Guns", "Guns and boosters", 576, 474)
+		local near = lockedParts()
+		if #near == 0 then
+			P.strip(page, "AllYours", "cream", 420, 706, 1252, 820)
+			P.say(page.AllYours, "Words", "Every gun and booster is yours. Wow!", 30, 0, 802, 114, 48, true)
 			return
 		end
-		local part = first.part
-		local card = P.card(page, "NextPart", 4, 50, 208, 1622, 520)
-		P.pic(card, "Shadow", "soft", 120, 214, 480, 300).ImageColor3 = Color3.fromRGB(45, 30, 25)
-		card.Shadow.ImageTransparency = 0.68
-		partView(card, first, 70, 20, 530, 282)
-		P.say(card, "Name", part.name, 560, 62, 1110, 162, 66, true)
-		P.say(card, "Line", partLine(part), 560, 168, 1110, 222, 36)
-		if level >= part.min_level then paperPay(card, "BuyPaper", 1150, 44, 1520, 144, part.paper_price, 48, function() buyPaper(part) end) end
-		if PREVIEW then pay(card, 1150, level >= part.min_level and 162 or 100, 1520, level >= part.min_level and 268 or 212, (Prices.part(part, level)), 58, function() unlockNow(part) end) end
-		-- Today's parts (docs/plan/SHOP-MONEY-PLAN.md H): three of the six parts nearest your level that you don't have, a
-		-- new three every day at UTC midnight (the daily gift's day) for everyone; which three is personal.
-		heading("Today", "Today's parts", 536, 400)
 		local day = now() // 86400
-		aside(1200, 538, function() return "New parts in " .. left(math.max(0, (day + 1) * 86400 - now())) end)
-		local near = lockedParts()
+		aside(1200, 578, function() return "New parts in " .. left(math.max(0, (day + 1) * 86400 - now())) end)
+		local pick = { nextPart() }
 		table.sort(near, function(a, b) return math.abs(a.part.min_level - level) < math.abs(b.part.min_level - level) end)
-		local pool = table.move(near, 1, math.min(6, #near), 1, {})
-		local rng = Random.new(day * 7919 + me.UserId) -- ponytail: picked on the client; a server pick if it ever matters
-		for i = 1, math.min(3, #pool) do
-			local item = table.remove(pool, rng:NextInteger(1, #pool))
+		local pool, rng = {}, Random.new(day * 7919 + me.UserId) -- ponytail: picked on the client; a server pick if it ever matters
+		for _, item in near do if item.part.id ~= pick[1].part.id and #pool < 5 then table.insert(pool, item) end end
+		while #pick < 3 and #pool > 0 do table.insert(pick, table.remove(pool, rng:NextInteger(1, #pool))) end
+		for i, item in pick do
 			local x0, x1 = table.unpack(THREE[i])
 			local each, w = item.part, x1 - x0
-			local small = P.card(page, "Today" .. i, i % 2 + 1, x0, 610, x1, 902)
-			P.pic(small, "Shadow", "soft", 24, 200, 246, 262).ImageColor3 = Color3.fromRGB(45, 30, 25)
+			local small = P.card(page, "Gun" .. i, i % 2 + 1, x0, 648, x1, 904)
+			P.pic(small, "Shadow", "soft", 24, 182, 246, 240).ImageColor3 = Color3.fromRGB(45, 30, 25)
 			small.Shadow.ImageTransparency = 0.68
-			partView(small, item, 14, 30, 252, 250)
-			P.say(small, "Name", each.name, 258, 24, w - 18, 80, 36, true)
+			partView(small, item, 14, 12, 252, 230)
+			P.say(small, "Name", each.name, 258, 14, w - 18, 66, 36, true)
 			local can = level >= each.min_level
-			P.say(small, "Line", partLine(each), 258, 80, w - 18, 118, 26)
-			if can then paperPay(small, "BuyPaper", 262, 126, w - 22, 190, each.paper_price, 33, function() buyPaper(each) end) end
-			if PREVIEW then pay(small, 262, can and 202 or 152, w - 22, can and 268 or 226, (Prices.part(each, level)), 38, function() unlockNow(each) end) end
+			P.say(small, "Line", partLine(each), 258, 66, w - 18, 102, 26)
+			if can then paperPay(small, "BuyPaper", 262, 106, w - 22, 168, each.paper_price, 33, function() buyPaper(each) end) end
+			if PREVIEW then pay(small, 262, can and 176 or 130, w - 22, can and 240 or 204, (Prices.part(each, level)), 38, function() unlockNow(each) end) end
 		end
 	end
 
@@ -1058,7 +1102,7 @@ function ShopScreen.new(playerGui, api)
 		if phone then
 			giftFriend(page, 1140, 128, 1366, 194)
 			wallet(page, 1380, 128, 1622, 194)
-		else aside(1000, 136, "Paper buys parts and opens chests") end
+		else aside(1000, 136, "Paper buys guns, boosters and chests") end
 		-- Biggest first, so the first price seen is the big one (docs/plan/SHOP-MONEY-PLAN.md); the Paper jar closes the last row.
 		local packs = {}
 		for _, product in Commerce.products do if product.benefit == "paper_balance" then table.insert(packs, product) end end
@@ -1118,6 +1162,7 @@ function ShopScreen.new(playerGui, api)
 		if state.page == "Featured" or state.page == "Parts" then
 			local count = 0
 			for _ in profile and profile.ownership or {} do count += 1 end
+			if state.page == "Parts" and profile then table.insert(list, { profile.upgrades, profile.tokensBought, (loadout()) }) end
 			table.insert(list, count); table.insert(list, me:GetAttribute("Paper") or 0); table.insert(list, me:GetAttribute("FoldGoal") or ""); table.insert(list, now() // 86400)
 		elseif state.page == "Chests" then table.insert(list, profile and profile.chests or 0)
 		elseif state.page == "Boosts" then

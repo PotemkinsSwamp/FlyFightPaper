@@ -108,6 +108,18 @@ def quarter(path, i):
 def art(name): return Image.open(UI / name).convert("RGBA")
 
 
+def token():
+    """The upgrade token as the game draws it (client/TokenBadge): a white paper arrow on a round blue paper."""
+    from PIL import ImageDraw
+    out = Image.new("RGBA", (1024, 1024))
+    disc = Image.composite(Image.new("RGBA", CIRCLE.size, (52, 160, 240, 255)), Image.new("RGBA", CIRCLE.size), CIRCLE.getchannel("A")).resize((1000, 1000), Image.LANCZOS)
+    out.alpha_composite(disc, (12, 12))
+    draw = ImageDraw.Draw(out)
+    for down, colour in ((46, (18, 78, 134, 255)), (0, (255, 252, 244, 255))):
+        draw.polygon([(512, 208 + down), (816, 512 + down), (614, 512 + down), (614, 799 + down), (410, 799 + down), (410, 512 + down), (208, 512 + down)], fill=colour)
+    return out
+
+
 def weekly_deal():
     """One picture for all seven weekly deals (Alan 2026-12-19): the shop's star over its yellow and red strips, "Weekly deal"."""
     out, sheet = on_circle((art("shop/ready/icon-pass-star.png"), 0.62, 0, -0.2)), art("shopdeals/ready/strips.png")
@@ -131,7 +143,7 @@ def pictures():
         out["part_" + part] = lambda part=part: on_circle((art(f"parts/{part}.png"), 1, 0, 0))
     for emote in sorted(p.stem for p in (UI / "emotes/pictures").glob("*.png")):  # Codex's drawings of a plain avatar mid-emote (.planning/products/emotes)
         out["emote_" + emote] = lambda emote=emote: on_circle((art(f"emotes/pictures/{emote}.png"), inside(art(f"emotes/pictures/{emote}.png")), 0, 0))
-    out["starter_pack"] = lambda: on_circle((art("parts/wings_1.png"), 0.9, 0, -0.12),  # its four things, side by side
+    out["starter_pack"] = lambda: on_circle((token(), 0.62, 0, -0.14),  # its four things, side by side
                                             (art("shop/ready/icon-paper-small.png"), 0.3, -0.21, 0.13),
                                             (quarter(UI / "hangarshelf/chests/classroom-chests.png", 0), 0.28, 0, 0.14),
                                             (art("shop/ready/icon-clock-star.png"), 0.3, 0.21, 0.13))
@@ -150,6 +162,8 @@ def pictures():
         out[f"streak_save_{days}"] = lambda days=days: two_x(on_circle((art("shop/ready/icon-streak-chain.png"), inside(art("shop/ready/icon-streak-chain.png"), 0.44), 0, 0)),
                                                              f"{days} day" + "s" * (days > 1))
     out["weekly_deal"] = weekly_deal
+    out["upgrade_token"] = lambda: on_circle((token(), 1, 0, 0))
+    out["unfold"] = lambda: on_circle((token(), 0.62, 0, 0.0), *[(art("shop/ready/icon-paper-small.png"), 0.34, dx, dy) for dx, dy in ((-0.21, 0.19), (0.21, 0.19), (0, -0.28))])
     out["match_double"] = lambda: two_x(on_circle((art("shop/ready/icon-paper-pile.png"), 0.8, -0.06, 0.03), (art("shop/ready/icon-pass-star.png"), 0.45, 0.17, -0.16)))
     return out
 

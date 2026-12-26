@@ -40,6 +40,8 @@ function PaperUI.screen(playerGui, name, backgroundIds, floating)
 	-- The background art covers the screen (cropping its edges on other shapes); the buttons and words sit on their own
 	-- sheet that always fits inside it, so on a phone's wide screen nothing is cut off at the top and bottom (2026-10-24).
 	local backdrop = #backgroundIds > 0 and not floating and page("Backdrop") or nil
+	local board -- its picture. The wait below hides this, never the backdrop: whether that shows is the screen's own business (the
+	-- Hangar hides it to show its room, and the wait brought it back as cork over the whole room, 2026-12-25).
 	local sheet = page("Sheet")
 	local grow = 1 -- the pop-in's share of the sheet's size
 	local function fit()
@@ -80,7 +82,7 @@ function PaperUI.screen(playerGui, name, backgroundIds, floating)
 			if sheet.Visible and not cover:GetAttribute("Ready") then late, same = PaperUI.missing(layer) end -- (Ready: the first loading screen, Loading.show)
 			if #late > 0 then
 				sheet.Visible = false
-				if backdrop then backdrop.Visible = false end
+				if backdrop then board.Visible = false end
 				local stepped = false
 				PaperUI.fetch(late, same, layer.Parent, function()
 					if not backdrop and layer.Enabled then layer.Enabled, stepped = false, true end
@@ -88,7 +90,7 @@ function PaperUI.screen(playerGui, name, backgroundIds, floating)
 				if not sheet.Parent then return end
 				if stepped then layer.Enabled = true end
 				sheet.Visible = true
-				if backdrop then backdrop.Visible = true end
+				if backdrop then board.Visible = true end
 				if this ~= shows or not cover.Visible then return end
 				pop = not floating
 			end
@@ -97,7 +99,7 @@ function PaperUI.screen(playerGui, name, backgroundIds, floating)
 	end)
 	-- Background plates come as a 2x2 grid of tiles, drawn as one 3D board (first/BoardPlate: ~7x smaller downloads).
 	if #backgroundIds > 0 then
-		local board = BoardPlate.new(backgroundIds)
+		board = BoardPlate.new(backgroundIds)
 		board.Size, board.Parent = UDim2.fromOffset(PaperUI.W, PaperUI.H), backdrop or sheet
 	end
 	return cover, sheet

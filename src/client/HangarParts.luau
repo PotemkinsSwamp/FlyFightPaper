@@ -160,10 +160,7 @@ function Parts.quick(ctx, kind)
 end
 -- The token plate, tapped: to the first part on the plane that can still be upgraded.
 function Parts.toUpgrade(ctx)
-	for _, slot in { "body", "nose", "wings", "tail" } do
-		if Upgrades.count(ctx.profile.upgrades, ctx.builder.candidate[slot]) < Upgrades.PER_PART then Parts.turnTo(ctx, slot); return end
-	end
-	Parts.turnTo(ctx, "body")
+	Parts.turnTo(ctx, Upgrades.first(ctx.builder.candidate, ctx.profile.upgrades))
 end
 function Parts.tokens(ctx) return tokensOf(ctx), Upgrades.used(ctx.profile, ctx.catalog) end
 -- Every upgrade back: asked first, with what it costs and how many tokens come back.
@@ -300,20 +297,6 @@ local function lookCards(ctx, tab, list, from)
 	end
 	return cards, hang
 end
-
--- What one more upgrade of the part on the plane adds to this plane, as the clipboard shows it ("+2 Speed, +2 Turning").
-local function gain(ctx, part, way)
-	local now = ctx.profile.upgrades
-	local more = table.clone(now)
-	Upgrades.add(more, part.id, way)
-	local by, words = {}, {}
-	for _, row in ctx.rows(ctx.draft, ctx.draft, now, more) do by[row.name] = row.change end
-	if by.Climb and by.Swerve then by.Turning, by.Climb, by.Swerve = math.min(by.Climb, by.Swerve), nil, nil end
-	for _, name in { "Health", "Speed", "Turning", "Climb", "Swerve", "Lift" } do
-		if by[name] then table.insert(words, string.format("%+d %s", by[name], name)) end
-	end
-	return #words > 0 and table.concat(words, ", ") or nil
-end
 -- The part on the plane: what it is, what it becomes next, and its upgrades to pick from.
 local function upgradeFoot(ctx, tab)
 	local state, mine = ctx.state, ctx.profile
@@ -328,7 +311,7 @@ local function upgradeFoot(ctx, tab)
 	elseif pay then small = "No tokens left. You get one every level." end
 	local actions, acts = {}, {}
 	for way, name in Upgrades.ways(part) do
-		local adds = gain(ctx, part, way)
+		local adds = Upgrades.gain(ctx.catalog, ctx.draft, mine.upgrades, part.id, way)
 		if not adds then actions[way] = { text = name, gain = "Top speed reached", tone = "grey" }; continue end
 		local price = Prices.robux("upgrade_token")
 		actions[way] = { text = name, gain = adds, tone = "green", token = not bought and not pay, robux = pay and price or nil }

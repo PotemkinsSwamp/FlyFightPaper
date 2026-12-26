@@ -30,6 +30,28 @@ function Upgrades.bonus(part, upgrades)
 	end
 	return sum
 end
+-- What one more upgrade adds to this plane, counted as its stat rows are ("+3 Health, +2 Lift"); nil = nothing (its top speed is reached).
+function Upgrades.gain(catalog, loadout, upgrades, id, way)
+	local more = table.clone(upgrades)
+	Upgrades.add(more, id, way)
+	local now, new, by, words = catalog:deriveStats(loadout, upgrades), catalog:deriveStats(loadout, more), {}, {}
+	for name, stat in { Health = "health", Speed = "speed", Climb = "pitch", Swerve = "yaw", Lift = "lift" } do
+		local add = math.round(new[stat]) - math.round(now[stat])
+		by[name] = add ~= 0 and add or nil
+	end
+	if by.Climb and by.Swerve then by.Turning, by.Climb, by.Swerve = math.min(by.Climb, by.Swerve), nil, nil end
+	for _, name in { "Health", "Speed", "Turning", "Climb", "Swerve", "Lift" } do
+		if by[name] then table.insert(words, string.format("%+d %s", by[name], name)) end
+	end
+	return #words > 0 and table.concat(words, ", ") or nil
+end
+-- The first slot of a plane whose part can still be upgraded (the token plate, the backpack's Use it).
+function Upgrades.first(loadout, upgrades)
+	for _, slot in { "body", "nose", "wings", "tail" } do
+		if Upgrades.count(upgrades, loadout[slot]) < Upgrades.PER_PART then return slot end
+	end
+	return "body"
+end
 -- Bought in the old shop, with Paper or Robux (a Classic part is in every save's ownership: it was never bought).
 function Upgrades.bought(ownership, part)
 	return part.slot ~= nil and #part.upgrades == 2 and ownership[part.id] == true

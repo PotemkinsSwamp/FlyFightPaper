@@ -117,6 +117,13 @@ function Spec.run()
    local q=Schema.defaults(catalog);q.xpMilli=xpFor(20);q.upgrades=bad;assert(not Schema.validate(q,catalog))
   end
  end)
+ test("what an upgrade adds is what the plane's stats then show, and the first part to upgrade is found",function()
+  local plane=catalog:starterLoadout();plane.wings="wings_1"
+  local words=assert(Upgrades.gain(catalog,plane,{},"wings_1",1));assert(words:match("^%+%d+ Speed"),words)
+  assert(Upgrades.gain(catalog,plane,{},"wings_1",2):find("Swerve"))
+  assert(Upgrades.gain(catalog,plane,{},"tail_1",1)==nil) -- (not on this plane)
+  assert(Upgrades.first(plane,{})=="body" and Upgrades.first(plane,{[plane.body]={3,0},[plane.nose]={3,0}})=="wings")
+ end)
  test("no token is sold when nothing could take it",function()
   local p=Schema.defaults(catalog);assert(Upgrades.room(p,catalog,50))
   assert(not Upgrades.room(p,catalog,72) and Upgrades.room(p,catalog,71))

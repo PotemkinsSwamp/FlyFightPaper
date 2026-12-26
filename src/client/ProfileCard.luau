@@ -244,9 +244,7 @@ function ProfileCard.new(parent, x, y)
 		level.Text = "Level " .. at
 		xp.Text = capped and "max level" or string.format("%d / %d XP", (into or 0) // 1000, (need or 0) // 1000)
 		fillClip.Size = UDim2.fromOffset(P(626) * (capped and 1 or need and need > 0 and math.clamp(into / need, 0, 1) or 0), P(59))
-		local part = LevelBar.nextUnlock(at)
-		nextLine.Text = part and string.format("Next: %s at level %d", part.name, part.min_level)
-			or "Everything unlocked!"
+		nextLine.Text = LevelBar.nextLine(at)
 		Ranks.set(badge, at, prestige)
 		local rank = Ranks.name(at)
 		if rank ~= shownRank then

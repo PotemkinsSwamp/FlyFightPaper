@@ -14,6 +14,11 @@ Claude has pressed no Robux button on it.
   players own come first (`CosmeticOwners`' count) and the best seller of the last four weeks takes its own place; a look rests three weeks after its week.
   The first server of a week picks and saves them, so every server shows the same eight.
 - **The price:** the deal's and the crossed-out usual one are both Roblox's price for that player. Customize asks the same deal price.
+- **Parts page with upgrades** (built and pressed through in FFP Test's Studio 2026-12-25, in no game yet; [plan](../plan/PART-UPGRADES-PLAN.md),
+  [picture and game](../../.planning/part-upgrades/shop-picture-vs-game.jpg)): the four parts of the loadout you fly, their condition and one button each: Upgrade
+  with a token, 49 Robux without, Done at Mint. It opens `PartBuyNote.upgrade`: each choice, what it adds to that plane, its own button. Under them guns and
+  boosters: your next one, then two of the five nearest your level, new each day. The starter pack holds an upgrade token where the Swept Wings were; like every
+  first purchase, a bought token ends the starter offer (`CommerceRules.starterPackEnds`).
 - **One click to buy (2026-12-20, [the fewest steps](../decisions/2026-12-20-fewest-steps.md)):** the green price on Featured's small cards, on every deal and on the starter pack starts the buy; the rest of the card shows the thing bigger (a deal: a pop-up over
   the Deals). "Your next part" is bought from its card when you have the Paper; extra quick clicks don't buy the one after it. The starter pack's chest has a "Prizes & odds" button and opens by itself when it comes. Chests keep their chances page before the buy: a tap on a chest's card opens that page itself, never the shelf of all chests ([decision](../decisions/2026-12-20-fewest-steps.md)).
 - **Buying:** seven products, one for each kind and rarity, used again every week. The look you press is saved before Roblox's box opens (the receipt names only the

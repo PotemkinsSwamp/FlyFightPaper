@@ -126,6 +126,33 @@ function PartBuyNote.token(name, way, adds, to, price, buy)
 	shown()
 end
 
+-- The shop's Upgrade: what the part is now and its choices, one a line (name, what it adds, its button). choices[i] = { text, gain
+-- (nil: top speed reached), robux = a price, or token = uses one of yours, or neither: its own free one; go() }.
+function PartBuyNote.upgrade(title, now, choices)
+	local pays = choices[1].robux ~= nil
+	local warnY = TOP + (1 + #choices) * (SLIP + GAP) + 6
+	sheetFor(warnY + 2 * LINE + 66, title)
+	slip(1, now)
+	for i, choice in choices do
+		local y = TOP + i * (SLIP + GAP)
+		local piece = paper(note, "Choice" .. i, Assets.hud.slip, 120, y, 780, SLIP, i == 1 and 0.5 or -0.5)
+		local words = PaperUI.loud(PaperUI.words(piece, "Words", choice.text .. ": " .. (choice.gain or "top speed reached"), 84, 12, 670, SLIP - 20, 52))
+		words.TextXAlignment, words.TextColor3 = Enum.TextXAlignment.Center, choice.gain and PaperUI.INK or Color3.fromRGB(110, 100, 92)
+		PaperUI.fitWords(words, 670)
+		local function go() close(); choice.go() end
+		if not choice.gain then continue end
+		if choice.robux then PaperUI.robuxButton(note, "Buy" .. i, 930, y - 2, 340, 104, "Buy", PaperUI.commas(choice.robux), 52, go)
+		else
+			local button = PaperUI.button(note, "Use" .. i, Assets.mainmenu.strip.green, choice.token and "Use 1 token" or "Free", 930, y - 2, 340, 104, 1, go, 50)
+			PaperUI.fitWords(button.Label, 300)
+		end
+	end
+	local words = PaperUI.words(note, "Prestige", (pays and "You also get one free every level.\n" or "You get a token every level.\n") .. "Upgrades start over when you prestige.", SIDE, warnY, W - 2 * SIDE, 2 * LINE, 54)
+	words.TextXAlignment, words.TextWrapped = Enum.TextXAlignment.Center, true
+	PaperUI.button(note, "Close", Assets.mainmenu.boxRed, "X", W - 130, 40, 72, 72, 2, close, 44)
+	shown()
+end
+
 -- Unfold: every upgrade taken back (Alan 2026-12-25). back: the tokens you get; paper: its price now (0 = free, the first
 -- time); next: the price after it; have: your Paper; go(nil) pays with Paper, go("robux") opens Roblox's box; getPaper(): the shop.
 function PartBuyNote.unfold(back, paper, next, have, robux, go, getPaper)

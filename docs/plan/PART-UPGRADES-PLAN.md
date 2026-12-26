@@ -118,7 +118,9 @@ On its own branch, so the public game can still get fixes meanwhile. Each step w
    (`py -3.11 .planning/part-upgrades/built_check.py`): Mint 54.6 of 100 against none, 53 against one upgrade a part. Bot matches still to run.
 3. **Customize board, Unfold, Quick build** (built and played in Studio 2026-12-25: [picture and game](../../.planning/part-upgrades/customize-picture-vs-game.jpg),
    [phone](../../.planning/part-upgrades/customize-phone.jpg))**,** with today's looks. The pit stop's Customize is the same board.
-4. **Shop, level-up, pit stop, starter pack, "Next" lines,** and every sentence in the game that says you buy a part.
+4. **Shop, level-up, pit stop, starter pack, "Next" lines,** and every sentence in the game that says you buy a part (built and pressed through in Studio
+   2026-12-25: [shop](../../.planning/part-upgrades/shop-picture-vs-game.jpg), [level-up](../../.planning/part-upgrades/level-up-picture-vs-game.jpg),
+   [the product pictures](../../.planning/part-upgrades/product-pictures.jpg), not uploaded). The two small wings on the level-up card wait for step 5's models.
 5. **The looks:** one plane's four parts first, on a real plane in FFP Test, for Alan's yes. Then the rest.
 6. **Slow phone test, then a whole play-through** as a new player and as an old one, PC and phone.
 7. Alan plays it in FFP Test. The public game only on his word.

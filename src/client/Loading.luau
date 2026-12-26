@@ -480,7 +480,7 @@ function Loading.run()
 			local board = player.PlayerGui:FindFirstChild("MenuBoard")
 			local menu = board and board:FindFirstChild("Cover")
 			if menu and menu.Visible then
-				drawn = if menu.Backdrop.Visible then drawn + 1 else 0
+				drawn = if menu.Backdrop.Board.Visible then drawn + 1 else 0
 			elseif menu then
 				away = away or os.clock()
 				if os.clock() - away > 0.5 then break end
