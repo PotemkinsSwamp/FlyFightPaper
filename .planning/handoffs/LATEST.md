@@ -20,8 +20,8 @@ Previous (marketing): [TikTok and Moments read, creators picked](handoff-2026-12
 
 [First Fold trails saved](handoff-2026-12-09-1629-trails-lane-first-fold-saved.md). Cloud version 1623 includes Dragon gold and ash, unpublished. Next check ordinary equipment with two players.
 
-★ START HERE (beta): Going down now pays out: slips of Paper, XP scraps and the level bar, with small pay for simple flying (2026-12-26), built on the branch, not published. Next: closing the report card, the teaching hand, the break in your Hangar, pictures on buttons, then one combined Play on Alan's go. FFP Test is on 162, the public game untouched ([handoff](handoff-2026-12-26-1919-beta-lane-going-down-pays-out.md)).
-Previous (beta): [handoff](handoff-2026-12-26-1823-beta-lane-town-toys-cut-low-mode-simpler.md)
+★ START HERE (beta): All five backlog jobs are built on the branch, not published (2026-12-26): going down pays out, the report card closes, the break in your Hangar, the teaching hand, pictures on bars and buttons with a small ladder. Next: the picture sheet's upload, then one combined Play, each on Alan's go. FFP Test is on 162, the public game untouched ([handoff](handoff-2026-12-26-2031-beta-lane-five-jobs-built.md)).
+Previous (beta): [handoff](handoff-2026-12-26-1919-beta-lane-going-down-pays-out.md)
 
 
 
