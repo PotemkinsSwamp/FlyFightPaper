@@ -12,9 +12,11 @@ local Assets = require(Root.Shared.UIAssets)
 local PaperUI = require(script.Parent.PaperUI)
 local ScreenFit = require(script.Parent.ScreenFit)
 local Audio = require(script.Parent.Audio)
+local Guide = require(script.Parent.Guide)
 
 local BOTTOM, GAP = 14, 22 -- the row's place above the screen's edge, and between the two
 local POP, DEAF = 0.18, 0.15 -- seconds: their pop-in; taps this soon after don't count (a thumb was still on its way)
+local FLIGHT = 1.5 -- seconds: one takeoff of the little plane on Launch
 local AGAIN = 2 -- seconds without an answer after a press: the buttons come back
 local TAGGED = 3 -- "More planes" while a save has finished fewer matches than this
 -- 1080p sizes: Launch and Hangar (the strips' own shape); a phone's are bigger to be 44 points tall and more.
@@ -91,7 +93,7 @@ function Quick.start(getPlane)
 		words.Size, words.TextXAlignment, words.TextColor3, words.ZIndex = UDim2.fromScale(1, 1), Enum.TextXAlignment.Center, Color3.new(1, 1, 1), 3
 		PaperUI.fitWords(words, w * 0.8)
 	end
-	local drawn
+	local drawn, taking
 	local function draw()
 		local phone, keys = PaperUI.isPhone(), Input.PreferredInput == Enum.PreferredInput.KeyboardAndMouse
 		local key = table.concat({ tostring(phone), tostring(keys), tostring(matches), tostring(offered()) }, " ")
@@ -111,7 +113,14 @@ function Quick.start(getPlane)
 		local size = s.launch
 		local launch = PaperUI.button(row, "Launch", Assets.mainmenu.strip.yellow, "Launch", from + s.hangar.X + GAP, 0, size.X, size.Y, -1, function() press("again") end, math.round(size.Y * 0.6))
 		if keys then tag(launch, "Space", size.X - 130, 150, 3) end
-		local hangar = PaperUI.button(row, "Hangar", Assets.mainmenu.strip.blue, "Hangar", from, (h - s.hangar.Y) / 2, s.hangar.X, s.hangar.Y, 1, function() press("hangar") end, math.round(s.hangar.Y * 0.6))
+		-- Without its words (Alan 2026-12-26): a plane takes off across Launch, over and over; Hangar has your desk, and is still.
+		launch.ClipsDescendants = false
+		launch:FindFirstChildWhichIsA("TextLabel", true).Position += UDim2.fromOffset(size.Y * 0.36, 0)
+		taking = Guide.picture(launch, "plane", 0, 0, size.Y * 0.8)
+		taking.ZIndex = 4
+		local hangar = PaperUI.button(row, "Hangar", Assets.mainmenu.strip.blue, "Hangar", from, (h - s.hangar.Y) / 2, s.hangar.X, s.hangar.Y, 1, function() press("hangar") end, math.round(s.hangar.Y * 0.54))
+		hangar:FindFirstChildWhichIsA("TextLabel", true).Position += UDim2.fromOffset(s.hangar.Y * 0.36, 0)
+		Guide.picture(hangar, "desk", s.hangar.Y * 0.28, s.hangar.Y * 0.1, s.hangar.Y * 0.8).ZIndex = 4
 		if matches > 0 and matches < TAGGED then tag(hangar, "More planes", -30, phone and 260 or 200, -3) end
 	end
 
@@ -129,6 +138,13 @@ function Quick.start(getPlane)
 		local u = math.clamp((os.clock() - since) / POP, 0, 1) - 1
 		local grow = math.max(0.01, 1 + 2.7 * u * u * u + 1.7 * u * u)
 		pop.Scale = Quick.scale() * grow
+		if taking then -- rolls, lifts off to the upper right, and is back at the start
+			local size, v = taking.Size.X.Offset, (os.clock() - since) % FLIGHT / FLIGHT
+			local go = math.clamp((v - 0.45) / 0.35, 0, 1)
+			taking.Position = UDim2.fromOffset(size * (0.85 + 0.9 * go * go), size * (0.68 - 1.1 * go * go))
+			taking.ImageTransparency = v > 0.8 and 1 or math.max(0, (go - 0.6) / 0.4, 1 - v / 0.1)
+			taking.Rotation = 14 - 14 * go
+		end
 		gui.Enabled = true
 	end)
 end

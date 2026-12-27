@@ -61,6 +61,8 @@ local function buzz(kind)
 	if buzzes[kind] then buzzes[kind]:Play() end
 end
 
+Feel.buzz = buzz -- ("tap" or "bite")
+
 local function rip(plane)
 	buzz("bite")
 	play(paperOf(plane), "rip", 1, 0.95 + math.random() * 0.1)

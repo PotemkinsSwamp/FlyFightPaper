@@ -73,7 +73,7 @@ flight.onDeath=function(p,cause) combat:death(p,cause) end
 flight.upgradesOf=function(player) local profile=profiles:view(player);return profile and profile.upgrades end
 flight.trackOf=function(p) local info=combat.info[p.id];return info and info.track or {} end
 flight.onRefold=function(p) combat:refit(p) end
-flight.onLand=function(p) desks:perform(p,"refill") end
+flight.onLand=function(p) desks:perform(p,"refill");rounds:flightEarn(p,"land",1) end
 -- The winners' moment: the top 3 jump up on their desks; everyone sits back down for the vote lap.
 local removed=flight.onRemoved
 flight.onRemoved=function(p,cause) combat:detach(p);avatars:remove(p);if removed then removed(p,cause) end end

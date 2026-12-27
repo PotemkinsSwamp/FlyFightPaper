@@ -22,6 +22,7 @@ local function nextUnlock(level)
 	for _, list in Catalog.structuresBySlot do for _, part in list do consider(part) end end
 	return best
 end
+LevelBar.nextPart = nextUnlock
 -- "Next: Staple Burst Gun at level 3"; or the next token or condition, whichever comes first.
 function LevelBar.nextLine(level)
 	local part = nextUnlock(level)

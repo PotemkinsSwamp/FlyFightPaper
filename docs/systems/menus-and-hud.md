@@ -4,6 +4,10 @@
 Every screen is made of classroom crafts: a bulletin-board main menu, a kraft-folder hangar, lined-paper results, crayon lettering. In flight the HUD shows the aim circle and nose dot, health, Lift and boost, weapon readiness and heat, lock-on warnings, enemy markers with edge arrows, the kill feed and the round strip.
 
 ## Where it stands (2026-12-04)
+**Going down shows what the flight earned (2026-12-26, `GoingDown`, on the `part-upgrades` branch, not published):** at the top right, clear of the
+fold cam's cards and of Launch, up to six Paper slips slam onto one count, burst into XP scraps and fill the level bar; launching early rushes the rest
+in at four times the speed. Launch has a plane taking off across it, Hangar a still picture of the desk. In the air the same pictures pop up with "+2"
+(`ScorePopups`). Studio: Dev > "Going down (show)". Seen in the hidden PC version only; the pictures aren't uploaded yet (`UIAssets.guide` holds a stand-in).
 **Touch screens' Health, Lift and Boost (2026-12-20, after Alan's look at live 2340, [playtest](../playtests/2026-12-20-live-2340-first-look.md)):**
 they sit under the plane in the bottom middle (`BarsTouch`), slimmer and shorter strips (52 tall, cells 24 x 26, 540
 wide, against a PC's 70, 31 x 32 and 630), the words at their size (already a phone's smallest, about 17 px on an

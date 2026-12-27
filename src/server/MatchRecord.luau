@@ -151,7 +151,7 @@ function Record:life(p, about, now)
 	if not me then
 		local person = p.player and visitor(p.player)
 		me = { id = p.id, index = #self.order + 1, builds = {}, from = now, repairedAt = p.repairedAt or 0, pickupUntil = p.pickupUntil or 0,
-			row = { who = person and person.who, bot = not person and (p.tier or "bot") or nil, planes = {}, st = {}, quiet = 0, lands = 0, repairs = 0, pickups = 0, bounces = 0, again = 0, brake = 0 }, bouncedAt = p.bouncedAt or 0, again = p.quickLaunches or 0 }
+			row = { who = person and person.who, bot = not person and (p.tier or "bot") or nil, planes = {}, st = {}, quiet = 0, lands = 0, repairs = 0, pickups = 0, bounces = 0, again = 0, brake = 0, refills = 0, pay = {} }, bouncedAt = p.bouncedAt or 0, again = p.quickLaunches or 0 }
 		for key, value in about or {} do me.row[key] = value end
 		me.player = person and p.player
 		table.insert(self.order, me)
@@ -228,6 +228,16 @@ function Record:fold(victim, killer, how, weapon, assists, far, facts, now)
 	if #self.folds < MOST then table.insert(self.folds, row) end
 end
 
+function Record:refill(p)
+	local me = self.pilots[p.id]
+	if me then me.row.refills += 1 end
+end
+-- Paper from FlightPay, by what it was for.
+function Record:pay(id, what, paper)
+	local me = self.pilots[id]
+	if me then add(me.row.pay, what, paper) end
+end
+
 -- Every RoundRuntime step, for each plane in the match. eraser: the chalk eraser (its cloud hides planes).
 function Record:tick(p, dt, now, eraser)
 	local me = self.pilots[p.id]
@@ -298,6 +308,7 @@ function Record:table(now, result, earnings, paid)
 	for _, me in self.order do
 		local id, row = me.id, table.clone(me.row)
 		row.st, row.quiet, row.brake, row.planes = tidy(row.st), short(row.quiet), short(row.brake), {}
+		row.pay = next(row.pay) and row.pay or nil
 		for i, plane in me.row.planes do
 			local copy = table.clone(plane)
 			copy.s, copy.boost, copy.took, copy.shots, copy.hits, copy.dmg = short(plane.s), short(plane.boost), short(plane.took), tidy(plane.shots), tidy(plane.hits), tidy(plane.dmg)

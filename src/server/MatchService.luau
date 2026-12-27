@@ -149,6 +149,7 @@ function Match:join(options)
             teamId = r.mode ~= "FFA" and self:_team() or nil }
         r.participants[options.key], r.participantsCount = p, r.participantsCount + 1
     end
+    p.finishPaper = options.finishPaper -- (a player's own finish bonus: FlightPay.completion)
     p.actorId, p.present, p.connected, p.sample, p.activityUntil = options.actorId, true, true, nil, self.now
     r.actorKeys[options.actorId] = p.key
     return true, detached({ matchId = r.id, participantKey = p.key, teamId = p.teamId })
@@ -755,7 +756,7 @@ function Match:_end(at, reason)
         local podium = eligible and not draw and place and place <= 3
         row.place, row.victory, row.completion = place, winners[p.key] == true, eligible
         row.foldsByEnemy, row.fallen = nil, nil
-        row.finalPaper = p.wantedPaper + (eligible and e.completion_paper or 0) + (win and e.win_paper or 0)
+        row.finalPaper = p.wantedPaper + (eligible and (p.finishPaper or e.completion_paper) or 0) + (win and e.win_paper or 0)
             + (podium and e.podium_paper_by_place[place] or 0)
         row.finalXP = (eligible and e.completion_xp or stayed and e.stayed_xp or 0) + (win and e.win_xp or 0)
             + (podium and e.podium_xp_by_place[place] or 0)

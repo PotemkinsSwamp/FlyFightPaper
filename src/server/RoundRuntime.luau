@@ -31,6 +31,7 @@ local Playtime=require(Root.Shared.PlaytimeRules)
 local Ranks=require(Root.Shared.Ranks)
 local Rating=require(Root.Shared.PilotRating)
 local Beginner=require(Root.Shared.BeginnerRules)
+local FlightPay=require(Root.Shared.FlightPay)
 local Looks=require(Root.Shared.LooksRules)
 local BuilderModel=require(Root.Shared.BuilderModel)
 local WALL_GRACE_SECONDS=2 -- ponytail: a fixed grace; move to config/gameplay.json if it needs tuning
@@ -357,6 +358,7 @@ function Runtime.new(flight,combat,bots,profiles,commerce)
     if s and cause=="departure" then pcall(Telemetry.gear,p.player,r.mode,s.byGear,s) end
    end
    if p.identity and not p.practice then self:note("leave",p,cause=="departure" and "game" or p.kind=="human" and "menu" or "room",workspace:GetServerTimeNow()) end
+   self:payFlight(p)
    if p.kind=="human" and cause~="departure" then self.engine:withdraw(p.id) else self.engine:disconnect(p.id) end
    if p.identity and not p.practice then self:saveLeaver(p.id) end
   elseif self.engine.round then self.engine:clearRival(p.id)
@@ -367,7 +369,8 @@ function Runtime.new(flight,combat,bots,profiles,commerce)
  flight.onLaunch=function(player) self:firstMinutes(player,4) end
  combat.onDamage=function(...) self:combatDamage(...) end
  combat.onShot=function(p,weapon) self:tally(p,"shots",weapon,1);self:aimNote(p,"shot");if p.identity and self.engine.phase=="ACTIVE" then self:note("shot",p,weapon) end end
- flight.onPickup=function(p) local s=self:missionStat(p);if s then s.boosts+=1 end end
+ flight.onPickup=function(p) local s=self:missionStat(p);if s then s.boosts+=1 end;self:flightEarn(p,"bolt",1) end
+ flight.onRefill=function(p) if p.identity then self:note("refill",p);self:flightEarn(p,"lift",1) end end
  profiles.onBountyLeave=function(player) self:returnBounties(tostring(player.UserId)) end
  combat.onDeath=function(...) return self:combatDeath(...) end
  -- To the menu mid-match, then out of the game: their weapons' numbers go now (the match's end won't find them).
@@ -393,6 +396,7 @@ function Runtime:note(what,...)
  return ok and answer
 end
 function Runtime:combatDamage(attacker,victim,amount,at,weapon,soak,locked)
+ if attacker~=victim and victim.identity then self:flightEarn(attacker,"hit",amount) end
  if attacker.identity and victim.identity and self.engine.phase=="ACTIVE" then self:note("hit",attacker,victim,amount,weapon,soak,locked,workspace:GetServerTimeNow()) end
  self:combatEvent("weaponDamage",victim,{attacker=attacker.identity,amount=amount,
   posthumous=attacker.model:GetAttribute("State")=="DESTROYED",attackerDamageCount=attacker.damageCount or 0,
@@ -454,6 +458,7 @@ function Runtime:combatDeath(victim,cause,killer,assists,history,damage,total,fi
  if victim.identity and self.engine.phase=="ACTIVE" then
   local helpers={};for _,id in ipairs(assists) do table.insert(helpers,self.flight.byId[id]) end
   self:note("fold",victim,folder,NO_DEATH[cause] or how,folder and lastWeapon(killer),helpers,far,facts,workspace:GetServerTimeNow())
+  if not NO_DEATH[cause] and how~="left" then self:flightDown(victim) end
  end
  if folder and typeof(folder.player)=="Instance" then
   self:countTakedowns(folder)
@@ -527,7 +532,7 @@ function Runtime:liveMissions(player,missions)
    if not ok then return missions end
    local earned=self.earnedTotals[row.actorId]
    summary.eligible,summary.completedAt=true,os.time()
-   summary.paper=math.floor(summary.paper+(earned and earned.boostPaper or 0)) -- the end adds the final bonus, as the jar does
+   summary.paper=math.floor(summary.paper+(earned and (earned.boostPaper or 0)+(earned.flightPaper or 0) or 0)) -- the end adds the final bonus, as the jar does
    local live,finished=Missions.applyMatch(missions,summary,true)
    if not live then return missions end
    return live,finished,summary,row.key
@@ -544,7 +549,8 @@ function Runtime:bind(p)
  local present=self.engine.round.participants[p.id]
  if not present or not present.present then
   local ok,facts=self.engine:join({key=p.id,actorId=p.id,controllerType=p.kind,userId=p.player and p.player.UserId,
-   displayName=p.name,priorQualifyingMatches=prior and prior.qualification.count or 0})
+   displayName=p.name,priorQualifyingMatches=prior and prior.qualification.count or 0,
+   finishPaper=p.player and FlightPay.completion(FlightPay.share(prior and prior.statistics and prior.statistics.matches)) or nil})
   if not ok then warn("Could not join pilot: "..tostring(facts));return end
   p.team=facts.teamId
  end
@@ -1198,6 +1204,66 @@ function Runtime:friendsTag()
   if player:GetAttribute("FriendsHere")~=n then player:SetAttribute("FriendsHere",n) end
  end
 end
+-- Small pay for simple flying (shared/FlightPay). What one flight brought, points included, is kept by kind in self.flights
+-- as the save takes it, and goes to its pilot when they go down (flightDown; client GoingDown).
+local SLIPS={zone="zone",target="target",prop="target",fold_assist="hit"} -- (everything else a point is given for belongs to a takedown)
+function Runtime:flown(id,what,paper,xp)
+ self.flights=self.flights or {};local flight=self.flights[id] or {};self.flights[id]=flight
+ local slip=flight[what] or {paper=0,xp=0};flight[what]=slip;slip.paper+=paper;slip.xp+=xp
+end
+function Runtime:flightEarn(p,what,amount)
+ if not (p and p.player and p.identity and self.engine.phase=="ACTIVE" and self.flightPay) then return end
+ local pay=self.flightPay[p.id]
+ if not pay then
+  local profile=self.profiles:view(p.player)
+  if not profile then return end
+  pay=FlightPay.new(profile.statistics and profile.statistics.matches);pay.owed={};pay.serial=0;pay.sentAt=self.engine.now;self.flightPay[p.id]=pay
+ end
+ local paper=FlightPay.earn(pay,what,amount)
+ if paper<=0 then return end
+ pay.owed[what]=(pay.owed[what] or 0)+paper
+ if what~="down" then self:tell(p.id,{kind="pay",what=what,paper=paper}) end
+end
+-- All of it this match so far, at 1x.
+function Runtime:flightPaper(id)
+ local pay,paper=self.flightPay and self.flightPay[id],0
+ if pay then for _,each in pairs(pay.paid) do paper+=each end end
+ return paper
+end
+-- Into the save, all kinds at once: every few seconds, and as a flight ends. now: this moment, whatever the clock says.
+function Runtime:payFlight(p,now)
+ local pay=self.flightPay and self.flightPay[p.id];local round=self.engine.round
+ if not pay or not round or not next(pay.owed) or now==false and self.engine.now-pay.sentAt<Economy.flight_pay.send_seconds then return end
+ local owed,paper=pay.owed,0;for _,each in pairs(owed) do paper+=each end
+ pay.owed={};pay.serial+=1;pay.sentAt=self.engine.now
+ local id,totals=p.id,self.earnedTotals
+ self.friendsSeen=self.friendsSeen or {};self.friendsSeen[id]=self.friendsSeen[id] or {} -- (with friends: as for points, `earnings`)
+ local friends=self:friendsHere(round.participants,p.player.UserId,self.friendsSeen[id])
+ if friends>0 then self.friendPaper[id]=(self.friendPaper[id] or 0)+paper*friends end
+ self:reward(p.player.UserId,round.id..":flight:"..id..":"..pay.serial,{kind="finalBonus",finalPaper=paper,finalXP=paper*FlightPay.XP},nil,function(input) -- (nil: with the boost that is on now)
+  local total=totals[id] or {paper=0,xp=0,missed=0};totals[id]=total
+  total.paper+=paper*input.multipliers.paper;total.xp+=paper*FlightPay.XP*input.multipliers.xp
+  if input.multipliers.paper==1 then total.missed+=paper else total.boostPaper=(total.boostPaper or 0)+paper end
+  total.flightPaper=(total.flightPaper or 0)+paper
+  for what,each in pairs(owed) do
+   self:flown(id,what,each*input.multipliers.paper,each*FlightPay.XP*input.multipliers.xp);self:note("pay",id,what,each)
+  end
+ end)
+end
+-- Down: this flight's slips to its pilot, a moment later so that the last shots are in the save too.
+function Runtime:flightDown(p)
+ if not p.player then return end
+ if (p.flightSeconds or 0)>=Economy.flight_pay.down_after_seconds then self:flightEarn(p,"down",1) end
+ p.flightSeconds=0
+ self:payFlight(p)
+ if self.rewardQueue then self.rewardQueue:step() end
+ task.delay(.3,function()
+  local flight,profile=self.flights and self.flights[p.id],self.profiles:view(p.player)
+  if not flight or not profile or self.engine.phase~="ACTIVE" then return end
+  self.flights[p.id]=nil
+  self:tell(p.id,{kind="flight",slips=flight,xp=math.floor(profile.xpMilli/1000)})
+ end)
+end
 function Runtime:earnings()
  local r=self.engine.round;if not r then return end
  for _,p in pairs(r.participants) do
@@ -1225,6 +1291,8 @@ function Runtime:earnings()
    if friends>0 then self.friendPaper[event.actorId]=(self.friendPaper[event.actorId] or 0)+event.points*Economy.paper_per_point*friends end
    local totals=self.earnedTotals
    self:reward(event.userId,event.factId,{kind="contribution",points=event.points},event.at,function(input)
+    self:flown(event.actorId,SLIPS[event.kind] or "fold",
+     event.points*Economy.paper_per_point*input.multipliers.paper,event.points*Economy.xp_per_point*input.multipliers.xp)
     local total=totals[event.actorId] or {paper=0,xp=0,missed=0};totals[event.actorId]=total
     total.paper+=event.points*Economy.paper_per_point*input.multipliers.paper
     -- Paper earned without 2x: the report card's "2x Paper would have given you +X" (true even if a boost ran out mid-match).
@@ -1256,6 +1324,7 @@ function Runtime:begin(mode)
  if self.onBegin then self.onBegin() end
  self.sequence=0;self.earningCursor=0;self.finished=false;self.settled=false;self.earnedTotals={};self.finalRewards={};self.settledRows={};self.missionStats={};self.leaverStats={};self.banking={};self.banked={}
  self.friendPaper={};self.friendsSeen={};self.friendCounts={};self.giftWaiting={};self.tallyCounts={}
+ self.flightPay={};self.flights={}
  self.challenges={};self.asked={};self.challengeWins={}
  self.reacts={};self.botReacts={}
  self.botAsksAt=if math.random()<CHALLENGE.bot_chance then self.engine.now+math.random(CHALLENGE.bot_from_seconds,CHALLENGE.bot_to_seconds) else nil
@@ -1681,6 +1750,7 @@ function Runtime:finish()
  for _,shot in pairs(self.combat.shots) do self.combat:finish(shot) end
  assert(self.engine:sealCombatDrain(self.engine.round.id,self.engine.round.lastSequence))
  self:scoringAttributes()
+ for _,p in pairs(self.flight.pilots) do if p.player then self:payFlight(p) end end
  self.finished=true
  self.lastRound={mode=self.engine.round.mode,seconds=self.engine.round.endedAt-self.engine.round.startedAt,records=self.flight.records,shots=self.combat.totalFired-(self.startShots or 0),hits=self.combat.totalHits-(self.startHits or 0)}
  self:earnings()
@@ -1795,7 +1865,7 @@ function Runtime:queueSettlement()
    -- of the match's Paper, paid with the final bonus like the friends' (a 2x boost doubles it); then a properly played
    -- match draws one more, two in the top half of the scoreboard (participants come in scoreboard order).
    local marks=profile and profile.tallyMarks or 0
-   local tally=EconomyRules.tallyBonusPaper(row.contribution*Economy.paper_per_point+ordinaryPaper,marks)
+   local tally=EconomyRules.tallyBonusPaper(row.contribution*Economy.paper_per_point+self:flightPaper(row.actorId)+ordinaryPaper,marks)
    local add=EconomyRules.tallyAdd(table.find(r.result.participants,row),#r.result.participants,row.completion==true)
    self.tallyCounts=self.tallyCounts or {};self.tallyCounts[row.key]={marks=marks,paper=tally,added=add}
    if add>0 then self:reward(row.userId,r.id..":tally:"..row.key,{kind="tally",add=add}) end
@@ -1871,7 +1941,7 @@ function Runtime:queueSettlement()
     local final=rewards[row.key]
     local boostPaper=contribution and contribution.boostPaper or 0
     local finalBoost=final and final.paper-row.finalPaper or 0
-    input.missions.paper=math.floor(basePaper+boostPaper+finalBoost)
+    input.missions.paper=math.floor(basePaper+(contribution and contribution.flightPaper or 0)+boostPaper+finalBoost)
    end)
    -- Goals kept while the match was on (sendProfile) get the report card's gold star too.
    local star=self.banked and self.banked[row.key] and Players:GetPlayerByUserId(row.userId)
@@ -1970,6 +2040,7 @@ function Runtime:step(dt)
      self.engine:observe(p.id,{state=p.model:GetAttribute("State"),protected=self.flight:protected(p,workspace:GetServerTimeNow()),eligible=true,overlay=p.overlay==true,position=p.body.Position})
      if p.player and p.model:GetAttribute("State")=="FLYING" then
       self:gearCount(p,nil,"seconds",ServerConfig.round.step_seconds)
+      p.flightSeconds=(p.flightSeconds or 0)+ServerConfig.round.step_seconds;self:flightEarn(p,"air",ServerConfig.round.step_seconds);self:payFlight(p,false)
       self:aimNote(p,"air",ServerConfig.round.step_seconds)
       for _,gun in ipairs(p.loadout.weapon_mounts) do if gun then self:tally(p,"gunSeconds",gun,ServerConfig.round.step_seconds) end end -- (two of a gun: twice the seconds)
       local direction=p.body.CFrame.LookVector

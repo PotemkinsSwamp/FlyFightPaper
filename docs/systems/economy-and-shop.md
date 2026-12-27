@@ -78,6 +78,11 @@ The old weekly three-match Sticker chest has retired. Three matches can now come
 Buying with Paper pays for an immediate opening. A Robux purchase delivers an unopened chest of the exact family and tier bought. The direct Robux prices are below the cost of the same Paper at the largest pack's rate (skin chests about 10%, trail chests more). The first-buy Paper bonus can change that comparison. The server checks paid-random-item eligibility for paid openings and purchases, including the starter pack. Earned openings remain available if the check fails or the account is restricted. Real checkout is switched off. [Roblox paid random item guidance](https://create.roblox.com/docs/production/monetization/paid-random-items).
 
 ## Where it stands (2026-11-18; daily gift screens 2026-12-02; earning halved 2026-12-05; products on Roblox 2026-12-06)
+**Small pay for simple flying (built 2026-12-26 on the `part-upgrades` branch, not published):** `economy.json` `flight_pay`, counted by the
+server (`RoundRuntime:flightEarn`), saved every 5 seconds and as a flight ends; full for a pilot's first 3 matches, faded out by the 11th. The finish
+bonus goes from 45 to 30 Paper with the same fade. Going down shows what the flight brought ([menus and HUD](menus-and-hud.md)). The match record has
+`refills` and `pay` for each player.
+
 **Welcome chest (built 2026-12-07, [plan](../plan/PROGRESS-EVERY-DAY-PLAN.md) item 1; made bigger the same day on
 Alan's look at a film, "all kind of small"; OK'd by Alan in Studio the same day; the banner is a Studio-only local
 picture until his go to upload it).** Every new save gets one Paper skin chest: saved at its first takedown (`Runtime:combatDeath`, so leaving early keeps it) or, with none, at the end of its first match ever;
@@ -591,6 +596,7 @@ and applicable permissions are verified. Mock UI is unambiguously development-on
 | File | What it does |
 |---|---|
 | `src/shared/EconomyRules.luau` | Points to Paper and XP, bonuses, levels, purchases |
+| `src/shared/FlightPay.luau` | Small pay for simple flying: air time, damage, Lift refills, landings, bolts, going down; limits and the fade |
 | `src/shared/PartUpgrades.luau` | Part upgrades: conditions, what each upgrade adds, how one is paid (Paper, token, Robux), tokens, what is refused, Unfold's price, parts bought before. Test: `tests/unit/PartUpgrades.spec.luau` |
 | `tools/pacing.py` | The pacing test (backlog D9): Paper and XP a day for a sparing, average and keen player, when each weapon, all parts and a skin come within reach; `--match`, `--boxes`, `--treasure`, `--gift`, `--missions`, `--weekly`, `--xp` and `--parts` try other numbers; it also prints the longest wait for something new |
 | `src/shared/CommerceRules.luau` | Shop products and 2x passes |

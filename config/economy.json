@@ -183,6 +183,24 @@
     "unfold_paper_step": 500,
     "unfold_paper_max": 5000
   },
+  "flight_pay": {
+    "_comment": "Small pay for simple flying (docs/plan/GOING-DOWN-PAYOUT-PLAN.md, Alan 2026-12-26): Paper for each `per` seconds or damage, or each time, at most `most` times a match. `new`: a pilot's first full_matches matches; `later`: once the fade is over. lift_refill_share: a fan refilled Lift once a pass gave this much of the tank.",
+    "full_matches": 3,
+    "fade": [0.85, 0.7, 0.55, 0.4, 0.3, 0.2, 0.1],
+    "xp_per_paper": 2,
+    "experienced_completion_paper": 30,
+    "lift_refill_share": 0.25,
+    "down_after_seconds": 10,
+    "send_seconds": 5,
+    "kinds": {
+      "air": {"per": 10, "new": 2, "later": 1},
+      "hit": {"per": 10, "new": 1, "later": 0},
+      "lift": {"most": 3, "new": 3, "later": 3},
+      "land": {"most": 2, "new": 5, "later": 0},
+      "bolt": {"most": 5, "new": 2, "later": 0},
+      "down": {"most": 3, "new": 5, "later": 0}
+    }
+  },
   "starter_pack": {
     "chest": "paper",
     "tokens": 1,

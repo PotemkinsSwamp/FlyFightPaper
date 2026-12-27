@@ -262,6 +262,10 @@ function DevTools.menu(initialCategory)
 				return player:GetAttribute("DevAll") == false and "Account: level " .. (player:GetAttribute("Level") or "?")
 					or "Account: everything unlocked"
 			end, function() round("devAll") end, studio = true },
+			-- What a flight earned (GoingDown), with every kind of slip and a level gained, wherever you are; nothing is paid.
+			{ "Going down (show)", function()
+				require(script.Parent.GoingDown).show({ slips = { air = { paper = 4, xp = 8 }, hit = { paper = 6, xp = 12 }, lift = { paper = 3, xp = 6 }, bolt = { paper = 2, xp = 4 }, down = { paper = 5, xp = 10 }, fold = { paper = 18.2, xp = 68 } }, xp = 320 })
+			end, studio = true, close = true },
 			-- The next rank's "RANK UP!" note (5, 10 ... 45, then round again); nothing saved.
 			{ "Rank up note", function() rankTurn = rankTurn % 9 + 1; Root:SetAttribute("DevLevelNote", rankTurn * 5) end, studio = true },
 			-- A save nobody has played on, straight to the desk as a first visit goes (server testAccount "new"); Studio and

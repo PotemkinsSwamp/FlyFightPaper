@@ -159,6 +159,56 @@ return JSONTypes.map({
         ["_comment"] = "A player's first fold ever (Alan 2026-12-03, docs/plan/FIRST-MINUTES-PLAN.md piece 6c): a Paper gift, once per account, with the FIRST FOLD! stamp.",
         ["paper"] = 100,
     }),
+    ["flight_pay"] = JSONTypes.map({
+        ["_comment"] = "Small pay for simple flying (docs/plan/GOING-DOWN-PAYOUT-PLAN.md, Alan 2026-12-26): Paper for each `per` seconds or damage, or each time, at most `most` times a match. `new`: a pilot's first full_matches matches; `later`: once the fade is over. lift_refill_share: a fan refilled Lift once a pass gave this much of the tank.",
+        ["down_after_seconds"] = 10,
+        ["experienced_completion_paper"] = 30,
+        ["fade"] = JSONTypes.array({
+            [1] = 0.85,
+            [2] = 0.7,
+            [3] = 0.55,
+            [4] = 0.4,
+            [5] = 0.3,
+            [6] = 0.2,
+            [7] = 0.1,
+        }),
+        ["full_matches"] = 3,
+        ["kinds"] = JSONTypes.map({
+            ["air"] = JSONTypes.map({
+                ["later"] = 1,
+                ["new"] = 2,
+                ["per"] = 10,
+            }),
+            ["bolt"] = JSONTypes.map({
+                ["later"] = 0,
+                ["most"] = 5,
+                ["new"] = 2,
+            }),
+            ["down"] = JSONTypes.map({
+                ["later"] = 0,
+                ["most"] = 3,
+                ["new"] = 5,
+            }),
+            ["hit"] = JSONTypes.map({
+                ["later"] = 0,
+                ["new"] = 1,
+                ["per"] = 10,
+            }),
+            ["land"] = JSONTypes.map({
+                ["later"] = 0,
+                ["most"] = 2,
+                ["new"] = 5,
+            }),
+            ["lift"] = JSONTypes.map({
+                ["later"] = 3,
+                ["most"] = 3,
+                ["new"] = 3,
+            }),
+        }),
+        ["lift_refill_share"] = 0.25,
+        ["send_seconds"] = 5,
+        ["xp_per_paper"] = 2,
+    }),
     ["friends"] = JSONTypes.map({
         ["_comment"] = "Bring friends (Alan 2026-11-30, docs/decisions/2026-11-30-bring-friends.md): +10% of the match's Paper per Roblox friend in it, up to 5; an invited new player gets invitee_chest after their first match; the inviter gets inviter_chests in order for each friend who opened it, starting over after the last (forever, each friend once); joining the group pays group_chest once (group_id 0 = switched off; Alan 2026-12-07: his group CatNap Games, LLC, a Paper chest opened as a trail, docs/decisions/2026-12-07-reminders-box-timing-and-free-chest.md).",
         ["group_chest"] = "paper",

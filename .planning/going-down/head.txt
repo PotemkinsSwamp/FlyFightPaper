@@ -1,0 +1,5 @@
+Use your image generation / image editing tool only. The picture you generate is collected by hand afterwards: do NOT run shell commands, do NOT use computer-use or screen-control tools, and do NOT try any other way to save or copy files. One generated picture is the whole job.
+
+These are small game sprites for a game about paper airplanes in a classroom. The attached picture (clapping hands and a paper ball) is our approved crayon style: thick wax crayon, wobbly strong dark brown outline, scribbled filling that goes a little over the line, few bright colours. Copy that crayon look exactly. Never glossy, never 3D, never like a phone emoji. No words, no letters, no numbers, no paper cards behind the items, no drop shadows.
+
+Every item must be readable at 40 pixels: one simple bold shape, strong dark outline.

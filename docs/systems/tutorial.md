@@ -333,6 +333,8 @@ air, the gun range sent, and how far and where each passed the nearest enemy's c
 | `src/client/BeginnerMatch.luau` | The friend message: a beginner with a friend in a players' room is asked on the beta welcome's notebook sheet whether to play one beginner match first (Play beginner match / Join friend; the server's `BeginnerOffer` and `beginnerChoice`). Studio: Dev > Time capsule > "Friend message". |
 | `src/client/HangarBench.luau` | The mechanic's workbench: the furniture, the weapon or plane turning on it, and the bolting |
 | `src/client/QuickLaunch.luau` | Down: Launch and Hangar, for the fold cam and a plain crash alike |
+| `src/client/GoingDown.luau` | Down: what the flight earned, slip by slip, into the level bar |
+| `src/client/Guide.luau` | The sixteen crayon pictures that say things without words (`assets/ui/guide`) |
 | `src/client/FoldCam.luau` | The fold cam: folded by a plane, the camera whips to it, films a fly-by and follows; the bottom box (skin, weapon with its Buy, trail, name, rank) and the buttons beside Launch and Hangar (Bounty, Challenge, React) |
 | `src/client/FirstVisit.luau` | (2026-12-18: at the toy mechanic there is no crayon square; he lights up yellow in his own shape, a `Highlight` from `HangarWalls` switched by the `MechanicCall` attribute, and the note and arrow aim at his box on the screen read straight from the camera, `DeskHangar`'s `mechanicBox`.) A brand-new account's first visit: the crayon frame, arrow and one-line note at Play, then the one lit thing in the hangar (the workbench, then the plane); the first match's goal note |
 | `src/client/RangeBoard.luau` | The Range's controls: the crosshair as cursor, the menu dropping and pulling up, score card, rings, keys 1-5 |
