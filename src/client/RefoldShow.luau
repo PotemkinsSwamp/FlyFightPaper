@@ -13,6 +13,7 @@ local RunService = game:GetService("RunService")
 local TweenService = game:GetService("TweenService")
 local Root = game:GetService("ReplicatedStorage"):WaitForChild("FlyFightPaper")
 local Gameplay = require(Root.Generated.Gameplay)
+local Aircraft = require(Root.Shared.Aircraft)
 local Shapes = require(Root.Generated.SkinShapes)
 local Throw = require(script.Parent.LaunchThrow)
 local PlaneLooks = require(script.Parent.PlaneLooks)
@@ -82,7 +83,7 @@ local function printOf(plane)
 		return { [1] = ink, [-1] = ink }
 	end
 	local print, look = {}, plane:FindFirstChild("Appearance")
-	for _, part in look and look:GetChildren() or {} do
+	for _, part in look and Aircraft.pieces(look) or {} do
 		if part:IsA("MeshPart") and string.find(part.Name, "wings") and string.find(part.Name, "paper") then
 			print[plane.Root.CFrame:PointToObjectSpace(part.Position).X >= 0 and 1 or -1] = { colour = part.Color }
 		end
@@ -216,7 +217,7 @@ local function looks(plane)
 	local look = plane:FindFirstChild("Appearance")
 	if not look then return "" end
 	local words = {}
-	for _, part in look:GetChildren() do
+	for _, part in Aircraft.pieces(look) do
 		if part:IsA("BasePart") then
 			table.insert(words, part.Name .. tostring(part:GetAttribute("Skin")) .. (part:GetAttribute("SkinHidden") and "h" or "") .. (part:IsA("MeshPart") and part.MeshId or ""))
 		end

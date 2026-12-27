@@ -73,6 +73,7 @@ function HUD.start(getPlane, action)
 	local Catalog = require(Root.Shared.Catalog).new(require(Root.Generated.Catalog), Gameplay)
 	local CombatRules = require(Root.Shared.CombatRules)
 	local AimHelp = require(Root.Shared.AimHelp)
+	local Aircraft, SkinFit = require(Root.Shared.Aircraft), require(Root.Shared.SkinFit)
 	local Touch = require(script.Parent.TouchControls)
 	-- The lead marker is the "second crosshair": put the nose dot on it and the shots meet the enemy.
 	-- One lead marker per weapon type (Alan): left-click weapon = orange ring, right-click weapon = cyan diamond.
@@ -896,6 +897,32 @@ local PaperUI = require(script.Parent.PaperUI)
 	end
 	local TINT = { from = 150, full = 450, most = 0.5 } -- studs from the camera: none before `from`, `most` of the colour from `full` on
 	local outlines = {} -- plane -> its outline
+	-- What the outline goes round: the paper with its skin, in a group of its own. Roblox draws all it goes round a second time, and the guns
+	-- and booster were nine tenths of that (2026-12-26: 13,000 to 20,000 triangles a plane, the paper 1,300 to 1,900). The big skins that
+	-- stand in for the whole plane keep it round everything: their own pieces stay where their motion looks for them.
+	local gear = {} -- piece name -> is it a gun's or a booster's
+	local function paperOf(plane)
+		local look = plane:FindFirstChild("Appearance")
+		if not look then return plane end
+		local group = look:FindFirstChild(Aircraft.GROUP)
+		if SkinFit.has(plane:GetAttribute("Skin")) then
+			if group then
+				for _, part in group:GetChildren() do part.Parent = look end
+				group:Destroy()
+			end
+			return plane
+		end
+		if not group then
+			group = Instance.new("Model")
+			group.Name, group.Parent = Aircraft.GROUP, look
+		end
+		for _, part in look:GetChildren() do
+			local name = part.Name
+			if gear[name] == nil then gear[name] = string.match(name, "^Mount") ~= nil or string.match(name, "^Booster") ~= nil end
+			if not gear[name] and part:IsA("BasePart") then part.Parent = group end
+		end
+		return group
+	end
 	local update, noteAt = 0, 0
 	Root:GetAttributeChangedSignal("Cutscene"):Connect(function() update = 1 end) -- (the launch throw: the desk menu goes on the same frame)
 	RunService.RenderStepped:Connect(function(dt)
@@ -978,7 +1005,9 @@ local PaperUI = require(script.Parent.PaperUI)
 				if other:GetAttribute("Side") ~= outline.OutlineColor then other:SetAttribute("Side", outline.OutlineColor) end -- (LightMode)
 				-- (away, not switched off: an outline that is off still costs. Light mode paints its far planes instead; every plane near enough
 				-- to fight keeps its outline on every phone: Alan 2026-12-26, none was "game breaking")
-				outline.Parent = if seen and not other:GetAttribute("Far") then other else nil
+				local lit = seen and not other:GetAttribute("Far")
+				if lit then outline.Adornee = paperOf(other) end
+				outline.Parent = if lit then other else nil
 				markWord(other, mark, seen)
 			else
 				markWord(other, markOf(other), other:GetAttribute("State") == "FLYING") -- you, when you are the one wanted or hunted

@@ -470,6 +470,16 @@ function Spec.run()
 			model:Destroy()
 		end)
 	end
+	test("a plane whose paper is grouped for its outline still gives all its pieces", function()
+		local look, group = Instance.new("Model"), Instance.new("Model")
+		local gun, wing = Instance.new("Part"), Instance.new("Part")
+		gun.Name, wing.Name, group.Name = "Mount1-body", "wings-paper", Aircraft.GROUP
+		gun.Parent, wing.Parent = look, look
+		assert(#Aircraft.pieces(look) == 2, "before the group")
+		group.Parent, wing.Parent = look, group
+		local got = Aircraft.pieces(look)
+		assert(#got == 2 and table.find(got, gun) and table.find(got, wing), "the gun and the wing, never the group itself")
+	end)
 	return result
 end
 return Spec

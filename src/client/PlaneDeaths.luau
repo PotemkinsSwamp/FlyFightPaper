@@ -5,6 +5,7 @@
 local RunService = game:GetService("RunService")
 local Root = game:GetService("ReplicatedStorage"):WaitForChild("FlyFightPaper")
 local Light = require(script.Parent.LightMode)
+local Aircraft = require(game:GetService("ReplicatedStorage"):WaitForChild("FlyFightPaper"):WaitForChild("Shared"):WaitForChild("Aircraft"))
 
 local PAPER = Color3.fromRGB(246, 243, 230)
 local WHITE = Color3.fromRGB(252, 252, 255)
@@ -64,7 +65,7 @@ end
 local function palette(model)
 	local colours, seen = {}, { [WHITE:ToHex()] = true }
 	local look = model:FindFirstChild("Appearance")
-	for _, part in ipairs(look and look:GetChildren() or {}) do
+	for _, part in ipairs(look and Aircraft.pieces(look) or {}) do
 		local key = part:IsA("BasePart") and part:GetAttribute("Region") == "paper" and part.Color:ToHex()
 		if key and not seen[key] then seen[key] = true; table.insert(colours, part.Color) end
 	end

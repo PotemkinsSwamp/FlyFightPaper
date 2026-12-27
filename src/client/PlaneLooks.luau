@@ -10,6 +10,7 @@ local RunService = game:GetService("RunService")
 local Root = game:GetService("ReplicatedStorage"):WaitForChild("FlyFightPaper")
 local Looks = require(Root.Shared.LooksRules)
 local SkinFit = require(Root.Shared.SkinFit)
+local Aircraft = require(Root.Shared.Aircraft)
 local Pieces = require(Root:WaitForChild("Generated"):WaitForChild("SkinPieces")).pieces
 local Bent = require(Root.Generated.PartConditions) -- the pieces' looks by condition (docs/plan/PART-UPGRADES-PLAN.md)
 local Upgrades = require(Root.Shared.PartUpgrades)
@@ -55,7 +56,7 @@ local function fitOf(model)
 	local got = fitted[model]
 	if got then return got[1], got[2] end
 	local wings, body
-	for _, p in (model:FindFirstChild("Appearance") or model):GetChildren() do
+	for _, p in Aircraft.pieces(model:FindFirstChild("Appearance") or model) do
 		local id = string.match(p.Name, "^[^-]+%-([^-]+)")
 		if id and string.sub(id, 1, 5) == "wings" then wings = if id == "wings" then "wings_0" else id
 		elseif id and string.sub(id, 1, 4) == "body" then body = if id == "body" then "body_standard" else id end
@@ -337,7 +338,7 @@ local function shape(model)
 			end
 			local appearance=model:FindFirstChild("Appearance")
 			if appearance then
-				for _,part in appearance:GetChildren() do
+				for _,part in Aircraft.pieces(appearance) do
 					if part:GetAttribute("Look") then task.spawn(dressPart,model,part) end
 				end
 			end
@@ -350,7 +351,7 @@ function PlaneLooks.dress(model, fresh) -- fresh: the Appearance just put in (th
 	local appearance = fresh or model:FindFirstChild("Appearance")
 	if not appearance then return end
 	shape(model)
-	for _, part in appearance:GetChildren() do task.spawn(dressPart, model, part) end
+	for _, part in Aircraft.pieces(appearance) do task.spawn(dressPart, model, part) end
 end
 
 local heard = setmetatable({}, { __mode = "k" }) -- the looks already listened to
@@ -363,7 +364,7 @@ local function watch(model)
 		end
 		heard[child] = true
 		child.ChildAdded:Connect(function(part)
-			if part:GetAttribute("SkinPiece") then return end -- a shape skin's own piece
+			if part:GetAttribute("SkinPiece") or part.Name == Aircraft.GROUP then return end -- a shape skin's own piece
 			task.spawn(dressPart, model, part)
 			local skin = skinOf(model)
 			if skin and SkinShapes.has(skin.id) then shape(model) end

@@ -9,6 +9,7 @@ local AssetService = game:GetService("AssetService")
 local RunService = game:GetService("RunService")
 local Root = game:GetService("ReplicatedStorage"):WaitForChild("FlyFightPaper")
 local Cut = require(Root.Shared.PaperCut)
+local Aircraft = require(Root.Shared.Aircraft)
 local Bent = {} -- mesh id -> a bent piece (its part's condition, PlaneLooks): its centre and size, not today's
 for _, one in require(Root.Generated.PartConditions).pieces do Bent[string.format("%d", one.mesh)] = one end
 local Finished = require(script.Parent.FinishedShape)
@@ -324,7 +325,7 @@ local function ready(state)
 	if state.order then return end
 	if state.skin then
 		local parts, wholes = {}, {} -- (read from the whole copies: a skin that moves bends its own mesh meanwhile, or loses it as the plane goes)
-		for _, part in state.look:GetChildren() do
+		for _, part in Aircraft.pieces(state.look) do
 			local slot, name = placeOf(state, part)
 			local piece = slot and pieceOf(state, part, slot, name)
 			if piece then parts[name], wholes[name] = part, piece.whole end
@@ -395,7 +396,7 @@ end
 
 -- The plane with its first `count` bites out of it. At once when they were made ahead. `fall`: the new ones flutter off.
 local function show(state, count, fall)
-	for _, part in state.look:GetChildren() do
+	for _, part in Aircraft.pieces(state.look) do
 		local slot, name = placeOf(state, part)
 		local piece = slot and pieceOf(state, part, slot, name)
 		if not (piece and piece.got) then continue end
@@ -407,9 +408,9 @@ local function show(state, count, fall)
 		end
 		local torn, upTo
 		if key then torn, upTo = cut(piece.got, bites, key, part:GetAttribute("Region") == "sticker", from) end -- (a sticker shows the wing's own rim)
-		if part.Parent ~= state.look or key and not torn then continue end
+		if not part:IsDescendantOf(state.look) or key and not torn then continue end
 		put(state, part, piece, torn, slot == "hull")
-		if part.Parent ~= state.look then continue end
+		if not part:IsDescendantOf(state.look) then continue end
 		piece.key, piece.cut = key, upTo
 		if fall and part:GetAttribute("Region") ~= "sticker" and part.Transparency < 1 then
 			for i = state.shown + 1, math.min(count, #state.order) do
@@ -421,7 +422,7 @@ local function show(state, count, fall)
 end
 -- The same, made but not worn: the next bite.
 local function ahead(state, count)
-	for _, part in state.look:GetChildren() do
+	for _, part in Aircraft.pieces(state.look) do
 		local slot, name = placeOf(state, part)
 		local piece = slot and pieceOf(state, part, slot, name)
 		if not (piece and piece.got) or not hits(piece.got, slot, state.order[count]) then continue end
