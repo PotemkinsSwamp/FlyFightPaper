@@ -187,6 +187,7 @@ and is switched off: with `mode` "mock" it never talks to Roblox's shop.
   servers (Roblox setting, Alan) and their match settings, special planes, drawing pass (paid outside check).
 
 ## Economy details
+- **Creators who make our videos** get everything unlocked once, from the live list `creators` (`economy.json` `creator_gift`, `creatorGift` in `ProfileService`; [the decision](../decisions/2026-12-27-creators-get-everything-unlocked.md); 2026-12-27, not published). Their looks are in no owner count.
 - **A lesson pays 1,000 Paper the first time it is finished** (`economy.json` `lesson_gift`, `lessonGift` in `ProfileService`; [which lessons and how](tutorial.md); 2026-12-24, not published).
 All values here are initial tuning. They are not optimal prices, observed willingness to pay, or a forecast.
 The supplied research describes evidence limitations. The current source of numeric truth is `config/`.

@@ -35,6 +35,7 @@ local combat = require(script.Parent.CombatService).new(flight)
 local bots=require(script.Parent.BotService).new(flight, combat)
 local profiles=require(script.Parent.ProfileRuntime).new(flight.catalog)
 profiles.isTester=require(script.Parent.Testers).has -- who besides the owner may use the test account
+profiles.isCreator=require(script.Parent.Testers).creator -- who gets everything unlocked on their own save
 game.ReplicatedStorage.FlyFightPaper:SetAttribute("ScreenRams","on") -- the new ramming (Balance.watch: the live way back; Dev > Match switches it in Studio and FFP Test)
 require(game.ReplicatedStorage.FlyFightPaper.Shared.Balance).watch() -- live balance from Configs, taken as each match starts
 local commerce=require(script.Parent.CommerceService).new(profiles)

@@ -96,6 +96,11 @@
     "_comment": "The Crash Course's prize (Alan 2026-12-24, docs/plan/FLIGHT-SCHOOL-AND-COMFORT-PLAN.md): once per player, for finishing it (ProfileService crashChest). CrashOffer shows this chest's real Robux price as its worth.",
     "chest": "sticker"
   },
+  "creator_gift": {
+    "_comment": "Creators who make our videos (docs/decisions/2026-12-27-creators-get-everything-unlocked.md): given once with everything unlocked (ProfileService creatorGift). 72 tokens take all 24 plane parts to Mint. Claude's amounts for Alan's 'a bunch'.",
+    "tokens": 72,
+    "paper": 100000
+  },
   "lesson_gift": {
     "_comment": "Flight School, Combat School and the Hangar Tour each pay this once per player, the first time they are finished (Alan 2026-12-24: '1,000 paper for each one done'; ProfileService lessonGift). The Crash Course pays its chest instead.",
     "paper": 1000

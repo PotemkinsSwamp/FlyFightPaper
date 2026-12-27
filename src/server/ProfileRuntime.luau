@@ -316,7 +316,7 @@ function Runtime:process(e)
  local success,result=pcall(function()return self.service:apply(e.account,op,e.player:GetAttribute("DayOffset"))end)
  if not success or (result.status~="ok" and result.status~="error") then return false end
  table.remove(e.queue,1);e.failures=0
- if result.status=="ok" and before and e.profile.Data~=before then pcall(Telemetry.saved,e.player,op,before,e.profile.Data,result.value) end
+ if result.status=="ok" and before and e.profile.Data~=before and op.kind~="creatorGift" then pcall(Telemetry.saved,e.player,op,before,e.profile.Data,result.value) end
  if result.status=="ok" and not result.replayed and
   (op.kind=="bountyClaim" or op.kind=="bountySet" or op.kind=="bountyBack") then
   self:bountyNotice(e,result.value)
@@ -426,6 +426,7 @@ function Runtime:devSwitch(player)
  self:update(e)
 end
 function Runtime.isTester() return false end -- (nobody, until Bootstrap hands in the list: Testers.has)
+function Runtime.isCreator() return false end -- (the same: Testers.creator, asked in Runtime:update)
 -- The test account, live too, for the owner and the listed testers (self.isTester: Testers; Alan 2026-12-15 and 17, docs/decisions/2026-12-15-live-test-account.md): everything
 -- unlocked ("all") or +100,000 Paper ("paper") on a COPY of the profile, held only in this server's memory; "off" goes
 -- back. The real profile is parked in e.real: its session stays open and locked, its 2x time stands still, and no
@@ -494,6 +495,15 @@ end
 function Runtime:update(e)
  local view=self.service:view(e.account);if view.status~="ok" then return end
  e.snapshot=view.value
+ -- A listed creator gets everything on their real save, once (ProfileService creatorGift); asked here because the list may
+ -- come in after the save. The note on the save goes on last, so a visit that breaks off in between starts over.
+ if not e.real and e.loaded and not e.leaving and not e.creatorAsked and self.isCreator(e.player) then
+  e.creatorAsked=true
+  if not (e.snapshot.extensions and e.snapshot.extensions.creator) then
+   for _,resource in {"xp","paper"} do self:enqueue(e.player,{kind="passGrant",resource=resource}) end
+   self:enqueue(e.player,{kind="creatorGift"})
+  end
+ end
  -- The time capsule's badge (docs/decisions/2026-12-12-time-capsule.md): given once the capsule is earned. An award can
  -- fail, so a refusal is asked again a minute later, and an earned capsule asks again on every visit (Roblox gives a
  -- badge only once). None in Studio.

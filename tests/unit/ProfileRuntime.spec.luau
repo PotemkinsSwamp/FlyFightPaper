@@ -425,6 +425,54 @@ function Spec.run()
   for _,bad in {"12345",12345,true,{"12345"},{SomeName="SomeName"},{-5},{0},{1.5},{0/0},{math.huge},{{12345}},{}} do assert(next(read(bad))==nil) end
   assert(next(read(nil))==nil)
  end)
+ -- Creators who make our videos (docs/decisions/2026-12-27-creators-get-everything-unlocked.md).
+ test("a listed creator gets everything but the Secret look once, on the real save, at their own level",function()
+  local Looks=require(Root.Shared.LooksRules);local gift=require(Root.Generated.Economy).creator_gift
+  for _,new in {true,false} do
+   local runtime,player,profile,entry=liveAccount()
+   if new then
+    local generation=profile.Data.generation
+    for key,value in Schema.defaults(runtime.catalog) do if key~="generation" and key~="operationIds" and key~="operationSessions" then profile.Data[key]=value end end
+    profile.Data.generation=generation
+   end
+   runtime:update(entry);assert(runtime:flush(entry))
+   local paper,xp,level=profile.Data.paperMilli,profile.Data.xpMilli,player.attributes.Level
+   assert(not profile.Data.extensions and not profile.Data.boosts.permanentXP,"nobody off the list")
+   runtime.isCreator=function(who) return who==player end
+   runtime:update(entry);assert(runtime:flush(entry))
+   local data=profile.Data
+   assert(data.extensions.creator==true and data.xpMilli==xp and player.attributes.Level==level)
+   assert(data.paperMilli==paper+gift.paper*1000 and data.earnedPaperMilli==0 and data.tokensBought==gift.tokens and gift.tokens>=72)
+   assert(data.boosts.permanentXP and data.boosts.permanentPaper)
+   for _,list in {Looks.config().skins,Looks.config().trails} do
+    for _,look in list do assert((data.looks.owned[look.id]==true)==(look.tier~="secret"),look.id) end
+   end
+   assert(not data.looks.owned.noob_blade and not data.looks.owned.tix_sparkles and data.looks.owned.dragon)
+   for _,list in {runtime.catalog.weapons,runtime.catalog.utilities} do
+    for _,part in list do assert(data.ownership[part.id]==true and runtime.catalog:get(part.id)) end
+   end
+   for _,group in {"leader","runner_up"} do for _,emote in Emotes.list(group) do assert(Emotes.owns(data.emotes,emote.id),emote.id) end end
+   assert(Schema.validate(data,runtime.catalog) and player.attributes.TestAccount==nil)
+   -- Spent, then the next visit (asked again), or asked twice: nothing comes back.
+   data.paperMilli,data.tokensBought=5000,1
+   entry.creatorAsked=nil;runtime:update(entry);assert(runtime:flush(entry))
+   assert(runtime:enqueue(player,{kind="creatorGift"}) and runtime:flush(entry))
+   assert(profile.Data.paperMilli==5000 and profile.Data.tokensBought==1)
+   -- Off the list: what was given stays.
+   runtime.isCreator=function() return false end;runtime:update(entry)
+   assert(profile.Data.looks.owned.dragon and profile.Data.boosts.permanentXP)
+   runtime.entries[player]=nil;runtime.service:detach(entry.account)
+  end
+ end)
+ test("a creator on the test account gets the gift on the real save, once they are back on it",function()
+  local runtime,player,profile,entry=liveAccount()
+  assert(runtime:testAccount(player,"paper"))
+  runtime.isCreator=function() return true end
+  runtime:update(entry);runtime:flush(entry)
+  assert(not entry.creatorAsked and not entry.profile.Data.extensions and not profile.Data.extensions)
+  assert(runtime:testAccount(player,"off") and runtime:flush(entry) and profile.Data.extensions.creator)
+  runtime.entries[player]=nil;runtime.service:detach(entry.account)
+ end)
  test("a listed tester is back on the test account at the next visit; the note on the save alone opens nothing",function()
   local runtime,player,profile,entry=liveAccount();local before=kept(profile.Data)
   -- Not on the list: nothing is remembered, and a note on the save (however it got there) does nothing.

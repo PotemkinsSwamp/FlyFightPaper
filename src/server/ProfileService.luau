@@ -862,6 +862,23 @@ function Service:_effect(p,op,boostState,seed,playtimeClaim)
 			p.lessons[op.lesson]=true
 		end
 		result={type="LessonGift",lesson=op.lesson,paper=paper}
+	elseif op.kind=="creatorGift" then
+		-- A video maker's save (Alan 2026-12-27, docs/decisions/2026-12-27-creators-get-everything-unlocked.md): once, everything but
+		-- the Secret skin and its trail. Their level stays their own. ProfileRuntime:update asks for it, from the list only.
+		local given=type(p.extensions)=="table" and p.extensions.creator==true
+		if not given then
+			local gift=EconomyConfig.creator_gift
+			for _,list in {self.catalog.weapons,self.catalog.utilities} do for _,part in list do p.ownership[part.id]=true end end
+			for _,list in {Looks.config().skins,Looks.config().trails} do
+				for _,look in list do if look.tier~="secret" then p.looks.owned[look.id]=true end end
+			end
+			for _,group in {"leader","runner_up"} do for _,emote in Emotes.list(group) do if Emotes.price(emote.id) then p.emotes.owned[emote.id]=true end end end
+			local paper,tokens=safeAdd(p.paperMilli,gift.paper*Economy.MILLI),safeAdd(p.tokensBought,gift.tokens)
+			if not paper or not tokens then return nil,"overflow" end
+			p.paperMilli,p.tokensBought=paper,tokens
+			p.extensions=p.extensions or {};p.extensions.creator=true
+		end
+		result={type="CreatorGift",given=not given}
 	elseif op.kind=="devCapsule" then
 		-- Studio's dev buttons (mock saves only, checked in apply): the next goal done, all of them, or none.
 		if op.step=="reset" then p.capsule=nil
@@ -897,7 +914,7 @@ function Service:_effect(p,op,boostState,seed,playtimeClaim)
 end
 local allowed={bountySet=true,bountyBack=true,bountyAward=true,bountyClaim=true,bountySent=true,tally=true,seen=true,paidChest=true,receipt=true,streakSave=true,giftReceived=true,passGrant=true,dailyGift=true,playtimeAdd=true,playtimeBox=true,starterPack=true,paperJar=true,upgradePart=true,upgradeToken=true,unfold=true,doubleLock=true,matchDouble=true,contribution=true,finalBonus=true,equipmentPurchase=true,prestige=true,preset=true,rangePreset=true,rangeSlot=true,settings=true,lessonDone=true,unlocksSeen=true,
  qualification=true,purchasedPaper=true,boostIntent=true,useBoost=true,statistics=true,missionClaim=true,missionSwap=true,missionBank=true,devFinishMissions=true,devCapsule=true,refoldIntent=true,lookPurchase=true,lookWear=true,lookUnlock=true,openChest=true,
- emotePurchase=true,emoteWear=true,emoteUnlock=true,inviteJoin=true,inviteGift=true,inviteReward=true,groupReward=true,firstFoldGift=true,welcomeChest=true,crashChest=true,lessonGift=true,
+ emotePurchase=true,emoteWear=true,emoteUnlock=true,inviteJoin=true,inviteGift=true,inviteReward=true,groupReward=true,firstFoldGift=true,welcomeChest=true,crashChest=true,lessonGift=true,creatorGift=true,
  refoldDeliver=true,refoldCancel=true,refoldRetire=true,refoldRefund=true,refoldApplied=true}
 local function appliedOutcome(value,replayed)
  if value.type=="MissionRefused" then
@@ -984,7 +1001,7 @@ function Service:apply(account,input,dayOffset)
  elseif op.kind=="lessonGift" then
   for key in pairs(op) do if key~="kind" and key~="id" and key~="rewardSource" and key~="lesson" then return outcome("error","invalid_operation") end end
   if not Schema.PAID_LESSONS[op.lesson] then return outcome("error","invalid_operation") end
- elseif op.kind=="crashChest" then
+ elseif op.kind=="crashChest" or op.kind=="creatorGift" then
   for key in pairs(op) do if key~="kind" and key~="id" and key~="rewardSource" then return outcome("error","invalid_operation") end end
  elseif op.kind=="welcomeChest" then
   for key in pairs(op) do if key~="kind" and key~="id" and key~="rewardSource" and key~="again" then return outcome("error","invalid_operation") end end

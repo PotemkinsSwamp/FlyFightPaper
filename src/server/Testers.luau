@@ -2,9 +2,10 @@
 -- user IDs in the game's live settings (Creator Hub > Configs, key "testers"), written { "Their name": their ID }; the name
 -- is only a label. The list changes without a publish, and only the server reads it. Anything wrong with it lets nobody in:
 -- no list, one that can't be fetched, a name where the number should be.
+-- The key "creators" is a second list, written the same way: the video makers who get everything unlocked on their own save
+-- (docs/decisions/2026-12-27-creators-get-everything-unlocked.md, ProfileRuntime:update).
 local Testers = {}
-local KEY = "testers"
-local listed = {}
+local listed = { testers = {}, creators = {} }
 
 function Testers.read(value)
 	local found = {}
@@ -15,9 +16,10 @@ function Testers.read(value)
 	return found
 end
 
-function Testers.has(player) return listed[player.UserId] == true end
+function Testers.has(player) return listed.testers[player.UserId] == true end
+function Testers.creator(player) return listed.creators[player.UserId] == true end
 
--- changed(): the list came in, or is another one now.
+-- changed(): a list came in, or is another one now.
 function Testers.start(changed)
 	task.spawn(function()
 		local Config = game:GetService("ConfigService")
@@ -27,11 +29,11 @@ function Testers.start(changed)
 			ok, live = pcall(Config.GetConfigAsync, Config)
 		end
 		local function take()
-			listed = Testers.read(live:GetValue(KEY))
+			for key in listed do listed[key] = Testers.read(live:GetValue(key)) end
 			changed()
 		end
 		live.UpdateAvailable:Connect(function() live:Refresh() end)
-		live:GetValueChangedSignal(KEY):Connect(take)
+		for key in listed do live:GetValueChangedSignal(key):Connect(take) end
 		take()
 	end)
 end

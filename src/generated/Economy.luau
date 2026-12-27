@@ -27,6 +27,11 @@ return JSONTypes.map({
         ["_comment"] = "The Crash Course's prize (Alan 2026-12-24, docs/plan/FLIGHT-SCHOOL-AND-COMFORT-PLAN.md): once per player, for finishing it (ProfileService crashChest). CrashOffer shows this chest's real Robux price as its worth.",
         ["chest"] = "sticker",
     }),
+    ["creator_gift"] = JSONTypes.map({
+        ["_comment"] = "Creators who make our videos (docs/decisions/2026-12-27-creators-get-everything-unlocked.md): given once with everything unlocked (ProfileService creatorGift). 72 tokens take all 24 plane parts to Mint. Claude's amounts for Alan's 'a bunch'.",
+        ["paper"] = 100000,
+        ["tokens"] = 72,
+    }),
     ["currency_rounding"] = "sum exact internal milli-units, floor credited integer, retain residual",
     ["daily_gift"] = JSONTypes.map({
         ["_comment"] = "docs/plan/DAILY-GIFT-PLAN.md (Alan 2026-12-01): one gift a day (the player's own calendar day), counted by showing up; 28 days that climb, then round from loop_from_day. The first grace_days missed in a row cost nothing, the streak goes on (Alan 2026-12-23); each one after them asks to be saved (free every free_save_days, else save_robux_per_day each, up to max_saved_days); a miss not saved moves the row back back_days (never below day 1). The ladder row used is the last one whose rank is at most the player's prestige.",

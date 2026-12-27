@@ -38,6 +38,20 @@ function Spec.run()
 		assert(index:backfillPage(profiles, "server-b") and read == 2)
 		assert(index:record(index:code(1), {dragon = true}).dragon == 2) -- (Player_1 again: counted once)
 	end)
+	test("a creator's gifted collection is in no count, live or from the old saves", function()
+		local index = Owners.new("", true)
+		index:record(index:code(1), {dragon = true})
+		local data = {looks = {owned = {dragon = true, ninja = true}}, chests = {opened = 1, lastSkin = "dragon"}, extensions = {creator = true}}
+		local player = {UserId = 2, Parent = game, attributes = {}}
+		function player:SetAttribute(key, value) self.attributes[key] = value end
+		index:observe({player = player}, data)
+		assert(player.attributes.CosmeticOwnerTally:find('"count":1', 1, true)) -- (their chest still shows the real count)
+		local profiles = {ListKeysAsync = function() return {IsFinished = true, GetCurrentPage = function() return {{KeyName = "Player_2"}} end} end,
+			GetAsync = function() return {Data = data} end}
+		assert(index:backfillPage(profiles, "server-a"))
+		local totals = index:record(index:code(1), {dragon = true})
+		assert(totals.dragon == 1 and totals.ninja == nil)
+	end)
 	test("an owner is a random code kept under their account number, the same every time", function()
 		local index = Owners.new("", true)
 		local mine = index:code(17)

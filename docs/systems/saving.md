@@ -162,7 +162,7 @@ number) are removed once the new count (`c0:*`..`c6:*`) has filled on the live g
 ## Code
 | File | What it does |
 |---|---|
-| `src/server/Testers.luau` | Who besides the owner may use the test account: account numbers from the game's live settings |
+| `src/server/Testers.luau` | Who besides the owner may use the test account: account numbers from the game's live settings; and the second list, `creators` ([what they get](../decisions/2026-12-27-creators-get-everything-unlocked.md)) |
 | `src/server/ProfileRuntime.luau` | One save session per player: load, autosave, final save, Studio mock |
 | `src/server/CosmeticOwners.luau` | Counts saved owners per cosmetic (by a random owner code) and imports older collections. `tests/unit/CosmeticOwners.spec.luau` covers repeats, interrupted updates and the code. |
 | `src/server/Leaderboards.luau` | Each player's wins, folds, Paper earned in matches (the save's `earnedPaperMilli`, kept since saves began) and highest level, in four ordered stores for the chalkboard; the level also in the plain store `MatchLevel` for Roblox's matchmaking. Every 5 minutes it reads each store's top 1000 (Studio reads them too but never writes; workspace `DevPretendBoard` swaps in pretend rows with a 20-letter name and 1.2M): the top 5 with names go to every client (workspace attribute `TopPilots`), each player's place to their own `<name>Place` attributes. `tests/unit/Leaderboards.spec.luau` |

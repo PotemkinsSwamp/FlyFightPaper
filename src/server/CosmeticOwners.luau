@@ -71,6 +71,9 @@ function Owners:record(code, owned)
 	return contribution
 end
 
+-- A video maker was given every look (ProfileService creatorGift): their collection stays out of the counts.
+local function gifted(data) return type(data.extensions) == "table" and data.extensions.creator == true end
+
 -- Enrol old collections even if their owners never return. Only one live server scans
 -- a page. A lost lease can repeat a page safely because record() merges by owner.
 function Owners:backfillPage(profiles, worker)
@@ -89,7 +92,7 @@ function Owners:backfillPage(profiles, worker)
 		if id then
 			local raw = profiles:GetAsync(info.KeyName)
 			local looks = raw and raw.Data and raw.Data.looks
-			if looks and looks.owned then self:record(self:code(id), looks.owned) end
+			if looks and looks.owned and not gifted(raw.Data) then self:record(self:code(id), looks.owned) end
 		end
 		task.wait(1)
 	end
@@ -126,7 +129,7 @@ function Owners:observe(entry, data)
 	local key = signature .. ":" .. tostring(result and result.opened or 0)
 	if entry.ownerKey == key then return end
 	entry.ownerKey = key
-	entry.ownerPending = { owned = owned, signature = signature, result = result, key = key }
+	entry.ownerPending = { owned = owned, signature = signature, result = result, key = key, gifted = gifted(data) }
 	if entry.ownerRunning then return end
 	entry.ownerRunning = true
 	task.spawn(function()
@@ -134,9 +137,9 @@ function Owners:observe(entry, data)
 			local pending = entry.ownerPending
 			entry.ownerPending = nil
 			local ok, totals = pcall(function()
-				if entry.indexedLooks == pending.signature then
+				if entry.indexedLooks == pending.signature or pending.gifted then
 					local root = self.store:GetAsync(TOP)
-					if root then return root.totals end
+					if root or pending.gifted then return root and root.totals or {} end
 				end
 				return self:record(self:code(math.abs(entry.player.UserId)), pending.owned)
 			end)
