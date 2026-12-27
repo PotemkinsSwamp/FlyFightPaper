@@ -20,8 +20,8 @@ Previous (marketing): [TikTok and Moments read, creators picked](handoff-2026-12
 
 [First Fold trails saved](handoff-2026-12-09-1629-trails-lane-first-fold-saved.md). Cloud version 1623 includes Dragon gold and ash, unpublished. Next check ordinary equipment with two players.
 
-★ START HERE (beta): 2515 is live, film bots are built; a 10-second sample of the page video when the PC is free: [handoff](handoff-2026-12-27-0318-beta-lane-live-2515-film-bots.md)
-Previous (beta): [handoff](handoff-2026-12-27-0254-beta-lane-old-buyers-paid-back.md)
+★ START HERE (beta): The page video's script is nearly settled; Alan's song pick is next, then filming on his go: [handoff](handoff-2026-12-27-0354-beta-lane-page-video-script.md)
+Previous (beta): [handoff](handoff-2026-12-27-0318-beta-lane-live-2515-film-bots.md)
 
 
 
