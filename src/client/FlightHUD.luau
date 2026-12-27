@@ -976,8 +976,9 @@ local PaperUI = require(script.Parent.PaperUI)
 				local seen = other:GetAttribute("State") == "FLYING"
 					and not (root and ChalkCloud.blocks(workspace.CurrentCamera.CFrame.Position, root.Position))
 				if other:GetAttribute("Side") ~= outline.OutlineColor then other:SetAttribute("Side", outline.OutlineColor) end -- (LightMode)
-				-- (away, not switched off: an outline that is off still costs. None in light mode, which paints far planes instead)
-				outline.Parent = if seen and not Root:GetAttribute("LightMode") then other else nil
+				-- (away, not switched off: an outline that is off still costs. Light mode paints its far planes instead; every plane near enough
+				-- to fight keeps its outline on every phone: Alan 2026-12-26, none was "game breaking")
+				outline.Parent = if seen and not other:GetAttribute("Far") then other else nil
 				markWord(other, mark, seen)
 			else
 				markWord(other, markOf(other), other:GetAttribute("State") == "FLYING") -- you, when you are the one wanted or hunted
