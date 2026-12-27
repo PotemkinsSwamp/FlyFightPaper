@@ -2908,7 +2908,8 @@ Back to [HOME](../HOME.md)
 
 ## Other planes over a gap in the connection (2026-12-27)
 - **Never write the CFrame of a body Roblox moves for you, not even now and then:** each write makes the client drop about a quarter second of its updates, so a plane written every frame never gets
-  word again (it stuck until the writing stopped). Draw on a second, anchored body the pieces are welded to, and only read Roblox's.
+  word again (it stuck until the writing stopped). Joint a second body to Roblox's with a `Weld`, hang the pieces on it, and bend the joint's `C0`: that
+  disturbs nothing and costs nothing while the joint is straight. (An anchored second body moved every frame worked too, at seven times the price.)
 - **After a gap Roblox plays what it missed first too slowly, then too fast, with a speed of 0 all the while.** A place that comes with speed 0 is no word of the plane.
 - **To test a gap in Studio:** `settings().Network.InboundNetworkMinDelayMs = 500` for a second, then 0. Log ours and Roblox's place in the same frame: that is a fair before and after. Put it back to 0; it stays set.
 - **`require` from the MCP gives another copy of a module,** so its tables are empty there: check through the instances.

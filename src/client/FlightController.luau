@@ -6,6 +6,7 @@ local RunService = game:GetService("RunService")
 local Root = game:GetService("ReplicatedStorage"):WaitForChild("FlyFightPaper")
 local Rules = require(Root.Shared.FlightRules)
 local Deaths = require(script.Parent.PlaneDeaths)
+local Glide = require(script.Parent.PlaneGlide)
 local Gameplay = require(Root.Generated.Gameplay)
 local Config = Gameplay.flight
 local Course = require(Root.Shared.TrainingCourse)
@@ -64,7 +65,7 @@ function Controller.start(plane)
 		local others = {}
 		for _, other in planes:GetChildren() do
 			local root = other ~= plane and other:GetAttribute("State") == "FLYING" and (team == "" or other:GetAttribute("Team") ~= team) and other:FindFirstChild("Root")
-			if root then others[other] = { position = root.Position, velocity = root.AssemblyLinearVelocity } end
+			if root then others[other] = { position = root.Position, velocity = Glide.velocity(root) } end
 		end
 		local me = { position = body.Position, look = body.CFrame.LookVector, velocity = body.AssemblyLinearVelocity }
 		local id = SpeedMatch.pick(match, me, others, now, Config.speed_match)

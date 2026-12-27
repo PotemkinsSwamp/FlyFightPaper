@@ -67,6 +67,7 @@ function HUD.start(getPlane, action)
 	local lockBox = reticle("LockBox", 60, false, Crayon.bracket)
 	lockBox.UICorner:Destroy()
 	local FlightState = require(script.Parent.FlightController).state
+	local Glide = require(script.Parent.PlaneGlide)
 	-- Aim help: a lead marker for the enemy nearest the nose, with a bracket on that enemy.
 	local Root = game:GetService("ReplicatedStorage"):WaitForChild("FlyFightPaper")
 	local Gameplay = require(Root.Generated.Gameplay)
@@ -639,7 +640,7 @@ local PaperUI = require(script.Parent.PaperUI)
 			local root = other:FindFirstChild("Root")
 			if root and other ~= plane then
 				local m = motion[root]
-				local velocity = root.AssemblyLinearVelocity
+				local velocity = Glide.velocity(root)
 				if not m then m = { velocity = velocity, acceleration = Vector3.zero, at = now, root = root, aim = {} }; motion[root] = m end
 				local dt = now - m.at
 				if dt > 0 then

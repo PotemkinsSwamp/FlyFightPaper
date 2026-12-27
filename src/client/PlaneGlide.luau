@@ -5,7 +5,7 @@
 -- Roblox's own body can't be moved for this: each move here makes it drop a quarter second of its own (measured the same day: the planes
 -- stuck). So on this screen the plane hangs on a second body, which takes the name Root; Roblox's is called Flown here and only read.
 local Run = game:GetService("RunService")
-local Glide = { flown = {}, gliding = {} } -- plane -> Roblox's body of it; plane -> true while it is drawn elsewhere
+local Glide = { flown = {}, gliding = {} } -- plane -> Roblox's body of it; plane -> its speed, while it is drawn elsewhere
 local LATE = 0.06 -- seconds without a new place before it flies on (a frame or two is nothing)
 local MOST = 1.2 -- and for how long; after that it waits, as before
 local TURN = 0.5 -- its turn dies away over about this long: nobody turns the same way for ever
@@ -53,18 +53,26 @@ function Glide.step(t, at: CFrame, v: Vector3, w: Vector3, dt: number, free): CF
 	return CFrame.new(t.cf.Position + t.shift) * (t.twist * t.cf.Rotation)
 end
 
--- The second body, standing in Roblox's place.
-local function stand(model, flown)
-	local root = Instance.new("Part")
-	root.Size, root.CFrame, root.Transparency, root.Anchored = flown.Size, flown.CFrame, 1, true
-	root.CanCollide, root.CanTouch, root.CanQuery, root.CastShadow = false, false, false, false
-	flown.Name, root.Name, root.Parent, model.PrimaryPart = "Flown", "Root", model, root
-	return root
+-- How fast a plane goes, by its Root. Over a gap Roblox calls it 0, or what it was long ago.
+function Glide.velocity(root: BasePart): Vector3
+	return Glide.gliding[root.Parent] or root.AssemblyLinearVelocity
 end
--- What hangs on Roblox's body moves over to ours: the pieces and hit shapes by their welds, and the name tag, smoke and shreds. Only while
--- both bodies are in one place: a weld keeps the two as far apart as it finds them.
+
+-- The second body, in Roblox's place and jointed to it: Roblox carries both, and only the joint is bent to draw the plane elsewhere.
+local function stand(model, flown)
+	local root, joint = Instance.new("Part"), Instance.new("Weld")
+	root.Size, root.CFrame, root.Transparency, root.Massless, root.RootPriority = flown.Size, flown.CFrame, 1, true, -127
+	root.CanCollide, root.CanTouch, root.CanQuery, root.CastShadow = false, false, false, false
+	joint.Part0, joint.Part1, joint.Parent = flown, root, root
+	flown.Name, root.Name, root.Parent, model.PrimaryPart = "Flown", "Root", model, root
+	return root, joint
+end
+-- What is seen moves over from Roblox's body to ours: the pieces by their welds, and the name tag, smoke and shreds. (The hidden hit
+-- shapes stay: nobody rams a plane that is drawn elsewhere.) Only while the joint is straight: a weld keeps two parts as far apart as
+-- it finds them.
 local function hang(model, flown, root)
-	for _, weld in model:GetDescendants() do
+	local look = model:FindFirstChild("Appearance")
+	for _, weld in look and look:GetDescendants() or {} do
 		if weld:IsA("WeldConstraint") and weld.Part0 == flown then weld.Part0 = root end
 	end
 	for _, child in flown:GetChildren() do
@@ -85,9 +93,7 @@ function Glide.start()
 	end
 	planes.ChildRemoved:Connect(forget)
 	-- First in the frame, before the camera, the aim ring and the trails read where planes are.
-	local movers, places = {}, {} -- (all at once: a third of the time of one by one)
 	Run:BindToRenderStep("PlaneGlide", Enum.RenderPriority.First.Value, function(dt)
-		table.clear(movers); table.clear(places)
 		for _, model in planes:GetChildren() do
 			if model.Name == me then continue end
 			local t = tracks[model]
@@ -95,26 +101,33 @@ function Glide.start()
 			if not t then
 				local flown = model:FindFirstChild("Root")
 				if not flown then continue end
-				t = { flown = flown, root = stand(model, flown), hung = 0, at = {} }
+				t = { flown = flown, hung = 0, at = {} }
+				t.root, t.joint = stand(model, flown)
 				t.added = model.DescendantAdded:Connect(function(thing)
 					if thing:IsA("WeldConstraint") or thing.Parent == flown then t.hung = 0 end
 				end)
 				tracks[model], Glide.flown[model] = t, flown
 			end
-			local flown, drawn = t.flown, nil
-			local at, v, w = flown.CFrame, flown.AssemblyLinearVelocity, flown.AssemblyAngularVelocity
-			if model:GetAttribute("State") == "FLYING" and not flown.Anchored then drawn = Glide.step(t.at, at, v, w, dt, free) else t.at = {} end
-			local root = t.root
-			table.insert(movers, root); table.insert(places, drawn or at)
-			root.AssemblyLinearVelocity, root.AssemblyAngularVelocity = drawn and t.at.v or v, drawn and t.at.w or w
-			Glide.gliding[model] = drawn ~= nil or nil
+			local flown, drawn, at = t.flown, nil, nil
+			if model:GetAttribute("State") == "FLYING" and not flown.Anchored then
+				at = flown.CFrame
+				drawn = Glide.step(t.at, at, flown.AssemblyLinearVelocity, flown.AssemblyAngularVelocity, dt, free)
+			elseif t.at.real then
+				t.at = {}
+			end
+			if drawn then
+				t.joint.C0 = at:ToObjectSpace(drawn)
+				Glide.gliding[model] = t.at.v
+			elseif Glide.gliding[model] then
+				t.joint.C0 = CFrame.identity
+				Glide.gliding[model] = nil
+			end
 			if not drawn and t.hung < 0.3 then -- (what has just come in is given a few frames to take its place on Roblox's body)
 				local before = t.hung
 				t.hung += dt
-				if before == 0 or t.hung >= 0.3 then root.CFrame = at; hang(model, flown, root) end
+				if before == 0 or t.hung >= 0.3 then hang(model, flown, t.root) end
 			end
 		end
-		workspace:BulkMoveTo(movers, places, Enum.BulkMoveMode.FireCFrameChanged)
 	end)
 end
 return Glide
