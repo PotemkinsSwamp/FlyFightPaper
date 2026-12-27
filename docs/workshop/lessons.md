@@ -2863,6 +2863,7 @@ Back to [HOME](../HOME.md)
 - **What Roblox draws far away, measured (2026-12-23, Studio Edit, test pieces):**
   - A thing is drawn while its **nearest edge** is within 500 studs at graphics level 1, 800 at 2, 1,000 at 3, 1,500 at 4 to 10. So many small pieces vanish far away and one merged piece does not.
   - **A piece hidden with `LocalTransparencyModifier` 1 still has its Decals drawn:** 2,000 extra draw calls for the town. Hide the Decals too.
+  - **A `Highlight` that is off but still in a model has the model drawn piece by piece, hidden or not** (2026-12-26: 61 of them, 917 draw calls). Parent it only while it shines.
   - **A MeshPart made from an EditableMesh is Roblox's default grey, and that darkens its corner colours:** set `Color` to white; then a wall matched the real one to the last digit.
   - `CreateEditableMeshAsync` refuses other people's meshes (the classroom's planets, pencils, plants). One mesh is at most 2,048 studs a side.
   - **It measures to the piece's upright box, so a mesh turned 45 degrees counts as near from further away:** 2,040 studs a side becomes 2,890. That is how one copy of the room stays drawn from every corner.

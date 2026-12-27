@@ -1058,7 +1058,11 @@ function HangarWalls.new(playerGui, api)
 		local white = Color3.new(1, 1, 1)
 		local light = Instance.new("Highlight")
 		light.OutlineTransparency = 0
-		light.DepthMode, light.Enabled, light.Parent = Enum.HighlightDepthMode.Occluded, false, model
+		light.DepthMode, light.Enabled = Enum.HighlightDepthMode.Occluded, false
+		-- Only there while it shines: switched off but still in its model, it had Roblox draw that model piece by piece, even hidden (61 of
+		-- them: 917 of 1,581 draw calls and 130,000 triangles, 2026-12-26).
+		light:GetPropertyChangedSignal("Enabled"):Connect(function() light.Parent = if light.Enabled then model else nil end)
+		model.Destroying:Once(function() light:Destroy() end)
 		local over, blinking, calling = false, false, false
 		local function paint() -- as the pointer has it
 			if calling then return end
@@ -1092,7 +1096,7 @@ function HangarWalls.new(playerGui, api)
 		local pass = game:GetService("TweenService"):Create(light,
 			TweenInfo.new(0.4, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut, 0, true), { FillTransparency = 0.5, OutlineTransparency = 0 })
 		task.spawn(function()
-			while light.Parent do
+			while model.Parent do
 				task.wait(SHEEN_EVERY)
 				if UserInputService.PreferredInput == Enum.PreferredInput.Touch and allowed() then
 					task.wait(turn * 0.3)
@@ -1121,7 +1125,7 @@ function HangarWalls.new(playerGui, api)
 				blinking = false
 				paint()
 			end)
-		end
+		end, light
 	end
 
 	-- A spot on the cork as you see it: `x` studs right of its middle, `y` up, turned `turn` degrees.
@@ -1536,12 +1540,25 @@ function HangarWalls.new(playerGui, api)
 			room.bench = Bench.new(table_, floor, folder)
 			local take, benchPane = tapPane(room, "BenchTap", Vector3.new(9.4, 11, 0.05), benchAt * CFrame.new(0, 5.6, -3), function() return parkedIn == hangar and room.bench.thing() ~= nil end, api.bench)
 			room.benchPane, benchPane.CanQuery = benchPane, false
-			glow({ take }, table_, function() return parkedIn == hangar and room.bench.thing() ~= nil end)
-			room.benchGlow = table_:FindFirstChildOfClass("Highlight")
+			local _, light = glow({ take }, table_, function() return parkedIn == hangar and room.bench.thing() ~= nil end)
+			room.benchGlow = light
 			room.take = function(plane, fix, done) room.bench.take(plane, fix, done, function(walk) room.walk = walk end, stand) end
 		end
 		folder.Parent = workspace
 		return room
+	end
+	-- Low mode (LightMode): another pilot's hangar far off goes without its furniture (22,000 triangles, most of it the pegboard's holes).
+	local FAR, BACK = 450, 400 -- studs from the camera: put away, and out again
+	local function putAway(room)
+		local away = Root:GetAttribute("LightMode") == true and not Root:GetAttribute("WinnersMoment") and not room.mine
+			and (room.hangar.Position - workspace.CurrentCamera.CFrame.Position).Magnitude > (if room.away then BACK else FAR)
+		if away == (room.away ~= nil) then return end
+		for _, d in room.away or room.folder:GetDescendants() do
+			if not (d:IsA("BasePart") or d:IsA("Decal")) then continue end
+			d.LocalTransparencyModifier = if away then 1 else 0
+		end
+		room.away = if away then room.folder:GetDescendants() else nil
+		return true
 	end
 	local function unbuild(room)
 		for _, g in room.guis do g:Destroy() end
@@ -1697,6 +1714,7 @@ function HangarWalls.new(playerGui, api)
 				end
 			end
 		end
+		for _, room in rooms do if putAway(room) and not Root:GetAttribute("WinnersMoment") then break end end -- (one at a time; all of them back for the winners' scene)
 		for hangar, room in rooms do
 			if not seen[hangar] then
 				room.gone = (room.gone or 0) + 1

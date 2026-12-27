@@ -39,6 +39,18 @@ processor and 4 to 4.5 ms for the pictures, of the 16.7 it has; 2509 doesn't rec
 second in the middle, their worst second 4. So those players are the old-phone test: compare the same group before and after the next public version.
 **Alan's iPhone 12, the same evening: not a fair test yet.** Public 2509 first: 59 frames a second, worst second 49 (87 s of flying and waiting). FFP Test 201 right after, on a phone that had got hot (Alan): 53, worst second 41, the light mode on and no faster (114 s). Heat slows a phone, so the two can't be compared; 83 public phone matches with about the same speed (0.7 to 0.9 ms) run from 44 to 60.
 **What it does show:** in 201 a normal frame took 15.3 ms for the pictures and 13 ms to prepare them, of the 16.7 there are; our own scripts 0.7. On this phone the drawing is the limit, not our code. The towns saved in the two places are the same but for the simpler cars, trees and lamps.
+**Low mode draws far less (built 2026-12-26 after Alan's "lets just build these changes into low mode"; not published).** Same five spots in Studio on the PC, low mode before and after; not measured on a phone yet:
+
+| Spot | Triangles before | now | Draw calls now |
+|---|---|---|---|
+| Street | 613,626 | 313,233 | 296 |
+| Middle of town | 531,839 | 308,619 | 261 |
+| High corner | 858,445 | 322,241 | 325 |
+| Towards the desks | about 626,000 | 332,051 and 310,089 | 345 and 305 |
+
+Draw calls were 307 to 443 before. What went, in low mode only: other pilots' hangar furniture beyond 450 studs (back at 400; yours never), the leafy plants, planets and globe wear Roblox's own simplest shape of the same model (no upload), kids beyond 600 studs keep body, hair, hat and back only, no outline round planes (a far plane's plain shape takes 65% of its side's colour instead), the lamps in ceiling and decoration off, no dark edges round the screen. The winners' scene gets everything back.
+**Found on the way, for everybody:** a `Highlight` that is switched off but still inside a model makes Roblox draw that model piece by piece, even when its pieces are hidden. The hangars' 61 waiting glows cost 917 draw calls and 130,000 triangles in one low-mode view; they are now only in the model while they shine, and so are the planes' outlines. The look is the same.
+**Not done:** the colour wash (WarmTint) stays: low mode without it would change the room's colour, and the PC cannot time it. Near planes (under 300 studs) have no outline in low mode, only name and mark.
 **Next time:** FFP Test first on a cool phone, the same manual graphics level in both (Roblox's automatic one can change the picture to hold the frame rate). Counting triangles through the two Studio windows at the same spot gave nonsense (different window shapes, one hardly drawing).
 **Old phones, or our game? Both (2026-12-25, 13:20).** Roblox names no models, not in a session's details or its log either. Our match records keep `light.cpu`, how long the device takes over a small sum (1.75 ms is about an iPhone XR of 2018, worked out, not measured). Everyone's first record since 2503, 255 phones:
 

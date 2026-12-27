@@ -895,6 +895,7 @@ local PaperUI = require(script.Parent.PaperUI)
 		end
 	end
 	local TINT = { from = 150, full = 450, most = 0.5 } -- studs from the camera: none before `from`, `most` of the colour from `full` on
+	local outlines = {} -- plane -> its outline
 	local update, noteAt = 0, 0
 	Root:GetAttributeChangedSignal("Cutscene"):Connect(function() update = 1 end) -- (the launch throw: the desk menu goes on the same frame)
 	RunService.RenderStepped:Connect(function(dt)
@@ -951,8 +952,13 @@ local PaperUI = require(script.Parent.PaperUI)
 		-- Outline other planes so they read at range: orange for enemies (or their mark's colour), blue for teammates.
 		for _, other in ipairs(planes:GetChildren()) do
 			if other ~= plane then
-				local outline = other:FindFirstChild("Outline") or Instance.new("Highlight")
-				outline.Name, outline.OutlineTransparency = "Outline", 0.15
+				local outline = outlines[other]
+				if not outline then
+					outline = Instance.new("Highlight")
+					outlines[other] = outline
+					other.Destroying:Once(function() outlines[other] = nil; outline:Destroy() end)
+				end
+				outline.OutlineTransparency = 0.15
 				outline.DepthMode = Enum.HighlightDepthMode.Occluded
 				local mark = markOf(other)
 				outline.OutlineColor = not enemy(plane, other) and Color3.fromRGB(110, 190, 255) or mark and mark.color or Color3.fromRGB(255, 120, 80)
@@ -967,10 +973,12 @@ local PaperUI = require(script.Parent.PaperUI)
 				if outline.FillTransparency ~= fill then outline.FillTransparency = fill end
 				if outline.FillColor ~= outline.OutlineColor then outline.FillColor = outline.OutlineColor end
 				-- The chalk cloud hides outlines like a wall (Alan 2026-10-15); outlines only stop at real walls.
-				outline.Enabled = other:GetAttribute("State") == "FLYING"
+				local seen = other:GetAttribute("State") == "FLYING"
 					and not (root and ChalkCloud.blocks(workspace.CurrentCamera.CFrame.Position, root.Position))
-				outline.Parent = other
-				markWord(other, mark, outline.Enabled)
+				if other:GetAttribute("Side") ~= outline.OutlineColor then other:SetAttribute("Side", outline.OutlineColor) end -- (LightMode)
+				-- (away, not switched off: an outline that is off still costs. None in light mode, which paints far planes instead)
+				outline.Parent = if seen and not Root:GetAttribute("LightMode") then other else nil
+				markWord(other, mark, seen)
 			else
 				markWord(other, markOf(other), other:GetAttribute("State") == "FLYING") -- you, when you are the one wanted or hunted
 			end

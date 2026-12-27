@@ -57,7 +57,7 @@ for _, building in { "pencil-pillar-tower", "pencil-cup-tower", "pencil-tin-towe
 -- ponytail: newRug keeps a piece's own SurfaceAppearance while its twin shows; a strong table (a weak one loses
 -- entries: Roblox drops the Lua handle of a part no script holds), so streamed-out pieces leave a few small entries.
 local undo, shown, bumps, oldRug, newRug = {}, {}, {}, nil, {}
-local focus
+local focus, edges -- edges: the vignette
 local function set(object, property, value)
 	table.insert(undo, { object, property, object[property] })
 	object[property] = value
@@ -130,7 +130,7 @@ local function vignette(player)
 		gradient.Parent, shade.Parent = shade, gui
 	end
 	gui.Parent = player:WaitForChild("PlayerGui")
-	table.insert(shown, gui)
+	edges = gui
 end
 
 -- The ceiling's own look is CeilingLook. The ceiling lamps' panels shine. Pools of lamp light along the
@@ -216,6 +216,7 @@ local function apply(on)
 	end
 	table.clear(undo)
 	for _, thing in shown do thing.Enabled = on end
+	edges.Enabled = on and Root:GetAttribute("Quality") ~= "Low" -- (four soft shades over most of the screen)
 	setCeiling(on)
 	-- Soft is the place's style before this work; a game script may not be allowed to change it, then the Studio
 	-- plugin in tools/studio/ does it from this attribute (Dev button, Studio only).
@@ -283,6 +284,7 @@ function RoomLook.start()
 	end
 	local function update() apply(player:GetAttribute("InMatch") == true and not player:GetAttribute("DevTodayLook")) end
 	player:GetAttributeChangedSignal("InMatch"):Connect(update)
+	Root:GetAttributeChangedSignal("Quality"):Connect(function() edges.Enabled = state and Root:GetAttribute("Quality") ~= "Low" end)
 	player:GetAttributeChangedSignal("DevTodayLook"):Connect(update)
 	workspace.Arena.CityToys.DescendantAdded:Connect(function(part) if state then shine(part) end end)
 	-- The fold cam's and the cutscenes' own focus blur wins while it is on (two at once smeared the fold cam).
