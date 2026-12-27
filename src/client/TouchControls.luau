@@ -341,7 +341,11 @@ function Touch.start(getPlane)
 		-- A new player's first flight (MatchTips asks): the stick waits faintly where a thumb rests, until one lands.
 		if Touch.restStick and flying and not stickTouch and not base.Visible then
 			baseArt.ImageTransparency, knob.Art.ImageTransparency = 0.55, 0.4
-			base.Position, base.Visible, knob.Position = UDim2.fromScale(0.18, 0.72), true, UDim2.fromScale(0.5, 0.5)
+			base.Position, base.Visible = UDim2.fromScale(0.18, 0.72), true
+		end
+		if Touch.restStick and flying and not stickTouch then -- (the hand moves it: MatchTips)
+			local pushed = Touch.shown or Vector2.zero
+			knob.Position = UDim2.new(0.5, pushed.X, 0.5, pushed.Y)
 		end
 		local boostMax = flying and plane:GetAttribute("BoostMax") or 0
 		boost.Visible = boostMax > 0

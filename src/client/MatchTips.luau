@@ -21,6 +21,8 @@ local Gameplay = require(Root.Generated.Gameplay)
 local Reactions = require(script.Parent.Reactions)
 local FlightRules = require(Root.Shared.FlightRules)
 local FirstVisit = require(script.Parent.FirstVisit)
+local Hand = require(script.Parent.Hand)
+local Guide = require(script.Parent.Guide)
 local Tips = {}
 
 local SHOW_SECONDS, GAP_SECONDS, RECENT_SECONDS = 6, 20, 8 -- on screen; between tips; how long an event (a fold, a scrape) stays tip-worthy
@@ -28,6 +30,8 @@ local TIP_WORDS, TIP_WIDE, TIP_PAD, TIP_TOP, TIP_BOTTOM = 56, 860, 54, 74, 44 --
 -- Flying, the slim strip (Alan 2026-12-04, his pick: in flight a tip keeps off the view): no title, a smaller tape,
 -- tight paper. Its margins and the tape's size (the note's SliceScale) at 1080p.
 local SLIM_PAD, SLIM_TOP, SLIM_BOTTOM, SLIM_TAPE = 34, 40, 24, 0.33
+-- The mouse lesson's room on a note, left of its words, at 1080p: with the little plane, with one mouse, and how tall.
+local LESSON = { steer = 360, shoot = 196, second = 196, tall = 140 }
 local TEAM_NAMES = { ["team:1"] = "Red", ["team:2"] = "Blue" }
 -- Hints (docs/plan/FIRST-MINUTES-PLAN.md piece 4, Alan 2026-12-02): a hint goes after 8 s or once done; the enemy hint
 -- comes after 10 s with no enemy plane on screen.
@@ -76,14 +80,14 @@ end
 local TIPS = {
 	-- The first flight ever (Alan 2026-12-22): nothing outside Training said how to steer, and a phone's stick shows only
 	-- under a thumb (so it waits there faintly until one lands: Touch.restStick).
-	{ key = "steer", early = 1, basic = true, once = true, now = true, point = "stick", text = "Move the mouse to steer.", when = function(c) return c.flying end,
+	{ key = "steer", early = 1, basic = true, once = true, now = true, point = "stick", hand = "drag", picture = "steer", text = "Move the mouse to steer.", when = function(c) return c.flying end,
 		gone = function(c) return not c.flying or c.shownFor >= STEER_SEEN and c.steeredFor >= STEER_DONE end },
 	-- (again every GAP_SECONDS until the first second of shooting)
-	{ key = "shoot", early = 1, basic = true, now = true, point = "fire", text = function() return autoFire() and "Aim at the orange ring. Your guns shoot by themselves!" or "Hold left click to shoot." end, when = function(c) return c.flying and c.shownRound.steer ~= nil and c.firedFor < SHOOT_DONE end,
+	{ key = "shoot", early = 1, basic = true, now = true, point = "fire", hand = "hold", picture = "shoot", text = function() return autoFire() and "Aim at the orange ring. Your guns shoot by themselves!" or "Hold left click to shoot." end, when = function(c) return c.flying and c.shownRound.steer ~= nil and c.firedFor < SHOOT_DONE end,
 		gone = function(c) return not c.flying or c.shownFor >= 1.5 and c.firedFor >= SHOOT_DONE end },
 	-- Two kinds of gun aboard (Alan 2026-12-24: on PC people "might not know that you can hold the right click to fire"): said after
 	-- SECOND_WAIT s of flying without it, again every GAP_SECONDS, until the second one has been fired once; then never again.
-	{ key = "tipSecond", hint = true, point = "second", text = function(c) return "Hold right click to fire the " .. c.second .. "." end,
+	{ key = "tipSecond", hint = true, point = "second", hand = "hold", picture = "second", text = function(c) return "Hold right click to fire the " .. c.second .. "." end,
 		when = function(c) return c.flying and c.second ~= nil and c.withSecond >= SECOND_WAIT end,
 		done = function(c) return c.flying and c.second ~= nil and FlightState.firing2 == true end },
 	-- Out of the beginner rooms (Alan 2026-12-22): from here a head-on hit ends the plane.
@@ -177,6 +181,31 @@ function Tips.start(getPlane)
 	local ring = PaperUI.image(gui, "Ring", Art.tutorial.frameRing, 0, 0, 10, 10)
 	local arrow = PaperUI.image(gui, "Arrow", Art.tutorial.arrow, 0, 0, 120, 75)
 	arrow.ZIndex = 2
+	-- The hand (Hand): on a touch screen on the stick or the button itself; with a mouse, on a mouse drawn on the note, and beside it for
+	-- steering a little plane that leans with it.
+	local hand = Hand.new(gui, 6)
+	local lesson = Instance.new("Frame")
+	lesson.Name, lesson.BackgroundTransparency, lesson.Size, lesson.Visible, lesson.Parent = "Lesson", 1, UDim2.fromOffset(LESSON.steer, LESSON.tall), false, note
+	local mouse, leaning = Guide.picture(lesson, "mouse", 0, 0, 128), Guide.picture(lesson, "plane", 0, 0, 120)
+	mouse.AnchorPoint, leaning.AnchorPoint = Vector2.new(0.5, 0.5), Vector2.new(0.5, 0.5)
+	local mouseHand = Hand.new(lesson, 6)
+	local function teach(what)
+		lesson.Visible = what ~= nil
+		if not what then mouseHand.hide(); return end
+		local second = what == "second"
+		Guide.set(mouse, what == "steer" and "mousePlain" or "mouse")
+		if second then mouse.ImageRectSize, mouse.ImageRectOffset = Vector2.new(-256, 256), Vector2.new(1024, 512) end -- (turned over: its coloured button is the right one)
+		leaning.Visible = what == "steer"
+		local at = Vector2.new(what == "steer" and 104 or second and 62 or 128, 66)
+		if what == "steer" then
+			local _, way = mouseHand.show("drag", at + Vector2.new(12, 22), 112, 32)
+			mouse.Position = UDim2.fromOffset(at.X + way.X * 32, at.Y + way.Y * 32)
+			leaning.Position, leaning.Rotation = UDim2.fromOffset(268 + way.X * 16, 66 + way.Y * 16), 30 + 38 * way.X
+		else
+			mouse.Position = UDim2.fromOffset(at.X, at.Y)
+			mouseHand.show("hold", at + Vector2.new(second and 22 or -22, -28), 112, nil, not second)
+		end
+	end
 	local arrowScale, haloScale = Instance.new("UIScale"), Instance.new("UIScale")
 	arrowScale.Parent, haloScale.Parent = arrow, halo
 	local dodge = ScreenFit.dodger(note) -- out of the fight's way (Alan 2026-10-28)
@@ -227,7 +256,7 @@ function Tips.start(getPlane)
 			local centre = Zone.zone.center
 			local point, onScreen = workspace.CurrentCamera:WorldToViewportPoint(Vector3.new(centre[1], centre[2], centre[3]))
 			if onScreen then return Vector2.new(point.X, point.Y), Vector2.new(point.X, point.Y) end
-		elseif what == "stick" and Touch.active() then
+		elseif Touch.active() and (what == "stick" or what == "fire" and autoFire()) then
 			-- Where a left thumb rests (the stick appears under it, anywhere on the left half: TouchControls).
 			local at = gui.AbsoluteSize * Vector2.new(0.18, 0.72)
 			return at - Vector2.new(50, 50), at + Vector2.new(50, 50)
@@ -324,6 +353,7 @@ function Tips.start(getPlane)
 			or foldCam ~= nil and foldCam.Enabled or Reactions.overTip() or Root:GetAttribute("NoticeUp")
 		if snapshot.phase ~= nil and snapshot.phase ~= "ACTIVE" then table.clear(shownRound); foldClass, foldsSame = nil, 0 end
 		if hidden or Root:GetAttribute("MatchTips") == false or not profileLoaded then
+			hand.hide(); teach(nil); Touch.shown = nil
 			gui.Enabled, lastSeen, thumbOff, thumbOn, atDesk, parkedFor, hurtFor = false, os.clock(), 0, 0, false, 0, 0
 			return
 		end
@@ -420,7 +450,7 @@ function Tips.start(getPlane)
 		end
 		gui.Enabled = current ~= nil
 		FirstVisit.teaching = c.basics and (shownRound.steer == nil or firedFor < SHOOT_DONE and c.flying) -- (the goal note waits)
-		if not current then return end
+		if not current then hand.hide(); teach(nil); Touch.shown = nil; return end
 		shownFor += dt
 		-- Last in the top middle's column (ScreenFit): under the match strip and any news, warning or lock note (a bit
 		-- smaller on a phone: Alan 2026-10-24).
@@ -430,12 +460,17 @@ function Tips.start(getPlane)
 		local slim = c.flying
 		local pad, top, bottom = if slim then SLIM_PAD else TIP_PAD, if slim then SLIM_TOP else TIP_TOP, if slim then SLIM_BOTTOM else TIP_BOTTOM
 		local _, _, _, room = ScreenFit.place(note, s)
-		local wrap = math.clamp(math.floor((room / s - pad * 2 - 12) / 40) * 40, 320, TIP_WIDE)
+		local shows = not Touch.active() and current.picture or nil
+		local extra = shows and LESSON[shows] or 0 -- the pictures' room, left of the words
+		local wrap = math.clamp(math.floor((room / s - pad * 2 - 12 - extra) / 40) * 40, 320, TIP_WIDE)
 		local bounds = measure(words.Text, wrap)
 		local wide = math.max(bounds.X + 12, if slim then 240 else 300)
 		title.Visible, note.SliceScale = not slim, if slim then SLIM_TAPE else 0.5
-		note.Size = UDim2.fromOffset(wide + pad * 2, top + bounds.Y + bottom)
-		words.Position, words.Size = UDim2.fromOffset(pad, top), UDim2.fromOffset(wide, bounds.Y)
+		local tall = math.max(bounds.Y, shows and LESSON.tall or 0)
+		note.Size = UDim2.fromOffset(wide + extra + pad * 2, top + tall + bottom)
+		words.Position, words.Size = UDim2.fromOffset(pad + extra, top + (tall - bounds.Y) / 2), UDim2.fromOffset(wide, bounds.Y)
+		lesson.Position = UDim2.fromOffset(pad, top + (tall - LESSON.tall) / 2)
+		teach(shows)
 		local x, y, fit = ScreenFit.place(note, s)
 		y += 18 * s -- (clear air under the match strip and its tape)
 		local low, high = nil, nil
@@ -464,7 +499,14 @@ function Tips.start(getPlane)
 		local px, py, turn, spot, f = dodge(Vector2.new(gui.AbsoluteSize.X / 2 + x, y), function(at) return size * (at == "home" and fit or 1) end, current.key, boxes, 1, dt)
 		scale.Scale, arrowScale.Scale = s * (spot == "home" and fit or f), s
 		note.Position, note.Rotation = UDim2.fromOffset(px, py), turn
-		arrow.Visible = low ~= nil or offScreen
+		local handed = Touch.active() and current.hand and low ~= nil
+		arrow.Visible = (low ~= nil or offScreen) and not handed
+		if handed then
+			-- Guns that shoot by themselves: the thumb steers, so the hand shows that again, not a press on FIRE.
+			local reach = (high.X - low.X) * 0.45
+			local _, way = hand.show(current.key == "shoot" and autoFire() and "drag" or current.hand, (low + high) / 2, 230 * s, reach)
+			Touch.shown = way * reach
+		else hand.hide() end
 		arrow.Size = current.hint and UDim2.fromOffset(150, 94) or UDim2.fromOffset(120, 75)
 		local from = note.AbsolutePosition - gui.AbsolutePosition + note.AbsoluteSize / 2
 		if low and current.point == "second" and not Touch.active() then from = Vector2.new(low.X - 400, (low.Y + high.Y) / 2) end -- (level, so the first gun's mouse above it shows)

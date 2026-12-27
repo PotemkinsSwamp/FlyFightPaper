@@ -13,11 +13,14 @@ print("split at", mid)
 fan, heart = a1.crop((0, 0, mid, a1.height)), a1.crop((mid, 0, a1.width, a1.height))
 s = Image.open(P + "b-6.png"); arr = np.asarray(s).copy(); lab, n = ndimage.label(ndimage.binary_dilation(arr[..., 3] > 24, iterations=3))
 scraps = []
-for k in sorted(range(1, n + 1), key=lambda k: -(lab == k).sum())[:3]:
+for k in sorted(range(1, n + 1), key=lambda k: -(lab == k).sum())[:2]:
     q = arr.copy(); q[lab != k] = 0; scraps.append(Image.fromarray(q))
 load = lambda n: Image.open(P + n + ".png")
+m = np.asarray(load("b-4").convert("RGBA")).copy(); r, g, b = (m[..., k].astype(int) for k in range(3))
+button = (r > 150) & (g > 90) & (b < r - 40) & (g > b + 20)  # the coloured button: white again, for "move the mouse"
+for k in (1, 2): m[..., k][button] = m[..., 0][button]
 order = [fan, heart, load("a-2"), load("a-3"), load("a-6"), load("a-7"), load("a-4"), load("a-5"),
-         load("b-1"), load("b-2"), load("b-3"), load("b-4"), load("b-5"), *scraps]
+         load("b-1"), load("b-2"), load("b-3"), load("b-4"), load("b-5"), *scraps, Image.fromarray(m)]
 sheet = Image.new("RGBA", (1024, 1024))
 for i, im in enumerate(order):
     im = im.crop(im.getchannel("A").point(lambda v: 255 if v > 8 else 0).getbbox())

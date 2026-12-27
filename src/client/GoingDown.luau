@@ -179,7 +179,7 @@ function GoingDown.start(getPlane)
 			for _, slip in s.slips do
 				for _ = 1, math.clamp(math.ceil(slip.xp / 8), 2, 4) do
 					local size = math.random(26, 42)
-					local piece = Guide.picture(s.sheet, "scrap" .. math.random(3), slip.x - size / 2, slip.y - size / 2, size, math.random(360))
+					local piece = Guide.picture(s.sheet, "scrap" .. math.random(2), slip.x - size / 2, slip.y - size / 2, size, math.random(360))
 					piece.ZIndex = 15
 					table.insert(s.scraps, { piece = piece, x = slip.x, y = slip.y, outX = (math.random() - 0.5) * 150, outY = -20 - math.random() * 70, turn = math.random(-500, 500), at = s.burst + math.random() * (FILL - 0.45) })
 				end

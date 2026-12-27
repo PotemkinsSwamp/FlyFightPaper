@@ -7,7 +7,7 @@ local PaperUI = require(script.Parent.PaperUI)
 
 local CELL = 256
 local PLACE = {}
-for i, name in { "fan", "heart", "bolt", "gun", "brake", "plane", "desk", "burst", "hand", "press", "rings", "mouse", "ladder", "scrap1", "scrap2", "scrap3" } do
+for i, name in { "fan", "heart", "bolt", "gun", "brake", "plane", "desk", "burst", "hand", "press", "rings", "mouse", "ladder", "scrap1", "scrap2", "mousePlain" } do
 	PLACE[name] = Vector2.new((i - 1) % 4 * CELL, (i - 1) // 4 * CELL)
 end
 
