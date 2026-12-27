@@ -20,8 +20,8 @@ Previous (marketing): [TikTok and Moments read, creators picked](handoff-2026-12
 
 [First Fold trails saved](handoff-2026-12-09-1629-trails-lane-first-fold-saved.md). Cloud version 1623 includes Dragon gold and ash, unpublished. Next check ordinary equipment with two players.
 
-★ START HERE (beta): The town's ground toys are cut to a quarter or less of their triangles and low mode's town is simpler too (2026-12-26), on the branch, not uploaded or published. Next, each on Alan's go: the two uploads, the rest of the muted Play, publishing FFP Test, then a match on his iPhone to see where a phone's time goes. FFP Test is on 162, the public game untouched ([handoff](handoff-2026-12-26-1823-beta-lane-town-toys-cut-low-mode-simpler.md)).
-Previous (beta): [handoff](handoff-2026-12-26-1753-beta-lane-small-jobs-and-first-speed-round.md)
+★ START HERE (beta): Going down now pays out: slips of Paper, XP scraps and the level bar, with small pay for simple flying (2026-12-26), built on the branch, not published. Next: closing the report card, the teaching hand, the break in your Hangar, pictures on buttons, then one combined Play on Alan's go. FFP Test is on 162, the public game untouched ([handoff](handoff-2026-12-26-1919-beta-lane-going-down-pays-out.md)).
+Previous (beta): [handoff](handoff-2026-12-26-1823-beta-lane-town-toys-cut-low-mode-simpler.md)
 
 
 
