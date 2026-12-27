@@ -3,7 +3,7 @@
 -- the same plane back in the air at once, Hangar brings your desk. Nothing pressed: the desk, as ever (4 s, 10 s on the
 -- fold cam). In the second and third match Hangar wears a "More planes" tag (one stands on the workbench there: FirstVisit.bench).
 -- And the break between two matches (Alan 2026-12-26): at your desk, one big Launch says "ready" for the next one. Your first chest
--- and the Crash Course stand beside it, never in its way. Pressed with others still getting ready, it says how many it waits for.
+-- stands beside it, never in its way. Pressed with others still getting ready, it says how many it waits for.
 -- The server says when (`LaunchFrom` on the plane: FlightService) and does both. The fold cam keeps its name line and its
 -- small buttons clear of them (`Quick.size`).
 local Players = game:GetService("Players")
@@ -33,12 +33,13 @@ local Quick = {}
 Quick.busy = function() return false end -- the fold cam sets it: a buy note or a card is open over it
 
 -- The Crash Course's own button (Alan 2026-12-26: "let's add the button after the second time after they go down"), left of the two: MenuController
--- says whether this player is still to be asked and starts it. DOWNS times down in this visit without a takedown.
+-- says whether this player is still to be asked and starts it. DOWNS times down in this visit (takedowns or not: Alan 2026-12-26, "not after I went
+-- down the second time"). In the break MenuController asks with the whole card instead.
 local DOWNS = 2
 Quick.course = function() return false end
 Quick.startCourse = function() end
 local downs = 0
-local function offered() return (downs >= DOWNS or Root:GetAttribute("HangarBreak")) and Quick.course() end
+local function offered() return downs >= DOWNS and not Root:GetAttribute("HangarBreak") and Quick.course() end
 -- The first match's chest waits here (MenuController), and the desk's open Pit stop sheet has the screen (DeskHangar).
 Quick.gift = function() return false end
 Quick.openGift = function() end
@@ -64,7 +65,7 @@ function Quick.start(getPlane, fly) -- `fly`: throw the plane from the desk
 	Root:WaitForChild("CombatEvents").OnClientEvent:Connect(function(events)
 		for _, event in events do
 			if event.kind ~= "death" or event.practice then continue end
-			if event.victimId == me then downs += 1 elseif event.killerId == me then downs = -math.huge end -- (one takedown: they know how)
+			if event.victimId == me then downs += 1 end
 		end
 	end)
 	local gui = Instance.new("ScreenGui")
@@ -134,8 +135,8 @@ function Quick.start(getPlane, fly) -- `fly`: throw the plane from the desk
 			hand.show("tap", Vector2.new(size.X * 0.8, size.Y * 0.42), size.Y * 1.25)
 		end
 	end
-	-- The break's row: Launch in the middle of the screen, a third bigger; on its left the first chest, or with none waiting the
-	-- Crash Course (one thing at a time; on its right the desk has Invite friends).
+	-- The break's row: Launch in the middle of the screen, a third bigger; on its left the first chest (on its right the
+	-- desk has Invite friends).
 	local function drawBreak(s, phone, keys, gift)
 		local size, side = s.launch * (phone and 1.15 or 1.35), s.course
 		row.Size = UDim2.fromOffset(size.X + 2 * (side.X + GAP), size.Y)
@@ -158,11 +159,6 @@ function Quick.start(getPlane, fly) -- `fly`: throw the plane from the desk
 			chest.ZIndex = 4
 			present = Instance.new("UIScale")
 			present.Parent = button
-		end
-		if offered() and not gift then
-			local course = PaperUI.button(row, "Course", Assets.mainmenu.strip.green, "Crash Course", 0, y, side.X, side.Y, 1, function() press("course") end, math.round(side.Y * 0.5))
-			tag(course, "Free chest", -20, phone and 240 or 180, -3, 0.72)
-			require(script.Parent.Report).offer("crash course", "seen")
 		end
 	end
 	local function draw()

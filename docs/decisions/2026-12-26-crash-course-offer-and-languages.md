@@ -2,6 +2,9 @@
 
 ## The Crash Course
 **What Alan decided:** a button on the screen after going down a second time without a takedown ("let's add the button after the second time after they go down"). Whoever says no there is still asked after the match, as today ("we'll keep it after the end of the match if they said no").
+**Later the same day, after FFP Test 196 (Alan: "it never said anything about the crash course. Not once. Not after the match, in the second match, not after I went down the second time"):**
+the button now comes after the second time down whether or not you have a takedown (he had 14, which hid it), and the pop-up after the match is back: in the Hangar, once the first gift is put away, before the
+new gun is lit. Building the break had wrongly turned that pop-up into a small button beside Launch. Fixed on the branch, not in 196.
 **Not on joining:** he thought of it and doubted it: "those first 60 seconds matter and people might leave."
 **Why:** the offer comes only after the first match, and about half of new people have left by then. Of 684 new people on version 2509, 51 left before flying at all; 136 went down twice or more without a takedown, and 59 of those left without ever seeing the offer.
 **Open (Claude):** the button is small and never in the way of launching again; count it seen and tapped apart from the offer after the match, to see which one works.

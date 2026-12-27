@@ -505,7 +505,7 @@ render=function()
   if answer then Tutorial.begin("crash") end
   return true
  end
- -- The same offer as a button beside Launch, after going down twice without a takedown (QuickLaunch; Alan 2026-12-26). Leaving it alone is no answer:
+ -- The same offer as a button beside Launch, after going down twice (QuickLaunch; Alan 2026-12-26). Leaving it alone is no answer:
  -- they are still asked after the match.
  local Quick=require(script.Parent.QuickLaunch)
  Quick.course=function()
@@ -544,6 +544,14 @@ render=function()
    task.wait(0.5)
   end
  end)
+ -- In the Hangar after a match it asks whoever hasn't answered (Alan 2026-12-26: "we'll keep it after the end of the match"): after the
+ -- first match once the gift is put away (below), after the second and third at once.
+ Root:GetAttributeChangedSignal("HangarBreak"):Connect(function()
+  if not Root:GetAttribute("HangarBreak") then return end
+  task.wait(1.2)
+  while Root:GetAttribute("HangarBreak") and state.overlay do task.wait(0.3) end
+  if Root:GetAttribute("HangarBreak") and not FirstVisit.firstMatch and not FirstVisit.after and Quick.course() then Menu.crash() end
+ end)
  workspace:GetAttributeChangedSignal("DevCrashOffer"):Connect(function() task.spawn(Menu.crash,true) end)
  workspace:GetAttributeChangedSignal("DevBetaWelcome"):Connect(function() if workspace:GetAttribute("DevBetaWelcome") then BetaWelcome.show(gui.Parent,state.profile,render) end end)
  BeginnerMatch.start(gui.Parent,render) -- (a beginner with a friend here: the server's question, BeginnerOffer)
@@ -559,7 +567,8 @@ render=function()
   state.giftAsked,state.gift=giftDay(),true -- (the calendar waits for the next visit)
   task.spawn(function()
    while Root:GetAttribute("WinnersMoment") do task.wait(0.2) end
-   while Root:GetAttribute("HangarBreak") and (state.gift or state.overlay) do task.wait(0.2) end
+   while Root:GetAttribute("HangarBreak") and (state.gift or flying or state.overlay) do task.wait(0.2) end
+   if Root:GetAttribute("HangarBreak") then task.wait(0.6);Menu.crash() end -- (then the gun on the workbench)
    FirstVisit.after=nil
   end)
  end)
