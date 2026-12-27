@@ -20,8 +20,8 @@ Previous (marketing): [TikTok and Moments read, creators picked](handoff-2026-12
 
 [First Fold trails saved](handoff-2026-12-09-1629-trails-lane-first-fold-saved.md). Cloud version 1623 includes Dragon gold and ash, unpublished. Next check ordinary equipment with two players.
 
-★ START HERE (beta): the public game's Studio window holds everything from FFP Test (checked, not published); next his publish go, then the page video: [handoff](handoff-2026-12-27-0208-beta-lane-public-copy-ready.md)
-Previous (beta): [handoff](handoff-2026-12-27-0130-beta-lane-glide-cheaper.md)
+★ START HERE (beta): old buyers are paid back, the token and Unfold exist off sale; publish on Alan's go, then put them on sale: [handoff](handoff-2026-12-27-0254-beta-lane-old-buyers-paid-back.md)
+Previous (beta): [handoff](handoff-2026-12-27-0208-beta-lane-public-copy-ready.md)
 
 
 
