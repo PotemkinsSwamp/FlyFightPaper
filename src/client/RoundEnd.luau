@@ -408,7 +408,7 @@ function RoundEnd.start()
 			page.Position, page.Fit.Scale, page.Rotation = UDim2.fromOffset(spot[1], spot[2]), spot[3], spot[4]
 		end
 		pages[2].page.Visible = count > 1
-		closeX.Position = UDim2.fromOffset(1870, name == "teams" and 92 or 54) -- the last page's top right corner
+		closeX.Position = name == "teams" and UDim2.fromOffset(1890, 70) or UDim2.fromOffset(1870, 54) -- the last page's top right corner
 	end
 	local function fillResults(snap)
 		local result = snap.result or {}

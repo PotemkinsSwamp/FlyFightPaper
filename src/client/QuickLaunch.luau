@@ -128,7 +128,11 @@ function Quick.start(getPlane, fly) -- `fly`: throw the plane from the desk
 	local function point(launch, size)
 		if matches > 1 then return end
 		local hand = Hand.new(launch, 6)
-		pointer = function() hand.show("tap", Vector2.new(size.X * 0.8, size.Y * 0.42), size.Y * 1.25) end
+		pointer = function()
+			local lit = Root:GetAttribute("OneLitThing")
+			if lit and lit ~= "plane" then hand.hide(); return end -- (the light is on the new gun: one thing at a time)
+			hand.show("tap", Vector2.new(size.X * 0.8, size.Y * 0.42), size.Y * 1.25)
+		end
 	end
 	-- The break's row: Launch in the middle of the screen, a third bigger; on its left the first chest, or with none waiting the
 	-- Crash Course (one thing at a time; on its right the desk has Invite friends).

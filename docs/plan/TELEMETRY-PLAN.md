@@ -125,7 +125,7 @@ their weapon numbers; `BuildFlown` sent only the last plane of a match. Numbers 
 | `SettingChanged` | Now with `To - <value>` | What the default should be |
 | `DeadTaps` | Three taps within 1.5 s and 60 px on one spot of a menu where nothing takes them, or a page's blocker does (`Report.taps`); not over the game, Hangar, Customize or Range | Screens that confuse people |
 | `RoomMove` | `Step - sending / no room / send failed / failed / second try (Why - stuck or refused) / arrived`; arrived: value = seconds the last send took | Lost players between rooms |
-| `ModeVote` | `Mode - FFA / TDM / CONTROL`, once per change of vote | Which modes people want |
+| `BreakLaunch` | Seconds from the match's end to a player's Launch in the break (it replaced `ModeVote`; the vote is gone, 2026-12-26) | Whether the break keeps people |
 | `FirstPart` | The first part that costs something, bought with Paper or Robux: value = matches played, the part | Whether early prices are too high |
 | `PartUpgraded`, `TokenBought`, `Unfolded` | Each upgrade (part, Stronger or Steadier, with Paper, a token or free), each token bought, each Unfold (tokens back; free, Paper or Robux). The match record keeps every plane's conditions (`up`, body nose wings tail) | Whether new players make their first upgrade, and with what; Mint against none in real fights |
 

@@ -207,6 +207,9 @@ function Tutorial.start(getPlane)
    for _,part in how.Paper:GetChildren() do part.ZIndex=part.Name=="Shadow" and -4 or -3 end
   end
   howShown=what or howShown;teach(what,key)
+  -- (no room to the note's left, as in the Range: at its right end)
+  local right=note.AbsolutePosition.X-gui.AbsolutePosition.X<how.AbsoluteSize.X
+  how.AnchorPoint=Vector2.new(right and 0 or 1,0);how.Position=UDim2.new(right and 1 or 0,right and -14 or 14,0,0)
  end
  local function showHint(words) hint.Text=words;title.Visible=words=="" or not PaperUI.isPhone() end
 
@@ -970,7 +973,7 @@ function Tutorial.start(getPlane)
   do
    local wanted=not doneAt and not waiting and not reading and pulseName
    local kind,a,b=nil,nil,nil
-   if spotLow and not softSpot and not doneAt and not waiting and (not step.gotIt or step.reach) then kind,a,b="tap",spotLow,spotHigh
+   if spotLow and not softSpot and not doneAt and not waiting and not step.gotIt then kind,a,b="tap",spotLow,spotHigh
    elseif wanted and barLow then
     local self=Touch.active() and Root:GetAttribute("AutoFire")~=false
     kind=if pulseName=="Repair" then "tap" elseif pulseName=="StickBase" then (if Touch.steering then nil else "drag") -- (their own thumb is there)
@@ -979,9 +982,9 @@ function Tutorial.start(getPlane)
    end
    if kind then
     local s=ScreenFit.scale(ScreenFit.NOTE);local reach=(b.X-a.X)*.3
-    local _,way=hand.show(kind,(a+b)/2,math.max(170*s,80),reach);Touch.shown.lesson=kind=="drag" and way*reach or nil
+    local _,way=hand.show(kind,kind=="tap" and a+(b-a)*Vector2.new(.7,.35) or (a+b)/2,math.max(170*s,80),reach);Touch.shown.lesson=kind=="drag" and way*reach or nil
    else hand.hide();Touch.shown.lesson=nil end
-   local what=wanted and Tutorial.lesson.live and not Touch.active() and ({StickBase="steer",Fire="shoot",RightStrip="second",Brake="brake",BoostStrip="bolt"})[pulseName] or nil
+   local what=wanted and Tutorial.lesson.live and not Touch.active() and ({StickBase="steer",Fire="shoot",LeftStrip="shoot",RightStrip="second",Brake="brake",BoostStrip="bolt"})[pulseName] or nil
    showHow(what,what=="brake" and Options.keyName("brake") or what=="bolt" and Options.keyName("boost") or nil)
   end
   if menu and not doneAt and not waiting then

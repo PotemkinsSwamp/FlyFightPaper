@@ -37,8 +37,8 @@ function WearPicker.show(item, profile, wear)
 	local n = #builds
 	-- A first match (Alan 2026-12-23: reading comes later), or one loadout: nothing to ask, it goes on the plane they fly.
 	local selected = math.clamp(Players.LocalPlayer:GetAttribute("SelectedPreset") or 1, 1, n)
-	local First = require(script.Parent.FirstVisit)
-	if n == 1 or Players.LocalPlayer:GetAttribute("NewPilot") or First.firstMatch or First.after then wear({ "loadout" .. selected }); return end
+	local played = profile.statistics and profile.statistics.matches or 0
+	if n == 1 or played <= 1 then wear({ "loadout" .. selected }); return end
 	local left = (W - n * CARD - (n - 1) * GAP) / 2
 	local buttonY = TOP + PHOTO + 8 + PLATE + 30
 	local note = PartBuyNote.sheet(buttonY + 104 + 64, "Wear " .. item.name .. " on...")

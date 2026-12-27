@@ -921,10 +921,15 @@ local PaperUI = require(script.Parent.PaperUI)
 		local menuButton = menu and menu:FindFirstChild("OpenMenu")
 		local menuRight = menuButton and menuButton.Visible and not Root:GetAttribute("StandingsOpen") and menuButton.AbsolutePosition.X + menuButton.AbsoluteSize.X or 0
 		local middle, normal = workspace.CurrentCamera.ViewportSize.X / 2, ScreenFit.scale(ScreenFit.HUD)
-		top.UIScale.Scale = math.clamp((middle - menuRight - ScreenFit.GAP * 2) / (round.Size.X.Offset / 2), 0.2, phone and (Root:GetAttribute("StandingsOpen") and math.min(0.6, ScreenFit.scale(0) * 1.65) or math.max(normal, 0.6)) or normal) -- (on the open scoreboard it stays above its column heads: the board shrinks on a small phone)
-		-- (the smallest phones, 667 points wide: even at its least size it would start under the Menu strip, so it moves over; not beside the report card,
-		-- where only "Tap for standings" shows, lower than Menu)
-		top.Position = UDim2.fromOffset(middle + (Root:GetAttribute("CardUp") and 0 or 1) * math.max(0, menuRight + ScreenFit.GAP - (middle - math.max(round.Size.X.Offset, 372) / 2 * top.UIScale.Scale)), 8) -- (372: "Tap for standings")
+		-- With the voice button on, Roblox's own buttons push Menu nearly to the middle and the strip was unreadable (2026-12-26): it, with the
+		-- ladder at its left end, then takes the room between Menu and the kill feed, a little off the middle.
+		local ladder = round:FindFirstChild("Ladder")
+		local wide = round.Size.X.Offset
+		local toLeft = wide / 2 + (ladder and ladder.Visible and 72 or 0)
+		local least = phone and math.clamp((feed.AbsolutePosition.X - menuRight - ScreenFit.GAP * 2) / (toLeft + wide / 2), 0.2, 0.34) or 0.2
+		top.UIScale.Scale = math.clamp((middle - menuRight - ScreenFit.GAP * 2) / toLeft, least, phone and (Root:GetAttribute("StandingsOpen") and math.min(0.6, ScreenFit.scale(0) * 1.65) or math.max(normal, 0.6)) or normal) -- (on the open scoreboard it stays above its column heads: the board shrinks on a small phone)
+		-- (not beside the report card, where only "Tap for standings" shows, lower than Menu)
+		top.Position = UDim2.fromOffset(middle + (Root:GetAttribute("CardUp") and 0 or 1) * math.max(0, menuRight + ScreenFit.GAP - (middle - math.max(toLeft, 186) * top.UIScale.Scale)), 8) -- (186: half of "Tap for standings")
 		feed.Position = phone and UDim2.new(1, -8, 0, 8) or UDim2.new(1, -16, 0, 10)
 		-- (what a flight earned stands right under the feed's second slip: the older two step away meanwhile)
 		local payout = Players.LocalPlayer.PlayerGui:FindFirstChild("GoingDown")

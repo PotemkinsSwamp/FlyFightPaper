@@ -99,7 +99,7 @@ in `D:\FlyFightSteam`, then `go NAME` with steps (`tap`, `see`, `pic`, `client:`
   `task.spawn(require(C.MenuController).start)`. Its Shop is the Steam game's own, not ours. The Hangar's page turns with `Hangar.tour.state` and `Hangar.tour.render()`.
 - Dev menu taps by place go astray once a sub-menu is open (the list changes): `see` first, then click.
 - A `client:` step can't wait. Put anything with a wait in `task.spawn`, and poll for the result.
-- "End match now" during a countdown ends the next round the moment it starts. Use it in the vote only.
+- "End match now" during a countdown ends the next round the moment it starts. Use it in the break only.
 - Roblox says no to paid trading there, so bounties need `BountyOk` set on the player by a `server:` step. New pictures and Roblox's own animations don't show. It is a rehearsal: Studio is still the check.
 - It misses what only Roblox does: on 2026-12-16 the gloat's avatar was there, and in Studio it was gone (a giant avatar's copy must be `ScaleTo(1)` before any move plays, and its box read from the original).
 - Its `ViewportSize` can be wrong: set `workspace.CurrentCamera.ViewportSize` yourself in a `client:` step before checking a layout.

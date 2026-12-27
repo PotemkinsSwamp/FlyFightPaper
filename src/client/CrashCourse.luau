@@ -420,6 +420,7 @@ local function range()
 			local name = picked and Catalog:get(picked.id).name or "gun"
 			local second = ctx.plane and ctx.plane:GetAttribute("AlternateName") == name
 			if auto() and ctx.plane and (ctx.plane:GetAttribute("AlternateName") or "None") ~= "None" then return "Break 3 targets! Orange ring: gun 1. Blue diamond: gun 2. Aim at either." end
+			if ctx.plane and not second then name = ctx.plane:GetAttribute("PrimaryName") or name end -- (the fitting steps skipped: what is really on it)
 			return second and "Break 3 targets! Hold right click to fire the " .. name .. "." or "Break 3 targets! Hold left click to fire the " .. name .. "."
 		end, count = 3, out = true, linger = 1.2,
 		enter = function(ctx) ctx.data.broken, ctx.data.best, ctx.data.since = {}, 0, os.clock() end,
