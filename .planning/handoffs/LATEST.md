@@ -20,8 +20,8 @@ Previous (marketing): [TikTok and Moments read, creators picked](handoff-2026-12
 
 [First Fold trails saved](handoff-2026-12-09-1629-trails-lane-first-fold-saved.md). Cloud version 1623 includes Dragon gold and ash, unpublished. Next check ordinary equipment with two players.
 
-★ START HERE (beta): All five backlog jobs are built on the branch, not published (2026-12-26): going down pays out, the report card closes, the break in your Hangar, the teaching hand, pictures on bars and buttons with a small ladder. Next: the picture sheet's upload, then one combined Play, each on Alan's go. FFP Test is on 162, the public game untouched ([handoff](handoff-2026-12-26-2031-beta-lane-five-jobs-built.md)).
-Previous (beta): [handoff](handoff-2026-12-26-1919-beta-lane-going-down-pays-out.md)
+★ START HERE (beta): The five backlog jobs were played in real Studio and work; six small faults fixed (2026-12-26, not published). Next: publish FFP Test on Alan's go, then his iPhone and PC match. FFP Test is on 162, the public game untouched ([handoff](handoff-2026-12-26-2114-beta-lane-big-test-done.md)).
+Previous (beta): [handoff](handoff-2026-12-26-2031-beta-lane-five-jobs-built.md)
 
 
 
