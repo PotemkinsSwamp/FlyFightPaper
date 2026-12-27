@@ -19,7 +19,7 @@ local function fixture(setup)
  local attached=f.service:attach("user",f.profile,{connected=true,mapLoaded=true});assert(attached.status=="ok",attached.code)
  function f:apply(input) return self.service:apply("user",assert(self.service:prepare("user",input))) end
  function f:up(part,way,how) return self:apply({kind="upgradePart",part=part,way=way or 1,how=how or "token"}) end
- function f:tokens() local p=self.profile.Data;return Upgrades.tokens(p,catalog,Economy.levelForXP(p.xpMilli)) end
+ function f:tokens() local p=self.profile.Data;return Upgrades.tokens(p,Economy.levelForXP(p.xpMilli)) end
  function f:same(result,code) assert(result.status=="error" and result.code==code,result.code) end
  return f
 end
@@ -86,7 +86,7 @@ function Spec.run()
  test("Paper: 200, 400 and 600 a small upgrade, Crisp from level 15, Mint from 30; Unfold gives Paper back as Paper, never as tokens",function()
   local f=fixture(function(p)p.xpMilli=xpFor(9);p.paperMilli=1000*1000 end)
   local function paper() return f.profile.Data.paperMilli/1000 end
-  local function pay(id) local p=f.profile.Data;return Upgrades.pay(p,catalog,Economy.levelForXP(p.xpMilli),paper(),id) end
+  local function pay(id) local p=f.profile.Data;return Upgrades.pay(p,Economy.levelForXP(p.xpMilli),paper(),id) end
   assert(pay("nose_1")=="paper")
   local r;for i=1,3 do r=f:up("nose_1",i==2 and 1 or 2,"paper");assert(r.status=="ok" and r.value.how=="paper" and r.value.count==i and paper()==1000-200*i and f:tokens()==0) end
   f:same(f:up("nose_1",1,"paper"),"level_locked")
@@ -106,8 +106,6 @@ function Spec.run()
   f.profile.Data.xpMilli=xpFor(30);f.profile.Data.paperMilli=3600*1000
   for _=1,9 do assert(f:up("nose_1",1,"paper").status=="ok") end
   assert(Upgrades.condition(f.profile.Data.upgrades,"nose_1")=="Mint" and paper()==0)
-  -- A late receipt for the part gives its Paper back; a prestige does not.
-  assert(f:apply({kind="receipt",receiptId="late",grant={kind="partUnlock",catalogID="nose_1"}}).status=="ok" and paper()==3600)
   local named={};local level=1
   while true do local words,at=Upgrades.nextAt(level);if not at then break end;table.insert(named,at.." "..words);level=at end
   assert(table.concat(named,", ")=="10 1 upgrade token, 15 Crisp upgrades, 20 1 upgrade token, 30 Mint upgrades, 40 1 upgrade token, 50 1 upgrade token",table.concat(named,", "))
@@ -125,39 +123,71 @@ function Spec.run()
   assert(f:apply({kind="receipt",receiptId="u3",grant={kind="unfold"}}).code=="invalid_receipt_grant")
   assert(Upgrades.unfoldPaper(0)==0 and Upgrades.unfoldPaper(9)==4500 and Upgrades.unfoldPaper(40)==5000)
  end)
- test("an old save: bought parts arrive Mint and keep three upgrades of their own, the levels' tokens are there",function()
+ test("an old save: every part starts Crumpled, the levels' tokens are there, and a part bought before follows the same rules",function()
   local old=Schema.defaults(catalog)
   old.schemaVersion=26;old.upgrades=nil;old.tokensBought=nil;old.unfolds=nil;old.xpMilli=xpFor(20);old.paperMilli=77000
   old.ownership.wings_3=true;old.ownership.body_slim=true;old.ownership.crayon=true
   local before=Schema.canonical(old)
   local f=fixture();local p=assert(Schema.migrate(old,catalog))
-  assert(Schema.canonical(old)==before and p.schemaVersion==Schema.VERSION and p.paperMilli==77000 and p.ownership.crayon)
-  assert(Upgrades.condition(p.upgrades,"wings_3")=="Mint" and Upgrades.condition(p.upgrades,"body_slim")=="Mint" and Upgrades.condition(p.upgrades,"nose_0")=="Crumpled")
-  assert(p.upgrades.crayon==nil and Upgrades.tokens(p,catalog,20)==2)
+  assert(Schema.canonical(old)==before and p.schemaVersion==Schema.VERSION and p.paperMilli==77000+4100*1000 and p.ownership.crayon)
+  assert(p.credit.parts==2 and p.credit.paper==4100 and p.credit.tokens==0 and next(p.upgrades)==nil and Upgrades.tokens(p,20)==2)
   f=fixture(function(d)for k,v in p do d[k]=v end end)
-  local r=f:apply({kind="unfold"});assert(r.value.back==0 and f:tokens()==2)
-  for _=1,3 do assert(f:up("wings_3",2).status=="ok") end
-  assert(f:tokens()==2);f:same(f:up("wings_3",2),"part_mint")
+  assert(f:apply({kind="lessonDone",lesson="tipCredit"}).status=="ok" and f.profile.Data.lessons.tipCredit) -- (the note was read)
+  assert(f:up("wings_3").status=="ok" and f:tokens()==1 and Upgrades.condition(f.profile.Data.upgrades,"wings_3")=="Creased")
  end)
- test("a part's late receipt makes it Mint and gives back the tokens used on it; free parts can't be bought for the free upgrades",function()
-  local f=fixture(function(p)p.xpMilli=xpFor(3);p.tokensBought=3;p.paperMilli=1e9 end)
-  f:up("nose_3");f:up("nose_3");assert(f:tokens()==1)
-  assert(f:apply({kind="receipt",receiptId="p1",grant={kind="partUnlock",catalogID="nose_3"}}).status=="ok")
-  assert(f:tokens()==3 and Upgrades.condition(f.profile.Data.upgrades,"nose_3")=="Mint")
+ test("parts from the old shop are paid back once: Paper for Paper, tokens worth the Robux; nothing for who bought none",function()
+  local old=Schema.defaults(catalog)
+  old.schemaVersion=26;old.upgrades=nil;old.tokensBought=nil;old.unfolds=nil;old.xpMilli=xpFor(3);old.paperMilli=5000
+  local plain=assert(Schema.migrate(old,catalog));assert(plain.credit==nil and plain.paperMilli==5000 and plain.tokensBought==0)
+  for _,id in {"tail_1","nose_2","nose_4","body_heavy","crayon"} do old.ownership[id]=true end
+  old.receiptIds={a="part_tail_1,49,1798263022",b="part_nose_2_skip_3,149,1798263022",c="part_crayon,129,1798263022",d="deal_comic_book,149,1798263022"}
+  local p=assert(Schema.migrate(old,catalog))
+  assert(p.credit.parts==4 and p.credit.paper==4900+18500 and p.credit.robux==198 and p.credit.tokens==1+4)
+  assert(p.paperMilli==5000+(4900+18500)*1000 and Upgrades.tokens(p,3)==5 and p.xpMilli==old.xpMilli and p.earnedPaperMilli==old.earnedPaperMilli)
+  local again=assert(Schema.migrate(p,catalog));assert(again.paperMilli==p.paperMilli and again.tokensBought==5)
+  for _,parts in catalog.structuresBySlot do for _,part in parts do -- every old part has its old price
+   if #part.upgrades==2 then assert(Upgrades.credit({},{[part.id]=true},catalog).paper>=700,part.id) end
+  end end
+ end)
+ test("6,000 random clicks: the save always loads, and no Paper or token ever appears or goes missing",function()
+  local ids,done={},{};for _,parts in catalog.structuresBySlot do for _,part in parts do table.insert(ids,part.id) end end
+  table.sort(ids)
+  for seed=1,20 do
+   local rnd=Random.new(seed);local level=rnd:NextInteger(1,50)
+   local f=fixture(function(p)p.xpMilli=xpFor(level);p.paperMilli=rnd:NextInteger(0,60000)*1000;p.tokensBought=rnd:NextInteger(0,6) end)
+   local p=f.profile.Data;local paper,tokens=p.paperMilli,f:tokens();local some={};for i=1,6 do some[i]=ids[rnd:NextInteger(1,#ids)] end
+   for i=1,300 do
+    local before,kind=Schema.canonical(f.profile.Data.upgrades),rnd:NextInteger(1,60)
+    local input=kind==1 and {kind="unfold"} or kind==2 and {kind="receipt",receiptId="r"..seed.."_"..i,grant={kind="upgradeToken"}}
+     or {kind="upgradePart",part=some[rnd:NextInteger(1,6)],way=rnd:NextInteger(1,2),how=kind<30 and "token" or "paper"}
+    local r=f:apply(input);p=f.profile.Data
+    if r.status=="ok" then
+     done[input.kind]=(done[input.kind] or 0)+1
+     if input.kind=="receipt" then tokens+=1 elseif input.kind=="unfold" then paper-=(r.value.paper or 0)*1000 end
+    else assert(Schema.canonical(p.upgrades)==before,r.code) end
+    local used,spent=Upgrades.used(p)
+    assert(p.paperMilli+spent*1000==paper and p.paperMilli>=0,"Paper "..seed)
+    assert(f:tokens()+used==tokens and f:tokens()>=0,"tokens "..seed)
+    for id in p.upgrades do assert(Upgrades.count(p.upgrades,id)<=9) end
+   end
+   assert(Schema.validate(p,catalog),"loads "..seed)
+  end
+  assert(done.unfold>20 and done.receipt>20 and done.upgradePart>500)
+ end)
+ test("a plane part's late receipt pays its worth in tokens, once; free parts can't be bought",function()
+  local f=fixture(function(p)p.xpMilli=xpFor(3);p.paperMilli=1e9 end)
+  local late={kind="receipt",receiptId="p1",record="part_nose_3,99,1798263022",grant={kind="partUnlock",catalogID="nose_3"}}
+  assert(f:apply(late).status=="ok" and f:tokens()==3);f:apply(late)
+  assert(f:tokens()==3 and next(f.profile.Data.upgrades)==nil)
   f:same(f:apply({kind="equipmentPurchase",catalogID="nose_4"}),"free_item")
  end)
- test("a prestige starts upgrades over; plane parts bought with Robux stay, Mint",function()
+ test("a prestige starts upgrades over",function()
   local f=fixture(function(p)
-   p.xpMilli=xpFor(50);p.tokensBought=2;p.unfolds=4
-   p.ownership.wings_3=true;p.ownership.nose_5=true;p.ownership.wings_1=true;p.ownership.crayon=true
-   p.upgrades={wings_3={6,3,0,0},nose_5={0,9,0,0},wings_1={6,3,0,0},body_heavy={3,3,0,2}}
-   p.receiptIds={a="part_nose_5_skip_3,449,1765000000",b="starter_pack,99,1765000000",c="part_body_heavy,799,1765000000",d=true}
+   p.xpMilli=xpFor(50);p.tokensBought=2;p.unfolds=4;p.ownership.crayon=true;p.upgrades={body_heavy={3,3,0,2}}
   end)
   local r=f:apply({kind="prestige"});assert(r.status=="ok",r.code)
   local p=f.profile.Data
-  assert(p.ownership.nose_5 and p.ownership.wings_1 and not p.ownership.wings_3 and not p.ownership.crayon and not p.ownership.body_heavy)
-  assert(Upgrades.condition(p.upgrades,"nose_5")=="Mint" and Upgrades.condition(p.upgrades,"wings_1")=="Mint" and Upgrades.condition(p.upgrades,"wings_3")=="Crumpled")
-  assert(p.tokensBought==0 and p.unfolds==0 and f:tokens()==0)
+  assert(next(p.upgrades)==nil and p.tokensBought==0 and p.unfolds==0 and f:tokens()==0 and not p.ownership.crayon)
  end)
  test("a save with more used than it has loads with every token and all the Paper back; a made-up one is refused",function()
   local p=Schema.defaults(catalog);p.paperMilli=5000;p.upgrades={nose_1={3,3,0,2},tail_1={3,0,600,0}}
@@ -165,7 +195,7 @@ function Spec.run()
   local fixed=assert(Schema.migrate(p,catalog));assert(next(fixed.upgrades)==nil and fixed.paperMilli==605000)
   -- FFP Test 162 saved one number per condition: those loads too, crumpled, with its tokens.
   local old=Schema.defaults(catalog);old.xpMilli=xpFor(20);old.tokensBought=1;old.upgrades={nose_1={1,1}}
-  old=assert(Schema.migrate(old,catalog));assert(next(old.upgrades)==nil and Upgrades.tokens(old,catalog,20)==3)
+  old=assert(Schema.migrate(old,catalog));assert(next(old.upgrades)==nil and Upgrades.tokens(old,20)==3)
   for _,bad in {{pellet={1,0,0,0}},{nose_1={0,0,0,0}},{nose_1={10,0,0,0}},{nose_0={0,1,0,0}},{nose_1={.5,.5,0,0}},{nose_1={1}},{nose_1={1,0}},{nose_1={1,0,-1,0}},{nose_1={3,0,0,4}},{nose_1={1,0,1,0,0}},{nose_1=1},{nothing={1,0,0,0}}} do
    local q=Schema.defaults(catalog);q.xpMilli=xpFor(20);q.tokensBought=9;q.upgrades=bad;assert(not Schema.validate(q,catalog))
   end

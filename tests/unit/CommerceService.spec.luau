@@ -390,7 +390,7 @@ function Spec.run()
      paper+=pack.paper*1000;xpSeconds+=pack.xp_seconds
      assert(f.profile.LastSavedData.starterPack.bought and f.profile.LastSavedData.tokensBought>=pack.tokens)
     elseif offer.benefit=="upgrade_token" then assert(f.profile.LastSavedData.tokensBought>=1)
-    elseif offer.benefit=="unfold" then assert(f.outcomes[#f.outcomes].value.type=="Unfolded" and next(f.profile.LastSavedData.upgrades)==nil)
+    elseif offer.benefit=="unfold" then assert(f.outcomes[#f.outcomes].value.type=="UnfoldKept" and next(f.profile.LastSavedData.upgrades)==nil) -- (nothing to take back here: kept for later)
     elseif offer.benefit=="paper_jar" then
      assert(f.outcomes[#f.outcomes].value.type=="PaperJarBroken" and f.outcomes[#f.outcomes].value.paper==0)
      assert(f.profile.LastSavedData.paperJarMilli==0)
@@ -412,7 +412,7 @@ function Spec.run()
      assert(f.profile.LastSavedData.emotes.owned[offer.emoteID])
      emotes+=1
     else
-     assert(offer.benefit=="part_unlock" and f.profile.LastSavedData.ownership[offer.catalogID])
+     assert(offer.benefit=="part_unlock" and (f.profile.LastSavedData.ownership[offer.catalogID] or f.outcomes[#f.outcomes].value.type=="UpgradeTokenGranted")) -- (a plane part's pays tokens)
      parts+=1
     end
    end

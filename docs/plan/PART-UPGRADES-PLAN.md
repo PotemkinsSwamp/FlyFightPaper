@@ -78,6 +78,29 @@ grey and says "Top speed reached". A token is never taken for nothing.
   else 49 Robux. A token is never used without that note.
 - The buy note says: "Upgrades start over when you prestige." (Prestige comes in Update 1.)
 
+## How fast it goes, measured (2026-12-27)
+From the public game's own match records (version 2500 on, 1,539 player rows), with the new flying pay added by its rules; the days are a simulation that always
+buys the cheapest thing first. It replaces the guess of 330 Paper a match in `tools/pacing.py`.
+
+| A match that counts | Paper now | Paper, new version | XP now | XP, new version |
+|---|---|---|---|---|
+| Beginner, 3 minutes | 231 | 298 | 854 | 987 |
+| Normal, 6 minutes | 243 | 318 | 910 | 1,074 |
+
+Everybody, also those who hardly flew: 123 to 175 Paper. After a first match half the new players can pay the first upgrade, 65% with the daily gift.
+
+| An hour a day, playing properly | New version | Live now |
+|---|---|---|
+| First Creased part | 15 minutes | - |
+| Whole plane Creased | 28 minutes | - |
+| Level 15 | 48 minutes | 55 |
+| First bought gun or booster | 2.1 hours | 2.25 |
+| Level 30 | 4.3 hours | 5 |
+| Whole plane Mint | 4.9 hours | - |
+| Level 50 | 15 hours, day 16 | 18, day 18 |
+
+Real players rarely get that far: of 1,884 saves 839 finished a match, 261 five, 10 ten. The first five matches matter most.
+
 ## Unfold
 Free the first time, then 500 Paper, 1,000, 1,500, up to 5,000, or 100 Robux each time. A small button on the Customize board, there once
 an upgrade is made; it asks first and says what comes back. Never in a match. Tokens come back as tokens and Paper as Paper: a token skips
@@ -96,11 +119,12 @@ levels, so Paper turned into tokens would be a way round the levels. The Paper t
 
 ## Who has what already
 - **The free tokens your level has passed arrive at once** for everyone who already plays.
-- **A part bought with Paper or Robux arrives Mint.** Its three upgrades can be chosen again at an Unfold but never leave that part.
-- **Bought with Robux:** Mint for good, after a prestige too, because we told them it is theirs forever. The save already keeps what each
-  Robux buy was for.
+- **Parts bought in the old shop are paid back** ([decision](../decisions/2026-12-27-old-buyers-are-paid-back.md)): the Paper spent comes back as Paper; Robux
+  spent comes back as tokens worth at least as much (49 each). The parts start Crumpled like everybody's. A note at the main menu tells them once and explains
+  how parts work now ([picture](../../.planning/part-upgrades/paid-back-note.jpg)). Levels, skins, guns and chests don't change.
 - **Starter pack (99 Robux):** its Swept Wings (49) become one upgrade token (49). The rest stays.
-- The 20 Robux products for plane parts go off sale. Two new ones: a token (49) and an Unfold (100).
+- The 20 Robux products for plane parts go off sale once the new version is out (a late receipt pays tokens). Two new ones, made 2026-12-27 and
+  still off sale: a token (49) and an Unfold (100). They go on sale at publishing: the live version doesn't know them.
 
 ## Bots and ready-made planes
 - Bots never have upgrades. The Fighter flies exactly as today; every other bot plane nearly as today.
@@ -136,7 +160,7 @@ their first upgrade (nothing to compare with yet), how many play a second match 
 
 ## Building it, all in FFP Test
 On its own branch, so the public game can still get fixes meanwhile. Each step works before the next starts.
-1. **Rules and saving** (built 2026-12-25)**:** the table above, tokens, Unfold, old buyers. With tests, and a copy of real-shaped old saves brought forward.
+1. **Rules and saving** (built 2026-12-25)**:** the table above, tokens, Unfold, old buyers. With tests: 6,000 random clicks never make or lose Paper or a token. On 2026-12-27 the update ran on a copy of all 1,884 public saves: every one loads, no level changes, and only the 22 old buyers' Paper does.
 2. **Flying** (built 2026-12-25, not yet seen in Studio)**:** upgrades change the real plane; bots stay plain. Simulator with the built numbers
    (`py -3.11 .planning/part-upgrades/built_check.py`): Mint 54.6 of 100 against none, 53 against one upgrade a part. Bot matches still to run.
 3. **Customize board, Unfold, Quick build** (built and played in Studio 2026-12-25: [picture and game](../../.planning/part-upgrades/customize-picture-vs-game.jpg),

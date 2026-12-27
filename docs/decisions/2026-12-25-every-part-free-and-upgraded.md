@@ -14,7 +14,7 @@ Alan, 2026-12-25, talking it through. **Agreed; being built in FFP Test.**
 **Offered, he called it a good plan, numbers still open:** one free upgrade each level, more for Paper (overruled below), the level caps
 how far a part goes; each upgrade is Stronger (more of its strength) or Steadier (less of its weakness); a new plane
 flies about like today's starter; a full plane at most about 15% better; guns and boosters keep unlocking by level;
-upgrades never sold for Robux; parts already bought arrive fully upgraded.
+upgrades never sold for Robux; parts already bought arrive fully upgraded (replaced 2026-12-27: they are [paid back](2026-12-27-old-buyers-are-paid-back.md) instead).
 
 **How the look can be free (tried in Studio's editor, 2026-12-25):** the part's own mesh is swapped for a bent copy with
 its shadows painted into the mesh (vertex colours, which do show through a skin's picture). Same number of pieces, no

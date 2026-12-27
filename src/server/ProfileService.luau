@@ -457,6 +457,7 @@ function Service:_effect(p,op,boostState,seed,playtimeClaim)
 		local key=Service.receiptKey(op.receiptId)
 		if p.receiptIds[key]~=nil then return {type="ReceiptAlreadyGranted"} end
 		local grant=table.clone(op.grant);grant.id=op.id
+		if grant.kind=="partUnlock" then grant.record=op.record end
 		local result,err=self:_effect(p,grant,boostState)
 		if not result then return nil,err end
 		p.receiptIds[key]=op.record or true -- the purchase record: "item,robux,unix" (true: older or practice buys)
@@ -519,26 +520,22 @@ function Service:_effect(p,op,boostState,seed,playtimeClaim)
 		applied,err=Economy.applyFinalBonuses(v,{finalPaper=op.finalPaper,finalXP=op.finalXP},op.multipliers,op.id)
 	elseif op.kind=="equipmentPurchase" then applied,err=Economy.validateEquipmentPurchase(v,self.catalog,op.catalogID,op.id)
 	elseif op.kind=="partUnlock" then
-		if not self.catalog:get(op.catalogID) then return nil,"unknown_part" end
-		if p.ownership[op.catalogID]==true then result={type="PartAlreadyOwned"}
-		else
-			p.ownership[op.catalogID]=true;result={type="PartUnlocked",catalogID=op.catalogID}
-			-- A plane part's receipt from before they were free: Mint, and any tokens and Paper on it come back.
-			if Upgrades.bought(p.ownership,self.catalog:get(op.catalogID)) then
-				local ways=p.upgrades[op.catalogID]
-				local total=safeAdd(p.paperMilli,(ways and ways[3] or 0)*Economy.MILLI)
-				if not total then return nil,"overflow" end
-				p.paperMilli=total;Upgrades.arrive(p.upgrades,op.catalogID)
-			end
-		end
+		local part=self.catalog:get(op.catalogID)
+		if not part then return nil,"unknown_part" end
+		if part.slot then
+			-- A plane part's receipt from before they were free (Alan 2026-12-27): its worth in upgrade tokens.
+			local total=safeAdd(p.tokensBought,(Upgrades.worth(op.record)))
+			if not total then return nil,"overflow" end
+			p.tokensBought=total;result={type="UpgradeTokenGranted"}
+		elseif p.ownership[op.catalogID]==true then result={type="PartAlreadyOwned"}
+		else p.ownership[op.catalogID]=true;result={type="PartUnlocked",catalogID=op.catalogID} end
 	elseif op.kind=="upgradePart" then
 		local level=assert(Economy.levelForXP(p.xpMilli))
 		local why=Upgrades.refuses(p,self.catalog,level,op.part,op.way,op.how)
 		if why then return nil,why end
-		local how=Upgrades.bought(p.ownership,self.catalog:get(op.part)) and "free" or op.how
-		if how=="paper" then p.paperMilli-=Upgrades.price(p.upgrades,op.part)*Economy.MILLI end
-		Upgrades.add(p.upgrades,op.part,op.way,how)
-		result={type="PartUpgraded",part=op.part,way=op.way,how=how,count=Upgrades.count(p.upgrades,op.part),tokens=Upgrades.tokens(p,self.catalog,level)}
+		if op.how=="paper" then p.paperMilli-=Upgrades.price(p.upgrades,op.part)*Economy.MILLI end
+		Upgrades.add(p.upgrades,op.part,op.way,op.how)
+		result={type="PartUpgraded",part=op.part,way=op.way,how=op.how,count=Upgrades.count(p.upgrades,op.part),tokens=Upgrades.tokens(p,level)}
 	elseif op.kind=="upgradeToken" then
 		local total=safeAdd(p.tokensBought,1)
 		if not total then return nil,"overflow" end
@@ -552,7 +549,7 @@ function Service:_effect(p,op,boostState,seed,playtimeClaim)
 		else
 			local price=op.paid and 0 or Upgrades.unfoldPaper(p.unfolds)*Economy.MILLI
 			-- Tokens come back as tokens and Paper as Paper: a token skips levels, so Paper may never turn into one.
-			local back,spent=Upgrades.used(p,self.catalog)
+			local back,spent=Upgrades.used(p)
 			local total=safeAdd(p.paperMilli,spent*Economy.MILLI)
 			if not total then return nil,"overflow" end
 			if total<price then return nil,"insufficient_paper" end
@@ -617,12 +614,7 @@ function Service:_effect(p,op,boostState,seed,playtimeClaim)
 		if applied then
 			p.prestige=applied.profile.prestige;p.presets=assert(Schema.copy(applied.profile.presets))
 			p.unlocksSeen=assert(Economy.levelForXP(applied.profile.xpMilli))
-			-- Upgrades start over; a plane part bought with Robux stays, Mint.
-			local kept=Upgrades.forever(p.receiptIds,p.ownership,self.catalog)
-			local after=assert(Schema.copy(applied.profile))
-			for id in kept do after.ownership[id]=true end
-			applied={profile=after,operation=applied.operation}
-			p.upgrades,p.tokensBought,p.unfolds=Upgrades.fresh(after.ownership,self.catalog),0,0
+			p.upgrades,p.tokensBought,p.unfolds={},0,0 -- upgrades start over
 		end
 	elseif op.kind=="purchasedPaper" then
 		local amount=op.wholePaper

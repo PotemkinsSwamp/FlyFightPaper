@@ -974,8 +974,8 @@ function ShopScreen.new(playerGui, api)
 
 	-- Your plane's four parts with what each is now and one press to upgrade it, then guns and boosters (the approved picture,
 	-- .planning/upgrade-screens/2-shop.jpg; docs/plan/PART-UPGRADES-PLAN.md).
-	local function tokens() return Upgrades.tokens(lastProfile, Catalog, me:GetAttribute("Level") or 1) end
-	local function payFor(part) return Upgrades.pay(lastProfile, Catalog, me:GetAttribute("Level") or 1, me:GetAttribute("Paper") or 0, part.id) end
+	local function tokens() return Upgrades.tokens(lastProfile, me:GetAttribute("Level") or 1) end
+	local function payFor(part) return Upgrades.pay(lastProfile, me:GetAttribute("Level") or 1, me:GetAttribute("Paper") or 0, part.id) end
 	local function upgrade(part)
 		local mine, plane, choices = lastProfile, (loadout()), {}
 		local how, why = payFor(part)
@@ -1030,12 +1030,11 @@ function ShopScreen.new(playerGui, api)
 				continue
 			end
 			local how = payFor(part)
-			local free = how == "free"
 			if how == "paper" then paperPay(card, "Upgrade", 60, 266, w - 60, 336, Upgrades.price(lastProfile.upgrades, part.id), 40, function() upgrade(part) end)
 			elseif how ~= "robux" then
 				local button = P.button(card, "Upgrade", "green", 60, 266, w - 60, 336, function() upgrade(part) end)
-				if not free then badge(button, 18, 9, 52) end
-				P.say(button, "Words", "Upgrade", free and 12 or 74, 0, w - 132, 70, 38, true)
+				badge(button, 18, 9, 52)
+				P.say(button, "Words", "Upgrade", 74, 0, w - 132, 70, 38, true)
 			else pay(card, 70, 266, w - 70, 336, Prices.robux("upgrade_token"), 42, function() upgrade(part) end) end
 		end
 		-- Guns and boosters: your next one, then two of the five others nearest your level, new every day at UTC midnight (the daily

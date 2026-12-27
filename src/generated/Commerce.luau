@@ -701,18 +701,18 @@ return JSONTypes.map({
         [47] = JSONTypes.map({
             ["approved_robux_price"] = 49,
             ["benefit"] = "upgrade_token",
-            ["enabled"] = false,
+            ["enabled"] = true,
             ["key"] = "upgrade_token",
             ["kind"] = "developer_product",
-            ["roblox_product_id"] = JSONTypes.Null,
+            ["roblox_product_id"] = 3753389176,
         }),
         [48] = JSONTypes.map({
             ["approved_robux_price"] = 100,
             ["benefit"] = "unfold",
-            ["enabled"] = false,
+            ["enabled"] = true,
             ["key"] = "unfold",
             ["kind"] = "developer_product",
-            ["roblox_product_id"] = JSONTypes.Null,
+            ["roblox_product_id"] = 3753389198,
         }),
         [49] = JSONTypes.map({
             ["approved_robux_price"] = 99,

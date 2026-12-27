@@ -173,7 +173,7 @@ and is switched off: with `mode` "mock" it never talks to Roblox's shop.
   [the plan](../plan/PART-UPGRADES-PLAN.md)): price 0, level 1, `upgrades` on each part in `config/catalog.json`, `part_upgrades` in
   `config/economy.json`. A small upgrade costs Paper from its condition's level on; a token fills the bar and skips both, and
   five come free with levels, never saved (`PartUpgrades.tokens`). Server actions: `upgradePart` ({part, way, how}: way 1 Stronger, 2 Steadier; how "paper" or "token") and `buyUpgrade`, `unfold` ("robux" for Roblox's box). A token bought for one upgrade goes on it when it arrives. `buyProduct` keys `upgrade_token` and
-  `unfold` have no product on Roblox yet: in Studio they are practice buys. Plane parts' old products are off, but an old receipt still counts: that part is Mint.
+  `unfold` have their products on Roblox (made 2026-12-27, off sale until the new version is published). Plane parts' old products are off in the config; a late receipt pays its worth in tokens, and the update pays old buyers back once (`PartUpgrades.credit`, told by `PartBuyNote.paidBack`).
 - **Free gear** (2026-11-08): anything with a Paper price of 0 is yours from its level on (`Catalog:owns`), with
   nothing written to the save, so a prestige takes it away until you level again. Today: the starter parts and the
   first four weapons (Pellet, Popper, Staple, Thumbtack); everything after costs Paper

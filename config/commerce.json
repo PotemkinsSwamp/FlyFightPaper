@@ -455,17 +455,17 @@
       "key": "upgrade_token",
       "kind": "developer_product",
       "benefit": "upgrade_token",
-      "roblox_product_id": null,
+      "roblox_product_id": 3753389176,
       "approved_robux_price": 49,
-      "enabled": false
+      "enabled": true
     },
     {
       "key": "unfold",
       "kind": "developer_product",
       "benefit": "unfold",
-      "roblox_product_id": null,
+      "roblox_product_id": 3753389198,
       "approved_robux_price": 100,
-      "enabled": false
+      "enabled": true
     },
     {
       "key": "starter_pack",

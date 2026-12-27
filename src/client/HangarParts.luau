@@ -167,7 +167,7 @@ function Parts.toUpgrade(ctx)
 end
 -- Your tokens, then the upgrades tokens made and the ones Paper made. Your real level counts (the Dev menu's "every part" opens
 -- guns, not tokens): the server counts the same.
-function Parts.tokens(ctx) return Upgrades.tokens(ctx.profile, ctx.catalog, player:GetAttribute("Level") or 1), Upgrades.used(ctx.profile, ctx.catalog) end
+function Parts.tokens(ctx) return Upgrades.tokens(ctx.profile, player:GetAttribute("Level") or 1), Upgrades.used(ctx.profile) end
 -- Every upgrade back: asked first, with what it costs and what comes back.
 function Parts.unfold(ctx)
 	if ctx.state.practice then return end
@@ -317,7 +317,7 @@ local function upgradeFoot(ctx, tab)
 	local to, cost = Upgrades.CONDITIONS[stage + 2], Upgrades.price(mine.upgrades, part.id)
 	local how, why, short
 	if state.practice then how = state.practice.paper >= cost and "paper" or nil -- (a lesson: its own Paper, and nothing is for sale)
-	else how, why, short = Upgrades.pay(mine, ctx.catalog, player:GetAttribute("Level") or 1, player:GetAttribute("Paper") or 0, part.id) end
+	else how, why, short = Upgrades.pay(mine, player:GetAttribute("Level") or 1, player:GetAttribute("Paper") or 0, part.id) end
 	-- Enough Paper and a token too: Paper unless you pick the token (Alan 2026-12-26: "i see no way to use a token").
 	local other
 	if how == "paper" and not state.practice and Parts.tokens(ctx) > 0 then
@@ -328,7 +328,6 @@ local function upgradeFoot(ctx, tab)
 		else other = { text = "Use a token: fill " .. boxes, short = "Token", token = true } end
 	end
 	if other then -- (its words are set)
-	elseif how == "free" then small = "You bought this part, so its upgrades are free."
 	elseif why then small = why .. " A token skips that."
 	elseif not how then small = "You earn Paper in every match." end
 	local actions, acts = {}, {}
