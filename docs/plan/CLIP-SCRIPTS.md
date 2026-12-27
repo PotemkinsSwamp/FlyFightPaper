@@ -1,4 +1,4 @@
-# Clip scripts (Outnumbered, Street Race and Reversal are finished, 2026-12-16; The Long Shot is not made; a told story for TikTok and [the page video](#6-the-page-video-34-seconds-for-the-games-roblox-page-planned-2026-12-23-nothing-filmed) wait for edits)
+# Clip scripts (Outnumbered, Street Race and Reversal are finished, 2026-12-16; The Long Shot is not made; a told story for TikTok and [the page video](#6-the-page-video-54-seconds-for-the-games-roblox-page-planned-2026-12-23-rough-2-filmed-2026-12-27) wait for edits)
 
 **Alan, 2026-12-16:** "I think we're only going to do one more, because it took all day to do one clip"; the next one should be
 quicker and "in one shot". After Street Race, the same day: "Let's do another one."
@@ -557,7 +557,12 @@ none of them on screen. The planes, the stapler, the room and every hit are the 
 
 ---
 
-# 6. THE PAGE VIDEO (34 seconds, for the game's Roblox page; planned 2026-12-23, nothing filmed)
+# 6. THE PAGE VIDEO (54 seconds, for the game's Roblox page; planned 2026-12-23, rough 2 filmed 2026-12-27)
+
+**Rough 2 (2026-12-27) replaces the table below where they differ.** Alan on rough 1: no place names ("nobody cares about that"), show the train moving, the music wasn't synced, build AND upgrade was missing, so were the trails, and the ending "just stops".
+Now: two takedowns, a plane racing the moving train and a takedown beside it, the three emotes, build, upgrade (Crumpled to Mint), the throw on the song's big drop, five skins, five trails, two takedowns, then the winner flies over the camera and the logo lands on the song's own last hit.
+The song's real beat is `n x 60/151 - 0.015 s` in the file; rough 1 used a grid 0.14 s late. Edit script: `D:/FlyFightPaper-footage/takes/page-video/cut2.py`. Waits for Alan's word; game sounds and polish after it.
+
 
 **First rough made 2026-12-27, waiting for Alan** (`.planning/clips-out/page-video-rough-1.mp4`; takes, the edit script `cut.py` and a copy without the place names in `D:/FlyFightPaper-footage/takes/page-video`). What differs from the table below: shot 1 is the eraser, not tacks; shot 2 is a monorail chase of two planes (never more than about three were near each other); no bot flies under a desk, so shot 4 runs beside them and says THE DESKS; no takedown at the chalkboard; the Shark Jet's takedown is on beat 78 and the crayon starts on 79. Song only, no game sound yet.
 **In one sentence:** twelve paper planes fight all over a giant classroom, and one wins.
