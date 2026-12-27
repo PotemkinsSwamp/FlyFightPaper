@@ -20,8 +20,8 @@ Previous (marketing): [TikTok and Moments read, creators picked](handoff-2026-12
 
 [First Fold trails saved](handoff-2026-12-09-1629-trails-lane-first-fold-saved.md). Cloud version 1623 includes Dragon gold and ash, unpublished. Next check ordinary equipment with two players.
 
-★ START HERE (beta): Other planes fly on through a gap in the connection instead of freezing and teleporting; proven in Studio, not on a phone. On the branch and in FFP Test's Studio, not published (2026-12-27). Next: publish FFP Test on Alan's go, then his iPhone 12. FFP Test is live on 211, the public game untouched ([handoff](handoff-2026-12-27-0106-beta-lane-planes-fly-on.md)).
-Previous (beta): [handoff](handoff-2026-12-26-2358-beta-lane-cheap-outlines.md)
+★ START HERE (beta): Planes that fly on through a gap are live on FFP Test 219 and better on Alan's iPhone 12, for 0.6 ms a frame (2026-12-27). Next: make it cheaper; Alan looks for a used Galaxy A14 5G as the slow test phone. The public game is untouched ([handoff](handoff-2026-12-27-0118-beta-lane-slow-test-phone.md)).
+Previous (beta): [handoff](handoff-2026-12-27-0106-beta-lane-planes-fly-on.md)
 
 
 
