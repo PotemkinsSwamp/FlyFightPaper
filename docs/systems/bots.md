@@ -29,6 +29,10 @@ planes: 8 studs of slack takes 25% to 32%. They miss wide, because a bot flies a
 straight and at 65% speed: 40 of 73 (`.planning/ram-probe/dodge.py`; its rammers are scripted, not people). **To practise:** Dev > Bots >
 **Bots fly straight** (Studio and FFP Test). **Cardboard bots** (Dev > Bots, both; Alan 2026-12-22) refills the lobby at once with
 Cardboard Gunships without skins, whatever their skill: the biggest, slowest targets.
+**Film bots** (Root attribute `DevFilm`, Studio and FFP Test; built 2026-12-27 for the page video, not yet seen in Play): one in three is a pilot, the rest are runners.
+A runner never fights; with a pilot behind it, it runs low through the town at 86% speed. The pilot flies the very line the runner flew, 50 to 140 studs behind, warns
+it with a short burst, and shoots to kill after 8 to 13 seconds (`filmStep`, `filmChase`, `FILM` in `BotService.luau`).
+
 **In a beginner room bots meet each player by that player's own takedowns (built 2026-12-22, not published; [plan, the numbers
 and what they give](../plan/BEGINNER-WINS-PLAN.md)):** the first 4, then up to 14, then as they are. `BeginnerRules.row` picks the
 row (`config/gameplay.json` `bots.beginner`); it is asked for a hit's damage, a bot's turning (by the nearest player with it in

@@ -26,6 +26,11 @@ local Service={};Service.__index=Service
 -- very hard to hit, "they need to just fly in a square"): a Pal flies straight on its heading and turns 90 degrees
 -- only when a wall or building is ahead, the same way each time if it can (so it flies a square between the
 -- buildings), else the other way, else back. Never away from you.
+-- Film bots (Root attribute DevFilm, Studio and FFP Test; Alan 2026-12-27: "bots that will help me make this gameplay footage"): one in three
+-- is a pilot, the rest are runners. A runner never fights: once a pilot is behind it, it runs low through the town. The pilot flies the
+-- very line the runner flew, so it never swerves, warns it with a burst, and shoots to kill when the chase has lasted long enough.
+local FILM={studs=520,gap=95,runner=.86,warn=.7,least=8,most=13}
+local function filming() return testing and Root:GetAttribute("DevFilm")==true end
 local PAL_LOOK_STUDS=250 -- how far ahead a Pal checks for a wall before it turns
 local function wander(self,b,position,now)
  local heading=b.palHeading or b.heading*Vector3.new(1,0,1)
@@ -327,6 +332,8 @@ function Service:reset(p)
   return cost*(1+own)*((a.Y<100 and c.Y<100) and 1-b.lowBias or 1)
  end
  b.trick=Tactics.trick(p.loadout.weapon_mounts)
+ b.film=filming() and not p.foeOf and not p.pal and (p.seat%3==0 and "pilot" or "runner") or nil
+ if b.film then b.trick="none" end
  -- Personality is independent of skill. Quirks make bots feel like people: veterans get more and bolder ones,
  -- some rookies get one too.
  local names={"aggressive","cautious","opportunist","objective"}
@@ -421,6 +428,7 @@ function Service:chooseTarget(p,b,now,zone)
  local best,target=math.huge,nil
  for _,other in pairs(self.flight.pilots) do
   if self.combat:enemy(p,other) and self.combat:targetable(other,now) and other.model:GetAttribute("State")=="FLYING" and self:sees(p,other)
+   and (b.film~="pilot" or self.brains[other.id] and self.brains[other.id].film=="runner" and not chasers[other])
    and not (zone and not nearZone(other.body.Position,zone,b.profile.objective_leash)) then
    local delta=other.body.Position-p.body.Position
    local score=delta.Magnitude+(chasers[other] or 0)*300*b.style.crowd_penalty_factor+(1-p.body.CFrame.LookVector:Dot(delta.Unit))*150
@@ -428,7 +436,8 @@ function Service:chooseTarget(p,b,now,zone)
    if score<best then best,target=score,other end
   end
  end
- b.target=target;b.pursueUntil=now+b.random:NextNumber(b.profile.pursuit_seconds[1],b.profile.pursuit_seconds[2])*b.style.pursuit_factor
+ if b.film=="runner" then target=nil end
+ b.target=target;b.pursueUntil=now+(b.film and 40 or 0)+b.random:NextNumber(b.profile.pursuit_seconds[1],b.profile.pursuit_seconds[2])*b.style.pursuit_factor
 end
 -- The build's trick (Alan 2026-11-08; Tactics): each approach on a target rolls how well it's flown (brakeAt 0 = fumbled).
 -- A Popper dart closes (boosting while far), brakes, blasts for DART_BLAST seconds, then boosts out past the target
@@ -461,11 +470,46 @@ function Service:chasedBy(p)
  end
  return by and Beginner.row(by)
 end
+-- A film bot's turn (FILM above), before the brain picks its mode: no stunts, no dodging, no fighting back.
+function Service:filmStep(p,b,now)
+ b.nextEvade,b.lastEvadedHit=math.huge,math.huge
+ b.evadeUntil,b.avenge,b.quirks=nil,nil,{}
+ if b.film~="runner" then return end
+ b.target=nil
+ for id,other in pairs(self.brains) do
+  local by=self.flight.byId[id]
+  if other.film=="pilot" and other.target==p and by and (by.body.Position-p.body.Position).Magnitude<FILM.studs then
+   b.run=b.run or {by=by,threat=by.body.Position};b.run.by=by;b.run.untilAt=now+6
+  end
+ end
+end
+-- Where a pilot steers in a chase: along the line its runner flew (noted ten times a second), a little ahead of itself. In the kill
+-- (the chase has lasted `killAt` seconds, or the runner is hurt) with clear air between them it aims its guns instead. shoots: may it fire now.
+function Service:filmChase(p,b,now,lead)
+ local target,position=b.target,p.body.Position
+ if b.filmed~=target then b.filmed,b.line,b.lineAt,b.near=target,{},0,nil;b.killAt=b.random:NextNumber(FILM.least,FILM.most) end
+ local spot=target.body.Position
+ if now-b.lineAt>.1 then b.lineAt=now;table.insert(b.line,spot) end
+ local gap=(spot-position).Magnitude
+ if gap<FILM.studs*.6 then b.near=b.near or now end
+ local chased=b.near and now-b.near or 0
+ local kill=chased>b.killAt and gap<260 and self.routes:clear(position,spot,6)
+ b.shoots=kill or b.near~=nil and chased<FILM.warn
+ -- The line behind it is done with: from the nearest point on, the first one a good turn ahead.
+ local near,best=1,math.huge
+ for i,at in b.line do local d=(at-position).Magnitude;if d<best then near,best=i,d end end
+ for _=2,near do table.remove(b.line,1) end
+ local goal=spot
+ for _,at in b.line do if (at-position).Magnitude>75 then goal=at;break end end
+ if best>140 then goal=nil end -- (not on its line yet: the brain's own way there)
+ return kill and lead or goal,math.clamp(FILM.runner+(gap-FILM.gap)/260,FILM.runner*.8,1)
+end
 -- Priority state machine, run at the bot's reaction rate. Steering (every frame) adds the avoid override.
 function Service:decide(p,b,now)
  local position=p.body.Position
  local forward=p.body.CFrame.LookVector
  b.chased=self:chasedBy(p)
+ if b.film then self:filmStep(p,b,now) end
  local lift=p.model:GetAttribute("Lift")
  local nearestFan,fanDistance=nil,math.huge
  for _,fan in ipairs(self.flight.updrafts) do local d=(fan.Position-position).Magnitude;if d<fanDistance then nearestFan,fanDistance=fan,d end end
@@ -625,7 +669,7 @@ function Service:decide(p,b,now)
   -- goes for its fold; how well it judges leaving its own target is skill (switch_judgment, Tactics.shouldSteal),
   -- rolled once per target so a good pilot doesn't still hop every few seconds. Only planes within STEAL_STUDS.
   if b.judgedFor~=b.target then b.judgedFor,b.judgedWell=b.target,b.random:NextNumber()<b.profile.switch_judgment end
-  if b.random:NextNumber()<b.profile.steal_notice*b.reaction then
+  if not b.film and b.random:NextNumber()<b.profile.steal_notice*b.reaction then
    local best,health=nil,math.huge
    for _,other in pairs(self.flight.pilots) do
     if other~=b.target and self.combat:enemy(p,other) and self.combat:targetable(other,now) and other.model:GetAttribute("State")=="FLYING"
@@ -645,12 +689,12 @@ function Service:decide(p,b,now)
    b.mode="chase";b.goal=b.target.body.Position
    -- Rammers fly straight into a weaker plane on purpose: the plane with less health loses a ram.
    local health=p.model:GetAttribute("Health")
-   if b.quirks.rammer and (b.target.body.Position-position).Magnitude<160
+   if b.film then b.move=nil elseif b.quirks.rammer and (b.target.body.Position-position).Magnitude<160
     and health>=b.target.model:GetAttribute("Health")*Config.bots.ram_health_ratio[b.tier] then b.mode="ram" end
    -- Overshot: the target slipped behind us at close range. Extend away, then reverse back toward it
    -- (flat turn, wingover or split-S) instead of knife-fighting in a circle nobody wins.
    local delta=b.target.body.Position-position
-   if delta.Magnitude<150 and forward:Dot(delta.Unit)<-.2 then
+   if not b.film and delta.Magnitude<150 and forward:Dot(delta.Unit)<-.2 then
     local side=forward:Cross(Vector3.yAxis):Dot(delta)>=0 and 1 or -1
     b.extendUntil=self:startMove(b,now,"extend",{"extend",self:pickMove(b,b.profile.reverse_moves,position)},side)
    end
@@ -658,7 +702,7 @@ function Service:decide(p,b,now)
    -- The target takes a hole (plan step 3): one roll per hole and target (again after 10 s), hole_follow_chance to
    -- follow it through (a hole run, flown like a duct run); otherwise it goes round or over (routes skip that hole).
    local hole=self.routes:holeAt(b.target.body.Position,45)
-   if hole and not (b.holeRoll and b.holeRoll.hole==hole and b.holeRoll.who==b.target and now-b.holeRoll.at<10) then
+   if hole and not b.film and not (b.holeRoll and b.holeRoll.hole==hole and b.holeRoll.who==b.target and now-b.holeRoll.at<10) then
     b.holeRoll={hole=hole,who=b.target,at=now,follow=b.random:NextNumber()<b.profile.hole_follow_chance}
     if b.holeRoll.follow then
      local near=(hole[1]-position).Magnitude<(hole[3]-position).Magnitude
@@ -775,6 +819,11 @@ function Service:steer(p,b,dt,now)
   end
  end
  if b.mode=="ram" and lead then goal=spot+drift*.3 end
+ local pace=b.film=="runner" and FILM.runner or 1
+ b.shoots=nil
+ if b.film=="pilot" and b.mode=="chase" and b.target and b.target.body then
+  local line;line,pace=self:filmChase(p,b,now,lead);b.onLine=line~=nil;goal=line or goal
+ else b.onLine=nil end
  if b.mode=="celebrate" and b.celebrateForward then
   goal=position+(CFrame.lookAt(Vector3.zero,b.celebrateForward)*CFrame.fromOrientation(.25,math.sin((b.celebrateUntil-now)*math.pi*3)*.7,0)).LookVector*100
  end
@@ -853,6 +902,7 @@ function Service:steer(p,b,dt,now)
    end
    return distance
   end
+  if b.onLine then reach=70 end -- (the runner flew through here: only what is right at the nose)
   local hit=clearance(direction)<reach-.1 or clearance(forward)<reach-.1
   b.avoid=nil
   if hit then
@@ -879,11 +929,11 @@ function Service:steer(p,b,dt,now)
  -- twice as fast meanwhile. Where it starts braking is this approach's roll (trickStep): about 80 studs, exactly for an
  -- Ace, sloppier lower down, sometimes not at all.
  local gap=b.mode=="chase" and lead and spot-position or nil
- local braking=gap~=nil and not p.pal and gap.Magnitude>1 and gap.Magnitude<(b.brakeAt or 0)
+ local braking=gap~=nil and not p.pal and not b.film and gap.Magnitude>1 and gap.Magnitude<(b.brakeAt or 0)
   and (p.body.AssemblyLinearVelocity-drift):Dot(gap.Unit)>0
   and (p.model:GetAttribute("Lift") or 0)>p.stats.lift*.25
  -- A wall inside the look-ahead among the buildings (plan step 2): it eases off the same way.
- braking=braking or b.avoid~=nil and position.Y<270 and not p.pal and (p.model:GetAttribute("Lift") or 0)>p.stats.lift*.25
+ braking=braking or b.avoid~=nil and position.Y<270 and not p.pal and (p.model:GetAttribute("Lift") or 0)>p.stats.lift*.25 and not b.film
  p.brakeHeld=braking
  if p.model:GetAttribute("Braking")~=braking then p.model:SetAttribute("Braking",braking) end -- shown for measuring
  local ease=Config.flight.speed_ease_per_s*dt
@@ -905,7 +955,7 @@ function Service:steer(p,b,dt,now)
  -- Bots fly at their plane's full top speed like a player (Alan 2026-11-07); skill changes turning, not speed.
  local cruise,lift=p.stats.speed*(p.pal and p.pal.speed*catchUp or 1)*(p.model:GetAttribute("BoostSpeedFactor") or 1),p.model:GetAttribute("Lift")
  if p.model:GetAttribute("Boosting") then lift=math.max(lift,1) end -- boost flies along the nose even with no Lift
- local speed=cruise*bleed*b.brakeShare*(straight and .65 or 1)
+ local speed=cruise*bleed*b.brakeShare*(straight and .65 or 1)*pace
  b.glide=lift<=0 and FlightRules.glide(b.glide or b.momentum,desired,cruise,dt) or nil
  b.momentum=lift>0 and FlightRules.dive(b.momentum,desired,cruise,dt) or nil
  local velocity=FlightRules.velocity(desired,speed*(b.momentum or cruise)/cruise,lift,p.model:GetAttribute("Updraft") or 0,b.glide,cruise)
@@ -938,6 +988,7 @@ function Service:steer(p,b,dt,now)
   if semi then self.combat:trigger(p,group,false,aim,range) end
   -- Bots are smart with erasers: they wait for a full lock. Guns and pencils need alignment.
   local fire=eraser and (p.model:GetAttribute("LockProgress") or 0)>=1 or not eraser and aligned and (not spitFirst or spit==wantSpit)
+  if b.film and not b.shoots then fire=false end
   if fire and spitFirst and spit then b.spitSince=b.spitSince or now end
   if p.pal then
    -- A Pal's own guns never fire (step 8's shots are palAmbush's); one slow eraser at a time.

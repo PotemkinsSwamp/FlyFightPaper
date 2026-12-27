@@ -159,6 +159,37 @@ function Spec.run()
    assert(on.body=="body_heavy" and catalog:validateLoadout(on,nil,50) and off.body==require(Root.Shared.BotBuilds).pick(tier,k).body,tier)
   end end
  end)
+ test("film bots: the runner never fights and runs when a pilot is behind it; the pilot flies its line smoothly, warns it, then shoots to kill",function()
+  Root:SetAttribute("DevFilm",true)
+  local self,runner,rb,plane=pilot(walls,"experienced",made)
+  local chaser=plane("chaser",HERE+Vector3.new(0,20,330),-Vector3.zAxis);chaser.seat,chaser.tier=3,"ace"
+  self:reset(chaser);local cb=self.brains.chaser;cb.mode="patrol"
+  assert(rb.film=="runner" and cb.film=="pilot")
+  local turns=0;self.routes.runSpot=function(_,at) turns+=1;return Vector3.new(HERE.X+(turns%2==0 and 260 or -260),HERE.Y,at.Z-300) end
+  local fired={};self.combat.trigger=function(_,p,_,down) if down then fired[p.id]=fired[p.id] or {};table.insert(fired[p.id],self.at) end end
+  local start=workspace:GetServerTimeNow();local worst,least,most,ran=0,1e9,0,false
+  for i=1,60*16 do
+   local now=start+i/60;self.at=i/60
+   for _,p in {runner,chaser} do
+    local b=self.brains[p.id];b.eye=nil
+    if now>=b.nextDecision then b.nextDecision=now+b.reaction;self:decide(p,b,now) end
+    local before=p.body.CFrame.LookVector
+    self:steer(p,b,1/60,now)
+    local v=p.drive.VectorVelocity;p.body.AssemblyLinearVelocity=v;p.body.Position+=v/60;p.body.CFrame=CFrame.lookAlong(p.body.Position,v.Unit)
+    if p==chaser and i>240 then worst=math.max(worst,math.deg(before:Angle(v.Unit))*60) end
+   end
+   ran=ran or rb.mode=="run"
+   local gap=(runner.body.Position-chaser.body.Position).Magnitude
+   if i>420 then least,most=math.min(least,gap),math.max(most,gap) end
+  end
+  Root:SetAttribute("DevFilm",nil)
+  assert(ran and cb.target==runner and not rb.target and not fired.bot,"the runner runs")
+  assert(least>40 and most<200,string.format("the gap was %.0f to %.0f",least,most))
+  assert(worst<105,string.format("the pilot's sharpest turn: %.0f degrees a second",worst))
+  local shots=fired.chaser or {};local first,late=false,false
+  for _,t in shots do if t<4 then first=true end;if t>8 then late=true end;assert(t<4 or t>8,"it fired at "..t) end
+  assert(first and late,"a warning burst, then the kill: "..#shots)
+ end)
  walls:Destroy()
  for _,model in made do model:Destroy() end
  return result
