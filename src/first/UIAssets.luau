@@ -177,7 +177,7 @@ return {
 		crowd = "rbxassetid://127839112872931",
 	},
 	-- The pictures that say things without words: sixteen cells of 256 (client Guide; .planning/going-down/pack.py).
-	guide = "rbxassetid://9090",
+	guide = "rbxassetid://78851608358337",
 	-- The reactions' crayon sheets and their folding (tools/art/reactions.py; uploaded 2026-12-16, Alan's go).
 	reactions = { sheets = "rbxassetid://79096783448444", folds = { "rbxassetid://112418686335037", "rbxassetid://112555061281267" } },
 	-- The unlock backpack (docs/plan/UNLOCK-PLAN.md; tools/art/unlock_pieces.py, uploaded 2026-11-11). unzip1/2: twelve
