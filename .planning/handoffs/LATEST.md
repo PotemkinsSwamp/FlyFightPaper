@@ -20,8 +20,8 @@ Previous (marketing): [TikTok and Moments read, creators picked](handoff-2026-12
 
 [First Fold trails saved](handoff-2026-12-09-1629-trails-lane-first-fold-saved.md). Cloud version 1623 includes Dragon gold and ash, unpublished. Next check ordinary equipment with two players.
 
-★ START HERE (beta): Planes that fly on through a gap cost a seventh of what they did, built and in FFP Test's Studio, not published (2026-12-27). Next, each on Alan's go: a slow-phone test on this PC, and publishing FFP Test. FFP Test is live on 219, the public game untouched ([handoff](handoff-2026-12-27-0130-beta-lane-glide-cheaper.md)).
-Previous (beta): [handoff](handoff-2026-12-27-0118-beta-lane-slow-test-phone.md)
+★ START HERE (beta): the public game's Studio window holds everything from FFP Test (checked, not published); next his publish go, then the page video: [handoff](handoff-2026-12-27-0208-beta-lane-public-copy-ready.md)
+Previous (beta): [handoff](handoff-2026-12-27-0130-beta-lane-glide-cheaper.md)
 
 
 
