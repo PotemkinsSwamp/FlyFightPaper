@@ -47,6 +47,7 @@ otherwise.
 - [Hits and upright plan](plan/HITS-AND-UPRIGHT-PLAN.md) (on the backlog 2026-12-22, not built): a paper sound on every hit, paper bites that come off at random, a plane that rights itself but still loops, a quick launch after going down
 - [Plane into plane plan](plan/PLANE-COLLISION-PLAN.md) (approved 2026-12-22, step 1 measured): the rammer's screen decides, the other screen is made to show it
 - [Bots in the town plan](plan/BOTS-IN-TOWN-PLAN.md): bots fly through the streets and holes, follow and hide, and stop crashing (approved 2026-11-25)
+- [Going down pays out](plan/GOING-DOWN-PAYOUT-PLAN.md): what you earned, seen and heard every time you go down, with small pay for simple things at the start (agreed, not built)
 - [Charts research plan](plan/CHARTS-RESEARCH-PLAN.md): the full pass on how Roblox picks games, then what moves those numbers, then what we change (research done; waiting on Alan's picks)
 - [Daily gift plan](plan/DAILY-GIFT-PLAN.md): the daily gift earned by a played match, bigger, shown on Rewards (how it works, waiting on Alan)
 - [Store page plan](plan/STORE-PAGE-PLAN.md) (title, icon, five pictures, description and event words approved 2026-12-15): title, icon, pictures, video, description, and Roblox's 16+ launch rule
@@ -142,6 +143,7 @@ otherwise.
 - [Cosmetics research 2026-11-12](research/COSMETICS-RESEARCH-2026-11-12.md): skins, trails, fold effects, emotes for a paper plane, and playtime rewards; options for Alan.
 - [Personal shop research 2026-11-12](research/PERSONAL-SHOP-RESEARCH-2026-11-12.md): a shop that changes with the player (spenders, timers, personal discounts, offers after a fold), the new EU law proposal, and options to pick from.
 - [Design and colour research 2026-11-12](research/DESIGN-RESEARCH-2026-11-12.md): what studies on games, kids and toys say about colour, layout, reading and tapping; the evidence behind the `design-theory` skill.
+- [Eight kinds of fun 2026-12-26](research/EIGHT-KINDS-OF-FUN-2026-12-26.md): the 2004 "MDA" paper read in full, set beside our game, and how many new players get a takedown in their first match.
 - [Player psychology research 2026-11-28](research/PLAYER-PSYCHOLOGY-RESEARCH-2026-11-28.md): the studies behind 20 app-psychology ideas (random rewards, streaks, anchors, deadlines, status and more), how well each holds up, and where the popular version overstates it; the evidence behind the `player-psychology` skill.
 - [Release analysis 2026-11-29](research/RELEASE-ANALYSIS-2026-11-29.md): what we have and lack for hooking players beside Wings Fight and Tiny Skies, the gaps ranked, and what release needs whatever gets picked.
 - [Wings Fight teardown 2026-11-29](research/WINGS-FIGHT-TEARDOWN-2026-11-29.md): Alan's recording of one visit taken apart second by second: every screen, the fight, every price, the hooks, how it was built, why it works, and what we can take.

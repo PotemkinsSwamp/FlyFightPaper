@@ -74,6 +74,13 @@ From the match records since the game went public, a visit's first match to its 
 - **Where a long visit's time went (118 visits during the second campaign, 24.5 minutes on average):** flying 11.7, the break between matches 4.5 (exactly 60 seconds each: winners 27, vote 30, countdown 3), at the desk 4.0, changing server 2.9 (loading, the menu and lessons together; can't be split), down 0.9, taking off 0.6.
 - **Loading itself is short:** in the newest 18 loads on record (2026-12-26 evening, version 2509) the menu was there after 0.8 seconds in the middle case and 7.7 at worst, the town after 2 and 29. Roblox's own joining screen before that isn't counted.
 
+### When do new players leave? (Alan's question, 2026-12-26)
+First matches of new players that started while no campaign ran, about 570 of them, from the match records.
+- **Two in three (about 383) left before the match was over.** Of these, **174 (45%) left while their plane was down**, though being down is only 6% of the time. 105 left at the desk, 95 while flying, 10 taking off.
+- **Usually within about 5 seconds of going down.** For 150 of the 174 the record says how: 129 had crashed, 16 were shot down, 5 something else. 73 left the first time they went down, 49 the second.
+- **189 were there at the end; about half of them (87 to 103) were gone before the next match,** in the 60-second break. 62 played on in the same room, 24 to 40 went to another room (matched by guess).
+- **What it doesn't prove:** the end of a match is where people stop anyway, and somebody who opens Roblox's menu to leave stops steering, so some crashes may come from leaving and not the other way round.
+
 ### Is it the language? (Alan's question, 2026-12-26)
 - **About a third of the second campaign's testers wrote in another language:** 72 of 193 (a few of those are English with the spelling mended).
 - **It doesn't go with the controls complaint:** 21% of those who wrote in English tapped "controls" (25 of 121) and 21% of the others (15 of 72). On PC 8 of 32 and 5 of 16; in the first campaign 12 of 101 and 2 of 29. Somebody who writes in English may still read it badly, so this doesn't rule it out.
