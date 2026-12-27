@@ -4,7 +4,7 @@
 Every screen is made of classroom crafts: a bulletin-board main menu, a kraft-folder hangar, lined-paper results, crayon lettering. In flight the HUD shows the aim circle and nose dot, health, Lift and boost, weapon readiness and heat, lock-on warnings, enemy markers with edge arrows, the kill feed and the round strip.
 
 ## Where it stands (2026-12-04)
-**Going down shows what the flight earned (2026-12-26, `GoingDown`, on the `part-upgrades` branch, in FFP Test 196, not in the public game):** at the top right, clear of the
+**Going down shows what the flight earned (2026-12-26, `GoingDown`, on the `part-upgrades` branch, in FFP Test 196, not in the public game; [the bar climbing level by level](../plan/GOING-DOWN-PAYOUT-PLAN.md) only on the branch):** at the top right, clear of the
 fold cam's cards and of Launch, up to six Paper slips slam onto one count, burst into XP scraps and fill the level bar; launching early rushes the rest
 in at four times the speed. Launch has a plane taking off across it, Hangar a still picture of the desk. In the air the same pictures pop up with "+2"
 (`ScorePopups`). Studio: Dev > "Going down (show)". Seen in real Play ([the big test](../playtests/2026-12-26-the-big-test.md)).

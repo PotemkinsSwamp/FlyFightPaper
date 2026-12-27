@@ -224,6 +224,21 @@ function EconomyRules.levelForXP(cumulativeXPmilli, config)
 	return level, remaining, required
 end
 
+-- The way from one XP amount to another (milli), level by level, for a bar that fills once for each: { level, from, to = shares of that
+-- level's bar, up = it ends full }.
+function EconomyRules.levelSteps(fromMilli, toMilli, config)
+	local steps, at = {}, fromMilli
+	while at < toMilli do
+		local level, into, need = EconomyRules.levelForXP(at, config)
+		if not level then return steps end
+		local full = need and at + need - into or math.huge
+		local stop = math.min(toMilli, full)
+		table.insert(steps, { level = level, from = need and into / need or 1, to = need and (into + stop - at) / need or 1, up = stop == full, xp = stop - at })
+		at = stop
+	end
+	return steps
+end
+
 function EconomyRules.starterOwnership(catalog)
 	if type(catalog) ~= "table" or type(catalog.starterLoadout) ~= "function" then return failure("invalid_catalog", "starter ownership requires an actual Catalog instance") end
 	local ok, loadout = pcall(function() return catalog:starterLoadout() end)

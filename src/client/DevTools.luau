@@ -266,6 +266,9 @@ function DevTools.menu(initialCategory)
 			{ "Going down (show)", function()
 				require(script.Parent.GoingDown).show({ slips = { air = { paper = 4, xp = 8 }, hit = { paper = 6, xp = 12 }, lift = { paper = 3, xp = 6 }, bolt = { paper = 2, xp = 4 }, down = { paper = 5, xp = 10 }, fold = { paper = 18.2, xp = 68 } }, xp = 320, stay = true })
 			end, studio = true, close = true },
+			{ "Going down (long flight)", function() -- twelve planes and six levels
+				require(script.Parent.GoingDown).show({ slips = { air = { paper = 24, xp = 48 }, hit = { paper = 40, xp = 80 }, bolt = { paper = 10, xp = 20 }, down = { paper = 5, xp = 10 }, fold = { paper = 330, xp = 1450, n = 12 } }, xp = 1660, stay = true })
+			end, studio = true, close = true },
 			-- The next rank's "RANK UP!" note (5, 10 ... 45, then round again); nothing saved.
 			{ "Rank up note", function() rankTurn = rankTurn % 9 + 1; Root:SetAttribute("DevLevelNote", rankTurn * 5) end, studio = true },
 			-- A save nobody has played on, straight to the desk as a first visit goes (server testAccount "new"); Studio and

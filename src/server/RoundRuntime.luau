@@ -1207,9 +1207,9 @@ end
 -- Small pay for simple flying (shared/FlightPay). What one flight brought, points included, is kept by kind in self.flights
 -- as the save takes it, and goes to its pilot when they go down (flightDown; client GoingDown).
 local SLIPS={zone="zone",target="target",prop="target",fold_assist="hit"} -- (everything else a point is given for belongs to a takedown)
-function Runtime:flown(id,what,paper,xp)
+function Runtime:flown(id,what,paper,xp,folds) -- (folds: planes taken down, each its own boom)
  self.flights=self.flights or {};local flight=self.flights[id] or {};self.flights[id]=flight
- local slip=flight[what] or {paper=0,xp=0};flight[what]=slip;slip.paper+=paper;slip.xp+=xp
+ local slip=flight[what] or {paper=0,xp=0};flight[what]=slip;slip.paper+=paper;slip.xp+=xp;slip.n=(slip.n or 0)+(folds or 0)
 end
 function Runtime:flightEarn(p,what,amount)
  if not (p and p.player and p.identity and self.engine.phase=="ACTIVE" and self.flightPay) then return end
@@ -1292,7 +1292,7 @@ function Runtime:earnings()
    local totals=self.earnedTotals
    self:reward(event.userId,event.factId,{kind="contribution",points=event.points},event.at,function(input)
     self:flown(event.actorId,SLIPS[event.kind] or "fold",
-     event.points*Economy.paper_per_point*input.multipliers.paper,event.points*Economy.xp_per_point*input.multipliers.xp)
+     event.points*Economy.paper_per_point*input.multipliers.paper,event.points*Economy.xp_per_point*input.multipliers.xp,event.kind=="fold" and 1 or 0)
     local total=totals[event.actorId] or {paper=0,xp=0,missed=0};totals[event.actorId]=total
     total.paper+=event.points*Economy.paper_per_point*input.multipliers.paper
     -- Paper earned without 2x: the report card's "2x Paper would have given you +X" (true even if a boost ran out mid-match).
