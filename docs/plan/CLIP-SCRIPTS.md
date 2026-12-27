@@ -560,60 +560,39 @@ none of them on screen. The planes, the stapler, the room and every hit are the 
 # 6. THE PAGE VIDEO (34 seconds, for the game's Roblox page; planned 2026-12-23, nothing filmed)
 **In one sentence:** twelve paper planes fight all over a giant classroom, and one wins.
 **Shape agreed** ("Yes, that plan"), after the [GO!!! video](../research/ROBLOX-ADS-2026-12-22.md#a-gameplay-video-yes-one-plain-one-and-it-shouldnt-hold-up-the-launch). The beats below wait for his edits. Landscape only, 1920x1080.
-**Second look at GO!!! and his new ideas (Alan, 2026-12-27; waits for his yes):** he plays, in different skins; skins, building the plane and emotes are shown too; the Camera Flick
-emote (the plane hits the camera and the camera tips over) carries us to the next part: it falls in the winners' scene and comes back up somewhere else, each part with its name on a tag. **36 seconds; these beats replace P9 to P17 below:**
+**Script 3 (2026-12-27, waits for his edits; replaces the two tables before it). About 36 seconds, in the order a player lives it: fight, win, build, throw, fight again.** Film bots do the flying
+([bots](../systems/bots.md)), in real matches. The lengths move to the song's beats once he has picked it.
 
-| Seconds | What we see | Tag | Comes from |
-|---|---|---|---|
-| 0-8 | P1 to P5 as below: three takedowns, the crowded sky, the throw | 12 PLANES. 1 WINNER. | replay, the throw live |
-| 8-16 | Four places, 2 s each: streets, book tower, under the desks, chalkboard, a fight in every one | the place's name | replay |
-| 16-21 | The winners on their books: two quick emotes, then Camera Flick, the camera tips and falls | EMOTES | live |
-| 21-24 | The camera comes back up in the Hangar: three quite different planes on the toy mechanic's bench | BUILD YOUR PLANE | live |
-| 24-29 | Four rare skins in flight, trails on, each one shooting something down | SKINS | replay |
-| 29-33 | The three biggest takedowns, the last one the biggest | none | replay |
-| 33-36 | Our logo over the last shot, softened | the logo | edit |
+| Shot | Seconds | What we see | Camera | Supply | Words | How it leaves | Comes from |
+|---|---|---|---|---|---|---|---|
+| 1 Street chase | 0-5 | Already on a plane's tail, low between the houses. A burst misses, it flees round a corner, the second burst tears it apart | Low behind us, both planes in the picture | tacks | none | We fly through its scraps; they fill the picture | replay |
+| 2 Full sky | 5-8 | As many of the 12 as fit, fighting over the whole classroom | Wide, slow drift | mixed | 12 PLANES. 1 WINNER. | A plane passes so close that it covers the picture | replay |
+| 3 Book tower | 8-10 | Two planes round the tower, wings straight up | Still, they rip past | staples | BOOK STACK SPIRE | plane covers the picture | replay |
+| 4 Under a desk | 10-12 | A chase between the desk legs | Beside, level | rubber bands | UNDER THE DESKS | The dark under the desk | replay |
+| 5 Train | 12-14 | Out over the moving train, a takedown beside it | In front, looking back | pencil | MONORAIL | plane covers the picture | replay |
+| 6 Chalkboard | 14-16 | Along the giant board, a takedown in front of it | Beside, long | eraser | CHALKBOARD | Hard cut to the dark winners' room | replay |
+| 7 Winners | 16-21 | Lights on the top three; Book Kicker, Magician, then Camera Flick: the plane hits the camera, it tips and falls | The game's own | none | EMOTES | The camera lies on the floor, dark | live |
+| 8 Hangar | 21-25 | The camera gets up in the Hangar; the plane on the bench changes three times, once a beat | Ends right behind the plane | none | BUILD YOUR PLANE | Same plane, same angle, now in the kid's hand | live |
+| 9 Throw | 25-27 | The kid throws it off the desk | The game's own | none | none | We stay behind it into the air | live |
+| 10 Skins | 27-32 | ONE chase, one camera; the plane's skin changes on every beat: Shark Jet, Phantom, UFO, Crystal Jet, Dragon. The Dragon gets the takedown | Behind, a little above, steady | pellets | SKINS | Its scraps fill the picture | replay, dressed five times |
+| 11 Last two | 32-34 | Two planes left; the crayon hits, the biggest takedown | Behind the shooter, target large | crayon | none | We come out of the scraps into an empty sky | replay |
+| 12 One winner | 34-36 | One plane alone over the quiet classroom, our logo | Wide, slow | none | the logo | end | replay and edit |
 
-- **The flick is used once.** A second one is a trick seen before. Between places a hard cut on the beat, or GO!!!'s short sideways blur: he sees both in the rough. (His 2026-12-15 ruling against
-  blurred joins was for one-flight clips; this one changes place on purpose and names each place.)
-- **Skins:** the replay can dress his plane, so one good match can show several. The skin's own shot is worn too, or left off: his pick (clips 1 to 4 never hid the real weapons).
-- **Hiding the screen writing:** the replay has none. For what is filmed live (throw, Hangar, winners) a "Hide everything" row in the Dev menu and a key to bring it back (not built).
+- **Four ways to change place, no others:** scraps fill the picture (1, 10, 11); a plane covers the picture (2, 3, 5); the same thing in the same spot (8 to 9, and every skin change in 10); Camera Flick, once (7). No blurs, flashes or spins.
+- **Shot 10 is one recorded chase replayed once per skin,** so only the skin changes, never the flying or the camera. Noob Blade is left out: it is the secret one.
+- **Untried:** a plane covering the lens (at speed it may last too few frames; then a hard cut on the beat), under the desks (tight), the ducts are out.
+- **Hiding the screen writing:** the replay has none. For what is filmed live (7 to 9) a "Hide everything" row in the Dev menu and a key to bring it back (not built); no player name in any shot.
 
 **How it differs from clips 1 to 4:** real matches, not staged; it cuts (a new place each time), where those are one flight; shots stay their real size; plain planes; a song from the game.
 
 **Roblox's rules that shape it** ([page](https://create.roblox.com/docs/production/publishing/thumbnails), read 2026-12-23). Allowed: any camera on real gameplay, a highlight reel, the game's logo, music from Roblox's catalogue.
 Refused: anything not in the game, pictures better than the game, voices, songs with words, advertising words ("free"). Words "sparingly", only to describe the game.
 
-| Code | Seconds | What we see | Camera | Words | Comes from |
-|---|---|---|---|---|---|
-| P1-P3 | 0-4 | The three best takedowns of his matches, about 1.3 s each: the last shots land, the plane tears apart | Close, beside or over the shooter's shoulder; both planes in the picture | none | replay |
-| P4 | 4-6 | A crowded sky, as many of the 12 as fit | Wide and still, planes coming at it | 12 PLANES. 1 WINNER. | replay |
-| P5 | 6-8 | His kid grabs the plane and throws it off the desk | The game's own throw camera | none | live |
-| P6 | 8-10 | A chase between the houses | Low behind the pair | TOWN STREETS | replay |
-| P7 | 10-12 | Round a book tower, wings straight up | Still, the planes rip past | BOOK STACK SPIRE | replay |
-| P8 | 12-14 | Under a desk, between the legs | Beside, level | UNDER THE DESKS | replay |
-| P9 | 14-15.5 | Over or beside the moving train | In front, looking back | MONORAIL | replay |
-| P10 | 15.5-17 | Through a spinning fan | Behind, straight through | AIR DUCTS | replay |
-| P11 | 17-19 | Along the giant chalkboard, a plane on his tail | Beside, long | CHALKBOARD | replay |
-| P12 | 19-22 | The hangar: three quite different planes, one after another | The game's own | BUILD YOUR PLANE | live |
-| P13 | 22-24 | Takedown with thumbtacks | Over the shoulder | none | replay |
-| P14 | 24-26 | Takedown with rubber bands | Beside | none | replay |
-| P15 | 26-28 | Takedown with the Stubby Crayon, the biggest | Behind the crayon plane, target large | none | replay |
-| P16 | 28-31 | The three winners on their stacks of books | The game's own | none | live |
-| P17 | 31-34 | Our logo over the last winner shot, softened | Still | the logo | edit |
-
-- **Whip-pans** (a fast blur sideways) only between the places, P6 to P11. The tags are the game's own names for its places (`Lines.luau`), except UNDER THE DESKS.
-- **Why those three supplies:** a level 1 plane has the tacks (Fighter) and the bands (Scout); the crayon is on the Bomber (level 8), which ordinary bots already fly in a new player's room.
-- **Live** means recorded off the Studio screen while he plays: the Director replays planes only, not kids, the hangar or the winners. That needs his yes to record that window.
+- **Live** means recorded off the Studio screen: the Director replays planes only, not kids, the Hangar or the winners. That needs his yes to record that window.
 - **The two tries:** version 1 has the place tags, as GO!!! does. The same edit without the tags is kept ready, for the second try if Roblox says no.
 
 **Song (open, his pick by ear).** One of the game's own match songs: all APM, in Roblox's catalogue, already chosen by him 2026-12-21. The times above move to its beats once it is picked.
 [Escape the Donjon](https://create.roblox.com/store/asset/1837351044) (Claude's suggestion, from his words "high bpm"; Roblox tags it exciting), [Time Attack](https://create.roblox.com/store/asset/1837768486), [Battle Hero](https://create.roblox.com/store/asset/1837768494).
-
-**What he does: three free-for-all matches in Studio, after the publish, in a plain blue plane** (the plane in the icon)
-1. **Fighter:** fight with the tacks; fly the town streets, round the Book Stack Spire, under a desk.
-2. **Scout:** fight with the rubber bands; along the chalkboard, past the train, up a vent and through a fan.
-3. **Bomber:** fight with the crayon. Finish top three in any one of them for the winners.
-Missing a place is fine: Claude fills it from bots' matches, except the ducts (bots don't go up there by themselves).
 
 **How it is made fast** (Claude's proposal, 2026-12-23, after Alan: "it took us forever to make a 40 second video last time"). Outnumbered took 5.8 working hours: its flying was invented, had to
 run 47 seconds without a cut, so one fault meant filming again, and both shapes were polished before he saw the whole. Street Race, 16 seconds, took about 70 minutes from the yes to film it (2026-12-16, 02:30 to 03:42). Here:
