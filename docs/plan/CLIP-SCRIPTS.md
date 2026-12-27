@@ -557,7 +557,9 @@ none of them on screen. The planes, the stapler, the room and every hit are the 
 
 ---
 
-# 6. THE PAGE VIDEO (34 seconds, for the game's Roblox page; planned 2026-12-23, nothing filmed)
+# 6. THE PAGE VIDEO (34 seconds, for the game's Roblox page; planned 2026-12-23, nothing filmed)
+
+**First rough made 2026-12-27, waiting for Alan** (`.planning/clips-out/page-video-rough-1.mp4`; takes, the edit script `cut.py` and a copy without the place names in `D:/FlyFightPaper-footage/takes/page-video`). What differs from the table below: shot 1 is the eraser, not tacks; shot 2 is a monorail chase of two planes (never more than about three were near each other); no bot flies under a desk, so shot 4 runs beside them and says THE DESKS; no takedown at the chalkboard; the Shark Jet's takedown is on beat 78 and the crayon starts on 79. Song only, no game sound yet.
 **In one sentence:** twelve paper planes fight all over a giant classroom, and one wins.
 **Shape agreed** ("Yes, that plan"), after the [GO!!! video](../research/ROBLOX-ADS-2026-12-22.md#a-gameplay-video-yes-one-plain-one-and-it-shouldnt-hold-up-the-launch). The beats below wait for his edits. Landscape only, 1920x1080.
 **Script 3 (2026-12-27, waits for his edits; replaces the two tables before it). About 36 seconds, in the order a player lives it: fight, win, build, throw, fight again.** Film bots do the flying
