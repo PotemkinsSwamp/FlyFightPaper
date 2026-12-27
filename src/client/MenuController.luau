@@ -450,7 +450,8 @@ render=function()
     local item=owned and not oldLooks.owned[id] and id~=chestPrize and Looks.item(id)
     if item then table.insert(fresh,item);if item.trail then withSkin[item.trail]=true end end
    end
-   for _,item in fresh do if not withSkin[item.id] then ChestOpening.unlock(item,wearPrize) end end
+   -- (a whole collection at once is a creator's gift, ProfileService creatorGift: shown nowhere, not as 75 unlock papers)
+   if #fresh<20 then for _,item in fresh do if not withSkin[item.id] then ChestOpening.unlock(item,wearPrize) end end end
   end
   render() -- screens skip the redraw themselves when nothing they show changed
  end)

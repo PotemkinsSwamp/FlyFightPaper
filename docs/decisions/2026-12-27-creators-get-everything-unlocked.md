@@ -20,7 +20,7 @@ This replaces the [test account](2026-12-15-live-test-account.md) for creators. 
 - Their free skins and trails stay out of the owner counts, so "owned by" stays true for real players.
 - Taking a name off the list stops new gifts; what was given stays.
 
-**Built 2026-12-27:** the live setting `creators`, written like `testers`: { "Their name": their account number }. `ProfileRuntime:update` asks once a visit, `ProfileService` `creatorGift` gives it, amounts in `economy.json` `creator_gift`, the note on the save is `extensions.creator`. The 2x is given as the two "forever" passes, so the shop shows those as owned.
+**Built 2026-12-27:** the live setting `creators`, written like `testers`: { "Their name": their account number }. `ProfileRuntime:update` asks once a visit, `ProfileService` `creatorGift` gives it, amounts in `economy.json` `creator_gift`, the note on the save is `extensions.creator`. The 2x is given as the two "forever" passes, so the shop shows those as owned. A gift that arrives while the menu is open would have shown 75 "Unlocked" papers one by one (seen in Studio): twenty or more new looks at once now show none; that fix still needs its look in Play.
 
 ## Checks
 A new save and a played one; joining twice; Paper spent, then joining again; the Noob Blade still "???" and its trail not listed; nobody else gets anything; a full look at the screen on PC and phone for anything that says test.
