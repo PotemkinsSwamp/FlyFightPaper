@@ -20,8 +20,8 @@ Previous (marketing): [TikTok and Moments read, creators picked](handoff-2026-12
 
 [First Fold trails saved](handoff-2026-12-09-1629-trails-lane-first-fold-saved.md). Cloud version 1623 includes Dragon gold and ash, unpublished. Next check ordinary equipment with two players.
 
-★ START HERE (beta): the page video is uploaded and under Roblox's review (up to 48 hours, 1 try left): read the verdict. [handoff-2026-12-27-0636-beta-lane-page-video-in-review.md](handoff-2026-12-27-0636-beta-lane-page-video-in-review.md)
-Previous (beta): [handoff](handoff-2026-12-27-0508-beta-lane-page-video-rough.md)
+★ START HERE (beta): the page video with the weapons (59 s) is with Alan for notes; the older one is still in Roblox's review, 1 try left. [handoff-2026-12-27-1540-beta-lane-page-video-weapons-rough.md](handoff-2026-12-27-1540-beta-lane-page-video-weapons-rough.md)
+Previous (beta): [the page video in review](handoff-2026-12-27-0636-beta-lane-page-video-in-review.md)
 
 
 
