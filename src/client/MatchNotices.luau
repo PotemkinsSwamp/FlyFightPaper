@@ -39,8 +39,8 @@ end
 -- Something else has the screen: a menu, the fold cam, the winners' scene, the vote, the "Next round" banner. Beside the report card there is room.
 local function busy()
 	local fold = player.PlayerGui:FindFirstChild("FoldCam")
-	return Root:GetAttribute("OverlayOpen") == true or Root:GetAttribute("Cutscene") == true or Root:GetAttribute("VoteOpen") == true
-		or Root:GetAttribute("NextRoundUp") == true or Root:GetAttribute("WinnersMoment") == true and not Root:GetAttribute("CardUp")
+	return Root:GetAttribute("OverlayOpen") == true or Root:GetAttribute("Cutscene") == true
+		or Root:GetAttribute("WinnersMoment") == true and not Root:GetAttribute("CardUp")
 		or fold ~= nil and fold.Enabled
 end
 MatchNotices.busy = busy
@@ -93,7 +93,7 @@ end
 -- A board stays this long, but goes when the vote opens: it would lie on the vote cards.
 local function hold(seconds)
 	local start = os.clock()
-	while os.clock() - start < seconds and not Root:GetAttribute("VoteOpen") do task.wait(0.1) end
+	while os.clock() - start < seconds and not Root:GetAttribute("HangarBreak") do task.wait(0.1) end
 end
 -- A piece on a board pops in from twice its size.
 local function popIn(piece, from)
@@ -170,7 +170,7 @@ local function choose(board, seconds, options, keys)
 		for n, option in options do if input.KeyCode == Enum.KeyCode[option.key] then pick(n) end end
 	end)
 	local start = os.clock()
-	while not answer and os.clock() - start < seconds and player:GetAttribute("InMatch") and not Root:GetAttribute("VoteOpen") do task.wait() end
+	while not answer and os.clock() - start < seconds and player:GetAttribute("InMatch") and not Root:GetAttribute("HangarBreak") do task.wait() end
 	if heard then heard:Disconnect() end
 	return answer
 end

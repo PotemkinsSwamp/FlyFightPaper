@@ -36,6 +36,7 @@ local Report = require(script.Parent.Report)
 local ChestArtwork = require(script.Parent.ChestArtwork)
 local Unlock = require(script.Parent.UnlockMoment)
 local FirstVisit = require(script.Parent.FirstVisit)
+local Quick = require(script.Parent.QuickLaunch)
 local EconomyRules = require(Root.Shared.EconomyRules)
 local Friends = require(Root.Generated.Economy).friends
 local dress = require(script.Parent.TornPaper).dress
@@ -851,13 +852,14 @@ function DeskHangar.new(playerGui, api)
 		showBox(plane)
 		walls.update(plane, visible)
 		if Root:GetAttribute("DeskAway") then visible = false end -- (the Crash Course's three guns have the desk to themselves)
+		Quick.sheet = sheet ~= nil
 		if visible and not cover.Visible then Report.offer("desk rewards", "seen"); Report.offer("desk invite", "seen") end
 		cover.Visible = visible
 		if not visible then closeSheet(); closeInvite(); return end
 		-- Invite friends steps aside for the Pit stop sheet and the report card (its jar sat on it, 2026-12-19), and stays out of the tutorial's room.
 		-- Nor in a first match (NewPilot): nothing to do there but fly; its first desk hides the plate too.
 		local corner = not sheet and not Root:GetAttribute("TutorialRoom") and not Root:GetAttribute("WinnersMoment") and not player:GetAttribute("NewPilot") and not Root:GetAttribute("OneLitThing")
-		anywhere.Visible, plate.Visible = Root:GetAttribute("FirstDesk") == true, not Root:GetAttribute("FirstDesk") and (not Root:GetAttribute("OneLitThing") or Root:GetAttribute("OneLitThing") == "plane")
+		anywhere.Visible, plate.Visible = Root:GetAttribute("FirstDesk") == true, not Root:GetAttribute("FirstDesk") and not Root:GetAttribute("HangarBreak") and (not Root:GetAttribute("OneLitThing") or Root:GetAttribute("OneLitThing") == "plane")
 		tag.Visible, invite.Visible = corner, corner and canInvite
 		if not (corner and canInvite) then closeInvite() end
 		local skin = PlaneLooks.devSkin

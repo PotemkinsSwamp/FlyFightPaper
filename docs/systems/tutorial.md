@@ -36,10 +36,11 @@ never stuck: 20 s without a desk and the menu shows after all).
   flies. The wall boards are written as ever (blank for a day: Alan, "no reason"), the mechanic's sign says "Good luck, pilot!", and the Menu button, the plate under the plane, Invite friends and the match strip are hidden.
 - **In the air, one line at a time** (`MatchTips`): how to steer, then "Hold left click to shoot." (phones: "Hold FIRE to shoot."), then "Enemy planes are
   this way!" when none has been on screen for 4 s. Everything else waits for a first takedown. The goal note says "Take a plane down", then "Finish the match".
+- **From 2026-12-26 (branch, not published) nothing pops up after a first match:** its chest waits as "Your gift" beside Launch in the Hangar, then the Crash Course as a button, and the new gun on the workbench ([why](../decisions/2026-12-26-the-break-in-your-hangar.md)). The "You unlocked" card (`UnlockCard`) opens from the Dev menu only; what follows is the version that is live.
 - **After the first match, one lit thing at a time and no arrows** (Alan 2026-12-24, not published, [decision](../decisions/2026-12-24-one-lit-thing.md)): the report card, the welcome chest (never sooner;
   its skin goes straight on the plane they fly: `WearPicker`), then `UnlockCard` ("You unlocked the ...!", **Equip it**), which brings a flying plane home (`FlightService:home`, between rounds only).
   In the hangar the weapon stands on the workbench (`HangarBench`, in every hangar as furniture; `Unlock.prize` picks the weapon) in a round light, the room dimmed (`FirstVisit`, steps "bench" and
-  "plane"; `ReplicatedStorage`'s `OneLitThing` holds back the vote, tips, news and Invite). A tap: the mechanic bolts it on (`savePreset` with `bolt`), then the plane is lit. On a later visit a ready-made plane
+  "plane"; `ReplicatedStorage`'s `OneLitThing` holds back tips, news and Invite). A tap: the mechanic bolts it on (`savePreset` with `bolt`), then the plane is lit. On a later visit a ready-made plane
   (Fighter, Striker, Scout in turn) stands there until one is taken, in a save's first three matches (`tipMechanic`). For any player, a new free weapon waits on the bench the same way. A finished first match always reaches level 2 (`RoundRuntime:queueSettlement`). The
   tally marks' help note waits for the second match. Studio: Dev > Rewards > "Unlock card", "Bench: gun", "Bench: plane".
 - **At the first main menu:** the beta's welcome. The Gift Calendar comes the next day.
@@ -332,7 +333,7 @@ air, the gun range sent, and how far and where each passed the nearest enemy's c
 | `src/client/BetaWelcome.luau` | The beta's welcome, once, at the first main menu after a first match: two notebook sheets (this is a beta; the time capsule, its photo and its goals) and "Got it", saved as `betaWelcome`. A phone scrolls down to the button. Studio: Dev > Time capsule > "Beta welcome". [Plan](../plan/BETA-TESTER-REWARD-PLAN.md#the-time-capsule-in-the-game). |
 | `src/client/BeginnerMatch.luau` | The friend message: a beginner with a friend in a players' room is asked on the beta welcome's notebook sheet whether to play one beginner match first (Play beginner match / Join friend; the server's `BeginnerOffer` and `beginnerChoice`). Studio: Dev > Time capsule > "Friend message". |
 | `src/client/HangarBench.luau` | The mechanic's workbench: the furniture, the weapon or plane turning on it, and the bolting |
-| `src/client/QuickLaunch.luau` | Down: Launch and Hangar, for the fold cam and a plain crash alike |
+| `src/client/QuickLaunch.luau` | Down: Launch and Hangar, for the fold cam and a plain crash alike; the break between matches: the big Launch, the first chest, the Crash Course |
 | `src/client/GoingDown.luau` | Down: what the flight earned, slip by slip, into the level bar |
 | `src/client/Guide.luau` | The sixteen crayon pictures that say things without words (`assets/ui/guide`) |
 | `src/client/FoldCam.luau` | The fold cam: folded by a plane, the camera whips to it, films a fly-by and follows; the bottom box (skin, weapon with its Buy, trail, name, rank) and the buttons beside Launch and Hangar (Bounty, Challenge, React) |

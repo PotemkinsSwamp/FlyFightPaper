@@ -544,14 +544,6 @@ render=function()
    task.wait(0.5)
   end
  end)
- Root:GetAttributeChangedSignal("CardRead"):Connect(function()
-  local p=state.profile
-  if FirstVisit.firstMatch or FirstVisit.after or not Root:GetAttribute("CardRead") or not (p and p.statistics and p.statistics.matches<=3) then return end
-  task.delay(3,function()
-   while (state.overlay or Root:GetAttribute("WinnersMoment")) and player:GetAttribute("InMatch") do task.wait(0.3) end
-   if player:GetAttribute("InMatch") and not FirstVisit.after then Menu.crash() end
-  end)
- end)
  workspace:GetAttributeChangedSignal("DevCrashOffer"):Connect(function() task.spawn(Menu.crash,true) end)
  workspace:GetAttributeChangedSignal("DevBetaWelcome"):Connect(function() if workspace:GetAttribute("DevBetaWelcome") then BetaWelcome.show(gui.Parent,state.profile,render) end end)
  BeginnerMatch.start(gui.Parent,render) -- (a beginner with a friend here: the server's question, BeginnerOffer)
@@ -559,18 +551,20 @@ render=function()
  if game:GetService("RunService"):IsStudio() then
   workspace:GetAttributeChangedSignal("DevWelcomeChest"):Connect(function() if workspace:GetAttribute("DevWelcomeChest") then task.spawn(Menu.welcome,true) end end)
  end
+ -- The first match's report card is up. Its chest waits beside Launch in the Hangar (Alan 2026-12-26: "the welcome chest and a first unlocked
+ -- weapon wait in the Hangar, after the report card, and never block Launch"), then the new gun stands on the workbench (FirstVisit.bench).
  Root:GetAttributeChangedSignal("CardRead"):Connect(function()
   if not FirstVisit.firstMatch or not Root:GetAttribute("CardRead") then return end
   FirstVisit.firstMatch,FirstVisit.after=nil,true
-  task.delay(3,function() -- (a moment to read the card)
-   if player:GetAttribute("InMatch") then Menu.welcome() end -- (the calendar waits for the next visit)
-   -- Then the unlock, once the report card has gone (RoundEnd's WinnersMoment lasts while it's up) and the gift is put away.
-   while (flying or state.overlay or Root:GetAttribute("WinnersMoment")) and player:GetAttribute("InMatch") do task.wait(0.3) end
-   -- The Crash Course is offered in the unlock card's place (Alan 2026-12-24); the new gun waits on the workbench either way.
-   if player:GetAttribute("InMatch") and not Menu.crash() then Menu.unlocked() end
+  state.giftAsked,state.gift=giftDay(),true -- (the calendar waits for the next visit)
+  task.spawn(function()
+   while Root:GetAttribute("WinnersMoment") do task.wait(0.2) end
+   while Root:GetAttribute("HangarBreak") and (state.gift or state.overlay) do task.wait(0.2) end
    FirstVisit.after=nil
   end)
  end)
+ Quick.gift=function() return state.gift==true and ready() end
+ Quick.openGift=function() state.gift=nil;task.spawn(Menu.welcome) end
  -- Roblox's notification box (Alan 2026-12-07, docs/decisions/2026-12-07-reminders-box-timing-and-free-chest.md): when
  -- the player is enjoying the game: after a match's report card, 3+ finished matches and this one in the top 3 (the
  -- server's GoodMatch), or the 5th anyway; no reward (Roblox never says yes or no). Once a visit; Roblox itself shows it

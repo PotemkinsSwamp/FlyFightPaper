@@ -17,7 +17,7 @@ local NameLine = require(script.Parent.NameLine)
 local Audio = require(script.Parent.Audio)
 local Report = require(script.Parent.Report)
 local Touch = require(script.Parent.TouchControls)
-local blocked = require(script.Parent.MatchNotices).busy -- (a menu, the fold cam, the winners' scene, the vote)
+local blocked = require(script.Parent.MatchNotices).busy -- (a menu, the fold cam, the winners' scene)
 
 local Reactions = {}
 local player = Players.LocalPlayer
@@ -296,7 +296,7 @@ function Reactions.start()
 		if not now then return end -- (your new plane is on its way to the desk: the six wait for it)
 		local flying = now == "FLYING" or now == "TAKEOFF"
 		-- In flight it goes by itself; opened in the fold cam or at the desk, it goes with LAUNCH.
-		if os.clock() > tray.ends or flying ~= tray.air or Root:GetAttribute("VoteOpen") or Root:GetAttribute("WinnersMoment") or not player:GetAttribute("InMatch") then
+		if os.clock() > tray.ends or flying ~= tray.air or Root:GetAttribute("HangarBreak") or Root:GetAttribute("WinnersMoment") or not player:GetAttribute("InMatch") then
 			Reactions.close()
 			return
 		end

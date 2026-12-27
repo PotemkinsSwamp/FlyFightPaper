@@ -138,6 +138,7 @@ function Service.new()
   -- a moment earlier (the fold cam's end) ate the press and the buttons stayed away for 2 s. The plane's state is the guard.
   if action=="launch" then
    if p.model:GetAttribute("State")~="DESK" then return end
+   if self.onBreak and self.onBreak(p) then return end -- (between matches Launch says "ready": RoundRuntime)
    if p.finishService then p.finishService() end -- (a repair or refold under way is done)
    if not p.serviceBusy then self:launch(p);if self.onLaunch then self.onLaunch(player) end end
    return
@@ -246,7 +247,7 @@ function Service:setSafe(on)
  self.safe=on;Root:SetAttribute("WallsSafe",on or nil)
  if not on then for _,p in pairs(self.pilots) do p.scrapeSince=nil end end
 end
--- The winners' moment: every flying plane holds still in the air until the vote lap, then flies on from there.
+-- The winners' moment: every flying plane holds still in the air, until the break takes them all to their desks (allHome).
 -- One plane that fails to freeze or fly on must not keep the rest frozen (Alan 2026-12-14, his phone: "frozen all
 -- break", then crushed as the next round began; not reproduced in Studio): the error is logged with whose plane it was.
 function Service:hold(on)
@@ -392,12 +393,26 @@ function Service:sooner(p,again)
  p.asked,p.quick=true,again;p.respawnAt=math.max(workspace:GetServerTimeNow(),p.againFrom)
  return true
 end
--- "Equip it" on the first match's unlock card (UnlockCard): from the vote lap straight to your desk. Only between rounds, when
--- nothing can hurt anyone: never a way out of a fight.
+-- Between two matches, when nothing can hurt anyone: to your own desk from wherever the plane is (your report card was closed, or the
+-- winners' moment is over). Never a way out of a fight.
 function Service:home(p)
- if not (self.safe and p.player) or p.held or p.practice or p.pin or p.model:GetAttribute("State")~="FLYING" or not self:padAvailable("desk:"..p.seat,p.id) then return false end
- self:clearLandingQueue(p);self:clearSpit(p);self:replace(p)
+ local key="desk:"..p.seat
+ if not self.safe or p.practice or p.pin or p.model:GetAttribute("State")=="DESK" and p.padKey==key then return false end
+ if (self.padReservations[key] or p.id)~=p.id then return false end
+ if p.finishService then p.finishService() end
+ if p.padKey then self.padReservations[p.padKey]=nil;p.padKey=nil end
+ p.held=nil;self:clearLandingQueue(p);self:clearSpit(p);self:replace(p)
  return true
+end
+-- Everybody, bots too. Pads on other desks are let go first, so nobody finds their own taken. One plane that fails must not keep the
+-- rest in the air.
+function Service:allHome()
+ self.holding=nil
+ for _,p in pairs(self.pilots) do if p.padKey and p.padKey~="desk:"..p.seat then self.padReservations[p.padKey]=nil;p.padKey=nil end end
+ for _,p in pairs(self.pilots) do
+  local ok,err=pcall(self.home,self,p)
+  if not ok then warn("Going home for the break failed for "..tostring(p.id)..": "..tostring(err)) end
+ end
 end
 function Service:again(p)
  self:replace(p);p.quick=nil;self:fly(p)

@@ -185,7 +185,7 @@ function HUD.start(getPlane, action)
 	local DuctRules = require(Root.Shared.DuctRules)
 	local outArrow, ductSince = makeArrow("WayOutArrow"), nil
 	local outWords -- "Way out", beside it (made below, with the lettering)
-	local voteArrow, votePhase, playing = makeArrow("VoteArrow"), false, false -- (playing: a round is on)
+	local playing = false -- (a round is on)
 	local function arrowFor(index)
 		local arrow = arrows[index]
 		if not arrow then
@@ -401,7 +401,7 @@ function HUD.start(getPlane, action)
 	end
 	Root:GetAttributeChangedSignal("TutorialRoom"):Connect(stripShown.refresh)
 	game.ReplicatedStorage.FlyFightPaper:WaitForChild("RoundView").OnClientEvent:Connect(function(snapshot)
-		votePhase, playing = snapshot.phase == "VOTE", snapshot.phase == "ACTIVE"
+		playing = snapshot.phase == "ACTIVE"
 		local remaining=snapshot.endsAt and math.max(0,math.ceil(snapshot.endsAt-snapshot.serverTime)) or 0
 		local text=crayon(({CONTROL="AIRSPACE"})[snapshot.mode] or snapshot.mode or "","D7282F").."   "..crayon(string.format("%d:%02d",math.floor(remaining/60),remaining%60),"1F5BC8")
 		local apart=PaperUI.isPhone() and "  " or "   " -- (a phone: closer, so the line is shorter and its words bigger)
@@ -419,12 +419,13 @@ function HUD.start(getPlane, action)
 				first=place==1
 			end
 		end
-		-- Between rounds the strip shows the break's own clock (it showed the old round's mode at 0:00): the vote lap's,
-		-- then the next mode's countdown. The winners' moment hides it.
+		-- Between rounds the strip says what comes next (it showed the old round's mode at 0:00), and with more players here when. The
+		-- winners' moment hides it.
 		if snapshot.phase ~= "ACTIVE" and snapshot.phase ~= "ENDING" then
-			local label = snapshot.phase == "VOTE" and "VOTE" or snapshot.phase == "COUNTDOWN" and (({CONTROL="AIRSPACE"})[Root:GetAttribute("DevMode") or snapshot.nextMode] or Root:GetAttribute("DevMode") or snapshot.nextMode) -- DevMode: Studio's mode buttons win over the vote or nil
+			local mode = snapshot.phase == "HANGAR" and (Root:GetAttribute("DevMode") or snapshot.nextMode) -- (DevMode: Studio's mode buttons)
 			local left = snapshot.phaseEndsAt and math.max(0, math.ceil(snapshot.phaseEndsAt - snapshot.serverTime))
-			text = label and left and crayon(label, "D7282F") .. "   " .. crayon(string.format("%d:%02d", math.floor(left / 60), left % 60), "1F5BC8") or nil
+			text = mode and crayon("NEXT", "D7282F") .. "   " .. crayon(({ FFA = "FREE-FOR-ALL", TDM = "TEAM DOGFIGHT", CONTROL = "AIRSPACE" })[mode] or mode, "1F5BC8")
+				.. (left and apart .. crayon(string.format("%d:%02d", math.floor(left / 60), left % 60), "7B3FB8") or "") or nil
 			first = false
 		end
 		-- The gold star sits at the strip's right end, so 1st-place words make room for it.
@@ -767,18 +768,6 @@ function HUD.start(getPlane, action)
 			outWords.Position = outArrow.Position + UDim2.fromOffset(0, (outArrow.Rotation == 90 and -34 or 34) * outArrow.UIScale.Scale)
 		end
 		outWords.Visible = outArrow.Visible
-		-- The vote lap: a white arrow to the nearest vote ring while none is on screen.
-		local nearest, anySeen
-		if flying and votePhase then
-			for _, ring in Gameplay.rounds.vote_rings do
-				local at = Vector3.new(table.unpack(ring.center))
-				local _, seen = camera:WorldToViewportPoint(at)
-				anySeen = anySeen or seen
-				if not nearest or (at - body.Position).Magnitude < (nearest - body.Position).Magnitude then nearest = at end
-			end
-		end
-		voteArrow.Visible = nearest ~= nil and not anySeen
-		if voteArrow.Visible then pointAt(voteArrow, nearest, Color3.fromRGB(255, 255, 255)) end
 		local noseRange = 300
 		if target then
 			-- Where the target will be when a shot fired now reaches it, following its current turn.
@@ -911,8 +900,8 @@ function HUD.start(getPlane, action)
 		-- weapons or news note; its box says what happens next).
 		-- After a crash too, once Launch and Hangar are up (QuickLaunch): on a phone they stand where the bars are.
 		local foldCam,quick=Players.LocalPlayer.PlayerGui:FindFirstChild("FoldCam"),Players.LocalPlayer.PlayerGui:FindFirstChild("QuickLaunch")
-		local watching=foldCam~=nil and foldCam.Enabled or quick~=nil and quick.Enabled
-		gui.Enabled=shown and not inHangar and not Root:GetAttribute("WinnersMoment") and not watching and not Root:GetAttribute("StandingsOpen") -- (the report card's row sits where the weapon slip is)
+		local watching=foldCam~=nil and foldCam.Enabled or quick~=nil and quick.Enabled and not inHangar
+		gui.Enabled=shown and not inHangar and not Root:GetAttribute("HangarBreak") and not Root:GetAttribute("WinnersMoment") and not watching and not Root:GetAttribute("StandingsOpen") -- (the report card's row sits where the weapon slip is)
 		matchInfo.Enabled=shown and not Root:GetAttribute("FirstDesk") -- (a first visit's desk: only the plane and its note)
 		-- The match strip stays in the middle (Alan 2026-12-04); where that would run into the Menu strip (phones) it
 		-- shrinks to clear it, never moving off the middle, so it never meets the kill feed either.
@@ -927,11 +916,15 @@ function HUD.start(getPlane, action)
 		-- where only "Tap for standings" shows, lower than Menu)
 		top.Position = UDim2.fromOffset(middle + (Root:GetAttribute("CardUp") and 0 or 1) * math.max(0, menuRight + ScreenFit.GAP - (middle - math.max(round.Size.X.Offset, 372) / 2 * top.UIScale.Scale)), 8) -- (372: "Tap for standings")
 		feed.Position = phone and UDim2.new(1, -8, 0, 8) or UDim2.new(1, -16, 0, 10)
+		-- (what a flight earned stands right under the feed's second slip: the older two step away meanwhile)
+		local payout = Players.LocalPlayer.PlayerGui:FindFirstChild("GoingDown")
+		local two = payout ~= nil and payout.Enabled
+		feed.ClipsDescendants, feed.Size = two, UDim2.fromOffset(530, two and 112 or 240)
 		-- A small computer screen: the slips take the room up to the match strip (Airspace's is the widest), or a long
 		-- line's words are 10 pixels (1366 x 768, 2026-12-19).
 		feed.UIScale.Scale = phone and normal or math.max(normal, math.min(0.82, ScreenFit.view().X * (capture.Visible and 0.29 or 0.32) / feed.Size.X.Offset))
 		-- (and between matches, to mute somebody: from the report card on; a team round's two cards leave no room)
-		tapPaper.Visible = touch and (round.Visible and (playing or Root:GetAttribute("VoteOpen") or Root:GetAttribute("NextRoundUp")) or Root:GetAttribute("CardUp") == true and not Root:GetAttribute("Cutscene") and (plane:GetAttribute("Team") or "") == "") and not watching and not Root:GetAttribute("StandingsOpen")
+		tapPaper.Visible = touch and (round.Visible and (playing or Root:GetAttribute("HangarBreak")) or Root:GetAttribute("CardUp") == true and not Root:GetAttribute("Cutscene") and (plane:GetAttribute("Team") or "") == "") and not watching and not Root:GetAttribute("StandingsOpen")
 		for _, piece in { capture, status, threat, lockInfo } do
 			local x, y, fit = ScreenFit.place(piece)
 			piece.Position, piece.Fit.Scale = UDim2.new(0.5, x, 0, y), fit

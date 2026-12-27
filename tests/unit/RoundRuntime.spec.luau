@@ -252,7 +252,7 @@ function Spec.run()
   local rt,f,p=challengeMatch()
   local said={};function rt:tellAll(event) table.insert(said,event) end
   f.m.round.participants["1"].contribution=500;f:timer();f:advance(1);f.m:tick()
-  while f.m.phase~="RESULTS" and #said==0 and f.m.phase~="VOTE" do f:advance(.5);f.m:tick() end
+  while f.m.phase~="RESULTS" and #said==0 and f.m.phase~="HANGAR" do f:advance(.5);f.m:tick() end
   if f.m.phase~="RESULTS" then f.m.phase="RESULTS" end
   rt:openCrowd();rt.crowd.plan={}
   local crowd=rt.crowd
@@ -270,7 +270,7 @@ function Spec.run()
   assert(rt:crowdAct("3","throw",{place=1,seed=8}))
   assert(rt:crowdAct("1","throwBack",{seed=9}) and said[4].kind=="crowdBack" and said[4].to=="3" and said[4].place==1)
   f.m.round.participants["2"].present=false;f:advance(2);f.m.phase="RESULTS";f.m.now+=2;assert(not rt:crowdAct("2","clap",1))
-  f.m.phase="VOTE";assert(not rt:crowdAct("3","clap",1));rt:closeCrowd();assert(rt.crowd==nil)
+  f.m.phase="HANGAR";assert(not rt:crowdAct("3","clap",1));rt:closeCrowd();assert(rt.crowd==nil)
  end)
  test("the winners' scene: watching bots clap and throw inside the scene, bot winners throw back",function()
   local rt,f,p=challengeMatch()
@@ -447,6 +447,24 @@ function Spec.run()
   runtime.engine.phase="RESULTS"
   assert(runtime:liveMissions({UserId=7},saved)==saved)
  end)
+  test("the break: one player starts it with Launch and is waited for, two start when both are ready or the time is up; closing the card skips ahead",function()
+  local one,two={UserId=1,SetAttribute=function()end},{UserId=2,SetAttribute=function()end}
+  local p1,p2={player=one},{player=two}
+  local home={}
+  local engine={phase="RESULTS",now=100,phaseEndsAt=110,round={endedAt=90}}
+  local rt=setmetatable({engine=engine,finished=true,joined={[one]=true},closed={},ready={},
+   flight={pilots={[one]=p1},home=function(_,p) home[p]=true end}},Runtime)
+  rt:stepBreak();assert(engine.phaseEndsAt==110,"the card is being read")
+  assert(rt:breakReady(p1) and not rt.ready[one],"no Launch under an open card")
+  rt:cardClosed(one);assert(home[p1]);rt:stepBreak();assert(engine.phaseEndsAt==100,"alone: nobody else to wait for")
+  engine.phase,engine.phaseEndsAt="HANGAR",130
+  rt:stepBreak();assert(engine.phaseEndsAt==math.huge,"alone: waited for")
+  rt.joined[two],rt.flight.pilots[two]=true,p2
+  rt:stepBreak();assert(engine.phaseEndsAt==130,"two: the clock runs")
+  assert(rt:breakReady(p1));rt:stepBreak();assert(engine.phaseEndsAt==130 and rt:waitingFor(rt.ready)==1)
+  assert(rt:breakReady(p2));rt:stepBreak();assert(engine.phaseEndsAt==100,"both ready")
+  engine.phase="ACTIVE";assert(not rt:breakReady(p1),"a match is on: the plane may go")
+ end)
  test("match doubling uses the same floored totals and match id as the report snapshot",function()
   local f=MatchSpec.fixture();f:join("pilot");f:timer()
   local row=MatchSpec.row(f,"pilot");local player={UserId=1};local offered,snapshot
@@ -483,7 +501,7 @@ function Spec.run()
    hangar={doubleMatch=function(_,buyer,match)
     assert(buyer==player and match.matchId=="m1" and match.paper==75 and match.xp==90);calls+=1
    end}},Runtime)
-  for _,phase in ipairs({"READY","ACTIVE","ENDING","VOTE","COUNTDOWN"}) do
+  for _,phase in ipairs({"READY","ACTIVE","ENDING","HANGAR"}) do
    runtime.engine.phase=phase;runtime:doubleMatch(player)
   end
   assert(calls==0)
@@ -672,7 +690,7 @@ function Spec.run()
   runtime:earnings();runtime:queueSettlement()
   assert(runtime.settled and runtime.rewardQueue.players[1] and paid[f.matchId..":stats:b"]==2)
   local rounds=require(game.ReplicatedStorage.FlyFightPaper.Generated.Gameplay).rounds
-  f:advance(rounds.results_seconds+rounds.vote_seconds+rounds.launch_countdown_seconds);assert(f.m.phase=="READY")
+  f:advance(rounds.results_seconds+rounds.break_seconds);assert(f.m.phase=="READY")
   -- Cleanup is allowed after the handoff, even while one player's retries remain.
   assert(f.m:acknowledgeSettlement(f.matchId,f.m.round.settlementId))
   assert(f.m:cleanup(f.matchId,{upstreamDrained=true,livesEnded=true,replayBarrier=true}))

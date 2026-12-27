@@ -265,7 +265,7 @@ function Scoreboard.start()
 
 	-- Open in a running round, and from the report card until the next one starts (not over the winners' scene), with no menu
 	-- or lesson up; anything else puts it away, so the mouse is never left free.
-	local OPEN = { ACTIVE = true, RESULTS = true, VOTE = true, COUNTDOWN = true }
+	local OPEN = { ACTIVE = true, RESULTS = true, HANGAR = true }
 	local function update()
 		local snap = state.snap
 		local asked = Root:GetAttribute("StandingsOpen") == true

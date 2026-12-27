@@ -959,6 +959,7 @@ return JSONTypes.map({
             ["HopUp"] = 0.1,
             ["Kick"] = 5.62,
         }),
+        ["break_seconds"] = 30,
         ["bubblegum"] = JSONTypes.map({
             ["Blow"] = 3.9,
             ["Pop"] = 10,
@@ -1099,7 +1100,6 @@ return JSONTypes.map({
             ["Release"] = 8.15,
             ["Show"] = 4.5,
         }),
-        ["launch_countdown_seconds"] = 3,
         ["next_one"] = JSONTypes.map({
             ["raise"] = 4.3,
             ["raised"] = 0.9,
@@ -1131,39 +1131,9 @@ return JSONTypes.map({
             }),
         }),
         ["results_seconds"] = 27,
-        ["round_end_comment"] = "Rounds never stop (Alan 2026-10-17): results_seconds is the winners' moment (planes hold still; a cutscene shows the top 3 on the winner_desks), vote_seconds the safe vote lap (no damage, walls bounce you off; fly through a mode's ring or press 1/2/3), then the next round starts where everyone is.",
+        ["round_end_comment"] = "results_seconds is the winners' moment (planes hold still; a cutscene shows the top 3 on the winner_desks, then the report card). Then the break in your Hangar (Alan 2026-12-26): everybody at their desk, no vote; one player alone starts the next match with Launch, more start when all have pressed it or after break_seconds.",
         ["score_tie_rule"] = "shared_result_no_sudden_death",
         ["tdm_elimination_target"] = 45,
-        ["vote_ring_radius"] = 130,
-        ["vote_rings"] = JSONTypes.array({
-            [1] = JSONTypes.map({
-                ["center"] = JSONTypes.array({
-                    [1] = -1200,
-                    [2] = 360,
-                    [3] = 500,
-                }),
-                ["mode"] = "FFA",
-            }),
-            [2] = JSONTypes.map({
-                ["center"] = JSONTypes.array({
-                    [1] = -1200,
-                    [2] = 360,
-                    [3] = 0,
-                }),
-                ["mode"] = "TDM",
-            }),
-            [3] = JSONTypes.map({
-                ["center"] = JSONTypes.array({
-                    [1] = -1200,
-                    [2] = 360,
-                    [3] = -500,
-                }),
-                ["mode"] = "CONTROL",
-            }),
-        }),
-        ["vote_rings_comment"] = "Vote rings (Alan 2026-10-17, revised): three big neon rings in front of the window wall, facing the room, FFA / TDM / CONTROL from left to right as you look at the wall (south to north), like the vote card.",
-        ["vote_seconds"] = 30,
-        ["vote_tie_rule"] = "least_recent_then_seeded",
         ["winner_desks"] = JSONTypes.array({
             [1] = "DeskNorth3",
             [2] = "DeskNorth2",

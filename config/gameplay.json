@@ -487,7 +487,7 @@
       {"name": "South-east towers", "center": [600, 135, 250], "radius": 340, "half_height": 135},
       {"name": "Ceiling", "center": [425, 480, 0], "radius": 475, "half_height": 140}
     ],
-    "round_end_comment": "Rounds never stop (Alan 2026-10-17): results_seconds is the winners' moment (planes hold still; a cutscene shows the top 3 on the winner_desks), vote_seconds the safe vote lap (no damage, walls bounce you off; fly through a mode's ring or press 1/2/3), then the next round starts where everyone is.",
+    "round_end_comment": "results_seconds is the winners' moment (planes hold still; a cutscene shows the top 3 on the winner_desks, then the report card). Then the break in your Hangar (Alan 2026-12-26): everybody at their desk, no vote; one player alone starts the next match with Launch, more start when all have pressed it or after break_seconds.",
     "results_seconds": 27,
     "winner_desks_comment": "The winners' cutscene (Alan 2026-10-17): the top 3 stand on these desks, 1st, 2nd, 3rd. The chalkboard row is North; it has six desks, so 'the middle three' is 2-3-4 with 1st in the middle (Claude's pick, easy to change).",
     "winner_desks": ["DeskNorth3", "DeskNorth2", "DeskNorth4"],
@@ -503,14 +503,7 @@
     "book_kicker": {"HopFrom": 3.35, "HopTo": 3.85, "HopUp": 0.1, "Kick": 5.62},
     "bubblegum": {"Small": 0.5, "Snap": 2, "Blow": 3.9, "Pop": 10},
     "fold_it_up": {"Pinch": 3.3, "Back": 3.8, "Show": 4.5, "Crumple": 6.6, "Ball": 7.6, "Release": 8.15},
-    "vote_seconds": 30,
-    "vote_ring_radius": 130,
-    "vote_rings_comment": "Vote rings (Alan 2026-10-17, revised): three big neon rings in front of the window wall, facing the room, FFA / TDM / CONTROL from left to right as you look at the wall (south to north), like the vote card.",
-    "vote_rings": [
-      {"mode": "FFA", "center": [-1200, 360, 500]}, {"mode": "TDM", "center": [-1200, 360, 0]}, {"mode": "CONTROL", "center": [-1200, 360, -500]}
-    ],
-    "launch_countdown_seconds": 3,
-    "vote_tie_rule": "least_recent_then_seeded",
+    "break_seconds": 30,
     "score_tie_rule": "shared_result_no_sudden_death",
     "allow_join_in_progress": true
   },

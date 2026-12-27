@@ -120,7 +120,7 @@ function GoingDown.start(getPlane)
 			slips[i] = { strip = strip, grow = grow, at = (i - 1) * BEAT, x = x + w / 2, y = y + h / 2, big = big, paper = each.paper, xp = each.xp }
 		end
 		show = { board = board, scale = scale, total = total, hop = hop, bar = bar, level = level, prize = prize, prizeHop = prizeHop, xp = xp, under = under, sheet = sheet, slips = slips,
-			scraps = {}, plane = getPlane(), t = 0, sum = 0, paper = paper, from = event.xp - gained, to = event.xp, gained = gained,
+			scraps = {}, plane = getPlane(), t = 0, sum = 0, paper = paper, from = event.xp - gained, to = event.xp, gained = gained, stay = event.stay,
 			burst = (#list - 1) * BEAT + LAND + REST }
 	end
 
@@ -152,7 +152,7 @@ function GoingDown.start(getPlane)
 
 	local function step(s, dt)
 		local up = s.plane and s.plane.Parent and s.plane:GetAttribute("State") == "DESTROYED"
-		if not up then s.left = (s.left or 0) + dt end -- back in the air, or at the desk
+		if not up and not (s.stay and s.t < s.burst + FILL + 1) then s.left = (s.left or 0) + dt end -- back in the air, or at the desk
 		s.t += dt * (s.left and RUSH or 1)
 		local t, phone = s.t, PaperUI.isPhone()
 		s.scale.Scale = Quick.scale() * (phone and PHONE or 1)

@@ -23,19 +23,13 @@ function Rules.seedOrder(seed, key)
     end
     return n
 end
-function Rules.chooseMode(votes, lastPlayed, seed)
-    local counts, highest = {}, 0
-    for _, mode in ipairs(Rules.MODES) do counts[mode] = 0 end
-    for _, mode in pairs(votes) do
-        if counts[mode] then counts[mode] += 1; highest = math.max(highest, counts[mode]) end
-    end
+-- The modes take turns: the one played longest ago (in this server) is next; never played, a seeded pick among those.
+function Rules.nextMode(lastPlayed, seed)
     local candidates, oldest = {}, math.huge
     for _, mode in ipairs(Rules.MODES) do
         local last = lastPlayed[mode] or 0
-        if counts[mode] == highest then
-            if last < oldest then candidates, oldest = {}, last end
-            if last == oldest then table.insert(candidates, mode) end
-        end
+        if last < oldest then candidates, oldest = {}, last end
+        if last == oldest then table.insert(candidates, mode) end
     end
     table.sort(candidates)
     return candidates[Rules.seedOrder(seed, "mode-vote") % #candidates + 1]
@@ -114,14 +108,5 @@ function Rules.grade(place, count)
     if place <= math.ceil(count / 4) then return "A" end
     if place <= math.ceil(count / 2) then return "B" end
     return "C"
-end
--- Did a plane fly through a vote ring this step? The step from `from` to `to` must cross the ring's face (its local
--- Z plane) inside `radius` of the centre, in either direction.
-function Rules.throughRing(from, to, ring, radius)
-    local a, b = ring:PointToObjectSpace(from), ring:PointToObjectSpace(to)
-    if (a.Z > 0) == (b.Z > 0) or a.Z == b.Z then return false end
-    local t = a.Z / (a.Z - b.Z)
-    local hit = a:Lerp(b, t)
-    return Vector2.new(hit.X, hit.Y).Magnitude <= radius
 end
 return table.freeze(Rules)

@@ -20,7 +20,6 @@ local CROWD=Config.rounds.crowd
 local ServerConfig=require(Root.Generated.Server)
 local ServiceRules=require(Root.Shared.ServiceRules)
 local RewardQueue=require(script.Parent.RewardQueue)
-local VoteRings=require(script.Parent.VoteRings)
 local Course=require(Root.Shared.TrainingCourse)
 local RangeStage=require(script.Parent.RangeStage)
 local LoadLog=require(script.Parent.LoadLog)
@@ -49,7 +48,8 @@ function Runtime.new(flight,combat,bots,profiles,commerce)
    if player then pcall(Telemetry.event,player,kind,1,"Mode - "..self.engine.round.mode,detail) end
   end})
  self.bots.match=self.engine
- self.rings=VoteRings.new(flight.room)
+ self.closed,self.ready={},{}
+ flight.onBreak=function(p) return self:breakReady(p) end
  if Run:IsStudio() then
   local status=Instance.new("BindableFunction");status.Name="MatchStatus";status.Parent=game.ServerStorage
   status.OnInvoke=function()return self.engine:snapshot(),self.engine.round and self.engine.round.lifeBounds,self.rejections,{records=flight.records,lastRound=self.lastRound,elapsed=self.engine.round and self.engine.now-self.engine.round.startedAt,fired=combat.totalFired,hits=combat.totalHits,liveShots=combat.shotCount,peakShots=combat.peakShots,refusedShots=combat.refusedShots,flightMs=flight.lastWorkMs,combatMs=combat.lastWorkMs,botMs=bots.lastWorkMs} end
@@ -186,7 +186,7 @@ function Runtime.new(flight,combat,bots,profiles,commerce)
    local current=nil;if spotOnly then current=select(2,self.engine:_zone()) end
    self.engine.devZone=value=="NEXTSPOT" and (current or self.engine.devZone or 0)%#Config.rounds.control_zones+1 or nil
    Root:SetAttribute("DevMode",value=="NEXTSPOT" and "CONTROL" or value)
-   if not spotOnly and (self.engine.phase=="ACTIVE" or self.engine.phase=="COUNTDOWN") then self.engine:_close(self.engine:_clock(),"dev_mode") end
+   if not spotOnly and (self.engine.phase=="ACTIVE") then self.engine:_close(self.engine:_clock(),"dev_mode") end
   elseif action=="endMatch" and player:GetAttribute("Dev")==true then
    -- Dev test button: end the running round now; the next mode is left as it was. Between rounds (Alan 2026-11-21: no
    -- waiting for the next one to start) `step` skips what is left of the break and ends the next round as it starts.
@@ -269,7 +269,7 @@ function Runtime.new(flight,combat,bots,profiles,commerce)
   elseif action=="practiceDone" then
    if flight.pilots[player] and flight.pilots[player].practice then self:withdraw(player) end
    -- Studio's stand-in tutorial room turns back into a normal room; a real one sends the player on to a match room.
-   if Run:IsStudio() and Root:GetAttribute("DevTutorialRoom") then Root:SetAttribute("DevTutorialRoom",false);flight.tutorialRoom=false;if self.engine.phase=="VOTE" then self.rings:show() end end
+   if Run:IsStudio() and Root:GetAttribute("DevTutorialRoom") then Root:SetAttribute("DevTutorialRoom",false);flight.tutorialRoom=false end
    if value~="menu" then self:join(player) end -- "menu": the player left the lesson for the menu, not a match
    bots:fill()
   elseif action=="lessonDone" and value=="crash" then
@@ -313,7 +313,7 @@ function Runtime.new(flight,combat,bots,profiles,commerce)
     -- Studio's dev test (Dev menu > Free chest): the same check, paid again even though this save has had it
     self:checkGroup(player,3,value==true and Run:IsStudio() and player:GetAttribute("Dev")==true)
    end
-  elseif action=="vote" and type(value)=="string" then self:castVote(player,value)
+  elseif action=="cardClosed" then self:cardClosed(player)
   else self.hangar:handle(player,action,value) end
  end)
  Players.PlayerRemoving:Connect(function(player)
@@ -1334,9 +1334,9 @@ function Runtime:begin(mode)
  -- Walls stay soft for the round's first seconds, so a plane caught on one in the break can steer off it first.
  local roundId=self.engine.round.id
  task.delay(WALL_GRACE_SECONDS,function() if self.engine.round and self.engine.round.id==roundId and not self.finished then self.flight:setSafe(false) end end)
- self.flight:hold(false);self.rings:hide()
+ self.flight:hold(false)
  for _,p in pairs(self.flight.pilots) do self.flight:newRound(p);p.team=nil end -- teams are dealt again as each joins
- for _,player in ipairs(Players:GetPlayers()) do player:SetAttribute("Vote",nil);player:SetAttribute("BountySet",nil);self:rivalAttributes(player,tostring(player.UserId)) end
+ for _,player in ipairs(Players:GetPlayers()) do player:SetAttribute("BountySet",nil);self:rivalAttributes(player,tostring(player.UserId)) end
  for player in pairs(self.joined) do
   if not self.matchmaking:admit(player) then self.joined[player]=nil;player:SetAttribute("InMatch",false) end
  end
@@ -1675,8 +1675,8 @@ function Runtime:practice(player,lesson)
  player:SetAttribute("WantLesson",type(lesson)=="string" and lesson or nil) -- carried to the tutorial room
  if not self:tutorialRoom() and not self.matchmaking:routeTutorial(player) and Run:IsStudio() then
   Root:SetAttribute("DevTutorialRoom",true)
-  -- The paused match goes off the screen: its last news stayed up for good, so a vote's cards and hoops hung over the lesson (Alan 2026-12-24).
-  self.rings:hide();self.view:FireAllClients({phase="READY",mode="FFA",pilots={},serverTime=os.clock()})
+  -- The paused match goes off the screen: its last news stayed up for good, so a break's screen hung over the lesson (Alan 2026-12-24).
+  self.view:FireAllClients({phase="READY",mode="FFA",pilots={},serverTime=os.clock()})
  end
  if self:tutorialRoom() then
   -- No round here: flying, shooting and the lesson's one enemy run without a clock, a score or a roster.
@@ -1743,7 +1743,7 @@ function Runtime:withdraw(player)
  if self.engine.round and self.engine.phase=="ACTIVE" then self.engine:withdraw(tostring(player.UserId));self.bots:fill() end
 end
 -- Round end (Alan 2026-10-17, docs/decisions/2026-10-17-rounds-never-stop.md): nobody leaves the room. Scoring
--- stops, nothing can hurt anyone, and every flying plane holds still for the winners' moment; the vote lap follows.
+-- stops, nothing can hurt anyone, and every flying plane holds still for the winners' moment; the break in the Hangar follows (stepBreak).
 function Runtime:finish()
  if self.finished then return end
  self.flight:setSafe(true);self.combat.enabled=false;self.bots.enabled=false
@@ -1760,33 +1760,50 @@ function Runtime:finish()
   self.flight:remove(p,"round_end")
   if p.player then p.player:SetAttribute("InMatch",false) end -- practice ends with the round
  end
+ self.closed,self.ready={},{}
+ for _,player in ipairs(Players:GetPlayers()) do player:SetAttribute("BreakReady",nil) end
  self.flight:hold(true) -- each client plays the winners' cutscene (src/client/WinnersCutscene.luau)
 end
--- A vote from the 1/2/3 keys, the card, or flying through a ring. The player's attribute lights their choice.
-function Runtime:castVote(player,mode)
- if self.engine:vote(tostring(player.UserId),mode) then
-  if player:GetAttribute("Vote")~=mode then pcall(Telemetry.event,player,"ModeVote",1,"Mode - "..mode) end
-  player:SetAttribute("Vote",mode)
+-- The break in your Hangar, in every room (Alan 2026-12-26, docs/decisions/2026-12-26-the-break-in-your-hangar.md): after the winners'
+-- moment every plane stands at its own desk. Launch says "ready" (`ready`); the next match begins when every player here is, and with two or
+-- more after break_seconds anyway. One player alone is waited for. Nobody is taken out of the Hangar: whoever isn't ready stays at the
+-- desk and flies in when they like.
+-- `closed`: who put the report card away already. They go to their desk at once; when all have, the winners' moment is over.
+function Runtime:waitingFor(done)
+ local count=0
+ for player in pairs(self.joined) do if self.flight.pilots[player] and not done[player] then count+=1 end end
+ return count
+end
+function Runtime:cardClosed(player)
+ local p=self.flight.pilots[player]
+ if self.engine.phase~="RESULTS" or not self.finished or not p or p.practice then return end
+ self.closed[player]=true;self.flight:home(p)
+end
+-- Launch at the desk between two matches: true if this was a "ready" (or nothing), false if a match is on and the plane may go.
+function Runtime:breakReady(p)
+ local phase=self.engine.phase
+ if self.flight.tutorialRoom or p.practice or phase~="RESULTS" and phase~="HANGAR" then return false end
+ local player=p.player
+ if player and not self.ready[player] and (phase=="HANGAR" or self.closed[player]) then
+  self.ready[player]=true;player:SetAttribute("BreakReady",true)
+  pcall(Telemetry.event,player,"BreakLaunch",math.floor(self.engine.now-(self.engine.round.endedAt or self.engine.now)),"Players - "..self:waitingFor({}))
+ end
+ return true
+end
+function Runtime:stepBreak()
+ local engine=self.engine
+ if engine.phase=="RESULTS" then
+  if self.closed and next(self.closed) and self:waitingFor(self.closed)==0 then engine.phaseEndsAt=engine.now end
+ elseif engine.phase=="HANGAR" then
+  local here=0;for _ in pairs(self.joined) do here+=1 end
+  if self:waitingFor(self.ready)==0 then engine.phaseEndsAt=engine.now
+  elseif here<2 then engine.phaseEndsAt=math.huge
+  elseif engine.phaseEndsAt==math.huge then engine.phaseEndsAt=engine.now+Config.rounds.break_seconds end
  end
 end
--- Each step of the vote lap: whose plane flew through a ring since last step.
-function Runtime:watchRings()
- for _,p in pairs(self.flight.pilots) do
-  if p.player and p.model:GetAttribute("State")=="FLYING" then
-   local now=p.body.Position
-   local mode=p.ringFrom and self.rings:passed(p.ringFrom,now)
-   if mode then self:castVote(p.player,mode) end
-   p.ringFrom=now
-  else p.ringFrom=nil end
- end
-end
--- What happens as the round break moves on: the vote lap frees the planes and puts up the rings; the countdown
--- takes them down again.
 function Runtime:phaseChanged(phase)
  if phase=="RESULTS" then self:openCrowd() elseif self.crowd then self:closeCrowd() end
- if phase=="VOTE" then
-  self.flight:hold(false);self.bots.enabled=true;self.rings:show()
- elseif phase=="COUNTDOWN" then self.rings:hide() end
+ if phase=="HANGAR" then self.flight:allHome() end
 end
 -- Playtime chart (docs/plan/PLAYTIME-REWARDS-PLAN.md): every second in the game counts (menus, building, matches)
 -- while the player has pressed, moved or tapped something in the last 2 minutes (the client's "here" note, sent at
@@ -2049,15 +2066,15 @@ function Runtime:step(dt)
     end
    end
   end
+  self:stepBreak()
   if self.devEnd then -- a dev "end:" button pressed between rounds: one phase of the break a step, then the new round ends
    local phase=self.engine.phase
-   if phase=="RESULTS" or phase=="VOTE" or phase=="COUNTDOWN" then self.engine.phaseEndsAt=self.engine.now
+   if phase=="RESULTS" or phase=="HANGAR" then self.engine.phaseEndsAt=self.engine.now
    elseif phase=="ACTIVE" then self.devEnd=nil;self.engine:_close(self.engine:_clock(),"dev_end") end
   end
   self.engine:tick();self:botBounty();self:stepChallenges();self:stepReactions();self:stepCrowd();self:earnings()
   if self.engine.phase=="ENDING" then self:finish() end
   if self.engine.phase~=self.lastPhase then self.lastPhase=self.engine.phase;self:phaseChanged(self.engine.phase) end
-  if self.engine.phase=="VOTE" then self:watchRings() end
   if self.finished and not self.settled then self:queueSettlement() end
   if self.engine.phase=="READY" and self.settled and next(self.joined) then self:begin(Root:GetAttribute("DevMode") or self.engine.nextMode or "FFA") end
  end
@@ -2065,7 +2082,8 @@ function Runtime:step(dt)
  -- Every row carries its pilot's rank badge (shared/Ranks), from the flight record kept for the round.
  local function ranked(row) local record=self.flight.records and self.flight.records[row.actorId];if record then row.level,row.prestige=record.level,record.prestige end end
  local pilots={};for i,row in ipairs(snapshot.pilots or {}) do pilots[i]=table.clone(row);ranked(pilots[i]) end;snapshot.pilots=pilots -- (the engine's rows are frozen)
- if self.engine.phase=="VOTE" then self.rings:update(snapshot.voteTotals or {}) end
+ if self.engine.phase=="HANGAR" then snapshot.waiting=self:waitingFor(self.ready) end
+ if snapshot.phaseEndsAt==math.huge then snapshot.phaseEndsAt=nil end -- (one player: the break waits for them)
  snapshot.endsAt=self.engine.round and self.engine.round.endsAt;snapshot.serverTime=os.clock()
  if self.engine.round and self.engine.round.result then
   local result=table.clone(snapshot.result);result.participants={}

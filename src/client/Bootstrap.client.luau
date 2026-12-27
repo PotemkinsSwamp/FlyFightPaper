@@ -126,7 +126,6 @@ planes.ChildAdded:Connect(attach)
 for _, model in ipairs(planes:GetChildren()) do attach(model) end
 Camera.start(function() return plane end)
 require(script.Parent.FoldCam).start(function() return plane end)
-require(script.Parent.QuickLaunch).start(function() return plane end) -- down: Launch and Hangar
 require(script.Parent.GoingDown).start(function() return plane end) -- and what the flight earned
 require(script.Parent.MouseFence).start() -- a free pointer stays inside the window during a match
 require(script.Parent.RoomLife).start() -- the kids at the desks are never still
@@ -136,9 +135,12 @@ Throw.start(function() return plane end, Camera.VIEW, require(script.Parent.Audi
 local RefoldShow = require(script.Parent.RefoldShow)
 RefoldShow.start(function() return plane end, require(script.Parent.Audio).play)
 require(script.Parent.DeskCare).start(function() return plane end, require(script.Parent.Audio).play)
+require(script.Parent.QuickLaunch).start(function() return plane end, function() -- down, and the break: Launch
+ RefoldShow.finish();require(script.Parent.FirstVisit).launched();Throw.launch(function() action:FireServer("launch") end)
+end)
 require(script.Parent.PlaneRams).start(function() return plane end)
 HUD.start(function() return plane end, function(name,value)
- if name=="launch" then RefoldShow.finish();require(script.Parent.FirstVisit).launched();Throw.launch(function() action:FireServer("launch") end) else action:FireServer(name,value) end
+ if name=="launch" then require(script.Parent.QuickLaunch).launch() else action:FireServer(name,value) end
 end)
 local effects=require(script.Parent.CombatEffects).start(function() return plane end)
 require(script.Parent.Director).start(require(script.Parent.CombatEffects)) -- Studio only: record and replay for marketing clips
