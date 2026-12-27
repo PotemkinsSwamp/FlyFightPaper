@@ -43,6 +43,7 @@ function BuilderModel:update(vm)
 	local profile = vm.profile or {}
 	self.level = type(profile.level) == "number" and math.max(1, math.floor(profile.level)) or 1
 	self.ownership = type(profile.ownership) == "table" and profile.ownership or {}
+	self.upgrades = profile.upgrades -- (PartUpgrades: the numbers count them)
 	local incoming = cloneLoadout(vm.selectedLoadout)
 	local hasRevision = vm.selectedRevision ~= nil
 	-- The same build came back different and nothing here is waiting to be saved: it is the one that counts (another account's
@@ -65,7 +66,7 @@ end
 function BuilderModel:stats(candidate)
 	local valid, reason = self:validate(candidate or self.candidate)
 	if not valid then return nil, reason end
-	return self.catalog:deriveStats(candidate or self.candidate)
+	return self.catalog:deriveStats(candidate or self.candidate, self.upgrades)
 end
 
 function BuilderModel:selectStructure(slot, id)

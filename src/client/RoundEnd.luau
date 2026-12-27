@@ -6,13 +6,13 @@ local RunService = game:GetService("RunService")
 local Input = game:GetService("UserInputService")
 local Root = game:GetService("ReplicatedStorage"):WaitForChild("FlyFightPaper")
 local MatchRules = require(Root.Shared.MatchRules)
-local Lines = require(Root.Shared.Lines)
 local Rounds = require(Root.Generated.Gameplay).rounds
 local UIArt = require(Root.Shared.UIAssets)
 local Ranks = require(Root.Shared.Ranks)
 local NameLine = require(script.Parent.NameLine)
 local PaperUI = require(script.Parent.PaperUI)
 local Report = require(script.Parent.Report)
+local Audio = require(script.Parent.Audio)
 local Cutscene = require(script.Parent.WinnersCutscene)
 local Crowd = require(script.Parent.WinnersCrowd)
 local WinnersSound = require(script.Parent.WinnersSound)
@@ -27,8 +27,8 @@ local TallyHelp = require(script.Parent.TallyHelp)
 local FirstVisit = require(script.Parent.FirstVisit)
 local TweenService = game:GetService("TweenService")
 
-local MODES = { { "FFA", "Free-for-all", "blue" }, { "TDM", "Team dogfight", "pink" }, { "CONTROL", "Airspace Control", "green" } }
-local KEYS = { [Enum.KeyCode.One] = 1, [Enum.KeyCode.Two] = 2, [Enum.KeyCode.Three] = 3 }
+local MODES = { { "FFA", "Free-for-all" }, { "TDM", "Team dogfight" }, { "CONTROL", "Airspace Control" } }
+local CLOSE_DEAF = 0.5 -- seconds: presses this soon after the card comes up don't close it (a thumb was still shooting)
 local PLACES = { "1st", "2nd", "3rd" } -- then "4th".."12th" (ponytail: a room holds 12; 21st and up would need more)
 
 local RoundEnd = {}
@@ -49,7 +49,7 @@ function RoundEnd.start()
 	-- Top banner: a notebook strip with big crayon words and a smaller line under it.
 	local banner = image(sheet, "Banner", UIArt.hud.notebook, 560, 106, 800, 150) -- (under the match strip, which counts down to the round)
 	banner.ScaleType = Enum.ScaleType.Stretch
-	-- Phones: the banner and the vote drop below Roblox's top bar, where the Menu button and match strip sit.
+	-- Phones: the banner drops below Roblox's top bar, where the Menu button and match strip sit.
 	PaperUI.phone(banner, { Position = UDim2.fromOffset(960, 245) })
 	local headline = words(banner, "Headline", "", 80, 18, 650, 80, 72) -- (right of the red line; "Airspace Control" shrinks to fit)
 	headline.TextScaled = true
@@ -312,32 +312,11 @@ function RoundEnd.start()
 	local starScale = Instance.new("UIScale")
 	starScale.Parent = missionStar
 
-	-- Vote card (top): one strip per mode with its live count; yours is ticked.
-	local vote = Instance.new("Frame")
-	-- Below the match strip, which shows the vote lap's clock (Alan 2026-10-23: the cards covered it).
-	vote.Name, vote.BackgroundTransparency, vote.Size, vote.Position, vote.Parent = "Vote", 1, UDim2.fromOffset(1920, 300), UDim2.fromOffset(0, 80), sheet
-	PaperUI.phone(vote, { Position = UDim2.fromOffset(0, 222) }) -- (under "Tap for standings")
-	local voteHelp = words(vote, "Help", "", 360, 186, 1200, 50, 36)
-	-- Phones: the help line and the cards' words were about 13 points (2026-10-29 check); taller cards, ~17-point words.
-	PaperUI.phone(voteHelp, { Position = UDim2.fromOffset(110, 236), Size = UDim2.fromOffset(1700, 80), TextSize = 64 })
-	voteHelp.TextXAlignment, voteHelp.TextColor3 = Enum.TextXAlignment.Center, Color3.fromRGB(250, 245, 230)
-	local stroke = Instance.new("UIStroke")
-	stroke.Thickness, stroke.Parent = 3, voteHelp
-	local strips = {}
-	for i, mode in MODES do
-		strips[i] = button(vote, "Vote" .. mode[1], UIArt.results.strip[mode[3]], "", 680 + (i - 2) * 590, 31, 560, 168, (i - 2) * 1.5, function()
-			Root.RoundAction:FireServer("vote", mode[1])
-		end, 38)
-		-- (a PC's two lines sit close and a little low, under the painted tack, 2026-12-19)
-		strips[i].Label.TextScaled, strips[i].Label.LineHeight, strips[i].Label.Position = true, 0.72, UDim2.fromOffset(0, 6)
-		-- A phone's bigger words stood taller than that thin strip, so there the paper is the main menu's: a third taller,
-		-- its tacks at the ends, the words between them (2026-12-19).
-		PaperUI.phone(strips[i], { Image = UIArt.mainmenu.strip[mode[3] == "pink" and "red" or mode[3]], Size = UDim2.fromOffset(606, 156), Position = UDim2.fromOffset(960 + (i - 2) * 626, 135) })
-		PaperUI.phone(strips[i].Label, { Size = UDim2.fromScale(0.76, 0.9), Position = UDim2.fromScale(0.12, 0.06) })
-		local most = Instance.new("UITextSizeConstraint")
-		most.MaxTextSize, most.Parent = 36, strips[i].Label
-		PaperUI.phone(most, { MaxTextSize = 46 })
-	end
+	-- The X that puts the card away (Alan 2026-12-26: "I wish I could just tap off"); a press beside the card does too, below.
+	local closeCard
+	local closeX = button(card, "Close", UIArt.mainmenu.boxRed, "X", 0, 0, 84, 84, 2, function() closeCard() end, 56)
+	closeX.AnchorPoint, closeX.ZIndex = Vector2.new(0.5, 0.5), 9
+	PaperUI.loud(closeX.Label).ZIndex = 9
 
 	local state = { phase = nil, snap = nil, stage = "banner", profileXP = nil, mine = nil, minePage = 1, cardAt = 0 }
 	local function showJar(layout)
@@ -358,7 +337,7 @@ function RoundEnd.start()
 		jarAmount.Text = added > 0 and "+" .. PaperUI.commas(added) .. "!" or "Full!"
 		jarButton.Label.Text = inside >= JarRules.min_break_paper and "Break the jar!" or "See your jar"
 	end
-	local function show(part) for _, child in { banner, card, vote } do child.Visible = child == part or (type(part) == "table" and table.find(part, child) ~= nil) end end
+	local function show(part) for _, child in { banner, card } do child.Visible = child == part or (type(part) == "table" and table.find(part, child) ~= nil) end end
 
 	local TEAM_NAMES = { ["team:1"] = "Red team", ["team:2"] = "Blue team" }
 	-- Where the pages sit (centre x, y, scale, turn): free-for-all one page on the right; team rounds two smaller pages
@@ -429,6 +408,7 @@ function RoundEnd.start()
 			page.Position, page.Fit.Scale, page.Rotation = UDim2.fromOffset(spot[1], spot[2]), spot[3], spot[4]
 		end
 		pages[2].page.Visible = count > 1
+		closeX.Position = name == "teams" and UDim2.fromOffset(1890, 70) or UDim2.fromOffset(1870, 54) -- the last page's top right corner
 	end
 	local function fillResults(snap)
 		local result = snap.result or {}
@@ -524,6 +504,7 @@ function RoundEnd.start()
 	end
 	-- Your level bar fills from where you were before this round to where you are now.
 	RunService.RenderStepped:Connect(function()
+		if not cover.Visible then return end -- (nothing below shows; it runs again before the first frame that does)
 		-- seconds since the card came up; Studio's workspace DevCardTime holds it still (frame-by-frame videos)
 		local since = RunService:IsStudio() and workspace:GetAttribute("DevCardTime") or os.clock() - state.cardAt
 		local mine = state.mine
@@ -612,6 +593,23 @@ function RoundEnd.start()
 	end
 
 	local update
+	-- The card goes and your own Hangar is behind it, whoever is still reading theirs (RoundRuntime:cardClosed).
+	function closeCard()
+		if state.closed or state.phase ~= "RESULTS" or state.stage ~= "card" or not cover.Visible or help.showing or state.helping
+			or os.clock() - state.cardAt < CLOSE_DEAF then return end
+		state.closed = true
+		Report.view("report card", os.clock() - state.cardAt)
+		Audio.opened("paper")
+		Cutscene.stop()
+		Crowd.stop()
+		if state.stopSound then state.stopSound(); state.stopSound = nil end
+		PilotCard.close()
+		Root:SetAttribute("CardUp", nil)
+		Root:SetAttribute("HangarBreak", true)
+		Root:SetAttribute("WinnersMoment", nil)
+		Root.RoundAction:FireServer("cardClosed")
+		update(state.snap)
+	end
 	-- The tally help beside your card where it is (Alan 2026-12-02: the card never moves for it), in sheet pixels.
 	function showHelp(first)
 		local page = pages[state.minePage].page
@@ -629,7 +627,7 @@ function RoundEnd.start()
 		help.show({ card = { low, high }, box = { box - half, box + half } }, first, function()
 			state.helping = false
 			-- The card is read once its help is put away, also after the results time ended under it (Alan 2026-12-05:
-			-- "What next?" never came; the help is put away in the vote, where CardRead below isn't reached).
+			-- "What next?" never came; the help is put away in the break, where CardRead below isn't reached).
 			if player:GetAttribute("InMatch") and state.snap then Root:SetAttribute("CardRead", state.snap.matchId or true) end
 			if state.snap then update(state.snap) end
 		end)
@@ -641,8 +639,8 @@ function RoundEnd.start()
 		local inMatch = player:GetAttribute("InMatch")
 		if snap.phase ~= state.phase then
 			-- Telemetry: how long the report card was up in the results (from when it showed).
-			if state.phase == "RESULTS" and state.stage == "card" and state.cardAt then Report.view("report card", os.clock() - state.cardAt) end
-			state.phase = snap.phase
+			if state.phase == "RESULTS" and state.stage == "card" and state.cardAt and not state.closed then Report.view("report card", os.clock() - state.cardAt) end
+			state.phase, state.closed = snap.phase, nil
 			Root:SetAttribute("CardUp", nil)
 			if snap.phase == "ACTIVE" then -- (the jar line's start; this match hasn't finished a mission yet)
 				state.jarStart, state.missionDone, slip.Visible = player:GetAttribute("PaperJar") or 0, false, false
@@ -651,8 +649,7 @@ function RoundEnd.start()
 			Crowd.stop()
 			if state.stopSound then state.stopSound(); state.stopSound = nil end
 			Root:SetAttribute("WinnersMoment", snap.phase == "RESULTS" and inMatch or nil) -- the match music fades out for it (Audio)
-			Root:SetAttribute("VoteOpen", snap.phase == "VOTE" and inMatch or nil) -- the desk's stats sheet steps away under the cards (DeskHangar)
-			Root:SetAttribute("NextRoundUp", snap.phase == "COUNTDOWN" and inMatch or nil) -- (the "Next round" banner: MatchNotices waits)
+			Root:SetAttribute("HangarBreak", snap.phase == "HANGAR" and inMatch or nil) -- the break: everybody at their desk, with Launch (QuickLaunch)
 			if snap.phase == "RESULTS" and inMatch then
 				local song = WinnersSound.TRACKS[Root:GetAttribute("DevWinnersSong")] -- the dev panel's "end: <song>" buttons, once
 				Root:SetAttribute("DevWinnersSong", nil)
@@ -667,49 +664,35 @@ function RoundEnd.start()
 				Crowd.start(MatchRules.winners(snap.result))
 			end
 		end
-		if not inMatch or snap.phase == "ACTIVE" or snap.phase == "READY" or snap.phase == "ENDING" then
+		if not inMatch or snap.phase ~= "RESULTS" or state.closed then
 			cover.Visible = false
 			return
 		end
 		-- The Hangar's room shows through its own screen, so nothing of the round's end goes over it while it's open.
-		-- Nor over a hangar where one lit thing waits (FirstVisit): the vote would be the second thing at once.
+		-- Nor over a hangar where one lit thing waits (FirstVisit).
 		cover.Visible = not Root:GetAttribute("Showroom") and not Root:GetAttribute("OneLitThing")
 		if not cover.Visible then return end
-		if snap.phase == "RESULTS" then
-			local first = state.stage == "card" and not state.helping and wantsHelp()
-			if first then
-				state.helping, state.helpSeen = true, true
-				Root.RoundAction:FireServer("lessonDone", "tipTally")
-			end
-			fillResults(snap)
-			local line, parts = winnerLine(snap)
-			headline.Text, subline.Text = "Pencils down!", line
-			NameLine.draw(subline, parts, 720)
-			show(state.stage == "banner" and banner or state.stage == "card" and card or nil)
-			if first then showHelp(true) end
-			-- Your card is up and its help put away: a first visit's held Gift Calendar comes next (MenuController).
-			if state.stage == "card" and not state.helping and inMatch then
-				Root:SetAttribute("CardRead", snap.matchId or true)
-				Root:SetAttribute("CardUp", true) -- (there is room beside it: MatchNotices)
-			end
-		elseif snap.phase == "VOTE" then
-			local totals, mine = snap.voteTotals or {}, player:GetAttribute("Vote")
-			for i, mode in MODES do
-				local count = totals[mode[1]] or 0
-				strips[i].Label.Text = string.format("%d  %s\n%d %s%s", i, mode[2], count, count == 1 and "vote" or "votes", mine == mode[1] and " (yours)" or "")
-			end
-			voteHelp.Text = mine and "Vote counted! Fly through another ring to change it." or "Fly through a ring to vote, or press 1, 2 or 3. Nothing can hurt you now."
-			show(vote)
-		elseif snap.phase == "COUNTDOWN" then
-			NameLine.draw(subline, nil, 0)
-			headline.Text, subline.Text = Lines.stable("nextRound", snap.matchId and #snap.matchId or 0, modeName(Root:GetAttribute("DevMode") or snap.nextMode)), "Get ready to fight!" -- DevMode: Studio's mode buttons win over the vote
-			show(banner)
+		local first = state.stage == "card" and not state.helping and wantsHelp()
+		if first then
+			state.helping, state.helpSeen = true, true
+			Root.RoundAction:FireServer("lessonDone", "tipTally")
+		end
+		fillResults(snap)
+		local line, parts = winnerLine(snap)
+		headline.Text, subline.Text = "Pencils down!", line
+		NameLine.draw(subline, parts, 720)
+		show(state.stage == "banner" and banner or state.stage == "card" and card or nil)
+		if first then showHelp(true) end
+		-- Your card is up and its help put away: a first visit's held Gift Calendar comes next (MenuController).
+		if state.stage == "card" and not state.helping and inMatch then
+			Root:SetAttribute("CardRead", snap.matchId or true)
+			Root:SetAttribute("CardUp", true) -- (there is room beside it: MatchNotices)
 		end
 	end
 	Root:WaitForChild("RoundView").OnClientEvent:Connect(update)
 	Root:GetAttributeChangedSignal("OneLitThing"):Connect(function() if state.snap then update(state.snap) end end)
 	-- The Hangar opened during the winners' scene ends the scene on this screen (both want the camera); the report card
-	-- or the vote is there when the Hangar closes.
+	-- is there when the Hangar closes.
 	Root:GetAttributeChangedSignal("Showroom"):Connect(function()
 		if Root:GetAttribute("Showroom") and state.phase == "RESULTS" and state.stage ~= "card" then
 			Cutscene.stop()
@@ -726,14 +709,13 @@ function RoundEnd.start()
 			if state.snap and state.snap.phase == "RESULTS" then update(state.snap) end
 		end)
 	end)
-	player:GetAttributeChangedSignal("Vote"):Connect(function() if state.snap then update(state.snap) end end)
 	player:GetAttributeChangedSignal("MatchDoubled"):Connect(function() if state.snap then update(state.snap) end end)
 	player:GetAttributeChangedSignal("PaperJar"):Connect(function() if state.snap and state.snap.phase == "RESULTS" then update(state.snap) end end)
-	Input.InputBegan:Connect(function(input, processed)
-		local index = KEYS[input.KeyCode]
-		if index and not processed and state.phase == "VOTE" and not Input:GetFocusedTextBox() then
-			Root.RoundAction:FireServer("vote", MODES[index][1])
-		end
+	-- A press beside the card. Whatever lies there and takes presses itself (the standings, the Menu button, a notice, the card's own
+	-- paper) has it first: those come here as taken.
+	Input.InputBegan:Connect(function(input, taken)
+		local kind = input.UserInputType
+		if not taken and (kind == Enum.UserInputType.MouseButton1 or kind == Enum.UserInputType.Touch or input.KeyCode == Enum.KeyCode.ButtonB) then closeCard() end
 	end)
 end
 

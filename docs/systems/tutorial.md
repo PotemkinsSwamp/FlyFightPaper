@@ -12,7 +12,7 @@ The plane flies at 50 to 80% of its speed (`SLOW` in `CrashCourse`), and the run
 - **The offer** (`CrashOffer`): after the first match's report card and welcome chest, in the "You unlocked" card's place; for whoever left early, at the desk on the next visit, before flying (`tipFirstVisit`
   saved and still `NewPilot`). The Sticker chest, "3 minutes", the chest's real Robux price, **Play** and **Keep fighting**. Any answer is saved (`tipCrash`) and it never comes back
   by itself; a round starting over it is no answer, and it comes again after the next match (first three matches). After a no: a small tag beside Tutorials on the main menu. It is always on the Training board.
-- **Sixteen steps, never frozen, one torn strip of words at a time** (`lesson.live`). In the air: 1 steer, then three balloons; 2 the fan, with Lift at a quarter; 3 the brake turn (at least 4 s, 150 degrees); 4 boost, then a speed bolt;
+- **Seventeen steps (sixteen in the public game), never frozen, one torn strip of words at a time** (`lesson.live`). In the air: 1 steer, then three balloons; 2 the fan, with Lift at a quarter; 3 the brake turn (at least 4 s, 150 degrees); 4 boost, then a speed bolt;
   5 the Guided Eraser on a plane that runs; 6 torn, home through the ring, the pilot presses **Repair**; 7 the mechanic holds out three real guns, tap one. In the real Hangar, where the player presses everything and only the lit thing can be pressed:
   8 Customize, an empty gun spot, your gun onto it; 9 the spot with the Paper Pellet Gun, another gun in its place; 10 one more empty spot, the same gun again (a practice plane: one gun, three empty spots, Weight for exactly three guns);
   11 Wings, any other wings; 12 the plane's numbers, then Weight; 13 Test in Range; 14 three targets; 15 "Crazy flying?": Yes opens the Settings, a crayon arrow goes to Screen, the player ticks Crazy Camera Flight; 16 aim speed, then sound. Then the chest, no card. The server calls it two lessons, `crash` and `crash2` (the second on the Range's stage).
@@ -36,10 +36,13 @@ never stuck: 20 s without a desk and the menu shows after all).
   flies. The wall boards are written as ever (blank for a day: Alan, "no reason"), the mechanic's sign says "Good luck, pilot!", and the Menu button, the plate under the plane, Invite friends and the match strip are hidden.
 - **In the air, one line at a time** (`MatchTips`): how to steer, then "Hold left click to shoot." (phones: "Hold FIRE to shoot."), then "Enemy planes are
   this way!" when none has been on screen for 4 s. Everything else waits for a first takedown. The goal note says "Take a plane down", then "Finish the match".
+- **The Crash Course's hand (same day, branch):** whatever has to be pressed is tapped, held or moved by the hand first, on the thing itself; the three guns are tapped in turn. With a mouse and keys a slip at the left end of the note shows it: a hand moving a mouse, holding a mouse button, or holding a key beside a picture of what it does (`Tutorial`'s `showHow`, `Hand.lesson`).
+- **The hand (2026-12-26, branch, in FFP Test 196, not in the public game, seen in real Play: [the big test](../playtests/2026-12-26-the-big-test.md)):** on the first desk it taps the plane, and a copy of the plane hops at each tap (`DeskCare`'s `hop`; the real one never moves). First flight, with a mouse: the note shows a hand moving a mouse and a little plane leaning with it, then a finger held on the left button; the second gun's hint holds the right one. On a touch screen the hand is on the real stick and moves its knob; with guns that shoot by themselves it stays there, otherwise it holds FIRE.
+- **From 2026-12-26 (branch, in FFP Test 196, not in the public game) nothing pops up after a first match:** its chest waits as "Your gift" beside Launch in the Hangar, then the Crash Course asks with its card (a button beside Launch in 196, which Alan never saw), and the new gun on the workbench ([why](../decisions/2026-12-26-the-break-in-your-hangar.md)). The "You unlocked" card (`UnlockCard`) opens from the Dev menu only; what follows is the version that is live.
 - **After the first match, one lit thing at a time and no arrows** (Alan 2026-12-24, not published, [decision](../decisions/2026-12-24-one-lit-thing.md)): the report card, the welcome chest (never sooner;
   its skin goes straight on the plane they fly: `WearPicker`), then `UnlockCard` ("You unlocked the ...!", **Equip it**), which brings a flying plane home (`FlightService:home`, between rounds only).
   In the hangar the weapon stands on the workbench (`HangarBench`, in every hangar as furniture; `Unlock.prize` picks the weapon) in a round light, the room dimmed (`FirstVisit`, steps "bench" and
-  "plane"; `ReplicatedStorage`'s `OneLitThing` holds back the vote, tips, news and Invite). A tap: the mechanic bolts it on (`savePreset` with `bolt`), then the plane is lit. On a later visit a ready-made plane
+  "plane"; `ReplicatedStorage`'s `OneLitThing` holds back tips, news and Invite). A tap: the mechanic bolts it on (`savePreset` with `bolt`), then the plane is lit. On a later visit a ready-made plane
   (Fighter, Striker, Scout in turn) stands there until one is taken, in a save's first three matches (`tipMechanic`). For any player, a new free weapon waits on the bench the same way. A finished first match always reaches level 2 (`RoundRuntime:queueSettlement`). The
   tally marks' help note waits for the second match. Studio: Dev > Rewards > "Unlock card", "Bench: gun", "Bench: plane".
 - **At the first main menu:** the beta's welcome. The Gift Calendar comes the next day.
@@ -139,7 +142,7 @@ Each join's log entry carries `RoomClass` (public, tutorial, rookie, regular or 
 **Phone fixes from Alan's run (2026-10-28):** a step that points at a HUD weapon or Boost row frames the round touch
 button instead (FIRE, 2, BOOST; they show during a lesson's read pause); the note waits while the player moves to the
 tutorial room (it showed "Tap LAUNCH" on the menu for 3 s); the Hangar's mount numbers are twice the size on a phone. Round buttons get the round crayon ring; the first shot
-step frames FIRE and the eraser card frames 2; Skip reads "Skip / (hold: all)" on two lines; the naming step shows no
+step frames FIRE and the eraser card frames 2; Skip reads just "Skip" (its "(hold: all)" hung off the strip; holding still skips the lesson, 2026-12-26); the naming step shows no
 key on a phone. A note that dodges to a side now sits under Health and Lift (it sat 58 points high: ScreenFit mixed
 two ways of counting from the top). Seen in Studio at a phone's size (2026-10-28); not yet on Alan's phone.
 **Second phone run (Alan, 2026-10-28 night), fixed:** the tutorial room opens the lesson at once (teleport data;
@@ -162,7 +165,13 @@ right side, left side (tilted 3 degrees) or bottom middle until the step or tip 
 the desk. On a phone the lesson note turns 560 x 400 at a side. Seen in Studio at phone size (bottom and right spots,
 both shapes); match tips and Range notes not yet seen (an account that has seen them all doesn't get them). Not yet
 seen by Alan.
-**The Hangar Tour's Customize steps are on the new board (built 2026-12-24, not published; [pictures](../../.planning/crash-course/hangar-tour-2026-12-24.jpg)).** Thirteen steps: the shelf, name and stat sheet as before, then Customize, the Wings tab, tap any wings (one tap puts them on),
+**Upgrades in the lessons (FFP Test only, 2026-12-26; [his words](../decisions/2026-12-25-every-part-free-and-upgraded.md)).** A lesson's Hangar has upgrades of its own:
+every part Crumpled and 600 practice Paper (one bar) (`practise` in `Hangar.luau`), so a lesson never spends the player's own and works again on a replay; nothing of it reaches the
+server, no Robux shows, and the player's own upgrades are back when it ends or is skipped. The Crash Course has one step for it, before the wing swap, because the starter wings are the ones
+with bent looks: "They're Crumpled! Click the green button to smooth them out." The Hangar Tour has four after the wing swap: what Paper does, filling the three boxes, Stronger or Steadier (or Better), the levels that open Crisp and
+Mint, and what a token skips and Unfold gives back. The Range's own Hangar shows the real Paper and tokens. The token version was played through on PC and iPhone size; the Paper one (2026-12-26) not yet.
+
+**The Hangar Tour's Customize steps are on the new board (built 2026-12-24, not published; [pictures](../../.planning/crash-course/hangar-tour-2026-12-24.jpg)).** Thirteen steps (seventeen in FFP Test, with the upgrade steps): the shelf, name and stat sheet as before, then Customize, the Wings tab, tap any wings (one tap puts them on),
 the Guns tab, tap a gun spot's ring, tap a gun, the Weight row, Test in Range (it saves by itself, so the Select and Save steps are gone), three targets. Clicked through from Customize to the Range in the hidden copy at PC and phone sizes; the first four steps were skipped and the last one's shooting wasn't played in that run.
 
 **The Hangar Tour's first steps point at the showroom since 2026-12-19 (not yet played):** "This is your Hangar. Your planes hang on the board.", "Click the glowing plane to pick it." (hint: "Click the plane in the bright frame."); the name step lights the easel's name and pencil. The words are Claude's, replacing the cubby ones; Alan's to change.
@@ -313,20 +322,23 @@ air, the gun range sent, and how far and where each passed the nearest enemy's c
 |---|---|
 | `src/client/Tutorial.luau` | Lesson step engine: goal note, markers, spotlight, ticks, hints, Skip |
 | `src/client/TutorialLessons.luau` | Each lesson's steps: Flight School, Combat School (aiming, then fighting), the Hangar Tour |
-| `src/client/CrashCourse.luau` | The Crash Course's sixteen steps, the three guns, the hangar steps and the visit to the Settings |
+| `src/client/CrashCourse.luau` | The Crash Course's seventeen steps, the three guns, the hangar steps and the visit to the Settings |
 | `src/client/CrashOffer.luau` | The Crash Course's offer card (chest, worth, Play, Keep fighting) and its yes-or-no question on the same paper |
 | `src/shared/TrainingCourse.luau` | The Training Room's course points, practice targets, slow-motion share and the Range's spot and targets |
 | `src/client/RangeTargets.luau` | The Range's targets drawn as painted cut-outs on sticks that turn over, tear, split and sink |
 | `src/server/RangeStage.luau` | The Range's puppet-theatre stage built from the painted pieces, measured from the concept; its controls (row plates, score card, Reset, Menu note, the menu on strings) |
 | `tests/unit/RangeAccuracy.spec.luau` | Fires ~3,700 shots dead on the lead ring at every Range target, row, difficulty and steady weapon; all must hit |
 | `src/client/RangeNotes.luau` | The Range's first-visit sticky notes and their arrows |
+| `src/client/Hand.luau` | The hand that shows how: tap, hold and drag, on the real thing or on a picture of a mouse ([why](../decisions/2026-12-26-learnable-with-the-words-covered.md)) |
 | `src/client/MatchTips.luau` | Match Tips: the one-line notes in your first real matches, each shown once; the hints with an arrow to the nearest fan, your desk or an enemy, until done once |
 | `src/client/FirstFold.luau` | A player's first fold ever: slowed bigger shreds, the camera drifts in and knocks, the FIRST FOLD! stamp, the +100 Paper slip into the Paper tab (`PaperNote`; the gift is the server's `firstFoldGift`) |
 | `src/client/UnlockCard.luau` | "You unlocked the ...!" with the picture and **Equip it**, after a first match's chest |
 | `src/client/BetaWelcome.luau` | The beta's welcome, once, at the first main menu after a first match: two notebook sheets (this is a beta; the time capsule, its photo and its goals) and "Got it", saved as `betaWelcome`. A phone scrolls down to the button. Studio: Dev > Time capsule > "Beta welcome". [Plan](../plan/BETA-TESTER-REWARD-PLAN.md#the-time-capsule-in-the-game). |
 | `src/client/BeginnerMatch.luau` | The friend message: a beginner with a friend in a players' room is asked on the beta welcome's notebook sheet whether to play one beginner match first (Play beginner match / Join friend; the server's `BeginnerOffer` and `beginnerChoice`). Studio: Dev > Time capsule > "Friend message". |
 | `src/client/HangarBench.luau` | The mechanic's workbench: the furniture, the weapon or plane turning on it, and the bolting |
-| `src/client/QuickLaunch.luau` | Down: Launch and Hangar, for the fold cam and a plain crash alike |
+| `src/client/QuickLaunch.luau` | Down: Launch and Hangar, for the fold cam and a plain crash alike; the break between matches: the big Launch, the first chest, the Crash Course |
+| `src/client/GoingDown.luau` | Down: what the flight earned, slip by slip, into the level bar |
+| `src/client/Guide.luau` | The sixteen crayon pictures that say things without words (`assets/ui/guide`) |
 | `src/client/FoldCam.luau` | The fold cam: folded by a plane, the camera whips to it, films a fly-by and follows; the bottom box (skin, weapon with its Buy, trail, name, rank) and the buttons beside Launch and Hangar (Bounty, Challenge, React) |
 | `src/client/FirstVisit.luau` | (2026-12-18: at the toy mechanic there is no crayon square; he lights up yellow in his own shape, a `Highlight` from `HangarWalls` switched by the `MechanicCall` attribute, and the note and arrow aim at his box on the screen read straight from the camera, `DeskHangar`'s `mechanicBox`.) A brand-new account's first visit: the crayon frame, arrow and one-line note at Play, then the one lit thing in the hangar (the workbench, then the plane); the first match's goal note |
 | `src/client/RangeBoard.luau` | The Range's controls: the crosshair as cursor, the menu dropping and pulling up, score card, rings, keys 1-5 |

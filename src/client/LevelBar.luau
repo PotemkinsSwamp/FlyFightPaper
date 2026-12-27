@@ -1,4 +1,4 @@
--- Your level, a crayon XP bar filled to how far you are into it, and the next part you unlock. Used on the results
+-- Your level, a crayon XP bar filled to how far you are into it, and the next thing you unlock. Used on the results
 -- card, the main menu board and the hangar (Alan 2026-10-17). `t` is the text size; stacked it is about t * 4.4 tall
 -- (level and XP count, the bar, then the next unlock); inline it is one row t * 1.6 tall.
 local Root = game.ReplicatedStorage:WaitForChild("FlyFightPaper")
@@ -8,10 +8,11 @@ local LEVEL_CAP = require(Root.Generated.Economy).level_cap
 local Catalog = require(Root.Shared.Catalog).new(require(Root.Generated.Catalog), require(Root.Generated.Gameplay))
 local PaperUI = require(script.Parent.PaperUI)
 local Ranks = require(Root.Shared.Ranks)
+local Upgrades = require(Root.Shared.PartUpgrades)
 
 local LevelBar = {}
 
--- The cheapest part unlocked at the next level above yours.
+-- The cheapest gun or booster unlocked at the next level above yours.
 local function nextUnlock(level)
 	local best
 	local function consider(part)
@@ -21,7 +22,14 @@ local function nextUnlock(level)
 	for _, list in Catalog.structuresBySlot do for _, part in list do consider(part) end end
 	return best
 end
-LevelBar.nextUnlock = nextUnlock
+LevelBar.nextPart = nextUnlock
+-- "Next: Staple Burst Gun at level 3"; or the next token or condition, whichever comes first.
+function LevelBar.nextLine(level)
+	local part = nextUnlock(level)
+	local words, at = Upgrades.nextAt(level)
+	if part and part.min_level <= (at or math.huge) then words, at = part.name, part.min_level end
+	return words and string.format("Next: %s at level %d", words, at) or "Everything unlocked!"
+end
 
 -- rankGoal: the last line names the next rank ("Next rank: Glider in 3 levels", the report card) instead of the next unlock.
 function LevelBar.new(parent, x, y, w, t, inline, rankGoal)
@@ -74,9 +82,7 @@ function LevelBar.new(parent, x, y, w, t, inline, rankGoal)
 		Ranks.set(badge, at, prestige)
 		count.Text = capped and "max level" or string.format("%d / %d XP", (into or 0) // 1000, (need or 0) // 1000)
 		fill.Size = UDim2.fromOffset(fillW * (capped and 1 or need and need > 0 and math.clamp(into / need, 0, 1) or 0), fillH)
-		local part = nextUnlock(at)
-		unlock.Text = part and string.format("Next: %s at level %d", part.name, part.min_level)
-			or "Everything unlocked!"
+		unlock.Text = LevelBar.nextLine(at)
 		local nextRank, gap = Ranks.next(at)
 		if rankGoal and nextRank then
 			unlock.Text = string.format("Next rank: %s in %d level%s", nextRank, gap, gap == 1 and "" or "s")

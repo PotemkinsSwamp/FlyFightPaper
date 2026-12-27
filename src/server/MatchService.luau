@@ -71,7 +71,7 @@ function Match:startRound(mode, beginner)
         endsAt = self.now + seconds, fullSeconds = seconds * self.context.economy.completion_min_active_share, participants = {}, bindings = {}, lifeBounds = {},
         actorKeys = {}, participantsCount = 0, bindingsCount = 0, events = {}, eventCount = 0,
         lastSequence = 0, lastEventAt = self.now, teams = { ["team:1"] = 0, ["team:2"] = 0 },
-        votes = {}, earnings = {}, damageEngagements = {}, firstFoldAwarded = false, ended = false, acknowledged = false }
+        earnings = {}, damageEngagements = {}, firstFoldAwarded = false, ended = false, acknowledged = false }
     self.round, self.phase, self.nextMode = r, "ACTIVE", nil
     self.retained[matchId], self.retainedCount = r, self.retainedCount + 1
     self.lastPlayed[mode] = self.serial
@@ -149,6 +149,7 @@ function Match:join(options)
             teamId = r.mode ~= "FFA" and self:_team() or nil }
         r.participants[options.key], r.participantsCount = p, r.participantsCount + 1
     end
+    p.finishPaper = options.finishPaper -- (a player's own finish bonus: FlightPay.completion)
     p.actorId, p.present, p.connected, p.sample, p.activityUntil = options.actorId, true, true, nil, self.now
     r.actorKeys[options.actorId] = p.key
     return true, detached({ matchId = r.id, participantKey = p.key, teamId = p.teamId })
@@ -238,7 +239,6 @@ function Match:_depart(key, quit)
     self:clearRival(key)
     p.present, p.connected, p.forfeited, p.sample, p.combo, p.away = false, false, p.forfeited or quit == true, nil, nil, not quit
     p.activityUntil = self.now
-    r.votes[key] = nil
     return true
 end
 function Match:withdraw(key) return self:_depart(key) end
@@ -755,7 +755,7 @@ function Match:_end(at, reason)
         local podium = eligible and not draw and place and place <= 3
         row.place, row.victory, row.completion = place, winners[p.key] == true, eligible
         row.foldsByEnemy, row.fallen = nil, nil
-        row.finalPaper = p.wantedPaper + (eligible and e.completion_paper or 0) + (win and e.win_paper or 0)
+        row.finalPaper = p.wantedPaper + (eligible and (p.finishPaper or e.completion_paper) or 0) + (win and e.win_paper or 0)
             + (podium and e.podium_paper_by_place[place] or 0)
         row.finalXP = (eligible and e.completion_xp or stayed and e.stayed_xp or 0) + (win and e.win_xp or 0)
             + (podium and e.podium_xp_by_place[place] or 0)
@@ -769,35 +769,25 @@ end
 function Match:_advance(untilAt)
     while self.now < untilAt do
         if self.phase == "ACTIVE" then self:_activeInterval(untilAt)
-        elseif self.phase == "RESULTS" or self.phase == "VOTE" or self.phase == "COUNTDOWN" then
+        elseif self.phase == "RESULTS" or self.phase == "HANGAR" then
             self.now = math.min(untilAt, self.phaseEndsAt)
             if self.now >= self.phaseEndsAt then
                 if self.phase == "RESULTS" then
-                    self.phase = "VOTE"; self.phaseEndsAt += self.context.config.rounds.vote_seconds
-                elseif self.phase == "VOTE" then
-                    self.nextMode = Rules.chooseMode(self.round.votes, self.lastPlayed, self.seed + self.serial)
-                    self.phase = "COUNTDOWN"; self.phaseEndsAt += self.context.config.rounds.launch_countdown_seconds
+                    -- The break in your Hangar (RoundRuntime:stepBreak ends it, or lets it wait).
+                    self.nextMode = Rules.nextMode(self.lastPlayed, self.seed + self.serial)
+                    self.phase = "HANGAR"; self.phaseEndsAt += self.context.config.rounds.break_seconds
                 else self.phase, self.phaseEndsAt = "READY", nil end
             end
         else self.now = untilAt end
     end
 end
 function Match:tick() self:_advance(self:_safeNow()); return self.phase end
-function Match:vote(key, mode)
-    self:tick()
-    if self.deliveryBlocked then return false, "combat_backlog" end
-    local p = self.round and self.round.participants[key]
-    if self.phase ~= "VOTE" or not p or not p.present or not p.connected or p.controllerType ~= "human"
-        or not Rules.mode(mode) then return false, "ineligible_vote" end
-    self.round.votes[key] = mode
-    return true
-end
 -- SERVER-INTERNAL ONLY: account linkage, controller type and activity evidence are private.
 function Match:snapshot()
     local r = self.round
     return detached({ phase = self.phase, now = self.now, phaseEndsAt = self.phaseEndsAt,
         nextMode = self.nextMode, matchId = r and r.id, mode = r and r.mode, teams = r and r.teams,
-        participants = r and r.participants, votes = r and r.votes, result = r and r.result, zone = self:_zoneSnapshot() })
+        participants = r and r.participants, result = r and r.result, zone = self:_zoneSnapshot() })
 end
 local function publicPilot(p)
     return { actorId = p.actorId, displayName = p.displayName, teamId = p.teamId,
@@ -805,12 +795,11 @@ local function publicPilot(p)
         place = p.place, victory = p.victory, completion = p.completion }
 end
 function Match:publicSnapshot()
-    local r, pilots, votes, results = self.round, {}, { FFA = 0, TDM = 0, CONTROL = 0 }, nil
+    local r, pilots, results = self.round, {}, nil
     if r then
         for _, p in pairs(r.participants) do if p.present then table.insert(pilots, publicPilot(p)) end end
         table.sort(pilots, function(a, b) return a.actorId < b.actorId end)
         assert(#pilots <= self.context.config.world.maximum_actors, "public roster overflow")
-        for _, mode in pairs(r.votes) do votes[mode] += 1 end
         if r.result then
             local rows = {}
             for _, p in ipairs(r.result.participants) do if p.present then table.insert(rows, publicPilot(p)) end end
@@ -821,7 +810,7 @@ function Match:publicSnapshot()
     end
     return detached({ matchId = r and r.id, mode = r and r.mode, phase = self.phase,
         phaseEndsAt = self.phaseEndsAt, nextMode = self.nextMode, pilots = pilots,
-        voteTotals = votes, teams = r and r.teams, result = results, zone = self:_zoneSnapshot() })
+        teams = r and r.teams, result = results, zone = self:_zoneSnapshot() })
 end
 function Match:acknowledgeSettlement(matchId, settlementId)
     local r = self.retained[matchId]

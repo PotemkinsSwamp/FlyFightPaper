@@ -4,6 +4,7 @@ local Assets = require(game.ReplicatedStorage.FlyFightPaper.Shared.UIAssets)
 local Looks = require(game.ReplicatedStorage.FlyFightPaper.Shared.LooksRules)
 local PaperUI = require(script.Parent.PaperUI)
 local MissionsScreen = require(script.Parent.MissionsScreen)
+local PartBuyNote = require(script.Parent.PartBuyNote)
 local Capsule = require(game.ReplicatedStorage.FlyFightPaper.Shared.Capsule)
 
 local RewardNotice = {}
@@ -11,6 +12,7 @@ local CHESTS = { "paper", "sticker", "blue_ribbon", "golden_star" } -- earned st
 local MISSION_CHESTS = { "sticker", "blue_ribbon" } -- a mission reward's chest keys ("paper" there is Paper, not a chest)
 
 local kept, waitingTold, gui, note = {}, false, nil, nil
+local creditTold = false
 local capsuleTold -- the beta time capsule's goals already done or told this visit, by id (nil until the first save is seen)
 
 -- The time capsule's goals done since the last look (Alan 2026-12-12: "reuse the small note"): the lines to show, or nil.
@@ -86,11 +88,18 @@ function RewardNotice.keep(rewards)
 	for _, reward in rewards do table.insert(kept, reward) end
 end
 
-function RewardNotice.showing() return gui ~= nil and gui.cover.Visible end
+function RewardNotice.showing() return gui ~= nil and gui.cover.Visible or PartBuyNote.isOpen() end
 
 -- Called when the main menu shows: the kept rewards first, then (once a visit) the chests waiting in the Hangar.
 function RewardNotice.offer(profile)
-	if gui and gui.cover.Visible then return end
+	if RewardNotice.showing() then return end
+	-- Plane parts became free: whoever had bought some is told once what they got back (PartUpgrades.credit).
+	local credit = profile and profile.credit
+	if credit and not creditTold and not profile.lessons.tipCredit then
+		creditTold = true
+		PartBuyNote.paidBack(credit, function() game.ReplicatedStorage.FlyFightPaper.RoundAction:FireServer("lessonDone", "tipCredit") end)
+		return
+	end
 	if #kept > 0 then
 		local paper, xp, chests = 0, 0, {}
 		for _, reward in kept do

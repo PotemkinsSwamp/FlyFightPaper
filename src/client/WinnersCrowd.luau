@@ -245,7 +245,7 @@ local function build()
 		pop.Scale, pop.Parent, frame.Parent = u, frame, gui
 		return { frame = frame, pop = pop, wide = w }
 	end
-	-- Mute all, for everybody who can hear voices (Alan 2026-12-17: on a phone nobody could mute until the vote). One pilot
+	-- Mute all, for everybody who can hear voices (Alan 2026-12-17: on a phone nobody could mute until the break). One pilot
 	-- alone: the scoreboard, from the report card on.
 	here.mute = holder("Mute", 270, 84)
 	for key, look in { on = { Assets.mainmenu.strip.red, "Mute all" }, off = { Assets.mainmenu.strip.blue, "Unmute all" } } do

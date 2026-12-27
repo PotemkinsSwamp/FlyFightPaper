@@ -40,6 +40,8 @@ function PaperUI.screen(playerGui, name, backgroundIds, floating)
 	-- The background art covers the screen (cropping its edges on other shapes); the buttons and words sit on their own
 	-- sheet that always fits inside it, so on a phone's wide screen nothing is cut off at the top and bottom (2026-10-24).
 	local backdrop = #backgroundIds > 0 and not floating and page("Backdrop") or nil
+	local board -- its picture. The wait below hides this, never the backdrop: whether that shows is the screen's own business (the
+	-- Hangar hides it to show its room, and the wait brought it back as cork over the whole room, 2026-12-25).
 	local sheet = page("Sheet")
 	local grow = 1 -- the pop-in's share of the sheet's size
 	local function fit()
@@ -80,7 +82,7 @@ function PaperUI.screen(playerGui, name, backgroundIds, floating)
 			if sheet.Visible and not cover:GetAttribute("Ready") then late, same = PaperUI.missing(layer) end -- (Ready: the first loading screen, Loading.show)
 			if #late > 0 then
 				sheet.Visible = false
-				if backdrop then backdrop.Visible = false end
+				if backdrop then board.Visible = false end
 				local stepped = false
 				PaperUI.fetch(late, same, layer.Parent, function()
 					if not backdrop and layer.Enabled then layer.Enabled, stepped = false, true end
@@ -88,7 +90,7 @@ function PaperUI.screen(playerGui, name, backgroundIds, floating)
 				if not sheet.Parent then return end
 				if stepped then layer.Enabled = true end
 				sheet.Visible = true
-				if backdrop then backdrop.Visible = true end
+				if backdrop then board.Visible = true end
 				if this ~= shows or not cover.Visible then return end
 				pop = not floating
 			end
@@ -97,7 +99,7 @@ function PaperUI.screen(playerGui, name, backgroundIds, floating)
 	end)
 	-- Background plates come as a 2x2 grid of tiles, drawn as one 3D board (first/BoardPlate: ~7x smaller downloads).
 	if #backgroundIds > 0 then
-		local board = BoardPlate.new(backgroundIds)
+		board = BoardPlate.new(backgroundIds)
 		board.Size, board.Parent = UDim2.fromOffset(PaperUI.W, PaperUI.H), backdrop or sheet
 	end
 	return cover, sheet
@@ -171,8 +173,9 @@ function PaperUI.crayon(label)
 	end
 	local shadow, outline, ink = copies[1], copies[2], copies[3]
 	local shadowEdge, outlineEdge, inkEdge = strokes[1], strokes[2], strokes[3]
+	local box, tall, wasHigh = label:IsA("TextBox"), nil, nil -- the letters' and the label's height the last time a scaled label was measured
 	local function refresh()
-		local own = typing or label:IsA("TextBox") and label.Text == ""
+		local own = typing or box and label.Text == ""
 		label.MaxVisibleGraphemes = own and -1 or 0
 		-- A size cap on the label caps its copies too (they drew scaled words at full box size: 2026-11-09).
 		local cap = label:FindFirstChildOfClass("UITextSizeConstraint")
@@ -186,7 +189,8 @@ function PaperUI.crayon(label)
 		-- Sheet-sized letters: a scaled label's TextBounds are screen pixels, its offset height is sheet units.
 		local size = label.TextSize
 		if label.TextScaled and label.AbsoluteSize.Y > 0 then
-			size = ink.TextBounds.Y * (label.Size.Y.Offset > 0 and label.Size.Y.Offset / label.AbsoluteSize.Y or 1)
+			tall, wasHigh = ink.TextBounds.Y, label.AbsoluteSize.Y
+			size = tall * (label.Size.Y.Offset > 0 and label.Size.Y.Offset / wasHigh or 1)
 		end
 		local loud, t = label:GetAttribute("Loud") == true, label.TextTransparency
 		local heavy = loud and size * (size >= 40 and 0.03 or 0.018) or 0
@@ -208,7 +212,16 @@ function PaperUI.crayon(label)
 		shadow.Position = UDim2.fromOffset((size * 0.04 + 1) * drop, (size * 0.06 + 1) * drop)
 	end
 	refresh()
-	watching = label.Changed:Connect(function(key) if WATCH[key] then refresh() end end)
+	-- A counter's new number (the flight screen's, every second or oftener) changes only the copies' words, not the fifty other settings,
+	-- unless the letters come out another size.
+	local function same() return not label.TextScaled or ink.TextBounds.Y == tall and label.AbsoluteSize.Y == wasHigh end
+	watching = label.Changed:Connect(function(key)
+		if key == "Text" and not box then
+			for _, copy in copies do copy.Text = label.Text end
+			if same() then return end
+		elseif key == "TextBounds" and same() then return end
+		if WATCH[key] then refresh() end
+	end)
 	label.AttributeChanged:Connect(function(key)
 		if watching and (key == "Loud" or key == "BlackOutline") then refresh() end
 	end)

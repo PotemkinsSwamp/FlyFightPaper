@@ -398,26 +398,28 @@ local function board(parent, host, origin, spots)
 	end
 
 	local tabs = {}
+	local WIDE = { 16.2, 25 } -- (the second one's words are longer: "Ready-made planes")
 	local function tabAt(i, along)
-		return at * C(20.6 - 16.7*(i-1) - along, 12.45, -0.68) * turn(0, 0, rad(i == 1 and -1.8 or 1))
+		return at * C(20.6 - (i == 2 and 21.1 or 0) - along, 12.45, -0.68) * turn(0, 0, rad(i == 1 and -1.8 or 1))
 	end
 	for i, name in { "Loadouts", "Presets" } do
 		local mount = tabAt(i, 0)
 		local tab = model(parent, name, mount)
-		local paper, gui = sheet(tab, host, name, mount, 16.2, 4.75, 344, 102)
-		local words = write(paper, "Title", name, 24, 1, 296, 94, 93)
-		local line = crayonLine(paper, rgb(167, 76, 20), 79, 81, 186, 5)
+		local px = math.round(WIDE[i] / 16.2 * 344)
+		local paper, gui = sheet(tab, host, name, mount, WIDE[i], 4.75, px, 102)
+		local words = write(paper, "Title", name, 24, 1, px - 48, 94, 93)
+		local line = crayonLine(paper, rgb(167, 76, 20), px / 2 - 93, 81, 186, 5)
 		line.Rotation = -1
-		pin(tab, mount * C(6.87, 1.46, 0), BRASS, 0.68)
-		spots["Tab"..name] = spot(mount, 16.4, 5.1)
+		pin(tab, mount * C(WIDE[i] / 2 - 1.23, 1.46, 0), BRASS, 0.68)
+		spots["Tab"..name] = spot(mount, WIDE[i] + 0.2, 5.1)
 		tabs[i] = { paper = paper, gui = gui, title = words, line = line, tab = tab }
 	end
-	-- Both papers this many studs to the right along the board's top edge (34: the board's end).
+	-- Both papers this many studs to the right along the board's top edge (25: the board's end).
 	local function slideTabs(along)
 		for i, name in { "Loadouts", "Presets" } do
-			local mount = tabAt(i, math.clamp(along, 0, 34))
+			local mount = tabAt(i, math.clamp(along, 0, 25))
 			tabs[i].tab:PivotTo(mount)
-			spots["Tab"..name] = spot(mount, 16.4, 5.1)
+			spots["Tab"..name] = spot(mount, WIDE[i] + 0.2, 5.1)
 		end
 	end
 	local function tab(which, options)
@@ -430,7 +432,7 @@ local function board(parent, host, origin, spots)
 					child.Transparency = data.gui.Enabled and 0 or 1
 				end
 			end
-			data.title.Text = if i == 2 then "Presets" elseif range then "Range" else "Loadouts"
+			data.title.Text = if i == 2 then "Ready-made planes" elseif range then "Range" else "Loadouts"
 			dress(data.paper, active and not range and "yellow" or "cream", i)
 			if i == 1 and (range or not active) then
 				for _, p in data.paper.Paper:GetChildren() do

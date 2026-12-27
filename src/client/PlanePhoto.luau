@@ -36,7 +36,8 @@ function PlanePhoto.show(view, loadout, room, tilt, skin)
 	local model = Instance.new("Model")
 	model.Parent = world
 	if Aircraft.build(model, loadout, Catalog, true) then frame(view, model, room, tilt) end
-	if skin and skin ~= "" then model:SetAttribute("Skin", skin); PlaneLooks.dress(model) end
+	if skin and skin ~= "" then model:SetAttribute("Skin", skin) end
+	PlaneLooks.fold(model, loadout)
 end
 
 -- The photo piece's sky-blue picture area, as shares of the piece (measured on assets/ui/deskmenu/ready/photo.png).

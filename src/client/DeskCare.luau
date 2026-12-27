@@ -261,7 +261,7 @@ function Care.start(getPlane, play)
 			peel()
 			taped = plane
 			show.slaps, show.mender = slapsOf(plane, copy, size)
-		else
+		elseif job == "refill" then
 			show.wind, show.blow = wind(size)
 			show.wind.CFrame, show.wind.Parent = plane.Root.CFrame * CFrame.new(0, -0.5, 0), workspace
 			play("testFlightWhoosh")
@@ -274,7 +274,7 @@ function Care.start(getPlane, play)
 		local away = not atDesk or Root:GetAttribute("Cutscene") == true
 		if #tapes > 0 and (away or taped ~= plane or Root:GetAttribute("Refolding")) then peel() end
 		local job = not away and plane:GetAttribute("ServiceBusy") and plane:GetAttribute("Service")
-		if job ~= "repair" and job ~= "refill" then job = nil end
+		if job ~= "repair" and job ~= "refill" then job = not away and Care.hop and "hop" or nil end
 		if show and (show.plane ~= plane or show.job ~= job) then stop() end
 		if job and not show then begin(plane, job) end
 		if not atDesk then return end
@@ -301,6 +301,8 @@ function Care.start(getPlane, play)
 				end
 				local s = (t - SHAKE) / 0.45
 				if s > 0 and s < 1 then move *= CFrame.Angles(0, 0, math.rad(4) * math.sin(s * math.pi * 6) * (1 - s)) end
+			elseif show.job == "hop" then
+				move = CFrame.new(0, Care.hop, 0) * CFrame.Angles(math.rad(2.5 * Care.hop), 0, 0)
 			else
 				local long = Gameplay.service.refill_seconds
 				show.blow.Enabled = t < long * 0.55

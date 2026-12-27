@@ -306,10 +306,13 @@ local function run()
 	-- draws, and a phone fetches one only as sharp as it's drawn (lessons). Phone v1232: fetched again, small first, when
 	-- the HUD first showed (in-game menus blurry ~30 s); v1235: Play's and Training's together took 9 s after the menu's
 	-- (big picture files), so Play's now go alone first.
-	-- ponytail: kept drawn for good (~25 faint labels); drop each once its screen has shown, if they ever cost frames.
+	-- Clipped to 2 px once they are in (2026-12-26): at half the screen each way, some 25 of them painted the whole screen six times over in
+	-- every frame, in flight too. A menu blurry on a phone after this: the clipping made the engine let go of a sharp picture.
 	local keepPlay = Instance.new("ScreenGui")
 	keepPlay.Name, keepPlay.ResetOnSpawn, keepPlay.DisplayOrder = "KeepDrawnPlay", false, -10
 	keepPlay.Parent = Players.LocalPlayer.PlayerGui
+	local slit = Instance.new("Frame")
+	slit.Name, slit.Size, slit.BackgroundTransparency, slit.ClipsDescendants, slit.Parent = "Slit", UDim2.fromOffset(2, 2), 1, true, keepPlay
 	local function askAll(items, name, after)
 		for _, item in items do
 			if show[item] then -- a board or a 3D card: drawn until the whole load is done, like the menus'
@@ -335,6 +338,10 @@ local function run()
 			local since = os.clock()
 			while part.done < #items and os.clock() - since < 20 do task.wait(0.1) end
 			part.done = part.total
+			local screen = keepPlay.AbsoluteSize
+			for _, item in items do
+				if item.Parent == keepPlay then item.Size, item.Parent = UDim2.fromOffset(screen.X / 2, screen.Y / 2), slit end
+			end
 			lap(name)
 			after()
 			running -= 1
@@ -480,7 +487,7 @@ function Loading.run()
 			local board = player.PlayerGui:FindFirstChild("MenuBoard")
 			local menu = board and board:FindFirstChild("Cover")
 			if menu and menu.Visible then
-				drawn = if menu.Backdrop.Visible then drawn + 1 else 0
+				drawn = if menu.Backdrop.Board.Visible then drawn + 1 else 0
 			elseif menu then
 				away = away or os.clock()
 				if os.clock() - away > 0.5 then break end

@@ -23,6 +23,7 @@ local PaperUI = require(script.Parent.PaperUI)
 local ScreenFit = require(script.Parent.ScreenFit)
 local Unlock = require(script.Parent.UnlockMoment)
 local Report = require(script.Parent.Report)
+local Care = require(script.Parent.DeskCare)
 local FirstVisit = { atMenu = false }
 local function say(text) return require(Root.Shared.TouchWords).say(text, require(script.Parent.TouchControls).active()) end -- ("Click" is "Tap" on a phone)
 
@@ -151,6 +152,8 @@ function FirstVisit.start(playerGui)
 	local words = PaperUI.blackOutline(PaperUI.loud(PaperUI.words(note, "Words", "", 0, 0, 10, 10, WORDS)))
 	words.TextColor3, words.TextXAlignment = Color3.new(1, 1, 1), Enum.TextXAlignment.Center
 	for _, piece in { frame, arrow, note, words } do piece.AnchorPoint = Vector2.new(0.5, 0.5) end
+	-- The hand taps the button, and the plane on the first desk hops at each tap: that is what flies.
+	local hand = require(script.Parent.Hand).new(gui, 5)
 
 	-- Each step's words measured at 1080p, once (they never change).
 	local widths = {}
@@ -185,7 +188,7 @@ function FirstVisit.start(playerGui)
 	RunService.RenderStepped:Connect(function(dt)
 		Root:SetAttribute("FirstDesk", isNew() and player:GetAttribute("InMatch") == true or nil) -- (only the plane and its note: DeskHangar, FlightHUD, MenuController)
 		local key, target, shape = current(player)
-		local origin = gui.AbsolutePosition
+		local origin = target and gui.AbsolutePosition or Vector2.zero -- (asking makes the engine lay the screen out: only when there's need)
 		local low, high
 		if type(target) == "function" then -- (the toy mechanic: his box on the screen, straight from the camera)
 			low, high = target()
@@ -201,6 +204,8 @@ function FirstVisit.start(playerGui)
 		Root:SetAttribute("OneLitThing", lit and key or Root:GetAttribute("Bolting") and "bolt" or nil)
 		frame.Visible, arrow.Visible, note.Visible, dim.Visible, glow.Enabled = not lit, not lit, not lit, lit, lit
 		if not lit then light = 0 end
+		Care.hop = nil
+		if not gui.Enabled or lit then hand.hide() end
 		if not gui.Enabled then return end
 		local s = ScreenFit.scale(ScreenFit.NOTE)
 		local t = os.clock()
@@ -245,6 +250,8 @@ function FirstVisit.start(playerGui)
 		local toward = (middle - tip).Magnitude > 1 and (middle - tip).Unit or Vector2.zero
 		local nudge = toward * (8 * s * math.sin(t * 6))
 		arrow.Position = UDim2.fromOffset(tip.X + nudge.X, tip.Y + nudge.Y)
+		local _, _, tapped = hand.show("tap", middle + Vector2.new(0, (high.Y - low.Y) * -0.04), math.max(170 * s, 90))
+		if key == "launch" then Care.hop = tapped and tapped >= 0 and tapped < 0.42 and 2 * math.sin(tapped / 0.42 * math.pi) or 0 end
 	end)
 end
 

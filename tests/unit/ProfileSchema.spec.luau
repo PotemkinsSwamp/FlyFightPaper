@@ -214,8 +214,8 @@ function Spec.run()
 	end)
 	test("Range presets allow unowned high-level parts while match presets still reject them",function()
 		local p=fresh(); local loadout=p.rangePresets[1].loadout
-		loadout.nose="nose_5"; loadout.weapon_mounts[1]="eraser"; loadout.utility="boost_twin"
-		for _,id in ipairs({"nose_5","eraser","boost_twin"}) do
+		loadout.weapon_mounts[1]="eraser"; loadout.utility="boost_twin"
+		for _,id in ipairs({"eraser","boost_twin"}) do
 			assert(not p.ownership[id] and catalog:get(id).min_level>Economy.levelForXP(p.xpMilli))
 		end
 		assert(Schema.validate(p,catalog))
@@ -549,7 +549,7 @@ function Spec.run()
 		assert(Schema.canonical({a="b:c",d="e"})~=Schema.canonical({a="b",c="d:e"}))
 		assert(Schema.canonical({a=1,b=2})==Schema.canonical({b=2,a=1}))
 	end)
-	test("a first match's stamp: checked to the field; old saves come up to 26 without one",function()
+	test("a first match's stamp: checked to the field; old saves come up without one",function()
 		local p=fresh(); p.firstMatch={day=20000,folds=3,deaths=0,device="tablet",lessons=true}
 		assert(Schema.validate(p,catalog))
 		for _,bad in ipairs({{day=1,folds=1,deaths=1,device="toaster",lessons=true},{day=1,folds=-1,deaths=1,device="pc",lessons=true},{day=1,folds=1,deaths=1,device="pc",lessons=1},
@@ -557,7 +557,7 @@ function Spec.run()
 			local q=fresh(); q.firstMatch=bad; assert(not Schema.validate(q,catalog))
 		end
 		local old=fresh(); old.schemaVersion=25
-		local up=assert(Schema.migrate(Schema.freeze(old),catalog)); assert(up.schemaVersion==26 and up.firstMatch==nil and Schema.validate(up,catalog))
+		local up=assert(Schema.migrate(Schema.freeze(old),catalog)); assert(up.schemaVersion==Schema.VERSION and up.firstMatch==nil and Schema.validate(up,catalog))
 	end)
 	return result
 end

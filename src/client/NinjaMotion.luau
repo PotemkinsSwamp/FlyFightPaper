@@ -1,6 +1,7 @@
 -- Cosmetics from the approved Blender rig (tools/art/ninja_motion.py). The bind-pose
 -- conversion and the skinned mesh travel together in Assets.NinjaRig.
 local NinjaMotion = {}
+local InView = require(game:GetService("ReplicatedStorage"):WaitForChild("FlyFightPaper").Shared.InView)
 local worn = {}
 local SAMPLE = 1 / 24
 local HISTORY = 8 -- six frames of lag at the tips, plus interpolation on both ends
@@ -123,7 +124,8 @@ function NinjaMotion.step(now, eye, near)
 		if not (model.Parent and w.body.Parent and w.root.Parent) then
 			worn[model] = nil
 		elseif model:GetAttribute("Still") then continue
-		elseif w.preview or (w.body.Position - eye).Magnitude <= near then
+		elseif w.preview or ((w.body.Position - eye).Magnitude <= near and InView.sees(w.body.Position, 40)) then
+			w.lit = true
 			stepScarf(w, model, now)
 			local sweep = 0.34 + ((now * 24 + 7) % 44) * 0.034
 			for _, blade in w.blades do
@@ -131,8 +133,10 @@ function NinjaMotion.step(now, eye, near)
 				blade.decal.Transparency = 0
 				blade.decal.UVOffset = blade.offset + Vector2.new(0, 0.24 * distance)
 			end
-		elseif w.lastTime then
+		elseif (w.body.Position - eye).Magnitude <= near then -- out of view: the scarf starts afresh, the blades stay
 			w.lastTime, w.lastFrame = nil, nil
+		elseif w.lit then
+			w.lit, w.lastTime, w.lastFrame = nil, nil, nil
 			for _, blade in w.blades do blade.decal.Transparency = 1 end
 		end
 	end

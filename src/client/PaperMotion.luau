@@ -1,5 +1,6 @@
 -- Move the Crane's folded panels about the original paper seams.
 local Flight = require(script.Parent.FlightMotion)
+local InView = require(game:GetService("ReplicatedStorage"):WaitForChild("FlyFightPaper").Shared.InView)
 local Paper = {}
 local worn = {}
 local C,R = CFrame.new,CFrame.Angles
@@ -36,7 +37,7 @@ function Paper.step(now,eye,near)
 		if not body or model:GetAttribute("Still") then continue end
 		local dt = math.clamp(now-(w.last or now),0,.1)
 		w.last=now
-		if not w.preview and (body.Position-eye).Magnitude>near then continue end
+		if not w.preview and ((body.Position-eye).Magnitude>near or not InView.sees(body.Position,40)) then continue end
 		local frame = body.CFrame*w.base:Inverse()
 		local state = model:GetAttribute("State")
 		local s = w.drive

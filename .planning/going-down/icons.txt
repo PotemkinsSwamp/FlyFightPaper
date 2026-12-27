@@ -1,0 +1,18 @@
+Use your image generation / image editing tool only. The picture you generate is collected by hand afterwards: do NOT run shell commands, do NOT use computer-use or screen-control tools, and do NOT try any other way to save or copy files. One generated picture is the whole job.
+
+These are small game sprites for a game about paper airplanes in a classroom. The attached picture (clapping hands and a paper ball) is our approved crayon style: thick wax crayon, wobbly strong dark brown outline, scribbled filling that goes a little over the line, few bright colours. Copy that crayon look exactly. Never glossy, never 3D, never like a phone emoji. No words, no letters, no numbers, no paper cards behind the items, no drop shadows.
+
+Every item must be readable at 40 pixels: one simple bold shape, strong dark outline.
+
+Draw ONE picture, 1536x1024, fully TRANSPARENT background, eight items in a 4 x 2 grid, each alone and complete, centred in its own cell, at least 40 pixels away from its neighbours and the edges, as large as that allows.
+Top row, left to right:
+1. FAN: a round desk fan seen from the front, three fat blue blades inside a simple round cage ring, on a short stand.
+2. HEART: one plump red heart.
+3. LIGHTNING BOLT: one chunky zigzag yellow lightning bolt, nothing else.
+4. GUN: a toy blaster made of classroom things seen from the side, pointing right: a red stapler-like body with a grip and a short barrel. Clearly a toy.
+Bottom row, left to right:
+5. BRAKE: a red eight-sided stop sign shape, empty red with a white border and a white flat open palm hand in the middle. No word on it.
+6. PAPER AIRPLANE: a white classic folded paper airplane flying up to the right, two short whoosh lines behind it.
+7. DESK: a small wooden school desk seen from the front and slightly above, with a curved green arrow landing down onto its top.
+8. BURST: a bold yellow and orange comic "hit" star burst with about nine points.
+When done, say in one line that the picture is generated.

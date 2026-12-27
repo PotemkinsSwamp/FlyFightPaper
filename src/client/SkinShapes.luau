@@ -13,6 +13,8 @@
 local AssetService = game:GetService("AssetService")
 local Root = game:GetService("ReplicatedStorage"):WaitForChild("FlyFightPaper")
 local SkinFit = require(Root:WaitForChild("Shared"):WaitForChild("SkinFit"))
+local Aircraft = require(Root.Shared.Aircraft)
+local InView = require(Root.Shared.InView)
 local NinjaMotion = require(script.Parent.NinjaMotion)
 local PaperMotion = require(script.Parent.PaperMotion)
 local FittedMotion = require(script.Parent.FittedMotion)
@@ -26,6 +28,7 @@ local meshes = {} -- mesh id -> MeshPart to copy (false while loading)
 
 SkinShapes.has = SkinFit.has
 function SkinShapes.step(t, eye, near)
+	InView.look() -- (each of these rests a plane that is out of view)
 	FittedMotion.step(t, eye, near)
 	PaperMotion.step(t, eye, near)
 	NinjaMotion.step(t, eye, near)
@@ -76,7 +79,7 @@ function SkinShapes.clear(model)
 	NoobRider.clear(model)
 	local appearance = model:FindFirstChild("Appearance")
 	if not appearance then return end
-	for _, part in appearance:GetChildren() do
+	for _, part in Aircraft.pieces(appearance) do
 		if part:GetAttribute("SkinPiece") then part:Destroy()
 		elseif part:GetAttribute("SkinHidden") then
 			part.LocalTransparencyModifier = 0
@@ -154,7 +157,7 @@ function SkinShapes.wear(model, id)
 		else
 			part.Size = at[2]
 		end
-		part:SetAttribute("SkinPiece", true)
+		part:SetAttribute("SkinPiece", id) -- (whose piece it is: PaperBites)
 		local surface = look
 		if shape.floatPictures and (name=="flames" or name:match("^stone")) then surface=looks[id].Floating end
 		if surface then surface:Clone().Parent = part end
@@ -178,7 +181,7 @@ function SkinShapes.wear(model, id)
 	end
 	-- Hide what the shape covers; guns hang under the wings and the booster tucks up to the belly (SkinFit.plane): the real
 	-- part hides, a copy (with its look, PlaneLooks dresses late ones) shows at the new spot.
-	for _, part in appearance:GetChildren() do
+	for _, part in Aircraft.pieces(appearance) do
 		local slot = part:IsA("BasePart") and not part:GetAttribute("SkinPiece") and string.match(part.Name, "^(%a+)")
 		if slot == "body" or slot == "nose" or slot == "wings" or slot == "tail" then
 			part.LocalTransparencyModifier = 1

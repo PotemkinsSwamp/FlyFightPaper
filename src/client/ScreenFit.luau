@@ -242,8 +242,11 @@ function ScreenFit.matters(plane)
 	if hud and hud.Enabled then
 		for _, name in AIM do
 			local mark = hud:FindFirstChild(name)
-			local low = mark and mark.Visible and mark.AbsolutePosition - hud.AbsolutePosition
-			if low then table.insert(boxes, { low, low + mark.AbsoluteSize }) end
+			if mark and mark.Visible then -- (from its own numbers, all in points: AbsolutePosition makes the engine lay the screen out, every frame)
+				local at, size, anchor = mark.Position, mark.Size, mark.AnchorPoint
+				local low = Vector2.new(at.X.Offset - size.X.Offset * anchor.X, at.Y.Offset - size.Y.Offset * anchor.Y)
+				table.insert(boxes, { low, low + Vector2.new(size.X.Offset, size.Y.Offset) })
+			end
 		end
 	end
 	local planes, camera = workspace:FindFirstChild("Planes"), workspace.CurrentCamera

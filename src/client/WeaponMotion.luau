@@ -61,7 +61,7 @@ local function track(model)
 			-- Pivot and Axis are in the launcher's own frame (left mount); the right mount mirrors X.
 			local mirror = function(v) return Vector3.new(side * v.X, v.Y, v.Z) end
 			local pivot = vector(template:GetAttribute("Pivot"))
-			table.insert(entry.pieces, { original = part, copy = copy, role = role, slot = slot, weapon = ids[slot], side = side, rest = rest, unrest = rest:Inverse(),
+			table.insert(entry.pieces, { original = part, skin = "Skin" .. part.Name, copy = copy, role = role, slot = slot, weapon = ids[slot], side = side, rest = rest, unrest = rest:Inverse(),
 				pivot = pivot and rest.Position + mirror(pivot - template.Position) * factor,
 				axis = vector(template:GetAttribute("Axis")) and mirror(vector(template:GetAttribute("Axis")).Unit), factor = factor })
 		end
@@ -136,10 +136,12 @@ function Motion.start()
 			local shown = SHOWN[model:GetAttribute("State")] and not hidden
 			local appearance = model:FindFirstChild("Appearance")
 			local seen = InView.sees(body.Position, 40) -- (out of view: nothing is worked out and the copies are put away)
+			if not seen and entry.away then continue end
+			entry.away = not seen
 			for _, piece in ipairs(entry.pieces) do
 				-- Under a shape skin the gun is drawn moved (SkinShapes' "SkinMount1-pellet" copy) and the real piece stays
 				-- hidden: the piece moves from the moved spot, and only the moved copy shows at the desk.
-				local skin = appearance and appearance:FindFirstChild("Skin" .. piece.original.Name)
+				local skin = appearance and appearance:FindFirstChild(piece.skin)
 				if not skin and piece.original:GetAttribute("SkinHidden") then -- a Mythical's own gun stands in for this one
 					if piece.original.LocalTransparencyModifier ~= 1 then piece.original.LocalTransparencyModifier = 1 end
 					if piece.copy.LocalTransparencyModifier ~= 1 then piece.copy.LocalTransparencyModifier = 1 end

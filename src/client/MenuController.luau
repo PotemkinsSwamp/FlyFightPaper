@@ -124,7 +124,7 @@ function Menu.start()
   local kept=table.clone(settings)
   if kept.stayUpright then kept.stayUpright=nil end
   if kept.vibration then kept.vibration=nil end
-  if not kept.autoShoot then kept.autoShoot=nil end
+  if kept.autoShoot~=false then kept.autoShoot=nil end
   if not kept.legacyCamera then kept.legacyCamera=nil end
   if kept.graphics=="Auto" then kept.graphics=nil end
   kept.calmCamera=nil -- (everybody's now)
@@ -384,7 +384,7 @@ render=function()
  Root:WaitForChild("ProfileView").OnClientEvent:Connect(function(profile)
   local oldLooks,oldBoosts=state.profile and state.profile.looks,state.profile and state.profile.keptBoosts
   local previous=state.profile and state.profile.chests
-  state.profile=profile;Options.apply(profile.settings)
+  state.profile=profile;require(script.Parent.PlaneLooks).upgrades=profile.upgrades;Options.apply(profile.settings)
   missionsWaiting=MissionsScreen.waiting(profile.missions);showCount()
   -- Today's gift not opened yet (Alan 2026-12-02: it pops up on joining, as in other games): the gift page opens once a
   -- day at the main menu, with its "save your streak?" note when missed days wait.
@@ -505,6 +505,20 @@ render=function()
   if answer then Tutorial.begin("crash") end
   return true
  end
+ -- The same offer as a button beside Launch, after going down twice (QuickLaunch; Alan 2026-12-26). Leaving it alone is no answer:
+ -- they are still asked after the match.
+ local Quick=require(script.Parent.QuickLaunch)
+ Quick.course=function()
+  local p=state.profile
+  local lessons=p and p.lessons
+  return type(lessons)=="table" and not lessons.crash and not lessons.tipCrash and not state.crashAsked and p.statistics~=nil and p.statistics.matches<=3
+ end
+ Quick.startCourse=function()
+  state.crashAsked=true
+  Report.offer("crash course down","tapped")
+  action:FireServer("lessonDone","tipCrash")
+  Tutorial.begin("crash")
+ end
  -- Its chest, carried in like the welcome chest. False if none came.
  function Tutorial.onPrize()
   local kind=require(Root.Generated.Economy).crash_course.chest
@@ -530,13 +544,13 @@ render=function()
    task.wait(0.5)
   end
  end)
- Root:GetAttributeChangedSignal("CardRead"):Connect(function()
-  local p=state.profile
-  if FirstVisit.firstMatch or FirstVisit.after or not Root:GetAttribute("CardRead") or not (p and p.statistics and p.statistics.matches<=3) then return end
-  task.delay(3,function()
-   while (state.overlay or Root:GetAttribute("WinnersMoment")) and player:GetAttribute("InMatch") do task.wait(0.3) end
-   if player:GetAttribute("InMatch") and not FirstVisit.after then Menu.crash() end
-  end)
+ -- In the Hangar after a match it asks whoever hasn't answered (Alan 2026-12-26: "we'll keep it after the end of the match"): after the
+ -- first match once the gift is put away (below), after the second and third at once.
+ Root:GetAttributeChangedSignal("HangarBreak"):Connect(function()
+  if not Root:GetAttribute("HangarBreak") then return end
+  task.wait(1.2)
+  while Root:GetAttribute("HangarBreak") and state.overlay do task.wait(0.3) end
+  if Root:GetAttribute("HangarBreak") and not FirstVisit.firstMatch and not FirstVisit.after and Quick.course() then Menu.crash() end
  end)
  workspace:GetAttributeChangedSignal("DevCrashOffer"):Connect(function() task.spawn(Menu.crash,true) end)
  workspace:GetAttributeChangedSignal("DevBetaWelcome"):Connect(function() if workspace:GetAttribute("DevBetaWelcome") then BetaWelcome.show(gui.Parent,state.profile,render) end end)
@@ -545,18 +559,21 @@ render=function()
  if game:GetService("RunService"):IsStudio() then
   workspace:GetAttributeChangedSignal("DevWelcomeChest"):Connect(function() if workspace:GetAttribute("DevWelcomeChest") then task.spawn(Menu.welcome,true) end end)
  end
+ -- The first match's report card is up. Its chest waits beside Launch in the Hangar (Alan 2026-12-26: "the welcome chest and a first unlocked
+ -- weapon wait in the Hangar, after the report card, and never block Launch"), then the new gun stands on the workbench (FirstVisit.bench).
  Root:GetAttributeChangedSignal("CardRead"):Connect(function()
   if not FirstVisit.firstMatch or not Root:GetAttribute("CardRead") then return end
   FirstVisit.firstMatch,FirstVisit.after=nil,true
-  task.delay(3,function() -- (a moment to read the card)
-   if player:GetAttribute("InMatch") then Menu.welcome() end -- (the calendar waits for the next visit)
-   -- Then the unlock, once the report card has gone (RoundEnd's WinnersMoment lasts while it's up) and the gift is put away.
-   while (flying or state.overlay or Root:GetAttribute("WinnersMoment")) and player:GetAttribute("InMatch") do task.wait(0.3) end
-   -- The Crash Course is offered in the unlock card's place (Alan 2026-12-24); the new gun waits on the workbench either way.
-   if player:GetAttribute("InMatch") and not Menu.crash() then Menu.unlocked() end
+  state.giftAsked,state.gift=giftDay(),true -- (the calendar waits for the next visit)
+  task.spawn(function()
+   while Root:GetAttribute("WinnersMoment") do task.wait(0.2) end
+   while Root:GetAttribute("HangarBreak") and (state.gift or flying or state.overlay) do task.wait(0.2) end
+   if Root:GetAttribute("HangarBreak") then task.wait(0.6);Menu.crash() end -- (then the gun on the workbench)
    FirstVisit.after=nil
   end)
  end)
+ Quick.gift=function() return state.gift==true and ready() end
+ Quick.openGift=function() state.gift=nil;task.spawn(Menu.welcome) end
  -- Roblox's notification box (Alan 2026-12-07, docs/decisions/2026-12-07-reminders-box-timing-and-free-chest.md): when
  -- the player is enjoying the game: after a match's report card, 3+ finished matches and this one in the top 3 (the
  -- server's GoodMatch), or the 5th anyway; no reward (Roblox never says yes or no). Once a visit; Roblox itself shows it
@@ -626,7 +643,7 @@ render=function()
  player:GetAttributeChangedSignal("GiftInbox"):Connect(render)
  Root:GetAttributeChangedSignal("LensCovered"):Connect(render)
  render();action:FireServer("profile")
- task.spawn(function()while gui.Parent do task.wait(3);action:FireServer("profile") end end)
+ task.spawn(function()while gui.Parent do task.wait(3);action:FireServer("profile","tick") end end)
  Hangar.warmSkins(function()return state.profile end)
 end
 return Menu

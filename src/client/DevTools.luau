@@ -262,6 +262,13 @@ function DevTools.menu(initialCategory)
 				return player:GetAttribute("DevAll") == false and "Account: level " .. (player:GetAttribute("Level") or "?")
 					or "Account: everything unlocked"
 			end, function() round("devAll") end, studio = true },
+			-- What a flight earned (GoingDown), with every kind of slip and a level gained, wherever you are; nothing is paid.
+			{ "Going down (show)", function()
+				require(script.Parent.GoingDown).show({ slips = { air = { paper = 4, xp = 8 }, hit = { paper = 6, xp = 12 }, lift = { paper = 3, xp = 6 }, bolt = { paper = 2, xp = 4 }, down = { paper = 5, xp = 10 }, fold = { paper = 18.2, xp = 68 } }, xp = 320, stay = true })
+			end, studio = true, close = true },
+			{ "Going down (long flight)", function() -- twelve planes and six levels
+				require(script.Parent.GoingDown).show({ slips = { air = { paper = 24, xp = 48 }, hit = { paper = 40, xp = 80 }, bolt = { paper = 10, xp = 20 }, down = { paper = 5, xp = 10 }, fold = { paper = 330, xp = 1450, n = 12 } }, xp = 1660, stay = true })
+			end, studio = true, close = true },
 			-- The next rank's "RANK UP!" note (5, 10 ... 45, then round again); nothing saved.
 			{ "Rank up note", function() rankTurn = rankTurn % 9 + 1; Root:SetAttribute("DevLevelNote", rankTurn * 5) end, studio = true },
 			-- A save nobody has played on, straight to the desk as a first visit goes (server testAccount "new"); Studio and
@@ -359,6 +366,17 @@ function DevTools.menu(initialCategory)
 			{ "Bench: gun", function() require(script.Parent.FirstVisit).pretend("gun") end, studio = true, close = true },
 			{ "Bench: plane", function() require(script.Parent.FirstVisit).pretend("plane") end, studio = true, close = true },
 			-- The main menu's Free chest for joining the group, shown again; a tap pays a real chest and opens it as a trail.
+			-- The phone's stick, three ways (docs/decisions/2026-12-24-smoother-stick-same-flying.md): today's, then gentler small pushes. Its name says which is on.
+			{ "Stick: next feel", function()
+				local curve = ({ [1.5] = 2, [2] = 2.5, [2.5] = 1.5 })[Root:GetAttribute("DevStickCurve") or 1.5]
+				Root:SetAttribute("DevStickCurve", curve)
+				local note = require(script.Parent.PaperUI).loud(Instance.new("TextLabel"))
+				local gui = Instance.new("ScreenGui")
+				gui.DisplayOrder, gui.Parent = 50, player:WaitForChild("PlayerGui")
+				note.BackgroundTransparency, note.Size, note.Position, note.TextSize = 1, UDim2.new(1, 0, 0, 60), UDim2.fromScale(0, 0.3), 36
+				note.Text, note.Parent = ({ [1.5] = "Stick: today's", [2] = "Stick: A, softer", [2.5] = "Stick: B, softest" })[curve], gui
+				game:GetService("Debris"):AddItem(gui, 2.5)
+			end, test = true, close = true },
 			-- The Crash Course's offer card, as after a first match (CrashOffer). The course itself is on the Training board.
 			{ "Crash Course offer", function() workspace:SetAttribute("DevCrashOffer", os.clock()) end, close = true },
 			{ "Free chest (group)", function() workspace:SetAttribute("DevFreeChest", true) end, studio = true, close = true },

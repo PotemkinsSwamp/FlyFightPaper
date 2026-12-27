@@ -59,12 +59,15 @@ end
 function Service:publishHeat(p,now)
  local info=self.info[p.id];local heat,cooling,count={0,0},{false,false},{0,0};local slots={}
  for _,mount in ipairs(info.mounts) do slots[mount.slot]=mount end
+ local changed,hot=false,false
+ local function write(name,value)
+  if p.model:GetAttribute(name)~=value then p.model:SetAttribute(name,value);changed=true end
+ end
  for slot in ipairs(p.loadout.weapon_mounts) do
   local mount=slots[slot];local weapon=mount and mount.weapon
   local amount=mount and mount.heat or 0
   local untilAt=weapon and weapon.shots_before_cooldown and mount.cooling and now+amount*weapon.cooldown_seconds/weapon.shots_before_cooldown or 0
-  p.model:SetAttribute("MountHeat"..slot,amount)
-  p.model:SetAttribute("MountCoolingUntil"..slot,untilAt)
+  write("MountHeat"..slot,amount);write("MountCoolingUntil"..slot,untilAt);hot=hot or amount>0
   if weapon and weapon.shots_before_cooldown then
    local group=mount.group
    count[group]+=1;heat[group]=math.max(heat[group],amount/weapon.shots_before_cooldown);cooling[group]=cooling[group] or mount.cooling
@@ -72,9 +75,10 @@ function Service:publishHeat(p,now)
  end
  for group=1,2 do
   local name=group==1 and "Primary" or "Alternate"
-  p.model:SetAttribute(name.."Heat",heat[group]);p.model:SetAttribute(name.."Cooling",cooling[group]);p.model:SetAttribute(name.."HasHeat",count[group]>0)
+  write(name.."Heat",heat[group]);write(name.."Cooling",cooling[group]);write(name.."HasHeat",count[group]>0)
  end
- p.model:SetAttribute("HeatUpdatedAt",now)
+ -- The client cools from this time, which only matters while something is hot: a cold, unchanged plane sends nothing.
+ if changed or hot then p.model:SetAttribute("HeatUpdatedAt",now) end
 end
 -- The shooter's client draws its own shots instantly; it needs each mount's weapon and the plane's scale.
 function Service:publishMounts(p)
@@ -580,7 +584,7 @@ function Service:step(dt)
     end
    end
   end
-  if info and self.clock>=.1 then
+  if info and self.clock>=.1 and p.kind~="bot" then -- (only a player's own screen reads these)
    self:publishHeat(p,now)
    -- HUD reload pips: how ready each mount is (0 just fired, 1 ready).
    for _,m in ipairs(info.mounts) do
@@ -603,7 +607,10 @@ function Service:step(dt)
     local steered=d.Magnitude>.01 and Rules.eraserSteer(shot.direction,d.Unit,dt)
     if steered then
      shot.direction=steered
-     shot.target.model:SetAttribute("EraserIncomingUntil",now+.25);shot.target.model:SetAttribute("EraserDistance",d.Magnitude)
+     local t=shot.target
+     if now-(t.eraserToldAt or 0)>=1/15 then -- 15 times a second is enough for the warning
+      t.eraserToldAt=now;t.model:SetAttribute("EraserIncomingUntil",now+.25);t.model:SetAttribute("EraserDistance",d.Magnitude)
+     end
     else shot.target=nil end
    else
     shot.lostAt=shot.lostAt or now

@@ -224,6 +224,21 @@ function EconomyRules.levelForXP(cumulativeXPmilli, config)
 	return level, remaining, required
 end
 
+-- The way from one XP amount to another (milli), level by level, for a bar that fills once for each: { level, from, to = shares of that
+-- level's bar, up = it ends full }.
+function EconomyRules.levelSteps(fromMilli, toMilli, config)
+	local steps, at = {}, fromMilli
+	while at < toMilli do
+		local level, into, need = EconomyRules.levelForXP(at, config)
+		if not level then return steps end
+		local full = need and at + need - into or math.huge
+		local stop = math.min(toMilli, full)
+		table.insert(steps, { level = level, from = need and into / need or 1, to = need and (into + stop - at) / need or 1, up = stop == full, xp = stop - at })
+		at = stop
+	end
+	return steps
+end
+
 function EconomyRules.starterOwnership(catalog)
 	if type(catalog) ~= "table" or type(catalog.starterLoadout) ~= "function" then return failure("invalid_catalog", "starter ownership requires an actual Catalog instance") end
 	local ok, loadout = pcall(function() return catalog:starterLoadout() end)
@@ -257,6 +272,7 @@ function EconomyRules.validateEquipmentPurchase(profile, catalog, catalogID, ope
 	local level, levelError = EconomyRules.levelForXP(updated.xpMilli, config)
 	if not level then return failure("invalid_level_config", levelError and levelError.message or "profile XP cannot produce a valid level") end
 	if level < definition.min_level then return failure("level_locked", "item requires level " .. tostring(definition.min_level)) end
+	if definition.paper_price == 0 then return failure("free_item", "free gear is never bought") end
 	local priceMilli = safeMultiply(definition.paper_price, MILLI)
 	if not priceMilli then return failure("overflow", "Catalog price exceeds safe integer range") end
 	if updated.paperMilli < priceMilli then return failure("insufficient_paper", "profile Paper is below Catalog price") end

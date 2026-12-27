@@ -1,7 +1,7 @@
 # The desk's stats sheet steps away while the end-of-match vote is up (phones, then every screen)
 
 **Decided:** 2026-12-05 (Alan)  
-**Status:** built 2026-12-05, every screen (Alan widened it the same day)
+**Status:** over: there is no vote any more ([the break in your Hangar](2026-12-26-the-break-in-your-hangar.md), 2026-12-26)
 
 ## Decision
 On a phone, while the end-of-match vote cards show at the desk, the desk's stats sheet (Health, Speed, Lift, Boost)

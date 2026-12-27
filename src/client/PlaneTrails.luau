@@ -506,6 +506,12 @@ local function wakeTransparency(q, at, eye, k, fade)
 	return 1 - near * math.clamp((1 - k) / fade, 0, 1)
 end
 
+-- A piece's see-through, written in steps (the dearest write there is); clear and solid are always written.
+local function see(part, alpha)
+	local was = part.Transparency
+	if alpha ~= was and (alpha == 0 or alpha == 1 or was == 1 or math.abs(alpha - was) >= 0.04) then part.Transparency = alpha end
+end
+
 function PlaneTrails.piecePose(q, now, age, k, eye)
 	local spec = q.spec
 	if spec.flash and not (k < 0.3 or (k > 0.42 and k < 0.7)) then return FAR end
@@ -569,8 +575,8 @@ function PlaneTrails.piecePose(q, now, age, k, eye)
 		-- A ticket only rocks: turned over, its word cannot be read (Alan 2026-12-11: "you can't tell what it is").
 		turn = q.turn * CFrame.Angles(0, 0, if q.faces then 0.35 * math.sin(q.seed + age * q.spin) else q.seed + age * q.spin)
 			* CFrame.Angles(0.83 + 0.72 * math.sin(wave), 0.52 * math.cos(wave), 0)
-		q.part.Transparency = wakeTransparency(q, at, eye, k, 0.24)
-		if q.faces then for _, face in q.faces do face.Transparency = q.part.Transparency end end
+		see(q.part, wakeTransparency(q, at, eye, k, 0.24))
+		if q.faces then for _, face in q.faces do see(face, q.part.Transparency) end end
 	elseif spec.model == "coin" then
 		-- The uploaded coin is thin along Y. Tilt its face through the light
 		-- and keep the flash tied to the turning surface, even from the side.
@@ -583,9 +589,12 @@ function PlaneTrails.piecePose(q, now, age, k, eye)
 		local shine = if half.Magnitude > 0.001 then math.abs(turn.UpVector:Dot(half.Unit)) ^ 12 else 0
 		local face = math.abs(turn.UpVector:Dot(sight))
 		shine = math.max(shine, 0.86 * face ^ 14)
-		q.part.Color = q.gold:Lerp(Color3.fromRGB(255, 252, 193), shine)
-		q.part.Reflectance = 0.045 + 0.24 * shine
-		q.part.Transparency = wakeTransparency(q, at, eye, k, 0.22)
+		if shine ~= q.shine then -- (mostly 0 for many frames together)
+			q.shine = shine
+			q.part.Color = q.gold:Lerp(Color3.fromRGB(255, 252, 193), shine)
+			q.part.Reflectance = 0.045 + 0.24 * shine
+		end
+		see(q.part, wakeTransparency(q, at, eye, k, 0.22))
 		local flash = math.min(1, 1.6 * shine) * (1 - q.part.Transparency)
 		q.glint.Enabled = flash > 0.05
 		if q.glint.Enabled then
@@ -610,11 +619,11 @@ function PlaneTrails.piecePose(q, now, age, k, eye)
 	else
 		turn = q.turn or (q.lean and CFrame.Angles(0, q.start + q.spin * age, 0) * q.lean) or CFrame.fromAxisAngle(q.axis, q.start + q.spin * age)
 	end
-	if spec.paint then q.part.Transparency = wakeTransparency(q, at, eye, k, 0.25) end
+	if spec.paint then see(q.part, wakeTransparency(q, at, eye, k, 0.25)) end
 	if spec.finish and spec.vanish and q.wake then
-		q.part.Transparency = wakeTransparency(q, at, eye, k, spec.vanish) -- (a riding piece also clears as it passes the camera)
+		see(q.part, wakeTransparency(q, at, eye, k, spec.vanish)) -- (a riding piece also clears as it passes the camera)
 	elseif spec.finish and spec.vanish and k > 1 - spec.vanish then
-		q.part.Transparency = (k - 1 + spec.vanish) / spec.vanish
+		see(q.part, (k - 1 + spec.vanish) / spec.vanish)
 	end
 	return CFrame.new(at) * turn
 end

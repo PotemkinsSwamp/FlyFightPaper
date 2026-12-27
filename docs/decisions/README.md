@@ -6,10 +6,12 @@ affects. If a decision is reversed, add a new note and mark the old one "Replace
 Claude's own smaller calls waiting for Alan's review live in [STATE](../../state/STATE.md) under
 "Decisions to review". Back to [HOME](../HOME.md).
 
-- [2026-12-26 The break in your Hangar comes early: you start the next match yourself, balloons to pop meanwhile; the report card can be closed (agreed, not built)](2026-12-26-the-break-in-your-hangar.md)
-- [2026-12-26 The game must be learnable with every word covered up; the words stay for whoever reads (agreed, nothing built)](2026-12-26-learnable-with-the-words-covered.md)
-- [2026-12-26 The Crash Course is offered after a second time down, and again after the match; other languages get blank pictures with real text (agreed, not built)](2026-12-26-crash-course-offer-and-languages.md)
-- [2026-12-26 Auto-fire always on for phones and tablets; each weapon shoots when its own shots land, the lock moves when you steer it (agreed, not built)](2026-12-26-auto-fire-always-on-shoots-what-lands.md)
+- [2026-12-27 Whoever bought plane parts is paid back: Paper for Paper, tokens for Robux; bought parts are not Mint (built, not published)](2026-12-27-old-buyers-are-paid-back.md)
+- [2026-12-26 The break in your Hangar comes early: in every room you start the next match yourself; the report card can be closed (built, not published)](2026-12-26-the-break-in-your-hangar.md)
+- [2026-12-26 The game must be learnable with every word covered up; the words stay for whoever reads (being built)](2026-12-26-learnable-with-the-words-covered.md)
+- [2026-12-26 Ground toys may be simple for everybody, hints of toys in light mode; slow phones load no skins ahead during a match (built, not published)](2026-12-26-ground-toys-simple-slow-phones-load-less.md)
+- [2026-12-26 The Crash Course is offered after a second time down, and again after the match; other languages get blank pictures with real text (the button is built, languages not yet)](2026-12-26-crash-course-offer-and-languages.md)
+- [2026-12-26 Auto-fire always on for phones and tablets; each weapon shoots when its own shots land, the lock moves when you steer it (built, not published)](2026-12-26-auto-fire-always-on-shoots-what-lands.md)
 - 2026-12-25: [Every plane part free, weak at first, and upgraded (being planned)](2026-12-25-every-part-free-and-upgraded.md)
 - [2026-12-25 Bots decide by their health whether to ram (live since version 2509)](2026-12-25-bots-ram-by-their-health.md)
 - [2026-12-24 The air lines and the widening view at speed come back for everybody; shaking and tipping stay off (built, not published)](2026-12-24-the-speed-effects-come-back.md)

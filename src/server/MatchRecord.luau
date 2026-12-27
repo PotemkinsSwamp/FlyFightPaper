@@ -5,6 +5,7 @@
 -- Short keys (a row is written often):
 --   pilots[i]: who | bot (tier), level, matches (played before), rating, help (aim help at the end, 1 to 0: AimTuner), team, place, won, done (a counted match), points, paper (earned, as the report card shows it),
 --     by (points by source), folds, deaths, assists, st (seconds per plane state), quiet (flying, no fight for 15 s),
+--     ms = {frame, cpu, gpu, physics, ours (our drawing scripts)} = {middle, slowest 5%} of a frame on that device,
 --     lands, repairs, pickups, bounces (walls hit and survived in a beginner's room), again (quick launches after going down), brake (seconds), device, input, fps, low (worst second), light {off, on (frames a second flying before and after the device was found slow, this visit), long (longest frame after, ms), cpu (ms this device takes over LightMode's sum: a fast PC 0.75)}, ping, left {t, how, state, later (by way of the menu)}, test
 --   pilots[i].planes[j]: body, nose, wings, tail, guns, booster, skin, test, s (seconds flying), boost (seconds), shots,
 --     hits, dmg (each by weapon), took, folds, deaths, assists
@@ -101,6 +102,15 @@ function Record:perf(player, input, rates, now)
 			table.insert(me.still.list, { t = short((tonumber(each.at) or 0) - self.t0), ms = short(each.ms), data = short(each.data), physics = short(each.physics) })
 		end
 	end
+	-- Where the time of a frame goes on this device: {middle, slowest 5%} in ms, the last half minute's.
+	if type(rates[11]) == "table" then
+		me.ms = {}
+		for _, name in { "frame", "cpu", "gpu", "physics", "ours" } do
+			local each = rates[11][name]
+			local middle, slow = type(each) == "table" and tonumber(each[1]), type(each) == "table" and tonumber(each[2])
+			if middle and slow and middle == middle and slow == slow then me.ms[name] = { short(math.clamp(middle, 0, 9999)), short(math.clamp(slow, 0, 9999)) } end
+		end
+	end
 	me.frames = (me.frames or 0) + math.clamp(average, 0, 999)
 	me.reports = (me.reports or 0) + 1
 	me.low = math.min(me.low or 999, math.clamp(low, 0, 999))
@@ -114,14 +124,15 @@ end
 
 -- The plane a pilot flies now; a new row only when the build or the skin is a new one.
 function Record:plane(p, me)
-	if me.plane and me.loadout == p.loadout and me.skin == p.skin then return me.plane end
-	me.loadout, me.skin = p.loadout, p.skin
+	if me.plane and me.loadout == p.loadout and me.skin == p.skin and me.up == p.conditions then return me.plane end
+	me.loadout, me.skin, me.up = p.loadout, p.skin, p.conditions
 	local l, guns = p.loadout, {}
 	for _, gun in ipairs(l.weapon_mounts or {}) do if gun then table.insert(guns, gun) end end
 	table.sort(guns)
 	local row = { body = l.body, nose = l.nose, wings = l.wings, tail = l.tail, guns = guns, booster = l.utility or nil, skin = p.skin or nil,
+		up = p.player and p.conditions or nil, -- its parts' upgrades, body nose wings tail (PartUpgrades.plane); a bot's has none
 		test = p.testLoadout ~= nil or nil }
-	local key = Http:JSONEncode({ l.body, l.nose, l.wings, l.tail, guns, l.utility or "", p.skin or "", row.test or false })
+	local key = Http:JSONEncode({ l.body, l.nose, l.wings, l.tail, guns, l.utility or "", p.skin or "", row.test or false, row.up or "" })
 	local index = me.builds[key]
 	if not index then
 		table.insert(me.row.planes, row)
@@ -140,7 +151,7 @@ function Record:life(p, about, now)
 	if not me then
 		local person = p.player and visitor(p.player)
 		me = { id = p.id, index = #self.order + 1, builds = {}, from = now, repairedAt = p.repairedAt or 0, pickupUntil = p.pickupUntil or 0,
-			row = { who = person and person.who, bot = not person and (p.tier or "bot") or nil, planes = {}, st = {}, quiet = 0, lands = 0, repairs = 0, pickups = 0, bounces = 0, again = 0, brake = 0 }, bouncedAt = p.bouncedAt or 0, again = p.quickLaunches or 0 }
+			row = { who = person and person.who, bot = not person and (p.tier or "bot") or nil, planes = {}, st = {}, quiet = 0, lands = 0, repairs = 0, pickups = 0, bounces = 0, again = 0, brake = 0, refills = 0, pay = {} }, bouncedAt = p.bouncedAt or 0, again = p.quickLaunches or 0 }
 		for key, value in about or {} do me.row[key] = value end
 		me.player = person and p.player
 		table.insert(self.order, me)
@@ -217,6 +228,16 @@ function Record:fold(victim, killer, how, weapon, assists, far, facts, now)
 	if #self.folds < MOST then table.insert(self.folds, row) end
 end
 
+function Record:refill(p)
+	local me = self.pilots[p.id]
+	if me then me.row.refills += 1 end
+end
+-- Paper from FlightPay, by what it was for.
+function Record:pay(id, what, paper)
+	local me = self.pilots[id]
+	if me then add(me.row.pay, what, paper) end
+end
+
 -- Every RoundRuntime step, for each plane in the match. eraser: the chalk eraser (its cloud hides planes).
 function Record:tick(p, dt, now, eraser)
 	local me = self.pilots[p.id]
@@ -287,6 +308,7 @@ function Record:table(now, result, earnings, paid)
 	for _, me in self.order do
 		local id, row = me.id, table.clone(me.row)
 		row.st, row.quiet, row.brake, row.planes = tidy(row.st), short(row.quiet), short(row.brake), {}
+		row.pay = next(row.pay) and row.pay or nil
 		for i, plane in me.row.planes do
 			local copy = table.clone(plane)
 			copy.s, copy.boost, copy.took, copy.shots, copy.hits, copy.dmg = short(plane.s), short(plane.boost), short(plane.took), tidy(plane.shots), tidy(plane.hits), tidy(plane.dmg)
@@ -295,7 +317,7 @@ function Record:table(now, result, earnings, paid)
 		local v = me.player and visitors[me.player]
 		if v then row.device, row.input = v.device, v.input end
 		if me.reports then row.fps, row.low, row.ping = math.round(me.frames / me.reports), math.round(me.low), math.round(me.ping / me.reports) end
-		row.light, row.still = me.light, me.still
+		row.light, row.still, row.ms = me.light, me.still, me.ms
 		if typeof(me.player) == "Instance" then row.help = share(me.player:GetAttribute("EasyAim")) end
 		out.pilots[me.index] = row
 		for place, each in result and result.participants or {} do

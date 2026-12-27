@@ -6,6 +6,7 @@ local Root = game:GetService("ReplicatedStorage"):WaitForChild("FlyFightPaper")
 local Rules = require(Root.Shared.FlightRules)
 local Combat = require(Root.Generated.Gameplay).combat
 local Deaths = require(script.Parent.PlaneDeaths)
+local Glide = require(script.Parent.PlaneGlide)
 
 local AGAIN = 0.6 -- seconds: planes that stay in touch count once in this long (as the server's own rule)
 local FREEZE = 0.15 -- seconds: across a longer frame nobody saw the planes move, so only where they are now counts
@@ -39,7 +40,7 @@ function Rams.start(getPlane)
 		local team, now = mine:GetAttribute("Team") or "", os.clock()
 		for _, other in planes:GetChildren() do
 			local body = other:GetAttribute("ControllerType") == "bot" and flying(other) and other:FindFirstChild("Root")
-			if not body or (team ~= "" and other:GetAttribute("Team") == team) then seen[other] = nil; continue end
+			if not body or Glide.gliding[other] or (team ~= "" and other:GetAttribute("Team") == team) then seen[other] = nil; continue end
 			local was = dt < FREEZE and seen[other] or { root.CFrame, body.CFrame }
 			seen[other] = { root.CFrame, body.CFrame }
 			if now < (quiet[other] or 0) then continue end

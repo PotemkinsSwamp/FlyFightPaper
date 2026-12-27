@@ -29,9 +29,6 @@ Lines.sets = {
 	serviceDone = { "Service done. Your plane is ready to throw.", "All set. Ready to fly again.", "Your plane is good to go." },
 	refolding = { "Unfolding your old plane and folding the new one.", "Folding your new plane, crease by crease.", "Refolding along new lines." },
 	refoldDone = { "Your new plane is folded. Streak kept.", "New folds, same streak.", "Refold done. Your streak survived." },
-	vote = { "What's the next lesson? Vote!", "Pick the next mode.", "Vote for the next round." },
-	nextRound = { "Next lesson: {m}", "Up next: {m}", "Next round: {m}" },
-	voteSoon = { "Grading the round. Voting opens soon.", "Adding up the scores. Voting is coming.", "The teacher is marking papers. Voting soon." },
 }
 
 -- How a plane went down. Weapon kills by weapon id; crashes by what was hit (see THINGS); then the other ways.
@@ -193,12 +190,6 @@ end
 
 function Lines.pick(name, m)
 	return fill(choose(name, assert(Lines.sets[name], name)), nil, nil, nil, m)
-end
-
--- The same line for the same seed, for screens that redraw often (a fresh pick each redraw would flicker).
-function Lines.stable(name, seed, m)
-	local set = assert(Lines.sets[name], name)
-	return fill(set[math.floor(seed) % #set + 1], nil, nil, nil, m)
 end
 
 -- Whether `text` is one of a simple set's lines (to keep a line that is already showing, or play a sound).

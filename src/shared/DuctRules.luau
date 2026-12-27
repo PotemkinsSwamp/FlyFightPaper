@@ -76,6 +76,68 @@ function DuctRules.winds()
 	return WINDS
 end
 
+-- The way out for a pilot lost up there (Alan 2026-12-26): from `at`, flying along `look`, the point to fly to next on the shortest way to the
+-- nearest vent, or nil outside the ducts. Room to room along the links, never the round pipe; turning back in a duct and a fan in the
+-- way both count as extra studs.
+local BACK, BLADES = 500, 700
+local function inside(p, a, b, half) -- is p in the box round the line a-b, `half` wide on every side?
+	local low, high = a:Min(b), a:Max(b)
+	return p.X > low.X - half and p.X < high.X + half and p.Z > low.Z - half and p.Z < high.Z + half
+end
+local function fanned(a, b)
+	for _, spot in ipairs(Ducts.fans.spots) do if inside(Vector3.new(spot[1], a.Y, spot[2]), a, b, 1) then return BLADES end end
+	return 0
+end
+local ways, OUT = {}, nil -- room -> { {next room, studs} }; room -> { studs to the nearest vent, next room (nil: this is a vent) }
+local function outOf()
+	if OUT then return OUT end
+	local pipe = Ducts.pipe.link
+	for name in pairs(Ducts.rooms) do ways[name] = {} end
+	for _, link in ipairs(Ducts.links) do
+		if link[1] == pipe[1] and link[2] == pipe[2] then continue end
+		local a, b = room(link[1]), room(link[2])
+		local studs = (a - b).Magnitude + fanned(a, b)
+		table.insert(ways[link[1]], { link[2], studs })
+		table.insert(ways[link[2]], { link[1], studs })
+	end
+	OUT = {}
+	local open = {}
+	for _, vent in ipairs(Ducts.vents) do OUT[vent] = { 0 }; table.insert(open, vent) end
+	while #open > 0 do
+		local here = table.remove(open, 1)
+		for _, way in ways[here] do
+			local studs = OUT[here][1] + way[2]
+			if not OUT[way[1]] or studs < OUT[way[1]][1] - 1e-3 then OUT[way[1]] = { studs, here }; table.insert(open, way[1]) end
+		end
+	end
+	return OUT
+end
+function DuctRules.wayOut(at, look)
+	if at.Y < Ducts.floor_y - 5 or at.Y > Ducts.floor_y + Ducts.height + 20 then return nil end
+	local out = outOf()
+	for name in pairs(Ducts.rooms) do
+		local middle = room(name)
+		if inside(at, middle, middle, Ducts.room / 2) then
+			local next = out[name][2]
+			if not next then return Vector3.new(middle.X, Ducts.floor_y - 60, middle.Z), name end -- (down through the vent)
+			return middle + (room(next) - middle).Unit * (Ducts.room / 2 + 40), next
+		end
+	end
+	local best, point, to = math.huge, nil, nil
+	for _, link in ipairs(Ducts.links) do
+		local a, b = room(link[1]), room(link[2])
+		if inside(at, a, b, Ducts.width / 2) then
+			for side, name in link do
+				local goal = side == 1 and a or b
+				local away = goal - at
+				local studs = away.Magnitude + out[name][1] + (look:Dot(away) < 0 and BACK or 0) + fanned(at, goal)
+				if studs < best then best, point, to = studs, goal, name end
+			end
+		end
+	end
+	return point, to
+end
+
 -- Duct runs for veteran bots: up one vent, room to room, out another. Bots skip the ducts with fans and the round
 -- pipe. A run starts out in the room on a line through the vent along its first duct, so the climb carries the plane
 -- straight in (`approach` studs of open room needed there, inside the room's 155-stud wall margin bots keep); it

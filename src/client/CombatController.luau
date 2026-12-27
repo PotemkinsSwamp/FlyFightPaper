@@ -10,15 +10,15 @@ function Controller.start(getPlane,effects)
  local held={false,false};local seq,life,clock=0,nil,0
  local Touch=require(script.Parent.TouchControls)
  local FlightState=require(script.Parent.FlightController).state
- -- Phone auto-fire (Alan 2026-10-28, Settings): FIRE (weapon 1) shoots by itself while its ring says the shots land.
- -- The 2 weapon stays hold-to-use.
- local auto=false
+ -- Phone auto-fire (Alan 2026-10-28; on for everybody and for both weapons since 2026-12-26, docs/decisions/2026-12-26-auto-fire-always-on-shoots-what-lands.md):
+ -- each weapon shoots by itself while its own shots land, so both do where the two marks cross. The Guided Eraser has its own lock and stays a tap.
+ local auto={false,false}
  -- A burst stays "held" until its last round is out, so a quick click's later rounds still get a fresh aim
  -- (Alan 2026-11-06: tapped staples drifted off the ring; after the release they flew along a stale aim).
  local burstUntil={0,0}
  -- A menu or the scoreboard is up: a click is for it, not for the guns.
  local function menu() return Root:GetAttribute("OverlayOpen") or Root:GetAttribute("StandingsOpen") end
- local function down(which) return held[which] or which==1 and auto or os.clock()<burstUntil[which] end
+ local function down(which) return held[which] or auto[which] or os.clock()<burstUntil[which] end
  local function burst(which) local seconds=effects.burstSeconds(which);if seconds then burstUntil[which]=os.clock()+seconds end end
  local function groupFor(input)
   if input.UserInputType==Enum.UserInputType.MouseButton1 or input.KeyCode==Enum.KeyCode.ButtonR2 then return 1 end
@@ -68,8 +68,11 @@ function Controller.start(getPlane,effects)
  Run.Heartbeat:Connect(function(dt)
   clock+=dt
   effects.setRepeating(Touch.active())
-  local nowAuto=Touch.active() and Root:GetAttribute("AutoFire")~=false and FlightState.onTarget==true and not menu() and not inLesson()
-  if nowAuto~=auto then auto=nowAuto;effects.press(1,down(1));send(1) end
+  local allowed=Touch.active() and Root:GetAttribute("AutoFire")~=false and not menu() and not inLesson()
+  for which=1,2 do
+   local on=allowed and FlightState.lands[which]==true
+   if on~=auto[which] then auto[which]=on;effects.press(which,down(which));send(which) end
+  end
   -- Phones, Settings "Fast gun on FIRE" (on by default; Alan 2026-12-14): the server puts the faster gun on the big
   -- FIRE button and says so in the player attribute FastFirst, which the HUD and these triggers read.
   local fast=Touch.active() and Root:GetAttribute("FasterOnFire")~=false

@@ -20,7 +20,6 @@ local CROWD=Config.rounds.crowd
 local ServerConfig=require(Root.Generated.Server)
 local ServiceRules=require(Root.Shared.ServiceRules)
 local RewardQueue=require(script.Parent.RewardQueue)
-local VoteRings=require(script.Parent.VoteRings)
 local Course=require(Root.Shared.TrainingCourse)
 local RangeStage=require(script.Parent.RangeStage)
 local LoadLog=require(script.Parent.LoadLog)
@@ -31,6 +30,7 @@ local Playtime=require(Root.Shared.PlaytimeRules)
 local Ranks=require(Root.Shared.Ranks)
 local Rating=require(Root.Shared.PilotRating)
 local Beginner=require(Root.Shared.BeginnerRules)
+local FlightPay=require(Root.Shared.FlightPay)
 local Looks=require(Root.Shared.LooksRules)
 local BuilderModel=require(Root.Shared.BuilderModel)
 local WALL_GRACE_SECONDS=2 -- ponytail: a fixed grace; move to config/gameplay.json if it needs tuning
@@ -48,7 +48,8 @@ function Runtime.new(flight,combat,bots,profiles,commerce)
    if player then pcall(Telemetry.event,player,kind,1,"Mode - "..self.engine.round.mode,detail) end
   end})
  self.bots.match=self.engine
- self.rings=VoteRings.new(flight.room)
+ self.closed,self.ready={},{}
+ flight.onBreak=function(p) return self:breakReady(p) end
  if Run:IsStudio() then
   local status=Instance.new("BindableFunction");status.Name="MatchStatus";status.Parent=game.ServerStorage
   status.OnInvoke=function()return self.engine:snapshot(),self.engine.round and self.engine.round.lifeBounds,self.rejections,{records=flight.records,lastRound=self.lastRound,elapsed=self.engine.round and self.engine.now-self.engine.round.startedAt,fired=combat.totalFired,hits=combat.totalHits,liveShots=combat.shotCount,peakShots=combat.peakShots,refusedShots=combat.refusedShots,flightMs=flight.lastWorkMs,combatMs=combat.lastWorkMs,botMs=bots.lastWorkMs} end
@@ -185,7 +186,7 @@ function Runtime.new(flight,combat,bots,profiles,commerce)
    local current=nil;if spotOnly then current=select(2,self.engine:_zone()) end
    self.engine.devZone=value=="NEXTSPOT" and (current or self.engine.devZone or 0)%#Config.rounds.control_zones+1 or nil
    Root:SetAttribute("DevMode",value=="NEXTSPOT" and "CONTROL" or value)
-   if not spotOnly and (self.engine.phase=="ACTIVE" or self.engine.phase=="COUNTDOWN") then self.engine:_close(self.engine:_clock(),"dev_mode") end
+   if not spotOnly and (self.engine.phase=="ACTIVE") then self.engine:_close(self.engine:_clock(),"dev_mode") end
   elseif action=="endMatch" and player:GetAttribute("Dev")==true then
    -- Dev test button: end the running round now; the next mode is left as it was. Between rounds (Alan 2026-11-21: no
    -- waiting for the next one to start) `step` skips what is left of the break and ends the next round as it starts.
@@ -268,7 +269,7 @@ function Runtime.new(flight,combat,bots,profiles,commerce)
   elseif action=="practiceDone" then
    if flight.pilots[player] and flight.pilots[player].practice then self:withdraw(player) end
    -- Studio's stand-in tutorial room turns back into a normal room; a real one sends the player on to a match room.
-   if Run:IsStudio() and Root:GetAttribute("DevTutorialRoom") then Root:SetAttribute("DevTutorialRoom",false);flight.tutorialRoom=false;if self.engine.phase=="VOTE" then self.rings:show() end end
+   if Run:IsStudio() and Root:GetAttribute("DevTutorialRoom") then Root:SetAttribute("DevTutorialRoom",false);flight.tutorialRoom=false end
    if value~="menu" then self:join(player) end -- "menu": the player left the lesson for the menu, not a match
    bots:fill()
   elseif action=="lessonDone" and value=="crash" then
@@ -305,14 +306,14 @@ function Runtime.new(flight,combat,bots,profiles,commerce)
    local p=flight.pilots[player];if p and flight.onService then flight.onService(p,value) end
   elseif action=="profile" then
    -- Not in the click budget (the client refreshes every 3 s), but at most once a second per player.
-   if os.clock()-(player:GetAttribute("LastProfileAt") or -math.huge)>=1 then player:SetAttribute("LastProfileAt",os.clock());self:sendProfile(player) end
+   if os.clock()-(player:GetAttribute("LastProfileAt") or -math.huge)>=1 then player:SetAttribute("LastProfileAt",os.clock());self:sendProfile(player,value=="tick") end
   elseif action=="groupJoined" then -- the client's join prompt said yes: check and pay (at most every 10 s)
    if os.clock()-(player:GetAttribute("GroupCheckedAt") or -math.huge)>=10 then
     player:SetAttribute("GroupCheckedAt",os.clock())
     -- Studio's dev test (Dev menu > Free chest): the same check, paid again even though this save has had it
     self:checkGroup(player,3,value==true and Run:IsStudio() and player:GetAttribute("Dev")==true)
    end
-  elseif action=="vote" and type(value)=="string" then self:castVote(player,value)
+  elseif action=="cardClosed" then self:cardClosed(player)
   else self.hangar:handle(player,action,value) end
  end)
  Players.PlayerRemoving:Connect(function(player)
@@ -357,6 +358,7 @@ function Runtime.new(flight,combat,bots,profiles,commerce)
     if s and cause=="departure" then pcall(Telemetry.gear,p.player,r.mode,s.byGear,s) end
    end
    if p.identity and not p.practice then self:note("leave",p,cause=="departure" and "game" or p.kind=="human" and "menu" or "room",workspace:GetServerTimeNow()) end
+   self:payFlight(p)
    if p.kind=="human" and cause~="departure" then self.engine:withdraw(p.id) else self.engine:disconnect(p.id) end
    if p.identity and not p.practice then self:saveLeaver(p.id) end
   elseif self.engine.round then self.engine:clearRival(p.id)
@@ -367,7 +369,8 @@ function Runtime.new(flight,combat,bots,profiles,commerce)
  flight.onLaunch=function(player) self:firstMinutes(player,4) end
  combat.onDamage=function(...) self:combatDamage(...) end
  combat.onShot=function(p,weapon) self:tally(p,"shots",weapon,1);self:aimNote(p,"shot");if p.identity and self.engine.phase=="ACTIVE" then self:note("shot",p,weapon) end end
- flight.onPickup=function(p) local s=self:missionStat(p);if s then s.boosts+=1 end end
+ flight.onPickup=function(p) local s=self:missionStat(p);if s then s.boosts+=1 end;self:flightEarn(p,"bolt",1) end
+ flight.onRefill=function(p) if p.identity then self:note("refill",p);self:flightEarn(p,"lift",1) end end
  profiles.onBountyLeave=function(player) self:returnBounties(tostring(player.UserId)) end
  combat.onDeath=function(...) return self:combatDeath(...) end
  -- To the menu mid-match, then out of the game: their weapons' numbers go now (the match's end won't find them).
@@ -393,6 +396,7 @@ function Runtime:note(what,...)
  return ok and answer
 end
 function Runtime:combatDamage(attacker,victim,amount,at,weapon,soak,locked)
+ if attacker~=victim and victim.identity then self:flightEarn(attacker,"hit",amount) end
  if attacker.identity and victim.identity and self.engine.phase=="ACTIVE" then self:note("hit",attacker,victim,amount,weapon,soak,locked,workspace:GetServerTimeNow()) end
  self:combatEvent("weaponDamage",victim,{attacker=attacker.identity,amount=amount,
   posthumous=attacker.model:GetAttribute("State")=="DESTROYED",attackerDamageCount=attacker.damageCount or 0,
@@ -454,6 +458,7 @@ function Runtime:combatDeath(victim,cause,killer,assists,history,damage,total,fi
  if victim.identity and self.engine.phase=="ACTIVE" then
   local helpers={};for _,id in ipairs(assists) do table.insert(helpers,self.flight.byId[id]) end
   self:note("fold",victim,folder,NO_DEATH[cause] or how,folder and lastWeapon(killer),helpers,far,facts,workspace:GetServerTimeNow())
+  if not NO_DEATH[cause] and how~="left" then self:flightDown(victim) end
  end
  if folder and typeof(folder.player)=="Instance" then
   self:countTakedowns(folder)
@@ -527,7 +532,7 @@ function Runtime:liveMissions(player,missions)
    if not ok then return missions end
    local earned=self.earnedTotals[row.actorId]
    summary.eligible,summary.completedAt=true,os.time()
-   summary.paper=math.floor(summary.paper+(earned and earned.boostPaper or 0)) -- the end adds the final bonus, as the jar does
+   summary.paper=math.floor(summary.paper+(earned and (earned.boostPaper or 0)+(earned.flightPaper or 0) or 0)) -- the end adds the final bonus, as the jar does
    local live,finished=Missions.applyMatch(missions,summary,true)
    if not live then return missions end
    return live,finished,summary,row.key
@@ -544,7 +549,8 @@ function Runtime:bind(p)
  local present=self.engine.round.participants[p.id]
  if not present or not present.present then
   local ok,facts=self.engine:join({key=p.id,actorId=p.id,controllerType=p.kind,userId=p.player and p.player.UserId,
-   displayName=p.name,priorQualifyingMatches=prior and prior.qualification.count or 0})
+   displayName=p.name,priorQualifyingMatches=prior and prior.qualification.count or 0,
+   finishPaper=p.player and FlightPay.completion(FlightPay.share(prior and prior.statistics and prior.statistics.matches)) or nil})
   if not ok then warn("Could not join pilot: "..tostring(facts));return end
   p.team=facts.teamId
  end
@@ -1118,7 +1124,10 @@ function Runtime:stepVoice()
    task.spawn(function() if require(script.Parent.VoiceService).check(player) then pcall(Telemetry.event,player,"Voice",1,"Step - can talk") end end)
   end
   local pilot=self.flight.pilots[player]
-  local profile=self.profiles:view(player)
+  -- The kept copy of the save (renewed after every change): view() copies and checks all of it, too much for one
+  -- setting ten times a second.
+  local entry=self.profiles.entries[player]
+  local profile=entry and entry.snapshot
   people[player]={here=self.joined[player]==true and not (pilot and pilot.practice) and not self.flight.tutorialRoom,team=pilot and pilot.team,enemies=profile~=nil and profile.settings.enemyVoice~=false, -- (on unless switched off in Settings > Sound: Alan 2026-12-22, no pop-up)
    buttons=player:GetAttribute("VoiceOn")==true}
  end
@@ -1195,6 +1204,66 @@ function Runtime:friendsTag()
   if player:GetAttribute("FriendsHere")~=n then player:SetAttribute("FriendsHere",n) end
  end
 end
+-- Small pay for simple flying (shared/FlightPay). What one flight brought, points included, is kept by kind in self.flights
+-- as the save takes it, and goes to its pilot when they go down (flightDown; client GoingDown).
+local SLIPS={zone="zone",target="target",prop="target",fold_assist="hit"} -- (everything else a point is given for belongs to a takedown)
+function Runtime:flown(id,what,paper,xp,folds) -- (folds: planes taken down, each its own boom)
+ self.flights=self.flights or {};local flight=self.flights[id] or {};self.flights[id]=flight
+ local slip=flight[what] or {paper=0,xp=0};flight[what]=slip;slip.paper+=paper;slip.xp+=xp;slip.n=(slip.n or 0)+(folds or 0)
+end
+function Runtime:flightEarn(p,what,amount)
+ if not (p and p.player and p.identity and self.engine.phase=="ACTIVE" and self.flightPay) then return end
+ local pay=self.flightPay[p.id]
+ if not pay then
+  local profile=self.profiles:view(p.player)
+  if not profile then return end
+  pay=FlightPay.new(profile.statistics and profile.statistics.matches);pay.owed={};pay.serial=0;pay.sentAt=self.engine.now;self.flightPay[p.id]=pay
+ end
+ local paper=FlightPay.earn(pay,what,amount)
+ if paper<=0 then return end
+ pay.owed[what]=(pay.owed[what] or 0)+paper
+ if what~="down" then self:tell(p.id,{kind="pay",what=what,paper=paper}) end
+end
+-- All of it this match so far, at 1x.
+function Runtime:flightPaper(id)
+ local pay,paper=self.flightPay and self.flightPay[id],0
+ if pay then for _,each in pairs(pay.paid) do paper+=each end end
+ return paper
+end
+-- Into the save, all kinds at once: every few seconds, and as a flight ends. now: this moment, whatever the clock says.
+function Runtime:payFlight(p,now)
+ local pay=self.flightPay and self.flightPay[p.id];local round=self.engine.round
+ if not pay or not round or not next(pay.owed) or now==false and self.engine.now-pay.sentAt<Economy.flight_pay.send_seconds then return end
+ local owed,paper=pay.owed,0;for _,each in pairs(owed) do paper+=each end
+ pay.owed={};pay.serial+=1;pay.sentAt=self.engine.now
+ local id,totals=p.id,self.earnedTotals
+ self.friendsSeen=self.friendsSeen or {};self.friendsSeen[id]=self.friendsSeen[id] or {} -- (with friends: as for points, `earnings`)
+ local friends=self:friendsHere(round.participants,p.player.UserId,self.friendsSeen[id])
+ if friends>0 then self.friendPaper[id]=(self.friendPaper[id] or 0)+paper*friends end
+ self:reward(p.player.UserId,round.id..":flight:"..id..":"..pay.serial,{kind="finalBonus",finalPaper=paper,finalXP=paper*FlightPay.XP},nil,function(input) -- (nil: with the boost that is on now)
+  local total=totals[id] or {paper=0,xp=0,missed=0};totals[id]=total
+  total.paper+=paper*input.multipliers.paper;total.xp+=paper*FlightPay.XP*input.multipliers.xp
+  if input.multipliers.paper==1 then total.missed+=paper else total.boostPaper=(total.boostPaper or 0)+paper end
+  total.flightPaper=(total.flightPaper or 0)+paper
+  for what,each in pairs(owed) do
+   self:flown(id,what,each*input.multipliers.paper,each*FlightPay.XP*input.multipliers.xp);self:note("pay",id,what,each)
+  end
+ end)
+end
+-- Down: this flight's slips to its pilot, a moment later so that the last shots are in the save too.
+function Runtime:flightDown(p)
+ if not p.player then return end
+ if (p.flightSeconds or 0)>=Economy.flight_pay.down_after_seconds then self:flightEarn(p,"down",1) end
+ p.flightSeconds=0
+ self:payFlight(p)
+ if self.rewardQueue then self.rewardQueue:step() end
+ task.delay(.3,function()
+  local flight,profile=self.flights and self.flights[p.id],self.profiles:view(p.player)
+  if not flight or not profile or self.engine.phase~="ACTIVE" then return end
+  self.flights[p.id]=nil
+  self:tell(p.id,{kind="flight",slips=flight,xp=math.floor(profile.xpMilli/1000)})
+ end)
+end
 function Runtime:earnings()
  local r=self.engine.round;if not r then return end
  for _,p in pairs(r.participants) do
@@ -1222,6 +1291,8 @@ function Runtime:earnings()
    if friends>0 then self.friendPaper[event.actorId]=(self.friendPaper[event.actorId] or 0)+event.points*Economy.paper_per_point*friends end
    local totals=self.earnedTotals
    self:reward(event.userId,event.factId,{kind="contribution",points=event.points},event.at,function(input)
+    self:flown(event.actorId,SLIPS[event.kind] or "fold",
+     event.points*Economy.paper_per_point*input.multipliers.paper,event.points*Economy.xp_per_point*input.multipliers.xp,event.kind=="fold" and 1 or 0)
     local total=totals[event.actorId] or {paper=0,xp=0,missed=0};totals[event.actorId]=total
     total.paper+=event.points*Economy.paper_per_point*input.multipliers.paper
     -- Paper earned without 2x: the report card's "2x Paper would have given you +X" (true even if a boost ran out mid-match).
@@ -1253,6 +1324,7 @@ function Runtime:begin(mode)
  if self.onBegin then self.onBegin() end
  self.sequence=0;self.earningCursor=0;self.finished=false;self.settled=false;self.earnedTotals={};self.finalRewards={};self.settledRows={};self.missionStats={};self.leaverStats={};self.banking={};self.banked={}
  self.friendPaper={};self.friendsSeen={};self.friendCounts={};self.giftWaiting={};self.tallyCounts={}
+ self.flightPay={};self.flights={}
  self.challenges={};self.asked={};self.challengeWins={}
  self.reacts={};self.botReacts={}
  self.botAsksAt=if math.random()<CHALLENGE.bot_chance then self.engine.now+math.random(CHALLENGE.bot_from_seconds,CHALLENGE.bot_to_seconds) else nil
@@ -1262,9 +1334,9 @@ function Runtime:begin(mode)
  -- Walls stay soft for the round's first seconds, so a plane caught on one in the break can steer off it first.
  local roundId=self.engine.round.id
  task.delay(WALL_GRACE_SECONDS,function() if self.engine.round and self.engine.round.id==roundId and not self.finished then self.flight:setSafe(false) end end)
- self.flight:hold(false);self.rings:hide()
+ self.flight:hold(false)
  for _,p in pairs(self.flight.pilots) do self.flight:newRound(p);p.team=nil end -- teams are dealt again as each joins
- for _,player in ipairs(Players:GetPlayers()) do player:SetAttribute("Vote",nil);player:SetAttribute("BountySet",nil);self:rivalAttributes(player,tostring(player.UserId)) end
+ for _,player in ipairs(Players:GetPlayers()) do player:SetAttribute("BountySet",nil);self:rivalAttributes(player,tostring(player.UserId)) end
  for player in pairs(self.joined) do
   if not self.matchmaking:admit(player) then self.joined[player]=nil;player:SetAttribute("InMatch",false) end
  end
@@ -1603,8 +1675,8 @@ function Runtime:practice(player,lesson)
  player:SetAttribute("WantLesson",type(lesson)=="string" and lesson or nil) -- carried to the tutorial room
  if not self:tutorialRoom() and not self.matchmaking:routeTutorial(player) and Run:IsStudio() then
   Root:SetAttribute("DevTutorialRoom",true)
-  -- The paused match goes off the screen: its last news stayed up for good, so a vote's cards and hoops hung over the lesson (Alan 2026-12-24).
-  self.rings:hide();self.view:FireAllClients({phase="READY",mode="FFA",pilots={},serverTime=os.clock()})
+  -- The paused match goes off the screen: its last news stayed up for good, so a break's screen hung over the lesson (Alan 2026-12-24).
+  self.view:FireAllClients({phase="READY",mode="FFA",pilots={},serverTime=os.clock()})
  end
  if self:tutorialRoom() then
   -- No round here: flying, shooting and the lesson's one enemy run without a clock, a score or a roster.
@@ -1671,13 +1743,14 @@ function Runtime:withdraw(player)
  if self.engine.round and self.engine.phase=="ACTIVE" then self.engine:withdraw(tostring(player.UserId));self.bots:fill() end
 end
 -- Round end (Alan 2026-10-17, docs/decisions/2026-10-17-rounds-never-stop.md): nobody leaves the room. Scoring
--- stops, nothing can hurt anyone, and every flying plane holds still for the winners' moment; the vote lap follows.
+-- stops, nothing can hurt anyone, and every flying plane holds still for the winners' moment; the break in the Hangar follows (stepBreak).
 function Runtime:finish()
  if self.finished then return end
  self.flight:setSafe(true);self.combat.enabled=false;self.bots.enabled=false
  for _,shot in pairs(self.combat.shots) do self.combat:finish(shot) end
  assert(self.engine:sealCombatDrain(self.engine.round.id,self.engine.round.lastSequence))
  self:scoringAttributes()
+ for _,p in pairs(self.flight.pilots) do if p.player then self:payFlight(p) end end
  self.finished=true
  self.lastRound={mode=self.engine.round.mode,seconds=self.engine.round.endedAt-self.engine.round.startedAt,records=self.flight.records,shots=self.combat.totalFired-(self.startShots or 0),hits=self.combat.totalHits-(self.startHits or 0)}
  self:earnings()
@@ -1687,33 +1760,50 @@ function Runtime:finish()
   self.flight:remove(p,"round_end")
   if p.player then p.player:SetAttribute("InMatch",false) end -- practice ends with the round
  end
+ self.closed,self.ready={},{}
+ for _,player in ipairs(Players:GetPlayers()) do player:SetAttribute("BreakReady",nil) end
  self.flight:hold(true) -- each client plays the winners' cutscene (src/client/WinnersCutscene.luau)
 end
--- A vote from the 1/2/3 keys, the card, or flying through a ring. The player's attribute lights their choice.
-function Runtime:castVote(player,mode)
- if self.engine:vote(tostring(player.UserId),mode) then
-  if player:GetAttribute("Vote")~=mode then pcall(Telemetry.event,player,"ModeVote",1,"Mode - "..mode) end
-  player:SetAttribute("Vote",mode)
+-- The break in your Hangar, in every room (Alan 2026-12-26, docs/decisions/2026-12-26-the-break-in-your-hangar.md): after the winners'
+-- moment every plane stands at its own desk. Launch says "ready" (`ready`); the next match begins when every player here is, and with two or
+-- more after break_seconds anyway. One player alone is waited for. Nobody is taken out of the Hangar: whoever isn't ready stays at the
+-- desk and flies in when they like.
+-- `closed`: who put the report card away already. They go to their desk at once; when all have, the winners' moment is over.
+function Runtime:waitingFor(done)
+ local count=0
+ for player in pairs(self.joined) do if self.flight.pilots[player] and not done[player] then count+=1 end end
+ return count
+end
+function Runtime:cardClosed(player)
+ local p=self.flight.pilots[player]
+ if self.engine.phase~="RESULTS" or not self.finished or not p or p.practice then return end
+ self.closed[player]=true;self.flight:home(p)
+end
+-- Launch at the desk between two matches: true if this was a "ready" (or nothing), false if a match is on and the plane may go.
+function Runtime:breakReady(p)
+ local phase=self.engine.phase
+ if self.flight.tutorialRoom or p.practice or phase~="RESULTS" and phase~="HANGAR" then return false end
+ local player=p.player
+ if player and not self.ready[player] and (phase=="HANGAR" or self.closed[player]) then
+  self.ready[player]=true;player:SetAttribute("BreakReady",true)
+  pcall(Telemetry.event,player,"BreakLaunch",math.floor(self.engine.now-(self.engine.round.endedAt or self.engine.now)),"Players - "..self:waitingFor({}))
+ end
+ return true
+end
+function Runtime:stepBreak()
+ local engine=self.engine
+ if engine.phase=="RESULTS" then
+  if self.closed and next(self.closed) and self:waitingFor(self.closed)==0 then engine.phaseEndsAt=engine.now end
+ elseif engine.phase=="HANGAR" then
+  local here=0;for _ in pairs(self.joined) do here+=1 end
+  if self:waitingFor(self.ready)==0 then engine.phaseEndsAt=engine.now
+  elseif here<2 then engine.phaseEndsAt=math.huge
+  elseif engine.phaseEndsAt==math.huge then engine.phaseEndsAt=engine.now+Config.rounds.break_seconds end
  end
 end
--- Each step of the vote lap: whose plane flew through a ring since last step.
-function Runtime:watchRings()
- for _,p in pairs(self.flight.pilots) do
-  if p.player and p.model:GetAttribute("State")=="FLYING" then
-   local now=p.body.Position
-   local mode=p.ringFrom and self.rings:passed(p.ringFrom,now)
-   if mode then self:castVote(p.player,mode) end
-   p.ringFrom=now
-  else p.ringFrom=nil end
- end
-end
--- What happens as the round break moves on: the vote lap frees the planes and puts up the rings; the countdown
--- takes them down again.
 function Runtime:phaseChanged(phase)
  if phase=="RESULTS" then self:openCrowd() elseif self.crowd then self:closeCrowd() end
- if phase=="VOTE" then
-  self.flight:hold(false);self.bots.enabled=true;self.rings:show()
- elseif phase=="COUNTDOWN" then self.rings:hide() end
+ if phase=="HANGAR" then self.flight:allHome() end
 end
 -- Playtime chart (docs/plan/PLAYTIME-REWARDS-PLAN.md): every second in the game counts (menus, building, matches)
 -- while the player has pressed, moved or tapped something in the last 2 minutes (the client's "here" note, sent at
@@ -1792,7 +1882,7 @@ function Runtime:queueSettlement()
    -- of the match's Paper, paid with the final bonus like the friends' (a 2x boost doubles it); then a properly played
    -- match draws one more, two in the top half of the scoreboard (participants come in scoreboard order).
    local marks=profile and profile.tallyMarks or 0
-   local tally=EconomyRules.tallyBonusPaper(row.contribution*Economy.paper_per_point+ordinaryPaper,marks)
+   local tally=EconomyRules.tallyBonusPaper(row.contribution*Economy.paper_per_point+self:flightPaper(row.actorId)+ordinaryPaper,marks)
    local add=EconomyRules.tallyAdd(table.find(r.result.participants,row),#r.result.participants,row.completion==true)
    self.tallyCounts=self.tallyCounts or {};self.tallyCounts[row.key]={marks=marks,paper=tally,added=add}
    if add>0 then self:reward(row.userId,r.id..":tally:"..row.key,{kind="tally",add=add}) end
@@ -1868,7 +1958,7 @@ function Runtime:queueSettlement()
     local final=rewards[row.key]
     local boostPaper=contribution and contribution.boostPaper or 0
     local finalBoost=final and final.paper-row.finalPaper or 0
-    input.missions.paper=math.floor(basePaper+boostPaper+finalBoost)
+    input.missions.paper=math.floor(basePaper+(contribution and contribution.flightPaper or 0)+boostPaper+finalBoost)
    end)
    -- Goals kept while the match was on (sendProfile) get the report card's gold star too.
    local star=self.banked and self.banked[row.key] and Players:GetPlayerByUserId(row.userId)
@@ -1891,7 +1981,9 @@ function Runtime:queueSettlement()
  task.spawn(self.note,self,"save",workspace:GetServerTimeNow(),r.result,r.earnings,paid)
  if self.rewardQueue then self.rewardQueue:step() end
 end
-function Runtime:sendProfile(player)
+-- tick: only the client's 3-second refresh. The same save again is not sent (a phone unpacks it once for each of its 16 listeners), but
+-- once every 30 s it is: a day change on the client's own clock is answered there.
+function Runtime:sendProfile(player,tick)
  local profile=self.profiles:view(player,true)
  if profile then
   local e=self.profiles.entries[player]
@@ -1911,11 +2003,15 @@ function Runtime:sendProfile(player)
    local ok,text=pcall(function() return game:GetService("HttpService"):JSONEncode(shown) end)
    if ok then player:SetAttribute("HangarGoals",text) end
   end
-  self.profileView:FireClient(player,{paper=math.floor(profile.paperMilli/1000),xp=math.floor(profile.xpMilli/1000),ownership=profile.ownership,looks=profile.looks,chests=profile.chests,dailyGift=profile.dailyGift,
+  local sent={paper=math.floor(profile.paperMilli/1000),xp=math.floor(profile.xpMilli/1000),ownership=profile.ownership,upgrades=profile.upgrades,tokensBought=profile.tokensBought,unfolds=profile.unfolds,credit=profile.credit,looks=profile.looks,chests=profile.chests,dailyGift=profile.dailyGift,
    missions=live,chestPaperAllowed=self.profiles.service:chestPaperAllowed(e.account,player),
    presets=profile.presets,rangePresets=profile.rangePresets,settings=profile.settings,lessons=profile.lessons,unlocksSeen=profile.unlocksSeen,qualification=profile.qualification,statistics=profile.statistics,capsule=profile.capsule,boosts=boost.status=="ok" and boost.value.boosts or profile.boosts,keptBoosts=profile.keptBoosts,mock=self.profiles.mock,
    friends=profile.friends and {thanked=#profile.friends.rewarded,group=profile.friends.group} or nil,
-   kept=self.profiles.service:takeKept(e.account)}) -- missions paid by a day change, for the client's notice
+   kept=self.profiles.service:takeKept(e.account)} -- missions paid by a day change, for the client's notice
+  local ok,text=pcall(Http.JSONEncode,Http,sent)
+  if tick and ok and e.sentText==text and os.clock()-e.sentAt<30 then return end
+  e.sentText,e.sentAt=ok and text or nil,os.clock()
+  self.profileView:FireClient(player,sent)
  end
 end
 function Runtime:matchTotals(row)
@@ -1961,6 +2057,7 @@ function Runtime:step(dt)
      self.engine:observe(p.id,{state=p.model:GetAttribute("State"),protected=self.flight:protected(p,workspace:GetServerTimeNow()),eligible=true,overlay=p.overlay==true,position=p.body.Position})
      if p.player and p.model:GetAttribute("State")=="FLYING" then
       self:gearCount(p,nil,"seconds",ServerConfig.round.step_seconds)
+      p.flightSeconds=(p.flightSeconds or 0)+ServerConfig.round.step_seconds;self:flightEarn(p,"air",ServerConfig.round.step_seconds);self:payFlight(p,false)
       self:aimNote(p,"air",ServerConfig.round.step_seconds)
       for _,gun in ipairs(p.loadout.weapon_mounts) do if gun then self:tally(p,"gunSeconds",gun,ServerConfig.round.step_seconds) end end -- (two of a gun: twice the seconds)
       local direction=p.body.CFrame.LookVector
@@ -1969,15 +2066,15 @@ function Runtime:step(dt)
     end
    end
   end
+  self:stepBreak()
   if self.devEnd then -- a dev "end:" button pressed between rounds: one phase of the break a step, then the new round ends
    local phase=self.engine.phase
-   if phase=="RESULTS" or phase=="VOTE" or phase=="COUNTDOWN" then self.engine.phaseEndsAt=self.engine.now
+   if phase=="RESULTS" or phase=="HANGAR" then self.engine.phaseEndsAt=self.engine.now
    elseif phase=="ACTIVE" then self.devEnd=nil;self.engine:_close(self.engine:_clock(),"dev_end") end
   end
   self.engine:tick();self:botBounty();self:stepChallenges();self:stepReactions();self:stepCrowd();self:earnings()
   if self.engine.phase=="ENDING" then self:finish() end
   if self.engine.phase~=self.lastPhase then self.lastPhase=self.engine.phase;self:phaseChanged(self.engine.phase) end
-  if self.engine.phase=="VOTE" then self:watchRings() end
   if self.finished and not self.settled then self:queueSettlement() end
   if self.engine.phase=="READY" and self.settled and next(self.joined) then self:begin(Root:GetAttribute("DevMode") or self.engine.nextMode or "FFA") end
  end
@@ -1985,7 +2082,8 @@ function Runtime:step(dt)
  -- Every row carries its pilot's rank badge (shared/Ranks), from the flight record kept for the round.
  local function ranked(row) local record=self.flight.records and self.flight.records[row.actorId];if record then row.level,row.prestige=record.level,record.prestige end end
  local pilots={};for i,row in ipairs(snapshot.pilots or {}) do pilots[i]=table.clone(row);ranked(pilots[i]) end;snapshot.pilots=pilots -- (the engine's rows are frozen)
- if self.engine.phase=="VOTE" then self.rings:update(snapshot.voteTotals or {}) end
+ if self.engine.phase=="HANGAR" then snapshot.waiting=self:waitingFor(self.ready) end
+ if snapshot.phaseEndsAt==math.huge then snapshot.phaseEndsAt=nil end -- (one player: the break waits for them)
  snapshot.endsAt=self.engine.round and self.engine.round.endsAt;snapshot.serverTime=os.clock()
  if self.engine.round and self.engine.round.result then
   local result=table.clone(snapshot.result);result.participants={}
@@ -2004,6 +2102,15 @@ function Runtime:step(dt)
   end
   snapshot.result=result
  end
+ -- To every phone only when something on it changed, or the second a clock shows (it was ten times a second, changed or not, each
+ -- unpacked for a dozen listeners).
+ local now=snapshot.serverTime
+ snapshot.serverTime=nil
+ local ok,text=pcall(Http.JSONEncode,Http,snapshot)
+ local clock=math.ceil((snapshot.endsAt or 0)-now).." "..math.ceil((snapshot.phaseEndsAt or 0)-now)
+ if ok and text==self.viewText and clock==self.viewClock then return end
+ self.viewText,self.viewClock=ok and text or nil,clock
+ snapshot.serverTime=now
  self.view:FireAllClients(snapshot)
 end
 return Runtime

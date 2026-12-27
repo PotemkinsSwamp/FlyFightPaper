@@ -13,6 +13,9 @@
 --   able to see their trails and their skin"). Further off its drawn parts are taken out and one uploaded shape flies in its place, in
 --   the skin's main colour, wearing the outline: Roblox draws that from 1,000 studs and more even at its lowest level, a real plane to 500.
 --  Decoration further off than REST stands still (InView.reach).
+--  What was still drawn whole (counted 2026-12-26: up to 860,000 triangles, the copy only 100,000 of them): big decoration has Roblox's own
+--   simplest shape (SIMPLE), a far kid only body, hair, hat and back (KID), a far pilot's hangar no furniture (HangarWalls), planes no outline
+--   (FlightHUD: the far shape wears its side's colour), and lamps that light nothing are off.
 -- The room alone, for whoever set Roblox's graphics by hand to about the middle or lower (Alan 2026-12-23: "half of the world's not going to
 -- be rendered in"): Roblox then stops drawing what is 1,500 studs off, and the room is 2,000 across. The copy is drawn whole from anywhere.
 -- Shadows, planes and trails stay as they are. On Automatic the level can't be read, so nothing changes there.
@@ -37,6 +40,7 @@ local SETTLE, WINDOW, WINDOWS = 1, 3, 2 -- seconds after take-off left out; seco
 local WEAK, TRIES = 1.75, 15
 local NEAR, SLACK = 300, 40 -- studs from the camera; a plane that is whole stays whole this much further, so it never flickers at the edge
 local REST = 300
+local SIDE = 0.65 -- how much of its side's colour a far plane wears
 local SIGN = 300 -- a board or sign in the room is written only this near
 local BOARD = 450 -- the leaderboard: its own writing this near, the copy's far version beyond (Roblox stops drawing the real one at about 500)
 -- The builder's rule (tools/studio/light_town.lua): what the copy shows, or is too small to miss. These stay real: they move.
@@ -48,6 +52,12 @@ local DESK_NEAR = 400
 -- see outside the map ... run into a wall that you can't see"). Only the walls' rivets and creases go: most of the pieces up there.
 local CEILING = 640
 local TRIM = { Rivet = true, DuctCrease = true }
+-- Decoration the copy doesn't have, with thousands of triangles each: these stand-ins take a tenth to a quarter. A planet is five balls, one
+-- in another, four of them see-through: the ground and one of clouds are enough.
+local SIMPLE = { FloorPlant1 = true, FloorPlant2 = true, Earth = true, PlanetSkin2 = true, PlanetSkin3 = true, Globe = true, Jupiter = true }
+local SHELL = { Clouds2 = true, Atmosphere1 = true, Atmosphere2 = true }
+local KID = 600 -- a kid further off than this wears only these
+local WORN = { [Enum.AccessoryType.Hair] = true, [Enum.AccessoryType.Hat] = true, [Enum.AccessoryType.Back] = true, [Enum.AccessoryType.Unknown] = true }
 local REAL = {}
 for _, id in Config.real do REAL[tostring(id)] = true end
 
@@ -63,9 +73,12 @@ local shown = false -- the copy stands in for the room now
 local working = false
 local hidden = {} -- every piece and picture this module hid
 local signs = {} -- sign -> how far it was written before
+local simpler = {} -- the real decoration the stand-ins take the place of
 local boards = {} -- the leaderboard's own signs: BoardDetail switches them on and off, so they are only told how far to show
 local desks = {} -- { part = the copy's desk, at = where, kit = the real pieces there, away = the copy's shows }
 local footShadows
+local lamps = {} -- lamps this module put out
+local kids = {} -- a seated kid -> { at = where, away = plain now, small = the pieces it then goes without }
 local far, spare = {}, {} -- plane -> { look = its drawn parts, shadow = its hull's (HullMotion), part = the shape in its place }; shapes not in use
 local stand, folder
 
@@ -126,8 +139,9 @@ function Light.aloft(d)
 	return d.Position.Y + reach > CEILING
 end
 
-local function load(id, name, picture)
-	local part = AssetService:CreateMeshPartAsync(Content.fromUri("rbxassetid://" .. id), { CollisionFidelity = Enum.CollisionFidelity.Box, RenderFidelity = Enum.RenderFidelity.Precise })
+local function load(id, name, picture, simple)
+	local part = AssetService:CreateMeshPartAsync(Content.fromUri(if simple then id else "rbxassetid://" .. id),
+		{ CollisionFidelity = Enum.CollisionFidelity.Box, RenderFidelity = if simple then Enum.RenderFidelity.Performance else Enum.RenderFidelity.Precise })
 	part.Name, part.Anchored, part.CanCollide, part.CanTouch, part.CanQuery, part.CastShadow = name, true, false, false, false, false
 	part.Material, part.Color = Enum.Material.SmoothPlastic, Color3.new(1, 1, 1)
 	if picture then part.TextureID = "rbxassetid://" .. picture end
@@ -137,7 +151,7 @@ end
 -- The copy, loaded once, the first time it is needed. False if a piece won't come: then the real room stays.
 local function build()
 	if copy then return true end
-	local made, left, failed = {}, #Config.pieces, nil
+	local made, left, failed, plain = {}, #Config.pieces, nil, {}
 	for i, piece in Config.pieces do
 		task.spawn(function()
 			local ok, part = pcall(load, piece.mesh, piece.name, piece.picture)
@@ -165,6 +179,26 @@ local function build()
 			left -= 1
 		end)
 	end
+	for _, thing in workspace.Arena.ClassroomDecor:GetChildren() do
+		if not SIMPLE[thing.Name] then continue end
+		local own = thing:GetDescendants()
+		table.insert(own, thing)
+		for _, d in own do
+			if not d:IsA("MeshPart") or d.Transparency >= 1 or Light.covers(d) then continue end
+			if SHELL[d.Name] then table.insert(simpler, d); continue end
+			left += 1
+			task.spawn(function()
+				local ok, part = pcall(load, d.MeshId, d.Name, nil, true)
+				if ok then -- (one that won't come: the real one just stays)
+					part.Size, part.CFrame, part.Color, part.Material, part.TextureID = d.Size, d.CFrame, d.Color, d.Material, d.TextureID
+					part.Transparency, part.Reflectance = d.Transparency, d.Reflectance
+					for _, child in d:GetChildren() do if child:IsA("SurfaceAppearance") or child:IsA("Decal") then child:Clone().Parent = part end end
+					table.insert(simpler, d); table.insert(plain, part)
+				end
+				left -= 1
+			end)
+		end
+	end
 	while left > 0 do task.wait() end
 	if failed then warn("LightMode: the plain room didn't load: " .. tostring(failed)); return false end
 	ContentProvider:PreloadAsync(made)
@@ -174,6 +208,7 @@ local function build()
 		if part.Name == "board" then board = part end
 		part.Parent = copy
 	end
+	for _, part in plain do part.Parent = copy end
 	desks = tables
 	for _, desk in desks do desk.part.Parent = copy end
 	return true
@@ -184,12 +219,15 @@ local function hide(item)
 	item.LocalTransparencyModifier = 1
 	table.insert(hidden, item)
 end
+local function hideWhole(d)
+	hide(d)
+	for _, child in d:GetChildren() do if child:IsA("Decal") then hide(child) end end -- (a hidden piece's pictures still show)
+end
 local function hidePiece(d)
 	if not Light.covers(d) then return end
 	local vents = workspace.Arena:FindFirstChild("Ducts")
 	if vents and d:IsDescendantOf(vents) and Light.aloft(d) then return end
-	hide(d)
-	for _, child in d:GetChildren() do if child:IsA("Decal") then hide(child) end end -- (a hidden piece's pictures still show)
+	hideWhole(d)
 end
 local function lists() -- what the builder read, and the schoolyard: the copy has a hedge outside the windows instead
 	local arena, rug = workspace.Arena, workspace:FindFirstChild("CityRug")
@@ -207,6 +245,32 @@ local function writeBoard(eye) -- the leaderboard far off: the copy's plain vers
 	local away = shown and face ~= nil and (face.Position - eye).Magnitude > BOARD
 	if board then board.LocalTransparencyModifier = if away then 0 else 1 end
 	for _, gui in boards do gui.MaxDistance = if away then 0.01 else 0 end
+end
+
+-- A kid far off goes without the small things it wears.
+local function setKid(kid, away)
+	kid.away = away
+	for _, piece in kid.small do piece.LocalTransparencyModifier = if away then 1 else 0 end
+end
+local function wholeKids()
+	for _, kid in kids do setKid(kid, false) end
+	table.clear(kids)
+end
+local function dressKids(eye)
+	for _, model in workspace.Arena:GetChildren() do
+		if kids[model] or not model:GetAttribute("SeatedPoseLoaded") then continue end
+		local kid = { at = model:GetPivot().Position, away = false, small = {} }
+		for _, item in model:GetChildren() do
+			local handle = item:IsA("Accessory") and not WORN[item.AccessoryType] and item:FindFirstChild("Handle")
+			if handle then table.insert(kid.small, handle) end
+		end
+		kids[model] = kid
+	end
+	for model, kid in kids do
+		if model.Parent ~= workspace.Arena then kids[model] = nil; continue end
+		local away = Light.far((kid.at - eye).Magnitude, kid.away, KID)
+		if away ~= kid.away then setKid(kid, away) end
+	end
 end
 
 local function setDesk(desk, away)
@@ -249,6 +313,11 @@ local function showLight() -- the copy stands first, so nothing is ever missing
 		table.insert(nearest.kit, d)
 	end
 	for _, desk in desks do setDesk(desk, false) end -- (step picks the far ones)
+	sweep(simpler, hideWhole)
+	for _, holder in workspace.Arena:GetChildren() do
+		if holder.Name ~= "CeilingLight" and holder.Name ~= "ClassroomDecor" then continue end
+		for _, d in holder:GetDescendants() do if d:IsA("Light") and d.Enabled then d.Enabled = false; table.insert(lamps, d) end end
+	end
 	for _, list in lists() do if not sweep(list, hidePiece, wanted) then return end end
 	for _, place in { workspace.Arena, Players.LocalPlayer:FindFirstChild("PlayerGui") } do
 		if not sweep(place:GetDescendants(), sign, wanted) then return end
@@ -260,6 +329,8 @@ local function showReal() -- and the copy goes last
 	shown = false
 	if footShadows then footShadows.Parent, footShadows = workspace, nil end
 	for _, desk in desks do setDesk(desk, false) end
+	for _, lamp in lamps do lamp.Enabled = true end
+	table.clear(lamps)
 	for gui, was in signs do gui.MaxDistance = was end
 	writeBoard(Vector3.zero)
 	table.clear(signs); table.clear(boards)
@@ -277,7 +348,11 @@ local function room()
 end
 
 -- The winners' scene asks for the real room, and hands it back. standing(): the copy is still up.
-function Light.scene(up) ending = up; task.spawn(room) end
+function Light.scene(up)
+	ending = up
+	wholeKids() -- (the scene hides and moves them itself)
+	task.spawn(room)
+end
 function Light.standing() return copy ~= nil and copy.Parent ~= nil end
 
 local function colourOf(model)
@@ -291,15 +366,13 @@ function Light.whole(model)
 	if not f then return end
 	far[model] = nil
 	model:SetAttribute("Far", nil)
-	local outline = model:FindFirstChild("Outline")
-	if outline then outline.Adornee = nil end
 	f.part.Parent = nil
 	table.insert(spare, f.part)
 	f.look.Parent = model
 	if f.shadow then f.shadow.Parent = model end
 end
 
-local parts, frames = {}, {}
+local parts, frames, kidsAt = {}, {}, 0
 local function step()
 	local eye, me = workspace.CurrentCamera.CFrame.Position, tostring(Players.LocalPlayer.UserId)
 	table.clear(parts); table.clear(frames)
@@ -319,13 +392,16 @@ local function step()
 			look.Parent = nil
 			if f.shadow then f.shadow.Parent = nil end
 			model:SetAttribute("Far", true) -- (PlaneTrails: no trail)
-			f.part.Color, f.part.Parent = colourOf(model), folder
+			f.paper, f.part.Parent = colourOf(model), folder
 		end
-		local outline = model:FindFirstChild("Outline")
-		if outline and outline.Adornee ~= f.part then outline.Adornee = f.part end
+		-- (no outline here: the shape itself says whose side it is on, in the outline's colour)
+		local side = model:GetAttribute("Side") -- (FlightHUD)
+		local colour = if side then f.paper:Lerp(side, SIDE) else f.paper
+		if f.part.Color ~= colour then f.part.Color = colour end
 		table.insert(parts, f.part); table.insert(frames, body.CFrame)
 	end
 	if #parts > 0 then workspace:BulkMoveTo(parts, frames, Enum.BulkMoveMode.FireCFrameChanged) end
+	if on and not ending and os.clock() - kidsAt > 0.25 then kidsAt = os.clock(); dressKids(eye) end
 	if shown then
 		writeBoard(eye)
 		for _, desk in desks do
@@ -349,7 +425,10 @@ function Light.set(wanted)
 			if ok then stand = made else warn("LightMode: the far plane didn't load: " .. tostring(made)) end
 		end)
 	end
-	if not on then step() end -- (every plane whole again)
+	if not on then -- (every plane and kid whole again)
+		step()
+		wholeKids()
+	end
 end
 
 -- Frames a second while flying so far (nil: hardly flown) and the longest frame in ms, with light mode off or on.

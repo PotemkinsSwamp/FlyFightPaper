@@ -9,6 +9,9 @@ local AssetService = game:GetService("AssetService")
 local RunService = game:GetService("RunService")
 local Root = game:GetService("ReplicatedStorage"):WaitForChild("FlyFightPaper")
 local Cut = require(Root.Shared.PaperCut)
+local Aircraft = require(Root.Shared.Aircraft)
+local Bent = {} -- mesh id -> a bent piece (its part's condition, PlaneLooks): its centre and size, not today's
+for _, one in require(Root.Generated.PartConditions).pieces do Bent[string.format("%d", one.mesh)] = one end
 local Finished = require(script.Parent.FinishedShape)
 local Hull = require(script.Parent.HullBites)
 local HullMotion = require(script.Parent.HullMotion)
@@ -47,8 +50,9 @@ end
 local function sheet(mesh, content, name, slot)
 	while sheets[mesh] == false do task.wait() end
 	if sheets[mesh] then return sheets[mesh] end
-	local stand = template(name)
+	local stand, bent = template(name), Bent[string.match(mesh, "%d+") or ""]
 	if not stand then return nil end
+	if bent then stand = { CFrame = stand.CFrame.Rotation + Vector3.new(table.unpack(bent.centre)), Size = Vector3.new(table.unpack(bent.size)) } end
 	sheets[mesh] = false
 	local ok, got = pcall(function()
 		local source = AssetService:CreateEditableMeshAsync(content, { FixedSize = true })
@@ -56,6 +60,7 @@ local function sheet(mesh, content, name, slot)
 		local corners = source:BatchGetFaceAttributes(Enum.MeshAttribute.Vertex, faces)
 		local uvs = source:BatchGetFaceAttributes(Enum.MeshAttribute.UV, faces)
 		local normals = source:BatchGetFaceAttributes(Enum.MeshAttribute.Normal, faces)
+		local paint = bent and source:BatchGetFaceAttributes(Enum.MeshAttribute.Color, faces) -- (one grey a triangle)
 		local low, high = Vector3.one * math.huge, -Vector3.one * math.huge
 		for _, id in source:GetVertices() do
 			local p = source:GetPosition(id)
@@ -73,6 +78,7 @@ local function sheet(mesh, content, name, slot)
 					a = if slot == "tail" then spot.Z else spot.X, b = if slot == "tail" then spot.Y else spot.Z }
 			end
 			triangle.steep = Cut.steep(stood[1], stood[2], stood[3], if slot == "tail" then Vector3.xAxis else Vector3.yAxis)
+			if paint then triangle.shade = math.round(source:GetColor(paint[i][1]).R * 50) / 50 end
 			triangles[i] = triangle
 		end
 		source:Destroy()
@@ -175,6 +181,15 @@ local function shape(triangles, box, back)
 	local ids = mesh:BatchAdd(Enum.MeshAttribute.Face, faces)
 	mesh:BatchSetFaceAttributes(ids, faceUv)
 	mesh:BatchSetFaceAttributes(ids, faceNormal)
+	if triangles[1] and triangles[1].shade then -- (its front only: the white inside and the box's specks stay plain)
+		local greys, paint = {}, {}
+		for k in faces do
+			local shade = triangles[k] and triangles[k].shade or 1
+			greys[shade] = greys[shade] or mesh:AddColor(Color3.new(shade, shade, shade), 1)
+			paint[k] = { greys[shade], greys[shade], greys[shade] }
+		end
+		mesh:BatchSetFaceAttributes(ids, paint)
+	end
 	local part = Finished(mesh)
 	part.CanCollide, part.CanTouch, part.CanQuery, part.Massless = false, false, false, true
 	return part, middle
@@ -266,10 +281,17 @@ local function drop(part, piece, bite, velocity)
 		spin = Vector3.new(math.random() - 0.5, math.random() - 0.5, math.random() - 0.5) * 9 })
 end
 
--- The big skin over a plane's paper, if it wears one (its own pieces are "Skin-<name>"; the paper hides).
+-- The big skin over a plane's paper, if it wears one and all its pieces are on (its own pieces are "Skin-<name>"; the paper hides). Not while
+-- they still go on, or the last skin's are still there: what is read then is kept for that skin, and it would never tear again.
 local function hullOf(plane, look)
 	local id = plane:GetAttribute("Skin")
-	return id and Shapes[id] and look:FindFirstChildWhichIsA("MeshPart") and (look:FindFirstChild("Skin-body") or look:FindFirstChild("Skin-whole")) and id or nil
+	if not (id and Shapes[id]) then return nil end
+	for name in Shapes[id].pieces do
+		if not Hull.tears(id, name) then continue end
+		local part = look:FindFirstChild("Skin-" .. name)
+		if not part or part:GetAttribute("SkinPiece") ~= id then return nil end
+	end
+	return id
 end
 -- The part's place in the plane when it can tear: its slot, its piece's name.
 local function placeOf(state, part)
@@ -303,7 +325,7 @@ local function ready(state)
 	if state.order then return end
 	if state.skin then
 		local parts, wholes = {}, {} -- (read from the whole copies: a skin that moves bends its own mesh meanwhile, or loses it as the plane goes)
-		for _, part in state.look:GetChildren() do
+		for _, part in Aircraft.pieces(state.look) do
 			local slot, name = placeOf(state, part)
 			local piece = slot and pieceOf(state, part, slot, name)
 			if piece then parts[name], wholes[name] = part, piece.whole end
@@ -374,7 +396,7 @@ end
 
 -- The plane with its first `count` bites out of it. At once when they were made ahead. `fall`: the new ones flutter off.
 local function show(state, count, fall)
-	for _, part in state.look:GetChildren() do
+	for _, part in Aircraft.pieces(state.look) do
 		local slot, name = placeOf(state, part)
 		local piece = slot and pieceOf(state, part, slot, name)
 		if not (piece and piece.got) then continue end
@@ -386,9 +408,9 @@ local function show(state, count, fall)
 		end
 		local torn, upTo
 		if key then torn, upTo = cut(piece.got, bites, key, part:GetAttribute("Region") == "sticker", from) end -- (a sticker shows the wing's own rim)
-		if part.Parent ~= state.look or key and not torn then continue end
+		if not part:IsDescendantOf(state.look) or key and not torn then continue end
 		put(state, part, piece, torn, slot == "hull")
-		if part.Parent ~= state.look then continue end
+		if not part:IsDescendantOf(state.look) then continue end
 		piece.key, piece.cut = key, upTo
 		if fall and part:GetAttribute("Region") ~= "sticker" and part.Transparency < 1 then
 			for i = state.shown + 1, math.min(count, #state.order) do
@@ -400,7 +422,7 @@ local function show(state, count, fall)
 end
 -- The same, made but not worn: the next bite.
 local function ahead(state, count)
-	for _, part in state.look:GetChildren() do
+	for _, part in Aircraft.pieces(state.look) do
 		local slot, name = placeOf(state, part)
 		local piece = slot and pieceOf(state, part, slot, name)
 		if not (piece and piece.got) or not hits(piece.got, slot, state.order[count]) then continue end

@@ -339,7 +339,7 @@ return JSONTypes.map({
                 [2] = 314,
                 [3] = 0,
             }),
-            ["mesh"] = 70391701336337,
+            ["mesh"] = 78728700798397,
             ["name"] = "Town",
             ["size"] = JSONTypes.array({
                 [1] = 2040.01,
@@ -354,7 +354,7 @@ return JSONTypes.map({
                 [2] = 314,
                 [3] = 0,
             }),
-            ["mesh"] = 139926236182065,
+            ["mesh"] = 78137586012428,
             ["name"] = "Town",
             ["size"] = JSONTypes.array({
                 [1] = 2040.01,
@@ -369,7 +369,7 @@ return JSONTypes.map({
                 [2] = 314,
                 [3] = 0,
             }),
-            ["mesh"] = 97399064712718,
+            ["mesh"] = 99447637883972,
             ["name"] = "Town",
             ["size"] = JSONTypes.array({
                 [1] = 2040.01,
@@ -384,7 +384,7 @@ return JSONTypes.map({
                 [2] = 314,
                 [3] = 0,
             }),
-            ["mesh"] = 106231257790585,
+            ["mesh"] = 102506359333035,
             ["name"] = "Town",
             ["size"] = JSONTypes.array({
                 [1] = 2040.01,
@@ -399,7 +399,7 @@ return JSONTypes.map({
                 [2] = 314,
                 [3] = 0,
             }),
-            ["mesh"] = 97348644264828,
+            ["mesh"] = 138717217984256,
             ["name"] = "Town",
             ["size"] = JSONTypes.array({
                 [1] = 2040.01,
@@ -414,7 +414,7 @@ return JSONTypes.map({
                 [2] = 314,
                 [3] = 0,
             }),
-            ["mesh"] = 136893358330259,
+            ["mesh"] = 92258427141856,
             ["name"] = "Town",
             ["size"] = JSONTypes.array({
                 [1] = 2040.01,
@@ -425,26 +425,26 @@ return JSONTypes.map({
         }),
         [7] = JSONTypes.map({
             ["at"] = JSONTypes.array({
-                [1] = 0,
-                [2] = 314,
-                [3] = 0,
-            }),
-            ["mesh"] = 77828070234686,
-            ["name"] = "Town",
-            ["size"] = JSONTypes.array({
-                [1] = 2040.01,
-                [2] = 652.01,
-                [3] = 2040,
-            }),
-            ["turn"] = 0,
-        }),
-        [8] = JSONTypes.map({
-            ["at"] = JSONTypes.array({
                 [1] = 425,
                 [2] = 314,
                 [3] = 645,
             }),
-            ["mesh"] = 103963816089222,
+            ["mesh"] = 84012211962666,
+            ["name"] = "Room",
+            ["size"] = JSONTypes.array({
+                [1] = 2044.01,
+                [2] = 652.01,
+                [3] = 2044,
+            }),
+            ["turn"] = 45,
+        }),
+        [8] = JSONTypes.map({
+            ["at"] = JSONTypes.array({
+                [1] = -425,
+                [2] = 314,
+                [3] = 645,
+            }),
+            ["mesh"] = 134107408147094,
             ["name"] = "Room",
             ["size"] = JSONTypes.array({
                 [1] = 2044.01,
@@ -455,11 +455,11 @@ return JSONTypes.map({
         }),
         [9] = JSONTypes.map({
             ["at"] = JSONTypes.array({
-                [1] = -425,
+                [1] = 425,
                 [2] = 314,
-                [3] = 645,
+                [3] = -645,
             }),
-            ["mesh"] = 97215083988306,
+            ["mesh"] = 116060209000107,
             ["name"] = "Room",
             ["size"] = JSONTypes.array({
                 [1] = 2044.01,
@@ -470,11 +470,11 @@ return JSONTypes.map({
         }),
         [10] = JSONTypes.map({
             ["at"] = JSONTypes.array({
-                [1] = 425,
+                [1] = -425,
                 [2] = 314,
                 [3] = -645,
             }),
-            ["mesh"] = 121365608747672,
+            ["mesh"] = 85907992785858,
             ["name"] = "Room",
             ["size"] = JSONTypes.array({
                 [1] = 2044.01,
@@ -485,11 +485,11 @@ return JSONTypes.map({
         }),
         [11] = JSONTypes.map({
             ["at"] = JSONTypes.array({
-                [1] = -425,
+                [1] = 520,
                 [2] = 314,
-                [3] = -645,
+                [3] = 0,
             }),
-            ["mesh"] = 132308556988003,
+            ["mesh"] = 133366732684435,
             ["name"] = "Room",
             ["size"] = JSONTypes.array({
                 [1] = 2044.01,
@@ -500,11 +500,11 @@ return JSONTypes.map({
         }),
         [12] = JSONTypes.map({
             ["at"] = JSONTypes.array({
-                [1] = 520,
+                [1] = -520,
                 [2] = 314,
                 [3] = 0,
             }),
-            ["mesh"] = 140488289970085,
+            ["mesh"] = 122437144508157,
             ["name"] = "Room",
             ["size"] = JSONTypes.array({
                 [1] = 2044.01,
@@ -514,21 +514,6 @@ return JSONTypes.map({
             ["turn"] = 45,
         }),
         [13] = JSONTypes.map({
-            ["at"] = JSONTypes.array({
-                [1] = -520,
-                [2] = 314,
-                [3] = 0,
-            }),
-            ["mesh"] = 73544315324241,
-            ["name"] = "Room",
-            ["size"] = JSONTypes.array({
-                [1] = 2044.01,
-                [2] = 652.01,
-                [3] = 2044,
-            }),
-            ["turn"] = 45,
-        }),
-        [14] = JSONTypes.map({
             ["at"] = JSONTypes.array({
                 [1] = 0,
                 [2] = 314,
@@ -544,7 +529,7 @@ return JSONTypes.map({
             }),
             ["turn"] = 0,
         }),
-        [15] = JSONTypes.map({
+        [14] = JSONTypes.map({
             ["at"] = JSONTypes.array({
                 [1] = 425,
                 [2] = 314,
@@ -560,7 +545,7 @@ return JSONTypes.map({
             }),
             ["turn"] = 45,
         }),
-        [16] = JSONTypes.map({
+        [15] = JSONTypes.map({
             ["at"] = JSONTypes.array({
                 [1] = -425,
                 [2] = 314,
@@ -576,7 +561,7 @@ return JSONTypes.map({
             }),
             ["turn"] = 45,
         }),
-        [17] = JSONTypes.map({
+        [16] = JSONTypes.map({
             ["at"] = JSONTypes.array({
                 [1] = 425,
                 [2] = 314,
@@ -592,7 +577,7 @@ return JSONTypes.map({
             }),
             ["turn"] = 45,
         }),
-        [18] = JSONTypes.map({
+        [17] = JSONTypes.map({
             ["at"] = JSONTypes.array({
                 [1] = -425,
                 [2] = 314,
@@ -608,7 +593,7 @@ return JSONTypes.map({
             }),
             ["turn"] = 45,
         }),
-        [19] = JSONTypes.map({
+        [18] = JSONTypes.map({
             ["at"] = JSONTypes.array({
                 [1] = 520,
                 [2] = 314,
@@ -624,7 +609,7 @@ return JSONTypes.map({
             }),
             ["turn"] = 45,
         }),
-        [20] = JSONTypes.map({
+        [19] = JSONTypes.map({
             ["at"] = JSONTypes.array({
                 [1] = 0,
                 [2] = 314,

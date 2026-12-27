@@ -1,7 +1,7 @@
 -- The unlock moment (docs/plan/UNLOCK-PLAN.md, Alan 2026-11-11). Leveling up in a match drops a small board from the top with what you
--- unlocked (MatchNotices.unlock, Alan 2026-12-23), or the small taped note with confetti when it gave nothing or a new rank. A new free
+-- got (MatchNotices.unlock, Alan 2026-12-23: or, with nothing new, the taped note with what comes next), and the small taped note with confetti at a new rank. A new free
 -- weapon can be put on the next time you are down (Unlock.prize: the hangar's workbench, FirstVisit.bench). Opening the Menu with unlocks waiting plays the backpack: drag its zipper (right
--- to left), the things you unlocked pop out, each turning in 3D with Put it on / See it and Later. What's been opened
+-- to left), the things you unlocked pop out, each turning in 3D with Use it / Put it on / See it and Later. What's been opened
 -- is saved (profile.unlocksSeen, schema 8), so unopened unlocks pile up until the Menu is opened.
 local Players = game:GetService("Players")
 local TweenService = game:GetService("TweenService")
@@ -15,8 +15,11 @@ local Economy = require(Root.Shared.EconomyRules)
 local Ranks = require(Root.Shared.Ranks)
 local Catalog = require(Root.Shared.Catalog).new(require(Root.Generated.Catalog), require(Root.Generated.Gameplay))
 local Aircraft = require(Root.Shared.Aircraft)
+local Upgrades = require(Root.Shared.PartUpgrades)
 local PaperUI = require(script.Parent.PaperUI)
+local PlaneLooks = require(script.Parent.PlaneLooks)
 local MatchNotices = require(script.Parent.MatchNotices)
+local TokenBadge = require(script.Parent.TokenBadge)
 local ScreenFit = require(script.Parent.ScreenFit)
 local Audio = require(script.Parent.Audio)
 local Unlock = {}
@@ -72,7 +75,8 @@ function Unlock.nextWeapon()
 	return nil
 end
 
--- Everything unlocked above level `from` up to `to`: free things first (the presets too), then by level and price.
+-- Everything unlocked above level `from` up to `to`: the upgrade tokens those levels bring, a condition they open (Crisp, Mint), then free things (the
+-- presets too), then by level and price. From 0 it is the whole list, without these (the shop, the fold cam).
 function Unlock.items(from, to)
 	local list = {}
 	local function add(part, kind)
@@ -90,6 +94,21 @@ function Unlock.items(from, to)
 		if (a.part.paper_price or 0) ~= (b.part.paper_price or 0) then return (a.part.paper_price or 0) < (b.part.paper_price or 0) end
 		return a.part.name < b.part.name
 	end)
+	local at = from > 0 and from or math.huge
+	while true do
+		local words, level, opens = Upgrades.nextAt(at)
+		if not level or level > to then break end
+		if opens then
+			table.insert(list, 1, { kind = "wings", free = true, conditions = "00" .. opens .. "0", part = { id = "wings_0", min_level = level, name = words,
+				description = string.format("Any %s part can now be made %s.", Upgrades.CONDITIONS[opens], Upgrades.CONDITIONS[opens + 1]) } })
+		end
+		at = level
+	end
+	local n = from > 0 and Upgrades.earned(to) - Upgrades.earned(from) or 0
+	if n > 0 then
+		table.insert(list, 1, { kind = "token", free = true, part = { id = "token", min_level = to, name = n == 1 and "1 Upgrade Token" or n .. " Upgrade Tokens",
+			description = "Takes any part to its next condition." } })
+	end
 	return list
 end
 
@@ -97,6 +116,15 @@ end
 local arrived = {} -- parts whose 3D picture has been fetched once this visit
 local KEEP = { body = "body", nose = "nose", wings = "wings", tail = "tail", weapons = "Mount1", boost = "Booster" }
 local function view(parent, item, x, y, w, h)
+	if item.kind == "token" then -- its badge, clear of the arrows and dots under it
+		local holder = PaperUI.image(parent, "Item", "", x, y, w, h)
+		local round = Instance.new("Frame")
+		round.BackgroundTransparency, round.AnchorPoint, round.Position, round.Size = 1, Vector2.new(0.5, 0.5), UDim2.fromScale(0.5, 0.45), UDim2.fromScale(0.8, 0.8)
+		Instance.new("UIAspectRatioConstraint", round)
+		round.Parent = holder
+		TokenBadge.fill(round)
+		return holder, function() end, Vector3.one
+	end
 	-- A weapon is a drawn picture, not its Blender model (Alan 2026-12-04: the models "look stupid" here). Same box, a
 	-- turn that does nothing, a stand-in size.
 	local drawn = item.kind == "weapons" and Assets.weapons[item.part.id]
@@ -126,6 +154,8 @@ local function view(parent, item, x, y, w, h)
 		else loadout[item.kind] = item.part.id end
 	end
 	Aircraft.build(model, loadout, Catalog, true)
+	PlaneLooks.fold(model, loadout)
+	if item.conditions then model:SetAttribute("Conditions", item.conditions); PlaneLooks.dress(model) end -- (the token card's before and after)
 	local look = model:FindFirstChild("Appearance") or model
 	local keep = KEEP[item.kind]
 	if keep then
@@ -178,12 +208,12 @@ local function view(parent, item, x, y, w, h)
 	turn(0.6)
 	-- Whole or not at all (Alan 2026-12-12: a part "being built piece by piece"): the first picture of a part stays
 	-- unseen until its shapes and paint are in (3 s at most: some pieces never report back), then fades in.
-	local key = item.kind .. item.part.id
+	local key = item.kind .. item.part.id .. model:GetAttribute("Conditions")
 	if not arrived[key] then
 		frame.ImageTransparency = 1
 		task.spawn(function()
 			local back, began = false, os.clock()
-			task.spawn(function() pcall(function() game:GetService("ContentProvider"):PreloadAsync({ look }) end); back = true end)
+			task.spawn(function() pcall(PlaneLooks.dressPreview, model); pcall(function() game:GetService("ContentProvider"):PreloadAsync({ look }) end); back = true end)
 			while not back and os.clock() - began < 3 do task.wait() end
 			arrived[key] = true
 			TweenService:Create(frame, TweenInfo.new(0.15), { ImageTransparency = 0 }):Play()
@@ -284,6 +314,23 @@ function Unlock.start(api)
 	PaperUI.onPhone(function(phone) most.MaxTextSize = phone and 40 or 32 end)
 	PaperUI.phone(you, { TextSize = 52 }); PaperUI.phone(status, { TextSize = 42 })
 
+	-- The token's card: what one does, Crumpled wings to Creased (the approved picture, 2026-12-25). Made the first time it is needed.
+	local steps = Instance.new("Frame")
+	steps.Name, steps.BackgroundTransparency, steps.Size, steps.Parent = "Steps", 1, UDim2.fromOffset(PaperUI.W, PaperUI.H), card
+	local function drawSteps()
+		if #steps:GetChildren() > 0 then return end
+		for side, one in { [-1] = { "0000", "Crumpled" }, [1] = { "0010", "Creased" } } do
+			local wings, turn = view(steps, { kind = "wings", part = { id = "wings_0" }, conditions = one[1] }, MID + side * 160 - 125, 748, 250, 104)
+			wings.ZIndex = 6
+			turn(0, -1.15, nil, 0.98)
+			local label = words(steps, one[2], one[2], MID + side * 160 - 125, 848, 250, 42, 38)
+			label.TextXAlignment = Enum.TextXAlignment.Center
+			PaperUI.phone(label, { TextSize = 42 })
+		end
+		ink(steps, { { MID - 28, 802 }, { MID + 26, 800 } }, 8, PaperUI.W, PaperUI.H)
+		ink(steps, { { MID + 8, 784 }, { MID + 28, 800 }, { MID + 8, 817 } }, 8, PaperUI.W, PaperUI.H)
+	end
+
 	-- ===== State =====
 	local items, index, level, stage = {}, 1, 1, nil -- stage: nil (closed), "zip", "pop", "card"
 	local p, dragging, lastMove, idle, offered = 0, false, 0, 0, false
@@ -346,8 +393,13 @@ function Unlock.start(api)
 			end
 		end
 		name.Text, desc.Text = item.part.name, item.part.description or ""
-		status.Text = item.free and "Now in your Hangar" or "Now available for purchase in the Hangar"
-		card.Action.Label.Text = item.free and "Put it on" or "See it"
+		local token = item.kind == "token"
+		you.Text = token and "You got" or "You unlocked"
+		if token then drawSteps() end
+		for _, thing in steps:GetChildren() do thing.Visible = token end
+		desc.Position, desc.Size = UDim2.fromOffset(desc.Position.X.Offset, token and 700 or 712), UDim2.fromOffset(560, token and 46 or 108)
+		status.Text = token and "" or item.conditions and "Open in your Hangar" or item.free and "Now in your Hangar" or "Now available for purchase in the Hangar"
+		card.Action.Label.Text = token and "Use it" or item.free and not item.conditions and "Put it on" or "See it"
 		card.Back.Visible, card.Next.Visible = #items > 1, #items > 1
 		dots:ClearAllChildren()
 		counter.Text = #items > 8 and (index .. " of " .. #items) or ""
@@ -389,7 +441,7 @@ function Unlock.start(api)
 		local shown, why = pcall(showCard) -- (a picture that can't be built must not leave the player at an open bag)
 		if not shown then warn("The backpack's card: " .. tostring(why)); close(); return end
 		card.Visible = true
-		for _, label in { you, name, desc, status, counter } do label.Visible = false end
+		for _, label in { you, name, desc, status, counter, steps } do label.Visible = false end
 		card.Action.Visible, card.Later.Visible, card.Back.Visible, card.Next.Visible, dots.Visible = false, false, false, false, false
 		mainView.Position, mainView.Size = UDim2.fromOffset(960, 700), UDim2.fromOffset(120, 70)
 		TweenService:Create(mainView, TweenInfo.new(0.9, Enum.EasingStyle.Back, Enum.EasingDirection.Out),
@@ -400,7 +452,7 @@ function Unlock.start(api)
 			stage = "card"
 			TweenService:Create(bag, TweenInfo.new(0.4, Enum.EasingStyle.Quad, Enum.EasingDirection.In),
 				{ Position = UDim2.fromOffset(BAG_X + 667 / 2, BAG_Y + 317 + 700) }):Play()
-			for _, label in { you, name, desc, status, counter } do label.Visible = true end
+			for _, label in { you, name, desc, status, counter, steps } do label.Visible = true end
 			card.Action.Visible, card.Later.Visible, card.Back.Visible, card.Next.Visible, dots.Visible = true, true, #items > 1, #items > 1, #items > 1
 		end)
 	end
@@ -462,7 +514,9 @@ function Unlock.start(api)
 	PaperUI.button(card, "Action", Assets.hangar.buttonGreen, "Put it on", MID - 268, 885, 240, 76, -1, function()
 		local item = items[index]
 		close()
-		if item then api.open(item.kind ~= "class" and item.kind or nil) end
+		if not item then return end
+		local flown = mine and mine.presets and mine.presets[player:GetAttribute("SelectedPreset") or 1]
+		api.open(item.kind == "token" and Upgrades.first((flown or { loadout = Catalog:starterLoadout() }).loadout, mine and mine.upgrades) or item.kind ~= "class" and item.kind or nil)
 	end, 42)
 	PaperUI.button(card, "Later", Art.buttonCream, "Later", MID + 28, 885, 240, 76, -1, close, 42) -- (the whole backpack, not one card: Alan 2026-12-17; the arrows go through the cards)
 
@@ -589,7 +643,8 @@ function Unlock.start(api)
 	line1.TextXAlignment, line2.TextXAlignment = Enum.TextXAlignment.Center, Enum.TextXAlignment.Center
 	PaperUI.fitWords(line1, 570); PaperUI.fitWords(line2, 570)
 	cardTop.ZIndex, cardBottom.ZIndex, noteTape.ZIndex, noteTitle.ZIndex, bits[1].ZIndex, bits[2].ZIndex = 1, 1, 2, 3, 4, 4
-	-- Every fifth level the note is a rank-up (shared/Ranks): the new badge stuck on the card's top right.
+	-- Every fifth level the note is a rank-up (shared/Ranks): the new badge stuck on the card's top right. A level with nothing new
+	-- gets the plain note: its number and what comes next.
 	local noteBadge = Ranks.badge(1, 0)
 	noteBadge.Position, noteBadge.Size, noteBadge.Rotation, noteBadge.ZIndex = UDim2.fromOffset(440, 12), UDim2.fromOffset(92, 92), 6, 4
 	noteBadge.Parent = inner
@@ -619,7 +674,7 @@ function Unlock.start(api)
 	-- Its moments in seconds (Alan 2026-11-11: see it come in, then unfold, then sit 4 s, then leave).
 	local IN, BEAT, UNFOLD, FOLD, OUT = 0.8, 0.15, 0.7, 0.4, 0.55
 	local OPEN = IN + BEAT + UNFOLD
-	local noteAt, noteHeight, popped, pieces = -math.huge, 196, true, {}
+	local noteAt, popped, pieces = -math.huge, true, {}
 
 	-- Confetti shoots up out of the note as it unfolds, then tumbles down and fades.
 	local function burst()
@@ -637,18 +692,12 @@ function Unlock.start(api)
 
 	local function levelNote(newLevel, unlocked)
 		local rankUp = Ranks.isRankUp(newLevel)
-		noteTitle.Text = rankUp and "RANK UP!" or "LEVEL " .. newLevel .. "!"
-		local any = #unlocked > 0 or rankUp
-		for _, piece in { cardTop, cardBottom, line1, line2, bits[1], bits[2], crease } do piece.Visible = any end
 		noteBadge.Visible = rankUp
-		line1.Text = #unlocked == 1 and "You unlocked something new!" or ("You unlocked " .. #unlocked .. " new things!")
-		line2.Text = #unlocked == 1 and "See it in the main menu." or "See them in the main menu."
-		if rankUp then
-			Ranks.set(noteBadge, newLevel, player:GetAttribute("Prestige"))
-			line1.Text = "Level " .. newLevel .. ": you're a " .. Ranks.name(newLevel) .. " now!"
-			line2.Text = #unlocked > 0 and "New things unlocked too: see the main menu." or "Your new badge shows by your name."
-		end
-		noteHeight, noteAt, popped = any and 196 or 110, os.clock(), false
+		noteTitle.Text = rankUp and "RANK UP!" or "LEVEL UP!"
+		if rankUp then Ranks.set(noteBadge, newLevel, player:GetAttribute("Prestige")) end
+		line1.Text = rankUp and "Level " .. newLevel .. ": you're a " .. Ranks.name(newLevel) .. " now!" or "You're level " .. newLevel .. "!"
+		line2.Text = unlocked[1] and unlocked[1].kind == "token" and "And you got an upgrade token." or require(script.Parent.LevelBar).nextLine(newLevel)
+		noteAt, popped = os.clock(), false
 		noteGui.Enabled = true
 		Audio.play("ding")
 	end
@@ -671,14 +720,13 @@ function Unlock.start(api)
 		if t > leave + FOLD + OUT then noteGui.Enabled = false; return end
 		-- 20% smaller than first built on a PC (Alan 2026-11-11); a phone keeps its size so the words stay readable.
 		local s = ScreenFit.kind() == "phone" and ScreenFit.scale(ScreenFit.NOTE) * 0.85 or math.max(0.48, ScreenFit.scale(ScreenFit.NOTE) * 0.52) -- (its small line was 9 pixels at 1366 x 768)
-		local x, y = ScreenFit.topLeft(noteGui, Vector2.new(640, noteHeight) * s)
+		local x, y = ScreenFit.topLeft(noteGui, Vector2.new(640, 196) * s)
 		local fly = t < IN and 1 - ease(t / IN, Enum.EasingStyle.Back, Enum.EasingDirection.Out)
 			or ease((t - leave - FOLD) / OUT, Enum.EasingStyle.Quad, Enum.EasingDirection.In)
 		local open = ease((t - IN - BEAT) / UNFOLD, Enum.EasingStyle.Back, Enum.EasingDirection.Out)
 			* (1 - ease((t - leave) / FOLD, Enum.EasingStyle.Quad, Enum.EasingDirection.In))
-		local folded = math.min(FOLDED, noteHeight)
 		noteScale.Scale, note.Rotation = s, TILT - 18 * fly
-		lower.Size, lower.Visible, lowerWords.Visible = UDim2.fromOffset(640, (noteHeight - folded) * open), open > 0.02, open > 0.9
+		lower.Size, lower.Visible, lowerWords.Visible = UDim2.fromOffset(640, (196 - FOLDED) * open), open > 0.02, open > 0.9
 		note.Position = UDim2.fromOffset(x - fly * (x + 640 * s + 40), y)
 		if t >= OPEN - 0.25 and not popped then popped = true; burst() end
 	end)
@@ -688,8 +736,10 @@ function Unlock.start(api)
 	local function tell(newLevel, unlocked)
 		local First = require(script.Parent.FirstVisit)
 		if First.firstMatch or First.after then return end
-		if #unlocked > 0 then MatchNotices.unlock(newLevel, unlocked[1], view) end
-		if #unlocked == 0 or Ranks.isRankUp(newLevel) then levelNote(newLevel, unlocked) end
+		local token = unlocked[1] and unlocked[1].kind == "token" and unlocked[1] or nil
+		local new, rankUp = unlocked[token and 2 or 1], Ranks.isRankUp(newLevel)
+		if new or token and not rankUp then MatchNotices.unlock(newLevel, new or token, view, token and token.part.name) end
+		if rankUp or not (new or token) then levelNote(newLevel, unlocked) end -- (it says the token too)
 	end
 	Root:WaitForChild("CombatEvents").OnClientEvent:Connect(function(events)
 		for _, event in events do

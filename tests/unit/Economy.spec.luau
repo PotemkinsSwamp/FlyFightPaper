@@ -112,6 +112,13 @@ function Spec.run()
 		lvl, rem = Rules.levelForXP(totalTo50, EconomyConfig); assert(lvl == 50 and rem == 0)
 		lvl, rem = Rules.levelForXP(totalTo50 + 1234567, EconomyConfig); assert(lvl == 50 and rem == 1234567)
 		lvl = Rules.levelForXP(totalTo50 * 100, EconomyConfig); assert(lvl == 50)
+		-- the going-down show's bar: one step for each level, the last one part way
+		local steps = Rules.levelSteps(100000, 533000, EconomyConfig)
+		assert(#steps == 3 and steps[1].level == 1 and steps[1].from == 0.5 and steps[1].to == 1 and steps[1].up)
+		assert(steps[2].level == 2 and steps[2].from == 0 and steps[2].up and steps[3].level == 3 and not steps[3].up and steps[3].to < 1)
+		assert(steps[1].xp + steps[2].xp + steps[3].xp == 433000)
+		steps = Rules.levelSteps(0, 200000, EconomyConfig); assert(#steps == 1 and steps[1].up) -- (exactly full)
+		assert(#Rules.levelSteps(5000, 5000, EconomyConfig) == 0 and #Rules.levelSteps(totalTo50, totalTo50 + 9000, EconomyConfig) == 1)
 		local tuned = table.clone(EconomyConfig)
 		tuned.xp_next_level_base, tuned.xp_next_level_step, tuned.xp_next_level_power = 100, 25, 1
 		lvl, rem = Rules.levelForXP(225000, tuned); assert(lvl == 3 and rem == 0)

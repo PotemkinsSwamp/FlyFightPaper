@@ -54,9 +54,12 @@ Made 2026-12-22 ([why](../decisions/2026-12-22-private-test-game.md)): game (uni
   Studio only.
 - **Code goes in** with `tools/studio_push.py` and that window's Studio id, then File > Publish to Roblox in that window.
 - **Different there:** its own saves (everybody starts new), no Robux products, no ads, no `balance` or `testers` config.
-- **Into the public game:** File > Publish As in the FFP Test window, pick the public game, Overwrite; then Creator
-  Dashboard > Configurations > Server management > "Restart only servers with outdated versions". Not done yet: the first
-  time, check the version number and the public game's settings before restarting servers. Each publish is Alan's go.
+- **Into the public game: copy into its own Studio window, never "Publish As" over it** (that would wipe `ServerScriptService.EarnaldoTracker`, which only the public place holds). Both windows in Edit:
+  1. New scripts first as empty ModuleScripts, then `tools/studio_push.py <public id>` with every file in `src/`; delete scripts we no longer have; compare all of them.
+  2. Everything that isn't a script: compare both places object by object (size, place, mesh, pictures, attributes). Answers over 100,000 characters are cut off without an error, so compare in parts
+     and check the last line. Swap changed meshes with `CreateMeshPartAsync` + `ApplyMesh`, then run `tools/hit_shapes.lua`.
+  3. A muted Play there as a new player through a whole match, then Alan's go, File > Publish, and Creator Dashboard > Configurations > Server management > "Restart only servers with outdated versions".
+  Last done 2026-12-27: 281 scripts, 86 plane pieces, 703 town toys and 204 hit shapes the same as FFP Test; **copied, not published.**
 
 ## Going back if a publish goes wrong
 Alan, 2026-12-22: "we do need something to revert it back to the way it was yesterday". Three ways, smallest first:
@@ -66,7 +69,8 @@ Alan, 2026-12-22: "we do need something to revert it back to the way it was yest
    the good version, then open the place in Studio, File > Publish, then restart the servers. A restore alone does not reach players
    ([Roblox's steps](https://create.roblox.com/docs/projects/version-history), read 2026-12-22). **The good version from before the
    ramming, the bots' eyes and the forgiving walls is 2414.** The save format is the same in both, so nobody loses anything.
-   Never go back past the save's number 26 ([saving](../systems/saving.md)).
+   Never go back past the save's number 26 ([saving](../systems/saving.md)). **The part upgrades raise it to 27: once they are public, version 2509 and older can't open the saves
+   of anyone who has played since. After that a fault is fixed forward, not by going back.**
 3. **The code:** the tag `live-2414` on GitHub is the code of that version.
 
 ## Claude's test copy

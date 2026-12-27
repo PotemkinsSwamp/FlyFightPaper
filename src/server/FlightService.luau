@@ -12,6 +12,7 @@ local Telemetry=require(script.Parent.Telemetry)
 local RAM_NEAR_STUDS=60 -- centre to centre; even two of the biggest planes can't touch from further away
 -- A pass between checks counts when the centres came this close in the last RAM_PASS_SECONDS (Rules.closestPass).
 local RAM_PASS_STUDS,RAM_PASS_SECONDS=2.5,.1
+local Upgrades=require(Root.Shared.PartUpgrades)
 local Landing=require(Root.Shared.ServiceRules)
 local Catalog=require(Root.Shared.Catalog)
 local Lines=require(Root.Shared.Lines)
@@ -24,6 +25,7 @@ local Loadouts=require(Root.Shared.WeaponLoadouts)
 local Aircraft=require(Root.Shared.Aircraft)
 local Looks=require(Root.Shared.LooksRules)
 local EconomyRules=require(Root.Shared.EconomyRules)
+local FlightPayConfig=require(Root.Generated.Economy).flight_pay
 local Roster=require(Root.Shared.BotRosterRules)
 local HitShapes=require(script.Parent.HitShapes)
 local SkinFit=require(Root.Shared.SkinFit)
@@ -136,6 +138,7 @@ function Service.new()
   -- a moment earlier (the fold cam's end) ate the press and the buttons stayed away for 2 s. The plane's state is the guard.
   if action=="launch" then
    if p.model:GetAttribute("State")~="DESK" then return end
+   if self.onBreak and self.onBreak(p) then return end -- (between matches Launch says "ready": RoundRuntime)
    if p.finishService then p.finishService() end -- (a repair or refold under way is done)
    if not p.serviceBusy then self:launch(p);if self.onLaunch then self.onLaunch(player) end end
    return
@@ -244,7 +247,7 @@ function Service:setSafe(on)
  self.safe=on;Root:SetAttribute("WallsSafe",on or nil)
  if not on then for _,p in pairs(self.pilots) do p.scrapeSince=nil end end
 end
--- The winners' moment: every flying plane holds still in the air until the vote lap, then flies on from there.
+-- The winners' moment: every flying plane holds still in the air, until the break takes them all to their desks (allHome).
 -- One plane that fails to freeze or fly on must not keep the rest frozen (Alan 2026-12-14, his phone: "frozen all
 -- break", then crushed as the next round began; not reproduced in Studio): the error is logged with whose plane it was.
 function Service:hold(on)
@@ -264,16 +267,22 @@ function Service:freeze(p,on)
   p.model:SetAttribute("Held",true) -- the pilot's screen keeps the aim on the nose meanwhile
  elseif not on and p.held then p.held=nil;p.model:SetAttribute("Held",nil);self:fly(p) end
 end
+-- A person's plane flies with their own upgrades (upgradesOf: Bootstrap); a bot's parts are always Crumpled.
+function Service:derive(p)
+ local upgrades=p.player and self.upgradesOf and self.upgradesOf(p.player) or nil
+ p.conditions=Upgrades.plane(p.loadout,upgrades)
+ p.stats=assert(self.catalog:deriveStats(p.loadout,upgrades))
+end
 function Service:build(p)
  -- A returning account gets a new identity even when its previous pilot was removed.
- self.lifeSerial=(self.lifeSerial or 0)+1;p.life=self.lifeSerial;p.stats=assert(self.catalog:deriveStats(p.loadout))
+ self.lifeSerial=(self.lifeSerial or 0)+1;p.life=self.lifeSerial;self:derive(p)
  local model=self.template:Clone();model.Name=p.id;model.ModelStreamingMode=Enum.ModelStreamingMode.Persistent -- every plane, everywhere
  -- Root is only the flight body; it never collides. The exact-shape Colliders below decide what the plane touches.
  local body=model:WaitForChild("Root");model.PrimaryPart=body;body.Anchored=true;body.CanCollide=false;body.CanQuery=true;body.CollisionGroup="Planes"
  body.CustomPhysicalProperties=PhysicalProperties.new(0.3,0.15,0.1)
  for key,value in pairs({OwnerId=p.player and p.player.UserId or 0,Life=p.life,State=p.quick and "FLYING" or "DESK",LiftMax=p.stats.lift,Lift=p.stats.lift,Speed=p.stats.speed,
   TurnRate=p.stats.turn,PitchRate=p.stats.pitch,YawRate=p.stats.yaw,Health=p.stats.health,MaxHealth=p.stats.health,OriginalHealth=p.stats.health,DisplayName=p.name,ControllerType=p.kind,
-  Message=Lines.pick("atDesk"),Desk=self.desks and self.desks[p.seat] and self.desks[p.seat].Name or nil,Loadout=p.loadoutName,LoadoutData=game:GetService("HttpService"):JSONEncode(p.loadout),Protected=true,Kills=self.records[p.id].kills}) do model:SetAttribute(key,value) end
+  Message=Lines.pick("atDesk"),Desk=self.desks and self.desks[p.seat] and self.desks[p.seat].Name or nil,Loadout=p.loadoutName,LoadoutData=game:GetService("HttpService"):JSONEncode(p.loadout),Conditions=p.conditions,Protected=true,Kills=self.records[p.id].kills}) do model:SetAttribute(key,value) end
  model:SetAttribute("Skin",p.skin);model:SetAttribute("Trail",p.trail)
  model:SetAttribute("LookKey",p.lookKey) -- which of your planes this is (the Pit stop sheet's "Flying" tag: two can have the same parts)
  -- A practice flight stays one through crashes: every new plane carries the mark and its desk ring.
@@ -384,12 +393,26 @@ function Service:sooner(p,again)
  p.asked,p.quick=true,again;p.respawnAt=math.max(workspace:GetServerTimeNow(),p.againFrom)
  return true
 end
--- "Equip it" on the first match's unlock card (UnlockCard): from the vote lap straight to your desk. Only between rounds, when
--- nothing can hurt anyone: never a way out of a fight.
+-- Between two matches, when nothing can hurt anyone: to your own desk from wherever the plane is (your report card was closed, or the
+-- winners' moment is over). Never a way out of a fight.
 function Service:home(p)
- if not (self.safe and p.player) or p.held or p.practice or p.pin or p.model:GetAttribute("State")~="FLYING" or not self:padAvailable("desk:"..p.seat,p.id) then return false end
- self:clearLandingQueue(p);self:clearSpit(p);self:replace(p)
+ local key="desk:"..p.seat
+ if not self.safe or p.practice or p.pin or p.model:GetAttribute("State")=="DESK" and p.padKey==key then return false end
+ if (self.padReservations[key] or p.id)~=p.id then return false end
+ if p.finishService then p.finishService() end
+ if p.padKey then self.padReservations[p.padKey]=nil;p.padKey=nil end
+ p.held=nil;self:clearLandingQueue(p);self:clearSpit(p);self:replace(p)
  return true
+end
+-- Everybody, bots too. Pads on other desks are let go first, so nobody finds their own taken. One plane that fails must not keep the
+-- rest in the air.
+function Service:allHome()
+ self.holding=nil
+ for _,p in pairs(self.pilots) do if p.padKey and p.padKey~="desk:"..p.seat then self.padReservations[p.padKey]=nil;p.padKey=nil end end
+ for _,p in pairs(self.pilots) do
+  local ok,err=pcall(self.home,self,p)
+  if not ok then warn("Going home for the break failed for "..tostring(p.id)..": "..tostring(err)) end
+ end
 end
 function Service:again(p)
  self:replace(p);p.quick=nil;self:fly(p)
@@ -487,14 +510,14 @@ end
 -- fold until a repair, as on any plane. Without it (the Range) the new plane comes whole.
 function Service:refold(p,loadout,pit)
  local old={p.stats.health,p.model:GetAttribute("MaxHealth"),p.model:GetAttribute("Health")}
- p.loadout=loadout;p.stats=assert(self.catalog:deriveStats(loadout))
+ p.loadout=loadout;self:derive(p)
  local kept=pit and Landing.carry(old[1],old[2],old[3],p.stats.health)
  if not pit and p.stats.health<old[3] then p.damageCount=(p.damageCount or 0)+1 end
  if Aircraft.build(p.model,loadout,self.catalog,false) then self:colliders(p) end -- the old crash shapes were the old build's
  -- New parts welded on can hand the plane back to the server, which then flies it straight off (Alan 2026-10-19,
  -- swapping loadouts in the Range): give it back to its pilot.
  if p.player and not p.body.Anchored then p.body:SetNetworkOwner(p.player) end
- p.model:SetAttribute("LoadoutData",game:GetService("HttpService"):JSONEncode(loadout))
+ p.model:SetAttribute("LoadoutData",game:GetService("HttpService"):JSONEncode(loadout));p.model:SetAttribute("Conditions",p.conditions)
  for key,value in pairs({Speed=p.stats.speed,TurnRate=p.stats.turn,PitchRate=p.stats.pitch,YawRate=p.stats.yaw,OriginalHealth=p.stats.health,
   MaxHealth=kept and kept.lifeMaxHealth or p.stats.health,Health=kept and kept.health or p.stats.health,LiftMax=p.stats.lift,Lift=p.stats.lift}) do p.model:SetAttribute(key,value) end
  p.orientation.MaxAngularVelocity=math.rad(p.stats.turn)*Gameplay.flight.orientation_angular_headroom
@@ -820,7 +843,12 @@ function Service:regionsFor(p,now)
  -- Moving air in the ducts (fans, the blower): faster with it, slower against it, and Lift either way, as in the
  -- room's fans (Alan 2026-12-21).
  local wind,blowing=DuctRules.wind(p.body.Position,p.body.CFrame.LookVector)
- if blowing then p.model:SetAttribute("Lift",Rules.fanLift(p.model:GetAttribute("Lift"),p.stats.lift,.1)) end
+ if blowing then
+  local had=p.model:GetAttribute("Lift");local lift=Rules.fanLift(had,p.stats.lift,.1);p.model:SetAttribute("Lift",lift)
+  local before=p.fanGain or 0;p.fanGain=before+lift-had
+  local enough=p.stats.lift*FlightPayConfig.lift_refill_share
+  if before<enough and p.fanGain>=enough and self.onRefill then self.onRefill(p) end -- (once a pass)
+ else p.fanGain=nil end
  if (wind>1.05)~=((p.wind or 1)>1.05) and wind>1.05 then p.model:SetAttribute("Message",Lines.pick("tailwind")) end
  if (wind<.95)~=((p.wind or 1)<.95) and wind<.95 then p.model:SetAttribute("Message",Lines.pick("headwind")) end
  if math.abs(wind-1)<.05 and math.abs((p.wind or 1)-1)>=.05 then p.model:SetAttribute("Message","") end
@@ -869,7 +897,9 @@ function Service:step(dt)
  for _,p in pairs(self.pilots) do
   local state=p.model:GetAttribute("State")
   p.model:SetAttribute("Protected",self:protected(p,now))
-  p.model:SetAttribute("ProtectionRemaining",p.protectionRemaining)
+  -- The desk shows whole seconds (and colours at 30, 10 and 0): a fifth of a second is fine enough to send.
+  local left,told=p.protectionRemaining,p.model:GetAttribute("ProtectionRemaining")
+  if not told or math.ceil(told*5)~=math.ceil(left*5) or left==Desk.protected_seconds_per_life then p.model:SetAttribute("ProtectionRemaining",left) end
   p.protectionRemaining,p.outOfHangar=Landing.hangarSafety(p.protectionRemaining,p.outOfHangar or 0,(state=="DESK" or state=="LANDING") and self:atDesk(p),dt,Desk.protected_seconds_per_life,Desk.protection_refill_out_seconds)
   if state=="DESTROYED" and p.drill then
    if now>=p.respawnAt then self:remove(p,"vacancy") end -- a folded practice target is gone for good

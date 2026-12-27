@@ -37,7 +37,10 @@ end
 function TownLines.start()
 	local toys = workspace:WaitForChild("Arena"):WaitForChild("CityToys")
 	local buildings = {} -- building name -> { boxes, sum of piece positions, count, shown }
+	-- Not built while graphics are Low (about 3,000 boxes nobody would see): the pieces wait here until they aren't.
+	local waiting = toys:GetChildren()
 	local function add(p)
+		if waiting then table.insert(waiting, p) return end
 		local box = TownLines.draw(p)
 		if not box then return end
 		local b = p:GetAttribute("Rebuilt")
@@ -49,9 +52,14 @@ function TownLines.start()
 		box.Visible = g.shown
 	end
 	toys.ChildAdded:Connect(add) -- pieces streaming in
-	for i, p in ipairs(toys:GetChildren()) do
-		add(p)
-		if i % 500 == 0 then task.wait() end -- spread the ~3,000 lines over a few frames
+	local began = os.clock()
+	local function build()
+		local list = waiting
+		waiting = nil
+		for i, p in ipairs(list) do
+			if p.Parent then add(p) end
+			if i % 500 == 0 then task.wait() end -- spread the ~3,000 lines over a few frames
+		end
 	end
 	-- A building a scene has faded out (WinnersCutscene; always the whole building) takes its lines with it: they stayed
 	-- as wire ghosts in the dark (2026-12-17).
@@ -63,8 +71,11 @@ function TownLines.start()
 	end
 	-- twice a second: lines on for buildings within RANGE (and not on Low graphics), off for the rest
 	while true do
+		local quality = Root:GetAttribute("Quality")
+		local on = quality ~= "Low"
+		-- (Quality is unset until the save arrives: wait for it, or 20 s, so a Low player's join doesn't build them)
+		if waiting and on and (quality or os.clock() - began > 20) then build() end
 		local cam = workspace.CurrentCamera.CFrame.Position
-		local on = Root:GetAttribute("Quality") ~= "Low"
 		for _, g in pairs(buildings) do
 			local show = on and (g.sum / g.n - cam).Magnitude < RANGE and not faded(g)
 			if show ~= g.shown then

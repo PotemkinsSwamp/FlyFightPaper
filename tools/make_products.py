@@ -104,7 +104,11 @@ def rows():
             add(key, f"2x {what} Forever", f"Earn twice the {what}, forever.", price[key], key, "pass")
         elif benefit == "starter_pack":
             s = economy["starter_pack"]
-            add(key, "Starter Pack", f"{parts[s['part']]['name']}, {s['paper']:,} Paper, {duration(s['xp_seconds'] // 60)} of 2x XP and a Paper Treasure Chest.", 99, key)
+            add(key, "Starter Pack", f"{s['tokens']} upgrade token, {s['paper']:,} Paper, {duration(s['xp_seconds'] // 60)} of 2x XP and a Paper Treasure Chest.", 99, key)
+        elif benefit == "upgrade_token":
+            add(key, "Upgrade Token", "Takes one part of your plane to its next condition, at any level. Upgrades start over when you prestige.", p["approved_robux_price"], key)
+        elif benefit == "unfold":
+            add(key, "Unfold", "Takes back every upgrade: all the Paper and tokens you used on your parts return.", p["approved_robux_price"], key)
         elif benefit == "paper_jar":
             add(key, "Paper Jar", "Break the Paper jar and keep the Paper saved inside.", price[key], key)
         elif benefit == "match_double":

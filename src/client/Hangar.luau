@@ -14,9 +14,11 @@ local ScreenFit = require(script.Parent.ScreenFit)
 local HangarStage = require(script.Parent.HangarStage)
 local Customize = require(script.Parent.HangarCustomize)
 local Parts = require(script.Parent.HangarParts)
+local QuickBuild = require(Root.Shared.QuickBuild)
 local ProfileCard = require(script.Parent.ProfileCard)
 local TornPaper = require(script.Parent.TornPaper)
 local PlaneLooks = require(script.Parent.PlaneLooks)
+local Upgrades = require(Root.Shared.PartUpgrades)
 local HangarTrailPreview = require(script.Parent.HangarTrailPreview)
 local HangarWidgets = require(script.Parent.HangarWidgets)
 local Chests = require(script.Parent.HangarChests)
@@ -120,6 +122,8 @@ function Hangar.warmSkins(getProfile)
 		gui.Parent = player.PlayerGui
 		local times, started = {}, os.clock()
 		for _, id in order do
+			-- A slow device leaves it while a match is on (Alan 2026-12-26: memory first; a skin may show a moment late in the hangar).
+			while Root:GetAttribute("LightMode") and player:GetAttribute("InMatch") do task.wait(2) end
 			local loadout = getLoadout()
 			local view = Instance.new("ViewportFrame")
 			-- About the hangar photo's size: a phone fetches a look only as sharp as it's drawn.
@@ -695,8 +699,10 @@ function Hangar.new(playerGui, api)
 	end
 
 	-- The easel's rows for a plane: the binder's stats and its weight. against: the plane to show the changes from.
-	local function statRows(loadout, against)
-		local stats, was, rows = Catalog:deriveStats(loadout), against and Catalog:deriveStats(against), {}
+	-- wasUpgrades: that plane's upgrades then (an upgrade just made); upgrades: this one's, if not yours now.
+	local function statRows(loadout, against, wasUpgrades, upgrades)
+		local stats = Catalog:deriveStats(loadout, upgrades or profile.upgrades)
+		local was, rows = against and Catalog:deriveStats(against, wasUpgrades or profile.upgrades), {}
 		local function changed(now, before)
 			local by = math.round(now) - math.round(before)
 			return by ~= 0 and by or nil
@@ -724,6 +730,21 @@ function Hangar.new(playerGui, api)
 	end
 	-- Customize as a board in the room (HangarParts, HangarStage), with your Paper, Undo and Fly laid over it.
 	local setPaper = setmetatable({}, { __mode = "k" })
+	-- The token plate moves until your first token is used, once you have flown a match (the plan: nothing new before it).
+	-- One loop for the plate, stopped with it.
+	local function beckon(plate, on)
+		if plate:GetAttribute("Beckons") == on then return end
+		plate:SetAttribute("Beckons", on)
+		if not on then return end
+		task.spawn(function()
+			local grow = plate:FindFirstChildOfClass("UIScale") or Instance.new("UIScale", plate)
+			while plate.Parent and plate:GetAttribute("Beckons") do
+				grow.Scale = 1 + 0.05 * math.max(0, math.sin(os.clock() * 4))
+				RunService.RenderStepped:Wait()
+			end
+			grow.Scale = 1
+		end)
+	end
 	local function drawBoard(builds, plane, range, classes, ownership, level)
 		local phone = PaperUI.isPhone()
 		local ctx = {
@@ -746,7 +767,9 @@ function Hangar.new(playerGui, api)
 		local stand, edge = stage.middle()
 		local flyW = range and 340 or 250
 		local flyX = math.min((stand - content.AbsolutePosition.X) / fit + 6, (edge - content.AbsolutePosition.X) / fit - flyW - 16) -- (from the sheet itself: a phone's notch had it over the <- arrow)
-		if not range then
+		local ranging = range and Root:GetAttribute("TutorialLesson") == "range" -- (the Range itself: your real upgrades work there)
+		local paperShown = not range or state.practice ~= nil or ranging
+		if paperShown then
 			local holder, new = ui.instance(content, "PaperCount", "Frame")
 			if new then
 				holder.BackgroundTransparency = 1
@@ -754,12 +777,51 @@ function Hangar.new(playerGui, api)
 				setPaper[holder] = ProfileCard.paperSquare(holder, holder.Size.X.Offset)
 			end
 			holder.Position = UDim2.fromOffset(phone and left + 40 or 352, phone and 150 or 24)
-			setPaper[holder](player:GetAttribute("Paper") or profile.paper or 0)
+			setPaper[holder](state.practice and state.practice.paper or player:GetAttribute("Paper") or profile.paper or 0)
 		end
 		local function strip(name, paper, label, x, y, w, h, turn, act, size)
 			local got = button(content, name, "", label, x, y, w, h, turn, act, size)
 			TornPaper.dress(got, paper, turn > 0 and 1 or 0)
 			return got
+		end
+		-- Your tokens beside it, and Unfold once one is used. Not on the Presets board (nothing to upgrade there), nor in a lesson (its Paper is enough).
+		local upgrading = not classes and not Root:GetAttribute("TutorialOpen")
+		local plateW = 130 * ProfileCard.PAPER_SHAPE
+		if upgrading or ranging then
+			local tokens, used, sheets = Parts.tokens(ctx)
+			local x, y = (phone and left + 40 or 352) + plateW + 44, phone and 150 or 24
+			local holder, new = ui.instance(content, "TokenCount", "TextButton")
+			if new then
+				holder.BackgroundTransparency, holder.Text, holder.AutoButtonColor = 1, "", false
+				holder.AnchorPoint, holder.Size = Vector2.new(0.5, 0.5), UDim2.fromOffset(plateW, 130)
+				setPaper[holder] = ProfileCard.paperSquare(holder, plateW, true)
+				PaperUI.onPress(holder, function() if state.ctx then Parts.toUpgrade(state.ctx) end end)
+			end
+			holder.Position = UDim2.fromOffset(x + plateW / 2, y + 65)
+			setPaper[holder](tokens)
+			beckon(holder, used == 0 and tokens > 0 and (profile.statistics and profile.statistics.matches or 0) > 0)
+			if used + sheets > 0 and not atDesk() then
+				strip("Unfold", "cream", "Unfold", x + plateW / 2 - 110, y + 142, 220, phone and 122 or 74, 2, function() Parts.unfold(ctx) end, phone and 60 or 46)
+			end
+		end
+		-- Quick build: four buttons under the turntable, between the easel and the board. A phone has one that opens them.
+		if upgrading and state.slot ~= "skin" and state.slot ~= "trail" then
+			local middle, right = (stand - content.AbsolutePosition.X) / fit, (edge - content.AbsolutePosition.X) / fit - 16
+			local half = math.min(326, right - middle)
+			local function choice(i, x, y, w, h, size)
+				local kind = QuickBuild.KINDS[i]
+				strip("Quick" .. i, "cream", kind, x, y, w, h, i % 2 == 0 and 1 or -1, function() Parts.quick(ctx, kind) end, size)
+			end
+			if not phone then
+				local w = (half * 2 - 3 * 12) / 4
+				local tag = strip("QuickTag", "tape", "Quick build", middle - 160, 796, 320, 54, -0.6, function() end, 44)
+				tag.Interactable = false
+				for i = 1, 4 do choice(i, middle - half + (i - 1) * (w + 12), 858, w, 68, 46) end
+			elseif state.quick then
+				for i = 1, 4 do choice(i, flyX - 230 + (i - 1) % 2 * 245, i < 3 and 690 or 814, 235, 112, 62) end
+			else
+				strip("QuickOpen", "cream", "Quick build", flyX - 230, 814, 480, 112, -1, function() state.quick = true; render() end, 66)
+			end
 		end
 		if view.canUndo then strip("Undo", "cream", "Undo", flyX - 230, 944, 210, 96, -2, function() Parts.undo(ctx) end, 50) end
 		strip("Fly", "orange", range and "Test in Range" or "Fly", flyX, 936, flyW, 108, 1.5, function()
@@ -785,7 +847,28 @@ function Hangar.new(playerGui, api)
 
 	-- The screen's name for telemetry (Report): the Range's hangar is practice, not a shop.
 	local function screenName() return state.range and "range" or state.page == "customize" and "customize" or "hangar" end
+	-- A lesson's Hangar (the Hangar Tour, the Crash Course) has upgrades of its own: every part Crumpled and Paper to fill one bar
+	-- (Alan 2026-12-26), so a lesson never spends yours and works again on a replay. Nothing of it is sent to the server.
+	local real, worn -- the profile as it came; the Range plane wearing the practice upgrades
+	local function practise()
+		local on = state.range and real ~= nil and Root:GetAttribute("TutorialOpen") == true and Root:GetAttribute("TutorialLesson") ~= "range"
+		if on ~= (state.practice ~= nil) then state.practice, state.made = on and { upgrades = {}, paper = Upgrades.BAR * Upgrades.price({}, "") } or nil, nil end
+		profile = real
+		if on then
+			profile = table.clone(real)
+			profile.upgrades, profile.ownership = state.practice.upgrades, {}
+		end
+		if real then PlaneLooks.upgrades = profile.upgrades end
+	end
+	Root:GetAttributeChangedSignal("TutorialOpen"):Connect(function()
+		if not state.practice or Root:GetAttribute("TutorialOpen") then return end
+		practise()
+		if worn and worn.Parent then worn:SetAttribute("Conditions", Upgrades.plane(state.draft, real.upgrades)) end
+		worn, state.before, state.upgradesBefore = nil, nil, nil
+		task.defer(function() if cover.Visible then render() end end) -- (the whole lesson skipped with the Hangar open: your own again)
+	end)
 	render = function()
+		practise()
 		ui.begin()
 		local customizing = state.page == "customize" and onBoard()
 		local room = (state.page == "shelf" or customizing) and profile ~= nil
@@ -832,7 +915,7 @@ function Hangar.new(playerGui, api)
 		local ownership = (dev or range or classes) and everything or profile.ownership
 		local saved = builds[state.preset].loadout
 		state.builder = state.builder or Builder.new(Catalog, saved, ownership, level)
-		state.builder:update({ selectedLoadout = saved, selectedRevision = state.preset, profile = { ownership = ownership, level = level } })
+		state.builder:update({ selectedLoadout = saved, selectedRevision = state.preset, profile = { ownership = ownership, level = level, upgrades = profile.upgrades } })
 		local builder = state.builder
 		local draft = builder.candidate
 		state.builds, state.draft = builds, draft
@@ -906,7 +989,13 @@ function Hangar.new(playerGui, api)
 	-- The Hangar Tour (TutorialLessons) watches what the player does here (page, tab, picked build, spot, draft) and
 	-- can turn back to the binder or close it. ponytail: there is one Hangar screen, so a module field is enough.
 	-- api and fly: the board's own taps, and its Fly (the Crash Course's hangar walk presses them: CrashCourse).
-	Hangar.tour = { api = taps, fly = function() save(true) end, state = state, render = function() render() end, close = function() api.flown() end }
+	Hangar.tour = { api = taps, fly = function() save(true) end, state = state, render = function() render() end, close = function() api.flown() end,
+		-- The Range's plane wears the lesson's upgrades too, on this screen.
+		wear = function(plane)
+			if not state.practice or not state.draft then return end
+			local conditions = Upgrades.plane(state.draft, state.practice.upgrades)
+			if plane:GetAttribute("Conditions") ~= conditions then worn = plane; plane:SetAttribute("Conditions", conditions) end
+		end }
 	-- Only refresh for displayed data. Dictionary order can change between identical network snapshots.
 	local shown
 	local account
@@ -920,10 +1009,10 @@ function Hangar.new(playerGui, api)
 			end
 			account = now
 		end
-		local key = newProfile and {player:GetAttribute("Paper") or newProfile.paper, newProfile.ownership, newProfile.looks, newProfile.presets, newProfile.rangePresets, newProfile.chests, newProfile.chestPaperAllowed, newProfile.dailyGift, newProfile.capsule,
+		local key = newProfile and {player:GetAttribute("Paper") or newProfile.paper, newProfile.ownership, newProfile.upgrades, newProfile.tokensBought, newProfile.unfolds, newProfile.looks, newProfile.presets, newProfile.rangePresets, newProfile.chests, newProfile.chestPaperAllowed, newProfile.dailyGift, newProfile.capsule,
 			player:GetAttribute("MenuMessage"), atDesk(), player:GetAttribute("Level"), devMode(), PaperUI.isPhone()}
 		if sameValues(key, shown) and #content:GetChildren() > 0 then return end
-		shown, profile = key, newProfile
+		shown, real = key, newProfile
 		render()
 	end
 	function self.draft() return state.draft end

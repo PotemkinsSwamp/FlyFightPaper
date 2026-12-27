@@ -339,7 +339,7 @@ local STATS={
 -- A stat's row on the sheet: its label strip and its boxes (Weight has as many boxes as the body carries).
 local function statRow(name) local names={name.."Row"};for k=1,12 do table.insert(names,name.."Box"..k) end;return table.unpack(names) end
 Lessons.hangar={name="Hangar Tour",screen="HangarScreen",stay="range",ding="softDing",waitText="Opening your Hangar...",doneTitle="Hangar Tour done!",
- doneText="Your match planes are in the main menu's Hangar. New parts open up as you level. The Range is yours now!",
+ doneText="Your match planes are in the main menu's Hangar. New guns open up as you level. The Range is yours now!",
  ready=function(ctx,step)
   -- First the plane onto the Range stage (asked again until the server has made it), then the Hangar open on the right page.
   if not ctx.plane or ctx.plane:GetAttribute("Pinned")==nil then
@@ -348,6 +348,7 @@ Lessons.hangar={name="Hangar Tour",screen="HangarScreen",stay="range",ding="soft
   end
   if step.out then
    if hangarOpen(ctx) and Hangar.tour then Hangar.tour.close() end -- Test in Range was skipped: back to the stage
+   if Hangar.tour then Hangar.tour.wear(ctx.plane) end
    return true
   end
   local s=tour()
@@ -394,6 +395,21 @@ Lessons.hangar={name="Hangar Tour",screen="HangarScreen",stay="range",ding="soft
     ctx.data.from=ctx.data.from or s.draft.wings
     ctx.spotlight("Card1","Card2","Card3","Card4","Card5","Card6");return s.draft.wings~=ctx.data.from
    end)},
+  -- Upgrades (Alan 2026-12-26), on the wings just put on, with practice Paper (Hangar's `practice`): nothing of yours is spent.
+  {text="Every part is free, but starts Crumpled. Your Paper makes parts better.",gotIt=true,page="customize",
+   update=function(ctx) ctx.spotlight("PaperCount");return false end},
+  {text=function(ctx)
+    if ctx.data.away then return "Click the glowing Wings tab." end
+    return ctx.data.one and "Fill the three boxes: click Better three times." or "Stronger adds to what a part is good at. Steadier fixes what it's bad at. Fill the three boxes!"
+   end,page="customize",linger=LOOK_AFTER,
+   update=watch(function(ctx,s)
+    if not s.practice or s.practice.paper<1 then return true end
+    ctx.data.away=s.slot~="wings";ctx.data.one=#Catalog:get(s.draft.wings).upgrades==1
+    if ctx.data.away then ctx.spotlight("Tab_wings") else ctx.spotlight("Action1",not ctx.data.one and "Action2" or nil) end
+    return false
+   end)},
+  {text="A full bar moves the part up: Creased, then Crisp from level 15, then Mint from level 30.",gotIt=true,page="customize",update=function() return false end},
+  {text="A token fills the whole bar, at any level. You get one every 10 levels. Unfold gives everything back.",gotIt=true,page="customize",update=function() return false end},
   {text="Guns are what your plane shoots. Click the glowing Guns tab.",page="customize",
    update=watch(function(ctx,s) ctx.spotlight("Tab_weapons");return s.slot=="weapons" end)},
   {text="The rings on your plane are its gun spots. Tap the glowing one.",page="customize",

@@ -1,4 +1,4 @@
-# Auto-fire always on for phones and tablets; each weapon shoots when its own shots land (2026-12-26, agreed, not built)
+# Auto-fire always on for phones and tablets; each weapon shoots when its own shots land (2026-12-26, agreed; built the same evening, in FFP Test 196, not in the public game)
 
 **Why it came up:** a third of new phone and tablet players never hit anything in their first match, and shoot less than half as much as the rest ([the numbers](../plan/EASY-AIM-PLAN.md#did-it-work-first-matches-ever-with-at-least-30-s-of-flying-counted-2026-12-26)). They steer with one thumb and hold FIRE with the other.
 

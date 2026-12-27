@@ -5,9 +5,9 @@ local Suite = require(script.Parent.Parent.fixtures.Suite)
 local Clock = require(script.Parent.Parent.fixtures.FakeClock)
 local gameplay, economy = require(Root.Generated.Gameplay), require(Root.Generated.Economy)
 local Spec = {}
--- The round break: winners' moment, vote lap, countdown (config rounds; Alan 2026-10-17).
-local RESULTS, VOTE, COUNTDOWN = gameplay.rounds.results_seconds, gameplay.rounds.vote_seconds, gameplay.rounds.launch_countdown_seconds
-local BREAK = RESULTS + VOTE + COUNTDOWN
+-- The round break: winners' moment, then the Hangar (config rounds; Alan 2026-12-26).
+local RESULTS, HANGAR = gameplay.rounds.results_seconds, gameplay.rounds.break_seconds
+local BREAK = RESULTS + HANGAR
 local zoneCenter = Vector3.new(table.unpack(gameplay.rounds.control_zones[1].center))
 -- How long a match is, and what each team mode is played to.
 local LENGTH, FOLDS, HOLD = gameplay.rounds.duration_seconds, gameplay.rounds.tdm_elimination_target, gameplay.rounds.control_target
@@ -633,25 +633,23 @@ function Spec.run()
         assert(a.completion and not a.victory and a.place==nil and a.finalPaper==45 and a.finalXP==120)
         assert(f.m.round.settlementId==f.matchId..":final")
     end)
-    test("MT04 all modes seed tie no-vote least recent; current human vote only", function()
+    test("MT04 the modes take turns: the one played longest ago is next, a seeded pick when none was", function()
         local last = { FFA=3,TDM=1,CONTROL=2 }
-        assert(Rules.chooseMode({},last,12)=="TDM")
-        assert(Rules.chooseMode({a="FFA",b="CONTROL"},last,12)=="CONTROL")
+        assert(Rules.nextMode(last,12)=="TDM")
         local choices, firsts = {}, {}
         local tied = { a={key="participant:1",contribution=0,kills=0,assists=0,deaths=0},
             b={key="participant:2",contribution=0,kills=0,assists=0,deaths=0} }
         for seed = 1,100 do
-            local choice=Rules.chooseMode({}, {}, seed)
-            assert(choice==Rules.chooseMode({}, {}, seed)); choices[choice]=true
+            local choice=Rules.nextMode({}, seed)
+            assert(choice==Rules.nextMode({}, seed)); choices[choice]=true
             local order=Rules.podium(tied,seed); firsts[order[1].key]=true
             assert(order[1].key==Rules.podium(tied,seed)[1].key)
         end
         assert(choices.FFA and choices.TDM and choices.CONTROL and firsts["participant:1"] and firsts["participant:2"])
         local f=Spec.fixture(); f:join("a"); f:join("bot",true); f:timer(); f:advance(RESULTS)
-        assert(f.m:snapshot().phase=="VOTE")
-        assert(f.m:vote("a","FFA")); assert(f.m:vote("a","CONTROL")); assert(not f.m:vote("bot","TDM"))
-        f:advance(VOTE); assert(f.m:snapshot().nextMode=="CONTROL" and f.m:snapshot().phase=="COUNTDOWN")
-        f:advance(3); assert(f.m:snapshot().phase=="READY")
+        assert(f.m:snapshot().phase=="HANGAR" and f.m:snapshot().nextMode~="FFA" and f.m:snapshot().nextMode~=nil)
+        f.m.phaseEndsAt=math.huge; f:advance(HANGAR*10); assert(f.m:snapshot().phase=="HANGAR") -- (one player alone is waited for)
+        f.m.phaseEndsAt=f.m.now; f:advance(1); assert(f.m:snapshot().phase=="READY")
     end)
     test("MT lifecycle catchup crossing the whole round break, no fabricated next round", function()
         local f=Spec.fixture(); f:join("a"); f:timer(); f:advance(BREAK)
@@ -825,14 +823,14 @@ function Spec.run()
         assert(f.m:withdraw("gone"))
         local public=f.m:publicSnapshot()
         assert(public.zone==nil and f.m:snapshot().zone==nil and f.m:zoneHolder()==nil)
-        assert(#public.pilots==2 and public.participants==nil and public.votes==nil)
+        assert(#public.pilots==2 and public.participants==nil)
         for _,p in ipairs(public.pilots) do
             assert(p.controllerType==nil and p.userId==nil and p.key==nil and p.qualified==nil
                 and p.activityIntervals==nil and p.mockOnly==nil)
         end
         f:timer(); assert(#f.m:publicSnapshot().result.participants==2)
     end)
-    test("advancing clock reads with empty outbox allow start join vote; blocked flag rejects", function()
+    test("advancing clock reads with empty outbox allow start and join, through the results", function()
         local time, blocked = 0, false
         local clock = {now=function() time+=0.0001; return time end}
         local m=Match.new({clock=clock,config=gameplay,economy=economy,sessionId="moving-clock",seed=7,
@@ -841,9 +839,7 @@ function Spec.run()
         assert(m:join({key="a",actorId="actor:a",controllerType="human",userId=1}))
         time+=LENGTH; m:tick(); assert(m:snapshot().phase=="ENDING")
         assert(m:sealCombatDrain(matchId,0))
-        time+=RESULTS; m:tick(); assert(m:snapshot().phase=="VOTE")
-        assert(m:vote("a","TDM"))
-        blocked=true; assert(not m:vote("a","FFA"))
+        time+=RESULTS; m:tick(); assert(m:snapshot().phase=="HANGAR")
     end)
     test("winners' moment: top 3 by place, only the winning team in a team round, only the best pilot's team on a draw", function()
         local rows={{actorId="a",place=2,teamId="team:1"},{actorId="b",place=1,teamId="team:2"},{actorId="c",place=3,teamId="team:1"},
@@ -867,14 +863,6 @@ function Spec.run()
         for place=1,12 do twelve[place]=Rules.grade(place,12) end
         assert(table.concat(twelve," ")=="A+ A A B B B C C C C C C")
         assert(Rules.grade(1,1)=="A+" and Rules.grade(2,2)=="C" and Rules.grade(2,5)=="A" and Rules.grade(3,5)=="B")
-    end)
-    test("vote ring: a step through its face inside the radius counts, either way; past the rim or alongside does not", function()
-        local ring=CFrame.new(0,400,0)
-        assert(Rules.throughRing(Vector3.new(10,410,-20),Vector3.new(12,405,25),ring,80))
-        assert(Rules.throughRing(Vector3.new(0,400,30),Vector3.new(0,400,-30),ring,80))
-        assert(not Rules.throughRing(Vector3.new(100,400,-20),Vector3.new(100,400,20),ring,80))
-        assert(not Rules.throughRing(Vector3.new(0,400,5),Vector3.new(0,400,40),ring,80))
-        assert(not Rules.throughRing(Vector3.new(0,400,-10),Vector3.new(50,400,-10),ring,80))
     end)
     return result
 end

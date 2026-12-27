@@ -37,6 +37,14 @@ function Spec.run()
 		assert(Cut.area(kept) > 12 and Cut.area(edge) > 0 and Cut.area(edge) <= Cut.area(rim))
 		assert(#(Cut.tidy(whole, {})) == 2)
 	end)
+	test("a crumpled piece keeps its painted creases when it tears", function()
+		local whole = sheet(0, 0, 10, 10)
+		for _, t in whole do t.shade = 0.8 end
+		local stays, off, rim = Cut.tear(whole, Cut.bite(5, 5, 2, Random.new(4)))
+		for _, t in stays do assert(t.shade == 0.8) end
+		for _, t in off do assert(t.shade == 0.8) end
+		for _, t in rim do assert(t.shade == nil, "the white edge is plain") end
+	end)
 	test("a wall seen edge-on tears like the rest and gets no white rim", function()
 		assert(Cut.steep(Vector3.zero, Vector3.yAxis, Vector3.zAxis, Vector3.yAxis) and not Cut.steep(Vector3.zero, Vector3.xAxis, Vector3.zAxis, Vector3.yAxis), "which is a wall")
 		local flat, wall = sheet(0, 0, 10, 10), sheet(0, 0, 10, 10)

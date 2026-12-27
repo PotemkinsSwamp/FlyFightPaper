@@ -1,7 +1,7 @@
 # Rounds never stop: winners' moment, a safe vote lap, next round where you are
 
 **Decided:** 2026-10-17 (Alan)  
-**Status:** in force; first pass built 2026-10-17, revised after Alan tried it (below)
+**Status:** the winners' moment is in force; the vote lap is replaced by [the break in your Hangar](2026-12-26-the-break-in-your-hangar.md) (2026-12-26, built, in FFP Test 196, not in the public game)
 
 ## Decision
 When a round ends, nobody is sent to a results menu. Instead:

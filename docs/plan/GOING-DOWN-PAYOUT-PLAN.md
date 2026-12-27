@@ -17,8 +17,10 @@ Your plane just went down and you feel you failed. It should feel like "look wha
 | the bar is full | a stamp slams down and the prize pops up; the rest runs on into the next level | the biggest boom |
 
 The three things to watch are agreed too: the Paper stays in sight, Launch is never blocked, the show stays small.
-- **At most six slips:** the same things are added together, the biggest comes last. A short flight with two slips is over in about a second and a half, a great one in about two and a half.
-- **It never holds anybody up:** Launch works at its usual moment. Pressed early, what is left rushes into the bar at once.
+- **At most six slips:** the same things are added together, the biggest comes last. A short flight with two slips is over in about a second and a half, a great one in about two and a half (since the evening of 2026-12-26 a great one takes as long as its levels need, see below).
+- **The bar climbs level by level (Alan, 2026-12-26, after FFP Test 196: "if you have a bunch of stuff done, it fills up the bar instantly ... boom, up a level, boom, up a level").** It always took 0.7 s, however much was earned. Now every plane you took down
+  is its own boom on the gold slip (x1, x2, x3), the slips pour their XP into the bar one after another, and each level fills the bar once: full, boom, burst, next level, each quicker and higher. Twelve planes and five levels: about 6 seconds. Built and seen in Studio, not in 196.
+- **It never holds anybody up:** Launch works at its usual moment. Pressed early, what is left runs in 1.6 seconds, still level by level. Sent back to your desk, it plays on at its own speed.
 - **The Paper must not look spent.** The pile and its number stay beside the bar while the XP flies: whoever doesn't read could think the Paper turned into XP and is gone.
 - **The buzz** follows the setting already agreed for hits.
 - **It has to stay a small show.** It plays every half minute or so; a new weapon or a full bar must still feel bigger.

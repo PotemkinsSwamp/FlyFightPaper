@@ -1,15 +1,23 @@
 # Modes and scoring
 
 ## What the player sees
-Three modes, voted on after each round: free-for-all (6 minutes), team deathmatch (6 minutes or 45 team folds) and Airspace Control (hold a moving zone; 6 minutes or first team to 180). In a beginner room every match is 3 minutes ([why](../decisions/2026-12-24-shorter-matches-and-the-cursor.md)). Every point you earn pops up above your plane ("+100 FOLD"). Hidden kid-drawn paper targets (eight on rooftops, two in the ceiling vents) pay extra.
+Three modes that take turns: free-for-all (6 minutes), team deathmatch (6 minutes or 45 team folds) and Airspace Control (hold a moving zone; 6 minutes or first team to 180). In a beginner room every match is 3 minutes ([why](../decisions/2026-12-24-shorter-matches-and-the-cursor.md)). Every point you earn pops up above your plane ("+100 FOLD"). Hidden kid-drawn paper targets (eight on rooftops, two in the ceiling vents) pay extra.
 
-## Where it stands (2026-10-17)
+## Where it stands (2026-10-17; the break 2026-12-26)
+**The break in your Hangar, in every room ([why](../decisions/2026-12-26-the-break-in-your-hangar.md); built 2026-12-26 on the `part-upgrades`
+branch, not published, seen in the hidden PC version only).** No vote and no flying lap. After the winners' moment (27 s) every plane stands at its own
+desk (phase `HANGAR`, `FlightService:allHome`) under one big Launch. Alone, Launch starts the next match at once, and the match waits for you. With more
+players it starts when all have pressed, or after `rounds.break_seconds` (30); whoever hasn't stays at the desk, whoever has a menu open keeps it
+(`RoundRuntime:stepBreak`, `breakReady`; `QuickLaunch` on screen). The mode played longest ago comes next and the top strip names it. The report card
+closes with its X or a press beside it (not in its first half second): you are in your Hangar at once, and when everybody has closed theirs the
+winners' moment is over. A first match's chest waits beside Launch, then the Crash Course; its new gun stands on the workbench.
+Counted: `BreakLaunch`, seconds from the match's end to a player's Launch.
+
 Round end ([decision](../decisions/2026-10-17-rounds-never-stop.md)): nobody leaves the room; planes hold still for
-the winners' moment (27 s, desks in `rounds.winner_desks`), then a safe vote lap through mode rings (keys 1/2/3) and
+the winners' moment (27 s, desks in `rounds.winner_desks`), then the break above and
 the next round starts in place. Through the break and the new round's first 2 s walls only bounce you off (your
 screen doesn't play a crash either), and a plane carried into a team round keeps its pilot's control when it's
-repainted (both fixed 2026-10-23, seen in a bots match). The top strip shows the break's own clock (VOTE 0:30, then
-the next mode's countdown) and the vote cards sit under it (2026-10-23). Cutscene and the Studio "end match" button (now "end: <song>" buttons, one per winners' song; pressed between rounds they skip the rest of the break and end the next round as it starts, so there is no wait: Alan's ask 2026-11-21; his verdict in Play: "it's actually pretty good") seen working in Play 2026-10-17. Fixed the
+repainted (both fixed 2026-10-23, seen in a bots match). Cutscene and the Studio "end match" button (now "end: <song>" buttons, one per winners' song; pressed between rounds they skip the rest of the break and end the next round as it starts, so there is no wait: Alan's ask 2026-11-21; his verdict in Play: "it's actually pretty good") seen working in Play 2026-10-17. Fixed the
 same day: a team round starting in place after a free-for-all (or the reverse) crashed seating the bots, leaving that
 round without bots. Results card shows folds, assists, crashes and points per pilot, team totals in team rounds, and your Paper, XP
 and level bar (seen 2026-10-17; the bar filling not yet seen, the test account is at max level). Alan's evening notes (same decision, "Revised again"): the cutscene films each winner close up and straight on in turn
@@ -50,10 +58,8 @@ no enemy does. First to `control_target` or the timer (both in `config/gameplay.
 Protection/grounding/menu bodies cannot capture. Extra teammates do not multiply team tick rate. A contested
 zone pays nobody until uncontested. Personal contribution every ten eligible seconds uses economy config.
 
-End a round once. Stop new scoring before snapshot/results. Eight seconds results, twelve seconds voting,
-three seconds launch countdown. Human eligible participants each get one current vote; bots do not vote.
-Offer all viable modes; bots may provide team seats. Tied votes choose the least recently played tied mode,
-then a seeded random pick. No votes uses the same least-recent rule.
+End a round once. Stop new scoring before snapshot/results. Then the winners' moment and the break. The next mode is the
+one played longest ago in this server; among modes never played, a seeded random pick.
 
 TDM/control timer ties are draws: completion but no winning-team/podium win bonuses. FFA top elimination tie
 at timer is shared victory for present participants. No forced sudden-death extension. Personal podium order
@@ -154,7 +160,7 @@ stays 3 s, folds up and leaves.
 
 ## The winners' scene: clap, paper balls, throw back
 **Mute all** stands top right in the scene for everybody who hears voices, and "Tap for standings" comes up beside a free-for-all's report card on phones, to mute one
-pilot (Alan 2026-12-17; before, a phone could mute nobody for about 27 s). A team round's two cards leave no room: there it comes with the vote, 8 s later.
+pilot (Alan 2026-12-17; before, a phone could mute nobody for about 27 s). A team round's two cards leave no room: there it comes with the break.
 
 Alan 2026-12-16 ([the plan](../plan/PLAYER-INTERACTION-PLAN.md) piece 4), from the first spotlight until the camera leaves (about 12 s).
 - **Who watches:** a **Clap!** button (a press is a clap, everyone hears it) and a tap on a winner, which throws a paper ball at them: one a second. It bounces off and stays
@@ -169,13 +175,12 @@ Alan 2026-12-16 ([the plan](../plan/PLAYER-INTERACTION-PLAN.md) piece 4), from t
 | File | What it does |
 |---|---|
 | `src/server/MatchService.luau` | Rounds, lives, points, teams |
-| `src/server/RoundRuntime.luau` | Round phases, voting, rewards, bounties and challenges, score pop-ups; the round end in the room (planes hold, safe vote lap, next round in place) |
+| `src/server/RoundRuntime.luau` | Round phases, the break, rewards, bounties and challenges, score pop-ups; the round end in the room (planes hold, then home to their desks) |
 | `src/client/WinnersCrowd.luau` | Clap, paper balls and Throw back in the winners' scene: the buttons, the names, the balls; the rules are in `RoundRuntime` (`openCrowd`, `crowdAct`) |
 | `tools/art/crowd.py` | The crowd's two pictures (clapping hands, a paper ball) from `assets/ui/crowd/source/` |
 | `src/client/Reactions.luau` | The six to pick from, the folding and flying, the one that arrives ([reactions](#reactions)); the rules are in `RoundRuntime` (`react`) |
 | `tools/art/reactions.py` | Reactions' pictures: the torn sheets and each one's eight folding steps, from `assets/ui/reactions/source/` |
 | `src/server/VoiceService.luau` | Who hears whose microphone ([voice](#voice)) |
-| `src/server/VoteRings.luau` | The vote lap's mode rings: built, counted, and which one a plane flew through |
 | `src/shared/MatchRules.luau` | Mode rules; the winners' top 3; the report card's grade for a place |
 | `src/client/ControlZone.luau` | Drawing the Airspace zone |
 | `src/client/PaperTargets.luau` | Hidden paper targets |

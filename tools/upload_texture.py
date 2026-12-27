@@ -22,7 +22,7 @@ def main():
     if args.output.exists():
         raise SystemExit("Output already exists; inspect the previous upload instead of duplicating it.")
     settings = {}
-    for line in (ROOT / ".env").read_text().splitlines():
+    for line in next(f for f in (ROOT / ".env", Path("D:/FlyFightPaper/.env")) if f.exists()).read_text().splitlines():
         key, separator, value = line.partition("=")
         if separator:
             settings[key.strip()] = value.strip().strip('\"').strip("'")

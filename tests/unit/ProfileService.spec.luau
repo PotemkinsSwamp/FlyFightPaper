@@ -103,7 +103,7 @@ function Spec.run()
    service.policyInfo=function()
     calls+=1
     if case[1]=="failed" or case[1]=="studioFailed" then error("no policy response") end
-    return {ArePaidRandomItemsRestricted=false,IsPaidItemTradingAllowed=case[1]=="missing" and nil or case[1]}
+    return {ArePaidRandomItemsRestricted=false,IsPaidItemTradingAllowed=if case[1]=="missing" then nil else case[1]}
    end
    service:chestPaperAllowed("user",player)
    assert(value==case[2] and calls==1)
@@ -593,12 +593,12 @@ function Spec.run()
   assert(retry.status=="ok" and retry.value.prestige==1 and Schema.canonical(profile.Data)==after)
   local reward=assert(service:prepare("user",{kind="contribution",points=300000,multipliers={paper=1,xp=1}}))
   assert(service:apply("user",reward).status=="ok" and Economy.levelForXP(profile.Data.xpMilli)==EconomyConfig.level_cap)
-  local purchase=assert(service:prepare("user",{kind="equipmentPurchase",catalogID="staple"}))
+  local purchase=assert(service:prepare("user",{kind="equipmentPurchase",catalogID="crayon"}))
   assert(service:apply("user",purchase).status=="ok")
   after=Schema.canonical(profile.Data)
   retry=service:apply("user",op)
   assert(retry.status=="ok" and retry.value.prestige==1 and Schema.canonical(profile.Data)==after)
-  assert(profile.Data.ownership.staple and profile.Data.operationIds[service.sessions.user.token]==3)
+  assert(profile.Data.ownership.crayon and profile.Data.operationIds[service.sessions.user.token]==3)
  end)
  test("prestige rejects a reused operation id with a different payload",function()
   local service,profile=fixture();local op=assert(service:prepare("user",{kind="prestige"}))
@@ -789,17 +789,18 @@ function Spec.run()
    assert(Schema.canonical(profile.Data)==before)
   end
  end)
- test("part receipts unlock each part category at level one without Paper or XP changes",function()
+ test("part receipts unlock a gun or booster, and pay a plane part in tokens, at level one without Paper or XP changes",function()
   for _,id in ipairs({"nose_5","eraser","boost_twin"}) do
    local service,profile=fixture();profile.Data.xpMilli=0
    local before=assert(Schema.copy(profile.Data))
    local paperPurchase=service:apply("user",assert(service:prepare("user",{kind="equipmentPurchase",catalogID=id})))
-   assert(paperPurchase.status=="error" and paperPurchase.code=="level_locked",paperPurchase.code)
+   assert(paperPurchase.status=="error" and paperPurchase.code==(id=="nose_5" and "free_item" or "level_locked"),paperPurchase.code)
    assert(Schema.canonical(profile.Data)==Schema.canonical(before))
    local input={kind="receipt",receiptId="part/"..id,grant={kind="partUnlock",catalogID=id}}
    local op=assert(service:prepare("user",input));local first=service:apply("user",op)
-   assert(first.status=="ok" and first.value.type=="PartUnlocked" and first.value.catalogID==id,first.code)
-   local expected=assert(Schema.copy(before));expected.ownership[id]=true;expected.receiptIds[Service.receiptKey(input.receiptId)]=true
+   local plane=id=="nose_5"
+   assert(first.status=="ok" and first.value.type==(plane and "UpgradeTokenGranted" or "PartUnlocked"),first.code)
+   local expected=assert(Schema.copy(before));if plane then expected.tokensBought=1 else expected.ownership[id]=true end;expected.receiptIds[Service.receiptKey(input.receiptId)]=true
    expected.buysToday={day=math.floor(service.unix()/86400),count=1}
    expected.version+=1;expected.operationIds[service.sessions.user.token]=2
    assert(Schema.canonical(profile.Data)==Schema.canonical(expected),"part unlock changed unrelated progress")
@@ -810,7 +811,7 @@ function Spec.run()
    assert(service:attach("user",reopened,{connected=true,mapLoaded=true}).status=="ok")
    local replay=service:apply("user",assert(service:prepare("user",input)))
    assert(replay.status=="ok" and replay.value.type=="ReceiptAlreadyGranted",replay.code)
-   assert(reopened.Data.ownership[id] and reopened.Data.paperMilli==before.paperMilli and reopened.Data.xpMilli==0)
+   assert((plane or reopened.Data.ownership[id]) and reopened.Data.paperMilli==before.paperMilli and reopened.Data.xpMilli==0)
    assert(reopened.Data.purchasedPaperMilli==before.purchasedPaperMilli and reopened.Data.earnedPaperMilli==before.earnedPaperMilli)
   end
  end)

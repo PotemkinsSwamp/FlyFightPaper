@@ -319,6 +319,14 @@ function Spec.run()
   assert(AimHelp.pick(Hooked,memory,{guiding=false},0,{a=plane(9),b=plane(5)})=="b" and not memory.hook)
   assert(AimHelp.pick(Hooked,memory,{guiding=false},0,{a=plane(40),b=plane(5,{range=1001})})==nil)
  end)
+ test("the aim goes over to the other weapon's mark only for a pilot who pushed away and steered onto it",function()
+  local function over(group,one,two,shoved) local memory={};for _=1,30 do local got=AimHelp.over(Combat,memory,group,one,two,shoved,1/60);if got~=group then return got end end end
+  assert(over(1,5,1,0)==2 and over(2,1,5,0)==1,"steered over on purpose")
+  assert(not over(1,5,1,9),"passed over the other mark without pushing away")
+  assert(not over(1,1,2,0) and not over(1,2,1.5,0),"still on its own mark, or the two together")
+  assert(not over(1,20,Combat.touch_hook_swap_on_deg+1,0),"away from both")
+  local memory={};assert(AimHelp.over(Combat,memory,1,5,1,0,.05)==1,"a moment first")
+ end)
  return result
 end
 return Spec

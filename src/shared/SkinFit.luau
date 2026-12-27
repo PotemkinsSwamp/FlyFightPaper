@@ -8,6 +8,7 @@ local Shapes = require(Generated:WaitForChild("SkinShapes")).shapes
 local Sizes = require(Generated:WaitForChild("SkinSizes")).skins
 local Hanging = require(Generated:WaitForChild("SkinUndersides"))
 local Undersides, Clips, Crowns = Hanging.skins, Hanging.clips, Hanging.crowns
+local Aircraft = require(script.Parent:WaitForChild("Aircraft"))
 local SkinFit = { shapes = Shapes }
 local WeaponClass = {} -- weapon id -> light, medium or heavy: a themed gun's size
 for _, weapon in require(Generated:WaitForChild("Catalog")).weapons do WeaponClass[weapon.id] = weapon.class end
@@ -72,7 +73,7 @@ function SkinFit.outline(appearance, frame)
 	local o = { zN = math.huge, zT = -math.huge, yT = -math.huge, bw = 0, by0 = math.huge, bz0 = math.huge, bz1 = -math.huge,
 		xo = 0, xi = math.huge }
 	local wingY, wingBoxes = {}, {}
-	for _, part in appearance:GetChildren() do
+	for _, part in Aircraft.pieces(appearance) do
 		if not part:IsA("BasePart") or part:GetAttribute("SkinPiece") then continue end
 		local slot = string.match(part.Name, "^(%a+)")
 		local lo, hi = box(part, frame)
@@ -408,7 +409,7 @@ function SkinFit.plane(id, appearance, frame)
 		covers = shape.even ~= nil }, {}, {} -- covers: the skin's pieces are the hit and crash shapes of the body, nose, wings and tail
 	local themed = shape.gun -- a Mythical's own gun: drawn at the skin's fixed spots in place of the plane's guns
 	if themed then result.themed = {} end
-	for _, part in appearance:GetChildren() do
+	for _, part in Aircraft.pieces(appearance) do
 		if not part:IsA("BasePart") or part:GetAttribute("SkinPiece") then continue end
 		local mount = tonumber(string.match(part.Name, "^Mount(%d+)"))
 		local slot = string.match(part.Name, "^(%a+)")

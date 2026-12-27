@@ -16,6 +16,7 @@ local Rules = require(Root.Shared.Missions)
 local MissionsScreen = {}
 
 local TextService = game:GetService("TextService")
+local HttpService = game:GetService("HttpService")
 local Config = require(Root.Generated.Missions)
 local TIME = Config.time
 -- The concept's pixels to the 1920 x 1080 sheet, and a preview word size (Kalam-Bold.ttf in PIL) to a TextSize: Roblox
@@ -302,6 +303,10 @@ function MissionsScreen.new(playerGui, api)
 		end
 	end
 
+	local function dailyLeft(now) return left(math.max(0, math.floor((missions.day + 1) * 86400 - now))) end
+	local function weeklyLeft(now) return left(math.max(0, math.floor(((missions.week + 1) * 7 - 3) * 86400 - now))) end
+	local drawn -- everything the page last showed, as update saw it
+
 	local function draw()
 		if layer then layer:Destroy() end
 		layer, z = Instance.new("Frame"), 1
@@ -328,7 +333,7 @@ function MissionsScreen.new(playerGui, api)
 		local now = workspace:GetServerTimeNow()
 		if missions then
 			box = piece("labelCream", 454, 178, 344, 76)
-			words("DailyTimer", "New missions in " .. left(math.max(0, math.floor((missions.day + 1) * 86400 - now))), inset(box, 20, 10), 36)
+			words("DailyTimer", "New missions in " .. dailyLeft(now), inset(box, 20, 10), 36)
 			for i, m in missions.daily do
 				local y = ({ 292, 486, 652 })[i] or 652
 				local done = finished(m)
@@ -401,7 +406,7 @@ function MissionsScreen.new(playerGui, api)
 				action("Weekly" .. i, (not fixed) and m, fixed and "fixed" or "weekly", fixed and 1 or i, done, claimed, 1374, y + 20, 128, 24)
 			end
 			box = piece("labelCream", 1018, top + 4 * 122, 390, 54)
-			words("WeeklyTimer", "New missions in " .. left(math.max(0, math.floor(((missions.week + 1) * 7 - 3) * 86400 - now))), inset(box, 20, 8), 27)
+			words("WeeklyTimer", "New missions in " .. weeklyLeft(now), inset(box, 20, 8), 27)
 		end
 		if message ~= "" then words("MissionMessage", message, { 220, 838, 790, 876 }, 24) end
 	end
@@ -416,7 +421,10 @@ function MissionsScreen.new(playerGui, api)
 				ask(chest)
 			end
 		end
-		draw()
+		-- An answer comes every few seconds: rebuild only when the page would read differently (countdowns included).
+		local now = workspace:GetServerTimeNow()
+		local key = HttpService:JSONEncode({ missions or false, message, missions and dailyLeft(now) or "", missions and weeklyLeft(now) or "" })
+		if key ~= drawn then drawn = key; draw() end
 	end
 	function self.open() draw() end
 	-- Opened from the desk (Alan 2026-12-04): over the live game, no dimming.

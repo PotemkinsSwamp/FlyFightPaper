@@ -106,6 +106,18 @@ function AimHelp.soft(combat, memory, wrong)
 	return if wrong then combat.touch_hold_wrong else combat.touch_hold_soft
 end
 
+-- Two weapons (Alan 2026-12-26, docs/decisions/2026-12-26-auto-fire-always-on-shoots-what-lands.md): which one's mark the aim is held to, 1 or 2.
+-- It changes only for a pilot who steers over on purpose: pushing away from the mark it is on (`shoved`: seconds since that push) and then
+-- nearer the other one for a moment. Passing over a mark never takes it. `one`, `two`: degrees from the aim to each. `memory`: kept between frames.
+function AimHelp.over(combat, memory, group, one, two, shoved, dt)
+	local mine, other = group == 2 and two or one, group == 2 and one or two
+	local going = shoved < combat.touch_hook_swap_after_s and other <= combat.touch_hook_swap_on_deg and mine - other >= 1
+	memory.held = going and (memory.held or 0) + dt or 0
+	if memory.held < combat.touch_hook_swap_s then return group end
+	memory.held = 0
+	return 3 - group
+end
+
 -- Which enemy the marker is on this frame, or nil. `planes`: every enemy in the air, { angle = from the aim to where you'd
 -- shoot to hit it, body = from the aim to the plane itself, nose = as angle but from the nose (radians), range (nose: from it to the plane itself if that is nearer), reach = how far off it may be picked (studs; 0 = no gun reaches it), seen =
 -- nothing in the way, onScreen }. Plain: the one nearest the aim, by the plane or by its lead, whichever is nearer (Alan

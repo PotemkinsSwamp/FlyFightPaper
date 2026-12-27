@@ -71,16 +71,18 @@ end
 -- doesn't count.
 local STILL = 0.2
 function Report.stills(memory, planes, now, dt)
-	local was, seen, count, moved = memory.planes or {}, {}, 0, false
+	local was, count, moved = memory.planes or {}, 0, false
+	memory.planes = was
+	for key in was do if not planes[key] then was[key] = nil end end
 	for key, at in planes do
 		local p = was[key]
-		if not p or p.at ~= at or dt > 0.1 then p, moved = { at = at, since = now }, true end
+		if not p then p = {}; was[key] = p end
+		if p.at ~= at or dt > 0.1 then p.at, p.since, p.told, moved = at, now, nil, true end
 		local still = now - p.since
 		if still > STILL and not p.told then p.told = true; memory.count = (memory.count or 0) + 1 end
 		memory.one = math.max(memory.one or 0, still * 1000)
-		seen[key] = p; count += 1
+		count += 1
 	end
-	memory.planes = seen
 	local held = now - (memory.movedAt or now)
 	if moved and count >= 2 and held > STILL and #(memory.list or {}) < 20 then
 		memory.list = memory.list or {}
@@ -93,15 +95,51 @@ end
 -- For the match record (server MatchRecord): in a match, every 30 s, how it is played and the frame rate (average, worst second), and
 -- this visit's flying before and after it was found slow: frames a second (0: not flown so), the longest frame after, in ms, and
 -- how fast this device is (LightMode, the sum's ms).
+-- The middle and the slowest 5% of a list, in thousandths of a second with one decimal.
+function Report.spread(list)
+	if #list == 0 then return nil end
+	table.sort(list)
+	local slow, from = 0, math.max(1, math.ceil(#list * 0.95))
+	for i = from, #list do slow += list[i] end
+	return { math.round(list[math.ceil(#list / 2)] * 1e4) / 10, math.round(slow / (#list - from + 1) * 1e4) / 10 }
+end
+-- Roblox's own clocks, every third frame, and our drawing scripts' (from before the first of them to after the last), in seconds.
+local CLOCKS = { frame = "FrameTime", cpu = "RenderCPUFrameTime", gpu = "RenderGPUFrameTime", physics = "PhysicsStepTime" }
+local function clocks()
+	local lists, service, runs, turn, began = { ours = {} }, game:GetService("Stats"), game:GetService("RunService"), 0, 0
+	for name, property in CLOCKS do
+		if pcall(function() return (service :: any)[property] + 0 end) then lists[name] = {} end
+	end
+	runs:BindToRenderStep("ClockFirst", -1000, function() began = os.clock() end)
+	runs:BindToRenderStep("ClockLast", 100000, function()
+		turn += 1
+		if turn % 3 ~= 0 then return end
+		table.insert(lists.ours, os.clock() - began)
+		for name, property in CLOCKS do
+			if lists[name] then table.insert(lists[name], (service :: any)[property]) end
+		end
+	end)
+	return function() -- what was gathered since the last call
+		local out = {}
+		for name, list in lists do
+			out[name] = Report.spread(list)
+			table.clear(list)
+		end
+		return out
+	end
+end
 function Report.perf()
+	local Glide = require(script.Parent.PlaneGlide)
 	local frames = 0
-	local memory, me = {}, tostring(game:GetService("Players").LocalPlayer.UserId)
+	local gathered = clocks()
+	local memory, me, planes = {}, tostring(game:GetService("Players").LocalPlayer.UserId), {}
 	game:GetService("RunService").PreRender:Connect(function(dt)
 		frames += 1
-		local folder, planes = workspace:FindFirstChild("Planes"), {}
+		local folder = workspace:FindFirstChild("Planes")
+		table.clear(planes)
 		for _, model in folder and folder:GetChildren() or {} do
 			local body = model.Name ~= me and model:GetAttribute("State") == "FLYING" and model:FindFirstChild("Root")
-			if body then planes[model] = body.Position end
+			if body then planes[model] = (Glide.flown[model] or body).Position end -- (the stop itself is counted, not what hides it)
 		end
 		local before, stats = memory.list and #memory.list or 0, game:GetService("Stats")
 		Report.stills(memory, planes, os.clock(), dt)
@@ -118,10 +156,11 @@ function Report.perf()
 			total, low, seconds = total + rate, math.min(low, rate), seconds + 1
 			if screen ~= "game" then break end
 		end
+		if seconds < 30 then gathered() end -- (a menu's frames are not the match's)
 		if seconds == 30 then
 			local Light = require(script.Parent.LightMode)
 			local lit, longest = Light.rate(true)
-			send("perf", game:GetService("UserInputService").PreferredInput.Name, { total / seconds, low, Light.rate(false) or 0, lit or 0, longest, Light.took(), memory.count or 0, memory.one or 0, memory.all or 0, memory.list or {} })
+			send("perf", game:GetService("UserInputService").PreferredInput.Name, { total / seconds, low, Light.rate(false) or 0, lit or 0, longest, Light.took(), memory.count or 0, memory.one or 0, memory.all or 0, memory.list or {}, gathered() })
 			memory.count, memory.one, memory.all, memory.list = 0, 0, 0, nil
 		end
 	end

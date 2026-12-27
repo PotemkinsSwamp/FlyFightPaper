@@ -16,6 +16,7 @@ local Root = game:GetService("ReplicatedStorage"):WaitForChild("FlyFightPaper")
 local Spin = require(Root.Shared.BoosterSpin)
 local Deaths = require(script.Parent.PlaneDeaths)
 local Audio = require(script.Parent.Audio)
+local InView = require(Root.Shared.InView)
 
 local SHOWN = { FLYING = true, TAKEOFF = true, LANDING = true }
 local MOVES = { spin = true, band = true, tank = true, rider = true }
@@ -153,6 +154,7 @@ function Motion.start()
 	local parts, frames = {}, {}
 	RunService.RenderStepped:Connect(function(dt)
 		table.clear(parts); table.clear(frames)
+		InView.look()
 		for _, model in workspace.Planes:GetChildren() do
 			if model:GetAttribute("Far") then -- (light mode drew it plain: its copies wait, hidden, for when it comes near)
 				local away = planes[model]
@@ -169,26 +171,29 @@ function Motion.start()
 			if not (entry.spin or entry.tank or entry.soda) then continue end
 			local hidden = Deaths.dying(model) or model:GetAttribute("InHand")
 			local shown = SHOWN[model:GetAttribute("State")] and not hidden
+			-- Out of view: clocks, levels and sounds run on, but nothing is drawn (the still booster stands, balls put away).
+			local body = model:FindFirstChild("Root")
+			local seen = not body or InView.sees(body.Position, 30)
 			local boost, max = model:GetAttribute("Boost") or 0, model:GetAttribute("BoostMax") or 0
 			if entry.spin then
 				local boosting = shown and model:GetAttribute("Boosting") == true
 				local angle = Spin.step(entry.state, dt, boosting, boost)
 				sound(entry, model, "boostPropeller", boosting)
 				-- The propeller turns about its own middle, along the plane.
-				draw(entry, entry.spin, "spin", shown and angle ~= 0 and CFrame.Angles(0, 0, angle) or nil, clone, hidden, parts, frames)
+				draw(entry, entry.spin, "spin", seen and shown and angle ~= 0 and CFrame.Angles(0, 0, angle) or nil, clone, hidden, parts, frames)
 				-- The medium or slack band stands in for the tight one, as far from it as their models sit apart.
 				local band, level = entry.band, shown and Spin.band(boost, max) or "tight"
 				local spare = level ~= "tight" and band.spare and band.spare:FindFirstChild(band.id .. "-band-" .. level)
 				local factor = band.original.Size.X / band.template.Size.X
 				local offset = spare and band.template.CFrame:ToObjectSpace(spare.CFrame)
-				draw(entry, band, level, offset and offset.Rotation + offset.Position * factor or nil, function()
+				draw(entry, band, level, seen and offset and offset.Rotation + offset.Position * factor or nil, function()
 					local copy = spare:Clone()
 					copy.Size *= factor
 					return copy
 				end, hidden, parts, frames)
 				-- The wind streaks: two tapering lines of see-through balls that turn with the blades (a blade tip is
 				-- the propeller's own up; a moment ago it was further back round its turn), their tails behind it.
-				local strength = shown and Spin.streaks(entry.state) or 0
+				local strength = seen and shown and Spin.streaks(entry.state) or 0
 				if strength > 0 then
 					local spin, S = entry.spin, Spin.STREAKS
 					local still = entry.appearance:FindFirstChild("Skin" .. spin.original.Name) or spin.original
@@ -234,20 +239,20 @@ function Motion.start()
 					local toAnchor = (tank.anchor - tank.template.Position) * factor
 					relative = CFrame.new(tank.template.CFrame:VectorToObjectSpace(toAnchor * (Vector3.one - Vector3.new(fat, fat, long))))
 				end
-				local copy = draw(entry, tank, limp and "limp" or "full", moved and relative or nil, make, hidden, parts, frames)
+				local copy = draw(entry, tank, limp and "limp" or "full", seen and moved and relative or nil, make, hidden, parts, frames)
 				local size = tank.original.Size * Vector3.new(fat, fat, long)
 				if copy and not limp and copy.Size ~= size then copy.Size = size end
 				-- The knot and the clip ride up with the balloon's neck (and stay up while it is limp).
 				local rise = Vector3.new(0, tank.neckDrop * (1 - fat) * factor, 0)
 				for _, rider in entry.riders do
-					draw(entry, rider, "up", moved and CFrame.new(rider.template.CFrame:VectorToObjectSpace(rise)) or nil, clone, hidden, parts, frames)
+					draw(entry, rider, "up", seen and moved and CFrame.new(rider.template.CFrame:VectorToObjectSpace(rise)) or nil, clone, hidden, parts, frames)
 				end
 				-- The air jet: see-through puffs out of the neck's back end, in the neck's own frame (a piece's look is
 				-- the plane's back), shorter and thinner as the balloon thins; the limp one keeps the smallest.
 				local boosting = shown and model:GetAttribute("Boosting") == true
 				sound(entry, model, "boostBalloon", boosting)
 				local puffs, neck = Spin.jet(entry.state, dt, boosting), entry.neck
-				if neck and shown and #puffs > 0 then
+				if neck and seen and shown and #puffs > 0 then
 					local still = entry.appearance:FindFirstChild("Skin" .. neck.original.Name) or neck.original
 					local frame = moved and still.CFrame * CFrame.new(neck.template.CFrame:VectorToObjectSpace(rise)) or still.CFrame
 					local back, right, up, k = frame.LookVector, -frame.RightVector, frame.UpVector, factor / Spin.JET.body
@@ -285,7 +290,7 @@ function Motion.start()
 					local scale = Vector3.new(wide, math.max(level, Spin.DRY), piece.neck and math.max(level, Spin.DRY) or 1)
 					local toAnchor = (piece.anchor - piece.template.Position) * factor
 					local relative = CFrame.new(piece.template.CFrame:VectorToObjectSpace(toAnchor * (Vector3.one - scale)))
-					local copy = draw(entry, piece, "level", shown and level < 1 and relative or nil, clone, hidden, parts, frames)
+					local copy = draw(entry, piece, "level", seen and shown and level < 1 and relative or nil, clone, hidden, parts, frames)
 					local size = piece.original.Size * scale
 					if copy and copy.Size ~= size then copy.Size = size end
 					if copy and dry then copy.LocalTransparencyModifier = 1 end
@@ -294,7 +299,7 @@ function Motion.start()
 				local boosting = shown and model:GetAttribute("Boosting") == true
 				if entry.caps then sound(entry, model, "boostBottles", boosting and share > 0) end
 				local ages = entry.caps and not hidden and Spin.gush(entry.state, dt, boosting, share)
-				if ages then
+				if ages and seen then
 					local caps = entry.caps
 					local still = entry.appearance:FindFirstChild("Skin" .. caps.original.Name) or caps.original
 					local frame, k = still.CFrame, caps.original.Size.X / caps.template.Size.X / Spin.GUSH.body

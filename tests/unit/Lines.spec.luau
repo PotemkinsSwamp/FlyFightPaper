@@ -73,10 +73,6 @@ function Spec.run()
 			assert(line:find("%f[%a][Yy]our?%f[%A]"), line)
 		end
 	end)
-	test("stable gives the same line for the same seed", function()
-		assert(Lines.stable("nextRound", 41.7, "Team dogfight") == Lines.stable("nextRound", 41.2, "Team dogfight"))
-		assert(Lines.stable("nextRound", 41, "Team dogfight"):find("Team dogfight"))
-	end)
 	return output
 end
 return Spec

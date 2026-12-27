@@ -67,12 +67,14 @@ function HUD.start(getPlane, action)
 	local lockBox = reticle("LockBox", 60, false, Crayon.bracket)
 	lockBox.UICorner:Destroy()
 	local FlightState = require(script.Parent.FlightController).state
+	local Glide = require(script.Parent.PlaneGlide)
 	-- Aim help: a lead marker for the enemy nearest the nose, with a bracket on that enemy.
 	local Root = game:GetService("ReplicatedStorage"):WaitForChild("FlyFightPaper")
 	local Gameplay = require(Root.Generated.Gameplay)
 	local Catalog = require(Root.Shared.Catalog).new(require(Root.Generated.Catalog), Gameplay)
 	local CombatRules = require(Root.Shared.CombatRules)
 	local AimHelp = require(Root.Shared.AimHelp)
+	local Aircraft, SkinFit = require(Root.Shared.Aircraft), require(Root.Shared.SkinFit)
 	local Touch = require(script.Parent.TouchControls)
 	-- The lead marker is the "second crosshair": put the nose dot on it and the shots meet the enemy.
 	-- One lead marker per weapon type (Alan): left-click weapon = orange ring, right-click weapon = cyan diamond.
@@ -160,8 +162,7 @@ function HUD.start(getPlane, action)
 		end
 		return marker
 	end
-	-- Off-screen arrows: a crayon double chevron (pointing right, turned to aim) at the screen edge pointing at an
-	-- enemy behind or beside you.
+	-- Off-screen arrows: a crayon double chevron (pointing right, turned to aim) at the screen edge.
 	local arrows = {}
 	local Zone = require(script.Parent.ControlZone)
 	local zoneArrow
@@ -174,8 +175,19 @@ function HUD.start(getPlane, action)
 		return arrow
 	end
 	zoneArrow = makeArrow("ZoneArrow")
+	-- Who is shooting you: a big red arrow that follows them until SHOT_FOR seconds after their last hit (Alan 2026-12-26: "the arrow
+	-- should only pop up if you're being shot at and it's pointing to the person that's shooting at you, not just all the enemies").
+	-- And one quiet arrow to the nearest enemy, only when none has been on screen for ALONE_FOR seconds: it finds a new player a fight.
+	local SHOT_FOR, ALONE_FOR = 3, 1
+	local shooterArrow, quietArrow = makeArrow("ShooterArrow"), makeArrow("NearestArrow")
+	quietArrow.ImageTransparency = 0.4
+	local seenAt, nearestFoe = 0, nil -- when an enemy was last on screen; the one the quiet arrow is on
 	local zoneMoveArrow, lastZone, zoneMovedUntil = makeArrow("ZoneMoveArrow"), nil, 0
-	local voteArrow, votePhase, playing = makeArrow("VoteArrow"), false, false -- (playing: a round is on)
+	local LOST_FOR = 6
+	local DuctRules = require(Root.Shared.DuctRules)
+	local outArrow, ductSince = makeArrow("WayOutArrow"), nil
+	local outWords -- "Way out", beside it (made below, with the lettering)
+	local playing = false -- (a round is on)
 	local function arrowFor(index)
 		local arrow = arrows[index]
 		if not arrow then
@@ -187,23 +199,31 @@ function HUD.start(getPlane, action)
 	-- The aimed (non-homing) weapon on each trigger: { [1] = left-click weapon, [2] = right-click weapon }.
 	-- Phones with Settings "Faster gun on FIRE": the faster gun is trigger 1 (the server's word, CombatService:fastFirst).
 	local function fastFirst() return Players.LocalPlayer:GetAttribute("FastFirst") == true and Catalog or nil end
+	local gunsFor, gunsFound -- the mounts they were worked out from (asked every frame), and the answer
 	local function gunWeapons(plane)
+		local mounts = plane:GetAttribute("Mounts") or ""
+		local key = mounts .. (fastFirst() and "+" or "")
+		if key == gunsFor then return gunsFound end
 		local found = {}
-		local ids=string.split(plane:GetAttribute("Mounts") or "", ",")
+		local ids=string.split(mounts, ",")
 		local groups=assert(CombatRules.triggerGroups({weapon_mounts=ids}, fastFirst()))
 		for slot, id in ipairs(ids) do
 			local weapon = id ~= "" and Catalog:get(id)
 			if weapon and not weapon.homing then found[groups[slot]] = found[groups[slot]] or weapon end
 		end
+		gunsFor, gunsFound = key, found
 		return found
 	end
 	-- Words on paper (Alan, 2026-10-13: notebook strips and big crayon-marker words, like the menus). Panels are
 	-- laid out for 1080p and scaled to the screen height, so the HUD keeps the same share of any screen.
 	local ScoreRows = require(Root.Shared.ScoreRows)
 	local ScreenFit = require(script.Parent.ScreenFit)
-	local PaperUI = require(script.Parent.PaperUI)
+	local Guide = require(script.Parent.Guide)
+local PaperUI = require(script.Parent.PaperUI)
 	local NameLine = require(script.Parent.NameLine)
 	local UIArt = require(Root.Shared.UIAssets)
+	outWords = PaperUI.blackOutline(PaperUI.loud(PaperUI.words(gui, "WayOut", "Way out", 0, 0, 260, 50, 34)))
+	outWords.AnchorPoint, outWords.TextXAlignment, outWords.TextColor3, outWords.Visible = Vector2.new(0.5, 0.5), Enum.TextXAlignment.Center, Color3.new(1, 1, 1), false
 	local function panel(name, anchor, position, size)
 		local frame = Instance.new("Frame")
 		frame.Name, frame.AnchorPoint, frame.BackgroundTransparency = name, anchor, 1
@@ -275,6 +295,7 @@ function HUD.start(getPlane, action)
 	-- The paper never shrinks while only the numbers change (Alan 2026-12-04, a phone: the timer "pulsates": Kalam's
 	-- digits differ in width, so "4:59" -> "4:58" resized the pencil every second); new words start it afresh.
 	local starRoom, laidOut, shape, widest = false, nil, nil, 0
+	local climb = require(script.Parent.PlaceLadder).new(round)
 	local function layPencil()
 		local h = PaperUI.isPhone() and 88 or 92
 		local screen = roundWords.AbsoluteSize.Y > 0 and roundWords.Size.Y.Offset / roundWords.AbsoluteSize.Y or 1
@@ -384,11 +405,11 @@ function HUD.start(getPlane, action)
 	end
 	Root:GetAttributeChangedSignal("TutorialRoom"):Connect(stripShown.refresh)
 	game.ReplicatedStorage.FlyFightPaper:WaitForChild("RoundView").OnClientEvent:Connect(function(snapshot)
-		votePhase, playing = snapshot.phase == "VOTE", snapshot.phase == "ACTIVE"
+		playing = snapshot.phase == "ACTIVE"
 		local remaining=snapshot.endsAt and math.max(0,math.ceil(snapshot.endsAt-snapshot.serverTime)) or 0
 		local text=crayon(({CONTROL="AIRSPACE"})[snapshot.mode] or snapshot.mode or "","D7282F").."   "..crayon(string.format("%d:%02d",math.floor(remaining/60),remaining%60),"1F5BC8")
 		local apart=PaperUI.isPhone() and "  " or "   " -- (a phone: closer, so the line is shorter and its words bigger)
-		local first=false
+		local first,rung,among,points=false,nil,nil,nil -- (rung: your place on the ladder, free-for-all only)
 		if snapshot.mode~="FFA" and snapshot.teams then
 			text..=apart..crayon(string.format("Red %.0f",snapshot.teams["team:1"]),"D22828").." - "..crayon(string.format("Blue %.0f",snapshot.teams["team:2"]),"2850D2")
 		elseif snapshot.pilots then
@@ -399,17 +420,20 @@ function HUD.start(getPlane, action)
 				local place=table.find(ScoreRows.sorted(snapshot.pilots),mine) -- (the scoreboard's own order)
 				local suffix=({"st","nd","rd"})[place] or "th"
 				text..=apart..crayon(string.format("%d pts",mine.contribution or 0),"D7282F").."   "..crayon(place..suffix,"7B3FB8")
-				first=place==1
+				rung,among,points=place,#snapshot.pilots,mine.contribution or 0
+				first=place==1 and points>0
 			end
 		end
-		-- Between rounds the strip shows the break's own clock (it showed the old round's mode at 0:00): the vote lap's,
-		-- then the next mode's countdown. The winners' moment hides it.
+		-- Between rounds the strip says what comes next (it showed the old round's mode at 0:00), and with more players here when. The
+		-- winners' moment hides it.
 		if snapshot.phase ~= "ACTIVE" and snapshot.phase ~= "ENDING" then
-			local label = snapshot.phase == "VOTE" and "VOTE" or snapshot.phase == "COUNTDOWN" and (({CONTROL="AIRSPACE"})[Root:GetAttribute("DevMode") or snapshot.nextMode] or Root:GetAttribute("DevMode") or snapshot.nextMode) -- DevMode: Studio's mode buttons win over the vote or nil
+			local mode = snapshot.phase == "HANGAR" and (Root:GetAttribute("DevMode") or snapshot.nextMode) -- (DevMode: Studio's mode buttons)
 			local left = snapshot.phaseEndsAt and math.max(0, math.ceil(snapshot.phaseEndsAt - snapshot.serverTime))
-			text = label and left and crayon(label, "D7282F") .. "   " .. crayon(string.format("%d:%02d", math.floor(left / 60), left % 60), "1F5BC8") or nil
-			first = false
+			text = mode and crayon("NEXT", "D7282F") .. "   " .. crayon(({ FFA = "FREE-FOR-ALL", TDM = "TEAM DOGFIGHT", CONTROL = "AIRSPACE" })[mode] or mode, "1F5BC8")
+				.. (left and apart .. crayon(string.format("%d:%02d", math.floor(left / 60), left % 60), "7B3FB8") or "") or nil
+			first, rung = false, nil
 		end
+		climb(rung, among, points)
 		-- The gold star sits at the strip's right end, so 1st-place words make room for it.
 		-- No round running (the Range, the tutorial's own room): no clock, mode or place.
 		roundWords.Text, stripShown.match, stripShown.first = text or "", text ~= nil and snapshot.endsAt ~= nil and FlightState.aimPoint == nil, first
@@ -462,7 +486,8 @@ function HUD.start(getPlane, action)
 	-- Words and cells keep about 30 pixels clear of the strip's torn ends (Alan: no text on the edge of the paper).
 	-- Trigger rows (`key` = "L" or "R") show which mouse button in a crayon box before the weapon's name.
 	-- d: the row's measures (PC unless given): strip height, cell size and step, the words' box height and value width.
-	local PC = { strip = 70, cellW = 31, cellH = 32, step = 33, wordsH = 60, valueW = 82, valueAt = 128 }
+	-- pic: the picture that says which bar it is (fan, heart, bolt: Guide), left of its name.
+	local PC = { pic = 56, strip = 70, cellW = 31, cellH = 32, step = 33, wordsH = 60, valueW = 82, valueAt = 128 }
 	local function bar(panel, name, y, cellsAt, width, key, d)
 		d = d or PC
 		local row = { strip = PaperUI.image(panel, name .. "Strip", UIArt.hud.notebook, 0, y, width, d.strip) }
@@ -474,6 +499,11 @@ function HUD.start(getPlane, action)
 			PaperUI.mouse(box, key, 36)
 		end
 		nameAt = d.nameAt or nameAt
+		local picture = ({ Health = "heart", Lift = "fan", Boost = "bolt" })[name]
+		if picture then
+			if not d.nameAt then nameAt = 100 end
+			Guide.picture(panel, picture, nameAt - d.pic - 6, y + (d.strip - d.pic) / 2, d.pic).Name = name .. "Picture"
+		end
 		row.name = PaperUI.words(panel, name .. "Name", key and "" or name:upper(), nameAt, y + (d.strip - d.wordsH) / 2, cellsAt - nameAt - 10, d.wordsH, 38)
 		row.name.TextScaled = true
 		local cap = Instance.new("UITextSizeConstraint")
@@ -495,28 +525,44 @@ function HUD.start(getPlane, action)
 			row.cells[k] = { empty = empty, clip = clip, fill = fill }
 		end
 		-- fills[k] = how full cell k is (0..1); missing cells are hidden. Cells from `worn` on are faded out.
+		-- (ten looks a second at some fifty cells: only what changed is written)
 		function row.show(fills, color, worn)
 			for k, cell in row.cells do
 				local on = row.on ~= false and fills[k] ~= nil
-				cell.empty.Visible, cell.clip.Visible = on, on
-				cell.fill.Image = HangarArt.bar[color]
-				cell.clip.Size = UDim2.fromOffset(d.cellW * math.clamp(fills[k] or 0, 0, 1), d.cellH)
-				cell.empty.ImageTransparency = worn and k > worn and 0.75 or 0
+				if cell.on ~= on then cell.on, cell.empty.Visible, cell.clip.Visible = on, on, on end
+				if cell.color ~= color then cell.color, cell.fill.Image = color, HangarArt.bar[color] end
+				local share = math.clamp(fills[k] or 0, 0, 1)
+				if cell.share ~= share then cell.share, cell.clip.Size = share, UDim2.fromOffset(d.cellW * share, d.cellH) end
+				local faded = worn ~= nil and k > worn
+				if cell.faded ~= faded then cell.faded, cell.empty.ImageTransparency = faded, faded and 0.75 or 0 end
 			end
 		end
 		function row.visible(on)
+			if row.on == on then return end
 			row.on = on
+			for _, cell in row.cells do cell.on = nil end -- (the line below shows them all: `show` puts them right)
 			for _, item in panel:GetChildren() do if item.Name:sub(1, #name) == name then item.Visible = on end end
 		end
 		return row
 	end
-	local left = corner("Bars", Vector2.new(0, 1), 630)
-	local pcRows = { health = bar(left, "Health", 160, 178, 630), lift = bar(left, "Lift", 85, 178, 630), boost = bar(left, "Boost", 10, 178, 630) }
+	local left = corner("Bars", Vector2.new(0, 1), 688)
+	local pcRows = { health = bar(left, "Health", 160, 236, 688), lift = bar(left, "Lift", 85, 236, 688), boost = bar(left, "Boost", 10, 236, 688) }
+	-- The key that boosts, on a slip of its own at the bar's end (Alan 2026-12-26: "It needs to say shift"); it follows Settings > Controls.
+	do
+		local Options = require(script.Parent.Options)
+		local slip = PaperUI.keepShape(PaperUI.image(left, "BoostKeySlip", UIArt.hud.slip, 680, 14, 150, 62, 1.5), UIArt.hud.slip)
+		local words = PaperUI.words(slip, "Words", "", 26, 8, 104, 46, 34)
+		words.TextXAlignment, words.TextScaled = Enum.TextXAlignment.Center, true
+		Instance.new("UITextSizeConstraint", words).MaxTextSize = 34
+		local function show() words.Text = Options.keyName("boost") end
+		Root:GetAttributeChangedSignal("Key_boost"):Connect(show)
+		show()
+	end
 	-- Touch screens (Alan 2026-12-20, live 2340: up top they covered the view, worst with Boost): under the plane in the
 	-- bottom middle, slimmer and shorter strips, the words kept at their size (already a phone's smallest).
-	local PHONE = { strip = 52, cellW = 24, cellH = 26, step = 26, wordsH = 44, valueW = 74, valueAt = 108, nameAt = 34 }
-	local barsTouch = panel("BarsTouch", Vector2.new(0.5, 1), UDim2.new(0.5, 0, 1, -6), UDim2.fromOffset(540, 164))
-	local touchRows = { health = bar(barsTouch, "Health", 112, 166, 540, nil, PHONE), lift = bar(barsTouch, "Lift", 56, 166, 540, nil, PHONE), boost = bar(barsTouch, "Boost", 0, 166, 540, nil, PHONE) }
+	local PHONE = { pic = 44, strip = 52, cellW = 24, cellH = 26, step = 26, wordsH = 44, valueW = 74, valueAt = 108, nameAt = 80 }
+	local barsTouch = panel("BarsTouch", Vector2.new(0.5, 1), UDim2.new(0.5, 0, 1, -6), UDim2.fromOffset(586, 164))
+	local touchRows = { health = bar(barsTouch, "Health", 112, 212, 586, nil, PHONE), lift = bar(barsTouch, "Lift", 56, 212, 586, nil, PHONE), boost = bar(barsTouch, "Boost", 0, 212, 586, nil, PHONE) }
 	-- Under the middle of the view while the brake (Space) or a phone's speed matching is slowing the plane: the game's
 	-- crayon words, no paper (Alan 2026-11-11: white words didn't match; a notebook strip behind them, he didn't like).
 	local slowTag = PaperUI.loud(PaperUI.words(panel("Slow", Vector2.new(0.5, 0.5), UDim2.fromScale(0.5, 0.66), UDim2.fromOffset(520, 66)), "SlowTag", "", 0, 0, 520, 66, 36))
@@ -547,6 +593,8 @@ function HUD.start(getPlane, action)
 		local lead, gets = leadOf(root, m, weapon, body)
 		return gets and (markOn[group] == root or CombatRules.marked(weapon, (lead - body.Position).Magnitude + 10)) and lead or nil
 	end
+	local foes, inAir, behind = {}, {}, {} -- this frame's: the enemies flying (their entry in `motion`), those a gun may pick, those off the screen
+	local function nearer(a, b) return a.rank < b.rank end
 	local aimMemory = {} -- which plane the marker is on and the phone aim guide is hooked onto (AimHelp.pick)
 	-- Reticles move every frame, after the camera.
 	RunService:BindToRenderStep("FlightReticles", Enum.RenderPriority.Camera.Value + 3, function()
@@ -576,7 +624,10 @@ function HUD.start(getPlane, action)
 		glint(plane, body, flying and not Root:GetAttribute("TutorialOpen"), enemy, seen, camera)
 		-- The enemies the marker may go to (AimHelp.pick chooses). Track each plane's turning so the lead curves with it.
 		local now = os.clock()
-		local inAir, guns = {}, flying and gunWeapons(plane) or {}
+		local guns, armed = flying and gunWeapons(plane) or {}, false
+		armed = next(guns) ~= nil
+		table.clear(foes); table.clear(inAir); table.clear(behind)
+		local screen = camera.ViewportSize
 		local look = FlightState.aim or (body and body.CFrame.LookVector)
 		-- The Range's card targets (CombatService:addCard) are picked like planes but get no diamond or arrow
 		-- (Alan 2026-10-21: the whole stage is in view).
@@ -589,8 +640,8 @@ function HUD.start(getPlane, action)
 			local root = other:FindFirstChild("Root")
 			if root and other ~= plane then
 				local m = motion[root]
-				local velocity = root.AssemblyLinearVelocity
-				if not m then m = { velocity = velocity, acceleration = Vector3.zero, at = now }; motion[root] = m end
+				local velocity = Glide.velocity(root)
+				if not m then m = { velocity = velocity, acceleration = Vector3.zero, at = now, root = root, aim = {} }; motion[root] = m end
 				local dt = now - m.at
 				if dt > 0 then
 					local raw = (velocity - m.velocity) / dt
@@ -598,17 +649,25 @@ function HUD.start(getPlane, action)
 					m.acceleration = m.acceleration:Lerp(raw, 1 - math.exp(-6 * dt))
 					m.velocity, m.at = velocity, now
 				end
-				if next(guns) and other:GetAttribute("State") == "FLYING" and enemy(plane, other) and (root == aimMemory.hook or seen(root)) then
-					local away = root.Position - body.Position
+				-- What the marker, the diamonds and the arrows all ask, once a plane.
+				if not flying or other:GetAttribute("State") ~= "FLYING" or not enemy(plane, other) then continue end
+				local at = root.Position
+				local point, onScreen = camera:WorldToViewportPoint(at)
+				m.point, m.ahead, m.model = point, onScreen, other
+				if other.Parent == planes then table.insert(foes, m) end
+				if armed and (root == aimMemory.hook or seen(root)) then
+					local away = at - body.Position
 					-- Only a plane a gun can reach is picked, by the lead of the first gun that does.
 					local way, reach = away.Unit, 0
 					for group = 1, 2 do
 						local lead = guns[group] and markFor(group, guns[group], root, m, body)
 						if lead then way, reach = (lead - body.Position).Unit, math.huge; break end
 					end
-					local _, onScreen = camera:WorldToViewportPoint(root.Position)
-					inAir[root] = { angle = math.acos(math.clamp(look:Dot(way), -1, 1)), body = math.acos(math.clamp(look:Dot(away.Unit), -1, 1)),
-						nose = math.acos(math.clamp(math.max(body.CFrame.LookVector:Dot(way), body.CFrame.LookVector:Dot(away.Unit)), -1, 1)), range = away.Magnitude, reach = reach, seen = seen(root), onScreen = onScreen }
+					local aim, straight, nose = m.aim, away.Unit, body.CFrame.LookVector
+					aim.angle, aim.body = math.acos(math.clamp(look:Dot(way), -1, 1)), math.acos(math.clamp(look:Dot(straight), -1, 1))
+					aim.nose = math.acos(math.clamp(math.max(nose:Dot(way), nose:Dot(straight)), -1, 1))
+					aim.range, aim.reach, aim.seen, aim.onScreen = away.Magnitude, reach, seen(root), onScreen
+					inAir[root] = aim
 				end
 			end
 		end
@@ -616,37 +675,36 @@ function HUD.start(getPlane, action)
 		local target = AimHelp.pick(AimHelp.eased(Gameplay.combat, Players.LocalPlayer:GetAttribute("EasyAim") or 0), aimMemory, FlightState, now, inAir)
 		FlightState.target = target
 		local shown = 0
-		for _, other in ipairs(flying and planes:GetChildren() or {}) do
-			local root = other:FindFirstChild("Root")
-			if root and other:GetAttribute("State") == "FLYING" and enemy(plane, other) then
-				local point, visible = camera:WorldToViewportPoint(root.Position)
-				if visible and seen(root) then
-					shown += 1
-					local marker = markerFor(shown)
-					marker.Position, marker.Visible = UDim2.fromOffset(point.X, point.Y - 14), true
-					local mark = markOf(other)
-					marker.BackgroundColor3 = mark and mark.color or Color3.fromRGB(255, 120, 80)
-				end
+		local hit = FlightState.hitBy
+		local shooter = hit and now - hit.at < SHOT_FOR and hit.id or nil
+		for _, m in foes do
+			if m.ahead and seen(m.root) then
+				shown += 1
+				local marker = markerFor(shown)
+				marker.Position, marker.Visible = UDim2.fromOffset(m.point.X, m.point.Y - 14), true
+				local mark = markOf(m.model)
+				marker.BackgroundColor3 = m.model.Name == shooter and Color3.fromRGB(255, 50, 40) or mark and mark.color or Color3.fromRGB(255, 120, 80)
+				marker.Size = m.model.Name == shooter and UDim2.fromOffset(15, 15) or UDim2.fromOffset(9, 9)
 			end
 		end
+		if shown > 0 or not flying then seenAt, nearestFoe = now, nil end
 		for index = shown + 1, #markers do markers[index].Visible = false end
-		-- Off-screen arrows: the nearest enemies within 800 studs that are behind or beside you and not hidden behind
-		-- the city (up to 4), plus always the plane locking on to you, in red.
-		local behind = {}
-		for _, other in ipairs(flying and planes:GetChildren() or {}) do
-			local root = other:FindFirstChild("Root")
-			if root and other:GetAttribute("State") == "FLYING" and enemy(plane, other) then
-				local point, visible = camera:WorldToViewportPoint(root.Position)
-				local size = camera.ViewportSize
-				local onScreen = visible and point.X >= 0 and point.X <= size.X and point.Y >= 0 and point.Y <= size.Y
-				local locker = other:GetAttribute("LockTarget") == plane.Name
-				local distance = (root.Position - body.Position).Magnitude
-				if not onScreen and (locker or distance < 800 and seen(root)) then
-					table.insert(behind, { root = root, locker = locker, rank = locker and -1 or distance })
+		-- Off-screen arrows, red: whoever is locking on to you, and whoever is shooting you.
+		local shotFrom, near, nearGap = nil, nil, math.huge
+		for _, m in foes do
+			local point = m.point
+			if not (m.ahead and point.X >= 0 and point.X <= screen.X and point.Y >= 0 and point.Y <= screen.Y) then
+				local locker = m.model:GetAttribute("LockTarget") == plane.Name
+				if m.model.Name == shooter then shotFrom = m.root
+				elseif locker then
+					m.rank = (m.root.Position - body.Position).Magnitude
+					table.insert(behind, m)
 				end
 			end
+			local gap = (m.root.Position - body.Position).Magnitude * (m.root == nearestFoe and 0.8 or 1) -- (it stays on one plane until another is clearly nearer)
+			if gap < nearGap then near, nearGap = m.root, gap end
 		end
-		table.sort(behind, function(a, b) return a.rank < b.rank end)
+		table.sort(behind, nearer)
 		-- Puts an edge arrow on the screen's rim pointing at `world`.
 		local function pointAt(arrow, world, color)
 			-- Direction on screen (x right, y down); straight behind points down.
@@ -677,14 +735,26 @@ function HUD.start(getPlane, action)
 			local arrow = entry and arrowFor(index) or arrows[index]
 			arrow.Visible = entry ~= nil and entry ~= false
 			if arrow.Visible then
-				pointAt(arrow, entry.root.Position, entry.locker and Color3.fromRGB(255, 50, 40) or Color3.fromRGB(255, 120, 80))
+				pointAt(arrow, entry.root.Position, Color3.fromRGB(255, 50, 40))
 			end
+		end
+		shooterArrow.Visible = shotFrom ~= nil
+		if shotFrom then
+			pointAt(shooterArrow, shotFrom.Position, Color3.fromRGB(255, 50, 40))
+			shooterArrow.UIScale.Scale *= 1.6
+		end
+		nearestFoe = near
+		quietArrow.Visible = flying and near ~= nil and now - seenAt > ALONE_FOR and not shotFrom and #behind == 0 and not ductSince and not FlightState.aimPoint
+		if quietArrow.Visible then
+			pointAt(quietArrow, near.Position, Color3.fromRGB(255, 150, 90))
+			quietArrow.UIScale.Scale *= 0.8
 		end
 		-- Airspace Control: a yellow arrow to the zone while it is off screen (to the next spot once it is about to move).
 		local zoneState = Zone.state
 		local goal = zoneState.zone and (zoneState.moveIn <= Gameplay.rounds.control_warning_seconds and zoneState.nextZone or zoneState.zone)
 		local goalAt = goal and Vector3.new(table.unpack(goal.center))
-		local _, goalSeen = goalAt and camera:WorldToViewportPoint(goalAt)
+		local goalSeen = false
+		if goalAt then _, goalSeen = camera:WorldToViewportPoint(goalAt) end
 		-- When the zone moves, a bigger green arrow flashes toward the new spot for a moment, on screen or not, so the
 		-- player can turn toward it (Alan 2026-10-14).
 		if zoneState.zone ~= lastZone then
@@ -698,18 +768,18 @@ function HUD.start(getPlane, action)
 		end
 		zoneArrow.Visible = flying and goalAt ~= nil and not goalSeen and not zoneMoveArrow.Visible
 		if zoneArrow.Visible then pointAt(zoneArrow, goalAt, Color3.fromRGB(255, 205, 40)) end
-		-- The vote lap: a white arrow to the nearest vote ring while none is on screen.
-		local nearest, anySeen
-		if flying and votePhase then
-			for _, ring in Gameplay.rounds.vote_rings do
-				local at = Vector3.new(table.unpack(ring.center))
-				local _, seen = camera:WorldToViewportPoint(at)
-				anySeen = anySeen or seen
-				if not nearest or (at - body.Position).Magnitude < (nearest - body.Position).Magnitude then nearest = at end
-			end
+		-- Lost in the ceiling ducts for LOST_FOR seconds: a green arrow to the next turn on the way to the nearest vent (DuctRules.wayOut).
+		local outAt = flying and DuctRules.wayOut(body.Position, body.CFrame.LookVector) or nil
+		ductSince = outAt and (ductSince or now) or nil
+		outArrow.Visible = outAt ~= nil and now - ductSince > LOST_FOR
+		if outArrow.Visible then
+			pointAt(outArrow, outAt, Color3.fromRGB(60, 220, 90))
+			local point, ahead = camera:WorldToViewportPoint(outAt)
+			if ahead and point.X > 0 and point.X < screen.X and point.Y > 0 and point.Y < screen.Y then outArrow.Position, outArrow.Rotation = UDim2.fromOffset(point.X, point.Y - 34 * outArrow.UIScale.Scale), 90 end
+			outArrow.UIScale.Scale *= 1.3
+			outWords.Position = outArrow.Position + UDim2.fromOffset(0, (outArrow.Rotation == 90 and -34 or 34) * outArrow.UIScale.Scale)
 		end
-		voteArrow.Visible = nearest ~= nil and not anySeen
-		if voteArrow.Visible then pointAt(voteArrow, nearest, Color3.fromRGB(255, 255, 255)) end
+		outWords.Visible = outArrow.Visible
 		local noseRange = 300
 		if target then
 			-- Where the target will be when a shot fired now reaches it, following its current turn.
@@ -724,7 +794,7 @@ function HUD.start(getPlane, action)
 			place(bracket, path and Course.pathAt(path, workspace:GetServerTimeNow()).Position or target.Position)
 			-- The nose dot sits at the left-click lead's range, so dot-on-marker means the guns really point there.
 			local anyHit, anyHelped, b = false, false, bracket.Position
-			FlightState.onTarget = false -- FIRE's ring is red or yellow (its shots land): phone auto-fire (CombatController)
+			FlightState.lands[1], FlightState.lands[2] = false, false -- each weapon's mark is red or yellow (its shots land): phone auto-fire (CombatController)
 			FlightState.leadPoint = nil -- the first mark that shows
 			FlightState.leadPoint2 = nil -- the secondary's diamond, when both weapons' marks show (the phone aim guide)
 			for group, pipper in ipairs(pippers) do
@@ -745,7 +815,7 @@ function HUD.start(getPlane, action)
 					local onTarget = pipper.Visible and lands
 					helped = pipper.Visible and helped
 					anyHit, anyHelped = anyHit or onTarget, anyHelped or helped
-					if group == 1 then FlightState.onTarget = onTarget or helped end
+					FlightState.lands[group] = onTarget or helped
 					pipper.BackgroundTransparency = onTarget and 0.35 or helped and 0.65 or 1
 					local a = pipper.Position
 					local dx, dy = a.X.Offset - b.X.Offset, a.Y.Offset - b.Y.Offset
@@ -759,7 +829,7 @@ function HUD.start(getPlane, action)
 			local on = anyHit or anyHelped
 			noseDot.BackgroundColor3, noseDot.Size = anyHit and NOSE_ON or anyHelped and NOSE_HELPED or NOSE, UDim2.fromOffset((on and 11 or 10) * crosshairScale, (on and 11 or 10) * crosshairScale)
 		else
-			FlightState.leadFor, FlightState.leadPoint, FlightState.leadPoint2, FlightState.onTarget = nil, nil, nil, false
+			FlightState.leadFor, FlightState.leadPoint, FlightState.leadPoint2, FlightState.lands[1], FlightState.lands[2] = nil, nil, nil, false, false
 			table.clear(markOn)
 			noseDot.BackgroundColor3, noseDot.Size = NOSE, UDim2.fromOffset(10 * crosshairScale, 10 * crosshairScale)
 			bracket.Visible = false
@@ -793,6 +863,67 @@ function HUD.start(getPlane, action)
 			lockBox.Visible = false
 		end
 	end)
+	-- Health, Lift and Boost change on the frame their number does (Alan 2026-12-26: these "have to be instant"), each redrawing only
+	-- itself; the ten looks a second below also call them (a new plane, a finger where there was a mouse).
+	local function rowsNow() return Touch.active() and touchRows or pcRows end
+	local draw = {}
+	function draw.health(plane)
+		local rows, health = rowsNow(), plane:GetAttribute("Health") or 0
+		local cap, full = plane:GetAttribute("MaxHealth") or 120, plane:GetAttribute("OriginalHealth") or 120
+		-- Worn maximum: repairs can't reach the faded cells.
+		rows.health.show(tenths(health, full), "red", cap < full and cap / full * 10 or nil)
+		rows.health.value.Text = tostring(math.max(0, math.ceil(health)))
+	end
+	function draw.lift(plane)
+		local rows, lift = rowsNow(), plane:GetAttribute("Lift") or 0
+		rows.lift.show(tenths(lift, plane:GetAttribute("LiftMax") or 90), "orange")
+		rows.lift.value.Text = string.format("%ds", math.ceil(lift))
+		rows.lift.name.TextColor3 = lift <= 0 and Color3.fromRGB(200, 40, 20) or PaperUI.INK -- out of Lift
+	end
+	function draw.boost(plane)
+		local rows, most = rowsNow(), plane:GetAttribute("BoostMax") or 0
+		rows.boost.visible(most > 0)
+		rows.boost.show(tenths(plane:GetAttribute("Boost") or 0, most), "blue")
+		rows.boost.value.Text = string.format("%.1fs", plane:GetAttribute("Boost") or 0)
+	end
+	local listening, ears = nil, {}
+	local function listen(plane)
+		if plane == listening then return end
+		for _, ear in ears do ear:Disconnect() end
+		listening = plane
+		table.clear(ears)
+		for attribute, bar in { Health = "health", MaxHealth = "health", Lift = "lift", Boost = "boost" } do
+			table.insert(ears, plane:GetAttributeChangedSignal(attribute):Connect(function() if gui.Enabled then draw[bar](plane) end end))
+		end
+	end
+	local TINT = { from = 150, full = 450, most = 0.5 } -- studs from the camera: none before `from`, `most` of the colour from `full` on
+	local outlines = {} -- plane -> its outline
+	-- What the outline goes round: the paper with its skin, in a group of its own. Roblox draws all it goes round a second time, and the guns
+	-- and booster were nine tenths of that (2026-12-26: 13,000 to 20,000 triangles a plane, the paper 1,300 to 1,900). The big skins that
+	-- stand in for the whole plane keep it round everything: their own pieces stay where their motion looks for them.
+	local gear = {} -- piece name -> is it a gun's or a booster's
+	local function paperOf(plane)
+		local look = plane:FindFirstChild("Appearance")
+		if not look then return plane end
+		local group = look:FindFirstChild(Aircraft.GROUP)
+		if SkinFit.has(plane:GetAttribute("Skin")) then
+			if group then
+				for _, part in group:GetChildren() do part.Parent = look end
+				group:Destroy()
+			end
+			return plane
+		end
+		if not group then
+			group = Instance.new("Model")
+			group.Name, group.Parent = Aircraft.GROUP, look
+		end
+		for _, part in look:GetChildren() do
+			local name = part.Name
+			if gear[name] == nil then gear[name] = string.match(name, "^Mount") ~= nil or string.match(name, "^Booster") ~= nil end
+			if not gear[name] and part:IsA("BasePart") then part.Parent = group end
+		end
+		return group
+	end
 	local update, noteAt = 0, 0
 	Root:GetAttributeChangedSignal("Cutscene"):Connect(function() update = 1 end) -- (the launch throw: the desk menu goes on the same frame)
 	RunService.RenderStepped:Connect(function(dt)
@@ -808,8 +939,8 @@ function HUD.start(getPlane, action)
 		-- weapons or news note; its box says what happens next).
 		-- After a crash too, once Launch and Hangar are up (QuickLaunch): on a phone they stand where the bars are.
 		local foldCam,quick=Players.LocalPlayer.PlayerGui:FindFirstChild("FoldCam"),Players.LocalPlayer.PlayerGui:FindFirstChild("QuickLaunch")
-		local watching=foldCam~=nil and foldCam.Enabled or quick~=nil and quick.Enabled
-		gui.Enabled=shown and not inHangar and not Root:GetAttribute("WinnersMoment") and not watching and not Root:GetAttribute("StandingsOpen") -- (the report card's row sits where the weapon slip is)
+		local watching=foldCam~=nil and foldCam.Enabled or quick~=nil and quick.Enabled and not inHangar
+		gui.Enabled=shown and not inHangar and not Root:GetAttribute("HangarBreak") and not Root:GetAttribute("WinnersMoment") and not watching and not Root:GetAttribute("StandingsOpen") -- (the report card's row sits where the weapon slip is)
 		matchInfo.Enabled=shown and not Root:GetAttribute("FirstDesk") -- (a first visit's desk: only the plane and its note)
 		-- The match strip stays in the middle (Alan 2026-12-04); where that would run into the Menu strip (phones) it
 		-- shrinks to clear it, never moving off the middle, so it never meets the kill feed either.
@@ -819,16 +950,25 @@ function HUD.start(getPlane, action)
 		local menuButton = menu and menu:FindFirstChild("OpenMenu")
 		local menuRight = menuButton and menuButton.Visible and not Root:GetAttribute("StandingsOpen") and menuButton.AbsolutePosition.X + menuButton.AbsoluteSize.X or 0
 		local middle, normal = workspace.CurrentCamera.ViewportSize.X / 2, ScreenFit.scale(ScreenFit.HUD)
-		top.UIScale.Scale = math.clamp((middle - menuRight - ScreenFit.GAP * 2) / (round.Size.X.Offset / 2), 0.2, phone and (Root:GetAttribute("StandingsOpen") and math.min(0.6, ScreenFit.scale(0) * 1.65) or math.max(normal, 0.6)) or normal) -- (on the open scoreboard it stays above its column heads: the board shrinks on a small phone)
-		-- (the smallest phones, 667 points wide: even at its least size it would start under the Menu strip, so it moves over; not beside the report card,
-		-- where only "Tap for standings" shows, lower than Menu)
-		top.Position = UDim2.fromOffset(middle + (Root:GetAttribute("CardUp") and 0 or 1) * math.max(0, menuRight + ScreenFit.GAP - (middle - math.max(round.Size.X.Offset, 372) / 2 * top.UIScale.Scale)), 8) -- (372: "Tap for standings")
+		-- With the voice button on, Roblox's own buttons push Menu nearly to the middle and the strip was unreadable (2026-12-26): it, with the
+		-- ladder at its left end, then takes the room between Menu and the kill feed, a little off the middle.
+		local ladder = round:FindFirstChild("Ladder")
+		local wide = round.Size.X.Offset
+		local toLeft = wide / 2 + (ladder and ladder.Visible and 72 or 0)
+		local least = phone and math.clamp((feed.AbsolutePosition.X - menuRight - ScreenFit.GAP * 2) / (toLeft + wide / 2), 0.2, 0.34) or 0.2
+		top.UIScale.Scale = math.clamp((middle - menuRight - ScreenFit.GAP * 2) / toLeft, least, phone and (Root:GetAttribute("StandingsOpen") and math.min(0.6, ScreenFit.scale(0) * 1.65) or math.max(normal, 0.6)) or normal) -- (on the open scoreboard it stays above its column heads: the board shrinks on a small phone)
+		-- (not beside the report card, where only "Tap for standings" shows, lower than Menu)
+		top.Position = UDim2.fromOffset(middle + (Root:GetAttribute("CardUp") and 0 or 1) * math.max(0, menuRight + ScreenFit.GAP - (middle - math.max(toLeft, 186) * top.UIScale.Scale)), 8) -- (186: half of "Tap for standings")
 		feed.Position = phone and UDim2.new(1, -8, 0, 8) or UDim2.new(1, -16, 0, 10)
+		-- (what a flight earned stands right under the feed's second slip: the older two step away meanwhile)
+		local payout = Players.LocalPlayer.PlayerGui:FindFirstChild("GoingDown")
+		local two = payout ~= nil and payout.Enabled
+		feed.ClipsDescendants, feed.Size = two, UDim2.fromOffset(530, two and 112 or 240)
 		-- A small computer screen: the slips take the room up to the match strip (Airspace's is the widest), or a long
 		-- line's words are 10 pixels (1366 x 768, 2026-12-19).
 		feed.UIScale.Scale = phone and normal or math.max(normal, math.min(0.82, ScreenFit.view().X * (capture.Visible and 0.29 or 0.32) / feed.Size.X.Offset))
 		-- (and between matches, to mute somebody: from the report card on; a team round's two cards leave no room)
-		tapPaper.Visible = touch and (round.Visible and (playing or Root:GetAttribute("VoteOpen") or Root:GetAttribute("NextRoundUp")) or Root:GetAttribute("CardUp") == true and not Root:GetAttribute("Cutscene") and (plane:GetAttribute("Team") or "") == "") and not watching and not Root:GetAttribute("StandingsOpen")
+		tapPaper.Visible = touch and (round.Visible and (playing or Root:GetAttribute("HangarBreak")) or Root:GetAttribute("CardUp") == true and not Root:GetAttribute("Cutscene") and (plane:GetAttribute("Team") or "") == "") and not watching and not Root:GetAttribute("StandingsOpen")
 		for _, piece in { capture, status, threat, lockInfo } do
 			local x, y, fit = ScreenFit.place(piece)
 			piece.Position, piece.Fit.Scale = UDim2.new(0.5, x, 0, y), fit
@@ -840,19 +980,36 @@ function HUD.start(getPlane, action)
 		-- Outline other planes so they read at range: orange for enemies (or their mark's colour), blue for teammates.
 		for _, other in ipairs(planes:GetChildren()) do
 			if other ~= plane then
-				local outline = other:FindFirstChild("Outline") or Instance.new("Highlight")
-				outline.Name, outline.FillTransparency, outline.OutlineTransparency = "Outline", 1, 0.15
+				local outline = outlines[other]
+				if not outline then
+					outline = Instance.new("Highlight")
+					outlines[other] = outline
+					other.Destroying:Once(function() outlines[other] = nil; outline:Destroy() end)
+				end
+				outline.OutlineTransparency = 0.15
 				outline.DepthMode = Enum.HighlightDepthMode.Occluded
 				local mark = markOf(other)
 				outline.OutlineColor = not enemy(plane, other) and Color3.fromRGB(110, 190, 255) or mark and mark.color or Color3.fromRGB(255, 120, 80)
 				-- The red is close to the enemies' orange, so it also beats slowly.
 				if mark and mark.pulse then outline.OutlineTransparency = 0.25 + 0.25 * math.sin(os.clock() * 6) end
 				local root = other:FindFirstChild("Root")
+				-- A far plane also gets a light tint of the outline's colour (Alan 2026-12-26: "make the enemies more visible"), none up close,
+				-- so skins show. In steps: only what changed is written.
+				local gap = root and (root.Position - workspace.CurrentCamera.CFrame.Position).Magnitude or 0
+				local tint = math.round(math.clamp((gap - TINT.from) / (TINT.full - TINT.from), 0, 1) * 10) / 10
+				local fill = 1 - (Root:GetAttribute("DevTint") or TINT.most) * tint
+				if outline.FillTransparency ~= fill then outline.FillTransparency = fill end
+				if outline.FillColor ~= outline.OutlineColor then outline.FillColor = outline.OutlineColor end
 				-- The chalk cloud hides outlines like a wall (Alan 2026-10-15); outlines only stop at real walls.
-				outline.Enabled = other:GetAttribute("State") == "FLYING"
+				local seen = other:GetAttribute("State") == "FLYING"
 					and not (root and ChalkCloud.blocks(workspace.CurrentCamera.CFrame.Position, root.Position))
-				outline.Parent = other
-				markWord(other, mark, outline.Enabled)
+				if other:GetAttribute("Side") ~= outline.OutlineColor then other:SetAttribute("Side", outline.OutlineColor) end -- (LightMode)
+				-- (away, not switched off: an outline that is off still costs. Light mode paints its far planes instead; every plane near enough
+				-- to fight keeps its outline on every phone: Alan 2026-12-26, none was "game breaking")
+				local lit = seen and not other:GetAttribute("Far")
+				if lit then outline.Adornee = paperOf(other) end
+				outline.Parent = if lit then other else nil
+				markWord(other, mark, seen)
 			else
 				markWord(other, markOf(other), other:GetAttribute("State") == "FLYING") -- you, when you are the one wanted or hunted
 			end
@@ -885,22 +1042,13 @@ function HUD.start(getPlane, action)
 			capture.Words.Text = zone.zone and zone.moveIn <= Gameplay.rounds.control_warning_seconds
 				and string.format("MOVING IN %d", math.ceil(zone.moveIn)) or crayon(holder[1], holder[2])
 		end
-		local health, cap, full = plane:GetAttribute("Health") or 0, plane:GetAttribute("MaxHealth") or 120, plane:GetAttribute("OriginalHealth") or 120
-		local lift, liftMax = plane:GetAttribute("Lift") or 0, plane:GetAttribute("LiftMax") or 90
-		local boostMax = plane:GetAttribute("BoostMax") or 0
 		local touchNow = Touch.active()
 		local pinned = plane:GetAttribute("Pinned") -- the Range: nothing hurts you and Lift never runs out
-		left.Visible, barsTouch.Visible = not touchNow and not pinned, touchNow and not pinned
-		local rows = touchNow and touchRows or pcRows
-		-- Worn maximum: repairs can't reach the faded cells.
-		rows.health.show(tenths(health, full), "red", cap < full and cap / full * 10 or nil)
-		rows.health.value.Text = tostring(math.max(0, math.ceil(health)))
-		rows.lift.show(tenths(lift, liftMax), "orange")
-		rows.lift.value.Text = string.format("%ds", math.ceil(lift))
-		rows.lift.name.TextColor3 = lift <= 0 and Color3.fromRGB(200, 40, 20) or PaperUI.INK -- out of Lift
-		rows.boost.visible(boostMax > 0)
-		rows.boost.show(tenths(plane:GetAttribute("Boost") or 0, boostMax), "blue")
-		rows.boost.value.Text = string.format("%.1fs", plane:GetAttribute("Boost") or 0)
+		left.Visible, barsTouch.Visible = not touchNow and not pinned, touchNow and not pinned and state ~= "DESTROYED" -- (down: Launch and Hangar stand there)
+		listen(plane)
+		draw.health(plane)
+		draw.lift(plane)
+		draw.boost(plane)
 		local flyingNow = plane:GetAttribute("State") == "FLYING"
 		local slow = flyingNow and (plane:GetAttribute("Braking") and "BRAKE" or FlightState.matching and "SPEED MATCH") or ""
 		slowTag.Text, slowTag.Visible = slow, slow ~= ""
@@ -918,7 +1066,7 @@ function HUD.start(getPlane, action)
 				-- Guns that overheat: ten green cells while cool, emptying as the gun heats; red while it cools down.
 				local cool, color = 1 - (plane:GetAttribute(name .. "Heat") or 0), plane:GetAttribute(name .. "Cooling") and "red" or "green"
 				row.show(tenths(cool, 1), color)
-				Touch.gauge(button, cool, color, weapon, color == "red" and "Too hot" or nil) -- (a button that can't be used says why)
+				if touch then Touch.gauge(button, cool, color, weapon, color == "red" and "Too hot" or nil) end -- (a button that can't be used says why)
 			else
 				-- One pip per weapon on this trigger: orange while reloading, green when ready; a ready eraser's pip
 				-- fills blue while it locks and turns red once locked.
@@ -934,7 +1082,7 @@ function HUD.start(getPlane, action)
 				for _, share in fills do total += share end
 				-- "Reloading" once the wait is long enough to read: said at once, a fast gun's button would flicker.
 				row.waitSince = color == "orange" and (row.waitSince or os.clock()) or nil
-				Touch.gauge(button, #fills > 0 and total / #fills or 0, color, weapon, row.waitSince and os.clock() - row.waitSince > 0.6 and "Reloading" or nil)
+				if touch then Touch.gauge(button, #fills > 0 and total / #fills or 0, color, weapon, row.waitSince and os.clock() - row.waitSince > 0.6 and "Reloading" or nil) end
 			end
 		end
 		-- Phones: the FIRE and 2 buttons stand where the weapons panel was and show its state; Health, Lift and Boost are

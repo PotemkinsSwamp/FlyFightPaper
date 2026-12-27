@@ -542,7 +542,7 @@ function Customize.draw(content, ctx)
 	local mystery = state.tryLook ~= nil and state.tryLook.kind == "skin" and hidden(ctx, state.tryLook) and (state.tryLook.mystery or true)
 	ctx.preview(candidate or draft, PHOTO, diagram, true, nil, content, Customize.shownSkin(ctx), trail, mystery or nil)
 	local valid, reason = builder:validate(draft)
-	local stats = ctx.catalog:deriveStats(draft)
+	local stats = ctx.catalog:deriveStats(draft, ctx.profile.upgrades)
 	local saveY = 790 -- Save loadout's top (lower under a phone's taller goals paper)
 	local note = builder.message ~= "" and builder.message or (not valid and tostring(reason))
 		or state.dropAsk and "You have changes you haven't saved. Click Back again to drop them."
@@ -555,7 +555,7 @@ function Customize.draw(content, ctx)
 	if state.trying then
 		local part = state.trying
 		if state.slot == "weapons" then about(part.name .. ": " .. part.description) end
-		ctx.statSheet(ctx.catalog:deriveStats(candidate) or stats, stats, STATS_X, STATS_Y, STATS_W, "tall")
+		ctx.statSheet(ctx.catalog:deriveStats(candidate, ctx.profile.upgrades) or stats, stats, STATS_X, STATS_Y, STATS_W, "tall")
 		if ctx.owned(part) then
 			note = part.name .. ": the numbers show what it changes. Select puts it on."
 			button(content, "SelectPart", Art.buttonGreen, "Select", 735, 980, 240, 70, -1, function()

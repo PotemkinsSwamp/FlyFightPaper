@@ -36,6 +36,7 @@ local Report = require(script.Parent.Report)
 local ChestArtwork = require(script.Parent.ChestArtwork)
 local Unlock = require(script.Parent.UnlockMoment)
 local FirstVisit = require(script.Parent.FirstVisit)
+local Quick = require(script.Parent.QuickLaunch)
 local EconomyRules = require(Root.Shared.EconomyRules)
 local Friends = require(Root.Generated.Economy).friends
 local dress = require(script.Parent.TornPaper).dress
@@ -85,7 +86,7 @@ local POP = {
 -- Words at least 30 pixels at 1080p and 21 on a phone, 18 points on a notched iPhone (Alan 2026-12-18): papers grown to fit.
 local SHEET = {
 	pc = { board = { 300, 110, 1320, 900 }, title = { 340, 136, 470, 111, 72 }, pin = 40, close = { 1512, 140, 76 },
-		tabs = { { 836, 160, 220, 64 }, { 1072, 160, 220, 64 }, 32 }, cork = { 340, 268, 1240, 214 }, corkPad = 24, gap = 24,
+		tabs = { { 836, 160, 220, 64 }, { 1072, 160, 400, 64 }, 32 }, cork = { 340, 268, 1240, 214 }, corkPad = 24, gap = 24,
 		thumb = 190, tape = { 176, 46, 30 }, flying = { 84, 40, 30 },
 		hint = { 350, 860, 440, 100, 30 }, big = { 360, 508, 400 }, bigTape = { 380, 56, 36 },
 		-- the notebook sheet at its own shape; rows stand on its ruled lines, right of the red margin (rows: label x, w;
@@ -95,7 +96,7 @@ local SHEET = {
 		custom = { 1250, 520, 320, 90, 40 }, fresh = { 1260, 636, 300, 80, 38 }, plate = { 1290, 722, 240, 50, 30 }, fly = { 1230, 800, 360, 112, 64 } },
 	-- a phone: the cork across the whole sheet (bigger photos), the hint over the buttons on the right
 	phone = { board = { 12, 6, 828, 381 }, title = { 24, 12, 150, 44, 26 }, pin = 15, close = { 782, 12, 46 },
-		tabs = { { 186, 14, 112, 42 }, { 308, 14, 100, 42 }, 21 }, cork = { 22, 62, 808, 116 }, corkPad = 10, gap = 10,
+		tabs = { { 186, 14, 112, 42 }, { 308, 14, 230, 42 }, 21 }, cork = { 22, 62, 808, 116 }, corkPad = 10, gap = 10,
 		thumb = 124, tape = { 104, 28, 21 }, flying = { 58, 28, 21 },
 		hint = { 466, 182, 364, 64, 21 }, big = { 24, 188, 178 }, bigTape = { 168, 30, 21 },
 		-- plain cream paper here: the notebook's ruled lines are too close together at this size for rows to stand on them
@@ -204,6 +205,7 @@ function DeskHangar.new(playerGui, api)
 	local pinned = {} -- pieces kept at the screen's right edge however wide it is: the piece, its x and width on the stage
 	-- (some phones and accounts can't send invites: then just the scrap with its bonus, as the Menu board hides its button)
 	-- (worded as the PC version's pack expects it, D:/FlyFightSteam tools/make_pack.py: no Roblox invites there)
+	local upgrades -- the pilot's own (PartUpgrades)
 	local thanked = 0 -- how many invited friends have opened their gift chest (the profile's)
 	local pop, closeInvite -- the invite paper while it is up
 	local canInvite = false
@@ -610,11 +612,11 @@ function DeskHangar.new(playerGui, api)
 		end
 		local cx, cy, cs = table.unpack(L.close)
 		white(PaperUI.button(stage, "Close", Assets.mainmenu.boxRed, "X", cx, cy, cs, cs, 2, function() closeSheet() end, math.floor(cs * 0.7)).Label)
-		-- My planes / Presets: the yellow one is the tab you're on (and its words say so too).
+		-- My planes / Ready-made planes: the yellow one is the tab you're on (and its words say so too).
 		local a, b, tabSize = table.unpack(L.tabs)
 		for i, spot in { a, b } do
 			local tab = i == 1 and "mine" or "presets"
-			S.tabs[i] = strip(stage, i == 1 and "MyPlanes" or "Presets", "cream", 2, i == 1 and "My planes" or "Presets",
+			S.tabs[i] = strip(stage, i == 1 and "MyPlanes" or "Presets", "cream", 2, i == 1 and "My planes" or "Ready-made planes",
 				spot[1], spot[2], spot[3], spot[4], 1, function() if S.tab ~= tab then setTab(tab) end end, tabSize)
 			S.tabs[i].Label.TextColor3 = PaperUI.INK
 		end
@@ -713,7 +715,7 @@ function DeskHangar.new(playerGui, api)
 			S.bigView.ImageColor3 = plane.locked and Color3.fromRGB(70, 70, 80) or WHITE
 			S.bigName.Text = plane.name
 		end
-		local stats = plane.loadout and Catalog:deriveStats(plane.loadout)
+		local stats = plane.loadout and Catalog:deriveStats(plane.loadout, upgrades)
 		local utility = plane.loadout and plane.loadout.utility and Catalog:get(plane.loadout.utility)
 		local boost = utility and utility.boost_seconds or 0
 		local part = share()
@@ -836,7 +838,7 @@ function DeskHangar.new(playerGui, api)
 		if profile and profile.presets then
 			local changed = HttpService:JSONEncode(profile.presets) ~= HttpService:JSONEncode(presets or {})
 			local dressed = HttpService:JSONEncode(profile.looks and profile.looks.worn or {}) ~= HttpService:JSONEncode(looks and looks.worn or {})
-			presets, looks = profile.presets, profile.looks
+			presets, looks, upgrades = profile.presets, profile.looks, profile.upgrades
 			if sheet and (dressed or changed and sheet.tab == "mine") then local sel = sheet.sel; showPhotos(); sheet.sel = sel; refresh() end
 		end
 	end)
@@ -850,13 +852,14 @@ function DeskHangar.new(playerGui, api)
 		showBox(plane)
 		walls.update(plane, visible)
 		if Root:GetAttribute("DeskAway") then visible = false end -- (the Crash Course's three guns have the desk to themselves)
+		Quick.sheet = sheet ~= nil
 		if visible and not cover.Visible then Report.offer("desk rewards", "seen"); Report.offer("desk invite", "seen") end
 		cover.Visible = visible
 		if not visible then closeSheet(); closeInvite(); return end
 		-- Invite friends steps aside for the Pit stop sheet and the report card (its jar sat on it, 2026-12-19), and stays out of the tutorial's room.
 		-- Nor in a first match (NewPilot): nothing to do there but fly; its first desk hides the plate too.
 		local corner = not sheet and not Root:GetAttribute("TutorialRoom") and not Root:GetAttribute("WinnersMoment") and not player:GetAttribute("NewPilot") and not Root:GetAttribute("OneLitThing")
-		anywhere.Visible, plate.Visible = Root:GetAttribute("FirstDesk") == true, not Root:GetAttribute("FirstDesk") and (not Root:GetAttribute("OneLitThing") or Root:GetAttribute("OneLitThing") == "plane")
+		anywhere.Visible, plate.Visible = Root:GetAttribute("FirstDesk") == true, not Root:GetAttribute("FirstDesk") and not Root:GetAttribute("HangarBreak") and (not Root:GetAttribute("OneLitThing") or Root:GetAttribute("OneLitThing") == "plane")
 		tag.Visible, invite.Visible = corner, corner and canInvite
 		if not (corner and canInvite) then closeInvite() end
 		local skin = PlaneLooks.devSkin

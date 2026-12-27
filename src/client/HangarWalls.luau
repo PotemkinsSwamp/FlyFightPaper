@@ -98,7 +98,16 @@ end
 -- A copy of a board model made `width` x `height` across and up its pivot: scaled evenly as far as both allow, then
 -- stretched the rest of the way (the clipboard, made for a tall page, holds a wide one; from the desk a stretched
 -- pegboard hole is under a pixel).
+-- A hangar is furnished a slice a frame, not in one go (some 300 pieces: a stutter for each of the 12 as a match began).
+local builder, sliceFrom -- the thread furnishing one now
+local function breathe()
+	if builder and coroutine.running() == builder and os.clock() - sliceFrom > 0.002 then
+		RunService.Heartbeat:Wait()
+		sliceFrom = os.clock()
+	end
+end
 local function copy(name, width, height)
+	breathe()
 	local model = Root.Assets.HangarBoards[name]:Clone()
 	local _, size = model:GetBoundingBox()
 	local even = math.min(width / size.X, height / size.Y)
@@ -152,6 +161,7 @@ local function crayonLine(parent, colour, x, y, w, h)
 end
 -- Words in crayon (PaperUI.ink), shrinking to fit their box.
 local function write(parent, name, text, x, y, w, h, size, align)
+	breathe()
 	local label = PaperUI.ink(parent, name, text, x, y, w, h, size, align or Enum.TextXAlignment.Left)
 	-- The ink is already bold. A thick edge closes up the small letters from across the desk.
 	label:FindFirstChildOfClass("UIStroke").Thickness = size * 0.009
@@ -161,6 +171,7 @@ local function write(parent, name, text, x, y, w, h, size, align)
 	return label
 end
 local function part(parent, name, size, cf, colour, shape, material)
+	breathe()
 	local p = Instance.new("Part")
 	p.Name, p.Size, p.CFrame, p.Color, p.Material = name, size, cf, colour, material or Enum.Material.SmoothPlastic
 	if shape then p.Shape = shape end
@@ -1010,6 +1021,7 @@ function HangarWalls.hangarOf(desk)
 	return hangars[desk]
 end
 local FAR = 450 -- another pilot's boards are written only within this many studs of your camera
+local FAR_MINE = 900 -- your own: a board is a dozen pixels tall there, and one without a limit costs the same from anywhere in town
 local WAVE_SEEN = 700 -- studs: past this the mechanic is a few pixels tall, and his wave rests
 local GONE = 200 -- a hangar whose pilot has had no plane for this many refreshes (20 s) is cleared
 
@@ -1046,7 +1058,11 @@ function HangarWalls.new(playerGui, api)
 		local white = Color3.new(1, 1, 1)
 		local light = Instance.new("Highlight")
 		light.OutlineTransparency = 0
-		light.DepthMode, light.Enabled, light.Parent = Enum.HighlightDepthMode.Occluded, false, model
+		light.DepthMode, light.Enabled = Enum.HighlightDepthMode.Occluded, false
+		-- Only there while it shines: switched off but still in its model, it had Roblox draw that model piece by piece, even hidden (61 of
+		-- them: 917 of 1,581 draw calls and 130,000 triangles, 2026-12-26).
+		light:GetPropertyChangedSignal("Enabled"):Connect(function() light.Parent = if light.Enabled then model else nil end)
+		model.Destroying:Once(function() light:Destroy() end)
 		local over, blinking, calling = false, false, false
 		local function paint() -- as the pointer has it
 			if calling then return end
@@ -1080,7 +1096,7 @@ function HangarWalls.new(playerGui, api)
 		local pass = game:GetService("TweenService"):Create(light,
 			TweenInfo.new(0.4, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut, 0, true), { FillTransparency = 0.5, OutlineTransparency = 0 })
 		task.spawn(function()
-			while light.Parent do
+			while model.Parent do
 				task.wait(SHEEN_EVERY)
 				if UserInputService.PreferredInput == Enum.PreferredInput.Touch and allowed() then
 					task.wait(turn * 0.3)
@@ -1109,7 +1125,7 @@ function HangarWalls.new(playerGui, api)
 				blinking = false
 				paint()
 			end)
-		end
+		end, light
 	end
 
 	-- A spot on the cork as you see it: `x` studs right of its middle, `y` up, turned `turn` degrees.
@@ -1119,7 +1135,7 @@ function HangarWalls.new(playerGui, api)
 		local p = part(room.folder, name, Vector3.new(w, h, 0.05), at, Color3.new(1, 1, 1))
 		p.Transparency = 1
 		local gui, px = paperGui(playerGui, "Hangar" .. name, p, Enum.NormalId.Front, Vector2.new(w, h))
-		if not room.mine then gui.MaxDistance = FAR end
+		gui.MaxDistance = room.mine and FAR_MINE or FAR
 		local paper = frame(gui, "Paper", 0, 0, px.X, px.Y)
 		dress(paper, "cream", turn)
 		return p, gui, paper, px
@@ -1276,7 +1292,7 @@ function HangarWalls.new(playerGui, api)
 		local pagePart = part(folder, "Page", Vector3.new(pageSize.X, pageSize.Y, 0.05), pageAt, Color3.new(1, 1, 1))
 		pagePart.Transparency = 1
 		gui, px = paperGui(playerGui, "HangarPlane", pagePart, Enum.NormalId.Front, pageSize)
-		if not mine then gui.MaxDistance = FAR end
+		gui.MaxDistance = mine and FAR_MINE or FAR
 		table.insert(guis, gui)
 		local page = frame(gui, "Page", 0, 0, px.X, px.Y)
 		page.ClipsDescendants = true
@@ -1401,7 +1417,7 @@ function HangarWalls.new(playerGui, api)
 		local function onStall(name, on)
 			local made, size = paperGui(playerGui, name, on, Enum.NormalId.Front, Vector2.new(on.Size.X, on.Size.Y))
 			made.PixelsPerStud = PPS / S -- (its words grow with it)
-			if not mine then made.MaxDistance = FAR end
+			made.MaxDistance = mine and FAR_MINE or FAR
 			table.insert(guis, made)
 			return made, size / S
 		end
@@ -1524,12 +1540,25 @@ function HangarWalls.new(playerGui, api)
 			room.bench = Bench.new(table_, floor, folder)
 			local take, benchPane = tapPane(room, "BenchTap", Vector3.new(9.4, 11, 0.05), benchAt * CFrame.new(0, 5.6, -3), function() return parkedIn == hangar and room.bench.thing() ~= nil end, api.bench)
 			room.benchPane, benchPane.CanQuery = benchPane, false
-			glow({ take }, table_, function() return parkedIn == hangar and room.bench.thing() ~= nil end)
-			room.benchGlow = table_:FindFirstChildOfClass("Highlight")
+			local _, light = glow({ take }, table_, function() return parkedIn == hangar and room.bench.thing() ~= nil end)
+			room.benchGlow = light
 			room.take = function(plane, fix, done) room.bench.take(plane, fix, done, function(walk) room.walk = walk end, stand) end
 		end
 		folder.Parent = workspace
 		return room
+	end
+	-- Low mode (LightMode): another pilot's hangar far off goes without its furniture (22,000 triangles, most of it the pegboard's holes).
+	local FAR, BACK = 450, 400 -- studs from the camera: put away, and out again
+	local function putAway(room)
+		local away = Root:GetAttribute("LightMode") == true and not Root:GetAttribute("WinnersMoment") and not room.mine
+			and (room.hangar.Position - workspace.CurrentCamera.CFrame.Position).Magnitude > (if room.away then BACK else FAR)
+		if away == (room.away ~= nil) then return end
+		for _, d in room.away or room.folder:GetDescendants() do
+			if not (d:IsA("BasePart") or d:IsA("Decal")) then continue end
+			d.LocalTransparencyModifier = if away then 1 else 0
+		end
+		room.away = if away then room.folder:GetDescendants() else nil
+		return true
 	end
 	local function unbuild(room)
 		for _, g in room.guis do g:Destroy() end
@@ -1629,17 +1658,18 @@ function HangarWalls.new(playerGui, api)
 	function self.cut()
 		for _, room in rooms do if room.bench and room.bench.cut then room.bench.cut() end end
 	end
-	-- Called by the HUD every 0.1 s with your plane: furnishes the hangar of every pilot who has a plane (one new hangar a
-	-- call, so a full room takes a second), and keeps each one's words current.
+	-- Called by the HUD every 0.1 s with your plane: furnishes the hangar of every pilot who has a plane (one at a time,
+	-- a slice a frame), and keeps each one's words current.
 	function self.update(live, visible)
 		local body = live and live.Parent and live:FindFirstChild("Root")
 		parkedIn = body and live:GetAttribute("State") == "DESK" and Throw.hangarAt(body.Position) or nil
 		if not Root.Assets:FindFirstChild("HangarBoards") then return end
 		local planes = workspace:FindFirstChild("Planes")
 		local models = planes and planes:GetChildren() or {}
-		if live and live.Parent ~= planes then table.insert(models, live) end
+		local at = live and table.find(models, live)
+		if at then models[1], models[at] = live, models[1] elseif live then table.insert(models, 1, live) end -- (your own hangar first)
 		local me = Players.LocalPlayer
-		local seen, built = {}, false
+		local seen = {}
 		for _, model in models do
 			local desk = model:GetAttribute("Desk")
 			local hangar = desk and HangarWalls.hangarOf(desk)
@@ -1648,9 +1678,13 @@ function HangarWalls.new(playerGui, api)
 				local mine = model == live or (me ~= nil and model:GetAttribute("OwnerId") == me.UserId)
 				local room = rooms[hangar]
 				if room and room.mine ~= mine then unbuild(room); room, rooms[hangar] = nil, nil end
-				if not room and not built then
-					room = build(hangar, 60 - hangar.Size.Z / 2, mine) -- (the parking spot, 60 studs from the mouth, along the hangar)
-					rooms[hangar], built = room, true
+				if not room and not builder then
+					task.spawn(function()
+						builder, sliceFrom = coroutine.running(), os.clock()
+						local ok, made = pcall(build, hangar, 60 - hangar.Size.Z / 2, mine) -- (the parking spot, 60 studs from the mouth, along the hangar)
+						builder = nil
+						if ok then rooms[hangar] = made else warn("HangarWalls: " .. tostring(made)) end
+					end)
 				end
 				if room then
 					room.gone = nil
@@ -1680,6 +1714,7 @@ function HangarWalls.new(playerGui, api)
 				end
 			end
 		end
+		for _, room in rooms do if putAway(room) and not Root:GetAttribute("WinnersMoment") then break end end -- (one at a time; all of them back for the winners' scene)
 		for hangar, room in rooms do
 			if not seen[hangar] then
 				room.gone = (room.gone or 0) + 1

@@ -12,12 +12,7 @@ from pathlib import Path
 KINDS = {"SyntaxError", "UnbalancedAssignment", "UninitializedLocal", "DuplicateLocal", "DuplicateFunction", "UnreachableCode",
          "FormatString", "TableLiteral", "MisleadingAndOr", "ComparisonPrecedence", "PlaceholderRead"}
 # Found and waiting on the backlog (docs/plan/BETA-ROADMAP.md, row 30): shown, but they don't stop a commit. Take a line out when it is mended.
-KNOWN = {
-    "local _, goalSeen = goalAt and camera:WorldToViewportPoint(goalAt)",
-    "zoneArrow.Visible = flying and goalAt ~= nil and not goalSeen and not zoneMoveArrow.Visible",
-    "local ok,reason=loadout and self.catalog:validateLoadout(loadout,nil,1000000000)",
-    'if not ok then self:message(player,reason=="two weapon types per plane"',
-}
+KNOWN = set()
 
 
 def main(args):

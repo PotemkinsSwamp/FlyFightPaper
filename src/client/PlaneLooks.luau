@@ -10,10 +10,14 @@ local RunService = game:GetService("RunService")
 local Root = game:GetService("ReplicatedStorage"):WaitForChild("FlyFightPaper")
 local Looks = require(Root.Shared.LooksRules)
 local SkinFit = require(Root.Shared.SkinFit)
+local Aircraft = require(Root.Shared.Aircraft)
 local Pieces = require(Root:WaitForChild("Generated"):WaitForChild("SkinPieces")).pieces
+local Bent = require(Root.Generated.PartConditions) -- the pieces' looks by condition (docs/plan/PART-UPGRADES-PLAN.md)
+local Upgrades = require(Root.Shared.PartUpgrades)
 local SkinShapes = require(script.Parent.SkinShapes)
 local AccessoryPrint = require(script.Parent.AccessoryPrint)
 local SkinMotion = require(Root.Shared.SkinMotion)
+local InView = require(Root.Shared.InView)
 local PlaneLooks = {}
 local meshes = {} -- piece -> MeshPart carrying the copy's mesh
 local mine = Players.LocalPlayer and tostring(Players.LocalPlayer.UserId) -- nil when a server test loads the menus
@@ -30,6 +34,13 @@ local function once(cache, key, make)
 	return cache[key]
 end
 local function asset(id) return Content.fromUri("rbxassetid://" .. id) end
+-- A part of this shape, its shape already in memory. ApplyMesh stops the whole game until a shape that isn't there is fetched (120 ms a
+-- piece in Play; made by its id alone still 94 now and then; fetched first 0.04, 2026-12-26).
+local function shaped(uri)
+	local part = AssetService:CreateMeshPartAsync(uri, { CollisionFidelity = Enum.CollisionFidelity.Box })
+	game:GetService("ContentProvider"):PreloadAsync({ part })
+	return part
+end
 
 -- Rares move (skins plan, "Moving Rares"): every piece wearing one carries a Decal a layer, in the layers' order.
 -- Each Decal projects from one face of a piece's box (SkinMotion.decal): a twin facing down moves the underside in step
@@ -45,7 +56,7 @@ local function fitOf(model)
 	local got = fitted[model]
 	if got then return got[1], got[2] end
 	local wings, body
-	for _, p in (model:FindFirstChild("Appearance") or model):GetChildren() do
+	for _, p in Aircraft.pieces(model:FindFirstChild("Appearance") or model) do
 		local id = string.match(p.Name, "^[^-]+%-([^-]+)")
 		if id and string.sub(id, 1, 5) == "wings" then wings = if id == "wings" then "wings_0" else id
 		elseif id and string.sub(id, 1, 4) == "body" then body = if id == "body" then "body_standard" else id end
@@ -122,7 +133,7 @@ local function move()
 	for part, worn in moving do
 		if not part.Parent then moving[part] = nil
 		elseif (worn.preview and worn.preview.Visible and worn.screen and worn.screen.Enabled and not worn.plane:GetAttribute("Still"))
-			or (not worn.preview and (part.Position - eye).Magnitude <= SkinMotion.near) then
+			or (not worn.preview and (part.Position - eye).Magnitude <= SkinMotion.near and InView.sees(part.Position, 20)) then -- (SkinShapes.step looked)
 			local spec = worn.spec
 			if spec.glow and (spec.glow.pulse or spec.glow.flash) then worn.look.EmissiveStrength = SkinMotion.glow(spec.glow, t) end
 			for i, layer in spec.layers do
@@ -164,6 +175,47 @@ end
 local function isTeamMark(part)
 	return part:GetAttribute("TeamSticker") or part:GetAttribute("Region") == "sticker"
 end
+-- A part's condition (the plane's Conditions: body nose wings tail, "0312") swaps its pieces for bent copies, on this screen only,
+-- like a skin's: the hit shape stays today's. Returns the piece's name with its condition ("wings-paper-L@0"), nil = as it is.
+-- ponytail: a skinned plane keeps today's shape until the skin's own bent copies are made.
+local SLOTS = { body = 1, nose = 2, wings = 3, tail = 4 }
+-- A slow device (light mode) sees today's pieces on every flying plane, so conditions cost it nothing in the air; the menus' planes (fold)
+-- still show them (Alan 2026-12-25: "whatever choice that prioritizes fps"; no slow phone to measure on, 2026-12-26).
+local function bentName(model, part, name)
+	if Root:GetAttribute("LightMode") and not model:GetAttribute("OnShow") then return nil end
+	local digits, i = model:GetAttribute("Conditions"), SLOTS[string.match(part.Name, "^[^-]+")]
+	return digits and i and not sheetOf(model) and name .. "@" .. string.sub(digits, i, i) or nil
+end
+-- Where a bent piece (or a sticker on one) sits, from where today's sits; nil key = the same place.
+local function moved(key, plain, scale)
+	local bent, lies = Bent.pieces[key], Bent.stickers[key]
+	if bent then
+		return CFrame.new(plain.CFrame:PointToObjectSpace(Vector3.new(table.unpack(bent.centre))) * scale)
+	elseif lies then -- lifted and tilted as the paper under it
+		local up, turn = Vector3.new(-lies[2], 1, -lies[3]).Unit, plain.CFrame.Rotation
+		local axis = Vector3.yAxis:Cross(up)
+		-- (Lying flat it has no axis to tilt about: "0 / 0" there took the whole plane off the screen, Creased Swept Wings 2026-12-26.)
+		local tilt = axis.Magnitude > 1e-4 and CFrame.fromAxisAngle(axis.Unit, math.asin(math.min(axis.Magnitude, 1))) or CFrame.identity
+		return turn:Inverse() * CFrame.new(0, lies[1] * scale, 0) * tilt * turn
+	end
+	return CFrame.identity
+end
+local function settle(model, part, key, plain)
+	local was = part:GetAttribute("Bent")
+	if was == key then return end
+	local look = model:FindFirstChild("Appearance")
+	local scale = (look and look:GetAttribute("Factor") or 1) * model:GetScale()
+	if string.match(part.Name, "^wings") then scale *= model:GetAttribute("WingScale") or 1 end
+	local to = part.CFrame * moved(was, plain, scale):Inverse() * moved(key, plain, scale)
+	-- Never part.CFrame: on a welded piece that moves the whole plane.
+	local x, y, z = to:ToOrientation()
+	part.Position, part.Orientation = to.Position, Vector3.new(math.deg(x), math.deg(y), math.deg(z))
+	if not part:GetAttribute("TeamSticker") and part:GetAttribute("Region") ~= "sticker" then
+		local bent = Bent.pieces[key]
+		part.Size = (bent and Vector3.new(table.unpack(bent.size)) or plain.Size) * scale
+	end
+	part:SetAttribute("Bent", key)
+end
 local function dressPart(model, part)
 	if part:IsA("MeshPart") and part:GetAttribute("Look") then
 		local skin=skinOf(model)
@@ -175,39 +227,63 @@ local function dressPart(model, part)
 		local bare = part:GetAttribute("BareStickerTransparency")
 		if bare == nil then bare = if part:GetAttribute("TeamSticker") then 0 else 1 end
 		part.Transparency = if skinOf(model) then 1 else bare
+		local spot = string.match(part:GetAttribute("Spot") or part.Name, "^[^-]+%-(.+)$")
+		local key = spot and bentName(model, part, spot)
+		if not Bent.stickers[key] then key = nil end
+		if part:GetAttribute("Bent") ~= key then settle(model, part, key, Root.Assets.AircraftPieces:FindFirstChild(spot, true)) end
 		return true
 	end
 	local name = part:IsA("MeshPart") and string.match(part.Name, "^[^-]+%-(.+)$")
 	local ids = name and Pieces[name]
-	if not ids then return true end
+	local tape = name and not ids and Bent.pieces[name .. "@0"] ~= nil -- (tape wears no skin, but it bends with the paper it is on)
+	if not (ids or tape) then return true end
 	local want, skin = sheetOf(model)
-	if part:GetAttribute("Skin") == want then return true end
+	if tape then want, skin = nil, nil end
+	local pieces = Root:FindFirstChild("Assets") and Root.Assets:FindFirstChild("AircraftPieces")
+	local plain = pieces and pieces:FindFirstChild(name, true)
+	local key = bentName(model, part, name)
+	local bent = key and plain and Bent.pieces[key]
+	if not bent then key = nil end
+	if part:GetAttribute("Skin") == want and part:GetAttribute("Bent") == key then return true end
 	local mesh, face
 	if want then
-		mesh = once(meshes, name, function()
-			return AssetService:CreateMeshPartAsync(asset(ids.mesh), { CollisionFidelity = Enum.CollisionFidelity.Box })
-		end)
+		mesh = once(meshes, name, function() return shaped(asset(ids.mesh)) end)
 		-- Made ahead by tools/art/skin_looks.py: runtime-built looks need in-memory pictures (~4 MB each), too heavy.
 		local made = Root:WaitForChild("Assets"):FindFirstChild("SkinLooks")
 		face = made and made:FindFirstChild(want) and made[want]:FindFirstChild(name)
 	else -- skin taken off: today's piece and its own (team-tinted) look
-		local pieces = Root:FindFirstChild("Assets") and Root.Assets:FindFirstChild("AircraftPieces")
-		mesh = pieces and pieces:FindFirstChild(name, true)
-		face = mesh and mesh:FindFirstChildOfClass("SurfaceAppearance")
+		face = plain and plain:FindFirstChildOfClass("SurfaceAppearance")
+		mesh = plain and not bent and once(meshes, name .. " plain", function() return shaped(Content.fromUri(plain.MeshId)) end)
+		-- A bent piece wears no paper picture: it would cover the crease shadows painted in the shape, and it is cheaper to
+		-- draw without (looked the same from a nose's length away, 2026-12-25).
+		if bent then
+			mesh = once(meshes, key, function() return shaped(asset(bent.mesh)) end)
+		end
 	end
 	-- The plane may have been rebuilt or re-skinned while the copy loaded.
-	if not (mesh and face and part.Parent and (sheetOf(model)) == want) then return false end
+	if not (mesh and part.Parent and (tape or face and (sheetOf(model)) == want)) then return false end
+	if bent and bentName(model, part, name) ~= key then return false end
 	local size = part.Size
 	part:ApplyMesh(mesh)
 	part.Size = size
+	if plain then settle(model, part, key, plain) end
 	for _, old in part:GetChildren() do if old:IsA("SurfaceAppearance") then old:Destroy() end end
-	local look = face:Clone()
-	if not want then look.Color = part.Color end
-	look:SetAttribute("SkinLook", true)
-	look.Parent = part
+	local look = not key and face and face:Clone() or nil
+	if look then
+		if not want then look.Color = part.Color end
+		look:SetAttribute("SkinLook", true)
+		look.Parent = part
+	end
 	part:SetAttribute("Skin", want)
 	layersOn(part, name, want and skin or nil, look, model)
 	return true
+end
+
+-- Your own planes in the menus wear your parts' conditions. PlaneLooks.upgrades: your profile's (MenuController sets it).
+function PlaneLooks.fold(model, loadout)
+	model:SetAttribute("OnShow", true)
+	model:SetAttribute("Conditions", Upgrades.plane(loadout, PlaneLooks.upgrades))
+	PlaneLooks.dress(model)
 end
 
 -- A Hangar photo is built once, with all of its plane parts already present. Finish fitting it before the caller
@@ -262,7 +338,7 @@ local function shape(model)
 			end
 			local appearance=model:FindFirstChild("Appearance")
 			if appearance then
-				for _,part in appearance:GetChildren() do
+				for _,part in Aircraft.pieces(appearance) do
 					if part:GetAttribute("Look") then task.spawn(dressPart,model,part) end
 				end
 			end
@@ -275,16 +351,20 @@ function PlaneLooks.dress(model, fresh) -- fresh: the Appearance just put in (th
 	local appearance = fresh or model:FindFirstChild("Appearance")
 	if not appearance then return end
 	shape(model)
-	for _, part in appearance:GetChildren() do task.spawn(dressPart, model, part) end
+	for _, part in Aircraft.pieces(appearance) do task.spawn(dressPart, model, part) end
 end
 
 local heard = setmetatable({}, { __mode = "k" }) -- the looks already listened to
 local function watch(model)
 	local function appearance(child)
-		if child.Name ~= "Appearance" or heard[child] then return end -- (back from far away, LightMode: dressed as it left)
+		if child.Name ~= "Appearance" then return end
+		if heard[child] then -- back from far away (LightMode): dressed as it left, unless light mode has just ended
+			if not Root:GetAttribute("LightMode") then PlaneLooks.dress(model, child) end
+			return
+		end
 		heard[child] = true
 		child.ChildAdded:Connect(function(part)
-			if part:GetAttribute("SkinPiece") then return end -- a shape skin's own piece
+			if part:GetAttribute("SkinPiece") or part.Name == Aircraft.GROUP then return end -- a shape skin's own piece
 			task.spawn(dressPart, model, part)
 			local skin = skinOf(model)
 			if skin and SkinShapes.has(skin.id) then shape(model) end
@@ -292,14 +372,14 @@ local function watch(model)
 		-- A rebuilt piece can arrive before its own plain paint does. Skin already on by then: the late paint goes, or the
 		-- two show through each other (a Lava plane with red and blue edges after a pit stop, 2026-12-19).
 		child.DescendantAdded:Connect(function(late)
-			if late:IsA("SurfaceAppearance") and not late:GetAttribute("SkinLook") and late.Parent:GetAttribute("Skin") then
+			if late:IsA("SurfaceAppearance") and not late:GetAttribute("SkinLook") and (late.Parent:GetAttribute("Skin") or late.Parent:GetAttribute("Bent")) then
 				task.defer(late.Destroy, late)
 			end
 		end)
 		PlaneLooks.dress(model, child)
 	end
 	model.ChildAdded:Connect(appearance)
-	model:GetAttributeChangedSignal("Skin"):Connect(function() PlaneLooks.dress(model) end)
+	for _, what in { "Skin", "Conditions" } do model:GetAttributeChangedSignal(what):Connect(function() PlaneLooks.dress(model) end) end
 	local current = model:FindFirstChild("Appearance")
 	if current then appearance(current) end
 end
@@ -309,6 +389,9 @@ function PlaneLooks.start()
 	local planes = workspace:WaitForChild("Planes")
 	planes.ChildAdded:Connect(watch)
 	for _, model in planes:GetChildren() do watch(model) end
+	Root:GetAttributeChangedSignal("LightMode"):Connect(function()
+		for _, model in planes:GetChildren() do PlaneLooks.dress(model) end
+	end)
 end
 
 -- Studio dev button: wear a skin on your own plane without owning it (DevTools also tells the server, for hit shapes).

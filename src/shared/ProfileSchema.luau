@@ -11,7 +11,8 @@ local Config = require(script.Parent.Parent.Generated.Server)
 local Gameplay = require(script.Parent.Parent.Generated.Gameplay)
 local TouchLayout = require(script.Parent.TouchLayout)
 local KeyBinds = require(script.Parent.KeyBinds)
-local Schema = { VERSION = 26,MAX_BYTES = Config.schema.max_bytes, MAX_ENTRIES = Config.schema.max_entries,
+local Upgrades = require(script.Parent.PartUpgrades)
+local Schema = { VERSION = 27,MAX_BYTES = Config.schema.max_bytes, MAX_ENTRIES = Config.schema.max_entries,
 	MAX_DEPTH = Config.schema.max_depth, MAX_OPERATION_ID = Config.schema.max_id_bytes,
 	-- ponytail: the thanked-friends list keeps every id so each friend pays once; 200 (40 rounds of chests, Roblox's
 	-- old friend limit) keeps it ~10 KB and 200 entries of the save's caps. Past it no more inviter chests; a count +
@@ -27,7 +28,7 @@ end
 -- Match Tips (MatchTips.luau) save the same way, one tick per tip shown; they can be saved from any room.
 Schema.TIPS = table.freeze({ tipFfa = true, tipTeam = true, tipControl = true, tipDesk = true, tipFold = true, tipFolded = true,
 	tipWall = true, tipEdge = true, tipLift = true, tipVote = true, tipTally = true, tipFirstVisit = true,
-	tipEnemy = true, tipFan = true, tipRefill = true, tipThumb = true, tipThumb1 = true, tipThumb2 = true, tipThumb3 = true, tipLock1 = true, tipLock2 = true, tipLock3 = true, tipStandings = true, tipSecond = true, tipMechanic = true, tipCrash = true, betaWelcome = true }) -- betaWelcome: the beta's welcome papers were read (client BetaWelcome; here because it saves from the main menu) -- tipTally: the report card's tally help (TallyHelp) -- tipFirstVisit: the first visit's arrows were followed to LAUNCH (FirstVisit) -- tipEnemy/tipFan/tipRefill: the in-flight hints, saved once done (MatchTips) -- tipThumb1..3: the aim guide's thumb tip, shown and then used in three matches (tipThumb: its first version, ticked off unseen; kept so saves that have it stay valid) -- tipLock1..3: the aim guide's switch, told in three matches -- tipStandings: phones, the score opens the standings -- tipLift: replaced by them 2026-12-03 -- tipVote: retired 2026-10-23 (the vote card says it), kept so saves that have it stay valid
+	tipEnemy = true, tipFan = true, tipRefill = true, tipThumb = true, tipThumb1 = true, tipThumb2 = true, tipThumb3 = true, tipLock1 = true, tipLock2 = true, tipLock3 = true, tipStandings = true, tipSecond = true, tipAuto = true, tipMechanic = true, tipCrash = true, tipCredit = true, betaWelcome = true }) -- betaWelcome: the beta's welcome papers were read (client BetaWelcome; here because it saves from the main menu) -- tipTally: the report card's tally help (TallyHelp) -- tipFirstVisit: the first visit's arrows were followed to LAUNCH (FirstVisit) -- tipEnemy/tipFan/tipRefill: the in-flight hints, saved once done (MatchTips) -- tipThumb1..3: the aim guide's thumb tip, shown and then used in three matches (tipThumb: its first version, ticked off unseen; kept so saves that have it stay valid) -- tipLock1..3: the aim guide's switch, told in three matches -- tipStandings: phones, the score opens the standings -- tipLift: replaced by them 2026-12-03 -- tipVote: retired 2026-10-23 (the vote card says it), kept so saves that have it stay valid
 Schema.PAID_LESSONS = table.freeze({ flight = true, combat = true, hangar = true }) -- each pays lesson_gift once (ProfileService lessonGift)
 Schema.LESSONS = (function()
 	local all = { flight = true, combat = true, hangar = true, crash = true, rangeNotes = true, firstFold = true, welcomeChest = true } -- rangeNotes: the Range's first-visit notes were seen -- firstFold: the first fold's Paper gift was paid (ProfileService firstFoldGift) -- welcomeChest: the welcome chest was given, or the save was past its first match when it came in (ProfileService welcomeChest)
@@ -159,6 +160,7 @@ function Schema.defaults(catalog)
 	local level = assert(Economy.levelForXP(xp))
 	local p = { schemaVersion = Schema.VERSION, version = 0, generation = 0, paperMilli = paper, earnedPaperMilli = 0, paperJarMilli = 0,
 		purchasedPaperMilli = 0, xpMilli = xp, prestige = 0, unlocksSeen = level, ownership = assert(Schema.copy(assert(Economy.starterOwnership(catalog)))),
+		upgrades = {}, tokensBought = 0, unfolds = 0,
 		looks = { owned = {}, worn = {} }, emotes = emptyEmotes(), chests = emptyChests(), missions = Missions.defaults(),
 		presets = {}, rangePresets = {}, rangeSlot = 1, settings = { music = 1, sound = 1, sensitivity = 1, reducedShake = false, quality = "High", crosshairColor = "blue", crosshairSize = "Medium", matchTips = true, autoFire = true, fasterOnFire = true, speedMatch = true, aimGuide = true, launchThrow = true, reactMenu = true },
 		qualification = { count = 0, history = {} }, boosts = { paperSeconds = 0, xpSeconds = 0, permanentPaper = false, permanentXP = false }, keptBoosts = {},
@@ -174,7 +176,7 @@ function Schema.validate(record, catalog)
 	local p, err = Schema.copy(record); if not p then return nil, err end
 	local ok, message = pcall(function()
 		exact(p, { schemaVersion=1, version=1, generation=1, lease=0, paperMilli=1, earnedPaperMilli=1, purchasedPaperMilli=1, paperJarMilli=1,
-			xpMilli=1, prestige=1, unlocksSeen=1, ownership=1, looks=1, emotes=1, chests=1, missions=1, presets=1, rangePresets=1, rangeSlot=1, settings=1, qualification=1, boosts=1, keptBoosts=1, dailyGift=1, playtime=1, seenAt=1, tallyMarks=1, starterPack=1, firstBuys=1, buysToday=1, doubleLocks=1, statistics=1, operationIds=1, operationSessions=1, receiptIds=1, giftIds=1, lessons=1, friends=1, firstMatch=0, extensions=0, refolds=0, bounty=0, bountyPayout=0, bountyPaid=0, capsule=0 }) -- capsule: the beta time capsule's goals (shared/Capsule); missing = none started
+			xpMilli=1, prestige=1, unlocksSeen=1, ownership=1, upgrades=1, tokensBought=1, unfolds=1, looks=1, emotes=1, chests=1, missions=1, presets=1, rangePresets=1, rangeSlot=1, settings=1, qualification=1, boosts=1, keptBoosts=1, dailyGift=1, playtime=1, seenAt=1, tallyMarks=1, starterPack=1, firstBuys=1, buysToday=1, doubleLocks=1, statistics=1, operationIds=1, operationSessions=1, receiptIds=1, giftIds=1, lessons=1, friends=1, firstMatch=0, extensions=0, refolds=0, bounty=0, bountyPayout=0, bountyPaid=0, capsule=0, credit=0 }) -- capsule: the beta time capsule's goals (shared/Capsule); missing = none started
 		assert(p.schemaVersion == Schema.VERSION, "unsupported_schema")
 		if p.bounty ~= nil then
 			exact(p.bounty, {id=1,amount=1})
@@ -198,6 +200,12 @@ function Schema.validate(record, catalog)
 		for _, k in ipairs(moneyFields) do assert(integer(p[k]), "invalid_money") end
 		assert(integer(p.paperJarMilli) and p.paperJarMilli<=EconomyConfig.paper_jar.cap_paper*Economy.MILLI, "invalid_paper_jar")
 		for id, owned in pairs(p.ownership) do assert(type(id)=="string" and catalog:get(id) and owned==true, "invalid_ownership") end
+		assert(type(p.upgrades)=="table" and integer(p.tokensBought) and integer(p.unfolds)
+			and Upgrades.valid(p, catalog, assert(Economy.levelForXP(p.xpMilli))), "invalid_upgrades")
+		if p.credit ~= nil then
+			exact(p.credit, {parts=1,paper=1,robux=1,tokens=1})
+			for _,n in pairs(p.credit) do assert(integer(n), "invalid_credit") end
+		end
 		exact(p.looks, {owned=1,worn=1})
 		assert(type(p.looks.owned)=="table", "invalid_look_ownership")
 		for id, owned in pairs(p.looks.owned) do assert(Looks.item(id) and owned==true, "invalid_look_ownership") end
@@ -486,6 +494,15 @@ function Schema.migrate(record, catalog)
 		p.schemaVersion=25
 	end
 	if p.schemaVersion==25 then p.schemaVersion=26 end -- (26 may hold firstMatch: a save an older server can't read)
+	if p.schemaVersion==26 then
+		-- Every part is free and upgraded with tokens (Alan 2026-12-25): what one cost is paid back (2026-12-27).
+		if type(p.ownership)~="table" then return nil,"missing_table" end
+		p.upgrades,p.unfolds={},0
+		p.credit=Upgrades.credit(type(p.receiptIds)=="table" and p.receiptIds or {},p.ownership,catalog)
+		p.tokensBought=p.credit and p.credit.tokens or 0
+		if p.credit and integer(p.paperMilli) then p.paperMilli+=p.credit.paper*Economy.MILLI end
+		p.schemaVersion=27
+	end
 	if p.schemaVersion==Schema.VERSION and type(p.emotes)=="table" then
 		p.emotes.leader=Emotes.worn(p.emotes,"leader")
 		p.emotes.runnerUp=Emotes.worn(p.emotes,"runner_up")
@@ -527,6 +544,15 @@ function Schema.migrate(record, catalog)
 		end
 	end
 	if type(p.rangePresets)=="table" then for _,preset in ipairs(p.rangePresets) do recover(preset,nil,1000000000) end end
+	-- A change to the parts or the levels can leave more used than there is: every token and all the Paper come back, never a save that won't load.
+	if type(p.upgrades)=="table" and type(p.ownership)=="table" and integer(p.tokensBought) then
+		local ok,fits=pcall(Upgrades.valid,p,catalog,level)
+		if not (ok and fits) then
+			local read,_,spent=pcall(Upgrades.used,p)
+			if read and integer(spent) and integer(p.paperMilli) then p.paperMilli+=spent*Economy.MILLI end
+			p.upgrades={}
+		end
+	end
 	-- Pending refolds still pass validation so the normal join recovery can refund reserved Paper.
 	if type(p.refolds)=="table" then for _,intent in pairs(p.refolds) do recover(intent,p.ownership,level) end end
 	return Schema.validate(p, catalog)

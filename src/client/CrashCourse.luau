@@ -3,7 +3,7 @@
 -- end (CrashOffer). One short line at a time while you fly: nothing is held still, nothing to read first, nothing can fold you.
 -- Two halves the lessons' engine (Tutorial) plays as one: `crash` in the air (balloons, the fan, the brake turn, boost and a speed bolt,
 -- the guided eraser, home through the ring, the mechanic's three guns), then `crash2` in the Range (the real Hangar with the player doing
--- every tap: a gun goes on an empty spot, one is swapped, one more is added, a part changes, what its numbers say; the targets; the Settings; the chest).
+-- every tap: a gun goes on an empty spot, one is swapped, one more is added, the wings are upgraded, then changed, what its numbers say; the targets; the Settings; the chest).
 local Players = game:GetService("Players")
 local Input = game:GetService("UserInputService")
 local TweenService = game:GetService("TweenService")
@@ -19,7 +19,7 @@ local Audio = require(script.Parent.Audio)
 local Crash = {}
 
 local player = Players.LocalPlayer
-local STEPS = 16
+local STEPS = 17
 local STUCK = 10 -- seconds on one thing before it comes closer
 local STEERED = 2 -- seconds of steering before the balloons are spoken of...
 local UNSTEERED = 6 -- ...or of flying without any (the end wall is 10 s off)
@@ -46,6 +46,7 @@ local function popped(ctx)
 	return now - (ctx.data.base or 0)
 end
 local function touch() return Touch.active() end
+local function auto() return Touch.active() and Root:GetAttribute("AutoFire") ~= false end
 -- Whoever takes their time on a step never runs out of Lift there (the fan step has shown what it is).
 local function topUp(ctx)
 	if (ctx.plane:GetAttribute("Lift") or 100) < 15 and os.clock() - (ctx.data.topped or 0) > 1 then ctx.data.topped = os.clock(); ctx.lesson({ lift = 1 }) end
@@ -54,8 +55,13 @@ end
 local function first() -- in the air at once: aim where it will be
 	return { text = function(ctx)
 			if not ctx.data.steered then return touch() and "Left thumb aims. The view follows. Dragging on the right works too." or "Move the mouse to aim. The view follows." end
+			if auto() then
+				-- (breaking away: the aim holds on to the one you picked until you push away from it)
+				if ctx.data.best > 0 then return "Your aim sticks to one. Push hard away, then steer at the next!" end
+				return "Pop the balloons! Put your aim on the orange ring. It shoots by itself."
+			end
 			return "Pop the balloons! Put your aim on the orange ring and hold left click."
-		end, count = 3, counts = function(ctx) return ctx.data.steered end, linger = 0.6,
+		end, count = 3, counts = function(ctx) return ctx.data.steered end, linger = 0.6, leave = function() Touch.restStick = false end,
 		enter = function(ctx) ctx.data.held, ctx.data.best, ctx.data.asked, ctx.data.base = 0, 0, 0, ctx.count("DrillDown"); Touch.restStick = touch() end,
 		update = function(ctx)
 			local now = os.clock()
@@ -68,13 +74,13 @@ local function first() -- in the air at once: aim where it will be
 				if Touch.steering or not touch() and Input:GetMouseDelta().Magnitude > 0 then ctx.data.held += ctx.dt end
 				ctx.data.flown = (ctx.data.flown or 0) + ctx.dt
 				if ctx.data.held < STEERED and ctx.data.flown < UNSTEERED then return 0 end
-				ctx.data.steered, Touch.restStick = true, false
+				ctx.data.steered = true
 				ctx.data.last = now
 				ctx.lesson({ balloons = "drift", left = 3, lift = 1 }) -- (far ahead, and they float off in front of you: TrainingCourse.floatOff)
 			end
 			local got, list = popped(ctx), balloons(ctx)
 			if got > ctx.data.best then ctx.data.best, ctx.data.last = got, now; ctx.ding() end
-			ctx.pulse("Fire")
+			ctx.pulse(auto() and "StickBase" or "Fire") -- (guns that shoot by themselves: the thumb has the work)
 			if list[1] then ctx.marker(list[1].Root.Position, "POP", 13, list[1]); ctx.softSpot("LeadPipper"); ctx.softTag("AIM HERE") end
 			-- 10 s without one: the rest come round in front again, and let you nearer.
 			if got < 3 and now - ctx.data.last > STUCK then
@@ -253,7 +259,7 @@ local function choose()
 			shown[i] = { model = model, middle = box.Position, size = math.max(size.X, size.Y, size.Z), tap = tap, name = name, fit = fit, scale = 1 }
 		end
 		Root:SetAttribute("DeskAway", true)
-		ctx.data.guns = { gui = gui, folder = folder, shown = shown, at = os.clock() }
+		ctx.data.guns = { hand = require(script.Parent.Hand).new(gui, 5), gui = gui, folder = folder, shown = shown, at = os.clock() }
 		Audio.play("testFlightWhoosh")
 	end
 	return { text = "Which gun do you want? Choose one.", land = true, linger = 0.5,
@@ -293,6 +299,11 @@ local function choose()
 				it.name.Position, it.name.Visible = UDim2.fromOffset(at.X - shift.X, at.Y - shift.Y + tall * 0.2 * px), u > 0.8 and picked == nil
 				if picked and it.gone ~= 0.01 then it.gone = math.max(0.01, (it.gone or 1) - ctx.dt * 4) end
 			end
+			-- The hand taps each of the three in turn: any of them will do.
+			if t > 1.5 and not picked then
+				local tap = set.shown[math.floor((t - 1.5) / 1.5) % #set.shown + 1].tap
+				set.hand.show("tap", Vector2.new(tap.Position.X.Offset, tap.Position.Y.Offset), view.Y * 0.16)
+			else set.hand.hide() end
 			return picked ~= nil
 		end }
 end
@@ -364,11 +375,24 @@ local function oneMore(hangar)
 	return fit(hangar, {}, function() return gun().swap, gun().last end,
 		"One more! Click this empty spot.", function(name) return "Click the " .. name .. " again. You can have two of the same!" end)
 end
+-- One upgrade, seen on the plane (Alan 2026-12-26: "a brief, very brief explanation and maybe showing something"): before the wings are
+-- changed, while the starter's are on. The Paper is the lesson's own (Hangar's `practice`).
+local function partUp(hangar)
+	return { text = said, page = "customize", linger = 3.6,
+		update = follow(hangar, {
+			{ words = "Now your wings. Click Wings.", at = function() return "Tab_wings" end, done = function(s) return s.slot == "wings" end },
+			{ words = "They're Crumpled! Fill the three boxes: click the green button.", at = function() return "Action1" end, done = function() return false end },
+		}, function(ctx, s)
+			if s.practice and s.practice.paper > 0 then return false end
+			ctx.data.words = "They're Creased now! Upgrades cost Paper.\nYou earn Paper in every match."
+			return true
+		end) }
+end
 local function partOn(hangar)
 	return { text = said, page = "customize", linger = SEE,
 		update = follow(hangar, {
-			{ words = "Now change a part. Click Wings.", at = function() return "Tab_wings" end, done = function(s) return s.slot == "wings" end },
-			{ words = "Click any other wings. They go straight on!", at = function() return table.unpack(CARDS) end, done = function() return false end },
+			{ words = "Click Wings.", at = function() return "Tab_wings" end, done = function(s) return s.slot == "wings" end },
+			{ words = "Now click any other wings. Every part is free!", at = function() return table.unpack(CARDS) end, done = function() return false end },
 		}, function(ctx, s)
 			ctx.data.from = ctx.data.from or s.draft.wings
 			return s.draft.wings ~= ctx.data.from
@@ -395,6 +419,8 @@ local function range()
 			if ctx.data.best and ctx.data.best >= 2 then return "Try any gun here, any time. It's free." end
 			local name = picked and Catalog:get(picked.id).name or "gun"
 			local second = ctx.plane and ctx.plane:GetAttribute("AlternateName") == name
+			if auto() and ctx.plane and (ctx.plane:GetAttribute("AlternateName") or "None") ~= "None" then return "Break 3 targets! Orange ring: gun 1. Blue diamond: gun 2. Aim at either." end
+			if ctx.plane and not second then name = ctx.plane:GetAttribute("PrimaryName") or name end -- (the fitting steps skipped: what is really on it)
 			return second and "Break 3 targets! Hold right click to fire the " .. name .. "." or "Break 3 targets! Hold left click to fire the " .. name .. "."
 		end, count = 3, out = true, linger = 1.2,
 		enter = function(ctx) ctx.data.broken, ctx.data.best, ctx.data.since = {}, 0, os.clock() end,
@@ -457,7 +483,7 @@ end
 local function settings()
 	return { screen = SCREEN, gotIt = true, pages = 2, reach = true, -- (`reach`: what is lit can be used too)
 		text = function(ctx)
-			if (ctx.data.page or 1) == 1 then return "Drag the pencil: that's how fast you aim. " .. (touch() and "You can move your buttons here too." or "Your keys are here too.") end
+			if (ctx.data.page or 1) == 1 then return "Drag the pencil: that's how fast you aim. " .. (touch() and "You can move your buttons and turn off Auto-fire here too." or "Your keys are here too.") end
 			return "Sound and music are here. Find it all in Menu, then Settings."
 		end,
 		enter = function(ctx) if ctx.menuOpen() then require(script.Parent.SettingsScreen).section(1) end end,
@@ -480,7 +506,7 @@ function Crash.lessons(ways, hangar)
 		name = "Crash Course", live = true, total = STEPS, before = 7, reportAs = "crash", screen = "HangarScreen", ding = "softDing", waitText = "Opening the hangar...",
 		prize = true, doneTitle = "Crash Course done!", doneText = "Do it again any time: Tutorials, on the main menu.",
 		ready = function(ctx, step) return step.screen ~= nil or ways.ready(ctx, step) end,
-		steps = { addGun(hangar), swapGun(hangar), oneMore(hangar), partOn(hangar), numbers(), tryIt(), range(), crazy(), settings() },
+		steps = { addGun(hangar), swapGun(hangar), oneMore(hangar), partUp(hangar), partOn(hangar), numbers(), tryIt(), range(), crazy(), settings() },
 	}
 end
 

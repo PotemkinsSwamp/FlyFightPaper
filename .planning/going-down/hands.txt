@@ -1,0 +1,17 @@
+Use your image generation / image editing tool only. The picture you generate is collected by hand afterwards: do NOT run shell commands, do NOT use computer-use or screen-control tools, and do NOT try any other way to save or copy files. One generated picture is the whole job.
+
+These are small game sprites for a game about paper airplanes in a classroom. The attached picture (clapping hands and a paper ball) is our approved crayon style: thick wax crayon, wobbly strong dark brown outline, scribbled filling that goes a little over the line, few bright colours. Copy that crayon look exactly. Never glossy, never 3D, never like a phone emoji. No words, no letters, no numbers, no paper cards behind the items, no drop shadows.
+
+Every item must be readable at 40 pixels: one simple bold shape, strong dark outline.
+
+Draw ONE picture, 1536x1024, fully TRANSPARENT background, six items in a 3 x 2 grid, each alone and complete, centred in its own cell, at least 50 pixels away from its neighbours and the edges, as large as that allows.
+Items 1 and 2 are THE SAME teaching hand in two poses, same size, same sunny yellow, same blue sleeve cuff, seen from the back of the hand, coming from the lower right and pointing to the UPPER LEFT, like the hand that shows a player where to tap: index finger stretched out, thumb a little out, the other fingers curled.
+Top row, left to right:
+1. HAND UP: that hand with the index finger lifted, not touching anything. Nothing round the fingertip.
+2. HAND DOWN: the same hand pressing: the index finger a little shorter and flatter as if pressed on a screen. Nothing round the fingertip.
+3. PRESS RINGS: only two bold yellow-orange crayon rings, one inside the other, open in the middle, like a ripple.
+Bottom row, left to right:
+4. COMPUTER MOUSE: a white computer mouse seen from above, its LEFT button coloured bright yellow, short tail of cable at the top.
+5. LADDER: a tall narrow blue ladder drawn upright with five rungs, taller than wide.
+6. PAPER SCRAPS: three small torn scraps of golden yellow crayon paper with ragged white edges, close to each other but not touching.
+When done, say in one line that the picture is generated.

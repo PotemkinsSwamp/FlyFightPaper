@@ -4,6 +4,11 @@
 Every screen is made of classroom crafts: a bulletin-board main menu, a kraft-folder hangar, lined-paper results, crayon lettering. In flight the HUD shows the aim circle and nose dot, health, Lift and boost, weapon readiness and heat, lock-on warnings, enemy markers with edge arrows, the kill feed and the round strip.
 
 ## Where it stands (2026-12-04)
+**Going down shows what the flight earned (2026-12-26, `GoingDown`, on the `part-upgrades` branch, in FFP Test 196, not in the public game; [the bar climbing level by level](../plan/GOING-DOWN-PAYOUT-PLAN.md) only on the branch):** at the top right, clear of the
+fold cam's cards and of Launch, up to six Paper slips slam onto one count, burst into XP scraps and fill the level bar; launching early rushes the rest
+in at four times the speed. Launch has a plane taking off across it, Hangar a still picture of the desk. In the air the same pictures pop up with "+2"
+(`ScorePopups`). Studio: Dev > "Going down (show)". Seen in real Play ([the big test](../playtests/2026-12-26-the-big-test.md)).
+**The match strip on a phone:** when Roblox's own buttons push Menu nearly to the middle (the voice button), the strip takes the room between Menu and the kill notices, a little off the middle, never under 0.34 of its size.
 **Touch screens' Health, Lift and Boost (2026-12-20, after Alan's look at live 2340, [playtest](../playtests/2026-12-20-live-2340-first-look.md)):**
 they sit under the plane in the bottom middle (`BarsTouch`), slimmer and shorter strips (52 tall, cells 24 x 26, 540
 wide, against a PC's 70, 31 x 32 and 630), the words at their size (already a phone's smallest, about 17 px on an
@@ -85,6 +90,10 @@ swings down, a faint crease after) with confetti that shoots up and tumbles down
 out ("You unlocked 2 new things! See them in the main menu."). The card is the index card with three ruled rows cut out
 (two picture slices, nothing stretched). The main menu plays the backpack (never the in-match menu; after the beta welcome, never under it): drag the zipper (past 80% it opens by itself; a red X closes the shut bag), each thing pops out turning in 3D with Put it on /
 See it and Later. How it works and its numbers: [the unlock plan](../plan/UNLOCK-PLAN.md); saving: [saving](saving.md).
+**With part upgrades** (2026-12-25, in no game yet; [picture and game](../../.planning/part-upgrades/level-up-picture-vs-game.jpg)): levels 10, 20, 30, 40 and 50 bring a token, so the backpack's
+first card is then the token ("Use it" opens Customize on the first part of your plane that can take it), the board in a match shows the new gun with "and 1
+upgrade token", or the token alone. Levels 15 and 30 show the condition they open (Crisp, Mint). The taped card is for a new rank, and for a level with nothing new (its last line is what comes next). "Next:" on the level bar and profile card is `LevelBar.nextLine`: the next gun,
+booster, condition or token, whichever comes first.
 Back/next are ink chevrons (Path2D: their points are shares of the box, they ignore UIScale); the zipper sound is one 1.3 s
 nylon zip (no loop): moving the pull either way earns a little of it (2 s per whole pull, 0.3 s banked at most), so it
 pauses when you stop, carries on when you go on, plays back and forth, starts over at its end and plays out when the bag
@@ -184,8 +193,7 @@ Open: Alan's Dev button sits over Customize on his phone (only his account sees 
 Phones (2026-10-24, seen in Studio's Device Simulator, not yet on a real phone): every paper screen has phone sizes
 (`PaperUI.phone`, a screen under 540 points tall; a PC keeps exactly what was drawn). Menu backgrounds reach past a
 phone's notch and crop from the bottom (titles stay whole); buttons stay in the safe area. Desk strips, lesson notes,
-tips, the round end and the vote sit below Roblox's top bar (the Menu button). While the vote is up the desk's stats
-sheet steps away, on every screen, since the cards lie over it ([decision](../decisions/2026-12-05-phone-vote-hides-stats.md)). The main menu's phone layout (one column of
+tips and the round end sit below Roblox's top bar (the Menu button). The main menu's phone layout (one column of
 big strips, [sizes](../playtests/2026-11-28-treasure-map-in-studio.md)) gave way to the profile card's two by two
 (2026-12-04). The line above
 Play shows the server's reply (`MenuMessage`, one slot shared by every menu screen): coming back to the main menu
@@ -278,7 +286,7 @@ yours yellow. A team round: red left, blue right, each with its score, places in
 - **While it is open** the mouse is free, steering and triggers are off, the plane flies on where it aimed and can be hit. Closing it gives the aim back. Only the score strip
   stays over it; the rest of the flying screen steps away. A menu, a lesson or the end of the round puts it away, so the mouse is never left free.
 - **Between matches** (from the report card until the next round; not over the winners' scene) it opens too, with the last match's numbers and only Mute and Mute all
-  (Alan 2026-12-16). On a phone "Tap for standings" is there from the vote on; during the report card only Tab opens it.
+  (Alan 2026-12-16). On a phone "Tap for standings" is there from the break on; during the report card only Tab opens it.
 - **Click a pilot:** Challenge, Bounty and Mute open under their strip, and that column closes up to make room. A button that can't be used is grey and says why ("Asked" while they haven't answered, "Said no" after two noes, "It's on!",
   "1 at a time", "Has one", "1 per match", "Need 100", "All muted"). A teammate has only Mute (without voice chat: "On your team"). Yourself: nothing.
 - **Tags,** one per pilot, the first that fits: WANTED, BOUNTY and its Paper, CHALLENGE, RIVAL, MUTED. Right of the name; under a long one, so the name stays big.
@@ -286,6 +294,8 @@ yours yellow. A team round: red left, blue right, each with its score, places in
   scale, so any length keeps its tears: cut from the packed sheet (`UISheets`), because the packer undoes a cut made on the picture itself. Pins only on the title.
 - **Phone:** no title and no foot, so a strip is 48 points high and a button's finger area 94 x 45.
 - Seen in Studio 2026-12-16 with real clicks and taps, PC and iPhone 16 size, both kinds of round; three bot hits landed while it was open. Not on a real phone yet.
+While it waits only the background's picture is hidden (`Backdrop.Board`), never `Backdrop` itself: that is the screen's own switch. Until 2026-12-25 the wait
+turned it back on, so a Hangar opened before its pictures were in could show cork where its room is (the public game, 2509, still has this).
 
 Esc over the Hangar opens the clipboard menu on top of it, with the Hangar still showing underneath; Keep flying (or Esc
 when Roblox's own menu isn't open) goes back to the Hangar, not the room (Alan 2026-10-22). Esc always toggles Roblox's
@@ -358,6 +368,14 @@ says it once (`tipStandings`). Seconds it stays open are counted as the screen "
 **Dragging on the right half aims too (Alan 2026-12-24, in FFP Test 111, not in the public game; he tried it on his phone: "Works good"):** a player "used the camera to aim", and a finger there did nothing. Now a drag that starts on the right half, off the
 buttons, is the stick, drawn under that finger; a thumb landing on the left half takes over (`TouchControls`, `stickRight`).
 
+**Arrows and bars (built 2026-12-26 on the `part-upgrades` branch, in FFP Test 196, not in the public game):** orange arrows at everybody are gone. One big red arrow follows whoever hit you until 3 s after
+their last hit (`FlightState.hitBy`, set in `CombatEffects`), and their mark turns red and bigger; the red lock-on arrow stays; one faint arrow to the nearest
+enemy shows only after 1 s with none on screen, never in the vents. Airspace Control's zone arrow hides while the zone is on screen. Health, Lift and
+Boost bars change the moment their number does; Boost shows its key beside it on a PC. After 6 s in the vents one green "Way out" arrow points to the next turn towards the
+nearest vent (`DuctRules.wayOut`). Far enemy planes get a tint of their outline's colour from 150 studs, full at 450 (`TINT` in `FlightHUD`; Alan picks how
+strong, Root `DevTint` 0 to 1 tries it).
+**Auto-fire is on for every touch player unless they switch it off (built 2026-12-26 on the `part-upgrades` branch, in FFP Test 196, not in the public game, [why](../decisions/2026-12-26-auto-fire-always-on-shoots-what-lands.md)):**
+each weapon shoots when its own shots land, and a held aim moves to another plane only after a push away and steering nearer it (`AimHelp.over`). Older history:
 **Phone auto-fire (Alan 2026-10-28, built 2026-10-29):** on a touch screen FIRE (weapon 1) shoots by itself while its
 ring is red or yellow (the shots land), if Settings' Auto-fire is on (touch screens only; **off since 2026-12-23**, Alan: "people can enable it if they want";
 `settings.autoShoot`, missing = off; the old `autoFire` is read no more). The 2 weapon fires on the press and again as each shot is ready while held.
@@ -423,9 +441,10 @@ The full look brief is in [Art direction](../vision/ART_DIRECTION.md) ("Menu and
 | `src/client/HomeSign.luau` | YOUR HANGAR: the paper with an arrow over your own hangar while you fly ([why](../decisions/2026-12-24-home-sign-auto-graphics-and-the-pipe.md)) |
 | `src/client/SettingsScreen.luau`, `src/client/Options.luau` | Settings screen and applying settings |
 | `src/client/PauseScreen.luau` | In-match clipboard menu: Keep flying; Hangar and Boosts; Shop (2026-12-23: a second way in, its Back comes back here); Settings and Feedback; "Go to menu", which asks nothing ([why](modes-and-scoring.md)) (Feedback in Training's old place since 2026-12-19: lessons start from the main menu) |
-| `src/client/RoundEnd.luau` | Round end in the room: "Pencils down!", the winners' cutscene with the results card, vote card (1/2/3), next round's name. At a match's end it puts every open menu away (`MenuController.away`; an unsaved build is kept), and nothing of it shows while the Hangar's room is up (Root's `Showroom`) (2026-12-19). A phone's vote cards use the main menu's taller strips, tacks at the ends, so both lines sit inside the paper (2026-12-19, iPhone 16 and Galaxy A06 size); a PC keeps its own. Invite friends steps aside at the desk while the winners' scene and report card are up |
+| `src/client/PlaceLadder.luau` | The small ladder at the match strip's left end (free-for-all): your plane climbs it as you pass others, the star at its top; no points yet = the bottom ([why](../decisions/2026-12-26-learnable-with-the-words-covered.md)) |
+| `src/client/RoundEnd.luau` | Round end in the room: "Pencils down!", the winners' cutscene with the results card, which its X or a press beside it closes. At a match's end it puts every open menu away (`MenuController.away`; an unsaved build is kept), and nothing of it shows while the Hangar's room is up (Root's `Showroom`) (2026-12-19). A phone's vote cards use the main menu's taller strips, tacks at the ends, so both lines sit inside the paper (2026-12-19, iPhone 16 and Galaxy A06 size); a PC keeps its own. Invite friends steps aside at the desk while the winners' scene and report card are up |
 | `src/client/TallyHelp.luau` | How tally marks work: on an account's first report card (saved as the `tipTally` Match Tip) the rest dims and your card stays lit where it is, the tutorial frame rings its tally box with the arrow beside it, and the welcome note's sticky note sits in the room beside the card (as small as its words, a drawing per line: pencil tally marks, Paper, the alarm clock; longer lines wrap and the paper grows). It stays up, holding the card on screen past the results, until Got it, a tap on the card (whose buttons still work) or 15 s (Alan 2026-12-05), with the mouse free meanwhile even mid-flight; putting it away marks the card read (`CardRead`), also in the vote; after that a written "?" in the box's corner and a tap on the box show the same note beside the card. Taps on the dim do nothing; dev "tips again" shows it again |
-| `src/client/UnlockMoment.luau` | The level-up note in a match (for levels that give nothing, and new ranks), which won weapon waits to be put on (`prize`), and the backpack you unzip in the Menu, with a card per unlocked thing (3D; a weapon is its drawn picture everywhere off the plane: [decision](../decisions/2026-12-04-weapon-pictures-off-the-plane.md)) |
+| `src/client/UnlockMoment.luau` | The level-up note in a match (new ranks), which won weapon waits to be put on (`prize`), and the backpack you unzip in the Menu, with a card per unlocked thing (3D; a weapon is its drawn picture everywhere off the plane: [decision](../decisions/2026-12-04-weapon-pictures-off-the-plane.md)) |
 | `src/client/ProfileCard.luau` | The main menu's quick profile card (student ID) |
 | `src/client/MatchBoard.luau` | The charcoal boards of the [player interaction plan](../plan/PLAYER-INTERACTION-PLAN.md): torn charcoal paper on a sheet in the subject's colour, a tab on top. The fold cam's RIVAL and CHALLENGE scores and every `MatchNotices` board |
 | `src/client/MatchNotices.luau` | What a new level just gave you (`unlock`, drops in from the top), the bounty notice, the challenge's invitation, start and end, GLOAT and GOOD GAME, one at a time under the match strip. An unclaimed bounty's "came back" notice waits for the winners' scene and shows beside the report card (`CardUp`, set by RoundEnd). They go when the vote opens and wait for the "Next round" banner (`NextRoundUp`, set by RoundEnd). On a phone the boards are a quarter bigger and sit lower, clear of "Tap for standings" and the report card. All seen in Studio 2026-12-16, PC and phone size, names of 20 letters and GLOAT's point and laugh included |
@@ -440,7 +459,7 @@ The full look brief is in [Art direction](../vision/ART_DIRECTION.md) ("Menu and
 | `src/client/WaitScreen.luau` | "Waiting for a desk" note (only when 12 real players fill the server) |
 | `src/client/Loading.luau` | Loading screen. After 5 s its note changes to "On a device low on storage, loading can take up to 30 seconds." (Alan 2026-12-21). Its card is drawn at its picture's own shape, 800 x 466, so two lines of words fit (2026-12-22) |
 | `src/client/FlightHUD.luau` | Everything on screen while flying; hidden during the winners' moment (planes hold still, and the report card's Double and jar row sat where the weapon slip is; 2026-11-12) |
-| `src/client/PartBuyNote.luau` | The layered paper note (no sticky note or tape, Alan 2026-12-13) before Roblox's buy box on every Robux part purchase: the part's price, the price of getting it early, the Prestige words, Buy and Cancel; and the Hangar's "Not enough Paper" note on the same paper (`short`) ([decision](../decisions/2026-12-05-hangar-buy-row-and-skip-level-price.md)) |
+| `src/client/PartBuyNote.luau` | The layered paper note (no sticky note or tape, Alan 2026-12-13) before Roblox's buy box on every Robux part purchase: the part's price, the price of getting it early, the Prestige words, Buy and Cancel; an upgrade token (`token`), the shop's Upgrade (`upgrade`), Unfold (`unfold`); and the Hangar's "Not enough Paper" note on the same paper (`short`) ([decision](../decisions/2026-12-05-hangar-buy-row-and-skip-level-price.md)) |
 | `src/client/PaperUI.luau` | Shared builder for the paper screens; the Treasure Map's movement for any screen (`mover`, `pop`, `pressable`, `sway`: pop in, hop, shake, squash); phone sizes (`isPhone`, `phone`) and the notch-safe sheet; `button` draws its picture at its own shape (Fit) and `fitWords` shrinks words only when they're too long for their paper |
 | `tools/art/unlock_pieces.py` | The unlock backpack's pictures: sheet, its corner tapes, title tape, bags, pull, cream button and the 12 unzip frames (a real zipper's gap), plus the numbers UnlockMoment needs |
 | `tools/art/square_from_strip.py` | Cuts a little square of torn paper from a strip's plain middle (the notes' red X box), torn all round from the strip's own edge |

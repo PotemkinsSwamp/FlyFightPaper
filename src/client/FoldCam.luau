@@ -11,7 +11,6 @@ local RunService = game:GetService("RunService")
 local TextService = game:GetService("TextService")
 local Root = game:GetService("ReplicatedStorage"):WaitForChild("FlyFightPaper")
 local Gameplay = require(Root.Generated.Gameplay)
-local Throw = require(script.Parent.LaunchThrow)
 local PaperUI = require(script.Parent.PaperUI)
 local NameLine = require(script.Parent.NameLine)
 local Unlock = require(script.Parent.UnlockMoment)
@@ -539,10 +538,17 @@ function FoldCam.start(getPlane)
 		if not shot.from then
 			shot.from, shot.fov, shot.pull = camera.CFrame, camera.FieldOfView, 1
 			-- The camera keeps its distance in plane lengths.
-			-- ponytail: a throwaway copy just to measure; LaunchThrow.planeCopy is the one measure of a plane's look.
-			local copy, size = Throw.planeCopy(shot.folder)
-			if copy then copy:Destroy() end
-			shot.long = size and math.max(size.X, size.Z) or 16
+			-- ponytail: the parts and box LaunchThrow.planeCopy measures, without its copy; change both together.
+			local low, high = Vector3.one * math.huge, -Vector3.one * math.huge
+			local plane = shot.folder:FindFirstChild("Appearance")
+			for _, part in plane and plane:GetDescendants() or {} do
+				if part:IsA("BasePart") and not part:GetAttribute("SkinHidden") and part.Transparency < 1 then
+					local rel, half = body.CFrame:ToObjectSpace(part.CFrame), part.Size / 2
+					local reach = rel.XVector:Abs() * half.X + rel.YVector:Abs() * half.Y + rel.ZVector:Abs() * half.Z
+					low, high = low:Min(rel.Position - reach), high:Max(rel.Position + reach)
+				end
+			end
+			shot.long = low.X <= high.X and math.max(high.X - low.X, high.Z - low.Z) or 16
 			local far = (shot.from.Position - at).Magnitude
 			shot.whip = WHIP[1] + (WHIP[2] - WHIP[1]) * math.clamp((far - 120) / 480, 0, 1)
 			shot.arc = math.min(45, far * ARC)

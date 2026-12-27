@@ -24,6 +24,7 @@ and that same scrap, printed like the plane, flutters off ([Alan's rules](../pla
 - **Planes that went white on a phone (Alan, 2026-12-24, FFP Test 111; the cause is in public 2478 too; fixed, not published, not yet seen on a phone):** a plain plane's white edge part also holds the paper's white inside, in the very place of the coloured paper. It was drawn from both sides, so two surfaces shared one place and the device chose which showed: his PC the colour, his phone the white.
   Now it is drawn from the inside only. Proved in the editor by making the white part 0.6% bigger: the old plane went white with its tears, the fixed one stayed red ([old and fixed](../../.planning/hit-feedback/white-plane-old-new-2026-12-24.jpg)). A big skin's edge part holds only the rim, so it never had this.
 - **On the frame the health drops:** each plane's next bite is cut ahead. Measured in the editor: the scrap leaves 0 to 2 ms after the health changes, longest frame 51 ms. A plane's first bite can come later if it is hit within about 3 s of appearing. Only planes within 500 studs of the camera are cut.
+- **A bent part tears as it is** (2026-12-25, branch `part-upgrades`): the cut reads the bent copy's own size and place and carries its painted creases (`shade`, `PaperCut`).
 - **A tear never puts the skin on again.** `PlaneLooks` takes a new part without `SkinPiece` on a plane for a rebuilt plane and dresses it anew; the white edge carries that mark (without it every tear brought a whole skin back, and a fold in that moment left it flying).
 - **Skins that move keep moving, torn:** the Pirate's sails and the Phantom's cloak bend the torn mesh and its white edge (`FittedMotion` `Motion.swap`; their hole comes some frames later), so do the Shark's tail and the Race Car's wing (`HullMotion`).
 - **Cost:** no step of a cut works longer than about 2 ms on the biggest skin (7,964 faces); the rest is waiting.
@@ -70,7 +71,7 @@ callbacks deleting the plane. Tune based on observed forgiveness, not just formu
 the root's `ScreenRams` "on", the player's own screen decides: `PlaneRams` looks every frame whether the two planes' exact
 shapes touch as drawn, or crossed since the last frame (`FlightRules.planesMet`), crumples the plane that folds at once and
 tells the server, which agrees when it could be true (`FlightService:rammed`: the record and the 0.33 s limit that shots use,
-plus `combat.ram_claim_slack_studs`). What it costs is the rule below, unchanged. Two bots, or two players, are still judged by
+plus `combat.ram_claim_slack_studs`). A plane that is only being flown on over a gap in the connection (`PlaneGlide`) rams nobody. What it costs is the rule below, unchanged. Two bots, or two players, are still judged by
 the server. **The switch:** the public game's Configs entry `screenRams` = false turns it off from the next match, without a publish
 (`Balance.watch`); no entry means on. In Studio and in FFP Test: Dev > Match > **Ramming bots**, and **Send a bot at me** (front, side,
 behind). "silent" only measures.
@@ -104,7 +105,7 @@ to human figures. Respawn delay starts at four seconds (a player watching the [f
 | `tests/unit/HitShapes.spec.luau` | Plane hits: starting inside, hitting from outside, missing above. The Propeller Booster on all six bodies: at its measured spot, resting at 45 degrees, strap in the plane's colours, seven hit shapes (no spare band). The Balloon Booster on all six bodies: seven pieces fitted (no limp balloon), its planned size on the starter, strap in the plane's colours, six hit shapes (shots pass the balloon) |
 | `src/client/PlaneRams.luau` | Plane into plane on the player's own screen, against bots, while `ScreenRams` is on: finds the touch, crumples at once, tells the server |
 | `src/client/PaperBites.luau` | The bites: watches every plane's health, cuts its pieces, lets the scraps fall |
-| `src/client/HullBites.luau` | The same for the 16 big skins: where each can lose a piece, and the cut of only the faces a bite touches |
+| `src/client/HullBites.luau` | The same for the 16 big skins: where each can lose a piece, and the cut of only the faces a bite touches. It reads a skin's pieces as fixed-size shapes and only once all of them are on (2026-12-26: before, the Mech never tore, and a skin changed at the desk could stop tearing for the rest of the visit) |
 | `src/shared/PaperCut.luau` | The cutting sums (`tests/unit/PaperCut.spec.luau`) |
 | `src/client/PlaneDeaths.luau` | Paper ball and shred death visuals; the Noob Blade's rider breaks into his six pieces, which fall as the ball does ([plan](../plan/BETA-TESTER-REWARD-PLAN.md)) |
 

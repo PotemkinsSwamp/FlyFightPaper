@@ -166,12 +166,11 @@ function Suite.run()
 		expect(accepted == true, err)
 	end)
 
-	check("owned higher-level structures weapons and utilities are legal at level one", function()
-		for _, id in ipairs({ "nose_5", "eraser", "boost_twin" }) do
+	check("every plane part is free at level one; owned higher-level weapons and utilities are legal at level one", function()
+		for _, id in ipairs({ "eraser", "boost_twin" }) do
 			local definition = catalog:get(id)
 			local loadout = catalog:starterLoadout()
-			if definition.slot then loadout[definition.slot] = id
-			elseif definition.class then loadout.weapon_mounts[1] = id
+			if definition.class then loadout.weapon_mounts[1] = id
 			else loadout.utility = id end
 			local owned = { body_standard = true, nose_0 = true, wings_0 = true, tail_0 = true, pellet = true }
 			expectRejected(catalog, loadout, owned, 1, "requires level " .. tostring(definition.min_level))
@@ -183,6 +182,9 @@ function Suite.run()
 			expect(accepted == true, err)
 			owned[id] = nil
 			expectRejected(catalog, loadout, owned, definition.min_level, "not owned: " .. id)
+		end
+		for slot, parts in catalog.structuresBySlot do
+			for _, part in parts do expect(slot == part.slot and catalog:owns({}, part.id, 1), part.id .. " is not free") end
 		end
 	end)
 
@@ -218,9 +220,9 @@ function Suite.run()
 		}
 		local stats, err = catalog:deriveStats(heavy)
 		expect(stats ~= nil, err)
-		expect(stats.health == 180, "heavy health mismatch")
-		expect(math.abs(stats.speed - 73) < 1e-8, "heavy speed mismatch")
-		expect(math.abs(stats.turn - 87.15) < 1e-8 and math.abs(stats.lift - 81.5) < 1e-8,
+		expect(stats.health == 178, "heavy health mismatch")
+		expect(math.abs(stats.speed - 69) < 1e-8, "heavy speed mismatch")
+		expect(math.abs(stats.turn - 87.85) < 1e-8 and math.abs(stats.lift - 81.5) < 1e-8,
 			"heavy turn/lift mismatch")
 		expect(stats.mass == 7 and stats.capacity == 8 and stats.used_capacity == 7
 			and stats.remaining_capacity == 1, "heavy mass/capacity metrics mismatch")

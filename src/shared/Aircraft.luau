@@ -101,6 +101,14 @@ function Aircraft.colours(team,name)
  local half=side(name)
  return half=="left" and RED or half=="right" and BLUE or MIDDLE
 end
+-- Another player's plane in the air keeps its paper in a group of its own, for its outline (client FlightHUD). Whoever goes through a
+-- plane's pieces asks here, not GetChildren, or misses the paper.
+Aircraft.GROUP="PaperGroup"
+function Aircraft.pieces(appearance)
+ local pieces,group=appearance:GetChildren(),appearance:FindFirstChild(Aircraft.GROUP)
+ if group then table.remove(pieces,table.find(pieces,group));table.move(group:GetChildren(),1,#group:GetChildren(),#pieces+1,pieces) end
+ return pieces
+end
 function Aircraft.paint(model)
  local appearance=model:FindFirstChild("Appearance");if not appearance then return end
  local team=model:GetAttribute("Team")
@@ -112,7 +120,7 @@ function Aircraft.paint(model)
  -- (Alan 2026-10-23). Give it back to whoever flew it.
  local owner=game:GetService("RunService"):IsServer() and body and not body.Anchored and body:GetNetworkOwner() or nil
  local count=0
- for _,part in ipairs(appearance:GetChildren()) do
+ for _,part in ipairs(Aircraft.pieces(appearance)) do
   local region=part:GetAttribute("Region")
   local colours=Aircraft.colours(team,part.Name)
   local fixed={paper=colours.paper,cardboard=colours.dark,tube=colours.dark,tape=YELLOW,elastic=YELLOW}
@@ -126,7 +134,7 @@ function Aircraft.paint(model)
    if template then
     count+=1
     local sticker=template:Clone();sticker.Name=part.Name:match("^[^-]+").."-team-sticker"..count;sticker.Size=template.Size*part.Size.X/STICKER_SPOT;sticker.Color=WHITE
-    sticker.CFrame=part.CFrame;sticker.Anchored=part.Anchored;sticker.Massless=true;sticker:SetAttribute("TeamSticker",true)
+    sticker.CFrame=part.CFrame;sticker.Anchored=part.Anchored;sticker.Massless=true;sticker:SetAttribute("TeamSticker",true);sticker:SetAttribute("Spot",part.Name)
     sticker:SetAttribute("BareStickerTransparency",template.Transparency);sticker.Parent=appearance
     if body and not part.Anchored then local weld=Instance.new("WeldConstraint");weld.Part0=body;weld.Part1=sticker;weld.Parent=sticker end
    end

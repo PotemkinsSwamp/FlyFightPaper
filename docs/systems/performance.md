@@ -8,6 +8,24 @@ Play should start in seconds, not minutes.
 **Phones are the problem: 37% of phone players run under 30 frames a second, the middle one 38; PCs hold 60** (142 people in the public beta;
 [numbers, and Alan's go to make weak devices plainer](../decisions/2026-12-22-weak-devices-may-look-plainer.md)). Measured 2026-12-23: Roblox's lowest graphics level
 hardly helps them (a frame takes the same 7 to 8 ms on Alan's PC), because the processor's work stays: the other planes a third of ours, the town's 17,000 pieces a fifth. It also hides everything past 500 studs, planes too.
+**Full audit, everything that could be cheaper and look the same (2026-12-26, on the `part-upgrades` branch, in FFP Test 196, not in the public game):** [what was fixed, what is left,
+Alan's three choices](../research/FULL-AUDIT-2026-12-26.md). The same 12-plane match before and after on Alan's PC: our scripts took about a quarter less of a frame in
+light mode and a tenth less in full. One match each on a busy PC, different trails in each: a direction, not a number to quote. No phone measured.
+**Second round, looks the same (built 2026-12-26 on the `part-upgrades` branch, in FFP Test 196, not in the public game; nothing measured on a phone yet):**
+- Some 25 menu pictures kept ready were painted, nearly invisible, over a quarter of the screen each, every frame of a match: about six full screens of painting. They are clipped to 2 pixels now
+  (`Loading.luau`, `Slit`). Cheap for a PC, maybe a good part of a cheap phone's frame. **Check on a phone that menus still open sharp.**
+- The match's view went to every phone 10 times a second and the whole save every 3 s, each unpacked for a dozen listeners. Now only when something on it changed or a shown second passes
+  (`RoundRuntime` `step`, `sendProfile`).
+- Hangars are furnished a slice a frame, your own first (`HangarWalls` `breathe`).
+- Every match record keeps where the device's frame went: whole frame, processor, graphics chip, physics, our scripts; the middle and the slowest 5% of each (`Report.spread`; `row.ms` in `MatchRecord`).
+- **Ground toys, far simpler (Alan: [they need not be good](../decisions/2026-12-26-ground-toys-simple-slow-phones-load-less.md)):** lamps, three trees and four cars keep their colours and outline in a sixth to a quarter of their triangles.
+  800,000 fewer: the town went from 1.62 million to 826,000 (counted after the swap) ([old left, new right](../../.planning/slim-town/sheet.jpg), `tools/art/slim_toys.py`). Uploaded and in FFP Test's Studio 2026-12-26, in FFP Test 196, not in the public game. The giant schoolyard trees keep the old shape.
+- **Light mode's copy:** 125,000 triangles before, about 100,000 now: cars are two blocks, trees a plain crown on a stick, and the lamps, which had been specks floating in the air, a post with a lit head
+  ([picture](../../.planning/slim-town/lt-l.png), `tools/studio/light_town.lua`). Uploaded 2026-12-26, in FFP Test 196, not in the public game. The toys were a fifth of it, not most. Pictures on cards cost the same few triangles, plus see-through edges, and vanish from above.
+- Light mode loads no skins ahead during a match (`Hangar.luau`, `warmSkins`): they wait for the menu.
+- **Memory, read in Play on the PC:** our scripts 33 MB, sounds under 2, hidden pieces small. What is left to save is pictures.
+- **Looked at, not worth it:** small pieces' shadows (some 1,900 pieces, about 0.1 ms); thinner skins (all 12 planes in the heaviest is under 6% of the town's triangles; a skin costs by its moving parts and trail).
+- **Suspect for slow phones, not proven:** physics runs 240 steps a second whatever the frame rate, so the slower the phone, the bigger its share. The new timings show it.
 **Slow phones start in light mode, and everybody is on Auto (built 2026-12-24, not published; [decision](../decisions/2026-12-24-home-sign-auto-graphics-and-the-pipe.md)).** The cut-off is worked out, not measured on real phones: after the next publish read the frame rates by the sum's time and move `WEAK`.
 
 **What the half-and-half test says (read 2026-12-24, 405 slow devices in their first match, versions 2433 to 2478):** with light mode the middle device went from 28 to 39 frames a second, without it from 27 to 30 (things settle a little by themselves), so light mode gives about 6 more. It did not keep people longer: 77% against 79% were still there after 2 minutes. **The average over everybody did not rise:** phones 38 (average) before 2433, 42 on 2433, 39 on 2448, 35 on 2478. Part of the drop is the paid testers' slower phones (26 on 2478); without probable testers phones went 39, 42, 41, 38, so 2478 itself being a little slower isn't ruled out.
@@ -16,6 +34,40 @@ hardly helps them (a frame takes the same 7 to 8 ms on Alan's PC), because the p
 
 **Which devices, second look (2026-12-25, 12:45): it is Android, with little or plenty of memory.** Creator Hub now lists single sessions (Observability > Sessions: system, phone/tablet/computer, memory; still no model names; its "Min FPS" reads about 60 for nearly everybody, so don't use it). Of the latest 500 sessions (24 Dec 18:30 to 25 Dec 12:44; sessions, not people, a move to another server starts a new one): Android phones 237, iPads 78, Windows 70, Android tablets 59, iPhones 56, so **Android 59%**; 175 of the 296 Android ones have about 4 GB or less. Middle frame rate on 24 Dec: Android 26, iPhone and iPad 41, Windows 73. **With the same 4 to 8 GB: Android 27, Apple 41, Windows 54**, and Android with 2 to 4 GB is 25, so memory is not what separates them. Our own last 18 people who joined, while loading (Apple told from Android by screen size, a guess): 10 of 11 Androids under 45, 8 of them under 23; all 6 Apple devices 43 to 60. **Paid testers:** of the 10 sessions of 18 minutes or more, 8 were Android, 2 Windows, none Apple; the other testers' visits are split by server moves and can't be picked out.
 
+**Alan's iPhone, FFP Test 196 against the public game 2509 (2026-12-26, evening): no difference to see.** Both 60 frames a second, the worst second 58 against 59: the phone stops at 60. In 196 it needs 4.4 ms a frame for the
+processor and 4 to 4.5 ms for the pictures, of the 16.7 it has; 2509 doesn't record those. His phone does our small sum in 0.3 ms; the middle public phone takes 2.2 (1,200 rows, versions 2500 to 2509), and the 905 slow ones (1.4 and up) hold 28 frames a
+second in the middle, their worst second 4. So those players are the old-phone test: compare the same group before and after the next public version.
+**Alan's iPhone 12, the same evening: not a fair test yet.** Public 2509 first: 59 frames a second, worst second 49 (87 s of flying and waiting). FFP Test 201 right after, on a phone that had got hot (Alan): 53, worst second 41, the light mode on and no faster (114 s). Heat slows a phone, so the two can't be compared; 83 public phone matches with about the same speed (0.7 to 0.9 ms) run from 44 to 60.
+**What it does show:** in 201 a normal frame took 15.3 ms for the pictures and 13 ms to prepare them, of the 16.7 there are; our own scripts 0.7. On this phone the drawing is the limit, not our code. The towns saved in the two places are the same but for the simpler cars, trees and lamps.
+**The iPhone 12 again, not hot, FFP Test 211 with the cheaper drawing (2026-12-27, 00:15):** 60 frames a second, worst second 53, against 59 and 49 on the public game the evening before. Low mode never came on. The pictures took 14.1 ms a frame (15.3 in 201). One match each.
+**Planes that freeze and teleport (Alan, 2026-12-27: "that kind of lag is horrible"): built the same night, not published.** It isn't the drawing: other planes stood still 47 times a minute of flying in 211 and 48 on the public game (0.6 s and 1.1 s at the longest), at 60 and 59 frames. Of 2,869 players since version 2478 a phone sees about 39 a minute in the middle, a PC under 1; it grows with ping and on slow devices, and few of the stops where every plane stands come with a server hitch (1,323 of 43,096). In 211 the server had 5 slow seconds too, up to 0.42 s, near 3 of the 11 long stops.
+Now a plane flies on by its last speed and turn while no word of it comes, and is eased over to its real place after (`PlaneGlide.luau`; a plane hangs on a second body on each screen, since Roblox's own can't be moved without losing its updates). Bots, how far off after 0.3 s: 31 studs frozen, 4 flown on; after 1 s, 95 and 27; it waits after 1.2 s, or at a wall. Connection stalled ten times in a match in Studio, two matches, both ways counted in the same frames: planes standing over 0.1 s 116 and 20 times before, none now; jumps of over 6 studs 571 and 41 before, 0 and 10 now (the 10 in one single frame). With no gap a plane is exactly where Roblox has it, with its speed, so the aim ring is as it was. Costs about 0.2 ms a frame on the PC for 11 planes. The match record still counts the stops themselves, so its number won't fall; no phone has flown it yet.
+**On his iPhone 12 (FFP Test 219, 2026-12-27, 01:11, 185 s of flying):** "I did see a little bit of jumps, but it's better than it was before." 60 frames, worst second 56 (211: 60 and 53); pictures 14.0 ms, the same. The stops underneath: 23 a minute (47 in 211), a calmer connection and server, not the fix. **Its price: our own scripts went from 0.4 to 1.0 ms a frame on that phone** (0.2 was the PC's); a slow phone may pay three to five times that, so it was made cheaper the same night (next). Hits 65% of his shots against 46%; one match each.
+**A seventh of that price (built 2026-12-27, not published).** 219 moved every plane by script in every frame. Now the drawn plane is jointed to Roblox's own body, which carries it for nothing, and only over a gap the joint is bent; the 31 hidden hit shapes stay on Roblox's body. In Studio on the PC with 11 other planes: 0.56 ms a frame before, 0.08 now; all our drawing scripts 0.82 and 0.39. The stall test again: 102 stops and 563 jumps as Roblox has it, none as drawn. Whoever needs another plane's speed asks `Glide.velocity` (over a gap Roblox says 0). The phone's own number waits for the next publish.
+**Can the PC play a slow phone? (2026-12-27.)** Studio's Performance Simulator (Test > Device Simulator; pick a phone first, "Current device" has no memory setting) does graphics level and memory only, [not processor or graphics speed](https://devforum.roblox.com/t/test-graphics-and-memory-on-lower-end-devices-with-the-performance-simulator/4979313), and memory only limits what streams in during a Play. An Android emulator is [allowed for a game's own makers](https://devforum.roblox.com/t/an-update-on-using-third-party-emulators/3867040), but runs at the PC's speed. Not tried, needs Alan's go: hold this PC's processor down until our small sum takes a slow phone's 2.3 ms, and run Studio on its weaker built-in graphics.
+**A phone to test slow phones on (2026-12-27).** Our 804 phones since 2478 by the small sum: middle 1.9 ms, slowest quarter from 2.6, slowest tenth from 5.6; the biggest group (2.0 to 2.6, 24%) holds 28 frames, 2.6 to 3.2 holds 24, over 5 (12%) about 10. Worked out from Geekbench 6 against his iPhone 12 (1,939 and 0.8 ms), not measured: Galaxy A14 5G, US model (Dimensity 700, about 685) 2.3 ms, right in the biggest group, $65 to $90 used; Moto G Play 2024 (Snapdragon 680, 411) 3.8 ms, the class of the Moto G05 Roblox names (405), about $63. Pick: the A14 5G first, the Moto as the hard case.
+**Low mode draws far less (built 2026-12-26 after Alan's "lets just build these changes into low mode"; not published).** Same five spots in Studio on the PC, low mode before and after; not measured on a phone yet:
+
+| Spot | Triangles before | now | Draw calls now |
+|---|---|---|---|
+| Street | 613,626 | 313,233 | 296 |
+| Middle of town | 531,839 | 308,619 | 261 |
+| High corner | 858,445 | 322,241 | 325 |
+| Towards the desks | about 626,000 | 332,051 and 310,089 | 345 and 305 |
+
+Draw calls were 307 to 443 before. What went, in low mode only: other pilots' hangar furniture beyond 450 studs (back at 400; yours never), the leafy plants, planets and globe wear Roblox's own simplest shape of the same model (no upload), kids beyond 600 studs keep body, hair, hat and back only, no outline on far planes (over 300 studs: the plain shape takes 65% of its side's colour instead), the lamps in ceiling and decoration off, no dark edges round the screen. The winners' scene gets everything back.
+**Found on the way, for everybody:** a `Highlight` that is switched off but still inside a model makes Roblox draw that model piece by piece, even when its pieces are hidden. The hangars' 61 waiting glows cost 917 draw calls and 130,000 triangles in one low-mode view; they are now only in the model while they shine, and so are the planes' outlines. The look is the same.
+**Not done:** the colour wash (WarmTint) stays: low mode without it would change the room's colour, and the PC cannot time it.
+**Near planes keep their outline in low mode (Alan, 2026-12-26: without it, "that one downside is game breaking").** Checked on seven still planes, 120 to 520 studs off, full look beside low mode: the same up close, and the far painted ones stand out more. The price: four near planes with outlines are 60,000 to 105,000 triangles and 170 to 340 draw calls (version 201 paid this too). The table above was counted at the desk, where no outlines are drawn, so a close fight draws more than it says.
+**The same outline for a tenth of the drawing, for everybody (built 2026-12-26, not published).** Roblox's outline draws all it goes round a second time, and nine tenths of a plane is guns and booster. It now goes round the paper and its skin only, in a group of their own (`FlightHUD.luau`; readers use `Aircraft.pieces`). Full look, in flight, measured with the game held still:
+
+| Spot | Planes | Old outlines | New outlines |
+|---|---|---|---|
+| High corner | 10 | 144,949 triangles, 486 draw calls | 11,999 and 191 |
+| Middle of town | 11 | 153,270 and 522 | 10,663 and 199 |
+
+The line and the skins look the same, from above and from below. Guns and boosters that stick out past the paper have no line of their own, and far planes' light tint covers the paper only. The skins that replace the whole plane keep the old outline for now. Tried and dropped: a bigger orange shape behind the plane (Alan: it would make the skins look bad), an invisible stand-in (Roblox draws no line round it); a game cannot add its own screen effect.
+**Next time:** FFP Test first on a cool phone, the same manual graphics level in both (Roblox's automatic one can change the picture to hold the frame rate). Counting triangles through the two Studio windows at the same spot gave nonsense (different window shapes, one hardly drawing).
 **Old phones, or our game? Both (2026-12-25, 13:20).** Roblox names no models, not in a session's details or its log either. Our match records keep `light.cpu`, how long the device takes over a small sum (1.75 ms is about an iPhone XR of 2018, worked out, not measured). Everyone's first record since 2503, 255 phones:
 
 | The phone's time for the sum | Phones | Middle frame rate | Under 20 |
@@ -35,7 +87,7 @@ hardly helps them (a frame takes the same 7 to 8 ms on Alan's PC), because the p
 
 **What could still be saved for slow phones (listed 2026-12-25 for Alan, nothing agreed).** Everything so far was found on Alan's PC; **no phone has ever been recorded.** Planes far apart, a frame in light mode takes about 4.2 ms there, so a phone at the iPhone XR mark (2.3 times slower) should need about 10; real ones take about 24. Close fights (9 ms on the PC, about 21 there) explain part; the rest nobody has seen.
 1. **Record one slow Android first.** Roblox's MicroProfiler runs on the phone (Settings, MicroProfiler on) and is read from a PC on the same network ([Roblox](https://create.roblox.com/docs/performance-optimization/microprofiler)). The Moto G05, one Roblox names for testing, was about $70 to $80 used on eBay that day. Without a phone: rest one thing at a time on a share of slow phones and compare in the match records, as the light mode test did.
-2. ~~The flight screen (HUD) redraws every frame~~: wrong, corrected 2026-12-26. Only the aim marks, diamonds and arrows move every frame; the bars and numbers already changed 10 times a second, but were all rewritten each time. The full audit of 2026-12-26 (branch `part-upgrades`, its page `FULL-AUDIT-2026-12-26`) made both cheaper; not published.
+2. ~~The flight screen (HUD) redraws every frame~~: wrong, corrected 2026-12-26. Only the aim marks, diamonds and arrows move every frame; the bars and numbers already changed 10 times a second, but were all rewritten each time. The full audit of 2026-12-26 (branch `part-upgrades`, its page `FULL-AUDIT-2026-12-26`) made both cheaper; in FFP Test 196, not in the public game.
 3. **Close fights:** light mode saves nothing there, as every plane within 300 studs is whole. Only the nearest two or three whole on slow phones. Changes the look; Alan has allowed "close" to shrink, never to nothing.
 4. **Physics, 240 steps a second whatever the frame rate:** at 10 frames a phone does 24 steps a picture. 0.5 ms a frame on the PC, unknown on a phone. It cured the camera wobble ([flight](flight.md)), so only if a recording names it.
 5. **Fewer planes in a slow phone's room:** the other planes are about a third of our work. Changes the game; last.
@@ -198,6 +250,29 @@ in. After Skip: the training
 range, the plane pieces, then the town's pictures. Each file is its own request, many side by side (a list is fetched
 one file after another, slow on a phone); see lessons. The rest is the [load plan](../plan/LOAD-PLAN.md).
 
+**Triangles that can go (2026-12-26, measured in Studio's Edit and Blender; nothing changed in the game yet).**
+- **A plane hidden under a skin is not drawn.** 20 copies of the Dragon added exactly 159,280 triangles; hidden the way `SkinShapes` hides the plane's own parts they added 0, and no draw calls. They still exist as pieces the game carries along; that cost was not measured.
+- **Whole-shape skins.** "No change" drops only triangles buried inside the model and joins flat ones; "within a pixel" also joins corners while the shape stays within 0.2% of its length. Both are estimates from the source models: painted seams, folding wings and opening parts will hold some back, and each needs its own before-and-after picture.
+
+| Skin | Today | No change | Within a pixel |
+|---|---:|---:|---:|
+| Dragon | 7,964 | 5,890 | 1,870 |
+| Phantom (body) | 6,000 | 5,000 | 2,070 |
+| UFO | 3,998 | 2,630 | 1,370 |
+| Crystal Jet | 3,980 | 2,170 | 1,330 |
+| Mech | 3,724 | 2,230 | 1,880 |
+| Pixel Invader | 3,588 | 690 | 610 |
+| Rocket | 3,442 | 2,670 | 930 |
+| Hot Rod | 3,330 | 2,180 | 930 |
+| Pirate | 3,126 | 2,290 | 1,720 |
+| Shark Jet | 2,186 | 1,460 | 400 |
+| Bumblebee (body) | 1,738 | 1,210 | 330 |
+| Stealth | 1,782 | 1,020 | 330 |
+| Race Car | 1,658 | 1,030 | 460 |
+
+- **The town is the bigger pile:** about 1.76 million triangles in all, of which 286 street lamps 295,000, 159 bushy trees 237,000, 165 lollipop trees 129,000 and 117 cars 371,000. Slow devices already see a plain copy of about 207,000 instead. The Edit camera's view drew 564,000 without any planes; 12 Dragons would add 96,000.
+- **Limit:** on the slowest phones the processor's work is what holds the frame up (above), so fewer triangles help the graphics half only. No frame-rate gain has been measured yet.
+
 ## Rules
 - Target: steady 60 FPS on Alan's PC in a 12-plane match, no pop-in (set in [AGENTS.md](../../AGENTS.md)).
 - Never trade looks for frame rate: see the decision below.
@@ -218,6 +293,7 @@ one file after another, slow on a phone); see lessons. The rest is the [load pla
 | `src/server/LoadLog.luau` | Load recorder: each join's load times, device and room kind, plus room moves (Matchmaking), newest 50 kept in a DataStore; read in Studio with `require(game.ServerScriptService.FlyFightPaper.LoadLog).recent()` (Server VM, during Play) |
 | `src/first/LoadingFirst.client.luau` | Runs before the game arrives (ReplicatedFirst): asks for the loading screen's pictures and font, all at once; the screen shows when they are in |
 | `src/client/Options.luau` | Graphics quality setting: Auto (High, or light mode on a slow device), Low, Medium, High |
+| `src/client/PlaneGlide.luau` | Other planes fly on while no word of them comes, and are eased over to where they are (tests: `tests/unit/PlaneGlide.spec.luau`) |
 | `src/client/LightMode.luau` | Light mode ([why](../decisions/2026-12-22-weak-devices-may-look-plainer.md), [who gets it](../decisions/2026-12-24-home-sign-auto-graphics-and-the-pipe.md)). On Auto it switches itself on: at the start, on a phone or tablet slow at a short sum (`WEAK`, milliseconds; this PC takes about 0.75); on any device after two looks of 3 seconds in a row at the player's own flying with a middle frame slower than 50 a second, remembered for the next room of the visit. Low picked by hand is light mode at once; Medium and High keep it off. The match record keeps the sum's time (`light.cpu`; `read_matches.py` prints the frame rates by it). Dev > Room > Light mode decides instead once pressed, and the row under it shows the frames with it off and on. What it does: the plain room in place of the real one (hidden, still solid), plain desks past 400 studs, one simple shape in the skin's colour for a plane past 300, far decoration at rest (`InView.reach`), signs written only up close. **The vents above the ceiling stay real** (`Light.aloft`; Alan 2026-12-24: they were see-through, because the copy ends at the ceiling), only their rivets and creases go. Numbers at the top of the file |
 | `src/server/Bootstrap.server.luau` | Server frame-time readout in Studio |
 | `tools/art/make_materials.py` | Parts-rebuild pilot: cuts the shared town materials (cardboard grain and crinkle, cut edge, clock sticker, metal) from today's bell-tower pictures, and wood from today's abacus frame, into `assets/materials/` |

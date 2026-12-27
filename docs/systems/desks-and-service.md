@@ -70,7 +70,7 @@ into the build you already fly is refused without charge.
 | LANDING | Yes | Disabled | Vulnerable until eligible zone entered | Service or cancelled approach |
 | SERVICING | Yes on pad | Disabled | Own remaining desk allowance only | Refill/repair/refold/fresh plane/launch |
 | DESTROYED | No live target | None | No double kill | Respawn, menu |
-| RESULTS | No active combat | None | None | Vote/menu/next round |
+| RESULTS | No active combat | None | None | Launch says ready; menu |
 
 A menu overlay is a UI flag on an existing state, not an invulnerable state. During overlay keep last heading,
 normal movement/Lift and damage; stop accepting new firing input. Saved presets can be edited but not applied

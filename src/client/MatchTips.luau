@@ -21,6 +21,7 @@ local Gameplay = require(Root.Generated.Gameplay)
 local Reactions = require(script.Parent.Reactions)
 local FlightRules = require(Root.Shared.FlightRules)
 local FirstVisit = require(script.Parent.FirstVisit)
+local Hand = require(script.Parent.Hand)
 local Tips = {}
 
 local SHOW_SECONDS, GAP_SECONDS, RECENT_SECONDS = 6, 20, 8 -- on screen; between tips; how long an event (a fold, a scrape) stays tip-worthy
@@ -49,9 +50,10 @@ for _, fan in Gameplay.world.fans do
 	if fan.kind == "upward" then table.insert(FANS, Vector3.new(fan.center[1], fan.center[2] - fan.halfsize[2] + 30, fan.center[3])) end
 end
 
+local function autoFire() return Touch.active() and Root:GetAttribute("AutoFire") ~= false end
 local function LOCK_TIP(n)
 	return { key = "tipLock" .. n, group = "tipLock", once = true,
-		text = "Tap 2 and your aim locks onto the blue diamond. FIRE switches it back.",
+		text = "Steer over to the blue diamond, or tap 2: your aim locks there.",
 		when = function(c) return c.flying and FlightState.leadPoint2 ~= nil and c.thumbOn >= 1 end }
 end
 -- Phones (Alan 2026-12-14, 2026-12-15, 2026-12-17): the aim guide helps only a thumb that steers toward the ring, close to
@@ -75,14 +77,14 @@ end
 local TIPS = {
 	-- The first flight ever (Alan 2026-12-22): nothing outside Training said how to steer, and a phone's stick shows only
 	-- under a thumb (so it waits there faintly until one lands: Touch.restStick).
-	{ key = "steer", early = 1, basic = true, once = true, now = true, point = "stick", text = "Move the mouse to steer.", when = function(c) return c.flying end,
+	{ key = "steer", early = 1, basic = true, once = true, now = true, point = "stick", hand = "drag", picture = "steer", text = "Move the mouse to steer.", when = function(c) return c.flying end,
 		gone = function(c) return not c.flying or c.shownFor >= STEER_SEEN and c.steeredFor >= STEER_DONE end },
 	-- (again every GAP_SECONDS until the first second of shooting)
-	{ key = "shoot", early = 1, basic = true, now = true, point = "fire", text = "Hold left click to shoot.", when = function(c) return c.flying and c.shownRound.steer ~= nil and c.firedFor < SHOOT_DONE end,
+	{ key = "shoot", early = 1, basic = true, now = true, point = "fire", hand = "hold", picture = "shoot", text = function() return autoFire() and "Aim at the orange ring. Your guns shoot by themselves!" or "Hold left click to shoot." end, when = function(c) return c.flying and c.shownRound.steer ~= nil and c.firedFor < SHOOT_DONE end,
 		gone = function(c) return not c.flying or c.shownFor >= 1.5 and c.firedFor >= SHOOT_DONE end },
 	-- Two kinds of gun aboard (Alan 2026-12-24: on PC people "might not know that you can hold the right click to fire"): said after
 	-- SECOND_WAIT s of flying without it, again every GAP_SECONDS, until the second one has been fired once; then never again.
-	{ key = "tipSecond", hint = true, point = "second", text = function(c) return "Hold right click to fire the " .. c.second .. "." end,
+	{ key = "tipSecond", hint = true, point = "second", hand = "hold", picture = "second", text = function(c) return "Hold right click to fire the " .. c.second .. "." end,
 		when = function(c) return c.flying and c.second ~= nil and c.withSecond >= SECOND_WAIT end,
 		done = function(c) return c.flying and c.second ~= nil and FlightState.firing2 == true end },
 	-- Out of the beginner rooms (Alan 2026-12-22): from here a head-on hit ends the plane.
@@ -100,6 +102,8 @@ local TIPS = {
 	-- Phones with two weapon types (Alan 2026-12-15: "it would have to say this in the match tip. Probably a few times"):
 	-- the aim guide's switch, in three matches, while the guide is at work (three saved keys; one a match: `group`).
 	LOCK_TIP(1), LOCK_TIP(2), LOCK_TIP(3),
+	-- Auto-fire is on for everybody (Alan 2026-12-26: "tell them they can turn it off"); told once, after the first match.
+	{ key = "tipAuto", text = "Your guns shoot by themselves on target. Turn it off in Settings.", when = function(c) return c.flying and autoFire() and not c.basics end },
 	{ key = "tipFold", text = "Folded one! Every fold is points.", when = function(c) return c.recent(c.foldedAt) end },
 	{ key = "tipWall", text = "Scrapes tear your paper. Turn early.", when = function(c) return c.flying and c.recent(FlightState.scrapedAt) end },
 	{ key = "tipControl", text = "Hold the zone with your team.", point = "zone", when = function(c) return c.flying and c.mode == "CONTROL" end },
@@ -174,6 +178,10 @@ function Tips.start(getPlane)
 	local ring = PaperUI.image(gui, "Ring", Art.tutorial.frameRing, 0, 0, 10, 10)
 	local arrow = PaperUI.image(gui, "Arrow", Art.tutorial.arrow, 0, 0, 120, 75)
 	arrow.ZIndex = 2
+	-- The hand (Hand): on a touch screen on the stick or the button itself; with a mouse, on a mouse drawn on the note, and beside it for
+	-- steering a little plane that leans with it.
+	local hand = Hand.new(gui, 6)
+	local lesson, teach = Hand.lesson(note)
 	local arrowScale, haloScale = Instance.new("UIScale"), Instance.new("UIScale")
 	arrowScale.Parent, haloScale.Parent = arrow, halo
 	local dodge = ScreenFit.dodger(note) -- out of the fight's way (Alan 2026-10-28)
@@ -224,7 +232,7 @@ function Tips.start(getPlane)
 			local centre = Zone.zone.center
 			local point, onScreen = workspace.CurrentCamera:WorldToViewportPoint(Vector3.new(centre[1], centre[2], centre[3]))
 			if onScreen then return Vector2.new(point.X, point.Y), Vector2.new(point.X, point.Y) end
-		elseif what == "stick" and Touch.active() then
+		elseif Touch.active() and (what == "stick" or what == "fire" and autoFire()) then
 			-- Where a left thumb rests (the stick appears under it, anywhere on the left half: TouchControls).
 			local at = gui.AbsoluteSize * Vector2.new(0.18, 0.72)
 			return at - Vector2.new(50, 50), at + Vector2.new(50, 50)
@@ -296,7 +304,15 @@ function Tips.start(getPlane)
 		arrow.Position, arrow.Rotation = UDim2.fromOffset(at.X, at.Y), math.deg(math.atan2(way.Y, way.X))
 	end
 
+	local waited, moved = 0, 0 -- seconds since the last look; of those, how long the mouse was moving
 	RunService.RenderStepped:Connect(function(dt)
+		-- Until a tip shows, ten looks a second are enough (every frame it cost as much as a third of the flight screen, 2026-12-26).
+		waited += dt
+		if Input:GetMouseDelta().Magnitude > 0 then moved += dt end
+		if not current and waited < 0.1 then return end
+		dt, waited = waited, 0
+		local mouse = moved
+		moved = 0
 		local plane = getPlane()
 		-- Your desk: where your plane sits before LAUNCH (every plane starts there; noted even while tips are hidden).
 		if plane and plane.Parent and plane:GetAttribute("State") == "DESK" and plane.PrimaryPart then home = plane.PrimaryPart.Position end
@@ -313,6 +329,7 @@ function Tips.start(getPlane)
 			or foldCam ~= nil and foldCam.Enabled or Reactions.overTip() or Root:GetAttribute("NoticeUp")
 		if snapshot.phase ~= nil and snapshot.phase ~= "ACTIVE" then table.clear(shownRound); foldClass, foldsSame = nil, 0 end
 		if hidden or Root:GetAttribute("MatchTips") == false or not profileLoaded then
+			hand.hide(); teach(nil); Touch.shown.tip = nil
 			gui.Enabled, lastSeen, thumbOff, thumbOn, atDesk, parkedFor, hurtFor = false, os.clock(), 0, 0, false, 0, 0
 			return
 		end
@@ -357,7 +374,7 @@ function Tips.start(getPlane)
 				and body.CFrame.LookVector:Dot(to.Unit) > math.cos(math.rad(Gameplay.combat.touch_guide_keep_deg))
 		end
 		local steering = Touch.steering or RunService:IsStudio() and typeof(Root:GetAttribute("DevStick")) == "Vector2" -- (DevStick: FlightController)
-		if c.flying and (steering or not Touch.active() and Input:GetMouseDelta().Magnitude > 0) then steeredFor += dt end
+		if c.flying then steeredFor += steering and dt or not Touch.active() and mouse or 0 end
 		if c.flying and FlightState.firing then firedFor += dt end
 		c.steeredFor, c.firedFor, c.shownFor = steeredFor, firedFor, shownFor
 		local second = plane:GetAttribute("AlternateName")
@@ -409,7 +426,7 @@ function Tips.start(getPlane)
 		end
 		gui.Enabled = current ~= nil
 		FirstVisit.teaching = c.basics and (shownRound.steer == nil or firedFor < SHOOT_DONE and c.flying) -- (the goal note waits)
-		if not current then return end
+		if not current then hand.hide(); teach(nil); Touch.shown.tip = nil; return end
 		shownFor += dt
 		-- Last in the top middle's column (ScreenFit): under the match strip and any news, warning or lock note (a bit
 		-- smaller on a phone: Alan 2026-10-24).
@@ -419,12 +436,17 @@ function Tips.start(getPlane)
 		local slim = c.flying
 		local pad, top, bottom = if slim then SLIM_PAD else TIP_PAD, if slim then SLIM_TOP else TIP_TOP, if slim then SLIM_BOTTOM else TIP_BOTTOM
 		local _, _, _, room = ScreenFit.place(note, s)
-		local wrap = math.clamp(math.floor((room / s - pad * 2 - 12) / 40) * 40, 320, TIP_WIDE)
+		local shows = not Touch.active() and current.picture or nil
+		local extra = shows and Hand.WIDE[shows] or 0 -- the pictures' room, left of the words
+		local wrap = math.clamp(math.floor((room / s - pad * 2 - 12 - extra) / 40) * 40, 320, TIP_WIDE)
 		local bounds = measure(words.Text, wrap)
 		local wide = math.max(bounds.X + 12, if slim then 240 else 300)
 		title.Visible, note.SliceScale = not slim, if slim then SLIM_TAPE else 0.5
-		note.Size = UDim2.fromOffset(wide + pad * 2, top + bounds.Y + bottom)
-		words.Position, words.Size = UDim2.fromOffset(pad, top), UDim2.fromOffset(wide, bounds.Y)
+		local tall = math.max(bounds.Y, shows and Hand.TALL or 0)
+		note.Size = UDim2.fromOffset(wide + extra + pad * 2, top + tall + bottom)
+		words.Position, words.Size = UDim2.fromOffset(pad + extra, top + (tall - bounds.Y) / 2), UDim2.fromOffset(wide, bounds.Y)
+		lesson.Position = UDim2.fromOffset(pad, top + (tall - Hand.TALL) / 2)
+		teach(shows)
 		local x, y, fit = ScreenFit.place(note, s)
 		y += 18 * s -- (clear air under the match strip and its tape)
 		local low, high = nil, nil
@@ -453,7 +475,18 @@ function Tips.start(getPlane)
 		local px, py, turn, spot, f = dodge(Vector2.new(gui.AbsoluteSize.X / 2 + x, y), function(at) return size * (at == "home" and fit or 1) end, current.key, boxes, 1, dt)
 		scale.Scale, arrowScale.Scale = s * (spot == "home" and fit or f), s
 		note.Position, note.Rotation = UDim2.fromOffset(px, py), turn
-		arrow.Visible = low ~= nil or offScreen
+		local handed = Touch.active() and current.hand and low ~= nil
+		arrow.Visible = (low ~= nil or offScreen) and not handed
+		if handed then
+			-- Guns that shoot by themselves: the thumb steers, so the hand shows that again, not a press on FIRE.
+			local reach = (high.X - low.X) * 0.45
+			local kind = current.key == "shoot" and autoFire() and "drag" or current.hand
+			if kind == "drag" and Touch.steering then hand.hide() -- (their own thumb is there now)
+			else
+				local _, way = hand.show(kind, (low + high) / 2, 230 * s, reach)
+				Touch.shown.tip = way * reach
+			end
+		else hand.hide() end
 		arrow.Size = current.hint and UDim2.fromOffset(150, 94) or UDim2.fromOffset(120, 75)
 		local from = note.AbsolutePosition - gui.AbsolutePosition + note.AbsoluteSize / 2
 		if low and current.point == "second" and not Touch.active() then from = Vector2.new(low.X - 400, (low.Y + high.Y) / 2) end -- (level, so the first gun's mouse above it shows)

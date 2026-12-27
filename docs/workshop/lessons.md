@@ -204,6 +204,15 @@ mistake would be easy to make twice.
   Steam game then found no second one, but three old screenshots of the Roblox game, one with Roblox's sign on it, that no script used: what comes along in a copied folder is looked at too.
 
 ## Making 3D models
+- **Count the holes before uploading a slimmed or bent model** (2026-12-26, the plane parts). The game draws paper from the front only, so a dropped or flipped
+  triangle is a slit onto the sky, and Blender's pictures hide it by drawing both sides. 344 pieces went up and all six planes had slits that pictures
+  side by side had missed. The check: draw the model with and without back faces and count the pixels that differ, from 14 sides, today's model beside it.
+  The causes: judging "nobody can see this" from four points a triangle (use lines of sight from all round), and joining folds that lie close together, which turns triangles over.
+- **Measure a mesh's box from the corners its triangles use** (2026-12-26, the Toilet Roll's wrap). Cutting hidden paper away left loose corners behind; Roblox drops those,
+  so the piece came in smaller than its written size and was stretched into a wide sheet. And look at new pieces in the game on a bright pink wall, today's piece beside them: this,
+  a sunken band and tape that never bent were all missed in Blender's pictures.
+- **`ApplyMesh` stops the game until the shape is in memory** (about 120 ms a piece, 344 at worst). `CreateMeshPartAsync` alone is not enough (still 94 ms now and
+  then); `ContentProvider:PreloadAsync({part})` after it is (0.04 ms). See `shaped` in `src/client/PlaneLooks.luau`.
 - **A one-angle concept picture is a close wide-angle shot: fit a real camera before reading any size** (2026-12-10,
   Noob Blade). Read as a flat (orthographic) view, the picture gave a blade a third too long and wings twice too deep,
   and the first two builds were wrong everywhere. What worked: fit a perspective camera to something in the picture
@@ -320,6 +329,11 @@ mistake would be easy to make twice.
   (`tools/art/closeups.py`) and melted parts are replaced through `touchup.json` before anyone sees it.
 - **Plain Blender vertex colours show correctly in Roblox.** Pieces built from plain shapes with per-face colours
   avoid texture smudges and moderation risk.
+- **A paper picture hides vertex colours (2026-12-25, the crumpled parts).** With a `SurfaceAppearance` that has a colour
+  picture, in every alpha mode, painted shading does not show: the bend was there, the creases were not. It shows with no
+  `SurfaceAppearance`, with one that has only grain and no colour picture, or with a plain `TextureID` (which takes no
+  team colour, so it fits skins). Check painted shading in the game, not in Blender.
+- **Moving a welded piece: set `Position` and `Orientation`, never `CFrame`.** `CFrame` takes the whole plane with it.
 - **Concept pictures are game renders, never photos** (Alan, 2026-11-07, on the four new weapons): "they need to look
   like they are in a roblox game". Give Codex the approved reference picture as the style and show the piece in the
   game's scene (a gadget under a paper plane's wing over the toy city), stylized and chunky, not a product photo on a
@@ -2849,6 +2863,7 @@ Back to [HOME](../HOME.md)
 - **What Roblox draws far away, measured (2026-12-23, Studio Edit, test pieces):**
   - A thing is drawn while its **nearest edge** is within 500 studs at graphics level 1, 800 at 2, 1,000 at 3, 1,500 at 4 to 10. So many small pieces vanish far away and one merged piece does not.
   - **A piece hidden with `LocalTransparencyModifier` 1 still has its Decals drawn:** 2,000 extra draw calls for the town. Hide the Decals too.
+  - **A `Highlight` that is off but still in a model has the model drawn piece by piece, hidden or not** (2026-12-26: 61 of them, 917 draw calls). Parent it only while it shines.
   - **A MeshPart made from an EditableMesh is Roblox's default grey, and that darkens its corner colours:** set `Color` to white; then a wall matched the real one to the last digit.
   - `CreateEditableMeshAsync` refuses other people's meshes (the classroom's planets, pencils, plants). One mesh is at most 2,048 studs a side.
   - **It measures to the piece's upright box, so a mesh turned 45 degrees counts as near from further away:** 2,040 studs a side becomes 2,890. That is how one copy of the room stays drawn from every corner.
@@ -2878,12 +2893,23 @@ Back to [HOME](../HOME.md)
 - **Edit keeps the first version of a module it ever ran:** a bench must `require` fresh clones, their neighbours too.
 - **A shape made in code that never bends again should not stay an `EditableMesh` (2026-12-23):** hand it over with `AssetService:CreateDataModelContentAsync`, make the part from what comes back, destroy the mesh (`FinishedShape.luau` on the light-mode branch). It draws and clones the same and leaves the client's small room free; about 260 fixed-size copies
   had filled it. It takes two frames a shape, so build them one after the other. Edit has no limit: only a Play shows it ("memory budget limits" in the log), so read the log after every Play that times something.
+- **A mesh opened only to be read is opened with `FixedSize = true` (2026-12-26):** it takes the room of its own faces. One that may grow takes a whole share, and a client had room for about seven: the Mech, 13 pieces open at once, never tore in Play and
+  always in Edit, which has no limit. And never keep an answer read from a plane whose skin is still going on: the empty one stays for the whole visit.
 - **In a test of old against new, fly the new first (2026-12-23):** the old copies used up what the new ones needed, and the new looked slower than it is.
 - **`studio_cli.py screen_capture` writes `shot.png` in the current folder, each over the last:** move it after every photo.
 - **A look tested on a posed plane is not tested (2026-12-24, torn skins):** in Edit the bites sat right on all 16 skins; in Alan's first match the skins were put on again after every hit, because `PlaneLooks`, not running in my test, saw a new part. Run the plane's whole live crew on the stand-in in Edit (`PlaneLooks`, `PlaneDeaths` and the motion modules, from a fresh clone of the client folder), then check that the skin's own parts are still the same ones 4 seconds later and that nothing shows after a fold. Welded parts only follow `Root` once the plane is in the workspace.
 - **Two surfaces in the same place are decided by the device (2026-12-24, white planes):** a PC picture proves nothing. Never leave a second copy facing the camera where the first one is; to test, make the copy 0.6% bigger and see if it shows.
+- **A first visit starts from a real press (2026-12-26):** launching a new test account by script skips `FirstVisit.launched`, so the report card, the chest and the gift button don't come and it looks like a bug. Click the plane.
 - **A new script file must be made in Studio before it can be pushed (2026-12-24).** `tools/studio_push.py` only fills scripts that exist; for a new one it prints "is not a valid member" and goes on, and the comparison
   counts only files git knows. Make an empty ModuleScript with that name first, push, and look for "same true" on every line.
 
 ## A drag needs a forgiving end (2026-12-25)
 - **Test a drag the sloppy way, not along its path.** The backpack zip opened at 96% of a curved path; straight across stopped at 95.8% and looked done. Finish a drag by itself once it is clearly meant (80%), and never open a full-screen pop-up without a way out from its first moment.
+
+## Other planes over a gap in the connection (2026-12-27)
+- **Never write the CFrame of a body Roblox moves for you, not even now and then:** each write makes the client drop about a quarter second of its updates, so a plane written every frame never gets
+  word again (it stuck until the writing stopped). Joint a second body to Roblox's with a `Weld`, hang the pieces on it, and bend the joint's `C0`: that
+  disturbs nothing and costs nothing while the joint is straight. (An anchored second body moved every frame worked too, at seven times the price.)
+- **After a gap Roblox plays what it missed first too slowly, then too fast, with a speed of 0 all the while.** A place that comes with speed 0 is no word of the plane.
+- **To test a gap in Studio:** `settings().Network.InboundNetworkMinDelayMs = 500` for a second, then 0. Log ours and Roblox's place in the same frame: that is a fair before and after. Put it back to 0; it stays set.
+- **`require` from the MCP gives another copy of a module,** so its tables are empty there: check through the instances.

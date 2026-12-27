@@ -45,7 +45,10 @@ local MAX_ROWS = 5 -- the oldest line slides up and away when a 6th comes, so th
 
 local ScreenFit = require(script.Parent.ScreenFit)
 local Audio = require(script.Parent.Audio)
+local Guide = require(script.Parent.Guide)
 local ScorePopups = {}
+-- Small pay for simple flying (the server's FlightPay): its picture and "+2", no word; more of the same soon after adds to it.
+local PAY = { air = "plane", hit = "gun", lift = "fan", land = "desk", bolt = "bolt" }
 -- Everything sits to the right of the aim point, in view but out of the line of sight (Alan 2026-12-08).
 local SIDE = 230 -- px at 1080p right of the screen's centre
 
@@ -89,6 +92,26 @@ function ScorePopups.start()
 			table.remove(showing, table.find(showing, holder))
 			holder:Destroy()
 		end)
+	end
+
+	local paid = {} -- by kind: { sum, label, till }
+	local function pay(event)
+		local last = paid[event.what]
+		if last and os.clock() < last.till then
+			last.sum += event.paper
+			last.label.Text = "+" .. last.sum
+			return
+		end
+		popup({ text = "+" .. event.paper })
+		local holder = showing[#showing]
+		local label = holder:FindFirstChildOfClass("TextLabel")
+		local size = holder.Size.Y.Offset
+		local picture = Guide.picture(label, PAY[event.what], 0, 0, size)
+		TweenService:Create(picture, TweenInfo.new(SECONDS, Enum.EasingStyle.Quad, Enum.EasingDirection.In), { ImageTransparency = 1 }):Play()
+		local room = Instance.new("UIPadding")
+		room.PaddingLeft, room.Parent = UDim.new(0, size * 1.1), label
+		picture.Position = UDim2.fromOffset(-size * 0.6, size / 2)
+		paid[event.what] = { sum = event.paper, label = label, till = os.clock() + SECONDS * 0.6 }
 	end
 
 	-- The chain's counter: "x2", "x3"... beside the list's top with a line running out over the window.
@@ -233,6 +256,7 @@ function ScorePopups.start()
 	local myId = tostring(Players.LocalPlayer.UserId)
 	Root:WaitForChild("CombatEvents").OnClientEvent:Connect(function(events)
 		for _, event in events do
+			if event.kind == "pay" and PAY[event.what] then pay(event) end
 			if event.kind == "score" and type(event.points) == "number" then show(event) end
 			if event.kind == "death" and event.victimId == myId then finish(list) end -- folded: the chain is over
 			if event.kind ~= "death" or event.practice then continue end

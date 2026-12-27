@@ -97,8 +97,8 @@ function Spec.run()
 	test("a player can loop: pulling up goes over the top, inverted, and back to level",function()
 		local dt,heading,bank,aim=1/60,Vector3.new(0,0,-1),0,CFrame.identity
 		local top,backward=-1,-1
-		for _=1,math.floor(4.2*60) do
-			if _<=3.6*60 then aim=aim*CFrame.Angles(math.rad(100)*dt,0,0) end
+		for frame=1,math.floor(4.2*60) do
+			if frame<=3.6*60 then aim=aim*CFrame.Angles(math.rad(100)*dt,0,0) end
 			heading,bank=Rules.autopilot(heading,bank,aim.LookVector,116.9,116.9,dt,aim.UpVector)
 			top=math.max(top,heading.Y);backward=math.max(backward,heading.Z)
 		end
@@ -340,6 +340,20 @@ function Spec.run()
 		assert(Rules.fenced(Vector2.new(900, 1079), Vector2.zero, size), "resting on the taskbar's edge")
 		assert(not Rules.fenced(Vector2.new(900, 1079), Vector2.new(0, -4), size), "coming back in")
 		assert(Rules.outside(Vector2.new(-5, 300), size) and Rules.outside(Vector2.new(900, 1090), size) and not Rules.outside(Vector2.new(0, 0), size))
+	end)
+	test("help near walls turns an aim that meets one along it, and does nothing for a skilled pilot", function()
+		local wall, side = Vector3.new(0, 0, 1), Vector3.xAxis -- a wall ahead, facing us
+		local frame = CFrame.lookAt(Vector3.zero, Vector3.new(0, 0, -1))
+		assert(Rules.steerClear(frame, wall, side, 0.8, 0, 1 / 60) == frame, "no help left: untouched")
+		local turned = frame
+		for _ = 1, 100 do
+			local before = turned
+			turned = Rules.steerClear(turned, wall, side, 0.5, 1, 1 / 60)
+			assert(math.deg(before.LookVector:Angle(turned.LookVector)) <= Flight.wall_help.turn_deg_s / 60 + 1e-3, "faster than it may")
+		end
+		assert(turned.LookVector:Dot(wall) >= -1e-3 and turned.LookVector.X > 0.5, "still flying into it")
+		local slanted = CFrame.lookAt(Vector3.zero, Vector3.new(-1, 0, -0.5))
+		assert(Rules.steerClear(slanted, wall, side, 0.5, 1, 1 / 10).LookVector.X < -0.5, "it goes on the way it was going, not to the given side")
 	end)
 	return result
 end

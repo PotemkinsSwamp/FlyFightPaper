@@ -5,6 +5,7 @@
 local RunService = game:GetService("RunService")
 local Root = game:GetService("ReplicatedStorage"):WaitForChild("FlyFightPaper")
 local Light = require(script.Parent.LightMode)
+local Aircraft = require(game:GetService("ReplicatedStorage"):WaitForChild("FlyFightPaper"):WaitForChild("Shared"):WaitForChild("Aircraft"))
 
 local PAPER = Color3.fromRGB(246, 243, 230)
 local WHITE = Color3.fromRGB(252, 252, 255)
@@ -64,7 +65,7 @@ end
 local function palette(model)
 	local colours, seen = {}, { [WHITE:ToHex()] = true }
 	local look = model:FindFirstChild("Appearance")
-	for _, part in ipairs(look and look:GetChildren() or {}) do
+	for _, part in ipairs(look and Aircraft.pieces(look) or {}) do
 		local key = part:IsA("BasePart") and part:GetAttribute("Region") == "paper" and part.Color:ToHex()
 		if key and not seen[key] then seen[key] = true; table.insert(colours, part.Color) end
 	end
@@ -217,6 +218,9 @@ local function roll(from, delta, radius)
 	return from, normal
 end
 
+local moving, places = {}, {} -- this frame's moves (every piece is anchored), sent in one call
+local function move(part, cf) table.insert(moving, part); table.insert(places, cf) end
+
 local function step(dt)
 	local now = os.clock()
 	local balls, sums = {}, {}
@@ -233,7 +237,7 @@ local function step(dt)
 		if bit.kind == "fold" then
 			local t = math.min(1, age / CRUMPLE_SECONDS)
 			part.Size = bit.size * (1 - 0.8 * t)
-			part.CFrame = (bit.from - bit.from.Position + bit.from.Position:Lerp(bit.to, t)) * CFrame.Angles(t * 2, t * 3, t)
+			move(part, (bit.from - bit.from.Position + bit.from.Position:Lerp(bit.to, t)) * CFrame.Angles(t * 2, t * 3, t))
 			part.LocalTransparencyModifier = t >= 1 and 1 or 0
 		elseif bit.kind == "ball" then
 			local size = Vector3.one * BALL_STUDS * 0.62 * math.min(1, 0.1 + age / CRUMPLE_SECONDS)
@@ -265,7 +269,8 @@ local function step(dt)
 			end
 			local fade = math.clamp((age - (LIFE - 0.6)) / 0.6, 0, 1)
 			for _, cube in ipairs(bit.cubes) do
-				cube.part.Size, cube.part.CFrame, cube.part.LocalTransparencyModifier = size, bit.cf * cube.turn, fade
+				cube.part.Size, cube.part.LocalTransparencyModifier = size, fade
+				move(cube.part, bit.cf * cube.turn)
 			end
 		elseif bit.kind == "limb" then
 			if not bit.resting then
@@ -278,7 +283,7 @@ local function step(dt)
 					bit.resting = normal.Y > 0.6 and bit.velocity.Magnitude < 6
 				end
 				bit.cf = CFrame.new(position) * bit.cf.Rotation * CFrame.Angles(bit.spin.X * dt, bit.spin.Y * dt, bit.spin.Z * dt)
-				part.CFrame = bit.cf
+				move(part, bit.cf)
 			end
 			local fade = math.clamp((age - (LIFE - 0.6)) / 0.6, 0, 1) -- (the ball's own fade)
 			part.LocalTransparencyModifier = fade
@@ -291,7 +296,7 @@ local function step(dt)
 			-- Torn paper never lands: a piece about to touch something fades away in a moment (Alan's note 1).
 			if normal then bit.resting, bit.vanish = true, age end
 			bit.cf = CFrame.new(position) * (bit.cf - bit.cf.Position) * CFrame.Angles(bit.spin.X * dt, bit.spin.Y * dt, bit.spin.Z * dt)
-			part.CFrame = bit.cf
+			move(part, bit.cf)
 		end
 		if bit.kind == "flutter" then
 			part.LocalTransparencyModifier = math.clamp(math.max((age - (LIFE - 1)) / 1, bit.vanish and (age - bit.vanish) / 0.3 or 0), 0, 1)
@@ -302,6 +307,10 @@ local function step(dt)
 			local sum = sums[bit.model] or { Vector3.zero, 0 }
 			sums[bit.model] = { sum[1] + bit.cf.Position, sum[2] + 1 }
 		end
+	end
+	if #moving > 0 then
+		workspace:BulkMoveTo(moving, places, Enum.BulkMoveMode.FireCFrameChanged)
+		table.clear(moving); table.clear(places)
 	end
 	for model, sum in pairs(sums) do remains[model] = sum[1] / sum[2] end
 	for model, at in pairs(balls) do remains[model] = at end

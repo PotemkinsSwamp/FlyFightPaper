@@ -14,6 +14,11 @@ Claude has pressed no Robux button on it.
   players own come first (`CosmeticOwners`' count) and the best seller of the last four weeks takes its own place; a look rests three weeks after its week.
   The first server of a week picks and saves them, so every server shows the same eight.
 - **The price:** the deal's and the crossed-out usual one are both Roblox's price for that player. Customize asks the same deal price.
+- **Parts page with upgrades** (built and pressed through in FFP Test's Studio 2026-12-25, in no game yet; [plan](../plan/PART-UPGRADES-PLAN.md),
+  [picture and game](../../.planning/part-upgrades/shop-picture-vs-game.jpg)): the four parts of the loadout you fly, their condition and one button each: Paper,
+  a token or 49 Robux (`PartUpgrades.pay`), Done at Mint. It opens `PartBuyNote.upgrade`: each choice, what it adds to that plane, its own button. Under them guns and
+  boosters: your next one, then two of the five nearest your level, new each day. The starter pack holds an upgrade token where the Swept Wings were; like every
+  first purchase, a bought token ends the starter offer (`CommerceRules.starterPackEnds`).
 - **One click to buy (2026-12-20, [the fewest steps](../decisions/2026-12-20-fewest-steps.md)):** the green price on Featured's small cards, on every deal and on the starter pack starts the buy; the rest of the card shows the thing bigger (a deal: a pop-up over
   the Deals). "Your next part" is bought from its card when you have the Paper; extra quick clicks don't buy the one after it. The starter pack's chest has a "Prizes & odds" button and opens by itself when it comes. Chests keep their chances page before the buy: a tap on a chest's card opens that page itself, never the shelf of all chests ([decision](../decisions/2026-12-20-fewest-steps.md)).
 - **Buying:** seven products, one for each kind and rarity, used again every week. The look you press is saved before Roblox's box opens (the receipt names only the
@@ -73,6 +78,11 @@ The old weekly three-match Sticker chest has retired. Three matches can now come
 Buying with Paper pays for an immediate opening. A Robux purchase delivers an unopened chest of the exact family and tier bought. The direct Robux prices are below the cost of the same Paper at the largest pack's rate (skin chests about 10%, trail chests more). The first-buy Paper bonus can change that comparison. The server checks paid-random-item eligibility for paid openings and purchases, including the starter pack. Earned openings remain available if the check fails or the account is restricted. Real checkout is switched off. [Roblox paid random item guidance](https://create.roblox.com/docs/production/monetization/paid-random-items).
 
 ## Where it stands (2026-11-18; daily gift screens 2026-12-02; earning halved 2026-12-05; products on Roblox 2026-12-06)
+**Small pay for simple flying (built 2026-12-26 on the `part-upgrades` branch, in FFP Test 196, not in the public game):** `economy.json` `flight_pay`, counted by the
+server (`RoundRuntime:flightEarn`), saved every 5 seconds and as a flight ends; full for a pilot's first 3 matches, faded out by the 11th. The finish
+bonus goes from 45 to 30 Paper with the same fade. Going down shows what the flight brought ([menus and HUD](menus-and-hud.md)). The match record has
+`refills` and `pay` for each player.
+
 **Welcome chest (built 2026-12-07, [plan](../plan/PROGRESS-EVERY-DAY-PLAN.md) item 1; made bigger the same day on
 Alan's look at a film, "all kind of small"; OK'd by Alan in Studio the same day; the banner is a Studio-only local
 picture until his go to upload it).** Every new save gets one Paper skin chest: saved at its first takedown (`Runtime:combatDeath`, so leaving early keeps it) or, with none, at the end of its first match ever;
@@ -159,6 +169,11 @@ and is switched off: with `mode` "mock" it never talks to Roblox's shop.
   owned pass, a timed boost the permanent pass already covers, or an ended starter offer. The shop window shows the approved prices from the plan; live, they must come from Roblox's product info.
 - **To switch on (Alan's go):** create the products and passes on Roblox, put their IDs and approved prices in
   `config/commerce.json`, set `enabled`, `mode` "live" and `live_sales_authorized` true, then test on a private server.
+- **Plane parts are free and upgraded** (2026-12-25, on the branch `part-upgrades`, not in the public game; the rules, numbers and prices are in
+  [the plan](../plan/PART-UPGRADES-PLAN.md)): price 0, level 1, `upgrades` on each part in `config/catalog.json`, `part_upgrades` in
+  `config/economy.json`. A small upgrade costs Paper from its condition's level on; a token fills the bar and skips both, and
+  five come free with levels, never saved (`PartUpgrades.tokens`). Server actions: `upgradePart` ({part, way, how}: way 1 Stronger, 2 Steadier; how "paper" or "token") and `buyUpgrade`, `unfold` ("robux" for Roblox's box). A token bought for one upgrade goes on it when it arrives. `buyProduct` keys `upgrade_token` and
+  `unfold` have their products on Roblox (made 2026-12-27, off sale until the new version is published). Plane parts' old products are off in the config; a late receipt pays its worth in tokens, and the update pays old buyers back once (`PartUpgrades.credit`, told by `PartBuyNote.paidBack`).
 - **Free gear** (2026-11-08): anything with a Paper price of 0 is yours from its level on (`Catalog:owns`), with
   nothing written to the save, so a prestige takes it away until you level again. Today: the starter parts and the
   first four weapons (Pellet, Popper, Staple, Thumbtack); everything after costs Paper
@@ -581,6 +596,8 @@ and applicable permissions are verified. Mock UI is unambiguously development-on
 | File | What it does |
 |---|---|
 | `src/shared/EconomyRules.luau` | Points to Paper and XP, bonuses, levels, purchases |
+| `src/shared/FlightPay.luau` | Small pay for simple flying: air time, damage, Lift refills, landings, bolts, going down; limits and the fade |
+| `src/shared/PartUpgrades.luau` | Part upgrades: conditions, what each upgrade adds, how one is paid (Paper, token, Robux), tokens, what is refused, Unfold's price, parts bought before. Test: `tests/unit/PartUpgrades.spec.luau` |
 | `tools/pacing.py` | The pacing test (backlog D9): Paper and XP a day for a sparing, average and keen player, when each weapon, all parts and a skin come within reach; `--match`, `--boxes`, `--treasure`, `--gift`, `--missions`, `--weekly`, `--xp` and `--parts` try other numbers; it also prints the longest wait for something new |
 | `src/shared/CommerceRules.luau` | Shop products and 2x passes |
 | `src/shared/RobuxPrices.luau` | The Robux price Roblox gives this player (Plus, countries, price tests), read once at join; every screen's Robux number goes through it, the approved price until then or while off sale. Also the one shop switch (`selling`, `buyAction`; [shop live plan](../plan/SHOP-LIVE-PLAN.md)) |

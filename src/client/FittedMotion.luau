@@ -4,6 +4,7 @@ local Flight=require(script.Parent.FlightMotion)
 local Panel=require(script.Parent.PanelMotion)
 local Pirate=require(script.Parent.PirateCloth)
 local Phantom=require(script.Parent.PhantomCloth)
+local InView=require(game:GetService("ReplicatedStorage"):WaitForChild("FlyFightPaper").Shared.InView)
 local assets=game:GetService("AssetService")
 local C,V=CFrame.new,Vector3.new
 local units=16.83/8.4
@@ -221,7 +222,9 @@ function Motion.step(now,eye,near)
    w.start=nil
    task.spawn(start)
   end
-  if not w.step then continue end
+  -- (after the start above, so a cloth is built before it is first looked at)
+  -- (only a plane in the world can be out of the camera's view)
+  if not w.step or (not w.preview and model:IsDescendantOf(workspace) and not InView.sees(body.Position,40)) then continue end
   local root=model:FindFirstChild("Root")
   local base=if root and not w.preview then root.CFrame else body.CFrame*w.applied:Inverse()
   local frame=base*w.origin

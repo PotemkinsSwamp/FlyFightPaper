@@ -1,0 +1,24 @@
+{
+  "path": "operations/7d776ac7-bba2-4dbc-9a36-d4aa493368a6",
+  "operationId": "7d776ac7-bba2-4dbc-9a36-d4aa493368a6",
+  "done": true,
+  "response": {
+    "path": "assets/106622961607687",
+    "revisionId": "1",
+    "revisionCreateTime": "2026-12-26T23:40:55.874Z",
+    "assetId": "106622961607687",
+    "displayName": "Town simple car-sedan",
+    "description": "Retained FlyFightPaper classroom art, resized to a shared 1024-pixel atlas.",
+    "assetType": "Model",
+    "creationContext": {
+      "creator": {
+        "userId": "52064999"
+      }
+    },
+    "moderationResult": {
+      "moderationState": "Approved"
+    },
+    "state": "Active",
+    "isPublished": true
+  }
+}

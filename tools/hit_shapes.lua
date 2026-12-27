@@ -1,6 +1,6 @@
 -- Run in Studio in Edit (command bar or Claude): builds the exact hit shape of every plane piece, weapon and hit-shape skin once and
 -- puts them in ServerStorage.PlaneHitShapes, so servers build none at start (src/server/HitShapes.luau). About 15 s; then publish.
--- Run again after adding a plane piece, weapon or shape skin: only new ones are built (one left out is built by each server, slower).
+-- Run again after adding or replacing a plane piece, weapon or shape skin: only new ones are built (one left out is built by each server, slower).
 local AssetService, Root = game:GetService("AssetService"), game.ReplicatedStorage.FlyFightPaper
 local folder = game.ServerStorage:FindFirstChild("PlaneHitShapes") or Instance.new("Folder")
 folder.Name, folder.Parent = "PlaneHitShapes", game.ServerStorage
@@ -29,4 +29,6 @@ for _ = 1, 4 do
 	end)
 end
 while left > 0 do task.wait() end
-return #folder:GetChildren() .. " hit shapes saved, " .. failed .. " failed"
+local gone = 0
+for _, part in folder:GetChildren() do if not seen[part.Name] then part:Destroy(); gone += 1 end end -- a replaced piece's old shape
+return #folder:GetChildren() .. " hit shapes saved, " .. failed .. " failed, " .. gone .. " old ones removed"

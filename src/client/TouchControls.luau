@@ -9,6 +9,7 @@ local RunService = game:GetService("RunService")
 local TweenService = game:GetService("TweenService")
 local Root = game:GetService("ReplicatedStorage"):WaitForChild("FlyFightPaper")
 local Config = require(Root.Generated.Gameplay).flight
+local Guide = require(script.Parent.Guide)
 local PaperUI = require(script.Parent.PaperUI)
 local Words = require(Root.Shared.TouchWords)
 local Layout = require(Root.Shared.TouchLayout)
@@ -18,10 +19,12 @@ local UI = require(Root.Shared.UIAssets)
 local Art = require(Root.Shared.UIAssets).touch -- peel stickers (Alan 2026-10-28, ui-concepts/touch-buttons-c.png)
 
 -- onFire(which, down): CombatController's triggers
-local Touch = { stick = Vector2.zero, boost = false, brake = false, onFire = nil }
+-- shown: how far a lesson's hand has the waiting stick pushed (pixels; tip: MatchTips, lesson: Tutorial)
+local Touch = { stick = Vector2.zero, boost = false, brake = false, onFire = nil, shown = {} }
 -- The HUD's crayon colours (the weapon rows' cells): each button fills with its own weapon's state.
 local CRAYON = { green = Color3.fromRGB(110, 200, 95), red = Color3.fromRGB(230, 75, 60), orange = Color3.fromRGB(245, 155, 50),
 	blue = Color3.fromRGB(85, 150, 235) }
+local COPIES = { CrayonShadow = true, CrayonOutline = true, CrayonInk = true }
 local gauges = {}
 -- FlightHUD: button `name` ("Fire", "Fire2", "Boost") shows `share` (0-1) filled with crayon `color`, and `caption`
 -- (the weapon's name) under its word. A button that can't be used says `why` in place of its word ("Too hot",
@@ -66,7 +69,9 @@ function Touch.start(getPlane)
 	local editing, releaseAll = nil, nil
 	-- Held buttons: each follows the one touch that pressed it, so sliding a thumb off doesn't stick it on.
 	local buttons = {}
-	local function holdButton(name, label, color, onHold)
+	-- picture: what it does, without reading (Guide); the word stands under it.
+	local WORD, REASON = { UDim2.fromScale(0.5, 0.6), UDim2.fromScale(0.64, 0.21) }, { UDim2.fromScale(0.5, 0.6), UDim2.fromScale(0.78, 0.24) }
+	local function holdButton(name, label, picture, color, onHold)
 		-- Peel stickers with a crayon fill rising from the bottom (the weapon's heat, reload or lock; Boost's charge):
 		-- a paper disc inside the sticker's ink ring, the crayon disc clipped from the bottom, the sticker on top.
 		local button = sticker(name, Art.button, gui, 3)
@@ -82,11 +87,13 @@ function Touch.start(getPlane)
 		crayon.Name, crayon.Image, crayon.BackgroundTransparency, crayon.AnchorPoint, crayon.ZIndex = "Crayon", Art.crayon, 1, Vector2.new(0.5, 0.5), 2
 		crayon.Parent = clip
 		local words = PaperUI.words(button, "Label", label, 0, 0, 10, 10, 24)
-		words.AnchorPoint, words.Position = Vector2.new(0.5, 0.5), UDim2.fromScale(0.5, 0.45)
-		words.Size, words.TextXAlignment, words.TextScaled, words.ZIndex = UDim2.fromScale(0.7, 0.34), Enum.TextXAlignment.Center, true, 4
+		words.AnchorPoint, words.Position = Vector2.new(0.5, 0.5), WORD[1]
+		words.Size, words.TextXAlignment, words.TextScaled, words.ZIndex = WORD[2], Enum.TextXAlignment.Center, true, 4
+		local shown = Guide.picture(button, picture, 0, 0, 10)
+		shown.AnchorPoint, shown.Position, shown.Size, shown.ZIndex = Vector2.new(0.5, 0.5), UDim2.fromScale(0.5, 0.31), UDim2.fromScale(0.42, 0.42), 4
 		local caption = PaperUI.words(button, "Caption", "", 0, 0, 10, 10, 14)
-		caption.AnchorPoint, caption.Position = Vector2.new(0.5, 0.5), UDim2.fromScale(0.5, 0.72)
-		caption.Size, caption.TextXAlignment, caption.TextScaled, caption.ZIndex = UDim2.fromScale(0.62, 0.16), Enum.TextXAlignment.Center, true, 4
+		caption.AnchorPoint, caption.Position = Vector2.new(0.5, 0.5), UDim2.fromScale(0.5, 0.76)
+		caption.Size, caption.TextXAlignment, caption.TextScaled, caption.ZIndex = UDim2.fromScale(0.56, 0.13), Enum.TextXAlignment.Center, true, 4
 		-- The clip is the bottom `share` of the button; the crayon disc inside it stays put on the button's middle.
 		gauges[name] = function(share, tint, text, why)
 			local edge = math.clamp(share, 0, 1)
@@ -95,7 +102,8 @@ function Touch.start(getPlane)
 			crayon.ImageColor3 = CRAYON[tint] or color
 			caption.Text = text or ""
 			-- (the reason gets more of the disc's width than the button's word: on the caption's line it was 1.5 mm tall)
-			words.Text, words.Size = why or label, UDim2.fromScale(why and 0.76 or 0.7, 0.34)
+			local box = why and REASON or WORD
+			words.Text, words.Position, words.Size = why or label, box[1], box[2]
 		end
 		gauges[name](1, nil)
 		paper.BackgroundTransparency = 0.12 -- the game shows faintly through a small screen's biggest pieces
@@ -116,11 +124,11 @@ function Touch.start(getPlane)
 		return button
 	end
 	-- onShot(): a FIRE or 2 press (RangeBoard: what the crosshair is on).
-	local fire = holdButton("Fire", "FIRE", CRAYON.green, function(down) if Touch.onFire then Touch.onFire(1, down) end; if down and Touch.onShot then Touch.onShot() end end)
-	local fire2 = holdButton("Fire2", "2", CRAYON.green, function(down) if Touch.onFire then Touch.onFire(2, down) end; if down and Touch.onShot then Touch.onShot() end end)
-	local boost = holdButton("Boost", "BOOST", CRAYON.blue, function(down) Touch.boost = down end)
+	local fire = holdButton("Fire", "FIRE", "gun", CRAYON.green, function(down) if Touch.onFire then Touch.onFire(1, down) end; if down and Touch.onShot then Touch.onShot() end end)
+	local fire2 = holdButton("Fire2", "2", "gun", CRAYON.green, function(down) if Touch.onFire then Touch.onFire(2, down) end; if down and Touch.onShot then Touch.onShot() end end)
+	local boost = holdButton("Boost", "BOOST", "bolt", CRAYON.blue, function(down) Touch.boost = down end)
 	-- The brake (Alan 2026-10-29), always there, Speed match or not (FlightController).
-	local brake = holdButton("Brake", "BRAKE", CRAYON.orange, function(down) Touch.brake = down end)
+	local brake = holdButton("Brake", "BRAKE", "brake", CRAYON.orange, function(down) Touch.brake = down end)
 
 	-- Sizes follow the screen's short side, kept thumb-sized (points): a phone and a tablet both get pieces a thumb
 	-- can hit, and a tablet's don't grow huge. Spots: the player's own layout where it fits (TouchLayout), else these.
@@ -285,7 +293,7 @@ function Touch.start(getPlane)
 		knob.Position = UDim2.new(0.5, offset.X, 0.5, offset.Y)
 		-- A gentle curve: small pushes turn slowly for fine aim, a full push turns at the full rate.
 		local push = offset.Magnitude / radius
-		Touch.stick = push > 0.08 and offset.Unit * push ^ Config.touch_stick_curve or Vector2.zero
+		Touch.stick = push > 0.08 and offset.Unit * push ^ (Root:GetAttribute("DevStickCurve") or Config.touch_stick_curve) or Vector2.zero
 	end)
 	Input.TouchEnded:Connect(function(touch)
 		if touch == stickTouch then stickTouch, Touch.stick, base.Visible, Touch.steering = nil, Vector2.zero, false, false end
@@ -307,15 +315,17 @@ function Touch.start(getPlane)
 		local said = Words.say(label.Text, true)
 		if said ~= label.Text then pcWords[label] = { was and was[1] or label.Text, said }; label.Text = said end
 	end
+	-- (not a crayon label's three copies: they take its words, PaperUI.crayon)
+	local function read(object) return (object:IsA("TextLabel") or object:IsA("TextButton")) and not COPIES[object.Name] end
 	local function watch(object)
-		if not (object:IsA("TextLabel") or object:IsA("TextButton")) then return end
+		if not read(object) then return end
 		object:GetPropertyChangedSignal("Text"):Connect(function() fix(object) end)
 		fix(object)
 	end
 	local playerGui = gui.Parent
 	playerGui.DescendantAdded:Connect(watch)
 	for _, object in playerGui:GetDescendants() do watch(object) end
-	local function fixAll() for _, object in playerGui:GetDescendants() do if object:IsA("TextLabel") or object:IsA("TextButton") then fix(object) end end end
+	local function fixAll() for _, object in playerGui:GetDescendants() do if read(object) then fix(object) end end end
 	Input:GetPropertyChangedSignal("PreferredInput"):Connect(fixAll)
 	if RunService:IsStudio() then Root:GetAttributeChangedSignal("DevTouch"):Connect(fixAll) end
 
@@ -338,7 +348,12 @@ function Touch.start(getPlane)
 		-- A new player's first flight (MatchTips asks): the stick waits faintly where a thumb rests, until one lands.
 		if Touch.restStick and flying and not stickTouch and not base.Visible then
 			baseArt.ImageTransparency, knob.Art.ImageTransparency = 0.55, 0.4
-			base.Position, base.Visible, knob.Position = UDim2.fromScale(0.18, 0.72), true, UDim2.fromScale(0.5, 0.5)
+			base.Position, base.Visible = UDim2.fromScale(0.18, 0.72), true
+		end
+		if flying and not stickTouch and base.Visible and not Touch.restStick then base.Visible = false end
+		if flying and not stickTouch and base.Visible then -- (the hand moves it: MatchTips)
+			local pushed = Touch.shown.tip or Touch.shown.lesson or Vector2.zero
+			knob.Position = UDim2.new(0.5, pushed.X, 0.5, pushed.Y)
 		end
 		local boostMax = flying and plane:GetAttribute("BoostMax") or 0
 		boost.Visible = boostMax > 0

@@ -36,13 +36,24 @@ local function flat(v) return (v * Vector3.new(1, 0, 1)).Unit end
 
 -- The desk-hangar `position` is inside, seen from above; nil away from one. (Its footprint, not a distance from its
 -- middle: the plane parks 25 studs behind it, `hangar_back_studs`.)
+-- The hangars are listed once and kept as they come and go: searching the town's thousands of pieces, ten times a second, was a tenth of
+-- all our script time (2026-12-26).
+local standing, town = {}, nil -- hangar -> true; the folder they were listed from
 function Throw.hangarAt(position)
 	local toys = workspace:FindFirstChild("Arena") and workspace.Arena:FindFirstChild("CityToys")
-	for _, toy in toys and toys:GetChildren() or {} do
-		if toy.Name == "desk-hangar" and toy:IsA("BasePart") then
-			local at = toy.CFrame:PointToObjectSpace(position)
-			if math.abs(at.X) < toy.Size.X / 2 and math.abs(at.Z) < toy.Size.Z / 2 then return toy end
+	if toys ~= town then
+		town = toys
+		table.clear(standing)
+		local function add(toy) if toys == town and toy.Name == "desk-hangar" and toy:IsA("BasePart") then standing[toy] = true end end
+		if toys then
+			toys.ChildAdded:Connect(add)
+			toys.ChildRemoved:Connect(function(toy) standing[toy] = nil end)
+			for _, toy in toys:GetChildren() do add(toy) end
 		end
+	end
+	for toy in standing do
+		local at = toy.CFrame:PointToObjectSpace(position)
+		if toy.Parent == toys and math.abs(at.X) < toy.Size.X / 2 and math.abs(at.Z) < toy.Size.Z / 2 then return toy end
 	end
 	return nil
 end

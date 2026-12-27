@@ -174,9 +174,36 @@
     "bot_none_share": 0.33,
     "bot_start_max": 19
   },
+  "part_upgrades": {
+    "_comment": "docs/plan/PART-UPGRADES-PLAN.md (Alan 2026-12-26): per_condition small upgrades take a part to its next condition (paper: what each costs on the way to Creased, Crisp, Mint; levels: when that opens); a token takes it there at once, and comes free only at token_levels. The first Unfold is free, the next 500 Paper, then 500 more each time up to the most.",
+    "per_condition": 3,
+    "paper": [200, 400, 600],
+    "levels": [1, 15, 30],
+    "token_levels": [10, 20, 30, 40, 50],
+    "unfold_paper_step": 500,
+    "unfold_paper_max": 5000
+  },
+  "flight_pay": {
+    "_comment": "Small pay for simple flying (docs/plan/GOING-DOWN-PAYOUT-PLAN.md, Alan 2026-12-26): Paper for each `per` seconds or damage, or each time, at most `most` times a match. `new`: a pilot's first full_matches matches; `later`: once the fade is over. lift_refill_share: a fan refilled Lift once a pass gave this much of the tank.",
+    "full_matches": 3,
+    "fade": [0.85, 0.7, 0.55, 0.4, 0.3, 0.2, 0.1],
+    "xp_per_paper": 2,
+    "experienced_completion_paper": 30,
+    "lift_refill_share": 0.25,
+    "down_after_seconds": 10,
+    "send_seconds": 5,
+    "kinds": {
+      "air": {"per": 10, "new": 2, "later": 1},
+      "hit": {"per": 10, "new": 1, "later": 0},
+      "lift": {"most": 3, "new": 3, "later": 3},
+      "land": {"most": 2, "new": 5, "later": 0},
+      "bolt": {"most": 5, "new": 2, "later": 0},
+      "down": {"most": 3, "new": 5, "later": 0}
+    }
+  },
   "starter_pack": {
     "chest": "paper",
-    "part": "wings_1",
+    "tokens": 1,
     "paper": 1500,
     "xp_seconds": 3600,
     "offer_seconds": 259200

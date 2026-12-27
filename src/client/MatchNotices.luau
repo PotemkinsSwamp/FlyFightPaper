@@ -39,8 +39,8 @@ end
 -- Something else has the screen: a menu, the fold cam, the winners' scene, the vote, the "Next round" banner. Beside the report card there is room.
 local function busy()
 	local fold = player.PlayerGui:FindFirstChild("FoldCam")
-	return Root:GetAttribute("OverlayOpen") == true or Root:GetAttribute("Cutscene") == true or Root:GetAttribute("VoteOpen") == true
-		or Root:GetAttribute("NextRoundUp") == true or Root:GetAttribute("WinnersMoment") == true and not Root:GetAttribute("CardUp")
+	return Root:GetAttribute("OverlayOpen") == true or Root:GetAttribute("Cutscene") == true
+		or Root:GetAttribute("WinnersMoment") == true and not Root:GetAttribute("CardUp")
 		or fold ~= nil and fold.Enabled
 end
 MatchNotices.busy = busy
@@ -93,7 +93,7 @@ end
 -- A board stays this long, but goes when the vote opens: it would lie on the vote cards.
 local function hold(seconds)
 	local start = os.clock()
-	while os.clock() - start < seconds and not Root:GetAttribute("VoteOpen") do task.wait(0.1) end
+	while os.clock() - start < seconds and not Root:GetAttribute("HangarBreak") do task.wait(0.1) end
 end
 -- A piece on a board pops in from twice its size.
 local function popIn(piece, from)
@@ -170,7 +170,7 @@ local function choose(board, seconds, options, keys)
 		for n, option in options do if input.KeyCode == Enum.KeyCode[option.key] then pick(n) end end
 	end)
 	local start = os.clock()
-	while not answer and os.clock() - start < seconds and player:GetAttribute("InMatch") and not Root:GetAttribute("VoteOpen") do task.wait() end
+	while not answer and os.clock() - start < seconds and player:GetAttribute("InMatch") and not Root:GetAttribute("HangarBreak") do task.wait() end
 	if heard then heard:Disconnect() end
 	return answer
 end
@@ -212,7 +212,8 @@ end
 -- loser's plane crumpled into a ball, points and laughs; good game is the Good Game emote's wave.
 local function said(event)
 	local desk
-	for _, model in workspace:GetDescendants() do
+	local room = workspace:FindFirstChild("Arena") or workspace:FindFirstChild("GreyboxRoom") -- (AvatarService puts them there)
+	for _, model in room and room:GetChildren() or {} do
 		if model:IsA("Model") and model:GetAttribute("SeatedAvatar") and model:GetAttribute("PilotId") == event.from then desk = model break end
 	end
 	local gloat = event.said == "gloat"
@@ -267,8 +268,8 @@ local function said(event)
 	board.leave()
 end
 
--- `item`: UnlockMoment.items' first (free things first); view: UnlockMoment.view.
-function MatchNotices.unlock(level, item, view)
+-- `item`: the new gun or plane, else the token; view: UnlockMoment.view; tokens: "1 Upgrade Token" when the level brought one.
+function MatchNotices.unlock(level, item, view, tokens)
 	queue(60, function()
 		local board = slam("Unlock", 540, "unlock", "LEVEL " .. level .. "!", nil, true)
 		Audio.play("ding")
@@ -277,9 +278,9 @@ function MatchNotices.unlock(level, item, view)
 		local picture, turn = view(board.frame, item, 26, board.height / 2 - 53, 106, 106)
 		picture.ZIndex = 3
 		turn(0.6)
-		local gun = item.kind == "weapons"
-		local what = item.kind == "class" and "New plane!" or gun and "New weapon!" or "New part!"
-		local how = item.kind == "class" and "Fly it: Hangar, then Presets." or item.free and "It's on your hangar's workbench." or "Buy it with Paper in the Hangar."
+		local token = item.kind == "token"
+		local what = token and "You got" or (item.conditions and "New upgrades" or item.kind == "class" and "New plane" or item.kind == "weapons" and "New weapon" or "New booster") .. (tokens and ", and " .. tokens:lower() or "") .. "!"
+		local how = (token or item.conditions) and "Use it in the Hangar." or item.kind == "class" and "Fly it: Hangar, then Ready-made planes." or item.free and "It's on your hangar's workbench." or "Buy it with Paper in the Hangar."
 		for i, row in { { what, 20, 38, 33, GOLD }, { item.part.name, 53, 54, 48 }, { how, 108, 34, 26 } } do
 			local label = board.say("Line" .. i, row[1], 146, row[2], 376, row[3], row[4], row[5])
 			PaperUI.fitWords(label, 376)

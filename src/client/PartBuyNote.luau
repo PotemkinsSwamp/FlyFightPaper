@@ -31,7 +31,11 @@ local function paper(parent, name, id, x, y, w, h, turn)
 	return piece
 end
 
-local function close() cover.Visible = false end
+local function close()
+	cover.Visible = false
+	-- Its 3D planes (WearPicker's) go too: hidden they still take memory, and every open builds the note afresh.
+	if note then for _, item in note:GetDescendants() do if item:IsA("ViewportFrame") then item:Destroy() end end end
+end
 
 -- A fresh cream sheet h tall in the middle of the screen, its title on the pinned blue strip over the top edge.
 local function sheetFor(h, title)
@@ -48,7 +52,7 @@ local function sheetFor(h, title)
 	note = PaperUI.image(sheet, "Note", Assets.ingame.prizePaper, (PaperUI.W - W) / 2, (PaperUI.H - h) / 2, W, h)
 	-- (Roblox keeps the 1650 x 760 picture at 1024 x 472: the slice is in those pixels.)
 	note.ScaleType, note.SliceCenter, note.SliceScale = Enum.ScaleType.Slice, Rect.new(93, 93, 931, 379), W / 1024
-	Instance.new("UIScale", note).Scale = PaperUI.isPhone() and 1.25 or 1 -- a phone's sheet is drawn at about a third: the note fills more of it
+	Instance.new("UIScale", note).Scale = PaperUI.isPhone() and math.min(1.25, 1060 / (h + 100)) or 1 -- a phone's sheet is drawn at about a third: the note fills more of it, never past its edges
 	local plate = paper(note, "Plate", Assets.mainmenu.strip.blue, (W - 800) / 2, -34, 800, 124, -1.5)
 	local name = PaperUI.blackOutline(PaperUI.loud(PaperUI.words(plate, "Name", title, 60, 12, 680, 96, 68)))
 	name.TextColor3, name.TextXAlignment = WHITE, Enum.TextXAlignment.Center
@@ -109,6 +113,110 @@ function PartBuyNote.short(part, have, getPaper, buy)
 		function() PartBuyNote.show(part, buy) end)
 	-- The close X in its usual top-right corner, on the sheet.
 	PaperUI.button(note, "Close", Assets.mainmenu.boxRed, "X", W - 130, 40, 72, 72, 2, close, 44)
+	shown()
+end
+
+-- An upgrade Paper can't make now (why: its level, or too little Paper): a token fills the rest of the bar
+-- (left: its small upgrades) all the same. One of yours, or for Robux (price) and used
+-- on it at once. adds: "+3 Speed"; to: the condition it reaches; getPaper(): the shop, when Paper is all that is missing.
+function PartBuyNote.token(name, way, adds, to, left, why, price, getPaper, go)
+	local warnY = TOP + 3 * (SLIP + GAP) - GAP + 26
+	local buttonY = warnY + 2 * LINE + 18
+	sheetFor(buttonY + 104 + 72, price and "1 upgrade token" or "Use a token?")
+	slip(1, string.format("%s: %s, %s", name, way, adds))
+	slip(2, string.format("It becomes %s.", to))
+	slip(3, why, why:find("^It saves") and Color3.fromRGB(21, 105, 39) or RED) -- (you picked the token yourself: good news)
+	local words = PaperUI.words(note, "Prestige", (left < 3 and string.format("A token fills just the last %s now.\n", left == 1 and "box" or left .. " boxes") or "A token fills all three boxes at once.\n") .. "Upgrades start over when you prestige.", SIDE, warnY, W - 2 * SIDE, 2 * LINE, 54)
+	words.TextXAlignment, words.TextWrapped = Enum.TextXAlignment.Center, true
+	local x = getPaper and 690 or 290
+	local function use() close(); go() end
+	if price then PaperUI.robuxButton(note, "Buy", x, buttonY, 480, 104, "Buy", PaperUI.commas(price), 52, use)
+	else PaperUI.button(note, "Use", Assets.mainmenu.strip.green, "Use 1 token", x, buttonY, 480, 104, -1, use, 52) end
+	if getPaper then
+		PaperUI.button(note, "GetPaper", Assets.mainmenu.strip.yellow, "Get Paper", 230, buttonY, 400, 104, -1, function() close(); getPaper() end, 52)
+		PaperUI.button(note, "Close", Assets.mainmenu.boxRed, "X", W - 130, 40, 72, 72, 2, close, 44)
+	else PaperUI.button(note, "Cancel", Assets.mainmenu.strip.red, "Cancel", 810, buttonY, 300, 104, 1, close, 52) end
+	shown()
+end
+
+-- The shop's Upgrade: what the part is now and its choices, one a line (name, what it adds, its button). choices[i] = { text, gain
+-- (nil: top speed reached), paper = its Paper, robux = a price, or token = uses one of yours; go() }.
+-- why: what keeps Paper from paying for it.
+function PartBuyNote.upgrade(title, now, choices, why)
+	local warnY = TOP + (1 + #choices) * (SLIP + GAP) + 6
+	sheetFor(warnY + 2 * LINE + 66, title)
+	slip(1, now)
+	for i, choice in choices do
+		local y = TOP + i * (SLIP + GAP)
+		local piece = paper(note, "Choice" .. i, Assets.hud.slip, 120, y, 780, SLIP, i == 1 and 0.5 or -0.5)
+		local words = PaperUI.loud(PaperUI.words(piece, "Words", choice.text .. ": " .. (choice.gain or "top speed reached"), 84, 12, 670, SLIP - 20, 52))
+		words.TextXAlignment, words.TextColor3 = Enum.TextXAlignment.Center, choice.gain and PaperUI.INK or Color3.fromRGB(110, 100, 92)
+		PaperUI.fitWords(words, 670)
+		local function go() close(); choice.go() end
+		if not choice.gain then continue end
+		if choice.robux then PaperUI.robuxButton(note, "Buy" .. i, 930, y - 2, 340, 104, "Buy", PaperUI.commas(choice.robux), 52, go)
+		else
+			local button = PaperUI.button(note, "Use" .. i, Assets.mainmenu.strip[choice.paper and "yellow" or "green"], choice.paper and PaperUI.commas(choice.paper) .. " Paper" or choice.token and "Use 1 token" or "Free", 930, y - 2, 340, 104, 1, go, 50)
+			PaperUI.fitWords(button.Label, 300)
+		end
+	end
+	local words = PaperUI.words(note, "Prestige", (why and why .. " A token skips that.\n" or "Unfold gives you everything back.\n") .. "Upgrades start over when you prestige.", SIDE, warnY, W - 2 * SIDE, 2 * LINE, 54)
+	words.TextXAlignment, words.TextWrapped = Enum.TextXAlignment.Center, true
+	PaperUI.button(note, "Close", Assets.mainmenu.boxRed, "X", W - 130, 40, 72, 72, 2, close, 44)
+	shown()
+end
+
+-- Once, to whoever bought plane parts before they were free (Alan 2026-12-27): sorry, what you got back (credit:
+-- PartUpgrades.credit), and how parts and tokens work now. done(): it was read.
+function PartBuyNote.paidBack(credit, done)
+	local commas, tokens = PaperUI.commas, credit.tokens .. (credit.tokens == 1 and " upgrade token" or " upgrade tokens")
+	local plateY = TOP + 2 * (SLIP + GAP) + 10
+	local wordsY = plateY + 104
+	local buttonY = wordsY + 4 * 66 + 22
+	sheetFor(buttonY + 104 + 64, "Plane parts are free now")
+	slip(1, "Sorry, the game has changed. To pay you back:")
+	slip(2, credit.tokens == 0 and "The " .. commas(credit.paper) .. " Paper you spent."
+		or credit.paper == 0 and tokens .. " for the " .. commas(credit.robux) .. " Robux you spent."
+		or commas(credit.paper) .. " Paper, and " .. tokens .. " for your " .. commas(credit.robux) .. " Robux.")
+	local plate = paper(note, "How", Assets.mainmenu.strip.green, (W - 620) / 2, plateY, 620, 92, 0.8)
+	local head = PaperUI.blackOutline(PaperUI.loud(PaperUI.words(plate, "Words", "How parts work now", 50, 6, 520, 76, 54)))
+	head.TextColor3, head.TextXAlignment = WHITE, Enum.TextXAlignment.Center
+	PaperUI.fitWords(head, 520)
+	for i, line in {
+		"Every part is yours, and starts out Crumpled.",
+		"Every three upgrades make it Creased, Crisp, then Mint.",
+		"Upgrades cost Paper. One token makes three, at any level.",
+		"You earn a free token every 10 levels.",
+	} do
+		local words = PaperUI.words(note, "Line" .. i, line, SIDE - 30, wordsY + (i - 1) * 66, W - 2 * SIDE + 60, 66, 54)
+		words.TextXAlignment = Enum.TextXAlignment.Center
+		PaperUI.fitWords(words, W - 2 * SIDE + 60)
+	end
+	PaperUI.button(note, "OK", Assets.mainmenu.strip.green, "Got it", (W - 340) / 2, buttonY, 340, 104, -1, function() close(); done() end, 52)
+	shown()
+end
+
+-- Unfold: every upgrade taken back (Alan 2026-12-25). back, sheets: the tokens and the Paper you get; paper: its price now (0 = free, the first
+-- time; the Paper that comes back pays for it too); next: the price after it; have: your Paper; go(nil) pays with Paper, go("robux") opens Roblox's box; getPaper(): the shop.
+function PartBuyNote.unfold(back, sheets, paper, next, have, robux, go, getPaper)
+	have += sheets
+	local short = paper > have
+	local third = paper == 0 and string.format("This one is free. The next costs %s Paper.", PaperUI.commas(next)) or short and string.format("You need %s more Paper.", PaperUI.commas(paper - have)) or nil
+	local top = TOP + (third and 3 or 2) * (SLIP + GAP) + 26
+	sheetFor(top + 104 + 72, "Unfold everything?")
+	slip(1, "Every part goes back to Crumpled.")
+	local tokens, sheetsBack = back == 1 and "1 token" or back .. " tokens", PaperUI.commas(sheets) .. " Paper"
+	slip(2, string.format("You get %s back.", sheets == 0 and tokens or back == 0 and sheetsBack or tokens .. " and " .. sheetsBack))
+	if third then slip(3, third, short and RED or nil) end
+	if paper == 0 then
+		PaperUI.button(note, "Unfold", Assets.mainmenu.strip.green, "Unfold, free", 270, top, 480, 104, -1, function() close(); go(nil) end, 52)
+		PaperUI.button(note, "Cancel", Assets.mainmenu.strip.red, "Cancel", 830, top, 300, 104, 1, close, 52)
+	else
+		PaperUI.button(note, "Paper", Assets.mainmenu.strip.yellow, short and "Get Paper" or PaperUI.commas(paper) .. " Paper", 230, top, 440, 104, -1,
+			function() close(); if short then getPaper() else go(nil) end end, 52)
+		PaperUI.robuxButton(note, "Robux", 730, top, 440, 104, "or", PaperUI.commas(robux), 52, function() close(); go("robux") end)
+		PaperUI.button(note, "Close", Assets.mainmenu.boxRed, "X", W - 130, 40, 72, 72, 2, close, 44)
+	end
 	shown()
 end
 

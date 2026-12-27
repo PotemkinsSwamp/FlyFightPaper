@@ -6,6 +6,7 @@ local RunService = game:GetService("RunService")
 local Root = game:GetService("ReplicatedStorage"):WaitForChild("FlyFightPaper")
 local Rules = require(Root.Shared.FlightRules)
 local Deaths = require(script.Parent.PlaneDeaths)
+local Glide = require(script.Parent.PlaneGlide)
 local Gameplay = require(Root.Generated.Gameplay)
 local Config = Gameplay.flight
 local Course = require(Root.Shared.TrainingCourse)
@@ -18,7 +19,7 @@ local PartBuyNote, PilotCard, ChestOpening = require(script.Parent.PartBuyNote),
 local Controller = {}
 -- Read by the camera and HUD. `aimOverride` lets dev tools fly the plane without a mouse.
 -- `herd`: the way a lost pilot's nose is nudged in a lesson (Tutorial), nil: nobody helps.
-Controller.state = { aim = nil, aimUp = nil, aimOverride = nil, herd = nil }
+Controller.state = { aim = nil, aimUp = nil, aimOverride = nil, herd = nil, lands = { false, false } }
 local plateCast = RaycastParams.new() -- the Range's picker plates and target cut-outs (what the crosshair can be on)
 plateCast.FilterType = Enum.RaycastFilterType.Include
 local solid = OverlapParams.new()
@@ -44,6 +45,8 @@ function Controller.start(plane)
 	local wobbleAt, wobbleSide = -math.huge, 0
 	-- Beginner rooms: the turn away from a wall just hit ({ goal, normal, till }), and when a hit last cost health.
 	local bounce, bouncedAt = nil, -math.huge
+	local over = {} -- the thumb's way over to the other weapon's mark (AimHelp.over)
+	local clear = { at = 0 } -- the help near walls: when it last looked, what it saw, the side it chose
 	local slowSince = nil -- when the touch aim came within the slowdown cone of an enemy's lead (AimHelp)
 	-- The phone aim guide (AimHelp.hold): what it remembers, until when it stays off after the thumb broke off and since
 	-- when it has been pushing hard away, and the marker's direction last frame (for the follow) with the plane and marker it
@@ -62,7 +65,7 @@ function Controller.start(plane)
 		local others = {}
 		for _, other in planes:GetChildren() do
 			local root = other ~= plane and other:GetAttribute("State") == "FLYING" and (team == "" or other:GetAttribute("Team") ~= team) and other:FindFirstChild("Root")
-			if root then others[other] = { position = root.Position, velocity = root.AssemblyLinearVelocity } end
+			if root then others[other] = { position = root.Position, velocity = Glide.velocity(root) } end
 		end
 		local me = { position = body.Position, look = body.CFrame.LookVector, velocity = body.AssemblyLinearVelocity }
 		local id = SpeedMatch.pick(match, me, others, now, Config.speed_match)
@@ -205,6 +208,14 @@ function Controller.start(plane)
 			local stick = thumb * math.rad(Config.touch_stick_deg_per_s) * dt * (Root:GetAttribute("Sensitivity") or 1)
 			-- The marker of the weapon whose button was pressed last (CombatController: guideGroup): the orange ring, or 2's
 			-- blue diamond. The slowdown and the aim guide both work on it.
+			-- Or the one the pilot steered over to (Alan 2026-12-26: "what if you want to switch, like, right in the moment"): AimHelp.over.
+			if state.leadPoint and state.leadPoint2 and steering then
+				local eye = workspace.CurrentCamera.CFrame.Position
+				local function off(mark) return math.deg(math.acos(math.clamp(aimFrame.LookVector:Dot((mark - eye).Unit), -1, 1))) end
+				state.guideGroup = AimHelp.over(Gameplay.combat, over, state.guideGroup == 2 and 2 or 1, off(state.leadPoint), off(state.leadPoint2), state.shoved and os.clock() - state.shoved or math.huge, dt)
+			else
+				over.held = 0
+			end
 			local guideMarker = state.guideGroup == 2 and state.leadPoint2 and 2 or 1
 			local marker = guideMarker == 2 and state.leadPoint2 or state.leadPoint
 			-- The help is stronger the newer the player (the server's EasyAim, 1 to 0).
@@ -316,6 +327,33 @@ function Controller.start(plane)
 		if state.herd and not pinned and not blocked then
 			aimFrame = Rules.herd(aimFrame, state.herd, dt, os.clock() - handAt < 0.4); lastSteer = os.clock()
 			if state.mouseAim then aimFrame = Rules.leadAim(aimFrame, heading) end
+		end
+		-- Help near walls for new players (Alan 2026-12-26; Rules.steerClear): it fades out as the aim help does, down to nothing.
+		-- Never on the way home: a desk is meant to be flown into.
+		local help = math.clamp(((Players.LocalPlayer:GetAttribute("EasyAim") or 0) - Gameplay.combat.aim_tuning.least) / (1 - Gameplay.combat.aim_tuning.least), 0, 1)
+		state.clearing = false
+		if help > 0 and not pinned and not blocked and not state.aimOverride and not state.herd and not bounce then
+			local home = plane:GetAttribute("TakeoffFrom")
+			local toHome = home and home.Position - body.Position
+			if not (toHome and toHome.Magnitude < Config.wall_help.home_studs and aimFrame.LookVector:Dot(toHome.Unit) > 0.5) then
+				local way = aimFrame.LookVector
+				local reach = math.max(drive.VectorVelocity.Magnitude, 40) * Config.wall_help.ahead_s
+				local hit = workspace:Spherecast(body.Position, Config.wall_help.radius_studs, way * reach, walls)
+				if hit then
+					if not clear.side or os.clock() - clear.at > 0.5 then
+						-- (which way round: where the pilot already turns, else the most open side)
+						local best = -1
+						for _, side in { aimFrame.RightVector, -aimFrame.RightVector, Vector3.yAxis } do
+							local open = workspace:Raycast(body.Position, (way + side).Unit * reach * 2, walls)
+							local room = (open and open.Distance or reach * 2) * (1 + 0.4 * math.max(0, side:Dot((way - heading) * 4)))
+							if room > best then best, clear.side = room, side end
+						end
+					end
+					clear.at, state.clearing = os.clock(), true
+					aimFrame = Rules.steerClear(aimFrame, hit.Normal, clear.side, 1 - hit.Distance / reach, help, dt)
+					lastSteer = os.clock()
+				end
+			end
 		end
 		local rolled = false
 		if not pinned and not state.aimOverride and Root:GetAttribute("StayUpright") ~= false then aimFrame, rolled = Rules.upright(righted, aimFrame, heading, dt) end

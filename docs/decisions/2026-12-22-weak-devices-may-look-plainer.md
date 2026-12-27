@@ -2,6 +2,7 @@
 
 **Decided:** 2026-12-22 (Alan, late evening)
 **Now (2026-12-24):** the half-and-half test is over, slow phones start in light mode and everybody is on Auto ([decision](2026-12-24-home-sign-auto-graphics-and-the-pipe.md)).
+**Now (2026-12-26):** low mode may also drop far planes' outlines (**never those of planes near enough to fight**: "game breaking"), far hangars' furniture, far kids' small things and the lamps (Alan: "lets just build these changes into low mode"); numbers on the [performance page](../systems/performance.md).
 **Status:** his direction; a plan is offered (below), nothing built. It narrows [Never trade looks for frame rate](2026-10-10-no-quality-cuts-for-fps.md) for slow devices only: everybody else's picture stays as it is.
 
 **Alan:** "if you're not getting 60 frames, because the nose lags behind the cursor, it feels so choppy ... on phones, that must be a huge thing. So a lot of people might
