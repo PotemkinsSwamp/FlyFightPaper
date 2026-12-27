@@ -23,5 +23,5 @@ This replaces the [test account](2026-12-15-live-test-account.md) for creators. 
 A new save and a played one; joining twice; Paper spent, then joining again; the Noob Blade still "???" and its trail not listed; nobody else gets anything; a full look at the screen on PC and phone for anything that says test.
 
 ## When
-It needs a new version of the public game: version 2509 has no upgrade tokens yet. The first video preview is due around 2026-12-30. The names and numbers are in the private creators folder, never on GitHub.
+It needs a new version of the public game. The upgrade tokens are already in it (version 2515, 2026-12-27). The first video preview is due around 2026-12-30. The names and numbers are in the private creators folder, never on GitHub.
 On the [roadmap](../plan/BETA-ROADMAP.md) as row 40. Back to [decisions](README.md)
