@@ -20,8 +20,8 @@ Previous (marketing): [TikTok and Moments read, creators picked](handoff-2026-12
 
 [First Fold trails saved](handoff-2026-12-09-1629-trails-lane-first-fold-saved.md). Cloud version 1623 includes Dragon gold and ash, unpublished. Next check ordinary equipment with two players.
 
-★ START HERE (beta): Low mode draws about half as much with near planes' outlines kept, and the outlines cost a twelfth in both looks (counted on the PC, no phone yet). On the branch and in FFP Test's Studio, not published (2026-12-26). Next: publish FFP Test on Alan's go, then his iPhone 12 again on a cool phone. The public game is untouched ([handoff](handoff-2026-12-26-2358-beta-lane-cheap-outlines.md)).
-Previous (beta): [handoff](handoff-2026-12-26-2314-beta-lane-low-mode-near-outlines.md)
+★ START HERE (beta): Other planes fly on through a gap in the connection instead of freezing and teleporting; proven in Studio, not on a phone. On the branch and in FFP Test's Studio, not published (2026-12-27). Next: publish FFP Test on Alan's go, then his iPhone 12. FFP Test is live on 211, the public game untouched ([handoff](handoff-2026-12-27-0106-beta-lane-planes-fly-on.md)).
+Previous (beta): [handoff](handoff-2026-12-26-2358-beta-lane-cheap-outlines.md)
 
 
 
