@@ -20,8 +20,8 @@ Previous (marketing): [TikTok and Moments read, creators picked](handoff-2026-12
 
 [First Fold trails saved](handoff-2026-12-09-1629-trails-lane-first-fold-saved.md). Cloud version 1623 includes Dragon gold and ash, unpublished. Next check ordinary equipment with two players.
 
-★ START HERE (beta): The five backlog jobs were played in real Studio and work; six small faults fixed (2026-12-26), and FFP Test is published with it all, version 196 (Alan's go). Next: his iPhone and PC match there, then the biggest phone cost. FFP Test is on 196, the public game untouched ([handoff](handoff-2026-12-26-2114-beta-lane-big-test-done.md)).
-Previous (beta): [handoff](handoff-2026-12-26-2031-beta-lane-five-jobs-built.md)
+★ START HERE (beta): Alan's iPhone runs 60 frames a second in FFP Test 196 and in the public game. On the branch, not published (2026-12-26): the Crash Course asks again, and going down fills the level bar level by level. Next: publish FFP Test on Alan's go. The public game is untouched ([handoff](handoff-2026-12-26-2152-beta-lane-iphone-and-level-bar.md)).
+Previous (beta): [handoff](handoff-2026-12-26-2114-beta-lane-big-test-done.md)
 
 
 
