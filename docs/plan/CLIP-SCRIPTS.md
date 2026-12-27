@@ -560,6 +560,24 @@ none of them on screen. The planes, the stapler, the room and every hit are the 
 # 6. THE PAGE VIDEO (34 seconds, for the game's Roblox page; planned 2026-12-23, nothing filmed)
 **In one sentence:** twelve paper planes fight all over a giant classroom, and one wins.
 **Shape agreed** ("Yes, that plan"), after the [GO!!! video](../research/ROBLOX-ADS-2026-12-22.md#a-gameplay-video-yes-one-plain-one-and-it-shouldnt-hold-up-the-launch). The beats below wait for his edits. Landscape only, 1920x1080.
+**Second look at GO!!! and his new ideas (Alan, 2026-12-27; waits for his yes):** he plays, in different skins; skins, building the plane and emotes are shown too; the Camera Flick
+emote (the plane hits the camera and the camera tips over) carries us to the next part: it falls in the winners' scene and comes back up somewhere else, each part with its name on a tag. **36 seconds; these beats replace P9 to P17 below:**
+
+| Seconds | What we see | Tag | Comes from |
+|---|---|---|---|
+| 0-8 | P1 to P5 as below: three takedowns, the crowded sky, the throw | 12 PLANES. 1 WINNER. | replay, the throw live |
+| 8-16 | Four places, 2 s each: streets, book tower, under the desks, chalkboard, a fight in every one | the place's name | replay |
+| 16-21 | The winners on their books: two quick emotes, then Camera Flick, the camera tips and falls | EMOTES | live |
+| 21-24 | The camera comes back up in the Hangar: three quite different planes on the toy mechanic's bench | BUILD YOUR PLANE | live |
+| 24-29 | Four rare skins in flight, trails on, each one shooting something down | SKINS | replay |
+| 29-33 | The three biggest takedowns, the last one the biggest | none | replay |
+| 33-36 | Our logo over the last shot, softened | the logo | edit |
+
+- **The flick is used once.** A second one is a trick seen before. Between places a hard cut on the beat, or GO!!!'s short sideways blur: he sees both in the rough. (His 2026-12-15 ruling against
+  blurred joins was for one-flight clips; this one changes place on purpose and names each place.)
+- **Skins:** the replay can dress his plane, so one good match can show several. The skin's own shot is worn too, or left off: his pick (clips 1 to 4 never hid the real weapons).
+- **Hiding the screen writing:** the replay has none. For what is filmed live (throw, Hangar, winners) a "Hide everything" row in the Dev menu and a key to bring it back (not built).
+
 **How it differs from clips 1 to 4:** real matches, not staged; it cuts (a new place each time), where those are one flight; shots stay their real size; plain planes; a song from the game.
 
 **Roblox's rules that shape it** ([page](https://create.roblox.com/docs/production/publishing/thumbnails), read 2026-12-23). Allowed: any camera on real gameplay, a highlight reel, the game's logo, music from Roblox's catalogue.
