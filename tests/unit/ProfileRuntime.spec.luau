@@ -458,6 +458,13 @@ function Spec.run()
    entry.creatorAsked=nil;runtime:update(entry);assert(runtime:flush(entry))
    assert(runtime:enqueue(player,{kind="creatorGift"}) and runtime:flush(entry))
    assert(profile.Data.paperMilli==5000 and profile.Data.tokensBought==1)
+   -- A chest they open shows its prize as a new one; the repeat's Paper is paid all the same.
+   data=profile.Data;data.chests.stock.paper=1
+   local opened=data.chests.opened
+   assert(runtime:enqueue(player,{kind="openChest",chest="paper",opened=opened,source="earned"}) and runtime:flush(entry))
+   data=profile.Data
+   assert(data.chests.opened==opened+1 and data.chests.lastSkin~="" and data.chests.lastRefund==0)
+   assert(data.paperMilli==5000+Looks.duplicateRefund(data.chests.lastSkin)*1000 and data.paperMilli>5000)
    -- Off the list: what was given stays.
    runtime.isCreator=function() return false end;runtime:update(entry)
    assert(profile.Data.looks.owned.dragon and profile.Data.boosts.permanentXP)

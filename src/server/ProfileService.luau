@@ -594,7 +594,9 @@ function Service:_effect(p,op,boostState,seed,playtimeClaim)
 		if not balance then return nil,"overflow" end
 		p.paperMilli=balance
 		if stock then stock[stockKey]-=1 end
-		p.chests.opened,p.chests.lastSkin,p.chests.lastChest,p.chests.lastRefund=opened,id,chest.id,refund
+		-- A video maker owns every look, so each prize is shown as a new one (Alan 2026-12-27); the Paper for the repeat is still paid.
+		local shown=if type(p.extensions)=="table" and p.extensions.creator==true then 0 else refund
+		p.chests.opened,p.chests.lastSkin,p.chests.lastChest,p.chests.lastRefund=opened,id,chest.id,shown
 		p.capsule=Capsule.tick(p.capsule,"chest") -- the beta time capsule's "open a chest"
 		result={type="ChestOpened",skin=id,chest=chest.id,opened=opened,refund=refund,source=op.source}
 		-- The first earned chest of the invite gift's kind opened after it came thanks the friend who invited (Alan 2026-11-30).
