@@ -20,8 +20,8 @@ Previous (marketing): [TikTok and Moments read, creators picked](handoff-2026-12
 
 [First Fold trails saved](handoff-2026-12-09-1629-trails-lane-first-fold-saved.md). Cloud version 1623 includes Dragon gold and ash, unpublished. Next check ordinary equipment with two players.
 
-★ START HERE (beta): Alan's iPhone runs 60 frames a second in FFP Test 196 and in the public game. On the branch, not published (2026-12-26): the Crash Course asks again, and going down fills the level bar level by level. Next: publish FFP Test on Alan's go. The public game is untouched ([handoff](handoff-2026-12-26-2152-beta-lane-iphone-and-level-bar.md)).
-Previous (beta): [handoff](handoff-2026-12-26-2114-beta-lane-big-test-done.md)
+★ START HERE (beta): Low mode draws 42 to 62% fewer triangles (counted on the PC, no phone yet). On the branch and in FFP Test's Studio, not published (2026-12-26). Next: publish FFP Test on Alan's go, then his iPhone 12 again on a cool phone. The public game is untouched ([handoff](handoff-2026-12-26-2302-beta-lane-low-mode-draws-less.md)).
+Previous (beta): [handoff](handoff-2026-12-26-2152-beta-lane-iphone-and-level-bar.md)
 
 
 
