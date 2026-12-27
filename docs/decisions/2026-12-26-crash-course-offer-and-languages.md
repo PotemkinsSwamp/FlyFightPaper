@@ -1,4 +1,4 @@
-# The Crash Course is offered after a second time down; other languages get blank pictures with real text (2026-12-26, agreed; the button is built, not published; languages not yet)
+# The Crash Course is offered after a second time down; other languages get blank pictures with real text (2026-12-26, agreed; the button is built, in FFP Test 196, not in the public game; languages not yet)
 
 ## The Crash Course
 **What Alan decided:** a button on the screen after going down a second time without a takedown ("let's add the button after the second time after they go down"). Whoever says no there is still asked after the match, as today ("we'll keep it after the end of the match if they said no").

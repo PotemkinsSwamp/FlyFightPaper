@@ -78,7 +78,7 @@ The old weekly three-match Sticker chest has retired. Three matches can now come
 Buying with Paper pays for an immediate opening. A Robux purchase delivers an unopened chest of the exact family and tier bought. The direct Robux prices are below the cost of the same Paper at the largest pack's rate (skin chests about 10%, trail chests more). The first-buy Paper bonus can change that comparison. The server checks paid-random-item eligibility for paid openings and purchases, including the starter pack. Earned openings remain available if the check fails or the account is restricted. Real checkout is switched off. [Roblox paid random item guidance](https://create.roblox.com/docs/production/monetization/paid-random-items).
 
 ## Where it stands (2026-11-18; daily gift screens 2026-12-02; earning halved 2026-12-05; products on Roblox 2026-12-06)
-**Small pay for simple flying (built 2026-12-26 on the `part-upgrades` branch, not published):** `economy.json` `flight_pay`, counted by the
+**Small pay for simple flying (built 2026-12-26 on the `part-upgrades` branch, in FFP Test 196, not in the public game):** `economy.json` `flight_pay`, counted by the
 server (`RoundRuntime:flightEarn`), saved every 5 seconds and as a flight ends; full for a pilot's first 3 matches, faded out by the 11th. The finish
 bonus goes from 45 to 30 Paper with the same fade. Going down shows what the flight brought ([menus and HUD](menus-and-hud.md)). The match record has
 `refills` and `pay` for each player.

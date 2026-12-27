@@ -1,4 +1,4 @@
-# The game must be learnable with every word covered up (2026-12-26, built, not published)
+# The game must be learnable with every word covered up (2026-12-26, built, in FFP Test 196, not in the public game)
 
 **Alan, after watching people play:** "They don't actually read anything ... we need to make things so intuitive that if all the words were covered up, they could learn how to play the game."
 

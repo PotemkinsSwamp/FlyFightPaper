@@ -1,7 +1,7 @@
 # 2026-12-26: The five backlog jobs in one real Play
 
 Claude's own Play in FFP Test's Studio, on Alan's go: a brand-new test account and a level 12 one, PC view with real clicks and an iPhone 16 screen
-(there the test tool can't tap, so launches were sent by script). Nothing is published. The PC sat at about 96% from two other games, so **frame
+(there the test tool can't tap, so launches were sent by script). Published to FFP Test the same evening (version 196); the public game is untouched. The PC sat at about 96% from two other games, so **frame
 rates and the launch stutter could not be judged**.
 
 ## Works

@@ -8,10 +8,10 @@ Play should start in seconds, not minutes.
 **Phones are the problem: 37% of phone players run under 30 frames a second, the middle one 38; PCs hold 60** (142 people in the public beta;
 [numbers, and Alan's go to make weak devices plainer](../decisions/2026-12-22-weak-devices-may-look-plainer.md)). Measured 2026-12-23: Roblox's lowest graphics level
 hardly helps them (a frame takes the same 7 to 8 ms on Alan's PC), because the processor's work stays: the other planes a third of ours, the town's 17,000 pieces a fifth. It also hides everything past 500 studs, planes too.
-**Full audit, everything that could be cheaper and look the same (2026-12-26, on the `part-upgrades` branch, not published):** [what was fixed, what is left,
+**Full audit, everything that could be cheaper and look the same (2026-12-26, on the `part-upgrades` branch, in FFP Test 196, not in the public game):** [what was fixed, what is left,
 Alan's three choices](../research/FULL-AUDIT-2026-12-26.md). The same 12-plane match before and after on Alan's PC: our scripts took about a quarter less of a frame in
 light mode and a tenth less in full. One match each on a busy PC, different trails in each: a direction, not a number to quote. No phone measured.
-**Second round, looks the same (built 2026-12-26 on the `part-upgrades` branch, not published; nothing measured on a phone yet):**
+**Second round, looks the same (built 2026-12-26 on the `part-upgrades` branch, in FFP Test 196, not in the public game; nothing measured on a phone yet):**
 - Some 25 menu pictures kept ready were painted, nearly invisible, over a quarter of the screen each, every frame of a match: about six full screens of painting. They are clipped to 2 pixels now
   (`Loading.luau`, `Slit`). Cheap for a PC, maybe a good part of a cheap phone's frame. **Check on a phone that menus still open sharp.**
 - The match's view went to every phone 10 times a second and the whole save every 3 s, each unpacked for a dozen listeners. Now only when something on it changed or a shown second passes
@@ -19,9 +19,9 @@ light mode and a tenth less in full. One match each on a busy PC, different trai
 - Hangars are furnished a slice a frame, your own first (`HangarWalls` `breathe`).
 - Every match record keeps where the device's frame went: whole frame, processor, graphics chip, physics, our scripts; the middle and the slowest 5% of each (`Report.spread`; `row.ms` in `MatchRecord`).
 - **Ground toys, far simpler (Alan: [they need not be good](../decisions/2026-12-26-ground-toys-simple-slow-phones-load-less.md)):** lamps, three trees and four cars keep their colours and outline in a sixth to a quarter of their triangles.
-  800,000 fewer: the town went from 1.62 million to 826,000 (counted after the swap) ([old left, new right](../../.planning/slim-town/sheet.jpg), `tools/art/slim_toys.py`). Uploaded and in FFP Test's Studio 2026-12-26, not published. The giant schoolyard trees keep the old shape.
+  800,000 fewer: the town went from 1.62 million to 826,000 (counted after the swap) ([old left, new right](../../.planning/slim-town/sheet.jpg), `tools/art/slim_toys.py`). Uploaded and in FFP Test's Studio 2026-12-26, in FFP Test 196, not in the public game. The giant schoolyard trees keep the old shape.
 - **Light mode's copy:** 125,000 triangles before, about 100,000 now: cars are two blocks, trees a plain crown on a stick, and the lamps, which had been specks floating in the air, a post with a lit head
-  ([picture](../../.planning/slim-town/lt-l.png), `tools/studio/light_town.lua`). Uploaded 2026-12-26, not published. The toys were a fifth of it, not most. Pictures on cards cost the same few triangles, plus see-through edges, and vanish from above.
+  ([picture](../../.planning/slim-town/lt-l.png), `tools/studio/light_town.lua`). Uploaded 2026-12-26, in FFP Test 196, not in the public game. The toys were a fifth of it, not most. Pictures on cards cost the same few triangles, plus see-through edges, and vanish from above.
 - Light mode loads no skins ahead during a match (`Hangar.luau`, `warmSkins`): they wait for the menu.
 - **Memory, read in Play on the PC:** our scripts 33 MB, sounds under 2, hidden pieces small. What is left to save is pictures.
 - **Looked at, not worth it:** small pieces' shadows (some 1,900 pieces, about 0.1 ms); thinner skins (all 12 planes in the heaviest is under 6% of the town's triangles; a skin costs by its moving parts and trail).
@@ -53,7 +53,7 @@ light mode and a tenth less in full. One match each on a busy PC, different trai
 
 **What could still be saved for slow phones (listed 2026-12-25 for Alan, nothing agreed).** Everything so far was found on Alan's PC; **no phone has ever been recorded.** Planes far apart, a frame in light mode takes about 4.2 ms there, so a phone at the iPhone XR mark (2.3 times slower) should need about 10; real ones take about 24. Close fights (9 ms on the PC, about 21 there) explain part; the rest nobody has seen.
 1. **Record one slow Android first.** Roblox's MicroProfiler runs on the phone (Settings, MicroProfiler on) and is read from a PC on the same network ([Roblox](https://create.roblox.com/docs/performance-optimization/microprofiler)). The Moto G05, one Roblox names for testing, was about $70 to $80 used on eBay that day. Without a phone: rest one thing at a time on a share of slow phones and compare in the match records, as the light mode test did.
-2. ~~The flight screen (HUD) redraws every frame~~: wrong, corrected 2026-12-26. Only the aim marks, diamonds and arrows move every frame; the bars and numbers already changed 10 times a second, but were all rewritten each time. The full audit of 2026-12-26 (branch `part-upgrades`, its page `FULL-AUDIT-2026-12-26`) made both cheaper; not published.
+2. ~~The flight screen (HUD) redraws every frame~~: wrong, corrected 2026-12-26. Only the aim marks, diamonds and arrows move every frame; the bars and numbers already changed 10 times a second, but were all rewritten each time. The full audit of 2026-12-26 (branch `part-upgrades`, its page `FULL-AUDIT-2026-12-26`) made both cheaper; in FFP Test 196, not in the public game.
 3. **Close fights:** light mode saves nothing there, as every plane within 300 studs is whole. Only the nearest two or three whole on slow phones. Changes the look; Alan has allowed "close" to shrink, never to nothing.
 4. **Physics, 240 steps a second whatever the frame rate:** at 10 frames a phone does 24 steps a picture. 0.5 ms a frame on the PC, unknown on a phone. It cured the camera wobble ([flight](flight.md)), so only if a recording names it.
 5. **Fewer planes in a slow phone's room:** the other planes are about a third of our work. Changes the game; last.

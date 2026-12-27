@@ -1,4 +1,4 @@
-# The break in your Hangar comes early, you start the next match yourself, and the report card can be closed (2026-12-26, built, not published)
+# The break in your Hangar comes early, you start the next match yourself, and the report card can be closed (2026-12-26, built, in FFP Test 196, not in the public game)
 
 **Alan:** "in update 1, we changed the way the [break] works. We could bring that in early ... We'd have to change it a little bit": time for the Hangar, and "if they're not doing anything ... there needs to be something entertaining for them." To the plan below: "Yes, add it".
 
