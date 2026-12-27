@@ -129,6 +129,7 @@ local function clocks()
 	end
 end
 function Report.perf()
+	local Glide = require(script.Parent.PlaneGlide)
 	local frames = 0
 	local gathered = clocks()
 	local memory, me, planes = {}, tostring(game:GetService("Players").LocalPlayer.UserId), {}
@@ -138,7 +139,7 @@ function Report.perf()
 		table.clear(planes)
 		for _, model in folder and folder:GetChildren() or {} do
 			local body = model.Name ~= me and model:GetAttribute("State") == "FLYING" and model:FindFirstChild("Root")
-			if body then planes[model] = body.Position end
+			if body then planes[model] = (Glide.flown[model] or body).Position end -- (the stop itself is counted, not what hides it)
 		end
 		local before, stats = memory.list and #memory.list or 0, game:GetService("Stats")
 		Report.stills(memory, planes, os.clock(), dt)

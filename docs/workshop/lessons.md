@@ -2905,3 +2905,10 @@ Back to [HOME](../HOME.md)
 
 ## A drag needs a forgiving end (2026-12-25)
 - **Test a drag the sloppy way, not along its path.** The backpack zip opened at 96% of a curved path; straight across stopped at 95.8% and looked done. Finish a drag by itself once it is clearly meant (80%), and never open a full-screen pop-up without a way out from its first moment.
+
+## Other planes over a gap in the connection (2026-12-27)
+- **Never write the CFrame of a body Roblox moves for you, not even now and then:** each write makes the client drop about a quarter second of its updates, so a plane written every frame never gets
+  word again (it stuck until the writing stopped). Draw on a second, anchored body the pieces are welded to, and only read Roblox's.
+- **After a gap Roblox plays what it missed first too slowly, then too fast, with a speed of 0 all the while.** A place that comes with speed 0 is no word of the plane.
+- **To test a gap in Studio:** `settings().Network.InboundNetworkMinDelayMs = 500` for a second, then 0. Log ours and Roblox's place in the same frame: that is a fair before and after. Put it back to 0; it stays set.
+- **`require` from the MCP gives another copy of a module,** so its tables are empty there: check through the instances.

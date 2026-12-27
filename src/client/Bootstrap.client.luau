@@ -90,6 +90,7 @@ task.spawn(require(script.Parent.TownLines).start)
 require(script.Parent.TrainMotion).start()
 task.spawn(require(script.Parent.SpeedPickups).start)
 require(script.Parent.FanWind).start()
+require(script.Parent.PlaneGlide).start() -- the others fly on when the connection stalls
 require(script.Parent.PlaneDeaths).start()
 require(script.Parent.WeaponMotion).start()
 require(script.Parent.BoosterMotion).start()

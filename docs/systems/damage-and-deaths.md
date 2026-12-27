@@ -71,7 +71,7 @@ callbacks deleting the plane. Tune based on observed forgiveness, not just formu
 the root's `ScreenRams` "on", the player's own screen decides: `PlaneRams` looks every frame whether the two planes' exact
 shapes touch as drawn, or crossed since the last frame (`FlightRules.planesMet`), crumples the plane that folds at once and
 tells the server, which agrees when it could be true (`FlightService:rammed`: the record and the 0.33 s limit that shots use,
-plus `combat.ram_claim_slack_studs`). What it costs is the rule below, unchanged. Two bots, or two players, are still judged by
+plus `combat.ram_claim_slack_studs`). A plane that is only being flown on over a gap in the connection (`PlaneGlide`) rams nobody. What it costs is the rule below, unchanged. Two bots, or two players, are still judged by
 the server. **The switch:** the public game's Configs entry `screenRams` = false turns it off from the next match, without a publish
 (`Balance.watch`); no entry means on. In Studio and in FFP Test: Dev > Match > **Ramming bots**, and **Send a bot at me** (front, side,
 behind). "silent" only measures.
