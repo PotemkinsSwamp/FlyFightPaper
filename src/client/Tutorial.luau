@@ -17,9 +17,10 @@ local Touch=require(script.Parent.TouchControls)
 local Options=require(script.Parent.Options)
 -- The HUD rows a lesson points at, and the touch button that does that job on a phone (TouchControls).
 local PHONE_NAMES={LeftStrip="Fire",RightStrip="Fire2",BoostStrip="Boost"}
-local ROUND={Fire=true,Fire2=true,Boost=true,StickBase=true} -- round buttons get the round crayon ring, not the box
+local ROUND={Fire=true,Fire2=true,Boost=true,Brake=true,StickBase=true} -- round buttons get the round crayon ring, not the box
 local function roundButton(names) local name=names and names[1];return Touch.active() and (ROUND[name] or ROUND[PHONE_NAMES[name]])==true end
 local Course=require(Root.Shared.TrainingCourse)
+local Hand=require(script.Parent.Hand)
 local Flying=require(script.Parent.FlightController).state
 local Tutorial={active=false}
 -- Arriving in the tutorial room (live): the move's teleport data says so at once, before the server knows its room
@@ -190,6 +191,22 @@ function Tutorial.start(getPlane)
   textCap.MaxTextSize=which=="pc" and 30 or which=="live" and 42 or 40;strip.Visible=which=="live"
   text.TextYAlignment=which=="live" and Enum.TextYAlignment.Center or Enum.TextYAlignment.Top
   skipCap.MaxTextSize=Touch.active() and 36 or 28;skip.Label.Text=Touch.active() and "Skip" or "Skip  [K]" -- (a phone's "(hold: all)" hung off the strip, 2026-12-26; holding still skips the lesson)
+ end
+ -- The hand (Hand) does each step first. On whatever has to be pressed, itself; with a mouse and keys, on a drawing on a slip at the
+ -- left end of the Crash Course's note (under it, it lay over what is aimed at).
+ local hand=Hand.new(gui,30)
+ local HOW=Hand.TALL+44
+ local how=Instance.new("Frame");how.Name="How";how.BackgroundTransparency=1;how.AnchorPoint=Vector2.new(1,0);how.Position=UDim2.fromOffset(14,0);how.Visible=false;how.Parent=note
+ local lesson,teach=Hand.lesson(how,3);lesson.Position=UDim2.fromOffset(34,24)
+ local howShown
+ local function showHow(what,key)
+  how.Visible=what~=nil
+  if what and what~=howShown then
+   how:SetAttribute("Paper",nil);how.Size=UDim2.fromOffset(Hand.WIDE[what]+68,HOW) -- (a new size: a new sheet)
+   require(script.Parent.TornPaper).dress(how,"cream",2)
+   for _,part in how.Paper:GetChildren() do part.ZIndex=part.Name=="Shadow" and -4 or -3 end
+  end
+  howShown=what or howShown;teach(what,key)
  end
  local function showHint(words) hint.Text=words;title.Visible=words=="" or not PaperUI.isPhone() end
 
@@ -837,7 +854,7 @@ function Tutorial.start(getPlane)
   local overlay=Root:GetAttribute("OverlayOpen") and not menu
   -- Moving to the tutorial room (live): the lesson waits for the new room (Alan 2026-10-28: "Tap LAUNCH" showed on
   -- the menu for the 3 s the save took).
-  if not Tutorial.active or overlay or player:GetAttribute("Routing") then note.Visible=false;barFrame.Visible=false;targetRing.Visible=false;walker.Visible=false;drawMarker();drawSpot(nil,nil,nil,false,nil,dt);return end
+  if not Tutorial.active or overlay or player:GetAttribute("Routing") then hand.hide();Touch.shown.lesson=nil;note.Visible=false;barFrame.Visible=false;targetRing.Visible=false;walker.Visible=false;drawMarker();drawSpot(nil,nil,nil,false,nil,dt);return end
   if Tutorial.index==0 then startStep(1) end
   local plane=getPlane()
   if not plane or not plane.Parent or not plane:GetAttribute("Practice") then plane=nil end
@@ -948,6 +965,24 @@ function Tutorial.start(getPlane)
    local round=roundButton({pulseName})
    barFrame.Image=round and Pieces.frameRing or Pieces.frameBox;barFrame.ScaleType=round and Enum.ScaleType.Stretch or Enum.ScaleType.Slice
    barFrame.Rotation=0;barFrame.ImageTransparency=0
+  end
+  -- What to press: a lit button is tapped (not one that is only looked at: its step waits for Got it), a flying control held, the stick moved.
+  do
+   local wanted=not doneAt and not waiting and not reading and pulseName
+   local kind,a,b=nil,nil,nil
+   if spotLow and not softSpot and not doneAt and not waiting and (not step.gotIt or step.reach) then kind,a,b="tap",spotLow,spotHigh
+   elseif wanted and barLow then
+    local self=Touch.active() and Root:GetAttribute("AutoFire")~=false
+    kind=if pulseName=="Repair" then "tap" elseif pulseName=="StickBase" then (if Touch.steering then nil else "drag") -- (their own thumb is there)
+     elseif Touch.active() and pulseName~="LiftStrip" and not (self and pulseName=="Fire") then "hold" else nil
+    a,b=barLow,barHigh
+   end
+   if kind then
+    local s=ScreenFit.scale(ScreenFit.NOTE);local reach=(b.X-a.X)*.3
+    local _,way=hand.show(kind,(a+b)/2,math.max(170*s,80),reach);Touch.shown.lesson=kind=="drag" and way*reach or nil
+   else hand.hide();Touch.shown.lesson=nil end
+   local what=wanted and Tutorial.lesson.live and not Touch.active() and ({StickBase="steer",Fire="shoot",RightStrip="second",Brake="brake",BoostStrip="bolt"})[pulseName] or nil
+   showHow(what,what=="brake" and Options.keyName("brake") or what=="bolt" and Options.keyName("boost") or nil)
   end
   if menu and not doneAt and not waiting then
    if step.gotIt and not (step.reach and spotLow) then block(true) elseif spotLow then block(true,spotLow,spotHigh) end -- a lost button: nothing blocked, never stuck

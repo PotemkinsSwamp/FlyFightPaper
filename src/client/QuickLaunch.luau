@@ -14,6 +14,7 @@ local Assets = require(Root.Shared.UIAssets)
 local PaperUI = require(script.Parent.PaperUI)
 local ScreenFit = require(script.Parent.ScreenFit)
 local Audio = require(script.Parent.Audio)
+local Hand = require(script.Parent.Hand)
 local Guide = require(script.Parent.Guide)
 
 local BOTTOM, GAP = 14, 22 -- the row's place above the screen's edge, and between the two
@@ -121,7 +122,14 @@ function Quick.start(getPlane, fly) -- `fly`: throw the plane from the desk
 		words.Size, words.TextXAlignment, words.TextColor3, words.ZIndex = UDim2.fromScale(1, 1), Enum.TextXAlignment.Center, Color3.new(1, 1, 1), 3
 		PaperUI.fitWords(words, w * 0.8)
 	end
-	local drawn, taking, present
+	local drawn, taking, present, pointer
+	-- Until a first match is behind them (and at the break after it) the hand taps Launch: with the words covered nobody knew it was the
+	-- thing to press, and most who leave do it here (docs/decisions/2026-12-26-learnable-with-the-words-covered.md, the test).
+	local function point(launch, size)
+		if matches > 1 then return end
+		local hand = Hand.new(launch, 6)
+		pointer = function() hand.show("tap", Vector2.new(size.X * 0.8, size.Y * 0.42), size.Y * 1.25) end
+	end
 	-- The break's row: Launch in the middle of the screen, a third bigger; on its left the first chest, or with none waiting the
 	-- Crash Course (one thing at a time; on its right the desk has Invite friends).
 	local function drawBreak(s, phone, keys, gift)
@@ -136,6 +144,7 @@ function Quick.start(getPlane, fly) -- `fly`: throw the plane from the desk
 			launch:FindFirstChildWhichIsA("TextLabel", true).Position += UDim2.fromOffset(size.Y * 0.36, 0)
 			taking = Guide.picture(launch, "plane", 0, 0, size.Y * 0.8)
 			taking.ZIndex = 4
+			point(launch, size)
 		end
 		if gift then
 			local button = PaperUI.button(row, "Gift", Assets.mainmenu.strip.blue, "Your gift", 0, y, side.X, side.Y, 1, function() press("gift") end, math.round(side.Y * 0.5))
@@ -157,7 +166,7 @@ function Quick.start(getPlane, fly) -- `fly`: throw the plane from the desk
 		local rest, gift = Root:GetAttribute("HangarBreak") == true, Quick.gift()
 		local key = table.concat({ tostring(phone), tostring(keys), tostring(matches), tostring(offered()), tostring(rest), tostring(gift), tostring(Quick.keen), tostring(waiting) }, " ")
 		if key == drawn then return end
-		drawn, taking, present = key, nil, nil
+		drawn, taking, present, pointer = key, nil, nil, nil
 		for _, child in row:GetChildren() do if child:IsA("GuiObject") then child:Destroy() end end
 		local s = SIZES[phone and "phone" or "pc"]
 		if rest then drawBreak(s, phone, keys, gift); return end
@@ -178,6 +187,7 @@ function Quick.start(getPlane, fly) -- `fly`: throw the plane from the desk
 		launch:FindFirstChildWhichIsA("TextLabel", true).Position += UDim2.fromOffset(size.Y * 0.36, 0)
 		taking = Guide.picture(launch, "plane", 0, 0, size.Y * 0.8)
 		taking.ZIndex = 4
+		point(launch, size)
 		local hangar = PaperUI.button(row, "Hangar", Assets.mainmenu.strip.blue, "Hangar", from, (h - s.hangar.Y) / 2, s.hangar.X, s.hangar.Y, 1, function() press("hangar") end, math.round(s.hangar.Y * 0.54))
 		hangar:FindFirstChildWhichIsA("TextLabel", true).Position += UDim2.fromOffset(s.hangar.Y * 0.36, 0)
 		Guide.picture(hangar, "desk", s.hangar.Y * 0.28, s.hangar.Y * 0.1, s.hangar.Y * 0.8).ZIndex = 4
@@ -201,11 +211,12 @@ function Quick.start(getPlane, fly) -- `fly`: throw the plane from the desk
 		local grow = math.max(0.01, 1 + 2.7 * u * u * u + 1.7 * u * u)
 		pop.Scale = Quick.scale() * grow
 		if present then present.Scale = 1 + 0.06 * math.max(0, math.sin((os.clock() - since) * 5)) end
+		if pointer then pointer() end
 		if taking then -- rolls, lifts off to the upper right, and is back at the start
 			local size, v = taking.Size.X.Offset, (os.clock() - since) % FLIGHT / FLIGHT
-			local go = math.clamp((v - 0.45) / 0.35, 0, 1)
+			local go = math.clamp((v - 0.45) / 0.45, 0, 1)
 			taking.Position = UDim2.fromOffset(size * (0.85 + 0.9 * go * go), size * (0.68 - 1.1 * go * go))
-			taking.ImageTransparency = v > 0.8 and 1 or math.max(0, (go - 0.6) / 0.4, 1 - v / 0.1)
+			taking.ImageTransparency = math.max(0, (go - 0.75) / 0.25, 1 - v / 0.06)
 			taking.Rotation = 14 - 14 * go
 		end
 		gui.Enabled = true

@@ -61,7 +61,7 @@ local function first() -- in the air at once: aim where it will be
 				return "Pop the balloons! Put your aim on the orange ring. It shoots by itself."
 			end
 			return "Pop the balloons! Put your aim on the orange ring and hold left click."
-		end, count = 3, counts = function(ctx) return ctx.data.steered end, linger = 0.6,
+		end, count = 3, counts = function(ctx) return ctx.data.steered end, linger = 0.6, leave = function() Touch.restStick = false end,
 		enter = function(ctx) ctx.data.held, ctx.data.best, ctx.data.asked, ctx.data.base = 0, 0, 0, ctx.count("DrillDown"); Touch.restStick = touch() end,
 		update = function(ctx)
 			local now = os.clock()
@@ -74,13 +74,13 @@ local function first() -- in the air at once: aim where it will be
 				if Touch.steering or not touch() and Input:GetMouseDelta().Magnitude > 0 then ctx.data.held += ctx.dt end
 				ctx.data.flown = (ctx.data.flown or 0) + ctx.dt
 				if ctx.data.held < STEERED and ctx.data.flown < UNSTEERED then return 0 end
-				ctx.data.steered, Touch.restStick = true, false
+				ctx.data.steered = true
 				ctx.data.last = now
 				ctx.lesson({ balloons = "drift", left = 3, lift = 1 }) -- (far ahead, and they float off in front of you: TrainingCourse.floatOff)
 			end
 			local got, list = popped(ctx), balloons(ctx)
 			if got > ctx.data.best then ctx.data.best, ctx.data.last = got, now; ctx.ding() end
-			ctx.pulse("Fire")
+			ctx.pulse(auto() and "StickBase" or "Fire") -- (guns that shoot by themselves: the thumb has the work)
 			if list[1] then ctx.marker(list[1].Root.Position, "POP", 13, list[1]); ctx.softSpot("LeadPipper"); ctx.softTag("AIM HERE") end
 			-- 10 s without one: the rest come round in front again, and let you nearer.
 			if got < 3 and now - ctx.data.last > STUCK then
@@ -259,7 +259,7 @@ local function choose()
 			shown[i] = { model = model, middle = box.Position, size = math.max(size.X, size.Y, size.Z), tap = tap, name = name, fit = fit, scale = 1 }
 		end
 		Root:SetAttribute("DeskAway", true)
-		ctx.data.guns = { gui = gui, folder = folder, shown = shown, at = os.clock() }
+		ctx.data.guns = { hand = require(script.Parent.Hand).new(gui, 5), gui = gui, folder = folder, shown = shown, at = os.clock() }
 		Audio.play("testFlightWhoosh")
 	end
 	return { text = "Which gun do you want? Choose one.", land = true, linger = 0.5,
@@ -299,6 +299,11 @@ local function choose()
 				it.name.Position, it.name.Visible = UDim2.fromOffset(at.X - shift.X, at.Y - shift.Y + tall * 0.2 * px), u > 0.8 and picked == nil
 				if picked and it.gone ~= 0.01 then it.gone = math.max(0.01, (it.gone or 1) - ctx.dt * 4) end
 			end
+			-- The hand taps each of the three in turn: any of them will do.
+			if t > 1.5 and not picked then
+				local tap = set.shown[math.floor((t - 1.5) / 1.5) % #set.shown + 1].tap
+				set.hand.show("tap", Vector2.new(tap.Position.X.Offset, tap.Position.Y.Offset), view.Y * 0.16)
+			else set.hand.hide() end
 			return picked ~= nil
 		end }
 end

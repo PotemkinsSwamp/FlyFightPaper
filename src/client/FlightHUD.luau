@@ -216,7 +216,8 @@ function HUD.start(getPlane, action)
 	-- laid out for 1080p and scaled to the screen height, so the HUD keeps the same share of any screen.
 	local ScoreRows = require(Root.Shared.ScoreRows)
 	local ScreenFit = require(script.Parent.ScreenFit)
-	local PaperUI = require(script.Parent.PaperUI)
+	local Guide = require(script.Parent.Guide)
+local PaperUI = require(script.Parent.PaperUI)
 	local NameLine = require(script.Parent.NameLine)
 	local UIArt = require(Root.Shared.UIAssets)
 	outWords = PaperUI.blackOutline(PaperUI.loud(PaperUI.words(gui, "WayOut", "Way out", 0, 0, 260, 50, 34)))
@@ -292,6 +293,7 @@ function HUD.start(getPlane, action)
 	-- The paper never shrinks while only the numbers change (Alan 2026-12-04, a phone: the timer "pulsates": Kalam's
 	-- digits differ in width, so "4:59" -> "4:58" resized the pencil every second); new words start it afresh.
 	local starRoom, laidOut, shape, widest = false, nil, nil, 0
+	local climb = require(script.Parent.PlaceLadder).new(round)
 	local function layPencil()
 		local h = PaperUI.isPhone() and 88 or 92
 		local screen = roundWords.AbsoluteSize.Y > 0 and roundWords.Size.Y.Offset / roundWords.AbsoluteSize.Y or 1
@@ -405,7 +407,7 @@ function HUD.start(getPlane, action)
 		local remaining=snapshot.endsAt and math.max(0,math.ceil(snapshot.endsAt-snapshot.serverTime)) or 0
 		local text=crayon(({CONTROL="AIRSPACE"})[snapshot.mode] or snapshot.mode or "","D7282F").."   "..crayon(string.format("%d:%02d",math.floor(remaining/60),remaining%60),"1F5BC8")
 		local apart=PaperUI.isPhone() and "  " or "   " -- (a phone: closer, so the line is shorter and its words bigger)
-		local first=false
+		local first,rung,among,points=false,nil,nil,nil -- (rung: your place on the ladder, free-for-all only)
 		if snapshot.mode~="FFA" and snapshot.teams then
 			text..=apart..crayon(string.format("Red %.0f",snapshot.teams["team:1"]),"D22828").." - "..crayon(string.format("Blue %.0f",snapshot.teams["team:2"]),"2850D2")
 		elseif snapshot.pilots then
@@ -416,7 +418,8 @@ function HUD.start(getPlane, action)
 				local place=table.find(ScoreRows.sorted(snapshot.pilots),mine) -- (the scoreboard's own order)
 				local suffix=({"st","nd","rd"})[place] or "th"
 				text..=apart..crayon(string.format("%d pts",mine.contribution or 0),"D7282F").."   "..crayon(place..suffix,"7B3FB8")
-				first=place==1
+				rung,among,points=place,#snapshot.pilots,mine.contribution or 0
+				first=place==1 and points>0
 			end
 		end
 		-- Between rounds the strip says what comes next (it showed the old round's mode at 0:00), and with more players here when. The
@@ -426,8 +429,9 @@ function HUD.start(getPlane, action)
 			local left = snapshot.phaseEndsAt and math.max(0, math.ceil(snapshot.phaseEndsAt - snapshot.serverTime))
 			text = mode and crayon("NEXT", "D7282F") .. "   " .. crayon(({ FFA = "FREE-FOR-ALL", TDM = "TEAM DOGFIGHT", CONTROL = "AIRSPACE" })[mode] or mode, "1F5BC8")
 				.. (left and apart .. crayon(string.format("%d:%02d", math.floor(left / 60), left % 60), "7B3FB8") or "") or nil
-			first = false
+			first, rung = false, nil
 		end
+		climb(rung, among, points)
 		-- The gold star sits at the strip's right end, so 1st-place words make room for it.
 		-- No round running (the Range, the tutorial's own room): no clock, mode or place.
 		roundWords.Text, stripShown.match, stripShown.first = text or "", text ~= nil and snapshot.endsAt ~= nil and FlightState.aimPoint == nil, first
@@ -480,7 +484,8 @@ function HUD.start(getPlane, action)
 	-- Words and cells keep about 30 pixels clear of the strip's torn ends (Alan: no text on the edge of the paper).
 	-- Trigger rows (`key` = "L" or "R") show which mouse button in a crayon box before the weapon's name.
 	-- d: the row's measures (PC unless given): strip height, cell size and step, the words' box height and value width.
-	local PC = { strip = 70, cellW = 31, cellH = 32, step = 33, wordsH = 60, valueW = 82, valueAt = 128 }
+	-- pic: the picture that says which bar it is (fan, heart, bolt: Guide), left of its name.
+	local PC = { pic = 56, strip = 70, cellW = 31, cellH = 32, step = 33, wordsH = 60, valueW = 82, valueAt = 128 }
 	local function bar(panel, name, y, cellsAt, width, key, d)
 		d = d or PC
 		local row = { strip = PaperUI.image(panel, name .. "Strip", UIArt.hud.notebook, 0, y, width, d.strip) }
@@ -492,6 +497,11 @@ function HUD.start(getPlane, action)
 			PaperUI.mouse(box, key, 36)
 		end
 		nameAt = d.nameAt or nameAt
+		local picture = ({ Health = "heart", Lift = "fan", Boost = "bolt" })[name]
+		if picture then
+			if not d.nameAt then nameAt = 100 end
+			Guide.picture(panel, picture, nameAt - d.pic - 6, y + (d.strip - d.pic) / 2, d.pic).Name = name .. "Picture"
+		end
 		row.name = PaperUI.words(panel, name .. "Name", key and "" or name:upper(), nameAt, y + (d.strip - d.wordsH) / 2, cellsAt - nameAt - 10, d.wordsH, 38)
 		row.name.TextScaled = true
 		local cap = Instance.new("UITextSizeConstraint")
@@ -533,12 +543,12 @@ function HUD.start(getPlane, action)
 		end
 		return row
 	end
-	local left = corner("Bars", Vector2.new(0, 1), 630)
-	local pcRows = { health = bar(left, "Health", 160, 178, 630), lift = bar(left, "Lift", 85, 178, 630), boost = bar(left, "Boost", 10, 178, 630) }
+	local left = corner("Bars", Vector2.new(0, 1), 688)
+	local pcRows = { health = bar(left, "Health", 160, 236, 688), lift = bar(left, "Lift", 85, 236, 688), boost = bar(left, "Boost", 10, 236, 688) }
 	-- The key that boosts, on a slip of its own at the bar's end (Alan 2026-12-26: "It needs to say shift"); it follows Settings > Controls.
 	do
 		local Options = require(script.Parent.Options)
-		local slip = PaperUI.keepShape(PaperUI.image(left, "BoostKeySlip", UIArt.hud.slip, 622, 14, 150, 62, 1.5), UIArt.hud.slip)
+		local slip = PaperUI.keepShape(PaperUI.image(left, "BoostKeySlip", UIArt.hud.slip, 680, 14, 150, 62, 1.5), UIArt.hud.slip)
 		local words = PaperUI.words(slip, "Words", "", 26, 8, 104, 46, 34)
 		words.TextXAlignment, words.TextScaled = Enum.TextXAlignment.Center, true
 		Instance.new("UITextSizeConstraint", words).MaxTextSize = 34
@@ -548,9 +558,9 @@ function HUD.start(getPlane, action)
 	end
 	-- Touch screens (Alan 2026-12-20, live 2340: up top they covered the view, worst with Boost): under the plane in the
 	-- bottom middle, slimmer and shorter strips, the words kept at their size (already a phone's smallest).
-	local PHONE = { strip = 52, cellW = 24, cellH = 26, step = 26, wordsH = 44, valueW = 74, valueAt = 108, nameAt = 34 }
-	local barsTouch = panel("BarsTouch", Vector2.new(0.5, 1), UDim2.new(0.5, 0, 1, -6), UDim2.fromOffset(540, 164))
-	local touchRows = { health = bar(barsTouch, "Health", 112, 166, 540, nil, PHONE), lift = bar(barsTouch, "Lift", 56, 166, 540, nil, PHONE), boost = bar(barsTouch, "Boost", 0, 166, 540, nil, PHONE) }
+	local PHONE = { pic = 44, strip = 52, cellW = 24, cellH = 26, step = 26, wordsH = 44, valueW = 74, valueAt = 108, nameAt = 80 }
+	local barsTouch = panel("BarsTouch", Vector2.new(0.5, 1), UDim2.new(0.5, 0, 1, -6), UDim2.fromOffset(586, 164))
+	local touchRows = { health = bar(barsTouch, "Health", 112, 212, 586, nil, PHONE), lift = bar(barsTouch, "Lift", 56, 212, 586, nil, PHONE), boost = bar(barsTouch, "Boost", 0, 212, 586, nil, PHONE) }
 	-- Under the middle of the view while the brake (Space) or a phone's speed matching is slowing the plane: the game's
 	-- crayon words, no paper (Alan 2026-11-11: white words didn't match; a notebook strip behind them, he didn't like).
 	local slowTag = PaperUI.loud(PaperUI.words(panel("Slow", Vector2.new(0.5, 0.5), UDim2.fromScale(0.5, 0.66), UDim2.fromOffset(520, 66)), "SlowTag", "", 0, 0, 520, 66, 36))
@@ -990,7 +1000,7 @@ function HUD.start(getPlane, action)
 		end
 		local touchNow = Touch.active()
 		local pinned = plane:GetAttribute("Pinned") -- the Range: nothing hurts you and Lift never runs out
-		left.Visible, barsTouch.Visible = not touchNow and not pinned, touchNow and not pinned
+		left.Visible, barsTouch.Visible = not touchNow and not pinned, touchNow and not pinned and state ~= "DESTROYED" -- (down: Launch and Hangar stand there)
 		listen(plane)
 		draw.health(plane)
 		draw.lift(plane)

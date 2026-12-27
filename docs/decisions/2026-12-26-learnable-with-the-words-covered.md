@@ -1,4 +1,4 @@
-# The game must be learnable with every word covered up (2026-12-26, agreed, nothing built)
+# The game must be learnable with every word covered up (2026-12-26, built, not published)
 
 **Alan, after watching people play:** "They don't actually read anything ... we need to make things so intuitive that if all the words were covered up, they could learn how to play the game."
 
@@ -9,6 +9,11 @@
 
 ## The test (Claude)
 Every word on the screen is covered. Somebody who has never seen the game gets the picture and is asked: "What do you press now, and how?" A wrong answer means it isn't done.
+
+### The result (2026-12-26, two fresh AI judges on pictures from the hidden PC version, PC and phone size; no real player yet)
+- **Right:** the first desk, steering, shooting with a mouse, Boost and Brake on a phone, choosing a gun, the heart, bolt and brake pictures, the ladder.
+- **Wrong at first: going down.** Nobody saw that Launch was the thing to press; the three cards of the pilot who got you looked like the choice. Now the hand taps Launch until a first match is done, and at the break after it. The second judge pressed Launch on both.
+- **Still weak:** Brake and Boost with a keyboard (the key says its name, and the judge had that covered too), what the fan means before a first fan is flown into, whether that plane is yours, and the empty bursts and cards beside Launch.
 
 ## What leans on words today (read in the code and on [older pictures of the Crash Course](../../.planning/crash-course/rebuilt-2026-12-24.jpg), not tested)
 **Alan's yes the same day** to all of it, the first desk and the Crash Course too.
