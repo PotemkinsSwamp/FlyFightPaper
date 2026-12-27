@@ -25,6 +25,12 @@ on the hangar screen a few seconds before the replay. The test copies on disk ha
 rebuild (the rebuilt town lives only in the online place).
 
 ## Rules
+- **A take can't be saved to the PC from an online place** (2026-12-27: Roblox refuses a game's calls to this PC, so `save` fails in FFP Test). Film everything
+  from a take before Play stops. The match may go on behind the replay: its ending stays out of the picture (`DevReplaying` in `RoundEnd.luau`).
+- **Filming switches** (Studio only, cleared after): Root `DevPlainLook` gives everyone the same plain R15 character and stops the bots' paper balls at the winners;
+  Root `DevFilm` the chase bots ([bots](bots.md)). On your own side, set workspace `TopPilots` to `{}` or the chalkboard shows player names.
+- **What looked fast (page video, 2026-12-27):** the camera 20 studs behind the shooter on the line to its target, 70 to 74 degrees wide, and the replay sped up 1.3 to 1.6
+  times. Half a second before a kill the camera glides past the shooter to 30 studs behind the target, so the scraps fill the picture and hide the cut.
 - **Recording** notes every plane in `workspace.Planes` 30 times a second (its `Root` position and turn), every
   attribute as it changes (state, skin, trail, build, health), and every combat message the client hears
   (`CombatEvents`, `CombatCosmetics`).

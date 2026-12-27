@@ -890,6 +890,7 @@ function Runtime:openCrowd()
  local now=self.engine.now
  local crowd={place={},who={},hitBy={},last={},plan={},did={}};self.crowd=crowd
  for place,row in ipairs(MatchRules.winners(r.result)) do crowd.place[row.actorId]=place;crowd.who[place]=row.actorId end
+ if Run:IsStudio() and Root:GetAttribute("DevPlainLook") then return end -- filming (AvatarService): the bots throw nothing in front of the winners
  local function at() return now+CROWD.bot_from_seconds+math.random()*(CROWD.bot_to_seconds-CROWD.bot_from_seconds) end
  local always=Root:GetAttribute("DevReact") -- (Studio: "Bots always react")
  local function ball(who,when,place) table.insert(crowd.plan,{at=when,by=who,what="throw",value={place=place,seed=math.random(1,999999)}}) end

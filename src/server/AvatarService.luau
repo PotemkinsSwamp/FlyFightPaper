@@ -3,11 +3,20 @@ local Run=game:GetService("RunService")
 local Config=require(game.ReplicatedStorage.FlyFightPaper.Generated.Gameplay).avatar_display
 local AvatarLook=require(game.ReplicatedStorage.FlyFightPaper.Shared.AvatarLook)
 local Service={};Service.__index=Service
+-- Filming only (Studio, Root attribute DevPlainLook): everyone is the same plain Roblox character (Alan 2026-12-27,
+-- the page video: "all three of them need to be the same character ... basic R15 Roblox").
+local function plain()
+ if not (Run:IsStudio() and game.ReplicatedStorage.FlyFightPaper:GetAttribute("DevPlainLook")) then return nil end
+ local d=Instance.new("HumanoidDescription")
+ d.HeadColor,d.LeftArmColor,d.RightArmColor=Color3.fromRGB(245,205,48),Color3.fromRGB(245,205,48),Color3.fromRGB(245,205,48)
+ d.TorsoColor,d.LeftLegColor,d.RightLegColor=Color3.fromRGB(13,105,172),Color3.fromRGB(75,151,75),Color3.fromRGB(75,151,75)
+ return d
+end
 -- A player's avatar, made as they join (it took 0.8 s after their desk opened, longer on a slow link, and a launch before
 -- it sat down had no throw; Alan 2026-12-15). Used for their first desk only: later desks fetch it again, so a changed
 -- avatar shows.
 local function avatar(player)
- return Players:CreateHumanoidModelFromDescriptionAsync(AvatarLook.trim(Players:GetHumanoidDescriptionFromUserIdAsync(player.UserId)),Enum.HumanoidRigType.R15)
+ return Players:CreateHumanoidModelFromDescriptionAsync(AvatarLook.trim(plain() or Players:GetHumanoidDescriptionFromUserIdAsync(player.UserId)),Enum.HumanoidRigType.R15)
 end
 function Service.new(flight)
  local self=setmetatable({flight=flight,models={},requests={},wearing={},early={}},Service)
@@ -47,6 +56,7 @@ end
 -- outfit, whoever else is in the server. Only Studio's "Mix N" test bots still take one from the big list.
 local looks={} -- outfit id -> its look, fetched once per server
 function Service:look(p)
+ local filmed=plain();if filmed then return filmed end
  for _,member in ipairs(Config.bot_cast) do
   if member.name==p.name then
    self.wearing[p.id]=member.outfit

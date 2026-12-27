@@ -29,7 +29,8 @@ local Service={};Service.__index=Service
 -- Film bots (Root attribute DevFilm, Studio and FFP Test; Alan 2026-12-27: "bots that will help me make this gameplay footage"): one in three
 -- is a pilot, the rest are runners. A runner never fights: once a pilot is behind it, it runs low through the town. The pilot flies the
 -- very line the runner flew, so it never swerves, warns it with a burst, and shoots to kill when the chase has lasted long enough.
-local FILM={studs=520,gap=95,runner=.86,warn=.7,least=8,most=13}
+-- Both fly flat out and boost (Alan the same day, on the first replay: "way too slow"). A plane from DevBotBuilds is a pilot when its name starts with "pilot".
+local FILM={studs=520,gap=80,runner=.95,warn=.7,least=8,most=10}
 local function filming() return testing and Root:GetAttribute("DevFilm")==true end
 local PAL_LOOK_STUDS=250 -- how far ahead a Pal checks for a wall before it turns
 local function wander(self,b,position,now)
@@ -332,7 +333,8 @@ function Service:reset(p)
   return cost*(1+own)*((a.Y<100 and c.Y<100) and 1-b.lowBias or 1)
  end
  b.trick=Tactics.trick(p.loadout.weapon_mounts)
- b.film=filming() and not p.foeOf and not p.pal and (p.seat%3==0 and "pilot" or "runner") or nil
+ local chosen=workspace:GetAttribute("DevBotBuilds") and string.find(p.loadoutName or "","^pilot")~=nil
+ b.film=filming() and not p.foeOf and not p.pal and ((chosen or not workspace:GetAttribute("DevBotBuilds") and p.seat%3==0) and "pilot" or "runner") or nil
  if b.film then b.trick="none" end
  -- Personality is independent of skill. Quirks make bots feel like people: veterans get more and bolder ones,
  -- some rookies get one too.
@@ -947,6 +949,7 @@ function Service:steer(p,b,dt,now)
  -- A Popper dart boosts in while far off and boosts out after its blast (trickStep), at any skill.
  p.boostHeld=(b.mode=="evade" or b.mode=="extend") and (b.profile.evade_boost or now<(b.dartOutUntil or 0))
   or b.trick=="dart" and gap~=nil and gap.Magnitude>250 and (b.brakeAt or 0)>0
+  or b.film=="runner" and b.mode=="run" or b.film=="pilot" and b.onLine==true and gap~=nil and gap.Magnitude>FILM.gap
  -- A Pal flies at `pal.speed` times its plane's own speed, not a bot's slower share (RoundRuntime:lesson), and
  -- slower while you're far from it (Alan 2026-10-21: chasing one took a minute): you close in, then it matches you,
  -- so you catch it by cutting inside its turns (Alan 2026-10-22: 70%/95% made it too easy, no chase).
