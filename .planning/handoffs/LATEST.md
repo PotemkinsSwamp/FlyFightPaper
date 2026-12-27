@@ -20,8 +20,8 @@ Previous (marketing): [TikTok and Moments read, creators picked](handoff-2026-12
 
 [First Fold trails saved](handoff-2026-12-09-1629-trails-lane-first-fold-saved.md). Cloud version 1623 includes Dragon gold and ash, unpublished. Next check ordinary equipment with two players.
 
-★ START HERE (beta): Low mode draws 42 to 62% fewer triangles (counted on the PC, no phone yet). On the branch and in FFP Test's Studio, not published (2026-12-26). Next: publish FFP Test on Alan's go, then his iPhone 12 again on a cool phone. The public game is untouched ([handoff](handoff-2026-12-26-2302-beta-lane-low-mode-draws-less.md)).
-Previous (beta): [handoff](handoff-2026-12-26-2152-beta-lane-iphone-and-level-bar.md)
+★ START HERE (beta): Low mode keeps the outlines of near planes and draws 42 to 62% fewer triangles (counted on the PC, no phone yet). On the branch and in FFP Test's Studio, not published (2026-12-26). Next: publish FFP Test on Alan's go, then his iPhone 12 again on a cool phone. The public game is untouched ([handoff](handoff-2026-12-26-2314-beta-lane-low-mode-near-outlines.md)).
+Previous (beta): [handoff](handoff-2026-12-26-2302-beta-lane-low-mode-draws-less.md)
 
 
 
