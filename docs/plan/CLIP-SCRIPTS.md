@@ -571,15 +571,17 @@ none of them on screen. The planes, the stapler, the room and every hit are the 
 | 4 Under a desk | 10-12 | A chase between the desk legs | Beside, level | rubber bands | UNDER THE DESKS | The dark under the desk | replay |
 | 5 Train | 12-14 | Out over the moving train, a takedown beside it | In front, looking back | pencil | MONORAIL | plane covers the picture | replay |
 | 6 Chalkboard | 14-16 | Along the giant board, a takedown in front of it | Beside, long | eraser | CHALKBOARD | Hard cut to the dark winners' room | replay |
-| 7 Winners | 16-21 | Lights on the top three; Book Kicker, Magician, then Camera Flick: the plane hits the camera, it tips and falls | The game's own | none | EMOTES | The camera lies on the floor, dark | live |
+| 7 Winners | 16-21 | Three pictures side by side with torn paper edges, each a real 1st place: Book Kicker, Camera Flick in the middle, Magician. All three hit the camera on the same beat; the middle one spreads over the whole picture, the camera tips and falls | The game's own | none | EMOTES | The camera lies on the floor | live, three takes |
 | 8 Hangar | 21-25 | The camera gets up in the Hangar; the plane on the bench changes three times, once a beat | Ends right behind the plane | none | BUILD YOUR PLANE | Same plane, same angle, now in the kid's hand | live |
 | 9 Throw | 25-27 | The kid throws it off the desk | The game's own | none | none | We stay behind it into the air | live |
-| 10 Skins | 27-32 | ONE chase, one camera; the plane's skin changes on every beat: Shark Jet, Phantom, UFO, Crystal Jet, Dragon. The Dragon gets the takedown | Behind, a little above, steady | pellets | SKINS | Its scraps fill the picture | replay, dressed five times |
+| 10 Skins | 27-32 | ONE chase, one camera; the plane's skin changes on every beat (which five: his pick, Claude proposes Hot Rod, Shark Jet, UFO, Ninja, Crystal Jet); the last one gets the takedown | The game's own chase view | pellets | SKINS | Its scraps fill the picture | replay, dressed five times |
 | 11 Last two | 32-34 | Two planes left; the crayon hits, the biggest takedown | Behind the shooter, target large | crayon | none | We come out of the scraps into an empty sky | replay |
 | 12 One winner | 34-36 | One plane alone over the quiet classroom, our logo | Wide, slow | none | the logo | end | replay and edit |
 
 - **Four ways to change place, no others:** scraps fill the picture (1, 10, 11); a plane covers the picture (2, 3, 5); the same thing in the same spot (8 to 9, and every skin change in 10); Camera Flick, once (7). No blurs, flashes or spins.
-- **Shot 10 is one recorded chase replayed once per skin,** so only the skin changes, never the flying or the camera. Noob Blade is left out: it is the secret one.
+- **Shot 10 is one recorded chase replayed once per skin,** so only the skin changes, never the flying or the camera. Only the best-looking skins (Alan, 2026-12-27: "least AI generated"); the Dragon stays out until it is made again (roadmap row 18); Noob Blade is the secret one.
+- **Shot 7 is three pictures, not three winners in one room** (his other idea): only 1st place does these emotes, and Roblox refuses "interactions that are not actually available". Rough mock from old recordings: `.planning/clips-out/three-winners-mock.mp4`.
+- **So it isn't refused like Street Race** (Roblox gave no reason; likely: it looked like a racing game with hardly a shot fired, cars at double size, a paper burst and an end page made for the clip, an outside song): shooting in every flying shot, chases from the game's own camera place, everything at its real size, the game's own scraps, nothing made for the video but the words and the logo.
 - **Untried:** a plane covering the lens (at speed it may last too few frames; then a hard cut on the beat), under the desks (tight), the ducts are out.
 - **Hiding the screen writing:** the replay has none. For what is filmed live (7 to 9) a "Hide everything" row in the Dev menu and a key to bring it back (not built); no player name in any shot.
 
