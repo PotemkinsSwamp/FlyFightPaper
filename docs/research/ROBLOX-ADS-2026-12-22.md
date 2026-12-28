@@ -110,6 +110,18 @@ To compare from: Street chase 26,837 views, 560 clicks, 2.1%; the giant 1,204, 2
 The whole ad went from 2.0% to 2.6%. The new three together get 3.4%, far enough above Street chase that it isn't luck; My plane! and Ripped apart were shown too little to judge alone.
 **Not cheaper yet:** a click costs 2.7 cents (was 2.2), a play 7.7 cents (was 8.4). In all: $22.69, 43,447 views, 961 clicks, 281 plays. Plays per new picture aren't in yet. Change nothing before 2026-12-25.
 
+**The ad's last numbers (read 2026-12-28; it paused itself; $63.93, 83,465 views, 2,956 clicks, 1,416 plays, 4.5 cents a play):**
+
+| Picture | Shown | Clicks | Rate | Plays | A play |
+|---|---:|---:|---:|---:|---:|
+| The throw | 43,731 | 2,126 | **4.9%** | 1,183 | **3.8 cents** |
+| Street chase | 36,489 | 775 | 2.1% | 228 | 7.8 cents |
+| The giant reaches in | 1,229 | 22 | 1.8% | 3 | |
+| My plane! | 675 | 16 | 2.4% | 2 | |
+| Ripped apart | 325 | 11 | 3.4% | | |
+
+**The throw wins clearly:** over twice the clicks of Street chase, at half the price a play. The rest were shown too little to judge. Yet on 2026-12-28 it is neither the icon nor on the game's own page.
+
 **Can the ad run only at certain hours? No (checked 2026-12-24, Alan's question).** Roblox offers a start time, a length and an on/off switch, nothing by hour
 ([guide](https://create.roblox.com/docs/production/promotion/ads-manager)). By hand, or with a script through the [Ads API](https://create.roblox.com/docs/cloud/guides/advertising), it can be paused and resumed; nothing
 promises that the money saved at night is spent by day. This goal also takes no country targeting. One whole ad day, from Creator Hub > Analytics > Explore, "Sponsored Ads spend" and

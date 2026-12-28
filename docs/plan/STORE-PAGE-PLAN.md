@@ -5,6 +5,10 @@ actual experience page ... everything I put off till the end", [decision](../dec
 The icon and pictures were re-planned that day from [what gets a tile clicked](../research/STORE-TILE-RESEARCH-2026-12-15.md);
 he approved the title, icon, five pictures, description and video the same days. **The approved pictures are the final ones** (Alan, 2026-12-20: "we've kind of already decided on the pictures and videos we were going to upload"; redoing them from the game was Claude's own idea, dropped). Upload-size copies: `.planning/store-page/upload/`. **All of it is on the page since 2026-12-20 (his go): name, description, genre, icon and the five pictures**; left is the video, once the game is public. Roblox keeps two picture lists: **Home Page** (all five active, so it tests them; Alan added them) and **Experience Detail Page** (the game's own page; added with alt text through Roblox's [official route](https://create.roblox.com/docs/cloud/guides/experience-icons-and-thumbnails), `updateMask=previews`, which the `ROBLOX_API` key may do). Filling one leaves the other empty.
 
+**Offered 2026-12-28, nothing uploaded (waits for Alan's pick):** he brought a set of thumbnail prompts and asked for the pictures, icon and description to be redone with them. All eight pictures, one with words and three icons:
+[pictures, now and new](../../.planning/store-page/refine/pictures-now-and-new.jpg), [icons, now and new](../../.planning/store-page/refine/icons-now-and-new.jpg), [description](../../.planning/store-page/refine/description.txt)
+(986 characters; the "Yeah" credit is out because Street Race was refused and the page video's song is from Roblox's catalogue). Why The throw should lead: [the ad's last numbers](../research/ROBLOX-ADS-2026-12-22.md#the-first-days-numbers-read-from-ads-manager-2026-12-23-about-0100-1246-spent).
+
 ## What a player sees before they ever join
 1. **On Roblox's Home and the charts:** one tile: a wide picture (or the square icon), the title, players online.
    Roblox counts how many who see the tile go on to play; that is the first thing it ranks a new game on
