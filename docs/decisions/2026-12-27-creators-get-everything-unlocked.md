@@ -1,4 +1,4 @@
-# Creators who make our videos get everything unlocked on their own account (2026-12-27, built, not published)
+# Creators who make our videos get everything unlocked on their own account (2026-12-27, live)
 
 **Alan:** "I don't want ... the test button that's in the corner to be shown when they're recording ... Let's not give them the test panel. Let's just unlock everything for them in the game. Except the noob skin. Do not give them the noob skin. Keep it a secret on their account. But give them all the skins and all the trails, and then just give them a bunch of upgrade tokens and a bunch of paper. And then give them like 2 times XP and stuff."
 
@@ -26,5 +26,5 @@ This replaces the [test account](2026-12-15-live-test-account.md) for creators. 
 A new save and a played one; joining twice; Paper spent, then joining again; the Noob Blade still "???" and its trail not listed; nobody else gets anything; a full look at the screen on PC and phone for anything that says test.
 
 ## When
-It needs a new version of the public game. The upgrade tokens are already in it (version 2515, 2026-12-27). The first video preview is due around 2026-12-30. The names and numbers are in the private creators folder, never on GitHub.
+**Live since 2026-12-27:** version 2516 (Alan published it, 17:43) and three creators on the live list (22:41). Not seen yet: one of them joining the public game. The first video preview is due around 2026-12-30. The names and numbers are in the private creators folder, never on GitHub.
 On the [roadmap](../plan/BETA-ROADMAP.md) as row 40. Back to [decisions](README.md)
