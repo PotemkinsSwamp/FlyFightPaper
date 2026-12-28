@@ -20,8 +20,8 @@ Previous (marketing): [TikTok and Moments read, creators picked](handoff-2026-12
 
 [First Fold trails saved](handoff-2026-12-09-1629-trails-lane-first-fold-saved.md). Cloud version 1623 includes Dragon gold and ash, unpublished. Next check ordinary equipment with two players.
 
-★ START HERE (beta): the creators' unlock waits in the public game's Studio for Alan's Publish; then the live setting, with his yes. [handoff-2026-12-27-1742-beta-lane-creators-ready-to-publish.md](handoff-2026-12-27-1742-beta-lane-creators-ready-to-publish.md)
-Previous (beta): [the 45 s video](handoff-2026-12-27-1633-beta-lane-video-45s-creators-unlock.md)
+★ START HERE (beta): the game's page is redone and the creators' unlock is live; next the Home tile, from 2026-12-30, with Alan's yes. [handoff-2026-12-28-1813-beta-lane-page-redone-creators-live.md](handoff-2026-12-28-1813-beta-lane-page-redone-creators-live.md)
+Previous (beta): [the creators' unlock ready to publish](handoff-2026-12-27-1742-beta-lane-creators-ready-to-publish.md)
 
 
 

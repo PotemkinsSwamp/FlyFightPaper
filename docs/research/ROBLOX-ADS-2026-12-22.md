@@ -120,7 +120,7 @@ The whole ad went from 2.0% to 2.6%. The new three together get 3.4%, far enough
 | My plane! | 675 | 16 | 2.4% | 2 | |
 | Ripped apart | 325 | 11 | 3.4% | | |
 
-**The throw wins clearly:** over twice the clicks of Street chase, at half the price a play. The rest were shown too little to judge. Yet on 2026-12-28 it is neither the icon nor on the game's own page.
+**The throw wins clearly:** over twice the clicks of Street chase, at half the price a play. The rest were shown too little to judge. So since 2026-12-28 it is the icon.
 
 **Can the ad run only at certain hours? No (checked 2026-12-24, Alan's question).** Roblox offers a start time, a length and an on/off switch, nothing by hour
 ([guide](https://create.roblox.com/docs/production/promotion/ads-manager)). By hand, or with a script through the [Ads API](https://create.roblox.com/docs/cloud/guides/advertising), it can be paused and resumed; nothing
