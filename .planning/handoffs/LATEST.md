@@ -20,8 +20,8 @@ Previous (marketing): [TikTok and Moments read, creators picked](handoff-2026-12
 
 [First Fold trails saved](handoff-2026-12-09-1629-trails-lane-first-fold-saved.md). Cloud version 1623 includes Dragon gold and ash, unpublished. Next check ordinary equipment with two players.
 
-★ START HERE (beta): what a new player meets after the first match is planned, nothing built; build only when Alan says so. From 2026-12-30: the Home tile, with his yes. [handoff-2026-12-29-0250-beta-lane-first-match-plan-nothing-built.md](handoff-2026-12-29-0250-beta-lane-first-match-plan-nothing-built.md)
-Previous (beta): [the page redone, creators live](handoff-2026-12-28-1813-beta-lane-page-redone-creators-live.md)
+★ START HERE (beta): what a new player meets after the first match is built, not published; next a Studio check at PC and phone size, then Alan's go. [handoff-2026-12-29-1317-beta-lane-first-match-plan-built.md](handoff-2026-12-29-1317-beta-lane-first-match-plan-built.md)
+Previous (beta): [the first-match plan, nothing built](handoff-2026-12-29-0250-beta-lane-first-match-plan-nothing-built.md)
 
 
 
