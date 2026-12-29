@@ -7,6 +7,8 @@
 - **The Paper is given first:** "before we force them to pay for a part upgrade, we can just give them the 200 paper. Be like, here's 200 paper, use it to upgrade any part."
 - **Any part, then the choice explained:** "pick between, this to get more speed or this to get more health."
 - **Then what upgrades are for:** each new look of a part takes 3 upgrades, for more powerful planes. Not the words "material change": "use something more friendly".
+- **All six free shapes to pick from,** not a chosen three: "It should just tell them pick a shape."
+- **The gun unlocked in the first match is shown after the second** (his okay to Claude's idea), so the first break isn't crowded.
 - **Menus fit the device:** where there are pages, the mouse wheel turns them on a PC and a swipe on a phone; today "you have to click the arrow button".
 - **Not yet:** "let's not build anything yet because I have something else going".
 

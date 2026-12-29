@@ -55,7 +55,7 @@ Whoever said "Keep fighting" goes straight here. The Crash Course already ends i
 - **A Classic part has no choice:** its one button is "Better", and the plane they start on is all Classic. The words fit the part ("Click to make it better"). Any shape but Classic has the choice, so the new shape is the part that glows softly while every part can be clicked.
 - Never on the screen: "condition", "material", "Stronger/Steadier" without what they add.
 - Built from what exists: the board, the one-lit-thing light, and the course's own way of pointing at the board's buttons.
-- **The new gun waits for the second break** (Claude's pick, not the adviser's): today the Point Popper from the first level-up is lit on the workbench right after the first match.
+- **The new gun waits for the second break** (Claude's idea, Alan's okay 2026-12-29): today the Point Popper from the first level-up is lit on the workbench right after the first match.
 
 ### 4. One thing at a time in the room (small, with 3)
 - In the first break everything but the lit thing and Launch is put away: invite, rewards, shop, mechanic's sign.
@@ -84,7 +84,7 @@ Count from the first version on: the gift opened, each builder step seen and tap
 
 ## Alan's calls
 **Decided (2026-12-29):** the free shape and the first upgrade, guided; 200 Paper given first; any part; scroll and swipe on every paged menu.
-**Open:** the gun waiting for the second break.
+The new gun waits for the second break (his okay). Nothing is open; it waits for his word to build.
 
 Not changed by this: nothing pops up during the first match except the lines in step 1, and the first chest stays the Paper chest (about 1 in 5 is a Rare, so it isn't always the "rare skin" the adviser got).
 
