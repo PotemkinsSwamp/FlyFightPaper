@@ -511,6 +511,7 @@ function Unlock.start(api)
 	end
 	chevron("Back", MID - 150, -1)
 	chevron("Next", MID + 150, 1)
+	require(script.Parent.PageTurn).on(card, function() return stage == "card" and #items or 1 end, step)
 	PaperUI.button(card, "Action", Assets.hangar.buttonGreen, "Put it on", MID - 268, 885, 240, 76, -1, function()
 		local item = items[index]
 		close()

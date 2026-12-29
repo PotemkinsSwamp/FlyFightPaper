@@ -90,6 +90,9 @@ function Boosts.new(playerGui, api)
 		return left > 0 and math.max(0, left - (os.clock() - heard)) or 0
 	end
 	local draw
+	local pages = 1
+	local function turn(by) turned = (turned - 1 + by) % pages + 1; Audio.opened("paper"); draw() end
+	require(script.Parent.PageTurn).on(sheet, function() return pages end, turn)
 	local function use(boost, button)
 		if pressed[boost.key] then return end
 		local at = os.clock()
@@ -102,7 +105,7 @@ function Boosts.new(playerGui, api)
 	end
 	function draw()
 		local list = Boosts.list(profile and profile.keptBoosts)
-		local pages = math.max(1, math.ceil(#list / A_PAGE))
+		pages = math.max(1, math.ceil(#list / A_PAGE))
 		turned = math.min(turned, pages)
 		local tall = #list > A_ROW and 846 or 624 -- the paper is as tall as what is on it
 		local top = (941 - tall) / 2
@@ -127,12 +130,12 @@ function Boosts.new(playerGui, api)
 		end
 		P.strip(paper, "Yours", "tan", 54, 290, 340, 350)
 		P.say(paper.Yours, "Words", "Your boosts", 18, 0, 268, 60, 38, true)
-		local turn = pages > 1
-		P.strip(paper, "Aside", "cream3", 356, 291, turn and 1160 or 1358, 349)
+		local many = pages > 1
+		P.strip(paper, "Aside", "cream3", 356, 291, many and 1160 or 1358, 349)
 		local said = me:GetAttribute("MenuMessage") or "" -- (the server's answer to a press of Use)
-		P.say(paper.Aside, "Words", said ~= "" and said or "Time only runs while you're in the game", 24, 0, turn and 780 or 978, 58, 33, true)
-		if turn then
-			local button = P.button(paper, "Turn", "cream2", 1176, 288, 1358, 352, function() turned = turned % pages + 1; Audio.opened("paper"); draw() end)
+		P.say(paper.Aside, "Words", said ~= "" and said or "Time only runs while you're in the game", 24, 0, many and 780 or 978, 58, 33, true)
+		if many then
+			local button = P.button(paper, "Turn", "cream2", 1176, 288, 1358, 352, function() turn(1) end)
 			P.say(button, "Words", "Page " .. turned .. " of " .. pages, 10, 0, 172, 64, 32, true)
 		end
 		if #list == 0 then

@@ -3,6 +3,7 @@
 local TweenService = game:GetService("TweenService")
 local Content = game:GetService("ContentProvider")
 local ScreenFit = require(script.Parent.ScreenFit)
+local PageTurn = require(script.Parent.PageTurn)
 local BoardPlate = require(game.ReplicatedFirst:WaitForChild("FlyFightPaper"):WaitForChild("BoardPlate"))
 local PaperUI = {}
 
@@ -463,6 +464,7 @@ end
 function PaperUI.onPress(target, answer, button)
 	local press = {}
 	local function callback(...)
+		if PageTurn.swiping() then return end -- (a swipe over the button turned the page)
 		(button or target):SetAttribute("Pressed", os.clock())
 		answer(...)
 	end

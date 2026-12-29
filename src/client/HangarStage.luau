@@ -19,6 +19,7 @@ local Showroom = require(script.Parent.HangarShowroom)
 local PartsBoard = require(script.Parent.HangarPartsBoard)
 local TrailPreview = require(script.Parent.HangarTrailPreview)
 local PaperUI = require(script.Parent.PaperUI)
+local PageTurn = require(script.Parent.PageTurn)
 local PlaneLooks = require(script.Parent.PlaneLooks)
 local Upgrades = require(Root.Shared.PartUpgrades)
 
@@ -68,8 +69,6 @@ function Stage.new(cover, catalog, api)
 	-- items[i] = { key, model } what hangs on hook i, pose = the plane's turn now, from = where the camera's glide began.
 	local view, parts, items, pose, from = nil, nil, {}, nil, nil
 	local marks, outlines, trail = {}, {}, nil
-	local swipe -- a finger or the mouse pressed on the board: { at, input }
-	local swiped = 0
 
 	local frame = Instance.new("Frame")
 	frame.Name, frame.BackgroundTransparency, frame.Size, frame.Visible, frame.ZIndex = "Stage", 1, UDim2.fromScale(1, 1), false, 0
@@ -443,22 +442,14 @@ function Stage.new(cover, catalog, api)
 		local clear = cover:FindFirstAncestorWhichIsA("PlayerGui").SafeArea.AbsolutePosition - cover.AbsolutePosition
 		frame.Position = UDim2.fromOffset(clear.X, clear.Y)
 		local spots = view.spots
-		-- The board takes every tap that lands on it; a swipe across it (or the wheel over it) turns its page.
-		local function swipes(button)
-			if button:GetAttribute("Swipes") then return end
-			button:SetAttribute("Swipes", true)
-			button.InputBegan:Connect(function(input) if press(input) then swipe = { at = input.Position, input = input, far = 0 } end end)
-			button.InputChanged:Connect(function(input)
-				if input.UserInputType == Enum.UserInputType.MouseWheel and os.clock() - swiped > 0.25 and parts.board.page.of > 1 then
-					swiped = os.clock()
-					api.page(input.Position.Z > 0 and -1 or 1)
-				end
-			end)
-		end
+		-- The board takes every tap that lands on it; a swipe across it turns its page, and so does the wheel anywhere on the screen.
 		local function tap(name, z, act)
-			local button = plate(name, spots[name], function() if not (swipe and swipe.far > 30) and os.clock() - swiped > 0.12 then act() end end)
+			local button = plate(name, spots[name], function() if not PageTurn.swiping() then act() end end)
 			button.ZIndex = z
-			if name == "Board" or name:find("^Card") then swipes(button) end
+			if name == "Board" and not button:GetAttribute("Swipes") then
+				button:SetAttribute("Swipes", true)
+				PageTurn.on(button, function() return shown and parts and parts.board.page.of or 1 end, function(by) api.page(by) end, cover)
+			end
 		end
 		tap("Board", 3, function() end)
 		for _, each in { "weapons", "body", "nose", "wings", "tail", "boost", "skin", "trail" } do tap("Tab_" .. each, 5, function() api.kind(each) end) end
@@ -505,9 +496,6 @@ function Stage.new(cover, catalog, api)
 	-- A drag begun on the wheel or the plane follows the pointer wherever it goes, off the piece too (Alan 2026-12-19: a
 	-- wheel grabbed by its edge stopped the moment the pointer left it).
 	UserInputService.InputChanged:Connect(function(input)
-		if swipe and (input.UserInputType == Enum.UserInputType.MouseMovement or input == swipe.input) then
-			swipe.far = math.max(swipe.far, math.abs(input.Position.X - swipe.at.X))
-		end
 		if not (held and (input.UserInputType == Enum.UserInputType.MouseMovement or input == held.input)) then return end
 		local dx, dy = (input.Position.X - held.at.X) * 0.015, (input.Position.Y - held.at.Y) * 0.015
 		held.at = input.Position
@@ -517,12 +505,6 @@ function Stage.new(cover, catalog, api)
 		else own.turn += dx; own.tip += dy; letGo = os.clock() end -- (all the way over: no stop)
 	end)
 	UserInputService.InputEnded:Connect(function(input)
-		if swipe and (input == swipe.input or input.UserInputType == Enum.UserInputType.MouseButton1) then
-			local dx, turned = input.Position.X - swipe.at.X, swipe.far > 30
-			swipe = nil
-			if turned then swiped = os.clock() end
-			if math.abs(dx) > 50 and shown and parts and parts.board.page.of > 1 then api.page(dx < 0 and 1 or -1) end
-		end
 		if held and (input == held.input or input.UserInputType == Enum.UserInputType.MouseButton1) then held = nil end
 	end)
 
@@ -624,7 +606,7 @@ function Stage.new(cover, catalog, api)
 	end
 	local function leaveParts()
 		if not parts then return end
-		parts, pose, swipe, posed, spun, letGo = nil, nil, nil, nil, 0, -math.huge
+		parts, pose, posed, spun, letGo = nil, nil, nil, 0, -math.huge
 		view.open(false)
 		dropTrail()
 		outline()

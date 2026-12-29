@@ -115,7 +115,7 @@ function P.card(parent, name, n, x0, y0, x1, y1, callback, hover)
 		local function over(on) inside, line.Visible = on, on; if hover then hover(on) end end
 		card.MouseEnter:Connect(function() over(true) end)
 		card.MouseLeave:Connect(function() over(false) end)
-		card.Activated:Connect(callback)
+		card.Activated:Connect(function(...) if not require(script.Parent.PageTurn).swiping() then callback(...) end end) -- (a swipe over it turned the page)
 		-- A button on the card (its price) does its own thing: with the pointer on it, it pops and the card's line goes.
 		card.ChildAdded:Connect(function(child)
 			if not child:IsA("GuiButton") then return end

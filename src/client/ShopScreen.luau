@@ -297,10 +297,12 @@ function ShopScreen.new(playerGui, api)
 		P.say(tile.card.Why, "Words", SHORT[check.status], 8, 0, 160, 50, 27, true)
 	end
 	local ROOM = 10
+	local pages, now = 1, {} -- how many pages, and whose
 	local function drawFriends(found)
+		now = found
 		for _, child in grid:GetChildren() do child:Destroy() end
 		table.clear(tiles)
-		local pages = math.max(1, math.ceil(#found / ROOM))
+		pages = math.max(1, math.ceil(#found / ROOM))
 		turned = math.clamp(turned, 1, pages)
 		for i = 1, math.min(ROOM, #found - (turned - 1) * ROOM) do
 			local f = found[(turned - 1) * ROOM + i]
@@ -328,6 +330,7 @@ function ShopScreen.new(playerGui, api)
 			P.say(grid, "Pages", turned .. " of " .. pages, 530, 752, 710, 818, 34)
 		end
 	end
+	require(script.Parent.PageTurn).on(grid, function() return pages end, function(by) turned += by; drawFriends(now) end)
 	-- Your Roblox friends, from Roblox (kept a minute). Studio: workspace DevGiftSelf puts you first, to test alone.
 	local function fetchFriends(done)
 		if friends and os.clock() - fetchedAt < 60 then done(friends, true); return end

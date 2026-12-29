@@ -66,6 +66,7 @@ Whoever said "Keep fighting" goes straight here. The Crash Course already ends i
 - Proposal to Alan with a before and after: what waits until the first takedown, what waits until the second match.
 
 ### 6. Pages turn the way each device does it (Alan, 2026-12-29)
+**Built 2026-12-29 (`PageTurn`), not published.** Rehearsed in the hidden PC version: wheel and mouse swipe on Customize. A finger, a controller and the other three screens are still to be tried in Studio. The old code only listened on the board itself; what stopped it for Alan was not found, so his own try decides. The page does not follow the finger yet, it turns when the finger lifts.
 "You should be able to use the scroll wheel to scroll through the pages. You should be able to swipe like people do on mobile phones." Wherever a menu has pages: mouse wheel on a PC, swipe on a phone or tablet, the stick or shoulder buttons on a controller; the arrows stay.
 - **Customize already has both in its code** (`HangarStage`, `swipes`, since 2026-12-24), and Alan still has to press the arrow. So first find out why, in Play at PC and phone size: it doesn't work, or it works only on part of the board, or nothing shows that it's possible.
 - **Have arrows only (read in the code):** the gift screen's friends (`ShopScreen`), Boosts (`BoostsScreen`), the unlock cards (`UnlockMoment`). Go through the other screens for more.
