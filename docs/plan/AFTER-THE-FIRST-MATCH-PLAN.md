@@ -24,11 +24,11 @@ From Roblox's Creator Hub, our match records (449 new people on versions 2515 an
 
 **The cause of the first two is our own change:** the [break of 2026-12-26](../decisions/2026-12-26-the-break-in-your-hangar.md) moved the gift from "opens by itself" to a button beside Launch, so it would never block Launch, and the course was left waiting behind it.
 
-**What this plan can't fix:** 229 of the 449 (51%) left during the first match, before any of it. Only steps 1 and 5 reach them.
+**What this plan can't fix:** 229 of the 449 (51%) left during the first match, before any of it. Only steps 1 and 5 reach them. That is the version live now, by day: December 27 54% of 186, December 28 48% of 246 (December 29 has only 17 people yet). On 2509 it was 51% of 859 too, so the last changes didn't move it; they did move second matches, 14% to 34% (paid testers in the old group).
 
 **Two facts that change the advice:**
 - **No plane part costs anything any more**; all 24 are free and [upgraded with Paper](PART-UPGRADES-PLAN.md). So "one cheap part" becomes: pick a shape (free), then buy its first upgrade (200 Paper).
-- **A first match doesn't always pay for it:** 67% of those who finish have 200 Paper, the first-takedown gift counted in. One small upgrade also changes no looks (three do), so the new shape has to be the part they can see.
+- **A first match doesn't always pay for it:** 67% of those who finish have 200 Paper, the first-takedown gift counted in. So it is given. One small upgrade also changes no looks (three do), so the new shape has to be the part they can see.
 
 ## The plan
 
@@ -42,15 +42,20 @@ From Roblox's Creator Hub, our match records (449 new people on versions 2515 an
 - Then the Crash Course card, with its own chest on it: **Play** or **Keep fighting**.
 - Whoever closes or launches past it gets the gift at the next break. Nothing is lost.
 
-### 3. Build your plane (the big one)
-Whoever said "Keep fighting" goes straight here. The Crash Course already ends in the same lessons (guns, one upgrade, another part), so whoever took it skips this.
+### 3. Build your plane (the big one; Alan's words, 2026-12-29: [decision](../decisions/2026-12-29-new-players-are-walked-through-an-upgrade.md))
+Whoever said "Keep fighting" goes straight here. The Crash Course already ends in the same lessons, so whoever took it skips this. It is a guided step they have to do, like most tutorials: only the next thing to press works.
 1. The room is dim, only the plane is lit, and it opens the Customize board.
-2. **Pick a shape:** three bodies that look clearly different. Tapping one folds it on your plane there and then.
-3. **Make it stronger:** one lit green button, the first upgrade, 200 Paper. The numbers go up.
-4. The plane turns once, whole and theirs, and **Launch** lights up.
-- Three taps. Launch or X leaves at any moment.
+2. **Pick a shape, free:** three bodies that look clearly different. Tapping one folds it on your plane there and then.
+3. **"Here's 200 Paper. Use it to upgrade any part!"** The Paper lands on their count. Everybody gets it, whatever they earned.
+4. **"Click any part."** Any of the four kinds, their choice.
+5. **The choice, said for that part:** "Pick one: more Speed, or more Health." Each button shows what it adds.
+6. **After the press:** the number goes up, one of the part's three boxes fills, and one line says what it is for: "Every 3 upgrades your part gets a new look and more power."
+7. The plane turns once, whole and theirs, and **Launch** lights up.
+
+- **A Classic part has no choice:** its one button is "Better", and the plane they start on is all Classic. The words fit the part ("Click to make it better"). The new shape from step 2 always has the choice, so it is the part that glows softly while every part can be clicked.
+- Never on the screen: "condition", "material", "Stronger/Steadier" without what they add.
 - Built from what exists: the board, the one-lit-thing light, and the course's own way of pointing at the board's buttons.
-- **The new gun waits for the second break** (Claude's pick), so the first break never holds four things.
+- **The new gun waits for the second break** (Claude's pick, not the adviser's): today the Point Popper from the first level-up is lit on the workbench right after the first match.
 
 ### 4. One thing at a time in the room (small, with 3)
 - In the first break everything but the lit thing and Launch is put away: invite, rewards, shop, mechanic's sign.
@@ -59,6 +64,13 @@ Whoever said "Keep fighting" goes straight here. The Crash Course already ends i
 ### 5. A calmer first flight (needs a look first)
 - Take pictures of the first 60 seconds at PC and phone size and list every piece on the screen.
 - Proposal to Alan with a before and after: what waits until the first takedown, what waits until the second match.
+
+### 6. Pages turn the way each device does it (Alan, 2026-12-29)
+"You should be able to use the scroll wheel to scroll through the pages. You should be able to swipe like people do on mobile phones." Wherever a menu has pages: mouse wheel on a PC, swipe on a phone or tablet, the stick or shoulder buttons on a controller; the arrows stay.
+- **Customize already has both in its code** (`HangarStage`, `swipes`, since 2026-12-24), and Alan still has to press the arrow. So first find out why, in Play at PC and phone size: it doesn't work, or it works only on part of the board, or nothing shows that it's possible.
+- **Have arrows only (read in the code):** the gift screen's friends (`ShopScreen`), Boosts (`BoostsScreen`), the unlock cards (`UnlockMoment`). Go through the other screens for more.
+- One shared helper for all of them. On a phone the page follows the finger and snaps, so people see that it moves.
+- Doesn't depend on the rest: it can go in either version.
 
 ## Order and how we'd know
 Two versions, about a day apart, so we can tell which one helped.
@@ -70,10 +82,9 @@ Two versions, about a day apart, so we can tell which one helped.
 
 Count from the first version on: the gift opened, each builder step seen and tapped, Launch pressed instead.
 
-## Alan's call before building
-1. **Paper for the first upgrade.** Claude's pick: the first gift also holds 200 Paper, so nobody meets a button they can't press. New Paper, so his yes. The other way: the first upgrade is free.
-2. **The gun moves to the second break.** It works well where it is, so this is the riskiest part.
-3. **Which three shapes.** Claude's pick: Swift, Courier and Cardboard Gunship: fast, floats longest, toughest. The starter's two guns should fit all three (they have at least three gun spots each).
+## Alan's calls
+**Decided (2026-12-29):** the free shape and the first upgrade, guided; 200 Paper given first; any part; scroll and swipe on every paged menu.
+**Open:** the three shapes to pick from (Claude's pick: Swift, fast; Courier, stays up longest; Cardboard Gunship, toughest; each has the Speed or Health choice), and the gun waiting for the second break.
 
 Not changed by this: nothing pops up during the first match except the lines in step 1, and the first chest stays the Paper chest (about 1 in 5 is a Rare, so it isn't always the "rare skin" the adviser got).
 
