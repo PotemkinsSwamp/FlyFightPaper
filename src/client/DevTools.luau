@@ -378,6 +378,7 @@ function DevTools.menu(initialCategory)
 				game:GetService("Debris"):AddItem(gui, 2.5)
 			end, test = true, close = true },
 			-- The Crash Course's offer card, as after a first match (CrashOffer). The course itself is on the Training board.
+			{ "Build your plane", function() workspace:SetAttribute("DevBuildPlane", os.clock()) end, close = true },
 			{ "Crash Course offer", function() workspace:SetAttribute("DevCrashOffer", os.clock()) end, close = true },
 			{ "Free chest (group)", function() workspace:SetAttribute("DevFreeChest", true) end, studio = true, close = true },
 			-- Two pretend gifts from pretend friends, shown at the main menu (only here; nothing is given).

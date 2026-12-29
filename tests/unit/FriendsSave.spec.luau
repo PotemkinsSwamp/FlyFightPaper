@@ -96,6 +96,8 @@ function Spec.run()
    assert(f:value({kind="lessonGift",lesson=lesson}).paper==1000 and f:value({kind="lessonGift",lesson=lesson}).paper==nil)
    assert(f.profile.Data.lessons[lesson]==true and f.profile.Data.paperMilli==paper+i*1000*1000)
   end
+  assert(f:apply({kind="lessonDone",lesson="build"}).status=="error") -- (Build your plane's Paper: what one first upgrade costs)
+  assert(f:value({kind="lessonGift",lesson="build"}).paper==200 and f:value({kind="lessonGift",lesson="build"}).paper==nil and f.profile.Data.lessons.build)
   for _,lesson in {"crash","tipFold","range",1} do assert(f:apply({kind="lessonGift",lesson=lesson}).status=="error") end
   assert(Schema.validate(f.profile.Data,f.catalog))
  end)

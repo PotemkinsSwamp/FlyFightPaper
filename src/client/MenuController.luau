@@ -510,6 +510,20 @@ render=function()
   if answer then Tutorial.begin("crash") end
   return true
  end
+ -- Build your plane (BuildLesson; Alan 2026-12-29: "They force you to upgrade something"): once, in one of a new player's first breaks, for
+ -- whoever didn't take the Crash Course (it ends in the same lessons). It counts as had once its Paper is given.
+ local function toBuild()
+  local p=state.profile;local lessons=p and p.lessons
+  return type(lessons)=="table" and not lessons.build and not lessons.crash and not state.built and p.statistics~=nil and p.statistics.matches>=1 and p.statistics.matches<=3
+ end
+ local function build() state.built=true;Tutorial.begin("build") end
+ function Tutorial.onBuilt(skipped)
+  if not skipped then Report.offer("build plane","done") end
+  if player:GetAttribute("SelectedClass") then action:FireServer("selectPreset",player:GetAttribute("SelectedPreset") or 1) end -- (the plane they built is the one they fly)
+  Hangar.tour.close()
+  FirstVisit.built()
+ end
+ workspace:GetAttributeChangedSignal("DevBuildPlane"):Connect(build)
  -- The same offer as a button beside Launch, after going down twice (QuickLaunch; Alan 2026-12-26). Leaving it alone is no answer:
  -- they are still asked after the match.
  Quick.course=function()
@@ -548,9 +562,15 @@ render=function()
    task.wait(0.5)
   end
  end)
+ -- (the others' next match may have begun under a card: whoever is still at the desk goes on with theirs)
+ local function sat()
+  local plane=workspace.Planes:FindFirstChild(tostring(player.UserId))
+  return plane~=nil and plane:GetAttribute("State")=="DESK" and player:GetAttribute("InMatch") and not state.overlay and not Quick.keen and not Tutorial.active
+ end
  -- In the Hangar after a match (Alan 2026-12-29: as a button beside Launch 1 in 10 found the first gift): the first chest is carried in and
- -- opens by itself, then whoever hasn't answered is asked about the course (after the second and third match too), then the new gun stands
- -- on the workbench (FirstVisit.bench). Launch pressed first: both wait for the next break.
+ -- opens by itself, then whoever hasn't answered is asked about the course (after the second and third match too), then whoever
+ -- didn't take it builds their plane (BuildLesson). The new gun stands on the workbench from the second break on (FirstVisit.bench). Launch
+ -- pressed first: all of it waits for the next break.
  Root:GetAttributeChangedSignal("HangarBreak"):Connect(function()
   if not Root:GetAttribute("HangarBreak") then return end
   task.wait(state.gift and 0.1 or 1.2)
@@ -558,10 +578,12 @@ render=function()
   if state.gift and resting() and Menu.welcome() then
    state.gift=nil
    task.wait(0.6)
-   -- (the others' next match may have begun under the chest: at the desk they are still asked)
-   local plane=workspace.Planes:FindFirstChild(tostring(player.UserId))
-   if plane and plane:GetAttribute("State")=="DESK" and player:GetAttribute("InMatch") and not state.overlay and not Quick.keen and Quick.course() then Menu.crash() end
+   if sat() and Quick.course() then Menu.crash() end
   elseif resting() and not FirstVisit.firstMatch and Quick.course() then Menu.crash() end
+  if toBuild() and not FirstVisit.firstMatch and not Quick.course() then
+   task.wait(0.4)
+   if sat() then build() elseif Quick.keen then Report.offer("build plane","launched") end
+  end
   FirstVisit.after=nil
  end)
  workspace:GetAttributeChangedSignal("DevCrashOffer"):Connect(function() task.spawn(Menu.crash,true) end)

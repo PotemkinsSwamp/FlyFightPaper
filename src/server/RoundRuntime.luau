@@ -280,6 +280,12 @@ function Runtime.new(flight,combat,bots,profiles,commerce)
     self:reward(player.UserId,"crash:"..player.UserId,{kind="crashChest"},nil,function() self:sendProfile(player) end)
     pcall(Telemetry.event,player,"LessonFinished",1,"Lesson - crash")
    end
+  elseif action=="lessonDone" and value=="build" then
+   -- Build your plane (BuildLesson): the Paper for its upgrade, once, to whoever has finished a match. It is given in the match room.
+   local profile=self.profiles:view(player)
+   if profile and profile.statistics.matches>=1 and not profile.lessons.build then
+    self:reward(player.UserId,"lesson:build:"..player.UserId,{kind="lessonGift",lesson="build"},nil,function() self:sendProfile(player) end)
+   end
   elseif action=="lessonDone" and Schema.PAID_LESSONS[value] then
    -- A lesson's end card: its tick and its Paper, once (ProfileService lessonGift). Checked like the Crash Course's.
    local p,profile=flight.pilots[player],self.profiles:view(player)

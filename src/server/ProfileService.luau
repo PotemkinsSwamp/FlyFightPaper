@@ -859,7 +859,7 @@ function Service:_effect(p,op,boostState,seed,playtimeClaim)
 		-- A lesson finished for the first time (Alan 2026-12-24): its tick on the Training board and its Paper, once each.
 		local paper=nil
 		if not p.lessons[op.lesson] then
-			paper=EconomyConfig.lesson_gift.paper
+			paper=op.lesson=="build" and EconomyConfig.lesson_gift.build_paper or EconomyConfig.lesson_gift.paper
 			local paid,why=payGiftReward(p,v,{paper=paper},op.id);if not paid then return nil,why end
 			p.lessons[op.lesson]=true
 		end

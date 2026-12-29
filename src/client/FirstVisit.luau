@@ -74,14 +74,14 @@ end
 -- you unlocked and haven't put on, whoever you are; else, for a new player, a ready-made plane they aren't flying.
 function FirstVisit.bench()
 	if stay.pretend then return stay.pretend end
-	if stay.used or isNew() or FirstVisit.firstMatch or FirstVisit.after then return nil end
+	if stay.used or isNew() or FirstVisit.firstMatch or FirstVisit.after or FirstVisit.finished() < 2 then return nil end -- (the first break is for the shape and its upgrade: BuildLesson; Alan 2026-12-29)
 	local prize = Unlock.prize()
 	if prize then
 		local id = prize.item.part.id
 		return { kind = "gun", id = id, key = id, slot = table.find(prize.loadout.weapon_mounts, id), prize = prize }
 	end
 	if not stay.plane then
-		if not owed() or profile.statistics.matches < 1 then return nil end
+		if not owed() then return nil end
 		if TRY[tried + 1] == Players.LocalPlayer:GetAttribute("SelectedClass") then tried += 1 end
 		tried += 1
 		stay.plane = TRY[tried]
@@ -96,6 +96,14 @@ function FirstVisit.taken(thing)
 	if thing.kind == "plane" and not called then endCall() end
 end
 function FirstVisit.ready() stay.ready = stay.used end
+-- Build your plane is done: the plane is the lit thing until it flies, and nothing else comes up this time.
+function FirstVisit.built() stay = { used = true, ready = true } end
+-- How many matches this save has finished; a very big number until it is known (and in Studio, unless it was brand-new this visit).
+function FirstVisit.finished()
+	local stats = profile and profile.statistics
+	if RunService:IsStudio() and not wasNew or type(stats) ~= "table" then return math.huge end
+	return stats.matches or 0
+end
 -- Studio's dev buttons: the next weapon, or the Fighter, on the workbench (Dev > Rewards).
 function FirstVisit.pretend(kind)
 	local slot = Players.LocalPlayer:GetAttribute("SelectedPreset") or 1

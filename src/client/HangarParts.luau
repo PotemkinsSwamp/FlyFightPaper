@@ -515,7 +515,8 @@ function Parts.describe(ctx)
 		clip.rows = ctx.rows(shown, state.trying and ctx.draft or state.before, state.upgradesBefore)
 	end
 	local tabs = Parts.TABS
-	if ctx.classes then tabs = { Parts.TABS[7], Parts.TABS[8] } end
+	if ctx.classes then tabs = { Parts.TABS[7], Parts.TABS[8] }
+	elseif Root:GetAttribute("TutorialOpen") and Root:GetAttribute("TutorialLesson") == "build" then tabs = { table.unpack(Parts.TABS, 2, 5) } end -- (BuildLesson: only what an upgrade goes on)
 	return {
 		board = { phone = ctx.phone, tabs = tabs, tab = tab, cards = cards, page = { n = n, of = of }, about = about, actions = actions, clip = clip },
 		hang = hang, acts = acts, draft = shown, skin = Parts.shown(ctx, "skin"), trail = tab == "trail" and Parts.shown(ctx, "trail") or nil,

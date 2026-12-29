@@ -1,6 +1,6 @@
 # After the first match: the gift, the Crash Course and building your own plane
 
-**Status, 2026-12-29: Alan said "build it". Steps 1 and 2 are built, not published; rehearsed in the hidden PC version, still to be played in Studio. The rest is next.** Before that, Alan: "let's not build anything yet because I have something else going ... take everything, look at everything, analyze everything, and then plan, and then when we have the time, we'll build things." Back to [HOME](../HOME.md).
+**Status, 2026-12-29: Alan said "build it". Steps 1, 2, 3, 4 and 6 are built, not published; rehearsed in the hidden PC version, still to be played in Studio (step 4's furniture and every phone size are unseen). Step 5 waits for Studio pictures. To publish steps 1 and 2 alone: commit `4effe370e`.** Before that, Alan: "let's not build anything yet because I have something else going ... take everything, look at everything, analyze everything, and then plan, and then when we have the time, we'll build things." Back to [HOME](../HOME.md).
 
 Two outside game makers played it (one has made successful Roblox games). Their notes, in our words:
 1. The Crash Course and the free skin sit behind the small gift button. Whoever leaves after one match never sees them. Open the gift by itself after the first report card, then offer the course.
@@ -42,7 +42,7 @@ From Roblox's Creator Hub, our match records (449 new people on versions 2515 an
 - Then the Crash Course card, with its own chest on it: **Play** or **Keep fighting**.
 - Whoever closes or launches past it gets the gift at the next break. Nothing is lost.
 
-### 3. Build your plane (the big one; Alan's words, 2026-12-29: [decision](../decisions/2026-12-29-new-players-are-walked-through-an-upgrade.md))
+### 3. Build your plane (built 2026-12-29;  Alan's words, 2026-12-29: [decision](../decisions/2026-12-29-new-players-are-walked-through-an-upgrade.md))
 Whoever said "Keep fighting" goes straight here. The Crash Course already ends in the same lessons, so whoever took it skips this. It is a guided step they have to do, like most tutorials: only the next thing to press works.
 1. The room is dim, only the plane is lit, and it opens the Customize board.
 2. **"Pick a shape!"** The board opens on Body with all six, every one free (Alan, 2026-12-29: "It should just tell them pick a shape"; no picked three). Tapping one folds it on your plane there and then; they can tap others until they like one.
@@ -57,7 +57,7 @@ Whoever said "Keep fighting" goes straight here. The Crash Course already ends i
 - Built from what exists: the board, the one-lit-thing light, and the course's own way of pointing at the board's buttons.
 - **The new gun waits for the second break** (Claude's idea, Alan's okay 2026-12-29): today the Point Popper from the first level-up is lit on the workbench right after the first match.
 
-### 4. One thing at a time in the room (small, with 3)
+### 4. One thing at a time in the room (built 2026-12-29)
 - In the first break everything but the lit thing and Launch is put away: invite, rewards, shop, mechanic's sign.
 - They come back one a break: invite and rewards second, shop third.
 

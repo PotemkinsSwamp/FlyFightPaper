@@ -64,6 +64,8 @@ function Stage.new(cover, catalog, api)
 	local letGo, parked, spun, posed = -math.huge, false, 0, nil
 	local function staying() return os.clock() - letGo < STAYS end
 	local shown, borrowed, started = false, nil, 0
+	local whirled = -math.huge -- when the plane in Customize was last turned once all the way round (self.whirl)
+	local WHIRL = 3.2 -- seconds that takes
 	local data, hide
 	-- Customize: view = the parts board (HangarPartsBoard), parts = what HangarParts says is on it (nil on the first page),
 	-- items[i] = { key, model } what hangs on hook i, pose = the plane's turn now, from = where the camera's glide began.
@@ -538,7 +540,8 @@ function Stage.new(cover, catalog, api)
 				end
 				local aimed = (ORIGIN - ORIGIN.Position) * CFrame.Angles(0, math.rad(want[1]), 0) * CFrame.Angles(math.rad(want[2]), 0, math.rad(want[3]))
 				pose = (pose or facing):Lerp(aimed, 1 - math.exp(-dt * EASE))
-				facing = CFrame.Angles(own.tip, 0, 0) * CFrame.Angles(0, own.turn, 0) * CFrame.Angles(0, spun, 0) * pose
+				local u = math.clamp((os.clock() - whirled) / WHIRL, 0, 1)
+				facing = CFrame.Angles(own.tip, 0, 0) * CFrame.Angles(0, own.turn + 2 * math.pi * u * u * (3 - 2 * u), 0) * CFrame.Angles(0, spun, 0) * pose
 				at = hover()
 			end
 			-- how far the plane reaches down from its middle, turned as it is
@@ -632,6 +635,8 @@ function Stage.new(cover, catalog, api)
 		float(new.draft, new.skin)
 		place()
 	end
+	-- The plane turns once, calmly (BuildLesson: whole, and yours).
+	function self.whirl() whirled = os.clock() end
 	-- Where the turntable's middle and the parts board's left edge are on the screen, from its left (Undo and Fly go between).
 	function self.middle()
 		local glide = from

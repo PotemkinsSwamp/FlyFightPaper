@@ -807,7 +807,7 @@ function DeskHangar.new(playerGui, api)
 	end
 	-- The hangar's cork board (today's goals; tap: Missions) and pegboard (your plane's name, Health and Lift): HangarWalls.
 	walls = require(script.Parent.HangarWalls).new(playerGui, {
-		onBench = FirstVisit.bench, bench = function() takeBench() end,
+		finished = FirstVisit.finished, onBench = FirstVisit.bench, bench = function() takeBench() end,
 		goals = function() require(script.Parent.MenuController).show("missions", true) end,
 		rewards = function() Report.offer("desk rewards", "tapped"); require(script.Parent.MenuController).show("playtime", true) end,
 		shop = function() Report.offer("shop stall", "tapped"); require(script.Parent.MenuController).show("shop", true) end,
@@ -853,12 +853,12 @@ function DeskHangar.new(playerGui, api)
 		walls.update(plane, visible)
 		if Root:GetAttribute("DeskAway") then visible = false end -- (the Crash Course's three guns have the desk to themselves)
 		Quick.sheet = sheet ~= nil
-		if visible and not cover.Visible then Report.offer("desk rewards", "seen"); Report.offer("desk invite", "seen") end
+		if visible and not cover.Visible and FirstVisit.finished() > 1 then Report.offer("desk rewards", "seen"); Report.offer("desk invite", "seen") end
 		cover.Visible = visible
 		if not visible then closeSheet(); closeInvite(); return end
 		-- Invite friends steps aside for the Pit stop sheet and the report card (its jar sat on it, 2026-12-19), and stays out of the tutorial's room.
 		-- Nor in a first match (NewPilot): nothing to do there but fly; its first desk hides the plate too.
-		local corner = not sheet and not Root:GetAttribute("TutorialRoom") and not Root:GetAttribute("WinnersMoment") and not player:GetAttribute("NewPilot") and not Root:GetAttribute("OneLitThing")
+		local corner = not sheet and not Root:GetAttribute("TutorialRoom") and not Root:GetAttribute("WinnersMoment") and not player:GetAttribute("NewPilot") and not Root:GetAttribute("OneLitThing") and FirstVisit.finished() > 1
 		anywhere.Visible, plate.Visible = Root:GetAttribute("FirstDesk") == true, not Root:GetAttribute("FirstDesk") and not Root:GetAttribute("HangarBreak") and (not Root:GetAttribute("OneLitThing") or Root:GetAttribute("OneLitThing") == "plane")
 		tag.Visible, invite.Visible = corner, corner and canInvite
 		if not (corner and canInvite) then closeInvite() end

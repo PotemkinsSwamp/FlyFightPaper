@@ -1,4 +1,4 @@
-# New players are walked through building and upgrading their plane; menu pages turn by wheel and swipe (2026-12-29, agreed; nothing built)
+# New players are walked through building and upgrading their plane; menu pages turn by wheel and swipe (2026-12-29; built the same day, not published)
 
 **Why it came up:** two outside game makers played the game; one said building your own plane is the reason to stay. Alan: "I think we need to really lean on that."
 

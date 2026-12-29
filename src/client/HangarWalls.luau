@@ -1435,7 +1435,7 @@ function HangarWalls.new(playerGui, api)
 		room.stallPane = stallPane
 		glow({ shopTap }, shop, function() return parkedIn == hangar end)
 		if mine then
-			room.show = showFeatured(folder, shop, stallAt, function() return parkedIn == hangar end, api.owns, function(name, id, across)
+			room.show = showFeatured(folder, shop, stallAt, function() return parkedIn == hangar and (not api.finished or api.finished() >= 3) end, api.owns, function(name, id, across)
 				local sheet, cell, at = require(Scripts.ChestOpening).print(id)
 				if not sheet then return nil end
 				local paper = part(folder, name, Vector3.new(across, across * cell.Y / cell.X, 0.12), stallAt, Color3.fromRGB(255, 248, 232))
@@ -1638,6 +1638,33 @@ function HangarWalls.new(playerGui, api)
 		local room = parkedIn and rooms[parkedIn]
 		return room and room.pane
 	end
+	-- One thing at a time (Alan 2026-12-29): until a save has finished two matches its hangar has no treasure chest and no mechanic's sign,
+	-- until three no shop. They are only hidden, so each is simply there at its break.
+	local LATER = { { from = 2, parts = { "^Chest", "^Bang$", "^MarkTap$", "^Sign$", "^Ticket" }, guis = { "HangarChestTap", "HangarMarkTap", "HangarMechanicSign" } },
+		{ from = 3, parts = { "^Stall", "^Shop", "^String$", "^Featured", "^DealPlane$" }, guis = { "HangarShopSign", "HangarShopCounter", "HangarShopTap", "HangarFeatured1", "HangarFeatured2", "HangarFeatured3" } } }
+	local function tidy(room)
+		room.away = room.away or {}
+		for i, group in LATER do
+			local away = api.finished ~= nil and api.finished() < group.from
+			if not away and not room.away[i] then continue end
+			room.away[i] = away
+			for _, name in group.guis do
+				for _, gui in room.guis do if gui.Name == name then gui.Enabled = not away end end
+				local gui = playerGui:FindFirstChild(name)
+				if gui and name:find("Featured") then gui.Enabled = not away end
+			end
+			for _, thing in room.folder:GetChildren() do
+				for _, name in group.parts do
+					if not thing.Name:find(name) then continue end
+					local pieces = thing:GetDescendants()
+					table.insert(pieces, thing)
+					for _, d in pieces do
+						if (d:IsA("BasePart") or d:IsA("Decal") or d:IsA("Texture")) and d.LocalTransparencyModifier ~= (away and 1 or 0) then d.LocalTransparencyModifier = away and 1 or 0 end
+					end
+				end
+			end
+		end
+	end
 	-- The clear pane over the shop's stall there (a wide plane's launch area stops short of it).
 	function self.stall()
 		local room = parkedIn and rooms[parkedIn]
@@ -1699,6 +1726,7 @@ function HangarWalls.new(playerGui, api)
 					end
 					if mine then
 						waitingMarks(room, visible)
+						tidy(room)
 						room.bench.show(visible and parkedIn == hangar and api.onBench() or nil)
 						local on = room.bench.thing() ~= nil
 						room.benchPane.CanQuery = on

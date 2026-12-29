@@ -989,7 +989,7 @@ function Hangar.new(playerGui, api)
 	-- The Hangar Tour (TutorialLessons) watches what the player does here (page, tab, picked build, spot, draft) and
 	-- can turn back to the binder or close it. ponytail: there is one Hangar screen, so a module field is enough.
 	-- api and fly: the board's own taps, and its Fly (the Crash Course's hangar walk presses them: CrashCourse).
-	Hangar.tour = { api = taps, fly = function() save(true) end, state = state, render = function() render() end, close = function() api.flown() end,
+	Hangar.tour = { api = taps, fly = function() save(true) end, state = state, render = function() render() end, close = function() api.flown() end, whirl = function() stage.whirl() end,
 		-- The Range's plane wears the lesson's upgrades too, on this screen.
 		wear = function(plane)
 			if not state.practice or not state.draft then return end

@@ -33,6 +33,7 @@ do
 end
 local HINT_SECONDS=10
 local HOLD_SKIP_SECONDS=1.5
+local STUCK_SECONDS=25 -- Build your plane has to be done (Alan 2026-12-29); this long on one step and Skip shows, so nobody is ever stuck in it
 local HOOP_RADIUS=30
 local HOOP_PIECES=24
 local WRONG_WAY_DEGREES=75 -- the turn arrow shows when the way to go is more than this far off the plane's nose
@@ -73,7 +74,7 @@ function Tutorial.begin(lesson,keep)
  if Tutorial.active and Tutorial.close then Tutorial.close() end -- switching lessons: the old one's targets, Pal and slow motion go first
  Tutorial.lessonKey=Lessons[lesson] and lesson or "flight";Tutorial.lesson=Lessons[Tutorial.lessonKey];Tutorial.index=0;Tutorial.active=true;Tutorial.askedAt=os.clock()
  Root:SetAttribute("TutorialLesson",Tutorial.lessonKey);Root:SetAttribute("TutorialOpen",true) -- lesson first: its song is picked when TutorialOpen changes
- if not keep then Root.RoundAction:FireServer("practice",Tutorial.lessonKey) end
+ if not keep and not Tutorial.lesson.here then Root.RoundAction:FireServer("practice",Tutorial.lessonKey) end -- (here: BuildLesson, at your own desk)
 end
 
 function Tutorial.start(getPlane)
@@ -730,14 +731,14 @@ function Tutorial.start(getPlane)
   Tutorial.index=index;require(script.Parent.Report).lesson(Tutorial.lesson.reportAs or Tutorial.lessonKey,index+(Tutorial.lesson.before or 0));ctx.data={};table.clear(clicked);stepStarted=os.clock();doneAt=nil;tick.Visible=false;Tutorial.gotIt=false;Tutorial.skipStep=false
   clearCourse();star.Parent=nil;crashes=0;reading="waiting";Root:SetAttribute("LessonMechanic",nil)
   if Tutorial.lesson.screen or Tutorial.lesson.live then reading=nil end -- (live: the Crash Course never holds the world still) -- a menu lesson has nothing in the air to hold still
-  if index==1 then airRoutes() end -- plan the room's air routes once, while the plane still sits on the desk
+  if index==1 and not Tutorial.lesson.here then airRoutes() end -- plan the room's air routes once, while the plane still sits on the desk
   local step=Tutorial.lesson.steps[index]
   lost={};boltNow=nil
   if step and step.enter then step.enter(ctx) end
  end
  local function close()
   leaveStep();arrowTo=nil;drawWalker();Tutorial.active=false;Root:SetAttribute("TutorialOpen",false);clearCourse();note.Visible=false;star.Parent=nil;reading=nil;Root:SetAttribute("LessonMechanic",nil)
-  ctx.lesson({freeze=false,slow=false,drill=false,pal=false})
+  if not Tutorial.lesson.here then ctx.lesson({freeze=false,slow=false,drill=false,pal=false}) end
  end
  Tutorial.close=close
  -- Menu > Leave during a lesson: end it with no end card and back to the menu. (Only withdrawing the plane used to
@@ -745,7 +746,9 @@ function Tutorial.start(getPlane)
  function Tutorial.quit()
   if not Tutorial.active then return false end
   require(script.Parent.Report).lessonQuit("menu")
-  close();Root.RoundAction:FireServer("practiceDone","menu");return true
+  close()
+  if Tutorial.lesson.here then return false end -- (it runs in a match: leaving that is the menu's own)
+  Root.RoundAction:FireServer("practiceDone","menu");return true
  end
  local function finish(skipped)
   local lesson=Tutorial.lesson
@@ -764,6 +767,11 @@ function Tutorial.start(getPlane)
   end
   close()
   Audio.play("finish")
+  if lesson.here then -- (no card: back at the desk)
+   if skipped then require(script.Parent.Report).lessonQuit("skipped") else require(script.Parent.Report).lesson(nil) end
+   if Tutorial.onBuilt then Tutorial.onBuilt(skipped) end
+   return
+  end
   if skipped then require(script.Parent.Report).lessonQuit("skipped") else require(script.Parent.Report).lesson(nil) end -- (telemetry: where lessons are given up)
   local paid=not skipped and PAID[Tutorial.lessonKey] and not Tutorial.lessons[Tutorial.lessonKey]
   if not skipped then Tutorial.lessons[Tutorial.lessonKey]=true;Root.RoundAction:FireServer("lessonDone",Tutorial.lessonKey) end -- its tick on the Training board
@@ -843,6 +851,7 @@ function Tutorial.start(getPlane)
   for _,spot in NOTE_SPOTS do
    local x=spot[1]==.5 and view.X/2 or spot[1]==1 and view.X-side-w/2 or side+w/2
    local y=spot[2]==0 and m or view.Y-m-h
+   if Tutorial.lesson.here and spot[1]==.5 and spot[2]==0 and not PaperUI.isPhone() then x,y=view.X*.345,view.Y*.15 end -- (under the Paper count, which goes down: BuildLesson)
    if x+w/2<low.X-pad or x-w/2>high.X+pad or y+h<low.Y-pad or y>high.Y+pad then note.Position=UDim2.fromOffset(x,y);return end
   end
   note.Position=noteTop()
@@ -858,12 +867,14 @@ function Tutorial.start(getPlane)
   -- Moving to the tutorial room (live): the lesson waits for the new room (Alan 2026-10-28: "Tap LAUNCH" showed on
   -- the menu for the 3 s the save took).
   if not Tutorial.active or overlay or player:GetAttribute("Routing") then hand.hide();Touch.shown.lesson=nil;note.Visible=false;barFrame.Visible=false;targetRing.Visible=false;walker.Visible=false;drawMarker();drawSpot(nil,nil,nil,false,nil,dt);return end
+  local here=Tutorial.lesson.here
+  if here and (Root:GetAttribute("WinnersMoment") or not player:GetAttribute("InMatch")) then require(script.Parent.Report).lessonQuit("menu");close();return end
   if Tutorial.index==0 then startStep(1) end
   local plane=getPlane()
   if not plane or not plane.Parent or not plane:GetAttribute("Practice") then plane=nil end
   ctx.plane=plane;ctx.body=plane and plane:FindFirstChild("Root");ctx.state=plane and plane:GetAttribute("State");ctx.dt=dt
   -- The server refuses practice until the classroom and the save have loaded: keep asking.
-  if not plane and os.clock()-Tutorial.askedAt>(Tutorial.arriving and 1 or 4) then Tutorial.askedAt=os.clock();Root.RoundAction:FireServer("practice",Tutorial.lessonKey) end
+  if not plane and not here and os.clock()-Tutorial.askedAt>(Tutorial.arriving and 1 or 4) then Tutorial.askedAt=os.clock();Root.RoundAction:FireServer("practice",Tutorial.lessonKey) end
   local step=Tutorial.lesson.steps[Tutorial.index]
   if not step then finish(false);return end
   -- The Range is a room, not a lesson (Alan 2026-10-19): no note, no read pause, no skipping (K sent you to a match);
@@ -901,7 +912,7 @@ function Tutorial.start(getPlane)
    if not step.gotIt then Tutorial.gotIt=false end
   end
   ctx.reading=reading==true
-  local result=plane and step.update(ctx) or false
+  local result=(plane or here) and step.update(ctx) or false
   if reading then result=step.count and 0 or false end -- nothing counts while frozen
   local count=step.count
   -- A lesson can need things set up first (the Hangar Tour: the plane on the Range stage, the Hangar open): until
@@ -925,8 +936,9 @@ function Tutorial.start(getPlane)
   if waiting then text.Text=Tutorial.lesson.waitText or "One moment..." end
   key.Text=step.key=="Shift" and not Touch.active() and Options.keyName("boost") or step.key or "";key.Visible=step.key~=nil and not (step.pcKey and Touch.active()) -- pcKey: a key a phone has no button for
   gotIt.Visible=step.gotIt==true and not waiting or reading==true
-  skip.Visible=not (gotIt.Visible and Tutorial.lesson.live) -- (the Crash Course's small note has room for one button; its Skip lay over Got it)
-  gotIt.Label.Text=(reading==true and not step.gotIt and "Go" or "Got it")..(PaperUI.isPhone() and "" or "  ["..Options.keyName("gotIt").."]") -- (phones have no keys)
+  if here and os.clock()-stepStarted<STUCK_SECONDS then holdK,Tutorial.skipStep=nil,false end
+  skip.Visible=not (gotIt.Visible and Tutorial.lesson.live) and not (here and os.clock()-stepStarted<STUCK_SECONDS) -- (the Crash Course's small note has room for one button; its Skip lay over Got it)
+  gotIt.Label.Text=(reading==true and not step.gotIt and "Go" or step.button or "Got it")..((PaperUI.isPhone() or step.button) and "" or "  ["..Options.keyName("gotIt").."]") -- (phones have no keys)
   local left=reading==true and math.clamp(1-(os.clock()-readingAt)/readFor,0,1) or 0
   readBar.Visible=left>0;readBar.Size=UDim2.new(left,-16*left,0,6)
   local stuck=os.clock()-stepStarted>HINT_SECONDS and not doneAt and not reading
@@ -952,7 +964,7 @@ function Tutorial.start(getPlane)
   if spotNames then
    local targetLow,targetHigh=low,high
    low,high=box(spotNames);spotLow,spotHigh=low,high
-   drawSpot(low,high,not softSpot and (ctx.state=="FLYING" and not menu and WORLD_DIM or GUI_DIM) or nil,roundButton(spotNames),softSpot and softTag or nil,dt,softSpot)
+   drawSpot(low,high,not softSpot and (ctx.state=="FLYING" and not menu and WORLD_DIM or Tutorial.lesson.dim or GUI_DIM) or nil,roundButton(spotNames),softSpot and softTag or nil,dt,softSpot)
    if targetLow then
     local grow=6+(math.sin(os.clock()*5)+1)*4
     targetRing.Position=UDim2.fromOffset(targetLow.X-grow,targetLow.Y-grow);targetRing.Size=UDim2.fromOffset(targetHigh.X-targetLow.X+grow*2,targetHigh.Y-targetLow.Y+grow*2)
@@ -987,6 +999,7 @@ function Tutorial.start(getPlane)
    local what=wanted and Tutorial.lesson.live and not Touch.active() and ({StickBase="steer",Fire="shoot",LeftStrip="shoot",RightStrip="second",Brake="brake",BoostStrip="bolt"})[pulseName] or nil
    showHow(what,what=="brake" and Options.keyName("brake") or what=="bolt" and Options.keyName("boost") or nil)
   end
+  if menu and here and doneAt then block(true) end -- (between two steps too: only the lit thing works)
   if menu and not doneAt and not waiting then
    if step.gotIt and not (step.reach and spotLow) then block(true) elseif spotLow then block(true,spotLow,spotHigh) end -- a lost button: nothing blocked, never stuck
   end
