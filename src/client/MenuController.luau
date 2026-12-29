@@ -475,6 +475,9 @@ render=function()
    end
   end)
  end
+ local Quick=require(script.Parent.QuickLaunch)
+ -- At their desk in the break with nothing open and no Launch pressed: something may come up now.
+ local function resting() return Root:GetAttribute("HangarBreak") and not state.overlay and not Quick.keen end
  -- The welcome chest (WelcomeChest; PROGRESS-EVERY-DAY-PLAN item 1): at the end of a new player's first match, after the podium and
  -- the report card (from 2026-12-23 to 24 it came at the first takedown; Alan 2026-12-24: nothing pops up in the first match). The
  -- server gives it (ProfileService welcomeChest); the calendar then counts day 1 from the next visit. Yields until it's over; false
@@ -485,10 +488,11 @@ render=function()
   if (flying or flown) and not always then return false end
   local deadline=os.clock()+(always and 3.5 or 8) -- (the profile comes every 3 s)
   while not ready() and os.clock()<deadline do task.wait(0.5) end
-  if not ready() and not always then return false end
+  if not always and (not ready() or not resting()) then return false end
   state.giftAsked,flying,flown=giftDay(),true,true
+  Report.offer("first gift","seen")
   WelcomeChest.play({hold=function(on) Overlay.set("chest",on) end,
-   open=function() local wallet=state.profile and state.profile.chests;if wallet then action:FireServer("openChest",{chest="paper",opened=wallet.opened,source="earned"}) end end})
+   open=function() Report.offer("first gift","tapped");local wallet=state.profile and state.profile.chests;if wallet then action:FireServer("openChest",{chest="paper",opened=wallet.opened,source="earned"}) end end})
   flying=false
   return true
  end
@@ -508,7 +512,6 @@ render=function()
  end
  -- The same offer as a button beside Launch, after going down twice (QuickLaunch; Alan 2026-12-26). Leaving it alone is no answer:
  -- they are still asked after the match.
- local Quick=require(script.Parent.QuickLaunch)
  Quick.course=function()
   local p=state.profile
   local lessons=p and p.lessons
@@ -545,13 +548,21 @@ render=function()
    task.wait(0.5)
   end
  end)
- -- In the Hangar after a match it asks whoever hasn't answered (Alan 2026-12-26: "we'll keep it after the end of the match"): after the
- -- first match once the gift is put away (below), after the second and third at once.
+ -- In the Hangar after a match (Alan 2026-12-29: as a button beside Launch 1 in 10 found the first gift): the first chest is carried in and
+ -- opens by itself, then whoever hasn't answered is asked about the course (after the second and third match too), then the new gun stands
+ -- on the workbench (FirstVisit.bench). Launch pressed first: both wait for the next break.
  Root:GetAttributeChangedSignal("HangarBreak"):Connect(function()
   if not Root:GetAttribute("HangarBreak") then return end
-  task.wait(1.2)
+  task.wait(state.gift and 0.1 or 1.2)
   while Root:GetAttribute("HangarBreak") and state.overlay do task.wait(0.3) end
-  if Root:GetAttribute("HangarBreak") and not FirstVisit.firstMatch and not FirstVisit.after and Quick.course() then Menu.crash() end
+  if state.gift and resting() and Menu.welcome() then
+   state.gift=nil
+   task.wait(0.6)
+   -- (the others' next match may have begun under the chest: at the desk they are still asked)
+   local plane=workspace.Planes:FindFirstChild(tostring(player.UserId))
+   if plane and plane:GetAttribute("State")=="DESK" and player:GetAttribute("InMatch") and not state.overlay and not Quick.keen and Quick.course() then Menu.crash() end
+  elseif resting() and not FirstVisit.firstMatch and Quick.course() then Menu.crash() end
+  FirstVisit.after=nil
  end)
  workspace:GetAttributeChangedSignal("DevCrashOffer"):Connect(function() task.spawn(Menu.crash,true) end)
  workspace:GetAttributeChangedSignal("DevBetaWelcome"):Connect(function() if workspace:GetAttribute("DevBetaWelcome") then BetaWelcome.show(gui.Parent,state.profile,render) end end)
@@ -560,21 +571,12 @@ render=function()
  if game:GetService("RunService"):IsStudio() then
   workspace:GetAttributeChangedSignal("DevWelcomeChest"):Connect(function() if workspace:GetAttribute("DevWelcomeChest") then task.spawn(Menu.welcome,true) end end)
  end
- -- The first match's report card is up. Its chest waits beside Launch in the Hangar (Alan 2026-12-26: "the welcome chest and a first unlocked
- -- weapon wait in the Hangar, after the report card, and never block Launch"), then the new gun stands on the workbench (FirstVisit.bench).
+ -- The first match's report card is up: its chest comes in the Hangar behind it (above).
  Root:GetAttributeChangedSignal("CardRead"):Connect(function()
   if not FirstVisit.firstMatch or not Root:GetAttribute("CardRead") then return end
   FirstVisit.firstMatch,FirstVisit.after=nil,true
   state.giftAsked,state.gift=giftDay(),true -- (the calendar waits for the next visit)
-  task.spawn(function()
-   while Root:GetAttribute("WinnersMoment") do task.wait(0.2) end
-   while Root:GetAttribute("HangarBreak") and (state.gift or flying or state.overlay) do task.wait(0.2) end
-   if Root:GetAttribute("HangarBreak") then task.wait(0.6);Menu.crash() end -- (then the gun on the workbench)
-   FirstVisit.after=nil
-  end)
  end)
- Quick.gift=function() return state.gift==true and ready() end
- Quick.openGift=function() state.gift=nil;task.spawn(Menu.welcome) end
  -- Roblox's notification box (Alan 2026-12-07, docs/decisions/2026-12-07-reminders-box-timing-and-free-chest.md): when
  -- the player is enjoying the game: after a match's report card, 3+ finished matches and this one in the top 3 (the
  -- server's GoodMatch), or the 5th anyway; no reward (Roblox never says yes or no). Once a visit; Roblox itself shows it

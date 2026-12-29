@@ -1,6 +1,6 @@
 # After the first match: the gift, the Crash Course and building your own plane
 
-**Status: a plan, 2026-12-29. Nothing built.** Alan: "let's not build anything yet because I have something else going ... take everything, look at everything, analyze everything, and then plan, and then when we have the time, we'll build things." Back to [HOME](../HOME.md).
+**Status, 2026-12-29: Alan said "build it". Steps 1 and 2 are built, not published; rehearsed in the hidden PC version, still to be played in Studio. The rest is next.** Before that, Alan: "let's not build anything yet because I have something else going ... take everything, look at everything, analyze everything, and then plan, and then when we have the time, we'll build things." Back to [HOME](../HOME.md).
 
 Two outside game makers played it (one has made successful Roblox games). Their notes, in our words:
 1. The Crash Course and the free skin sit behind the small gift button. Whoever leaves after one match never sees them. Open the gift by itself after the first report card, then offer the course.
@@ -84,7 +84,7 @@ Count from the first version on: the gift opened, each builder step seen and tap
 
 ## Alan's calls
 **Decided (2026-12-29):** the free shape and the first upgrade, guided; 200 Paper given first; any part; scroll and swipe on every paged menu.
-The new gun waits for the second break (his okay). Nothing is open; it waits for his word to build.
+The new gun waits for the second break (his okay). Nothing is open.
 
 Not changed by this: nothing pops up during the first match except the lines in step 1, and the first chest stays the Paper chest (about 1 in 5 is a Rare, so it isn't always the "rare skin" the adviser got).
 

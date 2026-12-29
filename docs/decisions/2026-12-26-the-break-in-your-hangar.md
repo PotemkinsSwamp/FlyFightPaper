@@ -19,7 +19,7 @@
 - Splatoon 3, Overwatch, Rocket League and Fortnite let people use the real controls while they wait. No proof was found that it stops anybody quitting: watch how many go on to a second match, before and after.
 
 ## Still open
-- **Settled (Alan, 2026-12-26, "we'll go with your pick"):** the welcome chest and a first unlocked weapon wait in the Hangar, after the report card, and never block Launch.
+- **Settled (Alan, 2026-12-26, "we'll go with your pick"):** the welcome chest and a first unlocked weapon wait in the Hangar, after the report card, and never block Launch. **Replaced 2026-12-29 for the chest:** it opens by itself, because 1 in 10 found the button ([plan](../plan/AFTER-THE-FIRST-MATCH-PLAN.md)).
 - **How the next mode is picked without a vote:** the modes take turns (Claude's pick; for him to change).
 
 It brings part of [Update 1's ruling](2026-12-15-players-interact-and-the-break.md) forward and changes [rounds never stop](2026-10-17-rounds-never-stop.md). On the [roadmap](../plan/BETA-ROADMAP.md) as rows 37 and 38. Back to [decisions](README.md)

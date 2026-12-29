@@ -182,6 +182,9 @@ function HUD.start(getPlane, action)
 	local shooterArrow, quietArrow = makeArrow("ShooterArrow"), makeArrow("NearestArrow")
 	quietArrow.ImageTransparency = 0.4
 	local seenAt, nearestFoe = 0, nil -- when an enemy was last on screen; the one the quiet arrow is on
+	-- A first match before its first takedown (FlightState.firstFight, set by MatchTips; Alan 2026-12-29: it "took like 50 seconds to
+	-- show up"): the same arrow, bold, from the first moment no enemy is in plain sight: not behind a wall, and within PLAIN studs.
+	local PLAIN, FIRST_FOR = 800, 0.3
 	local zoneMoveArrow, lastZone, zoneMovedUntil = makeArrow("ZoneMoveArrow"), nil, 0
 	local LOST_FOR = 6
 	local DuctRules = require(Root.Shared.DuctRules)
@@ -680,6 +683,7 @@ local PaperUI = require(script.Parent.PaperUI)
 		for _, m in foes do
 			if m.ahead and seen(m.root) then
 				shown += 1
+				if body and (m.root.Position - body.Position).Magnitude < PLAIN then FlightState.plainAt = now end
 				local marker = markerFor(shown)
 				marker.Position, marker.Visible = UDim2.fromOffset(m.point.X, m.point.Y - 14), true
 				local mark = markOf(m.model)
@@ -688,6 +692,7 @@ local PaperUI = require(script.Parent.PaperUI)
 			end
 		end
 		if shown > 0 or not flying then seenAt, nearestFoe = now, nil end
+		if not flying then FlightState.plainAt = now end
 		for index = shown + 1, #markers do markers[index].Visible = false end
 		-- Off-screen arrows, red: whoever is locking on to you, and whoever is shooting you.
 		local shotFrom, near, nearGap = nil, nil, math.huge
@@ -744,10 +749,16 @@ local PaperUI = require(script.Parent.PaperUI)
 			shooterArrow.UIScale.Scale *= 1.6
 		end
 		nearestFoe = near
-		quietArrow.Visible = flying and near ~= nil and now - seenAt > ALONE_FOR and not shotFrom and #behind == 0 and not ductSince and not FlightState.aimPoint
+		local bold = FlightState.firstFight == true
+		quietArrow.Visible = flying and near ~= nil and (bold and now - (FlightState.plainAt or 0) > FIRST_FOR or now - seenAt > ALONE_FOR) and not FlightState.tipArrow and not shotFrom and #behind == 0 and not ductSince and not FlightState.aimPoint
 		if quietArrow.Visible then
 			pointAt(quietArrow, near.Position, Color3.fromRGB(255, 150, 90))
-			quietArrow.UIScale.Scale *= 0.8
+			quietArrow.UIScale.Scale *= bold and 1.4 or 0.8
+			quietArrow.ImageTransparency = bold and 0 or 0.4
+			local m = motion[near]
+			if bold and m.ahead then -- (far off or behind a wall, but in the view: the arrow stands over it)
+				quietArrow.Position, quietArrow.Rotation = UDim2.fromOffset(m.point.X, m.point.Y - 60 * quietArrow.UIScale.Scale), 90
+			end
 		end
 		-- Airspace Control: a yellow arrow to the zone while it is off screen (to the next spot once it is about to move).
 		local zoneState = Zone.state

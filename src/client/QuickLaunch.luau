@@ -2,8 +2,8 @@
 -- About a second after your plane goes down, folded or crashed, two buttons stand at the bottom middle: Launch (Space) puts
 -- the same plane back in the air at once, Hangar brings your desk. Nothing pressed: the desk, as ever (4 s, 10 s on the
 -- fold cam). In the second and third match Hangar wears a "More planes" tag (one stands on the workbench there: FirstVisit.bench).
--- And the break between two matches (Alan 2026-12-26): at your desk, one big Launch says "ready" for the next one. Your first chest
--- stands beside it, never in its way. Pressed with others still getting ready, it says how many it waits for.
+-- And the break between two matches (Alan 2026-12-26): at your desk, one big Launch says "ready" for the next one.
+-- Pressed with others still getting ready, it says how many it waits for.
 -- The server says when (`LaunchFrom` on the plane: FlightService) and does both. The fold cam keeps its name line and its
 -- small buttons clear of them (`Quick.size`).
 local Players = game:GetService("Players")
@@ -40,9 +40,7 @@ Quick.course = function() return false end
 Quick.startCourse = function() end
 local downs = 0
 local function offered() return downs >= DOWNS and not Root:GetAttribute("HangarBreak") and Quick.course() end
--- The first match's chest waits here (MenuController), and the desk's open Pit stop sheet has the screen (DeskHangar).
-Quick.gift = function() return false end
-Quick.openGift = function() end
+-- The desk's open Pit stop sheet has the screen (DeskHangar).
 Quick.sheet = false
 
 Quick.watching = function() return false end -- the fold cam sets it: somebody beat you, and you watch them
@@ -100,7 +98,6 @@ function Quick.start(getPlane, fly) -- `fly`: throw the plane from the desk
 	local function press(name)
 		if not since or os.clock() - since < DEAF then return end
 		if name == "launch" then Quick.launch(); return end
-		if name == "gift" then Quick.openGift(); return end
 		pressed, asked = getPlane(), os.clock()
 		since, gui.Enabled = nil, false
 		if name == "course" then Audio.opened("paper"); Quick.startCourse(); return end
@@ -123,7 +120,7 @@ function Quick.start(getPlane, fly) -- `fly`: throw the plane from the desk
 		words.Size, words.TextXAlignment, words.TextColor3, words.ZIndex = UDim2.fromScale(1, 1), Enum.TextXAlignment.Center, Color3.new(1, 1, 1), 3
 		PaperUI.fitWords(words, w * 0.8)
 	end
-	local drawn, taking, present, pointer
+	local drawn, taking, pointer
 	-- Until a first match is behind them (and at the break after it) the hand taps Launch: with the words covered nobody knew it was the
 	-- thing to press, and most who leave do it here (docs/decisions/2026-12-26-learnable-with-the-words-covered.md, the test).
 	local function point(launch, size)
@@ -135,12 +132,11 @@ function Quick.start(getPlane, fly) -- `fly`: throw the plane from the desk
 			hand.show("tap", Vector2.new(size.X * 0.8, size.Y * 0.42), size.Y * 1.25)
 		end
 	end
-	-- The break's row: Launch in the middle of the screen, a third bigger; on its left the first chest (on its right the
-	-- desk has Invite friends).
-	local function drawBreak(s, phone, keys, gift)
+	-- The break's row: Launch in the middle of the screen, a third bigger (on its right the desk has Invite friends).
+	local function drawBreak(s, phone, keys)
 		local size, side = s.launch * (phone and 1.15 or 1.35), s.course
 		row.Size = UDim2.fromOffset(size.X + 2 * (side.X + GAP), size.Y)
-		local x, y = side.X + GAP, (size.Y - side.Y) / 2
+		local x = side.X + GAP
 		local ready = Quick.keen == true
 		local text = not ready and "Launch" or waiting > 0 and "Waiting for " .. waiting .. (waiting == 1 and " pilot" or " pilots") or "Here we go!"
 		local launch = PaperUI.button(row, "Launch", ready and Assets.mainmenu.strip.green or Assets.mainmenu.strip.yellow, text, x, 0, size.X, size.Y, -1, function() press("launch") end, math.round(size.Y * (ready and 0.38 or 0.6)))
@@ -151,25 +147,16 @@ function Quick.start(getPlane, fly) -- `fly`: throw the plane from the desk
 			taking.ZIndex = 4
 			point(launch, size)
 		end
-		if gift then
-			local button = PaperUI.button(row, "Gift", Assets.mainmenu.strip.blue, "Your gift", 0, y, side.X, side.Y, 1, function() press("gift") end, math.round(side.Y * 0.5))
-			button:FindFirstChildWhichIsA("TextLabel", true).Position += UDim2.fromOffset(side.Y * 0.5, 0)
-			local chest = PaperUI.image(button, "Chest", "", side.Y * 0.1, -side.Y * 0.35, side.Y * 1.35, side.Y * 1.35, -6)
-			require(script.Parent.ChestArtwork).picture(chest, { id = "paper" })
-			chest.ZIndex = 4
-			present = Instance.new("UIScale")
-			present.Parent = button
-		end
 	end
 	local function draw()
 		local phone, keys = PaperUI.isPhone(), Input.PreferredInput == Enum.PreferredInput.KeyboardAndMouse
-		local rest, gift = Root:GetAttribute("HangarBreak") == true, Quick.gift()
-		local key = table.concat({ tostring(phone), tostring(keys), tostring(matches), tostring(offered()), tostring(rest), tostring(gift), tostring(Quick.keen), tostring(waiting) }, " ")
+		local rest = Root:GetAttribute("HangarBreak") == true
+		local key = table.concat({ tostring(phone), tostring(keys), tostring(matches), tostring(offered()), tostring(rest), tostring(Quick.keen), tostring(waiting) }, " ")
 		if key == drawn then return end
-		drawn, taking, present, pointer = key, nil, nil, nil
+		drawn, taking, pointer = key, nil, nil
 		for _, child in row:GetChildren() do if child:IsA("GuiObject") then child:Destroy() end end
 		local s = SIZES[phone and "phone" or "pc"]
-		if rest then drawBreak(s, phone, keys, gift); return end
+		if rest then drawBreak(s, phone, keys); return end
 		local w, h = Quick.size()
 		row.Size = UDim2.fromOffset(w, h)
 		local from = offered() and s.course.X + GAP or 0
@@ -210,7 +197,6 @@ function Quick.start(getPlane, fly) -- `fly`: throw the plane from the desk
 		local u = math.clamp((os.clock() - since) / POP, 0, 1) - 1
 		local grow = math.max(0.01, 1 + 2.7 * u * u * u + 1.7 * u * u)
 		pop.Scale = Quick.scale() * grow
-		if present then present.Scale = 1 + 0.06 * math.max(0, math.sin((os.clock() - since) * 5)) end
 		if pointer then pointer() end
 		if taking then -- rolls, lifts off to the upper right, and is back at the start
 			local size, v = taking.Size.X.Offset, (os.clock() - since) % FLIGHT / FLIGHT

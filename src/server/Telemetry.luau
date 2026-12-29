@@ -151,6 +151,7 @@ local MEET = { ["pilot card"] = { seen = true }, bounty = { seen = true }, chall
 -- hangar's treasure chest, toy mechanic and shop stall (DeskHangar).
 local DESK = { ["desk rewards"] = { seen = true, tapped = true }, ["desk invite"] = { seen = true, tapped = true, how = true, invited = true }, mechanic = { tapped = true },
 	["unlock card"] = { seen = true, tapped = true }, ["bench gun"] = { seen = true, tapped = true }, ["bench plane"] = { seen = true, tapped = true }, -- (the first match's unlock, and what stands on the workbench)
+	["first gift"] = { seen = true, tapped = true }, -- (the first match's chest: carried in, opened)
 	["crash course"] = { seen = true, tapped = true, no = true }, -- (its offer: shown, Play, Keep fighting)
 	["shop stall"] = { tapped = true }, ["escape shop"] = { tapped = true } } -- (the shop's two doors in a match: the stall in the hangar, the escape menu)
 local MISSIONS = { ["claim all"] = { seen = true, tapped = true } } -- the Missions screen's Claim all button: shown (once an opening), pressed

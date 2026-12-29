@@ -35,8 +35,10 @@ local TEAM_NAMES = { ["team:1"] = "Red", ["team:2"] = "Blue" }
 local HINT_SECONDS, ENEMY_WAIT = 8, 10
 -- A first match before its first takedown (Alan 2026-12-23: one short line at a time): only the tips marked `basic`. How
 -- to steer, gone after STEER_SEEN s on screen with STEER_DONE s of steering; then how to shoot, gone after SHOOT_DONE s of
--- shooting; then, with no enemy on screen for BASIC_ENEMY s, the way to one.
-local STEER_SEEN, STEER_DONE, SHOOT_DONE, BASIC_ENEMY = 2.5, 1, 1, 4
+-- shooting; then, with no enemy in plain sight for BASIC_ENEMY s, the way to one (the bare arrow is there from the start: FlightHUD).
+-- Lift once, early (Alan 2026-12-29): at LIFT_SHOW of the bar with nobody about, at LIFT_LATE anyway.
+local STEER_SEEN, STEER_DONE, SHOOT_DONE, BASIC_ENEMY = 2.5, 1, 1, 1.5
+local LIFT_SHOW, LIFT_LATE = 0.75, 0.5
 local SECOND_WAIT = 5
 -- Tips for a player who seems lost at the desk (Alan 2026-12-18, docs/decisions/2026-12-18-hangar-you-can-look-around.md):
 -- shown in a save's first EARLY_MATCHES matches only, each once a match, never saved (`early`). Numbers to tune:
@@ -82,6 +84,10 @@ local TIPS = {
 	-- (again every GAP_SECONDS until the first second of shooting)
 	{ key = "shoot", early = 1, basic = true, now = true, point = "fire", hand = "hold", picture = "shoot", text = function() return autoFire() and "Aim at the orange ring. Your guns shoot by themselves!" or "Hold left click to shoot." end, when = function(c) return c.flying and c.shownRound.steer ~= nil and c.firedFor < SHOOT_DONE end,
 		gone = function(c) return not c.flying or c.shownFor >= 1.5 and c.firedFor >= SHOOT_DONE end },
+	-- (the bar glows, the arrow goes to the nearest fan)
+	{ key = "liftFirst", early = 1, basic = true, once = true, hint = true, target = "fan", pulse = "lift", text = "Lift keeps you up. Fly through a fan to fill it.",
+		when = function(c) return c.flying and c.fan ~= nil and (c.lift < LIFT_SHOW and c.unseenFor >= 1 or c.lift < LIFT_LATE) end,
+		gone = function(c) return (c.plane:GetAttribute("Updraft") or 0) > 0 end },
 	-- Two kinds of gun aboard (Alan 2026-12-24: on PC people "might not know that you can hold the right click to fire"): said after
 	-- SECOND_WAIT s of flying without it, again every GAP_SECONDS, until the second one has been fired once; then never again.
 	{ key = "tipSecond", hint = true, point = "second", hand = "hold", picture = "second", text = function(c) return "Hold right click to fire the " .. c.second .. "." end,
@@ -178,6 +184,8 @@ function Tips.start(getPlane)
 	local ring = PaperUI.image(gui, "Ring", Art.tutorial.frameRing, 0, 0, 10, 10)
 	local arrow = PaperUI.image(gui, "Arrow", Art.tutorial.arrow, 0, 0, 120, 75)
 	arrow.ZIndex = 2
+	local glow = PaperUI.image(gui, "BarGlow", Art.tutorial.frameBox, 0, 0, 10, 10) -- round a HUD bar the tip is about, as in the lessons
+	glow.ScaleType, glow.SliceCenter = Enum.ScaleType.Slice, Rect.new(64, 64, 448, 192)
 	-- The hand (Hand): on a touch screen on the stick or the button itself; with a mouse, on a mouse drawn on the note, and beside it for
 	-- steering a little plane that leans with it.
 	local hand = Hand.new(gui, 6)
@@ -330,6 +338,7 @@ function Tips.start(getPlane)
 		if snapshot.phase ~= nil and snapshot.phase ~= "ACTIVE" then table.clear(shownRound); foldClass, foldsSame = nil, 0 end
 		if hidden or Root:GetAttribute("MatchTips") == false or not profileLoaded then
 			hand.hide(); teach(nil); Touch.shown.tip = nil
+			FlightState.firstFight, FlightState.tipArrow = nil, nil
 			gui.Enabled, lastSeen, thumbOff, thumbOn, atDesk, parkedFor, hurtFor = false, os.clock(), 0, 0, false, 0, 0
 			return
 		end
@@ -343,7 +352,8 @@ function Tips.start(getPlane)
 		local c = { plane = plane, state = state, flying = state == "FLYING", mode = snapshot.mode, phase = snapshot.phase, foldedAt = foldedAt, recent = recent }
 		-- What the hints need: your desk, Lift and paper, the nearest fan and enemy.
 		c.home = home
-		c.lowLift = (plane:GetAttribute("Lift") or 1) / (plane:GetAttribute("LiftMax") or 90) < 0.25
+		c.lift = (plane:GetAttribute("Lift") or 1) / (plane:GetAttribute("LiftMax") or 90)
+		c.lowLift = c.lift < 0.25
 		c.torn = (plane:GetAttribute("Health") or 0) < (plane:GetAttribute("MaxHealth") or 1) * 0.3 -- (the HUD's red edge)
 		if body then
 			local best = math.huge
@@ -363,8 +373,9 @@ function Tips.start(getPlane)
 			end
 			if seenOne or not c.flying then lastSeen = now end -- ponytail: on screen counts as seen, even behind a wall
 		end
-		c.unseenFor = now - lastSeen
 		c.basics = matches < 1 and foldedAt == nil and player:GetAttribute("NewPilot") == true
+		c.unseenFor = now - (c.basics and FlightState.plainAt or lastSeen)
+		FlightState.firstFight = c.basics
 		c.graduate = not FlightRules.forgivingRoom() and player:GetAttribute("PilotBeginner") == false
 		if Touch.restStick == nil and c.flying and matches < 1 then Touch.restStick = true end
 		local inReach = false
@@ -425,6 +436,7 @@ function Tips.start(getPlane)
 			end
 		end
 		gui.Enabled = current ~= nil
+		FlightState.tipArrow = current ~= nil and current.target ~= nil -- (one arrow at a time: the enemy one in FlightHUD waits)
 		FirstVisit.teaching = c.basics and (shownRound.steer == nil or firedFor < SHOOT_DONE and c.flying) -- (the goal note waits)
 		if not current then hand.hide(); teach(nil); Touch.shown.tip = nil; return end
 		shownFor += dt
@@ -454,6 +466,14 @@ function Tips.start(getPlane)
 		local target = current.target and targetOf(c, current.target)
 		local offScreen = false
 		ring.Visible = false
+		local barLow, barHigh
+		if current.pulse then barLow, barHigh = pointAt(current.pulse) end
+		glow.Visible = barLow ~= nil
+		if barLow then
+			local grow = 8 + (math.sin(now * 6) + 1) * 5
+			glow.Position, glow.Size = UDim2.fromOffset((barLow.X + barHigh.X) / 2, (barLow.Y + barHigh.Y) / 2), UDim2.fromOffset(barHigh.X - barLow.X + grow * 2, barHigh.Y - barLow.Y + grow * 2)
+			glow.SliceScale = 0.45 * s
+		end
 		if target then
 			local point, onScreen = camera:WorldToViewportPoint(target)
 			local box = Vector2.new(55, 55) * s
