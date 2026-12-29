@@ -45,14 +45,14 @@ From Roblox's Creator Hub, our match records (449 new people on versions 2515 an
 ### 3. Build your plane (the big one; Alan's words, 2026-12-29: [decision](../decisions/2026-12-29-new-players-are-walked-through-an-upgrade.md))
 Whoever said "Keep fighting" goes straight here. The Crash Course already ends in the same lessons, so whoever took it skips this. It is a guided step they have to do, like most tutorials: only the next thing to press works.
 1. The room is dim, only the plane is lit, and it opens the Customize board.
-2. **Pick a shape, free:** three bodies that look clearly different. Tapping one folds it on your plane there and then.
+2. **"Pick a shape!"** The board opens on Body with all six, every one free (Alan, 2026-12-29: "It should just tell them pick a shape"; no picked three). Tapping one folds it on your plane there and then; they can tap others until they like one.
 3. **"Here's 200 Paper. Use it to upgrade any part!"** The Paper lands on their count. Everybody gets it, whatever they earned.
 4. **"Click any part."** Any of the four kinds, their choice.
 5. **The choice, said for that part:** "Pick one: more Speed, or more Health." Each button shows what it adds.
 6. **After the press:** the number goes up, one of the part's three boxes fills, and one line says what it is for: "Every 3 upgrades your part gets a new look and more power."
 7. The plane turns once, whole and theirs, and **Launch** lights up.
 
-- **A Classic part has no choice:** its one button is "Better", and the plane they start on is all Classic. The words fit the part ("Click to make it better"). The new shape from step 2 always has the choice, so it is the part that glows softly while every part can be clicked.
+- **A Classic part has no choice:** its one button is "Better", and the plane they start on is all Classic. The words fit the part ("Click to make it better"). Any shape but Classic has the choice, so the new shape is the part that glows softly while every part can be clicked.
 - Never on the screen: "condition", "material", "Stronger/Steadier" without what they add.
 - Built from what exists: the board, the one-lit-thing light, and the course's own way of pointing at the board's buttons.
 - **The new gun waits for the second break** (Claude's pick, not the adviser's): today the Point Popper from the first level-up is lit on the workbench right after the first match.
@@ -84,7 +84,7 @@ Count from the first version on: the gift opened, each builder step seen and tap
 
 ## Alan's calls
 **Decided (2026-12-29):** the free shape and the first upgrade, guided; 200 Paper given first; any part; scroll and swipe on every paged menu.
-**Open:** the three shapes to pick from (Claude's pick: Swift, fast; Courier, stays up longest; Cardboard Gunship, toughest; each has the Speed or Health choice), and the gun waiting for the second break.
+**Open:** the gun waiting for the second break.
 
 Not changed by this: nothing pops up during the first match except the lines in step 1, and the first chest stays the Paper chest (about 1 in 5 is a Rare, so it isn't always the "rare skin" the adviser got).
 
