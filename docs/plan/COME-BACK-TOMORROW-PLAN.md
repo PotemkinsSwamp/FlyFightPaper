@@ -35,14 +35,22 @@ Alan likes modes that come and go by the day; his yes and no: [ruling](../decisi
 |---|---|---|---|---|
 | Monday | **Paper Grab** (yes) | A plane that goes down leaves its crumpled ball in the air; the takedown only counts for whoever grabs it. Teammates can grab it back | Kill Confirmed (Call of Duty) | the ball stays; bots fly to it |
 | Tuesday | **Ink Spill** (yes) | One plane drips with ink. Whoever it takes down turns inky too. The last clean plane wins | Infected (Call of Duty, Halo) | ink on planes; changing sides |
-| Wednesday | **Steal the Homework** (yes; health open) | One A+ paper in the middle of the room. Grab it and fly it to your team's free desk, red on one side, blue on the other | Neutral flag (Halo) | the paper, the coloured desks, its own points; bots that carry and guard |
+| Wednesday | **Steal the Homework** (yes) | One A+ paper in the middle of the room. Grab it and fly it to your team's free desk, red on one side, blue on the other | Neutral flag (Halo) | the paper, the coloured desks, its own points; bots that carry and guard |
 | Thursday | **Gun Game** (yes) | Every takedown gives the next weapon | Gun Game | the row of weapons |
 | Friday | **Last Plane Flying** (yes) | One life a round, short rounds | Elimination, RIVALS | rounds; watching after you go down |
 | Saturday | **Giant paper warship** (yes) | Everybody together against it | boss events | a new model and its guns: the biggest piece |
 | Sunday | **Players' pick** (yes) | The mode that won Saturday's vote | map votes | a vote counted over all rooms |
 
-- **Steal the Homework** ([Alan's version](../decisions/2026-12-30-daily-modes-and-the-0-5-beta-update.md)). The free desks stand 1,160 studs from the middle, one on each side, so both teams fly equally far: 14 to 15 seconds at 80 studs a second.
-  - **The health problem is real:** the toughest body has 228 health, the standard one 132, the lightest 86, before the other parts. *Claude's answer, not agreed:* **the homework makes every plane equal.** Whoever carries it flies like a standard plane: the same speed, the same toughness, no Boost. A plane at half health carries at half of that. So a heavy plane is no better carrier. It stays the better guard, and a fast plane gets to the homework first: each has a job.
+- **Steal the Homework** ([Alan's version](../decisions/2026-12-30-daily-modes-and-the-0-5-beta-update.md)). The free desks stand 1,160 studs from the middle, one on each side, so both teams fly equally far.
+  - **Health: Alan's speed rule solves it.** *Claude's numbers for it:* with the banner nobody flies as if faster than a standard plane (116), and the banner takes 15% off that. No Boost.
+
+    | Body | Own speed | With the banner | The way home | Health | Damage a second it takes to stop it |
+    |---|---|---|---|---|---|
+    | Slim | 135 | 99 | 12 s | 98 | 8 |
+    | Standard | 116 | 99 | 12 s | 132 | 11 |
+    | Heavy | 75 | 64 | 18 s | 228 | 13 |
+
+    The heavy plane has 73% more health than the standard one and is in the air half as long again, so it comes out only a little ahead. The slim one is the weakest carrier, but gets to the homework first. Bodies only; guns and other parts not counted. To feel in play.
   - **Shots from far away aren't rare** (Claude said so from beginners' numbers and was wrong): players with 5 matches or more get 26 to 29% of their takedowns from over 200 studs, 9% from over 300. What helps the carrier: flying low between the buildings, guards, and that the homework stays where they fell.
   - **"Nobody would get one around":** a fallen carrier doesn't lose the way already flown. The homework lies there, a teammate takes it on, an enemy turns it round. Untouched for 15 seconds it goes back to the middle.
   - **Points (Claude's numbers on Alan's rules, not agreed):**
@@ -57,7 +65,15 @@ Alan likes modes that come and go by the day; his yes and no: [ruling](../decisi
     | Any other takedown | 40, as outside the zone in Airspace Control |
 
     Carrying and guarding pay only while the homework gets closer to the desk than it has been, or two friends would fly circles with it. The BODYGUARD bonus already knows who saved whom.
+  - **The outline: gold instead of red** (Claude's, not agreed): red is already a team's colour and Most Wanted's.
   - **To settle:** whether the carrier can shoot (Claude: yes); enemies waiting at the desk; no way through the ducts with it.
+- **Catching something in the air, for Steal the Homework and Paper Grab (read in the code, 2026-12-30):** the game already does it with the speed bolts (`FlightService`, `speed_pickups`). The server decides, ten times a second, and looks at the whole path flown since its last look, so a fast plane can't skip one.
+  - **Lag:** the middle player's connection takes 74 ms, the worst tenth 181 ms or more. At 116 studs a second that is 9 and 21 studs. The bolts' catch zones are mostly 60 studs and more across, a plane is 8 long, so a near miss on the screen still counts. The same size here.
+  - **Two at once:** the first the server sees gets it.
+  - **The wait doesn't show:** the banner takes half a second to string out, and that starts when the server says yes.
+  - **The things hang still in the air** where a plane went down, moved to the nearest free spot if that is inside a wall. Nothing falls or rolls, so every screen sees them in the same place.
+  - **The banner is drawn by each screen for itself,** like the trails. It touches nothing and can't be shot, so it can't lag; the server only knows who has it and slows that plane.
+  - Seeing it work with real lag needs a test with several people online.
 - **In the same room, one match in three.** A list to choose from would split the few people there are. The other matches stay normal, so the game keeps its flow of choosing and buying weapons ([why that matters to him](../decisions/2026-12-29-no-planes-fighting-while-away.md)).
 - **A new player's first two matches are normal.**
 - **The board shows tomorrow's too,** as a picture: the last thing seen in the break is what they would miss.
