@@ -9,7 +9,13 @@
 - **Ranks come off the level and go by skill** ([what was decided before](2026-11-30-ranks-by-level.md), [ideas](../plan/COME-BACK-TOMORROW-PLAN.md#ranks-by-skill-ideas-not-agreed)).
 - **The backlog's order waits** until this is talked through (Alan, the same day).
 - **The days (the same day):** Paper Grab "works", Ink Spill "that's good", Sunday's Players' Pick yes, but the vote runs on Saturday, so Sunday starts with the winner.
-- **Steal the Homework: one homework, not two flags,** but not flown to your own desk: one desk is right by the bell tower, another in the corner, so a fast plane has it "really easy". It has to slow you down and "bring everyone to the same level"; a teammate can pick it up when you go down; and something has to stop the carrier "from just being annihilated super fast". "I can see how it can work if we do it right." ([Claude's answer to that](../plan/COME-BACK-TOMORROW-PLAN.md), open)
+- **Steal the Homework, Alan's version** ([worked out](../plan/COME-BACK-TOMORROW-PLAN.md)):
+  - One homework, in the middle of the room. Each team hands it in at one of the **two free desks**, which turn red and blue for this mode, one on either side, "quite a distance". Nobody's own desk counts.
+  - The carrier is slower and everybody sees them; taken down, they drop it and anyone can take it.
+  - **Points change so you have to play the mode:** a lot for handing in, points all the while you carry, fewer all the while you stay near the carrier, extra for taking somebody down while you guard. Ordinary takedowns pay little.
+  - **No** homework wrapped round the plane ("then what are you bringing back?").
+  - **Open: health.** Everybody would fly the plane with the most health and "just tank all the shots all the way to the end". "How do we solve the health part? Or do we not?"
+- **Don't judge good players by beginners' numbers** (Alan): "once people actually do start playing the game, you start getting like people who are good".
 - **Beginner matches decide your first rank: "a good idea", but very strict:** "the beginner matches are so easy that everyone might come out being a Phoenix ... it's going to have to be really critical. Because it's against bots." The profile page can show your highest rank. **Four ranks can come out of them,** by the average takedowns a match: under 4 Creased, 4 to 9 Folded, 10 to 20 Dart, more than 20 Glider (Alan raised Claude's three to four: in 3 minutes it is "genuinely impressive").
 - **The fixes don't wait:** slow heal, shared beginner rooms and the Crash Course's way back go in "ASAP".
 - **Everything new goes into the 0.5 update** ("I think everything should be put in"), against Claude's advice to start with three modes.

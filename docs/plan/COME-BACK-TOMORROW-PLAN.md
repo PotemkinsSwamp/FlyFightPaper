@@ -35,18 +35,29 @@ Alan likes modes that come and go by the day; his yes and no: [ruling](../decisi
 |---|---|---|---|---|
 | Monday | **Paper Grab** (yes) | A plane that goes down leaves its crumpled ball in the air; the takedown only counts for whoever grabs it. Teammates can grab it back | Kill Confirmed (Call of Duty) | the ball stays; bots fly to it |
 | Tuesday | **Ink Spill** (yes) | One plane drips with ink. Whoever it takes down turns inky too. The last clean plane wins | Infected (Call of Duty, Halo) | ink on planes; changing sides |
-| Wednesday | **Steal the Homework** (open) | One A+ paper somewhere in the town. Grab it and hand it in at the teacher's tray across the room: a point for your team | Uplink (Call of Duty) | the paper, the tray and the carrier; bots that carry |
+| Wednesday | **Steal the Homework** (yes; health open) | One A+ paper in the middle of the room. Grab it and fly it to your team's free desk, red on one side, blue on the other | Neutral flag (Halo) | the paper, the coloured desks, its own points; bots that carry and guard |
 | Thursday | **Gun Game** (yes) | Every takedown gives the next weapon | Gun Game | the row of weapons |
 | Friday | **Last Plane Flying** (yes) | One life a round, short rounds | Elimination, RIVALS | rounds; watching after you go down |
 | Saturday | **Giant paper warship** (yes) | Everybody together against it | boss events | a new model and its guns: the biggest piece |
 | Sunday | **Players' pick** (yes) | The mode that won Saturday's vote | map votes | a vote counted over all rooms |
 
-- **Steal the Homework, how it could be fair (Claude's, not agreed; Alan's three worries):**
-  - **Desks aren't equally far:** a middle desk is about 880 studs from the bell tower, a corner desk about 1,410, and teammates sit all round the room. So nobody flies it to a desk. **Both teams hand it in at the same place, the teacher's tray,** and after each point the paper and the tray turn up somewhere else, at least 900 studs apart. The six places of Airspace Control are already there (five pairs of them are far enough), and bots know how to fly to them.
-  - **Fast planes:** whoever carries it flies 80 studs a second, whatever the plane, no Boost. A standard plane does 116. So a run takes 11 to 17 seconds.
-  - **Shot down at once:** the homework is wrapped round your plane and takes the hits first, tearing off piece by piece, about as much as a whole plane's health. Only then are you hit yourself. From far away is rare: three of four takedowns happen within 172 studs.
-  - **You go down:** it drops where you were. A teammate can grab it and fly on with a fresh wrap; an enemy can take it. Nobody for 15 seconds: it goes back to where it started.
-  - **To settle:** whether the carrier can shoot (Claude: yes); what a point, a hand-in and guarding the carrier pay; feel in play whether the wrap is too strong.
+- **Steal the Homework** ([Alan's version](../decisions/2026-12-30-daily-modes-and-the-0-5-beta-update.md)). The free desks stand 1,160 studs from the middle, one on each side, so both teams fly equally far: 14 to 15 seconds at 80 studs a second.
+  - **The health problem is real:** the toughest body has 228 health, the standard one 132, the lightest 86, before the other parts. *Claude's answer, not agreed:* **the homework makes every plane equal.** Whoever carries it flies like a standard plane: the same speed, the same toughness, no Boost. A plane at half health carries at half of that. So a heavy plane is no better carrier. It stays the better guard, and a fast plane gets to the homework first: each has a job.
+  - **Shots from far away aren't rare** (Claude said so from beginners' numbers and was wrong): players with 5 matches or more get 26 to 29% of their takedowns from over 200 studs, 9% from over 300. What helps the carrier: flying low between the buildings, guards, and that the homework stays where they fell.
+  - **"Nobody would get one around":** a fallen carrier doesn't lose the way already flown. The homework lies there, a teammate takes it on, an enemy turns it round. Untouched for 15 seconds it goes back to the middle.
+  - **Points (Claude's numbers on Alan's rules, not agreed):**
+
+    | For | Points |
+    |---|---|
+    | Handing it in | 300 |
+    | Carrying | 10 a second, about 150 for the whole way |
+    | Staying near your carrier | 4 a second |
+    | A takedown while near your carrier, or of somebody who just hit them | 150 |
+    | Taking down the enemy's carrier | 150 |
+    | Any other takedown | 40, as outside the zone in Airspace Control |
+
+    Carrying and guarding pay only while the homework gets closer to the desk than it has been, or two friends would fly circles with it. The BODYGUARD bonus already knows who saved whom.
+  - **To settle:** whether the carrier can shoot (Claude: yes); enemies waiting at the desk; no way through the ducts with it.
 - **In the same room, one match in three.** A list to choose from would split the few people there are. The other matches stay normal, so the game keeps its flow of choosing and buying weapons ([why that matters to him](../decisions/2026-12-29-no-planes-fighting-while-away.md)).
 - **A new player's first two matches are normal.**
 - **The board shows tomorrow's too,** as a picture: the last thing seen in the break is what they would miss.
