@@ -37,9 +37,24 @@ Alan: "shift left". What we give players to want sits late, and they leave early
 - **76% fired one weapon or none in their whole visit** (93% Pellets, 17% Thumbtacks, 9% the Popper, 5% Staples). Nobody fired the Eraser or the Pencil. The Eraser unlocks at level 22.
 - 15% start a third match.
 
-**A. Every takedown gives you the next weapon** (Arsenal and Call of Duty call it Gun Game). Everyone starts on the same gun, each takedown swaps it for the next, and the first through all of them wins with the Pencil. A new player tries most of the toy box in one match, the next weapon is always one takedown away, and afterwards they know what they are saving for. It works with bots and needs no level. *The catch:* a first match has about 2.3 takedowns, so the exciting guns, the eraser missile too, have to come early in the row.
-**B. Last plane flying** (one life a round, as in Counter-Strike and RIVALS). Rounds of about a minute, first to a few wins. Today going down costs a few seconds, so it means little. Not for a first match: beginners crash too much and would sit and watch. It is also how a duel could work.
-**C. A streak earns something wild** (Call of Duty's killstreaks). Three takedowns without going down gives one Pencil shot. Staying alive starts to matter.
+**A. Weapons that switch, in beginner matches only (Alan sees it "possibly"; [his conditions](../decisions/2026-12-29-no-planes-fighting-while-away.md)).** As a normal match or for everybody: no.
+What beginners can handle, in beginner rooms, their first five matches since version 2441, paid testers in:
+| Weapon | Players who fired it | Shots that hit |
+|---|---|---|
+| Point Popper | 283 | 54% |
+| Precision Paperclip | 31 | 35% |
+| Stubby Crayon | 15 | 19% (63 shots) |
+| Staple Burst Gun | 131 | 18% |
+| Thumbtack Shooter | 638 | 17% |
+| Paper Pellet Gun | 2,713 | 14% |
+| Rubber Band Repeater | 71 | 6% |
+| Guided Eraser, Spitball, Pencil | 0 | not known; the Eraser steers itself |
+
+*Claude's proposals, not agreed:* only the easy ones in the row (Popper, Eraser, Thumbtacks, Paperclip, Staples; no Rubber Bands or Crayon); it switches by itself after a takedown and the button skips one you don't like; the old weapon drops off and the new one snaps on, so it also works for whoever doesn't read. **The hole in it:** when beginner matches end they are back to Pellets, which feels like losing everything. Proposal: they pick one weapon to keep, as Call of Duty's permanent unlock does.
+
+**B. Last plane flying: a game mode for later** (Alan).
+
+**C. Streaks that earn something wild, in every match (Alan: "not a bad idea", to be worked out; he doesn't think it solves the problem).** In 31% of first matches somebody gets 3 takedowns without going down, in 20% 5 (2,564 first matches since 2441, paid testers in). Today the third pays 25 points. *Claude's starting point, not agreed:* 3 gives one Guided Eraser shot, 5 one Pencil shot, 8 makes you Most Wanted, which exists.
 **Not looked up:** how long these modes hold players; nobody publishes that.
 
 ## 6. More ideas
