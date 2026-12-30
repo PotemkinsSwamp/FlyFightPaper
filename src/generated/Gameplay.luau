@@ -1147,6 +1147,19 @@ return JSONTypes.map({
     }),
     ["schema_version"] = 1,
     ["service"] = JSONTypes.map({
+        ["air_heal"] = JSONTypes.map({
+            ["_comment"] = "Health comes back by itself while flying (docs/decisions/2026-12-29-health-comes-back-slowly.md): seconds without a hit before it starts, seconds from empty to full. Each heal lowers how far the next one goes by lowers_by of what it gave back, never under floor of full health; the desk heals fully and starts that over.",
+            ["beginner"] = JSONTypes.map({
+                ["full_seconds"] = 10,
+                ["wait_seconds"] = 4,
+            }),
+            ["floor"] = 0.4,
+            ["lowers_by"] = 0.3,
+            ["other"] = JSONTypes.map({
+                ["full_seconds"] = 60,
+                ["wait_seconds"] = 10,
+            }),
+        }),
         ["approach_box_studs"] = JSONTypes.array({
             [1] = 90,
             [2] = 90,
@@ -1172,8 +1185,6 @@ return JSONTypes.map({
         ["taxi_seconds"] = 1.6,
         ["touchdown_out_studs"] = 92,
         ["touchdown_seconds"] = 0.6,
-        ["wear_floor_fraction"] = 0.6,
-        ["wear_per_full_health_repaired_fraction"] = 0.2,
     }),
     ["tuning_status"] = "initial, untested; preserve owner-locked behavior",
     ["world"] = JSONTypes.map({

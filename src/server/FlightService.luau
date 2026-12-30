@@ -21,6 +21,7 @@ local Ranks=require(Root.Shared.Ranks)
 local function say(p,set) if not Lines.is(set,p.model:GetAttribute("Message") or "") then p.model:SetAttribute("Message",Lines.pick(set)) end end
 local Gameplay=require(Root.Generated.Gameplay)
 local Desk=Gameplay.service
+local AirHeal=Desk.air_heal
 local Loadouts=require(Root.Shared.WeaponLoadouts)
 local Aircraft=require(Root.Shared.Aircraft)
 local Looks=require(Root.Shared.LooksRules)
@@ -246,7 +247,7 @@ end
 function Service:newRound(p)
  self.records[p.id]=self:newRecord(p)
  if p.area then return end -- (a lesson in its own small map: no round of theirs)
- p.protectionRemaining=Desk.protected_seconds_per_life
+ p.protectionRemaining=Desk.protected_seconds_per_life;p.healed=nil
  for key,value in pairs({Health=p.stats.health,MaxHealth=p.stats.health,OriginalHealth=p.stats.health,Lift=p.stats.lift,Boost=p.model:GetAttribute("BoostMax") or 0,Kills=0}) do p.model:SetAttribute(key,value) end
 end
 -- Between rounds nothing hurts and walls only bounce you off. Pilots' screens read WallsSafe so they don't play a crash
@@ -525,6 +526,7 @@ function Service:refold(p,loadout,pit)
  local old={p.stats.health,p.model:GetAttribute("MaxHealth"),p.model:GetAttribute("Health")}
  p.loadout=loadout;self:derive(p)
  local kept=pit and Landing.carry(old[1],old[2],old[3],p.stats.health)
+ p.healed=kept and p.healed and p.healed*p.stats.health/old[1] or nil
  if not pit and p.stats.health<old[3] then p.damageCount=(p.damageCount or 0)+1 end
  if Aircraft.build(p.model,loadout,self.catalog,false) then self:colliders(p) end -- the old crash shapes were the old build's
  -- New parts welded on can hand the plane back to the server, which then flies it straight off (Alan 2026-10-19,
@@ -550,17 +552,33 @@ function Service:damage(p,amount,cause,walls,how)
  if self:calm(p) then return 0 end -- between rounds nothing hurts
  if p.model:GetAttribute("State")=="DESTROYED" or not walls and self:protected(p,workspace:GetServerTimeNow()) then return 0 end
  local actual=math.min(p.model:GetAttribute("Health"),math.max(0,amount))
- if actual>0 then p.damageCount=(p.damageCount or 0)+1 end
- p.model:SetAttribute("Health",p.model:GetAttribute("Health")-actual)
+ if actual>0 then p.damageCount=(p.damageCount or 0)+1;p.hurtAt=workspace:GetServerTimeNow() end
+ local left=p.model:GetAttribute("Health")-actual;p.model:SetAttribute("Health",left)
+ if actual>0 and left>0 and (p.healed or 0)>0 then
+  local most;most,p.healed=Landing.airWear(p.stats.health,p.model:GetAttribute("MaxHealth"),left,p.healed,AirHeal.lowers_by,AirHeal.floor)
+  p.model:SetAttribute("MaxHealth",most)
+ end
  if p.model:GetAttribute("Health")<=0 then self:destroy(p,how or {kind=cause=="weapon" and "weapon" or "crash"},cause) end
  return actual
+end
+-- In the air health comes back by itself after a while without a hit, in steps of a quarter second (docs/decisions/2026-12-29-health-comes-back-slowly.md):
+-- quickly in a beginner room, slowly elsewhere, each time a little less far (damage, above). Bots don't in a beginner room. Never in a lesson.
+function Service:airHeal(p,dt,now)
+ local easy=Rules.forgivingRoom();local pace=easy and AirHeal.beginner or AirHeal.other
+ if p.practice or p.foeOf or p.area or easy and p.kind=="bot" or now-(p.hurtAt or -math.huge)<pace.wait_seconds then p.healTime=0;return end
+ local health,most=p.model:GetAttribute("Health"),p.model:GetAttribute("MaxHealth")
+ if health>=most then return end
+ p.healTime=(p.healTime or 0)+dt;if p.healTime<.25 then return end
+ local gain=math.min(most-health,p.stats.health*p.healTime/pace.full_seconds);p.healTime=0
+ p.healed=(p.healed or 0)+gain;p.healedAll=(p.healedAll or 0)+gain/p.stats.health
+ p.model:SetAttribute("Health",math.min(most,health+gain))
 end
 -- `how` (Lines.death) picks the top note; CombatService rewrites it once it knows who gets the fold.
 function Service:destroy(p,how,cause)
  if p.model:GetAttribute("State")=="DESTROYED" then return end
  self:clearLandingQueue(p)
  -- DeathCause picks the client's death animation (PlaneDeaths): "weapon" tears the plane up, anything else crumples it.
- p.model:SetAttribute("DeathCause",cause or "collision");p.model:SetAttribute("State","DESTROYED");p.model:SetAttribute("Health",0);p.how=how;p.model:SetAttribute("Message",Lines.death(how,"you"))
+ p.model:SetAttribute("DeathCause",cause or "collision");p.model:SetAttribute("State","DESTROYED");p.model:SetAttribute("Health",0);p.healed=nil;p.how=how;p.model:SetAttribute("Message",Lines.death(how,"you"))
  p.drive.Enabled=false;p.orientation.Enabled=false
  if not p.body.Anchored then p.body:SetNetworkOwner(nil) end
  p.body.Anchored=true;p.body.CanCollide=false;p.body.CanQuery=false;p.respawnAt=workspace:GetServerTimeNow()+Gameplay.combat.respawn_seconds
@@ -942,6 +960,7 @@ function Service:step(dt)
    -- The brake (Space; FlightController flies the plane slower) costs Lift, so it can't be held all match.
    local braking=p.brakeHeld==true and not boosting
    if p.model:GetAttribute("Braking")~=braking then p.model:SetAttribute("Braking",braking) end
+   self:airHeal(p,dt,now)
    -- Drain in 0.2 s steps so these attributes replicate at 5 Hz, not every frame.
    p.liftDrain=(p.liftDrain or 0)+dt*(braking and Gameplay.flight.brake_lift_drain_factor or 1)*CombatRules.spitballLiftBurn(spit);p.boostDrain=(p.boostDrain or 0)+(boosting and dt or 0)
    if p.liftDrain>=.2 then

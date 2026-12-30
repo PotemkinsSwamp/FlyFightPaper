@@ -6,7 +6,7 @@
 --   pilots[i]: who | bot (tier), level, matches (played before), ask (a new player whose first desk asked: lesson or play), rating, help (aim help at the end, 1 to 0: AimTuner), team, place, won, done (a counted match), points, paper (earned, as the report card shows it),
 --     by (points by source), folds, deaths, assists, st (seconds per plane state), quiet (flying, no fight for 15 s),
 --     ms = {frame, cpu, gpu, physics, ours (our drawing scripts bound to the frame), all (and those on RenderStepped, from 2026-12-30)} = {middle, slowest 5%} of a frame on that device,
---     lands, repairs, pickups, bounces (walls hit and survived in a beginner's room), again (quick launches after going down), brake (seconds), device, input, fps, low (worst second), light {off, on (frames a second flying before and after the device was found slow, this visit), long (longest frame after, ms), cpu (ms this device takes over LightMode's sum: a fast PC 0.75)}, ping, left {t, how, state, later (by way of the menu)}, test
+--     lands, repairs, pickups, bounces (walls hit and survived in a beginner's room), wallAt (when, the first 20), healed (health that came back in the air, in whole planes), again (quick launches after going down), brake (seconds), device, input, fps, low (worst second), light {off, on (frames a second flying before and after the device was found slow, this visit), long (longest frame after, ms), cpu (ms this device takes over LightMode's sum: a fast PC 0.75)}, ping, left {t, how, state, later (by way of the menu)}, test
 --   pilots[i].planes[j]: body, nose, wings, tail, guns, booster, skin, test, s (seconds flying), boost (seconds), shots,
 --     hits, dmg (each by weapon), took, folds, deaths, assists
 --   folds: t, b + bp (folder and plane), v + vp (victim and plane), how, w (last weapon), by (damage by weapon), secs
@@ -68,7 +68,7 @@ local function tidy(list) -- a counter table with its numbers shortened, nil whe
 	return t
 end
 local function health(p)
-	local now, most = p.model:GetAttribute("Health"), p.model:GetAttribute("MaxHealth")
+	local now, most = p.model:GetAttribute("Health"), p.model:GetAttribute("OriginalHealth") or p.model:GetAttribute("MaxHealth")
 	return now and most and most > 0 and share(now / most) or nil
 end
 local function boosted(p, now) return now - (p.boostedAt or -math.huge) < 3 end
@@ -151,7 +151,7 @@ function Record:life(p, about, now)
 	if not me then
 		local person = p.player and visitor(p.player)
 		me = { id = p.id, index = #self.order + 1, builds = {}, from = now, repairedAt = p.repairedAt or 0, pickupUntil = p.pickupUntil or 0,
-			row = { who = person and person.who, bot = not person and (p.tier or "bot") or nil, planes = {}, st = {}, quiet = 0, lands = 0, repairs = 0, pickups = 0, bounces = 0, again = 0, brake = 0, refills = 0, pay = {} }, bouncedAt = p.bouncedAt or 0, again = p.quickLaunches or 0 }
+			row = { who = person and person.who, bot = not person and (p.tier or "bot") or nil, planes = {}, st = {}, quiet = 0, lands = 0, repairs = 0, pickups = 0, bounces = 0, wallAt = {}, healed = 0, again = 0, brake = 0, refills = 0, pay = {} }, bouncedAt = p.bouncedAt or 0, healedAll = p.healedAll or 0, again = p.quickLaunches or 0 }
 		for key, value in about or {} do me.row[key] = value end
 		me.player = person and p.player
 		table.insert(self.order, me)
@@ -252,7 +252,8 @@ function Record:tick(p, dt, now, eraser)
 	if (p.repairedAt or 0) > me.repairedAt then me.repairedAt = p.repairedAt; row.repairs += 1 end
 	if (p.pickupUntil or 0) > me.pickupUntil then me.pickupUntil = p.pickupUntil; row.pickups += 1 end
 	if (p.quickLaunches or 0) > me.again then row.again += p.quickLaunches - me.again; me.again = p.quickLaunches end
-	if (p.bouncedAt or 0) > me.bouncedAt then me.bouncedAt = p.bouncedAt; row.bounces += 1 end
+	if (p.bouncedAt or 0) > me.bouncedAt then me.bouncedAt = p.bouncedAt; row.bounces += 1; if #row.wallAt < 20 then table.insert(row.wallAt, short(now - self.t0)) end end
+	if p.healedAll then row.healed = math.round((p.healedAll - me.healedAll) * 100) / 100 end
 	local boosting, braking = false, false
 	if state == "FLYING" then
 		local plane = self:plane(p, me)

@@ -408,7 +408,7 @@ function Effects.start(getPlane)
      tatters=shredEmitter();tatters.Speed=NumberRange.new(3,8);tatters.Parent=root
      local smoke=puffEmitter(Color3.fromRGB(120,118,112));smoke.Name="DamageSmoke";smoke.Lifetime=NumberRange.new(.8,1.4);smoke.Parent=root
     end
-    local ratio=(plane:GetAttribute("Health") or 1)/math.max(1,plane:GetAttribute("MaxHealth") or 1)
+    local ratio=(plane:GetAttribute("Health") or 1)/math.max(1,plane:GetAttribute("OriginalHealth") or plane:GetAttribute("MaxHealth") or 1)
     local flying=plane:GetAttribute("State")=="FLYING"
     tatters.Rate=flying and (ratio<.25 and 14 or ratio<.5 and 5 or 0) or 0
     root.DamageSmoke.Rate=flying and ratio<.25 and 12 or 0

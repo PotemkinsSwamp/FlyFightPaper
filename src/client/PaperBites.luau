@@ -452,7 +452,7 @@ local function whole(state) -- the paper as it was
 end
 
 local function shareOf(plane)
-	return (plane:GetAttribute("Health") or 1) / math.max(1, plane:GetAttribute("MaxHealth") or 1)
+	return (plane:GetAttribute("Health") or 1) / math.max(1, plane:GetAttribute("OriginalHealth") or plane:GetAttribute("MaxHealth") or 1) -- (what the air can't heal any more stays torn until the desk)
 end
 local function attempt(state, what, ...)
 	local ok, why = pcall(what, ...)

@@ -1105,7 +1105,7 @@ function Service:step(dt)
   if state=="DESK" and p.pal then self:placePal(p)
   elseif state=="DESK" and now>=b.launchAt then
    if not p.serviceBusy then
-    if p.model:GetAttribute("Health")<p.model:GetAttribute("MaxHealth") and self.flight.onService then self.flight.onService(p,"repair")
+    if p.model:GetAttribute("Health")<p.stats.health and self.flight.onService then self.flight.onService(p,"repair")
     else
      self.flight:launch(p);b.mode="launch"
     end

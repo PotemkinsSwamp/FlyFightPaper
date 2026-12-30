@@ -42,6 +42,7 @@ function Service:perform(p,action)
   p.model:SetAttribute("Service",action) -- which job, for the desk's greyed LAUNCH (client DeskHangar) and the plane's refold (RefoldShow)
   p.model:SetAttribute("Message",Lines.pick(action=="refill" and "refilling" or "repairing"))
   self:job(p,action=="refill" and Config.refill_seconds or Config.repair_seconds,function()
+   if action=="repair" or p.model:GetAttribute("Health")>=p.stats.health then p.healed=nil end -- (whole at the desk: the air heals to full again)
    if action=="refill" then p.model:SetAttribute("Lift",p.stats.lift);p.model:SetAttribute("Boost",p.model:GetAttribute("BoostMax") or 0)
    else
     local repaired=assert(Rules.repair(p.stats.health,p.model:GetAttribute("MaxHealth"),p.model:GetAttribute("Health")))

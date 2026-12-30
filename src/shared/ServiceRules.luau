@@ -9,19 +9,26 @@ function Rules.copy(value)
     for key, item in pairs(value) do out[key] = Rules.copy(item) end
     return out
 end
+-- The desk makes the plane whole, and the air heals to full again (Alan 2026-12-30, docs/decisions/2026-12-29-health-comes-back-slowly.md).
+-- Full health H, how far the air still heals M, health h.
 function Rules.repair(H, M, h)
     if not Rules.finite(H) or not Rules.finite(M) or not Rules.finite(h)
-        or H <= 0 or M < 0.6 * H or M > H or h < 0 or h > M then
+        or H <= 0 or M > H or h < 0 or h > M then
         return nil, "invalid_health_bounds"
     end
-    -- In exact arithmetic result never exceeds M. Clamp floating-point residue only.
-    local result = math.min(M, math.max(0.6 * H, (M + 0.2 * h) / 1.2))
-    if result <= h then return { health = h, lifeMaxHealth = M, restored = 0, wear = 0 } end
-    return { health = result, lifeMaxHealth = result, restored = result - h, wear = M - result }
+    return { health = H, lifeMaxHealth = H, restored = H - h }
+end
+-- A hit ends a heal in the air (Alan 2026-12-30): from now on the air heals less far, by `share` of what the heals since the last hit gave
+-- back (`healed`), never under `floor` of full health H. h: health after the hit; what can't come off yet, because the plane still
+-- has more than that, waits for the next hit. Returns the new life maximum and what still waits.
+function Rules.airWear(H, M, h, healed, share, floor)
+    local goal = math.max(floor * H, M - healed * share)
+    local now = math.min(M, math.max(h, goal))
+    return now, (now - goal) / share
 end
 -- The pit stop (Alan 2026-12-18, docs/decisions/2026-12-17-desk-becomes-a-pit-stop.md): a plane changed at the desk keeps
 -- health and wear as a share of full health, so half health on an 85 plane (42.5) is half on a 220 one (110). Health H,
--- life max M (after repair wear) and health h on the old plane; the new plane's full health is newH. Repair is the same
+-- life max M (how far the air still heals) and health h on the old plane; the new plane's full health is newH. Repair is the same
 -- sum scaled, so repairing before or after a swap ends the same.
 function Rules.carry(H, M, h, newH)
     if not Rules.finite(H) or not Rules.finite(M) or not Rules.finite(h) or not Rules.finite(newH)

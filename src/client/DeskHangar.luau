@@ -737,7 +737,7 @@ function DeskHangar.new(playerGui, api)
 		local full = live and live:GetAttribute("OriginalHealth")
 		local mended = full and Rules.repair(full, live:GetAttribute("MaxHealth"), live:GetAttribute("Health"))
 		S.hint.Text = stats and mended and mended.restored >= 1
-				and string.format("You keep %d%% health on any plane.\nRepair leaves %d max health.", math.round(part * 100), math.round(stats.health * mended.lifeMaxHealth / full))
+				and string.format("You keep %d%% health on any plane.\nRepair makes it whole again.", math.round(part * 100))
 			or part < 0.995 and string.format("Free. You keep your share of health:\n%d%% on any plane.", math.round(part * 100))
 			or plane.about and inShort(plane.about) or "Free at your desk. Your streak keeps going."
 		S.locked = plane.locked ~= nil

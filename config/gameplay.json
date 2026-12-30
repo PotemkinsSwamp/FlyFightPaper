@@ -447,8 +447,13 @@
     "refill_seconds": 2,
     "repair_seconds": 3,
     "refold_seconds": 3,
-    "wear_per_full_health_repaired_fraction": 0.2,
-    "wear_floor_fraction": 0.6,
+    "air_heal": {
+      "_comment": "Health comes back by itself while flying (docs/decisions/2026-12-29-health-comes-back-slowly.md): seconds without a hit before it starts, seconds from empty to full. Each heal lowers how far the next one goes by lowers_by of what it gave back, never under floor of full health; the desk heals fully and starts that over.",
+      "beginner": { "wait_seconds": 4, "full_seconds": 10 },
+      "other": { "wait_seconds": 10, "full_seconds": 60 },
+      "lowers_by": 0.3,
+      "floor": 0.4
+    },
     "full_refold_paper": 60,
     "forced_launch": false,
     "fresh_plane_preserves_streak": false,

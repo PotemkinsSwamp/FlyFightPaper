@@ -1,7 +1,7 @@
 # Desks and service
 
 ## What the player sees
-Every pilot has a desk. You launch from it and can fly back to land: Lift and Boost fill by themselves, repair is free (each repair wears your maximum health down a little), change your plane for free at the **pit stop** (it keeps your streak, and your health and wear as a share of full health), or take a free fresh plane that ends the streak. While parked you get up to 120 seconds of protection per life. **Pit stop** opens one sheet with your five loadouts and the six presets as photos: tap one to see its photo and stats; Customize opens the full hangar on it; Fly this swaps to it ([decision](../decisions/2026-12-17-desk-becomes-a-pit-stop.md)).
+Every pilot has a desk. You launch from it and can fly back to land: Lift and Boost fill by themselves, repair is free (it makes the plane whole), change your plane for free at the **pit stop** (it keeps your streak, and your health and wear as a share of full health), or take a free fresh plane that ends the streak. While parked you get up to 120 seconds of protection per life. **Pit stop** opens one sheet with your five loadouts and the six presets as photos: tap one to see its photo and stats; Customize opens the full hangar on it; Fly this swaps to it ([decision](../decisions/2026-12-17-desk-becomes-a-pit-stop.md)).
 
 ## Where it stands
 **The takeoff is flown on your own device, and the first launch has its throw (built 2026-12-15,
@@ -102,21 +102,13 @@ even after protection expires. A protected pilot cannot fire out; an attacker ca
 Do not let one plane's expiry remove a teammate's protection. Document this as the implementation of the
 owner's per-pilot timeout, not a universal glass wall that accidentally protects everyone forever.
 
-### Repair math (delegated starting resolution)
-Repair pressed while the plane is still refilling waits its turn; a launch drops it (2026-12-24: the press used to be lost; `DeskService`).
-Track original maximum H, current life maximum M, and health h. Landing refills Lift/boost by itself after two
-seconds and never changes M. Free health repair after three seconds increases health but accumulates wear
-proportional to health actually restored. Initial equation:
-
-```
-newM = max(0.60 * H, (M + 0.20 * h) / 1.20)
-if newM <= h: no health repair is needed; never reduce h
-otherwise: health = newM; lifeMaximum = newM
-```
-
-This solves a 20%-of-restored-health wear rate without charging a full wear step for a tiny scratch. Clamp
-and verify 0 <= health <= lifeMaximum <= H. At the floor, repair to the floor without further decay. Preview
-before accepting. Initial values supersede earlier illustrative 100→90 examples, which were not fixed math.
+### Repair, and health in the air
+**Built 2026-12-30, not published** ([why and the numbers](../decisions/2026-12-29-health-comes-back-slowly.md); the public game still wears a plane down at each repair).
+- **At the desk:** three seconds, free, completely full, and the air heals to full again (`ServiceRules.repair`, `DeskService`).
+- **In the air:** after a while without a hit health comes back by itself (`FlightService:airHeal`; speeds in `config/gameplay.json`, `service.air_heal`: beginner rooms and all others). `MaxHealth` on the plane is how far the air heals it; `OriginalHealth` is its full health.
+- **Each heal lowers how far the next goes,** taken off at the hit that ends it (`ServiceRules.airWear`), never below the floor. The plane never loses health it has: what can't come off yet waits for the next hit.
+- **Not in lessons, on the Range or on the duel's stand-in; bots not in beginner rooms.** A stuck spitball's soaking counts as a hit, so a wet plane doesn't heal until it is dry.
+- Repair pressed while the plane is still refilling waits its turn; a launch drops it (2026-12-24: the press used to be lost).
 
 **Every change to the plane on your desk is a refold you can watch** (roadmap item 11, backlog B12; Alan 2026-12-11:
 "because there's no visual indicator, it's hard to know"; his pick of option A 2026-12-12; his notes on the first

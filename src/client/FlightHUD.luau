@@ -1027,7 +1027,7 @@ local PaperUI = require(script.Parent.PaperUI)
 			end
 		end
 		local state = plane:GetAttribute("State")
-		danger.Visible = state == "FLYING" and (plane:GetAttribute("Health") or 0) < (plane:GetAttribute("MaxHealth") or 1) * 0.3
+		danger.Visible = state == "FLYING" and (plane:GetAttribute("Health") or 0) < (plane:GetAttribute("OriginalHealth") or plane:GetAttribute("MaxHealth") or 1) * 0.3
 		danger.ImageTransparency = 0.35 + 0.25 * math.sin(os.clock() * 8)
 		local waitPosition=plane:GetAttribute("HoldingPosition")
 		holding.Visible=waitPosition~=nil and state=="FLYING"

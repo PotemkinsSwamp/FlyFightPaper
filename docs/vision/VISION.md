@@ -51,8 +51,8 @@ Glancing impacts are forgiving, major impacts can destroy. Respawn about four se
 owned equipment or Paper. Fly into an approach zone for assisted landing. Use your own/neutral desk in FFA;
 friendly/neutral desks in teams. Hostile private desks are not service stations.
 
-Free reserve refill causes no wear. Free ordinary repair preserves streak but accumulates life-specific
-maximum-health wear. The free pit stop changes to another legal loadout while preserving streak, health and wear
+Free reserve refill causes no wear. Free ordinary repair makes the plane whole and preserves streak. In the air
+health comes back slowly by itself, each time a little less far, until the desk (Alan 2026-12-30). The free pit stop changes to another legal loadout while preserving streak, health and wear
 as a share of full health. A free fresh plane restores fully but ends streak. No midair purchase rescue,
 teleport to safety, paid resurrection, or paid ammo. Desk upgrades are later scope.
 

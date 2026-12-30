@@ -78,27 +78,32 @@ function Spec.run()
         r, out = Rules.hangarSafety(r, out, false, 119, 120, 120); assert(r == 0)
         r, out = Rules.hangarSafety(r, out, false, 1, 120, 120); assert(r == 120)
     end)
-    test("SV04 exact proportional repair and repeated floor", function()
-        local p = assert(Rules.repair(120, 120, 30))
-        near(p.health, 105); near(p.lifeMaxHealth, 105); near(p.wear, 15); near(p.restored, 75)
-        local M = 120
-        for _ = 1, 20 do
-            p = assert(Rules.repair(120, M, 0)); M = p.lifeMaxHealth
-            assert(p.health <= M and M >= 72 and M <= 120)
+    test("the desk makes the plane whole, however far the air still healed", function()
+        for _, values in ipairs({ { 120, 120, 30 }, { 120, 60, 20 }, { 120, 48, 48 } }) do
+            local p = assert(Rules.repair(table.unpack(values)))
+            assert(p.health == 120 and p.lifeMaxHealth == 120 and p.restored == 120 - values[3])
         end
-        near(M, 72)
-        p = assert(Rules.repair(120, 72, 20)); near(p.health, 72); near(p.wear, 0)
-    end)
-    test("SV04 tiny scratch no forced harmful repair and finite bounds", function()
-        local p = assert(Rules.repair(120, 120, 119.999))
-        near(p.wear, 0.001 / 6)
-        assert(p.health > 119.999 and p.lifeMaxHealth <= 120)
-        p = assert(Rules.repair(120, 120, 120)); assert(p.health == 120 and p.wear == 0)
-        p = assert(Rules.repair(120, 72, 72)); assert(p.health == 72 and p.wear == 0)
-        for _, values in ipairs({ { 0, 0, 0 }, { 120, 71, 30 }, { 120, 121, 30 },
-            { 120, 120, -1 }, { 120, 120, 121 }, { math.huge, 120, 1 }, { 120, 0/0, 1 } }) do
+        for _, values in ipairs({ { 0, 0, 0 }, { 120, 121, 30 }, { 120, 120, -1 }, { 120, 120, 121 }, { math.huge, 120, 1 }, { 120, 0/0, 1 } }) do
             assert(Rules.repair(table.unpack(values)) == nil)
         end
+    end)
+    test("each heal in the air goes less far, by three tenths of what it gave back, never under four tenths", function()
+        -- hit for `loss` again and again, healing in between: how far the air heals each time (the table on the decision page)
+        local function times(loss, n)
+            local H, M, h, healed, out = 100, 100, 100, 0, {}
+            for i = 1, n do
+                h -= loss; M, healed = Rules.airWear(H, M, h, healed, .3, .4)
+                healed += M - h; h = M; out[i] = math.round(M)
+            end
+            return table.concat(out, " ")
+        end
+        assert(times(50, 4) == "100 85 75 63", times(50, 4))
+        assert(times(25, 4) == "100 93 87 81", times(25, 4))
+        assert(times(5, 4) == "100 99 97 96", times(5, 4))
+        local M = 100; for _ = 1, 20 do M = Rules.airWear(100, M, 1, 60, .3, .4) end; near(M, 40)
+        -- a scratch after a big heal: the plane still has more than the air's new mark, so the rest waits for the next hit
+        local most, waits = Rules.airWear(100, 100, 95, 50, .3, .4); near(most, 95); near(waits, 100 / 3)
+        most = Rules.airWear(100, most, 60, waits, .3, .4); near(most, 85)
     end)
     test("pit stop carries health and wear as a share; repair before or after a swap ends the same", function()
         local c = assert(Rules.carry(85, 85, 42.5, 220)); near(c.health, 110); near(c.lifeMaxHealth, 220)
