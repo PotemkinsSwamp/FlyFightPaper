@@ -53,6 +53,7 @@ local ROUTE_SECONDS=1 -- how often the guide line re-plans its path (often enoug
 local LINE_STEP_STUDS=20 -- the line is smoothed into pieces about this long
 local LINE_PIECES=48 -- at most this many pieces
 local LINE_WIDTH=4.5 -- studs; bold enough to see from the chase camera (Alan)
+local BARS={"HealthStrip","LiftStrip","BoostStrip"} -- (what the tag keeps off)
 local LINE_HIDE_STUDS=40 -- the guide line goes away this close to the target
 local DASH_SPEED=1.5 -- how fast the line's dashes crawl toward the target
 local BURST_ANGLES={-150,180,150,-30,0,30} -- the "look here" marks: three each side, like the concept
@@ -527,12 +528,21 @@ function Tutorial.start(getPlane)
  local spotAlpha,last=0,nil
  local function placeTag(center,high,words,transparency)
   local clock=os.clock()
-  tagText.Text=words;tag.Size=UDim2.fromOffset(math.max(210,#words*17+70),76);tag.Visible=true
-  -- Under the thing, or over it where the screen ends; never past the screen's sides.
+  local small=PaperUI.isPhone() and .7 or 1
+  tagText.Text=words;tag.Size=UDim2.fromOffset(math.max(210,#words*17+70)*small,76*small);tagText.TextSize=36*small;tag.Visible=true
+  -- Under the thing, or over it, or beside it: the first place on the screen that is clear of the note and of the three bars
+  -- (2026-12-30: it lay on the Lift bar the lesson was about, and on the note's words). Nowhere clear: no tag.
   local view,size=gui.AbsoluteSize,tag.AbsoluteSize
-  local y=high.Y+10;if y+size.Y>view.Y-6 then y=2*center.Y-high.Y-10-size.Y end
-  local side=math.min(size.X/2+8,view.X/2)
-  tag.Position=UDim2.fromOffset(math.clamp(center.X,side,view.X-side),y+math.sin(clock*3)*4);tag.Rotation=-2+math.sin(clock*1.7)*1.5
+  local side=math.min(size.X/2+8,view.X/2);local half=high-center
+  local barLow,barHigh=box(BARS);local noteLow=note.AbsolutePosition-gui.AbsolutePosition
+  local function hits(at,low2,high2) return at.X-size.X/2<high2.X and at.X+size.X/2>low2.X and at.Y<high2.Y and at.Y+size.Y>low2.Y end
+  local place
+  for _,at in {Vector2.new(center.X,high.Y+10),Vector2.new(center.X,center.Y-half.Y-10-size.Y),Vector2.new(high.X+10+size.X/2,center.Y-size.Y/2),Vector2.new(center.X-half.X-10-size.X/2,center.Y-size.Y/2)} do
+   at=Vector2.new(math.clamp(at.X,side,view.X-side),at.Y)
+   if at.Y>6 and at.Y+size.Y<view.Y-6 and not (note.Visible and hits(at,noteLow,noteLow+note.AbsoluteSize)) and not (barLow and hits(at,barLow,barHigh)) then place=at;break end
+  end
+  if not place then tag.Visible=false;return end
+  tag.Position=UDim2.fromOffset(place.X,place.Y+math.sin(clock*3)*4);tag.Rotation=-2+math.sin(clock*1.7)*1.5
   tag.ImageTransparency=transparency;tagText.TextTransparency=transparency
  end
  -- `soft`: a HUD piece you must still see through (the crosshair, Alan 2026-10-19: the bold frame hid it): a thin,

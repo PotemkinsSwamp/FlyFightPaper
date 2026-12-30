@@ -652,6 +652,9 @@ mistake would be easy to make twice.
   that I had passed twice.
 
 ## Studio and the place file
+- **A place approved in the hidden PC copy is looked at again in real Studio, from above, beside the approved picture** (2026-12-30, Fan Circle).
+  `FindFirstChild` gave another one of several parts with one name there, lying the other way; its length became its thickness and filled the room with wood.
+  I flew the lesson six times reading only the notes and buttons, and Alan saw it on my own pictures. Take a part's thickness as the smaller of its two sides, and look at the whole picture, not the piece just changed.
 - **The hidden PC copy has no hangar furniture, so `HangarWalls` never runs there** (2026-12-29). A new player's desk
   froze over the flight on Alan's phone after every rehearsal there had passed. Hangar code gets its own run in Studio
   (its functions, fed a fake room) for a save with 0, 1, 2 and 3 finished matches before a publish.

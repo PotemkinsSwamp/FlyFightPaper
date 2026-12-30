@@ -136,8 +136,8 @@ function SmallTown.build(name,at,serial,arena,rug,show)
   local function piece(width,low,tall,along) sized(arena.Wall,Vector3.new(width,tall-low,WALL),here*CFrame.new(along,(low+tall)/2,WALL/2)) end
   piece(long+(i>2 and 2*WALL or 0),0,high,0)
   for _,name in {"Wainscot","Baseboard","ChairRail"} do
-   local trim=decor[name]
-   sized(trim,Vector3.new(trim.Size.X,trim.Size.Y,long),here*CFrame.new(0,trim.Position.Y,-trim.Size.X/2)*CFrame.Angles(0,math.pi/2,0))
+   local trim=decor[name];local thick=math.min(trim.Size.X,trim.Size.Z) -- (whichever wall this one is from: its length for its thickness once filled the room 160 studs high)
+   sized(trim,Vector3.new(thick,trim.Size.Y,long),here*CFrame.new(0,trim.Position.Y,-thick/2)*CFrame.Angles(0,math.pi/2,0))
   end
   for _,q in WALLS[i] do
    local things={}

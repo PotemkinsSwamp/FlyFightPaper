@@ -11,7 +11,9 @@ A test pilot that reads the note and flies to the lit thing, on a PC screen and 
 | A match beside it | 11 bots went on flying; a match that ended meanwhile did not touch the lesson, and the player joined the next one |
 | Longest frame when the map goes up | alone about 260 ms, once, under the cover; beside a match 63 to 77 ms before the last piece was split as well (not measured again since) |
 
-**Found and fixed on the way:** the running plane was caught in 1.5 s, or flown into, so it keeps its distance; the last plane was too hard to hit; the note covered the cards in the hangar and, on a phone, the parts board's buttons; the chest's strings were hidden behind the note on a phone; a brake turn too small would have waited for ever.
+**The big one, found by Alan on my pictures, not by me:** "why is the ground so high up?" The wooden panel along the bottom of the walls filled the whole room up to 160 studs, over the rug, the desks and the lower floors of the buildings. The hidden PC version, where he approved the map, was right; the real place gave the copy a panel lying the other way. Fixed, looked at from above and flown again start to chest on the phone size.
+
+**Found and fixed on the way:** the yellow distance tag lay on the Lift bar and on the note; the running plane was caught in 1.5 s, or flown into, so it keeps its distance; the last plane was too hard to hit; the note covered the cards in the hangar and, on a phone, the parts board's buttons; the chest's strings were hidden behind the note on a phone; a brake turn too small would have waited for ever.
 
 **Checked on the phone size:** every word fits its paper; the gun and wings steps can be tapped.
 
