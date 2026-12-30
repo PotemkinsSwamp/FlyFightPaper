@@ -20,8 +20,8 @@ Previous (marketing): [TikTok and Moments read, creators picked](handoff-2026-12
 
 [First Fold trails saved](handoff-2026-12-09-1629-trails-lane-first-fold-saved.md). Cloud version 1623 includes Dragon gold and ash, unpublished. Next check ordinary equipment with two players.
 
-★ START HERE (beta): the frozen desk screen on FFP Test is found and fixed, saved as version 254; next its publish and Alan's phone. [handoff-2026-12-29-2104-beta-lane-frozen-desk-found-and-fixed.md](handoff-2026-12-29-2104-beta-lane-frozen-desk-found-and-fixed.md)
-Previous (beta): [the hangars are solid](handoff-2026-12-29-2053-beta-lane-solid-hangars-and-the-slow-stick.md)
+★ START HERE (beta): the first desk offers the whole Crash Course, in the same room, ending in the match with its chest; saved as FFP Test 258, next its publish and Alan's phone. [handoff-2026-12-29-2332-beta-lane-whole-course-same-room.md](handoff-2026-12-29-2332-beta-lane-whole-course-same-room.md)
+Previous (beta): [the frozen desk screen](handoff-2026-12-29-2104-beta-lane-frozen-desk-found-and-fixed.md)
 
 
 
