@@ -122,6 +122,41 @@ function DevTools.menu(initialCategory)
 	local RAM_WAYS, ramWay = { "front", "side", "behind" }, 1
 	local CATEGORIES = {
 		{ "Match", {
+			-- What the phone says the thumb does, and what the plane makes of it (Alan 2026-12-29: a full push turned like a half one).
+			{ "Stick: show the numbers", function()
+				local old = player.PlayerGui:FindFirstChild("StickNumbers")
+				if old then old:Destroy(); return end
+				local Touch, State = require(script.Parent.TouchControls), require(script.Parent.FlightController).state
+				local gui = Instance.new("ScreenGui")
+				gui.Name, gui.DisplayOrder, gui.ResetOnSpawn, gui.Parent = "StickNumbers", 60, false, player.PlayerGui
+				local words = Instance.new("TextLabel")
+				words.AnchorPoint, words.Position, words.AutomaticSize = Vector2.new(0.5, 0), UDim2.fromScale(0.5, 0.16), Enum.AutomaticSize.XY
+				words.BackgroundColor3, words.BackgroundTransparency, words.TextColor3 = Color3.new(), 0.35, Color3.new(1, 1, 1)
+				words.Font, words.TextSize, words.Parent = Enum.Font.Code, 15, gui
+				local room = Instance.new("UIPadding")
+				room.PaddingLeft, room.PaddingRight, room.PaddingTop, room.PaddingBottom, room.Parent = UDim.new(0, 10), UDim.new(0, 10), UDim.new(0, 8), UDim.new(0, 8), words
+				local Input, from, far, moves, best, turned, nose, since, was, noseWas = game:GetService("UserInputService"), {}, 0, 0, 0, 0, 0, os.clock(), nil, nil
+				local links = {
+					Input.TouchStarted:Connect(function(touch) from[touch] = touch.Position end),
+					Input.TouchMoved:Connect(function(touch) if from[touch] then moves += 1; far = math.max(far, (touch.Position - from[touch]).Magnitude) end end),
+					Input.TouchEnded:Connect(function(touch) from[touch] = nil end),
+					RunService.RenderStepped:Connect(function()
+						best = math.max(best, Touch.stick.Magnitude)
+						if was and State.aim then turned += math.deg(math.acos(math.clamp(was:Dot(State.aim), -1, 1))) end
+						was = State.aim
+						local mine = workspace:FindFirstChild("Planes") and workspace.Planes:FindFirstChild(tostring(player.UserId))
+						local look = mine and mine:FindFirstChild("Root") and mine.Root.CFrame.LookVector
+						if noseWas and look then nose += math.deg(math.acos(math.clamp(noseWas:Dot(look), -1, 1))) end
+						noseWas = look
+						local gone = os.clock() - since
+						if gone < 0.5 then return end
+						words.Text = string.format("finger moved %d points, %d reports\nstick %d%%   aim turns %d, plane %d a second\nsteering speed %.1f   help %d%%   enemy mark: %s", far, moves, best * 100, turned / gone, nose / gone, Root:GetAttribute("Sensitivity") or 1, (player:GetAttribute("EasyAim") or 0) * 100, State.leadPoint and "yes" or "no")
+						far, moves, best, turned, nose, since = 0, 0, 0, 0, 0, os.clock()
+						for touch in from do far = math.max(far, (touch.Position - from[touch]).Magnitude) end
+					end),
+				}
+				gui.Destroying:Connect(function() for _, link in links do link:Disconnect() end end)
+			end, test = true, close = true },
 			{ "Fold cam (a bot folds you)", function() round("devFoldMe") end, close = true },
 			-- The fold cam's weapon card as the buy moment (Alan's pick B, 2026-12-13): folded with a paid gun you don't have.
 			{ "Fold cam, paid gun (Buy now)", function() round("devFoldMe", "paid") end, close = true },

@@ -56,7 +56,8 @@ and that same scrap, printed like the plane, flutters off ([Alan's rules](../pla
   `ALSO_SOLID` toys collide as plain boxes, which carry no shape data for phones to download. Lamps and the crane collide
   by invisible blocks fitted to their pieces (`SHAPED`), so flying under a lamp's head or the crane's arm is clear. Nothing outside the room is
   solid (planes can't get there). See-through
-  on purpose: landing rings, hanging threads, desk hangars and runway lights (the landing path), and wall pictures.
+  on purpose: landing rings, hanging threads and runway lights (the landing path), and wall pictures. **The 16 desk hangars are solid since 2026-12-29** (Alan; before, planes and shots went through them; in FFP Test's Studio, not flown yet):
+  walls, roof and back by their exact shape, open in front. A plane coming home is flown in by the game, so nobody crashes into their own. The camera ignores walls until the plane is flying (`ChaseCamera`): the back wall is nearer than it is.
   The old rulebook text below is superseded where it differs.
 
 *Moved word for word from the old rulebook (GAME_SPEC.md, version 1.0). Starting tuning, not tested balance.*

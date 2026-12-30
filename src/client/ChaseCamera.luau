@@ -150,7 +150,8 @@ function Camera.start(getPlane)
 		local behind = position + look * distance - up * height - focus
 		-- Pull in when a wall or building sits between the plane and the camera.
 		local offset = position - (behind - look * behind:Dot(look)) * tuck - focus
-		local final = View.place(focus, offset, params)
+		-- (not on its way out of or into the hangar: its solid back wall is nearer than the camera, which looks in through it)
+		local final = (remains or plane:GetAttribute("State") == "FLYING") and View.place(focus, offset, params) or focus + offset
 		local health = plane:GetAttribute("Health") or 0
 		if previousLife == plane:GetAttribute("Life") and health < previousHealth then shake = SHAKE_ON_HIT end
 		previousLife, previousHealth = plane:GetAttribute("Life"), health

@@ -55,7 +55,8 @@ FIT = {"house": 30, "stall": 22, "playground": 50, "picnic": 12, "goal": 24, "po
 SOLID = {"tree", "pine", "house", "stall", "boathouse", "barn", "petrol_station", "fire_station", "hangar", "terminal", "fountain",
          "monorail-pylon"}
 # Every real object in the room is solid (Alan 2026-11-07: planes flew through things); these toys were see-through
-# before. Still see-through on purpose: landing rings, threads, desk hangars, runway lights (the landing path).
+# before. Still see-through on purpose: landing rings, threads, runway lights (the landing path). The desk hangars are
+# solid since 2026-12-29 (toy-placements.json), by their exact shape: walls, roof and back, open in front.
 # They collide as plain boxes: an exact shape is stored in every part and phones download it with the town (510 exact
 # shapes took the phone's town from ~10 s to ~40 s, v493). save_place.py leaves them as boxes.
 ALSO_SOLID = {"cubby-shelf", "crane", "site-building", "site-cabin", "site-toilet", "site-fence", "playground",

@@ -78,6 +78,7 @@ local THINGS = {
 	{ "chalkeraser", "chalk eraser", { "{v} flew into the chalk eraser and came out as chalk dust" } },
 	{ "landing%-ring", "landing ring", { "{v} flew into the landing ring instead of through it" } },
 	{ "runway", "desk runway", { "{v} came in too low and hit the runway" } },
+	{ "desk%-hangar", "hangar", { "{v} missed the hangar door", "{v} tried to park through the hangar wall" } },
 	{ "desk", "desk", { "{v} crash-landed on somebody's desk", "{v} landed on a desk the hard way", "{v} turned a desk into a crash site" } },
 	{ "chair", "chair", { "{v} got stuck under a chair like old gum", "{v} flew into a chair. The chair was fine" } },
 	{ "bookshelf", "bookshelf", { "{v} got shelved", "{v} flew into the bookshelf and stayed for story time" } },
