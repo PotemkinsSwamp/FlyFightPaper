@@ -20,8 +20,8 @@ Previous (marketing): [TikTok and Moments read, creators picked](handoff-2026-12
 
 [First Fold trails saved](handoff-2026-12-09-1629-trails-lane-first-fold-saved.md). Cloud version 1623 includes Dragon gold and ash, unpublished. Next check ordinary equipment with two players.
 
-★ START HERE (beta): what a new player meets after the first match is built, not published; next a Studio check at PC and phone size, then Alan's go. [handoff-2026-12-29-1317-beta-lane-first-match-plan-built.md](handoff-2026-12-29-1317-beta-lane-first-match-plan-built.md)
-Previous (beta): [the first-match plan, nothing built](handoff-2026-12-29-0250-beta-lane-first-match-plan-nothing-built.md)
+★ START HERE (beta): the desk hangars are solid and saved in FFP Test (not published); the slow phone stick on version 251 is not explained yet: read Alan's screenshot of the stick's numbers. [handoff-2026-12-29-2053-beta-lane-solid-hangars-and-the-slow-stick.md](handoff-2026-12-29-2053-beta-lane-solid-hangars-and-the-slow-stick.md)
+Previous (beta): [the first-match plan is built](handoff-2026-12-29-1317-beta-lane-first-match-plan-built.md)
 
 
 
