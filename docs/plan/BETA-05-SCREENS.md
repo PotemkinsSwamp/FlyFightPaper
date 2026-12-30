@@ -14,11 +14,11 @@ Every screen that is new or changes for the [0.5 beta update](COME-BACK-TOMORROW
 | Main menu | [01](../../.planning/beta-05/01-main-menu.jpg) | the day's mode on a big card, Duel as a second big button; Training and Settings move down. "TODAY", not "today only", since the others can be bought | "looks good to me" |
 | Class Schedule | [02](../../.planning/beta-05/02-class-schedule.jpg) | the seven days; opens from the day's card. The other days carry a price: [pick the next mode](COME-BACK-TOMORROW-PLAN.md#pick-the-next-mode-for-robux-alan) | okay, with our plane |
 | Coming back | [03](../../.planning/beta-05/03-things-have-changed.jpg) | shown once | okay |
-| What "Show me" opens | [04](../../.planning/beta-05/04-whats-new.jpg) | one page, four rows; each button goes straight to the thing | he asked what it does; new |
-| Cards at the start of a mode | [Paper Grab](../../.planning/beta-05/05a-card-paper-grab.jpg), [Duel](../../.planning/beta-05/05b-card-duel.jpg), [Ink Spill](../../.planning/beta-05/05c-card-ink-spill.jpg), [Homework](../../.planning/beta-05/05d-card-homework.jpg), [Gold Rush](../../.planning/beta-05/05e-card-gold-rush.jpg), [Last Plane](../../.planning/beta-05/05f-card-last-plane.jpg), [Blimp](../../.planning/beta-05/05g-card-blimp.jpg) | "Collect the paper!" instead of "Fly through the ball!"; the homework is a flag, never a roll | yes to the others |
-| Score strips | [06](../../.planning/beta-05/06-score-strips.jpg) | today's pencil strip with other contents. Rounds in words ("Round 2 of 3"): nobody knew what the dots meant | good |
+| What "Show me" opens | [04](../../.planning/beta-05/04-whats-new.jpg) | one page, three rows; each button goes straight to the thing. The slow heal is out before the update, so it isn't on it (Alan) | three rows, his |
+| Cards at the start of a mode | [Paper Grab](../../.planning/beta-05/05a-card-paper-grab.jpg), [Duel](../../.planning/beta-05/05b-card-duel.jpg), [Ink Spill](../../.planning/beta-05/05c-card-ink-spill.jpg), [Homework](../../.planning/beta-05/05d-card-homework.jpg), [Gold Rush](../../.planning/beta-05/05e-card-gold-rush.jpg), [Last Plane](../../.planning/beta-05/05f-card-last-plane.jpg), [Blimp](../../.planning/beta-05/05g-card-blimp.jpg) | "Collect the paper!" instead of "Fly through the ball!"; the homework is a flag, never a roll, and its two strings are tied to the plane | yes |
+| Score strips | [06](../../.planning/beta-05/06-score-strips.jpg) | today's pencil strip with other contents. Rounds are dots; when a round starts its dot fills with a small pop, so one sees what they are ("intuitive as long as you see it go up") | good |
 | Somebody picked the next mode | [07](../../.planning/beta-05/07-mode-picked.jpg) | in the hangar, instead of the vote | new |
-| Sunday's vote | [08](../../.planning/beta-05/08-sunday-vote.jpg) | the map vote's cards with modes on them | didn't understand the first one; simpler now |
+| Sunday's vote | [08](../../.planning/beta-05/08-sunday-vote.jpg) | the map vote's cards with modes on them. *Claude's:* four of the six modes each time; the two left out are always on the next vote | understood |
 | Duel: searching | [10](../../.planning/beta-05/10-duel-search.jpg) | the three buttons come after 30 to 45 seconds; until then only the sign and Leave | good |
 | Duel: the bot | [11](../../.planning/beta-05/11-duel-bot.jpg) | says that it plays at your level, not that it learns | his wording |
 | Duel: found | [12](../../.planning/beta-05/12-duel-found.jpg) | both planes, names and ranks | good |
@@ -32,6 +32,27 @@ Every screen that is new or changes for the [0.5 beta update](COME-BACK-TOMORROW
 | Last Plane Flying | [24](../../.planning/beta-05/24-fri-last-plane.jpg), [glass box](../../.planning/beta-05/25-fri-waiting-box.jpg) | planes left, time to the next lights out; in the box you stand and watch from above, or press Watch to follow a plane | no throwing |
 | Blimp | [26](../../.planning/beta-05/26-sat-blimp.jpg) | the blimp's health, your place by damage, your Paper so far, health on each weapon | fine |
 | Results | [28](../../.planning/beta-05/28-results-with-rank.jpg) | **today's scoreboard, changed slightly,** not a new one: the mode's columns and a thin rank bar | good |
+
+## Which pieces are there, which are new
+Checked against `src/first/UIAssets.luau` (2026-12-30). *Claude's list, Alan hasn't agreed to it; the counts are an estimate.* Small pieces are packed many to one picture, as the game does already, so the number of uploads stays low.
+
+| Piece | Where from | Uploads |
+|---|---|---|
+| Buttons (yellow, blue, green, red strips), the round X, pins, the Robux button | the menu's, the shop's, the hangar's | 0 |
+| The green board of the Class Schedule | the shop window's board | 0 |
+| Day cards, vote cards | the shop's cream square; the map vote's cards | 0 |
+| Gold star, sparkles, stack of Paper, wrench, weapon pictures, rank badges, check mark, arrow | in the game | 0 |
+| Rank bar | the report card's XP bar | 0 |
+| Scoreboard | today's, other column pictures | 0 |
+| Cream sheet of the pop-ups and duel cards | the chest prize's cream sheet | 0 |
+| **The pencil strip in other colours** | tip, eraser and how it grows to its words stay; its paper is lilac, so the paper comes once more in cream, and the game colours it. Left all lilac: 0 | 2 |
+| **Small pictures:** the plane in its colours, ink splash, homework flag, crown, light bulb, empty and full dots, red and blue ball, blimp, desk, robot head, eye, chalkboard, voting box | cut from the pictures here, on two sheets | 2 |
+| **The seven mode cards** | finished pictures without words, two on each sheet | 4 |
+| **The coloured back paper** of pop-ups and duel cards | one white torn paper, coloured by the game | 1 |
+| **The day's card** on the menu | red under cream, empty; the picture on it is the mode's small one | 1 |
+| **Together** | | **about 10** |
+
+**Made by the game, never uploaded:** all words and numbers, the timer, the dots filling, the blimp's health bar, whose name is where.
 
 **Not drawn:** the Notify Me card in the menu (only if the event page goes up), the results of the other modes (same page, other columns).
 

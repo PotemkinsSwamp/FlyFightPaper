@@ -287,7 +287,7 @@ His idea, 2026-12-30: whoever pays Robux chooses the mode of the next match, any
 
 **The event page.** What Roblox says ([events](https://create.roblox.com/docs/production/promotion/experience-events), [in the game](https://create.roblox.com/docs/reference/engine/classes/SocialService)), read 2026-12-30:
 - It has a title, a subtitle, a description, a picture, a start and an end; players press Notify Me and get a message when it starts. It shows on the game's page, and on the group's if a group admin makes it.
-- To be picked for featuring it has to be sent in at least 7 days before the start: **too late for January 4.** The page itself can go up any day. The list of trending events wants 1,000 people who pressed the button.
+- **Featuring** is Roblox's marketing team choosing events to show outside Roblox, in the app stores and on Roblox's own channels, for free. It has to be sent in at least 7 days before the start; Roblox gives no reason for the 7 days (read again 2026-12-30). **Too late for January 4.** The page itself can go up any day. The list of trending events wants 1,000 people who pressed the button.
 - A game can ask its players itself (`PromptRsvpToEventAsync`).
 - Not found: whether the start can be moved once it is up. For featuring Roblox asks not to change it. So the date has to be one we keep.
 - *Claude's:* the page promises only "duels" and "new modes all week", no names of modes, no ranks. While it is up, a small card in the menu with Notify Me.
