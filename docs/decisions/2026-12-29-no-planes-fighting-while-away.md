@@ -13,6 +13,6 @@
 - **Gun Game (every takedown gives the next weapon): never the normal game.** "That ruins the entire game by putting that in as the actual game." It is a game mode for a later update, an idea he already had.
   - **Turned down for beginner matches too** (the same evening, after first seeing it "possibly"): "it does show them the kind of weapons that exist, but ... it does it in the wrong way. Because then it ruins our whole flow about you switching your weapon, you switching your plane, and the game telling you to do those things."
 - **Last plane flying (one life a round): a game mode for later.** "We're not ready for."
-- **Kill streaks: yes, they help.** "They make you want to survive, so that you can get off a kill streak. And in the beginning matches, it should be really easy to survive." What a streak earns is still open ([proposal](../plan/REAL-OPPONENTS-PLAN.md)).
+- **Kill streaks: yes, they help.** "They make you want to survive, so that you can get off a kill streak. And in the beginning matches, it should be really easy to survive." **What they are:** real kill streaks, not a shot from a weapon we already have: "you're trying to fit the kill streaks into things that already exist." Each gives "an advantage somehow via support, defense, or attack", and is "classroom themed". Which ones is still open ([ideas](../plan/REAL-OPPONENTS-PLAN.md)).
 
 Back to [decisions](README.md)

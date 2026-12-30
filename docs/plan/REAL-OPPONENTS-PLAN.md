@@ -53,9 +53,25 @@ First matches ever, beginner rooms, versions 2515 and 2516 (843 players). This c
 | What ended a run of 3 or more | 56% a crash, 22% shot |
 
 - **So surviving means not crashing.** Bots are hardly a danger to them. Streaks and the help near walls ([roadmap row 25](BETA-ROADMAP.md), agreed) belong together: a streak lost to a wall annoys, one lost to a plane makes you want revenge.
-- *Claude's proposal, not agreed:* 3 takedowns without going down earn one Guided Eraser shot, 5 one Pencil shot, 8 make you Most Wanted (exists). The shot is extra, on its own button: your own gun and plane stay, so nothing gets in the way of choosing and buying. Going down loses it. Small marks by the plane fill with each takedown, so it needs no reading.
-- It also lets a new player fire the weapons that unlock at levels 22 and 40, as something earned.
-- *To settle:* strong players get stronger from it, so one shot each time, never a better gun; what bots get; how a beginner aims the eraser, which locks on while held.
+- **Turned down:** one Guided Eraser or Pencil shot as the prize. Alan wants real kill streaks: support, defense or attack, classroom themed.
+
+*Claude's ideas, none agreed. Each is a real classroom thing that does what it looks like:*
+
+| Kind | Streak | What you see | In other shooters |
+|---|---|---|---|
+| Attack | **Paper Ball Barrage** | Your kid stands up at the desk and hurls giant paper balls at the enemies nearest you | Airstrike |
+| Attack | **Stapler Turret** | A stapler lands on a roof and fires staples at enemies who come near, about 20 seconds | Sentry gun |
+| Attack | **Wingmen** | Two little paper planes fold out beside you and shoot what you shoot | Drones |
+| Defense | **Textbook** | An open book flies behind you and takes the shots; pages fly off until it is used up | Shield |
+| Defense | **Chalk Dust** | Two board erasers clap: a big cloud that hides you, and missiles lose you | Smoke |
+| Support | **Tape** | Tape wraps round your plane and mends it; in team modes the teammates near you too | Repair drop |
+| Support | **Projector** | The classroom projector switches on and its light sweeps the town: every enemy is pointed out to your team | UAV |
+| Support | **Teacher's Looking!** | The room goes quiet, and for 5 seconds no enemy may shoot. You still can | EMP |
+
+- *First three, Claude's pick:* Textbook at 3, Paper Ball Barrage at 5, Teacher's Looking at 7. The defense comes first because it helps you live to the next one.
+- *Later:* you choose your three in the hangar, like your guns, and unlock more; this belongs to the flow of choosing and buying that Alan protects.
+- The kid already throws your plane at the first launch and lobs a paper ball in the Sneaky Toss emote, so the barrage starts from movements we have.
+- *To settle:* how strong each is; what bots get; free-for-all and team modes; that several at once keep the frame rate on slow phones; the button on a phone; your own marks that fill with each takedown.
 - Today a third takedown in one life pays 25 points and nothing else.
 
 **Not looked up:** how long these modes hold players; nobody publishes that.
