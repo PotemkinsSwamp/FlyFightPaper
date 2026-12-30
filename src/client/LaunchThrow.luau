@@ -476,10 +476,8 @@ local function seatedTurns(kid)
 end
 local function myKid()
 	local id = tostring(Players.LocalPlayer.UserId)
-	for _, place in Rooms.all() do
-		for _, model in place.room:GetChildren() do
-			if model:GetAttribute("SeatedAvatar") and model:GetAttribute("PilotId") == id and model:GetAttribute("SeatedPoseLoaded") then return model end
-		end
+	for _, model in Rooms.kids() do
+		if model:GetAttribute("PilotId") == id and model:GetAttribute("SeatedPoseLoaded") then return model end
 	end
 	return nil
 end

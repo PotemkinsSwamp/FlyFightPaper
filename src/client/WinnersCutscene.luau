@@ -16,6 +16,7 @@ local Ranks = require(Root.Shared.Ranks)
 local PaperUI = require(script.Parent.PaperUI)
 local Audio = require(script.Parent.Audio)
 local Light = require(script.Parent.LightMode)
+local Rooms = require(Root.Shared.Rooms)
 
 local PLACES = { "1st", "2nd", "3rd" }
 local COLORS = { Color3.fromRGB(255, 205, 40), Color3.fromRGB(220, 225, 235), Color3.fromRGB(230, 140, 70) }
@@ -165,8 +166,8 @@ local function shotRule(item)
 	if at ~= workspace or top.Name:match("^Winner") or top == workspace.Terrain or top:IsA("Camera") then return "never" end
 	if item:IsA("BillboardGui") or top.Name == "Planes" then return "always" end
 	if top.Name == "LightTown" then return PLAIN[item.Name] or "check" end
+	if top.Name == "DeskKids" then return "never" end -- students: the winner desks' are handled on their own
 	if top.Name ~= "Arena" or not child then return "check" end
-	if child:GetAttribute("SeatedAvatar") then return "never" end -- students: the winner desks' are handled on their own
 	if child.Name == "CityToys" and entry then
 		if entry.Name == "landing-ring" or entry.Name:match("^monorail%-pylon") or entry.Name:match("^monorail%-beam") then return "always" end
 		return KEEP_TOYS[entry.Name] and "never" or "check"
@@ -1848,9 +1849,9 @@ function Cutscene.play(winners, onStage, seed)
 		local desk = desks[place]
 		local shift = flat(desks[1].Position - desk.Position)
 		shift = shift.Unit * (shift.Magnitude - desk.Size.X - DESK_GAP)
-		local items = {}
+		local items = Rooms.kids()
 		for _, item in room:GetChildren() do
-			if item.Name:match("^Desk") or item.Name:match("^Chair") or item:GetAttribute("SeatedAvatar") then table.insert(items, item) end
+			if item.Name:match("^Desk") or item.Name:match("^Chair") then table.insert(items, item) end
 		end
 		for _, item in toys and toys:GetChildren() or {} do
 			if DESK_KIT[item.Name] then table.insert(items, item) end
@@ -1879,8 +1880,8 @@ function Cutscene.play(winners, onStage, seed)
 		for place, desk in desks do
 			local entry = winners[place]
 			if entry and not state.winners[place] then
-				for _, source in room:GetChildren() do
-					if source:IsA("Model") and source:GetAttribute("PilotId") == entry.actorId then
+				for _, source in Rooms.kids() do
+					if source:GetAttribute("PilotId") == entry.actorId then
 						-- The small winner's own model, moved as one: an anchor at the desk spot and `cast` (the avatar,
 						-- books and plane: what the black cover covers). Their spotlight is a model of its own, further away.
 						local world = Instance.new("Model")
@@ -1917,8 +1918,8 @@ function Cutscene.play(winners, onStage, seed)
 				end
 				local w = state.winners[place]
 				local chair = w and room:FindFirstChild("Chair" .. desk.Name:sub(5))
-				for _, model in room:GetChildren() do
-					if chair and model:GetAttribute("SeatedAvatar") and flat(model:GetPivot().Position - chair.Position).Magnitude < 120 then
+				for _, model in Rooms.kids() do
+					if chair and flat(model:GetPivot().Position - chair.Position).Magnitude < 120 then
 						state.hidden[model] = true; setHidden(model, true)
 					end
 				end

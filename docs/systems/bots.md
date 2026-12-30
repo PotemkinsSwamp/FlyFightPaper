@@ -192,7 +192,7 @@ invulnerable debug bots or target-board practice.
 | `src/shared/BotRosterRules.luau` | How many bots, which skill, and which cast name each takes |
 | `src/shared/BeginnerRules.luau` | Beginner rooms: when a player is done with them, and how bots meet each player there. Test: `tests/unit/Beginner.spec.luau` |
 | `src/shared/PilotRating.luau` | The pilot rating: each counted match's change, rating to bot level, a bot's tier from the room's level. Test: `tests/unit/PilotRating.spec.luau` |
-| `src/server/AvatarService.luau` | Seated avatars at desks (none for lesson planes: Pals and practice targets, Alan 2026-10-22), bot looks (`Service.look`) |
+| `src/server/AvatarService.luau` | Seated avatars at desks, in `workspace.DeskKids`, never inside the room's model (none for lesson planes: Pals and practice targets, Alan 2026-10-22), bot looks (`Service.look`) |
 | `src/shared/AvatarLook.luau` | Takes the body's 3D clothing (jackets, sweaters, shirts, pants, shorts, skirts) off every avatar our game builds, players and bots, so emotes can be seen; hair, shoes, hats and the body stay ([decision](../decisions/2026-11-25-3d-clothing-comes-off.md)). Test: `tests/unit/AvatarLook.spec.luau` |
 | `src/server/Matchmaking.luau, src/server/MatchmakingAdapter.luau` | Players' (public) or beginner's (reserved) rooms, transfers |
 

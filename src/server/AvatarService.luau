@@ -135,7 +135,8 @@ function Service:assign(p)
   root.Anchored=true
   local offset=p.home.LookVector*-115+Vector3.new(0,8,0)
   model:PivotTo(CFrame.new(p.home.Position+offset)*p.home.Rotation)
-  model.Parent=self.flight.desks[p.seat].Parent;self.models[p.id]=model
+  model.ModelStreamingMode=Enum.ModelStreamingMode.Persistent -- (small, and seen across the room)
+  model.Parent=self.flight.kids;self.models[p.id]=model
   -- Roblox's own sitting animation supports supplied R6/R15 joints, including AnimationConstraint.
   local seated=pcall(function()
    local animation=Instance.new("Animation");animation.Name="SeatedPose"

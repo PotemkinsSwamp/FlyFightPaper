@@ -298,10 +298,8 @@ function Life.start()
 	end)
 	task.spawn(function() -- kids come and go with their pilots
 		while true do
-			for _, place in require(Root.Shared.Rooms).all() do
-				for _, model in place.room:GetChildren() do
-					if kids[model] == nil and model:GetAttribute("SeatedAvatar") and model:GetAttribute("SeatedPoseLoaded") then kids[model] = setup(model) end
-				end
+			for _, model in require(Root.Shared.Rooms).kids() do
+				if kids[model] == nil and model:GetAttribute("SeatedPoseLoaded") then kids[model] = setup(model) end
 			end
 			for model, k in kids do if not model.Parent then if k then drop(k) end; kids[model] = nil end end
 			task.wait(1)

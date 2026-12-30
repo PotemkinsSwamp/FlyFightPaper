@@ -6,6 +6,7 @@ local assets = game:GetService("AssetService")
 local compact = require(script.Parent:FindFirstChild("CompactMesh") or script.Parent.Parent:FindFirstChild("CompactMesh"))
 local finished = require(script.Parent:FindFirstChild("FinishedShape") or script.Parent.Parent:FindFirstChild("FinishedShape"))
 local Thrift = require(script.Parent:FindFirstChild("EffectThrift") or script.Parent.Parent:FindFirstChild("EffectThrift"))
+local breathe = require(script.Parent:FindFirstChild("Breathe") or script.Parent.Parent:FindFirstChild("Breathe"))
 local V,C,A = Vector3.new,CFrame.new,CFrame.Angles
 local rgb,white = Color3.fromRGB,Color3.new(1,1,1)
 local AWAY = C(0,1e5,0)
@@ -83,6 +84,7 @@ local BURSTS,POSES,CRUMBS,CRUMB_LONG,CRUMB_WIDE=3,30,14,3.5,1.25
 local shapes,building=nil,false
 local corners={{-1,-1},{1,-1},{1,1},{-1,1}}
 local function addCube(mesh,at,size,color)
+ breathe()
  local seen={}
  local function corner(...)
   local x,y,z=...
@@ -367,7 +369,7 @@ local function copyMist(mist)
     end
     local f=mesh:BatchAdd(Enum.MeshAttribute.Face,faces)
     mesh:BatchSetFaceAttributes(f,uvs) mesh:BatchSetFaceAttributes(f,inks)
-    if i%40==0 then task.wait() end
+    breathe()
    end
    return {mesh=compact(mesh),ids=ids}
   end)
@@ -485,15 +487,19 @@ end
   specks.CFrame=anchor.CFrame specks.Parent=folder
   sheet={mesh=Thrift.sheet(mesh),o=o,dots=Thrift.sheet(dots),specks=specks,ids=ids}
  end) end
- local chips={}
+ local chips,glitter={},{}
+ local function fill() -- (in flight on its own thread, a few a frame: all 260 pieces at once were a 15 to 28 ms frame)
+ local made={}
  for i=1,(if preview then 36 else 120) do
+  if not preview then breathe() if closed then return end end
   local o=visual(folder,chip.part)
   o.Color=rgb(201,204,222)
   if preview then o.Material=Enum.Material.Neon end -- (the window's light left them dark specks on the page)
-  chips[i]={o=o,size=chip.unit*.90}
+  made[i]={o=o,size=chip.unit*.90}
  end
- local glitter={}
+ chips=made -- (all or none: a chip's place in the list is its place on the path)
  for i=1,(if preview then 70 else 140) do
+  if not preview then breathe() if closed then return end end
   if preview then -- a white speck; every fifth also a star of two crossed bars, as the flight's
    local function lit(ball)
     local o=visual(folder)
@@ -506,6 +512,8 @@ end
   end
   glitter[i]={star=i%5==0 and star(anchor) or nil}
  end
+ end
+ if preview then fill() else task.spawn(fill) end
 local function helix(d,side)
  local a=d*.80-clock*1.85+side*math.pi
  local width=.40+.60*smooth(d/4.8)
@@ -656,6 +664,7 @@ local function auraCards(eye)
  end
 end
 local function fragments()
+ if #chips==0 then return 0 end
  -- Keep about 17 chips in the first 15 studs regardless of flight speed.
  local newest=math.floor(travel/.86)
  local count=0
@@ -705,6 +714,7 @@ local function volume(name,opacity)
  table.insert(meshes,mesh)
  local rows={}
  for i=0,N do
+  breathe()
   local row={tint=mesh:AddColor(white,1)}
   rows[i]=row
   for j=0,M do

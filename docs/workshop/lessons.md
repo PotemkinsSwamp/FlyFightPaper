@@ -2836,6 +2836,11 @@ Back to [HOME](../HOME.md)
 - **To compare two versions of the code in a real match**, fly the same plan twice, old and new sources put into Studio in
   turn, with nothing else running on the PC. A run beside another game read a quarter slower.
 
+## A freeze when something joins the room (2026-12-30)
+- **The server adds, moves or removes nothing inside `workspace.Arena` while people play.** It is one always-loaded model (`PersistentPerPlayer`) of 26,000 pieces, and each such change froze the server 90 to 137 ms.
+  Put it in a folder beside the room (`workspace.Planes`, `workspace.DeskKids`, `workspace.SmallTowns`): that costs nothing. Rays that Include the room need the new folder in their list too (`Rooms.solid`, `FlightService`).
+- **In Studio the server and the player share one program,** so a server freeze looks like a slow frame on the player's side. Log both sides' frames with what was added in each before blaming the drawing.
+
 ## Making an effect faster (2026-12-20)
 - **Photograph old and new flying together before believing "it looks the same".** Both versions run side by side in Studio's
   editor (`.planning/trail-bench/`, no Play). It caught two faults no number showed: a trail that lost its colours, and one

@@ -16,7 +16,7 @@
 --   the skin's main colour, wearing the outline: Roblox draws that from 1,000 studs and more even at its lowest level, a real plane to 500.
 --  Decoration further off than REST stands still (InView.reach).
 --  What was still drawn whole (counted 2026-12-26: up to 860,000 triangles, the copy only 100,000 of them): big decoration has Roblox's own
---   simplest shape (SIMPLE), a far kid only body, hair, hat and back (KID), a far pilot's hangar no furniture (HangarWalls), planes no outline
+--   simplest shape (SIMPLE), a far kid only body, hair and one hat (KID), a far pilot's hangar no furniture (HangarWalls), planes no outline
 --   (FlightHUD: the far shape wears its side's colour), and lamps that light nothing are off.
 -- The room alone, for whoever set Roblox's graphics by hand to about the middle or lower (Alan 2026-12-23: "half of the world's not going to
 -- be rendered in"): Roblox then stops drawing what is 1,500 studs off, and the room is 2,000 across. The copy is drawn whole from anywhere.
@@ -59,8 +59,8 @@ local TRIM = { Rivet = true, DuctCrease = true }
 -- in another, four of them see-through: the ground and one of clouds are enough.
 local SIMPLE = { FloorPlant1 = true, FloorPlant2 = true, Earth = true, PlanetSkin2 = true, PlanetSkin3 = true, Globe = true, Jupiter = true }
 local SHELL = { Clouds2 = true, Atmosphere1 = true, Atmosphere2 = true }
-local KID = 600 -- a kid further off than this wears only these
-local WORN = { [Enum.AccessoryType.Hair] = true, [Enum.AccessoryType.Hat] = true, [Enum.AccessoryType.Back] = true, [Enum.AccessoryType.Unknown] = true }
+local KID = 300 -- a kid further off than this wears only these, and its biggest hat (600 studs and every hat and back until 2026-12-30)
+local WORN = { [Enum.AccessoryType.Hair] = true, [Enum.AccessoryType.Unknown] = true }
 local REAL = {}
 for _, id in Config.real do REAL[tostring(id)] = true end
 
@@ -274,17 +274,22 @@ local function wholeKids()
 	table.clear(kids)
 end
 local function dressKids(eye)
-	for _, model in workspace.Arena:GetChildren() do
+	for _, model in Rooms.kids() do
 		if kids[model] or not model:GetAttribute("SeatedPoseLoaded") then continue end
 		local kid = { at = model:GetPivot().Position, away = false, small = {} }
 		for _, item in model:GetChildren() do
 			local handle = item:IsA("Accessory") and not WORN[item.AccessoryType] and item:FindFirstChild("Handle")
 			if handle then table.insert(kid.small, handle) end
 		end
+		local hat, at = 0, nil
+		for i, handle in kid.small do
+			if handle.Parent.AccessoryType == Enum.AccessoryType.Hat and handle.Size.Magnitude > hat then hat, at = handle.Size.Magnitude, i end
+		end
+		if at then table.remove(kid.small, at) end
 		kids[model] = kid
 	end
 	for model, kid in kids do
-		if model.Parent ~= workspace.Arena then kids[model] = nil; continue end
+		if not model.Parent then kids[model] = nil; continue end
 		local away = Light.far((kid.at - eye).Magnitude, kid.away, KID)
 		if away ~= kid.away then setKid(kid, away) end
 	end
@@ -440,7 +445,9 @@ local function step()
 		table.insert(parts, f.part); table.insert(frames, body.CFrame)
 	end
 	if #parts > 0 then workspace:BulkMoveTo(parts, frames, Enum.BulkMoveMode.FireCFrameChanged) end
-	if on and not ending and os.clock() - kidsAt > 0.25 then kidsAt = os.clock(); dressKids(eye) end
+	if os.clock() - kidsAt < 0.25 then return end -- (what stands still is looked at four times a second)
+	kidsAt = os.clock()
+	if on and not ending then dressKids(eye) end
 	if shown then
 		writeBoard(eye)
 		for _, desk in if ending then {} else desks do

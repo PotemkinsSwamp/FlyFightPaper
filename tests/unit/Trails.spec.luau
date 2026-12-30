@@ -251,9 +251,9 @@ function Spec.run()
 		local camera = Instance.new("Camera")
 		local preview = HangarPreview.new(world,model,"doodle_line")
 		preview:step(0.1,camera)
-		for _ = 1,60 do if preview.effect.wirePart or preview.effect.lines then break end task.wait() end
+		for _ = 1,400 do if preview.effect.wirePart or preview.effect.lines then break end task.wait() end
 		assert(preview.effect.wirePart or preview.effect.lines,"neither the one shape nor the loose strokes came")
-		preview:step(0.01,camera)
+		preview:step(0.04,camera) -- (a redraw: thirty a second at most)
 		local lines,mirror = table.unpack(preview.effect.strokePoints)
 		assert(#lines==72 and #mirror==72)
 		if preview.effect.wirePart then
@@ -339,9 +339,9 @@ function Spec.run()
 		camera.CFrame = CFrame.new(0,8,32)
 		local preview = HangarPreview.new(world,model,"dye_swirl")
 		local effect = preview.effect
-		for _ = 1,60 do
+		for _ = 1,400 do
 			preview:step(1/30,camera)
-			if #effect.cells > 0 then break end
+			if effect.cells[24] then break end -- (all of them: it is built over several frames)
 			task.wait()
 		end
 		local effects = require(game.StarterPlayer.StarterPlayerScripts.FlyFightPaper.LegendaryTrailEffects)
@@ -710,7 +710,7 @@ function Spec.run()
 		local home, now = Instance.new("Folder"), 0
 		home.Parent = workspace
 		local s = E.new("leaves", home, {}, nil, 0)
-		for _ = 1, 60 do if s.airRows or s.air then break end task.wait() end
+		for _ = 1, 400 do if s.airRows or s.air then break end task.wait() end
 		for _ = 1, 90 do now += 1 / 60; s.nextPose = 0; E.step(s, now, CFrame.new(0, 2000, -105 * now), 1) end
 		local beams = 0
 		for _, d in home:GetDescendants() do if d:IsA("Beam") then beams += 1 end end

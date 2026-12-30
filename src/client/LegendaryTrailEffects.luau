@@ -5,6 +5,7 @@ local Rocket = require(script.Parent.RocketSmoke)
 local Compact = require(script.Parent.CompactMesh)
 local Finished = require(script.Parent.FinishedShape)
 local Thrift = require(script.Parent.EffectThrift)
+local breathe = require(script.Parent.Breathe)
 local Effects = {}
 local random = Random.new()
 local OFF = CFrame.new(0, 1e5, 0)
@@ -310,9 +311,11 @@ local function foamMask(service)
 	local size = Vector2.new(128, 256)
 	local image = service:CreateEditableImage({Size = size})
 	if not image then return nil end
+	foamImage = image -- (shared while it is still being painted, so two sea trails never paint two)
 	local pixels = buffer.create(size.X * size.Y * 4)
 	buffer.fill(pixels, 0, 255)
 	for y = 0, size.Y - 1 do
+		breathe()
 		local angle = 2 * math.pi * y / size.Y
 		local v, w = math.cos(angle), math.sin(angle)
 		for x = 0, size.X - 1 do
@@ -329,7 +332,6 @@ local function foamMask(service)
 		end
 	end
 	image:WritePixelsBuffer(Vector2.zero, size, pixels)
-	foamImage = image
 	return image
 end
 
@@ -341,10 +343,12 @@ local function paintMask(service)
 	local size = Vector2.new(128, 512)
 	local image = service:CreateEditableImage({Size = size})
 	if not image then return nil end
+	paintImage = image
 	local pixels = buffer.create(size.X * size.Y * 4)
 	buffer.fill(pixels, 0, 255)
 	local random = Random.new(73)
 	for y = 0, size.Y - 1 do
+		breathe()
 		for x = 0, size.X - 1 do
 			local core = 1 - smooth(math.abs((x + 0.5)/64 - 1))
 			local grain = random:NextNumber()
@@ -353,7 +357,6 @@ local function paintMask(service)
 		end
 	end
 	image:WritePixelsBuffer(Vector2.zero, size, pixels)
-	paintImage = image
 	return image
 end
 
@@ -402,6 +405,7 @@ local function ashMask(service)
 	for _,radius in {35,16,7,3,1.5} do
 		local caps = table.create(side*side,0)
 		for _ = 1,math.ceil(1.6*side*side/(radius*radius)) do
+			breathe()
 			local x,y = rng:NextNumber(0,side),rng:NextNumber(0,side)
 			local r = radius*rng:NextNumber(0.54,1.31)
 			for py = math.floor(y-r),math.ceil(y+r) do
@@ -413,10 +417,10 @@ local function ashMask(service)
 			end
 		end
 		for i,h in caps do heights[i] += math.sqrt(h)*radius^(-0.25) end
-		task.wait()
 	end
 	local pixels = buffer.create(side*side*4)
 	for y = 0,side-1 do
+		breathe()
 		for x = 0,side-1 do
 			local i = index(x,y)
 			local h = heights[i]
@@ -449,6 +453,7 @@ local function addBillows(s)
 	local mesh = s.mesh
 	s.billows = {}
 	for i = 1, BANKS*3 do
+		breathe()
 		local small = i%3 ~= 1
 		local sides, rings = if small then 6 else 8, if small then 4 else 5
 		local repeatX = if small then 1 else 2
@@ -609,9 +614,11 @@ local function dyeWash(service,inks)
 	local side = 256
 	local size = Vector2.new(side,side)
 	local image = assert(service:CreateEditableImage({Size=size}))
+	dyeImage = image
 	local pixels = buffer.create(side*side*4)
 	local tau = 2*math.pi
 	for y = 0,side-1 do
+		breathe()
 		for x = 0,side-1 do
 			local u,v = x/side,y/side
 			local row = math.floor(v+0.5)
@@ -638,7 +645,6 @@ local function dyeWash(service,inks)
 		end
 	end
 	image:WritePixelsBuffer(Vector2.zero,size,pixels)
-	dyeImage = image
 	return image
 end
 
@@ -672,6 +678,7 @@ local function dyeSection(service,s,section)
 		return vertex((a.p+b.p)/2,a.u+(du-math.round(du))/2)
 	end
 	local function split(a,b,c,level,seed)
+		breathe()
 		if level==0 then
 			triangle(a,b,c,({0.02,-0.32,0.12})[seed%3+1],0.95)
 			return
@@ -727,6 +734,7 @@ local function buildDye(s)
 		sections[i] = part
 	end
 	for i = 1,DYE_STEPS do
+		breathe()
 		local source = sections[1+(i-1)%DYE_REPEAT]
 		local outer = if i<=DYE_REPEAT then source else source:Clone()
 		local inner = source:Clone()
@@ -833,6 +841,7 @@ local function outline(source)
 		edges += 1
 	end
 	for _,id in original:GetFaces() do
+		breathe()
 		local rim,top = {},false
 		for _,v in original:GetFaceVertices(id) do
 			local p = original:GetPosition(v)/span
@@ -877,6 +886,7 @@ local function curlPath(part)
 	local span = math.max(size.X,size.Y,size.Z)
 	local rows = {}
 	for _,id in mesh:GetVertices() do
+		breathe()
 		local v = mesh:GetPosition(id)/span
 		local row
 		for _,r in rows do
@@ -961,6 +971,7 @@ local function buildWire(s)
 	for strand,list in rows do
 		local x = if strand==1 then 2 else -2
 		for i = 0,WIRE_ROWS do
+			breathe()
 			local row = {tint=mesh:AddColor(WHITE,0),alpha=0}
 			for c,at in {{1,1},{1,-1},{-1,-1},{-1,1}} do
 				row[c] = mesh:AddVertex(Vector3.new(x+at[1]*0.06,2*math.sin(i)+at[2]*0.06,i*1.6))
@@ -1258,6 +1269,7 @@ local function buildSurface(s, first, last, foam)
 		local rows = {}
 		s.slices[layer] = rows
 		for i = 0, STATIONS do
+			breathe()
 			local row = { tint = {}, uv = {} }
 			rows[i] = row
 			for j, weight in profile do
@@ -1678,6 +1690,7 @@ local function buildAir(s)
 	for i = 1,AIR_STREAMS do
 		rows[i] = {}
 		for j = 0,AIR_POINTS do
+			breathe()
 			local row = {line=mesh:AddColor(tint,0),band=mesh:AddColor(tint,0)}
 			for c = 1,4 do row[c] = mesh:AddVertex(Vector3.new(c-2.5,i-5,j)) end
 			local last = rows[i][j-1]
@@ -1895,7 +1908,7 @@ end
 -- A trail that is off for a while (its plane at the desk, folded, or far away in light mode) waits out of the world and starts its path
 -- afresh: building one from nothing is a long frame (the volcano's 27 ms on Alan's PC, 2026-12-23). False: too new to keep, still being built.
 function Effects.rest(s, now)
-	if s.anchor.Parent and now - s.start < 2 then return false end
+	if s.anchor.Parent and now - s.start < 8 then return false end -- (a crowd's builds wait for each other: Breathe)
 	s.anchor.Parent = nil
 	return true
 end

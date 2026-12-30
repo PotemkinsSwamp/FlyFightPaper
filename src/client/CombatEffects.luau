@@ -315,10 +315,13 @@ function Effects.start(getPlane)
  Root:WaitForChild("CombatCosmetics").OnClientEvent:Connect(receive)
  local nearMissAt=0
  local moving,places={},{} -- every shot's move this frame, sent in one call
+ -- Moving them was the dearest thing our scripts do (2026-12-30), so shots nobody can see well take turns: behind the camera, and far off in low mode.
+ local FAR_SHOT=450
  Run.RenderStepped:Connect(function()
   local now=workspace:GetServerTimeNow()
   local me=workspace.Planes:FindFirstChild(myId);local body=me and me:GetAttribute("State")=="FLYING" and me:FindFirstChild("Root")
   table.clear(moving);table.clear(places)
+  local eye,plain=workspace.CurrentCamera.CFrame,Root:GetAttribute("LightMode")==true
   for id,shot in pairs(active) do
    if now>=shot.expires then release(id)
    else
@@ -343,6 +346,10 @@ function Effects.start(getPlane)
     local step=shot.ballistic and shot.last and position-shot.last
     local look=step and step.Magnitude>.01 and step.Unit or shot.direction
     shot.last=position
+    local off=position-eye.Position
+    local turn=if off:Dot(eye.LookVector)<-20 then .1 elseif plain and off.Magnitude>FAR_SHOT then .05 else 0
+    if turn>0 and shot.placed and now-shot.placed<turn and now>=shot.placed then continue end
+    shot.placed=now
     if shot.wobble and shot.wobble>0 then position+=CFrame.lookAt(Vector3.zero,shot.direction).RightVector*math.sin(elapsed*40)*shot.wobble end
     table.insert(moving,shot.part);table.insert(places,CFrame.lookAt(position,position+look)*(shot.rotation or CFrame.identity))
     if shot.length and not shot.fire then -- themed shots have their own trail

@@ -23,6 +23,12 @@ Only low mode changes, except step 3 and 4, which look the same for everybody.
 - **The switch:** a few pieces a frame, only in the menu or at the desk; 14 s on the PC, longer on a phone; what is left when the plane flies off goes at the next desk. No longer frame than before (33 ms, among loading's own).
   All at once would freeze the PC 0.3 s; lifting the town's "always loaded" setting would make it quick, but Roblox says a player's screen may not change it.
 - **The winners' scene, built:** real desks, kids, scoreboard and winners, the plain town fades as one. [Side by side](../../.planning/winners-scene-low-mode.jpg). Players who set Roblox's own graphics to 1 to 6 by hand get the same.
+- **Step 2, built:** kids more than 300 studs away wear body, hair and one hat ([side by side](../../.planning/kids-low-mode.jpg)); saves 3 to 7% of all triangles. What stands still is looked at four times a second, not every frame.
+- **Step 3, built:** our drawing scripts take 0.51 ms of a frame in flight, 0.94 before (low mode, PC). Shots behind you move 10 times a second, far ones in low mode 20; hits and near misses are still checked every frame.
+- **Step 4, built for trails:** every big trail is built in 3 ms bites (`Breathe.luau`), one trail at a time. Longest frame while one is built: Tie-Dye 44 to 9 ms, volcano 26 to 11, paint 22 to 10, sea 21 to 12, spirits 23 to 8.
+  Shard Dust was changed again after its measurement (15 to 28 ms) and is not re-measured. Dressing planes showed no spike in flight, so nothing changed. The small map comes with the Crash Course.
+- **Found on the way and fixed: the match start froze about 2 seconds.** Every kid put, moved or seated inside the room's one huge model stopped the server about 120 ms, five times a kid; the same happened in play when somebody took or left a desk.
+  The kids stand beside the room now (`workspace.DeskKids`, `Rooms.kids()`). Pressing Play: 12 to 17 frames of 110 to 190 ms before, none over 66 now, with all 12 kids seated.
 - **Step 5, built:** the match record's `ms.all` is every drawing script; `ms.ours` stays as it was, so old records still compare.
 
 ## Rules for step 1

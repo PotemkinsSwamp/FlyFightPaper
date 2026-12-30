@@ -34,7 +34,7 @@ local MonorailRules=require(Root.Shared.MonorailRules)
 local Course=require(Root.Shared.TrainingCourse)
 local SmallTown=require(script.Parent.SmallTown)
 -- What a plane hit, for the match record: the whole toy or fitting ("tube-tower"), not the piece of it ("Body-Walls").
-local GROUPS={CityToys=true,ClassroomDecor=true,Schoolyard=true,Ducts=true}
+local GROUPS={DeskKids=true,CityToys=true,ClassroomDecor=true,Schoolyard=true,Ducts=true}
 local function thing(part,room)
  local at=part
  while at.Parent and at.Parent~=room and at.Parent~=workspace and not GROUPS[at.Parent.Name] and at.Parent.Parent~=workspace:FindFirstChild("SmallTowns") do at=at.Parent end
@@ -71,14 +71,17 @@ function Service.new()
  Root:SetAttribute("TownShapeIds",table.concat(shapeIds," "))
  Players.PlayerAdded:Connect(function(player) task.delay(30,function() self:sendTown(player) end) end)
  self.towns=Instance.new("Folder");self.towns.Name="SmallTowns";self.towns.Parent=workspace;self.areas={} -- the small maps (openArea)
+ -- The avatars at the desks stand beside the room, not in it: Roblox keeps the whole room loaded as one model, and anything added, moved or
+ -- taken out inside a model that size (26,000 pieces) froze the server about 120 ms, five times a kid (2026-12-30).
+ self.kids=Instance.new("Folder");self.kids.Name="DeskKids";self.kids.Parent=workspace
  self.planes=Instance.new("Folder");self.planes.Name="Planes";self.planes.Parent=workspace
  self.template=SS:WaitForChild("Assets"):WaitForChild("PaperPlane")
  self.catalog=Catalog.new(require(Root.Generated.Catalog),Gameplay)
  self.pilots={};self.byId={};self.records={};self.seats={};self.padReservations={};self.landingQueues={};self.kept={};self.lifeSerial=0
  pcall(function() Physics:RegisterCollisionGroup("Planes") end)
  Physics:CollisionGroupSetCollidable("Planes","Planes",false)
- self.cast=RaycastParams.new();self.cast.FilterType=Enum.RaycastFilterType.Include;self.cast.FilterDescendantsInstances={self.room,self.towns};self.cast.RespectCanCollide=true
- self.overlap=OverlapParams.new();self.overlap.FilterType=Enum.RaycastFilterType.Include;self.overlap.FilterDescendantsInstances={self.room,self.towns};self.overlap.RespectCanCollide=true
+ self.cast=RaycastParams.new();self.cast.FilterType=Enum.RaycastFilterType.Include;self.cast.FilterDescendantsInstances={self.room,self.towns,self.kids};self.cast.RespectCanCollide=true
+ self.overlap=OverlapParams.new();self.overlap.FilterType=Enum.RaycastFilterType.Include;self.overlap.FilterDescendantsInstances={self.room,self.towns,self.kids};self.overlap.RespectCanCollide=true
  self.single=RaycastParams.new();self.single.FilterType=Enum.RaycastFilterType.Include
  self.other=OverlapParams.new();self.other.FilterType=Enum.RaycastFilterType.Include
  self.regions=OverlapParams.new();self.regions.FilterType=Enum.RaycastFilterType.Include;self.regions.FilterDescendantsInstances={self.planes}
@@ -747,7 +750,7 @@ end
 function Service:crashed(p,part,cost)
  if p.model:GetAttribute("State")~="FLYING" or self.safe or p.gentle then return false end
  if p.takeoffExit and workspace:GetServerTimeNow()<(p.spawnProtectionUntil or 0) then return false end -- (the launch bubble: Service:impact)
- if typeof(part)~="Instance" or not part:IsA("BasePart") or not (part:IsDescendantOf(self.room) or part:IsDescendantOf(self.towns)) or not part.CanCollide then return false end
+ if typeof(part)~="Instance" or not part:IsA("BasePart") or not (part:IsDescendantOf(self.room) or part:IsDescendantOf(self.towns) or part:IsDescendantOf(self.kids)) or not part.CanCollide then return false end
  if not table.find(workspace:GetPartBoundsInRadius(p.body.Position,40,self.overlap),part) then self:putBack(p,"crash not seen",workspace:GetServerTimeNow());return false end
  local empty=p.model:GetAttribute("Lift")<=0
  local how={kind="crash",part=part.Name,thing=thing(part,self.room),outOfLift=empty}

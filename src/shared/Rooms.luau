@@ -25,10 +25,16 @@ end
 function Rooms.solid()
  local list={workspace:FindFirstChild("Arena") or workspace:WaitForChild("GreyboxRoom")}
  table.insert(list,workspace:FindFirstChild("SmallTowns") or workspace:WaitForChild("SmallTowns",10))
+ table.insert(list,workspace:FindFirstChild("DeskKids") or workspace:WaitForChild("DeskKids",10))
  table.insert(list,hidden)
  return list
 end
--- Every place on this screen: `room` holds its desks and seated kids, `toys` its toys and buildings.
+-- The avatars sitting at the classroom's desks (server/AvatarService).
+function Rooms.kids()
+ local folder=workspace:FindFirstChild("DeskKids")
+ return folder and folder:GetChildren() or {}
+end
+-- Every place on this screen: `room` holds its desks, `toys` its toys and buildings.
 function Rooms.all()
  local list,arena,towns={},workspace:FindFirstChild("Arena"),workspace:FindFirstChild("SmallTowns")
  if arena and arena:FindFirstChild("CityToys") then table.insert(list,{room=arena,toys=arena.CityToys}) end
