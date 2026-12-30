@@ -68,6 +68,7 @@ otherwise.
 - [Report card plan](plan/REPORT-CARD-PLAN.md): the round's results on a school report card (built 2026-11-11)
 - [Gift a friend plan](plan/GIFT-PLAN.md): buy a Paper pack or boost for a Roblox friend (approved 2026-11-13, being built)
 - [Shop prices plan](plan/SHOP-PRICES-PLAN.md): Paper packs and Robux part prices after the price rise (approved 2026-11-11)
+- [Real opponents plan](plan/REAL-OPPONENTS-PLAN.md) (being talked through): somebody real to beat with few people online: planes that keep fighting while you are gone, duels, shared beginner rooms, the lesson inside the first match
 - [Shop money plan](plan/SHOP-MONEY-PLAN.md): the buying funnel: daily gift, starter pack, first-buy double, decoy and anchor packs, Paper jar (approved 2026-11-12)
 - [Shop screen plan](plan/SHOP-SCREEN-PLAN.md): the shop as a Roblox-style shop window in our materials, with movement (waiting for Alan's OK)
 - [Steam plan](plan/STEAM-PLAN.md) (waiting on Alan): the game on PC in Unity, with real servers at launch, free with cosmetics and XP boosts: what carries over, server bills, the player at the desk, Fortnite, one update for every version, steps and costs

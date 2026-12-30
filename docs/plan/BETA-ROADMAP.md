@@ -180,7 +180,7 @@ the last ones took (the beginner bots 40 minutes, his three notes of 2026-12-22 
 | 12 | **Built 2026-12-23, not published:** Presets pop-up and the painted presets (36a) | 1 to 2 hours; new photos | after |
 | 13 | The new hit (36b): built 2026-12-24; left: his pick by ear, then a landing for each gun if he wants it | an hour after his pick | after |
 | 14 | More frames on weak devices ([numbers](../decisions/2026-12-22-weak-devices-may-look-plainer.md)) | not sized | after |
-| 15 | **Beginner rooms open to other beginners, who fight each other** (Alan, 2026-12-29: "allow people who are in beginner matches to face other beginners"; before: one team against the bots) ([decision](../decisions/2026-12-29-beginners-face-each-other.md)) | large; needs a live test with people | after |
+| 15 | **Beginner rooms open to other beginners, who fight each other** (Alan, 2026-12-29: "allow people who are in beginner matches to face other beginners"; before: one team against the bots) ([decision](../decisions/2026-12-29-beginners-face-each-other.md), [how](REAL-OPPONENTS-PLAN.md)) | large; needs a live test with people | after |
 | 16 | Paper bites (36d): built 2026-12-24, big skins and desk repair too | done | after |
 | 17 | Two real players ramming (35) | large; needs two people | after |
 | 18 | The Dragon again (35) | large | after |
