@@ -10,7 +10,7 @@ Claude's own smaller calls waiting for Alan's review live in [STATE](../../state
 - [2026-12-30 A special mode each day, and a 0.5 beta update next week](2026-12-30-daily-modes-and-the-0-5-beta-update.md)
 - [2026-12-29 Health comes back by itself, slowly, in every match](2026-12-29-health-comes-back-slowly.md)
 - [2026-12-29 No planes fighting while you're gone; duels get a small map of their own; clans on the update backlog](2026-12-29-no-planes-fighting-while-away.md)
-- [2026-12-29 Beginner rooms are open to other beginners, and they fight each other (agreed, not built)](2026-12-29-beginners-face-each-other.md)
+- [2026-12-29 Beginner rooms are open to other beginners, at most 6, and they fight each other (built, not published)](2026-12-29-beginners-face-each-other.md)
 - [2026-12-29 The first desk asks half of the new players: the Crash Course, or play now and learn later; the course runs in the same room and ends in the match with its chest (built, not in the public game)](2026-12-29-the-first-desk-asks-lesson-or-play.md)
 - [2026-12-29 New players are walked through building and upgrading their plane, with 200 Paper given first; menu pages turn by mouse wheel and swipe (built, not published)](2026-12-29-new-players-are-walked-through-an-upgrade.md)
 - [2026-12-27 Creators who make our videos get everything unlocked on their own account, no test button, the Noob Blade stays secret (live since version 2516)](2026-12-27-creators-get-everything-unlocked.md)

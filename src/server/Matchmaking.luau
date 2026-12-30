@@ -14,10 +14,12 @@ local TIMEOUT_MESSAGE="Room transfer timed out. Your progress is safe. Try Play 
 local Service={};Service.__index=Service
 -- The matchmaking mix (Alan 2026-12-20, docs/decisions/2026-12-20-matchmaking-mix.md): public rooms are players' rooms
 -- ("regular"), filled by Roblox's own matchmaking, so anyone past beginner never moves. A beginner who came alone is
--- moved, while their first loading screen is still up (arrived), to a room of their own with bots ("rookie", reserved,
--- never shared with a stranger). A beginner with a friend in a players' room is asked first (offer). A player with a
--- friend in the room stays, whatever either one's level. Only friends share a beginner's room (Alan 2026-12-20): a lone
--- beginner whose friend is already in one goes there, with no question. Play still checks (admit), as the back-up.
+-- moved, while their first loading screen is still up (arrived), to a beginner room ("rookie", reserved): one where other beginners are
+-- already flying, at most 6 people, else a new one that the next beginner comes into (Alan 2026-12-29, MatchmakingAdapter:openRoom).
+-- They fight each other; bots have the other seats. Whoever is done with beginner matches goes to a players' room as the next match
+-- starts (admit), the others stay. A beginner with a friend in a players' room is asked first (offer). A player with a
+-- friend in the room stays, whatever either one's level. A lone beginner whose friend is already in a beginner room goes there, with no
+-- question. Play still checks (admit), as the back-up.
 function Service.classFor(profile)
  return Beginner.graduated(profile) and "regular" or "rookie"
 end
@@ -88,7 +90,7 @@ local function transferPlayer(self,player,class,message,fixed,data)
  local transfer={};self.transfers[player]=transfer;player:SetAttribute("Routing",true);player:SetAttribute("MenuMessage",message)
  task.spawn(function()
   local now=self.now or os.clock;local deadline=now()+TRANSFER_TIMEOUT
-  local ok,destination=pcall(function()return fixed or self.platform:destination(class)end)
+  local ok,destination=pcall(function()return fixed or self.platform:destination(class,player)end)
   if self.transfers[player]~=transfer then return end
   if not ok then LoadLog.note(player,"no room for "..class..": "..tostring(destination));pcall(Telemetry.event,player,"RoomMove",1,"Step - no room","To - "..class);self:failed(player);return end
   LoadLog.note(player,"moving to "..class);pcall(Telemetry.event,player,"RoomMove",1,"Step - sending","To - "..class)
@@ -114,7 +116,7 @@ local function transferPlayer(self,player,class,message,fixed,data)
     if self.transfers[player]==transfer and player.Parent then
      LoadLog.note(player,"moving to "..class.." again");pcall(Telemetry.event,player,"RoomMove",1,"Step - second try","Why - "..(why and "refused" or "stuck"))
      deadline=now()+STUCK_SECONDS;transfer.refused=nil
-     ok,destination=pcall(function()return fixed or self.platform:destination(class)end)
+     ok,destination=pcall(function()return fixed or self.platform:destination(class)end) -- (no player given: a beginner gets a room of their own now)
      if not ok then LoadLog.note(player,"no room for "..class..": "..tostring(destination));break end
     end
    end

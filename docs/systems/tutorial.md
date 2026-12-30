@@ -112,9 +112,10 @@ the paper growing round them, no Got it button.
 [2026-12-03](../decisions/2026-12-03-beginners-rooms-and-friends-first.md)).** Every public room is a players' room
 (`regular`), filled by Roblox's custom matchmaking with Alan's weights (set on Creator Hub, his go), so anyone past
 beginner never moves. Once a save loads (`Matchmaking:arrived`), a beginner who came alone goes to a friend's beginner's
-room if one is in one (only friends share: the player's device sends its friends playing this game, `friendsPlaying`
+room if one is in one (the player's device sends its friends playing this game, `friendsPlaying`
 from `Bootstrap`, as only it may ask Roblox; the server checks each is a friend and reads where they are), else to a
-reserved room of their own (`rookie`, alone with bots; `MatchmakingAdapter:destination` always reserves a fresh one),
+beginner room (`rookie`) where other beginners are flying: at most 6 people, counting those on their way, bots in the other seats; nobody there: a new one, which the next beginner comes into
+(built 2026-12-30, not published; `MatchmakingAdapter:openRoom`, [decision](../decisions/2026-12-29-beginners-face-each-other.md); the public game still gives each their own),
 while their first loading screen is still up, and Roblox shows the same screen through the move (`Loading.moving`): one longer loading
 screen, never the menu in between. A beginner with a friend in a players' room (the one they followed or were invited
 by, or any friend there) who hasn't yet had a counted match is asked instead: "We recommend playing one beginner match"

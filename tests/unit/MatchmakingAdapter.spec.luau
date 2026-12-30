@@ -9,6 +9,15 @@ local function fixture()
    if f.fail==name then error("injected room refresh failure") end
    table.insert(f.writes,{name=name,key=key,ttl=ttl,sortKey=sortKey});f.rows[name][key]=table.clone(row)
    if f.onWrite then f.onWrite(name) end
+  end,UpdateAsync=function(_,key,change,ttl)
+   if f.fail==name then error("injected room refresh failure") end
+   local row,sortKey=change(f.rows[name][key]);if row==nil then return nil end
+   table.insert(f.writes,{name=name,key=key,ttl=ttl,sortKey=sortKey});f.rows[name][key]=table.clone(row)
+   if f.onWrite then f.onWrite(name) end
+   return row,sortKey
+  end,GetRangeAsync=function()
+   if f.fail=="range" then error("injected list failure") end
+   local list={};for key,row in f.rows[name] do table.insert(list,{key=key,value=table.clone(row)}) end;return list
   end}
  end
  local teleport={ReserveServerAsync=function(_,placeId)
@@ -21,14 +30,19 @@ local function fixture()
  f.adapter=setmetatable({index=map("index"),teleport=teleport},Adapter)
  return f
 end
-local function person(a) return {GetAttribute=function(_,k)return a and a[k] end} end
+local function person(a,id) return {UserId=id or 1,GetAttribute=function(_,k)return a and a[k] end} end
+local function open(id,count,more)
+ local row={class="rookie",accessCode="code-"..id,roomId=id,count=count,updatedAt=os.time()}
+ for k,v in more or {} do row[k]=v end
+ return row
+end
 function Spec.run()
  local result,test=Suite.new()
- test("beginner and practice rooms are always a fresh reserved room of the player's own, written only to the index",function()
+ test("with nobody to join, beginner and practice rooms are a fresh reserved room, written only to the index",function()
   for _,class in ipairs({"rookie","tutorial"}) do
    local f=fixture();local before=os.time()
    local first=f.adapter:destination(class);local second=f.adapter:destination(class)
-   assert(f.reserved==2 and #f.writes==2,"never a room already open: a beginner's room is never shared with a stranger")
+   assert(f.reserved==2 and #f.writes==2,"no player given (a second try), or a lesson: always a new one")
    assert(first.roomId~=second.roomId and first.accessCode~=second.accessCode)
    for i,row in ipairs({first,second}) do
     local write=f.writes[i];local saved=f.rows.index[row.roomId]
@@ -36,6 +50,25 @@ function Spec.run()
     assert(saved.class==class and saved.accessCode==row.accessCode and saved.roomId==row.roomId and saved.count==0 and saved.updatedAt>=before)
    end
   end
+ end)
+ test("a beginner goes where other beginners are flying, six people at most, counting those on their way",function()
+  local now=os.time()
+  local function goesTo(rows,country)
+   local f=fixture();for _,row in rows do f.rows.index[row.roomId]=row end
+   f.adapter.countryOf=function()return country end
+   local row=f.adapter:destination("rookie",person(nil,7))
+   assert(f.rows.index[row.roomId].coming["7"]>=now,"their seat is booked")
+   return row.roomId,f
+  end
+  assert(goesTo({open("two",2),open("five",5)})=="five","the most people")
+  assert(goesTo({open("two",2),open("full",6)})=="two","six is full")
+  assert(goesTo({open("two",2),open("filling",4,{coming={["8"]=now,["9"]=now}})})=="two","four and two on their way is six")
+  assert(goesTo({open("two",2),open("late",5,{coming={["8"]=now-Config.coming_seconds-1}})})=="late","somebody who never came holds no seat")
+  assert(goesTo({open("two",2),open("home",1,{country="DE"})},"DE")=="home","their own country first")
+  assert(goesTo({open("old",3,{updatedAt=now-Config.entry_fresh_seconds}),open("empty",0),open("lesson",1,{class="tutorial"})})=="test-reserved-room","closed, empty and lesson rooms are none")
+  local id,f=goesTo({});assert(id=="test-reserved-room")
+  assert(f.adapter:destination("rookie",person(nil,8)).roomId==id and f.reserved==1,"the second one in the same moment comes along")
+  local g=fixture();g.fail="range";assert(g.adapter:destination("rookie",person(nil,7)).roomId=="test-reserved-room","no list: a room of their own")
  end)
  test("a players' room is any public server: Roblox's matchmaking picks it, nothing reserved or written",function()
   local f=fixture();local row=f.adapter:destination("regular")
@@ -69,7 +102,7 @@ function Spec.run()
    assert(#f.writes==2 and f.writes[1].name=="index" and f.writes[2].name=="teleport")
    local saved=f.rows.index[row.roomId]
    assert(saved.class==class and saved.updatedAt>=before and saved.accessCode==row.accessCode and saved.count==0)
-   assert(f.writes[1].ttl==Config.entry_ttl_seconds and f.writes[1].sortKey==0 and row.updatedAt==1)
+   assert(f.writes[1].ttl==Config.entry_ttl_seconds and f.writes[1].sortKey==1 and saved.coming["1"]>=before and row.updatedAt==1)
   end
  end)
  test("a player's mutes go along on every move, into a tutorial room and out again",function()

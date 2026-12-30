@@ -46,6 +46,8 @@
   },
   "routing": {
     "advertise_seconds": 15,
+    "beginner_people": 6,
+    "coming_seconds": 40,
     "entry_ttl_seconds": 90,
     "entry_fresh_seconds": 45,
     "discovery_failure_attempts": 3,
