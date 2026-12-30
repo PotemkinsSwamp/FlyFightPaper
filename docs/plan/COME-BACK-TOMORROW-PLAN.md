@@ -39,7 +39,7 @@ Alan likes modes that come and go by the day; his yes and no: [ruling](../decisi
 | Thursday | **Gun Game with planes** (yes) | Every takedown folds you into the next plane with other weapons; the last one has none and must ram | Gun Game, Arms Race | the row of planes, the change in flight |
 | Friday | **Last Plane Flying** (yes) | One life a round, short rounds | Elimination, RIVALS | rounds; watching after you go down |
 | Saturday | **Cardboard blimp** (yes, being worked out) | A giant armored blimp over the town; everybody for themselves, most damage wins | boss events | the blimp, its guns, bots that attack it: the biggest piece |
-| Sunday | **Players' pick** (yes) | Every room votes for its next match, with modes on the vote cards instead of maps (*Claude's simpler version, 2026-12-30; before that one vote on Saturday over all rooms*) | map votes | nothing but the cards |
+| Sunday | **Players' pick** (yes) | On the clothesline three of the six special modes hang instead of one (*Claude's; before that one vote on Saturday over all rooms*) | map votes | nothing but the cards |
 
 - **Paper Grab, how it plays (settled, "Yes, that works"; the times and looks are Claude's; [the yes](../decisions/2026-12-30-daily-modes-and-the-0-5-beta-update.md)).** Two teams, 6 minutes. **One ball grabbed is one point for your team, at once and for good; when the time is up, the team with more points wins.** Nothing is brought anywhere, and no number of balls ends the match early (30 were too few for Alan, 75 too confusing). Where it comes from: Call of Duty's [Kill Confirmed](https://www.callofduty.com/guides/blackops6/modes/call-of-duty-guides-black-ops-6-multiplayer-mode-guide-kill-confirmed).
   - **The ball.** Whoever is taken down crumples as always, but the ball stays in the air where it happened. An enemy who flies through it scores for their team; a teammate who does saves it and nobody scores. Untouched for 15 seconds it drops to the floor. Somebody who crashes alone leaves none.
@@ -112,7 +112,7 @@ Alan likes modes that come and go by the day; his yes and no: [ruling](../decisi
   - **The things hang still in the air** where a plane went down, moved to the nearest free spot if that is inside a wall. Nothing falls or rolls, so every screen sees them in the same place.
   - **The banner is drawn by each screen for itself,** like the trails. It touches nothing and can't be shot, so it can't lag; the server only knows who has it and slows that plane.
   - Seeing it work with real lag needs a test with several people online.
-- **In the same room, one match in three.** A list to choose from would split the few people there are. The other matches stay normal, so the game keeps its flow of choosing and buying weapons ([why that matters to him](../decisions/2026-12-29-no-planes-fighting-while-away.md)).
+- **In the same room, by vote between matches ([the clothesline](#the-clothesline-vote-alan)); before 2026-12-30 it was one match in three.** Two of the free cards are always normal modes, so the game keeps its flow of choosing and buying weapons ([why that matters to him](../decisions/2026-12-29-no-planes-fighting-while-away.md)).
 - **A new player's first two matches are normal.**
 - **The board shows tomorrow's too,** as a picture: the last thing seen in the break is what they would miss.
 - **It works with one person online,** and gives the modes he wants later a place to live without becoming the game.
@@ -253,30 +253,42 @@ Alan likes modes that come and go by the day; his yes and no: [ruling](../decisi
 **In it (Alan: "everything should be put in"):** all seven days of the Class Schedule, duels and their small map, ranks by skill. With it comes a new page video (Alan, 2026-12-30).
 **All of it in one week? Not reliably (Claude, 2026-12-30).** Alan's order puts the five steps for [slow phones](SLOW-PHONES-PLAN.md) first, then the three fixes; only then come duels, six modes, the ranks and the bots behind them, each with a frame check and Alan's look. Homework needs bots that learn it and its own test, the blimp a new model.
 
-**The start: Monday, January 4** (Alan, 2026-12-30: "we can start it Monday the 4th and just have them released day by day"; before that January 9). Each mode comes out on its own day. **Duels go out before it.** He wants everything finished by Sunday, January 3. The screens: [pictures of all of them](BETA-05-SCREENS.md).
+**The start: Thursday, January 7** (Alan, 2026-12-30, later: "we'll probably do the event tomorrow, and it'll start the 7th. And then from there, we'll start the things"; before that the 4th and the 9th). The event page goes up on December 31, the group post at the same time. Each mode comes out on its own day. The screens: [pictures of all of them](BETA-05-SCREENS.md).
 
-| Day | What has to be done | What starts |
+*The days (Claude's, not agreed): the order stays, it only begins on a Thursday. The name of the day on the Class Schedule moves along; after the first week the blimp can go back to a Saturday.*
+
+| Day | What has to be ready the day before | What starts |
 |---|---|---|
-| Wed, December 30 to Fri, January 1 | the three fixes; duels begin | the gift until the 4th, once Alan picks it |
-| Sat 2 and Sun 3 | Alan plays duels and Paper Grab in FFP Test, on his phone too; faults; publish | **duels**, when they are good |
-| **Mon 4** | Ink Spill ready | **0.5 starts: Paper Grab** |
-| Tue 5 | Homework ready, with its bot test | Ink Spill |
-| Wed 6 | Gold Rush ready | Steal the Homework |
-| Thu 7 | Last Plane Flying ready | Gold Rush |
-| Fri 8 | the blimp ready | Last Plane Flying |
-| Sat 9 | | the blimp |
-| Sun 10 | | Players' pick |
+| until Wed 6 | the three fixes; Alan plays duels and Paper Grab in FFP Test, on his phone too | |
+| **Thu 7** | duels, the clothesline vote, Paper Grab | **0.5 starts: duels and Paper Grab** |
+| Fri 8 | Ink Spill | Ink Spill |
+| Sat 9 | Homework, with its bot test | Steal the Homework |
+| Sun 10 | Gold Rush | Gold Rush |
+| Mon 11 | Last Plane Flying | Last Plane Flying |
+| Tue 12 | the blimp | the blimp |
+| Wed 13 | | Players' pick |
 
-- **All of it by the 3rd is not likely (Claude):** four days for duels with a new kind of bot, six modes and the ranks. The table's middle column is the latest day for each instead. Duels and Paper Grab come first; Homework (new rules for the bots, and its test) and the blimp (a new model) are the most likely to be late.
+- **Three days more than before; all seven by the 7th is still not likely (Claude).** Homework (new rules for the bots, and its test) and the blimp (a new model) are the most likely to be late.
 - A mode that isn't ready changes places with one that is, or an earlier one plays again. The Class Schedule in the game shows only what is really coming.
 - It only fits if the [slow phones plan](SLOW-PHONES-PLAN.md) waits (*asked, not answered*).
 - Ranks by skill come when the bots match the players, during that week or after; the event page doesn't promise them.
 
-**A gift until the 4th** (Alan: "we should give something until the 4th", but not double Paper, "that's a lot"). *Claude's proposal, not agreed:* **2x XP for everybody until the update starts.** Levels and unlocks come sooner and no Paper is given away. A bought or won 2x XP boost must not run out for nothing meanwhile: it adds on top, or its clock stands still. The other way: a 2x XP boost of 30 minutes to keep, one each day until the 4th, for joining.
+**A gift until the start** (now the 7th; Alan: "we should give something until the 4th", but not double Paper, "that's a lot"). *Claude's proposal, not agreed:* **2x XP for everybody until the update starts.** Levels and unlocks come sooner and no Paper is given away. A bought or won 2x XP boost must not run out for nothing meanwhile: it adds on top, or its clock stands still. The other way: a 2x XP boost of 30 minutes to keep, one each day until the 4th, for joining.
+
+### The clothesline vote (Alan)
+Between two matches four cards hang on the line in the hangar ([picture](../../.planning/beta-05/08-clothesline-vote.jpg)); it is the vote made for Update 1, brought into the beta (built only in that trial: `future/science-lab/DeskBallot.luau` on the branch `codex/science-lab`). It replaces the modes taking turns ([the break](../decisions/2026-12-26-the-break-in-your-hangar.md)). Alan, 2026-12-30:
+- **Two cards are drawn at random** from free-for-all, team dogfight and Airspace Control. **One is the day's mode. The fourth says "Choose for yourself" and costs Robux.**
+- **15 seconds.**
+
+*Claude's details, not agreed:*
+- You can use the hangar and press Launch while it hangs. With one real player in the room Launch starts the match at once, with the card that player tapped.
+- Nobody voted: the day's mode, or one of the two normal ones if the day's mode was just played. A draw: by chance among the tied ones.
+- Bots don't vote. Beginner rooms have no line: a new player's first two matches are normal, without a choice to make.
 
 ### Pick the next mode for Robux (Alan)
 His idea, 2026-12-30: whoever pays Robux chooses the mode of the next match, any mode on any day, "first come, first serve". *How it could work (Claude's, not agreed):*
-- **Where:** on the Class Schedule. Today's mode is free, the others have a price. In the hangar everybody sees ["Next: Gold Rush, picked by Mia"](../../.planning/beta-05/07-mode-picked.jpg) instead of the vote.
+- **Where (Alan, 2026-12-30, not on the Class Schedule):** the fourth card on the clothesline opens [the list of modes](../../.planning/beta-05/09-choose-the-mode.jpg). The Class Schedule on the menu shows the days, without prices. After a pick everybody in the room sees ["Next: Gold Rush, picked by Mia"](../../.planning/beta-05/07-mode-picked.jpg) instead of the vote.
+- **Too late for this match (Alan, 2026-12-30):** whoever pays but misses the 15 seconds is told that [the match after this one](../../.planning/beta-05/07b-picked-too-late.jpg) is what they picked.
 - **First come, first served:** a second pick waits for the match after. Before paying you see what is already waiting, so nobody pays for "next" and gets "third".
 - **Nothing paid is lost:** if you leave or the server closes before your match starts, the pick stays yours, like a kept boost.
 - **Only modes that have had their first day.** In the first week Tuesday's page can sell Monday's mode, not Friday's: each first day stays a reason to come back.
@@ -287,12 +299,15 @@ His idea, 2026-12-30: whoever pays Robux chooses the mode of the next match, any
 
 **The event page.** What Roblox says ([events](https://create.roblox.com/docs/production/promotion/experience-events), [in the game](https://create.roblox.com/docs/reference/engine/classes/SocialService)), read 2026-12-30:
 - It has a title, a subtitle, a description, a picture, a start and an end; players press Notify Me and get a message when it starts. It shows on the game's page, and on the group's if a group admin makes it.
-- **Featuring** is Roblox's marketing team choosing events to show outside Roblox, in the app stores and on Roblox's own channels, for free. It has to be sent in at least 7 days before the start; Roblox gives no reason for the 7 days (read again 2026-12-30). **Too late for January 4.** The page itself can go up any day. The list of trending events wants 1,000 people who pressed the button.
+- **Featuring** is Roblox's marketing team choosing events to show outside Roblox, in the app stores and on Roblox's own channels, for free. It has to be sent in at least 7 days before the start; Roblox gives no reason for the 7 days (read again 2026-12-30). For a start on January 7 at 4 pm it has to be in before 4 pm on December 31. The switch "Submit for Featuring" is on the form itself; afterwards nothing should be changed. The page itself can go up any day. The list of trending events wants 1,000 people who pressed the button.
 - A game can ask its players itself (`PromptRsvpToEventAsync`).
 - Not found: whether the start can be moved once it is up. For featuring Roblox asks not to change it. So the date has to be one we keep.
 - *Claude's:* the page promises only "duels" and "new modes all week", no names of modes, no ranks. While it is up, a small card in the menu with Notify Me.
 
-- *The text (Claude's draft, not agreed):* title **"0.5 BETA UPDATE: DUELS"**, subtitle **"New game modes all week"**, description: "Duels are here! One on one, first to 3 rounds, on small maps of their own. After that, new game modes all week long. Press Notify Me so you don't miss the start." Monday, January 4, noon in New York (5 pm in London), until Sunday, January 10. *If duels are out before the 4th, the title has to name the modes week instead:* "0.5 BETA UPDATE", subtitle "A new game mode every day". The picture: the game's own until a duel picture is drawn.
+- *The texts (Claude's drafts, not agreed).* Times: **Thursday, January 7, 4 pm in New York** (after school there, 9 pm in London) **to Thursday, January 14, 4 pm**; Roblox says the best events run 7 to 30 days. Picture: the game's own first one.
+  - **Event.** Title: "0.5 BETA UPDATE: DUELS". Subtitle: "New game modes all week". Description: "Duels are here! One on one, first to 3 rounds. After that, new game modes all week long. Press Notify Me so you don't miss the start."
+  - **Group.** Title: "0.5 beta update: January 7". Text: "Our first big update starts Thursday, January 7, at 4 pm New York time. Duels: one on one, first to 3 rounds. New game modes all week. Go to the event on the game's page and press Notify Me, so you get a message when it starts. Thanks for playing the beta!"
+  - The game belongs to Alan's own account, not to the group; whether its event also shows on the group's page isn't known.
 
 **For players who come back (Alan):** the group post and the event explain what's new; in the game a little box, "things have changed, read the update notes". A game can't open a web page, so the box opens the notes in the game (Claude's), shown once.
 

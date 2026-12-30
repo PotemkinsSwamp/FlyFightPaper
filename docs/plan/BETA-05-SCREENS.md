@@ -12,13 +12,14 @@ Every screen that is new or changes for the [0.5 beta update](COME-BACK-TOMORROW
 | Screen | Picture | What is new | Alan |
 |---|---|---|---|
 | Main menu | [01](../../.planning/beta-05/01-main-menu.jpg) | the day's mode on a big card, Duel as a second big button; Training and Settings move down. "TODAY", not "today only", since the others can be bought | "looks good to me" |
-| Class Schedule | [02](../../.planning/beta-05/02-class-schedule.jpg) | the seven days; opens from the day's card. The other days carry a price: [pick the next mode](COME-BACK-TOMORROW-PLAN.md#pick-the-next-mode-for-robux-alan) | okay, with our plane |
+| Class Schedule | [02](../../.planning/beta-05/02-class-schedule.jpg) | the seven days; opens from the day's card. No prices on it any more | okay, with our plane; the prices moved to the clothesline |
 | Coming back | [03](../../.planning/beta-05/03-things-have-changed.jpg) | shown once | okay |
 | What "Show me" opens | [04](../../.planning/beta-05/04-whats-new.jpg) | one page, three rows; each button goes straight to the thing. The slow heal is out before the update, so it isn't on it (Alan) | three rows, his |
 | Cards at the start of a mode | [Paper Grab](../../.planning/beta-05/05a-card-paper-grab.jpg), [Duel](../../.planning/beta-05/05b-card-duel.jpg), [Ink Spill](../../.planning/beta-05/05c-card-ink-spill.jpg), [Homework](../../.planning/beta-05/05d-card-homework.jpg), [Gold Rush](../../.planning/beta-05/05e-card-gold-rush.jpg), [Last Plane](../../.planning/beta-05/05f-card-last-plane.jpg), [Blimp](../../.planning/beta-05/05g-card-blimp.jpg) | "Collect the paper!" instead of "Fly through the ball!"; the homework is a flag, never a roll, and its two strings are tied to the plane | yes |
 | Score strips | [06](../../.planning/beta-05/06-score-strips.jpg) | today's pencil strip with other contents. Rounds are dots; when a round starts its dot fills with a small pop, so one sees what they are ("intuitive as long as you see it go up") | good |
-| Somebody picked the next mode | [07](../../.planning/beta-05/07-mode-picked.jpg) | in the hangar, instead of the vote | new |
-| Sunday's vote | [08](../../.planning/beta-05/08-sunday-vote.jpg) | the map vote's cards with modes on them. *Claude's:* four of the six modes each time; the two left out are always on the next vote | understood |
+| Somebody picked the next mode | [07](../../.planning/beta-05/07-mode-picked.jpg), [paid too late](../../.planning/beta-05/07b-picked-too-late.jpg) | in the hangar, instead of the vote; the second one only for whoever missed the 15 seconds | his idea, pictures new |
+| The vote between matches | [08](../../.planning/beta-05/08-clothesline-vote.jpg) | [the clothesline](COME-BACK-TOMORROW-PLAN.md#the-clothesline-vote-alan): two normal modes, the day's, and "Choose for yourself". On Players' pick day three special modes hang there | his idea, picture new |
+| What "Choose for yourself" opens | [09](../../.planning/beta-05/09-choose-the-mode.jpg) | the six modes, each with its price | his idea, picture new |
 | Duel: searching | [10](../../.planning/beta-05/10-duel-search.jpg) | the three buttons come after 30 to 45 seconds; until then only the sign and Leave | good |
 | Duel: the bot | [11](../../.planning/beta-05/11-duel-bot.jpg) | says that it plays at your level, not that it learns | his wording |
 | Duel: found | [12](../../.planning/beta-05/12-duel-found.jpg) | both planes, names and ranks | good |
@@ -34,13 +35,14 @@ Every screen that is new or changes for the [0.5 beta update](COME-BACK-TOMORROW
 | Results | [28](../../.planning/beta-05/28-results-with-rank.jpg) | **today's scoreboard, changed slightly,** not a new one: the mode's columns and a thin rank bar | good |
 
 ## Which pieces are there, which are new
-Checked against `src/first/UIAssets.luau` (2026-12-30). *Claude's list, Alan hasn't agreed to it; the counts are an estimate.* Small pieces are packed many to one picture, as the game does already, so the number of uploads stays low.
+Checked against `src/first/UIAssets.luau` (2026-12-30). Alan: "That split works" (2026-12-30, before the clothesline); the counts are Claude's estimate. Small pieces are packed many to one picture, as the game does already, so the number of uploads stays low.
 
 | Piece | Where from | Uploads |
 |---|---|---|
 | Buttons (yellow, blue, green, red strips), the round X, pins, the Robux button | the menu's, the shop's, the hangar's | 0 |
 | The green board of the Class Schedule | the shop window's board | 0 |
-| Day cards, vote cards | the shop's cream square; the map vote's cards | 0 |
+| Day cards | the shop's cream square | 0 |
+| **The clothesline:** line, clothespins, the cards' pictures (three normal modes, the fan of cards) | drawn for Update 1, never uploaded; the day's picture is the small one below | 2 |
 | Gold star, sparkles, stack of Paper, wrench, weapon pictures, rank badges, check mark, arrow | in the game | 0 |
 | Rank bar | the report card's XP bar | 0 |
 | Scoreboard | today's, other column pictures | 0 |
@@ -50,7 +52,7 @@ Checked against `src/first/UIAssets.luau` (2026-12-30). *Claude's list, Alan has
 | **The seven mode cards** | finished pictures without words, two on each sheet | 4 |
 | **The coloured back paper** of pop-ups and duel cards | one white torn paper, coloured by the game | 1 |
 | **The day's card** on the menu | red under cream, empty; the picture on it is the mode's small one | 1 |
-| **Together** | | **about 10** |
+| **Together** | | **about 12** |
 
 **Made by the game, never uploaded:** all words and numbers, the timer, the dots filling, the blimp's health bar, whose name is where.
 
