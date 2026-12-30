@@ -42,7 +42,7 @@ door across from it and a few of the class's pictures. No windows. For the quick
 
 ## Not there yet
 Bots (they only know the classroom's routes), landing at the other desk's hangar, soft shadows at the buildings' feet, and low graphics mode's lighter
-copy. River Run has one fan, nearer the right side: duels swap sides after every round.
+copy. River Run has one fan, nearer the left side: duels swap sides after every round.
 
 ## Code
 | File | What it does |
