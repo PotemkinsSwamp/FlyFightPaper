@@ -127,34 +127,35 @@ Alan likes modes that come and go by the day; his yes and no: [ruling](../decisi
   - **From one round to the next, about 10 seconds:** the last plane left flies on in slow motion for a second, all the lights snap back on, its name in the middle. Its pilot drops into the box with the others, the points come up there, the room resets below, 3-2-1, and all launch from their desks together. The long winners' scene only after the third round.
   - **To settle in play:** how the dark looks on a phone (the edge must be easy to see). Whoever joins late starts in the box.
 
-- **Gun Game with whole planes** ([Alan's rulings](../decisions/2026-12-30-daily-modes-and-the-0-5-beta-update.md); numbers, builds and name are Claude's, not agreed). Working name **Fold Race**. Free-for-all, 6 minutes, everybody goes through the same planes in the same order.
+- **Gun Game with whole planes** ([Alan's rulings](../decisions/2026-12-30-daily-modes-and-the-0-5-beta-update.md); the builds, numbers and name are Claude's, not agreed). Name to choose: **Gold Rush** (everybody wants the golden plane, and it wins by rushing somebody). Everybody for themselves, everybody goes through the same planes in the same order.
   - **How long real ones are:** [Black Ops Cold War](https://compete.playstation.com/en-us/articles/gun-game-tips-tricks-guide-how-to-play-call-of-duty-black-ops-cold-war) 20 weapons, one takedown each, a knife last; [Counter-Strike 2](https://profilerr.net/how-to-play-arms-race-in-cs2/) 33 takedowns, a golden knife last, and no time limit.
-  - **Fifteen steps for our six minutes.** In 126 full free-for-alls of the normal rooms the best plane had 7 takedowns in the middle and 15 in the best tenth of matches. So 30 would never be finished, and 15 only in a good room, though a full repair with each takedown makes it faster. When the time runs out, whoever got furthest wins. The bots tell us before it goes out; if hardly any match is finished, take steps away.
-  - **The change:** with the takedown the plane folds itself into the next one in the air, about half a second. Place and direction stay, health is full again. Your skin and your trail stay on. Weight and level don't count that day.
+  - **No timer.** At the pace of the best plane in 126 full free-for-alls of the normal rooms, 14 takedowns take 12 minutes in the middle, 8 in the best quarter, 17 and more in the slowest quarter; plus the ram at the end, minus what the full repair saves. *Claude's safety net:* after 15 minutes the bell rings and **everybody** turns gold; the first ram wins. Otherwise a room of beginners could fly on for half an hour.
+  - **Whoever joins late** starts at the step of the plane that is furthest back.
+  - **The change:** with the takedown the plane folds itself into the next one in the air, about half a second. Place and direction stay, health is full again. Your skin and your trail stay on. Your level doesn't count that day.
+  - **The fifteen.** All 6 bodies, 6 noses, 6 wings, 6 tails, 10 weapons and 3 boosters are in it, and every plane keeps to the weight rule, so anybody can build it later. Speed and health are worked out with the game's own rule, parts without upgrades.
 
-    | Step | Plane | Weapons |
-    |---|---|---|
-    | 1 | Classic Fold | two Paper Pellet Guns |
-    | 2 | Swift Fold | two Rubber Band Repeaters |
-    | 3 | Cardboard Gunship | four Paper Pellet Guns |
-    | 4 | Courier Fold | two Staple Burst Guns |
-    | 5 | Racing Fold | Point Popper |
-    | 6 | Toilet Roll Gunship | two Staple Burst Guns, two Rubber Band Repeaters |
-    | 7 | Classic Fold | two Thumbtack Shooters |
-    | 8 | Swift Fold | Spitball Straw, Point Popper |
-    | 9 | Cardboard Gunship | Stubby Crayon, two Paper Pellet Guns |
-    | 10 | Courier Fold | Guided Eraser, two Rubber Band Repeaters |
-    | 11 | Racing Fold | two Thumbtack Shooters |
-    | 12 | Classic Fold | two Precision Paperclips |
-    | 13 | Toilet Roll Gunship | Guided Eraser |
-    | 14 | Cardboard Gunship | Pencil Launcher |
-    | 15 | **The golden plane** | **none: ram somebody** |
+    | | Plane, and how it plays | Body, nose, wings, tail | Weapons, booster | Speed (boost) | Health |
+    |---|---|---|---|---|---|
+    | 1 | **All-rounder:** the plane everybody knows | Classic, Classic, Classic, Classic | 2 Pellet Guns | 102 | 120 |
+    | 2 | **Hit and run:** dash in, pop, get out | Swift, Needle, Swept, Classic | Point Popper, Pellet Gun; Balloon | 132 (178) | 84 |
+    | 3 | **Fortress:** can't chase, let them come | Cardboard Gunship, Blunt, Classic, Tape | 3 Pellet Guns | 45 | 250 |
+    | 4 | **Dancer:** turns inside everybody, dies at once | Classic, Compact, Feather, Guide Fin | 2 Rubber Bands | 120 | 52 |
+    | 5 | **Chaser:** catches whoever runs | Racing, Long Point, Swept, Ridge | 2 Staple Guns; Propeller | 150 (195) | 77 |
+    | 6 | **Bomber:** aim ahead with one big slow shot | Toilet Roll, Blunt, Cardstock, Classic | Stubby Crayon, 2 Pellet Guns | 49 | 214 |
+    | 7 | **Duelist:** click by click, close in | Courier, Compact, Delta, Wide | 2 Thumbtack Shooters | 102 | 112 |
+    | 8 | **Trickster:** slow them with spit, then pop | Swift, Needle, Delta, Split | Spitball Straw, Point Popper; Balloon | 129 (174) | 45 |
+    | 9 | **Shredder:** big and still turning, hold the trigger | Cardboard Gunship, Long Point, Delta, Wide | 3 Rubber Bands | 70 | 176 |
+    | 10 | **Sniper:** keep away, one exact shot | Classic, Classic, Classic, Ridge | 2 Paperclips | 108 | 130 |
+    | 11 | **Hunter:** lock on and let it chase them | Courier, Tape, Broad, Tape | Guided Eraser, Rubber Bands | 75 | 163 |
+    | 12 | **Rocket:** the fastest thing in the room | Racing, Long Point, Swept, Split | Thumbtack Shooter; Twin Bottle Rockets | 143 (215) | 47 |
+    | 13 | **Double crayon:** two big shots, no second chance | Toilet Roll, Blunt, Broad, Classic | 2 Stubby Crayons | 53 | 190 |
+    | 14 | **One shot:** one pencil, one takedown | Classic, Compact, Swept, Ridge | Pencil Launcher | 119 | 136 |
+    | 15 | **The golden ram** | Cardboard Gunship, Long Point, Swept, Ridge | none; Twin Bottle Rockets | 87 (131) | 219 |
 
-  - **The last step.** A plane of gold foil without weapons, quick and light, and everybody sees who has it. Whoever it hits with its nose goes down, and the match is won. That needs a rule of its own: today a ram takes down the plane with less health, which would nearly always be the golden one ([ramming](../systems/damage-and-deaths.md)).
-  - **Whoever is rammed goes back one plane,** as with the knife in the games above (Claude's reading of Alan's "a ramming does make you go down", to confirm). About 6 in 100 takedowns are rams today, some by accident.
-  - Taken down any other way you keep your step.
-  - **On the screen:** the row of planes, yours lit, and how far the leader is.
-  - **What is new:** the row, the change in flight, the golden plane and its rule, and bots that can use the Paperclip, the Eraser and the Pencil; today none carries them.
+  - **The golden plane needs no rule of its own.** Today a ram takes down the plane with less health ([ramming](../systems/damage-and-deaths.md)), and with 219 it has more than any of the others but the Fortress. So everybody shoots it to bring it under their own health, and it has to strike before that. The toughest parts would make it 270, but only 66 fast with the boost, and it would never catch anybody; with speed parts it does 131 for 5 seconds, against 102 to 120 for the usual planes.
+  - **Whoever is rammed goes back one plane,** as with the knife in the games above (Claude's reading of Alan's "a ramming does make you go down", to confirm). About 8 in 100 takedowns are rams today, some by accident. Taken down any other way you keep your step.
+  - **On the screen:** the row of planes, yours lit, and how far the leader is. Whoever is gold is shown to everybody.
+  - **To test with bots first:** how long each step holds people up. The slow ones (3, 6, 13) may be too hard to get a takedown with. Bots have to learn the Paperclip, the Eraser and the Pencil; today none carries them.
 - **The cardboard blimp** ([Alan's rulings](../decisions/2026-12-30-daily-modes-and-the-0-5-beta-update.md); the course of the fight "sounds good", the numbers are Claude's). About 400 studs long and 120 thick, 50 planes in a row, flying slowly over the town: its middle at about 450 studs, never under 340. The groups of towers end at about 270, the ceiling is at 620; its way goes round the hanging planets.
 
     | Time | What happens |
@@ -217,9 +218,9 @@ Alan likes modes that come and go by the day; his yes and no: [ruling](../decisi
 - **For tomorrow it helps only who gets that far:** 8% of new players start a fourth match.
 
 ## The 0.5 beta update (next week, Alan)
-**Before it, as soon as each is tested (Alan: "ASAP"):** slow heal, shared beginner rooms, the Crash Course's way back.
-**In it (Alan: "everything should be put in"):** all seven days of the Class Schedule with Saturday's vote, duels and their small map, ranks by skill.
-**Not sized yet,** and it is a lot for a week: two pieces need new models (the blimp, the small map). Since every mode has its own day, one that isn't ready can join later without holding up the rest.
+**Before it, as soon as each is tested (Alan: "ASAP"):** slow heal, shared beginner rooms, the Crash Course's way back. The Crash Course moves into the small Fan Circle map for it (Alan, 2026-12-30).
+**In it (Alan: "everything should be put in"):** all seven days of the Class Schedule with Saturday's vote, duels and their small map, ranks by skill. With it comes a new page video (Alan, 2026-12-30).
+**Not sized yet,** and it is a lot for a week: one piece needs a new model (the blimp); the [duel maps](../world/small-maps.md) are built and wait. Since every mode has its own day, one that isn't ready can join later without holding up the rest.
 
 ## To talk about next
 Friends: somebody waiting for you.

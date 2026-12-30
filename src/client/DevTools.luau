@@ -176,9 +176,6 @@ function DevTools.menu(initialCategory)
 				gui.Destroying:Connect(function() for _, link in links do link:Disconnect() end end)
 			end, test = true, close = true },
 			{ "Small map: Fan Circle (in or out)", function() smallMap("fanCircle") end, test = true, close = true },
-			{ "Small map: Town Square (in or out)", function() smallMap("townSquare") end, test = true, close = true },
-			{ "Small map: River Run (in or out)", function() smallMap("riverRun") end, test = true, close = true },
-			{ "Small map: The Gates (in or out)", function() smallMap("theGates") end, test = true, close = true },
 			{ "Fold cam (a bot folds you)", function() round("devFoldMe") end, close = true },
 			-- The fold cam's weapon card as the buy moment (Alan's pick B, 2026-12-13): folded with a paid gun you don't have.
 			{ "Fold cam, paid gun (Buy now)", function() round("devFoldMe", "paid") end, close = true },

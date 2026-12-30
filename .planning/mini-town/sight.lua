@@ -8,7 +8,7 @@ fresh:Destroy()
 local build = require(S).build
 S:Destroy()
 local out = {}
-for _, NAME in { "fanCircle", "townSquare", "riverRun", "theGates" } do
+for NAME in require(M) do
 local a = build(NAME, Vector3.new(9000, 0, 0), 9, workspace.Arena, workspace.CityRug)
 table.insert(out, NAME)
 a.model.Parent = workspace

@@ -3,13 +3,14 @@
 ## What the player sees
 A small, plain classroom of its own: one piece of the town rug with a few of its buildings, a desk or two at each end, the monorail straight through from
 wall to wall, a lower ceiling with planets, cardboard tubes and mobiles hanging from it, the blackboard with the leaderboard on the train's side, a
-door across from it and a few of the class's pictures. No windows. For the quick lesson first, duels later
+door across from it and a few of the class's pictures. No windows. For the Crash Course now, duels later
 ([decisions](../decisions/2026-12-29-no-planes-fighting-while-away.md)).
 
 ## Where it stands (2026-12-30)
-- **All four are built and saved in FFP Test**, not published and in no part of the game yet ([picture](../../.planning/mini-town/four-built.jpg)): 1v1 Fan Circle and
-  Town Square, 2v2 River Run and The Gates. Only the Dev menu's Match > "Small map: ..." opens them, with nobody else flying in the room. You are alone
-  in it, with your own plane; the match waits meanwhile.
+- **Alan likes all four ([picture](../../.planning/mini-town/four-built.jpg)): "The maps look good."** Only **Fan Circle** is in the game's code, for the
+  Crash Course; nothing uses it yet but Dev > Match > "Small map: Fan Circle". Nothing here is published.
+- **Town Square, River Run and The Gates wait for the duels of the [0.5 event](../plan/COME-BACK-TOMORROW-PLAN.md)** (Alan: "We're saving those for an event"),
+  finished, in `.planning/mini-town/duel-maps.luau`; putting them back is copying that list into `SmallMaps`. FFP Test's saved version 265 still holds all four.
 - **No view from hangar to hangar (Alan):** rays between every place two pilots can be at the same moment after launch, on the built maps. The share that sees
   each other, the worst pair of desks:
 
