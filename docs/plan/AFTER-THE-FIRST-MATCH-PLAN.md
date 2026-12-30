@@ -1,6 +1,6 @@
 # After the first match: the gift, the Crash Course and building your own plane
 
-**Status, 2026-12-29: Alan said "build it". Steps 1, 2, 3, 4 and 6 are built, not published; rehearsed in the hidden PC version, still to be played in Studio (step 4's furniture and every phone size are unseen). Step 5 waits for Studio pictures. To publish steps 1 and 2 alone: commit `4effe370e`.** Before that, Alan: "let's not build anything yet because I have something else going ... take everything, look at everything, analyze everything, and then plan, and then when we have the time, we'll build things." Back to [HOME](../HOME.md).
+**Status, 2026-12-29: Alan said "build it". Steps 1, 2, 3, 4 and 6 are built and in FFP Test 251 (Alan published it 2026-12-29 for his phone check), not in the public game; rehearsed in the hidden PC version, still to be played in Studio (step 4's furniture and every phone size are unseen). Step 5 waits for Studio pictures. To publish steps 1 and 2 alone: commit `4effe370e`.** Before that, Alan: "let's not build anything yet because I have something else going ... take everything, look at everything, analyze everything, and then plan, and then when we have the time, we'll build things." Back to [HOME](../HOME.md).
 
 Two outside game makers played it (one has made successful Roblox games). Their notes, in our words:
 1. The Crash Course and the free skin sit behind the small gift button. Whoever leaves after one match never sees them. Open the gift by itself after the first report card, then offer the course.
