@@ -70,7 +70,7 @@ suggestion: **Take**, **Adapt** (take the idea, change the form), **Skip**, **As
 | E1 | — | — | **Decided:** come-back reminders |
 | E2 | Group join reward; "you keep it even if you leave" | Gift a friend | **Decided:** bring friends (group, invite, flying-together bonus) |
 | E3 | Reward for liking the game | — | **Skip:** probably against Roblox's rules |
-| E4 | A Roblox Events listing with "Notify Me" and "[BOSS]" in the title | — | **Take** at the release / Update 1, once Alan has the beta numbers; we come back to it then. None for the beta ([decision](../decisions/2026-12-15-experience-page-starts-now.md#the-same-day-on-the-event)) |
+| E4 | A Roblox Events listing with "Notify Me" and "[BOSS]" in the title | — | **Take** at the release / Update 1, once Alan has the beta numbers; we come back to it then. *2026-12-30: Alan wants one now, for the [0.5 update](COME-BACK-TOMORROW-PLAN.md).* Before that: none for the beta ([decision](../decisions/2026-12-15-experience-page-starts-now.md#the-same-day-on-the-event)) |
 | E5 | Big update 24 days after launch | No update plan | **Take:** something new every week or two after the beta |
 | E6 | Missed day restarts the streak, no rescue | Same | **Decided:** one missed day saved free, then Robux (price to discuss) |
 | E7 | Daily row ends on a double-width big-prize card | Chests on days 7, 14, 21, 28 | **Adapt:** draw the day-7 chest bigger |

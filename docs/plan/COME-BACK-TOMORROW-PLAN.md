@@ -238,31 +238,46 @@ Alan likes modes that come and go by the day; his yes and no: [ruling](../decisi
   There are 3 beginner matches, or up to 5 for whoever has fewer than 15 takedowns by then (`BeginnerRules.graduated`). The hits of a beginner count four times until 5 takedowns and double until 15, so the numbers look better than the player is; that is why the line is high.
   Every rank above is won in the normal matches, against stronger bots and people; the first ones there count for more, so a strong player climbs quickly. *Not agreed yet:* the top rank, Phoenix, only by beating real people.
 - **One rank for matches and duels (Alan, 2026-12-30),** its movement shown after both, much smaller after a match ([duels](REAL-OPPONENTS-PLAN.md)).
-- **How it goes up and down (Claude's, not agreed).** Every rank is a bar of 100 points.
-
-  | | Points |
-  |---|---|
-  | 1st in the match | +20 |
-  | 2nd or 3rd | +14 |
-  | 4th to 6th | +8 |
-  | 7th to 9th | -4 |
-  | 10th to 12th | -8 |
-  | Duel won | +15 |
-  | Duel lost | -8 |
-
-  Your own place counts, in team matches too. Stronger opponents than you: up to double; weaker ones, or a bot that eased off: down to a quarter.
+- **The rank is the skill measure that sets your bots' level, in finer steps (Alan, 2026-12-30).** Points from places are "not a good measurement. It can be one of the measurements, but it's mainly what we use to determine the bot level." Today that measure has four steps, rookie to ace; it gets ten, one for each rank.
+  - *How (Claude's, not agreed):* one measure for both, the [player profile from the duels](REAL-OPPONENTS-PLAN.md): damage and takedowns by how strong the others were, the share of shots that hit with that weapon, crashes and bumps, and your place as a small part. The bar shows where you stand between two ranks. It needs that better profile first: today's number says almost nothing about a beginner.
 - **A rank once reached stays for the season;** only the bar inside it goes up and down. A bad day costs a little, never the badge.
-- **Phoenix, the top rank: from Thunderbird on only duels won against real people fill the bar.** So the best rank can't be earned from bots, and it gives good players a reason to duel.
-- **A season is 8 weeks;** a new one starts everybody two ranks lower. The highest rank you ever had stays on your profile (Alan).
+- **Thunderbird and Phoenix, the two top ranks, only against real people (Alan;** Claude had only Phoenix). From Eagle on, bots don't fill the bar any more.
+- **A season is 6 weeks (Alan).** The first is a beta season: it runs until Update 1, which brings the season pass, and "might not really all count that much". A new season starts everybody two ranks lower (Claude's). The highest rank you ever had stays on your profile (Alan).
 - **Who plays already** has a badge by level today, and it changes: their last ten normal matches give the first rank, Glider at most, as for beginners. Level and prestige stars stay as they are.
-- **The hole in it: the bots.** Of 85 people who finished a normal match (records without the paid testers), 45 came first. With places like that everybody climbs a rank every 7 matches or so, and the badge shows how long you play, not how good you are. So the bots in a match have to be as strong as your rank says, by the [same player profile as in duels](REAL-OPPONENTS-PLAN.md), until you win about as often as you should. Without that, ranks by skill shouldn't go out.
+- **The hole in it: the bots.** Of 85 people who finished a normal match (records without the paid testers), 45 came first. With places like that everybody climbs a rank every 7 matches or so, and a place says little about how good you are. So the bots in a match have to be as strong as your rank says, by the [same player profile as in duels](REAL-OPPONENTS-PLAN.md), until you win about as often as you should. Without that, ranks by skill shouldn't go out.
 - **Elsewhere:** in RIVALS a win or loss moves you more or less by the other's rank; what protects a rank is a shield for one match, so ours is kinder ([guide](https://allthings.how/roblox-rivals-ranked-mode-and-ranks-explained/), not an official page).
 - **For tomorrow it helps only who gets that far:** 8% of new players start a fourth match.
 
 ## The 0.5 beta update (next week, Alan)
 **Before it, as soon as each is tested (Alan: "ASAP"):** slow heal, shared beginner rooms, the Crash Course's way back. The Crash Course moves into the small Fan Circle map for it (Alan, 2026-12-30).
 **In it (Alan: "everything should be put in"):** all seven days of the Class Schedule with Saturday's vote, duels and their small map, ranks by skill. With it comes a new page video (Alan, 2026-12-30).
-**Not sized yet,** and it is a lot for a week: one piece needs a new model (the blimp); the [duel maps](../world/small-maps.md) are built and wait. Since every mode has its own day, one that isn't ready can join later without holding up the rest.
+**All of it in one week? Not reliably (Claude, 2026-12-30).** Alan's order puts the five steps for [slow phones](SLOW-PHONES-PLAN.md) first, then the three fixes; only then come duels, six modes, the ranks and the bots behind them, each with a frame check and Alan's look. Homework needs bots that learn it and its own test, the blimp a new model.
+
+**A schedule that holds (Claude's, not agreed): the update starts with duels, and every mode has its first day in the week after.** One big thing at a time to finish, and a new reason to come back every day. **Start: Saturday, January 16.** January 9 leaves ten days for the slow phones, the fixes and duels with their search, bot and screens, with no day spare; it would only work if the slow phones waited. A guess from how the last weeks went, not a measurement.
+
+| Day | What starts |
+|---|---|
+| until Fri, January 15 | slow phones, the fixes (each goes out when tested), then duels and the first modes in FFP Test |
+| **Sat, January 16** | **0.5: duels, with the adapting bot** |
+| Mon 18 | Paper Grab |
+| Tue 19 | Ink Spill |
+| Wed 20 | Steal the Homework |
+| Thu 21 | Gold Rush |
+| Fri 22 | Last Plane Flying |
+| Sat 23 | the blimp, the finale |
+| Sun 24 | Players' pick |
+
+- A mode that isn't ready changes places with one that is, or an earlier one plays again.
+- Ranks by skill come when the bots match the players, during that week or after; the event page doesn't promise them.
+
+**The event page.** What Roblox says ([events](https://create.roblox.com/docs/production/promotion/experience-events), [in the game](https://create.roblox.com/docs/reference/engine/classes/SocialService)), read 2026-12-30:
+- It has a title, a subtitle, a description, a picture, a start and an end; players press Notify Me and get a message when it starts. It shows on the game's page, and on the group's if a group admin makes it.
+- To be picked for featuring it has to be sent in at least 7 days before the start: **by January 9 for January 16** (January 2 for January 9). The list of trending events wants 1,000 people who pressed the button.
+- A game can ask its players itself (`PromptRsvpToEventAsync`).
+- Not found: whether the start can be moved once it is up. For featuring Roblox asks not to change it. So the date has to be one we keep.
+- *Claude's:* the page promises only "duels" and "new modes all week", no names of modes, no ranks. While it is up, a small card in the menu with Notify Me.
+
+**For players who come back (Alan):** the group post and the event explain what's new; in the game a little box, "things have changed, read the update notes". A game can't open a web page, so the box opens the notes in the game (Claude's), shown once.
 
 **Frame rate, for every mode (Claude's, 2026-12-30, after Alan asked):** what runs on the server (bots, profiles, points) costs a phone almost nothing; what has to be drawn does. So each mode gets a plainer version for slow phones from the start, switches off completely when it isn't its day, and is measured in FFP Test against a normal match before it goes out. The dearest are the blimp, then the ink, the balls behind planes, and the box lobby.
 
