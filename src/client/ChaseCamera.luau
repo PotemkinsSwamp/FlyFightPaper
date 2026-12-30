@@ -57,7 +57,7 @@ function Camera.start(getPlane)
 	local previousHealth, previousLife, shake, fov, tuck = 0, nil, 0, BASE_FOV, 0
 	local params = RaycastParams.new()
 	params.FilterType = Enum.RaycastFilterType.Include
-	params.FilterDescendantsInstances = { workspace:FindFirstChild("Arena") or workspace:WaitForChild("GreyboxRoom") }
+	params.FilterDescendantsInstances = require(Root.Shared.Rooms).solid()
 	params.RespectCanCollide = true
 	-- One frame of the airstream; `scale`: how strongly it blows (Air.scale).
 	local air, airParts, moved, frames = {}, {}, {}, {}

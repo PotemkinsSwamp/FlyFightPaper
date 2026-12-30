@@ -418,7 +418,7 @@ function Effects.start(getPlane)
  -- Prediction: draw this player's shots, muzzle flashes and sounds on the click frame, using the same
  -- mounts and reload times as the server. The server still decides every hit.
  local room=RaycastParams.new();room.FilterType=Enum.RaycastFilterType.Include
- room.FilterDescendantsInstances={workspace:FindFirstChild("Arena") or workspace:WaitForChild("GreyboxRoom")}
+ room.FilterDescendantsInstances=require(Root.Shared.Rooms).solid()
  local held,mounts,mountKey,serial,roundRobin,altAt={false,false},{},nil,0,{0,0},{0,0}
  local mountPlane,mountLife=nil,nil
  local function flying()

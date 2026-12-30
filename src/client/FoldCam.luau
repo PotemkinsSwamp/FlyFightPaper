@@ -116,7 +116,7 @@ end
 function FoldCam.start(getPlane)
 	local params = RaycastParams.new()
 	params.FilterType, params.RespectCanCollide = Enum.RaycastFilterType.Include, true
-	params.FilterDescendantsInstances = { workspace:FindFirstChild("Arena") or workspace:WaitForChild("GreyboxRoom") }
+	params.FilterDescendantsInstances = require(Root.Shared.Rooms).solid()
 	-- How much of the way from one point to another is open air (1 = all of it).
 	local function open(from, to)
 		local way = to - from

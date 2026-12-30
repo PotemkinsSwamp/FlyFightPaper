@@ -157,6 +157,24 @@ function DevTools.menu(initialCategory)
 				}
 				gui.Destroying:Connect(function() for _, link in links do link:Disconnect() end end)
 			end, test = true, close = true },
+			-- The first small map, alone in it with your own plane (again: back to the match), and how long it took to arrive here.
+			{ "Fan Circle (in or out)", function()
+				local began, towns = os.clock(), workspace:FindFirstChild("SmallTowns")
+				local inside = towns and #towns:GetChildren() > 0
+				round("devSmallMap", "fanCircle")
+				if inside or not towns then return end
+				local town = towns.ChildAdded:Wait()
+				local came = os.clock() - began
+				while town.Parent and #town:GetDescendants() < (town:GetAttribute("Pieces") or math.huge) do task.wait() end
+				local gui = Instance.new("ScreenGui")
+				gui.Name, gui.DisplayOrder, gui.ResetOnSpawn, gui.Parent = "TownTime", 60, false, player.PlayerGui
+				local words = Instance.new("TextLabel")
+				words.AnchorPoint, words.Position, words.Size = Vector2.new(0.5, 0), UDim2.fromScale(0.5, 0.16), UDim2.fromOffset(420, 34)
+				words.BackgroundColor3, words.BackgroundTransparency, words.TextColor3 = Color3.new(), 0.35, Color3.new(1, 1, 1)
+				words.Font, words.TextSize, words.Parent = Enum.Font.Code, 15, gui
+				words.Text = string.format("Fan Circle: %d pieces, first after %.1f s, all after %.1f s", town:GetAttribute("Pieces") or 0, came, os.clock() - began)
+				task.delay(12, gui.Destroy, gui)
+			end, test = true, close = true },
 			{ "Fold cam (a bot folds you)", function() round("devFoldMe") end, close = true },
 			-- The fold cam's weapon card as the buy moment (Alan's pick B, 2026-12-13): folded with a paid gun you don't have.
 			{ "Fold cam, paid gun (Buy now)", function() round("devFoldMe", "paid") end, close = true },
@@ -765,7 +783,7 @@ function DevTools.start(menu)
 		local gun = catalog:get(player:GetAttribute("DevAimLead")) or catalog:get("pellet") -- (DevAimLead: a weapon's id, or true)
 		local solid = RaycastParams.new()
 		solid.FilterType = Enum.RaycastFilterType.Include
-		solid.FilterDescendantsInstances = { workspace:FindFirstChild("Arena") or workspace:FindFirstChild("GreyboxRoom") }
+		solid.FilterDescendantsInstances = require(Root.Shared.Rooms).solid()
 		local points, target, changedAt = DevTools.routes.loop, 1, 0
 		local function fire(on)
 			if (player:GetAttribute("DevFire") == true) ~= on and os.clock() - changedAt > 0.1 then

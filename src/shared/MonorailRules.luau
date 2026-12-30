@@ -91,6 +91,23 @@ function MonorailRules.cars(now)
 	return out
 end
 
+-- The small maps' train (server/SmallTown): straight from wall to wall, `from` to `to` (on the floor), then again. It comes out of one wall and
+-- goes into the other, so between two runs it is behind them. Same clock, speed and height as the town's.
+function MonorailRules.straight(from, to, now)
+	local way = to - from
+	local run = way.Magnitude + 2 * trainLength
+	local head = (now % (run / Mono.speed)) * Mono.speed
+	local unit, out, behind = way.Unit, {}, 0
+	for i, car in ipairs(Mono.cars) do
+		local size = Vector3.new(car.size[1], car.size[2], car.size[3])
+		local y = Mono.rug_top + Track.track_top - Mono.skirt_below_top + size.Y / 2
+		local middle = from + unit * (head - behind - size.Z / 2) + Vector3.new(0, y, 0)
+		out[i] = { cframe = CFrame.lookAt(middle, middle + unit), size = size, turned = car.turned }
+		behind += size.Z
+	end
+	return out
+end
+
 -- Which car (index) a plane is touching, or nil, from points on the plane: its middle, or every corner of its parts
 -- (Alan 2026-10-18: a wing or the tail touching the train counts, not only the plane's middle). Also the world
 -- normal of the face it came in through (the way out), so a touch scrapes like a building wall: traced back along
@@ -129,8 +146,10 @@ function MonorailRules.hit(cars, points, velocity, carVelocities)
 end
 
 -- A car's velocity at server time `now` (studs/s), for judging how hard it runs into a plane.
-function MonorailRules.velocity(index, now)
-	return (MonorailRules.cars(now)[index].cframe.Position - MonorailRules.cars(now - 0.1)[index].cframe.Position) / 0.1
+-- `cars`: the train's own cars(now), when it isn't the town's.
+function MonorailRules.velocity(index, now, cars)
+	cars = cars or MonorailRules.cars
+	return (cars(now)[index].cframe.Position - cars(now - 0.1)[index].cframe.Position) / 0.1
 end
 
 return MonorailRules

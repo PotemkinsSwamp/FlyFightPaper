@@ -45,6 +45,7 @@ function DeskTally.start()
 			for _, set in sets or {} do set(marks) end
 		end
 		desk:GetAttributeChangedSignal("TallyMarks"):Connect(update)
+		desk.Destroying:Connect(function() if carving then carving:Destroy() end end) -- (a small town taken away)
 		update()
 	end
 	local function found(desk) -- (DeskSouth1..6, DeskNorth1..6; not their Base parts or the neutral desks)
@@ -52,6 +53,8 @@ function DeskTally.start()
 	end
 	room.ChildAdded:Connect(found) -- (in case a desk arrives after the room)
 	for _, desk in room:GetChildren() do found(desk) end
+	local towns = workspace:WaitForChild("SmallTowns", 10)
+	if towns then towns.DescendantAdded:Connect(found) end
 end
 
 return DeskTally

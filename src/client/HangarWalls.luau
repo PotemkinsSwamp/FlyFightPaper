@@ -1013,7 +1013,7 @@ end
 local hangars = {}
 function HangarWalls.hangarOf(desk)
 	if hangars[desk] and hangars[desk].Parent then return hangars[desk] end
-	local part = workspace:FindFirstChild("Arena") and workspace.Arena:FindFirstChild(desk)
+	local part = require(Root.Shared.Rooms).desk(desk)
 	if not part then return nil end
 	-- (the pilot's home, as the server makes it: FlightService)
 	local home = CFrame.new(part.Position + Vector3.new(0, part.Size.Y / 2 + 2.8, 0)) * CFrame.Angles(0, desk:find("North") and math.pi or 0, 0)

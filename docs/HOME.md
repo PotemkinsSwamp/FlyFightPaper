@@ -102,6 +102,7 @@ otherwise.
 ## The world
 - [The classroom](world/classroom.md): room, desks, avatars, lighting, decor.
 - [The town and the play rug](world/town.md): rug, buildings, bridges, layout rules.
+- [Small maps](world/small-maps.md): one piece of the town for lessons and duels, put up beside the classroom while people are in it.
 
 ## Art
 - [How new art gets made](art/pipeline.md)

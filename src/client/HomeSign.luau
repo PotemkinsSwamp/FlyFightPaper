@@ -19,12 +19,13 @@ local HIDES = { "OverlayOpen", "PhotoMode", "Cutscene", "OneLitThing", "Tutorial
 
 -- The roof of the hangar this plane sits at (nil: none near it).
 local function roof(at)
-	local toys = workspace.Arena:FindFirstChild("CityToys")
 	local best, distance = nil, 200
-	for _, part in toys and toys:GetChildren() or {} do
-		if part.Name == "desk-hangar" and part:IsA("BasePart") then
-			local d = ((part.Position - at) * Vector3.new(1, 0, 1)).Magnitude
-			if d < distance then best, distance = part, d end
+	for _, place in require(Root.Shared.Rooms).all() do
+		for _, part in place.toys:GetChildren() do
+			if part.Name == "desk-hangar" and part:IsA("BasePart") then
+				local d = ((part.Position - at) * Vector3.new(1, 0, 1)).Magnitude
+				if d < distance then best, distance = part, d end
+			end
 		end
 	end
 	return best and best.Position + Vector3.new(0, best.Size.Y / 2, 0) or at + Vector3.new(0, 30, 0)

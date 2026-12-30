@@ -16,16 +16,27 @@ local TrainMotion = {}
 function TrainMotion.start()
 	if not Mono.enabled then return end
 	local parts
-	RunService.RenderStepped:Connect(function()
-		if not parts then
-			local train = workspace:FindFirstChild("MonorailTrain", true)
-			if not train then return end
-			parts = {}
-			for i = 1, #Mono.cars do parts[i] = train:FindFirstChild("car-" .. i) end
-		end
-		for i, car in ipairs(MonorailRules.cars(workspace:GetServerTimeNow())) do
-			local part = parts[i]
+	local function move(cars, list)
+		for i, car in ipairs(list) do
+			local part = cars[i]
 			if part then part.CFrame = car.cframe * (car.turned and CFrame.identity or MESH_TURN) end
+		end
+	end
+	local function carsOf(train)
+		local list = {}
+		for i = 1, #Mono.cars do list[i] = train:FindFirstChild("car-" .. i) end
+		return list
+	end
+	RunService.RenderStepped:Connect(function()
+		local arena, towns, now = workspace:FindFirstChild("Arena"), workspace:FindFirstChild("SmallTowns"), workspace:GetServerTimeNow()
+		if not parts then
+			local train = arena and arena:FindFirstChild("MonorailTrain", true)
+			parts = train and carsOf(train)
+		end
+		if parts then move(parts, MonorailRules.cars(now)) end
+		for _, town in towns and towns:GetChildren() or {} do -- (the small maps' own, straight from wall to wall)
+			local train, from, to = town:FindFirstChild("MonorailTrain"), town:GetAttribute("TrainFrom"), town:GetAttribute("TrainTo")
+			if train and from and to then move(carsOf(train), MonorailRules.straight(from, to, now)) end
 		end
 	end)
 end

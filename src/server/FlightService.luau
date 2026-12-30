@@ -32,11 +32,12 @@ local SkinFit=require(Root.Shared.SkinFit)
 local DuctRules=require(Root.Shared.DuctRules)
 local MonorailRules=require(Root.Shared.MonorailRules)
 local Course=require(Root.Shared.TrainingCourse)
+local SmallTown=require(script.Parent.SmallTown)
 -- What a plane hit, for the match record: the whole toy or fitting ("tube-tower"), not the piece of it ("Body-Walls").
 local GROUPS={CityToys=true,ClassroomDecor=true,Schoolyard=true,Ducts=true}
 local function thing(part,room)
  local at=part
- while at.Parent and at.Parent~=room and at.Parent~=workspace and not GROUPS[at.Parent.Name] do at=at.Parent end
+ while at.Parent and at.Parent~=room and at.Parent~=workspace and not GROUPS[at.Parent.Name] and at.Parent.Parent~=workspace:FindFirstChild("SmallTowns") do at=at.Parent end
  return at.Name:sub(1,40)
 end
 local Service={};Service.__index=Service
@@ -69,14 +70,15 @@ function Service.new()
  end end
  Root:SetAttribute("TownShapeIds",table.concat(shapeIds," "))
  Players.PlayerAdded:Connect(function(player) task.delay(30,function() self:sendTown(player) end) end)
+ self.towns=Instance.new("Folder");self.towns.Name="SmallTowns";self.towns.Parent=workspace;self.areas={} -- the small maps (openArea)
  self.planes=Instance.new("Folder");self.planes.Name="Planes";self.planes.Parent=workspace
  self.template=SS:WaitForChild("Assets"):WaitForChild("PaperPlane")
  self.catalog=Catalog.new(require(Root.Generated.Catalog),Gameplay)
  self.pilots={};self.byId={};self.records={};self.seats={};self.padReservations={};self.landingQueues={};self.kept={};self.lifeSerial=0
  pcall(function() Physics:RegisterCollisionGroup("Planes") end)
  Physics:CollisionGroupSetCollidable("Planes","Planes",false)
- self.cast=RaycastParams.new();self.cast.FilterType=Enum.RaycastFilterType.Include;self.cast.FilterDescendantsInstances={self.room};self.cast.RespectCanCollide=true
- self.overlap=OverlapParams.new();self.overlap.FilterType=Enum.RaycastFilterType.Include;self.overlap.FilterDescendantsInstances={self.room};self.overlap.RespectCanCollide=true
+ self.cast=RaycastParams.new();self.cast.FilterType=Enum.RaycastFilterType.Include;self.cast.FilterDescendantsInstances={self.room,self.towns};self.cast.RespectCanCollide=true
+ self.overlap=OverlapParams.new();self.overlap.FilterType=Enum.RaycastFilterType.Include;self.overlap.FilterDescendantsInstances={self.room,self.towns};self.overlap.RespectCanCollide=true
  self.single=RaycastParams.new();self.single.FilterType=Enum.RaycastFilterType.Include
  self.other=OverlapParams.new();self.other.FilterType=Enum.RaycastFilterType.Include
  self.regions=OverlapParams.new();self.regions.FilterType=Enum.RaycastFilterType.Include;self.regions.FilterDescendantsInstances={self.planes}
@@ -103,6 +105,7 @@ function Service.new()
  pickupFolder.Parent=workspace
  self.desks={self.room.DeskSouth3}
  for _,side in ipairs({"South","North"}) do for i=1,6 do local desk=self.room["Desk"..side..i];if desk~=self.desks[1] then table.insert(self.desks,desk) end end end
+ self.roomDesks=#self.desks -- (the small maps' own come after them)
  self.neutralDesks={}
  for _,part in ipairs(self.room:GetChildren()) do if part:IsA("BasePart") and part.Name:match("^NeutralDesk%d+$") then table.insert(self.neutralDesks,part) end end
  self.remote=Instance.new("RemoteEvent");self.remote.Name="FlightAction";self.remote.Parent=Root
@@ -178,7 +181,7 @@ function Service.new()
  return self
 end
 function Service:seat()
- for index=1,#self.desks do if not self.seats[index] and not self.padReservations["desk:"..index] then self.seats[index]=true;return index end end
+ for index=1,self.roomDesks or #self.desks do if not self.seats[index] and not self.padReservations["desk:"..index] then self.seats[index]=true;return index end end
  return nil
 end
 function Service:rosterActors()
@@ -208,7 +211,7 @@ function Service:add(player,options)
  local desk=self.desks[seat]
  local home=CFrame.new(desk.Position+Vector3.new(0,desk.Size.Y/2+2.8,0))*CFrame.Angles(0,desk.Name:find("North") and math.pi or 0,0)
  local p={key=key,id=id,player=player,kind=player and "human" or "bot",name=player and player.DisplayName or options.name,
-  seat=seat,home=home,loadout=options.loadout or self.catalog:starterLoadout(),loadoutName=options.loadoutName or "pellet",tier=options.tier or "regular",practice=options.practice,life=0}
+  seat=seat,home=home,area=options.area,loadout=options.loadout or self.catalog:starterLoadout(),loadoutName=options.loadoutName or "pellet",tier=options.tier or "regular",practice=options.practice,life=0}
  -- Bots wear skins by difficulty (Alan 2026-11-13), picked once and kept all match; drawn on players' screens only.
  if player then p.skin,p.trail,p.lookKey=options.skin~="" and options.skin or nil,options.trail~="" and options.trail or nil,options.lookKey
   local dev=Run:IsStudio() and typeof(player)=="Instance" and player:GetAttribute("DevSkin") -- the Studio "Dev: skin" button (HangarService "devSkin"; test players are tables)
@@ -432,6 +435,7 @@ function Service:remove(p,cause)
  if p.tallyWatch then p.tallyWatch:Disconnect() end
  self.desks[p.seat]:SetAttribute("TallyMarks",nil)
  if self.onRemoved then self.onRemoved(p,cause) end
+ if p.area then self:leaveArea(p.area) end
  -- A lesson's targets and Pal go with their player.
  for _,other in pairs(self.pilots) do if other.foeOf==p.id then self:remove(other,cause) end end
 end
@@ -711,8 +715,9 @@ function Service:place(p,at,now)
 end
 -- Behind the room's floor or walls (its middle a stud past their face)? The pilot's own screen stops that (Rules.wallBetween); this is the
 -- net under it. Not the ceiling: planes fly in the ducts above it.
-function Service:outOfRoom(position)
- local at,half=self.boundsCF:PointToObjectSpace(position),self.boundsSize/2
+function Service:outOfRoom(position,area)
+ local place=area or self
+ local at,half=place.boundsCF:PointToObjectSpace(position),place.boundsSize/2
  return math.abs(at.X)>half.X+1 or math.abs(at.Z)>half.Z+1 or at.Y<-half.Y-1
 end
 -- A plane outside the room or stuck in something goes back to where it last flew free, half a second or more ago, and turns away from
@@ -742,7 +747,7 @@ end
 function Service:crashed(p,part,cost)
  if p.model:GetAttribute("State")~="FLYING" or self.safe or p.gentle then return false end
  if p.takeoffExit and workspace:GetServerTimeNow()<(p.spawnProtectionUntil or 0) then return false end -- (the launch bubble: Service:impact)
- if typeof(part)~="Instance" or not part:IsA("BasePart") or not part:IsDescendantOf(self.room) or not part.CanCollide then return false end
+ if typeof(part)~="Instance" or not part:IsA("BasePart") or not (part:IsDescendantOf(self.room) or part:IsDescendantOf(self.towns)) or not part.CanCollide then return false end
  if not table.find(workspace:GetPartBoundsInRadius(p.body.Position,40,self.overlap),part) then self:putBack(p,"crash not seen",workspace:GetServerTimeNow());return false end
  local empty=p.model:GetAttribute("Lift")<=0
  local how={kind="crash",part=part.Name,thing=thing(part,self.room),outOfLift=empty}
@@ -825,7 +830,7 @@ function Service:inServiceZone(p,origin)
 end
 function Service:regionsFor(p,now)
  local updraft=0
- for _,fan in ipairs(self.fans) do
+ for _,fan in ipairs(p.area and p.area.fans or self.fans) do
   local name=fan.Name;local upward=fan.upward
   local inside=false
   for _,part in ipairs(workspace:GetPartBoundsInBox(CFrame.new(fan.Position),fan.Size,self.regions)) do if part==p.body then inside=true;break end end
@@ -875,7 +880,7 @@ function Service:regionsFor(p,now)
  end
  if now-p.launchAt<3 then return end
  local homes={{home=p.home,key="desk:"..p.seat}}
- for index,desk in ipairs(self.neutralDesks) do
+ for index,desk in ipairs(p.area and {} or self.neutralDesks) do
   for slot=1,2 do table.insert(homes,{home=desk.CFrame*CFrame.new(slot==1 and -48 or 48,desk.Size.Y/2+2.8,0),key="neutral:"..index..":"..slot}) end
  end
  if p.team then
@@ -896,6 +901,8 @@ function Service:step(dt)
  local train=Gameplay.world.monorail.enabled and MonorailRules.cars(now)   -- the toy monorail: solid, it kills
  for _,p in pairs(self.pilots) do
   local state=p.model:GetAttribute("State")
+  local place=p.area or self
+  local train=train;if p.area then train=p.area.cars and p.area.cars(now) end
   p.model:SetAttribute("Protected",self:protected(p,now))
   -- The desk shows whole seconds (and colours at 30, 10 and 0): a fifth of a second is fine enough to send.
   local left,told=p.protectionRemaining,p.model:GetAttribute("ProtectionRemaining")
@@ -934,9 +941,9 @@ function Service:step(dt)
     if p.boostDrain>0 then p.model:SetAttribute("Boost",math.max(p.gentle and .01 or 0,p.model:GetAttribute("Boost")-p.boostDrain));p.boostDrain=0 end
    end
    -- (between rounds too: a plane could sit under the map all break, and was folded two seconds into the round)
-   if not p.pin and self:outOfRoom(p.body.Position) and self:bringBack(p,"outside",now) then continue end
-   local localPos=self.boundsCF:PointToObjectSpace(p.body.Position)
-   local outside=math.abs(localPos.X)>self.boundsSize.X/2+12 or (localPos.Y>self.boundsSize.Y/2+self.headroom+12 or localPos.Y<-self.boundsSize.Y/2-12) or math.abs(localPos.Z)>self.boundsSize.Z/2+12
+   if not p.pin and self:outOfRoom(p.body.Position,p.area) and self:bringBack(p,"outside",now) then continue end
+   local localPos=place.boundsCF:PointToObjectSpace(p.body.Position)
+   local outside=math.abs(localPos.X)>place.boundsSize.X/2+12 or (localPos.Y>place.boundsSize.Y/2+(place.headroom or 0)+12 or localPos.Y<-place.boundsSize.Y/2-12) or math.abs(localPos.Z)>place.boundsSize.Z/2+12
    if outside and not p.pin then p.outSince=p.outSince or now;say(p,"turnBack") elseif p.outSince then p.outSince=nil;p.model:SetAttribute("Message","") end
    -- Flight School planes too (Alan 2026-10-28: one slid out to the playground and was stuck there): back to the desk.
    if p.outSince and now-p.outSince>Gameplay.combat.bounds_grace_seconds and not self.safe then self:destroy(p,{kind="bounds"},"bounds");continue end
@@ -988,7 +995,7 @@ function Service:step(dt)
    -- cannot skip through the room's solid parts; a frozen screen's jump is caught there (Rules.wallBetween) and by bringBack.
    local part,normal=self:contact(p)
    if part then self:impact(p,normal,part,now,dt)
-   elseif now-(p.freeAt or -math.huge)>=.5 and not self:outOfRoom(p.body.Position) then p.freeWas,p.free,p.freeAt=p.free,p.body.CFrame,now end
+   elseif now-(p.freeAt or -math.huge)>=.5 and not self:outOfRoom(p.body.Position,p.area) then p.freeWas,p.free,p.freeAt=p.free,p.body.CFrame,now end
    if p.lastPosition and p.body.Position.Y>Gameplay.world.ducts.floor_y then
     for i,frame in ipairs(self.ductFans) do
      local push=DuctRules.fanClip(frame:PointToObjectSpace(p.lastPosition),frame:PointToObjectSpace(p.body.Position),DuctRules.fanAngle(now,i))
@@ -1005,13 +1012,13 @@ function Service:step(dt)
      for i=0,7 do table.insert(points,piece.CFrame*(piece.Size*Vector3.new(i%2-.5,(i//2)%2-.5,i//4-.5))) end
     end
     local moving=near and {}
-    for i in ipairs(moving and train or {}) do moving[i]=MonorailRules.velocity(i,now) end
+    for i in ipairs(moving and train or {}) do moving[i]=MonorailRules.velocity(i,now,p.area and p.area.cars) end
     local car,normal=MonorailRules.hit(train,points,p.previousVelocity or p.body.AssemblyLinearVelocity,moving)
     if car then
-     self.trainCars=self.trainCars or workspace:FindFirstChild("MonorailTrain",true)
+     self.trainCars=self.trainCars or self.room:FindFirstChild("MonorailTrain",true)
      -- The front of the moving train running into a plane (a T-bone, or catching a slow plane from behind) kills at
      -- once (Alan 2026-10-18); everywhere else the train is a building wall.
-     local pushed=math.max(0,MonorailRules.velocity(car,now):Dot(normal))
+     local pushed=math.max(0,MonorailRules.velocity(car,now,p.area and p.area.cars):Dot(normal))
      if pushed>Gameplay.world.monorail.nose_kill_speed then pushed=math.huge end
      self:impact(p,normal,self.trainCars and self.trainCars:FindFirstChild("car-"..car) or p.body,now,dt,pushed)
     end
@@ -1032,6 +1039,25 @@ function Service:step(dt)
    p.lastPosition,p.lastCFrame=p.body.Position,p.body.CFrame;p.previousVelocity=p.body.AssemblyLinearVelocity
   end
  end
+end
+-- A small map of its own for a few people (SmallTown): put up far outside the classroom, sent to them alone, gone once the last has left.
+-- Returns its area (its `seats` are its desks' numbers here), for Service:add's `area` and `seat`.
+local AREA_AT,AREA_APART=Vector3.new(9000,0,0),3000 -- studs
+function Service:openArea(name,players)
+ local slot=1;while self.areas[slot] do slot+=1 end
+ self.areaSerial=(self.areaSerial or 0)+1
+ local area=SmallTown.build(name,AREA_AT+Vector3.new((slot-1)*AREA_APART,0,0),self.areaSerial,self.room,self.town[2])
+ self.areas[slot]=area;area.slot=slot;area.seats={}
+ for _,desk in area.desks do table.insert(self.desks,desk);table.insert(area.seats,#self.desks) end
+ area.model.Parent=self.towns
+ for _,player in players do area.model:AddPersistentPlayer(player) end
+ return area
+end
+function Service:leaveArea(area)
+ for _,p in pairs(self.pilots) do if p.area==area then return end end
+ if self.areas[area.slot]~=area then return end
+ self.areas[area.slot]=nil;area.model:Destroy()
+ while #self.desks>self.roomDesks and not self.desks[#self.desks].Parent do table.remove(self.desks) end
 end
 -- The town goes to this player now (their menu pictures are in, or 30 s passed); asked once per player.
 function Service:sendTown(player)

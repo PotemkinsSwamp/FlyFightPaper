@@ -575,7 +575,7 @@ local PaperUI = require(script.Parent.PaperUI)
 
 	local sight = RaycastParams.new()
 	sight.FilterType = Enum.RaycastFilterType.Include
-	sight.FilterDescendantsInstances = { workspace:FindFirstChild("Arena") or workspace:WaitForChild("GreyboxRoom") }
+	sight.FilterDescendantsInstances = require(Root.Shared.Rooms).solid()
 	-- Where a shot of `weapon` fired now meets `root`, following its current turn (`m`: its tracked motion).
 	-- Practice targets fly a set path (TrainingCourse.pathOf), so their lead is exact, read on the synced server
 	-- clock (the server judges at the moment you aimed). Guessing from the turn misses them: over a pencil's 1.3 s

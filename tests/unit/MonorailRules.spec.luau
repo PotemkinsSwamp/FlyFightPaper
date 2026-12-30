@@ -84,6 +84,28 @@ function Spec.run()
 		local _, tbone = Rules.hit(cars, cars[1].cframe * Vector3.new(2, 0, -(cars[1].size.Z / 2 + Mono.plane_margin - 0.5)), cars[1].cframe.RightVector * 80, slow)
 		assert(tbone:Dot(cars[1].cframe.LookVector) > 0.99, "crossing in front of the moving train, the nose hits you")
 	end)
+	test("a small map's train comes out of one wall, crosses at the town's height and speed, and goes into the other", function()
+		local from, to = Vector3.new(9000, 0, 700), Vector3.new(9000, 0, -800)
+		local seen, was = 0, nil
+		for now = 0, 40, 0.1 do
+			local cars = Rules.straight(from, to, now)
+			local nose = cars[1].cframe.Position
+			assert(#cars == #Mono.cars and math.abs(nose.X - 9000) < 1e-3, "on its line")
+			assert(math.abs(nose.Y - Rules.cars(now)[1].cframe.Position.Y) < 1, "at the town's height")
+			if nose.Z < 700 and nose.Z > -800 then seen += 1 end
+			if was and nose.Z < was then assert(math.abs((was - nose.Z) / 0.1 - Mono.speed) < 1, "at its speed") end
+			was = nose.Z
+		end
+		assert(seen > 100, "in the room most of the time")
+	end)
+	test("every small map lies on the rug's tiles and has a desk on both sides", function()
+		for name, map in require(Root.Shared.SmallMaps) do
+			for i = 1, 4 do assert(map.rug[i] % 100 == 0, name .. ": cut along the tiles") end
+			local left, right = 0, 0
+			for _, desk in map.desks do if desk[1] < 0 then left += 1 else right += 1 end end
+			assert(left == right and left > 0, name .. ": the same number of desks on both sides")
+		end
+	end)
 	return result
 end
 return Spec

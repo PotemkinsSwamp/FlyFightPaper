@@ -135,7 +135,7 @@ function Service:assign(p)
   root.Anchored=true
   local offset=p.home.LookVector*-115+Vector3.new(0,8,0)
   model:PivotTo(CFrame.new(p.home.Position+offset)*p.home.Rotation)
-  model.Parent=self.flight.room;self.models[p.id]=model
+  model.Parent=self.flight.desks[p.seat].Parent;self.models[p.id]=model
   -- Roblox's own sitting animation supports supplied R6/R15 joints, including AnimationConstraint.
   local seated=pcall(function()
    local animation=Instance.new("Animation");animation.Name="SeatedPose"
@@ -149,7 +149,7 @@ function Service:assign(p)
    assert(model.Parent and track.Length>0,"Seated animation unavailable")
    track.TimePosition=math.min(.2,track.Length*.5);track:AdjustSpeed(0)
    Run.Heartbeat:Wait();Run.Heartbeat:Wait()
-   local chair=self.flight.room:FindFirstChild("Chair"..self.flight.desks[p.seat].Name:sub(5))
+   local chair=self.flight.desks[p.seat].Parent:FindFirstChild("Chair"..self.flight.desks[p.seat].Name:sub(5))
    local torso=model:FindFirstChild("LowerTorso") or model:FindFirstChild("Torso")
    if chair and torso then
     -- Hips on the seat, a little toward the backrest, so knees stay clear of the desk (Alan, 2026-10-11).

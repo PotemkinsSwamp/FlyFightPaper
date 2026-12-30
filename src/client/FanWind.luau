@@ -23,27 +23,39 @@ end
 function FanWind.start()
 	local folder = Instance.new("Folder")
 	folder.Name = "FanWind"
+	local function column(id, c, h, parent)
+		-- An emitter part as wide as the column, at its floor; particles live long enough to reach the top.
+		local base = Instance.new("Part")
+		base.Name, base.Anchored, base.CanCollide, base.CanQuery, base.CanTouch, base.Transparency = id, true, false, false, false, 1
+		base.Size = Vector3.new(h.X * 1.4, 1, h.Z * 1.4)
+		base.Position = c - Vector3.new(0, h.Y - 10, 0)
+		local height = h.Y * 2
+		local swirl = emitter(SWIRL, 9, NumberRange.new(85, 110), NumberSequence.new({ NumberSequenceKeypoint.new(0, 18), NumberSequenceKeypoint.new(1, 30) }))
+		swirl.Lifetime = NumberRange.new(height / 110, height / 85)
+		swirl.Rotation = NumberRange.new(-8, 8) -- facing the camera, upright: the line reads as rising air
+		swirl.Parent = base
+		local paper = emitter(PAPER, 12, NumberRange.new(70, 100), NumberSequence.new(4))
+		paper.Lifetime = NumberRange.new(height / 100, height / 70)
+		paper.Rotation, paper.RotSpeed = NumberRange.new(0, 360), NumberRange.new(-180, 180)
+		paper.Drag = 0.2
+		paper.Acceleration = Vector3.new(0, 8, 0)
+		paper.Parent = base
+		base.Parent = parent
+	end
 	for _, fan in ipairs(Gameplay.world.fans) do
-		if fan.kind == "upward" then
-			local c, h = fan.center, fan.halfsize
-			-- An emitter part as wide as the column, at its floor; particles live long enough to reach the top.
-			local base = Instance.new("Part")
-			base.Name, base.Anchored, base.CanCollide, base.CanQuery, base.CanTouch, base.Transparency = fan.id, true, false, false, false, 1
-			base.Size = Vector3.new(h[1] * 1.4, 1, h[3] * 1.4)
-			base.Position = Vector3.new(c[1], c[2] - h[2] + 10, c[3])
-			local height = h[2] * 2
-			local swirl = emitter(SWIRL, 9, NumberRange.new(85, 110), NumberSequence.new({ NumberSequenceKeypoint.new(0, 18), NumberSequenceKeypoint.new(1, 30) }))
-			swirl.Lifetime = NumberRange.new(height / 110, height / 85)
-			swirl.Rotation = NumberRange.new(-8, 8) -- facing the camera, upright: the line reads as rising air
-			swirl.Parent = base
-			local paper = emitter(PAPER, 12, NumberRange.new(70, 100), NumberSequence.new(4))
-			paper.Lifetime = NumberRange.new(height / 100, height / 70)
-			paper.Rotation, paper.RotSpeed = NumberRange.new(0, 360), NumberRange.new(-180, 180)
-			paper.Drag = 0.2
-			paper.Acceleration = Vector3.new(0, 8, 0)
-			paper.Parent = base
-			base.Parent = folder
+		if fan.kind == "upward" then column(fan.id, Vector3.new(table.unpack(fan.center)), Vector3.new(table.unpack(fan.halfsize)), folder) end
+	end
+	local towns = workspace:WaitForChild("SmallTowns", 10) -- the small maps' fans go up and away with their town
+	if towns then
+		local function town(model)
+			local i = 1
+			while model:GetAttribute("Fan" .. i) do
+				column("Fan" .. i, model:GetAttribute("Fan" .. i), model:GetAttribute("FanSize" .. i) / 2, model)
+				i += 1
+			end
 		end
+		towns.ChildAdded:Connect(town)
+		for _, model in towns:GetChildren() do town(model) end
 	end
 	-- Moving air in the ducts (fans, the blower): swirls and paper bits streaming the way the air blows.
 	local DuctRules = require(Root.Shared.DuctRules)

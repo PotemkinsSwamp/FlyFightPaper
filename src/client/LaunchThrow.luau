@@ -14,6 +14,7 @@ local Root = game:GetService("ReplicatedStorage"):WaitForChild("FlyFightPaper")
 local Gameplay = require(Root.Generated.Gameplay)
 local Rules = require(Root.Shared.ServiceRules)
 local AvatarLook = require(Root.Shared.AvatarLook)
+local Rooms = require(Root.Shared.Rooms)
 
 local Throw = {}
 Throw.Moves = require(Root.Shared.LaunchThrowMoves) -- (a field so the Edit preview can hand in a freshly loaded copy)
@@ -38,22 +39,24 @@ local function flat(v) return (v * Vector3.new(1, 0, 1)).Unit end
 -- middle: the plane parks 25 studs behind it, `hangar_back_studs`.)
 -- The hangars are listed once and kept as they come and go: searching the town's thousands of pieces, ten times a second, was a tenth of
 -- all our script time (2026-12-26).
-local standing, town = {}, nil -- hangar -> true; the folder they were listed from
+local listed = {} -- the classroom's toys, or a small town -> its hangars (hangar -> true)
 function Throw.hangarAt(position)
-	local toys = workspace:FindFirstChild("Arena") and workspace.Arena:FindFirstChild("CityToys")
-	if toys ~= town then
-		town = toys
-		table.clear(standing)
-		local function add(toy) if toys == town and toy.Name == "desk-hangar" and toy:IsA("BasePart") then standing[toy] = true end end
-		if toys then
-			toys.ChildAdded:Connect(add)
-			toys.ChildRemoved:Connect(function(toy) standing[toy] = nil end)
-			for _, toy in toys:GetChildren() do add(toy) end
-		end
+	for _, place in Rooms.all() do
+		local toys = place.toys
+		if listed[toys] then continue end
+		local standing = {}
+		listed[toys] = standing
+		local function add(toy) if toy.Name == "desk-hangar" and toy:IsA("BasePart") then standing[toy] = true end end
+		toys.ChildAdded:Connect(add)
+		toys.ChildRemoved:Connect(function(toy) standing[toy] = nil end)
+		for _, toy in toys:GetChildren() do add(toy) end
 	end
-	for toy in standing do
-		local at = toy.CFrame:PointToObjectSpace(position)
-		if toy.Parent == toys and math.abs(at.X) < toy.Size.X / 2 and math.abs(at.Z) < toy.Size.Z / 2 then return toy end
+	for toys, standing in listed do
+		if not toys:IsDescendantOf(workspace) then listed[toys] = nil; continue end
+		for toy in standing do
+			local at = toy.CFrame:PointToObjectSpace(position)
+			if toy.Parent == toys and math.abs(at.X) < toy.Size.X / 2 and math.abs(at.Z) < toy.Size.Z / 2 then return toy end
+		end
 	end
 	return nil
 end
@@ -61,14 +64,13 @@ end
 -- The desk under a plane waiting at `spot` (its CFrame in the hangar, nose down the runway): the desk, its chair's
 -- seat, the hangar and chair models, and where the kid's hips sit (as AvatarService seats them). nil away from a desk.
 function Throw.stage(spot)
-	local arena = workspace:FindFirstChild("Arena")
-	local toys = arena and arena:FindFirstChild("CityToys")
-	if not toys then return nil end
-	local desk
-	for _, part in arena:GetChildren() do
-		if part:IsA("BasePart") and part.Name:match("^Desk%a+%d+$") then
-			local at = spot:PointToObjectSpace(part.Position)
-			if math.abs(at.X) < 6 and math.abs(at.Z + Gameplay.service.hangar_back_studs) < 6 then desk = part end
+	local desk, arena, toys
+	for _, place in Rooms.all() do
+		for _, part in place.room:GetChildren() do
+			if part:IsA("BasePart") and part.Name:match("^Desk%a+%d+$") then
+				local at = spot:PointToObjectSpace(part.Position)
+				if math.abs(at.X) < 6 and math.abs(at.Z + Gameplay.service.hangar_back_studs) < 6 then desk, arena, toys = part, place.room, place.toys end
+			end
 		end
 	end
 	local chair = desk and arena:FindFirstChild("Chair" .. desk.Name:sub(5))
@@ -473,10 +475,11 @@ local function seatedTurns(kid)
 	return any and turns or nil
 end
 local function myKid()
-	local arena = workspace:FindFirstChild("Arena")
 	local id = tostring(Players.LocalPlayer.UserId)
-	for _, model in arena and arena:GetChildren() or {} do
-		if model:GetAttribute("SeatedAvatar") and model:GetAttribute("PilotId") == id and model:GetAttribute("SeatedPoseLoaded") then return model end
+	for _, place in Rooms.all() do
+		for _, model in place.room:GetChildren() do
+			if model:GetAttribute("SeatedAvatar") and model:GetAttribute("PilotId") == id and model:GetAttribute("SeatedPoseLoaded") then return model end
+		end
 	end
 	return nil
 end

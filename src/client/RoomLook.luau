@@ -136,17 +136,18 @@ end
 -- The ceiling's own look is CeilingLook. The ceiling lamps' panels shine. Pools of lamp light along the
 -- air ducts, with shadows of the ribs.
 local setCeiling -- the ceiling's tiles (CeilingLook)
+local function lampPanel(fixture)
+	local panel = Instance.new("SurfaceGui")
+	panel.Name, panel.Face, panel.LightInfluence, panel.Brightness, panel.Enabled = "LampPanel", Enum.NormalId.Bottom, 0, 2.5, false
+	local glow = Instance.new("Frame")
+	glow.AnchorPoint, glow.Position, glow.Size = Vector2.new(0.5, 0.5), UDim2.fromScale(0.5, 0.5), UDim2.fromScale(0.86, 0.7)
+	glow.BorderSizePixel, glow.BackgroundColor3, glow.Parent = 0, Color3.fromRGB(255, 250, 238), panel
+	panel.Parent = fixture
+	return panel
+end
 local function ceilingAndDucts()
 	for _, fixture in workspace.Arena.CityToys:GetChildren() do
-		if fixture.Name == "ceiling-light" then
-			local panel = Instance.new("SurfaceGui")
-			panel.Name, panel.Face, panel.LightInfluence, panel.Brightness, panel.Enabled = "LampPanel", Enum.NormalId.Bottom, 0, 2.5, false
-			local glow = Instance.new("Frame")
-			glow.AnchorPoint, glow.Position, glow.Size = Vector2.new(0.5, 0.5), UDim2.fromScale(0.5, 0.5), UDim2.fromScale(0.86, 0.7)
-			glow.BorderSizePixel, glow.BackgroundColor3, glow.Parent = 0, Color3.fromRGB(255, 250, 238), panel
-			panel.Parent = fixture
-			table.insert(shown, panel)
-		end
+		if fixture.Name == "ceiling-light" then table.insert(shown, lampPanel(fixture)) end
 	end
 	local ceiling = {}
 	for _, part in workspace.Arena.Ducts:GetChildren() do
@@ -206,6 +207,23 @@ local function shine(part)
 	end
 end
 
+-- The room's own parts: a floor and desk tops with a little shine.
+local function polish(part)
+	local shiny = if part.Name == "Floor" then FLOOR_SHINE
+		elseif part.Name:match("^Desk%a+%d+$") or part.Name:match("^NeutralDesk%d$") then DESK_SHINE else nil
+	if shiny then
+		set(part, "Material", Enum.Material.SmoothPlastic)
+		set(part, "Reflectance", shiny)
+	end
+end
+-- A piece of a small map (server SmallTown) as it arrives: people are in one only while they fly, so it wears the match's look and is
+-- never put back.
+local function townPiece(part)
+	if part.Name == "Ceiling" and part:IsA("BasePart") then CeilingLook.build({ part })(true)
+	elseif part.Name == "ceiling-light" then lampPanel(part).Enabled = true
+	elseif part:IsA("BasePart") then shine(part); polish(part) end
+end
+
 local state, turn = false, 0 -- turn: which switch this is
 local function apply(on)
 	state = on
@@ -254,14 +272,7 @@ local function apply(on)
 			shine(part)
 		end
 	end)
-	for _, part in workspace.Arena:GetChildren() do
-		local shiny = if part.Name == "Floor" then FLOOR_SHINE
-			elseif part.Name:match("^Desk%a+%d$") or part.Name:match("^NeutralDesk%d$") then DESK_SHINE else nil
-		if shiny then
-			set(part, "Material", Enum.Material.SmoothPlastic)
-			set(part, "Reflectance", shiny)
-		end
-	end
+	for _, part in workspace.Arena:GetChildren() do polish(part) end
 end
 
 function RoomLook.start()
@@ -287,6 +298,11 @@ function RoomLook.start()
 	Root:GetAttributeChangedSignal("Quality"):Connect(function() edges.Enabled = state and Root:GetAttribute("Quality") ~= "Low" end)
 	player:GetAttributeChangedSignal("DevTodayLook"):Connect(update)
 	workspace.Arena.CityToys.DescendantAdded:Connect(function(part) if state then shine(part) end end)
+	local towns = workspace:WaitForChild("SmallTowns", 10)
+	if towns then
+		towns.DescendantAdded:Connect(townPiece)
+		for _, part in towns:GetDescendants() do townPiece(part) end
+	end
 	-- The fold cam's and the cutscenes' own focus blur wins while it is on (two at once smeared the fold cam).
 	RunService.RenderStepped:Connect(function()
 		local other = false

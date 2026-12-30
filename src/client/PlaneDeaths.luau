@@ -328,7 +328,7 @@ function Deaths.start()
 	folder = Instance.new("Folder")
 	folder.Name = "PlaneDeaths"
 	folder.Parent = workspace
-	solid.FilterDescendantsInstances = { workspace:FindFirstChild("Arena") or workspace:WaitForChild("GreyboxRoom") }
+	solid.FilterDescendantsInstances = require(Root.Shared.Rooms).solid()
 	-- Slow shreds: bigger, longer-lived scraps than a hit's, drifting down instead of dropping.
 	shreds = Instance.new("Attachment")
 	shreds.Parent = workspace.Terrain

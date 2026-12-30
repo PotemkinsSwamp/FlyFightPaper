@@ -151,6 +151,7 @@ function Runtime.new(flight,combat,bots,profiles,commerce)
    self:dealBotsAgain()
   elseif action=="devCardboard" and testing and player:GetAttribute("Dev")==true then -- (BotService.deal)
    Root:SetAttribute("DevCardboard",not Root:GetAttribute("DevCardboard") or nil);self:dealBotsAgain()
+  elseif action=="devSmallMap" and testing and player:GetAttribute("Dev")==true and require(Root.Shared.SmallMaps)[value] then self:smallMap(player,value)
   elseif action=="devMark" and testing and player:GetAttribute("Dev")==true then
    self:devMark(player,value)
   elseif action=="devLose" and testing and player:GetAttribute("Dev")==true then
@@ -1685,6 +1686,32 @@ end
 function Runtime:rangeStage()
  if not workspace:FindFirstChild("RangeStage") then RangeStage.build(Course.RANGE.origin) end
 end
+-- No round here: flying, shooting and the lesson's one enemy run without a clock, a score or a roster.
+function Runtime:quietRoom()
+ self.flight.tutorialRoom=true;self.flight.active=true;self.flight:setSafe(false);self.combat.enabled=true;self.bots.enabled=true
+ self.flight:hold(false)
+ for _,other in pairs(table.clone(self.flight.pilots)) do
+  if other.kind=="bot" and not other.foeOf then self.flight:remove(other,"vacancy");self.bots.brains[other.id]=nil end
+ end
+end
+-- The Dev menu's "Fan Circle": the player alone in a small map (SmallTown) with their own plane, while the match here waits; again: back.
+-- ponytail: only with nobody else flying in the room; lessons and duels will open their own maps beside a match.
+function Runtime:smallMap(player,name)
+ local mine=self.flight.pilots[player]
+ local back=mine and mine.area
+ for _,p in pairs(self.flight.pilots) do
+  if p.player and p.player~=player then player:SetAttribute("MenuMessage","Somebody else is flying here: the small map needs the room to yourself.");return end
+ end
+ if mine then self:withdraw(player) end
+ self.flight:giveBack(player)
+ if back then self:lessonRoom(false);self:join(player);self.bots:fill();return end
+ self:lessonRoom(true)
+ self.view:FireAllClients({phase="READY",mode="FFA",pilots={},serverTime=os.clock()})
+ self:quietRoom()
+ local area=self.flight:openArea(name,{player})
+ local key,skin,trail=self.flight.selectedLooks(player)
+ if self.flight:add(player,{area=area,seat=area.seats[1],loadout=self.flight.selectedLoadout(player),practice=true,skin=skin,trail=trail,lookKey=key}) then player:SetAttribute("InMatch",true) end
+end
 function Runtime:practice(player,lesson)
  if not player:GetAttribute("ClassroomLoaded") or not self.profiles:view(player) then return end
  -- How many new players take the tutorial (the first-minutes count's yes/no): Creator Dashboard > Analytics > Custom.
@@ -1702,12 +1729,7 @@ function Runtime:practice(player,lesson)
   self.view:FireAllClients({phase="READY",mode="FFA",pilots={},serverTime=os.clock()})
  end
  if self:tutorialRoom() then
-  -- No round here: flying, shooting and the lesson's one enemy run without a clock, a score or a roster.
-  self.flight.tutorialRoom=true;self.flight.active=true;self.flight:setSafe(false);self.combat.enabled=true;self.bots.enabled=true
-  self.flight:hold(false)
-  for _,other in pairs(table.clone(self.flight.pilots)) do
-   if other.kind=="bot" and not other.foeOf then self.flight:remove(other,"vacancy");self.bots.brains[other.id]=nil end
-  end
+  self:quietRoom()
  else
   if self.matchmaking.transfers[player] then return end -- on its way to a private tutorial room
   if not self.engine.round or self.engine.phase=="READY" then self:begin("FFA") end
