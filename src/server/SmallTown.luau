@@ -12,20 +12,25 @@ local TILE=100
 local DESK_OUT,SIDE,END=175,425,110 -- studs: from the rug to a desk's middle, to the wall behind it, and to the walls beside the town
 local WALL=8
 local KIT={["school-desk"]=true,["school-chair"]=true,["desk-hangar"]=true,["desk-runway-droop"]=true,["landing-ring"]=true,["runway-light"]=true,["runway-light-tip"]=true}
--- What stands and hangs along the four walls, as in the classroom: a name, how far along the wall (0: its middle) and, for some, how much lower
--- than there. 1 and 2: behind the left and right desks; 3: the windows' side (WINDOWS), the train's; 4: the blackboard's side.
+-- What hangs on the four walls: a name, how far along the wall (0: its middle) and, for some, how much lower than in the classroom.
+-- 1 and 2: behind the left and right desks; 3: the train's side; 4: across from it. No windows, shelves or flags: a plain room (Alan 2026-12-30:
+-- "It was kind of okay being kind of liminal. I just wanted a door", and the chalkboard).
 local WALLS={
- {{"PicturePlaneParts",.3},{"PictureSolarSystem",-.32},{"classroom-bookshelf",-.25},{"FloorPlant1",-.43}},
- {{"WorldMap",.26},{"PictureStarPilots",-.12},{"PictureDrawingRocket",-.4},{"cubby-shelf",.22},{"FloorPlant1",.43}},
- {},
- {{"Chalkboard",0,15},{"classroom-door",.4},{"WallClock",.4,15},{"PicturePaperButterflies",-.42}},
+ {{"PicturePlaneParts",.3},{"PictureSolarSystem",-.32}},
+ {{"WorldMap",.26},{"PictureStarPilots",-.12},{"PictureDrawingRocket",-.4}},
+ {{"Chalkboard",0,15}},
+ {{"classroom-door",.4},{"PictureFoldAPlane",.1},{"PictureHandprintTree",-.15},{"PicturePaperButterflies",-.42}},
 }
-local WINDOWS,PANE,SILL,HEAD=490,370,220,500 -- studs: from one window's middle to the next, one's width, its foot and its top
 -- Not things that stand on the rug: the desks' own, and what hangs from the ceiling.
 local function stands(toy)
  local n=toy.Name
  return not KIT[n] and not n:find("^monorail") and not n:find("^Monorail") and not n:find("^paper%-") and n~="cardboard-tube" and n~="thread" and n~="ceiling-light"
   and n~="ceiling-ring" and n~="saturn" and not n:find("^classroom") and not n:find("cubby") and n~="bulletin-board"
+end
+-- How far a part reaches from its middle along the world's axes, however it is turned.
+local function reach(part)
+ local size,x,y,z=part.Size/2,part.CFrame.RightVector,part.CFrame.UpVector,part.CFrame.LookVector
+ return x:Abs()*size.X+y:Abs()*size.Y+z:Abs()*size.Z
 end
 local function cell(x,z) return math.floor(x/TILE)..","..math.floor(z/TILE) end
 
@@ -36,7 +41,7 @@ function SmallTown.build(name,at,serial,arena,rug)
  local x0,z0,x1,z1=table.unpack(map.rug)
  local further={[-1]=0,[1]=0}
  for _,d in map.desks do further[d[1]]=math.max(further[d[1]],d[3] or 0) end
- local left,right,top,bottom=x0-SIDE-further[-1],x1+SIDE+further[1],z0-END,z1+END
+ local left,right,top,bottom=x0-SIDE-further[-1],x1+SIDE+further[1],z0-(map.edge or END),z1+(map.edge or END)
  local turn=CFrame.new(at)*CFrame.Angles(0,math.pi/2,0)*CFrame.new(-(left+right)/2,0,-(top+bottom)/2) -- the town's places -> the world
  local model=Instance.new("Model");model.Name=map.name..serial;model.ModelStreamingMode=Enum.ModelStreamingMode.PersistentPerPlayer
  local function put(piece,frame) local copy=piece:Clone();copy.CFrame=frame;copy.Parent=model;return copy end
@@ -63,6 +68,22 @@ function SmallTown.build(name,at,serial,arena,rug)
  -- The town on it: the buildings that stay, whole, and the toys on each tile. (`beam`, `tree` and the rest: one of each to copy.)
  local keep,one={}, {}
  for _,b in map.keep do keep[b]=true end
+ local cleared={} -- the plots newly built on: the toys that stood there go
+ for _,m in map.move or {} do
+  local pieces,low,far={},Vector3.one*math.huge,-Vector3.one*math.huge
+  for _,toy in arena.CityToys:GetChildren() do
+   if toy:IsA("BasePart") and toy.Name:match("^(.-)/")==m[1] then table.insert(pieces,toy);local half=reach(toy);low=low:Min(toy.Position-half);far=far:Max(toy.Position+half) end
+  end
+  local place=CFrame.new(m[2],0,m[3])*CFrame.Angles(0,(m[4] or 0)*math.pi/2,0)*CFrame.new(-(low.X+far.X)/2,0,-(low.Z+far.Z)/2)
+  for _,piece in pieces do put(piece,turn*place*piece.CFrame) end
+  local w,d=(far.X-low.X)/2+4,(far.Z-low.Z)/2+4;if (m[4] or 0)%2==1 then w,d=d,w end
+  table.insert(cleared,{m[2],m[3],w,d})
+ end
+ for _,f in map.fans or {} do
+  for _,toy in arena.CityToys:GetChildren() do if toy.Name:find("^floor%-fan") and toy.Position.X<0 then put(toy,turn*(toy.CFrame+Vector3.new(f[1]+600,0,f[2]))) end end
+  table.insert(cleared,{f[1],f[2],82,82})
+ end
+ local function gone(p) for _,c in cleared do if math.abs(p.X-c[1])<c[3] and math.abs(p.Z-c[2])<c[4] then return true end end return false end
  for _,toy in arena.CityToys:GetChildren() do
   if not toy:IsA("BasePart") then continue end
   local building=toy.Name:match("^(.-)/")
@@ -72,15 +93,7 @@ function SmallTown.build(name,at,serial,arena,rug)
   end
   local known=one[toy.Name]
   if not known or toy.Name=="monorail-beam" and toy.Size.Z>known.Size.Z then one[toy.Name]=toy end
-  if stands(toy) then for _,move in laid[cell(toy.Position.X,toy.Position.Z)] or {} do put(toy,turn*(toy.CFrame+move)) end end
- end
- for _,m in map.move or {} do
-  local pieces,low,far={},Vector3.one*math.huge,-Vector3.one*math.huge
-  for _,toy in arena.CityToys:GetChildren() do
-   if toy:IsA("BasePart") and toy.Name:match("^(.-)/")==m[1] then table.insert(pieces,toy);low=low:Min(toy.Position);far=far:Max(toy.Position) end
-  end
-  local by=Vector3.new(m[2]-(low.X+far.X)/2,0,m[3]-(low.Z+far.Z)/2)
-  for _,piece in pieces do put(piece,turn*(piece.CFrame+by)) end
+  if stands(toy) then for _,move in laid[cell(toy.Position.X,toy.Position.Z)] or {} do if not gone(toy.Position+move) then put(toy,turn*(toy.CFrame+move)) end end end
  end
  for i,t in map.trees or {} do
   local tree=one["tree-bushy"]
@@ -107,24 +120,10 @@ function SmallTown.build(name,at,serial,arena,rug)
  for i,w in {{Vector3.new(left,0,middle.Z),Vector3.xAxis,deep},{Vector3.new(right,0,middle.Z),-Vector3.xAxis,deep},{Vector3.new(middle.X,0,top),Vector3.zAxis,wide},{Vector3.new(middle.X,0,bottom),-Vector3.zAxis,wide}} do
   local here,long=wall(w[1],w[2]),w[3]
   local function piece(width,low,tall,along) sized(arena.Wall,Vector3.new(width,tall-low,WALL),here*CFrame.new(along,(low+tall)/2,WALL/2)) end
-  if i~=3 then piece(long+(i>2 and 2*WALL or 0),0,high,0) else
-   piece(long+2*WALL,0,SILL,0);piece(long+2*WALL,HEAD,high,0)
-   local many=math.floor(long/WINDOWS);local edge=-long/2-WALL
-   for n=1,many do
-    local along=(n-(many+1)/2)*WINDOWS
-    piece(along-PANE/2-edge,SILL,HEAD,(edge+along-PANE/2)/2);edge=along+PANE/2
-    for _,part in arena:GetChildren() do
-     if (part.Name=="WindowFrame" or part.Name=="WindowGlass") and math.abs(part.Position.Z-250)<200 then carry(part,here*CFrame.new(along,0,0)*wall(Vector3.new(-1400,0,250),Vector3.xAxis):Inverse()) end
-    end
-   end
-   piece(long/2+WALL-edge,SILL,HEAD,(edge+long/2+WALL)/2)
-  end
+  piece(long+(i>2 and 2*WALL or 0),0,high,0)
   for _,name in {"Wainscot","Baseboard","ChairRail"} do
    local trim=decor[name]
    sized(trim,Vector3.new(trim.Size.X,trim.Size.Y,long),here*CFrame.new(0,trim.Position.Y,-trim.Size.X/2)*CFrame.Angles(0,math.pi/2,0))
-  end
-  for x=-long/2+200,long/2-170,350 do -- the paper flags all round
-   local flags=one["paper-bunting"];carry(flags,here*CFrame.new(x,high-Gameplay.world.height_studs,0)*against(flags.Position):Inverse())
   end
   for _,q in WALLS[i] do
    local things={}
@@ -200,15 +199,17 @@ function SmallTown.build(name,at,serial,arena,rug)
  end
 
  local fans={}
- for _,fan in Gameplay.world.fans do
-  local c=Vector3.new(table.unpack(fan.center))
-  if c.X>x0 and c.X<x1 and c.Z>z0 and c.Z<z1 then
-   local size=Vector3.new(table.unpack(fan.halfsize))*2;local tall=math.min(size.Y,high-20)
-   local place=turn*Vector3.new(c.X,20+tall/2,c.Z)
-   table.insert(fans,{Name=fan.id,upward=fan.kind=="upward",Position=place,Size=Vector3.new(size.X,tall,size.Z),Direction=Vector3.new(table.unpack(fan.direction)).Unit})
-   model:SetAttribute("Fan"..#fans,place);model:SetAttribute("FanSize"..#fans,Vector3.new(size.X,tall,size.Z))
-  end
+ local function blow(fan,x,z)
+  local size=Vector3.new(table.unpack(fan.halfsize))*2;local tall=math.min(size.Y,high-20)
+  local place=turn*Vector3.new(x,20+tall/2,z)
+  table.insert(fans,{Name=fan.id..#fans,upward=fan.kind=="upward",Position=place,Size=Vector3.new(size.X,tall,size.Z),Direction=Vector3.new(table.unpack(fan.direction)).Unit})
+  model:SetAttribute("Fan"..#fans,place);model:SetAttribute("FanSize"..#fans,Vector3.new(size.X,tall,size.Z))
  end
+ for _,fan in Gameplay.world.fans do
+  local x,z=fan.center[1],fan.center[3]
+  if x>x0 and x<x1 and z>z0 and z<z1 then blow(fan,x,z) end
+ end
+ for _,f in map.fans or {} do blow(Gameplay.world.fans[1],f[1],f[2]) end
  model:SetAttribute("Pieces",#model:GetDescendants())
  return {model=model,desks=desks,fans=fans,train=train,boundsCF=CFrame.new(at+Vector3.new(0,high/2,0)),boundsSize=Vector3.new(deep,high,wide),
   cars=train and function(now) return MonorailRules.straight(train.from,train.to,now) end or nil}

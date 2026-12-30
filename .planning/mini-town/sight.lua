@@ -1,13 +1,16 @@
 -- How much of the other pilot's way out can you see while you leave your own hangar? Rays on the built map, seen things only.
 -- Run in FFP Test's Studio (Edit): it builds the map 9,000 studs away, measures and takes it down. Good: a few in a hundred at most.
-local NAME = "fanCircle"
 local S = game.ServerScriptService.FlyFightPaper.SmallTown:Clone(); S.Parent = game.ServerScriptService.FlyFightPaper
 local M = game.ReplicatedStorage.FlyFightPaper.Shared.SmallMaps
 local fresh = M:Clone(); fresh.Parent = M.Parent -- (Studio keeps the first copy it read)
 for k, v in require(fresh) do require(M)[k] = v end
 fresh:Destroy()
-local a = require(S).build(NAME, Vector3.new(9000, 0, 0), 9, workspace.Arena, workspace.CityRug)
+local build = require(S).build
 S:Destroy()
+local out = {}
+for _, NAME in { "fanCircle", "townSquare", "riverRun", "theGates" } do
+local a = build(NAME, Vector3.new(9000, 0, 0), 9, workspace.Arena, workspace.CityRug)
+table.insert(out, NAME)
 a.model.Parent = workspace
 task.wait(0.5)
 local rp = RaycastParams.new(); rp.FilterType = Enum.RaycastFilterType.Include
@@ -24,7 +27,6 @@ local function way(desk)
 	end
 	return list
 end
-local out, n = {}, 0
 for i = 1, #a.desks do for j = i + 1, #a.desks do
 	local A, B = a.desks[i], a.desks[j]
 	if A.Name:sub(1, 9) ~= B.Name:sub(1, 9) then
@@ -50,4 +52,5 @@ for _, h in { { 60, 200 }, { 200, 320 }, { 320, 480 } } do
 end
 table.insert(out, "pieces " .. #a.model:GetDescendants())
 a.model:Destroy()
+end
 return table.concat(out, "\n")
