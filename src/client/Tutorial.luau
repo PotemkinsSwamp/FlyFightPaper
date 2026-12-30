@@ -767,6 +767,11 @@ function Tutorial.start(getPlane)
   end
   close()
   Audio.play("finish")
+  if lesson.straightOn then -- (the quick lesson: no card, on to a match; skipped counts as had)
+   if skipped then require(script.Parent.Report).lessonQuit("skipped") else require(script.Parent.Report).lesson(nil) end
+   Root.RoundAction:FireServer("lessonDone",lesson.straightOn);Root.RoundAction:FireServer("practiceDone")
+   return
+  end
   if lesson.here then -- (no card: back at the desk)
    if skipped then require(script.Parent.Report).lessonQuit("skipped") else require(script.Parent.Report).lesson(nil) end
    if Tutorial.onBuilt then Tutorial.onBuilt(skipped) end

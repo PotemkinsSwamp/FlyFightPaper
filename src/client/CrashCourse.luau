@@ -146,7 +146,8 @@ local function eraser() -- something to look forward to
 			if ctx.data.far then return "An enemy, and it's getting away! Hold Shift to catch up." end
 			return "Try a " .. ERASER.name .. "! Hold right click with the plane in the pink circle."
 		end, linger = 3,
-		enter = function(ctx) ctx.data.start, ctx.data.since = ctx.count("PalFolds"), os.clock(); ctx.lesson({ eraser = true, pal = "run", slow = SLOW.eraser }) end,
+		enter = function(ctx) ctx.data.start, ctx.data.since = ctx.count("PalFolds"), os.clock(); Touch.noAuto = true; ctx.lesson({ eraser = true, pal = "run", slow = SLOW.eraser }) end,
+		leave = function() Touch.noAuto = nil end,
 		update = function(ctx)
 			local pal = ctx.pal()
 			if pal and ctx.body then
@@ -507,6 +508,10 @@ function Crash.lessons(ways, hangar)
 		prize = true, doneTitle = "Crash Course done!", doneText = "Do it again any time: Tutorials, on the main menu.",
 		ready = function(ctx, step) return step.screen ~= nil or ways.ready(ctx, step) end,
 		steps = { addGun(hangar), swapGun(hangar), oneMore(hangar), partUp(hangar), partOn(hangar), numbers(), tryIt(), range(), crazy(), settings() },
+	}, {
+		-- "Quick lesson now" at the very first desk (FirstVisit; Alan 2026-12-29): the flying only, then straight into a match. The Crash
+		-- Course offered after that match goes on from here (its second half, with the chest).
+		name = "Quick lesson", live = true, straightOn = "tipQuick", steps = { first(), fan(), whip(), boost(), home(ways) },
 	}
 end
 

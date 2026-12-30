@@ -6,6 +6,7 @@ affects. If a decision is reversed, add a new note and mark the old one "Replace
 Claude's own smaller calls waiting for Alan's review live in [STATE](../../state/STATE.md) under
 "Decisions to review". Back to [HOME](../HOME.md).
 
+- [2026-12-29 The first desk asks half of the new players: "Play now, learn later" or "Quick lesson now" (built, not published)](2026-12-29-the-first-desk-asks-lesson-or-play.md)
 - [2026-12-29 New players are walked through building and upgrading their plane, with 200 Paper given first; menu pages turn by mouse wheel and swipe (built, not published)](2026-12-29-new-players-are-walked-through-an-upgrade.md)
 - [2026-12-27 Creators who make our videos get everything unlocked on their own account, no test button, the Noob Blade stays secret (live since version 2516)](2026-12-27-creators-get-everything-unlocked.md)
 - [2026-12-27 Whoever bought plane parts is paid back: Paper for Paper, tokens for Robux; bought parts are not Mint (built, not published)](2026-12-27-old-buyers-are-paid-back.md)

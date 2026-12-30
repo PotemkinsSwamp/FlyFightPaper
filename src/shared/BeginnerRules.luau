@@ -14,6 +14,10 @@ function Beginner.graduated(profile)
 	return matches >= Config.most_matches or matches >= Config.matches and (stats and stats.eliminations or 0) >= Config.takedowns
 end
 
+-- "Quick lesson now" or "Play now, learn later" at the very first desk: half of the new players are asked, to see which half stays
+-- (Alan 2026-12-29; tools/read_matches.py compares them, MatchRecord's `ask`).
+function Beginner.asked(userId) return userId % 2 == 0 end
+
 -- How bots meet this pilot: a row of the table, or nil for as they are (a bot, anywhere but a beginner room, a lesson,
 -- or enough takedowns). p.takedowns: RoundRuntime:bind, then one more with each (CombatService:death).
 function Beginner.row(p)

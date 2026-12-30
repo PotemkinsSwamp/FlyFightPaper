@@ -531,6 +531,9 @@ function Runtime:update(e)
  -- A first visit until the first match is over: straight to the desk, one thing at a time (client FirstVisit). Studio's
  -- pretend save is always new, so there only when asked (workspace DevNewPlayer, or the Dev menu's "Brand-new player").
  e.player:SetAttribute("NewPilot",e.snapshot.statistics.matches==0 and (not self.mock or e.firstVisit or workspace:GetAttribute("DevNewPlayer")==true) or nil)
+ -- Their first desk asks: a quick lesson now, or play (client FirstVisit). Testers always see it.
+ e.player:SetAttribute("AskStart",e.player:GetAttribute("NewPilot") and not e.snapshot.lessons.tipFirstVisit
+  and (self.mock or e.player:GetAttribute("TestAccount") or Beginner.asked(e.player.UserId)) or nil)
  e.player:SetAttribute("Graduated",Beginner.graduated(e.snapshot))
  local now=self.service.unix();local day=math.floor(now/86400)
  -- A press can collect the waiting pile or first record today's visit.

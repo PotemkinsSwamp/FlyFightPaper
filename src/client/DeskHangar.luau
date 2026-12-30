@@ -396,7 +396,7 @@ function DeskHangar.new(playerGui, api)
 		note = say(notePaper, "Note", "", nw * 0.08, nh * 0.12, nw * 0.84, nh * 0.76, ns)
 		note.TextWrapped = true
 		fitRow()
-		FirstVisit.desk({ cover = cover, launch = launch, sheet = function() return sheet end, plane = function() return live end,
+		FirstVisit.desk({ cover = cover, launch = launch, fly = go, sheet = function() return sheet end, plane = function() return live end,
 			bench = function() if benchBox then return benchBox() end end, onBench = function() if walls then return select(2, walls.bench()) end end })
 	end
 	buildRow()
@@ -861,7 +861,7 @@ function DeskHangar.new(playerGui, api)
 		-- Invite friends steps aside for the Pit stop sheet and the report card (its jar sat on it, 2026-12-19), and stays out of the tutorial's room.
 		-- Nor in a first match (NewPilot): nothing to do there but fly; its first desk hides the plate too.
 		local corner = not sheet and not Root:GetAttribute("TutorialRoom") and not Root:GetAttribute("WinnersMoment") and not player:GetAttribute("NewPilot") and not Root:GetAttribute("OneLitThing") and FirstVisit.finished() > 1
-		anywhere.Visible, plate.Visible = Root:GetAttribute("FirstDesk") == true, not Root:GetAttribute("FirstDesk") and not Root:GetAttribute("HangarBreak") and (not Root:GetAttribute("OneLitThing") or Root:GetAttribute("OneLitThing") == "plane")
+		anywhere.Visible, plate.Visible = Root:GetAttribute("FirstDesk") == true and not FirstVisit.asking(), not Root:GetAttribute("FirstDesk") and not Root:GetAttribute("HangarBreak") and (not Root:GetAttribute("OneLitThing") or Root:GetAttribute("OneLitThing") == "plane")
 		tag.Visible, invite.Visible = corner, corner and canInvite
 		if not (corner and canInvite) then closeInvite() end
 		local skin = PlaneLooks.devSkin

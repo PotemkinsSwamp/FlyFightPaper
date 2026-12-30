@@ -217,6 +217,18 @@ def report(matches, bots):
         crashed = [f for m, f in folds if f["how"] == "crash" and m["pilots"][f["v"] - 1].get("matches") == 0]
         print(f"    left before its end: {percent(sum(1 for p in new if (p.get('left') or {}).get('how') == 'game'), len(new))}; crashes a minute of flying: {len(crashed) / flown:.2f};"
               f" walls hit and survived: {sum(p.get('bounces') or 0 for p in new)}")
+    # The first desk's question (lesson now, or play): each new player's whole first match, in the versions that ask. Whoever took the lesson
+    # leaves the room and comes back to a match, so a person counts as staying if any of their first matches was played to the end.
+    asking = {m["version"] for m in matches for p in m["pilots"] if p.get("ask")}
+    halves = {True: defaultdict(bool), False: defaultdict(bool)}
+    halved = {p["who"] for m in matches for p in m["pilots"] if p.get("ask")}
+    for m in matches:
+        for p in m["pilots"]:
+            if m["version"] in asking and p.get("who") and p.get("matches") == 0 and not p.get("test"):
+                halves[p["who"] in halved][p["who"]] |= not p.get("left")
+    for name, half in (("asked", True), ("not asked", False)):
+        if halves[half]:
+            print(f"    {name} at the first desk: {len(halves[half])}, played a first match to the end: {percent(sum(halves[half].values()), len(halves[half]))}")
     for name, test in (("boosted", lambda p: any(x.get("boost") for x in p["planes"])), ("braked", lambda p: p.get("brake")), ("landed at a desk", lambda p: p.get("lands")), ("took a speed pickup", lambda p: p.get("pickups"))):
         print(f"  {name} at least once: {percent(sum(1 for p in people if test(p)), len(people))}")
     for device in sorted({p.get("device") or "?" for p in people}):

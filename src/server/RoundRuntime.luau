@@ -566,6 +566,7 @@ function Runtime:bind(p)
  p.identity={actorId=p.id,lifeId=tostring(p.life),participationId=p.id,matchId=self.engine.round.id,teamId=p.team}
  assert(self.engine:lifeStarted(p.identity))
  self:note("life",p,{level=p.player and EconomyRules.levelForXP(prior and prior.xpMilli or 0) or nil,matches=p.player and prior and prior.statistics and prior.statistics.matches or nil,
+  ask=p.player and prior and prior.statistics and prior.statistics.matches==0 and Beginner.asked(p.player.UserId) or nil, -- (asked at the first desk: lesson or play)
   test=typeof(p.player)=="Instance" and p.player:GetAttribute("TestAccount")==true or nil},workspace:GetServerTimeNow())
  p.model:SetAttribute("Wanted",self.engine:wanted(p.id))
  local bounty=self.engine.round.bounties[p.id]
@@ -1707,15 +1708,15 @@ function Runtime:practice(player,lesson)
   for i,build in profile.rangePresets do if BuilderModel.equal(build.loadout,self.flight.catalog:starterLoadout()) then slot=i;break end end
  end
  if range then player:SetAttribute("RangeSlot",slot) end
- local loadout=range and profile.rangePresets[slot].loadout or Loadouts.make(self.flight.catalog,lesson=="combat" and "training_pellets" or lesson=="crash" and "training_crash" or "training")
+ local loadout=range and profile.rangePresets[slot].loadout or Loadouts.make(self.flight.catalog,lesson=="combat" and "training_pellets" or (lesson=="crash" or lesson=="quick") and "training_crash" or "training")
  local key,skin,trail=self.flight.selectedLooks(player,range) -- (a lesson's training plane wears your picked plane's)
  local p=self.flight:add(player,{loadout=loadout,loadoutName=range and "range" or "training",practice=true,skin=skin,trail=trail,lookKey=key})
  if not p then player:SetAttribute("MenuMessage","No free desk for practice right now. Try again in a moment.");return end
  -- Flight School can't be lost (Alan 2026-10-18): walls only bounce you off, Lift stops at 1 second and Boost at 0.01.
  -- Combat School's aiming part asks for gentle itself (lesson cmd); its fights keep crashes (Alan).
- p.crash=lesson=="crash" or lesson=="crash2" or nil;p.crashFrom=p.crash and (lesson=="crash2" and crashWas or os.clock())
+ p.crash=lesson=="crash" or lesson=="crash2" or lesson=="quick" or nil;p.crashFrom=p.crash and lesson~="quick" and (lesson=="crash2" and crashWas or os.clock())
  p.lessonIs,p.lessonAt=lesson,os.clock()
- p.gentle=lesson=="flight" or lesson=="crash";p.model:SetAttribute("Gentle",p.gentle or nil)
+ p.gentle=lesson=="flight" or lesson=="crash" or lesson=="quick";p.model:SetAttribute("Gentle",p.gentle or nil)
  -- Combat School is about aiming and fighting: Lift stays full the whole lesson (Alan 2026-10-19).
  p.keepLift=lesson=="combat" or range
  for _,key in {"DrillDown","PalFolds","PalEraserHits","PalEraserMisses","EraserHits"} do player:SetAttribute(key,0) end

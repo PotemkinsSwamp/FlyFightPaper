@@ -66,13 +66,13 @@ function CrashOffer.ask(hold, H, heading, yes, nope, draw)
 	return answer
 end
 
-local function offer(card)
+local function offer(card, flown)
 	local kind = require(Root.Generated.Economy).crash_course.chest
 	local chest = Looks.chest(kind)
 	PaperUI.image(card, "Rays", Assets.shop.rays, 60, 96, 360, 360).ImageTransparency = 0.35
 	local picture = require(script.Parent.ChestArtwork).picture(PaperUI.image(card, "Chest", "", 96, 128, 288, 288), chest)
 	picture.ZIndex = 2
-	local line = PaperUI.words(card, "Line", "3 minutes.\nFinish it and this\nchest is yours!", 424, 122, 380, 176, 50)
+	local line = PaperUI.words(card, "Line", (flown and "Now the hangar!" or "3 minutes.") .. "\nFinish it and this\nchest is yours!", 424, 122, 380, 176, 50)
 	line.TextWrapped, line.TextScaled = true, true
 	Instance.new("UITextSizeConstraint", line).MaxTextSize = 50
 	local worth = Instance.new("Frame")
@@ -82,7 +82,8 @@ local function offer(card)
 	price.TextXAlignment, price.TextScaled, price.ZIndex = Enum.TextXAlignment.Center, true, 3
 	Instance.new("UITextSizeConstraint", price).MaxTextSize = 42
 end
-function CrashOffer.show(hold) return CrashOffer.ask(hold, 616, "Crash Course", "Play", "Keep fighting", offer) end
+-- flown: the quick lesson was had, so only the second half is left.
+function CrashOffer.show(hold, flown) return CrashOffer.ask(hold, 616, "Crash Course", "Play", "Keep fighting", function(card) offer(card, flown) end) end
 -- A question in words (the course's own: "Crazy flying?").
 function CrashOffer.question(hold, heading, text)
 	return CrashOffer.ask(hold, 480, heading, "Yes!", "No thanks", function(card)

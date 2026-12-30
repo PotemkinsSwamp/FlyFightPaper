@@ -498,16 +498,18 @@ render=function()
  end
  -- The Crash Course's offer (CrashOffer): once, answered yes or no (tipCrash); a no leaves the small tag on Training. False if there is
  -- nothing to offer. `always`: the dev menu's button. Yields until it is gone.
+ -- (the quick lesson was its first half: FirstVisit)
+ local function courseLeft() local p=state.profile;return p and p.lessons and p.lessons.tipQuick and "crash2" or "crash" end
  function Menu.crash(always)
   local lessons=state.profile and state.profile.lessons
   if not always and (type(lessons)~="table" or lessons.crash or lessons.tipCrash or state.crashAsked) then return false end
   Report.offer("crash course","seen")
-  local answer=require(script.Parent.CrashOffer).show(function(on) Overlay.set("crash",on) end)
+  local answer=require(script.Parent.CrashOffer).show(function(on) Overlay.set("crash",on) end,courseLeft()=="crash2")
   if answer==nil then return true end -- (the next round put it away: offered again after the next match)
   state.crashAsked=true
   Report.offer("crash course",answer and "tapped" or "no")
   action:FireServer("lessonDone","tipCrash")
-  if answer then Tutorial.begin("crash") end
+  if answer then Tutorial.begin(courseLeft()) end
   return true
  end
  -- Build your plane (BuildLesson; Alan 2026-12-29: "They force you to upgrade something"): once, in one of a new player's first breaks, for
@@ -535,7 +537,7 @@ render=function()
   state.crashAsked=true
   Report.offer("crash course down","tapped")
   action:FireServer("lessonDone","tipCrash")
-  Tutorial.begin("crash")
+  Tutorial.begin(courseLeft())
  end
  -- Its chest, carried in like the welcome chest. False if none came.
  function Tutorial.onPrize()
@@ -553,7 +555,7 @@ render=function()
  task.spawn(function()
   while not state.profile do task.wait(0.5) end
   local lessons=state.profile.lessons
-  if type(lessons)~="table" or not lessons.tipFirstVisit or not player:GetAttribute("NewPilot") then return end
+  if type(lessons)~="table" or not lessons.tipFirstVisit or lessons.tipQuick or not player:GetAttribute("NewPilot") then return end
   for _=1,120 do
    local plane=workspace.Planes:FindFirstChild(tostring(player.UserId))
    if plane and plane:GetAttribute("State")=="DESK" and player:GetAttribute("InMatch") and not state.overlay and not Root:GetAttribute("TutorialOpen") then
