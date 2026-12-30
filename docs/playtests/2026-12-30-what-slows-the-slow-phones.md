@@ -46,9 +46,38 @@ What if (sums on the recorded frames, not a forecast):
 
 Sum over 5: both together give 39 ms, about 26 a second.
 
+## The recording in low mode (same day, with Alan's yes)
+FFP Test's saved place in Studio on his PC, muted, low mode on, beginner bots (common skins). PC times: a slow phone's are several times longer, so read shares. Nothing built or saved.
+
+**Resting one thing at a time** (it is taken out of the world and put back, 14 times, still camera over town, 8 to 11 planes flying; frame 5.8 ms, 300 draw calls, 339,000 triangles):
+
+| Rested | Frame shorter by | Times it was shorter | Also |
+|---|---|---|---|
+| Nothing (the control) | -0.1 ms | 6 of 14 | |
+| **The real town low mode has already made invisible** | **0.8 ms, 13%** | 13 of 14 | nearly all of it in the drawing work; about 9,000 triangles (the desks) really were seen |
+| **The 12 seated kids** | 0.4 ms, 6% | 13 of 14 | a fifth of the triangles (71,000), about a third of the physics |
+
+- So invisible pieces are not free. This goes against 2026-12-23 ("hiding saves as much as taking out", three rounds); today's has a control and more rounds. The pieces planes crash into must stay in some form: about 4,400 of the 14,700 hidden pieces counted can't be crashed into, the rest can. Fewer, larger crash shapes, or none beyond some distance, are untested ideas.
+- Shots, trails, outlines, screen marks, vents, decoration, screen effects: nothing sure above the measurement's own wobble (about 0.6 ms either way). Decoration is 60 draw calls and about 40,000 triangles.
+- A run that went on past the end of the match was thrown away.
+
+**Our scripts, 15 s of flying** (1.2 ms of a 6.4 ms frame; what the record's clock covers is 0.24 of it, the rest 0.83 plus 0.11):
+
+| Script | ms | Script | ms |
+|---|---|---|---|
+| Trails (`PlaneTrails` and dye) | 0.17 | Low mode's own step (`LightMode`) | 0.06 |
+| Shots (`CombatEffects`), most of it one move call | 0.15 | Own flying (`FlightController`) | 0.06 |
+| Aim marks and flight screen (`FlightHUD`) | 0.13 | Moving gun parts (`WeaponMotion`) | 0.04 |
+| Falling planes (`PlaneDeaths`) | 0.08 | Other planes' places (`PlaneGlide`) | 0.04 |
+| Tips (`MatchTips`), with none to show | 0.07 | Camera | 0.04 |
+
+The kids' script is down to 0.02: no longer worth touching. The rest are some 25 small ones.
+
 **Candidates, not agreed:**
-1. Scripts, looks the same: the seated kids (`RoomLife`, the dearest file in both script recordings of 2026-12-20), shots (`CombatEffects`), trails, moving gun and booster parts, aim marks. In low mode: far or small things move every second or third frame, taking turns. First a fresh recording, since the audit of 2026-12-26 changed the numbers; and the clock above mended to count all of them.
-2. Drawing, low mode only, pictures first: the kids and desks plainer nearer by, only the nearest two or three planes whole (today all within 300 studs), fewer see-through effects on top of each other.
-3. Split over frames: a big trail built at take-off (13 to 27 ms on the PC, 2026-12-23), dressing planes, the small map.
+1. The hidden town: take out of the world what nobody can crash into, then find a cheaper crash town.
+2. The kids plainer in low mode, nearer by than 600 studs (pictures first).
+3. Scripts: trails, shots, aim marks, falling planes and tips; far things take turns. All scripts halved is a stretch, a third more likely (a guess).
+4. Split over frames: a big trail built at take-off (13 to 27 ms on the PC, 2026-12-23), dressing planes, the small map.
+5. Mend the record's script clock so phones report all of our scripts.
 
 Back to [playtests](README.md)
