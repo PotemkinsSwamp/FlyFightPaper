@@ -238,15 +238,33 @@ Alan likes modes that come and go by the day; his yes and no: [ruling](../decisi
   There are 3 beginner matches, or up to 5 for whoever has fewer than 15 takedowns by then (`BeginnerRules.graduated`). The hits of a beginner count four times until 5 takedowns and double until 15, so the numbers look better than the player is; that is why the line is high.
   Every rank above is won in the normal matches, against stronger bots and people; the first ones there count for more, so a strong player climbs quickly. *Not agreed yet:* the top rank, Phoenix, only by beating real people.
 - **One rank for matches and duels (Alan, 2026-12-30),** its movement shown after both, much smaller after a match ([duels](REAL-OPPONENTS-PLAN.md)).
-- **A rank once reached stays for the season;** only the bar inside it goes up and down. A bad day costs a little, never the badge. A new season starts everybody a bit lower.
-- **Top half of the match goes up, bottom half down a little,** by your own place, as with the tally marks.
-- **The hole in it:** with few people online it is mostly a rank against bots. They get stronger as you do, so it still says something, but it isn't "I beat people".
+- **How it goes up and down (Claude's, not agreed).** Every rank is a bar of 100 points.
+
+  | | Points |
+  |---|---|
+  | 1st in the match | +20 |
+  | 2nd or 3rd | +14 |
+  | 4th to 6th | +8 |
+  | 7th to 9th | -4 |
+  | 10th to 12th | -8 |
+  | Duel won | +15 |
+  | Duel lost | -8 |
+
+  Your own place counts, in team matches too. Stronger opponents than you: up to double; weaker ones, or a bot that eased off: down to a quarter.
+- **A rank once reached stays for the season;** only the bar inside it goes up and down. A bad day costs a little, never the badge.
+- **Phoenix, the top rank: from Thunderbird on only duels won against real people fill the bar.** So the best rank can't be earned from bots, and it gives good players a reason to duel.
+- **A season is 8 weeks;** a new one starts everybody two ranks lower. The highest rank you ever had stays on your profile (Alan).
+- **Who plays already** has a badge by level today, and it changes: their last ten normal matches give the first rank, Glider at most, as for beginners. Level and prestige stars stay as they are.
+- **The hole in it: the bots.** Of 85 people who finished a normal match (records without the paid testers), 45 came first. With places like that everybody climbs a rank every 7 matches or so, and the badge shows how long you play, not how good you are. So the bots in a match have to be as strong as your rank says, by the [same player profile as in duels](REAL-OPPONENTS-PLAN.md), until you win about as often as you should. Without that, ranks by skill shouldn't go out.
+- **Elsewhere:** in RIVALS a win or loss moves you more or less by the other's rank; what protects a rank is a shield for one match, so ours is kinder ([guide](https://allthings.how/roblox-rivals-ranked-mode-and-ranks-explained/), not an official page).
 - **For tomorrow it helps only who gets that far:** 8% of new players start a fourth match.
 
 ## The 0.5 beta update (next week, Alan)
 **Before it, as soon as each is tested (Alan: "ASAP"):** slow heal, shared beginner rooms, the Crash Course's way back. The Crash Course moves into the small Fan Circle map for it (Alan, 2026-12-30).
 **In it (Alan: "everything should be put in"):** all seven days of the Class Schedule with Saturday's vote, duels and their small map, ranks by skill. With it comes a new page video (Alan, 2026-12-30).
 **Not sized yet,** and it is a lot for a week: one piece needs a new model (the blimp); the [duel maps](../world/small-maps.md) are built and wait. Since every mode has its own day, one that isn't ready can join later without holding up the rest.
+
+**Frame rate, for every mode (Claude's, 2026-12-30, after Alan asked):** what runs on the server (bots, profiles, points) costs a phone almost nothing; what has to be drawn does. So each mode gets a plainer version for slow phones from the start, switches off completely when it isn't its day, and is measured in FFP Test against a normal match before it goes out. The dearest are the blimp, then the ink, the balls behind planes, and the box lobby.
 
 ## To talk about next
 Friends: somebody waiting for you.
