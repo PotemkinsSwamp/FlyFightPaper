@@ -241,7 +241,8 @@ local function lists() -- what the builder read, and the schoolyard: the copy ha
 end
 
 local function writeBoard(eye) -- the leaderboard far off: the copy's plain version
-	local face = CollectionService:GetTagged("ChalkLeaderboard")[1]
+	local face
+	for _, board in CollectionService:GetTagged("ChalkLeaderboard") do if board:IsDescendantOf(workspace.Arena) then face = board end end -- (a small map has one too)
 	local away = shown and face ~= nil and (face.Position - eye).Magnitude > BOARD
 	if board then board.LocalTransparencyModifier = if away then 0 else 1 end
 	for _, gui in boards do gui.MaxDistance = if away then 0.01 else 0 end

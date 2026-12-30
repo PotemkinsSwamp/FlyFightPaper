@@ -20,8 +20,8 @@ Previous (marketing): [TikTok and Moments read, creators picked](handoff-2026-12
 
 [First Fold trails saved](handoff-2026-12-09-1629-trails-lane-first-fold-saved.md). Cloud version 1623 includes Dragon gold and ash, unpublished. Next check ordinary equipment with two players.
 
-★ START HERE (beta): Fan Circle, the first small map, is built and saved in FFP Test (259, not published); Alan flies it and reads its time on his phone. [handoff-2026-12-30-0200-beta-lane-fan-circle-built.md](handoff-2026-12-30-0200-beta-lane-fan-circle-built.md)
-Previous (beta): [the small map drawn from above](handoff-2026-12-30-0118-beta-lane-mini-map-drawing.md)
+★ START HERE (beta): Fan Circle dressed like the classroom and with no view from hangar to hangar, saved in FFP Test (261, not published); Alan looks at it, and answers on the glow. [handoff-2026-12-30-0212-beta-lane-fan-circle-no-view.md](handoff-2026-12-30-0212-beta-lane-fan-circle-no-view.md)
+Previous (beta): [Fan Circle built](handoff-2026-12-30-0200-beta-lane-fan-circle-built.md)
 
 
 

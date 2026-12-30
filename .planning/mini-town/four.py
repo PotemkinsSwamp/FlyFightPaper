@@ -1,6 +1,7 @@
 """The four duel maps, cut from the real town along its rug's 100-stud tiles: no new ground, no uploads.
   python .planning/mini-town/four.py  -> map-1.jpg ... map-4.jpg, four.jpg (all at one scale)
-MAPS is the build list: the tiles' rectangle, the buildings that stay, fans on empty pads, the track, the desks.
+Fan Circle is built since (src/shared/SmallMaps.luau, with more tall buildings: no view from hangar to hangar, sight.py); its entry here is the first
+drawing. MAPS is the build list: the tiles' rectangle, the buildings that stay, fans on empty pads, the track, the desks.
 mosaic/full.jpg and bare.jpg: the town straight down, 2 px a stud, with and without buildings (hidden PC version)."""
 import json
 from pathlib import Path
@@ -23,10 +24,10 @@ MAPS = [
       tags=[("Fan", -600, 0), ("Tape roll:\nfly through", -638, -238), ("Binder rings:\nfly through", -500, -187), ("Bridge:\nfly under", -400, 211), ("Monorail", -860, -340), ("River", -760, 335)]),
  dict(n=2, title="1v1: Town Square", rug=(-400, -300, 400, 300), track=None, fans=[(227, -126), (-212, 221)], desks=[(-1, 0), (1, 0)], keep="bell-tower book-apartments tissue-box-tower pencil-pillar-tower juice-carton-tower notebook-tower gateway-towers",
       tags=[("Bell tower 430:\nfly under", 0, 0), ("Fan", 227, -126), ("Fan", -212, 221), ("Twin gate:\nfly through", 0, 230), ("Books 260", -241, -130), ("Notebook 273", 228, 123), ("Pencil tower\n345", 80, -187)]),
- dict(n=3, title="2v2: River Run", rug=(-600, 100, 600, 700), track=[(-1000, 364)] + [p for p in RIVER if -600 <= p[0] <= 600] + [(1000, 364)], fans=[(192, 250), (-212, 226)], desks=[(-1, 184), (-1, 544), (1, 184), (1, 544)],
+ dict(n=3, title="2v2: River Run", rug=(-600, 100, 600, 700), track=[(-1000, 364)] + [p for p in RIVER if -600 <= p[0] <= 600] + [(1000, 364)], fans=[(192, 250), (-212, 226)], desks=[(-1, 200), (-1, 560), (1, 240), (1, 600)],
       keep="gateway-towers pencil-case-bridge monorail-station-south sticky-note-tower log-cabin-tower stacking-cup-tower crayon-box-tower",
       tags=[("Fan", 192, 250), ("Fan", -212, 226), ("Station:\nfly through", 0, 450), ("Twin gate:\nfly through", 0, 230), ("Bridge:\nfly under", -400, 211), ("The river, with the monorail over it", -330, 402), ("Cups 230", -487, 510), ("Crayon box 215", 484, 511)]),
- dict(n=4, title="2v2: The Gates", rug=(100, -700, 1000, -100), track=[(-400, -320), (1400, -320)], fans=[(612, -435)], desks=[(-1, -500), (-1, -140), (1, -500), (1, -140)], move=[("milk-carton-tower", 227, -166, 1), ("jenga-tower", 491, -179, 0), ("chalk-box-depot", 820, -165, 0), ("tissue-box-tower", 749, -551, 0)],
+ dict(n=4, title="2v2: The Gates", rug=(100, -700, 1000, -100), track=[(-400, -320), (1400, -320)], fans=[(612, -435)], desks=[(-1, -560), (-1, -200), (1, -520), (1, -160)], move=[("milk-carton-tower", 227, -166, 1), ("jenga-tower", 491, -179, 0), ("chalk-box-depot", 820, -165, 0), ("tissue-box-tower", 749, -551, 0)],
       keep="block-arch monorail-station-north ruler-stilt-tower paint-jar-tower sharpener-tower porthole-book-tower book-stack-lookout",
       tags=[("Fan", 612, -435), ("Arch:\nfly through", 400, -480), ("Station:\nfly through", 200, -330), ("Stilts:\nfly through", 485, -385), ("Porthole:\nfly through", 635, -216), ("Monorail", 850, -345)]),
 ]

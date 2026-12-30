@@ -12,17 +12,20 @@ local TILE=100
 local DESK_OUT,SIDE,END=175,425,110 -- studs: from the rug to a desk's middle, to the wall behind it, and to the walls beside the town
 local WALL=8
 local KIT={["school-desk"]=true,["school-chair"]=true,["desk-hangar"]=true,["desk-runway-droop"]=true,["landing-ring"]=true,["runway-light"]=true,["runway-light-tip"]=true}
--- The classroom's own pictures on each wall, spread evenly: behind the two desks, and along the two sides.
-local PICTURES={
- {"DrawingCat","PlaneGarland","DrawingBeach"},{"PlaneParts","StarPilots","DrawingHouse"},
- {"Shapes","DrawingRocket","PlaneHallOfFame","DrawingDino","Birthdays","HandprintTree"},
- {"GiraffeChart","PaperButterflies","FoldAPlane","SolarSystem","ClassRules","ReadingCorner","WeatherChart"},
+-- What stands and hangs along the four walls, as in the classroom: a name, how far along the wall (0: its middle) and, for some, how much lower
+-- than there. 1 and 2: behind the left and right desks; 3: the windows' side (WINDOWS), the train's; 4: the blackboard's side.
+local WALLS={
+ {{"PicturePlaneParts",.3},{"PictureSolarSystem",-.32},{"classroom-bookshelf",-.25},{"FloorPlant1",-.43}},
+ {{"WorldMap",.26},{"PictureStarPilots",-.12},{"PictureDrawingRocket",-.4},{"cubby-shelf",.22},{"FloorPlant1",.43}},
+ {},
+ {{"Chalkboard",0,15},{"classroom-door",.4},{"WallClock",.4,15},{"PicturePaperButterflies",-.42}},
 }
+local WINDOWS,PANE,SILL,HEAD=490,370,220,500 -- studs: from one window's middle to the next, one's width, its foot and its top
 -- Not things that stand on the rug: the desks' own, and what hangs from the ceiling.
 local function stands(toy)
  local n=toy.Name
  return not KIT[n] and not n:find("^monorail") and not n:find("^Monorail") and not n:find("^paper%-") and n~="cardboard-tube" and n~="thread" and n~="ceiling-light"
-  and n~="ceiling-ring" and n~="saturn"
+  and n~="ceiling-ring" and n~="saturn" and not n:find("^classroom") and not n:find("cubby") and n~="bulletin-board"
 end
 local function cell(x,z) return math.floor(x/TILE)..","..math.floor(z/TILE) end
 
@@ -71,6 +74,14 @@ function SmallTown.build(name,at,serial,arena,rug)
   if not known or toy.Name=="monorail-beam" and toy.Size.Z>known.Size.Z then one[toy.Name]=toy end
   if stands(toy) then for _,move in laid[cell(toy.Position.X,toy.Position.Z)] or {} do put(toy,turn*(toy.CFrame+move)) end end
  end
+ for _,m in map.move or {} do
+  local pieces,low,far={},Vector3.one*math.huge,-Vector3.one*math.huge
+  for _,toy in arena.CityToys:GetChildren() do
+   if toy:IsA("BasePart") and toy.Name:match("^(.-)/")==m[1] then table.insert(pieces,toy);low=low:Min(toy.Position);far=far:Max(toy.Position) end
+  end
+  local by=Vector3.new(m[2]-(low.X+far.X)/2,0,m[3]-(low.Z+far.Z)/2)
+  for _,piece in pieces do put(piece,turn*(piece.CFrame+by)) end
+ end
  for i,t in map.trees or {} do
   local tree=one["tree-bushy"]
   put(tree,turn*CFrame.new(t[1],tree.Position.Y,t[2])*CFrame.Angles(0,i*2,0)*tree.CFrame.Rotation)
@@ -81,24 +92,62 @@ function SmallTown.build(name,at,serial,arena,rug)
  local middle=Vector3.new((left+right)/2,0,(top+bottom)/2)
  local function sized(piece,size,frame) local copy=put(piece,turn*frame);copy.Size=size;return copy end
  sized(arena.Floor,Vector3.new(wide,10,deep),CFrame.new(middle-Vector3.new(0,5,0)))
- for _,w in {{wide,WALL,0,-1},{wide,WALL,0,1},{WALL,deep+2*WALL,-1,0},{WALL,deep+2*WALL,1,0}} do
-  sized(arena.Wall,Vector3.new(w[1],high,w[2]),CFrame.new(middle+Vector3.new(w[3]*(wide+WALL)/2,high/2,w[4]*(deep+WALL)/2)))
- end
  local decor=arena.ClassroomDecor
  local function wall(at,inward) return CFrame.lookAt(at,at+inward) end
+ -- A thing of the classroom's, a part or a model, moved by `move` in the town's places.
+ local function carry(thing,move)
+  if thing:IsA("Model") then local copy=thing:Clone();copy:PivotTo(turn*move*thing:GetPivot());copy.Parent=model else put(thing,turn*move*thing.CFrame) end
+ end
+ local function spot(thing) return if thing:IsA("Model") then (thing:GetBoundingBox()).Position else thing.Position end
+ -- The classroom's wall a thing is at, as seen from it: x along the wall, straight ahead into the room.
+ local function against(p)
+  if math.abs(p.X)>1250 then return wall(Vector3.new(math.sign(p.X)*1400,0,p.Z),Vector3.new(-math.sign(p.X),0,0)) end
+  return wall(Vector3.new(p.X,0,math.sign(p.Z)*1100),Vector3.new(0,0,-math.sign(p.Z)))
+ end
  for i,w in {{Vector3.new(left,0,middle.Z),Vector3.xAxis,deep},{Vector3.new(right,0,middle.Z),-Vector3.xAxis,deep},{Vector3.new(middle.X,0,top),Vector3.zAxis,wide},{Vector3.new(middle.X,0,bottom),-Vector3.zAxis,wide}} do
   local here,long=wall(w[1],w[2]),w[3]
+  local function piece(width,low,tall,along) sized(arena.Wall,Vector3.new(width,tall-low,WALL),here*CFrame.new(along,(low+tall)/2,WALL/2)) end
+  if i~=3 then piece(long+(i>2 and 2*WALL or 0),0,high,0) else
+   piece(long+2*WALL,0,SILL,0);piece(long+2*WALL,HEAD,high,0)
+   local many=math.floor(long/WINDOWS);local edge=-long/2-WALL
+   for n=1,many do
+    local along=(n-(many+1)/2)*WINDOWS
+    piece(along-PANE/2-edge,SILL,HEAD,(edge+along-PANE/2)/2);edge=along+PANE/2
+    for _,part in arena:GetChildren() do
+     if (part.Name=="WindowFrame" or part.Name=="WindowGlass") and math.abs(part.Position.Z-250)<200 then carry(part,here*CFrame.new(along,0,0)*wall(Vector3.new(-1400,0,250),Vector3.xAxis):Inverse()) end
+    end
+   end
+   piece(long/2+WALL-edge,SILL,HEAD,(edge+long/2+WALL)/2)
+  end
   for _,name in {"Wainscot","Baseboard","ChairRail"} do
    local trim=decor[name]
    sized(trim,Vector3.new(trim.Size.X,trim.Size.Y,long),here*CFrame.new(0,trim.Position.Y,-trim.Size.X/2)*CFrame.Angles(0,math.pi/2,0))
   end
-  for n,name in PICTURES[i] do
-   local picture=decor["Picture"..name];local p=picture.Position
-   local there=if math.abs(p.X)>1350 then wall(Vector3.new(math.sign(p.X)*1400,0,p.Z),Vector3.new(-math.sign(p.X),0,0)) else wall(Vector3.new(p.X,0,math.sign(p.Z)*1100),Vector3.new(0,0,-math.sign(p.Z)))
-   local down=math.max(0,p.Y+picture.Size.Y/2+20-high) -- (this ceiling is lower)
-   local move=here*CFrame.new(((n-.5)/#PICTURES[i]-.5)*long,-down,0)*there:Inverse()
-   put(picture,turn*move*picture.CFrame)
-   for _,frame in decor:GetChildren() do if frame.Name=="PictureFrame" and (frame.Position-p).Magnitude<5 then put(frame,turn*move*frame.CFrame) end end
+  for x=-long/2+200,long/2-170,350 do -- the paper flags all round
+   local flags=one["paper-bunting"];carry(flags,here*CFrame.new(x,high-Gameplay.world.height_studs,0)*against(flags.Position):Inverse())
+  end
+  for _,q in WALLS[i] do
+   local things={}
+   if q[1]=="Chalkboard" then for _,part in arena:GetChildren() do if part.Name:find("^Chalkboard") then table.insert(things,part) end end
+   else things[1]=decor:FindFirstChild(q[1]) or one[q[1]] end
+   local p=if q[1]=="Chalkboard" then Vector3.new(0,0,-1100) else spot(things[1])
+   local move=here*CFrame.new(q[2]*long,-(q[3] or 0),0)*against(p):Inverse()
+   for _,thing in things do carry(thing,move) end
+   for _,frame in decor:GetChildren() do if frame.Name=="PictureFrame" and (frame.Position-p).Magnitude<5 then carry(frame,move) end end
+  end
+ end
+ for _,h in map.hang or {} do
+  local thing=decor:FindFirstChild(h[1]) or one[h[1]]
+  local p,tall=spot(thing),if thing:IsA("Model") then select(2,thing:GetBoundingBox()).Y else thing.Size.Y
+  local y=h[5] or p.Y-(Gameplay.world.height_studs-high)
+  local place=CFrame.new(h[2],y,h[3])*CFrame.Angles(0,math.rad(h[4] or 0),0)
+  carry(thing,place*CFrame.new(-p))
+  local gap=high-y-tall/2
+  if gap>8 then
+   for _,z in if h[1]=="cardboard-tube" then {-70,70} else {0} do
+    local axis=if h[1]=="cardboard-tube" then CFrame.new((thing.CFrame.LookVector*z)) else CFrame.identity
+    sized(one.thread,Vector3.new(gap+4,one.thread.Size.Y,one.thread.Size.Z),place*axis*CFrame.new(0,tall/2+gap/2,0)*CFrame.Angles(0,0,math.pi/2))
+   end
   end
  end
  sized(arena.Ducts.Ceiling,Vector3.new(wide,WALL,deep),CFrame.new(middle+Vector3.new(0,high+WALL/2,0)))
@@ -133,6 +182,9 @@ function SmallTown.build(name,at,serial,arena,rug)
  for _,toy in arena.CityToys:GetChildren() do
   if KIT[toy.Name] and math.abs(toy.Position.X-base.X)<=source.Size.X/2+5 and math.abs(toy.Position.Z-base.Z)<300 then table.insert(kit,toy) end
  end
+ for _,thing in decor:GetChildren() do
+  if (thing.Name:find("^PencilCup") or thing.Name:find("^Backpack")) and math.abs(spot(thing).X-base.X)<200 and spot(thing).Z>0 then table.insert(kit,thing) end
+ end
  local desks={}
  for i,d in map.desks do
   local side,z,out=d[1],d[2],DESK_OUT+(d[3] or 0)
@@ -140,6 +192,7 @@ function SmallTown.build(name,at,serial,arena,rug)
   local frame=CFrame.new(spot)*CFrame.Angles(0,side<0 and 0 or math.pi,0)
   local id=(side<0 and "South" or "North")..(serial*10+i) -- (no two desks anywhere share a name)
   for _,piece in kit do
+   if piece:IsA("Model") then carry(piece,turn:Inverse()*frame*base:Inverse());continue end
    local copy=put(piece,frame*base:ToObjectSpace(piece.CFrame))
    copy.Name=piece.Name:gsub("South3",id)
    if piece==source then copy:SetAttribute("TallyMarks",nil);table.insert(desks,copy) end
