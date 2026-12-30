@@ -36,7 +36,7 @@ Alan likes modes that come and go by the day; his yes and no: [ruling](../decisi
 | Monday | **Paper Grab** (yes) | A plane that goes down leaves its crumpled ball in the air; the takedown only counts for whoever grabs it. Teammates can grab it back | Kill Confirmed (Call of Duty) | the ball stays; bots fly to it |
 | Tuesday | **Ink Spill** (yes) | One plane drips with ink. Whoever it takes down turns inky too. The last clean plane wins | Infected (Call of Duty, Halo) | ink on planes; changing sides |
 | Wednesday | **Steal the Homework** (yes) | One A+ paper in the middle of the room. Grab it and fly it to your team's free desk, red on one side, blue on the other | Neutral flag (Halo) | the paper, the coloured desks, its own points; bots that carry and guard |
-| Thursday | **Gun Game** (yes) | Every takedown gives the next weapon | Gun Game | the row of weapons |
+| Thursday | **Gun Game with planes** (yes) | Every takedown folds you into the next plane with other weapons; the last one has none and must ram | Gun Game, Arms Race | the row of planes, the change in flight |
 | Friday | **Last Plane Flying** (yes) | One life a round, short rounds | Elimination, RIVALS | rounds; watching after you go down |
 | Saturday | **Cardboard blimp** (yes, being worked out) | A giant armored blimp over the town; everybody for themselves, most damage wins | boss events | the blimp, its guns, bots that attack it: the biggest piece |
 | Sunday | **Players' pick** (yes) | The mode that won Saturday's vote | map votes | a vote counted over all rooms |
@@ -127,14 +127,34 @@ Alan likes modes that come and go by the day; his yes and no: [ruling](../decisi
   - **From one round to the next, about 10 seconds:** the last plane left flies on in slow motion for a second, all the lights snap back on, its name in the middle. Its pilot drops into the box with the others, the points come up there, the room resets below, 3-2-1, and all launch from their desks together. The long winners' scene only after the third round.
   - **To settle in play:** how the dark looks on a phone (the edge must be easy to see). Whoever joins late starts in the box.
 
-- **Gun Game, how it plays (Claude's, not agreed; [the yes](../decisions/2026-12-30-daily-modes-and-the-0-5-beta-update.md)).** Free-for-all, 6 minutes. You fly your own plane, but everybody starts with the same weapon and gets the next one with every takedown.
-  - **Nine weapons, from easy to hard:** Paper Pellet Gun, Rubber Band Repeater, Staple Burst Gun, Point Popper, Thumbtack Shooter, Stubby Crayon, Guided Eraser, Precision Paperclip, Pencil Launcher. Whoever gets a takedown with the pencil has won and the match ends. The Spitball Straw stays out: it mostly slows planes down and hardly wins a fight alone.
-  - **Why nine:** in 126 full free-for-alls of the normal rooms the best plane had 7 takedowns in the middle, 15 in the best tenth of matches. So good rooms finish it, and in the others the time runs out: then whoever got furthest wins, points decide a tie.
-  - **You keep your weapon when you go down.** Call of Duty's knife, which throws the other one back a step, stays out: here it would be ramming, and that happens by accident.
-  - **The change** happens in the air at once: the old weapon drops off, the new one snaps on with its sound, its name for a second. Weight and level don't count that day, a pair of each where a plane carries a pair.
-  - **On the screen:** a row of the nine weapons, yours lit, and the leader's.
-  - **What it is good for:** a new player tries weapons that open only at level 9, 22 or 40, and sees what is worth reaching. That it makes them come back for it is a guess.
-  - **What is new:** the row, the change in flight, and bots that can use the Paperclip, the Eraser and the Pencil; today none carries them.
+- **Gun Game with whole planes** ([Alan's rulings](../decisions/2026-12-30-daily-modes-and-the-0-5-beta-update.md); numbers, builds and name are Claude's, not agreed). Working name **Fold Race**. Free-for-all, 6 minutes, everybody goes through the same planes in the same order.
+  - **How long real ones are:** [Black Ops Cold War](https://compete.playstation.com/en-us/articles/gun-game-tips-tricks-guide-how-to-play-call-of-duty-black-ops-cold-war) 20 weapons, one takedown each, a knife last; [Counter-Strike 2](https://profilerr.net/how-to-play-arms-race-in-cs2/) 33 takedowns, a golden knife last, and no time limit.
+  - **Fifteen steps for our six minutes.** In 126 full free-for-alls of the normal rooms the best plane had 7 takedowns in the middle and 15 in the best tenth of matches. So 30 would never be finished, and 15 only in a good room, though a full repair with each takedown makes it faster. When the time runs out, whoever got furthest wins. The bots tell us before it goes out; if hardly any match is finished, take steps away.
+  - **The change:** with the takedown the plane folds itself into the next one in the air, about half a second. Place and direction stay, health is full again. Your skin and your trail stay on. Weight and level don't count that day.
+
+    | Step | Plane | Weapons |
+    |---|---|---|
+    | 1 | Classic Fold | two Paper Pellet Guns |
+    | 2 | Swift Fold | two Rubber Band Repeaters |
+    | 3 | Cardboard Gunship | four Paper Pellet Guns |
+    | 4 | Courier Fold | two Staple Burst Guns |
+    | 5 | Racing Fold | Point Popper |
+    | 6 | Toilet Roll Gunship | two Staple Burst Guns, two Rubber Band Repeaters |
+    | 7 | Classic Fold | two Thumbtack Shooters |
+    | 8 | Swift Fold | Spitball Straw, Point Popper |
+    | 9 | Cardboard Gunship | Stubby Crayon, two Paper Pellet Guns |
+    | 10 | Courier Fold | Guided Eraser, two Rubber Band Repeaters |
+    | 11 | Racing Fold | two Thumbtack Shooters |
+    | 12 | Classic Fold | two Precision Paperclips |
+    | 13 | Toilet Roll Gunship | Guided Eraser |
+    | 14 | Cardboard Gunship | Pencil Launcher |
+    | 15 | **The golden plane** | **none: ram somebody** |
+
+  - **The last step.** A plane of gold foil without weapons, quick and light, and everybody sees who has it. Whoever it hits with its nose goes down, and the match is won. That needs a rule of its own: today a ram takes down the plane with less health, which would nearly always be the golden one ([ramming](../systems/damage-and-deaths.md)).
+  - **Whoever is rammed goes back one plane,** as with the knife in the games above (Claude's reading of Alan's "a ramming does make you go down", to confirm). About 6 in 100 takedowns are rams today, some by accident.
+  - Taken down any other way you keep your step.
+  - **On the screen:** the row of planes, yours lit, and how far the leader is.
+  - **What is new:** the row, the change in flight, the golden plane and its rule, and bots that can use the Paperclip, the Eraser and the Pencil; today none carries them.
 - **The cardboard blimp** ([Alan's rulings](../decisions/2026-12-30-daily-modes-and-the-0-5-beta-update.md); the course of the fight "sounds good", the numbers are Claude's). About 400 studs long and 120 thick, 50 planes in a row, flying slowly over the town: its middle at about 450 studs, never under 340. The groups of towers end at about 270, the ceiling is at 620; its way goes round the hanging planets.
 
     | Time | What happens |
