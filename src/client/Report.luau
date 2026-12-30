@@ -103,10 +103,12 @@ function Report.spread(list)
 	for i = from, #list do slow += list[i] end
 	return { math.round(list[math.ceil(#list / 2)] * 1e4) / 10, math.round(slow / (#list - from + 1) * 1e4) / 10 }
 end
--- Roblox's own clocks, every third frame, and our drawing scripts' (from before the first of them to after the last), in seconds.
+-- Roblox's own clocks, every third frame, and our drawing scripts', in seconds. ours: the steps bound to the frame, first to last. all: those and
+-- everything on RenderStepped, which runs after the last bound step and is three quarters of it (found 2026-12-30: `ours` alone hid a quarter
+-- of a slow phone's frame).
 local CLOCKS = { frame = "FrameTime", cpu = "RenderCPUFrameTime", gpu = "RenderGPUFrameTime", physics = "PhysicsStepTime" }
 local function clocks()
-	local lists, service, runs, turn, began = { ours = {} }, game:GetService("Stats"), game:GetService("RunService"), 0, 0
+	local lists, service, runs, turn, began = { ours = {}, all = {} }, game:GetService("Stats"), game:GetService("RunService"), 0, 0
 	for name, property in CLOCKS do
 		if pcall(function() return (service :: any)[property] + 0 end) then lists[name] = {} end
 	end
@@ -119,6 +121,7 @@ local function clocks()
 			if lists[name] then table.insert(lists[name], (service :: any)[property]) end
 		end
 	end)
+	runs.PreRender:Connect(function() if turn % 3 == 0 and began > 0 then table.insert(lists.all, os.clock() - began) end end) -- (after every RenderStepped)
 	return function() -- what was gathered since the last call
 		local out = {}
 		for name, list in lists do

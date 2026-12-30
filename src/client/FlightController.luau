@@ -5,6 +5,7 @@ local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
 local Root = game:GetService("ReplicatedStorage"):WaitForChild("FlyFightPaper")
 local Rules = require(Root.Shared.FlightRules)
+local Rooms = require(Root.Shared.Rooms)
 local Deaths = require(script.Parent.PlaneDeaths)
 local Glide = require(script.Parent.PlaneGlide)
 local Gameplay = require(Root.Generated.Gameplay)
@@ -24,7 +25,7 @@ local plateCast = RaycastParams.new() -- the Range's picker plates and target cu
 plateCast.FilterType = Enum.RaycastFilterType.Include
 local solid = OverlapParams.new()
 solid.FilterType, solid.RespectCanCollide = Enum.RaycastFilterType.Include, true
-solid.FilterDescendantsInstances = require(Root.Shared.Rooms).solid()
+solid.FilterDescendantsInstances = Rooms.solid()
 local single = RaycastParams.new()
 local walls = RaycastParams.new() -- the same room, for Rules.wallBetween
 walls.FilterType, walls.RespectCanCollide, walls.FilterDescendantsInstances = Enum.RaycastFilterType.Include, true, solid.FilterDescendantsInstances
@@ -348,13 +349,13 @@ function Controller.start(plane)
 			if not (toHome and toHome.Magnitude < Config.wall_help.home_studs and aimFrame.LookVector:Dot(toHome.Unit) > 0.5) then
 				local way = aimFrame.LookVector
 				local reach = math.max(drive.VectorVelocity.Magnitude, 40) * Config.wall_help.ahead_s
-				local hit = workspace:Spherecast(body.Position, Config.wall_help.radius_studs, way * reach, walls)
+				local hit = Rooms.spherecast(body.Position, Config.wall_help.radius_studs, way * reach, walls)
 				if hit then
 					if not clear.side or os.clock() - clear.at > 0.5 then
 						-- (which way round: where the pilot already turns, else the most open side)
 						local best = -1
 						for _, side in { aimFrame.RightVector, -aimFrame.RightVector, Vector3.yAxis } do
-							local open = workspace:Raycast(body.Position, (way + side).Unit * reach * 2, walls)
+							local open = Rooms.raycast(body.Position, (way + side).Unit * reach * 2, walls)
 							local room = (open and open.Distance or reach * 2) * (1 + 0.4 * math.max(0, side:Dot((way - heading) * 4)))
 							if room > best then best, clear.side = room, side end
 						end

@@ -4,6 +4,7 @@
 -- moment its client feels the hit (FlightController), before the server's word arrives.
 local RunService = game:GetService("RunService")
 local Root = game:GetService("ReplicatedStorage"):WaitForChild("FlyFightPaper")
+local Rooms = require(Root.Shared.Rooms)
 local Light = require(script.Parent.LightMode)
 local Aircraft = require(game:GetService("ReplicatedStorage"):WaitForChild("FlyFightPaper"):WaitForChild("Shared"):WaitForChild("Aircraft"))
 
@@ -84,7 +85,7 @@ end
 -- free paper balls, whose geometry is just that).
 local function ball(model, at, velocity, parts)
 	-- A crash into the floor leaves the plane's middle closer to it than the ball's size: start on top of it.
-	local floor = workspace:Raycast(at.Position + Vector3.yAxis * BALL_RADIUS, Vector3.yAxis * -BALL_RADIUS * 2, solid)
+	local floor = Rooms.raycast(at.Position + Vector3.yAxis * BALL_RADIUS, Vector3.yAxis * -BALL_RADIUS * 2, solid)
 	if floor then at = CFrame.new(floor.Position + Vector3.yAxis * BALL_RADIUS) end
 	-- A skinned plane crumples into its skin (Alan 2026-11-13): the cubes are its printed pieces squashed into cubes.
 	local printed = {}
@@ -198,7 +199,7 @@ function Deaths.remains(model)
 end
 
 local function settle(bit, position)
-	local hit = workspace:Raycast(bit.cf.Position, position - bit.cf.Position, solid)
+	local hit = Rooms.raycast(bit.cf.Position, position - bit.cf.Position, solid)
 	if not hit then return position, false end
 	return hit.Position + hit.Normal * bit.part.Size.Y / 2, hit.Normal
 end
@@ -208,7 +209,7 @@ end
 local function roll(from, delta, radius)
 	local normal
 	for _ = 1, 2 do
-		local hit = delta.Magnitude > 1e-3 and workspace:Spherecast(from, radius, delta, solid)
+		local hit = delta.Magnitude > 1e-3 and Rooms.spherecast(from, radius, delta, solid)
 		if not hit then return from + delta, normal end
 		from += delta.Unit * math.max(0, hit.Distance - 0.02)
 		normal = hit.Normal
@@ -328,7 +329,7 @@ function Deaths.start()
 	folder = Instance.new("Folder")
 	folder.Name = "PlaneDeaths"
 	folder.Parent = workspace
-	solid.FilterDescendantsInstances = require(Root.Shared.Rooms).solid()
+	solid.FilterDescendantsInstances = Rooms.solid()
 	-- Slow shreds: bigger, longer-lived scraps than a hit's, drifting down instead of dropping.
 	shreds = Instance.new("Attachment")
 	shreds.Parent = workspace.Terrain

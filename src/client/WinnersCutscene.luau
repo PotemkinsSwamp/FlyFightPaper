@@ -153,6 +153,9 @@ local function matchesAny(name, patterns)
 	return false
 end
 
+-- A slow phone's plain room (LightMode): its buildings are a few merged shapes, so they go together.
+local PLAIN = { Town = "always", Room = "never", rug = "never", posters = "never", board = "never", desk = "never" }
+
 -- "always", "never" or "check" (fade only if it blocks a shot), decided by what the thing sits under: its top-level
 -- child of the workspace, then for the room the room's child, then for the toy folder the folder's child.
 local function shotRule(item)
@@ -161,6 +164,7 @@ local function shotRule(item)
 	local top, child, entry = chain[1], chain[2], chain[3]
 	if at ~= workspace or top.Name:match("^Winner") or top == workspace.Terrain or top:IsA("Camera") then return "never" end
 	if item:IsA("BillboardGui") or top.Name == "Planes" then return "always" end
+	if top.Name == "LightTown" then return PLAIN[item.Name] or "check" end
 	if top.Name ~= "Arena" or not child then return "check" end
 	if child:GetAttribute("SeatedAvatar") then return "never" end -- students: the winner desks' are handled on their own
 	if child.Name == "CityToys" and entry then
@@ -1834,7 +1838,7 @@ function Cutscene.play(winners, onStage, seed)
 	sheet.Parent = state.curtain
 	state.curtain.Parent = state.set
 	Root:SetAttribute("Cutscene", true)
-	Light.scene(true) -- (the real room, whatever the device)
+	Light.scene(true) -- (real desks and kids on every device)
 	onStage("banner")
 
 	-- The outside desks slide in next to the middle one (put back in Cutscene.stop).
@@ -1957,7 +1961,6 @@ function Cutscene.play(winners, onStage, seed)
 	local function clearShot()
 		state.added = workspace.DescendantAdded:Connect(function(item) hideForShot(state, item) end)
 		task.spawn(function() -- a few hundred parts a frame, so nothing stutters; done well before the camera lands
-			while Light.standing() do RunService.Heartbeat:Wait() end -- (a slow phone's plain room is still being swapped for the real one)
 			for i, item in workspace:GetDescendants() do
 				if active ~= state then return end
 				hideForShot(state, item)

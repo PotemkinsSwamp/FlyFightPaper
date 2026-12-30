@@ -5,7 +5,7 @@
 -- Short keys (a row is written often):
 --   pilots[i]: who | bot (tier), level, matches (played before), ask (a new player whose first desk asked: lesson or play), rating, help (aim help at the end, 1 to 0: AimTuner), team, place, won, done (a counted match), points, paper (earned, as the report card shows it),
 --     by (points by source), folds, deaths, assists, st (seconds per plane state), quiet (flying, no fight for 15 s),
---     ms = {frame, cpu, gpu, physics, ours (our drawing scripts)} = {middle, slowest 5%} of a frame on that device,
+--     ms = {frame, cpu, gpu, physics, ours (our drawing scripts bound to the frame), all (and those on RenderStepped, from 2026-12-30)} = {middle, slowest 5%} of a frame on that device,
 --     lands, repairs, pickups, bounces (walls hit and survived in a beginner's room), again (quick launches after going down), brake (seconds), device, input, fps, low (worst second), light {off, on (frames a second flying before and after the device was found slow, this visit), long (longest frame after, ms), cpu (ms this device takes over LightMode's sum: a fast PC 0.75)}, ping, left {t, how, state, later (by way of the menu)}, test
 --   pilots[i].planes[j]: body, nose, wings, tail, guns, booster, skin, test, s (seconds flying), boost (seconds), shots,
 --     hits, dmg (each by weapon), took, folds, deaths, assists
@@ -105,7 +105,7 @@ function Record:perf(player, input, rates, now)
 	-- Where the time of a frame goes on this device: {middle, slowest 5%} in ms, the last half minute's.
 	if type(rates[11]) == "table" then
 		me.ms = {}
-		for _, name in { "frame", "cpu", "gpu", "physics", "ours" } do
+		for _, name in { "frame", "cpu", "gpu", "physics", "ours", "all" } do
 			local each = rates[11][name]
 			local middle, slow = type(each) == "table" and tonumber(each[1]), type(each) == "table" and tonumber(each[2])
 			if middle and slow and middle == middle and slow == slow then me.ms[name] = { short(math.clamp(middle, 0, 9999)), short(math.clamp(slow, 0, 9999)) } end

@@ -3,6 +3,7 @@ local Run=game:GetService("RunService")
 local Players=game:GetService("Players")
 local Tween=game:GetService("TweenService")
 local Root=RS:WaitForChild("FlyFightPaper")
+local Rooms=require(Root.Shared.Rooms)
 local Fans=require(Root.Generated.Gameplay).world.fans
 local Catalog=require(Root.Shared.Catalog).new(require(Root.Generated.Catalog),require(Root.Generated.Gameplay))
 local Rules=require(Root.Shared.CombatRules)
@@ -418,7 +419,7 @@ function Effects.start(getPlane)
  -- Prediction: draw this player's shots, muzzle flashes and sounds on the click frame, using the same
  -- mounts and reload times as the server. The server still decides every hit.
  local room=RaycastParams.new();room.FilterType=Enum.RaycastFilterType.Include
- room.FilterDescendantsInstances=require(Root.Shared.Rooms).solid()
+ room.FilterDescendantsInstances=Rooms.solid()
  local held,mounts,mountKey,serial,roundRobin,altAt={false,false},{},nil,0,{0,0},{0,0}
  local mountPlane,mountLife=nil,nil
  local function flying()
@@ -485,7 +486,7 @@ function Effects.start(getPlane)
    local last,steps=position,fans and 12 or 24 -- (a spray of leads: half the steps each)
    for i=1,steps do
     local at=position+Rules.shotOffset(weapon,direction,life*i/steps,fan)
-    local wall=workspace:Raycast(last,at-last,room)
+    local wall=Rooms.raycast(last,at-last,room)
     if wall then hitAfter=life*(i-1+wall.Distance/(at-last).Magnitude)/steps;wallAt=wall.Position;break end
     last=at
    end

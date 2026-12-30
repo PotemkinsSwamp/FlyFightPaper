@@ -5,8 +5,10 @@
 --   slow phone is held up by its processor: docs/decisions/2026-12-22-weak-devices-may-look-plainer.md);
 --  in the air, when the middle frame of six seconds is slower than 50 a second. It then stays on for the visit, through room moves too.
 -- Dev > Room > "Light mode" decides instead, once pressed.
---  The room: the uploaded plain copy (config/light-town.json) shows and the real pieces are hidden, not taken away: planes still
---   crash into them. The winners' scene has the real room (it moves desks and clears buildings out of its shots).
+--  The room: the uploaded plain copy (config/light-town.json) shows. The town's own pieces move to a hidden world that is never drawn
+--   (Rooms.hidden): planes still crash into the very same ones. Only making them invisible left 13% of a frame behind (2026-12-30,
+--   docs/playtests/2026-12-30-what-slows-the-slow-phones.md). What is more than a painted piece is made invisible where it stands.
+--   The winners' scene keeps it too, with the real desks and kids (Light.scene).
 --  A pupil's desk (with its chair, hangar, runway and ring) is its own piece: the real one within DESK_NEAR studs, where the launch
 --   throw opens the hangar's doors and planes land; the copy's from further off, where Roblox may not draw the real one.
 --  Planes: within NEAR studs of the camera each is whole, skin, trail and moving parts (Alan: "if they're close to them, they need to be
@@ -29,6 +31,7 @@ local Root = game:GetService("ReplicatedStorage"):WaitForChild("FlyFightPaper")
 local Config = require(Root:WaitForChild("Generated"):WaitForChild("LightTown"))
 local Aircraft = require(Root.Shared.Aircraft)
 local InView = require(Root.Shared.InView)
+local Rooms = require(Root.Shared.Rooms)
 local Options = require(script.Parent.Options)
 local TeleportService = game:GetService("TeleportService")
 
@@ -72,6 +75,7 @@ local copy, board -- the copy's folder, and the leaderboard's far writing in it
 local shown = false -- the copy stands in for the room now
 local working = false
 local hidden = {} -- every piece and picture this module hid
+local away = {} -- { piece, where it belongs }: the town's pieces that are in the hidden world
 local signs = {} -- sign -> how far it was written before
 local simpler = {} -- the real decoration the stand-ins take the place of
 local boards = {} -- the leaderboard's own signs: BoardDetail switches them on and off, so they are only told how far to show
@@ -223,11 +227,23 @@ local function hideWhole(d)
 	hide(d)
 	for _, child in d:GetChildren() do if child:IsA("Decal") then hide(child) end end -- (a hidden piece's pictures still show)
 end
+-- May this piece of the town go to the hidden world? Not if it holds a lamp, a sign, a sound or another piece.
+function Light.moves(d)
+	for _, own in d:GetDescendants() do
+		if not (own:IsA("Decal") or own:IsA("SurfaceAppearance") or own:IsA("DataModelMesh") or own:IsA("SelectionBox")) then return false end
+	end
+	return true
+end
 local function hidePiece(d)
-	if not Light.covers(d) then return end
+	if d.Parent == Rooms.hidden or not Light.covers(d) then return end
 	local vents = workspace.Arena:FindFirstChild("Ducts")
 	if vents and d:IsDescendantOf(vents) and Light.aloft(d) then return end
 	hideWhole(d)
+end
+-- In the menu or at the desk: a long frame there costs nobody a crash.
+local function resting()
+	local plane = workspace.Planes:FindFirstChild(tostring(Players.LocalPlayer.UserId))
+	return not plane or plane:GetAttribute("State") == "DESK"
 end
 local function lists() -- what the builder read, and the schoolyard: the copy has a hedge outside the windows instead
 	local arena, rug = workspace.Arena, workspace:FindFirstChild("CityRug")
@@ -243,7 +259,7 @@ end
 local function writeBoard(eye) -- the leaderboard far off: the copy's plain version
 	local face
 	for _, board in CollectionService:GetTagged("ChalkLeaderboard") do if board:IsDescendantOf(workspace.Arena) then face = board end end -- (a small map has one too)
-	local away = shown and face ~= nil and (face.Position - eye).Magnitude > BOARD
+	local away = shown and not ending and face ~= nil and (face.Position - eye).Magnitude > BOARD
 	if board then board.LocalTransparencyModifier = if away then 0 else 1 end
 	for _, gui in boards do gui.MaxDistance = if away then 0.01 else 0 end
 end
@@ -281,20 +297,38 @@ local function setDesk(desk, away)
 end
 
 -- 23,000 pieces at once freeze the picture (0.18 s on Alan's PC, 2026-12-23; Roblox's own work after it is three times ours), so a
--- small share of every frame goes to it; more when the winners' scene is waiting. `still`: go on? Returns false when it was called off.
+-- small share of every frame goes to it. `still`: go on? Returns false when it was called off.
 local function sweep(list, each, still)
 	local from, slice = os.clock(), 0
 	for _, d in list do
 		each(d)
 		if os.clock() - from > slice then
-			slice = RunService.Heartbeat:Wait() * (if ending then 0.2 else 0.08)
+			slice = RunService.Heartbeat:Wait() * (if resting() then 0.3 else 0.08)
 			from = os.clock()
 			if still and not still() then return false end
 		end
 	end
 	return true
 end
-local function wanted() return (on or short) and not ending end
+local function wanted() return on or short end
+
+-- The town's pieces go to the hidden world, once the copy stands; until then they are only invisible. One leaving costs up to 0.4 ms on Alan's PC
+-- (Roblox keeps a list of what must always stay loaded; 3 s for all of it), so they go a few a frame and only while the player rests: what is
+-- left when the plane flies off goes at the next desk. Never all at once (0.3 s), never by changing ModelStreamingMode (Roblox forbids it here).
+local stowed, stowing = false, false
+local function stow()
+	stowing = true
+	local done = true
+	for _, place in { workspace:FindFirstChild("CityRug"), workspace.Arena:FindFirstChild("CityToys") } do
+		done = done and sweep(place:GetChildren(), function(d)
+			if d.Parent ~= place or not Light.covers(d) or not Light.moves(d) then return end
+			table.insert(away, { d, place })
+			d.Parent = Rooms.hidden
+			Rooms.moved += 1
+		end, function() return shown and wanted() and resting() end)
+	end
+	stowed, stowing = done, false
+end
 local function sign(gui)
 	if not gui:IsA("SurfaceGui") then return end
 	if string.match(gui.Name, "^TopPilots") then table.insert(boards, gui)
@@ -335,6 +369,9 @@ local function showReal() -- and the copy goes last
 	for gui, was in signs do gui.MaxDistance = was end
 	writeBoard(Vector3.zero)
 	table.clear(signs); table.clear(boards)
+	sweep(away, function(gone) if gone[1].Parent == Rooms.hidden then gone[1].Parent = gone[2] end end)
+	table.clear(away)
+	Rooms.moved, stowed = 0, false
 	sweep(hidden, function(item) item.LocalTransparencyModifier = 0 end)
 	table.clear(hidden)
 	copy.Parent = nil
@@ -348,13 +385,13 @@ local function room()
 	working = false
 end
 
--- The winners' scene asks for the real room, and hands it back. standing(): the copy is still up.
+-- The winners' scene: the plain town stays (Alan 2026-12-30: "it's not really necessary that the real town comes back"), but every desk and kid is
+-- the real one, for the scene moves and hides them itself. The winners are never plain.
 function Light.scene(up)
 	ending = up
-	wholeKids() -- (the scene hides and moves them itself)
-	task.spawn(room)
+	wholeKids()
+	if shown then for _, desk in desks do setDesk(desk, false) end end
 end
-function Light.standing() return copy ~= nil and copy.Parent ~= nil end
 
 local function colourOf(model)
 	local rgb = Config.colours[model:GetAttribute("Skin") or ""]
@@ -375,6 +412,7 @@ end
 
 local parts, frames, kidsAt = {}, {}, 0
 local function step()
+	if shown and not stowed and not stowing and not working and resting() then task.spawn(stow) end
 	local eye, me = workspace.CurrentCamera.CFrame.Position, tostring(Players.LocalPlayer.UserId)
 	table.clear(parts); table.clear(frames)
 	for _, model in workspace.Planes:GetChildren() do
@@ -405,7 +443,7 @@ local function step()
 	if on and not ending and os.clock() - kidsAt > 0.25 then kidsAt = os.clock(); dressKids(eye) end
 	if shown then
 		writeBoard(eye)
-		for _, desk in desks do
+		for _, desk in if ending then {} else desks do
 			local away = Light.far((desk.at - eye).Magnitude, desk.away, DESK_NEAR)
 			if away ~= desk.away then setDesk(desk, away) end
 		end
@@ -508,7 +546,7 @@ function Light.start()
 	for _, name in { "ClassroomLoaded", "DevGraphics" } do player:GetAttributeChangedSignal(name):Connect(look) end
 	look()
 	-- Pieces that arrive late.
-	local function late(d) if shown and d:IsA("BasePart") then hidePiece(d) end end
+	local function late(d) task.defer(function() if shown and d:IsA("BasePart") and d:IsDescendantOf(workspace) then hidePiece(d) end end) end -- (nothing moves while it is only just being put in)
 	for _, name in { "CityToys", "ClassroomDecor", "Ducts", "Schoolyard" } do
 		local place = workspace.Arena:FindFirstChild(name)
 		if place then place.DescendantAdded:Connect(function(d) if name ~= "CityToys" or d.Parent == place then late(d) end end) end

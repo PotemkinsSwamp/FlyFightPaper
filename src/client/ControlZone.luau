@@ -6,6 +6,7 @@
 -- gets its circle floating at its bottom face instead of on the ground.
 local RunService = game:GetService("RunService")
 local Root = game:GetService("ReplicatedStorage"):WaitForChild("FlyFightPaper")
+local Rooms = require(Root.Shared.Rooms)
 local Rounds = require(Root.Generated.Gameplay).rounds
 local InView = require(Root.Shared.InView)
 
@@ -65,7 +66,7 @@ function ControlZone.start()
 			local x, z = c[1] + math.cos(a) * r, c[3] + math.sin(a) * r
 			local at, up = Vector3.new(x, c[2] - zone.half_height, z), Vector3.yAxis
 			if not floating then
-				local hit = workspace:Raycast(Vector3.new(x, c[2] + zone.half_height, z), Vector3.new(0, -2000, 0), sight)
+				local hit = Rooms.raycast(Vector3.new(x, c[2] + zone.half_height, z), Vector3.new(0, -2000, 0), sight)
 				if hit then at, up = hit.Position + hit.Normal * 0.25, hit.Normal end
 				-- The city's street map lies just above the classroom floor and can't be hit by rays: draw on top of it.
 				if at.Y < 2 then at = Vector3.new(at.X, 2, at.Z) end

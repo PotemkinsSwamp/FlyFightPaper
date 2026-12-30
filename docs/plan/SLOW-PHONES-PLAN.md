@@ -1,4 +1,4 @@
-# Slow phones: 45 frames a second (agreed 2026-12-30, nothing built)
+# Slow phones: 45 frames a second (agreed 2026-12-30)
 
 **Goal:** the slow phones and tablets (about a third of their matches; the middle one takes 24.9 ms a frame, about 35 to 40 frames a second) hold 45, 50 where they can.
 The slowest tenth (14 a second) can't get there; about 25 is hoped for. All numbers and how they were measured: [what slows the slow phones](../playtests/2026-12-30-what-slows-the-slow-phones.md).
@@ -15,6 +15,15 @@ Only low mode changes, except step 3 and 4, which look the same for everybody.
 | 3 | **Our scripts:** trails, shots, aim marks, falling planes, tips; far things take turns | "we could trim the scripts" |
 | 4 | **Big jobs split over frames:** a big trail at take-off, dressing planes, the small map | "we can do that" |
 | 5 | **The record's script clock** counts all our scripts (today only the bound ones, `Report.luau`), so real phones show what helped | "we should do that" |
+
+## Where it stands (2026-12-30, evening; built, not published)
+- **Step 1, built and tried in Play on the PC.** The hidden town's 14,092 pieces move to a hidden world (`Rooms.hidden`, a WorldModel outside the workspace): never drawn, but it answers rays and touches
+  with the very same pieces, so no simpler crash blocks were needed. The frame went from 5.5 to 4.4 ms (14 of 14 paired looks; the nothing row 0.3). **4,000 rays and 4,000 plane-sized boxes: not one answer differs from the server's
+  untouched town**; a real flight into the bookshelf folded, and the server agreed.
+- **The switch:** a few pieces a frame, only in the menu or at the desk; 14 s on the PC, longer on a phone; what is left when the plane flies off goes at the next desk. No longer frame than before (33 ms, among loading's own).
+  All at once would freeze the PC 0.3 s; lifting the town's "always loaded" setting would make it quick, but Roblox says a player's screen may not change it.
+- **The winners' scene, built:** real desks, kids, scoreboard and winners, the plain town fades as one. [Side by side](../../.planning/winners-scene-low-mode.jpg). Players who set Roblox's own graphics to 1 to 6 by hand get the same.
+- **Step 5, built:** the match record's `ms.all` is every drawing script; `ms.ours` stays as it was, so old records still compare.
 
 ## Rules for step 1
 - **A plane crashes exactly where it sees a wall.** Checked against the real town before it ships; shots, bots and the server keep the real pieces.

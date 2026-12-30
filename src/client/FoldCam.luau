@@ -10,6 +10,7 @@ local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
 local TextService = game:GetService("TextService")
 local Root = game:GetService("ReplicatedStorage"):WaitForChild("FlyFightPaper")
+local Rooms = require(Root.Shared.Rooms)
 local Gameplay = require(Root.Generated.Gameplay)
 local PaperUI = require(script.Parent.PaperUI)
 local NameLine = require(script.Parent.NameLine)
@@ -116,11 +117,11 @@ end
 function FoldCam.start(getPlane)
 	local params = RaycastParams.new()
 	params.FilterType, params.RespectCanCollide = Enum.RaycastFilterType.Include, true
-	params.FilterDescendantsInstances = require(Root.Shared.Rooms).solid()
+	params.FilterDescendantsInstances = Rooms.solid()
 	-- How much of the way from one point to another is open air (1 = all of it).
 	local function open(from, to)
 		local way = to - from
-		local hit = workspace:Spherecast(from, 1.5, way, params)
+		local hit = Rooms.spherecast(from, 1.5, way, params)
 		return hit and hit.Distance / way.Magnitude or 1
 	end
 
@@ -608,7 +609,7 @@ function FoldCam.start(getPlane)
 		local offset = heading * Vector3.new(side * rel.X, rel.Y, -rel.Z)
 		-- Pull in at once when a wall comes between, and quickly when something hangs close beside the line of sight
 		-- (it would fill the front of the picture); ease back out after.
-		local hit, near = workspace:Spherecast(at, 1.5, offset, params), workspace:Spherecast(at, CLEAR, offset, params)
+		local hit, near = Rooms.spherecast(at, 1.5, offset, params), Rooms.spherecast(at, CLEAR, offset, params)
 		local pull = hit and math.max(5, hit.Distance - 0.5) / offset.Magnitude or 1
 		local roomy = math.min(pull, near and math.max(5, near.Distance) / offset.Magnitude or 1)
 		shot.pull = pull < shot.pull and pull or shot.pull + (roomy - shot.pull) * (1 - math.exp(-(roomy < shot.pull and 8 or 3) * dt))

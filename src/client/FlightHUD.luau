@@ -575,7 +575,8 @@ local PaperUI = require(script.Parent.PaperUI)
 
 	local sight = RaycastParams.new()
 	sight.FilterType = Enum.RaycastFilterType.Include
-	sight.FilterDescendantsInstances = require(Root.Shared.Rooms).solid()
+	local Rooms = require(Root.Shared.Rooms)
+	sight.FilterDescendantsInstances = Rooms.solid()
 	-- Where a shot of `weapon` fired now meets `root`, following its current turn (`m`: its tracked motion).
 	-- Practice targets fly a set path (TrainingCourse.pathOf), so their lead is exact, read on the synced server
 	-- clock (the server judges at the moment you aimed). Guessing from the turn misses them: over a pencil's 1.3 s
@@ -617,7 +618,7 @@ local PaperUI = require(script.Parent.PaperUI)
 			local line = sightline[root]
 			if not line or looked >= line.again then
 				local from = camera.CFrame.Position
-				local hit = workspace:Raycast(from, root.Position - from, sight)
+				local hit = Rooms.raycast(from, root.Position - from, sight)
 				line = { again = looked + SIGHT_EVERY * (0.8 + 0.4 * math.random()), clear = not ChalkCloud.blocks(from, root.Position)
 					and (not hit or (hit.Instance.Transparency > 0.5 and not hit.Instance:GetAttribute("Solid"))) }
 				sightline[root] = line

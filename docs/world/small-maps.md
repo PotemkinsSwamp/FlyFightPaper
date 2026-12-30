@@ -33,7 +33,7 @@ door across from it and a few of the class's pictures. No windows. For the Crash
 - The server puts a map up 9,000 studs away when somebody goes in, sends it to them alone, and takes it away when the last one leaves.
 - A pilot in one has an `area`: its walls, fans, desks and train are used in place of the classroom's (`FlightService`).
 - Maps are turned a quarter, so their desks face north and south like the classroom's rows.
-- Code that asks "what is solid" or "where is this desk" goes through `Rooms`, never `workspace.Arena` alone.
+- Code that asks "what is solid" or "where is this desk" goes through `Rooms`, never `workspace.Arena` alone. On a player's screen, rays go through `Rooms.raycast` and `Rooms.spherecast`: on slow phones the town stands in a hidden world ([slow phones](../plan/SLOW-PHONES-PLAN.md)).
 
 ## Numbers
 - The rooms, in studs (the classroom: 2,800 by 2,200 by 620, about 19,400 things): Fan Circle 1,810 by 1,020 by 520 (4,200 things), Town Square 1,650 by 820 by 540

@@ -44,6 +44,14 @@ function Spec.run()
 		mesh.MeshType, mesh.MeshId, mesh.Parent = Enum.MeshType.FileMesh, "rbxassetid://1", made
 		assert(not Light.covers(made), "somebody else's shape")
 	end)
+	test("a painted piece may leave for the hidden world, one that holds a lamp, a sign or another piece may not", function()
+		local wall, lamp, sign = part("Wall"), part("Wall"), part("Wall")
+		Instance.new("Decal").Parent = wall
+		Instance.new("SurfaceAppearance").Parent = wall
+		Instance.new("PointLight").Parent = lamp
+		part("Knob").Parent = sign
+		assert(Light.moves(wall) and not Light.moves(lamp) and not Light.moves(sign))
+	end)
 	test("the vents above the ceiling stay real, without their rivets", function()
 		local wall, floor, rivet = part("DuctWall"), part("DuctFloor"), part("Rivet")
 		wall.Size, wall.CFrame = Vector3.new(140, 8, 120), CFrame.new(0, 698, 0) * CFrame.Angles(0, 0, math.rad(90))

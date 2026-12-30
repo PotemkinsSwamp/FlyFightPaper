@@ -68,7 +68,7 @@ otherwise.
 - [Report card plan](plan/REPORT-CARD-PLAN.md): the round's results on a school report card (built 2026-11-11)
 - [Gift a friend plan](plan/GIFT-PLAN.md): buy a Paper pack or boost for a Roblox friend (approved 2026-11-13, being built)
 - [Shop prices plan](plan/SHOP-PRICES-PLAN.md): Paper packs and Robux part prices after the price rise (approved 2026-11-11)
-- [Slow phones plan](plan/SLOW-PHONES-PLAN.md) (agreed 2026-12-30, nothing built, first in line): five steps to 45 frames a second
+- [Slow phones plan](plan/SLOW-PHONES-PLAN.md) (agreed 2026-12-30, being built, first in line): five steps to 45 frames a second
 - [Come back tomorrow plan](plan/COME-BACK-TOMORROW-PLAN.md) (being talked through): what the numbers say about the next day, and a different special match every day
 - [Real opponents plan](plan/REAL-OPPONENTS-PLAN.md) (being talked through): somebody real to beat with few people online: duels on a small copy of the map, shared beginner rooms, the Crash Course leading straight back, kill streaks
 - [Shop money plan](plan/SHOP-MONEY-PLAN.md): the buying funnel: daily gift, starter pack, first-buy double, decoy and anchor packs, Paper jar (approved 2026-11-12)

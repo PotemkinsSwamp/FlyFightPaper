@@ -16,6 +16,7 @@ local TweenService = game:GetService("TweenService")
 local RunService = game:GetService("RunService")
 local Input = game:GetService("UserInputService")
 local Root = game.ReplicatedStorage.FlyFightPaper
+local Rooms = require(Root.Shared.Rooms)
 local Catalog = require(Root.Shared.Catalog).new(require(Root.Generated.Catalog), require(Root.Generated.Gameplay))
 local Looks = require(Root.Shared.LooksRules)
 local Rules = require(Root.Shared.ServiceRules)
@@ -801,7 +802,7 @@ function DeskHangar.new(playerGui, api)
 		local spot = (CFrame.new(body.Position) * CFrame.Angles(0, yaw, 0) * CFrame.new(BOX.right, 0, -BOX.ahead)).Position
 		local ignore = RaycastParams.new()
 		ignore.FilterDescendantsInstances = { plane, box }
-		local floor = workspace:Raycast(spot + Vector3.yAxis * 4, Vector3.yAxis * -40, ignore)
+		local floor = Rooms.raycast(spot + Vector3.yAxis * 4, Vector3.yAxis * -40, ignore)
 		local _, size = box:GetBoundingBox()
 		box:PivotTo(CFrame.new(spot.X, (floor and floor.Position.Y or spot.Y) + size.Y / 2, spot.Z) * CFrame.Angles(0, yaw + math.rad(BOX.turn), 0))
 	end

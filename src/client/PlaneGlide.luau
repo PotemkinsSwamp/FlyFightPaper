@@ -5,6 +5,7 @@
 -- Roblox's own body can't be moved for this: each move here makes it drop a quarter second of its own (measured the same day: the planes
 -- stuck). So on this screen the plane hangs on a second body, which takes the name Root; Roblox's is called Flown here and only read.
 local Run = game:GetService("RunService")
+local Rooms = require(game:GetService("ReplicatedStorage"):WaitForChild("FlyFightPaper").Shared.Rooms)
 local Glide = { flown = {}, gliding = {} } -- plane -> Roblox's body of it; plane -> its speed, while it is drawn elsewhere
 local LATE = 0.06 -- seconds without a new place before it flies on (a frame or two is nothing)
 local MOST = 1.2 -- and for how long; after that it waits, as before
@@ -85,7 +86,7 @@ function Glide.start()
 	local planes, me, tracks = workspace:WaitForChild("Planes"), tostring(game:GetService("Players").LocalPlayer.UserId), {}
 	local params = RaycastParams.new()
 	params.FilterType, params.FilterDescendantsInstances = Enum.RaycastFilterType.Exclude, { planes }
-	local function free(from, to) return workspace:Raycast(from, (to - from) * 3, params) == nil end -- (it stops short of a wall)
+	local function free(from, to) return Rooms.raycast(from, (to - from) * 3, params) == nil end -- (it stops short of a wall)
 	local function forget(model)
 		local t = tracks[model]
 		if t then t.added:Disconnect(); t.root:Destroy() end

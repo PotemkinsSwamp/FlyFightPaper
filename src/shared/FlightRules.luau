@@ -1,6 +1,7 @@
 -- Resource and validation rules. Roblox owns movement and collision geometry.
 local Rules = {}
 local Config = require(script.Parent.Parent.Generated.Gameplay).flight
+local Rooms = require(script.Parent.Rooms)
 
 function Rules.finite(value)
 	return type(value) == "number" and value == value and math.abs(value) < math.huge
@@ -285,7 +286,7 @@ end
 -- through the 10-stud floor or into a building, whose faces then push it further in (players 2026-12-24: under the map, stuck in a building).
 function Rules.wallBetween(from, to, cast)
 	if (to - from).Magnitude < 1e-3 then return nil end
-	local hit = workspace:Raycast(from, to - from, cast)
+	local hit = Rooms.raycast(from, to - from, cast)
 	if hit then return hit.Instance, hit.Normal, hit.Position + hit.Normal * 1.5 end
 	return nil
 end
@@ -296,9 +297,17 @@ function Rules.contact(model, travel, overlap, single)
 	local body = model:FindFirstChild("Root")
 	if not colliders or not body then return nil end
 	-- Cheap gate first: anything solid near the flight body at all?
-	if #workspace:GetPartBoundsInBox(body.CFrame, (model:GetAttribute("ContactSize") or body.Size) * 1.5, overlap) == 0 then return nil end
+	local near = {}
+	for _, world in Rooms.worlds() do
+		if #world:GetPartBoundsInBox(body.CFrame, (model:GetAttribute("ContactSize") or body.Size) * 1.5, overlap) > 0 then table.insert(near, world) end
+	end
+	if #near == 0 then return nil end
 	for _, piece in ipairs(colliders:GetChildren()) do
-		local touching = workspace:GetPartsInPart(piece, overlap)[1]
+		local touching, world
+		for _, one in near do
+			touching, world = one:GetPartsInPart(piece, overlap)[1], one
+			if touching then break end
+		end
 		if touching then
 			-- The face it entered: look back along the flight path; a side scrape falls back to the nearest surface.
 			single.FilterDescendantsInstances = { touching }
@@ -306,10 +315,10 @@ function Rules.contact(model, travel, overlap, single)
 			-- A face counts only if it faces the plane's middle (Alan's phone 2026-10-28: sliding along a thin wall, the
 			-- look-back ray started beyond it and found its OUTER face, so "out" pointed into the playground and the
 			-- slide push carried the plane through). Then: look from the plane's middle toward the touching piece.
-			local face = workspace:Raycast(piece.Position - travel * reach, travel * reach * 2, single)
+			local face = world:Raycast(piece.Position - travel * reach, travel * reach * 2, single)
 			if face and (body.Position - face.Position):Dot(face.Normal) > 0 then return touching, face.Normal end
 			local toward = piece.Position - body.Position
-			face = toward.Magnitude > .01 and workspace:Raycast(body.Position, toward.Unit * reach, single)
+			face = toward.Magnitude > .01 and world:Raycast(body.Position, toward.Unit * reach, single)
 			if face then return touching, face.Normal end
 			local offset = body.Position - touching:GetClosestPointOnSurface(body.Position)
 			return touching, offset.Magnitude > .01 and offset.Unit or -travel

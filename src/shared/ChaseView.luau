@@ -17,7 +17,7 @@ end
 
 -- `offset` from the plane, pulled in when a wall or building (`params`) sits between.
 function View.place(focus: Vector3, offset: Vector3, params: RaycastParams): Vector3
-	local hit = offset.Magnitude > 0.1 and workspace:Spherecast(focus, 1.5, offset, params)
+	local hit = offset.Magnitude > 0.1 and require(script.Parent.Rooms).spherecast(focus, 1.5, offset, params)
 	return hit and focus + offset.Unit * math.max(2, hit.Distance - 0.5) or focus + offset
 end
 
