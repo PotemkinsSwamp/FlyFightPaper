@@ -253,35 +253,35 @@ Alan likes modes that come and go by the day; his yes and no: [ruling](../decisi
 **In it (Alan: "everything should be put in"):** all seven days of the Class Schedule with Saturday's vote, duels and their small map, ranks by skill. With it comes a new page video (Alan, 2026-12-30).
 **All of it in one week? Not reliably (Claude, 2026-12-30).** Alan's order puts the five steps for [slow phones](SLOW-PHONES-PLAN.md) first, then the three fixes; only then come duels, six modes, the ranks and the bots behind them, each with a frame check and Alan's look. Homework needs bots that learn it and its own test, the blimp a new model.
 
-**The start: Saturday, January 9** (Alan: "we need to have it asap"; Claude had proposed January 16). **The update starts with duels, and every mode has its first day in the week after** (Claude's order): one big thing at a time to finish, and a new reason to come back every day.
+**The start: Monday, January 4** (Alan, 2026-12-30: "we can start it Monday the 4th and just have them released day by day"; before that January 9). Each mode comes out on its own day. **Duels go out before it.** He wants everything finished by Sunday, January 3. The screens: [pictures of all of them](BETA-05-SCREENS.md).
 
 | Day | What has to be done | What starts |
 |---|---|---|
-| Wed, December 30 to Fri, January 1 | the three fixes, each out when tested | |
-| Sat 2 to Wed 6 | duels: the search, the bot, the screens | |
-| Thu 7 and Fri 8 | Alan plays duels in FFP Test, on his phone too; faults; publish | |
-| **Sat 9** | | **0.5: duels, with the adapting bot** |
-| Mon 11 | built before it, over the weekend at the latest | Paper Grab |
-| Tue 12 | | Ink Spill |
-| Wed 13 | | Steal the Homework |
-| Thu 14 | | Gold Rush |
-| Fri 15 | | Last Plane Flying |
-| Sat 16 | | the blimp, the finale |
-| Sun 17 | | Players' pick |
+| Wed, December 30 to Fri, January 1 | the three fixes; duels begin | the gift until the 4th, once Alan picks it |
+| Sat 2 and Sun 3 | Alan plays duels and Paper Grab in FFP Test, on his phone too; faults; publish | **duels**, when they are good |
+| **Mon 4** | Ink Spill ready | **0.5 starts: Paper Grab** |
+| Tue 5 | Homework ready, with its bot test | Ink Spill |
+| Wed 6 | Gold Rush ready | Steal the Homework |
+| Thu 7 | Last Plane Flying ready | Gold Rush |
+| Fri 8 | the blimp ready | Last Plane Flying |
+| Sat 9 | | the blimp, and the vote |
+| Sun 10 | | Players' pick |
 
-- **There is no day spare.** It only fits if the [slow phones plan](SLOW-PHONES-PLAN.md), which Alan put first the same day, waits until after January 9 (*asked, not answered*). Nothing of it is built yet.
-- **If duels aren't good on January 7,** the easiest finished mode starts the update and duels come in the week.
-- A mode that isn't ready changes places with one that is, or an earlier one plays again.
+- **All of it by the 3rd is not likely (Claude):** four days for duels with a new kind of bot, six modes and the ranks. The table's middle column is the latest day for each instead. Duels and Paper Grab come first; Homework (bots have to learn it) and the blimp (a new model) are the most likely to be late.
+- A mode that isn't ready changes places with one that is, or an earlier one plays again. The Class Schedule in the game shows only what is really coming.
+- It only fits if the [slow phones plan](SLOW-PHONES-PLAN.md) waits (*asked, not answered*).
 - Ranks by skill come when the bots match the players, during that week or after; the event page doesn't promise them.
+
+**A gift until the 4th** (Alan: "we should give something until the 4th", but not double Paper, "that's a lot"). *Claude's proposal, not agreed:* **2x XP for everybody until the update starts.** Levels and unlocks come sooner and no Paper is given away. A bought or won 2x XP boost must not run out for nothing meanwhile: it adds on top, or its clock stands still. The other way: a 2x XP boost of 30 minutes to keep, one each day until the 4th, for joining.
 
 **The event page.** What Roblox says ([events](https://create.roblox.com/docs/production/promotion/experience-events), [in the game](https://create.roblox.com/docs/reference/engine/classes/SocialService)), read 2026-12-30:
 - It has a title, a subtitle, a description, a picture, a start and an end; players press Notify Me and get a message when it starts. It shows on the game's page, and on the group's if a group admin makes it.
-- To be picked for featuring it has to be sent in at least 7 days before the start: **by January 2 for January 9.** The list of trending events wants 1,000 people who pressed the button.
+- To be picked for featuring it has to be sent in at least 7 days before the start: **too late for January 4.** The page itself can go up any day. The list of trending events wants 1,000 people who pressed the button.
 - A game can ask its players itself (`PromptRsvpToEventAsync`).
 - Not found: whether the start can be moved once it is up. For featuring Roblox asks not to change it. So the date has to be one we keep.
 - *Claude's:* the page promises only "duels" and "new modes all week", no names of modes, no ranks. While it is up, a small card in the menu with Notify Me.
 
-- *The text (Claude's draft, not agreed):* title **"0.5 BETA UPDATE: DUELS"**, subtitle **"New game modes all week"**, description: "Duels are here! One on one, first to 3 rounds, on small maps of their own. After that, new game modes all week long. Press Notify Me so you don't miss the start." Saturday, January 9, noon in New York (5 pm in London), until Sunday, January 17. The picture: the game's own until a duel picture is drawn.
+- *The text (Claude's draft, not agreed):* title **"0.5 BETA UPDATE: DUELS"**, subtitle **"New game modes all week"**, description: "Duels are here! One on one, first to 3 rounds, on small maps of their own. After that, new game modes all week long. Press Notify Me so you don't miss the start." Monday, January 4, noon in New York (5 pm in London), until Sunday, January 10. *If duels are out before the 4th, the title has to name the modes week instead:* "0.5 BETA UPDATE", subtitle "A new game mode every day". The picture: the game's own until a duel picture is drawn.
 
 **For players who come back (Alan):** the group post and the event explain what's new; in the game a little box, "things have changed, read the update notes". A game can't open a web page, so the box opens the notes in the game (Claude's), shown once.
 
