@@ -3,6 +3,7 @@
 One note per time Alan played the game, newest first: what he said, and what changed because of it. Alan's word is
 final on these.
 
+- [2026-12-29 The feedback button and the new ad's first evening: nobody has used the button; since the jump in new players, half of them play a second match](2026-12-29-feedback-button-and-new-ad.md)
 - [2026-12-28 Frame rates and staying since version 2515: slower devices run clearly faster, more play a second match, hardly anyone comes back the next day](2026-12-28-frames-and-staying.md)
 - [2026-12-27 Version 2515's first day, without ads: far more go on to a second match, 6 in 10 still leave during the first](2026-12-27-version-2515-first-day.md)
 - [2026-12-24 The lost pilot, the gun spots and the sign over the hangar: five wishes built and played](2026-12-24-the-lost-pilot-and-the-gun-spots.md)
