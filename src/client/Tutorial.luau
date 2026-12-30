@@ -964,7 +964,7 @@ function Tutorial.start(getPlane)
   if spotNames then
    local targetLow,targetHigh=low,high
    low,high=box(spotNames);spotLow,spotHigh=low,high
-   drawSpot(low,high,not softSpot and (ctx.state=="FLYING" and not menu and WORLD_DIM or Tutorial.lesson.dim or GUI_DIM) or nil,roundButton(spotNames),softSpot and softTag or nil,dt,softSpot)
+   drawSpot(low,high,not softSpot and not Tutorial.lesson.live and (ctx.state=="FLYING" and not menu and WORLD_DIM or GUI_DIM) or nil,roundButton(spotNames),softSpot and softTag or nil,dt,softSpot)
    if targetLow then
     local grow=6+(math.sin(os.clock()*5)+1)*4
     targetRing.Position=UDim2.fromOffset(targetLow.X-grow,targetLow.Y-grow);targetRing.Size=UDim2.fromOffset(targetHigh.X-targetLow.X+grow*2,targetHigh.Y-targetLow.Y+grow*2)

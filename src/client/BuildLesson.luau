@@ -45,7 +45,7 @@ function Build.lesson(hangar)
 		ctx.spotlight(table.unpack(CARDS))
 		return false
 	end
-	return { name = "Build your plane", here = true, live = true, dim = 0.5, screen = "HangarScreen", ding = "softDing", reportAs = "build", waitText = "Opening the hangar...",
+	return { name = "Build your plane", here = true, live = true, screen = "HangarScreen", ding = "softDing", reportAs = "build", waitText = "Opening the hangar...",
 		ready = function(ctx)
 			local s = state()
 			if s and ctx.menuOpen() then

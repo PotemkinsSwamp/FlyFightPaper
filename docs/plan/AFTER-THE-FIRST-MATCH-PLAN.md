@@ -44,7 +44,7 @@ From Roblox's Creator Hub, our match records (449 new people on versions 2515 an
 
 ### 3. Build your plane (built 2026-12-29;  Alan's words, 2026-12-29: [decision](../decisions/2026-12-29-new-players-are-walked-through-an-upgrade.md))
 Whoever said "Keep fighting" goes straight here. The Crash Course already ends in the same lessons, so whoever took it skips this. It is a guided step they have to do, like most tutorials: only the next thing to press works.
-1. The room is dim, only the plane is lit, and it opens the Customize board.
+1. It opens the Customize board; a glowing frame is on the next thing to press, and nothing is dimmed (Alan, 2026-12-29).
 2. **"Pick a shape!"** The board opens on Body with all six, every one free (Alan, 2026-12-29: "It should just tell them pick a shape"; no picked three). Tapping one folds it on your plane there and then; they can tap others until they like one.
 3. **"Here's 200 Paper. Use it to upgrade any part!"** The Paper lands on their count. Everybody gets it, whatever they earned.
 4. **"Click any part."** Any of the four kinds, their choice.

@@ -246,7 +246,7 @@ lessons (Alan). In Studio the Training button turns the room into the tutorial w
 Studio can't move players between servers; the match resumes after.
 **"Grabbing attention" pass (2026-10-18, built, not yet seen in Play):** one focus look for every step, in the
 art of Alan's approved concept (`assets/references/ui-concepts/attention-*.png`; pieces in `assets/ui/tutorial/`,
-ids in UIAssets `tutorial`). The screen dims except a hole on the target (one frame with a screen-wide outline, so
+ids in UIAssets `tutorial`). The screen dims except a hole on the target (**not in the Crash Course and Build your plane since 2026-12-29**, Alan: "way too strong ... the highlighting is good enough"; there only the glowing frame shows; one frame with a screen-wide outline, so
 the hole is round for 3D targets and a rounded box for buttons); a crayon frame (9-slice box, or ring) breathes and
 wobbles on it with six "look here" marks pulsing out; a 3D target glows through walls (Highlight) and gets a taped
 tag under it ("FLY HERE 120": what to do and how far). A dashed crayon guide line crawls from the plane to the

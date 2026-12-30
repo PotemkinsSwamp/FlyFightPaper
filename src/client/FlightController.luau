@@ -251,6 +251,16 @@ function Controller.start(plane)
 				end
 				if state.mouseAim then aimFrame = Rules.leadAim(aimFrame, heading) end
 			end
+			-- The Hangar Range on a phone (Alan 2026-12-29: "a little bit of aim assist to help it lock"): near a target's mark the aim is drawn
+			-- onto it while a thumb is down, until it pushes firmly away. (A match's guide, below, turns the plane's nose; here only the aim moves.)
+			if marker and steering and Touch.active() and Root:GetAttribute("AimGuide") ~= false and plane:GetAttribute("Pinned") then
+				local look, ring = aimFrame.LookVector, (marker - workspace.CurrentCamera.CFrame.Position).Unit
+				local gap, want = math.acos(math.clamp(look:Dot(ring), -1, 1)), Vector2.new(ring:Dot(aimFrame.RightVector), -ring:Dot(aimFrame.UpVector))
+				local away = thumb.Magnitude >= combat.touch_hook_swap_push and want.Magnitude > 1e-6 and thumb.Unit:Dot(want.Unit) <= combat.touch_guide_away_cos
+				if gap > 1e-5 and gap < math.rad(combat.touch_slowdown_cone_deg) and not away then
+					aimFrame = CFrame.fromAxisAngle(look:Cross(ring).Unit, AimHelp.pull(combat, gap, dt)) * aimFrame
+				end
+			end
 			ringWas, ringOf = state.mouseAim and marker and (marker - workspace.CurrentCamera.CFrame.Position).Unit or nil, state.mouseAim and marker and state.target or nil
 			-- The aim guide: phones, near a plane's marker, the thumb steering toward it. It turns the NOSE (where shots go) part
 			-- of the way with the marker as it moves and pulls it on (AimHelp.hold says when); the aim circle turns with it so
