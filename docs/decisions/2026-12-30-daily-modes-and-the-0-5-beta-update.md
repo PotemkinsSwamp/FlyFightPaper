@@ -25,9 +25,10 @@
   - **Between rounds everybody stays in the box** while everything resets.
   - **Being the last plane flying decides the match:** two rounds of three won is the win. With three different winners the other points decide. Somebody who takes down everybody else every time and is never last comes second.
   - **Newer players who crash a lot:** nothing special for them here; he hopes they learn to fly.
-- **Saturday's warship becomes a blimp** ([worked out](../plan/COME-BACK-TOMORROW-PLAN.md)): "a cardboard armored blimp", with a motor. **No flying inside** (a plane needs 105 studs to turn): it opens up and you shoot the glue bottle from outside. It must stay exciting for the whole round, and must not make the frame rate drop.
+- **Saturday's warship becomes a blimp** ([worked out](../plan/COME-BACK-TOMORROW-PLAN.md)): "a cardboard armored blimp", with a motor. **No flying inside** (a plane needs 105 studs to turn): it opens up and you shoot what's inside from outside. It must stay exciting for the whole round, and must not make the frame rate drop.
   - **A normal free-for-all:** you can attack each other, and the winner is whoever did the most damage to it. The course of the fight "sounds good": lots of small wins, its weapons can be destroyed so it can't shoot back, and you see it break apart, with things falling off.
   - **Large,** so it stays above the buildings and never comes near the ground. **It shoots more than staples:** pencils and precision paper clips too.
+  - **On the first pictures:** armor plates that break off, yes. No glue bottle ("Wouldn't it do more damage if you're shooting the interior?"). Its weapons look like the ones the planes use, only somewhat larger, and five on one side are too many. He worries about the number of parts to draw.
   - **The prize is Paper, no chest** ("people could just farm them"; this replaces the chest from [December](2026-12-01-aim-for-the-charts-loop.md)): earned by the damage you do, up to 1,000 in a match for a substantial amount.
   - **No test flight with 12 planes first:** "we just have to accept that it's going to be slow". A very simple version for slow phones from the start.
 - **Don't judge good players by beginners' numbers** (Alan): "once people actually do start playing the game, you start getting like people who are good".
