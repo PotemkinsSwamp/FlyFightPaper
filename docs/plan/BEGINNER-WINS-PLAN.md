@@ -56,7 +56,7 @@ grow in difficulty, possibly ... so that the rooms don't feel so empty, we have 
 4. **Built. Out of beginner rooms** after 3 matches with 15 takedowns, or after 5 whatever happens (until 2428: after 2). A finished match counts even
    when it was too quiet for the old rule (2 minutes flying and 3 real fights), which a weak beginner might never meet. Somebody who left with 2 matches comes
    back for the rest.
-5. **Agreed. Real people: up to 4 beginners in a room, on one team against the easy bots.** On one team nobody can farm a newer player. This
+5. **Changed 2026-12-29: beginners [face each other](../decisions/2026-12-29-beginners-face-each-other.md), not one team.** Before that: up to 4 beginners in a room, on one team against the easy bots. On one team nobody can farm a newer player. This
    replaces "only friends share a beginner's room" ([2026-12-20](../decisions/2026-12-20-matchmaking-mix.md)). The biggest job
    here, so last, and it needs a live test.
 6. **Quick launch after going down** (Alan 2026-12-22, being talked through, not built): two buttons, Launch or hangar ([hits and upright plan](HITS-AND-UPRIGHT-PLAN.md#3-quick-launch-after-going-down)).
