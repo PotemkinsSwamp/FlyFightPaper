@@ -14,12 +14,8 @@
 
 **So with the ad four people fly in nearly four rooms:** we split them ourselves. Without the ad nobody else is there most of the time, and only an answer that works for one person helps.
 
-## 1. The lesson inside the first match
-Alan's worry: with other people in the room "we don't really have much control", and "we can't show them the eraser missile".
-- **Control:** whoever is in the lesson isn't in the fight yet. For about a minute nobody can hit or ram them, and they hit nobody. This exists (`p.practice` in `CombatService`, `FlightService`), and a lesson pilot can already be put into a running match room (`RoundRuntime`). When the last step is done they are in.
-- **What it teaches:** the quick lesson's five steps: steer and shoot, Lift, the brake turn, boost, home.
-- **The missile waits:** the Guided Eraser unlocks at **level 22** (`config/catalog.json`). A first-day player doesn't have it, so it is taught when they get it, or in the full course, which keeps its own room and stays on a button.
-- **To build:** the lesson's commands work only in a lesson room today; whether others would see the balloons is unchecked. Moving targets take desk seats, balloons don't, so the flying lesson is the easy part.
+## 1. The Crash Course brings them straight back
+Alan, 2026-12-29: it stays a course of its own; its end puts them at once into a beginner match with other people ([ruling, and what happens today](../decisions/2026-12-29-no-planes-fighting-while-away.md)). Claude's lesson inside the match is dropped.
 
 ## 2. Beginner rooms with other people
 - A lone beginner joins the nearest beginner room with fewer than 4 people, else gets their own, and the next one comes to them. The rooms already announce how many are inside every 15 s; nothing reads that list yet.
@@ -29,15 +25,24 @@ Alan's worry: with other people in the room "we don't really have much control",
 ## 3. Duels
 **Alan, 2026-12-29: liked, on a smaller map of its own, and not the Challenge we have** ([ruling](../decisions/2026-12-29-no-planes-fighting-while-away.md)). This replaces Claude's "inside the match you are in".
 - **How small:** our room is 2,800 by 2,200 studs. A standard plane flies 116 studs a second, so crossing it takes 24 seconds; half of all takedowns happen within 105 studs. About 650 studs across (under 6 seconds) would bring two planes together about 3 seconds after the start.
-- **Claude's idea for the place, not agreed: the school's supply closet.** At our desks' size (43 studs to the foot) 650 studs is a real 15-foot closet, with shelves to weave through. Far less to draw than the town, so it should run better on slow phones (not measured).
-- **Claude's idea for new players, not agreed: start there.** The lesson in the closet, alone, so there is full control and the eraser can be shown; then a first duel to three against another beginner, or a bot when nobody is there; then the door opens onto the giant classroom.
+- **The place (Alan, the same evening): the same classroom town, condensed:** 2 desks, the same buildings and assets with a lot taken out, still the monorail, still a fight between the buildings, a lower ceiling. Less to draw, so it should run better on slow phones (not measured).
 - **Half of it exists:** Challenge on the scoreboard and the fold cam counts the folds between two pilots until the match ends, and works with bots.
 - **What would make it a duel:** first to 3, nobody else can hurt the two, "you 2, them 1" on the screen, and a Rematch button.
 
 ## 4. Turned down: your plane keeps fighting while you're gone
 Alan, 2026-12-29: "There's no other shooter game that's like that. ... We're not a tycoon game" ([ruling, and his own version of it](../decisions/2026-12-29-no-planes-fighting-while-away.md)). Don't bring it back.
 
-## 5. More ideas
+## 5. Pull the good things to the front (Claude's ideas, not agreed)
+Alan: "shift left". What we give players to want sits late, and they leave early. Of 841 new players since version 2515:
+- **76% fired one weapon or none in their whole visit** (93% Pellets, 17% Thumbtacks, 9% the Popper, 5% Staples). Nobody fired the Eraser or the Pencil. The Eraser unlocks at level 22.
+- 15% start a third match.
+
+**A. Every takedown gives you the next weapon** (Arsenal and Call of Duty call it Gun Game). Everyone starts on the same gun, each takedown swaps it for the next, and the first through all of them wins with the Pencil. A new player tries most of the toy box in one match, the next weapon is always one takedown away, and afterwards they know what they are saving for. It works with bots and needs no level. *The catch:* a first match has about 2.3 takedowns, so the exciting guns, the eraser missile too, have to come early in the row.
+**B. Last plane flying** (one life a round, as in Counter-Strike and RIVALS). Rounds of about a minute, first to a few wins. Today going down costs a few seconds, so it means little. Not for a first match: beginners crash too much and would sit and watch. It is also how a duel could work.
+**C. A streak earns something wild** (Call of Duty's killstreaks). Three takedowns without going down gives one Pencil shot. Staying alive starts to matter.
+**Not looked up:** how long these modes hold players; nobody publishes that.
+
+## 6. More ideas
 - **Dare a friend:** after a win, one button sends a friend an invite, and they land in a duel with you or your plane. Roblox's [invite prompt](https://create.roblox.com/docs/production/promotion/invite-prompts) can carry up to 200 letters, enough for whose plane it is; developers report it sometimes gets lost. It brings new people for free.
 - **Recess, one fixed hour a day:** double Paper and everybody in one room. Six people spread over a day are nobody; six in one hour are a match.
 - **Class against class** (on the update backlog since 2026-12-29, as clans): every player is on the red or the blue class for the week. Every takedown counts for it, also alone at 3 a.m., and Saturday the winners get a prize.

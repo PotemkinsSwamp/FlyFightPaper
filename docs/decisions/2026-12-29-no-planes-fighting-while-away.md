@@ -6,6 +6,9 @@
 - **Duels: liked.** Not the Challenge we have ("I wouldn't say it's the same as a challenge"): first to three, just the two of you, a rematch. "We'd have to create a smaller map for that. Because the map is really big for just 2 people."
 - **Class against class: on the update backlog**, "which is essentially clans" ([J4d](../plan/RELEASE-BACKLOG.md)).
 - **His own version of the first one, "a better idea", not decided:** you build a plane and send it off to duel another player's plane without flying it; the best-built plane wins, and the winner gets a reward.
-- **Still to talk about:** how the Crash Course works inside the match.
+- **The duel map (Alan, the same evening): the same classroom town, much smaller.** "Just 2 desks ... same map, same assets, made a lot smaller, condensed, a lot of it taken out, still the monorail ... still like a fight you can have between the buildings ... Shorter ceiling." Not a supply closet.
+- **The Crash Course stays a course of its own and brings them straight back:** "It just needs to bring them back to the beginner match immediately with the other people." Not a lesson inside the match, and not a small starting room: "You're still taking them out of the match. And before it worked better."
+  - *Today, from the code:* after the last step a chest opens; then they are sent to a new beginner room, alone with bots. Whoever skips, or has done it before, gets a card with buttons first.
+  - *What that means for the build:* finished or skipped, straight into a beginner match with other people in it ([open rooms](2026-12-29-beginners-face-each-other.md)); no card. *Claude's detail, not agreed:* the chest opens at their desk there.
 
 Back to [decisions](README.md)
