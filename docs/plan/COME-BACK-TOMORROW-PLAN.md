@@ -34,7 +34,7 @@ Alan likes modes that come and go by the day; his yes and no: [ruling](../decisi
 | Day | Mode | What happens | In shooters | New for us |
 |---|---|---|---|---|
 | Monday | **Paper Grab** (yes) | A plane that goes down leaves its crumpled ball in the air; the takedown only counts for whoever grabs it. Teammates can grab it back | Kill Confirmed (Call of Duty) | the ball stays; bots fly to it |
-| Tuesday | **Ink Spill** (yes) | One plane drips with ink. Whoever it takes down turns inky too. The last clean plane wins | Infected (Call of Duty, Halo) | ink on planes; changing sides |
+| Tuesday | **Ink Spill** (yes) | Three planes drip with ink. Whoever they take down turns inky too. Most points after two rounds wins | Infected (Call of Duty, Halo) | ink on planes; changing sides |
 | Wednesday | **Steal the Homework** (yes) | One A+ paper in the middle of the room. Grab it and fly it to your team's free desk, red on one side, blue on the other | Neutral flag (Halo) | the paper, the coloured desks, its own points; bots that carry and guard |
 | Thursday | **Gun Game with planes** (yes) | Every takedown folds you into the next plane with other weapons; the last one has none and must ram | Gun Game, Arms Race | the row of planes, the change in flight |
 | Friday | **Last Plane Flying** (yes) | One life a round, short rounds | Elimination, RIVALS | rounds; watching after you go down |
@@ -51,11 +51,12 @@ Alan likes modes that come and go by the day; his yes and no: [ruling](../decisi
   - **How it looks:** your enemy's ball has a red ring and an arrow, your teammate's a blue ring and a plus, so nobody has to go by colour alone. From close by only, so the screen stays calm.
   - **Points:** takedown 50, grabbing 100, saving 75.
   - **Bots:** the nearest one of each team goes for the ball, the others go on fighting.
-- **Ink Spill, how it plays (Claude's, not agreed; [the yes](../decisions/2026-12-30-daily-modes-and-the-0-5-beta-update.md)).** 12 planes, two rounds of 3 minutes. Where it comes from: Call of Duty's [Infected](https://blog.activision.com/call-of-duty/2019-12/Mode-Recon-Infected).
+- **Ink Spill, how it plays (settled, "Yeah, that works"; the numbers and looks are Claude's; [the yes](../decisions/2026-12-30-daily-modes-and-the-0-5-beta-update.md)).** 12 planes, two rounds of 3 minutes. Where it comes from: Call of Duty's [Infected](https://blog.activision.com/call-of-duty/2019-12/Mode-Recon-Infected).
   - **Three planes start inky,** the other nine are clean. Clean planes can't hurt each other. Whoever an inky plane takes down, or whoever crashes, comes back inky and hunts with them. Everybody keeps their own plane and weapons, and nobody ever sits out.
   - **A clean plane may shoot back:** an inky one that goes down is away for a moment and comes back, still inky.
   - **How you win: most points after both rounds.** 10 points for every 10 seconds you stay clean, 100 for being clean at the bell or the last one to go inky, 75 for every plane you ink, 25 for taking down an inky one.
   - **The second round starts with three others,** so nobody begins inky twice.
+  - **Two rounds, not three (Alan):** 6 minutes, like a normal match; three would be about 10. Three rounds of 2 minutes would end before only one clean plane is left. If people stay to the end, a third round can come later.
   - **Why three planes and 3 minutes** (simulated with the takedowns and crashes of 146 free-for-alls of the normal rooms, 3,000 rounds each): with three inky planes at the start only one clean one is left after 164 seconds in the middle; with one plane it would take 271, and a quarter of the rounds would run past 7 minutes. So at the bell about one clean plane is still flying.
   - **Is it fair?** In 4,000 simulated matches the winner had been clean to the end of a round in 59 of 100, and had begun inky once in 46 of 100 (50 would be even). So hunting well can win too.
   - **The last minute:** when three or fewer are clean, everybody sees them outlined, and the last one gets a big "LAST CLEAN PLANE".
@@ -73,6 +74,7 @@ Alan likes modes that come and go by the day; his yes and no: [ruling](../decisi
     The heavy plane has 73% more health than the standard one and is in the air half as long again, so it comes out only a little ahead. The slim one is the weakest carrier, but gets to the homework first. Bodies only; guns and other parts not counted. To feel in play.
   - **Shots from far away aren't rare** (Claude said so from beginners' numbers and was wrong): players with 5 matches or more get 26 to 29% of their takedowns from over 200 studs, 9% from over 300. What helps the carrier: flying low between the buildings, guards, and that the homework stays where they fell.
   - **"Nobody would get one around":** a fallen carrier doesn't lose the way already flown. The homework lies there, a teammate takes it on, an enemy turns it round. Untouched for 15 seconds it goes back to the middle.
+  - **How you win (Claude's, not agreed): the team that handed in more homework after 6 minutes.** Level at the bell: the next one handed in wins, for 2 minutes at most, then the team with more points. The points below only decide your own place and Paper.
   - **Points (Claude's numbers on Alan's rules, not agreed):**
 
     | For | Points |
