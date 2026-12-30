@@ -55,8 +55,8 @@ local function isNew()
 	return not done and Players.LocalPlayer:GetAttribute("NewPilot") == true and not Root:GetAttribute("TutorialRoom") and not Root:GetAttribute("TutorialOpen") -- (nor in the quick lesson's room)
 end
 -- The first desk asks before the first flight: "Play now, learn later" or "Quick lesson now" (Alan 2026-12-29; BeginnerRules.asked: half of
--- the new players). Tapping the plane, Space or A still just flies.
-local answered, asked = false, false
+-- the new players).
+local answered = false
 function FirstVisit.asking() return not answered and isNew() and Players.LocalPlayer:GetAttribute("AskStart") == true end
 
 local function early()
@@ -166,21 +166,27 @@ function FirstVisit.start(playerGui)
 	for _, piece in { frame, arrow, note, words } do piece.AnchorPoint = Vector2.new(0.5, 0.5) end
 	-- The hand taps the button, and the plane on the first desk hops at each tap: that is what flies.
 	local hand = require(script.Parent.Hand).new(gui, 5)
-	-- The question: two buttons under the plane, nothing else (yellow flies, green is the course: QuickLaunch's colours).
-	local ask = Instance.new("ScreenGui")
-	ask.Name, ask.IgnoreGuiInset, ask.ResetOnSpawn, ask.DisplayOrder, ask.Enabled, ask.Parent = "StartQuestion", true, false, 12, false, playerGui
-	local row, fit = Instance.new("Frame"), Instance.new("UIScale")
-	row.Name, row.BackgroundTransparency, row.AnchorPoint, row.Position, row.Size, row.Parent = "Row", 1, Vector2.new(0.5, 0.5), UDim2.fromScale(0.5, 0.86), UDim2.fromOffset(1190, 150), ask
-	fit.Parent = row
-	PaperUI.button(row, "PlayNow", Art.mainmenu.strip.yellow, "Play now, learn later", 0, 0, 620, 150, -1, function() desk.fly() end, 66)
-	PaperUI.button(row, "QuickLesson", Art.mainmenu.strip.green, "Quick lesson now", 660, 10, 530, 130, 1, function()
-		if not FirstVisit.asking() or require(script.Parent.Loading).holding then return end
-		answered = true
-		Report.offer("start question", "lesson")
-		Root.RoundAction:FireServer("lessonDone", "tipFirstVisit")
-		require(script.Parent.Tutorial).begin("quick")
-	end, 58)
-
+	-- The question: a pop-up over the desk, once the room has been seen for a moment (Alan 2026-12-29: two buttons under the plane went unseen).
+	local popping = false
+	local function pop()
+		popping = true
+		local Loading = require(script.Parent.Loading)
+		repeat task.wait(0.4) until not Loading.holding
+		if FirstVisit.asking() then
+			Report.offer("start question", "seen")
+			local lesson = require(script.Parent.CrashOffer).start(function(on) require(script.Parent.Overlay).set("start", on) end)
+			if lesson ~= nil then answered = true end -- (nil: a round started over it, so it comes again)
+			if lesson then
+				Report.offer("start question", "lesson")
+				Root.RoundAction:FireServer("lessonDone", "tipFirstVisit")
+				require(script.Parent.Tutorial).begin("quick")
+			elseif lesson == false then
+				Report.offer("start question", "play")
+				desk.fly()
+			end
+		end
+		popping = false
+	end
 	-- Each step's words measured at 1080p, once (they never change).
 	local widths = {}
 	task.spawn(function()
@@ -215,9 +221,10 @@ function FirstVisit.start(playerGui)
 		Root:SetAttribute("FirstDesk", isNew() and player:GetAttribute("InMatch") == true or nil) -- (only the plane and its note: DeskHangar, FlightHUD, MenuController)
 		local key, target, shape = current(player)
 		local question = key == "launch" and FirstVisit.asking()
-		if question and not asked then asked = true; Report.offer("start question", "seen") end
-		ask.Enabled = question
-		if question then key, target = nil, nil; fit.Scale = ScreenFit.scale(ScreenFit.NOTE) end
+		if question then
+			key, target = nil, nil
+			if not popping then task.spawn(pop) end
+		end
 		local origin = target and gui.AbsolutePosition or Vector2.zero -- (asking makes the engine lay the screen out: only when there's need)
 		local low, high
 		if type(target) == "function" then -- (the toy mechanic: his box on the screen, straight from the camera)
@@ -295,7 +302,6 @@ end
 function FirstVisit.launched()
 	stay = {}
 	if not isNew() then return end
-	if FirstVisit.asking() then Report.offer("start question", "play") end
 	done, first = true, true
 	FirstVisit.firstMatch = true -- this match is the first: its chest and unlock come at the end (MenuController)
 	Root:SetAttribute("FirstDesk", nil)

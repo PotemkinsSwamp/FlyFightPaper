@@ -240,7 +240,7 @@ function DeskHangar.new(playerGui, api)
 	end
 	-- Fly: what a tap or flick of the plane, Space, Enter or a controller's A does (today's throw, Bootstrap).
 	local function go()
-		if cover.Visible and not sheet and not require(script.Parent.Loading).holding then walls.cut(); api.flight("launch") end -- (holding: still behind a first visit's loading screen)
+		if cover.Visible and not sheet and not Root:GetAttribute("OverlayOpen") and not require(script.Parent.Loading).holding then walls.cut(); api.flight("launch") end -- (holding: still behind a first visit's loading screen; Overlay: Space or A is the pop-up's)
 	end
 	-- A flick draws a chalky crayon swoosh on up the screen from the plane, the way it went (cosmetic only). Screen
 	-- pixels, on the layer itself: the desk's pieces hide on the frame the throw starts.

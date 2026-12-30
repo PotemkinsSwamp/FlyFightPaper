@@ -13,8 +13,8 @@ local CrashOffer = {}
 local W = 860 -- 1080p sizes
 
 -- The course's question sheet: a title, what draw(card) puts on it, a yes and a no. hold(on): frees the mouse and pauses the controls.
--- Yields; true = yes, false = no, nil = a round started over it, or CrashOffer.close().
-function CrashOffer.ask(hold, H, heading, yes, nope, draw)
+-- even: two equal buttons, the no in the yellow that flies. Yields; true = yes, false = no, nil = a round started over it, or CrashOffer.close().
+function CrashOffer.ask(hold, H, heading, yes, nope, draw, even)
 	require(script.Parent.Audio).opened("paper")
 	local gui = Instance.new("ScreenGui")
 	gui.Name, gui.IgnoreGuiInset, gui.ResetOnSpawn, gui.DisplayOrder = "CrashOffer", true, false, 13
@@ -47,9 +47,9 @@ function CrashOffer.ask(hold, H, heading, yes, nope, draw)
 		hold(false)
 	end
 	CrashOffer.close = close
-	local play = PaperUI.button(card, "Play", Assets.mainmenu.strip.green, yes, 62, H - 172, 400, 122, 1, function() close(true) end, 74)
+	local play = PaperUI.button(card, "Play", Assets.mainmenu.strip.green, yes, even and 48 or 62, H - 172, even and 370 or 400, 122, 1, function() close(true) end, 74)
 	PaperUI.blackOutline(play.Label).TextColor3 = Color3.new(1, 1, 1)
-	local no = PaperUI.button(card, "No", Assets.mainmenu.strip.red, nope, 492, H - 162, 310, 102, -1, function() close(false) end, 44)
+	local no = PaperUI.button(card, "No", even and Assets.mainmenu.strip.yellow or Assets.mainmenu.strip.red, nope, even and 442 or 492, even and H - 172 or H - 162, even and 370 or 310, even and 122 or 102, -1, function() close(false) end, even and 74 or 44)
 	PaperUI.blackOutline(no.Label).TextColor3 = Color3.new(1, 1, 1)
 	local press = game:GetService("UserInputService").InputBegan:Connect(function(input)
 		if input.KeyCode == Enum.KeyCode.ButtonA then close(true) elseif input.KeyCode == Enum.KeyCode.ButtonB then close(false) end
@@ -69,28 +69,32 @@ end
 local function offer(card, flown)
 	local kind = require(Root.Generated.Economy).crash_course.chest
 	local chest = Looks.chest(kind)
-	PaperUI.image(card, "Rays", Assets.shop.rays, 60, 96, 360, 360).ImageTransparency = 0.35
-	local picture = require(script.Parent.ChestArtwork).picture(PaperUI.image(card, "Chest", "", 96, 128, 288, 288), chest)
+	PaperUI.image(card, "Rays", Assets.shop.rays, 60, 116, 360, 360).ImageTransparency = 0.35
+	local picture = require(script.Parent.ChestArtwork).picture(PaperUI.image(card, "Chest", "", 96, 148, 288, 288), chest)
 	picture.ZIndex = 2
-	local line = PaperUI.words(card, "Line", (flown and "Now the hangar!" or "3 minutes.") .. "\nFinish it and this\nchest is yours!", 424, 122, 380, 176, 50)
+	local line = PaperUI.words(card, "Line", "Now that you've played, want to " .. (flown and "finish" or "do") .. " the Crash Course for a reward?" .. (flown and "" or "\nIt takes 3 minutes."), 424, 112, 380, 236, 46)
 	line.TextWrapped, line.TextScaled = true, true
-	Instance.new("UITextSizeConstraint", line).MaxTextSize = 50
+	Instance.new("UITextSizeConstraint", line).MaxTextSize = 46
 	local worth = Instance.new("Frame")
-	worth.Name, worth.BackgroundTransparency, worth.Size, worth.Position, worth.Rotation, worth.Parent = "Worth", 1, UDim2.fromOffset(350, 84), UDim2.fromOffset(428, 322), -1.5, card
+	worth.Name, worth.BackgroundTransparency, worth.Size, worth.Position, worth.Rotation, worth.Parent = "Worth", 1, UDim2.fromOffset(350, 84), UDim2.fromOffset(428, 366), -1.5, card
 	TornPaper.dress(worth, "tagGold", 0)
 	local price = PaperUI.loud(PaperUI.words(worth, "Words", "Worth " .. Prices.robux("chest_" .. kind, chest.robux) .. " Robux", 24, 12, 302, 60, 42))
 	price.TextXAlignment, price.TextScaled, price.ZIndex = Enum.TextXAlignment.Center, true, 3
 	Instance.new("UITextSizeConstraint", price).MaxTextSize = 42
 end
 -- flown: the quick lesson was had, so only the second half is left.
-function CrashOffer.show(hold, flown) return CrashOffer.ask(hold, 616, "Crash Course", "Play", "Keep fighting", function(card) offer(card, flown) end) end
+function CrashOffer.show(hold, flown) return CrashOffer.ask(hold, 660, "Crash Course", "Play", "Keep fighting", function(card) offer(card, flown) end) end
 -- A question in words (the course's own: "Crazy flying?").
-function CrashOffer.question(hold, heading, text)
-	return CrashOffer.ask(hold, 480, heading, "Yes!", "No thanks", function(card)
+function CrashOffer.question(hold, heading, text, yes, no)
+	return CrashOffer.ask(hold, 480, heading, yes or "Yes!", no or "No thanks", function(card)
 		local line = PaperUI.words(card, "Line", text, 80, 104, 700, 180, 50)
 		line.TextWrapped, line.TextScaled, line.TextXAlignment = true, true, Enum.TextXAlignment.Center
 		Instance.new("UITextSizeConstraint", line).MaxTextSize = 50
-	end)
+	end, yes ~= nil)
+end
+-- The very first desk (FirstVisit). True: the lesson.
+function CrashOffer.start(hold)
+	return CrashOffer.question(hold, "Welcome, pilot!", "Want a 1-minute quick lesson\nto learn how to play?\nOr play now and learn later?", "Quick lesson", "Play now")
 end
 
 return CrashOffer
