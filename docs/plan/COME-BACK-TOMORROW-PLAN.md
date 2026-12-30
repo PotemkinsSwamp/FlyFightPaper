@@ -65,8 +65,22 @@ Alan likes modes that come and go by the day; his yes and no: [ruling](../decisi
     | Any other takedown | 40, as outside the zone in Airspace Control |
 
     Carrying and guarding pay only while the homework gets closer to the desk than it has been, or two friends would fly circles with it. The BODYGUARD bonus already knows who saved whom.
-  - **The outline: gold instead of red** (Claude's, not agreed): red is already a team's colour and Most Wanted's.
+  - **The outline is gold** (Alan's yes): red is already a team's colour and Most Wanted's.
   - **To settle:** whether the carrier can shoot (Claude: yes); enemies waiting at the desk; no way through the ducts with it.
+  - **The test before it goes out (Alan: bots close to players, a good mix).** How our bots compare with people in the normal rooms since version 2441:
+
+    | | Takedowns a minute | Crashes a minute |
+    |---|---|---|
+    | Rookie bot | 0.33 | 0.03 |
+    | Regular bot | 0.81 | 0.03 |
+    | Veteran and ace bots | 1.7 | 0 to 0.03 |
+    | People, up to 9 matches (531) | 1.12 | 1.01 |
+    | People, 10 matches or more (40) | 1.60 | 0.48 |
+
+    **They fight like people, but hardly ever crash.** A 12 to 18 second way home would end in a wall for about 1 person in 5, at the same rate, and for almost no bot. So for the test the bots crash as often as people do, or it says the mode works when it doesn't.
+    - *Two mixes of 12 (Claude's):* today's players (4 rookies, 5 regulars, 3 veterans) and good players (2 regulars, 6 veterans, 4 aces). Light, standard and heavy planes spread evenly. About 20 matches each.
+    - *What is counted, and what would be good (Claude's guesses):* hand-ins a match, 4 to 8; about 1 grab in 3 gets home; no body brings it home more than a third more often than another; a bot that only hunts takedowns doesn't finish in the top 3.
+    - The bots have to learn the mode first: grab, carry, guard, hunt the carrier. Then a match with real people in FFP Test.
 - **Catching something in the air, for Steal the Homework and Paper Grab (read in the code, 2026-12-30):** the game already does it with the speed bolts (`FlightService`, `speed_pickups`). The server decides, ten times a second, and looks at the whole path flown since its last look, so a fast plane can't skip one.
   - **Lag:** the middle player's connection takes 74 ms, the worst tenth 181 ms or more. At 116 studs a second that is 9 and 21 studs. The bolts' catch zones are mostly 60 studs and more across, a plane is 8 long, so a near miss on the screen still counts. The same size here.
   - **Two at once:** the first the server sees gets it.
@@ -80,6 +94,8 @@ Alan likes modes that come and go by the day; his yes and no: [ruling](../decisi
 - **It works with one person online,** and gives the modes he wants later a place to live without becoming the game.
 - **How sure:** a bet. No published numbers were found for how many players daily modes bring back. It only reaches those who stay long enough to see the board, so the slow heal, the shared rooms and the Crash Course's way back come with it, not after it.
 - **The number to watch:** back the next day, 3.5% on December 27.
+
+- **Last Plane Flying, the waiting (Claude's idea, not agreed):** whoever is down is out until the round ends, and beginners go down first. So rounds are short, about 90 seconds, first to 3; and while you wait, your kid at the desk throws paper balls at the planes still flying. They nudge a plane and do no damage. After a minute everybody still flying gets an outline, so the last two can't hide.
 
 ## Ranks by skill (ideas, not agreed)
 **Why they go by level today** ([2026-11-30](../decisions/2026-11-30-ranks-by-level.md)): the idea did come from dogfight games' military ranks. By level was chosen because a skill rank drops when you lose, leaves the weakest at the bottom, and is hard to rate fairly against bots.
