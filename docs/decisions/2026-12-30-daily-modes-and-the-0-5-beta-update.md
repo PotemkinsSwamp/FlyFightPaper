@@ -18,7 +18,7 @@
   - **Health stays each plane's own** ("I just don't know about" making everyone equal). **The banner slows everybody:** a fast plane comes down to an average plane's speed or a little under, a heavy one goes slower than its own still. "So then it's like a real trade-off what you use."
   - **Good, once it is tested:** with bots "we think are close to players, how often they reach it", and "a good mix of the types of players you'd see in a game" ([the test](../plan/COME-BACK-TOMORROW-PLAN.md)).
   - His worry for this and other modes: catching something in the air, with lag, "how they would work in the code".
-- **Last Plane Flying** ([worked out](../plan/COME-BACK-TOMORROW-PLAN.md)):
+- **Last Plane Flying: settled** (Alan: "Yes, settled", with Claude's times and points; [worked out](../plan/COME-BACK-TOMORROW-PLAN.md)):
   - **The lights go out from the walls inward (yes)**, carefully, because planes are fast. Whoever flies carelessly crashes or ends up in the dark, "so only the people left would be people who are good". Three rounds ("I suppose so").
   - **The lit circle doesn't always end in the middle;** it moves around.
   - **Whoever is down goes into an invisible box above the circle, a small lobby** where they see each other, talk, watch the match below, and have a **snowball fight with paper balls against each other**. They don't touch the match. ("I'd rather have the people in a box interacting with each other rather than interacting with the match.") The box moves with the circle. Pilots neither see it nor can hit it. A way to watch a pilot from close up comes with it.

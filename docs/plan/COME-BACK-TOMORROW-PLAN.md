@@ -95,7 +95,7 @@ Alan likes modes that come and go by the day; his yes and no: [ruling](../decisi
 - **How sure:** a bet. No published numbers were found for how many players daily modes bring back. It only reaches those who stay long enough to see the board, so the slow heal, the shared rooms and the Crash Course's way back come with it, not after it.
 - **The number to watch:** back the next day, 3.5% on December 27.
 
-- **Last Plane Flying.** Agreed: the lights going out, the moving circle, the box above it, three rounds ([ruling](../decisions/2026-12-30-daily-modes-and-the-0-5-beta-update.md)). The numbers and the rest are Claude's, not agreed.
+- **Last Plane Flying.** Agreed: the lights going out, the moving circle, the box above it, three rounds, and the rest below (Alan: "Yes, settled"; [ruling](../decisions/2026-12-30-daily-modes-and-the-0-5-beta-update.md)). The numbers are to feel in play.
   - **90 seconds is too short** (Alan asked). In 193 free-for-alls of the normal rooms since version 2441, half the planes had been down once after 108 seconds, nine after 176, eleven after 259; in a third of the matches eleven never were. With one life it takes longer still, because fewer and fewer planes are left to meet.
   - **So the room gets smaller: lights out.** Shooters do this with a closing circle (Fortnite, PUBG). Here the classroom's lights go out from the walls inward, and in the dark you lose health.
 
@@ -126,6 +126,18 @@ Alan likes modes that come and go by the day; his yes and no: [ruling](../decisi
   - **To try early:** a floor that moves with people standing on it. It goes slowly (up to 26 studs a second) but they mustn't slide.
   - **From one round to the next, about 10 seconds:** the last plane left flies on in slow motion for a second, all the lights snap back on, its name in the middle. Its pilot drops into the box with the others, the points come up there, the room resets below, 3-2-1, and all launch from their desks together. The long winners' scene only after the third round.
   - **To settle in play:** how the dark looks on a phone (the edge must be easy to see). Whoever joins late starts in the box.
+
+- **The giant paper warship (Claude's first plan, not agreed; Alan's idea, [earlier notes](IDEAS.md)).** Everybody together against it, nobody can hurt each other. The model in shooters: the big ships of Star Wars Battlefront II (2005), shot apart from outside, then flown into.
+  1. **It arrives.** The match starts as usual. Then the school bell rings, a shadow passes over the town, and a folded paper ship, about 600 studs long, sails in through the classroom window.
+  2. **Its guns.** Staplers and rubber band catapults along both sides shoot at everybody. Each can be broken off. As long as they shoot, coming close is hard.
+  3. **It tears open.** With its guns gone the side rips, and there is a way in.
+  4. **Inside.** You fly through the ship to the big glue bottle that holds it together, and shoot it. The way has to be at least as wide as the air ducts (120 studs).
+  5. **Get out.** The bottle bursts, ten seconds to fly out, then the ship crumples into a ball and falls on the town.
+  - **If time runs out** (6 minutes) it sails away again and there is a smaller prize.
+  - **Taken down:** back up from your desk as always.
+  - **Prize:** everybody who helped gets something, whoever did the most damage gets a chest (Alan's, December). What exactly: open.
+  - **Its health goes by who is in the room.** Damage a minute in our records: a rookie bot 41, a newer player 62, a player with 10 matches or more 168, an ace bot 187. So a good room does about four times as much as today's usual one, and a fixed number would be too easy or never done. To aim for: about two fights in three won.
+  - **What is new:** the ship (Blender, hollow, with parts that break), its guns, bots that attack it and find the way in. A moving thing that planes can hit exists already, the monorail. The biggest piece of the update; pictures drawn over a real screenshot come first, for his yes.
 
 ## Ranks by skill (ideas, not agreed)
 **Why they go by level today** ([2026-11-30](../decisions/2026-11-30-ranks-by-level.md)): the idea did come from dogfight games' military ranks. By level was chosen because a skill rank drops when you lose, leaves the weakest at the bottom, and is hard to rate fairly against bots.
