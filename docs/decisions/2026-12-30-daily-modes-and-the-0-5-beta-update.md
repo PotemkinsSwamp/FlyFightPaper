@@ -18,6 +18,7 @@
   - **Health stays each plane's own** ("I just don't know about" making everyone equal). **The banner slows everybody:** a fast plane comes down to an average plane's speed or a little under, a heavy one goes slower than its own still. "So then it's like a real trade-off what you use."
   - **Good, once it is tested:** with bots "we think are close to players, how often they reach it", and "a good mix of the types of players you'd see in a game" ([the test](../plan/COME-BACK-TOMORROW-PLAN.md)).
   - His worry for this and other modes: catching something in the air, with lag, "how they would work in the code".
+  - **Win rule and points: "Yes, like that"** (the same day): most homework handed in after 6 minutes wins; the points only decide your own place and Paper; the carrier can shoot.
 - **Last Plane Flying: settled** (Alan: "Yes, settled", with Claude's times and points; [worked out](../plan/COME-BACK-TOMORROW-PLAN.md)):
   - **The lights go out from the walls inward (yes)**, carefully, because planes are fast. Whoever flies carelessly crashes or ends up in the dark, "so only the people left would be people who are good". Three rounds ("I suppose so").
   - **The lit circle doesn't always end in the middle;** it moves around.

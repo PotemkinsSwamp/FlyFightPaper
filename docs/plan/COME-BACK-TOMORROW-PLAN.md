@@ -29,7 +29,7 @@ It says "your prize is waiting". It never says the game will be any different to
 | I'm in the middle of something | the next gun | the next unlock, which few see |
 
 ## The Class Schedule: a special mode each day
-Alan likes modes that come and go by the day; his yes and no: [ruling](../decisions/2026-12-30-daily-modes-and-the-0-5-beta-update.md). A timetable on the classroom's chalkboard. Everything but Wednesday is agreed; each is a mode shooters already have:
+Alan likes modes that come and go by the day; his yes and no: [ruling](../decisions/2026-12-30-daily-modes-and-the-0-5-beta-update.md). A timetable on the classroom's chalkboard. All seven are agreed (Wednesday once its test is good); each is a mode shooters already have:
 
 | Day | Mode | What happens | In shooters | New for us |
 |---|---|---|---|---|
@@ -74,8 +74,8 @@ Alan likes modes that come and go by the day; his yes and no: [ruling](../decisi
     The heavy plane has 73% more health than the standard one and is in the air half as long again, so it comes out only a little ahead. The slim one is the weakest carrier, but gets to the homework first. Bodies only; guns and other parts not counted. To feel in play.
   - **Shots from far away aren't rare** (Claude said so from beginners' numbers and was wrong): players with 5 matches or more get 26 to 29% of their takedowns from over 200 studs, 9% from over 300. What helps the carrier: flying low between the buildings, guards, and that the homework stays where they fell.
   - **"Nobody would get one around":** a fallen carrier doesn't lose the way already flown. The homework lies there, a teammate takes it on, an enemy turns it round. Untouched for 15 seconds it goes back to the middle.
-  - **How you win (Claude's, not agreed): the team that handed in more homework after 6 minutes.** Level at the bell: the next one handed in wins, for 2 minutes at most, then the team with more points. The points below only decide your own place and Paper.
-  - **Points (Claude's numbers on Alan's rules, not agreed):**
+  - **How you win (settled, Alan: "Yes, like that"): the team that handed in more homework after 6 minutes.** Level at the bell: the next one handed in wins, for 2 minutes at most, then the team with more points. The points below only decide your own place and Paper.
+  - **Points (settled the same day; Claude's numbers on Alan's rules, to check in the test):**
 
     | For | Points |
     |---|---|
@@ -88,7 +88,8 @@ Alan likes modes that come and go by the day; his yes and no: [ruling](../decisi
 
     Carrying and guarding pay only while the homework gets closer to the desk than it has been, or two friends would fly circles with it. The BODYGUARD bonus already knows who saved whom.
   - **The outline is gold** (Alan's yes): red is already a team's colour and Most Wanted's.
-  - **To settle:** whether the carrier can shoot (Claude: yes); enemies waiting at the desk; no way through the ducts with it.
+  - **The carrier can shoot** (yes, the same day).
+  - **To settle:** enemies waiting at the desk; no way through the ducts with it.
   - **The test before it goes out (Alan: bots close to players, a good mix).** How our bots compare with people in the normal rooms since version 2441:
 
     | | Takedowns a minute | Crashes a minute |

@@ -27,7 +27,16 @@ Alan, 2026-12-29: it stays a course of its own; its end puts them at once into a
 - **How small:** our room is 2,800 by 2,200 studs. A standard plane flies 116 studs a second, so crossing it takes 24 seconds; half of all takedowns happen within 105 studs. About 650 studs across (under 6 seconds) would bring two planes together about 3 seconds after the start.
 - **The place (Alan, the same evening): the same classroom town, condensed:** 2 desks, the same buildings and assets with a lot taken out, still the monorail, still a fight between the buildings, a lower ceiling. Less to draw, so it should run better on slow phones (not measured).
 - **Half of it exists:** Challenge on the scoreboard and the fold cam counts the folds between two pilots until the match ends, and works with bots.
-- **What would make it a duel:** first to 3, nobody else can hurt the two, "you 2, them 1" on the screen, and a Rematch button.
+- **How a duel plays (Claude's, 2026-12-30, not agreed):**
+  - **First to win 3 rounds wins** (first to three and the rematch are Alan's). A round is won when the other goes down, a crash too. Both start each round at their desks with full health, on [maps that hide the other's desk](../world/small-maps.md); sides change every round.
+  - **No healing inside a round,** or the one ahead hides and waits.
+  - **A round can't drag on:** nobody hit for 12 seconds, both glow through the walls (Alan's idea). At 90 seconds the one with more health left, in percent, wins the round.
+  - **Between rounds, 8 seconds at your desk:** change your plane if you like. "You 2, them 1" stays on the screen.
+  - **At the end: Rematch or Back to the match.** Leaving in the middle is a loss.
+  - **Finding somebody, with only a few people online:** a Duel button puts you on the list and you **keep playing your normal match**; when a second person presses it, both get a card with a yes and a no. Or challenge somebody in your room straight from the scoreboard. No bots as opponents: a win should mean a real person. First only people in the same server, because the small map stands beside the match and nobody has to change servers.
+  - **Prize:** your skill rank moves, and a little Paper. The same opponent counts at most 3 times a day, or two friends would trade wins.
+  - **2 against 2:** the same rules on River Run and The Gates; whoever is down watches until the round ends.
+  - In RIVALS a duel is first to five rounds, from 1 against 1 up to 5 against 5 ([guide](https://www.rivals.wiki/wiki/modes/), not an official page).
 
 ## 4. Turned down: your plane keeps fighting while you're gone
 Alan, 2026-12-29: "There's no other shooter game that's like that. ... We're not a tycoon game" ([ruling, and his own version of it](../decisions/2026-12-29-no-planes-fighting-while-away.md)). Don't bring it back.
