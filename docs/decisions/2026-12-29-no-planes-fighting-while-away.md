@@ -15,7 +15,9 @@
   - **Finding each other (his idea, nothing built):** when two pilots fly past each other without fighting for a certain time, a glow through the walls shows them where the other is. *Claude's proposal, not agreed:* nobody hit for 12 seconds, then both see the other's outline through walls for 3 seconds, and again after 8 more; a hit ends it and starts the 12 seconds over.
   - **How a duel plays: settled (Alan, 2026-12-30: "Yes, settled"),** the adapting bot, 50 and 30 Paper a minute and the one rank included ([the rules](../plan/REAL-OPPONENTS-PLAN.md)), with his changes:
     - Nobody there: **the option to play a bot,** said to be of a level like yours, as close to it as possible: "kind of a challenge, but should be winnable". Its weapons can change during the duel, "adapting to whatever you have".
-    - **At least 10 seconds between rounds.**
+    - **15 seconds between rounds** (first "at least 10"; 2026-12-30), and a Ready button: both ready, and it goes on.
+    - **Every round launches by itself:** "You shouldn't even have a choice." So nobody hides in the hangar, and somebody who is away simply loses.
+    - **The bot's card says it matches your level,** not that it learns how you fly.
     - **Pay: rank, and Paper "just slightly under what a normal match would pay"** for the same time and points. "We got to make it worth it."
     - It needs screens of its own.
     - **The same day, more:** a real player is looked for first; after 30 to 45 seconds you choose: keep waiting, play a bot, or leave for a normal match. The bot is announced as one that matches you and adapts to how you play, and it does so **finely, while you fly**, not from duel to duel. It should end up a little weaker than the player, who had to struggle and still won, more so for somebody who is likely to leave. "The exciting part is winning against something."

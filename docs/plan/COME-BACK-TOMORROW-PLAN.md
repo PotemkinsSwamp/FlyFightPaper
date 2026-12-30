@@ -39,7 +39,7 @@ Alan likes modes that come and go by the day; his yes and no: [ruling](../decisi
 | Thursday | **Gun Game with planes** (yes) | Every takedown folds you into the next plane with other weapons; the last one has none and must ram | Gun Game, Arms Race | the row of planes, the change in flight |
 | Friday | **Last Plane Flying** (yes) | One life a round, short rounds | Elimination, RIVALS | rounds; watching after you go down |
 | Saturday | **Cardboard blimp** (yes, being worked out) | A giant armored blimp over the town; everybody for themselves, most damage wins | boss events | the blimp, its guns, bots that attack it: the biggest piece |
-| Sunday | **Players' pick** (yes) | The mode that won Saturday's vote | map votes | a vote counted over all rooms |
+| Sunday | **Players' pick** (yes) | Every room votes for its next match, with modes on the vote cards instead of maps (*Claude's simpler version, 2026-12-30; before that one vote on Saturday over all rooms*) | map votes | nothing but the cards |
 
 - **Paper Grab, how it plays (settled, "Yes, that works"; the times and looks are Claude's; [the yes](../decisions/2026-12-30-daily-modes-and-the-0-5-beta-update.md)).** Two teams, 6 minutes. **One ball grabbed is one point for your team, at once and for good; when the time is up, the team with more points wins.** Nothing is brought anywhere, and no number of balls ends the match early (30 were too few for Alan, 75 too confusing). Where it comes from: Call of Duty's [Kill Confirmed](https://www.callofduty.com/guides/blackops6/modes/call-of-duty-guides-black-ops-6-multiplayer-mode-guide-kill-confirmed).
   - **The ball.** Whoever is taken down crumples as always, but the ball stays in the air where it happened. An enemy who flies through it scores for their team; a teammate who does saves it and nobody scores. Untouched for 15 seconds it drops to the floor. Somebody who crashes alone leaves none.
@@ -48,6 +48,7 @@ Alan likes modes that come and go by the day; his yes and no: [ruling](../decisi
   - **How many balls:** played through on 64 real team matches (85 of 100 balls caught, always by the attacker; a rough sum): the winning team gets 27 in the middle and 60 in the best tenth, without the string 15 and 29. A plane with three or more behind it bursts about four times a match.
   - **Not too many at once:** 27 takedowns in 6 minutes in the middle, both teams together, one every 13 seconds, so mostly one ball in the air, and up to six for a moment when a full string bursts. They scatter over about 150 studs, so one plane can't take them all in one pass.
   - **Easy to catch:** a plane needs 105 studs to turn, so 30 studs from the middle of the ball is close enough. Your own screen decides whether you caught it and the server checks, as with ramming; that is the answer to Alan's worry about lag. A ball inside a street or at a wall moves up to the nearest open air.
+  - **The ball is the one a folded plane leaves today (Alan, 2026-12-30),** in the plane's own colour, small, only that it stays; a little ghostly, and planes fly through it. Nothing new is modelled.
   - **How it looks:** your enemy's ball has a red ring and an arrow, your teammate's a blue ring and a plus, so nobody has to go by colour alone. From close by only, so the screen stays calm.
   - **Points:** takedown 50, grabbing 100, saving 75.
   - **Bots:** the nearest one of each team goes for the ball, the others go on fighting.
@@ -103,7 +104,7 @@ Alan likes modes that come and go by the day; his yes and no: [ruling](../decisi
     **They fight like people, but hardly ever crash.** A 12 to 18 second way home would end in a wall for about 1 person in 5, at the same rate, and for almost no bot. So for the test the bots crash as often as people do, or it says the mode works when it doesn't.
     - *Two mixes of 12 (Claude's):* today's players (4 rookies, 5 regulars, 3 veterans) and good players (2 regulars, 6 veterans, 4 aces). Light, standard and heavy planes spread evenly. About 20 matches each.
     - *What is counted, and what would be good (Claude's guesses):* hand-ins a match, 4 to 8; about 1 grab in 3 gets home; no body brings it home more than a third more often than another; a bot that only hunts takedowns doesn't finish in the top 3.
-    - The bots have to learn the mode first: grab, carry, guard, hunt the carrier. Then a match with real people in FFP Test.
+    - The bots need new rules for the mode, written like the ones they have: grab, carry, guard, hunt the carrier. Then a match with real people in FFP Test.
 - **Catching something in the air, for Steal the Homework and Paper Grab (read in the code, 2026-12-30):** the game already does it with the speed bolts (`FlightService`, `speed_pickups`). The server decides, ten times a second, and looks at the whole path flown since its last look, so a fast plane can't skip one.
   - **Lag:** the middle player's connection takes 74 ms, the worst tenth 181 ms or more. At 116 studs a second that is 9 and 21 studs. The bolts' catch zones are mostly 60 studs and more across, a plane is 8 long, so a near miss on the screen still counts. The same size here.
   - **Two at once:** the first the server sees gets it.
@@ -143,9 +144,8 @@ Alan likes modes that come and go by the day; his yes and no: [ruling](../decisi
   - **Where the light goes is shown early:** a chalk circle on the floor and an arrow for whoever is outside, a few seconds before it moves. The end is somewhere else each round, never where a building fills it.
   - **The box is a real place, above everything a plane can reach.** People have to see each other in it, so it can't exist on one screen only, as Claude had first. The classroom's ceiling is at 620 studs, the air ducts above it end at 768; the box floats above those. So no plane can hit it, and the ceiling hides it from them. Whoever is in it doesn't get the ceiling and the ducts drawn, and looks down through a glass floor.
   - **From up there a plane is tiny,** about 10 pixels on a PC screen. So every plane still flying gets its outline and name, and a **Watch** button shows a pilot from close behind, one after the other; one more press and you are back in the box.
-  - **In the box you walk around as your own character** (the first time in the game: walking, jumping and a phone's stick for it are new). Paper balls to throw at each other; a hit pushes and leaves a crumpled ball, nobody gets hurt, no points.
+  - **In the box you stand and walk as your own character** (the first time in the game: walking and a phone's stick for it are new). **Nothing is thrown (Alan, 2026-12-30);** you watch through the glass floor or press Watch. The pilots can't see the box.
   - **Talking:** the people in the box hear each other; the pilots don't hear them, so nobody can tell a friend where the last enemy is.
-  - **Bots go into the box too and throw.** Today about one real person flies in a room, so without them it would mostly be empty.
   - **To try early:** a floor that moves with people standing on it. It goes slowly (up to 26 studs a second) but they mustn't slide.
   - **From one round to the next, about 10 seconds:** the last plane left flies on in slow motion for a second, all the lights snap back on, its name in the middle. Its pilot drops into the box with the others, the points come up there, the room resets below, 3-2-1, and all launch from their desks together. The long winners' scene only after the third round.
   - **To settle in play:** how the dark looks on a phone (the edge must be easy to see). Whoever joins late starts in the box.
@@ -179,7 +179,7 @@ Alan likes modes that come and go by the day; his yes and no: [ruling](../decisi
   - **The crayon needed a partner that contrasts with it** (Alan). On planes of real players that carry a crayon beside pellets, the pellets did 89% of the damage (50 planes). One crayon and one tack shooter do about the same, 20 and 18 a second. The other mixes stay as they were: a version with one kind of weapon on eleven planes was refused, "they all become the same". Paperclip and popper, which Alan likes, went to the Fortress, because it waits for others anyway.
   - **The golden plane needs no rule of its own before the bell.** Today a ram takes down the plane with less health ([ramming](../systems/damage-and-deaths.md)), and with 219 it has more than any of the others but the Fortress. So everybody shoots it to bring it under their own health, and it has to strike before that. The toughest parts would make it 270, but only 66 fast with the boost, and it would never catch anybody; with speed parts it does 131 for 5 seconds, against 102 to 120 for the usual planes.
   - **Whoever is rammed goes back one plane,** as with the knife in the games above (Claude's reading of Alan's "a ramming does make you go down", to confirm). About 8 in 100 takedowns are rams today, some by accident. Taken down any other way you keep your step.
-  - **On the screen:** the row of planes, yours lit, and how far the leader is. Whoever is gold is shown to everybody.
+  - **On the screen (Alan, 2026-12-30): only the top score with its name, and yours.** The score is the number of the plane you are on, so it says that too. No row of planes, no "next plane". Whoever is gold is shown to everybody.
   - **To test with bots first:** how long each step holds people up. The slow ones (3, 6, 13) may be too hard to get a takedown with. Bots have to learn the Paperclip, the Eraser and the Pencil; today none carries them.
 - **The cardboard blimp** ([Alan's rulings](../decisions/2026-12-30-daily-modes-and-the-0-5-beta-update.md); the course of the fight "sounds good", the numbers are Claude's). About 400 studs long and 120 thick, 50 planes in a row, flying slowly over the town: its middle at about 450 studs, never under 340. The groups of towers end at about 270, the ceiling is at 620; its way goes round the hanging planets.
 
@@ -250,7 +250,7 @@ Alan likes modes that come and go by the day; his yes and no: [ruling](../decisi
 
 ## The 0.5 beta update (next week, Alan)
 **Before it, as soon as each is tested (Alan: "ASAP"):** slow heal, shared beginner rooms, the Crash Course's way back. The Crash Course moves into the small Fan Circle map for it (Alan, 2026-12-30).
-**In it (Alan: "everything should be put in"):** all seven days of the Class Schedule with Saturday's vote, duels and their small map, ranks by skill. With it comes a new page video (Alan, 2026-12-30).
+**In it (Alan: "everything should be put in"):** all seven days of the Class Schedule, duels and their small map, ranks by skill. With it comes a new page video (Alan, 2026-12-30).
 **All of it in one week? Not reliably (Claude, 2026-12-30).** Alan's order puts the five steps for [slow phones](SLOW-PHONES-PLAN.md) first, then the three fixes; only then come duels, six modes, the ranks and the bots behind them, each with a frame check and Alan's look. Homework needs bots that learn it and its own test, the blimp a new model.
 
 **The start: Monday, January 4** (Alan, 2026-12-30: "we can start it Monday the 4th and just have them released day by day"; before that January 9). Each mode comes out on its own day. **Duels go out before it.** He wants everything finished by Sunday, January 3. The screens: [pictures of all of them](BETA-05-SCREENS.md).
@@ -264,15 +264,26 @@ Alan likes modes that come and go by the day; his yes and no: [ruling](../decisi
 | Wed 6 | Gold Rush ready | Steal the Homework |
 | Thu 7 | Last Plane Flying ready | Gold Rush |
 | Fri 8 | the blimp ready | Last Plane Flying |
-| Sat 9 | | the blimp, and the vote |
+| Sat 9 | | the blimp |
 | Sun 10 | | Players' pick |
 
-- **All of it by the 3rd is not likely (Claude):** four days for duels with a new kind of bot, six modes and the ranks. The table's middle column is the latest day for each instead. Duels and Paper Grab come first; Homework (bots have to learn it) and the blimp (a new model) are the most likely to be late.
+- **All of it by the 3rd is not likely (Claude):** four days for duels with a new kind of bot, six modes and the ranks. The table's middle column is the latest day for each instead. Duels and Paper Grab come first; Homework (new rules for the bots, and its test) and the blimp (a new model) are the most likely to be late.
 - A mode that isn't ready changes places with one that is, or an earlier one plays again. The Class Schedule in the game shows only what is really coming.
 - It only fits if the [slow phones plan](SLOW-PHONES-PLAN.md) waits (*asked, not answered*).
 - Ranks by skill come when the bots match the players, during that week or after; the event page doesn't promise them.
 
 **A gift until the 4th** (Alan: "we should give something until the 4th", but not double Paper, "that's a lot"). *Claude's proposal, not agreed:* **2x XP for everybody until the update starts.** Levels and unlocks come sooner and no Paper is given away. A bought or won 2x XP boost must not run out for nothing meanwhile: it adds on top, or its clock stands still. The other way: a 2x XP boost of 30 minutes to keep, one each day until the 4th, for joining.
+
+### Pick the next mode for Robux (Alan)
+His idea, 2026-12-30: whoever pays Robux chooses the mode of the next match, any mode on any day, "first come, first serve". *How it could work (Claude's, not agreed):*
+- **Where:** on the Class Schedule. Today's mode is free, the others have a price. In the hangar everybody sees ["Next: Gold Rush, picked by Mia"](../../.planning/beta-05/07-mode-picked.jpg) instead of the vote.
+- **First come, first served:** a second pick waits for the match after. Before paying you see what is already waiting, so nobody pays for "next" and gets "third".
+- **Nothing paid is lost:** if you leave or the server closes before your match starts, the pick stays yours, like a kept boost.
+- **Only modes that have had their first day.** In the first week Tuesday's page can sell Monday's mode, not Friday's: each first day stays a reason to come back.
+- **Not in beginner rooms,** and not for duels. It gives no advantage in the fight, only the choice.
+- **"Today only" goes from the menu,** it wouldn't be true any more; the card says TODAY.
+- **The price: 49 Robux to begin with, an opinion.** No game was found that says what it asks for this (eleven game wikis refused to be read). The most common prices of such one-time products on Roblox are [99, 49 and 199](https://rolearn.dev/guidance/roblox-gamepass-pricing-strategy-guide/) (one site's count of 180,604).
+- **What to count:** picks sold, and how many others leave the room when a picked mode starts, against a voted one.
 
 **The event page.** What Roblox says ([events](https://create.roblox.com/docs/production/promotion/experience-events), [in the game](https://create.roblox.com/docs/reference/engine/classes/SocialService)), read 2026-12-30:
 - It has a title, a subtitle, a description, a picture, a start and an end; players press Notify Me and get a message when it starts. It shows on the game's page, and on the group's if a group admin makes it.
