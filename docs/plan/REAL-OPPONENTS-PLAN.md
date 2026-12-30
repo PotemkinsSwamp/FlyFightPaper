@@ -53,7 +53,7 @@ First matches ever, beginner rooms, versions 2515 and 2516 (843 players). This c
 | What ended a run of 3 or more | 56% a crash, 22% shot |
 
 - **So surviving means not crashing.** Bots are hardly a danger to them. A streak lost to a wall annoys, one lost to a plane makes you want revenge.
-- **The help near walls ([roadmap row 25](BETA-ROADMAP.md)) is already in these numbers:** it is live since 2515. In first matches, crashes a minute of flying went from 0.72 (all players since 2441) or 0.87 (without the paid campaigns' hours) to 0.58. Other things changed in the same version, so not all of it is the help. 71% of the crashes happen with no bot credited, 7% within 15 seconds of takeoff. **Why they still crash is not known;** it comes before streaks.
+- **The help near walls ([roadmap row 25](BETA-ROADMAP.md)) is already in these numbers:** it is live since 2515. In first matches, crashes a minute of flying went from 0.72 (all players since 2441) or 0.87 (without the paid campaigns' hours) to 0.58. Other things changed in the same version, so not all of it is the help. 71% of the crashes happen with no bot credited, 7% within 15 seconds of takeoff. **Why they still crash:** [about three wall hits add up, because health never comes back](../playtests/2026-12-29-how-beginners-crash.md).
 - **Turned down:** one Guided Eraser or Pencil shot as the prize. Alan wants real kill streaks: support, defense or attack, classroom themed.
 
 *Alan's list ([ruling](../decisions/2026-12-29-no-planes-fighting-while-away.md)); on the [backlog](RELEASE-BACKLOG.md) as J4e, not first. Each is a real classroom thing that does what it looks like:*

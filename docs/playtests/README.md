@@ -3,6 +3,7 @@
 One note per time Alan played the game, newest first: what he said, and what changed because of it. Alan's word is
 final on these.
 
+- [2026-12-29 How beginners crash when it is so hard to crash](2026-12-29-how-beginners-crash.md): about three wall hits add up, because health never comes back
 - [2026-12-29 "It's fun, but ...": winning or losing makes no difference to playing again, nothing waits for tomorrow, and the Crash Course after the second match loses people](2026-12-29-fun-but-nothing-to-come-back-for.md)
 - [2026-12-29 The feedback button and the new ad's first evening: nobody has used the button; since the jump in new players, half of them play a second match](2026-12-29-feedback-button-and-new-ad.md)
 - [2026-12-28 Frame rates and staying since version 2515: slower devices run clearly faster, more play a second match, hardly anyone comes back the next day](2026-12-28-frames-and-staying.md)
