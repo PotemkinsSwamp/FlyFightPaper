@@ -35,13 +35,18 @@ Alan likes modes that come and go by the day; his yes and no: [ruling](../decisi
 |---|---|---|---|---|
 | Monday | **Paper Grab** (yes) | A plane that goes down leaves its crumpled ball in the air; the takedown only counts for whoever grabs it. Teammates can grab it back | Kill Confirmed (Call of Duty) | the ball stays; bots fly to it |
 | Tuesday | **Ink Spill** (yes) | One plane drips with ink. Whoever it takes down turns inky too. The last clean plane wins | Infected (Call of Duty, Halo) | ink on planes; changing sides |
-| Wednesday | **Steal the Homework** (open) | One A+ paper on top of the bell tower. Grab it and fly it to your own desk: a point for your team | Neutral flag (Halo) | the paper and its carrier; bots that carry it home |
+| Wednesday | **Steal the Homework** (open) | One A+ paper somewhere in the town. Grab it and hand it in at the teacher's tray across the room: a point for your team | Uplink (Call of Duty) | the paper, the tray and the carrier; bots that carry |
 | Thursday | **Gun Game** (yes) | Every takedown gives the next weapon | Gun Game | the row of weapons |
 | Friday | **Last Plane Flying** (yes) | One life a round, short rounds | Elimination, RIVALS | rounds; watching after you go down |
 | Saturday | **Giant paper warship** (yes) | Everybody together against it | boss events | a new model and its guns: the biggest piece |
 | Sunday | **Players' pick** (yes) | The mode that won Saturday's vote | map votes | a vote counted over all rooms |
 
-- **Why one homework and not two flags (Claude, not agreed):** teams are only evened out by number, so teammates sit at desks all round the room and no side of it belongs to a team. With one paper in the middle, home is your own desk, wherever you sit. Whoever carries it is slower and everybody sees them; taken down, they drop it, and after about 15 seconds it goes back up. It also teaches landing, which 26% of new players have done, and bots already know the way home.
+- **Steal the Homework, how it could be fair (Claude's, not agreed; Alan's three worries):**
+  - **Desks aren't equally far:** a middle desk is about 880 studs from the bell tower, a corner desk about 1,410, and teammates sit all round the room. So nobody flies it to a desk. **Both teams hand it in at the same place, the teacher's tray,** and after each point the paper and the tray turn up somewhere else, at least 900 studs apart. The six places of Airspace Control are already there (five pairs of them are far enough), and bots know how to fly to them.
+  - **Fast planes:** whoever carries it flies 80 studs a second, whatever the plane, no Boost. A standard plane does 116. So a run takes 11 to 17 seconds.
+  - **Shot down at once:** the homework is wrapped round your plane and takes the hits first, tearing off piece by piece, about as much as a whole plane's health. Only then are you hit yourself. From far away is rare: three of four takedowns happen within 172 studs.
+  - **You go down:** it drops where you were. A teammate can grab it and fly on with a fresh wrap; an enemy can take it. Nobody for 15 seconds: it goes back to where it started.
+  - **To settle:** whether the carrier can shoot (Claude: yes); what a point, a hand-in and guarding the carrier pay; feel in play whether the wrap is too strong.
 - **In the same room, one match in three.** A list to choose from would split the few people there are. The other matches stay normal, so the game keeps its flow of choosing and buying weapons ([why that matters to him](../decisions/2026-12-29-no-planes-fighting-while-away.md)).
 - **A new player's first two matches are normal.**
 - **The board shows tomorrow's too,** as a picture: the last thing seen in the break is what they would miss.
@@ -55,7 +60,7 @@ Alan likes modes that come and go by the day; his yes and no: [ruling](../decisi
 
 - **Level stays for unlocks, the badge goes by skill.** Two numbers, two jobs.
 - **The beginner matches are the test for your first rank (Alan: yes, but very strict).** "2 of 3 to your rank", and leaving the beginner rooms is the moment the badge is folded and shown. So it gives the first visit something to finish.
-- **How strict (Claude's numbers, not agreed): beginner matches can give only the three lowest ranks of the ten.** What beginners really do in one, 888 of their first five matches since version 2515, counted for 3 minutes of flying:
+- **How strict (Alan, 2026-12-30): beginner matches can give only the four lowest ranks of the ten.** What beginners really do in one, 888 of their first five matches since version 2515, counted for 3 minutes of flying:
 
   | | Takedowns |
   |---|---|
@@ -64,7 +69,17 @@ Alan likes modes that come and go by the day; his yes and no: [ruling](../decisi
   | Better than 99 in 100 | 15 |
   | 30 or more | nobody |
 
-  So by the average of the beginner matches: under 4 takedowns Creased, 4 to 9 Folded, 10 or more Dart (about 1 in 12). Alan's 30 to 40 is Dart too. Every rank above is won in the normal matches, against stronger bots and people; the first ones there count for more, so a strong player climbs quickly. The top rank, Phoenix, only by beating real people.
+  By the average takedowns a match over all your beginner matches:
+
+  | Average | First rank |
+  |---|---|
+  | under 4 | Creased |
+  | 4 to 9 | Folded |
+  | 10 to 20 (about 1 match in 12 has 10 or more) | Dart |
+  | more than 20 (1 match in 888) | Glider |
+
+  There are 3 beginner matches, or up to 5 for whoever has fewer than 15 takedowns by then (`BeginnerRules.graduated`). The hits of a beginner count four times until 5 takedowns and double until 15, so the numbers look better than the player is; that is why the line is high.
+  Every rank above is won in the normal matches, against stronger bots and people; the first ones there count for more, so a strong player climbs quickly. *Not agreed yet:* the top rank, Phoenix, only by beating real people.
 - **A rank once reached stays for the season;** only the bar inside it goes up and down. A bad day costs a little, never the badge. A new season starts everybody a bit lower.
 - **Top half of the match goes up, bottom half down a little,** by your own place, as with the tally marks.
 - **The hole in it:** with few people online it is mostly a rank against bots. They get stronger as you do, so it still says something, but it isn't "I beat people".

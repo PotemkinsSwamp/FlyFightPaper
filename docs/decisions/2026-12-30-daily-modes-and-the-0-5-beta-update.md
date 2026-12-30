@@ -9,8 +9,8 @@
 - **Ranks come off the level and go by skill** ([what was decided before](2026-11-30-ranks-by-level.md), [ideas](../plan/COME-BACK-TOMORROW-PLAN.md#ranks-by-skill-ideas-not-agreed)).
 - **The backlog's order waits** until this is talked through (Alan, the same day).
 - **The days (the same day):** Paper Grab "works", Ink Spill "that's good", Sunday's Players' Pick yes, but the vote runs on Saturday, so Sunday starts with the winner.
-- **Steal the Homework** is open: "we'd have to figure out how to make that work, considering like where the flags would be and where people spawn."
-- **Beginner matches decide your first rank: "a good idea", but very strict:** "the beginner matches are so easy that everyone might come out being a Phoenix ... it's going to have to be really critical. Because it's against bots." The profile page can show your highest rank.
+- **Steal the Homework: one homework, not two flags,** but not flown to your own desk: one desk is right by the bell tower, another in the corner, so a fast plane has it "really easy". It has to slow you down and "bring everyone to the same level"; a teammate can pick it up when you go down; and something has to stop the carrier "from just being annihilated super fast". "I can see how it can work if we do it right." ([Claude's answer to that](../plan/COME-BACK-TOMORROW-PLAN.md), open)
+- **Beginner matches decide your first rank: "a good idea", but very strict:** "the beginner matches are so easy that everyone might come out being a Phoenix ... it's going to have to be really critical. Because it's against bots." The profile page can show your highest rank. **Four ranks can come out of them,** by the average takedowns a match: under 4 Creased, 4 to 9 Folded, 10 to 20 Dart, more than 20 Glider (Alan raised Claude's three to four: in 3 minutes it is "genuinely impressive").
 - **The fixes don't wait:** slow heal, shared beginner rooms and the Crash Course's way back go in "ASAP".
 - **Everything new goes into the 0.5 update** ("I think everything should be put in"), against Claude's advice to start with three modes.
 
