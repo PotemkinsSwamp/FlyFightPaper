@@ -27,31 +27,23 @@ Alan's worry: with other people in the room "we don't really have much control",
 - To solve: two arriving at the same moment, and it can only be tried live, not in Studio.
 
 ## 3. Duels
-- **No waiting line and no room of their own:** a queue needs a crowd. A duel happens inside the match you are in.
+**Alan, 2026-12-29: liked, on a smaller map of its own, and not the Challenge we have** ([ruling](../decisions/2026-12-29-no-planes-fighting-while-away.md)). This replaces Claude's "inside the match you are in".
+- **How small:** our room is 2,800 by 2,200 studs. A standard plane flies 116 studs a second, so crossing it takes 24 seconds; half of all takedowns happen within 105 studs. About 650 studs across (under 6 seconds) would bring two planes together about 3 seconds after the start.
+- **Claude's idea for the place, not agreed: the school's supply closet.** At our desks' size (43 studs to the foot) 650 studs is a real 15-foot closet, with shelves to weave through. Far less to draw than the town, so it should run better on slow phones (not measured).
+- **Claude's idea for new players, not agreed: start there.** The lesson in the closet, alone, so there is full control and the eraser can be shown; then a first duel to three against another beginner, or a bot when nobody is there; then the door opens onto the giant classroom.
 - **Half of it exists:** Challenge on the scoreboard and the fold cam counts the folds between two pilots until the match ends, and works with bots.
 - **What would make it a duel:** first to 3, nobody else can hurt the two, "you 2, them 1" on the screen, and a Rematch button.
 
-## 4. The answer to the empty room: your plane keeps fighting while you're gone
-**The idea (Claude's):** empty seats are filled by real players' own planes, flown by the computer: their build, their skin, their name on it.
-1. You leave. Your plane stays in the game and fights in other people's matches.
-2. Somebody beats it, or it beats them.
-3. You come back: "While you were gone your plane fought 14 times and won 6. Here's your Paper." And: "Jake beat your plane."
-4. One button: **Get him back.** You duel Jake if he is on, else Jake's plane.
-
-**Why this one first:** it works with one person online, gives a win and a loss somebody's name, gives a reason to look in tomorrow, and makes building a better plane matter while you sleep.
-**It fits earlier rulings:** nothing is stolen or lost ([2026-12-01](../decisions/2026-12-01-aim-for-the-charts-loop.md)).
-**It touches one:** bots are a fixed cast of made-up pilots without a tag ([cast](../decisions/2026-11-24-bots-are-a-fixed-cast.md), [no tag](../decisions/2026-12-09-no-bot-tag-voice-chat-on.md)). These would say what they are, "Jake's plane", never that Jake is there: the vision rules out invented people.
-**What exists:** the bots, who can wear any body and wings; each player's saved planes and looks. **What's missing:** a shared list of players' planes, the results sent back, skins and trails on chosen bots, and a swap for the three guns bots may not carry (Paperclip, Eraser, Pencil).
-**How sure:** a bet. Racing games do it (Forza's Drivatars; [Real Racing 3](https://www.pocketgamer.com/real-racing-3/real-racing-3s-asynchronous-multiplayer-turns-ghosts-into-ai-competitors), which also tells you when somebody beat you); no dogfight game was found doing it. In 9 lab studies people had clearly more from an opponent they believed human than from a computer ([2026](https://arxiv.org/abs/2607.24749)); whether "a real person's plane, flown by the computer" counts as human is unknown.
-**Before building:** Roblox's rules on showing the name of somebody who isn't there; a cap on what a plane earns while away.
+## 4. Turned down: your plane keeps fighting while you're gone
+Alan, 2026-12-29: "There's no other shooter game that's like that. ... We're not a tycoon game" ([ruling, and his own version of it](../decisions/2026-12-29-no-planes-fighting-while-away.md)). Don't bring it back.
 
 ## 5. More ideas
 - **Dare a friend:** after a win, one button sends a friend an invite, and they land in a duel with you or your plane. Roblox's [invite prompt](https://create.roblox.com/docs/production/promotion/invite-prompts) can carry up to 200 letters, enough for whose plane it is; developers report it sometimes gets lost. It brings new people for free.
 - **Recess, one fixed hour a day:** double Paper and everybody in one room. Six people spread over a day are nobody; six in one hour are a match.
-- **Class against class:** every player is on the red or the blue class for the week. Every takedown counts for it, also alone at 3 a.m., and Saturday the winners get a prize.
+- **Class against class** (on the update backlog since 2026-12-29, as clans): every player is on the red or the blue class for the week. Every takedown counts for it, also alone at 3 a.m., and Saturday the winners get a prize.
 
 ## The order Claude would take
-Beginner rooms, then the planes that keep fighting (4), then the duel with its rematch (3) and the dare. The lesson (1) goes beside them.
+Open again: Alan wants to talk it through before anything is planned (2026-12-29).
 **The numbers to watch:** how many who finish a match fly again, and how many come back the next day.
 
 Back to [HOME](../HOME.md)

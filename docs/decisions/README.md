@@ -6,6 +6,7 @@ affects. If a decision is reversed, add a new note and mark the old one "Replace
 Claude's own smaller calls waiting for Alan's review live in [STATE](../../state/STATE.md) under
 "Decisions to review". Back to [HOME](../HOME.md).
 
+- [2026-12-29 No planes fighting while you're gone; duels get a small map of their own; clans on the update backlog](2026-12-29-no-planes-fighting-while-away.md)
 - [2026-12-29 Beginner rooms are open to other beginners, and they fight each other (agreed, not built)](2026-12-29-beginners-face-each-other.md)
 - [2026-12-29 The first desk asks half of the new players: "Play now, learn later" or "Quick lesson now" (built, not published)](2026-12-29-the-first-desk-asks-lesson-or-play.md)
 - [2026-12-29 New players are walked through building and upgrading their plane, with 200 Paper given first; menu pages turn by mouse wheel and swipe (built, not published)](2026-12-29-new-players-are-walked-through-an-upgrade.md)
