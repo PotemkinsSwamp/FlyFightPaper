@@ -127,24 +127,22 @@ Alan likes modes that come and go by the day; his yes and no: [ruling](../decisi
   - **From one round to the next, about 10 seconds:** the last plane left flies on in slow motion for a second, all the lights snap back on, its name in the middle. Its pilot drops into the box with the others, the points come up there, the room resets below, 3-2-1, and all launch from their desks together. The long winners' scene only after the third round.
   - **To settle in play:** how the dark looks on a phone (the edge must be easy to see). Whoever joins late starts in the box.
 
-- **The cardboard blimp** ([Alan's rulings](../decisions/2026-12-30-daily-modes-and-the-0-5-beta-update.md); the rest is Claude's, not agreed). About 300 studs long and 90 thick, some 37 planes in a row. It flies slowly over the town at about 400 studs, under the ceiling, and you can shoot each other too.
+- **The cardboard blimp** ([Alan's rulings](../decisions/2026-12-30-daily-modes-and-the-0-5-beta-update.md); the course of the fight "sounds good", the numbers are Claude's). About 400 studs long and 120 thick, 50 planes in a row, flying slowly over the town: its middle at about 450 studs, never under 340. The groups of towers end at about 270, the ceiling is at 620; its way goes round the hanging planets.
 
     | Time | What happens |
     |---|---|
     | 0:00 | A normal free-for-all. The school bell rings, the blimp comes in through the window |
-    | 0:40 | **Armor.** Cardboard plates cover it, staplers on both sides shoot. Shoot the plates off |
-    | 2:20 | **Motor.** The two propellers at the back are bare. Their wind pushes planes about. As they break it sinks, and the fight goes down between the buildings |
+    | 0:40 | **Armor and weapons.** Cardboard plates cover it, and it shoots: staplers fast and near, pencils slow and hard, paper clips far and exact. All three are weapons players know, with the same shots and sounds. Every weapon can be shot off and then it is quiet there |
+    | 2:20 | **Motor.** The two propellers at the back are bare. Their wind pushes planes about. As they break it sinks to just above the roofs; it stays up there, the planes can dive between the buildings below for cover |
     | 4:00 | **Glue bottle.** A flap opens for a few seconds, each time somewhere else, and everybody races there. Damage counts double |
     | 5:40 | It is a balloon: it bursts, whizzes round the room like one let go, and drops as an empty skin over the bell tower |
 
   - **It always lasts the whole round.** The plates show how much damage this room does a minute, and the motor and the bottle get the health for about 100 seconds of that. So it fits a room of beginners and a room of aces, and nothing has to be guessed. The plates themselves start from the players' skill numbers.
   - **What makes it a contest:** a point for each damage done to it; a bonus for whoever did the most to each plate, propeller and the bottle, so there are a dozen small wins on the way; the top three stand on the blimp's side where everybody sees them; taking a rival down pays little but keeps them away for a few seconds; the double damage at the end lets somebody behind still win. Nobody loses points (standing rule).
-  - **Prize:** Paper. *Suggestion:* 1,000 for the winner, about three good matches' worth (a full match pays about 330), 600 and 400 for second and third, 200 for everybody who did real damage.
-  - **The frame rate.** Phones are at 35 frames a second in the middle and 13 in the worst tenth of our records, so there is no room to waste.
-    - No more triangles than one skinned plane (the Dragon has about 8,000), a plain cylinder for light mode, the cardboard already used on the buildings.
-    - Every screen moves its own copy by the clock, as with the monorail, so it sends nothing over the network.
-    - Broken plates fall as a few pieces and are gone.
-    - The danger is more likely twelve planes with trails and shots in one place. **So first a plain grey blimp with 12 planes round it, measured on a slow phone, before any art is made.**
+  - **Falling apart:** every plate, weapon and propeller that comes off falls into the town where everybody sees it, and the frame underneath shows more and more.
+  - **Paper by damage, up to 1,000 a match (Alan).** What people earn now: whoever stays for a normal match gets 240 in the middle, 348 in the best quarter, 466 in the best tenth, the most ever 1,647 (200 matches since version 2441); a beginner match 144. So 1,000 is about four normal matches. Damage gives points, points give Paper as always; set so that a usual player ends near today's 240 and only somebody who does about four times as much gets the 1,000. The winner simply earned the most; no extra prize.
+  - **The frame rate.** Phones are at 35 frames a second in the middle and 13 in the worst tenth. No test flight first (Alan). Instead two versions from the start: the full one has no more triangles than one skinned plane (the Dragon has about 8,000), with the cardboard the buildings use; light mode gets a very simple one with few parts, no wind drawn and pieces that vanish instead of falling. Every screen moves its own copy by the clock, as with the monorail. After the first Saturday the records say what it cost.
+    - **Is it all the engine?** Not all of it. Roblox's engine is closed, but what we give it to draw is ours: cheaper trails took a room of three heavy planes from 55 to 119 frames on Alan's PC, light mode took slow devices from 28 to 39 where others went from 27 to 30. The slowest eighth of the phones, at about 10 frames, stays out of reach ([measurements](../systems/performance.md)).
   - **What is new:** the blimp (Blender) and its parts that come off, the staplers' shooting, bots that attack it. Pictures over a real screenshot come first, for his yes.
 
 ## Ranks by skill (ideas, not agreed)
