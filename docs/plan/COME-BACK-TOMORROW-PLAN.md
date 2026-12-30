@@ -38,7 +38,7 @@ Alan likes modes that come and go by the day; his yes and no: [ruling](../decisi
 | Wednesday | **Steal the Homework** (yes) | One A+ paper in the middle of the room. Grab it and fly it to your team's free desk, red on one side, blue on the other | Neutral flag (Halo) | the paper, the coloured desks, its own points; bots that carry and guard |
 | Thursday | **Gun Game** (yes) | Every takedown gives the next weapon | Gun Game | the row of weapons |
 | Friday | **Last Plane Flying** (yes) | One life a round, short rounds | Elimination, RIVALS | rounds; watching after you go down |
-| Saturday | **Giant paper warship** (yes) | Everybody together against it | boss events | a new model and its guns: the biggest piece |
+| Saturday | **Cardboard blimp** (yes, being worked out) | A giant armored blimp over the town; everybody for themselves, most damage wins | boss events | the blimp, its guns, bots that attack it: the biggest piece |
 | Sunday | **Players' pick** (yes) | The mode that won Saturday's vote | map votes | a vote counted over all rooms |
 
 - **Steal the Homework** ([Alan's version](../decisions/2026-12-30-daily-modes-and-the-0-5-beta-update.md)). The free desks stand 1,160 studs from the middle, one on each side, so both teams fly equally far.
@@ -127,17 +127,25 @@ Alan likes modes that come and go by the day; his yes and no: [ruling](../decisi
   - **From one round to the next, about 10 seconds:** the last plane left flies on in slow motion for a second, all the lights snap back on, its name in the middle. Its pilot drops into the box with the others, the points come up there, the room resets below, 3-2-1, and all launch from their desks together. The long winners' scene only after the third round.
   - **To settle in play:** how the dark looks on a phone (the edge must be easy to see). Whoever joins late starts in the box.
 
-- **The giant paper warship (Claude's first plan, not agreed; Alan's idea, [earlier notes](IDEAS.md)).** Everybody together against it, nobody can hurt each other. The model in shooters: the big ships of Star Wars Battlefront II (2005), shot apart from outside, then flown into.
-  1. **It arrives.** The match starts as usual. Then the school bell rings, a shadow passes over the town, and a folded paper ship, about 600 studs long, sails in through the classroom window.
-  2. **Its guns.** Staplers and rubber band catapults along both sides shoot at everybody. Each can be broken off. As long as they shoot, coming close is hard.
-  3. **It tears open.** With its guns gone the side rips, and there is a way in.
-  4. **Inside.** You fly through the ship to the big glue bottle that holds it together, and shoot it. The way has to be at least as wide as the air ducts (120 studs).
-  5. **Get out.** The bottle bursts, ten seconds to fly out, then the ship crumples into a ball and falls on the town.
-  - **If time runs out** (6 minutes) it sails away again and there is a smaller prize.
-  - **Taken down:** back up from your desk as always.
-  - **Prize:** everybody who helped gets something, whoever did the most damage gets a chest (Alan's, December). What exactly: open.
-  - **Its health goes by who is in the room.** Damage a minute in our records: a rookie bot 41, a newer player 62, a player with 10 matches or more 168, an ace bot 187. So a good room does about four times as much as today's usual one, and a fixed number would be too easy or never done. To aim for: about two fights in three won.
-  - **What is new:** the ship (Blender, hollow, with parts that break), its guns, bots that attack it and find the way in. A moving thing that planes can hit exists already, the monorail. The biggest piece of the update; pictures drawn over a real screenshot come first, for his yes.
+- **The cardboard blimp** ([Alan's rulings](../decisions/2026-12-30-daily-modes-and-the-0-5-beta-update.md); the rest is Claude's, not agreed). About 300 studs long and 90 thick, some 37 planes in a row. It flies slowly over the town at about 400 studs, under the ceiling, and you can shoot each other too.
+
+    | Time | What happens |
+    |---|---|
+    | 0:00 | A normal free-for-all. The school bell rings, the blimp comes in through the window |
+    | 0:40 | **Armor.** Cardboard plates cover it, staplers on both sides shoot. Shoot the plates off |
+    | 2:20 | **Motor.** The two propellers at the back are bare. Their wind pushes planes about. As they break it sinks, and the fight goes down between the buildings |
+    | 4:00 | **Glue bottle.** A flap opens for a few seconds, each time somewhere else, and everybody races there. Damage counts double |
+    | 5:40 | It is a balloon: it bursts, whizzes round the room like one let go, and drops as an empty skin over the bell tower |
+
+  - **It always lasts the whole round.** The plates show how much damage this room does a minute, and the motor and the bottle get the health for about 100 seconds of that. So it fits a room of beginners and a room of aces, and nothing has to be guessed. The plates themselves start from the players' skill numbers.
+  - **What makes it a contest:** a point for each damage done to it; a bonus for whoever did the most to each plate, propeller and the bottle, so there are a dozen small wins on the way; the top three stand on the blimp's side where everybody sees them; taking a rival down pays little but keeps them away for a few seconds; the double damage at the end lets somebody behind still win. Nobody loses points (standing rule).
+  - **Prize:** Paper. *Suggestion:* 1,000 for the winner, about three good matches' worth (a full match pays about 330), 600 and 400 for second and third, 200 for everybody who did real damage.
+  - **The frame rate.** Phones are at 35 frames a second in the middle and 13 in the worst tenth of our records, so there is no room to waste.
+    - No more triangles than one skinned plane (the Dragon has about 8,000), a plain cylinder for light mode, the cardboard already used on the buildings.
+    - Every screen moves its own copy by the clock, as with the monorail, so it sends nothing over the network.
+    - Broken plates fall as a few pieces and are gone.
+    - The danger is more likely twelve planes with trails and shots in one place. **So first a plain grey blimp with 12 planes round it, measured on a slow phone, before any art is made.**
+  - **What is new:** the blimp (Blender) and its parts that come off, the staplers' shooting, bots that attack it. Pictures over a real screenshot come first, for his yes.
 
 ## Ranks by skill (ideas, not agreed)
 **Why they go by level today** ([2026-11-30](../decisions/2026-11-30-ranks-by-level.md)): the idea did come from dogfight games' military ranks. By level was chosen because a skill rank drops when you lose, leaves the weakest at the bottom, and is hard to rate fairly against bots.
@@ -173,7 +181,7 @@ Alan likes modes that come and go by the day; his yes and no: [ruling](../decisi
 ## The 0.5 beta update (next week, Alan)
 **Before it, as soon as each is tested (Alan: "ASAP"):** slow heal, shared beginner rooms, the Crash Course's way back.
 **In it (Alan: "everything should be put in"):** all seven days of the Class Schedule with Saturday's vote, duels and their small map, ranks by skill.
-**Not sized yet,** and it is a lot for a week: two pieces need new models (the warship, the small map). Since every mode has its own day, one that isn't ready can join later without holding up the rest.
+**Not sized yet,** and it is a lot for a week: two pieces need new models (the blimp, the small map). Since every mode has its own day, one that isn't ready can join later without holding up the rest.
 
 ## To talk about next
 Friends: somebody waiting for you.
