@@ -84,7 +84,7 @@ Alan 2026-11-08: like other games), TDM at 45 team folds, Airspace at 180 team z
 | Earned for | Points |
 |---|---|
 | Fold (the credited killer, rules in section 4) | 100 |
-| Fold assist (10%+ of the victim's max health in the 10 s window, as now) | your share of all damage the victim took in that window x 100, rounded to 5, between 10 and 80 |
+| Fold assist (10%+ of the victim's max health in the 15 s window) | your share of all damage the victim took in that window x 100, rounded to 5, between 10 and 80 |
 | Airspace only: a fold or fold assist where neither the folder nor the victim was inside the zone | 40% of the above (fold 40), so only pilots who play the zone top the board |
 | Streak: each fold once the folder has 3+ folds in the current life (3rd, 4th, ...) | +25 |
 | Revenge: folding the pilot who most recently folded you (once per such fold) | +25 |

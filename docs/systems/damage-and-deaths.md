@@ -89,7 +89,7 @@ nothing), unless it was still protected; when both go down, only an earlier weap
 An actual health-zero event or lethal out-of-bounds/destruction transition resolves exactly once. Final
 eligible weapon damage gets kill credit. For an environment crash/Lift exhaustion/withdrawal/disconnect,
 use the last eligible weapon attacker within ten seconds; absent that, award no kill to anyone. Other
-attackers contributing at least 10% original maximum health within ten seconds get one assist each, excluding
+attackers contributing at least 10% original maximum health within fifteen seconds get one assist each, excluding
 the credited killer. Keep this per victim life; no assist per pellet. Team self/friendly damage is ineligible.
 Validate simultaneous last hits using authoritative ordering, not client timestamps. Bots use the same ledger.
 
