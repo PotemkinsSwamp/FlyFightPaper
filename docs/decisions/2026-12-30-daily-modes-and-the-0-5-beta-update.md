@@ -31,6 +31,7 @@
   - **On the first pictures:** armor plates that break off, yes. No glue bottle ("Wouldn't it do more damage if you're shooting the interior?"). Its weapons look like the ones the planes use, only somewhat larger, and five on one side are too many. He worries about the number of parts to draw.
   - **On the simpler picture: the blimp itself is right and stays as it is** ("I like everything about the blimp"). Only what the weapons stand on changes: a rotating pedestal, so they turn and shoot at the players. The weapons are our own models scaled up and put into a kind of adapter, so nothing has to be modelled twice.
   - **Its weapons:** the pencil when you come close, the staples at a middle distance, the paper clip from far away but not very exact, "or else it would just start destroying people". All weaker than on a plane.
+  - **Approved: [the blimp](../../.planning/blimp/5-with-mounts.jpg) and [the mount](../../.planning/blimp/4-weapon-mount.jpg)** ("Yes, that's it"). The model is built from these two pictures.
   - **The prize is Paper, no chest** ("people could just farm them"; this replaces the chest from [December](2026-12-01-aim-for-the-charts-loop.md)): earned by the damage you do, up to 1,000 in a match for a substantial amount.
   - **No test flight with 12 planes first:** "we just have to accept that it's going to be slow". A very simple version for slow phones from the start.
 - **Don't judge good players by beginners' numbers** (Alan): "once people actually do start playing the game, you start getting like people who are good".
