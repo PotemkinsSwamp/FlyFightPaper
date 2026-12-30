@@ -1643,11 +1643,11 @@ function HangarWalls.new(playerGui, api)
 	local LATER = { { from = 2, parts = { "^Chest", "^Bang$", "^MarkTap$", "^Sign$", "^Ticket" }, guis = { "HangarChestTap", "HangarMarkTap", "HangarMechanicSign" } },
 		{ from = 3, parts = { "^Stall", "^Shop", "^String$", "^Featured", "^DealPlane$" }, guis = { "HangarShopSign", "HangarShopCounter", "HangarShopTap", "HangarFeatured1", "HangarFeatured2", "HangarFeatured3" } } }
 	local function tidy(room)
-		room.away = room.away or {}
+		room.later = room.later or {} -- (its own name: `room.away` is putAway's list, and sharing it froze a new player's desk over the flight, 2026-12-29)
 		for i, group in LATER do
 			local away = api.finished ~= nil and api.finished() < group.from
-			if not away and not room.away[i] then continue end
-			room.away[i] = away
+			if not away and not room.later[i] then continue end
+			room.later[i] = away
 			for _, name in group.guis do
 				for _, gui in room.guis do if gui.Name == name then gui.Enabled = not away end end
 				local gui = playerGui:FindFirstChild(name)

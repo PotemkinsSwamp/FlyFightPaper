@@ -652,6 +652,9 @@ mistake would be easy to make twice.
   that I had passed twice.
 
 ## Studio and the place file
+- **The hidden PC copy has no hangar furniture, so `HangarWalls` never runs there** (2026-12-29). A new player's desk
+  froze over the flight on Alan's phone after every rehearsal there had passed. Hangar code gets its own run in Studio
+  (its functions, fed a fake room) for a save with 0, 1, 2 and 3 finished matches before a publish.
 - **A slow plane that shakes: Adaptive physics, not the camera (2026-12-13).** Roblox's default physics stepping (Adaptive) runs slow, simple assemblies at 60 steps a second and only fast or hard ones at 240. Below 60 fps a frame holds one or two of those steps in turn, so a slow plane jumps short, long, short and a camera aimed at it wobbles. Measure it before guessing: in RenderStepped, a part's movement divided by speed x frame time sits near 1 for smooth motion and swings 0.65/1.25 for this. Fix: Workspace.PhysicsSteppingMethod = Fixed. Scripts cannot read or set that property (even in Edit): it is set in Studio's Properties or in the place file / Rojo project.
 - **A "gush" means pressure: fast, a cone, a clean cut-off (Alan, 2026-12-07, the bottles' soda).** My first preview
   sent a few balls out slowly and let them fall: "yours is a dribble". What read as a gush: about three times the
