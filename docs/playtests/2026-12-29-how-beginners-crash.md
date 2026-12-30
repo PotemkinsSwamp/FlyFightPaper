@@ -20,7 +20,7 @@ Alan: "It's actually so hard to crash. ... I had to continuously fly into the sa
 
 **Not known:** whether the hits come one after the other on the same building or spread out; the record counts them without the time. A plane that keeps pressing into a wall pays again every second, so some may lose everything in three seconds. Shallow scrapes cost health too and aren't counted here.
 
-## Idea (Claude's, not agreed)
-**In beginner matches health comes back by itself after a few seconds without a hit,** as in Call of Duty. Flying into the same building again and again still ends the plane, so [crashing stays real](../decisions/2026-12-22-beginner-rooms-forgive-walls.md), but three bumps in two minutes don't. If the hits turn out to come right after each other, this won't help and the push away from the wall has to be stronger. So the record should keep the time of each hit first, or with it.
+## What came of it
+Health comes back by itself, slowly, in every match ([Alan's ruling](../decisions/2026-12-29-health-comes-back-slowly.md)). Flying into the same building again and again still ends the plane; three bumps in two minutes don't. If the hits turn out to come right after each other, it won't help much and the push away from the wall has to be stronger.
 
 Back to [playtests](README.md)
