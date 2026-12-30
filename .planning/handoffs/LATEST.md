@@ -20,8 +20,8 @@ Previous (marketing): [TikTok and Moments read, creators picked](handoff-2026-12
 
 [First Fold trails saved](handoff-2026-12-09-1629-trails-lane-first-fold-saved.md). Cloud version 1623 includes Dragon gold and ash, unpublished. Next check ordinary equipment with two players.
 
-★ START HERE (beta): all four small maps built, no view from hangar to hangar, plain room with chalkboard and door; saved in FFP Test (265, not published). Alan looks, and answers on the glow. [handoff-2026-12-30-0411-beta-lane-four-small-maps.md](handoff-2026-12-30-0411-beta-lane-four-small-maps.md)
-Previous (beta): [Fan Circle without the view](handoff-2026-12-30-0212-beta-lane-fan-circle-no-view.md)
+★ START HERE (beta): the slow phones plan is agreed and comes before everything else; nothing built. Next: Alan's go to build, step 1 (the invisible town) with step 5 (the clock). [handoff-2026-12-30-1610-beta-lane-slow-phones-plan.md](handoff-2026-12-30-1610-beta-lane-slow-phones-plan.md)
+Previous (beta): [All four small maps built](handoff-2026-12-30-0411-beta-lane-four-small-maps.md)
 
 
 

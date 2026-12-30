@@ -73,11 +73,6 @@ FFP Test's saved place in Studio on his PC, muted, low mode on, beginner bots (c
 
 The kids' script is down to 0.02: no longer worth touching. The rest are some 25 small ones.
 
-**Candidates, not agreed:**
-1. The hidden town: take out of the world what nobody can crash into, then find a cheaper crash town.
-2. The kids plainer in low mode, nearer by than 600 studs (pictures first).
-3. Scripts: trails, shots, aim marks, falling planes and tips; far things take turns. All scripts halved is a stretch, a third more likely (a guess).
-4. Split over frames: a big trail built at take-off (13 to 27 ms on the PC, 2026-12-23), dressing planes, the small map.
-5. Mend the record's script clock so phones report all of our scripts.
+What came of it: [the slow phones plan](../plan/SLOW-PHONES-PLAN.md), agreed the same day.
 
 Back to [playtests](README.md)

@@ -148,6 +148,8 @@ plane, or a slow frame rate or high ping). Settled: no BOT tag, voice chat on
 beta's numbers, the content is enough for the beta ([decision](../decisions/2026-12-12-before-the-beta-rulings.md)).
 
 ### The open list, least effort first (agreed 2026-12-23)
+**The order now (Alan, 2026-12-30): slow phones (row 45), then the Crash Course in Fan Circle and beginner rooms of at most 6 (rows 15 and 43), then the slow heal (row 44).** The small maps other than Fan Circle wait for the 0.5 update.
+
 **What gets built first now (Alan, 2026-12-26: "Yes, that order"), before the other open rows below.** It starts where new players quit most ([numbers](../playtests/2026-12-24-paid-testers-second-campaign.md#when-do-new-players-leave-alans-question-2026-12-26)):
 1. **Going down:** the payout (row 39) and the moving Launch button (row 36), one screen, built together.
 2. **Help near walls** (row 25).
@@ -210,6 +212,7 @@ the last ones took (the beginner bots 40 minutes, his three notes of 2026-12-22 
 | 42 | **Menu pages turn by mouse wheel and by swipe, on every screen with pages (Alan, 2026-12-29).** Customize has both in its code and he still has to press the arrow: find out why first. [Where](AFTER-THE-FIRST-MATCH-PLAN.md) (step 6) | not sized | built 2026-12-29, not published |
 | 43 | **The Crash Course ends straight in a beginner match with other people (Alan, 2026-12-29: "bring them back to the beginner match immediately with the other people").** Finished or skipped; no card in between. Needs row 15, or the match has only bots ([ruling, and what happens today](../decisions/2026-12-29-no-planes-fighting-while-away.md)) | not sized | the straight way back is built, in FFP Test ([how](../decisions/2026-12-29-the-first-desk-asks-lesson-or-play.md)); the other people come with row 15 |
 | 44 | **Health comes back by itself after a while without a hit, in every match, "way slower" outside beginner matches (Alan, 2026-12-29).** Each heal in the air goes a little less far than the one before; the desk heals completely and starts that over (Alan, 2026-12-30). The record keeps the time of each wall hit from the same version ([the rule and starting numbers](../decisions/2026-12-29-health-comes-back-slowly.md)) | not sized | agreed; the speeds are starting numbers, to feel in play |
+| 45 | **Slow phones hold 45 frames a second (Alan, 2026-12-30: "We really need to optimize"; "first before everything else").** Five steps, only low mode looks any different ([the plan](SLOW-PHONES-PLAN.md)) | not sized | agreed, nothing built; **first in line** |
 
 **Beside the list, not game work: the page video** (agreed 2026-12-23, [plan](../research/ROBLOX-ADS-2026-12-22.md#a-gameplay-video-yes-one-plain-one-and-it-shouldnt-hold-up-the-launch)). Right after tonight's publish: his two or three matches in Studio, a rough draft for his look, then the upload on his go.
 
