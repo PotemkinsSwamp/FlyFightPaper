@@ -6,6 +6,7 @@ affects. If a decision is reversed, add a new note and mark the old one "Replace
 Claude's own smaller calls waiting for Alan's review live in [STATE](../../state/STATE.md) under
 "Decisions to review". Back to [HOME](../HOME.md).
 
+- [2026-12-30 A special mode each day, and a 0.5 beta update next week](2026-12-30-daily-modes-and-the-0-5-beta-update.md)
 - [2026-12-29 Health comes back by itself, slowly, in every match](2026-12-29-health-comes-back-slowly.md)
 - [2026-12-29 No planes fighting while you're gone; duels get a small map of their own; clans on the update backlog](2026-12-29-no-planes-fighting-while-away.md)
 - [2026-12-29 Beginner rooms are open to other beginners, and they fight each other (agreed, not built)](2026-12-29-beginners-face-each-other.md)
