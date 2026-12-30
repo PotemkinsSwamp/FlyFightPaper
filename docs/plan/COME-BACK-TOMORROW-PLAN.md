@@ -107,14 +107,25 @@ Alan likes modes that come and go by the day; his yes and no: [ruling](../decisi
     | 2:30 | the last light goes out: everybody loses health, the same share of their own, until one is left |
 
     Two at the very same moment: the one with more takedowns in the round.
-  - **Three rounds, always, about 7 minutes with the pauses.** "First to 3" (Claude's, before) was wrong: with 12 planes each for themselves it could take 25 rounds. Instead points add up: one for every plane that went down before you, 5 more for the last one flying, 2 for each takedown, so hiding alone doesn't win. Most points after three rounds wins.
+  - **Three rounds, always, about 7 minutes with the pauses** ("first to 3" could take 25 rounds with 12 planes). **Points, so that the last plane flying always comes first (Alan's rule, Claude's numbers):**
+
+    | For | Points |
+    |---|---|
+    | The last plane flying | 100 |
+    | Every plane that went down before you | 1 (at most 11 a round) |
+    | A takedown | 2 |
+
+    The game's usual points (100 a takedown, streaks, first of the match) don't count here. Worst cases: three rounds won without a takedown, 333, against second place with all ten others taken down three times, 90. Two rounds won and last in the third, 222, against one round won with all eleven and two second places, 193. It holds from 80 points up. In 100,000 made-up matches nobody with two rounds lost, and nobody without a round beat three different winners; with the 5 points Claude had first, 22% of those with two rounds would have lost. About one match in five is decided after two rounds; the third is still flown for the other places.
   - **Careful with fast planes:** a full turn takes 101 to 107 studs across in every body (121 with a phone's stick), so 450 leaves room for several planes; crossing it takes a standard plane about 4 seconds. The edge comes in at about 26 studs a second, a third of the slowest plane's speed. Two seconds in the dark are free, so a wide turn costs nothing; after that health goes down slowly.
   - **Where the light goes is shown early:** a chalk circle on the floor and an arrow for whoever is outside, a few seconds before it moves. The end is somewhere else each round, never where a building fills it.
-  - **The box isn't in the room at all.** It exists only on the screens of the people who are down. For the pilots and the server nothing is there, so nobody can see it or hit it, and there is nothing to work around. For whoever is in it the ceiling can be left out of the picture, so the box can hang higher and show the whole circle. You stand there as your character, next to the others who are down; no walking at first.
-  - **Dropping paper balls from the box (Claude's; he hasn't said whether the box replaces the throwing):** straight down is fairer than from the desks, everybody is equally far. A ball takes about 1.5 seconds, in which a plane flies about 170 studs, so still hard. One every 3 seconds; a hit bumps the plane and does no damage; it pays 1 point. The balls are real for the pilots.
-  - **From one round to the next, about 10 seconds:** the last plane left flies on in slow motion for a second, all the lights snap back on, its name in the middle; the points come up; everybody is back at their own desk, 3-2-1, and all launch together. The long winners' scene only after the third round.
-  - **Walls in the first minute:** newer players crash about once a minute, so about half of them would be out within 45 seconds without a fight. *Claude's idea:* in the first minute a wall only bounces, as in the beginner rooms; when the lights start going out, a crash is a crash.
-  - **To settle in play:** how the dark looks on a phone (the edge must be easy to see); friends who are down helping one who still flies; whoever joins late starts in the box.
+  - **The box is a real place, above everything a plane can reach.** People have to see each other in it, so it can't exist on one screen only, as Claude had first. The classroom's ceiling is at 620 studs, the air ducts above it end at 768; the box floats above those. So no plane can hit it, and the ceiling hides it from them. Whoever is in it doesn't get the ceiling and the ducts drawn, and looks down through a glass floor.
+  - **From up there a plane is tiny,** about 10 pixels on a PC screen. So every plane still flying gets its outline and name, and a **Watch** button shows a pilot from close behind, one after the other; one more press and you are back in the box.
+  - **In the box you walk around as your own character** (the first time in the game: walking, jumping and a phone's stick for it are new). Paper balls to throw at each other; a hit pushes and leaves a crumpled ball, nobody gets hurt, no points.
+  - **Talking:** the people in the box hear each other; the pilots don't hear them, so nobody can tell a friend where the last enemy is.
+  - **Bots go into the box too and throw.** Today about one real person flies in a room, so without them it would mostly be empty.
+  - **To try early:** a floor that moves with people standing on it. It goes slowly (up to 26 studs a second) but they mustn't slide.
+  - **From one round to the next, about 10 seconds:** the last plane left flies on in slow motion for a second, all the lights snap back on, its name in the middle. Its pilot drops into the box with the others, the points come up there, the room resets below, 3-2-1, and all launch from their desks together. The long winners' scene only after the third round.
+  - **To settle in play:** how the dark looks on a phone (the edge must be easy to see). Whoever joins late starts in the box.
 
 ## Ranks by skill (ideas, not agreed)
 **Why they go by level today** ([2026-11-30](../decisions/2026-11-30-ranks-by-level.md)): the idea did come from dogfight games' military ranks. By level was chosen because a skill rank drops when you lose, leaves the weakest at the bottom, and is hard to rate fairly against bots.

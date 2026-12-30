@@ -21,8 +21,10 @@
 - **Last Plane Flying** ([worked out](../plan/COME-BACK-TOMORROW-PLAN.md)):
   - **The lights go out from the walls inward (yes)**, carefully, because planes are fast. Whoever flies carelessly crashes or ends up in the dark, "so only the people left would be people who are good". Three rounds ("I suppose so").
   - **The lit circle doesn't always end in the middle;** it moves around.
-  - **Whoever is down goes into an invisible box above the circle** and sees everything below; the box moves with the circle. This replaces throwing from the desk, because from there you couldn't see it. The pilots see neither the box nor the people in it, and must not be able to hit it.
-  - Open: what they do in the box, and what the change from one round to the next looks like.
+  - **Whoever is down goes into an invisible box above the circle, a small lobby** where they see each other, talk, watch the match below, and have a **snowball fight with paper balls against each other**. They don't touch the match. ("I'd rather have the people in a box interacting with each other rather than interacting with the match.") The box moves with the circle. Pilots neither see it nor can hit it. A way to watch a pilot from close up comes with it.
+  - **Between rounds everybody stays in the box** while everything resets.
+  - **Being the last plane flying decides the match:** two rounds of three won is the win. With three different winners the other points decide. Somebody who takes down everybody else every time and is never last comes second.
+  - **Newer players who crash a lot:** nothing special for them here; he hopes they learn to fly.
 - **Don't judge good players by beginners' numbers** (Alan): "once people actually do start playing the game, you start getting like people who are good".
 - **Beginner matches decide your first rank: "a good idea", but very strict:** "the beginner matches are so easy that everyone might come out being a Phoenix ... it's going to have to be really critical. Because it's against bots." The profile page can show your highest rank. **Four ranks can come out of them,** by the average takedowns a match: under 4 Creased, 4 to 9 Folded, 10 to 20 Dart, more than 20 Glider (Alan raised Claude's three to four: in 3 minutes it is "genuinely impressive").
 - **The fixes don't wait:** slow heal, shared beginner rooms and the Crash Course's way back go in "ASAP".
