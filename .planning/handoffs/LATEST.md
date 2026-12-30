@@ -20,8 +20,8 @@ Previous (marketing): [TikTok and Moments read, creators picked](handoff-2026-12
 
 [First Fold trails saved](handoff-2026-12-09-1629-trails-lane-first-fold-saved.md). Cloud version 1623 includes Dragon gold and ash, unpublished. Next check ordinary equipment with two players.
 
-★ START HERE (beta): the new Crash Course and beginner rooms of six are built, not published. Next: the slow heal, then save FFP Test and ask Alan to publish it. [handoff-2026-12-30-1840-beta-lane-crash-course-and-rooms-of-six.md](handoff-2026-12-30-1840-beta-lane-crash-course-and-rooms-of-six.md)
-Previous (beta): [slow phones built](handoff-2026-12-30-1754-beta-lane-slow-phones-built.md)
+★ START HERE (beta): all the fixes are built, not saved or published. Next: Alan's go to save and publish FFP Test, then his phone. [handoff-2026-12-30-1925-beta-lane-all-fixes-built.md](handoff-2026-12-30-1925-beta-lane-all-fixes-built.md)
+Previous (beta): [Crash Course and rooms of six](handoff-2026-12-30-1840-beta-lane-crash-course-and-rooms-of-six.md)
 
 
 
