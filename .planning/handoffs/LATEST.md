@@ -20,8 +20,8 @@ Previous (marketing): [TikTok and Moments read, creators picked](handoff-2026-12
 
 [First Fold trails saved](handoff-2026-12-09-1629-trails-lane-first-fold-saved.md). Cloud version 1623 includes Dragon gold and ash, unpublished. Next check ordinary equipment with two players.
 
-★ START HERE (beta): slow phones built, all five steps, and the 2-second freeze at match start is gone; not published. Next: the Crash Course in Fan Circle, beginner rooms of 6, the slow heal. [handoff-2026-12-30-1754-beta-lane-slow-phones-built.md](handoff-2026-12-30-1754-beta-lane-slow-phones-built.md)
-Previous (beta): [the slow phones plan](handoff-2026-12-30-1610-beta-lane-slow-phones-plan.md)
+★ START HERE (beta): the new Crash Course and beginner rooms of six are built, not published. Next: the slow heal, then save FFP Test and ask Alan to publish it. [handoff-2026-12-30-1840-beta-lane-crash-course-and-rooms-of-six.md](handoff-2026-12-30-1840-beta-lane-crash-course-and-rooms-of-six.md)
+Previous (beta): [slow phones built](handoff-2026-12-30-1754-beta-lane-slow-phones-built.md)
 
 
 
