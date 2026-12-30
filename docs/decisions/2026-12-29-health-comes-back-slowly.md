@@ -25,7 +25,7 @@
 - **At the desk:** completely full in 3 seconds, and the air heals to full again. A new plane starts fresh too.
 - **So the desk's old price goes:** today each repair there shrinks the plane's full health ([repair math](../systems/desks-and-service.md)); that shrinking moves from the desk to the air. The [vision](../vision/VISION.md)'s line about wear changes when this is built.
 
-*Claude's numbers, not agreed: it lowers by how much was healed,* 30% of it, never under 40% of full health. A scratch costs next to nothing, a big heal costs more:
+**It lowers by how much was healed** (Alan, 2026-12-30: "Yes, by damage"). *Claude's starting numbers:* 30% of it, never under 40% of full health. A scratch costs next to nothing, a big heal costs more:
 
 | Hit again and again for | The air heals you to |
 |---|---|
@@ -33,7 +33,7 @@
 | a quarter | 100, 92, 87, 81% |
 | a scratch (5%) | 100, 98, 97, 96% |
 
-The other way is the same step every time (100, 85, 70, 55), but then three scratches cost as much as three crashes. Any heal broken off by a hit counts for what it gave back. The health bar shows the part the air can't reach any more as torn off. The same rule in beginner matches, only faster.
+Any heal broken off by a hit counts for what it gave back. The health bar shows the part the air can't reach any more as torn off. The same rule in beginner matches, only faster.
 
 ## To settle when it is built
 - What a plane wet from spitballs does.
