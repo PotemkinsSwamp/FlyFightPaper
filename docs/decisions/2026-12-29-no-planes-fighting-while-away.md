@@ -11,8 +11,8 @@
   - *Today, from the code:* after the last step a chest opens; then they are sent to a new beginner room, alone with bots. Whoever skips, or has done it before, gets a card with buttons first.
   - *What that means for the build:* finished or skipped, straight into a beginner match with other people in it ([open rooms](2026-12-29-beginners-face-each-other.md)); no card. *Claude's detail, not agreed:* the chest opens at their desk there.
 - **Gun Game (every takedown gives the next weapon): never the normal game.** "That ruins the entire game by putting that in as the actual game." It is a game mode for a later update, an idea he already had.
-  - **Maybe in beginner matches only** ("I can see the vision possibly with it"). Then: they are told it is a beginner match, they are told their weapons switch, everybody's switch after every takedown, the bots' too, and maybe a button switches the weapon, "because some weapons might be annoying and they might not know how to use them."
+  - **Turned down for beginner matches too** (the same evening, after first seeing it "possibly"): "it does show them the kind of weapons that exist, but ... it does it in the wrong way. Because then it ruins our whole flow about you switching your weapon, you switching your plane, and the game telling you to do those things."
 - **Last plane flying (one life a round): a game mode for later.** "We're not ready for."
-- **Streaks that earn something: "not a bad idea", still to be worked out.** "I don't think that solves the problem."
+- **Kill streaks: yes, they help.** "They make you want to survive, so that you can get off a kill streak. And in the beginning matches, it should be really easy to survive." What a streak earns is still open ([proposal](../plan/REAL-OPPONENTS-PLAN.md)).
 
 Back to [decisions](README.md)

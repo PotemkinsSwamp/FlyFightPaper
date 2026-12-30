@@ -37,24 +37,27 @@ Alan: "shift left". What we give players to want sits late, and they leave early
 - **76% fired one weapon or none in their whole visit** (93% Pellets, 17% Thumbtacks, 9% the Popper, 5% Staples). Nobody fired the Eraser or the Pencil. The Eraser unlocks at level 22.
 - 15% start a third match.
 
-**A. Weapons that switch, in beginner matches only (Alan sees it "possibly"; [his conditions](../decisions/2026-12-29-no-planes-fighting-while-away.md)).** As a normal match or for everybody: no.
-What beginners can handle, in beginner rooms, their first five matches since version 2441, paid testers in:
-| Weapon | Players who fired it | Shots that hit |
-|---|---|---|
-| Point Popper | 283 | 54% |
-| Precision Paperclip | 31 | 35% |
-| Stubby Crayon | 15 | 19% (63 shots) |
-| Staple Burst Gun | 131 | 18% |
-| Thumbtack Shooter | 638 | 17% |
-| Paper Pellet Gun | 2,713 | 14% |
-| Rubber Band Repeater | 71 | 6% |
-| Guided Eraser, Spitball, Pencil | 0 | not known; the Eraser steers itself |
-
-*Claude's proposals, not agreed:* only the easy ones in the row (Popper, Eraser, Thumbtacks, Paperclip, Staples; no Rubber Bands or Crayon); it switches by itself after a takedown and the button skips one you don't like; the old weapon drops off and the new one snaps on, so it also works for whoever doesn't read. **The hole in it:** when beginner matches end they are back to Pellets, which feels like losing everything. Proposal: they pick one weapon to keep, as Call of Duty's permanent unlock does.
+**A. Weapons that switch after every takedown: turned down, for beginner matches too** ([why](../decisions/2026-12-29-no-planes-fighting-while-away.md)).
 
 **B. Last plane flying: a game mode for later** (Alan).
 
-**C. Streaks that earn something wild, in every match (Alan: "not a bad idea", to be worked out; he doesn't think it solves the problem).** In 31% of first matches somebody gets 3 takedowns without going down, in 20% 5 (2,564 first matches since 2441, paid testers in). Today the third pays 25 points. *Claude's starting point, not agreed:* 3 gives one Guided Eraser shot, 5 one Pencil shot, 8 makes you Most Wanted, which exists.
+**C. Kill streaks, in every match (Alan: they help; surviving should be really easy in the first matches).**
+First matches ever, beginner rooms, versions 2515 and 2516 (843 players). This corrects the 31% and 20% written here earlier, which counted takedowns with one plane, not in one life:
+
+| | |
+|---|---|
+| Reached 2 / 3 / 5 / 8 takedowns in one life | 40% / 28% / 13% / 2% |
+| Flying time per life, middle player | 47 seconds |
+| How they went down | **80% crashes**, 9% shot, 9% rammed |
+| What ended a run of 2 | 78% of the time a crash |
+| What ended a run of 3 or more | 56% a crash, 22% shot |
+
+- **So surviving means not crashing.** Bots are hardly a danger to them. Streaks and the help near walls ([roadmap row 25](BETA-ROADMAP.md), agreed) belong together: a streak lost to a wall annoys, one lost to a plane makes you want revenge.
+- *Claude's proposal, not agreed:* 3 takedowns without going down earn one Guided Eraser shot, 5 one Pencil shot, 8 make you Most Wanted (exists). The shot is extra, on its own button: your own gun and plane stay, so nothing gets in the way of choosing and buying. Going down loses it. Small marks by the plane fill with each takedown, so it needs no reading.
+- It also lets a new player fire the weapons that unlock at levels 22 and 40, as something earned.
+- *To settle:* strong players get stronger from it, so one shot each time, never a better gun; what bots get; how a beginner aims the eraser, which locks on while held.
+- Today a third takedown in one life pays 25 points and nothing else.
+
 **Not looked up:** how long these modes hold players; nobody publishes that.
 
 ## 6. More ideas
