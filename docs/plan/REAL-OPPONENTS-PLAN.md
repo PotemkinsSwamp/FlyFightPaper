@@ -72,8 +72,55 @@ Alan, 2026-12-29: it stays a course of its own; its end puts them at once into a
   - **Showing the rank (Alan):** the end of a duel shows how your rank moved; the end of a normal match too, but "a lot smaller, not super important or noticeable".
   - **One rank for everything (Alan: "we keep the one rank").** With so few people, two badges would each mean less, and a duel would move only the one nobody sees. Beside it on the profile page: duels won and the longest row of wins. A second one can come once many people duel.
   - **Screens it needs (Alan: "a special UI"):** the Duel button; a "looking for somebody" note in the hangar, later with its three buttons; what the bot is, before you play it; the card with who it is, their rank and yes or no; the round score at the top; the 15 seconds between rounds with "change plane"; the end with the Paper, the rank bar and Rematch.
-  - **2 against 2:** the same rules on River Run and The Gates; whoever is down watches until the round ends.
+  - **2 against 2:** [its own section](#3b-duels-two-against-two).
   - In RIVALS a duel is first to five rounds, from 1 against 1 up to 5 against 5 ([guide](https://www.rivals.wiki/wiki/modes/), not an official page).
+
+## 3b. Duels, two against two
+Alan, 2026-12-29: 2v2 too, on two maps of their own; 2026-12-30: "Let's work on the stuff with the 2v2s because we didn't do any of that." *Everything below is Claude's proposal, not agreed. What isn't named here is the same as one against one.* The nearest thing in other shooters is Call of Duty's Gunfight: two against two, first to six rounds, no healing and nobody comes back within a round ([official guide](https://www.callofduty.com/guides/blackops6/modes/call-of-duty-guides-black-ops-6-multiplayer-mode-guide-gunfight)).
+
+**How a round is won.** Both of the other team down, by shots, rams or crashes. Down means out until the next round. First to 3 rounds. Your own shots don't hurt your partner. All four launch by themselves, two desks at each end; sides change every round. Maps: [River Run and The Gates](../world/small-maps.md), taking turns.
+
+**When you go down first,** you watch your partner from behind, with their health on the screen. There is no button to press and nothing to help with. The strip at the top shows four little planes; one that is down turns grey.
+
+**Seeing each other.** Your partner always shows through walls, in blue, as in team matches. The pulse works as in a duel: nobody hit for 12 seconds, and everybody sees the others for a moment. Safety net after 3 minutes: the team with more health left, both added up, wins the round.
+
+**Getting a partner.** The Duel button first asks 1 v 1 or 2 v 2.
+- The second place has a plus: it invites a Roblox friend, or somebody in your room. An invited friend lands beside you as your partner.
+- Players in one Roblox party are partners by themselves, if they are in the same room.
+- Nobody invited: the game gives you one.
+
+**Who sits where, with as few people as we have:**
+
+| Real people looking | What it becomes |
+|---|---|
+| You alone | after 30 to 45 seconds the three buttons; Play bots: you and a bot against two bots |
+| You and a friend | you two together; after the same wait against two bots |
+| Two who don't know each other | **against each other,** each with a bot partner, because beating a person is what counts |
+| Three | two against one with a bot; friends stay together |
+| Four | two against two; friends stay together, otherwise the strongest with the weakest |
+
+**Bots.** The two partner bots are equally strong when two strangers meet. When you play against bots, each enemy bot matches one of you two and adapts, as in one against one; your partner bot is as good as the enemy ones, never better, so that it doesn't win it for you.
+
+**Somebody leaves in the middle.** A bot of their level takes the plane at the next round; until then the partner flies alone. Leaving counts as a loss for the one who left. Whoever stays loses no rank if it is lost and gets everything if it is won. Somebody who doesn't touch anything for two rounds in a row is replaced the same way.
+
+**Between rounds** the 15 seconds and Ready as before; it goes on early when every real player is ready. You see your partner's plane beside yours.
+
+**At the end** three buttons: **Rematch, New rivals** (you and your partner stay together and look for somebody else), **Back**. A place whose player doesn't want a rematch goes to a bot.
+
+**Prize.** The same Paper a minute, 50 and 30, for each. **The same one rank, moved half as much as one against one,** because half of it is your partner. The limit of three a day counts for the same *opponents*; you can fly with the same friend all day.
+
+**How long** (3,000 rounds each in the balance simulation with random planes in the open, one against one beside it; not the small maps):
+
+| | A round, 1 v 1 | A round, 2 v 2 | A 2 v 2 duel with its breaks | You watch, once you are down first |
+|---|---|---|---|---|
+| Good players (never crash) | 37 s | 47 s | 4.4 min | 24 s in the middle, 1 in 10 over a minute |
+| With some crashes (0.6 a minute) | 21 s | 31 s | 3.2 min | 17 s |
+
+The team that loses a plane first still wins 11 to 18 of 100 rounds, so it is worth staying to the end.
+
+**What it costs to build:** on top of one against one it needs the partner and the four places, watching your partner, a bot as partner and a bot taking over a plane. Four planes on a small map are less to draw than twelve in the town. *Claude's advice:* 1 v 1 first, 2 v 2 right after it in the same week; both by January 7 only if the first goes well.
+
+**Screens:** [1 v 1 or 2 v 2](../../.planning/beta-05/16a-2v2-choose.jpg), [inviting a partner](../../.planning/beta-05/16b-2v2-invite.jpg), [with a partner](../../.planning/beta-05/16c-2v2-team.jpg), [found](../../.planning/beta-05/16d-2v2-found.jpg), [flying](../../.planning/beta-05/16e-2v2-flying.jpg), [watching](../../.planning/beta-05/16f-2v2-watching.jpg), [the end](../../.planning/beta-05/16g-2v2-end.jpg). Between rounds it is the page of the duel with a second plane.
 
 ## Can we tell who is about to leave? (2026-12-30)
 Alan's idea: work out who is more likely to leave and let the bot ease off for them. Match records without the paid testers, 2,709 plays, nearly all in beginner rooms, so read it as a hint.

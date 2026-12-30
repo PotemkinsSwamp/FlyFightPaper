@@ -26,6 +26,7 @@ Every screen that is new or changes for the [0.5 beta update](COME-BACK-TOMORROW
 | Duel: flying | [13](../../.planning/beta-05/13-duel-flying.jpg) | rounds won; the other one's place pulses after 12 seconds without a hit | good |
 | Duel: between rounds | [14](../../.planning/beta-05/14-duel-between-rounds.jpg) | 15 seconds, a Ready button, a check at whoever is ready | his |
 | Duel: the end | [15](../../.planning/beta-05/15-duel-end.jpg) | the rank moves, the Paper, Rematch | good |
+| Two against two | [choose](../../.planning/beta-05/16a-2v2-choose.jpg), [invite](../../.planning/beta-05/16b-2v2-invite.jpg), [with a partner](../../.planning/beta-05/16c-2v2-team.jpg), [found](../../.planning/beta-05/16d-2v2-found.jpg), [flying](../../.planning/beta-05/16e-2v2-flying.jpg), [watching](../../.planning/beta-05/16f-2v2-watching.jpg), [end](../../.planning/beta-05/16g-2v2-end.jpg) | [how it plays](REAL-OPPONENTS-PLAN.md#3b-duels-two-against-two); no new uploads, the pieces are the duel's | new |
 | Paper Grab | [20](../../.planning/beta-05/20-mon-paper-grab.jpg) | small balls: the ones a folded plane leaves today, in its own colour, that stay and look a little ghostly; planes fly through them | his |
 | Ink Spill | [21](../../.planning/beta-05/21-tue-ink-spill.jpg) | how many are clean; a drop over inky planes | good |
 | Steal the Homework | [22](../../.planning/beta-05/22-wed-homework.jpg) | hand-ins, the flag, the beacon over the desk | "a good idea" |
