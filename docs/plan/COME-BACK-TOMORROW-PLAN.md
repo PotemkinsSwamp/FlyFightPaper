@@ -138,22 +138,22 @@ Alan likes modes that come and go by the day; his yes and no: [ruling](../decisi
     | | Plane, and how it plays | Body, nose, wings, tail | Weapons, booster | Speed (boost) | Health |
     |---|---|---|---|---|---|
     | 1 | **All-rounder:** the plane everybody knows | Classic, Classic, Classic, Classic | 2 Pellet Guns | 102 | 120 |
-    | 2 | **Hit and run:** dash in, pop, get out | Swift, Needle, Swept, Classic | Point Popper; Balloon | 136 (184) | 84 |
-    | 3 | **Fortress:** can't chase, let them come | Cardboard Gunship, Blunt, Classic, Tape | 3 Pellet Guns | 45 | 250 |
+    | 2 | **Hit and run:** dash in, pop, get out | Swift, Needle, Swept, Classic | Point Popper, Pellet Gun; Balloon | 132 (178) | 84 |
+    | 3 | **Fortress:** can't chase; a clip while they are far, a pop when they come | Cardboard Gunship, Blunt, Classic, Tape | Paperclip, Point Popper | 46 | 250 |
     | 4 | **Dancer:** turns inside everybody, dies at once | Classic, Compact, Feather, Guide Fin | 2 Rubber Bands | 120 | 52 |
     | 5 | **Chaser:** catches whoever runs | Racing, Long Point, Swept, Ridge | 2 Staple Guns; Propeller | 150 (195) | 77 |
     | 6 | **Bomber:** the crayon for the big hit, tacks while it reloads | Toilet Roll, Blunt, Cardstock, Classic | Stubby Crayon, Thumbtack Shooter | 53 | 214 |
     | 7 | **Trickster:** slow them with spit, then pop | Swift, Needle, Delta, Split | Spitball Straw, Point Popper; Balloon | 129 (174) | 45 |
     | 8 | **Duelist:** click by click, close in | Courier, Compact, Delta, Wide | 2 Thumbtack Shooters | 102 | 112 |
-    | 9 | **Near and far:** a clip while they are far, a pop when they come | Cardboard Gunship, Long Point, Delta, Wide | Paperclip, Point Popper | 72 | 176 |
-    | 10 | **Hunter:** lock on and let it chase them | Courier, Tape, Broad, Tape | 2 Guided Erasers | 73 | 163 |
-    | 11 | **Sniper:** keep away, one exact shot | Classic, Classic, Classic, Ridge | 2 Paperclips | 108 | 130 |
-    | 12 | **Rocket:** the fastest thing in the room, a stream in passing | Racing, Long Point, Swept, Split | 2 Rubber Bands; Twin Bottle Rockets | 139 (209) | 47 |
+    | 9 | **Shredder:** big and still turning, hold the trigger | Cardboard Gunship, Long Point, Delta, Wide | 3 Rubber Bands | 70 | 176 |
+    | 10 | **Sniper:** keep away, one exact shot | Classic, Classic, Classic, Ridge | 2 Paperclips | 108 | 130 |
+    | 11 | **Hunter:** lock on and let it chase them | Courier, Tape, Broad, Tape | Guided Eraser, Rubber Bands | 75 | 163 |
+    | 12 | **Rocket:** the fastest thing in the room | Racing, Long Point, Swept, Split | Thumbtack Shooter; Twin Bottle Rockets | 143 (215) | 47 |
     | 13 | **Double crayon:** two big shots, no second chance | Toilet Roll, Blunt, Broad, Classic | 2 Stubby Crayons | 53 | 190 |
     | 14 | **One shot:** one pencil, one takedown | Classic, Compact, Swept, Ridge | Pencil Launcher | 119 | 136 |
     | 15 | **The golden ram** | Cardboard Gunship, Long Point, Swept, Ridge | none; Twin Bottle Rockets | 87 (131) | 219 |
 
-  - **No filler guns** (Alan's rule, and the records agree). On planes of real players with two kinds of guns: crayon beside pellets, the pellets did 89% of the damage (50 planes); popper beside pellets, 76% (670); popper beside tacks, 75% the tacks (122). Only the paperclip held its own beside pellets, 47% (82), because it does another job: far away. So eleven planes carry one weapon only, and three carry two that need each other: crayon and one tack shooter (20 and 18 damage a second, so neither is the better one), spit and popper, clip and popper.
+  - **The crayon needed a partner that contrasts with it** (Alan). On planes of real players that carry a crayon beside pellets, the pellets did 89% of the damage (50 planes). One crayon and one tack shooter do about the same, 20 and 18 a second. The other mixes stay as they were: a version with one kind of weapon on eleven planes was refused, "they all become the same". Paperclip and popper, which Alan likes, went to the Fortress, because it waits for others anyway.
   - **The golden plane needs no rule of its own before the bell.** Today a ram takes down the plane with less health ([ramming](../systems/damage-and-deaths.md)), and with 219 it has more than any of the others but the Fortress. So everybody shoots it to bring it under their own health, and it has to strike before that. The toughest parts would make it 270, but only 66 fast with the boost, and it would never catch anybody; with speed parts it does 131 for 5 seconds, against 102 to 120 for the usual planes.
   - **Whoever is rammed goes back one plane,** as with the knife in the games above (Claude's reading of Alan's "a ramming does make you go down", to confirm). About 8 in 100 takedowns are rams today, some by accident. Taken down any other way you keep your step.
   - **On the screen:** the row of planes, yours lit, and how far the leader is. Whoever is gold is shown to everybody.
