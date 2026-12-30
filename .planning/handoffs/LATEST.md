@@ -20,8 +20,8 @@ Previous (marketing): [TikTok and Moments read, creators picked](handoff-2026-12
 
 [First Fold trails saved](handoff-2026-12-09-1629-trails-lane-first-fold-saved.md). Cloud version 1623 includes Dragon gold and ash, unpublished. Next check ordinary equipment with two players.
 
-★ START HERE (beta): the slow phones plan is agreed and comes before everything else; nothing built. Next: Alan's go to build, step 1 (the invisible town) with step 5 (the clock). [handoff-2026-12-30-1610-beta-lane-slow-phones-plan.md](handoff-2026-12-30-1610-beta-lane-slow-phones-plan.md)
-Previous (beta): [All four small maps built](handoff-2026-12-30-0411-beta-lane-four-small-maps.md)
+★ START HERE (beta): slow phones built, all five steps, and the 2-second freeze at match start is gone; not published. Next: the Crash Course in Fan Circle, beginner rooms of 6, the slow heal. [handoff-2026-12-30-1754-beta-lane-slow-phones-built.md](handoff-2026-12-30-1754-beta-lane-slow-phones-built.md)
+Previous (beta): [the slow phones plan](handoff-2026-12-30-1610-beta-lane-slow-phones-plan.md)
 
 
 
