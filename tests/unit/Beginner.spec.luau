@@ -21,7 +21,7 @@ function Spec.run()
  -- A room of planes with a real CombatService over them: hits() is what the target lost, and what was told of it.
  local function room()
   local told={}
-  local flight={byId={},records={},catalog={get=function() return {} end},protected=function() return false end,spitCredit=function() end,watch=function() end}
+  local flight={byId={},records={},catalog={get=function() return {} end},protected=function() return false end,spitCredit=function() end,calm=function() return false end,watch=function() end}
   function flight:damage(p,amount) p.model:SetAttribute("Health",p.model:GetAttribute("Health")-amount) end
   local combat=setmetatable({flight=flight,info={},shots={},cards={},events={},cosmeticEvents={},totalHits=0},Combat)
   combat.onDamage=function(_,_,amount) table.insert(told,amount) end

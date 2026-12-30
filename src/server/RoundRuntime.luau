@@ -268,17 +268,19 @@ function Runtime.new(flight,combat,bots,profiles,commerce)
    end)
   elseif action=="practice" then self:practice(player,value)
   elseif action=="lesson" then self:lesson(player,value)
+  elseif action=="courseMap" then if value==true then self:courseMap(player) else self:dropMap(player) end -- (the first desk's question is being read, or was answered with a no)
   elseif action=="range" and type(value)=="string" then self:rangeAction(player,value)
   elseif action=="practiceDone" then
    if flight.pilots[player] and flight.pilots[player].practice then self:withdraw(player) end
    self:lessonRoom(false) -- a real practice room sends the player on to a match room instead
+   self:dropMap(player)
    if value~="menu" then self:join(player) end -- "menu": the player left the lesson for the menu, not a match
    bots:fill()
   elseif action=="lessonDone" and value=="crash" then
    -- The Crash Course's end: its chest, once (ProfileService crashChest). Steps may be skipped, so what is checked is the room, the
-   -- lesson being flown now, and that it wasn't started a moment ago.
+   -- last part being flown now, and that the course wasn't started a moment ago.
    local p,profile=flight.pilots[player],self.profiles:view(player)
-   if p and p.crashFrom and os.clock()-p.crashFrom>15 and self:tutorialRoom() and profile and not profile.lessons.crash then
+   if p and p.lessonIs=="crash3" and os.clock()-p.crashFrom>15 and profile and not profile.lessons.crash then
     if self.matchmaking:isTutorialRoom() then player:SetAttribute("CoursePrize",true) end -- (opened in the match room they go on to: MatchmakingAdapter)
     self:reward(player.UserId,"crash:"..player.UserId,{kind="crashChest"},nil,function() self:sendProfile(player) end)
     pcall(Telemetry.event,player,"LessonFinished",1,"Lesson - crash")
@@ -326,6 +328,7 @@ function Runtime.new(flight,combat,bots,profiles,commerce)
   else self.hangar:handle(player,action,value) end
  end)
  Players.PlayerRemoving:Connect(function(player)
+  self:dropMap(player)
   self.joined[player]=nil;self.aim:leave(player)
   if self.engine.round and self.engine.phase=="ACTIVE" then self.engine:disconnect(tostring(player.UserId)) end -- (from the menu too, where there is no plane to remove)
  end)
@@ -955,7 +958,12 @@ function Runtime:crowdAct(key,what,value)
  self:tellAll(event)
  return true
 end
-function Runtime:tellAll(event) Root.CombatEvents:FireAllClients({event}) end
+-- (whoever is having a lesson beside the match hears nothing of it)
+function Runtime:tellRoom(remote,what)
+ if not next(self.maps or {}) then remote:FireAllClients(what);return end
+ for _,player in Players:GetPlayers() do if not player:GetAttribute("OwnLesson") then remote:FireClient(player,what) end end
+end
+function Runtime:tellAll(event) self:tellRoom(Root.CombatEvents,{event}) end
 function Runtime:stepCrowd()
  local crowd=self.engine.phase=="RESULTS" and self.crowd
  for i=crowd and #crowd.plan or 0,1,-1 do
@@ -1496,26 +1504,32 @@ end
 -- (practice target planes), pal=mode or false (Combat Training's one enemy: "circle" flies the course and never
 -- shoots, "pellet" starts behind you and its shots hit you from behind until you're at half Health (BotService:palAmbush), "eraser" fires slow erasers until one misses)}.
 -- Targets and Pals fight only this player (CombatService:enemy) and can never fold them (CombatService:hit).
-local PAL_MODES={circle=true,pellet=true,eraser=true,run=true}
+local PAL_MODES={circle=true,pellet=true,eraser=true,away=true,tail=true} -- (away, tail: the Crash Course's, BotService:palFly)
+-- A place of the small map's course (SmallMaps), in the world.
+local function way(p,name) return p.area.turn*Vector3.new(table.unpack(p.area.map.course[name])) end
 -- A practice target's whole path, so the lead ring can follow the real curve rather than guess from its turn
 -- (FlightHUD); heldAt = frozen at that moment (TrainingCourse.pathAt).
 local function publishDrill(d) d.model:SetAttribute("DrillPath",game:GetService("HttpService"):JSONEncode(d.drill.path)) end
 function Runtime:lesson(player,cmd)
  local p=self.flight.pilots[player]
- if type(cmd)~="table" or not p or not p.practice or not self:tutorialRoom() then return end
+ if type(cmd)~="table" or not p or not p.practice or not (p.area or self:tutorialRoom()) then return end
  if type(cmd.slow)=="boolean" then p.slow=cmd.slow and Course.SLOW_MO or nil;p.model:SetAttribute("SlowMo",p.slow) end
  -- A share of speed (Flight School's hoops and landing: a little slower, not slow motion).
  if type(cmd.slow)=="number" and cmd.slow>=Course.SLOW_MO and cmd.slow<=1 then p.slow=cmd.slow;p.model:SetAttribute("SlowMo",p.slow) end
  if cmd.repair==true then p.model:SetAttribute("Health",p.stats.health) end
  -- The Crash Course: in the air at once, low Lift before the fan, torn before the way home, its balloons, and a tired runaway.
  if p.crash then
-  if cmd.air==true and p.model:GetAttribute("State")=="DESK" then local from=Course.POINTS[1]+Vector3.new(0,85,0);p.body.CFrame=CFrame.lookAt(from,from-Vector3.zAxis) --[[straight down the room: nothing in the way for 1,000 studs]];self.flight:fly(p) end
+  if cmd.air==true and p.model:GetAttribute("State")=="DESK" then p.body.CFrame=CFrame.lookAt(way(p,"start"),way(p,"facing"));self.flight:fly(p) end
   if cmd.lift==.25 or cmd.lift==1 then p.model:SetAttribute("Lift",(p.model:GetAttribute("LiftMax") or 90)*cmd.lift) end
+  if cmd.land==true then p.noLand=nil end
   if cmd.hurt==true then p.model:SetAttribute("Health",math.ceil(p.stats.health*.3)) end
   if cmd.home==true and p.model:GetAttribute("State")=="FLYING" then self.flight:replace(p) end -- (Skip on the way home: on its desk for the guns)
   if cmd.balloons==false then self:clearBalloons(p) end
   local foe=self.flight.byId["tutorialFoe"..player.UserId]
-  if cmd.tire==true and foe and foe.pal then foe.pal.speed=math.max(.35,foe.pal.speed-.15) end
+  if foe and foe.pal and foe.pal.way then
+   if cmd.tire==true then foe.pal.gap,foe.pal.speed=math.max(60,foe.pal.gap-60),math.max(.7,foe.pal.speed-.1) end
+   if cmd.past==true and foe.pal.mode=="tail" then foe.pal.mode,foe.pal.shoots,foe.pal.gap,foe.pal.speed,foe.pal.at="past",nil,190,.9,workspace:GetServerTimeNow() end
+  end
  end
  -- Combat School's last part hands over the eraser: the plane refolds in the air with one on right click.
  if cmd.eraser==true and not table.find(p.loadout.weapon_mounts,"eraser") then self.flight:refold(p,Loadouts.make(self.flight.catalog,"training")) end
@@ -1559,6 +1573,7 @@ function Runtime:lesson(player,cmd)
   end
   local function spotFor(spec,i)
    for _,center in Course.candidates(spec,p.body.Position,heading) do if clear(spec,center) then return center end end
+   if p.area then return p.body.Position+heading*spec.range end
    return Course.POINTS[(i-1)%#Course.POINTS+1]
   end
   for i,spec in ipairs(list) do
@@ -1587,7 +1602,7 @@ function Runtime:lesson(player,cmd)
   -- step (or a replayed lesson) gets refolded when it has the wrong one (Alan 2026-10-22: INCOMING in step 8).
   local loadout=Loadouts.make(self.flight.catalog,cmd.pal=="eraser" and "training" or "training_pellets")
   if not foe then
-   foe=self.flight:add(nil,{id=id,name="Paper Pal",tier="rookie",loadout=loadout,loadoutName="training"})
+   foe=self.flight:add(nil,{id=id,foeOf=p.id,area=p.area,seat=p.area and p.area.seats[2],name="Paper Pal",tier="rookie",loadout=loadout,loadoutName="training"})
    if not foe then return end
   elseif (table.find(foe.loadout.weapon_mounts,"eraser")~=nil)~=(cmd.pal=="eraser") then
    foe.loadout=loadout;self.flight:replace(foe)
@@ -1595,14 +1610,17 @@ function Runtime:lesson(player,cmd)
   -- Pals fly exactly your speed (same plane; Alan 2026-10-19: slower ones were harder, you overshoot and circle
   -- them) and can't crash or run out of Lift (gentle).
   foe.foeOf=p.id;foe.lessonPlayer=player;foe.gentle=true;foe.model:SetAttribute("Gentle",true)
-  foe.pal={mode=cmd.pal=="run" and "circle" or cmd.pal,runs=cmd.pal=="run",speed=cmd.pal=="run" and p.slow or 1,at=workspace:GetServerTimeNow(),eraserSlow=foe.pal and foe.pal.eraserSlow or .8}
+  foe.pal={mode=cmd.pal,speed=1,at=workspace:GetServerTimeNow(),eraserSlow=foe.pal and foe.pal.eraserSlow or .8}
+  if p.area then
+   local ways={};for i,at in p.area.map.course.away do ways[i]=p.area.turn*Vector3.new(table.unpack(at)) end
+   foe.pal.way,foe.pal.again,foe.pal.i,foe.pal.gap,foe.pal.shoots=ways,p.area.map.course.again,1,cmd.pal=="tail" and 120 or 300,cmd.pal=="tail" or nil
+  end
   player:SetAttribute("TutorialFoe",id)
   -- The next Pal now, not after the wait. The ambush (pellet) always starts afresh behind you, even if the last
   -- step's Pal already came back ahead of you, or the step restarted (Alan 2026-10-21: it kept appearing in front).
   local state=foe.model:GetAttribute("State")
   if state=="DESTROYED" or cmd.pal=="pellet" and state~="DESK" then self.flight:replace(foe) end
   self.bots:placePal(foe) -- in the air now, so the step's read pause holds it too
-  if cmd.pal=="run" then foe.model:SetAttribute("MaxHealth",30);foe.model:SetAttribute("Health",30) end -- (a good hit or two)
  end
 end
 -- The Crash Course's balloons (TrainingCourse.BALLOONS): card targets like the Range's, popped by a shot or by flying into one.
@@ -1616,7 +1634,7 @@ function Runtime:clearBalloons(p)
 end
 -- One Combat School practice target plane on its spot (TrainingCourse.DRILLS), flown there by FlightService.
 function Runtime:addDrill(player,p,spec,i,center,side)
- local d=self.flight:add(nil,{id="drill"..player.UserId.."_"..i,name="Target",loadout=self.flight.catalog:starterLoadout(),loadoutName="pellet"})
+ local d=self.flight:add(nil,{foeOf=p.id,id="drill"..player.UserId.."_"..i,name="Target",loadout=self.flight.catalog:starterLoadout(),loadoutName="pellet"})
  if not d then return nil end
  self.bots.brains[d.id]=nil -- no brain: FlightService flies it on its spot
  d.foeOf=p.id;d.lessonPlayer=player;d.drill={spec=spec,t0=workspace:GetServerTimeNow(),center=center,face=p.body.Position,side=side}
@@ -1638,7 +1656,6 @@ function Runtime:rangeTargets(player,p)
   if rows=="all" or spec.row==rows then
    if not c then
     local target=Course.difficulty(spec,player:GetAttribute("RangeDifficulty"))
-    if p.crash then target.health=6 end -- (the Crash Course: everything you shoot at breaks)
     self.combat:addCard(p,id,target,origin*spec.at,origin.RightVector)
    end
   elseif c then self:lowerCard(c) end
@@ -1672,7 +1689,7 @@ end
 -- A shot hit a row-picker plate: those rows stand, that plate stays down (the others stand back up).
 function Runtime:rangePick(player,rows)
  local p=self.flight.pilots[player]
- if not p or not p.pin then return end
+ if not p or not p.pin or p.area then return end -- (the Crash Course is there for its hangar only)
  player:SetAttribute("RangeRows",rows);player:SetAttribute("RangeShots",0);player:SetAttribute("RangeHits",0)
  local stage=workspace:FindFirstChild("RangeStage")
  for _,plate in stage and stage:GetChildren() or {} do
@@ -1712,13 +1729,70 @@ function Runtime:smallMap(player,name)
  local key,skin,trail=self.flight.selectedLooks(player)
  if self.flight:add(player,{area=area,seat=area.seats[1],loadout=self.flight.selectedLoadout(player),practice=true,skin=skin,trail=trail,lookKey=key}) then player:SetAttribute("InMatch",true) end
 end
+-- The Crash Course (Alan 2026-12-29, docs/decisions/2026-12-30-the-crash-course-in-fan-circle.md): one player's own Fan Circle beside the
+-- match, in the room they are in; nobody moves anywhere. Its map stands from the first desk's question, or the first part, to the end.
+function Runtime:courseMap(player)
+ self.maps=self.maps or {}
+ local mine=self.maps[player]
+ if not mine then
+  self.mapAt=self.mapAt or setmetatable({},{__mode="k"})
+  if not player:GetAttribute("ClassroomLoaded") or os.clock()-(self.mapAt[player] or -9)<3 then return nil end
+  mine={};self.mapAt[player]=os.clock();self.maps[player]=mine
+  local area=self.flight:openArea("fanCircle",{player})
+  mine.area,area.kept=area,true
+  if self.maps[player]~=mine or not player.Parent then area.kept=nil;self.flight:leaveArea(area);if self.maps[player]==mine then self.maps[player]=nil end;return nil end -- (they left while it was being made)
+ end
+ while not mine.area do task.wait() end
+ return self.maps[player]==mine and mine.area or nil
+end
+function Runtime:dropMap(player)
+ player:SetAttribute("OwnLesson",nil);self.viewText=nil -- (the round's news again, changed or not)
+ local mine=self.maps and self.maps[player];if not mine then return end
+ self.maps[player]=nil
+ if mine.area then mine.area.kept=nil;self.flight:leaveArea(mine.area) end
+end
+-- Its parts: `quick` (the first desk: the flight alone) or `crash` (the same flight, then the rest); `crash2` in the hangar, on the Range's
+-- stage; `crash3` back in the small map with the plane built there. With nobody else in the room its match waits (lessonRoom).
+local COURSE={quick=true,crash=true,crash2=true,crash3=true}
+function Runtime:course(player,lesson)
+ self.entering=self.entering or {}
+ if self.entering[player] then return end
+ self.entering[player]=true
+ local area=self:courseMap(player)
+ self.entering[player]=nil
+ local profile=self.profiles:view(player)
+ if not area or not profile then return end
+ local was=self.flight.pilots[player]
+ local from,built=was and was.crashFrom,was and was.pin and was.loadout
+ if was then self:withdraw(player) end
+ self.flight:giveBack(player)
+ player:SetAttribute("OwnLesson",area.slot)
+ self.view:FireClient(player,{phase="READY",mode="FFA",pilots={},serverTime=os.clock()}) -- (the match goes off their screen)
+ if not self:tutorialRoom() and #Players:GetPlayers()==1 and not Root:GetAttribute("DevBeside") then self:lessonRoom(true) end
+ if self:tutorialRoom() then self:quietRoom() else self.flight.active=true end
+ local hangar=lesson=="crash2"
+ local slot=profile.rangeSlot
+ if hangar then -- (its plane is saved with every tap: over a Range build nobody has touched, while there is one)
+  for i,build in profile.rangePresets do if BuilderModel.equal(build.loadout,self.flight.catalog:starterLoadout()) then slot=i;break end end
+  player:SetAttribute("RangeSlot",slot)
+ end
+ local key,skin,trail=self.flight.selectedLooks(player,hangar)
+ local p=self.flight:add(player,{area=area,seat=area.seats[1],practice=true,skin=skin,trail=trail,lookKey=key,loadoutName=hangar and "range" or "training",
+  loadout=hangar and profile.rangePresets[slot].loadout or lesson=="crash3" and built or Loadouts.make(self.flight.catalog,"training_crash")})
+ if not p then return end
+ p.crash,p.crashFrom,p.lessonIs,p.lessonAt=true,lesson~="quick" and lesson~="crash" and from or os.clock(),lesson,os.clock()
+ p.gentle,p.noLand,p.keepLift=true,true,hangar or lesson=="crash3"
+ p.model:SetAttribute("Gentle",true)
+ for _,name in {"DrillDown","PalFolds","EraserHits"} do player:SetAttribute(name,0) end
+ player:SetAttribute("InMatch",true)
+end
 function Runtime:practice(player,lesson)
  if not player:GetAttribute("ClassroomLoaded") or not self.profiles:view(player) then return end
  -- How many new players take the tutorial (the first-minutes count's yes/no): Creator Dashboard > Analytics > Custom.
  if not self:tutorialRoom() and self.profiles:view(player).statistics.matches==0 then
   pcall(Analytics.LogCustomEvent,Analytics,player,"TutorialStarted",1,{[Enum.AnalyticsCustomFieldKeys.CustomField01.Name]="Lesson - "..tostring(lesson)})
  end
- local crashWas=self.flight.pilots[player] and self.flight.pilots[player].crashFrom -- (its second half starts: practice "crash2")
+ if COURSE[lesson] then self:course(player,lesson);return end
  if self.flight.pilots[player] then self:withdraw(player) end
  self.flight:giveBack(player)
  -- A lesson from a match room opens a private room for it, unless this room can be it (lessonRoom).
@@ -1739,21 +1813,17 @@ function Runtime:practice(player,lesson)
  -- The Range flies its own builds, starting on the one last flown there (Alan 2026-10-19).
  -- The Hangar Tour runs in the Range on the same builds (TUTORIAL-PLAN Lesson 3).
  local profile=self.profiles:view(player)
- local range=lesson=="range" or lesson=="hangar" or lesson=="crash2" -- (crash2: the Crash Course's second half, CrashCourse)
+ local range=lesson=="range" or lesson=="hangar"
  local slot=profile.rangeSlot
- if lesson=="crash2" then -- (its plane is saved with Test in Range: over a Range build nobody has touched, while there is one)
-  for i,build in profile.rangePresets do if BuilderModel.equal(build.loadout,self.flight.catalog:starterLoadout()) then slot=i;break end end
- end
  if range then player:SetAttribute("RangeSlot",slot) end
- local loadout=range and profile.rangePresets[slot].loadout or Loadouts.make(self.flight.catalog,lesson=="combat" and "training_pellets" or lesson=="crash" and "training_crash" or "training")
+ local loadout=range and profile.rangePresets[slot].loadout or Loadouts.make(self.flight.catalog,lesson=="combat" and "training_pellets" or "training")
  local key,skin,trail=self.flight.selectedLooks(player,range) -- (a lesson's training plane wears your picked plane's)
  local p=self.flight:add(player,{loadout=loadout,loadoutName=range and "range" or "training",practice=true,skin=skin,trail=trail,lookKey=key})
  if not p then player:SetAttribute("MenuMessage","No free desk for practice right now. Try again in a moment.");return end
  -- Flight School can't be lost (Alan 2026-10-18): walls only bounce you off, Lift stops at 1 second and Boost at 0.01.
  -- Combat School's aiming part asks for gentle itself (lesson cmd); its fights keep crashes (Alan).
- p.crash=lesson=="crash" or lesson=="crash2" or nil;p.crashFrom=p.crash and (lesson=="crash2" and crashWas or os.clock())
  p.lessonIs,p.lessonAt=lesson,os.clock()
- p.gentle=lesson=="flight" or lesson=="crash";p.model:SetAttribute("Gentle",p.gentle or nil)
+ p.gentle=lesson=="flight";p.model:SetAttribute("Gentle",p.gentle or nil)
  -- Combat School is about aiming and fighting: Lift stays full the whole lesson (Alan 2026-10-19).
  p.keepLift=lesson=="combat" or range
  for _,key in {"DrillDown","PalFolds","PalEraserHits","PalEraserMisses","EraserHits"} do player:SetAttribute(key,0) end
@@ -1764,8 +1834,8 @@ function Runtime:join(player)
  if not self.profiles:view(player) then return end
  self:firstMinutes(player,3)
  if not self.matchmaking:admit(player) then return end
- if Root:GetAttribute("DevTutorialRoom") then -- somebody else is having a lesson here: the match goes on, and their lesson asks for a room of its own
-  for _,other in pairs(table.clone(self.flight.pilots)) do if other.practice and other.player then self:withdraw(other.player) end end
+ if Root:GetAttribute("DevTutorialRoom") then -- somebody else is having a lesson here: the match goes on; the Crash Course stays in its small map, another lesson asks for a room of its own
+  for _,other in pairs(table.clone(self.flight.pilots)) do if other.practice and other.player and not other.area then self:withdraw(other.player) end end
   self:lessonRoom(false);task.defer(function() if not self.finished then self.bots:fill() end end)
  end
  self.joined[player]=true;player:SetAttribute("InMatch",true)
@@ -1804,7 +1874,7 @@ function Runtime:finish()
  self.lastRound={mode=self.engine.round.mode,seconds=self.engine.round.endedAt-self.engine.round.startedAt,records=self.flight.records,shots=self.combat.totalFired-(self.startShots or 0),hits=self.combat.totalHits-(self.startHits or 0)}
  self:earnings()
  self:queueSettlement()
- local pilots={};for _,p in pairs(self.flight.pilots) do if p.practice then table.insert(pilots,p) end end
+ local pilots={};for _,p in pairs(self.flight.pilots) do if p.practice and not p.area then table.insert(pilots,p) end end
  for _,p in ipairs(pilots) do
   self.flight:remove(p,"round_end")
   if p.player then p.player:SetAttribute("InMatch",false) end -- practice ends with the round
@@ -2091,7 +2161,7 @@ function Runtime:step(dt)
  if self.rewardQueue then self.rewardQueue:step() end
  if self.voice then self:stepVoice() end
  -- The tutorial room has no match: the round engine waits (Studio's stand-in room resumes its paused match after).
- for _,p in pairs(self.flight.pilots) do if p.pin and p.player and p.model:GetAttribute("State")=="FLYING" then self:rangeTargets(p.player,p) end end
+ for _,p in pairs(self.flight.pilots) do if p.pin and p.player and not p.area and p.model:GetAttribute("State")=="FLYING" then self:rangeTargets(p.player,p) end end
  if self.flight.tutorialRoom then return end
  if self.engine.round then
   if self.engine.phase=="ACTIVE" then
@@ -2160,6 +2230,6 @@ function Runtime:step(dt)
  if ok and text==self.viewText and clock==self.viewClock then return end
  self.viewText,self.viewClock=ok and text or nil,clock
  snapshot.serverTime=now
- self.view:FireAllClients(snapshot)
+ self:tellRoom(self.view,snapshot)
 end
 return Runtime

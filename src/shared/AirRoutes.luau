@@ -16,7 +16,8 @@ function Routes.new(flight)
 	local box=roomOverlap(flight)
 	local size=flight.boundsSize
 	local config=require(game.ReplicatedStorage.FlyFightPaper.Generated.Gameplay).world
-	for _,y in ipairs(config.route_y_positions) do
+	for _,position in flight.points or {} do if fits(position,box) then table.insert(self.nodes,position) end end -- (a small map's: SmallMaps `course`)
+	for _,y in ipairs(flight.points and {} or config.route_y_positions) do
 		local height=y*math.min(1,size.Y/config.height_studs)
 		for _,column in ipairs(config.route_x_positions) do
 			local x=column*math.min(1,size.X/config.width_studs)

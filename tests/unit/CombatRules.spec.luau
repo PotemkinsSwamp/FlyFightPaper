@@ -18,7 +18,7 @@ function Spec.run()
 		local model=Instance.new("Model");model.Parent=game.ServerStorage;model:SetAttribute("State","FLYING")
 		local body=Instance.new("Part");body.Anchored=true;body.CFrame=CFrame.identity;body.Parent=model
 		local p={id="tap",kind="human",life=1,model=model,body=body,loadout=loadout,stats=catalog:deriveStats(loadout)}
-		local service=setmetatable({cards={},shotCount=0,totalFired=0,serial=0,shots={},events={},cosmeticEvents={},info={},random=Random.new(),flight={catalog=catalog,records={}}},Combat)
+		local service=setmetatable({cards={},shotCount=0,totalFired=0,serial=0,shots={},events={},cosmeticEvents={},info={},random=Random.new(),flight={catalog=catalog,records={},byId={}}},Combat)
 		service:attach(p)
 		return service,p,model
 	end
@@ -477,7 +477,7 @@ function Spec.run()
 		local function plane(id) local m=Instance.new("Model");m:SetAttribute("State","FLYING");m:SetAttribute("Health",100)
 			local b=Instance.new("Part");b.Parent=m;return {id=id,model=m,body=b} end
 		local shooter,target=plane("a"),plane("b")
-		local service=setmetatable({info={b={history={}}},events={},cosmeticEvents={},totalHits=0,flight={catalog=catalog,records={a={damage=0,hits=0}},
+		local service=setmetatable({info={b={history={}}},events={},cosmeticEvents={},totalHits=0,flight={byId={},calm=function() return false end,catalog=catalog,records={a={damage=0,hits=0}},
 			protected=function() return false end,spitballs=function() return 4 end,damage=function(_,_,amount) table.insert(taken,amount) end}},Combat)
 		service:hit(shooter,target,10,1,nil,"rubber")
 		target.spitStuck=4

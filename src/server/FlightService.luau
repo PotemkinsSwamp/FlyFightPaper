@@ -34,7 +34,7 @@ local MonorailRules=require(Root.Shared.MonorailRules)
 local Course=require(Root.Shared.TrainingCourse)
 local SmallTown=require(script.Parent.SmallTown)
 -- What a plane hit, for the match record: the whole toy or fitting ("tube-tower"), not the piece of it ("Body-Walls").
-local GROUPS={DeskKids=true,CityToys=true,ClassroomDecor=true,Schoolyard=true,Ducts=true}
+local GROUPS={DeskKids=true,["Fan Circle piece"]=true,CityToys=true,ClassroomDecor=true,Schoolyard=true,Ducts=true}
 local function thing(part,room)
  local at=part
  while at.Parent and at.Parent~=room and at.Parent~=workspace and not GROUPS[at.Parent.Name] and at.Parent.Parent~=workspace:FindFirstChild("SmallTowns") do at=at.Parent end
@@ -190,6 +190,7 @@ end
 function Service:rosterActors()
  local actors={};local now=workspace:GetServerTimeNow()
  for _,p in pairs(self.pilots) do
+  if p.area then continue end
   local state=p.model:GetAttribute("State")
   table.insert(actors,{key=p.id,userKey=p.player and p.id,controllerType=p.kind,displayName=p.name,profileName=p.kind=="bot" and p.tier or nil,
    teamId=p.team,state=state=="DESK" and "SPAWN_READY" or state,trustedSafeParkedService=state=="DESK" and self:protected(p,now),recentDamageCredit=now-(p.lastHitAt or -math.huge)<=10})
@@ -214,7 +215,7 @@ function Service:add(player,options)
  local desk=self.desks[seat]
  local home=CFrame.new(desk.Position+Vector3.new(0,desk.Size.Y/2+2.8,0))*CFrame.Angles(0,desk.Name:find("North") and math.pi or 0,0)
  local p={key=key,id=id,player=player,kind=player and "human" or "bot",name=player and player.DisplayName or options.name,
-  seat=seat,home=home,area=options.area,loadout=options.loadout or self.catalog:starterLoadout(),loadoutName=options.loadoutName or "pellet",tier=options.tier or "regular",practice=options.practice,life=0}
+  seat=seat,home=home,area=options.area,loadout=options.loadout or self.catalog:starterLoadout(),loadoutName=options.loadoutName or "pellet",tier=options.tier or "regular",practice=options.practice,life=0,foeOf=options.foeOf}
  -- Bots wear skins by difficulty (Alan 2026-11-13), picked once and kept all match; drawn on players' screens only.
  if player then p.skin,p.trail,p.lookKey=options.skin~="" and options.skin or nil,options.trail~="" and options.trail or nil,options.lookKey
   local dev=Run:IsStudio() and typeof(player)=="Instance" and player:GetAttribute("DevSkin") -- the Studio "Dev: skin" button (HangarService "devSkin"; test players are tables)
@@ -243,12 +244,16 @@ end
 -- Rounds never stop (Alan 2026-10-17, docs/decisions/2026-10-17-rounds-never-stop.md). A new round starts where
 -- everyone is: a clean record, full health (wear gone), Lift and boost.
 function Service:newRound(p)
- self.records[p.id]=self:newRecord(p);p.protectionRemaining=Desk.protected_seconds_per_life
+ self.records[p.id]=self:newRecord(p)
+ if p.area then return end -- (a lesson in its own small map: no round of theirs)
+ p.protectionRemaining=Desk.protected_seconds_per_life
  for key,value in pairs({Health=p.stats.health,MaxHealth=p.stats.health,OriginalHealth=p.stats.health,Lift=p.stats.lift,Boost=p.model:GetAttribute("BoostMax") or 0,Kills=0}) do p.model:SetAttribute(key,value) end
 end
 -- Between rounds nothing hurts and walls only bounce you off. Pilots' screens read WallsSafe so they don't play a crash
 -- the server won't make; a scrape that lasted the whole break starts fresh when it ends (2026-10-23: a plane left
 -- against a wall in the break folded the instant the next round began).
+-- Is this plane in that break? Not in a small map: a lesson there goes on.
+function Service:calm(p) return self.safe and not p.area end
 function Service:setSafe(on)
  self.safe=on;Root:SetAttribute("WallsSafe",on or nil)
  if not on then for _,p in pairs(self.pilots) do p.scrapeSince=nil end end
@@ -259,6 +264,7 @@ end
 function Service:hold(on)
  self.holding=on or nil
  for _,p in pairs(self.pilots) do
+  if p.area then continue end
   local ok,err=pcall(function()
    if not on then p.model:SetAttribute("Lift",p.stats.lift) end
    self:freeze(p,on)
@@ -403,7 +409,7 @@ end
 -- winners' moment is over). Never a way out of a fight.
 function Service:home(p)
  local key="desk:"..p.seat
- if not self.safe or p.practice or p.pin or p.model:GetAttribute("State")=="DESK" and p.padKey==key then return false end
+ if not self.safe or p.practice or p.area or p.pin or p.model:GetAttribute("State")=="DESK" and p.padKey==key then return false end
  if (self.padReservations[key] or p.id)~=p.id then return false end
  if p.finishService then p.finishService() end
  if p.padKey then self.padReservations[p.padKey]=nil;p.padKey=nil end
@@ -541,7 +547,7 @@ end
 -- `walls`: the room hurts even a protected plane; protection only stops enemy fire and rams.
 -- `how`: how this hit could bring the plane down, for the death line (Lines.death).
 function Service:damage(p,amount,cause,walls,how)
- if self.safe then return 0 end -- between rounds nothing hurts
+ if self:calm(p) then return 0 end -- between rounds nothing hurts
  if p.model:GetAttribute("State")=="DESTROYED" or not walls and self:protected(p,workspace:GetServerTimeNow()) then return 0 end
  local actual=math.min(p.model:GetAttribute("Health"),math.max(0,amount))
  if actual>0 then p.damageCount=(p.damageCount or 0)+1 end
@@ -668,10 +674,10 @@ function Service:impact(p,normal,part,now,dt,pushed)
   return
  end
  -- Where walls don't fold you, a plane that hasn't got away from one after a second is stuck in it (players 2026-12-24).
- if (self.safe or p.gentle or self:forgiven(p)) and (p.crash or not p.slow) and now-p.scrapeSince>=Gameplay.combat.stuck_seconds
+ if (self:calm(p) or p.gentle or self:forgiven(p)) and (p.crash or not p.slow) and now-p.scrapeSince>=Gameplay.combat.stuck_seconds
   and (p.body.Position-(p.scrapeFrom or p.body.Position)).Magnitude<Gameplay.combat.stuck_studs and self:bringBack(p,"stuck",now) then return end
  -- Between rounds, and in Flight School, walls only bounce you off.
- if self.safe or p.gentle then p.model:SetAttribute("CollisionNormal",normal);p.model:SetAttribute("DeflectUntil",now+.35);return end
+ if self:calm(p) or p.gentle then p.model:SetAttribute("CollisionNormal",normal);p.model:SetAttribute("DeflectUntil",now+.35);return end
  local how={kind="crash",part=part.Name,thing=thing(part,self.room),outOfLift=p.model:GetAttribute("Lift")<=0}
  -- (the train's front running into you ends you everywhere: into is endless)
  if amount>=p.stats.health and not floored and into<math.huge and self:forgiven(p) then
@@ -748,7 +754,7 @@ end
 -- only ever crash itself this way.
 -- `cost`: in a beginner's room, the share of health its client worked out for the hit (Rules.wallCost).
 function Service:crashed(p,part,cost)
- if p.model:GetAttribute("State")~="FLYING" or self.safe or p.gentle then return false end
+ if p.model:GetAttribute("State")~="FLYING" or self:calm(p) or p.gentle then return false end
  if p.takeoffExit and workspace:GetServerTimeNow()<(p.spawnProtectionUntil or 0) then return false end -- (the launch bubble: Service:impact)
  if typeof(part)~="Instance" or not part:IsA("BasePart") or not (part:IsDescendantOf(self.room) or part:IsDescendantOf(self.towns) or part:IsDescendantOf(self.kids)) or not part.CanCollide then return false end
  if not table.find(workspace:GetPartBoundsInRadius(p.body.Position,40,self.overlap),part) then self:putBack(p,"crash not seen",workspace:GetServerTimeNow());return false end
@@ -760,7 +766,7 @@ function Service:crashed(p,part,cost)
 end
 -- A duct fan blade: a big bite out of the plane and a shove the way the blade was moving.
 function Service:fanHit(p,push,now)
- if self.safe or p.gentle then return end
+ if self:calm(p) or p.gentle then return end
  self:damage(p,p.stats.health*Gameplay.world.ducts.fans.damage_share,"fan",true,{kind="fan"})
  if p.model:GetAttribute("State")~="FLYING" then return end
  p.model:SetAttribute("Knock",push*60);p.model:SetAttribute("KnockUntil",now+.3)
@@ -821,7 +827,7 @@ function Service:rammed(p,model)
 end
 function Service:inServiceZone(p,origin)
  local homes={}
- for _,desk in ipairs(self.desks) do table.insert(homes,desk.CFrame*CFrame.new(0,desk.Size.Y/2+2.8,0)) end
+ for _,desk in pairs(self.desks) do table.insert(homes,desk.CFrame*CFrame.new(0,desk.Size.Y/2+2.8,0)) end
  for _,desk in ipairs(self.neutralDesks) do for _,x in ipairs({-48,48}) do table.insert(homes,desk.CFrame*CFrame.new(x,desk.Size.Y/2+2.8,0)) end end
  for _,home in ipairs(homes) do
   for _,spot in ipairs({home,Landing.hangar(home,Desk)}) do
@@ -881,7 +887,7 @@ function Service:regionsFor(p,now)
    p.model:SetAttribute("DeskAvailable",true);say(p,"padFree")
   end
  end
- if now-p.launchAt<3 then return end
+ if now-p.launchAt<3 or p.noLand then return end -- (noLand: a lesson before its flight home)
  local homes={{home=p.home,key="desk:"..p.seat}}
  for index,desk in ipairs(p.area and {} or self.neutralDesks) do
   for slot=1,2 do table.insert(homes,{home=desk.CFrame*CFrame.new(slot==1 and -48 or 48,desk.Size.Y/2+2.8,0),key="neutral:"..index..":"..slot}) end
@@ -949,7 +955,7 @@ function Service:step(dt)
    local outside=math.abs(localPos.X)>place.boundsSize.X/2+12 or (localPos.Y>place.boundsSize.Y/2+(place.headroom or 0)+12 or localPos.Y<-place.boundsSize.Y/2-12) or math.abs(localPos.Z)>place.boundsSize.Z/2+12
    if outside and not p.pin then p.outSince=p.outSince or now;say(p,"turnBack") elseif p.outSince then p.outSince=nil;p.model:SetAttribute("Message","") end
    -- Flight School planes too (Alan 2026-10-28: one slid out to the playground and was stuck there): back to the desk.
-   if p.outSince and now-p.outSince>Gameplay.combat.bounds_grace_seconds and not self.safe then self:destroy(p,{kind="bounds"},"bounds");continue end
+   if p.outSince and now-p.outSince>Gameplay.combat.bounds_grace_seconds and not self:calm(p) then self:destroy(p,{kind="bounds"},"bounds");continue end
    -- Blink check every step (2026-10-17): a teleport and back inside the 0.25 s window. It compares against the last
    -- position the server saw change, over the time since, so bursty replication can't trip it.
    -- ponytail: one generous speed cap (2.5x cruise + 40) catches blinks only; the 0.25 s check still judges speed.
@@ -1044,23 +1050,28 @@ function Service:step(dt)
  end
 end
 -- A small map of its own for a few people (SmallTown): put up far outside the classroom, sent to them alone, gone once the last has left.
--- Returns its area (its `seats` are its desks' numbers here), for Service:add's `area` and `seat`.
+-- Returns its area (its `seats` are its desks' numbers here), for Service:add's `area` and `seat`. Yields for about half a second.
 local AREA_AT,AREA_APART=Vector3.new(9000,0,0),3000 -- studs
 function Service:openArea(name,players)
  local slot=1;while self.areas[slot] do slot+=1 end
- self.areaSerial=(self.areaSerial or 0)+1
- local area=SmallTown.build(name,AREA_AT+Vector3.new((slot-1)*AREA_APART,0,0),self.areaSerial,self.room,self.town[2])
- self.areas[slot]=area;area.slot=slot;area.seats={}
- for _,desk in area.desks do table.insert(self.desks,desk);table.insert(area.seats,#self.desks) end
- area.model.Parent=self.towns
- for _,player in players do area.model:AddPersistentPlayer(player) end
+ self.areaSerial=(self.areaSerial or 0)+1;self.areas[slot]={} -- (the place is taken while it is being made)
+ local area=SmallTown.build(name,AREA_AT+Vector3.new((slot-1)*AREA_APART,0,0),self.areaSerial,self.room,self.town[2],function(model)
+  model.Parent=self.towns
+  for _,player in players do if player.Parent then model:AddPersistentPlayer(player) end end
+ end)
+ self.areas[slot]=area;area.slot=slot;area.seats={};area.model:SetAttribute("Slot",slot)
+ for _,desk in area.desks do local n=self.roomDesks+1;while self.desks[n] do n+=1 end;self.desks[n]=desk;table.insert(area.seats,n) end
  return area
 end
 function Service:leaveArea(area)
  for _,p in pairs(self.pilots) do if p.area==area then return end end
- if self.areas[area.slot]~=area then return end
- self.areas[area.slot]=nil;area.model:Destroy()
- while #self.desks>self.roomDesks and not self.desks[#self.desks].Parent do table.remove(self.desks) end
+ if area.kept or self.areas[area.slot]~=area then return end -- (kept: a Crash Course between two of its parts, RoundRuntime:courseMap)
+ for _,n in area.seats do self.desks[n]=nil end
+ task.spawn(function()
+  area.model:Destroy()
+  for _,bit in area.bits do task.wait();bit:Destroy() end
+  self.areas[area.slot]=nil
+ end)
 end
 -- The town goes to this player now (their menu pictures are in, or 30 s passed); asked once per player.
 function Service:sendTown(player)

@@ -854,7 +854,6 @@ function DeskHangar.new(playerGui, api)
 		-- (the hangar's furniture may never stop the rest: an error in it left this whole screen over the flight, 2026-12-29)
 		local ok, why = pcall(walls.update, plane, visible)
 		if not ok and why ~= self.told then self.told = why; warn("HangarWalls: " .. tostring(why)) end
-		if Root:GetAttribute("DeskAway") then visible = false end -- (the Crash Course's three guns have the desk to themselves)
 		Quick.sheet = sheet ~= nil
 		if visible and not cover.Visible and FirstVisit.finished() > 1 then Report.offer("desk rewards", "seen"); Report.offer("desk invite", "seen") end
 		cover.Visible = visible

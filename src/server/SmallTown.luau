@@ -35,8 +35,12 @@ end
 local function cell(x,z) return math.floor(x/TILE)..","..math.floor(z/TILE) end
 
 -- name: a map's key; at: the world place of its floor's middle; serial: its number, for its desks' names. arena, rug: the real ones.
--- Returns {model, desks, fans, boundsCF, boundsSize, train={from,to}}.
-function SmallTown.build(name,at,serial,arena,rug)
+-- show(model): called for each piece of it once it is whole, to put it in the world. It is made over several frames beside a running match
+-- (it yields), in small models of BIT things each: one model of 4,000 things put in at once is a long frame for everybody. The main one,
+-- `model`, holds the desks and the train, and stands for the whole. `turn`: the town's places -> the world.
+-- Returns {map, model, bits, turn, desks, fans, boundsCF, boundsSize, train={from,to}}.
+local BIT,BITE=120,.003 -- things in one; seconds of a frame
+function SmallTown.build(name,at,serial,arena,rug,show)
  local map=Maps[name]
  local x0,z0,x1,z1=table.unpack(map.rug)
  local further={[-1]=0,[1]=0}
@@ -44,10 +48,20 @@ function SmallTown.build(name,at,serial,arena,rug)
  local left,right,top,bottom=x0-SIDE-further[-1],x1+SIDE+further[1],z0-(map.edge or END),z1+(map.edge or END)
  local turn=CFrame.new(at)*CFrame.Angles(0,math.pi/2,0)*CFrame.new(-(left+right)/2,0,-(top+bottom)/2) -- the town's places -> the world
  local model=Instance.new("Model");model.Name=map.name..serial;model.ModelStreamingMode=Enum.ModelStreamingMode.PersistentPerPlayer
- local function put(piece,frame) local copy=piece:Clone();copy.CFrame=frame;copy.Parent=model;return copy end
+ local bits,bit,held,clock,main={},nil,0,os.clock(),false
+ local function whole() if bit then show(bit);bit,held=nil,0 end end
+ local function hold(copy)
+  if main then copy.Parent=model;return copy end
+  if not bit then bit=Instance.new("Model");bit.Name=map.name.." piece";bit.ModelStreamingMode=Enum.ModelStreamingMode.PersistentPerPlayer;table.insert(bits,bit) end
+  copy.Parent=bit;held+=1
+  if held>=BIT then whole() end
+  if os.clock()-clock>BITE then task.wait();clock=os.clock() end
+  return copy
+ end
+ local function put(piece,frame) local copy=piece:Clone();copy.CFrame=frame;return hold(copy) end
  local function plain(label,size,frame,color)
   local part=Instance.new("Part");part.Name,part.Anchored,part.CanTouch,part.Size,part.CFrame,part.Color=label,true,false,size,turn*frame,color
-  part.TopSurface,part.BottomSurface=Enum.SurfaceType.Smooth,Enum.SurfaceType.Smooth;part.Parent=model;return part
+  part.TopSurface,part.BottomSurface=Enum.SurfaceType.Smooth,Enum.SurfaceType.Smooth;return hold(part)
  end
 
  -- The ground: which tile of the real rug lies on each place, and so how far each toy on it moves.
@@ -109,7 +123,7 @@ function SmallTown.build(name,at,serial,arena,rug)
  local function wall(at,inward) return CFrame.lookAt(at,at+inward) end
  -- A thing of the classroom's, a part or a model, moved by `move` in the town's places.
  local function carry(thing,move)
-  if thing:IsA("Model") then local copy=thing:Clone();copy:PivotTo(turn*move*thing:GetPivot());copy.Parent=model else put(thing,turn*move*thing.CFrame) end
+  if thing:IsA("Model") then local copy=thing:Clone();copy:PivotTo(turn*move*thing:GetPivot());hold(copy) else put(thing,turn*move*thing.CFrame) end
  end
  local function spot(thing) return if thing:IsA("Model") then (thing:GetBoundingBox()).Position else thing.Position end
  -- The classroom's wall a thing is at, as seen from it: x along the wall, straight ahead into the room.
@@ -185,6 +199,7 @@ function SmallTown.build(name,at,serial,arena,rug)
   if (thing.Name:find("^PencilCup") or thing.Name:find("^Backpack")) and math.abs(spot(thing).X-base.X)<200 and spot(thing).Z>0 then table.insert(kit,thing) end
  end
  local desks={}
+ whole();main=true;show(model) -- (in the world from here on, filled a little a frame: put in whole, it was a 70 ms frame. Its Slot, set last by FlightService, says it is all there)
  for i,d in map.desks do
   local side,z,out=d[1],d[2],DESK_OUT+(d[3] or 0)
   local spot=turn*Vector3.new(side<0 and x0-out or x1+out,0,z)
@@ -210,8 +225,10 @@ function SmallTown.build(name,at,serial,arena,rug)
   if x>x0 and x<x1 and z>z0 and z<z1 then blow(fan,x,z) end
  end
  for _,f in map.fans or {} do blow(Gameplay.world.fans[1],f[1],f[2]) end
- model:SetAttribute("Pieces",#model:GetDescendants())
- return {model=model,desks=desks,fans=fans,train=train,boundsCF=CFrame.new(at+Vector3.new(0,high/2,0)),boundsSize=Vector3.new(deep,high,wide),
+ local count=#model:GetDescendants()
+ for _,b in bits do count+=#b:GetDescendants() end
+ model:SetAttribute("Pieces",count);model:SetAttribute("Turn",turn);model:SetAttribute("Map",name);model:SetAttribute("Bit",map.name.." piece");model:SetAttribute("Bits",#bits);model:SetAttribute("Middle",at+Vector3.new(0,high/2,0));model:SetAttribute("Room",Vector3.new(deep,high,wide))
+ return {map=map,model=model,bits=bits,turn=turn,desks=desks,fans=fans,train=train,boundsCF=CFrame.new(at+Vector3.new(0,high/2,0)),boundsSize=Vector3.new(deep,high,wide),
   cars=train and function(now) return MonorailRules.straight(train.from,train.to,now) end or nil}
 end
 return SmallTown

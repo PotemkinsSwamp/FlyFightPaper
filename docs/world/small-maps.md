@@ -8,7 +8,7 @@ door across from it and a few of the class's pictures. No windows. For the Crash
 
 ## Where it stands (2026-12-30)
 - **Alan likes all four ([picture](../../.planning/mini-town/four-built.jpg)): "The maps look good."** Only **Fan Circle** is in the game's code, for the
-  Crash Course; nothing uses it yet but Dev > Match > "Small map: Fan Circle". Nothing here is published.
+  [Crash Course](../systems/tutorial.md), which has used it since 2026-12-30 (also Dev > Match > "Small map: Fan Circle"). Nothing here is published.
 - **Town Square, River Run and The Gates wait for the duels of the [0.5 event](../plan/COME-BACK-TOMORROW-PLAN.md)** (Alan: "We're saving those for an event"),
   finished, in `.planning/mini-town/duel-maps.luau`; putting them back is copying that list into `SmallMaps`. FFP Test's saved version 265 still holds all four.
 - **No view from hangar to hangar (Alan):** rays between every place two pilots can be at the same moment after launch, on the built maps. The share that sees
@@ -38,11 +38,11 @@ door across from it and a few of the class's pictures. No windows. For the Crash
 ## Numbers
 - The rooms, in studs (the classroom: 2,800 by 2,200 by 620, about 19,400 things): Fan Circle 1,810 by 1,020 by 520 (4,200 things), Town Square 1,650 by 820 by 540
   (4,200), River Run 2,050 by 820 by 520 (5,900), The Gates 1,750 by 820 by 520 (5,050).
-- On Alan's PC, real Studio: (at 3,270 things) 60 ms to make, 55 ms to put in, 45 ms to take away (the first time about three times that). It happens in one go: before
-  lessons or duels open maps beside a running match, spread it over several frames.
+- Put up in small pieces over about half a second, beside a running match (`SmallTown.build`: 120 things in a piece, 3 ms of a frame): in one go it was 60 ms to make and 55 ms to put in.
+  Alone, the first picture of it is still one frame of about a quarter of a second, under the "One moment..." cover.
 
 ## Not there yet
-Bots (they only know the classroom's routes), landing at the other desk's hangar, soft shadows at the buildings' feet, and low graphics mode's lighter
+Bots of a real match (they only know the classroom's routes; the Crash Course's one plane flies by its own simple rules, `BotService:palFly`), landing at the other desk's hangar, soft shadows at the buildings' feet, and low graphics mode's lighter
 copy. River Run has one fan, nearer the left side: duels swap sides after every round.
 
 ## Code
@@ -52,7 +52,7 @@ copy. River Run has one fan, nearer the left side: duels swap sides after every 
 | `src/server/SmallTown.luau` | Puts one up from copies of the classroom's pieces |
 | `src/shared/Rooms.luau` | The classroom and the small maps, for everything that looks for walls, desks or hangars |
 | `src/server/FlightService.luau` | `openArea`, `leaveArea`, and each pilot's `area` |
-| `src/server/RoundRuntime.luau` | `smallMap`: the Dev menu's way in and out |
+| `src/server/RoundRuntime.luau` | `smallMap`: the Dev menu's way in and out; `courseMap`, `course`: the Crash Course's |
 
 ## Related
 - [Town and rug](town.md)

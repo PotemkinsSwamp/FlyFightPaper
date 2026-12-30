@@ -13,6 +13,17 @@ local function fans()
  return list
 end
 local FANS=fans()
+-- In the Crash Course's small map: that map's own (attributes on its model, SmallTown).
+local Crash=require(script.Parent.CrashCourse)
+local town,townFans=nil,nil
+local function near()
+ local model=Crash.town();if not model then return FANS end
+ if model~=town then
+  town,townFans=model,{}
+  for i=1,9 do local at,size=model:GetAttribute("Fan"..i),model:GetAttribute("FanSize"..i);if at then table.insert(townFans,{center=at,half=size/2}) end end
+ end
+ return townFans
+end
 -- The fan's spinning blades glow (the floor fan is one model of many parts; the blades are one of them). Looked up
 -- when needed: the classroom loads after this module.
 local function blades(fan)
@@ -24,11 +35,11 @@ local function blades(fan)
 end
 local function nearestFan(position)
  local best,distance=nil,math.huge
- for _,fan in FANS do local d=(fan.center-position).Magnitude;if d<distance then best,distance=fan,d end end
+ for _,fan in near() do local d=(fan.center-position).Magnitude;if d<distance then best,distance=fan,d end end
  return best
 end
 local function inFan(position)
- for _,fan in FANS do
+ for _,fan in near() do
   local o=position-fan.center
   if math.abs(o.X)<=fan.half.X and math.abs(o.Y)<=fan.half.Y and math.abs(o.Z)<=fan.half.Z then return true end
  end
@@ -443,8 +454,8 @@ Lessons.hangar={name="Hangar Tour",screen="HangarScreen",stay="range",ding="soft
     return n
    end},
  }}
--- The Crash Course (CrashCourse), in two halves played as one; it borrows the way home and the Range's stage from the lessons above.
-Lessons.crash,Lessons.crash2=require(script.Parent.CrashCourse).lessons({approach=approach,lined=lined,drifted=drifted,ringPart=ringPart,LINE_UP=LINE_UP,ready=Lessons.hangar.ready},Hangar)
+-- The Crash Course (CrashCourse) and its first half alone; it borrows the way home and the Range's stage from the lessons above.
+for key,lesson in Crash.lessons({approach=approach,ringPart=ringPart,ready=Lessons.hangar.ready},Hangar) do Lessons[key]=lesson end
 Lessons.build=require(script.Parent.BuildLesson).lesson(Hangar)
 Lessons.nearestFan,Lessons.inFan=function(position) local fan=nearestFan(position);blades(fan);return fan end,inFan
 return Lessons

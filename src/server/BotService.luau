@@ -33,6 +33,35 @@ local Service={};Service.__index=Service
 local FILM={studs=520,gap=80,runner=.95,warn=.7,least=8,most=10}
 local function filming() return testing and Root:GetAttribute("DevFilm")==true end
 local PAL_LOOK_STUDS=250 -- how far ahead a Pal checks for a wall before it turns
+-- The Crash Course's planes in Fan Circle (`p.pal.mode`), flown on their own way (SmallMaps' `course`), not by the brain below:
+-- "away": round the river side toward your hangar, `gap` studs ahead of you, hardly faster than you fly without boosting, but never let you onto it · "tail": right behind
+-- you · "past": it flies past you, then on its way round.
+function Service:palFly(p,b,dt)
+ local pal,you=p.pal,self.flight.byId[p.foeOf];if not you then return end
+ local at,yours=p.body.Position,you.body.Position
+ local look,pace=you.body.CFrame.LookVector,you.stats.speed*(you.slow or 1)*pal.speed
+ local ahead=(at-yours):Dot(look)
+ local goal,speed
+ if pal.mode=="tail" then
+  goal=yours-look*pal.gap;speed=pace*math.clamp(1+(-pal.gap-ahead)/200,.5,1.6)
+ elseif pal.mode=="past" then
+  goal=yours+look*320+you.body.CFrame.RightVector*30;speed=pace*2.4
+  if ahead>pal.gap or workspace:GetServerTimeNow()-pal.at>4 then
+   local best=math.huge
+   for i,point in pal.way do local far=(point-at).Magnitude;if (point-at):Dot(look)>0 and far>90 and far<best then best,pal.i=far,i end end
+   pal.mode="away"
+  end
+ else
+  if (pal.way[pal.i]-at).Magnitude<80 then pal.i+=1;if pal.i>#pal.way then pal.i=pal.again end end
+  goal=pal.way[pal.i]
+  local far=(at-yours).Magnitude
+  speed=pace*(far<110 and 1.45 or far<pal.gap and 1.05 or math.clamp(1.05-(far-pal.gap)/400,.55,1.05))
+ end
+ local way=goal-at;way=way.Magnitude>1 and way.Unit or b.heading
+ b.heading,b.bank,p.orientation.CFrame=FlightRules.autopilot(b.heading,b.bank or 0,way,p.stats.yaw,p.stats.pitch,dt)
+ p.drive.VectorVelocity=p.drive.VectorVelocity:Lerp(b.heading*speed,1-math.exp(-Config.flight.velocity_response*dt))
+ if pal.shoots then self:palAmbush(p,you,workspace:GetServerTimeNow()) end
+end
 local function wander(self,b,position,now)
  local heading=b.palHeading or b.heading*Vector3.new(1,0,1)
  heading=heading.Magnitude>.1 and heading.Unit or Vector3.zAxis
@@ -60,6 +89,19 @@ function Service:placePal(p)
  local victim=self.flight.byId[p.foeOf]
  if not victim or p.model:GetAttribute("State")~="DESK" then return end
  local from=victim.body.Position
+ local b=self.brains[p.id]
+ if p.pal.way then -- the Crash Course's: behind you, or on the first point of its way that isn't too near
+  local look,pal=victim.body.CFrame.LookVector,p.pal
+  local at,to=from-look*pal.gap,from
+  if pal.mode~="tail" then
+   while pal.i<#pal.way and (pal.way[pal.i]-from).Magnitude<300 do pal.i+=1 end
+   at=pal.way[pal.i];pal.i=pal.i<#pal.way and pal.i+1 or pal.again;to=pal.way[pal.i]
+  end
+  p.body.CFrame=CFrame.lookAt(at,to);p.hasLaunched=true;self.flight:fly(p)
+  local health=pal.mode=="tail" and 12 or 30;p.model:SetAttribute("MaxHealth",health);p.model:SetAttribute("Health",health) -- (a good hit or two; a short burst of the new gun)
+  if b then b.heading,b.bank,b.mode=p.body.CFrame.LookVector,0,"patrol" end
+  return
+ end
  local heading=victim.body.CFrame.LookVector*Vector3.new(1,0,1);heading=heading.Magnitude>.1 and heading.Unit or Vector3.zAxis
  local ball=Instance.new("Part");ball.Shape=Enum.PartType.Ball;ball.Anchored,ball.CanCollide,ball.CanTouch,ball.Transparency=true,false,false,1
  ball.Size=Vector3.one*80;ball.Parent=workspace
@@ -69,9 +111,8 @@ function Service:placePal(p)
  -- The eraser Pal starts far off, any way round (Alan 2026-10-29: flying in a corner, it appeared right in front of
  -- you and ruined the step): its erasers come at you from 300 studs anyway (palEraser).
  local far=p.pal.mode=="eraser"
- local run=p.pal.runs -- (the Crash Course's runaway: near, in plain sight ahead of you)
  for _,turn in attack and {150,-150,130,-130,170,-170,110,-110} or far and {0,30,-30,60,-60,90,-90,120,-120,150,-150,180} or {0,20,-20,40,-40,70,-70,110,-110,180} do
-  for _,range in attack and {450,500,400} or run and {360,310,420} or far and {1100,1000,900,800} or {600,500,700,400} do
+  for _,range in attack and {450,500,400} or far and {1100,1000,900,800} or {600,500,700,400} do
    local at=from+CFrame.Angles(0,math.rad(turn),0):VectorToWorldSpace(heading)*range+Vector3.yAxis*20
    local inside=self.flight.boundsCF:PointToObjectSpace(at)
    ball.Position=at
@@ -79,7 +120,7 @@ function Service:placePal(p)
     open=open or at
     local blocked=workspace:Raycast(from,at-from,self.flight.cast)
     -- `hidden` = the spot wanted: behind a building ahead, or (attacking) behind you with a clear shot
-    if far or (attack or run) and not blocked or not (attack or run) and math.abs(turn)<=40 and blocked then hidden=at;break end
+    if far or attack and not blocked or not attack and math.abs(turn)<=40 and blocked then hidden=at;break end
    end
   end
   if hidden or not attack and open and (turn==-40 or math.abs(turn)>40) then break end
@@ -95,7 +136,7 @@ function Service:placePal(p)
  p.body.CFrame=CFrame.lookAt(at,at+away);p.hasLaunched=true;self.flight:fly(p)
  -- Half a normal plane's Health in lessons (Alan 2026-10-19: full Health made them frustrating).
  p.model:SetAttribute("MaxHealth",p.stats.health/2);p.model:SetAttribute("Health",p.stats.health/2)
- local b=self.brains[p.id];if b then b.mode,b.palHeading,b.palSide="launch",nil,nil end
+ if b then b.mode,b.palHeading,b.palSide="launch",nil,nil end
 end
 -- The eraser Pal's erasers appear on their own 300 studs ahead of you, toward the Pal, already chasing you, one at a
 -- time with 1.5 s between (Alan 2026-10-19: not waiting for the Pal to lock; ahead so you see it coming and dodge).
@@ -127,7 +168,7 @@ end
 -- the Pal's side, out of sight, and always hit, as if the Pal had fired them, until your Health is half; then it only
 -- runs. Only while the Pal is out of your view (over 60 degrees off your nose), where you'd see they don't come from it.
 function Service:palAmbush(p,victim,now)
- if victim.model:GetAttribute("Health")<=victim.stats.health*.5 then p.pal.mode="circle";return end
+ if victim.model:GetAttribute("Health")<=victim.stats.health*.5 then p.pal.shoots=nil;if p.pal.mode=="pellet" then p.pal.mode="circle" end;return end
  if victim.model:GetAttribute("State")~="FLYING" or victim.held or now-(victim.launchAt or 0)<.3 or now-(p.pal.at or 0)<1 then return end
  local frame=victim.body.CFrame
  local toward=(p.body.Position-frame.Position).Unit
@@ -256,11 +297,11 @@ function Service:redeal(p)
 end
 function Service:fill()
  if self.flight.active==false or self.flight.tutorialRoom then return end
- local count,seats=0,12;for _ in pairs(self.flight.pilots) do count+=1 end
+ local count,seats=0,12;for _,p in pairs(self.flight.pilots) do if not p.area then count+=1 end end
  -- Studio only, the dev menu's "Bots in the match" (Alan 2026-12-16): this many bots beside the players, not a full room.
  local devBots=testing and Root:GetAttribute("DevBots")
  if devBots then
-  seats=devBots;for _,p in pairs(self.flight.pilots) do if p.kind~="bot" then seats+=1 end end
+  seats=devBots;for _,p in pairs(self.flight.pilots) do if p.kind~="bot" and not p.area then seats+=1 end end
   seats=math.min(12,seats)
  end
  -- The dev menu's "High-level bots" skips the roster rules: Regular, Veteran and Ace in turn, with every build.
@@ -275,7 +316,7 @@ function Service:fill()
   return
  end
  while count>seats do
-  local victim;for _,p in pairs(self.flight.pilots) do if p.kind=="bot" then victim=p;break end end
+  local victim;for _,p in pairs(self.flight.pilots) do if p.kind=="bot" and not p.foeOf then victim=p;break end end
   if not victim then break end
   self.flight:remove(victim,"vacancy");self.brains[victim.id]=nil;count-=1
  end
@@ -954,7 +995,7 @@ function Service:steer(p,b,dt,now)
  -- slower while you're far from it (Alan 2026-10-21: chasing one took a minute): you close in, then it matches you,
  -- so you catch it by cutting inside its turns (Alan 2026-10-22: 70%/95% made it too easy, no chase).
  local foe=p.pal and self.flight.byId[p.foeOf]
- local catchUp=foe and not p.pal.runs and (foe.body.Position-position).Magnitude>250 and .85 or 1
+ local catchUp=foe and (foe.body.Position-position).Magnitude>250 and .85 or 1
  -- Bots fly at their plane's full top speed like a player (Alan 2026-11-07); skill changes turning, not speed.
  local cruise,lift=p.stats.speed*(p.pal and p.pal.speed*catchUp or 1)*(p.model:GetAttribute("BoostSpeedFactor") or 1),p.model:GetAttribute("Lift")
  if p.model:GetAttribute("Boosting") then lift=math.max(lift,1) end -- boost flies along the nose even with no Lift
@@ -1052,13 +1093,14 @@ function Service:leadWith(p,b,now,weapon)
  return predicted,off<2 and CombatRules.marked(weapon,(predicted-origin).Magnitude)
 end
 function Service:step(dt)
- if self.enabled==false or dt<=0 then return end -- a 0 s frame (Studio) makes speeds infinite: see FlightService:step
+ if dt<=0 then return end -- a 0 s frame (Studio) makes speeds infinite: see FlightService:step
  if self.flight.mixedBots and self.mixedOn~=self.flight.mixedBots then self.mixedOn=self.flight.mixedBots;self.mixedCount=0;self:fill() end
  if self.flight.refillBots then self.flight.refillBots=nil;self:fill() end -- the "ace bots" Dev button
  local now=workspace:GetServerTimeNow()
  for id,b in pairs(self.brains) do
   local p=self.flight.byId[id]
   if not p then self.brains[id]=nil;continue end
+  if self.enabled==false and not p.area then continue end
   local state=p.model:GetAttribute("State")
   if state=="DESK" and p.pal then self:placePal(p)
   elseif state=="DESK" and now>=b.launchAt then
@@ -1068,6 +1110,7 @@ function Service:step(dt)
      self.flight:launch(p);b.mode="launch"
     end
    end
+  elseif state=="FLYING" and p.pal and p.pal.way then self:palFly(p,b,dt)
   elseif state=="FLYING" then
    -- Through the takeoff ring: start flying from wherever the scripted takeoff left the plane.
    b.eye=nil -- (where its camera is: worked out again when it next looks)

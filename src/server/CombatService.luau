@@ -90,7 +90,22 @@ end
 local cosmetic={shot=true,update=true,["end"]=true}
 -- A new round stands every pilot's paper targets back up.
 function Service:resetPaperTargets() self.paperDown={} end
-function Service:emit(event) table.insert(cosmetic[event.kind] and self.cosmeticEvents or self.events,event) end
+-- `area`: which small map it happened in, nil: the classroom. Whoever is in one hears only of that one (flush).
+local function areaOf(p) return p and p.area and p.area.slot or nil end
+function Service:emit(event)
+ event.area=event.area or areaOf(self.flight.byId[event.owner or event.victimId or event.killerId or ""] or self.flight.byId[event.killerId or ""])
+ table.insert(cosmetic[event.kind] and self.cosmeticEvents or self.events,event)
+end
+-- Everybody's news, or with somebody in a small map each player's own. Unreliable messages are capped near 1 KB: `most` events in one.
+function Service:flush(remote,list,most)
+ local function tell(send,part) for i=1,#part,most do send(table.move(part,i,math.min(i+most-1,#part),1,{})) end end
+ if not next(self.flight.areas) then tell(function(part) remote:FireAllClients(part) end,list);return end
+ for _,player in game:GetService("Players"):GetPlayers() do
+  local slot,mine=areaOf(self.flight.pilots[player]),{}
+  for _,event in list do if event.area==slot then table.insert(mine,event) end end
+  tell(function(part) remote:FireClient(player,part) end,mine)
+ end
+end
 function Service:detach(p)
  HitShapes.forget(p)
  for _,c in pairs(self.cards) do if c.foeOf==p.id then self:removeCard(c) end end
@@ -129,10 +144,10 @@ function Service:floatOff(c,p,now)
  if c.drift then c.center+=c.drift*(now-c.t1) end
  local look=p.body.CFrame.LookVector*Vector3.new(1,0,1)
  look=look.Magnitude>.05 and look.Unit or Vector3.zAxis
- local from,ahead=p.body.Position,c.spec.keep+40
+ local from,ahead,middle=p.body.Position,c.spec.keep+40,(p.area or self.flight).boundsCF.Position
  local hit=workspace:Spherecast(from,c.spec.ball,look*ahead,self.flight.cast)
  if hit then -- a wall ahead: they swing round toward the middle of the room, and lead the pilot off it
-  look=FlightRules.turnDirection(look,(from*Vector3.new(-1,0,-1)+Vector3.new(0,0,.01)).Unit,math.rad(80)*(1-hit.Distance/ahead))
+  look=FlightRules.turnDirection(look,((middle-from)*Vector3.new(1,0,1)+Vector3.new(0,0,.01)).Unit,math.rad(80)*(1-hit.Distance/ahead))
   hit=workspace:Spherecast(from,c.spec.ball,look*ahead,self.flight.cast)
  end
  local want=Course.floatOff(c.center,p.body.Position,look,p.body.AssemblyLinearVelocity.Magnitude,c.spec.place,c.spec.keep,hit and math.max(60,hit.Distance-30) or math.huge)
@@ -197,10 +212,10 @@ function Service:visible(from,to)
  return workspace:Raycast(from,delta,self.flight.cast)==nil
 end
 function Service:eligible(p)
- return self.enabled~=false and p and p.model.Parent and p.model:GetAttribute("State")=="FLYING" and not p.held -- held still: no firing
+ return p and (self.enabled~=false or p.area) and p.model.Parent and p.model:GetAttribute("State")=="FLYING" and not p.held -- held still: no firing
 end
 function Service:targetable(p,now)
- return self.enabled~=false and p and p.model.Parent and p.model:GetAttribute("State")~="DESTROYED" and not self.flight:protected(p,now or workspace:GetServerTimeNow())
+ return p and (self.enabled~=false or p.area) and p.model.Parent and p.model:GetAttribute("State")~="DESTROYED" and not self.flight:protected(p,now or workspace:GetServerTimeNow())
 end
 -- Chalk eraser easter egg (MILESTONES D14): any shot that hits the dropped eraser puffs a chalk cloud round it,
 -- unless it puffed in the last few minutes. Clients draw the cloud from the attributes.
@@ -214,6 +229,7 @@ end
 function Service:enemy(a,b)
  -- Except the tutorial's one enemy and the pilot it was made for.
  if a~=b and (a.foeOf==b.id or b.foeOf==a.id) then return true end
+ if a.foeOf or b.foeOf then return false end
  return a~=b and not a.practice and not b.practice and (not a.team or not b.team or a.team~=b.team)
 end
 -- `range`: a bot's distance to its lead point, where its guns meet (a player's comes with its aim, in aimData).
@@ -342,7 +358,7 @@ function Service:launch(p,mount,now,target,origin)
  local fans=Rules.leadFans(weapon,direction,p.body.CFrame.UpVector)
  for lead=1,fans and #fans or 1 do
   self.serial+=1
-  local shot={id=self.serial,fan=fans and fans[lead],owner=p.id,life=p.life,weapon=weapon,position=position,origin=position,direction=direction,direction0=direction,born=now,expires=now+Rules.shotLife(weapon),rewind=rewind,pathRewind=pathRewind,flown=0,
+  local shot={id=self.serial,fan=fans and fans[lead],owner=p.id,area=areaOf(p),life=p.life,weapon=weapon,position=position,origin=position,direction=direction,direction0=direction,born=now,expires=now+Rules.shotLife(weapon),rewind=rewind,pathRewind=pathRewind,flown=0,
    target=weapon.homing and target or nil,targetLife=target and target.life,radius=weapon.projectile_radius,speed=weapon.projectile_speed*(weapon.homing and p.pal and p.pal.eraserSlow or 1)}
   -- Studio shot recorder: how close each of a player's shots came to the nearest enemy (see :finish).
   if Run:IsStudio() and p.player and not weapon.homing then shot.dev={miss=math.huge,range=aimData and aimData.range,onRing=aimData and aimData.onRing} end
@@ -378,7 +394,7 @@ function Service:finish(shot,position,wall)
   pal.lessonPlayer:SetAttribute(key,(pal.lessonPlayer:GetAttribute(key) or 0)+1)
   if shot.struck then pal.pal.eraserSlow=math.max(.6,pal.pal.eraserSlow*.9) else pal.pal.mode="circle" end -- dodged: it stops shooting
  end
- self:emit({kind="end",id=shot.id,position=position or shot.position,wall=wall})
+ self:emit({kind="end",area=shot.area,id=shot.id,position=position or shot.position,wall=wall})
 end
 -- `soak`: a stuck spitball's soak damage (Service:soak): no new spitball, no hit marker, no dodge.
 -- `locked`: an eraser still homing on its target (for the match record only).
@@ -397,7 +413,7 @@ function Service:hit(attacker,target,amount,now,position,weaponId,far,soak,locke
  local actual=math.min(amount*times,attacker.foeOf==target.id and health-1 or health);if actual<=0 then return end
  local told=mine and actual/times or actual
  if target.card then return self:cardHit(attacker,target,health-actual,actual,position,weaponId) end
- if self.flight.safe then return end -- FlightService will take no health, so this cannot start a scoring fight.
+ if self.flight:calm(target) then return end -- FlightService will take no health, so this cannot start a scoring fight.
  local history=self.info[target.id].history
  for i=#history,1,-1 do if now-history[i].at>Config.assist_window_seconds then table.remove(history,i) end end
  table.insert(history,{attacker=attacker.id,at=now,damage=actual,identity=attacker.identity,weapon=weaponId,far=far or nil})
@@ -660,17 +676,15 @@ function Service:step(dt)
     self:finish(shot,result.Position,true)
    else shot.position+=delta;shot.flown+=delta.Magnitude end
   end
-  if self.clock>=.1 and shot.weapon.homing then self:emit({kind="update",id=shot.id,position=shot.position,direction=shot.direction,flown=shot.flown,time=now}) end
+  if self.clock>=.1 and shot.weapon.homing then self:emit({kind="update",area=shot.area,id=shot.id,position=shot.position,direction=shot.direction,flown=shot.flown,time=now}) end
  end
  if self.clock>=.1 then self.clock%=.1 end
  -- Send shot and hit news 20 times a second; the shooter's own tracers are already drawn locally.
  self.flushClock=(self.flushClock or 0)+dt
  if self.flushClock>=.05 then
   self.flushClock=0
-  if #self.events>0 then self.remote:FireAllClients(self.events);self.events={} end
-  -- Unreliable messages are capped near 1 KB, so send tracer news a few events at a time.
-  local list=self.cosmeticEvents
-  for i=1,#list,5 do self.cosmetics:FireAllClients(table.move(list,i,math.min(i+4,#list),1,{})) end
+  if #self.events>0 then self:flush(self.remote,self.events,#self.events);self.events={} end
+  self:flush(self.cosmetics,self.cosmeticEvents,5)
   self.cosmeticEvents={}
  end
 end

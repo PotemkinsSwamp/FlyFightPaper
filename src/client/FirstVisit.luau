@@ -174,14 +174,16 @@ function FirstVisit.start(playerGui)
 		repeat task.wait(0.4) until not Loading.holding
 		if FirstVisit.asking() then
 			Report.offer("start question", "seen")
+			Root.RoundAction:FireServer("courseMap", true) -- (its small map comes while they read, so the lesson starts at once)
 			local lesson = require(script.Parent.CrashOffer).start(function(on) require(script.Parent.Overlay).set("start", on) end)
 			if lesson ~= nil then answered = true end -- (nil: a round started over it, so it comes again)
 			if lesson then
 				Report.offer("start question", "lesson")
 				Root.RoundAction:FireServer("lessonDone", "tipFirstVisit")
-				require(script.Parent.Tutorial).begin("crash")
+				require(script.Parent.Tutorial).begin("quick")
 			elseif lesson == false then
 				Report.offer("start question", "play")
+				Root.RoundAction:FireServer("courseMap", false)
 				desk.fly()
 			end
 		end

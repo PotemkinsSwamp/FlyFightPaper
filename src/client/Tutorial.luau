@@ -20,6 +20,8 @@ local PHONE_NAMES={LeftStrip="Fire",RightStrip="Fire2",BoostStrip="Boost"}
 local ROUND={Fire=true,Fire2=true,Boost=true,Brake=true,StickBase=true} -- round buttons get the round crayon ring, not the box
 local function roundButton(names) local name=names and names[1];return Touch.active() and (ROUND[name] or ROUND[PHONE_NAMES[name]])==true end
 local Course=require(Root.Shared.TrainingCourse)
+local Crash=require(script.Parent.CrashCourse)
+local CourseChest=require(script.Parent.CourseChest)
 local Hand=require(script.Parent.Hand)
 local Flying=require(script.Parent.FlightController).state
 local Tutorial={active=false}
@@ -70,6 +72,7 @@ local READ_SECONDS,LOOK_SECONDS=2.5,5
 
 -- keep: the plane is already where the lesson needs it (the Hangar Tour handing over to the Range), so no new one.
 function Tutorial.begin(lesson,keep)
+ if lesson=="crash" and Tutorial.lessons and Tutorial.lessons.quick and not Tutorial.lessons.crash then lesson="crash2" end -- (its first half was flown at the first desk: nobody flies that twice before the chest)
  if Tutorial.closeAsk then Tutorial.closeAsk() end -- a lesson starting closes the welcome question (found in Play)
  if Tutorial.active and Tutorial.close then Tutorial.close() end -- switching lessons: the old one's targets, Pal and slow motion go first
  Tutorial.lessonKey=Lessons[lesson] and lesson or "flight";Tutorial.lesson=Lessons[Tutorial.lessonKey];Tutorial.index=0;Tutorial.active=true;Tutorial.askedAt=os.clock()
@@ -301,6 +304,18 @@ function Tutorial.start(getPlane)
  -- says you'll leave it (the lesson runs on another server).
  local BoardArt=Art.trainingboard
  Tutorial.lessons={}
+ -- A lesson beside a running match (OwnLesson: the Crash Course in its small map): on this screen the room is a lesson's until it ends.
+ do
+  local before=nil
+  local function own()
+   local mine=player:GetAttribute("OwnLesson")~=nil
+   if mine then
+    if before==nil then before=Root:GetAttribute("TutorialRoom")==true end
+    if not Root:GetAttribute("TutorialRoom") then Root:SetAttribute("TutorialRoom",true) end
+   elseif before~=nil then local was=before;before=nil;Root:SetAttribute("TutorialRoom",was) end
+  end
+  player:GetAttributeChangedSignal("OwnLesson"):Connect(own);Root:GetAttributeChangedSignal("TutorialRoom"):Connect(own);own()
+ end
  Root:WaitForChild("ProfileView").OnClientEvent:Connect(function(profile) if type(profile)=="table" and type(profile.lessons)=="table" then Tutorial.lessons=profile.lessons end end)
  -- Sheet positions measured from the concept (1920x1080 sheet).
  local CARDS={{key="flight",art="paperFlight",x=106,turn=-1},{key="combat",art="paperCombat",x=548,turn=1},
@@ -318,7 +333,7 @@ function Tutorial.start(getPlane)
   local before=boardBefore
   local function start() if before then before() end;Tutorial.begin(key) end
   if player:GetAttribute("InMatch") and not Root:GetAttribute("TutorialRoom") then
-   choose("Leave this match?","This runs in your own private room, so you'll leave this match. Your progress is saved.",
+   choose("Leave this match?",key=="crash" and "The Crash Course takes about 2 minutes. Then you're back in this room." or "This runs in your own private room, so you'll leave this match. Your progress is saved.",
     {{"Go",start},{"Stay",function() end,"red"}})
   else start() end
  end
@@ -389,10 +404,18 @@ function Tutorial.start(getPlane)
  -- The guide line: crayon dashes that crawl toward the target along a path you can really fly (the bots' air
  -- routes round the buildings when the straight way is blocked), so following it gets you there.
  local Routes=require(Root.Shared.AirRoutes)
- local routes=nil
+ local Maps=require(Root.Shared.SmallMaps)
+ local routes,routesOf=nil,nil
  local function airRoutes()
-  local room=workspace:FindFirstChild("Arena")
-  if not routes and room then
+  local town=Crash.town();if player:GetAttribute("OwnLesson") and not town then return nil end -- (on its way)
+  local room=town or workspace:FindFirstChild("Arena")
+  if routesOf~=room then routes,routesOf=nil,room end
+  if not routes and town then
+   local cast=RaycastParams.new();cast.FilterType=Enum.RaycastFilterType.Include;cast.FilterDescendantsInstances=require(Root.Shared.Rooms).solid();cast.RespectCanCollide=true
+   local points,course={},Maps[town:GetAttribute("Map")].course
+   for _,list in {course.away,course.over,{course.start}} do for _,at in list do table.insert(points,town:GetAttribute("Turn")*Vector3.new(table.unpack(at))) end end
+   routes=Routes.new({room=workspace.SmallTowns,cast=cast,boundsSize=town:GetAttribute("Room"),points=points})
+  elseif not routes and room then
    local cast=RaycastParams.new();cast.FilterType=Enum.RaycastFilterType.Include;cast.FilterDescendantsInstances={room};cast.RespectCanCollide=true
    local world=Gameplay.world
    routes=Routes.new({room=room,cast=cast,boundsSize=Vector3.new(world.width_studs,world.height_studs,world.depth_studs)})
@@ -594,8 +617,10 @@ function Tutorial.start(getPlane)
   end
   for i=shown+1,#lines do lines[i].Enabled=false end
   if not marked and body and dt then
-   local out=body.Position-MIDDLE
-   if math.abs(out.X)>ROOMY.X or math.abs(out.Y)>ROOMY.Y or math.abs(out.Z)>ROOMY.Z then Flying.herd=-out.Unit end
+   local town=Crash.town()
+   local out=body.Position-(town and town:GetAttribute("Middle") or MIDDLE)
+   local roomy=town and town:GetAttribute("Room")/2-Vector3.new(170,60,170) or ROOMY
+   if math.abs(out.X)>roomy.X or math.abs(out.Y)>roomy.Y or math.abs(out.Z)>roomy.Z then Flying.herd=-out.Unit end
   end
   if not marked then return end
   local camera=workspace.CurrentCamera
@@ -603,7 +628,7 @@ function Tutorial.start(getPlane)
   local point,onScreen=camera:WorldToViewportPoint(marked.position)
   local view=camera.ViewportSize
   local nextPoint=route[1] or marked.position
-  if body and dt and not marked.free then Flying.herd=herd(body,(nextPoint-body.Position).Unit,distance,dt) end
+  if body and dt and not marked.free then local way=(nextPoint-body.Position).Unit;Flying.herd=marked.steer and way or herd(body,way,distance,dt) end
   if body and (nextPoint-body.Position).Unit:Dot(body.CFrame.LookVector)<math.cos(math.rad(WRONG_WAY_DEGREES)) then
    -- The way to go, seen from the camera, flattened onto the screen; straight behind = turn right.
    local way=camera.CFrame:VectorToObjectSpace((nextPoint-body.Position).Unit)
@@ -626,8 +651,8 @@ function Tutorial.start(getPlane)
 
  local bolts=workspace:FindFirstChild("SpeedPickups")
  local ctx={data={},dt=0}
- -- marker(where, words, how big round it is, the thing to make glow)
- ctx.marker=function(position,words,radius,instance) marked={position=position,text=words,radius=radius or 20,instance=instance} end
+ -- marker(where, words, how big round it is, the thing to make glow, steer: help them there the whole way, not only when lost)
+ ctx.marker=function(position,words,radius,instance,steer) marked={position=position,text=words,radius=radius or 20,instance=instance,steer=steer} end
  local clicked,hooked={},{}
  ctx.spotlight=function(...)
   spotNames={...}
@@ -641,37 +666,9 @@ function Tutorial.start(getPlane)
  ctx.softSpot=function(...) ctx.spotlight(...);softSpot=true end
  ctx.softTag=function(words) softTag=words end -- a tag under the soft frame ("AIM HERE")
  ctx.pulse=function(name) pulseName=name end
- -- For the Crash Course: the fans, the hangar's own buttons, and the arrow that goes from one to the next.
+ -- For the Crash Course: the fans, and the hangar's own buttons.
  ctx.fan,ctx.inFan=Lessons.nearestFan,Lessons.inFan
  ctx.menuOpen=function() return menuLayer()~=nil end
- -- A yes or no question on the course's sheet, the game waiting behind it: answer(yes) once. nil: put it away unanswered.
- ctx.ask=function(title,words,answer)
-  local Offer=require(script.Parent.CrashOffer)
-  if not title then if Offer.close then Offer.close(nil) end;return end
-  task.spawn(function()
-   answer(Offer.question(function(on) require(script.Parent.Overlay).set("crash",on) end,title,words)==true)
-  end)
- end
- local arrowTo=nil
- ctx.arrow=function(name,share,pressed) arrowTo={name=name,share=share,pressed=pressed} end
- local walker=Instance.new("ImageLabel");walker.Name="Walker";walker.Image=Pieces.arrow;walker.BackgroundTransparency=1;walker.ScaleType=Enum.ScaleType.Fit
- walker.AnchorPoint=Vector2.new(.5,.5);walker.ZIndex=9;walker.Visible=false;walker.Parent=gui
- local walkAt,walkFrom,walkName=nil,nil,nil
- -- It comes at each button from its lower right (from the left near the screen's right edge), and dips onto it with the press.
- local function drawWalker()
-  local low,high=nil,nil;if arrowTo then low,high=box({arrowTo.name}) end
-  walker.Visible=low~=nil
-  if not low then if not arrowTo then walkAt,walkName=nil,nil end;return end
-  local view=gui.AbsoluteSize;local size=math.max(view.Y*.13,64)
-  local middle=(low+high)/2
-  if walkName~=arrowTo.name then walkName,walkFrom=arrowTo.name,walkAt or view/2 end
-  local side=Vector2.new(middle.X>view.X*.82 and -1 or 1,middle.Y>view.Y*.75 and -.8 or .8).Unit
-  local dip=arrowTo.pressed and 0 or 1
-  local to=middle+side*(size*(.55+.18*dip)+math.sin(os.clock()*6)*3*dip)
-  local u=1-(1-arrowTo.share)^3
-  walkAt=walkFrom:Lerp(to,u)
-  walker.Position,walker.Size,walker.Rotation=UDim2.fromOffset(walkAt.X,walkAt.Y),UDim2.fromOffset(size,size*.63),math.deg(math.atan2(-side.Y,-side.X))
- end
  local dingAt=0
  ctx.ding=function() dingAt=os.clock();Audio.play(Tutorial.lesson and Tutorial.lesson.ding or "ding") end
  -- The hoop to fly through now (the course is laid out the first time): its CFrame and its model.
@@ -737,7 +734,7 @@ function Tutorial.start(getPlane)
   if step and step.enter then step.enter(ctx) end
  end
  local function close()
-  leaveStep();arrowTo=nil;drawWalker();Tutorial.active=false;Root:SetAttribute("TutorialOpen",false);clearCourse();note.Visible=false;star.Parent=nil;reading=nil;Root:SetAttribute("LessonMechanic",nil)
+  leaveStep();Tutorial.active=false;Root:SetAttribute("TutorialOpen",false);clearCourse();note.Visible=false;star.Parent=nil;reading=nil;Root:SetAttribute("LessonMechanic",nil)
   if not Tutorial.lesson.here then ctx.lesson({freeze=false,slow=false,drill=false,pal=false}) end
  end
  Tutorial.close=close
@@ -755,7 +752,7 @@ function Tutorial.start(getPlane)
   if not skipped and lesson.thenKey then leaveStep();Tutorial.index=0;Tutorial.begin(lesson.thenKey);return end -- (its second half)
   -- The Crash Course's end: no card, straight to a match, and its chest at the desk there (Alan 2026-12-29).
   if not skipped and lesson.prize and not Tutorial.lessons.crash and Tutorial.onPrize then
-   leaveStep();note.Visible=false;Tutorial.active=false;arrowTo=nil;drawWalker();drawMarker();drawSpot(nil,nil,nil,false,nil,1);barFrame.Visible=false;targetRing.Visible=false
+   leaveStep();note.Visible=false;Tutorial.active=false;drawMarker();drawSpot(nil,nil,nil,false,nil,1);barFrame.Visible=false;targetRing.Visible=false
    Audio.play("finish");require(script.Parent.Report).lesson(nil);Root.RoundAction:FireServer("lessonDone","crash")
    Tutorial.lessons.crash=true
    task.spawn(function()
@@ -773,7 +770,8 @@ function Tutorial.start(getPlane)
    return
   end
   if skipped then require(script.Parent.Report).lessonQuit("skipped") else require(script.Parent.Report).lesson(nil) end -- (telemetry: where lessons are given up)
-  if lesson.thenKey or lesson.prize then Root.RoundAction:FireServer("practiceDone");return end -- (the Crash Course skipped, or flown again: no card either)
+  if lesson.back and not skipped then Tutorial.lessons[Tutorial.lessonKey]=true;Root.RoundAction:FireServer("lessonDone",Tutorial.lessonKey) end -- (the first desk's quick lesson: straight to the match, the rest is offered after it)
+  if lesson.thenKey or lesson.prize or lesson.back then Root.RoundAction:FireServer("practiceDone");return end -- (the Crash Course skipped, or flown again: no card either)
   local paid=not skipped and PAID[Tutorial.lessonKey] and not Tutorial.lessons[Tutorial.lessonKey]
   if not skipped then Tutorial.lessons[Tutorial.lessonKey]=true;Root.RoundAction:FireServer("lessonDone",Tutorial.lessonKey) end -- its tick on the Training board
   cardTitle.Text=skipped and "Lesson skipped" or Tutorial.lesson.doneTitle or (Tutorial.lesson.name.." done!")
@@ -817,7 +815,7 @@ function Tutorial.start(getPlane)
 
  -- The tutorial's own room (a new player's first join, or a replay) starts Flight School by itself, once.
  local function autoStart()
-  if (Root:GetAttribute("TutorialRoom") and not Root:GetAttribute("DevTutorialRoom") or Tutorial.arriving) and not Tutorial.autoStarted and not Tutorial.active then
+  if (Root:GetAttribute("TutorialRoom") and not Root:GetAttribute("DevTutorialRoom") and not player:GetAttribute("OwnLesson") or Tutorial.arriving) and not Tutorial.autoStarted and not Tutorial.active then
    Tutorial.autoStarted=true;task.delay(Tutorial.arriving and 0 or 1,function() Tutorial.begin(Tutorial.arrivingLesson or player:GetAttribute("StartLesson")) end)
   end
  end
@@ -849,6 +847,11 @@ function Tutorial.start(getPlane)
   low,high=low or Vector2.new(-1e4,-1e4),high or Vector2.new(-1e4,-1e4)
   -- Corners hug the screen's sides; the note may cover the frame's outer edge, never the hole.
   local view=gui.AbsoluteSize;local w,h=note.Size.X.Offset*scale.Scale,note.Size.Y.Offset*scale.Scale;local m=view.Y*.05;local side=20;local pad=FRAME_OUTSET/2
+  -- The Crash Course's, in the Hangar: under the plane, over the two buttons not pressed there; it covered the cards' words (2026-12-30).
+  if Tutorial.lesson.live then
+   local x,y=PaperUI.isPhone() and w/2+view.X*.015 or view.X/2-230*view.Y/1080,view.Y*.975-h
+   if x-w/2>0 and (x+w/2<low.X-pad or x-w/2>high.X+pad or y+h<low.Y-pad or y>high.Y+pad) then note.Position=UDim2.fromOffset(x,y);return end
+  end
   for _,spot in NOTE_SPOTS do
    local x=spot[1]==.5 and view.X/2 or spot[1]==1 and view.X-side-w/2 or side+w/2
    local y=spot[2]==0 and m or view.Y-m-h
@@ -858,7 +861,7 @@ function Tutorial.start(getPlane)
   note.Position=noteTop()
  end
  RunService.RenderStepped:Connect(function(dt)
-  marked,spotNames,pulseName,softSpot,softTag,arrowTo=nil,nil,nil,false,nil,nil
+  marked,spotNames,pulseName,softSpot,softTag=nil,nil,nil,false,nil
   Flying.herd=nil
   block(false);cover.Visible=false
   local menu=Tutorial.active and menuLayer()~=nil
@@ -867,7 +870,7 @@ function Tutorial.start(getPlane)
   local overlay=Root:GetAttribute("OverlayOpen") and not menu
   -- Moving to the tutorial room (live): the lesson waits for the new room (Alan 2026-10-28: "Tap LAUNCH" showed on
   -- the menu for the 3 s the save took).
-  if not Tutorial.active or overlay or player:GetAttribute("Routing") then hand.hide();Touch.shown.lesson=nil;note.Visible=false;barFrame.Visible=false;targetRing.Visible=false;walker.Visible=false;drawMarker();drawSpot(nil,nil,nil,false,nil,dt);return end
+  if not Tutorial.active or overlay or player:GetAttribute("Routing") then hand.hide();Touch.shown.lesson=nil;note.Visible=false;barFrame.Visible=false;targetRing.Visible=false;drawMarker();drawSpot(nil,nil,nil,false,nil,dt);CourseChest.step(nil);return end
   local here=Tutorial.lesson.here
   if here and (Root:GetAttribute("WinnersMoment") or not player:GetAttribute("InMatch")) then require(script.Parent.Report).lessonQuit("menu");close();return end
   if Tutorial.index==0 then startStep(1) end
@@ -878,6 +881,7 @@ function Tutorial.start(getPlane)
   if not plane and not here and os.clock()-Tutorial.askedAt>(Tutorial.arriving and 1 or 4) then Tutorial.askedAt=os.clock();Root.RoundAction:FireServer("practice",Tutorial.lessonKey) end
   local step=Tutorial.lesson.steps[Tutorial.index]
   if not step then finish(false);return end
+  CourseChest.step(Tutorial.lesson.chest and not menu and ctx.state=="FLYING" and (Tutorial.lesson.before+Tutorial.index-(doneAt and 0 or 1)) or nil,dt)
   -- The Range is a room, not a lesson (Alan 2026-10-19): no note, no read pause, no skipping (K sent you to a match);
   -- its one step only gets the plane onto the stage. Menu > Leave ends it.
   if Tutorial.lesson.room then
@@ -889,7 +893,7 @@ function Tutorial.start(getPlane)
   -- Back at the desk after a crash: fly again by yourself (only the launch and landing steps wait for you).
   if ctx.state=="DESK" and Tutorial.index>1 and not step.land and not step.gotIt and os.clock()-relaunchAsked>2 then relaunchAsked=os.clock();Root.FlightAction:FireServer("launch") end
   note.Visible=not overlay
-  title.Text=string.format("%s  -  step %d of %d",Tutorial.lesson.name,Tutorial.index+(Tutorial.lesson.before or 0),Tutorial.lesson.total or #Tutorial.lesson.steps)
+  title.Text=Tutorial.lesson.chest and "" or string.format("%s  -  step %d of %d",Tutorial.lesson.name,Tutorial.index+(Tutorial.lesson.before or 0),Tutorial.lesson.total or #Tutorial.lesson.steps)
   -- Folded mid-lesson (Combat Training keeps crashes): a kind word and a countdown, then the plane takes off by
   -- itself and the step carries on where it was (the server keeps the targets and holds the Pal's fire).
   if ctx.state=="DESTROYED" and not crashedAt then crashedAt=os.clock();crashes+=1 end
@@ -921,7 +925,7 @@ function Tutorial.start(getPlane)
   -- on its last step counts before the Hangar would be opened again.
   local waiting=Tutorial.lesson.ready~=nil and not doneAt and result~=true and not Tutorial.lesson.ready(ctx,step)
   if waiting then Tutorial.gotIt,result,spotNames,marked=false,false,nil,nil end
-  cover.Visible=waiting and Tutorial.lesson.screen~=nil
+  cover.Visible=waiting and (Tutorial.lesson.screen~=nil or Tutorial.lesson.covers==true)
   -- A look step can have pages (step.pages: a number, or worked out from ctx): Got it turns to the next one, the last
   -- one finishes the step. The step reads ctx.data.page (1 first) to pick its words and spotlight.
   local pages=type(step.pages)=="function" and step.pages(ctx) or step.pages
@@ -953,8 +957,7 @@ function Tutorial.start(getPlane)
    if os.clock()-dingAt>.5 then if Tutorial.lesson.screen then ctx.ding() else task.delay(STEP_DING_DELAY,ctx.ding) end end
   end
   if step.free and marked then marked.free=true end -- (a step about waiting or dodging: nobody steers you)
-  if doneAt then spotNames,pulseName,marked,arrowTo=nil,nil,nil,nil end
-  drawWalker()
+  if doneAt then spotNames,pulseName,marked=nil,nil,nil end
   -- One focus look for everything: a button (spotlight, dims the rest) or the 3D target. A HUD bar the step
   -- talks about (pulse) gets its own breathing frame the whole step, so it shows next to a 3D target (Lift + fan).
   local low,high,words=drawMarker(ctx.body,ctx.state=="FLYING" and not reading and dt or nil)

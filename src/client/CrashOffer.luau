@@ -1,6 +1,6 @@
 -- The Crash Course's offer (Alan 2026-12-24, docs/decisions/2026-12-24-crash-course-and-calm-camera.md): one sheet of paper over the
--- game: the Sticker chest, "3 minutes. Finish it and this chest is yours.", what that chest costs in the shop (its real Robux price),
--- Play and Keep fighting. MenuController shows it once, after a first match or at the desk on the next visit. A no is a no.
+-- game: the Sticker chest, how long the course takes and that this chest is its prize, what that chest costs in the shop (its real Robux
+-- price), Play and Keep fighting. MenuController shows it once, after a first match or at the desk on the next visit. A no is a no.
 local Players = game:GetService("Players")
 local Root = game:GetService("ReplicatedStorage"):WaitForChild("FlyFightPaper")
 local Assets = require(Root.Shared.UIAssets)
@@ -13,7 +13,7 @@ local CrashOffer = {}
 local W = 860 -- 1080p sizes
 
 -- The course's question sheet: a title, what draw(card) puts on it, a yes and a no. hold(on): frees the mouse and pauses the controls.
--- even: two equal buttons, the no in the yellow that flies. Yields; true = yes, false = no, nil = a round started over it, or CrashOffer.close().
+-- even: two equal buttons, the no in the yellow that flies. Yields; true = yes, false = no, nil = a round started over it.
 function CrashOffer.ask(hold, H, heading, yes, nope, draw, even)
 	require(script.Parent.Audio).opened("paper")
 	local gui = Instance.new("ScreenGui")
@@ -46,7 +46,6 @@ function CrashOffer.ask(hold, H, heading, yes, nope, draw, even)
 		gui:Destroy()
 		hold(false)
 	end
-	CrashOffer.close = close
 	local play = PaperUI.button(card, "Play", Assets.mainmenu.strip.green, yes, even and 48 or 62, H - 172, even and 370 or 400, 122, 1, function() close(true) end, 74)
 	PaperUI.blackOutline(play.Label).TextColor3 = Color3.new(1, 1, 1)
 	local no = PaperUI.button(card, "No", even and Assets.mainmenu.strip.yellow or Assets.mainmenu.strip.red, nope, even and 442 or 492, even and H - 172 or H - 162, even and 370 or 310, even and 122 or 102, -1, function() close(false) end, even and 74 or 44)
@@ -82,20 +81,15 @@ local function offer(card, text)
 	price.TextXAlignment, price.TextScaled, price.ZIndex = Enum.TextXAlignment.Center, true, 3
 	Instance.new("UITextSizeConstraint", price).MaxTextSize = 42
 end
-function CrashOffer.show(hold)
-	return CrashOffer.ask(hold, 660, "Crash Course", "Play", "Keep fighting", function(card) offer(card, "Now that you've played, want to do the Crash Course for a reward?\nIt takes 3 minutes.") end)
-end
--- The very first desk (FirstVisit). True: the course.
-function CrashOffer.start(hold)
-	return CrashOffer.ask(hold, 660, "Welcome, pilot!", "Crash Course", "Play now", function(card) offer(card, "Want a 3-minute Crash Course to learn how to play, with a reward?\nOr play now and learn later?") end, true)
-end
--- A question in words (the course's own: "Crazy flying?").
-function CrashOffer.question(hold, heading, text)
-	return CrashOffer.ask(hold, 480, heading, "Yes!", "No thanks", function(card)
-		local line = PaperUI.words(card, "Line", text, 80, 104, 700, 180, 50)
-		line.TextWrapped, line.TextScaled, line.TextXAlignment = true, true, Enum.TextXAlignment.Center
-		Instance.new("UITextSizeConstraint", line).MaxTextSize = 50
+-- After a match. half: they flew the first desk's quick lesson, so only its second half is left.
+function CrashOffer.show(hold, half)
+	return CrashOffer.ask(hold, 660, half and "Halfway there!" or "Crash Course", "Play", "Keep fighting", function(card)
+		offer(card, half and "Finish the Crash Course and win this chest!\nIt takes 1 minute." or "Do the Crash Course and win this chest!\nIt takes 2 minutes.")
 	end)
+end
+-- The very first desk (FirstVisit). True: the quick lesson, the course's first half; the rest is offered after the first match.
+function CrashOffer.start(hold)
+	return CrashOffer.ask(hold, 660, "Welcome, pilot!", "Quick lesson", "Play now", function(card) offer(card, "Learn to fly in 1 minute, then join the match!\nThat's halfway to this chest!") end, true)
 end
 
 return CrashOffer

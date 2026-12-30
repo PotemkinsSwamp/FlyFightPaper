@@ -503,7 +503,7 @@ render=function()
   local lessons=state.profile and state.profile.lessons
   if not always and (type(lessons)~="table" or lessons.crash or lessons.tipCrash or state.crashAsked) then return false end
   Report.offer("crash course","seen")
-  local answer=require(script.Parent.CrashOffer).show(function(on) Overlay.set("crash",on) end)
+  local answer=require(script.Parent.CrashOffer).show(function(on) Overlay.set("crash",on) end,type(lessons)=="table" and lessons.quick==true)
   if answer==nil then return true end -- (the next round put it away: offered again after the next match)
   state.crashAsked=true
   Report.offer("crash course",answer and "tapped" or "no")
