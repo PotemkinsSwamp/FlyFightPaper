@@ -34,6 +34,8 @@ local FlightPay=require(Root.Shared.FlightPay)
 local Looks=require(Root.Shared.LooksRules)
 local BuilderModel=require(Root.Shared.BuilderModel)
 local WALL_GRACE_SECONDS=2 -- ponytail: a fixed grace; move to config/gameplay.json if it needs tuning
+local held,heldSince=0,nil -- how long the round has waited for lessons in this room (lessonRoom), and since when
+local function roundNow() return (heldSince or os.clock())-held end -- the match's own clock: everything told to the engine uses it, never os.clock()
 local Runtime={};Runtime.__index=Runtime
 function Runtime.new(flight,combat,bots,profiles,commerce)
  local self=setmetatable({flight=flight,combat=combat,bots=bots,profiles=profiles,joined={},sequence=0,earningCursor=0,clock=0,finished=false,playtimePending=setmetatable({},{__mode="k"}),playtimeTouch=setmetatable({},{__mode="k"}),idleFrom=setmetatable({},{__mode="k"})},Runtime)
@@ -41,8 +43,8 @@ function Runtime.new(flight,combat,bots,profiles,commerce)
  self.voice=require(script.Parent.VoiceService).new()
  local kept=not Run:IsStudio() and select(2,pcall(function() return game:GetService("MemoryStoreService"):GetHashMap("AimSkill") end))
  self.aim=require(script.Parent.AimTuner).new(typeof(kept)=="Instance" and kept or nil)
- self.engine=Match.new({clock={now=os.clock},config=Config,economy=Economy,sessionId=Http:GenerateGUID(false):gsub("%-",""):sub(1,12),seed=ServerConfig.round.seed,
-  allowStudioTestUsers=Run:IsStudio(),combatDrainState=function() return {through=os.clock(),blocked=false} end,
+ self.engine=Match.new({clock={now=roundNow},config=Config,economy=Economy,sessionId=Http:GenerateGUID(false):gsub("%-",""):sub(1,12),seed=ServerConfig.round.seed,
+  allowStudioTestUsers=Run:IsStudio(),combatDrainState=function() return {through=roundNow(),blocked=false} end,
   onScoringMoment=function(userId,kind,detail)
    local player=Players:GetPlayerByUserId(userId)
    if player then pcall(Telemetry.event,player,kind,1,"Mode - "..self.engine.round.mode,detail) end
@@ -268,8 +270,7 @@ function Runtime.new(flight,combat,bots,profiles,commerce)
   elseif action=="range" and type(value)=="string" then self:rangeAction(player,value)
   elseif action=="practiceDone" then
    if flight.pilots[player] and flight.pilots[player].practice then self:withdraw(player) end
-   -- Studio's stand-in tutorial room turns back into a normal room; a real one sends the player on to a match room.
-   if Run:IsStudio() and Root:GetAttribute("DevTutorialRoom") then Root:SetAttribute("DevTutorialRoom",false);flight.tutorialRoom=false end
+   self:lessonRoom(false) -- a real practice room sends the player on to a match room instead
    if value~="menu" then self:join(player) end -- "menu": the player left the lesson for the menu, not a match
    bots:fill()
   elseif action=="lessonDone" and value=="crash" then
@@ -277,6 +278,7 @@ function Runtime.new(flight,combat,bots,profiles,commerce)
    -- lesson being flown now, and that it wasn't started a moment ago.
    local p,profile=flight.pilots[player],self.profiles:view(player)
    if p and p.crashFrom and os.clock()-p.crashFrom>15 and self:tutorialRoom() and profile and not profile.lessons.crash then
+    if self.matchmaking:isTutorialRoom() then player:SetAttribute("CoursePrize",true) end -- (opened in the match room they go on to: MatchmakingAdapter)
     self:reward(player.UserId,"crash:"..player.UserId,{kind="crashChest"},nil,function() self:sendProfile(player) end)
     pcall(Telemetry.event,player,"LessonFinished",1,"Lesson - crash")
    end
@@ -406,7 +408,7 @@ function Runtime:combatDamage(attacker,victim,amount,at,weapon,soak,locked)
  if attacker.identity and victim.identity and self.engine.phase=="ACTIVE" then self:note("hit",attacker,victim,amount,weapon,soak,locked,workspace:GetServerTimeNow()) end
  self:combatEvent("weaponDamage",victim,{attacker=attacker.identity,amount=amount,
   posthumous=attacker.model:GetAttribute("State")=="DESTROYED",attackerDamageCount=attacker.damageCount or 0,
-  victimDamageCount=victim.damageCount or 0,victimFull=victim.model:GetAttribute("Health")==victim.model:GetAttribute("MaxHealth")},at)
+  victimDamageCount=victim.damageCount or 0,victimFull=victim.model:GetAttribute("Health")==victim.model:GetAttribute("MaxHealth")})
  -- Time to fold: each attacker's first hit on this life of the victim.
  local key=victim.id..":"..tostring(victim.identity and victim.identity.lifeId)
  self.firstHits=self.firstHits or {};self.firstHits[key]=self.firstHits[key] or {}
@@ -1154,11 +1156,11 @@ function Runtime:scoringAttributes()
   end
  end
 end
-function Runtime:combatEvent(kind,victim,extra,at)
+function Runtime:combatEvent(kind,victim,extra,at) -- (at: the tests' clock)
  if not self.engine.round or not victim.identity or (self.engine.phase~="ACTIVE" and self.engine.phase~="ENDING") then return end
  if extra.reason=="vacancy" or extra.reason=="round_end" then return end
  self.sequence+=1
- local event={eventId="combat:"..self.sequence,serverSequence=self.sequence,at=at or os.clock(),kind=kind,victim=victim.identity}
+ local event={eventId="combat:"..self.sequence,serverSequence=self.sequence,at=at or roundNow(),kind=kind,victim=victim.identity}
  for key,value in pairs(extra) do event[key]=value end
  local ok,reason,folder=self.engine:consumeCombat(event)
  local bounty
@@ -1369,7 +1371,21 @@ end
 -- The tutorial's own empty room (MILESTONES "Tutorial"): a private server with no match and no bots. Studio stands in
 -- for one with the DevTutorialRoom attribute on ReplicatedStorage.FlyFightPaper.
 function Runtime:tutorialRoom()
- return self.matchmaking:isTutorialRoom() or (Run:IsStudio() and Root:GetAttribute("DevTutorialRoom")==true)
+ return self.matchmaking:isTutorialRoom() or Root:GetAttribute("DevTutorialRoom")==true
+end
+-- A lesson in the room you are in (Alan 2026-12-29: opening a practice room took 5 to 12 s, "is it broken?"): a beginner alone in their own
+-- room, or Studio, which can't move players. The bots leave (practice), the round and its clock wait, and it all comes back when the lesson
+-- ends or somebody else comes in (join). A break waits too: back from the lesson the next match begins at once.
+function Runtime:lessonRoom(on)
+ if (Root:GetAttribute("DevTutorialRoom")==true)==on then return end
+ if on then heldSince=os.clock()
+ else
+  if heldSince then held+=os.clock()-heldSince;heldSince=nil end
+  self.flight.tutorialRoom=false
+  if self.finished then self.flight:setSafe(true);self.combat.enabled=false;self.bots.enabled=false end
+ end
+ self.viewText=nil -- (the round's news goes out again, changed or not)
+ Root:SetAttribute("DevTutorialRoom",on)
 end
 -- A new player's first minutes (Alan 2026-11-30; the release analysis's "count the first minutes"): Roblox's onboarding
 -- funnel, Creator Dashboard > Analytics > Funnels. Only first-time milestones count: steps 1-5 before any finished
@@ -1678,11 +1694,10 @@ function Runtime:practice(player,lesson)
  local crashWas=self.flight.pilots[player] and self.flight.pilots[player].crashFrom -- (its second half starts: practice "crash2")
  if self.flight.pilots[player] then self:withdraw(player) end
  self.flight:giveBack(player)
- -- Replaying the tutorial from a match room opens a private room for it (live). Studio can't move players between
- -- servers, so this room becomes the tutorial room instead: the match pauses where it is and every bot leaves.
+ -- A lesson from a match room opens a private room for it, unless this room can be it (lessonRoom).
  player:SetAttribute("WantLesson",type(lesson)=="string" and lesson or nil) -- carried to the tutorial room
- if not self:tutorialRoom() and not self.matchmaking:routeTutorial(player) and Run:IsStudio() then
-  Root:SetAttribute("DevTutorialRoom",true)
+ if not self:tutorialRoom() and (self.matchmaking:alone(player) or not self.matchmaking:routeTutorial(player) and Run:IsStudio()) then
+  self:lessonRoom(true)
   -- The paused match goes off the screen: its last news stayed up for good, so a break's screen hung over the lesson (Alan 2026-12-24).
   self.view:FireAllClients({phase="READY",mode="FFA",pilots={},serverTime=os.clock()})
  end
@@ -1708,15 +1723,15 @@ function Runtime:practice(player,lesson)
   for i,build in profile.rangePresets do if BuilderModel.equal(build.loadout,self.flight.catalog:starterLoadout()) then slot=i;break end end
  end
  if range then player:SetAttribute("RangeSlot",slot) end
- local loadout=range and profile.rangePresets[slot].loadout or Loadouts.make(self.flight.catalog,lesson=="combat" and "training_pellets" or (lesson=="crash" or lesson=="quick") and "training_crash" or "training")
+ local loadout=range and profile.rangePresets[slot].loadout or Loadouts.make(self.flight.catalog,lesson=="combat" and "training_pellets" or lesson=="crash" and "training_crash" or "training")
  local key,skin,trail=self.flight.selectedLooks(player,range) -- (a lesson's training plane wears your picked plane's)
  local p=self.flight:add(player,{loadout=loadout,loadoutName=range and "range" or "training",practice=true,skin=skin,trail=trail,lookKey=key})
  if not p then player:SetAttribute("MenuMessage","No free desk for practice right now. Try again in a moment.");return end
  -- Flight School can't be lost (Alan 2026-10-18): walls only bounce you off, Lift stops at 1 second and Boost at 0.01.
  -- Combat School's aiming part asks for gentle itself (lesson cmd); its fights keep crashes (Alan).
- p.crash=lesson=="crash" or lesson=="crash2" or lesson=="quick" or nil;p.crashFrom=p.crash and lesson~="quick" and (lesson=="crash2" and crashWas or os.clock())
+ p.crash=lesson=="crash" or lesson=="crash2" or nil;p.crashFrom=p.crash and (lesson=="crash2" and crashWas or os.clock())
  p.lessonIs,p.lessonAt=lesson,os.clock()
- p.gentle=lesson=="flight" or lesson=="crash" or lesson=="quick";p.model:SetAttribute("Gentle",p.gentle or nil)
+ p.gentle=lesson=="flight" or lesson=="crash";p.model:SetAttribute("Gentle",p.gentle or nil)
  -- Combat School is about aiming and fighting: Lift stays full the whole lesson (Alan 2026-10-19).
  p.keepLift=lesson=="combat" or range
  for _,key in {"DrillDown","PalFolds","PalEraserHits","PalEraserMisses","EraserHits"} do player:SetAttribute(key,0) end
@@ -1727,6 +1742,10 @@ function Runtime:join(player)
  if not self.profiles:view(player) then return end
  self:firstMinutes(player,3)
  if not self.matchmaking:admit(player) then return end
+ if Root:GetAttribute("DevTutorialRoom") then -- somebody else is having a lesson here: the match goes on, and their lesson asks for a room of its own
+  for _,other in pairs(table.clone(self.flight.pilots)) do if other.practice and other.player then self:withdraw(other.player) end end
+  self:lessonRoom(false);task.defer(function() if not self.finished then self.bots:fill() end end)
+ end
  self.joined[player]=true;player:SetAttribute("InMatch",true)
  -- Studio test hook: ReplicatedStorage.FlyFightPaper's DevMode attribute ("TDM"/"CONTROL") picks the first round's mode.
  if not self.engine.round or self.engine.phase=="READY" then self:begin(Root:GetAttribute("DevMode") or "FFA")
@@ -2092,7 +2111,7 @@ function Runtime:step(dt)
  local pilots={};for i,row in ipairs(snapshot.pilots or {}) do pilots[i]=table.clone(row);ranked(pilots[i]) end;snapshot.pilots=pilots -- (the engine's rows are frozen)
  if self.engine.phase=="HANGAR" then snapshot.waiting=self:waitingFor(self.ready) end
  if snapshot.phaseEndsAt==math.huge then snapshot.phaseEndsAt=nil end -- (one player: the break waits for them)
- snapshot.endsAt=self.engine.round and self.engine.round.endsAt;snapshot.serverTime=os.clock()
+ snapshot.endsAt=self.engine.round and self.engine.round.endsAt;snapshot.serverTime=roundNow()
  if self.engine.round and self.engine.round.result then
   local result=table.clone(snapshot.result);result.participants={}
   for _,public in ipairs(snapshot.result.participants) do

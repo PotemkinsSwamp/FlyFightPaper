@@ -45,6 +45,7 @@ function Menu.start()
  -- not the menu (first visit piece 2's back-up, Alan 2026-12-02).
  local ok,arrival=pcall(function() return game:GetService("TeleportService"):GetLocalPlayerTeleportData() end)
  local autoPlay=ok and type(arrival)=="table" and arrival.play==true
+ local prizeWaits=ok and type(arrival)=="table" and arrival.prize==true -- (the Crash Course was finished in a practice room: its chest)
  local action=Root:WaitForChild("RoundAction")
  local gui=Instance.new("ScreenGui");gui.Name="GameMenu";gui.DisplayOrder=6;gui.IgnoreGuiInset=true;gui.ResetOnSpawn=false;gui.Parent=player:WaitForChild("PlayerGui")
  local openButton=PaperUI.button(gui,"OpenMenu",require(Root.Shared.UIAssets).mainmenu.strip.yellow,"Menu",16,64,180,46,-2,function()Menu.pause()end,28) -- 46 tall: a thumb-sized tap (44+); 180 wide: the strip's own shape
@@ -498,18 +499,16 @@ render=function()
  end
  -- The Crash Course's offer (CrashOffer): once, answered yes or no (tipCrash); a no leaves the small tag on Training. False if there is
  -- nothing to offer. `always`: the dev menu's button. Yields until it is gone.
- -- (the quick lesson was its first half: FirstVisit)
- local function courseLeft() local p=state.profile;return p and p.lessons and p.lessons.tipQuick and "crash2" or "crash" end
  function Menu.crash(always)
   local lessons=state.profile and state.profile.lessons
   if not always and (type(lessons)~="table" or lessons.crash or lessons.tipCrash or state.crashAsked) then return false end
   Report.offer("crash course","seen")
-  local answer=require(script.Parent.CrashOffer).show(function(on) Overlay.set("crash",on) end,courseLeft()=="crash2")
+  local answer=require(script.Parent.CrashOffer).show(function(on) Overlay.set("crash",on) end)
   if answer==nil then return true end -- (the next round put it away: offered again after the next match)
   state.crashAsked=true
   Report.offer("crash course",answer and "tapped" or "no")
   action:FireServer("lessonDone","tipCrash")
-  if answer then Tutorial.begin(courseLeft()) end
+  if answer then Tutorial.begin("crash") end
   return true
  end
  -- Build your plane (BuildLesson; Alan 2026-12-29: "They force you to upgrade something"): once, in one of a new player's first breaks, for
@@ -537,25 +536,38 @@ render=function()
   state.crashAsked=true
   Report.offer("crash course down","tapped")
   action:FireServer("lessonDone","tipCrash")
-  Tutorial.begin(courseLeft())
+  Tutorial.begin("crash")
  end
- -- Its chest, carried in like the welcome chest. False if none came.
- function Tutorial.onPrize()
+ -- Its chest, carried in like the welcome chest: at the desk of the match you came back to (Alan 2026-12-29), whichever room that is.
+ function Tutorial.wonPrize(seconds)
   local kind=require(Root.Generated.Economy).crash_course.chest
-  local function won() local p=state.profile;return p and p.lessons and p.lessons.crash and p.chests and (p.chests.stock[kind] or 0)>=1 end
-  local deadline=os.clock()+10
-  while not won() and os.clock()<deadline do task.wait(0.2) end
-  if not won() then return false end
+  local deadline=os.clock()+seconds
+  repeat
+   local p=state.profile
+   if p and p.lessons and p.lessons.crash and p.chests and (p.chests.stock[kind] or 0)>=1 then return kind end
+   task.wait(0.1)
+  until os.clock()>deadline
+ end
+ function Tutorial.onPrize()
+  local function there()
+   local plane=workspace.Planes:FindFirstChild(tostring(player.UserId))
+   return plane and plane:GetAttribute("State")=="DESK" and not plane:GetAttribute("Practice") and player:GetAttribute("InMatch") and not state.overlay and not Tutorial.active and not Loading.holding
+  end
+  local kind=Tutorial.wonPrize(30)
+  local deadline=os.clock()+600 -- (flown off before it came: the next time at the desk)
+  while kind and not there() and os.clock()<deadline do task.wait(0.1) end
+  if not kind or not there() then return false end
   WelcomeChest.play({chest=kind,title="Crash Course done!",hold=function(on) Overlay.set("chest",on) end,
    open=function() local wallet=state.profile and state.profile.chests;if wallet then action:FireServer("openChest",{chest=kind,opened=wallet.opened,source="earned"}) end end})
   return true
  end
+ if prizeWaits then task.spawn(Tutorial.onPrize) end
  -- Whoever left before their first match ended (most new players: 80%) is offered it at the desk on the next visit, before flying; and
  -- a second or third match's card offers it to whoever hasn't answered yet.
  task.spawn(function()
   while not state.profile do task.wait(0.5) end
   local lessons=state.profile.lessons
-  if type(lessons)~="table" or not lessons.tipFirstVisit or lessons.tipQuick or not player:GetAttribute("NewPilot") then return end
+  if type(lessons)~="table" or not lessons.tipFirstVisit or not player:GetAttribute("NewPilot") then return end
   for _=1,120 do
    local plane=workspace.Planes:FindFirstChild(tostring(player.UserId))
    if plane and plane:GetAttribute("State")=="DESK" and player:GetAttribute("InMatch") and not state.overlay and not Root:GetAttribute("TutorialOpen") then

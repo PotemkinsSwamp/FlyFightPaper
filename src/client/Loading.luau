@@ -11,6 +11,11 @@ local Loading = {}
 
 local cover, status, fill, skipNote, shownAt
 local menuReady, townReady = false, false
+local barAt, barFrom = 0, 0 -- how full the bar is, and where it starts (half way for whoever came from another room: Loading.moving)
+local function bar(share)
+	barAt = math.max(barAt, barFrom + (1 - barFrom) * math.clamp(share, 0.02, 1)) -- (never backwards)
+	fill.Size = UDim2.fromOffset(610 * barAt, 80)
+end
 -- Play waits until every town shape is on the phone (Alan 2026-11-29: blurry then sharp is fine, invisible is not),
 -- this long at most after the town arrives.
 local SHAPES_WAIT = 45
@@ -41,6 +46,8 @@ function Loading.show()
 	status.TextXAlignment, status.TextWrapped = Enum.TextXAlignment.Center, true
 	fill = image(card, "Fill", results.xpFill, 95, 230, 1, 80)
 	fill.AnchorPoint, fill.Position, fill.ScaleType = Vector2.new(0, 0.5), UDim2.fromOffset(95, 270), Enum.ScaleType.Stretch
+	barAt, barFrom = 0, playerGui:FindFirstChild("LoadingArrived") and 0.5 or 0
+	bar(0)
 	image(card, "Frame", results.xpFrame, 80, 215, 640, 110).ScaleType = Enum.ScaleType.Stretch
 	-- Under the bar from the start (Alan 2026-10-28): only a phone's first join is slow.
 	skipNote = words(card, "SkipNote", FIRST_NOTE, 100, 330, 600, 80, 34)
@@ -86,7 +93,7 @@ local function run()
 	local function progress()
 		local fraction = 0
 		for _, part in parts do fraction += part.span * part.done / math.max(part.total, 1) end
-		fill.Size = UDim2.fromOffset(610 * math.clamp(fraction, 0.02, 1), 80)
+		bar(fraction)
 	end
 	-- Seconds spent in each step, kept on workspace (LoadTimes) so slow joins can be traced.
 	local started, times = game.ReplicatedFirst.FlyFightPaper:GetAttribute("FirstAt") or shownAt or os.clock(), {}
@@ -507,6 +514,12 @@ function Loading.moving(on)
 	if on then
 		if not (cover and cover.Parent and cover.Parent.Parent) then Loading.show(); movingScreen = cover.Parent end
 		pcall(function() game:GetService("TeleportService"):SetTeleportGui(cover.Parent) end)
+		-- The bar creeps on to half way while the next room opens (Alan 2026-12-29, 12 s of a bar that stood still: "is it broken?"). The rest
+		-- is that room's own loading.
+		task.spawn(function()
+			local since, mine = os.clock(), cover
+			while Loading.isMoving and mine.Parent do bar(0.5 * (1 - math.exp((since - os.clock()) / 5))); task.wait() end
+		end)
 	elseif movingScreen then
 		movingScreen:Destroy(); movingScreen = nil
 	end

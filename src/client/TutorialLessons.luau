@@ -444,7 +444,7 @@ Lessons.hangar={name="Hangar Tour",screen="HangarScreen",stay="range",ding="soft
    end},
  }}
 -- The Crash Course (CrashCourse), in two halves played as one; it borrows the way home and the Range's stage from the lessons above.
-Lessons.crash,Lessons.crash2,Lessons.quick=require(script.Parent.CrashCourse).lessons({approach=approach,lined=lined,drifted=drifted,ringPart=ringPart,LINE_UP=LINE_UP,ready=Lessons.hangar.ready},Hangar)
+Lessons.crash,Lessons.crash2=require(script.Parent.CrashCourse).lessons({approach=approach,lined=lined,drifted=drifted,ringPart=ringPart,LINE_UP=LINE_UP,ready=Lessons.hangar.ready},Hangar)
 Lessons.build=require(script.Parent.BuildLesson).lesson(Hangar)
 Lessons.nearestFan,Lessons.inFan=function(position) local fan=nearestFan(position);blades(fan);return fan end,inFan
 return Lessons

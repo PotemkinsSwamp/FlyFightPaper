@@ -52,9 +52,9 @@ local called, tried = false, 0 -- a ready-made plane was taken, or all were show
 local stay = {} -- this time at the desk (until the next launch): plane = the one on the workbench; used; ready = what was taken is on
 
 local function isNew()
-	return not done and Players.LocalPlayer:GetAttribute("NewPilot") == true and not Root:GetAttribute("TutorialRoom") and not Root:GetAttribute("TutorialOpen") -- (nor in the quick lesson's room)
+	return not done and Players.LocalPlayer:GetAttribute("NewPilot") == true and not Root:GetAttribute("TutorialRoom") and not Root:GetAttribute("TutorialOpen") -- (nor in a lesson)
 end
--- The first desk asks before the first flight: "Play now, learn later" or "Quick lesson now" (Alan 2026-12-29; BeginnerRules.asked: half of
+-- The first desk asks before the first flight: the Crash Course, or play now and learn later (Alan 2026-12-29; BeginnerRules.asked: half of
 -- the new players).
 local answered = false
 function FirstVisit.asking() return not answered and isNew() and Players.LocalPlayer:GetAttribute("AskStart") == true end
@@ -179,7 +179,7 @@ function FirstVisit.start(playerGui)
 			if lesson then
 				Report.offer("start question", "lesson")
 				Root.RoundAction:FireServer("lessonDone", "tipFirstVisit")
-				require(script.Parent.Tutorial).begin("quick")
+				require(script.Parent.Tutorial).begin("crash")
 			elseif lesson == false then
 				Report.offer("start question", "play")
 				desk.fly()

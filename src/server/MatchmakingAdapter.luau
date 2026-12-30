@@ -55,7 +55,7 @@ function Adapter:send(player,destination,canSend,data) -- data: teleport data fo
  if destination.accessCode then options.ReservedServerAccessCode=destination.accessCode elseif destination.jobId then options.ServerInstanceId=destination.jobId end
  -- Leaving a tutorial room: the next room must not send this still-new player straight back to it.
  local note=data and table.clone(data) or {}
- if self.row and self.row.class=="tutorial" then note={tutorialSeen=true}
+ if self.row and self.row.class=="tutorial" then note.tutorialSeen,note.prize=true,player:GetAttribute("CoursePrize")
  -- Going to one: the lesson the player picked (Flight School or Combat School) opens there.
  elseif row.class=="tutorial" then note={tutorial=true,lesson=player:GetAttribute("WantLesson")} end
  note.sentAt=os.time() -- (telemetry: how long the move took, RoundRuntime:firstJoin)

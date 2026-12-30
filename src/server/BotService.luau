@@ -383,8 +383,8 @@ function Service:objectiveZone(b,now)
   b.onObjective=b.random:NextNumber()<b.profile.objective_drive+b.style.objective_bonus
  end
  if not b.onObjective then return nil end
- -- Match deadlines use os.clock(), unlike the bot's other server-time decisions.
- if b.profile.objective_preposition and moveAt-os.clock()<=Config.rounds.control_warning_seconds then zone=Config.rounds.control_zones[nextIndex] end
+ -- Match deadlines use the round's own clock (it waits during a lesson), unlike the bot's other server-time decisions.
+ if b.profile.objective_preposition and moveAt-self.match:_clock()<=Config.rounds.control_warning_seconds then zone=Config.rounds.control_zones[nextIndex] end
  return zone
 end
 -- The ducts are for players (Alan 2026-11-08): a bot never takes them on its own, it only follows a plane it was

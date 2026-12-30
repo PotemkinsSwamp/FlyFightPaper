@@ -73,14 +73,15 @@ function Spec.run()
   end
  end)
  test("a player's mutes go along on every move, into a tutorial room and out again",function()
-  local player=person({Muted=",7,8,",MutedAll=true,WantLesson="combat"})
+  local player=person({Muted=",7,8,",MutedAll=true,WantLesson="combat",CoursePrize=true})
   for _,move in ipairs({{"regular",nil,nil},{"rookie",nil,{play=true}},{"tutorial",nil,nil},{"regular","tutorial",{play=true}}}) do
    local f=fixture();f.adapter.row=move[2] and {class=move[2]} or nil
    f.adapter:send(player,f.adapter:destination(move[1]),nil,move[3])
    local note=f.options:GetTeleportData()
    assert(note.muted==",7,8," and note.mutedAll==true)
    assert((note.tutorial==true)==(move[1]=="tutorial") and (note.lesson=="combat")==(move[1]=="tutorial")) -- (Tutorial.arriving reads this)
-   assert((note.tutorialSeen==true)==(move[2]=="tutorial") and (note.play==true)==(move[3]~=nil and not move[2]))
+   assert((note.prize==true)==(move[2]=="tutorial")) -- (the Crash Course's chest, opened in the match room: MenuController)
+   assert((note.tutorialSeen==true)==(move[2]=="tutorial") and (note.play==true)==(move[3]~=nil))
   end
  end)
  test("a failed room-record refresh raises to the routing pcall without teleporting",function()

@@ -505,13 +505,9 @@ function Crash.lessons(ways, hangar)
 		steps = { first(), fan(), whip(), boost(), eraser(), home(ways), choose() },
 	}, {
 		name = "Crash Course", live = true, total = STEPS, before = 7, reportAs = "crash", screen = "HangarScreen", ding = "softDing", waitText = "Opening the hangar...",
-		prize = true, doneTitle = "Crash Course done!", doneText = "Do it again any time: Tutorials, on the main menu.",
+		prize = true,
 		ready = function(ctx, step) return step.screen ~= nil or ways.ready(ctx, step) end,
 		steps = { addGun(hangar), swapGun(hangar), oneMore(hangar), partUp(hangar), partOn(hangar), numbers(), tryIt(), range(), crazy(), settings() },
-	}, {
-		-- "Quick lesson now" at the very first desk (FirstVisit; Alan 2026-12-29): the flying only, then straight into a match. The Crash
-		-- Course offered after that match goes on from here (its second half, with the chest).
-		name = "Quick lesson", live = true, straightOn = "tipQuick", steps = { first(), fan(), whip(), boost(), home(ways) },
 	}
 end
 

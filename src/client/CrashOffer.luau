@@ -66,13 +66,13 @@ function CrashOffer.ask(hold, H, heading, yes, nope, draw, even)
 	return answer
 end
 
-local function offer(card, flown)
+local function offer(card, text)
 	local kind = require(Root.Generated.Economy).crash_course.chest
 	local chest = Looks.chest(kind)
 	PaperUI.image(card, "Rays", Assets.shop.rays, 60, 116, 360, 360).ImageTransparency = 0.35
 	local picture = require(script.Parent.ChestArtwork).picture(PaperUI.image(card, "Chest", "", 96, 148, 288, 288), chest)
 	picture.ZIndex = 2
-	local line = PaperUI.words(card, "Line", "Now that you've played, want to " .. (flown and "finish" or "do") .. " the Crash Course for a reward?" .. (flown and "" or "\nIt takes 3 minutes."), 424, 112, 380, 236, 46)
+	local line = PaperUI.words(card, "Line", text, 424, 112, 380, 236, 46)
 	line.TextWrapped, line.TextScaled = true, true
 	Instance.new("UITextSizeConstraint", line).MaxTextSize = 46
 	local worth = Instance.new("Frame")
@@ -82,19 +82,20 @@ local function offer(card, flown)
 	price.TextXAlignment, price.TextScaled, price.ZIndex = Enum.TextXAlignment.Center, true, 3
 	Instance.new("UITextSizeConstraint", price).MaxTextSize = 42
 end
--- flown: the quick lesson was had, so only the second half is left.
-function CrashOffer.show(hold, flown) return CrashOffer.ask(hold, 660, "Crash Course", "Play", "Keep fighting", function(card) offer(card, flown) end) end
+function CrashOffer.show(hold)
+	return CrashOffer.ask(hold, 660, "Crash Course", "Play", "Keep fighting", function(card) offer(card, "Now that you've played, want to do the Crash Course for a reward?\nIt takes 3 minutes.") end)
+end
+-- The very first desk (FirstVisit). True: the course.
+function CrashOffer.start(hold)
+	return CrashOffer.ask(hold, 660, "Welcome, pilot!", "Crash Course", "Play now", function(card) offer(card, "Want a 3-minute Crash Course to learn how to play, with a reward?\nOr play now and learn later?") end, true)
+end
 -- A question in words (the course's own: "Crazy flying?").
-function CrashOffer.question(hold, heading, text, yes, no)
-	return CrashOffer.ask(hold, 480, heading, yes or "Yes!", no or "No thanks", function(card)
+function CrashOffer.question(hold, heading, text)
+	return CrashOffer.ask(hold, 480, heading, "Yes!", "No thanks", function(card)
 		local line = PaperUI.words(card, "Line", text, 80, 104, 700, 180, 50)
 		line.TextWrapped, line.TextScaled, line.TextXAlignment = true, true, Enum.TextXAlignment.Center
 		Instance.new("UITextSizeConstraint", line).MaxTextSize = 50
-	end, yes ~= nil)
-end
--- The very first desk (FirstVisit). True: the lesson.
-function CrashOffer.start(hold)
-	return CrashOffer.question(hold, "Welcome, pilot!", "Want a 1-minute quick lesson\nto learn how to play?\nOr play now and learn later?", "Quick lesson", "Play now")
+	end)
 end
 
 return CrashOffer

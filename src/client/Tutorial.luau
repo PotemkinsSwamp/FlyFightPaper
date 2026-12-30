@@ -753,31 +753,27 @@ function Tutorial.start(getPlane)
  local function finish(skipped)
   local lesson=Tutorial.lesson
   if not skipped and lesson.thenKey then leaveStep();Tutorial.index=0;Tutorial.begin(lesson.thenKey);return end -- (its second half)
-  -- The Crash Course's end: its chest, no card (Alan 2026-12-24), then on to a match. Done before, or no chest came: the card.
-  if not skipped and lesson.prize and not Tutorial.lessons.crash and Tutorial.onPrize and not Tutorial.paying then
-   Tutorial.paying=true;leaveStep();note.Visible=false;Tutorial.active=false;arrowTo=nil;drawWalker();drawMarker();drawSpot(nil,nil,nil,false,nil,1);barFrame.Visible=false;targetRing.Visible=false
+  -- The Crash Course's end: no card, straight to a match, and its chest at the desk there (Alan 2026-12-29).
+  if not skipped and lesson.prize and not Tutorial.lessons.crash and Tutorial.onPrize then
+   leaveStep();note.Visible=false;Tutorial.active=false;arrowTo=nil;drawWalker();drawMarker();drawSpot(nil,nil,nil,false,nil,1);barFrame.Visible=false;targetRing.Visible=false
    Audio.play("finish");require(script.Parent.Report).lesson(nil);Root.RoundAction:FireServer("lessonDone","crash")
+   Tutorial.lessons.crash=true
    task.spawn(function()
-    local paid=Tutorial.onPrize()
-    Tutorial.paying,Tutorial.lessons.crash=nil,true
-    Root:SetAttribute("TutorialOpen",false)
-    if paid then Root.RoundAction:FireServer("practiceDone") else Tutorial.active=true;finish(false) end
+    if not Root:GetAttribute("DevTutorialRoom") then Tutorial.wonPrize(10) end -- (a practice room of its own: saved before the move)
+    Root:SetAttribute("TutorialOpen",false);Root.RoundAction:FireServer("practiceDone")
+    Tutorial.onPrize()
    end)
    return
   end
   close()
   Audio.play("finish")
-  if lesson.straightOn then -- (the quick lesson: no card, on to a match; skipped counts as had)
-   if skipped then require(script.Parent.Report).lessonQuit("skipped") else require(script.Parent.Report).lesson(nil) end
-   Root.RoundAction:FireServer("lessonDone",lesson.straightOn);Root.RoundAction:FireServer("practiceDone")
-   return
-  end
   if lesson.here then -- (no card: back at the desk)
    if skipped then require(script.Parent.Report).lessonQuit("skipped") else require(script.Parent.Report).lesson(nil) end
    if Tutorial.onBuilt then Tutorial.onBuilt(skipped) end
    return
   end
   if skipped then require(script.Parent.Report).lessonQuit("skipped") else require(script.Parent.Report).lesson(nil) end -- (telemetry: where lessons are given up)
+  if lesson.thenKey or lesson.prize then Root.RoundAction:FireServer("practiceDone");return end -- (the Crash Course skipped, or flown again: no card either)
   local paid=not skipped and PAID[Tutorial.lessonKey] and not Tutorial.lessons[Tutorial.lessonKey]
   if not skipped then Tutorial.lessons[Tutorial.lessonKey]=true;Root.RoundAction:FireServer("lessonDone",Tutorial.lessonKey) end -- its tick on the Training board
   cardTitle.Text=skipped and "Lesson skipped" or Tutorial.lesson.doneTitle or (Tutorial.lesson.name.." done!")
@@ -821,7 +817,7 @@ function Tutorial.start(getPlane)
 
  -- The tutorial's own room (a new player's first join, or a replay) starts Flight School by itself, once.
  local function autoStart()
-  if (Root:GetAttribute("TutorialRoom") or Tutorial.arriving) and not Tutorial.autoStarted and not Tutorial.active then
+  if (Root:GetAttribute("TutorialRoom") and not Root:GetAttribute("DevTutorialRoom") or Tutorial.arriving) and not Tutorial.autoStarted and not Tutorial.active then
    Tutorial.autoStarted=true;task.delay(Tutorial.arriving and 0 or 1,function() Tutorial.begin(Tutorial.arrivingLesson or player:GetAttribute("StartLesson")) end)
   end
  end

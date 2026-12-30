@@ -56,7 +56,7 @@ function Service.new(profiles,options)
   end)
   task.spawn(function()
    while true do
-    if self.class and not self:isTutorialRoom() then pcall(function()self.platform:advertise(self.class)end) end
+    if self.class and not self:isTutorialRoom() and not game.ReplicatedStorage.FlyFightPaper:GetAttribute("DevTutorialRoom") then pcall(function()self.platform:advertise(self.class)end) end
     task.wait(Config.advertise_seconds)
    end
   end)
@@ -131,6 +131,10 @@ local function transferPlayer(self,player,class,message,fixed,data)
   self:failed(player)
  end)
  return true
+end
+-- A beginner by themselves in their own room: a lesson can be had right here (RoundRuntime:lessonRoom).
+function Service:alone(player)
+ return self.class=="rookie" and not self.transfers[player] and #game:GetService("Players"):GetPlayers()==1
 end
 function Service:routeTutorial(player)
  if self.mock or self.loading or self.unavailable or self.transfers[player] or self:isTutorialRoom() or not self.profiles:view(player) then return false end
