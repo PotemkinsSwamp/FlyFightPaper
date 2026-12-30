@@ -11,6 +11,8 @@
 - **After the first match** whoever chose to play is asked, in his words, "Now that you've played, want to do the Crash Course for a reward?"
 - **To watch:** once [beginner rooms are open to other beginners](2026-12-29-beginners-face-each-other.md), fewer are alone, so more lessons will need the move again.
 
+**Being talked through again (Alan, 23:40, after version 258 was saved; nothing built):** with other beginners in the room the lesson can't stop the match for everybody. He wants the quick lesson back: under a minute, the basics and the eraser missile, then the beginner match; later "finish the Crash Course for a reward", or the whole course for whoever skipped the lesson. The reward is only for the whole course. And the whole should be shorter than 3 minutes, or never let the attention go.
+
 **Claude's proposal, agreed in the same talk:** only half of the new players are asked (`BeginnerRules.asked`), and after about four days `tools/read_matches.py` shows which half finished a first match more often ("asked at the first desk", "not asked"). Testers always see the question.
 **The doubt:** on [2026-12-26](2026-12-26-crash-course-offer-and-languages.md) he left the question out because every step in the first 60 seconds can lose people; and 258 of the 693 who left had already taken a plane down, so confusion is not the whole reason.
 
