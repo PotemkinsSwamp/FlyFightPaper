@@ -237,6 +237,7 @@ Alan likes modes that come and go by the day; his yes and no: [ruling](../decisi
 
   There are 3 beginner matches, or up to 5 for whoever has fewer than 15 takedowns by then (`BeginnerRules.graduated`). The hits of a beginner count four times until 5 takedowns and double until 15, so the numbers look better than the player is; that is why the line is high.
   Every rank above is won in the normal matches, against stronger bots and people; the first ones there count for more, so a strong player climbs quickly. *Not agreed yet:* the top rank, Phoenix, only by beating real people.
+- **One rank for matches and duels (Alan, 2026-12-30),** its movement shown after both, much smaller after a match ([duels](REAL-OPPONENTS-PLAN.md)).
 - **A rank once reached stays for the season;** only the bar inside it goes up and down. A bad day costs a little, never the badge. A new season starts everybody a bit lower.
 - **Top half of the match goes up, bottom half down a little,** by your own place, as with the tally marks.
 - **The hole in it:** with few people online it is mostly a rank against bots. They get stronger as you do, so it still says something, but it isn't "I beat people".

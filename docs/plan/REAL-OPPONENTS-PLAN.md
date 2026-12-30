@@ -35,7 +35,23 @@ Alan, 2026-12-29: it stays a course of its own; its end puts them at once into a
   - **At the end: Rematch or Back to the match.** Leaving in the middle is a loss.
   - **Finding somebody (Alan): a real player is always looked for first.** After 30 to 45 seconds without one, three buttons: **Keep waiting, Play a bot, Leave** (to a normal match). Keep waiting asks again after the same time. *Claude's details:* you wait in your hangar, where you can change your plane; the looking goes on while the buttons are up. Or challenge somebody in your room straight from the scoreboard. First only people in the same server, because the small map stands beside the match and nobody has to change servers.
   - **The bot (Alan): Play a bot says first what it is,** "a bot closely matching you, adapting to the way you play". It changes finely **while you fly**, not from one duel to the next: "if not, I can see it being easy for them". And it should end up a little weaker than you, "so that they feel like they still had to struggle, but they feel like they beat it".
-    - *How (Claude's, not agreed):* our bots' skill is already a row of numbers (how fast they react, how far their aim wanders, how hard they turn, how often they dodge). Today there are four fixed sets, rookie to ace; here it slides between them. It starts at your hidden skill number and moves a little every few seconds: you are clearly ahead, it sharpens; you are losing or haven't hit it for a while, it eases off.
+    - *How (Claude's, not agreed):* our bots' skill is already a row of numbers (how fast they react, how far their aim wanders, how hard they turn, how often they dodge). Today there are four fixed sets, rookie to ace; here it slides between them. It starts at your player profile (next point) and moves a little every few seconds: you are clearly ahead, it sharpens; you are losing or haven't hit it for a while, it eases off.
+    - **It looks at how you play (Alan):** missed shots, unskilled flying, bumping into things now, and how much you crash and bump in your normal matches. "All these kind of things we can build a profile and the bot can adapt to. And then in the match it can adapt to as well."
+      - *Checked:* 1,590 times a player flew two matches in a row: how well does each sign of the first tell the takedowns a minute in the second? (0 = nothing, 1 = everything)
+
+        | Sign | Beginner matches | Normal rooms |
+        |---|---|---|
+        | Damage done a minute | 0.62 | 0.66 |
+        | Takedowns a minute | 0.61 | 0.65 |
+        | Share of shots that hit | 0.48 | 0.49 |
+        | Time flying without a fight (more = weaker) | 0.47 | 0.44 |
+        | Crashes a minute (more = weaker) | 0.34 | 0.27 |
+        | Bumps a minute (more = weaker) | 0.34 | not recorded |
+        | Today's hidden skill number | 0.04 | 0.28 |
+
+        So all of Alan's signs count, and today's number says almost nothing about a beginner. The signs overlap: all together tell little more than takedowns alone (0.55 against 0.53 for the next match's takedowns minus times down), but hits, misses and bumps show within seconds, a takedown only after a minute or so. Paid testers are in these numbers.
+      - *How (Claude's, not agreed):* the profile is the last ten matches, the newest counting most. In the duel damage, hits and misses, and bumps move the bot. Shots that hit are compared with other people's **with the same weapon**, or a pencil flyer looks weak beside a pellet flyer.
+      - *Somebody who crashes a lot* loses rounds to the walls whatever the bot does, so the bot also fights up in the open with them, not down between the buildings.
     - *What never changes:* its health, speed and damage, and it never stops fighting or flies into a wall for you. Never anything like this against a real person.
     - *How often you should win:* about 6 of 10; about 8 of 10 for somebody who is likely to leave ([below](#can-we-tell-who-is-about-to-leave-2026-12-30)). Not every time, or it is the easy bot again.
     - *Your rank moves by how strong the bot really flew,* so an eased-off bot gives little.
@@ -52,7 +68,7 @@ Alan, 2026-12-29: it stays a course of its own; its end puts them at once into a
   - **The weak spot: about half of all rounds would end in a crash, not a takedown** (7 of 10 for newer players). Watch it in the first test on the small map.
   - **Prize: your skill rank moves, and Paper just under what a normal match pays for the same time (Alan).** *Claude's numbers, not agreed:* **50 Paper a minute for the winner, 30 for the loser.** 3 minutes: 150 and 90; 5 minutes: 250 and 150. A normal match pays the middle player about 42 a minute (250 to 270 in 6 minutes; free-for-all and team, 201 full matches of the normal rooms). By time, not by round, so a long duel between good players is worth it too and crashing on purpose brings nothing. The same person pays and counts at most 3 times a day.
   - **Showing the rank (Alan):** the end of a duel shows how your rank moved; the end of a normal match too, but "a lot smaller, not super important or noticeable".
-  - **One rank or two? Open** (Alan had the idea of a duels rank beside the normal one: "I don't know about that idea though"). *Claude: one.* With so few people, two badges would each mean less, and a duel would move only the one nobody sees. Beside it on the profile page: duels won and the longest row of wins. A second one can come once many people duel.
+  - **One rank for everything (Alan: "we keep the one rank").** With so few people, two badges would each mean less, and a duel would move only the one nobody sees. Beside it on the profile page: duels won and the longest row of wins. A second one can come once many people duel.
   - **Screens it needs (Alan: "a special UI"):** the Duel button; a "looking for somebody" note in the hangar, later with its three buttons; what the bot is, before you play it; the card with who it is, their rank and yes or no; the round score at the top; the 10 seconds between rounds with "change plane"; the end with the Paper, the rank bar and Rematch.
   - **2 against 2:** the same rules on River Run and The Gates; whoever is down watches until the round ends.
   - In RIVALS a duel is first to five rounds, from 1 against 1 up to 5 against 5 ([guide](https://www.rivals.wiki/wiki/modes/), not an official page).
