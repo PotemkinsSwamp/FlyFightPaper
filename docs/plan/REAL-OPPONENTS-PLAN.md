@@ -30,34 +30,41 @@ Alan, 2026-12-29: it stays a course of its own; its end puts them at once into a
 - **How a duel plays (Claude's, 2026-12-30; "everything else I think looks good", [Alan's changes](../decisions/2026-12-29-no-planes-fighting-while-away.md)):**
   - **First to win 3 rounds wins** (first to three and the rematch are Alan's). A round is won when the other goes down, a crash too. Both start each round at their desks with full health, on [maps that hide the other's desk](../world/small-maps.md); sides change every round.
   - **No healing inside a round,** or the one ahead hides and waits.
-  - **A round can't drag on:** nobody hit for 12 seconds, both glow through the walls (Alan's idea). At 90 seconds the one with more health left, in percent, wins the round.
+  - **A round can't drag on (Alan: a pulse, not a steady glow):** nobody hit for 12 seconds, both see where the other is through the walls for a moment, then it is gone; again every few seconds until somebody is hit. No other round limit; *Claude's safety net, not agreed:* at 3 minutes the one with more health left, in percent, wins the round (3 rounds in 100).
   - **Between rounds, 10 seconds at your desk (Alan: at least 10):** change your plane if you like. "You 2, them 1" stays on the screen.
   - **At the end: Rematch or Back to the match.** Leaving in the middle is a loss.
-  - **Finding somebody, with only a few people online:** a Duel button puts you on the list and you **keep playing your normal match**; when a second person presses it, both get a card with a yes and a no. Or challenge somebody in your room straight from the scoreboard. First only people in the same server, because the small map stands beside the match and nobody has to change servers.
-  - **Nobody there: a bot of about your level (Alan).** *Claude's details, not agreed:* after 30 seconds of looking a "Play a bot" button joins the note; until you press it you keep flying and looking. The card says it is a bot.
-    - *Its level:* starts at your hidden skill number. After a duel you win the next bot is a small step stronger, after one you lose a bigger step weaker, so you should win about 6 of 10. The steps are only between duels: inside one it never lets you win.
+  - **Finding somebody (Alan): a real player is always looked for first.** After 30 to 45 seconds without one, three buttons: **Keep waiting, Play a bot, Leave** (to a normal match). Keep waiting asks again after the same time. *Claude's details:* you wait in your hangar, where you can change your plane; the looking goes on while the buttons are up. Or challenge somebody in your room straight from the scoreboard. First only people in the same server, because the small map stands beside the match and nobody has to change servers.
+  - **The bot (Alan): Play a bot says first what it is,** "a bot closely matching you, adapting to the way you play". It changes finely **while you fly**, not from one duel to the next: "if not, I can see it being easy for them". And it should end up a little weaker than you, "so that they feel like they still had to struggle, but they feel like they beat it".
+    - *How (Claude's, not agreed):* our bots' skill is already a row of numbers (how fast they react, how far their aim wanders, how hard they turn, how often they dodge). Today there are four fixed sets, rookie to ace; here it slides between them. It starts at your hidden skill number and moves a little every few seconds: you are clearly ahead, it sharpens; you are losing or haven't hit it for a while, it eases off.
+    - *What never changes:* its health, speed and damage, and it never stops fighting or flies into a wall for you. Never anything like this against a real person.
+    - *How often you should win:* about 6 of 10; about 8 of 10 for somebody who is likely to leave ([below](#can-we-tell-who-is-about-to-leave-2026-12-30)). Not every time, or it is the easy bot again.
+    - *Your rank moves by how strong the bot really flew,* so an eased-off bot gives little.
     - *Its plane (Alan: it adapts to what you have):* in the 10 seconds after a round it lost, it takes a plane that does well against yours, from the [simulation's](../systems/weapons.md) who-beats-whom, and only parts your level has.
-  - **How long it takes** (4,000 pairs of random planes in the balance simulation, open air, with the crashes real people have; not the small map, where walls are closer):
+  - **How long it takes** (4,000 pairs of random planes in the balance simulation, open air, with the crashes real people have; not the small map, where walls are closer). **Alan: don't plan with weak players' numbers; aim for 3 minutes, let it run over.** So the last row counts:
 
     | | A round, the middle | A duel with its breaks, the middle | Most between |
     |---|---|---|---|
     | Players with 10 matches or more | 28 s | 2.7 min | 1.6 and 4.1 |
     | Newer players | 20 s | 2.1 min | 1.3 and 3.2 |
-    | If nobody ever crashed | 43 s | 3.9 min | 2.4 and 5.5 |
+    | **Good players (counted as never crashing), no 90 second limit** | 42 s | **4.2 min** | 2.4 and 6.6 |
 
     First to 3 is 3 to 5 rounds, 4.1 on average.
   - **The weak spot: about half of all rounds would end in a crash, not a takedown** (7 of 10 for newer players). Watch it in the first test on the small map.
-  - **Prize: your skill rank moves, and Paper just under what a normal match pays for the same time (Alan).** *Claude's numbers, not agreed.* A normal match pays the middle player 250 to 270 Paper in 6 minutes (free-for-all and team, 201 full matches of the normal rooms), about 42 a minute. A round won pays 30, a round lost 15, winning the duel 40 more:
-
-    | | 3-0 | 3-1 | 3-2 |
-    |---|---|---|---|
-    | Winner | 130 | 145 | 160 |
-    | Loser | 45 | 75 | 105 |
-
-    Both together average about 113 for 3 minutes, 38 a minute, a tenth under a match. A lost round pays only if you hit the other one, or crashing on purpose would be the fastest Paper in the game. The same person pays and counts at most 3 times a day.
-  - **Screens it needs (Alan: "a special UI"):** the Duel button; a small "looking for somebody" note over the match; the card with who it is, their rank and yes or no; the round score at the top; the 10 seconds between rounds with "change plane"; the end with the Paper, the rank bar and Rematch.
+  - **Prize: your skill rank moves, and Paper just under what a normal match pays for the same time (Alan).** *Claude's numbers, not agreed:* **50 Paper a minute for the winner, 30 for the loser.** 3 minutes: 150 and 90; 5 minutes: 250 and 150. A normal match pays the middle player about 42 a minute (250 to 270 in 6 minutes; free-for-all and team, 201 full matches of the normal rooms). By time, not by round, so a long duel between good players is worth it too and crashing on purpose brings nothing. The same person pays and counts at most 3 times a day.
+  - **Showing the rank (Alan):** the end of a duel shows how your rank moved; the end of a normal match too, but "a lot smaller, not super important or noticeable".
+  - **One rank or two? Open** (Alan had the idea of a duels rank beside the normal one: "I don't know about that idea though"). *Claude: one.* With so few people, two badges would each mean less, and a duel would move only the one nobody sees. Beside it on the profile page: duels won and the longest row of wins. A second one can come once many people duel.
+  - **Screens it needs (Alan: "a special UI"):** the Duel button; a "looking for somebody" note in the hangar, later with its three buttons; what the bot is, before you play it; the card with who it is, their rank and yes or no; the round score at the top; the 10 seconds between rounds with "change plane"; the end with the Paper, the rank bar and Rematch.
   - **2 against 2:** the same rules on River Run and The Gates; whoever is down watches until the round ends.
   - In RIVALS a duel is first to five rounds, from 1 against 1 up to 5 against 5 ([guide](https://www.rivals.wiki/wiki/modes/), not an official page).
+
+## Can we tell who is about to leave? (2026-12-30)
+Alan's idea: work out who is more likely to leave and let the bot ease off for them. Match records without the paid testers, 2,709 plays, nearly all in beginner rooms, so read it as a hint.
+- **Many leave in the middle:** 1,154 of 2,709 plays ended before the match did, half of those within 79 seconds.
+- **While somebody plays, a little:** in any 20 seconds 6 of 100 leave. In the 10 seconds after going down it is 10; after a takedown 4; down at least once and no takedown yet 9; under 20 frames a second 10. All signs together: the fifth most likely to leave go 4 times as often as the fifth least likely (11 against 3 in 100). So it shows the risky moments, never the person for sure.
+- **After the match, no:** of those who finish, 54 of 100 play again, winners and losers alike, whatever the place or takedowns. Guessing from the result is a coin toss. *So a win alone hasn't kept people; these were easy bots.* Whether a win you had to struggle for does is not tested.
+- **Elsewhere:** EA changed difficulty by how likely players were to quit, in several games, and reports up to 9% more play ([paper](https://www.researchgate.net/publication/322414816_Dynamic_Difficulty_Adjustment_for_Maximized_Engagement_in_Digital_Games); only the summary read).
+- **The simple version for duels (Claude's, not agreed):** no learning machine. A number that goes up when you go down, haven't hit anything for a while, or lost your last duel, and falls with every hit and takedown. The bot eases off as it rises.
+- **How to know it works:** half of the bot duels with it, half without; compare who starts another one.
 
 ## 4. Turned down: your plane keeps fighting while you're gone
 Alan, 2026-12-29: "There's no other shooter game that's like that. ... We're not a tycoon game" ([ruling, and his own version of it](../decisions/2026-12-29-no-planes-fighting-while-away.md)). Don't bring it back.

@@ -18,6 +18,9 @@
     - **At least 10 seconds between rounds.**
     - **Pay: rank, and Paper "just slightly under what a normal match would pay"** for the same time and points. "We got to make it worth it."
     - It needs screens of its own.
+    - **The same day, more:** a real player is looked for first; after 30 to 45 seconds you choose: keep waiting, play a bot, or leave for a normal match. The bot is announced as one that matches you and adapts to how you play, and it does so **finely, while you fly**, not from duel to duel. It should end up a little weaker than the player, who had to struggle and still won, more so for somebody who is likely to leave. "The exciting part is winning against something."
+    - **Not planned with weak players' numbers:** aim for 3 minutes, but a duel may run over. When nobody is fighting, the other's place shows as a **pulse**, there for a moment and gone again.
+    - **The rank's movement is shown** after a duel, and much smaller after a normal match. A second rank for duels: his idea, open.
 - **The Crash Course stays a course of its own and brings them straight back:** "It just needs to bring them back to the beginner match immediately with the other people." Not a lesson inside the match, and not a small starting room: "You're still taking them out of the match. And before it worked better."
   - *Today, from the code:* after the last step a chest opens; then they are sent to a new beginner room, alone with bots. Whoever skips, or has done it before, gets a card with buttons first.
   - *What that means for the build:* finished or skipped, straight into a beginner match with other people in it ([open rooms](2026-12-29-beginners-face-each-other.md)); no card. *Claude's detail, not agreed:* the chest opens at their desk there.
