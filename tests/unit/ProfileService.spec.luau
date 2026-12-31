@@ -933,6 +933,77 @@ function Spec.run()
   assert(apply({kind="useBoost",boost="xp_900"}).status=="ok" and service:producerCapture("user").value.xp==3,"two at once last longer, never 4x")
   assert(apply({kind="useBoost",boost="xp_900"}).code=="no_boost" and Schema.validate(profile.Data,service.catalog))
  end)
+ test("bought and free boosts, passes and time in any order: never over 3x, nothing bought lost, nothing free kept beside a pass",function()
+  local rng=Random.new(20261230)
+  for run=1,150 do
+   local service,profile=fixture();local clock=100
+   service.mono=function() return clock end
+   local data=profile.Data
+   data.keptBoosts={};data.boosts={paperSeconds=0,xpSeconds=0,permanentPaper=false,permanentXP=false};service:restartClock("user")
+   local keys={xp={xp_900=900,xp_3600=3600},paper={paper_900=900,paper_3600=3600}}
+   local bought,free,left={},{},{xp=0,paper=0}
+   for step=1,40 do
+    local resource=rng:NextInteger(1,2)==1 and "xp" or "paper"
+    local seconds=rng:NextInteger(1,2)==1 and 900 or 3600;local key=resource.."_"..seconds
+    local forever=resource=="xp" and "permanentXP" or "permanentPaper"
+    local function apply(input) return service:apply("user",assert(service:prepare("user",input))) end
+    local money=profile.Data.paperMilli
+    local act=rng:NextInteger(1,10)
+    if act<=3 then
+     local op={kind="receipt",receiptId="r"..run.."_"..step,grant={kind="boostIntent",resource=resource,action="duration",seconds=seconds}}
+     assert(apply(op).status=="ok");apply(op) -- (Roblox sends a receipt again)
+     bought[key]=(bought[key] or 0)+1;assert(profile.Data.paperMilli==money)
+    elseif act==4 and not profile.Data.boosts[forever] then
+     profile.Data.keptBoosts[key]=(profile.Data.keptBoosts[key] or 0)+1;free[key]=(free[key] or 0)+1
+    elseif act<=7 then
+     local has=(bought[key] or 0)+(free[key] or 0)
+     assert((apply({kind="useBoost",boost=key}).status=="ok")==(has>0))
+     if has>0 then
+      left[resource]+=seconds
+      if (free[key] or 0)>0 then free[key]-=1 else bought[key]-=1 end
+     end
+    elseif act==8 and rng:NextInteger(1,4)==1 then
+     local owed=0
+     if not profile.Data.boosts[forever] then for name,length in keys[resource] do owed+=math.floor(length*(free[name] or 0)*2000/3600)*1000;free[name]=0 end end
+     assert(apply({kind="passGrant",resource=resource}).status=="ok" and profile.Data.paperMilli==money+owed)
+    else
+     local on=rng:NextInteger(1,2000);clock+=on
+     for name in left do left[name]=math.max(0,left[name]-on) end
+    end
+    local now=service:producerCapture("user").value;local live=service:liveBoostView("user").value.boosts
+    for name,pass in {xp="permanentXP",paper="permanentPaper"} do
+     assert(now[name]==1+(live[pass] and 1 or 0)+(left[name]>0 and 1 or 0),"times")
+     assert(math.abs(live[name.."Seconds"]-left[name])<.01,"time")
+     for each in keys[name] do
+      local kept,paid=profile.Data.keptBoosts[each] or 0,profile.Data.extensions and profile.Data.extensions.paidBoosts and profile.Data.extensions.paidBoosts[each] or 0
+      assert(kept==(bought[each] or 0)+(free[each] or 0) and paid==(bought[each] or 0),"count")
+     end
+    end
+    assert(Schema.validate(profile.Data,service.catalog))
+   end
+  end
+ end)
+ test("a reward from before the player came in is paid at what counts now, never refused for ever",function()
+  local service=fixture()
+  assert(service:producerCapture("user",3).status=="ok" and service:producerCapture("user",3).value.xp==2)
+ end)
+ test("boosts bought before bought ones were counted are told from the purchase records, once",function()
+  local service,profile,catalog=fixture();assert(service:detach("user")~=nil or true)
+  local data=profile.Data;data.extensions=nil;data.keptBoosts={xp_900=3,xp_3600=1,paper_1800=2}
+  data.receiptIds={a="xp_boost_15m,10,1",b="starter_pack,75,2",c="xp_boost_15m,10,3",d="gift_paper_boost_30m,15,4",e=true,f="paper_pack_5000,99,5"}
+  local again=Service.new({catalog=catalog,monotonic=function()return 100 end})
+  assert(again:attach("user",profile,{connected=true,mapLoaded=true}).status=="ok")
+  local paid=profile.Data.extensions.paidBoosts
+  assert(paid.xp_900==2 and paid.xp_3600==1 and paid.paper_1800==nil and Schema.validate(profile.Data,catalog))
+ end)
+ test("a boost used on a server of an older version leaves no bought mark for the next free one",function()
+  local service,profile=fixture();profile.Data.keptBoosts={}
+  local function apply(input) return service:apply("user",assert(service:prepare("user",input))) end
+  assert(apply({kind="receipt",receiptId="one",grant={kind="boostIntent",resource="xp",action="duration",seconds=900}}).status=="ok")
+  profile.Data.keptBoosts={} -- (used there: only this number went down)
+  local kind=apply({kind="codeGift",code="TEST"});assert(kind.status=="ok",tostring(kind.code))
+  assert(profile.Data.keptBoosts.xp_900==1 and profile.Data.extensions.paidBoosts.xp_900==nil)
+ end)
  test("without a pass the free boosts are used before the bought ones",function()
   local service,profile=fixture();profile.Data.keptBoosts={}
   local function apply(input) return service:apply("user",assert(service:prepare("user",input))) end

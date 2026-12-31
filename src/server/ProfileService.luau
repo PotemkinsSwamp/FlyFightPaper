@@ -79,6 +79,18 @@ function Service.new(options)
   random=options.random or math.random,missionWarnings={},staged={},mock=Run:IsStudio() and options.mock==true,sessions={}},Service)
 end
 function Service:operationID() return Http:GenerateGUID(false):gsub("%-",""):sub(1,24) end
+-- Boosts bought before bought ones were counted (2026-12-30): told from the save's purchase records, once, as it loads.
+local function countBought(p)
+ if next(p.keptBoosts)==nil or p.extensions~=nil and (type(p.extensions)~="table" or p.extensions.paidBoosts) then return end
+ local bought={}
+ for _,record in pairs(p.receiptIds) do
+  local item=type(record)=="string" and record:match("^[^,]+") or ""
+  local resource,minutes=item:match("^(%a+)_boost_(%d+)m$")
+  local key=item=="starter_pack" and "xp_3600" or resource and resource.."_"..tonumber(minutes)*60
+  if key and p.keptBoosts[key] then bought[key]=math.min((bought[key] or 0)+1,p.keptBoosts[key]) end
+ end
+ p.extensions=p.extensions or {};p.extensions.paidBoosts=bought
+end
 function Service:attach(account,profile,availability)
  if self.sessions[account] then return outcome("error","already_loaded") end
  if not profile:IsActive() then return outcome("error","session_lost") end
@@ -92,6 +104,7 @@ function Service:attach(account,profile,availability)
   data.paperMilli+=refund
   data.bounty=nil
  end
+ countBought(data)
  if data.starterPack.offeredAt==0 then
   local now=self.unix()
   if not Schema.integer(now) or now==0 then return outcome("error","invalid_time") end
@@ -223,13 +236,14 @@ end
 function Service:producerCapture(account,at)
  local s=self:_session(account);if not s then return outcome("error","profile_unavailable") end
  local ok,why=self:_advance(s);if not ok then return outcome("error",why) end
- local capture,err
- if at and at<s.clock.now then capture,err=s.clock:multipliersAt(at)
- else
+ local capture=at and at<s.clock.now and s.clock:multipliersAt(at) or nil
+ -- A moment the clock can't tell about (before this player came in, say) counts as now: refused, it would be asked for
+ -- again for ever, with everything earned after it waiting behind it.
+ if not capture then
   local paper,xp=s.clock:multipliers()
   capture={paper=paper,xp=xp,at=s.clock.now,revision=s.clock.revision}
  end
- return outcome(capture and "ok" or "error",err,capture)
+ return outcome("ok",nil,capture)
 end
 -- A free try of a 2x pass, on or off (CommerceService:checkPasses). Only the running clock knows it, never the save.
 function Service:setTrial(account,resource,on)
@@ -241,7 +255,7 @@ function Service:trying(account,resource) local s=self:_session(account);return 
 function Service:liveBoostView(account)
  local s=self:_session(account);if not s then return outcome("error","profile_unavailable") end
  local ok,why=self:_advance(s);if not ok then return outcome("error",why) end
- return outcome("ok",nil,{boosts=s.clock:snapshot()})
+ return outcome("ok",nil,{boosts=s.clock:snapshot(),trying=next(s.clock.trial) and table.clone(s.clock.trial) or nil})
 end
 function Service:detach(account)
  local s=self:_session(account)
@@ -299,9 +313,10 @@ local function keepBoost(p,resource,seconds,operationID,bought)
  local key=Commerce.boostKey(resource,seconds)
  local total=safeAdd(p.keptBoosts[key] or 0,1)
  if not total then return nil,"overflow" end
- if bought then
+ local paid=paidBoosts(p,key)+(bought and 1 or 0) -- (read before the total grows: a server on an older version may have used some)
+ if bought or type(p.extensions)=="table" and p.extensions.paidBoosts then
   p.extensions=p.extensions or {};p.extensions.paidBoosts=p.extensions.paidBoosts or {}
-  p.extensions.paidBoosts[key]=paidBoosts(p,key)+1
+  p.extensions.paidBoosts[key]=paid>0 and paid or nil
  end
  p.keptBoosts[key]=total
  return true

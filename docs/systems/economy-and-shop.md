@@ -41,7 +41,7 @@ Alan: "You should get to choose when you apply them" ([decision](../decisions/20
   The clock itself did not change ([below](#offline-pausing-timer)).
 - **"2x forever" owners** ([decision](../decisions/2026-12-30-a-bought-boost-goes-on-top-of-a-pass.md); built 2026-12-30, not published): a bought boost (Robux: their own, a friend's gift, the
   Starter Pack's) goes on top of the pass, 3x while it runs, never 4x. A free one pays Paper instead, and buying the pass turns the free kept ones into Paper.
-  How many of the kept ones were bought: `extensions.paidBoosts`; without a pass the free ones are used first. `BoostClock` counts 1, 2 or 3; while a pass is only being tried a boost stands still.
+  How many of the kept ones were bought: `extensions.paidBoosts` (older saves: told once from the purchase records as they load; a friend's gift from before isn't in those); without a pass the free ones are used first. `BoostClock` counts 1, 2 or 3; while a pass is only being tried a boost stands still.
 - **Counted:** `Boosts` (Step - kept / used, kind, length) and `BoostNote` (seen / used / kept). Watch used against kept.
 - **Try it:** the dev switch to the level account (Alan's own Roblox account owns both passes), or, in FFP Test too, Dev > Account > **2x passes and bought boosts (test)**; then Dev > Rewards >
   **Get two boosts**.

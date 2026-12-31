@@ -90,6 +90,7 @@ function Boosts.new(playerGui, api)
 	local function rest(resource) -- seconds left, counted on from the server's last word
 		local boosts = profile and profile.boosts or {}
 		local left = boosts[KINDS[resource].left] or 0
+		if profile and profile.trying and profile.trying[resource] and not boosts[KINDS[resource].forever] then return left end -- (a free try of the pass: it stands still)
 		return left > 0 and math.max(0, left - (os.clock() - heard)) or 0
 	end
 	local draw

@@ -43,6 +43,14 @@ local function bountyMatch(mode)
 end
 function Spec.run()
  local result,test=Suite.new()
+ test("after a lesson in the room a reward's moment is told on the boost clock's time, not the match's stopped one",function()
+  local at
+  local runtime=setmetatable({flight={},combat={},bots={},rewardQueue={add=function(_,_,_,_,when)at=when end}},Runtime)
+  runtime:lessonRoom(true);local start=os.clock();task.wait(.1);runtime:lessonRoom(false)
+  local now=os.clock();runtime:reward(1,"one",{kind="contribution",points=1},now-(os.clock()-start))
+  assert(at and math.abs(at-now)<.02,"told "..tostring(at and at-now))
+  runtime:reward(1,"two",{kind="finalBonus"},nil);assert(at==nil)
+ end)
  test("every bounty refusal leaves the wallet and the existing mark alone",function()
   local rt,f,p=bountyMatch("TDM")
   local setter=p["1"].player;local data=function()return rt.profiles.entries[setter].profile.Data end

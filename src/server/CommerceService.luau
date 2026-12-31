@@ -193,12 +193,20 @@ function Service:trying(player,passID)
  local offer,entry=self.catalog.byID[passID],self.profiles.entries[player]
  return offer~=nil and offer.kind=="pass" and entry~=nil and self.profiles.service:trying(entry.account,Rules.resource(offer))
 end
+function Service:_lookAgain(player)
+ if self.tryLooks[player] then return end
+ self.tryLooks[player]=true
+ self.later(TRY_SECONDS,function() self.tryLooks[player]=nil;self:checkPasses(player) end)
+end
 -- A pass that was bought is saved for good. Roblox's free try of one (Active without Owned; Alan 2026-12-30) gives the 2x
 -- only while it lasts and never reaches the save: it is looked at again every TRY_SECONDS until it is over.
 function Service:checkPasses(player)
  if not self.live then return false,"off" end
  if player:GetAttribute("DevAll")==false then return false,"dev_level" end -- (Studio's level account has no passes)
- if not player.Parent or not self.profiles:view(player) or self:_onTest(player) then return false,"profile_unavailable" end
+ if not player.Parent or not self.profiles:view(player) or self:_onTest(player) then
+  if player.Parent and self.tried[player] then self:_lookAgain(player) end -- (on the test account: the real one's try still has to end)
+  return false,"profile_unavailable"
+ end
  local allChecked,again=true,false
  for _,offer in ipairs(self.catalog.offers) do
   if offer.kind=="pass" and offer.productID then
@@ -229,10 +237,7 @@ function Service:checkPasses(player)
   end
  end
  if not again then self.tried[player]=nil end
- if again and not self.tryLooks[player] then
-  self.tryLooks[player]=true
-  self.later(TRY_SECONDS,function() self.tryLooks[player]=nil;self:checkPasses(player) end)
- end
+ if again then self:_lookAgain(player) end
  return allChecked,allChecked and "checked" or "pass_unavailable"
 end
 

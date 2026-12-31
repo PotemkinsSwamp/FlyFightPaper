@@ -434,7 +434,7 @@ function Runtime.isCreator() return false end -- (the same: Testers.creator, ask
 -- thing written on the real save (settings.testAccount): the next room or visit starts on it again (resumeTest).
 -- "new" (Studio and FFP Test): the copy is a save nobody has played on, to go through a first visit.
 -- "triple": the copy owns both 2x passes and has two bought boosts of each kind waiting (3x: BoostClock; the owner's Dev menu).
--- "code": the copy has used no creator's code and has no 2x XP pass, as a new player (the owner's Dev menu, to see the Codes page through again; Alan 2026-12-30).
+-- "code": the copy has used no creator's code and has neither 2x pass, as a new player (the owner's Dev menu, to see the Codes page through again; Alan 2026-12-30).
 function Runtime:testAccount(player,kind)
  local e=self.entries[player]
  if not e or not e.loaded or e.leaving or e.closing or not self:flush(e) then return false end
@@ -445,7 +445,7 @@ function Runtime:testAccount(player,kind)
   if not e.real then
    local copy={Data=kind=="new" and Schema.defaults(self.catalog) or assert(Schema.copy(e.profile.Data)),IsActive=function()return true end,Save=function()return false end} -- nothing to save to
    if kind=="code" then -- (before the copy's clock starts: it keeps the pass)
-    copy.Data.boosts.permanentXP=false
+    copy.Data.boosts.permanentXP,copy.Data.boosts.permanentPaper=false,false
     if copy.Data.extensions then copy.Data.extensions.code=nil end
    elseif kind=="triple" then
     local data=copy.Data

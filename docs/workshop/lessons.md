@@ -2943,3 +2943,7 @@ Back to [HOME](../HOME.md)
 - **When one number gets a second meaning, look at every place that reads it.** With the slow heal `MaxHealth` became "what the air can still give back"; `OriginalHealth` is the whole plane. Lesson enemies set only the first and looked shot down.
 - **Clearing `DevLesson` starts Flight School** (every change starts a lesson): set it straight to the next lesson.
 - **Open every page of a shared screen after changing it.** A local named `now` hid the file's `now()`, and the whole Shop was blank in FFP Test for a day. The tests and the code check said nothing.
+- **Two clocks in the server (2026-12-30, found by a reviewer, never public):** since lessons run in the room, the match's own clock (`roundNow`) stops while one runs and stays
+  behind `os.clock()` for good; the boost clock never stops. A reward's moment told on the match's clock was looked up on the boost clock: whoever came in after a lesson got no pay at all
+  until they left, and a boost started after one paid minutes late. `Runtime:reward` turns the moment over once, and `producerCapture` never refuses a moment it can't tell about. Anything new that
+  hands a match time to something outside the match must do the same.

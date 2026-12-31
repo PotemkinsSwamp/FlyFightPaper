@@ -1186,7 +1186,9 @@ function Runtime:combatEvent(kind,victim,extra,at) -- (at: the tests' clock)
  return bounty
 end
 local NOT_FLOWN={inviteJoin=true,inviteReward=true,groupReward=true} -- given for friends and the group, not for a match
+-- at: a moment on the match's own clock (roundNow). The boost clock runs on os.clock(), so it is turned into that here.
 function Runtime:reward(userId,source,input,at,accepted,beforeSend)
+ at=at and at+(os.clock()-roundNow())
  if not self.rewardQueue then self.rewardQueue=RewardQueue.new(self.profiles) end
  local round=self.engine and self.engine.round
  local test=round~=nil and self.testFlown~=nil and self.testFlown[userId]==round.id and not NOT_FLOWN[input.kind]
@@ -2141,6 +2143,7 @@ function Runtime:sendProfile(player,tick)
    missions=live,chestPaperAllowed=self.profiles.service:chestPaperAllowed(e.account,player),
    presets=profile.presets,rangePresets=profile.rangePresets,settings=profile.settings,lessons=profile.lessons,unlocksSeen=profile.unlocksSeen,qualification=profile.qualification,statistics=profile.statistics,capsule=profile.capsule,boosts=boost.status=="ok" and boost.value.boosts or profile.boosts,keptBoosts=profile.keptBoosts,mock=self.profiles.mock,
    friends=profile.friends and {thanked=#profile.friends.rewarded,group=profile.friends.group} or nil,
+   trying=boost.status=="ok" and boost.value.trying or nil, -- the passes on a free try (a boost stands still)
    codeUsed=type(profile.extensions)=="table" and profile.extensions.code~=nil or nil,
    kept=self.profiles.service:takeKept(e.account)} -- missions paid by a day change, for the client's notice
   local ok,text=pcall(Http.JSONEncode,Http,sent)
