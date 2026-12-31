@@ -521,7 +521,7 @@ return JSONTypes.map({
             }),
             ["mesh"] = 92399914470190,
             ["name"] = "rug",
-            ["picture"] = 116899359803779,
+            ["picture"] = 97672726656508,
             ["size"] = JSONTypes.array({
                 [1] = 2040.01,
                 [2] = 652.01,
@@ -617,7 +617,7 @@ return JSONTypes.map({
             }),
             ["mesh"] = 73980583167274,
             ["name"] = "board",
-            ["picture"] = 116899359803779,
+            ["picture"] = 97672726656508,
             ["size"] = JSONTypes.array({
                 [1] = 2044.01,
                 [2] = 652.01,

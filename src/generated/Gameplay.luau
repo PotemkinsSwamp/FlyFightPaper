@@ -970,6 +970,18 @@ return JSONTypes.map({
         ["withdrawal_ends_streak"] = false,
         ["withdrawal_forfeits_final_bonuses"] = true,
     }),
+    ["ranks"] = JSONTypes.map({
+        ["_comment"] = "Rank Points (Alan 2026-12-31, shared/RankPoints). season: one more puts everybody back to 0. per_rank: points a rank. people_only_from: bots alone carry nobody this far (Thunderbird). duel_k: an even duel moves half of it. first_takedowns: average takedowns a beginner match for the first rank Folded, Dart, Glider.",
+        ["duel_k"] = 40,
+        ["first_takedowns"] = JSONTypes.array({
+            [1] = 4,
+            [2] = 10,
+            [3] = 20.01,
+        }),
+        ["people_only_from"] = 800,
+        ["per_rank"] = 100,
+        ["season"] = 1,
+    }),
     ["rounds"] = JSONTypes.map({
         ["_comment"] = "Airspace Control moves every 90 seconds among these fixed cylinders, with a 15-second warning and no consecutive repeats. The Ceiling zone is wide and flat. Zone positions and sizes are a first pass, tuned in playtest (Alan 2026-10-14: tried 3x wider, then halved that: 300 radius; the ceiling zone moved over the east ceiling obstacles and stretched down well under the rings and cardboard rolls, 340-620 up).",
         ["allow_join_in_progress"] = true,

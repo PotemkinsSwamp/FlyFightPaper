@@ -215,12 +215,7 @@ Alan likes modes that come and go by the day; his yes and no: [ruling](../decisi
 **Why they go by level today** ([2026-11-30](../decisions/2026-11-30-ranks-by-level.md)): the idea did come from dogfight games' military ranks. By level was chosen because a skill rank drops when you lose, leaves the weakest at the bottom, and is hard to rate fairly against bots.
 **What we have:** every player already has a hidden skill number, moved by every takedown and every time down, and by who it was against ([bots](../systems/bots.md)). It only picks how strong the bots are. The ten badges and names (Creased to Phoenix) can stay as they are.
 
-- **The rank gets a number (Alan, 2026-12-31): "this number means they're the best",** for the chalkboard's Rank column. *Claude's proposal, not agreed:* **points, as in chess.**
-  Everybody starts a season at 1,000. Beat somebody with more points than you and you gain a lot, beat somebody weaker and you gain a little; losing takes the same way. Every 100 points
-  is a rank: 1,000 Creased, 1,100 Folded ... 1,800 Thunderbird, 1,900 Phoenix. A duel moves it most (20 for a win between equals, 30 if they had 200 more, 10 if they had 200 fewer;
-  half of that two a side), a match less, by whom you took down and who took you down. Bots count as what they are worth (rookie 1,000 to ace 1,600), and from 1,800 on only real people give points.
-  A percentage ("better than 92% of players") doesn't rank the best: all five on the board would say 99%, and it moves when others play. It can stand on your own profile.
-  The hidden number of today already works like this; it said little about beginners, so it is checked against the match records first.
+- **The rank gets a number: Rank Points (Alan, 2026-12-31, built, not published):** [the rules](../systems/duels.md#rank-points). The badge still goes by level everywhere but on the chalkboard.
 - **Level stays for unlocks, the badge goes by skill.** Two numbers, two jobs.
 - **The beginner matches are the test for your first rank (Alan: yes, but very strict).** "2 of 3 to your rank", and leaving the beginner rooms is the moment the badge is folded and shown. So it gives the first visit something to finish.
 - **How strict (Alan, 2026-12-30): beginner matches can give only the four lowest ranks of the ten.** What beginners really do in one, 888 of their first five matches since version 2515, counted for 3 minutes of flying:

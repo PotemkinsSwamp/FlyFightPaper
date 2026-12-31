@@ -4,7 +4,7 @@ import random, sys
 from PIL import Image, ImageDraw, ImageFont
 W, H, S = 900, 300, 3  # pixels; drawn S times bigger, then shrunk
 U = W / 952 * S  # one unit of the real board (src/client/ChalkLeaderboard.luau: DESIGN, COLUMNS, ROWS)
-INK = [(244, 242, 232), (250, 222, 92), (248, 152, 192), (142, 210, 246), (164, 230, 124), (246, 243, 236), (150, 176, 200)]
+INK = [(244, 242, 232), (250, 222, 92), (248, 152, 192), (164, 230, 124), (142, 210, 246), (246, 243, 236), (150, 176, 200)]
 rnd = random.Random(20261223)
 layers = [Image.new("L", (W * S, H * S), 0) for _ in INK]
 pens = [ImageDraw.Draw(l) for l in layers]

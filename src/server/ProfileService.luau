@@ -15,6 +15,7 @@ local Playtime=require(Root.Shared.PlaytimeRules)
 local EconomyConfig=require(Root.Generated.Economy)
 local BoostClock=require(Root.Shared.BoostClock)
 local Gameplay=require(Root.Generated.Gameplay)
+local RankPoints=require(Root.Shared.RankPoints)
 local ServerConfig=require(Root.Generated.Server)
 local Config=ServerConfig.profiles
 local Service={};Service.__index=Service
@@ -939,6 +940,11 @@ function Service:_effect(p,op,boostState,seed,playtimeClaim)
 		if op.rating~=nil then
 			if type(op.rating)~="number" or op.rating%1~=0 or math.abs(op.rating)>1000 then return nil,"invalid_rating" end
 			p.statistics.rating=math.clamp(p.statistics.rating+op.rating,0,4000);p.statistics.rated+=1
+		end
+		-- Rank Points (shared/RankPoints): a match's or duel's change, or a beginner's first rank.
+		if op.rankChange~=nil or op.rankFirst~=nil then
+			for _,n in {op.rankChange or 0,op.rankFirst or 0} do if type(n)~="number" or n%1~=0 or math.abs(n)>1000 then return nil,"invalid_rank" end end
+			p.rank=RankPoints.add(p.rank,op.rankChange,op.rankFirst)
 		end
 		-- The beta time capsule's match goals (shared/Capsule): a match that counted, from its own summary.
 		p.capsule=Capsule.match(p.capsule,op.missions,function(id) return table.find(self.catalog.weapons,self.catalog:get(id))~=nil end)

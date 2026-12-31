@@ -6,7 +6,10 @@ local Players = game:GetService("Players")
 local Root = game:GetService("ReplicatedStorage"):WaitForChild("FlyFightPaper")
 local Rules = require(Root.Shared.DuelRules)
 local Rating = require(Root.Shared.PilotRating)
+local RankPoints = require(Root.Shared.RankPoints)
+local Beginner = require(Root.Shared.BeginnerRules)
 local Config = require(Root.Generated.Gameplay).duel
+local Ratings = require(Root.Generated.Gameplay).bots.rating
 local Telemetry = require(script.Parent.Telemetry)
 local Service = {}
 Service.__index = Service
@@ -56,6 +59,13 @@ function Service:board(duel)
 		end
 	end
 	duel.rules, duel.empty, duel.fights = Rules.new(duel.sides, workspace:GetServerTimeNow()), {}, {}
+	duel.met = { {}, {} } -- the people of each side and how strong they came, also once they have left
+	for side, list in duel.seats do
+		for _, who in list do if who ~= "bot" then
+			local profile = rounds.profiles:view(who)
+			table.insert(duel.met[side], { id = who.UserId, strength = RankPoints.strength((RankPoints.of(profile and profile.rank)), who:GetAttribute("PilotRating")) })
+		end end
+	end
 	for side, list in duel.seats do
 		for i, who in list do
 			local id, seat, p = duel.sides[side][i], self:seat(duel, side, i), nil
@@ -220,22 +230,33 @@ function Service:finish(duel, now)
 		local counts = self:mayPay(player, duel, side)
 		local paper, id = counts and duel.rules:pay(side) or 0, ("duel:%s:%d:%d"):format(game.JobId ~= "" and game.JobId or "studio", duel.id, math.floor(now))
 		duel.earned[player] = paper
-		if counts and side == duel.rules.winner then self.rounds:reward(player.UserId, id .. ":won", { kind = "statistics", deltas = { duelWins = 1 } }) end -- (the chalkboard's Duels column)
+		if counts then self:rank(player, duel, side, side == duel.rules.winner, id) end
 		if paper > 0 then
 			self.rounds:reward(player.UserId, id, { kind = "finalBonus", finalPaper = paper, finalXP = 0 }, nil, function() self.rounds:sendProfile(player) end)
 		end
 		pcall(Telemetry.event, player, "Duel", 1, side == duel.rules.winner and "Step - won" or "Step - lost", "With - " .. self:against(duel, side), "Size - " .. duel.size)
 	end
 end
+-- The duel in the save: a win for the chalkboard's Duels column, and the Rank Points it moves (beginners have none yet).
+function Service:rank(player, duel, side, won, id)
+	local profile, change = self.rounds.profiles:view(player), nil
+	if profile and profile.statistics and Beginner.graduated(profile) then
+		local foes, person = {}, false
+		for _, who in duel.met[3 - side] do table.insert(foes, who.strength);person = true end
+		for pilot, bot in duel.bots do
+			if duel.pilots[pilot] and duel.pilots[pilot].side ~= side then table.insert(foes, Ratings.start + (bot.level - 1) * Ratings.points_per_level) end
+		end
+		change = RankPoints.duel((RankPoints.of(profile.rank)), foes, won, duel.size, person)
+	end
+	if won or change and change ~= 0 then self.rounds:reward(player.UserId, id .. ":rank", { kind = "statistics", deltas = won and { duelWins = 1 } or {}, rankChange = change }) end
+end
 -- The same two people pay each other at most paid_a_day times a day. ponytail: remembered by this server only; saved when somebody farms it.
 function Service:mayPay(player, duel, side)
 	local ok = true
-	for other, theirs in duel.people do
-		if theirs ~= side then
-			local key = os.date("!%j") .. ":" .. player.UserId .. ":" .. other.UserId
-			self.paid[key] = (self.paid[key] or 0) + 1
-			ok = ok and self.paid[key] <= Config.paid_a_day
-		end
+	for _, other in duel.met[3 - side] do -- (somebody who left counts as well)
+		local key = os.date("!%j") .. ":" .. player.UserId .. ":" .. other.id
+		self.paid[key] = (self.paid[key] or 0) + 1
+		ok = ok and self.paid[key] <= Config.paid_a_day
 	end
 	return ok
 end
@@ -289,6 +310,10 @@ end
 function Service:leave(player)
 	local duel = self.of[player]
 	if not duel then return end
+	local side = duel.people[player]
+	if duel.rules and duel.rules.phase ~= "OVER" and duel.fights[1] and self:mayPay(player, duel, side) then -- leaving loses it
+		self:rank(player, duel, side, false, ("duel:%s:%d:left"):format(game.JobId ~= "" and game.JobId or "studio", duel.id))
+	end
 	self:free(duel, player)
 	if not duel.rules then return end -- (its map is still going up: `start` looks again)
 	local over = duel.rules.phase == "OVER"

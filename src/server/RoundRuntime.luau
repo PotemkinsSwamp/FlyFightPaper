@@ -28,6 +28,7 @@ local Missions=require(Root.Shared.Missions)
 local Playtime=require(Root.Shared.PlaytimeRules)
 local Ranks=require(Root.Shared.Ranks)
 local Rating=require(Root.Shared.PilotRating)
+local RankPoints=require(Root.Shared.RankPoints)
 local Beginner=require(Root.Shared.BeginnerRules)
 local FlightPay=require(Root.Shared.FlightPay)
 local Looks=require(Root.Shared.LooksRules)
@@ -2020,11 +2021,26 @@ function Runtime:queueSettlement()
     local rated=profile and profile.statistics.rated or Config.bots.rating.settle_matches
     ratingChange=Rating.matchChange(row.rating,rated,row.foldRatings,row.deathRatings,above,below)
    end
+   -- Rank Points: a counted match's change; beginner matches give none, the last of them gives the first rank.
+   local rankChange,rankFirst
+   if row.completion and profile and profile.statistics then
+    if Beginner.graduated(profile) then
+     local ranked={{},{}}
+     for i,other in ipairs(r.result.participants) do
+      if mine and other~=row and other.present and other.rating then table.insert(ranked[i<mine and 1 or 2],{other.rating,person=other.controllerType=="human" or nil}) end
+     end
+     rankChange=RankPoints.match((RankPoints.of(profile.rank)),profile.statistics.rated,row.rankFolds,row.rankDeaths,ranked[1],ranked[2])
+    else
+     local st=profile.statistics
+     local after={matches=st.matches+1,eliminations=st.eliminations+row.kills}
+     if Beginner.graduated({qualification=profile.qualification,statistics=after}) then rankFirst=RankPoints.first(after.eliminations,after.matches) end
+    end
+   end
    -- A first match ever: its stamp in the save (telemetry: who comes back after which kind of first match).
    local first=finisher and profile and profile.statistics.matches==0 and {day=os.time()//86400,folds=row.kills,deaths=row.deaths,device=MatchRecord.deviceOf(finisher),
     lessons=(profile.lessons.flight or profile.lessons.combat or profile.lessons.hangar)==true} or nil
    local saved=self.leaverStats and self.leaverStats[row.key] or {kills=0,deaths=0} -- (paid when they left: saveLeaver)
-   self:reward(row.userId,r.id..":stats:"..row.key,{kind="statistics",deltas={matches=counts and 1 or 0,wins=row.victory and row.present and 1 or 0,eliminations=row.kills-saved.kills,deaths=row.deaths-saved.deaths},rating=ratingChange,first=first,missions=summary,devMission=devMission},nil,nil,function(input)
+   self:reward(row.userId,r.id..":stats:"..row.key,{kind="statistics",deltas={matches=counts and 1 or 0,wins=row.victory and row.present and 1 or 0,eliminations=row.kills-saved.kills,deaths=row.deaths-saved.deaths},rating=ratingChange,rankChange=rankChange,rankFirst=rankFirst,first=first,missions=summary,devMission=devMission},nil,nil,function(input)
     if not input.missions then return end
     local contribution=earned and earned[row.actorId]
     local final=rewards[row.key]

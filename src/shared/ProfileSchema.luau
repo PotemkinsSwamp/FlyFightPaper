@@ -9,6 +9,7 @@ local Capsule = require(script.Parent.Capsule)
 local EconomyConfig = require(script.Parent.Parent.Generated.Economy)
 local Config = require(script.Parent.Parent.Generated.Server)
 local Gameplay = require(script.Parent.Parent.Generated.Gameplay)
+local RankPoints = require(script.Parent.RankPoints)
 local TouchLayout = require(script.Parent.TouchLayout)
 local KeyBinds = require(script.Parent.KeyBinds)
 local Upgrades = require(script.Parent.PartUpgrades)
@@ -176,7 +177,7 @@ function Schema.validate(record, catalog)
 	local p, err = Schema.copy(record); if not p then return nil, err end
 	local ok, message = pcall(function()
 		exact(p, { schemaVersion=1, version=1, generation=1, lease=0, paperMilli=1, earnedPaperMilli=1, purchasedPaperMilli=1, paperJarMilli=1,
-			xpMilli=1, prestige=1, unlocksSeen=1, ownership=1, upgrades=1, tokensBought=1, unfolds=1, looks=1, emotes=1, chests=1, missions=1, presets=1, rangePresets=1, rangeSlot=1, settings=1, qualification=1, boosts=1, keptBoosts=1, dailyGift=1, playtime=1, seenAt=1, tallyMarks=1, starterPack=1, firstBuys=1, buysToday=1, doubleLocks=1, statistics=1, operationIds=1, operationSessions=1, receiptIds=1, giftIds=1, lessons=1, friends=1, firstMatch=0, extensions=0, refolds=0, bounty=0, bountyPayout=0, bountyPaid=0, capsule=0, credit=0 }) -- capsule: the beta time capsule's goals (shared/Capsule); missing = none started
+			xpMilli=1, prestige=1, unlocksSeen=1, ownership=1, upgrades=1, tokensBought=1, unfolds=1, looks=1, emotes=1, chests=1, missions=1, presets=1, rangePresets=1, rangeSlot=1, settings=1, qualification=1, boosts=1, keptBoosts=1, rank=0, dailyGift=1, playtime=1, seenAt=1, tallyMarks=1, starterPack=1, firstBuys=1, buysToday=1, doubleLocks=1, statistics=1, operationIds=1, operationSessions=1, receiptIds=1, giftIds=1, lessons=1, friends=1, firstMatch=0, extensions=0, refolds=0, bounty=0, bountyPayout=0, bountyPaid=0, capsule=0, credit=0 }) -- capsule: the beta time capsule's goals (shared/Capsule); missing = none started
 		assert(p.schemaVersion == Schema.VERSION, "unsupported_schema")
 		if p.bounty ~= nil then
 			exact(p.bounty, {id=1,amount=1})
@@ -324,6 +325,7 @@ function Schema.validate(record, catalog)
 		assert(historyCount==p.qualification.count, "qualification_count_mismatch")
 		for lesson, done in pairs(p.lessons) do assert(Schema.LESSONS[lesson] and done==true, "invalid_lesson") end
 		assert(p.firstMatch==nil or Schema.firstMatch(p.firstMatch)~=nil, "invalid_first_match")
+		assert(RankPoints.valid(p.rank), "invalid_rank")
 		exact(p.statistics, {matches=1,wins=1,eliminations=1,deaths=1,rating=1,rated=1,duelWins=0}); for _, n in pairs(p.statistics) do assert(integer(n), "invalid_statistic") end
 		if p.lease then exact(p.lease,{nonce=1,generation=1,expires=1}); assert(Schema.nonce(p.lease.nonce) and integer(p.lease.generation) and p.lease.generation>0 and p.lease.generation==p.generation and type(p.lease.expires)=="number" and p.lease.expires>=0, "invalid_lease") end
 		assert(#p.operationSessions<=Config.profiles.session_id_history,"operation_session_cap")

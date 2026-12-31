@@ -21,16 +21,25 @@ function Spec.run()
 		assert(rows["42"] == 4 and writes == 2 and seen.Wins == 4)
 		rows["42"] = 9; board:set(player, { Wins = 5 }) -- (a higher number already there stays)
 		assert(rows["42"] == 9)
-		Board.new():set(player, { Wins = 1, HighestLevel = 12 }) -- no stores: the attributes only
-		assert(seen.Wins == 1 and seen.HighestLevel == 12)
+		Board.new():set(player, { Wins = 1, RankPoints = 12 }) -- no stores: the attributes only
+		assert(seen.Wins == 1 and seen.RankPoints == 12)
 		Board.new({ Wins = store }, true):set(player, { Wins = 50 }) -- Studio (read only): never written
 		assert(rows["42"] == 9 and seen.Wins == 50)
 	end)
 	test("the board has wins, folds, rank and duels won; a pretend row fills every column", function()
-		assert(table.concat(Board.NAMES, " ") == "Wins Folds HighestLevel DuelWins")
+		assert(table.concat(Board.NAMES, " ") == "Wins Folds RankPoints DuelWins")
 		local tops = Board.new():refresh({}, function() return {} end)
 		for _, name in Board.NAMES do assert(#tops[name] == 5 and tops[name][1][2] >= tops[name][5][2]) end
-		assert(tops.HighestLevel[1][2] <= 50)
+	end)
+	test("Rank Points go down on the board too, and a 0 is not put on it", function()
+		local rows = {}
+		local store = {}
+		function store:UpdateAsync(key, apply) local new = apply(rows[key]); if new ~= nil then rows[key] = new end end
+		local player = { UserId = 42, SetAttribute = function() end }
+		local board = Board.new({ RankPoints = store })
+		board:set(player, { RankPoints = 0 });assert(rows["42"] == nil)
+		board:set(player, { RankPoints = 120 });board:set(player, { RankPoints = 90 });assert(rows["42"] == 90)
+		board:set(player, { RankPoints = 0 });assert(rows["42"] == 0)
 	end)
 	test("the level also goes to the plain MatchLevel store Roblox's matchmaking reads, once per change", function()
 		local rows, writes = {}, 0

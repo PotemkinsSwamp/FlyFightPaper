@@ -38,12 +38,25 @@ Measured with bots alone, five minutes on all four maps: 26 planes down, 24 by f
 says what happens when; the service launches, brings home, pays and closes the map. A plane in a duel carries `duel` and `area`: it can only hit planes of its own map,
 and the match's scoring never sees it. A small map gets its own list of clear points for the bots (`BotService:areaAir`).
 
+## Rank Points
+Who is best: the most points ([decision](../decisions/2026-12-31-board-rank-and-duels.md)). Numbers: `config/gameplay.json` `ranks`.
+- Everybody starts a season at 0 and never goes below 0. Every 100 points is a rank, Creased at 0 to Phoenix at 900; there is no top. A rank once reached stays for the season
+  (`rank.best` in the save); the number goes down as well as up.
+- Who you beat counts, as in chess: a duel won against an equal gives 20, against somebody 200 better about 30, 200 weaker 10; lost, it takes the same way. Two a side: half.
+  Leaving a duel in the middle is losing it. Against the same person three duels a day count.
+- A counted match moves it by every fold, death and finishing place, much less each (`PilotRating.matchChange`).
+- A bot counts as its own strength: rookie 0, regular 200, veteran 400, ace 600. Bots alone carry nobody past 799: the two top ranks need real people.
+- Beginner matches give no points; the last of them gives the first rank by takedowns a match: 4 Folded, 10 Dart, more than 20 Glider.
+- A new season (`season` one higher, then publish): everybody back to 0, and a new board store.
+- **Not built yet:** the badge by points on the other screens (they still go by level), and what a duel or match gave on its end card.
+
 ## Code
 | File | What it does |
 |---|---|
 | `src/shared/DuelRules.luau` | Rounds, points, the bot's skill; pure, tested in `tests/unit/DuelRules.spec.luau` |
 | `src/client/DuelScreens.luau` | The score and clock between rounds, how a round went, the end card, the strip's words |
 | `src/client/DuelSight.luau` | The glow's rings, and watching your partner once you are down |
+| `src/shared/RankPoints.luau` | Rank Points: what a match or duel gives, the rank they make, the season. `tests/unit/RankPoints.spec.luau` |
 | `src/client/DuelMenu.luau` | The windows over the main menu (choose, invite, look, found, the bot) and a friend's question |
 | `src/server/DuelLobby.luau` | Friends together, looking for somebody in this server, the yes of both, the bot |
 | `src/server/RoundRuntime.luau` | The Duel button in a match (`askDuel`, `answerDuel`, `startDuels`); tested in `tests/unit/RoundRuntime.spec.luau` |

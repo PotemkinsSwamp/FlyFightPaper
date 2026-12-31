@@ -20,8 +20,8 @@ Previous (marketing): [TikTok and Moments read, creators picked](handoff-2026-12
 
 [First Fold trails saved](handoff-2026-12-09-1629-trails-lane-first-fold-saved.md). Cloud version 1623 includes Dragon gold and ash, unpublished. Next check ordinary equipment with two players.
 
-★ START HERE (beta): build the 0.5 update. Duels one and two a side work in FFP Test's Studio window, unpublished; the chalkboard shows wins, folds, rank, duels; next is Alan's answer on the rank's number, then ranks by skill. Public game live 2520. [handoff-2026-12-31-0127-beta-lane-two-against-two-and-the-board.md](handoff-2026-12-31-0127-beta-lane-two-against-two-and-the-board.md)
-Previous (beta): [duels, both ways in](handoff-2026-12-31-0042-beta-lane-duels-both-ways-in.md)
+★ START HERE (beta): build the 0.5 update. Duels and Rank Points work in FFP Test's Studio window, unpublished; next is the badge by points on the other screens and the points on the end card. Public game live 2520. [handoff-2026-12-31-0155-beta-lane-rank-points.md](handoff-2026-12-31-0155-beta-lane-rank-points.md)
+Previous (beta): [two against two and the board](handoff-2026-12-31-0127-beta-lane-two-against-two-and-the-board.md)
 
 
 

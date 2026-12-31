@@ -141,6 +141,7 @@ function Match:join(options)
             displayName = options.displayName or "Pilot",
             priorQualifyingMatches = prior, kills = 0, assists = 0, deaths = 0, streak = 0, bestStreak = 0,
             foldRatings = {}, deathRatings = {}, -- the pilot rating's duels (setRating, PilotRating)
+            rankFolds = {}, rankDeaths = {}, -- the same for Rank Points, with who was a person
             damage = 0, contribution = 0, propPoints = 0, targetPoints = 0,
             foldsByEnemy = {}, fallen = {}, wantedPaper = 0,
             objectiveSeconds = 0, objectiveEvents = 0, zoneEvents = 0, zoneFolds = 0,
@@ -454,8 +455,8 @@ function Match:consumeCombat(event)
             killer.kills += 1
             -- A fold is a duel for the pilot rating; a crash (no killer) is not. At most 200 a match each.
             if killer.rating and victim.rating and event.reason ~= "fresh_plane" and event.reason ~= "round_end" then
-                if #killer.foldRatings < 200 then table.insert(killer.foldRatings, victim.rating) end
-                if #victim.deathRatings < 200 then table.insert(victim.deathRatings, killer.rating) end
+                if #killer.foldRatings < 200 then table.insert(killer.foldRatings, victim.rating);table.insert(killer.rankFolds, { victim.rating, person = victim.controllerType == "human" or nil }) end
+                if #victim.deathRatings < 200 then table.insert(victim.deathRatings, killer.rating);table.insert(victim.rankDeaths, { killer.rating, person = killer.controllerType == "human" or nil }) end
             end
             -- Missions' "folds in the zone": the folder or the victim was inside it (Airspace only).
             if zone and (victimInZone or Rules.inZone(killer.sample and killer.sample.position, zone)) then killer.zoneFolds += 1 end

@@ -1,6 +1,6 @@
 -- The leaderboards' numbers (docs/decisions/2026-12-20-leaderboards-matchmaking-and-live-tools.md): each player's wins,
--- folds, highest level (its rank is what the board shows) and duels won, one ordered data store each (Leaderboards.NAMES), key = account
--- number, written by the server when a number changes; a store only ever takes a higher number. The chalkboard reads
+-- folds, Rank Points (shared/RankPoints) and duels won, one ordered data store each (Leaderboards.NAMES), key = account
+-- number, written by the server when a number changes; a store only ever takes a higher number (Board.FALLS: any). The chalkboard reads
 -- the top of each; a deletion request reaches them through the Data Stores Manager's Ordered Key templates {UserId}.
 -- Studio (pretend saves) writes nothing (readOnly): the player's attributes of the same names show the numbers.
 -- The chalkboard (docs/decisions/2026-12-20-chalkboard-leaderboard-and-live-balance.md, client/ChalkLeaderboard):
@@ -12,7 +12,8 @@
 local TopPilots = require(game.ReplicatedStorage.FlyFightPaper.Shared.TopPilots)
 local Board = {}
 Board.__index = Board
-Board.NAMES = { "Wins", "Folds", "HighestLevel", "DuelWins" }
+Board.NAMES = { "Wins", "Folds", "RankPoints", "DuelWins" }
+Board.FALLS = { RankPoints = true } -- goes down too; every other number only up
 -- ponytail: one shared read of the top 1000 per store (at most 40 page reads every 5 minutes, whatever the player
 -- count) instead of a count per player; raise EVERY if the GetSortedAsync budget (5 + 2 a player a minute) runs short.
 Board.EVERY = 300
@@ -25,10 +26,11 @@ end
 local function keep(self, player, sent, name, n)
 	local store = self.stores[name]
 	if not store or self.readOnly or n == nil or sent[name] == n then return end
+	if Board.FALLS[name] and n == 0 and not sent[name] then return end -- (nothing won yet: not on the board)
 	sent[name] = n
 	task.spawn(function() -- a refused write is tried again at the next change of the save
 		local ok = pcall(store.UpdateAsync, store, tostring(player.UserId), function(old)
-			if type(old) == "number" and old >= n then return nil end
+			if type(old) == "number" and (old == n or old > n and not Board.FALLS[name]) then return nil end
 			return n
 		end)
 		if not ok then sent[name] = nil end
@@ -52,8 +54,8 @@ end
 
 -- Pretend rows for Studio: name, then each column's number (Board.NAMES), highest first.
 local PRETEND = {
-	{ "Supercalifragilistic", 1234567, 187, 48, 1240 }, { "Finn", 290, 174, 41, 95 }, { "Nova", 271, 160, 33, 88 },
-	{ "Max", 253, 152, 28, 76 }, { "Luna", 236, 145, 12, 65 }, { "Pip", 120, 60, 9, 12 },
+	{ "Supercalifragilistic", 1234567, 187, 1085, 1240 }, { "Finn", 290, 174, 870, 95 }, { "Nova", 271, 160, 655, 88 },
+	{ "Max", 253, 152, 430, 76 }, { "Luna", 236, 145, 215, 65 }, { "Pip", 120, 60, 40, 12 },
 }
 
 -- One read of every store (or the pretend rows), then the board for everyone and each player's places.
