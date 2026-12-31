@@ -300,12 +300,19 @@ His idea, 2026-12-30: whoever pays Robux chooses the mode of the next match, any
 ### Codes, the extra line and the free try of a 2x pass (Alan)
 Alan, 2026-12-30, on [the vault's finds](../research/ADAM-VAULT-2026-12-30.md): codes and the extra line come out with the duels; and the game should learn to tell a free try of a pass from a purchase "instead of just turning it off".
 
-**Codes.** *How it works (Claude's proposal, not agreed):*
-- A player types a code into a box in the Shop and gets **500 Paper**, about a match and a half (a match pays about 330, a first upgrade costs 200). Each code once per player. It works on PC, phone and controller.
+**Who builds it (Alan, the same evening):** the codes and the pass fix go to the main session.
+
+**Codes. What a code gives (Alan):** **600 Paper, a Sticker chest and a 2x XP boost of 15 minutes.** "Which is a lot, but you know." For scale: a match pays about 330 Paper; a Sticker chest costs 3,000 Paper or 135 Robux in the Shop.
+**Where (Alan):** "We need a code section in the shop."
+
+*How it works (Claude's proposal, not agreed):*
+- The section is its own tab in the Shop, "Codes": one box to type in, one button, and the three gifts drawn beside it. Each code once per player. It works on PC, phone and controller.
+- The chest and the boost are the ones the daily gift already gives, so they wait like those: the chest unopened, the boost until the player starts it.
+- **One creator's code per player** (open, asked 2026-12-30): with four creators one player could otherwise collect four chests, 12,000 Paper's worth, and we couldn't tell which video brought them.
 - **One code per creator,** so we see how many players each video brought. Capital letters and spaces don't matter.
 - The list lives in the live settings, like the creators' list: a code can be added, ended or changed without a new version. No code goes into this repo (it would name the creator). Each has an end date.
 - The server decides, never the player's device: it checks the code, that it hasn't ended and that this player hasn't used it, and allows a few tries a minute.
-- Answers in plain words: "You got 500 Paper!", "You already used this code", "This code has ended", "No such code".
+- Answers in plain words: "Code used! Here are your gifts", "You already used this code", "This code has ended", "No such code".
 - **What to count:** each code used, and whether it was a new player.
 - The box is a new screen: a picture for Alan first.
 - **A video that comes out before January 7 can't say a code that works yet.** Then the code goes into the video's description or pinned comment on the 7th.
