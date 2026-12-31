@@ -2932,6 +2932,11 @@ Back to [HOME](../HOME.md)
 - **To test a gap in Studio:** `settings().Network.InboundNetworkMinDelayMs = 500` for a second, then 0. Log ours and Roblox's place in the same frame: that is a fair before and after. Put it back to 0; it stays set.
 - **`require` from the MCP gives another copy of a module,** so its tables are empty there: check through the instances.
 
+## A text box on a phone (2026-12-30)
+- Never write a `TextBox`'s `Text` while a phone's keyboard is open: the keyboard keeps its own copy of the word, and letters
+  came out twice (the Codes box made each letter a capital as it was typed). Change it when the box is left. Other makers
+  report the same: [Roblox forum](https://devforum.roblox.com/t/textboxes-typing-problem/40717). Studio's phone view has no such keyboard, so only a real phone shows it.
+
 ## Copies and claims (2026-12-30)
 - **A copied piece brings its tags along, and whatever listens to the tag builds on it.** The small map's chalkboard built the whole Top Pilots board (2,800 pieces in one frame). Before copying a town piece, look at its tags.
 - **"Fixed" needs the same measurement again.** The small map's long frame was called fixed after the change, without measuring; it was still 60 to 148 ms.

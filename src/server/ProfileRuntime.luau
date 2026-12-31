@@ -433,6 +433,7 @@ function Runtime.isCreator() return false end -- (the same: Testers.creator, ask
 -- operation reaches it, so leaving, a server move or a crash can only bring the real one back. A tester's choice is the one
 -- thing written on the real save (settings.testAccount): the next room or visit starts on it again (resumeTest).
 -- "new" (Studio and FFP Test): the copy is a save nobody has played on, to go through a first visit.
+-- "code": the copy has used no creator's code (the owner's Dev menu, to see the Codes page through again; Alan 2026-12-30).
 function Runtime:testAccount(player,kind)
  local e=self.entries[player]
  if not e or not e.loaded or e.leaving or e.closing or not self:flush(e) then return false end
@@ -454,11 +455,12 @@ function Runtime:testAccount(player,kind)
    self:unlockEverything(data)
    data.emotes=assert(Schema.copy(data.emotes))
    for _,group in ipairs({"leader","runner_up"}) do for _,emote in ipairs(Emotes.list(group)) do if Emotes.price(emote.id) then data.emotes.owned[emote.id]=true end end end -- (the free ones are everybody's)
+  elseif kind=="code" then if data.extensions then data.extensions=table.clone(data.extensions);data.extensions.code=nil end
   elseif kind~="new" then data.paperMilli+=TEST_PAPER end
   player:SetAttribute("TestAccount",true)
  end
  e.firstVisit=kind=="new" or nil
- if kind~="new" and self.isTester(player) then
+ if kind~="new" and kind~="code" and self.isTester(player) then
   local save=(e.real and e.real.profile or e.profile).Data
   save.settings=table.clone(save.settings)
   save.settings.testAccount=if kind=="off" then nil elseif save.settings.testAccount=="all" then "all" else kind

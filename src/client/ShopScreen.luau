@@ -1201,10 +1201,17 @@ function ShopScreen.new(playerGui, api)
 			P.say(top.Reply, "Words", said, 24, 0, 748, 66, 38, true)
 		end
 		reply()
-		box:GetPropertyChangedSignal("Text"):Connect(function()
+		-- Shown in capitals: letter by letter with a real keyboard, but only once the box is left with a phone's. A phone's keyboard
+		-- keeps its own copy of the word being typed, and changing the box under it doubled letters (Alan 2026-12-30).
+		local Input = game:GetService("UserInputService")
+		local function capitals()
 			local loud, at = box.Text:upper(), box.CursorPosition
-			if box.Text ~= loud then box.Text = loud; box.CursorPosition = at end -- (always shown in capitals)
-			state.code = loud
+			if box.Text ~= loud then box.Text = loud; if at > 0 then box.CursorPosition = at end end
+		end
+		box.FocusLost:Connect(capitals)
+		box:GetPropertyChangedSignal("Text"):Connect(function()
+			if Input.PreferredInput == Enum.PreferredInput.KeyboardAndMouse and not Input.OnScreenKeyboardVisible then capitals() end
+			state.code = box.Text
 		end)
 		local listen = me:GetAttributeChangedSignal("CodeReply"):Connect(reply)
 		top.Destroying:Connect(function() listen:Disconnect() end)

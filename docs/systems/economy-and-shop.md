@@ -597,7 +597,9 @@ and applicable permissions are verified. Mock UI is unambiguously development-on
 ## Creator codes
 In FFP Test since version 314 (2026-12-30), not in the public game. The Shop's **Codes** page, also opened by the Codes button beside Boosts on the main menu. A code gives 600 Paper, a Sticker chest and a 15-minute 2x XP boost (`config/economy.json`, `code_gift`).
 - **One code per player, ever** ([why](../decisions/2026-12-30-one-creator-code-per-player.md)); kept in the save (`extensions.code`), so a save an older server reads stays whole.
-- **Right after a code works** (Alan, 2026-12-30; built, not published): "You got a Sticker chest!", Open now or Keep. Open plays the usual opening; Keep or the X shows for 5 seconds that it waits in Chests on the main menu. Then the boost asks "Use now" or "Keep", and a kept one shows where Boosts is.
+- **Trying it again:** the owner's Dev > Account > **Try a code again (test)**, live too, opens the Codes page on the test account as if no code was ever used; "Back to my real account" ends it.
+- **Capitals** come letter by letter with a real keyboard; on a phone only once the box is left, because changing the box under a phone's keyboard doubled letters (Alan, 2026-12-30).
+- **Right after a code works** (Alan, 2026-12-30; in FFP Test since 317, not in the public game): "You got a Sticker chest!", Open now or Keep. Open plays the usual opening; Keep or the X shows for 5 seconds that it waits in Chests on the main menu. Then the boost asks "Use now" or "Keep", and a kept one shows where Boosts is.
 - **The list is in the live settings,** Creator Hub > Configs, key `codes`, for the public game and FFP Test each: `{ "THECODE": true }`. `false` = made, but not on. A change needs no publish. Never in this repo: a code names its creator.
 - **Three weeks from the first use** by a real player, each code its own (data store `CreatorCodes`). Tries by Alan, testers and creators don't start it. Not used in Studio, and Alan's own tries don't start it, so this part is checked by tests only.
 - Capitals, spaces and dashes don't matter; the box shows capitals. The server decides; 5 tries a minute.

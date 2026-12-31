@@ -480,6 +480,18 @@ function Spec.run()
   assert(runtime:testAccount(player,"off") and runtime:flush(entry) and profile.Data.extensions.creator)
   runtime.entries[player]=nil;runtime.service:detach(entry.account)
  end)
+ test("the owner's 'Try a code again' forgets the code on the copy only, as often as it is pressed",function()
+  local runtime,player,profile,entry=liveAccount()
+  profile.Data.extensions={code="REAL"};local before=kept(profile.Data)
+  runtime.isTester=function() return true end
+  for _=1,2 do
+   assert(runtime:testAccount(player,"code") and entry.real and entry.profile.Data.extensions.code==nil)
+   entry.profile.Data.extensions.code="AGAIN"
+  end
+  assert(runtime:testAccount(player,"off") and not entry.real and profile.Data.extensions.code=="REAL" and kept(profile.Data)==before)
+  assert(profile.Data.settings.testAccount==nil,"not remembered for the next visit")
+  runtime.entries[player]=nil;runtime.service:detach(entry.account)
+ end)
  test("a listed tester is back on the test account at the next visit; the note on the save alone opens nothing",function()
   local runtime,player,profile,entry=liveAccount();local before=kept(profile.Data)
   -- Not on the list: nothing is remembered, and a note on the save (however it got there) does nothing.

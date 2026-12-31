@@ -50,7 +50,7 @@ Made 2026-12-22 ([why](../decisions/2026-12-22-private-test-game.md)): game (uni
   APIs (off in a new game; the moving skins need it). Sharing its data for Roblox's AI training is off.
 - **The Dev menu there** (Alan 2026-12-22: Studio's bots fly on his own PC, so online play is only tested here): the owner
   gets Dev > Match, Marks and Bots as in Studio (`ServiceRules.testing`: this game's id, never the public one's), and Account >
-  **Unlock everything (test)** at the main menu. The rows that need Studio's pretend saves stay
+  **Unlock everything (test)** and **Try a code again (test)** at the main menu. The rows that need Studio's pretend saves stay
   Studio only.
 - **Code goes in** with `tools/studio_push.py` and that window's Studio id, then File > Publish to Roblox in that window.
 - **Different there:** its own saves (everybody starts new), no Robux products, no ads, no `balance` or `testers` config.
