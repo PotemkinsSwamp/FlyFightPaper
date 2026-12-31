@@ -747,7 +747,8 @@ function Runtime:askDuel(key,target)
  if by==on then return false,"Pick another pilot." end
  if firstMatch(self,key) then return false,"Finish your first match first." end
  if self.pairs[key] then return false,"One duel at a time." end
- if self.pairs[target] or firstMatch(self,target) then return false,on.displayName.." is busy." end
+ local them=self.flight.byId[target]
+ if self.pairs[target] or firstMatch(self,target) or self.lobby and them and them.player and self.lobby.asks[them.player] then return false,on.displayName.." is busy." end
  if self:saidNo(key,target) then return false,on.displayName.." said no twice. They can still ask you." end
  local c={a=key,b=target,until_=self.engine.now+Config.duel.rest_seconds+3} -- (the screen counts rest_seconds; the way there takes a moment)
  if on.controllerType=="bot" then c.yesAt=self.engine.now+math.random(1,3) end

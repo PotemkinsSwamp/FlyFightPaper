@@ -141,6 +141,11 @@ function Lobby:go(sides, size)
 	return duel
 end
 
+-- A question from inside the match is on their screen (RoundRuntime:askDuel): one at a time.
+function Lobby:asked(player)
+	local pair = self.rounds.pairs and self.rounds.pairs[tostring(player.UserId)]
+	return pair ~= nil and not pair.on
+end
 function Lobby:ask(player, id)
 	local party, target = self.of[player], type(id) == "number" and Players:GetPlayerByUserId(id) or nil
 	if not party or #party.people > 1 or party.phase ~= "SET" or not target or target == player then return end
@@ -148,7 +153,7 @@ function Lobby:ask(player, id)
 	local ok, friends = pcall(player.IsFriendsWithAsync, player, target.UserId)
 	if self.of[player] ~= party or #party.people > 1 then return end -- (that took a moment)
 	-- Twice a no is a no; one question at a time; not in the middle of a lesson or a duel.
-	if not (ok and friends) or noes >= 2 or self.asks[target] or not self:free(target) then party.asked = { id = id, state = "busy" };self:send(player);return end
+	if not (ok and friends) or noes >= 2 or self.asks[target] or self:asked(target) or not self:free(target) then party.asked = { id = id, state = "busy" };self:send(player);return end
 	party.asked = { id = id, state = "asked" }
 	self.asks[target] = { from = player, size = party.size, untilAt = workspace:GetServerTimeNow() + ANSWER }
 	self:send(player);self:send(target)

@@ -19,7 +19,7 @@ local Screens = require(script.Parent.DuelScreens)
 local MatchNotices = {}
 local player = Players.LocalPlayer
 local GOLD, RED, GREEN = Color3.fromRGB(255, 222, 40), Color3.fromRGB(255, 70, 80), Color3.fromRGB(140, 235, 160)
-local TOP, PHONE_TOP = 112, 130 -- px at 1080p: just under the match strip; a phone's has "Tap for standings" under it
+local TOP, PHONE_TOP = 112, 158 -- px at 1080p: just under the match strip; a phone's has "Tap for standings" under it
 local HOLD = 3 -- seconds a bounty notice stays (Alan)
 local ANSWER = require(Root.Generated.Gameplay).duel.rest_seconds -- seconds to answer (the server waits a little longer)
 local gui
@@ -154,26 +154,28 @@ end
 local function action(...) Root.RoundAction:FireServer(...) end
 -- Two paper buttons on a board's lower half; press(n) once, or nil when `seconds` run out. Y and N answer on a keyboard
 -- (the mouse is the aim in flight). ponytail: a player who put Boost on Y or N does both; they are only read while it asks.
+local gone = false -- (whoever asked has left: the question goes too)
 local function choose(board, seconds, options, keys)
 	local answer
 	local function pick(n) answer = answer or n end
 	for n, option in options do
 		local typed = keys and not Input.TouchEnabled and option.key
 		PaperUI.button(board.frame, option.name, Assets.mainmenu.strip[option.strip], option.text .. (typed and " (" .. typed .. ")" or ""),
-			n == 1 and 225 or 500, board.height - 92, 240, 62, 0, function() pick(n) end, 38)
+			n == 1 and 215 or 500, board.height - 98, 264, 80, 0, function() pick(n) end, 44)
 	end
 	local heard = keys and Input.InputBegan:Connect(function(input, taken)
 		if taken then return end
 		for n, option in options do if input.KeyCode == Enum.KeyCode[option.key] then pick(n) end end
 	end)
 	local start = os.clock()
-	while not answer and os.clock() - start < seconds and player:GetAttribute("InMatch") and not Root:GetAttribute("HangarBreak") do task.wait() end
+	gone = false
+	while not answer and not gone and os.clock() - start < seconds and player:GetAttribute("InMatch") and not Root:GetAttribute("WinnersMoment") and not Root:GetAttribute("HangarBreak") do task.wait() end
 	if heard then heard:Disconnect() end
 	return answer
 end
 
 local function asked(event)
-	local board = slam("Duel", 820, "duel", "DUEL")
+	local board = slam("Duel", 820, "duel", "DUEL", PaperUI.isPhone() and 0.775 or nil) -- (15 seconds: beside a phone's aim ring, not on it)
 	Audio.play("chestKnock")
 	Screens.face(board.frame, 48, 44, 150, event.userId, -2)
 	NameLine.draw(board.say("Who", "", 220, 30, 560, 66, 54), { { text = event.name, colour = GREEN }, " wants to duel you!" }, 550)
@@ -217,6 +219,7 @@ local SHOW = {
 	bounty = { 8, bounty }, bountyBack = { 150, back }, duelAsk = { ANSWER - 3, asked }, duelOn = { 6, on },
 }
 function MatchNotices.show(event)
+	if event.kind == "duelNo" then gone = true end
 	local how = SHOW[event.kind]
 	if not how then return end
 	event.at = os.clock()

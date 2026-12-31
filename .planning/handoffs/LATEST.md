@@ -20,8 +20,8 @@ Previous (marketing): [TikTok and Moments read, creators picked](handoff-2026-12
 
 [First Fold trails saved](handoff-2026-12-09-1629-trails-lane-first-fold-saved.md). Cloud version 1623 includes Dragon gold and ash, unpublished. Next check ordinary equipment with two players.
 
-★ START HERE (beta): build the 0.5 update. Duels work with a bot in FFP Test's Studio window, unpublished; next is the way in from the main menu. Public game live 2520. [handoff-2026-12-31-0012-beta-lane-duels-first-half.md](handoff-2026-12-31-0012-beta-lane-duels-first-half.md)
-Previous (beta): [bought boosts on top of a pass](handoff-2026-12-30-2242-beta-lane-bought-boosts-on-top-of-a-pass.md)
+★ START HERE (beta): build the 0.5 update. Duels against a bot work from the main menu and from inside a match, in FFP Test's Studio window, unpublished; next is two against two's own screens. Public game live 2520. [handoff-2026-12-31-0042-beta-lane-duels-both-ways-in.md](handoff-2026-12-31-0042-beta-lane-duels-both-ways-in.md)
+Previous (beta): [duels, the first half](handoff-2026-12-31-0012-beta-lane-duels-first-half.md)
 
 
 
