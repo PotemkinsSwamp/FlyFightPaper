@@ -37,7 +37,7 @@ Half of the new players are asked "Crash Course, or play now?" by a fixed rule (
 - The first three rows are far more than chance. The ones who stay for more matches are the same in both halves.
 - Where they go: about 20 in 100 of the asked leave the match from the desk and never fly in it (by the records that is the way into the lesson), 3 in 100 quit the game at the question.
 - The plan was to look after four days ([the rule](../decisions/2026-12-29-the-first-desk-asks-lesson-or-play.md)); the gap is already clear after one.
-- **Claude's proposal, waits for Alan:** stop asking at the first desk, keep the offer after the first match.
+- **Alan, 2026-12-31: "Wait a few days".** The question stays. Look again on January 3, the four days of the first plan; Claude's proposal then, if the gap holds: stop asking at the first desk, keep the offer after the first match.
 
 ## Frame rates: no real change
 Phones and tablets, only matches with 100 s of flying or more. Middle frames a second, old to new: device's sum 1 to 1.5 ms 52 to 52, 1.5 to 2 ms 44 to 45, 2 to 3 ms 35 to 35, over 3 ms 19 to 21. The speed work did not move the slow phones toward 45. Short flights look worse in the new version, because more of them is loading.
