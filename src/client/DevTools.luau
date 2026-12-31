@@ -247,13 +247,10 @@ function DevTools.menu(initialCategory)
 			{ "Mark me: WANTED", function() round("devMark", "me") end, test = true },
 			-- A bot puts 300 Paper on the nearest bot, or on you: the notice, the BOUNTY mark, and real Paper when you fold it.
 			{ "Bounty: 300 on a bot", function() round("devMark", "bounty") end, close = true, test = true },
-			{ "A bot challenges you", function() round("devMark", "challengeMe") end, close = true, test = true },
-			-- The real steps: a bot asks, you accept, it folds you, the round ends, and after the result it does it (devLose).
+			{ "Somebody asks you to a duel", function() round("devMark", "duelMe") end, close = true, test = true },
 			-- Every bot that folds you, or that you fold, sends a reaction; and each of the six arriving, without a fold.
 			{ function() return "Bots always react: " .. (Root:GetAttribute("DevReact") and "on" or "off") end, function() round("devMark", "reactions") end, test = true },
 			{ "Show a reaction (the next of six)", function() require(script.Parent.Reactions).demo() end, studio = true },
-			{ "Lose a challenge: it gloats", function() round("devLose", "gloat") end, close = true, test = true },
-			{ "Lose a challenge: good game", function() round("devLose", "goodgame") end, close = true, test = true },
 			{ "Bounty: 300 on me", function() round("devMark", "bountyMe") end, close = true, test = true },
 			{ function() return "Show a bonus: " .. BONUSES[bonus % #BONUSES + 1]:gsub("_", " ") end, function()
 				bonus = bonus % #BONUSES + 1

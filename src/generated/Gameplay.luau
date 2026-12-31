@@ -1001,13 +1001,6 @@ return JSONTypes.map({
             [12] = 0.962140024,
         }),
         ["camera_flick_release"] = 5.296,
-        ["challenge"] = JSONTypes.map({
-            ["_comment"] = "Challenges between two enemies (docs/plan/PLAYER-INTERACTION-PLAN.md piece 6): how long the server waits for an answer (the screen asks for 15 s), the share of rounds in which one bot asks a player (every round until Alan 2026-12-19: \034challenging a little too much, a little annoying\034), and when.",
-            ["answer_seconds"] = 18,
-            ["bot_chance"] = 0.33,
-            ["bot_from_seconds"] = 60,
-            ["bot_to_seconds"] = 240,
-        }),
         ["control_move_seconds"] = 90,
         ["control_points_per_second"] = 1,
         ["control_target"] = 180,

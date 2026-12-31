@@ -149,9 +149,9 @@ function Spec.run()
   assert(marks["4"].by=="5" and marks["4"].amount==300)
   assert(marks["1"].amount==300 and p[marks["1"].by].kind=="bot" and f.m.round.botBountyAt)
  end)
- local function challengeMatch(mode)
+ local function duelMatch(mode)
   local rt,f,p=bountyMatch(mode)
-  rt.challenges,rt.asked,rt.challengeWins,rt.told={},{},{},{}
+  rt.pairs,rt.asked,rt.told={},{},{}
   function rt:tell(key,event) table.insert(self.told,{to=key,event=event}) end
   local function folds(folder,victim)
    rt:combatEvent("lifeEnded",p[victim],{killer=f:identity(folder),reason="weapon",assists={}},f.clock:now())
@@ -160,69 +160,63 @@ function Spec.run()
   local function last(key) for i=#rt.told,1,-1 do if rt.told[i].to==key then return rt.told[i].event end end end
   return rt,f,p,folds,last
  end
- test("a challenge counts only folds between the two since the yes, and both get the result",function()
-  local rt,f,p,folds,last=challengeMatch()
+ test("the Duel button: only the one who was asked answers, a yes keeps it for after the match, one at a time",function()
+  local rt,f,p,_,last=duelMatch()
   local one,two=p["1"].player,p["2"].player
-  folds("1","2");rt:challengeAttributes("1")
-  assert(one:GetAttribute("ChallengeOk")==true and rt:challenge("1","2"))
-  assert(last("2").kind=="challengeAsk" and one:GetAttribute("ChallengeOk")==nil and one:GetAttribute("ChallengeId")==nil)
-  assert(not rt:answerChallenge("1",true) and not rt:answerChallenge("3",true)) -- only the one who was asked answers
-  assert(rt:answerChallenge("2",true) and last("1").kind=="challengeOn" and last("2").kind=="challengeOn")
-  assert(one:GetAttribute("ChallengeId")=="2" and one:GetAttribute("ChallengeMe")==0 and two:GetAttribute("ChallengeId")=="1")
-  folds("2","1");folds("2","1");folds("1","2");folds("3","1");folds("2","3")
-  assert(one:GetAttribute("ChallengeMe")==1 and one:GetAttribute("ChallengeThem")==2 and two:GetAttribute("ChallengeMe")==2)
-  f:timer();rt:endChallenges()
-  local lost,won=last("1"),last("2")
-  assert(lost.kind=="challengeEnd" and lost.won==false and lost.me==1 and lost.them==2)
-  assert(won.won==true and won.me==2 and won.them==1 and one:GetAttribute("ChallengeId")==nil)
-  rt:sayChallenge("1","gloat");rt:sayChallenge("2","something rude");assert(last("1")==lost)
-  rt:sayChallenge("2","gloat");local said=last("1");assert(said.kind=="challengeSaid" and said.said=="gloat" and said.from=="2")
-  rt:sayChallenge("2","goodgame");assert(last("1")==said) -- once
+  rt:duelAttributes("1");assert(one:GetAttribute("DuelOk")==true and rt:askDuel("1","2"))
+  assert(last("2").kind=="duelAsk" and last("2").userId==1 and one:GetAttribute("DuelOk")==nil and one:GetAttribute("DuelAsked")=="2" and one:GetAttribute("DuelWith")==nil)
+  assert(not rt:answerDuel("1",true) and not rt:answerDuel("3",true) and not rt:askDuel("3","1") and not rt:askDuel("1","3"))
+  assert(rt:answerDuel("2",true) and last("1").kind=="duelOn" and last("2").kind=="duelOn")
+  assert(one:GetAttribute("DuelWith")=="2" and two:GetAttribute("DuelWith")=="1" and rt:answerDuel("2",false) and rt.pairs["2"].on)
+  assert(rt:askDuel("3","5"));f:timer();rt:dropDuels()
+  assert(rt.pairs["1"] and rt.pairs["2"] and not rt.pairs["3"] and not rt.pairs["5"]) -- no answer by the end: nothing
  end)
- test("a tie has no winner and nobody gets to gloat",function()
-  local rt,f,_,folds,last=challengeMatch()
-  assert(rt:challenge("1","2") and rt:answerChallenge("2",true));folds("1","2");folds("2","1")
-  f:timer();rt:endChallenges()
-  assert(last("1").won==nil and last("1").me==1 and last("2").won==nil and not next(rt.challengeWins))
- end)
- test("challenges refuse bad targets, teammates, a second one and asking a third time after two noes",function()
-  local rt,f,p,_,last=challengeMatch("TDM")
-  local ally,enemy,other
-  for key,pilot in pairs(p) do if key~="1" then if pilot.team==p["1"].team then ally=key elseif enemy then other=key else enemy=key end end end
-  for _,bad in ipairs({"1",ally,"missing",{},5,string.rep("x",2000)}) do local ok,why=rt:challenge("1",bad);assert(not ok and #why>0) end
-  assert(not rt:challenge("1",nil) and not next(rt.challenges))
-  assert(rt:challenge("1",enemy) and not rt:challenge("1",other))
-  assert(rt:answerChallenge(enemy,false) and last("1").kind=="challengeNo" and not next(rt.challenges))
-  local me=p["1"].player
-  assert(not rt:answerChallenge(enemy,true) and me:GetAttribute("ChallengeNo")==nil and me:GetAttribute("ChallengeOk")==true)
-  assert(rt:challenge("1",enemy) and me:GetAttribute("ChallengeAsked")==enemy) -- once more
-  assert(rt:answerChallenge(enemy,false) and me:GetAttribute("ChallengeAsked")==nil and me:GetAttribute("ChallengeNo")==","..enemy..",")
-  assert(not rt:challenge("1",enemy) and rt:challenge(enemy,"1") and rt:answerChallenge("1",false)) -- they can still ask
-  f.m.phase="READY";assert(not rt:challenge("1",other))
- end)
- test("leaving ends a challenge at once and frees the other pilot",function()
-  local rt,_,p,_,last=challengeMatch()
-  for i,leaver in ipairs({"1","2"}) do
-   rt.asked={}
-   assert(rt:challenge("1","2"));if i==2 then assert(rt:answerChallenge("2",true)) end
-   rt:endChallenges("3");assert(rt.challenges["1"])
-   rt:endChallenges(leaver);local stays=leaver=="1" and "2" or "1"
-   assert(last(stays).kind=="challengeNo" and not next(rt.challenges) and p[stays].player:GetAttribute("ChallengeOk")==true)
-   assert(not next(rt.challengeWins))
+ test("after the match both go into the duel once both have closed their card, or when its time is up",function()
+  for _,how in {"closed","time","bot"} do
+   local rt,f,p=duelMatch()
+   local started={};rt.duels={of={},start=function(_,seats) table.insert(started,seats) end};rt.closed={}
+   local them=how=="bot" and "4" or "2"
+   assert(rt:askDuel("1",them) and rt:answerDuel(them,true));f:timer();rt:dropDuels()
+   f.m.phase="RESULTS";rt:startDuels();assert(#started==0)
+   rt.closed[p["1"].player]=true;rt:startDuels();assert(#started==(how=="bot" and 1 or 0))
+   if how=="closed" then rt.closed[p["2"].player]=true elseif how=="time" then f.m.phase="HANGAR" end
+   rt:startDuels();rt:startDuels()
+   assert(#started==1 and started[1][1][1]==p["1"].player and started[1][2][1]==(how=="bot" and "bot" or p["2"].player) and not next(rt.pairs))
   end
  end)
- test("bots say yes, one bot asks a round, and no answer counts as no",function()
-  local rt,f,p,folds,last=challengeMatch()
-  assert(rt:challenge("1","4"));f:advance(4);f.m:tick();rt:stepChallenges()
-  assert(last("1").kind=="challengeOn" and p["1"].player:GetAttribute("ChallengeId")=="4")
-  rt:endChallenges("4");folds("5","2");folds("5","2")
-  rt.challenges["1"],rt.challenges["3"]={a="1",b="3",on=true,baseA=0,baseB=0},{a="1",b="3",on=true,baseA=0,baseB=0}
-  rt.botAsksAt=f.m.now;rt:stepChallenges()
-  assert(last("2").kind=="challengeAsk" and rt.challenges["2"].a=="5" and not rt.botAsksAt) -- the bot they met most, the only free player
-  f:advance(20);f.m:tick();rt:stepChallenges();assert(not rt.challenges["2"] and not rt.challenges["5"])
+ test("the Duel button refuses bad targets, a first match, and asking a third time after two noes; a teammate is fine",function()
+  local rt,f,p,_,last=duelMatch("TDM")
+  local ally,enemy
+  for key,pilot in pairs(p) do if key~="1" and pilot.player then if pilot.team==p["1"].team then ally=key else enemy=key end end end
+  enemy=enemy or "4";for key,pilot in pairs(p) do if key~="1" and pilot.team==p["1"].team then ally=ally or key end end
+  for _,bad in ipairs({"1","missing",{},5,string.rep("x",2000)}) do local ok,why=rt:askDuel("1",bad);assert(not ok and #why>0) end
+  assert(not rt:askDuel("1",nil) and not next(rt.pairs))
+  assert(rt:askDuel("1",ally) and rt:answerDuel(ally,true));rt:dropDuels("1");assert(not next(rt.pairs))
+  assert(rt:askDuel("1",enemy) and rt:answerDuel(enemy,false) and last("1").kind=="duelNo" and not next(rt.pairs))
+  local me=p["1"].player
+  assert(not rt:answerDuel(enemy,true) and me:GetAttribute("DuelNo")==nil and me:GetAttribute("DuelOk")==true)
+  assert(rt:askDuel("1",enemy) and rt:answerDuel(enemy,false) and me:GetAttribute("DuelNo")==","..enemy..",")
+  assert(not rt:askDuel("1",enemy) and rt:askDuel(enemy,"1") and rt:answerDuel("1",false)) -- they can still ask
+  me:SetAttribute("NewPilot",true);assert(not rt:askDuel("1",ally) and not rt:askDuel(ally,"1") and not next(rt.pairs));me:SetAttribute("NewPilot",nil)
+  f.m.phase="READY";assert(not rt:askDuel("1",ally))
+ end)
+ test("leaving calls the duel off and tells the other one",function()
+  local rt,_,p,_,last=duelMatch()
+  for i,leaver in ipairs({"1","2"}) do
+   assert(rt:askDuel("1","2"));if i==2 then assert(rt:answerDuel("2",true)) end
+   rt:dropDuels("3");assert(rt.pairs["1"])
+   rt:dropDuels(leaver);local stays=leaver=="1" and "2" or "1"
+   assert(last(stays).kind=="duelNo" and not next(rt.pairs) and p[stays].player:GetAttribute("DuelOk")==true)
+  end
+ end)
+ test("a bot says yes to a duel and never asks; no answer counts as no",function()
+  local rt,f,p,_,last=duelMatch()
+  assert(rt:askDuel("1","4"));f:advance(4);f.m:tick();rt:stepDuels()
+  assert(last("1").kind=="duelOn" and p["1"].player:GetAttribute("DuelWith")=="4")
+  assert(rt:askDuel("2","3"));f:advance(20);f.m:tick();rt:stepDuels();assert(not rt.pairs["2"] and rt.pairs["1"] and last("2").kind=="duelNo")
  end)
  test("a fold gives each of the two one reaction for the other; bad ones and muted pilots go nowhere",function()
-  local rt,f,p,_,last=challengeMatch()
+  local rt,f,p,_,last=duelMatch()
   rt.reacts,rt.botReacts,rt.voice={},{},{muted={}}
   local function fold(a,b) rt:openReactions(p[a],p[b]) end
   assert(not rt:react("1",{to="2",kind="angry"})) -- no fold yet
@@ -243,7 +237,7 @@ function Spec.run()
   f.m.round.participants["2"].present=true;f:timer();assert(not rt:react("1",{to="2",kind="angry"}))
  end)
  test("bots send reactions fitting who folded whom, never to each other, and never as an answer",function()
-  local rt,f,p,_,last=challengeMatch()
+  local rt,f,p,_,last=duelMatch()
   local rules=require(game.ReplicatedStorage.FlyFightPaper.Generated.Gameplay).rounds.reactions
   rt.reacts,rt.botReacts,rt.voice={},{},{muted={}}
   rt:botReaction(p["4"],p["5"],1);rt:botReaction(p["1"],p["4"],1);assert(not next(rt.botReacts))
@@ -257,7 +251,7 @@ function Spec.run()
   assert(rt:react("1",{to="4",kind="laughing"}) and not next(rt.botReacts) and rt.reacts["4>1"])
  end)
  test("the winners' scene: watchers clap and throw, a winner throws back at the last one who hit them, and nothing else gets through",function()
-  local rt,f,p=challengeMatch()
+  local rt,f,p=duelMatch()
   local said={};function rt:tellAll(event) table.insert(said,event) end
   f.m.round.participants["1"].contribution=500;f:timer();f:advance(1);f.m:tick()
   while f.m.phase~="RESULTS" and #said==0 and f.m.phase~="HANGAR" do f:advance(.5);f.m:tick() end
@@ -281,7 +275,7 @@ function Spec.run()
   f.m.phase="HANGAR";assert(not rt:crowdAct("3","clap",1));rt:closeCrowd();assert(rt.crowd==nil)
  end)
  test("the winners' scene: watching bots clap and throw inside the scene, bot winners throw back",function()
-  local rt,f,p=challengeMatch()
+  local rt,f,p=duelMatch()
   local rules=require(game.ReplicatedStorage.FlyFightPaper.Generated.Gameplay).rounds.crowd
   local said={};function rt:tellAll(event) table.insert(said,event) end
   f:timer();rt:openCrowd()

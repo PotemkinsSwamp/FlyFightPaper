@@ -1,6 +1,6 @@
 -- The charcoal boards of what players do to each other in a match (Alan 2026-12-16, docs/plan/PLAYER-INTERACTION-PLAN.md):
 -- torn charcoal paper on a sheet in the subject's colour, a small tab on its top edge saying what it is. The fold cam's
--- RIVAL and CHALLENGE scores and the notices (MatchNotices) are all made here, from the Hangar's label paper.
+-- RIVAL score and the notices (MatchNotices) are all made here, from the Hangar's label paper.
 local Root = game.ReplicatedStorage:WaitForChild("FlyFightPaper")
 local Assets = require(Root.Shared.UIAssets)
 local PaperUI = require(script.Parent.PaperUI)
@@ -9,9 +9,9 @@ local MatchBoard = {}
 local PLATE = 313 / 90 -- the label paper's own shape: never stretched
 local CHARCOAL, WHITE = Color3.fromRGB(58, 54, 52), Color3.new(1, 1, 1)
 MatchBoard.COLOURS = { -- (FlightHUD's MARKS use the same)
-	wanted = Color3.fromRGB(225, 20, 35), bounty = Color3.fromRGB(255, 200, 40), challenge = Color3.fromRGB(50, 190, 85), rival = Color3.fromRGB(170, 85, 255),
+	wanted = Color3.fromRGB(225, 20, 35), bounty = Color3.fromRGB(255, 200, 40), duel = Color3.fromRGB(50, 190, 85), rival = Color3.fromRGB(170, 85, 255),
 }
-local SHEET = { bounty = Color3.fromRGB(196, 34, 48), challenge = Color3.fromRGB(38, 140, 66), rival = Color3.fromRGB(132, 60, 214), unlock = Color3.fromRGB(36, 112, 214) } -- the paper under
+local SHEET = { bounty = Color3.fromRGB(196, 34, 48), duel = Color3.fromRGB(38, 140, 66), rival = Color3.fromRGB(132, 60, 214), unlock = Color3.fromRGB(36, 112, 214) } -- the paper under
 
 -- parent: a ScreenGui. Sizes in 1080p units; `pop` is the board's UIScale. Returns the board:
 --   frame, pop, height; paint(kind, tab): its colour and its tab's words (nil: no tab); say(...): words on it.

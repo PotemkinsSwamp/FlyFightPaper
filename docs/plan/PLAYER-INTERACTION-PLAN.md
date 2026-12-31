@@ -164,7 +164,7 @@ pictures are uploaded (his go, 2026-12-16); live after the next save and publish
 ### 6. Rivals and challenges
 - **Rival (Alan, 2026-12-16):** whoever has folded you the most this match, from 2 folds on. Someone else takes over only by folding you more times (3 when the
   rival has 2). When they fold you, the fold cam shows the score, "You 1 - 3 Mia", for as long as it is there (nowhere else: Alan, after his first look).
-- **To be replaced by Duel in the 0.5 update** (Alan, 2026-12-30; [how](REAL-OPPONENTS-PLAN.md#the-duel-button-inside-a-match-alan)); until then:
+- **Replaced by Duel in the 0.5 update, built 2026-12-31** (Alan, 2026-12-30; [how](REAL-OPPONENTS-PLAN.md#the-duel-button-inside-a-match-alan)); the public game has this until then:
 - **Challenge (Alan's change to dares):** tap a name, invite them; a small message pops up on their screen. If they accept, you two
   are rivals on purpose: a count of who folded whom more, until the round ends. Bots accept, and sometimes invite.
   After a no you may ask once more; two noes end it for the round (Alan 2026-12-23).
@@ -192,14 +192,6 @@ Everything before the beta (Alan 2026-12-16). Claude's building order:
 5. **Bounties' Paper** ([how it is saved](../systems/saving.md#bounty-paper)). **Built 2026-12-16;** set, claimed, left live by a bot's fold and given back at the end were all seen in the PC version, with the same code (a player claiming another player's bounty only in rule tests). **Challenges built 2026-12-16** (`RoundRuntime:challenge`), won and lost against a bot in the PC version. Claude's own choices: a no, or no answer, means that pilot can't be asked again by you this round; one bot asks one player a round, 1 to 4 minutes in (`gameplay.json` rounds.challenge); nothing is paid.
 6. **Still to write:** the audience's clap and paper, notes and doodles.
 7. Full profiles stay in Update 1.
-
-**The challenge's server side, as built** (`RoundAction` in, `CombatEvents` out to the one player):
-- In: "challenge" with a pilot's id; "challengeAnswer" true or false (15 s on the screen, the server waits a little longer, then no); "challengeDone" "gloat" or
-  "goodgame" from the winner.
-- Out: `challengeAsk` { name }; `challengeOn` { name } to both; `challengeNo` { text }; `challengeEnd` { won = true, false or nil for a tie, me, them, name };
-  `challengeSaid` { said, from = the winner's pilot id, name } to the loser.
-- On the player: `ChallengeOk` (may invite somebody now: the Challenge buttons stay hidden without it), `ChallengeId`, `ChallengeMe`, `ChallengeThem`.
-- One challenge a player at a time, enemies only; the count starts when it is accepted. Bots accept, invite now and then, and pick GLOAT or GOOD GAME at random.
 
 ## What we count
 Alan (2026-12-16): count all of it, how often it happens and how often it gets used. Each bonus by name; Most Wanted marked, claimed and crashed; rivals made;

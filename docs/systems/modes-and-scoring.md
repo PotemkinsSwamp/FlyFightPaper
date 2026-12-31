@@ -104,7 +104,7 @@ the screen (`FlightHUD` `MARKS`): a wanted plane's outline is a red that beats s
 name, never through walls. The feed tells the room who is MOST WANTED and who took them down (`CombatEffects`); the folder's list adds "+100 PAPER, MOST WANTED",
 and the counting Paper note by the match strip takes it, as it does a bounty's ([menus and HUD](menus-and-hud.md));
 the rival's score shows only in the [fold cam](tutorial.md) (Alan 2026-12-16): when your rival folds you, a charcoal board over purple paper, "You 1 - 3 Mia", up top for as long as the fold
-cam is there (`FoldCam`). Studio: Dev > **Marks and bonuses** marks a bot RIVAL or WANTED, marks you WANTED, has your rival fold you, shows each bonus, and has a bot beat you in a challenge and gloat or say good game (`RoundRuntime:devLose`).
+cam is there (`FoldCam`). Studio: Dev > **Marks and bonuses** marks a bot RIVAL or WANTED, marks you WANTED, has your rival fold you, shows each bonus, and has a bot ask you to a duel.
 
 **The fold list** (Alan 2026-12-08, `ScorePopups`): to the right of the aim point (in view, out of the line of sight),
 each fold slams in a short line ("+100 FOLD") with each of its bonuses on its own smaller line under it ("+50 COMBO",
@@ -121,9 +121,9 @@ match or being folded ends the chain (`MatchService`).
 Bonuses (streak, revenge, first fold, combo and the 2026-12-16 ones) are never reduced by the Airspace 40% rule. Paper and XP per point are
 rescaled so a reference match pays the same Paper and XP as before (config economy.json).
 
-**Bounties and challenges (built 2026-12-16, run in the PC version, not yet in Studio;** rules: [plan](../plan/PLAYER-INTERACTION-PLAN.md) B.3 and piece 6**).** A bounty is Paper, never
-points ([how it is saved](saving.md#bounty-paper)); numbers in `economy.bounty`. A challenge pays nothing: folds between the two from the yes to the round's end,
-read from the folds the match already counts; numbers in `gameplay.rounds.challenge`. After a no you may ask once more; after two the button is grey for the round, and they can still ask you (`Runtime:saidNo`; Alan 2026-12-23). No answer counts as a no. Dev > Marks and bonuses starts each of them.
+**Bounties (built 2026-12-16, run in the PC version, not yet in Studio;** rules: [plan](../plan/PLAYER-INTERACTION-PLAN.md) B.3**).** A bounty is Paper, never
+points ([how it is saved](saving.md#bounty-paper)); numbers in `economy.bounty`. Dev > Marks and bonuses starts one. Challenges are gone
+(2026-12-31): [a duel after the match](duels.md) took their place.
 
 ## Voice
 **Where it stands:** built 2026-12-16, rules tested. **The first live try, 2026-12-21, was silent** on both phones ([what happened](../playtests/2026-12-21-two-phones-and-no-voice.md)); since
@@ -175,7 +175,7 @@ Alan 2026-12-16 ([the plan](../plan/PLAYER-INTERACTION-PLAN.md) piece 4), from t
 | File | What it does |
 |---|---|
 | `src/server/MatchService.luau` | Rounds, lives, points, teams |
-| `src/server/RoundRuntime.luau` | Round phases, the break, rewards, bounties and challenges, score pop-ups; the round end in the room (planes hold, then home to their desks) |
+| `src/server/RoundRuntime.luau` | Round phases, the break, rewards, bounties, a duel asked for in the match, score pop-ups; the round end in the room (planes hold, then home to their desks) |
 | `src/client/WinnersCrowd.luau` | Clap, paper balls and Throw back in the winners' scene: the buttons, the names, the balls; the rules are in `RoundRuntime` (`openCrowd`, `crowdAct`) |
 | `tools/art/crowd.py` | The crowd's two pictures (clapping hands, a paper ball) from `assets/ui/crowd/source/` |
 | `src/client/Reactions.luau` | The six to pick from, the folding and flying, the one that arrives ([reactions](#reactions)); the rules are in `RoundRuntime` (`react`) |

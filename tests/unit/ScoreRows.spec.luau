@@ -33,17 +33,17 @@ function Spec.run()
 			for _, action in ScoreRows.actions(is) do table.insert(out, action.words .. (action.off and "-" or "")) end
 			return table.concat(out, ",")
 		end
-		assert(said({ mine = true, voice = true, challengeOk = true, bountyOk = true }) == "")
-		assert(said({ challengeOk = true, bountyOk = true, voice = true }) == "Challenge,Bounty,Mute")
-		assert(said({ teammate = true, challengeOk = true, bountyOk = true, voice = true }) == "Mute")
-		assert(said({ teammate = true }) == "")
+		assert(said({ mine = true, voice = true, duelOk = true, bountyOk = true }) == "")
+		assert(said({ duelOk = true, bountyOk = true, voice = true }) == "Duel,Bounty,Mute")
+		assert(said({ teammate = true, duelOk = true, bountyOk = true, voice = true }) == "Duel,Mute") -- (a duel comes after the match: teammates too)
+		assert(said({ teammate = true, over = true }) == "")
 		assert(said({ asked = true, bountyOk = true, bountySet = true, voice = true, muted = true }) == "Asked-,1 per match-,Unmute")
-		assert(said({ saidNo = true, challengeOk = true }) == "Said no-" and said({ asked = true, saidNo = true }) == "Asked-")
-		assert(said({ challengedBy = true, asked = true, bountyOk = true, theirBounty = true, bountySet = true }) == "It's on!-,Has one-")
+		assert(said({ saidNo = true, duelOk = true }) == "Said no-" and said({ asked = true, saidNo = true }) == "Asked-")
+		assert(said({ duelWith = true, asked = true, bountyOk = true, theirBounty = true, bountySet = true }) == "It's on!-,Has one-")
 		assert(said({ bountyOk = true, paper = 60, voice = true, mutedAll = true }) == "1 at a time-,Need 100-,All muted-")
-		assert(said({ over = true, challengeOk = true, bountyOk = true, voice = true }) == "Mute") -- between matches
-		assert(said({ over = true, challengeOk = true, bountyOk = true }) == "")
-		assert(said({ challengeOk = true }) == "Challenge") -- (an account that may not trade has no Bounty button at all)
+		assert(said({ over = true, duelOk = true, bountyOk = true, voice = true }) == "Mute") -- between matches
+		assert(said({ over = true, duelOk = true, bountyOk = true }) == "")
+		assert(said({ duelOk = true }) == "Duel") -- (an account that may not trade has no Bounty button at all)
 	end)
 	return output
 end

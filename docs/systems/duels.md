@@ -9,7 +9,7 @@ One against one, or two against two, on a small map of their own beside the runn
 leaving and going back work, and so do the screens inside a duel (score and clock between rounds, the pencil strip while flying, how a round
 went, the end card), looked at on a PC's and an iPhone 13's screen. Start one: Dev menu, Match, "Duel a bot (test)". No new uploads: the
 papers are ones the game has, tinted; a bot's face is drawn by the game. The way in from the menu works too: Duel under Play, 1 v 1 or 2 v 2, asking a friend in your room, looking for somebody in
-the same server, the three buttons after 35 seconds, the bot's card, and who was found. **Not built yet:** the Duel button in a match, the
+the same server, the three buttons after 35 seconds, the bot's card, and who was found. The Duel button in a match took Challenge's place, on the scoreboard and the fold cam. **Not built yet:** the
 glow, two against two's own screens (your partner in blue, watching them), the bot's change of plane, your last ten matches as its start,
 the rank bar on the end card.
 Measured with bots alone, five minutes on all four maps: 26 planes down, 24 by fire, 1 by touching another plane, 1 by the planets.
@@ -24,6 +24,9 @@ Measured with bots alone, five minutes on all four maps: 26 planes down, 24 by f
 - Paper by the minute, more for the winner; the same two people pay each other three times a day at most. Its takedowns count for nothing in the match.
 - **The bot never gets more health, speed or damage.** It flies between two of the four [bot skills](bots.md), starts at its player's level and
   goes a little up or down every few seconds with who is ahead.
+- **From inside a match:** Duel under a pilot on the scoreboard, or in the fold cam. They get a question for 15 seconds; no answer is a no; after two noes the
+  button is grey for that match. One duel at a time, teammates too, nobody in their first match. A bot says yes and never asks. The match goes on, both see DUEL
+  over the other's name, and after it they are pulled into the duel: when both have put their report card away, or when the card's time is up. Whoever leaves first calls it off.
 - Numbers: `duel` in `config/gameplay.json`.
 
 ## How it works
@@ -38,4 +41,5 @@ and the match's scoring never sees it. A small map gets its own list of clear po
 | `src/client/DuelScreens.luau` | The score and clock between rounds, how a round went, the end card, the strip's words |
 | `src/client/DuelMenu.luau` | The windows over the main menu (choose, invite, look, found, the bot) and a friend's question |
 | `src/server/DuelLobby.luau` | Friends together, looking for somebody in this server, the yes of both, the bot |
+| `src/server/RoundRuntime.luau` | The Duel button in a match (`askDuel`, `answerDuel`, `startDuels`); tested in `tests/unit/RoundRuntime.spec.luau` |
 | `src/server/DuelService.luau` | The map, the planes, the bot, the Paper, what the screens are told (`DuelView`) |

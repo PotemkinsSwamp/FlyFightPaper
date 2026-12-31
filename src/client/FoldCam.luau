@@ -152,12 +152,12 @@ function FoldCam.start(getPlane)
 		label.Size, label.TextColor3, label.TextXAlignment = UDim2.fromScale(1, 1), WHITE, Enum.TextXAlignment.Center
 		return label
 	end
-	-- Folded by your rival, or the pilot you are in a challenge with (Alan 2026-12-16): the count between you, up top for as
+	-- Folded by your rival (Alan 2026-12-16): the count between you, up top for as
 	-- long as the fold cam shows: "You 1 - 3 Mia" (MatchBoard). Their number slams up to the new count.
 	local RIVAL, TALLY = 820, 0.4 -- the board's width; seconds to the slam
 	local board = MatchBoard.new(gui, "Rival", RIVAL)
 	local rivalBoard, rivalPop = board.frame, board.pop
-	local MINE, THEIRS = Color3.fromRGB(125, 205, 255), { rival = Color3.fromRGB(214, 160, 255), challenge = Color3.fromRGB(140, 235, 160) }
+	local MINE, THEIRS = Color3.fromRGB(125, 205, 255), Color3.fromRGB(214, 160, 255)
 	local you = board.say("You", "You", 0, 46, 75, 150, 76, MINE, Enum.TextXAlignment.Right)
 	local myCount = board.say("Mine", "", 0, 46, 100, 150, 142, MINE)
 	local dash = board.say("Dash", "-", 0, 46, 70, 150, 90)
@@ -563,21 +563,16 @@ function FoldCam.start(getPlane)
 			end
 			ownTag(false)
 			fill(shot.folder, shot.who, shot.weapon)
-			local me, kind = Players.LocalPlayer, nil
-			for _, each in { { "challenge", "ChallengeId", "ChallengeMe", "ChallengeThem" }, { "rival", "RivalId", "RivalMe", "RivalThem" } } do
-				if not kind and me:GetAttribute(each[2]) == shot.folder.Name then
-					kind, shot.rival = each[1], me:GetAttribute(each[4]) or 0
-					myCount.Text = tostring(me:GetAttribute(each[3]) or 0)
-				end
-			end
-			rivalBoard.Visible = kind ~= nil
-			if kind then
-				board.paint(kind, kind:upper())
-				theirCount.TextColor3, rivalName.TextColor3 = THEIRS[kind], THEIRS[kind]
+			local me = Players.LocalPlayer
+			rivalBoard.Visible = me:GetAttribute("RivalId") == shot.folder.Name
+			if rivalBoard.Visible then
+				shot.rival, myCount.Text = me:GetAttribute("RivalThem") or 0, tostring(me:GetAttribute("RivalMe") or 0)
+				board.paint("rival", "RIVAL")
+				theirCount.TextColor3, rivalName.TextColor3 = THEIRS, THEIRS
 				theirCount.Text, theirPop.Scale = tostring(math.max(shot.rival - 1, 0)), 1
 				nameRival(shot.who[1] or "")
 			end
-			-- Getting back at them: a bounty or a challenge, from here (PilotCard).
+			-- Getting back at them: a bounty or a duel after the match, from here (PilotCard).
 			local who = { id = shot.folder.Name, name = shot.who[1], level = shot.who[2], prestige = shot.who[3] }
 			-- (on both sides of Launch and Hangar; not in a first match, which has only Launch)
 			local w, h, words = 168, 44, 34
@@ -587,7 +582,7 @@ function FoldCam.start(getPlane)
 			boxH = NAME_H + rowH
 			box.Size = UDim2.fromOffset(BOX_W, boxH)
 			mine = mine and not Players.LocalPlayer:GetAttribute("NewPilot") and mine or nil
-			for _, each in { { "Bounty", "yellow", left, PilotCard.canBounty, PilotCard.bounty, "BountySet" }, { "Challenge", "green", right, PilotCard.canChallenge, PilotCard.challenge, "ChallengeOk" } } do
+			for _, each in { { "Bounty", "yellow", left, PilotCard.canBounty, PilotCard.bounty, "BountySet" }, { "Duel", "green", right, PilotCard.canDuel, PilotCard.duel, "DuelOk" } } do
 				if mine and each[4](who.id) then
 					local button = PaperUI.button(box, each[1], Assets.mainmenu.strip[each[2]], each[1], each[3], top, w, h, 0, function() each[5](who) end, words)
 					table.insert(made, watched(button))
@@ -596,7 +591,7 @@ function FoldCam.start(getPlane)
 			end
 			-- A crayon reaction for them (Reactions): opens the six, or puts them away.
 			if mine and Reactions.can(who.id) then
-				reactButton = PaperUI.button(box, "React", Assets.mainmenu.strip.blue, "React", right + (PilotCard.canChallenge(who.id) and w + 14 or 0), top, w, h, 0, function()
+				reactButton = PaperUI.button(box, "React", Assets.mainmenu.strip.blue, "React", right + (PilotCard.canDuel(who.id) and w + 14 or 0), top, w, h, 0, function()
 					if Reactions.isOpen(who.id) then Reactions.close() else Reactions.offer(who.id, who.name) end
 				end, words)
 				table.insert(made, watched(reactButton))

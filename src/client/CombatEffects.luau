@@ -210,7 +210,7 @@ function Effects.start(getPlane)
    local mine=event.id==myId
    local raw=mine and "You are MOST WANTED!" or "\1 is MOST WANTED!"
    addSlip({text=raw:gsub("\1",event.name),parts=NameLine.parts(raw,{["\1"]={event.name,event.level,event.prestige}}),paper=FEED_PAPER.death})
-  elseif event.kind=="bountyNo" or event.kind=="challengeNo" then
+  elseif event.kind=="bountyNo" or event.kind=="duelNo" then
    addSlip({text=event.text,paper=FEED_PAPER.death})
   elseif event.kind=="death" or event.kind=="prop" then
    if event.kind=="death" then

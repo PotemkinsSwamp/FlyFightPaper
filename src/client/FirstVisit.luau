@@ -78,7 +78,7 @@ end
 -- you unlocked and haven't put on, whoever you are; else, for a new player, a ready-made plane they aren't flying.
 function FirstVisit.bench()
 	if stay.pretend then return stay.pretend end
-	if stay.used or isNew() or FirstVisit.firstMatch or FirstVisit.after or FirstVisit.finished() < 2 then return nil end -- (the first break is for the shape and its upgrade: BuildLesson; Alan 2026-12-29)
+	if stay.used or isNew() or FirstVisit.firstMatch or FirstVisit.after or FirstVisit.finished() < 2 or Root:GetAttribute("Duel") then return nil end -- (the first break is for the shape and its upgrade: BuildLesson; Alan 2026-12-29)
 	local prize = Unlock.prize()
 	if prize then
 		local id = prize.item.part.id

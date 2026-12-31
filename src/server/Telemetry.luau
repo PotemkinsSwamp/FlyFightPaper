@@ -146,7 +146,7 @@ local VIEWS = { ["report card"] = true, ["fold cam"] = true, standings = true,
 local LOOK_STEPS = { seen = true, ["find in hangar"] = true, ["buy now"] = true, bought = true }
 local FOLD = { ["fold weapon"] = { seen = true, tapped = true, bought = true }, ["fold skin"] = LOOK_STEPS, ["fold trail"] = LOOK_STEPS }
 -- What pilots do to each other (PilotCard, Scoreboard, Reactions): shown or pressed.
-local MEET = { ["pilot card"] = { seen = true }, bounty = { seen = true }, challenge = { tapped = true }, reaction = { seen = true }, crowd = { seen = true } }
+local MEET = { ["pilot card"] = { seen = true }, bounty = { seen = true }, duel = { tapped = true }, reaction = { seen = true }, crowd = { seen = true } }
 -- The desk's Invite friends button (shown with the desk, pressed, then its paper's "How it works" and Invite), the
 -- hangar's treasure chest, toy mechanic and shop stall (DeskHangar).
 local DESK = { ["desk rewards"] = { seen = true, tapped = true }, ["desk invite"] = { seen = true, tapped = true, how = true, invited = true }, mechanic = { tapped = true },

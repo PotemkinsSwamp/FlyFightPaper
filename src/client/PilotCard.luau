@@ -1,5 +1,5 @@
 -- A pilot's card (Alan 2026-12-16, docs/plan/PLAYER-INTERACTION-PLAN.md piece 3): tap a name on the report card for their
--- mini profile (rank, level, this match). Also here: what the scoreboard's and the fold cam's Bounty and Challenge buttons
+-- mini profile (rank, level, this match). Also here: what the scoreboard's and the fold cam's Bounty and Duel buttons
 -- do, the bounty's own sheet included. The buy note's paper (PartBuyNote): a cream sheet, the name on a pinned blue strip,
 -- each line on a pinned notebook slip, the buttons on paper strips.
 -- who = { id, name, level, prestige, kills, assists }: id is the plane's name in workspace.Planes.
@@ -79,14 +79,14 @@ function PilotCard.canBounty(id)
 	return plane ~= nil and not plane:GetAttribute("Bounty") and player:GetAttribute("BountyOk") == true and not player:GetAttribute("BountySet")
 		and (player:GetAttribute("Paper") or 0) >= Economy.bounty.min
 end
--- (ChallengeOk: the server says you may invite somebody now: in a running round, with no challenge of your own.)
-function PilotCard.saidNo(id) return (player:GetAttribute("ChallengeNo") or ""):find("," .. id .. ",", 1, true) ~= nil end -- (twice, this round)
-function PilotCard.canChallenge(id) return rivalTo(id) ~= nil and not PilotCard.saidNo(id) and player:GetAttribute("ChallengeOk") == true and player:GetAttribute("ChallengeId") == nil end
+-- (DuelOk: the server says you may ask somebody now: in a running round, with no duel of your own waiting.)
+function PilotCard.saidNo(id) return (player:GetAttribute("DuelNo") or ""):find("," .. id .. ",", 1, true) ~= nil end -- (twice, this round)
+function PilotCard.canDuel(id) return rivalTo(id) ~= nil and not PilotCard.saidNo(id) and player:GetAttribute("DuelOk") == true end
 
-function PilotCard.challenge(who)
+function PilotCard.duel(who)
 	PilotCard.close()
-	Report.offer("challenge", "tapped")
-	Root.RoundAction:FireServer("challenge", who.id)
+	Report.offer("duel", "tapped")
+	Root.RoundAction:FireServer("duelAsk", who.id)
 end
 
 -- Put a bounty on them: steps of 100 with - and +, never typed (Alan: nobody puts down a pile by accident).

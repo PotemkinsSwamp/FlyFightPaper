@@ -107,12 +107,12 @@ function HUD.start(getPlane, action)
 	end
 	-- Planes that matter more get an outline of their own and a word above the name (Alan 2026-12-16,
 	-- docs/plan/PLAYER-INTERACTION-PLAN.md): the first that fits. Everyone sees WANTED and
-	-- BOUNTY; CHALLENGE and RIVAL only the one who has them.
+	-- BOUNTY; DUEL and RIVAL only the one who has them.
 	local MARK = require(script.Parent.MatchBoard).COLOURS
 	local MARKS = {
 		{ word = "WANTED", color = MARK.wanted, pulse = true, fits = function(other) return other:GetAttribute("Wanted") == true end },
 		{ word = "BOUNTY", color = MARK.bounty, fits = function(other) return (other:GetAttribute("Bounty") or 0) > 0 end },
-		{ word = "CHALLENGE", color = MARK.challenge, fits = function(other) return Players.LocalPlayer:GetAttribute("ChallengeId") == other.Name end },
+		{ word = "DUEL", color = MARK.duel, fits = function(other) return Players.LocalPlayer:GetAttribute("DuelWith") == other.Name end },
 		{ word = "RIVAL", color = MARK.rival, fits = function(other) return Players.LocalPlayer:GetAttribute("RivalId") == other.Name end },
 	}
 	local function markOf(other)

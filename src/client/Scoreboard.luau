@@ -1,7 +1,7 @@
 -- The match scoreboard (Alan's pick 2026-12-16: .planning/scoreboard/c.png, docs/decisions/2026-12-16-scoreboard-of-its-own.md):
 -- one cream board, every pilot on a torn strip of their own in two columns of six; a team round has a team per column. Tab,
 -- the match strip or "Tap for standings" opens it (Root's StandingsOpen). While it is open the mouse is free and the
--- triggers are off (FlightController, CombatController), the plane flies on and can be hit. Click a pilot: Challenge, Bounty
+-- triggers are off (FlightController, CombatController), the plane flies on and can be hit. Click a pilot: Duel, Bounty
 -- and Mute open under their strip, and the strips close up to make room. Between matches it opens too, with the last match's
 -- numbers and only Mute and Mute all (Alan 2026-12-16: everyone hears everyone then, and the report card has no buttons).
 -- ScoreRows says who stands where and what each button may do. Every paper is one the game already had, recoloured and
@@ -34,7 +34,7 @@ local PHONE = { board = { 48, 10, 1824, 1064 }, x = { 84, 972 }, w = 864, top = 
 	head = 192, headSize = 52, badge = { 128, 74 }, name = { 178, 82 }, folds = 560, crashes = 672, points = 836, number = 72,
 	tag = { 170, 54, 44 }, beside = 6, plate = { 380, 62, 54 }, muteAll = { 1444, 32, 262, 110, 76 }, close = { 1732, 34, 104 }, foot = { 84, 160, 272, 62, 46 } } -- (nothing to press at the top left: Roblox's own buttons lie there, and Mute all was under them, 2026-12-20)
 local TEAMS = { { "Red team", "red", "team:1" }, { "Blue team", "blue", "team:2" } }
-local LOOK = { challenge = "green", bounty = "yellow", mute = "red" }
+local LOOK = { duel = "green", bounty = "yellow", mute = "red" }
 local dress = require(script.Parent.TornPaper).dress -- (every paper one the game already had, recoloured)
 local function frame(parent, name, x, y, w, h, class)
 	local box = Instance.new(class or "Frame")
@@ -79,7 +79,7 @@ function Scoreboard.start()
 		local bounty = plane and plane:GetAttribute("Bounty") or 0
 		if plane and plane:GetAttribute("Wanted") == true then return "tagRed", "WANTED" end
 		if bounty > 0 then return "tagGold", "BOUNTY " .. PaperUI.commas(bounty) end
-		if player:GetAttribute("ChallengeId") == id then return "tagGreen", "CHALLENGE" end
+		if player:GetAttribute("DuelWith") == id then return "tagGreen", "DUEL" end
 		if player:GetAttribute("RivalId") == id then return "tagPurple", "RIVAL" end
 		if muted(id) then return "tagGrey", "MUTED" end
 		return nil
@@ -162,11 +162,11 @@ function Scoreboard.start()
 		dress(ui.under, "cream")
 		ui.nothing = say(ui.under, "Nothing", "On your team", 0, 0, M.under[1], M.under[2], M.name[2])
 		ui.buttons = {}
-		for _, kind in { "challenge", "bounty", "mute" } do
+		for _, kind in { "duel", "bounty", "mute" } do
 			ui.buttons[kind] = button(ui.under, kind, LOOK[kind], "", 0, (M.under[2] - M.button[2]) / 2, M.button[1], M.button[2], function()
 				local who = ui.who
 				if not who or ui.off[kind] then return end
-				if kind == "challenge" then PilotCard.challenge(who)
+				if kind == "duel" then PilotCard.duel(who)
 				elseif kind == "bounty" then PilotCard.bounty(who)
 				else Root.RoundAction:FireServer("mute", { id = who.id, on = not muted(who.id) }) end
 			end, M.button[2] * 0.6)
@@ -204,8 +204,8 @@ function Scoreboard.start()
 		local actions = ScoreRows.actions({
 			over = over, teammate = teamRound and mine ~= nil and mine.teamId == p.teamId, voice = player:GetAttribute("VoiceOn") == true,
 			muted = muted(p.actorId), mutedAll = player:GetAttribute("MutedAll") == true,
-			challengeOk = player:GetAttribute("ChallengeOk") == true and player:GetAttribute("ChallengeId") == nil,
-			challengedBy = player:GetAttribute("ChallengeId") == p.actorId, asked = player:GetAttribute("ChallengeAsked") == p.actorId, saidNo = PilotCard.saidNo(p.actorId),
+			duelOk = player:GetAttribute("DuelOk") == true,
+			duelWith = player:GetAttribute("DuelWith") == p.actorId, asked = player:GetAttribute("DuelAsked") == p.actorId, saidNo = PilotCard.saidNo(p.actorId),
 			bountyOk = player:GetAttribute("BountyOk") == true, bountySet = player:GetAttribute("BountySet") == true,
 			theirBounty = plane ~= nil and plane:GetAttribute("Bounty") ~= nil,
 			paper = player:GetAttribute("Paper") or 0, least = Economy.bounty.min,
@@ -290,7 +290,7 @@ function Scoreboard.start()
 		update()
 	end)
 	for _, name in { "StandingsOpen", "OverlayOpen", "TutorialOpen", "Cutscene" } do Root:GetAttributeChangedSignal(name):Connect(update) end
-	for _, name in { "VoiceOn", "MutedAll", "Muted", "ChallengeOk", "ChallengeId", "ChallengeAsked", "ChallengeNo", "BountySet", "BountyOk", "Paper", "RivalId" } do
+	for _, name in { "VoiceOn", "MutedAll", "Muted", "DuelOk", "DuelWith", "DuelAsked", "DuelNo", "BountySet", "BountyOk", "Paper", "RivalId" } do
 		player:GetAttributeChangedSignal(name):Connect(function() render() end)
 	end
 end
