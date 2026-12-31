@@ -9,5 +9,6 @@
 - A **Codes** button sits beside Boosts on the main menu and opens the Shop on its Codes page: "some people might not find the codes in the shop".
 - Codes come out now, not with the January 7 update.
 - All four creators' codes are made; only the first creator's is on. The others are switched on in the live settings when Alan says so.
+- Right after the code works, the chest comes up to be opened. Closing it says it waits in Chests; then the boost is offered the same way, and a kept one says where Boosts is.
 
 How it works: [creator codes](../systems/economy-and-shop.md#creator-codes).

@@ -53,11 +53,13 @@ local function blocker(cover) -- takes every tap, so nothing behind can be press
 	local button = Instance.new("TextButton")
 	button.Name, button.Text, button.BackgroundTransparency, button.AutoButtonColor = "Blocker", "", 1, false
 	button.Size, button.ZIndex, button.Parent = UDim2.fromScale(1, 1), 0, cover
+	return button
 end
 local function title(paper, text, x1)
 	P.strip(paper, "Title", "tan", 54, 36, x1, 118, -1)
 	P.say(paper.Title, "Words", text, 20, 0, x1 - 74, 82, 50, true)
 end
+Boosts.blocker, Boosts.title = blocker, title -- (CodeGift's notes are this one's twins)
 -- One boost's card, 244 x 206: its clock, what it is, how long it lasts, how many you have.
 local function boostCard(parent, boost, i, x, y, tall)
 	local kind = KINDS[boost.resource]
@@ -198,7 +200,7 @@ end
 local asking -- closes the note that is up
 function Boosts.asking() return asking ~= nil end
 function Boosts.dismiss() if asking then asking("kept") end end -- (the match begins: it would cover the desk)
--- list: Boosts.list's, only the new ones. api = { use(key, or a list of keys) }
+-- list: Boosts.list's, only the new ones. api = { use(key, or a list of keys), kept() or nil: they pressed Keep or X }
 function Boosts.ask(playerGui, list, api)
 	if asking or #list == 0 then return end
 	local cover, sheet = PaperUI.screen(playerGui, "BoostNote", {})
@@ -214,7 +216,10 @@ function Boosts.ask(playerGui, list, api)
 		cover.Parent:Destroy()
 	end
 	asking = close
-	local function keep() close("kept") end
+	local function keep()
+		close("kept")
+		if api.kept then api.kept() end
+	end
 	local paper = P.note(sheet, 366, 212, 1306, 729, keep)
 	title(paper, total == 1 and "You got a boost!" or "You got " .. total .. " boosts!", 640)
 	local x = (940 - shown * 244 - (shown - 1) * 21) / 2

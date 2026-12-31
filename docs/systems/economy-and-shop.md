@@ -595,10 +595,11 @@ rather than silent loss [P9]. Final commerce remains disabled until approved IDs
 and applicable permissions are verified. Mock UI is unambiguously development-only.
 
 ## Creator codes
-Built 2026-12-30, not published. The Shop's **Codes** page, also opened by the Codes button beside Boosts on the main menu. A code gives 600 Paper, a Sticker chest and a 15-minute 2x XP boost (`config/economy.json`, `code_gift`).
+In FFP Test since version 314 (2026-12-30), not in the public game. The Shop's **Codes** page, also opened by the Codes button beside Boosts on the main menu. A code gives 600 Paper, a Sticker chest and a 15-minute 2x XP boost (`config/economy.json`, `code_gift`).
 - **One code per player, ever** ([why](../decisions/2026-12-30-one-creator-code-per-player.md)); kept in the save (`extensions.code`), so a save an older server reads stays whole.
+- **Right after a code works** (Alan, 2026-12-30; built, not published): "You got a Sticker chest!", Open now or Keep. Open plays the usual opening; Keep or the X shows for 5 seconds that it waits in Chests on the main menu. Then the boost asks "Use now" or "Keep", and a kept one shows where Boosts is.
 - **The list is in the live settings,** Creator Hub > Configs, key `codes`, for the public game and FFP Test each: `{ "THECODE": true }`. `false` = made, but not on. A change needs no publish. Never in this repo: a code names its creator.
-- **Three weeks from the first use** by a real player, each code its own (data store `CreatorCodes`). Tries by Alan, testers and creators don't start it. Not used in Studio, so this part is checked by tests only until it runs live.
+- **Three weeks from the first use** by a real player, each code its own (data store `CreatorCodes`). Tries by Alan, testers and creators don't start it. Not used in Studio, and Alan's own tries don't start it, so this part is checked by tests only.
 - Capitals, spaces and dashes don't matter; the box shows capitals. The server decides; 5 tries a minute.
 - Counted: event `CodeUsed`, with the code and whether the player was new.
 - In Studio the code TEST always works.
@@ -617,6 +618,7 @@ Roblox can let a player try a pass for one visit (a switch per pass in the Creat
 | `src/shared/FlightPay.luau` | Small pay for simple flying: air time, damage, Lift refills, landings, bolts, going down; limits and the fade |
 | `src/shared/PartUpgrades.luau` | Part upgrades: conditions, what each upgrade adds, how one is paid (Paper, token, Robux), tokens, what is refused, Unfold's price, parts bought before. Test: `tests/unit/PartUpgrades.spec.luau` |
 | `tools/pacing.py` | The pacing test (backlog D9): Paper and XP a day for a sparing, average and keen player, when each weapon, all parts and a skin come within reach; `--match`, `--boxes`, `--treasure`, `--gift`, `--missions`, `--weekly`, `--xp` and `--parts` try other numbers; it also prints the longest wait for something new |
+| `src/client/CodeGift.luau` | After a code: the chest offered at once, and where a kept chest or boost waits |
 | `src/server/Codes.luau` | Creator codes: the list, the three weeks, the tries. Tests: `tests/unit/HangarService.spec.luau`, `tests/unit/FriendsSave.spec.luau` |
 | `src/shared/CommerceRules.luau` | Shop products and 2x passes |
 | `src/shared/RobuxPrices.luau` | The Robux price Roblox gives this player (Plus, countries, price tests), read once at join; every screen's Robux number goes through it, the approved price until then or while off sale. Also the one shop switch (`selling`, `buyAction`; [shop live plan](../plan/SHOP-LIVE-PLAN.md)) |

@@ -17,6 +17,7 @@ local Prices=require(game.ReplicatedStorage.FlyFightPaper.Shared.RobuxPrices) --
 local MissionsScreen=require(script.Parent.MissionsScreen)
 local TreasureMap=require(script.Parent.TreasureMap)
 local Boosts=require(script.Parent.BoostsScreen)
+local CodeGift=require(script.Parent.CodeGift)
 local FeedbackScreen=require(script.Parent.FeedbackScreen)
 local DailyGiftScreen=require(script.Parent.DailyGiftScreen)
 local Clock=require(Root.Shared.DevClock)
@@ -327,19 +328,26 @@ render=function()
   -- A friend's gift: the plane brings it when the main menu shows (after the backpack).
   if current and key=="home" and not Tutorial.arriving and not Unlock.playing() and not InviteWelcome.showing() then GiftMoment.offer() end
   -- Rewards kept for the player (missions nobody claimed), then chests still waiting in the Hangar (Alan 2026-12-04).
-  if current and key=="home" and not Tutorial.arriving and not Unlock.playing() and not InviteWelcome.showing() and not GiftMoment.playing() and not ChestOpening.busy() and not Boosts.asking() and not next(fresh) then RewardNotice.offer(state.profile) end -- (one pop-up at a time: a note waits for the chest prize to be put away)
+  if current and key=="home" and not Tutorial.arriving and not Unlock.playing() and not InviteWelcome.showing() and not GiftMoment.playing() and not ChestOpening.busy() and not Boosts.asking() and not CodeGift.busy() and not next(fresh) then RewardNotice.offer(state.profile) end -- (one pop-up at a time: a note waits for the chest prize to be put away)
  end
  -- A boost that just came in (a gift, a prize, a buy) asks "Use now" or "Keep" (Alan 2026-12-19), over the menu it came in
  -- at, once the prize's own show is over. Not over the Menu's clipboard in a match: it waits for the next menu.
  local function offerBoosts()
   local key=state.shows
-  if not key or key=="pause" or key=="queued" or Tutorial.arriving or Boosts.asking() or Unlock.playing() or InviteWelcome.showing() or GiftMoment.playing()
+  if not key or key=="pause" or key=="queued" or Tutorial.arriving or CodeGift.busy() or Boosts.asking() or Unlock.playing() or InviteWelcome.showing() or GiftMoment.playing()
    or ChestOpening.busy() or BetaWelcome.showing() or BeginnerMatch.showing() or mapScreen.busy() or giftScreen.busy() or RewardNotice.showing() then return end
   local new,kept={},state.profile and state.profile.keptBoosts or {}
   for boost,n in fresh do new[boost]=math.min(n,kept[boost] or 0);if new[boost]==0 then new[boost]=nil end end -- (used meanwhile)
   table.clear(fresh)
-  if key~="boosts" then Boosts.ask(gui.Parent,Boosts.list(new),{use=useBoost}) end -- (the Boosts page shows them itself)
+  if key~="boosts" then Boosts.ask(gui.Parent,Boosts.list(new),{use=useBoost,kept=state.codeBoost and function() CodeGift.tellBoost(gui.Parent) end or nil});state.codeBoost=nil end -- (the Boosts page shows them itself)
  end
+ -- A creator's code worked (HangarService useCode): its chest right away, then its boost.
+ player:GetAttributeChangedSignal("CodeReply"):Connect(function()
+  if not (player:GetAttribute("CodeReply") or ""):find("Code used!",1,true) then return end
+  state.codeBoost=true
+  CodeGift.play(gui.Parent,{profile=function() return state.profile end,
+   open=function(id) action:FireServer("openChest",{chest=id,opened=state.profile.chests.opened,source="earned"}) end})
+ end)
  local function newBoosts(profile,before)
   local total=0
   for boost,n in profile.keptBoosts or {} do
@@ -651,7 +659,7 @@ render=function()
    if state.boarding~=since then return end
   end
   state.boarding,state.straight=nil,nil
-  if player:GetAttribute("InMatch") then Tutorial.arriving=false;Boosts.dismiss() end
+  if player:GetAttribute("InMatch") then Tutorial.arriving=false;Boosts.dismiss();CodeGift.dismiss() end
   state.screen="home";state.fromDesk,state.under=false,nil;table.clear(trail);state.overlay=false;Overlay.clear();render()
  end)
  -- A first visit (Alan 2026-12-23, docs/decisions/2026-12-23-the-first-sixty-seconds.md): no menu, no pages, straight to

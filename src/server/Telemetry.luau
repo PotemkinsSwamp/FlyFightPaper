@@ -151,6 +151,7 @@ local MEET = { ["pilot card"] = { seen = true }, bounty = { seen = true }, chall
 -- hangar's treasure chest, toy mechanic and shop stall (DeskHangar).
 local DESK = { ["desk rewards"] = { seen = true, tapped = true }, ["desk invite"] = { seen = true, tapped = true, how = true, invited = true }, mechanic = { tapped = true },
 	["unlock card"] = { seen = true, tapped = true }, ["bench gun"] = { seen = true, tapped = true }, ["bench plane"] = { seen = true, tapped = true }, -- (the first match's unlock, and what stands on the workbench)
+	["code chest"] = { seen = true, tapped = true, no = true }, -- (a creator's code: its chest opened at once, or kept)
 	["first gift"] = { seen = true, tapped = true }, -- (the first match's chest: carried in, opened)
 	["crash course"] = { seen = true, tapped = true, no = true }, -- (its offer: shown, Play, Keep fighting)
 	["start question"] = { seen = true, play = true, lesson = true }, -- (the first desk: the Crash Course now, or play)

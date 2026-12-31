@@ -181,7 +181,8 @@ function Service:useCode(player,text,profile)
  if not code then reply(why);return end
  if not self.profiles:enqueue(player,{kind="codeGift",code=code},nil,function(ok,result)
   if ok and result.given then
-   reply("Code used! Your gifts are here.")
+   reply("Code used! Your gifts are here.") -- (the client offers the chest at these words: MenuController)
+   if self.onAnswer then self.onAnswer(player) end
    local matches=profile.statistics.matches
    if not crew then Telemetry.event(player,"CodeUsed",1,"Code - "..code,"Player - "..(matches==0 and "new" or matches<=3 and "1 to 3 matches" or "4 matches or more")) end
   else reply(ok and "You've already gotten your creator code gift." or "That didn't work. Try again soon.") end

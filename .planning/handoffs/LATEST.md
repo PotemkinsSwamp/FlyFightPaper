@@ -20,8 +20,8 @@ Previous (marketing): [TikTok and Moments read, creators picked](handoff-2026-12
 
 [First Fold trails saved](handoff-2026-12-09-1629-trails-lane-first-fold-saved.md). Cloud version 1623 includes Dragon gold and ash, unpublished. Next check ordinary equipment with two players.
 
-★ START HERE (beta): creator codes are built and FFP Test 307's blank Shop is mended, both in the Studio, not saved. Next: save and publish on Alan's go, then try the code there. [handoff-2026-12-30-2204-beta-lane-creator-codes-built.md](handoff-2026-12-30-2204-beta-lane-creator-codes-built.md)
-Previous (beta): [the ending plane and the chest](handoff-2026-12-30-2118-beta-lane-ending-plane-and-chest-mended.md)
+★ START HERE (beta): codes work in FFP Test 314; since then a code offers its chest and boost at once, not published. Next: publish FFP Test on Alan's go, then the public game. [handoff-2026-12-30-2215-beta-lane-code-opens-its-chest.md](handoff-2026-12-30-2215-beta-lane-code-opens-its-chest.md)
+Previous (beta): [creator codes built](handoff-2026-12-30-2204-beta-lane-creator-codes-built.md)
 
 
 
