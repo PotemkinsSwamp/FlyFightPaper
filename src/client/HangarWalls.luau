@@ -1721,7 +1721,7 @@ function HangarWalls.new(playerGui, api)
 						if not on then room.benchGlow.Enabled = false end -- (the pointer never says it left)
 					end
 					if room.words then
-						local hurt = (model:GetAttribute("Health") or full) < (model:GetAttribute("MaxHealth") or full) - 0.5
+						local hurt = (model:GetAttribute("Health") or full) < full - 0.5
 						-- (a first visit's desk: a tap anywhere flies, his sign too)
 						local line = say(Root:GetAttribute("FirstDesk") and mine and "Good luck,\npilot!" or hurt and HURT or LINES[math.floor(os.clock() / WORDS_EVERY) % #LINES + 1])
 						if UserInputService.PreferredInput == Enum.PreferredInput.Gamepad then line = line:gsub("Click me", "Press Y") end -- (a controller can't tap him: DeskHangar)

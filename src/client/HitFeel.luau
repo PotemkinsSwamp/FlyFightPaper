@@ -70,7 +70,7 @@ end
 
 -- Your shot of `weapon` took `damage` off `plane`.
 function Feel.hit(plane, weapon, damage)
-	local much = math.clamp((damage or 0) / math.max(1, plane and plane:GetAttribute("MaxHealth") or 100) / BIG, 0, 1)
+	local much = math.clamp((damage or 0) / math.max(1, plane and plane:GetAttribute("OriginalHealth") or 100) / BIG, 0, 1)
 	local paper = paperOf(plane)
 	play(paper, "land", QUIET + (1 - QUIET) * much, (PITCH[Class[weapon]] or 1) * (1.06 - 0.16 * much))
 	if plane and ripped[plane] and os.clock() - ripped[plane] < TOGETHER then -- the piece came off first (health can arrive before the hit's word)

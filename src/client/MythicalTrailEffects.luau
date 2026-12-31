@@ -481,7 +481,7 @@ end
    o.DoubleSided=true o.Color=white o.Material=Enum.Material.Neon o.Transparency=.04
    o.TextureContent=Content.fromUri("rbxasset://textures/particles/smoke_main.dds")
   end)
-  if closed or not folder.Parent then for _,d in {o or false,specks or false,mesh or false,dots or false} do if d then d:Destroy() end end return end
+  if closed then for _,d in {o or false,specks or false,mesh or false,dots or false} do if d then d:Destroy() end end return end
   if not ok then warn("Shard Dust using picture cards: "..tostring(err)) for _,d in {mesh or false,dots or false,specks or false} do if d then d:Destroy() end end puffs() return end
   o.CFrame=anchor.CFrame o.Parent=folder
   specks.CFrame=anchor.CFrame specks.Parent=folder
@@ -709,6 +709,7 @@ local function spirit(folder,anchor,preview,wisp,looks,soul)
  local N,M,LENGTH=60,9,38
  local layers={}
  local meshes={}
+ local closed=false
 local function volume(name,opacity)
  local mesh=assert(assets:CreateEditableMesh(),"No editable mesh memory for "..name)
  table.insert(meshes,mesh)
@@ -737,9 +738,9 @@ local function volume(name,opacity)
  end
  mesh=compact(mesh) -- built: from here its points only move
  meshes[#meshes]=mesh
- if not folder.Parent then mesh:Destroy() error("closed") end
+ if closed then mesh:Destroy() error("closed") end
  local o=assets:CreateMeshPartAsync(Content.fromObject(mesh),{CollisionFidelity=Enum.CollisionFidelity.Box})
- if not folder.Parent then o:Destroy() error("closed") end
+ if closed then o:Destroy() error("closed") end
  o.Name=name o.Anchored=true o.CanCollide=false o.CanTouch=false o.CanQuery=false o.CastShadow=false
  o.DoubleSided=true o.Color=white o.Transparency=1
  assert(looks,"no TrailSpirit looks")[name]:Clone().Parent=o
@@ -747,7 +748,6 @@ local function volume(name,opacity)
  return {mesh=Thrift.sheet(mesh),rows=rows,o=o,opacity=opacity}
 end
 
- local closed=false
  task.spawn(function()
   local ok,result=pcall(function()
    return {volume("Spirit",.91),volume("Curl",.64),

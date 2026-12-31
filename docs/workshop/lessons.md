@@ -2924,3 +2924,9 @@ Back to [HOME](../HOME.md)
 - **After a gap Roblox plays what it missed first too slowly, then too fast, with a speed of 0 all the while.** A place that comes with speed 0 is no word of the plane.
 - **To test a gap in Studio:** `settings().Network.InboundNetworkMinDelayMs = 500` for a second, then 0. Log ours and Roblox's place in the same frame: that is a fair before and after. Put it back to 0; it stays set.
 - **`require` from the MCP gives another copy of a module,** so its tables are empty there: check through the instances.
+
+## Copies and claims (2026-12-30)
+- **A copied piece brings its tags along, and whatever listens to the tag builds on it.** The small map's chalkboard built the whole Top Pilots board (2,800 pieces in one frame). Before copying a town piece, look at its tags.
+- **"Fixed" needs the same measurement again.** The small map's long frame was called fixed after the change, without measuring; it was still 60 to 148 ms.
+- **When one number gets a second meaning, look at every place that reads it.** With the slow heal `MaxHealth` became "what the air can still give back"; `OriginalHealth` is the whole plane. Lesson enemies set only the first and looked shot down.
+- **Clearing `DevLesson` starts Flight School** (every change starts a lesson): set it straight to the next lesson.

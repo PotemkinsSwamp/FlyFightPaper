@@ -58,7 +58,10 @@ function Service.new(profiles,options)
   end)
   task.spawn(function()
    while true do
-    if self.class and not self:isTutorialRoom() and not game.ReplicatedStorage.FlyFightPaper:GetAttribute("DevTutorialRoom") then pcall(function()self.platform:advertise(self.class)end) end
+    -- (paused for a lone player's Crash Course: still on the list, whoever comes in starts its match beside it: Runtime:join)
+    local paused=game.ReplicatedStorage.FlyFightPaper:GetAttribute("DevTutorialRoom")
+    for _,player in game:GetService("Players"):GetPlayers() do if player:GetAttribute("OwnLesson")~=nil then paused=false end end
+    if self.class and not self:isTutorialRoom() and not paused then pcall(function()self.platform:advertise(self.class)end) end
     task.wait(Config.advertise_seconds)
    end
   end)

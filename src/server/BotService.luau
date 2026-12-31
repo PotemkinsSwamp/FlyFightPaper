@@ -98,7 +98,7 @@ function Service:placePal(p)
    at=pal.way[pal.i];pal.i=pal.i<#pal.way and pal.i+1 or pal.again;to=pal.way[pal.i]
   end
   p.body.CFrame=CFrame.lookAt(at,to);p.hasLaunched=true;self.flight:fly(p)
-  local health=pal.mode=="tail" and 12 or 30;p.model:SetAttribute("MaxHealth",health);p.model:SetAttribute("Health",health) -- (a good hit or two; a short burst of the new gun)
+  local health=pal.mode=="tail" and 12 or 30;for _,key in {"OriginalHealth","MaxHealth","Health"} do p.model:SetAttribute(key,health) end -- (a good hit or two; a short burst of the new gun)
   if b then b.heading,b.bank,b.mode=p.body.CFrame.LookVector,0,"patrol" end
   return
  end
@@ -135,7 +135,7 @@ function Service:placePal(p)
  local away=(at-from)*Vector3.new(1,0,1);away=away.Magnitude>1 and away.Unit or heading
  p.body.CFrame=CFrame.lookAt(at,at+away);p.hasLaunched=true;self.flight:fly(p)
  -- Half a normal plane's Health in lessons (Alan 2026-10-19: full Health made them frustrating).
- p.model:SetAttribute("MaxHealth",p.stats.health/2);p.model:SetAttribute("Health",p.stats.health/2)
+ for _,key in {"OriginalHealth","MaxHealth","Health"} do p.model:SetAttribute(key,p.stats.health/2) end
  if b then b.mode,b.palHeading,b.palSide="launch",nil,nil end
 end
 -- The eraser Pal's erasers appear on their own 300 studs ahead of you, toward the Pal, already chasing you, one at a

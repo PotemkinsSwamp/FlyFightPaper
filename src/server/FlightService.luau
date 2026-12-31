@@ -208,7 +208,7 @@ function Service:add(player,options)
   local other=plan and plan.releaseProposal and self.byId[plan.releaseProposal.actorKey]
   -- Studio test modes skip the roster rules: any bot gives up its desk.
   -- (nor does a desk kept for somebody at the menu, which those rules count as free)
-  if not other and (self.mixedBots or next(self.kept or {})) then for _,bot in pairs(self.pilots) do if bot.kind=="bot" then other=bot;break end end end
+  if not other and (self.mixedBots or next(self.kept or {})) then for _,bot in pairs(self.pilots) do if bot.kind=="bot" and not bot.foeOf then other=bot;break end end end -- (never a lesson's own plane)
   if other then self:remove(other,"vacancy");seat=self:seat() end
  end
  if not seat then return nil end

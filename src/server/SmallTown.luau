@@ -51,7 +51,11 @@ function SmallTown.build(name,at,serial,arena,rug,show)
  local bits,bit,held,clock,main={},nil,0,os.clock(),false
  local function whole() if bit then show(bit);bit,held=nil,0 end end
  local function hold(copy)
-  if main then copy.Parent=model;return copy end
+  if main then
+   copy.Parent=model
+   if os.clock()-clock>BITE then task.wait();clock=os.clock() end
+   return copy
+  end
   if not bit then bit=Instance.new("Model");bit.Name=map.name.." piece";bit.ModelStreamingMode=Enum.ModelStreamingMode.PersistentPerPlayer;table.insert(bits,bit) end
   copy.Parent=bit;held+=1
   if held>=BIT then whole() end
@@ -198,21 +202,6 @@ function SmallTown.build(name,at,serial,arena,rug,show)
  for _,thing in decor:GetChildren() do
   if (thing.Name:find("^PencilCup") or thing.Name:find("^Backpack")) and math.abs(spot(thing).X-base.X)<200 and spot(thing).Z>0 then table.insert(kit,thing) end
  end
- local desks={}
- whole();main=true;show(model) -- (in the world from here on, filled a little a frame: put in whole, it was a 70 ms frame. Its Slot, set last by FlightService, says it is all there)
- for i,d in map.desks do
-  local side,z,out=d[1],d[2],DESK_OUT+(d[3] or 0)
-  local spot=turn*Vector3.new(side<0 and x0-out or x1+out,0,z)
-  local frame=CFrame.new(spot)*CFrame.Angles(0,side<0 and 0 or math.pi,0)
-  local id=(side<0 and "South" or "North")..(serial*10+i) -- (no two desks anywhere share a name)
-  for _,piece in kit do
-   if piece:IsA("Model") then carry(piece,turn:Inverse()*frame*base:Inverse());continue end
-   local copy=put(piece,frame*base:ToObjectSpace(piece.CFrame))
-   copy.Name=piece.Name:gsub("South3",id)
-   if piece==source then copy:SetAttribute("TallyMarks",nil);table.insert(desks,copy) end
-  end
- end
-
  local fans={}
  local function blow(fan,x,z)
   local size=Vector3.new(table.unpack(fan.halfsize))*2;local tall=math.min(size.Y,high-20)
@@ -225,6 +214,22 @@ function SmallTown.build(name,at,serial,arena,rug,show)
   if x>x0 and x<x1 and z>z0 and z<z1 then blow(fan,x,z) end
  end
  for _,f in map.fans or {} do blow(Gameplay.world.fans[1],f[1],f[2]) end
+ local desks={}
+ whole();main=true;show(model) -- (in the world from here on, filled a little a frame. The fans are on it already: FanWind reads them as it arrives. Its Slot, set last by FlightService, says it is all there)
+ for i,d in map.desks do
+  local side,z,out=d[1],d[2],DESK_OUT+(d[3] or 0)
+  local spot=turn*Vector3.new(side<0 and x0-out or x1+out,0,z)
+  local frame=CFrame.new(spot)*CFrame.Angles(0,side<0 and 0 or math.pi,0)
+  local id=(side<0 and "South" or "North")..(serial*10+i) -- (no two desks anywhere share a name)
+  for _,piece in kit do
+   if piece:IsA("Model") then carry(piece,turn:Inverse()*frame*base:Inverse());continue end
+   local copy=piece:Clone();copy.CFrame=frame*base:ToObjectSpace(piece.CFrame)
+   copy.Name=piece.Name:gsub("South3",id)
+   if piece==source then copy:SetAttribute("TallyMarks",nil);table.insert(desks,copy) end
+   hold(copy)
+  end
+ end
+
  local count=#model:GetDescendants()
  for _,b in bits do count+=#b:GetDescendants() end
  model:SetAttribute("Pieces",count);model:SetAttribute("Turn",turn);model:SetAttribute("Map",name);model:SetAttribute("Bit",map.name.." piece");model:SetAttribute("Bits",#bits);model:SetAttribute("Middle",at+Vector3.new(0,high/2,0));model:SetAttribute("Room",Vector3.new(deep,high,wide))

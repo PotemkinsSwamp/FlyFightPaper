@@ -713,7 +713,7 @@ local function dyeSection(service,s,section)
 	if not s.dyeMeshes then mesh:Destroy(); return end
 	s.dyeMeshes[section+1] = mesh
 	local part = service:CreateMeshPartAsync(Content.fromObject(mesh),{CollisionFidelity=Enum.CollisionFidelity.Box})
-	if not s.anchor.Parent then part:Destroy(); return end
+	if s.dead then part:Destroy(); return end
 	s.unitSize = part.MeshSize
 	part.Name,part.Color,part.Material = "DyeLattice",WHITE,Enum.Material.SmoothPlastic
 	part.Anchored,part.CanCollide,part.CanTouch,part.CanQuery,part.CastShadow = true,false,false,false,false
@@ -725,6 +725,7 @@ end
 local function buildDye(s)
 	local service = game:GetService("AssetService")
 	s.dyeImage = dyeWash(service,s.inks)
+	if s.dead then return end
 	s.dyeMeshes = {}
 	local sections = {}
 	for i = 1,DYE_REPEAT do
@@ -751,7 +752,7 @@ end
 
 local function startDye(s)
 	local ok,err = pcall(buildDye,s)
-	if ok or not s.anchor.Parent then return end
+	if ok or s.dead then return end
 	warn("Tie-Dye using a simpler crystal lattice: "..tostring(err))
 	clearDyeMeshes(s)
 	for i = 1,DYE_STEPS do
@@ -988,7 +989,7 @@ local function buildWire(s)
 	mesh = Compact(mesh) -- built: from here its points only move
 	s.wire = mesh
 	local part = service:CreateMeshPartAsync(Content.fromObject(mesh),{CollisionFidelity=Enum.CollisionFidelity.Box})
-	if not s.anchor.Parent then part:Destroy(); mesh:Destroy(); s.wire = nil; return end
+	if s.dead then part:Destroy(); mesh:Destroy(); s.wire = nil; return end
 	part.Name,part.Color,part.Material = "PencilSpirals",graphite,Enum.Material.SmoothPlastic
 	part.Anchored,part.CanCollide,part.CanTouch,part.CanQuery,part.CastShadow = true,false,false,false,false
 	part.Transparency,part.Parent = 0.02,s.anchor -- (not 0: its points fade one by one; one-sided, or each fade counts twice)
@@ -996,7 +997,7 @@ local function buildWire(s)
 end
 local function startWire(s)
 	local ok,err = pcall(buildWire,s)
-	if ok or not s.anchor.Parent then return end
+	if ok or s.dead then return end
 	warn("Doodle Line using loose strokes: "..tostring(err))
 	if s.wire then s.wire:Destroy(); s.wire = nil end
 	local lines,mirror = {},{}
@@ -1303,10 +1304,10 @@ local function buildSurface(s, first, last, foam)
 	end
 	if s.lavaScale then addBillows(s) end
 	mesh = Compact(mesh) -- built: from here its points only move
-	if not s.anchor.Parent then mesh:Destroy(); return end
+	if s.dead then mesh:Destroy(); return end
 	if foam then s.foamMesh = Thrift.sheet(mesh) else s.mesh = Thrift.sheet(mesh) end
 	local part = service:CreateMeshPartAsync(Content.fromObject(mesh), {CollisionFidelity = Enum.CollisionFidelity.Box})
-	if not s.anchor.Parent then part:Destroy(); return end
+	if s.dead then part:Destroy(); return end
 	part.Name = if s.kind == "map" then "Parchment" elseif s.kind == "sea" then "SeaWake" elseif s.kind == "blossom" then "PetalHaze" else "PollenPlume"
 	part.Color = WHITE
 	part.Material = if s.kind == "sea" then Enum.Material.SmoothPlastic else Enum.Material.Neon
@@ -1338,7 +1339,7 @@ local function buildVolume(s)
 	s.slices = {}
 	if s.kind == "sea" then
 		buildSurface(s, 4, 6, true)
-		if s.anchor.Parent then buildSurface(s, 1, 3, false) end
+		if not s.dead then buildSurface(s, 1, 3, false) end
 	else
 		buildSurface(s, 1, if s.route or s.lavaScale then 3 elseif s.palette then #s.palette * 2 else PLANES, false)
 	end
@@ -1578,7 +1579,7 @@ end
 
 local function startVolume(s)
 	local ok, err = pcall(buildVolume, s)
-	if ok or not s.anchor.Parent then return end
+	if ok or s.dead then return end
 	warn("Trail mesh unavailable, using connected strokes: " .. tostring(err))
 	if s.mesh then s.mesh:Destroy(); s.mesh = nil end
 	if s.foam then s.foam:Destroy(); s.foam = nil end
@@ -1705,7 +1706,7 @@ local function buildAir(s)
 	mesh = Compact(mesh) -- built: from here its points only move
 	s.mesh = mesh
 	local part = service:CreateMeshPartAsync(Content.fromObject(mesh),{CollisionFidelity=Enum.CollisionFidelity.Box})
-	if not s.anchor.Parent then part:Destroy(); mesh:Destroy(); s.mesh = nil; return end
+	if s.dead then part:Destroy(); mesh:Destroy(); s.mesh = nil; return end
 	part.Name,part.Color,part.Material = "WindStreams",WHITE,Enum.Material.SmoothPlastic
 	part.Anchored,part.CanCollide,part.CanTouch,part.CanQuery,part.CastShadow = true,false,false,false,false
 	part.Transparency,part.DoubleSided,part.Parent = 0.02,true,s.anchor -- (not 0: its points fade one by one)
@@ -1713,7 +1714,7 @@ local function buildAir(s)
 end
 local function startAir(s)
 	local ok,err = pcall(buildAir,s)
-	if ok or not s.anchor.Parent then return end
+	if ok or s.dead then return end
 	warn("Leaf Flutter's wind using beams: "..tostring(err))
 	if s.mesh then s.mesh:Destroy(); s.mesh = nil end
 	s.air = {}
@@ -1919,6 +1920,7 @@ function Effects.wake(s, folder)
 end
 
 function Effects.destroy(s)
+	s.dead = true -- (what is still being built throws itself away; one only parked, Effects.rest, is finished and comes back)
 	if s.closeSpirit then s.closeSpirit() end
 	if s.rocket then Rocket.destroy(s.rocket) end
 	s.anchor:Destroy()

@@ -307,13 +307,12 @@ function Tutorial.start(getPlane)
  Tutorial.lessons={}
  -- A lesson beside a running match (OwnLesson: the Crash Course in its small map): on this screen the room is a lesson's until it ends.
  do
-  local before=nil
+  local mine=false
   local function own()
-   local mine=player:GetAttribute("OwnLesson")~=nil
-   if mine then
-    if before==nil then before=Root:GetAttribute("TutorialRoom")==true end
+   if player:GetAttribute("OwnLesson")~=nil then
+    mine=true
     if not Root:GetAttribute("TutorialRoom") then Root:SetAttribute("TutorialRoom",true) end
-   elseif before~=nil then local was=before;before=nil;Root:SetAttribute("TutorialRoom",was) end
+   elseif mine then mine=false;Root:SetAttribute("TutorialRoom",Root:GetAttribute("DevTutorialRoom")==true or Root:GetAttribute("RoomClass")=="tutorial") end -- (what the room is now: somebody else's lesson may have ended meanwhile)
   end
   player:GetAttributeChangedSignal("OwnLesson"):Connect(own);Root:GetAttributeChangedSignal("TutorialRoom"):Connect(own);own()
  end
@@ -417,7 +416,7 @@ function Tutorial.start(getPlane)
    for _,list in {course.away,course.over,{course.start}} do for _,at in list do table.insert(points,town:GetAttribute("Turn")*Vector3.new(table.unpack(at))) end end
    routes=Routes.new({room=workspace.SmallTowns,cast=cast,boundsSize=town:GetAttribute("Room"),points=points})
   elseif not routes and room then
-   local cast=RaycastParams.new();cast.FilterType=Enum.RaycastFilterType.Include;cast.FilterDescendantsInstances={room};cast.RespectCanCollide=true
+   local cast=RaycastParams.new();cast.FilterType=Enum.RaycastFilterType.Include;cast.FilterDescendantsInstances=require(Root.Shared.Rooms).solid();cast.RespectCanCollide=true
    local world=Gameplay.world
    routes=Routes.new({room=room,cast=cast,boundsSize=Vector3.new(world.width_studs,world.height_studs,world.depth_studs)})
   end

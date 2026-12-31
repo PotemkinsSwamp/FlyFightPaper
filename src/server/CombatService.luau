@@ -477,7 +477,7 @@ function Service:death(p,cause)
  local bounty
  if self.onDeath then
   local health=folder and folder.model:GetAttribute("Health")
-  local maximum=folder and folder.model:GetAttribute("MaxHealth")
+  local maximum=folder and folder.stats.health
   local facts={rammed=rammer and true or nil,
    worldCrash=cause=="fan" or cause=="collision" and how.kind=="crash" and how.part~=nil and not how.outOfLift,
    folderHealth=health and maximum and maximum>0 and health/maximum or nil,

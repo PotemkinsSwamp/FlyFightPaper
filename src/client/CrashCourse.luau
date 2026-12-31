@@ -9,7 +9,6 @@ local Input = game:GetService("UserInputService")
 local Root = game:GetService("ReplicatedStorage"):WaitForChild("FlyFightPaper")
 local Gameplay = require(Root.Generated.Gameplay)
 local Catalog = require(Root.Shared.Catalog).new(require(Root.Generated.Catalog), Gameplay)
-local Options = require(script.Parent.Options)
 local Touch = require(script.Parent.TouchControls)
 local Crash = {}
 
@@ -241,7 +240,7 @@ local function swapGun(hangar)
 	end }
 end
 local function partOn(hangar)
-	return { text = said, page = "customize", linger = SEE,
+	return { text = said, page = "customize", linger = SEE, leave = function() if hangar.tour then hangar.tour.close() end end, -- (back into the air)
 		update = follow(hangar, {
 			{ words = "Tap Wings.", at = function() return "Tab_wings" end, done = function(s) return s.slot == "wings" end },
 			{ words = "Tap any other wings.", at = function() return table.unpack(CARDS) end, done = function() return false end },

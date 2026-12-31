@@ -346,7 +346,7 @@ function Tips.start(getPlane)
 		local now, body, camera = os.clock(), plane.PrimaryPart, workspace.CurrentCamera
 		atDesk = state == "DESK"
 		parkedFor = atDesk and parkedFor + dt or 0
-		hurtFor = atDesk and (plane:GetAttribute("Health") or 0) < (plane:GetAttribute("MaxHealth") or 0) and hurtFor + dt or 0
+		hurtFor = atDesk and (plane:GetAttribute("Health") or 0) < (plane:GetAttribute("OriginalHealth") or 0) - 0.5 and hurtFor + dt or 0
 		if not atDesk then table.clear(taps) end
 		while taps[1] and now - taps[1] > LOST.tapWindow do table.remove(taps, 1) end
 		local c = { plane = plane, state = state, flying = state == "FLYING", mode = snapshot.mode, phase = snapshot.phase, foldedAt = foldedAt, recent = recent }
@@ -354,7 +354,7 @@ function Tips.start(getPlane)
 		c.home = home
 		c.lift = (plane:GetAttribute("Lift") or 1) / (plane:GetAttribute("LiftMax") or 90)
 		c.lowLift = c.lift < 0.25
-		c.torn = (plane:GetAttribute("Health") or 0) < (plane:GetAttribute("MaxHealth") or 1) * 0.3 -- (the HUD's red edge)
+		c.torn = (plane:GetAttribute("Health") or 0) < (plane:GetAttribute("OriginalHealth") or 1) * 0.3 -- (the HUD's red edge)
 		if body then
 			local best = math.huge
 			for _, at in FANS do

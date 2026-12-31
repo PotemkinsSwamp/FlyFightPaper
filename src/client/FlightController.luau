@@ -463,7 +463,7 @@ function Controller.start(plane)
 				-- A beginner's room: it costs health and turns the plane away, unless that health is all it had.
 				local cost = not floored and Rules.forgivingRoom() and Rules.wallCost(into, top) or nil
 				local again = now - bouncedAt >= Gameplay.combat.beginner_wall.again_seconds
-				if cost and (not again or cost * (plane:GetAttribute("MaxHealth") or 0) < (plane:GetAttribute("Health") or 0)) then
+				if cost and (not again or cost * (plane:GetAttribute("OriginalHealth") or 0) < (plane:GetAttribute("Health") or 0)) then
 					if again then bouncedAt = now; Root.FlightAction:FireServer("crashed", part, cost) end
 					if not bounce then bounceOff(normal, now) end
 				else

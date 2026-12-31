@@ -151,7 +151,7 @@ function Record:life(p, about, now)
 	if not me then
 		local person = p.player and visitor(p.player)
 		me = { id = p.id, index = #self.order + 1, builds = {}, from = now, repairedAt = p.repairedAt or 0, pickupUntil = p.pickupUntil or 0,
-			row = { who = person and person.who, bot = not person and (p.tier or "bot") or nil, planes = {}, st = {}, quiet = 0, lands = 0, repairs = 0, pickups = 0, bounces = 0, wallAt = {}, healed = 0, again = 0, brake = 0, refills = 0, pay = {} }, bouncedAt = p.bouncedAt or 0, healedAll = p.healedAll or 0, again = p.quickLaunches or 0 }
+			row = { who = person and person.who, bot = not person and (p.tier or "bot") or nil, planes = {}, st = {}, quiet = 0, lands = 0, repairs = 0, pickups = 0, bounces = 0, wallAt = {}, healed = 0, again = 0, brake = 0, refills = 0, pay = {} }, bouncedAt = p.bouncedAt or 0, healedAll = p.healedAll or 0, healed = 0, again = p.quickLaunches or 0 }
 		for key, value in about or {} do me.row[key] = value end
 		me.player = person and p.player
 		table.insert(self.order, me)
@@ -253,7 +253,9 @@ function Record:tick(p, dt, now, eraser)
 	if (p.pickupUntil or 0) > me.pickupUntil then me.pickupUntil = p.pickupUntil; row.pickups += 1 end
 	if (p.quickLaunches or 0) > me.again then row.again += p.quickLaunches - me.again; me.again = p.quickLaunches end
 	if (p.bouncedAt or 0) > me.bouncedAt then me.bouncedAt = p.bouncedAt; row.bounces += 1; if #row.wallAt < 20 then table.insert(row.wallAt, short(now - self.t0)) end end
-	if p.healedAll then row.healed = math.round((p.healedAll - me.healedAll) * 100) / 100 end
+	local healed = p.healedAll or 0
+	if healed > me.healedAll then me.healed += healed - me.healedAll; row.healed = math.round(me.healed * 100) / 100 end
+	me.healedAll = healed -- (a new plane from the menu starts at none)
 	local boosting, braking = false, false
 	if state == "FLYING" then
 		local plane = self:plane(p, me)

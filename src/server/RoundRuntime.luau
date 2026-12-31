@@ -280,7 +280,8 @@ function Runtime.new(flight,combat,bots,profiles,commerce)
    -- The Crash Course's end: its chest, once (ProfileService crashChest). Steps may be skipped, so what is checked is the room, the
    -- last part being flown now, and that the course wasn't started a moment ago.
    local p,profile=flight.pilots[player],self.profiles:view(player)
-   if p and p.lessonIs=="crash3" and os.clock()-p.crashFrom>15 and profile and not profile.lessons.crash then
+   local map=self.maps and self.maps[player]
+   if p and p.lessonIs=="crash3" and map and map.hangar and profile and not profile.lessons.crash then
     if self.matchmaking:isTutorialRoom() then player:SetAttribute("CoursePrize",true) end -- (opened in the match room they go on to: MatchmakingAdapter)
     self:reward(player.UserId,"crash:"..player.UserId,{kind="crashChest"},nil,function() self:sendProfile(player) end)
     pcall(Telemetry.event,player,"LessonFinished",1,"Lesson - crash")
@@ -301,7 +302,8 @@ function Runtime.new(flight,combat,bots,profiles,commerce)
   elseif action=="lessonDone" and Schema.LESSONS[value] then
    -- A tip that was shown, or a gift's note read: no rewards, so the client's word is enough (the server only checks the name and the room).
    local profile=self.profiles:view(player)
-   if profile and (self:tutorialRoom() or Schema.TIPS[value]) and not profile.lessons[value] then -- Match Tips: any room
+   local p=flight.pilots[player]
+   if profile and (self:tutorialRoom() or Schema.TIPS[value] or p and p.lessonIs==value) and not profile.lessons[value] then -- Match Tips: any room
     self.profiles:enqueue(player,{kind="lessonDone",lesson=value},nil,function(ok) if ok then self:sendProfile(player) end end)
     pcall(Telemetry.event,player,"LessonFinished",1,"Lesson - "..value)
    end
@@ -448,7 +450,7 @@ function Runtime:combatDeath(victim,cause,killer,assists,history,damage,total,fi
  local key=victim.id..":"..tostring(victim.identity and victim.identity.lifeId)
  local first=self.firstHits and self.firstHits[key];if first then self.firstHits[key]=nil end
  local folder=killer and self.flight.byId[killer]
- if first and first[killer] and folder and typeof(folder.player)=="Instance" and self.engine.phase=="ACTIVE" and not victim.practice then
+ if first and first[killer] and folder and typeof(folder.player)=="Instance" and self.engine.phase=="ACTIVE" and not victim.practice and not folder.practice then
   local seconds=os.clock()-first[killer]
   pcall(Telemetry.event,folder.player,"TimeToFold",math.floor(seconds*10)/10,"Mode - "..tostring(self.engine.round.mode),"Seconds "..Telemetry.band(seconds))
  end
@@ -474,7 +476,7 @@ function Runtime:combatDeath(victim,cause,killer,assists,history,damage,total,fi
  end
  if folder and typeof(folder.player)=="Instance" then
   self:countTakedowns(folder)
-  self:firstMinutes(folder.player,5)
+  if not folder.practice then self:firstMinutes(folder.player,5) end
   -- A player's first fold ever pays a Paper gift once (ProfileService firstFoldGift; the stamp is FirstFold's).
   local profile=not folder.practice and not self:tutorialRoom() and self.profiles:view(folder.player)
   if profile and not profile.lessons.firstFold then self:reward(folder.player.UserId,"firstfold:"..folder.player.UserId,{kind="firstFoldGift"}) end
@@ -1641,7 +1643,7 @@ function Runtime:addDrill(player,p,spec,i,center,side)
  local function v(x) return {x.X,x.Y,x.Z} end
  d.drill.path={t0=d.drill.t0,center=v(center),face=v(d.drill.face),side=v(side),speed=spec.speed,span=spec.span,depth=spec.depth,bob=spec.bob,phase=spec.phase,weave=spec.weave}
  publishDrill(d)
- d.model:SetAttribute("Health",spec.health);d.model:SetAttribute("MaxHealth",spec.health);d.model:SetAttribute("DrillOf",player.UserId)
+ for _,key in {"OriginalHealth","MaxHealth","Health"} do d.model:SetAttribute(key,spec.health) end;d.model:SetAttribute("DrillOf",player.UserId)
  d.hasLaunched=true;d.body.CFrame=Course.pose(spec,center,0,p.body.Position,side);self.flight:fly(d)
  return d
 end
@@ -1763,7 +1765,7 @@ function Runtime:course(player,lesson)
  local profile=self.profiles:view(player)
  if not area or not profile then return end
  local was=self.flight.pilots[player]
- local from,built=was and was.crashFrom,was and was.pin and was.loadout
+ local built=was and was.pin and was.loadout
  if was then self:withdraw(player) end
  self.flight:giveBack(player)
  player:SetAttribute("OwnLesson",area.slot)
@@ -1780,7 +1782,8 @@ function Runtime:course(player,lesson)
  local p=self.flight:add(player,{area=area,seat=area.seats[1],practice=true,skin=skin,trail=trail,lookKey=key,loadoutName=hangar and "range" or "training",
   loadout=hangar and profile.rangePresets[slot].loadout or lesson=="crash3" and built or Loadouts.make(self.flight.catalog,"training_crash")})
  if not p then return end
- p.crash,p.crashFrom,p.lessonIs,p.lessonAt=true,lesson~="quick" and lesson~="crash" and from or os.clock(),lesson,os.clock()
+ p.crash,p.lessonIs,p.lessonAt=true,lesson,os.clock()
+ if hangar and self.maps[player] then self.maps[player].hangar=true end -- (the chest asks for it: lessonDone)
  p.gentle,p.noLand,p.keepLift=true,true,hangar or lesson=="crash3"
  p.model:SetAttribute("Gentle",true)
  for _,name in {"DrillDown","PalFolds","EraserHits"} do player:SetAttribute(name,0) end

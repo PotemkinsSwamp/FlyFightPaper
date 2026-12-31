@@ -19,6 +19,7 @@ local HttpService = game:GetService("HttpService")
 local Root = game:GetService("ReplicatedStorage"):WaitForChild("FlyFightPaper")
 local TopPilots = require(Root.Shared.TopPilots)
 local BoardDetail = require(script.Parent.BoardDetail)
+local breathe = require(script.Parent.Breathe) -- (2,800 pieces: built at once it froze the match 60 to 100 ms as a small map went up)
 
 local ChalkLeaderboard = {}
 
@@ -124,6 +125,7 @@ local function writing(boards, font, color, x, y, w, h, align)
 			table.insert(letters, "…")
 		end
 		advance(font, "…")
+		breathe()
 		if turn ~= mine then return 0 end
 		for _, box in boxes do
 			box:ClearAllChildren()
@@ -172,6 +174,7 @@ end
 
 -- A chalk stroke from (x1, y1) to (x2, y2), in units: drawn by hand, so its middle bends a little.
 local function line(boards, x1, y1, x2, y2, color, width, fade)
+	breathe()
 	local length = math.sqrt((x2 - x1) ^ 2 + (y2 - y1) ^ 2)
 	local bend = streaks:NextNumber(-0.025, 0.025) * length
 	local mx, my = (x1 + x2) / 2 - (y2 - y1) / length * bend, (y1 + y2) / 2 + (x2 - x1) / length * bend
@@ -253,6 +256,7 @@ local function build(face)
 
 	-- A photo pinned at the units point (x, y) (its top-left corner), `size` units square, a little crooked.
 	local function photo(x, y, size, seed)
+		breathe()
 		local stud = size * scale
 		local centre = origin + Vector2.new(x + size / 2, y + size / 2) - canvas / 2
 		local tilt = math.rad(((seed * 37) % 9) - 4)
@@ -333,6 +337,7 @@ local function build(face)
 			number = writing(boards, WORD_FONT, column.color, x0 + 152, YOU.y, COLUMN_W - 158, YOU.h, "right"),
 		}
 	end
+	if not face.Parent then return end -- (its small map is gone already: it takes a second to draw)
 	for _, gui in guis do gui.Parent = face end
 	photos.Parent = face
 	BoardDetail.watch(face, guis, SHARP, TEXT * scale)

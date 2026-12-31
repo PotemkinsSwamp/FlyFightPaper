@@ -1,16 +1,20 @@
 -- Navigation nodes are gameplay data, derived from the native room. They do not build geometry. Shared: the bots
 -- fly these routes (server) and the tutorial draws its guide line along them (client).
 local Rules=require(script.Parent.AirMapRules)
+local Rooms=require(script.Parent.Rooms) -- (a slow phone keeps the town out of the workspace)
 local Routes={};Routes.__index=Routes
 local JOIN_STUDS=110 -- town points join neighbours this close (the coarse grid's points join up to 510 apart)
 local HOLE_CELL=4 -- studs between the rays cast across a building to find its holes
 local HOLE_CLEAR=20 -- a hole needs this much room from its middle to the nearest wall (a route ball is 18)
 local function roomOverlap(flight)
-	local box=OverlapParams.new();box.FilterType=Enum.RaycastFilterType.Include;box.FilterDescendantsInstances={flight.room};box.RespectCanCollide=true
+	local box=OverlapParams.new();box.FilterType=Enum.RaycastFilterType.Include;box.FilterDescendantsInstances=if Rooms.moved>0 then {flight.room,Rooms.hidden} else {flight.room};box.RespectCanCollide=true
 	return box
 end
 -- A point a plane fits at: nothing solid within 18 studs (a 36 stud box).
-local function fits(position,box) return #workspace:GetPartBoundsInBox(CFrame.new(position),Vector3.new(36,36,36),box)==0 end
+local function fits(position,box)
+	for _,world in Rooms.worlds() do if #world:GetPartBoundsInBox(CFrame.new(position),Vector3.new(36,36,36),box)>0 then return false end end
+	return true
+end
 function Routes.new(flight)
 	local self=setmetatable({flight=flight,nodes={},edges={}},Routes)
 	local box=roomOverlap(flight)
@@ -153,7 +157,7 @@ function Routes:clear(a,b,radius)
 	-- Roblox limits each shape sweep to 1024 studs.
 	for offset=0,length,1000 do
 		local remaining=math.min(1000,length-offset)
-		if remaining>.001 and workspace:Spherecast(a+direction*offset,radius or 8,direction*remaining,self.flight.cast) then return false end
+		if remaining>.001 and Rooms.spherecast(a+direction*offset,radius or 8,direction*remaining,self.flight.cast) then return false end
 	end
 	return true
 end
@@ -204,7 +208,7 @@ function Routes:runSpot(from,forward,threat)
 	table.sort(spots,function(a,b) return a[2]>b[2] end)
 	for k=1,math.min(#spots,REACH_CHECKS) do
 		local p=spots[k][1]
-		if workspace:Raycast(threat,p-threat,self.flight.cast) then return p end
+		if Rooms.raycast(threat,p-threat,self.flight.cast) then return p end
 	end
 	return spots[1] and spots[1][1]
 end
