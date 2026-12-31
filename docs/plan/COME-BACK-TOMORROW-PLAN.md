@@ -280,7 +280,7 @@ Between two matches four cards hang on the line in the hangar ([picture](../../.
 - **Two cards are drawn at random** from free-for-all, team dogfight and Airspace Control. **One is the day's mode. The fourth says "Choose for yourself" and costs Robux.**
 - **15 seconds.**
 
-*Claude's details, not agreed:*
+*The details (Claude's; Alan, 2026-12-30: "Yes, those rules"):*
 - You can use the hangar and press Launch while it hangs. With one real player in the room Launch starts the match at once, with the card that player tapped.
 - Nobody voted: the day's mode, or one of the two normal ones if the day's mode was just played. A draw: by chance among the tied ones.
 - Bots don't vote. Beginner rooms have no line: a new player's first two matches are normal, without a choice to make.
