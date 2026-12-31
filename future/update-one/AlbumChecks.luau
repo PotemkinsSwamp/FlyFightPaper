@@ -1,6 +1,6 @@
 -- Run on local Play server only. This file does not ship in the place.
 return function()
-    assert(game.PlaceId==0 and game:GetService("RunService"):IsStudio())
+    assert(game.PlaceId==133648410552438 and game.GameId==10797881360 and game:GetService("RunService"):IsStudio())
     local root=game.ReplicatedStorage.FlyFightPaper
     local book=require(root.Trial.PilotCollection)
     local profiles=require(game.ServerScriptService.FlyFightPaper.ProfileService)

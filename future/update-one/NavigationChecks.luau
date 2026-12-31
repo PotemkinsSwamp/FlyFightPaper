@@ -1,7 +1,7 @@
 -- Run with the Studio client connection at the combined test's fresh main menu.
 -- Exercise actual hit targets. Never call menu.updateOne to test a button.
 local run=game:GetService("RunService")
-assert(game.PlaceId==0 and run:IsStudio() and run:IsClient())
+assert(game.PlaceId==133648410552438 and game.GameId==10797881360 and run:IsStudio() and run:IsClient())
 local gui=game.Players.LocalPlayer.PlayerGui
 assert(game.ReplicatedStorage.FlyFightPaper.Trial:FindFirstChild("Achievements"))
 local vi=game:GetService("UserInputService"):CreateVirtualInput()

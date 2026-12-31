@@ -150,15 +150,14 @@ def tool(name, args):
 
 
 def studio_id():
-    studio, = [s for s in tool('list_roblox_studios', {})['studios'] if s.get('file') == PLACE.name
-               and not s.get('placeId') and not s.get('persistedToCloud') and s['mode']=='Play']
-    return studio['id']
+    from private_place import studio_id as private_id
+    return private_id(tool,'Play')
 
 
 def run(studio,code):
     with tempfile.TemporaryDirectory() as tmp:
         file=Path(tmp,'check.luau')
-        file.write_bytes(('assert(game.PlaceId==0 and game:GetService("RunService"):IsStudio())\n'
+        file.write_bytes(('assert(game.PlaceId==133648410552438 and game.GameId==10797881360 and game:GetService("RunService"):IsStudio())\n'
             'assert(workspace:GetAttribute("ActiveMap")=="Town","Switch to Classroom City for map-specific checks")\n'
             'require(game.ReplicatedStorage.FlyFightPaper.Trial.MapSettings).apply("Town")\n'+code).encode())
         return tool('execute_luau',dict(code=str(file),datamodel_type='Server',studio_id=studio))
@@ -193,6 +192,8 @@ def main():
     from parity import audit
     raw_place = PLACE.read_bytes()
     audit(raw_place,published=True)
+    from private_place import verify
+    verify(raw_place,studio,tool)
     scripts,_=inspect_place(raw_place)
     raw=run(studio,'return game.HttpService:JSONEncode(require(game.ServerStorage.FlyFightPaperTests.unit.TestRunner).run())')
     print('Original checks:',raw['passed'],'passed,',raw['failed'],'differences')

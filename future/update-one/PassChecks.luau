@@ -1,6 +1,6 @@
 -- Run via Studio on disposable server accounts. Never packaged in the game.
 return function()
-    assert(game.PlaceId==0 and game:GetService("RunService"):IsStudio())
+    assert(game.PlaceId==133648410552438 and game.GameId==10797881360 and game:GetService("RunService"):IsStudio())
     local root=game.ReplicatedStorage.FlyFightPaper
     local Pass=require(root.Trial.FlightPass)
     local service=require(game.ServerScriptService.FlyFightPaper.ProfileService)

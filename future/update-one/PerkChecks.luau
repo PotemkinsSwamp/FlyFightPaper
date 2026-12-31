@@ -1,6 +1,6 @@
 -- Execute in the combined Studio server against new, independent memory records.
 return function()
-    assert(game.PlaceId==0 and game:GetService("RunService"):IsStudio())
+    assert(game.PlaceId==133648410552438 and game.GameId==10797881360 and game:GetService("RunService"):IsStudio())
     local root=game.ReplicatedStorage.FlyFightPaper
     local modules=game.ServerScriptService.FlyFightPaper
     local profiles=require(modules.ProfileService)

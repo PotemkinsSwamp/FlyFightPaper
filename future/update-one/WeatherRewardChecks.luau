@@ -1,6 +1,6 @@
 -- Isolated post-refresh award tests. Never operates on a connected pilot.
 return function()
-    assert(game.PlaceId==0 and game:GetService("RunService"):IsStudio())
+    assert(game.PlaceId==133648410552438 and game.GameId==10797881360 and game:GetService("RunService"):IsStudio())
     local root=game.ReplicatedStorage.FlyFightPaper
     local album=require(root.Trial.PilotCollection)
     local goals=require(root.Trial.Achievements)

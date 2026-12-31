@@ -1,7 +1,7 @@
 -- ThreeMaps client, after the approved assets are bound. No account writes.
 return function()
     local run=game:GetService("RunService")
-    assert(game.PlaceId==0 and run:IsStudio() and run:IsClient())
+    assert(game.PlaceId==133648410552438 and game.GameId==10797881360 and run:IsStudio() and run:IsClient())
     local root=game.ReplicatedStorage.FlyFightPaper
     local f=game.Players.LocalPlayer.PlayerScripts.FlyFightPaper
     local catalog=require(root.Shared.Catalog).new(require(root.Generated.Catalog),require(root.Generated.Gameplay))

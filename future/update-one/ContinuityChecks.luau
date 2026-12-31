@@ -1,7 +1,7 @@
 -- Server-side, isolated ThreeMaps only. No live profile or DataStore writes.
 -- Pass a copied record to a new service so in-memory replay caches cannot help.
 return function()
-    assert(game.PlaceId==0 and game:GetService("RunService"):IsStudio())
+    assert(game.PlaceId==133648410552438 and game.GameId==10797881360 and game:GetService("RunService"):IsStudio())
     local root=game.ReplicatedStorage.FlyFightPaper
     local schema=require(root.Shared.ProfileSchema)
     local catalog=require(root.Shared.Catalog).new(require(root.Generated.Catalog),require(root.Generated.Gameplay))

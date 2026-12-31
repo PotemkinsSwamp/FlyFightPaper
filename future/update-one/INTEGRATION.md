@@ -1,6 +1,6 @@
 # Update 1 integration checklist
 
-**Vault only. No feature has release approval.** ThreeMaps includes the [December 20 pre-beta refresh](../../docs/playtests/2026-12-20-prebeta-refresh.md). The smaller standalone trials have older dependencies. Keep the current game as the base. Transfer one reviewed feature at a time. Never upload the combined test as First Fold.
+**Work in [private FFP UPD 1](assets/PARITY.md#private-update-1). No public release approved.** ThreeMaps includes the [December 20 pre-beta refresh](../../docs/playtests/2026-12-20-prebeta-refresh.md). The smaller standalone trials have older dependencies. Keep the current game as the base. Transfer one reviewed feature at a time. Never upload the combined test as First Fold.
 
 ## Pre-beta comparison
 
