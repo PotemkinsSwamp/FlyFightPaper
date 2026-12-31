@@ -324,7 +324,7 @@ function Schema.validate(record, catalog)
 		assert(historyCount==p.qualification.count, "qualification_count_mismatch")
 		for lesson, done in pairs(p.lessons) do assert(Schema.LESSONS[lesson] and done==true, "invalid_lesson") end
 		assert(p.firstMatch==nil or Schema.firstMatch(p.firstMatch)~=nil, "invalid_first_match")
-		exact(p.statistics, {matches=1,wins=1,eliminations=1,deaths=1,rating=1,rated=1}); for _, n in pairs(p.statistics) do assert(integer(n), "invalid_statistic") end
+		exact(p.statistics, {matches=1,wins=1,eliminations=1,deaths=1,rating=1,rated=1,duelWins=0}); for _, n in pairs(p.statistics) do assert(integer(n), "invalid_statistic") end
 		if p.lease then exact(p.lease,{nonce=1,generation=1,expires=1}); assert(Schema.nonce(p.lease.nonce) and integer(p.lease.generation) and p.lease.generation>0 and p.lease.generation==p.generation and type(p.lease.expires)=="number" and p.lease.expires>=0, "invalid_lease") end
 		assert(#p.operationSessions<=Config.profiles.session_id_history,"operation_session_cap")
 		local sessions={}

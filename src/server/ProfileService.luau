@@ -934,7 +934,7 @@ function Service:_effect(p,op,boostState,seed,playtimeClaim)
 	elseif op.kind=="statistics" then
 		if type(op.deltas)~="table" then return nil,"invalid_statistics" end
 		local new=p.statistics.matches==0
-		for k,n in pairs(op.deltas) do if p.statistics[k]==nil then return nil,"invalid_statistic" end; local value=safeAdd(p.statistics[k],n); if not value then return nil,"overflow" end; p.statistics[k]=value end
+		for k,n in pairs(op.deltas) do if p.statistics[k]==nil and k~="duelWins" then return nil,"invalid_statistic" end; local value=safeAdd(p.statistics[k] or 0,n); if not value then return nil,"overflow" end; p.statistics[k]=value end
 		-- The pilot rating's change from this counted match (PilotRating, Alan 2026-12-08): signed, so not a delta.
 		if op.rating~=nil then
 			if type(op.rating)~="number" or op.rating%1~=0 or math.abs(op.rating)>1000 then return nil,"invalid_rating" end

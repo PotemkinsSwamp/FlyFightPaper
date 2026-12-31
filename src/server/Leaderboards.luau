@@ -1,5 +1,5 @@
 -- The leaderboards' numbers (docs/decisions/2026-12-20-leaderboards-matchmaking-and-live-tools.md): each player's wins,
--- folds, Paper earned in matches and highest level, one ordered data store each (Leaderboards.NAMES), key = account
+-- folds, highest level (its rank is what the board shows) and duels won, one ordered data store each (Leaderboards.NAMES), key = account
 -- number, written by the server when a number changes; a store only ever takes a higher number. The chalkboard reads
 -- the top of each; a deletion request reaches them through the Data Stores Manager's Ordered Key templates {UserId}.
 -- Studio (pretend saves) writes nothing (readOnly): the player's attributes of the same names show the numbers.
@@ -12,7 +12,7 @@
 local TopPilots = require(game.ReplicatedStorage.FlyFightPaper.Shared.TopPilots)
 local Board = {}
 Board.__index = Board
-Board.NAMES = { "Wins", "Folds", "PaperEarned", "HighestLevel" }
+Board.NAMES = { "Wins", "Folds", "HighestLevel", "DuelWins" }
 -- ponytail: one shared read of the top 1000 per store (at most 40 page reads every 5 minutes, whatever the player
 -- count) instead of a count per player; raise EVERY if the GetSortedAsync budget (5 + 2 a player a minute) runs short.
 Board.EVERY = 300
@@ -50,10 +50,10 @@ function Board:set(player, numbers)
 	keep(self, player, sent, "MatchLevel", numbers.HighestLevel)
 end
 
--- Pretend rows for Studio: name, then each column's number (Wins, Folds, PaperEarned, HighestLevel), highest first.
+-- Pretend rows for Studio: name, then each column's number (Board.NAMES), highest first.
 local PRETEND = {
-	{ "Supercalifragilistic", 312, 187, 1234567, 48 }, { "Finn", 290, 174, 95210, 45 }, { "Nova", 271, 160, 88120, 42 },
-	{ "Max", 253, 152, 76340, 39 }, { "Luna", 236, 145, 65010, 36 }, { "Pip", 120, 60, 12450, 19 },
+	{ "Supercalifragilistic", 1234567, 187, 48, 1240 }, { "Finn", 290, 174, 41, 95 }, { "Nova", 271, 160, 33, 88 },
+	{ "Max", 253, 152, 28, 76 }, { "Luna", 236, 145, 12, 65 }, { "Pip", 120, 60, 9, 12 },
 }
 
 -- One read of every store (or the pretend rows), then the board for everyone and each player's places.

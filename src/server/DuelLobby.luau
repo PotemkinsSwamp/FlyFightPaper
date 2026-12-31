@@ -111,6 +111,7 @@ function Lobby:step(now)
 			if party.phase == "LOOK" and party.size == size then table.insert(looking, party) end
 		end
 		table.sort(looking, function(a, b) return a.since < b.since end)
+		if size == 2 then self:together(looking) end
 		local sides = Rules.match(looking, size)
 		if sides then
 			local found = { sides = sides, untilAt = now + ANSWER, said = {}, size = size }
@@ -119,6 +120,31 @@ function Lobby:step(now)
 				self:tell(party)
 				for _, player in party.people do count(player, "found", size) end
 			end end
+		end
+	end
+end
+
+-- "New rivals" after two against two: the partners look on together. Nil without anybody.
+function Lobby:rivals(people)
+	local party = people[1] and self:party(people[1], 2)
+	if not party then return nil end
+	if people[2] then table.insert(party.people, people[2]);self.of[people[2]] = party end
+	party.phase, party.since = "LOOK", workspace:GetServerTimeNow()
+	self:tell(party)
+	return party
+end
+-- Two looking alone who are in one Roblox party are partners by themselves.
+function Lobby:together(looking)
+	for i = #looking, 2, -1 do
+		local last, id = looking[i], looking[i].people[1].PartyId
+		if #last.people == 2 or not id or id == "" then continue end
+		for j = 1, i - 1 do
+			local first = looking[j]
+			if #first.people == 1 and first.people[1].PartyId == id then
+				self:drop(last);table.insert(first.people, last.people[1]);self.of[last.people[1]] = first
+				table.remove(looking, i);self:tell(first)
+				break
+			end
 		end
 	end
 end

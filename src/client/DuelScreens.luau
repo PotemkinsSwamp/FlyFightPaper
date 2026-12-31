@@ -108,7 +108,60 @@ function DuelScreens.line(crayon)
 	if not view or view.phase ~= "FIGHT" and view.phase ~= "SHOWN" then return nil end
 	local _, theirs = sides(view)
 	local function dots(won) return crayon(string.rep("●", won), "F2B010") .. crayon(string.rep("●", WINS - won), "A78CC4") end
-	return crayon("You", "D7282F") .. "  " .. dots(view.wins[view.side]) .. "   " .. dots(view.wins[3 - view.side]) .. "  " .. crayon((nameOf(theirs):gsub("[<>&]", "")), "7B3FB8")
+	local left = crayon(view.size > 1 and "Us" or "You", "D7282F") .. "  " .. dots(view.wins[view.side])
+	local right = dots(view.wins[3 - view.side]) .. "  " .. crayon((nameOf(theirs):gsub("[<>&]", "")), "7B3FB8")
+	return left .. string.rep("\u{A0}", view.size > 1 and 24 or 13) .. right, left, right
+end
+
+-- In the gap of that line everybody's plane, small: you red, your partner blue, the others orange; grey once down, gold while they glow.
+-- strip, line: FlightHUD's pencil and its words.
+local icons, probes = {}, nil
+function DuelScreens.icons(strip, line)
+	if not probes then
+		probes = { line:Clone(), line:Clone() }
+		for i, probe in probes do
+			probe.Name, probe.TextTransparency, probe.Parent = "Probe" .. i, 1, strip
+			for _, child in probe:GetDescendants() do if child:IsA("UIStroke") then child:Destroy() end end
+			probe:GetPropertyChangedSignal("TextBounds"):Connect(function() DuelScreens.icons(strip, line) end)
+		end
+		line:GetPropertyChangedSignal("TextBounds"):Connect(function() DuelScreens.icons(strip, line) end)
+	end
+	local text, left, right = DuelScreens.line(function(words, hex) return ('<font color="#%s">%s</font>'):format(hex, words) end)
+	for i, probe in probes do
+		local part = ({ left, right })[i] or ""
+		if probe.Text ~= part then probe.Text = part end
+	end
+	local shown = 0
+	local view = DuelScreens.view
+	if text and line.AbsoluteSize.Y > 0 then
+		local k = line.Size.Y.Offset / line.AbsoluteSize.Y
+		local middle, half = line.Position.X.Offset + line.Size.X.Offset / 2, line.TextBounds.X * k / 2
+		local from, to = middle - half + probes[1].TextBounds.X * k, middle + half - probes[2].TextBounds.X * k
+		local w, all = line.Size.Y.Offset * 0.6, view.size * 2
+		local step = w * 1.08
+		local x = (from + to) / 2 - (all * step + w * 0.3) / 2 + step / 2
+		local mine, theirs = sides(view)
+		for i = 1, all do
+			local plane = i <= view.size and mine[view.size + 1 - i] or theirs[i - view.size] -- (you in the middle, beside the others)
+			if plane then
+				shown += 1
+				local icon = icons[shown]
+				if not icon then
+					icon = PaperUI.image(strip, "Plane", Assets.mainmenu.plane, 0, 0, 10, 10)
+					icon.AnchorPoint, icon.ZIndex = V(0.5, 0.5), 5
+					icons[shown] = icon
+				end
+				local glows = view.pulse and i > view.size and view.phase == "FIGHT"
+				local big = w * (glows and 1.25 or 1)
+				icon.Visible, icon.Size = true, UDim2.fromOffset(big, big * 589 / 680)
+				icon.Position = UDim2.fromOffset(x + (i - 1) * step + (i > view.size and w * 0.3 or 0), line.Size.Y.Offset / 2 + 2)
+				icon.ImageRectOffset, icon.ImageRectSize = V(i <= view.size and 0 or 680, 0), V(i <= view.size and 680 or -680, 589)
+				icon.ImageColor3 = plane.down and Color3.fromRGB(120, 112, 128) or i > view.size and (glows and GOLD or Color3.fromRGB(255, 150, 60)) or plane.id == me and Color3.fromRGB(255, 92, 84) or Color3.fromRGB(96, 156, 255)
+				icon.ImageTransparency = plane.down and 0.35 or 0
+			end
+		end
+	end
+	for i = shown + 1, #icons do icons[i].Visible = false end
 end
 
 local gui, stage, pieces, clock, phaseShown
@@ -133,7 +186,7 @@ local function rest(view)
 	if PaperUI.isPhone() then top.Position, size.Scale = UDim2.new(0.5, 0, 0, 48), size.Scale * 0.8 end -- (under the Menu button: a way out)
 	local paper = holder(top, "Paper", V(0, 0), UDim2.fromOffset(0, 14), 1340, 176)
 	dress(paper, "lilac", 0)
-	words(paper, "You", "You", 90, 0, 210, 176, 84)
+	words(paper, "You", view.size > 1 and "Us" or "You", 90, 0, 210, 176, 84)
 	words(paper, "Them", nameOf(theirs), 1040, 0, 220, 176, 84)
 	for i = 1, WINS do
 		dot(paper, 340 + (i - 1) * 84, 88, 72, i <= view.wins[view.side])
@@ -160,11 +213,12 @@ local function rest(view)
 	pieces.low = low
 
 	-- What they fly: the plane as it is and its guns.
-	local other = theirs[1]
-	if other then
+	local both = holder(stage, "TheyFly", V(0, 1), UDim2.new(0, 24, 1, -20), 640, 150 * #theirs)
+	scaled(both, 0.72)
+	pieces.card = both
+	for i, other in theirs do
 		local wide = 640
-		local card = holder(stage, "TheyFly", V(0, 1), UDim2.new(0, 24, 1, -20), wide, 150, 1)
-		scaled(card, 0.72)
+		local card = holder(both, "Plane" .. i, V(0, 0), UDim2.fromOffset(0, (i - 1) * 154), wide, 150, i % 2 == 1 and 1 or -0.6)
 		dress(card, "row", 1)
 		words(card, "Who", nameOf({ other }) .. " flies", 44, 0, 224, 150, 60)
 		local view3d = PlanePhoto.viewport(card, "Plane", 268, 4, 170, 142)
@@ -178,14 +232,13 @@ local function rest(view)
 				x += 86
 			end
 		end
-		pieces.card = card
 	end
 end
 
 -- For three seconds: how the round went.
 local function told(view)
 	local won = view.won == view.side
-	local text = view.won == nil and "Nobody's round" or won and "Your round!" or nameOf(select(2, sides(view))) .. "'s round"
+	local text = view.won == nil and "Nobody's round" or won and "Your round!" or view.size > 1 and "Their round" or nameOf(select(2, sides(view))) .. "'s round"
 	local top = holder(stage, "Told", V(0.5, 0), UDim2.fromScale(0.5, 0.2), 620, 150, -1)
 	scaled(top, 0.85)
 	slip(top, "Slip", won and "tagGreen" or view.won and "tagRed" or "grey", 0, 0, 0, 620, 150, text, 84)
@@ -213,11 +266,13 @@ local function over(view)
 	local function people(list, x)
 		local n = #list
 		for i, plane in list do
-			local at = x + (i - 1) * 204 - (n - 1) * 102
-			DuelScreens.face(sheet, at, 262, n > 1 and 190 or 236, plane.userId, i % 2 == 1 and -2 or 2)
-			slip(sheet, "Name", "row", i, at - 20, n > 1 and 462 or 508, n > 1 and 230 or 276, 80, plane.id == me and "You" or plane.bot and "Bot" or plane.name, 48)
+			if n > 1 then x = list == mine and 28 or 494 end -- (two a side: a gap with VS between them, and each side's own paper)
+			local at = x + (i - 1) * 196
+			DuelScreens.face(sheet, at, 262, n > 1 and 176 or 236, plane.userId, i % 2 == 1 and -2 or 2)
+			slip(sheet, "Name", n == 1 and "row" or list == mine and "paleBlue" or "lilac", i, n > 1 and at - 6 or at - 20, n > 1 and 450 or 508, n > 1 and 188 or 276, 80, plane.id == me and "You" or plane.bot and "Bot" or plane.name, 48)
 		end
 	end
+	if #mine > 1 then words(sheet, "Versus", "VS", 397, 300, 100, 100, 70) end
 	people(mine, 120)
 	people(theirs, 538)
 	local pay = holder(sheet, "Pay", V(0.5, 0), UDim2.fromOffset(447, 618), 380, 120)
@@ -227,7 +282,17 @@ local function over(view)
 	if view.left and view.paper == 0 then pay.Visible = false end
 	local waiting = view.again == true
 	local function answer(again) return function() Root.RoundAction:FireServer("duelAnswer", again) end end
-	if view.left then
+	if view.size > 1 then -- (two a side: also with the same partner against somebody else)
+		local x = view.left and 200 or 0
+		if not view.left then
+			local again = PaperUI.button(card, "Rematch", Assets.deskMenu.stripYellow, waiting and "Asked..." or "Rematch", 0, 846, 370, 140, -1, answer(true), 72)
+			if view.again then again.ImageColor3, again.Interactable = Color3.fromRGB(175, 175, 175), false end
+			x = 390
+		end
+		local rivals = PaperUI.button(card, "Rivals", Assets.deskMenu.stripGreen, view.again == "rivals" and "Asked..." or "New rivals", x, 846, 410, 140, 1, answer("rivals"), 72)
+		if view.again then rivals.ImageColor3, rivals.Interactable = Color3.fromRGB(175, 175, 175), false end
+		PaperUI.button(card, "Back", Assets.deskMenu.stripBlue, "Back", x + 430, 846, 310, 140, -1, answer(false), 72)
+	elseif view.left then
 		PaperUI.button(card, "Back", Assets.deskMenu.stripBlue, "Back to match", 290, 846, 550, 150, 1, answer(false), 76)
 	else
 		local again = PaperUI.button(card, "Rematch", Assets.deskMenu.stripYellow, waiting and "Asked..." or "Rematch", 0, 846, 550, 150, -1, answer(true), 86)

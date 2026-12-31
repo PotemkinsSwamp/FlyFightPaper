@@ -1,7 +1,7 @@
 -- The leaderboard written on the classroom chalkboard (Alan 2026-12-20,
 -- docs/decisions/2026-12-20-chalkboard-leaderboard-and-live-balance.md; the approved picture is
 -- .planning/chalkboard-board/concept-c-near.png): "TOP PILOTS" over four chalk columns, WINS (yellow, star), FOLDS
--- (pink, plane), PAPER (light blue, paper stack) and LEVEL (green, medal), each with the top 5 (place, a pinned photo,
+-- (pink, plane), RANK (green, medal: the rank badge itself) and DUELS won (light blue, two planes nose to nose; Alan 2026-12-31), each with the top 5 (place, a pinned photo,
 -- name, number; first place a little bigger) and, under a line, your own place and number, drawn on your screen only.
 -- Every word is written by hand, letter by letter, and every line bends a little, as chalk does; they are a SurfaceGui on
 -- the board. The photos and their pins are real parts; an empty row shows a grey silhouette, no name and 0.
@@ -18,6 +18,7 @@ local TextService = game:GetService("TextService")
 local HttpService = game:GetService("HttpService")
 local Root = game:GetService("ReplicatedStorage"):WaitForChild("FlyFightPaper")
 local TopPilots = require(Root.Shared.TopPilots)
+local Ranks = require(Root.Shared.Ranks)
 local BoardDetail = require(script.Parent.BoardDetail)
 local breathe = require(script.Parent.Breathe) -- (2,800 pieces: built at once it froze the match 60 to 100 ms as a small map went up)
 
@@ -29,8 +30,8 @@ local WHITE = Color3.fromRGB(244, 242, 232)
 local COLUMNS = { -- the store, its word and its chalk colour, left to right
 	{ name = "Wins", word = "WINS", color = Color3.fromRGB(250, 222, 92), icon = "star" },
 	{ name = "Folds", word = "FOLDS", color = Color3.fromRGB(248, 152, 192), icon = "plane" },
-	{ name = "PaperEarned", word = "PAPER", color = Color3.fromRGB(142, 210, 246), icon = "paper" },
-	{ name = "HighestLevel", word = "LEVEL", color = Color3.fromRGB(164, 230, 124), icon = "medal" },
+	{ name = "HighestLevel", word = "RANK", color = Color3.fromRGB(164, 230, 124), icon = "medal", rank = true }, -- (ordered by level: ranks go by level)
+	{ name = "DuelWins", word = "DUELS", color = Color3.fromRGB(142, 210, 246), icon = "duel" },
 }
 local MARGIN, GAP = 22, 16 -- units: the board's edge to a column, between columns
 local COLUMN_W = (DESIGN.X - 2 * MARGIN - 3 * GAP) / 4
@@ -215,10 +216,9 @@ local ICONS = {
 	plane = function(boards, color, x, y, s)
 		path(boards, { { 1, 0.08 }, { 0, 0.5 }, { 0.36, 0.62 }, { 1, 0.08 }, { 0.48, 0.98 }, { 0.36, 0.62 } }, color, x, y, s)
 	end,
-	paper = function(boards, color, x, y, s)
-		path(boards, { { 0.02, 0.3 }, { 0.55, 0.08 }, { 0.98, 0.3 }, { 0.45, 0.52 } }, color, x, y, s, true)
-		path(boards, { { 0.02, 0.5 }, { 0.45, 0.72 }, { 0.98, 0.5 } }, color, x, y, s)
-		path(boards, { { 0.02, 0.7 }, { 0.45, 0.92 }, { 0.98, 0.7 } }, color, x, y, s)
+	duel = function(boards, color, x, y, s)
+		path(boards, { { 0, 0.12 }, { 0.46, 0.5 }, { 0, 0.88 }, { 0.14, 0.5 } }, color, x, y, s, true)
+		path(boards, { { 1, 0.12 }, { 0.54, 0.5 }, { 1, 0.88 }, { 0.86, 0.5 } }, color, x, y, s, true)
 	end,
 	medal = function(boards, color, x, y, s)
 		line(boards, x + 0.28 * s, y, x + 0.42 * s, y + 0.36 * s, color)
@@ -233,6 +233,22 @@ local ICONS = {
 		path(boards, star(0.17), color, x + 0.0 * s, y + 0.15 * s, s, true)
 	end,
 }
+
+-- A rank badge, `size` units square, in place of a number. Returns set(level or nil), which gives its width as `writing` does.
+local function badge(boards, x, y, size)
+	local made = {}
+	for i, board in boards do
+		made[i] = Ranks.badge(1, 0)
+		made[i].Position, made[i].Size, made[i].Visible, made[i].Parent = UDim2.fromOffset(x * PX, y * PX), UDim2.fromOffset(size * PX, size * PX), false, board
+	end
+	return function(level)
+		for _, one in made do
+			one.Visible = level ~= nil
+			if level then Ranks.set(one, level, 0) end
+		end
+		return level and size or 0
+	end
+end
 
 local function build(face)
 	local player = Players.LocalPlayer
@@ -315,7 +331,7 @@ local function build(face)
 				photo = photo(x0 + 22, top + 2, size, c * 7 + r),
 				name = writing(boards, NAME_FONT, WHITE, x0 + 26 + size, top + 1, COLUMN_W - 33 - size, h),
 				room = COLUMN_W - 33 - size, -- units from the name's start to the number's right edge
-				number = writing(boards, WORD_FONT, column.color, x0 + COLUMN_W - numberW - 5, top, numberW, h, "right"),
+				number = column.rank and badge(boards, x0 + COLUMN_W - size - 5, top + 2, size) or writing(boards, WORD_FONT, column.color, x0 + COLUMN_W - numberW - 5, top, numberW, h, "right"),
 				text = text,
 			}
 			writing(boards, WORD_FONT, WHITE, x0, top, 18, h, "centre")(tostring(r), text - 2, text - 2)
@@ -334,7 +350,7 @@ local function build(face)
 		writing(boards, WORD_FONT, WHITE, x0 + 40, YOU.y, 52, YOU.h)("YOU", TEXT - 1, MIN_TEXT)
 		mine[c] = { -- (a "1000+" and a "99,999" side by side shrink to their boxes)
 			place = writing(boards, WORD_FONT, WHITE, x0 + 92, YOU.y, 54, YOU.h),
-			number = writing(boards, WORD_FONT, column.color, x0 + 152, YOU.y, COLUMN_W - 158, YOU.h, "right"),
+			number = column.rank and badge(boards, x0 + COLUMN_W - YOU.h, YOU.y + 3, YOU.h - 6) or writing(boards, WORD_FONT, column.color, x0 + 152, YOU.y, COLUMN_W - 158, YOU.h, "right"),
 		}
 	end
 	if not face.Parent then return end -- (its small map is gone already: it takes a second to draw)
@@ -352,7 +368,7 @@ local function build(face)
 				cell.photo.nobody.Visible = row == nil
 				cell.photo.picture.Image = row and headshot(row[1] > 0 and row[1] or player.UserId) or "" -- (pretend rows: yours)
 				-- a number is never cut (at most six characters, shrunk only if wider than its box); the name takes the rest
-				local numberW = cell.number(row and TopPilots.short(row[2]) or "0", cell.text, 8)
+				local numberW = if column.rank then cell.number(row and row[2]) else cell.number(row and TopPilots.short(row[2]) or "0", cell.text, 8)
 				cell.name(row and row[3] or "", cell.text, MIN_TEXT, cell.room - numberW - 8)
 			end
 		end
@@ -360,7 +376,7 @@ local function build(face)
 	local function drawMine()
 		for c, column in COLUMNS do
 			local n, place = player:GetAttribute(column.name), player:GetAttribute(column.name .. "Place")
-			mine[c].number(n and TopPilots.short(n) or "", TEXT, 8)
+			if column.rank then mine[c].number(n) else mine[c].number(n and TopPilots.short(n) or "", TEXT, 8) end
 			mine[c].place(place and TopPilots.ordinal(place) or "", TEXT - 4, 8)
 		end
 	end

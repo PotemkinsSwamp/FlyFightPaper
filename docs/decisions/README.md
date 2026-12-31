@@ -6,6 +6,7 @@ affects. If a decision is reversed, add a new note and mark the old one "Replace
 Claude's own smaller calls waiting for Alan's review live in [STATE](../../state/STATE.md) under
 "Decisions to review". Back to [HOME](../HOME.md).
 
+- [2026-12-31: the chalkboard shows wins, folds, rank, duels](2026-12-31-board-rank-and-duels.md)
 - [2026-12-30 A bought boost goes on top of a "2x forever" pass: 3x while it lasts (built, not published)](2026-12-30-a-bought-boost-goes-on-top-of-a-pass.md)
 - [2026-12-30 One creator code per player, ever (built, not published)](2026-12-30-one-creator-code-per-player.md)
 - [2026-12-30 A rare bot that is Alan, and a dev rank only Alan has](2026-12-30-the-dev-bot-and-the-dev-rank.md)

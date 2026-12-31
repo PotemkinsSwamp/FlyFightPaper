@@ -21,7 +21,7 @@ def mark(x, y, w, h):  # a written word seen from too far to read
         at += n
 words(0, "TOP PILOTS", 250, 4, 452, 44)
 cw = (952 - 44 - 48) / 4
-for c, word in enumerate(("WINS", "FOLDS", "PAPER", "LEVEL")):
+for c, word in enumerate(("WINS", "FOLDS", "RANK", "DUELS")):
     x = 22 + c * (cw + 16)
     words(c + 1, word, x, 56, cw, 28)
     if c:

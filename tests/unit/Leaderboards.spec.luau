@@ -26,6 +26,12 @@ function Spec.run()
 		Board.new({ Wins = store }, true):set(player, { Wins = 50 }) -- Studio (read only): never written
 		assert(rows["42"] == 9 and seen.Wins == 50)
 	end)
+	test("the board has wins, folds, rank and duels won; a pretend row fills every column", function()
+		assert(table.concat(Board.NAMES, " ") == "Wins Folds HighestLevel DuelWins")
+		local tops = Board.new():refresh({}, function() return {} end)
+		for _, name in Board.NAMES do assert(#tops[name] == 5 and tops[name][1][2] >= tops[name][5][2]) end
+		assert(tops.HighestLevel[1][2] <= 50)
+	end)
 	test("the level also goes to the plain MatchLevel store Roblox's matchmaking reads, once per change", function()
 		local rows, writes = {}, 0
 		local plain = {}

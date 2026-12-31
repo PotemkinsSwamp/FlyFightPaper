@@ -418,6 +418,7 @@ local PaperUI = require(script.Parent.PaperUI)
 		roundWords.Text, stripShown.match, stripShown.first, starRoom, capture.Visible = text or "", text ~= nil, false, false, false
 		stripShown.refresh()
 		layPencil()
+		Duel.icons(round, roundWords)
 	end)
 	game.ReplicatedStorage.FlyFightPaper:WaitForChild("RoundView").OnClientEvent:Connect(function(snapshot)
 		if Duel.view then playing = true; return end
@@ -964,7 +965,7 @@ local PaperUI = require(script.Parent.PaperUI)
 		-- weapons or news note; its box says what happens next).
 		-- After a crash too, once Launch and Hangar are up (QuickLaunch): on a phone they stand where the bars are.
 		local foldCam,quick=Players.LocalPlayer.PlayerGui:FindFirstChild("FoldCam"),Players.LocalPlayer.PlayerGui:FindFirstChild("QuickLaunch")
-		local watching=foldCam~=nil and foldCam.Enabled or quick~=nil and quick.Enabled and not inHangar
+		local watching=foldCam~=nil and foldCam.Enabled or quick~=nil and quick.Enabled and not inHangar or Root:GetAttribute("DuelWatch")==true
 		gui.Enabled=shown and not inHangar and not Root:GetAttribute("HangarBreak") and not Root:GetAttribute("WinnersMoment") and not watching and not Root:GetAttribute("StandingsOpen") -- (the report card's row sits where the weapon slip is)
 		matchInfo.Enabled=shown and not Root:GetAttribute("FirstDesk") -- (a first visit's desk: only the plane and its note)
 		-- The match strip stays in the middle (Alan 2026-12-04); where that would run into the Menu strip (phones) it
@@ -1012,9 +1013,13 @@ local PaperUI = require(script.Parent.PaperUI)
 					other.Destroying:Once(function() outlines[other] = nil; outline:Destroy() end)
 				end
 				outline.OutlineTransparency = 0.15
-				outline.DepthMode = Enum.HighlightDepthMode.Occluded
 				local mark = markOf(other)
-				outline.OutlineColor = not enemy(plane, other) and Color3.fromRGB(110, 190, 255) or mark and mark.color or Color3.fromRGB(255, 120, 80)
+				-- A duel (DuelSight): your partner always shows through the walls, the others for a moment when the planes glow.
+				local mate, duel = not enemy(plane, other), Duel.view
+				local through = duel ~= nil and duel.phase == "FIGHT" and (mate and duel.size > 1 or not mate and duel.pulse == true)
+				local depth = through and Enum.HighlightDepthMode.AlwaysOnTop or Enum.HighlightDepthMode.Occluded
+				if outline.DepthMode ~= depth then outline.DepthMode = depth end
+				outline.OutlineColor = through and not mate and Color3.fromRGB(255, 214, 60) or mate and Color3.fromRGB(110, 190, 255) or mark and mark.color or Color3.fromRGB(255, 120, 80)
 				-- The red is close to the enemies' orange, so it also beats slowly.
 				if mark and mark.pulse then outline.OutlineTransparency = 0.25 + 0.25 * math.sin(os.clock() * 6) end
 				local root = other:FindFirstChild("Root")
@@ -1026,12 +1031,14 @@ local PaperUI = require(script.Parent.PaperUI)
 				if outline.FillTransparency ~= fill then outline.FillTransparency = fill end
 				if outline.FillColor ~= outline.OutlineColor then outline.FillColor = outline.OutlineColor end
 				-- The chalk cloud hides outlines like a wall (Alan 2026-10-15); outlines only stop at real walls.
+				local tag = root and root:FindFirstChild("PilotName")
+				if tag and tag.AlwaysOnTop ~= through then tag.AlwaysOnTop = through end
 				local seen = other:GetAttribute("State") == "FLYING"
-					and not (root and ChalkCloud.blocks(workspace.CurrentCamera.CFrame.Position, root.Position))
+					and (through or not (root and ChalkCloud.blocks(workspace.CurrentCamera.CFrame.Position, root.Position)))
 				if other:GetAttribute("Side") ~= outline.OutlineColor then other:SetAttribute("Side", outline.OutlineColor) end -- (LightMode)
 				-- (away, not switched off: an outline that is off still costs. Light mode paints its far planes instead; every plane near enough
 				-- to fight keeps its outline on every phone: Alan 2026-12-26, none was "game breaking")
-				local lit = seen and not other:GetAttribute("Far")
+				local lit = seen and (through or not other:GetAttribute("Far"))
 				if lit then outline.Adornee = paperOf(other) end
 				outline.Parent = if lit then other else nil
 				markWord(other, mark, seen)

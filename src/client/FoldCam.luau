@@ -484,7 +484,7 @@ function FoldCam.start(getPlane)
 	Root:WaitForChild("CombatEvents").OnClientEvent:Connect(function(events)
 		for _, event in events do
 			local folder, mine = FoldCam.folder(event), getPlane()
-			if folder and mine then
+			if folder and mine and not require(script.Parent.DuelSight).partner() then -- (two a side: you watch your partner instead)
 				FoldCam.show(folder, { event.killer, event.killerLevel, event.killerPrestige }, mine, event.how and event.how.weapon)
 			elseif event.kind == "death" and event.victimId == tostring(Players.LocalPlayer.UserId) then
 				refold() -- (no fold cam to watch: the usual wait, whatever the server planned)

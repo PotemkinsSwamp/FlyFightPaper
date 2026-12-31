@@ -104,7 +104,7 @@ function Runtime.new(flight,combat,bots,profiles,commerce)
    player:SetAttribute("MenuTokens",tokens);player:SetAttribute("LastMenuAction",now)
   end
   if action=="join" then self:join(player)
-  elseif action=="duelAnswer" then self.duels:answer(player,value==true)
+  elseif action=="duelAnswer" then self.duels:answer(player,value)
   elseif action=="duel" then self.lobby:act(player,value)
   elseif action=="devDuel" and testing and player:GetAttribute("Dev")==true then -- the Dev menu's "Duel a bot"
    if type(value)=="table" then self.duels:start(value.sides or {{player},{"bot"}},value) else self.duels:start({{player},{"bot"}}) end

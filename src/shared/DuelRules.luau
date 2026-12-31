@@ -31,6 +31,11 @@ end
 
 function Rules:hit(now) self.hitAt = now end
 
+-- Every person is down and only bots still fly: nobody watches that for long.
+function Rules:botsAlone(now)
+	if self.phase == "FIGHT" then self.untilAt = math.min(self.untilAt, now + Config.bots_alone_seconds) end
+end
+
 -- Somebody left for good: with nobody left on their side the duel goes to the other one.
 function Rules:leave(id, now)
 	local side = self.side[id]
@@ -38,6 +43,11 @@ function Rules:leave(id, now)
 	self.side[id] = nil
 	table.remove(self.sides[side], table.find(self.sides[side], id))
 	if #self.sides[side] == 0 then self:_over(3 - side, now, true) end
+end
+
+-- A bot takes an empty place, between rounds only.
+function Rules:enter(id, side)
+	if self.phase == "REST" then self.side[id] = side;table.insert(self.sides[side], id) end
 end
 
 function Rules:_over(side, now, left)
@@ -142,6 +152,19 @@ function Rules.skill(profiles, level)
 	local a, b, mixed = profiles[TIERS[low]], profiles[TIERS[low + 1]], {}
 	for key, value in a do mixed[key] = between(value, b[key], level - low) end
 	return mixed, TIERS[math.floor(level + .5)]
+end
+
+-- How strong the bot in place `i` of `side` starts. levels: each side's people's. People on both sides: the bots beside them are equally strong
+-- (and stay so). A side of bots: each is as strong as one of the people it meets. A bot beside a player: as strong as those, never stronger.
+function Rules.botLevel(levels, side, i)
+	local own, other = levels[side], levels[3 - side]
+	if #own > 0 and #other > 0 then
+		local sum = 0
+		for _, list in levels do for _, level in list do sum += level end end
+		return sum / (#own + #other)
+	end
+	if #own > 0 then return math.min(table.unpack(own)) end
+	return other[i] or other[1] or 2
 end
 
 -- The bot follows the player while they fly (Alan: "if not, I can see it being easy for them"), aiming to be a little behind. `lead`: how far

@@ -29,6 +29,7 @@ Schema 12 adds `giftIds`, an ordered list of the newest 200 received gift IDs, d
 older saves. IDs are nonempty UTF-8 strings bounded by `max_id_bytes`; duplicate IDs, malformed lists and more than
 200 entries are rejected. Gift delivery has written unit tests and awaits Claude's Studio run.
 Schema 11 adds `doubleLocks` for the [match-double receipt](economy-and-shop.md#products).
+`statistics.duelWins` (2026-12-31, duels won; missing means none) is optional too: no migration, but shut down old servers when publishing.
 `chests.misses` (2026-12-15) is optional: each chest's openings in a row without its good rarity, for the [climbing chance](economy-and-shop.md#classroom-treasure-chests); missing means none, so no migration, but an old server refuses a save that has it: shut down old servers when publishing (below).
 Schema 10 (2026-11-12) adds `paperJarMilli`: integer Paper subunits held in the jar, from 0 to the configured
 cap in milliunits. New and older saves start at 0; malformed or over-cap values are rejected. Jar fill and breaks
@@ -151,7 +152,8 @@ out that way, and the rest keep none. **All nine templates are in** (made 2026-1
 | `PPD_ProfileStore_DEV_v1` (the save) | key `Player_<id>` | Standard Key, key `Player_{UserId}` |
 | `PPD_ProfileStore_DEV_v1_LookOwners1` | key `Owner_<id>` (the owner's random code for the skin count) and `pick:<id>` (the deal they pressed) | Standard Key `Owner_{UserId}`; Standard Key `pick:{UserId}` |
 | `BugReports_<id>` (feedback, one store per player) | the store's name | Standard Data Store `BugReports_{UserId}` |
-| `Wins`, `Folds`, `PaperEarned`, `HighestLevel` (ordered: the leaderboards' numbers) | key `<id>` | Ordered Key `{UserId}`, one for each of the four |
+| `Wins`, `Folds`, `HighestLevel` (ordered: the leaderboards' numbers), `PaperEarned` (no longer written since 2026-12-31, its old numbers stay) | key `<id>` | Ordered Key `{UserId}`, one for each of the four |
+| `DuelWins` (ordered: duels won, from 2026-12-31, not published) | key `<id>` | **still to be made before it goes public:** Ordered Key `{UserId}` |
 | `MatchLevel` (each player's highest level for Roblox's matchmaking, from 2026-12-20, not yet published) | key `<id>` | Standard Key `{UserId}` (made 2026-12-20, [settings](../decisions/2026-12-20-matchmaking-mix.md#creator-hub-settings-made-2026-12-20-at-alans-ask-each-checked-after-saving)) |
 | `LoadTimes`, `MatchRecords` | none: a throwaway code per visit | none |
 
@@ -165,7 +167,7 @@ number) are removed once the new count (`c0:*`..`c6:*`) has filled on the live g
 | `src/server/Testers.luau` | Who besides the owner may use the test account: account numbers from the game's live settings; and the second list, `creators` ([what they get](../decisions/2026-12-27-creators-get-everything-unlocked.md)) |
 | `src/server/ProfileRuntime.luau` | One save session per player: load, autosave, final save, Studio mock |
 | `src/server/CosmeticOwners.luau` | Counts saved owners per cosmetic (by a random owner code) and imports older collections. `tests/unit/CosmeticOwners.spec.luau` covers repeats, interrupted updates and the code. |
-| `src/server/Leaderboards.luau` | Each player's wins, folds, Paper earned in matches (the save's `earnedPaperMilli`, kept since saves began) and highest level, in four ordered stores for the chalkboard; the level also in the plain store `MatchLevel` for Roblox's matchmaking. Every 5 minutes it reads each store's top 1000 (Studio reads them too but never writes; workspace `DevPretendBoard` swaps in pretend rows with a 20-letter name and 1.2M): the top 5 with names go to every client (workspace attribute `TopPilots`), each player's place to their own `<name>Place` attributes. `tests/unit/Leaderboards.spec.luau` |
+| `src/server/Leaderboards.luau` | Each player's wins, folds, highest level (the Rank column shows its badge) and duels won (`statistics.duelWins`), in four ordered stores for the chalkboard; the level also in the plain store `MatchLevel` for Roblox's matchmaking. Every 5 minutes it reads each store's top 1000 (Studio reads them too but never writes; workspace `DevPretendBoard` swaps in pretend rows with a 20-letter name and 1.2M): the top 5 with names go to every client (workspace attribute `TopPilots`), each player's place to their own `<name>Place` attributes. `tests/unit/Leaderboards.spec.luau` |
 | `src/shared/TopPilots.luau` | How the chalkboard writes numbers (in full to 99,999, then 120K, 1.2M, 3.4B) and places (1st... exact under 1,000 ahead, then 1000+). `tests/unit/TopPilots.spec.luau` |
 | `src/server/ProfileService.luau` | Changes to a save (rewards, missions, boosts, refolds), each applied exactly once |
 | `src/server/RewardQueue.luau` | Retries a failed reward without blocking the round |

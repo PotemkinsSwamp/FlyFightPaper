@@ -128,6 +128,7 @@ planes.ChildAdded:Connect(attach)
 for _, model in ipairs(planes:GetChildren()) do attach(model) end
 Camera.start(function() return plane end)
 require(script.Parent.FoldCam).start(function() return plane end)
+require(script.Parent.DuelSight).start(function() return plane end)
 require(script.Parent.GoingDown).start(function() return plane end) -- and what the flight earned
 require(script.Parent.MouseFence).start() -- a free pointer stays inside the window during a match
 require(script.Parent.RoomLife).start() -- the kids at the desks are never still

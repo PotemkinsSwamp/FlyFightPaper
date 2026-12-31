@@ -43,6 +43,18 @@ function Spec.run()
 		lobby:step(now - 100);lobby:act(b, { act = "found", yes = true })
 		lobby:step(now);assert(phase(lobby, a) == "SET" and phase(lobby, b) == "LOOK")
 	end)
+	test("lobby: one Roblox party looking one by one are partners; new rivals keeps the partners and never brings the old ones back", function()
+		local lobby = room()
+		local a, b, c, d = person(1), person(2), person(3), person(4)
+		a.PartyId, b.PartyId, c.PartyId, d.PartyId = "x", "x", "", ""
+		for _, p in { a, b } do lobby:act(p, { act = "look", size = 2 }) end
+		lobby:step(now);assert(phase(lobby, a) == "LOOK" and lobby.of[a] == lobby.of[b] and #lobby.of[a].people == 2)
+		lobby:act(c, { act = "look", size = 2 });lobby:step(now);assert(phase(lobby, c) == "FOUND" and phase(lobby, b) == "FOUND")
+		for _, p in { a, b, c } do lobby:act(p, { act = "found", yes = true }) end
+		local one, two = lobby:rivals({ a, b }), lobby:rivals({ c, d });one.refused[two] = true
+		assert(lobby:rivals({}) == nil)
+		lobby:step(now);assert(phase(lobby, a) == "LOOK" and phase(lobby, d) == "LOOK" and lobby.of[c] == lobby.of[d])
+	end)
 	test("lobby: a friend out of a match comes along, fights beside or against; whoever leaves lets the other stay", function()
 		local lobby, started, seen, rounds = room()
 		local a, b = person(1), person(2)

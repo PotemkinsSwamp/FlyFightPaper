@@ -1,6 +1,7 @@
 -- Duels (docs/systems/duels.md): two pilots, or two and two, on a small map of their own beside the running match. The rounds are
 -- shared/DuelRules; this flies them: the map, the planes, the bot that follows its player, what the screens are told and the Paper.
--- A duel: { id, rules, area, pilots = {[id]=plane}, people = {[player]=side}, bots = {[id]={level,start}}, sides, map }.
+-- A duel: { id, rules, area, pilots = {[id]=plane}, people = {[player]=side}, bots = {[id]={level,start}}, sides, map,
+-- empty = {places somebody left in the middle: a bot takes them before the next round} }.
 local Players = game:GetService("Players")
 local Root = game:GetService("ReplicatedStorage"):WaitForChild("FlyFightPaper")
 local Rules = require(Root.Shared.DuelRules)
@@ -31,7 +32,7 @@ function Service:start(sides, test)
 	self.serial += 1
 	local size = #sides[1]
 	local maps = MAPS[size]
-	local duel = { id = self.serial, people = people, match = {}, pilots = {}, bots = {}, sides = { {}, {} }, size = size, seats = sides, map = test and test.map or maps[self.serial % #maps + 1], test = test }
+	local duel = { id = self.serial, people = people, match = {}, pilots = {}, bots = {}, sides = { {}, {} }, size = size, empty = {}, fights = {}, serial = 0, seats = { table.clone(sides[1]), table.clone(sides[2]) }, map = test and test.map or maps[self.serial % #maps + 1], test = test }
 	local list = {}
 	for player in people do self.of[player] = duel;table.insert(list, player) end
 	duel.area = self.flight:openArea(duel.map, list)
@@ -54,17 +55,11 @@ function Service:board(duel)
 			table.insert(duel.sides[side], id)
 		end
 	end
-	duel.rules = Rules.new(duel.sides, workspace:GetServerTimeNow())
+	duel.rules, duel.empty, duel.fights = Rules.new(duel.sides, workspace:GetServerTimeNow()), {}, {}
 	for side, list in duel.seats do
 		for i, who in list do
 			local id, seat, p = duel.sides[side][i], self:seat(duel, side, i), nil
-			if who == "bot" then
-				local start = duel.test and duel.test.levels and duel.test.levels[side] or self:level(duel, 3 - side)
-				local _, tier = Rules.skill(require(Root.Generated.Gameplay).bots.profiles, start)
-				local loadout, name = self.bots.deal(tier, math.random(1, 1000))
-				duel.bots[id] = { start = start, level = start, quietSince = workspace:GetServerTimeNow() }
-				p = flight:add(nil, { id = id, name = "Rival bot", tier = tier, loadout = loadout, loadoutName = name, area = duel.area, seat = seat, duel = duel })
-				p.duelLevel = start
+			if who == "bot" then self:bot(duel, id, side, i)
 			else
 				if flight.pilots[who] then rounds:withdraw(who) end
 				flight:giveBack(who);rounds.joined[who] = nil
@@ -75,13 +70,35 @@ function Service:board(duel)
 				p = flight:add(who, { loadout = flight.selectedLoadout(who), skin = skin, trail = trail, lookKey = key, area = duel.area, seat = seat, duel = duel })
 				who:SetAttribute("InMatch", true)
 				pcall(Telemetry.event, who, "Duel", 1, "Step - started", "With - " .. self:against(duel, side), "Size - " .. duel.size)
+				self:place(duel, p, side, i)
 			end
-			p.side, p.place, p.team = side, i, duel.size > 1 and "team:" .. side or nil
-			p.model:SetAttribute("Team", p.team or "")
-			duel.pilots[id] = p
 		end
 	end
 	self:tell(duel)
+end
+function Service:place(duel, p, side, i)
+	p.side, p.place, p.team = side, i, duel.size > 1 and "team:" .. side or nil
+	p.model:SetAttribute("Team", p.team or "")
+	duel.pilots[p.id] = p
+end
+function Service:bot(duel, id, side, i, level)
+	local start = level or duel.test and duel.test.levels and duel.test.levels[side] or Rules.botLevel(self:levels(duel), side, i)
+	local _, tier = Rules.skill(require(Root.Generated.Gameplay).bots.profiles, start)
+	local loadout, name = self.bots.deal(tier, math.random(1, 1000))
+	duel.bots[id] = { start = start, level = start, quietSince = workspace:GetServerTimeNow(), nextAt = 0 }
+	local p = self.flight:add(nil, { id = id, name = "Bot", tier = tier, loadout = loadout, loadoutName = name, area = duel.area, seat = self:seat(duel, side, i), duel = duel })
+	p.duelLevel = start
+	self:place(duel, p, side, i)
+end
+-- Between rounds: a bot of their strength takes the place of whoever left in the middle.
+function Service:fill(duel)
+	for _, gone in duel.empty do
+		duel.serial += 1
+		local id = ("duel-bot:%d:%d:%d:%d"):format(duel.id, gone.side, gone.place, duel.serial)
+		duel.rules:enter(id, gone.side)
+		self:bot(duel, id, gone.side, gone.place, gone.level)
+	end
+	duel.empty = {}
 end
 
 function Service:against(duel, side)
@@ -92,13 +109,14 @@ end
 function Service:seat(duel, side, i)
 	return duel.area.seats[(duel.rules:endOf(side) - 1) * duel.size + i]
 end
--- How strong a bot starts: the average of the people it meets (a new pilot's rating is the start's: a rookie).
-function Service:level(duel, side)
-	local total, count = 0, 0
-	for player, theirs in duel.people do
-		if theirs == side then total += Rating.level(player:GetAttribute("PilotRating") or 0);count += 1 end
+-- How strong each side's people are, in the order of their places (a new pilot's rating is the start's: a rookie).
+local function levelOf(player) return Rating.level(player:GetAttribute("PilotRating") or 0) end
+function Service:levels(duel)
+	local levels = { {}, {} }
+	for side, list in duel.seats do
+		for _, who in list do if who ~= "bot" and duel.people[who] then table.insert(levels[side], levelOf(who)) end end
 	end
-	return count > 0 and total / count or 2
+	return levels
 end
 
 local function health(p) return p.model:GetAttribute("State") ~= "DESTROYED" and p.model:GetAttribute("Health") / p.stats.health or 0 end
@@ -133,22 +151,47 @@ function Service:run(duel, now)
 			p.serviceBusy = false;self.flight:launch(p)
 		end
 		for _, bot in duel.bots do bot.quietSince, bot.nextAt = now, now + Config.adapt_seconds end
+		table.insert(duel.fights, os.clock())
 	elseif did == "rest" or did == "over" then
 		self:home(duel)
-		if did == "over" then self:finish(duel, now) end
+		if did == "over" then self:finish(duel, now) else self:asleep(duel) end
 	end
-	if rules.phase == "FIGHT" then self:follow(duel, now) end
+	if not self.all[duel.id] then return end -- (nobody left)
+	if rules.phase == "REST" and duel.empty[1] then self:fill(duel);did = "rest" end
+	if rules.phase == "FIGHT" then
+		local flying = duel.test and not next(duel.people)
+		for player in duel.people do flying = flying or health(duel.pilots[tostring(player.UserId)]) > 0 end
+		if flying then self:follow(duel, now) else rules:botsAlone(now) end
+	end
 	local pulse = rules:pulse(now)
 	if did or pulse ~= duel.pulse then duel.pulse = pulse;self:tell(duel) end
 	if rules.phase == "OVER" and now >= duel.answerBy then self:settle(duel) end
 end
 
--- The bots follow the people they fight, every few seconds while they fly (DuelRules.adapt).
+-- Somebody who touched nothing for two rounds in a row goes back to the match, where the usual rule for the idle waits for them.
+function Service:asleep(duel)
+	local since = duel.fights[#duel.fights - 1]
+	for player in table.clone(duel.people) do
+		if since and (self.rounds.playtimeTouch[player] or since) + 20 < since then -- (the note of a touch comes every 20 seconds at most)
+			self:leave(player);self.rounds:join(player)
+		end
+	end
+end
+
+-- The bots follow the people they fight, every few seconds while they fly (DuelRules.adapt); never with people on both sides. A bot beside a
+-- player is as good as the weaker of those it meets.
 function Service:follow(duel, now)
+	local levels = self:levels(duel)
+	if #levels[1] > 0 and #levels[2] > 0 or duel.test and duel.test.levels then return end
+	local weakest
 	for id, bot in duel.bots do
-		if now < bot.nextAt or duel.test and duel.test.levels then continue end
+		if #levels[duel.pilots[id].side] == 0 then weakest = math.min(weakest or bot.level, bot.level) end
+	end
+	for id, bot in duel.bots do
+		if now < bot.nextAt then continue end
 		bot.nextAt = now + Config.adapt_seconds
 		local mine, theirs, side = {}, {}, duel.pilots[id].side
+		if #levels[side] > 0 then bot.level = weakest or bot.level;self.bots:setSkill(duel.pilots[id], bot.level);continue end
 		for _, p in duel.pilots do table.insert(p.side == side and theirs or mine, health(p)) end
 		local function mean(list) local sum = 0;for _, n in list do sum += n end return #list > 0 and sum / #list or 0 end
 		bot.level = Rules.adapt(bot.level, bot.start, duel.rules:lead(3 - side, mean(mine), mean(theirs)), now - bot.quietSince)
@@ -174,10 +217,12 @@ end
 function Service:finish(duel, now)
 	duel.answers, duel.answerBy, duel.earned = {}, now + Config.rest_seconds, {}
 	for player, side in duel.people do
-		local paper = self:mayPay(player, duel, side) and duel.rules:pay(side) or 0
+		local counts = self:mayPay(player, duel, side)
+		local paper, id = counts and duel.rules:pay(side) or 0, ("duel:%s:%d:%d"):format(game.JobId ~= "" and game.JobId or "studio", duel.id, math.floor(now))
 		duel.earned[player] = paper
+		if counts and side == duel.rules.winner then self.rounds:reward(player.UserId, id .. ":won", { kind = "statistics", deltas = { duelWins = 1 } }) end -- (the chalkboard's Duels column)
 		if paper > 0 then
-			self.rounds:reward(player.UserId, ("duel:%s:%d:%d"):format(game.JobId ~= "" and game.JobId or "studio", duel.id, math.floor(now)), { kind = "finalBonus", finalPaper = paper, finalXP = 0 }, nil, function() self.rounds:sendProfile(player) end)
+			self.rounds:reward(player.UserId, id, { kind = "finalBonus", finalPaper = paper, finalXP = 0 }, nil, function() self.rounds:sendProfile(player) end)
 		end
 		pcall(Telemetry.event, player, "Duel", 1, side == duel.rules.winner and "Step - won" or "Step - lost", "With - " .. self:against(duel, side), "Size - " .. duel.size)
 	end
@@ -195,17 +240,43 @@ function Service:mayPay(player, duel, side)
 	return ok
 end
 
+-- again: true, false or (two a side) "rivals": with my partner, against somebody else.
 function Service:answer(player, again)
 	local duel = self.of[player]
 	if not duel or not duel.answers or duel.answers[player] ~= nil then return end
-	duel.answers[player] = again == true
-	local all = true
-	for each in duel.people do all = all and duel.answers[each] ~= nil end
-	if all or not again then self:settle(duel) else self:tell(duel) end
+	duel.answers[player] = again == true or duel.size > 1 and again == "rivals" and "rivals"
+	if duel.size > 1 and not duel.answers[player] then self:free(duel, player);self.rounds:join(player) end
+	if self:answered(duel) or duel.size == 1 and not again then self:settle(duel) else self:tell(duel) end
+end
+function Service:answered(duel)
+	for each in duel.people do if duel.answers[each] == nil then return false end end
+	return true
+end
+-- Two a side: whoever wants new rivals takes their partner along to look for them; the rest play again, bots in the empty places.
+function Service:settleTwo(duel)
+	local going = { {}, {} }
+	for side, list in duel.seats do
+		local rivals = false
+		for _, who in list do rivals = rivals or duel.answers[who] == "rivals" end
+		for i, who in list do
+			if who == "bot" then continue end
+			local here = duel.people[who]
+			local answer = here and duel.answers[who]
+			if answer and not rivals then continue end
+			list[i] = "bot"
+			if here then
+				self:free(duel, who)
+				if answer then table.insert(going[side], who) else self.rounds:join(who) end
+			end
+		end
+	end
+	local one, two = self.rounds.lobby:rivals(going[1]), self.rounds.lobby:rivals(going[2])
+	if one and two then one.refused[two] = true end
 end
 -- Everybody said again: the same people, a new duel on the same map. One no, or no answer: all go back.
 function Service:settle(duel)
 	local again = true
+	if duel.size > 1 then self:settleTwo(duel) end
 	for player in duel.people do again = again and duel.answers[player] == true end
 	if again and next(duel.people) and not duel.rules.left then
 		for _, p in table.clone(duel.pilots) do self.flight:remove(p, "vacancy") end
@@ -221,9 +292,13 @@ function Service:leave(player)
 	self:free(duel, player)
 	if not duel.rules then return end -- (its map is still going up: `start` looks again)
 	local over = duel.rules.phase == "OVER"
+	for at, list in duel.seats do
+		local i = table.find(list, player)
+		if i and not over then list[i] = "bot";table.insert(duel.empty, { side = at, place = i, level = levelOf(player) }) end
+	end
 	duel.rules:leave(tostring(player.UserId), workspace:GetServerTimeNow())
 	if not next(duel.people) then self:close(duel)
-	elseif over then self:settle(duel)
+	elseif over then if duel.size == 1 or self:answered(duel) then self:settle(duel) else self:tell(duel) end
 	elseif duel.rules.phase == "OVER" then self:home(duel);self:finish(duel, workspace:GetServerTimeNow());self:tell(duel)
 	else self:tell(duel) end
 end

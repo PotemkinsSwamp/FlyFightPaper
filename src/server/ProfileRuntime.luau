@@ -528,7 +528,7 @@ function Runtime:update(e)
  e.player:SetAttribute("Paper",math.floor(e.snapshot.paperMilli/Economy.MILLI))
  if self.leaderboards and not e.real then -- (not a test account's)
   local st=e.snapshot.statistics
-  self.leaderboards:set(e.player,{Wins=st.wins,Folds=st.eliminations,PaperEarned=math.floor(e.snapshot.earnedPaperMilli/Economy.MILLI),HighestLevel=Economy.levelForXP(e.snapshot.xpMilli)})
+  self.leaderboards:set(e.player,{Wins=st.wins,Folds=st.eliminations,HighestLevel=Economy.levelForXP(e.snapshot.xpMilli),DuelWins=st.duelWins or 0})
  end
  e.player:SetAttribute("XP",math.floor(e.snapshot.xpMilli/Economy.MILLI))
  e.player:SetAttribute("Level",Economy.levelForXP(e.snapshot.xpMilli))

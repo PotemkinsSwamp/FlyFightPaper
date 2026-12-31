@@ -212,6 +212,7 @@ return {
 		incoming = "rbxassetid://76239099114989",
 		scribble = "rbxassetid://105921512119910",
 		arrow = "rbxassetid://93844659261583",
+		googlyEye = "rbxassetid://89969769159012", -- "Watching ..." in a duel, two a side (.planning/beta-05/googly)
 		ring = "rbxassetid://114300284068045",
 		bracket = "rbxassetid://133288006521198",
 		keyBox = "rbxassetid://116389741682536",
