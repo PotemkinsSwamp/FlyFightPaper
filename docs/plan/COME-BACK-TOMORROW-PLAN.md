@@ -310,7 +310,8 @@ Alan, 2026-12-30, on [the vault's finds](../research/ADAM-VAULT-2026-12-30.md): 
 - The chest and the boost are the ones the daily gift already gives, so they wait like those: the chest unopened, the boost until the player starts it.
 - **One creator's code per player** (Alan, 2026-12-30: yes): however far a code is passed on, a player gets one chest. Nobody can stop the passing on.
 - **A code lasts 3 weeks from the first time a player uses it** (Alan). Each code has its own 3 weeks (Claude's reading). A try by Alan, a tester or the creator must not start the clock (Claude's).
-- **One code per creator,** so we see how many players each video brought. Capital letters and spaces don't matter.
+- **One code per creator,** so we see how many players each video brought: a name of theirs, then FFP (Alan). The codes themselves are in the private creators' folder.
+- **A right code is never refused for how it is typed (Alan):** the box shows everything in capitals while you type, and small or capital letters don't matter. Spaces are ignored too (Claude's), so a name typed as two words works.
 - The list lives in the live settings, like the creators' list: a code can be added, ended or changed without a new version. No code goes into this repo (it would name the creator).
 - The server decides, never the player's device: it checks the code, that it hasn't ended and that this player hasn't used it, and allows a few tries a minute.
 - Answers in plain words: "Code used! Here are your gifts", "You already used this code", "This code has ended", "No such code".
