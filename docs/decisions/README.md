@@ -6,6 +6,7 @@ affects. If a decision is reversed, add a new note and mark the old one "Replace
 Claude's own smaller calls waiting for Alan's review live in [STATE](../../state/STATE.md) under
 "Decisions to review". Back to [HOME](../HOME.md).
 
+- [2026-12-30 A rare bot that is Alan, and a dev rank only Alan has](2026-12-30-the-dev-bot-and-the-dev-rank.md)
 - [2026-12-30 The Stubby Crayon and the Bomber open at level 18, the Paperclip at 11 (built, not published)](2026-12-30-the-crayon-opens-later.md)
 - [2026-12-30 The desk repairs by itself, no button (built, not published)](2026-12-30-the-desk-repairs-by-itself.md)
 - [2026-12-30 The Crash Course is two short halves in a small map, beside the match (built, not published)](2026-12-30-the-crash-course-in-fan-circle.md)
