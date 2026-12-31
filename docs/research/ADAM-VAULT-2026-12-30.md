@@ -5,7 +5,7 @@ no threats. Nothing in it was run or copied into the game. About 15 of the notes
 Everything under "Worth taking" was checked on Roblox's own pages or in our code; the "0.5" and "nothing decided" words are Claude's advice until Alan says yes.
 Back to [HOME](../HOME.md).
 
-**Alan, the same evening:** codes and the extra line come out with the duels, and the free try gets fixed instead of left off
+**Alan, the same evening:** codes come out before the first creator's video, the extra line with the duels, and the free try gets fixed instead of left off
 ([how each works](../plan/COME-BACK-TOMORROW-PLAN.md#codes-the-extra-line-and-the-free-try-of-a-2x-pass-alan)).
 
 ## Worth taking

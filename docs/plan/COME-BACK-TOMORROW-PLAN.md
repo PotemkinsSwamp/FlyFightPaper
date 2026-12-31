@@ -260,7 +260,7 @@ Alan likes modes that come and go by the day; his yes and no: [ruling](../decisi
 | Day | What has to be ready the day before | What starts |
 |---|---|---|
 | until Wed 6 | the three fixes; Alan plays duels and Paper Grab in FFP Test, on his phone too | |
-| **Thu 7** | duels, the clothesline vote, Paper Grab, [codes and the free try](#codes-the-extra-line-and-the-free-try-of-a-2x-pass-alan) | **0.5 starts: duels and Paper Grab,** the extra line under the name |
+| **Thu 7** | duels, the clothesline vote, Paper Grab, [the free try](#codes-the-extra-line-and-the-free-try-of-a-2x-pass-alan) (codes come earlier) | **0.5 starts: duels and Paper Grab,** the extra line under the name |
 | Fri 8 | Ink Spill | Ink Spill |
 | Sat 9 | Homework, with its bot test | Steal the Homework |
 | Sun 10 | Gold Rush | Gold Rush |
@@ -298,9 +298,11 @@ His idea, 2026-12-30: whoever pays Robux chooses the mode of the next match, any
 - **What to count:** picks sold, and how many others leave the room when a picked mode starts, against a voted one.
 
 ### Codes, the extra line and the free try of a 2x pass (Alan)
-Alan, 2026-12-30, on [the vault's finds](../research/ADAM-VAULT-2026-12-30.md): codes and the extra line come out with the duels; and the game should learn to tell a free try of a pass from a purchase "instead of just turning it off".
+Alan, 2026-12-30, on [the vault's finds](../research/ADAM-VAULT-2026-12-30.md): the extra line comes out with the duels (codes too at first; see below); and the game should learn to tell a free try of a pass from a purchase "instead of just turning it off".
 
 **Who builds it (Alan, the same evening):** the codes and the pass fix go to the main session. **When: now, not with the January 7 update** (Alan, later that evening).
+
+**Codes come out before January 7 (Alan, 2026-12-30, later):** they have to work "as soon as" the first creator's video comes out, and that one may be ready any day. So codes are the first thing to build. That creator is asked to post only after we say the code works.
 
 **Codes. What a code gives (Alan):** **600 Paper, a Sticker chest and a 2x XP boost of 15 minutes.** "Which is a lot, but you know." For scale: a match pays about 330 Paper; a Sticker chest costs 3,000 Paper or 135 Robux in the Shop.
 **Where (Alan):** "We need a code section in the shop."
@@ -317,7 +319,7 @@ Alan, 2026-12-30, on [the vault's finds](../research/ADAM-VAULT-2026-12-30.md): 
 - Answers in plain words: "Code used! Here are your gifts", "You already used this code", "This code has ended", "No such code".
 - **What to count:** each code used, and whether it was a new player.
 - The box is a new screen: a picture for Alan first.
-- **A video that comes out before January 7 can't say a code that works yet.** Then the code goes into the video's description or pinned comment on the 7th.
+- **Its worth, for the videos: "over 180 Robux"** (Alan wanted the whole gift's worth said): chest 135, boost 10, and 600 Paper about 40 at the small pack's rate (1,500 for 99). If a price in the Shop changes, this changes too.
 
 **The extra line** (Roblox's Promotional Text): "Duels", put in on January 7, once the update is live. Creator Hub > Game details.
 
