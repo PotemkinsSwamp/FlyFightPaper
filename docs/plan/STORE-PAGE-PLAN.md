@@ -8,7 +8,7 @@ he approved the title, icon, five pictures, description and video the same days.
 **Redone and live, 2026-12-28 (Alan: "go ahead"), with his own set of thumbnail prompts. The icon, pictures and description further down are the older ones.**
 - **Icon:** The throw on bright blue, A of [three](../../.planning/store-page/refine/icons-now-and-new.jpg). It won the ad by far ([the last numbers](../research/ROBLOX-ADS-2026-12-22.md#the-first-days-numbers-read-from-ads-manager-2026-12-23-about-0100-1246-spent)).
 - **Pictures:** [eight new ones](../../.planning/store-page/new/new-thumbnails.jpg), drawn from scratch, in the order 3, 5, 2, 6, 1, 4, 7, 8, after the page video (still in review). Touched-up old ones were refused: "i wanted new thumbnails from scratch". Their planes and buildings are simpler than the game's.
-- **Description:** [as it is up now](../../.planning/store-page/refine/description.txt), 986 characters, with emojis (his template). The "Yeah" credit is out: Street Race was refused, and the page video's song is from Roblox's catalogue.
+- **Description:** [as it is up now](../../.planning/store-page/refine/description.txt), 999 characters since 2026-12-31 (the group line now names the [roadmap](GROUP-ROADMAP.md)), with emojis (his template). The "Yeah" credit is out: Street Race was refused, and the page video's song is from Roblox's catalogue.
 - **The Home tile is unchanged** until 2026-12-30 (Roblox's picture test needs its week); then his yes for a new set, with The throw kept in.
 
 ## What a player sees before they ever join

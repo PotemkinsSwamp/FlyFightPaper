@@ -1,4 +1,4 @@
-# A roadmap picture for the group (Alan, 2026-12-31; third picture made, waits for his word, nothing posted)
+# A roadmap picture for the group (Alan, 2026-12-31; **live in the group since 2026-12-31**, Alan: "Yeah, that's good")
 
 **Alan:** a roadmap in the group with pictures people can see, from where the game is now to update 3. Made with Codex from the game's own 2D art, "make it look nice. But let's get the information first." And: **"we also dont want to give exact details."**
 
@@ -24,7 +24,7 @@ Our Treasure Map from the Rewards screen, **mixed** (Alan: "I don't want it to b
 
 **[The third picture](../../.planning/group-roadmap.jpg)** (1860 x 960, twice the size the group shows) has the first one's layout, laid together by a script from our own 2D pieces: the menu's cork board, the Treasure Map's blue paper, flag, chest, X and pencil lighthouse, the game's crayon strokes for the frames, the dashes and the train's track, the shop's torn cream paper, the game's lettering, the beta planes, the volcano stamp, and Toybox's chest, castle, duck, star, balloons, pinwheel and train. **Two pieces were newly drawn by Codex, each alone as a cut-out:** [the little map](../../.planning/group-roadmap-map.png) and [our hangar in the snow](../../.planning/group-roadmap-hangar.png) (we had no 2D hangar). The script is on Alan's PC, `D:/Codex-jobs/roadmap/build2.py`.
 
-**The text under it** (a draft, about 800 letters):
+**The text under it** (as posted, 575 letters; title "Roadmap: what's coming to Fly Fight Paper"; no notice to all members):
 
 > Here is where Fly Fight Paper is headed!
 >
@@ -38,7 +38,9 @@ Our Treasure Map from the Rewards screen, **mixed** (Alan: "I don't want it to b
 >
 > We are still in beta, so plans can change. Tell us what you want to see first!
 
-## Where it can stand (seen in the group's own forms, 2026-12-31; nothing posted)
+## Where it stands
+- **The game's description points to it** (Alan, 2026-12-31: "join the group, see the roadmap, something like that"): "Join the CatNap Games Studio group: see the roadmap + free trail chest!" That fills 999 of its 1,000 letters.
+- **No clickable link to the group on the game's page yet.** Creator Hub > the game > Social links takes up to 3 and holds none (seen 2026-12-31); asked Alan.
 - **An announcement takes one picture, shown at 930 x 480,** a title of 120 letters and 1,000 letters of text. It can also carry a poll with up to 4 answers and send a notice to all members.
 - The description is words only, up to 1,000 letters. Not checked: whether a link in it can be clicked, and whether an announcement has a link of its own.
 - The cover photo is a second place for a picture (720 x 228 or 1440 x 456); today it is the CatNap cat.
