@@ -255,7 +255,7 @@ Alan likes modes that come and go by the day; his yes and no: [ruling](../decisi
 
 **The start: Thursday, January 7** (Alan, 2026-12-30, later: "we'll probably do the event tomorrow, and it'll start the 7th. And then from there, we'll start the things"; before that the 4th and the 9th). The event page and the group post are up since December 30. Each mode comes out on its own day. The screens: [pictures of all of them](BETA-05-SCREENS.md).
 
-*The days (Claude's, not agreed): the order stays, it only begins on a Thursday. The name of the day on the Class Schedule moves along; after the first week the blimp can go back to a Saturday.*
+*The days (Claude's; Alan, 2026-12-30: "Yes, that order"): the order stays, it only begins on a Thursday. The name of the day on the Class Schedule moves along; after the first week the blimp can go back to a Saturday.*
 
 | Day | What has to be ready the day before | What starts |
 |---|---|---|
