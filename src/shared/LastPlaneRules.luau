@@ -23,7 +23,7 @@ local N = Rules.NUMBERS
 
 -- options: { now, random, ids, room = { x, z } (its size, middle at 0,0), spots = { { x, z }, ... } (where a round's light may end) }
 function Rules.new(options)
-	local self = setmetatable({ random = options.random, spots = options.spots, bag = {}, radius = math.sqrt(options.room.x ^ 2 + options.room.z ^ 2) / 2,
+	local self = setmetatable({ random = options.random, spots = options.spots, bag = {}, room = options.room,
 		ids = {}, here = {}, score = {}, wins = {}, kills = {}, reached = {}, round = 0, events = {} }, Rules)
 	for _, id in options.ids do self:enter(id, nil, options.now) end
 	self:_fight(options.now)
@@ -88,13 +88,14 @@ function Rules:_time(now)
 	return if self.phase == "FIGHT" then now - self.startedAt else nil
 end
 
--- The lit circle on the floor plan. It covers the whole room, then moves and shrinks evenly onto the end spot.
-function Rules:light(now)
-	local t = self:_time(now)
-	if t and t >= N.black_at then return { x = self.spot.x, z = self.spot.z, radius = 0 } end
+-- The lit circle on the floor plan, t seconds into a round (nil: between rounds). It covers the whole room, then moves and shrinks evenly
+-- onto the end spot. Every screen draws it from this too.
+function Rules.lightAt(t, spot, room)
+	if t and t >= N.black_at then return { x = spot.x, z = spot.z, radius = 0 } end
 	local share = t and math.clamp((t - N.lights_out_at) / (N.overtime_at - N.lights_out_at), 0, 1) or 0
-	return { x = self.spot.x * share, z = self.spot.z * share, radius = self.radius * (1 - share) + N.end_across / 2 * share }
+	return { x = spot.x * share, z = spot.z * share, radius = math.sqrt(room.x ^ 2 + room.z ^ 2) / 2 * (1 - share) + N.end_across / 2 * share }
 end
+function Rules:light(now) return Rules.lightAt(self:_time(now), self.spot, self.room) end
 
 function Rules:lit(position, now)
 	local light = self:light(now)

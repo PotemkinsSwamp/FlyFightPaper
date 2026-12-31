@@ -391,6 +391,7 @@ function Spec.run()
      paper+=pack.paper*1000;xpSeconds+=pack.xp_seconds
      assert(f.profile.LastSavedData.starterPack.bought and f.profile.LastSavedData.tokensBought>=pack.tokens)
     elseif offer.benefit=="upgrade_token" then assert(f.profile.LastSavedData.tokensBought>=1)
+    elseif offer.benefit=="mode_pick" then assert(f.profile.LastSavedData.extensions.modePicks==1)
     elseif offer.benefit=="unfold" then assert(f.outcomes[#f.outcomes].value.type=="UnfoldKept" and next(f.profile.LastSavedData.upgrades)==nil) -- (nothing to take back here: kept for later)
     elseif offer.benefit=="paper_jar" then
      assert(f.outcomes[#f.outcomes].value.type=="PaperJarBroken" and f.outcomes[#f.outcomes].value.paper==0)
@@ -419,7 +420,7 @@ function Spec.run()
    end
   end
   local lookOffers=0;for _,o in ipairs(f.commerce.catalog.offers) do if o.benefit=="look_unlock" then lookOffers+=1 end end
-  assert(parts>0 and looks==lookOffers and lookOffers==70 and emotes==14 and n==53+parts+looks+emotes and streaks==7 and n==#f.commerce.catalog.offers-2-streaks-7) -- (2 passes, 7 weekly deals)
+  assert(parts>0 and looks==lookOffers and lookOffers==70 and emotes==14 and n==54+parts+looks+emotes and streaks==7 and n==#f.commerce.catalog.offers-2-streaks-7) -- (2 passes, 7 weekly deals)
   assert(f.profile.LastSavedData.paperMilli==paper and f.profile.LastSavedData.purchasedPaperMilli==paper)
   assert(f.profile.LastSavedData.xpMilli==xp)
   local kept={xp=0,paper=0} -- (bought boosts wait too: none of it is running)

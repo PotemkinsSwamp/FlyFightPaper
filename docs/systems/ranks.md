@@ -3,10 +3,10 @@
 ## What the player sees
 A small cut-paper badge before every pilot's name, wherever a name shows (Alan 2026-11-30: "the ranks need to be
 everywhere there is a name"): over the planes, the kill feed, the report card rows and its "Top of the class" note,
-the round-winner banner, the winners' name plates, the "Folded by X's" card and your eraser's lock strip. Ten ranks, one per five levels: Creased (levels 1-4), Folded, Dart, Glider, Swift, Hawk,
-Falcon, Eagle, Thunderbird, Phoenix (45-50). Each prestige adds a gold star along the badge's foot. Your own badge
+the round-winner banner, the winners' name plates, the "Folded by X's" card and your eraser's lock strip. Ten ranks by [Rank Points](duels.md#rank-points), 100 points each: Creased, Folded, Dart, Glider, Swift, Hawk,
+Falcon, Eagle, Thunderbird, Phoenix. Each prestige adds a gold star along the badge's foot. Your own badge
 sits after "Level 12" on the main menu's stats card and the report card; the report card's last line says
-"Next rank: Glider in 3 levels". Every fifth level the level-up note says "RANK UP!" with the new badge. Bots wear a
+"40 points to Glider". Bots wear a
 rank from their skill. Roblox's chat can't show pictures, so a chat line starts with the rank as a coloured word:
 "[Dart] itsfinn: gg", the word in its badge's main colour.
 
@@ -21,18 +21,18 @@ then (the badges elsewhere are unaffected). Alan's first look (2026-11-30, [play
 [ranks decision](../decisions/2026-11-30-ranks-by-level.md).
 
 ## Rules
-- Rank = level // 5 + 1, capped at 10. Prestige never changes the rank, only the stars (up to 10, squeezed closer
+- The badge shows the best rank of the season (`Rank`, set by ProfileRuntime); by level until 2026-12-31. Prestige never changes the rank, only the stars (up to 10, squeezed closer
   past three).
-- Bots (Alan 2026-11-30, "spread, like real players"): rookies levels 1-14, veterans 10-34, aces 30-50, and one ace in
+- A bot's rank by its skill: rookie 1-2, regular 2-4, veteran 4-6, ace 6-8 (`Ranks.botRank`). Their levels (Alan 2026-11-30, "spread, like real players"): rookies levels 1-14, veterans 10-34, aces 30-50, and one ace in
   four has 1-2 prestige stars. Seeded by the bot's identity, so a bot keeps its rank all match.
-- A player's rank is read live from their Level and Prestige attributes (ProfileRuntime); the report card and kill
+- A player's rank is read live from their Rank and Prestige attributes (ProfileRuntime); the report card and kill
   feed use the flight record's rank, taken when the round starts.
 - Your own kill-feed lines say "you" with no badge.
 
 ## Code
 | File | What it does |
 |---|---|
-| `src/shared/Ranks.luau` | Names, rank from level, next rank, bot levels, the badge picture with prestige stars |
+| `src/shared/Ranks.luau` | Names, bot ranks and levels, the badge picture with prestige stars |
 | `src/first/UIAssets.luau` (`ranks`) | The ten badge pictures in order (sources and upload records in `assets/ui/ranks/`) |
 | `src/server/FlightService.luau` | Bots' levels at `add` (`Ranks.pilot` reads any pilot's), the badge in the `PilotName` billboard |
 | `src/server/RoundRuntime.luau` | Refreshes the name-tag badge each life; adds `level`/`prestige` to the roster and results rows |
@@ -40,11 +40,11 @@ then (the badges elsewhere are unaffected). Alan's first look (2026-11-30, [play
 | `src/client/Bootstrap.client.luau` | Rank words in Roblox's chat (`TextChatService.OnIncomingMessage`); colours are `Ranks.COLOURS` |
 | `src/client/NameLine.luau` | Draws a line that names pilots as words and badges (measured, shrinks to fit) |
 | `src/client/CombatEffects.luau` | Kill-feed lines through NameLine (slips 530 wide in `FlightHUD`) |
-| `src/client/FlightHUD.luau` | The lock strip's target (the server sends `LockLevel`) |
+| `src/client/FlightHUD.luau` | The lock strip's target (the server sends `LockRank`) |
 | `src/client/RoundEnd.luau`, `src/client/LevelBar.luau` | Report card rows, its note and the winner banner; your badge after "Level N"; the next-rank line |
 | `src/client/WinnersCutscene.luau` | The badge before each winner's name on the plates |
-| `src/client/UnlockMoment.luau` | "RANK UP!" level-up note |
-| `tests/unit/Ranks.spec.luau` | Rank per level, next rank, bot spans, stars |
+| `src/client/UnlockMoment.luau` | The level-up note |
+| `tests/unit/Ranks.spec.luau` | Names, bot spans, stars |
 
 ## Tuning numbers
 Bot level spans and the ace star share are in `Ranks.luau` (`BOT_LEVELS`, `botLevel`).

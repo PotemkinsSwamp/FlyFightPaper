@@ -128,6 +128,7 @@ function Service:_processReceipt(info)
    player:SetAttribute("MatchDoubled",value.matchId)
   end
   if ok and type(value)=="table" and value.type=="UpgradeTokenGranted" and self.onToken then pcall(self.onToken,player) end
+  if ok and type(value)=="table" and value.type=="ModePickBought" and self.onPick then task.defer(self.onPick,player) end
   granted=ok;code=value;completed=true
  end)
  if not queued then return Decisions.NotProcessedYet end

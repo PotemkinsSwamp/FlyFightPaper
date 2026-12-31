@@ -1,0 +1,410 @@
+-- What hangs and trails in the air in Paper Grab and Steal the Homework (docs/systems/day-modes.md; pictures .planning/beta-05/20 and
+-- 22): the fallen planes' balls and the strings of them, the homework as a sheet or a flag, the two desks' lights. Only a look: the server
+-- decides who caught what (DayView). Nothing on any other day.
+local RunService = game:GetService("RunService")
+local Root = game:GetService("ReplicatedStorage"):WaitForChild("FlyFightPaper")
+local Aircraft = require(Root.Shared.Aircraft)
+local Rooms = require(Root.Shared.Rooms)
+local Assets = require(Root.Shared.UIAssets)
+local DayState = require(script.Parent.DayState)
+local Light = require(script.Parent.LightMode)
+local PaperUI = require(script.Parent.PaperUI)
+
+local DayAir = {}
+
+local WHITE, PAPER = Color3.fromRGB(252, 252, 255), Color3.fromRGB(246, 243, 230)
+local RED, BLUE, GOLD = Color3.fromRGB(215, 40, 40), Color3.fromRGB(40, 80, 210), Color3.fromRGB(255, 205, 40)
+local COLOUR = { red = RED, blue = BLUE }
+local BALL, SMALL = 9 * 0.62, 3 * 0.62 -- cube sizes; the turned corners make them about 9 and 3 studs (PlaneDeaths' ball)
+local RING_FAR, STRING_FAR = 700, 500
+local MOST, SPACE, TAIL = 5, 7, Vector3.new(0, 0, 5) -- balls on a string, studs between them, the plane's rear from its Root
+local LONG, TALL, PPS = 26, 16, 20 -- the sheet in studs, and its pixels a stud
+local CORD = 12 -- the flag's two strings
+local V, U = Vector2.new, UDim2.fromScale
+
+local folder, mode, loop, last
+local balls, strings, moving, places = {}, {}, {}, {}
+local flag, desks -- HOMEWORK
+
+local function move(part, cf) table.insert(moving, part); table.insert(places, cf) end
+
+local function make(class, parent, props)
+	local made = Instance.new(class)
+	for key, value in props do made[key] = value end
+	made.Parent = parent
+	return made
+end
+local function piece(parent, size, colour, props)
+	local part = make("Part", nil, { Anchored = true, CanCollide = false, CanQuery = false, CanTouch = false, CastShadow = false,
+		Massless = true, Material = Enum.Material.SmoothPlastic, Size = size, Color = colour })
+	for key, value in props or {} do part[key] = value end
+	part.Parent = parent
+	return part
+end
+local function words(parent, text, colour, props)
+	local label = make("TextLabel", parent, { BackgroundTransparency = 1, Text = text, FontFace = PaperUI.font, TextColor3 = colour, TextScaled = true })
+	for key, value in props do label[key] = value end
+	return label
+end
+local function billboard(adornee, size, far)
+	return make("BillboardGui", folder, { Adornee = adornee, Size = size, AlwaysOnTop = true, LightInfluence = 0, MaxDistance = far or math.huge })
+end
+local function ring(parent, colour, share)
+	return make("ImageLabel", parent, { BackgroundTransparency = 1, Image = Assets.hud.ring, ImageColor3 = colour,
+		AnchorPoint = V(0.5, 0.5), Position = U(0.5, 0.5), Size = U(share, share) })
+end
+
+-- The fallen plane's paper colours then white, as PlaneDeaths crumples it.
+local function palette(model, team)
+	local colours, seen = {}, { [WHITE:ToHex()] = true }
+	local look = model and model:FindFirstChild("Appearance")
+	for _, part in look and Aircraft.pieces(look) or {} do
+		local key = part:IsA("BasePart") and part:GetAttribute("Region") == "paper" and part.Color:ToHex()
+		if key and not seen[key] then seen[key] = true; table.insert(colours, part.Color) end
+	end
+	if #colours == 0 then colours[1] = COLOUR[team] or PAPER end
+	table.insert(colours, WHITE)
+	return colours
+end
+
+-- A crumpled ball: a few cubes turned every which way.
+local function cubes(parent, count, size, colours, clear)
+	local out = {}
+	for i = 1, count do
+		local colour = i % 3 == 0 and WHITE or colours[i % math.max(1, #colours - 1) + 1]
+		out[i] = { part = piece(parent, Vector3.one * size, colour, { Transparency = clear }),
+			turn = CFrame.Angles(math.random() * 6.3, math.random() * 6.3, math.random() * 6.3) }
+	end
+	return out
+end
+
+-- Towed like a kite's tail: each point keeps its distance from the one before and eases round to straight behind.
+local function tow(points, count, lead, back, space, ease)
+	for i = 1, count do
+		local prev = i == 1 and lead or points[i - 1]
+		local way = points[i] and points[i] - prev or back
+		way = (way.Magnitude > 1e-3 and way.Unit or back):Lerp(back, ease)
+		points[i] = prev + (way.Magnitude > 1e-3 and way.Unit or back) * space
+	end
+end
+local function thread(part, a, b)
+	local long = (a - b).Magnitude
+	if math.abs(part.Size.Z - long) > 0.2 then part.Size = Vector3.new(part.Size.X, part.Size.Y, long) end
+	move(part, CFrame.lookAt((a + b) / 2, a))
+end
+
+-- GRAB ---------------------------------------------------------------------------------------------------------------
+
+local function newBall(info, view)
+	local enemy = info.team ~= view.teams[DayState.me]
+	local ball = { born = os.clock(), ends = info.endsAt, at = Vector3.new(info.x, info.y, info.z) }
+	ball.cubes = cubes(folder, Light.on() and 4 or 7, 0.05, palette(DayState.plane(info.fell), info.team), 0.25)
+	for _, cube in ball.cubes do cube.part.CFrame = CFrame.new(ball.at) * cube.turn end
+	-- Ring and sign, never colour alone: an arrow down on an enemy's, a plus on your team's.
+	local gui = billboard(ball.cubes[1].part, UDim2.new(15, 16, 15, 16), RING_FAR)
+	local colour = enemy and RED or BLUE
+	ring(gui, colour, 0.72)
+	words(gui, enemy and "▼" or "+", enemy and RED or WHITE, { AnchorPoint = V(0.5, 0.5),
+		Position = U(0.5, enemy and 0.08 or 0.5), Size = enemy and U(0.24, 0.18) or U(0.5, 0.5), TextStrokeTransparency = 0 })
+	ball.gui = gui
+	return ball
+end
+
+local function dropBall(ball)
+	for _, cube in ball.cubes do cube.part:Destroy() end
+	ball.gui:Destroy()
+end
+
+local function nearest(at)
+	local best, far = nil, math.huge
+	for _, model in workspace.Planes:GetChildren() do
+		local body = model:GetAttribute("State") == "FLYING" and model:FindFirstChild("Root")
+		if body and (body.Position - at).Magnitude < far then best, far = body, (body.Position - at).Magnitude end
+	end
+	return best
+end
+
+local function grabbed(view, before)
+	if not before then return false end
+	for id, n in view.strings do
+		if n > (before.strings[id] or 0) then return true end
+	end
+	for id, n in view.points do
+		if n ~= (before.points[id] or 0) then return true end
+	end
+	return false
+end
+
+local function hearGrab(view, before)
+	local here = {}
+	for _, info in view.balls do
+		here[info.id] = true
+		balls[info.id] = balls[info.id] or newBall(info, view)
+	end
+	local taken = grabbed(view, before)
+	for id, ball in balls do
+		if not here[id] and not ball.gone then
+			ball.gone, ball.gui.Enabled = os.clock(), false
+			-- (one that ran out of time fell, whatever else happened in the same moment)
+			ball.to = taken and DayState.left(ball.ends) > 0.3 and nearest(ball.at) or nil
+		end
+	end
+end
+
+local function stepBalls(now, half)
+	local server = workspace:GetServerTimeNow()
+	for id, ball in balls do
+		local at, size, clear = ball.at, BALL * math.min(1, 0.1 + (now - ball.born) / 0.25), 0
+		if ball.gone then
+			local age = now - ball.gone
+			if ball.to then
+				local t = age / 0.2
+				at, size = at:Lerp(ball.to.Position, math.min(1, t)), BALL * (1 - t)
+			else
+				at -= Vector3.yAxis * (75 * age * age) -- PlaneDeaths' ball gravity
+				clear = age / 0.8
+			end
+			if size <= 0 or clear >= 1 then dropBall(ball); balls[id] = nil; continue end
+		else
+			local left = ball.ends - server
+			local on = left > 3 or math.floor(left * 4) % 2 == 0
+			if ball.gui.Enabled ~= on then ball.gui.Enabled = on end
+			clear = on and 0 or 0.7
+			if half then continue end
+		end
+		local turn = CFrame.new(at) * CFrame.Angles(now * 0.35, now * 0.9, 0)
+		for _, cube in ball.cubes do
+			if cube.part.Size.X ~= size then cube.part.Size = Vector3.one * math.max(0.05, size) end
+			cube.part.LocalTransparencyModifier = clear
+			move(cube.part, turn * cube.turn)
+		end
+	end
+end
+
+local function newString(id, view)
+	local s = { folder = make("Folder", nil, { Name = id }), balls = {}, lines = {}, points = {}, shown = MOST }
+	local carried = view.teams[id] == "red" and BLUE or RED -- the balls on a string are the other team's
+	for i = 1, MOST do
+		s.lines[i] = piece(s.folder, Vector3.new(0.18, 0.18, SPACE), WHITE)
+		s.balls[i] = cubes(s.folder, Light.on() and 1 or 3, SMALL, { carried, WHITE }, 0)
+	end
+	return s
+end
+
+local function stepStrings(dt)
+	local view, low, eye = DayState.view, Light.on(), workspace.CurrentCamera.CFrame.Position
+	for id in view.teams do
+		local model = DayState.plane(id)
+		local n = model and model:GetAttribute("Strung")
+		local body = n and model:FindFirstChild("Root")
+		local state = body and model:GetAttribute("State")
+		local show = body and state ~= "DESK" and state ~= "DESTROYED" and (not low or (body.Position - eye).Magnitude < STRING_FAR)
+		local s = strings[id]
+		if not show then
+			if s and s.folder.Parent then s.folder.Parent = nil; table.clear(s.points) end
+			continue
+		end
+		if not s then s = newString(id, view); strings[id] = s end
+		if s.model ~= model then s.model = model; table.clear(s.points) end -- (a new life)
+		n = math.min(n, MOST)
+		if s.shown ~= n then
+			s.shown = n
+			for i = 1, MOST do
+				local parent = i <= n and s.folder or nil
+				s.lines[i].Parent = parent
+				for _, cube in s.balls[i] do cube.part.Parent = parent end
+			end
+		end
+		s.folder.Parent = folder
+		local lead, back = body.CFrame * TAIL, -body.CFrame.LookVector
+		if low then
+			for i = 1, n do s.points[i] = lead + back * SPACE * i end
+		else
+			tow(s.points, n, lead, back, SPACE, 1 - math.exp(-1.5 * dt))
+		end
+		for i = 1, n do
+			thread(s.lines[i], i == 1 and lead or s.points[i - 1], s.points[i])
+			local at = CFrame.new(s.points[i])
+			for _, cube in s.balls[i] do move(cube.part, at * cube.turn) end
+		end
+	end
+end
+
+-- HOMEWORK -----------------------------------------------------------------------------------------------------------
+
+-- One side of one slice: its strip of the ruled page, `from` pixels along it.
+local function page(slice, face, from, width)
+	local gui = make("SurfaceGui", slice, { Face = face, SizingMode = Enum.SurfaceGuiSizingMode.PixelsPerStud, PixelsPerStud = PPS,
+		LightInfluence = 0.4, ClipsDescendants = true })
+	for y = 60, TALL * PPS - 20, 48 do
+		make("Frame", gui, { BorderSizePixel = 0, BackgroundColor3 = Color3.fromRGB(160, 195, 232), Position = UDim2.fromOffset(0, y), Size = UDim2.new(1, 0, 0, 3) })
+	end
+	local function write(text, colour, x, y, w, h)
+		if x + w <= from or x >= from + width then return end
+		return words(gui, text, colour, { Position = UDim2.fromOffset(x - from, y), Size = UDim2.fromOffset(w, h) })
+	end
+	write("A+", RED, 24, 50, 170, 190)
+	make("Frame", gui, { BorderSizePixel = 0, BackgroundColor3 = RED, Position = UDim2.fromOffset(30 - from, 232), Size = UDim2.fromOffset(150, 10), Rotation = -4 })
+	write("5+3=8", PaperUI.INK, 220, 80, 130, 62)
+	write("2+6=8", PaperUI.INK, 220, 180, 130, 62)
+	write("7+4=11", PaperUI.INK, 370, 80, 130, 62)
+	write("9+1=10", PaperUI.INK, 370, 180, 130, 62)
+end
+
+local function newFlag()
+	local n = Light.on() and 3 or 6
+	local f = { n = n, long = LONG / n, slices = {}, points = {}, cords = {} }
+	local width = LONG * PPS / n
+	for i = 1, n do
+		local slice = piece(folder, Vector3.new(0.15, TALL, f.long), PAPER)
+		-- Slice 1 is the one nearest the plane (-Z); each face reads the right way round.
+		page(slice, Enum.NormalId.Right, (n - i) * width, width)
+		page(slice, Enum.NormalId.Left, (i - 1) * width, width)
+		f.slices[i] = slice
+	end
+	for i = 1, 2 do f.cords[i] = piece(folder, Vector3.new(0.18, 0.18, CORD), WHITE) end
+	local mark = billboard(f.slices[math.ceil(n / 2)], UDim2.fromOffset(54, 54))
+	mark.StudsOffsetWorldSpace = Vector3.new(0, TALL, 0)
+	ring(mark, GOLD, 1)
+	words(mark, "A+", GOLD, { AnchorPoint = V(0.5, 0.5), Position = U(0.5, 0.5), Size = U(0.66, 0.6), TextStrokeTransparency = 0 })
+	f.mark = mark
+	f.outline = make("Highlight", folder, { FillTransparency = 1, OutlineColor = GOLD, DepthMode = Enum.HighlightDepthMode.AlwaysOnTop, Enabled = false })
+	return f
+end
+
+local function showFlag(sheet, cords)
+	for _, slice in flag.slices do
+		slice.LocalTransparencyModifier = sheet and 0 or 1
+		for _, gui in slice:GetChildren() do gui.Enabled = sheet end
+	end
+	for _, cord in flag.cords do cord.LocalTransparencyModifier = cords and 0 or 1 end
+end
+
+local function stepFlag(dt, now, half)
+	local view = DayState.view
+	local carried = view.state == "CARRIED"
+	local model = carried and DayState.plane(view.carrier) or nil
+	local body = model and model:GetAttribute("State") ~= "DESTROYED" and model:FindFirstChild("Root")
+	if flag.outline.Adornee ~= (body and model or nil) then flag.outline.Adornee, flag.outline.Enabled = body and model or nil, not not body end
+	local at = not carried and view.at and (DayState.left(view.backAt) or 0) == 0 and Vector3.new(view.at[1], view.at[2], view.at[3])
+	local sheet, cords = body and true or at and true or false, body and true or false
+	if flag.sheet ~= sheet or flag.cordsOn ~= cords then flag.sheet, flag.cordsOn = sheet, cords; showFlag(sheet, cords) end
+	flag.mark.Enabled = at and true or false
+	if not body then
+		flag.model = nil
+		if at and not half then
+			local hung = CFrame.new(at) * CFrame.Angles(0, now * 0.4, 0)
+			for i, slice in flag.slices do move(slice, hung * CFrame.new(0, 0, (i - (flag.n + 1) / 2) * flag.long)) end
+		end
+		return
+	end
+	if flag.model ~= model then flag.model, flag.since = model, now; table.clear(flag.points) end
+	local grow = math.clamp((now - flag.since) / 0.5, 0.05, 1) -- it strings out
+	local tail, frame = body.CFrame * TAIL, body.CFrame
+	local back, ease = -frame.LookVector, 1 - math.exp(-2 * dt)
+	-- points[1] is where the two strings meet the paper, then one point after each slice.
+	tow(flag.points, 1, tail, back, CORD * grow, ease)
+	local head = flag.points[1]
+	local joint = head
+	for i, slice in flag.slices do
+		local prev = flag.points[i]
+		local way = flag.points[i + 1] and flag.points[i + 1] - prev or back
+		way = (way.Magnitude > 1e-3 and way.Unit or back):Lerp(back, ease)
+		flag.points[i + 1] = prev + (way.Magnitude > 1e-3 and way.Unit or back) * flag.long * grow
+		-- the wave travels back along it, bigger towards the free end
+		local nextJoint = flag.points[i + 1] + frame.RightVector * (math.sin(now * 7 - i * 6.6 / flag.n) * 1.6 * i / flag.n)
+		move(slice, CFrame.lookAt((joint + nextJoint) / 2, joint))
+		joint = nextJoint
+	end
+	for i, cord in flag.cords do thread(cord, tail, head + Vector3.yAxis * ((i == 1 and 0.45 or -0.45) * TALL)) end
+end
+
+local function newDesk(colour)
+	local d = { beam = piece(folder, Vector3.new(500, 14, 14), COLOUR[colour], { Shape = Enum.PartType.Cylinder, Material = Enum.Material.Neon }),
+		top = piece(folder, Vector3.new(60, 0.2, 60), COLOUR[colour], { Transparency = 1 }) }
+	local face = make("SurfaceGui", d.top, { Face = Enum.NormalId.Top, LightInfluence = 0 })
+	ring(face, COLOUR[colour], 1)
+	local gui = billboard(d.top, UDim2.fromOffset(92, 62))
+	gui.StudsOffsetWorldSpace = Vector3.new(0, 45, 0)
+	-- A little desk and whose it is: never colour alone.
+	for _, bar in { { 0.25, 0.02, 0.5, 0.14 }, { 0.3, 0.16, 0.07, 0.36 }, { 0.63, 0.16, 0.07, 0.36 } } do
+		make("Frame", gui, { BackgroundColor3 = COLOUR[colour], BorderColor3 = WHITE, Position = U(bar[1], bar[2]), Size = U(bar[3], bar[4]) })
+	end
+	d.name = words(gui, "", COLOUR[colour], { Position = U(0, 0.6), Size = U(1, 0.4), BackgroundColor3 = PAPER, BackgroundTransparency = 0 })
+	return d
+end
+
+local function hearHomework(view)
+	local mine = view.teams and view.teams[DayState.me] or DayState.plane(DayState.me) and
+		(DayState.plane(DayState.me):GetAttribute("Team") == "team:2" and "blue" or "red")
+	for colour, d in desks do
+		local at = view.desks[colour]
+		at = Vector3.new(at[1], at[2], at[3])
+		if not d.placed then
+			-- The server names a spot 40 studs over the desk: find its top under it (again next time if not loaded yet).
+			local params = RaycastParams.new()
+			params.FilterType, params.RespectCanCollide, params.FilterDescendantsInstances = Enum.RaycastFilterType.Include, true, Rooms.solid()
+			local hit = Rooms.raycast(at, Vector3.new(0, -100, 0), params)
+			d.placed = hit ~= nil
+			local top = hit and hit.Position or at - Vector3.yAxis * 40
+			d.top.CFrame = CFrame.new(top + Vector3.yAxis * 0.3)
+			d.beam.CFrame = CFrame.new(top + Vector3.yAxis * 250) * CFrame.Angles(0, 0, math.pi / 2)
+		end
+		local own = colour == mine
+		d.beam.Transparency = own and (view.team == mine and 0.5 or 0.78) or 0.86
+		d.name.Text = own and "YOURS" or "THEIRS"
+	end
+end
+
+-- Both ---------------------------------------------------------------------------------------------------------------
+
+local frame = 0
+local function step(dt)
+	frame += 1
+	local half = Light.on() and frame % 2 == 0 -- what only turns is moved every second frame on a slow device
+	if mode == "GRAB" then
+		stepBalls(os.clock(), half)
+		stepStrings(dt)
+	else
+		stepFlag(dt, os.clock(), half)
+	end
+	if #moving > 0 then
+		workspace:BulkMoveTo(moving, places, Enum.BulkMoveMode.FireCFrameChanged)
+		table.clear(moving); table.clear(places)
+	end
+end
+
+local function stop()
+	if not mode then return end
+	loop:Disconnect()
+	for _, s in strings do s.folder:Destroy() end -- (a hidden one isn't under `folder`)
+	folder:Destroy()
+	table.clear(balls); table.clear(strings)
+	folder, mode, loop, last, flag, desks = nil, nil, nil, nil, nil, nil
+end
+
+local function hear()
+	local view = DayState.view
+	local wanted = view and (view.mode == "GRAB" or view.mode == "HOMEWORK") and view.mode or nil
+	if wanted ~= mode then
+		stop()
+		if not wanted then return end
+		mode = wanted
+		folder = make("Folder", workspace, { Name = "DayAir" })
+		if mode == "HOMEWORK" then flag, desks = newFlag(), { red = newDesk("red"), blue = newDesk("blue") } end
+		loop = RunService.RenderStepped:Connect(step)
+	end
+	if mode == "GRAB" then
+		hearGrab(view, last)
+	elseif mode == "HOMEWORK" then
+		hearHomework(view)
+	end
+	last = view
+end
+
+function DayAir.start()
+	DayState.changed.Event:Connect(hear)
+	hear()
+end
+
+return DayAir

@@ -102,8 +102,11 @@ function HUD.start(getPlane, action)
 	tint(bracket, Color3.fromRGB(255, 150, 60), 0.1)
 	local planes = workspace:WaitForChild("Planes")
 	local function enemy(me, other)
+		if other == me then return false end
+		-- Ink Spill: two inky planes can't hurt each other, nor can two clean ones (InkSpillRules.canHurt).
+		if require(script.Parent.DayState).mode() == "INK" then return (me:GetAttribute("Inky") == true) ~= (other:GetAttribute("Inky") == true) end
 		local team = me:GetAttribute("Team") or ""
-		return other ~= me and (team == "" or other:GetAttribute("Team") ~= team)
+		return team == "" or other:GetAttribute("Team") ~= team
 	end
 	-- Planes that matter more get an outline of their own and a word above the name (Alan 2026-12-16,
 	-- docs/plan/PLAYER-INTERACTION-PLAN.md): the first that fits. Everyone sees WANTED and
@@ -299,6 +302,7 @@ local PaperUI = require(script.Parent.PaperUI)
 	-- digits differ in width, so "4:59" -> "4:58" resized the pencil every second); new words start it afresh.
 	local starRoom, laidOut, shape, widest = false, nil, nil, 0
 	local climb = require(script.Parent.PlaceLadder).new(round)
+	local Day = require(script.Parent.DayStrip) -- (a special mode draws its own content on the strip)
 	local function layPencil()
 		local h = PaperUI.isPhone() and 88 or 92
 		local screen = roundWords.AbsoluteSize.Y > 0 and roundWords.Size.Y.Offset / roundWords.AbsoluteSize.Y or 1
@@ -307,7 +311,9 @@ local PaperUI = require(script.Parent.PaperUI)
 		if now ~= shape then shape, widest = now, 0 end
 		textW = math.max(textW, widest)
 		widest = textW
-		local key = textW .. "|" .. h .. "|" .. tostring(starRoom)
+		local day = Day.width()
+		roundWords.Visible, textW = day == nil, day or textW
+		local key = textW .. "|" .. h .. "|" .. tostring(starRoom) .. "|" .. tostring(day ~= nil)
 		if key == laidOut then return end
 		laidOut = key
 		local s, pad, starW = h / 200, h * 0.42, starRoom and h * 0.62 or 0
@@ -324,9 +330,11 @@ local PaperUI = require(script.Parent.PaperUI)
 		put(paperMiddle, x0 + (PENCIL.left[2] - FADE) * s, middleW)
 		paperMiddle.TileSize = UDim2.fromScale(MIDDLE_W * s / middleW, 1)
 		put(roundWords, x0, paperW - starW)
+		put(Day.frame, x0, paperW - starW)
 		star.Size, star.Position = UDim2.fromOffset(h * 0.57, h * 0.57), UDim2.fromOffset(x0 + paperW - pad * 0.6 - starW / 2, h / 2 + 2)
 		round.Size = UDim2.fromOffset(width, h)
 	end
+	Day.start(round, top, layPencil)
 	roundWords:GetPropertyChangedSignal("TextBounds"):Connect(layPencil)
 	PaperUI.onPhone(function() laidOut = nil; layPencil() end) -- (a phone's strip is a little lower)
 	-- News note: the crumpled tape label tinted yellow (Alan's pick), kept at the label's own shape (7.3:1) so
@@ -414,6 +422,7 @@ local PaperUI = require(script.Parent.PaperUI)
 		standings.Visible = Duel.view == nil
 		if not Duel.view and not Root:GetAttribute("Duel") and text == nil and not stripShown.duel then return end
 		stripShown.duel = Duel.view ~= nil
+		Day.match(false)
 		climb(nil)
 		roundWords.Text, stripShown.match, stripShown.first, starRoom, capture.Visible = text or "", text ~= nil, false, false, false
 		stripShown.refresh()
@@ -421,13 +430,13 @@ local PaperUI = require(script.Parent.PaperUI)
 		Duel.icons(round, roundWords)
 	end)
 	game.ReplicatedStorage.FlyFightPaper:WaitForChild("RoundView").OnClientEvent:Connect(function(snapshot)
-		if Duel.view then playing = true; return end
+		if Duel.view then playing = true; Day.match(false); return end
 		playing = snapshot.phase == "ACTIVE"
 		local remaining=snapshot.endsAt and math.max(0,math.ceil(snapshot.endsAt-snapshot.serverTime)) or 0
-		local text=crayon(({CONTROL="AIRSPACE"})[snapshot.mode] or snapshot.mode or "","D7282F").."   "..crayon(string.format("%d:%02d",math.floor(remaining/60),remaining%60),"1F5BC8")
+		local text=crayon(Day.NAMES[snapshot.mode] or snapshot.mode or "","D7282F").."   "..crayon(string.format("%d:%02d",math.floor(remaining/60),remaining%60),"1F5BC8")
 		local apart=PaperUI.isPhone() and "  " or "   " -- (a phone: closer, so the line is shorter and its words bigger)
 		local first,rung,among,points=false,nil,nil,nil -- (rung: your place on the ladder, free-for-all only)
-		if snapshot.mode~="FFA" and snapshot.teams then
+		if require(Root.Shared.MatchRules).teams(snapshot.mode) and snapshot.teams then
 			text..=apart..crayon(string.format("Red %.0f",snapshot.teams["team:1"]),"D22828").." - "..crayon(string.format("Blue %.0f",snapshot.teams["team:2"]),"2850D2")
 		elseif snapshot.pilots then
 			-- Free-for-all: your points and place (pilots matched by name, like the results sheet).
@@ -446,10 +455,12 @@ local PaperUI = require(script.Parent.PaperUI)
 		if snapshot.phase ~= "ACTIVE" and snapshot.phase ~= "ENDING" then
 			local mode = snapshot.phase == "HANGAR" and (Root:GetAttribute("DevMode") or snapshot.nextMode) -- (DevMode: Studio's mode buttons)
 			local left = snapshot.phaseEndsAt and math.max(0, math.ceil(snapshot.phaseEndsAt - snapshot.serverTime))
-			text = mode and crayon("NEXT", "D7282F") .. "   " .. crayon(({ FFA = "FREE-FOR-ALL", TDM = "TEAM DOGFIGHT", CONTROL = "AIRSPACE" })[mode] or mode, "1F5BC8")
+			text = mode and crayon("NEXT", "D7282F") .. "   " .. crayon(Day.NAMES[mode] or mode, "1F5BC8")
 				.. (left and apart .. crayon(string.format("%d:%02d", math.floor(left / 60), left % 60), "7B3FB8") or "") or nil
 			first, rung = false, nil
 		end
+		Day.match((snapshot.phase == "ACTIVE" or snapshot.phase == "ENDING") and snapshot.endsAt ~= nil and FlightState.aimPoint == nil)
+		if Day.width() then first, rung = false, nil end -- (no ladder or gold star beside a special mode's own strip)
 		climb(rung, among, points)
 		-- The gold star sits at the strip's right end, so 1st-place words make room for it.
 		-- No round running (the Range, the tutorial's own room): no clock, mode or place.
@@ -959,13 +970,13 @@ local PaperUI = require(script.Parent.PaperUI)
 		local plane = getPlane()
 		local shown=plane~=nil and plane.Parent~=nil and not Root:GetAttribute("OverlayOpen") and not Root:GetAttribute("PhotoMode") and not Root:GetAttribute("Cutscene")
 		-- In the hangar the hangar menu shows Lift, health, score and buttons, so the flight HUD steps aside.
-		local inHangar=shown and plane:GetAttribute("State")=="DESK"
+		local inHangar=shown and plane:GetAttribute("State")=="DESK" and not Root:GetAttribute("InBox")
 		desk.update(plane,inHangar)
 		-- The fold cam: only the match strip and the kill feed stay over the shot (Alan 2026-12-04: no Lift, Health,
 		-- weapons or news note; its box says what happens next).
 		-- After a crash too, once Launch and Hangar are up (QuickLaunch): on a phone they stand where the bars are.
 		local foldCam,quick=Players.LocalPlayer.PlayerGui:FindFirstChild("FoldCam"),Players.LocalPlayer.PlayerGui:FindFirstChild("QuickLaunch")
-		local watching=foldCam~=nil and foldCam.Enabled or quick~=nil and quick.Enabled and not inHangar or Root:GetAttribute("DuelWatch")==true
+		local watching=foldCam~=nil and foldCam.Enabled or quick~=nil and quick.Enabled and not inHangar or Root:GetAttribute("DuelWatch")==true or Root:GetAttribute("InBox")==true
 		gui.Enabled=shown and not inHangar and not Root:GetAttribute("HangarBreak") and not Root:GetAttribute("WinnersMoment") and not watching and not Root:GetAttribute("StandingsOpen") -- (the report card's row sits where the weapon slip is)
 		matchInfo.Enabled=shown and not Root:GetAttribute("FirstDesk") -- (a first visit's desk: only the plane and its note)
 		-- The match strip stays in the middle (Alan 2026-12-04); where that would run into the Menu strip (phones) it
@@ -1017,7 +1028,8 @@ local PaperUI = require(script.Parent.PaperUI)
 				-- A duel (DuelSight): your partner always shows through the walls, the others for a moment when the planes glow.
 				local mate, duel = not enemy(plane, other), Duel.view
 				local through = duel ~= nil and duel.phase == "FIGHT" and (mate and duel.size > 1 or not mate and duel.pulse == true)
-				local depth = through and Enum.HighlightDepthMode.AlwaysOnTop or Enum.HighlightDepthMode.Occluded
+				local shows = through or other:GetAttribute("Outlined") == true -- (through the walls: a duel's, or the day's mode marks it)
+				local depth = shows and Enum.HighlightDepthMode.AlwaysOnTop or Enum.HighlightDepthMode.Occluded
 				if outline.DepthMode ~= depth then outline.DepthMode = depth end
 				outline.OutlineColor = through and not mate and Color3.fromRGB(255, 214, 60) or mate and Color3.fromRGB(110, 190, 255) or mark and mark.color or Color3.fromRGB(255, 120, 80)
 				-- The red is close to the enemies' orange, so it also beats slowly.
@@ -1032,13 +1044,13 @@ local PaperUI = require(script.Parent.PaperUI)
 				if outline.FillColor ~= outline.OutlineColor then outline.FillColor = outline.OutlineColor end
 				-- The chalk cloud hides outlines like a wall (Alan 2026-10-15); outlines only stop at real walls.
 				local tag = root and root:FindFirstChild("PilotName")
-				if tag and tag.AlwaysOnTop ~= through then tag.AlwaysOnTop = through end
+				if tag and tag.AlwaysOnTop ~= shows then tag.AlwaysOnTop = shows end
 				local seen = other:GetAttribute("State") == "FLYING"
-					and (through or not (root and ChalkCloud.blocks(workspace.CurrentCamera.CFrame.Position, root.Position)))
+					and (shows or not (root and ChalkCloud.blocks(workspace.CurrentCamera.CFrame.Position, root.Position)))
 				if other:GetAttribute("Side") ~= outline.OutlineColor then other:SetAttribute("Side", outline.OutlineColor) end -- (LightMode)
 				-- (away, not switched off: an outline that is off still costs. Light mode paints its far planes instead; every plane near enough
 				-- to fight keeps its outline on every phone: Alan 2026-12-26, none was "game breaking")
-				local lit = seen and (through or not other:GetAttribute("Far"))
+				local lit = seen and (shows or not other:GetAttribute("Far"))
 				if lit then outline.Adornee = paperOf(other) end
 				outline.Parent = if lit then other else nil
 				markWord(other, mark, seen)

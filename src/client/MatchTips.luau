@@ -52,6 +52,8 @@ for _, fan in Gameplay.world.fans do
 	if fan.kind == "upward" then table.insert(FANS, Vector3.new(fan.center[1], fan.center[2] - fan.halfsize[2] + 30, fan.center[3])) end
 end
 
+-- A day's mode's tip waits until its card (ModeCard: the same words) has gone.
+local function dayWhen(mode) return function(c) return c.flying and c.mode == mode and not c.card end end
 local function autoFire() return Touch.active() and Root:GetAttribute("AutoFire") ~= false end
 local function LOCK_TIP(n)
 	return { key = "tipLock" .. n, group = "tipLock", once = true,
@@ -113,6 +115,10 @@ local TIPS = {
 	{ key = "tipFold", text = "Folded one! Every fold is points.", when = function(c) return c.recent(c.foldedAt) end },
 	{ key = "tipWall", text = "Scrapes tear your paper. Turn early.", when = function(c) return c.flying and c.recent(FlightState.scrapedAt) end },
 	{ key = "tipControl", text = "Hold the zone with your team.", point = "zone", when = function(c) return c.flying and c.mode == "CONTROL" end },
+	-- The day's modes, in the mode card's words. Paper Grab's and Ink Spill's are already DayStrip's notes, so they have none.
+	{ key = "tipHomework", text = "Fly it to your desk!", when = dayWhen("HOMEWORK") },
+	{ key = "tipGold", text = "Every takedown, a new plane!", when = dayWhen("GOLD") },
+	{ key = "tipLast", text = "Be the last plane flying!", when = dayWhen("LAST") },
 	{ key = "tipTeam", text = function(c) return "You're on " .. TEAM_NAMES[c.plane:GetAttribute("Team")] .. ". Blue outlines are your team: fold the orange ones." end,
 		when = function(c) return c.flying and c.mode == "TDM" and TEAM_NAMES[c.plane:GetAttribute("Team")] ~= nil end },
 	{ key = "tipFfa", text = "Fold enemy planes for points. Most points wins.", when = function(c) return c.flying and c.mode == "FFA" end },
@@ -347,6 +353,7 @@ function Tips.start(getPlane)
 		if not atDesk then table.clear(taps) end
 		while taps[1] and now - taps[1] > LOST.tapWindow do table.remove(taps, 1) end
 		local c = { plane = plane, state = state, flying = state == "FLYING", mode = snapshot.mode, phase = snapshot.phase, foldedAt = foldedAt, recent = recent }
+		c.card = player.PlayerGui:FindFirstChild("ModeCard") ~= nil
 		-- What the hints need: your desk, Lift and paper, the nearest fan and enemy.
 		c.home = home
 		c.lift = (plane:GetAttribute("Lift") or 1) / (plane:GetAttribute("LiftMax") or 90)

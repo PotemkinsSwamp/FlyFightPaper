@@ -29,7 +29,7 @@ function Spec.run()
         local parts=Catalog.new(require(Root.Generated.Catalog))
         for _,p in ipairs(Config.products) do
             local plane=p.catalog_id and parts:get(p.catalog_id).slot~=nil
-            local new=p.key=="upgrade_token" or p.key=="unfold"
+            local new=p.key=="upgrade_token" or p.key=="unfold" or p.key=="pick_mode"
             assert(new or p.enabled~=plane and (p.enabled or plane),p.key)
             assert((new or p.roblox_product_id~=JSON.Null) and p.approved_robux_price~=JSON.Null,p.key)
         end
@@ -98,14 +98,14 @@ function Spec.run()
                 assert(offer.amount==nil and table.isfrozen(offer))
             else assert(offer==nil) end
         end
-        assert(#c.offers==69+count+lookProducts()+emoteProducts()) -- 69 fixed: 53 + the 7 streak saves + the 7 weekly deals + the token and the Unfold
+        assert(#c.offers==70+count+lookProducts()+emoteProducts()) -- 70 fixed: 53 + the mode pick + the 7 streak saves + the 7 weekly deals + the token and the Unfold
         local fixed=0;for _,offer in ipairs(c.offers) do if offer.benefit~="part_unlock" and offer.benefit~="look_unlock" then fixed+=1 end end
-        assert(fixed==69+emoteProducts())
+        assert(fixed==70+emoteProducts())
     end)
     test("zero or additional part offers are accepted without a Catalog dependency",function()
         local raw=copy(Config)
         for i=#raw.products,1,-1 do if raw.products[i].benefit=="part_unlock" then table.remove(raw.products,i) end end
-        assert(#assert(Rules.catalog(raw)).offers==69+lookProducts()+emoteProducts())
+        assert(#assert(Rules.catalog(raw)).offers==70+lookProducts()+emoteProducts())
         table.insert(raw.products,{key="part_future_part",kind="developer_product",benefit="part_unlock",catalog_id="future_part",
             roblox_product_id=JSON.Null,approved_robux_price=JSON.Null,enabled=false})
         local offer=assert(Rules.catalog(raw)).byKey.part_future_part

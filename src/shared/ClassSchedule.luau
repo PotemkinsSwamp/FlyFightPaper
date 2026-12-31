@@ -11,7 +11,7 @@ Schedule.NUMBERS = table.freeze({
 Schedule.ORDER = table.freeze({ "GRAB", "INK", "HOMEWORK", "GOLD", "LAST", "BLIMP", "PICK" }) -- from the first Thursday on
 Schedule.NAMES = table.freeze({
 	GRAB = "Paper Grab", INK = "Ink Spill", HOMEWORK = "Steal the Homework", GOLD = "Gold Rush",
-	LAST = "Last Plane Flying", BLIMP = "Cardboard Blimp", PICK = "Players' Pick",
+	LAST = "Last Plane Flying", BLIMP = "Blimp Battle", PICK = "Players' Pick",
 })
 local N = Schedule.NUMBERS
 local WEEKDAYS = { "Thursday", "Friday", "Saturday", "Sunday", "Monday", "Tuesday", "Wednesday" } -- (day 0 of 1970 was a Thursday)

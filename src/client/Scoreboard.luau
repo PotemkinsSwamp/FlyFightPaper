@@ -11,6 +11,7 @@ local Root = game.ReplicatedStorage:WaitForChild("FlyFightPaper")
 local Assets = require(Root.Shared.UIAssets)
 local Ranks = require(Root.Shared.Ranks)
 local ScoreRows = require(Root.Shared.ScoreRows)
+local MatchRules = require(Root.Shared.MatchRules)
 local Economy = require(Root.Generated.Economy)
 local PaperUI = require(script.Parent.PaperUI)
 local PilotCard = require(script.Parent.PilotCard)
@@ -58,6 +59,25 @@ local function button(parent, name, look, text, x, y, w, h, press, size)
 	local strip = PaperUI.button(parent, name, "", text, x, y, w, h, 0, press, size)
 	dress(strip, look)
 	return strip
+end
+
+-- A day's mode once decided: the server's places say who stands where (Gold Rush: the winner may have fewer points).
+local function byPlace(pilots, results)
+	local places, came = {}, {}
+	for _, p in results do places[p.actorId] = p.place end
+	local list = ScoreRows.sorted(pilots)
+	for i, p in list do came[p] = i end
+	table.sort(list, function(a, b)
+		local x, y = places[a.actorId] or 99, places[b.actorId] or 99
+		if x ~= y then return x < y end
+		return came[a] < came[b]
+	end)
+	local columns = { {}, {} }
+	for i, p in list do
+		local column = columns[i > ROWS and 2 or 1]
+		if #column < ROWS then table.insert(column, { pilot = p, place = i }) end
+	end
+	return columns
 end
 
 function Scoreboard.start()
@@ -228,8 +248,9 @@ function Scoreboard.start()
 	function render()
 		local snap = state.snap
 		if not cover.Visible or not snap or not snap.pilots then return end
-		local teamRound = snap.mode ~= "FFA" and snap.teams ~= nil
-		local columns = ScoreRows.columns(snap.pilots, teamRound, me)
+		local teamRound = MatchRules.teams(snap.mode) and snap.teams ~= nil
+		local columns = MatchRules.SPECIAL[snap.mode] and not teamRound and snap.result and byPlace(snap.pilots, snap.result.participants)
+			or ScoreRows.columns(snap.pilots, teamRound, me)
 		local mine
 		for _, p in snap.pilots do if p.actorId == me then mine = p end end
 		ui.under.Visible = false

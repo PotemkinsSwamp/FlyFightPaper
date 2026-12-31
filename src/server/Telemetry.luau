@@ -53,6 +53,9 @@ function Telemetry.event(player, name, value, ...)
 	if real(player) then pcall(Analytics.LogCustomEvent, Analytics, player, name, value, labels(list)) end
 end
 
+-- What a room plays next and how it came to it: "Picked" (paid), "Voted" or "Nobody voted" (one player of the room carries it).
+function Telemetry.modeChosen(player, mode, how) if player then Telemetry.event(player, "ModeChosen", #game:GetService("Players"):GetPlayers(), "Mode - " .. mode, "How - " .. how) end end
+
 -- One player's numbers at the end of a match (the givens: folds, assists, damage, zone points, targets, place), each
 -- with its band; then each weapon's folds, damage and seconds. summary: RoundRuntime:missionSummary's table.
 -- extra (step 3): stats = RoundRuntime:tally's counts (shots, hits, deaths, states), loadout, count (places), humans, bestCombo (longest combo chain, 0 if none).
@@ -301,6 +304,7 @@ local REWARDS = {
 	-- Part upgrades (docs/plan/PART-UPGRADES-PLAN.md): which part and way, tokens bought, Unfolds with how many came back.
 	PartUpgraded = function(r) return "PartUpgraded", r.count, "Item - " .. r.part, "Way - " .. (r.way == 1 and "Stronger" or "Steadier"), "With - " .. r.how end,
 	UpgradeTokenGranted = function() return "TokenBought", 1 end,
+	ModePickBought = function() return "ModePickBought", 1 end,
 	Unfolded = function(r, op) return "Unfolded", r.back, op.kind == "receipt" and "With - Robux" or r.paper == 0 and "With - free" or "With - Paper" end,
 	TallyMarked = function(r) return "TallyMarks", r.marks or 0, Telemetry.band(r.marks or 0) end,
 }

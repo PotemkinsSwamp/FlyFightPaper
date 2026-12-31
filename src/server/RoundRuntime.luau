@@ -52,6 +52,7 @@ function Runtime.new(flight,combat,bots,profiles,commerce)
  self.bots.match=self.engine
  self.duels=require(script.Parent.DuelService).new(self);self.lobby=require(script.Parent.DuelLobby).new(self)
  self.day=require(script.Parent.DayModes).new(self)
+ self.ballot=require(script.Parent.Ballot).new(self,self.hangar)
  self.closed,self.ready={},{}
  flight.onBreak=function(p) if p.duel then self.duels:ready(p);return true end;return self:breakReady(p) end
  if Run:IsStudio() then
@@ -108,6 +109,7 @@ function Runtime.new(flight,combat,bots,profiles,commerce)
   if action=="join" then self:join(player)
   elseif action=="duelAnswer" then self.duels:answer(player,value)
   elseif action=="duel" then self.lobby:act(player,value)
+  elseif action=="vote" or action=="pickMode" then self.ballot:act(player,action,value)
   elseif action=="devDuel" and testing and player:GetAttribute("Dev")==true then -- the Dev menu's "Duel a bot"
    if type(value)=="table" then self.duels:start(value.sides or {{player},{"bot"}},value) else self.duels:start({{player},{"bot"}}) end
   elseif action=="bounty" then
@@ -1074,7 +1076,7 @@ end
 -- Who hears whom right now (VoiceService).
 function Runtime:stepVoice()
  local round=self.engine.phase=="ACTIVE" and self.engine.round
- local teamRound=round and round.mode~="FFA" or false
+ local teamRound=round and MatchRules.teams(round.mode) or false
  local people={}
  for _,player in ipairs(Players:GetPlayers()) do
   if player:GetAttribute("VoiceOn")==nil and os.clock()>=(player:GetAttribute("VoiceAskAt") or 0) then -- (asked again until it is a yes)
@@ -1086,7 +1088,7 @@ function Runtime:stepVoice()
   -- setting ten times a second.
   local entry=self.profiles.entries[player]
   local profile=entry and entry.snapshot
-  people[player]={here=self.joined[player]==true and not (pilot and pilot.practice) and not self.flight.tutorialRoom,team=pilot and pilot.team,enemies=profile~=nil and profile.settings.enemyVoice~=false, -- (on unless switched off in Settings > Sound: Alan 2026-12-22, no pop-up)
+  people[player]={boxed=player.Character~=nil,here=self.joined[player]==true and not (pilot and pilot.practice) and not self.flight.tutorialRoom,team=pilot and pilot.team,enemies=profile~=nil and profile.settings.enemyVoice~=false, -- (on unless switched off in Settings > Sound: Alan 2026-12-22, no pop-up)
    buttons=player:GetAttribute("VoiceOn")==true}
  end
  self.voice:step(people,teamRound,os.clock())
@@ -1786,7 +1788,7 @@ function Runtime:join(player)
  end
  self.joined[player]=true;player:SetAttribute("InMatch",true)
  -- Studio test hook: ReplicatedStorage.FlyFightPaper's DevMode attribute ("TDM"/"CONTROL") picks the first round's mode.
- if not self.engine.round or self.engine.phase=="READY" then self:begin(Root:GetAttribute("DevMode") or "FFA")
+ if not self.engine.round or self.engine.phase=="READY" then local voted=self.ballot:take();self:begin(Root:GetAttribute("DevMode") or voted)
  elseif self.engine.phase=="ACTIVE" and not self.flight.pilots[player] then
   local key,skin,trail=self.flight.selectedLooks(player)
   local kept=self.flight:giveBack(player) or {} -- (their own desk, back from the menu)
@@ -1873,6 +1875,7 @@ function Runtime:stepBreak()
   if self.closed and next(self.closed) and self:waitingFor(self.closed)==0 then engine.phaseEndsAt=engine.now end
  elseif engine.phase=="HANGAR" then
   local here=0;for _ in pairs(self.joined) do here+=1 end
+  if self.ballot then self.ballot:step(here) end
   if self:waitingFor(self.ready)==0 then engine.phaseEndsAt=engine.now
   elseif here<2 then engine.phaseEndsAt=math.huge
   elseif engine.phaseEndsAt==math.huge then engine.phaseEndsAt=engine.now+Config.rounds.break_seconds end
@@ -1880,7 +1883,7 @@ function Runtime:stepBreak()
 end
 function Runtime:phaseChanged(phase)
  if phase=="RESULTS" then self:openCrowd() elseif self.crowd then self:closeCrowd() end
- if phase=="HANGAR" then self.day:stop();self.flight:allHome() end
+ if phase=="HANGAR" then self.day:stop();self.ballot:open();self.flight:allHome() end
 end
 -- Playtime chart (docs/plan/PLAYTIME-REWARDS-PLAN.md): every second in the game counts (menus, building, matches)
 -- while the player has pressed, moved or tapped something in the last 2 minutes (the client's "here" note, sent at
@@ -2136,6 +2139,7 @@ function Runtime:step(dt)
  -- running, waited unsent; it was only stepped from earnings). Safe to step again there: a busy player is skipped.
  if self.rewardQueue then self.rewardQueue:step() end
  if self.voice then self:stepVoice() end
+ if self.ballot then self.ballot:look() end
  -- The tutorial room has no match: the round engine waits (Studio's stand-in room resumes its paused match after).
  for _,p in pairs(self.flight.pilots) do if p.pin and p.player and not p.area and p.model:GetAttribute("State")=="FLYING" then self:rangeTargets(p.player,p) end end
  if self.flight.tutorialRoom then return end
@@ -2172,7 +2176,7 @@ function Runtime:step(dt)
   if self.engine.phase=="ENDING" then self:finish() end
   if self.engine.phase~=self.lastPhase then self.lastPhase=self.engine.phase;self:phaseChanged(self.engine.phase) end
   if self.finished and not self.settled then self:queueSettlement() end
-  if self.engine.phase=="READY" and self.settled and next(self.joined) then self:begin(Root:GetAttribute("DevMode") or self.engine.nextMode or "FFA") end
+  if self.engine.phase=="READY" and self.settled and next(self.joined) then local voted=self.ballot:take();self:begin(Root:GetAttribute("DevMode") or voted) end
  end
  local snapshot=table.clone(self.engine:publicSnapshot())
  -- Every row carries its pilot's rank badge (shared/Ranks), from the flight record kept for the round.

@@ -15,6 +15,7 @@ Voice.ASK_AGAIN_SECONDS = 30 -- Roblox said no or didn't answer: voice can be sw
 
 -- One microphone, one pair of ears. speaker and listener: { here (in the match), team, enemies (not switched off), buttons (has Mute) }.
 function Voice.hears(speaker, listener, teamRound, folded, muted)
+	if speaker.boxed and not listener.boxed then return false end -- (out of Last Plane Flying: the pilots don't hear the glass box)
 	if muted or not listener.buttons or not speaker.here or not listener.here then return false end
 	if not teamRound or speaker.team ~= nil and speaker.team == listener.team then return true end
 	return folded and speaker.enemies == true

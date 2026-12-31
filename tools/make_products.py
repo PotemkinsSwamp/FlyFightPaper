@@ -107,6 +107,8 @@ def rows():
             add(key, "Starter Pack", f"{s['tokens']} upgrade token, {s['paper']:,} Paper, {duration(s['xp_seconds'] // 60)} of 2x XP and a Paper Treasure Chest.", 99, key)
         elif benefit == "upgrade_token":
             add(key, "Upgrade Token", "Takes one part of your plane to its next condition, at any level. Upgrades start over when you prestige.", p["approved_robux_price"], key)
+        elif benefit == "mode_pick":
+            add(key, "Choose the Next Mode", "You choose which mode your room plays next. If you leave before it starts, the pick stays yours.", p["approved_robux_price"], key)
         elif benefit == "unfold":
             add(key, "Unfold", "Takes back every upgrade: all the Paper and tokens you used on your parts return.", p["approved_robux_price"], key)
         elif benefit == "paper_jar":

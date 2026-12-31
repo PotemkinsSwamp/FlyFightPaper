@@ -19,6 +19,7 @@ function Day.new(rounds)
  local self=setmetatable({rounds=rounds,flight=rounds.flight,combat=rounds.combat,held=0,known={}},Day)
  self.view=Instance.new("RemoteEvent");self.view.Name="DayView";self.view.Parent=Root
  rounds.flight.day=self;rounds.combat.day=self;rounds.bots.day=self
+ require(script.Parent.WaitingBox).start(self)
  return self
 end
 -- The mode's clock: server time, less what the match has waited for lessons.
@@ -36,7 +37,7 @@ function Day:begin(mode)
  self.flight.oneLife=mode=="LAST"
 end
 function Day:stop()
- self.mode,self.rules,self.text,self.chase=nil,nil,nil,nil
+ self.mode,self.rules,self.text,self.chase,self.over,self.steppedAt=nil,nil,nil,nil,nil,nil
  self.known={};self.flight.oneLife,self.flight.noHeal=nil,nil
  for _,p in pairs(self.flight.pilots) do self:clear(p) end
  self.view:FireAllClients(nil)

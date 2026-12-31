@@ -56,15 +56,42 @@ local function panel(gui)
 	return card, name, cells
 end
 
+-- A plane from close behind with the "Watching ..." paper: your partner here, any pilot in Last Plane Flying (WatchPilot).
+function DuelSight.watcher(gui)
+	local card, name, cells = panel(gui)
+	local params = RaycastParams.new()
+	params.FilterType, params.RespectCanCollide = Enum.RaycastFilterType.Include, true
+	params.FilterDescendantsInstances = require(Root.Shared.Rooms).solid()
+	local watching, from, last, since, look
+	local eye = { card = card }
+	-- This frame behind `model` (it has a Root), with `text` on the paper. A new plane: the camera swings over to it.
+	function eye.follow(camera, model, text, dt)
+		if watching ~= model then watching, from, since = model, camera.CFrame, os.clock() end
+		local body = model.Root
+		local ahead = body.CFrame.LookVector
+		look = look and look:Lerp(ahead, 1 - math.exp(-5 * dt)) or ahead
+		look = look.Magnitude > 0.05 and look.Unit or ahead
+		last = View.behind(body.Position, look, body.AssemblyLinearVelocity, params)
+		local way = math.clamp((os.clock() - since) / SWING, 0, 1)
+		if way < 1 then last = from:Lerp(last, way * way * (3 - 2 * way)) end
+		camera.CFrame = last
+		camera.FieldOfView = View.fov
+		if name.Text ~= text then name.Text = text end
+		local share = math.clamp((model:GetAttribute("Health") or 0) / math.max(1, model:GetAttribute("OriginalHealth") or model:GetAttribute("MaxHealth") or 1), 0, 1) * 10
+		for k, clip in cells do clip.Size = UDim2.fromOffset(52 * math.clamp(share - k + 1, 0, 1), 52) end
+	end
+	-- Nobody to follow: the view stays where it was.
+	function eye.hold(camera) if last then camera.CFrame = last end end
+	function eye.reset() watching, from, last, since, look, card.Visible = nil, nil, nil, nil, nil, false end
+	return eye
+end
+
 function DuelSight.start(getPlane)
 	local gui = Instance.new("ScreenGui")
 	gui.Name, gui.IgnoreGuiInset, gui.ResetOnSpawn, gui.DisplayOrder = "DuelSight", true, false, 3
 	gui.ScreenInsets, gui.ZIndexBehavior, gui.Parent = Enum.ScreenInsets.None, Enum.ZIndexBehavior.Sibling, Players.LocalPlayer:WaitForChild("PlayerGui")
-	local card, name, cells = panel(gui)
+	local eye = DuelSight.watcher(gui)
 	local rings = {}
-	local params = RaycastParams.new()
-	params.FilterType, params.RespectCanCollide = Enum.RaycastFilterType.Include, true
-	params.FilterDescendantsInstances = require(Root.Shared.Rooms).solid()
 
 	local function glow(camera, me)
 		local view, n = Screens.view, 0
@@ -91,10 +118,11 @@ function DuelSight.start(getPlane)
 		for k = n + 1, #rings do rings[k].Visible = false end
 	end
 
-	local downAt, watching, from, last, since, look
+	local downAt, watching
 	local function stop()
 		if watching then Root:SetAttribute("DuelWatch", nil) end
-		downAt, watching, from, last, since, look, card.Visible = nil, nil, nil, nil, nil, nil, false
+		downAt, watching = nil, nil
+		eye.reset()
 	end
 	RunService:BindToRenderStep("DuelSight", Enum.RenderPriority.Camera.Value + 2, function(dt)
 		local view, mine = Screens.view, getPlane()
@@ -110,23 +138,12 @@ function DuelSight.start(getPlane)
 		if os.clock() - downAt < OWN then return end
 		local model, plane = DuelSight.partner()
 		if model then
-			if watching ~= model then watching, from, since = model, camera.CFrame, os.clock();Root:SetAttribute("DuelWatch", true) end
-			local body = model.Root
-			local ahead = body.CFrame.LookVector
-			look = look and look:Lerp(ahead, 1 - math.exp(-5 * dt)) or ahead
-			look = look.Magnitude > 0.05 and look.Unit or ahead
-			last = View.behind(body.Position, look, body.AssemblyLinearVelocity, params)
-			local way = math.clamp((os.clock() - since) / SWING, 0, 1)
-			if way < 1 then last = from:Lerp(last, way * way * (3 - 2 * way)) end
-			camera.CFrame = last
-			camera.FieldOfView = View.fov
-			local text = "Watching " .. (plane.bot and "your partner" or plane.name)
-			if name.Text ~= text then name.Text = text end
-			local share = math.clamp((model:GetAttribute("Health") or 0) / math.max(1, model:GetAttribute("OriginalHealth") or model:GetAttribute("MaxHealth") or 1), 0, 1) * 10
-			for k, clip in cells do clip.Size = UDim2.fromOffset(52 * math.clamp(share - k + 1, 0, 1), 52) end
-		elseif last then camera.CFrame = last -- (down too: the view stays where it happened)
+			if not watching then watching = true;Root:SetAttribute("DuelWatch", true) end
+			eye.follow(camera, model, "Watching " .. (plane.bot and "your partner" or plane.name), dt)
+		else
+			eye.hold(camera) -- (down too: the view stays where it happened)
 		end
-		card.Visible = model ~= nil and not Root:GetAttribute("OverlayOpen")
+		eye.card.Visible = model ~= nil and not Root:GetAttribute("OverlayOpen")
 	end)
 end
 

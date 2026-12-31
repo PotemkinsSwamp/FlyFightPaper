@@ -46,7 +46,7 @@ local function validReceiptGrant(grant)
  elseif grant.kind=="paidChest" then
   if type(grant.chest)~="string" or not Looks.chest(grant.chest) then return false end
   fields={kind=true,chest=true}
- elseif grant.kind=="starterPack" or grant.kind=="paperJar" or grant.kind=="giftSent" or grant.kind=="upgradeToken" then
+ elseif grant.kind=="starterPack" or grant.kind=="paperJar" or grant.kind=="giftSent" or grant.kind=="upgradeToken" or grant.kind=="modePick" then
   fields={kind=true}
  elseif grant.kind=="unfold" then
   if grant.paid~=true then return false end
@@ -574,6 +574,13 @@ function Service:_effect(p,op,boostState,seed,playtimeClaim)
 		if not total then return nil,"overflow" end
 		p.tokensBought=total
 		result={type="UpgradeTokenGranted"}
+	elseif op.kind=="modePick" or op.kind=="modePickUsed" then -- paid picks of the next match's mode, not played yet (server/Ballot)
+		if p.extensions~=nil and type(p.extensions)~="table" then return nil,"invalid_extensions" end
+		local had=p.extensions and p.extensions.modePicks or 0
+		if op.kind=="modePickUsed" and had<1 then return nil,"no_pick" end
+		p.extensions=p.extensions or {}
+		p.extensions.modePicks=if op.kind=="modePick" then had+1 elseif had>1 then had-1 else nil
+		result={type=op.kind=="modePick" and "ModePickBought" or "ModePickUsed"}
 	elseif op.kind=="unfold" then
 		if next(p.upgrades)==nil then
 			-- A paid one with nothing to take back (bought twice): the next one is free again, so it is never lost.
@@ -963,7 +970,7 @@ function Service:_effect(p,op,boostState,seed,playtimeClaim)
 	if not result then return nil,"unsupported_operation" end
 	return assert(Schema.copy(result))
 end
-local allowed={bountySet=true,bountyBack=true,bountyAward=true,bountyClaim=true,bountySent=true,tally=true,seen=true,paidChest=true,receipt=true,streakSave=true,giftReceived=true,passGrant=true,dailyGift=true,playtimeAdd=true,playtimeBox=true,starterPack=true,paperJar=true,upgradePart=true,upgradeToken=true,unfold=true,doubleLock=true,matchDouble=true,contribution=true,finalBonus=true,equipmentPurchase=true,prestige=true,preset=true,rangePreset=true,rangeSlot=true,settings=true,lessonDone=true,unlocksSeen=true,
+local allowed={bountySet=true,bountyBack=true,bountyAward=true,bountyClaim=true,bountySent=true,tally=true,seen=true,paidChest=true,receipt=true,streakSave=true,giftReceived=true,passGrant=true,dailyGift=true,playtimeAdd=true,playtimeBox=true,starterPack=true,paperJar=true,upgradePart=true,upgradeToken=true,unfold=true,modePick=true,modePickUsed=true,doubleLock=true,matchDouble=true,contribution=true,finalBonus=true,equipmentPurchase=true,prestige=true,preset=true,rangePreset=true,rangeSlot=true,settings=true,lessonDone=true,unlocksSeen=true,
  qualification=true,purchasedPaper=true,boostIntent=true,useBoost=true,statistics=true,missionClaim=true,missionSwap=true,missionBank=true,devFinishMissions=true,devCapsule=true,refoldIntent=true,lookPurchase=true,lookWear=true,lookUnlock=true,openChest=true,
  emotePurchase=true,emoteWear=true,emoteUnlock=true,inviteJoin=true,inviteGift=true,inviteReward=true,groupReward=true,firstFoldGift=true,welcomeChest=true,crashChest=true,lessonGift=true,creatorGift=true,codeGift=true,
  refoldDeliver=true,refoldCancel=true,refoldRetire=true,refoldRefund=true,refoldApplied=true}
@@ -998,7 +1005,7 @@ function Service:apply(account,input,dayOffset)
  elseif (op.kind=="devFinishMissions" or op.kind=="devCapsule") and not self.mock then
   return outcome("error","studio_only")
  end
- local mockBuy=op.kind=="paidChest" or op.kind=="purchasedPaper" or op.kind=="boostIntent" or op.kind=="starterPack" or op.kind=="paperJar" or op.kind=="matchDouble" or op.kind=="emoteUnlock" or op.kind=="lookUnlock" or op.kind=="streakSave" or op.kind=="upgradeToken" or op.kind=="unfold" and op.paid~=nil
+ local mockBuy=op.kind=="paidChest" or op.kind=="purchasedPaper" or op.kind=="boostIntent" or op.kind=="starterPack" or op.kind=="paperJar" or op.kind=="matchDouble" or op.kind=="emoteUnlock" or op.kind=="lookUnlock" or op.kind=="streakSave" or op.kind=="upgradeToken" or op.kind=="modePick" or op.kind=="unfold" and op.paid~=nil
  if (op.kind=="paidChest" or op.kind=="starterPack") and self.mock and s.chestPaperAllowed~=true then return outcome("error","chest_paper_unavailable") end
  if mockBuy and not self.mock then return outcome("error","studio_only") end
  if mockBuy and count(s.profile.Data.receiptIds)>=ServerConfig.schema.max_receipts then return outcome("error","receipt_cap") end
@@ -1082,7 +1089,7 @@ function Service:apply(account,input,dayOffset)
   end
   for field in pairs(op) do if not fields[field] then return outcome("error","invalid_operation") end end
   if op.kind=="lookUnlock" and Looks.owns(s.profile.Data,op.lookID) then return outcome("error","owned") end -- Studio practice buy
- elseif op.kind=="upgradePart" or op.kind=="upgradeToken" or op.kind=="unfold" then
+ elseif op.kind=="upgradePart" or op.kind=="upgradeToken" or op.kind=="unfold" or op.kind=="modePick" or op.kind=="modePickUsed" then
   local fields=if op.kind=="upgradePart" then {kind=true,id=true,part=true,way=true,how=true} elseif op.kind=="unfold" then {kind=true,id=true,paid=true} else {kind=true,id=true}
   for key in pairs(op) do if not fields[key] then return outcome("error","invalid_operation") end end
   if op.paid~=nil and op.paid~=true then return outcome("error","invalid_operation") end

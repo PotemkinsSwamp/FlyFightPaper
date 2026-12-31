@@ -9,6 +9,8 @@ local MatchRules = require(Root.Shared.MatchRules)
 local Rounds = require(Root.Generated.Gameplay).rounds
 local UIArt = require(Root.Shared.UIAssets)
 local Ranks = require(Root.Shared.Ranks)
+local RankPoints = require(Root.Shared.RankPoints)
+local PER_RANK = require(Root.Generated.Gameplay).ranks.per_rank
 local NameLine = require(script.Parent.NameLine)
 local PaperUI = require(script.Parent.PaperUI)
 local Report = require(script.Parent.Report)
@@ -27,7 +29,8 @@ local TallyHelp = require(script.Parent.TallyHelp)
 local FirstVisit = require(script.Parent.FirstVisit)
 local TweenService = game:GetService("TweenService")
 
-local MODES = { { "FFA", "Free-for-all" }, { "TDM", "Team dogfight" }, { "CONTROL", "Airspace Control" } }
+local MODES = { { "FFA", "Free-for-all" }, { "TDM", "Team dogfight" }, { "CONTROL", "Airspace Control" },
+	{ "GRAB", "Paper Grab" }, { "INK", "Ink Spill" }, { "HOMEWORK", "Steal the Homework" }, { "GOLD", "Gold Rush" }, { "LAST", "Last Plane Flying" }, { "BLIMP", "Blimp Battle" } }
 local CLOSE_DEAF = 0.5 -- seconds: presses this soon after the card comes up don't close it (a thumb was still shooting)
 local PLACES = { "1st", "2nd", "3rd" } -- then "4th".."12th" (ponytail: a room holds 12; 21st and up would need more)
 
@@ -173,6 +176,31 @@ function RoundEnd.start()
 	-- The A+ emote (src/client/emotes/APlus.luau) finds "Results" and these two pages by name and copies the shown one
 	-- onto its flying card: a rename here breaks it.
 	local pages = { makePage("Page1"), makePage("Page2") }
+	-- Your Rank Points (picture .planning/beta-05/28): your badge, a crayon bar to the next one and what this match moved. It takes
+	-- the next-unlock line's place on your page (that line said the way to the next rank; the bar shows it).
+	local rankRow = Instance.new("Frame")
+	rankRow.Name, rankRow.BackgroundTransparency, rankRow.Size, rankRow.Visible = "RankRow", 1, UDim2.fromOffset(680, 900), false
+	local function rankBadge(x)
+		local badge = Ranks.badge(1, 0)
+		badge.AnchorPoint, badge.Position, badge.Size, badge.Parent = Vector2.new(0.5, 0.5), UDim2.fromOffset(x, 838), UDim2.fromOffset(48, 48), rankRow
+		return badge
+	end
+	local myBadge, nextBadge = rankBadge(90), rankBadge(480)
+	local swell = Instance.new("UIScale")
+	swell.Parent = myBadge
+	image(rankRow, "Frame", UIArt.results.xpFrame, 122, 822, 324, 32).ScaleType = Enum.ScaleType.Stretch
+	local FILL_W, FILL_H = 311, 21
+	local function fill(name)
+		local bar = image(rankRow, name, UIArt.results.xpFill, 128, 838, 0, FILL_H)
+		bar.ScaleType, bar.AnchorPoint = Enum.ScaleType.Stretch, Vector2.new(0, 0.5)
+		return bar
+	end
+	local gainFill, oldFill = fill("Gain"), fill("Old") -- (what you had, a shade darker, over what you have)
+	oldFill.ImageColor3 = Color3.fromRGB(190, 190, 190)
+	local moved = style(cell(rankRow, "Change", "", 514, 816, 112, 44, 36, true, 42), nil, INK)
+	local function barWidth(points, rank)
+		return UDim2.fromOffset(FILL_W * (rank >= #Ranks.NAMES and 1 or math.clamp(points / PER_RANK - (rank - 1), 0, 1)), FILL_H)
+	end
 	-- Double this match (docs/decisions/2026-11-12-double-this-match.md, Alan 2026-11-12): one big green button taped
 	-- under your own card: pay once to get this match's Paper and XP again. Only at 75+ Paper, while the card is up (the
 	-- time left runs down on it), once a match, and not after 3 buys today (the calm rule P). The server locks the
@@ -364,7 +392,7 @@ function RoundEnd.start()
 		end
 	end
 	-- A card's top: the term (mode, and the team on a team card) and the top right box: the team's score on a team card
-	-- (a team dogfight counts folds, Airspace Control zone points), else your place, circled.
+	-- (a team dogfight counts folds, Airspace Control zone points, Paper Grab balls, Homework hand-ins), else your place, circled.
 	local function heading(it, snap, teamId, yourPlace)
 		it.term.Text = "Term: " .. modeName(snap.mode) .. (teamId and ", " .. TEAM_NAMES[teamId] or "")
 		-- Your card (free-for-all the first, team rounds your team's) shows your tally marks; the other team's its score.
@@ -428,7 +456,7 @@ function RoundEnd.start()
 		-- Studio: workspace DevMatchPaper fakes your Paper this match (XP to match), to see the Double button and the jar
 		local fake = RunService:IsStudio() and workspace:GetAttribute("DevMatchPaper")
 		if fake and state.mine then state.mine.paper, state.mine.doublePaper, state.mine.xp = fake, fake, math.floor(fake * 0.68 / 0.363) end
-		local teamRound = snap.mode ~= "FFA" and snap.teams ~= nil
+		local teamRound = MatchRules.teams(snap.mode) and snap.teams ~= nil
 		-- Grades from each pilot's place in the whole class: free-for-all the place shown; a team round by points across
 		-- both teams (its places only rank the winning team, so the losing team's best got a C; seen in Play 2026-11-11).
 		local function gradeOf(p)
@@ -501,6 +529,7 @@ function RoundEnd.start()
 		slip.Parent, slip.Visible = pages[state.minePage].page, state.missionDone == true and state.mine ~= nil
 		missionStar.Parent = slip.Parent
 		showJar(teamRound and "teams" or "solo")
+		rankRow.Parent = pages[state.minePage].page
 	end
 	-- Your level bar fills from where you were before this round to where you are now.
 	RunService.RenderStepped:Connect(function()
@@ -559,6 +588,32 @@ function RoundEnd.start()
 			drawn.Offset = Vector2.new(-0.55 + math.clamp((t - 0.75) / 0.5, 0, 1) * 1.1, 0)
 		end
 		for k, it in pages do it.xpBar.show(shown and k == state.minePage) end
+		-- The rank bar runs from the points as the round began to now, 0.8 s, once the sheet has settled (the new ones can land later).
+		local points = player:GetAttribute("RankPoints")
+		rankRow.Visible = shown and points ~= nil and rankRow.Parent ~= nil
+		if rankRow.Visible then
+			rankRow.Parent.NextUnlock.Visible = false
+			local from = state.rankStart or points
+			local p = math.clamp((since - math.max(0.6, (state.rankAt or 0) - state.cardAt)) / 0.8, 0, 1)
+			local value = from + (points - from) * p
+			local held = player:GetAttribute("Rank") or 1 -- (kept for the season: it can stand above what the points say)
+			local rank = p == 1 and held or math.max(state.rankWas or held, math.min(held, RankPoints.rank(value)))
+			if rank ~= state.rankShown then
+				if state.rankShown and rank > state.rankShown and not state.swellAt then state.swellAt = since end
+				state.rankShown = rank
+				Ranks.set(myBadge, rank, player:GetAttribute("Prestige") or 0)
+				nextBadge.Visible = rank < #Ranks.NAMES
+				Ranks.set(nextBadge, rank + 1, 0)
+			end
+			swell.Scale = 1 + (state.swellAt and 0.35 * math.sin(math.clamp((since - state.swellAt) / 0.4, 0, 1) * math.pi) or 0)
+			gainFill.Size, oldFill.Size = barWidth(value, rank), barWidth(math.min(from, value), rank)
+			local change = points - from
+			if change ~= state.change then
+				state.change = change
+				moved.Text = change > 0 and "+" .. change or change < 0 and tostring(change) or ""
+				moved.TextColor3 = change > 0 and Color3.fromRGB(30, 130, 50) or Color3.fromRGB(140, 30, 30)
+			end
+		end
 		-- While the winners' moment hides the card the bar is kept, unseen, where it will start: the A+ emote's card
 		-- is a copy of this page, made before it comes up (src/client/emotes/APlus.luau).
 		if not ready then return end
@@ -644,6 +699,8 @@ function RoundEnd.start()
 			Root:SetAttribute("CardUp", nil)
 			if snap.phase == "ACTIVE" then -- (the jar line's start; this match hasn't finished a mission yet)
 				state.jarStart, state.missionDone, slip.Visible = player:GetAttribute("PaperJar") or 0, false, false
+				state.rankStart, state.rankWas = player:GetAttribute("RankPoints"), player:GetAttribute("Rank")
+				state.rankShown, state.swellAt, state.change = nil, nil, nil
 			end
 			Cutscene.stop()
 			Crowd.stop()
@@ -690,6 +747,7 @@ function RoundEnd.start()
 		end
 	end
 	Root:WaitForChild("RoundView").OnClientEvent:Connect(update)
+	player:GetAttributeChangedSignal("RankPoints"):Connect(function() state.rankAt = os.clock() end)
 	Root:GetAttributeChangedSignal("OneLitThing"):Connect(function() if state.snap then update(state.snap) end end)
 	-- The Hangar opened during the winners' scene ends the scene on this screen (both want the camera); the report card
 	-- is there when the Hangar closes.

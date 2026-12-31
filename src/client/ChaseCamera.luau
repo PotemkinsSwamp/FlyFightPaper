@@ -105,6 +105,7 @@ function Camera.start(getPlane)
 		local body = plane and plane.Parent and plane:FindFirstChild("Root")
 		local camera = workspace.CurrentCamera
 		if not body then airstream(camera, dt, 0); return end
+		if Root:GetAttribute("InBox") then airstream(camera, dt, 0); position = nil; return end -- (walking in the glass box: Roblox's own camera)
 		camera.CameraType = Enum.CameraType.Scriptable
 		-- The Range: the camera stays still; the crosshair moves over the stage and the plane turns to follow it
 		-- (Alan 2026-10-19: a swinging camera made the flat scenery slide about and showed past the stage).

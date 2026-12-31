@@ -1,5 +1,6 @@
 -- Pure mission rules. The caller supplies owned gear IDs and settles each eligible match once.
 local Config = require(script.Parent.Parent.Generated.Missions)
+local MatchRules = require(script.Parent.MatchRules)
 local Missions = {}
 
 local TIME = Config.time
@@ -345,7 +346,7 @@ end
 
 local function validSummary(summary)
 	if not onlyKeys(summary, SUMMARY_KEYS) or type(summary.eligible) ~= "boolean"
-		or not wholeInRange(summary.completedAt, TIME.max_timestamp) or not table.find(MODES, summary.mode)
+		or not wholeInRange(summary.completedAt, TIME.max_timestamp) or not MatchRules.mode(summary.mode)
 		or not numberInRange(summary.damage, MAX_INTEGER) or not numberInRange(summary.seconds, MAX_INTEGER)
 		or not wholeInRange(summary.wins, 1) or not wholeInRange(summary.top3, 1)
 		or (summary.top_half ~= nil and not wholeInRange(summary.top_half, 1))
@@ -371,7 +372,9 @@ end
 
 local function earnedProgress(mission, summary, live)
 	if live and END_ONLY[mission.action] then return 0 end
-	if mission.mode and mission.mode ~= summary.mode then return 0 end
+	-- A "Team matches" mission counts in the day's red-against-blue modes too (Airspace has its own missions).
+	if mission.mode and mission.mode ~= summary.mode
+		and not (mission.mode == "TDM" and summary.mode ~= "CONTROL" and MatchRules.teams(summary.mode)) then return 0 end
 	if mission.kind == "feat" then
 		local value = featValue(mission.action, summary)
 		local met = if mission.feat == "deaths" then value <= mission.threshold else value >= mission.threshold

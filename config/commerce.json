@@ -468,6 +468,14 @@
       "enabled": true
     },
     {
+      "key": "pick_mode",
+      "kind": "developer_product",
+      "benefit": "mode_pick",
+      "roblox_product_id": null,
+      "approved_robux_price": 49,
+      "enabled": false
+    },
+    {
       "key": "starter_pack",
       "kind": "developer_product",
       "benefit": "starter_pack",

@@ -16,6 +16,7 @@ local Touch = require(script.Parent.TouchControls)
 local AimHelp = require(Root.Shared.AimHelp)
 local SpeedMatch = require(Root.Shared.SpeedMatch)
 local Options = require(script.Parent.Options)
+local DayState = require(script.Parent.DayState)
 local PartBuyNote, PilotCard, ChestOpening = require(script.Parent.PartBuyNote), require(script.Parent.PilotCard), require(script.Parent.ChestOpening)
 local Controller = {}
 -- Read by the camera and HUD. `aimOverride` lets dev tools fly the plane without a mouse.
@@ -65,7 +66,8 @@ function Controller.start(plane)
 		local team = plane:GetAttribute("Team") or ""
 		local others = {}
 		for _, other in planes:GetChildren() do
-			local root = other ~= plane and other:GetAttribute("State") == "FLYING" and (team == "" or other:GetAttribute("Team") ~= team) and other:FindFirstChild("Root")
+			local root = other ~= plane and other:GetAttribute("State") == "FLYING" and (team == "" or other:GetAttribute("Team") ~= team)
+				and (DayState.mode() ~= "INK" or other:GetAttribute("Inky") ~= plane:GetAttribute("Inky")) and other:FindFirstChild("Root")
 			if root then others[other] = { position = root.Position, velocity = Glide.velocity(root) } end
 		end
 		local me = { position = body.Position, look = body.CFrame.LookVector, velocity = body.AssemblyLinearVelocity }

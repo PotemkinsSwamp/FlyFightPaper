@@ -5,6 +5,7 @@ local Players = game:GetService("Players")
 local Root = game:GetService("ReplicatedStorage"):WaitForChild("FlyFightPaper")
 local Assets = require(Root.Shared.UIAssets)
 local PaperUI = require(script.Parent.PaperUI)
+local Ranks = require(Root.Shared.Ranks)
 local PlanePhoto = require(script.Parent.PlanePhoto)
 local ScreenFit = require(script.Parent.ScreenFit)
 local Quick = require(script.Parent.QuickLaunch)
@@ -165,7 +166,9 @@ function DuelScreens.icons(strip, line)
 end
 
 local gui, stage, pieces, clock, phaseShown
+local rankStart, rankBit -- your Rank Points as the duel began; what writes the end card's bit of paper
 local function clear()
+	rankBit = nil
 	if stage then stage:Destroy() end
 	stage, pieces, clock = nil, {}, nil
 end
@@ -280,6 +283,25 @@ local function over(view)
 	PaperUI.image(pay, "Stack", Assets.shop.iconStack, 44, 18, 100, 84).ZIndex = 3
 	words(pay, "Paper", "+" .. (view.paper or 0), 156, 0, 190, 120, 66)
 	if view.left and view.paper == 0 then pay.Visible = false end
+	-- What the duel moved your Rank Points, on its own bit of paper beside the pay (they can land after the card).
+	local points = holder(sheet, "Rank", V(0, 0), UDim2.fromOffset(34, 630), 214, 96, -2)
+	points.Visible = false
+	dress(points, "row", 3)
+	local badge = Ranks.badge(1, 0)
+	badge.Position, badge.Size, badge.ZIndex, badge.Parent = UDim2.fromOffset(20, 14), UDim2.fromOffset(68, 68), 3, points
+	local change = words(points, "Change", "", 92, 0, 104, 96, 52)
+	local written
+	function rankBit()
+		local player = Players.LocalPlayer
+		local now = player:GetAttribute("RankPoints")
+		local by = now and rankStart and now - rankStart or 0
+		if by == written then return end
+		written, points.Visible = by, by ~= 0
+		Ranks.set(badge, player:GetAttribute("Rank") or 1, player:GetAttribute("Prestige") or 0)
+		change.Text = (by > 0 and "+" or "") .. by
+		change.TextColor3 = by > 0 and Color3.fromRGB(30, 130, 50) or Color3.fromRGB(140, 30, 30)
+	end
+	rankBit()
 	local waiting = view.again == true
 	local function answer(again) return function() Root.RoundAction:FireServer("duelAnswer", again) end end
 	if view.size > 1 then -- (two a side: also with the same partner against somebody else)
@@ -306,6 +328,10 @@ end
 
 local DRAW = { REST = rest, SHOWN = told, OVER = over }
 function DuelScreens.show(view)
+	-- A duel (or a rematch) begins: remember the points it starts from.
+	if view and view.phase ~= "OVER" and (not DuelScreens.view or DuelScreens.view.phase == "OVER") then
+		rankStart = Players.LocalPlayer:GetAttribute("RankPoints")
+	end
 	DuelScreens.view = view
 	if Root:GetAttribute("Duel") ~= (view and view.phase) then Root:SetAttribute("Duel", view and view.phase) end
 	DuelScreens.changed:Fire()
@@ -327,6 +353,7 @@ function DuelScreens.start(playerGui)
 		while true do
 			task.wait(0.1)
 			local view = DuelScreens.view
+			if rankBit then rankBit() end
 			if clock and clock.Parent and view then
 				local text = tostring(math.max(0, math.ceil((view.untilAt or 0) - workspace:GetServerTimeNow())))
 				if clock.Text ~= text then clock.Text = text end

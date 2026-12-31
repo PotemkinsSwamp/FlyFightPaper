@@ -36,6 +36,7 @@ end
 expected.starter_pack = {kind="developer_product", benefit="starter_pack"} -- Bundle amounts live in economy.json.
 expected.upgrade_token = {kind="developer_product", benefit="upgrade_token"} -- docs/plan/PART-UPGRADES-PLAN.md
 expected.unfold = {kind="developer_product", benefit="unfold"}
+expected.pick_mode = {kind="developer_product", benefit="mode_pick"} -- the next match's mode (server/Ballot)
 expected.paper_jar = {kind="developer_product", benefit="paper_jar"}
 for days = 1, EconomyConfig.daily_gift.max_saved_days do -- the daily gift's paid streak save, one product a number of paid days
     expected["streak_save_"..days] = {kind="developer_product", benefit="streak_save", amount=days}
@@ -283,7 +284,7 @@ function Rules.catalog(config)
         local idNull, priceNull = p.roblox_product_id==JSON.Null, p.approved_robux_price==JSON.Null
         if (not idNull and not Rules.positiveInteger(p.roblox_product_id))
             or (not priceNull and not Rules.positiveInteger(p.approved_robux_price))
-            or (idNull~=priceNull and not ((look or chestKeys[p.key] or dealKeys[p.key] or p.key=="upgrade_token" or p.key=="unfold") and idNull and not priceNull and p.enabled==false))
+            or (idNull~=priceNull and not ((look or chestKeys[p.key] or dealKeys[p.key] or p.key=="upgrade_token" or p.key=="unfold" or p.key=="pick_mode") and idNull and not priceNull and p.enabled==false))
             or (p.enabled and idNull) then return nil,"invalid_mapping" end
         local offer=table.freeze({key=p.key,kind=p.kind,benefit=p.benefit,amount=p.amount,catalogID=p.catalog_id,
             lookID=p.look_id,emoteID=p.emote_id,chestID=chestKeys[p.key],
@@ -323,6 +324,7 @@ function Rules.operation(offer,source,version)
     if offer.benefit=="starter_pack" then return table.freeze({kind="starterPack"}) end
     if offer.benefit=="paper_jar" then return table.freeze({kind="paperJar"}) end
     if offer.benefit=="upgrade_token" then return table.freeze({kind="upgradeToken"}) end
+    if offer.benefit=="mode_pick" then return table.freeze({kind="modePick"}) end
     if offer.benefit=="unfold" then return table.freeze({kind="unfold",paid=true}) end
     if offer.benefit=="streak_save" then return table.freeze({kind="streakSave",days=offer.amount}) end
     if offer.benefit=="match_double" then

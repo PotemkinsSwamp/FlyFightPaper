@@ -302,4 +302,9 @@ return {
 				open = { "rbxassetid://113078538295922", "rbxassetid://102126065118960" } }, -- (the wide chest: two halves)
 			tiles = { "rbxassetid://92528135351294", "rbxassetid://139731555516873", "rbxassetid://110617567829085", "rbxassetid://134761342712218" } },
 	},
+	-- The 0.5 modes' small pictures (docs/plan/BETA-05-SCREENS.md), put down by name (client/DayArt): { sheet, x, y, w, h }. Not uploaded yet:
+	-- names: ballRed ballBlue inkPlane inkDrop dotFull dotEmpty flagRed flagBlue aPlus shield crown planeWhite bulb blimp desk robot chalkboard voteBox;
+	-- the cards at a mode's start: cardGrab cardInk cardHomework cardGold cardLast cardBlimp cardDuel; clothesline clothespin modeFfa modeTeam modeAirspace
+	-- modeFan stripPaper backPaper dayCard.
+	day = {},
 }

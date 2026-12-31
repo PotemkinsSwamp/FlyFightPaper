@@ -6,11 +6,20 @@ local Art = UIAssets.mainmenu
 local PaperUI = require(script.Parent.PaperUI)
 local TreasureMap = require(script.Parent.TreasureMap)
 local InviteFriends = require(script.Parent.InviteFriends)
+local ClassBoard = require(script.Parent.ClassBoard)
+local WhatsNew = require(script.Parent.WhatsNew)
+local Schedule = require(Root.Shared.ClassSchedule)
 local ChestArtwork = require(script.Parent.ChestArtwork)
 local GiftLayout = require(script.Parent.GiftCalendarLayout)
 local Economy = require(Root.Shared.EconomyRules)
 local EconomyConfig = require(Root.Generated.Economy)
 local Board = {}
+
+-- The day's clock: "6h 12m", minutes only under an hour (rounded up: never "0m" while the day still runs).
+local function timeLeft(seconds)
+	local minutes = math.max(0, math.ceil(seconds / 60))
+	return minutes < 60 and minutes .. "m" or ("%dh %dm"):format(minutes // 60, minutes % 60)
+end
 
 -- actions = { play, duel, hangar, settings, tutorial, prestige, shop (Studio only, may be nil), missions, emotes, rewards, chests }
 function Board.new(playerGui, actions)
@@ -36,12 +45,17 @@ function Board.new(playerGui, actions)
 	buttons.Parent = sheet
 	-- Play answers at once (Alan 2026-10-28: no sign a tap landed, so players tap again and again): "Starting..." for
 	-- a moment, and while a room move is made (Routing). The server's message (a move that failed twice) shows above the title.
-	local play, pressedAt = nil, -9
-	play = button(buttons, "Play", Art.strip.yellow, "Play", 690, 445, 540, 140, -1, function()
-		pressedAt = os.clock(); play.Label.Text = "Starting..."
-		task.delay(3, function() if os.clock() - pressedAt >= 3 and not game:GetService("Players").LocalPlayer:GetAttribute("Routing") then play.Label.Text = "Play" end end)
+	local play, playIt, pressedAt = nil, nil, -9 -- (playIt: the day's card's "Play it", the same button to the player)
+	local function starting(on)
+		play.Label.Text = on and "Starting..." or "Play"
+		playIt.Label.Text = on and "Starting..." or "Play it"
+	end
+	local function pressPlay()
+		pressedAt = os.clock(); starting(true)
+		task.delay(3, function() if os.clock() - pressedAt >= 3 and not game:GetService("Players").LocalPlayer:GetAttribute("Routing") then starting(false) end end)
 		actions.play()
-	end, 100)
+	end
+	play = button(buttons, "Play", Art.strip.yellow, "Play", 690, 445, 540, 140, -1, pressPlay, 100)
 	table.insert(pieces, play)
 	-- On a torn slip of its own (2026-12-22: over the title's edge it was unreadable), the Gift Calendar's, already loaded.
 	local torn = GiftLayout.pieces.torn5
@@ -232,6 +246,56 @@ function Board.new(playerGui, actions)
 		if buttons:FindFirstChild(name) then PaperUI.phone(buttons[name], { Position = UDim2.fromOffset(CARD_X + STRIP_W * (i - 0.5) + 9 * (i - 1), 950) }) end
 	end
 
+	-- The day's card (.planning/beta-05/01-main-menu.jpg): there only while the server names a mode (Today). It hangs where
+	-- the drawing was, and the friends note moves down and shrinks a little under it. A tap on it: the Class Schedule.
+	local dayCard = ClassBoard.box(sheet, "DayCard", 75, 145, 420, 520, -1.5)
+	dayCard.Visible = false
+	if UIAssets.day.dayCard then
+		require(script.Parent.DayArt).put(dayCard, "Paper", "dayCard", 0, 0, 420, 520)
+	else
+		ClassBoard.paper(dayCard, "Back", "redBoard", 0, 0, 0, 420, 520)
+		ClassBoard.paper(dayCard, "Front", "board", 1, 16, 14, 388, 492)
+	end
+	local whole = Instance.new("TextButton")
+	whole.Name, whole.Text, whole.BackgroundTransparency, whole.Size, whole.ZIndex, whole.Parent = "Open", "", 1, UDim2.fromScale(1, 1), 2, dayCard
+	whole.Activated:Connect(ClassBoard.open)
+	local todayWord = ClassBoard.words(ClassBoard.paper(dayCard, "Today", "tagRed", 0, 50, 28, 320, 80, -2), "TODAY", 20, 0, 280, 80, 62)
+	todayWord.TextColor3 = Color3.new(1, 1, 1)
+	PaperUI.blackOutline(todayWord)
+	local dayPicture
+	local dayName = ClassBoard.words(dayCard, "", 34, 356, 352, 62, 54)
+	local clock = ClassBoard.paper(dayCard, "Time", "row", 2, 270, 262, 142, 94, 3)
+	clock.ZIndex = 4
+	image(clock, "Alarm", UIAssets.targets["alarm-clock"], 48, 4, 46, 46).ZIndex = 3
+	local clockWords = ClassBoard.words(clock, "", 8, 46, 126, 44, 38)
+	playIt = button(dayCard, "PlayIt", Art.strip.green, "Play it", 45, 420, 330, 84, -1, pressPlay, 60)
+	playIt.ZIndex = 5
+	image(dayCard, "PinLeft", UIAssets.hud.pinRed, 26, -16, 46, 46).ZIndex = 4
+	image(dayCard, "PinRight", UIAssets.hud.pinBlue, 348, -16, 46, 46).ZIndex = 4
+	local drawingScale = Instance.new("UIScale")
+	drawingScale.Parent = pieces[2]
+	local shownMode
+	local placeNote -- (below)
+	local function day()
+		local mode = Root:GetAttribute("Today")
+		if not Schedule.NAMES[mode] then mode = nil end
+		if mode then
+			clockWords.Text = timeLeft((Root:GetAttribute("NextDayAt") or 0) - workspace:GetServerTimeNow())
+			clock.Visible = Root:GetAttribute("NextDayAt") ~= nil
+		end
+		if mode == shownMode then return end
+		shownMode = mode
+		if dayPicture then dayPicture:Destroy(); dayPicture = nil end
+		if mode then
+			dayPicture = ClassBoard.picture(dayCard, mode, 50, 116, 320, 232)
+			dayName.Text = Schedule.NAMES[mode]
+		end
+		dayCard.Visible, pieces[1].Visible = mode ~= nil, mode == nil
+		drawingScale.Scale = mode and 0.85 or 1 -- (the drawing that stands in for the note where nobody can be invited)
+		pieces[2].Position = mode and UDim2.fromOffset(285, 868) or UDim2.fromOffset(390, 800)
+		placeNote()
+	end
+
 	-- Bring a friend (Alan 2026-11-30, his pick of three: docs/decisions/2026-11-30-bring-friends.md): a pinned note in the
 	-- bottom-left drawing's place: what you get, the chests you get (inviter_chests, each filling in as a friend you
 	-- invited opens theirs) and an Invite strip (Roblox's invite window). Where Roblox says you can't invite, the drawing.
@@ -281,8 +345,7 @@ function Board.new(playerGui, actions)
 	-- the back bigger still (its words come out at about 17 points on a phone).
 	local inviteScale = Instance.new("UIScale")
 	inviteScale.Parent = inviteNote
-	PaperUI.onPhone(function(phone) inviteScale.Scale = phone and 1.15 or 1 end)
-	PaperUI.phone(inviteNote, { Position = UDim2.fromOffset(390, 818) })
+	inviteNote.ZIndex = 2 -- (its back, turned over, lies over the day's card)
 	PaperUI.phone(inviteTitle, { TextSize = 60, Position = UDim2.fromOffset(20, 90), Size = UDim2.fromOffset(390, 68) })
 	PaperUI.phone(howButton, { Size = UDim2.fromOffset(340, 58), Position = UDim2.fromOffset(215, 189) })
 	PaperUI.phone(howButton.Label, { TextSize = 38 })
@@ -293,10 +356,11 @@ function Board.new(playerGui, actions)
 	-- taps just after it are ignored (a second tap would land on the new side: design-theory 2.6).
 	local flipped, busy = false, false
 	local function place(toBack) -- where each side rests: size, centre, tilt, scale
-		local phone = PaperUI.isPhone()
+		local phone, under = PaperUI.isPhone(), shownMode ~= nil -- (under the day's card: lower and smaller)
 		return toBack and UDim2.fromOffset(BACK_W, BACK_H) or UDim2.fromOffset(430, 441),
-			toBack and (phone and UDim2.fromOffset(520, 540) or UDim2.fromOffset(400, 560)) or UDim2.fromOffset(390, phone and 818 or 820.5),
-			toBack and -1 or 3, toBack and (phone and 1.65 or 1.15) or (phone and 1.15 or 1)
+			toBack and (phone and UDim2.fromOffset(520, 540) or UDim2.fromOffset(400, 560))
+				or under and UDim2.fromOffset(285, 868) or UDim2.fromOffset(390, phone and 818 or 820.5),
+			toBack and -1 or 3, toBack and (phone and 1.65 or 1.15) or under and 0.88 or (phone and 1.15 or 1)
 	end
 	local function show(toBack)
 		flipped, front.Visible, back.Visible = toBack, not toBack, toBack
@@ -326,6 +390,9 @@ function Board.new(playerGui, actions)
 	-- Back to the front whenever the board hides or the screen changes size.
 	cover:GetPropertyChangedSignal("Visible"):Connect(function() if not cover.Visible then show(false) end end)
 	PaperUI.onPhone(function() show(false) end)
+	placeNote = function() show(false) end
+	for _, name in { "Today", "NextDayAt" } do Root:GetAttributeChangedSignal(name):Connect(day) end
+	day()
 	inviteNote.Visible = false
 	task.spawn(function()
 		-- Studio can't send invites; it shows the note anyway so it can be checked there.
@@ -352,9 +419,21 @@ function Board.new(playerGui, actions)
 		fly:Play()
 	end)
 
+	-- The pages over the menu lead back to its buttons; they go when the board does.
+	ClassBoard.play = pressPlay
+	WhatsNew.menu, WhatsNew.duel = cover, actions.duel
+	function WhatsNew.card() -- the profile card swells twice: there is the rank
+		local grow = card.frame:FindFirstChildOfClass("UIScale")
+		TweenService:Create(grow, TweenInfo.new(0.35, Enum.EasingStyle.Quad, Enum.EasingDirection.Out, 1, true), { Scale = ProfileCard.SCALE * 1.18 }):Play()
+	end
+	cover:GetPropertyChangedSignal("Visible"):Connect(function()
+		if not cover.Visible then ClassBoard.close(); WhatsNew.close() end
+	end)
+
 	local self = { frame = cover, plane = plane, pin = pin } -- (plane, pin: the gift moment flies this plane, GiftMoment)
 	function self.update(player, profile)
 		card.update(profile)
+		day()
 		-- Each chest in its own colours once that many invited friends have opened theirs; until then a plain grey chest
 		-- shape (the Paper chest's picture, greyed), so a filled one stands out. The chests repeat (Alan 2026-11-30): the
 		-- note shows this round's, a full round staying full until the next friend starts the next.
@@ -377,7 +456,7 @@ function Board.new(playerGui, actions)
 		local routing = player:GetAttribute("Routing") == true
 		moving.Text = player:GetAttribute("MenuMessage") or ""
 		slip.Visible = moving.Text ~= ""
-		if routing then play.Label.Text = "Starting..." elseif os.clock() - pressedAt >= 3 then play.Label.Text = "Play" end
+		if routing then starting(true) elseif os.clock() - pressedAt >= 3 then starting(false) end
 	end
 	return self
 end
