@@ -1,6 +1,8 @@
 # Latest FlyFightPaper handoffs
 
-START HERE for [Light Lab and assistance memory](handoff-2026-12-31-update-one-lane-light-lab.md).
+START HERE for [Snow Day on Low](handoff-2026-12-31-update-one-lane-light-snow.md).
+
+Previous [Light Lab and assistance memory](handoff-2026-12-31-update-one-lane-light-lab.md).
 
 Previous [Private FFP UPD 1](handoff-2026-12-31-update-one-lane-private-place.md).
 
