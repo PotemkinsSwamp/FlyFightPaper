@@ -68,7 +68,7 @@ Claude's own smaller calls waiting for Alan's review live in [STATE](../../state
 - [2026-12-20 Back goes back to where you were, on every page; a deal opens as a pop-up; the starter pack buys at once](2026-12-20-back-goes-where-you-were.md)
 - [2026-12-20 The fewest steps to any goal: a card's price is a button that buys; chests keep their chances page](2026-12-20-fewest-steps.md)
 - [2026-12-19 The match Menu: Feedback takes Training's place, Boosts stays](2026-12-19-match-menu-feedback-and-boosts.md)
-- [2026-12-19 The game stays on Alan's account, not under the group](2026-12-19-game-stays-on-alans-account.md)
+- [2026-12-19, changed 2026-12-31: the game stays on Alan's account for now and moves to the group before Update 1](2026-12-19-game-stays-on-alans-account.md)
 - [2026-12-20 Steam: report a player from their profile, for harassment, cheating or something else; 5 an hour from one player on another; nothing recorded](2026-12-20-steam-report-a-player.md)
 - [2026-12-21 Steam: the newer beta work and Update 1 go in now](2026-12-21-steam-catches-up-with-the-beta-and-update-1.md)
 - [2026-12-21: Steam: everything is translated, the words painted into pictures too](2026-12-21-steam-everything-is-translated.md)

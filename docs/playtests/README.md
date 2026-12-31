@@ -3,6 +3,7 @@
 One note per time Alan played the game, newest first: what he said, and what changed because of it. Alan's word is
 final on these.
 
+- [2026-12-31 Version 2520's first day: more come back, more play three matches, but the question at the first desk loses people](2026-12-31-version-2520-first-day.md)
 - [2026-12-30 FFP Test 295 on Alan's phone](2026-12-30-ffp-test-295-on-alans-phone.md): a sound that never stopped, the match end in slow mode, levels too fast
 - [2026-12-30 The new Crash Course, flown by Claude](2026-12-30-the-crash-course-in-fan-circle.md)
 - [2026-12-30 What slows the slow phones](2026-12-30-what-slows-the-slow-phones.md): the processor, not our scripts: getting the picture ready takes three quarters of a frame, physics a fifth
