@@ -11,9 +11,10 @@ local Report = require(script.Parent.Report)
 local Boosts = require(script.Parent.BoostsScreen)
 local ChestOpening = require(script.Parent.ChestOpening)
 local CodeGift = {}
-local KIND = require(Root.Generated.Economy).code_gift.chest
+local GIFT = require(Root.Generated.Economy).code_gift
+local KIND = GIFT.chest
 local TOLD = 5 -- seconds "where it waits" stays up by itself
-local TEAL, PURPLE = Color3.fromRGB(60, 205, 255), Color3.fromRGB(170, 100, 255) -- the Codes page's own gift colours
+local TEAL, PURPLE, ORANGE = Color3.fromRGB(60, 205, 255), Color3.fromRGB(170, 100, 255), Color3.fromRGB(255, 160, 50) -- the Codes page's own gift colours
 local up, busy -- the note that is up: closes it; the chest's turn isn't over
 
 function CodeGift.busy() return busy == true or up ~= nil end
@@ -46,8 +47,8 @@ local function ground(paper, colour)
 end
 
 -- Where a kept thing waits: the main menu's own picture and strip. Gone by itself, or at a tap anywhere.
-local function where(playerGui, title, strip, line, colour, picture)
-	note(playerGui, title, 640, function(paper, close, behind)
+local function where(playerGui, title, strip, line, colour, picture, x1)
+	note(playerGui, title, x1 or 640, function(paper, close, behind)
 		ground(paper, colour)
 		picture(paper)
 		P.pic(paper, "Strip", UI.mainmenu.strip.yellow, 460, 190, 780, 300)
@@ -94,6 +95,14 @@ function CodeGift.play(playerGui, api)
 			end)
 			while up do task.wait() end
 		end
+	end
+	-- Whoever has 2x XP forever was paid Paper for the boost (ProfileService keepBoost): said, or it looks forgotten (Alan 2026-12-30).
+	if profile and profile.codeUsed and profile.boosts.permanentXP and answer ~= "gone" then
+		local paper = require(Root.Shared.PlaytimeRules).boostPaper(GIFT.xp_seconds)
+		where(playerGui, "You have 2x XP forever!", "+" .. paper .. " Paper", "So you got Paper instead of a boost", ORANGE, function(sheet)
+			P.fit(P.pic(sheet, "Icon", UI.shop.iconPaperPile, 200, 148, 420, 356))
+		end, 760)
+		while up do task.wait() end
 	end
 	busy = false
 end

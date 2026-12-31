@@ -433,16 +433,20 @@ function Runtime.isCreator() return false end -- (the same: Testers.creator, ask
 -- operation reaches it, so leaving, a server move or a crash can only bring the real one back. A tester's choice is the one
 -- thing written on the real save (settings.testAccount): the next room or visit starts on it again (resumeTest).
 -- "new" (Studio and FFP Test): the copy is a save nobody has played on, to go through a first visit.
--- "code": the copy has used no creator's code (the owner's Dev menu, to see the Codes page through again; Alan 2026-12-30).
+-- "code": the copy has used no creator's code and has no 2x XP pass, as a new player (the owner's Dev menu, to see the Codes page through again; Alan 2026-12-30).
 function Runtime:testAccount(player,kind)
  local e=self.entries[player]
  if not e or not e.loaded or e.leaving or e.closing or not self:flush(e) then return false end
- if kind=="new" then self:endTest(e) end -- (a fresh copy each time)
+ if kind=="new" or kind=="code" then self:endTest(e) end -- (a fresh copy each time)
  if kind=="off" then self:endTest(e)
  else
   if e.profile.Data.bounty or e.profile.Data.bountyPayout then return false end
   if not e.real then
    local copy={Data=kind=="new" and Schema.defaults(self.catalog) or assert(Schema.copy(e.profile.Data)),IsActive=function()return true end,Save=function()return false end} -- nothing to save to
+   if kind=="code" then -- (before the copy's clock starts: it keeps the pass)
+    copy.Data.boosts.permanentXP=false
+    if copy.Data.extensions then copy.Data.extensions.code=nil end
+   end
    local account="-"..e.account -- (still a number: missions are dealt from it)
    if self.service:attach(account,copy,{connected=true,mapLoaded=true}).status~="ok" then return false end
    self.service.sessions[account].chestPaperAllowed=self.service.sessions[e.account].chestPaperAllowed
@@ -455,8 +459,7 @@ function Runtime:testAccount(player,kind)
    self:unlockEverything(data)
    data.emotes=assert(Schema.copy(data.emotes))
    for _,group in ipairs({"leader","runner_up"}) do for _,emote in ipairs(Emotes.list(group)) do if Emotes.price(emote.id) then data.emotes.owned[emote.id]=true end end end -- (the free ones are everybody's)
-  elseif kind=="code" then if data.extensions then data.extensions=table.clone(data.extensions);data.extensions.code=nil end
-  elseif kind~="new" then data.paperMilli+=TEST_PAPER end
+  elseif kind~="new" and kind~="code" then data.paperMilli+=TEST_PAPER end
   player:SetAttribute("TestAccount",true)
  end
  e.firstVisit=kind=="new" or nil

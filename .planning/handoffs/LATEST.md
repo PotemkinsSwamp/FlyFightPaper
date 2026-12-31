@@ -20,8 +20,8 @@ Previous (marketing): [TikTok and Moments read, creators picked](handoff-2026-12
 
 [First Fold trails saved](handoff-2026-12-09-1629-trails-lane-first-fold-saved.md). Cloud version 1623 includes Dragon gold and ash, unpublished. Next check ordinary equipment with two players.
 
-★ START HERE (beta): FFP Test 317 offers a code's chest and boost at once; since then a dev button to try a code again and the doubled-letters fix, not published. Next: publish FFP Test on Alan's go, then the public game. [handoff-2026-12-30-2223-beta-lane-try-a-code-again.md](handoff-2026-12-30-2223-beta-lane-try-a-code-again.md)
-Previous (beta): [a code opens its chest](handoff-2026-12-30-2215-beta-lane-code-opens-its-chest.md)
+★ START HERE (beta): FFP Test 319 has codes with their chest and boost questions; since then pass owners are told they got Paper instead, not published. Next: publish FFP Test on Alan's go, then the public game. [handoff-2026-12-30-2231-beta-lane-paper-instead-of-the-boost.md](handoff-2026-12-30-2231-beta-lane-paper-instead-of-the-boost.md)
+Previous (beta): [try a code again](handoff-2026-12-30-2223-beta-lane-try-a-code-again.md)
 
 
 

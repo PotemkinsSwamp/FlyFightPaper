@@ -91,6 +91,10 @@ function Spec.run()
   assert(f:value({kind="codeGift",code="OTHER"}).given==false)
   assert(f.profile.Data.paperMilli==after.paperMilli and stock(f.profile.Data)==stock(after) and f.profile.Data.keptBoosts.xp_900==after.keptBoosts.xp_900 and f.profile.Data.extensions.code=="PLANEONE")
   assert(f:apply({kind="codeGift"}).status=="error" and f:apply({kind="codeGift",code="A",paper=9}).status=="error")
+  -- With 2x XP forever the 15 minutes are paid as 500 Paper (CodeGift says so).
+  local g=fixture();g:value({kind="passGrant",resource="xp"});local paper=g.profile.Data.paperMilli
+  assert(g:value({kind="codeGift",code="PLANEONE"}).given==true)
+  assert(g.profile.Data.paperMilli==paper+(600+500)*1000 and not g.profile.Data.keptBoosts.xp_900)
  end)
  test("the Crash Course's chest comes once, and only through its own op",function()
   local f=fixture()

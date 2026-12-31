@@ -482,11 +482,13 @@ function Spec.run()
  end)
  test("the owner's 'Try a code again' forgets the code on the copy only, as often as it is pressed",function()
   local runtime,player,profile,entry=liveAccount()
+  assert(runtime:enqueue(player,{kind="passGrant",resource="xp"}) and runtime:flush(entry) and profile.Data.boosts.permanentXP)
   profile.Data.extensions={code="REAL"};local before=kept(profile.Data)
   runtime.isTester=function() return true end
   for _=1,2 do
    assert(runtime:testAccount(player,"code") and entry.real and entry.profile.Data.extensions.code==nil)
-   entry.profile.Data.extensions.code="AGAIN"
+   assert(runtime:enqueue(player,{kind="codeGift",code="AGAIN"}) and runtime:flush(entry))
+   assert(entry.profile.Data.keptBoosts.xp_900==1,"a boost to ask about, not Paper")
   end
   assert(runtime:testAccount(player,"off") and not entry.real and profile.Data.extensions.code=="REAL" and kept(profile.Data)==before)
   assert(profile.Data.settings.testAccount==nil,"not remembered for the next visit")

@@ -344,7 +344,7 @@ render=function()
  -- A creator's code worked (HangarService useCode): its chest right away, then its boost.
  player:GetAttributeChangedSignal("CodeReply"):Connect(function()
   if not (player:GetAttribute("CodeReply") or ""):find("Code used!",1,true) then return end
-  state.codeBoost=true
+  state.codeBoost=not (state.profile and state.profile.boosts and state.profile.boosts.permanentXP)
   CodeGift.play(gui.Parent,{profile=function() return state.profile end,
    open=function(id) action:FireServer("openChest",{chest=id,opened=state.profile.chests.opened,source="earned"}) end})
  end)
