@@ -77,7 +77,7 @@ Alan, 2026-12-29: it stays a course of its own; its end puts them at once into a
   - In RIVALS a duel is first to five rounds, from 1 against 1 up to 5 against 5 ([guide](https://www.rivals.wiki/wiki/modes/), not an official page).
 
 ## 3b. Duels, two against two
-Alan, 2026-12-29: 2v2 too, on two maps of their own; 2026-12-30: "Let's work on the stuff with the 2v2s because we didn't do any of that." *Everything below is Claude's proposal, not agreed. What isn't named here is the same as one against one.* The nearest thing in other shooters is Call of Duty's Gunfight: two against two, first to six rounds, no healing and nobody comes back within a round ([official guide](https://www.callofduty.com/guides/blackops6/modes/call-of-duty-guides-black-ops-6-multiplayer-mode-guide-gunfight)).
+Alan, 2026-12-29: 2v2 too, on two maps of their own; 2026-12-30: "Let's work on the stuff with the 2v2s because we didn't do any of that." **Settled (Alan, 2026-12-30: "Yes, like that"):** winning a round, watching your partner, seeing each other, who sits where, leaving, the prize and the rank. The rest below is Claude's detail. What isn't named here is the same as one against one. The nearest thing in other shooters is Call of Duty's Gunfight: two against two, first to six rounds, no healing and nobody comes back within a round ([official guide](https://www.callofduty.com/guides/blackops6/modes/call-of-duty-guides-black-ops-6-multiplayer-mode-guide-gunfight)).
 
 Alan to the first version (2026-12-30): the pictures "look okay"; it is not much of a risk, "it's kind of just modifying the 1v1. Plus, we already have the maps built"; and [the way in](#from-the-menu-into-a-duel-alan) is his.
 
