@@ -270,7 +270,7 @@ Alan likes modes that come and go by the day; his yes and no: [ruling](../decisi
 
 - **Three days more than before; all seven by the 7th is still not likely (Claude).** Homework (new rules for the bots, and its test) and the blimp (a new model) are the most likely to be late.
 - A mode that isn't ready changes places with one that is, or an earlier one plays again. The Class Schedule in the game shows only what is really coming.
-- It only fits if the [slow phones plan](SLOW-PHONES-PLAN.md) waits (*asked, not answered*).
+- The [slow phones plan](SLOW-PHONES-PLAN.md) came first and is built (December 30), so it no longer competes for the days.
 - Ranks by skill come when the bots match the players, during that week or after; the event page doesn't promise them.
 
 **A gift until the start** (now the 7th; Alan: "we should give something until the 4th", but not double Paper, "that's a lot"). *Claude's proposal, not agreed:* **2x XP for everybody until the update starts.** Levels and unlocks come sooner and no Paper is given away. A bought or won 2x XP boost must not run out for nothing meanwhile: it adds on top, or its clock stands still. The other way: a 2x XP boost of 30 minutes to keep, one each day until the 4th, for joining.
@@ -286,7 +286,7 @@ Between two matches four cards hang on the line in the hangar ([picture](../../.
 - Bots don't vote. Beginner rooms have no line: a new player's first two matches are normal, without a choice to make.
 
 ### Pick the next mode for Robux (Alan)
-His idea, 2026-12-30: whoever pays Robux chooses the mode of the next match, any mode on any day, "first come, first serve". *How it could work (Claude's, not agreed):*
+His idea, 2026-12-30: whoever pays Robux chooses the mode of the next match, any mode on any day, "first come, first serve". *How it works (Claude's details, shown to Alan with the price):*
 - **Where (Alan, 2026-12-30, not on the Class Schedule):** the fourth card on the clothesline opens [the list of modes](../../.planning/beta-05/09-choose-the-mode.jpg). The Class Schedule on the menu shows the days, without prices. After a pick everybody in the room sees ["Next: Gold Rush, picked by Mia"](../../.planning/beta-05/07-mode-picked.jpg) instead of the vote.
 - **Too late for this match (Alan, 2026-12-30):** whoever pays but misses the 15 seconds is told that [the match after this one](../../.planning/beta-05/07b-picked-too-late.jpg) is what they picked.
 - **First come, first served:** a second pick waits for the match after. Before paying you see what is already waiting, so nobody pays for "next" and gets "third".
@@ -294,7 +294,7 @@ His idea, 2026-12-30: whoever pays Robux chooses the mode of the next match, any
 - **Only modes that have had their first day.** In the first week Tuesday's page can sell Monday's mode, not Friday's: each first day stays a reason to come back.
 - **Not in beginner rooms,** and not for duels. It gives no advantage in the fight, only the choice.
 - **"Today only" goes from the menu,** it wouldn't be true any more; the card says TODAY.
-- **The price: 49 Robux to begin with, an opinion.** No game was found that says what it asks for this (eleven game wikis refused to be read). The most common prices of such one-time products on Roblox are [99, 49 and 199](https://rolearn.dev/guidance/roblox-gamepass-pricing-strategy-guide/) (one site's count of 180,604).
+- **The price: 49 Robux to begin with (Alan, 2026-12-30: "Yes, 49").** Claude's opinion, not a finding. No game was found that says what it asks for this (eleven game wikis refused to be read). The most common prices of such one-time products on Roblox are [99, 49 and 199](https://rolearn.dev/guidance/roblox-gamepass-pricing-strategy-guide/) (one site's count of 180,604).
 - **What to count:** picks sold, and how many others leave the room when a picked mode starts, against a voted one.
 
 **The event page.** What Roblox says ([events](https://create.roblox.com/docs/production/promotion/experience-events), [in the game](https://create.roblox.com/docs/reference/engine/classes/SocialService)), read 2026-12-30:
