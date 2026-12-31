@@ -1,4 +1,4 @@
-# A roadmap picture for the group (Alan, 2026-12-31; second picture made, waits for his word, nothing posted)
+# A roadmap picture for the group (Alan, 2026-12-31; third picture made, waits for his word, nothing posted)
 
 **Alan:** a roadmap in the group with pictures people can see, from where the game is now to update 3. Made with Codex from the game's own 2D art, "make it look nice. But let's get the information first." And: **"we also dont want to give exact details."**
 
@@ -7,7 +7,7 @@
 |---|---|---|
 | **Beta** | "You are here" | |
 | **0.5** (January 7, already public) | Duels: 1v1 and 2v2. **A special mode for each day of the week** (not "every day": "it's only 7 new game modes that rotate, not hundreds") | Ranks by skill are left out on purpose |
-| **Update 1: New Toys** | Season pass, prestige, new profile with pilot cards, new skins and trails, **new fold effects** (Alan: "we forgot"), **new map: Flight Lab** | The pass's name stays unsaid. Titles and achievements stand in the text under the picture |
+| **Update 1: New Toys** | Season pass, prestige, new profile, new skins and trails, **new fold effects** (Alan: "we forgot"), **new map: Flight Lab** | The pass's name stays unsaid. Pilot cards, titles and achievements stand in the text under the picture |
 | **Update 2: Customization** | **Desk and hangar decorations, launch effects** (less vague, Alan), **Snow Day** | |
 | **Update 3** | New weapons, kill streaks, **weapon mastery**, a new map | Mastery "will probably release with update 3. If not, I'll move it earlier." Which map is open |
 
@@ -20,7 +20,9 @@ Our Treasure Map from the Rewards screen, **mixed** (Alan: "I don't want it to b
 
 **Alan on the first version, which Codex had painted:** "we want it built from our assets with very little help from image generation we dont want it to look like ai slop".
 
-**[The second picture](../../.planning/group-roadmap.jpg)** (1860 x 960, twice the size the group shows) has nothing newly generated in it. A script lays our own pieces together: the Rewards screen's board, dashes, flag and chest; the shop's and the menu's torn papers; the game's lettering; the title cut from the classroom's alphabet poster; the beta planes; three weapon pictures; Toybox's train, track and toys; the Jack in the Box fold effect's print. The three photos are real screenshots: the Flight Lab erupting and the snowman (both from the private builds), and today's desk with its hangar, because the decorated desks still have lettered stand-in boxes on them. The script is on Alan's PC, `D:/Codex-jobs/roadmap/build.py`.
+**Alan on the second version, which had our papers, screenshots and weapon pictures in a new layout:** "we just needed to make it look like the one you had with AI generation, just using 2D assets. And then for update 3, just turn that little map into a 2D asset. Also don't like the way the train looks at the bottom of it." So the first version's look stays, and only what it is made of changes. No screenshots in it.
+
+**[The third picture](../../.planning/group-roadmap.jpg)** (1860 x 960, twice the size the group shows) has the first one's layout, laid together by a script from our own 2D pieces: the menu's cork board, the Treasure Map's blue paper, flag, chest, X and pencil lighthouse, the game's crayon strokes for the frames, the dashes and the train's track, the shop's torn cream paper, the game's lettering, the beta planes, the volcano stamp, and Toybox's chest, castle, duck, star, balloons, pinwheel and train. **Two pieces were newly drawn by Codex, each alone as a cut-out:** [the little map](../../.planning/group-roadmap-map.png) and [our hangar in the snow](../../.planning/group-roadmap-hangar.png) (we had no 2D hangar). The script is on Alan's PC, `D:/Codex-jobs/roadmap/build2.py`.
 
 **The text under it** (a draft, about 800 letters):
 
