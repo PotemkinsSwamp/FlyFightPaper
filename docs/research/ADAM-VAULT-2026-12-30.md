@@ -20,7 +20,7 @@ Back to [HOME](../HOME.md).
 
 ## Speed and slow phones (the 34 performance notes, read the same night)
 Alan: "Performance is a thing, performance and optimization ... we should really look thoroughly through that." Every idea was held against our code and our match records.
-**Nothing here is agreed; no note holds a big win we had missed.** The [slow phones plan](../plan/SLOW-PHONES-PLAN.md) stays the plan. Best first:
+**All five are on the [backlog](../plan/RELEASE-BACKLOG.md) (K1 to K5; Alan, 2026-12-31: "built at some point later"); no note holds a big win we had missed.** The [slow phones plan](../plan/SLOW-PHONES-PLAN.md) stays the plan. Best first:
 
 1. **See-through pieces near the camera** (puffs, smoke, trails). The notes and [Roblox](https://create.roblox.com/docs/performance-optimization/improve) both say a phone paints the same spot again for each layer.
    It fits our records: of 443 phone matches of the 1.75 to 3.2 group under 45 frames (versions 2515 on), the graphics chip alone was too slow for 45 in 163. Alan's PC can't show this cost. Fair test: low mode for half the

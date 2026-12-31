@@ -21,6 +21,7 @@ otherwise.
 - [Ideas not yet planned](plan/IDEAS.md)
 - [Clip scripts](plan/CLIP-SCRIPTS.md) (draft, waiting for Alan's edits): the 45-second clip and three re-scripted shorts, beat by beat
 - [Release backlog](plan/RELEASE-BACKLOG.md): everything before the beta, every Wings Fight idea with a lean, being decided with Alan
+- [Roadmap picture for the group](plan/GROUP-ROADMAP.md) (being talked through): what each update holds, for the players
 - [Beta roadmap](plan/BETA-ROADMAP.md) (draft, waiting on Alan): what the public beta must have, what waits for Update 1, the telemetry list
 - [Telemetry plan](plan/TELEMETRY-PLAN.md) (approved 2026-12-05, being built): what the beta records, what each record is for, Roblox's limits
 - [Progress every day plan](plan/PROGRESS-EVERY-DAY-PLAN.md) (draft, waiting on Alan): weapon mastery with shot looks, level-up rewards, a free starting skin, chests as the earned route to looks
