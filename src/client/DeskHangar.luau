@@ -2,7 +2,7 @@
 -- shown while your plane sits in its desk hangar. Only what a landing needs, so the runway, the match strip and the kill
 -- feed stay in view: the plane itself is the launch (tap or flick it, or Space, Enter or A; a plate under it says so with
 -- the hangar's safety time), Invite friends bottom-right (the friends tag's scrap with a blue strip under it; Alan
--- 2026-12-18) and Repair just above that, only while you're hurt. Invite friends pops a small paper up over the
+-- 2026-12-18). A hurt plane is mended by itself (Alan 2026-12-30; there was a Repair button). Invite friends pops a small paper up over the
 -- button, the main menu's "Bring a friend!" note made short: the chests you've earned, the friends' bonus, Invite, and
 -- "How it works" on its other page. (A Rewards strip bottom-left was tried the same
 -- night and refused: the Treasure Map's door is the toy chest by the goals board, HangarWalls; X on a controller.) The toy mechanic in the hangar (HangarWalls; Y on a controller) opens the Pit stop sheet: there is no
@@ -56,19 +56,19 @@ local BOX = { scale = 2.26, right = 33, ahead = 47, turn = 148 } -- (at the end 
 -- 1920 x 1080, a phone's 852 x 393 points (the mock-up's). x, y, w, h; then word sizes.
 local STAGE = { pc = Vector2.new(1920, 1080), phone = Vector2.new(852, 393) }
 -- The desk row (Alan 2026-12-18): no LAUNCH button, the plane is the launch. Bottom-right, from
--- the bottom up: the blue Invite friends strip, the friends tag's scrap lapping onto it, and Repair. Strips at their
+-- the bottom up: the blue Invite friends strip and the friends tag's scrap lapping onto it. Strips at their
 -- own shape (4.24 x 1).
--- repair, invite: x, y, w, h, words. tag: x, y, w, h (its words are 52% of its height). plate: the plate under the plane (w, h, words);
+-- invite: x, y, w, h, words. tag: x, y, w, h (its words are 52% of its height). plate: the plate under the plane (w, h, words);
 -- note: the tape over the plane for news (w, h, words); gap: from the plane; flick: how far up a press moves to be a
 -- flick (screen points); swoosh: its thickness. Words at least about 30 pixels at 1080p and 21 on a phone (a notched
 -- iPhone's safe area squeezes the 852-point stage to 0.86: 18 points on the glass).
 local ROW = {
-	pc = { repair = { 1430, 764, 450, 106, 50 }, invite = { 1430, 944, 450, 106, 50 },
+	pc = { invite = { 1430, 944, 450, 106, 50 },
 		tag = { 1540, 884, 230, 80 },
-		plate = { 340, 92, 30 }, note = { 320, 72, 30 }, gap = 14, pin = 30, swoosh = 16 },
-	phone = { repair = { 596, 230, 248, 60, 28 }, invite = { 596, 327, 248, 58, 26 },
+		plate = { 340, 92, 30 }, note = { 320, 72, 30 }, gap = 14, swoosh = 16 },
+	phone = { invite = { 596, 327, 248, 58, 26 },
 		tag = { 660, 296, 120, 42 },
-		plate = { 216, 62, 21 }, note = { 220, 48, 21 }, gap = 4, pin = 14, swoosh = 9 },
+		plate = { 216, 62, 21 }, note = { 220, 48, 21 }, gap = 4, swoosh = 9 },
 }
 local FLICK = 24
 -- The invite paper over the Invite friends button (stage units, the paper's pieces from its own corner). paper: x, y,
@@ -131,13 +131,6 @@ local function strip(parent, name, look, turn, text, x, y, w, h, rotation, press
 	dress(button, look, turn)
 	return button
 end
-local function pins(button, id, size)
-	for _, side in { 0, 1 } do
-		local pin = PaperUI.image(button, "Pin" .. side, id, 0, 0, size, size)
-		pin.Position, pin.ZIndex = UDim2.new(side, side == 0 and size or -size, 0, size * 0.8), 3
-	end
-end
-
 -- What a preset is for, on the hint's two lines: as many of its "how to fly it" sentences (catalog.json classes) as fit.
 local function inShort(text)
 	local out = ""
@@ -201,7 +194,7 @@ function DeskHangar.new(playerGui, api)
 	local openSheet, closeSheet
 
 	-- The row along the bottom, rebuilt when the screen turns into a phone or back.
-	local row, rowScale, launch, repair, plate, plateWords, plateSafe, notePaper, note
+	local row, rowScale, launch, plate, plateWords, plateSafe, notePaper, note
 	local invite, tag
 	local pinned = {} -- pieces kept at the screen's right edge however wide it is: the piece, its x and width on the stage
 	-- (some phones and accounts can't send invites: then just the scrap with its bonus, as the Menu board hides its button)
@@ -241,7 +234,7 @@ function DeskHangar.new(playerGui, api)
 	end
 	-- Fly: what a tap or flick of the plane, Space, Enter or a controller's A does (today's throw, Bootstrap).
 	local function go()
-		if cover.Visible and not sheet and not Root:GetAttribute("OverlayOpen") and not require(script.Parent.Loading).holding then walls.cut(); api.flight("launch") end -- (holding: still behind a first visit's loading screen; Overlay: Space or A is the pop-up's)
+		if cover.Visible and not sheet and not Root:GetAttribute("LessonDesk") and not Root:GetAttribute("OverlayOpen") and not require(script.Parent.Loading).holding then walls.cut(); api.flight("launch") end -- (holding: still behind a first visit's loading screen; Overlay: Space or A is the pop-up's)
 	end
 	-- A flick draws a chalky crayon swoosh on up the screen from the plane, the way it went (cosmetic only). Screen
 	-- pixels, on the layer itself: the desk's pieces hide on the frame the throw starts.
@@ -376,11 +369,6 @@ function DeskHangar.new(playerGui, api)
 		dress(plate, "cream", 1)
 		plateWords = say(plate, "Words", "", pw * 0.08, ph * 0.08, pw * 0.84, ph * 0.46, ps)
 		plateSafe = say(plate, "Safe", "", pw * 0.08, ph * 0.5, pw * 0.84, ph * 0.42, ps)
-		-- Repair in the bottom-right corner, only while you're hurt: how much health it gives back.
-		local rx, ry, rw, rh, rs = table.unpack(R.repair)
-		repair = PaperUI.button(row, "Repair", Desk.stripGreen, "Repair", rx, ry, rw, rh, 1, function() api.round:FireServer("service", "repair") end, rs)
-		pins(repair, Assets.hud.pinRed, R.pin)
-		repair.Visible = false
 		-- Invite friends in the bottom-right corner: the friends tag's scrap (smiley and bonus) lapping onto a blue strip.
 		local function ask() Report.offer("desk invite", "tapped"); if pop then closeInvite() else openInvite(false) end end
 		local ix, iy, iw, ih, is = table.unpack(R.invite)
@@ -388,8 +376,7 @@ function DeskHangar.new(playerGui, api)
 		local tx, ty, tw, th = table.unpack(R.tag)
 		tag = FriendsTag.new(row, ask)
 		tag.Size, tag.Position, tag.Rotation = UDim2.fromOffset(tw, th), UDim2.fromOffset(tx + tw / 2, ty + th / 2), -2
-		local rx0, _, rw0 = table.unpack(R.repair)
-		pinned = { { repair, rx0, rw0 }, { invite, ix, iw }, { tag, tx, tw } }
+		pinned = { { invite, ix, iw }, { tag, tx, tw } }
 		-- News from the desk (a repair done, a plane folded): a tape over the plane for a few seconds.
 		local nw, nh, ns = table.unpack(R.note)
 		notePaper = PaperUI.image(row, "NotePaper", Assets.ingame.tapeLabel, 0, 0, nw, nh)
@@ -584,6 +571,7 @@ function DeskHangar.new(playerGui, api)
 
 	-- The tapped plane: picked on the server (Customize, Fresh plane and Fly this all mean this one), then `after`.
 	local function choose(after)
+		if Root:GetAttribute("LessonDesk") then return end -- (the Crash Course shows the way: it goes on by itself, CrashCourse)
 		local plane = sheet.list[sheet.sel]
 		api.round:FireServer(plane.pick[1], plane.pick[2])
 		if after then after() end
@@ -671,7 +659,7 @@ function DeskHangar.new(playerGui, api)
 		S.weapons.LineHeight = (wFoot - wTop) / (g.size * 1.25)
 		-- The choices, ending on the main one, biggest and last.
 		local ux, uy, uw, uh, us = table.unpack(L.custom)
-		S.custom = PaperUI.button(stage, "Customize", Shelf.buttonOrange, "Customize", ux, uy, uw, uh, -1, function()
+		S.custom = PaperUI.button(stage, "SheetCustomize", Shelf.buttonOrange, "Customize", ux, uy, uw, uh, -1, function()
 			if S.locked then return end
 			choose(function()
 				Root:SetAttribute("HangarEdited", true)
@@ -733,12 +721,7 @@ function DeskHangar.new(playerGui, api)
 			set("Boost", boxes("Boost", boost), boost > 0 and (math.round(boost) .. "s") or "none")
 			S.weapons.Text = weaponsLine(plane.loadout)
 		end
-		-- (hurt with something to mend: what Repair would leave on this plane, the line the old hangar note had; Alan 2026-12-18)
-		local full = live and live:GetAttribute("OriginalHealth")
-		local mended = full and Rules.repair(full, live:GetAttribute("MaxHealth"), live:GetAttribute("Health"))
-		S.hint.Text = stats and mended and mended.restored >= 1
-				and string.format("You keep %d%% health on any plane.\nRepair makes it whole again.", math.round(part * 100))
-			or part < 0.995 and string.format("Free. You keep your share of health:\n%d%% on any plane.", math.round(part * 100))
+		S.hint.Text = part < 0.995 and string.format("Free. You keep your share of health:\n%d%% on any plane.", math.round(part * 100))
 			or plane.about and inShort(plane.about) or "Free at your desk. Your streak keeps going."
 		S.locked = plane.locked ~= nil
 		local busy = live and live:GetAttribute("ServiceBusy")
@@ -767,6 +750,7 @@ function DeskHangar.new(playerGui, api)
 		gui.Enabled = false
 		Root:SetAttribute("PitStopOpen", nil)
 	end
+	Root:GetAttributeChangedSignal("LessonDesk"):Connect(function() if not Root:GetAttribute("LessonDesk") then closeSheet() end end)
 	PaperUI.onPhone(function()
 		if sheet then
 			local tab, sel = sheet.tab, sheet.sel
@@ -807,11 +791,12 @@ function DeskHangar.new(playerGui, api)
 		box:PivotTo(CFrame.new(spot.X, (floor and floor.Position.Y or spot.Y) + size.Y / 2, spot.Z) * CFrame.Angles(0, yaw + math.rad(BOX.turn), 0))
 	end
 	-- The hangar's cork board (today's goals; tap: Missions) and pegboard (your plane's name, Health and Lift): HangarWalls.
+	local function idle() return Root:GetAttribute("LessonDesk") == true end -- (only the mechanic works then)
 	walls = require(script.Parent.HangarWalls).new(playerGui, {
 		finished = FirstVisit.finished, onBench = FirstVisit.bench, bench = function() takeBench() end,
-		goals = function() require(script.Parent.MenuController).show("missions", true) end,
-		rewards = function() Report.offer("desk rewards", "tapped"); require(script.Parent.MenuController).show("playtime", true) end,
-		shop = function() Report.offer("shop stall", "tapped"); require(script.Parent.MenuController).show("shop", true) end,
+		goals = function() if idle() then return end; require(script.Parent.MenuController).show("missions", true) end,
+		rewards = function() if idle() then return end; Report.offer("desk rewards", "tapped"); require(script.Parent.MenuController).show("playtime", true) end,
+		shop = function() if idle() then return end; Report.offer("shop stall", "tapped"); require(script.Parent.MenuController).show("shop", true) end,
 		pit = function() Report.offer("mechanic", "tapped"); openSheet() end,
 		name = deskName, boxes = boxes,
 		owns = function(id) return looks ~= nil and Looks.owns({ looks = looks }, id) end,
@@ -830,6 +815,7 @@ function DeskHangar.new(playerGui, api)
 		return low, high
 	end
 	mechanicBox = function() return boxOf(walls.mechanic()) end
+	DeskHangar.mechanic = walls.mechanic -- (the Crash Course points at him)
 	stallBox = function() return boxOf(walls.stall()) end
 	benchBox = function() return boxOf((walls.bench())) end
 	Root:WaitForChild("ProfileView").OnClientEvent:Connect(function(profile)
@@ -861,7 +847,7 @@ function DeskHangar.new(playerGui, api)
 		-- Invite friends steps aside for the Pit stop sheet and the report card (its jar sat on it, 2026-12-19), and stays out of the tutorial's room.
 		-- Nor in a first match (NewPilot): nothing to do there but fly; its first desk hides the plate too.
 		local corner = not sheet and not Root:GetAttribute("TutorialRoom") and not Root:GetAttribute("WinnersMoment") and not player:GetAttribute("NewPilot") and not Root:GetAttribute("OneLitThing") and FirstVisit.finished() > 1
-		anywhere.Visible, plate.Visible = Root:GetAttribute("FirstDesk") == true and not FirstVisit.asking(), not Root:GetAttribute("FirstDesk") and not Root:GetAttribute("HangarBreak") and (not Root:GetAttribute("OneLitThing") or Root:GetAttribute("OneLitThing") == "plane")
+		anywhere.Visible, plate.Visible = Root:GetAttribute("FirstDesk") == true and not FirstVisit.asking(), not Root:GetAttribute("FirstDesk") and not Root:GetAttribute("LessonDesk") and not Root:GetAttribute("HangarBreak") and not Root:GetAttribute("CardUp") and (not Root:GetAttribute("OneLitThing") or Root:GetAttribute("OneLitThing") == "plane")
 		tag.Visible, invite.Visible = corner, corner and canInvite
 		if not (corner and canInvite) then closeInvite() end
 		local skin = PlaneLooks.devSkin
@@ -870,11 +856,6 @@ function DeskHangar.new(playerGui, api)
 			if sheet then local sel = sheet.sel; showPhotos(); sheet.sel = sel end
 		end
 		if sheet then refresh() end
-		-- Repair: only while hurt, with how much health it gives back.
-		local mended = Rules.repair(plane:GetAttribute("OriginalHealth"), plane:GetAttribute("MaxHealth"), plane:GetAttribute("Health"))
-		local gain = mended and math.round(mended.restored) or 0
-		repair.Visible = gain >= 1 or plane:GetAttribute("Service") == "repair" and plane:GetAttribute("ServiceBusy") == true
-		if gain >= 1 then repair.Label.Text = "Repair +" .. gain end
 		-- What the desk is doing. A tap still flies at once, the job done (DeskService; Alan 2026-12-23).
 		-- (Refolding: the plane is still pressing flat or springing up on this screen, RefoldShow)
 		local busy = plane:GetAttribute("ServiceBusy") and BUSY[plane:GetAttribute("Service")] or Root:GetAttribute("Refolding") and BUSY.refold

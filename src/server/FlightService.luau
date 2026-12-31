@@ -277,7 +277,7 @@ end
 function Service:freeze(p,on)
  if on and not p.held and p.model:GetAttribute("State")=="FLYING" then
   p.held=true;p.body:SetNetworkOwner(nil);p.body.Anchored=true;p.drive.Enabled=false;p.orientation.Enabled=false
-  p.model:SetAttribute("Held",true) -- the pilot's screen keeps the aim on the nose meanwhile
+  p.model:SetAttribute("Boosting",false);p.model:SetAttribute("Held",true) -- the pilot's screen keeps the aim on the nose meanwhile
  elseif not on and p.held then p.held=nil;p.model:SetAttribute("Held",nil);self:fly(p) end
 end
 -- A person's plane flies with their own upgrades (upgradesOf: Bootstrap); a bot's parts are always Crumpled.
@@ -935,6 +935,8 @@ function Service:step(dt)
   local left,told=p.protectionRemaining,p.model:GetAttribute("ProtectionRemaining")
   if not told or math.ceil(told*5)~=math.ceil(left*5) or left==Desk.protected_seconds_per_life then p.model:SetAttribute("ProtectionRemaining",left) end
   p.protectionRemaining,p.outOfHangar=Landing.hangarSafety(p.protectionRemaining,p.outOfHangar or 0,(state=="DESK" or state=="LANDING") and self:atDesk(p),dt,Desk.protected_seconds_per_life,Desk.protection_refill_out_seconds)
+  -- Hurt at the desk: mended by itself (Alan 2026-12-30: "it should just be automatic"). Landing hurt starts it (DeskService).
+  if state=="DESK" and p.player and not p.serviceBusy and self.onService and p.model:GetAttribute("Health")<p.stats.health-.5 then self.onService(p,"repair") end
   if state=="DESTROYED" and p.drill then
    if now>=p.respawnAt then self:remove(p,"vacancy") end -- a folded practice target is gone for good
   elseif state=="DESTROYED" and now>=p.respawnAt and p.quick and not self.holding then self:again(p) -- (the winners' moment: to the desk)

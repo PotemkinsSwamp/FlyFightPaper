@@ -6,6 +6,7 @@ affects. If a decision is reversed, add a new note and mark the old one "Replace
 Claude's own smaller calls waiting for Alan's review live in [STATE](../../state/STATE.md) under
 "Decisions to review". Back to [HOME](../HOME.md).
 
+- [2026-12-30 The desk repairs by itself, no button (built, not published)](2026-12-30-the-desk-repairs-by-itself.md)
 - [2026-12-30 The Crash Course is two short halves in a small map, beside the match (built, not published)](2026-12-30-the-crash-course-in-fan-circle.md)
 - [2026-12-30 A special mode each day, and a 0.5 beta update next week](2026-12-30-daily-modes-and-the-0-5-beta-update.md)
 - [2026-12-29 Health comes back by itself, slowly, in every match (built, not published)](2026-12-29-health-comes-back-slowly.md)

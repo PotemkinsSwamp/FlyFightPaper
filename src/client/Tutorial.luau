@@ -21,7 +21,6 @@ local ROUND={Fire=true,Fire2=true,Boost=true,Brake=true,StickBase=true} -- round
 local function roundButton(names) local name=names and names[1];return Touch.active() and (ROUND[name] or ROUND[PHONE_NAMES[name]])==true end
 local Course=require(Root.Shared.TrainingCourse)
 local Crash=require(script.Parent.CrashCourse)
-local CourseChest=require(script.Parent.CourseChest)
 local Hand=require(script.Parent.Hand)
 local Flying=require(script.Parent.FlightController).state
 local Tutorial={active=false}
@@ -655,13 +654,13 @@ function Tutorial.start(getPlane)
   local across=marked.radius*view.Y/(2*point.Z*math.tan(math.rad(camera.FieldOfView)/2))
   local half=math.clamp(across,MIN_HOLE_PIXELS,view.Y*MAX_HOLE_SHARE)
   local center=Vector2.new(point.X,point.Y) -- viewport pixels = this layer's pixels (it ignores the top bar)
-  return center-Vector2.new(half,half),center+Vector2.new(half,half),string.format("%s %d",marked.text,distance)
+  return center-Vector2.new(half,half),center+Vector2.new(half,half),marked.bare and marked.text or string.format("%s %d",marked.text,distance)
  end
 
  local bolts=workspace:FindFirstChild("SpeedPickups")
  local ctx={data={},dt=0}
  -- marker(where, words, how big round it is, the thing to make glow, steer: help them there the whole way, not only when lost)
- ctx.marker=function(position,words,radius,instance,steer) marked={position=position,text=words,radius=radius or 20,instance=instance,steer=steer} end
+ ctx.marker=function(position,words,radius,instance,steer,bare) marked={position=position,text=words,radius=radius or 20,instance=instance,steer=steer,bare=bare} end -- (bare: no distance on its tag)
  local clicked,hooked={},{}
  ctx.spotlight=function(...)
   spotNames={...}
@@ -879,7 +878,7 @@ function Tutorial.start(getPlane)
   local overlay=Root:GetAttribute("OverlayOpen") and not menu
   -- Moving to the tutorial room (live): the lesson waits for the new room (Alan 2026-10-28: "Tap LAUNCH" showed on
   -- the menu for the 3 s the save took).
-  if not Tutorial.active or overlay or player:GetAttribute("Routing") then hand.hide();Touch.shown.lesson=nil;note.Visible=false;barFrame.Visible=false;targetRing.Visible=false;drawMarker();drawSpot(nil,nil,nil,false,nil,dt);CourseChest.step(nil);return end
+  if not Tutorial.active or overlay or player:GetAttribute("Routing") then hand.hide();Touch.shown.lesson=nil;note.Visible=false;barFrame.Visible=false;targetRing.Visible=false;drawMarker();drawSpot(nil,nil,nil,false,nil,dt);return end
   local here=Tutorial.lesson.here
   if here and (Root:GetAttribute("WinnersMoment") or not player:GetAttribute("InMatch")) then require(script.Parent.Report).lessonQuit("menu");close();return end
   if Tutorial.index==0 then startStep(1) end
@@ -890,7 +889,6 @@ function Tutorial.start(getPlane)
   if not plane and not here and os.clock()-Tutorial.askedAt>(Tutorial.arriving and 1 or 4) then Tutorial.askedAt=os.clock();Root.RoundAction:FireServer("practice",Tutorial.lessonKey) end
   local step=Tutorial.lesson.steps[Tutorial.index]
   if not step then finish(false);return end
-  CourseChest.step(Tutorial.lesson.chest and not menu and ctx.state=="FLYING" and (Tutorial.lesson.before+Tutorial.index-(doneAt and 0 or 1)) or nil,dt)
   -- The Range is a room, not a lesson (Alan 2026-10-19): no note, no read pause, no skipping (K sent you to a match);
   -- its one step only gets the plane onto the stage. Menu > Leave ends it.
   if Tutorial.lesson.room then
@@ -1001,7 +999,7 @@ function Tutorial.start(getPlane)
    if spotLow and not softSpot and not doneAt and not waiting and not step.gotIt then kind,a,b="tap",spotLow,spotHigh
    elseif wanted and barLow then
     local self=Touch.active() and Root:GetAttribute("AutoFire")~=false
-    kind=if pulseName=="Repair" then "tap" elseif pulseName=="StickBase" then (if Touch.steering then nil else "drag") -- (their own thumb is there)
+    kind=if pulseName=="StickBase" then (if Touch.steering then nil else "drag") -- (their own thumb is there)
      elseif Touch.active() and pulseName~="LiftStrip" and not (self and pulseName=="Fire") then "hold" else nil
     a,b=barLow,barHigh
    end

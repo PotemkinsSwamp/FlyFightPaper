@@ -75,7 +75,6 @@ local FLOOR = 0.3 -- the hangar's card floor above its box's bottom
 -- What his sign says, one line at a time (each says what a tap does), a new one every WORDS_EVERY seconds.
 -- (two short lines each, so every one is written at the same big size)
 local LINES = { "Change planes?\nClick me.", "New weapons?\nClick me.", "Click me to try\nother planes." }
-local HURT = "Plane hurt?\nHit Repair."
 local WORDS_EVERY = 8
 -- His movement (Astra's motion sheet, astra2/NOTES.md): rows of { seconds, the wrench arm's degrees up from hanging, the
 -- whole toy's rock in degrees toward the wrench about the sole's wrench-side edge }, eased with a half cosine. He waves
@@ -1336,7 +1335,7 @@ function HangarWalls.new(playerGui, api)
 				image(fill, "Crayon", Assets.hangar.bar[colour], 0, 0, cell, cell)
 				local hatch = frame(page, stat .. "Hatch" .. k, x * s, y, cell, cell)
 				hatch.Visible = false
-				for j = -1, 1 do -- three red crayon strokes across the cell: health a Repair gives back
+				for j = -1, 1 do -- three red crayon strokes across the cell: health the desk gives back
 					local long = (j == 0 and 0.8 or 0.42) * cell
 					local stroke = frame(hatch, "Stroke", (0.5 + j * 0.22) * cell - long / 2, (0.5 + j * 0.22 - 0.06) * cell, long, cell * 0.12, -45)
 					stroke.BackgroundTransparency, stroke.BackgroundColor3 = 0.15, RED
@@ -1560,7 +1559,7 @@ function HangarWalls.new(playerGui, api)
 
 	-- A row's five cells for a plane that has `own` of them (the Pit stop sheet's boxes; the rest are faint): `share` of
 	-- its own are coloured in; with `cap` (the share wear leaves, health only) the empty cells under it are hatched in
-	-- red: what a Repair gives back.
+	-- red: what the desk gives back.
 	local function show(row, own, share, cap)
 		for k, cell in row do
 			local f = math.clamp(share * own - (k - 1), 0, 1)
@@ -1721,9 +1720,8 @@ function HangarWalls.new(playerGui, api)
 						if not on then room.benchGlow.Enabled = false end -- (the pointer never says it left)
 					end
 					if room.words then
-						local hurt = (model:GetAttribute("Health") or full) < full - 0.5
 						-- (a first visit's desk: a tap anywhere flies, his sign too)
-						local line = say(Root:GetAttribute("FirstDesk") and mine and "Good luck,\npilot!" or hurt and HURT or LINES[math.floor(os.clock() / WORDS_EVERY) % #LINES + 1])
+						local line = say(Root:GetAttribute("FirstDesk") and mine and "Good luck,\npilot!" or LINES[math.floor(os.clock() / WORDS_EVERY) % #LINES + 1])
 						if UserInputService.PreferredInput == Enum.PreferredInput.Gamepad then line = line:gsub("Click me", "Press Y") end -- (a controller can't tap him: DeskHangar)
 						room.words.Text = line
 					end

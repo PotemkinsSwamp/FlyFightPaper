@@ -20,9 +20,8 @@ function Spec.run()
 			assert(((b.Position-a.Position)/1e-3-velocity).Magnitude<velocity.Magnitude*.01+.5,"velocity off at t="..t)
 		end
 	end)
-	test("the Crash Course: eight parts for the chest's eight strings, its halves in order, its gun fits its plane",function()
+	test("the Crash Course: ten parts, its halves in order, its gun fits its plane",function()
 		local Crash=require(game.StarterPlayer.StarterPlayerScripts.FlyFightPaper.CrashCourse)
-		local Chest=require(game.StarterPlayer.StarterPlayerScripts.FlyFightPaper.CourseChest)
 		local none=function() end
 		local parts=Crash.lessons({approach=none,ringPart=none,ready=none},{})
 		assert(#parts.quick.steps==#parts.crash.steps and parts.quick.back and not parts.quick.prize and not parts.quick.thenKey,"the first desk's half goes back to the match")
@@ -32,7 +31,7 @@ function Spec.run()
 			before+=#part.steps;key=part.thenKey
 			assert(key or part.prize,"the last one pays")
 		end
-		assert(before==Chest.STRINGS and parts.crash.total==before)
+		assert(before==10 and parts.crash.total==before)
 		local catalog=require(Root.Shared.Catalog).new(require(Root.Generated.Catalog),require(Root.Generated.Gameplay))
 		local builder=require(Root.Shared.BuilderModel).new(catalog,Crash.base,nil,1e9);builder.ownership=nil
 		local ok,at=builder:placeWeapon(Crash.gun,1);assert(ok and at==1,"the new gun goes on")

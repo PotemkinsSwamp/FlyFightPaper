@@ -135,15 +135,13 @@ Lessons.flight={
     end
     return ctx.state=="DESK" and (ctx.data.flew or ctx.data.home)
    end},
-  {text="You landed! Your Lift fills up by itself. Click the toy mechanic to change your plane for free. Repair shows up when you're hurt.",gotIt=true,
+  {text="You landed! Your Lift fills up by itself. Click the toy mechanic to change your plane for free. A hurt plane is mended here by itself.",gotIt=true,
    enter=function(ctx) ctx.lesson({slow=false}) end,
    update=function(ctx)
     -- The mechanic is a toy in the room, not a button: he lights up in his own shape (FirstVisit hands this on to
-    -- HangarWalls' light); Repair gets the frame when it shows.
+    -- HangarWalls' light).
     Root:SetAttribute("LessonMechanic",true)
-    ctx.spotlight("Repair")
-    -- Using one ends the step too (Alan 2026-10-28: he tapped Repair and still had to press Got it).
-    return ctx.clicked("Repair")
+    return false
    end},
  },
 }

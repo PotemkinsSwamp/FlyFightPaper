@@ -21,10 +21,10 @@ strip, the fold cam closes when the round ends (not while a buy or a menu is ope
 **The pit stop desk (2026-12-18, [decision](../decisions/2026-12-17-desk-becomes-a-pit-stop.md)):** the desk is being
 rebuilt to Alan's 2026-12-18 rulings (`DeskHangar`, compiled, not yet seen in Play): no LAUNCH button, the plane is
 the launch (tap or flick it, or Space, Enter or A; a flick draws a chalk swoosh; a plate under the plane says how, with
-the safety time, and follows it on screen), Repair bottom-right when hurt (no Pit stop button since 2026-12-18: the hangar's toy mechanic opens the sheet), words at
+the safety time, and follows it on screen), no Repair button since 2026-12-30 (the desk mends by itself; no Pit stop button since 2026-12-18: the hangar's toy mechanic opens the sheet), words at
 least 30 pixels at 1080p and 19 points on a phone, and the Pit stop sheet. Invite friends is back as a corner
 button (2026-12-18, his ruling; seen in his Play: "fine with me"): bottom-right, the friends tag's scrap lapping onto a blue
-strip, Repair just above it; it steps aside for the Pit stop sheet and the tutorial room. A tap pops a small paper up over it (his ruling the same
+strip; it steps aside for the Pit stop sheet and the tutorial room. A tap pops a small paper up over it (his ruling the same
 night; rehearsed in the PC version, not yet seen in Play or on a phone): "Bring a friend!", this round's five chests
 (earned ones in colour), the friends' bonus, Invite, and a "How it works" page; X or a tap anywhere else puts it down. A Rewards strip bottom-left was
 built the same night and refused: the Treasure Map's door is a toy chest by the goals board instead (`HangarWalls`, built the same night,

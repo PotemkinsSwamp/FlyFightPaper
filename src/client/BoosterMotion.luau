@@ -77,10 +77,17 @@ end
 local function track(model)
 	local appearance = model:FindFirstChild("Appearance")
 	local entry = planes[model]
-	if entry and entry.appearance == appearance then return entry end
-	if entry then drop(entry) end
-	entry = { appearance = appearance, state = Spin.new(), pieces = {}, riders = {} }
+	if entry and entry.appearance == appearance and not entry.stale then return entry end
+	-- Its parts were swapped (a refold, the Crash Course's eraser): the old booster's sound ends with it, or it plays on for good (Alan
+	-- 2026-12-30: "the boosting sound just kept playing"); `sounding` false: still boosting, so the new one starts its own.
+	local was = entry
+	if was then drop(was); sound(was, model, nil, false) end
+	entry = { appearance = appearance, state = Spin.new(), pieces = {}, riders = {}, sounding = was and false }
 	planes[model] = entry
+	-- (parts put on in the air arrive after the box they are in: that booster stood still and made no sound; 2026-12-30)
+	if was and was.late then was.late:Disconnect() end
+	local made = entry
+	if appearance then made.late = appearance.ChildAdded:Connect(function(part) if string.find(part.Name, "^Booster%-") then made.stale = true end end) end
 	local library = Root.Assets:FindFirstChild("AircraftPieces")
 	for _, part in appearance and library and appearance:GetChildren() or {} do
 		local id = string.match(part.Name, "^Booster%-(boost_%a+)%-")

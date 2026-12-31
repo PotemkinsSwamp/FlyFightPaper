@@ -1,7 +1,9 @@
 -- The Crash Course (Alan 2026-12-24; in the small map Fan Circle since 2026-12-30, docs/decisions/2026-12-30-the-crash-course-in-fan-circle.md):
 -- a piece of everything while you fly, at most five words at a time: nothing is held still, nothing can fold you.
 -- Its first half is the first desk's quick lesson (`quick`; `crash` when the rest follows): pop three balloons, the fan, boost after a plane
--- that runs away, the eraser at it, home through the ring. Then `crash2`, the real Hangar on the Range's stage: swap a gun, swap the wings.
+-- that runs away, the eraser at it, home through the ring. 
+-- Then `crash2`: at the desk the toy mechanic, his sheet, Customize (Alan 2026-12-30: "it should show you from the desk"), and the real Hangar on
+-- the Range's stage: swap a gun, swap the wings.
 -- Then `crash3`, back in the small map on that plane: one gets on your tail, brake and turn, it flies past, fold it. The chest is for the whole.
 -- The server's side: RoundRuntime:course and :lesson, BotService:palFly.
 local Players = game:GetService("Players")
@@ -150,14 +152,15 @@ local function eraser() -- something to look forward to
 		end }
 end
 local function home(ways) -- touching the ring is enough; the plane is steered there, gently
-	return { text = function(ctx) return ctx.data.home and "All fixed!" or "You're torn! Touch the ring!" end, land = true, linger = 1.4,
+	return { text = function(ctx) return ctx.data.fixed and "All fixed!" or ctx.data.home and "Your desk fixes you!" or "You're torn! Touch the ring!" end, land = true, linger = 1.4,
 		enter = function(ctx) ctx.lesson({ pal = false, hurt = true, land = true, lift = 1, slow = SLOW.home }) end,
 		update = function(ctx)
 			local ring = ways.approach(ctx)
 			if ring and ctx.state == "FLYING" then ctx.marker(ring.Position, "HOME", 24, ways.ringPart(ctx, ring), true) end
 			if ctx.state ~= "DESK" or not ctx.data.flew then return false end
-			if not ctx.data.home then ctx.data.home = os.clock(); ctx.lesson({ repair = true }) end
-			return (ctx.plane:GetAttribute("Health") or 0) >= (ctx.plane:GetAttribute("MaxHealth") or 0) or os.clock() - ctx.data.home > 2
+			ctx.data.home = ctx.data.home or os.clock() -- (the desk mends it by itself, as in a match: DeskService)
+			ctx.data.fixed = (ctx.plane:GetAttribute("Health") or 0) >= (ctx.plane:GetAttribute("MaxHealth") or 0) or os.clock() - ctx.data.home > 5
+			return ctx.data.fixed
 		end }
 end
 local TURN = 80 -- degrees round with the brake held
@@ -212,15 +215,37 @@ local function follow(hangar, beats, finished)
 		return false
 	end
 end
-local function said(ctx) local words = ctx.data.words; return type(words) == "function" and words() or words or "" end
+local function byHand(words) return Touch.active() and words or (words:gsub("Tap", "Click"):gsub("tap", "click"):gsub("TAP", "CLICK")) end
+local function said(ctx) local words = ctx.data.words; return byHand(type(words) == "function" and words() or words or "") end
 local CARDS = { "Card1", "Card2", "Card3", "Card4", "Card5", "Card6" }
 local SEE = 2 -- seconds a change on the plane is looked at
+-- From the desk to there: the mechanic, then Customize on his sheet. While LessonDesk is set nothing else at the desk does anything (DeskHangar).
+local function atDesk()
+	return { desk = true, text = said, linger = 0.4, leave = function() Root:SetAttribute("LessonDesk", nil) end,
+		update = function(ctx)
+			if ctx.state ~= "DESK" or ctx.plane:GetAttribute("Pinned") then return false end
+			Root:SetAttribute("LessonDesk", true)
+			if ctx.clicked("SheetCustomize") then return true end
+			local sheet = Root:GetAttribute("PitStopOpen") == true
+			Root:SetAttribute("LessonMechanic", not sheet or nil)
+			ctx.data.words = sheet and "Now tap Customize." or "Tap the mechanic!"
+			if sheet then ctx.spotlight("SheetCustomize"); return false end
+			local him = require(script.Parent.DeskHangar).mechanic
+			him = him and him()
+			if him then ctx.marker(him.Position, byHand("TAP HIM"), him.Size.Y * 0.45, nil, nil, true) end
+			return false
+		end }
+end
+local function fromMenu(hangar) -- the other way there, in words (Alan: "from the menu, click Hangar")
+	return { text = "Also in the menu: Hangar.", page = "customize", linger = 0.2,
+		update = function(ctx) ctx.data.from = ctx.data.from or os.clock(); return os.clock() - ctx.data.from > 2.6 end,
+		leave = function() if hangar.tour then hangar.tour.close() end end } -- (back into the air)
+end
 local function swapGun(hangar)
 	local function place(s) -- the page the gun is on, and its card there
 		for i, part in Catalog.weapons do if part.id == GUN then return math.ceil(i / s.ctx.per), (i - 1) % s.ctx.per + 1 end end
 	end
 	local update = follow(hangar, {
-		{ words = "Tap Customize.", at = function() return "Customize" end, done = function(s) return s.page == "customize" end },
 		{ words = "Tap Guns.", at = function() return "Tab_weapons" end, done = function(s) return s.slot == "weapons" end },
 		{ words = "Tap your gun.", at = function() return "Mount1" end, done = function(s) return s.mount == 1 end },
 		{ words = "Tap the arrow.", at = function(s) return place(s) > (s.pages.weapons or 1) and "Next" or "Prev" end, done = function(s) return place(s) == (s.pages.weapons or 1) end },
@@ -232,7 +257,7 @@ local function swapGun(hangar)
 		ctx.data.words = "A new gun!"
 		return true
 	end)
-	return { text = said, linger = SEE, update = function(ctx)
+	return { text = said, page = "customize", linger = SEE, update = function(ctx)
 		local tour = hangar.tour
 		local s = tour and tour.state.draft and tour.state
 		if s and s.builder and ctx.menuOpen() and not ctx.data.base then ctx.data.base = true; s.builder:setCandidate(BASE); tour.render() end
@@ -240,7 +265,7 @@ local function swapGun(hangar)
 	end }
 end
 local function partOn(hangar)
-	return { text = said, page = "customize", linger = SEE, leave = function() if hangar.tour then hangar.tour.close() end end, -- (back into the air)
+	return { text = said, page = "customize", linger = SEE,
 		update = follow(hangar, {
 			{ words = "Tap Wings.", at = function() return "Tab_wings" end, done = function(s) return s.slot == "wings" end },
 			{ words = "Tap any other wings.", at = function() return table.unpack(CARDS) end, done = function() return false end },
@@ -252,11 +277,11 @@ local function partOn(hangar)
 		end) }
 end
 
--- ways: what TutorialLessons knows of the way home, and of getting the Hangar open. `before`: parts done by then, a string cut for each (CourseChest).
+-- ways: what TutorialLessons knows of the way home, and of getting the Hangar open. `before`: parts done by then, for the count of steps (Report).
 function Crash.lessons(ways, hangar)
 	local function there(ctx) if ctx.data.flew then Crash.flying = ctx.plane end; return Crash.flying ~= nil and Crash.flying == ctx.plane end
 	local function part(key, before, steps, more)
-		local lesson = { name = "Crash Course", live = true, chest = true, total = 8, before = before, reportAs = key, steps = steps }
+		local lesson = { name = "Crash Course", live = true, chest = true, total = 10, before = before, reportAs = key, steps = steps }
 		for k, v in more do lesson[k] = v end
 		return lesson
 	end
@@ -266,8 +291,9 @@ function Crash.lessons(ways, hangar)
 	return {
 		quick = part("quick", 0, flight(), with({ back = true })),
 		crash = part("crash", 0, flight(), with({ thenKey = "crash2" })),
-		crash2 = part("crash", 5, { swapGun(hangar), partOn(hangar) }, { thenKey = "crash3", screen = "HangarScreen", ding = "softDing", waitText = "Opening the hangar...", ready = ways.ready }),
-		crash3 = part("crash", 7, { tail(hangar) }, with({ prize = true })),
+		crash2 = part("crash", 5, { atDesk(), swapGun(hangar), partOn(hangar), fromMenu(hangar) }, { thenKey = "crash3", screen = "HangarScreen", ding = "softDing", waitText = "One moment...",
+			ready = function(ctx, step) if step.desk then return ctx.state == "DESK" end; return ways.ready(ctx, step) end }),
+		crash3 = part("crash", 9, { tail(hangar) }, with({ prize = true })),
 	}
 end
 

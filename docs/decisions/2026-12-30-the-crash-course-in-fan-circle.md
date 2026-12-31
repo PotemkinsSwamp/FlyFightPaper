@@ -8,7 +8,12 @@
 
 **Why:** many new players leave in their first match because they don't know how things work, few of them read, and the older course took three minutes. With other beginners in the room the lesson can no longer stop the match for everybody.
 
-**Claude's own choices, easy to change:** something new about every ten seconds, at most five words at once; the chest flies ahead on eight strings and every finished part cuts one; the new gun is the Rubber Band Repeater, because it shoots easily and looks very different from the first one; the last plane needs only a few hits.
+**Claude's own choices, easy to change:** something new about every ten seconds, at most five words at once; the new gun is the Rubber Band Repeater, because it shoots easily and looks very different from the first one; the last plane needs only a few hits.
+
+**Changed after his first flight on the phone (same evening, FFP Test 295):**
+- No chest during the course ("I don't really like how it's being shown").
+- The second half starts at the desk: the mechanic, his sheet, Customize, and in words that the menu has it too. "From the actual desk ... it's not as intuitive as from the menu."
+- The first question says what each choice is, and that the chest is for the whole course either way.
 
 **To watch when it is live:** how many finish the quick lesson, and whether they finish their first match more often than those who weren't asked (`tools/read_matches.py`).
 

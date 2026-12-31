@@ -3,6 +3,7 @@
 One note per time Alan played the game, newest first: what he said, and what changed because of it. Alan's word is
 final on these.
 
+- [2026-12-30 FFP Test 295 on Alan's phone](2026-12-30-ffp-test-295-on-alans-phone.md): a sound that never stopped, the match end in slow mode, levels too fast
 - [2026-12-30 The new Crash Course, flown by Claude](2026-12-30-the-crash-course-in-fan-circle.md)
 - [2026-12-30 What slows the slow phones](2026-12-30-what-slows-the-slow-phones.md): the processor, not our scripts: getting the picture ready takes three quarters of a frame, physics a fifth
 - [2026-12-30 What loading and room moves cost: 20 s and 7 in 100 at the first move, 21 in 100 on the way to a lesson](2026-12-30-what-loading-and-room-moves-cost.md)

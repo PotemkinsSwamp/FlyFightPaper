@@ -15,7 +15,7 @@ end
 -- A job that keeps the desk busy for `seconds`; a launch before that finishes it at once (p.finishService: FlightService).
 function Service:job(p,seconds,done)
  local life=p.life
- p.serviceBusy=true;p.serviceAfter=nil;p.model:SetAttribute("ServiceBusy",true)
+ p.serviceBusy=true;p.model:SetAttribute("ServiceBusy",true)
  local function finish()
   if p.finishService~=finish then return end
   p.finishService=nil
@@ -25,26 +25,21 @@ function Service:job(p,seconds,done)
  p.finishService=finish
  task.delay(seconds,function()
   if p.finishService~=finish then return end
-  local after=p.serviceAfter -- (read before finish; a launch that cut the job short drops it)
-  finish();p.serviceAfter=nil
-  if after and self:valid(p,life) then self:perform(p,after) end
+  finish()
  end)
 end
 function Service:perform(p,action)
  if p.model:GetAttribute("State")~="DESK" then return end
- if p.serviceBusy then
-  -- Repair pressed while the plane is still refilling waits its turn (2026-12-24: the press was lost).
-  if action=="repair" and p.model:GetAttribute("Service")=="refill" then p.serviceAfter=action end
-  return
- end
+ if p.serviceBusy then return end
+ if action=="refill" and p.model:GetAttribute("Health")<p.stats.health-.5 then action="repair" end -- (landed hurt: one job, mended and filled)
  if action=="fresh" then self.flight:destroy(p,{kind="fresh"},"fresh");return end
  if action=="refill" or action=="repair" then
   p.model:SetAttribute("Service",action) -- which job, for the desk's greyed LAUNCH (client DeskHangar) and the plane's refold (RefoldShow)
   p.model:SetAttribute("Message",Lines.pick(action=="refill" and "refilling" or "repairing"))
   self:job(p,action=="refill" and Config.refill_seconds or Config.repair_seconds,function()
    if action=="repair" or p.model:GetAttribute("Health")>=p.stats.health then p.healed=nil end -- (whole at the desk: the air heals to full again)
-   if action=="refill" then p.model:SetAttribute("Lift",p.stats.lift);p.model:SetAttribute("Boost",p.model:GetAttribute("BoostMax") or 0)
-   else
+   p.model:SetAttribute("Lift",p.stats.lift);p.model:SetAttribute("Boost",p.model:GetAttribute("BoostMax") or 0)
+   if action=="repair" then
     local repaired=assert(Rules.repair(p.stats.health,p.model:GetAttribute("MaxHealth"),p.model:GetAttribute("Health")))
     p.model:SetAttribute("Health",repaired.health);p.model:SetAttribute("MaxHealth",repaired.lifeMaxHealth)
     p.repairedAt=workspace:GetServerTimeNow() -- earlier damage no longer counts toward a fold or assist (Alan 2026-10-17)

@@ -241,19 +241,21 @@ function Spec.run()
         local first = p.finishService
         first()
         assert(not p.serviceBusy and not p.finishService and not model:GetAttribute("ServiceBusy") and model:GetAttribute("Health") > 20, "repaired as it leaves")
+        model:SetAttribute("Lift", nil)
         flight.onService(p, "refill") -- (the next visit's job)
         first()
         assert(p.serviceBusy and p.finishService, "the first job's timer leaves the second alone")
         p.life = 2
         p.finishService()
         assert(not p.serviceBusy and model:GetAttribute("Lift") == nil, "a new plane gets nothing from the old one's job")
-        -- Repair pressed while it refills waits its turn; a launch in between drops it.
+        -- Landed hurt: one job that mends and fills, nobody presses anything.
         model:SetAttribute("Health", 20)
         flight.onService(p, "refill")
-        flight.onService(p, "repair")
-        assert(model:GetAttribute("Service") == "refill")
-        for _ = 1, 40 do if model:GetAttribute("Service") == "repair" then break end; task.wait(0.1) end
-        assert(p.serviceBusy and model:GetAttribute("Service") == "repair", "the repair follows the refill")
+        assert(p.serviceBusy and model:GetAttribute("Service") == "repair", "a landing mends a hurt plane")
+        p.finishService()
+        assert(model:GetAttribute("Health") == 100 and model:GetAttribute("Lift") == 90, "whole and full")
+        flight.onService(p, "refill")
+        assert(model:GetAttribute("Service") == "refill", "a whole plane is only filled")
     end)
     return result
 end

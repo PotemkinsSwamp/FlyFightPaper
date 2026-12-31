@@ -1,7 +1,7 @@
 # Desks and service
 
 ## What the player sees
-Every pilot has a desk. You launch from it and can fly back to land: Lift and Boost fill by themselves, repair is free (it makes the plane whole), change your plane for free at the **pit stop** (it keeps your streak, and your health and wear as a share of full health), or take a free fresh plane that ends the streak. While parked you get up to 120 seconds of protection per life. **Pit stop** opens one sheet with your five loadouts and the six presets as photos: tap one to see its photo and stats; Customize opens the full hangar on it; Fly this swaps to it ([decision](../decisions/2026-12-17-desk-becomes-a-pit-stop.md)).
+Every pilot has a desk. You launch from it and can fly back to land: Lift and Boost fill by themselves, a hurt plane is made whole by itself, change your plane for free at the **pit stop** (it keeps your streak, and your health and wear as a share of full health), or take a free fresh plane that ends the streak. While parked you get up to 120 seconds of protection per life. **Pit stop** opens one sheet with your five loadouts and the six presets as photos: tap one to see its photo and stats; Customize opens the full hangar on it; Fly this swaps to it ([decision](../decisions/2026-12-17-desk-becomes-a-pit-stop.md)).
 
 ## Where it stands
 **The takeoff is flown on your own device, and the first launch has its throw (built 2026-12-15,
@@ -104,11 +104,10 @@ owner's per-pilot timeout, not a universal glass wall that accidentally protects
 
 ### Repair, and health in the air
 **Built 2026-12-30, not published** ([why and the numbers](../decisions/2026-12-29-health-comes-back-slowly.md); the public game still wears a plane down at each repair).
-- **At the desk:** three seconds, free, completely full, and the air heals to full again (`ServiceRules.repair`, `DeskService`).
+- **At the desk:** by itself, no button ([Alan 2026-12-30](../decisions/2026-12-30-the-desk-repairs-by-itself.md)): landing hurt is one job of three seconds that mends, fills Lift and Boost, and lets the air heal to full again (`ServiceRules.repair`, `DeskService`; `FlightService:step` starts it for any player hurt at the desk). A launch finishes it at once.
 - **In the air:** after a while without a hit health comes back by itself (`FlightService:airHeal`; speeds in `config/gameplay.json`, `service.air_heal`: beginner rooms and all others). `MaxHealth` on the plane is how far the air heals it; `OriginalHealth` is its full health.
 - **Each heal lowers how far the next goes,** taken off at the hit that ends it (`ServiceRules.airWear`), never below the floor. The plane never loses health it has: what can't come off yet waits for the next hit.
 - **Not in lessons, on the Range or on the duel's stand-in; bots not in beginner rooms.** A stuck spitball's soaking counts as a hit, so a wet plane doesn't heal until it is dry.
-- Repair pressed while the plane is still refilling waits its turn; a launch drops it (2026-12-24: the press used to be lost).
 
 **Every change to the plane on your desk is a refold you can watch** (roadmap item 11, backlog B12; Alan 2026-12-11:
 "because there's no visual indicator, it's hard to know"; his pick of option A 2026-12-12; his notes on the first
@@ -171,7 +170,7 @@ A free fresh plane ends the life/streak and respawns normally. Streak has no esc
 |---|---|
 | `src/server/DeskService.luau` | Refill, repair, the free pit stop (`refold`), fresh plane |
 | `src/shared/ServiceRules.luau` | Repair math, protection, landing ring and takeoff path |
-| `src/client/DeskHangar.luau` | The pit stop desk: the plane as the launch (tap, flick, Space, Enter, A) with its plate, Invite friends bottom-right (the friends tag's scrap on a blue strip) and Repair above it when hurt (the Pit stop button is gone since 2026-12-18: the toy mechanic in the hangar opens the sheet, Y on a controller; a clear `Mechanic` frame follows him on screen for the help ring), and the Pit stop sheet (photos on cork, the tapped plane's photo and stats, Customize, Fresh plane, Fly this); the earned time capsule's box in the desk's hangar (`showBox`; at the end of the hangar by the right wall since 2026-12-23). 2026-12-18 build ([decision](../decisions/2026-12-17-desk-becomes-a-pit-stop.md)) |
+| `src/client/DeskHangar.luau` | The pit stop desk: the plane as the launch (tap, flick, Space, Enter, A) with its plate, Invite friends bottom-right (the friends tag's scrap on a blue strip) (the Pit stop button is gone since 2026-12-18: the toy mechanic in the hangar opens the sheet, Y on a controller; a clear `Mechanic` frame follows him on screen for the help ring), and the Pit stop sheet (photos on cork, the tapped plane's photo and stats, Customize, Fresh plane, Fly this); the earned time capsule's box in the desk's hangar (`showBox`; at the end of the hangar by the right wall since 2026-12-23). 2026-12-18 build ([decision](../decisions/2026-12-17-desk-becomes-a-pit-stop.md)) |
 | `src/client/DeskPieces.luau` | Landing rings and runway lights |
 | `src/client/RoomLife.luau` | The kids at the desks are never still ([decision](../decisions/2026-12-08-room-liveliness.md)): on this screen, each frame, joints turned on top of the frozen sitting pose. Always on: breathing, head drift, a new posture every 6-12 s. On top: watching their own plane, looking around, fidgets (hand tap, foot swing, shrug, head scratch, chin on a hand), doodling and drawing on a sheet on the lap with a pencil in the hand (the drawing trail's pencil mesh, made jumbo; bodies whose arms can't reach the lap never draw), a fist pump when their plane folds someone and a slump when it is folded (pass 2, 2026-12-09). Studio: Dev > Room > Room life on/off, Show a move. For films (Studio only, player attributes): `DevRoomWatch` = a plane's name makes every kid follow that plane and keep their hands still; `DevRoomMove` = "pump" with `DevRoomMoveAt` = now makes them all cheer ([Director](director.md)) |
 | `src/client/ArmBend.luau` | A hand put on a point on any body (two-bone arm, after the animation's pose); shared by the winners' emotes and RoomLife |

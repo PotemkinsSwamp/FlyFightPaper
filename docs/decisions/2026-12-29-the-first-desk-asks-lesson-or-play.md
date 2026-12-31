@@ -1,6 +1,6 @@
 # The first desk asks: the Crash Course, or play now and learn later (2026-12-29; built, not in the public game)
 
-**The course itself was replaced on 2026-12-30** by [two short halves in a small map](2026-12-30-the-crash-course-in-fan-circle.md); that a question is asked at the first desk, of half of the new players, stands.
+**The course itself was replaced on 2026-12-30** by [two short halves in a small map](2026-12-30-the-crash-course-in-fan-circle.md); that a question is asked at the first desk, of half of the new players, stands. Its words are now on the [tutorial page](../systems/tutorial.md).
 
 **What Alan decided:** a brand-new player is asked at the desk before the first flight, in words close to "quick lesson now" or "play now and learn later", "and then it comes back up later". The offer after the first match, with the chest, stays.
 **Why:** the Crash Course is offered only after a first match, and about 41% of new people (693 of 1,684 on versions 2509 to 2516) leave during it: "we have a lot of people leave before the match is done because they get confused on how everything works".

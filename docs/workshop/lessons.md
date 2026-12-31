@@ -1745,6 +1745,11 @@ Back to [HOME](../HOME.md)
   frame rate before judging anything on screen.
 
 ## Scripted Play tests (2026-11-16, the skins and trails check)
+- **A server refold sends the empty box first and its parts after** (2026-12-30): client code that reads a plane's `Appearance` the moment it changes finds
+  nothing and never looks again. The booster stood still and silent, and the old one's looping sound had no one left to stop it. Listen on `ChildAdded`.
+- **Test a lesson with a button held down across the change of step** (same day): every step alone was right; Alan found the endless boost sound on his first try.
+- **Slow mode is only seen at `QualityLevel.Level01`** (same day): the bright flash at the match end isn't there at full quality, even with the plain town on.
+  `settings().Rendering.QualityLevel` in the Client; put it back to Level21.
 - **Timing a screen across MCP calls (2026-12-13, the fold cam hold).** Each tool call takes 2-5 s, so a stopwatch
   started in the next `execute_luau` after a click is seconds late (the fold cam looked to close 4.8 s after Back; it
   was 9.7). Connect listeners first that stamp `os.clock()` into player attributes (`OverlayOpen` turning false, the

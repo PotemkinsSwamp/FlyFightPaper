@@ -87,9 +87,20 @@ function CrashOffer.show(hold, half)
 		offer(card, half and "Finish the Crash Course and win this chest!\nIt takes 1 minute." or "Do the Crash Course and win this chest!\nIt takes 2 minutes.")
 	end)
 end
--- The very first desk (FirstVisit). True: the quick lesson, the course's first half; the rest is offered after the first match.
+-- The very first desk (FirstVisit). True: the quick lesson, the course's first half; the rest is offered after the first match. Alan 2026-12-30:
+-- the chest is for the whole course, either way, so that is said first and each button says what it does.
 function CrashOffer.start(hold)
-	return CrashOffer.ask(hold, 660, "Welcome, pilot!", "Quick lesson", "Play now", function(card) offer(card, "Learn to fly in 1 minute, then join the match!\nThat's halfway to this chest!") end, true)
+	return CrashOffer.ask(hold, 780, "Welcome, pilot!", "Quick lesson", "Play now", function(card)
+		offer(card, "Finish the whole Crash Course and win this chest!")
+		for i, text in { "Now: its first part,\nunder 1 minute.", "Play first. The whole\ncourse later: 2 minutes." } do
+			local plate = Instance.new("Frame")
+			plate.Name, plate.BackgroundTransparency, plate.Size, plate.Position, plate.Rotation, plate.Parent = "Way" .. i, 1, UDim2.fromOffset(376, 112), UDim2.fromOffset(i == 1 and 45 or 439, 482), i == 1 and -0.8 or 0.8, card
+			TornPaper.dress(plate, "cream", i)
+			local words = PaperUI.words(plate, "Words", text, 22, 12, 332, 88, 37)
+			words.TextXAlignment, words.TextYAlignment, words.TextScaled, words.ZIndex = Enum.TextXAlignment.Center, Enum.TextYAlignment.Center, true, 3
+			Instance.new("UITextSizeConstraint", words).MaxTextSize = 37
+		end
+	end, true)
 end
 
 return CrashOffer

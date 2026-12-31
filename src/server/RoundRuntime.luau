@@ -1866,6 +1866,7 @@ function Runtime:withdraw(player)
 end
 -- Round end (Alan 2026-10-17, docs/decisions/2026-10-17-rounds-never-stop.md): nobody leaves the room. Scoring
 -- stops, nothing can hurt anyone, and every flying plane holds still for the winners' moment; the break in the Hangar follows (stepBreak).
+local HOME_IN_THE_DARK=5 -- seconds: the camera has left everybody's plane (WinnersCutscene: 4), and is back at 16 or later
 function Runtime:finish()
  if self.finished then return end
  self.flight:setSafe(true);self.combat.enabled=false;self.bots.enabled=false
@@ -1885,6 +1886,15 @@ function Runtime:finish()
  self.closed,self.ready={},{}
  for _,player in ipairs(Players:GetPlayers()) do player:SetAttribute("BreakReady",nil) end
  self.flight:hold(true) -- each client plays the winners' cutscene (src/client/WinnersCutscene.luau)
+ -- While it is dark every player's plane goes home, one at a time, so the camera comes back to their own desk and closing the report card
+ -- changes nothing behind it (Alan 2026-12-30: it came back to the plane in the air, and the card's X then jumped to the desk).
+ local round=self.engine.round
+ task.delay(HOME_IN_THE_DARK,function()
+  for player,p in pairs(table.clone(self.flight.pilots)) do
+   if self.engine.round~=round or self.engine.phase~="RESULTS" then return end
+   if p.player and self.flight.pilots[player]==p then self.flight:home(p);task.wait(.2) end
+  end
+ end)
 end
 -- The break in your Hangar, in every room (Alan 2026-12-26, docs/decisions/2026-12-26-the-break-in-your-hangar.md): after the winners'
 -- moment every plane stands at its own desk. Launch says "ready" (`ready`); the next match begins when every player here is, and with two or

@@ -379,7 +379,7 @@ function Audio.ride(name,part)
 end
 function Audio.still(part)
  -- (`rides` forgets a sound nothing else holds, and a looping one has no timer holding it: it is stilled while it plays)
- local sound=part and part:FindFirstChild("Ride");if not (sound and (rides[sound] or sound.Looped and sound.IsPlaying and not fades[sound])) then return end
+ local sound=part and part:FindFirstChild("Ride");if not (sound and (rides[sound] or sound.Looped and sound.Playing and not fades[sound])) then return end
  rides[sound]=nil
  local fade=game:GetService("TweenService"):Create(sound,TweenInfo.new(.15),{Volume=0});fades[sound]=fade;fade:Play()
  fade.Completed:Once(function(state)if state==Enum.PlaybackState.Completed and not rides[sound] then sound:Stop() end end)

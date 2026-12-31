@@ -67,10 +67,12 @@ local KEEP_TOYS = { ["school-desk"] = true, ["school-chair"] = true, ["desk-hang
 	["runway-light"] = true, ["runway-light-tip"] = true }
 -- The dark, on this screen only, is a curtain (Alan's OK 2026-11-20): one nearly black, slightly see-through sheet
 -- that fills the view, so the room behind it can only just be made out (CURTAIN_CLEAR: how much of the room shows).
--- The room's own lighting is never touched. While the dark comes down and the camera glides, the curtain hangs
--- CURTAIN_LENS studs from the lens, in front of everything; while the camera holds on the winners it hangs
--- CURTAIN_BEHIND studs away, behind them and their spotlights.
-local CURTAIN_CLEAR, CURTAIN_LENS, CURTAIN_BEHIND = 0.15, 1, 60 -- at 0.08 the room was pitch black (Play 2026-11-20)
+-- The room's own lighting is never touched. While the camera holds on the winners it hangs CURTAIN_BEHIND studs away, behind them and
+-- their spotlights. While the dark comes down and the camera glides, a dark sheet on the screen itself does it (state.dark): the room's
+-- pieces fade then, and a fading piece of the slow phones' plain town was drawn bright over a curtain in the room (Alan 2026-12-30, "a
+-- flash and you see the whole thing"). The glide shows GLIDE_CLEAR of the room, so the way there and home can be seen ("just black").
+local GLIDE_CLEAR = 0.4
+local CURTAIN_CLEAR, CURTAIN_BEHIND = 0.15, 60 -- at 0.08 the room was pitch black (Play 2026-11-20)
 -- The winners in the dark. Each winner, their books and their plane are real models at their NORMAL small size,
 -- standing in the room right in front of the camera: every point of the big winner far away is moved towards the
 -- camera by the avatar's scale, which gives exactly the same picture at full sharpness (drawn in layers,
@@ -227,11 +229,19 @@ end
 
 -- Fade everything out of the shot (0 = as it was, 1 = gone); it fades during the glides so nothing pops.
 -- In steps of a twentieth: rewriting every faded piece every frame cost too much for a change nobody sees.
+-- The slow phones' plain town is whole buildings in one piece, and half see-through such a piece shows its pale insides (a dark blue tower
+-- turned white, 2026-12-30): each goes at once instead, one after another.
+local function faded(item, amount)
+	local town = amount > 0 and amount < 1 and workspace:FindFirstChild("LightTown")
+	if not (town and item:IsDescendantOf(town)) then return amount end
+	local at = item:IsA("BasePart") and item.Position or item.Parent.Position
+	return amount > 0.1 + 0.8 * (math.abs(at.X * 0.37 + at.Z * 0.61) % 1) and 1 or 0
+end
 local function fadeShot(state, amount)
 	if state.faded == amount or amount > 0 and amount < 1 and math.abs(amount - (state.faded or 0)) < 0.05 then return end
 	state.faded = amount
 	for item, was in state.cleared do
-		if typeof(was) == "number" then item.LocalTransparencyModifier = was + (1 - was) * amount end
+		if typeof(was) == "number" then item.LocalTransparencyModifier = was + (1 - was) * faded(item, amount) end
 	end
 end
 
@@ -240,7 +250,7 @@ local function fadePart(state, part)
 	for _, look in { part, table.unpack(part:GetChildren()) } do
 		if (look:IsA("BasePart") or look:IsA("Decal") or look:IsA("Texture")) and not state.cleared[look] and look.LocalTransparencyModifier < 1 then
 			state.cleared[look] = look.LocalTransparencyModifier
-			look.LocalTransparencyModifier = look.LocalTransparencyModifier + (1 - look.LocalTransparencyModifier) * (state.faded or 0)
+			look.LocalTransparencyModifier = look.LocalTransparencyModifier + (1 - look.LocalTransparencyModifier) * faded(look, state.faded or 0)
 		end
 	end
 end
@@ -1838,6 +1848,10 @@ function Cutscene.play(winners, onStage, seed)
 	state.shade.Parent = sheet
 	sheet.Parent = state.curtain
 	state.curtain.Parent = state.set
+	local over = Instance.new("ScreenGui") -- under every word and button
+	over.Name, over.DisplayOrder, over.ResetOnSpawn, over.ScreenInsets = "WinnersDark", -10, false, Enum.ScreenInsets.None
+	state.dark = state.shade:Clone()
+	state.dark.Parent, over.Parent, state.over = over, game:GetService("Players").LocalPlayer:WaitForChild("PlayerGui"), over
 	Root:SetAttribute("Cutscene", true)
 	Light.scene(true) -- (real desks and kids on every device)
 	onStage("banner")
@@ -1994,17 +2008,18 @@ function Cutscene.play(winners, onStage, seed)
 			shot, fov = hold, state.extra and state.extra.made.fov and state.extra.made.fov(state.extra.st, t - arrive - state.extraAt) or SHOT_FOV
 		else
 			local a = ease((t - leave) / GLIDE)
-			fadeShot(state, 1 - a)
+			fadeShot(state, 1 - ease((t - leave - GLIDE * 0.4) / (GLIDE * 0.6))) -- (once the dark is on the screen itself again)
 			shot, fov = hold:Lerp(live, a) + Vector3.new(0, math.sin(a * math.pi) * ARC, 0), SHOT_FOV + (liveFov - SHOT_FOV) * a
 		end
 		if t >= BANNER and not state.added then clearShot() end
 		-- The dark: the curtain comes down over DIM and lifts as the camera leaves; each spotlight on at its turn, off with the dark.
 		local up = t < leave and 1 or 1 - ease((t - leave) / GLIDE)
-		local far = t >= arrive and t < leave + GLIDE * 0.4 -- behind the winners while they are in view, else at the lens
-		local away = far and CURTAIN_BEHIND or CURTAIN_LENS
-		local tall = 3 * away * math.tan(math.rad(fov / 2)) -- half as big again as the view
-		state.curtain.Size, state.curtain.CFrame = Vector3.new(tall * aspect, tall, 0.05), shot * CFrame.new(0, 0, -away)
-		state.shade.BackgroundTransparency = 1 - (1 - CURTAIN_CLEAR) * (t < depart and ease((t - BANNER) / DIM) or up)
+		local far = t >= arrive and t < leave + GLIDE * 0.4 -- behind the winners while they are in view, else over everything
+		local tall = 3 * CURTAIN_BEHIND * math.tan(math.rad(fov / 2)) -- half as big again as the view
+		state.curtain.Size, state.curtain.CFrame = Vector3.new(tall * aspect, tall, 0.05), shot * CFrame.new(0, 0, -CURTAIN_BEHIND)
+		local clear = t < depart and 1 - (1 - GLIDE_CLEAR) * ease((t - BANNER) / DIM)
+			or t < arrive and GLIDE_CLEAR + (CURTAIN_CLEAR - GLIDE_CLEAR) * ease((t - depart) / GLIDE * 2 - 1) or 1 - (1 - CURTAIN_CLEAR) * up
+		state.shade.BackgroundTransparency, state.dark.BackgroundTransparency = far and clear or 1, far and 1 or clear
 		if t >= BANNER + DIM * 0.8 and t < arrive then standWinners() end
 		-- The small winners are put in front of the camera where they look like big ones on their desks. They are there,
 		-- as solid black shapes, from just before the camera sets off (Alan 2026-11-20: he saw them pop in during the
@@ -2093,6 +2108,7 @@ function Cutscene.stop()
 	RunService:UnbindFromRenderStep("WinnersCutscene")
 	for _, w in state.winners do if w.extra and w.extra.made.stop then w.extra.made.stop(w.extra.st) end end -- a pipeline emote's own clean-up
 	if state.set then state.set:Destroy() end
+	if state.over then state.over:Destroy() end
 	for model in state.hidden do if model.Parent then setHidden(model, false) end end
 	if state.added then state.added:Disconnect() end
 	fadeShot(state, 0)
