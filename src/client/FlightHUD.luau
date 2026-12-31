@@ -1148,10 +1148,10 @@ local PaperUI = require(script.Parent.PaperUI)
 		lockInfo.Visible, lockInfo.Words.Text = headline==nil and mine~=nil, mine and mine:gsub("\1",function() return target end) or ""
 		lockInfo.Words.TextColor3 = progress>=1 and Color3.fromRGB(200, 40, 20) or PaperUI.INK
 		-- The target's rank badge before its name (NameLine), redrawn only when the line changes.
-		local marked=mine and plane:GetAttribute("LockLevel") and mine:find("\1") and mine or nil
+		local marked=mine and plane:GetAttribute("LockRank") and mine:find("\1") and mine or nil
 		if marked~=lockLine then
 			lockLine=marked
-			NameLine.draw(lockInfo.Words,marked and NameLine.parts(marked,{["\1"]={target,plane:GetAttribute("LockLevel"),plane:GetAttribute("LockPrestige")}}),640*.86)
+			NameLine.draw(lockInfo.Words,marked and NameLine.parts(marked,{["\1"]={target,plane:GetAttribute("LockRank"),plane:GetAttribute("LockPrestige")}}),640*.86)
 		end
 	end)
 end

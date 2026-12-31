@@ -107,9 +107,9 @@ local function people(card, list, places, empty, ranks)
 			Screens.face(card, x, y, pic, who.id, i % 2 == 1 and -1.5 or 1.5)
 			slip(card, "Name", "row", i, x - 14, y + pic + 14, pic + 28, 82, who.id == player.UserId and "You" or who.name, 54)
 			if ranks and places == 1 then
-				local badge = Ranks.badge(who.level, who.prestige)
+				local badge = Ranks.badge(who.rank, who.prestige)
 				badge.Position, badge.Size, badge.ZIndex, badge.Parent = UDim2.fromOffset(wide / 2 - 154, high - 104), UDim2.fromOffset(78, 78), 3, card
-				words(card, Ranks.name(who.level), wide / 2 - 68, high - 104, 230, 78, 58).TextXAlignment = Enum.TextXAlignment.Left
+				words(card, Ranks.name(who.rank), wide / 2 - 68, high - 104, 230, 78, 58).TextXAlignment = Enum.TextXAlignment.Left
 			end
 		elseif empty == "plus" then
 			local add = PaperUI.button(card, "Invite", "", "", x, y, pic, pic, 0, function() page = "friends";draw() end)
@@ -157,7 +157,7 @@ local function sides(y, high, mine, foes, emptyMine, emptyFoes, ranks)
 	people(one, mine, size, emptyMine, ranks);people(two, foes, size, emptyFoes, ranks)
 	versus(W / 2, y + high / 2 - (size == 1 and 40 or 0))
 end
-local function me() return { id = player.UserId, name = player.DisplayName, level = player:GetAttribute("Level") or 1, prestige = player:GetAttribute("Prestige") or 0 } end
+local function me() return { id = player.UserId, name = player.DisplayName, level = player:GetAttribute("Level") or 1, prestige = player:GetAttribute("Prestige") or 0, rank = player:GetAttribute("Rank") or 1 } end
 -- You and the friend who came, you first.
 local function mine()
 	local list = party and party.people or { me() }

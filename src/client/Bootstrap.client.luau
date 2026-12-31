@@ -30,10 +30,10 @@ do
  local Ranks = require(Root:WaitForChild("Shared"):WaitForChild("Ranks"))
  game:GetService("TextChatService").OnIncomingMessage = function(message)
   local player = message.TextSource and Players:GetPlayerByUserId(message.TextSource.UserId)
-  local level = player and player:GetAttribute("Level")
-  if not level then return end
+  local rank = player and player:GetAttribute("Rank")
+  if not rank then return end
   local properties = Instance.new("TextChatMessageProperties")
-  properties.PrefixText = string.format('<font color="#%s">[%s]</font> %s', Ranks.COLOURS[Ranks.of(level)], Ranks.name(level), message.PrefixText)
+  properties.PrefixText = string.format('<font color="#%s">[%s]</font> %s', Ranks.COLOURS[math.clamp(rank, 1, #Ranks.NAMES)], Ranks.name(rank), message.PrefixText)
   return properties
  end
 end

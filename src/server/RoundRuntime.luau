@@ -51,6 +51,7 @@ function Runtime.new(flight,combat,bots,profiles,commerce)
   end})
  self.bots.match=self.engine
  self.duels=require(script.Parent.DuelService).new(self);self.lobby=require(script.Parent.DuelLobby).new(self)
+ self.day=require(script.Parent.DayModes).new(self)
  self.closed,self.ready={},{}
  flight.onBreak=function(p) if p.duel then self.duels:ready(p);return true end;return self:breakReady(p) end
  if Run:IsStudio() then
@@ -412,6 +413,7 @@ function Runtime:note(what,...)
 end
 function Runtime:combatDamage(attacker,victim,amount,at,weapon,soak,locked)
  if victim.duel then self.duels:hit(attacker,victim);return end
+ if self.day then self.day:hit(attacker,victim) end
  if attacker~=victim and victim.identity then self:flightEarn(attacker,"hit",amount) end
  if attacker.identity and victim.identity and self.engine.phase=="ACTIVE" then self:note("hit",attacker,victim,amount,weapon,soak,locked,workspace:GetServerTimeNow()) end
  self:combatEvent("weaponDamage",victim,{attacker=attacker.identity,amount=amount,
@@ -449,6 +451,7 @@ function Runtime:combatDeath(victim,cause,killer,assists,history,damage,total,fi
   end
  end
  local bounty=self:combatEvent("lifeEnded",victim,facts)
+ if self.day and not NO_DEATH[cause] then self.day:down(victim,facts.rammed and killer or facts.killer and facts.killer.actorId) end
  -- Time to fold (telemetry, Alan 2026-12-08): a human folder's seconds from their first hit on this life to the fold.
  local key=victim.id..":"..tostring(victim.identity and victim.identity.lifeId)
  local first=self.firstHits and self.firstHits[key];if first then self.firstHits[key]=nil end
@@ -579,6 +582,7 @@ function Runtime:bind(p)
  self:note("life",p,{level=p.player and EconomyRules.levelForXP(prior and prior.xpMilli or 0) or nil,matches=p.player and prior and prior.statistics and prior.statistics.matches or nil,
   ask=p.player and prior and prior.statistics and prior.statistics.matches==0 and Beginner.asked(p.player.UserId) or nil, -- (asked at the first desk: lesson or play)
   test=typeof(p.player)=="Instance" and p.player:GetAttribute("TestAccount")==true or nil},workspace:GetServerTimeNow())
+ if self.day then self.day:enter(p) end
  p.model:SetAttribute("Wanted",self.engine:wanted(p.id))
  local bounty=self.engine.round.bounties[p.id]
  p.model:SetAttribute("Bounty",bounty and bounty.amount)
@@ -591,8 +595,8 @@ function Runtime:bind(p)
  self.engine:setRating(p.id,p.kind=="bot" and Rating.tierRating(p.tier) or prior and self:pilotRating(p.player,prior))
  p.model:SetAttribute("Team",p.team or "")
  local text=p.body.PilotName:FindFirstChildOfClass("TextLabel")
- local level,prestige=Ranks.pilot(p);local badge=text:FindFirstChild("RankBadge")
- if badge then Ranks.set(badge,level,prestige) end
+ local _,prestige,rank=Ranks.pilot(p);local badge=text:FindFirstChild("RankBadge")
+ if badge then Ranks.set(badge,rank,prestige) end
  if p.team then
   text.Text=(p.team=="team:1" and "[■] " or "[●] ")..p.name
   text.TextColor3=p.team=="team:1" and Color3.fromRGB(255,120,110) or Color3.fromRGB(110,170,255)
@@ -1092,8 +1096,8 @@ function Runtime:scoringAttributes()
   if pilot.identity then
    local wanted=self.engine:wanted(pilot.id)
    if wanted and not pilot.model:GetAttribute("Wanted") then
-    local level,prestige=Ranks.pilot(pilot)
-    self.combat:emit({kind="wanted",id=pilot.id,name=pilot.name,level=level,prestige=prestige})
+    local level,prestige,rank=Ranks.pilot(pilot)
+    self.combat:emit({kind="wanted",id=pilot.id,name=pilot.name,level=level,prestige=prestige,rank=rank})
    end
    pilot.model:SetAttribute("Wanted",wanted)
    if pilot.player then self:rivalAttributes(pilot.player,pilot.id) end
@@ -1311,7 +1315,7 @@ function Runtime:begin(mode)
  for player in pairs(table.clone(self.flight.kept)) do self.flight:giveBack(player) end -- (still at the menu: a new round, a new desk)
  -- Planes carried over join the new round (and get their team) before bots fill the empty desks around them.
  local function bindNew() for _,p in pairs(self.flight.pilots) do if not p.practice and (not p.identity or p.identity.matchId~=self.engine.round.id) then self:bind(p) end end end
- bindNew();self.bots:fill();bindNew()
+ self.day:stop();bindNew();self.bots:fill();bindNew();self.day:begin(mode or "FFA")
 end
 -- Practice flight (Stage 6, first 60 seconds): the player flies in the live room but is nobody's enemy, is not in
 -- the match and earns nothing (practice is never reward-eligible). Their screen walks them through it.
@@ -1876,7 +1880,7 @@ function Runtime:stepBreak()
 end
 function Runtime:phaseChanged(phase)
  if phase=="RESULTS" then self:openCrowd() elseif self.crowd then self:closeCrowd() end
- if phase=="HANGAR" then self.flight:allHome() end
+ if phase=="HANGAR" then self.day:stop();self.flight:allHome() end
 end
 -- Playtime chart (docs/plan/PLAYTIME-REWARDS-PLAN.md): every second in the game counts (menus, building, matches)
 -- while the player has pressed, moved or tapped something in the last 2 minutes (the client's "here" note, sent at
@@ -2163,6 +2167,7 @@ function Runtime:step(dt)
    if phase=="RESULTS" or phase=="HANGAR" then self.engine.phaseEndsAt=self.engine.now
    elseif phase=="ACTIVE" then self.devEnd=nil;self.engine:_close(self.engine:_clock(),"dev_end") end
   end
+  if self.day then self.day:step() end
   self.engine:tick();self:botBounty();self:stepDuels();self:stepReactions();self:stepCrowd();self:earnings()
   if self.engine.phase=="ENDING" then self:finish() end
   if self.engine.phase~=self.lastPhase then self.lastPhase=self.engine.phase;self:phaseChanged(self.engine.phase) end
@@ -2171,7 +2176,7 @@ function Runtime:step(dt)
  end
  local snapshot=table.clone(self.engine:publicSnapshot())
  -- Every row carries its pilot's rank badge (shared/Ranks), from the flight record kept for the round.
- local function ranked(row) local record=self.flight.records and self.flight.records[row.actorId];if record then row.level,row.prestige=record.level,record.prestige end end
+ local function ranked(row) local record=self.flight.records and self.flight.records[row.actorId];if record then row.level,row.prestige,row.rank=record.level,record.prestige,record.rank end end
  local pilots={};for i,row in ipairs(snapshot.pilots or {}) do pilots[i]=table.clone(row);ranked(pilots[i]) end;snapshot.pilots=pilots -- (the engine's rows are frozen)
  if self.engine.phase=="HANGAR" then snapshot.waiting=self:waitingFor(self.ready) end
  if snapshot.phaseEndsAt==math.huge then snapshot.phaseEndsAt=nil end -- (one player: the break waits for them)

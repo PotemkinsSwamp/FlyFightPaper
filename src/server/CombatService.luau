@@ -230,6 +230,7 @@ function Service:enemy(a,b)
  -- Except the tutorial's one enemy and the pilot it was made for.
  if a~=b and (a.foeOf==b.id or b.foeOf==a.id) then return true end
  if a.foeOf or b.foeOf then return false end
+ if self.day and not a.area and a~=b and self.day:enemies(a,b)==false then return false end
  return a~=b and a.area==b.area and not a.practice and not b.practice and (not a.team or not b.team or a.team~=b.team)
 end
 -- `range`: a bot's distance to its lead point, where its guns meet (a player's comes with its aim, in aimData).
@@ -288,7 +289,7 @@ function Service:lock(p,info,now)
  if info.lockPilot~=candidate then info.lockPilot=candidate;info.lockAt=now end
  local progress=candidate and math.clamp((now-info.lockAt)/Config.eraser_lock_seconds,0,1) or 0
  p.model:SetAttribute("LockProgress",progress);p.model:SetAttribute("LockName",candidate and candidate.name or "")
- local lockLevel,lockPrestige=Ranks.pilot(candidate);p.model:SetAttribute("LockLevel",candidate and lockLevel or nil);p.model:SetAttribute("LockPrestige",candidate and lockPrestige or nil)
+ local lockLevel,lockPrestige,lockRank=Ranks.pilot(candidate);p.model:SetAttribute("LockLevel",candidate and lockLevel or nil);p.model:SetAttribute("LockRank",candidate and lockRank or nil);p.model:SetAttribute("LockPrestige",candidate and lockPrestige or nil)
  p.model:SetAttribute("LockTarget",candidate and candidate.id or "")
  -- The target is told while it is being locked (quiet warning) and once the lock is complete (loud warning).
  if candidate then candidate.model:SetAttribute(progress>=1 and "IncomingLockUntil" or "LockingUntil",now+.25) end
@@ -413,8 +414,9 @@ function Service:hit(attacker,target,amount,now,position,weaponId,far,soak,locke
  local times=mine and mine.hits or theirs and theirs.hurt or 1
  -- The Crash Course's runaway plane is the eraser's (Alan 2026-12-30: "I just destroyed it with the paper pellets"): anything else tears it, never folds it. Not by its mode: the ending's plane runs "away" too, once it is past you.
  local spared=attacker.foeOf==target.id or target.pal and target.pal.eraserLast and not homing
+ if self.day and not target.area and self.day:oneHit() then times=math.huge end
  local actual=math.min(amount*times,spared and health-1 or health);if actual<=0 then return end
- local told=mine and actual/times or actual
+ local told=mine and times<math.huge and actual/times or actual
  if target.card then return self:cardHit(attacker,target,health-actual,actual,position,weaponId) end
  if self.flight:calm(target) then return end -- FlightService will take no health, so this cannot start a scoring fight.
  local history=self.info[target.id].history
@@ -492,8 +494,8 @@ function Service:death(p,cause)
   for _,shot in pairs(self.shots) do if shot.owner==p.id then self:finish(shot) end end
  end
  if info then info.held={false,false};info.history={} end
- local victimLevel,victimPrestige=Ranks.pilot(p);local killerRecord=killer and self.flight.records[killer]
- self:emit({kind="death",victim=p.name,victimId=p.id,victimLevel=victimLevel,victimPrestige=victimPrestige,killer=killerRecord and killerRecord.name or nil,killerId=killer,killerLevel=killerRecord and killerRecord.level,killerPrestige=killerRecord and killerRecord.prestige,assists=assists[1] and assists or nil,cause=cause,wanted=wanted,bounty=bounty,how=p.deathHow,position=p.body.Position,practice=p.practice or p.foeOf and how.kind=="left" or nil})
+ local victimLevel,victimPrestige,victimRank=Ranks.pilot(p);local killerRecord=killer and self.flight.records[killer]
+ self:emit({kind="death",victim=p.name,victimId=p.id,victimLevel=victimLevel,victimPrestige=victimPrestige,victimRank=victimRank,killer=killerRecord and killerRecord.name or nil,killerId=killer,killerLevel=killerRecord and killerRecord.level,killerPrestige=killerRecord and killerRecord.prestige,killerRank=killerRecord and killerRecord.rank,assists=assists[1] and assists or nil,cause=cause,wanted=wanted,bounty=bounty,how=p.deathHow,position=p.body.Position,practice=p.practice or p.foeOf and how.kind=="left" or nil})
 end
 -- Earliest plane on a shot's path this step, tested where each target was when the shooter saw it.
 function Service:planeHit(shot,delta,now)

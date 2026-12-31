@@ -10,8 +10,8 @@ local PaperUI = require(script.Parent.PaperUI)
 local NameLine = {}
 local NBSP = utf8.char(160) -- spaces at a piece's ends would be dropped from its measured width
 
--- A line as parts: the text with each name marked by `marks` ({ ["\1"] = { name, level, prestige }, ... }); a name with
--- no level gets no badge.
+-- A line as parts: the text with each name marked by `marks` ({ ["\1"] = { name, rank, prestige }, ... }); a name with
+-- no rank gets no badge.
 function NameLine.parts(text, marks)
 	local parts, at = {}, 1
 	while true do
@@ -20,14 +20,14 @@ function NameLine.parts(text, marks)
 		if words ~= "" then table.insert(parts, words) end
 		if not mark then break end
 		local who = marks[text:sub(mark, mark)] or {}
-		if who[2] then table.insert(parts, { level = who[2], prestige = who[3] }) end
+		if who[2] then table.insert(parts, { rank = who[2], prestige = who[3] }) end
 		table.insert(parts, who[1] or "")
 		at = mark + 1
 	end
 	return parts
 end
 
--- parts: strings, { text, colour } words in a colour of their own, and { level, prestige } badges, in reading order;
+-- parts: strings, { text, colour } words in a colour of their own, and { rank, prestige } badges, in reading order;
 -- nil clears the row and shows the label's own words.
 -- room: the line's width in the label's own units. clear: the pieces' transparency (the kill feed fades them).
 function NameLine.draw(label, parts, room, clear)
@@ -78,7 +78,7 @@ function NameLine.draw(label, parts, room, clear)
 				for _, key in { "Loud", "BlackOutline" } do piece:SetAttribute(key, label:GetAttribute(key)) end
 				for _, stroke in strokes do local copy = stroke:Clone(); copy.Enabled = true; copy.Parent = piece end
 			else
-				piece = Ranks.badge(part.level, part.prestige)
+				piece = Ranks.badge(part.rank, part.prestige)
 				piece.Size, piece.ImageTransparency, piece.Parent = UDim2.fromOffset(math.round(s * 1.4), math.round(s * 1.28)), clear, row
 				for _, star in piece:GetChildren() do star.ImageTransparency = clear end
 			end

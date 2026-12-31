@@ -12,7 +12,6 @@ local Root = game.ReplicatedStorage:WaitForChild("FlyFightPaper")
 local Assets = require(Root.Shared.UIAssets)
 local Art = Assets.unlock
 local Economy = require(Root.Shared.EconomyRules)
-local Ranks = require(Root.Shared.Ranks)
 local Catalog = require(Root.Shared.Catalog).new(require(Root.Generated.Catalog), require(Root.Generated.Gameplay))
 local Aircraft = require(Root.Shared.Aircraft)
 local Upgrades = require(Root.Shared.PartUpgrades)
@@ -644,11 +643,7 @@ function Unlock.start(api)
 	line1.TextXAlignment, line2.TextXAlignment = Enum.TextXAlignment.Center, Enum.TextXAlignment.Center
 	PaperUI.fitWords(line1, 570); PaperUI.fitWords(line2, 570)
 	cardTop.ZIndex, cardBottom.ZIndex, noteTape.ZIndex, noteTitle.ZIndex, bits[1].ZIndex, bits[2].ZIndex = 1, 1, 2, 3, 4, 4
-	-- Every fifth level the note is a rank-up (shared/Ranks): the new badge stuck on the card's top right. A level with nothing new
-	-- gets the plain note: its number and what comes next.
-	local noteBadge = Ranks.badge(1, 0)
-	noteBadge.Position, noteBadge.Size, noteBadge.Rotation, noteBadge.ZIndex = UDim2.fromOffset(440, 12), UDim2.fromOffset(92, 92), 6, 4
-	noteBadge.Parent = inner
+	-- A level with nothing new gets the note: its number and what comes next.
 	-- The unfold: the part below the fold swings down to face you and keeps a faint crease. (No dark shade on it while it
 	-- opens: Alan 2026-11-30 saw a grey box.)
 	local FOLDED = 104 -- the fold: what shows while it flies (the title tape and the card's top)
@@ -692,11 +687,8 @@ function Unlock.start(api)
 	end
 
 	local function levelNote(newLevel, unlocked)
-		local rankUp = Ranks.isRankUp(newLevel)
-		noteBadge.Visible = rankUp
-		noteTitle.Text = rankUp and "RANK UP!" or "LEVEL UP!"
-		if rankUp then Ranks.set(noteBadge, newLevel, player:GetAttribute("Prestige")) end
-		line1.Text = rankUp and "Level " .. newLevel .. ": you're a " .. Ranks.name(newLevel) .. " now!" or "You're level " .. newLevel .. "!"
+		noteTitle.Text = "LEVEL UP!"
+		line1.Text = "You're level " .. newLevel .. "!"
 		line2.Text = unlocked[1] and unlocked[1].kind == "token" and "And you got an upgrade token." or require(script.Parent.LevelBar).nextLine(newLevel)
 		noteAt, popped = os.clock(), false
 		noteGui.Enabled = true
@@ -738,9 +730,9 @@ function Unlock.start(api)
 		local First = require(script.Parent.FirstVisit)
 		if First.firstMatch or First.after then return end
 		local token = unlocked[1] and unlocked[1].kind == "token" and unlocked[1] or nil
-		local new, rankUp = unlocked[token and 2 or 1], Ranks.isRankUp(newLevel)
-		if new or token and not rankUp then MatchNotices.unlock(newLevel, new or token, view, token and token.part.name) end
-		if rankUp or not (new or token) then levelNote(newLevel, unlocked) end -- (it says the token too)
+		local new = unlocked[token and 2 or 1]
+		if new or token then MatchNotices.unlock(newLevel, new or token, view, token and token.part.name)
+		else levelNote(newLevel, unlocked) end
 	end
 	Root:WaitForChild("CombatEvents").OnClientEvent:Connect(function(events)
 		for _, event in events do

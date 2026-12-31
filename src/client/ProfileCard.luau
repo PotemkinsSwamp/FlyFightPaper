@@ -245,8 +245,9 @@ function ProfileCard.new(parent, x, y)
 		xp.Text = capped and "max level" or string.format("%d / %d XP", (into or 0) // 1000, (need or 0) // 1000)
 		fillClip.Size = UDim2.fromOffset(P(626) * (capped and 1 or need and need > 0 and math.clamp(into / need, 0, 1) or 0), P(59))
 		nextLine.Text = LevelBar.nextLine(at)
-		Ranks.set(badge, at, prestige)
-		local rank = Ranks.name(at)
+		local place = player:GetAttribute("Rank") or 1
+		Ranks.set(badge, place, prestige)
+		local rank = Ranks.name(place)
 		if rank ~= shownRank then
 			shownRank = rank
 			-- badge + rank name centred together in the room right of the photo

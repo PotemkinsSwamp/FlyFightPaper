@@ -330,13 +330,13 @@ function FoldCam.start(getPlane)
 			end)
 		end
 	end
-	-- Fills the box for a showing: `who` = name, level, prestige; `weapon` = the Catalog id of the part that folded you.
+	-- Fills the box for a showing: `who` = name, rank, prestige; `weapon` = the Catalog id of the part that folded you.
 	local function fill(folder, who, weapon)
 		for _, thing in made do thing:Destroy() end
 		table.clear(made); reactButton = nil
 		selling, sticker, knocks = false, nil, 0
 		name.Text = who[1] or ""
-		NameLine.draw(name, who[2] and { { level = who[2], prestige = who[3] }, { text = " " .. Ranks.name(who[2]) .. "  ", colour = WHITE }, who[1] or "" } or nil, BOX_W)
+		NameLine.draw(name, who[2] and { { rank = who[2], prestige = who[3] }, { text = " " .. Ranks.name(who[2]) .. "  ", colour = WHITE }, who[1] or "" } or nil, BOX_W)
 		-- (the box is narrow now: a long line shrinks to fit it)
 		for _, look in { { skinCard, skinName, "Skin", "Plain paper" }, { trailCard, trailName, "Trail", "No trail" } } do
 			local item = Looks.item(folder:GetAttribute(look[3]) or "")
@@ -474,7 +474,7 @@ function FoldCam.start(getPlane)
 	-- Nothing more to watch: asks the server for the desk after the usual wait.
 	local flight = Root:WaitForChild("FlightAction")
 	local function refold() flight:FireServer("refold") end
-	-- who: the folder's name, level and prestige. mine: your folded plane (nil: a dev showing, which skips the wait).
+	-- who: the folder's name, rank and prestige. mine: your folded plane (nil: a dev showing, which skips the wait).
 	-- weapon: the Catalog id of the part that folded you (nil: none to show).
 	function FoldCam.show(folder, who, mine, weapon)
 		stop()
@@ -485,7 +485,7 @@ function FoldCam.start(getPlane)
 		for _, event in events do
 			local folder, mine = FoldCam.folder(event), getPlane()
 			if folder and mine and not require(script.Parent.DuelSight).partner() then -- (two a side: you watch your partner instead)
-				FoldCam.show(folder, { event.killer, event.killerLevel, event.killerPrestige }, mine, event.how and event.how.weapon)
+				FoldCam.show(folder, { event.killer, event.killerRank, event.killerPrestige }, mine, event.how and event.how.weapon)
 			elseif event.kind == "death" and event.victimId == tostring(Players.LocalPlayer.UserId) then
 				refold() -- (no fold cam to watch: the usual wait, whatever the server planned)
 			end
@@ -573,7 +573,7 @@ function FoldCam.start(getPlane)
 				nameRival(shot.who[1] or "")
 			end
 			-- Getting back at them: a bounty or a duel after the match, from here (PilotCard).
-			local who = { id = shot.folder.Name, name = shot.who[1], level = shot.who[2], prestige = shot.who[3] }
+			local who = { id = shot.folder.Name, name = shot.who[1], rank = shot.who[2], prestige = shot.who[3] }
 			-- (on both sides of Launch and Hangar; not in a first match, which has only Launch)
 			local w, h, words = 168, 44, 34
 			if PaperUI.isPhone() then w, h, words = 230, 61, 46 end -- (they came out 15 points high)

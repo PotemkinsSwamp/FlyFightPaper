@@ -2,7 +2,7 @@
 -- mini profile (rank, level, this match). Also here: what the scoreboard's and the fold cam's Bounty and Duel buttons
 -- do, the bounty's own sheet included. The buy note's paper (PartBuyNote): a cream sheet, the name on a pinned blue strip,
 -- each line on a pinned notebook slip, the buttons on paper strips.
--- who = { id, name, level, prestige, kills, assists }: id is the plane's name in workspace.Planes.
+-- who = { id, name, level, rank, prestige, kills, assists }: id is the plane's name in workspace.Planes.
 local Players = game:GetService("Players")
 local Root = game.ReplicatedStorage:WaitForChild("FlyFightPaper")
 local Assets = require(Root.Shared.UIAssets)
@@ -117,11 +117,11 @@ end
 -- Their mini profile, nothing to press but the X: the report card only shows who did what (Alan 2026-12-16).
 function PilotCard.show(who)
 	local rows = {}
-	if who.level then table.insert(rows, string.format("%s, level %d", Ranks.name(who.level), who.level)) end
+	if who.level then table.insert(rows, string.format("%s, level %d", Ranks.name(who.rank), who.level)) end
 	if who.kills then
 		table.insert(rows, string.format("This match: %s, %s", count(who.kills, "fold", "folds"), count(who.assists or 0, "assist", "assists")))
 	end
-	open(TOP + #rows * (SLIP + GAP) + 50, { who.level and { level = who.level, prestige = who.prestige } or "", " " .. (who.name or "?") })
+	open(TOP + #rows * (SLIP + GAP) + 50, { who.level and { rank = who.rank or 1, prestige = who.prestige } or "", " " .. (who.name or "?") })
 	for i, text in rows do slip(i, text) end
 	Report.offer("pilot card", "seen")
 end

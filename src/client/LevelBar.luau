@@ -5,6 +5,7 @@ local Root = game.ReplicatedStorage:WaitForChild("FlyFightPaper")
 local Art = require(Root.Shared.UIAssets).results
 local Economy = require(Root.Shared.EconomyRules)
 local LEVEL_CAP = require(Root.Generated.Economy).level_cap
+local PER_RANK = require(Root.Generated.Gameplay).ranks.per_rank
 local Catalog = require(Root.Shared.Catalog).new(require(Root.Generated.Catalog), require(Root.Generated.Gameplay))
 local PaperUI = require(script.Parent.PaperUI)
 local Ranks = require(Root.Shared.Ranks)
@@ -31,7 +32,7 @@ function LevelBar.nextLine(level)
 	return words and string.format("Next: %s at level %d", words, at) or "Everything unlocked!"
 end
 
--- rankGoal: the last line names the next rank ("Next rank: Glider in 3 levels", the report card) instead of the next unlock.
+-- rankGoal: the last line names the next rank ("40 points to Glider", the report card) instead of the next unlock.
 function LevelBar.new(parent, x, y, w, t, inline, rankGoal)
 	local words = PaperUI.words
 	local barX, barY, barW, barH = x, y + t * 1.3, w, t * 1.7
@@ -79,13 +80,15 @@ function LevelBar.new(parent, x, y, w, t, inline, rankGoal)
 		at = at or 1
 		local capped = at == LEVEL_CAP
 		level.Text = "Level " .. at
-		Ranks.set(badge, at, prestige)
+		local place = game.Players.LocalPlayer:GetAttribute("Rank") or 1
+		Ranks.set(badge, place, prestige)
 		count.Text = capped and "max level" or string.format("%d / %d XP", (into or 0) // 1000, (need or 0) // 1000)
 		fill.Size = UDim2.fromOffset(fillW * (capped and 1 or need and need > 0 and math.clamp(into / need, 0, 1) or 0), fillH)
 		unlock.Text = LevelBar.nextLine(at)
-		local nextRank, gap = Ranks.next(at)
+		local nextRank = Ranks.NAMES[place + 1] -- (nil at Phoenix)
 		if rankGoal and nextRank then
-			unlock.Text = string.format("Next rank: %s in %d level%s", nextRank, gap, gap == 1 and "" or "s")
+			local gap = place * PER_RANK - (game.Players.LocalPlayer:GetAttribute("RankPoints") or 0)
+			unlock.Text = string.format("%d point%s to %s", gap, gap == 1 and "" or "s", nextRank)
 		end
 	end
 	function self.show(on) for _, piece in self.pieces do piece.Visible = on and (piece ~= count or not inline) and (piece ~= star or ranked) end end

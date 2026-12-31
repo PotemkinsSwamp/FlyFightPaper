@@ -228,6 +228,11 @@ function DevTools.menu(initialCategory)
 			{ "Next: free-for-all", function() round("devMode", "FFA") end },
 			{ "Next: team match", function() round("devMode", "TDM") end },
 			{ "Next: airspace", function() round("devMode", "CONTROL") end },
+			{ "Next: Paper Grab", function() round("devMode", "GRAB") end },
+			{ "Next: Ink Spill", function() round("devMode", "INK") end },
+			{ "Next: Homework", function() round("devMode", "HOMEWORK") end },
+			{ "Next: Gold Rush", function() round("devMode", "GOLD") end },
+			{ "Next: Last Plane", function() round("devMode", "LAST") end },
 			{ "Airspace: next zone spot", function() round("devMode", "NEXTSPOT") end },
 			-- The combo chain in the Hangar Range (which pays no points): its folds act out the chain on screen (ScorePopups).
 			{ function() return "Range combos: " .. (player:GetAttribute("DevRangeCombo") and "on" or "off") end,

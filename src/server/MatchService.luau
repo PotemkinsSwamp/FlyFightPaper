@@ -65,10 +65,11 @@ function Match:startRound(mode, beginner)
     self.serial += 1
     local matchId = "match:" .. self.context.sessionId .. ":" .. self.serial
     local b, rounds = self.context.economy.bounty, self.context.config.rounds
-    local seconds = beginner and rounds.beginner_duration_seconds or rounds.duration_seconds
+    local special = Rules.SPECIAL[mode]
+    local seconds = special and special.seconds or beginner and rounds.beginner_duration_seconds or rounds.duration_seconds
     local r = { id = matchId, mode = mode, startedAt = self.now, zoneSeed = self.seed + self.serial,
         bounties = {}, botBountyAt = self.now + math.random(b.bot_from_seconds,b.bot_to_seconds),
-        endsAt = self.now + seconds, fullSeconds = seconds * self.context.economy.completion_min_active_share, participants = {}, bindings = {}, lifeBounds = {},
+        endsAt = self.now + seconds, fullSeconds = special and special.full or seconds * self.context.economy.completion_min_active_share, participants = {}, bindings = {}, lifeBounds = {},
         actorKeys = {}, participantsCount = 0, bindingsCount = 0, events = {}, eventCount = 0,
         lastSequence = 0, lastEventAt = self.now, teams = { ["team:1"] = 0, ["team:2"] = 0 },
         earnings = {}, damageEngagements = {}, firstFoldAwarded = false, ended = false, acknowledged = false }
@@ -147,7 +148,7 @@ function Match:join(options)
             objectiveSeconds = 0, objectiveEvents = 0, zoneEvents = 0, zoneFolds = 0,
             activeSeconds = 0, qualifyingEvents = 0, qualified = false, forfeited = false,
             eligibleIntervals = {}, activityIntervals = {},
-            teamId = r.mode ~= "FFA" and self:_team() or nil }
+            teamId = Rules.teams(r.mode) and self:_team() or nil }
         r.participants[options.key], r.participantsCount = p, r.participantsCount + 1
     end
     p.finishPaper = options.finishPaper -- (a player's own finish bonus: FlightPay.completion)
@@ -730,7 +731,10 @@ function Match:_end(at, reason)
     r.completedAtUnix = os.time() -- Missions use the UTC date of completion, including offline deliveries.
     self.phaseEndsAt = self:_clock() + self.context.config.rounds.results_seconds
     local winners, winningTeam, draw = {}, nil, false
-    if r.mode == "FFA" then
+    if r.day then
+        if r.day.team == nil and Rules.teams(r.mode) then draw = true else winningTeam = r.day.team end
+        if r.day.winner then winners[r.day.winner] = true end
+    elseif r.mode == "FFA" then
         local best = -1
         for _, p in pairs(r.participants) do if p.present and not p.forfeited then best = math.max(best, p.kills) end end
         for _, p in pairs(r.participants) do if p.present and not p.forfeited and p.kills == best then winners[p.key] = true end end
@@ -738,7 +742,7 @@ function Match:_end(at, reason)
     else winningTeam = r.teams["team:1"] > r.teams["team:2"] and "team:1" or "team:2" end
     local podiumRecords = {}
     for key, p in pairs(r.participants) do
-        if p.present and (r.mode == "FFA" or p.teamId == winningTeam) then podiumRecords[key] = p end
+        if p.present and (not Rules.teams(r.mode) or p.teamId == winningTeam) then podiumRecords[key] = p end
         if p.present and p.teamId ~= nil and p.teamId == winningTeam then winners[key] = true end
     end
     local order, places = Rules.podium(podiumRecords, self.seed + self.serial), {}
@@ -789,6 +793,36 @@ function Match:snapshot()
     return detached({ phase = self.phase, now = self.now, phaseEndsAt = self.phaseEndsAt,
         nextMode = self.nextMode, matchId = r and r.id, mode = r and r.mode, teams = r and r.teams,
         participants = r and r.participants, result = r and r.result, zone = self:_zoneSnapshot() })
+end
+-- A day's mode (server/DayModes). Its points: whole numbers each player has so far; where they pay ("points"), what came on top of the last
+-- time is earned now.
+function Match:dayPoints(points)
+    local r = self.round
+    if self.phase ~= "ACTIVE" or r.ended then return end
+    for key, total in points do
+        local p = r.participants[key]
+        local more = p and total - (p.dayPoints or 0) or 0
+        if more > 0 then
+            p.dayPoints = total
+            if Rules.SPECIAL[r.mode].pays == "points" then
+                r.dayEarnings = (r.dayEarnings or 0) + 1
+                p.contribution += more
+                self:_earned(p, more, "day_mode", "day:" .. r.dayEarnings, self.now)
+            end
+            p.qualifyingEvents += 1
+        end
+    end
+end
+function Match:dayTeams(red, blue)
+    if self.phase == "ACTIVE" then self.round.teams["team:1"], self.round.teams["team:2"] = red, blue end
+end
+-- Its result: { reason, winner = key or nil, team = "team:1" | "team:2" | nil }, and everybody's place, best first.
+function Match:dayOver(result, standing)
+    local r = self.round
+    if self.phase ~= "ACTIVE" or r.ended then return end
+    r.day = result
+    for place, key in standing do if r.participants[key] then r.participants[key].standing = place end end
+    self:_close(self:_clock(), result.reason, r.lastSequence)
 end
 local function publicPilot(p)
     return { actorId = p.actorId, displayName = p.displayName, teamId = p.teamId,

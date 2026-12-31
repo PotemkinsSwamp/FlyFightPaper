@@ -179,7 +179,7 @@ function Scoreboard.start()
 		dress(it.strip, mine and "yellow" or "row", it.turn)
 		it.place.Text = tostring(entry.place)
 		it.badge.Visible = p.level ~= nil
-		if p.level then Ranks.set(it.badge, p.level, p.prestige) end
+		if p.level then Ranks.set(it.badge, p.rank, p.prestige) end
 		local look, words = tagOf(p.actorId)
 		local name = mine and "You" or p.displayName
 		local where = not look and "Alone" or (utf8.len(name) or #name) <= M.beside and "Beside" or "Over"
@@ -210,7 +210,7 @@ function Scoreboard.start()
 			theirBounty = plane ~= nil and plane:GetAttribute("Bounty") ~= nil,
 			paper = player:GetAttribute("Paper") or 0, least = Economy.bounty.min,
 		})
-		ui.who, ui.off = { id = p.actorId, name = p.displayName, level = p.level, prestige = p.prestige }, {}
+		ui.who, ui.off = { id = p.actorId, name = p.displayName, level = p.level, rank = p.rank, prestige = p.prestige }, {}
 		ui.nothing.Visible, ui.nothing.Text = #actions == 0, over and "Match over" or "On your team"
 		for _, strip in ui.buttons do strip.Visible = false end
 		local w, gap = M.button[1], M.button[3]

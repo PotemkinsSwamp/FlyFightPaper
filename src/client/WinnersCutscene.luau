@@ -1728,7 +1728,7 @@ local function makePlates(rows)
 		-- follows the drawn words' left edge.
 		if row.level then
 			name.Position, name.Size = UDim2.fromScale(0.2, 0.44), UDim2.fromScale(0.7, 0.28)
-			local badge = Ranks.badge(row.level, row.prestige)
+			local badge = Ranks.badge(row.rank, row.prestige)
 			badge.AnchorPoint, badge.Size, badge.Parent = Vector2.new(1, 0.5), UDim2.fromOffset(36, 36), name
 			local function follow()
 				local wide = name.AbsoluteSize.X > 0 and name.TextBounds.X / name.AbsoluteSize.X or 1

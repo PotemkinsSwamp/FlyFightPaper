@@ -58,6 +58,7 @@ Lines.ways = {
 	fan = { "{v} went through a duct fan and came out as snow", "A duct fan chopped {v} into confetti", "{v} got sliced into paper strips by a duct fan" },
 	bounds = { "{v} left class without a hall pass", "{v} flew out of the classroom and got marked absent", "{v} skipped class" },
 	boundsChased = { "{k} chased {v} out of the classroom", "{v} fled from {k} all the way out of class" },
+	dark = { "{v} got lost in the dark", "Lights out for {v}", "{v} stayed out of the light too long" },
 	unfolded = { "{vp} plane came unfolded", "{vp} plane lost its creases" },
 	fresh = { "{v} crumpled up {vp} plane and started a clean sheet", "{v} traded {vp} plane for a fresh sheet", "{v} folded a brand new plane" },
 	left = { "{v} left the round", "{v} packed up and went home" },

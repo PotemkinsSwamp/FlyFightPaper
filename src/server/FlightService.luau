@@ -226,7 +226,7 @@ function Service:add(player,options)
   local dev=Run:IsStudio() and typeof(player)=="Instance" and player:GetAttribute("DevSkin") -- the Studio "Dev: skin" button (HangarService "devSkin"; test players are tables)
   if type(dev)=="string" then p.skin=dev~="" and dev or nil end
  elseif not options.plain then p.skin,p.trail=Looks.botLooks(p.tier,function(n) return math.random(n) end) end
- if not player then p.level,p.prestige=Ranks.botLevel(p.tier,tonumber(id:match("%d+$")) or #id) end -- the same bot keeps its rank (shared/Ranks)
+ if not player then local seed=tonumber(id:match("%d+$")) or #id;p.level,p.prestige=Ranks.botLevel(p.tier,seed);p.rank=Ranks.botRank(p.tier,seed) end -- the same bot keeps its rank (shared/Ranks)
  self.records[id]=self.records[id] or self:newRecord(p)
  self.pilots[key]=p;self.byId[id]=p;self:build(p)
  if options.worn then -- (back from the menu: as hurt as it was, whichever plane was picked there)
@@ -243,8 +243,8 @@ function Service:add(player,options)
  return p
 end
 function Service:newRecord(p)
- local level,prestige=Ranks.pilot(p)
- return {level=level,prestige=prestige,name=p.name,kind=p.kind,tier=p.kind=="bot" and p.tier or nil,shots=0,hits=0,kills=0,assists=0,deaths=0,weaponDeaths=0,collisionDeaths=0,damage=0,points=0}
+ local level,prestige,rank=Ranks.pilot(p)
+ return {level=level,prestige=prestige,rank=rank,name=p.name,kind=p.kind,tier=p.kind=="bot" and p.tier or nil,shots=0,hits=0,kills=0,assists=0,deaths=0,weaponDeaths=0,collisionDeaths=0,damage=0,points=0}
 end
 -- Rounds never stop (Alan 2026-10-17, docs/decisions/2026-10-17-rounds-never-stop.md). A new round starts where
 -- everyone is: a clean record, full health (wear gone), Lift and boost.
@@ -322,7 +322,7 @@ function Service:build(p)
  local text=Instance.new("TextLabel");text.AutomaticSize=Enum.AutomaticSize.X;text.Size=UDim2.fromScale(0,1);text.AnchorPoint=Vector2.new(.5,.5);text.Position=UDim2.new(.5,11,.5,0)
  text.BackgroundTransparency=1;text.Text=p.name;text.TextColor3=color;text.TextStrokeTransparency=.3;text.Font=Enum.Font.GothamMedium;text.TextSize=14;text.Parent=label
  -- The rank badge sits just before the name (a child of the name, so hiding the name hides it too; RoundRuntime refreshes it each life).
- local badge=Ranks.badge(Ranks.pilot(p));badge.AnchorPoint=Vector2.new(1,.5);badge.Size=UDim2.fromOffset(20,20);badge.Position=UDim2.new(0,-2,.5,0);badge.Parent=text
+ local _,prestige,rank=Ranks.pilot(p);local badge=Ranks.badge(rank,prestige);badge.AnchorPoint=Vector2.new(1,.5);badge.Size=UDim2.fromOffset(20,20);badge.Position=UDim2.new(0,-2,.5,0);badge.Parent=text
  p.hangar=Landing.hangar(p.home,Desk)
  if p.quick then -- (Service:again: it appears at the end of its takeoff)
   local legs=Landing.takeoff(p.hangar*CFrame.new(0,0,-Desk.hangar_back_studs),Desk,p.stats.speed);p.takeoffExit=legs[#legs].cframe
@@ -390,7 +390,8 @@ function Service:looksFor(p)
  return true,skin,trail
 end
 function Service:replace(p)
- if p.testLoadout then p.loadout=p.testLoadout
+ if p.dayLoadout then p.loadout=p.dayLoadout -- (Gold Rush: the mode's own plane)
+ elseif p.testLoadout then p.loadout=p.testLoadout
  -- A practice plane respawns as the same training plane, not the player's own build (it may have no booster).
  elseif p.player and self.selectedLoadout and not p.practice then
   p.loadout=self.selectedLoadout(p.player) or p.loadout
@@ -473,7 +474,7 @@ end
 -- Automatic takeoff (D11): a scripted roll down the runway, off the desk and through the ring, like the scripted
 -- landing; the pilot (or bot) gets the plane once it is through. Weapons and steering wait for FLYING.
 function Service:launch(p)
- if not self.active or p.serviceBusy then return end
+ if not self.active or p.serviceBusy or p.out then return end -- (out: until the next round, server/DayModes)
  self:clearLandingQueue(p)
  local hangar=p.serviceHome or p.hangar
  p.body.CFrame=hangar
@@ -528,7 +529,7 @@ end
 -- fold until a repair, as on any plane. Without it (the Range) the new plane comes whole.
 function Service:refold(p,loadout,pit)
  local old={p.stats.health,p.model:GetAttribute("MaxHealth"),p.model:GetAttribute("Health")}
- p.loadout=loadout;self:derive(p)
+ p.loadout=p.dayLoadout or loadout;loadout=p.loadout;self:derive(p)
  local kept=pit and Landing.carry(old[1],old[2],old[3],p.stats.health)
  p.healed=kept and p.healed and p.healed*p.stats.health/old[1] or nil
  if not pit and p.stats.health<old[3] then p.damageCount=(p.damageCount or 0)+1 end
@@ -569,7 +570,7 @@ end
 -- quickly in a beginner room, slowly elsewhere, each time a little less far (damage, above). Bots don't in a beginner room. Never in a lesson.
 function Service:airHeal(p,dt,now)
  local easy=Rules.forgivingRoom();local pace=easy and AirHeal.beginner or AirHeal.other
- if p.practice or p.foeOf or p.area or easy and p.kind=="bot" or now-(p.hurtAt or -math.huge)<pace.wait_seconds then p.healTime=0;return end
+ if self.noHeal or p.practice or p.foeOf or p.area or easy and p.kind=="bot" or now-(p.hurtAt or -math.huge)<pace.wait_seconds then p.healTime=0;return end
  local health,most=p.model:GetAttribute("Health"),p.model:GetAttribute("MaxHealth")
  if health>=most then return end
  p.healTime=(p.healTime or 0)+dt;if p.healTime<.25 then return end
@@ -588,7 +589,7 @@ function Service:destroy(p,how,cause)
  p.body.Anchored=true;p.body.CanCollide=false;p.body.CanQuery=false;p.respawnAt=workspace:GetServerTimeNow()+Gameplay.combat.respawn_seconds
  p.refoldAt=nil
  -- A player's own plane in a match may be sent straight back up (Service:again); LaunchFrom shows them the buttons.
- local own=p.player and not p.duel and not p.practice and not p.drill and not p.gentle and not (how and (how.kind=="fresh" or how.kind=="left"))
+ local own=p.player and not self.oneLife and not p.duel and not p.practice and not p.drill and not p.gentle and not (how and (how.kind=="fresh" or how.kind=="left"))
  p.asked,p.quick=nil,nil;p.againFrom=own and workspace:GetServerTimeNow()+Gameplay.combat.quick_launch_after_seconds or nil
  p.model:SetAttribute("LaunchFrom",p.againFrom)
  if p.padKey then self.padReservations[p.padKey]=nil;p.padKey=nil end
@@ -817,6 +818,10 @@ function Service:ram(a,b,now)
   for _,p in ipairs({a,b}) do self:damage(p,p.stats.health*Gameplay.combat.plane_contact_health_fraction,"contact",nil,{kind="ram",other=(p==a and b or a).name}) end
   return
  end
+ if self.day and self.day.mode=="GOLD" then -- (whose nose hit: DayModes:down)
+  local function nose(p,q) local to=q.body.Position-p.body.Position;return to.Magnitude>0 and p.body.CFrame.LookVector:Dot(to.Unit)>.6 end
+  a.rammedBy,b.rammedBy={id=b.id,nose=nose(b,a)},{id=a.id,nose=nose(a,b)}
+ end
  local ha,hb=a.model:GetAttribute("Health"),b.model:GetAttribute("Health")
  local extra=Gameplay.combat.ram_extra_health
  -- Apply the survivor's loss first so the death callback sees its actual remaining health.
@@ -830,6 +835,7 @@ end
 -- practice flights or teammates.
 function Service:rivals(p,q)
  return q~=p and not (p.foeOf or q.foeOf or p.practice or q.practice) and not (p.team and p.team==q.team)
+  and (p.area or not self.day or self.day:enemies(p,q)~=false)
   and p.model:GetAttribute("State")=="FLYING" and q.model:GetAttribute("State")=="FLYING"
 end
 -- A player and a bot: the player's own screen says when they touch (client PlaneRams), behind the Root's ScreenRams
@@ -941,10 +947,10 @@ function Service:step(dt)
   if not told or math.ceil(told*5)~=math.ceil(left*5) or left==Desk.protected_seconds_per_life then p.model:SetAttribute("ProtectionRemaining",left) end
   p.protectionRemaining,p.outOfHangar=Landing.hangarSafety(p.protectionRemaining,p.outOfHangar or 0,(state=="DESK" or state=="LANDING") and self:atDesk(p),dt,Desk.protected_seconds_per_life,Desk.protection_refill_out_seconds)
   -- Hurt at the desk: mended by itself (Alan 2026-12-30: "it should just be automatic"). Landing hurt starts it (DeskService).
-  if state=="DESK" and p.player and not p.serviceBusy and self.onService and p.model:GetAttribute("Health")<p.stats.health-.5 then self.onService(p,"repair") end
+  if state=="DESK" and p.player and not self.noHeal and not p.serviceBusy and self.onService and p.model:GetAttribute("Health")<p.stats.health-.5 then self.onService(p,"repair") end
   if state=="DESTROYED" and p.drill then
    if now>=p.respawnAt then self:remove(p,"vacancy") end -- a folded practice target is gone for good
-  elseif state=="DESTROYED" and p.duel then -- out until the next round (DuelService:home)
+  elseif state=="DESTROYED" and (p.duel or p.out) then -- out until the next round (DuelService:home, DayModes)
   elseif state=="DESTROYED" and now>=p.respawnAt and p.quick and not self.holding then self:again(p) -- (the winners' moment: to the desk)
   elseif state=="DESTROYED" and now>=p.respawnAt then
    p.quick=nil
@@ -958,11 +964,11 @@ function Service:step(dt)
    p.drive.VectorVelocity=velocity+(pose.Position-p.body.Position)*3;p.orientation.CFrame=pose.Rotation
   elseif state=="FLYING" then
    local utility=p.loadout.utility and self.catalog:get(p.loadout.utility)
-   local boosting=utility and p.boostHeld and (p.model:GetAttribute("Boost") or 0)>0
+   local boosting=utility and p.boostHeld and not p.noBoost and (p.model:GetAttribute("Boost") or 0)>0
    local blown=p.wind or 1
    local spit=self:spitballs(p,now)
    if p.spitStuck and spit~=p.model:GetAttribute("Spitballs") then if spit>0 then p.model:SetAttribute("Spitballs",spit) else self:clearSpit(p) end end
-   p.model:SetAttribute("BoostSpeedFactor",(boosting and utility.speed_factor or 1)*(1+(now<(p.pickupUntil or 0) and p.pickupBonus or 0))*blown*CombatRules.spitballSpeed(spit))
+   p.model:SetAttribute("BoostSpeedFactor",(boosting and utility.speed_factor or 1)*(1+(now<(p.pickupUntil or 0) and p.pickupBonus or 0))*blown*CombatRules.spitballSpeed(spit)*(p.dayFactor or 1))
    -- Boost drives the plane along its nose even with no Lift (Alan 2026-10-14), so it counts as powered flight.
    p.model:SetAttribute("Boosting",boosting==true);if boosting then p.boostedAt=now end
    -- The brake (Space; FlightController flies the plane slower) costs Lift, so it can't be held all match.

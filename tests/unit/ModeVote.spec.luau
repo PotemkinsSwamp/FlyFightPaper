@@ -1,0 +1,110 @@
+local Root = game:GetService("ReplicatedStorage"):WaitForChild("FlyFightPaper")
+local Vote = require(Root.Shared.ModeVote)
+local MatchRules = require(Root.Shared.MatchRules)
+local Suite = require(script.Parent.Parent.fixtures.Suite)
+local Spec = {}
+local function new(extra)
+	local o = { now = 0, random = Random.new(1), day = "INK", waiting = Vote.Queue.new() }
+	for key, value in extra or {} do o[key] = value end
+	return Vote.new(o), o.waiting
+end
+local function modes(vote)
+	local out = {}
+	for _, card in vote:snapshot(0).cards do table.insert(out, card.mode) end
+	return out
+end
+function Spec.run()
+	local output, test = Suite.new()
+	test("vote: two different normal modes, the day's mode and CHOOSE", function()
+		local cards = modes(new())
+		assert(#cards == 4 and cards[1] ~= cards[2] and MatchRules.mode(cards[1]) and MatchRules.mode(cards[2]))
+		assert(cards[3] == "INK" and cards[4] == "CHOOSE")
+	end)
+	test("vote: on PICK day three different special modes; with no day's mode the three normal ones", function()
+		local days = { "GRAB", "INK", "GOLD", "LAST" }
+		local cards = modes(new({ day = "PICK", days = days }))
+		assert(#cards == 4 and cards[4] == "CHOOSE")
+		for i = 1, 3 do assert(table.find(days, cards[i]) and table.find(cards, cards[i]) == i) end
+		local vote = Vote.new({ now = 0, random = Random.new(1) })
+		assert(#modes(vote) == 3 and not table.find(modes(vote), "CHOOSE"))
+	end)
+	test("vote: beginners get no cards and only a normal mode", function()
+		local queue = Vote.Queue.new()
+		queue:add("a", "Mia", "GOLD", 0)
+		local vote = new({ beginners = true, waiting = queue })
+		local shot = vote:snapshot(0)
+		assert(not shot.open and #shot.cards == 0 and not shot.picked)
+		assert(MatchRules.mode(vote:tick(15)) and queue:peek())
+	end)
+	test("vote: 15 seconds, one changeable vote a person, told once", function()
+		local vote = new()
+		vote:vote("a", "CHOOSE");vote:vote("a", "nothing");assert(vote:snapshot(0).cards[4].votes == 0)
+		vote:vote("a", modes(vote)[1]);vote:vote("a", "INK")
+		assert(vote:snapshot(5).cards[1].votes == 0 and vote:snapshot(5).cards[3].votes == 1 and vote:snapshot(5).seconds == 10)
+		assert(vote:tick(14.9) == nil and vote:tick(15) == "INK" and vote:tick(16) == nil)
+		assert(vote:snapshot(16).chosen == "INK" and not vote:snapshot(16).open)
+	end)
+	test("vote: a leaver's vote goes", function()
+		local vote = new()
+		local first = modes(vote)[1]
+		vote:vote("a", first);vote:vote("b", first);vote:vote("c", "INK");vote:leave("a");vote:leave("b");vote:leave("nobody")
+		assert(vote:tick(15) == "INK")
+	end)
+	test("vote: a draw goes by chance to one of the tied", function()
+		local seen = {}
+		for seed = 1, 40 do
+			local vote = new({ random = Random.new(seed) })
+			local first = modes(vote)[1]
+			vote:vote("a", first);vote:vote("b", "INK")
+			local chosen = vote:tick(15)
+			assert(chosen == first or chosen == "INK")
+			seen[chosen == "INK"] = true
+		end
+		assert(seen[true] and seen[false])
+	end)
+	test("vote: nobody voted gives the day's mode, or a normal card if that was just played", function()
+		assert(new():tick(15) == "INK")
+		local vote = new({ last = "INK" })
+		local cards = modes(vote)
+		local chosen = vote:tick(15)
+		assert(chosen == cards[1] or chosen == cards[2])
+	end)
+	test("vote: alone in the room Launch starts at once with what was tapped", function()
+		local vote = new()
+		local first = modes(vote)[1]
+		vote:vote("a", first)
+		assert(vote:launch("a", 2) == nil and vote:launch("a", 1) == first)
+		assert(vote:launch("a", 1) == nil and vote:tick(15) == nil)
+		assert(new():launch("a", 1) == "INK")
+	end)
+	test("picks: first come first served, one a match, over the breaks", function()
+		local queue = Vote.Queue.new()
+		assert(queue:add("a", "Mia", "GOLD", 0) == 1 and queue:add("b", "Ben", "GRAB", 1) == 2 and #queue:list() == 2)
+		local vote = new({ waiting = queue })
+		local shot = vote:snapshot(0)
+		assert(not shot.open and #shot.cards == 0 and shot.picked.mode == "GOLD" and shot.picked.name == "Mia")
+		vote:vote("c", "INK")
+		assert(vote:tick(14) == nil and vote:tick(15) == "GOLD" and vote.picked.id == "a")
+		assert(vote:snapshot(15).picked.name == "Mia" and new({ waiting = queue }):tick(15) == "GRAB" and not queue:peek())
+	end)
+	test("picks: one bought during the vote ends it at once; one too late waits", function()
+		local vote, queue = new()
+		vote:vote("a", "INK")
+		queue:add("b", "Ben", "LAST", 3)
+		assert(vote:tick(3) == "LAST" and not queue:peek())
+		assert(queue:add("a", "Mia", "GOLD", 4) == 1)
+		assert(vote:tick(5) == nil and vote:snapshot(5).picked.name == "Ben" and queue:peek().mode == "GOLD")
+	end)
+	test("picks: a leaver keeps what wasn't played, and the cards come back", function()
+		local queue = Vote.Queue.new()
+		queue:add("a", "Mia", "GOLD", 0);queue:add("b", "Ben", "GRAB", 1);queue:add("a", "Mia", "LAST", 2)
+		local theirs = queue:leave("a")
+		assert(#theirs == 2 and theirs[1].mode == "GOLD" and theirs[2].mode == "LAST" and queue:peek().id == "b")
+		assert(#queue:leave("nobody") == 0)
+		local vote = new({ waiting = queue })
+		queue:leave("b")
+		assert(vote:snapshot(1).open and #vote:snapshot(1).cards == 4 and vote:tick(14) == nil and vote:tick(15) == "INK")
+	end)
+	return output
+end
+return Spec

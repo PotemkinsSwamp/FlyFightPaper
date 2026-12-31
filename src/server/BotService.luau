@@ -292,7 +292,8 @@ function Service:redeal(p)
  local tier=Rating.botTier(room,math.random(),beginners)
  if tier~=p.tier then
   p.tier=tier;p.loadout,p.loadoutName=Service.deal(tier,math.random(1,1000))
-  p.level,p.prestige=Ranks.botLevel(tier,tonumber(p.id:match("%d+$")) or #p.id) -- its badge matches its new skill
+  local seed=tonumber(p.id:match("%d+$")) or #p.id
+  p.level,p.prestige=Ranks.botLevel(tier,seed);p.rank=Ranks.botRank(tier,seed) -- its badge matches its new skill
  end
  task.defer(function() self:showMix() end)
 end
@@ -495,6 +496,21 @@ local function nearZone(position,zone,leash)
 end
 -- Spread out: each bot already chasing a plane makes it a worse pick, so bots don't all swarm one pilot. Damaged planes
 -- are better picks (a fold to take), more so for better bots (steal_bonus) and opportunists.
+-- What the day's mode wants of a bot (DayModes:bot): true if that decides where it flies now.
+function Service:dayGoal(p,b,now,position)
+ local wish=self.day and not p.area and not b.film and self.day:bot(p,position)
+ if not wish then return false end
+ if wish.from then
+  if not (b.run and now<b.run.untilAt) then b.run={by=wish.from,threat=wish.from.body.Position,untilAt=now+4} end
+  return false
+ elseif wish.target and self:sees(p,wish.target) then
+  if b.target~=wish.target then b.target=wish.target;b.pursueUntil=now+8 end
+  b.lastSeen=now;b.lastKnown=wish.target.body.Position;b.lastVelocity=wish.target.body.AssemblyLinearVelocity
+  return false
+ end
+ b.target=nil;b.mode="objective";b.goal=wish.spot or wish.target.body.Position
+ return true
+end
 function Service:chooseTarget(p,b,now,zone)
  local chasers={}
  for id,other in pairs(self.brains) do if id~=p.id and other.target then chasers[other.target]=(chasers[other.target] or 0)+1 end end
@@ -730,7 +746,9 @@ function Service:decide(p,b,now)
   b.mode="celebrate";b.goal=position+forward*200
  elseif b.extendUntil and now<b.extendUntil then
   b.mode="extend";b.goal=position+forward*200+Vector3.new(0,25,0)
+ elseif self:dayGoal(p,b,now,position,seen) then -- (the day's mode sends it somewhere)
  else
+  if self.day and self.day.mode and b.target and not seen then seen=self:sees(p,b.target) end -- (one the mode just gave it)
   -- Keep chasing a hurt target a little longer; otherwise re-pick when the pursuit time runs out.
   if seen and now>(b.pursueUntil or 0) and b.target.model:GetAttribute("Health")<b.target.stats.health*.65 then b.pursueUntil=now+4 end
   if (not seen or now>(b.pursueUntil or 0)) and not b.avenge then -- (fighting back: it turns to where the shots came from)

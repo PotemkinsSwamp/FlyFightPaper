@@ -48,7 +48,7 @@ Who is best: the most points ([decision](../decisions/2026-12-31-board-rank-and-
 - A bot counts as its own strength: rookie 0, regular 200, veteran 400, ace 600. Bots alone carry nobody past 799: the two top ranks need real people.
 - Beginner matches give no points; the last of them gives the first rank by takedowns a match: 4 Folded, 10 Dart, more than 20 Glider.
 - A new season (`season` one higher, then publish): everybody back to 0, and a new board store.
-- **Not built yet:** the badge by points on the other screens (they still go by level), and what a duel or match gave on its end card.
+- The badge goes by the best rank of the season on every screen ([ranks](ranks.md)). **Not built yet:** what a duel or match gave on its end card.
 
 ## Code
 | File | What it does |
@@ -56,6 +56,8 @@ Who is best: the most points ([decision](../decisions/2026-12-31-board-rank-and-
 | `src/shared/DuelRules.luau` | Rounds, points, the bot's skill; pure, tested in `tests/unit/DuelRules.spec.luau` |
 | `src/client/DuelScreens.luau` | The score and clock between rounds, how a round went, the end card, the strip's words |
 | `src/client/DuelSight.luau` | The glow's rings, and watching your partner once you are down |
+| `src/shared/PilotForm.luau` | How well somebody flew in their last ten matches, as a bot's level; not hooked in yet. `tests/unit/PilotForm.spec.luau` |
+| `src/shared/CounterPlane.luau` | The plane a duel bot takes after a round it lost; not hooked in yet. `tests/unit/CounterPlane.spec.luau` |
 | `src/shared/RankPoints.luau` | Rank Points: what a match or duel gives, the rank they make, the season. `tests/unit/RankPoints.spec.luau` |
 | `src/client/DuelMenu.luau` | The windows over the main menu (choose, invite, look, found, the bot) and a friend's question |
 | `src/server/DuelLobby.luau` | Friends together, looking for somebody in this server, the yes of both, the bot |

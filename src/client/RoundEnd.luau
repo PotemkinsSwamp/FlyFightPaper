@@ -150,7 +150,7 @@ function RoundEnd.start()
 			tap.Position, tap.Size, tap.Parent = UDim2.fromOffset(COLS[1], y), UDim2.fromOffset(COLS[3] - COLS[1], ROW_PITCH), page
 			tap.Activated:Connect(function()
 				local p = row.pilot
-				if p then PilotCard.show({ id = p.actorId, name = p.displayName, level = p.level, prestige = p.prestige, kills = p.kills, assists = p.assists }) end
+				if p then PilotCard.show({ id = p.actorId, name = p.displayName, level = p.level, rank = p.rank, prestige = p.prestige, kills = p.kills, assists = p.assists }) end
 			end)
 			row.ring = ring(page, "GradeRing" .. i, COLS[7] + 5, y + 7, COLS[8] - COLS[7] - 10, ROW_PITCH - 14)
 			row.grade = style(at(7, "Grade", 38, 44), nil, RED_PEN)
@@ -356,7 +356,7 @@ function RoundEnd.start()
 			row.place.Text = place and placeWord(place) or ""
 			row.name.Text = p and p.displayName or ""
 			row.badge.Visible = p ~= nil and p.level ~= nil
-			if row.badge.Visible then Ranks.set(row.badge, p.level, p.prestige) end
+			if row.badge.Visible then Ranks.set(row.badge, p.rank, p.prestige) end
 			for key, label in row.numbers do label.Text = p and tostring(math.floor(p[key] or 0)) or "" end
 			row.grade.Text = p and gradeOf and gradeOf(p) or ""
 			row.ring.Visible = row.grade.Text == "A+"
@@ -468,7 +468,7 @@ function RoundEnd.start()
 			else
 				note(it, list[1] and "Top of the class: " .. (list[1] == state.mine and "you" or list[1].displayName) .. "!" or "", false)
 				if list[1] and list[1] ~= state.mine and list[1].level then -- the top pupil's rank badge before the name
-					NameLine.draw(it.note, NameLine.parts("Top of the class: \1!", { ["\1"] = { list[1].displayName, list[1].level, list[1].prestige } }), it.note.Size.X.Offset)
+					NameLine.draw(it.note, NameLine.parts("Top of the class: \1!", { ["\1"] = { list[1].displayName, list[1].rank or 1, list[1].prestige } }), it.note.Size.X.Offset)
 				end
 				fillRows(it, list, function(p) return p.place end, gradeOf)
 			end
@@ -587,7 +587,7 @@ function RoundEnd.start()
 		if result.winningTeam then return result.winningTeam == "team:1" and "Red team wins!" or "Blue team wins!" end
 		local first = MatchRules.winners(result)[1]
 		if first and first.displayName ~= player.DisplayName and first.level then -- the winner's rank badge before the name
-			return first.displayName .. " wins the round!", NameLine.parts("\1 wins the round!", { ["\1"] = { first.displayName, first.level, first.prestige } })
+			return first.displayName .. " wins the round!", NameLine.parts("\1 wins the round!", { ["\1"] = { first.displayName, first.rank or 1, first.prestige } })
 		end
 		return first and (first.displayName == player.DisplayName and "You win the round!" or first.displayName .. " wins the round!") or "Round over"
 	end

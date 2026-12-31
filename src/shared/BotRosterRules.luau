@@ -1,6 +1,7 @@
 -- Pure server-side roster planning. Inputs are trusted server summaries only.
 -- Callers own persistence, actor creation/removal, routing, and monotonic bot identity allocation.
 local Rating = require(game:GetService("ReplicatedStorage"):WaitForChild("FlyFightPaper").Shared.PilotRating)
+local Match = require(game:GetService("ReplicatedStorage"):WaitForChild("FlyFightPaper").Shared.MatchRules)
 local Rules = {}
 
 Rules.MAX_ACTORS = 12
@@ -44,11 +45,11 @@ local function hash(seed, value)
 end
 
 local function teamMode(mode)
-	return mode == "TDM" or mode == "CONTROL"
+	return Match.teams(mode)
 end
 
 local function validMode(mode)
-	return mode == "FFA" or teamMode(mode)
+	return Match.mode(mode)
 end
 
 local function validProfile(profile)

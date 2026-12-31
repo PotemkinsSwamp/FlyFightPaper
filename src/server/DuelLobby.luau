@@ -32,7 +32,7 @@ function Lobby:free(player)
 end
 
 local function person(player)
-	return { id = player.UserId, name = player.DisplayName, level = player:GetAttribute("Level") or 1, prestige = player:GetAttribute("Prestige") or 0 }
+	return { id = player.UserId, name = player.DisplayName, level = player:GetAttribute("Level") or 1, prestige = player:GetAttribute("Prestige") or 0, rank = player:GetAttribute("Rank") or 1 }
 end
 function Lobby:send(player)
 	local party, ask, view = self.of[player], self.asks[player], nil

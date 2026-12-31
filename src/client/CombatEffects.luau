@@ -209,7 +209,7 @@ function Effects.start(getPlane)
   elseif event.kind=="wanted" then
    local mine=event.id==myId
    local raw=mine and "You are MOST WANTED!" or "\1 is MOST WANTED!"
-   addSlip({text=raw:gsub("\1",event.name),parts=NameLine.parts(raw,{["\1"]={event.name,event.level,event.prestige}}),paper=FEED_PAPER.death})
+   addSlip({text=raw:gsub("\1",event.name),parts=NameLine.parts(raw,{["\1"]={event.name,event.level and (event.rank or 1),event.prestige}}),paper=FEED_PAPER.death})
   elseif event.kind=="bountyNo" or event.kind=="duelNo" then
    addSlip({text=event.text,paper=FEED_PAPER.death})
   elseif event.kind=="death" or event.kind=="prop" then
@@ -230,7 +230,7 @@ function Effects.start(getPlane)
    -- The wanted pilot went down (Alan 2026-12-16): the feed says that instead of how.
    local raw=event.bounty and killer and event.victimId~=myId and (killer=="you" and "You" or killer).." claimed the "..PaperUI.commas(event.bounty).." Paper bounty on "..victim
     or event.wanted and killer and event.victimId~=myId and (killer=="you" and "You" or killer).." took down the MOST WANTED "..victim or Lines.death(event.how or {kind=event.cause=="weapon" and "weapon" or "crash"},victim,killer)
-   local parts=NameLine.parts(raw,{["\1"]={event.victim,event.victimLevel,event.victimPrestige},["\2"]={event.killer,event.killerLevel,event.killerPrestige}})
+   local parts=NameLine.parts(raw,{["\1"]={event.victim,event.victimRank,event.victimPrestige},["\2"]={event.killer,event.killerRank,event.killerPrestige}})
    -- A slip about you wears a colour (Alan 2026-12-13): red when you are folded, gold when you fold, blue for your assist.
    local paper=event.victimId==myId and FEED_PAPER.death or event.killerId==myId and FEED_PAPER.fold or table.find(event.assists or {},myId) and FEED_PAPER.assist
    addSlip({text=raw:gsub("\1",event.victim or ""):gsub("\2",event.killer or ""),parts=parts,paper=paper})

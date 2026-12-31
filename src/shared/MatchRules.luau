@@ -1,12 +1,26 @@
 -- Pure match decisions. No account, wallet, actor mutation or engine queries.
 local Rules = {}
 Rules.MODES = table.freeze({ "FFA", "TDM", "CONTROL" })
+-- The day's modes of the 0.5 update (server/DayModes flies them, each with its own shared/*Rules). teams: red against blue. pays: "points" = the
+-- mode's own points are the match's points and Paper; "usual" = Paper as in every match, the mode's points only decide the places.
+-- seconds: no match of it lasts longer; full: flying time that counts as a whole match.
+Rules.SPECIAL = table.freeze({
+    GRAB = { teams = true, pays = "points", seconds = 365, full = 180 },
+    INK = { pays = "points", seconds = 375, full = 180 },
+    HOMEWORK = { teams = true, pays = "points", seconds = 485, full = 180 },
+    GOLD = { pays = "usual", seconds = 1500, full = 180 },
+    LAST = { pays = "usual", seconds = 900, full = 60 },
+    BLIMP = { pays = "points", seconds = 365, full = 180 },
+})
 Rules.ACTIVITY_WINDOW_SECONDS = 10
 function Rules.finite(n)
     return type(n) == "number" and n == n and math.abs(n) < math.huge
 end
 function Rules.mode(mode)
-    return mode == "FFA" or mode == "TDM" or mode == "CONTROL"
+    return mode == "FFA" or mode == "TDM" or mode == "CONTROL" or Rules.SPECIAL[mode] ~= nil
+end
+function Rules.teams(mode)
+    return mode == "TDM" or mode == "CONTROL" or Rules.SPECIAL[mode] ~= nil and Rules.SPECIAL[mode].teams == true
 end
 function Rules.seedOrder(seed, key)
     local n = 2166136261
@@ -74,6 +88,7 @@ function Rules.podium(records, seed)
     local ordered = {}
     for _, p in pairs(records) do table.insert(ordered, p) end
     table.sort(ordered, function(a, b)
+        if a.standing ~= b.standing then return (a.standing or math.huge) < (b.standing or math.huge) end -- (a day's mode has its own order)
         for _, field in ipairs({ "contribution", "kills", "assists" }) do
             if a[field] ~= b[field] then return a[field] > b[field] end
         end
