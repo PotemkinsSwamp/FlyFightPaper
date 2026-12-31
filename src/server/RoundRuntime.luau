@@ -50,8 +50,9 @@ function Runtime.new(flight,combat,bots,profiles,commerce)
    if player then pcall(Telemetry.event,player,kind,1,"Mode - "..self.engine.round.mode,detail) end
   end})
  self.bots.match=self.engine
+ self.duels=require(script.Parent.DuelService).new(self)
  self.closed,self.ready={},{}
- flight.onBreak=function(p) return self:breakReady(p) end
+ flight.onBreak=function(p) if p.duel then self.duels:ready(p);return true end;return self:breakReady(p) end
  if Run:IsStudio() then
   local status=Instance.new("BindableFunction");status.Name="MatchStatus";status.Parent=game.ServerStorage
   status.OnInvoke=function()return self.engine:snapshot(),self.engine.round and self.engine.round.lifeBounds,self.rejections,{records=flight.records,lastRound=self.lastRound,elapsed=self.engine.round and self.engine.now-self.engine.round.startedAt,fired=combat.totalFired,hits=combat.totalHits,liveShots=combat.shotCount,peakShots=combat.peakShots,refusedShots=combat.refusedShots,flightMs=flight.lastWorkMs,combatMs=combat.lastWorkMs,botMs=bots.lastWorkMs} end
@@ -104,6 +105,9 @@ function Runtime.new(flight,combat,bots,profiles,commerce)
    player:SetAttribute("MenuTokens",tokens);player:SetAttribute("LastMenuAction",now)
   end
   if action=="join" then self:join(player)
+  elseif action=="duelAnswer" then self.duels:answer(player,value==true)
+  elseif action=="devDuel" and testing and player:GetAttribute("Dev")==true then -- the Dev menu's "Duel a bot"
+   if type(value)=="table" then self.duels:start(value.sides or {{player},{"bot"}},value) else self.duels:start({{player},{"bot"}}) end
   elseif action=="bounty" then
    local ok,why=self:setPlayerBounty(player,value)
    if not ok then Root.CombatEvents:FireClient(player,{{kind="bountyNo",text=why}}) end
@@ -410,6 +414,7 @@ function Runtime:note(what,...)
  return ok and answer
 end
 function Runtime:combatDamage(attacker,victim,amount,at,weapon,soak,locked)
+ if victim.duel then self.duels:hit(attacker,victim);return end
  if attacker~=victim and victim.identity then self:flightEarn(attacker,"hit",amount) end
  if attacker.identity and victim.identity and self.engine.phase=="ACTIVE" then self:note("hit",attacker,victim,amount,weapon,soak,locked,workspace:GetServerTimeNow()) end
  self:combatEvent("weaponDamage",victim,{attacker=attacker.identity,amount=amount,
@@ -424,6 +429,7 @@ function Runtime:combatDamage(attacker,victim,amount,at,weapon,soak,locked)
 end
 local NO_DEATH={fresh="fresh",vacancy="vacancy",round_end="round_end"}
 function Runtime:combatDeath(victim,cause,killer,assists,history,damage,total,finisher,far,facts)
+ if victim.duel then self.duels:down(victim);return end
  local identities={}
  local function identity(id)
   for i=#history,1,-1 do if history[i].attacker==id and history[i].identity then return history[i].identity end end
@@ -556,7 +562,7 @@ function Runtime:liveMissions(player,missions)
 end
 function Runtime:bind(p)
  -- A practice flight is never in the match: it can't hold the zone, score, earn or qualify (2026-10-17 audit).
- if p.practice or p.foeOf then return end -- nor are a lesson's targets and Pals
+ if p.practice or p.foeOf or p.duel then return end -- nor a duel, nor are a lesson's targets and Pals
  -- tick first: a round whose time just ran out must not take a new life (lifeStarted ticks and would refuse it)
  if self.engine:tick()~="ACTIVE" then return end
  local prior=self.profiles:view(p.player)
@@ -963,7 +969,7 @@ end
 -- (whoever is having a lesson beside the match hears nothing of it)
 function Runtime:tellRoom(remote,what)
  if not next(self.maps or {}) then remote:FireAllClients(what);return end
- for _,player in Players:GetPlayers() do if not player:GetAttribute("OwnLesson") then remote:FireClient(player,what) end end
+ for _,player in Players:GetPlayers() do if not player:GetAttribute("OwnLesson") and not player:GetAttribute("Duel") then remote:FireClient(player,what) end end
 end
 function Runtime:tellAll(event) self:tellRoom(Root.CombatEvents,{event}) end
 function Runtime:stepCrowd()
@@ -1837,6 +1843,7 @@ function Runtime:practice(player,lesson)
  player:SetAttribute("InMatch",true)
 end
 function Runtime:join(player)
+ if self.duels and self.duels.of[player] then return end
  if not player:GetAttribute("ClassroomLoaded") then player:SetAttribute("MenuMessage","The classroom is still loading.");return end
  if not self.profiles:view(player) then return end
  self:firstMinutes(player,3)
@@ -1862,6 +1869,7 @@ function Runtime:queueJoin(player)
  player:SetAttribute("JoinQueued",true);player:SetAttribute("MenuMessage","Waiting for a safe desk vacancy. You'll join automatically.")
 end
 function Runtime:withdraw(player)
+ if self.duels and self.duels.of[player] and self.flight.pilots[player] and self.flight.pilots[player].duel then self.duels:leave(player);return end
  local p=self.flight.pilots[player]
  if p then if p.practice then self.flight:remove(p,"withdrawal") else self.flight:away(p) end end
  self.joined[player]=nil;player:SetAttribute("InMatch",false)

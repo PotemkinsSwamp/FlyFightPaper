@@ -198,6 +198,10 @@ function Service:rosterActors()
  end
  return actors
 end
+function Service:deskHome(seat)
+ local desk=self.desks[seat]
+ return CFrame.new(desk.Position+Vector3.new(0,desk.Size.Y/2+2.8,0))*CFrame.Angles(0,desk.Name:find("North") and math.pi or 0,0)
+end
 function Service:add(player,options)
  options=options or {}
  local key=player or options.id;local id=player and tostring(player.UserId) or options.id
@@ -214,9 +218,9 @@ function Service:add(player,options)
  if not seat then return nil end
  self.seats[seat]=true
  local desk=self.desks[seat]
- local home=CFrame.new(desk.Position+Vector3.new(0,desk.Size.Y/2+2.8,0))*CFrame.Angles(0,desk.Name:find("North") and math.pi or 0,0)
+ local home=self:deskHome(seat)
  local p={key=key,id=id,player=player,kind=player and "human" or "bot",name=player and player.DisplayName or options.name,
-  seat=seat,home=home,area=options.area,loadout=options.loadout or self.catalog:starterLoadout(),loadoutName=options.loadoutName or "pellet",tier=options.tier or "regular",practice=options.practice,life=0,foeOf=options.foeOf}
+  seat=seat,home=home,area=options.area,loadout=options.loadout or self.catalog:starterLoadout(),loadoutName=options.loadoutName or "pellet",tier=options.tier or "regular",practice=options.practice,life=0,foeOf=options.foeOf,duel=options.duel}
  -- Bots wear skins by difficulty (Alan 2026-11-13), picked once and kept all match; drawn on players' screens only.
  if player then p.skin,p.trail,p.lookKey=options.skin~="" and options.skin or nil,options.trail~="" and options.trail or nil,options.lookKey
   local dev=Run:IsStudio() and typeof(player)=="Instance" and player:GetAttribute("DevSkin") -- the Studio "Dev: skin" button (HangarService "devSkin"; test players are tables)
@@ -584,7 +588,7 @@ function Service:destroy(p,how,cause)
  p.body.Anchored=true;p.body.CanCollide=false;p.body.CanQuery=false;p.respawnAt=workspace:GetServerTimeNow()+Gameplay.combat.respawn_seconds
  p.refoldAt=nil
  -- A player's own plane in a match may be sent straight back up (Service:again); LaunchFrom shows them the buttons.
- local own=p.player and not p.practice and not p.drill and not p.gentle and not (how and (how.kind=="fresh" or how.kind=="left"))
+ local own=p.player and not p.duel and not p.practice and not p.drill and not p.gentle and not (how and (how.kind=="fresh" or how.kind=="left"))
  p.asked,p.quick=nil,nil;p.againFrom=own and workspace:GetServerTimeNow()+Gameplay.combat.quick_launch_after_seconds or nil
  p.model:SetAttribute("LaunchFrom",p.againFrom)
  if p.padKey then self.padReservations[p.padKey]=nil;p.padKey=nil end
@@ -642,6 +646,7 @@ function Service:spitCredit(p,now)
  return p.spitBy and CombatRules.spitballCredit(p.spitBy,self:spitballs(p,now)) or nil
 end
 function Service:land(p,home,padKey)
+ if p.duel then return false end -- (nobody mends in the middle of a round)
  self:clearSpit(p) -- the desk clears them
  padKey=padKey or "desk:"..p.seat
  home=home or p.home
@@ -939,6 +944,7 @@ function Service:step(dt)
   if state=="DESK" and p.player and not p.serviceBusy and self.onService and p.model:GetAttribute("Health")<p.stats.health-.5 then self.onService(p,"repair") end
   if state=="DESTROYED" and p.drill then
    if now>=p.respawnAt then self:remove(p,"vacancy") end -- a folded practice target is gone for good
+  elseif state=="DESTROYED" and p.duel then -- out until the next round (DuelService:home)
   elseif state=="DESTROYED" and now>=p.respawnAt and p.quick and not self.holding then self:again(p) -- (the winners' moment: to the desk)
   elseif state=="DESTROYED" and now>=p.respawnAt then
    p.quick=nil

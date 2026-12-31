@@ -230,7 +230,7 @@ function Service:enemy(a,b)
  -- Except the tutorial's one enemy and the pilot it was made for.
  if a~=b and (a.foeOf==b.id or b.foeOf==a.id) then return true end
  if a.foeOf or b.foeOf then return false end
- return a~=b and not a.practice and not b.practice and (not a.team or not b.team or a.team~=b.team)
+ return a~=b and a.area==b.area and not a.practice and not b.practice and (not a.team or not b.team or a.team~=b.team)
 end
 -- `range`: a bot's distance to its lead point, where its guns meet (a player's comes with its aim, in aimData).
 function Service:trigger(p,which,down,aim,range)

@@ -1,0 +1,130 @@
+-- A duel's rounds (docs/systems/duels.md; Alan 2026-12-29 and 30): first to `wins` rounds, one plane or two a side. A round is over when
+-- one side is all down; nobody comes back within it. Pure: the server's DuelService flies it, the clock comes in from outside.
+-- Phases: REST (at the desk: change plane, Ready) -> FIGHT -> SHOWN (a moment to see how it ended) -> REST ... -> OVER.
+local Config = require(script.Parent.Parent.Generated.Gameplay).duel
+
+local Rules = {}
+Rules.__index = Rules
+
+-- sides: { {id, ...}, {id, ...} }
+function Rules.new(sides, now)
+	local self = setmetatable({ sides = sides, side = {}, wins = { 0, 0 }, round = 0, out = {}, ready = {}, startedAt = now }, Rules)
+	for i, ids in sides do
+		for _, id in ids do self.side[id] = i end
+	end
+	self:_rest(now)
+	return self
+end
+
+function Rules:_rest(now)
+	self.phase, self.untilAt, self.ready, self.out, self.won = "REST", now + Config.rest_seconds, {}, {}, nil
+end
+
+function Rules:setReady(id)
+	if self.phase == "REST" and self.side[id] then self.ready[id] = true end
+end
+
+-- `id`'s plane went down, by a shot, a ram or a wall. Judged in `tick`, so a ram that takes both down in one step counts for nobody.
+function Rules:down(id)
+	if self.phase == "FIGHT" and self.side[id] then self.out[id] = true end
+end
+
+function Rules:hit(now) self.hitAt = now end
+
+-- Somebody left for good: with nobody left on their side the duel goes to the other one.
+function Rules:leave(id, now)
+	local side = self.side[id]
+	if not side or self.phase == "OVER" then return end
+	self.side[id] = nil
+	table.remove(self.sides[side], table.find(self.sides[side], id))
+	if #self.sides[side] == 0 then self:_over(3 - side, now, true) end
+end
+
+function Rules:_over(side, now, left)
+	self.phase, self.winner, self.endedAt, self.left, self.untilAt = "OVER", side, now, left, nil
+end
+
+function Rules:_beaten(side)
+	for _, id in self.sides[side] do
+		if not self.out[id] then return false end
+	end
+	return true
+end
+
+-- isPerson(id): bots are always ready. health(id): 0 to 1. Returns "fight", "shown", "rest" or "over" in the step it begins, else nil.
+function Rules:tick(now, isPerson, health)
+	if self.phase == "REST" then
+		local waiting = false
+		for id in self.side do waiting = waiting or isPerson(id) and not self.ready[id] end
+		if waiting and now < self.untilAt then return nil end
+		self.phase, self.round, self.untilAt, self.hitAt = "FIGHT", self.round + 1, now + Config.round_seconds, now
+		return "fight"
+	elseif self.phase == "FIGHT" then
+		local one, two = self:_beaten(1), self:_beaten(2)
+		if not (one or two) then
+			if now < self.untilAt then return nil end
+			local left = { 0, 0 } -- time is up: the side with more health left
+			for id, side in self.side do left[side] += self.out[id] and 0 or health(id) end
+			one, two = left[1] <= left[2], left[2] <= left[1]
+		end
+		self.won = one ~= two and (one and 2 or 1) or nil -- (nil: a draw, the round counts for nobody)
+		if self.won then self.wins[self.won] += 1 end
+		self.phase, self.untilAt = "SHOWN", now + Config.shown_seconds
+		return "shown"
+	elseif self.phase == "SHOWN" and now >= self.untilAt then
+		for side, wins in self.wins do
+			if wins >= Config.wins then self:_over(side, now);return "over" end
+		end
+		self:_rest(now)
+		return "rest"
+	end
+	return nil
+end
+
+-- Which end a side starts from: they change every round.
+function Rules:endOf(side)
+	local coming = self.phase == "REST" and self.round + 1 or self.round
+	return coming % 2 == 1 and side or 3 - side
+end
+
+-- Nobody hit for a while: everybody sees where the others are for a moment, again and again until somebody is hit.
+function Rules:pulse(now)
+	if self.phase ~= "FIGHT" then return false end
+	local quiet = now - self.hitAt - Config.pulse_after_seconds
+	return quiet >= 0 and quiet % Config.pulse_every_seconds < Config.pulse_seconds
+end
+
+-- Paper for one player, by the time the duel took (nothing for whoever left).
+function Rules:pay(side)
+	local minutes = ((self.endedAt or self.startedAt) - self.startedAt) / 60
+	return math.floor(minutes * (side == self.winner and Config.paper_winner or Config.paper_loser) + .5)
+end
+
+-- A bot's flying between two of the four skills: level 1 (rookie) to 4 (ace), 2.5 halfway from regular to veteran. Numbers slide; a yes or
+-- no and the lists of moves come from the nearer one.
+local TIERS = { "rookie", "regular", "experienced", "ace" }
+local function between(a, b, share)
+	if type(a) == "number" then return a + (b - a) * share end
+	if type(a) == "table" and type(a[1]) == "number" then return { between(a[1], b[1], share), between(a[2], b[2], share) } end
+	return share < .5 and a or b
+end
+function Rules.skill(profiles, level)
+	level = math.clamp(level, 1, #TIERS)
+	local low = math.min(math.floor(level), #TIERS - 1)
+	local a, b, mixed = profiles[TIERS[low]], profiles[TIERS[low + 1]], {}
+	for key, value in a do mixed[key] = between(value, b[key], level - low) end
+	return mixed, TIERS[math.floor(level + .5)]
+end
+
+-- The bot follows the player while they fly (Alan: "if not, I can see it being easy for them"), aiming to be a little behind. `lead`: how far
+-- the player is ahead, -1 to 1 (rounds and health together); `quiet`: seconds since the player last hit it. Called every adapt_seconds.
+function Rules.adapt(level, start, lead, quiet)
+	local change = (lead - Config.adapt_lead) * Config.adapt_step
+	if quiet > Config.adapt_quiet_seconds then change -= Config.adapt_quiet_step end
+	return math.clamp(level + math.clamp(change, -Config.adapt_step, Config.adapt_step), math.max(1, start - Config.adapt_reach), math.min(#TIERS, start + Config.adapt_reach))
+end
+function Rules:lead(side, mine, theirs)
+	return math.clamp((self.wins[side] - self.wins[3 - side]) / Config.wins * .5 + (mine - theirs) * .5, -1, 1)
+end
+
+return Rules

@@ -1,0 +1,34 @@
+# Duels
+
+One against one, or two against two, on a small map of their own beside the running match. Part of the
+[0.5 update](../plan/COME-BACK-TOMORROW-PLAN.md) (January 7, 2027); the plan with Alan's rules is
+[REAL-OPPONENTS-PLAN](../plan/REAL-OPPONENTS-PLAN.md), the screens are [BETA-05-SCREENS](../plan/BETA-05-SCREENS.md).
+
+## Where it stands
+2026-12-31: **built, in FFP Test's Studio window only; not published anywhere.** The rounds, the four maps, the bot, the Paper, rematch,
+leaving and going back work (Dev menu, Match, "Duel a bot (test)"). **Not built yet:** every window (score, Ready, the end card, the search), the way
+in from the menu, the Duel button in a match, two real players, the glow, the bot's change of plane, your last ten matches as its start.
+Measured with bots alone, five minutes on all four maps: 26 planes down, 24 by fire, 1 by touching another plane, 1 by the planets.
+
+## Rules
+- First to 3 rounds. A round is won when the other side is down, by fire or by a crash. Both down in the same moment: nobody's point.
+- Everybody starts each round at a desk with a whole plane, launched at the same moment; the sides change ends every round.
+- Nothing mends in a round: no landing, no healing in the air. 15 seconds between rounds, sooner when everybody is ready.
+- 12 seconds without a hit: the planes start to glow (told to the screens; not drawn yet). After 3 minutes the side with more health wins the round.
+- Leaving loses the duel. With a partner left, the partner flies on.
+- At the end each player has 15 seconds to choose: again, or back to the match. One no, or no answer, and everybody goes back.
+- Paper by the minute, more for the winner; the same two people pay each other three times a day at most. Its takedowns count for nothing in the match.
+- **The bot never gets more health, speed or damage.** It flies between two of the four [bot skills](bots.md), starts at its player's level and
+  goes a little up or down every few seconds with who is ahead.
+- Numbers: `duel` in `config/gameplay.json`.
+
+## How it works
+`DuelService` opens a [small map](../world/small-maps.md) (`FlightService:openArea`), takes the players out of the match and seats everybody. `DuelRules`
+says what happens when; the service launches, brings home, pays and closes the map. A plane in a duel carries `duel` and `area`: it can only hit planes of its own map,
+and the match's scoring never sees it. A small map gets its own list of clear points for the bots (`BotService:areaAir`).
+
+## Code
+| File | What it does |
+|---|---|
+| `src/shared/DuelRules.luau` | Rounds, points, the bot's skill; pure, tested in `tests/unit/DuelRules.spec.luau` |
+| `src/server/DuelService.luau` | The map, the planes, the bot, the Paper, what the screens are told (`DuelView`) |

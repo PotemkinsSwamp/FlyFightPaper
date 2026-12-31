@@ -87,6 +87,7 @@ otherwise.
 | [Desks and service](systems/desks-and-service.md) | Landing, refill, repair, refold, protection |
 | [Planes and hangar](systems/planes-and-hangar.md) | Plane parts, mounts, stats, saved builds, colours |
 | [Bots](systems/bots.md) | Computer pilots, skill levels, matchmaking, rookie graduation |
+| [Duels](systems/duels.md) | One against one or two against two on a small map beside the match, against a player or a bot |
 | [Modes and scoring](systems/modes-and-scoring.md) | Free-for-all, team deathmatch, Airspace Control, points |
 | [Escapes](systems/escapes.md) | Chalk-eraser cloud, ceiling ducts |
 | [Monorail](systems/monorail.md) | The new town's toy train: route, speed, it kills on contact |

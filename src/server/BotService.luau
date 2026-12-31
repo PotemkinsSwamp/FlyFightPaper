@@ -18,6 +18,7 @@ local Ranks=require(Root.Shared.Ranks)
 local View=require(Root.Shared.ChaseView)
 local InView=require(Root.Shared.InView)
 local Beginner=require(Root.Shared.BeginnerRules)
+local Duels=require(Root.Shared.DuelRules)
 local Service={};Service.__index=Service
 -- Combat Training's Pals (p.pal, set by RoundRuntime:lesson): they only fight while their player has been flying
 -- for 2 seconds (Alan: smooth after a crash), so a player back from a crash isn't jumped on takeoff.
@@ -286,7 +287,7 @@ function Service.deal(tier,k)
 end
 -- A bot coming back after a fold takes a fresh skill from the room as it is now, with that skill's builds.
 function Service:redeal(p)
- if p.foeOf or p.drill or p.pal or self.mixed[p.id] or (Run:IsStudio() and workspace:GetAttribute("DevBotTier")) then return end
+ if p.foeOf or p.drill or p.pal or p.duel or self.mixed[p.id] or (Run:IsStudio() and workspace:GetAttribute("DevBotTier")) then return end
  local room,beginners=self:room()
  local tier=Rating.botTier(room,math.random(),beginners)
  if tier~=p.tier then
@@ -351,11 +352,40 @@ function Service:fill()
  end
  self:showMix()
 end
+-- The air a bot flies in: the classroom's, or a duel's small map with its own ways, walls and fans.
+function Service:air(p)
+ if p.area and p.area.air then return p.area.air end
+ local flight=self.flight
+ self.classroom=self.classroom or {routes=self.routes,updrafts=flight.updrafts,boundsCF=flight.boundsCF,boundsSize=flight.boundsSize}
+ return self.classroom
+end
+-- ponytail: a grid of points through the whole map, no holes and no low street ways; those when bots must fly there like in the town.
+local GRID,REACH={140,{70,140,215,300,390}},215
+function Service:areaAir(area)
+ local points,half={},area.boundsSize/2
+ for x=-half.X+130,half.X-130,GRID[1] do for z=-half.Z+130,half.Z-130,GRID[1] do for _,y in GRID[2] do
+  table.insert(points,area.boundsCF:PointToWorldSpace(Vector3.new(x,y-half.Y,z)))
+ end end end
+ local clock=os.clock()
+ local routes=Routes.new({room=self.flight.towns,cast=self.flight.cast,points=points,reach=REACH,breathe=function() if os.clock()-clock>.003 then task.wait();clock=os.clock() end end})
+ local up={};for _,fan in area.fans do if fan.upward then table.insert(up,fan) end end
+ return {routes=routes,updrafts=up,boundsCF=area.boundsCF,boundsSize=area.boundsSize,small=true}
+end
+-- A duel's bot flies between two of the four skills (DuelRules.skill), changed as the duel goes on.
+function Service:setSkill(p,level)
+ p.duelLevel=level
+ local b=self.brains[p.id];if not b then return end
+ local profile,tier=Duels.skill(Config.bots.profiles,level)
+ b.profile,b.tier=profile,tier
+ local function middle(pair) return (pair[1]+pair[2])/2 end
+ b.reaction,b.error,b.lag=middle(profile.reaction_seconds),math.rad(middle(profile.aim_error_deg)),middle(profile.hand_delay_seconds)
+ p.steady=profile.trick_reliability*.5
+end
 function Service:reset(p)
  local random=Random.new(1709+p.seat*37+self.serial*101)
  local k=self.mixed[p.id]
  local tier=p.tier
- local profile=Config.bots.profiles[tier]
+ local profile=p.duelLevel and Duels.skill(Config.bots.profiles,p.duelLevel) or Config.bots.profiles[tier]
  self.brains[p.id]={mode="launch",nextDecision=0,launchAt=workspace:GetServerTimeNow()+1+p.seat*.22,
   reaction=random:NextNumber(profile.reaction_seconds[1],profile.reaction_seconds[2]),error=math.rad(random:NextNumber(profile.aim_error_deg[1],profile.aim_error_deg[2])),
   seed=p.seat*2.37,random=random,route={},routeAt=0,avoidAt=0,lastCheck=workspace:GetServerTimeNow(),lastPosition=p.body.Position,
@@ -555,8 +585,9 @@ function Service:decide(p,b,now)
  if b.film then self:filmStep(p,b,now) end
  local lift=p.model:GetAttribute("Lift")
  local nearestFan,fanDistance=nil,math.huge
- for _,fan in ipairs(self.flight.updrafts) do local d=(fan.Position-position).Magnitude;if d<fanDistance then nearestFan,fanDistance=fan,d end end
- local reserveNeeded=math.max(p.stats.lift*b.profile.seek_lift_at_fraction,math.min(p.stats.lift*.7,fanDistance/p.stats.speed*1.4+15))
+ local air=self:air(p)
+ for _,fan in ipairs(air.updrafts) do local d=(fan.Position-position).Magnitude;if d<fanDistance then nearestFan,fanDistance=fan,d end end
+ local reserveNeeded=nearestFan and math.max(p.stats.lift*b.profile.seek_lift_at_fraction,math.min(p.stats.lift*.7,fanDistance/p.stats.speed*1.4+15)) or 0
  if now-b.lastCheck>2 then
   -- Truly stuck is slow too: a sharp plane can circle back to the same spot in 2 s at full speed.
   if (position-b.lastPosition).Magnitude<25 and p.body.AssemblyLinearVelocity.Magnitude<40 then b.recoverUntil=now+2;b.recoverGoal=position-forward*140+Vector3.new(0,65,0) end
@@ -623,7 +654,7 @@ function Service:decide(p,b,now)
     if fresh then b.diveRoll={by=attacker,at=now,fights=b.random:NextNumber()<b.profile.fight_back} end
     answer=Tactics.onShot(model:GetAttribute("Health")/p.stats.health,Config.bots.run_below_health,fresh and b.random:NextNumber()<b.profile.town_dive_chance,b.diveRoll.fights)
     if answer=="run" then
-     spot=self.routes:runSpot(position,forward,from.position)
+     spot=air.routes:runSpot(position,forward,from.position)
      if not spot then answer=b.diveRoll.fights and "fight" or "dodge" end
     end
    end
@@ -674,7 +705,7 @@ function Service:decide(p,b,now)
    b.goal=nearestFan.Position
    if p.fanInside[nearestFan.Name] then b.goal=nearestFan.Position+Vector3.new(nearestFan.Size.X/2+80,0,0) end
   end
- elseif p.model:GetAttribute("Health")<p.stats.health*b.style.repair_at_fraction then
+ elseif not p.duel and p.model:GetAttribute("Health")<p.stats.health*b.style.repair_at_fraction then
   -- Land like a pilot: line up out in the room first, then fly straight down the runway through the ring.
   local ring=Landing.approach(p.home,Config.service);local rel=ring:PointToObjectSpace(position)
   local lined=rel.Z< -80 and math.abs(rel.X)<30 and math.abs(rel.Y)<40
@@ -684,12 +715,12 @@ function Service:decide(p,b,now)
   -- first hole that comes up ahead (one a run), then back to the fight when the time is up.
   local run=b.run
   if run.by.body and run.by.model:GetAttribute("State")=="FLYING" and self:sees(p,run.by) then run.threat=run.by.body.Position end
-  local hole=not run.holed and self.routes:holeAhead(position,forward,400)
-  if hole and self.routes:clear(position,hole[1],18) then
+  local hole=not run.holed and air.routes:holeAhead(position,forward,400)
+  if hole and air.routes:clear(position,hole[1],18) then
    run.holed,run.spot=true,nil
    b.duct={points=hole,i=1,untilAt=now+8,hole=true};b.mode="hole";b.target=nil;b.goal=hole[1];b.move=nil
   else
-   if not run.spot or (position-run.spot).Magnitude<100 then run.spot=self.routes:runSpot(position,forward,run.threat) end
+   if not run.spot or (position-run.spot).Magnitude<100 then run.spot=air.routes:runSpot(position,forward,run.threat) end
    if not run.spot then b.run=nil end
    b.mode="run";b.target=nil;b.goal=run.spot or position+forward*200
   end
@@ -744,7 +775,7 @@ function Service:decide(p,b,now)
    self:trickStep(p,b,now,delta)
    -- The target takes a hole (plan step 3): one roll per hole and target (again after 10 s), hole_follow_chance to
    -- follow it through (a hole run, flown like a duct run); otherwise it goes round or over (routes skip that hole).
-   local hole=self.routes:holeAt(b.target.body.Position,45)
+   local hole=air.routes:holeAt(b.target.body.Position,45)
    if hole and not b.film and not (b.holeRoll and b.holeRoll.hole==hole and b.holeRoll.who==b.target and now-b.holeRoll.at<10) then
     b.holeRoll={hole=hole,who=b.target,at=now,follow=b.random:NextNumber()<b.profile.hole_follow_chance}
     if b.holeRoll.follow then
@@ -776,8 +807,8 @@ function Service:decide(p,b,now)
     if b.patrol and not lostLow and b.random:NextNumber()<.35 then self:startMove(b,now,"patrol",{"orbit"},b.random:NextNumber()<.5 and -1 or 1) end
     if lostLow then b.lostFor=b.lastSeen end
     -- Low over the town patrol_low_chance of the time, a little more or less by the bot's liking (plan steps 4 and 6).
-    b.patrol=lostLow and self.routes:pickNear(b.random,b.lastKnown,350)
-     or self.routes:pick(b.random,b.random:NextNumber()<Config.bots.patrol_low_chance+b.lowBias*.5)
+    b.patrol=lostLow and air.routes:pickNear(b.random,b.lastKnown,350)
+     or air.routes:pick(b.random,b.random:NextNumber()<Config.bots.patrol_low_chance+b.lowBias*.5)
    end
    b.goal=b.patrol
   end
@@ -799,7 +830,7 @@ function Service:decide(p,b,now)
   if scraped then b.deflectSeen=deflect end
   -- (Circling within 150 studs of the goal is arriving, not stuck.)
   if b.mode~="unstuck" and (scraped or now-b.progress.at>2 and away>150 and (b.mode=="patrol" or b.mode=="search" or b.mode=="fan" or b.mode=="run")) then
-   b.recoverUntil=now+1.5;b.recoverGoal=Vector3.new(position.X,math.min(position.Y+160,self.flight.boundsSize.Y-90),position.Z)+forward*60
+   b.recoverUntil=now+1.5;b.recoverGoal=Vector3.new(position.X,math.min(position.Y+160,air.boundsSize.Y-90),position.Z)+forward*60
    b.mode="unstuck";b.goal=b.recoverGoal;b.progress=nil;b.routeAt=-math.huge
   end
  end
@@ -809,10 +840,10 @@ function Service:decide(p,b,now)
  elseif now-b.routeAt>1 then
   b.routeAt=now
   local skip=(b.mode=="chase" or b.mode=="search") and b.holeRoll and not b.holeRoll.follow and now-b.holeRoll.at<10 and b.holeRoll.hole or nil
-  b.direct=self.routes:clear(position,b.goal,18) and not (skip and self.routes:passes(position,b.goal,skip,40))
+  b.direct=air.routes:clear(position,b.goal,18) and not (skip and air.routes:passes(position,b.goal,skip,40))
   local cost=b.legCost
-  if skip then local open=self.routes:without(skip);cost=function(from,to,c) c=open(from,to,c);return c and b.legCost(from,to,c) end end
-  if b.direct then b.route={b.goal} else b.route=self.routes:path(position,b.goal,p.body.CFrame.LookVector,cost) end
+  if skip then local open=air.routes:without(skip);cost=function(from,to,c) c=open(from,to,c);return c and b.legCost(from,to,c) end end
+  if b.direct then b.route={b.goal} else b.route=air.routes:path(position,b.goal,p.body.CFrame.LookVector,cost) end
  end
 end
 -- A player's plane it sees is on a course to hit this bot in `t` seconds: does it swerve? By both planes' health
@@ -827,6 +858,7 @@ function Service:dodges(p,b,other,t,now)
 end
 function Service:steer(p,b,dt,now)
  local position=p.body.Position
+ local air=self:air(p)
  -- Following a waypoint is control work, not a reaction-time decision. Fast planes can pass
  -- through a small waypoint between brain ticks and otherwise circle it until Lift runs out.
  -- Bots fly a little slower and turn a little wider than players of the same build, so a chasing player can catch up.
@@ -834,7 +866,7 @@ function Service:steer(p,b,dt,now)
  local turn=p.stats.turn*nimble
  local meets=b.target and Beginner.row(b.target);b.wander=meets and meets.aim_error
  local arrival=math.clamp(p.stats.speed/math.rad(turn)*1.25,45,100)
- while #b.route>1 and (position-b.route[1]).Magnitude<arrival and self.routes:clear(position,b.route[2],18) do table.remove(b.route,1) end
+ while #b.route>1 and (position-b.route[1]).Magnitude<arrival and air.routes:clear(position,b.route[2],18) do table.remove(b.route,1) end
  local goal=b.route[1] or b.goal
  local duct=(b.mode=="duct" or b.mode=="hole") and b.duct
  if duct then
@@ -873,7 +905,7 @@ function Service:steer(p,b,dt,now)
  if b.move and b.move.mode~=b.mode then b.move=nil end
  -- Pushed up near the floor: over the town only just above its lamps and trees, so bots can fly down its streets.
  local town=Config.world.town_routes
- local floor=math.abs(position.X)<town.half_size[1] and math.abs(position.Z)<town.half_size[2] and town.floor_studs or 75
+ local floor=air.small and town.floor_studs or math.abs(position.X)<town.half_size[1] and math.abs(position.Z)<town.half_size[2] and town.floor_studs or 75
  local flown=b.move and self:moveDirection(p,b,now,turn)
  if flown then goal=position+flown*300
  elseif (b.mode=="patrol" or b.mode=="search") and not p.pal then
@@ -883,8 +915,8 @@ function Service:steer(p,b,dt,now)
  end
  local delta=goal-position
  local direction=delta.Magnitude>.1 and delta.Unit or p.body.CFrame.LookVector
- local localPos=self.flight.boundsCF:PointToObjectSpace(position)
- local half=self.flight.boundsSize*.5
+ local localPos=air.boundsCF:PointToObjectSpace(position)
+ local half=air.boundsSize*.5
  if not duct and (math.abs(localPos.X)>half.X-155 or math.abs(localPos.Z)>half.Z-155) then
   local inside=Vector3.new(-localPos.X,0,-localPos.Z)
   if inside.Magnitude>.1 then direction=(direction+inside.Unit*2).Unit end
@@ -1103,6 +1135,7 @@ function Service:step(dt)
   if self.enabled==false and not p.area then continue end
   local state=p.model:GetAttribute("State")
   if state=="DESK" and p.pal then self:placePal(p)
+  elseif state=="DESK" and p.duel then -- (every plane of a duel starts at the same moment: DuelService)
   elseif state=="DESK" and now>=b.launchAt then
    if not p.serviceBusy then
     if p.model:GetAttribute("Health")<p.stats.health and self.flight.onService then self.flight.onService(p,"repair")

@@ -19,8 +19,9 @@ function Routes.new(flight)
 	local self=setmetatable({flight=flight,nodes={},edges={}},Routes)
 	local box=roomOverlap(flight)
 	local size=flight.boundsSize
+	local reach,breathe=flight.reach or 510,flight.breathe or function() end -- (a duel's map: closer points, a little a frame)
 	local config=require(game.ReplicatedStorage.FlyFightPaper.Generated.Gameplay).world
-	for _,position in flight.points or {} do if fits(position,box) then table.insert(self.nodes,position) end end -- (a small map's: SmallMaps `course`)
+	for _,position in flight.points or {} do if fits(position,box) then table.insert(self.nodes,position) end;breathe() end -- (a small map's: SmallMaps `course`)
 	for _,y in ipairs(flight.points and {} or config.route_y_positions) do
 		local height=y*math.min(1,size.Y/config.height_studs)
 		for _,column in ipairs(config.route_x_positions) do
@@ -37,7 +38,7 @@ function Routes.new(flight)
 		self.edges[i]={}
 		for j,b in ipairs(self.nodes) do
 			local delta=b-a
-			if i~=j and delta.Magnitude<510 and self:clear(a,b,18) then self.edges[i][j]=delta.Magnitude end
+			if i~=j and delta.Magnitude<reach and self:clear(a,b,18) then self.edges[i][j]=delta.Magnitude;breathe() end
 		end
 	end
 	return self

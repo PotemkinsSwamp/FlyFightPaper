@@ -8,7 +8,7 @@ too strong, and where players get stuck.
   python tools/read_matches.py --check      tests this file's own sums, no network
 
 Only reads: nothing on Roblox is changed or deleted. Uses ROBLOX_API from .env (list and read on data stores)."""
-import itertools, json, math, sys
+import itertools, json, math, sys, time
 from collections import defaultdict
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
@@ -41,7 +41,11 @@ def fetch():
     new = [n for n in names if not (OUT / f"{n}.json").exists()]
 
     def keep(name):
-        entry = web.get(f"{STORE}/{quote(name)}", timeout=60)
+        for wait in (2, 5, 15, 30, 0):  # Roblox allows only so many reads a minute (429)
+            entry = web.get(f"{STORE}/{quote(name)}", timeout=60)
+            if entry.status_code != 429:
+                break
+            time.sleep(wait)
         entry.raise_for_status()
         (OUT / f"{name}.json").write_text(json.dumps(entry.json()["value"]), encoding="utf-8")
     with ThreadPoolExecutor(4) as pool:

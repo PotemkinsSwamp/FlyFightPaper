@@ -194,6 +194,7 @@ function DevTools.menu(initialCategory)
 			-- The fold cam's weapon card as the buy moment (Alan's pick B, 2026-12-13): folded with a paid gun you don't have.
 			{ "Fold cam, paid gun (Buy now)", function() round("devFoldMe", "paid") end, close = true },
 			-- You fold the bot ahead of you, or the one with a bounty or WANTED on it: your first fold of the Play shows the FIRST FOLD! stamp (FirstFold).
+			{ "Duel a bot (test)", function() round("devDuel") end, close = true },
 			{ "Fold a bot (a marked one first)", function() round("devFoldBot") end, close = true },
 			{ "End match now", function()
 				Root:SetAttribute("DevFirstEmote", nil); Root:SetAttribute("DevRunnerUp", nil)

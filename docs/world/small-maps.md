@@ -9,8 +9,8 @@ door across from it and a few of the class's pictures. No windows. For the Crash
 ## Where it stands (2026-12-30)
 - **Alan likes all four ([picture](../../.planning/mini-town/four-built.jpg)): "The maps look good."** Only **Fan Circle** is in the game's code, for the
   [Crash Course](../systems/tutorial.md), which has used it since 2026-12-30 (also Dev > Match > "Small map: Fan Circle"). Nothing here is published.
-- **Town Square, River Run and The Gates wait for the duels of the [0.5 event](../plan/COME-BACK-TOMORROW-PLAN.md)** (Alan: "We're saving those for an event"),
-  finished, in `.planning/mini-town/duel-maps.luau`; putting them back is copying that list into `SmallMaps`. FFP Test's saved version 265 still holds all four.
+- **Town Square and Fan Circle are the maps for a [duel](../systems/duels.md) of one against one, River Run and The Gates for two against two** (back in
+  `SmallMaps` since 2026-12-30, for the 0.5 update; not in the public game yet).
 - **No view from hangar to hangar (Alan):** rays between every place two pilots can be at the same moment after launch, on the built maps. The share that sees
   each other, the worst pair of desks:
 
