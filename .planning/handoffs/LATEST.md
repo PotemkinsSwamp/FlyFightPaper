@@ -20,8 +20,8 @@ Previous (marketing): [TikTok and Moments read, creators picked](handoff-2026-12
 
 [First Fold trails saved](handoff-2026-12-09-1629-trails-lane-first-fold-saved.md). Cloud version 1623 includes Dragon gold and ash, unpublished. Next check ordinary equipment with two players.
 
-★ START HERE (beta): bought boosts go on top of a 2x pass (3x), built, not published (FFP Test is 319). Next: publish FFP Test on Alan's go, then the public game. [handoff-2026-12-30-2242-beta-lane-bought-boosts-on-top-of-a-pass.md](handoff-2026-12-30-2242-beta-lane-bought-boosts-on-top-of-a-pass.md)
-Previous (beta): [Paper instead of the boost](handoff-2026-12-30-2231-beta-lane-paper-instead-of-the-boost.md)
+★ START HERE (beta): the public game's window holds everything from FFP Test, checked, not published (live 2516). Next: Alan publishes it, then restart old servers and read the first records. [handoff-2026-12-30-2324-beta-lane-public-copy-ready.md](handoff-2026-12-30-2324-beta-lane-public-copy-ready.md)
+Previous (beta): [bought boosts on top of a pass](handoff-2026-12-30-2242-beta-lane-bought-boosts-on-top-of-a-pass.md)
 
 
 

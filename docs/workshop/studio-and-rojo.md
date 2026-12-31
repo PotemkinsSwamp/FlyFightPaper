@@ -59,7 +59,8 @@ Made 2026-12-22 ([why](../decisions/2026-12-22-private-test-game.md)): game (uni
   2. Everything that isn't a script: compare both places object by object (size, place, mesh, pictures, attributes). Answers over 100,000 characters are cut off without an error, so compare in parts
      and check the last line. Swap changed meshes with `CreateMeshPartAsync` + `ApplyMesh`, then run `tools/hit_shapes.lua`.
   3. A muted Play there as a new player through a whole match, then Alan's go, File > Publish, and Creator Dashboard > Configurations > Server management > "Restart only servers with outdated versions".
-  Last done 2026-12-27: 281 scripts, 86 plane pieces, 703 town toys and 204 hit shapes the same as FFP Test; **copied, not published.**
+  Last done 2026-12-30: 289 scripts the same as FFP Test (line endings aside), the 16 desk hangars switched to solid, every other object already the same; **copied, not published.**
+  Before a Play there, look whether the window is minimised: Studio then draws the screens but not the world (black).
 
 ## Going back if a publish goes wrong
 Alan, 2026-12-22: "we do need something to revert it back to the way it was yesterday". Three ways, smallest first:
