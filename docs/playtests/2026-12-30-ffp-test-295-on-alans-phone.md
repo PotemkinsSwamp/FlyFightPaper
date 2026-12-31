@@ -27,6 +27,11 @@ What opens now comes later, the XP stays: [decided and built](../decisions/2026-
 words went on to "Keep it in the circle!" and "It chases by itself!" with right click never pressed. Now pellets leave it at 1 health at least, the eraser waits for its lock, and the words are "Aim at it: lock on!", "Keep it in the circle!", "Locked! Hold right click!",
 and "It chases by itself!" only once an eraser is really away. Played in Studio with left click held all through (PC, muted); not on a phone.
 
+**FFP Test 303, minutes later:** "I'm just shooting at the plane with the rubber bands, and it's invincible." Claude's own fix for the lock-on: the ending's plane also flies in the "away" mode once it is past you, so it was spared too. The lock-on step's
+plane now carries a mark of its own (`eraserLast`, `RoundRuntime:lesson`); the ending's one always has 12 health, also when it had to be replaced. Both steps flown again in one Play.
+And "the little shop is gone, and the treasure box is invisible. You can still see like little details bouncing in its shadow": meant for new players (chest after two finished matches, shop after three), but the chest's stickers, trail and shadow stayed.
+Now nothing of it shows until it is there (`HangarWalls` `tidy`). Seen as a brand-new player through three match ends.
+
 "The low version looks fine to me": the plainer kids in slow mode are settled.
 
 Back to [playtests](README.md)

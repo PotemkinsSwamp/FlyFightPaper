@@ -1748,6 +1748,8 @@ Back to [HOME](../HOME.md)
 - **A server refold sends the empty box first and its parts after** (2026-12-30): client code that reads a plane's `Appearance` the moment it changes finds
   nothing and never looks again. The booster stood still and silent, and the old one's looping sound had no one left to stop it. Listen on `ChildAdded`.
 - **Test a lesson with a button held down across the change of step** (same day): every step alone was right; Alan found the endless boost sound on his first try.
+- **After a change to one lesson step, fly every step that shares its plane or its state** (2026-12-30): a rule tied to the runaway's mode `"away"` made the ending's plane unbeatable, for it turns to the same mode later; the unit test only knew the mode I had thought of.
+- **`LocalTransparencyModifier` hides a part, not its `SurfaceGui`s nor its shadow** (same day): switch both off too.
 - **Slow mode is only seen at `QualityLevel.Level01`** (same day): the bright flash at the match end isn't there at full quality, even with the plain town on.
   `settings().Rendering.QualityLevel` in the Client; put it back to Level21.
 - **Timing a screen across MCP calls (2026-12-13, the fold cam hold).** Each tool call takes 2-5 s, so a stopwatch

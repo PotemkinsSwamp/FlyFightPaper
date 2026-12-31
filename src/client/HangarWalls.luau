@@ -1647,6 +1647,10 @@ function HangarWalls.new(playerGui, api)
 					table.insert(pieces, thing)
 					for _, d in pieces do
 						if (d:IsA("BasePart") or d:IsA("Decal") or d:IsA("Texture")) and d.LocalTransparencyModifier ~= (away and 1 or 0) then d.LocalTransparencyModifier = away and 1 or 0 end
+						-- An invisible piece still shows what is printed on it, and its shadow (Alan 2026-12-30: "little details bouncing in its shadow").
+						if d:IsA("SurfaceGui") then d.Enabled = not away
+						elseif d:IsA("BasePart") and away and d.CastShadow then d.CastShadow = false; d:SetAttribute("Casts", true)
+						elseif d:IsA("BasePart") and not away and d:GetAttribute("Casts") then d.CastShadow = true; d:SetAttribute("Casts", nil) end
 					end
 				end
 			end

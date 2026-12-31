@@ -411,8 +411,8 @@ function Service:hit(attacker,target,amount,now,position,weaponId,far,soak,locke
  -- the records, the size of the hit's burst) gets `told`, what those hits would have done anyway.
  local mine,theirs=target.kind=="bot" and Beginner.row(attacker),attacker.kind=="bot" and Beginner.row(target)
  local times=mine and mine.hits or theirs and theirs.hurt or 1
- -- The Crash Course's runaway plane is the eraser's (Alan 2026-12-30: "I just destroyed it with the paper pellets"): anything else tears it, never folds it.
- local spared=attacker.foeOf==target.id or target.pal and target.pal.mode=="away" and not homing
+ -- The Crash Course's runaway plane is the eraser's (Alan 2026-12-30: "I just destroyed it with the paper pellets"): anything else tears it, never folds it. Not by its mode: the ending's plane runs "away" too, once it is past you.
+ local spared=attacker.foeOf==target.id or target.pal and target.pal.eraserLast and not homing
  local actual=math.min(amount*times,spared and health-1 or health);if actual<=0 then return end
  local told=mine and actual/times or actual
  if target.card then return self:cardHit(attacker,target,health-actual,actual,position,weaponId) end

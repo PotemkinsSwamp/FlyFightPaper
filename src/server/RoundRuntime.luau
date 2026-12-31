@@ -1612,7 +1612,7 @@ function Runtime:lesson(player,cmd)
   -- Pals fly exactly your speed (same plane; Alan 2026-10-19: slower ones were harder, you overshoot and circle
   -- them) and can't crash or run out of Lift (gentle).
   foe.foeOf=p.id;foe.lessonPlayer=player;foe.gentle=true;foe.model:SetAttribute("Gentle",true)
-  foe.pal={mode=cmd.pal,speed=1,at=workspace:GetServerTimeNow(),eraserSlow=foe.pal and foe.pal.eraserSlow or .8}
+  foe.pal={mode=cmd.pal,eraserLast=cmd.pal=="away",speed=1,at=workspace:GetServerTimeNow(),eraserSlow=foe.pal and foe.pal.eraserSlow or .8}
   if p.area then
    local ways={};for i,at in p.area.map.course.away do ways[i]=p.area.turn*Vector3.new(table.unpack(at)) end
    foe.pal.way,foe.pal.again,foe.pal.i,foe.pal.gap,foe.pal.shoots=ways,p.area.map.course.again,1,cmd.pal=="tail" and 120 or 300,cmd.pal=="tail" or nil

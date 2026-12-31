@@ -492,10 +492,10 @@ function Spec.run()
 		local service=setmetatable({info={b={history={}}},events={},cosmeticEvents={},totalHits=0,flight={byId={},calm=function() return false end,catalog=catalog,records={a={damage=0,hits=0}},
 			protected=function() return false end,damage=function(_,p,amount) p.model:SetAttribute("Health",p.model:GetAttribute("Health")-amount) end}},Combat)
 		local function left(weapon) service:hit(shooter,target,20,1,nil,weapon);return target.model:GetAttribute("Health") end
-		target.pal={mode="away"}
+		target.pal={mode="away",eraserLast=true}
 		near(left("pellet"),10);near(left("pellet"),1);near(left("pellet"),1);near(left("eraser"),0)
-		target.model:SetAttribute("Health",30);target.pal.mode="past"
-		left("pellet");near(left("pellet"),0) -- (the one on your tail is the new gun's)
+		target.model:SetAttribute("Health",30);target.pal={mode="away",eraserLast=false}
+		left("pellet");near(left("pellet"),0) -- (the ending's, past you and running: the new gun's)
 		shooter.model:Destroy();target.model:Destroy()
 	end)
 	test("the Pellet drops away at about 340 studs, no fade in its damage (Alan 2026-12-22)",function()
