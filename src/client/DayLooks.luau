@@ -75,14 +75,21 @@ local function splash(model, root, grow, low)
 	local params = RaycastParams.new()
 	params.FilterType, params.FilterDescendantsInstances = Enum.RaycastFilterType.Include, { model:FindFirstChild("Colliders") }
 	local home = make("Folder", ink.made, { Name = "DayInk" }, nil)
+	local models = game:GetService("ReplicatedStorage").FlyFightPaper:FindFirstChild("DayParts") -- (splat1..3; until they are in the place: flat discs)
 	local function disc(at, normal, across)
-		local part = Instance.new("Part")
-		part.Shape, part.Material, part.Color = Enum.PartType.Cylinder, Enum.Material.SmoothPlastic, INK
-		part.CanCollide, part.CanQuery, part.CanTouch, part.CastShadow, part.Massless = false, false, false, false, true
-		local full = Vector3.new(0.06, across, across)
-		part.Size = if grow then Vector3.new(0.06, 0.05, 0.05) else full
 		local along = normal:Cross(root.CFrame.LookVector)
-		part.CFrame = CFrame.fromMatrix(at + normal * 0.06, normal, (if along.Magnitude > 0.01 then along else normal:Cross(root.CFrame.RightVector)).Unit)
+		along = (if along.Magnitude > 0.01 then along else normal:Cross(root.CFrame.RightVector)).Unit
+		local part, full = nil, nil
+		if models then
+			part, full = models:FindFirstChild("splat" .. random:NextInteger(1, 3)):Clone(), Vector3.new(across * 1.5, 0.2, across * 1.5)
+			part.CFrame = CFrame.fromMatrix(at + normal * 0.08, along, normal) * CFrame.Angles(0, random:NextNumber(0, 2 * math.pi), 0)
+		else
+			part, full = Instance.new("Part"), Vector3.new(0.06, across, across)
+			part.Shape, part.Material, part.Color = Enum.PartType.Cylinder, Enum.Material.SmoothPlastic, INK
+			part.CFrame = CFrame.fromMatrix(at + normal * 0.06, normal, along)
+		end
+		part.CanCollide, part.CanQuery, part.CanTouch, part.CastShadow, part.Massless = false, false, false, false, true
+		part.Anchored, part.Size = false, if grow then full:Min(Vector3.new(0.05, 0.05, 0.05)) else full
 		local weld = Instance.new("Weld")
 		weld.Part0, weld.Part1, weld.C0 = root, part, root.CFrame:ToObjectSpace(part.CFrame)
 		weld.Parent = part
@@ -99,7 +106,7 @@ local function splash(model, root, grow, low)
 		local across = size.X * random:NextNumber(0.13, 0.2)
 		blot(x, z, spot[3], across)
 		-- three smaller ones off its edge make it irregular
-		for _ = 1, 3 do
+		for _ = 1, models and 0 or 3 do
 			local turn, reach = random:NextNumber(0, 2 * math.pi), across * random:NextNumber(0.4, 0.75)
 			blot(x + math.cos(turn) * reach, z + math.sin(turn) * reach, spot[3], across * random:NextNumber(0.25, 0.55))
 		end

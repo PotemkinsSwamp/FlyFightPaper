@@ -12,7 +12,8 @@ def place(sheet, name, im, x, y, w, h, pad=8):
     px, py = x + (w - im.width) // 2, y + (h - im.height) // 2
     sheet[1].alpha_composite(im, (px, py)); rows.append((name, sheet[0], px, py, im.width, im.height))
 def new(name): return (name, Image.new("RGBA", (1024, 1024)))
-def load(n): return Image.open(f"{art}/{n}.png").convert("RGBA")
+real = here + "/upload/real/"  # made by real_cards.py; ART_FOLDER only has what is not a thing in the air
+def load(n): return Image.open((real if os.path.exists(real + n + ".png") else art + "/") + n + ".png").convert("RGBA")
 one, two = new("small-1"), new("small-2")
 for i, n in enumerate("ballRed inkPlane aPlus crown bulb voteBox chalkboard modeFfa modeTeam modeAirspace modeFan".split()):
     place(one, n, load(n), i % 3 * 341, i // 3 * 256, 341, 256)
@@ -35,7 +36,7 @@ C = [("cardGrab", "05a-card-paper-grab"), ("cardInk", "05c-card-ink-spill"), ("c
 sheets = [one, two]
 for i, (n, f) in enumerate(C):
     if i % 2 == 0: sheets.append(new(f"cards-{i // 2 + 1}"))
-    place(sheets[-1], n, bare(f"{here}/../{f}.jpg"), 0, i % 2 * 512, 1024, 512, 4)
+    place(sheets[-1], n, bare(real + f + ".png" if os.path.exists(real + f + ".png") else f"{here}/../{f}.jpg"), 0, i % 2 * 512, 1024, 512, 4)
 for name, im in sheets: im.save(out + name + ".png")
 open(out + "rows.txt", "w").write("\n".join("%s %s %d %d %d %d" % r for r in rows))
 show = Image.new("RGB", (5 * 512, 512), (120, 120, 120))

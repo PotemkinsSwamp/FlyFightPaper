@@ -21,6 +21,10 @@ local MOST, SPACE, TAIL = 5, 7, Vector3.new(0, 0, 5) -- balls on a string, studs
 local LONG, TALL, PPS = 26, 16, 20 -- the sheet in studs, and its pixels a stud
 local CORD = 12 -- the flag's two strings
 local V, U = Vector2.new, UDim2.fromScale
+-- The real models (assets/models/day-modes: ball, slice1..6 of the homework); plain shapes stand in while they are not in the place.
+local models = Root:FindFirstChild("DayParts")
+local WHOLE = 1 / 0.62 -- the model is as wide as the ball itself, a cube is not
+local ALONG = CFrame.Angles(0, math.pi / 2, 0) -- the sheet's model lies along X with its front at +X
 
 local folder, mode, loop, last
 local balls, strings, moving, places = {}, {}, {}, {}
@@ -67,9 +71,21 @@ local function palette(model, team)
 	return colours
 end
 
--- A crumpled ball: a few cubes turned every which way.
+local function copy(name, parent, colour)
+	local part = models:FindFirstChild(name):Clone()
+	part.Anchored, part.CanCollide, part.CanQuery, part.CanTouch, part.CastShadow, part.Massless = true, false, false, false, false, true
+	if colour then part.Color = colour end -- (the creases are the model's own corner colours, on top of this)
+	part.Parent = parent
+	return part
+end
+-- A crumpled ball: its model, or a few cubes turned every which way.
 local function cubes(parent, count, size, colours, clear)
 	local out = {}
+	if models then
+		local part = copy("ball", parent, colours[1])
+		part.Size, part.Transparency = Vector3.one * size * WHOLE, clear
+		return { { part = part, scale = WHOLE, turn = CFrame.Angles(math.random() * 6.3, math.random() * 6.3, math.random() * 6.3) } }
+	end
 	for i = 1, count do
 		local colour = i % 3 == 0 and WHITE or colours[i % math.max(1, #colours - 1) + 1]
 		out[i] = { part = piece(parent, Vector3.one * size, colour, { Transparency = clear }),
@@ -174,7 +190,8 @@ local function stepBalls(now, half)
 		end
 		local turn = CFrame.new(at) * CFrame.Angles(now * 0.35, now * 0.9, 0)
 		for _, cube in ball.cubes do
-			if cube.part.Size.X ~= size then cube.part.Size = Vector3.one * math.max(0.05, size) end
+			local wide = math.max(0.05, size * (cube.scale or 1))
+			if math.abs(cube.part.Size.X - wide) > 1e-3 then cube.part.Size = Vector3.one * wide end
 			cube.part.LocalTransparencyModifier = clear
 			move(cube.part, turn * cube.turn)
 		end
@@ -252,14 +269,16 @@ local function page(slice, face, from, width)
 end
 
 local function newFlag()
-	local n = Light.on() and 3 or 6
+	local n = Light.on() and not models and 3 or 6
 	local f = { n = n, long = LONG / n, slices = {}, points = {}, cords = {} }
 	local width = LONG * PPS / n
 	for i = 1, n do
-		local slice = piece(folder, Vector3.new(0.15, TALL, f.long), PAPER)
 		-- Slice 1 is the one nearest the plane (-Z); each face reads the right way round.
-		page(slice, Enum.NormalId.Right, (n - i) * width, width)
-		page(slice, Enum.NormalId.Left, (i - 1) * width, width)
+		local slice = models and copy("slice" .. i, folder) or piece(folder, Vector3.new(0.15, TALL, f.long), PAPER)
+		if not models then
+			page(slice, Enum.NormalId.Right, (n - i) * width, width)
+			page(slice, Enum.NormalId.Left, (i - 1) * width, width)
+		end
 		f.slices[i] = slice
 	end
 	for i = 1, 2 do f.cords[i] = piece(folder, Vector3.new(0.18, 0.18, CORD), WHITE) end
@@ -275,7 +294,7 @@ end
 local function showFlag(sheet, cords)
 	for _, slice in flag.slices do
 		slice.LocalTransparencyModifier = sheet and 0 or 1
-		for _, gui in slice:GetChildren() do gui.Enabled = sheet end
+		for _, gui in slice:GetChildren() do if gui:IsA("SurfaceGui") then gui.Enabled = sheet end end
 	end
 	for _, cord in flag.cords do cord.LocalTransparencyModifier = cords and 0 or 1 end
 end
@@ -294,7 +313,7 @@ local function stepFlag(dt, now, half)
 		flag.model = nil
 		if at and not half then
 			local hung = CFrame.new(at) * CFrame.Angles(0, now * 0.4, 0)
-			for i, slice in flag.slices do move(slice, hung * CFrame.new(0, 0, (i - (flag.n + 1) / 2) * flag.long)) end
+			for i, slice in flag.slices do move(slice, hung * CFrame.new(0, 0, (i - (flag.n + 1) / 2) * flag.long) * (models and ALONG or CFrame.identity)) end
 		end
 		return
 	end
@@ -313,7 +332,7 @@ local function stepFlag(dt, now, half)
 		flag.points[i + 1] = prev + (way.Magnitude > 1e-3 and way.Unit or back) * flag.long * grow
 		-- the wave travels back along it, bigger towards the free end
 		local nextJoint = flag.points[i + 1] + frame.RightVector * (math.sin(now * 7 - i * 6.6 / flag.n) * 1.6 * i / flag.n)
-		move(slice, CFrame.lookAt((joint + nextJoint) / 2, joint))
+		move(slice, CFrame.lookAt((joint + nextJoint) / 2, joint) * (models and ALONG or CFrame.identity))
 		joint = nextJoint
 	end
 	for i, cord in flag.cords do thread(cord, tail, head + Vector3.yAxis * ((i == 1 and 0.45 or -0.45) * TALL)) end
