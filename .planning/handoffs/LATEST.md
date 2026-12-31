@@ -1,6 +1,8 @@
 # Latest FlyFightPaper handoffs
 
-START HERE for [Public release and Mint protection](handoff-2026-12-31-update-one-lane-public-sync.md).
+START HERE for [Private FFP UPD 1](handoff-2026-12-31-update-one-lane-private-place.md).
+
+Previous [Public release and Mint protection](handoff-2026-12-31-update-one-lane-public-sync.md).
 
 Previous [Prestige token wallet](handoff-2026-12-22-update-one-lane-token-wallet.md).
 
