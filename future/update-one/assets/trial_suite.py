@@ -1,4 +1,4 @@
-"""Run the unmodified Studio suite and the six revised expectations in a local ThreeMaps Play server."""
+"""Run the unmodified Studio suite and the isolated Update 1 checks in a local ThreeMaps Play server."""
 import json
 import os
 from pathlib import Path
@@ -13,6 +13,23 @@ CLI = Path(__file__).resolve().parents[3] / 'tools/studio_cli.py'
 # Replace only assertions or fixtures whose contracts changed. The original suites
 # stay byte-for-byte available in Studio and run first. Never edit the live services.
 CHANGES = {
+    'LightMode': [
+        ('local wall, lamp, sign = part("Wall"), part("Wall"), part("Wall")',
+         'local wall, lamp, sign = Instance.new("MeshPart"), part("Wall"), part("Wall")\n        wall.Name="Wall"'),
+    ],
+    'MockShop': [
+        ('assert(f.calls==2);f.player:Destroy()',
+         'assert(f.calls==4 and f.input.resource=="paper" and f.input.action=="duration" and f.input.seconds==900);f.player:Destroy()'),
+    ],
+    'PartUpgrades': [
+        ('p.tokensBought==0 and p.unfolds==0 and f:tokens()==0',
+         'p.tokensBought==2 and p.unfolds==0 and f:tokens()==2'),
+    ],
+    'ProfileRuntime': [
+        ('assert(Emotes.owns(data.emotes,emote.id),emote.id)',
+         'assert(Emotes.owns(data.emotes,emote.id)==(not emote.id:match("^toybox_")),emote.id)'),
+        ('==(look.tier~="secret"),look.id)', '==(look.tier~="secret" and not Looks.item(look.id).achievement and not Looks.item(look.id).passStage),look.id)'),
+    ],
     'Commerce': [
         ('assert(c.mode=="live" and c.authorized)', 'assert(c.mode=="mock" and not c.authorized)'),
     ],
@@ -89,12 +106,22 @@ CHANGES = {
 }
 
 
+PUBLIC_FAILURES = {
+    'AimHelp.spec/a pilot pushing hard away from the plane gets away about as fast as with no guide: never a lock',
+    'AimHelp.spec/four planes overlapping: the guide stays on the one it hooked (Alan 2026-12-15)',
+    'FlightRules.spec/a full loop is never rolled: fast, slow, with the mouse lifted on the way, or pushed under',
+}
+
 EXPECTED = {
     'Commerce.spec/all immutable configured offers and generated null sentinel',
+    'LightMode.spec/a painted piece may leave for the hidden world, one that holds a lamp, a sign or another piece may not',
     'Looks.spec/looks config and item identities are cached frozen and match the approved prices',
     'Looks.spec/printed cells stay unique across skins and trails, including pending bundles',
     'Looks.spec/every flight trail can be drawn or unlocked from a skin and worn using its saved ID',
     'Missions.spec/strict validation rejects malformed saves, cards and lists',
+    'MockShop.spec/practice timed and permanent products keep their correct resources and refuse permanent coverage',
+    'PartUpgrades.spec/a prestige starts upgrades over',
+    'ProfileRuntime.spec/a listed creator gets everything but the Secret look once, on the real save, at their own level',
     'Ranks.spec/a badge carries one gold star per prestige',
     'Trails.spec/every trail row is one the game can draw',
     'WeeklyDeals.spec/the looks fewest players own come first, and the best seller takes its place',
@@ -102,7 +129,7 @@ EXPECTED = {
 
 
 def variant(name, text):
-    for before,after in CHANGES[name]:
+    for before,after in CHANGES.get(name, ()):
         if text.count(before) != 1:
             raise ValueError((name,before))
         text = text.replace(before,after)
@@ -137,16 +164,43 @@ def run(studio,code):
         return tool('execute_luau',dict(code=str(file),datamodel_type='Server',studio_id=studio))
 
 
+def public_controls(studio):
+    """Use the published mechanics and settings to distinguish existing failures from drift."""
+    from sync_beta import archive
+    from release_2520 import PIN
+    files = archive(PIN)
+    found = set()
+    for name in ('AimHelp','FlightRules'):
+        module = files['src/shared/'+name+'.luau']
+        source = files['tests/unit/'+name+'.spec.luau']
+        code = ('local Root=game.ReplicatedStorage.FlyFightPaper\n'
+                'local settings=(function(script)\n'+files['src/generated/Gameplay.luau']+
+                '\nend)(Root.Generated.Gameplay)\nlocal pure=(function(script)\n'+
+                module.replace('require(script.Parent.Parent.Generated.Gameplay)','settings')+
+                '\nend)(Root.Shared.'+name+')\n')
+        for root in ('game.ReplicatedStorage.FlyFightPaper','Root'):
+            source=source.replace('require('+root+'.Generated.Gameplay)','settings')
+            source=source.replace('require('+root+'.Shared.'+name+')','pure')
+        result=run(studio,code+variant(name,source))
+        print('Published control',name,result)
+        for error in result['failures']:
+            found.add(name+'.spec/'+error.split(' AssistantCommand:',1)[0])
+    return found
+
+
 def main():
     studio=studio_id()
     from parity import audit
     raw_place = PLACE.read_bytes()
-    audit(raw_place)
+    audit(raw_place,published=True)
     scripts,_=inspect_place(raw_place)
     raw=run(studio,'return game.HttpService:JSONEncode(require(game.ServerStorage.FlyFightPaperTests.unit.TestRunner).run())')
     print('Original checks:',raw['passed'],'passed,',raw['failed'],'differences')
-    actual = {s.split(': ',1)[0] for s in raw['failures']}
-    failed = actual!=EXPECTED or raw['failed']!=len(EXPECTED) or raw['suites']!=76 or raw['passed']+raw['failed']!=1120
+    actual = {s.split(': ServerStorage.')[0].split(': SurfaceAppearance')[0] for s in raw['failures']}
+    upstream = public_controls(studio)
+    print('Still failing on published code:',len(upstream))
+    failed = (upstream!=PUBLIC_FAILURES or actual!=EXPECTED|upstream or raw['failed']!=len(actual)
+              or raw['suites']!=87 or raw['passed']+raw['failed']!=1309)
     if failed:
         print('Unexpected suite result:',raw)
     revised=0
@@ -155,7 +209,7 @@ def main():
         print(name,result)
         failed |= result['failed']!=0
         revised+=result['passed']
-    if revised != 106:
+    if revised != 187:
         raise ValueError('Recheck the changed suites and their expected totals')
     if failed:
         raise SystemExit(1)

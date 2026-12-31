@@ -2,23 +2,23 @@
   "groups": {
     "Room rotation and staged map transfers": {
       "client/Bootstrap": [
-        "e95ded41d045268388c16b6de60df0b9030ec62198af5a8c1601c6aa99bcb23b",
-        "c7b923ad7de712ff80cabf49595035bdee35d9b2a26c324d34ee0e38f4164d1a",
+        "c6e318c23387f7c57a02310bfe4c33a5beafc2f4f553e23fc9321e9a5f04edfd",
+        "5953cc0b9406eee4683624f338b6adc572de6b47995ba43adc6965d137439d39",
         "LocalScript"
       ],
       "client/DeskTally": [
-        "dc863d194cddf2ea20148ed3670e45e5181935322418ca6e80cd9575c7dba546",
-        "da1e1aa5e532ec54e39878dca24aff1cb3aa4a1ee7410416a66192d0b1372250",
+        "4c8e1990477819043b29a68718de4fbdcb40f332d5f6ccc0ceac10a19f4b5f04",
+        "9a4bd81216ff3fabf44147c786a4ea5448430ee8ec2c6e2b3f29fa5ae674f0e0",
         "ModuleScript"
       ],
       "client/FanSpin": [
-        "a916110ef6e8031409e83c88598c31059184c3aac3b99570b73b8baaf73efc0f",
-        "ce8329ad22dabc52448a5325bb0b412308193053a0d18a3d72be5061bf26fd68",
+        "8ad19bc267a88283a240fc46d2e1d5a45ddf84b7654b8229494ef5bd7531c2ef",
+        "90625703042f098659c25b774f1fe64a3e42529b4c00f700001fc48967153d7e",
         "ModuleScript"
       ],
       "client/FanWind": [
-        "9caec388b9307842ee5438bd95f756bfbe5acec5772aef6b28dd6353652125c7",
-        "a9a77bdd81866087984028a9bb2cbed0d866f3b7fdb8e6545bb3d7830bbb28d1",
+        "6856c24bd63f1ffcebc7aac7bcd925adbd519ed95383f46421df9612b7b19942",
+        "0b2963c0e87faa6a164b6f1c6c174176637f5e1673a676c4e2c948075a3888d1",
         "ModuleScript"
       ],
       "client/PaperTargets": [
@@ -27,135 +27,125 @@
         "ModuleScript"
       ],
       "client/RoomLook": [
-        "b24fadfb2c47a73b31a39d195c1fc596202371de25f4d4c50e84cc9b5789e622",
-        "1bc765023f41fda204ff00871c6358fee05be0c1f931cce56b7fa424cc592f36",
+        "219afc022962acee1157a64cfc939d1cafb57970d63b9d6a3a3d05da0a776037",
+        "2d07556dca644c9e546638d8fa2731ee98756d866886c5657997289a236519ad",
         "ModuleScript"
       ],
       "client/TownLines": [
-        "e76da84b5eac6c9eb8e67daab43d899b571cd37ea86428f1f754fa230a033bac",
-        "1f185efb9ab9bffb6362a46e1e0a0ef1657c41337cea169b9b36672663c3a7ef",
+        "f6d079408c4b0d8c60df31037affa11db007d74e9bc4be4bc24210c801a0ca08",
+        "b194f87b790a22097c14b17b941fd1542309e832cb7d4cee5e30ba8057d6082c",
         "ModuleScript"
       ],
       "client/TrainMotion": [
-        "156427ac3874fb8e83e96ce7a0582ff6797d43e08dff9dd6b35a2c2764ebf431",
-        "0c93b921202446a5a2ef01b97ae7ac77174c30c469aa8afa2d986e4c2b04c8b1",
-        "ModuleScript"
-      ],
-      "shared/AirRoutes": [
-        "b74c4044a9e4135dbe0b39cc0cbf947a32df37739d884ac24549a1a2a4768591",
-        "eb32a8f6b4f475a6963d4b0cc44b11ade2eaffa37e578c878fc5952b04f7db73",
-        "ModuleScript"
-      ],
-      "shared/DuctRules": [
-        "cdf9b0b26dae1f3191cd05772d26ea6c139e555ad48b6d9810328de0ee1f9da5",
-        "124ca08922c8f41e85c2afcc59ca93c9776f8726c43a75b152efe8839bf6b035",
+        "196a1b5975561049593c9cf90f244f6b0bea3950ce47f01fb0711a155ad5a265",
+        "3d86e8b4a3cfc7e0bdf1814a7075af030e60a2e13fb74b7bb189d753ba59c543",
         "ModuleScript"
       ],
       "server/BotService": [
-        "4a3f960afd82b7bc8d118f5c486f4f09459401d002c63170947519c0a3f9a3c0",
-        "694b433a215b2dfe46d640374098be84e288802be28517a514ded3a574e87393",
+        "3285478245ffc23a1dadfdc228fb9d5aad9009f4c62592c22faaf0b70379149b",
+        "95175dcf46c24cf8f80980b8eb587d1c8664602b9443d0f757d0dfa6c74dbdb2",
+        "ModuleScript"
+      ],
+      "shared/AirRoutes": [
+        "038722a6a2a71fcccaa12d23498e69538df42cc05a3ced065701331430e81a82",
+        "b199e2960acf1dde5db2c5e525c65f108d0c250f94d3ec5eef5518d97dbf1e07",
+        "ModuleScript"
+      ],
+      "shared/DuctRules": [
+        "de4d7a420427751c6297ffc3525e9ab9ac391e15d45ac146256abb4680b8ecf5",
+        "b224ea6bf04df97220fad2866e4aba5ed4b176ddaa2e29bf449171237f714252",
         "ModuleScript"
       ]
     },
     "Three-map layout, hazards, pickups, ballot timer and Toybox animation IDs": {
       "generated/Gameplay": [
-        "bc0a5877f664705a57464c5983720babc2aa5a28f02b022484187b672c46bb22",
-        "7202c3ff47a7c0b6cc8c1d37e068548579eab19201d7132d3231c20398001a34",
+        "d4e99bf9233aeb90d5e2d795524306b01ca747ec29a514b02e3f461cc467cdfa",
+        "e6da534f00684a89a2633ed1f36410cb05872f055d96962b8a03a8f4a3f71e44",
         "ModuleScript"
       ]
     },
     "Offline shop and simulated transactions only": {
       "generated/Commerce": [
-        "71fc01ba4c7f5295af4e007383b6741f99ea1fde93ae30353b59638df9c95062",
-        "721d7976dfaa33a97cae9902520bb3b224d6b6c25d4eb28f4e7c3880d5fa9a00",
+        "0a30b04d57bb0e741c494fae94bd7751ac47cd3236a28f7e77f81dc5ca70bddb",
+        "cf13597a731f718055f1d1bc12232db26dcd2f6a91750d56415ea1628768f9b4",
         "ModuleScript"
       ]
     },
     "Map startup, weather, trial endpoints and no cloud reminders": {
       "server/Bootstrap": [
-        "42cbfb04ee7fdf94902cdc0b042f5dd92341ad48056fe6b70345cf7a3a115322",
-        "fb11cf75624d3a27ea500470e2491e2fb273ca9579d5229264e7b3ca7ec75db1",
+        "5f504b24e56e24699b0aac5df9c43c74ccc96e2bf528e42fe964c0729e15bcf8",
+        "236c5f5c056bf3f2667b5f02a0129ce5bb8de46b77eb3051165e6db334d8bc65",
         "Script"
       ]
     },
     "Meteor and snowball shards, hazard credit and signature folds": {
       "server/CombatService": [
-        "5db81f9bfb7610e509c6b33522e048fb96c3b93637c9d4663ead8a6af059bfee",
-        "5bab4c756cba024351c42b261e04278691aed90f2aefb47b7a68827a37097e2f",
+        "0b394cbb0569890ada2b9bef6e66fa34616a3a369e100602e38d9077e8fbc5f3",
+        "620e024907c16e9858cd167a4abd997dfb0d0c9af5a38dde6a289a7c948f0865",
         "ModuleScript"
       ]
     },
     "Map loading, pilot titles, fold choice and flight checks during transfers": {
       "server/FlightService": [
-        "d14f7a92b9efa2a6fca402a1bb836ebb5ba5cb2eff8880694e0b42f2c378e6f8",
-        "eb0d86aa20d5210f79e3047ba0d6b5b8bf4fb3cd28c139240012ee6df8fc3821",
+        "fb9bb8b4efd287a86741a45bbe4db128c320d4538ee0f9c02325c77f45cebbf0",
+        "47f076f3cfe7bdeec1d8dcd95c47833e99f38076e48ec68f510a96d3d3697974",
         "ModuleScript"
       ]
     },
     "Prestige slot limits and earned emotes": {
       "server/HangarService": [
-        "efdc6995840bda199d29a80c5d092032f091790d6c1678b30659bf95ac828fb0",
-        "5e7fb9a4b6e667f0b73c92db5a46dca746f497fafa6c18a1124ff8ca487869de",
+        "c7fab9fffc05f1b50df8b64f374691fc9217f7f1fe6f9a0e0b45f2cf5c496dde",
+        "14da6a4c40461a71c4967b4f3c633a28a3ef83b426410cedfb71e530354b1f28",
         "ModuleScript"
       ]
     },
     "Record fold time and streaks for career goals": {
       "server/MatchService": [
-        "b60aa57f1765ba2222fa0717891234b715e4684e26f15bf708295f46d560a2ac",
-        "0de099c89372b194277a604d966a7f5513340f69c2cd5c756114db0a72981541",
+        "237ea004c0ef2c3f8a1a62092b30b3364cd5a909ad2b827ba2d92b4e6cf2a3fb",
+        "39cc4783c1a655885e044930577517278dd0dae2146039e40334fd27edbd4f45",
         "ModuleScript"
       ]
     },
     "Keep trial records and preview unlocks separate from level accounts": {
       "server/ProfileRuntime": [
-        "1e85f3909523582e43d2dc46dc60b9b4dde9da9760bc1822261e54dfc93832a6",
-        "45064459a2d959e8a7e855928bee65643404a2432c3a6abc9a8d535f859b7735",
+        "b2623a541fe2fa0005e8b885de38a7956022091247feec019707e57bacd357cd",
+        "92b69cece2a85266a557bb051092ece4fe8c34101d31a8a26f3df95b4a2c4984",
         "ModuleScript"
       ]
     },
     "Trial awards, season, boost bank, prestige and album operations": {
       "server/ProfileService": [
-        "1cf229c733f6d63f7e0602d73702fd710c5d78e5cc7fb646417ed0a08f5f7781",
-        "d26bbb8eac42de2f78697d0d4337c8d145e481cf7e7396b21414d43631c09037",
+        "8527fd1b0296169d40bea63268e1ade2404b4aab29b725afe97ba1e11a249dcb",
+        "23e2a2bb3c7c4e84f4e9a19677f1cc70690ef24f8d9e80f34773481edb0ed1b4",
         "ModuleScript"
       ]
     },
     "Desk vote, transition, map telemetry, career goals, pass rewards and bonuses": {
       "server/RoundRuntime": [
-        "5c677429ca3d38ff8e6e1ffc24bd091f7b541a96cb2f3947676e4a8a4ae72328",
-        "8930dbbabb69698fa85a9af1a6b3f39e09f18e8b73f449e9196217178c82054a",
-        "ModuleScript"
-      ],
-      "server/VoteRings": [
-        "9b1d29a5f6d1c8ae56ed9b7d0e6729e29fb52049d8f8772f0f4a48e62df223e5",
-        "9ae71ef8349ef54fd83a05c5b2d2dfa56156c4ab1b76c5b2ceebb1197f7da599",
+        "39637bfde237b4ee89d0ff6de8fc0f16ab6938e7b72fe2b1d0ba5f9a7d0376d6",
+        "95ad09f600b847b16c6787fe270aa30fd4bdfbce2779fb0ea1180cdf7ba27d4b",
         "ModuleScript"
       ]
     },
     "Prestige rewards, slots, swaps, badge frames and refund rules": {
-      "shared/CommerceRules": [
-        "8988b9851a70957d360ddc65c2fe6d2d9476cd2aea60c23b0f57793ae861f240",
-        "b443ae9cd32a674e1de5449093146516c4d976838d6b5e8d256148e7547c51f2",
-        "ModuleScript"
-      ],
-      "shared/Missions": [
-        "841defbf64b2b692e688f2bbc2239e44ba6cbe978fb5d038422154ba54cd025d",
-        "949b96baec83e12574efd1aba27a53b6cc52b81b03497306e596abc18fd1501e",
-        "ModuleScript"
-      ],
-      "shared/ProfileSchema": [
-        "d3f6b55e632483ceb49b32038aa2bde828e677bdb3cea7f9d50032bdb68ba5e4",
-        "3b7315a876b842fbd9eb9fcc35b1dab6e95508f2ebf5d7e5401849e72f385bf9",
-        "ModuleScript"
-      ],
-      "shared/Ranks": [
-        "06bc79b8d53488fbf7537c5399ba150eb24a83b6036a0f63e09d683d0c5caf45",
-        "dd47c0d4460fa1d7e3d10bc47b2a2c733acab1d49cd4423e2373d9c16e84a696",
-        "ModuleScript"
-      ],
       "client/DailyGiftScreen": [
-        "131e63efe63661573355e75f23303152fa1949598d80e3214e55a4f5e48566af",
-        "389e05ae7891bbe84c2ef892569fe855b6883cb9129fd66a6df88c5e105c6859",
+        "72e727213596a7fd21581afc1825760e296b9db2eb8da7950384e06f5a1f8539",
+        "1049622f320387137a6b00ff72d3a3de3810e3b687d9cd9ca6f4ad3ea217ef63",
+        "ModuleScript"
+      ],
+      "client/HangarChests": [
+        "db59891f69459765b5417de4d3853a81215db6d3cefb887afc57538a98cf22f4",
+        "f4624e5c159b73c496d190d0ec1ea39ea77b0e008ddecaf3eb23a41ca04d6b0a",
+        "ModuleScript"
+      ],
+      "client/HangarStage": [
+        "d02be99212d7ebbc61335320f61320d430e6be857de9fb13d10045db432aa227",
+        "c267714b0c5a0a59269f141dfc92e14ce9f014c632c023079403707db522f759",
+        "ModuleScript"
+      ],
+      "client/LevelBar": [
+        "0657693c690f5d783aaf2126afd421e92fc014e9131b6a0bd4ace03c585646e0",
+        "ca3c4d4d8cee0baa02561cd528834dfa3a6cfe2d596021d0713a889c2e9b9bf7",
         "ModuleScript"
       ],
       "client/TreasureMap": [
@@ -163,166 +153,176 @@
         "77052a2878eba87aab85598e46b608d300435ac495a292f6ccc3e2115f356479",
         "ModuleScript"
       ],
-      "client/HangarStage": [
-        "6f7afd164ce2c5ecde5e30ed6d8ec0cdc69ceffb8a9a6b07e82d288aa004ccfd",
-        "a2cec90be3c54894bb8bd890255a21e8738c05cfdc31dae406de8dd38065bd6b",
-        "ModuleScript"
-      ],
-      "client/HangarChests": [
-        "9292898b705fabc33b4a371021b39308a7c6411c3305d716df5f43685393c767",
-        "f7b3f731ae43fdbcbdc2e5494325a87ee9bfad83d84e0f886426a650fac4ba88",
-        "ModuleScript"
-      ],
       "client/WearPicker": [
-        "6f000d78246f4280a44222656afd53f46ddc3643aad4f848ad7a8293d0b5a980",
-        "686e366c86c465815cd381b325219b5d2e0f63c986d7f827f294c48624fdc31a",
+        "36832ac6688bc0cc9cd2bfc39b5d62453827e1f89c9fa41e38ed3e62ea159866",
+        "5c1ba3f57c04903dd9b04f1e99ac47e7c2c2bedd1b9eaa74af4d7b44df4830d7",
         "ModuleScript"
       ],
-      "client/LevelBar": [
-        "b9ed139dc48664324f088e6862829afe5cb1e7209d74f077b4c823721aa9adfc",
-        "2f40d8e6657c21710c57071164111611108f94fd879716b01dce53ba72c1f016",
+      "shared/CommerceRules": [
+        "f696a30a6a05a40ba07a179ec605d5bfb609c7892017c8a1698982e3a9df444a",
+        "76add135d91659414cee69a5cee0651945d0e0190dc0e3eab6d5644e0a463c01",
+        "ModuleScript"
+      ],
+      "shared/Missions": [
+        "23e9deff1c5fa848fc74ca06509dedeb56d284d7c530942c9b3cb2feb773a380",
+        "1b020bc1194aa7b0d2390fc2827a49b3324e707e835c84623fec436bfe088545",
+        "ModuleScript"
+      ],
+      "shared/ProfileSchema": [
+        "7e906ae580ed26b71940f56aa4cdee4edcd8da655f20c50b07b2c89d1add7ec1",
+        "b99b0140fb0b6ba9fd3354167cf20cd3c20400e7a10d4a6d64b8cc5c54d8b3ff",
+        "ModuleScript"
+      ],
+      "shared/Ranks": [
+        "06bc79b8d53488fbf7537c5399ba150eb24a83b6036a0f63e09d683d0c5caf45",
+        "dd47c0d4460fa1d7e3d10bc47b2a2c733acab1d49cd4423e2373d9c16e84a696",
         "ModuleScript"
       ]
     },
     "Map hazards and lab cloud": {
-      "shared/Lines": [
-        "c3e49bc61d7fb33d4944d02ce0b4859a858915f505c7b0f20890bbec058e0032",
-        "77c16ecb804164c57ecb493283b53d244713a865052779830d1e980495e1bdde",
-        "ModuleScript"
-      ],
       "client/ChalkCloud": [
         "7bd576b14736c66f7afd6cbe8ef046493ca76e69001250bc19b8638896b9ff30",
         "0710fe362372d2ecd1b5e79ce3eccd4f7307acc2f38b507fe6facf7c2114ef91",
+        "ModuleScript"
+      ],
+      "shared/Lines": [
+        "7b1d012bc88d7e81f3ed69ade69e2dc4f1766829007ab26ef4c358f531c8d835",
+        "debe8a5da82dd3c653d9c3740df75307245d333d67659dc6b28d6ebd05dcac41",
         "ModuleScript"
       ]
     },
     "Three-room scheduling, visibility and pickup rendering": {
       "client/ControlZone": [
-        "63c27805e400dcaba71e2784b1b9f593e7df1e5e485ac8b9b992391fa2c2da28",
-        "f449ae2de271fdb88170e330c2c222e1348f7ddfbca80d9a8aefaf8410f55451",
+        "dac61af3b4ee2fb5f25884afeb60b7d52c4a11ff3e6102c0e71c18b7e054daee",
+        "2e806df813e0b5a076ec9a568870ee33c31f79aa36b21da83c5bdb7349d1db30",
         "ModuleScript"
       ],
       "client/SpeedPickups": [
-        "5f92a60c61eb556d66c675a75c21d59d2abad176a91d073d23f92ea021caeb02",
-        "5064cc3e1cbdcbf608223867ed9bb2a58cd56de31dc858c8863c36f8da2eceb7",
+        "87297c1a352c0bc9342704edb5fb9ba78d102ac66333de34d11b949621bc66e4",
+        "43ebdae50a202c961d6aa86d02bc4c3d54d3a4de310e13c4e279c4119c43c89d",
         "ModuleScript"
       ]
     },
     "Season skins, material support, paired trails and legendary animation": {
-      "shared/LooksRules": [
-        "f754c914e76c3332038f75ae00c4d17b4704fd33226ac33c9a195003c4969181",
-        "d5f8e8b4ec96f2343845766e7c7fcf5d88681ac10744380553c9c0cc20192611",
-        "ModuleScript"
-      ],
-      "shared/SkinFit": [
-        "58f8850e3310bc749cc85a4777dbca30b94f3f7aaf2bc39cca7d5a35716d821f",
-        "a78e3ac312a7fc354f694543046b35eee7b697b6adefa5f0f44c0a16b75f7888",
-        "ModuleScript"
-      ],
-      "shared/SkinMotion": [
-        "f61840f1718dd8da76b718f8398c95a91b61ba9a783959ac9deb5a1bc28c0e89",
-        "f1ed8493a7f5350ddffbd41159138041593e61e53df5c19bd1c3c2ca93b4e87c",
-        "ModuleScript"
-      ],
-      "generated/Trails": [
-        "c612950cece0c9f3289a32cf2aab2dec6d0fd297a5199ec7ed870ad7fe5a0146",
-        "1d8b9061a026134bba64d755a4fef838b76d847e63dcb38daa360e690ea0ee2e",
-        "ModuleScript"
-      ],
       "client/AccessoryPrint": [
         "a7f65f149f41aac634c711fa12f7219d344ea608504f1a6936bdfd093ca8f68c",
         "cb5169031275bbf6722554445a43e445a1a980692a2846f501873b966d847508",
         "ModuleScript"
       ],
       "client/LegendaryTrailEffects": [
-        "594498a52d46a9244ef0a318488f9177ecc6e6adb400e9d372e53afeb1018d28",
-        "e6b31410b8925750dfb9707a28729b61a557eb0bb8d15acff594de8676838850",
+        "1ee1130e05ceb7a699a2862327fa177be07c1dd43868f108bb7b393d07991fd0",
+        "cbcfead5c1dc426c33a9b2fbbdefc05d838d771f2821ecc4a6c0c9afb2e20b79",
         "ModuleScript"
       ],
       "client/NoobRider": [
-        "e76bd7d4740b6bccc6044600e4662a21ee4ca01ba03baaee4873d45f253824e4",
-        "6e3d425c4c843f9a59d2059c3999cce274cf2c20f99934a704d29cb23a20bbe0",
+        "8fa29efad14acc45fe578b78755cdde47554e5870953994caa2072681e63a631",
+        "9b0f4d033c192afaf315d13c86ecbfba67e4ed649e29ce5ebe459df047f0f2c5",
         "ModuleScript"
       ],
       "client/PlaneLooks": [
-        "12cf6b1e9ef911ab9c4ff6dcec0013cc7c23c2d72ba93db825132258877153b9",
-        "c81cc3f4a3569edb94618787d28d9381b65ceb6ab3cbab17e9ab7bd9ca4dbf46",
+        "33b6716b63c6b964a489d86670504e973b990da7b679d1151fa41704bdf9789e",
+        "35ceada4f1d46ffc7704d8368ea8b3a11429fc63186efbf99a919136a1dfdf03",
         "ModuleScript"
       ],
       "client/PlaneTrails": [
-        "c18f754860e2858f1ca6bdf80285ef85bc459b9f00d4a3c21f1d63abc8568b8b",
-        "61443c96f358c149f6c9ccb497eb0b2bf535caaa601df272cbdc1f90ca21f176",
+        "c44713e7fb27d14f224ec73bddf5c77f25311c9a3371f785d1c502e1c82b8975",
+        "af866e8f45f6b6119053054b95d63d97f217006f5de3e8f1902541fe134ffb79",
         "ModuleScript"
       ],
       "client/RefoldShow": [
-        "e9a8f02e185e59abc02c5ad3c677a75121edbe24661f8e0f377fc81c119c6327",
-        "69aa3aacd8d2efd3ef7d3ccf77421655650be6e0541fa6a5222397b2fe31eefa",
+        "a19c018dcc77103c771f157e72c743709a5212d1173a72b7ee7a15aeb8d0cbed",
+        "8e281ff07d0e8240082fd2304314bcc3fb51644ff4cd96f9f02ae6a13ee5b41c",
         "ModuleScript"
       ],
       "client/SkinShapes": [
-        "3c1c7c48f3ca08f749b2a8794c751d13756f4ca0d416e2ca995d5acb17777506",
-        "3b4d66ccfd0dad5ff6a9cbf0061e5df3715479b130d469e3c15542b344a706d8",
+        "4daaed7ddd00d6c7364c13ede2aa320fdea230864c5050266d5767fae446f85d",
+        "f428edcd9c3dc070f655e7323e21f6f72d0f3559040f86cd6d02bfd6277c82a9",
+        "ModuleScript"
+      ],
+      "generated/Trails": [
+        "6abe30c85809961484cc39d481ef8e7f223c9b2f6664b7b39fbcffd5d4c09cb6",
+        "549bae3a94bb829636d53dcb7c6b42b1ec629171bc5bb70750e4db44abeb192e",
+        "ModuleScript"
+      ],
+      "shared/LooksRules": [
+        "23d4a7fa73f18fa17b1f67e0f60a7e387c0753670e7ae33d98d54ef18184885a",
+        "57c447a362db5be05c6ed69bfbe3fee57b4f30e9316b8fac6e6c91a3fca0c7bf",
+        "ModuleScript"
+      ],
+      "shared/SkinFit": [
+        "1204071a731ed2b3e08a10c86727fc69ca37f748a40173fbb56ad6e44bd873c7",
+        "ac395733012fe2164f90fec43cbfc1647d5caa0bbb9c6b9d27aa374e942dcc8b",
+        "ModuleScript"
+      ],
+      "shared/SkinMotion": [
+        "f61840f1718dd8da76b718f8398c95a91b61ba9a783959ac9deb5a1bc28c0e89",
+        "f1ed8493a7f5350ddffbd41159138041593e61e53df5c19bd1c3c2ca93b4e87c",
         "ModuleScript"
       ]
     },
     "Chase orbit, weather, input and active fold camera": {
       "client/ChaseCamera": [
-        "04ba26042f8aae0db846578d62ffc208e25a8c1c4c2b8d9f6dc19bb79c71c305",
-        "d4abd489aca2b98543c70d78a933a8dad3e8fb95abaf35a3b15ef4f0c5cbb74a",
+        "bb09c2411bea640a502617c4f91872f308e7a063a30f223e6faf5592dc9cba4d",
+        "8ffced8137d25369480188df7248f9b9aff4a36e2049476cfbc0903111b7f2d3",
         "ModuleScript"
       ],
       "client/CombatController": [
-        "56415b774b37aa97f2f73b4a76ce6b947297d40a27d6953d876dd19eb2e86113",
-        "fdc3491a3e65c5f66d208548bb34cd9de1fa5f2cabbb7c77b2b0c15fdd1491ff",
+        "3a849b80917d4484c99ef5047216d313c4ea15d71d43064f345617adaca9aa9e",
+        "1175bff272ba97c361f8b548cb6f26709d5e94bdea828c02a12a928c9acfff1e",
         "ModuleScript"
       ],
       "client/FlightController": [
-        "3ccc6dd1adc180b42a2acb685dc43c35453754d5b16d2fb422a9a70156fba7af",
-        "ccc0ce2e25eff2720e53aecfcd96be44f5e16ae033d278ba60e635ac0366675b",
+        "104bd025f67bd7729c900d306aae900ab5eb70529c63f747cdfc0cd5858c9341",
+        "9195a09dfbe1ad929c85588a72a761079e504ae9a7afd1c52d07f44f58b18613",
         "ModuleScript"
       ],
       "client/FlightHUD": [
-        "f964474686e6ce4f8e1e99a043026e9b1f625d993a99ccf6e5e236752db9ae32",
-        "df2b8e236a24b0de5ad5f74fbaddbf368dc3397c6ff3f62e54ffdc31f58d7f29",
-        "ModuleScript"
-      ],
-      "client/TouchControls": [
-        "b519d2a2025e78a0376ef294ac852196f64f5c7ccbacf7f781a0b71c7492bf60",
-        "c4d5763a669e403a03b37d55f33f6087dc5eab29eea8dbe3ea89ca1bfbf831d0",
+        "76dfcac426a2b0f3344af4c64fcd6b448c27f2447cbb5ed2ab58515f9b10c65a",
+        "9671284770c9a9fa76702bf287dc1a1f0ecf39e2d9732ad46dab1eaea15f7a68",
         "ModuleScript"
       ],
       "client/MatchTips": [
-        "f93519393eb0970c499a4b5b021966db64c038b1fae1482b54194072e0b55d51",
-        "454b5386aa0fe42dd9de827502ecc59b39872b1dcc3fef0742513059c112e229",
+        "117697cc0721116348d3cebcaa252a5c0efacb52fc3a725ec9108a4d608dfe88",
+        "9d8e1a6637d22dcf2630fd31ae394fa49b5109c7752d16315f8cb80e87e16677",
+        "ModuleScript"
+      ],
+      "client/TouchControls": [
+        "2f0c3be8e3edb868fa17a5682b26c36a0119818af85aaf294c6333cb2bf03e1d",
+        "7c8e58e56d905eaf3e682afb183687733a4b0c73ba1a36acc240046922c1819d",
         "ModuleScript"
       ]
     },
     "Season sounds, weapon effects and batched shots": {
       "client/Audio": [
-        "c39645ac31d689753fb3b755a3ccb13de7b1535b2990c17f515f4befc59f670b",
-        "84526096aa14c272c900212920a0d7e2f2dfb64259ea1340ef6c3dc4d3fcd6f2",
+        "bfafc8c03f73977c16fc71a17d032d1c7a3769587fe2b46b321ae1ba353bb7bc",
+        "8573117d57cfb680c0117804b59157e5a3563f8b88cba4789f4a12a05b9451a9",
         "ModuleScript"
       ],
       "client/CombatEffects": [
-        "385b57c3e4954364138653ebbad03343a3aa2508bb691b58d02eeff32d3a9496",
-        "bb46b421107fcfd55c4c2add2b516a3a10e32a6373cc0e40103c92d6ab3f70cb",
+        "3047bce0d875042dcb66c3804069c6ff7bcebe409d80e5662a3b31ca5d6b48a4",
+        "8d7d70383ffafbe3795588e66b0c902eb62ba57242b95d286d838f3887f70ce3",
         "ModuleScript"
       ],
       "client/FireShot": [
-        "0d1e49c3f55643a5d2c572884a2333885336ab15c4c1427b7d318b484e3288f5",
-        "e110f59f7cd572744f80e543b207e6127c67b5cf363dbdca6afb048a3109670f",
+        "a705efdbcd177eb63337fd420ffa0ca5c927665edff61381bc8cfeea656467ca",
+        "f35165f684ae2a057d8374fa3e976436756639a0669fd915b04c5f6c70090c77",
         "ModuleScript"
       ]
     },
     "Loadout Looks, animated previews, level limits and desk ballot": {
+      "client/DeskHangar": [
+        "6737f0c88b36d3cd2224ba5a7743e2949d8ed1c9bfcb92d2498272e32c281661",
+        "8fdebac82bd00ea26c29854f811a602022f092d823318702bcf1768c4920822b",
+        "ModuleScript"
+      ],
       "client/Hangar": [
-        "84b07889c85d00f00620d5b1d00713666d80604e60e52c2ff38959df4bb6c8df",
-        "8f20e5b6e56b2ff537af0257774baa8b80467955ca455fc6ef22e2d6880badc8",
+        "2a4c37d669f450e7a3edf481537f16460eb55264bdb4cfc999158b25ab34cc25",
+        "9ca4d839d755569957c450b9f9e3b3a65fe114fb0d4a0809c89aea9ed54e3630",
         "ModuleScript"
       ],
       "client/HangarCustomize": [
-        "6cb6c3d8c497b6a508bfa1d2911604ef08ec3ff2a33a0d4fb997f162cc0531ee",
-        "91ba80f24d3ad30912298c177ee06b1de35e103787c3d2c1de5c95dff6017a4c",
+        "2b2ea1488118ec7869d57d9becaa1f04b6232bb849fcabe47649d6e5400ab5b2",
+        "9a33b021ab152e481c549f3c054fa22311c526b2310406e1366c897f978d72e9",
         "ModuleScript"
       ],
       "client/HangarTrailPreview": [
@@ -331,86 +331,86 @@
         "ModuleScript"
       ],
       "client/HangarWalls": [
-        "55ad0b7c2696d292de2b0111bf92afdbdf1336a193a201a9e0654e1d76cd9ce7",
-        "fbb49ab4c37a3c1f40610399acb99d7716073bf4cfae223be9637ef1395b1d8e",
-        "ModuleScript"
-      ],
-      "client/DeskHangar": [
-        "c99f6bb7ec87c54ab9875d608c48a4e9eb5643b0d11ca5cf132710f0226a6770",
-        "e13d13248cdab65332336bf9f19b6e8b1d50345f424c6abaf0f6e956198a8c6b",
+        "2f66b51e2de0691b054f2a86312de4102cae650f92ef1cdefed673ee3a1b5408",
+        "166c66750b13f0b4fcc1d55e39296541c43922084e193f86ce2fa81126fa4183",
         "ModuleScript"
       ]
     },
     "Identity, album, profile and pass navigation, safe display sizing": {
       "client/MenuBoard": [
-        "32a6a3425eae8da0b2a7a26383636cd5fb285c9612160269d39fb9e6f24aa491",
-        "3b522bf78b818407900a358823a971ba18f6786d293976890e76eaa430156ab3",
+        "127a97e4235f8b1972d43b1dac15b44deb55d7fb0d1e0921446884d6a2addb48",
+        "5d04b8af9809f06bffd31c1fc7927cb3af4ae9012be52d9fde80d77fc00de57b",
         "ModuleScript"
       ],
       "client/MenuController": [
-        "789a9f79a7e2294fb39d399150080bf4f3359660df12402e675d603f4be89cb5",
-        "f3a27933d08434e41db6f3a219ccfcb5934d042af347e1219e44fdc368cb19e6",
+        "f67bba0c6996b7126ab2a5d3e53e4f468657e11a18bfefb56d058db8ba87437d",
+        "a4b7f32a15509afdc2dcadad3a5daa37b330f5615f31381d043cb7ab1e093fea",
         "ModuleScript"
       ],
       "client/PaperUI": [
-        "b0697cd218270f7ded4f1a7f60ce1c7da36519ae4df0a9c7fa94842f03e3b448",
-        "69ae5788e3affc3631480d36c89373333472a988ff86e44c6796bc89266d1e90",
+        "d97b346030f56f76b8279c1d73d59d307cc233c613493ac471d042af43d62886",
+        "a638870d3db3a07be6837f57d35c79986c1e140f4de5f193e1b5502566155517",
         "ModuleScript"
       ],
       "client/PauseScreen": [
-        "80befc09a3bc9113f03c21322995ecc530fb67f901de8488c0298bfcec679d58",
-        "aca28d465bec815727407328e9a34b877aa2b37f8bb43d055584b4ae4499d760",
+        "1968bd625c1886b234754a0a48be136beb6e54a7c9e9d1c47d2864bd0f9793fe",
+        "6f3f3dc10ac3e3742e8a7eca5ff1daae39e685f30d58adf17b22a61091343bf6",
         "ModuleScript"
       ],
       "client/ProfileCard": [
-        "a17b38e164e0273ba1030d4efeb03dcf713e5faa376517e995e025ab9d90410e",
-        "9cbbd0cc5a933e3926eb88be4b365862ebb04f57776ab4a4ea93441dfbb8f6b0",
+        "f784e6ad2aa141c17297a125e442618aa171892f745faf7450c62b778df7b100",
+        "851cdc98146e9be3e387f7d3bf3deebd7c40d5548d3dcb00803d756daadcae9c",
         "ModuleScript"
       ],
       "client/Scoreboard": [
-        "3b3e610ce55d4543a99f3f0bf4b61feb756dc89a5d8fbc711504fa10f9b568ff",
-        "912a14cc1885de9826b2f2087b3154c8c23b96e5b0c9f0fec7cf9c1156dab15c",
+        "e341c33109711c4a6d090664aee564f8105d9a31efc008a1de627e9260275011",
+        "c5a7ac053b593e49cd9352ebc9c780809a4b19a4014cb95857cd78aa787baab2",
         "ModuleScript"
       ]
     },
     "Pass chests and seasonal cards": {
-      "client/ChestsScreen": [
-        "7c8471e25dd17c5e19f71b2eadd4b7b6f7bdda9d241b2411401d61b3056bd6d8",
-        "dc2dde9875ab42dbd6f7161d6617842f294476834a7c4ffc7150f27708873e4d",
-        "ModuleScript"
-      ],
       "client/ChestOpening": [
         "f758eed23f1b86c87723065611a7217bac17daf1392e5508fc843e18eac4066a",
         "560f5c138e51855667bdc45783cc7d3bded34ebc65bd5a57aaa8fa2a8ece756a",
         "ModuleScript"
+      ],
+      "client/ChestsScreen": [
+        "7c8471e25dd17c5e19f71b2eadd4b7b6f7bdda9d241b2411401d61b3056bd6d8",
+        "dc2dde9875ab42dbd6f7161d6617842f294476834a7c4ffc7150f27708873e4d",
+        "ModuleScript"
       ]
     },
     "Signature folds, camera, attribution and replay": {
-      "client/PlaneDeaths": [
-        "b8dcfb65d3ab4ca9b5bff734ccf369666c10885147bd2f51541c0ccbdd60e6fb",
-        "091801927016147d53037814fba4d594c1607fa75293ad0fc39f2bb3b4015961",
+      "client/FoldCam": [
+        "0ea8bfe5e18816dc6a7751a38c0deb2ce63a04c6d1638b5948d9ab9f6df663a7",
+        "ea80c579c7d20357f1ce32d8d8aaff0293b2ec1cbc9eb4c46095fe3215f47e50",
         "ModuleScript"
       ],
-      "client/FoldCam": [
-        "757c641d2138c8b3e7c2f65a530a58fe95b21849fcd9f37e47ae6427d2ae3ec8",
-        "ed990d0aeac251d4f80bcf6e531358050fcbe9d60bd531d657bfa57a7240b31f",
+      "client/PlaneDeaths": [
+        "142c9a1e233facb48dcaa805a7d51d5b159ccd169a9ccaf517b29b807e9bcf9d",
+        "ff51deba275aa11ed5b935d2b2477a0da11979492d200c3179914ef884ac3767",
         "ModuleScript"
       ]
     },
     "Toybox podium emotes, winners camera, map-specific scenes and desk voting": {
       "client/EmoteShop": [
-        "68c8c1946f632b88e7b44dabd9e6e12478803efd7a6b38ba5028910f437340c8",
-        "fe7985a10d0e1973f959955d3dc9aaa10c45de3a70e983dc2360c6d9e3159c33",
+        "9e91057fe005024daf22682a9ffe80f15b691700e9fe12498cb89fd747274baf",
+        "0c2bf4fcaa0a10490c8cb8e2ce20d5b8ca59526fc2ce6988b9fd8d78a8f34993",
         "ModuleScript"
       ],
-      "shared/EmoteRules": [
-        "3a85a4ea377adc3fb44c2bdec07a619b045d75e464459ee96d00899856b6d875",
-        "5958d4a52ce2eed8486af73dd852c0cf8c7c6725ad830f823d68c6e1aa1cb127",
+      "client/RoomLife": [
+        "e9e5fe4f5a226a18d105bd6ee4deb62b116a70fb99185c1498821170bdc14428",
+        "daa1dc6f26184a281e15635715c983d83a7f23d275fba9a9a076667d131f36c0",
+        "ModuleScript"
+      ],
+      "client/RoundEnd": [
+        "28575a9d1dc79a135d3940e803b06301d107d4cc8f1209a824a572b363d58621",
+        "cde3d024deeb95feec3a3413ac68eea3093cc70ff84bb410520e1d375e46b384",
         "ModuleScript"
       ],
       "client/WinnersCutscene": [
-        "4a7b8e8f9cfd293e91740591f7f3db29c40fbb63158c44dff2426ea42a1690bb",
-        "cca2c310ff40d1240d142e0c16938138fda155d6e78eeececfdb545b5b73f65c",
+        "10c5bdd0179c61c27687412840f0b1f9a64f1e4b87489e2e4ce67a88e37d279f",
+        "0246804f830ce25dd7365c6ca6058f4de6466558f860c75c3ff436be3d5ad140",
         "ModuleScript"
       ],
       "client/WinnersSound": [
@@ -418,18 +418,18 @@
         "cd49e7210665289682b1daf132fd5cc20551c664b0d2ff6e27b95dc78d4a05b8",
         "ModuleScript"
       ],
-      "client/RoundEnd": [
-        "1c63382bd1042658a35cd037d4b8bb6fa16b6869271f183e880ce4ba60ce7063",
-        "90bf9fbac24c399a3296d453f861ddfa105075af9b8d1de9aa2908a4459c2985",
-        "ModuleScript"
-      ],
-      "client/RoomLife": [
-        "5cab6ac4a796f046daddb73bafb62af1aad2749f2ecdf4539568d170996f079f",
-        "eddb57e15d7780f4477d79f9443281be817222df97df315ada1faf146cdccaa6",
+      "shared/EmoteRules": [
+        "3a85a4ea377adc3fb44c2bdec07a619b045d75e464459ee96d00899856b6d875",
+        "5958d4a52ce2eed8486af73dd852c0cf8c7c6725ad830f823d68c6e1aa1cb127",
         "ModuleScript"
       ]
     },
     "Map-specific artwork, hazards, fog and lab sound": {
+      "client/TownCloud": [
+        null,
+        "be5a319e7497903b71ca1f80aba8f72df648659072364fae4f8644251e2bc026",
+        "ModuleScript"
+      ],
       "shared/LabCloud": [
         null,
         "b93d7edee47f1b68793062fd792a9bdae0cd1b7c0ff2928c6b551461c00c378f",
@@ -437,7 +437,7 @@
       ],
       "shared/LabEvents": [
         null,
-        "909fe9eb195c463e6f3559fe1a1f6821d59e12a13d54620e2eb4a5ce9b6664e1",
+        "fd6f9617b2b0472f259b89e0fc15bdd3ede792cfc89c42d1132e38a45d5f055b",
         "ModuleScript"
       ],
       "shared/LabFog": [
@@ -479,11 +479,6 @@
         null,
         "2f308e41c0be87c02257afbd78a6616b2a4910428d4eaec72326cc3f0a9e42ff",
         "ModuleScript"
-      ],
-      "client/TownCloud": [
-        null,
-        "be5a319e7497903b71ca1f80aba8f72df648659072364fae4f8644251e2bc026",
-        "ModuleScript"
       ]
     },
     "Achievements, profile, album, practice identity, prestige and rank presentation": {
@@ -504,12 +499,17 @@
       ],
       "client/Ceremony": [
         null,
-        "b7add25f676419835376712fec80ecb901ad1c714c78e34e1562ff5f7a0c725c",
+        "0e05387a07c83771702a74543a172ca31d18405fee0a3a5806b167470671644c",
         "ModuleScript"
       ],
       "client/PilotAlbum": [
         null,
         "07deddd4c87cc67a69d7b6aef5ed1f31fea74e9b21907fb9fd25fb5cc8021741",
+        "ModuleScript"
+      ],
+      "client/PilotCard": [
+        null,
+        "e5e87f8768c142a05c1ce7e041f85f7a6abfb37519c6bef533a73e17a9b01de2",
         "ModuleScript"
       ],
       "client/PilotScenes": [
@@ -519,12 +519,12 @@
       ],
       "client/PracticeID": [
         null,
-        "8bf58fe33b21d1838220a76a408c33c5f8004ecedd1cf69dc52e02d35c2f8858",
+        "24aa04e86f009c5cdabfbd930f3f504aa839e778ec198c611baf8f11cd3a1fa4",
         "ModuleScript"
       ],
       "client/PrestigeBoard": [
         null,
-        "18e94d6c4ed35753c8cdb19e3409450f20fe2748e86a18af46332bed8716ea00",
+        "55f9b63ddeac72e586cb332b4c49685ef2a1e3c9769b8e5d4c0fe86c4a10812f",
         "ModuleScript"
       ],
       "client/PrestigeFrame": [
@@ -534,17 +534,12 @@
       ],
       "client/ProfileView": [
         null,
-        "a4c6ab85b0685d036f2df48d9d0a44ef2598966519f79c23ec9c8e4df3348851",
+        "d252c7578b111e5b7e12b7cdf61bff93d4f1c090c5ec7665500c8780009609ee",
         "ModuleScript"
       ],
       "server/AlbumRoutes": [
         null,
         "d988c787540794bd988016d8f8ad593fbf605dbd09cb50077cbafe16975f14f6",
-        "ModuleScript"
-      ],
-      "client/PilotCard": [
-        null,
-        "e5e87f8768c142a05c1ce7e041f85f7a6abfb37519c6bef533a73e17a9b01de2",
         "ModuleScript"
       ]
     },
@@ -556,7 +551,7 @@
       ],
       "client/DeskBallot": [
         null,
-        "be272189710bc27e557b11f0cce321cfd221b979be466dcd663fc6ef1a88dbda",
+        "403ab1cd9844468ad575753a0bff56e82b71e3ca8e29ee2ac9bfb97cd2147c5f",
         "ModuleScript"
       ],
       "client/MapShortcuts": [
@@ -628,34 +623,14 @@
       ]
     },
     "Update 1 profile, progression and season modules": {
-      "trial/Ladder": [
+      "trial/Achievements": [
         null,
-        "3781c3492c8c62342bda6d928c314b4c9488cf179cd438e6492ee6651668d053",
-        "ModuleScript"
-      ],
-      "trial/Progress": [
-        null,
-        "4bc4e46303e4bebd83bfd08c7cbad4c363a7a42bd1a6c0d826b47f501dfce6d4",
-        "ModuleScript"
-      ],
-      "trial/Samples": [
-        null,
-        "ecd7a3a06c135747148a894159605b37a724cb2476a45a4569692b7ea05a5a82",
+        "8ca985b6832492bdb4943ffe7f2c41d906d0afbb5b25d08e42004fe6c2f167d0",
         "ModuleScript"
       ],
       "trial/Checks": [
         null,
-        "5ec67f96a27083dafd388b49b0900027342d16028091995b49fe8b43d99a53b7",
-        "ModuleScript"
-      ],
-      "trial/RankSheet": [
-        null,
-        "adfebdcff317e12896905b29dd478e76c843242b7b2e4d7b90591262b63cc3d8",
-        "ModuleScript"
-      ],
-      "trial/LevelGifts": [
-        null,
-        "6d9680a13692afe77ba02e05dbf26bd2b3dbf859ed001712e01c8c5383e1447e",
+        "b78a966da308346f9a7ce01483f0fc854194904728d15b366c419553842f0044",
         "ModuleScript"
       ],
       "trial/FlightBadge": [
@@ -665,22 +640,7 @@
       ],
       "trial/FlightEconomy": [
         null,
-        "a2e92f2180533311ba4f0dcf5249189d8dd85369fdd9a71dba7ffc4337beb57c",
-        "ModuleScript"
-      ],
-      "trial/FlightProgress": [
-        null,
-        "43aad7df6fdfdbe1ba2365a896ea5aa74b33002c1ed88eefbbf83ac414ccb20d",
-        "ModuleScript"
-      ],
-      "trial/Achievements": [
-        null,
-        "8ca985b6832492bdb4943ffe7f2c41d906d0afbb5b25d08e42004fe6c2f167d0",
-        "ModuleScript"
-      ],
-      "trial/PassCatalogue": [
-        null,
-        "f1c93b6ff80902a87d75c346c5e0af9416e9b69b8637414b1266639380161fac",
+        "e17e09483192901b95c9fb77b61ad859005d9d7d130020d7e5c27e6edf7d4fb4",
         "ModuleScript"
       ],
       "trial/FlightPass": [
@@ -688,9 +648,24 @@
         "7ed7bba9c2af93e6d6588927d54efb164c61676d07317e10bde0edfd8a43429d",
         "ModuleScript"
       ],
-      "trial/PassTitles": [
+      "trial/FlightProgress": [
         null,
-        "021e1fb1866cb9b260228ffac96447485f7952903e113c626caf0a880030da73",
+        "43aad7df6fdfdbe1ba2365a896ea5aa74b33002c1ed88eefbbf83ac414ccb20d",
+        "ModuleScript"
+      ],
+      "trial/Ladder": [
+        null,
+        "bd988ccde9d5efd7fb8847a2add8f1d2224df44e4094a22ed1aae07f2e43fc97",
+        "ModuleScript"
+      ],
+      "trial/LevelGifts": [
+        null,
+        "6d9680a13692afe77ba02e05dbf26bd2b3dbf859ed001712e01c8c5383e1447e",
+        "ModuleScript"
+      ],
+      "trial/PassCatalogue": [
+        null,
+        "f1c93b6ff80902a87d75c346c5e0af9416e9b69b8637414b1266639380161fac",
         "ModuleScript"
       ],
       "trial/PassEndpoint": [
@@ -698,36 +673,61 @@
         "7c036668eeee3016b0372db80d56aa84e5bce5b859a39c7e3be46d55f14e4b5d",
         "ModuleScript"
       ],
+      "trial/PassTitles": [
+        null,
+        "021e1fb1866cb9b260228ffac96447485f7952903e113c626caf0a880030da73",
+        "ModuleScript"
+      ],
       "trial/PilotCollection": [
         null,
         "4026829648c21621d8523d2462fa451034c78e84dc0bea99ca51aaf3a4a1b2a7",
         "ModuleScript"
+      ],
+      "trial/Progress": [
+        null,
+        "586c96f1d68396514a70d24afb9996a6dcf0d296ade16dff11b49ee2aad9809d",
+        "ModuleScript"
+      ],
+      "trial/RankSheet": [
+        null,
+        "adfebdcff317e12896905b29dd478e76c843242b7b2e4d7b90591262b63cc3d8",
+        "ModuleScript"
+      ],
+      "trial/Samples": [
+        null,
+        "5ac245ccb7d2543f162616fac5d16eec349e70d56233b65fefcfb89416beb782",
+        "ModuleScript"
       ]
     },
     "Room rotation, weather, launcher safety, voting and lab events": {
-      "trial/TownSettings": [
+      "starter/SnowHeaters": [
         null,
-        "bbcd4be4ad21cc34e307a0a4a77603784f7428ed2ae06f16e45bc2943109985f",
+        "13ffefbc95a6ef70a425172bc1335c035a702f62cfe4d9a2c5229cb3811f139b",
+        "LocalScript"
+      ],
+      "starter/SnowStudy": [
+        null,
+        "780a9e4cb54ea40c7129593021f7492fe58226939617042fe5c15aba71f2c06d",
+        "LocalScript"
+      ],
+      "trial/Blizzard": [
+        null,
+        "ec4ad39b72abe4ea5906fb771ae7106f5f177a55d875afa3fc07058f42df9aeb",
         "ModuleScript"
       ],
-      "trial/LabSettings": [
+      "trial/BlowingSnow": [
         null,
-        "0c19d870f32bbed67a45a1a55a5fc8dacf85ae32c26b52b814f3f6a4ec05d879",
+        "9d65c13e84ae59ab1524fdd46d8f5444db9bf2f9281004daab9c1615a05748a6",
         "ModuleScript"
       ],
-      "trial/MapSettings": [
+      "trial/ColdDesk": [
         null,
-        "5821ac089d1924012c0fac2addf435d150a61892c6d2d374ff8eca4a823bdf1d",
+        "1ed369c06445c48faf7c4ceb6d1585b4569c1f64d328e5ce561a2256fa64a6c0",
         "ModuleScript"
       ],
-      "trial/MapRotation": [
+      "trial/DeskRounds": [
         null,
-        "40e7f43e3764db49063d05e16a49521da6b06e6e66752a3bfd1bb63b60af330d",
-        "ModuleScript"
-      ],
-      "trial/RoomBallot": [
-        null,
-        "16fa69cc24b2556692a63beac5cadb3d827565e57156a078caa064b738346295",
+        "5e1b14a54856ebe6cb6bb38007901b3ff1c701986de611909cdb7a3a1ccb2723",
         "ModuleScript"
       ],
       "trial/FlightWindow": [
@@ -745,49 +745,9 @@
         "17b873dcfeb6d86648a9575ec649d5ce39cfde9519fbdb6e95cfc20d193408d0",
         "ModuleScript"
       ],
-      "trial/WarmAir": [
-        null,
-        "f033c214d323dd09e932ce3a9ac9a0aa3879e37c97b71953c089f8abb494898d",
-        "ModuleScript"
-      ],
-      "trial/Icefall": [
-        null,
-        "bc3e7007721aed7605ce3a9f2fa6e066a1bdc84450bdfe6583b1f6273d3fd4dd",
-        "ModuleScript"
-      ],
-      "trial/IceDisplay": [
-        null,
-        "04f6b23016d1b6c8eecfcf3bfafcf1f0084bc8ee5dd2ad69b07966fd65bf4b76",
-        "ModuleScript"
-      ],
-      "trial/Blizzard": [
-        null,
-        "a168753282088173ba73841333e9faedf8ee92d7dcf335bd5c89e10dda29409b",
-        "ModuleScript"
-      ],
-      "trial/BlowingSnow": [
-        null,
-        "9d65c13e84ae59ab1524fdd46d8f5444db9bf2f9281004daab9c1615a05748a6",
-        "ModuleScript"
-      ],
-      "trial/Powder": [
-        null,
-        "3a46d72bb61159a4af36598f1cc8cc1b6d49c670be016590ef960b875832aaf8",
-        "ModuleScript"
-      ],
-      "trial/GiantPose": [
-        null,
-        "345e1204976900f1a45cbeb8beee5e01073d9fc2c01e6f14434b82549dd9b1d9",
-        "ModuleScript"
-      ],
       "trial/GiantContact": [
         null,
         "a728bc8102ffd3367af71c1f22ef87189231fc2208dfca219bc5fb1f16f01361",
-        "ModuleScript"
-      ],
-      "trial/GiantSwat": [
-        null,
-        "6dae79c4cb99ca8bc08ccad8376cdcf58bc69666281fdc88cd9fe8e4bbd5cceb",
         "ModuleScript"
       ],
       "trial/GiantMotion": [
@@ -795,24 +755,14 @@
         "79ea7b495d4339aeb51fc29251f13a3f3b65f0051fa544f57d5b0039fa1b1c24",
         "ModuleScript"
       ],
-      "trial/ColdDesk": [
+      "trial/GiantPose": [
         null,
-        "1ed369c06445c48faf7c4ceb6d1585b4569c1f64d328e5ce561a2256fa64a6c0",
+        "345e1204976900f1a45cbeb8beee5e01073d9fc2c01e6f14434b82549dd9b1d9",
         "ModuleScript"
       ],
-      "trial/LabDesk": [
+      "trial/GiantSwat": [
         null,
-        "d804517fd2d3bb4bda439c2a921b440c358a6b42b742d25a92a83f1ab0a4f64b",
-        "ModuleScript"
-      ],
-      "trial/SnowNotice": [
-        null,
-        "6405ad6eab9d70841f2b0725c7830e4b80078046b2acb91238f372249a0d0527",
-        "ModuleScript"
-      ],
-      "trial/WeatherAwards": [
-        null,
-        "20deef2ee8b16ce6925e171d31d3574c4e55e001bf8178b46d86d4ce4c613adf",
+        "6dae79c4cb99ca8bc08ccad8376cdcf58bc69666281fdc88cd9fe8e4bbd5cceb",
         "ModuleScript"
       ],
       "trial/HazardBurst": [
@@ -820,26 +770,71 @@
         "962d5fc0e909d14e11870e360fe9e7ca4b6dcd3d7e642aa482fdf72b4a139099",
         "ModuleScript"
       ],
-      "trial/DeskRounds": [
+      "trial/IceDisplay": [
         null,
-        "ba8f8544338e0394b0343e251abc59ad978e4100ece50e9c2085f1637b0f071c",
+        "04f6b23016d1b6c8eecfcf3bfafcf1f0084bc8ee5dd2ad69b07966fd65bf4b76",
         "ModuleScript"
       ],
-      "starter/SnowStudy": [
+      "trial/Icefall": [
         null,
-        "e5e1bd940c6e98f9228e2932fafdc8e41ed07db6aa612b238b87233ff1279530",
-        "LocalScript"
+        "bc3e7007721aed7605ce3a9f2fa6e066a1bdc84450bdfe6583b1f6273d3fd4dd",
+        "ModuleScript"
       ],
-      "starter/SnowHeaters": [
+      "trial/LabDesk": [
         null,
-        "13ffefbc95a6ef70a425172bc1335c035a702f62cfe4d9a2c5229cb3811f139b",
-        "LocalScript"
+        "d804517fd2d3bb4bda439c2a921b440c358a6b42b742d25a92a83f1ab0a4f64b",
+        "ModuleScript"
+      ],
+      "trial/LabSettings": [
+        null,
+        "2bbe6e3780819d67f8f255b90b6d0b3e8a836730abde3a6753ca8fb87f8dde0c",
+        "ModuleScript"
+      ],
+      "trial/MapRotation": [
+        null,
+        "659d92fe0b1a0a1ac5976b5c8851d14860f500e4b0fc739b1323af12f3703385",
+        "ModuleScript"
+      ],
+      "trial/MapSettings": [
+        null,
+        "989c48bc95208962fd348e23819f51444360ac97d4e261394bc9d17d32f3fc4b",
+        "ModuleScript"
+      ],
+      "trial/Powder": [
+        null,
+        "3a46d72bb61159a4af36598f1cc8cc1b6d49c670be016590ef960b875832aaf8",
+        "ModuleScript"
+      ],
+      "trial/RoomBallot": [
+        null,
+        "16fa69cc24b2556692a63beac5cadb3d827565e57156a078caa064b738346295",
+        "ModuleScript"
+      ],
+      "trial/SnowNotice": [
+        null,
+        "6405ad6eab9d70841f2b0725c7830e4b80078046b2acb91238f372249a0d0527",
+        "ModuleScript"
+      ],
+      "trial/TownSettings": [
+        null,
+        "fc0aafb9eee052acb8f8784afe8279629c660dc3d176c3fb9a07f9e591eb99ca",
+        "ModuleScript"
+      ],
+      "trial/WarmAir": [
+        null,
+        "f033c214d323dd09e932ce3a9ac9a0aa3879e37c97b71953c089f8abb494898d",
+        "ModuleScript"
+      ],
+      "trial/WeatherAwards": [
+        null,
+        "20deef2ee8b16ce6925e171d31d3574c4e55e001bf8178b46d86d4ce4c613adf",
+        "ModuleScript"
       ]
     },
     "Shared animation clock and Paper Shredder prototype": {
-      "trial/VisualClock": [
+      "trial/Shredder": [
         null,
-        "270b2a2bed9350af61daadc151f2bc4cb23faee50468f34f3ed50ef28bf89f43",
+        "624a1b643097430b035cc81699ebc7097ddc5d951b661e31bcfb01778014d86d",
         "ModuleScript"
       ],
       "trial/ShredderFlight": [
@@ -847,16 +842,16 @@
         "93b2b6a09a6eba03c9638193f6e31ee28c5bb42b0f43f38279a3c11c10530602",
         "ModuleScript"
       ],
-      "trial/Shredder": [
+      "trial/VisualClock": [
         null,
-        "624a1b643097430b035cc81699ebc7097ddc5d951b661e31bcfb01778014d86d",
+        "270b2a2bed9350af61daadc151f2bc4cb23faee50468f34f3ed50ef28bf89f43",
         "ModuleScript"
       ]
     },
     "Studio controls for orbit, room travel and seasonal previews": {
       "client/DevTools": [
-        "07cc35c2d42941d3ae0707eac71f21257b86ea2b67af219462201b2e7f9c16c6",
-        "fd145b3aa21ae1942e2514589a9489880f138e639dd948ace6fe9d135a4a69c1",
+        "a4cbcd9245760e1d51855dcb0aa3cd5f122dd51ef2ef71de53a35f60a3928b69",
+        "73633f2a7021c065b388cb56c02c4364f998a6ab9d283b631428e78490e8231b",
         "ModuleScript"
       ]
     },
@@ -890,49 +885,87 @@
         "65c9af7de819aa49aa9d9017f0a158075b816a8efa447c93aff6d3fd959a75bc",
         "ModuleScript"
       ]
+    },
+    "Mint preservation, refundable upgrades and the unified Looks tab": {
+      "client/HangarParts": [
+        "c138e32a169ad4f1654be37965848667cc80410964ec48c0b76e0ef691db2023",
+        "fc098cfa7580c65770e500bc45cf9f23e6ffe52ee0e15655f1539de5ab673c2c",
+        "ModuleScript"
+      ],
+      "client/PartBuyNote": [
+        "9af09755f0be8e4d7f6691e30753ad001d06d51c8c843e6119d938bab0167714",
+        "98254bd9cf2e648e6c92316d626b5da242b32914208c1b1491ce70f583dc449d",
+        "ModuleScript"
+      ],
+      "shared/PartUpgrades": [
+        "6bcdd498e3a6464fd3c0a19968dc5e511cd1aba60d008461c295ed31bb6dab6a",
+        "1ea77675ef4cc88ac19ad1aeebe75c3a571dda26d7cb920763adb4a4d6812e42",
+        "ModuleScript"
+      ]
+    },
+    "Light mode for the active room and six exclusive finishes": {
+      "client/LightMode": [
+        "44c2680526a4579c510848d0e3054b78792ac522abbf029f72aeddc1e9e2675c",
+        "4c8b12b0cbf720750470992829cafa8506338ce6f177a96b2f5e2b92243b950b",
+        "ModuleScript"
+      ],
+      "generated/LightTown": [
+        "89360415bb4a3e458772529e9454e38fba20cd259dc5b7d451916f04a46413e1",
+        "bcfee4f59763b0b6015eecd0a8c9d9748717105eb7df82d2c8a209aa3183d50f",
+        "ModuleScript"
+      ]
+    },
+    "Keep the three-map vote and break ties by last played mode": {
+      "shared/MatchRules": [
+        "6e975d36974b1169fbab878078cb44a81b4ce74f9581dce2065ea0659b499bb5",
+        "e780c83abb04c3b9ae11e6c2b2e9b52adddc5e39d4b4192c30f70883b864ac21",
+        "ModuleScript"
+      ]
     }
   },
   "inputs": {
     "assets/animations/emotes/camera-flick.rbxm": "5d749f8a929bc3f28b5ff1f8f963ee2790c0ea5d8b9da2023b17998956443061",
-    "assets/models/aircraft/aircraft.rbxmx": "cb0242de000020db355247e9a8ba045aaebf67139a82106958554a78bce04112",
+    "assets/models/aircraft/aircraft.rbxmx": "4001f7c475a0111664f7c239f26d56f0bf8e56f530b79bbe2afc94925d08ff66",
     "assets/models/capsule/time-capsule.rbxmx": "c1072d0d039a046e0a7dfacdc800f72009346d71e79a992cb23d4018dce6b17e",
     "assets/models/city-rug-v4.rbxmx": "31047e3ada58c6236046587cce2948ef64ea165d090675e56635df2f1cc100d8",
-    "assets/models/city-toys-v4.rbxmx": "ee955722f2259c63c51d2ce8cdc50acc16d34d9c949faadd2cfc6a78da889094",
+    "assets/models/city-toys-v4.rbxmx": "928c1dcf8fc87262afc75bbafa7aa5d5e41d542dd82326f8b52f5224d9e7929c",
     "assets/models/classroom-decor.rbxmx": "3ab3092ee607c5ea8a26089f8575da66d360158a6946863b72f24456127a5478",
     "assets/models/classroom.rbxmx": "4f61f8fee8aced7adc1d182ae7b6d0c4b831687e23110efaa5af140c5f5253ea",
     "assets/models/ducts.model.json": "ee9e34aa26304569cf2dfee6b1f3045ceb80f7f220886f783beb038f61488819",
-    "assets/models/equipment/equipment.rbxmx": "a8160169da9b62fd1121343e67c69879468372d93858f751ce3cf75a944f78cb",
+    "assets/models/equipment/equipment.rbxmx": "d552c77f7966a5c7a41238aeacd48f3d3e9cc3ca19b9f34e46b901f2cf9e8e1b",
     "assets/models/ninja/ninja-rig.rbxm": "50a61a93b85a9d5317840730542e4a994a0dfa96fa9953f10540bd96619b3bbe",
-    "assets/models/paper-plane.rbxmx": "5bd1ec596de7ad8e59798968b9d19ae6b927c53205a3cf8ebaec46873541e3ef",
-    "assets/models/planes/pieces.rbxmx": "93e63eaca94bae74ff478ced49fb1c0858a4dd91efc82fdd3d38059ba9c47cff",
-    "assets/models/planes/skin-looks.rbxmx": "9dc0c8da41914ddbcd83674092e7e14371df209c1436f2c0ee4475c31ec27d1a",
+    "assets/models/paper-plane.rbxmx": "98f9885f40900bc3c39094d146039a48a22de126d707530dcbf48105b8a00612",
+    "assets/models/planes/pieces.rbxmx": "19518623c38c3149aa3b051cd02799f46c54837427f05b644924efa7487b5f37",
+    "assets/models/planes/skin-looks.rbxmx": "0824d8e268cb05a0ec7f0e72001d73580623a3cec08afde31120ae45c3bf521b",
     "assets/models/schoolyard.rbxm": "da254ff3b66a199181fcd5c964b43ac3aa02e8b5bab54198b9cabbc5aef6a95d",
     "assets/models/toys/chalk-eraser/chalk-eraser.rbxmx": "740539f595d2c7efa2b0ba4a142a9f948e0f47b0860b78115bc0b903d8f55538",
-    "assets/models/toys/speed-bolt/speed-bolt.rbxmx": "f7609db207c3efb5972402b83cb145f147867ff6fa3f917c26b072d505e4032e",
+    "assets/models/toys/speed-bolt/speed-bolt.rbxmx": "acc593d195e640abc68790fccb9741723935ebf36e3e8d0b02e2dc15c8c26124",
     "assets/models/toys/winner-books/winner-books.rbxm": "c99cf26c5b22bc143ea16186e9d1d548f32c7e05f91806373a8434f8bf49c1ae",
     "assets/models/trails/cloak-stream.rbxm": "7ebc16416c3422753e474f29ddda8969fa67ea0b735a177035f010c4057f934d",
-    "assets/models/trails/cow.rbxmx": "57fd34aca09b684a8454add202d251fb5476c399071547265e307252c187b783",
-    "assets/models/trails/spirit-looks.rbxmx": "14eb2820dce0cc4c75dc73292f076c0d12f40f04783405f2e0f3056f4fd0cded",
-    "config/catalog.json": "98215bf249e35d9a9a9e2829533aeba16444a510bcd21b0b8d6286b0640df1e0",
-    "config/commerce.json": "14d70da9d9dc55c331eeb28bde58f7a7e03b11b47f2772f44b48bb13f8c9eb66",
-    "config/economy.json": "f9e568cf229cdfd470f61e3f89ad0b1c99fd0c187ea1f095139e20aea9d1f803",
+    "assets/models/trails/cow.rbxmx": "2d264c7f473ed7be925563638aa603328ee1a5761aa86d22ce395ad4c32d7ee2",
+    "assets/models/trails/spirit-looks.rbxmx": "eb156bdb91ac3c3063c0fb2f0df1da2a01c8f8dd18ef13e3377b1577ad7172fe",
+    "config/catalog.json": "4634836f3701bab0cf6a684e9a39be91bd3d20a87199127ee886b2dd5d88a4dd",
+    "config/commerce.json": "83440cb2b00229a13879a7e633247ad91c8213660612c43f298f3b2ffacaf285",
+    "config/economy.json": "d210cb6db6bb5e9a065a726c4d1d163306874ad38b2feb5ab2d7ba277d305253",
     "config/emotes.json": "7cd4e4f2fb839ae79b0f90db8cef5f33ad598c521f9c25a37f8ad960d5b08917",
-    "config/gameplay.json": "950a669934475d23f5d8fcf944ffe0173ed4568284927f890a0434aa73bcdf6a",
-    "config/graffiti-fit.json": "ce067198a0626948fe4457ccf79a1bf267ef7ed9463715fe5f061c698c9426f4",
-    "config/looks.json": "e2c4211b9f304f9cfa378fc9288bd1adf6368ba2cc9cc1b21718b358661e5c7e",
-    "config/missions.json": "f3f188cb226dbf1ca86ccf6d9f42659e345f0d55f9ea683c4cca4d5a5eaf0eac",
+    "config/gameplay.json": "f88950d819a1cf314316f1076d7f9b9fb3ab64bef9cf179bdfd963fa28148245",
+    "config/graffiti-fit.json": "2680a5d0921696ad91146f36b6ca494626a6e468b99fae2d7a44775bde05a65a",
+    "config/light-town.json": "04d22e0652d7533f7b830e8692750e5c586e09db33debc8af56d5adf3ee4337a",
+    "config/looks.json": "eb5ad41c107d08b87f83bb05955e99b5938ec7f03328d83d95a40c390dff889e",
+    "config/missions.json": "35a69edff76d1c9cbfc3d52d169528060433b8fc8c310a53896c04fadf5f2cf6",
     "config/monorail-track.json": "cc3201b4ef08f23ae2b87e7a5ec8390d48cb4f59ab8605b9d13200ce753e2139",
-    "config/server.json": "17968f8f820c500972824ec2ffd320325091f0d5fd61a3ed5009cbc4e8a563d6",
-    "config/skin-motion.json": "abcb74cfa89e044270035e716db603290a6403c7c22606a6a9dce2a2fe65567a",
-    "config/skin-pictures.json": "ce94ec25f1a14e322e1eb9d3c98c74afb00e4ceb8bb604611a7e64f5e6df3a2d",
-    "config/skin-pieces.json": "35fbd297c78af7d4b7eb5ee8ed1a87451c432f6772cce081f3e15b14c629c0f3",
+    "config/part-conditions.json": "d255970e76bd8785a49ee0c567ffb5dc6300d829c97eec17cb586f0ff1d82879",
+    "config/server.json": "1d2e7093a02b8f21c6a800bf42808c62eed6cc615f096872f5304c5ad58ca6fb",
+    "config/skin-motion.json": "ea17e39a2c7a7b0462525bb06e03b7f5a668abb7bf134fa975687344de75b51c",
+    "config/skin-pictures.json": "fe914c82fa187479ccbf7af582b47a1518d4f8d7037a4b39edc7854be0edc85e",
+    "config/skin-pieces.json": "7dbd20982ccb4b67c266843135f17315d6a1c032c6f917d58af38882d21b53ad",
     "config/skin-shapes.json": "3fa7a2eff0164bdbfc8847a6f779e9b0c343769b8a3c4f88888ad89fbce20f2c",
-    "config/skin-sizes.json": "0902fee596594f32818c89b313c3b97d0d97213fef3b8da24790c526eb40ca9f",
-    "config/skin-undersides.json": "0081083e026c302848e329f68bb582ca1dd8217e7d0a9a8e374c1c0e762dd6bb",
-    "config/town-colours.json": "79845d9bd61807fb783dad50143be22a2129a1cc0f50a31169baffb791adf7a8",
-    "config/trails.json": "dfb1733fbbd3d3a3803c474fb9dba7826fbd681d8621b290cd5202bf785cd152",
-    "default.project.json": "8645372fde9846e757d207f4be1c3f0abf700ea9cdd924f850eb6ac8e26eceba",
-    "serve.project.json": "777d1b93e5452a8cc8a212aeef4bd4a1d600b1d9c3f1eff82a492bed66aece42"
+    "config/skin-sizes.json": "09e332c2731d1c93d942a30c2713798f6aa3e905fe7951e35cc73630bbcd3092",
+    "config/skin-undersides.json": "bbd276a2f06dc9e6db8ed132144fd1a9657334d80c68db2380ea2806c54a1c32",
+    "config/town-colours.json": "296bd74c1ba69a9efbd9f35a92c27b4116752fbee37a097d2585187c7aee9018",
+    "config/trails.json": "82e307afd0a4ed0752e491f1a15a76abe8cc7ff04d70da82b6bc9709b750332b",
+    "default.project.json": "18ff58105e466c5fbbc37bcdef8e7b6eb31e331ddfd591fdccb021b20530b863",
+    "serve.project.json": "f955ae8f7d58566d1727492ed7e2f21e4fdd82e96e00ecd17a73806bd2f083bf"
   },
-  "layout": "c9f14d4b43d3355fa91e9cd2f39efddf6b71820272d4459fa4a0add068c1e0e8"
+  "layout": "06f493ec004f64673d8818fc56b15ae2ab8ee51fec1dc1b50eecb66fa30adf2f"
 }

@@ -342,9 +342,11 @@ def checkpoint(raw):
 if __name__=='__main__':
     parser=argparse.ArgumentParser()
     parser.add_argument('--checkpoint',action='store_true')
+    parser.add_argument('--published',action='store_true')
     parser.add_argument('--apply',action='store_true')
     parser.add_argument('--staged',action='store_true')
     args=parser.parse_args()
+    if args.published and not args.checkpoint:parser.error('--published requires --checkpoint')
     assert WORK.name=='update-one' and PLACE.name=='ThreeMaps-FlightTest.rbxlx'
     lock=PLACE.with_suffix('.rbxlx.lock')
     staged=PLACE.with_suffix('.building')
@@ -356,7 +358,7 @@ if __name__=='__main__':
     raw=source.read_bytes()
     if args.checkpoint:
         from parity import audit
-        audit(raw, report=True)
+        audit(raw, report=True,published=args.published)
     result=stage(raw) if args.staged else build(raw)
     assert b'ffp_plush/' not in result, 'Refresh the local Plush recordings from the registry'
     for key,record in records['audio'].items():

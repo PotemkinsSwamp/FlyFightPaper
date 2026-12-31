@@ -48,12 +48,12 @@ end
 -- Only the server writes these lifetime records. The balance is derived
 -- from rank minus permanent selections, so a repeated join cannot award more.
 local Ladder=require(root.Trial.Ladder)
+local Upgrades=require(root.Shared.PartUpgrades)
 local starters=economy.starterOwnership(catalog)
 local categories={}
 for id,entry in catalog.byId do
-    if not starters[id] and entry.paper_price>0 then
-        categories[id]=if entry.slot or entry.boost_seconds then "part" else "gear"
-    end
+    if entry.slot then categories[id]="part"
+    elseif not entry.boost_seconds and not starters[id] and entry.paper_price>0 then categories[id]="gear" end
 end
 local function history(p)
     p.tokens=p.tokens or {seen={},kept={},builds={}}
@@ -89,7 +89,7 @@ local function restore(p)
     if not p.tokens then return end
     local level=Progress.level(p)
     for id,kind in p.tokens.kept do
-        if categories[id]==kind then p.ownership[id]=true end
+        if kind=="gear" and categories[id]==kind then p.ownership[id]=true end
     end
     for key,old in p.tokens.builds do
         local slot=p.presets[tonumber(key)]
@@ -107,6 +107,9 @@ function Progress.refresh(p)
     restore(p)
 end
 local function eligible(p,id)
+    if categories[id]=="part" then
+        return Upgrades.count(p.upgrades,id)==Upgrades.PER_PART
+    end
     if not categories[id] or p.paid[id]=="legacy" then return false end
     return (p.tokens and p.tokens.seen[id]==true) or p.paid[id]=="new"
         or p.ownership[id]==true
@@ -119,7 +122,7 @@ function Progress.spend(p,kind,id)
     local log=history(p)
     log.seen[id]=true
     log.direct=log.direct or {}
-    if p.ownership[id]==true then log.direct[id]=true end
+    if kind=="part" or p.ownership[id]==true then log.direct[id]=true end
     -- Spend the oldest grant first. A full reset is the only way to remove one.
     log.order=log.order or {}
     local n=1
@@ -138,7 +141,8 @@ end
 local function afterReset(p)
     local level=Progress.level(p)
     local owned=table.clone(p.ownership)
-    for id in p.tokens.kept do
+    for id,kind in p.tokens.kept do
+        if kind=="part" then continue end
         if not retained(p,id,level) then owned[id]=nil end
     end
     local parked={}
@@ -162,6 +166,9 @@ function Progress.respec(p)
     end
     p.paperMilli-=cost
     p.ownership=owned
+    for id,kind in log.kept do
+        if kind=="part" and not (log.direct and log.direct[id]) then p.upgrades[id]=nil end
+    end
     log.kept={}
     log.order={}
     log.direct={}
@@ -188,7 +195,7 @@ function Progress.wallet(p)
             table.insert(wallet.items,{id=id,kind=kind,name=entry.name,level=entry.min_level,
                 class=if kind=="gear" then entry.class else nil,
                 order=kept and p.tokens.order and p.tokens.order[id] or 0,
-                kept=kept,paid=p.paid[id]~=nil,stays=kept and after[id]==true,
+                kept=kept,paid=p.paid[id]~=nil,stays=kept and (if kind=="part" then p.tokens.direct~=nil and p.tokens.direct[id]==true else after[id]==true),
                 slot=entry.slot or (entry.boost_seconds and "boost" or "weapons")})
         end
     end
@@ -205,7 +212,7 @@ function Progress.new()
     return {
         xpMilli=config.initial_total_xp*1000, paperMilli=config.initial_paper*1000,
         earnedPaperMilli=0,purchasedPaperMilli=0,prestige=0,
-        ownership=copy(economy.starterOwnership(catalog)),paid={},refolds={},
+        ownership=copy(economy.starterOwnership(catalog)),paid={},refolds={},upgrades={},
         presets={{name="First fold",loadout=catalog:starterLoadout()}},
         statistics={matches=0,wins=0,eliminations=0,assists=0,damage=0,zonePoints=0,
             targets=0,deaths=0,best=0,podiums=0,mostFolds=0},
@@ -284,6 +291,7 @@ function Progress.prestige(before,inMatch,early)
     local result,err=economy.prestige(candidate,catalog,"vault:"..tostring(before.prestige+1))
     if not result then return nil,err end
     local p=copy(result.profile)
+    p.upgrades=Upgrades.retained({upgrades=candidate.upgrades,protected=candidate.tokens.kept},true)
     unlockPaid(p)
     restore(p)
     for i,preset in before.presets do

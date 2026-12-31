@@ -11,7 +11,7 @@ return function()
     local Match=require(game.ServerScriptService.FlyFightPaper.MatchService)
     local participant={key="test",wantedPaper=0,present=true,connected=true,qualified=true,kills=0,devFull=true,
         eligibleIntervals={},activityIntervals={}}
-    local round={id="log",mode="FFA",participants={test=participant},endsAt=60}
+    local round={id="log",mode="FFA",participants={test=participant},fullSeconds=60*require(root.Generated.Economy).completion_min_active_share,endsAt=60}
     local engine=setmetatable({now=0,serial=1,seed=1,round=round,context={
         clock={now=function()return 40 end},config={rounds={results_seconds=5}},
         economy=require(root.Generated.Economy)}},Match)

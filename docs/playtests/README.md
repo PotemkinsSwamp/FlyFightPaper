@@ -1,5 +1,7 @@
 # Playtests
 
+- [2026-12-31 Published game and Mint protection in ThreeMaps](2026-12-31-public-refresh.md)
+
 - [2026-12-22 Permanent Prestige unlocks](2026-12-22-prestige-tokens.md)
 
 - [2026-12-22 Pilot journal in ThreeMaps](2026-12-22-pilot-journal.md)

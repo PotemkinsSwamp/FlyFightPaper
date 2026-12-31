@@ -16,7 +16,7 @@ Ladder.rows={
     {label="Legendary skin",name="Exclusive Legendary skin",art="plane",detail="The first half of the set. Its trail is at Prestige 5."},
     {label="Matching trail",name="Matching Legendary trail",art="trail",detail="Complete the set that starts at Prestige 4."},
     {label="Fold effect",name="Exclusive fold effect",art="star",detail="Both pilots see the effect when you fold another plane."},
-    {label="Part token",name="Permanent part token",art="plane",detail="Keep a purchased part or booster at level 1."},
+    {label="Part token",name="Permanent part token",art="plane",detail="Keep one fully upgraded part at Mint."},
     {label="Mythical set",name="Mythical bundle",art="gift",detail="A Mythical skin and its matching trail together."},
     {label="Desk decor",name="Moving desk decorations",art="gift",detail="Animated trophies for your desk and hangar."},
     {label="Secret + hangar",name="Secret bundle and hangar",art="gift",detail="A Secret skin bundle and the final hangar transformation."},

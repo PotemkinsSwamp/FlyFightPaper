@@ -425,7 +425,7 @@ return function(gui,request,practice,exit)
         for _,item in state.tokens.items do
             if item.kept then table.insert(protected,item.kind) end
         end
-        kept(5,"Unused tokens and unlocks",colors.green)
+        kept(5,"Bought upgrade tokens   "..(state.paidTokens or 0),colors.green)
         if #protected>0 and combined then
             strip(pageRoot,"See "..#protected.." kept",777,664,357,84,"green",function() change(11,{kind=protected[1]}) end)
         else kept(6,"No repeat Robux charge.") end
@@ -435,8 +435,8 @@ return function(gui,request,practice,exit)
             if item.era=="paper" or item.era=="new" then table.insert(items,item) end
         end
         reset(1,"Level "..state.level.." to level 1, zero XP",colors.red)
-        reset(2,"Early access resets.")
-        reset(3,"Starter planes fill locked builds.")
+        reset(2,"Unprotected parts and free tokens")
+        reset(3,"Early access to other gear")
         local pages=math.max(1,math.ceil(#items/2))
         gearIndex=math.min(gearIndex,pages)
         for i=(gearIndex-1)*2+1,math.min(gearIndex*2,#items) do

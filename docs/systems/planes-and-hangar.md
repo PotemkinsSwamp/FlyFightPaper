@@ -1,6 +1,6 @@
 # Planes and hangar
 
-ThreeMaps has a [Prestige wallet and a Tokens button in Customize](../../future/update-one/PRESTIGE-PLAN.md#permanent-unlock-tokens) and [saved-build recovery tests](../playtests/2026-12-22-prestige-tokens.md).
+ThreeMaps has a [Mint protection and a Prestige button in Customize](../../future/update-one/PRESTIGE-PLAN.md#permanent-unlock-tokens) and [upgrade and saved-build checks](../playtests/2026-12-31-public-refresh.md).
 
 The Update 1 [pilot journal](../../future/update-one/ACHIEVEMENTS.md#where-it-stands) connects the hangar reward previews, title list, album goals and Prestige. [FlightTest checks](../playtests/2026-12-22-pilot-journal.md).
 

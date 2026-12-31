@@ -187,7 +187,7 @@ local balance=game.ReplicatedStorage.FlyFightPaper.Trial.Preview:InvokeServer("r
 if balance.part+balance.gear>0 then
     tap("Tokens","Part tokens")
     tap("Part tokens","Filter_body")
-    for _,name in {"body","nose","wings","tail","boost"} do tap("Filter_"..name,"Filter_body") end
+    for _,name in {"body","nose","wings","tail"} do tap("Filter_"..name,"Filter_body") end
     tap("Token wallet","Gear tokens")
     tap("Gear tokens","Filter_heavy")
     for _,name in {"light","medium","heavy"} do tap("Filter_"..name,"Filter_heavy") end

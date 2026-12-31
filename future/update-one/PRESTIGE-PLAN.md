@@ -16,17 +16,17 @@ From My Profile, **Prestige** opens a dedicated school achievement board. A hori
 
 Open **My profile > Prestige > Tokens** or follow View tokens from the ceremony. The wallet shows only the four grants, each with a Prestige rank and either Locked, Ready or the protected item. Blue plane coins are for Parts and orange crossed weapons are for Gear. The oldest available grant of that kind is spent first. Spend order lives alongside the protected item IDs in the trial account so names stay under the same coins.
 
-Use **Hangar > Customize > Tokens** outside a match. The shortcut appears only when the current section has an unspent token. The Prestige board hides Tokens at zero. If there are protected items, **My unlocks** still leads to the reset review. Trying on a previously purchased item goes straight to its confirmation. Otherwise the picker opens to that section. From the wallet choose a token type, then a part section or Light, Medium or Heavy. Tap the picture or Keep to review, then Use token or Cancel. Looking at a card never equips or buys it. The Range and all-unlocked preview cannot spend tokens.
+Use **Hangar > Customize > Prestige** outside a match. The shortcut appears only when the current section has an unspent token. The Prestige board hides Tokens at zero. If there are protected items, **My unlocks** still leads to the reset review. Trying on an eligible item goes straight to its confirmation. Otherwise the picker opens to that section. From the wallet choose a token type, then a part section or Light, Medium or Heavy. Tap the picture or Keep to review, then Use token or Cancel. Looking at a card never equips or buys it. The Range and all-unlocked preview cannot spend tokens.
 
-- The server derives lifetime allowances from Prestige and subtracts tokens in use. Parts include bodies, noses, wings, tails and boosters. Only weapons consume Gear. A first purchase is required. Prior Paper and documented Robux purchases count. Free level rewards, starters, grandfathered items and already protected items cannot consume a token.
-- Keep unused tokens across climbs. A confirmed item becomes available immediately at level 1 without a repeat purchase. It remains subject to mount and capacity rules. The server checks the revision, ownership, category and balance again when applying the change.
+- [Mint protection](../../docs/decisions/2026-12-31-mint-prestige.md) is available at Prestige 1, 3 and 7. Finish all nine upgrades on a body, nose, wing set or tail first. Keep its Stronger and Steadier choices through Prestige and ordinary Unfold. Boosters have no Mint upgrades. The single Prestige 5 Gear token protects a purchased weapon, subject to normal mount and capacity rules.
+- Keep unused protection tokens. On Prestige, clear unprotected upgrades, level-earned upgrade tokens and Unfold count. Restore the purchased upgrade allowance, including previously used credits. Keep no refundable cost on carried parts, so paid tokens cannot be recovered a second time. The server checks eligibility and remaining balance again at confirmation.
 - A locked build uses a temporary starter plane. Its original recipe returns when all its parts are usable, unless the pilot has saved a replacement. The five beta slots remain available. A sixth build from an earlier local trial is archived in the trial ledger. The separate Range stays unchanged.
 - Production still needs trusted prior ownership and a durable transaction record. Do not infer purchase history from a high level, a preview or a Range build. Verify real server changes before release.
 ### Reset tokens
 
 Open Tokens (or My unlocks) > Reset tokens to review a full respec. It costs 10,000 Paper once for all spent tokens. Return every selection together and keep the pilot's rank, level, purchase history and unused tokens. A protected item skips its level and purchase requirements after every Prestige until the pilot resets the tokens.
 
-The review lists each selection and what will happen to it. Equipment bought during this climb stays usable for this climb. An older paid skip returns free at its required level. Earlier Paper purchases need a new purchase or a token to become usable again. Affected builds temporarily use starter planes and recover under the same rules as Prestige. Block empty resets, pending refolds, stale requests, insufficient funds, the all-unlocked account and in-match changes. The server handles the debit and token return in one profile operation.
+A part upgraded on this climb stays Mint after a reset until the next Unfold or Prestige. A part carried across Prestige returns to Crumpled immediately. The review lists each selection and what will happen to it. Equipment bought during this climb stays usable for this climb. An older paid skip returns free at its required level. Earlier Paper purchases need a new purchase or a token to become usable again. Affected builds temporarily use starter planes and recover under the same rules as Prestige. Block empty resets, pending refolds, stale requests, insufficient funds, the all-unlocked account and in-match changes. The server handles the debit and token return in one profile operation.
 
 [Prestige Vault decision](../../docs/decisions/2026-12-21-prestige-tokens.md#prestige-vault-deferred)
 
@@ -38,9 +38,9 @@ Each row adds to earlier rows. FlightTest shows labeled placeholders for the unf
 
 | Prestige | Prize to make later | New lasting benefit at this step |
 |---|---|---|
-| 1 | Rare skin A | One permanent part token. A missed, unsaved gift goes back 21 days. |
+| 1 | Rare skin A | One Mint protection token. A missed, unsaved gift goes back 21 days. |
 | 2 | Trail A matching the Rare skin | Missed gift goes back 14 days. Duplicate refund rises to 8%. |
-| 3 | Exclusive winner emote | One permanent part token. One more free daily mission swap, two total. Missed gift goes back seven days. |
+| 3 | Exclusive winner emote | One Mint protection token. One more free daily mission swap, two total. Missed gift goes back seven days. |
 | 4 | Legendary skin B | Duplicate refund rises to 11%. |
 | 5 | Matching trail B | One permanent gear token. Playtime progress runs 5% faster. Free streak save every ten days. |
 | 6 | Exclusive fold effect visible to the folded pilot | Duplicate refund rises to 14%. |

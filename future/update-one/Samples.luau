@@ -5,13 +5,13 @@ local gifts=require(script.Parent.LevelGifts)
 local Samples={}
 function Samples.fresh()
     local p=P.new()
-    p.ownership.tail_1=true
-    p.ownership.wings_2=true
-    p.ownership.nose_2=true
-    p.paid={wings_2="legacy",nose_2="new"}
-    p.presets[1].loadout.wings="wings_2"
+    p.ownership.boost_spool=true
+    p.ownership.rubber=true
+    p.ownership.boost_band=true
+    p.paid={rubber="legacy",boost_band="new"}
+    p.presets[1].loadout.weapon_mounts[1]="rubber"
     p.presets[2]={name="Long glide",loadout=table.clone(p.presets[1].loadout)}
-    p.presets[2].loadout.nose="nose_2"
+    p.presets[2].loadout.utility="boost_band"
     return p
 end
 function Samples.round(p,plan)

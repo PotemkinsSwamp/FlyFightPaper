@@ -257,7 +257,7 @@ def token_button(text):
     ''')
 
 
-def career_pages(raw):
+def career_pages(raw, *, published=False):
     """Use the reviewed award pages and the same registered album in both layouts."""
     from bind import bind
     from town_sync import replace
@@ -269,11 +269,11 @@ def career_pages(raw):
         name=short(dest)
         if name in pages:
             updated=pages[name]
-        elif name=='server/RoundRuntime':
+        elif not published and name=='server/RoundRuntime':
             anchor='self.profileView:FireClient(player,{paper='
             replacement='self.profileView:FireClient(player,{tokenBalance=require(Root.Trial.FlightEconomy).tokenBalance(profile),paper='
             updated=entry.text if replacement in entry.text else one(entry.text,anchor,replacement)
-        elif name=='client/Hangar':
+        elif not published and name=='client/Hangar':
             anchor='newProfile.ownership, newProfile.looks, newProfile.foldSet'
             replacement='newProfile.tokenBalance, '+anchor
             updated=entry.text if replacement in entry.text else one(entry.text,anchor,replacement)
@@ -300,7 +300,7 @@ def career_pages(raw):
             updated=clean((LAB/'WeatherAwards.luau').read_text(encoding='utf8'))
         elif name in ('client/HangarCustomize','shared/LooksRules'):
             updated=entry.text.replace('Inkstorm','Paper Slicer').replace('Eclipse Reaper','Master Shredder')
-            if name=='client/HangarCustomize':
+            if not published and name=='client/HangarCustomize':
                 updated=token_button(updated)
         else:
             continue
@@ -311,6 +311,8 @@ def career_pages(raw):
 
 def apply(raw):
     from town_sync import town,replace,lab_board
+    if b'<string name="Name">PartUpgrades</string>' in raw and b'<string name="Name">DeskBallot</string>' in raw:
+        return career_pages(raw, published=True)
     old,new=archive(CLICK_FIXES),archive(BASE)
     assert not old.keys()-new.keys()
     scripts,folders=inspect_place(raw)

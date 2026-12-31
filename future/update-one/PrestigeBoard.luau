@@ -283,7 +283,7 @@ end
 B.tokenArt=tokenArt
 
 local filters={
-    part={{"body","Body"},{"nose","Nose"},{"wings","Wings"},{"tail","Tail"},{"boost","Boost"}},
+    part={{"body","Body"},{"nose","Nose"},{"wings","Wings"},{"tail","Tail"}},
     gear={{"light","Light"},{"medium","Medium"},{"heavy","Heavy"}},
 }
 local function bucket(item) return item.class or item.slot end
@@ -307,12 +307,12 @@ function B.tokenRequest(state,request,kind,key)
     end
     return state,{message=if not success then "No change confirmed. Check your balance before trying again."
         elseif kind=="respec" then "Tokens returned. Choose new items whenever you're ready."
-        else "Permanent unlock saved. You can use it at level 1."}
+        elseif kind=="part" then "Mint upgrades protected. Unfold skips this part." else "Permanent unlock saved. You can use it at level 1."}
 end
 
 local function walletHome(p,state,page,choose,blocked)
     local wallet=state.tokens
-    ink(p,"Keep purchases through every Prestige. No level lock or rebuy.",234,205,1452,66,42,navy)
+    ink(p,"Keep a part at Mint or a purchased weapon unlocked through Prestige.",234,205,1452,66,42,navy)
     for i,kind in {"part","gear"} do
         local gear=kind=="gear"
         local w=gear and 542 or 957
@@ -330,7 +330,7 @@ local function walletHome(p,state,page,choose,blocked)
         end
         local title=tokenName(kind).." tokens"
         loud(panel,title,30,24,w-60,80,55,navy)
-        ink(panel,gear and "Weapons only" or "Plane parts and boosters",35,102,w-70,53,37,blue)
+        ink(panel,gear and "Weapons only" or "Fully upgraded parts only",35,102,w-70,53,37,blue)
         for j,rank in grants do
             local cx=(j-.5)*(w-60)/#grants+30
             local locked=state.prestige<rank
@@ -423,7 +423,8 @@ function B.tokens(p,state,page,go,choose,spend,hangar)
             if item.kind=="gear" then gear+=1 else part+=1 end
             picture(left,item,45,y,101,76)
             ink(left,item.name,166,y,542,42,35,navy,Enum.TextXAlignment.Left)
-            local status=if item.stays then "Still usable this climb"
+            local status=if item.kind=="part" then (item.stays and "Stays Mint until your next Prestige or Unfold" or "Returns to Crumpled")
+                elseif item.stays then "Still usable this climb"
                 elseif item.paid then "Free again at level "..item.level
                 else "Relocks until bought or protected again"
             ink(left,status,166,y+43,535,39,29,item.stays and green or color("933720"),Enum.TextXAlignment.Left)
@@ -451,10 +452,10 @@ function B.tokens(p,state,page,go,choose,spend,hangar)
         local c=J.panel(p,"ConfirmChoice",375,233,1170,531,kind=="part" and 1 or 2)
         tokenArt(c,kind,420,98,130)
         picture(c,picked,542,26,268,148)
-        loud(c,"Keep "..picked.name.."?",56,169,1058,95,65,navy)
+        loud(c,"Keep "..picked.name..(kind=="part" and " at Mint?" or "?"),56,169,1058,95,65,navy)
         ink(c,"Use 1 "..key.." token. You will have "..(balance-1).." left.",62,269,1046,60,44)
         ink(c,"Use it at level 1 after every Prestige.",62,331,1046,56,39,green)
-        ink(c,picked.paid and "Your purchase stays yours. The level lock goes away."
+        ink(c,kind=="part" and "Unfold skips this part and its refund." or picked.paid and "Your purchase stays yours. The level lock goes away."
             or "No Paper repurchase while protected.",62,387,1046,50,36,green)
         ink(c,"Resetting all tokens costs "..UI.commas(Ladder.respecPaper).." Paper.",62,448,1046,52,37,color("963C29"))
         J.button(p,"Cancel",426,801,374,122,"red",function() turn() end)
@@ -462,7 +463,7 @@ function B.tokens(p,state,page,go,choose,spend,hangar)
         return
     end
     local tabs=filters[kind]
-    local stride=kind=="gear" and 350 or 306
+    local stride=350
     for i,row in tabs do
         local x=960+(i-(#tabs+1)/2)*stride-138
         local active=group==row[1]
@@ -478,13 +479,14 @@ function B.tokens(p,state,page,go,choose,spend,hangar)
     local caption=if blocked then "Use the level account outside a match to spend tokens."
         elseif page.unowned then "Buy "..page.unowned.." first. Only past purchases can be protected."
         elseif balance==0 then "No tokens available. Check your wallet for unlocks."
-        else "Choose a purchase to keep forever. You can review it first."
+        elseif kind=="part" then "Choose a Mint part to keep its exact upgrades after Prestige."
+        else "Choose a purchased weapon to keep at level 1."
     ink(p,caption,203,355,1514,60,40,navy)
     if #items==0 then
         local c=J.panel(p,"Empty",547,437,826,328,kind=="gear" and 2 or 1)
         tokenArt(c,kind,413,83,102)
-        loud(c,"No purchases here yet",41,145,744,68,50,navy)
-        ink(c,"Buy an item in the hangar first.",52,229,722,57,40)
+        loud(c,kind=="part" and "No Mint parts here yet" or "No purchases here yet",41,145,744,68,50,navy)
+        ink(c,kind=="part" and "Upgrade a part to Mint in the hangar first." or "Buy an item in the hangar first.",52,229,722,57,40)
     else
         local amount=math.min(5,#items-(index-1)*5)
         local step=math.min(389,1540/amount)
@@ -502,7 +504,7 @@ function B.tokens(p,state,page,go,choose,spend,hangar)
             else
                 loud(card,item.name,33,141,width-66,56,41,navy)
             end
-            ink(card,"Level "..item.level,23,199,width-46,42,32,blue)
+            ink(card,kind=="part" and "Mint" or "Level "..item.level,23,199,width-46,42,32,blue)
             if item.kept then
                 J.check(card,width-80,31,52)
                 ink(card,"Protected",22,253,width-44,52,35,green)
@@ -511,7 +513,7 @@ function B.tokens(p,state,page,go,choose,spend,hangar)
                 J.button(card,"Keep",width/2-113,241,226,84,"green",nil)
                 click(card,"Keep_"..item.id,0,0,width,340,function() turn(item.id) end).ZIndex=5
             else
-                ink(card,"Purchased",22,253,width-44,54,36,blue)
+                ink(card,kind=="part" and "Fully upgraded" or "Purchased",22,253,width-44,54,36,blue)
             end
         end
     end
@@ -527,6 +529,7 @@ function B.hangarTokens(ctx)
     if not sheet or sheet:FindFirstChild("TokenOverlay") then return end
     local slot=ctx.state.slot
     local part=ctx.state.trying
+    if type(part)~="table" then part=nil end
     local cover=sheet.Parent
     local overlay=frame(sheet,"TokenOverlay",0,0,1920,1080)
     overlay.ZIndex=80

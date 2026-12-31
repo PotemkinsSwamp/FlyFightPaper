@@ -16,45 +16,38 @@ return function()
     end
     local empty=P.new()
     assert(P.wallet(empty).part==0 and #P.wallet(empty).items==0)
-    empty.ownership.nose_2=true
-    empty.ownership.boost_band=true
     empty.ownership.pencil=true
     empty.ownership.crayon=true
-    empty.presets[1].loadout.nose="nose_2"
-    assert(not P.spend(empty,"part","nose_2"))
+    empty.ownership.boost_twin=true
+    local U=require(script.Parent.Parent.Shared.PartUpgrades)
     local first=assert(P.prestige(empty,false,true))
-    assert(P.wallet(first).part==1 and not first.ownership.nose_2)
-    assert(not P.spend(first,"part","wings_3") and not P.spend(first,"part","pencil"))
-    assert(not P.spend(first,"part","body_standard") and not P.spend(first,"gear","pellet"))
-    assert(P.spend(first,"part","nose_2") and first.presets[1].loadout.nose=="nose_2")
-    assert(not P.spend(first,"part","nose_2") and not P.spend(first,"part","boost_band"))
+    assert(P.wallet(first).part==1)
+    assert(not P.spend(first,"part","boost_twin") and not P.spend(first,"part","pencil"))
+    for i=1,8 do U.add(first.upgrades,"wings_1",1,"paper") end
+    assert(not P.spend(first,"part","wings_1"))
+    U.add(first.upgrades,"wings_1",2,"paper")
+    assert(P.spend(first,"part","wings_1") and not P.spend(first,"part","wings_1"))
     for rank=2,10 do
         first=assert(P.prestige(first,false,true))
-        assert(first.ownership.nose_2 and first.presets[1].loadout.nose=="nose_2")
+        assert(first.upgrades.wings_1[1]==8 and first.upgrades.wings_1[2]==1 and first.upgrades.wings_1[3]==0)
         if rank<5 then assert(not P.spend(first,"gear","pencil"))
         elseif rank==5 then
-            assert(not P.spend(first,"gear","boost_band") and not P.spend(first,"gear","staple"))
+            assert(not P.spend(first,"gear","boost_twin") and not P.spend(first,"gear","staple"))
             assert(P.spend(first,"gear","pencil"))
         end
         if rank>=5 then assert(first.ownership.pencil and not P.spend(first,"gear","crayon")) end
     end
     assert(P.wallet(first).part==2 and P.wallet(first).gear==0)
-    assert(P.spend(first,"part","boost_band") and first.ownership.boost_band)
-    assert(not P.spend(first,"part","nose_2") and P.wallet(first).part==1)
-    local own=P.new()
-    own.prestige=5
-    own.paperMilli=20000500
-    own.ownership.tail_1=true
-    assert(P.spend(own,"part","tail_1"))
-    own.refolds={pending=true}
-    assert(not P.respec(own) and own.paperMilli==20000500)
-    own.refolds={}
-    assert(P.respec(own) and own.paperMilli==10000500 and own.ownership.tail_1)
-    assert(not P.respec(own) and own.paperMilli==10000500)
-    assert(P.spend(own,"part","tail_1"))
-    own=assert(P.prestige(own,false,true))
-    assert(P.respec(own) and own.paperMilli==500 and not own.ownership.tail_1)
-    assert(P.wallet(own).part==2 and P.wallet(own).gear==1)
+    first.paperMilli=20000500
+    first.refolds={pending=true}
+    assert(not P.respec(first) and first.paperMilli==20000500)
+    first.refolds={}
+    assert(P.respec(first) and first.paperMilli==10000500 and not first.ownership.pencil and not first.upgrades.wings_1)
+    assert(not P.respec(first) and first.paperMilli==10000500)
+    first.ownership.crayon=true
+    assert(P.spend(first,"gear","crayon"))
+    assert(P.respec(first) and first.paperMilli==500 and first.ownership.crayon)
+    assert(P.wallet(first).part==3 and P.wallet(first).gear==1)
     local refunds={280,280,448,448,616,616,784,784,952,952,1120}
     for n=0,10 do
         local test=ladder.example(n)
@@ -83,18 +76,18 @@ return function()
     local promoted=assert(P.prestige(r,false))
     assert(P.level(promoted)==1 and promoted.prestige==1 and promoted.xpMilli==0)
     assert(promoted.paperMilli==r.paperMilli and promoted.statistics.matches==r.statistics.matches)
-    assert(promoted.presets[1].loadout.wings=="wings_2" and promoted.presets[2].loadout.nose=="nose_0")
-    assert(promoted.presets[2].name=="Long glide" and promoted.ownership.wings_2)
-    assert(not promoted.ownership.nose_2 and not promoted.ownership.tail_1 and promoted.paid.nose_2=="new")
+    assert(promoted.presets[1].loadout.weapon_mounts[1]=="rubber" and promoted.presets[2].loadout.utility==nil)
+    assert(promoted.presets[2].name=="Long glide" and promoted.ownership.rubber)
+    assert(not promoted.ownership.boost_band and not promoted.ownership.boost_spool and promoted.paid.boost_band=="new")
     local again=S.untilLevel(promoted,5)
     assert(again.last.extraXP>0 and again.last.extraPaper>0)
-    assert(again.ownership.nose_2 and again.ownership.wings_2 and not again.ownership.tail_1)
+    assert(again.ownership.boost_band and again.ownership.rubber and not again.ownership.boost_spool)
     assert(again.rewards.slots==48+P.level(again) and again.rewards.paper==1274+(P.level(again)-1)*10)
     local partial=S.untilLevel(p,20)
     local skipped=assert(P.prestige(partial,false,true))
     assert(skipped.early==1 and skipped.earned==0 and skipped.xpMilli==0)
     assert(skipped.paperMilli==partial.paperMilli and skipped.rewards.slots==partial.rewards.slots)
-    assert(not next(skipped.rewards.chests) and not skipped.ownership.nose_2 and skipped.ownership.wings_2)
+    assert(not next(skipped.rewards.chests) and not skipped.ownership.boost_band and skipped.ownership.rubber)
     assert(not P.prestige(partial,true,true) and not P.prestige(r,false,true))
     local blocked=table.clone(partial)
     blocked.refolds={pending=true}
@@ -109,7 +102,7 @@ return function()
         local atCap=S.untilLevel(pilot,P.cap)
         local nextPilot=assert(P.prestige(atCap,false))
         assert(nextPilot.prestige==rank and nextPilot.paperMilli==atCap.paperMilli)
-        assert(nextPilot.ownership.wings_2 and not nextPilot.ownership.nose_2)
+        assert(nextPilot.ownership.rubber and not nextPilot.ownership.boost_band)
         assert(nextPilot.statistics.matches==atCap.statistics.matches)
         pilot=nextPilot
     end

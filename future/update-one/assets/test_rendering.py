@@ -5,7 +5,8 @@ import subprocess
 
 from bind import PLACE
 from mirror import REPO, inspect_place, key
-from sync_beta import BASE, archive
+from sync_beta import archive
+from release_2520 import PIN
 
 BEFORE = '905797dcd28fc6b3e10d6402b8da1f4454596b8e'
 AFTER = 'a21badd07dde1fb5f440bfbb7daf89d1c3775aa6'
@@ -19,16 +20,21 @@ def run():
     files = subprocess.check_output(['git', '-C', str(REPO), 'diff', '--name-only',
                                      BEFORE, AFTER, '--', 'src']).decode().splitlines()
     assert len(files) == 27
-    initial, final = archive(BEFORE), archive(BASE)
+    initial, final = archive(BEFORE), archive(AFTER)
+    public = archive(PIN)
     saved, _ = inspect_place(PLACE.read_bytes())
     same, extended = [], []
     for path in files:
+        if path == 'src/client/InView.luau':
+            assert path not in public and key(path) not in saved
+            path = 'src/shared/InView.luau'
         text = saved[key(path)].text
-        if text == final[path]:
+        if text == public[path]:
             same.append(path)
             continue
         extended.append(path)
         body = compact(text)
+        upstream = compact(public[path])
         name = path.split('/')[-1]
         # These three use a different owner or batching implementation.
         if name == 'FireShot.luau':
@@ -53,7 +59,10 @@ def run():
         for line in difflib.unified_diff(initial.get(path,'').splitlines(), final[path].splitlines(), n=0):
             if line.startswith('+') and not line.startswith('+++'):
                 expected = line[1:].split('--')[0].strip()
-                assert compact(variants.get(expected,expected)) in body, (path, line)
+                # A later public edit supersedes older line-level changes.
+                # Exact public and integrated source fingerprints are checked separately.
+                if compact(expected) in upstream:
+                    assert compact(variants.get(expected,expected)) in body, (path, line)
     effects = saved[key('src/client/LegendaryTrailEffects.luau')].text
     step = effects.split('function Effects.step(',1)[1].split('function Effects.destroy(',1)[0]
     assert step.count('Effects.due(') == 1

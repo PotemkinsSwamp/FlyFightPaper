@@ -108,7 +108,36 @@ def layout(raw):
     return result.hexdigest()
 
 
-def audit(raw, report=False):
+def published_sources():
+    from sync_beta import archive
+    from release_2520 import PIN
+    result = {}
+    for rel,text in archive(PIN).items():
+        kind = ('Script' if rel.endswith('.server.luau') else
+                'LocalScript' if rel.endswith('.client.luau') else 'ModuleScript')
+        assert key(rel) not in result
+        result[key(rel)] = kind, digest(text)
+    return result
+
+
+def published_inputs():
+    import subprocess
+    from release_2520 import PIN
+    def git(*args):
+        return subprocess.check_output(['git','-C',str(REPO),*args])
+    projects = ['default.project.json','serve.project.json']
+    paths = set(projects)
+    for name in projects:
+        paths.update(re.findall(r'"\$path":\s*"(assets/[^"]+)"', git('show',PIN+':'+name).decode()))
+    files = git('ls-tree','-r','--name-only',PIN,'--','config',*sorted(paths)).decode().splitlines()
+    assert all(any(f==p or f.startswith(p+'/') for f in files) for p in paths)
+    for f in files:
+        if f.startswith('config/') and not f.endswith('.json'):
+            continue
+        yield f, hashlib.sha256(git('show',PIN+':'+f)).hexdigest()
+
+
+def audit(raw, report=False, *, published=False):
     rules = json.loads(RULES.read_text(encoding='utf8'))
     approved = {}
     for reason, entries in rules['groups'].items():
@@ -116,10 +145,10 @@ def audit(raw, report=False):
             raise ValueError('Each exception needs a single named reason')
         approved.update(entries)
     actual,_ = inspect_place(raw)
-    base = current()
+    base = published_sources() if published else current()
     rows, errors, equal = changes(base, actual)
     errors.extend(check(rows,approved,'script'))
-    errors.extend(check(dict(inputs()),rules['inputs'],'pre-beta input'))
+    errors.extend(check(dict(published_inputs() if published else inputs()),rules['inputs'],'pre-beta input'))
     if layout(raw) != rules['layout']:
         errors.append('ThreeMaps structure or non-code data changed. Inspect the saved export.')
     if report:
@@ -134,4 +163,7 @@ def audit(raw, report=False):
 
 if __name__ == '__main__':
     from bind import PLACE
-    audit(PLACE.read_bytes(),True)
+    import argparse
+    cli=argparse.ArgumentParser()
+    cli.add_argument("--published",action="store_true")
+    audit(PLACE.read_bytes(),True,published=cli.parse_args().published)

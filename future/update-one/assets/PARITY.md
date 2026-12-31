@@ -1,5 +1,11 @@
 # Checking ThreeMaps against pre-beta
 
+## December 31 public baseline
+
+Use `python -B future/update-one/assets/bind.py --checkpoint --published` to compare the saved local ThreeMaps file with published release 2520. The [pin](release_2520.py) selects the matching public source, tests and project inputs independently of later edits to main. Without --published the comparison still reports live branch drift. Keep public experiments out of this rehearsal.
+
+The one-time migration takes the prior December wallet export as bytes. Run release_2520.build in memory. It uses the [reviewed line edits](release_merge.json), the Prestige and journal sources and the two pinned mesh catalogs. On a rebuild, apply the HANGARS step in local Studio Edit to recook the 32 precise doorway hulls before saving. Keep the one existing place. For an already migrated place the binder skips obsolete patches and can refresh the journal directly. [Studio results](../../../docs/playtests/2026-12-31-public-refresh.md).
+
 ## December 21 baseline
 
 [Final merge](sync_beta.py) brings the pre-beta sources through the tutorial playlist and three approved Hangar Range songs into the earlier December 20 rehearsal. [Town changes](town_sync.py) apply [measured classroom deltas](town_delta.json) by name and position to the parked city. This is also the city under Snow Day. Keep the old starting pin in mirror.py. The final merge runs after the six extra trails and seasonal skins are bound.
@@ -23,6 +29,6 @@ The [December refresh](refresh_beta.py) comes first. [The test and input merge](
 
 ## Studio
 
-Start muted. At the menu run the [pass](../PassChecks.luau) and [perk](../PerkChecks.luau) checks on disposable accounts. Join Classroom City for the pre-beta duct and zone checks. Run `python -B future/update-one/assets/trial_suite.py` with the matching local file open in Play. The [Studio runner](trial_suite.py) uses the local Play server only and applies the current town settings to the test context.
+Start muted in a fresh Play session. The original creator code and lesson time tests retain state on a second run in the same server. At the menu run the [pass](../PassChecks.luau) and [perk](../PerkChecks.luau) checks on disposable accounts. Join Classroom City for the pre-beta duct and zone checks. Run `python -B future/update-one/assets/trial_suite.py` with the matching local file open in Play. The [Studio runner](trial_suite.py) uses the local Play server only and applies the current town settings to the test context.
 
-The original runner goes first, unchanged. The second pass reruns six whole suites in memory with the trial's actual rules. It checks simulated sales, the extra mission swaps, the prestige badge sheet, Toybox items, trail types and exclusion of earned items from weekly deals. The command rejects a changed original failure list or count, an invalid test replacement or a failed revised check. Review both totals. An expected pre-beta difference is still a failure under the original rule.
+The original runner goes first, unchanged. The second pass compares the published flight and aim failures in isolation. Ten complete suites run in memory with the trial rules and a valid MeshPart for SurfaceAppearance. The runner reports the original failures even when every difference is accounted for. Never replace the public test scripts with trial expectations.

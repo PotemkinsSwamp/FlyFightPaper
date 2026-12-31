@@ -22,7 +22,7 @@ local function ensure(p)
 end
 local function extract(p,t)
     local v=P.new()
-    for _,key in {"paperMilli","earnedPaperMilli","purchasedPaperMilli","xpMilli","prestige","ownership","presets","refolds"} do
+    for _,key in {"paperMilli","earnedPaperMilli","purchasedPaperMilli","xpMilli","prestige","ownership","presets","refolds","upgrades"} do
         v[key]=p[key]
     end
     for _,key in {"tokens","paid","rewards","earned","early","lastGift","lastLevels","last"} do v[key]=t[key] end
@@ -42,6 +42,7 @@ function E.describe(p)
     state.rev=t.revision
     state.awards=Achievements.view(p)
     local book=require(script.Parent.PilotCollection)
+    state.paidTokens=p.tokensBought or 0
     state.album=book.current(p)
     state.albumOwned=book.owned(p)
     state.titleOwned=book.ownedTitles(p)
@@ -183,13 +184,14 @@ function E.apply(p,op)
         local view=extract(p,t)
         local ok,err=P.respec(view)
         if not ok then return nil,err end
-        p.ownership,p.paperMilli=view.ownership,view.paperMilli
+        p.ownership,p.paperMilli,p.upgrades=view.ownership,view.paperMilli,view.upgrades
         t.tokens=view.tokens
     elseif op.mode=="hold" then
         if p.prestige~=op.rank or op.early~=(P.level(p)<P.cap) then return nil,"review_again" end
         local result,err=P.prestige(extract(p,t),false,op.early)
         if not result then return nil,err end
         p.prestige,p.presets,p.xpMilli,p.ownership=result.prestige,result.presets,result.xpMilli,result.ownership
+        p.upgrades,p.unfolds=result.upgrades,0
         p.unlocksSeen=1
         t.rewards,t.early,t.earned=result.rewards,result.early,result.earned
         t.tokens=result.tokens
