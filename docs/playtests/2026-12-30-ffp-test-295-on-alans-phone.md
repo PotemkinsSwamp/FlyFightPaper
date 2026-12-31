@@ -23,6 +23,10 @@ As a brand-new player: the Crash Course, two or three beginner matches, slow mod
 
 What opens now comes later, the XP stays: [decided and built](../decisions/2026-12-30-the-crayon-opens-later.md).
 
+**Later the same evening, FFP Test 300:** "I just destroyed it with the paper pellets", before the lock-on. The runaway plane has 30 health; pellets took it down in 1.3 s, in the boost step too. And the lock fills by aiming alone, so the
+words went on to "Keep it in the circle!" and "It chases by itself!" with right click never pressed. Now pellets leave it at 1 health at least, the eraser waits for its lock, and the words are "Aim at it: lock on!", "Keep it in the circle!", "Locked! Hold right click!",
+and "It chases by itself!" only once an eraser is really away. Played in Studio with left click held all through (PC, muted); not on a phone.
+
 "The low version looks fine to me": the plainer kids in slow mode are settled.
 
 Back to [playtests](README.md)

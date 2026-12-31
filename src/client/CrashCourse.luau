@@ -127,10 +127,10 @@ local function eraser() -- something to look forward to
 	return { text = function(ctx)
 			if ctx.count("PalFolds") > (ctx.data.start or 0) then return "Boom! Direct hit!" end
 			if ctx.data.fired then return "It chases by itself!" end
-			if (ctx.plane and ctx.plane:GetAttribute("LockProgress") or 0) > 0 then return "Keep it in the circle!" end
-			return "Hold right click: lock on!"
+			local lock = ctx.plane and ctx.plane:GetAttribute("LockProgress") or 0 -- (it fills by aiming alone; the click sends the eraser)
+			return lock >= 1 and "Locked! Hold right click!" or lock > 0 and "Keep it in the circle!" or "Aim at it: lock on!"
 		end, linger = 2,
-		enter = function(ctx) ctx.data.start, ctx.data.since = ctx.count("PalFolds"), os.clock(); Touch.noAuto = true; ctx.lesson({ eraser = true, tire = true, slow = SLOW.eraser }) end,
+		enter = function(ctx) ctx.data.start, ctx.data.since, ctx.data.entered = ctx.count("PalFolds"), os.clock(), os.clock(); Touch.noAuto = true; ctx.lesson({ eraser = true, tire = true, slow = SLOW.eraser }) end,
 		leave = function() Touch.noAuto = nil end,
 		update = function(ctx)
 			local pal = ctx.pal()
@@ -141,11 +141,8 @@ local function eraser() -- something to look forward to
 				ctx.marker(pal.Root.Position, "LOCK ON", 16, pal)
 				ctx.pulse(far and "BoostStrip" or "RightStrip")
 				if not far then ctx.softSpot("EraserSeeker") end
-				-- Locked, then not: it has gone. (Missed after 6 s: the words start over.)
-				local progress = ctx.plane:GetAttribute("LockProgress") or 0
-				if (ctx.data.lock or 0) > 0.85 and progress < 0.2 then ctx.data.fired = os.clock() end
-				if ctx.data.fired and os.clock() - ctx.data.fired > 6 then ctx.data.fired = nil end
-				ctx.data.lock = progress
+				local away = player:GetAttribute("EraserAwayAt") or 0
+				ctx.data.fired = away > ctx.data.entered and os.clock() - away < 6 -- (missed after 6 s: the words start over)
 				if os.clock() - ctx.data.since > STUCK then ctx.data.since = os.clock(); ctx.lesson({ tire = true }) end
 			end
 			return ctx.count("PalFolds") > ctx.data.start

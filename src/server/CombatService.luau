@@ -307,6 +307,7 @@ function Service:fire(p,mount,now)
   if not Rules.canEraser(info.activeErasers) then return false end
   if info.lockPilot and now-info.lockAt>=Config.eraser_lock_seconds and self:targetable(info.lockPilot,now)
    and self:visible(p.body.Position,info.lockPilot.body.Position) then target=info.lockPilot end
+  if not target and p.crash then return false end -- (the Crash Course teaches the lock: held early, it waits for it)
  end
  if not self:launch(p,mount,now,target) then return false end
  Rules.consume(mount,now)
@@ -410,7 +411,9 @@ function Service:hit(attacker,target,amount,now,position,weaponId,far,soak,locke
  -- the records, the size of the hit's burst) gets `told`, what those hits would have done anyway.
  local mine,theirs=target.kind=="bot" and Beginner.row(attacker),attacker.kind=="bot" and Beginner.row(target)
  local times=mine and mine.hits or theirs and theirs.hurt or 1
- local actual=math.min(amount*times,attacker.foeOf==target.id and health-1 or health);if actual<=0 then return end
+ -- The Crash Course's runaway plane is the eraser's (Alan 2026-12-30: "I just destroyed it with the paper pellets"): anything else tears it, never folds it.
+ local spared=attacker.foeOf==target.id or target.pal and target.pal.mode=="away" and not homing
+ local actual=math.min(amount*times,spared and health-1 or health);if actual<=0 then return end
  local told=mine and actual/times or actual
  if target.card then return self:cardHit(attacker,target,health-actual,actual,position,weaponId) end
  if self.flight:calm(target) then return end -- FlightService will take no health, so this cannot start a scoring fight.

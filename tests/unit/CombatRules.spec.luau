@@ -485,6 +485,19 @@ function Spec.run()
 		near(taken[1],10);near(taken[2],12);near(taken[3],1) -- (the soaking itself is not a hit)
 		shooter.model:Destroy();target.model:Destroy()
 	end)
+	test("the Crash Course's runaway plane: pellets tear it, only the eraser folds it (Alan 2026-12-30)",function()
+		local function plane(id) local m=Instance.new("Model");m:SetAttribute("State","FLYING");m:SetAttribute("Health",30)
+			local b=Instance.new("Part");b.Parent=m;return {id=id,model=m,body=b} end
+		local shooter,target=plane("a"),plane("b")
+		local service=setmetatable({info={b={history={}}},events={},cosmeticEvents={},totalHits=0,flight={byId={},calm=function() return false end,catalog=catalog,records={a={damage=0,hits=0}},
+			protected=function() return false end,damage=function(_,p,amount) p.model:SetAttribute("Health",p.model:GetAttribute("Health")-amount) end}},Combat)
+		local function left(weapon) service:hit(shooter,target,20,1,nil,weapon);return target.model:GetAttribute("Health") end
+		target.pal={mode="away"}
+		near(left("pellet"),10);near(left("pellet"),1);near(left("pellet"),1);near(left("eraser"),0)
+		target.model:SetAttribute("Health",30);target.pal.mode="past"
+		left("pellet");near(left("pellet"),0) -- (the one on your tail is the new gun's)
+		shooter.model:Destroy();target.model:Destroy()
+	end)
 	test("the Pellet drops away at about 340 studs, no fade in its damage (Alan 2026-12-22)",function()
 		local weapon=catalog:get("pellet")
 		assert(weapon.capacity==2 and weapon.damage==2 and weapon.damage_by_range==nil and weapon.projectile_speed==1500)
