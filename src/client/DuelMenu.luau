@@ -108,8 +108,8 @@ local function people(card, list, places, empty, ranks)
 			slip(card, "Name", "row", i, x - 14, y + pic + 14, pic + 28, 82, who.id == player.UserId and "You" or who.name, 54)
 			if ranks and places == 1 then
 				local badge = Ranks.badge(who.level, who.prestige)
-				badge.Position, badge.Size, badge.ZIndex, badge.Parent = UDim2.fromOffset(wide / 2 - 160, high - 104), UDim2.fromOffset(78, 78), 3, card
-				words(card, Ranks.name(who.level), wide / 2 - 74, high - 104, 240, 78, 58)
+				badge.Position, badge.Size, badge.ZIndex, badge.Parent = UDim2.fromOffset(wide / 2 - 154, high - 104), UDim2.fromOffset(78, 78), 3, card
+				words(card, Ranks.name(who.level), wide / 2 - 68, high - 104, 230, 78, 58).TextXAlignment = Enum.TextXAlignment.Left
 			end
 		elseif empty == "plus" then
 			local add = PaperUI.button(card, "Invite", "", "", x, y, pic, pic, 0, function() page = "friends";draw() end)
@@ -117,6 +117,9 @@ local function people(card, list, places, empty, ranks)
 			add.ZIndex = 5
 			bar(add, pic / 2, pic / 2, pic * 0.5, pic * 0.14);bar(add, pic / 2, pic / 2, pic * 0.14, pic * 0.5)
 			slip(card, "Name", "row", i, x - 24, y + pic + 14, pic + 48, 82, asking and "Asked..." or "Invite friend", 50)
+		elseif empty == "bot" then
+			Screens.face(card, x, y, pic, nil, i % 2 == 1 and -1.5 or 1.5)
+			slip(card, "Name", "row", i, x - 14, y + pic + 14, pic + 28, 82, "Bot", 54)
 		else
 			words(paper(card, "Nobody", "board", i, x, y, pic, pic), "?", 0, 0, pic, pic, 170)
 		end
@@ -296,7 +299,7 @@ local function ask(question)
 	local card = paper(notice, "Card", "lilac", 0, 0, 0, 640, 250, 1)
 	card.AnchorPoint, card.Position = V(1, 0.5), UDim2.new(1, -16, 0.42, 0)
 	local scale = Instance.new("UIScale")
-	scale.Scale, scale.Parent = ScreenFit.scale(0.34), card
+	scale.Scale, scale.Parent = ScreenFit.scale(0.34) * (PaperUI.isPhone() and 1.3 or 1), card
 	Screens.face(card, 34, 40, 170, question.id, -2)
 	words(card, ("%s: %s?"):format(question.name, question.size == 1 and "1 v 1" or "2 v 2"), 220, 24, 390, 96, 62)
 	local keys = not Input.TouchEnabled
@@ -305,8 +308,11 @@ local function ask(question)
 		if yes then Loading.town(function() Root.RoundAction:FireServer("duel", { act = "reply", yes = true }) end)
 		else Root.RoundAction:FireServer("duel", { act = "reply", yes = false }) end
 	end
-	button(card, "Join", "green", keys and "Join (Y)" or "Join", 214, 126, 210, 92, function() answer(true) end, 50)
-	button(card, "No", "red", keys and "No (N)" or "No", 434, 126, 176, 92, function() answer(false) end, 50)
+	for _, each in { { "Join", "green", "Y", 214, 216, true }, { "No", "red", "N", 440, 172, false } } do
+		local made = PaperUI.button(card, each[1], "", keys and ("%s (%s)"):format(each[1], each[3]) or each[1], each[4], 122, each[5], 100, 0, function() answer(each[6]) end, 56)
+		dress(made, each[2], 0) -- (whole paper at this height: a strip's picture would shrink to fit its width)
+		made.Label.ZIndex = 3
+	end
 	heard = Input.InputBegan:Connect(function(input, taken)
 		if taken then return end
 		if input.KeyCode == Enum.KeyCode.Y then answer(true) elseif input.KeyCode == Enum.KeyCode.N then answer(false) end
