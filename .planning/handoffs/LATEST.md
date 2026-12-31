@@ -20,7 +20,7 @@ Previous (marketing): [TikTok and Moments read, creators picked](handoff-2026-12
 
 [First Fold trails saved](handoff-2026-12-09-1629-trails-lane-first-fold-saved.md). Cloud version 1623 includes Dragon gold and ash, unpublished. Next check ordinary equipment with two players.
 
-★ START HERE (beta): the day's fixes are built and bug-checked, not saved or published. Next: Alan's go to save and publish FFP Test, then his phone. [handoff-2026-12-30-1934-beta-lane-bug-check-done.md](handoff-2026-12-30-1934-beta-lane-bug-check-done.md)
+★ START HERE (beta): the day's fixes are bug-checked and in FFP Test 295 (published 2026-12-30 with Alan's yes). Next: his phone check, then the public game on his go. [handoff-2026-12-30-1934-beta-lane-bug-check-done.md](handoff-2026-12-30-1934-beta-lane-bug-check-done.md)
 Previous (beta): [all the fixes built](handoff-2026-12-30-1925-beta-lane-all-fixes-built.md)
 
 
