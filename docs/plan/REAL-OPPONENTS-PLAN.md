@@ -35,7 +35,7 @@ Alan, 2026-12-29: it stays a course of its own; its end puts them at once into a
   - **Nobody can hide in the hangar (Alan):** every round launches both planes by itself, at the same moment, no matter what. Whoever is away from the screen flies on, goes down and loses the round. The winner of such a duel earns little, since it pays by the minute.
   - **On the screen between rounds:** "You 2, them 1" stays on the screen.
   - **At the end: Rematch or Back to the match.** Leaving in the middle is a loss.
-  - **Finding somebody (Alan): a real player is always looked for first.** After 30 to 45 seconds without one, three buttons: **Keep waiting, Play a bot, Leave** (to a normal match). Keep waiting asks again after the same time. *Claude's details:* you wait in your hangar, where you can change your plane; the looking goes on while the buttons are up. Or challenge somebody in your room straight from the scoreboard. First only people in the same server, because the small map stands beside the match and nobody has to change servers.
+  - **Finding somebody (Alan): a real player is always looked for first.** After 30 to 45 seconds without one, three buttons: **Keep waiting, Play a bot, Leave** (to a normal match). Keep waiting asks again after the same time. **All of it happens in windows over the main menu, not in the hangar (Alan, 2026-12-30);** the hangar comes first with the 15 seconds between rounds. *Claude's detail:* the looking goes on while the buttons are up. Or challenge somebody in your room straight from the scoreboard. First only people in the same server, because the small map stands beside the match and nobody has to change servers.
   - **The bot (Alan): Play a bot says first what it is,** "a bot closely matching you, adapting to the way you play". It changes finely **while you fly**, not from one duel to the next: "if not, I can see it being easy for them". And it should end up a little weaker than you, "so that they feel like they still had to struggle, but they feel like they beat it".
     - *How (Claude's, not agreed):* our bots' skill is already a row of numbers (how fast they react, how far their aim wanders, how hard they turn, how often they dodge). Today there are four fixed sets, rookie to ace; here it slides between them. It starts at your player profile (next point) and moves a little every few seconds: you are clearly ahead, it sharpens; you are losing or haven't hit it for a while, it eases off.
     - **It looks at how you play (Alan):** missed shots, unskilled flying, bumping into things now, and how much you crash and bump in your normal matches. "All these kind of things we can build a profile and the bot can adapt to. And then in the match it can adapt to as well."
@@ -78,14 +78,31 @@ Alan, 2026-12-29: it stays a course of its own; its end puts them at once into a
 ## 3b. Duels, two against two
 Alan, 2026-12-29: 2v2 too, on two maps of their own; 2026-12-30: "Let's work on the stuff with the 2v2s because we didn't do any of that." *Everything below is Claude's proposal, not agreed. What isn't named here is the same as one against one.* The nearest thing in other shooters is Call of Duty's Gunfight: two against two, first to six rounds, no healing and nobody comes back within a round ([official guide](https://www.callofduty.com/guides/blackops6/modes/call-of-duty-guides-black-ops-6-multiplayer-mode-guide-gunfight)).
 
+Alan to the first version (2026-12-30): the pictures "look okay"; it is not much of a risk, "it's kind of just modifying the 1v1. Plus, we already have the maps built"; and [the way in](#from-the-menu-into-a-duel-alan) is his.
+
 **How a round is won.** Both of the other team down, by shots, rams or crashes. Down means out until the next round. First to 3 rounds. Your own shots don't hurt your partner. All four launch by themselves, two desks at each end; sides change every round. Maps: [River Run and The Gates](../world/small-maps.md), taking turns.
 
 **When you go down first,** you watch your partner from behind, with their health on the screen. There is no button to press and nothing to help with. The strip at the top shows four little planes; one that is down turns grey.
 
 **Seeing each other.** Your partner always shows through walls, in blue, as in team matches. The pulse works as in a duel: nobody hit for 12 seconds, and everybody sees the others for a moment. Safety net after 3 minutes: the team with more health left, both added up, wins the round.
 
-**Getting a partner.** The Duel button first asks 1 v 1 or 2 v 2.
-- The second place has a plus: it invites a Roblox friend, or somebody in your room. An invited friend lands beside you as your partner.
+### From the menu into a duel (Alan)
+2026-12-30: "You shouldn't be in the hangar. You still be in the menu"; "you're with your friend, so you invite your friend ... and then you press start matchmaking."
+1. **Duel** on the menu opens a window over it: [1 v 1 or 2 v 2](../../.planning/beta-05/10-duel-choose.jpg).
+2. **2 v 2:** [you and a plus, "Invite friend"](../../.planning/beta-05/16a-2v2-set-up.jpg). When the friend is in, [both planes stand there](../../.planning/beta-05/16b-2v2-with-a-friend.jpg). Then **Start matchmaking**.
+3. **1 v 1:** [the plus is on the other side](../../.planning/beta-05/10b-1v1-set-up.jpg): invite a friend to play against. *Claude's:* once the friend is in, the big button says Fight!, there is nobody left to look for.
+4. **[Looking](../../.planning/beta-05/16c-2v2-search.jpg),** still in the menu. The three buttons come after 30 to 45 seconds: Play bots, Keep waiting, Leave.
+5. **[Found](../../.planning/beta-05/16d-2v2-found.jpg)**, and off you go.
+
+*Claude's details, not agreed:*
+- The plus shows friends who are in your room first; one tap asks them. Below that, "Invite from Roblox" for everybody else: whoever accepts lands in your room and beside you.
+- A friend who is in a match gets [a small note at the side](../../.planning/beta-05/16h-duel-invited.jpg), Join or No. Joining takes them out of the match; what they earned so far stays theirs.
+- Start without a friend works too: the game gives you a partner.
+- After the duel the two of you are back in the window, still together.
+- Four friends: not in this version; the red side can get the same plus later.
+
+
+**Partners**
 - Players in one Roblox party are partners by themselves, if they are in the same room.
 - Nobody invited: the game gives you one.
 
@@ -118,9 +135,9 @@ Alan, 2026-12-29: 2v2 too, on two maps of their own; 2026-12-30: "Let's work on 
 
 The team that loses a plane first still wins 11 to 18 of 100 rounds, so it is worth staying to the end.
 
-**What it costs to build:** on top of one against one it needs the partner and the four places, watching your partner, a bot as partner and a bot taking over a plane. Four planes on a small map are less to draw than twelve in the town. *Claude's advice:* 1 v 1 first, 2 v 2 right after it in the same week; both by January 7 only if the first goes well.
+**What it costs to build:** on top of one against one it needs the partner and the four places, watching your partner, a bot as partner and a bot taking over a plane. Four planes on a small map are less to draw than twelve in the town. The order: 1 v 1, then 2 v 2 on top of it, both for January 7.
 
-**Screens:** [1 v 1 or 2 v 2](../../.planning/beta-05/16a-2v2-choose.jpg), [inviting a partner](../../.planning/beta-05/16b-2v2-invite.jpg), [with a partner](../../.planning/beta-05/16c-2v2-team.jpg), [found](../../.planning/beta-05/16d-2v2-found.jpg), [flying](../../.planning/beta-05/16e-2v2-flying.jpg), [watching](../../.planning/beta-05/16f-2v2-watching.jpg), [the end](../../.planning/beta-05/16g-2v2-end.jpg). Between rounds it is the page of the duel with a second plane.
+**Screens:** the way in as above, [found](../../.planning/beta-05/16d-2v2-found.jpg), [flying](../../.planning/beta-05/16e-2v2-flying.jpg), [watching](../../.planning/beta-05/16f-2v2-watching.jpg), [the end](../../.planning/beta-05/16g-2v2-end.jpg). Between rounds it is the page of the duel with a second plane.
 
 ## Can we tell who is about to leave? (2026-12-30)
 Alan's idea: work out who is more likely to leave and let the bot ease off for them. Match records without the paid testers, 2,709 plays, nearly all in beginner rooms, so read it as a hint.
