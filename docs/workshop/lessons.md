@@ -2937,3 +2937,4 @@ Back to [HOME](../HOME.md)
 - **"Fixed" needs the same measurement again.** The small map's long frame was called fixed after the change, without measuring; it was still 60 to 148 ms.
 - **When one number gets a second meaning, look at every place that reads it.** With the slow heal `MaxHealth` became "what the air can still give back"; `OriginalHealth` is the whole plane. Lesson enemies set only the first and looked shot down.
 - **Clearing `DevLesson` starts Flight School** (every change starts a lesson): set it straight to the next lesson.
+- **Open every page of a shared screen after changing it.** A local named `now` hid the file's `now()`, and the whole Shop was blank in FFP Test for a day. The tests and the code check said nothing.

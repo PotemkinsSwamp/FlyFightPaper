@@ -304,19 +304,21 @@ Alan, 2026-12-30, on [the vault's finds](../research/ADAM-VAULT-2026-12-30.md): 
 
 **Codes come out before January 7 (Alan, 2026-12-30, later):** they have to work "as soon as" the first creator's video comes out, and that one may be ready any day. So codes are the first thing to build. That creator is asked to post only after we say the code works.
 
+**Codes are built (2026-12-30), not published:** [how they work](../systems/economy-and-shop.md#creator-codes).
+
 **Codes. What a code gives (Alan):** **600 Paper, a Sticker chest and a 2x XP boost of 15 minutes.** "Which is a lot, but you know." For scale: a match pays about 330 Paper; a Sticker chest costs 3,000 Paper or 135 Robux in the Shop.
 **Where (Alan):** "We need a code section in the shop."
 
 *How it works (Claude's proposal, not agreed):*
 - The section is its own tab in the Shop, "Codes": one box to type in, one button, and the three gifts drawn beside it. Each code once per player. It works on PC, phone and controller.
 - The chest and the boost are the ones the daily gift already gives, so they wait like those: the chest unopened, the boost until the player starts it.
-- **One creator's code per player** (Alan, 2026-12-30: yes): however far a code is passed on, a player gets one chest. Nobody can stop the passing on.
+- **[One creator's code per player, ever](../decisions/2026-12-30-one-creator-code-per-player.md)** (Alan, 2026-12-30): however far a code is passed on, a player gets one chest. Nobody can stop the passing on.
 - **A code lasts 3 weeks from the first time a player uses it** (Alan). Each code has its own 3 weeks (Claude's reading). A try by Alan, a tester or the creator must not start the clock (Claude's).
 - **One code per creator,** so we see how many players each video brought: a name of theirs, then FFP (Alan). The codes themselves are in the private creators' folder.
 - **A right code is never refused for how it is typed (Alan):** the box shows everything in capitals while you type, and small or capital letters don't matter. Spaces are ignored too (Claude's), so a name typed as two words works.
 - The list lives in the live settings, like the creators' list: a code can be added, ended or changed without a new version. No code goes into this repo (it would name the creator).
 - The server decides, never the player's device: it checks the code, that it hasn't ended and that this player hasn't used it, and allows a few tries a minute.
-- Answers in plain words: "Code used! Here are your gifts", "You already used this code", "This code has ended", "No such code".
+- Answers in plain words: "Code used! Your gifts are here", "You've already gotten your creator code gift", "This code has ended", "No such code".
 - **What to count:** each code used, and whether it was a new player.
 - The box is a new screen: a picture for Alan first.
 - **Its worth, for the videos: "over 180 Robux"** (Alan wanted the whole gift's worth said): chest 135, boost 10, and 600 Paper about 40 at the small pack's rate (1,500 for 99). If a price in the Shop changes, this changes too.

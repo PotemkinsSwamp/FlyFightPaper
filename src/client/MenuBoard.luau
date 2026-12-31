@@ -80,7 +80,7 @@ function Board.new(playerGui, actions)
 	for _, s in {
 		{ "Shop", Art.strip.yellow, 0, 0, 2 }, { "Emotes", Art.strip.green, 1, 0, -2 },
 		{ "Missions", Art.strip.blue, 0, 1, 2 }, { "Rewards", Art.strip.red, 1, 1, -2 },
-		{ "Boosts", Art.strip.yellow, 1, 2, 2 }, -- (Alan 2026-12-19; the left place in its row is the Free chest's)
+		{ "Codes", Art.strip.green, 0, 2, -2 }, { "Boosts", Art.strip.yellow, 1, 2, 2 }, -- (Boosts: Alan 2026-12-19. Codes: straight to the shop's Codes page, 2026-12-30)
 	} do
 		local name, art, col, row, tilt = table.unpack(s)
 		local action = actions[string.lower(name)]
@@ -179,16 +179,19 @@ function Board.new(playerGui, actions)
 	end
 	local catch = Instance.new("TextButton") -- (taps on the chest, the rays and the plate)
 	catch.Name, catch.Text, catch.BackgroundTransparency, catch.AutoButtonColor = "Catch", "", 1, false
-	catch.Size, catch.Parent = UDim2.fromScale(1, 1), free
+	catch.Size, catch.Parent = UDim2.new(0, 132, 1, 0), free -- (the chest only: the Codes strip lies beside it)
 	catch.Activated:Connect(join)
 	-- Drawn in this order: the strip and the plate, then the rays over them, the chest, the burst on top.
-	joinStrip = button(free, "Join", Art.strip.green, "Join our group", 106, 31, 254, 80, 1, join, 38)
+	joinStrip = button(free, "Join", Art.strip.green, "Join our group", 106, 78, 254, 72, 1, join, 38) -- (under the Codes strip)
 	-- The plate: one of the Gift Calendar's hand-torn plates, at its own shape (never stretched).
 	local torn = require(script.Parent.GiftCalendarLayout).pieces.torn4
-	local why = image(free, "Why", UIAssets.dailygift.sheets[torn.sheet], 4, 134, 46 * torn.w / torn.h, 46, -1)
+	local why = image(free, "Why", UIAssets.dailygift.sheets[torn.sheet], 4, 150, 46 * torn.w / torn.h, 46, -1)
 	why.ImageRectOffset, why.ImageRectSize, why.ScaleType = Vector2.new(torn.rx, torn.ry), Vector2.new(torn.pw, torn.ph), Enum.ScaleType.Stretch
 	local whyWords = PaperUI.words(why, "Words", "Ideas · Feedback · News", 0, 0, 1, 1, 25)
 	whyWords.Size, whyWords.TextXAlignment = UDim2.fromScale(1, 1), Enum.TextXAlignment.Center
+	-- A phone has Codes and Boosts lower, so the strip too; the plate's words were too small to read there.
+	PaperUI.onPhone(function(phone) why.Visible = not phone end)
+	PaperUI.phone(joinStrip, { Position = joinStrip.Position + UDim2.fromOffset(0, 30) })
 	local rays = image(free, "Rays", UIAssets.shop.rays, 2, 21, 128, 128, 0)
 	local freeChest = ChestArtwork.picture(image(free, "TrailChest", "", 6, 31, 108, 108, -4), { id = "trail_paper" })
 	local burst = image(free, "Burst", UIAssets.shop.burstNew, 12, 4, 84, 60, 8) -- (clear of the strip at its biggest)
@@ -220,7 +223,9 @@ function Board.new(playerGui, actions)
 	if actions.rewards then TreasureMap.notify(buttons.Rewards, 30, 64) end
 	if actions.boosts then require(script.Parent.BoostsScreen).count(buttons.Boosts, 36, 64) end -- how many boosts you have
 	-- (a phone: lower, or its tap area lies over the lower half of Rewards)
-	if buttons:FindFirstChild("Boosts") then PaperUI.phone(buttons.Boosts, { Position = UDim2.fromOffset(CARD_X + STRIP_W * 1.5 + 9, 950) }) end
+	for i, name in { "Codes", "Boosts" } do
+		if buttons:FindFirstChild(name) then PaperUI.phone(buttons[name], { Position = UDim2.fromOffset(CARD_X + STRIP_W * (i - 0.5) + 9 * (i - 1), 950) }) end
+	end
 
 	-- Bring a friend (Alan 2026-11-30, his pick of three: docs/decisions/2026-11-30-bring-friends.md): a pinned note in the
 	-- bottom-left drawing's place: what you get, the chests you get (inviter_chests, each filling in as a friend you

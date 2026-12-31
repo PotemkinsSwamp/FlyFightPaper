@@ -297,9 +297,9 @@ function ShopScreen.new(playerGui, api)
 		P.say(tile.card.Why, "Words", SHORT[check.status], 8, 0, 160, 50, 27, true)
 	end
 	local ROOM = 10
-	local pages, now = 1, {} -- how many pages, and whose
+	local pages, showing = 1, {} -- how many pages, and whose
 	local function drawFriends(found)
-		now = found
+		showing = found
 		for _, child in grid:GetChildren() do child:Destroy() end
 		table.clear(tiles)
 		pages = math.max(1, math.ceil(#found / ROOM))
@@ -330,7 +330,7 @@ function ShopScreen.new(playerGui, api)
 			P.say(grid, "Pages", turned .. " of " .. pages, 530, 752, 710, 818, 34)
 		end
 	end
-	require(script.Parent.PageTurn).on(grid, function() return pages end, function(by) turned += by; drawFriends(now) end)
+	require(script.Parent.PageTurn).on(grid, function() return pages end, function(by) turned += by; drawFriends(showing) end)
 	-- Your Roblox friends, from Roblox (kept a minute). Studio: workspace DevGiftSelf puts you first, to test alone.
 	local function fetchFriends(done)
 		if friends and os.clock() - fetchedAt < 60 then done(friends, true); return end
@@ -573,7 +573,7 @@ function ShopScreen.new(playerGui, api)
 		words.TextColor3 = WHITE
 		PaperUI.blackOutline(words)
 	end
-	local TABS = PREVIEW and { { "Featured", 180 }, { "Deals", 140 }, { "Chests", 150 }, { "Parts", 134 }, { "Boosts", 150 }, { "Paper", 138 } } or { { "Chests", 150 } }
+	local TABS = PREVIEW and { { "Featured", 164 }, { "Deals", 118 }, { "Chests", 134 }, { "Parts", 114 }, { "Boosts", 134 }, { "Paper", 118 }, { "Codes", 116 } } or { { "Chests", 150 } }
 	local function setUp(isPhone)
 		phone = isPhone
 		if hold then hold:Destroy() end
@@ -1159,7 +1159,73 @@ function ShopScreen.new(playerGui, api)
 			pay(card, 332, 206, 490, 290, Prices.robux(product.key, PRICE[product.key]), 44, function() api.buy(product.key) end)
 		end
 	end
-	local PAGES = { Featured = featured, Deals = dealsPage, Chests = chestsPage, Parts = partsPage, Boosts = boostsPage, Paper = paperPage }
+	-- A code from a creator's video (docs/plan/COME-BACK-TOMORROW-PLAN.md, Codes): type it, press Use, and under it what
+	-- every code gives. The server decides (CodeReply: a count, then its words).
+	local function codesPage()
+		local function white(label) label.TextColor3 = WHITE; PaperUI.blackOutline(label); return label end
+		local top = P.card(page, "Code", 4, 50, 128, 1622, 476)
+		for i, half in Art.cardFeatured do P.pic(top, "Crayon" .. i, half, 14 + (i - 1) * 772, 12, 14 + i * 772, 336) end
+		-- Round the box: a present at each side in its rays, a ticket, and stars.
+		local function present(name, picture, x, y, w, h, rot)
+			move(P.fit(P.pic(top, name .. "Rays", Art.rays, x - 146, y - 146, x + 146, y + 146)), "spin", x)
+			move(P.fit(P.pic(top, name, picture, x - w / 2, y - h / 2, x + w / 2, y + h / 2, rot)), "wobble", x)
+		end
+		present("Box", Art.iconGiftBox, 186, 176, 190, 190, -6)
+		present("Bag", Art.iconGiftBag, 1386, 176, 176, 204, 6)
+		for i, star in { { 384, 70, 54, -14 }, { 344, 288, 38, 10 }, { 452, 34, 30, 20 }, { 1196, 58, 54, 14 }, { 1244, 290, 40, -12 }, { 1120, 36, 30, -20 }, { 60, 50, 34, 12 }, { 1290, 40, 34, 8 } } do
+			local x, y, half = star[1], star[2], star[3] / 2
+			move(P.fit(P.pic(top, "Star" .. i, Art.sparkle, x - half, y - half, x + half, y + half, star[4])), "bob", i * 1.7)
+		end
+		white(P.say(top, "Title", "Got a code?", 480, 18, 1092, 122, 78, true)).Rotation = -2
+		P.strip(top, "Type", "cream", 372, 132, 914, 232)
+		local box = Instance.new("TextBox")
+		box.Name, box.BackgroundTransparency, box.ClearTextOnFocus, box.Text = "Box", 1, false, state.code or ""
+		box.PlaceholderText, box.PlaceholderColor3 = "Type it here", Color3.fromRGB(110, 92, 74)
+		box.FontFace, box.TextSize, box.TextColor3 = PaperUI.font, math.round(46 * K * TEXT), INK
+		box.Position, box.Size, box.Parent = UDim2.fromOffset(30 * K, 6 * K), UDim2.fromOffset(482 * K, 88 * K), top.Type
+		local function send()
+			if box.Text:match("%S") then state.code = box.Text; api.action:FireServer("useCode", box.Text) end
+		end
+		box.FocusLost:Connect(function(enter) if enter then send() end end)
+		local use = P.button(top, "Use", "green", 928, 132, 1200, 232, function()
+			send()
+		end)
+		P.say(use, "Words", "Use code", 14, 0, 258, 100, 48, true)
+		local function reply()
+			for _, name in { "Hint", "Reply", "ReplyShadow" } do if top:FindFirstChild(name) then top[name]:Destroy() end end
+			local said = me:GetAttribute("CodeReply")
+			said = said ~= state.oldReply and said:match("\n(.+)") or nil
+			if not said then white(P.say(top, "Hint", "Find a code in our creators' videos", 400, 248, 1172, 312, 38, true)); return end
+			box.ClearTextOnFocus = true -- (answered: the next tap starts a new one)
+			P.strip(top, "Reply", said:find("^Code used") and "yellow" or "red", 400, 248, 1172, 314)
+			P.say(top.Reply, "Words", said, 24, 0, 748, 66, 38, true)
+		end
+		reply()
+		box:GetPropertyChangedSignal("Text"):Connect(function()
+			local loud, at = box.Text:upper(), box.CursorPosition
+			if box.Text ~= loud then box.Text = loud; box.CursorPosition = at end -- (always shown in capitals)
+			state.code = loud
+		end)
+		local listen = me:GetAttributeChangedSignal("CodeReply"):Connect(reply)
+		top.Destroying:Connect(function() listen:Disconnect() end)
+		if phone then wallet(page, 1366, 116, 1622, 186) end
+		local got = lastProfile and lastProfile.codeUsed
+		for i, each in { { "600 Paper", "Yours right away", Color3.fromRGB(255, 160, 50) }, { "Sticker chest", "Waits in Chests", Color3.fromRGB(60, 205, 255) }, { "15 min 2x XP", "Start it when you like", Color3.fromRGB(170, 100, 255) } } do
+			local x0, x1 = table.unpack(THREE[i])
+			local card, w = P.card(page, "Gift" .. i, i % 2 + 1, x0, 520, x1, 906), x1 - x0
+			local colour = P.card(card, "Colour", i % 2 + 1, 14, 14, w - 14, 372)
+			for _, part in colour.Torn:GetChildren() do part.ImageColor3 = each[3] end
+			move(P.fit(P.pic(card, "Rays", Art.rays, w / 2 - 116, 26, w / 2 + 116, 258)), "spin", i)
+			if i == 2 then bob(chestIcon(card, Looks.chest("sticker"), w / 2 - 115, 52, w / 2 + 115, 236))
+			else icon(card, "Icon", i == 1 and Art.iconPaperPile or Art.iconClockStar, w / 2 - 115, 52, w / 2 + 115, 236) end
+			white(P.say(card, "Name", each[1], 24, 250, w - 24, 316, 54, true))
+			if got then sticker(card, "Yours!", "green", w - 190, 24, w - 26, 82, 6) end
+			white(P.say(card, "Line", each[2], 24, 312, w - 24, 358, 32, true))
+		end
+		P.strip(page, "Gives", "yellow", 536, 456, 1136, 530, -1)
+		P.say(page.Gives, "Words", "A code gives you", 24, 0, 576, 74, 46, true)
+	end
+	local PAGES = { Codes = codesPage, Featured = featured, Deals = dealsPage, Chests = chestsPage, Parts = partsPage, Boosts = boostsPage, Paper = paperPage }
 
 	-- What the open page shows: drawn again only when this changes, so a click never lands on a button just replaced.
 	local function facts()
@@ -1176,6 +1242,7 @@ function ShopScreen.new(playerGui, api)
 			if state.page == "Parts" and profile then table.insert(list, { profile.upgrades, profile.tokensBought, (loadout()) }) end
 			table.insert(list, count); table.insert(list, me:GetAttribute("Paper") or 0); table.insert(list, me:GetAttribute("FoldGoal") or ""); table.insert(list, now() // 86400)
 		elseif state.page == "Chests" then table.insert(list, profile and profile.chests or 0)
+		elseif state.page == "Codes" then table.insert(list, profile and profile.codeUsed or false)
 		elseif state.page == "Boosts" then
 			local boosts = profile and profile.boosts or {}
 			table.insert(list, { boosts.permanentXP == true, boosts.permanentPaper == true, (boosts.xpSeconds or 0) // 60, (boosts.paperSeconds or 0) // 60 })
@@ -1212,6 +1279,7 @@ function ShopScreen.new(playerGui, api)
 	open = function(name)
 		if state.peek then closePeek() end
 		state.page, state.big, state.from = name, nil, nil
+		if name == "Codes" then state.code, state.oldReply = nil, me:GetAttribute("CodeReply") end
 		Report.looking(nil)
 		draw()
 	end

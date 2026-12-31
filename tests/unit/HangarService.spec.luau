@@ -221,6 +221,37 @@ function Spec.run()
 		service:handle(player,"renamePreset",{range=true,slot=1,name=string.rep("a",21)})
 		assert(#profiles.calls==0 and player.attributes.MenuMessage=="Names are 1 to 20 letters.")
 	end)
+	test("creator codes: right and wrong ones, three weeks from the first real use, tries, one per player",function()
+		local Codes=require(game.ServerScriptService.FlyFightPaper.Codes)
+		local saved,store=Codes.store,{data={},UpdateAsync=nil}
+		function store:GetAsync(key) if self.down then error("down") end;return self.data[key] end
+		function store:UpdateAsync(key,change) if self.down then error("down") end;self.data[key]=change(self.data[key]);return self.data[key] end
+		Codes.store=store;Codes.take({["Plane-One"]=true,OLD=false,[3]=true,ODD="yes"})
+		local day=86400
+		assert(Codes.check({}," plane one ",nil,false,1000)=="PLANEONE" and store.data.PLANEONE==nil,"a tester's try starts nothing")
+		assert(Codes.check({},"PLANEONE",nil,true,5000)=="PLANEONE" and store.data.PLANEONE==5000)
+		assert(Codes.check({},"planeone",nil,true,5000+21*day-1)=="PLANEONE" and store.data.PLANEONE==5000)
+		local function refused(text,now,used) local code,why=Codes.check({},text,used,true,now);assert(code==nil);return why end
+		assert(refused("planeone",5000+21*day)=="This code has ended." and refused("old",1)=="This code isn't on right now.")
+		for _,bad in {"nope","","odd",string.rep("a",61),false} do assert(refused(bad,1)=="No such code. Check the spelling.") end
+		assert(refused("planeone",6000,"OTHER")=="You've already gotten your creator code gift.")
+		store.down=true;assert(refused("planeone",6000)=="Codes are busy. Try again soon.");store.down=nil
+		local eager={}
+		for i=1,5 do Codes.check(eager,"nope",nil,true,100+i) end
+		assert(select(2,Codes.check(eager,"planeone",nil,true,110))=="Too many tries. Wait a minute." and Codes.check(eager,"planeone",nil,true,161)=="PLANEONE")
+		-- Through the shop's button: the right code asks the save for the gift, a second one never does.
+		local service,player,profiles,_,profile=fixture();service.unix=function() return 6000 end
+		function player:GetAttribute(key) return self.attributes[key] end
+		player.UserId=1
+		service:handle(player,"useCode",{});service:handle(player,"useCode","nope")
+		assert(#profiles.calls==0 and player.attributes.CodeReply:find("No such code",1,true))
+		profiles.defer=true;service:handle(player,"useCode","plane one")
+		assert(#profiles.calls==1 and profiles.calls[1].kind=="codeGift" and profiles.calls[1].code=="PLANEONE")
+		profiles.pending(true,{given=true});assert(player.attributes.CodeReply:find("Code used!",1,true))
+		profile.extensions={code="PLANEONE"};service:handle(player,"useCode","planeone")
+		assert(#profiles.calls==1 and player.attributes.CodeReply:find("already gotten",1,true))
+		Codes.store=saved;Codes.take(nil)
+	end)
 	return result
 end
 return Spec

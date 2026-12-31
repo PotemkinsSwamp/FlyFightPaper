@@ -2139,6 +2139,7 @@ function Runtime:sendProfile(player,tick)
    missions=live,chestPaperAllowed=self.profiles.service:chestPaperAllowed(e.account,player),
    presets=profile.presets,rangePresets=profile.rangePresets,settings=profile.settings,lessons=profile.lessons,unlocksSeen=profile.unlocksSeen,qualification=profile.qualification,statistics=profile.statistics,capsule=profile.capsule,boosts=boost.status=="ok" and boost.value.boosts or profile.boosts,keptBoosts=profile.keptBoosts,mock=self.profiles.mock,
    friends=profile.friends and {thanked=#profile.friends.rewarded,group=profile.friends.group} or nil,
+   codeUsed=type(profile.extensions)=="table" and profile.extensions.code~=nil or nil,
    kept=self.profiles.service:takeKept(e.account)} -- missions paid by a day change, for the client's notice
   local ok,text=pcall(Http.JSONEncode,Http,sent)
   if tick and ok and e.sentText==text and os.clock()-e.sentAt<30 then return end

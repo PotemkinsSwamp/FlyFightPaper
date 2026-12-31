@@ -96,6 +96,12 @@
     "_comment": "The Crash Course's prize (Alan 2026-12-24, docs/plan/FLIGHT-SCHOOL-AND-COMFORT-PLAN.md): once per player, for finishing it (ProfileService crashChest). CrashOffer shows this chest's real Robux price as its worth.",
     "chest": "sticker"
   },
+  "code_gift": {
+    "_comment": "What a creator's code gives (Alan 2026-12-30), once per player whichever code it is (ProfileService codeGift, server/Codes). The shop's Codes page writes the same three.",
+    "paper": 600,
+    "chest": "sticker",
+    "xp_seconds": 900
+  },
   "creator_gift": {
     "_comment": "Creators who make our videos (docs/decisions/2026-12-27-creators-get-everything-unlocked.md): given once with everything unlocked (ProfileService creatorGift). 72 tokens take all 24 plane parts to Mint. Claude's amounts for Alan's 'a bunch'.",
     "tokens": 72,

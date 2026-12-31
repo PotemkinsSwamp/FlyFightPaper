@@ -117,6 +117,7 @@ function Menu.start()
   emotes=function()Menu.show("emotes")end, -- the Emotes page (docs/plan/EMOTE-SHOP-PLAN.md)
   rewards=function()Menu.show("playtime")end, -- the Treasure Map
   boosts=function()Menu.show("boosts")end,
+  codes=Prices.selling and function()Menu.show("shop",false,"Codes")end or nil,
   feedback=function()Menu.show("feedback")end,
   chests=function()Menu.show("chests")end, -- the board's chest: the chest shelf over the menu
  })

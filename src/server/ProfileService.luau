@@ -871,6 +871,14 @@ function Service:_effect(p,op,boostState,seed,playtimeClaim)
 			p.lessons[op.lesson]=true
 		end
 		result={type="LessonGift",lesson=op.lesson,paper=paper}
+	elseif op.kind=="codeGift" then
+		-- A creator's code (Alan 2026-12-30): one per player, ever. server/Codes has checked it.
+		local had=type(p.extensions)=="table" and p.extensions.code~=nil
+		if not had then
+			local paid,why=payGiftReward(p,v,EconomyConfig.code_gift,op.id);if not paid then return nil,why end
+			p.extensions=p.extensions or {};p.extensions.code=op.code
+		end
+		result={type="CodeGift",given=not had}
 	elseif op.kind=="creatorGift" then
 		-- A video maker's save (Alan 2026-12-27, docs/decisions/2026-12-27-creators-get-everything-unlocked.md): once, everything but
 		-- the Secret skin and its trail. Their level stays their own. ProfileRuntime:update asks for it, from the list only.
@@ -923,7 +931,7 @@ function Service:_effect(p,op,boostState,seed,playtimeClaim)
 end
 local allowed={bountySet=true,bountyBack=true,bountyAward=true,bountyClaim=true,bountySent=true,tally=true,seen=true,paidChest=true,receipt=true,streakSave=true,giftReceived=true,passGrant=true,dailyGift=true,playtimeAdd=true,playtimeBox=true,starterPack=true,paperJar=true,upgradePart=true,upgradeToken=true,unfold=true,doubleLock=true,matchDouble=true,contribution=true,finalBonus=true,equipmentPurchase=true,prestige=true,preset=true,rangePreset=true,rangeSlot=true,settings=true,lessonDone=true,unlocksSeen=true,
  qualification=true,purchasedPaper=true,boostIntent=true,useBoost=true,statistics=true,missionClaim=true,missionSwap=true,missionBank=true,devFinishMissions=true,devCapsule=true,refoldIntent=true,lookPurchase=true,lookWear=true,lookUnlock=true,openChest=true,
- emotePurchase=true,emoteWear=true,emoteUnlock=true,inviteJoin=true,inviteGift=true,inviteReward=true,groupReward=true,firstFoldGift=true,welcomeChest=true,crashChest=true,lessonGift=true,creatorGift=true,
+ emotePurchase=true,emoteWear=true,emoteUnlock=true,inviteJoin=true,inviteGift=true,inviteReward=true,groupReward=true,firstFoldGift=true,welcomeChest=true,crashChest=true,lessonGift=true,creatorGift=true,codeGift=true,
  refoldDeliver=true,refoldCancel=true,refoldRetire=true,refoldRefund=true,refoldApplied=true}
 local function appliedOutcome(value,replayed)
  if value.type=="MissionRefused" then
@@ -1010,6 +1018,9 @@ function Service:apply(account,input,dayOffset)
  elseif op.kind=="lessonGift" then
   for key in pairs(op) do if key~="kind" and key~="id" and key~="rewardSource" and key~="lesson" then return outcome("error","invalid_operation") end end
   if not Schema.PAID_LESSONS[op.lesson] then return outcome("error","invalid_operation") end
+ elseif op.kind=="codeGift" then
+  for key in pairs(op) do if key~="kind" and key~="id" and key~="code" then return outcome("error","invalid_operation") end end
+  if type(op.code)~="string" or #op.code<1 or #op.code>60 then return outcome("error","invalid_operation") end
  elseif op.kind=="crashChest" or op.kind=="creatorGift" then
   for key in pairs(op) do if key~="kind" and key~="id" and key~="rewardSource" then return outcome("error","invalid_operation") end end
  elseif op.kind=="welcomeChest" then

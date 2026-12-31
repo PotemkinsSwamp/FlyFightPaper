@@ -19,6 +19,8 @@ end
 local CommerceRules=require(Root.Shared.CommerceRules)
 local Playtime=require(Root.Shared.PlaytimeRules)
 local Telemetry=require(script.Parent.Telemetry)
+local Codes=require(script.Parent.Codes)
+local Testers=require(script.Parent.Testers)
 local PresetCount=require(Root.Generated.Gameplay).menus.saved_loadouts
 local Service={};Service.__index=Service
 function Service.new(flight,profiles,commerce,deps)
@@ -166,6 +168,24 @@ function Service:picked(player,name)
 end
 function Service:enqueue(player,input,callback)
  if not self.profiles:enqueue(player,input,nil,callback) then self:message(player,"Saving is busy. Try again shortly.") end
+end
+-- The shop's Codes page. The answer goes to that page only (CodeReply: a count, then the words, as MenuAnswer).
+function Service:useCode(player,text,profile)
+ local function reply(words)
+  self.answers=(self.answers or 0)+1
+  player:SetAttribute("CodeReply",self.answers.."\n"..words)
+ end
+ local crew=player:GetAttribute("Dev")==true or player:GetAttribute("TestAccount")~=nil or Testers.has(player) or Testers.creator(player)
+ local used=type(profile.extensions)=="table" and profile.extensions.code
+ local code,why=Codes.check(player,text,used,not crew,self.unix())
+ if not code then reply(why);return end
+ if not self.profiles:enqueue(player,{kind="codeGift",code=code},nil,function(ok,result)
+  if ok and result.given then
+   reply("Code used! Your gifts are here.")
+   local matches=profile.statistics.matches
+   if not crew then Telemetry.event(player,"CodeUsed",1,"Code - "..code,"Player - "..(matches==0 and "new" or matches<=3 and "1 to 3 matches" or "4 matches or more")) end
+  else reply(ok and "You've already gotten your creator code gift." or "That didn't work. Try again soon.") end
+ end) then reply("That didn't work. Try again soon.") end
 end
 function Service:doubleMatch(player,match)
  if player:GetAttribute("TestAccount") then self:message(player,shopClosed(player));return end
@@ -611,6 +631,8 @@ function Service:handle(player,action,value)
     end)
    end
   end
+ elseif action=="useCode" then
+  if type(value)=="string" then self:useCode(player,value,profile) end
  elseif action=="useBoost" then
   -- A kept boost's Use (BoostsScreen): value is its name in the save, "xp_900". "Use all now" sends them as one list: a
   -- press each would run into the click budget (as Collect all did).

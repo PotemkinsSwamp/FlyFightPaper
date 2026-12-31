@@ -30,10 +30,12 @@ function Testers.start(changed)
 		end
 		local function take()
 			for key in listed do listed[key] = Testers.read(live:GetValue(key)) end
+			require(script.Parent.Codes).take(live:GetValue("codes")) -- (the same settings, one reader)
 			changed()
 		end
 		live.UpdateAvailable:Connect(function() live:Refresh() end)
 		for key in listed do live:GetValueChangedSignal(key):Connect(take) end
+		live:GetValueChangedSignal("codes"):Connect(take)
 		take()
 	end)
 end
