@@ -40,7 +40,7 @@ Our Treasure Map from the Rewards screen, **mixed** (Alan: "I don't want it to b
 
 ## Where it stands
 - **The game's description points to it** (Alan, 2026-12-31: "join the group, see the roadmap, something like that"): "Join the CatNap Games Studio group: see the roadmap + free trail chest!" That fills 999 of its 1,000 letters.
-- **No clickable link to the group on the game's page yet.** Creator Hub > the game > Social links takes up to 3 and holds none (seen 2026-12-31); asked Alan.
+- **The game's page has a clickable link to the group** (Alan, 2026-12-31: "Add the link"): "Join the group + see the roadmap". It is set in Creator Hub > the game > Social links, which takes up to 3.
 - **An announcement takes one picture, shown at 930 x 480,** a title of 120 letters and 1,000 letters of text. It can also carry a poll with up to 4 answers and send a notice to all members.
 - The description is words only, up to 1,000 letters. Not checked: whether a link in it can be clicked, and whether an announcement has a link of its own.
 - The cover photo is a second place for a picture (720 x 228 or 1440 x 456); today it is the CatNap cat.
