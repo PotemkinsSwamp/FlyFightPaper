@@ -13,12 +13,13 @@ local Service={};Service.__index=Service
 local Decisions=Enum.ProductPurchaseDecision
 local POLL_SECONDS=0.1
 local SAVE_SECONDS=2
+local TRY_SECONDS=30 -- a free try of a pass is looked at again this often: no event says that it is over
 
 function Service.new(profiles,deps)
  deps=deps or {}
  local catalog,why=Rules.catalog(deps.config or require(Root.Generated.Commerce))
  local self=setmetatable({profiles=profiles,deals=deps.deals,dealWaits=setmetatable({},{__mode="k"}),dealReceipts={},catalog=catalog,live=catalog~=nil and catalog.mode=="live" and catalog.authorized==true,
-  wait=deps.wait or task.wait,now=deps.now or os.clock,unix=deps.unix or os.time,timeoutSeconds=deps.timeoutSeconds or 20,
+  wait=deps.wait or task.wait,later=deps.later or task.delay,tryLooks=setmetatable({},{__mode="k"}),tried=setmetatable({},{__mode="k"}),now=deps.now or os.clock,unix=deps.unix or os.time,timeoutSeconds=deps.timeoutSeconds or 20,
   gifts=setmetatable({},{__mode="k"}),giftReceipts={},receiptBusy={}},Service)
  if not catalog then warn("Commerce disabled: "..tostring(why)) end
  if not self.live then return self end
@@ -36,6 +37,7 @@ function Service.new(profiles,deps)
  self.marketplace.ProcessReceipt=function(info)return self:processReceipt(info)end
  self.marketplace.PromptGamePassPurchaseFinished:Connect(function(player,passID,purchased)
   if purchased then self:checkPasses(player) end
+  if purchased and self:trying(player,passID) then return end -- (a free try says "purchased" too; Roblox counts those)
   self:boxClosed(player,passID,purchased)
  end)
  self.marketplace.PromptProductPurchaseFinished:Connect(function(userID,productID,purchased)
@@ -186,14 +188,33 @@ function Service:processReceipt(info)
  return decision
 end
 
+-- Is this player on a free try of this pass?
+function Service:trying(player,passID)
+ local offer,entry=self.catalog.byID[passID],self.profiles.entries[player]
+ return offer~=nil and offer.kind=="pass" and entry~=nil and self.profiles.service:trying(entry.account,Rules.resource(offer))
+end
+-- A pass that was bought is saved for good. Roblox's free try of one (Active without Owned; Alan 2026-12-30) gives the 2x
+-- only while it lasts and never reaches the save: it is looked at again every TRY_SECONDS until it is over.
 function Service:checkPasses(player)
  if not self.live then return false,"off" end
  if player:GetAttribute("DevAll")==false then return false,"dev_level" end -- (Studio's level account has no passes)
  if not player.Parent or not self.profiles:view(player) or self:_onTest(player) then return false,"profile_unavailable" end
- local allChecked=true
+ local allChecked,again=true,false
  for _,offer in ipairs(self.catalog.offers) do
   if offer.kind=="pass" and offer.productID then
-   local ok,owned=pcall(function()return self.marketplace:UserOwnsGamePassAsync(player.UserId,offer.productID)end)
+   local ok,pass=pcall(function()return self.marketplace:GetPassOwnershipAsync(player,offer.productID)end)
+   ok=ok and type(pass)=="table"
+   local owned=ok and pass.Owned==true
+   local entry=player.Parent and not self:_onTest(player) and self.profiles.entries[player]
+   if entry and entry.profile then
+    local resource,was=Rules.resource(offer),self:trying(player,offer.productID)
+    local try=ok and pass.Active==true and not owned
+    -- Bought during the try: the 2x stays on until the pass is in the save. An error gives nothing, but is asked again.
+    local keep=try or owned and was and not entry.profile.Data.boosts[resource=="xp" and "permanentXP" or "permanentPaper"]
+    if keep or was then self.profiles.service:setTrial(entry.account,resource,keep==true) end
+    if keep then self.tried[player]=true end
+    again=again or keep or not ok and self.tried[player]
+   end
    if not ok then
     allChecked=false;warn("Pass ownership check failed: "..tostring(offer.key))
    elseif owned==true then
@@ -206,6 +227,11 @@ function Service:checkPasses(player)
     elseif not view then allChecked=false end
    end
   end
+ end
+ if not again then self.tried[player]=nil end
+ if again and not self.tryLooks[player] then
+  self.tryLooks[player]=true
+  self.later(TRY_SECONDS,function() self.tryLooks[player]=nil;self:checkPasses(player) end)
  end
  return allChecked,allChecked and "checked" or "pass_unavailable"
 end

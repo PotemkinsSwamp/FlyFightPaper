@@ -300,7 +300,7 @@ His idea, 2026-12-30: whoever pays Robux chooses the mode of the next match, any
 ### Codes, the extra line and the free try of a 2x pass (Alan)
 Alan, 2026-12-30, on [the vault's finds](../research/ADAM-VAULT-2026-12-30.md): codes and the extra line come out with the duels; and the game should learn to tell a free try of a pass from a purchase "instead of just turning it off".
 
-**Who builds it (Alan, the same evening):** the codes and the pass fix go to the main session.
+**Who builds it (Alan, the same evening):** the codes and the pass fix go to the main session. **When: now, not with the January 7 update** (Alan, later that evening).
 
 **Codes. What a code gives (Alan):** **600 Paper, a Sticker chest and a 2x XP boost of 15 minutes.** "Which is a lot, but you know." For scale: a match pays about 330 Paper; a Sticker chest costs 3,000 Paper or 135 Robux in the Shop.
 **Where (Alan):** "We need a code section in the shop."
@@ -320,7 +320,7 @@ Alan, 2026-12-30, on [the vault's finds](../research/ADAM-VAULT-2026-12-30.md): 
 
 **The extra line** (Roblox's Promotional Text): "Duels", put in on January 7, once the update is live. Creator Hub > Game details.
 
-**The free try of a 2x pass.** Today `CommerceService:checkPasses` asks `UserOwnsGamePassAsync`, which also says yes during a free try, and then saves the 2x for good. The setting is off for every pass until somebody turns it on ([Roblox](https://create.roblox.com/docs/production/monetization/passes#free-trials)). *The fix (Claude's):*
+**The free try of a 2x pass.** *Built 2026-12-30, unit-tested, in no published version yet; the real try in Studio below is still to do. How it works now: [economy page](../systems/economy-and-shop.md#free-try-of-a-2x-pass).* Before that, `CommerceService:checkPasses` asked `UserOwnsGamePassAsync`, which also says yes during a free try, and then saves the 2x for good. The setting is off for every pass until somebody turns it on ([Roblox](https://create.roblox.com/docs/production/monetization/passes#free-trials)). *The fix (Claude's):*
 - Ask `GetPassOwnershipAsync` instead. `Owned`: as today, for good. Only `Active`: 2x until the try ends, **never written into the save**. An error gives nothing, as today.
 - No event tells the game that a try is over, so it asks again when `EndTime` is reached, on every join, and before a match pays out.
 - While trying: a 2x boost the player already has stands still and isn't used up; nothing treats the pass as owned (no boosts turned into Paper, a friend can still gift a boost, the Shop still sells the pass). The Paper and XP earned stay the player's.

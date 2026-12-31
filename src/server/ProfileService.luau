@@ -226,11 +226,18 @@ function Service:producerCapture(account,at)
  local capture,err
  if at and at<s.clock.now then capture,err=s.clock:multipliersAt(at)
  else
-  local b=s.clock:snapshot()
-  capture={paper=(b.permanentPaper or b.paperSeconds>0) and 2 or 1,xp=(b.permanentXP or b.xpSeconds>0) and 2 or 1,at=s.clock.now,revision=s.clock.revision}
+  local paper,xp=s.clock:multipliers()
+  capture={paper=paper,xp=xp,at=s.clock.now,revision=s.clock.revision}
  end
  return outcome(capture and "ok" or "error",err,capture)
 end
+-- A free try of a 2x pass, on or off (CommerceService:checkPasses). Only the running clock knows it, never the save.
+function Service:setTrial(account,resource,on)
+ local s=self:_session(account);if not s then return outcome("error","profile_unavailable") end
+ local ok,why=s.clock:setTrial(resource,on,self.mono())
+ return outcome(ok and "ok" or "error",why)
+end
+function Service:trying(account,resource) local s=self:_session(account);return s~=nil and s.clock.trial[resource]==true end
 function Service:liveBoostView(account)
  local s=self:_session(account);if not s then return outcome("error","profile_unavailable") end
  local ok,why=self:_advance(s);if not ok then return outcome("error",why) end
@@ -1062,7 +1069,7 @@ function Service:apply(account,input,dayOffset)
  local forever=intent and intent.kind=="boostIntent" and intent.action=="permanent"
  if forever or op.kind=="useBoost" then
   clock=BoostClock.new(s.clock:snapshot(),s.clock.now,s.clock.eligible,{historyLimit=Config.boost_history_limit})
-  clock.startedAt=s.clock.startedAt;clock.watermark=s.clock.watermark;clock.revision=s.clock.revision
+  clock.trial=table.clone(s.clock.trial);clock.startedAt=s.clock.startedAt;clock.watermark=s.clock.watermark;clock.revision=s.clock.revision
   clock.intervals=assert(Schema.copy(s.clock.intervals));clock.changes=assert(Schema.copy(s.clock.changes))
   local ok,err
   if forever then ok,err=clock:grantVerifiedPermanent(intent.resource,self.mono())

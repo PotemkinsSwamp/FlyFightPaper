@@ -594,6 +594,13 @@ writable defaults over an existing account. Storage failures require retries/bac
 rather than silent loss [P9]. Final commerce remains disabled until approved IDs/prices, reliable delivery,
 and applicable permissions are verified. Mock UI is unambiguously development-only.
 
+## Free try of a 2x pass
+Roblox can let a player try a pass for one visit (a switch per pass in the Creator Hub, off for ours). Built 2026-12-30:
+- **Bought:** 2x for good, in the save, as before. **Only trying:** 2x while the try lasts, never in the save (`BoostClock:setTrial`).
+- Nothing tells the game that a try is over, so the server asks Roblox again every 30 seconds while one runs (`CommerceService:checkPasses`). An error gives nothing, and it asks again.
+- A running 2x boost stands still during a try. The Shop still sells the pass, and a friend can still gift a boost.
+- **The switch stays off** until this is live and has been tried once for real in Studio; then on Alan's go.
+
 ## Code
 | File | What it does |
 |---|---|

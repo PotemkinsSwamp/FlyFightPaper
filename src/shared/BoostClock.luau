@@ -11,9 +11,9 @@ local function copyState(s)
     assert(type(s.permanentPaper) == "boolean" and type(s.permanentXP) == "boolean", "invalid_permanent_flags")
     return table.clone(s)
 end
-local function multipliers(s)
-    return (s.permanentPaper or s.paperSeconds > 0) and 2 or 1,
-        (s.permanentXP or s.xpSeconds > 0) and 2 or 1
+local function multipliers(s, trial)
+    return (s.permanentPaper or trial.paper or s.paperSeconds > 0) and 2 or 1,
+        (s.permanentXP or trial.xp or s.xpSeconds > 0) and 2 or 1
 end
 local function result(p, x, at, revision)
     return table.freeze({ paper = p, xp = x, at = at, revision = revision })
@@ -23,12 +23,14 @@ function Clock.new(state, now, eligible, options)
     local limit = options and options.historyLimit or 256
     assert(finite(limit) and limit % 1 == 0 and limit >= 3 and limit <= 4096, "invalid_history_limit")
     return setmetatable({ state = copyState(state), now = now, eligible = eligible,
-        startedAt = now, watermark = -1, revision = 0, intervals = {}, changes = {}, limit = limit }, Clock)
+        trial = {}, startedAt = now, watermark = -1, revision = 0, intervals = {}, changes = {}, limit = limit }, Clock)
 end
 function Clock:snapshot() return table.freeze(copyState(self.state)) end
+-- What counts double now: 2 or 1 for Paper, then XP.
+function Clock:multipliers() return multipliers(self.state, self.trial) end
 function Clock:capture()
     if not self.eligible then return nil, "ineligible_interval" end
-    local p, x = multipliers(self.state)
+    local p, x = self:multipliers()
     return result(p, x, self.now, self.revision)
 end
 -- Advance before changing loaded/available status, using the old status for elapsed time.
@@ -40,11 +42,11 @@ function Clock:advance(now, eligible)
     while at < now do
         local finish, paperEnd, xpEnd = now, nil, nil
         if self.eligible then
-            if not state.permanentPaper and state.paperSeconds > 0 then paperEnd = at + state.paperSeconds; finish = math.min(finish, paperEnd) end
-            if not state.permanentXP and state.xpSeconds > 0 then xpEnd = at + state.xpSeconds; finish = math.min(finish, xpEnd) end
+            if not state.permanentPaper and not self.trial.paper and state.paperSeconds > 0 then paperEnd = at + state.paperSeconds; finish = math.min(finish, paperEnd) end
+            if not state.permanentXP and not self.trial.xp and state.xpSeconds > 0 then xpEnd = at + state.xpSeconds; finish = math.min(finish, xpEnd) end
         end
         if finish <= at then return false, "clock_precision" end
-        local p, x = multipliers(state)
+        local p, x = multipliers(state, self.trial)
         local last = intervals[#intervals]
         if last and last.finish == at and last.paper == p and last.xp == x and last.eligible == self.eligible then
             last.finish = finish
@@ -58,8 +60,8 @@ function Clock:advance(now, eligible)
             -- rounded timestamp difference can otherwise leave a positive residue
             -- too small to advance the next timestamp. The guard above still
             -- rejects durations whose initial endpoint cannot be represented.
-            if not state.permanentPaper then state.paperSeconds = finish == paperEnd and 0 or math.max(0, state.paperSeconds - elapsed) end
-            if not state.permanentXP then state.xpSeconds = finish == xpEnd and 0 or math.max(0, state.xpSeconds - elapsed) end
+            if not state.permanentPaper and not self.trial.paper then state.paperSeconds = finish == paperEnd and 0 or math.max(0, state.paperSeconds - elapsed) end
+            if not state.permanentXP and not self.trial.xp then state.xpSeconds = finish == xpEnd and 0 or math.max(0, state.xpSeconds - elapsed) end
         end
         at = finish
     end
@@ -93,6 +95,17 @@ function Clock:grantVerifiedPermanent(resource, now)
     local ok, why = self:advance(now, self.eligible)
     if not ok then return false, why end
     self.state[field], self.revision = true, self.revision + 1
+    table.insert(self.changes, now)
+    return true
+end
+-- A free try of a 2x pass (Alan 2026-12-30): counts double while it lasts and a running boost stands still. It is no part of
+-- the state, so no save ever holds it.
+function Clock:setTrial(resource, on, now)
+    if resource ~= "paper" and resource ~= "xp" or type(on) ~= "boolean" then return false, "invalid_trial" end
+    local ok, why = self:advance(now, self.eligible)
+    if not ok or (self.trial[resource] == true) == on then return ok, why end
+    if #self.changes >= self.limit then return false, "history_backpressure" end
+    self.trial[resource], self.revision = on or nil, self.revision + 1
     table.insert(self.changes, now)
     return true
 end

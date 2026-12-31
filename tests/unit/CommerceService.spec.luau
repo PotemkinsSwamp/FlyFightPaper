@@ -42,11 +42,11 @@ local function fixture(options)
  function f.players:GetPlayerByUserId(id)
   if id==f.player.UserId and f.player.Parent==self then return f.player end
  end
- f.marketplace={calls={},owned=options.owned or {},PromptGamePassPurchaseFinished=signal(),PromptProductPurchaseFinished=signal()}
- function f.marketplace:UserOwnsGamePassAsync(userId,id)
-  table.insert(self.calls,{kind="owns",userId=userId,id=id})
+ f.marketplace={calls={},owned=options.owned or {},trying={},PromptGamePassPurchaseFinished=signal(),PromptProductPurchaseFinished=signal()}
+ function f.marketplace:GetPassOwnershipAsync(player,id)
+  table.insert(self.calls,{kind="owns",player=player,id=id})
   if self.ownershipError then error("fake ownership failure") end
-  return self.owned[id]==true
+  return {Owned=self.owned[id]==true,Active=self.owned[id]==true or self.trying[id]==true}
  end
  function f.marketplace:PromptProductPurchase(player,id)
   table.insert(self.calls,{kind="product",player=player,id=id})
@@ -85,7 +85,8 @@ local function fixture(options)
   return save(self)
  end
  f.config=options.config or liveConfig()
- f.deps={marketplace=f.marketplace,players=f.players,config=f.config,timeoutSeconds=options.timeoutSeconds or 3,
+ f.looks={}
+ f.deps={later=function(_,look)table.insert(f.looks,look)end,marketplace=f.marketplace,players=f.players,config=f.config,timeoutSeconds=options.timeoutSeconds or 3,
   unix=function()return f.unix end,now=function()return f.time end,wait=function(seconds)
    f.time+=seconds;f.waits+=1
    if f.onWait then f.onWait() end
@@ -512,7 +513,7 @@ function Spec.run()
   local version=f.profile.Data.version
   assert(f.commerce:checkPasses(f.player) and #f.inputs==2 and f.profile.Data.version==version)
   for _,input in ipairs(f.inputs) do assert(input.kind=="passGrant") end
-  for _,call in ipairs(f.marketplace.calls) do assert(call.kind=="owns" and call.userId==f.player.UserId) end
+  for _,call in ipairs(f.marketplace.calls) do assert(call.kind=="owns" and call.player==f.player) end
  end)
  test("ownership errors and unowned passes never grant permanent boosts",function()
   for _,errors in ipairs({true,false}) do
@@ -521,6 +522,31 @@ function Spec.run()
    assert(ok==(not errors) and #f.inputs==0 and #f.marketplace.calls==2)
    assert(not f.profile.Data.boosts.permanentXP and not f.profile.Data.boosts.permanentPaper)
   end
+ end)
+ test("a free try of a pass counts double while it lasts and never reaches the save",function()
+  local f=fixture();local id=f:offer("permanent_2x_xp").productID
+  assert(f.service:setProducerMapLoaded("user",true).status=="ok")
+  local function double() f.time+=1;local c=f.service:producerCapture("user").value;return c.xp==2,c.paper==2 end
+  local function look() local one=assert(table.remove(f.looks,1),"nobody looks again");one() end
+  f.profile.Data.boosts.xpSeconds=600;f.service:restartClock("user")
+  f.marketplace.trying[id]=true
+  f.marketplace.PromptGamePassPurchaseFinished:Fire(f.player,id,true) -- (Roblox says "purchased" when a try starts)
+  local xp,paper=double();assert(xp and not paper and #f.inputs==0)
+  local boosts=f.profiles:view(f.player).boosts
+  assert(not boosts.permanentXP and boosts.xpSeconds==600,"not saved, and the running boost stands still")
+  look();assert(double() and #f.looks==1)
+  f.marketplace.trying[id]=nil;look()
+  f.service:view("user");f.time+=700
+  assert(not double() and #f.looks==0 and f.profiles:view(f.player).boosts.xpSeconds==0,"over: the boost runs on and out")
+  -- An error gives nothing, but is asked again.
+  f.marketplace.trying[id]=true;f.commerce:checkPasses(f.player);assert(double())
+  f.marketplace.ownershipError=true;look();look();assert(not double() and #f.looks==1)
+  f.marketplace.ownershipError=false;look();assert(double())
+  -- Bought during the try: for good.
+  f.marketplace.trying[id],f.marketplace.owned[id]=nil,true
+  f.marketplace.PromptGamePassPurchaseFinished:Fire(f.player,id,true)
+  assert(double() and #f.inputs==1 and f.profile.Data.boosts.permanentXP==true)
+  look();assert(double() and #f.inputs==1 and #f.looks==0 and not f.service:trying("user","xp"))
  end)
  test("disabled mapped passes still restore verified ownership",function()
   local config=liveConfig()
