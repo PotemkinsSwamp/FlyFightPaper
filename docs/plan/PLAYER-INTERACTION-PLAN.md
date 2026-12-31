@@ -164,6 +164,7 @@ pictures are uploaded (his go, 2026-12-16); live after the next save and publish
 ### 6. Rivals and challenges
 - **Rival (Alan, 2026-12-16):** whoever has folded you the most this match, from 2 folds on. Someone else takes over only by folding you more times (3 when the
   rival has 2). When they fold you, the fold cam shows the score, "You 1 - 3 Mia", for as long as it is there (nowhere else: Alan, after his first look).
+- **To be replaced by Duel in the 0.5 update** (Alan, 2026-12-30; [how](REAL-OPPONENTS-PLAN.md#the-duel-button-inside-a-match-alan)); until then:
 - **Challenge (Alan's change to dares):** tap a name, invite them; a small message pops up on their screen. If they accept, you two
   are rivals on purpose: a count of who folded whom more, until the round ends. Bots accept, and sometimes invite.
   After a no you may ask once more; two noes end it for the round (Alan 2026-12-23).

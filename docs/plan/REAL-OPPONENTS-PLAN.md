@@ -26,6 +26,7 @@ Alan, 2026-12-29: it stays a course of its own; its end puts them at once into a
 **Alan, 2026-12-29: liked, on a smaller map of its own, and not the Challenge we have** ([ruling](../decisions/2026-12-29-no-planes-fighting-while-away.md)). This replaces Claude's "inside the match you are in".
 - **How small:** our room is 2,800 by 2,200 studs. A standard plane flies 116 studs a second, so crossing it takes 24 seconds; half of all takedowns happen within 105 studs. About 650 studs across (under 6 seconds) would bring two planes together about 3 seconds after the start.
 - **The place (Alan, the same evening): the same classroom town, condensed:** 2 desks, the same buildings and assets with a lot taken out, still the monorail, still a fight between the buildings, a lower ceiling. Less to draw, so it should run better on slow phones (not measured).
+- **Duel replaces Challenge (Alan, 2026-12-30):** [below](#the-duel-button-inside-a-match-alan).
 - **Half of it exists:** Challenge on the scoreboard and the fold cam counts the folds between two pilots until the match ends, and works with bots.
 - **How a duel plays (settled, Alan 2026-12-30: "Yes, settled"; what is marked as Claude's below is agreed with it, the numbers to be checked in the first test; [Alan's changes](../decisions/2026-12-29-no-planes-fighting-while-away.md)):**
   - **First to win 3 rounds wins** (first to three and the rematch are Alan's). A round is won when the other goes down, a crash too. Both start each round at their desks with full health, on [maps that hide the other's desk](../world/small-maps.md); sides change every round.
@@ -35,7 +36,7 @@ Alan, 2026-12-29: it stays a course of its own; its end puts them at once into a
   - **Nobody can hide in the hangar (Alan):** every round launches both planes by itself, at the same moment, no matter what. Whoever is away from the screen flies on, goes down and loses the round. The winner of such a duel earns little, since it pays by the minute.
   - **On the screen between rounds:** "You 2, them 1" stays on the screen.
   - **At the end: Rematch or Back to the match.** Leaving in the middle is a loss.
-  - **Finding somebody (Alan): a real player is always looked for first.** After 30 to 45 seconds without one, three buttons: **Keep waiting, Play a bot, Leave** (to a normal match). Keep waiting asks again after the same time. **All of it happens in windows over the main menu, not in the hangar (Alan, 2026-12-30);** the hangar comes first with the 15 seconds between rounds. *Claude's detail:* the looking goes on while the buttons are up. Or challenge somebody in your room straight from the scoreboard. First only people in the same server, because the small map stands beside the match and nobody has to change servers.
+  - **Finding somebody (Alan): a real player is always looked for first.** After 30 to 45 seconds without one, three buttons: **Keep waiting, Play a bot, Leave** (to a normal match). Keep waiting asks again after the same time. **All of it happens in windows over the main menu, not in the hangar (Alan, 2026-12-30);** the hangar comes first with the 15 seconds between rounds. *Claude's detail:* the looking goes on while the buttons are up. Or ask somebody in your room [straight from the scoreboard](#the-duel-button-inside-a-match-alan). First only people in the same server, because the small map stands beside the match and nobody has to change servers.
   - **The bot (Alan): Play a bot says first what it is,** "a bot closely matching you, adapting to the way you play". It changes finely **while you fly**, not from one duel to the next: "if not, I can see it being easy for them". And it should end up a little weaker than you, "so that they feel like they still had to struggle, but they feel like they beat it".
     - *How (Claude's, not agreed):* our bots' skill is already a row of numbers (how fast they react, how far their aim wanders, how hard they turn, how often they dodge). Today there are four fixed sets, rookie to ace; here it slides between them. It starts at your player profile (next point) and moves a little every few seconds: you are clearly ahead, it sharpens; you are losing or haven't hit it for a while, it eases off.
     - **It looks at how you play (Alan):** missed shots, unskilled flying, bumping into things now, and how much you crash and bump in your normal matches. "All these kind of things we can build a profile and the bot can adapt to. And then in the match it can adapt to as well."
@@ -89,10 +90,12 @@ Alan to the first version (2026-12-30): the pictures "look okay"; it is not much
 ### From the menu into a duel (Alan)
 2026-12-30: "You shouldn't be in the hangar. You still be in the menu"; "you're with your friend, so you invite your friend ... and then you press start matchmaking."
 1. **Duel** on the menu opens a window over it: [1 v 1 or 2 v 2](../../.planning/beta-05/10-duel-choose.jpg).
-2. **2 v 2:** [you and a plus, "Invite friend"](../../.planning/beta-05/16a-2v2-set-up.jpg). When the friend is in, [both planes stand there](../../.planning/beta-05/16b-2v2-with-a-friend.jpg). Then **Start matchmaking**.
+2. **2 v 2:** [you and a plus, "Invite friend"](../../.planning/beta-05/16a-2v2-set-up.jpg). When the friend is in, [both pictures stand there](../../.planning/beta-05/16b-2v2-with-a-friend.jpg). Then **Start matchmaking**.
 3. **1 v 1:** [the plus is on the other side](../../.planning/beta-05/10b-1v1-set-up.jpg): invite a friend to play against. *Claude's:* once the friend is in, the big button says Fight!, there is nobody left to look for.
 4. **[Looking](../../.planning/beta-05/16c-2v2-search.jpg),** still in the menu. The three buttons come after 30 to 45 seconds: Play bots, Keep waiting, Leave.
 5. **[Found](../../.planning/beta-05/16d-2v2-found.jpg)**, and off you go.
+
+**People are shown by their Roblox profile picture, not a plane (Alan, 2026-12-30):** "the profile picture that you see on the quick profile". In the windows here, on the bot's card, in the invitation and at the end. The game's own photo frame and sky, the head shot straight from Roblox, so nothing to upload for it. Planes stay where the plane itself is meant: the 1 v 1 / 2 v 2 cards, who is still flying, "Mia flies".
 
 *Claude's details, not agreed:*
 - The plus shows friends who are in your room first; one tap asks them. Below that, "Invite from Roblox" for everybody else: whoever accepts lands in your room and beside you.
@@ -101,6 +104,20 @@ Alan to the first version (2026-12-30): the pictures "look okay"; it is not much
 - After the duel the two of you are back in the window, still together.
 - Four friends: not in this version; the red side can get the same plus later.
 
+### The Duel button inside a match (Alan)
+2026-12-30: "We're replacing the challenge with now the duel button."
+1. The green button on [the scoreboard](../../.planning/beta-05/17a-duel-button.jpg) and the fold cam says **Duel** instead of Challenge.
+2. The other one gets [the question](../../.planning/beta-05/17b-duel-asked.jpg): Accept or No.
+3. The match goes on as normal. **At its end both are pulled out of it and into their duel.**
+4. After the duel [both are asked](../../.planning/beta-05/15-duel-end.jpg): Rematch or Back to match, every time again. **If one of the two says no, both go back to the match.**
+
+*Claude's details, not agreed:*
+- The question comes and goes as Challenge's does now: 15 seconds, no answer is a no, you may ask once more, after the second no the button is grey for that match. One duel at a time.
+- The Paper and the results of the match come first, then the duel instead of the clothesline vote. Bots take the two seats meanwhile. Back means into the match that is running then.
+- Until then both see a green DUEL over the other's name where CHALLENGE stands today. Counting folds between the two during the match goes away with Challenge, and with it GLOAT and GOOD GAME.
+- 15 seconds to answer at the end too, or somebody who is away holds the other one.
+- One of them leaves before the match is over: the other one is told and stays. Bots say yes too, as they do now, and fly as [the bot that matches you](#3-duels).
+- In a team match only enemies can be asked today; for a duel afterwards teammates can be too.
 
 **Partners**
 - Players in one Roblox party are partners by themselves, if they are in the same room.
