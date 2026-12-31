@@ -100,6 +100,34 @@ function Rules:pay(side)
 	return math.floor(minutes * (side == self.winner and Config.paper_winner or Config.paper_loser) + .5)
 end
 
+-- Who fights whom among the people looking for a duel of `size` a side (docs/plan/REAL-OPPONENTS-PLAN.md, "Who sits where"). parties: the
+-- longest waiting first, { people = {..1 or 2..}, level = 1 to 4, refused = {[party] = true} }; friends stay together, two strangers meet
+-- each other. Returns { side 1's parties, side 2's } or nil: nobody to meet yet. Empty places are bots.
+function Rules.match(parties, size)
+	for i, first in parties do
+		local taken, count = { first }, #first.people
+		for j = i + 1, #parties do
+			local party, fits = parties[j], true
+			for _, other in taken do fits = fits and not (party.refused[other] or other.refused[party]) end
+			if fits and count + #party.people <= size * 2 then table.insert(taken, party);count += #party.people end
+		end
+		if #taken > 1 then
+			table.sort(taken, function(a, b)
+				if #a.people ~= #b.people then return #a.people > #b.people end
+				return a.level > b.level
+			end)
+			local sides, seats = { {}, {} }, { 0, 0 }
+			for k, party in taken do
+				local side = (k == 1 or k == 4) and 1 or 2 -- (the strongest with the weakest)
+				if seats[side] + #party.people > size then side = 3 - side end
+				table.insert(sides[side], party);seats[side] += #party.people
+			end
+			return sides
+		end
+	end
+	return nil
+end
+
 -- A bot's flying between two of the four skills: level 1 (rookie) to 4 (ace), 2.5 halfway from regular to veteran. Numbers slide; a yes or
 -- no and the lists of moves come from the nearer one.
 local TIERS = { "rookie", "regular", "experienced", "ace" }

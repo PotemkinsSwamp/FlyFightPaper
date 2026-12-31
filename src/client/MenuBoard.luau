@@ -12,7 +12,7 @@ local Economy = require(Root.Shared.EconomyRules)
 local EconomyConfig = require(Root.Generated.Economy)
 local Board = {}
 
--- actions = { play, hangar, settings, tutorial, prestige, shop (Studio only, may be nil), missions, emotes, rewards, chests }
+-- actions = { play, duel, hangar, settings, tutorial, prestige, shop (Studio only, may be nil), missions, emotes, rewards, chests }
 function Board.new(playerGui, actions)
 	local cover, sheet = PaperUI.screen(playerGui, "MenuBoard", Art.bg)
 	local image, button = PaperUI.image, PaperUI.button
@@ -49,9 +49,14 @@ function Board.new(playerGui, actions)
 	slip.ImageRectOffset, slip.ImageRectSize = Vector2.new(torn.rx, torn.ry), Vector2.new(torn.pw, torn.ph)
 	local moving = PaperUI.words(slip, "MenuMessage", "", 39, 20, 720, 54, 30)
 	moving.TextXAlignment, moving.TextScaled = Enum.TextXAlignment.Center, true
-	table.insert(pieces, button(buttons, "Hangar", Art.strip.blue, "Hangar", 710, 600, 500, 120, 1, actions.hangar))
-	table.insert(pieces, button(buttons, "Settings", Art.strip.green, "Settings", 710, 735, 500, 120, -1, actions.settings))
-	table.insert(pieces, button(buttons, "Tutorial", Art.strip.red, "Tutorials", 715, 870, 490, 120, 0.5, actions.tutorial))
+	-- Duel in Play's shadow (0.5 beta update, .planning/beta-05/01-main-menu.jpg); Settings went down beside Feedback.
+	local duel = button(buttons, "Duel", Art.strip.red, "Duel", 710, 600, 500, 120, 1, actions.duel, 84)
+	table.insert(pieces, duel)
+	table.insert(pieces, button(buttons, "Hangar", Art.strip.blue, "Hangar", 710, 735, 500, 120, -1, actions.hangar))
+	table.insert(pieces, button(buttons, "Tutorial", Art.strip.green, "Tutorials", 715, 870, 490, 120, 0.5, actions.tutorial))
+	local settings = button(buttons, "Settings", Art.strip.green, "Settings", 735, 1003, 214, 69, 1, actions.settings, 34)
+	table.insert(pieces, settings)
+	PaperUI.phone(settings.Label, { TextSize = 46 })
 	-- The Crash Course's tag on Training (Alan 2026-12-24), once its offer was answered no: its chest and two words. The tag starts it.
 	do
 		local tag = Instance.new("TextButton")
@@ -67,12 +72,12 @@ function Board.new(playerGui, actions)
 			tag.Visible = type(lessons) == "table" and lessons.tipCrash == true and not lessons.crash
 		end)
 	end
-	-- Feedback (Alan 2026-12-19: "a small one"): under Training, the size of the strips under the profile card.
-	local feedback = button(buttons, "Feedback", Art.strip.blue, "Feedback", 853, 1003, 214, 69, -1, actions.feedback, 34)
+	-- Feedback (Alan 2026-12-19: "a small one"): under Training beside Settings, the size of the strips under the profile card.
+	local feedback = button(buttons, "Feedback", Art.strip.blue, "Feedback", 971, 1003, 214, 69, -1, actions.feedback, 34)
 	table.insert(pieces, feedback)
 	PaperUI.phone(feedback.Label, { TextSize = 46 })
 	-- A small phone draws the sheet at a third: 130 tall is a 46-point tap there (ScreenCheck asks 44).
-	for _, name in { "Hangar", "Settings", "Tutorial" } do PaperUI.phone(buttons[name], { Size = UDim2.fromOffset(500, 130) }) end
+	for _, name in { "Duel", "Hangar", "Tutorial" } do PaperUI.phone(buttons[name], { Size = UDim2.fromOffset(500, 130) }) end
 	-- Shop, Missions, Emotes, Rewards, and Boosts under them: strips two by two under the profile card, as wide as the card together
 	-- (Alan's sketch 2026-12-04; before, a phone had one column of big strips). The art keeps its own 180 x 46 shape in
 	-- the box; the box is a little taller to take taps.

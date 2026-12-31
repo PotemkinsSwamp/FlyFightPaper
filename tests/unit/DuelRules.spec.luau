@@ -68,6 +68,18 @@ function Spec.run()
 		assert(level == 1)
 		assert(Rules.adapt(2, 2, Config.adapt_lead, 0) == 2)
 	end)
+	test("duel: who meets whom: strangers against each other, friends together, a no is remembered", function()
+		local function party(level, count) return { people = count == 2 and { "p", "q" } or { "p" }, level = level, refused = {} } end
+		local a, b, c, d, pair = party(1), party(2), party(3), party(4), party(2, 2)
+		assert(Rules.match({ a }, 1) == nil and Rules.match({}, 2) == nil)
+		local one = Rules.match({ a, b, c }, 1);assert(one[1][1] == b and one[2][1] == a and #one[1] + #one[2] == 2)
+		local two = Rules.match({ a, b }, 2);assert(#two[1] == 1 and #two[2] == 1)
+		local four = Rules.match({ a, b, c, d }, 2);assert(four[1][1] == d and four[1][2] == a and four[2][1] == c and four[2][2] == b)
+		local three = Rules.match({ a, pair, b }, 2);assert(three[1][1] == pair and #three[1] == 1 and #three[2] == 2)
+		local lone = Rules.match({ a, b, c }, 2);assert(#lone[1] == 1 and #lone[2] == 2)
+		b.refused[a] = true
+		assert(Rules.match({ a, b }, 1) == nil and Rules.match({ a, b, c }, 1)[2][1] == a)
+	end)
 	return output
 end
 return Spec

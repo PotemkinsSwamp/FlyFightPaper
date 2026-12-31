@@ -50,7 +50,7 @@ function Runtime.new(flight,combat,bots,profiles,commerce)
    if player then pcall(Telemetry.event,player,kind,1,"Mode - "..self.engine.round.mode,detail) end
   end})
  self.bots.match=self.engine
- self.duels=require(script.Parent.DuelService).new(self)
+ self.duels=require(script.Parent.DuelService).new(self);self.lobby=require(script.Parent.DuelLobby).new(self)
  self.closed,self.ready={},{}
  flight.onBreak=function(p) if p.duel then self.duels:ready(p);return true end;return self:breakReady(p) end
  if Run:IsStudio() then
@@ -106,6 +106,7 @@ function Runtime.new(flight,combat,bots,profiles,commerce)
   end
   if action=="join" then self:join(player)
   elseif action=="duelAnswer" then self.duels:answer(player,value==true)
+  elseif action=="duel" then self.lobby:act(player,value)
   elseif action=="devDuel" and testing and player:GetAttribute("Dev")==true then -- the Dev menu's "Duel a bot"
    if type(value)=="table" then self.duels:start(value.sides or {{player},{"bot"}},value) else self.duels:start({{player},{"bot"}}) end
   elseif action=="bounty" then
@@ -1805,6 +1806,7 @@ function Runtime:practice(player,lesson)
  if not self:tutorialRoom() and self.profiles:view(player).statistics.matches==0 then
   pcall(Analytics.LogCustomEvent,Analytics,player,"TutorialStarted",1,{[Enum.AnalyticsCustomFieldKeys.CustomField01.Name]="Lesson - "..tostring(lesson)})
  end
+ if self.lobby then self.lobby:stop(player) end
  if COURSE[lesson] then self:course(player,lesson);return end
  if self.flight.pilots[player] then self:withdraw(player) end
  self.flight:giveBack(player)
@@ -1844,6 +1846,7 @@ function Runtime:practice(player,lesson)
 end
 function Runtime:join(player)
  if self.duels and self.duels.of[player] then return end
+ if self.lobby then self.lobby:stop(player) end
  if not player:GetAttribute("ClassroomLoaded") then player:SetAttribute("MenuMessage","The classroom is still loading.");return end
  if not self.profiles:view(player) then return end
  self:firstMinutes(player,3)

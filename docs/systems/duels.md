@@ -8,8 +8,10 @@ One against one, or two against two, on a small map of their own beside the runn
 2026-12-31: **built, in FFP Test's Studio window only; not published anywhere.** The rounds, the four maps, the bot, the Paper, rematch,
 leaving and going back work, and so do the screens inside a duel (score and clock between rounds, the pencil strip while flying, how a round
 went, the end card), looked at on a PC's and an iPhone 13's screen. Start one: Dev menu, Match, "Duel a bot (test)". No new uploads: the
-papers are ones the game has, tinted; a bot's face is drawn by the game. **Not built yet:** the way in from the menu, the search, the Duel
-button in a match, two real players, the glow, the bot's change of plane, your last ten matches as its start, the rank bar on the end card.
+papers are ones the game has, tinted; a bot's face is drawn by the game. The way in from the menu works too: Duel under Play, 1 v 1 or 2 v 2, asking a friend in your room, looking for somebody in
+the same server, the three buttons after 35 seconds, the bot's card, and who was found. **Not built yet:** the Duel button in a match, the
+glow, two against two's own screens (your partner in blue, watching them), the bot's change of plane, your last ten matches as its start,
+the rank bar on the end card.
 Measured with bots alone, five minutes on all four maps: 26 planes down, 24 by fire, 1 by touching another plane, 1 by the planets.
 
 ## Rules
@@ -34,4 +36,6 @@ and the match's scoring never sees it. A small map gets its own list of clear po
 |---|---|
 | `src/shared/DuelRules.luau` | Rounds, points, the bot's skill; pure, tested in `tests/unit/DuelRules.spec.luau` |
 | `src/client/DuelScreens.luau` | The score and clock between rounds, how a round went, the end card, the strip's words |
+| `src/client/DuelMenu.luau` | The windows over the main menu (choose, invite, look, found, the bot) and a friend's question |
+| `src/server/DuelLobby.luau` | Friends together, looking for somebody in this server, the yes of both, the bot |
 | `src/server/DuelService.luau` | The map, the planes, the bot, the Paper, what the screens are told (`DuelView`) |

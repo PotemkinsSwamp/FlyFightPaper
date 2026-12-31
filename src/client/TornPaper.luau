@@ -12,6 +12,8 @@ local DESK, LABEL = Assets.deskMenu, "http://www.roblox.com/asset/?id=" .. Asset
 local function label(red, green, blue) return { LABEL, 313, 83, Color3.fromRGB(red, green, blue) } end
 local PAPERS = {
 	board = { Assets.shop.itemSquare, 760, 760, Color3.fromRGB(246, 238, 230) },
+	blueBoard = { Assets.shop.itemSquare, 760, 760, Color3.fromRGB(44, 128, 255) }, redBoard = { Assets.shop.itemSquare, 760, 760, Color3.fromRGB(240, 62, 62) },
+	greenBoard = { Assets.shop.itemSquare, 760, 760, Color3.fromRGB(96, 214, 40) },
 	goldBoard = { Assets.shop.itemSquare, 760, 760, Color3.fromRGB(255, 208, 30) }, lilac = label(214, 176, 255), -- (the duels': DuelScreens)
 	blue = { DESK.stripBlue, 1000, 236 }, green = { DESK.stripGreen, 1000, 236 }, red = { DESK.stripRed, 1000, 236 }, yellow = { DESK.stripYellow, 999, 236 },
 	orange = { Assets.hangarShelf.buttonOrange, 612, 172 }, tape = { Assets.ingame.tapeLabel, 984, 134 },

@@ -38,6 +38,7 @@ local HangarChests=require(script.Parent.HangarChests)
 local WelcomeChest=require(script.Parent.WelcomeChest)
 local BetaWelcome=require(script.Parent.BetaWelcome)
 local BeginnerMatch=require(script.Parent.BeginnerMatch)
+local DuelMenu=require(script.Parent.DuelMenu)
 local Menu={}
 function Menu.start()
  local player=Players.LocalPlayer
@@ -109,6 +110,7 @@ function Menu.start()
  end
  local board=Board.new(gui.Parent,{
   play=function()Loading.town(function()action:FireServer("join")end)end,
+  duel=function()DuelMenu.open()end,
   hangar=function()Menu.show("hangar")end,
   settings=function()Audio.opened("paper");state.screen="settings";render()end,
   tutorial=function()Loading.town(function()Tutorial.choose(function()overlay(false)end)end)end, -- the Training board
@@ -270,7 +272,7 @@ function Menu.start()
 -- Rounds never stop (Alan 2026-10-17): the round end plays out in the room (RoundEnd), so no menu opens by itself.
 -- The beta's welcome is still to come at this main menu (once, after a first match; shown when the next profile arrives).
 local function welcomeDue(profile)
- return (not profile.mock or player:GetAttribute("TestAccount")) and profile.lessons and not profile.lessons.betaWelcome and not state.betaWelcomed
+ return (not profile.mock or player:GetAttribute("TestAccount")) and profile.lessons and not profile.lessons.betaWelcome and not state.betaWelcomed and not DuelMenu.showing()
   and not player:GetAttribute("NewPilot") and profile.statistics and profile.statistics.matches>0
   and not player:GetAttribute("InMatch") and not Tutorial.arriving and not autoPlay
 end
@@ -318,11 +320,11 @@ render=function()
   end
   state.shows=current and key or nil -- (which screen is up: offerBoosts)
   Report.screen(not current and "game" or key=="hangar" and hangarScreen.screen() or key) -- telemetry: seconds on each screen, shop visits
-  FirstVisit.atMenu=current==board and not BetaWelcome.showing() and not BeginnerMatch.showing() -- the arrow at Play shows only with nothing over the main menu
+  FirstVisit.atMenu=current==board and not BetaWelcome.showing() and not BeginnerMatch.showing() and not DuelMenu.showing() -- the arrow at Play shows only with nothing over the main menu
   if player:GetAttribute("NewPilot") then return end -- (a first visit is on its way to the desk: nothing pops up over it)
   -- One pop-up at a time: the beta's welcome lay over the backpack at every new player's first main menu, and drags on it reached
   -- the zip behind (2026-12-25). Both papers draw this again when they close.
-  if BetaWelcome.showing() or BeginnerMatch.showing() or state.profile and welcomeDue(state.profile) then return end
+  if BetaWelcome.showing() or BeginnerMatch.showing() or DuelMenu.showing() or state.profile and welcomeDue(state.profile) then return end
   -- Things unlocked and not yet opened: the backpack when the main menu shows (Alan 2026-11-11: not the in-match menu).
   if current and key=="home" and #Unlock.waiting(state.profile)>0 and not Tutorial.arriving then Unlock.offer(state.profile) end
   -- A friend's gift: the plane brings it when the main menu shows (after the backpack).
@@ -335,7 +337,7 @@ render=function()
  local function offerBoosts()
   local key=state.shows
   if not key or key=="pause" or key=="queued" or Tutorial.arriving or CodeGift.busy() or Boosts.asking() or Unlock.playing() or InviteWelcome.showing() or GiftMoment.playing()
-   or ChestOpening.busy() or BetaWelcome.showing() or BeginnerMatch.showing() or mapScreen.busy() or giftScreen.busy() or RewardNotice.showing() then return end
+   or ChestOpening.busy() or BetaWelcome.showing() or BeginnerMatch.showing() or DuelMenu.showing() or mapScreen.busy() or giftScreen.busy() or RewardNotice.showing() then return end
   local new,kept={},state.profile and state.profile.keptBoosts or {}
   for boost,n in fresh do new[boost]=math.min(n,kept[boost] or 0);if new[boost]==0 then new[boost]=nil end end -- (used meanwhile)
   table.clear(fresh)
@@ -420,7 +422,7 @@ render=function()
   end
   player:SetAttribute("GiftWaiting",giftsWaiting) -- the red "!" on Rewards and on the map's Daily gift button (TreasureMap)
   if player:GetAttribute("NewPilot") then state.giftAsked=today end
-  if state.giftAsked~=today and state.screen=="home" and not state.overlay and not player:GetAttribute("InMatch") and not Tutorial.arriving
+  if state.giftAsked~=today and state.screen=="home" and not state.overlay and not DuelMenu.showing() and not player:GetAttribute("InMatch") and not Tutorial.arriving
    and offset and giftsWaiting>0 and not autoPlay and (profile.mock or profile.lessons and profile.lessons.betaWelcome) then
    state.giftAsked=today;Menu.show("gift")
   end
@@ -611,6 +613,7 @@ render=function()
  end)
  workspace:GetAttributeChangedSignal("DevCrashOffer"):Connect(function() task.spawn(Menu.crash,true) end)
  workspace:GetAttributeChangedSignal("DevBetaWelcome"):Connect(function() if workspace:GetAttribute("DevBetaWelcome") then BetaWelcome.show(gui.Parent,state.profile,render) end end)
+ DuelMenu.start(render)
  BeginnerMatch.start(gui.Parent,render) -- (a beginner with a friend here: the server's question, BeginnerOffer)
  -- (Studio: workspace DevWelcomeChest, set by the dev menu's Welcome chest, plays it now)
  if game:GetService("RunService"):IsStudio() then
@@ -667,7 +670,7 @@ render=function()
  -- (BeginnerMatch); its answer leads on here. Never stuck: 20 s without a desk and the menu shows after all.
  function Menu.straight()
   if not player:GetAttribute("NewPilot") or player:GetAttribute("InMatch") or player:GetAttribute("Routing") or player:GetAttribute("BeginnerOffer")
-   or BeginnerMatch.showing() or Tutorial.arriving or Root:GetAttribute("TutorialRoom") or state.straight then return end
+   or BeginnerMatch.showing() or DuelMenu.showing() or Tutorial.arriving or Root:GetAttribute("TutorialRoom") or state.straight then return end
   local try={};state.straight=try;render()
   Loading.straight(function()action:FireServer("join")end,function()return player:GetAttribute("InMatch") and here()end)
   task.delay(20,function()
