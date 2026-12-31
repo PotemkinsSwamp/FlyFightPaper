@@ -1,29 +1,38 @@
-# A roadmap picture for the group (Alan, 2026-12-31; words settled, look proposed, nothing made)
+# A roadmap picture for the group (Alan, 2026-12-31; first picture made, waits for his word, nothing posted)
 
 **Alan:** a roadmap in the group with pictures people can see, from where the game is now to update 3. Made with Codex from the game's own 2D art, "make it look nice. But let's get the information first." And: **"we also dont want to give exact details."**
 
 ## What it says (Alan, 2026-12-31)
 | Stop | What stands there | For us only, not on the picture |
 |---|---|---|
-| **Beta** | "You are here" (Claude's words) | |
-| **0.5** (January 7, already public) | Duels: 1v1 and 2v2. A special game mode every day | Ranks by skill are left out on purpose ("Actually, we don't have to do that") |
-| **Update 1: New Toys** | Season pass. Prestige. A new full profile: pilot cards, titles, achievements. New skins and trails. **New map: Flight Lab** | The pass's name stays unsaid: "they don't need to know the exact details" |
-| **Update 2: Customization** | **Snow Day.** The customization overhaul | The [desk and hangar work](BETA-ROADMAP.md) on the branch `codex/update-one`, `future/update-two` |
-| **Update 3** | New weapons. Kill streaks. A new map | Which map is open; [kill streaks](REAL-OPPONENTS-PLAN.md) and the [weapons](RELEASE-BACKLOG.md) (J4c, J4e) are ideas |
+| **Beta** | "You are here" | |
+| **0.5** (January 7, already public) | Duels: 1v1 and 2v2. **A special mode for each day of the week** (not "every day": "it's only 7 new game modes that rotate, not hundreds") | Ranks by skill are left out on purpose |
+| **Update 1: New Toys** | Season pass, prestige, new profile, new skins and trails, **new map: Flight Lab** | The pass's name stays unsaid. Pilot cards, titles and achievements stand in the text under the picture |
+| **Update 2: Customization** | **Desk and hangar decorations, launch effects** (less vague, Alan), **Snow Day** | |
+| **Update 3** | New weapons, kill streaks, **weapon mastery**, a new map | Mastery "will probably release with update 3. If not, I'll move it earlier." Which map is open |
 
 - **This settles the maps:** the Flight Lab comes with Update 1, Snow Day with Update 2. The private Update 1 build has both today, so Snow Day has to stay switched off when Update 1 goes out.
-- **Without a place now:** Tag, the power-up mode, weapon mastery, class against class, console.
+- **The power-up mode:** "I'll have to decide later." Without a place too: Tag, class against class, console.
 - *Claude's advice, not answered:* no dates after 0.5.
 
-## The look (Claude's proposal, not agreed)
-Our own Treasure Map from the Rewards screen: the blue torn map on the cork board, the white paper plane flying along the dashed line from stop to stop. The way behind the plane is solid, the way ahead dashed. Each stop is one picture with its name on a torn paper; the longer lists go in the text under the picture.
-1. **Beta:** the green start flag, the plane just past it, "You are here".
-2. **0.5:** two planes nose to nose, "Duels + daily modes", "January 7".
-3. **Update 1, the biggest:** a toy box with a new skin, a pilot card and a flask of the lab looking out, "New Toys".
-4. **Update 2:** a small desk hangar with paint and snow on its roof, "Customization + Snow Day".
-5. **Update 3:** the red X at the end of the map, a closed chest, "New weapons, kill streaks, a new map".
+## The look
+Our Treasure Map from the Rewards screen, **mixed** (Alan: "I don't want it to be full that way"): things from Toybox as little Easter eggs, things from the regular game, and the Toybox train along the bottom.
 
-Every plane in it is our own model, never a drawn-up one.
+**[The first picture](../../.planning/group-roadmap.jpg)** (1860 x 960, twice the size the group shows). Codex painted the board and the words; the white, red and blue planes and the train are our own pictures laid on it. The layers and the script are on Alan's PC, `D:/Codex-jobs/roadmap`.
+
+**The text under it** (a draft, about 800 letters):
+
+> Here is where Fly Fight Paper is headed!
+>
+> 0.5 UPDATE, January 7: 1v1 and 2v2 duels, and a special game mode for each day of the week.
+>
+> UPDATE 1, NEW TOYS: a season pass, prestige, a new full profile with pilot cards, titles and achievements, new skins and trails, and a new map, the Flight Lab.
+>
+> UPDATE 2, CUSTOMIZATION: decorate your desk and your hangar, pick your launch effect, and fly through Snow Day.
+>
+> UPDATE 3: new weapons, kill streaks, weapon mastery and another new map.
+>
+> We are still in beta, so plans can change. Tell us what you want to see first!
 
 ## Where it can stand (seen in the group's own forms, 2026-12-31; nothing posted)
 - **An announcement takes one picture, shown at 930 x 480,** a title of 120 letters and 1,000 letters of text. It can also carry a poll with up to 4 answers and send a notice to all members.
