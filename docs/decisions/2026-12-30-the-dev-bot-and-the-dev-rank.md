@@ -1,6 +1,6 @@
 # A rare bot that is Alan, and a dev rank only Alan has (2026-12-30; on the backlog, nothing built)
 
-**Decided by:** Alan, for the [release backlog](../plan/RELEASE-BACKLOG.md) (J4g and J4h).
+**Decided by:** Alan, for the [release backlog](../plan/RELEASE-BACKLOG.md) (J4g and J4h). Later the same evening: the bot goes to Update 1, "It's not that important."
 
 ## The rare bot
 - **A bot that shows up only sometimes, with Alan's character and Alan's Roblox name.** "It's not actually me."

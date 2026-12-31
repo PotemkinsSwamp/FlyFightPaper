@@ -159,6 +159,7 @@ otherwise.
 - [Where the time in a frame goes, 2026-12-21](research/WHERE-A-FRAME-GOES-2026-12-21.md): every job in a frame, timed, in a light room and the heaviest; what the words mean; what others found; the ranked fixes.
 - [What moving things costs in the engine, 2026-12-20](research/ENGINE-COSTS-2026-12-20.md): measured in Studio, and the rules our effects are built by.
 - [Optimization research 2026-11-13](research/OPTIMIZATION-RESEARCH-2026-11-13.md): faster without losing detail; the ten best fits for us, and the `roblox-optimization` skill behind it.
+- [What the Adam Does Roblox vault has for us, 2026-12-30](research/ADAM-VAULT-2026-12-30.md): Alan's folder of Roblox notes: four things worth taking, one to be careful with.
 - [QA review 2026-10-07](research/QA-2026-10-07.md): requirement-by-requirement check.
 
 [Glossary](GLOSSARY.md): plain meanings for the words used here.
