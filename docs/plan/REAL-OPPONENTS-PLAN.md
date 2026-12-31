@@ -111,12 +111,14 @@ Alan to the first version (2026-12-30): the pictures "look okay"; it is not much
 3. The match goes on as normal. **At its end both are pulled out of it and into their duel.**
 4. After the duel [both are asked](../../.planning/beta-05/15-duel-end.jpg): Rematch or Back to match, every time again. **If one of the two says no, both go back to the match.**
 
-*Claude's details, not agreed:*
+5. **Only players start a duel (Alan, 2026-12-30).** "You can challenge a bot to a duel, but a bot will not challenge you." Today bots send a Challenge now and then; that goes.
+
+*The details (Claude's; Alan, 2026-12-30: "Your filled-in details are correct"):*
 - The question comes and goes as Challenge's does now: 15 seconds, no answer is a no, you may ask once more, after the second no the button is grey for that match. One duel at a time.
 - The Paper and the results of the match come first, then the duel instead of the clothesline vote. Bots take the two seats meanwhile. Back means into the match that is running then.
 - Until then both see a green DUEL over the other's name where CHALLENGE stands today. Counting folds between the two during the match goes away with Challenge, and with it GLOAT and GOOD GAME.
 - 15 seconds to answer at the end too, or somebody who is away holds the other one.
-- One of them leaves before the match is over: the other one is told and stays. Bots say yes too, as they do now, and fly as [the bot that matches you](#3-duels).
+- One of them leaves before the match is over: the other one is told and stays. A bot you ask says yes and flies as [the bot that matches you](#3-duels).
 - In a team match only enemies can be asked today; for a duel afterwards teammates can be too.
 
 **Partners**
