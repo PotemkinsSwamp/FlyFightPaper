@@ -226,6 +226,7 @@ function Spec.run()
 		local saved,store=Codes.store,{data={},UpdateAsync=nil}
 		function store:GetAsync(key) if self.down then error("down") end;return self.data[key] end
 		function store:UpdateAsync(key,change) if self.down then error("down") end;self.data[key]=change(self.data[key]);return self.data[key] end
+		assert(select(2,Codes.check({},"planeone",nil,true,1))=="Codes are busy. Try again soon.","no list yet is not a wrong code")
 		Codes.store=store;Codes.take({["Plane-One"]=true,OLD=false,[3]=true,ODD="yes"})
 		local day=86400
 		assert(Codes.check({}," plane one ",nil,false,1000)=="PLANEONE" and store.data.PLANEONE==nil,"a tester's try starts nothing")

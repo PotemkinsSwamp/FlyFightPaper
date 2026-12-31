@@ -6,7 +6,7 @@ local RunService = game:GetService("RunService")
 local Codes = {}
 local LASTS = 21 * 86400
 local TRIES, WINDOW = 5, 60 -- tries a player gets in this many seconds
-local listed = {}
+local listed -- (nil until the live settings have come in)
 local tries = setmetatable({}, { __mode = "k" })
 
 -- Capital letters, spaces and dashes don't matter.
@@ -25,7 +25,6 @@ function Codes.take(value)
 	listed = Codes.read(value)
 	if RunService:IsStudio() then listed.TEST = true end -- (a practice code, Studio only)
 end
-Codes.take(nil)
 
 local ok, store = pcall(function() return not RunService:IsStudio() and game:GetService("DataStoreService"):GetDataStore("CreatorCodes") or nil end)
 Codes.store = ok and store or nil
@@ -45,6 +44,7 @@ function Codes.check(player, text, used, begin, now)
 	if #mine >= TRIES then return nil, "Too many tries. Wait a minute." end
 	table.insert(mine, now)
 	tries[player] = mine
+	if not listed then return nil, "Codes are busy. Try again soon." end
 	local code = Codes.clean(text)
 	if listed[code] == nil then return nil, "No such code. Check the spelling." end
 	if listed[code] == false then return nil, "This code isn't on right now." end
