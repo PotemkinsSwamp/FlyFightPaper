@@ -1,6 +1,8 @@
 # Latest FlyFightPaper handoffs
 
-START HERE for [Private FFP UPD 1](handoff-2026-12-31-update-one-lane-private-place.md).
+START HERE for [Light Lab and assistance memory](handoff-2026-12-31-update-one-lane-light-lab.md).
+
+Previous [Private FFP UPD 1](handoff-2026-12-31-update-one-lane-private-place.md).
 
 Previous [Public release and Mint protection](handoff-2026-12-31-update-one-lane-public-sync.md).
 
