@@ -1,5 +1,7 @@
 # Playtests
 
+- [2026-12-31 Low-detail Lab in FFP UPD 1](2026-12-31-light-lab.md)
+
 - [2026-12-31 FFP UPD 1 startup](2026-12-31-private-update-one.md)
 
 - [2026-12-31 Published game and Mint protection in ThreeMaps](2026-12-31-public-refresh.md)

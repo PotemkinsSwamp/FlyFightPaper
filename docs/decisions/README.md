@@ -1,5 +1,7 @@
 # Decisions
 
+- [2026-12-31 Low-detail Lab and remembered assistance](2026-12-31-light-lab.md)
+
 - [2026-12-31 Update 1 home](2026-12-31-private-update-one.md)
 
 - [2026-12-31 Protect Mint upgrades through Prestige](2026-12-31-mint-prestige.md)

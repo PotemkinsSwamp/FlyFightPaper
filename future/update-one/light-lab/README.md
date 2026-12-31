@@ -1,0 +1,9 @@
+# Flight Lab on low graphics
+
+[Decision](../../../docs/decisions/2026-12-31-light-lab.md) and [measurements](../../../docs/playtests/2026-12-31-light-lab.md).
+
+[Select](Select.luau) is shared between Edit and Play. [Collect](Collect.luau) identifies the authored static groups. [Generate](generate.py) reads the public Studio mesher at the pinned commit and combines these rules with [Bake](Bake.luau). It divides the room into quadrants and cuts batches below the mesh face limit. Two more meshes are aligned to the hangars. No runtime geometry generation. [Runtime](Runtime.luau) uses the public loader, transitions, graphics settings, desk distance and frame budget. The [private check](../assets/private_place.py) inserts it in LightMode and checks the current Studio sources against the expected output.
+
+Keep the shipped [mesh IDs](meshes.json) paired with their [positions and groups](layout.json). For geometry changes, run generate.build()'s Luau in the private Studio Edit session and inspect the resulting _G.FFP_LAB_DRAFT. Review the new geometry before running [Upload](Upload.luau). It transfers up to four meshes per invocation, retaining receipts for that draft. Never re-upload the unchanged set. If rebuilding, export the new piece names, positions, measured sizes and group counts with the corresponding receipts, then release the temporary meshes. Recheck both settings, transitions and [collision comparison](Checks.luau) in Play.
+
+The engine adds FlyFightPreload at runtime. Excluding every tagged object would leave the real room behind the copy. Accept this specific tag only. Keep the room shell, reading surfaces, effects, glass and interactive details. Move decoration with no physics only when resting. Objects needed by direct hazard casts remain in Arena. Original server geometry stays in place throughout.

@@ -15,7 +15,35 @@ end
 Rules.updateOne=Rules.acceptsUpdateOne(game.PlaceId,game.GameId,game:GetService("RunService"):IsStudio())
 """
 
+def light_lab(text):
+    from pathlib import Path
+    import json
+    if 'local labSpec=' in text:
+        return text
+    root = Path(__file__).resolve().parents[1]/'light-lab'
+    spec=json.loads((root/'layout.json').read_bytes())
+    ids=json.loads((root/'meshes.json').read_bytes())
+    assert len(ids)==len(spec["pieces"])==len(set(ids))==14
+    for mesh,asset in zip(spec["pieces"],ids):
+        mesh['id']=asset
+    code=(root/'Select.luau').read_text(encoding='utf8')+(root/'Runtime.luau').read_text(encoding='utf8')
+    code=code.replace('LAB_CONFIG',json.dumps(spec,separators=(',',':')))
+    for before,after in (
+        ('local function wanted()',code+'\nlocal function wanted()'),
+        ('local function room()','local function room()\n    task.spawn(lab.request)'),
+        ('ending = up','ending = up\n    if up then for _,desk in lab.desks do setDesk(desk,false) end end'),
+        ('kidsAt = os.clock()','kidsAt = os.clock()\n    lab.tick(eye)'),
+        ('if on or shown then step()', 'if on or shown or lab.shown then step()'),
+        ('if child.Name=="CityToys" or child.Name=="ClassroomDecor"', 'if child.Name=="CityToys" or child.Name=="Clear tubes" or child.Name=="ClassroomDecor"'),
+    ):
+        assert text.count(before)==1,before
+        text=text.replace(before,after)
+    return text
+
+
 def adapt(name, text):
+    if name == 'client/LightMode':
+        return light_lab(text)
     if name == 'shared/ServiceRules':
         if 'function Rules.acceptsUpdateOne(' not in text:
             assert text.endswith('return Rules')
@@ -56,7 +84,8 @@ if not game:GetService("RunService"):IsStudio() then workspace:SetAttribute("Dev
                             'action=="wearFold" and '+GATE+' and self.profiles.mock')
         text = text.replace('require(script.Parent.Matchmaking).new(profiles)',
                             'require(script.Parent.Matchmaking).new(profiles,{mock=profiles.mock})')
-        text = text.replace('local kept=not Run:IsStudio() and','local kept=not self.profiles.mock and')
+        # Keep the published AimSkill MemoryStore. Roblox isolates it per experience.
+        # Temporary profiles do not require assistance to restart at each join.
     # Retain the existing Studio tools when editing a cloud-backed place.
     # Never grant a remote player Studio rights.
     if name.startswith(('client/','server/','trial/')) and name not in (
@@ -88,12 +117,27 @@ def verify(raw, studio, tool):
     import tempfile
     from pathlib import Path
     from mirror import digest
+    from sync_beta import archive
+    from release_2520 import PIN
+    public=archive(PIN)
     entries,_ = inspect_place(raw)
     hashes = {}
     for path,entry in entries.items():
         name = short(path)
         target = adapt(name,entry.text)
         assert adapt(name,target) == target, name
+        if name in ('shared/FlightRules','server/AimTuner','shared/AimHelp'):
+            assert target==public['src/'+name+'.luau'],name
+        if name=='server/RoundRuntime':
+            read='local kept=not Run:IsStudio() and select'
+            assert read in target and 'GetHashMap("AimSkill")' in target
+        if name in ('generated/Gameplay','client/FlightController'):
+            start,end = (('["wall_help"] =','["menus"] =') if name=='generated/Gameplay'
+                         else ('local help = math.clamp','local rolled = false'))
+            def wall(s):
+                i=s.index(start)
+                return s[i:s.index(end,i)]
+            assert wall(target)==wall(public['src/'+name+'.luau']),name
         if name.startswith('tests/'):
             assert target == entry.text, name
         hashes[path] = digest(target)

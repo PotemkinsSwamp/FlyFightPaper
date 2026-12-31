@@ -1,5 +1,7 @@
 # Planes and hangar
 
+In FFP UPD 1, [assistance memory and the low-detail Lab](../decisions/2026-12-31-light-lab.md) follow the public steering and graphics rules.
+
 [FFP UPD 1 startup](../playtests/2026-12-31-private-update-one.md) covers the private test place and character spawning.
 
 ThreeMaps has a [Mint protection and a Prestige button in Customize](../../future/update-one/PRESTIGE-PLAN.md#permanent-unlock-tokens) and [upgrade and saved-build checks](../playtests/2026-12-31-public-refresh.md).

@@ -1,5 +1,7 @@
 # Checking ThreeMaps against pre-beta
 
+The [Flight Lab bake](../light-lab/README.md) extends only the private LightMode. The private check also compares the public wall response and aim tuning code.
+
 ## Private Update 1
 
 [FFP UPD 1](../../../docs/decisions/2026-12-31-private-update-one.md) is the active place. Select it using both IDs, even if Studio still reports the earlier local filename. Start from the current cloud editor before changing anything. Run `python -B future/update-one/assets/private_place.py` with the place open in Edit. The [checker](private_place.py) reads the old export as an offline baseline, checks the pinned public inputs and asset registry and compares expected sources to the active editor. It never publishes. Investigate drift before updating the expected changes. Do not send the old XML over the cloud place.
