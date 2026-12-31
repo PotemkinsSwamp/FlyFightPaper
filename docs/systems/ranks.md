@@ -23,6 +23,7 @@ then (the badges elsewhere are unaffected). Alan's first look (2026-11-30, [play
 ## Rules
 - The badge shows the best rank of the season (`Rank`, set by ProfileRuntime); by level until 2026-12-31. Prestige never changes the rank, only the stars (up to 10, squeezed closer
   past three).
+- The best rank a player ever reached over all seasons is saved ([Rank Points](duels.md#rank-points)); nothing shows it yet.
 - A bot's rank by its skill: rookie 1-2, regular 2-4, veteran 4-6, ace 6-8 (`Ranks.botRank`). Their levels (Alan 2026-11-30, "spread, like real players"): rookies levels 1-14, veterans 10-34, aces 30-50, and one ace in
   four has 1-2 prestige stars. Seeded by the bot's identity, so a bot keeps its rank all match.
 - A player's rank is read live from their Rank and Prestige attributes (ProfileRuntime); the report card and kill

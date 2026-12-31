@@ -29,6 +29,11 @@ function Points.add(saved, change, first)
 end
 -- 1 to 10, for Ranks.NAMES and the badges.
 function Points.rank(points) return math.clamp(points // Config.per_rank + 1, 1, 10) end
+-- The best rank ever, over all seasons: what is stored (extensions.topRank), or the best of the saved season, old or not.
+function Points.top(saved, stored)
+	local top = type(stored) == "number" and math.clamp(stored // 1, 1, 10) or 1
+	return math.max(top, type(saved) == "table" and type(saved.best) == "number" and Points.rank(saved.best) or 1)
+end
 
 -- How strong somebody is as an opponent, on PilotRating's scale: what their points or their hidden rating say, whichever is more (a strong
 -- player's points start the season at 0).

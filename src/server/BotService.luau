@@ -922,8 +922,9 @@ function Service:steer(p,b,dt,now)
  end
  if b.move and b.move.mode~=b.mode then b.move=nil end
  -- Pushed up near the floor: over the town only just above its lamps and trees, so bots can fly down its streets.
+ -- (flyHigh: a duel bot against somebody who crashes a lot stays up in the open, DuelService.)
  local town=Config.world.town_routes
- local floor=air.small and town.floor_studs or math.abs(position.X)<town.half_size[1] and math.abs(position.Z)<town.half_size[2] and town.floor_studs or 75
+ local floor=p.flyHigh or air.small and town.floor_studs or math.abs(position.X)<town.half_size[1] and math.abs(position.Z)<town.half_size[2] and town.floor_studs or 75
  local flown=b.move and self:moveDirection(p,b,now,turn)
  if flown then goal=position+flown*300
  elseif (b.mode=="patrol" or b.mode=="search") and not p.pal then

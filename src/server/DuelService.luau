@@ -7,6 +7,8 @@ local Root = game:GetService("ReplicatedStorage"):WaitForChild("FlyFightPaper")
 local Rules = require(Root.Shared.DuelRules)
 local Rating = require(Root.Shared.PilotRating)
 local RankPoints = require(Root.Shared.RankPoints)
+local Form = require(Root.Shared.PilotForm)
+local Counter = require(Root.Shared.CounterPlane)
 local Beginner = require(Root.Shared.BeginnerRules)
 local Config = require(Root.Generated.Gameplay).duel
 local Ratings = require(Root.Generated.Gameplay).bots.rating
@@ -14,6 +16,8 @@ local Telemetry = require(script.Parent.Telemetry)
 local Service = {}
 Service.__index = Service
 local MAPS = { [1] = { "townSquare", "fanCircle" }, [2] = { "riverRun", "theGates" } } -- by planes a side, taking turns
+local HIGH = 140 -- studs: how low a bot goes against somebody who crashes a lot (BotService)
+local function mean(list) local sum = 0;for _, n in list do sum += n end return #list > 0 and sum / #list or 0 end
 
 function Service.new(rounds)
 	local self = setmetatable({ rounds = rounds, flight = rounds.flight, bots = rounds.bots, of = {}, all = {}, serial = 0, paid = {} }, Service)
@@ -60,9 +64,12 @@ function Service:board(duel)
 	end
 	duel.rules, duel.empty, duel.fights = Rules.new(duel.sides, workspace:GetServerTimeNow()), {}, {}
 	duel.met = { {}, {} } -- the people of each side and how strong they came, also once they have left
+	duel.form, duel.flown, duel.from, duel.lost = {}, {}, {}, nil -- each player's last ten matches; this duel's row for them
 	for side, list in duel.seats do
 		for _, who in list do if who ~= "bot" then
 			local profile = rounds.profiles:view(who)
+			local last = profile and type(profile.extensions) == "table" and profile.extensions.form or nil
+			duel.form[who] = { level = Form.level(last, who:GetAttribute("PilotRating") or 0), crashy = Form.crashy(last) }
 			table.insert(duel.met[side], { id = who.UserId, strength = RankPoints.strength((RankPoints.of(profile and profile.rank)), who:GetAttribute("PilotRating")) })
 		end end
 	end
@@ -73,7 +80,7 @@ function Service:board(duel)
 			else
 				if flight.pilots[who] then rounds:withdraw(who) end
 				flight:giveBack(who);rounds.joined[who] = nil
-				duel.match[who] = { flight.records, flight.records[id] };flight.records[id] = nil -- (their takedowns here are not the match's)
+				duel.match[who] = duel.match[who] or { flight.records, flight.records[id] };flight.records[id] = nil -- (their takedowns here are not the match's; a rematch keeps what the first one put aside)
 				who:SetAttribute("Duel", duel.id);who:SetAttribute("BreakReady", nil)
 				rounds.view:FireClient(who, { phase = "READY", mode = "FFA", pilots = {}, serverTime = os.clock() }) -- (the match goes off their screen)
 				local key, skin, trail = flight.selectedLooks(who)
@@ -91,14 +98,50 @@ function Service:place(duel, p, side, i)
 	p.model:SetAttribute("Team", p.team or "")
 	duel.pilots[p.id] = p
 end
+-- A bot with nobody beside it starts at the level of the people it meets (their average); else as DuelRules says.
+function Service:startLevel(duel, side, i)
+	local levels = self:levels(duel)
+	if #levels[side] == 0 and #levels[3 - side] > 0 then return mean(levels[3 - side]) end
+	return Rules.botLevel(levels, side, i)
+end
 function Service:bot(duel, id, side, i, level)
-	local start = level or duel.test and duel.test.levels and duel.test.levels[side] or Rules.botLevel(self:levels(duel), side, i)
+	local start = level or duel.test and duel.test.levels and duel.test.levels[side] or self:startLevel(duel, side, i)
 	local _, tier = Rules.skill(require(Root.Generated.Gameplay).bots.profiles, start)
 	local loadout, name = self.bots.deal(tier, math.random(1, 1000))
 	duel.bots[id] = { start = start, level = start, quietSince = workspace:GetServerTimeNow(), nextAt = 0 }
 	local p = self.flight:add(nil, { id = id, name = "Bot", tier = tier, loadout = loadout, loadoutName = name, area = duel.area, seat = self:seat(duel, side, i), duel = duel })
 	p.duelLevel = start
 	self:place(duel, p, side, i)
+	local levels, crashy = self:levels(duel), false
+	if #levels[side] == 0 then
+		for _, who in duel.seats[3 - side] do crashy = crashy or who ~= "bot" and duel.form[who] ~= nil and duel.form[who].crashy end
+	end
+	p.flyHigh = crashy and HIGH or nil
+end
+-- After a round they lost, the bots that are nobody's partner take a plane that does well against their player's (shared/CounterPlane).
+function Service:counter(duel)
+	local side = duel.lost
+	duel.lost = nil
+	if not side or #self:levels(duel)[side] > 0 then return end
+	local foe
+	for _, p in duel.pilots do if p.side ~= side and p.player then foe = p;break end end -- ponytail: two a side, against one of them
+	if not foe then return end
+	for id in duel.bots do
+		local p = duel.pilots[id]
+		if p.side == side then p.loadout = Counter.choose(foe.loadout, foe.player:GetAttribute("Level") or 1, self.flight.catalog, Random.new(), p.loadout) end
+	end
+end
+-- What each player's flight record gained since the round began, added to their row for this duel (shared/PilotForm).
+function Service:count(duel, now)
+	for player, from in duel.from or {} do
+		local record = duel.people[player] and self.flight.records[tostring(player.UserId)]
+		if not record then continue end
+		local row, gained = duel.flown[player] or { seconds = 0 }, Form.read(record)
+		row.seconds += (from.downAt or now) - from.at
+		for field, n in gained do row[field] = (row[field] or 0) + n - (record == from.record and from.was[field] or 0) end -- (a new match wipes the records)
+		duel.flown[player] = row
+	end
+	duel.from = {}
 end
 -- Between rounds: a bot of their strength takes the place of whoever left in the middle.
 function Service:fill(duel)
@@ -120,11 +163,10 @@ function Service:seat(duel, side, i)
 	return duel.area.seats[(duel.rules:endOf(side) - 1) * duel.size + i]
 end
 -- How strong each side's people are, in the order of their places (a new pilot's rating is the start's: a rookie).
-local function levelOf(player) return Rating.level(player:GetAttribute("PilotRating") or 0) end
 function Service:levels(duel)
 	local levels = { {}, {} }
 	for side, list in duel.seats do
-		for _, who in list do if who ~= "bot" and duel.people[who] then table.insert(levels[side], levelOf(who)) end end
+		for _, who in list do if who ~= "bot" and duel.people[who] then table.insert(levels[side], duel.form[who].level) end end
 	end
 	return levels
 end
@@ -162,7 +204,15 @@ function Service:run(duel, now)
 		end
 		for _, bot in duel.bots do bot.quietSince, bot.nextAt = now, now + Config.adapt_seconds end
 		table.insert(duel.fights, os.clock())
+		for player in duel.people do
+			local record = self.flight.records[tostring(player.UserId)]
+			if record then duel.from[player] = { at = now, record = record, was = Form.read(record) } end
+		end
+	elseif did == "shown" then
+		self:count(duel, now)
+		duel.lost = rules.won and 3 - rules.won
 	elseif did == "rest" or did == "over" then
+		if did == "rest" then self:counter(duel) end
 		self:home(duel)
 		if did == "over" then self:finish(duel, now) else self:asleep(duel) end
 	end
@@ -203,7 +253,6 @@ function Service:follow(duel, now)
 		local mine, theirs, side = {}, {}, duel.pilots[id].side
 		if #levels[side] > 0 then bot.level = weakest or bot.level;self.bots:setSkill(duel.pilots[id], bot.level);continue end
 		for _, p in duel.pilots do table.insert(p.side == side and theirs or mine, health(p)) end
-		local function mean(list) local sum = 0;for _, n in list do sum += n end return #list > 0 and sum / #list or 0 end
 		bot.level = Rules.adapt(bot.level, bot.start, duel.rules:lead(3 - side, mean(mine), mean(theirs)), now - bot.quietSince)
 		self.bots:setSkill(duel.pilots[id], bot.level)
 	end
@@ -218,7 +267,12 @@ function Service:hit(attacker, victim)
 	local bot = duel.bots[victim.id]
 	if bot and attacker.side ~= victim.side then bot.quietSince = now end
 end
-function Service:down(p) if p.duel and p.duel.rules then p.duel.rules:down(p.id) end end
+function Service:down(p)
+	if not (p.duel and p.duel.rules) then return end
+	p.duel.rules:down(p.id)
+	local from = p.player and p.duel.from[p.player]
+	if from then from.downAt = from.downAt or workspace:GetServerTimeNow() end
+end
 function Service:ready(p)
 	if p.duel.rules.phase == "REST" then p.duel.rules:setReady(p.id);self:tell(p.duel) end
 end
@@ -226,11 +280,14 @@ end
 -- The duel is decided: the Paper, then both are asked: again, or back to the match.
 function Service:finish(duel, now)
 	duel.answers, duel.answerBy, duel.earned = {}, now + Config.rest_seconds, {}
+	self:count(duel, now) -- (a round cut short by somebody leaving)
 	for player, side in duel.people do
 		local counts = self:mayPay(player, duel, side)
 		local paper, id = counts and duel.rules:pay(side) or 0, ("duel:%s:%d:%d"):format(game.JobId ~= "" and game.JobId or "studio", duel.id, math.floor(now))
 		duel.earned[player] = paper
 		if counts then self:rank(player, duel, side, side == duel.rules.winner, id) end
+		local row = duel.flown and duel.flown[player]
+		if row then self.rounds:reward(player.UserId, id .. ":form", { kind = "statistics", deltas = {}, form = row }) end
 		if paper > 0 then
 			self.rounds:reward(player.UserId, id, { kind = "finalBonus", finalPaper = paper, finalXP = 0 }, nil, function() self.rounds:sendProfile(player) end)
 		end
@@ -319,7 +376,7 @@ function Service:leave(player)
 	local over = duel.rules.phase == "OVER"
 	for at, list in duel.seats do
 		local i = table.find(list, player)
-		if i and not over then list[i] = "bot";table.insert(duel.empty, { side = at, place = i, level = levelOf(player) }) end
+		if i and not over then list[i] = "bot";table.insert(duel.empty, { side = at, place = i, level = duel.form[player].level }) end
 	end
 	duel.rules:leave(tostring(player.UserId), workspace:GetServerTimeNow())
 	if not next(duel.people) then self:close(duel)

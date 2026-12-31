@@ -31,6 +31,35 @@ function Spec.run()
 		local duel = { people = { [a] = 1 }, met = { { { id = 1 } }, { { id = 2 } } } }
 		for i = 1, Config.paid_a_day + 1 do assert(service:mayPay(a, duel, 1) == (i <= Config.paid_a_day)) end
 	end)
+	test("a bot with nobody beside it starts at the average of the people it meets", function()
+		local service = setmetatable({}, Service)
+		local a, b = { UserId = 1 }, { UserId = 2 }
+		local duel = { people = { [a] = 1, [b] = 1 }, seats = { { a, b }, { "bot", "bot" } }, form = { [a] = { level = 2 }, [b] = { level = 4 } } }
+		assert(service:startLevel(duel, 2, 1) == 3 and service:startLevel(duel, 2, 2) == 3)
+	end)
+	test("a player's row is what each round added, also when a new match wiped the records", function()
+		local record = { damage = 10, kills = 1, deaths = 0, collisionDeaths = 0, shots = 5, hits = 1 }
+		local service = setmetatable({ flight = { records = { ["1"] = record } } }, Service)
+		local a = { UserId = 1 }
+		local duel = { people = { [a] = 1 }, flown = {}, from = { [a] = { at = 0, record = record, was = { damage = 4, takedowns = 0, downs = 0, crashes = 0, shots = 2, hits = 0 } } } }
+		service:count(duel, 30)
+		duel.from = { [a] = { at = 50, downAt = 60, record = {}, was = {} } }
+		service:count(duel, 90)
+		local row = duel.flown[a]
+		assert(row.seconds == 40 and row.damage == 16 and row.takedowns == 2 and row.shots == 8 and row.hits == 2)
+	end)
+	test("after a lost round only a bot that is nobody's partner changes its plane", function()
+		local Root = game:GetService("ReplicatedStorage"):WaitForChild("FlyFightPaper")
+		local catalog = require(Root.Shared.Catalog).new(require(Root.Generated.Catalog), require(Root.Generated.Gameplay))
+		local service = setmetatable({ flight = { catalog = catalog } }, Service)
+		local a = { UserId = 1, GetAttribute = function() return 1 end }
+		local start = catalog:starterLoadout()
+		local own, foe = { side = 1, loadout = start }, { side = 2, loadout = start }
+		local duel = { people = { [a] = 1 }, seats = { { a, "bot" }, { "bot" } }, form = { [a] = { level = 1 } }, bots = { own = {}, foe = {} },
+			pilots = { a = { side = 1, player = a, loadout = start }, own = own, foe = foe } }
+		duel.lost = 1;service:counter(duel);assert(own.loadout == start and foe.loadout == start)
+		duel.lost = 2;service:counter(duel);assert(own.loadout == start and foe.loadout ~= start and duel.lost == nil)
+	end)
 	return output
 end
 return Spec

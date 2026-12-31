@@ -536,6 +536,7 @@ function Runtime:update(e)
  e.player:SetAttribute("Prestige",e.snapshot.prestige or 0)
  local points,best=RankPoints.of(e.snapshot.rank) -- (a rank once reached stays for the season: the badge goes by the best)
  e.player:SetAttribute("RankPoints",points);e.player:SetAttribute("Rank",RankPoints.rank(best))
+ e.player:SetAttribute("TopRank",RankPoints.top(e.snapshot.rank,type(e.snapshot.extensions)=="table" and e.snapshot.extensions.topRank or nil))
  local emotes=e.snapshot.emotes
  local owned={};for id in pairs(emotes.owned) do table.insert(owned,id) end;table.sort(owned)
  e.player:SetAttribute("EmotesOwned",table.concat(owned,","))

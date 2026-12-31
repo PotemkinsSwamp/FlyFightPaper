@@ -67,6 +67,17 @@ function Spec.run()
 		assert(Form.crashy({ crashes(5) }) and not Form.crashy({ crashes(4) }))
 		assert(Form.crashy({ crashes(10), crashes(0) }) and not Form.crashy(nil) and not Form.crashy({}))
 	end)
+	test("odd or missing data in a saved list is repaired or dropped", function()
+		local list = { { seconds = 300, takedowns = 5 }, 7, { seconds = "x" }, { seconds = 90, hits = -4, extra = 1 } }
+		local good = Form.clean(list)
+		assert(#good == 2 and Form.valid(good) and good[1].hits == 0 and good[2].hits == 0)
+		assert(#Form.clean(5) == 0 and #Form.clean(nil) == 0 and #Form.add("junk", ace()) == 1)
+		assert(Form.level({ 5 }, 1000) == Form.level(nil, 1000) and not Form.crashy({ 5 }))
+	end)
+	test("a flight record is read as a row, its crashes being the walls it hit", function()
+		local row = Form.row(Form.read({ damage = 9, kills = 2, deaths = 3, collisionDeaths = 1, shots = 20, hits = 4 }))
+		assert(row.damage == 9 and row.takedowns == 2 and row.downs == 3 and row.crashes == 1 and row.shots == 20 and row.hits == 4 and row.seconds == 0)
+	end)
 	return output
 end
 

@@ -29,6 +29,7 @@ local Playtime=require(Root.Shared.PlaytimeRules)
 local Ranks=require(Root.Shared.Ranks)
 local Rating=require(Root.Shared.PilotRating)
 local RankPoints=require(Root.Shared.RankPoints)
+local PilotForm=require(Root.Shared.PilotForm)
 local Beginner=require(Root.Shared.BeginnerRules)
 local FlightPay=require(Root.Shared.FlightPay)
 local Looks=require(Root.Shared.LooksRules)
@@ -2047,7 +2048,13 @@ function Runtime:queueSettlement()
    local first=finisher and profile and profile.statistics.matches==0 and {day=os.time()//86400,folds=row.kills,deaths=row.deaths,device=MatchRecord.deviceOf(finisher),
     lessons=(profile.lessons.flight or profile.lessons.combat or profile.lessons.hangar)==true} or nil
    local saved=self.leaverStats and self.leaverStats[row.key] or {kills=0,deaths=0} -- (paid when they left: saveLeaver)
-   self:reward(row.userId,r.id..":stats:"..row.key,{kind="statistics",deltas={matches=counts and 1 or 0,wins=row.victory and row.present and 1 or 0,eliminations=row.kills-saved.kills,deaths=row.deaths-saved.deaths},rating=ratingChange,rankChange=rankChange,rankFirst=rankFirst,first=first,missions=summary,devMission=devMission},nil,nil,function(input)
+   -- A match flown to its end, for the duel bot's start (shared/PilotForm).
+   local form,flown=nil,row.completion and row.present and self.flight and self.flight.records and self.flight.records[row.actorId]
+   if flown then
+    local s=self.missionStats and self.missionStats[row.key]
+    form=PilotForm.read(flown);form.seconds=s and s.states and s.states.FLYING
+   end
+   self:reward(row.userId,r.id..":stats:"..row.key,{kind="statistics",form=form,deltas={matches=counts and 1 or 0,wins=row.victory and row.present and 1 or 0,eliminations=row.kills-saved.kills,deaths=row.deaths-saved.deaths},rating=ratingChange,rankChange=rankChange,rankFirst=rankFirst,first=first,missions=summary,devMission=devMission},nil,nil,function(input)
     if not input.missions then return end
     local contribution=earned and earned[row.actorId]
     local final=rewards[row.key]

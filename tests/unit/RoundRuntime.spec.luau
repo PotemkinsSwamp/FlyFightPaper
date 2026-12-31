@@ -382,16 +382,22 @@ function Spec.run()
     damage=0,contribution=100,activeSeconds=125,targetPoints=0,zoneEvents=0,bestStreak=0,finalPaper=i==1 and 10 or 0,finalXP=0}
   end
   local runtime=setmetatable({engine={round={id="test",mode="FFA",completedAtUnix=1795000000,result={participants=rows}}},
-   settledRows={},finalRewards={},earnedTotals={["1"]={boostPaper=25}}},Runtime)
+   settledRows={},finalRewards={},earnedTotals={["1"]={boostPaper=25}},
+   flight={records={["1"]={damage=300,kills=2,deaths=1,collisionDeaths=1,shots=50,hits=5},["2"]={damage=0,kills=0,deaths=0,collisionDeaths=0,shots=0,hits=0}}},
+   missionStats={["1"]={boosts=0,byGear={},states={FLYING=100}}}},Runtime)
+  local forms={}
   function runtime:reward(id,source,input,_,accepted,beforeSend)
    if input.kind=="finalBonus" then accepted({multipliers={paper=2,xp=1}});return end
    if input.kind=="tally" then assert(not paid[source]);paid[source]=input;return end -- tally marks (2026-12-01)
    assert(input.kind=="statistics" and not paid[source])
    beforeSend(input)
-   paid[source]=input.missions
+   paid[source]=input.missions;forms[source]=input.form
   end
   runtime:queueSettlement()
   runtime:queueSettlement()
+  -- The duel bot's start: a match flown to its end, not one left early.
+  local form=forms["test:stats:1"]
+  assert(form.seconds==100 and form.takedowns==2 and form.crashes==1 and form.hits==5 and forms["test:stats:2"]==nil)
   -- A properly played match in the top half draws two marks; one that wasn't properly played, none.
   assert(paid["test:tally:1"].add==2 and paid["test:tally:2"]==nil and runtime.tallyCounts["1"].added==2)
   local first,second=paid["test:stats:1"],paid["test:stats:2"]

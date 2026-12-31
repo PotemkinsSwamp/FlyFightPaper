@@ -29,12 +29,32 @@ local N = Form.NUMBERS
 -- match: { seconds (flown), damage (dealt), takedowns, downs, crashes, shots, hits }; a missing one is 0.
 function Form.row(match)
 	local row = {}
-	for field, top in N.tops do row[field] = math.clamp(math.floor((match[field] or 0) + .5), 0, top) end
+	for field, top in N.tops do
+		local n = match[field]
+		row[field] = math.clamp(math.floor((type(n) == "number" and n == n and n or 0) + .5), 0, top)
+	end
 	return row
 end
 
+-- A pilot's flight record (FlightService:newRecord) as a row's fields; the seconds flown come from elsewhere.
+function Form.read(record)
+	return { damage = record.damage, takedowns = record.kills, downs = record.deaths, crashes = record.collisionDeaths, shots = record.shots, hits = record.hits }
+end
+
+-- A saved list with whatever is odd in it repaired or dropped.
+function Form.clean(list)
+	local good = {}
+	if type(list) ~= "table" then return good end
+	for i = 1, N.keep do
+		if type(list[i]) ~= "table" then continue end
+		local row = Form.row(list[i])
+		if row.seconds >= N.shortest then table.insert(good, row) end
+	end
+	return good
+end
+
 function Form.add(list, row)
-	local new = table.clone(list or {})
+	local new = Form.clean(list)
 	if row.seconds >= N.shortest then
 		table.insert(new, 1, row)
 		new[N.keep + 1] = nil
@@ -86,7 +106,8 @@ end
 
 function Form.level(list, rating)
 	local rated = Rating.level(rating)
-	local count = list and #list or 0
+	list = Form.clean(list)
+	local count = #list
 	if count == 0 then return rated end
 	local sum = totals(list, N.fade)
 	local minutes = math.max(sum.seconds, 1) / 60
@@ -104,7 +125,7 @@ end
 
 -- A lot of walls: the bot then fights up in the open.
 function Form.crashy(list)
-	local sum = totals(list or {}, 1)
+	local sum = totals(Form.clean(list), 1)
 	return sum.seconds > 0 and sum.crashes / (sum.seconds / 60) >= N.crashy
 end
 

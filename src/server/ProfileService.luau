@@ -16,6 +16,7 @@ local EconomyConfig=require(Root.Generated.Economy)
 local BoostClock=require(Root.Shared.BoostClock)
 local Gameplay=require(Root.Generated.Gameplay)
 local RankPoints=require(Root.Shared.RankPoints)
+local PilotForm=require(Root.Shared.PilotForm)
 local ServerConfig=require(Root.Generated.Server)
 local Config=ServerConfig.profiles
 local Service={};Service.__index=Service
@@ -951,7 +952,19 @@ function Service:_effect(p,op,boostState,seed,playtimeClaim)
 		-- Rank Points (shared/RankPoints): a match's or duel's change, or a beginner's first rank.
 		if op.rankChange~=nil or op.rankFirst~=nil then
 			for _,n in {op.rankChange or 0,op.rankFirst or 0} do if type(n)~="number" or n%1~=0 or math.abs(n)>1000 then return nil,"invalid_rank" end end
+			if p.extensions~=nil and type(p.extensions)~="table" then return nil,"invalid_extensions" end
+			local before=p.rank
 			p.rank=RankPoints.add(p.rank,op.rankChange,op.rankFirst)
+			-- The best rank ever, over all seasons (before: an older season's best, about to be written over).
+			p.extensions=p.extensions or {}
+			p.extensions.topRank=math.max(RankPoints.top(before,p.extensions.topRank),RankPoints.top(p.rank))
+		end
+		-- The last ten matches and duels, for the duel bot's start (shared/PilotForm).
+		if op.form~=nil then
+			if type(op.form)~="table" then return nil,"invalid_form" end
+			if p.extensions~=nil and type(p.extensions)~="table" then return nil,"invalid_extensions" end
+			p.extensions=p.extensions or {}
+			p.extensions.form=PilotForm.add(p.extensions.form,PilotForm.row(op.form))
 		end
 		-- The beta time capsule's match goals (shared/Capsule): a match that counted, from its own summary.
 		p.capsule=Capsule.match(p.capsule,op.missions,function(id) return table.find(self.catalog.weapons,self.catalog:get(id))~=nil end)
