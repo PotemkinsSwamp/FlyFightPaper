@@ -8,7 +8,7 @@
 | **Beta** | "You are here" | |
 | **0.5** (January 7, already public) | Duels: 1v1 and 2v2. **A special mode for each day of the week** (not "every day": "it's only 7 new game modes that rotate, not hundreds") | Ranks by skill are left out on purpose |
 | **Update 1: New Toys** | Season pass, prestige, new profile, new skins and trails, **new fold effects** (Alan: "we forgot"), **new map: Flight Lab** | The pass's name stays unsaid. Pilot cards, titles and achievements stand in the text under the picture |
-| **Update 2: Customization** | **Desk and hangar decorations, launch effects** (less vague, Alan), **Snow Day** | |
+| **Update 2: Customization** | **New map: Snow Day, new desk and hangar decorations, new launch effects** (Alan: less vague, and "new" in front of each, as on Update 1) | |
 | **Update 3** | New weapons, kill streaks, **weapon mastery**, a new map | Mastery "will probably release with update 3. If not, I'll move it earlier." Which map is open |
 
 - **This settles the maps:** the Flight Lab comes with Update 1, Snow Day with Update 2. The private Update 1 build has both today, so Snow Day has to stay switched off when Update 1 goes out.
@@ -32,7 +32,7 @@ Our Treasure Map from the Rewards screen, **mixed** (Alan: "I don't want it to b
 >
 > UPDATE 1, NEW TOYS: a season pass, prestige, a new full profile with pilot cards, titles and achievements, new skins, trails and fold effects, and a new map, the Flight Lab.
 >
-> UPDATE 2, CUSTOMIZATION: decorate your desk and your hangar, pick your launch effect, and fly through Snow Day.
+> UPDATE 2, CUSTOMIZATION: new decorations for your desk and hangar, new launch effects, and a new map, Snow Day.
 >
 > UPDATE 3: new weapons, kill streaks, weapon mastery and another new map.
 >
