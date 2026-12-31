@@ -172,7 +172,7 @@ end
 function Service:asleep(duel)
 	local since = duel.fights[#duel.fights - 1]
 	for player in table.clone(duel.people) do
-		if since and (self.rounds.playtimeTouch[player] or since) + 20 < since then -- (the note of a touch comes every 20 seconds at most)
+		if since and (self.rounds.playtimeTouch[player] or 0) + 20 < since then -- (the note of a touch comes every 20 seconds at most; none at all: never touched)
 			self:leave(player);self.rounds:join(player)
 		end
 	end
