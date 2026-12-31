@@ -263,7 +263,7 @@ function Spec.run()
   local runtime,player,profile=savingFixture();local entry=runtime.entries[player];local paid=profile.Data.paperMilli;local processed=false
   local input={kind="purchasedPaper",wholePaper=100,id="rewardinvalid:1",rewardSource="purchase"}
   assert(not runtime:enqueue(player,input,nil) and runtime.service:apply(entry.account,input).status=="error")
-  input={kind="contribution",points=10,multipliers={paper=3,xp=1},id="rewardinvalid:1",rewardSource="assist"}
+  input={kind="contribution",points=10,multipliers={paper=4,xp=1},id="rewardinvalid:1",rewardSource="assist"}
   profile.handler({kind="reward",source=input.rewardSource,input=input},function()processed=true end)
   assert(runtime:flush(entry) and not processed and profile.Data.paperMilli==paid and not profile.Data.operationIds.rewardinvalid)
   runtime.entries[player]=nil;runtime.service:detach(entry.account)
@@ -492,6 +492,14 @@ function Spec.run()
   end
   assert(runtime:testAccount(player,"off") and not entry.real and profile.Data.extensions.code=="REAL" and kept(profile.Data)==before)
   assert(profile.Data.settings.testAccount==nil,"not remembered for the next visit")
+  runtime.entries[player]=nil;runtime.service:detach(entry.account)
+ end)
+ test("the owner's '2x passes and bought boosts' makes 3x on the copy only",function()
+  local runtime,player,profile,entry=liveAccount();local before=kept(profile.Data)
+  assert(runtime:testAccount(player,"triple") and runtime:enqueue(player,{kind="useBoost",boost="paper_900"}) and runtime:flush(entry))
+  local now=runtime.service:producerCapture(entry.account).value
+  assert(now.paper==3 and now.xp==2 and entry.profile.Data.keptBoosts.paper_900==1 and Schema.validate(entry.profile.Data,runtime.catalog))
+  assert(runtime:testAccount(player,"off") and kept(profile.Data)==before)
   runtime.entries[player]=nil;runtime.service:detach(entry.account)
  end)
  test("a listed tester is back on the test account at the next visit; the note on the save alone opens nothing",function()

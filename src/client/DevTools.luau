@@ -115,14 +115,19 @@ function DevTools.menu(initialCategory)
 	local brandNew = testRow("Brand-new player (test)", "new")
 	brandNew.test, brandNew.close = true, true
 	-- The Codes page as if you had never used a code, on the test account: use one and see all of it, as often as you like. Live too.
-	local codeAgain = testRow("Try a code again (test)", "code")
-	local askCode = codeAgain[2]
-	codeAgain.close = true
-	codeAgain[2] = function()
-		if player:GetAttribute("InMatch") then return end
-		askCode()
-		task.delay(0.8, function() require(script.Parent.MenuController).show("shop", false, "Codes") end) -- (the copy is there)
+	-- And the Boosts page as somebody with both 2x passes and four bought boosts waiting: 3x (Alan 2026-12-30).
+	local function testPage(label, kind, ...)
+		local row, page = testRow(label, kind), table.pack(...)
+		local ask = row[2]
+		row.close = true
+		row[2] = function()
+			if player:GetAttribute("InMatch") then return end
+			ask()
+			task.delay(0.8, function() require(script.Parent.MenuController).show(table.unpack(page, 1, page.n)) end) -- (the copy is there)
+		end
+		return row
 	end
+	local codeAgain, triple = testPage("Try a code again (test)", "code", "shop", false, "Codes"), testPage("2x passes and bought boosts (test)", "triple", "boosts")
 	local function stapleKick()
 		for _, gun in require(Root.Generated.Catalog).weapons do if gun.id == "staple" then return gun.kick_deg end end
 	end
@@ -318,6 +323,7 @@ function DevTools.menu(initialCategory)
 			testRow("Unlock everything (test)", "all"),
 			testRow("+100,000 Paper (test)", "paper"),
 			codeAgain,
+			triple,
 			testRow("Back to my real account", "off"),
 			-- The old Customize binder, to compare with the board in the room (Alan 2026-12-24); open Customize again after a press.
 			{ function() return "Customize: " .. (Root:GetAttribute("OldHangar") and "old binder" or "new board") end,

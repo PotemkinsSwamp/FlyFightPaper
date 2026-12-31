@@ -860,7 +860,7 @@ function Spec.run()
   local replay=service:apply("user",assert(service:prepare("user",{kind="receipt",receiptId="saved_1",grant={kind="purchasedPaper",wholePaper=1000}})))
   assert(replay.status=="ok" and replay.value.type=="ReceiptAlreadyGranted" and profile.Data.paperMilli==1234567)
  end)
- test("a timed receipt is kept once and leaves the clock alone; with the pass it pays Paper",function()
+ test("a timed receipt is kept once and leaves the clock alone, with the pass too",function()
   for _,resource in ipairs({"xp","paper"}) do -- (the fixture owns the Paper pass)
    local service,profile=fixture();local money=profile.Data.paperMilli;local field=resource=="xp" and "xpSeconds" or "paperSeconds"
    local before=profile.Data.boosts[field]
@@ -869,7 +869,7 @@ function Spec.run()
    assert(granted.status=="ok",granted.code)
    local function right()
     return profile.Data.boosts[field]==before and service:liveBoostView("user").value.boosts[field]==before
-     and profile.Data.keptBoosts[resource.."_900"]==(resource=="xp" and 1 or nil) and profile.Data.paperMilli==money+(resource=="xp" and 0 or 500000)
+     and profile.Data.keptBoosts[resource.."_900"]==1 and profile.Data.paperMilli==money
    end
    assert(right())
    local replay=service:apply("user",assert(service:prepare("user",input)))
@@ -916,6 +916,29 @@ function Spec.run()
   assert(bought.status=="ok",bought.code)
   assert(profile.Data.paperMilli==money+1500000+1233000 and profile.Data.keptBoosts.xp_900==nil and profile.Data.keptBoosts.xp_2220==nil)
   assert(profile.Data.keptBoosts.paper_1800==2 and profile.Data.boosts.permanentXP)
+ end)
+ test("with 2x XP forever a bought boost makes 3x and free ones still turn into Paper",function()
+  local service,profile=fixture();profile.Data.keptBoosts={};profile.Data.boosts.xpSeconds=0;service:restartClock("user")
+  local function apply(input) return service:apply("user",assert(service:prepare("user",input))) end
+  local function buy(id) return apply({kind="receipt",receiptId=id,grant={kind="boostIntent",resource="xp",action="duration",seconds=900}}) end
+  assert(buy("one").status=="ok" and buy("two").status=="ok");profile.Data.keptBoosts.xp_900=3 -- (two bought, one free)
+  local money=profile.Data.paperMilli
+  assert(apply({kind="passGrant",resource="xp"}).status=="ok")
+  assert(profile.Data.paperMilli==money+500000 and profile.Data.keptBoosts.xp_900==2,"the free one paid, the bought ones stay")
+  assert(service:producerCapture("user").value.xp==2)
+  assert(apply({kind="useBoost",boost="xp_900"}).status=="ok" and service:producerCapture("user").value.xp==3)
+  assert(profile.Data.keptBoosts.xp_900==1 and profile.Data.extensions.paidBoosts.xp_900==1 and profile.Data.boosts.xpSeconds==900)
+  local xp=profile.Data.xpMilli
+  assert(apply({kind="finalBonus",finalPaper=0,finalXP=10,multipliers={paper=1,xp=3}}).status=="ok" and profile.Data.xpMilli==xp+30000)
+  assert(apply({kind="useBoost",boost="xp_900"}).status=="ok" and service:producerCapture("user").value.xp==3,"two at once last longer, never 4x")
+  assert(apply({kind="useBoost",boost="xp_900"}).code=="no_boost" and Schema.validate(profile.Data,service.catalog))
+ end)
+ test("without a pass the free boosts are used before the bought ones",function()
+  local service,profile=fixture();profile.Data.keptBoosts={}
+  local function apply(input) return service:apply("user",assert(service:prepare("user",input))) end
+  assert(apply({kind="receipt",receiptId="one",grant={kind="boostIntent",resource="xp",action="duration",seconds=900}}).status=="ok");profile.Data.keptBoosts.xp_900=2
+  assert(apply({kind="useBoost",boost="xp_900"}).status=="ok" and profile.Data.extensions.paidBoosts.xp_900==1)
+  assert(apply({kind="useBoost",boost="xp_900"}).status=="ok" and profile.Data.extensions.paidBoosts.xp_900==nil)
  end)
  test("malformed receipt grants and pass resources cannot change a profile",function()
   local service,profile=fixture();local before=Schema.canonical(profile.Data)

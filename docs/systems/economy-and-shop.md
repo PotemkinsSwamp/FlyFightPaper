@@ -39,9 +39,11 @@ Alan: "You should get to choose when you apply them" ([decision](../decisions/20
   menu's Boosts strip and the in-match Menu's, each with a green count (green = ready to use; red marks are things to collect). Get more opens the shop's Boosts.
 - **Use** (`useBoost`: one name, or up to 20 at once for "Use all now") takes one off the save and adds its time to the running clock in the same save change.
   The clock itself did not change ([below](#offline-pausing-timer)).
-- **"2x forever" owners** never hold a boost of that kind: one that arrives, however late, pays Paper instead, and buying the pass turns the kept ones into Paper.
+- **"2x forever" owners** ([decision](../decisions/2026-12-30-a-bought-boost-goes-on-top-of-a-pass.md); built 2026-12-30, not published): a bought boost (Robux: their own, a friend's gift, the
+  Starter Pack's) goes on top of the pass, 3x while it runs, never 4x. A free one pays Paper instead, and buying the pass turns the free kept ones into Paper.
+  How many of the kept ones were bought: `extensions.paidBoosts`; without a pass the free ones are used first. `BoostClock` counts 1, 2 or 3; while a pass is only being tried a boost stands still.
 - **Counted:** `Boosts` (Step - kept / used, kind, length) and `BoostNote` (seen / used / kept). Watch used against kept.
-- **Try it:** the dev switch to the level account (Alan's own Roblox account owns both passes, so on it every boost turns into Paper), then Dev > Rewards >
+- **Try it:** the dev switch to the level account (Alan's own Roblox account owns both passes), or, in FFP Test too, Dev > Account > **2x passes and bought boosts (test)**; then Dev > Rewards >
   **Get two boosts**.
 
 ## Classroom treasure chests
@@ -166,7 +168,7 @@ and is switched off: with `mode` "mock" it never talks to Roblox's shop.
   and the receipt ID stops a second payout. A product switched off after someone paid is still delivered.
 - **Passes:** ownership is asked from Roblox on join and after a pass purchase; an error grants nothing.
 - **Buying:** the server opens Roblox's buy window (`buyProduct`), only when live, enabled and mapped; never for an
-  owned pass, a timed boost the permanent pass already covers, or an ended starter offer. The shop window shows the approved prices from the plan; live, they must come from Roblox's product info.
+  owned pass, or an ended starter offer. The shop window shows the approved prices from the plan; live, they must come from Roblox's product info.
 - **To switch on (Alan's go):** create the products and passes on Roblox, put their IDs and approved prices in
   `config/commerce.json`, set `enabled`, `mode` "live" and `live_sales_authorized` true, then test on a private server.
 - **Plane parts are free and upgraded** (2026-12-25, on the branch `part-upgrades`, not in the public game; the rules, numbers and prices are in
@@ -331,7 +333,7 @@ bonus does not apply to the starter bundle, daily gifts or other purchased Paper
 The starter bundle gives Swept Wings (`wings_1`), 1,500 purchased Paper, 3,600 seconds of 2x XP and a Paper Skin chest together in one
 save operation. Its card shows the real total crossed out (218 R$: 49 + 99 + 25 + 45, added up from the live prices;
 [real prices only](../decisions/2026-11-25-real-prices-only.md)). Owning the wings already is fine. Its hour of 2x XP is
-[kept until used](#boosts-you-keep-2026-12-19); with 2x XP forever it pays Paper, like any timed boost. The offer starts on the first server load that sees no saved start time and
+[kept until used](#boosts-you-keep-2026-12-19); with 2x XP forever too: it was bought, so it goes on top. The offer starts on the first server load that sees no saved start time and
 lasts 259,200 real seconds, including time away. It never restarts. It is offered only before any purchase, with
 no receipt history or permanent pass, and only once. An expired or previously used offer cannot open checkout;
 a paid receipt still grants the entire bundle after expiry or a racing purchase. The practice shop applies the
@@ -380,9 +382,8 @@ accept `starter_pack`, `paper_jar` and both new pack keys. Successful claims rep
 claim says "Already claimed today. Come back tomorrow." An unavailable starter offer says "The starter pack has ended."
 An empty jar says "Your Paper jar is empty. Play a match to fill it."
 
-Same-resource multipliers cap2×. Timed purchases are kept and add their duration when used; five hours is not a balance cap. Permanent
-ownership disables new same-resource timed offers. On permanent upgrade retain running seconds dormant,
-turn kept boosts of that kind into Paper, explain no additional multiplier or automatic refund, and resolve already-in-flight receipts. No changing
+Same-resource multipliers add up to 3× at most (a pass and a boost). Timed purchases are kept and add their duration when used; five hours is not a balance cap. On permanent upgrade
+running seconds go on at 3×, free kept boosts of that kind turn into Paper, no automatic refund; resolve already-in-flight receipts. No changing
 benefits because a player previously spent more. Native price display must use actual platform product info
 when live commerce is eventually authorized [P8]. Do not invent a dollars-per-Robux conversion.
 
@@ -453,7 +454,7 @@ These 15 offers use benefit `gift`, with no amount field; the base catalog suppl
 | Hangar action | Server response |
 |---|---|
 | `giftCheck`, positive friend user ID | `GiftCheck` JSON: `{id,status,waiting,ownsXP,ownsPaper}`. Status is `self`, `not_friend`, `not_played`, `full`, `busy`, `error` or `ok`. One saved-profile read after friendship passes; waiting counts only gift messages. Checks are limited to one per giver every two seconds and remembered per friend for 120 seconds. |
-| `buyGift`, `{friend=userId,key=baseKey}` | Refreshes an absent/expired check, refuses its failed status or a boost covered forever, then sends a practice gift or prompts the separate live gift product. Display names use Roblox UserService with `Your friend` as fallback. |
+| `buyGift`, `{friend=userId,key=baseKey}` | Refreshes an absent/expired check, refuses its failed status, then sends a practice gift or prompts the separate live gift product. Display names use Roblox UserService with `Your friend` as fallback. |
 | `giftSeen`, count | Removes that many entries from the session inbox; granted Paper and boosts stay granted. |
 
 Live checkout remembers `{friend,friendName,key,at}` only in server memory. A matching receipt less than an hour

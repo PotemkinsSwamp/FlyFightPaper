@@ -64,15 +64,15 @@ function Spec.run()
    assert(Rules.starterPackEnds(p,f.unix)>0)
   end
  end)
- test("received timed boosts are kept until used; a forever owner gets their Paper",function()
+ test("received timed boosts are kept until used, by a forever owner too",function()
   for _,resource in ipairs({"xp","paper"}) do for _,permanent in ipairs({false,true}) do
    local f=fixture();local owned=resource=="xp" and "permanentXP" or "permanentPaper"
    if permanent then assert(f:apply({kind="passGrant",resource=resource}).status=="ok") end
    for _,minutes in ipairs({15,30,60,180,300}) do
     local before=assert(Schema.copy(f.profile.Data));local paid=f:receive(resource.."_boost_"..minutes.."m","gift:"..minutes)
     assert(paid.status=="ok",paid.code)
-    local p=f.profile.Data;assert(p.boosts[resource.."Seconds"]==0 and p.keptBoosts[resource.."_"..minutes*60]==(not permanent and 1 or nil))
-    assert(p.paperMilli==before.paperMilli+(permanent and math.floor(minutes*60*2000/3600)*1000 or 0))
+    local p=f.profile.Data;assert(p.boosts[resource.."Seconds"]==0 and p.keptBoosts[resource.."_"..minutes*60]==1 and p.extensions.paidBoosts[resource.."_"..minutes*60]==1)
+    assert(p.paperMilli==before.paperMilli)
     assert(p.boosts[owned]==permanent and next(p.receiptIds)==nil and p.buysToday.count==0 and next(p.firstBuys)==nil)
    end
    f.now+=10;assert(f.service:view("user").value.boosts[resource.."Seconds"]==0) -- (none of it runs by itself)

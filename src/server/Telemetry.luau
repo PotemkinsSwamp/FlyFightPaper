@@ -337,7 +337,7 @@ function Telemetry.saved(player, op, before, after, result)
 	local had, has = before.keptBoosts or {}, after.keptBoosts or {}
 	if op.kind == "useBoost" then
 		local resource, seconds = Commerce.boostOf(op.boost)
-		Telemetry.event(player, "Boosts", 1, "Step - used", "Kind - 2x " .. resource, "Length - " .. Commerce.boostLength(seconds))
+		Telemetry.event(player, "Boosts", 1, "Step - used", (after.boosts and after.boosts[resource == "xp" and "permanentXP" or "permanentPaper"] and "Kind - 3x " or "Kind - 2x ") .. resource, "Length - " .. Commerce.boostLength(seconds))
 	elseif had ~= has then
 		for key, n in has do
 			local more = n - (had[key] or 0)

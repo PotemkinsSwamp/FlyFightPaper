@@ -81,7 +81,7 @@ function Service:giftCheck(player,friend)
  if not state then state={results={}};self.giftChecks[player]=state end
  local now=self.now()
  for id,check in pairs(state.results) do if now-check.at>120 then state.results[id]=nil end end
- local result={id=friend,status="error",waiting=0,ownsXP=false,ownsPaper=false}
+ local result={id=friend,status="error",waiting=0}
  local function finish(status)
   -- n: a new answer always changes the attribute (the client waits for that change). A busy answer never replaces a good one.
   state.n=(state.n or 0)+1;result.status,result.n=status,state.n
@@ -97,7 +97,6 @@ function Service:giftCheck(player,friend)
   if not (player.UserId==friend and self:giftSelf()) and not player:IsFriendsWith(friend) then return "not_friend" end
   local view=self.profiles.store:GetAsync("Player_"..friend)
   if not view then return "not_played" end
-  result.ownsXP=view.Data.boosts.permanentXP==true;result.ownsPaper=view.Data.boosts.permanentPaper==true
   for _,update in ipairs(view.global_updates) do
    local message=type(update)=="table" and update[#update]
    if type(message)=="table" and message.kind=="gift" then result.waiting+=1 end
@@ -126,10 +125,6 @@ function Service:buyGift(player,value)
    or status=="full" and name.." has 10 gifts waiting! Try again after they play."
    or (status=="not_friend" or status=="self") and "You can only send gifts to friends."
    or "Gifts are busy. Try again shortly.");return
- end
- local grant=CommerceRules.giftGrant(key)
- if grant.kind=="boostIntent" and (grant.resource=="xp" and result.ownsXP or grant.resource=="paper" and result.ownsPaper) then
-  self:message(player,name.." already has 2x "..(grant.resource=="xp" and "XP" or "Paper").." forever.");return
  end
  if not self.profiles:view(player) or (self.profiles.giftsReady and not self.profiles:giftsReady()) then self:message(player,"Gifts are busy. Try again shortly.");return end
  if Run:IsStudio() and self.profiles.mock==true and Commerce.mode=="mock" and Commerce.live_sales_authorized==false then
@@ -652,9 +647,9 @@ function Service:handle(player,action,value)
   local resource,seconds=CommerceRules.boostOf(value)
   if not resource then return end
   self:enqueue(player,{kind="useBoost",boost=value},function(ok,result)
-   local what="2x "..(resource=="xp" and "XP" or "Paper")
+   local what=(profile.boosts[resource=="xp" and "permanentXP" or "permanentPaper"] and "3x " or "2x ")..(resource=="xp" and "XP" or "Paper")
    self:message(player,ok and what.." is on! "..CommerceRules.boostLength(seconds).." added."
-    or result=="no_boost" and "That boost is already used." or result=="boost_covered" and what.." is yours forever already."
+    or result=="no_boost" and "That boost is already used." or result=="boost_covered" and "Your 2x pass covers that one already."
     or "That boost couldn't start. Try again shortly.")
   end)
  elseif action=="buyProduct" and type(value)=="string" then
@@ -709,7 +704,7 @@ function Service:handle(player,action,value)
    local permanent=product.benefit:find("permanent")~=nil
    local view=self.profiles.service:liveBoostView(self.profiles.entries[player].account)
    local boosts=view.status=="ok" and view.value.boosts or profile.boosts
-   if boosts[resource=="xp" and "permanentXP" or "permanentPaper"] then self:message(player,"Permanent 2x already covers this resource. Remaining temporary time is preserved.");return end
+   if permanent and boosts[resource=="xp" and "permanentXP" or "permanentPaper"] then self:message(player,"You already own it.");return end
    input={kind="boostIntent",resource=resource,action=permanent and "permanent" or "duration"}
    if not permanent then input.seconds=product.amount end
   end

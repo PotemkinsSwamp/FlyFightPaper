@@ -395,10 +395,10 @@ function Spec.run()
    if reason=="expired" then f.now+=259200 end
    assert(Commerce.starterPackEnds(f.profile.Data,f.now)==0)
    assert(f:receipt("starter_pack").status=="ok")
-   -- With 2x XP forever its hour pays 2,000 Paper (earned, not bought) and the old time stays dormant.
+   -- With 2x XP forever its hour is kept too: it was bought, so it goes on top.
    local pass=reason=="permanent"
-   assert(f.profile.Data.paperMilli==(pass and 3500000 or 1500000) and f.profile.Data.purchasedPaperMilli==1500000)
-   assert(f.profile.Data.keptBoosts.xp_3600==(not pass and 1 or nil) and f.profile.Data.boosts.xpSeconds==(pass and 25 or 0))
+   assert(f.profile.Data.paperMilli==1500000 and f.profile.Data.purchasedPaperMilli==1500000)
+   assert(f.profile.Data.keptBoosts.xp_3600==1 and f.profile.Data.boosts.xpSeconds==(pass and 25 or 0))
   end
  end)
  test("first-buy Paper doubling is per pack at apply time and duplicate receipts never spend it again",function()

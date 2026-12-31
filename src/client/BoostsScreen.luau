@@ -12,18 +12,19 @@ local Report = require(script.Parent.Report)
 
 local Boosts = {}
 local KINDS = {
-	xp = { name = "2x XP", icon = Art.iconClockStar, left = "xpSeconds", forever = "permanentXP" },
-	paper = { name = "2x Paper", icon = Art.iconClockPaper, left = "paperSeconds", forever = "permanentPaper" },
+	xp = { name = "XP", icon = Art.iconClockStar, left = "xpSeconds", forever = "permanentXP" },
+	paper = { name = "Paper", icon = Art.iconClockPaper, left = "paperSeconds", forever = "permanentPaper" },
 }
 local A_ROW, A_PAGE = 5, 10
 local me = game.Players.LocalPlayer
 
 -- A save's kept boosts as a list: XP before Paper, short before long.
-function Boosts.list(kept)
+-- times: a boost on top of a "2x forever" pass makes 3x (Alan 2026-12-30).
+function Boosts.list(kept, boosts)
 	local list = {}
 	for key, n in kept or {} do
 		local resource, seconds = Commerce.boostOf(key)
-		if resource then table.insert(list, { key = key, resource = resource, seconds = seconds, n = n }) end
+		if resource then table.insert(list, { key = key, resource = resource, seconds = seconds, n = n, times = boosts and boosts[KINDS[resource].forever] and 3 or 2 }) end
 	end
 	table.sort(list, function(a, b)
 		if a.resource ~= b.resource then return a.resource == "xp" end
@@ -65,7 +66,7 @@ local function boostCard(parent, boost, i, x, y, tall)
 	local kind = KINDS[boost.resource]
 	local card = P.card(parent, "Boost_" .. boost.key, i % 2 + 1, x, y, x + 244, y + tall)
 	P.fit(P.pic(card, "Icon", kind.icon, 16, 14, 102, 104))
-	P.say(card, "Name", kind.name, 100, 18, 234, 64, 36, true)
+	P.say(card, "Name", boost.times .. "x " .. kind.name, 100, 18, 234, 64, 36, true)
 	P.say(card, "Time", Commerce.boostLength(boost.seconds), 100, 62, 234, 106, 33, true)
 	if boost.n > 1 then
 		local paper = P.strip(card, "Count", "rare", 180, -25, 258, 13, 5)
@@ -106,7 +107,7 @@ function Boosts.new(playerGui, api)
 		end)
 	end
 	function draw()
-		local list = Boosts.list(profile and profile.keptBoosts)
+		local list = Boosts.list(profile and profile.keptBoosts, profile and profile.boosts)
 		pages = math.max(1, math.ceil(#list / A_PAGE))
 		turned = math.min(turned, pages)
 		local tall = #list > A_ROW and 846 or 624 -- the paper is as tall as what is on it
@@ -123,12 +124,12 @@ function Boosts.new(playerGui, api)
 			local kind, x = KINDS[resource], 54 + (i - 1) * 660
 			local card = P.card(paper, "Running_" .. resource, i + 2, x, 136, x + 644, 268)
 			P.fit(P.pic(card, "Icon", kind.icon, 22, 14, 128, 118))
-			P.say(card, "Name", kind.name, 136, 16, 350, 116, 48, true)
 			local forever = profile and profile.boosts and profile.boosts[kind.forever]
 			local on = rest(resource) > 0
+			P.say(card, "Name", (forever and on and "3x " or "2x ") .. kind.name, 136, 16, 350, 116, 48, true)
 			P.strip(card, "State", (on or forever) and "green" or "cream", 366, 26, 620, 106)
-			local words = P.say(card.State, "Words", forever and "Forever" or on and clock(rest(resource)) .. " left" or "Not running", 16, 0, 238, 80, 40, true)
-			if on and not forever then ticking[resource] = words end
+			local words = P.say(card.State, "Words", on and clock(rest(resource)) .. " left" or forever and "Forever" or "Not running", 16, 0, 238, 80, 40, true)
+			if on then ticking[resource] = words end
 		end
 		P.strip(paper, "Yours", "tan", 54, 290, 340, 350)
 		P.say(paper.Yours, "Words", "Your boosts", 18, 0, 268, 60, 38, true)
@@ -157,7 +158,7 @@ function Boosts.new(playerGui, api)
 	-- What is drawn now; the page is laid again only when this changes.
 	local function look()
 		local parts = { turned, me:GetAttribute("MenuMessage") or "" }
-		for _, boost in Boosts.list(profile and profile.keptBoosts) do table.insert(parts, boost.key .. "x" .. boost.n) end
+		for _, boost in Boosts.list(profile and profile.keptBoosts, profile and profile.boosts) do table.insert(parts, boost.key .. "x" .. boost.n) end
 		for _, resource in { "xp", "paper" } do
 			table.insert(parts, tostring(profile and profile.boosts and profile.boosts[KINDS[resource].forever]) .. tostring(rest(resource) > 0))
 		end

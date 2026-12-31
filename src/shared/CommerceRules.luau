@@ -310,6 +310,7 @@ function Rules.owned(offer,boosts,profile)
     if offer.benefit=="look_unlock" then return Looks.owns(profile,offer.lookID) end
     if offer.benefit=="emote_unlock" then return Emotes.owns(type(profile)=="table" and profile.emotes,offer.emoteID) end
     if offer.benefit=="part_unlock" then return type(profile)=="table" and type(profile.ownership)=="table" and profile.ownership[offer.catalogID]==true or false end
+    if offer.kind~="pass" then return false end -- (a timed boost goes on top of a pass: BoostClock)
     local resource=Rules.resource(offer)
     return resource and boosts[resource=="xp" and "permanentXP" or "permanentPaper"]==true or false
 end
@@ -351,8 +352,8 @@ function Rules.preview(catalog,boosts,profile)
     end
     return table.freeze({mode=catalog.mode,remainingTimeBasis="last_durable",label=catalog.mode=="mock" and "DEVELOPMENT ONLY - no real purchase" or "Live checkout unavailable",
         offers=table.freeze(offers),xp=table.freeze({remainingSeconds=boosts.xpSeconds,permanent=boosts.permanentXP,
-            multiplier=(boosts.permanentXP or boosts.xpSeconds>0) and 2 or 1}),
+            multiplier=1+(boosts.permanentXP and 1 or 0)+(boosts.xpSeconds>0 and 1 or 0)}),
         paper=table.freeze({remainingSeconds=boosts.paperSeconds,permanent=boosts.permanentPaper,
-            multiplier=(boosts.permanentPaper or boosts.paperSeconds>0) and 2 or 1})})
+            multiplier=1+(boosts.permanentPaper and 1 or 0)+(boosts.paperSeconds>0 and 1 or 0)})})
 end
 return table.freeze(Rules)

@@ -289,7 +289,7 @@ function Service:prompt(player,key)
   if not productID or (away>#offer.skipIDs and #offer.skipIDs<8) then return false,"skip_unmapped" end
  end
  if offer.benefit=="emote_unlock" and Rules.owned(offer,view.boosts,view) then return false,"owned" end
- if Rules.owned(offer,view.boosts) then return false,offer.kind=="pass" and "owned" or "permanent_owned" end
+ if Rules.owned(offer,view.boosts) then return false,"owned" end
  local ok=pcall(function()
   if offer.kind=="pass" then self.marketplace:PromptGamePassPurchase(player,offer.productID)
   else self.marketplace:PromptProductPurchase(player,productID) end

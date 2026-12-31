@@ -339,7 +339,7 @@ render=function()
   local new,kept={},state.profile and state.profile.keptBoosts or {}
   for boost,n in fresh do new[boost]=math.min(n,kept[boost] or 0);if new[boost]==0 then new[boost]=nil end end -- (used meanwhile)
   table.clear(fresh)
-  if key~="boosts" then Boosts.ask(gui.Parent,Boosts.list(new),{use=useBoost,kept=state.codeBoost and function() CodeGift.tellBoost(gui.Parent) end or nil});state.codeBoost=nil end -- (the Boosts page shows them itself)
+  if key~="boosts" then Boosts.ask(gui.Parent,Boosts.list(new,state.profile and state.profile.boosts),{use=useBoost,kept=state.codeBoost and function() CodeGift.tellBoost(gui.Parent) end or nil});state.codeBoost=nil end -- (the Boosts page shows them itself)
  end
  -- A creator's code worked (HangarService useCode): its chest right away, then its boost.
  player:GetAttributeChangedSignal("CodeReply"):Connect(function()

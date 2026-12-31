@@ -18,7 +18,7 @@ local function validSafeInteger(value)
 end
 
 local function validMultiplier(value)
-	return value == 1 or value == 2
+	return value == 1 or value == 2 or value == 3 -- (BoostClock: 3 = a pass and a bought boost)
 end
 
 local function validOperationID(value)
@@ -125,7 +125,7 @@ end
 local function convertContribution(points, paperMultiplier, xpMultiplier, config)
 	if not validSafeInteger(points) then return nil, nil, { type = "EconomyRejected", code = "invalid_points", message = "points must be a nonnegative safe integer" } end
 	if not validMultiplier(paperMultiplier) or not validMultiplier(xpMultiplier) then
-		return nil, nil, { type = "EconomyRejected", code = "invalid_multiplier", message = "each event-time multiplier must be exactly 1 or 2" }
+		return nil, nil, { type = "EconomyRejected", code = "invalid_multiplier", message = "each event-time multiplier must be exactly 1, 2 or 3" }
 	end
 	config = economyConfig(config)
 	if not config then return nil, nil, { type = "EconomyRejected", code = "invalid_economy_config", message = "economy config must be a plain table" } end
@@ -173,7 +173,7 @@ function EconomyRules.applyFinalBonuses(profile, resultRow, multipliers, operati
 	end
 	if type(multipliers) ~= "table" or getmetatable(multipliers) ~= nil
 		or not validMultiplier(multipliers.paper) or not validMultiplier(multipliers.xp) then
-		return failure("invalid_multiplier", "each finalization multiplier must be exactly 1 or 2")
+		return failure("invalid_multiplier", "each finalization multiplier must be exactly 1, 2 or 3")
 	end
 	config = economyConfig(config)
 	if not config then return failure("invalid_economy_config", "economy config must be a plain table") end

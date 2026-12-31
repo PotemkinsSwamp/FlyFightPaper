@@ -1,7 +1,7 @@
 # A boost prize a "2x forever" pass covers pays 2,000 Paper an hour instead
 
 **Decided:** 2026-11-25 (Alan)  
-**Status:** in force
+**Status:** in force for free boosts; since 2026-12-30 a bought one [goes on top](2026-12-30-a-bought-boost-goes-on-top-of-a-pass.md)
 
 ## Decision
 A player who owns a "2x forever" pass can't use a timed boost of that kind. When the playtime map or the daily gift

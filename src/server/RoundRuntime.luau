@@ -161,13 +161,13 @@ function Runtime.new(flight,combat,bots,profiles,commerce)
    local next={[-1]=1,[1]=2,[2]=3,[3]=5,[5]=0}
    Root:SetAttribute("DevBots",next[Root:GetAttribute("DevBots") or -1])
    self.bots:fill()
-  elseif action=="devTest" and (player:GetAttribute("Dev")==true or profiles.isTester(player)) and (value=="all" or value=="paper" or value=="off" or value=="new" and testing or value=="code" and player:GetAttribute("Dev")==true) then
+  elseif action=="devTest" and (player:GetAttribute("Dev")==true or profiles.isTester(player)) and (value=="all" or value=="paper" or value=="off" or value=="new" and testing or (value=="code" or value=="triple") and player:GetAttribute("Dev")==true) then
    -- The test account, live too (ProfileRuntime:testAccount): the owner and the listed testers, only at the main menu, so no
    -- match is flown half on each.
    if not self:atMenu(player) or not player:GetAttribute("ClassroomLoaded") then return end
    self:flushPlaytime(player)
    if profiles:testAccount(player,value) then
-    if testing and value~="code" then -- a brand-new player starts in a beginner room, with nothing picked; back on your own account, yours
+    if testing and value~="code" and value~="triple" then -- a brand-new player starts in a beginner room, with nothing picked; back on your own account, yours
      if value=="new" then player:SetAttribute("SelectedPreset",nil);player:SetAttribute("SelectedClass",nil) end
      self.matchmaking:testRoom(player)
      if Root:GetAttribute("RoomClass")=="rookie" then self.engine:shorten() end -- (your own 6-minute match went on in the "beginner" room, Alan 2026-12-24)
@@ -1264,7 +1264,8 @@ function Runtime:payFlight(p,now)
  self:reward(p.player.UserId,round.id..":flight:"..id..":"..pay.serial,{kind="finalBonus",finalPaper=paper,finalXP=paper*FlightPay.XP},nil,function(input) -- (nil: with the boost that is on now)
   local total=totals[id] or {paper=0,xp=0,missed=0};totals[id]=total
   total.paper+=paper*input.multipliers.paper;total.xp+=paper*FlightPay.XP*input.multipliers.xp
-  if input.multipliers.paper==1 then total.missed+=paper else total.boostPaper=(total.boostPaper or 0)+paper end
+  if input.multipliers.paper==1 then total.missed+=paper else total.boostPaper=(total.boostPaper or 0)+paper*(input.multipliers.paper-1) end
+  total.times=math.max(total.times or 1,input.multipliers.paper)
   total.flightPaper=(total.flightPaper or 0)+paper
   for what,each in pairs(owed) do
    self:flown(id,what,each*input.multipliers.paper,each*FlightPay.XP*input.multipliers.xp);self:note("pay",id,what,each)
@@ -1305,7 +1306,7 @@ function Runtime:earnings()
   local event=r.earnings[self.earningCursor+1]
   if event.controllerType=="human" then
    -- Flying with friends counts live (Alan 2026-11-30): this Paper's +10% per friend in the match at this moment,
-   -- kept at 1x and paid with the final bonus (validMultiplier allows only 1 or 2, so it can't ride the event).
+   -- kept at 1x and paid with the final bonus (validMultiplier allows only 1, 2 or 3, so it can't ride the event).
    self.friendPaper=self.friendPaper or {};self.friendsSeen=self.friendsSeen or {}
    local seen=self.friendsSeen[event.actorId] or {};self.friendsSeen[event.actorId]=seen
    local friends=self:friendsHere(r.participants,event.userId,seen)
@@ -1320,8 +1321,9 @@ function Runtime:earnings()
     if input.multipliers.paper==1 then
      total.missed+=event.points*Economy.paper_per_point
     else
-     total.boostPaper=(total.boostPaper or 0)+event.points*Economy.paper_per_point
+     total.boostPaper=(total.boostPaper or 0)+event.points*Economy.paper_per_point*(input.multipliers.paper-1)
     end
+    total.times=math.max(total.times or 1,input.multipliers.paper)
     total.xp+=event.points*Economy.xp_per_point*input.multipliers.xp
    end)
    self:scorePopup(event)
@@ -2036,7 +2038,7 @@ function Runtime:queueSettlement()
    local finalXP=row.finalXP
    if finalXP>0 and profile and profile.statistics and profile.statistics.matches==0 then finalXP=math.max(finalXP,Economy.xp_next_level_base-math.floor((profile.xpMilli or 0)/1000)) end
    if finalPaper>0 or finalXP>0 then self:reward(row.userId,r.id..":bonus:"..row.key,{kind="finalBonus",finalPaper=finalPaper,finalXP=finalXP},r.endedAt,function(input)
-    rewards[row.key]={paper=wanted+finalPaper*input.multipliers.paper,xp=finalXP*input.multipliers.xp,missed=input.multipliers.paper==1 and finalPaper or 0}
+    rewards[row.key]={paper=wanted+finalPaper*input.multipliers.paper,xp=finalXP*input.multipliers.xp,missed=input.multipliers.paper==1 and finalPaper or 0,times=input.multipliers.paper}
     if self.friendCounts[row.key] then self.friendCounts[row.key].paper=bonus*input.multipliers.paper end
     if self.tallyCounts[row.key] then self.tallyCounts[row.key].paper=tally*input.multipliers.paper end
    end) else rewards[row.key]={paper=wanted,xp=0,missed=0} end
@@ -2152,7 +2154,8 @@ function Runtime:matchTotals(row)
  local final=self.finalRewards[row.key] or {paper=row.finalPaper,xp=row.finalXP,missed=row.finalPaper-(row.wantedPaper or 0)}
  return {paper=math.floor(earned.paper+final.paper),xp=math.floor(earned.xp+final.xp),
   doublePaper=math.floor(earned.paper+final.paper)-(row.wantedPaper or 0), -- what "Double this match" adds: no Most Wanted Paper
-  missedPaper=math.floor((earned.missed or earned.paper)+(final.missed or final.paper))} -- (not paid yet: counted as 1x)
+  missedPaper=math.floor((earned.missed or earned.paper)+(final.missed or final.paper)),
+  paperTimes=math.max(earned.times or 1,final.times or 1)} -- (not paid yet: counted as 1x)
 end
 function Runtime:doubleMatch(player)
  local r=self.engine.round
@@ -2225,7 +2228,7 @@ function Runtime:step(dt)
    for _,private in ipairs(self.engine.round.result.participants) do
     if public.actorId==private.actorId then
      local totals=self:matchTotals(private)
-     copy.paper=totals.paper;copy.doublePaper=totals.doublePaper;copy.missedPaper=totals.missedPaper;copy.xp=totals.xp;local friends=self.friendCounts and self.friendCounts[private.key]
+     copy.paper=totals.paper;copy.doublePaper=totals.doublePaper;copy.missedPaper=totals.missedPaper;copy.paperTimes=totals.paperTimes;copy.xp=totals.xp;local friends=self.friendCounts and self.friendCounts[private.key]
      copy.friends=friends and friends.count;copy.friendPaper=friends and math.floor(friends.paper);copy.giftWaiting=self.giftWaiting and self.giftWaiting[private.key]
      local tally=self.tallyCounts and self.tallyCounts[private.key];copy.tally=tally and {marks=tally.marks,paper=math.floor(tally.paper),added=tally.added}
     end

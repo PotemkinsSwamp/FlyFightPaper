@@ -238,7 +238,7 @@ function ShopScreen.new(playerGui, api)
 	end
 	-- ===== Gift a friend (docs/decisions/2026-11-13-gift-a-friend.md, docs/plan/GIFT-PLAN.md) =====
 	-- Your Roblox friends (the ones in this server first), ten to a page; tap one and the server checks they can get it
-	-- (played before, under 10 gifts waiting, not already 2x forever), then "A gift for Sam" with the price. From the top's
+	-- (played before, under 10 gifts waiting), then "A gift for Sam" with the price. From the top's
 	-- button no item is picked yet: the shop stays "gifting to Sam" until a card's gift button. Looks like the shop since
 	-- 2026-12-19 (Alan: the yellow note "looks really horrible").
 	local me = game.Players.LocalPlayer
@@ -394,27 +394,20 @@ function ShopScreen.new(playerGui, api)
 		giftNote.Visible, picker.Visible, confirm.Visible = true, false, true
 		for _, child in confirm:GetChildren() do child:Destroy() end
 		giftTitle("A gift for " .. f.name)
-		local check = checks[f.id] or {}
 		local icon, words = ShopScreen.itemLook(key)
 		P.pic(confirm, "Sky", Assets.shopdeals.sky, 40, 146, 770, 720)
 		move(fit(pic(confirm, "Icon", icon, 210, 190, 600, 560)), "bob", 0)
 		P.strip(confirm, "Amount", "cream", 190, 590, 620, 668)
 		P.say(confirm.Amount, "Words", words, 16, 0, 414, 78, 42, true)
 		friendCard(confirm, f, 1, 884, 150)
-		local xp = key:match("^xp_") ~= nil
-		local line = "They get it next time they play."
-		if (xp and check.ownsXP) or (key:match("^paper_boost") and check.ownsPaper) then
-			line = f.name .. " already has 2x " .. (xp and "XP" or "Paper") .. " forever."
-		else
-			local price = Prices.robux("gift_" .. key, PRICE[key])
-			local button = P.button(confirm, "Buy", "green", 800, 452, 1180, 568, function()
-				giftNote.Visible = false
-				api.action:FireServer("buyGift", { friend = f.id, key = key })
-				if giftFor then endGifting() end
-			end)
-			P.row(button, "Cost", 0, 2, 380, 116, { { picture = P.ROBUX, w = 72 }, { commas(price), 68, name = "Price" } }, nil, 18)
-		end
-		P.say(confirm, "Line", line, 780, 580, 1200, 632, 32)
+		local price = Prices.robux("gift_" .. key, PRICE[key])
+		local button = P.button(confirm, "Buy", "green", 800, 452, 1180, 568, function()
+			giftNote.Visible = false
+			api.action:FireServer("buyGift", { friend = f.id, key = key })
+			if giftFor then endGifting() end
+		end)
+		P.row(button, "Cost", 0, 2, 380, 116, { { picture = P.ROBUX, w = 72 }, { commas(price), 68, name = "Price" } }, nil, 18)
+		P.say(confirm, "Line", "They get it next time they play.", 780, 580, 1200, 632, 32)
 		local back = P.button(confirm, "Back", "red", 890, 690, 1090, 762, function() openPicker(key) end)
 		P.say(back, "Words", "Back", 10, 0, 190, 72, 40, true)
 	end
@@ -1081,7 +1074,7 @@ function ShopScreen.new(playerGui, api)
 			local card = P.card(page, "Pass" .. i, 4, x0, 128, x0 + 777, 306)
 			icon(card, "Icon", passIcon, 22, 18, 182, 160)
 			P.say(card, "Name", "2x " .. what .. " Forever", 188, 26, 560, 88, 44, true)
-			P.say(card, "What", rest > 0 and not boosts[forever] and left(rest) .. " of 2x " .. what .. " left" or "Double " .. what .. " from every match", 188, 88, 560, 136, 27)
+			P.say(card, "What", rest > 0 and left(rest) .. " of " .. (boosts[forever] and "3x " or "2x ") .. what .. " left" or boosts[forever] and "Add a boost below for 3x " .. what or "Double " .. what .. " from every match", 188, 88, 560, 136, 27)
 			if boosts[forever] then
 				P.strip(card, "Yours", "cream", 572, 50, 750, 128)
 				P.say(card.Yours, "Words", "Yours", 8, 0, 170, 78, 40, true)
@@ -1093,14 +1086,12 @@ function ShopScreen.new(playerGui, api)
 				local cx = 50 + n * 317.5
 				n += 1
 				local small = P.card(page, product.key, n % 2 + 1, cx, top, cx + 302, top + 284)
-				P.say(small, "Name", "2x " .. what, 14, 24, 288, 70, 38, true)
+				P.say(small, "Name", (boosts[forever] and "3x " or "2x ") .. what, 14, 24, 288, 70, 38, true)
 				icon(small, "Icon", clock, 76, 68, 226, 168)
 				P.say(small, "Time", duration(product.amount), 14, 164, 288, 208, 36, true)
 				gift(small, 16, 212, 82, 270, product.key)
-				if boosts[forever] then -- a timed boost does nothing for you once yours is forever (the server refuses it too); a friend can still get one
-					P.strip(small, "Yours", "cream", 92, 212, 286, 270)
-					P.say(small.Yours, "Words", "Yours", 8, 0, 186, 58, 34, true)
-				else pay(small, 92, 210, 286, 272, Prices.robux(product.key, PRICE[product.key]), 38, function() api.buy(product.key) end) end
+				-- (with the pass too: a bought boost goes on top of it, Alan 2026-12-30)
+				pay(small, 92, 210, 286, 272, Prices.robux(product.key, PRICE[product.key]), 38, function() api.buy(product.key) end)
 				local value = BADGE[product.key]
 				if value then sticker(small, value, value == "Most Value" and "mythical" or "rare", 130, -16, 296, 28, 4) end
 			end

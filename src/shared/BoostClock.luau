@@ -11,9 +11,14 @@ local function copyState(s)
     assert(type(s.permanentPaper) == "boolean" and type(s.permanentXP) == "boolean", "invalid_permanent_flags")
     return table.clone(s)
 end
+-- 1x; a pass or a boost makes 2x; a boost on top of a pass 3x (Alan 2026-12-30: added, never 4x). While a pass is only being
+-- tried (trial) a boost stands still.
+local function times(forever, trying, seconds)
+    if trying and not forever then return 2 end
+    return 1 + (forever and 1 or 0) + (seconds > 0 and 1 or 0)
+end
 local function multipliers(s, trial)
-    return (s.permanentPaper or trial.paper or s.paperSeconds > 0) and 2 or 1,
-        (s.permanentXP or trial.xp or s.xpSeconds > 0) and 2 or 1
+    return times(s.permanentPaper, trial.paper, s.paperSeconds), times(s.permanentXP, trial.xp, s.xpSeconds)
 end
 local function result(p, x, at, revision)
     return table.freeze({ paper = p, xp = x, at = at, revision = revision })
@@ -26,7 +31,7 @@ function Clock.new(state, now, eligible, options)
         trial = {}, startedAt = now, watermark = -1, revision = 0, intervals = {}, changes = {}, limit = limit }, Clock)
 end
 function Clock:snapshot() return table.freeze(copyState(self.state)) end
--- What counts double now: 2 or 1 for Paper, then XP.
+-- What everything earned now counts: 1, 2 or 3 for Paper, then XP.
 function Clock:multipliers() return multipliers(self.state, self.trial) end
 function Clock:capture()
     if not self.eligible then return nil, "ineligible_interval" end
@@ -38,12 +43,13 @@ end
 function Clock:advance(now, eligible)
     if not finite(now) or now < self.now or type(eligible) ~= "boolean" then return false, "invalid_clock" end
     local state, intervals, at = copyState(self.state), {}, self.now
+    local paperRuns, xpRuns = state.permanentPaper or not self.trial.paper, state.permanentXP or not self.trial.xp
     for _, old in ipairs(self.intervals) do table.insert(intervals, table.clone(old)) end
     while at < now do
         local finish, paperEnd, xpEnd = now, nil, nil
         if self.eligible then
-            if not state.permanentPaper and not self.trial.paper and state.paperSeconds > 0 then paperEnd = at + state.paperSeconds; finish = math.min(finish, paperEnd) end
-            if not state.permanentXP and not self.trial.xp and state.xpSeconds > 0 then xpEnd = at + state.xpSeconds; finish = math.min(finish, xpEnd) end
+            if paperRuns and state.paperSeconds > 0 then paperEnd = at + state.paperSeconds; finish = math.min(finish, paperEnd) end
+            if xpRuns and state.xpSeconds > 0 then xpEnd = at + state.xpSeconds; finish = math.min(finish, xpEnd) end
         end
         if finish <= at then return false, "clock_precision" end
         local p, x = multipliers(state, self.trial)
@@ -60,21 +66,15 @@ function Clock:advance(now, eligible)
             -- rounded timestamp difference can otherwise leave a positive residue
             -- too small to advance the next timestamp. The guard above still
             -- rejects durations whose initial endpoint cannot be represented.
-            if not state.permanentPaper and not self.trial.paper then state.paperSeconds = finish == paperEnd and 0 or math.max(0, state.paperSeconds - elapsed) end
-            if not state.permanentXP and not self.trial.xp then state.xpSeconds = finish == xpEnd and 0 or math.max(0, state.xpSeconds - elapsed) end
+            if paperRuns then state.paperSeconds = finish == paperEnd and 0 or math.max(0, state.paperSeconds - elapsed) end
+            if xpRuns then state.xpSeconds = finish == xpEnd and 0 or math.max(0, state.xpSeconds - elapsed) end
         end
         at = finish
     end
     self.state, self.intervals, self.now, self.eligible = state, intervals, now, eligible
     return true
 end
-function Clock:canOfferTemporary(resource)
-    if resource == "paper" then return not self.state.permanentPaper end
-    if resource == "xp" then return not self.state.permanentXP end
-    return false
-end
--- Caller has already verified/journaled the grant. An in-flight receipt can add dormant
--- time after a permanent upgrade. Never call this from a purchase-prompt callback.
+-- Caller has already verified/journaled the grant. Never call this from a purchase-prompt callback.
 function Clock:grantVerifiedTemporary(resource, seconds, now)
     local field = resource == "paper" and "paperSeconds" or resource == "xp" and "xpSeconds" or nil
     if not field or not finite(seconds) or seconds <= 0 or seconds % 1 ~= 0 then return false, "invalid_grant" end

@@ -281,9 +281,15 @@ local function playtimeReward(p,op,roll)
  end
  return Playtime.covered(reward,p.boosts.permanentPaper,p.boosts.permanentXP),wheelIndex
 end
--- A timed boost is kept until the player uses it (Alan 2026-12-19). One a "2x forever" pass covers pays Paper instead.
-local function keepBoost(p,resource,seconds,operationID)
- if p.boosts[resource=="xp" and "permanentXP" or "permanentPaper"] then
+-- A timed boost is kept until the player uses it (Alan 2026-12-19). A free one a "2x forever" pass covers pays Paper instead;
+-- a bought one (Robux: their own or a friend's) is kept and goes on top of the pass (Alan 2026-12-30). How many of the kept
+-- ones were bought: extensions.paidBoosts, never more than keptBoosts has.
+local function paidBoosts(p,key)
+ local paid=type(p.extensions)=="table" and p.extensions.paidBoosts
+ return math.min(paid and paid[key] or 0,p.keptBoosts[key] or 0)
+end
+local function keepBoost(p,resource,seconds,operationID,bought)
+ if not bought and p.boosts[resource=="xp" and "permanentXP" or "permanentPaper"] then
   local paid,rejected=Economy.applyFinalBonuses(Schema.economicView(p),
    {finalPaper=Playtime.boostPaper(seconds),finalXP=0},{paper=1,xp=1},operationID)
   if not paid then return nil,rejected.code end
@@ -293,6 +299,10 @@ local function keepBoost(p,resource,seconds,operationID)
  local key=Commerce.boostKey(resource,seconds)
  local total=safeAdd(p.keptBoosts[key] or 0,1)
  if not total then return nil,"overflow" end
+ if bought then
+  p.extensions=p.extensions or {};p.extensions.paidBoosts=p.extensions.paidBoosts or {}
+  p.extensions.paidBoosts[key]=paidBoosts(p,key)+1
+ end
  p.keptBoosts[key]=total
  return true
 end
@@ -707,7 +717,7 @@ function Service:_effect(p,op,boostState,seed,playtimeClaim)
 		Schema.mergeEconomic(p,paid.profile);p.tokensBought=tokens;p.starterPack.bought=true
 		local delivered,err=self:_effect(p,{kind="paidChest",chest=pack.chest})
 		if not delivered then return nil,err end
-		local kept,why=keepBoost(p,"xp",pack.xp_seconds,op.id);if not kept then return nil,why end
+		local kept,why=keepBoost(p,"xp",pack.xp_seconds,op.id,true);if not kept then return nil,why end
 		result={type="StarterPackGranted"}
 	elseif op.kind=="paperJar" then
 		local paper=math.floor(p.paperJarMilli/Economy.MILLI)
@@ -742,19 +752,20 @@ function Service:_effect(p,op,boostState,seed,playtimeClaim)
 		local already=p.qualification.history[op.matchId]==true or p.qualification.count>=Gameplay.bots.beginner.most_matches
 		if not already then p.qualification.history[op.matchId]=true; p.qualification.count+=1 end
 		result={type="QualificationRecorded",count=p.qualification.count,alreadyQualified=already}
-	elseif op.kind=="boostIntent" and op.action=="duration" then
-		local kept,why=keepBoost(p,op.resource,op.seconds,op.id);if not kept then return nil,why end
+	elseif op.kind=="boostIntent" and op.action=="duration" then -- (only ever bought: a receipt, a friend's gift, a practice buy)
+		local kept,why=keepBoost(p,op.resource,op.seconds,op.id,true);if not kept then return nil,why end
 		result={type="BoostKept",resource=op.resource,seconds=op.seconds}
 	elseif op.kind=="boostIntent" and op.action=="permanent" then
 		-- The preview from Shared.BoostClock has already settled time and applied this
 		-- verified intent. No second consuming/granting authority lives in storage.
 		if not boostState then return nil,"boost_preview_required" end
-		-- The pass makes kept boosts of its kind useless: they turn into Paper (Alan 2026-12-19).
+		-- The pass covers free kept boosts of its kind: they turn into Paper (Alan 2026-12-19). Bought ones stay.
 		for key,n in pairs(table.clone(p.keptBoosts)) do
 			local resource,seconds=Commerce.boostOf(key)
-			if resource==op.resource then
-				p.keptBoosts[key]=nil
-				local paid,why=keepBoost(p,resource,seconds*n,op.id);if not paid then return nil,why end
+			local bought=paidBoosts(p,key)
+			if resource==op.resource and n>bought then
+				p.keptBoosts[key]=bought>0 and bought or nil
+				local paid,why=keepBoost(p,resource,seconds*(n-bought),op.id);if not paid then return nil,why end
 			end
 		end
 		result={type="BoostIntentApplied",resource=op.resource,action=op.action}
@@ -765,6 +776,8 @@ function Service:_effect(p,op,boostState,seed,playtimeClaim)
 		local n=resource and p.keptBoosts[op.boost]
 		if not n then return nil,"no_boost" end
 		p.keptBoosts[op.boost]=n>1 and n-1 or nil
+		local paid=type(p.extensions)=="table" and p.extensions.paidBoosts -- (a free one goes first)
+		if paid and paid[op.boost] then paid[op.boost]=n>1 and paidBoosts(p,op.boost) or nil end
 		result={type="BoostStarted",resource=resource,seconds=seconds}
 	elseif op.kind=="refoldIntent" then
 		if not Schema.id(op.intentId) or type(op.fence)~="table" or type(op.loadout)~="table" then return nil,"invalid_refold_intent" end
@@ -1057,7 +1070,7 @@ function Service:apply(account,input,dayOffset)
   local resource=Commerce.boostOf(op.boost)
   if not resource then return outcome("error","invalid_operation") end
   if not s.profile.Data.keptBoosts[op.boost] then return outcome("error","no_boost") end
-  if s.profile.Data.boosts[resource=="xp" and "permanentXP" or "permanentPaper"] then return outcome("error","boost_covered") end
+  if s.profile.Data.boosts[resource=="xp" and "permanentXP" or "permanentPaper"] and paidBoosts(s.profile.Data,op.boost)==0 then return outcome("error","boost_covered") end
  elseif op.kind=="emotePurchase" or op.kind=="emoteWear" or op.kind=="emoteUnlock" then
   if type(op.emoteID)~="string" or #op.emoteID>128 then return outcome("error","invalid_operation") end
   for field in pairs(op) do

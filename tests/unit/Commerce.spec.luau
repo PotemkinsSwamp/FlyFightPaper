@@ -164,12 +164,12 @@ function Spec.run()
         end
         assert(dto.xp.remainingSeconds==1800 and dto.paper.remainingSeconds==900)
     end)
-    test("permanent disables redundant resource offers while preserving dormant indicators and two cap",function()
+    test("a pass closes only its own offer: a boost on top of it makes 3x",function()
         local b=boosts(); b.permanentXP=true
         local dto=Rules.preview(assert(Rules.catalog(Mock)),b)
-        assert(dto.xp.multiplier==2 and dto.paper.multiplier==2 and dto.xp.remainingSeconds==1800)
+        assert(dto.xp.multiplier==3 and dto.paper.multiplier==2 and dto.xp.remainingSeconds==1800)
         for _,p in ipairs(dto.offers) do
-            if p.benefit=="xp_seconds" or p.benefit=="permanent_xp" then assert(not p.available and p.reason=="permanent_owned")
+            if p.benefit=="permanent_xp" then assert(not p.available and p.reason=="permanent_owned")
             else assert(p.available==(p.benefit~="part_unlock")) end
         end
     end)
