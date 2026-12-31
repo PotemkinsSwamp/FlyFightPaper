@@ -1,5 +1,7 @@
 # Checking ThreeMaps against pre-beta
 
+See [Snow Day on Low](../light-snow/README.md) for the winter meshes, source guards and match test.
+
 The [Flight Lab bake](../light-lab/README.md) extends only the private LightMode. The private check also compares the public wall response and aim tuning code.
 
 ## Private Update 1

@@ -2,9 +2,11 @@
 
 ## Since Alan last checked
 
+- [Snow Day on Low](../docs/playtests/2026-12-31-light-snow.md) passed the 12-plane Studio check. Flying was smoother. Studio memory was higher.
+
 - [Low graphics and assistance memory](../docs/playtests/2026-12-31-light-lab.md) are in private FFP UPD 1. The public steering strength is unchanged.
 
-- Use [FFP UPD 1](../docs/decisions/2026-12-31-private-update-one.md) for all Update 1 work. Roblox confirmed private version 5. [Join fix and Studio tests](../docs/playtests/2026-12-31-private-update-one.md) passed in Studio. The earlier local file is a comparison baseline.
+- Use [FFP UPD 1](../docs/decisions/2026-12-31-private-update-one.md) for all Update 1 work. Roblox confirmed private version 10. [Join fix and Studio tests](../docs/playtests/2026-12-31-private-update-one.md) passed in Studio. The earlier local file is a comparison baseline.
 
 - Copied the [published game](../docs/playtests/2026-12-31-public-refresh.md) into the same local ThreeMaps FlightTest. Public game and account data unchanged.
 - [Mint protection](../future/update-one/PRESTIGE-PLAN.md#permanent-unlock-tokens) works on fully upgraded parts. Purchased upgrade credits survive Prestige.
@@ -15,6 +17,8 @@
 Review the [backlog](../future/update-one/BACKLOG.md) and [integration gates](../future/update-one/INTEGRATION.md). Check migration and performance before release. No public release approved.
 
 ## Waiting on Alan
+
+- Check Snow Day on a phone in a blizzard. Watch the ice warnings and the snowman as you approach.
 
 - Try Flight Lab on the phone with Graphics set to Low. Compare steering on a later visit after finishing matches.
 

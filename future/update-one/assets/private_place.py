@@ -1,5 +1,11 @@
 """Adapt the reviewed ThreeMaps source to FFP UPD 1. Never target First Fold."""
 import re
+from pathlib import Path
+from runpy import run_path
+from types import SimpleNamespace
+
+snow_adapt=run_path(str(Path(__file__).resolve().parents[1]/'light-snow/install.py'))
+winter=SimpleNamespace(SNOW=snow_adapt['SNOW'],adapt=snow_adapt['adapt'])
 from mirror import inspect_place
 from parity import short
 
@@ -42,6 +48,8 @@ def light_lab(text):
 
 
 def adapt(name, text):
+    if name in winter.SNOW:
+        text=winter.adapt(name,text)
     if name == 'client/LightMode':
         return light_lab(text)
     if name == 'shared/ServiceRules':
@@ -138,7 +146,14 @@ def verify(raw, studio, tool):
                 i=s.index(start)
                 return s[i:s.index(end,i)]
             assert wall(target)==wall(public['src/'+name+'.luau']),name
-        if name.startswith('tests/'):
+        if name in winter.SNOW:
+            assert '-- Snow display budget' in target, name
+        if name == 'server/FlightService':
+            assert 'snowBenchmark' not in target, name
+        if name.startswith('tests/') or name in (
+            'trial/GiantPose', 'trial/GiantContact', 'trial/GiantSwat',
+            'trial/Blizzard', 'trial/Icefall', 'trial/Frost', 'trial/Powder',
+        ):
             assert target == entry.text, name
         hashes[path] = digest(target)
     code = f"""assert(game.GameId=={UNIVERSE} and game.PlaceId=={PLACE_ID} and game:GetService("RunService"):IsStudio())
