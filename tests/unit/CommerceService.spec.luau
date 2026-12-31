@@ -570,6 +570,9 @@ function Spec.run()
    f.player:SetAttribute("Level",case[1])
    assert(f.commerce:prompt(f.player,"part_eraser") and f.marketplace.calls[#f.marketplace.calls].id==eraser.skipIDs[case[2]])
   end
+  f.player:SetAttribute("Level",1) -- (ten levels early, eight products: the last of them)
+  local clip=f:offer("part_paperclip")
+  assert(f.commerce:prompt(f.player,"part_paperclip") and f.marketplace.calls[#f.marketplace.calls].id==clip.skipIDs[8])
   local config=liveConfig();for _,p in ipairs(config.products) do if p.key=="part_eraser" then p.skip_product_ids={1,2,3} end end
   local short=fixture({config=config});local ok,why=short.commerce:prompt(short.player,"part_eraser")
   assert(not ok and why=="skip_unmapped" and #short.marketplace.calls==0)

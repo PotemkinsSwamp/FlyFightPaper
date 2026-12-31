@@ -20,8 +20,8 @@ Previous (marketing): [TikTok and Moments read, creators picked](handoff-2026-12
 
 [First Fold trails saved](handoff-2026-12-09-1629-trails-lane-first-fold-saved.md). Cloud version 1623 includes Dragon gold and ash, unpublished. Next check ordinary equipment with two players.
 
-★ START HERE (beta): Alan's phone notes on FFP Test 295 are built and tested in the FFP Test Studio, not saved. Next: his go to save and publish it, and his ruling on the Crayon's level. [handoff-2026-12-30-2035-beta-lane-phone-notes-built.md](handoff-2026-12-30-2035-beta-lane-phone-notes-built.md)
-Previous (beta): [bug check done, FFP Test 295](handoff-2026-12-30-1934-beta-lane-bug-check-done.md)
+★ START HERE (beta): FFP Test 300 has Alan's phone notes; the later Crayon, Bomber and Paperclip levels are built, not saved. Next: his phone look, then save and publish on his go. [handoff-2026-12-30-2039-beta-lane-crayon-opens-later.md](handoff-2026-12-30-2039-beta-lane-crayon-opens-later.md)
+Previous (beta): [phone notes built](handoff-2026-12-30-2035-beta-lane-phone-notes-built.md)
 
 
 

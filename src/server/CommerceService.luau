@@ -256,10 +256,11 @@ function Service:prompt(player,key)
  -- Above your level a part costs the part plus a skip (CommerceRules.partRobux): its "+ skip n levels" product, the
  -- last one for anything farther. Never sold at the part's own price there.
  local productID=offer.productID
+ -- (eight is enough: the Paperclip has 8 since it moved to level 11, and the screen shows the price of the one it sells)
  local away=offer.benefit=="part_unlock" and self.parts:get(offer.catalogID).min_level-(player:GetAttribute("Level") or 1) or 0
  if away>0 then
   productID=offer.skipIDs and offer.skipIDs[math.min(away,#offer.skipIDs)]
-  if not productID or (away>#offer.skipIDs and #offer.skipIDs<10) then return false,"skip_unmapped" end
+  if not productID or (away>#offer.skipIDs and #offer.skipIDs<8) then return false,"skip_unmapped" end
  end
  if offer.benefit=="emote_unlock" and Rules.owned(offer,view.boosts,view) then return false,"owned" end
  if Rules.owned(offer,view.boosts) then return false,offer.kind=="pass" and "owned" or "permanent_owned" end

@@ -369,7 +369,7 @@ function Spec.run()
 	end)
 	test("Stubby Crayon: a slow heavy hit every 2 s, falling past about 350 studs (Alan 2026-11-07)",function()
 		local weapon=catalog:get("crayon")
-		assert(weapon.class=="heavy" and weapon.capacity==4 and weapon.damage==40 and weapon.min_level==12)
+		assert(weapon.class=="heavy" and weapon.capacity==4 and weapon.damage==40 and weapon.min_level==18)
 		assert(weapon.fire_mode=="semiautomatic" and weapon.shot_interval==2,"one shot per click, 2 s reload")
 		assert(Catalog.weaponDPS(weapon)==20,"20 a second at best")
 		-- Alan 2026-11-08: 400 studs/s, 350 range and drop 30 made it "impossible to hit anybody"; 600, 450 and drop 8.

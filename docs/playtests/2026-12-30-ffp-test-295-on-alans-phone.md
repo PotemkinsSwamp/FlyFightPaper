@@ -10,7 +10,7 @@ As a brand-new player: the Crash Course, two or three beginner matches, slow mod
 | The course's second half "too fast", "didn't really tell you how to get to the customization menu" | it opened the hangar by itself | starts at the desk: mechanic, Customize |
 | Repair "should just be automatic" | | [built](../decisions/2026-12-30-the-desk-repairs-by-itself.md) |
 | Slow mode's match end: "a flash and you see the whole thing", "the transition is just black", then a jump back to the desk | the plain town was drawn bright over the dark while it faded; the plane was still in the air behind the report card | no flash in either mode, the way is visible, the camera ends at your own desk |
-| Level 11 after about two matches: "we don't actually want you to be accessing things this fast" | about 2,000 XP a match for a strong pilot, plus up to 800 from the day's missions. A usual new player is level 5 by then | numbers waiting for his OK |
+| Level 11 after about two matches: "we don't actually want you to be accessing things this fast" | about 2,000 XP a match for a strong pilot, plus up to 800 from the day's missions. A usual new player is level 5 by then | [the Crayon opens later](../decisions/2026-12-30-the-crayon-opens-later.md) |
 
 **How fast people level (match records, 1,431 new players since December 26, versions up to 2516):**
 
@@ -21,7 +21,7 @@ As a brand-new player: the Crash Course, two or three beginner matches, slow mod
 | 5 matches | 7 | 10 |
 | 10 matches | 13 to 14 | 19 |
 
-**Proposal, not decided:** leave the XP alone, so beginner matches still feel fast, and move what opens: Stubby Crayon 12 to 18, the Bomber (its ready-made plane carries a Crayon) 8 to 18, Precision Paperclip 9 to 11. Something new then opens at 11, 14, 18, 22, 26 and 40. Whoever already owns a gun keeps it.
+What opens now comes later, the XP stays: [decided and built](../decisions/2026-12-30-the-crayon-opens-later.md).
 
 "The low version looks fine to me": the plainer kids in slow mode are settled.
 

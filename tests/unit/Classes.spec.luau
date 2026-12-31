@@ -6,12 +6,12 @@ local catalog=Catalog.new(require(Root.Generated.Catalog),require(Root.Generated
 local Spec={}
 function Spec.run()
  local result,test=Suite.new()
- test("six classes: three from level 1, the rest by level 10",function()
+ test("six classes: three from level 1, the rest by level 18",function()
   local open=0
   assert(#catalog:classes()==6)
   for _,class in catalog:classes() do
    if class.min_level==1 then open+=1 end
-   assert(class.min_level<=10,class.id)
+   assert(class.min_level<=18,class.id)
   end
   assert(open==3)
  end)
@@ -33,8 +33,12 @@ function Spec.run()
   end
  end)
  test("a class stays shut below its level",function()
-  assert(catalog:classLoadout("bomber",7)==nil and catalog:classLoadout("bomber",8)~=nil)
+  assert(catalog:classLoadout("bomber",17)==nil and catalog:classLoadout("bomber",18)~=nil)
   assert(catalog:classLoadout("nope",50)==nil and catalog:classById("nope")==nil)
+ end)
+ test("the Crayon opened later (2026-12-30), and whoever owned it keeps it",function()
+  local plane=catalog:starterLoadout();plane.body="body_heavy";plane.weapon_mounts={"crayon",false,false}
+  assert(not catalog:validateLoadout(plane,{},17) and catalog:validateLoadout(plane,{crayon=true},5))
  end)
  test("a class's plane is a copy, so changing one can't change the class",function()
   local plane=catalog:classLoadout("striker",50)

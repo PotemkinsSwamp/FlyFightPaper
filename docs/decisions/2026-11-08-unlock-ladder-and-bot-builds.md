@@ -5,7 +5,7 @@
 
 ## Decision
 - **Order** (the unlock ladder and the Hangar's Gear sheet): Paper Pellet (level 1), Point Popper (2), Staple (3),
-  Thumbtack (4), Spitball Straw (6), Rubber Band (7), Precision Paperclip (9), Stubby Crayon (12), Guided Eraser (22),
+  Thumbtack (4), Spitball Straw (6), Rubber Band (7), Precision Paperclip (9; 11 [since 2026-12-30](2026-12-30-the-crayon-opens-later.md)), Stubby Crayon (12; now 18), Guided Eraser (22),
   Pencil Launcher (40).
 - **The first four are free** at their level. **Everything after costs Paper**: the stronger a weapon, or the more
   special (Spitball), the more it costs.
