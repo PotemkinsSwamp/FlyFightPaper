@@ -407,7 +407,20 @@ local PaperUI = require(script.Parent.PaperUI)
 		round.Visible, star.Visible = on, stripShown.first and on
 	end
 	Root:GetAttributeChangedSignal("TutorialRoom"):Connect(stripShown.refresh)
+	-- A duel (DuelScreens): its rounds on the same pencil, and no standings to tap for.
+	local Duel = require(script.Parent.DuelScreens)
+	Duel.changed.Event:Connect(function()
+		local text = Duel.line(crayon)
+		standings.Visible = Duel.view == nil
+		if not Duel.view and not Root:GetAttribute("Duel") and text == nil and not stripShown.duel then return end
+		stripShown.duel = Duel.view ~= nil
+		climb(nil)
+		roundWords.Text, stripShown.match, stripShown.first, starRoom, capture.Visible = text or "", text ~= nil, false, false, false
+		stripShown.refresh()
+		layPencil()
+	end)
 	game.ReplicatedStorage.FlyFightPaper:WaitForChild("RoundView").OnClientEvent:Connect(function(snapshot)
+		if Duel.view then playing = true; return end
 		playing = snapshot.phase == "ACTIVE"
 		local remaining=snapshot.endsAt and math.max(0,math.ceil(snapshot.endsAt-snapshot.serverTime)) or 0
 		local text=crayon(({CONTROL="AIRSPACE"})[snapshot.mode] or snapshot.mode or "","D7282F").."   "..crayon(string.format("%d:%02d",math.floor(remaining/60),remaining%60),"1F5BC8")
@@ -980,7 +993,7 @@ local PaperUI = require(script.Parent.PaperUI)
 		-- line's words are 10 pixels (1366 x 768, 2026-12-19).
 		feed.UIScale.Scale = phone and normal or math.max(normal, math.min(0.82, ScreenFit.view().X * (capture.Visible and 0.29 or 0.32) / feed.Size.X.Offset))
 		-- (and between matches, to mute somebody: from the report card on; a team round's two cards leave no room)
-		tapPaper.Visible = touch and (round.Visible and (playing or Root:GetAttribute("HangarBreak")) or Root:GetAttribute("CardUp") == true and not Root:GetAttribute("Cutscene") and (plane:GetAttribute("Team") or "") == "") and not watching and not Root:GetAttribute("StandingsOpen")
+		tapPaper.Visible = touch and not Root:GetAttribute("Duel") and (round.Visible and (playing or Root:GetAttribute("HangarBreak")) or Root:GetAttribute("CardUp") == true and not Root:GetAttribute("Cutscene") and (plane:GetAttribute("Team") or "") == "") and not watching and not Root:GetAttribute("StandingsOpen")
 		for _, piece in { capture, status, threat, lockInfo } do
 			local x, y, fit = ScreenFit.place(piece)
 			piece.Position, piece.Fit.Scale = UDim2.new(0.5, x, 0, y), fit

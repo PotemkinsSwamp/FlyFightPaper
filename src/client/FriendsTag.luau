@@ -72,7 +72,7 @@ function FriendsTag.start(playerGui, where)
 	local function refresh()
 		local plane = workspace:FindFirstChild("Planes") and workspace.Planes:FindFirstChild(tostring(player.UserId))
 		gui.Enabled = where() == "match" and not (plane and plane:GetAttribute("State") == "DESK")
-			and not Root:GetAttribute("TutorialRoom") and not Root:GetAttribute("WinnersMoment")
+			and not Root:GetAttribute("TutorialRoom") and not Root:GetAttribute("Duel") and not Root:GetAttribute("WinnersMoment")
 			and not Root:GetAttribute("LensCovered") and not Root:GetAttribute("StandingsOpen")
 		if not gui.Enabled then return end
 		-- A PC: just above the top paper of the bars in the bottom-left corner (Boost, or Lift on a plane with no

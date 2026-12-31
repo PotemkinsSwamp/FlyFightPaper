@@ -20,7 +20,7 @@ Previous (marketing): [TikTok and Moments read, creators picked](handoff-2026-12
 
 [First Fold trails saved](handoff-2026-12-09-1629-trails-lane-first-fold-saved.md). Cloud version 1623 includes Dragon gold and ash, unpublished. Next check ordinary equipment with two players.
 
-★ START HERE (beta): the public game's window holds everything from FFP Test, checked, not published (live 2516). Next: Alan publishes it, then restart old servers and read the first records. [handoff-2026-12-30-2324-beta-lane-public-copy-ready.md](handoff-2026-12-30-2324-beta-lane-public-copy-ready.md)
+★ START HERE (beta): the public game's window holds everything from FFP Test, checked, not published (live 2516). Next: Alan publishes it, then restart old servers and read the first records. [handoff-2026-12-31-0012-beta-lane-duels-first-half.md](handoff-2026-12-30-2324-beta-lane-public-copy-ready.md)
 Previous (beta): [bought boosts on top of a pass](handoff-2026-12-30-2242-beta-lane-bought-boosts-on-top-of-a-pass.md)
 
 

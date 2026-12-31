@@ -1,0 +1,275 @@
+-- What a duel shows (docs/systems/duels.md; pictures .planning/beta-05/13 to 15): between rounds the score, the clock, Ready and what
+-- the other one flies; how a round went; the card at the end. While flying the score stands on the match's own pencil strip (FlightHUD, `line`).
+-- Everything comes from the server's DuelView. The Root attribute Duel (this client only) is the phase, or nil outside a duel.
+local Players = game:GetService("Players")
+local Root = game:GetService("ReplicatedStorage"):WaitForChild("FlyFightPaper")
+local Assets = require(Root.Shared.UIAssets)
+local PaperUI = require(script.Parent.PaperUI)
+local PlanePhoto = require(script.Parent.PlanePhoto)
+local ScreenFit = require(script.Parent.ScreenFit)
+local Quick = require(script.Parent.QuickLaunch)
+local Sheets = require(game.ReplicatedFirst:WaitForChild("FlyFightPaper"):WaitForChild("UISheets"))
+local dress = require(script.Parent.TornPaper).dress
+local DuelScreens = { view = nil, changed = Instance.new("BindableEvent") }
+local me = tostring(Players.LocalPlayer.UserId)
+local V = Vector2.new
+local GOLD, BRONZE, PALE, PURPLE, WHITE = Color3.fromRGB(255, 205, 40), Color3.fromRGB(176, 116, 10), Color3.fromRGB(236, 222, 250), Color3.fromRGB(112, 62, 170), Color3.new(1, 1, 1)
+local WINS = require(Root.Generated.Gameplay).duel.wins
+
+-- A piece at a place on the screen, drawn in 1080p points: `at` its spot there (UDim2), `anchor` the same corner of the piece.
+local function holder(parent, name, anchor, at, w, h, turn)
+	local frame = Instance.new("Frame")
+	frame.Name, frame.BackgroundTransparency, frame.AnchorPoint = name, 1, anchor
+	frame.Position, frame.Size, frame.Rotation, frame.Parent = at, UDim2.fromOffset(w, h), turn or 0, parent
+	return frame
+end
+-- Torn paper with one line of words in its middle, that shrink to stay on it.
+local function slip(parent, name, paper, turn, x, y, w, h, words, size, tilt)
+	local frame = holder(parent, name, V(0, 0), UDim2.fromOffset(x, y), w, h, tilt)
+	dress(frame, paper, turn)
+	local label = PaperUI.loud(PaperUI.words(frame, "Words", words, w * 0.08, 0, w * 0.84, h, size))
+	label.TextXAlignment, label.ZIndex = Enum.TextXAlignment.Center, 3
+	PaperUI.fitWords(label, w * 0.8)
+	return frame, label
+end
+local function words(parent, name, text, x, y, w, h, size)
+	local label = PaperUI.loud(PaperUI.words(parent, name, text, x, y, w, h, size))
+	label.TextXAlignment, label.ZIndex = Enum.TextXAlignment.Center, 3
+	PaperUI.fitWords(label, w)
+	return label
+end
+local function dot(parent, x, y, size, won)
+	local ring = holder(parent, "Dot", V(0.5, 0.5), UDim2.fromOffset(x, y), size, size)
+	ring.BackgroundColor3, ring.BackgroundTransparency, ring.ZIndex = PALE, 0, 3
+	Instance.new("UICorner", ring).CornerRadius = UDim.new(0.5, 0)
+	local edge = Instance.new("UIStroke")
+	edge.Color, edge.Thickness, edge.Parent = won and BRONZE or PURPLE, size * 0.07, ring
+	if won then
+		local paper = PaperUI.image(ring, "Won", Assets.shop.circlePale, 0, 0, size, size)
+		paper.ImageColor3, paper.ZIndex = GOLD, 3
+	end
+	return ring
+end
+
+-- A person's Roblox profile picture in the quick profile's frame on its sky; a bot's own face (drawn here: nothing to upload).
+local function cut(label, id, x, y, w, h)
+	local sheet = Sheets[id]
+	label.Image, label.ImageRectOffset, label.ImageRectSize = sheet and sheet[1] or id, V(x, y) + (sheet and V(sheet[2], sheet[3]) or Vector2.zero), V(w, h)
+end
+local function robot(parent, s)
+	local function piece(x, y, w, h, color, round, line)
+		local f = Instance.new("Frame")
+		f.BorderSizePixel, f.BackgroundColor3, f.Position, f.Size, f.ZIndex = 0, color, UDim2.fromScale(x, y), UDim2.fromScale(w, h), 4
+		Instance.new("UICorner", f).CornerRadius = UDim.new(round, 0)
+		if line then
+			local edge = Instance.new("UIStroke")
+			edge.Color, edge.Thickness, edge.Parent = PaperUI.INK, s * 0.022, f
+		end
+		f.Parent = parent
+		return f
+	end
+	local paper = Color3.fromRGB(246, 232, 210)
+	piece(0.485, 0.2, 0.03, 0.16, PaperUI.INK, 0)
+	piece(0.45, 0.13, 0.1, 0.1, GOLD, 0.5, true)
+	piece(0.13, 0.47, 0.12, 0.2, paper, 0.3, true)
+	piece(0.75, 0.47, 0.12, 0.2, paper, 0.3, true)
+	piece(0.2, 0.34, 0.6, 0.46, paper, 0.2, true)
+	piece(0.32, 0.48, 0.09, 0.09, PaperUI.INK, 0.5)
+	piece(0.59, 0.48, 0.09, 0.09, PaperUI.INK, 0.5)
+	piece(0.38, 0.66, 0.24, 0.035, PaperUI.INK, 0.5)
+end
+function DuelScreens.face(parent, x, y, size, userId, turn)
+	local frame = holder(parent, "Face", V(0, 0), UDim2.fromOffset(x, y), size, size, turn)
+	local pieces = Assets.profile.pieces1
+	local sky = PaperUI.image(frame, "Sky", "", size * 0.12, size * 0.12, size * 0.76, size * 0.76)
+	sky.ScaleType, sky.ZIndex = Enum.ScaleType.Stretch, 2
+	cut(sky, pieces, 308, 0, 236, 234)
+	if userId then
+		local head = PaperUI.image(frame, "Head", "rbxthumb://type=AvatarHeadShot&id=" .. userId .. "&w=150&h=150", size * 0.12, size * 0.12, size * 0.76, size * 0.76)
+		head.ZIndex = 3
+	else robot(sky, size * 0.76) end
+	local edge = PaperUI.image(frame, "Frame", "", 0, 0, size, size)
+	edge.ScaleType, edge.ZIndex = Enum.ScaleType.Stretch, 5
+	cut(edge, pieces, 0, 0, 302, 315)
+	return frame
+end
+
+local function sides(view)
+	local mine, theirs = {}, {}
+	for _, plane in view.planes do table.insert(plane.side == view.side and mine or theirs, plane) end
+	table.sort(mine, function(a, b) return a.id == me or b.id ~= me and a.id < b.id end)
+	return mine, theirs
+end
+local function nameOf(list) return #list == 1 and (list[1].bot and "Bot" or list[1].name) or "Them" end
+
+-- The words of the pencil strip while flying, or nil. crayon: FlightHUD's (text, colour).
+function DuelScreens.line(crayon)
+	local view = DuelScreens.view
+	if not view or view.phase ~= "FIGHT" and view.phase ~= "SHOWN" then return nil end
+	local _, theirs = sides(view)
+	local function dots(won) return crayon(string.rep("●", won), "F2B010") .. crayon(string.rep("●", WINS - won), "A78CC4") end
+	return crayon("You", "D7282F") .. "  " .. dots(view.wins[view.side]) .. "   " .. dots(view.wins[3 - view.side]) .. "  " .. crayon((nameOf(theirs):gsub("[<>&]", "")), "7B3FB8")
+end
+
+local gui, stage, pieces, clock, phaseShown
+local function clear()
+	if stage then stage:Destroy() end
+	stage, pieces, clock = nil, {}, nil
+end
+local function scaled(frame, pc)
+	local scale = Instance.new("UIScale")
+	scale.Parent = frame
+	local function fit() scale.Scale = ScreenFit.scale(0.34) * (ScreenFit.kind() == "pc" and pc or 1) end
+	ScreenFit.watch(fit)
+	fit()
+	return scale
+end
+
+-- Between rounds: the score with the clock in its middle, the round, Ready, what they fly.
+local function rest(view)
+	local mine, theirs = sides(view)
+	local top = holder(stage, "Score", V(0.5, 0), UDim2.new(0.5, 0, 0, 10), 1340, 260)
+	local size = scaled(top, 0.72)
+	if PaperUI.isPhone() then top.Position, size.Scale = UDim2.new(0.5, 0, 0, 48), size.Scale * 0.8 end -- (under the Menu button: a way out)
+	local paper = holder(top, "Paper", V(0, 0), UDim2.fromOffset(0, 14), 1340, 176)
+	dress(paper, "lilac", 0)
+	words(paper, "You", "You", 90, 0, 210, 176, 84)
+	words(paper, "Them", nameOf(theirs), 1040, 0, 220, 176, 84)
+	for i = 1, WINS do
+		dot(paper, 340 + (i - 1) * 84, 88, 72, i <= view.wins[view.side])
+		dot(paper, 832 + (i - 1) * 84, 88, 72, i <= view.wins[3 - view.side])
+	end
+	local face = PaperUI.image(top, "Clock", Assets.shop.circlePale, 670 - 102, 0, 204, 204)
+	face.ZIndex = 4
+	clock = words(top, "Seconds", "", 670 - 80, 4, 160, 196, 112)
+	clock.ZIndex = 5
+	slip(top, "Round", "row", 1, 670 - 160, 196, 320, 66, "Round " .. view.round + 1, 46)
+	for _, list in { mine, theirs } do
+		local all = true
+		for _, plane in list do all = all and (plane.ready or plane.bot) end
+		if all then PaperUI.image(paper, "Tick", Assets.trainingboard.tick, list == mine and 158 or 1112, 124, 74, 66).ZIndex = 5 end
+	end
+
+	local ready = false
+	for _, plane in mine do if plane.id == me then ready = plane.ready end end
+	local low = holder(stage, "Low", V(0.5, 1), UDim2.new(0.5, 0, 1, -16), 640, 176)
+	scaled(low, 0.72)
+	local button = PaperUI.button(low, "Ready", Assets.deskMenu.stripGreen, ready and "Ready!" or "Ready", 0, 6, 640, 164, -1, function() Root.FlightAction:FireServer("launch") end, 100)
+	button.ImageColor3 = ready and Color3.fromRGB(170, 170, 170) or WHITE
+	for _, x in { 34, 560 } do PaperUI.image(button, "Pin", Assets.hud.pinRed, x, 4, 46, 46).ZIndex = 3 end
+	pieces.low = low
+
+	-- What they fly: the plane as it is and its guns.
+	local other = theirs[1]
+	if other then
+		local wide = 640
+		local card = holder(stage, "TheyFly", V(0, 1), UDim2.new(0, 24, 1, -20), wide, 150, 1)
+		scaled(card, 0.72)
+		dress(card, "row", 1)
+		words(card, "Who", nameOf({ other }) .. " flies", 44, 0, 224, 150, 60)
+		local view3d = PlanePhoto.viewport(card, "Plane", 268, 4, 170, 142)
+		view3d.ZIndex = 3
+		PlanePhoto.show(view3d, other.loadout, 0.8, 0, other.skin)
+		local shown, x = {}, 442
+		for _, gun in other.loadout.weapon_mounts do
+			if gun and not shown[gun] and Assets.weapons[gun] and x < 600 then
+				shown[gun] = true
+				PaperUI.image(card, gun, Assets.weapons[gun], x, 34, 82, 82).ZIndex = 3
+				x += 86
+			end
+		end
+		pieces.card = card
+	end
+end
+
+-- For three seconds: how the round went.
+local function told(view)
+	local won = view.won == view.side
+	local text = view.won == nil and "Nobody's round" or won and "Your round!" or nameOf(select(2, sides(view))) .. "'s round"
+	local top = holder(stage, "Told", V(0.5, 0), UDim2.fromScale(0.5, 0.2), 620, 150, -1)
+	scaled(top, 0.85)
+	slip(top, "Slip", won and "tagGreen" or view.won and "tagRed" or "grey", 0, 0, 0, 620, 150, text, 84)
+end
+
+-- The end: who won, how, the Paper, and the question.
+local function over(view)
+	local mine, theirs = sides(view)
+	local won = view.winner == view.side
+	local dim = Instance.new("TextButton") -- (taps behind it land nowhere)
+	dim.Name, dim.Text, dim.AutoButtonColor, dim.BorderSizePixel, dim.ZIndex = "Dim", "", false, 0, 0
+	dim.BackgroundColor3, dim.BackgroundTransparency, dim.Size, dim.Parent = Color3.new(0, 0, 0), 0.45, UDim2.fromScale(1, 1), stage
+	local card = holder(stage, "Card", V(0.5, 0.5), UDim2.fromScale(0.5, 0.5), 1130, 1040)
+	local scale = scaled(card, 0.92)
+	local size = scale.Scale
+	PaperUI.popUp(function(k) if scale.Parent then scale.Scale = size * k end end)
+	local back = holder(card, "Back", V(0, 0), UDim2.fromOffset(90, 0), 950, 830, -1)
+	dress(back, "goldBoard", 0)
+	local sheet = holder(card, "Sheet", V(0, 0), UDim2.fromOffset(118, 26), 894, 778)
+	dress(sheet, "board", 1)
+	slip(sheet, "Title", won and "red" or "blue", 0, 40, 44, 560, 170, won and "You win!" or view.winner and "You lose" or "Draw", 110, -1)
+	local star = PaperUI.image(sheet, "Star", Assets.results.goldStar, 612, 18, 230, 230, 4)
+	star.ZIndex = 3
+	words(sheet, "Score", view.wins[view.side] .. " - " .. view.wins[3 - view.side], 640, 78, 174, 124, 74).ZIndex = 4
+	local function people(list, x)
+		local n = #list
+		for i, plane in list do
+			local at = x + (i - 1) * 204 - (n - 1) * 102
+			DuelScreens.face(sheet, at, 262, n > 1 and 190 or 236, plane.userId, i % 2 == 1 and -2 or 2)
+			slip(sheet, "Name", "row", i, at - 20, n > 1 and 462 or 508, n > 1 and 230 or 276, 80, plane.id == me and "You" or plane.bot and "Bot" or plane.name, 48)
+		end
+	end
+	people(mine, 120)
+	people(theirs, 538)
+	local pay = holder(sheet, "Pay", V(0.5, 0), UDim2.fromOffset(447, 618), 380, 120)
+	dress(pay, "row", 2)
+	PaperUI.image(pay, "Stack", Assets.shop.iconStack, 44, 18, 100, 84).ZIndex = 3
+	words(pay, "Paper", "+" .. (view.paper or 0), 156, 0, 190, 120, 66)
+	if view.left and view.paper == 0 then pay.Visible = false end
+	local waiting = view.again == true
+	local function answer(again) return function() Root.RoundAction:FireServer("duelAnswer", again) end end
+	if view.left then
+		PaperUI.button(card, "Back", Assets.deskMenu.stripBlue, "Back to match", 290, 846, 550, 150, 1, answer(false), 76)
+	else
+		local again = PaperUI.button(card, "Rematch", Assets.deskMenu.stripYellow, waiting and "Asked..." or "Rematch", 0, 846, 550, 150, -1, answer(true), 86)
+		if waiting then again.ImageColor3, again.Interactable = Color3.fromRGB(175, 175, 175), false end
+		PaperUI.button(card, "Back", Assets.deskMenu.stripBlue, "Back to match", 580, 846, 550, 150, 1, answer(false), 76)
+	end
+	PaperUI.image(sheet, "Clock", Assets.shop.circlePale, 742, 634, 104, 104).ZIndex = 3 -- (how long there is to answer)
+	clock = words(sheet, "Seconds", "", 756, 636, 76, 100, 54)
+	clock.ZIndex = 4
+end
+
+local DRAW = { REST = rest, SHOWN = told, OVER = over }
+function DuelScreens.show(view)
+	DuelScreens.view = view
+	if Root:GetAttribute("Duel") ~= (view and view.phase) then Root:SetAttribute("Duel", view and view.phase) end
+	DuelScreens.changed:Fire()
+	if view and view.phase == "OVER" and phaseShown == "OVER" and stage and view.again == nil then return end -- (the same card)
+	clear()
+	phaseShown = view and view.phase
+	if not view or not DRAW[view.phase] then return end
+	stage = Instance.new("Frame")
+	stage.Name, stage.BackgroundTransparency, stage.Size, stage.Parent = "Stage", 1, UDim2.fromScale(1, 1), gui
+	DRAW[view.phase](view)
+end
+
+function DuelScreens.start(playerGui)
+	gui = Instance.new("ScreenGui")
+	gui.Name, gui.IgnoreGuiInset, gui.ResetOnSpawn, gui.DisplayOrder = "Duel", true, false, 7
+	gui.ScreenInsets, gui.ZIndexBehavior, gui.Parent = Enum.ScreenInsets.DeviceSafeInsets, Enum.ZIndexBehavior.Sibling, playerGui
+	Root:WaitForChild("DuelView").OnClientEvent:Connect(DuelScreens.show)
+	task.spawn(function()
+		while true do
+			task.wait(0.1)
+			local view = DuelScreens.view
+			if clock and clock.Parent and view then
+				local text = tostring(math.max(0, math.ceil((view.untilAt or 0) - workspace:GetServerTimeNow())))
+				if clock.Text ~= text then clock.Text = text end
+			end
+			-- The mechanic's sheet or a menu lies over the desk: only the end card stays.
+			gui.Enabled = not (Root:GetAttribute("OverlayOpen") or phaseShown == "REST" and Quick.sheet)
+		end
+	end)
+end
+
+return DuelScreens

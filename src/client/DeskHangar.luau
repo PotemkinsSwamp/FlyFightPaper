@@ -846,8 +846,8 @@ function DeskHangar.new(playerGui, api)
 		if not visible then closeSheet(); closeInvite(); return end
 		-- Invite friends steps aside for the Pit stop sheet and the report card (its jar sat on it, 2026-12-19), and stays out of the tutorial's room.
 		-- Nor in a first match (NewPilot): nothing to do there but fly; its first desk hides the plate too.
-		local corner = not sheet and not Root:GetAttribute("TutorialRoom") and not Root:GetAttribute("WinnersMoment") and not player:GetAttribute("NewPilot") and not Root:GetAttribute("OneLitThing") and FirstVisit.finished() > 1
-		anywhere.Visible, plate.Visible = Root:GetAttribute("FirstDesk") == true and not FirstVisit.asking(), not Root:GetAttribute("FirstDesk") and not Root:GetAttribute("LessonDesk") and not Root:GetAttribute("HangarBreak") and not Root:GetAttribute("CardUp") and (not Root:GetAttribute("OneLitThing") or Root:GetAttribute("OneLitThing") == "plane")
+		local corner = not sheet and not Root:GetAttribute("TutorialRoom") and not Root:GetAttribute("WinnersMoment") and not player:GetAttribute("NewPilot") and not Root:GetAttribute("OneLitThing") and not Root:GetAttribute("Duel") and FirstVisit.finished() > 1
+		anywhere.Visible, plate.Visible = Root:GetAttribute("FirstDesk") == true and not FirstVisit.asking(), not Root:GetAttribute("FirstDesk") and not Root:GetAttribute("LessonDesk") and not Root:GetAttribute("Duel") and not Root:GetAttribute("HangarBreak") and not Root:GetAttribute("CardUp") and (not Root:GetAttribute("OneLitThing") or Root:GetAttribute("OneLitThing") == "plane")
 		tag.Visible, invite.Visible = corner, corner and canInvite
 		if not (corner and canInvite) then closeInvite() end
 		local skin = PlaneLooks.devSkin

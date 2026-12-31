@@ -1627,12 +1627,14 @@ function HangarWalls.new(playerGui, api)
 	end
 	-- One thing at a time (Alan 2026-12-29): until a save has finished two matches its hangar has no treasure chest and no mechanic's sign,
 	-- until three no shop. They are only hidden, so each is simply there at its break.
-	local LATER = { { from = 2, parts = { "^Chest", "^Bang$", "^MarkTap$", "^Sign$", "^Ticket" }, guis = { "HangarChestTap", "HangarMarkTap", "HangarMechanicSign" } },
-		{ from = 3, parts = { "^Stall", "^Shop", "^String$", "^Featured", "^DealPlane$" }, guis = { "HangarShopSign", "HangarShopCounter", "HangarShopTap", "HangarFeatured1", "HangarFeatured2", "HangarFeatured3" } } }
+	-- (between a duel's rounds neither the chest nor the shop: `duel`)
+	local LATER = { { from = 2, duel = true, parts = { "^Chest", "^Bang$", "^MarkTap$" }, guis = { "HangarChestTap", "HangarMarkTap" } },
+		{ from = 2, parts = { "^Sign$", "^Ticket" }, guis = { "HangarMechanicSign" } },
+		{ from = 3, duel = true, parts = { "^Stall", "^Shop", "^String$", "^Featured", "^DealPlane$" }, guis = { "HangarShopSign", "HangarShopCounter", "HangarShopTap", "HangarFeatured1", "HangarFeatured2", "HangarFeatured3" } } }
 	local function tidy(room)
 		room.later = room.later or {} -- (its own name: `room.away` is putAway's list, and sharing it froze a new player's desk over the flight, 2026-12-29)
 		for i, group in LATER do
-			local away = api.finished ~= nil and api.finished() < group.from
+			local away = api.finished ~= nil and api.finished() < group.from or group.duel and Root:GetAttribute("Duel") ~= nil
 			if not away and not room.later[i] then continue end
 			room.later[i] = away
 			for _, name in group.guis do
@@ -1725,7 +1727,7 @@ function HangarWalls.new(playerGui, api)
 					end
 					if room.words then
 						-- (a first visit's desk: a tap anywhere flies, his sign too)
-						local line = say(Root:GetAttribute("FirstDesk") and mine and "Good luck,\npilot!" or LINES[math.floor(os.clock() / WORDS_EVERY) % #LINES + 1])
+						local line = say(Root:GetAttribute("FirstDesk") and mine and "Good luck,\npilot!" or Root:GetAttribute("Duel") and mine and "Change\nplane" or LINES[math.floor(os.clock() / WORDS_EVERY) % #LINES + 1])
 						if UserInputService.PreferredInput == Enum.PreferredInput.Gamepad then line = line:gsub("Click me", "Press Y") end -- (a controller can't tap him: DeskHangar)
 						room.words.Text = line
 					end

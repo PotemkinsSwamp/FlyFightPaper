@@ -113,6 +113,7 @@ local HUD = require(script.Parent.FlightHUD)
 local planes = workspace:WaitForChild("Planes")
 require(script.Parent.RoundEnd).start()
 require(script.Parent.Scoreboard).start()
+require(script.Parent.DuelScreens).start(game:GetService("Players").LocalPlayer:WaitForChild("PlayerGui"))
 local action = Root:WaitForChild("FlightAction")
 local plane, stopFlight
 local function attach(model)

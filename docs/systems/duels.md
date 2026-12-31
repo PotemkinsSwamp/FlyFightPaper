@@ -6,8 +6,10 @@ One against one, or two against two, on a small map of their own beside the runn
 
 ## Where it stands
 2026-12-31: **built, in FFP Test's Studio window only; not published anywhere.** The rounds, the four maps, the bot, the Paper, rematch,
-leaving and going back work (Dev menu, Match, "Duel a bot (test)"). **Not built yet:** every window (score, Ready, the end card, the search), the way
-in from the menu, the Duel button in a match, two real players, the glow, the bot's change of plane, your last ten matches as its start.
+leaving and going back work, and so do the screens inside a duel (score and clock between rounds, the pencil strip while flying, how a round
+went, the end card), looked at on a PC's and an iPhone 13's screen. Start one: Dev menu, Match, "Duel a bot (test)". No new uploads: the
+papers are ones the game has, tinted; a bot's face is drawn by the game. **Not built yet:** the way in from the menu, the search, the Duel
+button in a match, two real players, the glow, the bot's change of plane, your last ten matches as its start, the rank bar on the end card.
 Measured with bots alone, five minutes on all four maps: 26 planes down, 24 by fire, 1 by touching another plane, 1 by the planets.
 
 ## Rules
@@ -31,4 +33,5 @@ and the match's scoring never sees it. A small map gets its own list of clear po
 | File | What it does |
 |---|---|
 | `src/shared/DuelRules.luau` | Rounds, points, the bot's skill; pure, tested in `tests/unit/DuelRules.spec.luau` |
+| `src/client/DuelScreens.luau` | The score and clock between rounds, how a round went, the end card, the strip's words |
 | `src/server/DuelService.luau` | The map, the planes, the bot, the Paper, what the screens are told (`DuelView`) |
