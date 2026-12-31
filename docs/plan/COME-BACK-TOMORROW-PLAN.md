@@ -260,7 +260,7 @@ Alan likes modes that come and go by the day; his yes and no: [ruling](../decisi
 | Day | What has to be ready the day before | What starts |
 |---|---|---|
 | until Wed 6 | the three fixes; Alan plays duels and Paper Grab in FFP Test, on his phone too | |
-| **Thu 7** | duels, the clothesline vote, Paper Grab | **0.5 starts: duels and Paper Grab** |
+| **Thu 7** | duels, the clothesline vote, Paper Grab, [codes and the free try](#codes-the-extra-line-and-the-free-try-of-a-2x-pass-alan) | **0.5 starts: duels and Paper Grab,** the extra line under the name |
 | Fri 8 | Ink Spill | Ink Spill |
 | Sat 9 | Homework, with its bot test | Steal the Homework |
 | Sun 10 | Gold Rush | Gold Rush |
@@ -296,6 +296,28 @@ His idea, 2026-12-30: whoever pays Robux chooses the mode of the next match, any
 - **"Today only" goes from the menu,** it wouldn't be true any more; the card says TODAY.
 - **The price: 49 Robux to begin with (Alan, 2026-12-30: "Yes, 49").** Claude's opinion, not a finding. No game was found that says what it asks for this (eleven game wikis refused to be read). The most common prices of such one-time products on Roblox are [99, 49 and 199](https://rolearn.dev/guidance/roblox-gamepass-pricing-strategy-guide/) (one site's count of 180,604).
 - **What to count:** picks sold, and how many others leave the room when a picked mode starts, against a voted one.
+
+### Codes, the extra line and the free try of a 2x pass (Alan)
+Alan, 2026-12-30, on [the vault's finds](../research/ADAM-VAULT-2026-12-30.md): codes and the extra line come out with the duels; and the game should learn to tell a free try of a pass from a purchase "instead of just turning it off".
+
+**Codes.** *How it works (Claude's proposal, not agreed):*
+- A player types a code into a box in the Shop and gets **500 Paper**, about a match and a half (a match pays about 330, a first upgrade costs 200). Each code once per player. It works on PC, phone and controller.
+- **One code per creator,** so we see how many players each video brought. Capital letters and spaces don't matter.
+- The list lives in the live settings, like the creators' list: a code can be added, ended or changed without a new version. No code goes into this repo (it would name the creator). Each has an end date.
+- The server decides, never the player's device: it checks the code, that it hasn't ended and that this player hasn't used it, and allows a few tries a minute.
+- Answers in plain words: "You got 500 Paper!", "You already used this code", "This code has ended", "No such code".
+- **What to count:** each code used, and whether it was a new player.
+- The box is a new screen: a picture for Alan first.
+- **A video that comes out before January 7 can't say a code that works yet.** Then the code goes into the video's description or pinned comment on the 7th.
+
+**The extra line** (Roblox's Promotional Text): "Duels", put in on January 7, once the update is live. Creator Hub > Game details.
+
+**The free try of a 2x pass.** Today `CommerceService:checkPasses` asks `UserOwnsGamePassAsync`, which also says yes during a free try, and then saves the 2x for good. The setting is off for every pass until somebody turns it on ([Roblox](https://create.roblox.com/docs/production/monetization/passes#free-trials)). *The fix (Claude's):*
+- Ask `GetPassOwnershipAsync` instead. `Owned`: as today, for good. Only `Active`: 2x until the try ends, **never written into the save**. An error gives nothing, as today.
+- No event tells the game that a try is over, so it asks again when `EndTime` is reached, on every join, and before a match pays out.
+- While trying: a 2x boost the player already has stands still and isn't used up; nothing treats the pass as owned (no boosts turned into Paper, a friend can still gift a boost, the Shop still sells the pass). The Paper and XP earned stay the player's.
+- **Check before it goes on:** unit tests for bought, trying, ended, bought during the try, and an error; then a real try in Studio (a try lasts an hour there), leave, come back, and the save must not hold a permanent 2x.
+- Only when the fixed version is live does the switch go on (Creator Hub > Monetization > Shop > Free Trials), on Alan's go. Roblox counts tries and purchases there.
 
 **The event page.** What Roblox says ([events](https://create.roblox.com/docs/production/promotion/experience-events), [in the game](https://create.roblox.com/docs/reference/engine/classes/SocialService)), read 2026-12-30:
 - It has a title, a subtitle, a description, a picture, a start and an end; players press Notify Me and get a message when it starts. It shows on the game's page, and on the group's if a group admin makes it.

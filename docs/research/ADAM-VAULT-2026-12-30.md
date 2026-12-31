@@ -5,7 +5,10 @@ no threats. Nothing in it was run or copied into the game. About 15 of the notes
 Everything under "Worth taking" was checked on Roblox's own pages or in our code; the "0.5" and "nothing decided" words are Claude's advice until Alan says yes.
 Back to [HOME](../HOME.md).
 
-## Worth taking (nothing decided)
+**Alan, the same evening:** codes and the extra line come out with the duels, and the free try gets fixed instead of left off
+([how each works](../plan/COME-BACK-TOMORROW-PLAN.md#codes-the-extra-line-and-the-free-try-of-a-2x-pass-alan)).
+
+## Worth taking
 1. **Codes** (their Codes System note and TikTok playbook). We have none. One code per creator, typed in the game for a small gift: it also counts players who search
    the name instead of using the [share link](https://create.roblox.com/docs/production/promotion/share-links). Used once per player, checked by the server, with an end date.
 2. **Where each player came from** (`AnalyticsService:GetPlayerSegmentsAsync`, [Roblox](https://create.roblox.com/docs/reference/engine/classes/AnalyticsService)).
@@ -16,7 +19,7 @@ Back to [HOME](../HOME.md).
 4. **Creators should say "paid" out loud or on the screen,** not only turn on the app's label (their note on marketing to kids and teens, which points to the US FTC's guidance; not legal advice).
 
 ## Careful
-- **Free trials for passes** ([Roblox, since 2026-12-02](https://devforum.roblox.com/t/introducing-pass-free-trials/4995943)): leave them off. Our two passes are given for good the moment
+- **Free trials for passes** ([Roblox, since 2026-12-02](https://devforum.roblox.com/t/introducing-pass-free-trials/4995943)): leave them off until the fix is live. Our two passes are given for good the moment
   the game sees them (`passGrant` in `CommerceService`), so the code has to tell a trial from a purchase first.
 
 ## Agrees with what we already plan
