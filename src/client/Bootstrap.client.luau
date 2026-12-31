@@ -131,7 +131,7 @@ require(script.Parent.FoldCam).start(function() return plane end)
 require(script.Parent.DuelSight).start(function() return plane end)
 require(script.Parent.GlassBox).start()
 -- The day's modes: what hangs in the air, ink and golden planes, the lights going out; and the vote for the next one, at your desk in the break.
-for _,name in {"DayAir","DayLooks","LightsOut"} do require(script.Parent[name]).start() end
+for _,name in {"DayAir","DayLooks","LightsOut","BlimpWorld"} do require(script.Parent[name]).start() end
 require(script.Parent.VoteLine).start(Players.LocalPlayer:WaitForChild("PlayerGui"),function()
  return Root:GetAttribute("HangarBreak") and plane~=nil and plane:GetAttribute("State")=="DESK"
 end)

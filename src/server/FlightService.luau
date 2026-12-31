@@ -1065,6 +1065,10 @@ function Service:step(dt)
      self:impact(p,normal,self.trainCars and self.trainCars:FindFirstChild("car-"..car) or p.body,now,dt,pushed)
     end
    end
+   if self.day and self.day.blimp and p.model:GetAttribute("State")=="FLYING" then -- (the cardboard blimp is a building too: BlimpFlight)
+    local normal=self.day.blimp:touch(p)
+    if normal then self:impact(p,normal,self.day.blimp.part,now,dt) end
+   end
    if p.model:GetAttribute("State")~="FLYING" then continue end
    if now-p.lastContact>.6 then
     -- Near enough by distance, then the exact shapes decide. (Root is a thin 8 x 1.2 x 10 slab: waiting for two Roots

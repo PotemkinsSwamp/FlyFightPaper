@@ -671,7 +671,13 @@ function Service:step(dt)
      end
     end
    end
+   -- The cardboard blimp (BlimpFlight), on its day: what is nearest takes the shot.
+   local blimp=not taken and not shot.area and self.day and self.day.blimp
+   local blimpAt,blimpPart;if blimp then blimpAt,blimpPart=blimp:cast(shot.position,delta,shot.radius) end
    if taken then -- a paper sign took the shot
+   elseif blimpAt and (not result or blimpAt*delta.Magnitude<=result.Distance) and (not target or blimpAt<=t) then
+    local at=shot.position+delta*blimpAt
+    blimp:hit(attacker,blimpPart,Rules.shotDamage(shot.weapon,(at-shot.origin).Magnitude),at,shot.weapon.id);self:finish(shot,at,true)
    elseif target and (not result or t*delta.Magnitude<=result.Distance) then
     local at=shot.position+delta*t
     shot.struck=target;self:hit(attacker,target,Rules.shotDamage(shot.weapon,(at-shot.origin).Magnitude),now,at,shot.weapon.id,falling,nil,shot.target==target);self:finish(shot,at)

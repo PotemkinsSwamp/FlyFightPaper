@@ -1,5 +1,5 @@
 """Packs the 0.5 screens' pictures for one upload: python .planning/beta-05/build/pack.py ART_FOLDER
-upload/small-1.png, small-2.png (many small ones a sheet), cards-1.png .. cards-3.png (two start cards each; the blimp's icon and card wait for its model: Alan 2026-12-31) and rows.txt for UIAssets.day."""
+upload/small-1.png, small-2.png (many small ones a sheet), cards-1.png .. cards-3.png (two start cards each) and rows.txt for UIAssets.day."""
 import sys, os
 from collections import deque
 import numpy as np
@@ -17,7 +17,7 @@ def load(n): return Image.open((real if os.path.exists(real + n + ".png") else a
 one, two = new("small-1"), new("small-2")
 for i, n in enumerate("ballRed inkPlane aPlus crown bulb voteBox chalkboard modeFfa modeTeam modeAirspace modeFan".split()):
     place(one, n, load(n), i % 3 * 341, i // 3 * 256, 341, 256)
-for i, n in enumerate("ballBlue inkDrop dotFull dotEmpty flagRed flagBlue shield planeWhite desk robot clothespin".split()):
+for i, n in enumerate("ballBlue inkDrop dotFull dotEmpty flagRed flagBlue shield planeWhite desk robot clothespin blimp".split()):
     place(two, n, load(n), i % 4 * 256, i // 4 * 256, 256, 256)
 place(two, "clothesline", load("clothesline"), 0, 800, 1024, 160)
 def bare(path):  # the card without the light grey round it
@@ -32,7 +32,7 @@ def bare(path):  # the card without the light grey round it
     from PIL import ImageFilter
     mask = Image.fromarray((~seen * 255).astype("uint8")).filter(ImageFilter.MinFilter(5)).filter(ImageFilter.GaussianBlur(1))
     im.putalpha(mask); return im
-C = [("cardGrab", "05a-card-paper-grab"), ("cardInk", "05c-card-ink-spill"), ("cardHomework", "05d-card-homework"), ("cardGold", "05e-card-gold-rush"), ("cardLast", "05f-card-last-plane")]
+C = [("cardGrab", "05a-card-paper-grab"), ("cardInk", "05c-card-ink-spill"), ("cardHomework", "05d-card-homework"), ("cardGold", "05e-card-gold-rush"), ("cardLast", "05f-card-last-plane"), ("cardBlimp", "05g-card-blimp")]
 sheets = [one, two]
 for i, (n, f) in enumerate(C):
     if i % 2 == 0: sheets.append(new(f"cards-{i // 2 + 1}"))

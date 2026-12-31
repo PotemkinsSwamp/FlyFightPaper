@@ -858,6 +858,22 @@ function Spec.run()
         local few=Rules.winners({participants={rows[1]}})
         assert(few[1].actorId=="a" and few[2]==nil and few[3]==nil)
     end)
+    test("a mode that pays at its end (the blimp): its own Paper and nothing beside it, the finish bonus for whoever has less", function()
+        local f=Spec.fixture("BLIMP"); for _,key in {"a","b","c"} do f:join(key); f.m.round.participants[key].devFull=true end
+        f:event("lifeEnded","a","b"); f:newLife("b")
+        f.m:dayPoints({a=900,b=0,c=10})
+        assert(#f.m.round.earnings==0 and f.m.round.participants.a.contribution==0)
+        for _,p in f.m:publicSnapshot().pilots do if p.actorId=="actor:a" then assert(p.contribution==900) end end
+        f.m:dayOver({reason="burst",winner="a",paper={a=500,b=0,c=10}},{"a","c","b"})
+        assert(f.m:sealCombatDrain(f.matchId,f.sequence))
+        assert(#f.m.round.earnings==2)
+        for _,row in f.m.round.result.participants do
+            local paper=row.contribution*economy.paper_per_point+row.finalPaper
+            local wanted=({a=500,b=economy.completion_paper,c=economy.completion_paper})[row.key]
+            assert(math.abs(paper-wanted)<.1,row.key..": "..paper)
+            assert(row.victory==(row.key=="a"))
+        end
+    end)
     test("report card grades: 1st A+, top quarter A, top half B, the rest C", function()
         local twelve={}
         for place=1,12 do twelve[place]=Rules.grade(place,12) end

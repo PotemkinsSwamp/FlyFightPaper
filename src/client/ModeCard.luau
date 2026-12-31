@@ -74,7 +74,7 @@ end
 local CARDS = {
 	GRAB = { "cardGrab", "Paper Grab", "Collect the paper!" }, INK = { "cardInk", "Ink Spill", "Stay clean!" },
 	HOMEWORK = { "cardHomework", "Steal the Homework", "Bring it to your desk!" }, GOLD = { "cardGold", "Gold Rush", "Every takedown, a new plane!" },
-	LAST = { "cardLast", "Last Plane Flying", "Stay in the light!" },
+	LAST = { "cardLast", "Last Plane Flying", "Stay in the light!" }, BLIMP = { "cardBlimp", "Blimp Battle", "Hit it the most!" },
 }
 local gui
 

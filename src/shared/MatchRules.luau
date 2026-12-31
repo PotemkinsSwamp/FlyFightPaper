@@ -2,7 +2,8 @@
 local Rules = {}
 Rules.MODES = table.freeze({ "FFA", "TDM", "CONTROL" })
 -- The day's modes of the 0.5 update (server/DayModes flies them, each with its own shared/*Rules). teams: red against blue. pays: "points" = the
--- mode's own points are the match's points and Paper; "usual" = Paper as in every match, the mode's points only decide the places.
+-- mode's own points are the match's points and Paper; "usual" = Paper as in every match, the mode's points only decide the places;
+-- "end" = the mode says at its end what everybody gets (Match:dayOver), and that is all of it: no pay for takedowns, winning or places.
 -- seconds: no match of it lasts longer; full: flying time that counts as a whole match.
 Rules.SPECIAL = table.freeze({
     GRAB = { teams = true, pays = "points", seconds = 365, full = 180 },
@@ -10,7 +11,7 @@ Rules.SPECIAL = table.freeze({
     HOMEWORK = { teams = true, pays = "points", seconds = 485, full = 180 },
     GOLD = { pays = "usual", seconds = 1500, full = 180 },
     LAST = { pays = "usual", seconds = 900, full = 60 },
-    BLIMP = { pays = "points", seconds = 365, full = 180 },
+    BLIMP = { pays = "end", seconds = 365, full = 180 },
 })
 Rules.ACTIVITY_WINDOW_SECONDS = 10
 function Rules.finite(n)

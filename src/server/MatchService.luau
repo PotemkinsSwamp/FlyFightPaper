@@ -438,7 +438,9 @@ function Match:consumeCombat(event)
             end
             return amount
         end
+        local special = Rules.SPECIAL[r.mode]
         local function earn(p, amount, kind, sourceId, identity, combo)
+            if special and special.pays == "end" then return end
             p.contribution += amount
             self:_earned(p, amount, kind, sourceId, event.at, identity, combo)
         end
@@ -760,8 +762,12 @@ function Match:_end(at, reason)
         local podium = eligible and not draw and place and place <= 3
         row.place, row.victory, row.completion = place, winners[p.key] == true, eligible
         row.foldsByEnemy, row.fallen = nil, nil
-        row.finalPaper = p.wantedPaper + (eligible and (p.finishPaper or e.completion_paper) or 0) + (win and e.win_paper or 0)
+        local bonus = (eligible and (p.finishPaper or e.completion_paper) or 0) + (win and e.win_paper or 0)
             + (podium and e.podium_paper_by_place[place] or 0)
+        if Rules.SPECIAL[r.mode] and Rules.SPECIAL[r.mode].pays == "end" then -- (its Paper is all in the mode's own; who has less still gets the finish bonus)
+            bonus = math.max((eligible and (p.finishPaper or e.completion_paper) or 0) - (p.dayPaper or 0), 0)
+        end
+        row.finalPaper = p.wantedPaper + bonus
         row.finalXP = (eligible and e.completion_xp or stayed and e.stayed_xp or 0) + (win and e.win_xp or 0)
             + (podium and e.podium_xp_by_place[place] or 0)
         -- Bots occupy real places and receive the same calculated rates; bots never get persistent wallets.
@@ -804,6 +810,7 @@ function Match:dayPoints(points)
         local more = p and total - (p.dayPoints or 0) or 0
         if more > 0 then
             p.dayPoints = total
+            if Rules.SPECIAL[r.mode].pays == "end" then p.dayScore = total end -- (what the screens show, as contribution stays the paid points)
             if Rules.SPECIAL[r.mode].pays == "points" then
                 r.dayEarnings = (r.dayEarnings or 0) + 1
                 p.contribution += more
@@ -817,16 +824,26 @@ function Match:dayTeams(red, blue)
     if self.phase == "ACTIVE" then self.round.teams["team:1"], self.round.teams["team:2"] = red, blue end
 end
 -- Its result: { reason, winner = key or nil, team = "team:1" | "team:2" | nil }, and everybody's place, best first.
+-- paper (where it pays at the "end"): { [key] = whole Paper }, earned now as the points that are worth it, so 2x, friends and XP work as ever.
 function Match:dayOver(result, standing)
     local r = self.round
     if self.phase ~= "ACTIVE" or r.ended then return end
     r.day = result
     for place, key in standing do if r.participants[key] then r.participants[key].standing = place end end
+    for key, paper in result.paper or {} do
+        local p = r.participants[key]
+        if p and paper > 0 then
+            local points = math.round(paper / self.context.economy.paper_per_point)
+            p.dayPaper = paper
+            p.contribution += points
+            self:_earned(p, points, "day_mode", "day:paper", self.now)
+        end
+    end
     self:_close(self:_clock(), result.reason, r.lastSequence)
 end
 local function publicPilot(p)
     return { actorId = p.actorId, displayName = p.displayName, teamId = p.teamId,
-        kills = p.kills, assists = p.assists, deaths = p.deaths, contribution = p.contribution,
+        kills = p.kills, assists = p.assists, deaths = p.deaths, contribution = p.dayScore or p.contribution,
         place = p.place, victory = p.victory, completion = p.completion }
 end
 function Match:publicSnapshot()

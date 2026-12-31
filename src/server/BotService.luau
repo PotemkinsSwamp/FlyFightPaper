@@ -499,6 +499,7 @@ end
 -- What the day's mode wants of a bot (DayModes:bot): true if that decides where it flies now.
 function Service:dayGoal(p,b,now,position)
  local wish=self.day and not p.area and not b.film and self.day:bot(p,position)
+ b.dayAim=wish and wish.aim or nil -- (a spot to shoot at: the blimp's parts)
  if not wish then return false end
  if wish.from then
   if not (b.run and now<b.run.untilAt) then b.run={by=wish.from,threat=wish.from.body.Position,untilAt=now+4} end
@@ -898,6 +899,7 @@ function Service:steer(p,b,dt,now)
  -- Where its target is and is going by what it last saw, carried forward, like a pilot does; not where it really is.
  local spot,drift
  if lead then drift=b.view.velocity;spot=b.view.position+drift*(now-b.view.at) end
+ if b.mode=="objective" and b.dayAim and b.direct and lead then goal=lead end
  if b.mode=="chase" and b.direct and lead then
   local delta=spot-position
   goal=(lead-position).Magnitude<450 and lead or spot
@@ -991,6 +993,8 @@ function Service:steer(p,b,dt,now)
     heading=CombatRules.turnDirection(heading,candidate,math.rad(turn)*step)
     local travel=heading*speed*step
     local obstruction=workspace:Spherecast(at,radius,travel,self.flight.cast)
+    local blimp=self.day and self.day.blimp and self.day.blimp:ahead(at,travel,radius,distance)
+    if blimp and (not obstruction or blimp<obstruction.Distance) then return distance+blimp end
     if obstruction then return distance+obstruction.Distance end
     at+=travel;distance+=travel.Magnitude
    end
@@ -1108,6 +1112,10 @@ end
 -- hand-eye delay, not the slower decision reaction), then solves where the shot and the target meet. The bot only
 -- learns something new while it sees the target.
 function Service:lead(p,b,now)
+ if b.mode=="objective" and b.dayAim then -- (something as good as still)
+  b.samples=nil;b.view={at=now,position=b.dayAim,velocity=Vector3.zero};b.turning=Vector3.zero
+  return self:leadWith(p,b,now,self:weaponFor(p))
+ end
  local target=b.target
  if not target or now-(b.lastSeen or 0)>=1.1 or target.model:GetAttribute("State")~="FLYING" then b.samples=nil;return nil end
  if not b.samples or b.samples.target~=target then b.samples={target=target} end

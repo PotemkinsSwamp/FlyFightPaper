@@ -5,9 +5,10 @@ local Http=game:GetService("HttpService")
 local Root=game:GetService("ReplicatedStorage"):WaitForChild("FlyFightPaper")
 local World=require(Root.Generated.Gameplay).world
 local Match=require(Root.Shared.MatchRules)
+local BlimpFlight=require(script.Parent.BlimpFlight)
 local Day={};Day.__index=Day
 Day.RULES={GRAB=require(Root.Shared.PaperGrabRules),INK=require(Root.Shared.InkSpillRules),HOMEWORK=require(Root.Shared.HomeworkRules),
- GOLD=require(Root.Shared.GoldRushRules),LAST=require(Root.Shared.LastPlaneRules)}
+ GOLD=require(Root.Shared.GoldRushRules),LAST=require(Root.Shared.LastPlaneRules),BLIMP=require(Root.Shared.BlimpRules)}
 local COLOUR={["team:1"]="red",["team:2"]="blue"}
 local TEAM={red="team:1",blue="team:2"}
 local MIDDLE=Vector3.new(0,165,0)
@@ -33,11 +34,14 @@ function Day:begin(mode)
  table.sort(ids)
  local options={now=now,random=Random.new(),ids=ids,teams=teams,room={x=World.width_studs,z=World.depth_studs},spots=SPOTS}
  if mode=="HOMEWORK" then options.middle,options.desks=self:open(MIDDLE),self:handIns() end
+ if mode=="BLIMP" then options.skill=BlimpFlight.skill(self.flight,ids) end
  self.mode,self.rules,self.steppedAt=mode,Rules.new(options),nil
+ if mode=="BLIMP" then self.blimp,self.left=BlimpFlight.new(self),{} end
  self.flight.oneLife=mode=="LAST"
 end
 function Day:stop()
  self.mode,self.rules,self.text,self.chase,self.over,self.steppedAt=nil,nil,nil,nil,nil,nil
+ self.blimp,self.left,self.toldAt,self.toldKey=nil,nil,nil,nil
  self.known={};self.flight.oneLife,self.flight.noHeal=nil,nil
  for _,p in pairs(self.flight.pilots) do self:clear(p) end
  self.view:FireAllClients(nil)
@@ -102,7 +106,10 @@ function Day:step()
  local now,planes=self:now(),{}
  for id in pairs(table.clone(self.known)) do
   local p=self.flight.byId[id]
-  if not p then self.known[id]=nil;rules:leave(id,now);continue end
+  if not p then
+   if self.left then self.left[id]=math.max(self.left[id] or 0,rules:paper(id)) end -- (BLIMP pays at the end: what they had stays theirs)
+   self.known[id]=nil;rules:leave(id,now);continue
+  end
   local at,flying=p.body.Position,p.model:GetAttribute("State")=="FLYING"
   local last=p.dayLast and p.dayLast.life==p.life and p.dayLast.flying and p.dayLast.at or at
   planes[id]={position=at,last=last,flying=flying,health=p.model:GetAttribute("Health")/p.stats.health}
@@ -119,7 +126,7 @@ function Day:step()
  if self.mode=="GRAB" then engine:dayTeams(rules.score.red,rules.score.blue) elseif self.mode=="HOMEWORK" then engine:dayTeams(rules.handed.red,rules.handed.blue) end
  local result=rules:result()
  if not result and engine.round and engine.now>=engine.round.endsAt-.5 then result={reason="time",winner=not Match.teams(self.mode) and rules:standing()[1] or nil} end
- if result then self.over=true;engine:dayOver({reason=result.reason,winner=result.winner,team=TEAM[result.team]},rules:standing()) end
+ if result then self.over=true;engine:dayOver({reason=result.reason,winner=result.winner,team=TEAM[result.team],paper=self.blimp and self:paper()},rules:standing()) end
  self:tell(now)
 end
 local function mark(p,name,value) if p and p.model:GetAttribute(name)~=value then p.model:SetAttribute(name,value) end end
@@ -203,12 +210,21 @@ function Day:stepLAST(planes,now,dt)
   end
  end
 end
+-- The cardboard blimp (BlimpFlight: its guns, its wind, what hits it)
+function Day:stepBLIMP(planes,now,dt) self.blimp:step(planes,now,dt) end
+-- Everybody's Paper for it. (Back after leaving: the better of the two.)
+function Day:paper()
+ local paper=table.clone(self.left)
+ for id in self.known do paper[id]=math.max(paper[id] or 0,self.rules:paper(id)) end
+ return paper
+end
 
--- What the mode has a bot do: { spot = where to }, { target = after whom }, { from = run from whom }, or nil: fight on.
+-- What the mode has a bot do: { spot = where to }, { target = after whom }, { from = run from whom }, or nil: fight on. With `aim` it shoots at that place.
 function Day:bot(p,position)
  local rules=self.rules
  if not rules or self.over or not self.known[p.id] then return nil end
- if self.mode=="GRAB" then return self.chase and self.chase[p.id] and {spot=self.chase[p.id]}
+ if self.blimp then return self.blimp:bot(p,position)
+ elseif self.mode=="GRAB" then return self.chase and self.chase[p.id] and {spot=self.chase[p.id]}
  elseif self.mode=="HOMEWORK" then
   local role,goal=rules:role(p.id,self:planes())
   if role=="carry" or role=="grab" then return {spot=goal} end
@@ -248,6 +264,16 @@ function Day:tell(now)
  if self.mode=="LAST" then view.light={x=self.rules.spot.x,z=self.rules.spot.z};view.startedAt=self.rules.startedAt+self.held;view.points=self.rules:points() end
  if self.mode=="GOLD" then view.points=self.rules:points() end
  if self.mode=="HOMEWORK" then view.at=view.state~="CARRIED" and view.at or nil;local desks=self.rules.desks;view.desks={red={desks.red.X,desks.red.Y,desks.red.Z},blue={desks.blue.X,desks.blue.Y,desks.blue.Z}} end
+ if self.mode=="BLIMP" then
+  -- Its numbers move with every hit: rounded, and told twice a second, but at once when a part comes off or a phase begins.
+  local gone=0
+  for part,share in view.health do view.health[part]=math.ceil(share*50)/50;if share<=0 then gone+=1 end end
+  view.lost=math.round(view.lost*100)/100
+  view.startedAt+=self.held;view.points=self.rules:points()
+  local key=view.phase..gone..tostring(self.over)
+  if self.text and key==self.toldKey and now-self.toldAt<.5 then return end
+  self.toldKey,self.toldAt=key,now
+ end
  view.mode,view.over=self.mode,self.over or nil
  local text=Http:JSONEncode(view)
  if text==self.text then return end
