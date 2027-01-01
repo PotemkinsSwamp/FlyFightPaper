@@ -5,7 +5,7 @@ A special mode each day beside the three normal ones: Paper Grab, Ink Spill, Ste
 day Players' pick. How each plays, with its numbers: [the plan](../plan/COME-BACK-TOMORROW-PLAN.md). The screens: [their pictures](../plan/BETA-05-SCREENS.md).
 
 ## Where it stands (2027-01-01)
-Built for January 7, nothing published; only in the FFP Test Studio window. All six modes, their screens, the vote on the clothesline and the page to choose a mode are in, with
+Built for January 7. In FFP Test since 2027-01-01, 16:42; not in the public game. All six modes, their screens, the vote on the clothesline and the page to choose a mode are in, with
 the real models and pictures. Played in Studio with bots: all six modes, the vote, the page to choose a mode and "What's new", most of it in phone view; low mode runs in all six
 (123 to 216 frames a second on Alan's PC). Gold Rush with normal bots: plane 15 after about 12 minutes, as planned.
 **Open:** the blimp's top three names on its side and its own sounds; the 49 Robux product; two real people in one match; low mode on a real phone.
