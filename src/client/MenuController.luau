@@ -617,6 +617,11 @@ render=function()
  workspace:GetAttributeChangedSignal("DevCrashOffer"):Connect(function() task.spawn(Menu.crash,true) end)
  workspace:GetAttributeChangedSignal("DevBetaWelcome"):Connect(function() if workspace:GetAttribute("DevBetaWelcome") then BetaWelcome.show(gui.Parent,state.profile,render) end end)
  DuelMenu.start(render)
+ -- A duel's round comes to you: whatever page was open goes (a duel begins while you read, or its clock ran out in the Hangar).
+ Root:GetAttributeChangedSignal("Duel"):Connect(function()
+  local now=Root:GetAttribute("Duel")
+  if now=="REST" or now=="FIGHT" then Menu.away() end
+ end)
  BeginnerMatch.start(gui.Parent,render) -- (a beginner with a friend here: the server's question, BeginnerOffer)
  -- (Studio: workspace DevWelcomeChest, set by the dev menu's Welcome chest, plays it now)
  if game:GetService("RunService"):IsStudio() then

@@ -807,8 +807,7 @@ function Match:dayPoints(points)
     if self.phase ~= "ACTIVE" or r.ended then return end
     for key, total in points do
         local p = r.participants[key]
-        -- What the screens show; contribution stays the paid points. (Places go by these, so the report card must show these.)
-        if p and Rules.SPECIAL[r.mode].pays ~= "points" then p.dayScore = total end
+        if p then p.dayScore = total end -- (what the screens show, as the places go by it; contribution stays the paid points)
         local more = p and total - (p.dayPoints or 0) or 0
         if more > 0 then
             p.dayPoints = total

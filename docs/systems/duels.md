@@ -14,6 +14,8 @@ screens: four small planes on the strip (grey once down), your partner in blue t
 Rematch, New rivals, Back at the end. **Not built yet:** the rank bar on the end card.
 2026-12-31, hooked in and not yet tried in Play: the bot starts from your last ten matches, changes its plane after a round it lost, and stays
 higher against somebody who crashes a lot.
+2027-01-01, the big test, 1 v 1 on a phone's screen from the menu to the end card, and 2 v 2 on a PC's: a duel puts away whatever was open (the
+Crash Course's offer lay over it, and the Hangar stayed open while your plane flew off), and no desk tip lies under its board.
 Measured with bots alone, five minutes on all four maps: 26 planes down, 24 by fire, 1 by touching another plane, 1 by the planets.
 
 ## Rules

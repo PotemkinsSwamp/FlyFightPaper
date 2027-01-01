@@ -13,7 +13,7 @@ local CrashOffer = {}
 local W = 860 -- 1080p sizes
 
 -- The course's question sheet: a title, what draw(card) puts on it, a yes and a no. hold(on): frees the mouse and pauses the controls.
--- even: two equal buttons, the no in the yellow that flies. Yields; true = yes, false = no, nil = a round started over it.
+-- even: two equal buttons, the no in the yellow that flies. Yields; true = yes, false = no, nil = a round or a duel started over it.
 function CrashOffer.ask(hold, H, heading, yes, nope, draw, even)
 	require(script.Parent.Audio).opened("paper")
 	local gui = Instance.new("ScreenGui")
@@ -59,7 +59,10 @@ function CrashOffer.ask(hold, H, heading, yes, nope, draw, even)
 		if seen and seen ~= "ACTIVE" and snap.phase == "ACTIVE" then close(nil) end
 		seen = snap.phase
 	end)
-	while not closed do task.wait(0.1) end
+	while not closed do
+		task.wait(0.1)
+		if Root:GetAttribute("Duel") then close(nil) end -- (nor over a duel: asked again after the next match)
+	end
 	press:Disconnect()
 	watch:Disconnect()
 	return answer

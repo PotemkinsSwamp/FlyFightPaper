@@ -124,7 +124,7 @@ local function build(playerGui, tapped)
 	P.say(words, "Words", "Vote for next round", 10, 0, 380, 56, 30, true)
 	local timer = P.strip(ui.heading, "Timer", "yellow", 398, 4, 540, 60, 0.8)
 	P.fit(P.pic(timer, "Clock", Assets.shop.iconClockStar, 10, 8, 50, 48))
-	ui.words, ui.timer = words, timer
+	ui.timer = timer
 	ui.seconds = P.say(timer, "Words", "", 50, 0, 136, 56, 30, true)
 
 	-- "Next: Gold Rush, picked by Mia", and "The match after this" for your own.
@@ -188,17 +188,18 @@ local function build(playerGui, tapped)
 end
 
 -- Sizes for this screen: four cards side by side under Roblox's bar (phone 844 x 390 and PC 1280 x 720 alike).
-local function fit(ui)
+local function fit(ui, clock)
 	local view, bar = ScreenFit.view(), GuiService.TopbarInset
-	if view == ui.view and bar == ui.bar then return end
-	ui.view, ui.bar = view, bar
+	if view == ui.view and bar == ui.bar and clock == ui.clock then return end
+	ui.view, ui.bar, ui.clock = view, bar, clock
+	ui.timer.Visible, ui.heading.TimerShadow.Visible = clock, clock -- (no clock while you're the only player: the vote waits for you)
 	local f = math.min(view.X / 1400, view.Y / 660) -- screen points a concept pixel
 	for _, scale in ui.scales do scale.Scale = f / K end
 	local high = bar.Height > 0 and bar.Height or 58
 	ui.line.Position = UDim2.new(0.5, 0, 0, bar.Min.Y + high + 22 * f)
 	-- The heading sits in the top bar, clear of the Menu button (MenuController: 180 wide, 92 on a phone).
 	local menu = bar.Min.X + 10 + (PaperUI.isPhone() and 92 or 180) + 8
-	ui.heading.Position = UDim2.fromOffset(math.max(view.X / 2, menu + 270 * f), bar.Min.Y + high / 2)
+	ui.heading.Position = UDim2.fromOffset(math.max(view.X / 2 + (clock and 0 or 75 * f), menu + 270 * f), bar.Min.Y + high / 2)
 	ui.note.Position = UDim2.fromScale(0.5, 0.45)
 end
 
@@ -239,7 +240,7 @@ function VoteLine.start(playerGui, here)
 			ui = build(playerGui, tapped)
 			if view and view.open then ui.hang(view) end
 		end
-		fit(ui)
+		fit(ui, view ~= nil and view.endsAt ~= nil)
 		ui.gui.Enabled = not not (note or cards)
 		ui.note.Visible, ui.line.Visible = not not note, not not cards
 		ui.heading.Visible = not not cards and not ending
@@ -251,11 +252,6 @@ function VoteLine.start(playerGui, here)
 			ui.mode.Text = mode and mode[1]:gsub("\n", " ") or note.mode
 			ui.who.Text = late and "your pick" or "picked by " .. tostring(note.name)
 		elseif cards and not ending then
-			-- No clock while you're the only player: the vote waits for you.
-			if ui.timer.Visible ~= (view.endsAt ~= nil) then
-				ui.timer.Visible = view.endsAt ~= nil
-				ui.words.Position += UDim2.fromOffset((view.endsAt and -75 or 75) * K, 0)
-			end
 			local left = math.ceil(math.max(0, (view.endsAt or 0) - workspace:GetServerTimeNow()))
 			if left ~= seconds then seconds, ui.seconds.Text = left, left .. "s" end
 			if not LightMode.on() then

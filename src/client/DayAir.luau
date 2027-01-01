@@ -279,6 +279,7 @@ local function newFlag()
 			page(slice, Enum.NormalId.Right, (n - i) * width, width)
 			page(slice, Enum.NormalId.Left, (i - 1) * width, width)
 		end
+		slice.Size *= if models then Vector3.new(1.06, 1, 1) else Vector3.new(1, 1, 1.06) -- (each a little under the next: no slits as it bends)
 		f.slices[i] = slice
 	end
 	for i = 1, 2 do f.cords[i] = piece(folder, Vector3.new(0.18, 0.18, CORD), WHITE) end
@@ -330,8 +331,8 @@ local function stepFlag(dt, now, half)
 		local way = flag.points[i + 1] and flag.points[i + 1] - prev or back
 		way = (way.Magnitude > 1e-3 and way.Unit or back):Lerp(back, ease)
 		flag.points[i + 1] = prev + (way.Magnitude > 1e-3 and way.Unit or back) * flag.long * grow
-		-- the wave travels back along it, bigger towards the free end
-		local nextJoint = flag.points[i + 1] + frame.RightVector * (math.sin(now * 7 - i * 6.6 / flag.n) * 1.6 * i / flag.n)
+		-- the wave travels back along it, bigger towards the free end; level, or the slices would open like a fan
+		local nextJoint = flag.points[i + 1] + frame.RightVector * Vector3.new(1, 0, 1) * (math.sin(now * 7 - i * 6.6 / flag.n) * 1.6 * i / flag.n)
 		move(slice, CFrame.lookAt((joint + nextJoint) / 2, joint) * (models and ALONG or CFrame.identity))
 		joint = nextJoint
 	end

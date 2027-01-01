@@ -338,6 +338,7 @@ function Tips.start(getPlane)
 		local foldCam = player.PlayerGui:FindFirstChild("FoldCam") -- (its box says what happens next; no tip over the shot)
 		local hidden = not inMatch or asking or (snapshot.phase ~= "ACTIVE" and snapshot.phase ~= nil) or Root:GetAttribute("OverlayOpen") or Root:GetAttribute("OneLitThing") or Root:GetAttribute("PhotoMode") or Root:GetAttribute("Cutscene")
 			or foldCam ~= nil and foldCam.Enabled or Reactions.overTip() or Root:GetAttribute("NoticeUp") or Root:GetAttribute("DayNote")
+			or Root:GetAttribute("Duel") and plane:GetAttribute("State") == "DESK" -- (between a duel's rounds its board is there, and Ready starts you, not a flick)
 			or player.PlayerGui:FindFirstChild("ModeCard") ~= nil -- (a day's mode's card has the middle of the screen)
 		if snapshot.phase ~= nil and snapshot.phase ~= "ACTIVE" then table.clear(shownRound); foldClass, foldsSame = nil, 0 end
 		if hidden or Root:GetAttribute("MatchTips") == false or not profileLoaded then

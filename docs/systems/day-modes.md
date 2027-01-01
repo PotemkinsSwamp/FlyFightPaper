@@ -16,7 +16,7 @@ the real models and pictures. Played in Studio with bots: the vote, Gold Rush, L
   "end" (the blimp): takedowns pay nothing; as it ends everybody gets the Paper their damage is worth (`BlimpRules:paper`), nothing more for winning. Who has less than
   the usual finish bonus gets that. Whoever left early keeps what they had by then.
 - Clean time in Ink Spill counts only while flying, not at the desk.
-- The report card and the winners show the mode's own points in every mode, as the places go by them (`Match:dayPoints`).
+- The report card and the winners show the mode's own points in every mode (also where takedowns pay on top), as the places go by them (`Match:dayPoints`).
 - Gold Rush: a golden bot has no weapons, so it rams. After the bell the bots start one by one, 12 to 36 seconds later (`DayModes:rams`), so people get the first try.
   As the mode ends everybody's own plane comes back (`DayModes:clear`).
 - The homework can't go through the ducts: above the ceiling it is dropped.
