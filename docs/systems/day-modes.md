@@ -6,8 +6,9 @@ day Players' pick. How each plays, with its numbers: [the plan](../plan/COME-BAC
 
 ## Where it stands (2027-01-01)
 Built for January 7, nothing published; only in the FFP Test Studio window. All six modes, their screens, the vote on the clothesline and the page to choose a mode are in, with
-the real models and pictures. Played in Studio with bots: the vote, Gold Rush, Last Plane Flying and the blimp from start to end.
-**Open:** the blimp's top three names on its side and its own sounds; the 49 Robux product; two real people in one match.
+the real models and pictures. Played in Studio with bots: all six modes, the vote, the page to choose a mode and "What's new", most of it in phone view; low mode runs in all six
+(123 to 216 frames a second on Alan's PC). Gold Rush with normal bots: plane 15 after about 12 minutes, as planned.
+**Open:** the blimp's top three names on its side and its own sounds; the 49 Robux product; two real people in one match; flying into the blimp and its guns hitting you; low mode on a real phone.
 
 ## Rules
 - Each mode's rules are one pure module; `DayModes` flies whichever is on. Numbers stand on top of each module (`NUMBERS`).

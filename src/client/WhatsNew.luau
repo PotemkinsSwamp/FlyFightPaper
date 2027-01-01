@@ -85,12 +85,12 @@ local function new()
 		if i == 1 then duels(strip, 40, 46, 220)
 		elseif i == 2 then modes(strip, 50, 40, 200, 112)
 		else star(strip, 75, 20, 150) end
-		words(strip, title, 280, 20, 470, 92, 76).TextXAlignment = Enum.TextXAlignment.Left
-		words(strip, line, 280, 112, 470, 54, 40).TextXAlignment = Enum.TextXAlignment.Left
-		button(strip, label, label, 766, 36, 250, 116, function()
+		words(strip, title, 280, 20, 400, 92, 76).TextXAlignment = Enum.TextXAlignment.Left
+		words(strip, line, 280, 112, 400, 54, 40).TextXAlignment = Enum.TextXAlignment.Left
+		button(strip, label, label, 690, 36, 326, 116, function() -- (the strip is 4 times as wide as high: narrower, and it is too low for its word)
 			WhatsNew.close()
 			go()
-		end, 80)
+		end, 58)
 	end
 end
 

@@ -411,8 +411,9 @@ function Light.whole(model)
 	model:SetAttribute("Far", nil)
 	f.part.Parent = nil
 	table.insert(spare, f.part)
-	f.look.Parent = model
-	if f.shadow then f.shadow.Parent = model end
+	-- (a plane folded anew in the air, Gold Rush: what was put aside is gone for good, the new look is in the model)
+	pcall(function() f.look.Parent = model end)
+	if f.shadow then pcall(function() f.shadow.Parent = model end) end
 end
 
 local parts, frames, kidsAt = {}, {}, 0
@@ -437,6 +438,12 @@ local function step()
 			if f.shadow then f.shadow.Parent = nil end
 			model:SetAttribute("Far", true) -- (PlaneTrails: no trail)
 			f.paper, f.part.Parent = colourOf(model), folder
+		end
+		local fresh = model:FindFirstChild("Appearance") -- folded anew while it was far
+		if fresh then
+			if f.shadow then f.shadow:Destroy() end
+			f.look, f.shadow, f.paper = fresh, nil, colourOf(model)
+			fresh.Parent = nil
 		end
 		-- (no outline here: the shape itself says whose side it is on, in the outline's colour)
 		local side = model:GetAttribute("Side") -- (FlightHUD)
