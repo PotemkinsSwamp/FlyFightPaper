@@ -79,9 +79,12 @@ local function colourOf(d)
 end
 
 -- 3. the pictures: the whole rug on one, everything on the walls on another (one each, 1,024 wide), kept between runs
-local WALL = Color3.fromRGB(229, 218, 195)
-local function sample(p, x, y, w, h, into, wide) -- p's picture, averaged down into the box x, y, w, h of `into`; see-through shows the wall
-	for j = 0, h - 1 do for i = 0, w - 1 do
+local WALL = Color3.fromRGB(230, 221, 197) -- (the wall as light mode draws it: measured in Play, 2027-01-01)
+-- p's picture, averaged down into the box x, y, w, h of `into`; see-through shows the wall. `edge`: this many pixels more all round, each like
+-- the one beside it, over the sheet's own edges too: an empty gap drew a thin line round every cut-out picture (2027-01-01).
+local function sample(p, x, y, w, h, into, wide, edge)
+	for j0 = -edge, h - 1 + edge do for i0 = -edge, w - 1 + edge do
+		local i, j = math.clamp(i0, 0, w - 1), math.clamp(j0, 0, h - 1)
 		local r, g, b = 0, 0, 0
 		for k = 0, 8 do
 			local sx, sy = floor((i + (k % 3 + 0.5) / 3) / w * p.size.X), floor((j + (floor(k / 3) + 0.5) / 3) / h * p.size.Y)
@@ -91,7 +94,7 @@ local function sample(p, x, y, w, h, into, wide) -- p's picture, averaged down i
 			g += buffer.readu8(p.pixels, at + 1) * a + WALL.G * 255 * (1 - a)
 			b += buffer.readu8(p.pixels, at + 2) * a + WALL.B * 255 * (1 - a)
 		end
-		buffer.writeu32(into, ((y + j) * wide + x + i) * 4, 0xFF000000 + floor(b / 9) * 65536 + floor(g / 9) * 256 + floor(r / 9))
+		buffer.writeu32(into, ((y + j0) % wide * wide + (x + i0) % wide) * 4, 0xFF000000 + floor(b / 9) * 65536 + floor(g / 9) * 256 + floor(r / 9))
 	end end
 	breathe()
 end
@@ -121,7 +124,7 @@ for _, d in rug do
 	table.insert(jobs, { d.Name, d:FindFirstChildOfClass("SurfaceAppearance").ColorMap, floor((d.Position.X + 1000) / 100) * TILE, floor((d.Position.Z + 700) / 100) * TILE, TILE, TILE, kept.rug })
 end
 for _, q in posters do
-	if q.y + q.h <= 1024 then table.insert(jobs, { q.d.Parent.Name .. q.x, q.d.Texture, q.x, q.y, q.w, q.h, kept.posters }) end
+	if q.y + q.h <= 1024 then table.insert(jobs, { q.d.Parent.Name .. q.x, q.d.Texture, q.x, q.y, q.w, q.h, kept.posters, 1 }) end
 end
 local running = 0
 for _, job in jobs do
@@ -131,7 +134,7 @@ for _, job in jobs do
 		running += 1
 		task.spawn(function()
 			local p = picture(job[2])
-			if p then sample(p, job[3], job[4], job[5], job[6], job[7], 1024) end
+			if p then sample(p, job[3], job[4], job[5], job[6], job[7], 1024, job[8] or 0) end
 			pictures[job[2]] = nil -- (4 MB each)
 			kept.done[job[1]] = true
 			running -= 1

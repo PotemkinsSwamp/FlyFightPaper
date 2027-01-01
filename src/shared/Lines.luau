@@ -99,6 +99,7 @@ local THINGS = {
 	{ "fanbase", "fan stand", { "{v} flew into the stand of a classroom fan" } },
 	{ "floor%-fan", "floor fan", { "{v} got blown apart by the floor fan" } },
 	{ "^duct|vent", "air ducts", { "{v} got lost in the air ducts", "{v} took a wrong turn in the air ducts" } },
+	{ "^blimp$", "cardboard blimp", { "{v} tried to board the blimp through the side", "{v} left a dent in the cardboard blimp" } }, -- (BlimpFlight)
 	{ "monorailtrain|^car%-%d", "monorail", { "{v} missed the train by not missing it", "{v} got run over by the monorail", "{v} tried to board the monorail through the front" } }, -- (its cars are named car-1 to car-3)
 	{ "monorail%-station%-south", "South Station", { "{v} got packed for lunch at the South Station" } },
 	{ "monorail%-station%-north", "North Station", { "{v} got boxed in at the North Station" } },

@@ -8,9 +8,11 @@ day Players' pick. How each plays, with its numbers: [the plan](../plan/COME-BAC
 Built for January 7, nothing published; only in the FFP Test Studio window. All six modes, their screens, the vote on the clothesline and the page to choose a mode are in, with
 the real models and pictures. Played in Studio with bots: all six modes, the vote, the page to choose a mode and "What's new", most of it in phone view; low mode runs in all six
 (123 to 216 frames a second on Alan's PC). Gold Rush with normal bots: plane 15 after about 12 minutes, as planned.
-**Open:** the blimp's top three names on its side and its own sounds; the 49 Robux product; two real people in one match; flying into the blimp and its guns hitting you; low mode on a real phone.
-Low mode draws a thin rectangle round cut-out wall pictures (the giraffe chart); cause not found (the 2027-01-01 handoff calls it "not our code":
-that test proved nothing, the giraffe itself stayed visible too).
+**Open:** the blimp's top three names on its side and its own sounds; the 49 Robux product; two real people in one match; low mode on a real phone.
+Low mode's thin line round cut-out wall pictures (found 2027-01-01, **fixed but waiting for one upload**): the shared picture of everything on the walls had empty gaps, which
+drew as a dark edge. The mended picture is `.planning/light-posters/wall-pictures-sheet.png`, seen clean in Play; once uploaded, its id replaces the `posters` picture in `config/light-town.json`.
+Flown into the blimp (2027-01-01): it folds you, its guns hit you, its propellers' wind pushes you. The long frame as you sit down is the server seating eleven pilots at once, in every mode
+(in Studio it shares your PC), not Homework's.
 
 ## Rules
 - Each mode's rules are one pure module; `DayModes` flies whichever is on. Numbers stand on top of each module (`NUMBERS`).

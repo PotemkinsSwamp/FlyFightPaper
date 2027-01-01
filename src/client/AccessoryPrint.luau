@@ -21,6 +21,14 @@ local paper = {
  pellet={}, staple={},
 }
 
+-- A gun's faces are gone through a little every frame: the pellet gun's took 45 ms in one go on Alan's PC, several times that on
+-- a phone, whenever the first one with a skin came into the room, in the air too (2027-01-01).
+local SLICE = .002
+local since = 0
+local function breathe()
+ if os.clock()-since>SLICE then task.wait();since=os.clock() end
+end
+
 -- Some originals use a single painted image. Follow the continuous paper
 -- island across UV seams instead of cutting a straight line across triangles.
 local function island(mesh)
@@ -31,6 +39,7 @@ local function island(mesh)
   keys[id]=k
   links[k]=links[k] or {}
   if not low or k.Y<low.Y then low=k end
+  breathe()
  end
  for _,f in mesh:GetFaces() do
   local ids=mesh:GetFaceVertices(f)
@@ -38,6 +47,7 @@ local function island(mesh)
    local a,b=keys[ids[i]],keys[ids[i%3+1]]
    links[a][b],links[b][a]=true,true
   end
+  breathe()
  end
  local seen,queue={[low]=true},{low}
  local i=1
@@ -46,6 +56,7 @@ local function island(mesh)
    if not seen[k] then seen[k]=true;table.insert(queue,k) end
   end
   i+=1
+  breathe()
  end
  return function(id) return seen[keys[id]] end
 end
@@ -84,6 +95,7 @@ local function redPaint()
  return redMask
 end
 
+-- The chosen faces, as a mesh of their own. (Taking the others out of a copy needs RemoveUnused: 29 ms that can't be split.)
 local function selectFaces(mesh,key,paint)
  local connected=if key=="pellet" then island(mesh) else nil
  local lo,hi=V(1,1,1)*math.huge,V(1,1,1)*-math.huge
@@ -101,20 +113,22 @@ local function selectFaces(mesh,key,paint)
   if take then
    lo=lo:Min(a):Min(b):Min(c)
    hi=hi:Max(a):Max(b):Max(c)
-   selected[f]=normal
+   table.insert(selected,{f=f,ids=ids,n=normal})
    for _,p in {a,b,c} do normals[p]=(normals[p] or Vector3.zero)+normal end
-  else
-   mesh:RemoveFace(f)
   end
+  breathe()
  end
- if not next(selected) then return nil end
+ if not selected[1] then return nil end
  local center,span=(lo+hi)*.5,hi-lo
- local white=mesh:AddColor(Color3.new(1,1,1),1)
  local length=math.max(span.X,span.Y,span.Z,.001)
- for f,n in selected do
-  local uv={}
-  for i,id in mesh:GetFaceVertices(f) do
-   local p=(mesh:GetPosition(id)-center)/length
+ local print=assert(Asset:CreateEditableMesh({FixedSize=false}),"print memory")
+ local white=print:AddColor(Color3.new(1,1,1),1)
+ local points,ways={},{}
+ for _,face in selected do
+  local n,uv,at,way=face.n,{},{},{}
+  for i,id in face.ids do
+   local own=mesh:GetPosition(id)
+   local p=(own-center)/length
    local u,v=p.Z,p.Y
    if math.abs(n.Y)>.7 then v=p.X
    elseif math.abs(n.Z)>.75 then u=p.X end
@@ -122,28 +136,36 @@ local function selectFaces(mesh,key,paint)
     u=math.asin(math.sin(math.atan2(p.X,p.Z)))*.24
     v=p.Y*.95
    end
-   uv[i]=mesh:AddUV(Vector2.new(.5+.77*u,.5-.77*v))
+   uv[i]=print:AddUV(Vector2.new(.5+.77*u,.5-.77*v))
+   if not points[id] then
+    -- Lift along the surface, including inside folds. Scaling the whole print
+    -- outward buries recessed faces under the original colour.
+    local out=normals[own]
+    points[id]=print:AddVertex(own-center+(if out.Magnitude>.001 then out.Unit*length*.0018 else Vector3.zero))
+   end
+   at[i]=points[id]
   end
-  mesh:SetFaceUVs(f,uv)
-  mesh:SetFaceColors(f,{white,white,white})
+  for i,id in mesh:GetFaceNormals(face.f) do
+   ways[id]=ways[id] or print:AddNormal(mesh:GetNormal(id))
+   way[i]=ways[id]
+  end
+  local f=print:AddTriangle(at[1],at[2],at[3])
+  print:SetFaceUVs(f,uv)
+  print:SetFaceColors(f,{white,white,white})
+  print:SetFaceNormals(f,way)
+  breathe()
  end
- mesh:RemoveUnused()
- -- Lift along the surface, including inside folds. Scaling the whole print
- -- outward buries recessed faces under the original colour.
- for _,id in mesh:GetVertices() do
-  local p=mesh:GetPosition(id)
-  local n=normals[p]
-  local lift=if n and n.Magnitude>.001 then n.Unit*length*.0018 else Vector3.zero
-  mesh:SetPosition(id,p-center+lift)
- end
- return center
+ return center,print
 end
 
 local function make(part,key)
  local mesh=assert(Asset:CreateEditableMeshAsync(part.MeshContent,{FixedSize=false}),"print memory")
  local ok,result=pcall(function()
-  local center=selectFaces(mesh,key,key=="staple" and redPaint() or nil)
-  if not center then mesh:Destroy();return {plain=true} end
+  since=os.clock()
+  local center,print=selectFaces(mesh,key,key=="staple" and redPaint() or nil)
+  mesh:Destroy()
+  if not center then return {plain=true} end
+  mesh=print
   -- Drop the editable topology buffers before caching. The print never bends.
   local fixed=assert(Asset:CreateEditableMeshAsync(Content.fromObject(mesh),{FixedSize=true}),"compact print memory")
   mesh:Destroy()
