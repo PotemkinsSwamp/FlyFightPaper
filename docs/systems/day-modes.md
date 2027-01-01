@@ -9,8 +9,13 @@ Built for January 7, nothing published; only in the FFP Test Studio window. All 
 the real models and pictures. Played in Studio with bots: all six modes, the vote, the page to choose a mode and "What's new", most of it in phone view; low mode runs in all six
 (123 to 216 frames a second on Alan's PC). Gold Rush with normal bots: plane 15 after about 12 minutes, as planned.
 **Open:** the blimp's top three names on its side and its own sounds; the 49 Robux product; two real people in one match; low mode on a real phone.
-Low mode's thin line round cut-out wall pictures (found 2027-01-01, **fixed but waiting for one upload**): the shared picture of everything on the walls had empty gaps, which
-drew as a dark edge. The mended picture is `.planning/light-posters/wall-pictures-sheet.png`, seen clean in Play; once uploaded, its id replaces the `posters` picture in `config/light-town.json`.
+Low mode's thin line round cut-out wall pictures: **gone (2027-01-01)**. The shared picture of everything on the walls had empty gaps, which drew as a dark
+edge; the mended one is uploaded (86766919498490, the `posters` picture in `config/light-town.json`) and seen clean in Play.
+
+**Played by a test pilot, all six (2027-01-01):** one plane flown from its desk with the real steering and trigger, against normal bots, doing each mode's job: Paper Grab 39-24
+(strings of 4 balls), Homework 7 hand-ins for the team, Ink Spill both rounds on both sides, Gold Rush steps up and back and the ram that wins, Last Plane, the blimp from entry
+to burst. Gold Rush's bell and Last Plane's lights were shortened. Two faults found and fixed: a golden head-on with a bot counted for nobody (`GoldRushRules.noses`), and carrying
+the homework piled up "+1 +2 +2" over the picture (now ten at a time, `Runtime:scorePopup`). Not tested: two real people, a real phone.
 Flown into the blimp (2027-01-01): it folds you, its guns hit you, its propellers' wind pushes you. The long frame as you sit down is the server seating eleven pilots at once, in every mode
 (in Studio it shares your PC), not Homework's.
 

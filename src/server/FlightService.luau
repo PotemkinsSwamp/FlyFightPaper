@@ -32,6 +32,7 @@ local HitShapes=require(script.Parent.HitShapes)
 local SkinFit=require(Root.Shared.SkinFit)
 local DuctRules=require(Root.Shared.DuctRules)
 local MonorailRules=require(Root.Shared.MonorailRules)
+local GoldRushRules=require(Root.Shared.GoldRushRules)
 local Course=require(Root.Shared.TrainingCourse)
 local SmallTown=require(script.Parent.SmallTown)
 -- What a plane hit, for the match record: the whole toy or fitting ("tube-tower"), not the piece of it ("Body-Walls").
@@ -819,8 +820,9 @@ function Service:ram(a,b,now)
   return
  end
  if self.day and self.day.mode=="GOLD" then -- (whose nose hit: DayModes:down)
-  local function nose(p,q) local to=q.body.Position-p.body.Position;return to.Magnitude>0 and p.body.CFrame.LookVector:Dot(to.Unit)>.6 end
-  a.rammedBy,b.rammedBy={id=b.id,nose=nose(b,a)},{id=a.id,nose=nose(a,b)}
+  local mine,theirs=GoldRushRules.noses(a.body.CFrame.LookVector,b.body.CFrame.LookVector,b.body.Position-a.body.Position,
+   (b.previousVelocity or Vector3.zero)-(a.previousVelocity or Vector3.zero))
+  a.rammedBy,b.rammedBy={id=b.id,nose=theirs},{id=a.id,nose=mine}
  end
  local ha,hb=a.model:GetAttribute("Health"),b.model:GetAttribute("Health")
  local extra=Gameplay.combat.ram_extra_health

@@ -142,6 +142,20 @@ function Spec.run()
 		assert(shot.leader == "b" and shot.score == 15 and #shot.gold == 1 and shot.gold[1] == "b" and shot.bell_seconds == BELL - 100)
 		assert(g:snapshot(BELL + 5).bell_seconds == 0)
 	end)
+	test("gold rush: a ram told late, after the two have crossed, still knows whose nose hit", function()
+		local x, z = Vector3.xAxis, Vector3.zAxis
+		-- looks, the way to the second plane, the second's speed seen from the first; who hit
+		for i, row in {
+			{ x, -x, x * 20, x * -200, true, true }, -- head-on, as they touch
+			{ x, -x, x * -15, x * -200, true, true }, -- the same, 15 studs past each other
+			{ x, x, x * 20, x * -50, true, false }, -- from behind
+			{ x, x, x * -8, x * -50, true, false }, -- from behind, already flown through
+			{ x, z, x * 15, (z - x) * 100, true, false }, -- into the other's side
+		} do
+			local mine, theirs = Rules.noses(row[1], row[2], row[3], row[4])
+			assert(mine == row[5] and theirs == row[6], "row " .. i)
+		end
+	end)
 	return output
 end
 return Spec

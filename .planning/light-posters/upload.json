@@ -1,0 +1,24 @@
+{
+  "path": "operations/5af195df-5584-47af-8123-6a46e3cfb51e",
+  "operationId": "5af195df-5584-47af-8123-6a46e3cfb51e",
+  "done": true,
+  "response": {
+    "path": "assets/86766919498490",
+    "revisionId": "1",
+    "revisionCreateTime": "2027-01-01T20:48:34.995Z",
+    "assetId": "86766919498490",
+    "displayName": "Light room wall pictures",
+    "description": "Retained FlyFightPaper classroom art, resized to a shared 1024-pixel atlas.",
+    "assetType": "Image",
+    "creationContext": {
+      "creator": {
+        "userId": "52064999"
+      }
+    },
+    "moderationResult": {
+      "moderationState": "Reviewing"
+    },
+    "state": "Active",
+    "isPublished": true
+  }
+}

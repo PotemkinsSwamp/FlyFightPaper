@@ -1136,7 +1136,14 @@ function Runtime:reward(userId,source,input,at,accepted,beforeSend)
 end
 function Runtime:scorePopup(row)
  local player=Players:GetPlayerByUserId(row.userId)
- if player then Root.CombatEvents:FireClient(player,{{kind="score",reason=row.kind,points=row.points,combo=row.combo}}) end
+ -- A day's mode can pay a point or two every tenth of a second (carrying the homework): shown ten at a time, or they pile up over the picture.
+ local points=row.points
+ if row.kind=="day_mode" and points<10 then
+  self.smallPoints=self.smallPoints or {}
+  points+=self.smallPoints[row.userId] or 0;self.smallPoints[row.userId]=points%10;points-=points%10
+  if points==0 then return end
+ end
+ if player then Root.CombatEvents:FireClient(player,{{kind="score",reason=row.kind,points=points,combo=row.combo}}) end
  -- A combo chain paid (telemetry): its length, so the beta shows how many players chain and how far.
  if player and row.kind=="combo" then pcall(Telemetry.event,player,"Combo",row.combo,"Mode - "..tostring(self.engine.round and self.engine.round.mode),"Chain x"..tostring(row.combo)) end
 end

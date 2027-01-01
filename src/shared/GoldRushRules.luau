@@ -32,6 +32,16 @@ Rules.PLANES = table.freeze({
 })
 local GOLD = #Rules.PLANES
 
+-- A ram's two noses, which of them hit: `looks` are the planes' noses, `to` the way from the first plane to the second, `closing` the second's
+-- speed seen from the first. A ram is often told a moment late, after the two have crossed (they fly on through each other): then `to` is put
+-- back to just before they met, or in a head-on each would count as hit from behind.
+function Rules.noses(look, otherLook, to, closing)
+	local past = to:Dot(closing)
+	if past > 0 then to -= closing * (past / closing:Dot(closing)) + closing.Unit * 20 end
+	if to.Magnitude < .01 then return false, false end
+	return look:Dot(to.Unit) > .6, otherLook:Dot(-to.Unit) > .6
+end
+
 function Rules.new(options)
 	local self = setmetatable({ bellAt = options.now + Rules.NUMBERS.bell_seconds, step = {}, reached = {}, rammed = {}, rams = {}, events = {}, count = 0 }, Rules)
 	for _, id in options.ids or {} do self:_set(id, 1) end

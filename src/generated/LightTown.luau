@@ -537,7 +537,7 @@ return JSONTypes.map({
             }),
             ["mesh"] = 108396417097553,
             ["name"] = "posters",
-            ["picture"] = 113306124819795,
+            ["picture"] = 86766919498490,
             ["size"] = JSONTypes.array({
                 [1] = 2044.01,
                 [2] = 652.01,
@@ -553,7 +553,7 @@ return JSONTypes.map({
             }),
             ["mesh"] = 98805418091506,
             ["name"] = "posters",
-            ["picture"] = 113306124819795,
+            ["picture"] = 86766919498490,
             ["size"] = JSONTypes.array({
                 [1] = 2044.01,
                 [2] = 652.01,
@@ -569,7 +569,7 @@ return JSONTypes.map({
             }),
             ["mesh"] = 114393241815138,
             ["name"] = "posters",
-            ["picture"] = 113306124819795,
+            ["picture"] = 86766919498490,
             ["size"] = JSONTypes.array({
                 [1] = 2044.01,
                 [2] = 652.01,
@@ -585,7 +585,7 @@ return JSONTypes.map({
             }),
             ["mesh"] = 95864674021606,
             ["name"] = "posters",
-            ["picture"] = 113306124819795,
+            ["picture"] = 86766919498490,
             ["size"] = JSONTypes.array({
                 [1] = 2044.01,
                 [2] = 652.01,
@@ -601,7 +601,7 @@ return JSONTypes.map({
             }),
             ["mesh"] = 114945404445599,
             ["name"] = "posters",
-            ["picture"] = 113306124819795,
+            ["picture"] = 86766919498490,
             ["size"] = JSONTypes.array({
                 [1] = 2044.01,
                 [2] = 652.01,
