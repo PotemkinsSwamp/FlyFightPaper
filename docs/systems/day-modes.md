@@ -30,16 +30,11 @@ The server steps the mode ten times a second (`RoundRuntime:step`), before the m
 `BotService:dayGoal` where a bot should go. The screens get `DayView`, only when something changed, with server times instead of countdowns, and marks on the planes'
 models (`Inky`, `Strung`, `Homework`, `Gold`, `Outlined`).
 
-**The things in the air are models, and the pictures are those models** ([Alan, 2026-12-31](../decisions/2026-12-31-pictures-from-the-real-models.md)): the paper ball, the
-homework in six slices and three ink splashes come from `assets/models/day-modes/` (`export.py` makes the upload file) and hang in the place as `FlyFightPaper.DayParts`; while
-that folder is missing, plain shapes stand in. The start cards and icons are rendered from them (`.planning/beta-05/build/real_cards.py`, `pack.py`).
-
-**The blimp.** There is no blimp in the server's world: `BlimpBody` works out from the clock where it is, and the server and every screen use the same sums, as with the
-monorail. The server tests shots and planes against an egg with boxes on it (`BlimpFlight`); a plane that flies in crashes as into a building. Its six guns fire
-the planes' own shots and are told to the screens like a plane's; a roof between it and you is cover. The propellers and the leaking balloon push players' planes gently,
-not bots'. Bots fly at a part, turn away about 200 studs before it and come back, unless a rival is close. How tough the plates are comes from the guns and levels of
-who is in the room (`BlimpFlight.skill`); after that it goes by the damage really done. `BlimpWorld` draws it from `ReplicatedStorage.FlyFightPaper.BlimpParts`, or
-from plain parts while that folder is missing; in light mode from the simple `light_` meshes, without wind and without falling pieces.
+**The things in the air are models, and the pictures are those models** ([Alan, 2026-12-31](../decisions/2026-12-31-pictures-from-the-real-models.md)), uploaded 2027-01-01: the paper ball, the
+homework in six slices, three ink splashes and the blimp come from `assets/models/day-modes/` and `assets/models/blimp/` and hang in the place as `FlyFightPaper.DayParts` and
+`FlyFightPaper.BlimpParts`, put there by `assets/models/day-modes/place.luau` (run in Edit). While a folder is missing, plain shapes stand in. Slow phones draw the blimp's normal parts
+(2,800 triangles), and the empty skin at its end is the balloon pressed flat: the upload left the blimp's ten hidden parts out. The start cards and icons are rendered from the models
+(`.planning/beta-05/build/real_cards.py`, `pack.py`; places in `UIAssets.day`).
 
 ## Code
 | File | What it does |

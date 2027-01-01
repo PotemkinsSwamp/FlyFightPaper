@@ -1,0 +1,24 @@
+{
+  "path": "operations/044dc6ca-c72a-4d84-8896-ea224528a803",
+  "operationId": "044dc6ca-c72a-4d84-8896-ea224528a803",
+  "done": true,
+  "response": {
+    "path": "assets/103960273649153",
+    "revisionId": "1",
+    "revisionCreateTime": "2027-01-01T07:49:51.777Z",
+    "assetId": "103960273649153",
+    "displayName": "FFP day homework",
+    "description": "Retained FlyFightPaper classroom art, resized to a shared 1024-pixel atlas.",
+    "assetType": "Image",
+    "creationContext": {
+      "creator": {
+        "userId": "52064999"
+      }
+    },
+    "moderationResult": {
+      "moderationState": "Reviewing"
+    },
+    "state": "Active",
+    "isPublished": true
+  }
+}

@@ -302,9 +302,43 @@ return {
 				open = { "rbxassetid://113078538295922", "rbxassetid://102126065118960" } }, -- (the wide chest: two halves)
 			tiles = { "rbxassetid://92528135351294", "rbxassetid://139731555516873", "rbxassetid://110617567829085", "rbxassetid://134761342712218" } },
 	},
-	-- The 0.5 modes' small pictures (docs/plan/BETA-05-SCREENS.md), put down by name (client/DayArt): { sheet, x, y, w, h }. Not uploaded yet:
-	-- names: ballRed ballBlue inkPlane inkDrop dotFull dotEmpty flagRed flagBlue aPlus shield crown planeWhite bulb blimp desk robot chalkboard voteBox;
-	-- the cards at a mode's start: cardGrab cardInk cardHomework cardGold cardLast cardBlimp cardDuel; clothesline clothespin modeFfa modeTeam modeAirspace
-	-- modeFan stripPaper backPaper dayCard.
-	day = {},
+	-- The 0.5 modes' small pictures (docs/plan/BETA-05-SCREENS.md), put down by name (client/DayArt): { sheet, x, y, w, h }. Made by
+	-- .planning/beta-05/build/pack.py; the upload records are in assets/models/day-modes/upload. Still without a picture: cardDuel stripPaper backPaper dayCard.
+	day = {
+		-- small-1.png
+		ballRed = { "rbxassetid://73564083097863", 57, 8, 227, 240 },
+		inkPlane = { "rbxassetid://73564083097863", 371, 8, 281, 240 },
+		aPlus = { "rbxassetid://73564083097863", 690, 20, 325, 216 },
+		crown = { "rbxassetid://73564083097863", 21, 264, 299, 240 },
+		bulb = { "rbxassetid://73564083097863", 401, 264, 220, 240 },
+		voteBox = { "rbxassetid://73564083097863", 737, 264, 231, 240 },
+		chalkboard = { "rbxassetid://73564083097863", 24, 520, 293, 240 },
+		modeFfa = { "rbxassetid://73564083097863", 349, 539, 325, 202 },
+		modeTeam = { "rbxassetid://73564083097863", 690, 545, 325, 189 },
+		modeAirspace = { "rbxassetid://73564083097863", 47, 776, 246, 240 },
+		modeFan = { "rbxassetid://73564083097863", 349, 784, 325, 223 },
+		-- small-2.png
+		ballBlue = { "rbxassetid://118544675068230", 14, 8, 227, 240 },
+		inkDrop = { "rbxassetid://118544675068230", 288, 8, 191, 240 },
+		dotFull = { "rbxassetid://118544675068230", 521, 8, 237, 240 },
+		dotEmpty = { "rbxassetid://118544675068230", 777, 8, 237, 240 },
+		flagRed = { "rbxassetid://118544675068230", 8, 265, 240, 237 },
+		flagBlue = { "rbxassetid://118544675068230", 264, 274, 240, 219 },
+		shield = { "rbxassetid://118544675068230", 531, 264, 217, 240 },
+		planeWhite = { "rbxassetid://118544675068230", 776, 281, 240, 205 },
+		desk = { "rbxassetid://118544675068230", 21, 520, 214, 240 },
+		robot = { "rbxassetid://118544675068230", 264, 530, 240, 220 },
+		clothespin = { "rbxassetid://118544675068230", 583, 520, 114, 240 },
+		blimp = { "rbxassetid://118544675068230", 776, 589, 240, 102 },
+		clothesline = { "rbxassetid://118544675068230", 8, 836, 1008, 87 },
+		-- cards-1.png
+		cardGrab = { "rbxassetid://129219011754930", 6, 4, 1011, 504 },
+		cardInk = { "rbxassetid://129219011754930", 4, 524, 1016, 488 },
+		-- cards-2.png
+		cardHomework = { "rbxassetid://130756549789080", 4, 10, 1016, 492 },
+		cardGold = { "rbxassetid://130756549789080", 4, 520, 1016, 495 },
+		-- cards-3.png
+		cardLast = { "rbxassetid://82351451883175", 4, 8, 1016, 495 },
+		cardBlimp = { "rbxassetid://82351451883175", 4, 521, 1016, 493 },
+	},
 }

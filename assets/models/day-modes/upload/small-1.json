@@ -1,0 +1,24 @@
+{
+  "path": "operations/9e6bafe5-6bf9-4e09-bfea-851df14c4092",
+  "operationId": "9e6bafe5-6bf9-4e09-bfea-851df14c4092",
+  "done": true,
+  "response": {
+    "path": "assets/73564083097863",
+    "revisionId": "1",
+    "revisionCreateTime": "2027-01-01T07:49:33.866Z",
+    "assetId": "73564083097863",
+    "displayName": "FFP day small-1",
+    "description": "Retained FlyFightPaper classroom art, resized to a shared 1024-pixel atlas.",
+    "assetType": "Image",
+    "creationContext": {
+      "creator": {
+        "userId": "52064999"
+      }
+    },
+    "moderationResult": {
+      "moderationState": "Reviewing"
+    },
+    "state": "Active",
+    "isPublished": true
+  }
+}

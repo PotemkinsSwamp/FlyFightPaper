@@ -69,7 +69,7 @@ end
 -- A copy of one of the model's parts and its place in the blimp's space.
 local function piece(name, parent)
 	local models = Root:FindFirstChild("BlimpParts")
-	local model = models and models:FindFirstChild(name)
+	local model = models and (models:FindFirstChild(name) or models:FindFirstChild((string.gsub(name, "^light_", "")))) -- (no lighter copy: the part itself)
 	if model then
 		local part = model:Clone()
 		return dress(part, parent), model.CFrame

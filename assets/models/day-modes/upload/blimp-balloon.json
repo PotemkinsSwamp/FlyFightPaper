@@ -1,0 +1,24 @@
+{
+  "path": "operations/01c079eb-a5f7-4d34-b779-15209f1fbf87",
+  "operationId": "01c079eb-a5f7-4d34-b779-15209f1fbf87",
+  "done": true,
+  "response": {
+    "path": "assets/117629728658398",
+    "revisionId": "1",
+    "revisionCreateTime": "2027-01-01T07:50:00.936Z",
+    "assetId": "117629728658398",
+    "displayName": "FFP day blimp-balloon",
+    "description": "Retained FlyFightPaper classroom art, resized to a shared 1024-pixel atlas.",
+    "assetType": "Image",
+    "creationContext": {
+      "creator": {
+        "userId": "52064999"
+      }
+    },
+    "moderationResult": {
+      "moderationState": "Reviewing"
+    },
+    "state": "Active",
+    "isPublished": true
+  }
+}

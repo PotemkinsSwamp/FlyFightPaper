@@ -1,0 +1,24 @@
+{
+  "path": "operations/7e798d01-a19d-4304-8f15-915a8de554d8",
+  "operationId": "7e798d01-a19d-4304-8f15-915a8de554d8",
+  "done": true,
+  "response": {
+    "path": "assets/130756549789080",
+    "revisionId": "1",
+    "revisionCreateTime": "2027-01-01T07:49:44.250Z",
+    "assetId": "130756549789080",
+    "displayName": "FFP day cards-2",
+    "description": "Retained FlyFightPaper classroom art, resized to a shared 1024-pixel atlas.",
+    "assetType": "Image",
+    "creationContext": {
+      "creator": {
+        "userId": "52064999"
+      }
+    },
+    "moderationResult": {
+      "moderationState": "Reviewing"
+    },
+    "state": "Active",
+    "isPublished": true
+  }
+}

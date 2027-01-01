@@ -1,0 +1,24 @@
+{
+  "path": "operations/19353283-0c4e-4d80-a73a-15d5f69bfc3a",
+  "operationId": "19353283-0c4e-4d80-a73a-15d5f69bfc3a",
+  "done": true,
+  "response": {
+    "path": "assets/109101893890547",
+    "revisionId": "1",
+    "revisionCreateTime": "2027-01-01T07:49:55.526Z",
+    "assetId": "109101893890547",
+    "displayName": "FFP day splats",
+    "description": "Retained FlyFightPaper classroom art, resized to a shared 1024-pixel atlas.",
+    "assetType": "Image",
+    "creationContext": {
+      "creator": {
+        "userId": "52064999"
+      }
+    },
+    "moderationResult": {
+      "moderationState": "Reviewing"
+    },
+    "state": "Active",
+    "isPublished": true
+  }
+}
