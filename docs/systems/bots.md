@@ -7,6 +7,8 @@ Computer pilots fill empty seats so a match always has up to 12 planes. They fly
 **Bots decide by their health whether to ram (built 2026-12-25 on Alan's yes, live since version 2509 (2026-12-25); [decision](../decisions/2026-12-25-bots-ram-by-their-health.md)).** Before, only 1 rookie in 5 minded a
 player's plane coming at it, whatever its health. Now, once it sees you and has had its `reaction_seconds` (`BotService:dodges`,
 `Tactics.breakOff`; numbers `ram_even_share`, `break_off_seconds`, `personalities.*.nerve`):
+- **What it knows of your health is what anybody sees** (Alan 2027-01-01; `BotTactics.looks`): whole above half, in scraps below, smoking under a quarter. Never the number. The same for
+  ramming and for picking on hurt planes.
 - **It has less health** (over 15% less): it always turns away, and earlier (1.3 s before you would touch). It is the one that would fold.
 - **About even:** its character decides. Bold holds its line half the time, careful 1 in 20, the others 1 in 5: an even ram folds both.
 - **It has more:** it mostly holds its line (bold 3 in 4, careful about half).

@@ -1,5 +1,5 @@
 -- The windows from the main menu into a duel (docs/systems/duels.md; pictures .planning/beta-05/10 to 12 and 16): one or two a side, a friend
--- beside you, looking for somebody, who was found, the bot that matches you; and the note when a friend asks you along.
+-- beside you, looking for somebody, who was found; and the note when a friend asks you along.
 -- The server decides (server/DuelLobby); this shows what it says. Everything is the game's own paper, tinted.
 local Players = game:GetService("Players")
 local Input = game:GetService("UserInputService")
@@ -11,7 +11,7 @@ local Screens = require(script.Parent.DuelScreens)
 local ScreenFit = require(script.Parent.ScreenFit)
 local Loading = require(script.Parent.Loading)
 local dress = require(script.Parent.TornPaper).dress
-local Config = require(Root.Generated.Gameplay).duel
+local WINS = require(Root.Generated.Gameplay).duel.wins
 local DuelMenu = {}
 local player = Players.LocalPlayer
 local V = Vector2.new
@@ -22,7 +22,6 @@ local RESTFUL = 0.45 -- the dim over the menu
 
 local gui, stage, fit, clock, notice
 local page, size, party, asking, asks -- which window; planes a side; the server's party and question
-local quietUntil = 0 -- "Keep waiting": the three buttons come again then
 local closed -- the menu's redraw
 local draw
 
@@ -149,6 +148,7 @@ function PAGES.choose()
 end
 
 -- The two cards facing each other, for the windows after the first one.
+-- Returns the second card.
 local function sides(y, high, mine, foes, emptyMine, emptyFoes, ranks)
 	local wide = size == 1 and 500 or 650
 	local left, right = W / 2 - wide - 30, W / 2 + 30
@@ -156,6 +156,7 @@ local function sides(y, high, mine, foes, emptyMine, emptyFoes, ranks)
 	pin(one, 38, 34, true);pin(two, wide - 38, 34, false)
 	people(one, mine, size, emptyMine, ranks);people(two, foes, size, emptyFoes, ranks)
 	versus(W / 2, y + high / 2 - (size == 1 and 40 or 0))
+	return two
 end
 local function me() return { id = player.UserId, name = player.DisplayName, level = player:GetAttribute("Level") or 1, prestige = player:GetAttribute("Prestige") or 0, rank = player:GetAttribute("Rank") or 1 } end
 -- You and the friend who came, you first.
@@ -179,30 +180,14 @@ function PAGES.look()
 	PaperUI.image(time, "Alarm", Assets.targets["alarm-clock"], 40, 8, 80, 80).ZIndex = 3
 	clock = words(time, "", 130, 0, 200, 96, 66)
 	local both = mine()
-	sides(268, 490, size == 1 and { both[1] } or both, {}, "nobody", "nobody")
-	if workspace:GetServerTimeNow() < math.max(party.since + Config.search_seconds, quietUntil) then
-		button(stage, "Leave", "red", "Leave", W / 2 - 230, 800, 460, 150, DuelMenu.close, 90)
-	else
-		button(stage, "Bots", "blue", size == 1 and "Play a bot" or "Play bots", 20, 800, 450, 150, function() page = "bot";draw() end, 84, -1)
-		button(stage, "Wait", "yellow", "Keep waiting", 490, 800, 540, 150, function() quietUntil = workspace:GetServerTimeNow() + Config.search_seconds;draw() end, 92)
-		button(stage, "Leave", "red", "Leave", 1050, 800, 410, 150, DuelMenu.close, 84, 1)
-	end
-end
-
-function PAGES.bot()
-	local x, wide = 240, 1000
-	paper(stage, "Edge", "blueBoard", 0, x - 34, 40, wide + 68, 890, -0.6)
-	local sheet = paper(stage, "Sheet", "board", 1, x, 72, wide, 826)
-	slip(sheet, "Title", "red", 0, 40, 44, wide - 80, 170, size == 1 and "A bot that matches you" or "Bots that match you", 92)
-	Screens.face(sheet, 170, 246, 230, nil, -2);Screens.face(sheet, 600, 246, 230, player.UserId, 2)
-	for i = 0, 2 do bar(sheet, 446 + i * 54, 361, 36, 14).BackgroundColor3 = Color3.fromRGB(40, 90, 200) end
-	words(sheet, size == 1 and "It plays at your level." or "They play at your level.", 60, 494, wide - 120, 110, 84)
-	button(sheet, "Fight", "green", "Fight!", 60, 620, 520, 172, function() Loading.town(function() send("bots") end) end, 116)
-	button(sheet, "Back", "yellow", "Back", 620, 636, 320, 140, function() page = "look";draw() end, 76, 1)
+	local foes = sides(268, 490, size == 1 and { both[1] } or both, {}, "nobody", "nobody")
+	-- On the empty rivals' card from the first second (Alan 2027-01-01); once somebody is found this whole window gives way to theirs.
+	button(foes, "Bots", "green", size == 1 and "Play a bot" or "Play bots", foes.Size.X.Offset / 2 - 205, size == 1 and 372 or 346, 410, 106, function() Loading.town(function() send("bots") end) end, 70)
+	button(stage, "Leave", "red", "Leave", W / 2 - 230, 800, 460, 150, DuelMenu.close, 90)
 end
 
 function PAGES.found()
-	title(("First to %d"):format(Config.wins), 700)
+	title(("First to %d"):format(WINS), 700)
 	sides(size == 1 and 170 or 210, size == 1 and 580 or 490, party.people, party.foes, "bot", "bot", true)
 	if party.said then
 		slip(stage, "Waiting", "row", 1, W / 2 - 420, 800, 840, 140, "Waiting for their yes", 84)
@@ -274,7 +259,7 @@ end
 
 function DuelMenu.showing() return gui ~= nil end
 function DuelMenu.open()
-	party, asks, asking, quietUntil = nil, nil, false, 0
+	party, asks, asking = nil, nil, false
 	page = "choose"
 	draw()
 end
@@ -333,19 +318,15 @@ function DuelMenu.start(done)
 			if page and page ~= "choose" and page ~= "set" then shut() end
 			return
 		end
-		local before = party
 		party, size, asks, asking = view, view.size, view.asked, view.asked ~= nil and view.asked.state == "asked"
 		local now = FROM[view.phase]
 		if now == "set" and page == "friends" and #view.people == 1 then now = "friends" end
-		if now == "look" and page == "bot" and before and before.phase == "LOOK" then return end -- (reading about the bot; the looking goes on)
-		if now == "look" and page ~= "look" then quietUntil = 0 end
 		page = now
 		draw()
 	end)
 	Root:WaitForChild("DuelView").OnClientEvent:Connect(function(view) if view then shut() end end)
 	workspace.CurrentCamera:GetPropertyChangedSignal("ViewportSize"):Connect(function() if gui then task.defer(function() if gui then draw() end end) end end)
 	task.spawn(function()
-		local offered
 		while true do
 			task.wait(0.2)
 			if not (gui and party) then continue end
@@ -353,8 +334,6 @@ function DuelMenu.start(done)
 			if page == "look" and clock then
 				local seconds = math.max(0, math.floor(now - party.since))
 				clock.Text = ("%d:%02d"):format(seconds // 60, seconds % 60)
-				local due = now >= math.max(party.since + Config.search_seconds, quietUntil)
-				if due ~= offered then offered = due;draw() end
 			elseif page == "found" and clock then clock.Text = tostring(math.max(0, math.ceil(party.untilAt - now))) end
 		end
 	end)

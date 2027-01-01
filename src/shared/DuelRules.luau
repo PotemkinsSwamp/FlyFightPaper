@@ -151,6 +151,8 @@ function Rules.skill(profiles, level)
 	local low = math.min(math.floor(level), #TIERS - 1)
 	local a, b, mixed = profiles[TIERS[low]], profiles[TIERS[low + 1]], {}
 	for key, value in a do mixed[key] = between(value, b[key], level - low) end
+	-- A match's veterans have slower hands than its regulars (they were too much for a whole room). Alone against you a better bot is never slower.
+	if level > 2 then mixed.hand_delay_seconds = between(profiles.regular.hand_delay_seconds, profiles.ace.hand_delay_seconds, (level - 2) / 2) end
 	return mixed, TIERS[math.floor(level + .5)]
 end
 
@@ -167,12 +169,12 @@ function Rules.botLevel(levels, side, i)
 	return other[i] or other[1] or 2
 end
 
--- The bot follows the player while they fly (Alan: "if not, I can see it being easy for them"), aiming to be a little behind. `lead`: how far
+-- The bot follows the player while they fly (Alan: "if not, I can see it being easy for them"), staying about even; far up, only a little down, so a bot in a rare skin stays a good one (2027-01-01: it slid down by itself). `lead`: how far
 -- the player is ahead, -1 to 1 (rounds and health together); `quiet`: seconds since the player last hit it. Called every adapt_seconds.
 function Rules.adapt(level, start, lead, quiet)
 	local change = (lead - Config.adapt_lead) * Config.adapt_step
 	if quiet > Config.adapt_quiet_seconds then change -= Config.adapt_quiet_step end
-	return math.clamp(level + math.clamp(change, -Config.adapt_step, Config.adapt_step), math.max(1, start - Config.adapt_reach), math.min(#TIERS, start + Config.adapt_reach))
+	return math.clamp(level + math.clamp(change, -Config.adapt_step, Config.adapt_step), math.max(1, start - Config.adapt_down), math.min(#TIERS, start + Config.adapt_reach))
 end
 function Rules:lead(side, mine, theirs)
 	return math.clamp((self.wins[side] - self.wins[3 - side]) / Config.wins * .5 + (mine - theirs) * .5, -1, 1)

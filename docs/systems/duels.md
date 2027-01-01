@@ -5,12 +5,12 @@ One against one, or two against two, on a small map of their own beside the runn
 [REAL-OPPONENTS-PLAN](../plan/REAL-OPPONENTS-PLAN.md), the screens are [BETA-05-SCREENS](../plan/BETA-05-SCREENS.md).
 
 ## Where it stands
-2026-12-31: **built, in FFP Test's Studio window only; not published anywhere.** The rounds, the four maps, the bot, the Paper, rematch,
+2027-01-01: **in FFP Test since version 389; not in the public game.** Alan's [first duels](../playtests/2027-01-01-alans-first-duels.md) and what was changed after them (not in FFP Test yet). The rounds, the four maps, the bot, the Paper, rematch,
 leaving and going back work, and so do the screens inside a duel (score and clock between rounds, the pencil strip while flying, how a round
 went, the end card), looked at on a PC's and an iPhone 13's screen. Start one: Dev menu, Match, "Duel a bot (test)". No new uploads: the
 papers are ones the game has, tinted; a bot's face is drawn by the game. The way in from the menu works too: Duel under Play, 1 v 1 or 2 v 2, asking a friend in your room, looking for somebody in
-the same server, the three buttons after 35 seconds, the bot's card, and who was found. The Duel button in a match took Challenge's place, on the scoreboard and the fold cam. Two against two has its own
-screens: four small planes on the strip (grey once down), your partner in blue through the walls, watching them once you are down (a googly eye and their health), and
+the same server, "Play bots" on the empty rivals' card from the first second, and who was found. The Duel button in a match took Challenge's place, on the scoreboard and the fold cam. Two against two has its own
+screens: four small planes on the strip (grey once down), your partner in blue through the walls with a green arrow to them, a scoreboard of their own (Tab, or a tap on the strip), watching them once you are down (a googly eye and their health), and
 Rematch, New rivals, Back at the end. **Not built yet:** the rank bar on the end card.
 The bot starts from your last ten matches, changes its plane after a round it lost (seen in Play 2027-01-01), and stays higher against somebody
 who crashes a lot (not yet tried in Play).
@@ -30,11 +30,13 @@ Measured with bots alone, five minutes on all four maps: 26 planes down, 24 by f
 - At the end each player has 15 seconds to choose: again, or back to the match. One no, or no answer, and everybody goes back.
 - Paper by the minute, more for the winner; the same two people pay each other three times a day at most. Its takedowns count for nothing in the match.
 - **The bot never gets more health, speed or damage.** It flies between two of the four [bot skills](bots.md), starts at its player's level and
-  goes a little up or down every few seconds with who is ahead.
+  goes up (to 1.2 levels) or a little down (0.4) every few seconds with who is ahead.
 - **Its start** is your last ten matches and duels (`PilotForm`; fewer than three: your pilot rating still has a say). A bot with nobody
   beside it, two a side, takes the average of the people it meets. Saved in the profile as `extensions.form`: a match flown to its end and a
   finished duel add one row (seconds flown, damage, takedowns, times down, crashes, shots, hits); under a minute flown is not kept.
   Crashes are every collision, rams too.
+- **Nothing of the running match reaches a duel:** not its news, its end, its winners' scene, its safe walls or its new teams (`RoundRuntime:tellRoom`).
+- No arrow points at the enemy, except the red one at whoever shoots you or locks on.
 - **Its plane:** after a round it lost, a bot that is nobody's partner takes one that does well against yours (`CounterPlane`, parts your level
   has), from the next round.
 - **Against somebody who crashes a lot** (a crash a minute or more) that bot keeps above 140 studs (`HIGH` in `DuelService`).
@@ -70,7 +72,7 @@ Who is best: the most points ([decision](../decisions/2026-12-31-board-rank-and-
 | `src/shared/PilotForm.luau` | How well somebody flew in their last ten matches, as a bot's level. `tests/unit/PilotForm.spec.luau` |
 | `src/shared/CounterPlane.luau` | The plane a duel bot takes after a round it lost. `tests/unit/CounterPlane.spec.luau` |
 | `src/shared/RankPoints.luau` | Rank Points: what a match or duel gives, the rank they make, the season. `tests/unit/RankPoints.spec.luau` |
-| `src/client/DuelMenu.luau` | The windows over the main menu (choose, invite, look, found, the bot) and a friend's question |
+| `src/client/DuelMenu.luau` | The windows over the main menu (choose, invite, look, found) and a friend's question |
 | `src/server/DuelLobby.luau` | Friends together, looking for somebody in this server, the yes of both, the bot |
 | `src/server/RoundRuntime.luau` | The Duel button in a match (`askDuel`, `answerDuel`, `startDuels`); tested in `tests/unit/RoundRuntime.spec.luau` |
 | `src/server/DuelService.luau` | The map, the planes, the bot, the Paper, what the screens are told (`DuelView`) |

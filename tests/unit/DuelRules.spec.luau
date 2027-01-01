@@ -80,7 +80,9 @@ function Spec.run()
 		for _ = 1, 50 do level = Rules.adapt(level, 2, 1, 0) end
 		assert(level == 2 + Config.adapt_reach)
 		for _ = 1, 100 do level = Rules.adapt(level, 2, -1, 60) end
-		assert(level == 1)
+		assert(math.abs(level - (2 - Config.adapt_down)) < 1e-9)
+		local hands = math.huge -- (the better bot is never the slower one)
+		for at = 1, 4, .5 do local now = Rules.skill(P, at).hand_delay_seconds[2];assert(now <= hands);hands = now end
 		assert(Rules.adapt(2, 2, Config.adapt_lead, 0) == 2)
 	end)
 	test("duel: who meets whom: strangers against each other, friends together, a no is remembered", function()

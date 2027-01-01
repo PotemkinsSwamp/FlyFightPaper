@@ -861,7 +861,8 @@ return JSONTypes.map({
     }),
     ["duel"] = JSONTypes.map({
         ["_comment"] = "Duels (docs/systems/duels.md). wins: rounds to win. rest_seconds: at the desk between rounds; a round starts early when everybody is ready. shown_seconds: how the round ended stays in view. round_seconds: after this the side with more health left wins it. bots_alone_seconds: the same, once only bots still fly (two a side). pulse_*: nobody hit for so long, and everybody sees the others for pulse_seconds, again every pulse_every_seconds. paper_*: Paper a minute. paid_a_day: duels a day against the same person that pay. search_seconds: looking for a player before a bot is offered. adapt_*: how the bot follows its player (DuelRules.adapt): every adapt_seconds, at most adapt_step of a skill level (1 rookie to 4 ace), at most adapt_reach from where it began, aiming for a player ahead by adapt_lead (-1 to 1).",
-        ["adapt_lead"] = 0.15,
+        ["adapt_down"] = 0.4,
+        ["adapt_lead"] = 0,
         ["adapt_quiet_seconds"] = 15,
         ["adapt_quiet_step"] = 0.15,
         ["adapt_reach"] = 1.2,
@@ -876,7 +877,6 @@ return JSONTypes.map({
         ["pulse_seconds"] = 1.2,
         ["rest_seconds"] = 15,
         ["round_seconds"] = 180,
-        ["search_seconds"] = 35,
         ["shown_seconds"] = 3,
         ["wins"] = 3,
     }),

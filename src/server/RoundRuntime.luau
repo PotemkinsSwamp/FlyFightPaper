@@ -415,7 +415,7 @@ function Runtime:note(what,...)
  return ok and answer
 end
 function Runtime:combatDamage(attacker,victim,amount,at,weapon,soak,locked)
- if victim.duel then self.duels:hit(attacker,victim);return end
+ if victim.duel then self.duels:hit(attacker,victim,amount);return end
  if self.day then self.day:hit(attacker,victim) end
  if attacker~=victim and victim.identity then self:flightEarn(attacker,"hit",amount) end
  if attacker.identity and victim.identity and self.engine.phase=="ACTIVE" then self:note("hit",attacker,victim,amount,weapon,soak,locked,workspace:GetServerTimeNow()) end
@@ -431,7 +431,7 @@ function Runtime:combatDamage(attacker,victim,amount,at,weapon,soak,locked)
 end
 local NO_DEATH={fresh="fresh",vacancy="vacancy",round_end="round_end"}
 function Runtime:combatDeath(victim,cause,killer,assists,history,damage,total,finisher,far,facts)
- if victim.duel then self.duels:down(victim);return end
+ if victim.duel then self.duels:down(victim,killer);return end
  local identities={}
  local function identity(id)
   for i=#history,1,-1 do if history[i].attacker==id and history[i].identity then return history[i].identity end end
@@ -926,10 +926,13 @@ function Runtime:crowdAct(key,what,value)
  self:tellAll(event)
  return true
 end
--- (whoever is having a lesson beside the match hears nothing of it)
+-- (whoever is having a lesson or a duel beside the match hears nothing of it: its end and its board came up in the middle of a duel, Alan 2027-01-01)
 function Runtime:tellRoom(remote,what)
- if not next(self.maps or {}) then remote:FireAllClients(what);return end
- for _,player in Players:GetPlayers() do if not player:GetAttribute("OwnLesson") and not player:GetAttribute("Duel") then remote:FireClient(player,what) end end
+ local here,all={},true
+ for _,player in Players:GetPlayers() do
+  if player:GetAttribute("OwnLesson") or player:GetAttribute("Duel") then all=false else table.insert(here,player) end
+ end
+ if all then remote:FireAllClients(what) else for _,player in here do remote:FireClient(player,what) end end
 end
 function Runtime:tellAll(event) self:tellRoom(Root.CombatEvents,{event}) end
 function Runtime:stepCrowd()
@@ -1306,7 +1309,7 @@ function Runtime:begin(mode)
  local roundId=self.engine.round.id
  task.delay(WALL_GRACE_SECONDS,function() if self.engine.round and self.engine.round.id==roundId and not self.finished then self.flight:setSafe(false) end end)
  self.flight:hold(false)
- for _,p in pairs(self.flight.pilots) do self.flight:newRound(p);p.team=nil end -- teams are dealt again as each joins
+ for _,p in pairs(self.flight.pilots) do self.flight:newRound(p);if not p.duel then p.team=nil end end -- teams are dealt again as each joins (a duel keeps its own)
  for _,player in ipairs(Players:GetPlayers()) do player:SetAttribute("BountySet",nil);self:rivalAttributes(player,tostring(player.UserId)) end
  for player in pairs(self.joined) do
   if not self.matchmaking:admit(player) then self.joined[player]=nil;player:SetAttribute("InMatch",false) end
@@ -1824,7 +1827,7 @@ local HOME_IN_THE_DARK=5 -- seconds: the camera has left everybody's plane (Winn
 function Runtime:finish()
  if self.finished then return end
  self.flight:setSafe(true);self.combat.enabled=false;self.bots.enabled=false
- for _,shot in pairs(self.combat.shots) do self.combat:finish(shot) end
+ for _,shot in pairs(self.combat.shots) do local by=self.flight.byId[shot.owner];if not (by and by.area) then self.combat:finish(shot) end end -- (a small map's fly on)
  assert(self.engine:sealCombatDrain(self.engine.round.id,self.engine.round.lastSequence))
  self:scoringAttributes()
  for _,p in pairs(self.flight.pilots) do if p.player then self:payFlight(p) end end

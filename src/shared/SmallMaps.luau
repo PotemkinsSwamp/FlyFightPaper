@@ -17,7 +17,7 @@ return {
   move={{"pencil-pillar-tower",-869,-75},{"tissue-box-tower",-870,98}},
   swap={{to={-900,-400},from={300,-400}},{to={-800,-400},from={300,-400}}},
   trees={{-885,-380},{-690,-378}},
-  desks={{-1,-145},{1,-145,60}},
+  desks={{-1,-145},{1,20,60}}, -- (the right one looks down the gap beside the books: at -145 they stood 250 studs ahead, Alan 2027-01-01)
   hang={{"Jupiter",-227,27,0,388},{"Earth",-675,-135,0,370},{"saturn",-631,129,0,408},{"cardboard-tube",-407,-283,90,294},{"cardboard-tube",-825,-231,90,284},
    {"cardboard-tube",-411,-13,90,265},{"StarMobile",-850,250},{"PaperCrane1",-950,-40,40},{"PaperCrane1",-200,250,200},{"PaperCrane1",-600,310,110}},
   course={start={-40,260,300},facing={-1000,260,300},again=3,

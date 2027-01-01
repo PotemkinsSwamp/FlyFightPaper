@@ -25,6 +25,12 @@ local function crumple(mine, other)
 	if health <= theirs and not mine:GetAttribute("Protected") then Deaths.predict(mine) end
 end
 
+-- Between two matches nothing hurts (WallsSafe), but a duel or a lesson in its own small map goes on.
+function Rams.calm()
+	local me = game:GetService("Players").LocalPlayer
+	return Root:GetAttribute("WallsSafe") == true and not me:GetAttribute("Duel") and not me:GetAttribute("OwnLesson")
+end
+
 function Rams.start(getPlane)
 	local planes = workspace:WaitForChild("Planes")
 	local seen = {} -- a bot's plane -> { mine, theirs }: where the two were last frame
@@ -33,7 +39,7 @@ function Rams.start(getPlane)
 	RunService.PreRender:Connect(function(dt)
 		local mode, mine = Root:GetAttribute("ScreenRams"), getPlane()
 		local root = mode and mine and mine.Parent and flying(mine) and mine:FindFirstChild("Root")
-		if not root or mine:GetAttribute("Practice") or mine:GetAttribute("Gentle") or Root:GetAttribute("WallsSafe") then
+		if not root or mine:GetAttribute("Practice") or mine:GetAttribute("Gentle") or Rams.calm() then
 			table.clear(seen)
 			return
 		end

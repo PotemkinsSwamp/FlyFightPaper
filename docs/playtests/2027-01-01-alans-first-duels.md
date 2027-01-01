@@ -1,0 +1,20 @@
+# Alan's first duels (2027-01-01, FFP Test version 389)
+
+He played 1 v 1 and 2 v 2 from the menu, against bots: "the duels is actually very fun."
+
+| What he said | What it was | Now (built 2027-01-01, not in FFP Test yet) |
+|---|---|---|
+| The main match ended and cut into his duel; its scoreboard showed | The match's news went to everybody in the room unless somebody was having a lesson | A duel hears nothing of the match. Seen in Play: the match ended in the middle of a duel, no scene, no board, the plane flew on |
+| (found while looking) | A new match wiped everybody's team, so a 2 v 2 partner stopped being one; walls did not hurt on your screen and rams did not count while the match had its break; its end removed shots in the air | A duel keeps its teams, shots, rams and walls. Read in the code; a new match in the middle of a duel needs a second person to try |
+| A scoreboard of its own | | Tab, or a tap on the strip: rounds, folds, crashes, damage of the two or four. Its paper was mended after the last Play: look once more |
+| No arrow to the enemy unless they shoot you | The quiet arrow to the nearest enemy | Off in duels. The red one of whoever shoots or locks on stays |
+| A green arrow to your partner, always | | Built, seen in Play. His 2 v 2 did have a bot partner |
+| "Play bots" at once, on the rivals' red card | It came after 35 seconds | There from the first second; one press starts. The page in between ("A bot that matches you") and "Keep waiting" are gone |
+| A book tower right in front of a hangar | Fan Circle, right hangar: 250 studs ahead | The hangar moved to look down the gap beside it ([small maps](../world/small-maps.md)) |
+| Bots know exactly how much health you have | True, in every mode: for ramming, turning away, and picking on hurt planes | They only know what a plane looks like: whole, in scraps (under half), smoking (under a quarter) |
+| Bots in Mythical skins did not play like it | In a duel a bot slid down by more than a skill level at an even score, and a veteran had slower hands than a regular | It falls by 0.4 of a level at most, and a better bot is never slower. Bots alone in Play: the better one won 9 of 11 rounds, and crashed the other two |
+| His second 3-1 paid less (118, then 90) | Duels pay by the minute; the second was quicker. Crashing after a won round changed nothing, and counts nowhere | Waits for his yes on new amounts |
+
+**Waiting for his yes:** the amounts; duels from the menu in a server of their own, and how many may duel in one; the winners' scene on a roof; power-ups.
+
+Back to [playtests](README.md)

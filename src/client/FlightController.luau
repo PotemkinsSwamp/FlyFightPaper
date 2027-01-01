@@ -8,6 +8,7 @@ local Rules = require(Root.Shared.FlightRules)
 local Rooms = require(Root.Shared.Rooms)
 local Deaths = require(script.Parent.PlaneDeaths)
 local Glide = require(script.Parent.PlaneGlide)
+local Rams = require(script.Parent.PlaneRams)
 local Gameplay = require(Root.Generated.Gameplay)
 local Config = Gameplay.flight
 local Course = require(Root.Shared.TrainingCourse)
@@ -461,7 +462,7 @@ function Controller.start(plane)
 			-- Flight School planes (Gentle) never crash: the server only bounces them off, so the client mustn't crumple.
 			-- Nor in the launch bubble (Protected while flying): the server lifts a stuck plane back onto its takeoff path.
 			local top, floored = math.max(drive.VectorVelocity.Magnitude, speed), part.Name == "Floor" and lift <= 0
-			if not plane:GetAttribute("Gentle") and not Root:GetAttribute("WallsSafe") and not plane:GetAttribute("Protected") and (Rules.crashes(into, top) or floored) then
+			if not plane:GetAttribute("Gentle") and not Rams.calm() and not plane:GetAttribute("Protected") and (Rules.crashes(into, top) or floored) then
 				-- A beginner's room: it costs health and turns the plane away, unless that health is all it had.
 				local cost = not floored and Rules.forgivingRoom() and Rules.wallCost(into, top) or nil
 				local again = now - bouncedAt >= Gameplay.combat.beginner_wall.again_seconds

@@ -18,6 +18,7 @@ local PilotCard = require(script.Parent.PilotCard)
 local Audio = require(script.Parent.Audio)
 local Report = require(script.Parent.Report)
 local Touch = require(script.Parent.TouchControls)
+local DuelScreens = require(script.Parent.DuelScreens)
 
 local Scoreboard = {}
 local player = Players.LocalPlayer
@@ -88,6 +89,7 @@ function Scoreboard.start()
 	cover.Catch.ZIndex = 0
 
 	local M, ui, render -- the sizes in use, and the pieces drawn with them
+	local onPhone, rows = nil, ROWS
 	local state = { snap = nil, picked = nil }
 	local function close() Root:SetAttribute("StandingsOpen", nil) end
 	local function planeOf(id) local planes = workspace:FindFirstChild("Planes"); return planes and planes:FindFirstChild(id) end
@@ -136,7 +138,7 @@ function Scoreboard.start()
 		it.points = PaperUI.loud(say(strip, "Points", "", M.points - 130, 0, 130, M.h, M.number, Enum.TextXAlignment.Right, 112))
 		it.hit.Activated:Connect(function()
 			local id = it.id
-			if not id or id == me then return end
+			if not id or id == me or rows < ROWS then return end
 			state.picked = state.picked ~= id and id or nil
 			if state.picked then Audio.opened(); Report.offer("pilot card", "seen") end
 			render()
@@ -145,14 +147,23 @@ function Scoreboard.start()
 	end
 
 	-- The board for this kind of screen (a window can cross into phone size, so it can be drawn again).
-	local function build(phone)
-		M = phone and PHONE or PC
+	-- `each`: how many strips a side has room for: a duel's own board (one or two a side) is cut short under them.
+	local function build(phone, each)
+		onPhone, rows = phone, each or ROWS
+		M = table.clone(phone and PHONE or PC)
+		local less = (M.bottom - M.top) / ROWS * (ROWS - rows)
+		M.bottom -= less
+		M.board = { M.board[1], M.board[2], M.board[3], M.board[4] - less - (rows < ROWS and not phone and 60 or 0) } -- (no foot in a duel)
 		for _, old in sheet:GetChildren() do if not old:IsA("UIScale") then old:Destroy() end end
-		local board = frame(sheet, "Board", M.board[1], M.board[2], M.board[3], M.board[4])
-		dress(board, "board")
+		local page = frame(sheet, "Page", 0, phone and 0 or less / 2, 1920, 1080)
+		-- (a duel's is too low for one sheet that wide: a sheet a side, under one title)
+		for i = 1, rows < ROWS and 2 or 1 do
+			local wide = rows < ROWS and M.board[3] / 2 + 8 or M.board[3]
+			dress(frame(page, "Board", M.board[1] + (i - 1) * (M.board[3] - wide), M.board[2], wide, M.board[4]), "board", i - 1)
+		end
 		ui = { rows = {}, plates = {} }
 		if not phone then
-			local title = frame(sheet, "Title", 555, 98, 810, 130)
+			local title = frame(page, "Title", 555, 98, 810, 130)
 			dress(title, "blue")
 			for k, x in { 16, 752 } do PaperUI.image(title, "Pin" .. k, Assets.hud.pinBlue, x, 6, 42, 42) end
 			local words = white(say(title, "Words", "SCOREBOARD", 0, 4, 810, 130, 100))
@@ -160,25 +171,26 @@ function Scoreboard.start()
 			Instance.new("UIScale", words).Scale = 1.28 -- (letters stop growing at 100)
 		end
 		for c, x in M.x do
-			for _, head in { { "Folds", M.folds }, { "Crashes", M.crashes }, { "Points", M.points - 46 } } do
-				say(sheet, head[1] .. c, head[1], x + head[2] - 70, M.head - 30, 140, 60, M.headSize, nil, 110)
+			for _, head in { { "Folds", M.folds }, { "Crashes", M.crashes }, { rows < ROWS and "Damage" or "Points", M.points - (rows < ROWS and 34 or 46) } } do
+				say(page, head[1] .. c, head[1], x + head[2] - 70, M.head - 30, 140, 60, M.headSize, nil, 110)
 			end
-			local plate = frame(sheet, TEAMS[c][1], x + 8, M.head - M.plate[2] / 2, M.plate[1], M.plate[2])
+			local plate = frame(page, TEAMS[c][1], x + 8, M.head - M.plate[2] / 2, M.plate[1], M.plate[2])
 			dress(plate, TEAMS[c][2])
 			ui.plates[c] = { box = plate, words = white(say(plate, "Words", "", 0, 3, M.plate[1], M.plate[2], M.plate[3], nil, M.plate[1] - 50)) }
 		end
-		for i = 1, ROWS * 2 do ui.rows[i] = makeRow(sheet, i) end
-		local foot = frame(sheet, "Foot", M.foot[1], M.foot[2], M.foot[3], M.foot[4])
+		for i = 1, rows * 2 do ui.rows[i] = makeRow(page, i) end
+		local foot = frame(page, "Foot", M.foot[1], M.foot[2], M.foot[3], M.foot[4])
 		dress(foot, "cream")
+		foot.Visible = rows == ROWS -- (nobody to pick in a duel)
 		say(foot, "Words", Touch.active() and "Tap a pilot" or "Click a pilot", 0, 0, M.foot[3], M.foot[4], M.foot[5], nil, M.foot[3] - 70)
-		ui.muteAll = button(sheet, "MuteAll", "red", "Mute all", M.muteAll[1], M.muteAll[2], M.muteAll[3], M.muteAll[4], function()
+		ui.muteAll = button(page, "MuteAll", "red", "Mute all", M.muteAll[1], M.muteAll[2], M.muteAll[3], M.muteAll[4], function()
 			Root.RoundAction:FireServer("mute", { id = "all", on = not player:GetAttribute("MutedAll") })
 		end, M.muteAll[5])
 		white(ui.muteAll.Label)
-		local x = PaperUI.button(sheet, "Close", Assets.mainmenu.boxRed, "X", M.close[1], M.close[2], M.close[3], M.close[3], 2, close, M.close[3] * 0.9)
+		local x = PaperUI.button(page, "Close", Assets.mainmenu.boxRed, "X", M.close[1], M.close[2], M.close[3], M.close[3], 2, close, M.close[3] * 0.9)
 		white(x.Label)
 		-- The small sheet under the picked pilot.
-		ui.under = frame(sheet, "Under", 0, 0, M.under[1], M.under[2])
+		ui.under = frame(page, "Under", 0, 0, M.under[1], M.under[2])
 		dress(ui.under, "cream")
 		ui.nothing = say(ui.under, "Nothing", "On your team", 0, 0, M.under[1], M.under[2], M.name[2])
 		ui.buttons = {}
@@ -191,6 +203,17 @@ function Scoreboard.start()
 				else Root.RoundAction:FireServer("mute", { id = who.id, on = not muted(who.id) }) end
 			end, M.button[2] * 0.6)
 		end
+	end
+
+	-- A duel's own board (Alan 2027-01-01: "you shouldn't see the main match scoreboard"): your side left, as on the strip, with the rounds won.
+	local function duelSnap(view)
+		local pilots = {}
+		for _, p in view.planes do
+			table.insert(pilots, { actorId = p.id, displayName = p.bot and "Bot" or p.name, level = p.level, rank = p.rank, prestige = p.prestige,
+				kills = p.folds, deaths = p.crashes, contribution = p.damage, teamId = p.side == view.side and "team:1" or "team:2" })
+		end
+		return { phase = (view.phase == "FIGHT" or view.phase == "SHOWN") and "ACTIVE" or "REST", mode = "TDM", pilots = pilots, size = view.size,
+			teams = { ["team:1"] = view.wins[view.side], ["team:2"] = view.wins[3 - view.side] } }
 	end
 
 	local function drawRow(it, entry, mine)
@@ -246,7 +269,7 @@ function Scoreboard.start()
 	end
 
 	function render()
-		local snap = state.snap
+		local snap = state.duel or state.snap
 		if not cover.Visible or not snap or not snap.pilots then return end
 		local teamRound = MatchRules.teams(snap.mode) and snap.teams ~= nil
 		local columns = MatchRules.SPECIAL[snap.mode] and not teamRound and snap.result and byPlace(snap.pilots, snap.result.participants)
@@ -257,10 +280,10 @@ function Scoreboard.start()
 		for c, column in columns do
 			local open = false
 			for _, entry in column do open = open or entry.pilot.actorId == state.picked end
-			local pitch = (M.bottom - M.top - (open and M.under[2] or 0)) / ROWS
+			local pitch = (M.bottom - M.top - (open and M.under[2] or 0)) / rows
 			local y = M.top
-			for i = 1, ROWS do
-				local it, entry = ui.rows[(c - 1) * ROWS + i], column[i]
+			for i = 1, rows do
+				local it, entry = ui.rows[(c - 1) * rows + i], column[i]
 				it.hit.Visible = entry ~= nil
 				if entry then
 					drawRow(it, entry, entry.pilot.actorId == me)
@@ -276,7 +299,8 @@ function Scoreboard.start()
 				end
 			end
 			ui.plates[c].box.Visible = teamRound
-			ui.plates[c].words.Text = TEAMS[c][1] .. "  " .. PaperUI.commas(math.floor(teamRound and snap.teams[TEAMS[c][3]] or 0))
+			if state.duel then dress(ui.plates[c].box, c == 1 and "blue" or "red") end
+			ui.plates[c].words.Text = (state.duel and (c == 1 and (snap.size > 1 and "Us" or "You") or "Them") or TEAMS[c][1]) .. "  " .. PaperUI.commas(math.floor(teamRound and snap.teams[TEAMS[c][3]] or 0))
 		end
 		if not ui.under.Visible then state.picked = nil end -- (they left)
 		local all = player:GetAttribute("MutedAll") == true
@@ -288,7 +312,10 @@ function Scoreboard.start()
 	-- or lesson up; anything else puts it away, so the mouse is never left free.
 	local OPEN = { ACTIVE = true, RESULTS = true, HANGAR = true }
 	local function update()
-		local snap = state.snap
+		state.duel = DuelScreens.view and duelSnap(DuelScreens.view)
+		local snap = state.duel or state.snap
+		local each = state.duel and snap.size or ROWS
+		if each ~= rows then build(onPhone, each) end
 		local asked = Root:GetAttribute("StandingsOpen") == true
 		local open = asked and player:GetAttribute("InMatch") and snap ~= nil and OPEN[snap.phase] and snap.pilots ~= nil
 			and Root:GetAttribute("Cutscene") ~= true
@@ -304,7 +331,8 @@ function Scoreboard.start()
 		end
 		render()
 	end
-	PaperUI.onPhone(function(phone) build(phone); render() end)
+	PaperUI.onPhone(function(phone) build(phone, rows); render() end)
+	DuelScreens.changed.Event:Connect(update)
 	Root:WaitForChild("RoundView").OnClientEvent:Connect(function(snap)
 		if state.snap and snap.phase ~= state.snap.phase and (snap.phase == "ACTIVE" or state.snap.phase == "ACTIVE") then close() end -- each round starts and ends with it closed
 		state.snap = snap

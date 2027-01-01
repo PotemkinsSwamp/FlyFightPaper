@@ -183,6 +183,7 @@ function HUD.start(getPlane, action)
 	-- And one quiet arrow to the nearest enemy, only when none has been on screen for ALONE_FOR seconds: it finds a new player a fight.
 	local SHOT_FOR, ALONE_FOR = 3, 1
 	local shooterArrow, quietArrow = makeArrow("ShooterArrow"), makeArrow("NearestArrow")
+	local mateArrow = makeArrow("PartnerArrow") -- two a side: always where your partner is (Alan 2027-01-01)
 	quietArrow.ImageTransparency = 0.4
 	local seenAt, nearestFoe = 0, nil -- when an enemy was last on screen; the one the quiet arrow is on
 	-- A first match before its first takedown (FlightState.firstFight, set by MatchTips; Alan 2026-12-29: it "took like 50 seconds to
@@ -415,11 +416,13 @@ local PaperUI = require(script.Parent.PaperUI)
 		round.Visible, star.Visible = on, stripShown.first and on
 	end
 	Root:GetAttributeChangedSignal("TutorialRoom"):Connect(stripShown.refresh)
-	-- A duel (DuelScreens): its rounds on the same pencil, and no standings to tap for.
+	-- A duel (DuelScreens): its rounds on the same pencil.
 	local Duel = require(script.Parent.DuelScreens)
 	Duel.changed.Event:Connect(function()
 		local text = Duel.line(crayon)
-		standings.Visible = Duel.view == nil
+		local fighting = Duel.view ~= nil and (Duel.view.phase == "FIGHT" or Duel.view.phase == "SHOWN")
+		standings.Visible = Duel.view == nil or fighting -- (a tap opens the duel's own board: Scoreboard)
+		if Duel.view then playing = fighting end
 		if not Duel.view and not Root:GetAttribute("Duel") and text == nil and not stripShown.duel then return end
 		stripShown.duel = Duel.view ~= nil
 		Day.match(false)
@@ -430,7 +433,7 @@ local PaperUI = require(script.Parent.PaperUI)
 		Duel.icons(round, roundWords)
 	end)
 	game.ReplicatedStorage.FlyFightPaper:WaitForChild("RoundView").OnClientEvent:Connect(function(snapshot)
-		if Duel.view then playing = true; Day.match(false); return end
+		if Duel.view then Day.match(false); return end
 		playing = snapshot.phase == "ACTIVE"
 		local remaining=snapshot.endsAt and math.max(0,math.ceil(snapshot.endsAt-snapshot.serverTime)) or 0
 		local text=crayon(Day.NAMES[snapshot.mode] or snapshot.mode or "","D7282F").."   "..crayon(string.format("%d:%02d",math.floor(remaining/60),remaining%60),"1F5BC8")
@@ -776,7 +779,8 @@ local PaperUI = require(script.Parent.PaperUI)
 		end
 		nearestFoe = near
 		local bold = FlightState.firstFight == true
-		quietArrow.Visible = flying and near ~= nil and (bold and now - (FlightState.plainAt or 0) > FIRST_FOR or now - seenAt > ALONE_FOR) and not FlightState.tipArrow and not shotFrom and #behind == 0 and not ductSince and not FlightState.aimPoint
+		-- (not in a duel: it told you where the only other plane was all the time, Alan 2027-01-01; whoever shoots you still gets the red one)
+		quietArrow.Visible = flying and near ~= nil and not Root:GetAttribute("Duel") and (bold and now - (FlightState.plainAt or 0) > FIRST_FOR or now - seenAt > ALONE_FOR) and not FlightState.tipArrow and not shotFrom and #behind == 0 and not ductSince and not FlightState.aimPoint
 		if quietArrow.Visible then
 			pointAt(quietArrow, near.Position, Color3.fromRGB(255, 150, 90))
 			quietArrow.UIScale.Scale *= bold and 1.4 or 0.8
@@ -784,6 +788,15 @@ local PaperUI = require(script.Parent.PaperUI)
 			local m = motion[near]
 			if bold and m.ahead then -- (far off or behind a wall, but in the view: the arrow stands over it)
 				quietArrow.Position, quietArrow.Rotation = UDim2.fromOffset(m.point.X, m.point.Y - 60 * quietArrow.UIScale.Scale), 90
+			end
+		end
+		local mate = flying and require(script.Parent.DuelSight).partner()
+		mateArrow.Visible = mate ~= nil and mate ~= false
+		if mateArrow.Visible then
+			pointAt(mateArrow, mate.Root.Position, Color3.fromRGB(80, 225, 90))
+			local point, ahead = camera:WorldToViewportPoint(mate.Root.Position)
+			if ahead and point.X >= 0 and point.X <= screen.X and point.Y >= 0 and point.Y <= screen.Y then -- (in the view: it stands over the plane)
+				mateArrow.Position, mateArrow.Rotation = UDim2.fromOffset(point.X, point.Y - 46 * mateArrow.UIScale.Scale), 90
 			end
 		end
 		-- Airspace Control: a yellow arrow to the zone while it is off screen (to the next spot once it is about to move).
@@ -1005,7 +1018,7 @@ local PaperUI = require(script.Parent.PaperUI)
 		-- line's words are 10 pixels (1366 x 768, 2026-12-19).
 		feed.UIScale.Scale = phone and normal or math.max(normal, math.min(0.82, ScreenFit.view().X * (capture.Visible and 0.29 or 0.32) / feed.Size.X.Offset))
 		-- (and between matches, to mute somebody: from the report card on; a team round's two cards leave no room)
-		tapPaper.Visible = touch and not Root:GetAttribute("Duel") and (round.Visible and (playing or Root:GetAttribute("HangarBreak")) or Root:GetAttribute("CardUp") == true and not Root:GetAttribute("Cutscene") and (plane:GetAttribute("Team") or "") == "") and not watching and not Root:GetAttribute("StandingsOpen")
+		tapPaper.Visible = touch and (round.Visible and (playing or Root:GetAttribute("HangarBreak")) or Root:GetAttribute("CardUp") == true and not Root:GetAttribute("Cutscene") and (plane:GetAttribute("Team") or "") == "") and not watching and not Root:GetAttribute("StandingsOpen")
 		for _, piece in { capture, status, threat, lockInfo } do
 			local x, y, fit = ScreenFit.place(piece)
 			piece.Position, piece.Fit.Scale = UDim2.new(0.5, x, 0, y), fit

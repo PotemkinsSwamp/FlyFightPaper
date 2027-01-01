@@ -288,6 +288,6 @@ function Day:tell(now)
  local text=Http:JSONEncode(view)
  if text==self.text then return end
  self.text=text
- for _,player in Players:GetPlayers() do self.view:FireClient(player,view) end
+ for _,player in Players:GetPlayers() do if not player:GetAttribute("Duel") then self.view:FireClient(player,view) end end -- (a duel sees none of it; told again when it ends: DuelService)
 end
 return Day

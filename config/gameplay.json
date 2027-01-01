@@ -520,8 +520,8 @@
     "wins": 3, "rest_seconds": 15, "shown_seconds": 3, "round_seconds": 180,
     "bots_alone_seconds": 30,
     "pulse_after_seconds": 12, "pulse_seconds": 1.2, "pulse_every_seconds": 5,
-    "paper_winner": 50, "paper_loser": 30, "paid_a_day": 3, "search_seconds": 35,
-    "adapt_seconds": 4, "adapt_step": 0.25, "adapt_reach": 1.2, "adapt_lead": 0.15, "adapt_quiet_seconds": 15, "adapt_quiet_step": 0.15
+    "paper_winner": 50, "paper_loser": 30, "paid_a_day": 3,
+    "adapt_seconds": 4, "adapt_step": 0.25, "adapt_reach": 1.2, "adapt_down": 0.4, "adapt_lead": 0, "adapt_quiet_seconds": 15, "adapt_quiet_step": 0.15
   },
   "ranks": {
     "_comment": "Rank Points (Alan 2026-12-31, shared/RankPoints). season: one more puts everybody back to 0. per_rank: points a rank. people_only_from: bots alone carry nobody this far (Thunderbird). duel_k: an even duel moves half of it. first_takedowns: average takedowns a beginner match for the first rank Folded, Dart, Glider.",

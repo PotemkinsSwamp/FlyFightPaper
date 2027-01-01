@@ -256,7 +256,7 @@ function Service:newRound(p)
  for key,value in pairs({Health=p.stats.health,MaxHealth=p.stats.health,OriginalHealth=p.stats.health,Lift=p.stats.lift,Boost=p.model:GetAttribute("BoostMax") or 0,Kills=0}) do p.model:SetAttribute(key,value) end
 end
 -- Between rounds nothing hurts and walls only bounce you off. Pilots' screens read WallsSafe so they don't play a crash
--- the server won't make; a scrape that lasted the whole break starts fresh when it ends (2026-10-23: a plane left
+-- the server won't make (not in a duel or a lesson: theirs goes on); a scrape that lasted the whole break starts fresh when it ends (2026-10-23: a plane left
 -- against a wall in the break folded the instant the next round began).
 -- Is this plane in that break? Not in a small map: a lesson there goes on.
 function Service:calm(p) return self.safe and not p.area end
@@ -846,7 +846,7 @@ end
 function Service:rammed(p,model)
  local mode=Root:GetAttribute("ScreenRams")
  local q=mode and typeof(model)=="Instance" and self.byId[model.Name]
- if not q or q.model~=model or q.player or self.safe or not self:rivals(p,q) then return false end
+ if not q or q.model~=model or q.player or self:calm(p) or not self:rivals(p,q) then return false end
  local now=workspace:GetServerTimeNow()
  p.rams=p.rams or {}
  if now-(p.rams[q.id] or -math.huge)<.5 then return false end -- (the client says it once every 0.6 s of touching)

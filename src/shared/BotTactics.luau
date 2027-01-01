@@ -29,6 +29,12 @@ function Tactics.approach(profile, roll)
 	return Tactics.BRAKE_STUDS + roll(-0.3 * spread, spread)
 end
 
+-- How much health a plane seems to have left (0 to 1): what anybody can see of it, never the number (Alan 2027-01-01: "they know exactly how
+-- much health you have"). CombatEffects: whole above half, scraps flying off it below, more of them and smoke under a quarter.
+function Tactics.looks(share)
+	return share < .25 and .125 or share < .5 and .375 or 1
+end
+
 -- Leave the current target (health share, nil = none in sight) for a damaged one in view? Judged well (smart): finish
 -- the plane you're about to fold, and never hop from one damaged plane to another (Alan: fewer points over time).
 -- Judged badly: go for whichever looks weaker.

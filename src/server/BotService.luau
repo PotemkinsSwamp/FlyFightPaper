@@ -490,6 +490,8 @@ function Service:followDuct(p,b,now)
  return true
 end
 -- While playing the zone a bot only fights planes near it (leash = how far out, in zone radii).
+-- What a bot knows of another plane's health, 0 to 1: what it looks like (Tactics.looks), never the number.
+local function looks(other) return Tactics.looks(other.model:GetAttribute("Health")/other.stats.health) end
 local function nearZone(position,zone,leash)
  local c=zone.center
  return math.abs(position.Y-c[2])<=zone.half_height+150 and (position.X-c[1])^2+(position.Z-c[3])^2<=(zone.radius*leash)^2
@@ -522,7 +524,7 @@ function Service:chooseTarget(p,b,now,zone)
    and not (zone and not nearZone(other.body.Position,zone,b.profile.objective_leash)) then
    local delta=other.body.Position-p.body.Position
    local score=delta.Magnitude+(chasers[other] or 0)*300*b.style.crowd_penalty_factor+(1-p.body.CFrame.LookVector:Dot(delta.Unit))*150
-    -(b.style.wounded_bonus+b.profile.steal_bonus)*(1-other.model:GetAttribute("Health")/other.stats.health)
+    -(b.style.wounded_bonus+b.profile.steal_bonus)*(1-looks(other))
    if score<best then best,target=score,other end
   end
  end
@@ -751,7 +753,7 @@ function Service:decide(p,b,now)
  else
   if self.day and self.day.mode and b.target and not seen then seen=self:sees(p,b.target) end -- (one the mode just gave it)
   -- Keep chasing a hurt target a little longer; otherwise re-pick when the pursuit time runs out.
-  if seen and now>(b.pursueUntil or 0) and b.target.model:GetAttribute("Health")<b.target.stats.health*.65 then b.pursueUntil=now+4 end
+  if seen and now>(b.pursueUntil or 0) and looks(b.target)<1 then b.pursueUntil=now+4 end
   if (not seen or now>(b.pursueUntil or 0)) and not b.avenge then -- (fighting back: it turns to where the shots came from)
    local previous=b.target;self:chooseTarget(p,b,now,zone)
    if not b.target and previous and not zone and now-(b.lastSeen or 0)<5 then b.target=previous end
@@ -767,11 +769,11 @@ function Service:decide(p,b,now)
    for _,other in pairs(self.flight.pilots) do
     if other~=b.target and self.combat:enemy(p,other) and self.combat:targetable(other,now) and other.model:GetAttribute("State")=="FLYING"
      and not (zone and not nearZone(other.body.Position,zone,b.profile.objective_leash)) then
-     local share=other.model:GetAttribute("Health")/other.stats.health
+     local share=looks(other)
      if share<health and (other.body.Position-position).Magnitude<Tactics.STEAL_STUDS and self:sees(p,other) then best,health=other,share end
     end
    end
-   local current=seen and b.target.model:GetAttribute("Health")/b.target.stats.health or nil
+   local current=seen and looks(b.target) or nil
    if best and Tactics.shouldSteal(current,health,b.judgedWell) then
     b.target,seen=best,true
     b.lastSeen=now;b.lastKnown=best.body.Position;b.lastVelocity=best.body.AssemblyLinearVelocity
@@ -783,7 +785,7 @@ function Service:decide(p,b,now)
    -- Rammers fly straight into a weaker plane on purpose: the plane with less health loses a ram.
    local health=p.model:GetAttribute("Health")
    if b.film then b.move=nil elseif b.quirks.rammer and (b.target.body.Position-position).Magnitude<160
-    and health>=b.target.model:GetAttribute("Health")*Config.bots.ram_health_ratio[b.tier] then b.mode="ram"
+    and health>=looks(b.target)*b.target.stats.health*Config.bots.ram_health_ratio[b.tier] then b.mode="ram"
    elseif self.day and self.day:rams(p) and (b.target.body.Position-position).Magnitude<300 then b.mode="ram" end -- (Gold Rush: a golden plane has no weapons, and its ram wins)
    -- Overshot: the target slipped behind us at close range. Extend away, then reverse back toward it
    -- (flat turn, wingover or split-S) instead of knife-fighting in a circle nobody wins.
@@ -874,7 +876,7 @@ function Service:dodges(p,b,other,t,now)
  local c=b.coming[other.id]
  if not c or now-c.last>1.5 then c={since=now,roll=b.random:NextNumber()};b.coming[other.id]=c end
  c.last=now
- return now-c.since>=b.reaction and t<=Tactics.breakOff(Config.bots,b.profile,b.style.nerve,p.model:GetAttribute("Health"),other.model:GetAttribute("Health"),c.roll)
+ return now-c.since>=b.reaction and t<=Tactics.breakOff(Config.bots,b.profile,b.style.nerve,p.model:GetAttribute("Health"),looks(other)*other.stats.health,c.roll)
 end
 function Service:steer(p,b,dt,now)
  local position=p.body.Position

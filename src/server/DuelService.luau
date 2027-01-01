@@ -63,6 +63,7 @@ function Service:board(duel)
 		end
 	end
 	duel.rules, duel.empty, duel.fights = Rules.new(duel.sides, workspace:GetServerTimeNow()), {}, {}
+	duel.tally, duel.toldAt = {}, 0 -- the duel's own scoreboard: [id] = { folds, crashes, damage }
 	duel.met = { {}, {} } -- the people of each side and how strong they came, also once they have left
 	duel.form, duel.flown, duel.from, duel.lost = {}, {}, {}, nil -- each player's last ten matches; this duel's row for them
 	for side, list in duel.seats do
@@ -84,6 +85,7 @@ function Service:board(duel)
 				who:SetAttribute("Duel", duel.id);who:SetAttribute("BreakReady", nil)
 				rounds.view:FireClient(who, { phase = "READY", mode = "FFA", pilots = {}, serverTime = os.clock() }) -- (the match goes off their screen)
 				local key, skin, trail = flight.selectedLooks(who)
+				if rounds.day then rounds.day.view:FireClient(who, nil) end
 				p = flight:add(who, { loadout = flight.selectedLoadout(who), skin = skin, trail = trail, lookKey = key, area = duel.area, seat = seat, duel = duel })
 				who:SetAttribute("InMatch", true)
 				pcall(Telemetry.event, who, "Duel", 1, "Step - started", "With - " .. self:against(duel, side), "Size - " .. duel.size)
@@ -224,7 +226,7 @@ function Service:run(duel, now)
 		if flying then self:follow(duel, now) else rules:botsAlone(now) end
 	end
 	local pulse = rules:pulse(now)
-	if did or pulse ~= duel.pulse then duel.pulse = pulse;self:tell(duel) end
+	if did or pulse ~= duel.pulse or duel.news and rules.phase == "FIGHT" and now - duel.toldAt > 1 then duel.pulse = pulse;self:tell(duel) end
 	if rules.phase == "OVER" and now >= duel.answerBy then self:settle(duel) end
 end
 
@@ -259,16 +261,24 @@ function Service:follow(duel, now)
 end
 
 -- What the flight and combat services report about planes in a duel (RoundRuntime passes them on).
-function Service:hit(attacker, victim)
+function Service:note(duel, id, what, n)
+	if not id or duel.rules.phase ~= "FIGHT" then return end
+	local row = duel.tally[id] or { folds = 0, crashes = 0, damage = 0 }
+	duel.tally[id], row[what], duel.news = row, row[what] + n, true
+end
+function Service:hit(attacker, victim, amount)
 	local duel = victim.duel
 	if not duel or not duel.rules then return end
 	local now = workspace:GetServerTimeNow()
 	duel.rules:hit(now)
 	local bot = duel.bots[victim.id]
 	if bot and attacker.side ~= victim.side then bot.quietSince = now end
+	if attacker.side ~= victim.side then self:note(duel, attacker.id, "damage", amount or 0) end
 end
-function Service:down(p)
+function Service:down(p, killer)
 	if not (p.duel and p.duel.rules) then return end
+	self:note(p.duel, p.id, "crashes", 1)
+	if killer and killer ~= p.id then self:note(p.duel, killer, "folds", 1) end
 	p.duel.rules:down(p.id)
 	local from = p.player and p.duel.from[p.player]
 	if from then from.downAt = from.downAt or workspace:GetServerTimeNow() end
@@ -392,6 +402,7 @@ function Service:free(duel, player)
 	if match then self.flight.records[tostring(player.UserId)] = match[1] == self.flight.records and match[2] or nil end
 	player:SetAttribute("Duel", nil);player:SetAttribute("InMatch", false)
 	self.rounds.viewText = nil -- (the round's news again, changed or not)
+	if self.rounds.day then self.rounds.day.text = nil end
 	self.view:FireClient(player, nil)
 end
 function Service:close(duel, back)
@@ -408,8 +419,12 @@ end
 function Service:tell(duel)
 	local rules = duel.rules
 	local planes = {}
+	duel.news, duel.toldAt = nil, workspace:GetServerTimeNow()
 	for id, p in duel.pilots do
-		table.insert(planes, { id = id, name = p.name, side = p.side, bot = duel.bots[id] ~= nil, ready = rules.ready[id] == true, down = rules.out[id] == true, loadout = p.loadout, skin = p.skin, userId = p.player and p.player.UserId })
+		local row = duel.tally[id] or {}
+		table.insert(planes, { id = id, name = p.name, side = p.side, bot = duel.bots[id] ~= nil, ready = rules.ready[id] == true, down = rules.out[id] == true, loadout = p.loadout, skin = p.skin, userId = p.player and p.player.UserId,
+			level = p.player and p.player:GetAttribute("Level") or p.level or 1, rank = p.player and p.player:GetAttribute("Rank") or p.rank or 1, prestige = p.player and p.player:GetAttribute("Prestige") or p.prestige or 0,
+			folds = row.folds or 0, crashes = row.crashes or 0, damage = math.floor((row.damage or 0) + .5) })
 	end
 	for player, side in duel.people do
 		self.view:FireClient(player, { phase = rules.phase, untilAt = rules.phase == "OVER" and duel.answerBy or rules.untilAt, wins = rules.wins, round = rules.round, won = rules.won, side = side,

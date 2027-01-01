@@ -16,7 +16,7 @@ door across from it and a few of the class's pictures. No windows. For the Crash
 
   | Map | up to 2 s | 2.5 s | 3 s (the launch bubble goes) | 3.5 s |
   |---|---|---|---|---|
-  | Fan Circle | 0% | 0% | 0% | 9% |
+  | Fan Circle (right hangar moved 2027-01-01) | 0% | 0% | 0% | not taken again; 23% at 4 s, 16% before |
   | Town Square | 0% | 2% | 2% | 1% |
   | River Run | 3% | 6% | 8% | 6% |
   | The Gates | 3% | 4% | 7% | 20% |
@@ -26,6 +26,7 @@ door across from it and a few of the class's pictures. No windows. For the Crash
 - Not checked: real Roblox in Play, landing since the buildings moved, and how long a map takes to reach a phone. The dev button writes that time on the screen.
 
 ## Rules
+- From a hangar's mouth, straight ahead, nothing tall nearer than about 300 studs (Alan 2027-01-01: the books at 250 on Fan Circle were "a little too close").
 - Whoever leaves one hangar must not see the way out of the other. Measure every new layout with `.planning/mini-town/sight.lua` (rays on the built maps, in
   Studio's Edit): a few in a hundred at most when the bubble goes. `search.py` there finds the places for the desks, tall buildings, fans and hanging things
   from the buildings' real shapes (`vox.txt`, measured by `vox.lua`).
