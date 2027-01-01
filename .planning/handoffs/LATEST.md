@@ -20,7 +20,7 @@ Previous (marketing): [TikTok and Moments read, creators picked](handoff-2026-12
 
 [First Fold trails saved](handoff-2026-12-09-1629-trails-lane-first-fold-saved.md). Cloud version 1623 includes Dragon gold and ash, unpublished. Next check ordinary equipment with two players.
 
-★ START HERE (beta): [0.5 is in FFP Test: all six modes played by a test pilot, two faults fixed](handoff-2027-01-01-1645-beta-lane-05-in-ffp-test.md). Next: Alan plays duels and Paper Grab there (PC, phone) by January 6. Holds: uploads, the public publish, new products, the free try of a 2x pass, the two-player test.
+★ START HERE (beta): [Alan's first duels: his fixes are built, four choices wait for his yes](handoff-2027-01-01-1740-beta-lane-alans-first-duels.md). FFP Test holds version 389, without them. Next: his yes, a look in Play when he is away, then FFP Test on his go. Holds: publish, saves by hand, uploads, a Play while he is at the PC, products and prices, the public game.
 Previous (beta): [real models and blimp](handoff-2026-12-31-0307-beta-lane-real-models-and-blimp.md)
 
 
