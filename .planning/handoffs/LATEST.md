@@ -20,8 +20,8 @@ Previous (marketing): [TikTok and Moments read, creators picked](handoff-2026-12
 
 [First Fold trails saved](handoff-2026-12-09-1629-trails-lane-first-fold-saved.md). Cloud version 1623 includes Dragon gold and ash, unpublished. Next check ordinary equipment with two players.
 
-★ START HERE (beta): [Alan's first duels: his fixes are built, four choices wait for his yes](handoff-2027-01-01-1740-beta-lane-alans-first-duels.md). FFP Test holds version 389, without them. Next: his yes, a look in Play when he is away, then FFP Test on his go. Holds: publish, saves by hand, uploads, a Play while he is at the PC, products and prices, the public game.
-Previous (beta): [real models and blimp](handoff-2026-12-31-0307-beta-lane-real-models-and-blimp.md)
+★ START HERE (beta): [Duels: pay by deeds, rank bar, winners on the roof, rivals from every server](handoff-2027-01-01-1807-beta-lane-duel-pay-roof-and-all-servers.md). Built, not in FFP Test yet (389 there). Next: the end of a duel once in a real Play, then FFP Test on his go. Holds: publish, saves by hand, uploads, a Play while he is at the PC, products and prices, the public game.
+Previous (beta): [Alan's first duels](handoff-2027-01-01-1740-beta-lane-alans-first-duels.md)
 
 
 
