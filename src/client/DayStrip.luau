@@ -159,12 +159,9 @@ function BUILD.GOLD()
 	local bar = add(6)
 	bar.Size, bar.BackgroundTransparency, bar.BackgroundColor3, bar.BorderSizePixel = UDim2.fromOffset(6, ICON), 0, Color3.fromRGB(120, 72, 30), 0
 	local mine = free()
-	local leader, score
 	return function(view)
-		if view.leader ~= leader or view.score ~= score then
-			leader, score = view.leader, view.score
-			first.Text = leader and cut(DayState.name(leader)) .. " " .. score or ""
-		end
+		-- (on the first plane nobody leads yet)
+		write(first, view.leader and ((view.score or 0) <= 1 and "Best" or cut(DayState.name(view.leader))) .. " " .. view.score or "")
 		write(mine, view.points and view.points[DayState.me] or 0, function(n) return "You " .. n end)
 	end
 end
@@ -289,9 +286,13 @@ local function step()
 	local outside = news(view, plane)
 	local timedUp = os.clock() < noteUntil
 	if not timedUp then
-		if outside then say("Into the light!", "light") else noteKey = nil end
+		if outside then say("Into the light!", "light")
+		elseif view.mode == "LAST" and view.phase == "BREAK" then
+			say("Round " .. view.round + 1 .. " next. You have " .. (view.points and view.points[DayState.me] or 0) .. " points", "break")
+		else noteKey = nil end
 	end
 	note.Visible = noteKey ~= nil and not (Root:GetAttribute("StandingsOpen") or Root:GetAttribute("TutorialOpen") or Root:GetAttribute("TutorialRoom"))
+	Root:SetAttribute("DayNote", note.Visible or nil) -- (MatchTips waits)
 	if note.Visible then
 		local x, y, fit = ScreenFit.place(note)
 		note.Position, note.Fit.Scale = UDim2.new(0.5, x, 0, y), fit
@@ -309,6 +310,7 @@ local function refresh()
 	elseif not run and loop then
 		loop:Disconnect()
 		loop, note.Visible, noteKey, noteUntil = nil, false, nil, 0
+		Root:SetAttribute("DayNote", nil)
 	end
 	if run then update(view) end
 	relay()

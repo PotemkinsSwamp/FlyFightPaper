@@ -4,10 +4,10 @@
 A special mode each day beside the three normal ones: Paper Grab, Ink Spill, Steal the Homework, Gold Rush, Last Plane Flying, the cardboard blimp, and on the seventh
 day Players' pick. How each plays, with its numbers: [the plan](../plan/COME-BACK-TOMORROW-PLAN.md). The screens: [their pictures](../plan/BETA-05-SCREENS.md).
 
-## Where it stands (2026-12-31)
-Being built for January 7, nothing published. The rules of all six are written and unit-tested; all are hooked into the match.
-The blimp is written but not yet tried in Play, and flies as plain stand-in parts until its model is uploaded.
-**Not built yet:** everything seen (balls, ink, flag, lights, golden planes), the screens, the clothesline vote on screen, the glass box, the blimp's uploaded model, its screens, and the top three's names on its side.
+## Where it stands (2027-01-01)
+Built for January 7, nothing published; only in the FFP Test Studio window. All six modes, their screens, the vote on the clothesline and the page to choose a mode are in, with
+the real models and pictures. Played in Studio with bots: the vote, Gold Rush, Last Plane Flying and the blimp from start to end.
+**Open:** the blimp's top three names on its side and its own sounds; the 49 Robux product; two real people in one match.
 
 ## Rules
 - Each mode's rules are one pure module; `DayModes` flies whichever is on. Numbers stand on top of each module (`NUMBERS`).
@@ -16,6 +16,9 @@ The blimp is written but not yet tried in Play, and flies as plain stand-in part
   "end" (the blimp): takedowns pay nothing; as it ends everybody gets the Paper their damage is worth (`BlimpRules:paper`), nothing more for winning. Who has less than
   the usual finish bonus gets that. Whoever left early keeps what they had by then.
 - Clean time in Ink Spill counts only while flying, not at the desk.
+- The report card and the winners show the mode's own points in every mode, as the places go by them (`Match:dayPoints`).
+- Gold Rush: a golden bot has no weapons, so it rams. After the bell the bots start one by one, 12 to 36 seconds later (`DayModes:rams`), so people get the first try.
+  As the mode ends everybody's own plane comes back (`DayModes:clear`).
 - The homework can't go through the ducts: above the ceiling it is dropped.
 - **What is played next** (`Ballot`): beginner rooms take turns as before, without cards. A fresh server starts with the day's mode. One person alone has all the
   time they want, their Launch starts the match; from the second person on the clock runs 15 seconds.
@@ -31,8 +34,8 @@ The server steps the mode ten times a second (`RoundRuntime:step`), before the m
 models (`Inky`, `Strung`, `Homework`, `Gold`, `Outlined`).
 
 **The things in the air are models, and the pictures are those models** ([Alan, 2026-12-31](../decisions/2026-12-31-pictures-from-the-real-models.md)), uploaded 2027-01-01: the paper ball, the
-homework in six slices, three ink splashes and the blimp come from `assets/models/day-modes/` and `assets/models/blimp/` and hang in the place as `FlyFightPaper.DayParts` and
-`FlyFightPaper.BlimpParts`, put there by `assets/models/day-modes/place.luau` (run in Edit). While a folder is missing, plain shapes stand in. Slow phones draw the blimp's normal parts
+homework in six slices, three ink splashes and the blimp come from `assets/models/day-modes/` and `assets/models/blimp/` and hang in the place as `FlyFightPaper.Assets.DayParts` and
+`BlimpParts`, put there by `assets/models/day-modes/place.luau` (run in Edit). While a folder is missing, plain shapes stand in. Slow phones draw the blimp's normal parts
 (2,800 triangles), and the empty skin at its end is the balloon pressed flat: the upload left the blimp's ten hidden parts out. The start cards and icons are rendered from the models
 (`.planning/beta-05/build/real_cards.py`, `pack.py`; places in `UIAssets.day`).
 
@@ -54,7 +57,7 @@ homework in six slices, three ink splashes and the blimp come from `assets/model
 | `src/client/DayState.luau` | The mode as the server last told it, for every screen |
 | `src/client/DayAir.luau` | Paper Grab's balls and strings, the homework sheet and flag, the desks' light |
 | `src/client/DayLooks.luau` | Ink on planes, golden planes, the fold into the next plane |
-| `src/client/LightsOut.luau` | Last Plane Flying: the dark, the cone of light, the chalk circle |
+| `src/client/LightsOut.luau` | Last Plane Flying: the night (weaker inside the light), the pillar of light, the chalk circle |
 | `src/server/WaitingBox.luau`, `src/client/GlassBox.luau` | The glass box above the classroom for whoever is out of a round of Last Plane Flying |
 | `src/client/WatchPilot.luau` | "Watch" from the box: behind a pilot who still flies |
 | `src/client/DayStrip.luau` | Each mode's score on the pencil strip and the short note under it |

@@ -75,7 +75,7 @@ local function splash(model, root, grow, low)
 	local params = RaycastParams.new()
 	params.FilterType, params.FilterDescendantsInstances = Enum.RaycastFilterType.Include, { model:FindFirstChild("Colliders") }
 	local home = make("Folder", ink.made, { Name = "DayInk" }, nil)
-	local models = game:GetService("ReplicatedStorage").FlyFightPaper:FindFirstChild("DayParts") -- (splat1..3; until they are in the place: flat discs)
+	local models = game:GetService("ReplicatedStorage").FlyFightPaper.Assets:FindFirstChild("DayParts") -- (splat1..3; until they are in the place: flat discs)
 	local function disc(at, normal, across)
 		local along = normal:Cross(root.CFrame.LookVector)
 		along = (if along.Magnitude > 0.01 then along else normal:Cross(root.CFrame.RightVector)).Unit
@@ -127,7 +127,7 @@ end
 
 local function gild(model, root, mine, low)
 	local gold = { made = {}, off = {} }
-	gold.glow = make("Highlight", gold.made, { Name = "DayGold", Adornee = model, FillColor = GOLD, FillTransparency = 0.45,
+	gold.glow = make("Highlight", gold.made, { Name = "DayGold", Adornee = model, FillColor = GOLD, FillTransparency = 0.2,
 		OutlineColor = GOLD_LINE, OutlineTransparency = 0,
 		-- everybody else's gold shows through walls
 		DepthMode = if mine then Enum.HighlightDepthMode.Occluded else Enum.HighlightDepthMode.AlwaysOnTop }, model)

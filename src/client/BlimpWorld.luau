@@ -1,7 +1,7 @@
 -- The cardboard blimp as this screen draws it (docs/systems/day-modes.md, "The blimp"; pictures .planning/blimp/4 and 5): in through the
 -- window, round over the town, coming apart, and at the end a balloon let go. Only a look, worked out from the clock and from what DayView
 -- says is left of it (BlimpBody has its way and its places; the server uses the same). Nothing exists and nothing runs on any other day.
--- The model is ReplicatedStorage.FlyFightPaper.BlimpParts, one MeshPart each at its place in the blimp's own space; without it plain
+-- The model is ReplicatedStorage.FlyFightPaper.Assets.BlimpParts, one MeshPart each at its place in the blimp's own space; without it plain
 -- parts stand in, so the mode can be played before the upload.
 local RunService = game:GetService("RunService")
 local Root = game:GetService("ReplicatedStorage"):WaitForChild("FlyFightPaper")
@@ -68,7 +68,7 @@ local function dress(part, parent)
 end
 -- A copy of one of the model's parts and its place in the blimp's space.
 local function piece(name, parent)
-	local models = Root:FindFirstChild("BlimpParts")
+	local models = Root:WaitForChild("Assets"):FindFirstChild("BlimpParts")
 	local model = models and (models:FindFirstChild(name) or models:FindFirstChild((string.gsub(name, "^light_", "")))) -- (no lighter copy: the part itself)
 	if model then
 		local part = model:Clone()
@@ -90,7 +90,7 @@ local function fix(name, parent)
 end
 -- Where a gun or propeller sits: the model's own attribute when it has one.
 local function placeOf(name)
-	local models = Root:FindFirstChild("BlimpParts")
+	local models = Root:WaitForChild("Assets"):FindFirstChild("BlimpParts")
 	local own = models and models:GetAttribute(name)
 	return typeof(own) == "CFrame" and own or Body.PLACES[name]
 end

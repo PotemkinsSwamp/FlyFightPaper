@@ -210,7 +210,7 @@ function GoingDown.start(getPlane)
 	local function step(s, dt)
 		local plane = getPlane()
 		local state = plane and plane.Parent and plane:GetAttribute("State")
-		if state ~= "DESTROYED" and not (s.stay and s.t < s.done + 1) then s.left = (s.left or 0) + dt end -- back in the air, or at the desk
+		if (state ~= "DESTROYED" or Root:GetAttribute("InBox")) and not (s.stay and s.t < s.done + 1) then s.left = (s.left or 0) + dt end -- back in the air, at the desk, or out in the glass box
 		if s.left and not s.rush and (state == "TAKEOFF" or state == "FLYING") and s.t < s.done then s.rush = math.max(1, (s.done - s.t) / RUSH) end
 		s.t += dt * (s.rush or 1)
 		local t, phone = s.t, PaperUI.isPhone()

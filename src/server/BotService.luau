@@ -783,7 +783,8 @@ function Service:decide(p,b,now)
    -- Rammers fly straight into a weaker plane on purpose: the plane with less health loses a ram.
    local health=p.model:GetAttribute("Health")
    if b.film then b.move=nil elseif b.quirks.rammer and (b.target.body.Position-position).Magnitude<160
-    and health>=b.target.model:GetAttribute("Health")*Config.bots.ram_health_ratio[b.tier] then b.mode="ram" end
+    and health>=b.target.model:GetAttribute("Health")*Config.bots.ram_health_ratio[b.tier] then b.mode="ram"
+   elseif self.day and self.day:rams(p) and (b.target.body.Position-position).Magnitude<300 then b.mode="ram" end -- (Gold Rush: a golden plane has no weapons, and its ram wins)
    -- Overshot: the target slipped behind us at close range. Extend away, then reverse back toward it
    -- (flat turn, wingover or split-S) instead of knife-fighting in a circle nobody wins.
    local delta=b.target.body.Position-position

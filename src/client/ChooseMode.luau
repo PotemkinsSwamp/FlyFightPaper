@@ -5,6 +5,7 @@ local Marketplace = game:GetService("MarketplaceService")
 local Root = game:GetService("ReplicatedStorage"):WaitForChild("FlyFightPaper")
 local Schedule = require(Root.Shared.ClassSchedule)
 local Prices = require(Root.Shared.RobuxPrices)
+local Assets = require(Root.Shared.UIAssets)
 local PaperUI = require(script.Parent.PaperUI)
 local P = require(script.Parent.PaperPieces)
 local Guide = require(script.Parent.Guide)
@@ -23,7 +24,7 @@ local MODES = {
 	LAST = { Schedule.NAMES.LAST, "bulb", Color3.fromRGB(255, 190, 40) }, BLIMP = { Schedule.NAMES.BLIMP, "blimp", Color3.fromRGB(255, 190, 40) },
 }
 ChooseMode.MODES = MODES
-local PINS = { Color3.fromRGB(30, 90, 220), Color3.fromRGB(225, 45, 45), Color3.fromRGB(40, 160, 70), Color3.fromRGB(235, 185, 30) }
+local PINS = { Assets.hud.pinBlue, Assets.hud.pinRed }
 local WAIT = 60 -- seconds a purchase window is believed open when Roblox never says it closed (or the server opened none)
 
 -- A mode's picture in a box (concept pixels); until it is uploaded, a stand-in: a paper plane, or "?" for choosing.
@@ -90,13 +91,12 @@ function ChooseMode.start(playerGui)
 		Overlay.set("chooseMode", false)
 	end
 
-	local function box(name, color, x0, y0, x1, y1, round)
-		local frame = Instance.new("Frame")
-		frame.Name, frame.BackgroundColor3, frame.BorderSizePixel = name, color, 0
-		frame.Position, frame.Size = UDim2.fromOffset(x0 * P.K, y0 * P.K), UDim2.fromOffset((x1 - x0) * P.K, (y1 - y0) * P.K)
-		Instance.new("UICorner", frame).CornerRadius = UDim.new(0, round)
-		frame.Parent = body
-		return frame
+	-- The chalkboard painted in the emote shop's room: its top half, and the same half turned round for the bottom.
+	local function board(name, y0, y1, turned)
+		local half = P.pic(body, name, Assets.emoteshop.room[1], 66, y0, 1606, y1, turned)
+		half.ImageRectOffset, half.ImageRectSize = Vector2.new(20, 240), Vector2.new(583, 384)
+		half.ScaleType, half.SliceCenter, half.SliceScale = Enum.ScaleType.Slice, Rect.new(26, 22, 557, 370), 1.6 * P.K
+		return half
 	end
 
 	local function buy(mode)
@@ -108,7 +108,7 @@ function ChooseMode.start(playerGui)
 	local function card(view, i, mode, x, y)
 		local sell = table.find(view.sell or {}, mode) ~= nil
 		local paper = P.card(body, "Card_" .. mode, i % 2 + 1, x, y, x + 330, y + 290)
-		ChooseMode.dot(body, "Pin", PINS[(i - 1) % 4 + 1], x + 165, y + 6, 34)
+		P.pic(body, "Pin", PINS[(i - 1) % 2 + 1], x + 145, y - 14, x + 185, y + 26).ZIndex = 4
 		local art = ChooseMode.picture(paper, mode, 55, 24, 275, 130)
 		P.say(paper, "Name", MODES[mode][1], 18, 128, 312, 208, MODES[mode][1]:find("\n") and 30 or 38, true)
 		if not sell then
@@ -133,10 +133,13 @@ function ChooseMode.start(playerGui)
 		if body then body:Destroy() end
 		body = Instance.new("Frame")
 		body.Name, body.BackgroundTransparency, body.Size, body.Parent = "Body", 1, UDim2.fromOffset(PaperUI.W, PaperUI.H), sheet
-		box("Wood", Color3.fromRGB(170, 105, 55), 66, 20, 1606, 921, 18)
-		box("Board", Color3.fromRGB(36, 88, 66), 94, 48, 1578, 893, 8)
+		board("Bottom", 400, 921, 180)
+		local fade = Instance.new("UIGradient") -- (the top half melts into it)
+		fade.Rotation = 90
+		fade.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0), NumberSequenceKeypoint.new(0.72, 0), NumberSequenceKeypoint.new(1, 1) })
+		fade.Parent = board("Top", 20, 541)
 		local title = P.say(body, "Title", "Choose the next mode", 330, 56, 1340, 140, 60, true)
-		title.TextColor3 = Color3.new(1, 1, 1)
+		title.TextColor3 = Color3.fromRGB(240, 240, 232) -- chalk
 		PaperUI.blackOutline(title)
 		if queue > 0 then
 			local waiting = P.strip(body, "Waiting", "cream", 486, 140, 1186, 192)

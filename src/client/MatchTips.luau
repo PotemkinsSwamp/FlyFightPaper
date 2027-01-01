@@ -52,8 +52,7 @@ for _, fan in Gameplay.world.fans do
 	if fan.kind == "upward" then table.insert(FANS, Vector3.new(fan.center[1], fan.center[2] - fan.halfsize[2] + 30, fan.center[3])) end
 end
 
--- A day's mode's tip waits until its card (ModeCard: the same words) has gone.
-local function dayWhen(mode) return function(c) return c.flying and c.mode == mode and not c.card end end
+local function dayWhen(mode) return function(c) return c.flying and c.mode == mode end end
 local function autoFire() return Touch.active() and Root:GetAttribute("AutoFire") ~= false end
 local function LOCK_TIP(n)
 	return { key = "tipLock" .. n, group = "tipLock", once = true,
@@ -338,7 +337,8 @@ function Tips.start(getPlane)
 		asking = asking or guided ~= nil and guided.Enabled
 		local foldCam = player.PlayerGui:FindFirstChild("FoldCam") -- (its box says what happens next; no tip over the shot)
 		local hidden = not inMatch or asking or (snapshot.phase ~= "ACTIVE" and snapshot.phase ~= nil) or Root:GetAttribute("OverlayOpen") or Root:GetAttribute("OneLitThing") or Root:GetAttribute("PhotoMode") or Root:GetAttribute("Cutscene")
-			or foldCam ~= nil and foldCam.Enabled or Reactions.overTip() or Root:GetAttribute("NoticeUp")
+			or foldCam ~= nil and foldCam.Enabled or Reactions.overTip() or Root:GetAttribute("NoticeUp") or Root:GetAttribute("DayNote")
+			or player.PlayerGui:FindFirstChild("ModeCard") ~= nil -- (a day's mode's card has the middle of the screen)
 		if snapshot.phase ~= nil and snapshot.phase ~= "ACTIVE" then table.clear(shownRound); foldClass, foldsSame = nil, 0 end
 		if hidden or Root:GetAttribute("MatchTips") == false or not profileLoaded then
 			hand.hide(); teach(nil); Touch.shown.tip = nil
@@ -353,7 +353,6 @@ function Tips.start(getPlane)
 		if not atDesk then table.clear(taps) end
 		while taps[1] and now - taps[1] > LOST.tapWindow do table.remove(taps, 1) end
 		local c = { plane = plane, state = state, flying = state == "FLYING", mode = snapshot.mode, phase = snapshot.phase, foldedAt = foldedAt, recent = recent }
-		c.card = player.PlayerGui:FindFirstChild("ModeCard") ~= nil
 		-- What the hints need: your desk, Lift and paper, the nearest fan and enemy.
 		c.home = home
 		c.lift = (plane:GetAttribute("Lift") or 1) / (plane:GetAttribute("LiftMax") or 90)

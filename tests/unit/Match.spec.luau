@@ -874,6 +874,12 @@ function Spec.run()
             assert(row.victory==(row.key=="a"))
         end
     end)
+    test("a mode whose points only decide the places: the screens show those points, even when they go down", function()
+        local f=Spec.fixture("GOLD"); for _,key in {"a","b"} do f:join(key) end
+        f.m:dayPoints({a=5,b=2}); f.m:dayPoints({a=4,b=2})
+        for _,p in f.m:publicSnapshot().pilots do assert(p.contribution==(p.actorId=="actor:a" and 4 or 2)) end
+        assert(f.m.round.participants.a.contribution==0)
+    end)
     test("report card grades: 1st A+, top quarter A, top half B, the rest C", function()
         local twelve={}
         for place=1,12 do twelve[place]=Rules.grade(place,12) end

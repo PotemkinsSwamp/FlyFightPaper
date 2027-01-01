@@ -264,7 +264,7 @@ function Board.new(playerGui, actions)
 	PaperUI.blackOutline(todayWord)
 	local dayPicture
 	local dayName = ClassBoard.words(dayCard, "", 34, 356, 352, 62, 54)
-	local clock = ClassBoard.paper(dayCard, "Time", "row", 2, 270, 262, 142, 94, 3)
+	local clock = ClassBoard.paper(dayCard, "Time", "row", 2, 139, 272, 142, 84, 2)
 	clock.ZIndex = 4
 	image(clock, "Alarm", UIAssets.targets["alarm-clock"], 48, 4, 46, 46).ZIndex = 3
 	local clockWords = ClassBoard.words(clock, "", 8, 46, 126, 44, 38)
@@ -287,7 +287,7 @@ function Board.new(playerGui, actions)
 		shownMode = mode
 		if dayPicture then dayPicture:Destroy(); dayPicture = nil end
 		if mode then
-			dayPicture = ClassBoard.picture(dayCard, mode, 50, 116, 320, 232)
+			dayPicture = ClassBoard.picture(dayCard, mode, 50, 116, 320, 158)
 			dayName.Text = Schedule.NAMES[mode]
 		end
 		dayCard.Visible, pieces[1].Visible = mode ~= nil, mode == nil

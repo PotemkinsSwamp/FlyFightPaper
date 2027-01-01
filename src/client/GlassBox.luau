@@ -19,6 +19,8 @@ local TAG_FAR = 5000 -- a plane's name from up there (FlightService makes it for
 
 local player = Players.LocalPlayer
 local controls
+local PAINT = Color3.fromRGB(214, 196, 168) -- the room's own walls
+local walls
 local gui, pilot, inside, watching, saved, boxView, clock
 local hidden, tags, outlines = {}, {}, {} -- the ceiling's pieces as they were; name tags as they were; outlines made here
 
@@ -58,6 +60,22 @@ local function openCeiling()
 			item.LocalTransparencyModifier = 1
 		end
 	end
+end
+
+-- The room's walls go on up while you're above them: over them you'd see the practice rooms next door.
+local function raise()
+	walls = Instance.new("Folder")
+	walls.Name = "BoxWalls"
+	for _, way in { -1, 1 } do
+		for _, half in { -700, 700 } do
+			for _, at in { { Vector3.new(half, 1100, way * 1101), Vector3.new(1400, 960, 2) }, { Vector3.new(way * 1401, 1100, half), Vector3.new(2, 960, 1400) } } do
+				local part = Instance.new("Part")
+				part.Anchored, part.CanCollide, part.CanQuery, part.CanTouch, part.CastShadow = true, false, false, false, false
+				part.Material, part.Color, part.Position, part.Size, part.Parent = Enum.Material.SmoothPlastic, PAINT, at[1], at[2], walls
+			end
+		end
+	end
+	walls.Parent = workspace
 end
 
 -- From up here a plane is tiny: every one still flying wears an outline and its name.
@@ -111,6 +129,7 @@ local function enter(character, humanoid, root)
 	walk(true)
 	gui.Enabled = true
 	openCeiling()
+	raise()
 	veil()
 	mark()
 end
@@ -121,6 +140,7 @@ local function leave()
 	inside, watching = nil, false
 	pilot.close()
 	gui.Enabled = false
+	walls:Destroy()
 	for item, was in hidden do item.LocalTransparencyModifier = was end
 	for _, outline in outlines do outline:Destroy() end
 	for tag, was in tags do tag.MaxDistance, tag.AlwaysOnTop = was[1], was[2] end

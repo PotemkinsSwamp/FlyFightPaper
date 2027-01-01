@@ -47,8 +47,11 @@ function Day:stop()
  self.view:FireAllClients(nil)
 end
 function Day:clear(p)
+ -- Gold Rush's plane goes back: your own comes out again (without this the next match was flown in golden planes with no weapons).
+ local own=p.dayLoadout and (p.player and self.flight.selectedLoadout and self.flight.selectedLoadout(p.player) or p.ownLoadout);p.ownLoadout=nil
  p.out,p.dayLoadout,p.dayStep,p.dayFactor,p.noBoost,p.dayLast=nil,nil,nil,nil,nil,nil
  for _,name in MARKS do p.model:SetAttribute(name,nil) end
+ if own then if p.model:GetAttribute("State")=="DESTROYED" then p.loadout=own else self.flight:refold(p,own) end end
 end
 -- The two free desks, one a team.
 function Day:handIns()
@@ -169,6 +172,7 @@ function Day:stepGOLD()
  for id in self.known do
   local p=self.flight.byId[id];local gold=self.rules:golden(id);local step=gold and "gold" or points[id]
   if p and p.dayStep~=step then
+   if not p.dayLoadout then p.ownLoadout=p.loadout end
    p.dayStep,p.dayLoadout=step,self.rules:plane(id)
    local state=p.model:GetAttribute("State")
    if state=="DESK" and not p.serviceBusy then self.flight:refold(p,p.dayLoadout) elseif state=="FLYING" then self.flight:refold(p,p.dayLoadout)
@@ -176,6 +180,12 @@ function Day:stepGOLD()
   end
   mark(p,"Gold",gold or nil)
  end
+end
+-- Is this bot out to ram? After the bell they start one by one (12 to 36 s), so the people in the room get the first try.
+local BELL_WAIT,BELL_EACH=12,2
+function Day:rams(p)
+ local rules=self.rules
+ return self.mode=="GOLD" and rules~=nil and rules:golden(p.id) and (not rules.bell or self:now()>=rules.bellAt+BELL_WAIT+p.seat*BELL_EACH)
 end
 -- Last Plane Flying
 function Day:on_fight()

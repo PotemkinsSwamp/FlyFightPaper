@@ -1,5 +1,6 @@
 -- Last Plane Flying's dark, on this screen only (picture: .planning/beta-05/24-fri-last-plane.jpg). The room's light
--- goes toward night as the lit circle shrinks; a soft curtain of warm light and a chalk line show where it still is.
+-- goes toward night as the lit circle shrinks; a pillar of warm light and a chalk line show where it still is, and inside
+-- it the night is weaker.
 -- The circle itself is LastPlaneRules.lightAt, the same sum the server takes health by.
 local RunService = game:GetService("RunService")
 local Lighting = game:GetService("Lighting")
@@ -16,17 +17,20 @@ local WIDE = math.sqrt(ROOM.x ^ 2 + ROOM.z ^ 2) / 2 -- the circle's radius while
 local END = Rules.NUMBERS.end_across / 2
 -- Full night. Blue, and not black: planes and buildings must still read on a phone.
 local NIGHT = {
-	Ambient = Color3.fromRGB(58, 64, 108), OutdoorAmbient = Color3.fromRGB(52, 58, 100),
-	Brightness = 0.4, ExposureCompensation = -0.45,
+	Ambient = Color3.fromRGB(74, 82, 140), OutdoorAmbient = Color3.fromRGB(66, 74, 130),
+	Brightness = 0.5, ExposureCompensation = -0.35,
 }
-local WARM = Color3.fromRGB(255, 214, 140)
+local TINT = Color3.fromRGB(165, 180, 240)
+local INSIDE = 0.45 -- how much of the night is left where the light still is
+local WARM = Color3.fromRGB(255, 160, 65)
 local CHALK = Color3.fromRGB(255, 244, 214)
 local NAVY = Color3.fromRGB(8, 12, 40)
-local BEAMS, BEAM_TALL = 24, 600
+local TALL, WIDEST = 600, 2048 -- the pillar; no part may be wider than that
 local STROKES, LOW_STROKES = 96, 40
 
 local base, wrote = {}, {} -- Lighting as found, and as this left it
-local folder, gui, beams, strokes, builtLow
+local folder, gui, pillar, tint, strokes, builtLow
+local night = 0
 local connection
 local sight = RaycastParams.new()
 sight.FilterType = Enum.RaycastFilterType.Exclude
@@ -51,7 +55,9 @@ end
 
 local function hide()
 	restore()
+	night = 0
 	if folder then folder.Parent = nil end
+	if tint then tint.Enabled = false end
 	if gui then gui.Enabled = false end
 end
 
@@ -59,7 +65,8 @@ local function destroy()
 	hide()
 	if folder then folder:Destroy() end
 	if gui then gui:Destroy() end
-	folder, gui, beams, strokes = nil, nil, nil, nil
+	if tint then tint:Destroy() end
+	folder, gui, pillar, tint, strokes = nil, nil, nil, nil, nil
 end
 
 local function build(low)
@@ -72,25 +79,16 @@ local function build(low)
 		part.Size, part.Parent = size, folder
 		return part
 	end
-	strokes, beams = {}, {}
+	strokes = {}
 	for i = 1, if low then LOW_STROKES else STROKES do
 		local part = piece(Vector3.new(14, 0.4, 7))
 		part.Material, part.Color, part.Transparency = Enum.Material.Neon, CHALK, 1
 		strokes[i] = part
 	end
-	if not low then
-		local holder = piece(Vector3.one)
-		holder.Name, holder.Transparency, holder.CFrame = "Cone", 1, CFrame.new()
-		for i = 1, BEAMS do
-			local bottom, top = Instance.new("Attachment"), Instance.new("Attachment")
-			bottom.Parent, top.Parent = holder, holder
-			local beam = Instance.new("Beam")
-			beam.Attachment0, beam.Attachment1, beam.FaceCamera, beam.Segments = bottom, top, true, 1
-			beam.Color, beam.LightEmission, beam.LightInfluence = ColorSequence.new(WARM), 1, 0
-			beam.Enabled, beam.Parent = false, holder
-			beams[i] = { beam = beam, bottom = bottom, top = top }
-		end
-	end
+	pillar = piece(Vector3.new(TALL, 1, 1))
+	pillar.Name, pillar.Shape, pillar.Material, pillar.Color = "Pillar", Enum.PartType.Cylinder, Enum.Material.Neon, WARM
+	tint = Instance.new("ColorCorrectionEffect")
+	tint.Name, tint.Parent = "LightsOutTint", Lighting
 	-- Dark blue round the edges of the screen while you are out in the dark; the middle stays clear.
 	gui = Instance.new("ScreenGui")
 	gui.Name, gui.DisplayOrder, gui.ResetOnSpawn, gui.ScreenInsets, gui.Enabled = "LightsOutEdges", -10, false, Enum.ScreenInsets.None, false
@@ -119,7 +117,7 @@ local function draw(circle, clear)
 			continue
 		end
 		local at, up = Vector3.new(x, 2, z), Vector3.yAxis
-		local hit = Rooms.raycast(Vector3.new(x, BEAM_TALL, z), Vector3.new(0, -BEAM_TALL - 100, 0), sight)
+		local hit = Rooms.raycast(Vector3.new(x, TALL, z), Vector3.new(0, -TALL - 100, 0), sight)
 		if hit then at, up = hit.Position + hit.Normal * 0.25, hit.Normal end
 		if at.Y < 2 then at = Vector3.new(at.X, 2, at.Z) end -- the street map can't be hit by rays: on top of it
 		local tangent = Vector3.new(-math.sin(a), 0, math.cos(a))
@@ -139,18 +137,21 @@ local function step()
 	local circle = Rules.lightAt(t, view.light, ROOM)
 	local k = math.clamp((WIDE - circle.radius) / (WIDE - END), 0, 1)
 	folder.Parent = workspace
-	if k > 0 then dim(k) else restore() end
+	local mine = DayState.plane(DayState.me)
+	local body = mine and mine:GetAttribute("State") == "FLYING" and mine:FindFirstChild("Root") or nil
+	local out = body ~= nil and (body.Position.X - circle.x) ^ 2 + (body.Position.Z - circle.z) ^ 2 > circle.radius ^ 2
+	-- (dark early on: the circle starts wider than the room; eased, so flying into the light is a moment, not a jump)
+	local want = k ^ 0.6 * (if body and not out then INSIDE else 1)
+	night = if k > 0 then night + (want - night) * 0.15 else 0
+	if k > 0 then dim(night) else restore() end
+	tint.Enabled, tint.TintColor = k > 0, Color3.new(1, 1, 1):Lerp(TINT, night)
 
 	local lit = k > 0 and circle.radius > 0
-	for i, one in beams do
-		one.beam.Enabled = lit
-		if not lit then continue end
-		local a = i / #beams * math.pi * 2
-		local x, z = circle.x + math.cos(a) * circle.radius, circle.z + math.sin(a) * circle.radius
-		one.bottom.Position, one.top.Position = Vector3.new(x, 0, z), Vector3.new(x, BEAM_TALL, z)
-		local wide = math.pi * 2 * circle.radius / #beams * 1.3 -- (they overlap: one soft wall of light)
-		one.beam.Width0, one.beam.Width1 = wide, wide
-		one.beam.Transparency = NumberSequence.new(1 - 0.1 * math.min(1, k * 4), 1 - 0.04 * math.min(1, k * 4))
+	local across = circle.radius * 2
+	pillar.Transparency = if lit and across <= WIDEST then 1 - 0.18 * math.min(1, (WIDEST - across) / 400) else 1
+	if pillar.Transparency < 1 then
+		pillar.Size = Vector3.new(TALL, across, across)
+		pillar.CFrame = CFrame.new(circle.x, TALL / 2 + 2, circle.z) * CFrame.Angles(0, 0, math.pi / 2)
 	end
 
 	local moves, warned = Rules.NUMBERS.lights_out_at, Rules.NUMBERS.warning_seconds
@@ -160,10 +161,7 @@ local function step()
 		draw(circle, if lit then 0 else 1)
 	end
 
-	local mine = DayState.plane(DayState.me)
-	local body = mine and mine:FindFirstChild("Root")
-	gui.Enabled = body ~= nil and mine:GetAttribute("State") == "FLYING"
-		and (circle.radius <= 0 or (body.Position.X - circle.x) ^ 2 + (body.Position.Z - circle.z) ^ 2 > circle.radius ^ 2)
+	gui.Enabled = out
 end
 
 local function stop()

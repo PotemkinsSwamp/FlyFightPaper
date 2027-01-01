@@ -22,7 +22,7 @@ local LONG, TALL, PPS = 26, 16, 20 -- the sheet in studs, and its pixels a stud
 local CORD = 12 -- the flag's two strings
 local V, U = Vector2.new, UDim2.fromScale
 -- The real models (assets/models/day-modes: ball, slice1..6 of the homework); plain shapes stand in while they are not in the place.
-local models = Root:FindFirstChild("DayParts")
+local models = Root:WaitForChild("Assets"):FindFirstChild("DayParts")
 local WHOLE = 1 / 0.62 -- the model is as wide as the ball itself, a cube is not
 local ALONG = CFrame.Angles(0, -math.pi / 2, 0) -- the sheet's model lies along X with its front at -X (FBX comes in turned round)
 

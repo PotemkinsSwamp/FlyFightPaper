@@ -124,6 +124,7 @@ local function build(playerGui, tapped)
 	P.say(words, "Words", "Vote for next round", 10, 0, 380, 56, 30, true)
 	local timer = P.strip(ui.heading, "Timer", "yellow", 398, 4, 540, 60, 0.8)
 	P.fit(P.pic(timer, "Clock", Assets.shop.iconClockStar, 10, 8, 50, 48))
+	ui.words, ui.timer = words, timer
 	ui.seconds = P.say(timer, "Words", "", 50, 0, 136, 56, 30, true)
 
 	-- "Next: Gold Rush, picked by Mia", and "The match after this" for your own.
@@ -250,6 +251,11 @@ function VoteLine.start(playerGui, here)
 			ui.mode.Text = mode and mode[1]:gsub("\n", " ") or note.mode
 			ui.who.Text = late and "your pick" or "picked by " .. tostring(note.name)
 		elseif cards and not ending then
+			-- No clock while you're the only player: the vote waits for you.
+			if ui.timer.Visible ~= (view.endsAt ~= nil) then
+				ui.timer.Visible = view.endsAt ~= nil
+				ui.words.Position += UDim2.fromOffset((view.endsAt and -75 or 75) * K, 0)
+			end
 			local left = math.ceil(math.max(0, (view.endsAt or 0) - workspace:GetServerTimeNow()))
 			if left ~= seconds then seconds, ui.seconds.Text = left, left .. "s" end
 			if not LightMode.on() then
