@@ -20,8 +20,8 @@ Previous (marketing): [TikTok and Moments read, creators picked](handoff-2026-12
 
 [First Fold trails saved](handoff-2026-12-09-1629-trails-lane-first-fold-saved.md). Cloud version 1623 includes Dragon gold and ash, unpublished. Next check ordinary equipment with two players.
 
-★ START HERE (beta): build the 0.5 update. All day modes run and have their screens in FFP Test's Studio window, unpublished; next: 11 uploads on Alan's go, then one big Play test. Public game live 2520. [handoff-2026-12-31-0307-beta-lane-real-models-and-blimp.md](handoff-2026-12-31-0307-beta-lane-real-models-and-blimp.md)
-Previous (beta): [two against two and the board](handoff-2026-12-31-0127-beta-lane-two-against-two-and-the-board.md)
+★ START HERE (beta): the 0.5 update is in FFP Test's Studio window and played through with bots, unsaved and unpublished; next: save + publish FFP Test on Alan's go, then he plays it. Public game live 2520. [handoff-2027-01-01-0535-beta-lane-big-test-done.md](handoff-2027-01-01-0535-beta-lane-big-test-done.md)
+Previous (beta): [real models and blimp](handoff-2026-12-31-0307-beta-lane-real-models-and-blimp.md)
 
 
 
