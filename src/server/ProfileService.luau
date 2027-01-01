@@ -966,6 +966,15 @@ function Service:_effect(p,op,boostState,seed,playtimeClaim)
 			p.extensions=p.extensions or {}
 			p.extensions.form=PilotForm.add(p.extensions.form,PilotForm.row(op.form))
 		end
+		-- Whom they duelled today, and how often (DuelService:mayPay): a duel's own server knows nothing of the one before.
+		if op.met~=nil then
+			if type(op.met)~="table" or type(op.met.day)~="number" or type(op.met.ids)~="table" then return nil,"invalid_met" end
+			if p.extensions~=nil and type(p.extensions)~="table" then return nil,"invalid_extensions" end
+			p.extensions=p.extensions or {}
+			local met=p.extensions.met
+			if type(met)~="table" or met.day~=op.met.day then met={day=op.met.day,times={}};p.extensions.met=met end
+			for _,id in op.met.ids do met.times[tostring(id)]=(met.times[tostring(id)] or 0)+1 end
+		end
 		-- The beta time capsule's match goals (shared/Capsule): a match that counted, from its own summary.
 		p.capsule=Capsule.match(p.capsule,op.missions,function(id) return table.find(self.catalog.weapons,self.catalog:get(id))~=nil end)
 		-- The first finished match's stamp (telemetry): once, and only on the save's very first match.

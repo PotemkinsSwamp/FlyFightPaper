@@ -190,7 +190,7 @@ function PAGES.found()
 	title(("First to %d"):format(WINS), 700)
 	sides(size == 1 and 170 or 210, size == 1 and 580 or 490, party.people, party.foes, "bot", "bot", true)
 	if party.said then
-		slip(stage, "Waiting", "row", 1, W / 2 - 420, 800, 840, 140, "Waiting for their yes", 84)
+		slip(stage, "Waiting", "row", 1, W / 2 - 420, 800, 840, 140, party.arriving and "Waiting for the others" or "Waiting for their yes", 84)
 	else
 		button(stage, "Fight", "green", "Fight!", 150, 780, 720, 180, function() Loading.town(function() send("found", { yes = true }) end) end, 124, -1)
 		button(stage, "No", "yellow", "No thanks", 900, 796, 430, 146, function() send("found", { yes = false }) end, 76, 1)

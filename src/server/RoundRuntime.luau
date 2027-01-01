@@ -113,6 +113,7 @@ function Runtime.new(flight,combat,bots,profiles,commerce)
   elseif action=="vote" or action=="pickMode" then self.ballot:act(player,action,value)
   elseif action=="devDuel" and testing and player:GetAttribute("Dev")==true then -- the Dev menu's "Duel a bot"
    if type(value)=="table" then self.duels:start(value.sides or {{player},{"bot"}},value) else self.duels:start({{player},{"bot"}}) end
+  elseif action=="devWin" and testing and player:GetAttribute("Dev")==true then self.duels:devWin(player)
   elseif action=="bounty" then
    local ok,why=self:setPlayerBounty(player,value)
    if not ok then Root.CombatEvents:FireClient(player,{{kind="bountyNo",text=why}}) end
@@ -814,7 +815,8 @@ function Runtime:startDuels()
   end
   if ready or self.engine.phase=="HANGAR" then
    self:dropPair(c)
-   task.spawn(function() self.duels:start({{seats[1]},{seats[2]}}) end)
+   local sides={{seats[1]},{seats[2]}}
+   task.spawn(function() if self.lobby then self.lobby:fly(sides,true) else self.duels:start(sides) end end)
   end
  end
 end
@@ -1390,6 +1392,12 @@ function Runtime:firstJoin(player)
   local deadline=os.clock()+30
   while player.Parent and not self.profiles:view(player) and os.clock()<deadline do task.wait(.5) end
   local profile=self.profiles:view(player)
+  local plane=type(data)=="table" and data.plane
+  if profile and type(plane)=="table" then -- the plane they had picked in the room they came from (not in the save); checked, it came through their device
+   if not player:GetAttribute("SelectedPreset") and type(plane.preset)=="number" and profile.presets[plane.preset] then player:SetAttribute("SelectedPreset",plane.preset) end
+   local catalog=self.flight.catalog
+   if not player:GetAttribute("SelectedClass") and type(plane.class)=="string" and catalog:classById(plane.class) and catalog:classLoadout(plane.class,EconomyRules.levelForXP(profile.xpMilli)) then player:SetAttribute("SelectedClass",plane.class) end
+  end
   if profile then self:firstMinutes(player,2,profile.statistics.matches);self:pilotRating(player,profile) end
   if profile and profile.firstMatch then pcall(Telemetry.cameBack,player,profile.firstMatch,os.time()//86400) end
   if profile then self:inviteChest(player,by,profile) end

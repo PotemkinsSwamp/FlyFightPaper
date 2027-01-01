@@ -38,9 +38,11 @@ local MUSIC_AFTER = 0.5 -- the last spotlight's click lands in the quiet, then t
 
 -- Each cue: a sound, then its volume at points in time (straight lines between them). It starts at the first point
 -- and stops at the last.
-local function cues(track)
+-- roof: a duel's winners on their roof (DuelRoof): the music from the start, no switches.
+local function cues(track, roof)
 	-- The music sits in the background, under the emotes' sounds (Alan 2026-11-21: at 0.5 it drowned them).
 	local gain = track.gain or 1
+	if roof then return { { track.id, { 0, 0 }, { 0.5, 0.2 * gain }, { 14, 0.2 * gain }, { 15, 0 } } } end
 	local list = { { track.id, { FIRST_LIGHT + MUSIC_AFTER, 0.2 * gain }, { 17, 0.2 * gain }, { 18, 0.14 * gain }, { 23.5, 0.14 * gain }, { 26, 0 } } }
 	-- A switch for each spotlight, a second apart, 1st's the loudest.
 	for place, volume in { 0.9, 0.75, 0.6 } do
@@ -60,7 +62,7 @@ end
 
 -- Plays the whole mix with `track` as the winners' music: the song follows the Music slider, the crowd the Sound
 -- slider. Returns a function that stops it early.
-function WinnersSound.play(track)
+function WinnersSound.play(track, roof)
 	local Root = game:GetService("ReplicatedStorage"):WaitForChild("FlyFightPaper")
 	local folder = Instance.new("Folder")
 	folder.Name = "WinnersSound"
@@ -73,7 +75,7 @@ function WinnersSound.play(track)
 	out.SourceInstance, out.TargetInstance = hall, speakers
 	out.Parent = hall
 	local live = {}
-	for _, keys in cues(track) do
+	for _, keys in cues(track, roof) do
 		local player = Instance.new("AudioPlayer")
 		player.Asset = "rbxassetid://" .. keys[1]
 		player.Volume = 0

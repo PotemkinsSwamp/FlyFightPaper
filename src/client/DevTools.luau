@@ -195,6 +195,8 @@ function DevTools.menu(initialCategory)
 			{ "Fold cam, paid gun (Buy now)", function() round("devFoldMe", "paid") end, close = true },
 			-- You fold the bot ahead of you, or the one with a bounty or WANTED on it: your first fold of the Play shows the FIRST FOLD! stamp (FirstFold).
 			{ "Duel a bot (test)", function() round("devDuel") end, close = true },
+			{ "Duel 2 v 2, bots (test)", function() round("devDuel", { sides = { { game:GetService("Players").LocalPlayer, "bot" }, { "bot", "bot" } } }) end, close = true },
+			{ "Win this duel (while flying)", function() round("devWin") end, close = true },
 			{ "Fold a bot (a marked one first)", function() round("devFoldBot") end, close = true },
 			{ "End match now", function()
 				Root:SetAttribute("DevFirstEmote", nil); Root:SetAttribute("DevRunnerUp", nil)

@@ -129,6 +129,17 @@ function Spec.run()
    assert(expired and f.sent==0)
   end
  end)
+ test("a duel's own server: every one of its people writes the same row and goes to the same id; nobody else is ever sent there, and it knows who it is for as long as it lives",function()
+  local f=fixture();local duel={size=1,sides={{{id=1}},{{id=2}}}}
+  for id=1,2 do f.adapter:send(person({SelectedPreset=3,SelectedClass="scout"},id),{class="duel",roomId="duel-id",duel=duel,count=0,updatedAt=1}) end
+  local saved=f.rows.index["duel-id"]
+  assert(f.sent==2 and f.reserved==0 and f.options.ReservedServerId=="duel-id" and f.options.ReservedServerAccessCode=="" and f.options.ServerInstanceId=="")
+  assert(f.options:GetTeleportData().plane.preset==3 and f.options:GetTeleportData().plane.class=="scout","the plane they picked goes along")
+  assert(saved.coming["1"] and saved.coming["2"] and saved.duel.sides[2][1].id==2 and f.writes[1].sortKey==0 and f.writes[1].ttl==Config.entry_ttl_seconds)
+  assert(f.adapter:destination("rookie",person(nil,7)).roomId=="test-reserved-room","no place for a beginner")
+  f.adapter.where={GetAsync=function()return {class="duel",roomId="duel-id",count=1,updatedAt=os.time()}end};assert(f.adapter:find(1)==nil,"nor for a friend")
+  f.adapter.privateServerId="duel-id";assert(f.adapter:currentClass()=="duel" and f.adapter.row.duel.size==1)
+ end)
  return result
 end
 return Spec

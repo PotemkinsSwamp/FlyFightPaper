@@ -8,10 +8,13 @@ One against one, or two against two, on a small map of their own beside the runn
 2027-01-01: **in FFP Test since version 389; not in the public game.** Alan's [first duels](../playtests/2027-01-01-alans-first-duels.md) and what was changed after them (not in FFP Test yet). The rounds, the four maps, the bot, the Paper, rematch,
 leaving and going back work, and so do the screens inside a duel (score and clock between rounds, the pencil strip while flying, how a round
 went, the end card), looked at on a PC's and an iPhone 13's screen. Start one: Dev menu, Match, "Duel a bot (test)". No new uploads: the
-papers are ones the game has, tinted; a bot's face is drawn by the game. The way in from the menu works too: Duel under Play, 1 v 1 or 2 v 2, asking a friend in your room, looking for somebody in
-the same server, "Play bots" on the empty rivals' card from the first second, and who was found. The Duel button in a match took Challenge's place, on the scoreboard and the fold cam. Two against two has its own
+papers are ones the game has, tinted; a bot's face is drawn by the game. The way in from the menu works too: Duel under Play, 1 v 1 or 2 v 2, asking a friend in your room, looking for somebody,
+"Play bots" on the empty rivals' card from the first second, and who was found. The Duel button in a match took Challenge's place, on the scoreboard and the fold cam. Two against two has its own
 screens: four small planes on the strip (grey once down), your partner in blue through the walls with a green arrow to them, a scoreboard of their own (Tab, or a tap on the strip), watching them once you are down (a googly eye and their health), and
-Rematch, New rivals, Back at the end. **Not built yet:** the rank bar on the end card.
+Rematch, New rivals, Back at the end.
+2027-01-01, evening, built after Alan's answer and **not yet seen in a real Play**: the pay by what you do, the end card with the rank bar (drawn in the hidden PC copy),
+the winners on the roof (played in Studio's editor on all four maps with stand-in kids), the slow last hit, and looking for somebody in every server (tested against a pretend
+store; real moves between servers can only be tried online).
 The bot starts from your last ten matches, changes its plane after a round it lost (seen in Play 2027-01-01), and stays higher against somebody
 who crashes a lot (not yet tried in Play).
 2027-01-01, the big test, 1 v 1 on a phone's screen from the menu to the end card, and 2 v 2 on a PC's: a duel puts away whatever was open (the
@@ -28,7 +31,14 @@ Measured with bots alone, five minutes on all four maps: 26 planes down, 24 by f
   players in one Roblox party are partners. A bot beside you is as strong as the weaker bot you meet, never stronger.
 - A duel won counts on the chalkboard's Duels column, one or two a side, against people and bots; against the same person three times a day at most.
 - At the end each player has 15 seconds to choose: again, or back to the match. One no, or no answer, and everybody goes back.
-- Paper by the minute, more for the winner; the same two people pay each other three times a day at most. Its takedowns count for nothing in the match.
+- **Paper for what you do, never for time** ([decision](../decisions/2027-01-01-duels-pay-by-what-you-do.md)): playing to the end, the health you take (a plane's own health once a
+  round at most, as it comes back), planes folded, rounds won, rounds won untouched, and a big bonus for winning, half of it against bots only. No XP. The same two people pay each
+  other three times a day at most, whichever server they meet in (`extensions.met` in the save). Its takedowns count for nothing in the match.
+- **The end:** the last hit in slow motion, then up to 12 seconds on the tallest flat roof of the map: the camera climbs the building, and whoever won stands up there doing the emote
+  they have on. Two winners: who did more (folds, then damage) in front, the other to their left and a little behind. Skip ends it for you alone. Nobody left to win by, or a draw: no roof.
+- **The end card** shows your Rank Points moving: your badge, the bar to the next one, and the change. Beginners have no points yet, so no bar.
+- **Where it is flown:** from the menu everybody looking is searched in every server. In one server with you, and at most 4 duelling there and at most half its places taken by people: beside the
+  match. Else everybody moves to a server of its own (15 to 28 seconds), which waits 40 seconds for the last one, then bots take the empty places.
 - **The bot never gets more health, speed or damage.** It flies between two of the four [bot skills](bots.md), starts at its player's level and
   goes up (to 1.2 levels) or a little down (0.4) every few seconds with who is ahead.
 - **Its start** is your last ten matches and duels (`PilotForm`; fewer than three: your pilot rating still has a say). A bot with nobody
@@ -61,7 +71,7 @@ Who is best: the most points ([decision](../decisions/2026-12-31-board-rank-and-
 - A bot counts as its own strength: rookie 0, regular 200, veteran 400, ace 600. Bots alone carry nobody past 799: the two top ranks need real people.
 - Beginner matches give no points; the last of them gives the first rank by takedowns a match: 4 Folded, 10 Dart, more than 20 Glider.
 - A new season (`season` one higher, then publish): everybody back to 0, and a new board store.
-- The badge goes by the best rank of the season on every screen ([ranks](ranks.md)). **Not built yet:** what a duel or match gave on its end card.
+- The badge goes by the best rank of the season on every screen ([ranks](ranks.md)). What a duel gave is on its end card.
 
 ## Code
 | File | What it does |
@@ -73,6 +83,8 @@ Who is best: the most points ([decision](../decisions/2026-12-31-board-rank-and-
 | `src/shared/CounterPlane.luau` | The plane a duel bot takes after a round it lost. `tests/unit/CounterPlane.spec.luau` |
 | `src/shared/RankPoints.luau` | Rank Points: what a match or duel gives, the rank they make, the season. `tests/unit/RankPoints.spec.luau` |
 | `src/client/DuelMenu.luau` | The windows over the main menu (choose, invite, look, found) and a friend's question |
-| `src/server/DuelLobby.luau` | Friends together, looking for somebody in this server, the yes of both, the bot |
+| `src/client/DuelRoof.luau` | The winners on the roof, with the winners' moment's own emotes. The roofs are in `src/shared/SmallMaps.luau` |
+| `src/server/DuelLobby.luau` | Friends together, looking for somebody, the yes of both, the bot; here or in a server of its own, and who arrives there |
+| `src/server/DuelQueue.luau` | Everybody looking for a duel, over all servers: who meets whom, the yes of both, the room. `tests/unit/DuelQueue.spec.luau` |
 | `src/server/RoundRuntime.luau` | The Duel button in a match (`askDuel`, `answerDuel`, `startDuels`); tested in `tests/unit/RoundRuntime.spec.luau` |
 | `src/server/DuelService.luau` | The map, the planes, the bot, the Paper, what the screens are told (`DuelView`) |

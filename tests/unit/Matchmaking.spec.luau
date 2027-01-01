@@ -299,6 +299,30 @@ function Spec.run()
    p:Destroy()
   end
  end)
+ test("a duel's own server moves nobody on arrival, a beginner or a friend's guest neither; Play there goes on to a players' or beginner room",function()
+  for _,case in ipairs({{count=5,want="regular"},{count=0,want="rookie"}}) do
+   local p,profile=player(case.count);local sent,data
+   local profiles={entries={[p]={}},view=function()return profile end}
+   profiles.release=function()profiles.entries[p]=nil end
+   local rooms=setmetatable({profiles=profiles,mock=false,class="duel",transfers={},friendListWait=0,following=function()return 42 end,playerHere=function()return true end,
+    friendHere=function()return 7 end,joinData=function()return nil end,platform={find=function()return nil end,destination=function(_,class)return {class=class}end,send=function(_,_,row,_,d)sent=row.class;data=d end}},Matching)
+   rooms:arrived(p);task.wait(.15);assert(sent==nil and next(rooms.transfers)==nil and p:GetAttribute("BeginnerOffer")==nil)
+   assert(not rooms:admit(p));task.wait(.15);assert(sent==case.want and data.play==true,"went to "..tostring(sent));p:Destroy()
+  end
+ end)
+ test("to a duel's own server: the save first, the room's row says who it is for, and a move that fails ends in the menu",function()
+  local p,profile=player(0);local now,sends,loads=100,{},0
+  local profiles={entries={[p]={}},view=function()return profile end,load=function(self,who)loads+=1;self.entries[who]={}end}
+  profiles.release=function()profiles.entries[p]=nil end
+  local duel={size=1,sides={{{id=1,name="A"}},{{id=2,name="B"}}}}
+  local rooms=setmetatable({profiles=profiles,mock=true,class="regular",transfers={},now=function()return now end,platform={destination=function()error("no other room for a duel")end,send=function(_,_,row,_,d)
+   assert(profiles.entries[p]==nil and row.class=="duel" and row.roomId=="the-room" and row.duel==duel and d.duel.id=="the-room" and d.duel.sides[2][1]==2 and d.play==nil);table.insert(sends,row)
+  end}},Matching)
+  assert(not rooms:toDuel(p,"the-room",duel),"never in Studio");rooms.mock=false
+  assert(rooms:toDuel(p,"the-room",duel) and not rooms:toDuel(p,"the-room",duel));task.wait(.15);assert(#sends==1)
+  now=125;task.wait(.25);assert(#sends==2,"once more, the same room")
+  now=151;task.wait(.25);assert(#sends==2 and not rooms.transfers[p] and loads==1 and p:GetAttribute("Routing")==false);p:Destroy()
+ end)
  return result
 end
 return Spec

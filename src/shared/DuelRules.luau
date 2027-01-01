@@ -104,10 +104,23 @@ function Rules:pulse(now)
 	return quiet >= 0 and quiet % Config.pulse_every_seconds < Config.pulse_seconds
 end
 
--- Paper for one player, by the time the duel took (nothing for whoever left).
-function Rules:pay(side)
-	local minutes = ((self.endedAt or self.startedAt) - self.startedAt) / 60
-	return math.floor(minutes * (side == self.winner and Config.paper_winner or Config.paper_loser) + .5)
+-- What one player's duel pays, in whole Paper: by what they did, never by time (Alan 2027-01-01: "they're just gonna make them last longer").
+-- row: their line of the duel's scoreboard, { paid, folds, clean }, or nil. person: somebody on the other side was one.
+-- Returns { finished, hits, folds, rounds, clean, win }, and their sum.
+function Rules:pay(side, row, person)
+	local Paper, sum = Config.paper, 0
+	row = row or {}
+	local parts = { finished = Paper.finished, hits = math.floor((row.paid or 0) * Paper.health + .5), folds = (row.folds or 0) * Paper.fold,
+		rounds = self.wins[side] * Paper.round, clean = (row.clean or 0) * Paper.clean, win = side ~= self.winner and 0 or person and Paper.win or Paper.win_bot }
+	for _, paper in parts do sum += paper end
+	return parts, sum
+end
+-- Who did more, first: the winners' scene puts that one in front.
+function Rules.better(a, b)
+	local function did(row) return (row.folds or 0) * Config.paper.fold + (row.damage or 0) * Config.paper.health end
+	local one, two = did(a), did(b)
+	if one ~= two then return one > two end
+	return a.id < b.id
 end
 
 -- Who fights whom among the people looking for a duel of `size` a side (docs/plan/REAL-OPPONENTS-PLAN.md, "Who sits where"). parties: the

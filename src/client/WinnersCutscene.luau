@@ -1597,7 +1597,7 @@ local function stackBooks(world, place, spot, shrink)
 end
 
 -- A local copy of a winner's avatar in `world` (a model of its own), back at its normal small size, standing on its
--- book stack at `spot` (the desk top) and facing `facing`: it stands still in the dark until its spotlight comes on.
+-- book stack at `spot` (the desk top; `bare`: on the spot itself, no books) and facing `facing`: it stands still in the dark until its spotlight comes on.
 -- Emotes made by the pipeline (docs/workshop/emote-pipeline.md, "The emote module") each live in a module of their
 -- own under `emotes`, so several can be built at once and no two builders write this file. Studio only until who
 -- gets which is decided: DevFirstEmote (1st) or DevRunnerUp (2nd and 3rd) names the module. `kit` is what this
@@ -1627,7 +1627,7 @@ function Cutscene.pipelineEmote(place)
 	local module = name and folder and folder:FindFirstChild(name)
 	return module and require(module) or nil
 end
-local function copyWinner(source, place, facing, actorId, spot, world, teamId)
+local function copyWinner(source, place, facing, actorId, spot, world, teamId, bare)
 	source.Archivable = true
 	local model = source:Clone()
 	for _, item in model:GetDescendants() do
@@ -1648,7 +1648,8 @@ local function copyWinner(source, place, facing, actorId, spot, world, teamId)
 	for _, joint in model:GetDescendants() do
 		if joint:IsA("Motor6D") or joint:IsA("AnimationConstraint") then joint.Transform = CFrame.identity end
 	end
-	local rise, stack = stackBooks(world, place, spot, scale)
+	local rise, stack = 0, {}
+	if not bare then rise, stack = stackBooks(world, place, spot, scale) end
 	local onDesk = spot + Vector3.new(0, (rise + feet) / scale, 0)
 	local desk = CFrame.lookAt(onDesk, onDesk + facing)
 	model:PivotTo(desk)
@@ -1808,6 +1809,12 @@ local function kickSoft(flown)
 	local come = 1 - (1 - math.clamp(flown / KICK_FLIGHT, 0, 1)) ^ 2 -- how far along its flight the book is (kickBooks)
 	return (1 / (1 - (1 - KICK_NEAR) * come) - 1) / (1 / KICK_NEAR - 1) * (1 - math.clamp((flown - KICK_FLIGHT - KICK_STUCK) / 0.45, 0, 1))
 end
+
+-- The emotes' clock, for a scene of its own (DuelRoof): seconds after the camera "arrives". light: 1st's turn, each place before it `turn` sooner.
+Cutscene.kit.clock = { light = LIGHT_AT + 2 * TURN, turn = TURN, magic = MAGIC.speed, shaken = shaken, step = stepEmote,
+	begin = function(...) firstSoundAt = nil; clockIn(...) end,
+	leave = function(state) return leaveAt(state) + GLIDE end,
+	soft = function(state, t) return state.kickAt and KICK_BLUR * kickSoft(t - state.kickAt) or 0 end }
 
 function Cutscene.play(winners, onStage, seed)
 	Cutscene.stop()
@@ -2241,6 +2248,28 @@ function TV.room(parent, spot, back, height)
 	return { model = model, spot = spot }
 end
 
+-- One kid of a small set (this TV's, or the duel's roof: DuelRoof): a copy of `source` as place `p`, at `where` in the emotes' space, facing `back`.
+function TV.stand(s, p, source, back, actorId, where, unseen, bare)
+	local world, anchor, cast = Instance.new("Model"), Instance.new("Part"), Instance.new("Model")
+	anchor.Name, anchor.Anchored, anchor.CanCollide, anchor.CanQuery, anchor.CanTouch, anchor.Transparency = "Anchor", true, false, false, false, 1
+	anchor.Size, anchor.CFrame, anchor.Parent = Vector3.one * 0.2, CFrame.new(where), world
+	world.Name, world.PrimaryPart = "Winner" .. p .. "Stage", anchor
+	cast.Name, cast.Parent = "Cast", world
+	world.Parent = s.set -- in the room before the avatar goes in: animations only load on an avatar that is in the game
+	local copy = copyWinner(source, p, back, actorId, where, cast, nil, bare)
+	if not copy then world:Destroy(); return nil end
+	if copy.prop then copy.prop.plane.Parent = cast end
+	copy.world, copy.fading, copy.since = world, {}, -math.huge
+	for _, piece in cast:GetDescendants() do
+		if piece:IsA("BasePart") then
+			piece.CastShadow = false -- the set is far behind them: a shadow would fall in the wrong place
+			if unseen then piece.LocalTransparencyModifier = 1 end
+		elseif unseen and (piece:IsA("Decal") or piece:IsA("Texture")) then piece.LocalTransparencyModifier = 1 end
+	end
+	s.winners[p] = copy
+	return copy
+end
+
 -- Plays `name` once. `glass`: the hole (a GuiObject in the middle of the screen); `layer`: the page's own ScreenGui,
 -- which covers the whole screen; `plane`: the player's plane as a model, for the emotes that hold one; `done()`: called
 -- when it is over (not when stopped). False when it cannot play now (the avatar is still on its way, or the real
@@ -2263,26 +2292,7 @@ function TV.play(name, glass, layer, plane, done)
 	s.smear = Instance.new("BlurEffect") -- Book Kicker's book on the glass
 	s.smear.Name, s.smear.Size, s.smear.Enabled, s.smear.Parent = "EmoteShopLens", 0, false, camera
 	s.room = TV.room(s.set, spot, back, height)
-	local function stand(p, where, unseen)
-		local world, anchor, cast = Instance.new("Model"), Instance.new("Part"), Instance.new("Model")
-		anchor.Name, anchor.Anchored, anchor.CanCollide, anchor.CanQuery, anchor.CanTouch, anchor.Transparency = "Anchor", true, false, false, false, 1
-		anchor.Size, anchor.CFrame, anchor.Parent = Vector3.one * 0.2, CFrame.new(where), world
-		world.Name, world.PrimaryPart = "Winner" .. p .. "Stage", anchor
-		cast.Name, cast.Parent = "Cast", world
-		world.Parent = s.set -- in the room before the avatar goes in: animations only load on an avatar that is in the game
-		local copy = copyWinner(TV.source, p, back, tostring(Players.LocalPlayer.UserId), where, cast, nil)
-		if not copy then world:Destroy(); return nil end
-		if copy.prop then copy.prop.plane.Parent = cast end
-		copy.world, copy.fading, copy.since = world, {}, -math.huge
-		for _, piece in cast:GetDescendants() do
-			if piece:IsA("BasePart") then
-				piece.CastShadow = false -- the set is far behind them: a shadow would fall in the wrong place
-				if unseen then piece.LocalTransparencyModifier = 1 end
-			elseif unseen and (piece:IsA("Decal") or piece:IsA("Texture")) then piece.LocalTransparencyModifier = 1 end
-		end
-		s.winners[p] = copy
-		return copy
-	end
+	local function stand(p, where, unseen) return TV.stand(s, p, TV.source, back, tostring(Players.LocalPlayer.UserId), where, unseen) end
 	-- The scene's clock, so every emote's own numbers hold: 3rd's light LIGHT_AT after "arriving", 2nd's and 1st's TURN
 	-- apart. Arrival is set so the kid shown gets their light TV.ON from now.
 	s.arrived = os.clock() + TV.ON - LIGHT_AT - (3 - place) * TURN

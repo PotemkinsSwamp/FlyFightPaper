@@ -26,6 +26,8 @@ end
 function Service:isTutorialRoom()
  return self.class=="tutorial"
 end
+-- A room opened for somebody in particular, a lesson's or a duel's: no place to play matches in, whoever is there.
+local function apart(self) return self.class=="tutorial" or self.class=="duel" end
 -- A friend in this room: their account number, or nil.
 local function anyFriendHere(player)
  if not player:IsA("Player") then return nil end
@@ -145,6 +147,14 @@ function Service:routeTutorial(player)
  if self.mock or self.loading or self.unavailable or self.transfers[player] or self:isTutorialRoom() or not self.profiles:view(player) then return false end
  return transferPlayer(self,player,"tutorial","Opening your practice room. Saving first.")
 end
+-- To a duel's own server (DuelLobby): every one of its people by themselves to the same id; the first opens it. duel: { size, sides = two lists
+-- of { id, name, ... } } goes into the room's row, where that server reads who it is for; the teleport data only tells their screens.
+function Service:toDuel(player,id,duel)
+ if self.mock or self.transfers[player] or not self.profiles:view(player) then return false end
+ local sides={{},{}}
+ for side,list in duel.sides do for _,who in list do table.insert(sides[side],who.id) end end
+ return transferPlayer(self,player,"duel","Opening your duel. Saving first.",{class="duel",roomId=id,duel=duel,count=0,updatedAt=os.time()},{duel={id=id,sides=sides,size=duel.size}})
+end
 -- The friends this player's device says are playing this game (only the player's own device may ask Roblox; the server
 -- checks each before using it, friendsRoom): up to 50 account numbers, once a visit.
 function Service:friendsPlaying(player,ids)
@@ -199,11 +209,11 @@ function Service:beginnerChoice(player,choice)
 end
 -- A player's save has loaded here, their first loading screen still up (Alan 2026-12-03: a move then is one longer
 -- loading screen, not a second one): off to the friend they came for, else to a room of their class unless a friend is
--- here; a beginner with a friend in a players' room is asked (offer). Nothing in Studio, in a tutorial room, or while
+-- here; a beginner with a friend in a players' room is asked (offer). Nothing in Studio, in a tutorial or duel room, or while
 -- this room's class is unknown. No {play=true}: they never pressed Play.
 function Service:arrived(player)
  local profile=self.profiles:view(player)
- if not profile or self.mock or self.loading or self.unavailable or self:isTutorialRoom() or self.transfers[player] then return end
+ if not profile or self.mock or self.loading or self.unavailable or apart(self) or self.transfers[player] then return end
  local by=cameFor(self,player,profile)
  local withFriend=by>0 and here(self,by)
  if by>0 and not withFriend then
@@ -228,14 +238,14 @@ function Service:testRoom(player)
  self.class=Service.classFor(profile)
  game.ReplicatedStorage.FlyFightPaper:SetAttribute("RoomClass",self.class)
 end
--- Play: the back-up check (arrived should already have put the player in the right room).
+-- Play: the back-up check (arrived should already have put the player in the right room). From a duel's own server it is the way back to the matches.
 function Service:admit(player)
  local profile=self.profiles:view(player);if not profile or self.transfers[player] then return false end
  if self.loading or self.unavailable then player:SetAttribute("MenuMessage","Room matching is unavailable. Stay in the menu and try Play again shortly.");return false end
  local class=Service.classFor(profile)
  -- With the friend they came for (Alan 2026-11-30, 2026-12-03), in this room or theirs, whatever either one's level.
  local by=cameFor(self,player,profile)
- if by>0 and self.class~="tutorial" then
+ if by>0 and not apart(self) then
   if here(self,by) then return true end
   if not self.mock then
    self.checking=self.checking or {};if self.checking[player] then return false end
@@ -248,7 +258,7 @@ function Service:admit(player)
  if class==self.class then return true end
  -- A friend here: stay with them, whatever either one's level (Alan 2026-12-03). The lookup yields: hold the player so a
  -- second Play press can't start a second transfer meanwhile.
- if self.class~="tutorial" then
+ if not apart(self) then
   self.checking=self.checking or {};if self.checking[player] then return false end
   self.checking[player]=true;local friend=(self.friendHere or anyFriendHere)(player);self.checking[player]=nil
   if not player.Parent or self.transfers[player] then return false end

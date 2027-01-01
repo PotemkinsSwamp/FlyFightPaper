@@ -6,6 +6,7 @@ affects. If a decision is reversed, add a new note and mark the old one "Replace
 Claude's own smaller calls waiting for Alan's review live in [STATE](../../state/STATE.md) under
 "Decisions to review". Back to [HOME](../HOME.md).
 
+- [2027-01-01 Duels pay for what you do, never for time](2027-01-01-duels-pay-by-what-you-do.md)
 - [2026-12-31 Pictures of a thing in the game are the real model turned into 2D](2026-12-31-pictures-from-the-real-models.md)
 - [2026-12-31: the chalkboard shows wins, folds, rank, duels](2026-12-31-board-rank-and-duels.md)
 - [2026-12-31 What each update holds: Update 1 is "New Toys" with the Flight Lab, Snow Day comes with Update 2](2026-12-31-what-each-update-holds.md)

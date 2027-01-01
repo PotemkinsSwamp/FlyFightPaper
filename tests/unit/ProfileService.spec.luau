@@ -262,6 +262,10 @@ function Spec.run()
   local list=profile.Data.extensions.form
   assert(#list==10 and list[1].takedowns==11 and list[10].takedowns==2 and Schema.validate(profile.Data,service.catalog)~=nil)
   assert(apply({kind="statistics",deltas={},form=5}).code=="invalid_form")
+  for _=1,2 do assert(apply({kind="statistics",deltas={},met={day=7,ids={11}}}).status=="ok") end
+  assert(profile.Data.extensions.met.times["11"]==2,"whom they duelled today")
+  assert(apply({kind="statistics",deltas={},met={day=8,ids={12}}}).status=="ok")
+  assert(profile.Data.extensions.met.times["11"]==nil and profile.Data.extensions.met.times["12"]==1,"a new day")
  end)
  test("a refused claim still settles completed cards from the previous UTC day",function()
   local service,profile,apply,time=missionFixture()

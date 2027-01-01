@@ -516,11 +516,11 @@
     "withdrawal_forfeits_final_bonuses": true
   },
   "duel": {
-    "_comment": "Duels (docs/systems/duels.md). wins: rounds to win. rest_seconds: at the desk between rounds; a round starts early when everybody is ready. shown_seconds: how the round ended stays in view. round_seconds: after this the side with more health left wins it. bots_alone_seconds: the same, once only bots still fly (two a side). pulse_*: nobody hit for so long, and everybody sees the others for pulse_seconds, again every pulse_every_seconds. paper_*: Paper a minute. paid_a_day: duels a day against the same person that pay. search_seconds: looking for a player before a bot is offered. adapt_*: how the bot follows its player (DuelRules.adapt): every adapt_seconds, at most adapt_step of a skill level (1 rookie to 4 ace), at most adapt_reach from where it began, aiming for a player ahead by adapt_lead (-1 to 1).",
+    "_comment": "Duels (docs/systems/duels.md). wins: rounds to win. rest_seconds: at the desk between rounds; a round starts early when everybody is ready. shown_seconds: how the round ended stays in view. round_seconds: after this the side with more health left wins it. bots_alone_seconds: the same, once only bots still fly (two a side). pulse_*: nobody hit for so long, and everybody sees the others for pulse_seconds, again every pulse_every_seconds. paper: what a duel pays, by what you did and never by time (Alan 2027-01-01; DuelRules.pay): finished = flying it to its end; health = for each point of health you take off a rival; fold = each takedown; round = each round your side won; clean = a round won without being hit; win, win_bot = winning against people or only bots. scene_seconds: the winners on the roof, at most. paid_a_day: duels a day against the same person that pay. adapt_*: how the bot follows its player (DuelRules.adapt): every adapt_seconds, at most adapt_step of a skill level (1 rookie to 4 ace), at most adapt_reach over and adapt_down under where it began, aiming for a player ahead by adapt_lead (-1 to 1).",
     "wins": 3, "rest_seconds": 15, "shown_seconds": 3, "round_seconds": 180,
     "bots_alone_seconds": 30,
     "pulse_after_seconds": 12, "pulse_seconds": 1.2, "pulse_every_seconds": 5,
-    "paper_winner": 50, "paper_loser": 30, "paid_a_day": 3,
+    "paper": { "finished": 15, "health": 0.08, "fold": 10, "round": 15, "clean": 15, "win": 100, "win_bot": 50 }, "scene_seconds": 12, "paid_a_day": 3,
     "adapt_seconds": 4, "adapt_step": 0.25, "adapt_reach": 1.2, "adapt_down": 0.4, "adapt_lead": 0, "adapt_quiet_seconds": 15, "adapt_quiet_step": 0.15
   },
   "ranks": {

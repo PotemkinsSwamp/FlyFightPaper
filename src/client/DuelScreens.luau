@@ -11,11 +11,14 @@ local ScreenFit = require(script.Parent.ScreenFit)
 local Quick = require(script.Parent.QuickLaunch)
 local Sheets = require(game.ReplicatedFirst:WaitForChild("FlyFightPaper"):WaitForChild("UISheets"))
 local dress = require(script.Parent.TornPaper).dress
+local Roof = require(script.Parent.DuelRoof)
+local Rules = require(Root.Shared.DuelRules)
 local DuelScreens = { view = nil, changed = Instance.new("BindableEvent") }
 local me = tostring(Players.LocalPlayer.UserId)
 local V = Vector2.new
 local GOLD, BRONZE, PALE, PURPLE, WHITE = Color3.fromRGB(255, 205, 40), Color3.fromRGB(176, 116, 10), Color3.fromRGB(236, 222, 250), Color3.fromRGB(112, 62, 170), Color3.new(1, 1, 1)
-local WINS = require(Root.Generated.Gameplay).duel.wins
+local WINS, PER_RANK = require(Root.Generated.Gameplay).duel.wins, require(Root.Generated.Gameplay).ranks.per_rank
+local RankPoints = require(Root.Shared.RankPoints)
 
 -- A piece at a place on the screen, drawn in 1080p points: `at` its spot there (UDim2), `anchor` the same corner of the piece.
 local function holder(parent, name, anchor, at, w, h, turn)
@@ -166,6 +169,7 @@ function DuelScreens.icons(strip, line)
 end
 
 local gui, stage, pieces, clock, phaseShown
+local rankMoved, timesShown -- the bar has run for this duel; how many times over the card's Paper counts (2x)
 local rankStart, rankBit -- your Rank Points as the duel began; what writes the end card's bit of paper
 local function clear()
 	rankBit = nil
@@ -262,46 +266,94 @@ local function over(view)
 	dress(back, "goldBoard", 0)
 	local sheet = holder(card, "Sheet", V(0, 0), UDim2.fromOffset(118, 26), 894, 778)
 	dress(sheet, "board", 1)
-	slip(sheet, "Title", won and "red" or "blue", 0, 40, 44, 560, 170, won and "You win!" or view.winner and "You lose" or "Draw", 110, -1)
-	local star = PaperUI.image(sheet, "Star", Assets.results.goldStar, 612, 18, 230, 230, 4)
+	slip(sheet, "Title", won and "red" or "blue", 0, 40, 32, 560, 150, won and "You win!" or view.winner and "You lose" or "Draw", 104, -1)
+	local star = PaperUI.image(sheet, "Star", Assets.results.goldStar, 622, 4, 210, 210, 4)
 	star.ZIndex = 3
-	words(sheet, "Score", view.wins[view.side] .. " - " .. view.wins[3 - view.side], 640, 78, 174, 124, 74).ZIndex = 4
+	words(sheet, "Score", view.wins[view.side] .. " - " .. view.wins[3 - view.side], 646, 58, 162, 114, 68).ZIndex = 4
 	local function people(list, x)
 		local n = #list
 		for i, plane in list do
-			if n > 1 then x = list == mine and 28 or 494 end -- (two a side: a gap with VS between them, and each side's own paper)
+			if n > 1 then x = list == mine and 34 or 490 end -- (two a side: a gap with VS between them, and each side's own paper)
 			local at = x + (i - 1) * 196
-			DuelScreens.face(sheet, at, 262, n > 1 and 176 or 236, plane.userId, i % 2 == 1 and -2 or 2)
-			slip(sheet, "Name", n == 1 and "row" or list == mine and "paleBlue" or "lilac", i, n > 1 and at - 6 or at - 20, n > 1 and 450 or 508, n > 1 and 188 or 276, 80, plane.id == me and "You" or plane.bot and "Bot" or plane.name, 48)
+			DuelScreens.face(sheet, at, 196, n > 1 and 164 or 182, plane.userId, i % 2 == 1 and -2 or 2)
+			slip(sheet, "Name", n == 1 and "row" or list == mine and "paleBlue" or "lilac", i, n > 1 and at - 10 or at - 47, n > 1 and 364 or 382, n > 1 and 188 or 276, 74, plane.id == me and "You" or plane.bot and "Bot" or plane.name, 46)
 		end
 	end
-	if #mine > 1 then words(sheet, "Versus", "VS", 397, 300, 100, 100, 70) end
-	people(mine, 120)
-	people(theirs, 538)
-	local pay = holder(sheet, "Pay", V(0.5, 0), UDim2.fromOffset(447, 618), 380, 120)
-	dress(pay, "row", 2)
-	PaperUI.image(pay, "Stack", Assets.shop.iconStack, 44, 18, 100, 84).ZIndex = 3
-	words(pay, "Paper", "+" .. (view.paper or 0), 156, 0, 190, 120, 66)
-	if view.left and view.paper == 0 then pay.Visible = false end
-	-- What the duel moved your Rank Points, on its own bit of paper beside the pay (they can land after the card).
-	local points = holder(sheet, "Rank", V(0, 0), UDim2.fromOffset(34, 630), 214, 96, -2)
-	points.Visible = false
+	words(sheet, "Versus", "VS", 397, 234, 100, 100, 70)
+	people(mine, 146)
+	people(theirs, 566)
+
+	-- What the duel moved your Rank Points (Alan 2027-01-01): your badge, the crayon bar to the next one filling or falling, the change. They can
+	-- land after the card. Beginners have none yet: no bar.
+	local points = holder(sheet, "Rank", V(0, 0), UDim2.fromOffset(24, 462), 846, 126)
 	dress(points, "row", 3)
-	local badge = Ranks.badge(1, 0)
-	badge.Position, badge.Size, badge.ZIndex, badge.Parent = UDim2.fromOffset(20, 14), UDim2.fromOffset(68, 68), 3, points
-	local change = words(points, "Change", "", 92, 0, 104, 96, 52)
-	local written
+	points.Visible = false
+	local function badgeAt(x)
+		local badge = Ranks.badge(1, 0)
+		badge.AnchorPoint, badge.Position, badge.Size, badge.ZIndex, badge.Parent = V(0.5, 0.5), UDim2.fromOffset(x, 62), UDim2.fromOffset(88, 88), 3, points
+		return badge
+	end
+	local own, next = badgeAt(80), badgeAt(634)
+	local named = words(points, "Named", "", 136, 6, 442, 50, 42)
+	local frame = PaperUI.image(points, "Frame", Assets.results.xpFrame, 136, 58, 442, 48)
+	frame.ScaleType, frame.ZIndex = Enum.ScaleType.Stretch, 3
+	local function fill(name, z)
+		local bar = PaperUI.image(points, name, Assets.results.xpFill, 144, 59, 0, 46)
+		bar.ScaleType, bar.ZIndex, bar.AnchorPoint = Enum.ScaleType.Stretch, z, V(0, 0.5)
+		return bar
+	end
+	local light, dark = fill("Moved", 4), fill("Held", 5) -- (what came or went, light; what you have for sure, dark)
+	dark.ImageColor3 = Color3.fromRGB(170, 170, 170)
+	local change = words(points, "Change", "", 690, 14, 136, 96, 66)
+	local begun = os.clock()
+	local landed, last
 	function rankBit()
 		local player = Players.LocalPlayer
-		local now = player:GetAttribute("RankPoints")
-		local by = now and rankStart and now - rankStart or 0
-		if by == written then return end
-		written, points.Visible = by, by ~= 0
-		Ranks.set(badge, player:GetAttribute("Rank") or 1, player:GetAttribute("Prestige") or 0)
+		local after = player:GetAttribute("RankPoints")
+		local before = after and rankStart or after
+		points.Visible = after ~= nil and (after > 0 or before > 0)
+		if not points.Visible then return end
+		if after ~= last then last, landed = after, math.max(os.clock(), begun + 0.5) end
+		local p = rankMoved and 1 or math.clamp((os.clock() - landed) / 0.9, 0, 1)
+		if p == 1 and after ~= before then rankMoved = true end
+		local value = before + (after - before) * p * (2 - p)
+		local rank = math.max(RankPoints.rank(value), p == 1 and player:GetAttribute("Rank") or 1)
+		local function wide(n) return UDim2.fromOffset(426 * (rank >= #Ranks.NAMES and 1 or math.clamp(n / PER_RANK - (rank - 1), 0, 1)), 46) end
+		Ranks.set(own, rank, player:GetAttribute("Prestige") or 0)
+		next.Visible = rank < #Ranks.NAMES
+		if next.Visible then Ranks.set(next, rank + 1, 0) end
+		light.Size, dark.Size = wide(math.max(before, value)), wide(math.min(before, value))
+		light.ImageColor3 = after < before and Color3.fromRGB(235, 90, 80) or WHITE
+		named.Text = ("%d Rank Points"):format(value + 0.5)
+		local by = after - before
 		change.Text = (by > 0 and "+" or "") .. by
-		change.TextColor3 = by > 0 and Color3.fromRGB(30, 130, 50) or Color3.fromRGB(140, 30, 30)
+		change.TextColor3 = by >= 0 and Color3.fromRGB(30, 130, 50) or Color3.fromRGB(140, 30, 30)
 	end
 	rankBit()
+
+	-- What it paid, and for what.
+	local earned = view.paper or {}
+	local pay = holder(sheet, "Pay", V(0, 0), UDim2.fromOffset(24, 598), 708, 156)
+	dress(pay, "row", 2)
+	if earned.parts then
+		local i = 0
+		for _, part in { { "Flying", "finished" }, { "Hits", "hits" }, { "Folds", "folds" }, { "Rounds", "rounds" }, { "Untouched", "clean" }, { "Win", "win" } } do
+			local paper = earned.parts[part[2]]
+			if paper > 0 then
+				local line = PaperUI.words(pay, part[2], part[1] .. " +" .. paper, 32 + i % 2 * 204, 10 + i // 2 * 46, 196, 46, 42)
+				line.ZIndex = 3
+				PaperUI.fitWords(line, 196)
+				i += 1
+			end
+		end
+	end
+	PaperUI.image(pay, "Stack", Assets.shop.iconStack, 446, 34, 94, 80).ZIndex = 3
+	words(pay, "Paper", "+" .. math.floor((earned.paper or 0) * (earned.times or 1)), 544, 8, 146, 140, 66)
+	if (earned.times or 1) > 1 then words(pay, "Times", earned.times .. "x", 446, 108, 94, 42, 42) end
+	if (earned.paper or 0) == 0 then
+		for _, piece in pay:GetChildren() do if piece:IsA("TextLabel") or piece.Name == "Stack" then piece:Destroy() end end
+		words(pay, "None", view.left and "No Paper" or "3 a day with the same pilot", 30, 0, 648, 156, 48)
+	end
 	local waiting = view.again == true
 	local function answer(again) return function() Root.RoundAction:FireServer("duelAnswer", again) end end
 	if view.size > 1 then -- (two a side: also with the same partner against somebody else)
@@ -321,23 +373,44 @@ local function over(view)
 		if waiting then again.ImageColor3, again.Interactable = Color3.fromRGB(175, 175, 175), false end
 		PaperUI.button(card, "Back", Assets.deskMenu.stripBlue, "Back to match", 580, 846, 550, 150, 1, answer(false), 76)
 	end
-	PaperUI.image(sheet, "Clock", Assets.shop.circlePale, 742, 634, 104, 104).ZIndex = 3 -- (how long there is to answer)
-	clock = words(sheet, "Seconds", "", 756, 636, 76, 100, 54)
+	PaperUI.image(sheet, "Clock", Assets.shop.circlePale, 748, 624, 108, 108).ZIndex = 3 -- (how long there is to answer)
+	clock = words(sheet, "Seconds", "", 762, 626, 80, 104, 54)
 	clock.ZIndex = 4
+end
+
+-- First the winners on the tallest roof (DuelRoof), then the card. True while they have the screen.
+local roofFor -- the duel's end it was shown for
+local function onRoof(view)
+	if not view.scene or roofFor == view.scene then return Root:GetAttribute("DuelRoof") == true end
+	roofFor = view.scene
+	local mine, theirs = sides(view)
+	local won = view.winner == view.side
+	local list = won and mine or theirs
+	table.sort(list, Rules.better)
+	local winners = {}
+	for i, plane in list do winners[i] = { actorId = plane.id, displayName = plane.id == me and "You" or plane.bot and "Bot" or plane.name } end
+	local title = won and "You win!" or #list > 1 and "They win!" or winners[1].displayName .. " wins!"
+	local plays = Roof.play(winners, title, view.roof, tostring(view.scene), view.scene, function()
+		Root:SetAttribute("DuelRoof", nil)
+		if DuelScreens.view and DuelScreens.view.phase == "OVER" then DuelScreens.show(DuelScreens.view) end
+	end)
+	Root:SetAttribute("DuelRoof", plays or nil)
+	return plays
 end
 
 local DRAW = { REST = rest, SHOWN = told, OVER = over }
 function DuelScreens.show(view)
 	-- A duel (or a rematch) begins: remember the points it starts from.
 	if view and view.phase ~= "OVER" and (not DuelScreens.view or DuelScreens.view.phase == "OVER") then
-		rankStart = Players.LocalPlayer:GetAttribute("RankPoints")
+		rankStart, rankMoved = Players.LocalPlayer:GetAttribute("RankPoints"), nil
 	end
 	DuelScreens.view = view
 	if Root:GetAttribute("Duel") ~= (view and view.phase) then Root:SetAttribute("Duel", view and view.phase) end
 	DuelScreens.changed:Fire()
-	if view and view.phase == "OVER" and phaseShown == "OVER" and stage and view.again == nil then return end -- (the same card)
+	if view and view.phase == "OVER" and phaseShown == "OVER" and stage and view.again == nil and timesShown == (view.paper and view.paper.times) then return end -- (the same card)
 	clear()
-	phaseShown = view and view.phase
+	if not view or view.phase ~= "OVER" then Roof.stop();Root:SetAttribute("DuelRoof", nil) elseif onRoof(view) then phaseShown = nil;return end
+	phaseShown, timesShown = view and view.phase, view and view.paper and view.paper.times
 	if not view or not DRAW[view.phase] then return end
 	stage = Instance.new("Frame")
 	stage.Name, stage.BackgroundTransparency, stage.Size, stage.Parent = "Stage", 1, UDim2.fromScale(1, 1), gui
@@ -351,7 +424,7 @@ function DuelScreens.start(playerGui)
 	Root:WaitForChild("DuelView").OnClientEvent:Connect(DuelScreens.show)
 	task.spawn(function()
 		while true do
-			task.wait(0.1)
+			task.wait(rankBit and 0 or 0.1)
 			local view = DuelScreens.view
 			if rankBit then rankBit() end
 			if clock and clock.Parent and view then

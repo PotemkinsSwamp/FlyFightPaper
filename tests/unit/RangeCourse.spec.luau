@@ -38,6 +38,7 @@ function Spec.run()
 	end)
 	test("the small map's course stays inside its room",function()
 		for name,map in require(Root.Shared.SmallMaps) do
+			assert(#map.roof==5,name..": where a duel's winners stand (x, z, height, side, swing)")
 			local course=type(map)=="table" and map.course
 			if course then
 				assert(course.away[course.again],name)

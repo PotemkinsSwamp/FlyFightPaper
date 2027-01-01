@@ -12,10 +12,12 @@ local Counter = require(Root.Shared.CounterPlane)
 local Beginner = require(Root.Shared.BeginnerRules)
 local Config = require(Root.Generated.Gameplay).duel
 local Ratings = require(Root.Generated.Gameplay).bots.rating
+local Maps = require(Root.Shared.SmallMaps)
 local Telemetry = require(script.Parent.Telemetry)
 local Service = {}
 Service.__index = Service
 local MAPS = { [1] = { "townSquare", "fanCircle" }, [2] = { "riverRun", "theGates" } } -- by planes a side, taking turns
+local SLOW = 0.35 -- the speed of who is left flying as the last round ends, until they are home
 local HIGH = 140 -- studs: how low a bot goes against somebody who crashes a lot (BotService)
 local function mean(list) local sum = 0;for _, n in list do sum += n end return #list > 0 and sum / #list or 0 end
 
@@ -44,6 +46,8 @@ function Service:start(sides, test)
 	for player in people do self.of[player] = duel;table.insert(list, player) end
 	duel.area = self.flight:openArea(duel.map, list)
 	duel.area.kept = true
+	local roof = Maps[duel.map].roof
+	duel.roof = { at = duel.area.turn * Vector3.new(roof[1], roof[3], roof[2]), side = roof[4], swing = roof[5] } -- (where its winners stand: client/DuelRoof)
 	duel.area.air = self.bots:areaAir(duel.area) -- the bots' ways through it
 	for player in people do if not player.Parent then people[player] = nil end end
 	if not next(people) and not test then self:close(duel);return nil end
@@ -63,7 +67,7 @@ function Service:board(duel)
 		end
 	end
 	duel.rules, duel.empty, duel.fights = Rules.new(duel.sides, workspace:GetServerTimeNow()), {}, {}
-	duel.tally, duel.toldAt = {}, 0 -- the duel's own scoreboard: [id] = { folds, crashes, damage }
+	duel.tally, duel.toldAt, duel.touched = {}, 0, {} -- the duel's own scoreboard: [id] = { folds, crashes, damage, paid (damage that pays), clean }; what each plane took this round
 	duel.met = { {}, {} } -- the people of each side and how strong they came, also once they have left
 	duel.form, duel.flown, duel.from, duel.lost = {}, {}, {}, nil -- each player's last ten matches; this duel's row for them
 	for side, list in duel.seats do
@@ -183,6 +187,7 @@ function Service:home(duel)
 		self.flight.seats[p.seat] = nil;p.seat = seat
 	end
 	for _, p in duel.pilots do
+		p.slow = nil;p.model:SetAttribute("SlowMo", nil)
 		self.flight.seats[p.seat] = true
 		p.home = self.flight:deskHome(p.seat);p.held = nil
 		self.flight:clearSpit(p);self.flight:replace(p)
@@ -200,6 +205,7 @@ function Service:run(duel, now)
 	local rules = duel.rules
 	local did = rules:tick(now, function(id) return duel.bots[id] == nil end, function(id) return health(duel.pilots[id]) end)
 	if did == "fight" then
+		duel.touched = {}
 		for _, p in duel.pilots do
 			if p.finishService then p.finishService() end
 			p.serviceBusy = false;self.flight:launch(p)
@@ -213,6 +219,10 @@ function Service:run(duel, now)
 	elseif did == "shown" then
 		self:count(duel, now)
 		duel.lost = rules.won and 3 - rules.won
+		for id, p in duel.pilots do
+			if p.side == rules.won and not duel.touched[id] and not rules.out[id] then self:row(duel, id).clean += 1 end
+			if rules.won and rules.wins[rules.won] >= Config.wins and p.model:GetAttribute("State") == "FLYING" then p.slow = SLOW;p.model:SetAttribute("SlowMo", SLOW) end -- (the last one, slow)
+		end
 	elseif did == "rest" or did == "over" then
 		if did == "rest" then self:counter(duel) end
 		self:home(duel)
@@ -263,8 +273,12 @@ end
 -- What the flight and combat services report about planes in a duel (RoundRuntime passes them on).
 function Service:note(duel, id, what, n)
 	if not id or duel.rules.phase ~= "FIGHT" then return end
-	local row = duel.tally[id] or { folds = 0, crashes = 0, damage = 0 }
-	duel.tally[id], row[what], duel.news = row, row[what] + n, true
+	local row = self:row(duel, id)
+	row[what] += n;duel.news = true
+end
+function Service:row(duel, id)
+	duel.tally[id] = duel.tally[id] or { folds = 0, crashes = 0, damage = 0, paid = 0, clean = 0 }
+	return duel.tally[id]
 end
 function Service:hit(attacker, victim, amount)
 	local duel = victim.duel
@@ -273,7 +287,11 @@ function Service:hit(attacker, victim, amount)
 	duel.rules:hit(now)
 	local bot = duel.bots[victim.id]
 	if bot and attacker.side ~= victim.side then bot.quietSince = now end
-	if attacker.side ~= victim.side then self:note(duel, attacker.id, "damage", amount or 0) end
+	if attacker.side ~= victim.side then
+		self:note(duel, attacker.id, "damage", amount or 0)
+		local taken = duel.touched[victim.id] or 0 -- (health comes back: a plane pays its health once a round, or hitting and waiting would pay for ever)
+		if duel.rules.phase == "FIGHT" then self:row(duel, attacker.id).paid += math.clamp(victim.stats.health - taken, 0, amount or 0);duel.touched[victim.id] = taken + (amount or 0) end
+	end
 end
 function Service:down(p, killer)
 	if not (p.duel and p.duel.rules) then return end
@@ -289,17 +307,23 @@ end
 
 -- The duel is decided: the Paper, then both are asked: again, or back to the match.
 function Service:finish(duel, now)
-	duel.answers, duel.answerBy, duel.earned = {}, now + Config.rest_seconds, {}
+	duel.scene = duel.rules.winner ~= nil and not duel.rules.left and now + Config.scene_seconds or nil -- (the winners on the roof first: client/WinnersCutscene)
+	duel.answers, duel.answerBy, duel.earned = {}, (duel.scene or now) + Config.rest_seconds, {}
 	self:count(duel, now) -- (a round cut short by somebody leaving)
 	for player, side in duel.people do
 		local counts = self:mayPay(player, duel, side)
-		local paper, id = counts and duel.rules:pay(side) or 0, ("duel:%s:%d:%d"):format(game.JobId ~= "" and game.JobId or "studio", duel.id, math.floor(now))
-		duel.earned[player] = paper
+		local parts, sum = duel.rules:pay(side, duel.tally[tostring(player.UserId)], self:against(duel, side) == "player" or #duel.met[3 - side] > 0)
+		local paper, id = counts and sum or 0, ("duel:%s:%d:%d"):format(game.JobId ~= "" and game.JobId or "studio", duel.id, math.floor(now))
+		duel.earned[player] = { paper = paper, parts = counts and parts or nil, times = 1 }
 		if counts then self:rank(player, duel, side, side == duel.rules.winner, id) end
 		local row = duel.flown and duel.flown[player]
 		if row then self.rounds:reward(player.UserId, id .. ":form", { kind = "statistics", deltas = {}, form = row }) end
 		if paper > 0 then
-			self.rounds:reward(player.UserId, id, { kind = "finalBonus", finalPaper = paper, finalXP = 0 }, nil, function() self.rounds:sendProfile(player) end)
+			self.rounds:reward(player.UserId, id, { kind = "finalBonus", finalPaper = paper, finalXP = 0 }, nil, function(input)
+				self.rounds:sendProfile(player)
+				local earned = duel.earned and duel.earned[player]
+				if earned and input.multipliers.paper ~= 1 then earned.times = input.multipliers.paper;self:tell(duel) end -- (2x Paper: the card shows what really came)
+			end)
 		end
 		pcall(Telemetry.event, player, "Duel", 1, side == duel.rules.winner and "Step - won" or "Step - lost", "With - " .. self:against(duel, side), "Size - " .. duel.size)
 	end
@@ -317,15 +341,30 @@ function Service:rank(player, duel, side, won, id)
 	end
 	if won or change and change ~= 0 then self.rounds:reward(player.UserId, id .. ":rank", { kind = "statistics", deltas = won and { duelWins = 1 } or {}, rankChange = change }) end
 end
--- The same two people pay each other at most paid_a_day times a day. ponytail: remembered by this server only; saved when somebody farms it.
+-- The same two people pay each other at most paid_a_day times a day, whichever server it is in (the save's extensions.met; `paid`: here, while
+-- the save is on its way).
 function Service:mayPay(player, duel, side)
-	local ok = true
+	local ok, day, ids, profile = true, os.time() // 86400, {}, self.rounds.profiles:view(player)
+	local met = profile and type(profile.extensions) == "table" and profile.extensions.met
 	for _, other in duel.met[3 - side] do -- (somebody who left counts as well)
-		local key = os.date("!%j") .. ":" .. player.UserId .. ":" .. other.id
-		self.paid[key] = (self.paid[key] or 0) + 1
+		local key = day .. ":" .. player.UserId .. ":" .. other.id
+		self.paid[key] = math.max(self.paid[key] or 0, met and met.day == day and met.times[tostring(other.id)] or 0) + 1
 		ok = ok and self.paid[key] <= Config.paid_a_day
+		table.insert(ids, other.id)
+	end
+	if ids[1] then
+		self.rounds:reward(player.UserId, ("duel:%s:%d:%d:met"):format(game.JobId ~= "" and game.JobId or "studio", duel.id, math.floor(workspace:GetServerTimeNow())), { kind = "statistics", deltas = {}, met = { day = day, ids = ids } })
 	end
 	return ok
+end
+
+-- The Dev menu: this round decides the duel, and is won now (to see its end).
+function Service:devWin(player)
+	local duel = self.of[player]
+	local rules, side = duel and duel.rules, duel and duel.people[player]
+	if not rules or rules.phase ~= "FIGHT" then return end
+	rules.wins[side] = Config.wins - 1
+	for id, theirs in rules.side do if theirs ~= side then rules:down(id) end end
 end
 
 -- again: true, false or (two a side) "rivals": with my partner, against somebody else.
@@ -429,7 +468,7 @@ function Service:tell(duel)
 	for player, side in duel.people do
 		self.view:FireClient(player, { phase = rules.phase, untilAt = rules.phase == "OVER" and duel.answerBy or rules.untilAt, wins = rules.wins, round = rules.round, won = rules.won, side = side,
 			planes = planes, pulse = duel.pulse, winner = rules.winner, left = rules.left, size = duel.size, map = duel.map,
-			paper = duel.earned and duel.earned[player], again = duel.answers and duel.answers[player] })
+			paper = duel.earned and duel.earned[player], scene = rules.phase == "OVER" and duel.scene or nil, roof = duel.roof, again = duel.answers and duel.answers[player] })
 	end
 end
 return Service

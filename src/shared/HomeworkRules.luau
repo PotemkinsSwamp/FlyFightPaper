@@ -18,8 +18,8 @@ Rules.NUMBERS = table.freeze({
 	boost = false, -- no Boost while carrying
 	guards = 2, hunters = 3, grabbers = 2, -- bots: guards and hunters while carried, grabbers a team when nobody has it
 	handin_points = 300,
-	carry_points = 10, -- a second
-	near_points = 4, -- a second
+	carry_points = 10, -- for every second of the way at the carrier's top speed (by distance: flying slowly pays no more)
+	near_points = 4, -- the same way, for a guard
 	guard_points = 150, -- a takedown while near the carrier, or of somebody who just hit them
 	stop_points = 150, -- taking down the enemy's carrier
 	takedown_points = 40, -- any other
@@ -136,7 +136,6 @@ end
 
 function Rules:tick(now, planes)
 	if self.over then return end
-	local passed = now - self.tickedAt
 	self.tickedAt = now
 	for _, id in self.ids do
 		if planes[id] then self.seen[id] = planes[id].position end
@@ -153,19 +152,20 @@ function Rules:tick(now, planes)
 		local team, plane = self.team[id], planes[id]
 		if plane and plane.flying then
 			-- Pays only while closer to the desk than it has been since the middle, or friends would fly circles with it.
-			local closer = {}
+			local closer, way = {}, 0
 			for _, side in TEAMS do
 				local distance = (self.desks[side] - plane.position).Magnitude
 				closer[side] = distance < self.best[side]
+				if side == team and closer[side] then way = (self.best[side] - distance) / (N.top_speed * N.speed_factor) end
 				if closer[side] then self.best[side] = distance end
 			end
 			if closer[team] then
-				self:_give(id, N.carry_points * passed, now)
+				self:_give(id, N.carry_points * way, now)
 				for _, other in self.ids do
 					local guard = planes[other]
 					if other ~= id and self.team[other] == team and guard and guard.flying
 						and (guard.position - plane.position).Magnitude <= N.near_studs then
-						self:_give(other, N.near_points * passed, now)
+						self:_give(other, N.near_points * way, now)
 					end
 				end
 			end

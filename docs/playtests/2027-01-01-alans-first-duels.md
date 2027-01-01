@@ -13,8 +13,9 @@ He played 1 v 1 and 2 v 2 from the menu, against bots: "the duels is actually ve
 | A book tower right in front of a hangar | Fan Circle, right hangar: 250 studs ahead | The hangar moved to look down the gap beside it ([small maps](../world/small-maps.md)) |
 | Bots know exactly how much health you have | True, in every mode: for ramming, turning away, and picking on hurt planes | They only know what a plane looks like: whole, in scraps (under half), smoking (under a quarter) |
 | Bots in Mythical skins did not play like it | In a duel a bot slid down by more than a skill level at an even score, and a veteran had slower hands than a regular | It falls by 0.4 of a level at most, and a better bot is never slower. Bots alone in Play: the better one won 9 of 11 rounds, and crashed the other two |
-| His second 3-1 paid less (118, then 90) | Duels pay by the minute; the second was quicker. Crashing after a won round changed nothing, and counts nowhere | Waits for his yes on new amounts |
+| His second 3-1 paid less (118, then 90) | Duels pay by the minute; the second was quicker. Crashing after a won round changed nothing, and counts nowhere | Duels pay for what you do and for winning ([decision](../decisions/2027-01-01-duels-pay-by-what-you-do.md)) |
 
-**Waiting for his yes:** the amounts; duels from the menu in a server of their own, and how many may duel in one; the winners' scene on a roof; power-ups.
+His answer the same evening: pay by what you do, show the Rank Points moving, whoever did more in front on the roof. Built with duels over all servers
+([duels](../systems/duels.md)). **Later, his word:** power-ups.
 
 Back to [playtests](README.md)

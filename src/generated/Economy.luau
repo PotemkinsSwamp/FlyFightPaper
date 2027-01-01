@@ -187,6 +187,7 @@ return JSONTypes.map({
         ["kinds"] = JSONTypes.map({
             ["air"] = JSONTypes.map({
                 ["later"] = 1,
+                ["most"] = 360,
                 ["new"] = 2,
                 ["per"] = 10,
             }),
