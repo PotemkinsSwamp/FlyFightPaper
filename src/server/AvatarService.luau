@@ -95,6 +95,11 @@ function Service:remove(p)
 end
 -- Lesson planes (Paper Pals, practice targets: foeOf) get no pilot at a desk (Alan 2026-10-22: a figure appeared
 -- behind the Pal). foeOf is set just after the plane is first made, so it's checked again once the model arrives.
+-- p: a pilot, or whoever is at the main menu with a desk kept for them (FlightService:reserve): the same kid stays as they sit down.
+function Service:seated(p)
+ local pilot,kept=self.flight.byId[p.id],p.player and self.flight.kept[p.player]
+ return pilot and pilot.seat==p.seat or kept and kept.seat==p.seat or false
+end
 function Service:assign(p)
  if self.models[p.id] or self.requests[p.id] or self.flight.room.Name~="Arena" or p.foeOf then return end
  local token={};self.requests[p.id]=token
@@ -107,7 +112,7 @@ function Service:assign(p)
    end
    return Players:CreateHumanoidModelFromDescriptionAsync(AvatarLook.trim(self:look(p)),Enum.HumanoidRigType.R15)
   end)
-  if self.requests[p.id]~=token or self.flight.byId[p.id]~=p or p.foeOf then if self.requests[p.id]==token then self.requests[p.id]=nil end;if ok then model:Destroy() end;return end
+  if self.requests[p.id]~=token or not self:seated(p) or p.foeOf then if self.requests[p.id]==token then self.requests[p.id]=nil end;if ok then model:Destroy() end;return end
   if not ok then
    self.requests[p.id]=nil
    if p.player then

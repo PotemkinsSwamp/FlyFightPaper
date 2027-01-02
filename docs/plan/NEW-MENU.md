@@ -5,7 +5,7 @@
 - [0.5 Beta menu change](#05-beta-menu-change) covers the Launch Desk for returning pilots.
 - [Update 1 conceptual](#update-1-conceptual) keeps Flight Club, the walkable social lobby, available for a later decision.
 
-Alan wants a menu that feels active even when very few people are online. An empty plaza could make the game feel quieter than it is. The desk puts the player's own plane in front of them and gives them a direct route into flight. The live menu is unchanged. Neither concept has release approval.
+Alan wants a menu that feels active even when very few people are online. An empty plaza could make the game feel quieter than it is. The desk puts the player's own plane in front of them and gives them a direct route into flight. **The Launch Desk is built (2027-01-02, [what changed from the pictures](../decisions/2027-01-02-launch-desk.md)), in FFP Test's Studio window, not published.** The public game's menu is unchanged. Flight Club has no approval.
 
 ## 0.5 Beta menu change
 

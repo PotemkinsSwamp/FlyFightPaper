@@ -129,13 +129,17 @@ local function run()
 	-- the things themselves.
 	-- The Gift Calendar too: it pops up over the menu on a returning player's first join of the day (Alan's phone
 	-- 2026-12-14: its words floated with no paper; it was last in line). 4 files.
-	local MENU = { "mainmenu", "results", "dailygift" }
-	local MENU_EXTRA = { pin = UIAssets.hud.pinRed, giftNote = UIAssets.ingame.stickyWide } -- (on the main menu too)
-	local NEXT = { "hud", "ingame", "deskMenu", "touch" }
+	local MENU = { "dailygift" }
+	-- What the main menu (MenuBoard) shows of the other sets, and no more of them: its corkboard went on 2027-01-02.
+	local Main, Shop = UIAssets.mainmenu, UIAssets.shop
+	local MENU_EXTRA = { UIAssets.ingame.stickyWide, Main.strip, Main.plane, Main.smiley, Main.boardChest, Main.boxRed, UIAssets.profile.card, UIAssets.profile.pieces1, UIAssets.profile.pieces2, UIAssets.guide, UIAssets.results.goldStar,
+		Shop.itemSquare, Shop.iconPaperSmall, Shop.tabTicket, Shop.iconGiftBox, Shop.rays, Shop.burstNew, UIAssets.deskMenu.stripYellow, UIAssets.deskMenu.stripRed, UIAssets.deskMenu.wrench,
+		UIAssets.ingame.clipboard, UIAssets.ingame.bountyTarget, UIAssets.hangarShelf.statLabel, UIAssets.hud.pinRed, UIAssets.hud.pinBlue, UIAssets.day.ballRed }
+	local NEXT = { "results", "hud", "ingame", "deskMenu", "touch" }
 	-- Pieces of other sets that Play's screens show (phone v1235: these came at 29 s, blurry at the desk): the desk menu's
 	-- stats sheet, bars and buttons (DeskHangar), the flying display's bars (FlightHUD).
 	local Shelf = UIAssets.hangarShelf
-	local NEXT_EXTRA = { UIAssets.hangar.bar, UIAssets.hangar.buttonGreen, UIAssets.unlock.buttonCream, Shelf.statsPaper,
+	local NEXT_EXTRA = { { bg = Main.bg }, UIAssets.hangar.bar, UIAssets.hangar.buttonGreen, UIAssets.unlock.buttonCream, Shelf.statsPaper,
 		Shelf.statBox, Shelf.statBoxEmpty, Shelf.statLabel, Shelf.outline, Shelf.buttonOrange }
 	local TRAIN = { "trainingboard", "tutorial" }
 	local SOON = { "hangar", "hangarShelf", "settings", "unlock", "range", "targets" }
@@ -494,7 +498,7 @@ function Loading.run()
 			local board = player.PlayerGui:FindFirstChild("MenuBoard")
 			local menu = board and board:FindFirstChild("Cover")
 			if menu and menu.Visible then
-				drawn = if menu.Backdrop.Board.Visible then drawn + 1 else 0
+				drawn = if menu:GetAttribute("Drawn") then drawn + 1 else 0 -- (its papers, and your plane behind them: MenuBoard)
 			elseif menu then
 				away = away or os.clock()
 				if os.clock() - away > 0.5 then break end

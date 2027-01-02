@@ -880,6 +880,12 @@ function Spec.run()
         for _,p in f.m:publicSnapshot().pilots do assert(p.contribution==(p.actorId=="actor:a" and 4 or 2)) end
         assert(f.m.round.participants.a.contribution==0)
     end)
+    test("a mode that pays its points says what each was for (the record is locked once written: 2027-01-02, Ink Spill stopped scoring there)", function()
+        local f=Spec.fixture("INK"); for _,key in {"a","b"} do f:join(key) end
+        f.m:dayPoints({a=10,b=10},{a="clean",b="clean"})
+        local rows=f.m.round.earnings
+        assert(#rows==2 and rows[1].why=="clean" and rows[1].shown==10 and rows[2].points==5)
+    end)
     test("report card grades: 1st A+, top quarter A, top half B, the rest C", function()
         local twelve={}
         for place=1,12 do twelve[place]=Rules.grade(place,12) end

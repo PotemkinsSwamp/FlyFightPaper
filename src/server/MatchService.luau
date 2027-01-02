@@ -84,13 +84,14 @@ function Match:shorten()
     if self.phase ~= "ACTIVE" or r.endsAt - self:_clock() <= seconds then return end
     r.endsAt, r.fullSeconds = self:_clock() + seconds, seconds * self.context.economy.completion_min_active_share
 end
-function Match:_earned(p, points, kind, sourceId, at, identity, combo)
+-- why, shown: what a day's mode says the points were for, and how many it shows. (In here: once written, the record is locked.)
+function Match:_earned(p, points, kind, sourceId, at, identity, combo, why, shown)
     if points <= 0 then return end
     table.insert(self.round.earnings, detached({ factId = self.round.id .. ":earned:" .. sourceId .. ":" .. p.key,
         matchId = self.round.id, participantKey = p.key, actorId = identity and identity.actorId or p.actorId,
         lifeId = identity and identity.lifeId or p.lifeId,
         participationId = identity and identity.participationId or p.participationId, userId = p.userId,
-        controllerType = p.controllerType, mockOnly = p.mockOnly, kind = kind, points = points, at = at, combo = combo }))
+        controllerType = p.controllerType, mockOnly = p.mockOnly, kind = kind, points = points, at = at, combo = combo, why = why, shown = shown }))
 end
 function Match:_qualify(p)
     local r, bots = self.round, self.context.config.bots
@@ -816,9 +817,7 @@ function Match:dayPoints(points, why)
             if Rules.SPECIAL[r.mode].pays == "points" then
                 r.dayEarnings = (r.dayEarnings or 0) + 1
                 p.contribution += more
-                self:_earned(p, more, "day_mode", "day:" .. r.dayEarnings, self.now)
-                r.earnings[#r.earnings].why = why and why[key]
-                r.earnings[#r.earnings].shown = shown
+                self:_earned(p, more, "day_mode", "day:" .. r.dayEarnings, self.now, nil, nil, why and why[key], shown)
             end
             p.qualifyingEvents += 1
         end

@@ -106,6 +106,12 @@ local function changed()
 	button(cream, "ShowMe", "Show me", 214, 626, 700, 170, new, 120)
 end
 
+-- Settings' "What's new".
+function WhatsNew.open()
+	require(script.Parent.Audio).opened("paper")
+	new()
+end
+
 -- Once, to somebody who has played before, and only with nothing else on or over the main menu.
 function WhatsNew.offer(profile)
 	local lessons = profile and profile.lessons

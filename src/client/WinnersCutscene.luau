@@ -1735,6 +1735,7 @@ function Cutscene.play(winners, onStage, seed)
 			state.written = shot
 		end
 		local firstAt = ARRIVE + LIGHT_AT + 2 * TURN
+		state.bars.Enabled = not Root:GetAttribute("MenuView") -- (somebody who left for the main menu meanwhile)
 		for _, bar in bars do bar.Size = UDim2.fromScale(1, BAR * ease((t - BANNER + 0.4) / 0.4) * (1 - ease((t - firstAt) / 0.5))) end
 		-- Each plate pops in as its winner lands, its top under their feet.
 		local screen = camera.ViewportSize

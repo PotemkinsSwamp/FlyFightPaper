@@ -204,19 +204,22 @@ function Service:deskHome(seat)
  local desk=self.desks[seat]
  return CFrame.new(desk.Position+Vector3.new(0,desk.Size.Y/2+2.8,0))*CFrame.Angles(0,desk.Name:find("North") and math.pi or 0,0)
 end
+-- A bot gives up its desk for the player `id` (nil: nobody can).
+function Service:seatFor(id)
+ local seat
+ local plan=Roster.humanPriority({eligibility=self.eligibility or "rookie",serverClass=self.eligibility or "rookie",mode=self.mode or "FFA",seed=Gameplay.world.seed,config=Gameplay,
+  actors=self:rosterActors(),pendingHumanQueue={{userKey=id,arrivalOrder=0}},botIdentitySerial=1})
+ local other=plan and plan.releaseProposal and self.byId[plan.releaseProposal.actorKey]
+ -- Studio test modes skip the roster rules: any bot gives up its desk.
+ -- (nor does a desk kept for somebody at the menu, which those rules count as free)
+ if not other and (self.mixedBots or next(self.kept or {})) then for _,bot in pairs(self.pilots) do if bot.kind=="bot" and not bot.foeOf then other=bot;break end end end -- (never a lesson's own plane)
+ if other then self:remove(other,"vacancy");seat=self:seat() end
+ return seat
+end
 function Service:add(player,options)
  options=options or {}
  local key=player or options.id;local id=player and tostring(player.UserId) or options.id
- local seat=options.seat or self:seat()
- if not seat and player then
-  local plan=Roster.humanPriority({eligibility=self.eligibility or "rookie",serverClass=self.eligibility or "rookie",mode=self.mode or "FFA",seed=Gameplay.world.seed,config=Gameplay,
-   actors=self:rosterActors(),pendingHumanQueue={{userKey=id,arrivalOrder=0}},botIdentitySerial=1})
-  local other=plan and plan.releaseProposal and self.byId[plan.releaseProposal.actorKey]
-  -- Studio test modes skip the roster rules: any bot gives up its desk.
-  -- (nor does a desk kept for somebody at the menu, which those rules count as free)
-  if not other and (self.mixedBots or next(self.kept or {})) then for _,bot in pairs(self.pilots) do if bot.kind=="bot" and not bot.foeOf then other=bot;break end end end -- (never a lesson's own plane)
-  if other then self:remove(other,"vacancy");seat=self:seat() end
- end
+ local seat=options.seat or self:seat() or player and self:seatFor(id)
  if not seat then return nil end
  self.seats[seat]=true
  local desk=self.desks[seat]
@@ -470,12 +473,34 @@ function Service:away(p)
  self:remove(p,"withdrawal")
  self.seats[p.seat]=true
  self.kept[p.player]={seat=p.seat,worn=not p.caught and worn or nil}
+ self:shown(p.player)
+end
+-- The main menu is your own desk (docs/decisions/2027-01-02-launch-desk.md): whoever is there has one kept for them, and Play throws
+-- the plane from it. The screen finds it by the player's MenuDesk; their kid already sits at it (AvatarService, by onKept).
+function Service:reserve(player)
+ if self.kept[player] or self.pilots[player] then return end
+ local seat=self:seat() or self:seatFor(tostring(player.UserId))
+ if not seat then return end
+ self.kept[player]={seat=seat}
+ self:shown(player)
+end
+function Service:shown(player)
+ local kept=self.kept[player];local key="desk:"..kept.seat
+ self.padReservations[key]=self.padReservations[key] or tostring(player.UserId) -- (nobody lands in the hangar on their screen)
+ if typeof(player)=="Instance" then player:SetAttribute("MenuDesk",self.desks[kept.seat].Name) end
+ if self.onKept then self.onKept(player,kept.seat) end
 end
 -- The desk kept for them (nil if none, or another plane has landed on it), free again for `add`.
-function Service:giveBack(player)
+-- `joining`: they sit down at it now, so their kid stays.
+function Service:giveBack(player,joining)
  local kept=self.kept[player];if not kept then return nil end
  self.kept[player]=nil;self.seats[kept.seat]=nil
- return not self.padReservations["desk:"..kept.seat] and kept or nil
+ local key="desk:"..kept.seat
+ if self.padReservations[key]==tostring(player.UserId) then self.padReservations[key]=nil end
+ if typeof(player)=="Instance" then player:SetAttribute("MenuDesk",nil) end
+ local free=not self.padReservations[key] and kept or nil
+ if self.onGivenBack and not (joining and free) then self.onGivenBack(player) end
+ return free
 end
 -- Automatic takeoff (D11): a scripted roll down the runway, off the desk and through the ring, like the scripted
 -- landing; the pilot (or bot) gets the plane once it is through. Weapons and steering wait for FLYING.

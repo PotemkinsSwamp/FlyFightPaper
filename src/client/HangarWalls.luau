@@ -1728,6 +1728,7 @@ function HangarWalls.new(playerGui, api)
 					if room.words then
 						-- (a first visit's desk: a tap anywhere flies, his sign too)
 						local line = say(Root:GetAttribute("FirstDesk") and mine and "Good luck,\npilot!" or Root:GetAttribute("Duel") and mine and "Change\nplane" or LINES[math.floor(os.clock() / WORDS_EVERY) % #LINES + 1])
+						if model.Name == "MenuPlane" then line = "Ready when\nyou are!" end -- (the main menu's view of it: he takes no taps there)
 						if UserInputService.PreferredInput == Enum.PreferredInput.Gamepad then line = line:gsub("Click me", "Press Y") end -- (a controller can't tap him: DeskHangar)
 						room.words.Text = line
 					end

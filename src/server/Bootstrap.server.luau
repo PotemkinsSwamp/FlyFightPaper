@@ -68,6 +68,8 @@ combat.onProp=function(p,part)
  end
 end
 local avatars=require(script.Parent.AvatarService).new(flight)
+flight.onKept=function(player,seat) avatars:assign({id=tostring(player.UserId),player=player,name=player.DisplayName,kind="human",seat=seat,home=flight:deskHome(seat)}) end
+flight.onGivenBack=function(player) if not flight.pilots[player] then avatars:remove({id=tostring(player.UserId)}) end end
 -- Life changes are synchronous. A deferred signal must not reuse a newer plane's identity.
 flight.onSpawn=function(p) combat:attach(p);if p.kind=="bot" then bots:reset(p) end;rounds:bind(p);avatars:assign(p) end
 flight.onDeath=function(p,cause) combat:death(p,cause) end

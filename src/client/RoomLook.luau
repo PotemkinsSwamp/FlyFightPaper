@@ -293,7 +293,14 @@ function RoomLook.start()
 		local new, old = MaterialService:FindFirstChild(name), MaterialService:FindFirstChild(name .. " Old")
 		if new and old then bumps[name] = { new = new, old = old } end
 	end
-	local function update() apply(player:GetAttribute("InMatch") == true and not player:GetAttribute("DevTodayLook")) end
+	-- The main menu looks into the room too (MenuDesk): from its first time up the room keeps the match's look (the Hangar and back
+	-- again would light it anew each time).
+	local menu = false
+	local function update()
+		menu = menu or Root:GetAttribute("MenuView") == true
+		apply((menu or player:GetAttribute("InMatch") == true) and not player:GetAttribute("DevTodayLook"))
+	end
+	Root:GetAttributeChangedSignal("MenuView"):Connect(function() if not menu then update() end end)
 	player:GetAttributeChangedSignal("InMatch"):Connect(update)
 	Root:GetAttributeChangedSignal("Quality"):Connect(function() edges.Enabled = state and Root:GetAttribute("Quality") ~= "Low" end)
 	player:GetAttributeChangedSignal("DevTodayLook"):Connect(update)

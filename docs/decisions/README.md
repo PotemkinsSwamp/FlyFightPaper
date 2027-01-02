@@ -6,6 +6,7 @@ affects. If a decision is reversed, add a new note and mark the old one "Replace
 Claude's own smaller calls waiting for Alan's review live in [STATE](../../state/STATE.md) under
 "Decisions to review". Back to [HOME](../HOME.md).
 
+- [2027-01-02 The main menu is the Launch Desk: your plane on the runway, one press throws it](2027-01-02-launch-desk.md)
 - [2027-01-02 The winners stand on the bell tower, and the gold boost is all gold](2027-01-02-winners-on-the-bell-tower.md)
 - [2027-01-02 The day's modes after his playtest: poppers, gold boost, desks closed, the blimp can win](2027-01-02-the-modes-after-the-playtest.md)
 - [2027-01-01 The bots follow each player, and a bot is a list of skills with weights](2027-01-01-bots-follow-each-player.md)

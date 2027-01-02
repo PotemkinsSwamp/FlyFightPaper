@@ -200,7 +200,7 @@ function Quick.start(getPlane, fly) -- `fly`: throw the plane from the desk
 			and not (boxed() and (DayState.view.phase ~= "FIGHT" or player.Character or Root:GetAttribute("InBox"))) and not Root:GetAttribute("Cutscene")
 			and not Quick.busy() and not (pressed == plane and os.clock() - asked < AGAIN)
 			or Root:GetAttribute("HangarBreak") and plane and plane:GetAttribute("State") == "DESK" and not Root:GetAttribute("OverlayOpen") and not Root:GetAttribute("Showroom")
-				and not Quick.sheet
+				and not Quick.sheet and not Root:GetAttribute("MenuView")
 		if not on then
 			if since then since, gui.Enabled = nil, false end
 			return

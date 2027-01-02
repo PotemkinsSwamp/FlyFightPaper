@@ -966,6 +966,16 @@ function Runtime:rivalAttributes(player,key)
 end
 -- Studio only, the dev menu's marks (Alan 2026-12-16): the nearest flying enemy bot that isn't marked yet (or `bot`)
 -- becomes your rival or wanted, or you become wanted ("me"), in the round's own books.
+-- Whoever looks at the main menu has a desk kept (FlightService:reserve). Not a new player (straight to a desk: RoundRuntime join), nor
+-- somebody still being moved to another room. ponytail: one bot fewer for each, for as long as they stay there.
+function Runtime:menuDesks()
+ if self:tutorialRoom() or self.clockMenu and os.clock()<self.clockMenu then return end
+ self.clockMenu=os.clock()+.5
+ for _,player in ipairs(Players:GetPlayers()) do
+  if not self.flight.kept[player] and self:atMenu(player) and player:GetAttribute("RoomSettled")
+   and not player:GetAttribute("NewPilot") and not player:GetAttribute("Routing") and not player:GetAttribute("InMatch") then self.flight:reserve(player) end
+ end
+end
 function Runtime:atMenu(player) return not (self.flight.pilots[player] or self.joined[player] or self.matchmaking and self.matchmaking.transfers[player]) end
 -- On joining, and whenever the testers' list comes in or changes: the Test button (DevTools) for who is on it, their test
 -- account back on if they left on it, and off for somebody taken off the list (at the menu; in a match it ends with their visit).
@@ -1327,12 +1337,12 @@ function Runtime:begin(mode)
  for player in pairs(self.joined) do
   if player.Parent and self.profiles:view(player) and not self.flight.pilots[player] then
    local key,skin,trail=self.flight.selectedLooks(player)
-   local kept=self.flight:giveBack(player)
+   local kept=self.flight:giveBack(player,true)
    local p=self.flight:add(player,{loadout=self.flight.selectedLoadout(player),skin=skin,trail=trail,lookKey=key,seat=kept and kept.seat})
    if p then self:bind(p);player:SetAttribute("JoinQueued",false) else self:queueJoin(player) end
   end
  end
- for player in pairs(table.clone(self.flight.kept)) do self.flight:giveBack(player) end -- (still at the menu: a new round, a new desk)
+ for _,kept in pairs(self.flight.kept) do kept.worn=nil end -- (still at the menu: a new round, a whole plane)
  -- Planes carried over join the new round (and get their team) before bots fill the empty desks around them.
  local function bindNew() for _,p in pairs(self.flight.pilots) do if not p.practice and (not p.identity or p.identity.matchId~=self.engine.round.id) then self:bind(p) end end end
  self.day:stop();bindNew();self.bots:fill();bindNew();self.day:begin(mode or "FFA")
@@ -1815,7 +1825,7 @@ function Runtime:join(player)
  if not self.engine.round or self.engine.phase=="READY" then local voted=self.ballot:take();self:begin(Root:GetAttribute("DevMode") or voted)
  elseif self.engine.phase=="ACTIVE" and not self.flight.pilots[player] then
   local key,skin,trail=self.flight.selectedLooks(player)
-  local kept=self.flight:giveBack(player) or {} -- (their own desk, back from the menu)
+  local kept=self.flight:giveBack(player,true) or {} -- (their own desk, from the menu)
   local p=self.flight:add(player,{loadout=self.flight.selectedLoadout(player),skin=skin,trail=trail,lookKey=key,seat=kept.seat,worn=kept.worn})
   if p then self:bind(p);player:SetAttribute("JoinQueued",false)
   else self:queueJoin(player) end
@@ -2168,6 +2178,7 @@ function Runtime:step(dt)
  if self.rewardQueue then self.rewardQueue:step() end
  if self.voice then self:stepVoice() end
  if self.ballot then self.ballot:look() end
+ self:menuDesks()
  -- The tutorial room has no match: the round engine waits (Studio's stand-in room resumes its paused match after).
  for _,p in pairs(self.flight.pilots) do if p.pin and p.player and not p.area and p.model:GetAttribute("State")=="FLYING" then self:rangeTargets(p.player,p) end end
  if self.flight.tutorialRoom then return end

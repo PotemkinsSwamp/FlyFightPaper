@@ -461,6 +461,7 @@ local playing = false
 
 -- Each joint's turn in the chair, read off the real kid (Roblox's sit, held by AvatarService). nil until it sits.
 local RoomLife = require(script.Parent.RoomLife)
+local MenuDesk = require(script.Parent.MenuDesk)
 local function seatedTurns(kid)
 	local turns, any = {}, false
 	for _, j in kid:GetDescendants() do
@@ -498,11 +499,15 @@ local function plain()
 	end
 	return plainBody:Clone()
 end
--- Gets the stand-in ready while the plane waits at its desk.
+-- Gets the stand-in ready while the plane waits at its desk, or while the main menu shows yours there (MenuDesk): Play throws it at once.
+local function parked()
+	local plane = MenuDesk.plane() or getPlane()
+	return plane and (plane.Name == "MenuPlane" or plane:GetAttribute("State") == "DESK") and plane or nil
+end
 local function prepare()
-	local plane = getPlane()
+	local plane = parked()
 	local body = plane and plane.Parent and plane:FindFirstChild("Root")
-	if not body or plane:GetAttribute("State") ~= "DESK" or playing then return end
+	if not body or playing then return end
 	local kid = myKid()
 	if ready and ready.kid == kid and (ready.stage.spot.Position - body.Position).Magnitude < 1 then return end
 	if ready then ready.double.model:Destroy(); ready = nil end
@@ -523,10 +528,15 @@ local function prepare()
 		double.plain = true
 	end
 	for _, piece in Throw.hangarPieces(stage.hangar) or {} do piece:Destroy() end -- (loads the cut once, ahead of the click)
-	if getPlane() ~= plane or not kid.Parent then double.model:Destroy(); return end
+	if not parked() or not kid.Parent then double.model:Destroy(); return end
 	ready = { kid = kid, stage = stage, double = double }
 end
 
+-- The kid is ready to throw the plane on the desk (Play at the main menu waits a moment for that: MenuController).
+function Throw.ready()
+	local body = getPlane and getPlane() and getPlane():FindFirstChild("Root")
+	return ready ~= nil and body ~= nil and ready.kid.Parent ~= nil and (ready.stage.spot.Position - body.Position).Magnitude <= 1
+end
 -- LAUNCH: `fire` sends the launch to the server. With no throw to play it goes at once, as before. With one, it goes
 -- when the takeoff it starts will end about a second after the plane leaves the hand (at once for a slow plane, up to
 -- a second and a half in for the fastest), so the thrown copy has time to fly onto the real plane's path.
@@ -541,7 +551,7 @@ function Throw.launch(fire)
 	local copy, size
 	-- (not while the desk is busy with a repair or refold: the server finishes that job at the launch, and the plane in the
 	-- kid's hand would still be the old one)
-	if body and Root:GetAttribute("LaunchThrow") ~= false and atDesk() and here() then copy, size = Throw.planeCopy(plane) end
+	if body and Root:GetAttribute("LaunchThrow") ~= false and atDesk() and here() then copy, size = Throw.planeCopy(MenuDesk.plane() or plane) end -- (from the menu: the match's own plane is a moment old, and not drawn yet)
 	if not copy then fire(); return end
 	local stage, double = ready.stage, ready.double
 	local Moves = Throw.Moves

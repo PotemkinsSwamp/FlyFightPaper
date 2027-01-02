@@ -58,6 +58,20 @@ function Spec.run()
    assert(f:giveBack(player).worn==nil and f:seat()==1,"a plane that was down comes back whole; the desk is free again")
   end)
  end)
+ test("somebody at the main menu has a desk kept: nobody sits or lands there, and it is theirs when they join",function()
+  local player={UserId=12345,DisplayName="Test pilot"}
+  withAddedPilot({UserId=7,DisplayName="Another"},{},function(f,p)
+   f:remove(p);f.padReservations={};f.kept={}
+   local told,left
+   f.onKept=function(who,seat) told=who==player and seat end;f.onGivenBack=function(who) left=who end
+   f:reserve(player);f:reserve(player)
+   assert(told==1 and f:seat()==nil and f.padReservations["desk:1"]=="12345")
+   local back=assert(f:add(player,{seat=f:giveBack(player,true).seat}))
+   assert(back.seat==1 and left==nil and next(f.kept)==nil,"the kid at the desk stays")
+   f:remove(back);f.padReservations={};f:reserve(player);f:giveBack(player)
+   assert(left==player and next(f.padReservations)==nil and f:seat()==1,"gone somewhere else: the desk is free")
+  end)
+ end)
  test("a quick launch puts the same plane at the end of its runway, flying, and leaves the desk free",function()
   withAddedPilot({UserId=12345,DisplayName="Test pilot"},{},function(f,p)
    local flown;f.fly=function(_,pilot) flown=pilot end

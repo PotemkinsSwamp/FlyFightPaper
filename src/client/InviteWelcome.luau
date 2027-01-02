@@ -58,11 +58,9 @@ end
 
 function InviteWelcome.start(board)
 	local player = Players.LocalPlayer
-	local drawing = board.frame:FindFirstChild("Drawing1", true)
-	-- On the board, in the drawing's place.
-	local pinned, pinnedTag, pinnedFrom, pinnedLeft = chest(drawing.Parent, "InviteChest")
-	pinned.Position, pinned.Rotation, pinned.UIScale.Scale = drawing.Position, drawing.Rotation, 0.95
-	PaperUI.phone(pinned, { Position = drawing.Position - UDim2.fromOffset(0, 45) }) -- (its phone tag is taller: clear of the invite note)
+	-- On the main menu, right of the left-hand buttons (MenuBoard's own stage).
+	local pinned, pinnedTag, pinnedFrom, pinnedLeft = chest(board.stage, "InviteChest")
+	pinned.Position, pinned.Rotation, pinned.UIScale.Scale = UDim2.fromOffset(290, 470), -4, 0.5
 	local again = Instance.new("TextButton")
 	again.Name, again.Text, again.BackgroundTransparency, again.Size, again.Parent = "Again", "", 1, UDim2.fromScale(1, 1), pinned
 
@@ -106,8 +104,11 @@ function InviteWelcome.start(board)
 		-- The chest flies to its place on the board, getting smaller, then the board's own one takes over.
 		local info = TweenInfo.new(0.6, Enum.EasingStyle.Quad, Enum.EasingDirection.InOut)
 		cover.BackgroundTransparency = 1
-		TweenService:Create(big, info, { Position = pinned.Position, Rotation = pinned.Rotation }):Play()
-		local shrink = TweenService:Create(big.UIScale, info, { Scale = pinned.UIScale.Scale })
+		-- (its place and size on this sheet: the menu's stage has its own scale)
+		local middle = pinned.AbsolutePosition + pinned.AbsoluteSize / 2 - sheet.AbsolutePosition
+		local per = sheet.AbsoluteSize.X / sheet.Size.X.Offset
+		TweenService:Create(big, info, { Position = UDim2.fromOffset(middle.X / per, middle.Y / per), Rotation = pinned.Rotation }):Play()
+		local shrink = TweenService:Create(big.UIScale, info, { Scale = pinned.AbsoluteSize.X / per / 400 })
 		shrink:Play()
 		shrink.Completed:Wait()
 		cover.Visible = false
@@ -121,7 +122,6 @@ function InviteWelcome.start(board)
 		local name = player:GetAttribute("InviteChest")
 		local id = player:GetAttribute("InviteFace")
 		pinned.Visible = type(name) == "string" and not showing
-		drawing.Visible = not pinned.Visible and not showing
 		if type(name) ~= "string" then close(false); return end
 		title.Text = name .. " invited you!"
 		for _, w in { pinnedFrom, bigFrom } do w.Text = "From " .. name end

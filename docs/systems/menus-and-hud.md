@@ -1,9 +1,13 @@
 # Menus and HUD
 
 ## What the player sees
-Every screen is made of classroom crafts: a bulletin-board main menu, a kraft-folder hangar, lined-paper results, crayon lettering. In flight the HUD shows the aim circle and nose dot, health, Lift and boost, weapon readiness and heat, lock-on warnings, enemy markers with edge arrows, the kill feed and the round strip.
+Every screen is made of classroom crafts: a main menu on your own hangar's runway, a kraft-folder hangar, lined-paper results, crayon lettering. In flight the HUD shows the aim circle and nose dot, health, Lift and boost, weapon readiness and heat, lock-on warnings, enemy markers with edge arrows, the kill feed and the round strip.
 
-## Where it stands (2026-12-04)
+## Where it stands (2027-01-02)
+**The main menu is the Launch Desk (2027-01-02, [why](../decisions/2027-01-02-launch-desk.md); in the open FFP Test Studio window, not saved or published, not in the public game).** Seen in the hidden running copy at
+1600 x 900 and a phone's shape: every button and its way back, Play from the menu, from the middle of a winners' scene and from the break, leaving and playing again, a duel against a bot start to end, a Hangar visit,
+low mode, a gift, an invite chest, full badges, a 20-letter name, a day without a mode, a full room's message, and a brand-new pilot's start (unchanged). The menu is up in about the time the corkboard took (20.7 s against 20.0 s in
+that copy, one run each). **Not seen:** a real Studio Play, a real phone, a room full of real people.
 **Going down shows what the flight earned (2026-12-26, `GoingDown`, on the `part-upgrades` branch, in FFP Test 196, not in the public game; [the bar climbing level by level](../plan/GOING-DOWN-PAYOUT-PLAN.md) only on the branch):** at the top right, clear of the
 fold cam's cards and of Launch, up to six Paper slips slam onto one count, burst into XP scraps and fill the level bar; launching early rushes the rest
 in at four times the speed. Launch has a plane taking off across it, Hangar a still picture of the desk. In the air the same pictures pop up with "+2"
@@ -431,7 +435,9 @@ The full look brief is in [Art direction](../vision/ART_DIRECTION.md) ("Menu and
 | `src/shared/TouchWords.luau` | Phone wording: "Click" becomes "Tap", "hold left click" "hold FIRE", key hints like [Space] go; TouchControls rewrites every text on screen with it on a touch screen, and puts the PC words back when the mouse takes over again (a touch laptop, Studio's Device Simulator; Settings' Shift plate stayed "BOOST" before, 2026-12-14) (tests: `tests/unit/TouchWords.spec.luau`, which also checks every lesson's text) |
 | `src/server/AimTuner.luau` | How much aim help each player gets: each match's score moves it a little for the next, never under half; kept 45 days in a MemoryStore. Test: `tests/unit/AimTuner.spec.luau` |
 | `src/shared/AimHelp.luau` | Phone aim help numbers: how far a shot bends to the ring, how much the stick slows over an enemy, which plane the marker is on and the guide is hooked onto (tests: `tests/unit/AimHelp.spec.luau`) |
-| `src/client/MenuBoard.luau` | Bulletin-board main menu. Codes beside Boosts opens the Shop on [Codes](economy-and-shop.md#creator-codes); "Join our group" hangs beside the free chest, under it (2026-12-30) |
+| `src/client/MenuBoard.luau` | The main menu's buttons (Launch Desk, 2027-01-02): badge that unfolds into the profile card, Today, Paper, [Codes](economy-and-shop.md#creator-codes), Settings, the two side columns, Play and Duel; its stage is 900 high on a PC, 780 on a phone |
+| `src/client/MenuDesk.luau` | What stands behind them: the view of your hangar's runway and your plane on it, kept in step with your loadout and skin, handed over to the launch |
+| `src/client/MenuLife.luau` | What moves there: three planes past the door (not in low mode), the breeze that rocks your plane, the paper scraps |
 | `src/client/ChestsScreen.luau` | The chest shelf (`HangarChests`) over the main menu, opened by the board's chest; skin chests first, Skins/Trails inside; X back to the menu |
 | `src/client/BoostsScreen.luau` | Boosts: a strip under Rewards on the main menu (lower on a phone, clear of Rewards' tap area), and half of the Hangar's row on the in-match clipboard ([what it does](economy-and-shop.md#boosts-you-keep-2026-12-19)) |
 | `src/client/FeedbackScreen.luau` | Feedback: bug reports and ideas, from the main menu's small strip and the in-match clipboard ([how it works](../plan/BUG-REPORT-PLAN.md)) |

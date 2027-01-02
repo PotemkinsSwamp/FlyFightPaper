@@ -222,7 +222,7 @@ function VoteLine.start(playerGui, here)
 	local function frame()
 		local at = here() == true
 		choose.step(view, at)
-		local on = at and not Root:GetAttribute("OverlayOpen") and not Root:GetAttribute("Showroom") and not Quick.sheet
+		local on = at and not Root:GetAttribute("OverlayOpen") and not Root:GetAttribute("Showroom") and not Quick.sheet and not Root:GetAttribute("MenuView")
 		local now = os.clock()
 		if ending and (now >= ending or not at) then ending, done = nil, true end
 

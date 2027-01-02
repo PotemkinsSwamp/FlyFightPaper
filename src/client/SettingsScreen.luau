@@ -79,7 +79,7 @@ function SettingsScreen.new(playerGui, api)
 	image(sheet, "BinderRight", UI.hangarShelf.binderRight, BX + 683, BY, 684, 954)
 	image(sheet, "TitleTape", UI.ingame.tapeLabel, BX + 50, BY + 46, 560, 92, -2)
 	loud(sheet, "Title", "Settings", BX + 330, BY + 94, 70, 480).Rotation = -2
-	image(sheet, "Plane", UI.mainmenu.plane, BX + 450, BY + 790, 130, 113)
+	local drawn = image(sheet, "Plane", UI.mainmenu.plane, BX + 450, BY + 790, 130, 113) -- (in a match; at the main menu two strips lie there)
 	local closeBox = image(sheet, "CloseBox", UI.mainmenu.boxRed, BX + 683 + 548, BY + 34, 100, 98)
 	local close = Instance.new("ImageButton")
 	close.Name, close.BackgroundTransparency, close.Image, close.Size, close.Parent = "Close", 1, "", UDim2.fromScale(1, 1), closeBox
@@ -349,8 +349,16 @@ function SettingsScreen.new(playerGui, api)
 		whiteWords(chosen)
 		openTabs[i] = chosen
 	end
+	-- At the main menu, two more under them (Alan 2027-01-02: off the menu itself, into Settings).
+	local more = Instance.new("Frame")
+	more.Name, more.BackgroundTransparency, more.Size, more.Parent = "More", 1, UDim2.fromScale(1, 1), sheet
+	for i, each in { { "Feedback", UI.mainmenu.strip.blue, function() api.feedback() end }, { "What's new", UI.mainmenu.strip.yellow, function() api.news() end } } do
+		whiteWords(PaperUI.button(more, each[1], each[2], each[1], BX + 50 + (i - 1) * 276, BY + 796, 262, 84, i == 1 and -1 or 1, each[3], T(40)))
+	end
 	show(1)
 	cover:GetPropertyChangedSignal("Visible"):Connect(function()
+		more.Visible = not game:GetService("Players").LocalPlayer:GetAttribute("InMatch")
+		drawn.Visible = not more.Visible
 		if cover.Visible then show(1) else waiting = nil end -- opens on Controls; a key wait ends when it closes
 	end)
 

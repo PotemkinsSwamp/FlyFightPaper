@@ -751,6 +751,10 @@ function RoundEnd.start()
 		end
 	end
 	Root:WaitForChild("RoundView").OnClientEvent:Connect(update)
+	-- Joined, or left, in the middle of a break (above, only a new phase says it: their Launch flew into a round that was over).
+	player:GetAttributeChangedSignal("InMatch"):Connect(function()
+		Root:SetAttribute("HangarBreak", state.phase == "HANGAR" and player:GetAttribute("InMatch") or nil)
+	end)
 	player:GetAttributeChangedSignal("RankPoints"):Connect(function() state.rankAt = os.clock() end)
 	Root:GetAttributeChangedSignal("OneLitThing"):Connect(function() if state.snap then update(state.snap) end end)
 	-- The Hangar opened during the winners' scene ends the scene on this screen (both want the camera); the report card

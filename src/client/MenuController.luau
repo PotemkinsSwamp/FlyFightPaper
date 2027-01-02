@@ -9,6 +9,7 @@ local Options=require(script.Parent.Options)
 local Tutorial=require(script.Parent.Tutorial)
 local Loading=require(script.Parent.Loading)
 local Board=require(script.Parent.MenuBoard)
+local MenuDesk=require(script.Parent.MenuDesk)
 local SettingsScreen=require(script.Parent.SettingsScreen)
 local PauseScreen=require(script.Parent.PauseScreen)
 local ShopScreen=require(script.Parent.ShopScreen)
@@ -110,8 +111,9 @@ function Menu.start()
    if again then again() end
   else home() end
  end
+ MenuDesk.start()
  local board=Board.new(gui.Parent,{
-  play=function()Loading.town(function()action:FireServer("join")end)end,
+  play=function()Loading.town(function()state.launching=true;action:FireServer("join")end)end,
   duel=function()DuelMenu.open()end,
   hangar=function()Menu.show("hangar")end,
   settings=function()Audio.opened("paper");state.screen="settings";render()end,
@@ -142,6 +144,8 @@ function Menu.start()
  local settingsScreen=SettingsScreen.new(gui.Parent,{
   save=function(settings) saveSettings(settings) end,
   back=function()state.screen="home";render()end,
+  feedback=function()Menu.show("feedback")end, -- (off the main menu since 2027-01-02)
+  news=function()state.screen="home";render();WhatsNew.open()end,
   -- The touch buttons are being dragged: no menu shows (render), and what was up comes back after, the one behind too.
   moving=function(on)
    local was=state.moving
@@ -160,7 +164,7 @@ function Menu.start()
   play=function()
    if player:GetAttribute("InMatch") then home();overlay(false);return end
    Loading.town(function()
-    action:FireServer("join")
+    state.launching=true;action:FireServer("join")
     task.delay(3,function() if not player:GetAttribute("InMatch") and state.screen=="hangar" then state.screen="home";render() end end)
    end)
   end,
@@ -383,7 +387,7 @@ render=function()
   -- Tab opens the scoreboard over the game (Scoreboard); the Menu button and Esc open the menu (Alan 2026-11-06).
   if input.KeyCode==Enum.KeyCode.Tab and not Input:GetFocusedTextBox() and player:GetAttribute("InMatch") then
    if not state.overlay then Root:SetAttribute("StandingsOpen",not Root:GetAttribute("StandingsOpen") or nil) end
-  elseif input.KeyCode==Enum.KeyCode.Escape and player:GetAttribute("InMatch") then escape() end
+  elseif input.KeyCode==Enum.KeyCode.Escape then if player:GetAttribute("InMatch") then escape() else board.fold() end end
  end)
  GuiService.MenuOpened:Connect(function()if player:GetAttribute("InMatch") then overlay(true) end end)
  Root:WaitForChild("RoundView").OnClientEvent:Connect(function(snap)
@@ -656,22 +660,39 @@ render=function()
    pcall(notify.PromptOptIn,notify)
   end)
  end)
- if autoPlay and not player:GetAttribute("NewPilot") then task.defer(function() Loading.town(function()action:FireServer("join")end) end) end
+ if autoPlay and not player:GetAttribute("NewPilot") then task.defer(function() Loading.town(function()state.launching=true;action:FireServer("join")end) end) end
  -- After Play the menu stays up until your plane is really here: InMatch comes up to a few seconds before it, and in between
  -- the screen showed wherever the camera had been left, the Hangar's room most of all (Alan 2026-12-22).
  local function here()
   local plane=workspace:FindFirstChild("Planes") and workspace.Planes:FindFirstChild(tostring(player.UserId))
   return plane and plane:FindFirstChild("Root") or player:GetAttribute("JoinQueued") or Root:GetAttribute("WinnersMoment") or not player:GetAttribute("InMatch")
  end
+ -- One press of Play flies (Alan 2027-01-02, docs/decisions/2027-01-02-launch-desk.md): the plane is on its desk, so the kid throws it, or in
+ -- the break it says "ready". Waits a moment for the kid, never for long: without them the plane just goes.
+ local function atDesk()
+  local plane=workspace:FindFirstChild("Planes") and workspace.Planes:FindFirstChild(tostring(player.UserId))
+  return plane and plane:GetAttribute("State")=="DESK" and not plane:GetAttribute("Practice") and player:GetAttribute("InMatch")
+   and not Root:GetAttribute("Duel") and not Root:GetAttribute("WinnersMoment") and not Root:GetAttribute("TutorialOpen") and not player:GetAttribute("NewPilot")
+ end
  player:GetAttributeChangedSignal("InMatch"):Connect(function()
-  if player:GetAttribute("InMatch") and not here() then
+  local launching=state.launching and player:GetAttribute("InMatch")
+  state.launching=nil
+  local fromBoard=launching and board.frame.Visible and state.screen=="home"
+  if player:GetAttribute("InMatch") and (launching or not here()) then
    local since=os.clock();state.boarding=since
    while not here() and os.clock()-since<6 do task.wait() end
    if state.boarding~=since then return end
+   if fromBoard then MenuDesk.stay();board.clear() end
+   local Throw=require(script.Parent.LaunchThrow)
+   local waited=os.clock()
+   while launching and atDesk() and (os.clock()-waited<0.22 or os.clock()-waited<1.5 and Root:GetAttribute("LaunchThrow")~=false and not Root:GetAttribute("HangarBreak") and not Throw.ready()) do task.wait() end
+   if state.boarding~=since then MenuDesk.handOver(0.3);return end
   end
   state.boarding,state.straight=nil,nil
   if player:GetAttribute("InMatch") then Tutorial.arriving=false;Boosts.dismiss();CodeGift.dismiss() end
   state.screen="home";state.fromDesk,state.under=false,nil;table.clear(trail);state.overlay=false;Overlay.clear();render()
+  if launching and atDesk() then Quick.launch() end
+  MenuDesk.handOver(0.45)
  end)
  -- A first visit (Alan 2026-12-23, docs/decisions/2026-12-23-the-first-sixty-seconds.md): no menu, no pages, straight to
  -- the desk in a running match behind the one loading screen. Only a beginner with a friend here is asked something first

@@ -41,6 +41,7 @@ local Quick = require(script.Parent.QuickLaunch)
 local EconomyRules = require(Root.Shared.EconomyRules)
 local Friends = require(Root.Generated.Economy).friends
 local dress = require(script.Parent.TornPaper).dress
+local MenuDesk = require(script.Parent.MenuDesk)
 local DeskHangar = {}
 local player = Players.LocalPlayer
 local WHITE = Color3.new(1, 1, 1)
@@ -838,7 +839,7 @@ function DeskHangar.new(playerGui, api)
 		live = plane
 		showBox(plane)
 		-- (the hangar's furniture may never stop the rest: an error in it left this whole screen over the flight, 2026-12-29)
-		local ok, why = pcall(walls.update, plane, visible)
+		local ok, why = pcall(walls.update, MenuDesk.plane() or plane, visible)
 		if not ok and why ~= self.told then self.told = why; warn("HangarWalls: " .. tostring(why)) end
 		Quick.sheet = sheet ~= nil
 		if visible and not cover.Visible and FirstVisit.finished() > 1 then Report.offer("desk rewards", "seen"); Report.offer("desk invite", "seen") end
