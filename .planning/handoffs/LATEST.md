@@ -1,6 +1,8 @@
 # Latest FlyFightPaper handoffs
 
-**START HERE.** [Volcano review in Codex](handoff-2027-01-01-update-one-lane-volcano-review.md). Ten concepts ready. The game contains the walkable placeholders only.
+**START HERE.** [Built volcano stands](handoff-2027-01-01-update-one-lane-volcano-stands.md). Detailed local walkthrough ready for review.
+
+Previous [Volcano concept review](handoff-2027-01-01-update-one-lane-volcano-review.md).
 
 Previous menu study. [Returning pilot menu and Flight Club](handoff-2027-01-01-update-one-lane-menu-to-flight-club.md). Alan rejected the strip layout.
 
