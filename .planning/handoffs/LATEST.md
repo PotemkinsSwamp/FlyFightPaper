@@ -1,8 +1,8 @@
 # Latest FlyFightPaper handoffs
 
-**START HERE.** [Built volcano stands](handoff-2027-01-01-update-one-lane-volcano-stands.md). Detailed local walkthrough ready for review.
+**START HERE.** [Flight Club ground sites and FFP Test 353](handoff-2027-01-01-update-one-lane-ground-club.md). Local only. See the same design record for Alan's notes and the remaining work.
 
-Previous [Volcano concept review](handoff-2027-01-01-update-one-lane-volcano-review.md).
+Previous [Volcano stands](handoff-2027-01-01-update-one-lane-volcano-stands.md).
 
 Previous menu study. [Returning pilot menu and Flight Club](handoff-2027-01-01-update-one-lane-menu-to-flight-club.md). Alan rejected the strip layout.
 
