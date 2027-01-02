@@ -93,7 +93,7 @@ local function flat(parent, color, name)
 	return { part = part, gui = gui, fill = fill }
 end
 
--- On a duel's roof (kit.roof) the sheet shows that instead (Alan 2027-01-01: "it's a different image"): whoever won, one or two, arms up on the
+-- On a duel's roof or the bell tower (kit.roof) the sheet shows that instead (Alan 2027-01-01: "it's a different image"): whoever won, one to three, arms up on the
 -- tallest building, a big 1 over the first, in crayon strokes.
 local function onRoof(kit, sheet)
 	local V, ink = Vector2.new, Color3.fromRGB(45, 42, 55)
@@ -129,9 +129,10 @@ local function onRoof(kit, sheet)
 		end
 		pen(color, { V(x, neck), V(x + 2, (neck + hip) / 2), V(x, hip) }, false, 34)
 	end
-	local two = kit.roof.winners == 2
+	local two, three = kit.roof.winners == 2, kit.roof.winners == 3
 	local first = two and 590 or 512
 	if two then kid(415, 230, Color3.fromRGB(50, 110, 230)) end
+	if three then kid(668, 230, Color3.fromRGB(50, 110, 230)); kid(356, 205, Color3.fromRGB(70, 160, 70)) end
 	kid(first, 290, Color3.fromRGB(225, 50, 45))
 	local one = Color3.fromRGB(235, 150, 10)
 	pen(one, { V(first - 26, 92), V(first - 4, 74), V(first + 10, 52), V(first + 10, 110), V(first + 10, 158) }, false, 20)

@@ -19,7 +19,7 @@ All modes but the blimp, with bots, through the Dev menu's "Next: ..." buttons. 
 |---|---|---|
 | Bots do not play the objective enough, in any mode: "a game mode toggle" | Few are sent (one a ball in Paper Grab, 2 or 3 in Homework) and the rest fight as in any match | built 2027-01-02 |
 | "Pad open, approach ring / wait here" floats about near the free desk. Should be like "Your hangar", locked above it, for a beginner's first matches | An old note, pushed to the screen's edge when the desk is out of view | built 2027-01-02 |
-| Winners' circle: like the duels', on the bell tower or the highest flat roof, slams, emotes still going | | bell tower, his choice 2027-01-02; beats first |
+| Winners' circle: like the duels', on the bell tower or the highest flat roof, slams, emotes still going | Bell tower, [his beats](../decisions/2027-01-02-winners-on-the-bell-tower.md) | built 2027-01-02 |
 | Say when somebody flies the wrong way | | built 2027-01-02 |
 
 ## Paper Grab

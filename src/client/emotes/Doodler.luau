@@ -68,6 +68,9 @@ local DRAWING = {
 	books = { { RED, true, { V(370, 860), V(660, 855), V(662, 772), V(366, 776) } },
 		{ BLUE, true, { V(390, 776), V(640, 773), V(643, 690), V(386, 693) } },
 		{ GREEN, true, { V(410, 692), V(620, 689), V(623, 606), V(406, 609) } } },
+	-- on the bell tower or a duel's roof (kit.roof): the tower under them instead, its bell in it
+	tower = { { RED, true, { V(392, 860), V(640, 857), V(643, 609), V(389, 612) } },
+		{ GOLD, true, { V(450, 800), V(478, 768), V(488, 708), V(516, 684), V(544, 708), V(554, 768), V(582, 800) } } },
 	kid = { { BLACK, true, ring(V(515, 335), 56, 12, 0.05) },
 		{ BLACK, false, { V(515, 392), V(514, 446), V(513, 500) } },
 		{ BLACK, false, { V(513, 500), V(498, 553), V(484, 606) } },
@@ -117,7 +120,7 @@ end
 -- Returns: whether they look at 1st and how long they hold it, when the turn starts, how fast it goes, when the
 -- drawing is shown, and every stroke with its seconds (the ones with no time to be drawn on screen are finished
 -- while the notebook faces the kid, `hidden`).
-local function plan(seen, place)
+local function plan(seen, place, roof)
 	local p = { look = true, hold = LOOK.HOLD + (place == 3 and LATE_3RD or 0), speed = 1 }
 	local lookEnd = LOOK.UP + p.hold + LOOK.DOWN
 	local length = TURN.READ + TURN.TAKE + TURN.GAP + TURN.SPIN + TURN.CLOSE
@@ -134,7 +137,7 @@ local function plan(seen, place)
 	p.hidden = p.turn + TURN.READ / s * 0.6 -- the page faces the kid, away from us
 	p.strokes = {}
 	local function add(name, from, to)
-		local list = DRAWING[name]
+		local list = DRAWING[name == "books" and roof and "tower" or name]
 		for i, stroke in list do
 			local span = (to - from) / #list
 			table.insert(p.strokes, { color = stroke[1], closed = stroke[2], points = stroke[3], from = from + (i - 1) * span, to = from + i * span })
@@ -343,7 +346,7 @@ function Doodler.step(st, since, _shot, steady, winners)
 		local me, top = winners[who.place], winners[1]
 		-- 1 looks to the kid's own left (1st on the picture's right), -1 to their right
 		st.side = (me and top and me ~= top and (top.spot - me.spot):Dot(steady.RightVector) < 0) and -1 or 1
-		st.plan = plan(st.kit.seenFor and st.kit.seenFor() or 10.4, who.place)
+		st.plan = plan(st.kit.seenFor and st.kit.seenFor() or 10.4, who.place, st.kit.roof)
 		if st.gui then
 			st.strokes = {}
 			for i, stroke in st.plan.strokes do

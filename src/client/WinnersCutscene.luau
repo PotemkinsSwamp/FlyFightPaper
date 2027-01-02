@@ -1,11 +1,7 @@
--- The winners' moment (Alan 2026-11-19, docs/decisions/2026-11-19-winners-circle-redo.md): "Pencils down!", the
--- room's lights fade to near-dark, and in the dark the camera glides from wherever you are (your plane or the
--- hangar) to one steady shot of the three winner desks by the chalkboard. Local copies of the top 3 already stand on
--- their desks as dark shapes. A spotlight clicks on over 3rd, then 2nd,
--- then 1st, each with its name plate (place, name, points), and each starts their emote in their own light. The
--- camera stays on all three (no zoom in, no confetti: Alan 2026-11-19), then the lights come up as it glides back and
--- the results card shows. Each winner stands on a stack of books, 1st's the tallest.
--- It all happens on this screen only: the server's seated avatars are just hidden here.
+-- The winners' moment after a class match (Alan 2027-01-02, docs/plan/WINNERS-CIRCLE-PLAN.md): "Pencils down!", then the top three on the bell
+-- tower, each dropping in front of the bell with a ring of it, a thud and dust, each with a name plate (place, name, points) and their emote,
+-- while the camera circles them; then the results card. The emotes themselves are here too, for the duel's roof (DuelRoof) and the emote shop's TV.
+-- It all happens on this screen only.
 local RunService = game:GetService("RunService")
 local Players = game:GetService("Players")
 local Root = game:GetService("ReplicatedStorage"):WaitForChild("FlyFightPaper")
@@ -29,74 +25,33 @@ local EMOTES = {
 	{ "rbxassetid://10714340543", "rbxassetid://10714403700", "rbxassetid://10714386947", "rbxassetid://6862001787",
 		"rbxassetid://10714068222", "rbxassetid://10714352626", "rbxassetid://10714366910", "rbxassetid://10713988674" }, -- Floss, Rock On, Samba, Cha Cha, Dolphin, Happy, Side to Side, Block Partier
 }
--- Seconds. The banner alone, the lights fading out, the glide over in the dark. After arriving: 3rd's spotlight at
--- LIGHT_AT, then 2nd's and 1st's TURN apart.
-local BANNER, DIM, GLIDE = 0.5, 1.5, 2.0
-local LIGHT_AT, TURN = 0.6, 1.0
+-- The bell tower (Alan 2027-01-02, docs/plan/WINNERS-CIRCLE-PLAN.md): "Pencils down!" over the room, then the camera rushes up the tower from the
+-- street and the three drop in front of the bell, 3rd, 2nd, 1st, each with a ring of it, a thud, dust and a shake. Then it circles slowly round
+-- them while they do their emotes, and the report card slams down. No spotlights, no dark. The duel's roof (DuelRoof) is the model for it.
+-- Seconds: the banner, the way up; after arriving 3rd's turn at LIGHT_AT, 2nd's and 1st's TURN apart (they land LANDS before it: the emote starts).
+local BANNER, CLIMB = 2.2, 1.8
+local ARRIVE = BANNER + CLIMB -- (WinnersSound rings the bell on the same clock)
+local LIGHT_AT, TURN, LANDS = 0.6, 1.0, 0.1
 local CARD = 10 -- the results card's seconds at the end of the winners' moment (Alan 2026-10-18: about 10)
-local ARC = 250 -- studs the camera rises mid-glide, so it sweeps over the room instead of skimming through it
--- The shot, square on to the desk row: the lens, a slow push in over the whole hold (share of the distance), and the
--- frame: wide enough that SIDE_ROOM fits beside the outside winners (body, arms and the whole plate: Alan 2026-10-18),
--- from GROUP_EYE over the desk top looking GROUP_TILT degrees down at them. One steady shot of all three: the zoom
--- in on 1st is gone (Alan 2026-11-19: they kept coming out of frame). Sizes in winner heights.
--- The camera comes as close as the screen allows, both ways (Alan 2026-11-20: scale to the screen; the phone was too
--- zoomed out). Across: SIDE_ROOM beside the outside winners to the edge of the whole screen (at 1.1 on a phone their
--- arms and lights ran under its camera island and into its round corners; the outside name plates slide in to stay
--- whole). Up and down: the picture at the winners is never less than FRAME_TALL winner heights tall; at it the name
--- plates' bottoms reach the bottom of the screen. That is Alan's approved PC view (a pane 2.55 times wider than
--- tall, where 1.7 of side room came to the same distance), and it holds on any wider screen.
-local SHOT_FOV, PUSH_IN, SIDE_ROOM, FRAME_TALL = 50, 0.04, 1.25, 3.45
-local GROUP_TILT, GROUP_EYE = 8, 1.6
--- How far forward of the middle of their desk 1st and the others stand (shares of the desk depth): 1st a touch in
--- front. (At 0.32 and 0.22 the books stood on the desk's front edge and the light hung over it: Alan 2026-11-20.)
-local FIRST_FORWARD, SIDE_FORWARD = 0.06, 0
--- The two outside winner desks slide in to this many studs from the middle one, on this screen only, for the
--- winners' moment (Alan 2026-10-18: desks closer together, not too close; the map itself stays as it is). What sits
--- on a desk goes with it: the desk, its chair and student, and these toys.
-local DESK_GAP = 50
-local DESK_KIT = { ["school-desk"] = true, ["school-chair"] = true, ["desk-hangar"] = true, ["desk-runway-droop"] = true,
-	["runway-light"] = true, ["runway-light-tip"] = true, ["landing-ring"] = true }
-local NEAR_CLEAR = 120 -- anything right in front of the lens fades; the rest blocking a winner fades too
--- Film-style focus (Alan 2026-10-18): the winners sharp, what's in front of them soft, the wall behind a little soft.
-local BLUR_FAR = 0.2
--- Only what would block a winner in their shot fades out on this screen; the rest of the town and the ceiling
--- decorations stay in view. Never faded: the room shell, the chalkboard, desks, chairs and the desks' hangars and
--- runways. Always faded: planes, other name tags, the desk landing rings and the monorail's pillars and track.
-local KEEP_ARENA = { "^Wall", "^Floor", "^Window", "^Chalkboard", "^Desk", "^Chair", "^NeutralDesk" }
-local KEEP_TOYS = { ["school-desk"] = true, ["school-chair"] = true, ["desk-hangar"] = true, ["desk-runway-droop"] = true,
-	["runway-light"] = true, ["runway-light-tip"] = true }
--- The dark, on this screen only, is a curtain (Alan's OK 2026-11-20): one nearly black, slightly see-through sheet
--- that fills the view, so the room behind it can only just be made out (CURTAIN_CLEAR: how much of the room shows).
--- The room's own lighting is never touched. While the camera holds on the winners it hangs CURTAIN_BEHIND studs away, behind them and
--- their spotlights. While the dark comes down and the camera glides, a dark sheet on the screen itself does it (state.dark): the room's
--- pieces fade then, and a fading piece of the slow phones' plain town was drawn bright over a curtain in the room (Alan 2026-12-30, "a
--- flash and you see the whole thing"). The glide shows GLIDE_CLEAR of the room, so the way there and home can be seen ("just black").
-local GLIDE_CLEAR = 0.4
-local CURTAIN_CLEAR, CURTAIN_BEHIND = 0.15, 60 -- at 0.08 the room was pitch black (Play 2026-11-20)
--- The winners in the dark. Each winner, their books and their plane are real models at their NORMAL small size,
--- standing in the room right in front of the camera: every point of the big winner far away is moved towards the
--- camera by the avatar's scale, which gives exactly the same picture at full sharpness (drawn in layers,
--- ViewportFrames, they came out pixelated: Alan 2026-11-20). They are placed again every frame as the camera moves.
--- (At normal size animations also move the hips the right distance: on a scaled-up avatar Roblox scales that
--- movement twice, measured 2026-10-17.) They stand in front of the curtain in the room's ordinary light: no lamp
--- lights them (real spotlights on them came on late and pulsed: Alan in Play 2026-11-20). Unlit, a winner is a black
--- shape: a solid black Highlight over them, their books and plane, taken off in CLICK seconds when their spotlight
--- comes on. The spotlight itself is for show: a real cone of light around them (Alan 2026-11-20: the flat strip
--- behind them looked bad) and a pool of light on the desk top under their books. The cone is CONE_LAYERS very faint
--- cones, one inside the other from full width down to nothing, so it is brightest in the middle and fades to its
--- edge (one cone alone looked like a glass tube; four showed stripes; Alan picked 24 at 0.99 from a Studio preview).
--- Its width at the desk and how far up its tip is are in winner heights (wide enough for held-out arms on the
--- tallest book stack; the tip is far off the top of the picture; up to CONE_BIG times wider for an avatar that
--- stands taller than the rest, so they are in their light too: Alan); then how see-through each layer and the pool
--- are. The pool is a glowing disc no wider than the desk is deep where they stand, so no light hangs out over the
--- desk's edge (Alan). So the light never lies over the winner (Alan: its haze made them milky and a white avatar
--- glowed), the whole spotlight stands LIGHT_BACK times further from the camera than the winner and that much bigger:
--- it lands on the same spot of the picture, behind them.
-local LAMP_COLOR = Color3.fromRGB(255, 244, 214)
-local CLICK = 0.12
+local AWAY = 2 -- the tower stays alive behind the card, out of focus, this long: what ends on the lens goes on (Alan 2026-11-25: Bubblegum's gum was never scraped off the glass); then the room is back
+-- The belfry (workspace.Arena.CityToys "bell-tower/..."): a deck level with its parapet, so nobody stands behind a wall to their knees; the side
+-- with nothing in front of it down to the street and the sun on it (west). How far out 1st and the others stand, and how far apart.
+local DECK, DEEP, OPEN, BACK = 329.1, 148.6, 89, -Vector3.xAxis -- its height, how deep it is, the opening between the pillars, out towards the camera
+local OUT_FIRST, OUT_SIDE, APART = 63, 57, 30
+local BELL_TOP = Vector3.new(0, 425, 0) -- it swings from here
+-- The picture, in the winners' own heights as they look up there (DuelRoof.KID): how tall it is, its middle over the deck, the room beside the
+-- outside ones (the crowd's buttons and names go there); for Book Kicker, whose kid needs the book stack, taller. How far round the camera goes, to each side.
+local TALL, MID, SIDE_ROOM, BOOKS_TALL, BOOKS_MID = 2.8, 1.02, 1.15, 3.5, 1.35
+local ROUND, SWING, LOW = math.rad(9), math.rad(12), 25
+local DROP, HIGH = 0.3, 2.6 -- they fall: seconds, from how high up
+local SHOT_FOV, RUSH = 50, 82 -- the lens; and on the way up
+local GROUP_TILT = 8 -- degrees it looks down at them
+local BAR = 0.085 -- the black strips over and under the picture until 1st has landed, of its height
+-- The winners are real models at their NORMAL small size right in front of the camera: every point of the one on the tower is moved towards the
+-- camera, which gives exactly the same picture at full sharpness, in the room's own light (in ViewportFrames they came out pixelated: Alan
+-- 2026-11-20). At normal size animations also move the hips the right distance: on a scaled-up avatar Roblox scales that movement twice
+-- (measured 2026-10-17). The emotes work in a space of their own where everybody is Avatars.standing_height_studs tall.
 local IDLE = { [Enum.HumanoidRigType.R15] = "rbxassetid://507766666", [Enum.HumanoidRigType.R6] = "rbxassetid://180435571" } -- Roblox's standing idles
-local CONE_WIDE, CONE_TALL, CONE_LAYERS, CONE_CLEAR, CONE_BIG = 1.52, 8, 24, 0.99, 1.4
-local POOL_CLEAR, LIGHT_BACK = 0.8, 1.8
 local Cutscene = {}
 Cutscene.tv = {} -- the emote shop's TV: one winner alone, seen through a hole in the menu (at the end of this file)
 do -- every sound played while the TV is on belongs to that showing, so TV.stop can cut it off (Audio.hush; Alan 2026-11-25)
@@ -105,217 +60,19 @@ do -- every sound played while the TV is on belongs to that showing, so TV.stop 
 end
 local active
 
--- The cone's shape is Roblox's own classic cone (asset 1033714: 2 wide, 0.75 tall, tip up; measured 2026-11-20),
--- loaded once when the game starts.
-local coneSource
-task.spawn(function()
-	local ok, cone = pcall(function() return game:GetService("AssetService"):CreateMeshPartAsync(Content.fromUri("rbxassetid://1033714")) end)
-	if not ok then warn("WinnersCutscene: the spotlight cone did not load:", cone); return end
-	cone.Name, cone.Anchored, cone.CanCollide, cone.CanQuery, cone.CanTouch, cone.CastShadow = "Cone", true, false, false, false, false
-	cone.Material, cone.Color, cone.Transparency = Enum.Material.Neon, LAMP_COLOR, 1
-	coneSource = cone
-end)
-
--- A spotlight for show in `world` (the model of one winner's light), off: the cone `wide` at the desk and `tall`,
--- the pool `pool` across, in that model's studs.
-local function makeSpotlight(spot, world, wide, tall, pool)
-	local cones = {}
-	for i = 1, coneSource and CONE_LAYERS or 0 do
-		local across = wide * (1 - (i - 1) / CONE_LAYERS)
-		local cone = coneSource:Clone()
-		cone.Size, cone.CFrame = Vector3.new(across, tall, across), CFrame.new(spot + Vector3.yAxis * tall / 2)
-		cone.Parent = world
-		cones[i] = cone
-	end
-	local disc = Instance.new("Part")
-	disc.Name, disc.Shape, disc.Material, disc.Color = "Pool", Enum.PartType.Cylinder, Enum.Material.Neon, LAMP_COLOR
-	disc.Anchored, disc.CanCollide, disc.CanQuery, disc.CanTouch, disc.CastShadow, disc.Transparency = true, false, false, false, false, 1
-	disc.Size = Vector3.new(0.003 * wide, pool, pool)
-	disc.CFrame = CFrame.new(spot + Vector3.yAxis * 0.0015 * wide) * CFrame.Angles(0, 0, math.rad(90)) -- lying flat on the desk top
-	disc.Parent = world
-	return { cones = cones, pool = disc }
-end
--- `glow`: the winner's own light, 0 off to 1 on; `room`: how much of it shows (it goes as the room's lights come
--- back); `seen`: how much of the winner shows (the light goes with them). Their black cover comes off as the light
--- comes on.
-local function shine(w, glow, room, seen)
-	local level = glow * math.min(room, seen)
-	if w.light.level ~= level then
-		w.light.level = level
-		w.light.pool.Transparency = 1 - (1 - POOL_CLEAR) * level
-		for _, cone in w.light.cones do cone.Transparency = 1 - (1 - CONE_CLEAR) * level end
-	end
-	w.cover.Enabled, w.cover.FillTransparency = glow < 1, 1 - seen * (1 - glow)
-end
-
 local function ease(t) t = math.clamp(t, 0, 1); return t * t * (3 - 2 * t) end
 local function flat(v) return Vector3.new(v.X, 0, v.Z) end
 
-local function matchesAny(name, patterns)
-	for _, pattern in patterns do if name:find(pattern) then return true end end
-	return false
-end
-
--- A slow phone's plain room (LightMode): its buildings are a few merged shapes, so they go together.
-local PLAIN = { Town = "always", Room = "never", rug = "never", posters = "never", board = "never", desk = "never" }
-
--- "always", "never" or "check" (fade only if it blocks a shot), decided by what the thing sits under: its top-level
--- child of the workspace, then for the room the room's child, then for the toy folder the folder's child.
-local function shotRule(item)
-	local chain, at = {}, item
-	while at.Parent and at ~= workspace do table.insert(chain, 1, at); at = at.Parent end
-	local top, child, entry = chain[1], chain[2], chain[3]
-	if at ~= workspace or top.Name:match("^Winner") or top == workspace.Terrain or top:IsA("Camera") then return "never" end
-	if item:IsA("BillboardGui") or top.Name == "Planes" then return "always" end
-	if top.Name == "LightTown" then return PLAIN[item.Name] or "check" end
-	if top.Name == "DeskKids" then return "never" end -- students: the winner desks' are handled on their own
-	if top.Name ~= "Arena" or not child then return "check" end
-	if child.Name == "CityToys" and entry then
-		if entry.Name == "landing-ring" or entry.Name:match("^monorail%-pylon") or entry.Name:match("^monorail%-beam") then return "always" end
-		return KEEP_TOYS[entry.Name] and "never" or "check"
-	end
-	if child.Name == "Ducts" and entry and entry.Name == "Ceiling" then return "never" end
-	return matchesAny(child.Name, KEEP_ARENA) and "never" or "check"
-end
-
--- Where a box's corners land on screen for a camera: the screen rectangle (in units of the screen half-height) and
--- the nearest depth, or nil if part of it is behind the camera.
-local function onScreen(view, tanHalf, cframe, size)
-	local x0, y0, x1, y1, near = math.huge, math.huge, -math.huge, -math.huge, math.huge
-	for i = 0, 7 do
-		local corner = cframe * (size * Vector3.new(i % 2 - 0.5, (i // 2) % 2 - 0.5, i // 4 - 0.5))
-		local q = view:PointToObjectSpace(corner)
-		if q.Z > -1 then return nil, -q.Z end
-		local sx, sy = q.X / (-q.Z * tanHalf), q.Y / (-q.Z * tanHalf)
-		x0, y0, x1, y1, near = math.min(x0, sx), math.min(y0, sy), math.max(x1, sx), math.max(y1, sy), math.min(near, -q.Z)
-	end
-	return { x0, y0, x1, y1 }, near
-end
-
--- Whether the straight line from a to b passes through a box.
-local function lineHits(a, b, cframe, size)
-	local from, to, half = cframe:PointToObjectSpace(a), cframe:PointToObjectSpace(b), size / 2
-	local t0, t1 = 0, 1
-	for _, axis in { "X", "Y", "Z" } do
-		local start, step, h = from[axis], to[axis] - from[axis], half[axis]
-		if math.abs(step) < 1e-6 then
-			if math.abs(start) > h then return false end
-		else
-			local u, v = (-h - start) / step, (h - start) / step
-			t0, t1 = math.max(t0, math.min(u, v)), math.min(t1, math.max(u, v))
-			if t0 > t1 then return false end
-		end
-	end
-	return true
-end
-
--- Whether a part sits between a shot's camera and its winner: nearer than the winner and overlapping them on screen
--- (or, for something reaching past the camera, crossing a sight line to the winner).
-local function blocks(part, shots)
-	for _, shot in shots do
-		local rect, near = onScreen(shot.view, shot.tanHalf, part.CFrame, part.Size)
-		if not rect then
-			for _, point in shot.points do
-				if lineHits(shot.view.Position, point, part.CFrame, part.Size) then return true end
-			end
-		elseif near < shot.near and rect[1] < shot.rect[3] and rect[3] > shot.rect[1] and rect[2] < shot.rect[4] and rect[4] > shot.rect[2] then
-			return true
-		elseif near < shot.clear and rect[1] < shot.aspect and rect[3] > -shot.aspect and rect[2] < 1 and rect[4] > -1 then
-			return true -- right in front of the camera
-		end
-	end
-	return false
-end
-
--- Fade everything out of the shot (0 = as it was, 1 = gone); it fades during the glides so nothing pops.
--- In steps of a twentieth: rewriting every faded piece every frame cost too much for a change nobody sees.
--- The slow phones' plain town is whole buildings in one piece, and half see-through such a piece shows its pale insides (a dark blue tower
--- turned white, 2026-12-30): each goes at once instead, one after another.
-local function faded(item, amount)
-	local town = amount > 0 and amount < 1 and workspace:FindFirstChild("LightTown")
-	if not (town and item:IsDescendantOf(town)) then return amount end
-	local at = item:IsA("BasePart") and item.Position or item.Parent.Position
-	return amount > 0.1 + 0.8 * (math.abs(at.X * 0.37 + at.Z * 0.61) % 1) and 1 or 0
-end
-local function fadeShot(state, amount)
-	if state.faded == amount or amount > 0 and amount < 1 and math.abs(amount - (state.faded or 0)) < 0.05 then return end
-	state.faded = amount
-	for item, was in state.cleared do
-		if typeof(was) == "number" then item.LocalTransparencyModifier = was + (1 - was) * faded(item, amount) end
-	end
-end
-
--- Take one thing out of the shot if it blocks a winner, remembering how to put it back. Name tags go at once.
-local function fadePart(state, part)
-	for _, look in { part, table.unpack(part:GetChildren()) } do
-		if (look:IsA("BasePart") or look:IsA("Decal") or look:IsA("Texture")) and not state.cleared[look] and look.LocalTransparencyModifier < 1 then
-			state.cleared[look] = look.LocalTransparencyModifier
-			look.LocalTransparencyModifier = look.LocalTransparencyModifier + (1 - look.LocalTransparencyModifier) * faded(look, state.faded or 0)
-		end
-	end
-end
-
--- The town's buildings are loose pieces named "building/piece" in CityToys: all pieces of the one this part is in.
-local function buildingPieces(state, part)
-	local toys = workspace:FindFirstChild("Arena") and workspace.Arena:FindFirstChild("CityToys")
-	if not toys or not part:IsDescendantOf(toys) then return nil end
-	local entry = part
-	while entry.Parent ~= toys do entry = entry.Parent end
-	local name = entry.Name:match("^(.-)/")
-	if not name then return nil end
-	if not state.buildings then
-		state.buildings = {}
-		for _, piece in toys:GetChildren() do
-			local key = piece.Name:match("^(.-)/")
-			if key then state.buildings[key] = state.buildings[key] or {}; table.insert(state.buildings[key], piece) end
-		end
-	end
-	return state.buildings[name]
-end
-
--- Whether a part hangs from the ceiling between the group shot's camera and the winners (planets, mobiles: Alan
--- 2026-10-18, the planet was too much in the shot). Town buildings are never "hanging".
-local function overhead(state, part)
-	local o = state.overhead
-	if not o or part.Position.Y - part.Size.Y / 2 < o.y or buildingPieces(state, part) then return false end
-	local depth = (part.Position - o.view.Position):Dot(o.view.LookVector)
-	return depth > 0 and depth < o.depth
-end
-
-local function hideForShot(state, item)
-	if state.cleared[item] then return end
-	if item:IsA("RopeConstraint") or item:IsA("RodConstraint") or item:IsA("SpringConstraint") then
-		table.insert(state.strings, item) -- (dealt with after the pass: hideStrings)
-		return
-	end
-	local rule = shotRule(item)
-	if rule == "never" then return end
-	if item:IsA("BasePart") then
-		if item.LocalTransparencyModifier < 1 and (rule == "always" or blocks(item, state.shots) or overhead(state, item)) then
-			-- A whole building goes, never half of one (that shows its dark inside).
-			for _, piece in buildingPieces(state, item) or { item } do
-				if piece:IsA("BasePart") then fadePart(state, piece) end
-				for _, part in piece:GetDescendants() do if part:IsA("BasePart") then fadePart(state, part) end end
-			end
-		end
-	elseif item:IsA("BillboardGui") or (rule == "always" and (item:IsA("SurfaceGui") or item:IsA("Beam") or item:IsA("Trail") or item:IsA("ParticleEmitter") or item:IsA("Highlight"))) then
-		if item.Enabled then state.cleared[item] = true; item.Enabled = false end
-	end
-end
-
--- Mobile strings go with whatever they hold.
-local function hideStrings(state)
-	for _, item in state.strings do
-		if item.Visible then
-			local a, b = item.Attachment0, item.Attachment1
-			if (a and state.cleared[a.Parent]) or (b and state.cleared[b.Parent]) then state.cleared[item] = "visible"; item.Visible = false end
-		end
-	end
-end
-
-local function setHidden(model, hidden)
-	for _, item in model:GetDescendants() do
-		if item:IsA("BasePart") or item:IsA("Decal") then item.LocalTransparencyModifier = hidden and 1 or 0 end
+-- What would hang in the picture beside the winners is put away on this screen while it shows: the planes that hold still in the air and
+-- everybody's name tags. No building ever goes.
+local function putAway(state, item)
+	if state.cleared[item] ~= nil or state.set:IsAncestorOf(item) then return end
+	if item:IsA("BasePart") or item:IsA("Decal") then
+		state.cleared[item] = item.LocalTransparencyModifier
+		item.LocalTransparencyModifier = 1
+	elseif (item:IsA("LayerCollector") or item:IsA("Beam") or item:IsA("Trail") or item:IsA("ParticleEmitter") or item:IsA("Highlight")) and item.Enabled then
+		state.cleared[item] = true
+		item.Enabled = false
 	end
 end
 
@@ -719,46 +476,6 @@ function Cutscene.emoteName(place)
 		dev = second and (place == 2 and second or third) or dev
 	end
 	return dev or Cutscene.chosen[place]
-end
-
--- Whether a town building stands between `eye` and `point`. The winners are small models right at the lens, so
--- nothing in the room can cover them: on the way in their black shapes showed through the buildings between (Alan
--- 2026-11-24: "It's supposed to be dark, so why am I seeing the black silhouettes through the buildings?"). Each
--- building's own box first, then its pieces' boxes (a box is a little bigger than its piece: a winner hides a little
--- early, never late). A building the shot has faded out does not count.
-function Cutscene.behindBuilding(state, eye, point)
-	if not state.blockers then
-		state.blockers = {}
-		local toys = workspace:FindFirstChild("Arena") and workspace.Arena:FindFirstChild("CityToys")
-		local byName = {}
-		for _, entry in toys and toys:GetChildren() or {} do
-			local name = entry.Name:match("^(.-)/")
-			local b = name and byName[name]
-			if name and not b then
-				b = { parts = {}, low = Vector3.one * math.huge, high = Vector3.one * -math.huge }
-				byName[name] = b
-				table.insert(state.blockers, b)
-			end
-			for _, part in name and { entry, table.unpack(entry:GetDescendants()) } or {} do
-				if part:IsA("BasePart") and part.Transparency < 1 then
-					table.insert(b.parts, part)
-					local c, s = part.CFrame, part.Size / 2
-					local x, y, z = c.XVector, c.YVector, c.ZVector
-					local half = Vector3.new(math.abs(x.X) * s.X + math.abs(y.X) * s.Y + math.abs(z.X) * s.Z,
-						math.abs(x.Y) * s.X + math.abs(y.Y) * s.Y + math.abs(z.Y) * s.Z, math.abs(x.Z) * s.X + math.abs(y.Z) * s.Y + math.abs(z.Z) * s.Z)
-					b.low, b.high = b.low:Min(c.Position - half), b.high:Max(c.Position + half)
-				end
-			end
-		end
-	end
-	for _, b in state.blockers do
-		if lineHits(eye, point, CFrame.new((b.low + b.high) / 2), b.high - b.low) then
-			for _, part in b.parts do
-				if part.LocalTransparencyModifier < 0.5 and lineHits(eye, point, part.CFrame, part.Size) then return true end
-			end
-		end
-	end
-	return false
 end
 
 -- The runner-up emotes (Alan's OK 2026-11-20: Good Game, Nap, Next One), for 2nd and 3rd: small, calm loops. Studio
@@ -1601,7 +1318,7 @@ local function stackBooks(world, place, spot, shrink)
 end
 
 -- A local copy of a winner's avatar in `world` (a model of its own), back at its normal small size, standing on its
--- book stack at `spot` (the desk top; `bare`: on the spot itself, no books) and facing `facing`: it stands still in the dark until its spotlight comes on.
+-- book stack at `spot` (the desk top; `bare`: on the spot itself, no books) and facing `facing`: it stands still until its turn.
 -- Emotes made by the pipeline (docs/workshop/emote-pipeline.md, "The emote module") each live in a module of their
 -- own under `emotes`, so several can be built at once and no two builders write this file. Studio only until who
 -- gets which is decided: DevFirstEmote (1st) or DevRunnerUp (2nd and 3rd) names the module. `kit` is what this
@@ -1631,14 +1348,14 @@ function Cutscene.kit.seenFor()
 	local state, light = active, LIGHT_AT + 2 * TURN
 	-- (on the emote shop's TV a runner-up is seen as long as under a 1st that never touches the lens)
 	if not state and Cutscene.tv.state and Cutscene.tv.state.seen then return Cutscene.tv.state.seen end -- (a duel's roof)
-	if not state and Cutscene.tv.state then return math.max(light + 3, Rounds.results_seconds - CARD - (BANNER + DIM + GLIDE)) - light end
+	if not state and Cutscene.tv.state then return math.max(light + 3, Rounds.results_seconds - CARD - ARRIVE) - light end
 	if not state then return math.huge end
 	if state.flickAt then return state.flickAt + FLICK_FLIGHT - light end
 	if state.kickAt then return state.kickAt + KICK_FLIGHT * 0.6 - light end
 	if state.gumAt then return state.gumAt - GUM.swell - light end
 	local made = state.extra and state.extra.made
 	if made and (made.hides or made.leave) then return made.hides or made.leave end
-	return math.max(light + 3, Rounds.results_seconds - CARD - (BANNER + DIM + GLIDE)) - light
+	return math.max(light + 3, Rounds.results_seconds - CARD - ARRIVE) - light
 end
 function Cutscene.pipelineEmote(place)
 	local name = Cutscene.emoteName(place)
@@ -1672,7 +1389,6 @@ local function copyWinner(source, place, facing, actorId, spot, world, teamId, b
 	local onDesk = spot + Vector3.new(0, (rise + feet) / scale, 0)
 	local desk = CFrame.lookAt(onDesk, onDesk + facing)
 	model:PivotTo(desk)
-	local big = math.clamp(model:GetExtentsSize().Y * scale / Avatars.standing_height_studs, 1, CONE_BIG) -- taller than the rest, hair and hats too
 	rootPart.Anchored = true
 	humanoid.EvaluateStateMachine, humanoid.DisplayDistanceType = false, Enum.HumanoidDisplayDistanceType.None
 	for _, item in model:GetDescendants() do
@@ -1719,7 +1435,7 @@ local function copyWinner(source, place, facing, actorId, spot, world, teamId, b
 	local standing = Instance.new("Animation"); standing.AnimationId = IDLE[humanoid.RigType] or IDLE[Enum.HumanoidRigType.R15]
 	local idle = animator:LoadAnimation(standing); idle.Looped, idle.Priority = true, Enum.AnimationPriority.Idle
 	idle:Play(0)
-	return { model = model, emote = emote, prop = prop, held = prop and not flick or kick ~= nil or gum ~= nil or magic ~= nil or (extra ~= nil and extra.st.held == true), extra = extra, actorId = actorId, animator = animator, kick = kick, gum = gum, magic = magic, pilot = prop and not flick and pilot and true, flick = flick and flickInfo or nil, place = place, scale = scale, big = big, spot = spot, desk = desk, lit = false }
+	return { model = model, emote = emote, prop = prop, held = prop and not flick or kick ~= nil or gum ~= nil or magic ~= nil or (extra ~= nil and extra.st.held == true), extra = extra, actorId = actorId, animator = animator, kick = kick, gum = gum, magic = magic, pilot = prop and not flick and pilot and true, flick = flick and flickInfo or nil, place = place, scale = scale, spot = spot, desk = desk, lit = false }
 end
 
 -- The name plates under the winners (place, name, points) on the main menu's paper strips, one ScreenGui on this screen.
@@ -1803,7 +1519,7 @@ end
 local function leaveAt(state)
 	return state.flickAt and state.flickAt + FLICK_AFTER or state.kickAt and state.kickAt + KICK_AFTER or state.gumAt and state.gumAt + GUM.after
 		or state.extra and state.extra.made.leave and state.extraAt + state.extra.made.leave
-		or math.max(LIGHT_AT + 2 * TURN + 3, Rounds.results_seconds - CARD - (BANNER + DIM + GLIDE))
+		or math.max(LIGHT_AT + 2 * TURN + 3, Rounds.results_seconds - CARD - ARRIVE)
 end
 -- The steady camera as 1st's emote knocks, jolts or moves it, `t` seconds after arriving.
 local function shaken(state, steady, t, height)
@@ -1840,288 +1556,220 @@ function Cutscene.play(winners, onStage, seed)
 	Cutscene.choose(winners, seed)
 	firstSoundAt = nil
 	local room = workspace:FindFirstChild("Arena")
-	local desks = {}
-	for i, name in Rounds.winner_desks do desks[i] = room and room:FindFirstChild(name) end
-	if not room or #desks < 3 then return end
-	local camera = workspace.CurrentCamera
-	-- Square on to the row: straight out from the desks towards the room, the row running across the screen.
-	local row = flat(desks[3].Position - desks[2].Position).Unit
-	local back = row:Cross(Vector3.yAxis)
-	if back:Dot(flat(-desks[1].Position)) < 0 then back = -back end
-	local right = Vector3.yAxis:Cross(back) -- screen right when looking at the desks from the room side
-	-- The whole screen's shape. On a phone ViewportSize is only the notch-free middle (749 x 381 of a picture drawn
-	-- 873 x 401 in the simulator), which left the camera too far back; fitted to the whole screen is the distance Alan
-	-- picked there ("zoom 1.2", 2026-11-20), and on a PC the two are the same.
+	local toys = room and room:FindFirstChild("CityToys")
+	if not toys then return end
+	local Roof = require(script.Parent.DuelRoof) -- (its thuds, scraps and shadows; here, as it needs this file first)
+	local camera, KID = workspace.CurrentCamera, Roof.KID
+	local height = Avatars.standing_height_studs -- every avatar is scaled to stand this tall (AvatarService)
+	local q = height / KID -- how much bigger the emotes' own space is than the town
+	local look = (-BACK * math.cos(math.rad(GROUP_TILT)) - Vector3.yAxis * math.sin(math.rad(GROUP_TILT))).Unit
+	local right = look:Cross(Vector3.yAxis).Unit
+	local function on(out, across) return Vector3.new(0, DECK, 0) + BACK * out + right * across end
+	local places = { on(OUT_FIRST, 0), on(OUT_SIDE, APART), on(OUT_SIDE, -APART) }
+	-- As close as the whole screen allows, both ways. On a phone ViewportSize is only the notch-free middle (749 x 381 of a picture drawn 873 x 401).
 	local whole = wholeScreen.AbsoluteSize.Y > 1 and wholeScreen.AbsoluteSize or camera.ViewportSize
-	local aspect = whole.X / math.max(whole.Y, 1)
-	local state = { start = os.clock(), winners = {}, hidden = {}, cleared = {}, strings = {}, stage = "banner", cameraType = camera.CameraType, fov = camera.FieldOfView, written = nil, home = camera.CFrame }
+	local books, tanHalf = Cutscene.chosen[1] == "BookKicker", math.tan(math.rad(SHOT_FOV / 2))
+	local distance = math.max((APART + SIDE_ROOM * KID) / (whole.X / math.max(whole.Y, 1)), (books and BOOKS_TALL or TALL) * KID / 2) / tanHalf
+	local aim = places[1] + Vector3.yAxis * (books and BOOKS_MID or MID) * KID
+	local eye = aim - look * distance
+	local function holdAt(angle) return CFrame.lookAt(aim + CFrame.Angles(0, angle, 0) * (eye - aim), aim) end
+	-- The way up: from over the street, a little round the tower (buildings stand close on both sides of it).
+	local function climbAt(a)
+		local out = Vector3.new(eye.X - aim.X, 0, eye.Z - aim.Z) * (1.5 - 0.5 * a)
+		return Vector3.new(aim.X, LOW + (eye.Y - LOW) * a, aim.Z) + CFrame.Angles(0, -ROUND + SWING * (1 - a), 0) * out
+	end
+
+	local state = { start = os.clock(), winners = {}, cleared = {}, folders = {}, scraps = {}, stage = "banner", cameraType = camera.CameraType, fov = camera.FieldOfView, written = nil, home = camera.CFrame }
 	active = state
+	Cutscene.kit.roof = { winners = #winners, tower = true } -- (Fold It Up's drawing and its camera)
 	state.blur = Instance.new("DepthOfFieldEffect") -- Roblox's own camera blur, on this screen only
-	state.smear = Instance.new("BlurEffect") -- Book Kicker's book on the lens
+	state.smear = Instance.new("BlurEffect") -- the way up, Book Kicker's book on the lens, and under the card
 	state.smear.Name, state.smear.Size, state.smear.Enabled, state.smear.Parent = "WinnersLens", 0, false, camera
 	state.blur.Name, state.blur.NearIntensity, state.blur.FarIntensity, state.blur.Parent = "WinnersFocus", 0, 0, camera
-	state.set = Instance.new("Folder") -- the small winners, their books and plane ("Winner...": never hidden for the shot)
+	state.set = Instance.new("Folder") -- the small winners and what flies about them
 	state.set.Name, state.set.Parent = "WinnerStage", workspace
-	-- The curtain: a flat black picture on an unseen sheet, so the room's light and shine never show on it.
-	state.curtain = Instance.new("Part")
-	state.curtain.Name, state.curtain.Anchored, state.curtain.CanCollide, state.curtain.CanQuery, state.curtain.CanTouch = "WinnerCurtain", true, false, false, false
-	state.curtain.Transparency, state.curtain.CastShadow = 1, false
-	local sheet = Instance.new("SurfaceGui")
-	sheet.Face, sheet.LightInfluence, sheet.SizingMode, sheet.CanvasSize = Enum.NormalId.Back, 0, Enum.SurfaceGuiSizingMode.FixedSize, Vector2.new(100, 100)
-	state.shade = Instance.new("Frame")
-	state.shade.Size, state.shade.BorderSizePixel, state.shade.BackgroundColor3, state.shade.BackgroundTransparency = UDim2.fromScale(1, 1), 0, Color3.new(), 1
-	state.shade.Parent = sheet
-	sheet.Parent = state.curtain
-	state.curtain.Parent = state.set
-	local over = Instance.new("ScreenGui") -- under every word and button
-	over.Name, over.DisplayOrder, over.ResetOnSpawn, over.ScreenInsets = "WinnersDark", -10, false, Enum.ScreenInsets.None
-	state.dark = state.shade:Clone()
-	state.dark.Parent, over.Parent, state.over = over, game:GetService("Players").LocalPlayer:WaitForChild("PlayerGui"), over
+	state.bars = Instance.new("ScreenGui") -- under every word and button
+	state.bars.Name, state.bars.DisplayOrder, state.bars.ResetOnSpawn, state.bars.ScreenInsets = "WinnersBars", -10, false, Enum.ScreenInsets.None
+	local bars = {}
+	for i = 0, 1 do
+		local bar = Instance.new("Frame")
+		bar.BackgroundColor3, bar.BorderSizePixel, bar.AnchorPoint, bar.Position, bar.Size, bar.Parent = Color3.new(), 0, Vector2.new(0, i), UDim2.fromScale(0, i), UDim2.fromScale(1, 0), state.bars
+		bars[i + 1] = bar
+	end
+	state.bars.Parent = Players.LocalPlayer:WaitForChild("PlayerGui")
+	state.bell = toys:FindFirstChild("bell-tower/Belfry-Bell") -- (not there in a slow phone's plain town: that one's bell is part of its tower)
+	state.bellAt = state.bell and state.bell.CFrame
 	Root:SetAttribute("Cutscene", true)
-	Light.scene(true) -- (real desks and kids on every device)
+	Light.scene(true) -- (real kids on every device)
 	onStage("banner")
-
-	-- The outside desks slide in next to the middle one (put back in Cutscene.stop).
-	state.moved = {}
-	local toys = room:FindFirstChild("CityToys")
-	for place = 2, 3 do
-		local desk = desks[place]
-		local shift = flat(desks[1].Position - desk.Position)
-		shift = shift.Unit * (shift.Magnitude - desk.Size.X - DESK_GAP)
-		local items = Rooms.kids()
-		for _, item in room:GetChildren() do
-			if item.Name:match("^Desk") or item.Name:match("^Chair") then table.insert(items, item) end
-		end
-		for _, item in toys and toys:GetChildren() or {} do
-			if DESK_KIT[item.Name] then table.insert(items, item) end
-		end
-		local at = desk.Position
-		for _, item in items do
-			local offset = (item:IsA("BasePart") or item:IsA("Model")) and flat(item:GetPivot().Position - at)
-			if offset and math.abs(offset:Dot(right)) < desk.Size.X / 2 + 40 and math.abs(offset:Dot(back)) < 400 then
-				state.moved[item] = item:GetPivot()
-				item:PivotTo(item:GetPivot() + shift)
-			end
-		end
-	end
-
-	-- Where each winner will stand on their desk top, in the middle: 1st a little forward.
-	local height = Avatars.standing_height_studs -- every avatar is scaled to stand this tall (AvatarService)
-	local deskTop = desks[1].Position.Y + desks[1].Size.Y / 2
-	local spots = {}
-	for place, desk in desks do
-		spots[place] = Vector3.new(desk.Position.X, deskTop, desk.Position.Z) + back * desk.Size.Z * (place == 1 and FIRST_FORWARD or SIDE_FORWARD)
-	end
-
-	-- Once it is dark, the students at the winner desks step out of sight on this screen and copies of the winners
-	-- stand on the desks, each under its own spotlight (off).
-	local function standWinners()
-		for place, desk in desks do
-			local entry = winners[place]
-			if entry and not state.winners[place] then
-				for _, source in Rooms.kids() do
-					if source:GetAttribute("PilotId") == entry.actorId then
-						-- The small winner's own model, moved as one: an anchor at the desk spot and `cast` (the avatar,
-						-- books and plane: what the black cover covers). Their spotlight is a model of its own, further away.
-						local world = Instance.new("Model")
-						local anchor = Instance.new("Part")
-						anchor.Name, anchor.Anchored, anchor.CanCollide, anchor.CanQuery, anchor.CanTouch, anchor.Transparency = "Anchor", true, false, false, false, 1
-						anchor.Size, anchor.CFrame, anchor.Parent = Vector3.one * 0.2, CFrame.new(spots[place]), world
-						world.Name, world.PrimaryPart = "Winner" .. place .. "Stage", anchor
-						local cast = Instance.new("Model")
-						cast.Name, cast.Parent = "Cast", world
-						world.Parent = state.set -- in the room before the avatar goes in: animations only load on an avatar that is in the game
-						local copy = copyWinner(source, place, back, entry.actorId, spots[place], cast, entry.teamId)
-						if copy then
-							local glow, k = Instance.new("Model"), LIGHT_BACK / copy.scale
-							local base = anchor:Clone()
-							base.Parent = glow
-							glow.Name, glow.PrimaryPart, glow.Parent = "Winner" .. place .. "Light", base, state.set
-							local wide = CONE_WIDE * height * copy.big
-							-- from where they stand to the nearer long edge of their desk
-							local onDesk = desk.Size.Z / 2 - math.abs((spots[place] - desk.Position):Dot(back))
-							copy.world, copy.glow, copy.light = world, glow, makeSpotlight(spots[place], glow, wide * k, CONE_TALL * height * k, math.min(wide, 1.9 * onDesk) * k)
-							copy.cover = Instance.new("Highlight")
-							copy.cover.Name, copy.cover.FillColor, copy.cover.FillTransparency, copy.cover.OutlineTransparency = "Unlit", Color3.new(), 1, 1
-							copy.cover.DepthMode, copy.cover.Parent = Enum.HighlightDepthMode.Occluded, cast
-							if copy.prop then copy.prop.plane.Parent = cast end -- in the hand from the dark on, under the same cover
-							clockIn(state, copy, place, state.start + BANNER + DIM + GLIDE)
-							copy.fading = {} -- everything of theirs that fades in and out
-							for _, piece in cast:GetDescendants() do
-								if piece:IsA("BasePart") and piece.Transparency < 1 or piece:IsA("Decal") or piece:IsA("Texture") then table.insert(copy.fading, piece) end
-							end
-							state.winners[place] = copy
-						else world:Destroy() end
-						break
-					end
-				end
-				local w = state.winners[place]
-				local chair = w and room:FindFirstChild("Chair" .. desk.Name:sub(5))
-				for _, model in Rooms.kids() do
-					if chair and flat(model:GetPivot().Position - chair.Position).Magnitude < 120 then
-						state.hidden[model] = true; setHidden(model, true)
-					end
-				end
-			end
-		end
-	end
-
-	-- A shot of some winners: down from `headRoom` over the desk top, `tall` winner heights tall or wider so SIDE_ROOM
-	-- fits beside the outside ones, looking level at them. Each shot also gets the box around all three winners
-	-- (chairs to desk fronts, desk top to over their heads) that nothing may block.
-	local tanHalf = math.tan(math.rad(SHOT_FOV / 2))
-	local chairs = Vector3.zero
-	for _, desk in desks do
-		local chair = room:FindFirstChild("Chair" .. desk.Name:sub(5))
-		chairs += (chair and flat(chair.Position) or flat(desk.Position) - back * 200) / #desks
-	end
-	local middle = (spots[2] + spots[3]) / 2
-	local across = 0
-	for _, spot in spots do across = math.max(across, math.abs((spot - middle):Dot(right))) end
-	local top = deskTop + 2.1 * height -- over the head of a winner on the tallest stack
-	local center = (chairs + flat(middle)) / 2 + back * 20 + Vector3.new(0, (deskTop + top) / 2, 0)
-	local size = Vector3.new(2 * (across + SIDE_ROOM * height), top - deskTop, (flat(middle) - chairs).Magnitude + 120)
-	local box = CFrame.fromMatrix(center, right, Vector3.yAxis)
-	local points = { center }
-	for i = 0, 7 do points[#points + 1] = box * (size * Vector3.new(i % 2 - 0.5, (i // 2) % 2 - 0.5, i // 4 - 0.5)) end
-	-- Fitted to the screen both ways: the row and its side room across, FRAME_TALL up and down; the tighter one wins.
-	local groupDistance = math.max((across + SIDE_ROOM * height) / aspect, FRAME_TALL * height / 2) / tanHalf
-	local tilt = -math.rad(GROUP_TILT)
-	local eye = Vector3.new(middle.X, deskTop + GROUP_EYE * height, (spots[1].Z + spots[2].Z + spots[3].Z) / 3) + back * groupDistance
-	local group = CFrame.lookAt(eye, eye - back * math.cos(tilt) + Vector3.yAxis * math.sin(tilt))
-	local rect, near = onScreen(group, tanHalf, box, size)
-	state.shots = { { view = group, rect = rect or { -1, -1, 1, 1 }, near = near, points = points, aspect = aspect, tanHalf = tanHalf, clear = NEAR_CLEAR } }
-	state.overhead = { view = group, depth = groupDistance, y = deskTop + 1.5 * height }
-	local drift = group + group.LookVector * groupDistance * PUSH_IN
 	state.plateGui, state.plates = makePlates(winners)
-	local depart = BANNER + DIM
-	local arrive = depart + GLIDE
-	-- When the camera leaves the winners: so the results card gets its CARD seconds, or as Camera Flick ends.
-	local function leaving() return arrive + leaveAt(state) end
-	local function clearShot()
-		state.added = workspace.DescendantAdded:Connect(function(item) hideForShot(state, item) end)
-		task.spawn(function() -- a few hundred parts a frame, so nothing stutters; done well before the camera lands
-			for i, item in workspace:GetDescendants() do
-				if active ~= state then return end
-				hideForShot(state, item)
-				if i % 400 == 0 then RunService.Heartbeat:Wait() end
-			end
-			hideStrings(state)
+
+	-- Everybody's name tags, found a few hundred things a frame while the banner is up; put away with the planes at the cut.
+	local tags = {}
+	task.spawn(function()
+		for i, item in workspace:GetDescendants() do
+			if active ~= state then return end
+			if item:IsA("BillboardGui") then table.insert(tags, item) end
+			if i % 800 == 0 then RunService.Heartbeat:Wait() end
+		end
+	end)
+	local function clear()
+		local planes = workspace:FindFirstChild("Planes")
+		for _, item in planes and planes:GetDescendants() or {} do putAway(state, item) end
+		for _, item in tags do if item.Parent then putAway(state, item) end end
+		for _, name in { "BoosterMotion", "WeaponMotion" } do -- (moving pieces of the planes, drawn every frame)
+			local folder = workspace:FindFirstChild(name)
+			if folder then table.insert(state.folders, folder); folder.Parent = nil end
+		end
+		state.added = workspace.DescendantAdded:Connect(function(item)
+			if item:IsA("BillboardGui") or planes and item:IsDescendantOf(planes) then putAway(state, item) end
 		end)
+		local deck = Instance.new("Part")
+		deck.Name, deck.Size, deck.CFrame, deck.Material, deck.Color = "Deck", Vector3.new(DEEP, 1, OPEN), CFrame.new(0, DECK - 0.5, 0), Enum.Material.Cardboard, Color3.fromRGB(239, 181, 115)
+		deck.Anchored, deck.CanCollide, deck.CanQuery, deck.CanTouch, deck.Parent = true, false, false, false, state.set
 	end
-	-- The camera while it holds, `t` seconds after arriving: on all three, pushing in slowly (and where it would be
-	-- without Camera Flick's knock).
-	local function holdAt(t, leave)
-		local steady = group:Lerp(drift, ease(t / (leave - arrive)))
-		return shaken(state, steady, t, height), steady
+	-- Copies of the winners, out of sight until they fall: one a frame, so nothing stutters.
+	local sources = {}
+	for _, kid in Rooms.kids() do
+		for place = 1, 3 do if winners[place] and kid:GetAttribute("PilotId") == winners[place].actorId then sources[place] = kid end end
 	end
-	RunService:BindToRenderStep("WinnersCutscene", Enum.RenderPriority.Camera.Value + 3, function()
+	local function standNext()
+		local place, source = next(sources)
+		if not place then return end
+		sources[place] = nil
+		local entry = winners[place]
+		local copy = source.Parent and Cutscene.tv.stand(state, place, source, BACK, entry.actorId, eye + (places[place] - eye) * q, false, not (books and place == 1), entry.teamId)
+		if not copy then return end
+		copy.roof, copy.shade = places[place], Roof.shade(state, places[place])
+		copy.edge = (DEEP / 2 - (places[place] - Vector3.new(0, DECK, 0)):Dot(BACK)) * q -- (WinnersCrowd: the deck's front edge, in the emotes' space)
+		clockIn(state, copy, place, state.start + ARRIVE)
+	end
+
+	local rings, whooshed = {}, false
+	-- One of them lands: the thud, dust, scraps and the camera's knock, 1st's the biggest. (The bell itself rings in WinnersSound.)
+	local function land(w, place)
+		local first = place == 1
+		for _, disc in w.shade do disc.Transparency = 0.87 end
+		Roof.burst(state, w.roof + Vector3.yAxis * 2, first and 40 or 14, first and 2 or 1.3, 0.9)
+		local dust = Instance.new("Part")
+		dust.Name, dust.Anchored, dust.CanCollide, dust.CanQuery, dust.CanTouch, dust.Transparency = "Dust", true, false, false, false, 1
+		dust.Size, dust.CFrame, dust.Parent = Vector3.new(KID * 0.5, 0.2, KID * 0.3), CFrame.new(w.roof + Vector3.yAxis), state.set
+		local puff = Instance.new("ParticleEmitter")
+		puff.Texture, puff.Color, puff.Rate, puff.LightInfluence = "rbxasset://textures/particles/smoke_main.dds", ColorSequence.new(Color3.fromRGB(246, 232, 206)), 0, 1
+		puff.Lifetime, puff.Speed, puff.Drag, puff.SpreadAngle = NumberRange.new(0.7, 1.3), NumberRange.new(KID * 0.8, KID * (first and 2.6 or 1.7)), 3.5, Vector2.new(82, 82)
+		puff.Size = NumberSequence.new(KID * 0.18, KID * (first and 0.75 or 0.5))
+		puff.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.35), NumberSequenceKeypoint.new(1, 1) })
+		puff.Rotation, puff.RotSpeed, puff.Parent = NumberRange.new(0, 360), NumberRange.new(-60, 60), dust
+		puff:Emit(first and 34 or 16)
+		state.knock = { at = os.clock(), hard = first and 1.25 or 0.6, punch = first and 10 or 4 }
+		Audio.play("kickThud", nil, nil, nil, first and 0.72 or 1.05)
+		if first then Audio.play("comboSlam", nil, nil, nil, 0.75) end
+	end
+	RunService:BindToRenderStep("WinnersCutscene", Enum.RenderPriority.Camera.Value + 3, function(dt)
 		local t = os.clock() - state.start
 		-- The camera as the game would show it this frame (your plane or hangar view); if nothing moved it, where it was.
 		local live = camera.CFrame ~= state.written and camera.CFrame or state.home
 		local liveFov = camera.CFrame ~= state.written and camera.FieldOfView or state.fov
 		state.home, state.fov = live, liveFov
-		local leave = leaving()
-		local hold, steady = holdAt(t - arrive, leave)
-		local shot, fov
-		if t < depart then shot, fov = live, liveFov
-		elseif t < arrive then
-			local a = ease((t - depart) / GLIDE)
-			fadeShot(state, ease((t - depart) / (GLIDE * 0.6)))
-			shot, fov = live:Lerp(group, a) + Vector3.new(0, math.sin(a * math.pi) * ARC, 0), liveFov + (SHOT_FOV - liveFov) * a
-		elseif t < leave then -- (a pipeline emote on 1st may set the lens angle itself, on `camera`'s clock: Fold It Up)
-			shot, fov = hold, state.extra and state.extra.made.fov and state.extra.made.fov(state.extra.st, t - arrive - state.extraAt) or SHOT_FOV
-		else
-			local a = ease((t - leave) / GLIDE)
-			fadeShot(state, 1 - ease((t - leave - GLIDE * 0.4) / (GLIDE * 0.6))) -- (once the dark is on the screen itself again)
-			shot, fov = hold:Lerp(live, a) + Vector3.new(0, math.sin(a * math.pi) * ARC, 0), SHOT_FOV + (liveFov - SHOT_FOV) * a
+		local leave = ARRIVE + leaveAt(state) -- so the results card gets its CARD seconds, or as Camera Flick ends
+		if t > 0.4 and t < BANNER then standNext() end
+		if t >= BANNER and not state.added then clear() end
+		-- The bell: a swing from each ring, dying away.
+		local swing = 0
+		for place = 3, 1, -1 do
+			local since = t - ARRIVE - LIGHT_AT - (3 - place) * TURN + LANDS
+			if since >= 0 then swing += math.rad(place == 1 and 17 or 9) * math.exp(-0.5 * since) * math.sin(since * 4) end
+			local w = state.winners[place]
+			if w and since >= 0 and not rings[place] then rings[place] = true; land(w, place) end
 		end
-		if t >= BANNER and not state.added then clearShot() end
-		-- The dark: the curtain comes down over DIM and lifts as the camera leaves; each spotlight on at its turn, off with the dark.
-		local up = t < leave and 1 or 1 - ease((t - leave) / GLIDE)
-		local far = t >= arrive and t < leave + GLIDE * 0.4 -- behind the winners while they are in view, else over everything
-		local tall = 3 * CURTAIN_BEHIND * math.tan(math.rad(fov / 2)) -- half as big again as the view
-		state.curtain.Size, state.curtain.CFrame = Vector3.new(tall * aspect, tall, 0.05), shot * CFrame.new(0, 0, -CURTAIN_BEHIND)
-		local clear = t < depart and 1 - (1 - GLIDE_CLEAR) * ease((t - BANNER) / DIM)
-			or t < arrive and GLIDE_CLEAR + (CURTAIN_CLEAR - GLIDE_CLEAR) * ease((t - depart) / GLIDE * 2 - 1) or 1 - (1 - CURTAIN_CLEAR) * up
-		state.shade.BackgroundTransparency, state.dark.BackgroundTransparency = far and clear or 1, far and 1 or clear
-		if t >= BANNER + DIM * 0.8 and t < arrive then standWinners() end
-		-- The small winners are put in front of the camera where they look like big ones on their desks. They are there,
-		-- as solid black shapes, from just before the camera sets off (Alan 2026-11-20: he saw them pop in during the
-		-- glide; and faded in, their black cover did not hold and they showed lit for a moment), and fade out on the
-		-- way home (they stand in front of everything in the room, so they must be gone before the camera turns away).
-		local seen = t < leave and 1 or 1 - ease((t - leave) / (GLIDE * 0.4))
+		if state.bell then state.bell.CFrame = CFrame.new(BELL_TOP) * CFrame.fromAxisAngle(BACK, swing) * CFrame.new(-BELL_TOP) * state.bellAt end
+		Roof.flutter(state, dt)
+
+		local steady, shot, fov
+		if t < BANNER then steady, shot, fov = live, live, liveFov
+		elseif t < ARRIVE then
+			if not whooshed then whooshed = true; Audio.play("pilotWhoosh") end
+			local a = 1 - (1 - (t - BANNER) / CLIMB) ^ 2.4 -- (a rush that brakes hard at the top)
+			steady = CFrame.lookAt(climbAt(a), (aim - Vector3.yAxis * DECK * 0.4):Lerp(aim, a)) * CFrame.Angles(0, 0, math.rad(8) * (1 - a))
+			shot, fov = steady, SHOT_FOV + (RUSH - SHOT_FOV) * (1 - ease((t - BANNER) / CLIMB))
+		else
+			steady = holdAt(ROUND * (2 * ease((t - ARRIVE) / (leave - ARRIVE)) - 1))
+			shot = shaken(state, steady, t - ARRIVE, KID) -- (the camera moves in the town's own studs)
+			fov = state.extra and state.extra.made.fov and state.extra.made.fov(state.extra.st, t - ARRIVE - state.extraAt) or SHOT_FOV
+		end
+		if state.knock then
+			local jolt, punch = Roof.jolt(state.knock)
+			shot, fov = shot * jolt, fov - punch
+		end
+		-- The same camera in the emotes' own space, which stands still while the town is seen from a camera that moves.
+		local wide = steady + (steady.Position - eye) * (q - 1)
 		for place, w in state.winners do
-			local since = t - arrive - LIGHT_AT - (3 - place) * TURN
+			local since = t - ARRIVE - LIGHT_AT - (3 - place) * TURN
 			if since >= 0 and not w.lit then
 				w.lit = true
 				if w.held then w.emote:AdjustSpeed(w.magic and MAGIC.speed or 1) else w.emote:Play(0.3) end
 			end
-			-- on the way in, a winner with a building between them and the lens is not drawn (their feet or their head:
-			-- no part of them shows through it)
-			local seen = seen
-			if t < arrive and (Cutscene.behindBuilding(state, shot.Position, w.spot + Vector3.yAxis * 0.2 * height)
-				or Cutscene.behindBuilding(state, shot.Position, w.spot + Vector3.yAxis * 1.6 * height)) then seen = 0 end
-			shine(w, math.clamp(since / CLICK, 0, 1), up, seen)
-			-- every point of the big winner, moved towards the camera by their scale: for the small winner standing at
-			-- the desk spot that is one slide
-			w.shift = (shot.Position - w.spot) * (1 - 1 / w.scale)
+			-- where the small one at the lens covers the one on the tower, whatever the camera does; out of sight behind the lens until they fall, in
+			-- front of the eaves
+			local fallen = math.clamp((since + LANDS) / DROP + 1, 0, 1)
+			local up = HIGH * KID * (1 - fallen * fallen)
+			w.here = shot.Position + (w.roof + Vector3.yAxis * up + BACK * up * 0.3 - shot.Position) * q -- (in the emotes' space, from this frame's lens)
+			w.shift = shot.Position + (w.here - shot.Position) / w.scale - w.spot
+			if fallen <= 0 then w.shift = shot.Position - shot.LookVector * 200 - w.spot end
 			w.world:PivotTo(CFrame.new(w.spot + w.shift))
-			w.glow:PivotTo(CFrame.new(w.spot + (shot.Position - w.spot) * (1 - LIGHT_BACK / w.scale)))
-			if w.seen ~= seen then
-				w.seen = seen
-				for _, piece in w.fading do piece.LocalTransparencyModifier = 1 - seen end
-			end
-			stepEmote(w, since, shot, steady, height, fov)
+			Roof.follow(w, shot, q, DECK)
+			if fallen >= 1 or fallen > 0 and not w.flick then stepEmote(w, since, shot, wide, height, fov) end -- (Camera Flick's plane is placed by the camera: not before its kid is there)
 			w.since = since
 		end
-		-- Pipeline emotes run once all three stand where they belong this frame: one may use the others (Skeet Shoot).
+		-- Pipeline emotes run once all three are made and stand where they belong this frame: one may use the others (Skeet Shoot).
 		for _, w in state.winners do
-			if w.extra and w.extra.made.step then w.extra.made.step(w.extra.st, w.since, shot, steady, state.winners, fov) end
+			if not next(sources) and w.extra and w.extra.made.step then w.extra.made.step(w.extra.st, w.since, shot, wide, state.winners, fov) end
 		end
-		local stage = t < arrive and "banner" or t < leave and "group" or "card"
+		local stage = t < BANNER and "banner" or t < ARRIVE and "climb" or t < leave and "group" or "card"
 		if stage ~= state.stage then state.stage = stage; onStage(stage) end
-		if t >= leave + GLIDE then Cutscene.stop(); return end
-		camera.CameraType = Enum.CameraType.Scriptable
-		camera.CFrame, camera.FieldOfView = shot, fov
-		-- Each plate pops in with its winner's light, its top on its desk's front edge.
+		if t >= leave + AWAY then Cutscene.stop(); return end
+		if t >= BANNER then
+			camera.CameraType = Enum.CameraType.Scriptable
+			camera.CFrame, camera.FieldOfView = shot, fov
+			state.written = shot
+		end
+		local firstAt = ARRIVE + LIGHT_AT + 2 * TURN
+		for _, bar in bars do bar.Size = UDim2.fromScale(1, BAR * ease((t - BANNER + 0.4) / 0.4) * (1 - ease((t - firstAt) / 0.5))) end
+		-- Each plate pops in as its winner lands, its top under their feet.
 		local screen = camera.ViewportSize
 		-- a pipeline emote on 1st says when it has the lens (name plates and the Menu tag put away, as for the book and the gum)
-		local over = state.extra and state.extra.made.covered and state.extra.made.covered(state.extra.st, t - arrive - state.extraAt) or false
+		local over = state.extra and state.extra.made.covered and state.extra.made.covered(state.extra.st, t - ARRIVE - state.extraAt) or false
 		for place, w in state.winners do
 			local plate = state.plates[place]
-			local shown = t - arrive - LIGHT_AT - (3 - place) * TURN
+			local shown = t - ARRIVE - LIGHT_AT - (3 - place) * TURN
 			-- Book Kicker: gone once the open book is most of the way to the lens (Alan 2026-11-21: "The nameplates
 			-- can't stay on top of the book when the book covers it")
 			-- Bubblegum: gone once the bubble swells over the picture
-			plate.frame.Visible = shown > 0 and t < leave and not (state.kickAt and t - arrive > state.kickAt + KICK_FLIGHT * 0.6)
-				and not (state.gumAt and t - arrive > state.gumAt - GUM.swell) and not over
+			plate.frame.Visible = shown > 0 and t < leave and not (state.kickAt and t - ARRIVE > state.kickAt + KICK_FLIGHT * 0.6)
+				and not (state.gumAt and t - ARRIVE > state.gumAt - GUM.swell) and not over
 			if plate.frame.Visible then
-				local desk = desks[place]
-				local edge = spots[place] + back * ((desk.Position - spots[place]):Dot(back) + desk.Size.Z / 2)
-				local at = camera:WorldToViewportPoint(edge)
+				local at = camera:WorldToViewportPoint(w.roof)
 				plate.scale.Scale = screen.Y / 1080 * popIn(shown / 0.35)
 				local half = PLATE_W / 2 * screen.Y / 1080 + 6 -- a whole plate stays on the screen (clear of a phone's notch strips)
-				plate.frame.Position = UDim2.fromOffset(math.clamp(at.X, half, screen.X - half), math.min(at.Y + 6, screen.Y - PLATE_H * screen.Y / 1080 - 8))
+				plate.frame.Position = UDim2.fromOffset(math.clamp(at.X, half, screen.X - half), math.min(at.Y + 14 * screen.Y / 1080, screen.Y - PLATE_H * screen.Y / 1080 - 8))
 			end
 		end
-		-- Focus on the winners (the small ones, near the camera); the room behind them a little soft.
-		local strength = t < arrive and ease((t - depart) / GLIDE) or t < leave and 1 or 1 - ease((t - leave) / GLIDE)
-		local first = state.winners[1] or state.winners[2] or state.winners[3]
-		local depth = math.max(0, (spots[1] - shot.Position):Dot(shot.LookVector)) / (first and first.scale or 28)
-		state.blur.FocusDistance, state.blur.InFocusRadius = depth, math.max(8, depth * 0.5)
-		state.blur.NearIntensity, state.blur.FarIntensity = 0, BLUR_FAR * strength
-		-- Book Kicker: the open book on the lens is out of focus (see KICK_BLUR)
-		local flown = state.kickAt and t - arrive - state.kickAt or 0
-		local soft = kickSoft(flown)
-		state.smear.Size, state.smear.Enabled = KICK_BLUR * screen.Y * soft, soft > 0
+		-- Focus on the winners (the small ones, near the camera); the room behind them a touch soft.
+		local one = state.winners[1] or state.winners[2] or state.winners[3]
+		local depth = distance * q / (one and one.scale or 28)
+		state.blur.FocusDistance, state.blur.InFocusRadius = depth, math.max(8, depth * 0.6)
+		state.blur.FarIntensity = t < leave and 0.12 * ease((t - ARRIVE + 1) / 1) or 0
+		-- Book Kicker: the open book on the lens is out of focus (see KICK_BLUR); the cut to the street and the one under the card are soft too
+		local flown = state.kickAt and t - ARRIVE - state.kickAt or 0
+		local veil = t < BANNER and 22 * ease((t - BANNER + 0.15) / 0.15) or t < ARRIVE and 22 * (1 - ease((t - BANNER) / 0.5)) or 22 * ease((t - leave) / 0.3)
+		local soft = math.max(KICK_BLUR * screen.Y * kickSoft(flown), veil)
+		state.smear.Size, state.smear.Enabled = soft, soft > 0.1
 		-- and the HUD's "Menu" tag is put away with the name plates until the book has slid off (Alan 2026-11-21;
 		-- MenuController reads LensCovered): sharp on a blurred book, it stood out
 		local covered = state.kickAt ~= nil and flown > KICK_FLIGHT * 0.6 and flown < KICK_FLIGHT + KICK_STUCK + 0.45
-			or state.gumAt ~= nil and t - arrive > state.gumAt - GUM.swell and t - arrive < state.gumAt + GUM.snap + GUM.stuck + GUM.gone -- Bubblegum: from the swell until the gum is torn off
+			or state.gumAt ~= nil and t - ARRIVE > state.gumAt - GUM.swell and t - ARRIVE < state.gumAt + GUM.snap + GUM.stuck + GUM.gone -- Bubblegum: from the swell until the gum is torn off
 			or over
 		if covered ~= state.covered then state.covered = covered; Root:SetAttribute("LensCovered", covered or nil) end
-		state.written = shot
 	end)
 end
 
@@ -2132,20 +1780,22 @@ function Cutscene.stop()
 	active = nil
 	RunService:UnbindFromRenderStep("WinnersCutscene")
 	for _, w in state.winners do if w.extra and w.extra.made.stop then w.extra.made.stop(w.extra.st) end end -- a pipeline emote's own clean-up
-	if state.set then state.set:Destroy() end
-	if state.over then state.over:Destroy() end
-	for model in state.hidden do if model.Parent then setHidden(model, false) end end
+	Cutscene.kit.roof = nil
+	state.set:Destroy()
+	state.bars:Destroy()
 	if state.added then state.added:Disconnect() end
-	fadeShot(state, 0)
 	for item, was in state.cleared do
-		if was == true then item.Enabled = true elseif was == "visible" then item.Visible = true end
+		if was == true then item.Enabled = true else item.LocalTransparencyModifier = was end
 	end
+	for _, folder in state.folders do folder.Parent = workspace end
+	if state.bell then state.bell.CFrame = state.bellAt end
 	state.blur:Destroy()
 	state.smear:Destroy()
 	Root:SetAttribute("LensCovered", nil)
 	state.plateGui:Destroy()
-	for item, was in state.moved do if item.Parent then item:PivotTo(was) end end
-	workspace.CurrentCamera.CameraType, workspace.CurrentCamera.FieldOfView = state.cameraType, state.fov
+	local camera = workspace.CurrentCamera
+	if state.written then camera.CFrame = state.home end
+	camera.CameraType, camera.FieldOfView = state.cameraType, state.fov
 	Root:SetAttribute("Cutscene", false)
 	Light.scene(false)
 end
@@ -2163,7 +1813,7 @@ end
 -- they stand where 2nd and 3rd would, unseen, so only their planes fly in.
 local TV = Cutscene.tv
 -- The picture's height where the kid stands and its middle over the desk top, in kid heights, by place. 1st's is the
--- winners' moment's own room over the head (its picture reaches 2.8 heights over the desk top, FRAME_TALL 3.45 tall):
+-- winners' moment's own room over the head (its picture reached 2.8 heights over the desk top):
 -- Alan 2026-11-25, at 2.7 tall the Magician floated out of the top of the TV. The runner-ups stay on their books.
 TV.TALL = { 3.1, 2.7, 2.7 }
 TV.MID = { 1.2, 0.75, 0.7 }
@@ -2266,15 +1916,15 @@ function TV.room(parent, spot, back, height)
 	return { model = model, spot = spot }
 end
 
--- One kid of a small set (this TV's, or the duel's roof: DuelRoof): a copy of `source` as place `p`, at `where` in the emotes' space, facing `back`.
-function TV.stand(s, p, source, back, actorId, where, unseen, bare)
+-- One kid of a small set (this TV's, the bell tower's, or the duel's roof: DuelRoof): a copy of `source` as place `p`, at `where` in the emotes' space, facing `back`.
+function TV.stand(s, p, source, back, actorId, where, unseen, bare, teamId)
 	local world, anchor, cast = Instance.new("Model"), Instance.new("Part"), Instance.new("Model")
 	anchor.Name, anchor.Anchored, anchor.CanCollide, anchor.CanQuery, anchor.CanTouch, anchor.Transparency = "Anchor", true, false, false, false, 1
 	anchor.Size, anchor.CFrame, anchor.Parent = Vector3.one * 0.2, CFrame.new(where), world
 	world.Name, world.PrimaryPart = "Winner" .. p .. "Stage", anchor
 	cast.Name, cast.Parent = "Cast", world
 	world.Parent = s.set -- in the room before the avatar goes in: animations only load on an avatar that is in the game
-	local copy = copyWinner(source, p, back, actorId, where, cast, nil, bare)
+	local copy = copyWinner(source, p, back, actorId, where, cast, teamId, bare)
 	if not copy then world:Destroy(); return nil end
 	if copy.prop then copy.prop.plane.Parent = cast end
 	copy.world, copy.fading, copy.since = world, {}, -math.huge
@@ -2317,7 +1967,7 @@ function TV.play(name, glass, layer, plane, done)
 	local me = stand(place, spot)
 	if not me then TV.stop(); return false end
 	local desk = workspace:FindFirstChild("Arena") and workspace.Arena:FindFirstChild(Rounds.winner_desks[1])
-	local apart = (desk and desk.Size.X or 2 * height) + DESK_GAP -- from one winner to the next, as the desks stand in the winners' moment
+	local apart = (desk and desk.Size.X or 2 * height) + 50 -- from one winner to the next
 	if place == 1 then
 		clockIn(s, me, 1, s.arrived)
 		if name == "SkeetShoot" then
@@ -2365,9 +2015,7 @@ function TV.frame()
 	camera.CFrame, camera.FieldOfView = shot, math.deg(2 * math.atan(math.tan(math.rad(fov / 2)) / share))
 	local soft = s.kickAt and kickSoft(t - s.kickAt) or 0
 	s.smear.Size, s.smear.Enabled = KICK_BLUR * camera.ViewportSize.Y * share * soft, soft > 0
-	-- The winners' moment runs an emote GLIDE seconds past `leaveAt`, while its camera glides home: the same here, or
-	-- what ends on the lens is cut short (Alan 2026-11-25: Bubblegum's gum was never scraped off the glass).
-	if t >= leaveAt(s) + GLIDE then
+	if t >= leaveAt(s) + AWAY then -- (as the winners' moment does behind the card)
 		local done = s.done
 		TV.stop()
 		if done then done() end

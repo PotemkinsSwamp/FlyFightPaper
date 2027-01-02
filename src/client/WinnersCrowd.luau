@@ -1,9 +1,9 @@
--- The crowd in the winners' scene (Alan 2026-12-16, docs/plan/PLAYER-INTERACTION-PLAN.md piece 4), from the first spotlight
--- until the camera leaves:
+-- The crowd in the winners' scene (Alan 2026-12-16, docs/plan/PLAYER-INTERACTION-PLAN.md piece 4), from the first
+-- landing until the results card:
 --   the pilots who watch get a Clap button (a press is a clap) and "Tap a winner to throw paper!": a tap on a winner throws
---   a crumpled ball at them; it bounces off and stays on the desk. A winner who was hit gets Throw back: the ball goes to the
+--   a crumpled ball at them; it bounces off and stays on the deck. A winner who was hit gets Throw back: the ball goes to the
 --   last one who hit them and smacks the glass of their screen.
--- Everyone sees it all: claps pop up in the dark gap left of 1st, balls in the gap on the right, each with a name.
+-- Everyone sees it all: claps pop up left of the three, balls on the right, each with a name.
 -- The winners are small copies right at the lens (WinnersCutscene), so a ball lives in the big room and is drawn where
 -- the winner it belongs to is: at eye + (place - eye) / their scale. It never touches a winner's own movement.
 -- The server says who may do what (RoundRuntime, openCrowd) and gives each ball its seed: every screen throws the same one.
@@ -43,7 +43,7 @@ local function tween(thing, seconds, goal, style, way)
 	return t
 end
 
--- ===== The names in the two gaps =====
+-- ===== The names at the two sides =====
 local function picture(parent, cell, size)
 	local label = Instance.new("ImageLabel")
 	label.Name, label.BackgroundTransparency, label.Image = "Picture", 1, Assets.ingame.crowd or ""
@@ -51,7 +51,7 @@ local function picture(parent, cell, size)
 	label.AnchorPoint, label.Position, label.Size, label.Parent = Vector2.new(0.5, 0.5), UDim2.fromOffset(size / 2, size / 2), UDim2.fromOffset(size, size), parent
 	return label
 end
--- A line in a gap: the picture and the pilot's name on a tag. The same pilot again bumps their line instead of adding one.
+-- A line at a side: the picture and the pilot's name on a tag. The same pilot again bumps their line instead of adding one.
 local function say(side, id, name)
 	local rows = here.rows[side]
 	for _, row in rows do
@@ -74,7 +74,7 @@ local function say(side, id, name)
 	local drawn = picture(frame, side - 1, 78)
 	local bump = Instance.new("UIScale")
 	bump.Parent = drawn
-	tween(pop, 0.2, { Scale = unit() })
+	tween(pop, 0.2, { Scale = math.min(unit(), (here.room or 250) / 250) })
 	table.insert(rows, { id = id, frame = frame, pop = pop, bump = bump, till = os.clock() + STAY, y = 0 })
 	while #rows > 4 do table.remove(rows, 1).frame:Destroy() end
 end
@@ -111,7 +111,7 @@ end
 local function seat(w, across)
 	local camera = workspace.CurrentCamera
 	local view = camera.CFrame
-	local deep = (w.spot - view.Position):Dot(view.LookVector) * 0.45
+	local deep = (w.here - view.Position):Dot(view.LookVector) * 0.45
 	local tall = deep * math.tan(math.rad(camera.FieldOfView / 2))
 	return view.Position + view.LookVector * deep - view.UpVector * tall * 1.25 + view.RightVector * tall * across * 0.9
 end
@@ -144,14 +144,17 @@ local function hit(ball, at, eye)
 	ball.at, ball.out = at, look
 	ball.going = (look * dice:NextNumber(0.45, 0.75) + Vector3.yAxis:Cross(look) * dice:NextNumber(-0.5, 0.5) + Vector3.yAxis * dice:NextNumber(0.35, 0.7)) * TALL
 	ball.bounces = 0
-	-- They stay on the desk: its front edge, from where the winner stands.
-	local room = workspace:FindFirstChild("Arena")
-	local desk = room and room:FindFirstChild(Gameplay.rounds.winner_desks[table.find(here.state.winners, ball.w) or 1])
-	ball.edge = desk and (desk.Position - ball.w.spot):Dot(look) + desk.Size.Z / 2 - ball.size * 0.6 or TALL * 0.5
+	ball.edge = ball.w.edge - ball.size * 0.6 -- they stay on the deck: its front edge, from where the winner stands
 	Audio.play("crowdHit", nil, nil, nil, dice:NextNumber(0.9, 1.2))
 end
 local function stepBall(ball, dt)
 	local w, eye = ball.w, workspace.CurrentCamera.CFrame.Position
+	-- (the camera circles: where the winner stands in the big room slides with it, and the ball's places with them)
+	local slid = w.here - (ball.base or w.here)
+	ball.base = w.here
+	ball.from += slid
+	if ball.to then ball.to += slid end
+	if ball.at then ball.at += slid end
 	local camera = workspace.CurrentCamera
 	local t = (os.clock() - ball.born) / (ball.back and BACK or FLIGHT)
 	local small = 1 / w.scale
@@ -186,8 +189,8 @@ local function stepBall(ball, dt)
 		if not ball.rest then
 			ball.going -= Vector3.yAxis * FALL * TALL * dt
 			ball.at += ball.going * dt
-			local floor = w.spot.Y + ball.size * 0.42
-			local forward = (ball.at - w.spot):Dot(ball.out)
+			local floor = w.here.Y + ball.size * 0.42
+			local forward = (ball.at - w.here):Dot(ball.out)
 			if forward > ball.edge then
 				ball.at -= ball.out * (forward - ball.edge)
 				ball.going -= ball.out * ball.going:Dot(ball.out)
@@ -297,17 +300,20 @@ local function step(dt)
 	if not open then return end
 	if not here.built then here.built = true; build() end
 	for _, ball in table.clone(here.balls) do stepBall(ball, dt) end
-	-- The name plates say where the winners are on this screen; the gaps between them are ours.
+	-- The name plates say where the winners are on this screen; what is left beside them is ours (between them it covered them).
 	local view, u = workspace.CurrentCamera.ViewportSize, unit()
-	local at, top, tall = { view.X / 2, view.X * 0.12, view.X * 0.88 }, view.Y * 0.82, 100 * view.Y / 1080
+	local at, top, tall = { view.X / 2, view.X * 0.88, view.X * 0.12 }, view.Y * 0.82, 100 * view.Y / 1080
 	for place, plate in state.plates do
 		if plate.frame.Position.Y.Offset > 0 then at[place], top = plate.frame.Position.X.Offset, plate.frame.Position.Y.Offset end
 	end
 	local all = player:GetAttribute("MutedAll") == true
 	here.mute.frame.Visible, here.mute.on.Visible, here.mute.off.Visible = player:GetAttribute("VoiceOn") == true, not all, all
 	here.mute.frame.Position = UDim2.fromOffset(view.X - (PaperUI.isPhone() and 64 or 20) - here.mute.wide / 2 * u, 14 + 42 * u)
-	local gaps = { (at[1] + at[2]) / 2, (at[1] + at[3]) / 2 }
-	local room = math.min(at[1] - at[2], at[3] - at[1]) - 290 * view.Y / 1080 - 16
+	local inset = PaperUI.isPhone() and 50 or 14 -- (clear of a phone's round corners)
+	local half = 145 * view.Y / 1080 + 12 -- a plate's
+	local room = math.max(math.min(at[3], view.X - at[2]) - half - inset, 120)
+	here.room = room
+	local gaps = { inset + room / 2, view.X - inset - room / 2 } -- (3rd on the left, 2nd on the right)
 	local function put(piece, gap)
 		if not piece then return end
 		local fit = math.min(u, room / piece.wide)
@@ -318,7 +324,7 @@ local function step(dt)
 	put(here.slip, 2)
 	if here.hitMe then put(here.back, 1) end
 	for place, zone in here.zones or {} do
-		local wide = math.min(at[1] - at[2], at[3] - at[1]) * 0.62
+		local wide = math.min(at[1] - at[3], at[2] - at[1]) * 0.62
 		zone.Visible = state.winners[place] ~= nil
 		zone.Position, zone.Size = UDim2.fromOffset(at[place], view.Y * 0.1), UDim2.fromOffset(wide, top - view.Y * 0.1)
 	end

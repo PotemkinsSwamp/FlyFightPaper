@@ -24,6 +24,7 @@ local ScreenFit = require(script.Parent.ScreenFit)
 local dress = require(script.Parent.TornPaper).dress
 local Roof = {}
 local KID = 28 -- studs
+Roof.KID = KID -- (and on the bell tower after a class match: WinnersCutscene)
 local FOV, TILT = 50, math.rad(8)
 local TALL, MID = 2.4, 0.78 -- the picture's height where they stand and its middle over the roof, in kids
 local BOOKS_TALL, BOOKS_MID = 3.5, 1.1 -- the same for Book Kicker, whose kid needs the book stack: everybody else stands on the roof itself
@@ -79,6 +80,32 @@ end
 Roof.burst, Roof.flutter = burst, flutter -- (LastShot throws the same scraps: `s` is { scraps = {}, set = a folder })
 -- A knock for the camera: how hard (1: the landing) and how far the lens punches in (degrees).
 local function knock(s, hard, punch) s.knock = { at = os.clock(), hard = hard, punch = punch } end
+function Roof.jolt(k) -- this frame: how the camera is thrown, and degrees off the lens
+	local u = os.clock() - k.at
+	local left = math.exp(-u * 7)
+	return CFrame.new(math.sin(u * 71) * 0.045 * KID * k.hard * left, math.cos(u * 83) * 0.06 * KID * k.hard * left, 0) * CFrame.Angles(0, 0, math.sin(u * 47) * math.rad(1.6) * k.hard * left),
+		k.punch * math.min(u / 0.05, 1) * math.exp(-u * 5)
+end
+-- A soft shadow where somebody stands, unseen until they land (their own would fall at the lens, where they really are); and it goes where they
+-- go: Book Kicker hops off the books.
+function Roof.shade(s, at)
+	local discs = {}
+	for i = 1, 4 do
+		local disc = Instance.new("Part")
+		local wide = KID * (0.28 + i * 0.07)
+		disc.Shape, disc.Size, disc.CFrame = Enum.PartType.Cylinder, Vector3.new(0.1, wide, wide), CFrame.new(at + Vector3.yAxis * (0.12 + i * 0.03)) * CFrame.Angles(0, 0, math.pi / 2)
+		disc.Anchored, disc.CanCollide, disc.CanQuery, disc.CanTouch, disc.CastShadow = true, false, false, false, false
+		disc.Color, disc.Material, disc.Transparency, disc.Parent = Color3.new(), Enum.Material.SmoothPlastic, 1, s.set
+		discs[i] = disc
+	end
+	return discs
+end
+function Roof.follow(w, shot, q, floor)
+	local body = w.shade and w.model:FindFirstChild("LowerTorso")
+	if not body then return end
+	local under = shot.Position + (body.Position - shot.Position) * w.scale / q
+	for i, disc in w.shade do disc.CFrame = CFrame.new(under.X, floor + 0.12 + i * 0.03, under.Z) * CFrame.Angles(0, 0, math.pi / 2) end
+end
 
 -- The winners' planes, for the emotes that hold one: made here, as the ones in the map are swapped for fresh ones just as the scene starts. Called
 -- while the last round's words are up: a skin that is a shape of its own needs up to three seconds to go on, and a shelf to stand on.
@@ -136,17 +163,7 @@ function Roof.play(winners, title, stage, seed, untilAt, done)
 		local spot = eye + (place3d - eye) * q
 		local copy = TV.stand(s, place, source, back, (winners[place] or winners[1]).actorId, spot, unseen, not (books and place == 1))
 		if copy then copy.roof, copy.shown = place3d, unseen and 1 or nil end
-		if copy and not unseen then -- a soft shadow where they stand (their own would fall at the lens, where they really are)
-			copy.shade = {}
-			for i = 1, 4 do
-				local disc = Instance.new("Part")
-				local wide = KID * (0.28 + i * 0.07)
-				disc.Shape, disc.Size, disc.CFrame = Enum.PartType.Cylinder, Vector3.new(0.1, wide, wide), CFrame.new(place3d + Vector3.yAxis * (0.12 + i * 0.03)) * CFrame.Angles(0, 0, math.pi / 2)
-				disc.Anchored, disc.CanCollide, disc.CanQuery, disc.CanTouch, disc.CastShadow = true, false, false, false, false
-				disc.Color, disc.Material, disc.Transparency, disc.Parent = Color3.new(), Enum.Material.SmoothPlastic, 1, s.set
-				copy.shade[i] = disc
-			end
-		end
+		if copy and not unseen then copy.shade = Roof.shade(s, place3d) end
 		return copy
 	end
 	local function at(offset) return roof + (right * offset.X + back * offset.Z) * KID end
@@ -257,10 +274,8 @@ function Roof.play(winners, title, stage, seed, untilAt, done)
 		if since < CLIMB then fov = FOV + (RUSH - FOV) * (1 - ease(since / CLIMB)) end
 		fov -= near
 		if s.knock then
-			local u = os.clock() - s.knock.at
-			local left = math.exp(-u * 7)
-			shot *= CFrame.new(math.sin(u * 71) * 0.045 * KID * s.knock.hard * left, math.cos(u * 83) * 0.06 * KID * s.knock.hard * left, 0) * CFrame.Angles(0, 0, math.sin(u * 47) * math.rad(1.6) * s.knock.hard * left)
-			fov -= s.knock.punch * math.min(u / 0.05, 1) * math.exp(-u * 5)
+			local jolt, punch = Roof.jolt(s.knock)
+			shot, fov = shot * jolt, fov - punch
 		end
 		ahead.since = t + lead - kit.clock.light
 		for place, w in s.winners do
@@ -279,11 +294,7 @@ function Roof.play(winners, title, stage, seed, untilAt, done)
 				elseif fallen <= 0 then w.shift = shot.Position - shot.LookVector * 200 - w.spot end
 			end
 			w.world:PivotTo(CFrame.new(w.spot + w.shift))
-			local body = w.shade and w.model:FindFirstChild("LowerTorso")
-			if body then -- (the shadow goes where they go: Book Kicker hops off the books)
-				local under = shot.Position + (body.Position - shot.Position) * w.scale / q
-				for i, disc in w.shade do disc.CFrame = CFrame.new(under.X, roof.Y + 0.12 + i * 0.03, under.Z) * CFrame.Angles(0, 0, math.pi / 2) end
-			end
+			Roof.follow(w, shot, q, roof.Y)
 			if fallen >= 1 or fallen > 0 and not w.flick then kit.clock.step(w, lit, shot, steady, height, fov) end -- (Camera Flick's plane is placed by the camera: not before its kid is there)
 			w.since = lit
 		end

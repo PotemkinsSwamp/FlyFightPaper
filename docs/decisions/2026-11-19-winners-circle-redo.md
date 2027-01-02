@@ -1,5 +1,7 @@
 # Winners' circle redo: a dramatic scene, and emotes sold by place
 
+**Staging replaced by [the bell tower](2027-01-02-winners-on-the-bell-tower.md), 2027-01-02.**
+
 **Decided:** 2026-11-19 (Alan)  
 **Status:** direction set; the scene and the full emote list are in the [plan](../plan/WINNERS-CIRCLE-PLAN.md), still being talked through; nothing built
 

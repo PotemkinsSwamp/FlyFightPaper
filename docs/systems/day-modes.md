@@ -16,7 +16,7 @@ day Players' pick. How each plays, with its numbers: [the plan](../plan/COME-BAC
   giant pencil that a homework handed in climbs as a flag. A castle with BRING IT HERE or ENEMY FORT stands over each.
 - **Gold Rush:** who rams and goes down keeps the plane they had. A card shows the next plane: the real model, its guns, its name.
   The golden plane turns better (129 degrees a second, was 65) and has a **gold boost** on the fire button in place of a booster: 2.7 times its speed for under a second, every 4 seconds,
-  no gauge (`FlightService:dash`). It wears the bottle rockets until its own model is made.
+  no gauge (`FlightService:dash`). It wears the bottle rockets, all gold, their spray too ([his word](../decisions/2027-01-02-winners-on-the-bell-tower.md)).
 - **Last Plane Flying:** two rounds. The light closes in from 10 seconds on, in four steps with 15 seconds and more of rest, and ends round one of the two fans. From inside the
   dark stands round you as a wall. Bots stay in the light and run when hurt. Whoever is out has one button, "Glass box". The box is four times as big, with a floor you see. The
   last plane is celebrated for 6 seconds (`LastShot`).
@@ -29,9 +29,9 @@ day Players' pick. How each plays, with its numbers: [the plan](../plan/COME-BAC
 - **Guided eraser:** four corners in place of the ring; in a crowd it goes back to the plane it had locked last, for 20 seconds.
 - **FREE HANGAR** hangs over a free desk's empty hangar in a player's first 5 matches, like YOUR HANGAR; the floating "Pad open" note is gone.
 
-His choices of 2027-01-02, all built but the last two: [the modes after the playtest](../decisions/2027-01-02-the-modes-after-the-playtest.md).
+His choices of 2027-01-02, all built but the blimp's win: [the modes after the playtest](../decisions/2027-01-02-the-modes-after-the-playtest.md).
 
-**Open:** how the blimp's win looks, the winners' circle on the bell tower (beats to him first), the gold boost's own model, and the start card with the new name (made, waits for his upload go; the
+**Open:** how the blimp's win looks (beats sent to him), and the start card with the new name (made, waits for his upload go; the
 one in the game still says the old name). **Not provable in the hidden copy:** characters in the glass box (it has none).
 
 ### Before that (2027-01-01)

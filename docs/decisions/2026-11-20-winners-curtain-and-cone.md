@@ -1,5 +1,7 @@
 # The winners' dark is a curtain, their spotlight a cone for show
 
+**Staging replaced by [the bell tower](2027-01-02-winners-on-the-bell-tower.md), 2027-01-02.**
+
 **Decided:** 2026-11-20 (Alan)  
 **Status:** built; Alan has run it in Studio ("it's good now", framing "good now"); the last camera change was seen
 by him, not by Claude

@@ -1,10 +1,12 @@
 # Winners' circle and emotes plan
 
+**Status, 2027-01-02.** The scene is now on the [bell tower](../decisions/2027-01-02-winners-on-the-bell-tower.md), built; "The scene" below is the old one on the desks. The emotes stand.
+
 **Status, 2026-11-19.** Alan OK'd the staging (timeline, near-dark, lights 3rd-2nd-1st a second apart) and it is built, not yet seen in Play: [where it stands](../systems/modes-and-scoring.md). Camera Flick is built in as 1st's emote for Studio (Dev panel "end: flick"), not yet run in Play; the falling confetti is out (Alan). The book stacks must be new models, not the town's (Alan). His direction is in the
 [decision](../decisions/2026-11-19-winners-circle-redo.md). Today's scene is on the
 [modes and scoring](../systems/modes-and-scoring.md) page.
 
-## The scene (proposed; Alan likes the dim and the spotlights, not yet OK'd as a whole)
+## The scene on the desks (replaced 2027-01-02; was proposed; Alan likes the dim and the spotlights, not yet OK'd as a whole)
 About 15 seconds, the same every match:
 1. "Pencils down!" The room dims over about a second.
 2. The winners are already up, each on a stack of books on their desk: 1st's tallest, 3rd's lowest.

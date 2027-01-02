@@ -1,8 +1,7 @@
--- The winners' moment's sound (Alan 2026-11-21, docs/decisions/2026-11-21-winners-sound-dramatic.md): dramatic, not a
--- party. The room is nearly silent in the dark and while the three spotlights come on; the music only arrives once
--- all three are on, plays under the emotes, steps down for the results card and is gone before the vote lap. Times
--- are seconds from "Pencils down!" and match WinnersCutscene's own (banner 0.5, lights out 1.5, glide 2.0, then the
--- spotlights: 3rd 4.6, 2nd 5.6, 1st 6.6; card 17-27).
+-- The winners' moment's sound (Alan 2026-11-21, docs/decisions/2026-11-21-winners-sound-dramatic.md; the bell tower 2027-01-02): dramatic, not a
+-- party. Nothing plays on the way up the tower; its bell rings as each of the three lands, 1st's the deepest and loudest; the music only
+-- arrives after that, plays under the emotes, steps down for the results card and is gone before the vote lap. Times are seconds from "Pencils
+-- down!" and match WinnersCutscene's own (banner 2.2, the way up 1.8, then 3rd 4.6, 2nd 5.6, 1st 6.6; card 17-27).
 -- Uses Roblox's newer audio objects (AudioPlayer wired to the speakers): they also play in Studio's Edit mode, so
 -- the same mix can be heard there (`WinnersSound.play(WinnersSound.TRACKS.boss)` from the command bar).
 local RunService = game:GetService("RunService")
@@ -29,25 +28,23 @@ function WinnersSound.pick()
 	lastSong = songs[math.random(#songs)]
 	return lastSong
 end
-local CLICK = 9125665485 -- the spotlights' switch: PSE "Metal Clunk Moviola Device Framing Plate Lever" (Alan's pick of four, 2026-11-21: "the closest")
--- Alan 2026-11-21: "add room echo and lower the pitch". Played slower, so lower and heavier; and the ring of a dark
--- hall after it: the seconds it rings and how loud the ring is beside the switch itself (dB).
-local CLICK_SPEED, HALL_DECAY, HALL_WET = 0.75, 2.2, -4
-local FIRST_LIGHT = 6.6
-local MUSIC_AFTER = 0.5 -- the last spotlight's click lands in the quiet, then the music
+local BELL, STRUCK = 9113803790, 0.1 -- PSE "Church Bells 3", a single stroke of a church bell; seconds into it that it is struck
+local HALL_DECAY, HALL_WET = 2.6, -6 -- the big room round it: the seconds it rings on and how loud that is beside the bell itself (dB)
+local FIRST_LANDS = 6.5
+local MUSIC_AFTER = 0.5 -- 1st's stroke lands in the quiet, then the music
 
 -- Each cue: a sound, then its volume at points in time (straight lines between them). It starts at the first point
 -- and stops at the last.
--- roof: a duel's winners on their roof (DuelRoof): the seconds until the end card. The music from the start, no switches; quieter under the card.
+-- roof: a duel's winners on their roof (DuelRoof): the seconds until the end card. The music from the start, no bell; quieter under the card.
 local function cues(track, roof)
 	-- The music sits in the background, under the emotes' sounds (Alan 2026-11-21: at 0.5 it drowned them).
 	local gain = track.gain or 1
 	if roof then return { { track.id, { 0, 0 }, { 0.15, 0.24 * gain }, { roof, 0.24 * gain }, { roof + 0.8, 0.1 * gain }, { roof + 14, 0.1 * gain }, { roof + 18, 0 } } } end
-	local list = { { track.id, { FIRST_LIGHT + MUSIC_AFTER, 0.2 * gain }, { 17, 0.2 * gain }, { 18, 0.14 * gain }, { 23.5, 0.14 * gain }, { 26, 0 } } }
-	-- A switch for each spotlight, a second apart, 1st's the loudest.
-	for place, volume in { 0.9, 0.75, 0.6 } do
-		local at = FIRST_LIGHT - (place - 1)
-		table.insert(list, { CLICK, { at, volume }, { at + 1.5, volume } })
+	local list = { { track.id, { FIRST_LANDS + MUSIC_AFTER, 0.2 * gain }, { 17, 0.2 * gain }, { 18, 0.14 * gain }, { 23.5, 0.14 * gain }, { 26, 0 } } }
+	-- A stroke of the bell for each of them, a second apart: lower and louder towards 1st.
+	for place, stroke in { { 0.95, 0.72 }, { 0.7, 0.9 }, { 0.6, 1 } } do
+		local at = FIRST_LANDS - (place - 1) - STRUCK / stroke[2]
+		table.insert(list, { BELL, { at, stroke[1] }, { at + 4, stroke[1] }, speed = stroke[2] })
 	end
 	return list
 end
@@ -68,7 +65,7 @@ function WinnersSound.play(track, roof)
 	folder.Name = "WinnersSound"
 	local speakers = Instance.new("AudioDeviceOutput")
 	speakers.Parent = folder
-	local hall = Instance.new("AudioReverb") -- the switches go through it; the music does not
+	local hall = Instance.new("AudioReverb") -- the bell goes through it; the music does not
 	hall.DecayTime, hall.WetLevel = HALL_DECAY, HALL_WET
 	hall.Parent = folder
 	local out = Instance.new("Wire")
@@ -79,10 +76,10 @@ function WinnersSound.play(track, roof)
 		local player = Instance.new("AudioPlayer")
 		player.Asset = "rbxassetid://" .. keys[1]
 		player.Volume = 0
-		if keys[1] == CLICK then player.PlaybackSpeed = CLICK_SPEED elseif track.from then player.TimePosition = track.from end
+		if keys.speed then player.PlaybackSpeed = keys.speed elseif track.from then player.TimePosition = track.from end
 		player.Parent = folder
 		local wire = Instance.new("Wire")
-		wire.SourceInstance, wire.TargetInstance = player, keys[1] == CLICK and hall or speakers
+		wire.SourceInstance, wire.TargetInstance = player, keys.speed and hall or speakers
 		wire.Parent = player
 		table.insert(live, { player = player, keys = keys })
 	end
