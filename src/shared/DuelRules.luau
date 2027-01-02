@@ -187,7 +187,9 @@ end
 function Rules.adapt(level, start, lead, quiet)
 	local change = (lead - Config.adapt_lead) * Config.adapt_step
 	if quiet > Config.adapt_quiet_seconds then change -= Config.adapt_quiet_step end
-	return math.clamp(level + math.clamp(change, -Config.adapt_step, Config.adapt_step), math.max(1, start - Config.adapt_down), math.min(#TIERS, start + Config.adapt_reach))
+	local skilled = (math.clamp(start, 1, #TIERS) - 1) / (#TIERS - 1) -- 0 a beginner's bot, 1 an ace's (Alan 2027-01-01: who is new should win, who is good wants a fight)
+	local down, reach = between(Config.adapt_down[1], Config.adapt_down[2], skilled), between(Config.adapt_reach[1], Config.adapt_reach[2], skilled)
+	return math.clamp(level + math.clamp(change, -Config.adapt_step, Config.adapt_step), math.max(1, start - down), math.min(#TIERS, start + reach))
 end
 function Rules:lead(side, mine, theirs)
 	return math.clamp((self.wins[side] - self.wins[3 - side]) / Config.wins * .5 + (mine - theirs) * .5, -1, 1)

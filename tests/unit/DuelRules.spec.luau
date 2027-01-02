@@ -83,9 +83,13 @@ function Spec.run()
 		assert(#half.reaction_seconds == 2 and half.reaction_seconds[1] < half.reaction_seconds[2] and half.evade_moves == P.experienced.evade_moves)
 		local level = 2
 		for _ = 1, 50 do level = Rules.adapt(level, 2, 1, 0) end
-		assert(level == 2 + Config.adapt_reach)
+		local reach, down = Config.adapt_reach, Config.adapt_down -- { a beginner's, an ace's }
+		assert(math.abs(level - (2 + reach[1] + (reach[2] - reach[1]) / 3)) < 1e-9)
 		for _ = 1, 100 do level = Rules.adapt(level, 2, -1, 60) end
-		assert(math.abs(level - (2 - Config.adapt_down)) < 1e-9)
+		assert(math.abs(level - (2 - down[1] - (down[2] - down[1]) / 3)) < 1e-9)
+		level = 1 -- (Alan 2027-01-01: a beginner who is winning keeps a beginner's bot)
+		for _ = 1, 50 do level = Rules.adapt(level, 1, 1, 0) end
+		assert(level <= 1.2)
 		local hands = math.huge -- (the better bot is never the slower one)
 		for at = 1, 4, .5 do local now = Rules.skill(P, at).hand_delay_seconds[2];assert(now <= hands);hands = now end
 		assert(Rules.adapt(2, 2, Config.adapt_lead, 0) == 2)

@@ -7,22 +7,29 @@ Computer pilots fill empty seats so a match always has up to 12 planes. They fly
 **Bots defend themselves like people (built 2027-01-01, not published; [decision](../decisions/2027-01-01-bots-defend-themselves.md)).** Alan, after beating the hardest ones easily:
 "If you start shooting them, they start running away in a straight line." True, for every skill: with you close behind, a bot flew straight on for two seconds ("extend"), and after one
 dodge it cruised on for two to five. Real matches agreed: once hit, the best bots folded after 3.5 s, rookies after 6.8, and people won about 64% of their fights against every skill.
-- **Shot at, a bot keeps manoeuvring until the shots have stopped** for `shaken_seconds` (2 to 3.2), with `hesitate_seconds` between two moves (rookies up to 1.5, aces none), swinging
-  from side to side where it has to get somewhere (`weave`). Nobody flies a ruler line under fire.
-- **It stamps on the brake in its turn** when you are close behind, so you fly past into its guns (`overshoot`: rookies 8%, aces 85% of their moves), with the same brake drift as yours.
+- **Shot at, a bot keeps manoeuvring until the shots have stopped** for `shaken_seconds` (1.5 to 2.8), with `hesitate_seconds` between two moves (rookies 3 to 5.5, regulars 1.5 to 3, aces none),
+  swinging from side to side where it has to get somewhere (`weave`). Nobody flies a ruler line under fire.
+- **It stamps on the brake in its turn** when you are close behind, so you fly past into its guns (`overshoot`: rookies 5%, regulars 20%, veterans 65%, aces always), with the same brake drift as yours.
   The moment you are in its sights again, the guns come first (`turned`).
-- **It fights back more:** rookies 50%, regulars 75%, veterans 90%, aces always; in a duel everybody always.
+- **It turns on whoever shoots it** (`fight_back`): rookies 12%, regulars 22%, veterans 90%, aces always; the same in a duel.
 - **Before a ram it guesses:** how big your plane is and how damaged it looks, wrong by up to half (rookies) or a tenth (aces) (`misjudge`, `BotService:guess`). Until now it knew what your
   kind of plane holds to the point. And a bot that likes ramming goes for it now and then, not every time a plane looks hurt (`wantsRam`).
 - **Against a beginner nothing of this is new** except that bots swing a little: `BeginnerRules` keeps its one dodge and then flying on.
-Measured offline, 300 duels each in a small map with towers (the real brain and flight rules, one plane, Pellets; the "person" turns fully, hits about 30%, and does not defend itself):
 
-| The person wins against | rookie | regular | veteran | ace |
+**How hard they are ([decision](../decisions/2027-01-01-bots-on-a-curve.md)).** Fights won by a player against a bot of their own level, of the fights that ended:
+
+| The player | live before (real people, 600 matches) | first try that evening | now | duels won now |
 |---|---|---|---|---|
-| before | 88% | 79% | 50% | 36% |
-| now | 56% | 40% | 26% | 16% |
+| new (rating under 1100), rookie bot | 64% of 2,768 | 29% of 233 | 67% of 373 | 84% of 90 |
+| regular (1100-1300), regular bot | 62% of 314 | 26% of 288 | 59% of 600 | 69% of 200 |
+| good (1300-1500), veteran bot | 66% of 104 | 50% of 300 | 47% of 600 | 52% of 200 |
+| best (1500+), ace bot | 70% of 96 | 65% of 300 | 45% of 600 | 45% of 200 |
 
-Straight flying while under fire: from 14 to 26% of the time to 9 to 12%. Against a rookie, a person who does defend wins 90%. Not seen in the town yet, nor flown by Alan.
+All but the first column are offline fights: the real bot brain and flight rules, one plane each, Pellets, a small map with towers, 3 minutes at most. The player is a stand-in, one a level, its aim
+(and for the lowest and highest its damage) set until it won as often against the old bots as real people of that level did (64, 60, 67 and 65%) and hit about as often. 600 fights are right to about 4 points. Weak spots: few real fights
+by the best players, and a stand-in cannot do what people think of. Straight flying while shot at, old to new: rookie 29 to 15% of the time, regular 27 to 11, veteran 20 to 10, ace 14 to 14 (half of it flying at you).
+Not seen in the town yet, nor flown by Alan. The true test is the match records after the update.
+
 **Bots decide by their health whether to ram (built 2026-12-25 on Alan's yes, live since version 2509 (2026-12-25); [decision](../decisions/2026-12-25-bots-ram-by-their-health.md)).** Before, only 1 rookie in 5 minded a
 player's plane coming at it, whatever its health. Now, once it sees you and has had its `reaction_seconds` (`BotService:dodges`,
 `Tactics.breakOff`; numbers `ram_even_share`, `break_off_seconds`, `personalities.*.nerve`):

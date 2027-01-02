@@ -703,7 +703,7 @@ function Service:decide(p,b,now)
    local answer,spot="dodge",nil
    if from then
     local fresh=not (b.diveRoll and b.diveRoll.by==attacker and now-b.diveRoll.at<20)
-    if fresh then b.diveRoll={by=attacker,at=now,fights=p.duel~=nil or b.random:NextNumber()<b.profile.fight_back*(Beginner.row(attacker) and .3 or 1)} end
+    if fresh then b.diveRoll={by=attacker,at=now,fights=b.random:NextNumber()<b.profile.fight_back*(Beginner.row(attacker) and .3 or 1)} end
     answer=Tactics.onShot(model:GetAttribute("Health")/p.stats.health,Config.bots.run_below_health,fresh and b.random:NextNumber()<b.profile.town_dive_chance,b.diveRoll.fights)
     if answer=="run" then
      spot=air.routes:runSpot(position,forward,from.position)

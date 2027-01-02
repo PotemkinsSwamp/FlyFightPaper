@@ -45,7 +45,8 @@ Measured with bots alone, five minutes on all four maps: 26 planes down, 24 by f
 - **Where it is flown:** from the menu everybody looking is searched in every server. In one server with you, and at most 4 duelling there and at most half its places taken by people: beside the
   match. Else everybody moves to a server of its own (15 to 28 seconds), which waits 40 seconds for the last one, then bots take the empty places.
 - **The bot never gets more health, speed or damage.** It flies between two of the four [bot skills](bots.md), starts at its player's level and
-  goes up (to 1.2 levels) or a little down (0.4) every few seconds with who is ahead.
+  follows who is ahead every few seconds: for a beginner hardly up at all (0.1) and no lower than a rookie, for the best up to the top and hardly down (0.2), sliding between (`adapt_reach`,
+  `adapt_down`; [decision](../decisions/2027-01-01-bots-on-a-curve.md)). Before, every bot could climb 1.2 levels, and a beginner who won a round met a better one.
 - **Its start** is your last ten matches and duels (`PilotForm`; fewer than three: your pilot rating still has a say). A bot with nobody
   beside it, two a side, takes the average of the people it meets. Saved in the profile as `extensions.form`: a match flown to its end and a
   finished duel add one row (seconds flown, damage, takedowns, times down, crashes, shots, hits); under a minute flown is not kept.

@@ -6,6 +6,7 @@ affects. If a decision is reversed, add a new note and mark the old one "Replace
 Claude's own smaller calls waiting for Alan's review live in [STATE](../../state/STATE.md) under
 "Decisions to review". Back to [HOME](../HOME.md).
 
+- [2027-01-01 New players should mostly win, good players should get a fight](2027-01-01-bots-on-a-curve.md)
 - [2027-01-01 The duel's ending hits, and lasts as long as the emote](2027-01-01-the-duel-ending-hits.md)
 - [2027-01-01 Even the worst bot plays as well as the worst player](2027-01-01-bots-defend-themselves.md)
 - [2027-01-01 Duels pay for what you do, never for time](2027-01-01-duels-pay-by-what-you-do.md)
