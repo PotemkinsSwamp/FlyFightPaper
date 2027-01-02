@@ -17,6 +17,7 @@ local ChooseMode = require(script.Parent.ChooseMode)
 local VoteLine = {}
 local K, MODES = P.K, ChooseMode.MODES
 local W, GAP = 240, 18 -- a card's width and the room between two (concept pixels, as everything here)
+local ROPE, SAG = Rect.new(48, 32, 976, 72), 40 -- the line's picture without its two end pins (pixels from its own corner row), and how far its middle hangs
 local STAY, LATE = 1.2, 4 -- seconds: the chosen card stays; "the match after this" is up
 local ME = tostring(game:GetService("Players").LocalPlayer.UserId)
 
@@ -52,9 +53,9 @@ local function makeCard(line, mode, today, tapped)
 	local made = { frame = card, back = back, heads = {}, scale = Instance.new("UIScale") }
 	made.scale.Parent = card
 	if today then
-		local label = P.strip(back, "Today", "red", 12, 12, 132, 56, -6)
+		local label = P.strip(back, "Today", "red", 0, 12, 98, 52, -6) -- (clear of the clothespin)
 		label.ZIndex = 3
-		local words = P.say(label, "Words", "TODAY", 6, 0, 114, 44, 24, true)
+		local words = P.say(label, "Words", "TODAY", 6, 0, 92, 40, 20, true)
 		words.TextColor3 = Color3.new(1, 1, 1)
 		PaperUI.blackOutline(words)
 	end
@@ -66,13 +67,13 @@ local function makeCard(line, mode, today, tapped)
 	end
 	-- Who voted: at most four round heads, "+3" for the rest, and the number under them.
 	for i = 1, 4 do
-		local head = PaperUI.image(back, "Head" .. i, "", 0, 232 * K, 30 * K, 30 * K)
+		local head = PaperUI.image(back, "Head" .. i, "", 0, 226 * K, 26 * K, 26 * K)
 		head.BackgroundTransparency, head.BackgroundColor3, head.ZIndex = 0, Color3.fromRGB(255, 248, 232), 2
 		Instance.new("UICorner", head).CornerRadius = UDim.new(0.5, 0)
 		made.heads[i] = head
 	end
-	made.more = P.say(back, "More", "", 0, 232, 40, 262, 19, true)
-	made.votes = P.say(back, "Votes", "", 22, 262, W - 22, 290, 22, true)
+	made.more = P.say(back, "More", "", 0, 224, 40, 254, 19, true)
+	made.votes = P.say(back, "Votes", "", 22, 248, W - 22, 276, 22, true)
 	-- Your own vote: a green check, not colour alone.
 	local check = ChooseMode.dot(back, "Check", Color3.fromRGB(60, 175, 50), W - 30, 30, 52)
 	for i, stroke in { { 18, 30, 16, 45 }, { 31, 25, 30, -50 } } do -- { x, y, length, turn }
@@ -94,11 +95,11 @@ local function fillCard(card, data)
 		head.Visible = i <= shown
 		if i <= shown then
 			head.Image = "rbxthumb://type=AvatarHeadShot&id=" .. tostring(voters[i]) .. "&w=48&h=48"
-			head.Position = UDim2.fromOffset((x + (i - 1) * 33 + 15) * K, 247 * K)
+			head.Position = UDim2.fromOffset((x + (i - 1) * 33 + 15) * K, 239 * K)
 		end
 	end
 	card.more.Visible = #voters > 4
-	card.more.Text, card.more.Position = "+" .. (#voters - 4), UDim2.fromOffset((x + 4 * 33) * K, 232 * K)
+	card.more.Text, card.more.Position = "+" .. (#voters - 4), UDim2.fromOffset((x + 4 * 33) * K, 224 * K)
 	card.votes.Text = #voters .. (#voters == 1 and " vote" or " votes")
 	card.check.Visible = mine
 	return mine
@@ -111,12 +112,11 @@ local function build(playerGui, tapped)
 	local ui = { gui = gui, cards = {}, list = {} }
 
 	ui.line = holder(gui, "Line", 1100, 340)
-	local rope = DayArt.put(ui.line, "Rope", "clothesline", 0, -20 * K, 1100 * K, 48 * K)
-	rope.ScaleType = Enum.ScaleType.Stretch
-	if rope.Image == "" then
-		rope.BackgroundTransparency, rope.BackgroundColor3, rope.BorderSizePixel = 0, Color3.fromRGB(140, 100, 55), 0
-		rope.Size = UDim2.fromOffset(1100 * K, 6 * K)
-	end
+	-- (it runs on past both sides of the screen: its ends never show, Alan 2027-01-01; `fit` gives its width)
+	local rope = DayArt.put(ui.line, "Rope", "clothesline", 0, 0, 1, 1)
+	rope.ScaleType, rope.AnchorPoint = Enum.ScaleType.Stretch, Vector2.new(0.5, 0)
+	rope.ImageRectOffset += Vector2.new(ROPE.Min.X - 8, ROPE.Min.Y)
+	rope.ImageRectSize = Vector2.new(ROPE.Width, ROPE.Height)
 	ui.rope = rope
 
 	ui.heading = holder(gui, "Heading", 540, 64, 0.5)
@@ -168,7 +168,9 @@ local function build(playerGui, tapped)
 				-- (yours hangs a little lower and bigger)
 				local mine = fillCard(card, data)
 				card.scale.Scale = mine and 1.06 or 1
-				card.frame.Position, card.frame.Rotation = UDim2.fromOffset(card.x, (mine and 40 or 28) * K), 0
+				local off = card.x / K - 550
+				local up = SAG * (off / (ui.half or 700)) ^ 2 -- (the line is higher towards its ends)
+				card.frame.Position, card.frame.Rotation = UDim2.fromOffset(card.x, ((mine and 40 or 28) - up) * K), 0
 				card.frame.Visible = true
 			end
 		end
@@ -192,9 +194,11 @@ local function fit(ui, clock)
 	local view, bar = ScreenFit.view(), GuiService.TopbarInset
 	if view == ui.view and bar == ui.bar and clock == ui.clock then return end
 	ui.view, ui.bar, ui.clock = view, bar, clock
-	ui.timer.Visible, ui.heading.TimerShadow.Visible = clock, clock -- (no clock while you're the only player: the vote waits for you)
+	ui.timer.Visible, ui.heading.TimerShadow.Visible = clock, clock
 	local f = math.min(view.X / 1400, view.Y / 660) -- screen points a concept pixel
 	for _, scale in ui.scales do scale.Scale = f / K end
+	ui.half = view.X / f / 2 + 20
+	ui.rope.Position, ui.rope.Size = UDim2.new(0.5, 0, 0, -34 * K), UDim2.fromOffset(ui.half * 2 * K, 62 * K)
 	local high = bar.Height > 0 and bar.Height or 58
 	ui.line.Position = UDim2.new(0.5, 0, 0, bar.Min.Y + high + 22 * f)
 	-- The heading sits in the top bar, clear of the Menu button (MenuController: 180 wide, 92 on a phone).

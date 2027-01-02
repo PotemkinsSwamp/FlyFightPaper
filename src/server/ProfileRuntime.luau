@@ -19,6 +19,7 @@ local Commerce=require(Root.Shared.CommerceRules)
 local Playtime=require(Root.Shared.PlaytimeRules)
 local Beginner=require(Root.Shared.BeginnerRules)
 local Config=require(Root.Generated.Server).profiles
+local Rating=require(Root.Generated.Gameplay).bots.rating
 local Capsule=require(Root.Shared.Capsule)
 local CapsuleBadge=require(Root.Generated.Economy).time_capsule.badge -- "First Fold Beta Tester"; 0 = none
 local Runtime={};Runtime.__index=Runtime
@@ -199,6 +200,7 @@ function Runtime:load(player)
    self:bountyNotice(e,{type="BountyBack",amount=n})
   end
   if self.mock then
+   if typeof(player)=="Instance" and workspace:GetAttribute("DevNewPlayer")~=true then self:seasoned(e) end
    -- Real players only: the unit tests' stand-in players keep the full dev account they were written for.
    self:devAccount(e,not (typeof(player)=="Instance" and workspace:GetAttribute("DevAccountLevel")))
    attached=self.service:view(e.account)
@@ -387,6 +389,17 @@ local function xpFor(want) -- the least XP that is this level
  local lo,hi=0,1e12
  while lo<hi do local mid=(lo+hi)//2; if (Economy.levelForXP(mid) or 1)>=want then hi=mid else lo=mid+1 end end
  return lo
+end
+-- Studio's pretend save is somebody who has played for a while: every lesson and tip had, out of the beginner rooms, bots at a good player's
+-- level (Alan 2027-01-01: "stop treating me like a brand new player unless I press brand new player").
+local PLAYED={matches=40,wins=12,eliminations=400,deaths=200,level=4}
+function Runtime:seasoned(e)
+ local data=e.profile.Data;local s=data.statistics
+ if s.matches>0 then return end
+ data.statistics=table.clone(s);data.lessons=table.clone(data.lessons)
+ for _,key in {"matches","wins","eliminations","deaths"} do data.statistics[key]=PLAYED[key] end
+ data.statistics.rating=Rating.start+(PLAYED.level-1)*Rating.points_per_level;data.statistics.rated=PLAYED.matches
+ for lesson in Schema.LESSONS do data.lessons[lesson]=true end
 end
 function Runtime:unlockEverything(data)
  data.ownership=table.clone(data.ownership);data.presets=assert(Schema.copy(data.presets))

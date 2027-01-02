@@ -3,6 +3,7 @@
 One note per time Alan played the game, newest first: what he said, and what changed because of it. Alan's word is
 final on these.
 
+- [2027-01-01 Alan tries the game modes](2027-01-01-alans-game-modes.md): the vote and the Dev buttons did not act naturally, bots ignore the goal, and what each mode still needs
 - [2027-01-01 Alan's first duels](2027-01-01-alans-first-duels.md): "very fun", but the main match cut in, bots knew his health, and a faster win paid less
 - [2026-12-31 Version 2520's first day: more come back, more play three matches, but the question at the first desk loses people](2026-12-31-version-2520-first-day.md)
 - [2026-12-30 FFP Test 295 on Alan's phone](2026-12-30-ffp-test-295-on-alans-phone.md): a sound that never stopped, the match end in slow mode, levels too fast

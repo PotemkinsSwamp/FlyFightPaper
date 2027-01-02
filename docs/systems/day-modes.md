@@ -30,13 +30,14 @@ Flown into the blimp (2027-01-01): it folds you, its guns hit you, its propeller
 - Gold Rush: a golden bot has no weapons, so it rams. After the bell the bots start one by one, 12 to 36 seconds later (`DayModes:rams`), so people get the first try.
   As the mode ends everybody's own plane comes back (`DayModes:clear`).
 - The homework can't go through the ducts: above the ceiling it is dropped.
-- **What is played next** (`Ballot`): beginner rooms take turns as before, without cards. A fresh server starts with the day's mode. One person alone has all the
-  time they want, their Launch starts the match; from the second person on the clock runs 15 seconds.
+- **What is played next** (`Ballot`): beginner rooms take turns as before, without cards. A fresh server starts with the day's mode. The vote's clock runs 15 seconds
+  for one person as for many; the match begins 30 seconds into the break, or as soon as everybody pressed Launch (Alan, 2027-01-01). Somebody still in their hangar stays there.
 - **A paid pick** (product `pick_mode`, 49 Robux, not made on Roblox yet) is counted in the save (`extensions.modePicks`) until its match begins, so leaving loses
   nothing: the board then offers "Use your pick" for free.
 - **A broken mode goes off without a publish:** the live setting `daysOff` ("INK,GOLD"); the schedule then puts another in its place.
-- To try a day early in Studio: the attribute `DevDay` ("GRAB" and so on) on `ReplicatedStorage.FlyFightPaper`.
-- In Studio the Dev menu picks the next mode ("Next: Paper Grab" and so on).
+- **Studio and FFP Test play as if the week had begun:** on a Friday Friday's mode is up, also before January 7. To try another day: the attribute `DevDay` ("GRAB" and so on) on
+  `ReplicatedStorage.FlyFightPaper`.
+- The Dev menu's "Next: Paper Grab" and so on act as if that mode had been picked in the vote: the match ends as always, the note says what comes, and it begins by itself.
 
 ## How it works
 The server steps the mode ten times a second (`RoundRuntime:step`), before the match engine. `CombatService:enemy` and `FlightService:rivals` ask it who may hurt whom,

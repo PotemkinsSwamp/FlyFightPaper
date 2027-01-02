@@ -194,7 +194,12 @@ function Runtime.new(flight,combat,bots,profiles,commerce)
    local spotOnly=value=="NEXTSPOT" and self.engine.round~=nil and self.engine.round.mode=="CONTROL"
    local current=nil;if spotOnly then current=select(2,self.engine:_zone()) end
    self.engine.devZone=value=="NEXTSPOT" and (current or self.engine.devZone or 0)%#Config.rounds.control_zones+1 or nil
-   Root:SetAttribute("DevMode",value=="NEXTSPOT" and "CONTROL" or value)
+   -- A mode's button: as if it had been picked in the vote (Alan 2027-01-01). The match you were in counts as played.
+   Root:SetAttribute("DevMode",value=="NEXTSPOT" and "CONTROL" or nil)
+   if value~="NEXTSPOT" then
+    self.ballot:force(value,player.DisplayName)
+    local entry=self.engine.phase=="ACTIVE" and self.engine.round.participants[tostring(player.UserId)];if entry then entry.devFull=true end
+   end
    if not spotOnly and (self.engine.phase=="ACTIVE") then self.engine:_close(self.engine:_clock(),"dev_mode") end
   elseif action=="endMatch" and player:GetAttribute("Dev")==true then
    -- Dev test button: end the running round now; the next mode is left as it was. Between rounds (Alan 2026-11-21: no
@@ -1894,9 +1899,11 @@ function Runtime:stepBreak()
   if self.closed and next(self.closed) and self:waitingFor(self.closed)==0 then engine.phaseEndsAt=engine.now end
  elseif engine.phase=="HANGAR" then
   local here=0;for _ in pairs(self.joined) do here+=1 end
-  if self.ballot then self.ballot:step(here) end
+  if self.ballot then self.ballot:step() end
+  -- One person alone: with the vote up its clock runs as for many (Alan 2027-01-01); in a beginner room their Launch starts the match.
   if self:waitingFor(self.ready)==0 then engine.phaseEndsAt=engine.now
-  elseif here<2 then engine.phaseEndsAt=math.huge
+  elseif self.ballot and self.ballot.startsAt then engine.phaseEndsAt=self.ballot.startsAt
+  elseif here<2 and (not self.ballot or self.ballot:beginners()) then engine.phaseEndsAt=math.huge
   elseif engine.phaseEndsAt==math.huge then engine.phaseEndsAt=engine.now+Config.rounds.break_seconds end
  end
 end

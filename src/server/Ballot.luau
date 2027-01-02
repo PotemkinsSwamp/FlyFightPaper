@@ -9,6 +9,14 @@ local Schedule = require(Root.Shared.ClassSchedule)
 local DayModes = require(script.Parent.DayModes)
 local Telemetry = require(script.Parent.Telemetry)
 local PRODUCT = "pick_mode"
+local DECIDED = 5 -- seconds: a mode chosen by the Dev menu is up this long, then the match begins
+local testing = require(Root.Shared.ServiceRules).testing(RunService:IsStudio(), game.GameId)
+-- Studio and FFP Test play as if the week had begun: on a Friday Friday's mode is up, whatever the date (Alan 2027-01-01).
+local function today()
+	local unix = os.time()
+	while testing and unix < Schedule.NUMBERS.start do unix += 7 * 86400 end
+	return unix
+end
 
 local Ballot = {}
 Ballot.__index = Ballot
@@ -38,9 +46,9 @@ end
 function Ballot:day()
 	local dev = Root:GetAttribute("DevDay")
 	if dev then return dev end
-	return Schedule.today(os.time(), self:ready())
+	return Schedule.today(today(), self:ready())
 end
-function Ballot:released() return if Root:GetAttribute("DevDay") then self:ready() else Schedule.released(os.time(), self:ready()) end
+function Ballot:released() return if Root:GetAttribute("DevDay") then self:ready() else Schedule.released(today(), self:ready()) end
 local function list(set)
 	local names = {}
 	for _, mode in Schedule.ORDER do if set[mode] then table.insert(names, mode) end end
@@ -54,28 +62,38 @@ function Ballot:open()
 	local days = list(self:released())
 	self.vote = Vote.new({ now = engine.now, random = self.random, day = self:day(), days = days, last = engine.round and engine.round.mode,
 		beginners = self:beginners(), waiting = self.queue })
-	self.vote.endsAt = math.huge -- (the clock starts once somebody else is here: step)
 	engine.nextMode = nil
+	if self.forced then self:force(self.forced.mode, self.forced.name) end
 end
-function Ballot:step(people)
+-- The Dev menu's "Next: ...": that mode counts as chosen, in this break or the one that comes, and the match begins by itself.
+function Ballot:force(mode, name)
+	local vote, engine = self.vote, self.rounds.engine
+	if not vote then self.forced = { mode = mode, name = name }; return end
+	self.forced, vote.chosen, vote.picked, vote.waiting = nil, mode, { mode = mode, name = name }, Vote.Queue.new()
+	engine.nextMode, self.startsAt = mode, engine.now + DECIDED
+end
+function Ballot:step()
 	local vote, engine = self.vote, self.rounds.engine
 	if not vote then return end
-	if people > 1 and vote.endsAt == math.huge then vote.endsAt = engine.now + Vote.NUMBERS.seconds
-	elseif people < 2 and not vote.chosen then vote.endsAt = math.huge end
 	engine.nextMode = vote:tick(engine.now) or engine.nextMode
 	self:tell()
 end
 -- The match begins: what is played. A picked one is used up now.
 function Ballot:take()
 	local vote = self.vote
-	self.vote = nil
+	self.vote, self.startsAt = nil, nil
+	if self.forced then -- (pressed before anybody had played)
+		local mode = self.forced.mode
+		self.forced = nil
+		return mode
+	end
 	if not vote then -- a fresh server: the day's mode right away ("Play it" on the menu)
 		local day = self:day()
 		return not self:beginners() and day and day ~= "PICK" and day or "FFA"
 	end
 	local mode = vote.chosen or vote:_end()
 	local pick = vote.picked
-	local player = pick and Players:GetPlayerByUserId(tonumber(pick.id))
+	local player = pick and pick.id and Players:GetPlayerByUserId(tonumber(pick.id)) -- (no id: the Dev menu chose it)
 	if player then
 		self.hangar:enqueue(player, { kind = "modePickUsed" }, function() end)
 	end
@@ -138,7 +156,7 @@ function Ballot:tell()
 		table.sort(card.votes)
 	end
 	view.seconds = nil
-	view.endsAt = vote.endsAt < math.huge and math.round((workspace:GetServerTimeNow() + vote.endsAt - now) * 2) / 2 or nil
+	view.endsAt = math.round((workspace:GetServerTimeNow() + vote.endsAt - now) * 2) / 2
 	view.day, view.sell, view.queue = self:day(), list(self:released()), {}
 	local behind = vote.chosen and 1 or 0 -- (chosen already: the first in line is the match after)
 	local waiting = self.queue:list()
@@ -160,6 +178,6 @@ function Ballot:look()
 	self.looked = os.clock()
 	Root:SetAttribute("Today", self:day())
 	Root:SetAttribute("DaysReady", table.concat(list(self:ready()), ","))
-	Root:SetAttribute("NextDayAt", Schedule.nextAt(os.time()))
+	Root:SetAttribute("NextDayAt", Schedule.nextAt(today()) - (today() - os.time()))
 end
 return Ballot
