@@ -16,11 +16,10 @@ local Root = game.ReplicatedStorage:WaitForChild("FlyFightPaper")
 local Assets = require(Root.Shared.UIAssets)
 local Emotes = require(Root.Shared.EmoteRules)
 local Prices = require(Root.Shared.RobuxPrices) -- Roblox's price for this player
-local Aircraft = require(Root.Shared.Aircraft)
 local Builder = require(Root.Shared.BuilderModel)
 local Catalog = require(Root.Shared.Catalog).new(require(Root.Generated.Catalog), require(Root.Generated.Gameplay))
 local PaperUI = require(script.Parent.PaperUI)
-local PlaneLooks = require(script.Parent.PlaneLooks)
+local PlanePhoto = require(script.Parent.PlanePhoto)
 local Customize = require(script.Parent.HangarCustomize) -- (the skin you wear)
 local Cutscene = require(script.Parent.WinnersCutscene)
 local Audio = require(script.Parent.Audio)
@@ -273,16 +272,7 @@ function EmoteShop.new(playerGui, api)
 		local profile = state.profile
 		local build = profile and profile.presets and profile.presets[player:GetAttribute("SelectedPreset") or 1]
 		if not build then return nil end
-		local model = Instance.new("Model")
-		local ok = pcall(function() Aircraft.build(model, Builder.new(Catalog, build.loadout).candidate, Catalog, true) end)
-		if not ok then model:Destroy(); return nil end
-		local skin = Customize.shownSkin({ state = {}, profile = profile })
-		if skin then model:SetAttribute("Skin", skin) end
-		pcall(PlaneLooks.fold, model, build.loadout)
-		-- Its front is where a flying plane's is (that one's Root). Left to Roblox, a model with no main part takes a
-		-- piece's own turn, half a circle round: every emote flew it tail first (Alan 2026-11-25, Test Flight).
-		model.WorldPivot = CFrame.identity
-		return model
+		return PlanePhoto.copy(Builder.new(Catalog, build.loadout).candidate, Customize.shownSkin({ state = {}, profile = profile }))
 	end
 
 	-- ===== The TV switching on and off =====

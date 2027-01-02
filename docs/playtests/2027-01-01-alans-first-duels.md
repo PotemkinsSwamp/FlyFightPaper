@@ -25,4 +25,10 @@ Late that evening: "after a duels it just shows this screen so obv thats broken"
 paper scraps away had shuffled the card's pieces, and the card had only been looked at before that in stills. Fixed the same night: the backing has its own layer. All five duel screens were then drawn
 twice in Studio's editor, as built and with every piece in the opposite order, and look the same. Not yet seen after a real duel.
 
+Same message round: with Toy Pilot picked his kid kept "levitating landing the levitating again", and "it just kept doing the slam effect while my character stood there". Toy Pilot needs a copy of your plane in the
+hand, and as a duel ends the server swaps every plane for a fresh one at the very moment the scene starts: none was there, and the code then quietly played a random Roblox dance. Filmed in Studio's editor without
+a plane it is what he described; the camera's punches, timed to the plane's swoops, hit nothing. Skeet Shoot won alone had no planes to shoot at for the same kind of reason. Now each winner's plane, in its skin, is
+made ready on the client while the last round's words are up. Filmed again: Toy Pilot, Camera Flick, Skeet Shoot, Test Flight all hold theirs. The end card also slammed again each time it was drawn anew
+(Rematch pressed and waiting, a late 2x): only the first time now. Not yet seen after a real duel.
+
 Back to [playtests](README.md)

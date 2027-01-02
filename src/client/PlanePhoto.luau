@@ -40,6 +40,19 @@ function PlanePhoto.show(view, loadout, room, tilt, skin)
 	PlaneLooks.fold(model, loadout)
 end
 
+-- A build's plane on its own, in `skin`, for a kid's hand (the Emotes page, a duel's winners). Nil when it cannot be built.
+function PlanePhoto.copy(loadout, skin)
+	local model = Instance.new("Model")
+	local ok, built = pcall(Aircraft.build, model, loadout, Catalog, true)
+	if not ok or not built then model:Destroy(); return nil end
+	if skin and skin ~= "" then model:SetAttribute("Skin", skin) end
+	pcall(PlaneLooks.fold, model, loadout)
+	-- Its front is where a flying plane's is (that one's Root). Left to Roblox, a model with no main part takes a
+	-- piece's own turn, half a circle round: every emote flew it tail first (Alan 2026-11-25, Test Flight).
+	model.WorldPivot = CFrame.identity
+	return model
+end
+
 -- The photo piece's sky-blue picture area, as shares of the piece (measured on assets/ui/deskmenu/ready/photo.png).
 PlanePhoto.BLUE = { 41 / 464, 50 / 384, 422 / 464, 306 / 384 }
 PlanePhoto.RATIO = 384 / 464

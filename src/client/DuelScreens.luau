@@ -341,7 +341,7 @@ local function slam(card, scale, size)
 end
 
 -- The end: who won, how, the Paper, and the question.
-local function over(view)
+local function over(view, again)
 	local mine, theirs = sides(view)
 	local won = view.winner == view.side
 	local dim = Instance.new("TextButton") -- (taps behind it land nowhere)
@@ -350,7 +350,7 @@ local function over(view)
 	local card = holder(stage, "Card", V(0.5, 0.5), UDim2.fromScale(0.5, 0.5), 1130, 1040)
 	local scale = scaled(card, 0.92)
 	local size = scale.Scale
-	slam(card, scale, size)
+	if not again then slam(card, scale, size) end -- (drawn again for an answer or a late 2x: it lies there already)
 	local back = holder(card, "Back", V(0, 0), UDim2.fromOffset(90, 0), 950, 830, -1)
 	dress(back, "goldBoard", 0)
 	back.ZIndex = 0 -- (under the sheet whatever happens to the card's other pieces: taking the scraps away shuffled the order, and the gold covered everything, Alan 2027-01-01)
@@ -469,17 +469,20 @@ local function over(view)
 end
 
 -- First the winners on the tallest roof (DuelRoof), then the card. True while they have the screen.
+local function winnersOf(view, side)
+	local mine, theirs = sides(view)
+	local won = side == view.side
+	local list, winners = won and mine or theirs, {}
+	table.sort(list, Rules.better)
+	for i, plane in list do winners[i] = { actorId = plane.id, displayName = plane.id == me and "You" or plane.bot and "Bot" or plane.name, loadout = plane.loadout, skin = plane.skin } end
+	return winners, won
+end
 local roofFor -- the duel's end it was shown for
 local function onRoof(view)
 	if not view.scene or roofFor == view.scene then return Root:GetAttribute("DuelRoof") == true end
 	roofFor = view.scene
-	local mine, theirs = sides(view)
-	local won = view.winner == view.side
-	local list = won and mine or theirs
-	table.sort(list, Rules.better)
-	local winners = {}
-	for i, plane in list do winners[i] = { actorId = plane.id, displayName = plane.id == me and "You" or plane.bot and "Bot" or plane.name } end
-	local title = won and "You win!" or #list > 1 and "They win!" or winners[1].displayName .. " wins!"
+	local winners, won = winnersOf(view, view.winner)
+	local title = won and "You win!" or #winners > 1 and "They win!" or winners[1].displayName .. " wins!"
 	local plays = Roof.play(winners, title, view.roof, tostring(view.scene), view.scene, function()
 		Root:SetAttribute("DuelRoof", nil)
 		if DuelScreens.view and DuelScreens.view.phase == "OVER" then DuelScreens.show(DuelScreens.view) end
@@ -498,13 +501,15 @@ function DuelScreens.show(view)
 	if Root:GetAttribute("Duel") ~= (view and view.phase) then Root:SetAttribute("Duel", view and view.phase) end
 	DuelScreens.changed:Fire()
 	if view and view.phase == "OVER" and phaseShown == "OVER" and stage and view.again == nil and timesShown == (view.paper and view.paper.times) then return end -- (the same card)
+	local again = phaseShown == "OVER"
 	clear()
 	if not view or view.phase ~= "OVER" then Roof.stop();Root:SetAttribute("DuelRoof", nil) elseif onRoof(view) then phaseShown = nil;return end
+	if view and view.phase == "SHOWN" and view.won and view.wins[view.won] >= WINS then Roof.ready((winnersOf(view, view.won))) end -- (that was the last round)
 	phaseShown, timesShown = view and view.phase, view and view.paper and view.paper.times
 	if not view or not DRAW[view.phase] then return end
 	stage = Instance.new("Frame")
 	stage.Name, stage.BackgroundTransparency, stage.Size, stage.Parent = "Stage", 1, UDim2.fromScale(1, 1), gui
-	DRAW[view.phase](view)
+	DRAW[view.phase](view, again)
 end
 
 function DuelScreens.start(playerGui)

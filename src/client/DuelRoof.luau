@@ -19,6 +19,7 @@ local WinnersSound = require(script.Parent.WinnersSound)
 local Audio = require(script.Parent.Audio)
 local Light = require(script.Parent.LightMode)
 local PaperUI = require(script.Parent.PaperUI)
+local PlanePhoto = require(script.Parent.PlanePhoto)
 local ScreenFit = require(script.Parent.ScreenFit)
 local dress = require(script.Parent.TornPaper).dress
 local Roof = {}
@@ -78,7 +79,19 @@ end
 -- A knock for the camera: how hard (1: the landing) and how far the lens punches in (degrees).
 local function knock(s, hard, punch) s.knock = { at = os.clock(), hard = hard, punch = punch } end
 
--- winners: { { actorId, displayName }, ... }, who did more first. title: the words at the top. stage: { at, side, swing }, the map's `roof`. untilAt: the server's time it ends at the latest.
+-- The winners' planes, for the emotes that hold one: made here, as the ones in the map are swapped for fresh ones just as the scene starts. Called
+-- while the last round's words are up: a skin that is a shape of its own needs up to three seconds to go on, and a shelf to stand on.
+local planes, shelf = {}, Instance.new("Folder") -- (the shelf stands nowhere)
+function Roof.ready(winners)
+	for _, plane in planes do plane:Destroy() end
+	planes = {}
+	for _, winner in winners do
+		local plane = winner.loadout and PlanePhoto.copy(winner.loadout, winner.skin)
+		if plane then planes[winner.actorId], plane.Parent = plane, shelf end
+	end
+end
+
+-- winners: { { actorId, displayName, loadout, skin }, ... }, who did more first. title: the words at the top. stage: { at, side, swing }, the map's `roof`. untilAt: the server's time it ends at the latest.
 -- done(): called once, when it is over. False when it cannot play.
 function Roof.play(winners, title, stage, seed, untilAt, done)
 	Roof.stop()
@@ -109,6 +122,8 @@ function Roof.play(winners, title, stage, seed, untilAt, done)
 		return Vector3.new(aim.X, eye.Y, aim.Z) + turned(flat, -SWAY + swing * (1 - a)) + low * (1 - a)
 	end
 	local s = { names = table.clone(Cutscene.chosen), winners = {}, scraps = {}, cameraType = camera.CameraType, fov = camera.FieldOfView, home = camera.CFrame }
+	for _, winner in winners do if not planes[winner.actorId] then Roof.ready(winners);break end end -- (told too late: a whole-shape skin may miss)
+	function s.planeOf(actorId) return planes[actorId] end -- (WinnersCutscene's holdPlane)
 	TV.state = s -- (the emotes ask it which one each does; TV.stop clears up)
 	kit.roof = { winners = winners[2] and 2 or 1 } -- (A+ and Fold It Up show something else here than after a match)
 	s.set = Instance.new("Folder")
@@ -118,7 +133,7 @@ function Roof.play(winners, title, stage, seed, untilAt, done)
 	s.blur.NearIntensity, s.blur.FarIntensity, s.blur.Parent = 0, 0, camera
 	local function stand(place, source, place3d, unseen)
 		local spot = eye + (place3d - eye) * q
-		local copy = TV.stand(s, place, source, back, winners[place] and winners[place].actorId or "", spot, unseen, not (books and place == 1))
+		local copy = TV.stand(s, place, source, back, (winners[place] or winners[1]).actorId, spot, unseen, not (books and place == 1))
 		if copy then copy.roof, copy.shown = place3d, unseen and 1 or nil end
 		if copy and not unseen then -- a soft shadow where they stand (their own would fall at the lens, where they really are)
 			copy.shade = {}
@@ -268,7 +283,7 @@ function Roof.play(winners, title, stage, seed, untilAt, done)
 				local under = shot.Position + (body.Position - shot.Position) * w.scale / q
 				for i, disc in w.shade do disc.CFrame = CFrame.new(under.X, roof.Y + 0.12 + i * 0.03, under.Z) * CFrame.Angles(0, 0, math.pi / 2) end
 			end
-			if fallen > 0 then kit.clock.step(w, lit, shot, steady, height, fov) end -- (Camera Flick's plane is placed by the camera: not before its kid is there)
+			if fallen >= 1 or fallen > 0 and not w.flick then kit.clock.step(w, lit, shot, steady, height, fov) end -- (Camera Flick's plane is placed by the camera: not before its kid is there)
 			w.since = lit
 		end
 		for place, w in s.winners do
@@ -325,6 +340,7 @@ function Roof.stop()
 	s.stopSound()
 	s.gui:Destroy()
 	s.blur:Destroy()
+	Roof.ready({})
 	Cutscene.kit.roof = nil
 	Cutscene.tv.stop()
 	Light.scene(false)

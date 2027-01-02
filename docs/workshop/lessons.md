@@ -1264,6 +1264,10 @@ pm-global` (the Codex app's own are in `WindowsApps`).
   **Removing one piece shuffles the others** (2027-01-01, the duel's end card came up as an empty gold sheet for Alan): the card's scraps
   were destroyed, its gold backing moved last in the list and covered the result. A still right after building looks fine. Check: in Edit,
   clone the finished screen with every frame's children put back in the opposite order, and compare the two pictures; they must match.
+- **A scene test that sets its own table hides what the game lacks** (2027-01-01, Toy Pilot on the duel's roof): the film script put a plane in the room
+  for the winner, so 16 emotes looked right while in a real duel the plane was gone at that moment. Film once with only what the server sends.
+- **A plane copied the moment it is built wears no skin yet** (same day): a printed skin takes a moment, a whole-shape one 0.2 to 3 seconds, and only
+  on a plane with a parent that is kept (a Folder nobody holds is thrown away with it). `DuelRoof.ready` makes them ahead.
 - **Roblox shrinks and squashes pictures without smoothing** (2026-11-18): torn paper edges go jagged when a picture
   is drawn much smaller or squashed (an 866-wide tab drawn 220 wide; a 1000 x 236 strip drawn 1069 x 164). Draw
   pieces near the size they are stored at; a bigger master picture makes it worse.

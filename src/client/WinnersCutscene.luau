@@ -328,7 +328,10 @@ local PLANE_LENGTH, PLANE_TURN = 0.3, 0.15 -- plane length as a share of the win
 local function holdPlane(model, actorId, height, shrink)
 	local planes = workspace:FindFirstChild("Planes")
 	-- (the emote shop's TV brings its own: at the menu the player has no plane in the room)
-	local source = Cutscene.tv.state and Cutscene.tv.state.plane or planes and planes:FindFirstChild(tostring(actorId))
+	-- A duel's roof builds them (`planeOf`): as a duel ends every plane is swapped for a fresh one, and none stood there yet, so Toy Pilot
+	-- came out as a Roblox dance (Alan 2027-01-01: "levitating landing the levitating again").
+	local tv = Cutscene.tv.state
+	local source = tv and (tv.plane or tv.planeOf and tv.planeOf(actorId)) or planes and planes:FindFirstChild(tostring(actorId))
 	local hand = model:FindFirstChild("RightHand")
 	if not source or not hand then return nil end
 	source.Archivable = true
@@ -338,7 +341,7 @@ local function holdPlane(model, actorId, height, shrink)
 		-- (Alan in Play 2026-11-20).
 		if item:IsA("LuaSourceContainer") or item:IsA("BillboardGui") or item:IsA("JointInstance") or item:IsA("WeldConstraint") or item:IsA("Highlight") then item:Destroy()
 		elseif item:IsA("BasePart") then
-			item.Anchored, item.CanCollide, item.CanQuery, item.CanTouch, item.LocalTransparencyModifier = true, false, false, false, 0
+			item.Anchored, item.CanCollide, item.CanQuery, item.CanTouch, item.LocalTransparencyModifier = true, false, false, false, item:GetAttribute("SkinHidden") and 1 or 0 -- (under a skin that is a shape of its own)
 		end
 	end
 	-- `height`: the winner's height its sizes are worked out for; `shrink`: how many times smaller the model itself is
@@ -1707,7 +1710,7 @@ local function copyWinner(source, place, facing, actorId, spot, world, teamId, b
 	elseif ours == "NextOne" then
 		emote = nextOne(animator, model, world, onDesk - Vector3.yAxis * feet / scale)
 	else
-		local animation = Instance.new("Animation"); animation.AnimationId = kick and kickId or gum and gumId or magicId or prop and planeEmote or runnerUp and runnerUpClip(place) or emoteFor(place)
+		local animation = Instance.new("Animation"); animation.AnimationId = kick and kickId or gum and gumId or magicId or prop and planeEmote or place == 1 and pilot or runnerUp and runnerUpClip(place) or emoteFor(place)
 		emote = animator:LoadAnimation(animation); emote.Looped, emote.Priority = not (flick or kick or gum or magic), Enum.AnimationPriority.Action
 		-- A plane emote's first pose is held from the dark on (Alan 2026-11-21: starting at the light, the arm snapped up
 		-- from the side in a fifth of a second, "extremely rushed"); the light only sets it going.
