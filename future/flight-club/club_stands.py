@@ -127,13 +127,26 @@ def duels(s):
                 p('Mat',xx,.42,z,8.58,.12,dep-.5,shade,solid=True)
                 for h in range(count):
                     zz=z+(h-(count-1)*.5)*8.38
-                    s.disc(xx,.504,zz,7.65,.04,ivory)
+                    number=(0 if k<0 else 6)+(0 if team<0 else 3)+(1 if count==1 else h+2)
+                    p('Ring'+str(number),xx,.504,zz,.04,7.65,7.65,ivory,(0,0,90),kind=2)
                     s.disc(xx,.544,zz,6.67,.04,shade)
             if count==2:
                 p('Peg',x,2.2,z-dep/2,.34,4.4,.36,oak)
                 label(s,'2v2',x,4.4,z-dep/2+.22,5,2.28)
         for t in [-1,1]:
             p('Flag',x+5.97*t,8.31,-16,3.63,1.65,.34,red if t<0 else blue)
+        for i in range(9):
+            for j in [-1,1]:
+                p('Meter',x+j*8.63,.65,-13+i*3.26,.28,.22,2.36,'d62a24' if j<0 else '157abd',mat=288)
+            p('Meter',x+(i-4)*1.94,.67,14.6,1.72,.22,.39,'c92d24' if i<4 else '196ccf',mat=288)
+        # Paired windsocks and a finish stripe keep both courts distinct.
+        for j in range(7):
+            for row in range(2):
+                p('Flag',x+(j-3)*1.15,11.29+row*.83,-15.7,1.14,.82,.13,cream if (j+row)%2 else navy)
+    if s.name!='Volcano':
+        art(s,'star',0,18,16.72,4.59)
+        for k in [-1,1]:wing(s,k*1.59,18.52,16.51,k)
+        return
     # Paper volcano above the marquee
     for k in [-1,1]:
         triangle(s,(0,20.22,16.16),(k*5,16.6,16.16),(0,16.6,16.16),wood,.39)

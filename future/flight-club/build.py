@@ -12,6 +12,7 @@ from bind import PLACE
 from mirror import inspect_place,clean
 from parity import short
 from private_place import adapt
+from sync_test import sources
 from town_sync import replace
 
 OUT=ROOT.parent/'FlightClub.rbxlx'
@@ -29,7 +30,7 @@ def compile_club():
     for name in ['Desk','Bell','Volcano']:gallery[name]=file(CACHE/(name+'.rbxmx'))
     for name in ['Locations','Motion','Show','Stations']:gallery[name]=file(HERE/(name+'.luau'))
     tree={'$className':'DataModel','ReplicatedStorage':{'$className':'ReplicatedStorage','FlightClub':gallery},
-          'ServerScriptService':{'$className':'ServerScriptService','Autopilot':file(HERE/'Autopilot.luau'),'LocalDemo':file(HERE/'LocalDemo.luau')},
+          'ServerScriptService':{'$className':'ServerScriptService','Autopilot':file(HERE/'Autopilot.luau'),'Courts':file(HERE/'Courts.luau'),'LocalDemo':file(HERE/'LocalDemo.luau')},
           'StarterPlayer':{'$className':'StarterPlayer','StarterPlayerScripts':{'$className':'StarterPlayerScripts','Walkthrough':file(HERE/'Walkthrough.client.luau')}}}
     spec=CACHE/'club.project.json'
     spec.write_text(json.dumps({'name':'FlightClub','tree':tree}))
@@ -49,6 +50,19 @@ def attach(name,s):
         assert s.count(k)==1
         s=s.replace(k,k+'\n  player:SetAttribute("ClubScreen",key)')
         s=s.replace('state.giftAsked=today;Menu.show("gift")','state.giftAsked=today -- Tour starts on the plaza. Rewards still opens the calendar.')
+        point='function Menu.show(screen,fromDesk,page,slot,part,again)'
+        assert s.count(point)==1
+        s=s.replace(point,'''function Menu.clubBuild()
+  local profile=state.profile
+  if not profile then return end
+  local index=player:GetAttribute("SelectedPreset") or 1
+  local class=player:GetAttribute("SelectedClass")
+  local key=if class then "class:"..class else "loadout"..index
+  local build=profile.presets and profile.presets[index]
+  local skin=require(Root.Shared.LooksRules).flown(profile.looks,key)
+  return profile,key,build and build.loadout,skin,class
+ end
+ '''+point)
     if name=='client/SpeedPickups':
         s=s.replace('local here = now >=','local here = not game.Players.LocalPlayer:GetAttribute("ClubWalking") and now >=')
     if name=='client/RoomLook':
@@ -62,11 +76,22 @@ def build():
     raw=PLACE.read_bytes()
     original=inspect_place(raw)[0]
     assert len(original)==467 and OUT!=PLACE and OUT.name=='FlightClub.rbxlx'
+    combined,names=sources(original)
     edits=[]
+    targets={name:attach(name,adapt(name,src)) for name,src in combined.items()}
+    for name,path in names.items():
+        if path in original:continue
+        base,leaf=path.rsplit('/',1)
+        anchor=next(obj.item for k,obj in original.items() if k.rsplit('/',1)[0]==base)
+        source=targets[name]
+        assert ']]>' not in source
+        element=(f'<Item class="ModuleScript" referent="FC_IMPORT_{name.replace("/", "_")}"><Properties>'
+                 f'<string name="Name">{leaf}</string><ProtectedString name="Source"><![CDATA[{source}]]></ProtectedString>'
+                 '</Properties></Item>')
+        edits.append((anchor,anchor,element.encode()))
     for path,obj in original.items():
         key=short(path)
-        baseline=adapt(key,obj.text)
-        target=attach(key,baseline)
+        target=targets[key]
         if target!=obj.text:
             assert ']]>' not in target
             edits.append((*obj.span,b'<ProtectedString name="Source"><![CDATA['+target.encode()+b']]></ProtectedString>'))
@@ -81,16 +106,26 @@ def build():
         edits.append((where,where,b''.join(E.tostring(c,encoding='utf-8') for c in folder.findall('Item'))))
     result=replace(raw,edits)
     copied=inspect_place(result)[0]
-    for path,v in original.items():
+    for path in set(original)|set(names.values()):
         name=short(path)
-        assert clean(copied[path].text)==clean(attach(name,adapt(name,v.text))),name
+        assert clean(copied[path].text)==clean(targets[name]),name
+    assert len(copied)==len(targets)+8
+    if '--check' in sys.argv:
+        with tempfile.TemporaryDirectory() as d:
+            paths=[]
+            for name,row in copied.items():
+                path=Path(d)/(name.replace('/','-')+'.luau')
+                path.write_bytes(row.text.encode())
+                paths.append(path)
+            for i in range(0,len(paths),75):
+                subprocess.run(['luau-compile','--null',*paths[i:i+75]],check=True,stdout=subprocess.DEVNULL)
     for tag in [b'Workspace',b'Lighting']:
         def section(blob):
             a=blob.index(b'<Item class="'+tag+b'" ')
             return blob[a:blob.index(b'\n\t</Item>',a)]
         assert section(raw)==section(result)
     assert b'snowBenchmark' not in result
-    print('Verified all',len(original),'base scripts and complete Workspace and Lighting')
+    print('Verified',len(targets),'merged game scripts plus tour and original Workspace and Lighting')
     if '--check' not in sys.argv:
         OUT.write_bytes(result)
         print(OUT,len(result))

@@ -1,5 +1,28 @@
 # From the returning pilot menu to Flight Club
 
+## Current working notes for Claude | January 1, 2027
+
+Alan considers the first detailed volcano pass an early draft. He prefers the two **ground locations**, under the existing Bell Tower and inside the volcano. Keep Desk as a comparison. Improve those views before building live backend services. The menu, location studies and earlier decisions below are the design history.
+
+Alan found the first detailed pass crowded the Shop and Duels against Hangar and Rewards while leaving gaps toward Training and Missions. The Hangar advertised a fixed Crystal Jet even without ownership. Missions and Rewards opened the full home board behind their own overlays. The courts lacked visual feedback. The new pass must be judged on these specific points. Keep all changes local to FlightClub.rbxlx.
+
+### Completed in the local file
+
+- Fitted the six detailed stands to both Classroom City studies. Bell Tower keeps the original pillars and crosswalk. The smaller desk uses a cutting mat with scale marks, a runway, and a pencil gate. Dimensions are measured in pilot units, with 2 world studs per unit inside the volcano, 1.06 at the tower and 0.9 on the desk. Visitor scale, steps, display positions, camera and collision checks use the same multiplier.
+- Shifted Shop and Duels toward spawn, moved Training and Missions toward the other exit and offset Hangar and Rewards along the sides. The closest two station envelopes were separated by 9.43 studs in the volcano, 5.00 at the tower and 4.24 on the desk. See [measurements and checks](../../docs/playtests/2027-01-01-flight-club-test-sync.md).
+- Hangar now follows the player's selected custom loadout or ready-made class and its worn skin. No hardcoded Crystal Jet. The two Shop models are intentionally merchandise. Both buttons and proximity prompts open Missions and Rewards as overlays on the room.
+- Reused FFP Test's duel screen, setup, bot option, team and scoring services. Visitors near pads are spectators. The server counts real standing players. Four independent courts fill by team with a three-second step-off window. The moving edge lights and occupied rings are a first effects pass. Alan still wants stronger presentation. No new Roblox uploads.
+- The local build consumes FFP Test version 353's verified source plus Update 1 code. Recheck the input with `python -B check_test.py` from the Flight Club source directory. The edition on main can move after the snapshot. The local game's map data, mock accounts and mock purchases remain isolated. Special day modes currently route to Classroom City. Normal modes retain the multi-map deal. This is a provisional compatibility choice for the prototype.
+- On Alan's PC the newest pictures are in `flight-club/locations.html` under the art root below. The prior `built.html`, prototype, and concept galleries are historical. Earlier text below records the original discussion and proposals, not a statement of what is live.
+
+### What Claude should pick up
+
+Review the ground-level walk first. Try the direct shortcuts and walk through the same routes without them. Check crowded courts, overlapping avatars and arrival sight lines before investing in more signs. A test avatar and an empty corridor are insufficient. Preserve room boundaries, stop unused exhibits from loading in the production path, and keep the social plane separate from the Hangar loadout.
+
+The real bot duel and one standing pilot were exercised in Studio. Human pad launches, parties, cross-server queues, every day-mode/map transition, mobile performance and repeated rounds need more coverage. The lobby still shares a single exhibit across its Studio server. The broader social-server split, automatic intermission visit, AFK grace, safe live Autopilot substitution, persistent social plane and player inspection remain future work. Do not mistake the demo counter for a live bot substitution. No changes to the Roblox places were published.
+
+## Original discussion
+
 **Design record for Claude | January 1, 2027 | Alan's project**
 
 Alan is deciding what returning pilots should see when they join Fly Fight Paper. He chose to explore a walkable social lobby. He rejected the original strip layout. The new [volcano comparison](../../docs/playtests/2027-01-01-volcano-plaza.md) uses measured placeholders and matched camera views. The [first detailed Studio pass](../../docs/playtests/2027-01-01-flight-club-build.md) is ready for his review. No lobby design has been approved for release.

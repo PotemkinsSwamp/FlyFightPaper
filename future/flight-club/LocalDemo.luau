@@ -25,6 +25,7 @@ end
 for _,key in {"Desk","Bell","Volcano"} do
     local scene=Club[key]
     local rest=scene:GetPivot()
+    local scale=locations.units[key]
     scene:ScaleTo(scale)
     scene:PivotTo(locations[key]*(rest.Rotation+rest.Position*scale))
     scene.Name="Club"..key
@@ -48,10 +49,10 @@ end
 local function choose(key)
     local room=if key=="Volcano" then "Lab" else "Town"
     if workspace:GetAttribute("ActiveRoom")~=room then
-        local vote,mask=rounds.ballot,rounds.mask
+        local vote,mask=rounds.roomChoices,rounds.mask
         rounds.quickRoom=room
         rounds:enterMap("FFA")
-        rounds.ballot,rounds.mask=vote,mask
+        rounds.roomChoices,rounds.mask=vote,mask
     end
     if active~=stands[key] then
         if active then active.Parent=game.ServerStorage end
@@ -76,14 +77,18 @@ local function move(player,key)
         stand(character:FindFirstChildOfClass("Humanoid"))
         root.AssemblyAngularVelocity=Vector3.zero
         root.AssemblyLinearVelocity=Vector3.zero
-        character:PivotTo(locations[key]*CFrame.new((if key=="Volcano" then Vector3.new(0,4.4,42) else locations.spawn)*scale))
+        local unit=locations.units[key]
+        local h=character:FindFirstChildOfClass("Humanoid")
+        local normal=character:GetAttribute("ClubScale")
+        if normal and h then
+            character:ScaleTo(normal*unit)
+            h.WalkSpeed=12*unit
+            h.JumpHeight=4*unit
+        end
+        character:PivotTo(locations[key]*CFrame.new(locations.spawn*unit))
     end
     player:SetAttribute("Arrival",(player:GetAttribute("Arrival") or 0)+1)
 end
-local entrances={
-    Shop={-19,10.8},Duels={18.8,13.65},Hangar={-19,-21},Training={21,-21},
-    Rewards={-19,24.8,180},Missions={20,25.2,180},Overlook={0,-29},Spawn={0,18.5}
-}
 local function report(player,a)
     player:SetAttribute("Controller",a.role)
     player:SetAttribute("RatingTier",a.skill)
@@ -95,7 +100,7 @@ end
 local function added(player)
     if profiles[player] then return end
     -- This place never reads a profile. Supply a sample record when the player has none.
-    local level=rating.level(player:GetAttribute("PilotRating") or rating.tierRating("regular"))
+    local level=rating.level(player:GetAttribute("PilotRating") or rating.of(2))
     local a=auto.new(player.DisplayName,level)
     profiles[player]=a
     report(player,a)
@@ -118,7 +123,7 @@ local function added(player)
                 hi=math.max(hi,part.Position.Y+part.Size.Y/2)
             end
         end
-        if hi>lo then character:ScaleTo(character:GetScale()*5.35*scale/(hi-lo)) end
+        if hi>lo then character:SetAttribute("ClubScale",character:GetScale()*5.35/(hi-lo)) end
         h.WalkSpeed=scale*12
         h.UseJumpPower=false
         h.JumpHeight=4*scale
@@ -165,15 +170,16 @@ event.OnServerEvent:Connect(function(player,action)
             player:LoadCharacterAsync()
         end
     elseif not player:GetAttribute("ClubVisit") then return
-    elseif entrances[action] and player.Character then
+    elseif locations.plaza[action] and player.Character then
         local key=player:GetAttribute("PlaceView")
-        local d=if key=="Volcano" then locations.plaza[action] else entrances[action]
-        local z=d[2]
+        local d=locations.plaza[action]
+        local scale=locations.units[key]
+        local z=if action=="Overlook" and key~="Volcano" then (if key=="Bell" then -76 else -57) else d[2]
         stand(player.Character:FindFirstChildOfClass("Humanoid"))
         local root=player.Character:FindFirstChild("HumanoidRootPart")
         if root then
             root.AssemblyLinearVelocity=Vector3.zero
-            player.Character:PivotTo(locations[key]*CFrame.new(d[1]*scale,8.2,z*scale)*CFrame.Angles(0,math.rad(d[3] or 0),0))
+            player.Character:PivotTo(locations[key]*CFrame.new(d[1]*scale,4.1*scale,z*scale)*CFrame.Angles(0,math.rad(d[3] or 0),0))
             player:SetAttribute("LastStop",action)
             player:SetAttribute("NewStop",(player:GetAttribute("NewStop") or 0)+1)
         end
@@ -211,6 +217,48 @@ event.OnServerEvent:Connect(function(player,action)
     end
 end)
 event.Parent=Club
+local Courts=require(script.Parent.Courts)
+local queue=Courts.new()
+-- Use FFP Test's existing eligibility, group routing and duel service.
+local function spotOf(player)
+    local key=player:GetAttribute("PlaceView")
+    local ch=player.Character
+    if not key or not ch or not player:GetAttribute("ClubVisit") or player:GetAttribute("InMatch")
+        or changing or active~=stands[key] or rounds.lobby.of[player] then return nil end
+    local h=ch:FindFirstChildOfClass("Humanoid")
+    if not h or h.Health<=0 or h.Sit or h.FloorMaterial==Enum.Material.Air then return nil end
+    local q=locations.courts:PointToObjectSpace(locations[key]:PointToObjectSpace(ch:GetPivot().Position)/locations.units[key])
+    local slot=Courts.spot(q.X,q.Y,q.Z)
+    if not slot or not rounds.lobby:free(player) then return nil end
+    return slot
+end
+local function mark(player,key,val)
+    if player:GetAttribute(key)~=val then player:SetAttribute(key,val) end
+end
+task.spawn(function()
+    while event.Parent do
+        task.wait(.12)
+        local roster={}
+        for player in profiles do roster[player]=spotOf(player) end
+        local matches,status=Courts.sample(queue,workspace:GetServerTimeNow(),roster)
+        for player in profiles do
+            local standing=status[player]
+            mark(player,"CourtSpot",standing and standing.slot)
+            mark(player,"CourtCount",standing and standing.count)
+            mark(player,"CourtStart",standing and standing.untilTime)
+        end
+        for _,teams in matches do
+            local valid=true
+            for _,side in teams do for _,player in side do
+                if not roster[player] or roster[player]~=spotOf(player) then valid=false end
+            end end
+            if valid then
+                local ok,reason=pcall(rounds.lobby.fly,rounds.lobby,teams,false)
+                if not ok then warn("Club court",reason) end
+            end
+        end
+    end
+end)
 -- Outfit examples for scale and sight lines. Use the game's bot wardrobe and Roblox rigs.
 local people=Instance.new("Folder")
 people.Name="Visitors";people.Parent=Club

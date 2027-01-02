@@ -2,7 +2,7 @@
 
 ## Since Alan last checked
 
-- [Flight Club](../docs/playtests/2027-01-01-flight-club-build.md) has six detailed stands and two working telescopes in the local volcano. The published games are unchanged.
+- [Flight Club](../docs/playtests/2027-01-01-flight-club-test-sync.md) now uses FFP Test 353 source with Update 1 maps in the local walkthrough. The published games are unchanged.
 
 - [Snow Day on Low](../docs/playtests/2026-12-31-light-snow.md) passed the 12-plane Studio check. Flying was smoother. Studio memory was higher.
 
@@ -20,7 +20,7 @@ Review the [backlog](../future/update-one/BACKLOG.md) and [integration gates](..
 
 ## Waiting on Alan
 
-- Try 3 in the local club. Walk into Shop, sit on a bench, use Overlook and press E. Review the scale, signs and the views from both decks.
+- Try 2 for Bell, 3 for Volcano and 1 for Desk. Check your Hangar plane and the duel pads. See the [working file for Claude](../future/flight-club/DESIGN.md).
 
 - Check Snow Day on a phone in a blizzard. Watch the ice warnings and the snowman as you approach.
 

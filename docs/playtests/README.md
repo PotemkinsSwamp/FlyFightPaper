@@ -1,5 +1,7 @@
 # Playtests
 
+- [2027-01-01 Flight Club and FFP Test 353](2027-01-01-flight-club-test-sync.md)
+
 - [2027-01-01 Volcano storefronts and observation decks in Studio](2027-01-01-flight-club-build.md)
 
 - [2027-01-01 Inside the volcano, matched concept views](2027-01-01-volcano-plaza.md)

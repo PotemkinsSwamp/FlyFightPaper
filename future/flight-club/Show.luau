@@ -88,7 +88,7 @@ local function seat(me,scene,origin)
     body.Name=me.DisplayName
     local hum=body:FindFirstChildOfClass("Humanoid")
     if hum then hum.DisplayDistanceType=Enum.HumanoidDisplayDistanceType.None;hum.EvaluateStateMachine=false end
-    body:PivotTo(origin*(if me:GetAttribute("PlaceView")=="Volcano" then CFrame.new(-44,6.05,114) else CFrame.new(-56,6.05,40)))
+    body:PivotTo(origin*CFrame.new(Vector3.new(-11,3.025,60)*locations.units[me:GetAttribute("PlaceView")]))
     body.Parent=scene
     return body
 end
@@ -155,22 +155,21 @@ local function fill(id,t)
     waitAt=t+.25
     local templates=assets:FindFirstChild("Visitors")
     if not templates then return end
-    local far=if id=="Volcano" then -83 else -30
+    local scale=locations.units[id]
     local base=locations[id]
-    local points={{-11.8,10.2,65,0},{9.07,-7.55,-90,.373},{22.87,2.105,-90,.373},{28.53,7.495,90,.373},{-4,far,8,0},{14, -21, -41,0}}
-    if id=="Volcano" then
-        points={{-35,16,143,0},{0,0,0,0},{0,0,0,0},{0,0,0,0},{-5,-108,8,0},{-39,5,69,0}}
-        for j,q in {V(-13.9,0,-10.15),V(5.2,0,1.31),V(13.9,0,9.69)} do
-            local pt=locations.courts*q
-            points[j+1]={pt.X,pt.Z,if j==3 then 136 else -44,.56}
-        end
+    local points={{-33,20,143,0},{0,0,0,0},{0,0,0,0},{0,0,0,0},{-5,if id=="Volcano" then -108 elseif id=="Bell" then -75 else -57,8,0},{-39,1,69,0}}
+    -- Spectators stay off the waiting circles. Only real visitors count.
+    for j,q in {V(-21.56,0,-4),V(21.5,0,1),V(21.5,0,9)} do
+        local pt=locations.courts*q
+        points[j+1]={pt.X,pt.Z,if j==1 then 128 else -52,0}
     end
     for _,template in templates:GetChildren() do
         local i=tonumber(template.Name)
         if people[i] then continue end
         local v=template:Clone()
         local a=points[i]
-        local pose=base*CFrame.new(a[1]*2,v:GetAttribute("Ground")+.05+a[4]*2,a[2]*2)*CFrame.Angles(0,math.rad(a[3]),0)
+        v:ScaleTo(v:GetScale()*scale/2)
+        local pose=base*CFrame.new(a[1]*scale,v:GetAttribute("Ground")*scale/2+.05+a[4]*scale,a[2]*scale)*CFrame.Angles(0,math.rad(a[3]),0)
         v:PivotTo(pose)
         local joints={}
         for _,j in v:GetDescendants() do
@@ -179,7 +178,7 @@ local function fill(id,t)
             end
         end
         v.Parent=view
-        people[i]={body=v,joints=joints,pose=pose,wing=kit.plane(view,if i%2==1 then 2 else 3,4.4)}
+        people[i]={body=v,joints=joints,pose=pose,scale=scale,wing=kit.plane(view,if i%2==1 then 2 else 3,2.2*scale)}
         break
     end
 end
@@ -187,7 +186,7 @@ local function animateGuests(t)
     for i,r in people do
         local a=t*1.9+i
         local lift=.29*math.sin(a)
-        r.wing:PivotTo(r.pose*CFrame.new(-4.2,3+lift,-1)*CFrame.Angles(.22,.22*math.sin(a*.4),.15*math.cos(a)))
+        r.wing:PivotTo(r.pose*CFrame.new(V(-4.2,3+lift,-1)*r.scale/2)*CFrame.Angles(.22,.22*math.sin(a*.4),.15*math.cos(a)))
         for joint,offset in r.joints do
             if joint.Name=="Neck" then
                 joint.C0=offset*CFrame.Angles(.08*math.cos(a*.77),.24*math.sin(a*.52),0)
@@ -232,7 +231,7 @@ function Show.step(me,now,dt)
             if not companions[p] then
                 local bin=Instance.new("Folder")
                 bin.Parent=view
-                companions[p]={bin,kit.follow(p,bin)}
+                companions[p]={bin,kit.follow(p,bin,locations.units[id])}
             end
             companions[p][2](now,dt)
         end

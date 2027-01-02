@@ -77,28 +77,26 @@ function Stations.bind(me,screen,onExit)
         if nextAction=="training" then
             onExit()
             task.delay(.4,function()require(me.PlayerScripts.FlyFightPaper.Tutorial).choose(function()end)end)
-        elseif nextAction=="duel" then say("Local court preview")
+        elseif nextAction=="duel" then require(me.PlayerScripts.FlyFightPaper.DuelMenu).open()
         elseif nextAction=="watch" then if deck then scope() else say("Watch the flyby") end
-        elseif nextAction then menu.show(nextAction) end
+        elseif nextAction then menu.show(nextAction,nextAction=="playtime" or nextAction=="missions") end
     end
     button.Activated:Connect(try)
     game:GetService("UserInputService").InputBegan:Connect(function(key,used)
         if not used and key.KeyCode==Enum.KeyCode.E and screen.Enabled then try() end
     end)
-    local last
     local function refresh(pos,id,enabled)
         if not enabled then release();button.Visible=false;return end
         local best,title=5.6,nil
         nextAction=nil
-        for _,target in (if id=="Volcano" then plaza else list) do
+        for _,target in plaza do
             local d=(pos-V(target[3],0,target[4]))*V(1,0,1)
             if d.Magnitude<best then best=d.Magnitude;title=target[1];nextAction=target[2] end
         end
         deck=nil
-        local mat
-        if id=="Volcano" then
+        do
             -- Keep the prompt through the open sides and at the actual counter.
-            if math.abs(pos.Z)>93 then
+            if id=="Volcano" and math.abs(pos.Z)>93 then
                 deck=if pos.Z>0 then 1 else -1
                 if through and through.deck~=deck then release() end
                 title=if through then "Leave telescope" else "Use telescope"
@@ -121,40 +119,19 @@ function Stations.bind(me,screen,onExit)
                         if (q-pt).Magnitude<3.83 then
                             title=(if z<0 then "1v1" else "2v2")..(if team<0 then "  •  Red" else "  •  Blue")
                             nextAction="duel"
-                            mat=spots.courts*(pt+V(0,.504,0))
-                        end
-                    end
-                end
-            end
-        elseif math.abs(pos.X-18.8)<13.8 then
-            for _,k in {-1,1} do
-                for _,side in {-1,1} do
-                    local x=18.8+6.9*k+2.83*side
-                    for _,z in {-7.55,2.105,7.495} do
-                        if (V(pos.X,0,pos.Z)-V(x,0,z)).Magnitude<2.35 then
-                            title=(if z<0 then "1v1" else "2v2")..(if side==-1 then "  •  Red" else "  •  Blue")
-                            nextAction="duel"
-                            mat=V(x,.345,z)
+                            local starts=me:GetAttribute("CourtStart")
+                            local count=me:GetAttribute("CourtCount")
+                            if starts then
+                                title="Duel in "..math.max(1,math.ceil(starts-workspace:GetServerTimeNow())).."  /  Step off to cancel"
+                            elseif count then
+                                title=title.."   "..count.."/"..(if z<0 then 2 else 4)
+                            end
                         end
                     end
                 end
             end
         end
         if not deck then release() end
-        if last and last.Parent then last.Color=Color3.fromRGB(255,250,241) end
-        last=nil
-        if mat then
-            local s=workspace:FindFirstChild("Club"..id)
-            local f=s and s:FindFirstChild("Duels")
-            if f then
-                local pt=require(script.Parent.Locations)[id]*(mat*2)
-                for _,p in f:GetChildren() do
-                    if p.Name=="Round" and p.Size.Y>(if id=="Volcano" then 15 else 8.8) and (p.Position-pt).Magnitude<1 then
-                        last=p;p.Color=Color3.fromRGB(255,212,43);break
-                    end
-                end
-            end
-        end
         button.Visible=title~=nil
         if title then line.Text=if notice and os.clock()<stopAt then notice else title end
     end

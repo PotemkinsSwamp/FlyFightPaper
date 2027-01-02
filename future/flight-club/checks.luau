@@ -27,3 +27,49 @@ for _,mode in {"Club","Duel","Away"} do
     assert(not a.owner and a.role=="Vacant" and not a:credit(a.lease,"points",100))
 end
 print("Passed takeover, engagement, rating limits, 16 separate counters, delayed events, rematch limits, return and departure")
+
+local Courts=require("./Courts")
+local state=Courts.new()
+local roster={}
+local sent={}
+local function sample(t)
+    local matches,status=Courts.sample(state,t,roster)
+    for _,match in matches do table.insert(sent,match) end
+    return status
+end
+for i,p in Courts.slots do
+    assert(Courts.spot(p.x,3,p.z)==i)
+    assert(Courts.spot(p.x,9,p.z)==nil)
+    roster["P"..i]=i
+end
+assert(Courts.spot(0,3,0)==nil)
+local initial=sample(0)
+roster.duplicate=1
+assert(not sample(.2).duplicate)
+roster.duplicate=nil
+for n=2,14 do sample(n*.2) end
+assert(#sent==0)
+roster.P1=nil
+sample(3)
+assert(#sent==3)
+roster.Replacement=1
+for i=16,32 do sample(i*.2) end
+assert(#sent==4 and sent[4][1][1]=="Replacement")
+for _,match in sent do
+    assert(#match[1]==#match[2])
+    local unique={}
+    for side,list in match do
+        for _,player in list do
+            local index=roster[player]
+            assert(not unique[player] and Courts.slots[index].team==side)
+            unique[player]=true
+        end
+    end
+end
+sample(7)
+assert(#sent==4)
+state=Courts.new()
+sample(10)
+sample(16)
+assert(#sent==4,"a long frame cannot confirm a match")
+print("Four independent courts, ties, no double starts, step-off, stale samples and team splits passed")

@@ -142,12 +142,12 @@ local function arrive()
         cam.FieldOfView=72
         cam.CameraType=Enum.CameraType.Custom
         cam.CameraSubject=ch:FindFirstChildOfClass("Humanoid")
-        local dist=if id=="Volcano" then 68 else 30
+        local dist=spots.units[id]*(if id=="Desk" then 35 else 40)
         me.CameraMaxZoomDistance=dist;me.CameraMinZoomDistance=dist
         for j=1,9 do
             run.RenderStepped:Wait()
             if current~=counter then return end
-            cam.CFrame=CFrame.lookAt(root.Position+spots[id]:VectorToWorldSpace(Vector3.new(0,if id=="Volcano" then 17 else 12,dist-1)),root.Position+spots[id]:VectorToWorldSpace(Vector3.new(0,4,-18)))
+            cam.CFrame=CFrame.lookAt(root.Position+spots[id]:VectorToWorldSpace(Vector3.new(0,spots.units[id]*8.5,dist-1)),root.Position+spots[id]:VectorToWorldSpace(Vector3.new(0,4,-18)))
         end
         me.CameraMinZoomDistance=3;me.CameraMaxZoomDistance=140
     end)
@@ -212,19 +212,23 @@ local function stop()
     local id=me:GetAttribute("PlaceView")
     local flipped=stopName=="Missions" or stopName=="Rewards"
     local dir=spots[id].LookVector*(if flipped then -1 else 1)
-    if id=="Volcano" and spots.plaza[stopName] then
+    if spots.plaza[stopName] then
         dir=(spots[id]*CFrame.Angles(0,math.rad(spots.plaza[stopName][3]),0)).LookVector
     end
     local cam=workspace.CurrentCamera
-    if id=="Volcano" then me.CameraMaxZoomDistance=32 end
+    me.CameraMaxZoomDistance=16*spots.units[id]
     for i=1,7 do
         run.RenderStepped:Wait()
         if not me.Character then return end
         local at=me.Character:GetPivot().Position
-        cam.CFrame=CFrame.lookAt(at-dir*23+Vector3.new(0,10,0),at+dir*12+Vector3.new(0,3,0))
+        cam.CFrame=CFrame.lookAt(at+(-dir*11.5+Vector3.new(0,5,0))*spots.units[id],at+(dir*6+Vector3.new(0,1.5,0))*spots.units[id])
+    end
+    if stopName=="Duels" and not leaving then
+        require(me.PlayerScripts.FlyFightPaper.DuelMenu).open()
+        return
     end
     local page=({Shop="shop",Hangar="hangar",Missions="missions",Rewards="playtime"})[stopName]
-    if page and not leaving then require(me.PlayerScripts.FlyFightPaper.MenuController).show(page) end
+    if page and not leaving then require(me.PlayerScripts.FlyFightPaper.MenuController).show(page,page=="missions" or page=="playtime") end
 end
 me:GetAttributeChangedSignal("NewStop"):Connect(stop)
 local prompt,lookingThroughScope=require(club.Stations).bind(me,screen,leave)
@@ -249,6 +253,11 @@ local function tick(dt)
     local match=me:GetAttribute("InMatch")
     if not leaving and match then leave() end
     local home=me:GetAttribute("ClubScreen")=="home" and not match
+    if not leaving and game.ReplicatedStorage.FlyFightPaper:GetAttribute("Duel") then leave() end
+    if not leaving and home and me.PlayerGui:FindFirstChild("DuelMenu") then
+        screen.Enabled=false
+        return
+    end
     local on=not leaving and home
     tour.Visible=leaving and home
     screen.Enabled=on
@@ -272,13 +281,14 @@ local function tick(dt)
             end
         end
         show.step(me,workspace:GetServerTimeNow(),dt)
-        if id=="Volcano" then
+        do
             local h=me.Character:FindFirstChildOfClass("Humanoid")
             if h and (h.Sit or h.MoveDirection.Magnitude>.1) then walkZoom=true end
+            if h and me:GetAttribute("CourtSpot") then walkZoom=true end
             if walkZoom and h and me.CameraMinZoomDistance<4 then
                 -- Bring the entry panorama in to walking distance before a stall fills the view.
                 local zoom=me.CameraMaxZoomDistance
-                local limit=if h.Sit then 21 else 40
+                local limit=spots.units[id]*(if h.Sit then 10.5 elseif me:GetAttribute("CourtSpot") then 11.5 else 20)
                 if zoom>limit then me.CameraMaxZoomDistance=math.max(limit,math.min(zoom,68)-65*dt)
                 elseif zoom<limit and not h.Sit then me.CameraMaxZoomDistance=limit end
             end
@@ -286,7 +296,7 @@ local function tick(dt)
         if not visible then label.Visible=false end
         if os.clock()-last>.1 then
             last=os.clock()
-            prompt(spots[id]:PointToObjectSpace(me.Character:GetPivot().Position)/spots.scale,id,visible)
+            prompt(spots[id]:PointToObjectSpace(me.Character:GetPivot().Position)/spots.units[id],id,visible)
         end
     end
 end

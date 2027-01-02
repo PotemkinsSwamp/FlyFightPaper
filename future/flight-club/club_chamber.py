@@ -1,7 +1,7 @@
 """The two observation decks and the shared room around the six stands."""
 from math import cos,sin,radians as rad,hypot,atan2,degrees
 from town import jade,navy,red,blue,teal,cream,ivory,wood,oak,sun,grey,edge,sky,ink
-from club_fixtures import offset,art,triangle,plaque,title,swag,tub,denim,light,kraft,gold
+from club_fixtures import brick,offset,art,triangle,plaque,title,swag,tub,denim,light,kraft,gold
 from club_stands import stand
 
 
@@ -139,29 +139,100 @@ def walls(s):
     s.origin=(0,0,0)
     s.yaw=0
 
+def avenue(s,desk):
+    from town import pencil,pot
+    # The street stays on its original surface. The neutral desk gets a cutting
+    # mat, scale marks and a double dash pointing out towards both landing rings.
+    p=s.part
+    far=69 if desk else 91
+    bound=72 if desk else 73
+    p('Walk',0,-.36,0,2*bound,.68,far*2,'468581',solid=True,alpha=0 if desk else 1)
+    for side in [-1,1]:
+        for x,z,w,d in [(side*bound,0,.36,2*far),(0,side*far,2*bound,.36)]:
+            p('Walk limit',x,6,z,w,13,d,navy,solid=True,alpha=1)
+        if desk:
+            for i in range(1,15):
+                p('Tick',i*side*5,.003,0,.058,.02,137,'7aa69a')
+            for i in range(1,14):
+                p('Tick',0,.011,i*side*5,143,.018,.064,'7aa69a')
+            p('Lane',side*6,.045,0,.37,.05,137,cream)
+            for i in range(7):
+                p('Dash',0,.039,(23+6*i)*side,.57,.05,2.98,sun)
+            for j in [-1,1]:
+                p('Rail',side*71,2.25,j*34,.42,.64,68,navy)
+                for k in range(6):p('Post',side*71,1.51,j*(k*12+5),.75,3.02,.75,oak)
+                p('Rail',0,2.3,j*68,142,.55,.54,navy)
+                for k in range(5):p('Post',k*16*side,1.6,j*68,.71,3.2,.71,oak)
+        else:
+            for j in [-1,1]:
+                p('Tower pier',side*68,11,j*68,25,23,25,edge,solid=True,alpha=1)
+                if j==1:p('Station apron',side*55,.011,-3,27,.046,33,'edca92')
+                p('Station apron',side*33,.01,j*42,41,.043,34,'edca92',(0,-side*j*38,0))
+        # The skyline is framed by a pencil gateway on the desk, a tram stop
+        # style double arch and two shaded park benches under the tower.
+        if desk:
+            pencil(s,side*16,.05,-50,21.4,1.06)
+            bench(s,side*12,-60,True)
+        else:
+            p('Pillar',side*17,10,-53,2.4,20,2.4,brick,solid=True)
+            for j in range(5):
+                p('Band',side*17,1.78+3.7*j,-53,2.95,.59,2.95,[gold,blue,cream,navy,oak][j])
+            p('Brace',side*14,16,-53,1.26,10,1.43,oak,(0,0,-side*46))
+            bench(s,side*12,-80)
+            for j in [-1,1]:
+                x=side*20
+                z=j*73
+                p('Post',x,6,z,.64,12,.64,navy,solid=True)
+                p('Plinth',x,1.25,z,1.88,2.5,1.88,teal,solid=True)
+                p('Lamp',x,12,z,2.52,2.9,2.52,'ffe6a6',mat=288)
+                p('Cap',x,13.53,z,3.29,.57,3.29,navy)
+                s.ball(x,14.13,z,.98,.99,.98,gold)
+                pot(s,side*16,z,1.63)
+        swag(s,side*32,23.4,-50 if desk else -53,32,10,5.8,True)
+    z=-50 if desk else -53
+    p('Header',0,20,z,37,2.3,2.31,navy)
+    title(s,'FLIGHT CLUB',0,20,z+1.45,36,6.31,blue if desk else red)
+    for k in [-1,1]:art(s,'star',k*8,26,z+1.61,4)
+    art(s,'plane',0,26,z+1.78,10,8,-20)
+    if not desk:
+        # Clock medallion over a second station facing arrivals from the street.
+        s.disc(0,25,z,10,.81,navy,True)
+        s.disc(0,25,z+.5,9,.66,gold,True)
+        for k in [-1,1]:
+            p('Cord',k*48,17,z,.41,17,.44,oak)
+            p('Cap',k*48,25,z,.88,1.2,.87,gold)
+    else:
+        for k in [-1,1]:p('Post',k*48,11.72,z,.45,23.44,.49,navy)
+    compass(s,0,19)
+
+
 def plaza(s):
     # Pilot units. Local +Z is each building's entrance. The two decks straddle
     # the actual tunnel, whose center is at world X=0. No changes to the map.
     p=s.part
     s.module('Chamber')
-    s.disc(0,-.44,0,157,.84,'bf945c',solid=True)
-    compass(s,0,20)
-    walls(s)
+    volcano=s.name=='Volcano'
+    if volcano:
+        s.disc(0,-.44,0,157,.84,'bf945c',solid=True)
+        compass(s,0,20)
+        walls(s)
+    else:
+        avenue(s,s.name=='Desk')
     def turn(name,x,z,a):
         s.module(name)
         s.origin=(x,0,z)
         s.yaw=a
     def reset():
         s.yaw=0
-    for side in [-1,1]:
+    for side in ([-1,1] if volcano else []):
         turn('North deck' if side==-1 else 'South deck',0,0,0 if side==-1 else 180)
         deck(s,side>0)
         reset()
     # Six independent shopfronts. All face the origin.
     for name,x,z,a,w,d,c in [
-        ('Shop',-38,36,134,38,23,red),('Duels',38,36,-134,40,33,blue),
-        ('Hangar',-55,0,90,32,21,teal),('Rewards',55,0,-90,32,21,'b84935'),
-        ('Training',-36,-39,43,34,21,blue),('Missions',36,-39,-43,34,21,jade)]:
+        ('Shop',-33,41,142,38,23,red),('Duels',33,41,-142,40,33,blue),
+        ('Hangar',-56,-3,90,32,21,teal),('Rewards',56,-3,-90,32,21,'b84935'),
+        ('Training',-33,-45,38,34,21,blue),('Missions',33,-45,-38,34,21,jade)]:
         turn(name,x,z,a)
         stand(s,name,w,d,c)
         reset()
@@ -170,7 +241,7 @@ def plaza(s):
             turn('Seating',k*20,j*12,-120*k if j>0 else -60*k)
             bench(s,0,0)
             reset()
-    turn('Pilot station',-22,57,0)
+    turn('Pilot station',-11,60,0)
     p('Seat',0,1.7,0,3.1,.54,3,blue,solid=True)
     p('Console',0,2.47,-2.2,5.7,.38,1.7,oak,solid=True)
     p('Chair support',0,.85,0,.7,1.7,.7,navy)
