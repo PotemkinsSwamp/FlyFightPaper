@@ -1,6 +1,8 @@
 # Latest FlyFightPaper handoffs
 
-**START HERE for Claude.** [Returning pilot menu and Flight Club](handoff-2027-01-01-update-one-lane-menu-to-flight-club.md). Alan rejected the strip layout. Resume with a measured central plaza, six inward-facing fronts and two decks when directed.
+**START HERE.** [Volcano review in Codex](handoff-2027-01-01-update-one-lane-volcano-review.md). Ten concepts ready. The game contains the walkable placeholders only.
+
+Previous menu study. [Returning pilot menu and Flight Club](handoff-2027-01-01-update-one-lane-menu-to-flight-club.md). Alan rejected the strip layout.
 
 **Clarification from Alan.** The "additional opportunity" in the January 1 handoff was [Autopilot](../../future/flight-club/DESIGN.md#5-players-matches-and-intermission). That question is settled. The stand-in keeps the pilot's visible name and seated avatar. Its activity never changes that player's stats, rewards or costs.
 
