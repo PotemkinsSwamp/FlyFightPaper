@@ -468,7 +468,7 @@ local function hear()
 	for part, share in view.health do
 		if share <= 0 and part ~= "balloon" then off(part, new) elseif part ~= "balloon" then worn(part, share) end
 	end
-	if view.phase == "BURST" or view.phase == "OVER" then burst(new) end
+	if view.burstAt and (view.phase == "BURST" or view.phase == "OVER") then burst(new) end -- (not when it has won)
 	if new then loop = RunService.RenderStepped:Connect(step) end
 end
 

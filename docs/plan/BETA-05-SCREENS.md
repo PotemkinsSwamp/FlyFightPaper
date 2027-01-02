@@ -30,7 +30,7 @@ Every screen that is new or changes for the [0.5 beta update](COME-BACK-TOMORROW
 | Two against two | [found](../../.planning/beta-05/16d-2v2-found.jpg), [flying](../../.planning/beta-05/16e-2v2-flying.jpg), [watching](../../.planning/beta-05/16f-2v2-watching.jpg), [end](../../.planning/beta-05/16g-2v2-end.jpg) | [how it plays](REAL-OPPONENTS-PLAN.md#3b-duels-two-against-two); no new uploads, the pieces are the duel's | "look okay" |
 | Paper Grab | [20](../../.planning/beta-05/20-mon-paper-grab.jpg) | small balls: the ones a folded plane leaves today, in its own colour, that stay and look a little ghostly; planes fly through them | his |
 | Ink Spill | [21](../../.planning/beta-05/21-tue-ink-spill.jpg) | how many are clean; a drop over inky planes | good |
-| Steal the Homework | [22](../../.planning/beta-05/22-wed-homework.jpg) | hand-ins, the flag, the beacon over the desk | "a good idea" |
+| Homework Turn-In | [22](../../.planning/beta-05/22-wed-homework.jpg) | hand-ins, the flag, the beacon over the desk | "a good idea" |
 | Gold Rush | [23](../../.planning/beta-05/23-thu-gold-rush.jpg) | only the top score and yours; no row of planes, no "next plane" | his |
 | Last Plane Flying | [24](../../.planning/beta-05/24-fri-last-plane.jpg), [glass box](../../.planning/beta-05/25-fri-waiting-box.jpg) | planes left, time to the next lights out; in the box you stand and watch from above, or press Watch to follow a plane | no throwing |
 | Blimp | [26](../../.planning/beta-05/26-sat-blimp.jpg) | the blimp's health, your place by damage, your Paper so far, health on each weapon | fine |

@@ -105,7 +105,7 @@ local function card(stage, i, day, mode, x, y)
 		play.ZIndex = 5
 	else
 		ClassBoard.picture(frame, mode, 70, 102, 260, 140)
-		local label = words(frame, name:gsub("^Steal the ", "Steal the\n"), 24, 244, 352, day.isTomorrow and 96 or 130, 58)
+		local label = words(frame, name:gsub("^Homework ", "Homework\n"), 24, 244, 352, day.isTomorrow and 96 or 130, 58)
 		label.TextWrapped = true
 		if day.isTomorrow then words(paper(frame, "Tomorrow", "row", 2, 90, 340, 220, 52, -2), "Tomorrow", 10, 0, 200, 52, 36) end
 	end

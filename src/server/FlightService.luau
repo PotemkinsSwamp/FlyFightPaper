@@ -291,6 +291,10 @@ function Service:derive(p)
  local upgrades=p.player and self.upgradesOf and self.upgradesOf(p.player) or nil
  p.conditions=Upgrades.plane(p.loadout,upgrades)
  p.stats=assert(self.catalog:deriveStats(p.loadout,upgrades))
+ if p.dayTune then -- (Ink Spill: an inky plane flies a share of what it does clean, its lighter guns counted for nothing)
+  local own=assert(self.catalog:deriveStats(p.dayTune.loadout,upgrades))
+  p.stats.speed,p.stats.health=own.speed*p.dayTune.speed,own.health*p.dayTune.health
+ end
 end
 function Service:build(p)
  -- A returning account gets a new identity even when its previous pilot was removed.
@@ -523,12 +527,23 @@ function Service:fly(p)
  p.handedAt=p.body.Position -- (for the launch rescue's server note: how far the plane went from where the pilot got it)
  p.model:SetAttribute("State","FLYING");p.model:SetAttribute("Message","")
 end
+-- The golden ram's gold boost, on the fire button (Alan 2027-01-02): very fast, very short, never runs out, then a wait.
+function Service:dash(p,now)
+ if not p.goldBoost or p.model:GetAttribute("State")~="FLYING" or now<(p.dashReady or 0) then return end
+ local N=GoldRushRules.NUMBERS
+ p.dashUntil,p.dashReady=now+N.dash_seconds,now+N.dash_every
+ p.model:SetAttribute("DashReady",p.dashReady)
+end
 function Service:protected(p,now)
  local state=p.model:GetAttribute("State")
  return state=="TAKEOFF" or (state=="DESK" or state=="LANDING") and self:atDesk(p) and p.protectionRemaining>0 or now<(p.spawnProtectionUntil or 0)
 end
 -- pit: the desk's pit stop (ServiceRules.carry): health and wear keep their share; earlier damage still counts toward a
 -- fold until a repair, as on any plane. Without it (the Range) the new plane comes whole.
+-- A patch flown through (Last Plane Flying): this share of full health back; what was shot off before still counts toward a fold.
+function Service:patch(p,share)
+ p.model:SetAttribute("Health",math.min(p.model:GetAttribute("MaxHealth"),p.model:GetAttribute("Health")+p.stats.health*share))
+end
 function Service:refold(p,loadout,pit)
  local old={p.stats.health,p.model:GetAttribute("MaxHealth"),p.model:GetAttribute("Health")}
  p.loadout=p.dayLoadout or loadout;loadout=p.loadout;self:derive(p)
@@ -650,7 +665,7 @@ function Service:spitCredit(p,now)
  return p.spitBy and CombatRules.spitballCredit(p.spitBy,self:spitballs(p,now)) or nil
 end
 function Service:land(p,home,padKey)
- if p.duel then return false end -- (nobody mends in the middle of a round)
+ if p.duel or self.desksShut and not p.practice and not p.area then return false end -- (nobody mends in the middle of a round; Last Plane's desks close: DayModes)
  self:clearSpit(p) -- the desk clears them
  padKey=padKey or "desk:"..p.seat
  home=home or p.home
@@ -968,19 +983,20 @@ function Service:step(dt)
    p.drive.VectorVelocity=velocity+(pose.Position-p.body.Position)*3;p.orientation.CFrame=pose.Rotation
   elseif state=="FLYING" then
    local utility=p.loadout.utility and self.catalog:get(p.loadout.utility)
-   local boosting=utility and p.boostHeld and not p.noBoost and (p.model:GetAttribute("Boost") or 0)>0
+   local dash=p.goldBoost and now<(p.dashUntil or 0) and GoldRushRules.NUMBERS.dash_speed
+   local boosting=dash or utility and p.boostHeld and not p.noBoost and (p.model:GetAttribute("Boost") or 0)>0
    local blown=p.wind or 1
    local spit=self:spitballs(p,now)
    if p.spitStuck and spit~=p.model:GetAttribute("Spitballs") then if spit>0 then p.model:SetAttribute("Spitballs",spit) else self:clearSpit(p) end end
-   p.model:SetAttribute("BoostSpeedFactor",(boosting and utility.speed_factor or 1)*(1+(now<(p.pickupUntil or 0) and p.pickupBonus or 0))*blown*CombatRules.spitballSpeed(spit)*(p.dayFactor or 1))
+   p.model:SetAttribute("BoostSpeedFactor",(dash or boosting and utility.speed_factor or 1)*(1+(now<(p.pickupUntil or 0) and p.pickupBonus or 0))*blown*CombatRules.spitballSpeed(spit)*(p.dayFactor or 1))
    -- Boost drives the plane along its nose even with no Lift (Alan 2026-10-14), so it counts as powered flight.
-   p.model:SetAttribute("Boosting",boosting==true);if boosting then p.boostedAt=now end
+   p.model:SetAttribute("Boosting",boosting and true or false);if boosting then p.boostedAt=now end
    -- The brake (Space; FlightController flies the plane slower) costs Lift, so it can't be held all match.
    local braking=p.brakeHeld==true and not boosting
    if p.model:GetAttribute("Braking")~=braking then p.model:SetAttribute("Braking",braking) end
    self:airHeal(p,dt,now)
    -- Drain in 0.2 s steps so these attributes replicate at 5 Hz, not every frame.
-   p.liftDrain=(p.liftDrain or 0)+dt*(braking and Gameplay.flight.brake_lift_drain_factor or 1)*CombatRules.spitballLiftBurn(spit);p.boostDrain=(p.boostDrain or 0)+(boosting and dt or 0)
+   p.liftDrain=(p.liftDrain or 0)+dt*(braking and Gameplay.flight.brake_lift_drain_factor or 1)*CombatRules.spitballLiftBurn(spit);p.boostDrain=(p.boostDrain or 0)+(boosting and not dash and dt or 0)
    if p.liftDrain>=.2 then
     -- Slow motion (the tutorial's aiming) keeps Lift full: you only turn and aim there (Alan 2026-10-19).
     p.model:SetAttribute("Lift",(p.slow and not p.crash or p.keepLift) and p.stats.lift or math.max(p.gentle and 1 or 0,Rules.lift(p.model:GetAttribute("Lift"),p.stats.lift,p.liftDrain)));p.liftDrain=0
@@ -1008,7 +1024,7 @@ function Service:step(dt)
     p.blink=nil
     local elapsed=now-p.checkAt;local cf=p.body.CFrame
     -- The booster's extra speed only counts while it is (or just was) firing (2026-10-17 audit: it was always on).
-    local cruise=p.stats.speed*(utility and now-(p.boostedAt or -math.huge)<1 and utility.speed_factor or 1)*(1+(now<(p.pickupUntil or 0)+1 and p.pickupBonus or 0))*(now<(p.windAt or -math.huge)+1 and 1+Gameplay.world.ducts.blower.wind or 1)
+    local cruise=p.stats.speed*(now-(p.boostedAt or -math.huge)<1 and (p.goldBoost and GoldRushRules.NUMBERS.dash_speed or utility and utility.speed_factor) or 1)*(1+(now<(p.pickupUntil or 0)+1 and p.pickupBonus or 0))*(now<(p.windAt or -math.huge)+1 and 1+Gameplay.world.ducts.blower.wind or 1)
     -- A short grace after boosting covers the client hearing late that the boost ran out.
     local empty=p.model:GetAttribute("Lift")<=0 and now-(p.boostedAt or -math.huge)>.6
     if empty and not p.emptySince then p.emptySince,p.emptyY,p.emptyUp=now,p.checkCFrame.Y,0 end

@@ -237,6 +237,7 @@ end
 function Service:trigger(p,which,down,aim,range)
  local info=self.info[p.id];if not info then return end
  local now=workspace:GetServerTimeNow();local old=info.held[which]
+ if down and p.goldBoost then self.flight:dash(p,now) end
  for _,mount in ipairs(info.mounts) do if mount.group==which then self:coolMount(mount,old and self:eligible(p) and not p.overlay,now) end end
  -- A release keeps the last aim: a burst's later rounds may still be on their way out.
  info.held[which]=down;info.aim=aim or info.aim or p.body.CFrame.LookVector

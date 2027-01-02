@@ -15,6 +15,8 @@ Rules.NUMBERS = table.freeze({
 	dark_free_seconds = 2, -- a wide turn costs nothing
 	dark_damage = .05, -- share of full health a second in the dark ("slowly")
 	black_damage = .1, -- the same once every light is out
+	desks_shut_at = 10, -- the desks close as the light first moves; repairs are patches in the light from then on (Alan 2027-01-02)
+	patches = 4, patch_every = 8, patch_heal = .35, patch_near = 20, -- how many hang there, seconds until a taken one is back elsewhere, share of full health, studs
 	last_points = 100, -- the last plane flying
 	before_points = 1, -- for every plane that went down before you
 	takedown_points = 2,
@@ -32,7 +34,7 @@ Rules.STEPS = table.freeze({
 -- options: { now, random, ids, room = { x, z } (its size, middle at 0,0), spots = { { x, z }, ... } (where a round's light may end) }
 function Rules.new(options)
 	local self = setmetatable({ random = options.random, spots = options.spots, bag = {}, room = options.room,
-		ids = {}, here = {}, score = {}, wins = {}, kills = {}, reached = {}, round = 0, events = {} }, Rules)
+		ids = {}, here = {}, score = {}, wins = {}, kills = {}, reached = {}, round = 0, events = {}, patches = {} }, Rules)
 	for _, id in options.ids do self:enter(id, nil, options.now) end
 	self:_fight(options.now)
 	return self
@@ -50,6 +52,7 @@ function Rules:_fight(now)
 	self.phase, self.round, self.startedAt, self.untilAt = "FIGHT", self.round + 1, now, nil
 	self.flying, self.inRound, self.gone, self.falling, self.roundKills, self.darkSince = {}, {}, 0, {}, {}, {}
 	for id in self.here do self.flying[id], self.inRound[id] = true, true end
+	self.patches = {}
 	self:_event("fight", { round = self.round })
 end
 
@@ -121,6 +124,50 @@ function Rules:lit(position, now)
 end
 
 -- The share of full health a second `id` loses now.
+-- Are the desks shut (a round under way, and the light has begun to close in)?
+function Rules:shut(now) return (self:_time(now) or 0) >= N.desks_shut_at end
+
+-- THE PATCHES: a plaster each, hanging in the light. `open(x, z)` gives the open air over a spot. One the light has left moves in again.
+function Rules:_hang(patch, now, open)
+	local t = self:_time(now)
+	local light = Rules.comingAt(t, self.spot, self.room) or Rules.lightAt(t, self.spot, self.room)
+	-- (not on the very edge, and inside the room, a cable's length off the walls)
+	local angle, far = self.random:NextNumber() * 2 * math.pi, math.sqrt(self.random:NextNumber()) * light.radius * .8
+	local x = math.clamp(light.x + math.cos(angle) * far, 80 - self.room.x / 2, self.room.x / 2 - 80)
+	local z = math.clamp(light.z + math.sin(angle) * far, 80 - self.room.z / 2, self.room.z / 2 - 80)
+	patch.at, patch.back = open(x, z), nil
+end
+-- healed: who flew through one, { [id] = true }; only the hurt take one (`hurt[id]`).
+function Rules:mend(now, planes, hurt, open)
+	local healed = {}
+	if not self:shut(now) or self:overtime(now) then self.patches = {} return healed end
+	for i = 1, N.patches do
+		local patch = self.patches[i]
+		if not patch then patch = {};self.patches[i] = patch;self:_hang(patch, now, open) end
+		if patch.back then
+			if now >= patch.back then self:_hang(patch, now, open) end
+		elseif not self:lit(patch.at, now) then self:_hang(patch, now, open)
+		else
+			for id, plane in planes do
+				if plane.flying and self.flying[id] and hurt[id] and not healed[id] and (plane.position - patch.at).Magnitude <= N.patch_near then
+					healed[id], patch.back = true, now + N.patch_every
+					break
+				end
+			end
+		end
+	end
+	return healed
+end
+-- The nearest one from here, for bots.
+function Rules:patch(position)
+	local near, at = math.huge, nil
+	for _, patch in self.patches do
+		local far = not patch.back and (patch.at - position).Magnitude or math.huge
+		if far < near then near, at = far, patch.at end
+	end
+	return at
+end
+
 function Rules:dark(id, planes, now)
 	local t, plane = self:_time(now), planes[id]
 	if not t or not self.flying[id] then return 0 end
@@ -243,7 +290,11 @@ function Rules:snapshot(now)
 			if t < at then step = at - t;break end
 		end
 	end
-	return { phase = self.phase, round = self.round, left = #flying, step = step, light = self:light(now), flying = flying }
+	local patches = {}
+	for _, patch in self.patches do
+		if not patch.back then table.insert(patches, { math.round(patch.at.X), math.round(patch.at.Y), math.round(patch.at.Z) }) end
+	end
+	return { phase = self.phase, round = self.round, left = #flying, step = step, light = self:light(now), flying = flying, patches = patches }
 end
 
 return Rules

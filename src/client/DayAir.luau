@@ -1,4 +1,4 @@
--- What hangs and trails in the air in Paper Grab and Steal the Homework (docs/systems/day-modes.md; pictures .planning/beta-05/20 and
+-- What hangs and trails in the air in Paper Grab and Homework Turn-In (docs/systems/day-modes.md; pictures .planning/beta-05/20 and
 -- 22): the fallen planes' balls and the strings of them, the homework as a sheet or a flag, the two desks' lights. Only a look: the server
 -- decides who caught what (DayView). Nothing on any other day.
 local RunService = game:GetService("RunService")
@@ -7,6 +7,8 @@ local Aircraft = require(Root.Shared.Aircraft)
 local Rooms = require(Root.Shared.Rooms)
 local Assets = require(Root.Shared.UIAssets)
 local DayState = require(script.Parent.DayState)
+local Guide = require(script.Parent.Guide)
+local Fort = require(script.Parent.HomeworkFort)
 local Light = require(script.Parent.LightMode)
 local PaperUI = require(script.Parent.PaperUI)
 
@@ -360,13 +362,6 @@ local function newDesk(colour)
 		top = piece(folder, Vector3.new(60, 0.2, 60), COLOUR[colour], { Transparency = 1 }) }
 	local face = make("SurfaceGui", d.top, { Face = Enum.NormalId.Top, LightInfluence = 0 })
 	ring(face, COLOUR[colour], 1)
-	local gui = billboard(d.top, UDim2.fromOffset(92, 62))
-	gui.StudsOffsetWorldSpace = Vector3.new(0, 45, 0)
-	-- A little desk and whose it is: never colour alone.
-	for _, bar in { { 0.25, 0.02, 0.5, 0.14 }, { 0.3, 0.16, 0.07, 0.36 }, { 0.63, 0.16, 0.07, 0.36 } } do
-		make("Frame", gui, { BackgroundColor3 = COLOUR[colour], BorderColor3 = WHITE, Position = U(bar[1], bar[2]), Size = U(bar[3], bar[4]) })
-	end
-	d.name = words(gui, "", COLOUR[colour], { Position = U(0, 0.6), Size = U(1, 0.4), BackgroundColor3 = PAPER, BackgroundTransparency = 0 })
 	return d
 end
 
@@ -384,11 +379,59 @@ local function hearHomework(view)
 			d.placed = hit ~= nil
 			local top = hit and hit.Position or at - Vector3.yAxis * 40
 			d.top.CFrame = CFrame.new(top + Vector3.yAxis * 0.3)
-			d.beam.CFrame = CFrame.new(top + Vector3.yAxis * 250) * CFrame.Angles(0, 0, math.pi / 2)
+			d.beam.CFrame = CFrame.new(top + Vector3.yAxis * 420) * CFrame.Angles(0, 0, math.pi / 2)
+			local desk = hit and workspace.Arena:FindFirstChild(at.X < 0 and "NeutralDesk1" or "NeutralDesk2")
+			if desk and not d.fort then d.fort = Fort.new(folder, desk.CFrame, COLOUR[colour], models);d.handed = view[colour] end
 		end
 		local own = colour == mine
 		d.beam.Transparency = own and (view.team == mine and 0.5 or 0.78) or 0.86
-		d.name.Text = own and "YOURS" or "THEIRS"
+		if d.fort then
+			d.fort:name(own)
+			if view[colour] > d.handed then d.fort:raise(os.clock()) end
+			d.handed = view[colour]
+		end
+	end
+end
+
+-- LAST: the plasters that mend a plane (LastPlaneRules' patches) --------------------------------------------------------
+
+local SKIN, PAD = Color3.fromRGB(240, 186, 138), Color3.fromRGB(255, 236, 214)
+local patches = {} -- "x,y,z" -> { at, parts = { { part, rel } }, heart }
+local function newPatch(at)
+	local patch = { at = at, parts = {} }
+	local function add(size, rel, colour, props) table.insert(patch.parts, { piece(folder, size, colour, props), rel }) end
+	local round = { Shape = Enum.PartType.Cylinder }
+	local flat = CFrame.Angles(0, math.rad(90), 0) -- (a cylinder's round face is at its X ends)
+	add(Vector3.new(14, 8, 0.9), CFrame.identity, SKIN)
+	for _, side in { -1, 1 } do add(Vector3.new(0.9, 8, 8), CFrame.new(side * 7, 0, 0) * flat, SKIN, round) end
+	add(Vector3.new(7, 6.4, 1.5), CFrame.identity, PAD)
+	for _, x in { -8, -5.6, 5.6, 8 } do for _, y in { -1.8, 1.8 } do add(Vector3.new(1.1, 0.9, 0.9), CFrame.new(x, y, 0) * flat, Color3.fromRGB(196, 138, 96), round) end end
+	-- While you are hurt a heart stands over it, so it is found from afar.
+	patch.heart = billboard(patch.parts[1][1], UDim2.fromOffset(34, 34), 1400)
+	patch.heart.StudsOffsetWorldSpace = Vector3.new(0, 13, 0)
+	Guide.picture(patch.heart, "heart", 0, 0, 34)
+	return patch
+end
+local function drop(patch)
+	for _, entry in patch.parts do entry[1]:Destroy() end
+	patch.heart:Destroy()
+end
+local function hearPatches(view)
+	local now = {}
+	for _, at in view.patches or {} do now[table.concat(at, ",")] = at end
+	for key, patch in patches do if not now[key] then drop(patch); patches[key] = nil end end
+	for key, at in now do patches[key] = patches[key] or newPatch(Vector3.new(at[1], at[2], at[3])) end
+end
+local function stepPatches(now, half)
+	local plane = DayState.plane(DayState.me)
+	local hurt = plane ~= nil and plane:GetAttribute("State") == "FLYING" and plane:GetAttribute("Health") < plane:GetAttribute("MaxHealth") - 0.5
+	for _, patch in patches do
+		if patch.heart.Enabled ~= hurt then patch.heart.Enabled = hurt end
+		if not half or not patch.drawn then
+			patch.drawn = true
+			local cf = CFrame.new(patch.at + Vector3.new(0, math.sin(now * 1.4) * 1.5, 0)) * CFrame.Angles(0, now * 0.7, math.rad(18))
+			for _, entry in patch.parts do move(entry[1], cf * entry[2]) end
+		end
 	end
 end
 
@@ -401,8 +444,11 @@ local function step(dt)
 	if mode == "GRAB" then
 		stepBalls(os.clock(), half)
 		stepStrings(dt)
+	elseif mode == "LAST" then
+		stepPatches(os.clock(), half)
 	else
 		stepFlag(dt, os.clock(), half)
+		for _, d in desks do if d.fort and not half then d.fort:step(os.clock(), move) end end
 	end
 	if #moving > 0 then
 		workspace:BulkMoveTo(moving, places, Enum.BulkMoveMode.FireCFrameChanged)
@@ -415,13 +461,13 @@ local function stop()
 	loop:Disconnect()
 	for _, s in strings do s.folder:Destroy() end -- (a hidden one isn't under `folder`)
 	folder:Destroy()
-	table.clear(balls); table.clear(strings)
+	table.clear(balls); table.clear(strings); table.clear(patches)
 	folder, mode, loop, last, flag, desks = nil, nil, nil, nil, nil, nil
 end
 
 local function hear()
 	local view = DayState.view
-	local wanted = view and (view.mode == "GRAB" or view.mode == "HOMEWORK") and view.mode or nil
+	local wanted = view and (view.mode == "GRAB" or view.mode == "HOMEWORK" or view.mode == "LAST") and view.mode or nil
 	if wanted ~= mode then
 		stop()
 		if not wanted then return end
@@ -432,6 +478,8 @@ local function hear()
 	end
 	if mode == "GRAB" then
 		hearGrab(view, last)
+	elseif mode == "LAST" then
+		hearPatches(view)
 	elseif mode == "HOMEWORK" then
 		hearHomework(view)
 	end

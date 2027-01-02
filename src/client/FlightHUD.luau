@@ -239,6 +239,7 @@ function HUD.start(getPlane, action)
 local PaperUI = require(script.Parent.PaperUI)
 	local NameLine = require(script.Parent.NameLine)
 	local UIArt = require(Root.Shared.UIAssets)
+	local GoldRush = require(Root.Shared.GoldRushRules)
 	outWords = PaperUI.blackOutline(PaperUI.loud(PaperUI.words(gui, "WayOut", "Way out", 0, 0, 260, 50, 34)))
 	outWords.AnchorPoint, outWords.TextXAlignment, outWords.TextColor3, outWords.Visible = Vector2.new(0.5, 0.5), Enum.TextXAlignment.Center, Color3.new(1, 1, 1), false
 	local function panel(name, anchor, position, size)
@@ -1122,9 +1123,17 @@ local PaperUI = require(script.Parent.PaperUI)
 		for group, row in triggerRows do
 			local name = group == 1 and "Primary" or "Alternate"
 			local weapon = plane:GetAttribute(name .. "Name") or "None"
+			local boost = group == 1 and plane:GetAttribute("Gold") == true -- (Gold Rush's golden ram: its gold boost stands in the gun's place)
+			if boost then weapon = "Gold Boost" end
 			row.visible(weapon ~= "None")
 			row.name.Text = weapon
 			local button = group == 1 and "Fire" or "Fire2" -- phones: the same state fills the touch button (TouchControls)
+			if boost then
+				local ready = math.clamp(1 - ((plane:GetAttribute("DashReady") or 0) - workspace:GetServerTimeNow()) / GoldRush.NUMBERS.dash_every, 0, 1)
+				row.show(tenths(ready, 1), ready < 1 and "orange" or "green")
+				if touch then Touch.gauge(button, ready, ready < 1 and "orange" or "green", weapon) end
+				continue
+			end
 			if plane:GetAttribute(name .. "HasHeat") then
 				-- Guns that overheat: ten green cells while cool, emptying as the gun heats; red while it cools down.
 				local cool, color = 1 - (plane:GetAttribute(name .. "Heat") or 0), plane:GetAttribute(name .. "Cooling") and "red" or "green"

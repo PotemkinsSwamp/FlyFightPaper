@@ -5,6 +5,7 @@ local Http=game:GetService("HttpService")
 local Root=game:GetService("ReplicatedStorage"):WaitForChild("FlyFightPaper")
 local World=require(Root.Generated.Gameplay).world
 local Match=require(Root.Shared.MatchRules)
+local Lines=require(Root.Shared.Lines)
 local BlimpFlight=require(script.Parent.BlimpFlight)
 local Day={};Day.__index=Day
 Day.RULES={GRAB=require(Root.Shared.PaperGrabRules),INK=require(Root.Shared.InkSpillRules),HOMEWORK=require(Root.Shared.HomeworkRules),
@@ -42,14 +43,18 @@ end
 function Day:stop()
  self.mode,self.rules,self.text,self.chase,self.over,self.steppedAt=nil,nil,nil,nil,nil,nil
  self.blimp,self.left,self.toldAt,self.toldKey=nil,nil,nil,nil
- self.known={};self.flight.oneLife,self.flight.noHeal=nil,nil
+ self.known={};self.flight.oneLife,self.flight.noHeal=nil,nil;self:shut(nil)
  for _,p in pairs(self.flight.pilots) do self:clear(p) end
  self.view:FireAllClients(nil)
+end
+function Day:shut(on)
+ if self.flight.desksShut==on then return end
+ self.flight.desksShut=on;Root:SetAttribute("DesksShut",on) -- (the screens take the landing rings away: DeskPieces)
 end
 function Day:clear(p)
  -- Gold Rush's plane goes back: your own comes out again (without this the next match was flown in golden planes with no weapons).
  local own=p.dayLoadout and (p.player and self.flight.selectedLoadout and self.flight.selectedLoadout(p.player) or p.ownLoadout);p.ownLoadout=nil
- p.out,p.dayLoadout,p.dayStep,p.dayFactor,p.noBoost,p.dayLast,p.deskSince=nil,nil,nil,nil,nil,nil,nil
+ p.out,p.dayLoadout,p.dayStep,p.dayFactor,p.noBoost,p.dayLast,p.deskSince,p.dayTune,p.goldBoost,p.dashUntil,p.dashReady=nil,nil,nil,nil,nil,nil,nil,nil,nil,nil,nil
  for _,name in MARKS do p.model:SetAttribute(name,nil) end
  if own then if p.model:GetAttribute("State")=="DESTROYED" then p.loadout=own else self.flight:refold(p,own) end end
 end
@@ -60,13 +65,19 @@ function Day:handIns()
  return {red=desks[1].Position+Vector3.new(0,40,0),blue=desks[#desks].Position+Vector3.new(0,40,0)}
 end
 -- The nearest open air straight up from there.
+local WAYS={Vector3.xAxis,-Vector3.xAxis,Vector3.zAxis,-Vector3.zAxis}
 function Day:open(position)
  local params=OverlapParams.new();params.FilterDescendantsInstances={self.flight.room};params.FilterType=Enum.RaycastFilterType.Include
+ local ray=RaycastParams.new();ray.FilterDescendantsInstances={self.flight.room};ray.FilterType=Enum.RaycastFilterType.Include
  local x,z=math.clamp(position.X,-World.width_studs/2+40,World.width_studs/2-40),math.clamp(position.Z,-World.depth_studs/2+40,World.depth_studs/2-40)
  for y=math.clamp(position.Y,40,World.height_studs-40),World.height_studs-40,20 do
   local at=Vector3.new(x,y,z)
   local shut=false
   for _,part in workspace:GetPartBoundsInRadius(at,14,params) do shut=shut or part.CanCollide end
+  if not shut then -- (walls close by on all four sides: inside a hollow building)
+   shut=true
+   for _,way in WAYS do shut=shut and workspace:Raycast(at,way*90,ray)~=nil end
+  end
   if not shut then return at end
  end
  return Vector3.new(x,World.height_studs-60,z)
@@ -153,10 +164,28 @@ function Day:on_roundEnd() self.flight:setSafe(true) end
 function Day:stepINK()
  local outlined=self.rules:snapshot(self:now()).outlined
  for id in self.known do
-  mark(self.flight.byId[id],"Inky",self.rules:side(id)=="ink" or nil)
-  mark(self.flight.byId[id],"Outlined",table.find(outlined,id)~=nil or nil)
-  self:outOfHangar(self.flight.byId[id])
+  local p,inky=self.flight.byId[id],self.rules:side(id)=="ink"
+  if p and p.dayStep~=(inky and "ink" or nil) then
+   if inky then
+    local own=p.loadout
+    self:fold(p,"ink",Day.RULES.INK.inkLoadout(own),{loadout=own,speed=self.rules.NUMBERS.ink_speed,health=self.rules.NUMBERS.ink_health})
+   else self:fold(p,nil,nil) end
+  end
+  mark(p,"Inky",inky or nil)
+  mark(p,"Outlined",table.find(outlined,id)~=nil or nil)
+  self:outOfHangar(p)
  end
+end
+-- Another plane for this pilot while the mode says so (nil: their own again), folded there and then, in the air or at the desk; whole again.
+-- On the way off or onto a desk: next step.
+function Day:fold(p,step,loadout,tune)
+ local state=p.model:GetAttribute("State")
+ if state~="FLYING" and state~="DESTROYED" and not (state=="DESK" and not p.serviceBusy) then return end
+ if loadout and not p.dayLoadout then p.ownLoadout=p.loadout end
+ local own=not loadout and (p.player and self.flight.selectedLoadout and self.flight.selectedLoadout(p.player) or p.ownLoadout) or nil
+ p.dayStep,p.dayLoadout,p.dayTune=step,loadout,tune
+ if not loadout then p.ownLoadout=nil end
+ if state=="DESTROYED" then p.loadout=loadout or own or p.loadout else self.flight:refold(p,loadout or own or p.loadout) end -- (down: it comes back in it)
 end
 -- Nobody sits a round out in the hangar: repaired, then out again (Alan 2027-01-01).
 function Day:outOfHangar(p)
@@ -165,7 +194,7 @@ function Day:outOfHangar(p)
  local now=self:now();p.deskSince=p.deskSince or now
  if not p.serviceBusy and now-p.deskSince>=self.rules.NUMBERS.desk_seconds then p.deskSince=nil;self.flight:launch(p) end
 end
--- Steal the Homework
+-- Homework Turn-In
 function Day:on_dropped(event) if self.mode=="HOMEWORK" then self.rules:place(self:open(event.position)) end end
 function Day:stepHOMEWORK()
  local carrier=self.rules:carrier()
@@ -179,12 +208,10 @@ function Day:stepGOLD()
  local points=self.rules:points()
  for id in self.known do
   local p=self.flight.byId[id];local gold=self.rules:golden(id);local step=gold and "gold" or points[id]
-  if p and p.dayStep~=step then
-   if not p.dayLoadout then p.ownLoadout=p.loadout end
-   p.dayStep,p.dayLoadout=step,self.rules:plane(id)
-   local state=p.model:GetAttribute("State")
-   if state=="DESK" and not p.serviceBusy then self.flight:refold(p,p.dayLoadout) elseif state=="FLYING" then self.flight:refold(p,p.dayLoadout)
-   elseif state~="DESTROYED" then p.dayStep=nil end -- (taking off or landing: again next step)
+  if p and p.dayStep~=step then self:fold(p,step,self.rules:plane(id)) end
+  if p then
+   p.goldBoost=gold or nil
+   if gold and p.model:GetAttribute("BoostMax")~=0 then p.model:SetAttribute("BoostMax",0);p.model:SetAttribute("Boost",0) end -- (no gauge: it never runs out)
   end
   mark(p,"Gold",gold or nil)
  end
@@ -222,11 +249,19 @@ Day["on_break"]=function(self)
 end
 function Day:stepLAST(planes,now,dt)
  local outlined=self.rules:outlined(now)
+ self:shut(self.rules:shut(now) or nil)
+ local hurt={}
+ for id,plane in planes do local p=self.flight.byId[id];hurt[id]=p and p.model:GetAttribute("Health")<p.model:GetAttribute("MaxHealth")-.5 end
+ for id in self.rules:mend(now,planes,hurt,function(x,z) return self:open(Vector3.new(x,140,z)) end) do
+  local p=self.flight.byId[id];self.flight:patch(p,self.rules.NUMBERS.patch_heal)
+  p.model:SetAttribute("Message",Lines.pick("patched"))
+ end
  self.flight.noHeal=self.rules:overtime(now) or nil
  for id in pairs(table.clone(self.known)) do
   local p=self.flight.byId[id]
   if p then
    mark(p,"Outlined",outlined or nil)
+   if self.flight.desksShut and p.model:GetAttribute("State")=="DESK" and not p.out then p.serviceBusy=false;self.flight:launch(p) end -- (out of the hangar with everybody)
    local loss=self.rules:dark(id,planes,now)
    if loss>0 then self.flight:damage(p,loss*dt*p.stats.health,"collision",true,{kind="dark"}) end
   end
@@ -271,6 +306,8 @@ function Day:bot(p,position)
     local other=id~=p.id and self.flight.byId[id];local d=other and (other.body.Position-position).Magnitude
     if d and d<near then near,by=d,other end
    end
+   local patch=rules:patch(position)
+   if patch and (not by or (patch-position).Magnitude<500) then return {spot=patch} end
    if by then return {from=by} end
   end
  end

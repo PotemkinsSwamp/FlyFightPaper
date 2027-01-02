@@ -7,6 +7,7 @@ Rules.NUMBERS = table.freeze({
 	bell_seconds = 900, -- the school bell: there is no other timer
 	bell_ram_steps = 3, -- what the ram that ends a match after the bell is worth
 	ram_back = 1, -- planes lost by being rammed
+	dash_speed = 2.7, dash_seconds = .9, dash_every = 4, -- the golden ram's gold boost: times its speed, how long, and from one press to the next (the best booster is 1.5 times for 5 seconds)
 	both_seconds = .5, -- two planes going down this close together went down in the same ram
 })
 
@@ -29,7 +30,7 @@ Rules.PLANES = table.freeze({
 	plane("body_slim_mk2", "nose_3", "wings_1", "tail_1", { "thumbtack", false, false }, "boost_twin"), -- Rocket
 	plane("body_heavy_mk2", "nose_2", "wings_2", "tail_0", { "crayon", "crayon", false }), -- Double crayon
 	plane("body_standard", "nose_4", "wings_1", "tail_2", { "pencil", false, false, false }), -- One shot
-	plane("body_heavy", "nose_3", "wings_1", "tail_2", { false, false, false }, "boost_twin"), -- The golden ram
+	plane("body_heavy", "nose_4", "wings_5", "tail_2", { false, false, false }, "boost_twin"), -- The golden ram: strong and still quick to turn; the rocket is only its look, it has the gold boost
 })
 -- What they are called on the screen ("Next: Bomber"), in the same order.
 Rules.NAMES = table.freeze({ "All-rounder", "Hit and run", "Fortress", "Dancer", "Chaser", "Bomber", "Trickster", "Duelist", "Shredder", "Sniper", "Hunter", "Rocket", "Double crayon", "One shot", "The golden ram" })

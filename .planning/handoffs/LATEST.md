@@ -20,8 +20,8 @@ Previous (marketing): [TikTok and Moments read, creators picked](handoff-2026-12
 
 [First Fold trails saved](handoff-2026-12-09-1629-trails-lane-first-fold-saved.md). Cloud version 1623 includes Dragon gold and ash, unpublished. Next check ordinary equipment with two players.
 
-★ START HERE (beta): [the blimp fights back and the bots fight it](handoff-2027-01-02-0215-beta-lane-blimp-fights-back.md). Synced into the FFP Test Studio window, not saved, not in FFP Test yet (389 there). Next: Alan's look and his choices on the modes, then FFP Test on his go. Holds: publish, saves by hand, uploads, a Play while he is at the PC, products and prices, the public game.
-Previous (beta): [the modes rebuilt after Alan's playtest](handoff-2027-01-02-0140-beta-lane-modes-rebuilt.md)
+★ START HERE (beta): [Alan's five choices on the modes are built](handoff-2027-01-02-0310-beta-lane-modes-choices-built.md). Synced into the FFP Test Studio window, not saved, not in FFP Test yet (389 there). Next: the blimp's win and the bell tower scene in words for his yes, the card's upload, then FFP Test on his go. Holds: publish, saves by hand, uploads, a Play while he is at the PC, products and prices, the public game.
+Previous (beta): [the blimp fights back and the bots fight it](handoff-2027-01-02-0215-beta-lane-blimp-fights-back.md)
 
 
 

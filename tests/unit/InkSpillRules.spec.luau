@@ -5,6 +5,19 @@ local Suite = require(script.Parent.Parent.fixtures.Suite)
 local Spec = {}
 function Spec.run()
 	local output, test = Suite.new()
+	test("ink: an inky plane has one Point Popper and nothing else, on every body; it is slower and weaker than itself clean", function()
+		local catalog = require(Root.Shared.Catalog).new(require(Root.Generated.Catalog))
+		for _, own in require(Root.Shared.GoldRushRules).PLANES do
+			local made, guns = Rules.inkLoadout(own), 0
+			for _, weapon in made.weapon_mounts do
+				if weapon then guns += 1;assert(weapon == "popper") end
+			end
+			local stats, why = catalog:deriveStats(made)
+			assert(stats, why)
+			assert(guns == 1 and made.body == own.body)
+		end
+		assert(N.ink_speed < 1 and N.ink_health < 1)
+	end)
 	local T = N.round_seconds
 	local NEXT = T + N.pause_seconds -- the second round begins
 	-- `inky`: how many are inky as it starts (the game begins with one)

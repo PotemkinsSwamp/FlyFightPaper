@@ -13,7 +13,7 @@ local ModeCard = require(script.Parent.ModeCard)
 local dress = require(script.Parent.TornPaper).dress
 
 local DayStrip = { State = DayState, NAMES = { CONTROL = "AIRSPACE", FFA = "FREE-FOR-ALL", TDM = "TEAM DOGFIGHT",
-	GRAB = "PAPER GRAB", INK = "INK SPILL", HOMEWORK = "STEAL THE HOMEWORK", GOLD = "GOLD RUSH", LAST = "LAST PLANE FLYING", BLIMP = "BLIMP BATTLE" } }
+	GRAB = "PAPER GRAB", INK = "INK SPILL", HOMEWORK = "HOMEWORK TURN-IN", GOLD = "GOLD RUSH", LAST = "LAST PLANE FLYING", BLIMP = "BLIMP BATTLE" } }
 
 local NOTE_SECONDS = 2.5
 local WRONG_SECONDS = 2 -- carrying the homework away from your fort this long: "Wrong way!"
@@ -267,9 +267,9 @@ local function news(view, plane)
 		end
 		if flying and not table.find(view.inky, me) then said.wasClean = true end
 		if flying and os.clock() >= noteUntil then
-			if not table.find(view.inky, me) then once("clean", "Stay clean!")
-			elseif said.wasClean then once("inky", "You are inked! Now ink the others", true)
-			else once("inky", "You have the ink! Ink them all", true) end
+			if not table.find(view.inky, me) then once("clean", "Stay clean! Keep away from them")
+			elseif said.wasClean then once("inky", "You are inked! Popper only: get close", true)
+			else once("inky", "You have the ink! Popper only: get close", true) end
 		end
 	elseif view.mode == "HOMEWORK" then
 		if view.overtime then once("overtime", "Overtime!") end
@@ -292,9 +292,10 @@ local function news(view, plane)
 		local gold = table.find(view.gold, me) ~= nil
 		if not gold then wasGold = false elseif flying and not wasGold then
 			wasGold = true
-			timed("Ram somebody!")
+			timed("Gold Boost! Press fire and ram somebody", "ram", true)
 		end
 	elseif view.mode == "BLIMP" then
+		if view.phase == "WON" then once("won", "The blimp wins!", true) end
 		if view.phase ~= "FIGHT" then return end
 		local holes, motors = false, 0
 		for part, share in view.health do
@@ -304,6 +305,7 @@ local function news(view, plane)
 		elseif motors == 2 then once("falling", "It is going down!", true)
 		elseif os.clock() < noteUntil then return
 		elseif (view.health.balloon or 1) < 0.25 then once("nearly", "It is nearly done!")
+		elseif DayState.left(view.endsAt) < 30 and not said.hurry then once("hurry", "30 seconds! Bring it down!", true)
 		elseif motors == 1 then once("motor", "One propeller left!")
 		elseif holes then once("hole", "A hole! Shoot inside for double", true) end
 	elseif view.mode == "LAST" then
@@ -314,6 +316,7 @@ local function news(view, plane)
 		if flying and t >= LastPlane.NUMBERS.overtime_at then once("oneHit", "One hit!") end
 		if not flying or not table.find(view.flying, me) then return end
 		if t < 3 then once("oneLife", "One life! Stay in the light") end
+		if t >= LastPlane.NUMBERS.desks_shut_at then once("shut", "Desks closed! Plasters mend you now") end
 		local room = { x = World.width_studs, z = World.depth_studs }
 		local light = LastPlane.lightAt(t, view.light, room)
 		local coming, moving = LastPlane.comingAt(t, view.light, room)

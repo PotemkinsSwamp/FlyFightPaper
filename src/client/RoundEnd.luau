@@ -30,7 +30,7 @@ local FirstVisit = require(script.Parent.FirstVisit)
 local TweenService = game:GetService("TweenService")
 
 local MODES = { { "FFA", "Free-for-all" }, { "TDM", "Team dogfight" }, { "CONTROL", "Airspace Control" },
-	{ "GRAB", "Paper Grab" }, { "INK", "Ink Spill" }, { "HOMEWORK", "Steal the Homework" }, { "GOLD", "Gold Rush" }, { "LAST", "Last Plane Flying" }, { "BLIMP", "Blimp Battle" } }
+	{ "GRAB", "Paper Grab" }, { "INK", "Ink Spill" }, { "HOMEWORK", "Homework Turn-In" }, { "GOLD", "Gold Rush" }, { "LAST", "Last Plane Flying" }, { "BLIMP", "Blimp Battle" } }
 local CLOSE_DEAF = 0.5 -- seconds: presses this soon after the card comes up don't close it (a thumb was still shooting)
 local PLACES = { "1st", "2nd", "3rd" } -- then "4th".."12th" (ponytail: a room holds 12; 21st and up would need more)
 
@@ -494,8 +494,9 @@ function RoundEnd.start()
 				for _, p in list do if p.teamId == teamId then table.insert(team, p) end end
 				fillRows(it, team, function(_, line) return line end, gradeOf) -- places inside the team
 			else
-				note(it, list[1] and "Top of the class: " .. (list[1] == state.mine and "you" or list[1].displayName) .. "!" or "", false)
-				if list[1] and list[1] ~= state.mine and list[1].level then -- the top pupil's rank badge before the name
+				local lost = snap.result.reason == "blimp" -- (nobody is top of the class: the blimp won)
+				note(it, lost and "The blimp wins! Nobody brought it down." or list[1] and "Top of the class: " .. (list[1] == state.mine and "you" or list[1].displayName) .. "!" or "", false)
+				if not lost and list[1] and list[1] ~= state.mine and list[1].level then -- the top pupil's rank badge before the name
 					NameLine.draw(it.note, NameLine.parts("Top of the class: \1!", { ["\1"] = { list[1].displayName, list[1].rank or 1, list[1].prestige } }), it.note.Size.X.Offset)
 				end
 				fillRows(it, list, function(p) return p.place end, gradeOf)
@@ -638,6 +639,7 @@ function RoundEnd.start()
 
 	local function winnerLine(snap)
 		local result = snap.result or {}
+		if result.reason == "blimp" then return "The blimp wins! Nobody brought it down" end
 		if result.draw then return "It's a tie!" end
 		if result.winningTeam then return result.winningTeam == "team:1" and "Red team wins!" or "Blue team wins!" end
 		local first = MatchRules.winners(result)[1]
@@ -707,7 +709,9 @@ function RoundEnd.start()
 			if state.stopSound then state.stopSound(); state.stopSound = nil end
 			Root:SetAttribute("WinnersMoment", snap.phase == "RESULTS" and inMatch or nil) -- the match music fades out for it (Audio)
 			Root:SetAttribute("HangarBreak", snap.phase == "HANGAR" and inMatch or nil) -- the break: everybody at their desk, with Launch (QuickLaunch)
-			if snap.phase == "RESULTS" and inMatch and not Root:GetAttribute("DevReplaying") then -- (a Director replay is filming: the live match's ending stays out of it)
+			if snap.phase == "RESULTS" and inMatch and snap.result and snap.result.reason == "blimp" then
+				state.stage, state.cardAt = "card", os.clock() -- (the blimp won: nobody stands on the winners' stand)
+			elseif snap.phase == "RESULTS" and inMatch and not Root:GetAttribute("DevReplaying") then -- (a Director replay is filming: the live match's ending stays out of it)
 				local song = WinnersSound.TRACKS[Root:GetAttribute("DevWinnersSong")] -- the dev panel's "end: <song>" buttons, once
 				Root:SetAttribute("DevWinnersSong", nil)
 				state.stopSound = WinnersSound.play(song or WinnersSound.TRACKS[WinnersSound.pick()])

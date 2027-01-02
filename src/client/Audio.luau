@@ -26,6 +26,12 @@ local definitions={
  -- The UFO's shot (Alan's pick of three by ear, 2026-12-09): Pro Sound Effects "Electronic Zing Pass By Fast Zaps
  -- Short Bursts", as loud as the pellet's recording (measured in Play).
  laser={9125543567,1,WEAPON*1.3,.2},
+ -- The cardboard blimp's guns (Alan 2027-01-02: "large sounds ... so the whole event is kind of really cinematic"): each a real thing far bigger than ours,
+ -- played low, over one deep thump (the boxing hit at under half speed). Pro Sound Effects "Nail Gun Single And Rapid Fire Nails 6", "Engine Abuse Metal Hits
+ -- On Various Engine Parts 3", "Metal 50 Gallon Drum 4"; starts from their waveforms. Loudness is Claude's guess, Alan's to set by ear.
+ blimp_staple={9117054014,.6,1.3,.3,start=.4,also="blimp_thump1"},blimp_paperclip={9125551264,.65,1.5,1.1,start=.04,also="blimp_thump2"},
+ blimp_pencil={"impact_explosion_03.mp3",.8,2,1.6,also="blimp_drum"},blimp_drum={9116502787,.5,1.8,1.6,start=.24},
+ blimp_thump1={9113564868,.5,1.6,.35,start=.03},blimp_thump2={9113564868,.4,2,.4,start=.03},
  -- The other Mythicals' shots, the UFO's way: each begun at its loud part and set to the pellet's loudness (peaks
  -- read in Play with PlaybackLoudness; its volume is the pellet's peak over its own). Alan's picks by ear: the Dragon's
  -- and Pixel Invader's on 2026-12-10 (Pro Sound Effects "Fire Whoosh 2", "Toy Ray Gun 1"); the Crane's on 2026-12-11
@@ -282,6 +288,14 @@ function Audio.hold(own,weapon,seconds)
  end
  return holding==token
 end
+-- The blimp's own shots: heard all over its side of the room, and full from well away (it is 400 long).
+local BLIMP_HEARING,BLIMP_FULL=1100,200
+function Audio.blimpShot(weapon,position)
+ local name="blimp_"..weapon
+ for _,each in {name,definitions[name].also} do
+  local sound=Audio.play(each,position,BLIMP_HEARING);if sound then sound.RollOffMinDistance=BLIMP_FULL end
+ end
+end
 function Audio.shot(weapon,plane,position,reach)
  local own=require(script.Parent.FireShot).themed(plane,weapon)
  if definitions[own] then return ownShot(own,weapon,position,reach) end
@@ -307,7 +321,7 @@ function Audio.play(name,position,reach,group,speed,length)
    if not sound then return end
   end
  end
- sound.RollOffMaxDistance=reach or 450
+ sound.RollOffMinDistance,sound.RollOffMaxDistance=40,reach or 450
  local spot=spots[sound]
  if position then spot.WorldPosition=position;spot.Parent=workspace.Terrain;sound.Parent=spot else sound.Parent=Sounds end
  sound.SoundGroup=position and match or world -- (a pooled player may have played the other kind last)
@@ -529,7 +543,8 @@ function Audio.start(getPlane)
   for _,event in ipairs(events) do
    -- Own shots already played on the click frame (except erasers, which wait for the server).
    local own=event.owner==tostring(Players.LocalPlayer.UserId) and event.weapon~="eraser"
-   if event.kind=="shot" and not own and (event.position-workspace.CurrentCamera.CFrame.Position).Magnitude<WEAPON_HEARING_STUDS then Audio.shot(event.weapon,workspace.Planes:FindFirstChild(event.owner),event.position,WEAPON_HEARING_STUDS)
+   if event.kind=="shot" and event.owner=="blimp" then Audio.blimpShot(event.weapon,event.position)
+   elseif event.kind=="shot" and not own and (event.position-workspace.CurrentCamera.CFrame.Position).Magnitude<WEAPON_HEARING_STUDS then Audio.shot(event.weapon,workspace.Planes:FindFirstChild(event.owner),event.position,WEAPON_HEARING_STUDS)
    elseif event.kind=="death" and (event.position-workspace.CurrentCamera.CFrame.Position).Magnitude<450 then
     Audio.play("death",event.position)
     local folded=workspace.Planes:FindFirstChild(event.victimId) -- a folded Noob Blade oofs (Alan 2026-12-11)

@@ -19,7 +19,7 @@ All modes but the blimp, with bots, through the Dev menu's "Next: ..." buttons. 
 |---|---|---|
 | Bots do not play the objective enough, in any mode: "a game mode toggle" | Few are sent (one a ball in Paper Grab, 2 or 3 in Homework) and the rest fight as in any match | built 2027-01-02 |
 | "Pad open, approach ring / wait here" floats about near the free desk. Should be like "Your hangar", locked above it, for a beginner's first matches | An old note, pushed to the screen's edge when the desk is out of view | built 2027-01-02 |
-| Winners' circle: like the duels', on the bell tower or the highest flat roof, slams, emotes still going | | his choice (beats first) |
+| Winners' circle: like the duels', on the bell tower or the highest flat roof, slams, emotes still going | | bell tower, his choice 2027-01-02; beats first |
 | Say when somebody flies the wrong way | | built 2027-01-02 |
 
 ## Paper Grab
@@ -37,24 +37,24 @@ All modes but the blimp, with bots, through the Dev menu's "Next: ..." buttons. 
 | The inked should be one team; "it said I was inked ... now I'm clean again" | They cannot hurt each other. The second round had begun, and nothing said so clearly | built 2027-01-02 |
 | Many points for folding somebody as an inked one; points for folding an inked one; surviving must pay so much that one round survived is about first place and two are surely first | 75, 25 and 100; now 100, 50 and 400, clean through both is first | built 2027-01-02, numbers for him to judge |
 | Say when one is left | Only a small note | built 2027-01-02 |
-| How do we make the clean ones hard to hunt? | | his choice |
+| How do we make the clean ones hard to hunt? | | built 2027-01-02: the inked have poppers, less health, less speed |
 
 ## Steal the Homework
 | What he said | What it was | State |
 |---|---|---|
-| The mark over the desks (yours, theirs): "very poor". A concept picture first | Three bars and a word | pictures made 2027-01-02 ("the other things were fine"); build next |
-| The free desks: off, no ring. Hangars blocked off, a giant flagpole in front, a fort; the flag climbs it, then the next one comes | | pictures made 2027-01-02 ("the other things were fine"); build next |
+| The mark over the desks (yours, theirs): "very poor". A concept picture first | Three bars and a word | built 2027-01-02, drawn from paper pieces |
+| The free desks: off, no ring. Hangars blocked off, a giant flagpole in front, a fort; the flag climbs it, then the next one comes | | built 2027-01-02 |
 | You could hide with the flag at your own desk: drop it there | | built 2027-01-02 |
 | Carrying it makes flying hard: "like it's dragging me" | Carrying caps every plane at 99: a fast plane loses a third of its speed, and boost is off | built 2027-01-02 |
 | "+1, +2, +10, +300" says nothing | | built 2027-01-02 |
-| The name should say capture the flag | | his choice |
+| The name should say capture the flag | | "Homework Turn-In", his choice 2027-01-02. The start card still shows the old name until its picture is uploaded |
 
 ## Gold Rush ("pretty fun", 15 planes is right)
 | What he said | What it was | State |
 |---|---|---|
 | Ram somebody and die: you still move on a plane. Should not | By rule a ram counted as a takedown for both | built 2027-01-02 |
 | Say what the next plane is, above Lift, on a phone too; then (2027-01-02, on the picture): "show the actual plane model ... with its weapons. Also with a name" | | built 2027-01-02 |
-| The last ram plane needs more help: real people would all go for it | | his choice |
+| The last ram plane needs more help: real people would all go for it | | built 2027-01-02: a better plane and the gold boost; its own model is next |
 
 ## Last Plane Flying
 | What he said | What it was | State |
@@ -66,7 +66,7 @@ All modes but the blimp, with bots, through the Dev menu's "Next: ..." buttons. 
 | Folded: no way out of the fold camera to the box | | built 2027-01-02 |
 | Too quick at the end of a round: celebrate the last plane | One second | built 2027-01-02 |
 | Bots fly out of the circle and are not careful with their one life | Only a pull back to the middle, near the edge | built 2027-01-02 |
-| The desk, repairs and lift when the circle closes; pick-ups? | | his choice |
+| The desk, repairs and lift when the circle closes; pick-ups? | | built 2027-01-02: desks close, plasters in the light |
 
 ## Weapons
 | What he said | What it was | State |

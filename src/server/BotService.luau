@@ -778,7 +778,7 @@ function Service:decide(p,b,now)
    b.goal=nearestFan.Position
    if p.fanInside[nearestFan.Name] then b.goal=nearestFan.Position+Vector3.new(nearestFan.Size.X/2+80,0,0) end
   end
- elseif not p.duel and not p.noBoost and p.model:GetAttribute("Health")<p.stats.health*b.style.repair_at_fraction then -- (noBoost: it carries the homework, and its own desk would make it drop it)
+ elseif not p.duel and not p.noBoost and not self.flight.desksShut and p.model:GetAttribute("Health")<p.stats.health*b.style.repair_at_fraction then -- (noBoost: it carries the homework, and its own desk would make it drop it)
   -- Land like a pilot: line up out in the room first, then fly straight down the runway through the ring.
   local ring=Landing.approach(p.home,Config.service);local rel=ring:PointToObjectSpace(position)
   local lined=rel.Z< -80 and math.abs(rel.X)<30 and math.abs(rel.Y)<40
@@ -839,6 +839,7 @@ function Service:decide(p,b,now)
    -- Rammers fly straight into a weaker plane on purpose: the plane with less health loses a ram.
    if b.film then b.move=nil elseif b.quirks.rammer and (b.target.body.Position-position).Magnitude<160 and self:wantsRam(p,b,now) then b.mode="ram"
    elseif self.day and self.day:rams(p) and (b.target.body.Position-position).Magnitude<300 then b.mode="ram" end -- (Gold Rush: a golden plane has no weapons, and its ram wins)
+   if p.goldBoost and b.mode=="ram" and forward:Dot((b.target.body.Position-position).Unit)>.9 then self.flight:dash(p,now) end
    -- Overshot: the target slipped behind us at close range. Reverse back toward it at once (flat turn, wingover or split-S).
    local delta=b.target.body.Position-position
    if not b.film and delta.Magnitude<150 and forward:Dot(delta.Unit)<-.2 then

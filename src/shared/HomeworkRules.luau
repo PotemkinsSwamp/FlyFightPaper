@@ -1,4 +1,4 @@
--- Steal the Homework (docs/plan/COME-BACK-TOMORROW-PLAN.md): one homework in the middle, each team flies it to its own desk; more
+-- Homework Turn-In (docs/plan/COME-BACK-TOMORROW-PLAN.md): one homework in the middle, each team flies it to its own desk; more
 -- hand-ins after 6 minutes wins. Pure: the server flies it, the clock comes in from outside.
 -- The homework is "MIDDLE", "CARRIED" or "DROPPED".
 local Rules = {}

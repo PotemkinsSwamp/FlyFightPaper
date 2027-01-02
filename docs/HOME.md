@@ -89,7 +89,7 @@ otherwise.
 | [Planes and hangar](systems/planes-and-hangar.md) | Plane parts, mounts, stats, saved builds, colours |
 | [Bots](systems/bots.md) | Computer pilots, skill levels, matchmaking, rookie graduation |
 | [Duels](systems/duels.md) | One against one or two against two on a small map beside the match, against a player or a bot |
-| [The day's modes](systems/day-modes.md) | Paper Grab, Ink Spill, Steal the Homework, Gold Rush, Last Plane Flying, the blimp |
+| [The day's modes](systems/day-modes.md) | Paper Grab, Ink Spill, Homework Turn-In, Gold Rush, Last Plane Flying, the blimp |
 | [Modes and scoring](systems/modes-and-scoring.md) | Free-for-all, team deathmatch, Airspace Control, points |
 | [Escapes](systems/escapes.md) | Chalk-eraser cloud, ceiling ducts |
 | [Monorail](systems/monorail.md) | The new town's toy train: route, speed, it kills on contact |

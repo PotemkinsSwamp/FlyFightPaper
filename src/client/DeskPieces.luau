@@ -2,7 +2,8 @@
 -- about the runway line while hovering (bob, sway, slight jitter), and the runway light tips blink in a chase from the ring toward the hangar.
 local RunService = game:GetService("RunService")
 
-local InView = require(game:GetService("ReplicatedStorage"):WaitForChild("FlyFightPaper").Shared.InView)
+local Root = game:GetService("ReplicatedStorage"):WaitForChild("FlyFightPaper")
+local InView = require(Root.Shared.InView)
 
 local DayState = require(script.Parent.DayState)
 
@@ -47,12 +48,14 @@ function DeskPieces.start(watch)
 		refresh += dt
 		if refresh < 0.05 then return end
 		refresh = 0
-		-- Steal the Homework: the free desks are the teams' forts, nobody lands there, so their rings are away.
-		local forts = DayState.mode() == "HOMEWORK"
-		if forts ~= hidden then
-			hidden = forts
+		-- Homework Turn-In: the free desks are the teams' forts, nobody lands there, so their rings are away.
+		-- Last Plane Flying: every desk closes as the light moves in (DayModes), and every ring is away.
+		local away = Root:GetAttribute("DesksShut") and "all" or DayState.mode() == "HOMEWORK" and "free" or false
+		if away ~= hidden then
+			hidden = away
 			for part, placed in pairs(rings) do
-				if math.abs(placed.Position.X) > 1000 and math.abs(placed.Position.Z) < 300 then part.LocalTransparencyModifier = forts and 1 or 0 end
+				local free = math.abs(placed.Position.X) > 1000 and math.abs(placed.Position.Z) < 300
+				part.LocalTransparencyModifier = (away == "all" or away == "free" and free) and 1 or 0
 			end
 		end
 		for tip, delay in pairs(tips) do

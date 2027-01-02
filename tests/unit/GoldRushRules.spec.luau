@@ -7,7 +7,7 @@ local BELL = Rules.NUMBERS.bell_seconds
 -- speed, health from the plan's table
 local TABLE = {
 	{ 102, 120 }, { 132, 84 }, { 46, 250 }, { 120, 52 }, { 150, 77 }, { 53, 214 }, { 129, 45 }, { 102, 112 },
-	{ 70, 176 }, { 108, 130 }, { 75, 163 }, { 143, 47 }, { 53, 190 }, { 119, 136 }, { 87, 219 },
+	{ 70, 176 }, { 108, 130 }, { 75, 163 }, { 143, 47 }, { 53, 190 }, { 119, 136 }, { 81, 196 },
 }
 function Spec.run()
 	local output, test = Suite.new()

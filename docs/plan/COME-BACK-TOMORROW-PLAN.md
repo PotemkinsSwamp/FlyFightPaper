@@ -35,7 +35,7 @@ Alan likes modes that come and go by the day; his yes and no: [ruling](../decisi
 |---|---|---|---|---|
 | Monday | **Paper Grab** (yes) | A plane that goes down leaves its crumpled ball in the air; the takedown only counts for whoever grabs it. Teammates can grab it back | Kill Confirmed (Call of Duty) | the ball stays; bots fly to it |
 | Tuesday | **Ink Spill** (yes) | Three planes drip with ink. Whoever they take down turns inky too. Most points after two rounds wins | Infected (Call of Duty, Halo) | ink on planes; changing sides |
-| Wednesday | **Steal the Homework** (yes) | One A+ paper in the middle of the room. Grab it and fly it to your team's free desk, red on one side, blue on the other | Neutral flag (Halo) | the paper, the coloured desks, its own points; bots that carry and guard |
+| Wednesday | **Homework Turn-In** (yes) | One A+ paper in the middle of the room. Grab it and fly it to your team's free desk, red on one side, blue on the other | Neutral flag (Halo) | the paper, the coloured desks, its own points; bots that carry and guard |
 | Thursday | **Gun Game with planes** (yes) | Every takedown folds you into the next plane with other weapons; the last one has none and must ram | Gun Game, Arms Race | the row of planes, the change in flight |
 | Friday | **Last Plane Flying** (yes) | One life a round, short rounds | Elimination, RIVALS | rounds; watching after you go down |
 | Saturday | **Cardboard blimp** (yes, being worked out) | A giant armored blimp over the town; everybody for themselves, most damage wins | boss events | the blimp, its guns, bots that attack it: the biggest piece |
@@ -65,7 +65,7 @@ Alan likes modes that come and go by the day; his yes and no: [ruling](../decisi
   - **The last minute:** when three or fewer are clean, everybody sees them outlined, and the last one gets a big "LAST CLEAN PLANE".
   - **How it looks:** dark blue ink splashes over the plane and drips off behind it; your skin still shows. Splashes and drips, so nobody has to go by colour alone.
   - **What is new:** the ink, changing sides in the middle of a round, and bots that hunt clean planes and run from inky ones.
-- **Steal the Homework** ([Alan's version](../decisions/2026-12-30-daily-modes-and-the-0-5-beta-update.md)). The free desks stand 1,160 studs from the middle, one on each side, so both teams fly equally far.
+- **Homework Turn-In** ([Alan's version](../decisions/2026-12-30-daily-modes-and-the-0-5-beta-update.md)). The free desks stand 1,160 studs from the middle, one on each side, so both teams fly equally far.
   - **Health: Alan's speed rule solves it.** *Claude's numbers for it:* with the banner nobody flies as if faster than a standard plane (116), and the banner takes 15% off that. No Boost.
 
     | Body | Own speed | With the banner | The way home | Health | Damage a second it takes to stop it |
@@ -107,7 +107,7 @@ Alan likes modes that come and go by the day; his yes and no: [ruling](../decisi
     - *Two mixes of 12 (Claude's):* today's players (4 rookies, 5 regulars, 3 veterans) and good players (2 regulars, 6 veterans, 4 aces). Light, standard and heavy planes spread evenly. About 20 matches each.
     - *What is counted, and what would be good (Claude's guesses):* hand-ins a match, 4 to 8; about 1 grab in 3 gets home; no body brings it home more than a third more often than another; a bot that only hunts takedowns doesn't finish in the top 3.
     - The bots need new rules for the mode, written like the ones they have: grab, carry, guard, hunt the carrier. Then a match with real people in FFP Test.
-- **Catching something in the air, for Steal the Homework and Paper Grab (read in the code, 2026-12-30):** the game already does it with the speed bolts (`FlightService`, `speed_pickups`). The server decides, ten times a second, and looks at the whole path flown since its last look, so a fast plane can't skip one.
+- **Catching something in the air, for Homework Turn-In and Paper Grab (read in the code, 2026-12-30):** the game already does it with the speed bolts (`FlightService`, `speed_pickups`). The server decides, ten times a second, and looks at the whole path flown since its last look, so a fast plane can't skip one.
   - **Lag:** the middle player's connection takes 74 ms, the worst tenth 181 ms or more. At 116 studs a second that is 9 and 21 studs. The bolts' catch zones are mostly 60 studs and more across, a plane is 8 long, so a near miss on the screen still counts. The same size here.
   - **Two at once:** the first the server sees gets it.
   - **The wait doesn't show:** the banner takes half a second to string out, and that starts when the server says yes.
@@ -267,7 +267,7 @@ Alan likes modes that come and go by the day; his yes and no: [ruling](../decisi
 | until Wed 6 | the three fixes; Alan plays duels and Paper Grab in FFP Test, on his phone too | |
 | **Thu 7** | duels, the clothesline vote, Paper Grab, [the free try](#codes-the-extra-line-and-the-free-try-of-a-2x-pass-alan) (codes come earlier) | **0.5 starts: duels and Paper Grab,** the extra line under the name |
 | Fri 8 | Ink Spill | Ink Spill |
-| Sat 9 | Homework, with its bot test | Steal the Homework |
+| Sat 9 | Homework, with its bot test | Homework Turn-In |
 | Sun 10 | Gold Rush | Gold Rush |
 | Mon 11 | Last Plane Flying | Last Plane Flying |
 | Tue 12 | the blimp | the blimp |

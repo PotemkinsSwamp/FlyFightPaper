@@ -16,6 +16,7 @@ Lines.sets = {
 	updraft = { "The fan is pushing you up. Lift rising.", "Riding the fan's breeze. Lift filling up.", "Warm air from the fan is lifting you." },
 	tailwind = { "Wind at your back. Faster, and Lift rising.", "The fan's breeze is with you. Lift rising.", "Riding the breeze. Free speed and Lift." },
 	headwind = { "Into the breeze. Slower, but Lift is rising.", "Headwind. You're slower, but Lift is rising.", "The breeze is in your face. Lift is rising." },
+	patched = { "Plaster on! Some health is back.", "Patched up!", "A plaster mended your paper." },
 	speedPickup = { "Speed boost! Your plane is flying faster.", "You grabbed a speed boost.", "Extra speed for a little while." },
 	turnBack = { "Turn back! That's outside the classroom.", "No hall pass for out there. Turn around!", "Back to class! You're leaving the room." },
 	wobble = { "Your plane got put back on its flight path.", "Your plane wobbled and got straightened out." },

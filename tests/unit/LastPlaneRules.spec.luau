@@ -149,6 +149,24 @@ function Spec.run()
 			now = round(r, now, { "b" })
 		end
 	end)
+	test("last plane: once the desks shut, plasters hang in the light; the hurt take one, it comes back elsewhere, and none in overtime", function()
+		local r = new({ "a", "b" })
+		local open = function(x, z) return Vector3.new(x, 140, z) end
+		local none = { a = { position = Vector3.new(0, 900, 0), flying = true } }
+		assert(next(r:mend(5, none, {}, open)) == nil and #r.patches == 0 and not r:shut(5) and r:shut(N.desks_shut_at))
+		for t = N.desks_shut_at, N.overtime_at - 1 do
+			r:mend(t, none, {}, open)
+			assert(#r.patches == N.patches)
+			for _, patch in r.patches do assert(r:lit(patch.at, t)) end
+		end
+		local t = N.overtime_at - 1
+		local at = r.patches[1].at
+		local there = { a = { position = at, flying = true } }
+		assert(not r:mend(t, there, { a = false }, open).a) -- (whole: it stays for somebody else)
+		assert(r:mend(t, there, { a = true }, open).a and r.patches[1].back == t + N.patch_every and #r:snapshot(t).patches == N.patches - 1)
+		assert(r:patch(at) ~= at)
+		r:mend(N.overtime_at, none, {}, open);assert(#r.patches == 0)
+	end)
 	return output
 end
 return Spec

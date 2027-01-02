@@ -2,7 +2,7 @@
 -- arrow under it, over the hangar on your own desk, on your screen only. Seen through walls from anywhere in the room while you fly a match;
 -- gone up close, over menus and in lessons (they have their own signs), and faint while you aim near it, so it never hides an enemy.
 -- FREE HANGAR (Alan 2027-01-01: like this one, "locked to its position above", until beginners are used to it): the same over the nearest hangar
--- of the two free desks that nobody is in, in a player's first FIRST matches. Not in Steal the Homework, where those desks are the forts.
+-- of the two free desks that nobody is in, in a player's first FIRST matches. Not in Homework Turn-In, where those desks are the forts.
 local Players = game:GetService("Players")
 local GuiService = game:GetService("GuiService")
 local RunService = game:GetService("RunService")

@@ -1,14 +1,15 @@
 -- The cardboard blimp (docs/plan/COME-BACK-TOMORROW-PLAN.md, "The cardboard blimp"): everybody for themselves, the most points from
 -- damage to the blimp wins. Its phases, parts, points, guns and course. Pure: the server flies it, the clock and the Random come from outside.
 -- Everything on it can be shot from the first second, and comes off only when its own damage is done (Alan 2027-01-02). It comes down when the
--- balloon is beaten (through the holes the plates leave), when both propellers are (it sinks, then bursts), or as the time is up.
--- Phases: FIGHT -> BURST -> OVER.
+-- balloon is beaten (through the holes the plates leave), or when both propellers are (it sinks, then bursts). Neither by the end: the blimp has won, and
+-- nobody else has (Alan 2027-01-02). Phases: FIGHT -> BURST or WON -> OVER.
 local Rules = {}
 Rules.__index = Rules
 
 Rules.NUMBERS = table.freeze({
 	inside = 40, -- seconds it takes to come in and join its way
-	endAt = 340, -- it bursts by itself at the latest
+	endAt = 340, -- still up by then: it has won
+	won = 14, -- seconds from then to the end of the match
 	fallSeconds = 25, -- from the last propeller to the burst: the way down
 	finale = 20, -- seconds from the burst to the end of the match
 	plates = 8, guns = 6, -- guns 1 to 3 on the left, 4 to 6 on the right
@@ -33,7 +34,7 @@ local N = Rules.NUMBERS
 -- options: { now, random, ids, skill = the damage a second this room is expected to do }
 function Rules.new(options)
 	local skill = math.max(options.skill or 0, 1)
-	local self = setmetatable({ startedAt = options.now, random = options.random, skill = skill, phase = "FIGHT", burstAt = N.endAt,
+	local self = setmetatable({ startedAt = options.now, random = options.random, skill = skill, phase = "FIGHT",
 		health = {}, max = {}, by = {}, at = {}, offed = {}, why = {}, players = {}, score = {}, dealt = {}, reached = {}, seq = 0,
 		holed = false, readyAt = {}, events = {} }, Rules)
 	for i = 1, N.plates do self:_part("plate" .. i, skill * N.plateSeconds) end
@@ -67,15 +68,19 @@ function Rules:_off(part)
 	self:_event({ kind = "off", part = part, id = best })
 end
 
-function Rules:_burst(at) self.burstAt = math.min(self.burstAt, at - self.startedAt) end -- (seconds from the start)
+function Rules:_burst(at) self.burstAt = math.min(self.burstAt or math.huge, at - self.startedAt) end -- (seconds from the start)
 function Rules:_advance(now)
 	local seconds = now - self.startedAt
-	if self.phase == "FIGHT" and seconds >= self.burstAt then
+	if self.phase == "FIGHT" and not self.burstAt and seconds >= N.endAt then
+		self.phase = "WON"
+		self:_event({ kind = "phase", phase = "WON" })
+	end
+	if self.phase == "FIGHT" and self.burstAt and seconds >= self.burstAt then
 		self.phase = "BURST"
 		self:_event({ kind = "phase", phase = "BURST" })
-		self:_off("balloon") -- (bursting by itself still pays whoever did the most to it)
+		self:_off("balloon") -- (brought down by its propellers: whoever did the most to it is still paid)
 	end
-	if self.phase == "BURST" and seconds >= self.burstAt + N.finale then
+	if self.phase == "BURST" and seconds >= self.burstAt + N.finale or self.phase == "WON" and seconds >= N.endAt + N.won then
 		self.phase = "OVER"
 		self:_event({ kind = "phase", phase = "OVER" })
 	end
@@ -163,7 +168,7 @@ end
 
 function Rules:result()
 	if self.phase ~= "OVER" then return nil end
-	return { reason = "burst", winner = self:top(1)[1] }
+	return { reason = self.burstAt and "burst" or "blimp", winner = self.burstAt and self:top(1)[1] or nil }
 end
 
 -- Paper for one player. "The middle player" is the middle one of those who damaged the blimp at all (bots too).
@@ -221,12 +226,12 @@ end
 
 function Rules:place(now) return Rules.course(now - self.startedAt, self:_lost()) end
 
--- health: each part's share left, 0 to 1. burstAt: seconds from the start.
+-- health: each part's share left, 0 to 1. burstAt: seconds from the start, once it is coming down.
 function Rules:snapshot(now)
 	local health, top = {}, {}
 	for part, left in self.health do health[part] = left / self.max[part] end
 	for i, id in self:top(3) do top[i] = { id = id, points = math.floor(self.score[id]) } end
-	return { phase = self.phase, startedAt = self.startedAt, left = math.max(self.startedAt + self.burstAt - now, 0), burstAt = self.burstAt, lost = self:_lost(), health = health, top = top }
+	return { phase = self.phase, startedAt = self.startedAt, left = math.max(self.startedAt + (self.burstAt or N.endAt) - now, 0), burstAt = self.burstAt, lost = self:_lost(), health = health, top = top }
 end
 
 return Rules

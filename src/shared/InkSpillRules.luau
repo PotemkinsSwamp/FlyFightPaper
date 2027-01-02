@@ -17,9 +17,18 @@ Rules.NUMBERS = table.freeze({
 	stop_points = 50, -- a clean plane takes down an inky one
 	desk_seconds = 6, -- in the hangar at most, once repaired: nobody sits the ink out there
 	few = 3, -- this many clean or fewer get outlined
+	ink_speed = .92, ink_health = .85, -- an inky plane against itself clean (Alan 2027-01-02: "slightly a tiny bit slower", "less health, just a little bit")
 	join_clean_seconds = 20, -- ponytail: a joiner this early in a round is still clean, later inky
 })
 local N = Rules.NUMBERS
+-- An inky plane shoots a Point Popper and nothing else: it reaches a clean plane only from close by (Alan 2027-01-02). One each, on the first
+-- mount (the one that takes it on every body).
+function Rules.inkLoadout(own)
+	local made = table.clone(own)
+	made.weapon_mounts = {}
+	for i in own.weapon_mounts do made.weapon_mounts[i] = i == 1 and "popper" end
+	return made
+end
 
 function Rules.new(options)
 	local self = setmetatable({ random = options.random, ids = {}, inky = {}, score = {}, inked = {}, at = {}, since = {}, turned = {},

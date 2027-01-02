@@ -20,7 +20,7 @@ local MODES = {
 	FFA = { "Free-for-all", "modeFfa", Color3.fromRGB(44, 140, 255) }, TDM = { "Team dogfight", "modeTeam", Color3.fromRGB(240, 80, 70) },
 	CONTROL = { "Airspace Control", "modeAirspace", Color3.fromRGB(70, 190, 90) }, CHOOSE = { "Choose for\nyourself", "modeFan", Color3.fromRGB(165, 90, 220) },
 	GRAB = { Schedule.NAMES.GRAB, "ballRed", Color3.fromRGB(255, 190, 40) }, INK = { Schedule.NAMES.INK, "inkPlane", Color3.fromRGB(255, 190, 40) },
-	HOMEWORK = { "Steal the\nHomework", "aPlus", Color3.fromRGB(255, 190, 40) }, GOLD = { Schedule.NAMES.GOLD, "crown", Color3.fromRGB(255, 190, 40) },
+	HOMEWORK = { "Homework\nTurn-In", "aPlus", Color3.fromRGB(255, 190, 40) }, GOLD = { Schedule.NAMES.GOLD, "crown", Color3.fromRGB(255, 190, 40) },
 	LAST = { Schedule.NAMES.LAST, "bulb", Color3.fromRGB(255, 190, 40) }, BLIMP = { Schedule.NAMES.BLIMP, "blimp", Color3.fromRGB(255, 190, 40) },
 }
 ChooseMode.MODES = MODES

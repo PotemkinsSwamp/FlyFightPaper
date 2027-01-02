@@ -825,7 +825,7 @@ function Match:dayPoints(points, why)
     end
 end
 function Match:dayTeams(red, blue)
-    if self.phase == "ACTIVE" then self.round.teams["team:1"], self.round.teams["team:2"] = red, blue end
+    if self.phase == "ACTIVE" and not self.round.ended then self.round.teams["team:1"], self.round.teams["team:2"] = red, blue end
 end
 -- Its result: { reason, winner = key or nil, team = "team:1" | "team:2" | nil }, and everybody's place, best first.
 -- paper (where it pays at the "end"): { [key] = whole Paper }, earned now as the points that are worth it, so 2x, friends and XP work as ever.
