@@ -27,6 +27,12 @@ two ends are `bots.beyond`). Everything slides between, moves and habits too (`D
 | a good one | 2.5: 72% of 300, 3: 50% of 400, 3.5: 38% of 300 |
 | the best | 4: 45% of 600, 4.5: 41% of 400, 5: 37% of 600 (a duel, starting at 4: 43% of 150) |
 
+**They crash like people, less often (Alan 2027-01-01: "yes, build the crashing next"; built, not published).** In 600 real matches new players hit a wall 0.74 times a minute of flying, rookie bots 0.02: the plainest sign
+that a bot was one. Now a bot sees some walls late (`late_at_walls`, one of its skills: rookies 30% of the walls that come up in a fight, regulars 16%, veterans 7%, aces 3%; `BotService:overlooks`), pulls up in the last 0.3
+seconds, and makes it or not. Calmly flying less (times 0.4), in a duel less (times 0.3: a crash hands you the round), in beginner rooms never (walls only bounce people there). Flown in the real town on the hidden PC copy, 12 bots
+of one level, about 70 minutes of flying each: 0.31 crashes a minute at level 1, 0.11 at 2, 0.03 at 3, 0.05 at 4; with the late walls off 0.02, as live. All over the town's buildings, not one spot. In a duel a rookie bot
+loses about 7 of 100 rounds to a wall. Hit by you in the 15 seconds before, a crashed bot is your takedown, as always; any other crash moves nobody's rating.
+
 **How hard they are ([decision](../decisions/2027-01-01-bots-on-a-curve.md)).** Fights won by a player against a bot of their own level, of the fights that ended:
 
 | The player | live before (real people, 600 matches) | first try that evening | now | duels won now |

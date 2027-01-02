@@ -382,6 +382,7 @@ return JSONTypes.map({
         ["beyond"] = JSONTypes.map({
             ["highest"] = JSONTypes.map({
                 ["lag_pursuit"] = 0,
+                ["late_at_walls"] = 0.01,
                 ["reverse_moves"] = JSONTypes.map({
                     ["break_turn"] = 1,
                 }),
@@ -398,6 +399,7 @@ return JSONTypes.map({
                     [1] = 4,
                     [2] = 7,
                 }),
+                ["late_at_walls"] = 0.36,
                 ["pull"] = 0.45,
                 ["turn_factor"] = 0.58,
             }),
@@ -407,6 +409,13 @@ return JSONTypes.map({
         ["early_graduation_enabled"] = false,
         ["fight_comment"] = "Bots fight back (Alan 2026-12-12: 'if you attack them, they just run away ... there's no difference between the ace and the rookie'): fight_back = how often a bot that is shot at turns on its attacker and makes it its target for one hunt, rolled once per attacker like town_dive_chance; the shots tell it where from, as the red marker tells a player. run_below_health = a bot makes a street run (town_dive_chance) only with less than this share of its health left; above it, it fights or dodges. The four skills are set so that a person of the same level wins about 65, 60, 50 and 40 of 100 fights (Alan 2027-01-01, docs/systems/bots.md): measure again after changing any of them.",
         ["hard_placement_cap"] = false,
+        ["late_calm_share"] = 0.4,
+        ["late_comment"] = "Crashing (Alan 2027-01-01; BotService:overlooks): late_at_walls in each profile = the share of walls a bot sees late, late_seconds before it hits them, when fighting; times late_calm_share when not, times late_duel_share in a duel.",
+        ["late_duel_share"] = 0.3,
+        ["late_seconds"] = JSONTypes.array({
+            [1] = 0,
+            [2] = 0.3,
+        }),
         ["objective_comment"] = "Airspace Control (Alan 2026-10-14): every bot splits its time between holding the zone and hunting. Each stint (objective_stint_seconds) it rolls objective_drive (by skill, plus the personality objective_bonus) to decide which. On the zone it circles at objective_orbit x radius and only chases enemies within objective_leash x radius of it; veterans (objective_preposition) head for the next zone during the warning.",
         ["objective_stint_seconds"] = JSONTypes.array({
             [1] = 8,
@@ -485,6 +494,7 @@ return JSONTypes.map({
                 }),
                 ["hole_follow_chance"] = 0.9,
                 ["lag_pursuit"] = 1,
+                ["late_at_walls"] = 0.03,
                 ["lead_accuracy"] = 0.98,
                 ["misjudge"] = 0.1,
                 ["objective_drive"] = 0.85,
@@ -552,6 +562,7 @@ return JSONTypes.map({
                 }),
                 ["hole_follow_chance"] = 0.7,
                 ["lag_pursuit"] = 1,
+                ["late_at_walls"] = 0.07,
                 ["lead_accuracy"] = 0.95,
                 ["misjudge"] = 0.2,
                 ["objective_drive"] = 0.85,
@@ -618,6 +629,7 @@ return JSONTypes.map({
                 }),
                 ["hole_follow_chance"] = 0.45,
                 ["lag_pursuit"] = 1,
+                ["late_at_walls"] = 0.16,
                 ["lead_accuracy"] = 0.92,
                 ["misjudge"] = 0.35,
                 ["objective_drive"] = 0.6,
@@ -683,6 +695,7 @@ return JSONTypes.map({
                 }),
                 ["hole_follow_chance"] = 0.2,
                 ["lag_pursuit"] = 0,
+                ["late_at_walls"] = 0.3,
                 ["lead_accuracy"] = 0.7,
                 ["misjudge"] = 0.5,
                 ["objective_drive"] = 0.3,

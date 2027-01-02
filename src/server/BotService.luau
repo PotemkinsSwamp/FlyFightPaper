@@ -209,6 +209,19 @@ function Service:does(b,habit,now)
  if not roll or now>=roll.untilAt then roll={yes=b.random:NextNumber()<b.profile[habit],untilAt=now+b.random:NextNumber(4,9)};b.habits[habit]=roll end
  return roll.yes
 end
+-- A wall comes up: now and then a bot sees it late, like people do, and pulls up in the last moment or not at all (Alan 2027-01-01: real new
+-- players crash all the time, bots never did). Asked once a wall; more often with a fight on its mind. Not where walls only bounce people
+-- (beginner rooms), and seldom in a duel, where a crash hands somebody the round.
+function Service:overlooks(p,b,near,speed,now)
+ if p.pal or p.drill or b.film or b.duct or FlightRules.forgivingRoom() then return false end
+ if now>=(b.wallUntil or 0) then
+  local busy=b.mode=="chase" or b.mode=="evade" or b.mode=="extend" or b.mode=="ram"
+  local chance=b.profile.late_at_walls*(busy and 1 or Config.bots.late_calm_share)*(p.duel and Config.bots.late_duel_share or 1)
+  b.wallLate=b.random:NextNumber()<chance and b.random:NextNumber(Config.bots.late_seconds[1],Config.bots.late_seconds[2]) or nil
+ end
+ b.wallUntil=now+1
+ return b.wallLate~=nil and near>speed*b.wallLate
+end
 function Service:pickMove(b,weights,position)
  local names={};for name in pairs(weights) do table.insert(names,name) end;table.sort(names)
  local top=self.flight.boundsSize.Y
@@ -1045,7 +1058,8 @@ function Service:steer(p,b,dt,now)
    return distance
   end
   if b.onLine then reach=70 end -- (the runner flew through here: only what is right at the nose)
-  local hit=clearance(direction)<reach-.1 or clearance(forward)<reach-.1
+  local near=math.min(clearance(direction),clearance(forward))
+  local hit=near<reach-.1 and not self:overlooks(p,b,near,speed,now)
   b.avoid=nil
   if hit then
    -- Choose open air beside the obstacle. Turning into its normal can demand an impossible U-turn.

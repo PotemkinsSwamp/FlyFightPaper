@@ -13,6 +13,7 @@
 - **The finishing place no longer counts against bots** (it did since 2026-12-08): walls cost places, and a wall is not a fight lost. Against people it still does.
 - **For everyone:** the match records now carry each bot's level, and `python tools/read_matches.py` shows what people really win at each level. Nothing is changed by itself yet: from 300 fights and 30 people a level, Alan
   decides on moving a level's numbers.
+- **Crashing is a skill too** (Alan, the same evening: "yes, build the crashing next"): weak bots see a wall late now and then, aces almost never. Less often than real new players, so there is still somebody to shoot down.
 
 Builds on [bots at the players' skill](2026-12-08-bots-at-players-skill.md) and [the curve](2027-01-01-bots-on-a-curve.md). The page: [bots](../systems/bots.md).
 

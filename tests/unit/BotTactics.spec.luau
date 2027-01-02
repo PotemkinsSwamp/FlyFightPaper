@@ -51,7 +51,27 @@ function Spec.run()
 		end
 		assert(Config.bots.profiles.ace.fight_back>=.9 and Config.bots.profiles.rookie.fight_back<=.25) -- (Alan 2027-01-01: who is new should mostly win, who is good wants a fight)
 		local p=Config.bots.profiles
-		for i=2,#ORDER do local a,b=p[ORDER[i-1]],p[ORDER[i]];assert(b.hesitate_seconds[2]<a.hesitate_seconds[2] and b.overshoot>a.overshoot and b.misjudge<a.misjudge,ORDER[i]) end
+		for i=2,#ORDER do local a,b=p[ORDER[i-1]],p[ORDER[i]];assert(b.hesitate_seconds[2]<a.hesitate_seconds[2] and b.overshoot>a.overshoot and b.misjudge<a.misjudge and b.late_at_walls<a.late_at_walls,ORDER[i]) end
+	end)
+	test("a wall: now and then a bot sees it late, one answer a wall; seldom in a duel, never where walls only bounce (Alan 2027-01-01)",function()
+		local Root=game.ReplicatedStorage.FlyFightPaper
+		local Service=require(game.ServerScriptService.FlyFightPaper.BotService)
+		local was=Root:GetAttribute("RoomClass");Root:SetAttribute("RoomClass","regular")
+		local function share(p,mode)
+			local b,late={random=Random.new(4),mode=mode,profile=Config.bots.profiles.rookie},0
+			for wall=1,2000 do
+				local first=Service.overlooks(nil,p,b,100,100,wall*10)
+				assert(Service.overlooks(nil,p,b,100,100,wall*10+.5)==first) -- (the same wall, the same answer)
+				assert(not Service.overlooks(nil,p,b,0,100,wall*10+.9)) -- at the nose it is seen after all
+				if first then late+=1 end
+			end
+			return late/2000
+		end
+		local want=Config.bots.profiles.rookie.late_at_walls
+		assert(math.abs(share({},"chase")-want)<.04 and math.abs(share({},"patrol")-want*Config.bots.late_calm_share)<.04)
+		assert(math.abs(share({duel={}},"chase")-want*Config.bots.late_duel_share)<.03)
+		Root:SetAttribute("RoomClass","rookie");assert(share({},"chase")==0)
+		Root:SetAttribute("RoomClass",was)
 	end)
 	test("before a ram a bot goes by how big a plane is and how it looks, not by its number, and can be wrong",function()
 		assert(Tactics.guess("heavy",1,0)>Tactics.guess("standard",1,0) and Tactics.guess("standard",1,0)>Tactics.guess("slim",1,0))
