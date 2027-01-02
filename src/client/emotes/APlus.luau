@@ -90,28 +90,22 @@ end
 -- but kind of like a winking smiley face, so it's like smug"). All pen strokes, no picture and no letters (a letter is
 -- drawn at 100 points at most, a third of the size needed, and a UIScale does not grow it on a part: Edit preview,
 -- 2026-11-24): `pen` draws one stroke through points given in the sheet's own pixels (680 by 900).
-local function back(part)
+-- On a duel's roof (kit.roof) it is on both sides: that is the sheet they hold up and throw (Alan 2027-01-01).
+local function back(kit, part, side)
 	local gui = Instance.new("SurfaceGui")
-	gui.Face, gui.SizingMode, gui.CanvasSize, gui.Enabled, gui.LightInfluence = Enum.NormalId.Back, Enum.SurfaceGuiSizingMode.FixedSize, Vector2.new(680, 900), false, 1
+	gui.Face, gui.SizingMode, gui.CanvasSize, gui.Enabled, gui.LightInfluence = side or Enum.NormalId.Back, Enum.SurfaceGuiSizingMode.FixedSize, Vector2.new(680, 900), false, 1
 	local sheet = Instance.new("Frame")
-	sheet.Size, sheet.BackgroundColor3, sheet.BorderSizePixel, sheet.Parent = UDim2.fromScale(1, 1), PAPER, 0, gui
+	sheet.Size, sheet.BackgroundColor3, sheet.BorderSizePixel, sheet.Parent = UDim2.fromScale(1, 1), kit.roof and Color3.fromRGB(252, 250, 244) or PAPER, 0, gui
+	if kit.roof then -- (far off, before a cream wall: whiter, a blue edge and a thicker pen)
+		local edge = Instance.new("UIStroke")
+		edge.Color, edge.Thickness, edge.BorderStrokePosition, edge.Parent = Color3.fromRGB(44, 110, 225), 26, Enum.BorderStrokePosition.Inner, sheet
+	end
 	local ring = Instance.new("ImageLabel")
 	ring.Image, ring.BackgroundTransparency, ring.ScaleType, ring.Rotation = RING, 1, Enum.ScaleType.Stretch, -6
 	ring.AnchorPoint, ring.Position, ring.Size = Vector2.new(0.5, 0.5), UDim2.fromOffset(340, 270), UDim2.fromOffset(600, 400)
 	ring.Parent = sheet
 	local V = Vector2.new
-	local function pen(points, closed, thick)
-		local path = Instance.new("Path2D")
-		path.Color3, path.Thickness, path.Closed, path.Parent = RED_PEN, thick or 14, closed or false, sheet
-		local list = {}
-		for i, p in points do
-			-- rounded: each point's tangents run along the line between its neighbours
-			local a, b = points[i - 1] or (closed and points[#points]) or p, points[i + 1] or (closed and points[1]) or p
-			local along = (b - a) / 6
-			list[i] = Path2DControlPoint.new(UDim2.fromOffset(p.X, p.Y), UDim2.fromOffset(-along.X, -along.Y), UDim2.fromOffset(along.X, along.Y))
-		end
-		path:SetControlPoints(list)
-	end
+	local function pen(points, closed, thick) kit.pen(sheet, RED_PEN, points, closed, (thick or 14) * (kit.roof and 1.7 or 1)) end
 	pen({ V(196, 372), V(238, 250), V(282, 158), V(300, 168), V(330, 262), V(352, 360) }, false, 18) -- A: up one leg and down the other
 	pen({ V(226, 296), V(280, 286), V(338, 282) }, false, 18) -- its bar
 	pen({ V(388, 272), V(440, 264), V(492, 262) }, false, 18) -- +
@@ -150,7 +144,7 @@ function APlus.start(kit, who)
 	card.Name, card.Anchored, card.CanCollide, card.CanQuery, card.CanTouch, card.CastShadow = "APlusCard", true, false, false, false, false
 	card.Size, card.Color, card.Material = Vector3.new(st.height * 680 / 900, st.height, st.height * 0.01), PAPER, Enum.Material.SmoothPlastic
 	card.Parent = who.cast
-	st.card, st.face, st.back = card, front(card, who.teamId), back(card)
+	st.card, st.face, st.back = card, kit.roof and back(kit, card, Enum.NormalId.Front) or front(card, who.teamId), back(kit, card)
 	-- Both hands on the card on this body: the arms are bent again after the clip has posed them (the scene's own
 	-- bendArm, as Nap's hand and Good Game's clap).
 	local model = who.model
@@ -198,7 +192,11 @@ end
 -- the camera itself still holds the flying camera's wider lens here (the second recording, 2026-11-22: the copy
 -- landed 1.5 times too big, 70 degrees against the scene's 50).
 local function onLens(st, fov)
-	local middle, tall, turn, screen = rectangle(st.who.teamId)
+	local middle, tall, turn, screen
+	if st.kit.roof then -- (the middle of the picture, a little askew)
+		screen = workspace.CurrentCamera.ViewportSize
+		middle, tall, turn = screen / 2, screen.Y * 0.92, -5
+	else middle, tall, turn, screen = rectangle(st.who.teamId) end
 	local tanHalf = math.tan(math.rad(fov / 2))
 	local function along(pixel) -- the direction through a pixel, at a depth of 1
 		return Vector3.new((pixel.X / screen.X * 2 - 1) * tanHalf * screen.X / screen.Y, -(pixel.Y / screen.Y * 2 - 1) * tanHalf, -1)
@@ -328,7 +326,7 @@ function APlus.step(st, since, shot, _steady, _winners, fov)
 		if flown < 0.3 then st.kit.Audio.play("aPlusSlap") end
 	end
 	-- the real card is up: it takes over (the copy stays one frame under it, so nothing blinks)
-	local page = realPage(st.who.teamId)
+	local page = not st.kit.roof and realPage(st.who.teamId)
 	if page and shown(page) then
 		if st.seenReal then
 			st.swapped = true

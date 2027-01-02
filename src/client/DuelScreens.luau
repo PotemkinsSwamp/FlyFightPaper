@@ -12,7 +12,10 @@ local Quick = require(script.Parent.QuickLaunch)
 local Sheets = require(game.ReplicatedFirst:WaitForChild("FlyFightPaper"):WaitForChild("UISheets"))
 local dress = require(script.Parent.TornPaper).dress
 local Roof = require(script.Parent.DuelRoof)
+local Audio = require(script.Parent.Audio)
+local RunService = game:GetService("RunService")
 local Rules = require(Root.Shared.DuelRules)
+local Emotes = require(Root.Shared.EmoteRules)
 local DuelScreens = { view = nil, changed = Instance.new("BindableEvent") }
 local me = tostring(Players.LocalPlayer.UserId)
 local V = Vector2.new
@@ -176,21 +179,68 @@ local function clear()
 	if stage then stage:Destroy() end
 	stage, pieces, clock = nil, {}, nil
 end
-local function scaled(frame, pc)
+local function scaled(frame, pc, phone, tablet)
 	local scale = Instance.new("UIScale")
 	scale.Parent = frame
-	local function fit() scale.Scale = ScreenFit.scale(0.34) * (ScreenFit.kind() == "pc" and pc or 1) end
+	local function fit() scale.Scale = ScreenFit.scale(0.34) * (({ pc = pc, phone = phone, tablet = tablet })[ScreenFit.kind()] or 1) end
 	ScreenFit.watch(fit)
 	fit()
 	return scale
+end
+
+-- Between rounds, bottom right: what you do on the roof if you win (Alan 2027-01-01: "a quick way while you're in the duels to switch your
+-- emotes"). < and > go through the emotes you have; what stands there is worn, as on the Emotes page. Two a side: also the one for who did less.
+local SAVE_AFTER = 0.5 -- seconds without a tap
+local picked = {} -- what you tapped here, until the save has it
+local function emotes(size)
+	local player = Players.LocalPlayer
+	local kinds = { { "leader", "EmoteLeader", size > 1 and "Emote, in front" or "Emote if you win" }, size > 1 and { "runner_up", "EmoteRunnerUp", "Emote, behind" } or nil }
+	local box = holder(stage, "Emotes", V(1, 1), UDim2.new(1, -24, 1, -20), 560, 214 * #kinds)
+	scaled(box, 0.72, 1, 0.85)
+	pieces.emotes = box
+	for i, kind in kinds do
+		local own = {}
+		for _, emote in Emotes.list(kind[1]) do
+			if Emotes.owns({ owned = Emotes.ownedSet(player:GetAttribute("EmotesOwned")) }, emote.id) then table.insert(own, emote) end
+		end
+		local row = holder(box, kind[1], V(0, 0), UDim2.fromOffset(0, (i - 1) * 214), 560, 214)
+		local paper = holder(row, "Paper", V(0, 0), UDim2.fromOffset(0, 58), 560, 150, i % 2 == 1 and -0.6 or 0.6)
+		dress(paper, "paleBlue", i)
+		slip(row, "When", "tagGold", i, 80, 0, 400, 76, kind[3], 46, 0.8)
+		local name = words(paper, "Name", "", 130, 10, 300, 136, 66)
+		local function show()
+			local worn = picked[kind[1]] or player:GetAttribute(kind[2]) or Emotes.free(kind[1])
+			name.Text = Emotes.get(worn).name
+			PaperUI.fitWords(name, 300)
+			return worn
+		end
+		show()
+		local function turn(by)
+			local worn, at = show(), 1
+			for n, emote in own do if emote.id == worn then at = n end end
+			local id = own[(at - 1 + by) % #own + 1].id
+			picked[kind[1]] = id
+			show()
+			task.delay(SAVE_AFTER, function()
+				if picked[kind[1]] ~= id then return end
+				if player:GetAttribute(kind[2]) ~= id then Root.RoundAction:FireServer("wearEmote", id) end
+				task.delay(3, function() if picked[kind[1]] == id then picked[kind[1]] = nil end end) -- (from then on the save says what is worn)
+			end)
+		end
+		if #own > 1 then
+			for _, arrow in { { "Previous", "<", 8, -1 }, { "Next", ">", 432, 1 } } do
+				PaperUI.button(paper, arrow[1], Assets.shop.circlePale, arrow[2], arrow[3], 15, 120, 120, 0, function() turn(arrow[4]) end, 84).ImageColor3 = GOLD
+			end
+		end
+	end
 end
 
 -- Between rounds: the score with the clock in its middle, the round, Ready, what they fly.
 local function rest(view)
 	local mine, theirs = sides(view)
 	local top = holder(stage, "Score", V(0.5, 0), UDim2.new(0.5, 0, 0, 10), 1340, 260)
-	local size = scaled(top, 0.72)
-	if PaperUI.isPhone() then top.Position, size.Scale = UDim2.new(0.5, 0, 0, 48), size.Scale * 0.8 end -- (under the Menu button: a way out)
+	scaled(top, 0.72, 0.8)
+	if PaperUI.isPhone() then top.Position = UDim2.new(0.5, 0, 0, 48) end -- (under the Menu button: a way out)
 	local paper = holder(top, "Paper", V(0, 0), UDim2.fromOffset(0, 14), 1340, 176)
 	dress(paper, "lilac", 0)
 	words(paper, "You", view.size > 1 and "Us" or "You", 90, 0, 210, 176, 84)
@@ -213,15 +263,17 @@ local function rest(view)
 	local ready = false
 	for _, plane in mine do if plane.id == me then ready = plane.ready end end
 	local low = holder(stage, "Low", V(0.5, 1), UDim2.new(0.5, 0, 1, -16), 640, 176)
-	scaled(low, 0.72)
+	scaled(low, 0.72, 1, 0.85) -- (a tablet has less width for the three along the bottom)
 	local button = PaperUI.button(low, "Ready", Assets.deskMenu.stripGreen, ready and "Ready!" or "Ready", 0, 6, 640, 164, -1, function() Root.FlightAction:FireServer("launch") end, 100)
 	button.ImageColor3 = ready and Color3.fromRGB(170, 170, 170) or WHITE
 	for _, x in { 34, 560 } do PaperUI.image(button, "Pin", Assets.hud.pinRed, x, 4, 46, 46).ZIndex = 3 end
 	pieces.low = low
 
+	emotes(view.size)
+
 	-- What they fly: the plane as it is and its guns.
 	local both = holder(stage, "TheyFly", V(0, 1), UDim2.new(0, 24, 1, -20), 640, 150 * #theirs)
-	scaled(both, 0.72)
+	scaled(both, 0.72, 1, 0.85)
 	pieces.card = both
 	for i, other in theirs do
 		local wide = 640
@@ -251,6 +303,43 @@ local function told(view)
 	slip(top, "Slip", won and "tagGreen" or view.won and "tagRed" or "grey", 0, 0, 0, 620, 150, text, 84)
 end
 
+-- The card comes down onto the screen like a slap: big to small, a knock, scraps of paper from under it (Alan 2027-01-01: "no boom, pop").
+local LAND = 0.14
+local function slam(card, scale, size)
+	local scraps, began = {}, os.clock()
+	for i = 1, 18 do
+		local scrap = holder(card, "Scrap", V(0.5, 0.5), UDim2.fromOffset(565, 430), 74, 40)
+		dress(scrap, ({ "tagRed", "tagGold", "tagGreen", "paleBlue", "lilac", "row" })[i % 6 + 1], i % 4)
+		scrap.ZIndex, scrap.Visible = -1, false
+		local way = i / 18 * 2 * math.pi + math.random() * 0.3
+		table.insert(scraps, { frame = scrap, v = V(math.cos(way) * 1500, math.sin(way) * 1150) * (0.8 + 0.5 * math.random()), spin = math.random(-500, 500) })
+	end
+	Audio.play("aPlusSlap")
+	Audio.play("comboSlam", nil, nil, nil, 0.7)
+	local step
+	step = RunService.RenderStepped:Connect(function()
+		local t = os.clock() - began
+		if not card.Parent or t > 1.1 then
+			step:Disconnect()
+			for _, scrap in scraps do scrap.frame:Destroy() end
+			if card.Parent then scale.Scale, card.Rotation, card.Position = size, 0, UDim2.fromScale(0.5, 0.5) end
+			return
+		end
+		local a = math.min(t / LAND, 1)
+		local u = math.max(t - LAND, 0)
+		local left = u > 0 and math.exp(-u * 9) or 0
+		scale.Scale = size * (2.3 - 1.3 * a * a - 0.05 * math.sin(math.min(u / 0.16, 1) * math.pi))
+		card.Rotation = 9 * (1 - a) + 1.6 * math.sin(u * 50) * left
+		card.Position = UDim2.new(0.5, 14 * math.sin(u * 71) * left, 0.5, 18 * math.cos(u * 83) * left)
+		for _, scrap in scraps do
+			scrap.frame.Visible = u > 0
+			local far = scrap.v * (1 - math.exp(-3 * u)) / 3
+			scrap.frame.Position = UDim2.fromOffset(565 + far.X * 1.9, 430 + far.Y * 1.9 + 900 * u * u)
+			scrap.frame.Rotation = scrap.spin * u
+		end
+	end)
+end
+
 -- The end: who won, how, the Paper, and the question.
 local function over(view)
 	local mine, theirs = sides(view)
@@ -261,7 +350,7 @@ local function over(view)
 	local card = holder(stage, "Card", V(0.5, 0.5), UDim2.fromScale(0.5, 0.5), 1130, 1040)
 	local scale = scaled(card, 0.92)
 	local size = scale.Scale
-	PaperUI.popUp(function(k) if scale.Parent then scale.Scale = size * k end end)
+	slam(card, scale, size)
 	local back = holder(card, "Back", V(0, 0), UDim2.fromOffset(90, 0), 950, 830, -1)
 	dress(back, "goldBoard", 0)
 	local sheet = holder(card, "Sheet", V(0, 0), UDim2.fromOffset(118, 26), 894, 778)

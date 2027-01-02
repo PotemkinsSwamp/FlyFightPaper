@@ -18,4 +18,7 @@ He played 1 v 1 and 2 v 2 from the menu, against bots: "the duels is actually ve
 His answer the same evening: pay by what you do, show the Rank Points moving, whoever did more in front on the roof. Built with duels over all servers
 ([duels](../systems/duels.md)). **Later, his word:** power-ups.
 
+He played that the same night. Likes the card, the climb and the winners; the scene ended abruptly, without effects, some emotes did not finish, A+ threw an empty report card and Fold It Up showed the wrong picture from an odd
+place; the hardest bots were still easy. Changed after it: [the ending](../decisions/2027-01-01-the-duel-ending-hits.md), [the bots](../decisions/2027-01-01-bots-defend-themselves.md).
+
 Back to [playtests](README.md)

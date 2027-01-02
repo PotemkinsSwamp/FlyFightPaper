@@ -15,6 +15,9 @@ Rematch, New rivals, Back at the end.
 2027-01-01, evening, built after Alan's answer and **not yet seen in a real Play**: the pay by what you do, the end card with the rank bar (drawn in the hidden PC copy),
 the winners on the roof (played in Studio's editor on all four maps with stand-in kids), the slow last hit, and looking for somebody in every server (tested against a pretend
 store; real moves between servers can only be tried online).
+2027-01-01, later: Alan played that ending, liked the card and the climb, and [asked for more](../decisions/2027-01-01-the-duel-ending-hits.md). Rebuilt, **not yet seen in a real Play**: all 16 emotes
+were looked at in stills in Studio's editor, over the four maps, each of the eight winner's emotes alone and with a runner-up; the card's slap and the emote strip in the hidden PC copy at PC, iPad and
+phone size, its arrows pressed. Its sounds have been heard by nobody, and a change of emote has not been saved by a real server from there.
 The bot starts from your last ten matches, changes its plane after a round it lost (seen in Play 2027-01-01), and stays higher against somebody
 who crashes a lot (not yet tried in Play).
 2027-01-01, the big test, 1 v 1 on a phone's screen from the menu to the end card, and 2 v 2 on a PC's: a duel puts away whatever was open (the
@@ -34,8 +37,10 @@ Measured with bots alone, five minutes on all four maps: 26 planes down, 24 by f
 - **Paper for what you do, never for time** ([decision](../decisions/2027-01-01-duels-pay-by-what-you-do.md)): playing to the end, the health you take (a plane's own health once a
   round at most, as it comes back), planes folded, rounds won, rounds won untouched, and a big bonus for winning, half of it against bots only. No XP. The same two people pay each
   other three times a day at most, whichever server they meet in (`extensions.met` in the save). Its takedowns count for nothing in the match.
-- **The end:** the last hit in slow motion, then up to 12 seconds on the tallest flat roof of the map: the camera climbs the building, and whoever won stands up there doing the emote
-  they have on. Two winners: who did more (folds, then damage) in front, the other to their left and a little behind. Skip ends it for you alone. Nobody left to win by, or a draw: no roof.
+- **The end:** the last hit in slow motion, then the tallest flat roof of the map: the camera rushes up the building (1.7 s), whoever won drops onto it with a thud, a knock of the camera and paper scraps,
+  the title and names slam in, and they do the emote they have on. It lasts as long as the emotes do (about 11 to 16 s, `EMOTES` and `PARTNERS` in `DuelRoof`; 18 at most). If the front one's emote takes the whole
+  lens before the partner is done, the front one waits and the camera stays on the partner. Then scraps from both sides, the picture blurs, and the end card slams down over it. Two winners: who did more (folds, then damage) in front, the other to their left and a little behind, doing a runner-up emote. Skip ends it for you alone. Nobody left to win by, or a draw: no roof.
+- **Change the emote between rounds:** bottom right, < and > go through the emotes you own. Two a side: one strip for when you stand in front, one for behind. It is the same choice as on the Emotes page.
 - **The end card** shows your Rank Points moving: your badge, the bar to the next one, and the change. Beginners have no points yet, so no bar.
 - **Where it is flown:** from the menu everybody looking is searched in every server. In one server with you, and at most 4 duelling there and at most half its places taken by people: beside the
   match. Else everybody moves to a server of its own (15 to 28 seconds), which waits 40 seconds for the last one, then bots take the empty places.

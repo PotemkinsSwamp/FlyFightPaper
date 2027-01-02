@@ -916,7 +916,7 @@ return JSONTypes.map({
         ["pulse_seconds"] = 1.2,
         ["rest_seconds"] = 15,
         ["round_seconds"] = 180,
-        ["scene_seconds"] = 12,
+        ["scene_seconds"] = 18,
         ["shown_seconds"] = 3,
         ["wins"] = 3,
     }),

@@ -60,6 +60,8 @@ local TOSS = Vector3.new(0.1, 1.8, 2.0) -- the ball's start speed, winner height
 local FALL, GONE = 4, 1.1 -- winner heights a second each second; seconds after Release it is gone (into the dark)
 local PAPER = Color3.fromRGB(246, 244, 238)
 local CREASE = Color3.fromRGB(214, 212, 205)
+-- On a duel's roof: the ball in the drawing's colours (white on the cream wall it was not seen), tossed further out to the side.
+local ROOF_BALL, ROOF_TOSS = { Color3.fromRGB(120, 185, 245), Color3.fromRGB(235, 120, 70), Color3.fromRGB(246, 244, 238) }, Vector3.new(1.1, 1.9, 1.2)
 local DRAWING = "rbxassetid://114077761748868" -- the crayon drawing Alan picked (2a), uploaded 2026-11-22 at 1024 x 768 (assets/ui/emotes/fold-it-up-drawing.png)
 local DRAWING_SIZE = Vector2.new(1024, 768)
 -- The sounds, cut from Alan's reference video (.planning/emotes/fold-it-up-gemini-api-2.mp4) into
@@ -91,13 +93,59 @@ local function flat(parent, color, name)
 	return { part = part, gui = gui, fill = fill }
 end
 
+-- On a duel's roof (kit.roof) the sheet shows that instead (Alan 2027-01-01: "it's a different image"): whoever won, one or two, arms up on the
+-- tallest building, a big 1 over the first, in crayon strokes.
+local function onRoof(kit, sheet)
+	local V, ink = Vector2.new, Color3.fromRGB(45, 42, 55)
+	local function pen(color, points, closed, thick) kit.pen(sheet, color, points, closed, thick) end
+	local function scribble(color, x0, y0, x1, y1, thick) -- filled the way a crayon fills: to and fro
+		local points, n = {}, math.ceil((y1 - y0) / (thick * 0.8))
+		for i = 0, n do table.insert(points, V((i % 2 == 0 and x0 or x1) + 5 * math.sin(i * 2.7), y0 + (y1 - y0) * i / n)) end
+		pen(color, points, false, thick)
+	end
+	scribble(Color3.fromRGB(150, 205, 250), 40, 40, 984, 500, 46)
+	scribble(Color3.fromRGB(90, 185, 85), 40, 690, 984, 735, 40)
+	scribble(Color3.fromRGB(235, 120, 70), 300, 480, 724, 735, 34)
+	pen(ink, { V(290, 735), V(288, 600), V(290, 468), V(512, 464), V(734, 468), V(736, 600), V(734, 735) }, false, 12)
+	for x = 360, 620, 130 do
+		pen(Color3.fromRGB(255, 222, 70), { V(x, 560), V(x + 44, 558), V(x + 46, 624), V(x, 626) }, true, 24)
+		pen(ink, { V(x - 12, 546), V(x + 58, 544), V(x + 60, 640), V(x - 12, 642) }, true, 8)
+	end
+	local sun = {}
+	for i = 1, 10 do sun[i] = V(880, 130) + V(math.cos(i * 0.628), math.sin(i * 0.628)) * 40 end
+	pen(Color3.fromRGB(255, 205, 30), sun, true, 46)
+	local function kid(x, tall, color)
+		local foot = 462
+		local hip, neck, head = foot - tall * 0.34, foot - tall * 0.68, tall * 0.15
+		local round = {}
+		for i = 1, 12 do round[i] = V(x, neck - head) + V(math.cos(i * 0.5236), math.sin(i * 0.5236)) * head * (1 + 0.05 * math.sin(i * 2.3)) end
+		pen(Color3.fromRGB(255, 226, 190), { V(x - head * 0.4, neck - head), V(x + head * 0.4, neck - head) }, false, head * 1.5)
+		pen(ink, round, true, 11)
+		pen(ink, { V(x - head * 0.4, neck - head * 0.8), V(x, neck - head * 0.5), V(x + head * 0.4, neck - head * 0.8) }, false, 7)
+		for side = -1, 1, 2 do
+			pen(ink, { V(x + side * head * 0.35, neck - head * 1.3), V(x + side * head * 0.35, neck - head * 1.1) }, false, 9)
+			pen(ink, { V(x, hip), V(x + side * tall * 0.07, hip + tall * 0.17), V(x + side * tall * 0.11, foot) }, false, 14)
+			pen(color, { V(x, neck + tall * 0.05), V(x + side * tall * 0.17, neck - tall * 0.08), V(x + side * tall * 0.25, neck - tall * 0.26) }, false, 15)
+		end
+		pen(color, { V(x, neck), V(x + 2, (neck + hip) / 2), V(x, hip) }, false, 34)
+	end
+	local two = kit.roof.winners == 2
+	local first = two and 590 or 512
+	if two then kid(415, 230, Color3.fromRGB(50, 110, 230)) end
+	kid(first, 290, Color3.fromRGB(225, 50, 45))
+	local one = Color3.fromRGB(235, 150, 10)
+	pen(one, { V(first - 26, 92), V(first - 4, 74), V(first + 10, 52), V(first + 10, 110), V(first + 10, 158) }, false, 20)
+end
+
 -- The poster's face: the drawing (plain paper if there is none).
-local function face(part, side)
+local function face(part, side, kit)
 	local gui = Instance.new("SurfaceGui")
 	gui.Face, gui.SizingMode, gui.CanvasSize, gui.LightInfluence = side, Enum.SurfaceGuiSizingMode.FixedSize, DRAWING_SIZE, 0.6
 	local back = Instance.new("Frame")
 	back.Size, back.BackgroundColor3, back.BorderSizePixel, back.Parent = UDim2.fromScale(1, 1), PAPER, 0, gui
-	if DRAWING ~= "" and side == Enum.NormalId.Front then
+	if kit.roof then
+		if side == Enum.NormalId.Front then onRoof(kit, back) end
+	elseif DRAWING ~= "" and side == Enum.NormalId.Front then
 		local image = Instance.new("ImageLabel")
 		image.Size, image.BackgroundTransparency, image.Image, image.Parent = UDim2.fromScale(1, 1), 1, DRAWING, back
 	end
@@ -190,11 +238,11 @@ function FoldItUp.start(kit, who)
 	-- the poster: the drawing on its front, plain paper behind
 	local poster = unseen(kit.paper(cast, PAPER))
 	poster.Name, poster.Size = "FoldItUpPoster", Vector3.new(POSTER_WIDE * st.kid, POSTER_TALL * st.kid, 0.004 * st.kid)
-	st.poster, st.front, st.back = poster, face(poster, Enum.NormalId.Front), face(poster, Enum.NormalId.Back)
+	st.poster, st.front, st.back = poster, face(poster, Enum.NormalId.Front, kit), face(poster, Enum.NormalId.Back, kit)
 	st.front.Enabled, st.back.Enabled = false, false
 	-- the ball: three lumps, so it is not a perfect sphere
 	st.ball = {}
-	for i = 1, 3 do st.ball[i] = unseen(kit.paper(cast, i == 2 and CREASE or PAPER, Enum.PartType.Ball)) end
+	for i = 1, 3 do st.ball[i] = unseen(kit.paper(cast, kit.roof and ROOF_BALL[i] or i == 2 and CREASE or PAPER, Enum.PartType.Ball)) end
 	return st
 end
 
@@ -213,7 +261,8 @@ end
 
 -- How far round the camera is (1: the second camera's place; back to 0 before the scene leaves), and how far the kid
 -- has turned to it.
-local function round(st, t) return t < st.darkAt and 0 or 1 - st.kit.ease(math.clamp((t - BACK_AT) / BACK_FOR, 0, 1)) end
+-- (A duel's roof: the camera stays where it is. Swung round one or two kids on a roof it looked past them: Alan 2027-01-01.)
+local function round(st, t) return (st.kit.roof or t < st.darkAt) and 0 or 1 - st.kit.ease(math.clamp((t - BACK_AT) / BACK_FOR, 0, 1)) end
 local function turned(st, t) return st.kit.ease(math.clamp((t - st.openAt - TURN_AFTER) / TURN_BY, 0, 1)) * round(st, t) end
 
 -- The camera: the scene's own, rolling as the picture shrinks; from the black on, swung SIDE degrees round 1st.
@@ -226,7 +275,7 @@ function FoldItUp.camera(st, steady, t)
 	view += (view.Position - spot) * Vector3.new(1, 0, 1) * (FAR - 1) * r
 	-- turned so 2nd and 3rd are as far from the picture's middle as each other (aimed at 1st, the near runner-up
 	-- was out of the picture: the third run)
-	if st.others then
+	if st.others and not st.kit.roof then
 		local function flatTo(point) local v = point - view.Position; return Vector3.new(v.X, 0, v.Z).Unit end
 		local a, b, look = flatTo(st.others[1]), flatTo(st.others[2]), Vector3.new(view.LookVector.X, 0, view.LookVector.Z).Unit
 		local mid = (a + b).Unit
@@ -381,7 +430,8 @@ function FoldItUp.step(st, since, shot, steady, winners, fov)
 			st.thrown, st.thrownShift = right.Position, me and me.shift or Vector3.zero
 		end
 	elseif flown < GONE and st.thrown then
-		local v = (stand.RightVector * TOSS.X + Vector3.yAxis * TOSS.Y - facing * TOSS.Z) * kid
+		local toss = st.kit.roof and ROOF_TOSS or TOSS
+		local v = (stand.RightVector * toss.X + Vector3.yAxis * toss.Y - facing * toss.Z) * kid
 		-- from where it left the hand, carried with the kid's place this frame (the scene slides them with the camera)
 		where = st.thrown + ((me and me.shift or Vector3.zero) - st.thrownShift) + v * flown - Vector3.yAxis * FALL * kid * flown * flown / 2
 	end

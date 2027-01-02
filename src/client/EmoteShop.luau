@@ -384,8 +384,7 @@ function EmoteShop.new(playerGui, api)
 	end
 
 	local function refresh()
-		state.owned = {}
-		for id in string.gmatch(player:GetAttribute("EmotesOwned") or "", "[^,]+") do state.owned[id] = true end
+		state.owned = Emotes.ownedSet(player:GetAttribute("EmotesOwned"))
 		state.worn = { leader = player:GetAttribute("EmoteLeader") or Emotes.free("leader"), runner_up = player:GetAttribute("EmoteRunnerUp") or Emotes.free("runner_up") }
 		for id, card in cards do
 			local price = Emotes.price(id)

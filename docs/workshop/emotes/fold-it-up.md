@@ -584,3 +584,8 @@ His words: [his problems with the winners' emotes](../../playtests/2026-11-24-al
 - **Unchanged:** every other pose, the clip, the hand at the lens, the other sounds.
 - **Checked:** compiles in Studio. **Not run in Play**: every height, reach and time is my number (`SCHEME`, `BRUSH`
   in `src/client/emotes/FoldItUp.luau`). Alan looks in his own Play ("end: fold"), on a long-armed body if he can.
+
+## On a duel's roof (2027-01-01)
+The room's picture is the wrong one there, so the sheet is a crayon drawing made in code: the building, the sun and the one or two winners on it. The camera
+does not swing round, and the ball is coloured and tossed aside, where it can be seen
+([decision](../../decisions/2027-01-01-the-duel-ending-hits.md)). Seen in stills in Edit, not in Play.

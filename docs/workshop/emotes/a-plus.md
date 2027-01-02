@@ -351,6 +351,10 @@ This replaces "The card the kid holds" above: the scribbled look-alike is gone.
   all four changed scripts compile in Studio. **Not run in Play; a team match still not seen.** Alan looks in his own
   Play ("end: a+"; for teams "mode: team DM" first).
 
+## On a duel's roof (2027-01-01)
+There is no match report card to throw, so the sheet is the red-pen A+ and smiley on both sides and lands in the middle of the screen
+([decision](../../decisions/2027-01-01-the-duel-ending-hits.md)). Seen in stills in Edit, not in Play.
+
 ## Files
 - `src/client/emotes/APlus.luau`: the card (its real front, its red-pen back), its flight, the swap, the camera jolt, the sound times.
 - `src/client/RoundEnd.luau`: the real report card; keeps the hidden level bar ready for the copy.

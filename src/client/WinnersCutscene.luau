@@ -804,6 +804,7 @@ local goodGameArms -- below, after the arm bending it uses
 -- then, and never after. `firstSoundAt`: that moment on os.clock() in this scene; nil while 1st's emote has no sounds.
 local firstSoundAt
 local function runnerSound(name)
+	if Cutscene.tv.state and Cutscene.tv.state.over then return nil end -- (a duel's card is up: DuelRoof)
 	if firstSoundAt and os.clock() + Audio.seconds(name) > firstSoundAt then return nil end
 	return Audio.play(name)
 end
@@ -1605,6 +1606,20 @@ end
 Cutscene.kit = { paper = paper, ease = ease, flat = flat, sit = sit, seatOn = seatOn, holdPlane = holdPlane, jolted = jolted,
 	ourClip = ourClip, runnerSound = runnerSound, Audio = Audio, Rounds = Rounds, Avatars = Avatars,
 	rig = rig, bendArm = bendArm } -- (the scene's own arm bend, as Nap's: A+ puts both hands on its card on every body)
+-- One crayon or pen stroke on a sheet (a Frame on a SurfaceGui), through points in the sheet's own pixels.
+function Cutscene.kit.pen(sheet, color, points, closed, thick)
+	local path = Instance.new("Path2D")
+	path.Color3, path.Thickness, path.Closed, path.Parent = color, thick or 14, closed or false, sheet
+	local list = {}
+	for i, p in points do
+		-- rounded: each point's tangents run along the line between its neighbours
+		local a, b = points[i - 1] or (closed and points[#points]) or p, points[i + 1] or (closed and points[1]) or p
+		local along = (b - a) / 6
+		list[i] = Path2DControlPoint.new(UDim2.fromOffset(p.X, p.Y), UDim2.fromOffset(-along.X, -along.Y), UDim2.fromOffset(along.X, along.Y))
+	end
+	path:SetControlPoints(list)
+	return path
+end
 -- How long the runner-ups can be seen, in seconds after 1st's light: until 1st's emote takes the lens (a pipeline
 -- emote's `hides`) or the camera leaves, whichever comes first (Alan 2026-11-24: a runner-up emote with a late
 -- moment, Doodler's drawing, shortens itself when 1st's emote cuts the scene short). 10.4 for a 1st that never
@@ -1612,6 +1627,7 @@ Cutscene.kit = { paper = paper, ease = ease, flat = flat, sit = sit, seatOn = se
 function Cutscene.kit.seenFor()
 	local state, light = active, LIGHT_AT + 2 * TURN
 	-- (on the emote shop's TV a runner-up is seen as long as under a 1st that never touches the lens)
+	if not state and Cutscene.tv.state and Cutscene.tv.state.seen then return Cutscene.tv.state.seen end -- (a duel's roof)
 	if not state and Cutscene.tv.state then return math.max(light + 3, Rounds.results_seconds - CARD - (BANNER + DIM + GLIDE)) - light end
 	if not state then return math.huge end
 	if state.flickAt then return state.flickAt + FLICK_FLIGHT - light end
@@ -1813,7 +1829,6 @@ end
 -- The emotes' clock, for a scene of its own (DuelRoof): seconds after the camera "arrives". light: 1st's turn, each place before it `turn` sooner.
 Cutscene.kit.clock = { light = LIGHT_AT + 2 * TURN, turn = TURN, magic = MAGIC.speed, shaken = shaken, step = stepEmote,
 	begin = function(...) firstSoundAt = nil; clockIn(...) end,
-	leave = function(state) return leaveAt(state) + GLIDE end,
 	soft = function(state, t) return state.kickAt and KICK_BLUR * kickSoft(t - state.kickAt) or 0 end }
 
 function Cutscene.play(winners, onStage, seed)

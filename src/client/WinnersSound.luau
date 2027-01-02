@@ -38,11 +38,11 @@ local MUSIC_AFTER = 0.5 -- the last spotlight's click lands in the quiet, then t
 
 -- Each cue: a sound, then its volume at points in time (straight lines between them). It starts at the first point
 -- and stops at the last.
--- roof: a duel's winners on their roof (DuelRoof): the music from the start, no switches.
+-- roof: a duel's winners on their roof (DuelRoof): the seconds until the end card. The music from the start, no switches; quieter under the card.
 local function cues(track, roof)
 	-- The music sits in the background, under the emotes' sounds (Alan 2026-11-21: at 0.5 it drowned them).
 	local gain = track.gain or 1
-	if roof then return { { track.id, { 0, 0 }, { 0.5, 0.2 * gain }, { 14, 0.2 * gain }, { 15, 0 } } } end
+	if roof then return { { track.id, { 0, 0 }, { 0.15, 0.24 * gain }, { roof, 0.24 * gain }, { roof + 0.8, 0.1 * gain }, { roof + 14, 0.1 * gain }, { roof + 18, 0 } } } end
 	local list = { { track.id, { FIRST_LIGHT + MUSIC_AFTER, 0.2 * gain }, { 17, 0.2 * gain }, { 18, 0.14 * gain }, { 23.5, 0.14 * gain }, { 26, 0 } } }
 	-- A switch for each spotlight, a second apart, 1st's the loudest.
 	for place, volume in { 0.9, 0.75, 0.6 } do

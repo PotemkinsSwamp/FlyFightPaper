@@ -57,6 +57,12 @@ function Rules.owns(saved, id)
 	return emote ~= nil and (emote.tier == "free" or type(saved) == "table"
 		and type(saved.owned) == "table" and saved.owned[id] == true)
 end
+-- What a player's EmotesOwned attribute holds ("a,b"), as the save's `owned`.
+function Rules.ownedSet(text)
+	local owned = {}
+	for id in string.gmatch(text or "", "[^,]+") do owned[id] = true end
+	return owned
+end
 function Rules.worn(saved, kind)
 	local slot = slots[kind]
 	if not slot then return nil end
